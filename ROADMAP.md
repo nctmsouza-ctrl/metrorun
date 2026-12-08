@@ -332,6 +332,11 @@ Medido (tests/fps.js, sin vsync, RTX 4060): inicio ~400 → ~700 fps; campamento
 Verificado: npm run check ✔ · consola sin errores ✔ · capturas calle/combate/interior: solo cambia el brillo del asfalto ✔ · campaña hasta estación 2 ✔.
 No probado: PC sin GPU dedicada.
 
+### 2026-12-08 · Claude (6) — arreglos rápidos por cuadro
+Hecho: HUD con elementos cacheados que solo escribe lo que cambió; números de daño movidos con transform y tamaño del escenario cacheado (ResizeObserver); minimapa con índice espacial de 32 m (mismo orden de dibujo); wander de enemigos sin crear una función por cuadro.
+Verificado: npm run check ✔ · consola sin errores ✔ · HUD, minimapa, números de daño y campaña hasta la estación 2 ✔. Sin mediciones de rendimiento (preferencia del usuario: optimizar por lectura de código).
+Siguiente: paso 2 del plan — Vite + módulos ES (paso 0.3b) y separar exploración/campaña en modos.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

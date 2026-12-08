@@ -40,7 +40,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #help b{color:var(--cy)}
 #toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:1.9em;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 12px var(--cy),0 0 3px #000;opacity:0;pointer-events:none;white-space:nowrap}
 #flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,30,60,.55));opacity:0;pointer-events:none}
-.dn{position:absolute;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
+.dn{position:absolute;left:0;top:0;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
 #start,#prof{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,3,20,.8);text-align:center}
 #start{cursor:pointer}#prof{display:none;z-index:5}
 #start h1,#prof h1{margin:0 0 .3em;font-size:3.2em;letter-spacing:.1em;color:var(--cy);text-shadow:0 0 14px var(--cy)}
