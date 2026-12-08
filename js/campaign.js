@@ -705,10 +705,14 @@ window.createMetroCampaign = function ({
   }
 
   function updateHud() {
-    if (!active()) return;
+    if (!active()) { const bb = document.getElementById("bossbar"); if (bb && !bb.hidden) bb.hidden = true; return; }
     const boss = enemies.find(e => e.boss) || enemies.find(e => e.abom || e.mini);
-    const text = backpack.summary + " · " + enemies.length + " zombis" +
-      (boss ? " · " + (boss.name || "Zombi Supremo") + " " + Math.ceil(boss.hp/boss.max*100) + "%" : "");
+    const text = backpack.summary + " · " + enemies.length + " zombis";
+    // barra del jefe (marco con calavera, img/hud/barraJefe.png)
+    const bb = document.getElementById("bossbar");
+    if (bb) { if (bb.hidden === !!boss) bb.hidden = !boss;
+      if (boss) { const n = (boss.name || "Zombi Supremo").toUpperCase(), w = Math.max(0, boss.hp/boss.max*100).toFixed(1) + "%", f = document.getElementById("bbi"), t = document.getElementById("bbn");
+        if (t.textContent !== n) t.textContent = n; if (f.style.width !== w) f.style.width = w; } }
     let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
       : !backpack.armed ? "Equipa un arma en la mochila · I"
       : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")

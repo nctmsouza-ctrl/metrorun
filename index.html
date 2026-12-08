@@ -15,11 +15,11 @@
   <div class="tb sm" id="tbR">CORRER</div><div class="tb sm" id="tbV">VISTA</div><div class="tb sm" id="tbM">MAPA</div>
   <div id="cross"></div>
   <div id="spdbox" class="t"><div><b id="spd">0.0</b> m/s</div><div class="st" id="st">QUIETO</div></div>
-  <canvas id="mm" width="140" height="140"></canvas>
+  <canvas id="mm" width="140" height="140"></canvas><div id="mmf"></div>
   <div id="bigmap"><canvas id="bm"></canvas><div id="bmh">M · cerrar &nbsp;|&nbsp; rueda · zoom &nbsp;|&nbsp; arrastrar · mover &nbsp;|&nbsp; R · foto de referencia &nbsp;|&nbsp; C · centrar</div></div>
   <button id="btn" type="button">Ajustes (T)</button>
   <div id="uf" class="t">
-    <canvas id="portrait" width="64" height="64"></canvas>
+    <div id="pwrap"><canvas id="portrait" width="64" height="64"></canvas><b id="lvb">1</b></div>
     <div class="col">
       <div id="lvl">LVL 1 · SIN PROFESIÓN</div>
       <div class="bar hp"><i id="hp"></i><span id="hpt"></span></div>
@@ -45,8 +45,9 @@
   </div>
   <div id="trot"><div style="font-size:48px">⟳</div><p>GIRA EL CELULAR</p><p style="font-size:14px;color:#cfc8ee">Cyber-Vet se juega en horizontal</p></div>
   <div id="campaignHud" hidden><strong id="campaignStation"></strong><span id="campaignStatus"></span><span id="campaignObjective"></span></div>
+  <div id="bossbar" hidden><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
   <button id="backpackOpen" type="button" hidden>Mochila (I)</button>
-  <div id="campaignControls" hidden>E · interactuar &nbsp; I · mochila &nbsp; H · botiquín</div>
+  <div id="campaignControls" hidden><kbd>E</kbd> interactuar <kbd>I</kbd> mochila <kbd>H</kbd> botiquín</div>
   <div id="start">
     <h1>METRORUN</h1><p>Línea 5 · Plaza de Maipú a Vicente Valdés</p>
     <p>Elige tu personaje</p>

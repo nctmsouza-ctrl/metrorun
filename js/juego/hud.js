@@ -62,7 +62,7 @@ addEventListener("mousemove",e=>{if(BM.on&&BM.drag){const S=bmScale()/(window.de
 addEventListener("keydown",e=>{if(!started||e.repeat||campaign?.complete)return;if(e.code==="KeyM"){toggleBigMap();}else if(BM.on&&e.code==="KeyR"){BM.ref=!BM.ref;if(BM.ref&&!BM.img){BM.img=new Image();BM.img.src=REFIMG;}}else if(BM.on&&e.code==="KeyC"){BM.ox=st.x;BM.oz=st.z;}else if(BM.on&&e.code==="Escape"){toggleBigMap();}});
 let hudT=0;
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
-const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),enEl=$("en"),entEl=$("ent"),lvlEl=$("lvl"),xpiEl=$("xpi");
+const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),enEl=$("en"),entEl=$("ent"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
 function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}}
 const pct=x=>clamp(x,0,100).toFixed(1)+"%";
@@ -70,10 +70,10 @@ function hud(dt){const s=st,hv=Math.hypot(s.vx,s.vz);
   wT(elSpd,hv.toFixed(1));wT(elSt,s.sliding?"DESLIZANDO":(s.wallTouch&&!s.onGround)?"PARED":!s.onGround?"EN EL AIRE":hv>1?(s.sprinting?"SPRINT":s.exh&&hv>5?"SIN ALIENTO":"CORRIENDO"):"QUIETO");
   wS(hpEl,"width",pct(s.hp/hpMax()*100));wT(hptEl,Math.ceil(s.hp)+" / "+hpMax());
   wS(staEl,"width",pct(s.sta));if(staEl._exh!==s.exh){staEl._exh=s.exh;staEl.parentNode.classList.toggle("exh",s.exh);}wS(enEl,"width",pct(s.en/enMax()*100));wT(entEl,Math.floor(s.en));
-  wT(lvlEl,"LVL "+prog.lvl+" · "+(campaign?.name||(prog.prof==="vet"?"VET":"SIN PROFESIÓN")));
+  wT(lvlEl,(campaign?.name||(prog.prof==="vet"?"VETERINARIO":"SIN PROFESIÓN")).toUpperCase());wT(lvbEl,String(prog.lvl));
   campaign?.updateHud();
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
-  for(let i=0;i<4;i++){const u=skUnlocked(i),E=skEl[i];wS(E.lk,"display",u?"none":"flex");wT(E.lk,SK[i].prof?"PROF.":"NIV "+SK[i].lvl);wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");wS(E.d,"opacity",(u&&s.en<SK[i].cost)?0.6:1);}
+  for(let i=0;i<4;i++){const u=skUnlocked(i),E=skEl[i];if(E.lock!==!u){E.lock=!u;E.d.classList.toggle("lock",!u);}wS(E.lk,"display",u?"none":"flex");wT(E.lk,SK[i].prof?"PROF.":"NIV "+SK[i].lvl);wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");wS(E.d,"opacity",(u&&s.en<SK[i].cost)?0.6:1);}
   if(toastT>0){toastT-=dt;if(toastT<0.5)toastEl.style.opacity=Math.max(0,toastT*2);}
   mmT-=dt;if(mmT<=0){mmT=0.07;drawMM();}drawBigMap();}
 /* ---- panel, profesión ---- */
@@ -104,6 +104,7 @@ function applyCampaignOutfit(id, role){
   chest.children[1].visible=false;
   hairG.visible=false;
   pglow.color.setHex(role.color);
+  $("pwrap").dataset.role=id; // el retrato usa el ícono del personaje (css: #pwrap[data-role])
   const portrait=$("portrait").getContext("2d");
   const cssColor=value=>"#"+value.toString(16).padStart(6,"0");
   portrait.fillStyle="#131b2a";portrait.fillRect(0,0,64,64);

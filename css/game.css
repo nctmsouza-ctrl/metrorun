@@ -144,3 +144,70 @@ body.touch .sk .n{font-size:.75em}
 #tbV::before{background-image:url(../img/iconos/vista.png)}
 #tbM::before{background-image:url(../img/iconos/mapa.png)}
 #tbS::before,#tbU::before,#tbR::before{display:none}
+
+/* ===== HUD con marcos (img/hud: hoja de interfaz de Gemini recortada a PNG transparentes; la hoja original es img/hud/hoja-gemini.jpg) =====
+   Los marcos solo traen el borde con brillo; el relleno oscuro lo pone el CSS. Los de tamaño variable usan border-image (9 partes). */
+:root{--hud-fill:rgba(7,14,26,.8)}
+/* panel de misión (arriba al centro): marco de aviso ancho */
+#campaignHud{background:var(--hud-fill);background-clip:padding-box;font-size:1.3em;border:.7em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .7em 1.1em stretch;border-radius:0;padding:0 1.1em .05em;min-width:24em;color:#bff8ff;text-shadow:0 0 8px rgba(34,232,255,.45)}
+#campaignStation{display:block;letter-spacing:.12em}
+#campaignStation::after{content:"";display:block;height:.9em;margin:.15em auto .05em;width:80%;background:url(../img/hud/divisor.png) center/contain no-repeat}
+/* barra del jefe: marco con calavera, el relleno va dentro del hueco del marco */
+#bossbar:not([hidden]){position:absolute;left:50%;top:17%;transform:translateX(-50%);width:27em;aspect-ratio:356/98;pointer-events:none;background:url(../img/hud/barraJefe.png) center/100% 100% no-repeat;z-index:1}
+#bossbar .bbf{position:absolute;left:13.2%;right:4.6%;top:30%;bottom:31%;background:rgba(20,4,6,.85);overflow:hidden}
+#bossbar .bbf i{display:block;height:100%;width:100%;background:linear-gradient(#ff5a4a,#a8101c);box-shadow:0 0 1em #ff2a1a inset;transition:width .2s}
+#bossbar .bbf::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,210,200,.55)}
+#bbn{position:absolute;left:14%;right:5%;top:100%;margin-top:-.2em;text-align:center;color:#ff8a7a;letter-spacing:.2em;font-size:1.05em;text-shadow:0 0 8px #ff2a1a,1px 1px 0 #000}
+/* aviso (toast): banner cian o rojo */
+#toast{top:40%;padding:.1em 1.4em;border:.75em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .75em 1.1em stretch;background:rgba(6,14,24,.72);background-clip:padding-box;font-size:1.45em;text-shadow:0 0 10px currentColor,0 0 3px #000}
+#toast.rojo{border-image-source:url(../img/hud/avisoRojo.png);background-color:rgba(26,6,8,.74)}
+#toast:empty{display:none}
+/* retrato con marco octogonal, insignia de nivel y (en la campaña) el ícono del personaje */
+#pwrap{position:relative;width:8.6em;height:9.1em;flex:none;background:url(../img/hud/marcoRetrato.png) center/100% 100% no-repeat}
+#portrait{position:absolute;left:12%;top:11%;width:76%;height:72%;border:0;outline:0;background:#0b1622;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
+#pwrap[data-role]::before{content:"";position:absolute;left:12%;top:11%;width:76%;height:72%;z-index:1;background:#0b1622 center/86% no-repeat;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
+#pwrap[data-role="medic"]::before{background-image:url(../img/iconos/medico.png)}
+#pwrap[data-role="singer"]::before{background-image:url(../img/iconos/cantante.png)}
+#pwrap[data-role="secretary"]::before{background-image:url(../img/iconos/secretaria.png)}
+#pwrap[data-role="fighter"]::before{background-image:url(../img/iconos/luchadora.png)}
+#pwrap[data-role="athlete"]::before{background-image:url(../img/iconos/atleta.png)}
+#pwrap[data-role="engineer"]::before{background-image:url(../img/iconos/ingeniero.png)}
+#lvb{position:absolute;right:-.9em;top:-.6em;z-index:2;width:3em;height:3em;display:flex;align-items:center;justify-content:center;padding-bottom:.25em;background:url(../img/hud/insignia.png) center/100% 100% no-repeat;color:#fff;font-size:1.1em;text-shadow:0 0 6px var(--cy),1px 1px 0 #000}
+#uf{gap:1.3em;align-items:center}
+#lvl{color:#bff8ff;letter-spacing:.14em;text-shadow:0 0 6px rgba(34,232,255,.5),1px 1px 0 #000}
+/* barras con marco de neón */
+.bar{height:1.35em;margin-bottom:.25em;background:rgba(4,8,16,.75);background-clip:padding-box;border:.32em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .32em .45em stretch;outline:0}
+.bar i{border-radius:1px}
+.bar.hp{border-image-source:url(../img/hud/barraVerde.png)}
+.bar.sta{height:.95em;margin-top:0;border-image-source:url(../img/hud/barraAmarilla.png)}
+.bar span{line-height:.75em;font-size:.82em}
+#xp{width:36em;height:.95em;bottom:.15em;border:.3em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .3em .45em stretch;background:rgba(4,8,16,.75);background-clip:padding-box}
+/* casillas de habilidades: normal (cian), profesión (amarilla) y bloqueada (gris con candado) */
+.sk{width:5.2em;height:5.2em;background:rgba(6,12,22,.8) url(../img/hud/casilla.png) center/100% 100% no-repeat;border:0;outline:0;overflow:visible}
+.sk .ic{left:.7em;right:.7em;top:.55em;bottom:1.25em}
+.sk .cd{left:.32em;right:.32em;bottom:.32em;background:rgba(0,0,0,.65)}
+.sk .k{left:.38em;top:.22em;bottom:auto;font-size:.75em;color:#bff8ff}
+.sk .n{bottom:.4em}
+.sk.s4{background-image:url(../img/hud/casillaAmarilla.png)}
+.sk.lock{background-image:url(../img/hud/casillaBloqueada.png)}
+.sk.lock .ic,.sk.lock .n,.sk.lock .k{opacity:.15}
+.sk .lk{inset:auto 0 .35em 0;background:none;font-size:.7em;color:#c8ccd8;letter-spacing:.06em}
+/* minimapa con marco de brújula */
+#mm{border:0;outline:0;right:1.9em;top:1.9em;width:12.2em;height:12.2em;background:#06040f}
+#mmf{position:absolute;right:1em;top:1em;width:14em;height:14em;background:url(../img/hud/minimapa.png) center/100% 100% no-repeat;pointer-events:none}
+/* botones (Ajustes, Mochila, mochila y menús): marco de píldora */
+#btn,#backpackOpen,#backpack button,#campaignReplay{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em}
+#btn:hover,#backpackOpen:hover,#backpack button:hover{background-color:rgba(20,60,80,.85)}
+#btn{top:1.4em;right:16.6em}
+#backpackOpen:not([hidden]){top:15.6em}
+/* teclas de los avisos de interacción */
+#campaignControls{background:rgba(6,14,24,.72);border-radius:0;padding:.3em .9em;display:flex;align-items:center;gap:.5em;bottom:6.8em}
+#campaignControls kbd,#help b{font:inherit}
+#campaignControls kbd{display:inline-flex;align-items:center;justify-content:center;width:2em;height:2em;margin-left:.4em;background:url(../img/hud/tecla.png) center/100% 100% no-repeat;color:#fff;font-weight:700;text-shadow:0 0 6px var(--cy)}
+#campaignControls kbd:first-child{margin-left:0}
+/* mira */
+#cross{width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border:0;box-shadow:none;background:url(../img/hud/mira.png) center/contain no-repeat;opacity:.85}
+/* ventanas grandes: mochila y ajustes con el panel de pestaña y esquinas */
+#backpack section{position:relative;border-radius:0;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;box-shadow:none;padding:.4em 1em}
+#panel{background:rgba(7,14,26,.94);background-clip:padding-box;border:1.6em solid transparent;border-image:url(../img/hud/panelChico.png) 36 fill / 1.6em stretch;padding:.2em .6em}
+#help{opacity:.8}

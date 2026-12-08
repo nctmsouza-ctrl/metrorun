@@ -3,7 +3,7 @@
 "use strict";
 /* ================= Interfaz: avisos, números de daño ================= */
 const stage=$("stage"),toastEl=$("toast");let toastT=0;
-function toast(t,col){toastEl.textContent=t;toastEl.style.color=col||"";toastEl.style.opacity=1;toastT=2.2;}
+function toast(t,col){toastEl.textContent=t;toastEl.style.color=col||"";const c=parseInt((col||"#22e8ff").slice(1,7),16);toastEl.classList.toggle("rojo",(c>>16&255)>200&&(c>>8&255)<170);toastEl.style.opacity=1;toastT=2.2;}
 const dnPool=[];for(let i=0;i<16;i++){const d=document.createElement("div");d.className="dn";d.style.display="none";stage.appendChild(d);dnPool.push({el:d,x:0,y:0,z:0,life:0});}
 let dnIdx=0;
 function popup(txt,x,y,z,col){const p=dnPool[dnIdx++%dnPool.length];p.el.textContent=txt;p.el.style.color=col||"#fff";p.el.style.display="block";p.x=x;p.y=y;p.z=z;p.life=0.8;}
