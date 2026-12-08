@@ -415,6 +415,12 @@ Verificado: npm test ✔ (4 de 4) · consola sin errores ✔ · ayuda que se esc
 No probado: jugarlo de verdad (si 30 m es buena distancia para el modo calma, si se extrañan los botones con el mouse); en celular no se revisó (solo PC).
 Siguiente paso exacto: que el usuario lo juegue y diga qué echa de menos o qué sigue sobrando; después, los íconos de Gemini (ver Claude 18).
 
+### 2026-12-08 · Claude (21) — fotos de partida real y un error al morir
+Hecho: partida de verdad en un Chromium visible con GPU (teclas reales; solo la cámara apunta al zombi más cercano y la pistola se toma por código), fotos en `tests/out/ingame/`. Arreglado: si el jugador moría a mitad de un ataque de jefe, `ZA.update` (zataques.js) seguía recorriendo la lista que `clear()` acababa de vaciar y tiraba "Cannot read properties of undefined (reading 't')"; ahora recorre una copia. `index.html` declara un favicon vacío (el navegador pedía `/favicon.ico` y salía un 404 en la consola).
+Verificado: npm run check ✔ · el caso reproducido (ataque que limpia la lista en su paso) ya no falla ✔ · 3 partidas más sin errores en consola ✔.
+Visto en las fotos y sin arreglar: la cámara se mete dentro de las abominaciones y jefes gigantes cuando están encima (la pantalla se llena de su cuerpo); la oleada de prueba (`oleadas.prueba: true`) con todos los jefes a la vez mata al jugador en segundos; el aviso grande del centro choca con los números de daño.
+Siguiente paso exacto: que el usuario decida qué arreglar primero de esas tres cosas.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

@@ -235,7 +235,9 @@ const ZA = (function () {
   }
   function later(t, fn) { return add({ step() { if (this.t < t) return true; fn(); return false; } }); }
 
-  function update(dt) { for (let i = L.length - 1; i >= 0; i--) { const a = L[i]; a.t += dt; if (!a.step(dt)) { a.end && a.end(); L.splice(i, 1); } } }
+  // se recorre una copia: si el jugador muere a mitad de un ataque, clear() vacía L dentro del ciclo (antes: "Cannot read properties of undefined (reading 't')")
+  function update(dt) { for (const a of L.slice()) { if (!L.includes(a)) continue; a.t += dt; const vivo = a.step(dt);
+    if (!vivo && L.includes(a)) { a.end && a.end(); L.splice(L.indexOf(a), 1); } } }
   function clear() { for (const a of L) a.end && a.end(); L.length = 0; }
   function busy(e) { for (const a of L) if (a.owner === e && a.lock && a.lock()) return true; return false; }
   return { lob, charco, fan, onda, puas, lluvia, rayo, orbes, salto, succion, later, update, clear, busy, get count() { return L.length; } };
