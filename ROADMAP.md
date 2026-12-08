@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Fase 0 · paso 0.1 (iniciar git).
+> **Siguiente paso exacto:** Fase 0 · paso 0.2 (copiar Three.js a `vendor/` y quitar la dependencia de internet).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
 ---
@@ -177,7 +177,7 @@ cyber-vet-web/
 Regla: **cada fase deja el juego jugable**, termina con verificación y se cierra con un commit.
 
 ### Fase 0 · Cimientos (2 a 3 sesiones)
-- [ ] 0.1 `git init` + primer commit; `.gitignore` para respaldos y logs.
+- [x] 0.1 `git init` + primer commit; `.gitignore` para respaldos y logs.
 - [ ] 0.2 Copiar Three.js a `vendor/` y quitar la dependencia de internet.
 - [ ] 0.3 Dividir `index.html` en módulos **sin cambiar comportamiento**. Verificar con `npm run check` y fotos antes y después: deben ser idénticas.
 - [ ] 0.4 Crear `config.js` con las perillas existentes.
@@ -302,6 +302,11 @@ Siguiente paso exacto: Fase 0 · 0.1 (`git init` + primer commit).
 Hecho: prototipos visuales en `prototipos/` (estación con 4 jugadores, comparación de estilos). Decisiones: solo PC, personajes Vóxel HD, relevo entre IAs (`GEMINI.md`, `AGENTS.md`). Sin cambios en `index.html`.
 Verificado: renders sin errores de consola (RTX 4060). No probado: FPS en movimiento.
 Siguiente paso exacto: Fase 0 · 0.1 (`git init` + primer commit).
+
+### 2026-12-07 · Claude (3)
+Hecho: `index.html` había sido reemplazado por otra versión (330 KB, sin interiores; origen desconocido, no fue Claude). Se reconstruyó la versión final desde `index-respaldo-pre-muebles.html` + las ediciones registradas (442.374 bytes, igual al original) y se restauró. La versión reemplazada quedó en `index-reemplazado-2232.html` (fuera de git). Fase 0 · 0.1 hecha: git iniciado, primer commit `59621eb`.
+Verificado: npm run check ✔ · consola sin errores ✔ · fotos de interiores ✘ (no se recorrieron todas las habitaciones).
+Siguiente paso exacto: Fase 0 · 0.2 (copiar Three.js a `vendor/`).
 
 ---
 
