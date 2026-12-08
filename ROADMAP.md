@@ -1,7 +1,8 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Fase 0 · paso 0.3b (separar la lógica de js/game.js en módulos con interfaces explícitas).
+> **Siguiente paso exacto:** Fase 0 · paso 0.4 (crear `config.js` con las perillas existentes).
+> **Alcance actual:** solo Plaza de Maipú (decidido el 2026-12-08). No hay campaña continua por ahora; el traslado a otras estaciones se desarrolla después.
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
 ---
@@ -181,7 +182,8 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 - [x] 0.2 Copiar Three.js a vendor/ y quitar la dependencia de internet.
 - [ ] 0.3 Dividir la lógica en módulos sin cambiar comportamiento. Verificar con npm run check y fotos antes y después: deben ser idénticas.
   - [x] 0.3a Extraer CSS y JavaScript de index.html; conservar el JavaScript como script clásico.
-  - [ ] 0.3b Separar js/game.js por sistemas con interfaces explícitas.
+  - [x] 0.3b Separar js/game.js por sistemas: 22 scripts clásicos en `js/core`, `js/mundo` y `js/juego` (orden de carga en index.html).
+  - [ ] 0.3c Interfaces explícitas entre sistemas (hoy comparten el ámbito global de los scripts clásicos).
 - [ ] 0.4 Crear `config.js` con las perillas existentes.
 - [ ] 0.5 Medir FPS en PC en 3 puntos de la plaza. Anotar los resultados aquí y fijar presupuestos.
 - [ ] 0.6 Niveles de calidad (bajo, medio, alto) según el resultado.
@@ -335,7 +337,15 @@ No probado: PC sin GPU dedicada.
 ### 2026-12-08 · Claude (6) — arreglos rápidos por cuadro
 Hecho: HUD con elementos cacheados que solo escribe lo que cambió; números de daño movidos con transform y tamaño del escenario cacheado (ResizeObserver); minimapa con índice espacial de 32 m (mismo orden de dibujo); wander de enemigos sin crear una función por cuadro.
 Verificado: npm run check ✔ · consola sin errores ✔ · HUD, minimapa, números de daño y campaña hasta la estación 2 ✔. Sin mediciones de rendimiento (preferencia del usuario: optimizar por lectura de código).
-Siguiente: paso 2 del plan — Vite + módulos ES (paso 0.3b) y separar exploración/campaña en modos.
+Siguiente: paso 0.3b (separar game.js en archivos, con scripts clásicos según la sección 5).
+
+### 2026-12-08 · Claude (7) — game.js separado en archivos
+Hecho: `js/game.js` (2.975 líneas) se partió sin cambiar el código en 22 scripts clásicos: `js/core/` (arranque, render, postproceso, audio, entrada, fisica, camara, tactil, bucle), `js/mundo/` (texturas, nivel, ciudad, arquitectura, muebles, manzanas, maipu) y `js/juego/` (personajes, particulas, estado, avisos, combate, hud). Comparten el ámbito global, así que **el orden de carga de index.html importa** (bucle.js va al final). Los dos `return` de arranque (sin Three.js / sin WebGL) pasaron a `throw`. `npm run check` (tests/check.js) revisa cada archivo y además todos juntos, para detectar nombres declarados dos veces.
+Decisión del usuario: por ahora el juego es solo Plaza de Maipú, sin campaña continua; el traslado a otras estaciones se desarrolla después. El código de campaña de Benja (js/campaign.js) sigue ahí sin tocar.
+Verificado: npm run check ✔ · consola sin errores por http://localhost:3000 y por doble clic (file://) ✔ · caminar, saltar, disparar, mapa grande, panel de ajustes, primera persona ✔ · campaña hasta la estación 2 ✔ · capturas ✔.
+No probado: controles táctiles y mando.
+Aviso para otras IAs y colaboradores: `js/game.js` ya no existe; los cambios locales sobre ese archivo hay que llevarlos al archivo nuevo que corresponda.
+Siguiente paso exacto: Fase 0 · paso 0.4 (`config.js` con las perillas existentes).
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

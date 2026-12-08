@@ -80,6 +80,28 @@
 <script src="vendor/three.min.js"></script>
 <script src="js/backpack.js"></script>
 <script src="js/campaign.js"></script>
-<script src="js/game.js"></script>
+<!-- el juego: scripts clásicos que comparten el ámbito global; el orden importa (ver tests/check.js) -->
+<script src="js/core/arranque.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/mundo/texturas.js"></script>
+<script src="js/mundo/nivel.js"></script>
+<script src="js/core/postproceso.js"></script>
+<script src="js/mundo/ciudad.js"></script>
+<script src="js/mundo/arquitectura.js"></script>
+<script src="js/mundo/muebles.js"></script>
+<script src="js/mundo/manzanas.js"></script>
+<script src="js/mundo/maipu.js"></script>
+<script src="js/juego/personajes.js"></script>
+<script src="js/juego/particulas.js"></script>
+<script src="js/core/audio.js"></script>
+<script src="js/juego/estado.js"></script>
+<script src="js/core/entrada.js"></script>
+<script src="js/juego/avisos.js"></script>
+<script src="js/juego/combate.js"></script>
+<script src="js/core/fisica.js"></script>
+<script src="js/core/camara.js"></script>
+<script src="js/juego/hud.js"></script>
+<script src="js/core/tactil.js"></script>
+<script src="js/core/bucle.js"></script>
 </body>
 </html>
