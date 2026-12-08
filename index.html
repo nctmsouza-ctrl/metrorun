@@ -30,7 +30,7 @@
   </div>
   <div id="skills" class="t"></div>
   <div id="xp"><i id="xpi"></i></div>
-  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> (mantener) sprint · <b>C</b> deslizar · <b>V</b> primera persona<br><b>Clic</b>/<b>1</b> dardo · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo<br><b>Mando:</b> RT dardo · LT pulso · Y perro · LB vínculo</div>
+  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> (mantener) sprint · <b>C</b> deslizar · <b>V</b> primera persona<br><b>Clic</b>/<b>1</b> <span class="attack-name">dardo</span> · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo<br><b>Mando:</b> RT <span class="pad-attack-name">dardo</span> · LT pulso · Y perro · LB vínculo</div>
   <div id="toast"></div>
   <div id="flash"></div>
   <div id="panel">
@@ -44,7 +44,30 @@
     <textarea id="json" readonly></textarea>
   </div>
   <div id="trot"><div style="font-size:48px">⟳</div><p>GIRA EL CELULAR</p><p style="font-size:14px;color:#cfc8ee">Cyber-Vet se juega en horizontal</p></div>
-  <div id="start"><h1>CYBER-VET</h1><p>Versión 0.2 · Calle del Distrito Neón</p><p>Corre, salta, dispara y sube de nivel. En el nivel 8 eliges tu profesión.</p><div class="go">CLIC PARA JUGAR</div></div>
+  <div id="campaignHud" hidden><strong id="campaignStation"></strong><span id="campaignStatus"></span><span id="campaignObjective"></span></div>
+  <button id="backpackOpen" type="button" hidden>Mochila (I)</button>
+  <div id="campaignControls" hidden>E · interactuar &nbsp; I · mochila &nbsp; H · botiquín</div>
+  <div id="start">
+    <h1>METRORUN</h1><p>Línea 5 · Plaza de Maipú a Vicente Valdés</p>
+    <p>Elige tu personaje</p>
+    <div id="campaignCharacters">
+      <button type="button" data-character="medic"><strong>Médico</strong><span>Más curación por botiquín</span></button>
+      <button type="button" data-character="singer"><strong>Cantante</strong><span>Más daño por disparo</span></button>
+      <button type="button" data-character="secretary"><strong>Secretaria</strong><span>Más capacidad de suministros</span></button>
+      <button type="button" data-character="fighter"><strong>Luchadora</strong><span>Más protección y daño</span></button>
+      <button type="button" data-character="athlete"><strong>Atleta</strong><span>Más rápido · salto alto y alijos en techos</span></button>
+      <button type="button" data-character="engineer"><strong>Ingeniero</strong><span>Fabrica armas y munición en talleres</span></button>
+    </div>
+    <button type="button" class="go">EXPLORACIÓN ORIGINAL</button>
+  </div>
+  <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
+    <section>
+      <header><h2 id="backpackTitle">Mochila</h2><button id="backpackClose" type="button">Cerrar (I)</button></header>
+      <ul id="backpackItems"></ul>
+      <div id="backpackWorkshop" hidden><h3>Fabricación</h3><ul id="backpackRecipes"></ul></div>
+    </section>
+  </div>
+  <div id="campaignEnd" hidden><h1>LÍNEA 5 COMPLETADA</h1><p id="campaignResult"></p><button id="campaignReplay" type="button">Volver al inicio</button></div>
   <div id="prof"><h1>¡NIVEL 8!</h1><p>Elige tu profesión. Cambia cómo te mueves y peleas.</p>
     <div id="cards">
       <div class="card ok" data-p="vet"><h3>VETERINARIO</h3><p>Tu cyber-perro pelea contigo.<br><br><b>Vínculo (4):</b> el perro te lanza por los aires.</p></div>
@@ -55,6 +78,8 @@
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
 </div>
 <script src="vendor/three.min.js"></script>
+<script src="js/backpack.js"></script>
+<script src="js/campaign.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

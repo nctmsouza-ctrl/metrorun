@@ -76,3 +76,37 @@ body.touch.playing.bmo .tb:not(#tbM){display:none}
 #trot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0b0616;color:var(--cy);font-size:20px;letter-spacing:.12em;text-align:center;padding:20px}
 @media (orientation:portrait){body.touch #trot{display:flex}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#campaignCharacters{display:grid;grid-template-columns:repeat(2,minmax(10em,20em));gap:1em;margin:1em 1em 1.5em}
+#campaignCharacters button,#campaignReplay{font:inherit;color:#d9fdec;background:#161a2d;border:1px solid #54c5a2;border-radius:6px;padding:1em;cursor:pointer}
+#campaignCharacters button:hover,#campaignCharacters button:focus-visible,#campaignReplay:hover{background:#253b43;border-color:#bdffe5}
+#campaignCharacters strong,#campaignCharacters span,#campaignHud span{display:block}
+#campaignCharacters span{margin-top:.45em;color:#c8cadf}
+#start button.go{background:#131625;border:1px solid #6d7290;border-radius:4px;color:#bdc5db;cursor:pointer;padding:.8em 1.2em}
+#campaignHud{position:absolute;top:2%;left:50%;transform:translateX(-50%);text-align:center;background:#0d1725e8;color:#a6ffe1;border:1px solid #559e91;border-radius:4px;padding:.55em 1.2em;font-size:1.6em;pointer-events:none}
+#campaignHud span{color:#e4e5f3;font-size:.8em;margin-top:.25em}
+#campaignEnd:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c1121ed;color:#adffdf;font-size:2em}
+#campaignEnd h1{margin:0}
+
+#campaignCharacters{grid-template-columns:repeat(3,minmax(11em,15em));gap:.8em}
+#campaignCharacters button{border-color:var(--role);text-align:left;min-height:5.8em}
+#campaignCharacters strong{color:var(--role);font-size:1.2em}
+#campaignCharacters [data-character="medic"]{--role:#67ffc0}
+#campaignCharacters [data-character="singer"]{--role:#ff82d9}
+#campaignCharacters [data-character="secretary"]{--role:#7bddff}
+#campaignCharacters [data-character="fighter"]{--role:#ffae82}
+#campaignCharacters [data-character="athlete"]{--role:#c7ff63}
+#campaignCharacters [data-character="engineer"]{--role:#ffd264}
+#campaignObjective{color:#ffe198!important;font-weight:bold}
+#campaignControls{position:absolute;left:50%;transform:translateX(-50%);bottom:3.6em;color:#ebedff;background:#10182ad9;padding:.32em .7em;border-radius:3px;pointer-events:none}
+#backpackOpen:not([hidden]){position:absolute;right:1em;top:14em;z-index:2}
+#backpackOpen,#backpack button{background:#182938;border:1px solid #528784;border-radius:4px;padding:.52em .85em;color:#c9f6eb;font:inherit;cursor:pointer}
+#backpack:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#090e1cbb;font-size:1.2em}
+#backpack section{width:min(76%,790px);max-height:85%;overflow:auto;background:#101a2b;border:1px solid #528784;border-radius:8px;padding:1.2em 1.5em;box-shadow:0 1em 4em #0009}
+#backpack header{display:flex;align-items:center;justify-content:space-between;gap:1em}
+#backpack h2{color:#9aebd9;margin:0;font-size:1.6em}
+#backpack h3{color:#ffd264}
+#backpack ul{padding:0;list-style:none}
+#backpack li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.65em .1em;border-bottom:1px solid #35455b}
+#backpack li small{display:block;color:#b6c7dc}
+#backpack button:disabled{cursor:default;opacity:.5}
+#backpack button:focus-visible,#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}

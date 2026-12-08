@@ -1,0 +1,553 @@
+/* Campaña de Línea 5. El motor recibe las colisiones y los objetivos de la estación activa. */
+window.createMetroCampaign = function ({
+  THREE, scene, st, enemies, moveEnemy, hurt, removeEnemy, hpMax, toast,
+  respawnAt, enterArena, clearCombat, finish, heading, status, objective, mm, map,
+  backpack, openBackpack
+}) {
+  const route = [
+    ["Plaza de Maipú", "Plaza y Templo Votivo", "plaza"],
+    ["Santiago Bueras", "Bencineras y Cerro 15", "hill"],
+    ["Del Sol", "Terminal y estacionamientos", "terminal"],
+    ["Monte Tabor", "Viaducto y bandejón", "viaduct"],
+    ["Las Parcelas", "Pasajes y feria", "market"],
+    ["Laguna Sur", "Bloques y multicancha", "court"],
+    ["Barrancas", "Intercambio vial", "viaduct"],
+    ["Pudahuel", "Barrio comercial", "market"],
+    ["San Pablo", "Intercambio y puestos", "terminal"],
+    ["Lo Prado", "Plazoleta y comercio", "plaza"],
+    ["Blanqueado", "Galería de barrio", "market"],
+    ["Gruta de Lourdes", "Santuario y gruta", "church"],
+    ["Quinta Normal", "Parque y museo", "museum"],
+    ["Cumming", "Barrio Brasil", "plaza"],
+    ["Santa Ana", "Iglesia y cruce elevado", "church"],
+    ["Plaza de Armas", "Catedral y plaza", "church"],
+    ["Bellas Artes", "Museo y parque", "museum"],
+    ["Baquedano", "Plaza Baquedano / Plaza Dignidad", "roundabout"],
+    ["Parque Bustamante", "Parque lineal", "park"],
+    ["Santa Isabel", "Pasajes y almacenes", "market"],
+    ["Irarrázaval", "Avenida y comercio", "terminal"],
+    ["Ñuble", "Viaducto y galpones", "viaduct"],
+    ["Rodrigo de Araya", "Galpones y bodegas", "industrial"],
+    ["Carlos Valdovinos", "Corredor industrial", "industrial"],
+    ["Camino Agrícola", "Campus y patios", "museum"],
+    ["San Joaquín", "Campus y explanada", "park"],
+    ["Pedrero", "Estadio y accesos", "court"],
+    ["Mirador", "Centro comercial y paseo", "terminal"],
+    ["Bellavista de La Florida", "Terminal y galerías", "market"],
+    ["Vicente Valdés", "Terminal de Línea 5", "final"]
+  ];
+  const characters = {
+    medic: { name: "Médico", color: 0x67ffc0, suit: 0xcfdbd8, healing: 55, armor: 0, damage: 0 },
+    singer: { name: "Cantante", color: 0xff63cc, suit: 0x4f2362, healing: 32, armor: 0, damage: 3 },
+    secretary: { name: "Secretaria", color: 0x7bddff, suit: 0x294874, healing: 32, armor: 2, damage: 0, capacity: 3 },
+    fighter: { name: "Luchadora", color: 0xffa05a, suit: 0x79332e, healing: 32, armor: 4, damage: 4 },
+    athlete: { name: "Atleta", color: 0xc7ff63, suit: 0x283b35, healing: 32, armor: 0, damage: 0, athlete: true },
+    engineer: { name: "Ingeniero", color: 0xffd264, suit: 0x694b2e, healing: 32, armor: 1, damage: 0, engineer: true }
+  };
+  const group = new THREE.Group();
+  scene.add(group);
+  const cube = new THREE.BoxGeometry();
+  const materials = new Map();
+  const colliders = [];
+  const points = [];
+  let station = -1;
+  let character;
+  let deaths = 0, won = false;
+  let death, task, gate, impact;
+  const standardTask = { kind: "clear", done: true };
+  const active = () => station >= 0;
+  const arena = () => station > 0;
+
+  function block(parent, x, y, z, w, h, d, color, solid = false, glow = false) {
+    const key = color + ":" + glow;
+    if (!materials.has(key)) materials.set(key, glow
+      ? new THREE.MeshBasicMaterial({ color })
+      : new THREE.MeshLambertMaterial({ color }));
+    const mesh = new THREE.Mesh(cube, materials.get(key));
+    mesh.scale.set(w, h, d);
+    mesh.position.set(x, y + h / 2, z);
+    parent.add(mesh);
+    if (solid) colliders.push({ x0: x-w/2, x1: x+w/2, y0: y, y1: y+h,
+      z0: z-d/2, z1: z+d/2, tag: "" });
+    return mesh;
+  }
+
+  function sign(text, x, y, z, color = "#9affcb", width = 9) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 80;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#101420";
+    ctx.fillRect(0, 0, 512, 80);
+    ctx.strokeStyle = color;
+    ctx.strokeRect(3, 3, 506, 74);
+    ctx.fillStyle = color;
+    ctx.font = "bold 38px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(text.toUpperCase(), 256, 54, 486);
+    const material = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(canvas) });
+    const sprite = new THREE.Sprite(material);
+    sprite.scale.set(width, width * 80 / 512, 1);
+    sprite.position.set(x, y, z);
+    group.add(sprite);
+    return sprite;
+  }
+
+  function tree(x, z) {
+    block(group, x, 0, z, .45, 3.4, .45, 0x504033, true);
+    block(group, x, 2.5, z, 3.1, 2.8, 3.1, 0x2b5642);
+    block(group, x, 4.8, z, 1.9, 1.1, 1.9, 0x386a53);
+  }
+
+  function kiosk(x, z, color) {
+    block(group, x, 0, z, 6, 3.5, 4, 0x494959, true);
+    block(group, x, 2.7, z+2.1, 6.5, .35, .8, color, false, true);
+    block(group, x, .9, z+2.01, 4.7, 1.45, .08, 0x202531);
+  }
+
+  function buildArena(theme, landmark) {
+    const accent = [0x45eaac, 0xf6b674, 0x91aaff, 0xe17fb0][station % 4];
+    const box = (...args) => block(group, ...args);
+    box(0, -1, 0, 94, 1, 124, 0x252731, true);
+    box(0, 0, 0, 12, .025, 116, 0x343744);
+    for (let z = -52; z <= 52; z += 8) box(0, .03, z, .13, .015, 3, 0x9c8861);
+    for (const x of [-45, 45]) box(x, 0, 0, 2, 16, 122, 0x353848, true);
+    for (const z of [-60, 60]) box(0, 0, z, 92, 16, 2, 0x353848, true);
+    for (let z = -48; z <= 48; z += 16) {
+      for (const x of [-39, 39]) {
+        const h = 6 + ((z + 48 + station * 3) % 13);
+        box(x, 0, z, 9, h, 10, 0x3d414e, true);
+        for (let y = 2; y < h-1; y += 2.5) {
+          box(x + (x < 0 ? 4.55 : -4.55), y, z, .1, .5, 6, 0x6b5d50);
+        }
+      }
+      box(9, 0, z, .2, 4, .2, 0x414751);
+      box(9, 3.9, z, 1.2, .17, .4, accent, false, true);
+    }
+    // Los hitos quedan a los lados para dejar una vía libre entre ambos accesos.
+    if (theme === "hill") {
+      for (const x of [-21, 21]) {
+        box(x, 3.8, 13, 15, .5, 9, accent, false, true);
+        for (const offset of [-5, 5]) box(x+offset, 0, 13, .6, 4, .6, 0x667683, true);
+        box(x, 0, 13, 1.2, 1.65, .8, 0xa6a2a0, true);
+      }
+      for (let tier = 0; tier < 5; tier++) {
+        box(-24, tier*1.8, -29, 29-tier*4, 1.8, 25-tier*4, 0x4b543b, true);
+      }
+    } else if (theme === "roundabout") {
+      const island = new THREE.Mesh(new THREE.CylinderGeometry(12, 12, .35, 32),
+        new THREE.MeshLambertMaterial({ color: 0x496349 }));
+      island.position.set(-19, .16, -8);
+      group.add(island);
+      box(-19, .34, -8, 4, .65, 4, 0x97938c, true);
+      for (const z of [-16, 0]) tree(-23, z);
+      box(22, 0, -20, 18, .24, 34, 0x40444d);
+    } else if (theme === "church" || theme === "museum") {
+      box(-23, 0, -12, 19, 5, 16, 0x807470, true);
+      box(-23, 5, -12, 20, .5, 17, 0xb19d88);
+      for (const x of [-30, -26, -20, -16]) box(x, 0, -2, .65, 5, .65, 0xab9d87, true);
+      if (theme === "church") {
+        box(-23, 5, -12, 5, 7, 5, 0x72696c, true);
+        box(-23, 12, -12, .25, 2, .25, accent, false, true);
+        box(-23, 13, -12, 1.3, .22, .25, accent, false, true);
+      }
+      for (const z of [-24, -12, 0, 12]) tree(23, z);
+    } else if (theme === "viaduct" || theme === "industrial") {
+      for (const z of [-31, -9, 13, 35]) {
+        box(-21, 0, z, 3, 7, 3, 0x555460, true);
+        box(-21, 7, z, 11, 1.5, 22, 0x6c6772, true);
+        kiosk(22, z, accent);
+      }
+    } else if (theme === "park" || theme === "plaza" || theme === "court") {
+      box(-22, 0, -5, 23, .1, 65, theme === "court" ? 0x405957 : 0x3b583e);
+      for (const z of [-28, -15, 4, 19]) tree(-30, z);
+      if (theme === "court") {
+        for (const z of [-30, 20]) {
+          box(-21, .12, z, 19, .02, .13, 0xe1decc);
+          box(-21, .15, z, .25, 3, .25, 0xd8dad5, true);
+        }
+        box(-21, .12, -5, 19, .02, .13, 0xe1decc);
+      }
+      for (const z of [-22, -10, 8, 20]) box(22, 0, z, 4, .5, .9, 0x795d43, true);
+    } else {
+      for (let i = 0; i < 5; i++) kiosk((i % 2 ? -1 : 1)*(16 + station % 5), 24-i*11, accent);
+      box(-26, 0, -31, 14, 4.5, 14, 0x514d65, true);
+      box(-26, 4.5, -31, 15, .3, 15, accent, false, true);
+    }
+    if (theme === "final") {
+      for (const x of [-8, 8]) {
+        box(x, 0, -28, .95, 5, .95, 0x6a3b4b, true);
+        box(x, 4.7, -28, 2.75, .25, .6, 0xff3972, false, true);
+      }
+      box(0, 0, -38, 15, .12, 15, 0x552a40);
+    }
+    sign(landmark, -18, 5.5, -9, "#d4ccff", 13);
+    sign(route[station][0], 0, 4, 50);
+    for (const x of [-3.6, 3.6]) {
+      box(x, 0, -51, .8, 3.8, 1.4, 0x465164, true);
+      box(x, 1, -50.2, .55, 1.85, .15, accent, false, true);
+    }
+    box(0, 3.8, -51, 8, .65, 1.8, 0x414659, true);
+  }
+
+  function makeZombie(x, z, variant = "walker") {
+    const boss = variant === "boss";
+    const heavy = variant === "heavy";
+    const runner = variant === "runner";
+    const model = new THREE.Group();
+    const sc = boss ? 2.1 : heavy ? 1.35 : runner ? .91 : 1;
+    const shirt = boss ? 0x74344e : heavy ? 0x645d83 : runner ? 0x9d622f : 0x57585d;
+    const skin = boss ? 0x9d626f : 0x869c68;
+    block(model, 0, .7, 0, .6, .66, .33, shirt);
+    block(model, 0, 1.34, -.03, .41, .45, .37, skin);
+    const legs = [];
+    for (const side of [-1, 1]) {
+      block(model, side*.1, 1.56, -.223, .065, .055, .035, 0xff504e, false, true);
+      const hip = new THREE.Group();
+      hip.position.set(side*.18, .72, 0);
+      model.add(hip);
+      block(hip, 0, -.72, 0, .22, .72, .23, 0x343241);
+      legs.push(hip);
+      block(model, side*.39, 1.1, -.29, .19, .23, .7, skin);
+      if (boss || heavy) block(model, side*.43, 1.32, 0, .37, .29, .43, shirt);
+    }
+    model.scale.setScalar(sc);
+    model.position.set(x, 0, z);
+    scene.add(model);
+    const max = boss ? 1900 : Math.floor((34 + station*4)*(heavy ? 1.85 : runner ? .7 : 1));
+    const e = { type: "zombie", variant, boss, sc, x, y: 0, z, r: .36*sc, h: 1.8*sc,
+      g: model, legs, hp: max, max, lvl: 1+Math.floor(station/3), aggro: 0, prov: 0,
+      stun: 0, kx: 0, kz: 0, vx: 0, vz: 0, ph: Math.random()*6, cool: 0, slam: 3, detour: 0, side: x<0 ? -1 : 1 };
+    enemies.push(e);
+    return e;
+  }
+
+  function updateZombie(e, dt) {
+    const dx = st.x-e.x, dz = st.z-e.z, dist = Math.max(.001, Math.hypot(dx, dz));
+    const activeTarget = st.hp > 0 && (dist < (station === 0 ? 15 : 40) || e.aggro || e.prov > 0);
+    if (activeTarget) e.aggro = 1;
+    e.cool -= dt;
+    e.stun -= dt;
+    const winding = e.boss && updateBoss(e, dt, dist);
+    const baseSpeed = e.variant === "runner" ? 5 : e.variant === "heavy" ? 2.1 : 2.6;
+    const pace = e.boss ? (e.hp < e.max/2 ? 6.1 : 4.2) : baseSpeed+station*.045;
+    const speed = activeTarget && e.stun <= 0 && !winding ? pace : 0;
+    if (speed && dist < 1.35*e.sc && Math.abs(st.y-e.y) < e.h && e.cool <= 0) {
+      hurt(Math.max(3, (e.boss ? 35 : (e.variant === "heavy" ? 19 : 9)+station*.42) - backpack.armor));
+      e.cool = e.boss ? 1.2 : .9;
+    }
+    const chase = dist > .8*e.sc ? speed/dist : 0;
+    e.detour = Math.max(0, e.detour-dt);
+    const turn = e.detour > 0 ? e.side : 0;
+    const px = e.x, pz = e.z;
+    e.vx = (turn ? -dz*turn : dx)*chase + e.kx;
+    e.vz = (turn ? dx*turn : dz)*chase + e.kz;
+    e.kx *= Math.max(0, 1-8*dt);
+    e.kz *= Math.max(0, 1-8*dt);
+    moveEnemy(e, dt);
+    if (chase && Math.hypot(e.x-px,e.z-pz) < speed*dt*.2) {
+      if (turn) e.side *= -1;
+      e.detour = .5;
+    }
+    e.ph += dt*(speed ? 10 : 2);
+    e.g.position.set(e.x, Math.abs(Math.sin(e.ph))*(speed ? .055 : .015), e.z);
+    if (activeTarget) e.g.rotation.y = Math.atan2(-dx, -dz);
+    e.g.rotation.z = Math.sin(e.ph)*.062;
+    for (const [index, leg] of e.legs.entries()) {
+      leg.rotation.x = speed ? Math.sin(e.ph + index*Math.PI)*.38 : 0;
+    }
+  }
+
+  function updateBoss(e, dt, dist) {
+    if (impact) {
+      impact.time -= dt;
+      const radius = impact.radius;
+      impact.disk.material.opacity = .24 + .28 * (1 - Math.max(0, impact.time));
+      if (impact.time > 0) return true;
+      if (Math.hypot(st.x - impact.x, st.z - impact.z) <= radius && st.y < 1.35) {
+        hurt(Math.max(12, 46 - backpack.armor));
+      }
+      clearImpact();
+      e.slam = e.hp < e.max/2 ? 2.1 : 3.4;
+      return false;
+    }
+    e.slam -= dt;
+    if (e.slam > 0 || dist > 11 || st.hp <= 0) return false;
+    const radius = e.hp < e.max/2 ? 7 : 5.4;
+    const disk = new THREE.Mesh(new THREE.CircleGeometry(radius, 32),
+      new THREE.MeshBasicMaterial({ color: 0xff325a, transparent: true, opacity: .3, depthWrite: false }));
+    disk.rotation.x = -Math.PI/2;
+    disk.position.set(e.x, .045, e.z);
+    group.add(disk);
+    impact = { disk, radius, time: 1, x: e.x, z: e.z };
+    toast("¡ALÉJATE DEL CÍRCULO ROJO!", "#ff798e");
+    return true;
+  }
+
+  function clearImpact() {
+    if (!impact) return;
+    group.remove(impact.disk);
+    impact.disk.geometry.dispose();
+    impact.disk.material.dispose();
+    impact = null;
+  }
+
+  function loot(x, z, contents, name, color = 0xffcb6d, y = 0) {
+    const crate = block(group, x, y+.04, z, 1.35, .64, .95, 0x424657);
+    const strip = block(group, x, y+.68, z, 1.25, .075, .3, color, false, true);
+    const label = sign(name, x, y+1.35, z, "#" + color.toString(16), 2.8);
+    const remaining = Object.entries(contents);
+    const point = { x, y, z, r: y ? 3.2 : 2.6, height: y ? .42 : .95, txt: "Revisar " + name, color, fn() {
+      if (point.used || st.hp <= 0) return;
+      if (y >= 5.8) {
+        if (!character.athlete) { toast("ESTE ALIJO ES DEL ATLETA"); return; }
+        if (!st.onGround || st.y < y-.05) { toast("ATERRIZA EN EL TECHO PARA REVISAR EL ALIJO"); return; }
+      }
+      const collected = [];
+      for (const entry of remaining) {
+        const [id, qty] = entry;
+        if (!qty) continue;
+        if (qty === 1 && !backpack.items[id].limit && backpack.quantity(id)) {
+          entry[1] = 0;
+          continue;
+        }
+        const amount = backpack.add(id, qty);
+        if (!amount) continue;
+        entry[1] -= amount;
+        collected.push(backpack.items[id].name + (amount > 1 ? " ×" + amount : ""));
+      }
+      if (!remaining.some(([, qty]) => qty > 0)) {
+        point.used = true;
+        for (const marker of [crate, strip, label]) group.remove(marker);
+        label.material.map.dispose();
+        label.material.dispose();
+      }
+      toast(collected.length ? collected.join(" · ") + " → MOCHILA" : point.used ? "YA TIENES ESE EQUIPO" : "SIN ESPACIO PARA ESTOS SUMINISTROS",
+        "#" + color.toString(16));
+    } };
+    points.push(point);
+  }
+
+  function workbench(x, z) {
+    const color = 0xffae59;
+    block(group, x, .85, z, 2, .16, .9, 0x8b6550);
+    for (const dx of [-.8, .8]) block(group, x+dx, 0, z, .18, .85, .75, 0x44465e);
+    block(group, x, 1.01, z, .6, .28, .36, color);
+    sign("Taller", x, 2.15, z, "#ffae59", 3.1);
+    points.push({ x, y: 0, z, r: 3, height: 1.25, color, txt: "Usar banco de trabajo", fn() {
+      if (!character.engineer) { toast("EL INGENIERO PUEDE FABRICAR AQUÍ"); return; }
+      openBackpack(true);
+    } });
+  }
+
+  function rooftop(x, z) {
+    const h = 5.8;
+    block(group, x, 0, z, 5, h, 4, 0x374356, true);
+    block(group, x, h-.15, z, 5.1, .15, 4.1, 0x507171);
+    for (const dx of [-2.25, 2.25]) block(group, x+dx, .2, z+2.02, .16, 5.58, .07, 0x9acb53, false, true);
+    sign("Alijo elevado", x, h+2, z, "#c7ff63", 4.1);
+    loot(x, z, { kit: 1, cells: 12, medkit: 1 }, "Alijo del atleta", 0xc7ff63, h);
+  }
+
+  function setupTask(index) {
+    if (index > 0 && index % 5 === 2) {
+      const taskColor = 0xb99bff;
+      task = { kind: "fuse", found: false, done: false };
+      const fuse = block(group, -11, .15, -8, .45, .38, .45, taskColor, false, true);
+      const fuseLabel = sign("Fusible", -11, 1.45, -8, "#b99bff", 2.8);
+      const pickup = { x: -11, y: 0, z: -8, r: 2.8, color: taskColor, txt: "Recoger fusible", fn() {
+        task.found = pickup.used = true;
+        fuse.visible = fuseLabel.visible = false;
+        toast("FUSIBLE RECOGIDO · LLÉVALO AL GENERADOR", "#b99bff");
+      } };
+      points.push(pickup);
+      const lamp = block(group, 8, 1.25, -43, .45, .12, .35, 0xff5050, false, true);
+      block(group, 8, 0, -43, 1.7, 1.25, 1.1, 0x554857);
+      sign("Generador", 8, 2.2, -43, "#b99bff", 3.4);
+      const generator = { x: 8, y: 0, z: -43, r: 3, color: taskColor, txt: "Reparar generador", fn() {
+        if (!task.found) { toast("BUSCA EL FUSIBLE MARCADO EN EL MAPA"); return; }
+        task.done = generator.used = true;
+        lamp.material = materials.get(0x54fbb5+":true") || new THREE.MeshBasicMaterial({color:0x54fbb5});
+        materials.set(0x54fbb5+":true", lamp.material);
+        toast("VOLVIÓ LA ENERGÍA DEL METRO", "#aafde4");
+      } };
+      points.push(generator);
+    } else if (index > 0 && index % 5 === 4 && index < route.length-1) {
+      task = { kind: "radio", started: false, done: false, time: 0 };
+      const color = 0xffa966;
+      block(group, 9, 0, -17, 1.1, 1.15, .8, 0x4d536b);
+      block(group, 9, 1.12, -17, .1, 1.5, .1, color, false, true);
+      sign("Radio", 9, 3.5, -17, "#ffa966", 3);
+      const radio = { x: 9, y: 0, z: -17, r: 3.2, color, txt: "Enviar señal al metro", fn() {
+        task.started = radio.used = true;
+        task.time = 12;
+        toast("SEÑAL ENVIADA · VIENEN REFUERZOS ZOMBIS", "#ffa966");
+      } };
+      points.push(radio);
+    } else task = standardTask;
+  }
+
+  function update(dt) {
+    if (!active()) return;
+    if (impact && !enemies.some(e => e.boss)) clearImpact();
+    if (task.kind !== "radio" || !task.started || task.done) return;
+    const before = task.time;
+    task.time = Math.max(0, before-dt);
+    for (const cue of [10, 6, 2]) {
+      if (before < cue || task.time >= cue) continue;
+      const side = cue === 6 ? 1 : -1;
+      const raider = makeZombie(side*6, -27 + cue, "runner");
+      raider.aggro = 1;
+      if (station > 13) makeZombie(-side*6, -30 + cue, "heavy").aggro = 1;
+    }
+    if (!task.time) {
+      task.done = true;
+      toast("SEÑAL CONFIRMADA · DESPEJA EL ANDÉN", "#aafde4");
+    }
+  }
+
+  function arrive(index) {
+    if (index === 1) enterArena(group);
+    for (const enemy of enemies.slice()) removeEnemy(enemy);
+    clearCombat();
+    clearImpact();
+    for (const object of group.children.slice()) {
+      if (object.isSprite) { object.material.map.dispose(); object.material.dispose(); }
+      else if (object.geometry !== cube) { object.geometry.dispose(); object.material.dispose(); }
+      group.remove(object);
+    }
+    station = index;
+    colliders.length = points.length = 0;
+    death = null;
+    const [name, landmark, theme] = route[index];
+    if (index > 0) buildArena(theme, landmark);
+    const entry = index === 0 ? [24, 12] : [0, 48];
+    respawnAt(entry[0], .02, entry[1], index === 0 ? -.55 : 0);
+    st.invuln = 2;
+    const exit = index === 0 ? [44, -40] : [0, -51];
+    if (index === 0) {
+      loot(24, 8, { pistol: 1 }, "Armero de emergencia");
+      loot(28, 11, { vest: 1 }, "Casillero de protección", 0x6be6ff);
+      loot(28, 5, { medkit: 1, energy: 1 }, "Botiquín de calle", 0x78ffb5);
+      loot(18, 12, { scrap: 3, circuit: 1, cells: 14 }, "Caja eléctrica", 0x7fbeff);
+      workbench(20, 17);
+      rooftop(32, 18);
+      makeZombie(29, -5);
+      makeZombie(40, -22);
+    } else {
+      loot(-5, 37, { medkit: 1, energy: 1 }, "Suministros de andén", 0x78ffb5);
+      loot(6, 26, { scrap: 2 + index%3, circuit: 1, cells: 12 }, "Caja de mantenimiento");
+      if (index === 1) loot(-7, 12, { carbine: 1, cells: 14 }, "Armero de Bueras");
+      if (index === 3 || index === 10) loot(-7, 11, { plates: 1 }, "Casillero blindado", 0x6be6ff);
+      if (index % 2 === 0) loot(-6, -32, { kit: 1, medkit: 1 }, "Equipo de rescate", 0x78ffb5);
+      if (index % 3 === 1) {
+        workbench(-9, 43);
+        rooftop(14, 32);
+      }
+      const count = Math.min(14, 3 + Math.floor(index/2));
+      for (let i = 0; i < count; i++) {
+        const offset = index % 3 === 0 ? (i%3-1)*2 : 0;
+        const variant = index >= 10 && i%5 === 3 ? "heavy" : index >= 3 && i%4 === 2 ? "runner" : "walker";
+        makeZombie((i % 2 ? -1 : 1)*(2 + i%3) + offset, 17-i*4.4, variant);
+      }
+      if (index === route.length-1) {
+        loot(7, 4, { medkit: 2, kit: 1, cells: 24 }, "Reserva de emergencia", 0x78ffb5);
+        makeZombie(0, -34, "boss");
+      }
+    }
+    setupTask(index);
+    const next = route[index+1];
+    sign(next ? "Acceso al metro" : "Vicente Valdés", exit[0], 3, exit[1]);
+    gate = { x: exit[0], y: 0, z: exit[1], r: 4, color: 0x54fbb5,
+      txt: next ? "Viajar a " + next[0] : "Salir de Vicente Valdés", fn() {
+        if (st.hp <= 0 || won) return;
+        if (!backpack.quantity("pistol")) { toast("RECOGE LA PISTOLA DE RESPALDO EN EL ARMERO"); return; }
+        if (!backpack.armed) { toast("EQUIPA UN ARMA · I"); return; }
+        if (!task.done) { toast("COMPLETA EL OBJETIVO DE LA ESTACIÓN"); return; }
+        if (enemies.length) { toast("DESPEJA LA ZONA PARA ABRIR EL ACCESO"); return; }
+        if (next) arrive(index+1);
+        else { won = true; finish(deaths); }
+      } };
+    points.push(gate);
+    heading.textContent = (index+1) + "/" + route.length + " · " + name;
+    toast(name.toUpperCase(), "#83ffd7");
+  }
+
+  function start(id) {
+    character = characters[id];
+    backpack.begin(character);
+    arrive(0);
+  }
+
+  function recordDeath() {
+    death = { x: st.x, y: st.y, z: st.z };
+    deaths++;
+  }
+
+  function respawn() {
+    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : { x: 24, y: .02, z: 12 });
+    respawnAt(at.x, Math.max(.02, at.y), at.z);
+    if (death) {
+      clearCombat(false);
+      death = null;
+      toast("VOLVISTE AL LUGAR DE TU CAÍDA", "#ffad95");
+    }
+  }
+
+  function drawMap(ctx, width, height, mini) {
+    ctx.fillStyle = "#101622";
+    ctx.fillRect(0, 0, width, height);
+    const scale = mini ? 1 : Math.min(width / 130, height / 160);
+    const centerX = mini ? st.x : 0, centerZ = mini ? st.z : 0;
+    const x = value => width/2+(value-centerX)*scale;
+    const z = value => height/2+(value-centerZ)*scale;
+    ctx.fillStyle = "#333e56";
+    ctx.fillRect(x(-44), z(-59), 88*scale, 118*scale);
+    ctx.fillStyle = "#56607a";
+    for (const b of colliders.slice(5)) ctx.fillRect(x(b.x0), z(b.z0), (b.x1-b.x0)*scale, (b.z1-b.z0)*scale);
+    drawMarkers(ctx, x, z);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(x(st.x)-2, z(st.z)-2, 5, 5);
+    if (!mini) {
+      ctx.font = "bold 18px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(heading.textContent, width/2, 28);
+    }
+  }
+
+  function drawMarkers(ctx, x, z) {
+    ctx.save();
+    for (const point of points) {
+      if (point.used || (point.y >= 5.8 && !character.athlete)) continue;
+      ctx.fillStyle = "#" + point.color.toString(16);
+      ctx.fillRect(x(point.x)-3, z(point.z)-3, 6, 6);
+    }
+    ctx.fillStyle = "#ff5069";
+    for (const e of enemies) ctx.fillRect(x(e.x)-1, z(e.z)-1, e.boss ? 6 : 3, e.boss ? 6 : 3);
+    ctx.restore();
+  }
+
+  function updateHud() {
+    if (!active()) return;
+    const boss = enemies.find(e => e.boss);
+    const text = backpack.summary + " · " + enemies.length + " zombis" +
+      (boss ? " · Zombi Supremo " + Math.ceil(boss.hp/boss.max*100) + "%" : "");
+    let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
+      : !backpack.armed ? "Equipa un arma en la mochila · I"
+      : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")
+      : task.kind === "radio" && !task.done ? (task.started ? "Mantente con vida · " + Math.ceil(task.time) + " s" : "Envía la señal desde la radio")
+      : enemies.length ? "Despeja la estación" : gate.txt + " · E";
+    if (status.textContent !== text) status.textContent = text;
+    if (objective.textContent !== goal) objective.textContent = goal;
+
+  }
+
+  return {
+    active, arena, start, update, updateZombie, recordDeath, respawn, updateHud, drawMarkers,
+    get complete() { return won; },
+    colliders, points, characters, get name() { return character?.name; },
+    get athlete() { return !!character?.athlete; },
+    drawMini: () => drawMap(mm, 140, 140, true),
+    drawLarge: (width, height) => drawMap(map, width, height, false)
+  };
+};
