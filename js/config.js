@@ -1,0 +1,64 @@
+/* Cyber-Vet · js/config.js — PERILLAS del juego, editables a mano.
+   Cambia un número, guarda y recarga la página. No hace falta tocar nada más.
+   Va primero en index.html: los demás scripts leen de CONFIG al cargar.
+   Ojo: los ajustes de movimiento que el jugador cambió en el panel (tecla T) quedan guardados
+   en el navegador y pisan estos valores; el botón "restablecer" del panel vuelve a los de aquí. */
+"use strict";
+const CONFIG = {
+  /* ---- Movimiento del jugador (los mismos que el panel de ajustes, tecla T) ---- */
+  movimiento: {
+    runSpeed: 6.5,     // velocidad al trotar (m/s)
+    sprintSpeed: 10.5, // velocidad con Shift (m/s)
+    staDrain: 16,      // stamina que gasta el sprint por segundo
+    staRegen: 22,      // stamina que se recupera por segundo
+    accel: 26,         // aceleración en el suelo
+    friction: 34,      // frenado en el suelo
+    turnSlow: 11,      // giro a baja velocidad
+    turnFast: 2.6,     // giro a máxima velocidad
+    turnLoss: 0.45,    // velocidad que se pierde al girar (0 a 1)
+    sprint: 0.3,       // bono de sprint por impulso
+    skidMin: 7.5,      // velocidad mínima para derrapar
+    skidDecel: 30,     // fuerza del derrape
+    airAccel: 28,      // control en el aire
+    gravity: 32,       // gravedad
+    jumpVel: 11.5,     // fuerza del salto
+    jumpCut: 0.45,     // cuánto se corta el salto al soltar la tecla
+    coyote: 0.12,      // segundos para saltar después de dejar el borde
+    buffer: 0.12,      // segundos que se recuerda un salto apretado antes de aterrizar
+    slideBoost: 1.35,  // impulso al deslizarse
+    slideFric: 5,      // frenado al deslizarse
+    dashSpeed: 22,     // velocidad del dash
+    wallSlide: 3.5,    // velocidad al resbalar por una pared
+    camDist: 6.5,      // distancia de la cámara (m)
+    sens: 1            // sensibilidad del mouse
+  },
+
+  /* ---- Jugador y progreso ---- */
+  jugador: {
+    inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
+    nivelMax: 60,
+    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
+    vidaBase: 100, vidaPorNivel: 8,
+    energiaBase: 100, energiaPorNivel: 3,
+    danoPorNivel: 0.07             // +7 % de daño por cada nivel
+  },
+
+  /* ---- Habilidades (teclas 1 a 4) ---- */
+  habilidades: {
+    dardo:   { nivel: 1, energia: 0,  recarga: 0.26, dano: 12 },
+    pulso:   { nivel: 2, energia: 25, recarga: 2.5,  dano: 30, radio: 6.8 },
+    perro:   { nivel: 3, energia: 30, recarga: 5,    alcance: 28 },
+    vinculo: { nivel: 8, energia: 20, recarga: 4 }  // solo profesión veterinario
+  },
+
+  /* ---- Mundo y gráficos ---- */
+  mundo: {
+    colorNiebla: 0x0b1622,
+    densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
+    campoVision: 62,         // grados
+    distanciaMaxCamara: 900, // m
+    gotasLluvia: 520,
+    radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
+    radioDetalleTactil: 260  // lo mismo en celulares y tablets
+  }
+};

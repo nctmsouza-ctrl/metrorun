@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Fase 0 · paso 0.4 (crear `config.js` con las perillas existentes).
+> **Siguiente paso exacto:** Fase 0 · paso 0.3c (interfaces explícitas entre sistemas) o, si se prefiere avanzar en juego, Fase 1. Las mediciones 0.5 las hace el usuario en su PC (preferencia: no medir desde las IAs).
 > **Alcance actual:** solo Plaza de Maipú (decidido el 2026-12-08). No hay campaña continua por ahora; el traslado a otras estaciones se desarrolla después.
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
@@ -184,7 +184,7 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
   - [x] 0.3a Extraer CSS y JavaScript de index.html; conservar el JavaScript como script clásico.
   - [x] 0.3b Separar js/game.js por sistemas: 22 scripts clásicos en `js/core`, `js/mundo` y `js/juego` (orden de carga en index.html).
   - [ ] 0.3c Interfaces explícitas entre sistemas (hoy comparten el ámbito global de los scripts clásicos).
-- [ ] 0.4 Crear `config.js` con las perillas existentes.
+- [x] 0.4 Crear `config.js` con las perillas existentes (movimiento, jugador y progreso, habilidades, niebla, cámara, lluvia, radio de detalle).
 - [ ] 0.5 Medir FPS en PC en 3 puntos de la plaza. Anotar los resultados aquí y fijar presupuestos.
 - [ ] 0.6 Niveles de calidad (bajo, medio, alto) según el resultado.
 - **Listo cuando:** el juego se ve y funciona igual, está en git, carga sin internet y conocemos los números de rendimiento.
@@ -346,6 +346,13 @@ Verificado: npm run check ✔ · consola sin errores por http://localhost:3000 y
 No probado: controles táctiles y mando.
 Aviso para otras IAs y colaboradores: `js/game.js` ya no existe; los cambios locales sobre ese archivo hay que llevarlos al archivo nuevo que corresponda.
 Siguiente paso exacto: Fase 0 · paso 0.4 (`config.js` con las perillas existentes).
+
+### 2026-12-08 · Claude (8) — config.js
+Hecho: `js/config.js` (se carga primero) junta las perillas que estaban repartidas: movimiento (los mismos del panel T), punto de inicio, nivel máximo y fórmulas de XP/vida/energía/daño, nivel/energía/recarga/daño de las 4 habilidades, color y densidad de niebla, campo de visión, distancia de cámara, gotas de lluvia y radio de detalle PC/táctil. Los valores son exactamente los de antes. La niebla falsa de los edificios (fogD) ahora lee la densidad de la escena en vez de repetir 0.0075.
+Verificado: npm run check ✔ · consola sin errores (http y doble clic) ✔ · caminar, saltar, mapa, panel ✔ · campaña hasta estación 2 ✔ · capturas antes/después con la misma diferencia que dos corridas del mismo código (lluvia y grano) ✔.
+No probado: controles táctiles y mando. Ojo: los ajustes de movimiento guardados por el jugador en el navegador pisan config.js (el botón restablecer del panel vuelve a config.js).
+Pendiente para config.js: enemigos (vida, daño, aparición) y loot, cuando existan como tablas de datos.
+Siguiente paso exacto: Fase 0 · paso 0.3c (interfaces explícitas) o Fase 1.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

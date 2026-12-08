@@ -93,7 +93,7 @@ function updCamera(dt,inp){
     camera.lookAt(IP.x-dx,camera.position.y-dy,IP.z-dz);
     {const fl=Math.hypot(dx,dz)||1,fx=-dx/fl,fz=-dz/fl,str=(s.vx*(-fz)+s.vz*fx)/P.sprintSpeed;fpRoll+=(clamp(str,-1,1)*0.035-fpRoll)*Math.min(1,8*dt);camera.rotateZ(-fpRoll);}}
   else camera.lookAt(cam.fx,cam.fy+0.35,cam.fz);
-  const tf=(FP?78:62)+clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0);cam.fov+=(tf-cam.fov)*Math.min(1,6*dt);
+  const tf=(FP?78:CONFIG.mundo.campoVision)+clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0);cam.fov+=(tf-cam.fov)*Math.min(1,6*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
 }
 /* ---- ambiente ---- */

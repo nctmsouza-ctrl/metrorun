@@ -82,7 +82,7 @@ const HIDU={value:new Float32Array(24).fill(-9)};   // unidades de detalle const
 const AQM={},AROUGH={porc:0.12,dark:0.45};
 function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
   m.onBeforeCompile=s=>{s.uniforms.uHid=HIDU;s.vertexShader="attribute float aCell;\nuniform float uHid[24];\n"+s.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\n for(int i=0;i<24;i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");};return m;}
-const GFU={camPos:{value:camera.position},fogC:{value:scene.fog.color},fogD:{value:0.0075},uHid:HIDU};
+const GFU={camPos:{value:camera.position},fogC:{value:scene.fog.color},fogD:{value:scene.fog.density},uHid:HIDU};
 // vidrio lejano: "interior mapping" (piso, cielo, muros, mueble, cortinas, luz encendida o apagada) + reflejo
 const GFAKE=new THREE.ShaderMaterial({uniforms:GFU,
  vertexShader:`attribute float aCell;attribute vec4 aR;attribute vec3 aS;attribute vec2 aW;uniform float uHid[24];
@@ -224,7 +224,7 @@ function updArq(dt,force){if(!GFX&&++GFN>3){GFX=new THREE.ShaderMaterial({unifor
       else if(u.st===0&&d<AQ_IN){u.st=1;AQQ.push(u);}}
     if(nb>=22){const B=DUS.filter(u=>u.st===2).sort((a,b)=>duDist(b,x,z)-duDist(a,x,z));for(let i=0;i<nb-20;i++)if(duDist(B[i],x,z)>AQ_IN)freeDU(B[i]);}
     AQQ.sort((a,b)=>duDist(a,x,z)-duDist(b,x,z));
-    const cx=camera.position.x,cz=camera.position.z;const LR=TOUCHDEV?260:380;for(const m of ALODM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR;}
+    const cx=camera.position.x,cz=camera.position.z;const LR=TOUCHDEV?CONFIG.mundo.radioDetalleTactil:CONFIG.mundo.radioDetallePC;for(const m of ALODM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR;}
     for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR+60;}}
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;

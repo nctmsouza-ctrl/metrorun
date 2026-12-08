@@ -3,7 +3,8 @@
 "use strict";
 /* ================= Combate ================= */
 const enemies=[];
-const SK=[{n:"DARDO",k:"1",lvl:1,cost:0,cd:0.26},{n:"PULSO",k:"2",lvl:2,cost:25,cd:2.5},{n:"PERRO",k:"3",lvl:3,cost:30,cd:5},{n:"VÍNCULO",k:"4",lvl:8,prof:"vet",cost:20,cd:4}];
+const HAB=CONFIG.habilidades;
+const SK=[{n:"DARDO",k:"1",lvl:HAB.dardo.nivel,cost:HAB.dardo.energia,cd:HAB.dardo.recarga},{n:"PULSO",k:"2",lvl:HAB.pulso.nivel,cost:HAB.pulso.energia,cd:HAB.pulso.recarga},{n:"PERRO",k:"3",lvl:HAB.perro.nivel,cost:HAB.perro.energia,cd:HAB.perro.recarga},{n:"VÍNCULO",k:"4",lvl:HAB.vinculo.nivel,prof:"vet",cost:HAB.vinculo.energia,cd:HAB.vinculo.recarga}];
 const skUnlocked=i=>prog.lvl>=SK[i].lvl&&(!SK[i].prof||prog.prof===SK[i].prof);
 // proyectiles propios y enemigos
 const shots=[],ebolts=[];
@@ -35,7 +36,7 @@ function castDart(){
   if(armed&&!weapon){st.cd[0]=0.4;return false;}
   const ox=st.x,oy=st.y+1.35,oz=st.z,d=aimDir(ox,oy,oz);
   const speed=weapon?.powered?52:42,offset=armed?0.25:0.7;
-  s.a=true;s.life=1.3;s.dmg=(weapon?.damage||12)*dmgMul();
+  s.a=true;s.life=1.3;s.dmg=(weapon?.damage||HAB.dardo.dano)*dmgMul();
   s.vx=d[0]*speed;s.vy=d[1]*speed;s.vz=d[2]*speed;
   s.m.position.set(ox+d[0]*offset,oy+d[1]*offset,oz+d[2]*offset);
   s.m.lookAt(s.m.position.x+d[0],s.m.position.y+d[1],s.m.position.z+d[2]);s.m.visible=true;
@@ -47,10 +48,10 @@ function castDart(){
 }
 function castPulse(){
   novaT=0.32;nova.visible=true;nova.position.set(st.x,st.y+0.15,st.z);puff(st.x,st.y+0.3,st.z,18,0x22e8ff,7,2);tone(160,60,0.3,"sawtooth",0.06);st.shake=Math.max(st.shake,0.15);
-  for(const e of enemies.slice()){if(Math.hypot(e.x-st.x,e.z-st.z)<6.8&&Math.abs(e.y-st.y)<4){hitEnemy(e,30*dmgMul(),e.x-st.x,e.z-st.z,10,0.7);}}
+  for(const e of enemies.slice()){if(Math.hypot(e.x-st.x,e.z-st.z)<HAB.pulso.radio&&Math.abs(e.y-st.y)<4){hitEnemy(e,HAB.pulso.dano*dmgMul(),e.x-st.x,e.z-st.z,10,0.7);}}
   return true;}
 let charge=null;
-function castDog(){let best=null,bd=28;for(const e of enemies){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<bd){bd=d;best=e;}}
+function castDog(){let best=null,bd=HAB.perro.alcance;for(const e of enemies){const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<bd){bd=d;best=e;}}
   if(!best){toast("SIN OBJETIVO","#ff8a1f");return false;}charge={e:best,ph:0,t:0};tone(220,500,0.2,"triangle",0.05);return true;}
 function castLink(){
   camera.getWorldDirection(_d);let dx=_d.x,dz=_d.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;

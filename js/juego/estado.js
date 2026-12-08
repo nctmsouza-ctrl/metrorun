@@ -3,21 +3,22 @@
 "use strict";
 /* ================= Progreso (se guarda) ================= */
 const prog={lvl:1,xp:0,prof:null,kills:0};
-try{const s=JSON.parse(localStorage.getItem("cv_prog")||"null");if(s&&s.lvl>=1){prog.lvl=Math.min(60,s.lvl|0);prog.xp=s.xp|0;prog.prof=s.prof==="vet"?"vet":null;prog.kills=s.kills|0;}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem("cv_prog")||"null");if(s&&s.lvl>=1){prog.lvl=Math.min(CONFIG.jugador.nivelMax,s.lvl|0);prog.xp=s.xp|0;prog.prof=s.prof==="vet"?"vet":null;prog.kills=s.kills|0;}}catch(e){}
 function saveProg(){if(campaign?.active())return;try{localStorage.setItem("cv_prog",JSON.stringify(prog));}catch(e){}}
-const need=l=>30+15*l;
-const hpMax=()=>100+8*(prog.lvl-1);
-const enMax=()=>100+3*(prog.lvl-1);
-const dmgMul=()=>1+0.07*(prog.lvl-1);
+const CJ_=CONFIG.jugador;
+const need=l=>CJ_.xpBase+CJ_.xpPorNivel*l;
+const hpMax=()=>CJ_.vidaBase+CJ_.vidaPorNivel*(prog.lvl-1);
+const enMax=()=>CJ_.energiaBase+CJ_.energiaPorNivel*(prog.lvl-1);
+const dmgMul=()=>1+CJ_.danoPorNivel*(prog.lvl-1);
 
 /* ================= Estado del jugador ================= */
 const R=0.3,H=1.7,STEP=0.45,EPS=1e-4;
-const st={x:24,y:0.01,z:12,vx:0,vz:0,vy:0,onGround:false,coyote:0,buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,slideT:0,wallT:0,wallNx:0,wallNz:0,wallTouch:false,rising:false,face:0,sq:1,sqv:0,shake:0,phase:0,bank:0,lean:0,aimT:0,flipT:0,lead:1,jt:0,jside:0,jlock:false,flipDur:0.55,flipAxis:0,flipDir:1,sta:100,exh:false,staDelay:0,sprinting:false,mom:0,skidT:0,skidDir:0,turnV:0,acc:0,pface:0,phv:0,
+const st={x:CJ_.inicio.x,y:CJ_.inicio.y,z:CJ_.inicio.z,vx:0,vz:0,vy:0,onGround:false,coyote:0,buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,slideT:0,wallT:0,wallNx:0,wallNz:0,wallTouch:false,rising:false,face:0,sq:1,sqv:0,shake:0,phase:0,bank:0,lean:0,aimT:0,flipT:0,lead:1,jt:0,jside:0,jlock:false,flipDur:0.55,flipAxis:0,flipDir:1,sta:100,exh:false,staDelay:0,sprinting:false,mom:0,skidT:0,skidDir:0,turnV:0,acc:0,pface:0,phv:0,
   hp:100,en:100,invuln:0,cd:[0,0,0,0]};
-const cam={yaw:-0.55,pitch:0.3,fx:24,fy:1.3,fz:12,fov:62,dist:6.5};
+const cam={yaw:-0.55,pitch:0.3,fx:CJ_.inicio.x,fy:1.3,fz:CJ_.inicio.z,fov:CONFIG.mundo.campoVision,dist:6.5};
 st.hp=hpMax();st.en=enMax();
 function overlaps(b,px,py,pz){return px+R>b.x0&&px-R<b.x1&&pz+R>b.z0&&pz-R<b.z1&&py+H>b.y0+EPS&&py<b.y1-EPS;}
 function toward(vx,vz,tx,tz,step){const dx=tx-vx,dz=tz-vz,l=Math.hypot(dx,dz);if(l<=step)return[tx,tz];return[vx+dx/l*step,vz+dz/l*step];}
 function respawnAt(x,y,z,yaw=-0.55){st.x=x;st.y=y;st.z=z;st.vx=st.vz=st.vy=0;st.sliding=false;st.dashT=0;st.sta=100;st.exh=false;st.jt=0;st.jlock=false;st.flipT=0;cam.yaw=yaw;st.face=yaw;}
-function respawn(){if(campaign?.active())campaign.respawn();else respawnAt(24,0.01,12);}
+function respawn(){if(campaign?.active())campaign.respawn();else respawnAt(CJ_.inicio.x,CJ_.inicio.y,CJ_.inicio.z);}
 

@@ -491,7 +491,7 @@ for(let i=0;i<0;i++){const g=new THREE.Group();const b=new THREE.Mesh(new THREE.
   const l1=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.2),new THREE.MeshBasicMaterial({color:i%2?0xff2bd6:0x22e8ff}));l1.position.set(1.3,0,0);g.add(l1);
   const gl=glow(i%2?0xff2bd6:0x22e8ff,4,4,0.7);gl.position.set(1.4,0,0);g.add(gl);scene.add(g);flyers.push({g,cx:rr(-700,600),cz:rr(-450,350),R:rr(60,200),sp:rr(0.04,0.09)*(i%2?1:-1),y:rr(40,110),ph:rr(0,6.28)});}
 // lluvia
-const RAIN=520,rainPos=new Float32Array(RAIN*6),rainSeed=[];
+const RAIN=CONFIG.mundo.gotasLluvia,rainPos=new Float32Array(RAIN*6),rainSeed=[];
 for(let i=0;i<RAIN;i++)rainSeed.push([rr(-26,26),rr(0,30),rr(-26,26)]);
 const rainGeo=new THREE.BufferGeometry();rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
 const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0x9ad8ff,transparent:true,opacity:0.32,fog:false}));rain.frustumCulled=false;scene.add(rain);
