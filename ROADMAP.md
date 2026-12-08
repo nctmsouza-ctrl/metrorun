@@ -379,6 +379,12 @@ Verificado: npm run check ✔ · consola sin errores ✔ · fotos de los 20 tipo
 No probado: rendimiento con 16 zombis de tipos distintos en PC modesto (20 geometrías en memoria).
 Pendiente: poner `oleadas.prueba` en false para jugar normal.
 
+### 2026-12-08 · Claude (15) — calles con más luz y mobiliario
+Hecho: nuevo `js/mundo/calles.js` (va antes de maipu.js en index.html; maipu.js llama a `streetDress()` después de `roadLamps()`). Faroles cada 40 m alternando vereda, con brazo sobre la calzada, cabezal con lente, cono tenue, charco de luz en el suelo y reflejo alargado en el asfalto mojado; más faroles de sodio (cálidos) y la luz dinámica bajada de 1 a 0,6 para no quemar las fachadas. Veredas: paraderos con panel de publicidad luminoso (sin marcas), basureros con bolsas, bancas, grifos, tambores con fuego (luz que parpadea), basura (cajas, colchones, neumáticos), quioscos cerrados con neón. Postes de luz eléctrica con 3 cables colgando y transformadores. Semáforos en las esquinas de cada cruce (algunos apagados). En la calzada: alcantarillas (algunas con vapor) y manchas de agua. Todo va a los lotes estáticos (sin mallas ni luces dinámicas nuevas); los objetos se ponen solo donde no chocan con muros, casas ni postes.
+Verificado: npm run check ✔ · consola sin errores ✔ · fotos de 4 calles antes y después ✔ · juego, campaña hasta la estación 2 y apertura por archivo ✔.
+No probado: rendimiento (por decisión no se mide el PC; son solo más vértices en los mismos lotes) ni todas las calles del mapa (solo 4 puntos).
+Siguiente paso exacto: que el usuario recorra las calles y diga qué falta; luego campamentos de zombis en exploración.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

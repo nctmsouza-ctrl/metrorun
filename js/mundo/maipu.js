@@ -273,8 +273,9 @@ function parkCars(){for(const r of MR){const hz=r.ax==="x";
   for(let t=r.s0+8;t<r.s1-8;t+=rn(14,28)){for(const e of [r.a0+2.4,r.a1-2.4]){if(rng()<0.5)continue;const px=hz?t:e,pz=hz?e:t;if(onMR(px,pz,r)||onDG(px,pz,4))continue;
       if(rng()<0.07)truck(px,pz,hz?"x":"z",0x3a4a2a,rng()<0.5);else carAt(px,pz,hz?"x":"z",pk(CARC),rng()<0.35);}}
   for(let t=r.s0+20;t<r.s1-20;t+=rn(60,140)){const o=rn(r.a0+4,r.a1-4),px=hz?t:o,pz=hz?o:t;if(onMR(px,pz,r)||Math.hypot(px,pz)<40)continue;rubble(px,pz,rn(2,4),rng()*6+4|0);}}}
-function roadLamps(){for(const r of MR){const hz=r.ax==="x";for(let t=r.s0+15;t<r.s1-10;t+=58){for(const e of [r.a0-1.2,r.a1+1.2]){const px=hz?t:e,pz=hz?e:t;if(onMR(px,pz)||onDG(px,pz,2))continue;
-  if(rng()<0.18){strip(px,0,pz,0.25,rn(1,3),0.25,0x1c1438);continue;}lamp(px,pz,pk([0x22e8ff,0xff2bd6,0xffd23f,0x5dff8a,0xffffff]),6.4);}}}}
+// faroles cada 40 m, alternados entre veredas; el brazo los deja sobre la calzada (ver streetLamp en calles.js)
+function roadLamps(){for(const r of MR){const hz=r.ax==="x";for(const [e,dir,o] of [[r.a0-1.2,1,0],[r.a1+1.2,-1,20]])for(let t=r.s0+15+o;t<r.s1-10;t+=40){const px=hz?t:e,pz=hz?e:t;if(onMR(px,pz)||onDG(px,pz,2))continue;
+  if(rng()<0.16){strip(px,0,pz,0.25,rn(1,3),0.25,0x1c1438);continue;}streetLamp(px,pz,pk([0xffb35a,0xffb35a,0x22e8ff,0xff2bd6,0xffd23f,0x5dff8a,0xe8f0ff]),hz,dir);}}}
 /* ---- zonas especiales (las manzanas genéricas no se generan encima) ---- */
 const ZRECT=[[-1045,-620,150,290],[-147,-16,-154,-20],[-147,-16,-304,-154],[-147,-16,20,137],[16,438,-236,-20],[16,438,-398,-236],[16,306,-480,-398],[306,WX1,WZ0,-398],[438,WX1,-398,-318],[522,774,-171,-20],[470,650,20,137],[650,WX1,20,137],[560,WX1,137,WZ1]];
 const ZCIRC=[[-845,20,140]];
@@ -461,7 +462,7 @@ function buildRim(){arqRim();}
  const XS=[16,102,200,290,380,470,560,650,740,WX1],ZS=[20,70,137,214,291,375,WZ1];
  gridFill(XS,ZS,{[16]:0,[WX1]:0,[20]:0,[WZ1]:0,[200]:14,[137]:13},(x,z)=>[x>440?7:3,rng()<0.6?"casas":(rng()<0.6?"mix":"blocks"),3]);}
 buildPlaza();buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();buildCentro();buildRim();
-paintRoads();parkCars();roadLamps();
+paintRoads();parkCars();roadLamps();streetDress();
 for(let t=-560;t<440;t+=12){if(Math.abs(t)<24||onMR(0,t,MR[0]))continue;slab(-1.6,1.6,t-4.5,t+4.5,0x16301e,0.3);if(rng()<0.6)tree(0,t,rng()<0.3?"dead":"lush");}
 for(let t=-590;t<880;t+=12){if(Math.abs(t)<20||onMR(t,0,MR[1]))continue;slab(t-4.5,t+4.5,-1.6,1.6,0x2a2c34,0.45);if(rng()<0.25)jersey(t-4,0,t+4,0);}
 tank(28,24,0.1);tank(-36,-30,1.4);truck(-24,26,"x",0x3a4a2a);sandbags(18,26,30,26,2);
