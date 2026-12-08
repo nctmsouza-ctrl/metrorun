@@ -1,15 +1,15 @@
-﻿{
-    "name":  "cyber-vet-web",
-    "version":  "0.28.0",
-    "private":  true,
-    "description":  "RPG cyberpunk apocalÃ­ptico en Three.js (r128) ambientado en MaipÃº. Todo el juego vive en index.html.",
-    "scripts":  {
-                    "start":  "npx http-server . -p 8080 -c-1",
-                    "check":  "node --check js/game.js",
-                    "shot":  "node tests/shot.js",
-                    "movil":  "node servir.js"
-                },
-    "devDependencies":  {
-                            "playwright":  "^1.48.0"
-                        }
+{
+  "name": "cyber-vet-web",
+  "version": "0.28.0",
+  "private": true,
+  "description": "RPG cyberpunk apocalíptico en Three.js (r128) ambientado en Maipú. Página en index.html, estilos en css/game.css, lógica en js/game.js y Three.js en vendor/.",
+  "scripts": {
+    "start": "npx http-server . -p 8080 -c-1",
+    "check": "node --check js/game.js",
+    "shot": "node tests/shot.js",
+    "movil": "node servir.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
 }
