@@ -97,7 +97,7 @@ const GC=8,GRID=new Map(),BIGB=[],QB=[];let gridOn=false,qStamp=0;
 function gridAdd(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Math.floor(b.z0/GC),iz1=Math.floor(b.z1/GC);
   if((ix1-ix0+1)*(iz1-iz0+1)>300){BIGB.push(b);return;}for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){const k=(ix+2000)*4096+(iz+2000);let a=GRID.get(k);if(!a){a=[];GRID.set(k,a);}a.push(b);}}
 function buildGrid(){for(const b of boxes)gridAdd(b);gridOn=true;}
-function qBoxes(x0,x1,z0,z1){if(campaign?.arena())return campaign.colliders.filter(b=>b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1);if(!gridOn)return boxes;qStamp++;QB.length=0;for(const b of BIGB)if(b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1)QB.push(b);
+function qBoxes(x0,x1,z0,z1){if(campaign?.arena()){QB.length=0;for(const b of campaign.colliders)if(b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1)QB.push(b);return QB;}/* sin filter(): no crear un arreglo por consulta */if(!gridOn)return boxes;qStamp++;QB.length=0;for(const b of BIGB)if(b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1)QB.push(b);
   const ix0=Math.floor(x0/GC),ix1=Math.floor(x1/GC),iz0=Math.floor(z0/GC),iz1=Math.floor(z1/GC);
   for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){const a=GRID.get((ix+2000)*4096+(iz+2000));if(!a)continue;for(const b of a)if(b._q!==qStamp){b._q=qStamp;QB.push(b);}}
   if(campaign?.active())for(const b of campaign.colliders)if(b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1)QB.push(b);
@@ -120,39 +120,7 @@ function building(x,z,w,d,h,face,lines,col,collide,sy,sw,sh){
 // suelo
 addBox(WCX,-1,WCZ,WW+40,1,WD+40,"f");
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(WW+400,WD+400),new THREE.MeshLambertMaterial({map:asphalt}));floor.rotation.x=-Math.PI/2;floor.position.set(WCX,0,WCZ);asphalt.repeat.set((WW+400)/7,(WD+400)/7);scene.add(floor);
-/* ===== Asfalto mojado: reflejo plano de la ciudad en charcos ===== */
-const rtR=new THREE.WebGLRenderTarget(240,135,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter});
-const reflCam=new THREE.PerspectiveCamera();const texMat=new THREE.Matrix4();
-const wetMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-  uniforms:{tRefl:{value:rtR.texture},texMat:{value:texMat},time:{value:0},camPos:{value:new THREE.Vector3()}},
-  vertexShader:"uniform mat4 texMat;varying vec3 vW;varying vec4 vP;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vP=texMat*w;gl_Position=projectionMatrix*viewMatrix*w;}",
-  fragmentShader:`uniform sampler2D tRefl;uniform float time;uniform vec3 camPos;varying vec3 vW;varying vec4 vP;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-float fbm(vec2 p){return n(p)*.5+n(p*2.1)*.3+n(p*4.3)*.2;}
-void main(){
-  float d=length(camPos-vW);if(d>380.){gl_FragColor=vec4(0.);return;}  // más allá de 380 m fade<1 %: no vale la pena el fbm ni los 4 muestreos
-  float m=fbm(vW.xz*0.09+3.0);float puddle=smoothstep(0.5,0.64,m);
-  float wet=0.3+0.7*puddle;
-  vec2 rip=(vec2(n(vW.xz*7.+time*0.7),n(vW.xz*7.+9.-time*0.6))-.5)*(0.010+0.020*puddle);
-  vec2 uv=vP.xy/vP.w+rip;
-  vec3 r=texture2D(tRefl,uv).rgb*0.4+texture2D(tRefl,uv+vec2(0.006,0.)).rgb*0.2+texture2D(tRefl,uv-vec2(0.006,0.)).rgb*0.2+texture2D(tRefl,uv+vec2(0.,0.008)).rgb*0.2;
-  vec3 V=normalize(camPos-vW);float fr=pow(1.-clamp(V.y,0.,1.),2.2)*0.8+0.2;
-  float fade=exp(-d*0.012);
-  gl_FragColor=vec4(r*wet*fr*fade*1.25,1.);}`});
-const wetMesh=new THREE.Mesh(new THREE.PlaneGeometry(WW+400,WD+400),wetMat);wetMesh.rotation.x=-Math.PI/2;wetMesh.position.set(WCX,0,WCZ);wetMesh.position.y=0.012;wetMesh.renderOrder=2;scene.add(wetMesh);
-const _n=new THREE.Vector3(0,1,0),_v=new THREE.Vector3(),_t=new THREE.Vector3(),_rp=new THREE.Vector3(),_cp=new THREE.Vector3(),_rm=new THREE.Matrix4(),_la=new THREE.Vector3();
-function renderReflection(){
-  camera.updateMatrixWorld();_cp.setFromMatrixPosition(camera.matrixWorld);_rp.set(0,0,0);
-  _v.subVectors(_rp,_cp);_v.reflect(_n).negate().add(_rp);
-  _rm.extractRotation(camera.matrixWorld);_la.set(0,0,-1).applyMatrix4(_rm).add(_cp);
-  _t.subVectors(_rp,_la);_t.reflect(_n).negate().add(_rp);
-  reflCam.position.copy(_v);reflCam.up.set(0,1,0).applyMatrix4(_rm).reflect(_n);reflCam.lookAt(_t);
-  reflCam.fov=camera.fov;reflCam.aspect=camera.aspect;reflCam.near=camera.near;reflCam.far=camera.far;reflCam.updateProjectionMatrix();reflCam.updateMatrixWorld();
-  reflCam.matrixWorldInverse.copy(reflCam.matrixWorld).invert();
-  texMat.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1);texMat.multiply(reflCam.projectionMatrix);texMat.multiply(reflCam.matrixWorldInverse);
-  wetMat.uniforms.camPos.value.copy(_cp);
-  const _fg=fpGun.visible;fpGun.visible=false;floor.visible=false;wetMesh.visible=false;renderer.setRenderTarget(rtR);renderer.render(scene,reflCam);renderer.setRenderTarget(null);floor.visible=true;wetMesh.visible=true;fpGun.visible=_fg;}
+/* (reflejo de charcos eliminado 2026-12-08: volvía a dibujar toda la ciudad cada cuadro; está en el historial de git) */
 /* ===== Post-proceso: bloom de neón, grading, viñeta y grano ===== */
 const qScene=new THREE.Scene(),qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2));qScene.add(qMesh);
 const PV="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
@@ -177,8 +145,7 @@ function mkRT(w,h,f){return new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max
 function resizePost(){[rtS,rtA1,rtA2,rtB1,rtB2].forEach(r=>r&&r.dispose());rtS=mkRT(RW,RH,true);rtA1=mkRT(RW/2,RH/2);rtA2=mkRT(RW/2,RH/2);rtB1=mkRT(RW/4,RH/4);rtB2=mkRT(RW/4,RH/4);matFinal.uniforms.res.value.set(RW,RH);}
 function pass(m,t){qMesh.material=m;renderer.setRenderTarget(t);renderer.render(qScene,qCam);}
 let postT=0;
-function renderPost(dt){postT+=dt;wetMat.uniforms.time.value=postT;
-  if(!campaign?.arena())renderReflection();
+function renderPost(dt){postT+=dt;
   renderer.setRenderTarget(rtS);renderer.render(scene,camera);
   matBright.uniforms.t.value=rtS.texture;pass(matBright,rtA1);
   matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.4/(RW/2),0);pass(matBlur,rtA2);

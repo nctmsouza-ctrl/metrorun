@@ -326,6 +326,12 @@ Verificado: npm run check ✔ · consola sin errores (exploración y campaña ha
 No probado: PC sin GPU dedicada; el 9,9 s del informe de optimización no se reprodujo en este equipo (aquí arranca en ~2,6 s).
 Pendiente: FXAA opcional (necesita cambiar el filtro del render target y revisar el look); reducir variantes de shader para bajar la compilación.
 
+### 2026-12-08 · Claude (5) — sin reflejo de charcos
+Decisión del usuario: el reflejo del agua en el piso no es necesario. Se quitó renderReflection/wetMesh: volvía a dibujar toda la ciudad cada cuadro (~220 draw calls extra). qBoxes en la campaña ya no crea un arreglo por consulta.
+Medido (tests/fps.js, sin vsync, RTX 4060): inicio ~400 → ~700 fps; campamento ~210-310 → ~400-470 fps.
+Verificado: npm run check ✔ · consola sin errores ✔ · capturas calle/combate/interior: solo cambia el brillo del asfalto ✔ · campaña hasta estación 2 ✔.
+No probado: PC sin GPU dedicada.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
