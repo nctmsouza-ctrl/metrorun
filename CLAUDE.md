@@ -34,8 +34,9 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - Para depurar: `window.__cv` expone `st, cam, P, boxes, CAMPS, USE, ANX, FIRES, BEAMS, MR, renderer...`.
 
 ## Cómo trabajar
-- Abrir: doble clic en `index.html` o `npm start` (http://localhost:8080).
-- Sintaxis: `npm run check`.
+- Abrir: doble clic en `index.html` o `npm start` (http://127.0.0.1:3000; en "localhost" puede quedar una versión vieja en caché).
+- Sintaxis: `npm run check`. Todo junto (sintaxis + pruebas de regresión con fotos en `tests/out/regresion/`): `npm test`.
+- Otras IA trabajan en este repo por turnos: sus instrucciones están en `AGENTS.md` y `GEMINI.md`; si cambias una regla aquí, cámbiala también allá.
 - Capturas automáticas: `npm i` una vez, luego `npx playwright install chromium` y `npm run shot -- "[[24,12,-0.55,0.22,6]]"` → `tests/out/`. Formato: `[x, z, yaw, pitch, distanciaCámara, y?]`.
 - Antes de dar algo por listo: revisar sintaxis, cero errores en consola y mirar capturas.
 

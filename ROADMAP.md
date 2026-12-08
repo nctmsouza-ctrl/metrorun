@@ -403,6 +403,12 @@ Verificado: npm run check ✔ · consola sin errores ✔ · fotos de campaña co
 No probado: otras resoluciones aparte de 1280×720 (todo escala con el ancho, pero en pantallas muy anchas o bajas puede quedar justo); el botón Mochila queda tapado por el panel de ajustes cuando está abierto; los íconos de zombis y jefes de Gemini aún no llegan, así que la barra del jefe no tiene retrato.
 Siguiente paso exacto: cuando lleguen las hojas de íconos de personajes, zombis y jefes, recortarlas y ponerlas en el retrato, la selección de personaje y la barra del jefe.
 
+### 2026-12-08 · Claude (19) — repo listo para trabajar por turnos con otras IA
+Hecho: `npm test` corre la sintaxis y las pruebas nuevas de `tests/regresion.js` (antes vivían fuera del repo): abrir por archivo, exploración (caminar, saltar, mapa M, ajustes T), campaña hasta la estación 2 y HUD con jefes (barra del jefe, retrato, mochila, ajustes). Levanta su propio servidor en el puerto 3107, deja fotos en `tests/out/regresion/` y falla con código 1 si algo se rompe. `AGENTS.md` (Codex y otros) y `GEMINI.md` (Gemini CLI, Jules) reescritos con las reglas completas: cómo probar, sin push sin permiso, sin medir la PC, autos desactivados, formato de la nota de cierre. `CLAUDE.md`: puerto corregido (3000, no 8080) y mención de `npm test`.
+Verificado: npm test ✔ (4 de 4 pruebas, consola sin errores) ✔.
+No probado: que Gemini CLI o Codex lean y sigan bien las instrucciones; eso se ve en su primer turno.
+Siguiente paso exacto: el que sigue de Claude (18): recortar las hojas de íconos de personajes, zombis y jefes de Gemini cuando lleguen y ponerlas en el retrato, la selección de personaje y la barra del jefe. Mientras tanto, cualquier IA puede tomar ajustes pedidos por el usuario.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
