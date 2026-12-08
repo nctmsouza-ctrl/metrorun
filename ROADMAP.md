@@ -319,6 +319,13 @@ Verificado: npm run check ✔ · captura de inicio ✔ · consola sin errores �
 No probado: rendimiento en navegador normal con aceleración gráfica.
 Siguiente paso exacto: Fase 0 · paso 0.3b (separar la lógica de js/game.js en módulos con interfaces explícitas).
 
+### 2026-12-08 · Claude (4) — optimización de rendimiento
+Hecho: geometría con búferes tipados (GA) en vez de push a arreglos; texturas de datos sin canvas (y se suelta la copia en RAM al subirlas); quitadas texturas madera/tela que se generaban dos veces; grain() con canvas en CPU; updArq ya no bloquea 400 ms el primer cuadro (solo en teletransportes); 1 material por tinte de enemigo y sprites de vida compartidos; #flash cacheado; aimDir y cámara con 1 consulta a la grilla; partículas en 1 InstancedMesh; humo en 1 THREE.Points; suelo mojado corta a 380 m; lotes estáticos con niebla se ocultan pasados ~440 m. Compatible con la campaña de Benja (arena conserva las partículas).
+Medido (tests/arranque.js, RTX 4060, 3 pares alternados): cuadro peor en juego 46-51 ms → 18-19 ms; materiales 549 → 250; arranque 2,65 s → 2,6 s (sin cambio real: lo ahorrado en CPU se va en compilar 2 shaders nuevos en el primer cuadro; la compilación de shaders, ~0,8-1 s, es hoy el mayor costo del arranque).
+Verificado: npm run check ✔ · consola sin errores (exploración y campaña hasta la estación 2) ✔ · capturas lado a lado calle/interior/combate/arena/humo ✔.
+No probado: PC sin GPU dedicada; el 9,9 s del informe de optimización no se reprodujo en este equipo (aquí arranca en ~2,6 s).
+Pendiente: FXAA opcional (necesita cambiar el filtro del render target y revisar el look); reducir variantes de shader para bajar la compilación.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
