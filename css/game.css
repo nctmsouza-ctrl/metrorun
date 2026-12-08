@@ -110,3 +110,37 @@ body.touch.playing.bmo .tb:not(#tbM){display:none}
 #backpack li small{display:block;color:#b6c7dc}
 #backpack button:disabled{cursor:default;opacity:.5}
 #backpack button:focus-visible,#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
+
+/* ===== Íconos de botones (img/iconos, generados con Gemini y recortados a 128 px) ===== */
+#campaignCharacters button::before,#start button.go::before,#btn::before,#backpackOpen::before,.tb::before,.sk .ic{content:"";background:center/contain no-repeat;pointer-events:none}
+#campaignCharacters button{position:relative;padding-left:5.2em}
+#campaignCharacters button::before{position:absolute;left:.5em;top:50%;width:4.2em;height:4.2em;transform:translateY(-50%);filter:drop-shadow(0 0 6px var(--role))}
+#campaignCharacters [data-character="medic"]::before{background-image:url(../img/iconos/medico.png)}
+#campaignCharacters [data-character="singer"]::before{background-image:url(../img/iconos/cantante.png)}
+#campaignCharacters [data-character="secretary"]::before{background-image:url(../img/iconos/secretaria.png)}
+#campaignCharacters [data-character="fighter"]::before{background-image:url(../img/iconos/luchadora.png)}
+#campaignCharacters [data-character="athlete"]::before{background-image:url(../img/iconos/atleta.png)}
+#campaignCharacters [data-character="engineer"]::before{background-image:url(../img/iconos/ingeniero.png)}
+#start button.go{display:inline-flex;align-items:center;gap:.6em}
+#start button.go::before{width:2.4em;height:2.4em;background-image:url(../img/iconos/exploracion.png)}
+#btn,#backpackOpen{display:inline-flex;align-items:center;gap:.4em}
+#btn::before,#backpackOpen::before{width:1.7em;height:1.7em}
+#btn::before{background-image:url(../img/iconos/ajustes.png)}
+#backpackOpen::before{background-image:url(../img/iconos/mochila.png)}
+#backpackOpen[hidden]{display:none}
+.sk .ic{position:absolute;left:.3em;right:.3em;top:.25em;bottom:1.05em;opacity:.95}
+.sk .n{top:auto;bottom:.15em;transform:none;font-size:.6em;letter-spacing:.04em}
+.sk.i0 .ic{background-image:url(../img/iconos/dardo.png)}
+.sk.i0.disparo .ic{background-image:url(../img/iconos/disparar.png)}
+.sk.i1 .ic{background-image:url(../img/iconos/pulso.png)}
+.sk.i2 .ic{background-image:url(../img/iconos/perro.png)}
+.sk.i3 .ic{background-image:url(../img/iconos/vinculo.png)}
+body.touch .sk .n{font-size:.75em}
+.tb{flex-direction:column;gap:.15em}
+.tb::before{width:55%;height:55%}
+.tb.sm{flex-direction:row;gap:.3em}.tb.sm::before{width:2.2em;height:2.2em}
+#tbJ::before{background-image:url(../img/iconos/saltar.png)}
+#tbF::before{background-image:url(../img/iconos/disparar.png)}
+#tbV::before{background-image:url(../img/iconos/vista.png)}
+#tbM::before{background-image:url(../img/iconos/mapa.png)}
+#tbS::before,#tbU::before,#tbR::before{display:none}

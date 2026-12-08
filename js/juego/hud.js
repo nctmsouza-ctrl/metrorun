@@ -3,7 +3,7 @@
 "use strict";
 /* ================= HUD ================= */
 const elSpd=$("spd"),elSt=$("st");
-const skEl=SK.map((S,i)=>{const d=document.createElement("div");d.className="sk"+(i===3?" s4":"");d.innerHTML='<div class="n">'+S.n+'</div><div class="k">'+S.k+'</div><div class="cd"></div><div class="lk"></div>';$("skills").appendChild(d);return {d,cd:d.querySelector(".cd"),lk:d.querySelector(".lk")};});
+const skEl=SK.map((S,i)=>{const d=document.createElement("div");d.className="sk i"+i+(i===3?" s4":"");d.innerHTML='<div class="ic"></div><div class="n">'+S.n+'</div><div class="k">'+S.k+'</div><div class="cd"></div><div class="lk"></div>';$("skills").appendChild(d);return {d,cd:d.querySelector(".cd"),lk:d.querySelector(".lk")};});
 // retrato pixelado
 (function(){const c=$("portrait"),x=c.getContext("2d");x.imageSmoothingEnabled=false;const f=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a*4,b*4,w*4,h*4);};
   f("#1c1236",0,0,16,16);f("#2a8c8a",1,12,14,4);f("#1f6f6c",1,12,14,1);f("#dfe8f0",6,13,3,2);
@@ -162,7 +162,7 @@ function startGame(character){
     $("tbF").textContent="DISPARAR";
     $("help").querySelector(".attack-name").textContent="disparar";
     $("help").querySelector(".pad-attack-name").textContent="disparo";
-    skEl[0].d.querySelector(".n").textContent="DISPARO";
+    skEl[0].d.querySelector(".n").textContent="DISPARO";skEl[0].d.classList.add("disparo");
     $("backpackOpen").hidden=false;
     $("campaignControls").hidden=false;
     applyCampaignOutfit(character,campaign.characters[character]);

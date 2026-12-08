@@ -354,6 +354,12 @@ No probado: controles táctiles y mando. Ojo: los ajustes de movimiento guardado
 Pendiente para config.js: enemigos (vida, daño, aparición) y loot, cuando existan como tablas de datos.
 Siguiente paso exacto: Fase 0 · paso 0.3c (interfaces explícitas) o Fase 1.
 
+### 2026-12-08 · Claude (9) — íconos en los botones
+Hecho: hoja de 18 íconos generada por el usuario con Gemini (`img/iconos/hoja-gemini.webp`), recortada en PNG de 128 px con fondo transparente (`img/iconos/*.png`). Puestos con CSS en: los 6 personajes, Exploración original, Ajustes, Mochila, las 4 habilidades (Dardo cambia a mira al pasar a Disparo en la campaña) y los botones táctiles Saltar, Dardo/Disparar, Vista y Mapa. Deslizar, Usar y Correr siguen solo con texto (no había ícono). `pantalla.png` quedó sin usar: no hay botón de pantalla completa (se activa sola en táctil).
+Verificado: npm run check ✔ · consola sin errores y sin imágenes faltantes ✔ · capturas de inicio, exploración, campaña y modo táctil ✔.
+No probado: en un celular real.
+Siguiente paso exacto: Fase 0 · paso 0.3c (interfaces explícitas) o Fase 1.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
