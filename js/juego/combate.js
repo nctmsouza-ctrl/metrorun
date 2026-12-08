@@ -86,7 +86,7 @@ function eOverlap(e,x,z){for(const b of qBoxes(x-e.r-0.1,x+e.r+0.1,z-e.r-0.1,z+e
 function moveEnemy(e,dt){let nx=e.x+e.vx*dt;if(eOverlap(e,nx,e.z)){if(e.type==="rat")e.dir*=-1;}else e.x=nx;let nz=e.z+e.vz*dt;if(!eOverlap(e,e.x,nz))e.z=nz;e.x=clamp(e.x,WX0+3,WX1-3);e.z=clamp(e.z,WZ0+3,WZ1-3);}
 function hitEnemy(e,dmg,kx,kz,kb,stun){e.hp-=dmg;e.flash=0.12;e.prov=8;for(const o of enemies)if(o.camp===e.camp)o.prov=Math.max(o.prov,6);const l=Math.hypot(kx,kz)||1;e.kx=kx/l*kb;e.kz=kz/l*kb;e.stun=Math.max(e.stun,stun||0.15);popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,"#ffe14a");tone(260,120,0.06,"square",0.03);
   if(e.hp<=0)killEnemy(e);}
-function killEnemy(e){const i=enemies.indexOf(e);if(i<0)return;removeEnemy(e);if(e.zm)zCorpse(e);if(e.camp&&e.camp.slots[e.slot]===e)e.camp.slots[e.slot]={t:28+Math.random()*14};
+function killEnemy(e){const i=enemies.indexOf(e);if(i<0)return;removeEnemy(e);if(e.zm)zCorpse(e);if(e.type==="zombie")campaign?.onZombieDeath?.(e);if(e.camp&&e.camp.slots[e.slot]===e)e.camp.slots[e.slot]={t:28+Math.random()*14};
   puff(e.x,e.y+0.4,e.z,16,e.type==="rat"?0xff2040:0xffa030,5,4);const base=(e.type==="rat"?12:22)*(1+0.32*(e.lvl-1)),xp=Math.max(1,Math.round(base*clamp(1+0.12*(e.lvl-prog.lvl),0.25,1.6)));
   prog.kills++;popup("+"+xp+" XP",e.x,e.y+1.4,e.z,"#22e8ff");addXP(xp);if(charge&&charge.e===e)charge.ph=1;}
 // paseo dentro del campamento; deja la velocidad en _wm (antes era una función creada por enemigo en cada cuadro)

@@ -367,6 +367,12 @@ Verificado: npm run check ✔ · consola sin errores ✔ · capturas de los 7 mo
 No probado: muchos zombis a la vez (cada zombi son ~11 mallas); escupidor, hinchado y gritón todavía no tienen comportamiento propio.
 Siguiente paso exacto: oleadas en Plaza de Maipú (5 oleadas, minijefe en la 3 y La Amalgama en la 5), luego campamentos de zombis en exploración y el combate del jefe.
 
+### 2026-12-08 · Claude (11) — oleadas en Plaza de Maipú
+Hecho: en la campaña, la estación Plaza de Maipú ahora es una defensa por oleadas (tabla en `config.js` → `oleadas`; con `lista: []` se desactivan). Empiezan 8 s después de equipar un arma; 5 oleadas con 20 s de descanso; máximo 16 zombis vivos a la vez; aparecen en calles a 26–44 m, en grupo y desde dos frentes. Oleada 3: minijefe "El Capataz" (bruto gigante que golpea el suelo). Oleada 5: jefe "La Amalgama" (1600 de vida, golpe en círculo rojo). Conductas nuevas: escupidor (se queda a media distancia y lanza ácido), hinchado (revienta al alcanzarte o al morir y daña a todos alrededor, también a otros zombis), gritón (llama 2 zombis, hasta 2 veces). El acceso al metro se abre al despejar la plaza.
+Verificado: npm run check ✔ · consola sin errores ✔ · las 5 oleadas completas con todos los tipos, minijefe y jefe ✔ · capturas de oleada 4 y 5 ✔ · campaña hasta la estación 2 (con oleadas desactivadas en la prueba) ✔.
+No probado: jugarlo de verdad (dificultad, si el jefe es justo, si el ácido se esquiva); las pruebas matan a los zombis por código. El ácido usa el mismo proyectil que los drones (no es verde).
+Siguiente paso exacto: que el usuario juegue las oleadas y ajuste config.js; luego campamentos de zombis en exploración y un combate de jefe con más fases.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

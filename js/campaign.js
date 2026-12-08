@@ -190,6 +190,9 @@ window.createMetroCampaign = function ({
     box(0, 3.8, -51, 8, .65, 1.8, 0x414659, true);
   }
 
+  // vida y velocidad por tipo (escupidor, hinchado y gritón son de las oleadas)
+  const HPMUL = { heavy: 1.85, runner: .7, spitter: .8, bloater: 1.4, screamer: .9 };
+  const SPEED = { runner: 5, heavy: 2.1, bloater: 1.9, spitter: 2.4, screamer: 3 };
   function makeZombie(x, z, variant = "walker") {
     const boss = variant === "boss";
     const heavy = variant === "heavy";
@@ -197,7 +200,7 @@ window.createMetroCampaign = function ({
     // modelo vóxel HD de js/juego/zombis.js (si no está cargado, se usa el modelo de bloques de antes)
     const zm = typeof zModel === "function" ? zModel(variant) : null;
     const model = zm ? zm.g : new THREE.Group();
-    const sc = boss ? 2.9 : heavy ? 1.35 : runner ? .91 : 1;
+    const sc = boss ? 2.9 : heavy ? 1.35 : runner ? .91 : variant === "bloater" ? 1.05 : 1;
     const shirt = boss ? 0x74344e : heavy ? 0x645d83 : runner ? 0x9d622f : 0x57585d;
     const skin = boss ? 0x9d626f : 0x869c68;
     if (!zm) {
@@ -218,7 +221,7 @@ window.createMetroCampaign = function ({
     model.scale.setScalar(sc);
     model.position.set(x, 0, z);
     scene.add(model);
-    const max = boss ? 1900 : Math.floor((34 + station*4)*(heavy ? 1.85 : runner ? .7 : 1));
+    const max = boss ? 1900 : Math.floor((34 + station*4)*(HPMUL[variant] || 1));
     const e = { type: "zombie", variant, boss, sc, x, y: 0, z, r: .36*sc, h: 1.8*sc,
       g: model, zm, legs, hp: max, max, lvl: 1+Math.floor(station/3), aggro: 0, prov: 0,
       stun: 0, kx: 0, kz: 0, vx: 0, vz: 0, ph: Math.random()*6, cool: 0, slam: 3, detour: 0, side: x<0 ? -1 : 1 };
@@ -232,11 +235,12 @@ window.createMetroCampaign = function ({
     if (activeTarget) e.aggro = 1;
     e.cool -= dt;
     e.stun -= dt;
-    const winding = e.boss && updateBoss(e, dt, dist);
-    const baseSpeed = e.variant === "runner" ? 5 : e.variant === "heavy" ? 2.1 : 2.6;
+    const winding = (e.boss || e.mini) && updateBoss(e, dt, dist);
+    const baseSpeed = SPEED[e.variant] || 2.6;
     const pace = e.boss ? (e.hp < e.max/2 ? 6.1 : 4.2) : baseSpeed+station*.045;
-    const speed = activeTarget && e.stun <= 0 && !winding ? pace : 0;
-    if (speed && dist < 1.35*e.sc && Math.abs(st.y-e.y) < e.h && e.cool <= 0) {
+    const hold = activeTarget && special(e, dt, dist);
+    const speed = activeTarget && e.stun <= 0 && !winding && !hold ? pace : 0;
+    if (speed && e.variant !== "bloater" && dist < 1.35*e.sc && Math.abs(st.y-e.y) < e.h && e.cool <= 0) {
       hurt(Math.max(3, (e.boss ? 35 : (e.variant === "heavy" ? 19 : 9)+station*.42) - backpack.armor));
       if (e.zm) zAttack(e);
       e.cool = e.boss ? 1.2 : .9;
@@ -271,15 +275,15 @@ window.createMetroCampaign = function ({
       impact.disk.material.opacity = .24 + .28 * (1 - Math.max(0, impact.time));
       if (impact.time > 0) return true;
       if (Math.hypot(st.x - impact.x, st.z - impact.z) <= radius && st.y < 1.35) {
-        hurt(Math.max(12, 46 - backpack.armor));
+        hurt(Math.max(12, (e.mini ? 30 : 46) - backpack.armor));
       }
       clearImpact();
       e.slam = e.hp < e.max/2 ? 2.1 : 3.4;
       return false;
     }
     e.slam -= dt;
-    if (e.slam > 0 || dist > 11 || st.hp <= 0) return false;
-    const radius = e.hp < e.max/2 ? 7 : 5.4;
+    if (e.slam > 0 || dist > (e.mini ? 7 : 11) || st.hp <= 0) return false;
+    const radius = (e.hp < e.max/2 ? 7 : 5.4) * (e.mini ? .7 : 1);
     const disk = new THREE.Mesh(new THREE.CircleGeometry(radius, 32),
       new THREE.MeshBasicMaterial({ color: 0xff325a, transparent: true, opacity: .3, depthWrite: false }));
     disk.rotation.x = -Math.PI/2;
@@ -390,12 +394,108 @@ window.createMetroCampaign = function ({
         toast("SEÑAL ENVIADA · VIENEN REFUERZOS ZOMBIS", "#ffa966");
       } };
       points.push(radio);
+    } else if (index === 0 && OL && OL.lista.length) { // lista vacía en config.js = sin oleadas
+      task = { kind: "waves", done: false };
+      waves = { i: -1, phase: "wait", t: OL.primeraEspera, queue: [], spawnT: 0 };
     } else task = standardTask;
+  }
+
+  /* ---------- Oleadas de Plaza de Maipú y conductas especiales (Claude) ---------- */
+  const OL = typeof CONFIG !== "undefined" ? CONFIG.oleadas : null;
+  let waves = null;
+  // punto de aparición: en una calle, lejos del jugador y sin chocar con nada
+  // con dir, aparecen en grupo desde esa dirección (la horda llega por una calle); si no hay lugar, desde cualquier lado
+  function wavePoint(cx = st.x, cz = st.z, r0 = OL.distancia[0], r1 = OL.distancia[1], dir = null) {
+    for (let k = 0; k < 40; k++) {
+      const a = dir !== null && k < 24 ? dir + (Math.random()-.5)*.9 : Math.random()*Math.PI*2, r = r0 + Math.random()*(r1-r0), x = cx + Math.cos(a)*r, z = cz + Math.sin(a)*r;
+      if ((typeof inRoad !== "function" || inRoad(x, z)) && !eOverlap({ r: .7, h: 1.8, y: 0 }, x, z)) return [x, z];
+    }
+    return null;
+  }
+  function nextWave() {
+    const w = OL.lista[++waves.i], q = [];
+    for (const [v, n] of Object.entries(w.tipos)) for (let i = 0; i < n; i++) q.push(v);
+    for (let i = q.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [q[i], q[j]] = [q[j], q[i]]; }
+    if (w.minijefe) q.splice(Math.floor(q.length/2), 0, "mini");
+    if (w.jefe) q.unshift("boss");
+    const d0 = Math.random()*Math.PI*2;
+    waves.queue = q; waves.phase = "fight"; waves.spawnT = 1; waves.burst = 6;
+    waves.dirs = [d0, d0 + Math.PI + (Math.random()-.5)*1.6]; // dos frentes por oleada
+    toast("OLEADA " + (waves.i+1) + "/" + OL.lista.length + " · " + w.nombre.toUpperCase(), "#ff7a5a");
+  }
+  function spawnWaveZombie(v) {
+    const p = wavePoint(st.x, st.z, OL.distancia[0], OL.distancia[1], waves.dirs[Math.random() < .65 ? 0 : 1]); if (!p) return false;
+    const e = makeZombie(p[0], p[1], v === "mini" ? "heavy" : v);
+    e.aggro = 1;
+    if (v === "mini") {
+      e.mini = true; e.name = "El Capataz"; e.sc = 1.9; e.g.scale.setScalar(1.9); e.r = .36*1.9; e.h = 1.8*1.9;
+      e.hp = e.max = OL.minijefeVida; toast("¡EL CAPATAZ! · ESQUIVA SUS GOLPES AL SUELO", "#ff5a3a");
+    }
+    if (v === "boss") { e.name = "La Amalgama"; e.hp = e.max = OL.jefeVida; toast("¡LA AMALGAMA SALE DEL METRO!", "#ff3a2a"); }
+    return true;
+  }
+  function wavesUpdate(dt) {
+    if (!waves || waves.phase === "done") return;
+    if (waves.phase === "wait") { if (backpack.armed && (waves.t -= dt) <= 0) nextWave(); return; }
+    if (waves.phase === "rest") { if ((waves.t -= dt) <= 0) nextWave(); return; }
+    waves.spawnT -= dt;
+    if (waves.queue.length && waves.spawnT <= 0 && enemies.length < OL.maxVivos) {
+      // al empezar la oleada sale un grupo de golpe; después, de a uno
+      const n = Math.min(waves.burst > 0 ? 3 : 1, waves.queue.length, OL.maxVivos - enemies.length);
+      for (let i = 0; i < n; i++) if (spawnWaveZombie(waves.queue[0])) waves.queue.shift();
+      waves.burst -= n;
+      waves.spawnT = waves.burst > 0 ? .25 : .45 + Math.random()*.4;
+    }
+    if (!waves.queue.length && !enemies.length) {
+      if (waves.i >= OL.lista.length-1) { waves.phase = "done"; task.done = true; toast("¡PLAZA DE MAIPÚ DESPEJADA!", "#83ffd7"); }
+      else { waves.phase = "rest"; waves.t = OL.pausa; toast("OLEADA SUPERADA · " + OL.pausa + " S PARA RECUPERARTE", "#83ffd7"); }
+    }
+  }
+  function wavesGoal() {
+    if (!waves) return "Despeja la estación";
+    if (waves.phase === "wait") return "Prepárate · la horda llega en " + Math.ceil(waves.t) + " s";
+    if (waves.phase === "rest") return "Recupérate y busca suministros · " + Math.ceil(waves.t) + " s";
+    return "Oleada " + (waves.i+1) + "/" + OL.lista.length + " · quedan " + (waves.queue.length + enemies.length);
+  }
+  // conductas propias; devuelve true si el zombi debe quedarse quieto este cuadro
+  function special(e, dt, dist) {
+    if (e.variant === "spitter") { // escupe ácido a media distancia
+      e.spit = (e.spit ?? 1.5) - dt;
+      if (dist < 13 && e.spit <= 0 && e.stun <= 0) {
+        const b = ebolts.find(q => !q.a);
+        if (b) { const y = e.y + 1.5, tx = st.x-e.x, ty = st.y+1-y, tz = st.z-e.z, l = Math.hypot(tx, ty, tz);
+          b.a = true; b.dmg = 7 + station*.4; b.life = 3; b.vx = tx/l*13; b.vy = ty/l*13 + 1.2; b.vz = tz/l*13; b.m.position.set(e.x, y, e.z); b.m.visible = true;
+          puff(e.x, y, e.z, 6, 0x9aff3a, 2, 1); if (e.zm) zAttack(e); }
+        e.spit = 2.4 + Math.random();
+      }
+      return dist < 9;
+    }
+    if (e.variant === "bloater" && dist < 1.8 && st.hp > 0) { killEnemy(e); return true; } // revienta al alcanzarte
+    if (e.variant === "screamer" && dist < 30) { // grita y llama refuerzos, hasta 2 veces
+      e.scr = (e.scr ?? 3) - dt;
+      if (e.scr <= 0 && (e.calls || 0) < 2) {
+        e.calls = (e.calls || 0) + 1; e.scr = 9; if (e.zm) zAttack(e);
+        puff(e.x, e.y + 1.7, e.z, 14, 0xff2a5a, 5, 1.5); toast("¡UN GRITÓN LLAMA A LA HORDA!", "#ff5a7a");
+        for (let i = 0; i < 2; i++) { const p = wavePoint(e.x, e.z, 5, 10); if (p) makeZombie(p[0], p[1], "walker").aggro = 1; }
+        return true;
+      }
+      return e.scr > 8.4; // se queda quieto mientras grita
+    }
+    return false;
+  }
+  // al morir: el hinchado explota y daña a todos alrededor (también a otros zombis)
+  function onZombieDeath(e) {
+    if (e.variant !== "bloater" || e.popped) return;
+    e.popped = true; if (e.g) e.g.visible = false;
+    puff(e.x, 1, e.z, 30, 0xd8ff40, 7, 3); puff(e.x, .6, e.z, 16, 0x6a7a30, 4, 4);
+    if (Math.hypot(st.x-e.x, st.z-e.z) < 3.6) hurt(Math.max(8, 28 - backpack.armor));
+    for (const o of enemies.slice()) if (Math.hypot(o.x-e.x, o.z-e.z) < 3.6) hitEnemy(o, 80, o.x-e.x, o.z-e.z, 8, .4);
   }
 
   function update(dt) {
     if (!active()) return;
-    if (impact && !enemies.some(e => e.boss)) clearImpact();
+    if (impact && !enemies.some(e => e.boss || e.mini)) clearImpact();
+    if (task.kind === "waves") wavesUpdate(dt);
     if (task.kind !== "radio" || !task.started || task.done) return;
     const before = task.time;
     task.time = Math.max(0, before-dt);
@@ -535,12 +635,13 @@ window.createMetroCampaign = function ({
 
   function updateHud() {
     if (!active()) return;
-    const boss = enemies.find(e => e.boss);
+    const boss = enemies.find(e => e.boss || e.mini);
     const text = backpack.summary + " · " + enemies.length + " zombis" +
-      (boss ? " · Zombi Supremo " + Math.ceil(boss.hp/boss.max*100) + "%" : "");
+      (boss ? " · " + (boss.name || "Zombi Supremo") + " " + Math.ceil(boss.hp/boss.max*100) + "%" : "");
     let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
       : !backpack.armed ? "Equipa un arma en la mochila · I"
       : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")
+      : task.kind === "waves" && !task.done ? wavesGoal()
       : task.kind === "radio" && !task.done ? (task.started ? "Mantente con vida · " + Math.ceil(task.time) + " s" : "Envía la señal desde la radio")
       : enemies.length ? "Despeja la estación" : gate.txt + " · E";
     if (status.textContent !== text) status.textContent = text;
@@ -549,7 +650,7 @@ window.createMetroCampaign = function ({
   }
 
   return {
-    active, arena, start, update, updateZombie, recordDeath, respawn, updateHud, drawMarkers,
+    active, arena, start, update, updateZombie, onZombieDeath, recordDeath, respawn, updateHud, drawMarkers,
     get complete() { return won; },
     colliders, points, characters, get name() { return character?.name; },
     get athlete() { return !!character?.athlete; },

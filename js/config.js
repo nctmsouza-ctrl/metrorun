@@ -51,6 +51,24 @@ const CONFIG = {
     vinculo: { nivel: 8, energia: 20, recarga: 4 }  // solo profesión veterinario
   },
 
+  /* ---- Oleadas de zombis en Plaza de Maipú (campaña, estación 1) ---- */
+  oleadas: {
+    primeraEspera: 8,  // segundos desde que equipas un arma hasta la primera oleada
+    pausa: 20,         // segundos de descanso entre oleadas
+    maxVivos: 16,      // zombis vivos a la vez como máximo (el resto espera su turno)
+    distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
+    minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
+    jefeVida: 1600,    // "La Amalgama"
+    // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
+    lista: [
+      { nombre: "Los primeros",  tipos: { walker: 6 } },
+      { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 } },
+      { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true },
+      { nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2, screamer: 1 } },
+      { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true }
+    ]
+  },
+
   /* ---- Mundo y gráficos ---- */
   mundo: {
     colorNiebla: 0x0b1622,
