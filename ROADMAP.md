@@ -409,6 +409,12 @@ Verificado: npm test ✔ (4 de 4 pruebas, consola sin errores) ✔.
 No probado: que Gemini CLI o Codex lean y sigan bien las instrucciones; eso se ve en su primer turno.
 Siguiente paso exacto: el que sigue de Claude (18): recortar las hojas de íconos de personajes, zombis y jefes de Gemini cuando lleguen y ponerlas en el retrato, la selección de personaje y la barra del jefe. Mientras tanto, cualquier IA puede tomar ajustes pedidos por el usuario.
 
+### 2026-12-08 · Claude (20) — HUD menos invasivo
+Hecho: la pantalla muestra menos cosas a la vez (bloque "HUD que no estorba" al final de `css/game.css` y lógica en `hud()` de `js/juego/hud.js`). Fuera: velocímetro y estado (QUIETO/SPRINT), botones Ajustes y Mochila (siguen con T e I), barra de teclas E/I/H (el aviso "E · …" ya sale solo al acercarse) y la línea de resumen del panel de misión (pistola, protección, botiquines; está en la mochila). Los controles completos se ven los primeros 14 s y después con F1; abajo a la derecha queda una línea chica de teclas (`#keys`). El panel de misión muestra solo la estación y el objetivo, más chico. Los avisos, la barra del jefe y el minimapa son más chicos. La barra de stamina solo aparece cuando no está llena. Las casillas bloqueadas quedan casi transparentes. Modo calma: con la vida llena, sin zombis a menos de 30 m y sin habilidades recargando, el retrato, las barras, las casillas y el minimapa se atenúan; vuelven al 100 % apenas hay pelea. Los letreros chicos del mundo (cajas, taller, fusible…) aparecen al acercarse (de 16 a 10 m); los grandes (estación, salida) se ven siempre. En `tests/regresion.js` la prueba del salto ahora mide la altura máxima en un segundo (medir en un instante fallaba a veces).
+Verificado: npm test ✔ (4 de 4) · consola sin errores ✔ · ayuda que se esconde a los 14 s, F1 la muestra y la esconde, el modo calma se apaga al perder vida ✔ · fotos de campaña con jefe y exploración ✔.
+No probado: jugarlo de verdad (si 30 m es buena distancia para el modo calma, si se extrañan los botones con el mouse); en celular no se revisó (solo PC).
+Siguiente paso exacto: que el usuario lo juegue y diga qué echa de menos o qué sigue sobrando; después, los íconos de Gemini (ver Claude 18).
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

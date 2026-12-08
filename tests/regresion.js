@@ -29,7 +29,8 @@ const PRUEBAS = {
     const s0 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1200); await p.keyboard.up('KeyW');
     const s1 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
-    await p.keyboard.press('Space'); await p.waitForTimeout(200); const salto = await p.evaluate(() => __cv.st.y); await p.waitForTimeout(1200);
+    await p.waitForTimeout(400); await p.keyboard.press('Space'); // altura máxima en el segundo siguiente (medir en un solo instante fallaba si la PC iba lenta)
+    const salto = await p.evaluate(async () => { let m = 0; const t = performance.now(); while (performance.now() - t < 1000) { m = Math.max(m, __cv.st.y); await new Promise(r => requestAnimationFrame(r)); } return m; }); await p.waitForTimeout(400);
     await p.keyboard.press('KeyM'); await p.waitForTimeout(300); const mapa = await p.evaluate(() => getComputedStyle(document.getElementById('bm')).display); await p.keyboard.press('KeyM');
     await p.keyboard.press('KeyT'); await p.waitForTimeout(300); const panel = await p.evaluate(() => document.getElementById('panel').classList.contains('on')); await p.keyboard.press('KeyT');
     await p.screenshot({ path: path.join(OUT, 'exploracion.png') }); await p.close();

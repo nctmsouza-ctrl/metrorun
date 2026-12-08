@@ -73,6 +73,7 @@ window.createMetroCampaign = function ({
     return mesh;
   }
 
+  const LABELS = [];
   function sign(text, x, y, z, color = "#9affcb", width = 9) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -91,6 +92,7 @@ window.createMetroCampaign = function ({
     sprite.scale.set(width, width * 80 / 512, 1);
     sprite.position.set(x, y, z);
     group.add(sprite);
+    if (width < 5) LABELS.push(sprite); // letreros chicos (cajas, taller…): solo se ven de cerca
     return sprite;
   }
 
@@ -566,6 +568,11 @@ window.createMetroCampaign = function ({
     for (const o of IMPS.slice()) if (!enemies.includes(o)) clearImpact(o); // jefe muerto a medio golpe
     if (typeof ZA !== "undefined") ZA.update(dt);
     separate();
+    // letreros chicos: aparecen al acercarse (de 16 m a 10 m) para no llenar la pantalla de texto
+    for (let i = LABELS.length - 1; i >= 0; i--) { const l = LABELS[i];
+      if (!l.parent) { LABELS.splice(i, 1); continue; }
+      const o = clamp((16 - Math.hypot(l.position.x - st.x, l.position.z - st.z)) / 6, 0, 1);
+      l.material.opacity = o; l.visible = o > 0.01; }
     if (task.kind === "waves") wavesUpdate(dt);
     if (task.kind !== "radio" || !task.started || task.done) return;
     const before = task.time;

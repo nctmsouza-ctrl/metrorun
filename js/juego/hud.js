@@ -61,6 +61,10 @@ bmCv.addEventListener("mousedown",e=>{BM.drag=true;BM.lx=e.clientX;BM.ly=e.clien
 addEventListener("mousemove",e=>{if(BM.on&&BM.drag){const S=bmScale()/(window.devicePixelRatio||1);BM.ox-=(e.clientX-BM.lx)/S;BM.oz-=(e.clientY-BM.ly)/S;BM.lx=e.clientX;BM.ly=e.clientY;}});
 addEventListener("keydown",e=>{if(!started||e.repeat||campaign?.complete)return;if(e.code==="KeyM"){toggleBigMap();}else if(BM.on&&e.code==="KeyR"){BM.ref=!BM.ref;if(BM.ref&&!BM.img){BM.img=new Image();BM.img.src=REFIMG;}}else if(BM.on&&e.code==="KeyC"){BM.ox=st.x;BM.oz=st.z;}else if(BM.on&&e.code==="Escape"){toggleBigMap();}});
 let hudT=0;
+/* HUD que no estorba: ayuda de controles los primeros segundos (y con F1), modo calma cuando no hay pelea */
+let helpEnd=0,helpOn=false,calmT=0;const stageEl=$("stage");
+addEventListener("keydown",e=>{if(e.code==="F1"){e.preventDefault();if(!e.repeat){helpOn=!(helpOn||performance.now()<helpEnd);helpEnd=0;}}});
+function enemyNear(r){for(const e of enemies){const x=e.x??e.g?.position.x,z=e.z??e.g?.position.z;if(x!=null&&Math.hypot(x-st.x,z-st.z)<r)return true;}return false;}
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
 const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),enEl=$("en"),entEl=$("ent"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
@@ -73,7 +77,10 @@ function hud(dt){const s=st,hv=Math.hypot(s.vx,s.vz);
   wT(lvlEl,(campaign?.name||(prog.prof==="vet"?"VETERINARIO":"SIN PROFESIÓN")).toUpperCase());wT(lvbEl,String(prog.lvl));
   campaign?.updateHud();
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
-  for(let i=0;i<4;i++){const u=skUnlocked(i),E=skEl[i];if(E.lock!==!u){E.lock=!u;E.d.classList.toggle("lock",!u);}wS(E.lk,"display",u?"none":"flex");wT(E.lk,SK[i].prof?"PROF.":"NIV "+SK[i].lvl);wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");wS(E.d,"opacity",(u&&s.en<SK[i].cost)?0.6:1);}
+  for(let i=0;i<4;i++){const u=skUnlocked(i),E=skEl[i];if(E.lock!==!u){E.lock=!u;E.d.classList.toggle("lock",!u);}wS(E.lk,"display",u?"none":"flex");wT(E.lk,SK[i].prof?"PROF.":"NIV "+SK[i].lvl);wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");wS(E.d,"opacity",!u?0.35:s.en<SK[i].cost?0.6:1);}
+  if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;helpEnd=performance.now()+14000;}const ay=helpOn||performance.now()<helpEnd;if(stageEl._ay!==ay){stageEl._ay=ay;stageEl.classList.toggle("ayuda",ay);}
+  const llena=s.sta>=99.5&&!s.exh;if(staEl._llena!==llena){staEl._llena=llena;staEl.parentNode.classList.toggle("llena",llena);}
+  calmT-=dt;if(calmT<=0){calmT=0.25;const calma=s.hp>=hpMax()-0.5&&!s.cd.some(c=>c>0)&&!enemyNear(30);if(stageEl._calma!==calma){stageEl._calma=calma;stageEl.classList.toggle("calma",calma);}}
   if(toastT>0){toastT-=dt;if(toastT<0.5)toastEl.style.opacity=Math.max(0,toastT*2);}
   mmT-=dt;if(mmT<=0){mmT=0.07;drawMM();}drawBigMap();}
 /* ---- panel, profesión ---- */
@@ -165,7 +172,7 @@ function startGame(character){
     $("help").querySelector(".pad-attack-name").textContent="disparo";
     skEl[0].d.querySelector(".n").textContent="DISPARO";skEl[0].d.classList.add("disparo");
     $("backpackOpen").hidden=false;
-    $("campaignControls").hidden=false;
+    $("keys").innerHTML="<b>F1</b> controles · <b>I</b> mochila · <b>H</b> botiquín · <b>M</b> mapa · <b>T</b> ajustes";
     applyCampaignOutfit(character,campaign.characters[character]);
     campaign.start(character);
   }else if(prog.lvl>=8&&!prog.prof)openProf();

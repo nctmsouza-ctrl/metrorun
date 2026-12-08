@@ -211,3 +211,33 @@ body.touch .sk .n{font-size:.75em}
 #backpack section{position:relative;border-radius:0;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;box-shadow:none;padding:.4em 1em}
 #panel{background:rgba(7,14,26,.94);background-clip:padding-box;border:1.6em solid transparent;border-image:url(../img/hud/panelChico.png) 36 fill / 1.6em stretch;padding:.2em .6em}
 #help{opacity:.8}
+
+/* ===== HUD que no estorba (menos ruido en pantalla) =====
+   Lo que se puede abrir con una tecla no se muestra siempre; lo que no cambia, se esconde; la pelea manda. */
+#spdbox,#btn,#backpackOpen,#campaignControls,#campaignStatus{display:none!important}
+/* controles: se ven los primeros segundos y con F1; el resto del tiempo solo una línea chica de teclas */
+#help{opacity:0;transition:opacity .6s;bottom:2.6em}
+#stage.ayuda #help{opacity:.85}
+#keys{position:absolute;right:1em;bottom:1em;font-size:.8em;color:#9fb6c8;opacity:.55;pointer-events:none;letter-spacing:.03em}
+#keys b{color:var(--cy);font-weight:400}
+/* panel de misión: solo estación y objetivo, más chico */
+#campaignHud{font-size:1.05em;min-width:0;padding:0 .9em}
+#campaignStation{font-size:1.05em}
+#campaignStation::after{height:.6em;margin:.05em auto 0}
+#campaignObjective{display:block;font-size:.95em}
+/* avisos más chicos */
+#toast{font-size:1.15em;top:38%}
+/* barra del jefe un poco más chica */
+#bossbar:not([hidden]){width:23em;top:13%}
+#bbn{font-size:.95em}
+/* stamina: solo se ve cuando la estás gastando */
+.bar.sta{transition:opacity .5s}
+.bar.sta.llena{opacity:0}
+/* casillas bloqueadas: casi invisibles hasta que se desbloquean (la opacidad la pone hud.js) */
+/* modo calma (vida llena, sin zombis a 30 m, sin habilidades recargando): el HUD de abajo se aparta */
+#uf,#skills,#xp,#mm,#mmf{transition:opacity .8s}
+#stage.calma #uf,#stage.calma #skills,#stage.calma #xp{opacity:.45}
+#stage.calma #mm,#stage.calma #mmf{opacity:.6}
+/* minimapa un poco más chico */
+#mm{width:10.4em;height:10.4em;right:1.75em;top:1.75em}
+#mmf{width:12em;height:12em}
