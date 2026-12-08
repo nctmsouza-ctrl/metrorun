@@ -59,6 +59,7 @@ const CONFIG = {
     distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
     minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
     jefeVida: 1600,    // "La Amalgama"
+    prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama. Poner en false para jugar normal
     // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
     lista: [
       { nombre: "Los primeros",  tipos: { walker: 6 } },

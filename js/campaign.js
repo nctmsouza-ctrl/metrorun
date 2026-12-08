@@ -394,9 +394,11 @@ window.createMetroCampaign = function ({
         toast("SEÑAL ENVIADA · VIENEN REFUERZOS ZOMBIS", "#ffa966");
       } };
       points.push(radio);
-    } else if (index === 0 && OL && OL.lista.length) { // lista vacía en config.js = sin oleadas
+    } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
       task = { kind: "waves", done: false };
-      waves = { i: -1, phase: "wait", t: OL.primeraEspera, queue: [], spawnT: 0 };
+      // modo prueba: una primera oleada con uno de cada tipo, El Capataz y La Amalgama
+      const lista = OL.prueba ? [{ nombre: "Prueba · todos los tipos", tipos: { walker: 1, runner: 1, heavy: 1, spitter: 1, bloater: 1, screamer: 1 }, minijefe: true, jefe: true }, ...OL.lista] : OL.lista;
+      waves = { i: -1, phase: "wait", t: OL.prueba ? 2 : OL.primeraEspera, queue: [], spawnT: 0, lista };
     } else task = standardTask;
   }
 
@@ -413,7 +415,7 @@ window.createMetroCampaign = function ({
     return null;
   }
   function nextWave() {
-    const w = OL.lista[++waves.i], q = [];
+    const w = waves.lista[++waves.i], q = [];
     for (const [v, n] of Object.entries(w.tipos)) for (let i = 0; i < n; i++) q.push(v);
     for (let i = q.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [q[i], q[j]] = [q[j], q[i]]; }
     if (w.minijefe) q.splice(Math.floor(q.length/2), 0, "mini");
@@ -421,7 +423,7 @@ window.createMetroCampaign = function ({
     const d0 = Math.random()*Math.PI*2;
     waves.queue = q; waves.phase = "fight"; waves.spawnT = 1; waves.burst = 6;
     waves.dirs = [d0, d0 + Math.PI + (Math.random()-.5)*1.6]; // dos frentes por oleada
-    toast("OLEADA " + (waves.i+1) + "/" + OL.lista.length + " · " + w.nombre.toUpperCase(), "#ff7a5a");
+    toast("OLEADA " + (waves.i+1) + "/" + waves.lista.length + " · " + w.nombre.toUpperCase(), "#ff7a5a");
   }
   function spawnWaveZombie(v) {
     const p = wavePoint(st.x, st.z, OL.distancia[0], OL.distancia[1], waves.dirs[Math.random() < .65 ? 0 : 1]); if (!p) return false;
@@ -447,7 +449,7 @@ window.createMetroCampaign = function ({
       waves.spawnT = waves.burst > 0 ? .25 : .45 + Math.random()*.4;
     }
     if (!waves.queue.length && !enemies.length) {
-      if (waves.i >= OL.lista.length-1) { waves.phase = "done"; task.done = true; toast("¡PLAZA DE MAIPÚ DESPEJADA!", "#83ffd7"); }
+      if (waves.i >= waves.lista.length-1) { waves.phase = "done"; task.done = true; toast("¡PLAZA DE MAIPÚ DESPEJADA!", "#83ffd7"); }
       else { waves.phase = "rest"; waves.t = OL.pausa; toast("OLEADA SUPERADA · " + OL.pausa + " S PARA RECUPERARTE", "#83ffd7"); }
     }
   }
@@ -455,7 +457,7 @@ window.createMetroCampaign = function ({
     if (!waves) return "Despeja la estación";
     if (waves.phase === "wait") return "Prepárate · la horda llega en " + Math.ceil(waves.t) + " s";
     if (waves.phase === "rest") return "Recupérate y busca suministros · " + Math.ceil(waves.t) + " s";
-    return "Oleada " + (waves.i+1) + "/" + OL.lista.length + " · quedan " + (waves.queue.length + enemies.length);
+    return "Oleada " + (waves.i+1) + "/" + waves.lista.length + " · quedan " + (waves.queue.length + enemies.length);
   }
   // conductas propias; devuelve true si el zombi debe quedarse quieto este cuadro
   function special(e, dt, dist) {
