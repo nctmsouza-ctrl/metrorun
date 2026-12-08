@@ -1,0 +1,10 @@
+node_modules/
+tests/out/
+npm-install.log
+# respaldos manuales: con git ya no hacen falta (siguen en disco, fuera del repo)
+index-respaldo-*.html
+index-reemplazado-*.html
+index-final-interiores.html
+# cuadros sueltos y GIF pesados del prototipo (se regeneran con prototipos/gif.js)
+prototipos/fotos/cuadros/
+prototipos/fotos/*.gif

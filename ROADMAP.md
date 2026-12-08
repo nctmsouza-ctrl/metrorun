@@ -1,0 +1,346 @@
+# CYBER-VET · BAJO TIERRA — Plan maestro
+
+> Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
+> **Siguiente paso exacto:** Fase 0 · paso 0.1 (iniciar git).
+> **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
+
+---
+
+## 1. La visión en una frase
+
+*Santiago colapsó. La gente vive en las líneas de metro. Tú partes en la estación Plaza de Maipú y cada salida a la superficie es una apuesta: llegar lejos, sacar loot y volver antes de que se acabe el filtro.*
+
+### Tres pilares (toda idea nueva debe servir a uno)
+
+1. **El hogar bajo tierra.** La estación es tu base y **cambia a la vista** a medida que la mejoras: de un andén oscuro a un barrio con mercado, huerto y clínica.
+2. **La salida arriesgada.** La superficie es hostil y limitada. Cada expedición tiene una tensión clara: *¿sigo o vuelvo?*
+3. **La red como progreso.** El mapa de líneas es el menú del juego. Cada estación conquistada es un capítulo nuevo con su propio escenario.
+
+### Tono
+
+Neón sobre oscuridad, lluvia, humo y chatarra reaprovechada. Esperanza comunitaria en la estación y peligro silencioso arriba. Nada de marcas reales: se usan nombres de estaciones, pero la señalética, los logos y los colores de línea son propios. Sin memoriales DDHH. Sin autos.
+
+---
+
+## 2. Diagnóstico: con qué contamos
+
+### Fortalezas (apostar fuerte)
+
+| Fortaleza | Cómo la explotamos |
+|---|---|
+| Todo es procedural, sin archivos de arte | Las estaciones nuevas se **programan**, no se modelan. Una plantilla y datos bastan. |
+| Interiores amoblados **con tipo** (cocina, baño, hospital, mercado, oficina…) | **El loot sale de los muebles que ya existen**: el hospital da medicinas, la cocina comida, la oficina chips. Es lo más original que tenemos. |
+| Carga por zonas (detalle que se arma y desarma) | Base para escenas separadas: estación y superficie. |
+| Niebla y color por barrio | Peligros atmosféricos (neblina ácida, tormentas). |
+| Pruebas automáticas (check, fotos, rendimiento) | Cada fase se cierra con evidencia y no con "parece que funciona". |
+| GPU de escritorio (RTX 4060 en el PC de desarrollo) | Sombras, decenas de luces, reflejos y bloom: ver `prototipos/`. |
+
+### Límites (y cómo los esquivamos)
+
+| Límite | Mitigación |
+|---|---|
+| `index.html` de 442 KB y 2.873 líneas | Fase 0: dividir en módulos. Así cada sesión de IA gasta menos cuota y se puede editar a mano. |
+| Sin git | Fase 0: git desde el primer paso. |
+| No hay juego: sin inventario, guardado, misiones ni escenas | Fase 1 construye la plomería **antes** del contenido. |
+| Rendimiento real sin medir (2,3 a 3,2 M de vértices visibles) | Medir FPS en PC en Fase 0 y definir presupuestos. El juego es **solo para PC** (decisión del 2026-12-07). |
+| 6 luces dinámicas, sin sombras | Estilo "oscuridad + neón + brillos falsos". El subterráneo lo favorece. |
+| Three.js r128 cargado desde internet | Copiarlo dentro del proyecto (`vendor/`). No actualizarlo por ahora. |
+| Personajes de bloques contra edificios semi-realistas | Dirección de arte: siluetas oscuras, equipo con luces, máscaras. Los bloques se leen como "trajes". |
+| Superficie continua = cara | **Superficie por estación como zona acotada** (radio de unos 150 m), no una ciudad infinita. |
+
+---
+
+## 3. Ideas e innovaciones
+
+### 3.1 El radio de exploración es diegético: el **filtro**
+- No hay un muro invisible. Llevas un filtro de aire que se gasta y un **marcador de filtro** en pantalla.
+- La **baliza** de la estación es una columna de luz cian visible desde toda la zona: siempre sabes dónde está tu casa.
+- Cuanto más lejos de la baliza, más rápido se gasta el filtro y más interferencia hay en el HUD (ruido, glitch en el minimapa).
+- **Progresión = radio**: mejores filtros y antenas repetidoras que instalas en la superficie amplían la zona segura.
+
+### 3.2 Loot que nace de los muebles
+- Cajones, refrigeradores, botiquines, estantes de góndola y escritorios son puntos **E: REVISAR**.
+- Tablas de loot por tipo de recinto: `hosp → medicina, vendas` · `kit → comida, agua` · `ofi → chips, baterías` · `merc → comida, chatarra` · `bat → químicos`.
+- Lo revisado queda marcado (puerta del cajón abierta). Reaparece después de X expediciones.
+- **No cuesta geometría nueva**: usa lo que ya está construido.
+
+### 3.3 El perro como sensor
+- Aprovechando a Cyber-Vet y al perro: tecla o botón **"OLFATEAR"**. El perro corre hacia el loot más cercano y ladra; aparece un pulso en el minimapa.
+- Más adelante el perro gruñe antes de un peligro. El compañero se vuelve mecánica, no adorno.
+
+### 3.4 Eres el veterinario de la estación
+- Clínica veterinaria como mejora de la base: curas animales (perros, gatos, ratas cibernéticas de carga) que te dan recompensas o compañeros con habilidades.
+- Da identidad propia al juego frente a otros "metro postapocalípticos".
+
+### 3.5 La estación evoluciona a la vista
+Niveles de la base, cada uno visible al instante porque todo es procedural:
+1. **Oscuro**: fogatas, carpas y una sola linterna colgante.
+2. **Generador reparado**: los fluorescentes vuelven, parpadeando.
+3. **Mercado**: puestos en la mezzanina y un vendedor con inventario.
+4. **Huerto hidropónico**: luz violeta y comida estable.
+5. **Clínica**: el veterinario y los compañeros.
+6. **Radio**: anuncios y misiones de otras estaciones.
+7. **Túnel abierto**: siguiente estación.
+
+### 3.6 Sonido sin archivos de audio
+- **Web Audio procedural**: zumbido de fluorescentes, goteras, eco, trenes fantasma lejanos y lluvia arriba. Sin descargar nada.
+- **Altavoz de la estación** con `speechSynthesis` en español: *"Atención, vecinos: el mercado abre en el andén dos."* Anuncios generados con plantillas. Es gratis y muy atmosférico.
+- **Vibración del control** (Gamepad API) al recibir daño o cuando el perro detecta algo.
+
+### 3.7 Clima que obliga a volver
+- **Tormenta de neblina ácida**: aviso por el altavoz, el cielo cambia de color y tienes 60 s para refugiarte en un edificio o en el metro.
+- Crea tensión sin necesidad de muchos enemigos.
+
+### 3.8 Morir no borra todo (extracción ligera)
+- Si caes en la superficie, pierdes la **mochila**, no el equipo. La mochila queda marcada en el mapa y puedes recuperarla en la siguiente salida.
+
+### 3.9 El diagrama de la red como menú
+- Pantalla de mapa estilo diagrama de metro, con diseño propio: estaciones apagadas, encendidas y en conflicto.
+- Es la pantalla de progreso, de viaje rápido entre estaciones conquistadas y de misiones.
+
+### 3.10 Túneles entre estaciones como niveles de transición
+- Tramos generados por semilla: vagones abandonados, bifurcaciones, ratas, agua y derrumbes. Cortos (2 a 4 minutos), oscuros y con linterna.
+- La linterna gasta batería y es **una de las 6 luces**, así que el límite técnico se vuelve mecánica.
+
+### 3.11 Vagones como casas
+- Los trenes detenidos en el andén son viviendas: cortinas, ropa colgada, luces de colores. Es reaprovechamiento visible y muy fotogénico.
+
+### 3.12 Semilla compartible
+- Cada mundo tiene una semilla. Un código de 6 letras permite que otra persona juegue la misma superficie.
+
+### 3.13 Modo foto
+- Cámara libre que oculta el HUD (ya tenemos la técnica en `tests/interior.js`). Sirve para mostrar el juego y para revisar arte.
+
+---
+
+## 4. Las estaciones (borrador)
+
+Cada estación es un **archivo de datos** más su decoración propia. Nombres reales; señalética propia.
+
+| Acto | Estación | Tema / idea | Nuevo en el juego |
+|---|---|---|---|
+| 1 | **Plaza de Maipú** | Hogar. Andén isla, mezzanina mercado, salida a la plaza. | Todo el bucle básico. |
+| 1 | Túnel a Santiago Bueras | Primer túnel, tutorial de linterna. | Túneles. |
+| 2 | **Del Sol / Laguna Sur** | Estaciones elevadas o en superficie: refugio expuesto, vientos ácidos. | Clima como enemigo. |
+| 3 | **San Pablo** | Gran nodo de combinación: ciudad-mercado, facción comerciante. | Facciones y comercio entre estaciones. |
+| 4 | **Quinta Normal** | Parque y museos tomados por la vegetación mutada. | Fauna, la clínica veterinaria brilla. |
+| 5 | **Plaza de Armas** | Centro histórico, catedral como fortaleza. | Mazmorra vertical. |
+| 6 | **Baquedano** | Frontera: la red se corta. Cliffhanger. | Final del primer arco. |
+
+*El orden y las estaciones se ajustan cuando terminemos el Acto 1.*
+
+### Plantilla de estación (datos)
+```js
+{ id:"plaza-maipu", nombre:"Plaza de Maipú", linea:5,
+  anden:{tipo:"isla", largo:80, ancho:9, profundidad:-14},
+  mezzanina:{mercado:true}, salidas:[{x:312,z:-68}],
+  superficie:{distrito:5, radio:150, semilla:1},
+  loot:"urbano", peligros:["perros","neblina"],
+  faccion:"vecinos", nivelBase:0 }
+```
+
+---
+
+## 5. Arquitectura técnica objetivo
+
+```
+cyber-vet-web/
+  index.html            ← solo carga scripts, sin lógica
+  vendor/three.min.js   ← local, ya no desde internet
+  js/
+    config.js           ← PERILLAS editables a mano (radio, precios, loot, colores)
+    core/   render, input, fisica, camara, luces, audio
+    mundo/  geometria (abat, RB, LT…), texturas, edificios, interiores, muebles, superficie
+    juego/  estado, guardado, inventario, items, loot, misiones, escenas, hud
+    estaciones/ plaza-maipu.js, (siguientes…)
+  tests/   check, fotos, perf, + guardado y escenas
+```
+
+- **Scripts clásicos (`<script src>`)**, sin bundler: se sigue abriendo igual y cualquiera lo entiende.
+- **Gestor de escenas**: `Escena {cargar, descargar, actualizar}`. La superficie de Maipú y la estación son escenas. El cambio se hace con un fundido a negro y la memoria se libera.
+- **Estado único serializable** (`GS`): jugador, inventario, mejoras de la base, misiones y semilla. Se guarda en `localStorage`, con exportar e importar.
+- **Ítems y loot como tablas de datos**, nunca escritos dentro de la lógica.
+- **Bus de eventos** (`emit("loot",…)`) para que las misiones escuchen sin ensuciar el código.
+
+### Presupuestos (se fijan en Fase 0 con mediciones en PC)
+| Medida | PC modesto | PC objetivo |
+|---|---|---|
+| FPS | ≥ 30 | ≥ 60 |
+| Vértices visibles | por definir | por definir |
+| Luces dinámicas | 4 | 6 |
+| Carga inicial | < 8 s | < 4 s |
+
+---
+
+## 6. Plan por fases
+
+Regla: **cada fase deja el juego jugable**, termina con verificación y se cierra con un commit.
+
+### Fase 0 · Cimientos (2 a 3 sesiones)
+- [ ] 0.1 `git init` + primer commit; `.gitignore` para respaldos y logs.
+- [ ] 0.2 Copiar Three.js a `vendor/` y quitar la dependencia de internet.
+- [ ] 0.3 Dividir `index.html` en módulos **sin cambiar comportamiento**. Verificar con `npm run check` y fotos antes y después: deben ser idénticas.
+- [ ] 0.4 Crear `config.js` con las perillas existentes.
+- [ ] 0.5 Medir FPS en PC en 3 puntos de la plaza. Anotar los resultados aquí y fijar presupuestos.
+- [ ] 0.6 Niveles de calidad (bajo, medio, alto) según el resultado.
+- **Listo cuando:** el juego se ve y funciona igual, está en git, carga sin internet y conocemos los números de rendimiento.
+
+### Fase 1 · Núcleo de juego (3 a 4 sesiones)
+- [ ] 1.1 Estado `GS` + guardado y carga automáticos, con prueba de ida y vuelta.
+- [ ] 1.2 Inventario (mochila con peso o espacios) + HUD táctil.
+- [ ] 1.3 Tabla de ítems y tablas de loot por tipo de recinto.
+- [ ] 1.4 Gestor de escenas con fundido (por ahora superficie ↔ sala de prueba).
+- [ ] 1.5 Filtro + baliza + radio diegético.
+- [ ] 1.6 Muerte → mochila perdida y recuperable.
+- **Listo cuando:** puedo salir, revisar un cajón, llevarme algo, morir o volver, y el juego lo recuerda al recargar.
+
+### Fase 2 · Estación Plaza de Maipú (3 a 5 sesiones)
+- [ ] 2.1 Plantilla de estación + datos de Plaza de Maipú.
+- [ ] 2.2 Estructura: andén isla, vías, bóveda, escaleras, mezzanina y torniquetes.
+- [ ] 2.3 Señalética propia (tipografía, flechas, nombre de estación).
+- [ ] 2.4 Base nivel 0: carpas, fogatas, vagón-casa, ropa colgada, NPCs quietos.
+- [ ] 2.5 Bajada desde el búnker de la plaza (USE existente en 312,-68) y salida de vuelta.
+- [ ] 2.6 Túnel norte bloqueado: "ZONA PELIGROSA · PRÓXIMAMENTE".
+- [ ] 2.7 Fotos y medición de FPS dentro de la estación.
+- **Listo cuando:** bajo, recorro la estación, subo, y se mueve dentro del presupuesto.
+
+### Fase 3 · Bucle completo (3 a 4 sesiones)
+- [ ] 3.1 Puntos de loot en muebles de la superficie (E: REVISAR) + perro olfateador.
+- [ ] 3.2 Vendedor en la mezzanina: vender y comprar filtros y baterías.
+- [ ] 3.3 Mejoras de la base, niveles 1 a 3 (generador, luces, mercado), visibles.
+- [ ] 3.4 Tablón de encargos: 3 misiones simples (traer X, explorar Y, rescatar perro).
+- [ ] 3.5 Tormenta ácida como evento.
+- **Listo cuando:** una partida de 20 minutos tiene objetivo, riesgo y recompensa.
+
+### Fase 4 · Vida y sonido (2 a 3 sesiones)
+- [ ] 4.1 Audio procedural (Web Audio) para la estación y la superficie.
+- [ ] 4.2 Altavoz con voz sintetizada.
+- [ ] 4.3 NPCs con rutinas simples (caminar entre puntos, conversar, dormir).
+- [ ] 4.4 Peligros en la superficie: perros salvajes, drones.
+- [ ] 4.5 Vibración del control.
+
+### Fase 5 · Pulido del Acto 1 (2 sesiones)
+- [ ] Mapa de la red como menú, modo foto, tutorial ligero, balance de economía, prueba con otra persona.
+- **Hito: primera versión mostrable.**
+
+### Fase 6 en adelante · Expansión
+- Túnel a Santiago Bueras → nueva estación con la plantilla. Repetir por acto.
+- Clínica veterinaria y compañeros, facciones, semilla compartible.
+
+---
+
+## 7. Riesgos y planes B
+
+| Riesgo | Señal | Plan B |
+|---|---|---|
+| El PC no mueve la superficie con todo activado | < 45 FPS en Fase 0 | Calidad baja: menos interiores cargados, radio de detalle menor, sin brillos. |
+| Dividir el archivo rompe algo sutil | Fotos distintas antes y después | Dividir en pasos pequeños, un commit por módulo, comparar fotos en cada paso. |
+| El alcance crece sin control | Fase con más de 6 sesiones | Recortar a lo que exige el pilar; el resto va a "Ideas en espera". |
+| Se acaba la cuota a mitad de tarea | — | Commits pequeños + nota de cierre (sección 8). Nunca dejar el juego roto en `main`. |
+
+---
+
+## 8. Protocolo para trabajar con varias IA (Claude, Gemini u otra)
+
+Cuando se acaba la cuota de una IA, el trabajo sigue con otra. Para que eso funcione, **el proyecto debe explicarse solo**: ninguna IA recuerda conversaciones anteriores, todo lo importante tiene que estar escrito aquí.
+
+### Archivos de arranque
+| Archivo | Lo lee | Contenido |
+|---|---|---|
+| `CLAUDE.md` | Claude Code | Reglas y contexto técnico (fuente de verdad) |
+| `GEMINI.md` | Gemini CLI | Apunta a `CLAUDE.md` y a este ROADMAP |
+| `AGENTS.md` | Codex, Cursor, Copilot y otros | Lo mismo |
+| `ROADMAP.md` | Todas | Plan, decisiones, siguiente paso y notas de cierre |
+
+Si una regla cambia, se cambia **solo en `CLAUDE.md`**; los otros dos solo apuntan.
+
+### Al empezar cualquier sesión (con cualquier IA)
+> "Lee `CLAUDE.md` y `ROADMAP.md`. Haz el **siguiente paso exacto** y nada más. Al terminar, deja la nota de cierre en la sección 10 y actualiza el siguiente paso."
+
+### Al terminar cualquier sesión: nota de cierre (pegar en la sección 10)
+```
+### AAAA-MM-DD · <Claude / Gemini / otra>
+Hecho: …
+Verificado: npm run check ✔/✘ · consola sin errores ✔/✘ · fotos revisadas ✔/✘
+No probado: …
+Siguiente paso exacto: …
+```
+
+### Reglas para que el relevo no rompa nada
+- **Commit al final de cada sesión**, con un mensaje que diga qué IA lo hizo. Si la siguiente IA rompe algo, se vuelve atrás con git.
+- **Una sesión = un paso** del checklist. Nunca dejar `index.html` (o los módulos) a medio editar.
+- **Verificar siempre igual**, sin importar la IA: `npm run check`, sin errores de consola, fotos con `tests/` o `prototipos/foto.js`.
+- Las decisiones tomadas (sección 12) **no se reabren** sin preguntarte. Una IA nueva no debe "mejorar" el estilo por su cuenta.
+- Pedir trabajo **nombrando el archivo** (sobre todo tras dividir en módulos): la IA lee menos y se equivoca menos.
+
+### Qué IA para qué (sugerencia)
+- **Diseñar sistemas nuevos** (escenas, estado, plantilla de estación): el modelo más potente disponible.
+- **Tareas mecánicas** (mover código, ajustar valores, textos, correr pruebas): cualquiera, incluso un modelo económico.
+- **Revisión cruzada:** que una IA revise el commit de la otra antes del siguiente paso. Atrapa errores baratos.
+
+### Lo que puedes hacer tú entre sesiones
+- Diseñar personajes en **MagicaVoxel** (sección 12) y guardarlos en `references/personajes/`.
+- Cambiar perillas en `js/config.js` (cuando exista).
+- Probar el juego y anotar bugs en la sección 9.
+- Dibujar las estaciones en papel y juntar fotos de referencia en `references/`.
+- Escribir textos: anuncios del altavoz, ítems, diálogos y misiones.
+
+---
+
+## 9. Bugs y pendientes conocidos
+- Letrero URGENCIAS medio oculto desde lejos.
+- Torre: altura de piso (FH = 5,6) por revisar.
+- Rendimiento real: nunca medido en PC.
+- Personajes vóxel: los cubitos parpadean en movimiento; necesitarán suavizado de bordes (FXAA/TAA).
+
+## 10. Notas de cierre de sesión
+### 2026-12-07 · Claude
+Hecho: plan maestro (este documento). Sin cambios de código.
+Siguiente paso exacto: Fase 0 · 0.1 (`git init` + primer commit).
+
+### 2026-12-07 · Claude (2)
+Hecho: prototipos visuales en `prototipos/` (estación con 4 jugadores, comparación de estilos). Decisiones: solo PC, personajes Vóxel HD, relevo entre IAs (`GEMINI.md`, `AGENTS.md`). Sin cambios en `index.html`.
+Verificado: renders sin errores de consola (RTX 4060). No probado: FPS en movimiento.
+Siguiente paso exacto: Fase 0 · 0.1 (`git init` + primer commit).
+
+---
+
+## 11. Decisiones abiertas (para ti)
+1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
+2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
+3. **¿Muerte con castigo?** Mochila recuperable (propuesto) o algo más duro o más suave.
+4. **¿Estaciones del Acto 2 en adelante?** El borrador de la sección 4 se puede cambiar por las que te parezcan más icónicas.
+
+## Ideas en espera
+Facciones con reputación · ratas de carga cibernéticas · semilla diaria · huerto con cultivos · trueque entre estaciones por radio · eventos de tren fantasma.
+
+---
+
+## 12. Dirección de arte (decisiones tomadas)
+
+### Plataforma: solo PC (2026-12-07)
+Sin límite de celular: sombras, muchas luces, reflejos en piso mojado, bloom HDR, corrección de color de cine. Referencia: `prototipos/metro-vision.html` y `prototipos/fotos/vision-*.png`.
+
+### Personajes: Vóxel HD (2026-12-07)
+Elegido frente a low-poly y suave (comparación: `prototipos/fotos/comparacion-estilos.png`, código: `prototipos/estilos.js`).
+- **Cámara tipo WoW:** tercera persona detrás y arriba, a 5–7 m. Se ven espalda, mochila, casco y cara.
+- **Vóxel de ~3 cm** (unos 60 de alto). Cabeza y manos pueden ir a 2 cm si hace falta detalle.
+- **Proporciones robustas:** cabeza +13 %, hombros, manos y botas gruesos.
+- **Silueta única por profesión**, reconocible en negro:
+
+| Profesión | Silueta | Color de luz |
+|---|---|---|
+| Veterinario | Visor ancho, perro al lado, bolso cruzado | Cian |
+| Médica | Máscara de gas con filtros, mochila médica con cruz verde | Verde |
+| Ingeniero | Casco con foco (luz real), mochila con antena, llave grande | Ámbar |
+| Artista | Gorro, audífonos de neón, abrigo largo manchado de pintura, spray | Magenta |
+
+- **Caras casi siempre cubiertas** (visor, máscara, bandana, barba): encaja con el mundo y esconde lo más difícil.
+- **Franjas de neón** en puños, botas, cierre y hombros: identifican al jugador en la oscuridad.
+- **Cruz verde, nunca roja** (la cruz roja es un emblema protegido).
+
+### Próximos pasos de personajes (después de la Fase 1)
+1. Lector de archivos `.vox` (MagicaVoxel) → los personajes se diseñan en MagicaVoxel, a mano o con ayuda de cualquier IA.
+2. Esqueleto con más articulaciones (columna, cuello, muñecas) y movimiento secundario (mochila, abrigo, antena).
+3. Animaciones: caminar, correr, reposo con respiración, interactuar, golpe.
+4. Suavizado de bordes para que los cubitos no parpadeen.
