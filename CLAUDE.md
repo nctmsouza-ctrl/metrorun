@@ -1,6 +1,6 @@
 # Cyber-Vet (web) — contexto para Claude Code
 
-RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chile)**. Juego web en **Three.js r128** (desde CDN), todo en un solo archivo: `index.html` (HTML + CSS + JS). Responde siempre en **español**, con honestidad sobre lo que no se probó en su máquina, y termina preguntándole cómo se siente el juego en sus palabras.
+RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chile)**. Juego web en **Three.js r128**, con entrada en `index.html`, estilos en `css/game.css`, lógica en `js/game.js` y biblioteca local en `vendor/three.min.js`. Responde siempre en **español**, con honestidad sobre lo que no se probó en su máquina, y termina preguntándole cómo se siente el juego en sus palabras.
 
 (La carpeta `Documents/cyber-vet` es un intento anterior en Godot 4; no se usa.)
 

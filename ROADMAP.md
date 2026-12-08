@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Fase 0 · paso 0.2 (copiar Three.js a `vendor/` y quitar la dependencia de internet).
+> **Siguiente paso exacto:** Fase 0 · paso 0.3b (separar la lógica de js/game.js en módulos con interfaces explícitas).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
 ---
@@ -178,8 +178,10 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ### Fase 0 · Cimientos (2 a 3 sesiones)
 - [x] 0.1 `git init` + primer commit; `.gitignore` para respaldos y logs.
-- [ ] 0.2 Copiar Three.js a `vendor/` y quitar la dependencia de internet.
-- [ ] 0.3 Dividir `index.html` en módulos **sin cambiar comportamiento**. Verificar con `npm run check` y fotos antes y después: deben ser idénticas.
+- [x] 0.2 Copiar Three.js a vendor/ y quitar la dependencia de internet.
+- [ ] 0.3 Dividir la lógica en módulos sin cambiar comportamiento. Verificar con npm run check y fotos antes y después: deben ser idénticas.
+  - [x] 0.3a Extraer CSS y JavaScript de index.html; conservar el JavaScript como script clásico.
+  - [ ] 0.3b Separar js/game.js por sistemas con interfaces explícitas.
 - [ ] 0.4 Crear `config.js` con las perillas existentes.
 - [ ] 0.5 Medir FPS en PC en 3 puntos de la plaza. Anotar los resultados aquí y fijar presupuestos.
 - [ ] 0.6 Niveles de calidad (bajo, medio, alto) según el resultado.
@@ -309,6 +311,13 @@ Verificado: npm run check ✔ · consola sin errores ✔ · fotos de interiores 
 Siguiente paso exacto: Fase 0 · 0.2 (copiar Three.js a `vendor/`).
 
 ---
+
+
+### 2026-12-08 · Codex
+Hecho: Three.js r128 local; index.html carga CSS y lógica desde archivos separados. Se conservó el script clásico/IIFE para no alterar el alcance de variables.
+Verificado: npm run check ✔ · captura de inicio ✔ · consola sin errores ✔.
+No probado: rendimiento en navegador normal con aceleración gráfica.
+Siguiente paso exacto: Fase 0 · paso 0.3b (separar la lógica de js/game.js en módulos con interfaces explícitas).
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
