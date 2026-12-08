@@ -187,9 +187,12 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
   function zModel(variant) {
     const G = geos(variant), J = {};
     for (const n in JOINTS) { const [par, x, y, z] = JOINTS[n], g = new THREE.Group(); g.position.set(x, y, z); J[n] = g; if (par) J[par].add(g); }
-    J.head.scale.setScalar(1.13); J.root.rotation.order = "YXZ";
+    J.head.scale.setScalar(1.13);
+    // el modelo mira hacia +z, pero el juego orienta a los enemigos con atan2(-dx,-dz) (miran hacia -z):
+    // se gira 180° dentro de un grupo exterior, que es el que mueve y rota el juego
+    const outer = new THREE.Group(); outer.rotation.order = "YXZ"; J.root.rotation.y = Math.PI; outer.add(J.root);
     for (const j in G) { if (G[j].lit) J[j].add(new THREE.Mesh(G[j].lit, voxMat)); if (G[j].em) J[j].add(new THREE.Mesh(G[j].em, EMAT)); }
-    return { g: J.root, v: variant, t: Math.random() * 6, atk: 0, J,
+    return { g: outer, v: variant, t: Math.random() * 6, atk: 0, J,
       legs: [{ hip: J.hipL, knee: J.kneeL }, { hip: J.hipR, knee: J.kneeR }], arms: [{ sh: J.shL, el: J.elL }, { sh: J.shR, el: J.elR }], torso: J.torso, head: J.head };
   }
   function zPrewarm() { const L = Object.keys(DESIGN); const step = () => { const v = L.shift(); if (!v) return; geos(v); setTimeout(step, 30); }; setTimeout(step, 200); }
