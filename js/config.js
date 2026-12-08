@@ -60,7 +60,15 @@ const CONFIG = {
     minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
     jefeVida: 1600,    // "La Amalgama"
     prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama. Poner en false para jugar normal
+    // grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto y vida)
+    variantes: {
+      walker: ["walker", "guardia", "feriante", "abuela", "metrero", "quemado", "cloaquero", "enfermera", "reptante"],
+      runner: ["runner", "escolar", "delivery", "punk"],
+      heavy: ["heavy", "antimotin", "bombero", "cyborg"]
+    },
     // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
+    //        guardia · escolar · feriante · abuela · metrero (trabajador del metro) · delivery (repartidor) · punk
+    //        antimotin · bombero · quemado · cloaquero (de la alcantarilla) · reptante (se arrastra) · cyborg · enfermera
     lista: [
       { nombre: "Los primeros",  tipos: { walker: 6 } },
       { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 } },

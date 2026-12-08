@@ -1,10 +1,10 @@
 /* Cyber-Vet · js/juego/zombis.js — modelos de zombis en vóxel HD (3 cm), animación y cadáveres.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa.
    Diseño aprobado en prototipos/ (estilos.js ?estilo=zombis y ?estilo=jefe). Todo va dentro de una función
-   para no chocar con nombres globales; solo se exportan zModel, zAnimate, zAttack, zCorpse, updCorpses,
-   zClearCorpses y zPrewarm. */
+   para no chocar con nombres globales; solo se exportan zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses,
+   zClearCorpses, zPrewarm y Z_TIPOS. */
 "use strict";
-const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm } = (function () {
+const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, Z_TIPOS } = (function () {
   const VS = 0.03, RB = [0.4, 0.4], BX = [0.15, 0.15], ELL = [1, 1], CY = [0.2, 1], CAP = [0.65, 1];
   const JOINTS = { root: [null, 0, 0, 0], torso: ["root", 0, 0.95, 0], head: ["torso", 0, 0.62, 0], shL: ["torso", 0.3, 0.52, 0], shR: ["torso", -0.3, 0.52, 0],
     elL: ["shL", 0, -0.29, 0], elR: ["shR", 0, -0.29, 0], handL: ["elL", 0, -0.33, 0], handR: ["elR", 0, -0.33, 0],
@@ -29,8 +29,9 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
       add("el" + S, [0, -0.3, 0.01], [0.078, 0.082, 0.072], RB, o.skin);
       add("hip" + S, [0, -0.22, 0], [0.102, 0.23, 0.106], CAP, o.pants);
       add("knee" + S, [0, -0.2, 0], [0.09, 0.21, 0.094], CAP, o.pants);
-      add("knee" + S, [0, -0.42, 0.04], [0.108, 0.088, 0.158], RB, 0x1e1c1a);
+      add("knee" + S, [0, -0.42, 0.04], [0.108, 0.088, 0.158], RB, o.boots || 0x1e1c1a);
     }
+    if (o.hair) { add("head", [0, 0.25, -0.02], [0.138, 0.075, 0.145], RB, o.hair); add("head", [0.04, 0.24, 0.1], [0.09, 0.03, 0.04], RB, o.hair); }
     return { P, add };
   }
   // ojos hundidos que brillan, boca, sangre seca y camisa rasgada
@@ -94,6 +95,126 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
       for (const y of [0.14, 0.0]) add("head", [0, y, 0.13], [0.055, 0.008, 0.01], BX, 0xe0d8c0, { paint: 1 });
       for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) add("torso", [sx * 0.08, 0.3 + i * 0.06, 0.14], [0.07, 0.012, 0.01], BX, 0xe0d8c0, { paint: 1 });
       add("torso", [0, 0.38, 0.13], [0.16, 0.14, 0.012], BX, 0x3a0a0e, { paint: 1 });
+      return P;
+    },
+    /* ---------- 14 tipos más (variedad de civiles de Maipú) ---------- */
+    guardia() { // Guardia de seguridad: uniforme azul, gorra, radio y luma
+      const { P, add } = zbase({ skin: 0x6a6650, jacket: 0x1f2a44, pants: 0x1a2030, eye: 0xff4a2a, boots: 0x101010 });
+      add("head", [0, 0.27, 0], [0.142, 0.05, 0.142], RB, 0x1a2236); add("head", [0, 0.235, 0.13], [0.12, 0.012, 0.06], BX, 0x111622);
+      add("torso", [0.12, 0.47, 0.137], [0.03, 0.035, 0.01], BX, 0xb8a050, { paint: 1 }); add("torso", [-0.12, 0.47, 0.137], [0.04, 0.012, 0.01], BX, 0x8a8a8a, { paint: 1 });
+      add("torso", [-0.15, 0.06, 0.1], [0.04, 0.05, 0.04], RB, 0x111111); add("torso", [0.19, -0.02, 0.05], [0.018, 0.17, 0.018], CAP, 0x111111, { r: [0.25, 0, 0] });
+      add("shL", [0, 0.03, 0.09], [0.03, 0.05, 0.02], BX, 0x222222); add("shL", [0.01, 0.09, 0.09], [0.006, 0.04, 0.006], CY, 0x222222);
+      add("torso", [0.06, 0.6, 0.07], [0.045, 0.04, 0.035], RB, 0x5a1010); tear(add, [[0.05, 0.33], [-0.1, 0.2]], 0x6a6650);
+      return P;
+    },
+    escolar() { // Escolar: camisa blanca ensangrentada, chaleco gris, corbata y mochila
+      const { P, add } = zbase({ skin: 0x707058, jacket: 0xbfbfb4, pants: 0x4a4a55, eye: 0xffd21a, hair: 0x1a1410 });
+      add("torso", [0, 0.38, 0.005], [0.24, 0.12, 0.138], RB, 0x4a4a55);
+      add("torso", [0, 0.5, 0.14], [0.018, 0.08, 0.01], BX, 0x2a3a6a, { paint: 1 });
+      add("torso", [0, 0.38, -0.19], [0.15, 0.17, 0.07], RB, 0x2a5a9a); add("torso", [0, 0.3, -0.255], [0.1, 0.05, 0.02], RB, 0x1f4a80);
+      for (const s of [-1, 1]) add("torso", [s * 0.1, 0.45, 0.139], [0.018, 0.14, 0.01], BX, 0x2a5a9a, { paint: 1 });
+      add("torso", [-0.05, 0.24, 0.134], [0.07, 0.06, 0.012], RB, 0x6a1414, { paint: 1 }); add("shR", [0, -0.12, 0.08], [0.05, 0.06, 0.02], RB, 0x6a1414, { paint: 1 });
+      return P;
+    },
+    feriante() { // Feriante: delantal, jockey al revés, botas de goma y banano
+      const { P, add } = zbase({ skin: 0x6a6a4e, jacket: 0x4a5a6a, pants: 0x2a2a30, eye: 0xff6a2a, boots: 0x1a2a20 });
+      add("torso", [0, 0.17, 0.125], [0.19, 0.3, 0.03], RB, 0x7a6a4a); add("torso", [0, 0.25, 0.153], [0.12, 0.02, 0.006], BX, 0x5a4a30, { paint: 1 });
+      add("head", [0, 0.27, 0], [0.142, 0.05, 0.142], RB, 0x7a2020); add("head", [0, 0.24, -0.13], [0.1, 0.012, 0.06], BX, 0x7a2020);
+      for (const S of ["L", "R"]) add("knee" + S, [0, -0.28, 0.01], [0.1, 0.17, 0.1], CAP, 0x1a2a20);
+      add("torso", [0.12, 0.02, 0.15], [0.07, 0.05, 0.025], RB, 0x3a2a1a); add("torso", [0.12, 0.02, 0.17], [0.05, 0.008, 0.006], BX, 0x8a7a40, { paint: 1 });
+      add("elR", [0, -0.2, 0.08], [0.05, 0.05, 0.02], RB, 0x5a1010, { paint: 1 });
+      return P;
+    },
+    abuela() { // Abuela: chal, falda, moño canoso y cartera
+      const { P, add } = zbase({ skin: 0x7a7a68, jacket: 0x5a4a5a, pants: 0x3a3040, eye: 0xff3a5a, boots: 0x2a1a14 });
+      add("torso", [0, 0.5, -0.01], [0.27, 0.1, 0.16], ELL, 0x6a3a5a); add("torso", [0, 0.38, 0.13], [0.15, 0.13, 0.025], RB, 0x6a3a5a);
+      for (let i = -3; i <= 3; i++) add("torso", [i * 0.04, 0.25, 0.15], [0.006, 0.03, 0.01], BX, 0x4a2a40, { paint: 1 }); // flecos
+      add("torso", [0, -0.13, 0], [0.21, 0.2, 0.16], [0.6, 1], 0x3a3040);
+      add("head", [0, 0.26, -0.03], [0.132, 0.07, 0.14], RB, 0x9a9a9a); add("head", [0, 0.3, -0.12], [0.05, 0.05, 0.05], ELL, 0x9a9a9a);
+      add("elR", [0, -0.32, 0.09], [0.07, 0.06, 0.035], RB, 0x3a2a1a); add("elR", [0, -0.25, 0.09], [0.04, 0.012, 0.01], BX, 0x2a1a10);
+      return P;
+    },
+    metrero() { // Trabajador del metro: overol naranjo con cintas, casco con linterna
+      const { P, add } = zbase({ skin: 0x60684e, jacket: 0x8a4e1e, pants: 0x8a4e1e, eye: 0xff5a2a, boots: 0x161616 });
+      for (const y of [0.3, 0.45]) add("torso", [0, y, 0.14], [0.24, 0.016, 0.01], BX, 0xb8b8a0, { paint: 1 });
+      for (const S of ["L", "R"]) { add("knee" + S, [0, -0.15, 0.093], [0.092, 0.014, 0.01], BX, 0xb8b8a0, { paint: 1 }); add("el" + S, [0, -0.1, 0.08], [0.078, 0.012, 0.01], BX, 0xb8b8a0, { paint: 1 }); }
+      add("head", [0, 0.26, 0], [0.15, 0.085, 0.15], ELL, 0xa89a30); add("head", [0, 0.27, 0.145], [0.032, 0.026, 0.02], RB, 0xfff2c0, { em: 1 });
+      add("torso", [0.16, 0.05, 0.07], [0.04, 0.06, 0.04], RB, 0x2a2a2a); add("torso", [-0.08, 0.15, 0.137], [0.06, 0.07, 0.012], RB, 0x4a1010, { paint: 1 });
+      return P;
+    },
+    delivery() { // Repartidor: casco con visor roto, caja térmica con neón
+      const { P, add } = zbase({ skin: 0x68684e, jacket: 0x2e2e34, pants: 0x2a2a30, eye: 0x22e8ff });
+      add("head", [0, 0.18, 0], [0.155, 0.16, 0.155], [0.6, 0.8], 0x24242a);
+      add("head", [0, 0.19, 0.152], [0.11, 0.05, 0.012], BX, 0x22e8ff, { em: 1, paint: 1 }); add("head", [0.03, 0.19, 0.162], [0.008, 0.05, 0.006], BX, 0x0a0a0a, { paint: 1 });
+      add("torso", [0, 0.42, -0.27], [0.2, 0.2, 0.14], BX, 0x3a3a40);
+      add("torso", [0, 0.52, -0.41], [0.19, 0.02, 0.012], BX, 0xff7a1a, { em: 1 }); for (const s of [-1, 1]) add("torso", [s * 0.2, 0.42, -0.27], [0.012, 0.19, 0.13], BX, 0x2a2a30);
+      add("torso", [0, 0.3, 0.137], [0.2, 0.014, 0.01], BX, 0xff7a1a, { paint: 1 });
+      return P;
+    },
+    punk() { // Punk: cresta de neón, implantes, chaqueta con tachas
+      const { P, add } = zbase({ skin: 0x7a7066, jacket: 0x1a1a1e, pants: 0x2a3a5a, eye: 0xff3fae });
+      for (let i = 0; i < 6; i++) add("head", [0, 0.31 + Math.sin(i * 0.6) * 0.02, -0.11 + i * 0.045], [0.02, 0.055, 0.024], RB, 0xff3fae, { em: 1 });
+      add("head", [-0.12, 0.17, 0.05], [0.02, 0.045, 0.03], BX, 0x22e8ff, { em: 1 }); add("head", [-0.12, 0.1, 0.02], [0.012, 0.012, 0.012], BX, 0x22e8ff, { em: 1 });
+      for (const [x, y] of [[0.15, 0.5], [0.19, 0.42], [-0.15, 0.5], [-0.19, 0.42], [0.1, 0.55], [-0.1, 0.55]]) add("torso", [x, y, 0.135], [0.012, 0.012, 0.01], BX, 0xc0c0c0, { paint: 1 });
+      for (const S of ["L", "R"]) add("knee" + S, [0, -0.05, 0.088], [0.05, 0.04, 0.01], RB, 0x7a7066, { paint: 1 });
+      return P;
+    },
+    antimotin() { // Antidisturbios: armadura negra, casco y escudo roto
+      const { P, add } = zbase({ skin: 0x5a6048, jacket: 0x1e2228, pants: 0x1a1e24, eye: 0xff2a1a, boots: 0x0e0e10 });
+      add("torso", [0, 0.42, 0.02], [0.25, 0.16, 0.155], RB, 0x2a3038); add("torso", [0, 0.2, 0.02], [0.2, 0.08, 0.13], RB, 0x2a3038);
+      for (const S of ["L", "R"]) { add("sh" + S, [0, 0.03, 0], [0.13, 0.08, 0.12], ELL, 0x2a3038); add("knee" + S, [0, 0.0, 0.07], [0.075, 0.075, 0.05], RB, 0x2a3038); }
+      add("head", [0, 0.22, -0.005], [0.152, 0.125, 0.152], ELL, 0x22262c); add("head", [0, 0.31, 0.1], [0.13, 0.03, 0.06], RB, 0x3a4a5a);
+      add("elL", [0.07, -0.2, 0.08], [0.015, 0.3, 0.2], BX, 0x5a6a7a); add("elL", [0.086, -0.2, 0.1], [0.006, 0.16, 0.01], BX, 0x1a1a1a, { paint: 1 });
+      add("torso", [0.1, 0.45, 0.176], [0.05, 0.04, 0.01], RB, 0x5a1010, { paint: 1 });
+      return P;
+    },
+    bombero() { // Bombero: chaquetón con cintas, casco de ala ancha y tanque de oxígeno
+      const { P, add } = zbase({ skin: 0x5e6650, jacket: 0x4a3e24, pants: 0x4a3e24, eye: 0xff5a1a, boots: 0x111111 });
+      for (const y of [0.18, 0.4]) add("torso", [0, y, 0.14], [0.24, 0.018, 0.01], BX, 0xb8b060, { paint: 1 });
+      for (const S of ["L", "R"]) { add("el" + S, [0, -0.18, 0.082], [0.08, 0.014, 0.01], BX, 0xb8b060, { paint: 1 }); add("knee" + S, [0, -0.2, 0.093], [0.092, 0.014, 0.01], BX, 0xb8b060, { paint: 1 }); }
+      add("head", [0, 0.25, 0], [0.15, 0.075, 0.15], ELL, 0x8a2a1a); add("head", [0, 0.21, -0.03], [0.19, 0.015, 0.21], CY, 0x8a2a1a);
+      add("torso", [0, 0.35, -0.2], [0.07, 0.2, 0.07], CAP, 0x8a8a8a); add("torso", [0.05, 0.55, 0.15], [0.06, 0.05, 0.03], RB, 0x2a2a2a);
+      return P;
+    },
+    quemado() { // Quemado: piel carbonizada con grietas de brasa
+      const { P, add } = zbase({ skin: 0x241e1a, jacket: 0x1e1a18, pants: 0x2a2420, eye: 0xffa020, boots: 0x141010 });
+      const E = [["head", [0.05, 0.2, 0.12], 0.04], ["head", [-0.08, 0.12, 0.11], 0.03], ["torso", [0.1, 0.4, 0.13], 0.07], ["torso", [-0.12, 0.25, 0.12], 0.06], ["torso", [0.0, 0.15, 0.12], 0.05],
+        ["elL", [0, -0.15, 0.07], 0.05], ["elR", [0, -0.1, 0.07], 0.05], ["kneeL", [0, -0.1, 0.085], 0.05], ["hipR", [0, -0.2, 0.095], 0.06], ["torso", [0.05, 0.3, -0.13], 0.07]];
+      for (const [j, c, w] of E) add(j, c, [w, 0.008, 0.012], BX, 0xff6a1a, { em: 1, paint: 1, r: [0, 0, (c[0] + c[1]) * 3] });
+      tear(add, [[0.1, 0.25], [-0.1, 0.4]], 0x3a1a10);
+      return P;
+    },
+    cloaquero() { // Salido de la alcantarilla: cubierto de lodo que gotea, con una rata al hombro
+      const { P, add } = zbase({ skin: 0x4a5a3a, jacket: 0x3a4030, pants: 0x2a3020, eye: 0x9aff3a, boots: 0x1a2014 });
+      for (const [j, c, r] of [["head", [0.03, 0.27, 0], 0.11], ["shL", [0, 0.04, 0], 0.11], ["torso", [-0.1, 0.5, 0.06], 0.12], ["hipR", [0, -0.35, 0], 0.11]]) add(j, c, [r, r * 0.6, r], ELL, 0x2a3a1e);
+      for (const [j, x, z] of [["torso", 0.12, 0.13], ["torso", -0.14, 0.12], ["elL", 0.03, 0.06], ["elR", -0.02, 0.06], ["torso", 0.02, -0.13]]) add(j, [x, j === "torso" ? 0.0 : -0.38, z], [0.012, 0.08, 0.012], CAP, 0x2a3a1e);
+      add("shR", [0, 0.1, 0], [0.05, 0.04, 0.08], RB, 0x4a3e38); add("shR", [0, 0.12, 0.08], [0.03, 0.03, 0.03], RB, 0x5a4a44);
+      add("shR", [0.015, 0.13, 0.11], [0.008, 0.008, 0.006], BX, 0xff2a2a, { em: 1, paint: 1 });
+      return P;
+    },
+    reptante() { // Reptante: sin piernas, se arrastra con los brazos
+      const { P, add } = zbase({ skin: 0x5a6248, jacket: 0x3a3a40, pants: 0x23262e, eye: 0xff3a1a, hair: 0x2a2018 });
+      for (let i = P.length - 1; i >= 0; i--) if (/^(hip|knee)/.test(P[i].j) || (P[i].j === "torso" && P[i].c[1] < 0.1 && P[i].col !== 0x4a1010)) P.splice(i, 1);
+      add("torso", [0, 0.07, 0], [0.16, 0.06, 0.11], RB, 0x4a1010); add("torso", [0, -0.02, -0.02], [0.02, 0.1, 0.02], CAP, 0xd8d0b8);
+      add("torso", [0.05, -0.03, 0.04], [0.03, 0.1, 0.03], CAP, 0x6a1a1a, { r: [0.4, 0, 0.3] }); add("torso", [-0.06, -0.01, 0.03], [0.025, 0.08, 0.025], CAP, 0x5a1414, { r: [0.6, 0, -0.4] });
+      return P;
+    },
+    cyborg() { // Cyborg: medio cráneo de metal, ojo rojo, brazo mecánico y cables
+      const { P, add } = zbase({ skin: 0x5a6048, jacket: 0x2a2e36, pants: 0x22262e, eye: 0xff2a1a });
+      add("head", [-0.06, 0.2, 0.02], [0.08, 0.11, 0.12], RB, 0x7a8088); add("head", [-0.048, 0.172, 0.14], [0.022, 0.02, 0.01], BX, 0xff2a1a, { em: 1, paint: 1 });
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].j === "elR") P.splice(i, 1);
+      add("elR", [0, -0.13, 0], [0.055, 0.13, 0.055], CAP, 0x6a7078); add("elR", [0, -0.02, 0], [0.05, 0.03, 0.05], ELL, 0xff3a1a, { em: 1 });
+      add("elR", [0, -0.31, 0.01], [0.08, 0.08, 0.07], RB, 0x5a6068); for (const x of [-0.04, 0, 0.04]) add("elR", [x, -0.42, 0.04], [0.012, 0.05, 0.012], CAP, 0x8a9098);
+      add("shR", [0, -0.1, 0], [0.085, 0.13, 0.09], CAP, 0x4a5058); add("shR", [0, -0.1, 0.09], [0.012, 0.1, 0.01], BX, 0xff3a1a, { em: 1, paint: 1 });
+      for (const x of [-0.05, 0.05]) add("torso", [x, 0.4, -0.14], [0.012, 0.2, 0.012], CY, 0x1a1a1a);
+      return P;
+    },
+    enfermera() { // Enfermera: uniforme clínico, mascarilla colgando, moño
+      const { P, add } = zbase({ skin: 0x6a6a58, jacket: 0x2a6a6a, pants: 0x2a6a6a, eye: 0xff4a3a, boots: 0xbababa });
+      add("head", [0, 0.08, 0.125], [0.075, 0.04, 0.015], RB, 0xa8b8b8, { paint: 1 });
+      add("head", [0, 0.25, -0.03], [0.135, 0.07, 0.14], RB, 0x3a2418); add("head", [0, 0.27, -0.13], [0.05, 0.05, 0.05], ELL, 0x3a2418);
+      add("torso", [0, 0.55, 0.12], [0.08, 0.012, 0.012], BX, 0x2a2a2a, { paint: 1 }); add("torso", [0.06, 0.42, 0.135], [0.012, 0.1, 0.01], BX, 0x2a2a2a, { paint: 1 });
+      add("torso", [-0.1, 0.3, 0.135], [0.08, 0.1, 0.012], RB, 0x5a1010, { paint: 1 }); add("torso", [0.12, 0.15, 0.13], [0.05, 0.04, 0.012], RB, 0x5a1010, { paint: 1 });
       return P;
     },
     boss() { // Jefe "La Amalgama": cuerpos fundidos con restos de un vagón
@@ -192,18 +313,36 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
     // se gira 180° dentro de un grupo exterior, que es el que mueve y rota el juego
     const outer = new THREE.Group(); outer.rotation.order = "YXZ"; J.root.rotation.y = Math.PI; outer.add(J.root);
     for (const j in G) { if (G[j].lit) J[j].add(new THREE.Mesh(G[j].lit, voxMat)); if (G[j].em) J[j].add(new THREE.Mesh(G[j].em, EMAT)); }
-    return { g: outer, v: variant, t: Math.random() * 6, atk: 0, J,
+    return { g: outer, v: variant, gait: zInfo(variant).gait, t: Math.random() * 6, atk: 0, J,
       legs: [{ hip: J.hipL, knee: J.kneeL }, { hip: J.hipR, knee: J.kneeR }], arms: [{ sh: J.shL, el: J.elL }, { sh: J.shR, el: J.elR }], torso: J.torso, head: J.head };
   }
   function zPrewarm() { const L = Object.keys(DESIGN); const step = () => { const v = L.shift(); if (!v) return; geos(v); setTimeout(step, 30); }; setTimeout(step, 200); }
 
+  /* ---------- tipos: andar, vida (multiplicador), velocidad (m/s) y tamaño ---------- */
+  const ZI = {
+    walker: ["walker", 1, 2.6, 1], runner: ["runner", 0.7, 5, 0.91], heavy: ["heavy", 1.85, 2.1, 1.35],
+    spitter: ["spitter", 0.8, 2.4, 1], bloater: ["bloater", 1.4, 1.9, 1.05], screamer: ["screamer", 0.9, 3, 1], boss: ["boss", 1, 4.2, 2.9],
+    guardia: ["walker", 1.1, 2.6, 1], escolar: ["runner", 0.6, 5.2, 0.86], feriante: ["walker", 1, 2.5, 1], abuela: ["abuela", 0.7, 2, 0.9],
+    metrero: ["walker", 1.1, 2.6, 1.02], delivery: ["runner", 0.75, 5.3, 0.95], punk: ["runner", 0.7, 5, 0.95], antimotin: ["heavy", 2.3, 1.9, 1.15],
+    bombero: ["heavy", 1.9, 2.2, 1.2], quemado: ["walker", 1, 2.8, 1], cloaquero: ["walker", 1.3, 2.2, 1], reptante: ["crawler", 0.6, 1.8, 1],
+    cyborg: ["heavy", 1.7, 2.5, 1.1], enfermera: ["walker", 0.9, 2.7, 0.95]
+  };
+  function zInfo(v) { const z = ZI[v] || ZI.walker; return { gait: z[0], hp: z[1], speed: z[2], sc: z[3], h: z[0] === "crawler" ? 0.9 : 1.8 }; }
+
   /* ---------- animación ---------- */
   // postura por tipo: inclinación del torso, brazos (hombro x) y velocidad de paso
   const GAIT = { walker: [0.25, -1.25, -0.5, 4.4, 1], runner: [0.55, null, null, 9, 1], heavy: [0.2, -0.45, -0.45, 3.2, 1.3], spitter: [0.3, -0.9, -0.3, 4, 1],
-    bloater: [0.1, -0.7, -0.7, 3, 1], screamer: [0.15, -0.3, -0.3, 4.4, 1], boss: [0.5, -1.5, -0.35, 2.6, 1] };
+    bloater: [0.1, -0.7, -0.7, 3, 1], screamer: [0.15, -0.3, -0.3, 4.4, 1], boss: [0.5, -1.5, -0.35, 2.6, 1], abuela: [0.45, -0.6, -0.95, 3.2, 1] };
   function zAttack(e) { if (e.zm) e.zm.atk = 0.5; }
   function zAnimate(e, dt, speed) {
-    const m = e.zm, A = GAIT[m.v] || GAIT.walker, k = Math.min(1, speed / (m.v === "runner" ? 4 : 2));
+    const m = e.zm, g = m.gait, A = GAIT[g] || GAIT.walker, k = Math.min(1, speed / (g === "runner" ? 4 : 2));
+    if (g === "crawler") { // se arrastra: torso casi horizontal, brazos que tiran hacia adelante
+      m.t += dt * 3.2 * (0.3 + 0.7 * k); m.atk = Math.max(0, m.atk - dt); const s = Math.sin(m.t), a = m.atk > 0 ? Math.sin((1 - m.atk / 0.5) * Math.PI) : 0;
+      m.J.root.position.y = -0.74 + Math.abs(s) * 0.03; m.torso.rotation.set(1.42 - a * 0.25, Math.sin(m.t) * 0.12, Math.sin(m.t * 0.5) * 0.08);
+      m.arms[0].sh.rotation.set(-2.6 + s * 0.55 * k - a * 0.4, 0, 0.25); m.arms[1].sh.rotation.set(-2.6 - s * 0.55 * k - a * 0.4, 0, -0.25);
+      m.arms[0].el.rotation.x = -0.35 - Math.max(0, s) * 0.5; m.arms[1].el.rotation.x = -0.35 - Math.max(0, -s) * 0.5;
+      m.head.rotation.set(-1.15, Math.sin(m.t * 0.4) * 0.3, 0.15); return;
+    }
     m.t += dt * A[3] * (0.25 + 0.75 * k); m.atk = Math.max(0, m.atk - dt);
     const t = m.t, s = Math.sin(t), c = Math.cos(t), a = m.atk > 0 ? Math.sin((1 - m.atk / 0.5) * Math.PI) : 0, L = m.legs, R = m.arms;
     L[0].hip.rotation.set(s * 0.5 * k, 0, 0.04); L[1].hip.rotation.set(-s * 0.42 * k, 0, -0.04); // la pierna derecha arrastra un poco
@@ -213,8 +352,8 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
     if (A[1] === null) { R[0].sh.rotation.set(-0.3 + s * 0.9, 0, 0.15); R[1].sh.rotation.set(-0.3 - s * 0.9, 0, -0.15); R[0].el.rotation.x = R[1].el.rotation.x = -0.9; }
     else { R[0].sh.rotation.set(A[1] + Math.sin(t * 0.5) * 0.12 - a * 1.1, 0, 0.12); R[1].sh.rotation.set(A[2] + Math.sin(t * 0.5 + 1) * 0.12 - a * 1.3, 0, -0.15);
       R[0].el.rotation.x = -0.25 + a * 0.2; R[1].el.rotation.x = -0.35 + a * 0.2; }
-    if (m.v === "screamer") { m.head.rotation.x = -0.5 + Math.sin(t * 3) * 0.05; R[0].sh.rotation.z = 0.5; R[1].sh.rotation.z = -0.5; }
-    if (m.v === "boss") m.torso.rotation.x += Math.sin(t * 0.5) * 0.06;
+    if (g === "screamer") { m.head.rotation.x = -0.5 + Math.sin(t * 3) * 0.05; R[0].sh.rotation.z = 0.5; R[1].sh.rotation.z = -0.5; }
+    if (g === "boss") m.torso.rotation.x += Math.sin(t * 0.5) * 0.06;
   }
 
   /* ---------- cadáveres: caen, quedan unos segundos y se hunden ---------- */
@@ -239,6 +378,6 @@ const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm 
     }
   }
   function zClearCorpses() { for (const c of CORPSES) scene.remove(c.g); CORPSES.length = 0; }
-  return { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm };
+  return { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss") };
 })();
 zPrewarm(); // arma las geometrías de a poco mientras está la pantalla de inicio

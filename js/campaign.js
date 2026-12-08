@@ -200,7 +200,8 @@ window.createMetroCampaign = function ({
     // modelo vóxel HD de js/juego/zombis.js (si no está cargado, se usa el modelo de bloques de antes)
     const zm = typeof zModel === "function" ? zModel(variant) : null;
     const model = zm ? zm.g : new THREE.Group();
-    const sc = boss ? 2.9 : heavy ? 1.35 : runner ? .91 : variant === "bloater" ? 1.05 : 1;
+    const zi = typeof zInfo === "function" ? zInfo(variant) : null; // tabla de tipos de js/juego/zombis.js
+    const sc = zi ? zi.sc : boss ? 2.9 : heavy ? 1.35 : runner ? .91 : 1;
     const shirt = boss ? 0x74344e : heavy ? 0x645d83 : runner ? 0x9d622f : 0x57585d;
     const skin = boss ? 0x9d626f : 0x869c68;
     if (!zm) {
@@ -221,8 +222,8 @@ window.createMetroCampaign = function ({
     model.scale.setScalar(sc);
     model.position.set(x, 0, z);
     scene.add(model);
-    const max = boss ? 1900 : Math.floor((34 + station*4)*(HPMUL[variant] || 1));
-    const e = { type: "zombie", variant, boss, sc, x, y: 0, z, r: .36*sc, h: 1.8*sc,
+    const max = boss ? 1900 : Math.floor((34 + station*4)*(zi ? zi.hp : HPMUL[variant] || 1));
+    const e = { type: "zombie", variant, boss, sc, x, y: 0, z, r: .36*sc, h: (zi ? zi.h : 1.8)*sc, speed0: zi ? zi.speed : SPEED[variant] || 2.6,
       g: model, zm, legs, hp: max, max, lvl: 1+Math.floor(station/3), aggro: 0, prov: 0,
       stun: 0, kx: 0, kz: 0, vx: 0, vz: 0, ph: Math.random()*6, cool: 0, slam: 3, detour: 0, side: x<0 ? -1 : 1 };
     enemies.push(e);
@@ -236,7 +237,7 @@ window.createMetroCampaign = function ({
     e.cool -= dt;
     e.stun -= dt;
     const winding = (e.boss || e.mini) && updateBoss(e, dt, dist);
-    const baseSpeed = SPEED[e.variant] || 2.6;
+    const baseSpeed = e.speed0;
     const pace = e.boss ? (e.hp < e.max/2 ? 6.1 : 4.2) : baseSpeed+station*.045;
     const hold = activeTarget && special(e, dt, dist);
     const speed = activeTarget && e.stun <= 0 && !winding && !hold ? pace : 0;
@@ -397,7 +398,8 @@ window.createMetroCampaign = function ({
     } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
       task = { kind: "waves", done: false };
       // modo prueba: una primera oleada con uno de cada tipo, El Capataz y La Amalgama
-      const lista = OL.prueba ? [{ nombre: "Prueba · todos los tipos", tipos: { walker: 1, runner: 1, heavy: 1, spitter: 1, bloater: 1, screamer: 1 }, minijefe: true, jefe: true }, ...OL.lista] : OL.lista;
+      const todos = {}; for (const v of (typeof Z_TIPOS !== "undefined" ? Z_TIPOS : ["walker", "runner", "heavy", "spitter", "bloater", "screamer"])) todos[v] = 1;
+      const lista = OL.prueba ? [{ nombre: "Prueba · todos los tipos", tipos: todos, minijefe: true, jefe: true, exacto: true }, ...OL.lista] : OL.lista;
       waves = { i: -1, phase: "wait", t: OL.prueba ? 2 : OL.primeraEspera, queue: [], spawnT: 0, lista };
     } else task = standardTask;
   }
@@ -421,13 +423,15 @@ window.createMetroCampaign = function ({
     if (w.minijefe) q.splice(Math.floor(q.length/2), 0, "mini");
     if (w.jefe) q.unshift("boss");
     const d0 = Math.random()*Math.PI*2;
-    waves.queue = q; waves.phase = "fight"; waves.spawnT = 1; waves.burst = 6;
+    waves.queue = q; waves.phase = "fight"; waves.spawnT = 1; waves.burst = 6; waves.exacto = !!w.exacto;
     waves.dirs = [d0, d0 + Math.PI + (Math.random()-.5)*1.6]; // dos frentes por oleada
     toast("OLEADA " + (waves.i+1) + "/" + waves.lista.length + " · " + w.nombre.toUpperCase(), "#ff7a5a");
   }
   function spawnWaveZombie(v) {
     const p = wavePoint(st.x, st.z, OL.distancia[0], OL.distancia[1], waves.dirs[Math.random() < .65 ? 0 : 1]); if (!p) return false;
-    const e = makeZombie(p[0], p[1], v === "mini" ? "heavy" : v);
+    // "walker", "runner" o "heavy" se cambian al azar por una variante de su grupo (config.js → variantes)
+    const pool = !waves.exacto && OL.variantes && OL.variantes[v];
+    const e = makeZombie(p[0], p[1], v === "mini" ? "heavy" : pool ? pool[Math.floor(Math.random()*pool.length)] : v);
     e.aggro = 1;
     if (v === "mini") {
       e.mini = true; e.name = "El Capataz"; e.sc = 1.9; e.g.scale.setScalar(1.9); e.r = .36*1.9; e.h = 1.8*1.9;

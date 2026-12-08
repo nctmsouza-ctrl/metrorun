@@ -373,6 +373,12 @@ Verificado: npm run check ✔ · consola sin errores ✔ · las 5 oleadas comple
 No probado: jugarlo de verdad (dificultad, si el jefe es justo, si el ácido se esquiva); las pruebas matan a los zombis por código. El ácido usa el mismo proyectil que los drones (no es verde).
 Siguiente paso exacto: que el usuario juegue las oleadas y ajuste config.js; luego campamentos de zombis en exploración y un combate de jefe con más fases.
 
+### 2026-12-08 · Claude (12–14) — más variedad de zombis
+Hecho: los zombis caminaban de espaldas (el modelo miraba al revés); corregido. Modo prueba en `config.js` (`oleadas.prueba`, hoy en true): la primera oleada trae uno de cada tipo, El Capataz y La Amalgama. 14 zombis nuevos con más detalle: guardia, escolar, feriante, abuela, metrero (trabajador del metro con linterna), delivery (visor roto y caja con neón), punk (cresta de neón e implantes), antimotín (armadura y escudo), bombero, quemado (grietas de brasa), cloaquero (lodo y rata al hombro), reptante (sin piernas, se arrastra), cyborg (brazo mecánico) y enfermera. Tabla de tipos en zombis.js (andar, vida, velocidad, tamaño). En las oleadas, cada walker/runner/heavy sale como una variante al azar de su grupo (`oleadas.variantes`).
+Verificado: npm run check ✔ · consola sin errores ✔ · fotos de los 20 tipos animados en la plaza ✔ · 5 oleadas con variantes ✔ · modo prueba ✔ · campaña hasta la estación 2 ✔.
+No probado: rendimiento con 16 zombis de tipos distintos en PC modesto (20 geometrías en memoria).
+Pendiente: poner `oleadas.prueba` en false para jugar normal.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.
