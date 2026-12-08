@@ -53,7 +53,8 @@ window.createMetroCampaign = function ({
   let station = -1;
   let character;
   let deaths = 0, won = false;
-  let death, task, gate, impact;
+  let death, task, gate;
+  const IMPS = []; // jefes con un golpe al suelo en curso (cada uno con su círculo)
   const standardTask = { kind: "clear", done: true };
   const active = () => station >= 0;
   const arena = () => station > 0;
@@ -236,15 +237,15 @@ window.createMetroCampaign = function ({
     if (activeTarget) e.aggro = 1;
     e.cool -= dt;
     e.stun -= dt;
-    const winding = (e.boss || e.mini) && updateBoss(e, dt, dist);
+    const winding = (e.boss || e.mini || e.abom) && updateBoss(e, dt, dist);
     const baseSpeed = e.speed0;
-    const pace = e.boss ? (e.hp < e.max/2 ? 6.1 : 4.2) : baseSpeed+station*.045;
+    const pace = e.boss ? (e.hp < e.max/2 ? 6.1 : 4.2) : e.dash > 0 ? baseSpeed*3.2 : baseSpeed+station*.045;
     const hold = activeTarget && special(e, dt, dist);
     const speed = activeTarget && e.stun <= 0 && !winding && !hold ? pace : 0;
     if (speed && e.variant !== "bloater" && dist < 1.35*e.sc && Math.abs(st.y-e.y) < e.h && e.cool <= 0) {
-      hurt(Math.max(3, (e.boss ? 35 : (e.variant === "heavy" ? 19 : 9)+station*.42) - backpack.armor));
+      hurt(Math.max(3, (e.boss ? 35 : e.abom ? 26 : (e.variant === "heavy" ? 19 : 9)+station*.42) - backpack.armor));
       if (e.zm) zAttack(e);
-      e.cool = e.boss ? 1.2 : .9;
+      e.cool = e.boss || e.abom ? 1.2 : .9;
     }
     const chase = dist > .8*e.sc ? speed/dist : 0;
     e.detour = Math.max(0, e.detour-dt);
@@ -269,38 +270,39 @@ window.createMetroCampaign = function ({
     }
   }
 
+  // golpe al suelo: aviso con un círculo y, al segundo, daño a quien siga adentro (las abominaciones lo cambian con golpeR, golpeMul y golpeCol)
   function updateBoss(e, dt, dist) {
-    if (impact) {
-      impact.time -= dt;
-      const radius = impact.radius;
-      impact.disk.material.opacity = .24 + .28 * (1 - Math.max(0, impact.time));
-      if (impact.time > 0) return true;
-      if (Math.hypot(st.x - impact.x, st.z - impact.z) <= radius && st.y < 1.35) {
-        hurt(Math.max(12, (e.mini ? 30 : 46) - backpack.armor));
+    const A = e.abomInfo || {}, im = e.imp;
+    if (im) {
+      im.time -= dt;
+      im.disk.material.opacity = .24 + .28 * (1 - Math.max(0, im.time));
+      if (im.time > 0) return true;
+      if (Math.hypot(st.x - im.x, st.z - im.z) <= im.radius && st.y < 1.35) {
+        hurt(Math.max(12, (e.mini ? 30 : e.abom ? 38 : 46) - backpack.armor));
       }
-      clearImpact();
-      e.slam = e.hp < e.max/2 ? 2.1 : 3.4;
+      if (e.abom) puff(im.x, .3, im.z, 18, A.golpeCol || 0xff5a3a, im.radius, 1.2);
+      clearImpact(e);
+      e.slam = (e.hp < e.max/2 ? 2.1 : 3.4) * (A.golpeMul || 1);
       return false;
     }
     e.slam -= dt;
-    if (e.slam > 0 || dist > (e.mini ? 7 : 11) || st.hp <= 0) return false;
-    const radius = (e.hp < e.max/2 ? 7 : 5.4) * (e.mini ? .7 : 1);
+    if (e.slam > 0 || dist > (e.mini ? 7 : e.abom ? 9*(A.golpeR || 1) : 11) || st.hp <= 0 || e.dash > 0) return false;
+    const radius = (e.hp < e.max/2 ? 7 : 5.4) * (e.mini ? .7 : e.abom ? .8*(A.golpeR || 1) : 1);
     const disk = new THREE.Mesh(new THREE.CircleGeometry(radius, 32),
-      new THREE.MeshBasicMaterial({ color: 0xff325a, transparent: true, opacity: .3, depthWrite: false }));
+      new THREE.MeshBasicMaterial({ color: A.golpeCol || 0xff325a, transparent: true, opacity: .3, depthWrite: false }));
     disk.rotation.x = -Math.PI/2;
     disk.position.set(e.x, .045, e.z);
     group.add(disk);
-    impact = { disk, radius, time: 1, x: e.x, z: e.z };
-    toast("¡ALÉJATE DEL CÍRCULO ROJO!", "#ff798e");
+    e.imp = { disk, radius, time: 1, x: e.x, z: e.z }; IMPS.push(e);
+    if (!IMPS.some(o => o !== e)) toast(A.golpeCol ? "¡ALÉJATE DEL CÍRCULO AZUL!" : "¡ALÉJATE DEL CÍRCULO ROJO!", A.golpeCol ? "#7ae8ff" : "#ff798e");
     return true;
   }
 
-  function clearImpact() {
-    if (!impact) return;
-    group.remove(impact.disk);
-    impact.disk.geometry.dispose();
-    impact.disk.material.dispose();
-    impact = null;
+  function clearImpact(e) {
+    if (!e) { for (const o of IMPS.slice()) clearImpact(o); return; }
+    const im = e.imp; if (!im) return;
+    group.remove(im.disk); im.disk.geometry.dispose(); im.disk.material.dispose();
+    e.imp = null; IMPS.splice(IMPS.indexOf(e), 1);
   }
 
   function loot(x, z, contents, name, color = 0xffcb6d, y = 0) {
@@ -399,7 +401,8 @@ window.createMetroCampaign = function ({
       task = { kind: "waves", done: false };
       // modo prueba: una primera oleada con uno de cada tipo, El Capataz y La Amalgama
       const todos = {}; for (const v of (typeof Z_TIPOS !== "undefined" ? Z_TIPOS : ["walker", "runner", "heavy", "spitter", "bloater", "screamer"])) todos[v] = 1;
-      const lista = OL.prueba ? [{ nombre: "Prueba · todos los tipos", tipos: todos, minijefe: true, jefe: true, exacto: true }, ...OL.lista] : OL.lista;
+      const abom = typeof Z_ABOM !== "undefined" ? Z_ABOM : [];
+      const lista = OL.prueba ? [{ nombre: "Prueba · todos los tipos", tipos: todos, minijefe: true, jefe: true, abominaciones: abom, exacto: true }, ...OL.lista] : OL.lista;
       waves = { i: -1, phase: "wait", t: OL.prueba ? 2 : OL.primeraEspera, queue: [], spawnT: 0, lista };
     } else task = standardTask;
   }
@@ -422,6 +425,7 @@ window.createMetroCampaign = function ({
     for (let i = q.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [q[i], q[j]] = [q[j], q[i]]; }
     if (w.minijefe) q.splice(Math.floor(q.length/2), 0, "mini");
     if (w.jefe) q.unshift("boss");
+    (w.abominaciones || []).forEach((v, i) => q.splice(Math.min(q.length, 2 + i*4), 0, v)); // repartidas por la oleada
     const d0 = Math.random()*Math.PI*2;
     waves.queue = q; waves.phase = "fight"; waves.spawnT = 1; waves.burst = 6; waves.exacto = !!w.exacto;
     waves.dirs = [d0, d0 + Math.PI + (Math.random()-.5)*1.6]; // dos frentes por oleada
@@ -437,6 +441,9 @@ window.createMetroCampaign = function ({
       e.mini = true; e.name = "El Capataz"; e.sc = 1.9; e.g.scale.setScalar(1.9); e.r = .36*1.9; e.h = 1.8*1.9;
       e.hp = e.max = OL.minijefeVida; toast("¡EL CAPATAZ! · ESQUIVA SUS GOLPES AL SUELO", "#ff5a3a");
     }
+    const A = typeof zInfo === "function" && zInfo(v).abom;
+    if (A) { e.abom = true; e.abomInfo = A; e.name = A.nombre; e.hp = e.max = Math.round(OL.abominacionVida * zInfo(v).hp); e.slam = 2.5;
+      toast("¡" + A.nombre.toUpperCase() + "! · " + A.aviso, "#ff4a3a"); }
     if (v === "boss") { e.name = "La Amalgama"; e.hp = e.max = OL.jefeVida; toast("¡LA AMALGAMA SALE DEL METRO!", "#ff3a2a"); }
     return true;
   }
@@ -465,6 +472,7 @@ window.createMetroCampaign = function ({
   }
   // conductas propias; devuelve true si el zombi debe quedarse quieto este cuadro
   function special(e, dt, dist) {
+    if (e.abom) return abomPower(e, dt, dist);
     if (e.variant === "spitter") { // escupe ácido a media distancia
       e.spit = (e.spit ?? 1.5) - dt;
       if (dist < 13 && e.spit <= 0 && e.stun <= 0) {
@@ -489,8 +497,44 @@ window.createMetroCampaign = function ({
     }
     return false;
   }
+  // poderes de las abominaciones (tabla ABOM en js/juego/zombis.js)
+  function abomPower(e, dt, dist) {
+    const A = e.abomInfo, room = enemies.length < OL.maxVivos + 6;
+    e.pw = (e.pw ?? 4) - dt;
+    if (e.dash > 0) { e.dash -= dt; return false; }
+    if (e.pw > 0 || e.stun > 0 || st.hp <= 0 || e.imp) return false;
+    if (A.poder === "llamar" && dist < 35 && room) { // grita con todas sus bocas y llama a la horda
+      e.pw = 11; zAttack(e); puff(e.x, e.y + 3.5, e.z, 26, 0xff2a3a, 7, 2); toast("¡" + A.nombre.toUpperCase() + " LLAMA A LA HORDA!", "#ff5a7a");
+      const pool = OL.variantes?.walker || ["walker"];
+      for (let i = 0; i < 3; i++) { const p = wavePoint(e.x, e.z, 4, 9); if (p) makeZombie(p[0], p[1], pool[Math.floor(Math.random()*pool.length)]).aggro = 1; }
+      return true;
+    }
+    if (A.poder === "crias" && dist < 30 && room) { // las larvas caen al suelo y se arrastran
+      e.pw = 8; zAttack(e); puff(e.x, e.y + 2.5, e.z, 20, 0xffd040, 5, 2);
+      for (let i = 0; i < 2; i++) { const p = wavePoint(e.x, e.z, 2.5, 5); if (p) makeZombie(p[0], p[1], "reptante").aggro = 1; }
+      return true;
+    }
+    if (A.poder === "acido" && dist < 18) { // ráfaga de 3 escupitajos en abanico
+      e.pw = 3.4; zAttack(e);
+      const y = e.y + e.h*.6, tx = st.x-e.x, tz = st.z-e.z, a0 = Math.atan2(tz, tx), l = Math.hypot(tx, tz);
+      for (const da of [-.22, 0, .22]) { const b = ebolts.find(q => !q.a); if (!b) break;
+        const a = a0 + da, ty = st.y + 1 - y; b.a = true; b.dmg = 10 + station*.5; b.life = 3;
+        b.vx = Math.cos(a)*14; b.vz = Math.sin(a)*14; b.vy = ty/l*14 + 2; b.m.position.set(e.x, y, e.z); b.m.visible = true; }
+      puff(e.x, y, e.z, 14, 0x9aff3a, 3, 1.2);
+      return false;
+    }
+    if (A.poder === "salto" && dist > 5 && dist < 20) { e.dash = .9; e.pw = 5.5; zAttack(e); puff(e.x, .4, e.z, 14, 0x6a2a2a, 3, 1); return false; }
+    return false;
+  }
   // al morir: el hinchado explota y daña a todos alrededor (también a otros zombis)
   function onZombieDeath(e) {
+    if (e.abom) { puff(e.x, 2, e.z, 40, 0xff3a2a, 9, 3); toast(e.name.toUpperCase() + " CAE", "#ffcc66"); }
+    if (e.abom && e.abomInfo.revienta && !e.popped) { // La Madre revienta en ácido
+      e.popped = true; puff(e.x, 1.5, e.z, 50, 0x9aff3a, 9, 4);
+      if (Math.hypot(st.x-e.x, st.z-e.z) < 6) hurt(Math.max(10, 34 - backpack.armor));
+      for (const o of enemies.slice()) if (o !== e && Math.hypot(o.x-e.x, o.z-e.z) < 6) hitEnemy(o, 120, o.x-e.x, o.z-e.z, 10, .5);
+      return;
+    }
     if (e.variant !== "bloater" || e.popped) return;
     e.popped = true; if (e.g) e.g.visible = false;
     puff(e.x, 1, e.z, 30, 0xd8ff40, 7, 3); puff(e.x, .6, e.z, 16, 0x6a7a30, 4, 4);
@@ -500,7 +544,7 @@ window.createMetroCampaign = function ({
 
   function update(dt) {
     if (!active()) return;
-    if (impact && !enemies.some(e => e.boss || e.mini)) clearImpact();
+    for (const o of IMPS.slice()) if (!enemies.includes(o)) clearImpact(o); // jefe muerto a medio golpe
     if (task.kind === "waves") wavesUpdate(dt);
     if (task.kind !== "radio" || !task.started || task.done) return;
     const before = task.time;
@@ -635,13 +679,13 @@ window.createMetroCampaign = function ({
       ctx.fillRect(x(point.x)-3, z(point.z)-3, 6, 6);
     }
     ctx.fillStyle = "#ff5069";
-    for (const e of enemies) ctx.fillRect(x(e.x)-1, z(e.z)-1, e.boss ? 6 : 3, e.boss ? 6 : 3);
+    for (const e of enemies) ctx.fillRect(x(e.x)-1, z(e.z)-1, e.boss || e.abom ? 6 : 3, e.boss || e.abom ? 6 : 3);
     ctx.restore();
   }
 
   function updateHud() {
     if (!active()) return;
-    const boss = enemies.find(e => e.boss || e.mini);
+    const boss = enemies.find(e => e.boss) || enemies.find(e => e.abom || e.mini);
     const text = backpack.summary + " · " + enemies.length + " zombis" +
       (boss ? " · " + (boss.name || "Zombi Supremo") + " " + Math.ceil(boss.hp/boss.max*100) + "%" : "");
     let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"

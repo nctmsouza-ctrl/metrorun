@@ -385,6 +385,12 @@ Verificado: npm run check ✔ · consola sin errores ✔ · fotos de 4 calles an
 No probado: rendimiento (por decisión no se mide el PC; son solo más vértices en los mismos lotes) ni todas las calles del mapa (solo 4 puntos).
 Siguiente paso exacto: que el usuario recorra las calles y diga qué falta; luego campamentos de zombis en exploración.
 
+### 2026-12-08 · Claude (16) — 8 abominaciones (jefes deformes)
+Hecho: en `js/juego/zombis.js`, 8 jefes nuevos del tamaño de La Amalgama (2,3 a 3 veces una persona), cada uno con silueta propia: **El Coro** (columna de carne con nueve caras que gritan; llama a la horda), **La Madre** (vientre gigante con sacos de ácido; escupe 3 chorros en abanico y revienta en ácido al morir), **El Tejedor** (araña con seis patas de hueso; salta sobre ti), **El Cosido** (cuerpos cosidos con grapas y brazos de gorila; golpes al suelo seguidos), **La Boca** (el pecho es una boca vertical con costillas de dientes y ojos en tallos; escupe ácido), **El Cableado** (envuelto en cables con un transformador en el pecho; descarga en un círculo azul más grande), **La Colmena** (agujeros con larvas que brillan; suelta reptantes) y **El Desollado** (gigante sin piel con garras larguísimas; salta). Tabla `ABOM` (nombre, poder, aviso) y ayudas de diseño (`seg`, `face`, `aArms`, `aLegs`). En `campaign.js`: `abomPower` con los poderes; el golpe al suelo ahora es por jefe (cada uno con su círculo; antes había uno solo compartido, que fallaba con dos jefes a la vez). En `config.js`: `oleadas.abominacionVida` (900) y `abominaciones: [...]` por oleada (oleadas 2 a 5); el modo prueba las trae todas.
+Verificado: npm run check ✔ · consola sin errores ✔ · fotos de las 8 ✔ · oleada de prueba: salen las 8, golpean, saltan, La Colmena suelta crías, al matarlas no quedan círculos ✔ · juego, campaña hasta la estación 2 y apertura por archivo ✔.
+No probado: si son justas jugando de verdad (las pruebas son con el jugador invulnerable); el ácido sigue usando el proyectil rojo de los drones.
+Siguiente paso exacto: que el usuario las juegue y ajuste vida y oleadas en config.js; luego campamentos de zombis en exploración.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

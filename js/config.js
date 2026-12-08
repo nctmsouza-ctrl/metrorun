@@ -59,7 +59,8 @@ const CONFIG = {
     distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
     minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
     jefeVida: 1600,    // "La Amalgama"
-    prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama. Poner en false para jugar normal
+    abominacionVida: 900, // vida base de las abominaciones (cada una la multiplica: El Cosido ×1,5, El Tejedor ×0,9…)
+    prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama + las 8 abominaciones. Poner en false para jugar normal
     // grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto y vida)
     variantes: {
       walker: ["walker", "guardia", "feriante", "abuela", "metrero", "quemado", "cloaquero", "enfermera", "reptante"],
@@ -69,12 +70,15 @@ const CONFIG = {
     // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
     //        guardia · escolar · feriante · abuela · metrero (trabajador del metro) · delivery (repartidor) · punk
     //        antimotin · bombero · quemado · cloaquero (de la alcantarilla) · reptante (se arrastra) · cyborg · enfermera
+    // abominaciones (jefes, en "abominaciones: [...]"): coro (El Coro, llama a la horda) · madre (La Madre, ácido y revienta)
+    //        tejedor (El Tejedor, araña que salta) · cosido (El Cosido, golpes al suelo seguidos) · boca (La Boca, escupe ácido)
+    //        cableado (El Cableado, descarga en círculo azul más grande) · colmena (La Colmena, suelta crías) · desollado (El Desollado, salta)
     lista: [
       { nombre: "Los primeros",  tipos: { walker: 6 } },
-      { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 } },
-      { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true },
-      { nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2, screamer: 1 } },
-      { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true }
+      { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 }, abominaciones: ["desollado"] },
+      { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true, abominaciones: ["madre", "tejedor"] },
+      { nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2, screamer: 1 }, abominaciones: ["cosido", "colmena", "boca"] },
+      { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true, abominaciones: ["coro", "cableado"] }
     ]
   },
 
