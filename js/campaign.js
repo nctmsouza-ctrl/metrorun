@@ -194,14 +194,18 @@ window.createMetroCampaign = function ({
     const boss = variant === "boss";
     const heavy = variant === "heavy";
     const runner = variant === "runner";
-    const model = new THREE.Group();
-    const sc = boss ? 2.1 : heavy ? 1.35 : runner ? .91 : 1;
+    // modelo vóxel HD de js/juego/zombis.js (si no está cargado, se usa el modelo de bloques de antes)
+    const zm = typeof zModel === "function" ? zModel(variant) : null;
+    const model = zm ? zm.g : new THREE.Group();
+    const sc = boss ? 2.9 : heavy ? 1.35 : runner ? .91 : 1;
     const shirt = boss ? 0x74344e : heavy ? 0x645d83 : runner ? 0x9d622f : 0x57585d;
     const skin = boss ? 0x9d626f : 0x869c68;
-    block(model, 0, .7, 0, .6, .66, .33, shirt);
-    block(model, 0, 1.34, -.03, .41, .45, .37, skin);
+    if (!zm) {
+      block(model, 0, .7, 0, .6, .66, .33, shirt);
+      block(model, 0, 1.34, -.03, .41, .45, .37, skin);
+    }
     const legs = [];
-    for (const side of [-1, 1]) {
+    if (!zm) for (const side of [-1, 1]) {
       block(model, side*.1, 1.56, -.223, .065, .055, .035, 0xff504e, false, true);
       const hip = new THREE.Group();
       hip.position.set(side*.18, .72, 0);
@@ -216,7 +220,7 @@ window.createMetroCampaign = function ({
     scene.add(model);
     const max = boss ? 1900 : Math.floor((34 + station*4)*(heavy ? 1.85 : runner ? .7 : 1));
     const e = { type: "zombie", variant, boss, sc, x, y: 0, z, r: .36*sc, h: 1.8*sc,
-      g: model, legs, hp: max, max, lvl: 1+Math.floor(station/3), aggro: 0, prov: 0,
+      g: model, zm, legs, hp: max, max, lvl: 1+Math.floor(station/3), aggro: 0, prov: 0,
       stun: 0, kx: 0, kz: 0, vx: 0, vz: 0, ph: Math.random()*6, cool: 0, slam: 3, detour: 0, side: x<0 ? -1 : 1 };
     enemies.push(e);
     return e;
@@ -234,6 +238,7 @@ window.createMetroCampaign = function ({
     const speed = activeTarget && e.stun <= 0 && !winding ? pace : 0;
     if (speed && dist < 1.35*e.sc && Math.abs(st.y-e.y) < e.h && e.cool <= 0) {
       hurt(Math.max(3, (e.boss ? 35 : (e.variant === "heavy" ? 19 : 9)+station*.42) - backpack.armor));
+      if (e.zm) zAttack(e);
       e.cool = e.boss ? 1.2 : .9;
     }
     const chase = dist > .8*e.sc ? speed/dist : 0;
@@ -253,7 +258,8 @@ window.createMetroCampaign = function ({
     e.g.position.set(e.x, Math.abs(Math.sin(e.ph))*(speed ? .055 : .015), e.z);
     if (activeTarget) e.g.rotation.y = Math.atan2(-dx, -dz);
     e.g.rotation.z = Math.sin(e.ph)*.062;
-    for (const [index, leg] of e.legs.entries()) {
+    if (e.zm) { e.g.position.y = 0; e.g.rotation.z = 0; zAnimate(e, dt, speed); }
+    else for (const [index, leg] of e.legs.entries()) {
       leg.rotation.x = speed ? Math.sin(e.ph + index*Math.PI)*.38 : 0;
     }
   }

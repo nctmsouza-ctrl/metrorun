@@ -40,6 +40,23 @@
     }
     return { P, add };
   }
+  // base de zombi: el mismo esqueleto de los personajes, sin neón, con ojos hundidos que brillan, heridas y sangre
+  function zbase(o) {
+    const r = base(Object.assign({ trim: 0x2a2a2a, trim2: 0x30302a, boots: 0x1e1c1a, glove: o.skin, collar: o.jacket, noEyes: true, noMouth: true }, o)), { P, add } = r;
+    for (const p of P) if (p.em) { delete p.em; p.col = 0x2a2a28; }
+    for (const s of [-1, 1]) { add("head", [s * 0.048, 0.172, 0.118], [0.036, 0.028, 0.024], RB, 0x1a0c0c, { paint: 1 }); add("head", [s * 0.046, 0.172, 0.131], [0.012, 0.01, 0.008], BX, o.eye, { em: 4, paint: 1 }); }
+    if (!o.noJaw) { add("head", [0, 0.085, 0.123], [0.055, 0.022, 0.015], BX, 0x2a0808, { paint: 1 }); add("head", [0, 0.098, 0.13], [0.045, 0.006, 0.008], BX, 0xd8d0b0, { paint: 1 }); }
+    for (const [j, c, sz] of [["head", [0.07, 0.24, 0.1], 0.03], ["head", [-0.1, 0.1, 0.09], 0.025], ["torso", [0.12, 0.22, 0.13], 0.06], ["torso", [-0.1, 0.5, 0.13], 0.045], ["hipL", [0.05, -0.3, 0.09], 0.05]])
+      add(j, c, [sz, sz * 0.8, 0.012], RB, 0x4a1010, { paint: 1 }); // sangre seca
+    add("torso", [0.04, 0.0, 0.12], [0.12, 0.03, 0.012], BX, 0x1a1414, { paint: 1 }); // camisa rasgada abajo
+    return r;
+  }
+  function tear(add, list, skin) { for (const [x, y] of list) add("torso", [x, y, 0.13], [0.05, 0.035, 0.014], RB, skin, { paint: 1 }); }
+  function zPose(r, k) { // brazos estirados hacia adelante, torso inclinado, cabeza ladeada
+    r.arms[0].sh.rotation.set(-1.25 - k * 0.2, 0, 0.12); r.arms[1].sh.rotation.set(-1.0 + k * 0.3, 0, -0.18); r.arms[0].el.rotation.x = -0.25; r.arms[1].el.rotation.x = -0.4;
+    r.torso.rotation.set(0.22 + k * 0.1, k * 0.2, 0.05); r.head.rotation.set(0.15, -k * 0.3, 0.3 - k * 0.5);
+    r.legs[0].hip.rotation.set(-0.25, 0, 0.05); r.legs[1].hip.rotation.set(0.2, 0, -0.05); r.legs[0].knee.rotation.x = 0.3; r.legs[1].knee.rotation.x = 0.1;
+  }
   const NEONS = [0xff3fae, 0x22e8ff, 0xb6ff3a, 0xffb02e];
   const DESIGN = {
     vet() {
@@ -132,6 +149,88 @@
       add([0, 0.63, 0.1], [0.05, 0.02, 0.02], BX, 0xffb02e, { em: 3 }); add([0.1, 0.7, -0.05], [0.006, 0.12, 0.006], CY, 0x9aa0a4);
       return P;
     },
+    /* ---------- zombis (prototipo de enemigos para Plaza de Maipú) ---------- */
+    zWalker() { // Caminante: oficinista con camisa rota y corbata
+      const { P, add } = zbase({ skin: 0x5f6a50, jacket: 0x4a4c52, pants: 0x23262e, eye: 0xff5a2a });
+      add("torso", [0, 0.36, 0.137], [0.022, 0.17, 0.01], BX, 0x4a1418, { paint: 1 });
+      tear(add, [[0.1, 0.3], [-0.12, 0.42], [0.05, 0.18]], 0x5f6a50);
+      add("elL", [0, -0.2, 0.06], [0.04, 0.06, 0.03], RB, 0xd8d0b8, { paint: 1 }); // hueso del antebrazo
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].j === "elR") P.splice(i, 1); // le falta el antebrazo derecho
+      add("elR", [0, -0.06, 0], [0.05, 0.07, 0.05], RB, 0x5a1414); add("elR", [0, -0.1, 0], [0.022, 0.08, 0.022], CAP, 0xd8d0b8);
+      return P;
+    },
+    zRunner() { // Corredor: flaco, polerón con capucha, ojos amarillos
+      const { P, add } = zbase({ skin: 0x6a6a52, jacket: 0x5a3a1e, pants: 0x3a3a40, eye: 0xffd21a });
+      add("head", [0, 0.2, -0.07], [0.15, 0.15, 0.12], RB, 0x4e3218); // capucha
+      add("torso", [0, 0.3, 0.135], [0.12, 0.06, 0.01], BX, 0x5a3418, { paint: 1 }); // bolsillo
+      tear(add, [[-0.08, 0.25], [0.13, 0.4]], 0x6a6a52);
+      return P;
+    },
+    zBrute() { // Bruto: obrero enorme con chaleco reflectante y casco roto
+      const { P, add } = zbase({ skin: 0x55604a, jacket: 0x4a4e58, pants: 0x2a3040, eye: 0xff3a1a });
+      add("torso", [0, 0.45, 0], [0.3, 0.2, 0.18], RB, 0x55604a); // pecho hinchado
+      add("torso", [0, 0.4, 0.005], [0.305, 0.16, 0.182], RB, 0x6e6418); // chaleco
+      for (const y of [0.32, 0.46]) add("torso", [0, y, 0.18], [0.3, 0.015, 0.01], BX, 0x8a8a70, { paint: 1 });
+      for (const S of ["L", "R"]) { add("sh" + S, [0, -0.05, 0], [0.15, 0.13, 0.14], ELL, 0x55604a); add("el" + S, [0, -0.15, 0], [0.11, 0.16, 0.11], CAP, 0x55604a); add("el" + S, [0, -0.33, 0.02], [0.12, 0.1, 0.1], RB, 0x4a543e); }
+      add("head", [0.02, 0.27, 0], [0.15, 0.06, 0.15], ELL, 0xc8a020); add("head", [0.08, 0.31, 0.05], [0.05, 0.03, 0.05], BX, 0x2a1a10, { paint: 1 }); // casco partido
+      return P;
+    },
+    zSpitter() { // Escupidor: garganta hinchada con ácido verde que brilla
+      const { P, add } = zbase({ skin: 0x5a6a44, jacket: 0x3a4a3a, pants: 0x2a2a30, eye: 0x9aff3a, noJaw: true });
+      add("torso", [0, 0.66, 0.06], [0.15, 0.13, 0.14], ELL, 0x6a7a38); // saco del cuello
+      for (const [x, y] of [[0.08, 0.7], [-0.07, 0.64], [0.02, 0.58], [-0.1, 0.72]]) add("torso", [x, y, 0.18], [0.025, 0.025, 0.02], RB, 0x9aff3a, { em: 2.8, paint: 1 });
+      add("head", [0, 0.06, 0.09], [0.07, 0.06, 0.06], RB, 0x1a0c08); // mandíbula colgando
+      add("head", [0, 0.04, 0.14], [0.05, 0.03, 0.02], BX, 0x9aff3a, { em: 3.2, paint: 1 });
+      add("head", [0.01, -0.06, 0.13], [0.012, 0.08, 0.012], CAP, 0x9aff3a, { em: 3 }); // baba ácida
+      return P;
+    },
+    zBloater() { // Hinchado: barriga enorme llena de pústulas; explota al morir
+      const { P, add } = zbase({ skin: 0x6a7656, jacket: 0x5a5048, pants: 0x30302a, eye: 0xd8ff40 });
+      add("torso", [0, 0.22, 0.1], [0.3, 0.3, 0.29], ELL, 0x6f7a58);
+      const pu = [[0.12, 0.3, 0.33], [-0.15, 0.18, 0.3], [0.02, 0.08, 0.37], [-0.05, 0.36, 0.33], [0.2, 0.12, 0.25], [-0.22, 0.3, 0.2], [0.1, -0.02, 0.3]];
+      for (const [x, y, z] of pu) { add("torso", [x, y, z], [0.035, 0.035, 0.035], ELL, 0xd8ff40, { em: 2.6 }); add("torso", [x, y, z - 0.005], [0.05, 0.05, 0.04], ELL, 0x4e5a30); }
+      add("torso", [0, 0.48, 0.05], [0.25, 0.12, 0.17], RB, 0x5a5048); // camiseta que ya no cierra
+      return P;
+    },
+    zScreamer() { // Gritón: cabeza echada atrás, boca abierta enorme, costillas expuestas
+      const { P, add } = zbase({ skin: 0x707064, jacket: 0x2a2a30, pants: 0x2a2a30, eye: 0xff2a5a, noJaw: true });
+      add("head", [0, 0.04, 0.06], [0.09, 0.1, 0.07], RB, 0x707064); // mandíbula alargada
+      add("head", [0, 0.07, 0.12], [0.06, 0.08, 0.02], BX, 0x1a0408, { paint: 1 }); add("head", [0, 0.07, 0.125], [0.035, 0.05, 0.015], BX, 0xff2a3a, { em: 2.4, paint: 1 });
+      for (const y of [0.14, 0.0]) add("head", [0, y, 0.13], [0.055, 0.008, 0.01], BX, 0xe0d8c0, { paint: 1 });
+      for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) add("torso", [sx * 0.08, 0.3 + i * 0.06, 0.14], [0.07, 0.012, 0.01], BX, 0xe0d8c0, { paint: 1 });
+      add("torso", [0, 0.38, 0.13], [0.16, 0.14, 0.012], BX, 0x3a0a0e, { paint: 1 });
+      return P;
+    },
+    boss() { // Jefe "La Amalgama": varios cuerpos fundidos con restos de un vagón del metro
+      const F = 0x4a2426, G = 0x474d40, B = 0xc8bfa4, P = [], add = (j, c, s, e, col, x = {}) => P.push(Object.assign({ j, c, s, e, col }, x));
+      add("torso", [0, 0.35, -0.04], [0.42, 0.4, 0.3], ELL, F); add("torso", [0.05, 0.5, -0.1], [0.36, 0.3, 0.28], ELL, G); add("torso", [-0.12, 0.15, 0.02], [0.3, 0.22, 0.26], ELL, G);
+      add("torso", [0, 0.68, -0.15], [0.3, 0.18, 0.22], ELL, F); // joroba
+      add("torso", [0, 0.2, 0.27], [0.17, 0.11, 0.04], RB, 0x1a0404, { paint: 1 }); add("torso", [0, 0.2, 0.29], [0.1, 0.05, 0.02], RB, 0xff2a1a, { em: 3, paint: 1 });
+      for (let i = -3; i <= 3; i++) { add("torso", [i * 0.045, 0.29, 0.27], [0.014, 0.03, 0.012], BX, B, { paint: 1 }); add("torso", [i * 0.045 + 0.02, 0.11, 0.27], [0.014, 0.03, 0.012], BX, B, { paint: 1 }); }
+      for (const s of [-1, 1]) add("torso", [s * 0.07 - 0.12, 0.5, 0.29], [0.02, 0.014, 0.01], BX, 0xff5a1a, { em: 4, paint: 1 });
+      add("torso", [-0.12, 0.44, 0.285], [0.04, 0.012, 0.01], BX, 0x1a0404, { paint: 1 });
+      add("torso", [0.3, 0.72, 0.06], [0.12, 0.13, 0.12], [0.7, 0.8], G, { r: [0, 0, -0.5] });
+      for (const s of [-1, 1]) add("torso", [0.3 + s * 0.04, 0.74, 0.175], [0.014, 0.012, 0.01], BX, 0xff5a1a, { em: 4, paint: 1 });
+      add("torso", [0.3, 0.66, 0.17], [0.05, 0.02, 0.01], BX, 0x1a0404, { paint: 1 });
+      for (let i = 0; i < 6; i++) add("torso", [0.04 * (i % 2 ? 1 : -1), 0.2 + i * 0.1, -0.3 - (i > 2 ? 0.04 : 0)], [0.025, 0.1, 0.025], CAP, B, { r: [-0.7, 0, (i % 2 ? 0.3 : -0.3)] });
+      add("torso", [-0.22, 0.42, -0.28], [0.18, 0.26, 0.015], BX, 0x5a6470, { metal: 1, r: [0.25, 0.5, 0.1] });
+      add("torso", [-0.22, 0.32, -0.27], [0.18, 0.025, 0.02], BX, 0xffa020, { em: 1.6, r: [0.25, 0.5, 0.1] });
+      for (const [x, y, z] of [[0.25, 0.3, 0.22], [-0.3, 0.45, 0.12], [0.33, 0.5, -0.05], [-0.2, 0.05, 0.22], [0.15, 0.62, 0.15]]) add("torso", [x, y, z], [0.03, 0.03, 0.03], ELL, 0xff7a1a, { em: 2.6 });
+      for (const [y, a] of [[0.3, 0.9], [0.15, 0.5]]) { add("torso", [0.38, y, 0.08], [0.035, 0.17, 0.035], CAP, G, { r: [1.1, 0, -a] }); add("torso", [0.52, y - 0.05, 0.22], [0.04, 0.03, 0.04], RB, 0x5a6448); }
+      add("head", [0, 0.12, 0.04], [0.12, 0.13, 0.13], [0.7, 0.8], G); add("head", [0, 0.06, 0.15], [0.07, 0.05, 0.03], RB, 0x1a0404);
+      for (const s of [-1, 1]) add("head", [s * 0.045, 0.15, 0.16], [0.016, 0.014, 0.01], BX, 0xff3a1a, { em: 4, paint: 1 });
+      add("shR", [0, -0.05, 0], [0.24, 0.22, 0.22], ELL, F); add("shR", [0, -0.2, 0], [0.18, 0.24, 0.18], CAP, G);
+      add("elR", [0, -0.2, 0], [0.17, 0.3, 0.17], CAP, F); add("elR", [0, -0.42, 0], [0.24, 0.2, 0.22], RB, G);
+      for (const [x, z] of [[0.15, 0.1], [-0.12, 0.14], [0, -0.18], [0.18, -0.08]]) add("elR", [x, -0.48, z], [0.025, 0.11, 0.025], CAP, B, { r: [z * 4, 0, -x * 4] });
+      add("shL", [0, -0.05, 0], [0.12, 0.11, 0.11], ELL, G); add("shL", [0, -0.2, 0], [0.07, 0.2, 0.07], CAP, G);
+      add("elL", [0, -0.22, 0], [0.06, 0.26, 0.06], CAP, G); for (const x of [-0.04, 0, 0.04]) add("elL", [x, -0.55, 0.03], [0.012, 0.08, 0.012], CAP, B);
+      for (const S of ["L", "R"]) { add("hip" + S, [0, -0.22, 0], [0.16, 0.25, 0.16], CAP, F); add("knee" + S, [0, -0.2, 0], [0.13, 0.23, 0.13], CAP, G); add("knee" + S, [0, -0.43, 0.05], [0.15, 0.07, 0.2], RB, 0x4a4438); }
+      // más deformidad: tumores, racimo de ojos y dientes grandes
+      for (const [x, y, z, r] of [[-0.3, 0.7, 0.05, 0.16], [0.18, 0.05, 0.2, 0.13], [-0.35, 0.2, -0.1, 0.15], [0.12, 0.85, -0.2, 0.12]]) add("torso", [x, y, z], [r, r * 0.9, r], ELL, F);
+      for (const [x, y] of [[-0.06, 0.22], [0.05, 0.24], [0.08, 0.17], [-0.08, 0.15], [0, 0.27]]) add("head", [x, y, 0.15], [0.014, 0.012, 0.01], BX, 0xff3a1a, { em: 4, paint: 1 });
+      for (let i = -2; i <= 2; i++) add("head", [i * 0.028, 0.035, 0.17], [0.011, 0.03, 0.012], CAP, B);
+      return P;
+    },
   };
 
   /* ---------- construcción ---------- */
@@ -213,6 +312,23 @@
       const sp = new THREE.SpotLight(L(0xfff0e0), 1.2, 10, 0.5, 0.6, 1.2); sp.position.set(-13, 4, zc); sp.target.position.set(-10, 1, zc); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); scene.add(sp); scene.add(sp.target);
     });
     camera.position.set(-16.2, 1.45, 0); camera.lookAt(-10, 1.1, 0); camera.fov = 46; camera.updateProjectionMatrix();
+  } else if (EST === "zombis") {
+    const Z = [["zWalker", "CAMINANTE", 1, 0.0], ["zRunner", "CORREDOR", 0.95, 0.8], ["zBrute", "BRUTO", 1.3, -0.3], ["zSpitter", "ESCUPIDOR", 1, 0.5], ["zBloater", "HINCHADO", 1.1, -0.6], ["zScreamer", "GRITÓN", 1, 0.3]];
+    Z.forEach(([k, name, sc, v], i) => { const zc = -3.5 + i * 1.4, r = build(DESIGN[k](), "vox"); zPose(r, v);
+      if (k === "zScreamer") { r.head.rotation.set(-0.6, 0, 0.1); r.arms[0].sh.rotation.set(0.2, 0, 0.6); r.arms[1].sh.rotation.set(0.2, 0, -0.6); }
+      if (k === "zRunner") { r.torso.rotation.x = 0.5; r.arms[0].sh.rotation.set(0.6, 0, 0.2); r.arms[1].sh.rotation.set(-0.9, 0, -0.2); }
+      r.g.scale.setScalar(sc); place(r, -10, zc, -Math.PI / 2);
+      neonSign(name, "#ff5a3a", 1.1, 0.27, -10.3, 2.55, zc, -Math.PI / 2, { k: 2.2 }); });
+    const sp = new THREE.SpotLight(L(0xffe8d8), 0.9, 14, 0.6, 0.6, 1.2); sp.position.set(-14, 4.5, 0); sp.target.position.set(-10, 1, 0); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); scene.add(sp); scene.add(sp.target);
+    camera.position.set(-17.5, 1.6, 0); camera.lookAt(-10, 1.15, 0); camera.fov = 50; camera.updateProjectionMatrix();
+  } else if (EST === "jefe") {
+    const b = build(DESIGN.boss(), "vox"); b.g.scale.setScalar(3.3); zPose(b, 0.2); b.torso.rotation.set(0.55, 0.2, 0.1); b.head.rotation.set(0.5, 0.2, 0.4);
+    b.arms[1].sh.rotation.set(-0.35, 0, -0.45); b.arms[1].el.rotation.x = -0.2; b.arms[0].sh.rotation.set(-1.6, 0.3, 0.35); b.arms[0].el.rotation.x = -0.5;
+    place(b, -8.2, 0.6, -Math.PI / 2 - 0.3);
+    const v = build(DESIGN.vet(), "vox"); idle(v, 0.3); place(v, -12.6, -2.1, [-8.2, 0.6]);
+    const dg = build(DESIGN.dog(), "vox"); place(dg, -12.2, -1.3, [-8.2, 0.6]);
+    for (const [x, y, z, c, k] of [[-11, 0.4, 1.5, 0xff2a10, 2.4], [-5, 7, -2, 0x9ab8ff, 1.3], [-6, 3, 3.5, 0xff6a1a, 1.2]]) { const s = new THREE.SpotLight(L(c), k, 18, 0.8, 0.7, 1.1); s.position.set(x, y, z); s.target.position.set(-8.2, 2.6, 0.6); s.castShadow = true; scene.add(s); scene.add(s.target); }
+    camera.position.set(-17.8, 1.1, -3.2); camera.lookAt(-8.6, 3.0, 0.2); camera.fov = 54; camera.updateProjectionMatrix();
   } else if (EST === "juego") {
     juego();
   } else {

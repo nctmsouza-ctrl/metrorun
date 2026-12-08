@@ -360,6 +360,13 @@ Verificado: npm run check ✔ · consola sin errores y sin imágenes faltantes �
 No probado: en un celular real.
 Siguiente paso exacto: Fase 0 · paso 0.3c (interfaces explícitas) o Fase 1.
 
+### 2026-12-08 · Claude (10) — zombis vóxel HD
+Decisión del usuario: todos los enemigos son zombis con buen acabado visual; los jefes, grandes, muy deformes y aterradores. Habrá oleadas (campaña) y campamentos estáticos (exploración).
+Hecho: prototipo aprobado en `prototipos/estilos.js` (`?estilo=zombis` y `?estilo=jefe`, fotos en `prototipos/fotos/estilo-zombis.png` y `estilo-jefe.png`). Nuevo `js/juego/zombis.js`: 6 zombis (caminante, corredor, bruto, escupidor, hinchado, gritón) y el jefe "La Amalgama", en vóxel de 3 cm con solo las caras visibles y geometría compartida por tipo; animación de paso, brazos estirados, ataque y caída al morir (el cadáver queda ~7 s y se hunde). La campaña de Benja usa estos modelos para walker/runner/heavy/boss (el jefe ahora es más grande, escala 2,9); si zombis.js no carga, vuelve al modelo de bloques.
+Verificado: npm run check ✔ · consola sin errores ✔ · capturas de los 7 modelos en la plaza, ataque y cadáver ✔ · campaña hasta la estación 2 ✔ · doble clic ✔.
+No probado: muchos zombis a la vez (cada zombi son ~11 mallas); escupidor, hinchado y gritón todavía no tienen comportamiento propio.
+Siguiente paso exacto: oleadas en Plaza de Maipú (5 oleadas, minijefe en la 3 y La Amalgama en la 5), luego campamentos de zombis en exploración y el combate del jefe.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

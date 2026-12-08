@@ -1,0 +1,241 @@
+/* Cyber-Vet · js/juego/zombis.js — modelos de zombis en vóxel HD (3 cm), animación y cadáveres.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa.
+   Diseño aprobado en prototipos/ (estilos.js ?estilo=zombis y ?estilo=jefe). Todo va dentro de una función
+   para no chocar con nombres globales; solo se exportan zModel, zAnimate, zAttack, zCorpse, updCorpses,
+   zClearCorpses y zPrewarm. */
+"use strict";
+const { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm } = (function () {
+  const VS = 0.03, RB = [0.4, 0.4], BX = [0.15, 0.15], ELL = [1, 1], CY = [0.2, 1], CAP = [0.65, 1];
+  const JOINTS = { root: [null, 0, 0, 0], torso: ["root", 0, 0.95, 0], head: ["torso", 0, 0.62, 0], shL: ["torso", 0.3, 0.52, 0], shR: ["torso", -0.3, 0.52, 0],
+    elL: ["shL", 0, -0.29, 0], elR: ["shR", 0, -0.29, 0], handL: ["elL", 0, -0.33, 0], handR: ["elR", 0, -0.33, 0],
+    hipL: ["root", 0.115, 0.95, 0], hipR: ["root", -0.115, 0.95, 0], kneeL: ["hipL", 0, -0.45, 0], kneeR: ["hipR", 0, -0.45, 0] };
+
+  /* ---------- diseño (primitivas por articulación) ---------- */
+  function base(o) {
+    const P = [], add = (j, c, s, e, col, x = {}) => P.push(Object.assign({ j, c, s, e, col }, x));
+    add("torso", [0, 0.06, 0], [0.165, 0.09, 0.11], RB, o.pants);
+    add("torso", [0, 0.24, 0], [0.17, 0.13, 0.115], RB, o.jacket);
+    add("torso", [0, 0.43, 0.005], [0.235, 0.145, 0.135], RB, o.jacket);
+    add("torso", [0, 0.57, 0], [0.13, 0.05, 0.1], RB, o.jacket);
+    add("torso", [0, 0.62, 0], [0.055, 0.05, 0.055], CY, o.skin);
+    add("torso", [0, 0.08, 0], [0.176, 0.035, 0.12], RB, 0x1b1d24);
+    add("head", [0, 0.16, 0.005], [0.125, 0.145, 0.13], [0.7, 0.8], o.skin);
+    add("head", [0, 0.13, 0.13], [0.018, 0.028, 0.02], RB, o.skin);
+    for (const s of [-1, 1]) add("head", [s * 0.125, 0.15, 0], [0.02, 0.035, 0.03], RB, o.skin);
+    for (const S of ["L", "R"]) {
+      add("sh" + S, [0, 0, 0], [0.105, 0.088, 0.1], ELL, o.jacket);
+      add("sh" + S, [0, -0.15, 0], [0.08, 0.14, 0.085], CAP, o.jacket);
+      add("el" + S, [0, -0.13, 0], [0.075, 0.13, 0.08], CAP, o.jacket);
+      add("el" + S, [0, -0.3, 0.01], [0.078, 0.082, 0.072], RB, o.skin);
+      add("hip" + S, [0, -0.22, 0], [0.102, 0.23, 0.106], CAP, o.pants);
+      add("knee" + S, [0, -0.2, 0], [0.09, 0.21, 0.094], CAP, o.pants);
+      add("knee" + S, [0, -0.42, 0.04], [0.108, 0.088, 0.158], RB, 0x1e1c1a);
+    }
+    return { P, add };
+  }
+  // ojos hundidos que brillan, boca, sangre seca y camisa rasgada
+  function zbase(o) {
+    const r = base(o), { add } = r;
+    for (const s of [-1, 1]) { add("head", [s * 0.048, 0.172, 0.118], [0.036, 0.028, 0.024], RB, 0x1a0c0c, { paint: 1 }); add("head", [s * 0.046, 0.172, 0.131], [0.014, 0.012, 0.008], BX, o.eye, { em: 1, paint: 1 }); }
+    if (!o.noJaw) { add("head", [0, 0.085, 0.123], [0.055, 0.022, 0.015], BX, 0x2a0808, { paint: 1 }); add("head", [0, 0.098, 0.13], [0.045, 0.006, 0.008], BX, 0xd8d0b0, { paint: 1 }); }
+    for (const [j, c, sz] of [["head", [0.07, 0.24, 0.1], 0.03], ["head", [-0.1, 0.1, 0.09], 0.025], ["torso", [0.12, 0.22, 0.13], 0.06], ["torso", [-0.1, 0.5, 0.13], 0.045], ["hipL", [0.05, -0.3, 0.09], 0.05]])
+      add(j, c, [sz, sz * 0.8, 0.012], RB, 0x4a1010, { paint: 1 });
+    add("torso", [0.04, 0.0, 0.12], [0.12, 0.03, 0.012], BX, 0x1a1414, { paint: 1 });
+    return r;
+  }
+  const tear = (add, list, skin) => { for (const [x, y] of list) add("torso", [x, y, 0.13], [0.05, 0.035, 0.014], RB, skin, { paint: 1 }); };
+  const DESIGN = {
+    walker() { // Caminante: oficinista con camisa rota, corbata y sin antebrazo derecho
+      const { P, add } = zbase({ skin: 0x5f6a50, jacket: 0x4a4c52, pants: 0x23262e, eye: 0xff5a2a });
+      add("torso", [0, 0.36, 0.137], [0.022, 0.17, 0.01], BX, 0x4a1418, { paint: 1 });
+      tear(add, [[0.1, 0.3], [-0.12, 0.42], [0.05, 0.18]], 0x5f6a50);
+      add("elL", [0, -0.2, 0.06], [0.04, 0.06, 0.03], RB, 0xd8d0b8, { paint: 1 });
+      for (let i = P.length - 1; i >= 0; i--) if (P[i].j === "elR") P.splice(i, 1);
+      add("elR", [0, -0.06, 0], [0.05, 0.07, 0.05], RB, 0x5a1414); add("elR", [0, -0.1, 0], [0.022, 0.08, 0.022], CAP, 0xd8d0b8);
+      return P;
+    },
+    runner() { // Corredor: flaco, polerón con capucha, ojos amarillos
+      const { P, add } = zbase({ skin: 0x6a6a52, jacket: 0x5a3a1e, pants: 0x3a3a40, eye: 0xffd21a });
+      add("head", [0, 0.2, -0.07], [0.15, 0.15, 0.12], RB, 0x4e3218);
+      add("torso", [0, 0.3, 0.135], [0.12, 0.06, 0.01], BX, 0x3a2410, { paint: 1 });
+      tear(add, [[-0.08, 0.25], [0.13, 0.4]], 0x6a6a52);
+      return P;
+    },
+    heavy() { // Bruto: obrero enorme con chaleco reflectante y casco partido
+      const { P, add } = zbase({ skin: 0x55604a, jacket: 0x4a4e58, pants: 0x2a3040, eye: 0xff3a1a });
+      add("torso", [0, 0.45, 0], [0.3, 0.2, 0.18], RB, 0x55604a);
+      add("torso", [0, 0.4, 0.005], [0.305, 0.16, 0.182], RB, 0x6e6418);
+      for (const y of [0.32, 0.46]) add("torso", [0, y, 0.18], [0.3, 0.015, 0.01], BX, 0x8a8a70, { paint: 1 });
+      for (const S of ["L", "R"]) { add("sh" + S, [0, -0.05, 0], [0.15, 0.13, 0.14], ELL, 0x55604a); add("el" + S, [0, -0.15, 0], [0.11, 0.16, 0.11], CAP, 0x55604a); add("el" + S, [0, -0.33, 0.02], [0.12, 0.1, 0.1], RB, 0x4a543e); }
+      add("head", [0.02, 0.27, 0], [0.15, 0.06, 0.15], ELL, 0xc8a020); add("head", [0.08, 0.31, 0.05], [0.05, 0.03, 0.05], BX, 0x2a1a10, { paint: 1 });
+      return P;
+    },
+    spitter() { // Escupidor: garganta hinchada de ácido verde
+      const { P, add } = zbase({ skin: 0x5a6a44, jacket: 0x3a4a3a, pants: 0x2a2a30, eye: 0x9aff3a, noJaw: true });
+      add("torso", [0, 0.66, 0.06], [0.15, 0.13, 0.14], ELL, 0x6a7a38);
+      for (const [x, y] of [[0.08, 0.7], [-0.07, 0.64], [0.02, 0.58], [-0.1, 0.72]]) add("torso", [x, y, 0.18], [0.025, 0.025, 0.02], RB, 0x9aff3a, { em: 1, paint: 1 });
+      add("head", [0, 0.06, 0.09], [0.07, 0.06, 0.06], RB, 0x1a0c08);
+      add("head", [0, 0.04, 0.14], [0.05, 0.03, 0.02], BX, 0x9aff3a, { em: 1, paint: 1 });
+      add("head", [0.01, -0.06, 0.13], [0.012, 0.08, 0.012], CAP, 0x9aff3a, { em: 1 });
+      return P;
+    },
+    bloater() { // Hinchado: barriga enorme con pústulas
+      const { P, add } = zbase({ skin: 0x6a7656, jacket: 0x5a5048, pants: 0x30302a, eye: 0xd8ff40 });
+      add("torso", [0, 0.22, 0.1], [0.3, 0.3, 0.29], ELL, 0x6f7a58);
+      for (const [x, y, z] of [[0.12, 0.3, 0.33], [-0.15, 0.18, 0.3], [0.02, 0.08, 0.37], [-0.05, 0.36, 0.33], [0.2, 0.12, 0.25], [-0.22, 0.3, 0.2], [0.1, -0.02, 0.3]]) {
+        add("torso", [x, y, z], [0.035, 0.035, 0.035], ELL, 0xd8ff40, { em: 1 }); add("torso", [x, y, z - 0.005], [0.05, 0.05, 0.04], ELL, 0x4e5a30); }
+      add("torso", [0, 0.48, 0.05], [0.25, 0.12, 0.17], RB, 0x5a5048);
+      return P;
+    },
+    screamer() { // Gritón: mandíbula enorme abierta y costillas expuestas
+      const { P, add } = zbase({ skin: 0x707064, jacket: 0x2a2a30, pants: 0x2a2a30, eye: 0xff2a5a, noJaw: true });
+      add("head", [0, 0.04, 0.06], [0.09, 0.1, 0.07], RB, 0x707064);
+      add("head", [0, 0.07, 0.12], [0.06, 0.08, 0.02], BX, 0x1a0408, { paint: 1 }); add("head", [0, 0.07, 0.125], [0.035, 0.05, 0.015], BX, 0xff2a3a, { em: 1, paint: 1 });
+      for (const y of [0.14, 0.0]) add("head", [0, y, 0.13], [0.055, 0.008, 0.01], BX, 0xe0d8c0, { paint: 1 });
+      for (let i = 0; i < 4; i++) for (const sx of [-1, 1]) add("torso", [sx * 0.08, 0.3 + i * 0.06, 0.14], [0.07, 0.012, 0.01], BX, 0xe0d8c0, { paint: 1 });
+      add("torso", [0, 0.38, 0.13], [0.16, 0.14, 0.012], BX, 0x3a0a0e, { paint: 1 });
+      return P;
+    },
+    boss() { // Jefe "La Amalgama": cuerpos fundidos con restos de un vagón
+      const F = 0x4a2426, G = 0x474d40, B = 0xc8bfa4, P = [], add = (j, c, s, e, col, x = {}) => P.push(Object.assign({ j, c, s, e, col }, x));
+      add("torso", [0, 0.35, -0.04], [0.42, 0.4, 0.3], ELL, F); add("torso", [0.05, 0.5, -0.1], [0.36, 0.3, 0.28], ELL, G); add("torso", [-0.12, 0.15, 0.02], [0.3, 0.22, 0.26], ELL, G);
+      add("torso", [0, 0.68, -0.15], [0.3, 0.18, 0.22], ELL, F);
+      add("torso", [0, 0.2, 0.27], [0.17, 0.11, 0.04], RB, 0x1a0404, { paint: 1 }); add("torso", [0, 0.2, 0.29], [0.1, 0.05, 0.02], RB, 0xff2a1a, { em: 1, paint: 1 });
+      for (let i = -3; i <= 3; i++) { add("torso", [i * 0.045, 0.29, 0.27], [0.014, 0.03, 0.012], BX, B, { paint: 1 }); add("torso", [i * 0.045 + 0.02, 0.11, 0.27], [0.014, 0.03, 0.012], BX, B, { paint: 1 }); }
+      for (const s of [-1, 1]) add("torso", [s * 0.07 - 0.12, 0.5, 0.29], [0.02, 0.014, 0.01], BX, 0xff5a1a, { em: 1, paint: 1 });
+      add("torso", [-0.12, 0.44, 0.285], [0.04, 0.012, 0.01], BX, 0x1a0404, { paint: 1 });
+      add("torso", [0.3, 0.72, 0.06], [0.12, 0.13, 0.12], [0.7, 0.8], G, { r: [0, 0, -0.5] });
+      for (const s of [-1, 1]) add("torso", [0.3 + s * 0.04, 0.74, 0.175], [0.014, 0.012, 0.01], BX, 0xff5a1a, { em: 1, paint: 1 });
+      add("torso", [0.3, 0.66, 0.17], [0.05, 0.02, 0.01], BX, 0x1a0404, { paint: 1 });
+      for (let i = 0; i < 6; i++) add("torso", [0.04 * (i % 2 ? 1 : -1), 0.2 + i * 0.1, -0.3 - (i > 2 ? 0.04 : 0)], [0.025, 0.1, 0.025], CAP, B, { r: [-0.7, 0, (i % 2 ? 0.3 : -0.3)] });
+      add("torso", [-0.22, 0.42, -0.28], [0.18, 0.26, 0.015], BX, 0x5a6470, { r: [0.25, 0.5, 0.1] });
+      add("torso", [-0.22, 0.32, -0.27], [0.18, 0.025, 0.02], BX, 0xffa020, { em: 1, r: [0.25, 0.5, 0.1] });
+      for (const [x, y, z] of [[0.25, 0.3, 0.22], [-0.3, 0.45, 0.12], [0.33, 0.5, -0.05], [-0.2, 0.05, 0.22], [0.15, 0.62, 0.15]]) add("torso", [x, y, z], [0.03, 0.03, 0.03], ELL, 0xff7a1a, { em: 1 });
+      for (const [y, a] of [[0.3, 0.9], [0.15, 0.5]]) { add("torso", [0.38, y, 0.08], [0.035, 0.17, 0.035], CAP, G, { r: [1.1, 0, -a] }); add("torso", [0.52, y - 0.05, 0.22], [0.04, 0.03, 0.04], RB, 0x5a6448); }
+      add("head", [0, 0.12, 0.04], [0.12, 0.13, 0.13], [0.7, 0.8], G); add("head", [0, 0.06, 0.15], [0.07, 0.05, 0.03], RB, 0x1a0404);
+      for (const s of [-1, 1]) add("head", [s * 0.045, 0.15, 0.16], [0.016, 0.014, 0.01], BX, 0xff3a1a, { em: 1, paint: 1 });
+      add("shR", [0, -0.05, 0], [0.24, 0.22, 0.22], ELL, F); add("shR", [0, -0.2, 0], [0.18, 0.24, 0.18], CAP, G);
+      add("elR", [0, -0.2, 0], [0.17, 0.3, 0.17], CAP, F); add("elR", [0, -0.42, 0], [0.24, 0.2, 0.22], RB, G);
+      for (const [x, z] of [[0.15, 0.1], [-0.12, 0.14], [0, -0.18], [0.18, -0.08]]) add("elR", [x, -0.48, z], [0.025, 0.11, 0.025], CAP, B, { r: [z * 4, 0, -x * 4] });
+      add("shL", [0, -0.05, 0], [0.12, 0.11, 0.11], ELL, G); add("shL", [0, -0.2, 0], [0.07, 0.2, 0.07], CAP, G);
+      add("elL", [0, -0.22, 0], [0.06, 0.26, 0.06], CAP, G); for (const x of [-0.04, 0, 0.04]) add("elL", [x, -0.55, 0.03], [0.012, 0.08, 0.012], CAP, B);
+      for (const S of ["L", "R"]) { add("hip" + S, [0, -0.22, 0], [0.16, 0.25, 0.16], CAP, F); add("knee" + S, [0, -0.2, 0], [0.13, 0.23, 0.13], CAP, G); add("knee" + S, [0, -0.43, 0.05], [0.15, 0.07, 0.2], RB, 0x4a4438); }
+      for (const [x, y, z, r] of [[-0.3, 0.7, 0.05, 0.16], [0.18, 0.05, 0.2, 0.13], [-0.35, 0.2, -0.1, 0.15], [0.12, 0.85, -0.2, 0.12]]) add("torso", [x, y, z], [r, r * 0.9, r], ELL, F);
+      for (const [x, y] of [[-0.06, 0.22], [0.05, 0.24], [0.08, 0.17], [-0.08, 0.15], [0, 0.27]]) add("head", [x, y, 0.15], [0.014, 0.012, 0.01], BX, 0xff3a1a, { em: 1, paint: 1 });
+      for (let i = -2; i <= 2; i++) add("head", [i * 0.028, 0.035, 0.17], [0.011, 0.03, 0.012], CAP, B);
+      return P;
+    }
+  };
+
+  /* ---------- vóxeles: superelipsoides → caras visibles con color por vértice ---------- */
+  const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+  const _v = new THREE.Vector3();
+  function inside(pr, x, y, z, g) {
+    x -= pr.c[0]; y -= pr.c[1]; z -= pr.c[2];
+    if (pr.inv) { _v.set(x, y, z).applyMatrix4(pr.inv); x = _v.x; y = _v.y; z = _v.z; }
+    const a = Math.abs(x / (pr.s[0] + g)), b = Math.abs(y / (pr.s[1] + g)), c = Math.abs(z / (pr.s[2] + g)), e1 = pr.e[0], e2 = pr.e[1];
+    return Math.pow(Math.pow(a, 2 / e2) + Math.pow(c, 2 / e2), e2 / e1) + Math.pow(b, 2 / e1) <= 1;
+  }
+  // 6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera
+  const FACES = [[1, 0, 0, 0.82], [-1, 0, 0, 0.82], [0, 1, 0, 1], [0, -1, 0, 0.55], [0, 0, 1, 0.92], [0, 0, -1, 0.92]].map(([nx, ny, nz, sh]) => {
+    const n = [nx, ny, nz], ax = nx ? 0 : ny ? 1 : 2, t1 = (ax + 1) % 3, t2 = (ax + 2) % 3, q = [];
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = n[ax]; p[t1] = a; p[t2] = b; q.push(p); }
+    const A = q[0], B = q[1], C = q[2], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+    if ((u[1] * w[2] - u[2] * w[1]) * nx + (u[2] * w[0] - u[0] * w[2]) * ny + (u[0] * w[1] - u[1] * w[0]) * nz < 0) q.reverse();
+    return { n, sh, q };
+  });
+  let SEED = 7771; const rnd = () => { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; };
+  const _c = new THREE.Color();
+  function jointGeo(S, Pn) {
+    let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (const p of S) { const r = p.r ? Math.max(...p.s) : 0; for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], p.c[a] - (r || p.s[a])); mx[a] = Math.max(mx[a], p.c[a] + (r || p.s[a])); } }
+    const o = mn.map(v => Math.floor(v / VS) * VS), n = mx.map((v, a) => Math.ceil((v - o[a]) / VS) + 1), id = new Int16Array(n[0] * n[1] * n[2]).fill(-1);
+    const I = (i, k, l) => (i * n[1] + k) * n[2] + l, empty = (i, k, l) => i < 0 || k < 0 || l < 0 || i >= n[0] || k >= n[1] || l >= n[2] || id[I(i, k, l)] < 0;
+    for (let i = 0; i < n[0]; i++) for (let k = 0; k < n[1]; k++) for (let l = 0; l < n[2]; l++) {
+      const x = o[0] + (i + 0.5) * VS, y = o[1] + (k + 0.5) * VS, z = o[2] + (l + 0.5) * VS;
+      for (let q = S.length - 1; q >= 0; q--) if (inside(S[q], x, y, z, 0)) { id[I(i, k, l)] = q; break; }
+    }
+    const out = { lit: { p: [], c: [] }, em: { p: [], c: [] } }, h = VS / 2;
+    for (let i = 0; i < n[0]; i++) for (let k = 0; k < n[1]; k++) for (let l = 0; l < n[2]; l++) {
+      const q = id[I(i, k, l)]; if (q < 0) continue;
+      const vis = FACES.filter(F => empty(i + F.n[0], k + F.n[1], l + F.n[2])); if (!vis.length) continue;
+      const x = o[0] + (i + 0.5) * VS, y = o[1] + (k + 0.5) * VS, z = o[2] + (l + 0.5) * VS; let pr = S[q];
+      for (let t = Pn.length - 1; t >= 0; t--) if (inside(Pn[t], x, y, z, VS * 0.55)) { pr = Pn[t]; break; }
+      const T = pr.em ? out.em : out.lit, nz = pr.em ? 1 : 1 + (rnd() - 0.5) * 0.16;
+      _c.setHex(pr.col);
+      for (const F of vis) { const s = pr.em ? 1 : F.sh * nz;
+        for (const p of F.q) { T.p.push(x + p[0] * h, y + p[1] * h, z + p[2] * h); T.c.push(_c.r * s, _c.g * s, _c.b * s); } }
+    }
+    const mk = T => { if (!T.p.length) return null; const g = new THREE.BufferGeometry(), nv = T.p.length / 3, idx = new (nv > 65000 ? Uint32Array : Uint16Array)(nv / 4 * 6);
+      for (let f = 0, v = 0; v < nv; v += 4, f += 6) { idx[f] = v; idx[f + 1] = v + 1; idx[f + 2] = v + 2; idx[f + 3] = v; idx[f + 4] = v + 2; idx[f + 5] = v + 3; }
+      g.setAttribute("position", new THREE.Float32BufferAttribute(T.p, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(T.c, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+      g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
+    return { lit: mk(out.lit), em: mk(out.em) };
+  }
+  // las normales por vértice se calculan por cara (cada cara tiene sus 4 vértices propios), así que quedan planas
+  const CACHE = {};
+  function geos(v) {
+    if (CACHE[v]) return CACHE[v];
+    const P = (DESIGN[v] || DESIGN.walker)(), byJ = {}, res = {};
+    for (const pr of P) { if (pr.r) pr.inv = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...pr.r)).invert(); (byJ[pr.j] = byJ[pr.j] || []).push(pr); }
+    for (const j in byJ) { const S = byJ[j].filter(p => !p.paint), Pn = byJ[j].filter(p => p.paint); if (S.length) res[j] = jointGeo(S, Pn); }
+    return CACHE[v] = res;
+  }
+  const EMAT = new THREE.MeshBasicMaterial({ vertexColors: true });
+
+  /* ---------- modelo ---------- */
+  function zModel(variant) {
+    const G = geos(variant), J = {};
+    for (const n in JOINTS) { const [par, x, y, z] = JOINTS[n], g = new THREE.Group(); g.position.set(x, y, z); J[n] = g; if (par) J[par].add(g); }
+    J.head.scale.setScalar(1.13); J.root.rotation.order = "YXZ";
+    for (const j in G) { if (G[j].lit) J[j].add(new THREE.Mesh(G[j].lit, voxMat)); if (G[j].em) J[j].add(new THREE.Mesh(G[j].em, EMAT)); }
+    return { g: J.root, v: variant, t: Math.random() * 6, atk: 0, J,
+      legs: [{ hip: J.hipL, knee: J.kneeL }, { hip: J.hipR, knee: J.kneeR }], arms: [{ sh: J.shL, el: J.elL }, { sh: J.shR, el: J.elR }], torso: J.torso, head: J.head };
+  }
+  function zPrewarm() { const L = Object.keys(DESIGN); const step = () => { const v = L.shift(); if (!v) return; geos(v); setTimeout(step, 30); }; setTimeout(step, 200); }
+
+  /* ---------- animación ---------- */
+  // postura por tipo: inclinación del torso, brazos (hombro x) y velocidad de paso
+  const GAIT = { walker: [0.25, -1.25, -0.5, 4.4, 1], runner: [0.55, null, null, 9, 1], heavy: [0.2, -0.45, -0.45, 3.2, 1.3], spitter: [0.3, -0.9, -0.3, 4, 1],
+    bloater: [0.1, -0.7, -0.7, 3, 1], screamer: [0.15, -0.3, -0.3, 4.4, 1], boss: [0.5, -1.5, -0.35, 2.6, 1] };
+  function zAttack(e) { if (e.zm) e.zm.atk = 0.5; }
+  function zAnimate(e, dt, speed) {
+    const m = e.zm, A = GAIT[m.v] || GAIT.walker, k = Math.min(1, speed / (m.v === "runner" ? 4 : 2));
+    m.t += dt * A[3] * (0.25 + 0.75 * k); m.atk = Math.max(0, m.atk - dt);
+    const t = m.t, s = Math.sin(t), c = Math.cos(t), a = m.atk > 0 ? Math.sin((1 - m.atk / 0.5) * Math.PI) : 0, L = m.legs, R = m.arms;
+    L[0].hip.rotation.set(s * 0.5 * k, 0, 0.04); L[1].hip.rotation.set(-s * 0.42 * k, 0, -0.04); // la pierna derecha arrastra un poco
+    L[0].knee.rotation.x = 0.12 + Math.max(0, c) * 0.7 * k; L[1].knee.rotation.x = 0.18 + Math.max(0, -c) * 0.5 * k;
+    m.torso.rotation.set(A[0] + Math.abs(s) * 0.05 * k + a * 0.4, Math.sin(t * 0.5) * 0.12, Math.sin(t) * 0.07 + 0.04);
+    m.head.rotation.set(0.15 - a * 0.3, Math.sin(t * 0.37) * 0.25, 0.28 + Math.sin(t * 0.7) * 0.14);
+    if (A[1] === null) { R[0].sh.rotation.set(-0.3 + s * 0.9, 0, 0.15); R[1].sh.rotation.set(-0.3 - s * 0.9, 0, -0.15); R[0].el.rotation.x = R[1].el.rotation.x = -0.9; }
+    else { R[0].sh.rotation.set(A[1] + Math.sin(t * 0.5) * 0.12 - a * 1.1, 0, 0.12); R[1].sh.rotation.set(A[2] + Math.sin(t * 0.5 + 1) * 0.12 - a * 1.3, 0, -0.15);
+      R[0].el.rotation.x = -0.25 + a * 0.2; R[1].el.rotation.x = -0.35 + a * 0.2; }
+    if (m.v === "screamer") { m.head.rotation.x = -0.5 + Math.sin(t * 3) * 0.05; R[0].sh.rotation.z = 0.5; R[1].sh.rotation.z = -0.5; }
+    if (m.v === "boss") m.torso.rotation.x += Math.sin(t * 0.5) * 0.06;
+  }
+
+  /* ---------- cadáveres: caen, quedan unos segundos y se hunden ---------- */
+  const CORPSES = [];
+  function zCorpse(e) {
+    if (!e.zm) return;
+    scene.add(e.g); e.g.visible = true;
+    CORPSES.push({ g: e.g, m: e.zm, t: 0, dir: Math.random() < 0.6 ? 1 : -1, y0: e.g.position.y, sc: e.g.scale.x });
+    if (CORPSES.length > 24) { const c = CORPSES.shift(); scene.remove(c.g); }
+  }
+  function updCorpses(dt) {
+    for (let i = CORPSES.length - 1; i >= 0; i--) {
+      const c = CORPSES[i], m = c.m; c.t += dt;
+      const f = Math.min(1, c.t / 0.65), ease = f * f * (3 - 2 * f), bounce = f >= 1 ? Math.max(0, Math.sin((c.t - 0.65) * 18) * 0.04 * Math.max(0, 1 - (c.t - 0.65) * 3)) : 0;
+      c.g.rotation.x = c.dir * (Math.PI / 2 - 0.08) * ease + bounce * c.dir;
+      c.g.rotation.z *= 0.9;
+      c.g.position.y = c.y0 + 0.12 * c.sc * ease - (c.t > 7 ? (c.t - 7) * 0.35 * c.sc : 0);
+      for (const a of m.arms) { a.sh.rotation.x += (c.dir * -1.2 - a.sh.rotation.x) * Math.min(1, dt * 6); a.el.rotation.x *= 0.92; }
+      for (const l of m.legs) { l.hip.rotation.x *= 0.9; l.knee.rotation.x += (0.25 - l.knee.rotation.x) * Math.min(1, dt * 6); }
+      m.head.rotation.z += (0.8 - m.head.rotation.z) * Math.min(1, dt * 5);
+      if (c.t > 9) { scene.remove(c.g); CORPSES.splice(i, 1); }
+    }
+  }
+  function zClearCorpses() { for (const c of CORPSES) scene.remove(c.g); CORPSES.length = 0; }
+  return { zModel, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm };
+})();
+zPrewarm(); // arma las geometrías de a poco mientras está la pantalla de inicio
