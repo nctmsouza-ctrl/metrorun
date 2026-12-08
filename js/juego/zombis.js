@@ -485,16 +485,16 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     coro: ["abom", 1.2, 1.9, 2.6], madre: ["abom", 1.4, 1.6, 2.5], tejedor: ["boss", 0.9, 4.4, 2.3], cosido: ["abom", 1.5, 2.2, 2.7],
     boca: ["abom", 1.1, 2.3, 2.7], cableado: ["abom", 1.2, 2.1, 2.7], colmena: ["abom", 1.1, 2, 2.6], desollado: ["boss", 0.9, 3.8, 3.0]
   };
-  // nombre y poder de cada abominación (los poderes están en campaign.js → abomPower)
+  // nombre, ataques (ZATK en campaign.js, efectos en zataques.js) y golpe al suelo (golpe: true) de cada abominación
   const ABOM = {
-    coro: { nombre: "El Coro", poder: "llamar", aviso: "NUEVE BOCAS GRITAN A LA VEZ" },
-    madre: { nombre: "La Madre", poder: "acido", revienta: true, aviso: "NO ESTÉS CERCA CUANDO REVIENTE" },
-    tejedor: { nombre: "El Tejedor", poder: "salto", aviso: "SALTA SOBRE TI" },
-    cosido: { nombre: "El Cosido", poder: "golpes", golpeMul: 0.5, aviso: "GOLPEA EL SUELO SIN PARAR" },
-    boca: { nombre: "La Boca", poder: "acido", aviso: "ESCUPE DESDE EL PECHO" },
-    cableado: { nombre: "El Cableado", poder: "descarga", golpeR: 1.35, golpeCol: 0x30e8ff, aviso: "ALÉJATE DEL CÍRCULO AZUL" },
-    colmena: { nombre: "La Colmena", poder: "crias", aviso: "SUELTA CRÍAS" },
-    desollado: { nombre: "El Desollado", poder: "salto", aviso: "ES RÁPIDO" }
+    coro: { nombre: "El Coro", ataques: ["orbes", "grito", "llamar"], aviso: "ORBES QUE TE SIGUEN Y GRITOS QUE HAY QUE SALTAR" },
+    madre: { nombre: "La Madre", ataques: ["lluviaAcido", "acido", "abanicoAcido"], revienta: true, aviso: "LLUEVE ÁCIDO · NO ESTÉS CERCA CUANDO REVIENTE" },
+    tejedor: { nombre: "El Tejedor", ataques: ["salto", "telarana"], aviso: "SALTA SOBRE TI Y TEJE TELARAÑAS" },
+    cosido: { nombre: "El Cosido", ataques: ["ondas"], golpe: true, golpeMul: 0.6, aviso: "GOLPES Y ONDAS · SALTA" },
+    boca: { nombre: "La Boca", ataques: ["abanico", "succion", "acido"], aviso: "TE TRAGA SI TE ACERCAS" },
+    cableado: { nombre: "El Cableado", ataques: ["rayoBajo", "rayoAlto"], golpe: true, golpeR: 1.35, golpeCol: 0x30e8ff, aviso: "RAYOS: SALTA LOS BAJOS, DESLÍZATE BAJO LOS ALTOS" },
+    colmena: { nombre: "La Colmena", ataques: ["larvas", "crias"], aviso: "LLUEVEN LARVAS" },
+    desollado: { nombre: "El Desollado", ataques: ["puas", "salto"], aviso: "PÚAS EN LÍNEA Y SALTOS" }
   };
   function zInfo(v) { const z = ZI[v] || ZI.walker; return { gait: z[0], hp: z[1], speed: z[2], sc: z[3], h: z[0] === "crawler" ? 0.9 : 1.8, abom: ABOM[v] || null }; }
 

@@ -47,7 +47,7 @@ campaign=createMetroCampaign({
   },
   clearCombat(resetUse=true){
     for(const shot of [...shots,...ebolts]){shot.a=false;shot.m.visible=false;}
-    charge=null;novaT=0;nova.visible=false;zClearCorpses();
+    charge=null;novaT=0;nova.visible=false;zClearCorpses();ZA.clear();
     if(resetUse)useCur=null;
   },
   finish(deaths){
