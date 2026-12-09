@@ -29,8 +29,8 @@ window.createMetroBase=function({THREE,group,block,sign,respawnAt,st,toast}){
   function buildMezz(){
     const X=origin.x,Z=origin.z,F=levels.mezz;
     wall(X,F,Z,48,.22,22,0x555d68,true);wall(X,F+5.2,Z,48,.12,22,0x272e3a);
-    wall(X-23.8,F+2.5,Z,.35,5.2,22,0x31394a);wall(X+23.8,F+2.5,Z,.35,5.2,22,0x31394a);
-    wall(X,F+2.5,Z-10.8,48,5.2,.35,0x31394a);wall(X,F+2.5,Z+10.8,48,5.2,.35,0x31394a);
+    wall(X-23.8,F+3.5,Z,.35,8,22,0x31394a);wall(X+23.8,F+3.5,Z,.35,8,22,0x31394a);
+    wall(X,F+3.5,Z-10.8,48,8,.35,0x31394a);wall(X,F+3.5,Z+10.8,48,8,.35,0x31394a);
     for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){wall(x,F,Z-8,.18,5.1,.18,0x697481);wall(x,F+4.7,Z-8,1.1,.12,.8,0xd2d6d2);light(x,F+4.55,Z-8,0xeaf0e8,.42,15);}
     wall(X-17,F+.25,Z-2,7,1.4,1.6,0x384552,true);wall(X-17,F+1.7,Z-2,7,.12,1.75,0x9d405c);label("BOLETERÍA",X-17,F+3.1,Z-2,"#f2d7c2",4);
     for(let x=X-6;x<=X+6;x+=2)wall(x,F+.25,Z-1,.65,1.1,1.1,0x394752,true);
@@ -42,8 +42,8 @@ window.createMetroBase=function({THREE,group,block,sign,respawnAt,st,toast}){
   function buildPlatform(){
     const X=origin.x,Z=origin.z,F=levels.platform;
     wall(X,F,Z-1,48,.25,18,0x242c36,true);wall(X,F+5.8,Z-1,47,.12,18,0x111820);
-    wall(X-24,F+2.7,Z-1,.35,5.4,18,0x202a34);wall(X+24,F+2.7,Z-1,.35,5.4,18,0x202a34);
-    wall(X,F+2.7,Z-9.7,48,5.4,.35,0x202a34);wall(X,F+2.7,Z+7.7,48,5.4,.35,0x202a34);
+    wall(X-24,F+4,Z-1,.35,8,18,0x202a34);wall(X+24,F+4,Z-1,.35,8,18,0x202a34);
+    wall(X,F+4,Z-9.7,48,8,.35,0x202a34);wall(X,F+4,Z+7.7,48,8,.35,0x202a34);
     for(const x of[X-18,X+18]){wall(x,F,Z-1,8,.18,5.2,0x5f6873);wall(x,F+.23,Z-1,8,.08,.2,0xd6ae3c);wall(x,F+.31,Z-3.6,8,.04,.45,0xd6ae3c);}
     for(const x of[X-18,X-10,X-2,X+6,X+14]){wall(x,F+.45,Z-5.3,1.2,.28,.8,0xd6ae3c);wall(x,F+.2,Z-4.8,.08,1.05,.08,0x29313b);}
     for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){wall(x,F+5,Z-1,.18,5,.18,0x65717c);wall(x,F+5.15,Z-1,1.2,.08,.9,0xaeb6ba);light(x,F+4.85,Z-1,0xe8f0ed,.5,18);}
