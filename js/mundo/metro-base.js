@@ -50,7 +50,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   }
   function mezzBuild(){
     const X=origin.x,Z=origin.z,F=levels.mezz;
-    wall(X,F,Z,48,.22,22,0x555d68,true);floorTiles(X,F+.25,Z,44,18,0x727b81,0x59636b);
+    wall(X,F,Z,48,.22,22,0x555d68,true);floorTiles(X,F+.25,Z,44,18,0x3f4a55,0x2d363f);
     wall(X,F+5.2,Z,48,.12,22,0x272e3a);for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){wall(x,F,Z-8,.18,5.1,.18,0x697481);dbox(x,F+4.7,Z-8,1.1,.12,.8,0xe0e5df,0xeaf0e8);light(x,F+4.55,Z-8,0xeaf0e8,.42,15);}
     wall(X-23.8,F+3.5,Z,.35,8,22,0x31394a);wall(X+23.8,F+3.5,Z,.35,8,22,0x31394a);wall(X,F+3.5,Z-10.8,48,8,.35,0x31394a);wall(X,F+3.5,Z+10.8,48,8,.35,0x31394a);
     ticketDesk(X-17,Z-2);label("BOLETERÍA",X-17,F+3.1,Z-2,"#f2d7c2",4);for(let x=X-6;x<=X+6;x+=2)turnstile(x,Z-1);label("GALERÍA PRINCIPAL",X,F+4.4,Z+8,"#83ffd7",6.4);
