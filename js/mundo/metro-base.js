@@ -3,8 +3,11 @@
 window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast}){
   const origin={x:312,z:-68.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
   let built=false,zone="base";
-  const underground=()=>{if(scene?.fog){scene.fog.density=.032;scene.fog.color.setHex(0x071018);}if(scene?.background)scene.background.setHex(0x071018);};
-  const surface=()=>{if(scene?.fog){scene.fog.density=.0075;scene.fog.color.setHex(typeof FOG==="number"?FOG:0x0b1622);}if(scene?.background)scene.background.setHex(typeof FOG==="number"?FOG:0x0b1622);};
+  const playerObj=scene?.children?.find(o=>o.type==="Group"&&o.children?.length===3&&Math.abs(o.position.x-24)<.1&&Math.abs(o.position.z-12)<.1);
+  const surfaceObjects=scene?.children?.filter(o=>o!==group&&o!==playerObj&&!["AmbientLight","HemisphereLight","PointLight","PerspectiveCamera"].includes(o.type))||[];
+  const savedVisibility=new Map();
+  const underground=()=>{for(const o of surfaceObjects){if(!savedVisibility.has(o))savedVisibility.set(o,o.visible);o.visible=false;}if(scene?.fog){scene.fog.density=.032;scene.fog.color.setHex(0x071018);}if(scene?.background)scene.background.setHex(0x071018);};
+  const surface=()=>{for(const o of surfaceObjects)if(savedVisibility.has(o))o.visible=savedVisibility.get(o);if(scene?.fog){scene.fog.density=.0075;scene.fog.color.setHex(typeof FOG==="number"?FOG:0x0b1622);}if(scene?.background)scene.background.setHex(typeof FOG==="number"?FOG:0x0b1622);};
   const light=(x,y,z,c,i=1,d=24)=>{const l=new THREE.PointLight(c,i*.24,d);l.position.set(x,y,z);group.add(l);};
   const label=(t,x,y,z,c,w)=>sign(t,x,y,z,c,w);
   const wall=(x,y,z,w,h,d,c,solid=false)=>block(group,x,y,z,w,h,d,c,solid);
