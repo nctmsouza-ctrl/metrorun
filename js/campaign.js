@@ -751,7 +751,6 @@ window.createMetroCampaign = function ({
   return {
     active, arena, start, update, updateZombie, onZombieDeath, recordDeath, respawn, updateHud, drawMarkers,
     get complete() { return won; },\n    get renderScene() { return metroMode ? metroScene : scene; },
-    get renderScene() { return metroMode ? metroScene : scene; },
     colliders, points, characters, get name() { return character?.name; },
     get athlete() { return !!character?.athlete; },
     drawMini: () => drawMap(mm, 140, 140, true),
