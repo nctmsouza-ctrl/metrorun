@@ -29,7 +29,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   }
   function crate(x,z,c=0x6d4c3c){dbox(x,-11.7,z,1.2,.72,.9,c);dbox(x,-10.98,z,1.26,.08,.96,0xd39b48,0xffae59);bar([x-.45,-11.55,z-.47],[x+.45,-11.55,z-.47],.035,0x2b3038);}
   function bench(x,y,z){dbox(x,y,z,3.6,.18,.65,0xe3b52f);dbox(x,y+.2,z+.22,3.6,1.15,.12,0x707a82);for(const dx of[-1.45,1.45]){cyl(x+dx,y-.05,z,.07,.55,0x303944);bar([x+dx,y+.35,z-.22],[x+dx,y+.35,z+.22],.055,0x303944);}}
-  function ticketDesk(x,z){dbox(x,-5.72,z,7,.95,1.4,0x394552);dbox(x,-4.72,z,7.2,.12,1.55,0xb1a18c);dbox(x,-4.56,z,6.6,.04,1.2,0x6d263b,.e36b55);for(const dx of[-2.2,0,2.2]){dbox(x+dx,-4.5,z-.73,.9,.7,.05,0x1d2730);dbox(x+dx,-4.1,z-.76,.35,.22,.03,0x7b9a9b);}}
+  function ticketDesk(x,z){dbox(x,-5.72,z,7,.95,1.4,0x394552);dbox(x,-4.72,z,7.2,.12,1.55,0xb1a18c);dbox(x,-4.56,z,6.6,.04,1.2,0x6d263b,0xe36b55);for(const dx of[-2.2,0,2.2]){dbox(x+dx,-4.5,z-.73,.9,.7,.05,0x1d2730);dbox(x+dx,-4.1,z-.76,.35,.22,.03,0x7b9a9b);}}
   function turnstile(x,z){cyl(x,-5.9,z,.09,1.05,0x59656d);cyl(x,-5.9,z,.2,.08,0x8ea2a5);for(const a of[0,2.094,4.188])bar([x,-5.35,z],[x+Math.cos(a)*.8,-5.35,z+Math.sin(a)*.8],.035,0xd7a927);}
   function shelf(x,z,books=8){for(const dx of[-1.6,1.6])dbox(x+dx,-5.9,z,.12,3.5,.42,0x5c4034);for(const y of[-5.8,-4.7,-3.6])dbox(x,y,z,3.35,.1,.5,0x724b38);for(let i=0;i<books;i++){const h=.5+(i%3)*.13;dbox(x-1.35+i*.38,-5.7,z-.25,.24,h,.28,[0x2b6788,0xb35b48,0x4e8d62,0xd7a747][i%4]);}}
   function lamp(x,y,z,c=0xf3e5b6){cyl(x,y,z,.07,.5,0x3c4852);sph(x,y+.56,z,.18,c,c);light(x,y+.4,z,c,.5,12);}
@@ -44,14 +44,14 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     wall(X-12,F+.3,Z-1,6,.95,1.35,0x604a4d,true);dbox(X-12,F+1.27,Z-1,6.3,.14,1.55,0xb08767);label("INTERCAMBIO",X-12,F+3.05,Z-1,"#ffbe74",4.2);light(X-12,F+2.7,Z-1,0xffa45d,.8,12);crate(X-16,Z-3,0x6a4b3c);crate(X-8,Z-3,0x435b55);
     wall(X+11,F+.3,Z-1,5.5,.9,1.3,0x465565,true);dbox(X+11,F+1.24,Z-1,5.8,.15,1.5,0x9b704c);label("TALLER",X+11,F+3.05,Z-1,"#ffb55e",3.4);light(X+11,F+2.7,Z-1,0xff9a4d,.9,12);shelf(X+11,Z-2,6);
     wall(X-11,F+.3,Z+7,5.2,1,2.8,0x536b73,true);dbox(X-11,F+1.34,Z+7,5.5,.12,3,0x7ed7c1);label("ENFERMERÍA",X-11,F+3.05,Z+7,"#9fffe1",4.3);bench(X-11,F+1.6,Z+7);lamp(X-12,F+2.1,Z+6.2,0x9fffe1);
-    wall(X+10,F+.3,Z+7,3.6,1.7,1.25,0x263242,true);label("RADIO / MISIONES",X+10,F+3.5,Z+7,"#ffad76",4.8);dbox(X+10,F+2.05,Z+7,.16,1.3,.16,0xff9a5d,.ff9a5d);lamp(X+10,F+2.5,Z+7,0xffad76);
+    wall(X+10,F+.3,Z+7,3.6,1.7,1.25,0x263242,true);label("RADIO / MISIONES",X+10,F+3.5,Z+7,"#ffad76",4.8);dbox(X+10,F+2.05,Z+7,.16,1.3,.16,0xff9a5d,0xff9a5d);lamp(X+10,F+2.5,Z+7,0xffad76);
     wall(X,F+.3,Z-14.2,9,4.6,.45,0x191d28,true);for(const x of[X-3.6,X-1.2,X+1.2,X+3.6])wall(x,F+.65,Z-13.9,.12,3.8,.12,0x83ffd7);label("TÚNEL CLAUSURADO",X,F+4.8,Z-13.5,"#83ffd7",6.8);
     for(let i=0;i<10;i++)wall(X+19,F+.35+i*1.15,Z+11-i*.72,3.4,.42,1.05,0x545d6b,true);label("SALIDA A PLAZA",X+19,F+3.8,Z+9.1,"#7ae8ff",5.8);light(X+19,F+2.5,Z+8,0x31d8ff,.85,13);label("BASE PM-01",X,F+5.35,Z,"#d6fff3",5.2);
   }
   function mezzBuild(){
     const X=origin.x,Z=origin.z,F=levels.mezz;
     wall(X,F,Z,48,.22,22,0x555d68,true);floorTiles(X,F+.25,Z,44,18,0x727b81,0x59636b);
-    wall(X,F+5.2,Z,48,.12,22,0x272e3a);for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){wall(x,F,Z-8,.18,5.1,.18,0x697481);dbox(x,F+4.7,Z-8,1.1,.12,.8,0xe0e5df,.eaf0e8);light(x,F+4.55,Z-8,0xeaf0e8,.42,15);}
+    wall(X,F+5.2,Z,48,.12,22,0x272e3a);for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){wall(x,F,Z-8,.18,5.1,.18,0x697481);dbox(x,F+4.7,Z-8,1.1,.12,.8,0xe0e5df,0xeaf0e8);light(x,F+4.55,Z-8,0xeaf0e8,.42,15);}
     wall(X-23.8,F+3.5,Z,.35,8,22,0x31394a);wall(X+23.8,F+3.5,Z,.35,8,22,0x31394a);wall(X,F+3.5,Z-10.8,48,8,.35,0x31394a);wall(X,F+3.5,Z+10.8,48,8,.35,0x31394a);
     ticketDesk(X-17,Z-2);label("BOLETERÍA",X-17,F+3.1,Z-2,"#f2d7c2",4);for(let x=X-6;x<=X+6;x+=2)turnstile(x,Z-1);label("GALERÍA PRINCIPAL",X,F+4.4,Z+8,"#83ffd7",6.4);
     wall(X+14,F+.25,Z-2,6,1.15,1.5,0x46515d,true);shelf(X+14,Z-2,9);label("BIBLIOMETRO",X+14,F+3.2,Z-2,"#ffca8a",4.4);
@@ -65,7 +65,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     dbox(X,F+.45,Z-1,35,3.4,2.8,0x344752);dbox(X,F+1.25,Z-2.43,35,1.75,.08,0x1d2932);for(const x of[X-14,X-7,X,X+7,X+14]){dbox(x,F+1.2,Z-2.5,2.4,1.8,.12,0x101a23);dbox(x,F+.48,Z-2.51,.12,2.8,.12,0xe0b43f);}
     // Vías y señalética: rieles, traviesas y paneles de seguridad.
     for(const x of[X-2.5,X+2.5])bar([x,F+.08,Z-9],[x,F+.08,Z+7],.08,0x171d24);for(let z=Z-9;z<Z+7;z+=.8)wall(X,F+.02,z,.18,.08,0.35,0x59616a);
-    for(const x of[X-18,X-6,X+6,X+18]){dbox(x,F+4.8,Z-1,.18,.08,1.1,0xdbe0dc,.eef1e8);light(x,F+4.5,Z-1,0xe8f0ed,.5,18);}
+    for(const x of[X-18,X-6,X+6,X+18]){dbox(x,F+4.8,Z-1,.18,.08,1.1,0xdbe0dc,0xeef1e8);light(x,F+4.5,Z-1,0xe8f0ed,.5,18);}
     label("ANDÉN TERMINAL",X,F+4.4,Z+7,"#d6fff3",6);label("TÚNEL / MANIOBRAS",X,F+4.4,Z-8.8,"#ff9a78",5.6);
   }
   function build(){if(built)return;built=true;baseBuild();mezzBuild();platformBuild();}
