@@ -1,6 +1,6 @@
 /* Cyber-Vet · PM-01 — estación Plaza de Maipú, refugio seguro con acabado arquitectónico. */
 "use strict";
-window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast}){
+window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast,setMetroMode}){
   const origin={x:312,z:-68.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
   let built=false,zone="base",savedCamDist=null;
   const M=new Map(),Y=new THREE.Vector3(0,1,0);
@@ -42,7 +42,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   function table(x,z){cyl(x,-12,z,.58,.08,"metal",C.metal,18,{metal:.6});for(const a of[0,1.57,3.14,4.71])cyl(x+Math.cos(a)*.38,-12.75,z+Math.sin(a)*.38,.05,.75,"metal",C.darkmetal,10);cyl(x,-12.75,z,.07,.75,"metal",C.darkmetal,10);}
   function chair(x,z){box(x,-12,z,.58,.08,.58,"fabric",0x394f57,{rough:.9});for(const a of[0,1.57,3.14,4.71])cyl(x+Math.cos(a)*.2,-12.7,z+Math.sin(a)*.2,.035,.68,"metal",C.darkmetal,8);box(x,-11.5,z+.22,.58,.6,.08,"fabric",0x394f57);}
   function baseBuild(){
-    const X=origin.x,Z=origin.z,F=levels.base;box(X,F,Z,52,.28,32,"concrete",C.ink,{rough:.95});floor(X,F+.28,Z,46,26,"tile",0x68747a);
+    const X=origin.x,Z=origin.z,F=levels.base;wall(X,F,Z,52,.28,32,"concrete",C.ink,true);floor(X,F+.28,Z,46,26,"tile",0x68747a);
     for(const[a,b,w,d]of[[X-25,Z,.65,32],[X+25,Z,.65,32],[X,Z-15,52,.65],[X,Z+15,52,.65]])ribbedWall(a,F,b,w,6,d);
     ceiling(X,F+6,Z,50,30);
     box(X,F+.3,Z-13.7,10,4.8,.42,"metal",C.ink,{metal:.25});for(let x=X-4;x<=X+4;x+=2)box(x,F+.65,Z-13.42,.12,3.8,.15,"metal",C.cyan,{em:.28});signPanel("TUNEL CLAUSURADO",X,F+4.3,Z-13.5,10,"#83ffd7");
@@ -60,7 +60,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   function turnstile(x,z){cyl(x,-5.98,z,.08,1.05,"metal",C.metal,16,{metal:.8});for(const a of[0,2.09,4.18])bar([x,-5.43,z],[x+Math.cos(a)*.8,-5.43,z+Math.sin(a)*.8],.035,"metal",C.amber,{metal:.4});box(x,-5.15,z,.3,.06,.3,"metal",C.cyan,{em:.7});}
   function shelf(x,z){box(x,-5.92,z,.15,3.5,.48,"wood",C.wood);box(x+3.2,-5.92,z,.15,3.5,.48,"wood",C.wood);for(const y of[-5.75,-4.65,-3.55])box(x+1.6,y,z,3.35,.1,.52,"wood",0x805c43);for(let i=0;i<9;i++){const h=.5+(i%3)*.13;box(x+.35+i*.32,-5.7,z-.28,.2,h,.25,"wood",[0x2b6788,0xb35b48,0x4e8d62,0xd7a747][i%4]);}}
   function mezzBuild(){
-    const X=origin.x,Z=origin.z,F=levels.mezz;box(X,F,Z,48,.25,22,"concrete",0x303940,{rough:.9});floor(X,F+.25,Z,44,18,"tile",0x626d70);
+    const X=origin.x,Z=origin.z,F=levels.mezz;wall(X,F,Z,48,.25,22,"concrete",0x303940,true);floor(X,F+.25,Z,44,18,"tile",0x626d70);
     wall(X,F+4.95,Z,48,.14,22,"concrete",0x252c32,true);for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){box(x,F,Z-8,.24,5,.24,"metal",C.metal,{metal:.65});box(x,F+4.65,Z-8,1.15,.13,.8,"metal",C.white,{em:.45});light(x,F+4.5,Z-8,0xffe5b2,.75,16);}
     for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21])box(x,F+.25,Z-8,.045,4.7,.045,"metal",0x5a6670,{metal:.8});
     ticketDesk(X-17,Z-2);signPanel("BOLETERÍA · PM-01",X-17,F+3.05,Z-2,9,"#f2d7c2");for(let x=X-6;x<=X+6;x+=2)turnstile(x,Z-1);
@@ -69,7 +69,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     signPanel("PLAZA DE MAIPÚ",X,F+4.48,Z-9,8,"#d6fff3");signPanel("ANDÉN ↓",X+19,F+2.75,Z+7,5,"#7ae8ff");light(X-17,F+3.6,Z-2,0xffc48a,1.1,14);light(X+14,F+3.6,Z-2,0xffc48a,.8,14);
   }
   function platformBuild(){
-    const X=origin.x,Z=origin.z,F=levels.platform;box(X,F,Z-1,48,.25,18,"concrete",C.ink,{rough:.95});floor(X,F+.25,Z-1,44,16,"tile",0x596368);
+    const X=origin.x,Z=origin.z,F=levels.platform;wall(X,F,Z-1,48,.25,18,"concrete",C.ink,true);floor(X,F+.25,Z-1,44,16,"tile",0x596368);
     wall(X-24,F+3.9,Z-1,.4,8,18,"concrete",0x202a34,true);wall(X+24,F+3.9,Z-1,.4,8,18,"concrete",0x202a34,true);mosaicWall(X,F+1.1,Z-9.55,44,3.5);
     box(X,F+5.75,Z-1,47,.14,18,"concrete",0x1a2228,{rough:.95});for(const x of[X-20,X-12,X-4,X+4,X+12,X+20]){box(x,F+5.48,Z-1,.18,.1,14,"metal",C.metal,{metal:.6});box(x,F+5.25,Z-1,1.1,.06,13.5,"metal",0xf2e7b5,{em:.8});light(x,F+5.2,Z-1,0xffe1a4,.9,18);}
     // Escala humana: andén 2 m, tren 3.5 m, túnel al fondo y franja táctil continua.
@@ -86,10 +86,10 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   const savedVisibility=new Map();
   const underground=()=>{if(typeof P!=="undefined"&&savedCamDist===null){savedCamDist=P.camDist;P.camDist=Math.min(P.camDist,3.2);}for(const o of surfaceObjects){if(!savedVisibility.has(o))savedVisibility.set(o,o.visible);o.visible=false;}if(scene?.fog){scene.fog.density=.028;scene.fog.color.setHex(0x071018);}if(scene?.background)scene.background.setHex(0x071018);};
   const surface=()=>{if(typeof P!=="undefined"&&savedCamDist!==null){P.camDist=savedCamDist;savedCamDist=null;}for(const o of surfaceObjects)if(savedVisibility.has(o))o.visible=savedVisibility.get(o);if(scene?.fog){scene.fog.density=.0075;scene.fog.color.setHex(typeof FOG==="number"?FOG:0x0b1622);}if(scene?.background)scene.background.setHex(typeof FOG==="number"?FOG:0x0b1622);};
-  function enterBase(){underground();zone="base";respawnAt(origin.x,levels.base+.3,origin.z+5,0);st.invuln=2;toast("BASE PM-01 · REFUGIO SEGURO","#83ffd7");}
-  function enterMezz(){underground();zone="mezz";respawnAt(origin.x+8,levels.mezz+.3,origin.z+5,0);st.invuln=2;toast("GALERÍA PRINCIPAL · ZONA HABITADA","#d6fff3");}
-  function enterPlatform(){underground();zone="platform";respawnAt(origin.x+18,levels.platform+.3,origin.z+5,0);st.invuln=2;toast("ANDÉN TERMINAL · ACCESO RESTRINGIDO","#7ae8ff");}
-  function exit(){surface();zone="surface";respawnAt(origin.x,.02,origin.z,Math.PI);st.invuln=2;toast("PLAZA DE MAIPÚ · RADIO DE EXPLORACIÓN","#7ae8ff");}
+  function enterBase(){setMetroMode(true);underground();zone="base";respawnAt(origin.x,levels.base+.46,origin.z+5,0);st.invuln=2;toast("BASE PM-01 · REFUGIO SEGURO","#83ffd7");}
+  function enterMezz(){setMetroMode(true);underground();zone="mezz";respawnAt(origin.x+8,levels.mezz+.46,origin.z+5,0);st.invuln=2;toast("GALERÍA PRINCIPAL · ZONA HABITADA","#d6fff3");}
+  function enterPlatform(){setMetroMode(true);underground();zone="platform";respawnAt(origin.x+18,levels.platform+.46,origin.z+5,0);st.invuln=2;toast("ANDÉN TERMINAL · ACCESO RESTRINGIDO","#7ae8ff");}
+  function exit(){setMetroMode(false);surface();zone="surface";respawnAt(origin.x,.02,origin.z,Math.PI);st.invuln=2;toast("PLAZA DE MAIPÚ · RADIO DE EXPLORACIÓN","#7ae8ff");}
   return {origin,levels,build,enterBase,enterMezz,enterPlatform,exit,get zone(){return zone;},
     basePoint(){return{x:origin.x+19,y:levels.base+.3,z:origin.z+5,r:4,height:2.5,color:0x7ae8ff,txt:"Salir a Plaza de Maipú",fn:exit};},
     mezzPoint(){return{x:origin.x+8,y:levels.base+.3,z:origin.z+5,r:3,height:2.5,color:0xd6fff3,txt:"Subir a la galería",fn:enterMezz};},
