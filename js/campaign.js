@@ -107,7 +107,7 @@ window.createMetroCampaign = function ({
 
   const metroBase=createMetroBase({THREE,scene:metroScene,group,block,sign,respawnAt,st,toast,setMetroMode});
   const BASE=metroBase.origin;
-  let inBase=false;
+  let inBase=false, wasInBase=false;
   function tree(x, z) {
     block(group, x, 0, z, .45, 3.4, .45, 0x504033, true);
     block(group, x, 2.5, z, 3.1, 2.8, 3.1, 0x2b5642);
@@ -245,7 +245,11 @@ window.createMetroCampaign = function ({
     return e;
   }
 
+  // En PM-01 las oleadas de superficie quedan pausadas mientras el jugador está bajo tierra.
+  const abajo = () => station === 0 && metroBase.zone !== "surface";
   function updateZombie(e, dt) {
+    if (abajo()) { if (e.g.visible) e.g.visible = false; return; }
+    if (!e.g.visible) e.g.visible = true;
     const dx = st.x-e.x, dz = st.z-e.z, dist = Math.max(.001, Math.hypot(dx, dz));
     const activeTarget = st.hp > 0 && (dist < (station === 0 ? 15 : 40) || e.aggro || e.prov > 0);
     if (activeTarget) e.aggro = 1;
@@ -414,7 +418,7 @@ window.createMetroCampaign = function ({
         toast("SEÑAL ENVIADA · VIENEN REFUERZOS ZOMBIS", "#ffa966");
       } };
       points.push(radio);
-    } else if (index === 0) { task = { kind: "base", done: true }; } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
+    } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
       task = { kind: "waves", done: false };
       // modo prueba: una primera oleada con uno de cada tipo, El Capataz y La Amalgama
       const todos = {}; for (const v of (typeof Z_TIPOS !== "undefined" ? Z_TIPOS : ["walker", "runner", "heavy", "spitter", "bloater", "screamer"])) todos[v] = 1;
@@ -746,7 +750,7 @@ window.createMetroCampaign = function ({
 
   return {
     active, arena, start, update, updateZombie, onZombieDeath, recordDeath, respawn, updateHud, drawMarkers,
-    get complete() { return won; },
+    get complete() { return won; },\n    get renderScene() { return metroMode ? metroScene : scene; },
     get renderScene() { return metroMode ? metroScene : scene; },
     colliders, points, characters, get name() { return character?.name; },
     get athlete() { return !!character?.athlete; },
