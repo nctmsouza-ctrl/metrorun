@@ -608,9 +608,8 @@ window.createMetroCampaign = function ({
     death = null;
     const [name, landmark, theme] = route[index];
     if (index > 0) buildArena(theme, landmark); else metroBase.build();
-    const entry = index === 0 ? [BASE.x, BASE.floor+.3, BASE.z+5] : [0, 48];
-    inBase=index===0;
-    respawnAt(entry[0],entry[1],entry[2],index===0?0:0);
+    if(index===0){inBase=true;metroBase.enterBase();}
+    else {inBase=false;respawnAt(0,.02,48,0);}
     st.invuln = 2;
     const exit = index === 0 ? [44, -40] : [0, -51];
     if (index === 0) {
@@ -642,7 +641,8 @@ window.createMetroCampaign = function ({
     setupTask(index);
     const next = route[index+1];
     if(index===0){
-      basePoint=metroBase.basePoint();surfacePoint=metroBase.surfacePoint();points.push(basePoint,surfacePoint);gate=basePoint;
+      basePoint=metroBase.basePoint();surfacePoint=metroBase.surfacePoint();
+      points.push(basePoint,surfacePoint,metroBase.mezzPoint(),metroBase.platformPoint(),metroBase.backMezzPoint());gate=basePoint;
     }else{
       sign(next ? "Acceso al metro" : "Vicente Valdés", exit[0], 3, exit[1]);
       gate = { x: exit[0], y: 0, z: exit[1], r: 4, color: 0x54fbb5,
@@ -672,7 +672,7 @@ window.createMetroCampaign = function ({
   }
 
   function respawn() {
-    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : inBase ? { x: BASE.x, y: BASE.floor+.3, z: BASE.z+5 } : { x: BASE.x, y: .02, z: BASE.z });
+    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : metroBase.zone==="base" ? { x: BASE.x, y: BASE.floor+.3, z: BASE.z+5 } : metroBase.zone==="mezz" ? { x: BASE.x+8, y: -5.7, z: BASE.z+5 } : metroBase.zone==="platform" ? { x: BASE.x+18, y: -19.7, z: BASE.z+5 } : { x: BASE.x, y: .02, z: BASE.z });
     respawnAt(at.x, at.y, at.z);
     if (death) {
       clearCombat(false);
@@ -723,7 +723,7 @@ window.createMetroCampaign = function ({
     if (bb) { if (bb.hidden === !!boss) bb.hidden = !boss;
       if (boss) { const n = (boss.name || "Zombi Supremo").toUpperCase(), w = Math.max(0, boss.hp/boss.max*100).toFixed(1) + "%", f = document.getElementById("bbi"), t = document.getElementById("bbn");
         if (t.textContent !== n) t.textContent = n; if (f.style.width !== w) f.style.width = w; } }
-    let goal = inBase ? "Refugio seguro · usa la salida para explorar Plaza de Maipú" : !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
+    let goal = metroBase.zone==="base" ? "Refugio seguro · sube a la galería o sal a Plaza de Maipú" : metroBase.zone==="mezz" ? "Galería habitada · baja al andén para explorar" : metroBase.zone==="platform" ? "Andén terminal · vuelve a la galería o busca una ruta de servicio" : !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
       : !backpack.armed ? "Equipa un arma en la mochila · I"
       : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")
       : task.kind === "waves" && !task.done ? wavesGoal()
