@@ -4,13 +4,13 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   const origin={x:312,z:-68.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
   let built=false,zone="base",savedCamDist=null;
   const M=new Map(),V=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
-  const material=(c,e=0)=>{const k=c+":"+e;if(!M.has(k))M.set(k,new THREE.MeshLambertMaterial({color:c,emissive:e,emissiveIntensity:e?0.75:0}));return M.get(k);};
+  const material=(c,e=0)=>{const k=c+":"+e;if(!M.has(k))M.set(k,new THREE.MeshLambertMaterial({color:c,emissive:e,emissiveIntensity:e?0.28:0}));return M.get(k);};
   const mesh=(g,c,e=0,x=0,y=0,z=0)=>{const m=new THREE.Mesh(g,material(c,e));m.position.set(x,y,z);group.add(m);return m;};
   const dbox=(x,y,z,w,h,d,c,e=0)=>mesh(new THREE.BoxGeometry(w,h,d),c,e,x,y+h/2,z);
   const cyl=(x,y,z,r,h,c,seg=12,e=0)=>mesh(new THREE.CylinderGeometry(r,r,h,seg),c,e,x,y+h/2,z);
   const sph=(x,y,z,r,c,e=0)=>mesh(new THREE.SphereGeometry(r,12,8),c,e,x,y,z);
   const bar=(a,b,r,c,e=0)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),m=mesh(new THREE.CylinderGeometry(r,r,D.length,10),c,e);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,D.normalize());return m;};
-  const light=(x,y,z,c,i=1,d=24)=>{const l=new THREE.PointLight(c,i*.2,d);l.position.set(x,y,z);group.add(l);};
+  const light=(x,y,z,c,i=1,d=24)=>{const l=new THREE.PointLight(c,i*.11,d);l.position.set(x,y,z);group.add(l);};
   const label=(t,x,y,z,c,w)=>sign(t,x,y,z,c,w);
   const wall=(x,y,z,w,h,d,c,solid=false)=>block(group,x,y,z,w,h,d,c,solid);
   const floorTiles=(cx,cy,cz,w,d,c1=0x4d5965,c2=0x38424e)=>{
