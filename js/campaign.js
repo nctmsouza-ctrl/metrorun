@@ -682,7 +682,7 @@ window.createMetroCampaign = function ({
   }
 
   function respawn() {
-    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : metroBase.zone==="base" ? { x: BASE.x, y: BASE.floor+.3, z: BASE.z+5 } : metroBase.zone==="mezz" ? { x: BASE.x+8, y: -5.7, z: BASE.z+5 } : metroBase.zone==="platform" ? { x: BASE.x+18, y: -19.7, z: BASE.z+5 } : { x: BASE.x, y: .02, z: BASE.z });
+    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : metroBase.zone==="base" ? { x: BASE.x, y: BASE.floor+.46, z: BASE.z+5 } : metroBase.zone==="mezz" ? { x: BASE.x+8, y: -5.54, z: BASE.z+5 } : metroBase.zone==="platform" ? { x: BASE.x+18, y: -19.54, z: BASE.z+5 } : { x: BASE.x, y: .02, z: BASE.z });
     respawnAt(at.x, at.y, at.z);
     if (death) {
       clearCombat(false);
