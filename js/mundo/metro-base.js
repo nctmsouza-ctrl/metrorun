@@ -22,8 +22,8 @@ window.createMetroBase=function({THREE,group,block,sign,colliders,respawnAt,st,t
   function build(){
     if(built)return;built=true;
     const X=origin.x,Z=origin.z,F=origin.floor;
-    block(group,X,F,Z,52,.25,32,0x242b38,true);
-    block(group,X,F+.25,Z,44,.035,24,0x343c4a);
+    block(group,X,F,Z,52,.25,32,0x11151f,true);
+    block(group,X,F+.25,Z,44,.035,24,0x1c2430);
     for(const [x,z,w,d] of [[X-25,Z,.6,32],[X+25,Z,.6,32],[X,Z-15,52,.6],[X,Z+15,52,.6]])
       block(group,x,F,z,w,6,d,0x31394a,true);
     block(group,X,F+5.96,Z,50,.12,30,0x161b25);
@@ -33,8 +33,8 @@ window.createMetroBase=function({THREE,group,block,sign,colliders,respawnAt,st,t
       block(group,x,F+5.55,Z,1.05,.13,1.05,0xa9bdc4,false,true);
       light(x,F+5.25,Z,0xffd6a0,1.25,20);
     }
-    block(group,X,F+.29,Z,17,.08,8,0x4b5261);
-    for(const x of [X-7.5,X+7.5])block(group,x,F+.38,Z,2.3,.12,8,0x7a8492);
+    block(group,X,F+.29,Z,17,.08,8,0x2e3542);
+    for(const x of [X-7.5,X+7.5])block(group,x,F+.38,Z,2.3,.12,8,0x4b5665);
     for(const x of [X-7.5,X+7.5])for(const z of [Z-3.2,Z+3.2])
       block(group,x,F+.5,z,.08,.75,.08,0x2b303e);
     for(const x of [X-20,X-15,X+15,X+20]){
