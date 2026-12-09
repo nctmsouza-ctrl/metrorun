@@ -96,6 +96,9 @@ window.createMetroCampaign = function ({
     return sprite;
   }
 
+  const metroBase=createMetroBase({THREE,group,block,sign,colliders,respawnAt,st,toast});
+  const BASE=metroBase.origin;
+  let inBase=false;
   function tree(x, z) {
     block(group, x, 0, z, .45, 3.4, .45, 0x504033, true);
     block(group, x, 2.5, z, 3.1, 2.8, 3.1, 0x2b5642);
@@ -402,7 +405,7 @@ window.createMetroCampaign = function ({
         toast("SEÑAL ENVIADA · VIENEN REFUERZOS ZOMBIS", "#ffa966");
       } };
       points.push(radio);
-    } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
+    } else if (index === 0) { task = { kind: "base", done: true }; } else if (index === 0 && OL && (OL.lista.length || OL.prueba)) { // lista vacía en config.js = sin oleadas
       task = { kind: "waves", done: false };
       // modo prueba: una primera oleada con uno de cada tipo, El Capataz y La Amalgama
       const todos = {}; for (const v of (typeof Z_TIPOS !== "undefined" ? Z_TIPOS : ["walker", "runner", "heavy", "spitter", "bloater", "screamer"])) todos[v] = 1;
@@ -604,20 +607,17 @@ window.createMetroCampaign = function ({
     colliders.length = points.length = 0;
     death = null;
     const [name, landmark, theme] = route[index];
-    if (index > 0) buildArena(theme, landmark);
-    const entry = index === 0 ? [24, 12] : [0, 48];
-    respawnAt(entry[0], .02, entry[1], index === 0 ? -.55 : 0);
+    if (index > 0) buildArena(theme, landmark); else metroBase.build();
+    const entry = index === 0 ? [BASE.x, BASE.floor+.3, BASE.z+5] : [0, 48];
+    inBase=index===0;
+    respawnAt(entry[0],entry[1],entry[2],index===0?0:0);
     st.invuln = 2;
     const exit = index === 0 ? [44, -40] : [0, -51];
     if (index === 0) {
-      loot(24, 8, { pistol: 1 }, "Armero de emergencia");
-      loot(28, 11, { vest: 1 }, "Casillero de protección", 0x6be6ff);
-      loot(28, 5, { medkit: 1, energy: 1 }, "Botiquín de calle", 0x78ffb5);
-      loot(18, 12, { scrap: 3, circuit: 1, cells: 14 }, "Caja eléctrica", 0x7fbeff);
-      workbench(20, 17);
-      rooftop(32, 18);
-      makeZombie(29, -5);
-      makeZombie(40, -22);
+      loot(BASE.x-12,BASE.z-3,{pistol:1},"Armero de emergencia",0xffae59);
+      loot(BASE.x+11,BASE.z-3,{vest:1},"Casillero de protección",0x6be6ff);
+      loot(BASE.x-11,BASE.z+7,{medkit:1,energy:1},"Enfermería",0x78ffb5);
+      loot(BASE.x+10,BASE.z+7,{scrap:3,circuit:1,cells:14},"Radio de suministros",0x7fbeff);
     } else {
       loot(-5, 37, { medkit: 1, energy: 1 }, "Suministros de andén", 0x78ffb5);
       loot(6, 26, { scrap: 2 + index%3, circuit: 1, cells: 12 }, "Caja de mantenimiento");
@@ -641,18 +641,21 @@ window.createMetroCampaign = function ({
     }
     setupTask(index);
     const next = route[index+1];
-    sign(next ? "Acceso al metro" : "Vicente Valdés", exit[0], 3, exit[1]);
-    gate = { x: exit[0], y: 0, z: exit[1], r: 4, color: 0x54fbb5,
-      txt: next ? "Viajar a " + next[0] : "Salir de Vicente Valdés", fn() {
-        if (st.hp <= 0 || won) return;
-        if (!backpack.quantity("pistol")) { toast("RECOGE LA PISTOLA DE RESPALDO EN EL ARMERO"); return; }
-        if (!backpack.armed) { toast("EQUIPA UN ARMA · I"); return; }
-        if (!task.done) { toast("COMPLETA EL OBJETIVO DE LA ESTACIÓN"); return; }
-        if (enemies.length) { toast("DESPEJA LA ZONA PARA ABRIR EL ACCESO"); return; }
-        if (next) arrive(index+1);
-        else { won = true; finish(deaths); }
-      } };
-    points.push(gate);
+    if(index===0){
+      basePoint=metroBase.basePoint();surfacePoint=metroBase.surfacePoint();points.push(basePoint,surfacePoint);gate=basePoint;
+    }else{
+      sign(next ? "Acceso al metro" : "Vicente Valdés", exit[0], 3, exit[1]);
+      gate = { x: exit[0], y: 0, z: exit[1], r: 4, color: 0x54fbb5,
+        txt: next ? "Viajar a " + next[0] : "Salir de Vicente Valdés", fn() {
+          if (st.hp <= 0 || won) return;
+          if (!backpack.quantity("pistol")) { toast("RECOGE LA PISTOLA DE RESPALDO EN EL ARMERO"); return; }
+          if (!backpack.armed) { toast("EQUIPA UN ARMA · I"); return; }
+          if (!task.done) { toast("COMPLETA EL OBJETIVO DE LA ESTACIÓN"); return; }
+          if (enemies.length) { toast("DESPEJA LA ZONA PARA ABRIR EL ACCESO"); return; }
+          if (next) arrive(index+1); else { won = true; finish(deaths); }
+        } };
+      points.push(gate);
+    }
     heading.textContent = (index+1) + "/" + route.length + " · " + name;
     toast(name.toUpperCase(), "#83ffd7");
   }
@@ -669,8 +672,8 @@ window.createMetroCampaign = function ({
   }
 
   function respawn() {
-    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : { x: 24, y: .02, z: 12 });
-    respawnAt(at.x, Math.max(.02, at.y), at.z);
+    const at = death || (arena() ? { x: 0, y: .02, z: 48 } : inBase ? { x: BASE.x, y: BASE.floor+.3, z: BASE.z+5 } : { x: BASE.x, y: .02, z: BASE.z });
+    respawnAt(at.x, at.y, at.z);
     if (death) {
       clearCombat(false);
       death = null;
@@ -720,7 +723,7 @@ window.createMetroCampaign = function ({
     if (bb) { if (bb.hidden === !!boss) bb.hidden = !boss;
       if (boss) { const n = (boss.name || "Zombi Supremo").toUpperCase(), w = Math.max(0, boss.hp/boss.max*100).toFixed(1) + "%", f = document.getElementById("bbi"), t = document.getElementById("bbn");
         if (t.textContent !== n) t.textContent = n; if (f.style.width !== w) f.style.width = w; } }
-    let goal = !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
+    let goal = inBase ? "Refugio seguro · usa la salida para explorar Plaza de Maipú" : !backpack.quantity("pistol") ? "Revisa el armero para conseguir la pistola"
       : !backpack.armed ? "Equipa un arma en la mochila · I"
       : task.kind === "fuse" && !task.done ? (task.found ? "Instala el fusible en el generador" : "Busca el fusible")
       : task.kind === "waves" && !task.done ? wavesGoal()
