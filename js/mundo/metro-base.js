@@ -4,7 +4,7 @@ window.createMetroBase=function({THREE,group,block,sign,colliders,respawnAt,st,t
   const origin={x:312,z:-68.4,floor:-12};
   let built=false;
   function light(x,y,z,color,intensity=1.15,distance=24){
-    const l=new THREE.PointLight(color,intensity,distance);l.position.set(x,y,z);group.add(l);return l;
+    const l=new THREE.PointLight(color,intensity*.28,distance);l.position.set(x,y,z);group.add(l);return l;
   }
   function label(t,x,y,z,c,w){return sign(t,x,y,z,c,w);}
   function bunk(x,z,c){
@@ -26,6 +26,7 @@ window.createMetroBase=function({THREE,group,block,sign,colliders,respawnAt,st,t
     block(group,X,F+.25,Z,44,.035,24,0x343c4a);
     for(const [x,z,w,d] of [[X-25,Z,.6,32],[X+25,Z,.6,32],[X,Z-15,52,.6],[X,Z+15,52,.6]])
       block(group,x,F,z,w,6,d,0x31394a,true);
+    block(group,X,F+5.96,Z,50,.12,30,0x161b25);
     for(let x=X-21;x<=X+21;x+=7)block(group,x,F+5.75,Z,.22,.22,30,0x566174);
     for(let z=Z-11;z<=Z+11;z+=5.5)block(group,X,F+5.98,z,48,.12,.16,0x1b202c);
     for(const x of [X-19,X-9,X+1,X+11,X+21]){
