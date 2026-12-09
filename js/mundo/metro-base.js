@@ -28,14 +28,14 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   const sphere=(x,y,z,r,kind,color,opts={})=>mesh(new THREE.SphereGeometry(r,16,10),kind,color,x,y,z,opts);
   const bar=(a,b,r,kind="metal",color=0xffffff,opts={})=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),m=mesh(new THREE.CylinderGeometry(r,r,D.length(),12),kind,color);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,D.normalize());return m;};
   const wall=(x,y,z,w,h,d,kind="concrete",color=0xffffff,solid=false)=>block(group,x,y,z,w,h,d,color,solid);
-  const light=(x,y,z,color=0xf3e4bd,intensity=.75,distance=18)=>{const l=new THREE.PointLight(color,intensity*.16,distance);l.position.set(x,y,z);group.add(l);};
+  const light=(x,y,z,color=0xf3e4bd,intensity=.75,distance=18)=>{const l=new THREE.PointLight(color,intensity*.21,distance);l.position.set(x,y,z);group.add(l);};
   const label=(t,x,y,z,color="#d6fff3",w=5)=>sign(t,x,y,z,color,w);
   function floor(cx,cy,cz,w,d,kind="tile",color=0xffffff,step=2){for(let x=-w/2+step/2;x<w/2;x+=step)for(let z=-d/2+step/2;z<d/2;z+=step)box(cx+x,cy,cz+z,step-.035,.035,step-.035,kind,color,{rough:.45});}
-  function ceiling(cx,y,cz,w,d){box(cx,y,cz,w,.14,d,"concrete",0x39434a,{rough:.9});for(let x=cx-w/2+2;x<cx+w/2;x+=2){box(x,y-.04,cz,.09,.28,d-.4,"metal",0x59666e,{metal:.6});}for(let x=cx-w/2+4;x<cx+w/2;x+=8){box(x,y-.2,cz,1.1,.06,d-1.2,"metal",0xaeb9b6,{metal:.5});box(x,y-.25,cz,0.22,.04,d-1.5,"metal",0xf1e6bd,{metal:.15,em:.8});light(x,y-.28,cz,0xffe5b1,.8,18);}}
+  function ceiling(cx,y,cz,w,d){box(cx,y,cz,w,.14,d,"concrete",0x39434a,{rough:.9});for(let x=cx-w/2+2;x<cx+w/2;x+=2){box(x,y-.04,cz,.09,.28,d-.4,"metal",0x59666e,{metal:.6});}for(let x=cx-w/2+4;x<cx+w/2;x+=8){box(x,y-.2,cz,1.1,.06,d-1.2,"metal",0xaeb9b6,{metal:.5});box(x,y-.25,cz,0.22,.04,d-1.5,"metal",0xf1e6bd,{metal:.15,em:.35});light(x,y-.28,cz,0xffe5b1,.8,18);}}
   function ribbedWall(x,y,z,w,h,d){wall(x,y,z,w,h,d,"concrete",0x65727a,true);for(let i=-w/2+1;i<w/2;i+=1.5)box(x+i,y+.25,z-d/2-.06,.08,h-.5,.12,"metal",0x8a969a,{metal:.55});}
   function mosaicWall(x,y,z,w,h,rot=0){const rows=Math.ceil(h/.7),cols=Math.ceil(w/1.45);for(let r=0;r<rows;r++)for(let i=0;i<cols;i++){const p=["blue","blue","blue2","white","blue","blue2","amber"][(i+r*2)%7];const col=p==="white"?C.white:p==="amber"?C.amber:p==="blue2"?C.blue2:C.blue;const m=box(x-w/2+.72+i*1.45,y+r*.7,z,.05,.66,1.88,"mosaic",col);m.rotation.y=rot;}}
   function signPanel(t,x,y,z,w=3.8,col=C.white){box(x,y,z,w,.72,.08,"metal",0x17232b,{metal:.35});label(t,x,y+.18,z-.08,typeof col==="string"?col:"#d6fff3",w*.78);}
-  function lamp(x,y,z,col=0xffe4ad){cyl(x,y,z,.055,.42,"metal",C.darkmetal,10);sphere(x,y+.52,z,.17,"metal",col,{em:.9});light(x,y+.42,z,col,.8,14);}
+  function lamp(x,y,z,col=0xffe4ad){cyl(x,y,z,.055,.42,"metal",C.darkmetal,10);sphere(x,y+.52,z,.17,"metal",col,{em:.45});light(x,y+.42,z,col,.8,14);}
   function pillow(x,y,z,sx=1){sphere(x,y,z,.3,"wood",0xe2ddd3,{scale:[sx,.35,.7]});}
   function bunk(x,z,accent){for(const dx of[-1.5,1.5]){cyl(x+dx,-12,z,.055,1.35,"metal",C.darkmetal,12);bar([x+dx,-10.7,z-.85],[x+dx,-10.7,z+.85],.045,"metal",C.darkmetal);}box(x,-11.82,z,3.35,.16,1.65,"metal",C.darkmetal,{metal:.55});box(x,-11.65,z,3.1,.38,1.28,"fabric",0xc8c0b3,{rough:.95});box(x,-11.29,z+.05,3.0,.1,1.2,"fabric",accent,{rough:.94});pillow(x-1,-11.14,z+.35);pillow(x+1,-11.14,z+.35);box(x,-11.35,z-.78,3.05,.65,.08,"wood",C.wood);}
   function locker(x,z,c=0x3c5962){box(x,-12,z,.75,1.9,.55,"metal",c,{metal:.45});box(x-.18,-11.35,z-.3,.04,.1,.02,"metal",C.metal,{metal:.8});box(x+.18,-11.35,z-.3,.04,.1,.02,"metal",C.metal,{metal:.8});for(let y=-11.6;y>-10.45;y+=.27)box(x,y,z-.3,.36,.025,.025,"metal",0x17232b,{metal:.6});}
@@ -45,7 +45,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     const X=origin.x,Z=origin.z,F=levels.base;box(X,F,Z,52,.28,32,"concrete",C.ink,{rough:.95});floor(X,F+.28,Z,46,26,"tile",0x68747a);
     for(const[a,b,w,d]of[[X-25,Z,.65,32],[X+25,Z,.65,32],[X,Z-15,52,.65],[X,Z+15,52,.65]])ribbedWall(a,F,b,w,6,d);
     ceiling(X,F+6,Z,50,30);
-    box(X,F+.3,Z-13.7,10,4.8,.42,"metal",C.ink,{metal:.25});for(let x=X-4;x<=X+4;x+=2)box(x,F+.65,Z-13.42,.12,3.8,.15,"metal",C.cyan,{em:.5});signPanel("TUNEL CLAUSURADO",X,F+4.3,Z-13.5,10,"#83ffd7");
+    box(X,F+.3,Z-13.7,10,4.8,.42,"metal",C.ink,{metal:.25});for(let x=X-4;x<=X+4;x+=2)box(x,F+.65,Z-13.42,.12,3.8,.15,"metal",C.cyan,{em:.28});signPanel("TUNEL CLAUSURADO",X,F+4.3,Z-13.5,10,"#83ffd7");
     for(const x of[X-20,X-14,X+14,X+20]){bunk(x,Z-9,x<X?0x4ac9c1:0xe58b62);bunk(x,Z+8,x<X?0x4ac9c1:0xe58b62);locker(x+(x<X?-2.1:2.1),Z+5,x<X?0x3e5d69:0x5b424b);}
     signPanel("DORMITORIO NORTE",X-17,F+4.25,Z-12.7,9,"#7fe8d1");signPanel("DORMITORIO SUR",X+17,F+4.25,Z+11.8,9,"#ffac7c");
     box(X-11,F+.3,Z-1,6,.9,1.5,"wood",C.wood);box(X-11,F+1.2,Z-1,6.2,.12,1.55,"metal",0xb8a88e,{metal:.25});label("INTERCAMBIO",X-11,F+2.85,Z-1,"#ffbe74",4.4);for(const x of[X-13,X-11,X-9])chair(x,Z-3);
@@ -54,7 +54,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     box(X+10,F+.3,Z+7,4.6,1.4,1.2,"wood",C.wood);label("RADIO / MISIONES",X+10,F+3.3,Z+7,"#ffad76",4.8);lamp(X+10,F+2.4,Z+7,0xffad76);table(X+10,Z+9);chair(X+10,Z+9);
     for(let i=0;i<6;i++){box(X-20+i*3.3,F+.3,Z+12,2.7,.65,1.1,"wood",i%2?0x4f6a58:0x6b4b39);box(X-20+i*3.3,F+1,Z+11.7,2.4,.08,1.3,"metal",C.metal,{metal:.55});}
     signPanel("BASE PM-01 · REFUGIO SEGURO",X,F+5.1,Z,16,"#d6fff3");
-    light(X-18,F+4.8,Z-7,0x9fffe1,1.1,18);light(X+18,F+4.8,Z+7,0xffc48a,1.1,18);
+    light(X-18,F+4.8,Z-7,0x9fffe1,1.1,18);light(X+18,F+4.8,Z+7,0xffc48a,1.1,18);light(X,F+4.2,Z,0x9fc9d8,1.2,24);
   }
   function ticketDesk(x,z){box(x,-5.72,z,8,.95,1.3,"wood",C.wood);box(x,-4.77,z,8.2,.14,1.48,"metal",0xc6bca9,{metal:.25});box(x,-4.6,z-.68,7.4,.75,.06,"glass",C.glass,{rough:.08,metal:.1});for(const dx of[-2.5,0,2.5]){box(x+dx,-4.45,z-.71,1.2,.55,.08,"metal",C.red,{em:.15});box(x+dx,-3.9,z-.74,.05,.2,.02,"metal",C.cyan,{em:.8});}}
   function turnstile(x,z){cyl(x,-5.98,z,.08,1.05,"metal",C.metal,16,{metal:.8});for(const a of[0,2.09,4.18])bar([x,-5.43,z],[x+Math.cos(a)*.8,-5.43,z+Math.sin(a)*.8],.035,"metal",C.amber,{metal:.4});box(x,-5.15,z,.3,.06,.3,"metal",C.cyan,{em:.7});}
@@ -78,7 +78,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     for(const x of[X-14,X-7,X,X+7,X+14]){box(x,F+1.4,trainZ-1.27,2.65,1.75,.05,"glass",C.glass,{rough:.06,metal:.2});box(x,F+.45,trainZ-1.3,2.65,.1,.08,"metal",C.amber,{metal:.45});box(x,F+.52,trainZ-1.34,.08,2.55,.08,"metal",C.metal,{metal:.65});}
     for(const x of[X-10.5,X-3.5,X+3.5,X+10.5]){box(x,F+.4,trainZ-1.3,1.65,2.7,.08,"metal",0x172128,{metal:.65});box(x,F+1.55,trainZ-1.36,1.15,1.05,.03,"glass",0x9cc6d0,{rough:.05,metal:.1});}
     for(const x of[X-2.5,X+2.5])bar([x,F+.08,Z+2],[x,F+.08,Z+8],.08,"metal",0x171d24,{metal:.8});for(let z=Z+2;z<Z+8;z+=.8)box(X,F+.02,z,.18,.08,.35,"wood",0x59616a);
-    signPanel("ANDÉN TERMINAL",X,F+4.45,Z+6.7,8,"#d6fff3");signPanel("TÚNEL / MANIOBRAS",X,F+4.45,Z-8.7,10,"#ff9a78");light(X,F+3.8,Z+5,0x9edfff,.8,15);
+    light(X,F+3.2,Z-1,0x88b9d0,.95,24);signPanel("ANDÉN TERMINAL",X,F+4.45,Z+6.7,8,"#d6fff3");signPanel("TÚNEL / MANIOBRAS",X,F+4.45,Z-8.7,10,"#ff9a78");light(X,F+3.8,Z+5,0x9edfff,.8,15);
   }
   function build(){if(built)return;built=true;baseBuild();mezzBuild();platformBuild();}
   const playerObj=scene?.children?.find(o=>o.type==="Group"&&o.children?.length===3&&Math.abs(o.position.x-24)<.1&&Math.abs(o.position.z-12)<.1);
