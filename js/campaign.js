@@ -96,7 +96,7 @@ window.createMetroCampaign = function ({
     return sprite;
   }
 
-  const metroBase=createMetroBase({THREE,group,block,sign,colliders,respawnAt,st,toast});
+  const metroBase=createMetroBase({THREE,scene,group,block,sign,colliders,respawnAt,st,toast});
   const BASE=metroBase.origin;
   let inBase=false;
   function tree(x, z) {
