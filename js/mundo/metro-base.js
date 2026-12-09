@@ -27,11 +27,11 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     dbox(x,-11.02,z+.5,3.12,.10,1.18,c);pillow(x-1.05,-10.94,z+.48,-.08);pillow(x+1.05,-10.94,z+.48,.08);
     dbox(x,-11.25,z-.62,3.2,.55,.08,0x3e4855);
   }
-  function crate(x,z,c=0x6d4c3c){dbox(x,-11.7,z,1.2,.72,.9,c);dbox(x,-10.98,z,1.26,.08,.96,0xd39b48,.ffae59);bar([x-.45,-11.55,z-.47],[x+.45,-11.55,z-.47],.035,0x2b3038);}
+  function crate(x,z,c=0x6d4c3c){dbox(x,-11.7,z,1.2,.72,.9,c);dbox(x,-10.98,z,1.26,.08,.96,0xd39b48,0xffae59);bar([x-.45,-11.55,z-.47],[x+.45,-11.55,z-.47],.035,0x2b3038);}
   function bench(x,y,z){dbox(x,y,z,3.6,.18,.65,0xe3b52f);dbox(x,y+.2,z+.22,3.6,1.15,.12,0x707a82);for(const dx of[-1.45,1.45]){cyl(x+dx,y-.05,z,.07,.55,0x303944);bar([x+dx,y+.35,z-.22],[x+dx,y+.35,z+.22],.055,0x303944);}}
   function ticketDesk(x,z){dbox(x,-5.72,z,7,.95,1.4,0x394552);dbox(x,-4.72,z,7.2,.12,1.55,0xb1a18c);dbox(x,-4.56,z,6.6,.04,1.2,0x6d263b,.e36b55);for(const dx of[-2.2,0,2.2]){dbox(x+dx,-4.5,z-.73,.9,.7,.05,0x1d2730);dbox(x+dx,-4.1,z-.76,.35,.22,.03,0x7b9a9b);}}
   function turnstile(x,z){cyl(x,-5.9,z,.09,1.05,0x59656d);cyl(x,-5.9,z,.2,.08,0x8ea2a5);for(const a of[0,2.094,4.188])bar([x,-5.35,z],[x+Math.cos(a)*.8,-5.35,z+Math.sin(a)*.8],.035,0xd7a927);}
-  function shelf(x,z,books=8){for(const dx of[-1.6,1.6])dbox(x+dx,-5.9,z,.12,3.5,.42,0x5c4034);for(const y of[-5.8,-4.7,-3.6]}dbox(x,y,z,3.35,.1,.5,0x724b38);for(let i=0;i<books;i++){const h=.5+(i%3)*.13;dbox(x-1.35+i*.38,-5.7,z-.25,.24,h,.28,[0x2b6788,0xb35b48,0x4e8d62,0xd7a747][i%4]);}}
+  function shelf(x,z,books=8){for(const dx of[-1.6,1.6])dbox(x+dx,-5.9,z,.12,3.5,.42,0x5c4034);for(const y of[-5.8,-4.7,-3.6])dbox(x,y,z,3.35,.1,.5,0x724b38);for(let i=0;i<books;i++){const h=.5+(i%3)*.13;dbox(x-1.35+i*.38,-5.7,z-.25,.24,h,.28,[0x2b6788,0xb35b48,0x4e8d62,0xd7a747][i%4]);}}
   function lamp(x,y,z,c=0xf3e5b6){cyl(x,y,z,.07,.5,0x3c4852);sph(x,y+.56,z,.18,c,c);light(x,y+.4,z,c,.5,12);}
   function baseBuild(){
     const X=origin.x,Z=origin.z,F=levels.base;
