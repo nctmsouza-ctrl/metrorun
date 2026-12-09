@@ -1,8 +1,10 @@
 /* Cyber-Vet · PM-01 — Plaza de Maipú, refugio habitado + estación terminal. */
 "use strict";
-window.createMetroBase=function({THREE,group,block,sign,respawnAt,st,toast}){
+window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast}){
   const origin={x:312,z:-68.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
   let built=false,zone="base";
+  const underground=()=>{if(scene?.fog){scene.fog.density=.032;scene.fog.color.setHex(0x071018);}if(scene?.background)scene.background.setHex(0x071018);};
+  const surface=()=>{if(scene?.fog){scene.fog.density=.0075;scene.fog.color.setHex(typeof FOG==="number"?FOG:0x0b1622);}if(scene?.background)scene.background.setHex(typeof FOG==="number"?FOG:0x0b1622);};
   const light=(x,y,z,c,i=1,d=24)=>{const l=new THREE.PointLight(c,i*.24,d);l.position.set(x,y,z);group.add(l);};
   const label=(t,x,y,z,c,w)=>sign(t,x,y,z,c,w);
   const wall=(x,y,z,w,h,d,c,solid=false)=>block(group,x,y,z,w,h,d,c,solid);
@@ -54,10 +56,10 @@ window.createMetroBase=function({THREE,group,block,sign,respawnAt,st,toast}){
     wall(X,F+.1,Z-10,10,.08,.08,0xffc54d);label("ANDÉN TERMINAL",X,F+4.4,Z+7,"#d6fff3",6);label("TÚNEL / MANIOBRAS",X,F+4.4,Z-9,"#ff9a78",5.6);
   }
   function build(){if(built)return;built=true;buildBase();buildMezz();buildPlatform();}
-  function enterBase(){zone="base";respawnAt(origin.x,levels.base+.3,origin.z+5,0);st.invuln=2;toast("BASE PM-01 · REFUGIO SEGURO","#83ffd7");}
-  function enterMezz(){zone="mezz";respawnAt(origin.x+8,levels.mezz+.3,origin.z+5,0);st.invuln=2;toast("GALERÍA PRINCIPAL · ZONA HABITADA","#d6fff3");}
-  function enterPlatform(){zone="platform";respawnAt(origin.x+18,levels.platform+.3,origin.z+5,0);st.invuln=2;toast("ANDÉN TERMINAL · ACCESO RESTRINGIDO","#7ae8ff");}
-  function exit(){zone="surface";respawnAt(origin.x,.02,origin.z,Math.PI);st.invuln=2;toast("PLAZA DE MAIPÚ · RADIO DE EXPLORACIÓN","#7ae8ff");}
+  function enterBase(){underground();zone="base";respawnAt(origin.x,levels.base+.3,origin.z+5,0);st.invuln=2;toast("BASE PM-01 · REFUGIO SEGURO","#83ffd7");}
+  function enterMezz(){underground();zone="mezz";respawnAt(origin.x+8,levels.mezz+.3,origin.z+5,0);st.invuln=2;toast("GALERÍA PRINCIPAL · ZONA HABITADA","#d6fff3");}
+  function enterPlatform(){underground();zone="platform";respawnAt(origin.x+18,levels.platform+.3,origin.z+5,0);st.invuln=2;toast("ANDÉN TERMINAL · ACCESO RESTRINGIDO","#7ae8ff");}
+  function exit(){surface();zone="surface";respawnAt(origin.x,.02,origin.z,Math.PI);st.invuln=2;toast("PLAZA DE MAIPÚ · RADIO DE EXPLORACIÓN","#7ae8ff");}
   return {
     origin,levels,build,enterBase,enterMezz,enterPlatform,exit,get zone(){return zone;},
     basePoint(){return{x:origin.x+19,y:levels.base+.3,z:origin.z+5,r:4,height:2.5,color:0x7ae8ff,txt:"Salir a Plaza de Maipú",fn:exit};},
