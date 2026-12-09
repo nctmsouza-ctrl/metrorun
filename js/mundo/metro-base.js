@@ -60,7 +60,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   function turnstile(x,z){cyl(x,-5.98,z,.08,1.05,"metal",C.metal,16,{metal:.8});for(const a of[0,2.09,4.18])bar([x,-5.43,z],[x+Math.cos(a)*.8,-5.43,z+Math.sin(a)*.8],.035,"metal",C.amber,{metal:.4});box(x,-5.15,z,.3,.06,.3,"metal",C.cyan,{em:.7});}
   function shelf(x,z){box(x,-5.92,z,.15,3.5,.48,"wood",C.wood);box(x+3.2,-5.92,z,.15,3.5,.48,"wood",C.wood);for(const y of[-5.75,-4.65,-3.55])box(x+1.6,y,z,3.35,.1,.52,"wood",0x805c43);for(let i=0;i<9;i++){const h=.5+(i%3)*.13;box(x+.35+i*.32,-5.7,z-.28,.2,h,.25,"wood",[0x2b6788,0xb35b48,0x4e8d62,0xd7a747][i%4]);}}
   function mezzBuild(){
-    const X=origin.x,Z=origin.z,F=levels.mezz;box(X,F,Z,48,.25,22,"concrete",0x303940,{rough:.9});floor(X,F+.25,Z,44,18,"tile",0x8b9492);
+    const X=origin.x,Z=origin.z,F=levels.mezz;box(X,F,Z,48,.25,22,"concrete",0x303940,{rough:.9});floor(X,F+.25,Z,44,18,"tile",0x626d70);
     wall(X,F+4.95,Z,48,.14,22,"concrete",0x252c32,true);for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21]){box(x,F,Z-8,.24,5,.24,"metal",C.metal,{metal:.65});box(x,F+4.65,Z-8,1.15,.13,.8,"metal",C.white,{em:.45});light(x,F+4.5,Z-8,0xffe5b2,.75,16);}
     for(const x of[X-21,X-14,X-7,X,X+7,X+14,X+21])box(x,F+.25,Z-8,.045,4.7,.045,"metal",0x5a6670,{metal:.8});
     ticketDesk(X-17,Z-2);signPanel("BOLETERÍA · PM-01",X-17,F+3.05,Z-2,9,"#f2d7c2");for(let x=X-6;x<=X+6;x+=2)turnstile(x,Z-1);
@@ -69,7 +69,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     signPanel("PLAZA DE MAIPÚ",X,F+4.48,Z-9,8,"#d6fff3");signPanel("ANDÉN ↓",X+19,F+2.75,Z+7,5,"#7ae8ff");light(X-17,F+3.6,Z-2,0xffc48a,1.1,14);light(X+14,F+3.6,Z-2,0xffc48a,.8,14);
   }
   function platformBuild(){
-    const X=origin.x,Z=origin.z,F=levels.platform;box(X,F,Z-1,48,.25,18,"concrete",C.ink,{rough:.95});floor(X,F+.25,Z-1,44,16,"tile",0x787f7f);
+    const X=origin.x,Z=origin.z,F=levels.platform;box(X,F,Z-1,48,.25,18,"concrete",C.ink,{rough:.95});floor(X,F+.25,Z-1,44,16,"tile",0x596368);
     wall(X-24,F+3.9,Z-1,.4,8,18,"concrete",0x202a34,true);wall(X+24,F+3.9,Z-1,.4,8,18,"concrete",0x202a34,true);mosaicWall(X,F+1.1,Z-9.55,44,3.5);
     box(X,F+5.75,Z-1,47,.14,18,"concrete",0x1a2228,{rough:.95});for(const x of[X-20,X-12,X-4,X+4,X+12,X+20]){box(x,F+5.48,Z-1,.18,.1,14,"metal",C.metal,{metal:.6});box(x,F+5.25,Z-1,1.1,.06,13.5,"metal",0xf2e7b5,{em:.8});light(x,F+5.2,Z-1,0xffe1a4,.9,18);}
     // Escala humana: andén 2 m, tren 3.5 m, túnel al fondo y franja táctil continua.
