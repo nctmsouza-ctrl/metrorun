@@ -45,7 +45,16 @@ window.createMetroCampaign = function ({
     engineer: { name: "Ingeniero", color: 0xffd264, suit: 0x694b2e, healing: 32, armor: 1, damage: 0, engineer: true }
   };
   const group = new THREE.Group();
-  scene.add(group);
+  const metroScene = new THREE.Scene();
+  metroScene.background = new THREE.Color(0x071018);
+  metroScene.fog = new THREE.FogExp2(0x071018, .028);
+  metroScene.add(new THREE.AmbientLight(0x6f8792, .72), new THREE.HemisphereLight(0x91b4c2, 0x101820, .38));
+  let metroMode = false;
+  function setMetroMode(value) {
+    metroMode = !!value;
+    if (group.parent) group.parent.remove(group);
+    (metroMode ? metroScene : scene).add(group);
+  }
   const cube = new THREE.BoxGeometry();
   const materials = new Map();
   const colliders = [];
@@ -96,7 +105,7 @@ window.createMetroCampaign = function ({
     return sprite;
   }
 
-  const metroBase=createMetroBase({THREE,scene,group,block,sign,colliders,respawnAt,st,toast});
+  const metroBase=createMetroBase({THREE,scene:metroScene,group,block,sign,respawnAt,st,toast,setMetroMode});
   const BASE=metroBase.origin;
   let inBase=false;
   function tree(x, z) {
@@ -604,6 +613,7 @@ window.createMetroCampaign = function ({
       group.remove(object);
     }
     station = index;
+    setMetroMode(index === 0);
     colliders.length = points.length = 0;
     death = null;
     const [name, landmark, theme] = route[index];
@@ -737,6 +747,7 @@ window.createMetroCampaign = function ({
   return {
     active, arena, start, update, updateZombie, onZombieDeath, recordDeath, respawn, updateHud, drawMarkers,
     get complete() { return won; },
+    get renderScene() { return metroMode ? metroScene : scene; },
     colliders, points, characters, get name() { return character?.name; },
     get athlete() { return !!character?.athlete; },
     drawMini: () => drawMap(mm, 140, 140, true),
