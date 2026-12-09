@@ -26,7 +26,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   const box=(x,y,z,w,h,d,kind="concrete",color=0xffffff,opts={})=>mesh(new THREE.BoxGeometry(w,h,d),kind,color,x,y+h/2,z,opts);
   const cyl=(x,y,z,r,h,kind="metal",color=0xffffff,seg=16,opts={})=>mesh(new THREE.CylinderGeometry(r,r,h,seg),kind,color,x,y+h/2,z,opts);
   const sphere=(x,y,z,r,kind,color,opts={})=>mesh(new THREE.SphereGeometry(r,16,10),kind,color,x,y,z,opts);
-  const bar=(a,b,r,kind="metal",color=0xffffff,opts={})=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),m=mesh(new THREE.CylinderGeometry(r,r,D.length,12),kind,color);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,D.normalize());return m;};
+  const bar=(a,b,r,kind="metal",color=0xffffff,opts={})=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),m=mesh(new THREE.CylinderGeometry(r,r,D.length(),12),kind,color);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(Y,D.normalize());return m;};
   const wall=(x,y,z,w,h,d,kind="concrete",color=0xffffff,solid=false)=>block(group,x,y,z,w,h,d,color,solid);
   const light=(x,y,z,color=0xf3e4bd,intensity=.75,distance=18)=>{const l=new THREE.PointLight(color,intensity*.16,distance);l.position.set(x,y,z);group.add(l);};
   const label=(t,x,y,z,color="#d6fff3",w=5)=>sign(t,x,y,z,color,w);
