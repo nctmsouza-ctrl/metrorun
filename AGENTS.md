@@ -1,11 +1,20 @@
-# Cyber-Vet · instrucciones para agentes de IA (Codex, Cursor, Copilot, Jules y otros)
+# Cyber-Vet · instrucciones para agentes de IA (Claude, Gemini, Codex, Cursor, Copilot, Jules…)
 
-Este proyecto se trabaja por turnos con varias IA (Claude, Gemini, Codex…). Nadie recuerda conversaciones anteriores: todo está escrito en el repositorio.
+Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones anteriores: todo está escrito en el repositorio. **Este archivo es la única fuente de reglas** (`CLAUDE.md` solo agrega contexto técnico; `GEMINI.md` apunta aquí).
 
-## Antes de empezar
-1. **Lee `CLAUDE.md` completo.** Es la fuente de verdad de reglas y contexto técnico (vale para cualquier IA, no solo Claude).
-2. **Lee `ROADMAP.md`**, sobre todo las últimas notas de la sección 10. Haz el **siguiente paso exacto** que indica, o lo que el usuario te pida, y nada más.
-3. **No reabras decisiones** de la sección 12 del ROADMAP (solo PC, personajes Vóxel HD, cámara tipo WoW…) sin preguntarle al usuario.
+## Antes de empezar (lectura mínima, en este orden)
+1. Este archivo.
+2. `ROADMAP.md` (corto): cabecera con el **siguiente paso exacto**, la fase actual y las últimas notas de cierre. Haz ese paso, o lo que el usuario pida, y nada más.
+3. `CLAUDE.md` solo si necesitas contexto técnico (mapa, arquitectura, cómo depurar).
+4. Para encontrar código: **`docs/MAPA.md`** (archivo → funciones con número de línea). Abre los archivos **por rango de líneas**, no enteros.
+5. No reabras decisiones de la sección 12 del ROADMAP (solo PC, personajes Vóxel HD, cámara tipo WoW…) sin preguntar.
+
+## Ahorro de tokens (importante)
+- **No leas** (ni hagas grep sin excluir): `vendor/`, `package-lock.json`, `bun.lock`, `node_modules/`, `tests/out/`, `tests/fotos/`, `tests/antes/`, `prototipos/`, `references/`, imágenes y videos. Están en `.agentignore`.
+- Archivos de consulta, **solo si la tarea lo pide**: `docs/ROADMAP-diseno.md` (diseño e ideas), `docs/PROTOCOLO.md`, `docs/historial.md` (notas de cierre antiguas).
+- Nunca pegues datos binarios o base64 dentro de un `.js`: las imágenes van en `img/`. (Una sola línea base64 en `hud.js` costaba ~50k tokens por lectura.)
+- Delega las exploraciones grandes a un subagente ligero que devuelva solo rutas y líneas.
+- Tras cambiar la estructura de archivos o funciones: `npm run mapa` regenera `docs/MAPA.md`.
 
 ## Reglas que no se negocian
 - Responde al usuario en **español**, simple y sin jerga.
@@ -19,11 +28,13 @@ Este proyecto se trabaja por turnos con varias IA (Claude, Gemini, Codex…). Na
 ## Cómo probar (obligatorio antes de decir "listo")
 - `npm i` y `npx playwright install chromium` una sola vez.
 - `npm start` abre el servidor en http://127.0.0.1:3000 (usa 127.0.0.1: en "localhost" puede quedar una versión vieja guardada en caché).
-- `npm test`: revisa la sintaxis y luego corre las pruebas de `tests/regresion.js` (abrir por archivo, exploración, campaña hasta la estación 2 y HUD con jefes). Levanta su propio servidor; no hace falta tener nada abierto. **Mira las fotos** en `tests/out/regresion/`.
-- Si cambias algo que esas pruebas no cubren, agrega una prueba nueva en `tests/regresion.js` (es una función por prueba en `PRUEBAS`).
+- `npm run check`: solo sintaxis (rápido; úsalo en cada cambio pequeño).
+- `npm test`: sintaxis + `tests/regresion.js` (abrir por archivo, exploración, campaña hasta la estación 2 y HUD con jefes). Levanta su propio servidor. **Mira las fotos** de `tests/out/regresion/` solo cuando el cambio sea visual.
+- Si cambias algo que esas pruebas no cubren, agrega una prueba nueva en `tests/regresion.js` (una función por prueba en `PRUEBAS`).
 - Sé honesto: di qué probaste y qué no.
 
 ## Al terminar
-1. Escribe la nota de cierre al final de la sección 10 del ROADMAP: fecha, autor y título; **Hecho**, **Verificado**, **No probado** y **Siguiente paso exacto** (mira las notas anteriores como modelo).
-2. Haz commit indicando qué IA lo hizo, por ejemplo "Codex (1): …".
-3. Pregúntale al usuario cómo se siente el juego.
+1. Escribe la nota de cierre al final de la sección 10 del `ROADMAP.md`: `### fecha · autor · título` y **Hecho**, **Verificado**, **No probado**, **Siguiente paso exacto** (usa las notas anteriores como modelo). Si ya hay más de 3 notas en el ROADMAP, **mueve la más antigua a `docs/historial.md`**.
+2. Actualiza "Siguiente paso exacto" en la cabecera del ROADMAP.
+3. Haz commit indicando qué IA lo hizo, por ejemplo "Codex (1): …".
+4. Pregúntale al usuario cómo se siente el juego.

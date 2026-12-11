@@ -1,4 +1,4 @@
-:root{--bg:#0b0616;--fg:#ece8ff;--mag:#ff2bd6;--cy:#22e8ff;--panel:rgba(16,8,32,.9);--line:rgba(255,255,255,.16)}
+:root{--bg:#0b0616;--fg:#ece8ff;--mag:#ff2bd6;--cy:#22e8ff;--panel:rgba(16,8,32,.9);--line:rgba(255,255,255,.16);--hud-fill:rgba(7,14,26,.8)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none}
 body{display:flex;align-items:center;justify-content:center}
@@ -7,101 +7,94 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 .t{text-shadow:0 0 4px #000,0 0 2px #000,1px 1px 0 #000}
 #spdbox{position:absolute;left:1.2em;top:1em;pointer-events:none;font-size:1.25em}
 #spdbox b{font-size:1.5em}#spdbox .st{color:var(--mag);letter-spacing:.1em}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border:1px solid rgba(255,255,255,.8);box-shadow:0 0 4px #000;pointer-events:none}
-#uf{position:absolute;left:1.2em;bottom:1.2em;display:flex;gap:.8em;align-items:flex-end;pointer-events:none}
-#portrait{width:7em;height:7em;border:3px solid #0a0618;outline:2px solid var(--cy);image-rendering:pixelated;background:#12082a}
+#cross{position:absolute;left:50%;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;background:url(../img/hud/mira.png) center/contain no-repeat;opacity:.85;pointer-events:none}
+#uf{position:absolute;left:1.2em;bottom:1.2em;display:flex;gap:1.3em;align-items:center;pointer-events:none}
 #uf .col{width:19em}
-#lvl{font-size:1em;letter-spacing:.04em;margin-bottom:.3em;white-space:nowrap}
-.bar{position:relative;height:1.1em;background:#07040f;border:2px solid #0a0618;outline:1px solid rgba(255,255,255,.25);margin-bottom:.3em}
-.bar i{display:block;height:100%;width:100%}
-.bar.sta{height:.55em;margin-top:-.1em}.bar.sta i{background:linear-gradient(#ffe14a,#e0a010)}.bar.sta.exh i{background:linear-gradient(#ff5a6a,#b01830)}.bar.hp i{background:linear-gradient(#5dff6a,#1fae35)}.bar.en i{background:linear-gradient(#4cc3ff,#1c6fd6)}
-.bar span{position:absolute;inset:0;text-align:center;font-size:.9em;line-height:1.1em;text-shadow:1px 1px 0 #000}
+#lvl{font-size:1em;letter-spacing:.14em;margin-bottom:.3em;white-space:nowrap;color:#bff8ff;text-shadow:0 0 6px rgba(34,232,255,.5),1px 1px 0 #000}
+.bar{position:relative;height:1.35em;margin-bottom:.25em;background:rgba(4,8,16,.75);background-clip:padding-box;border:.32em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .32em .45em stretch;outline:0}
+.bar i{display:block;height:100%;width:100%;border-radius:1px}
+.bar.hp{border-image-source:url(../img/hud/barraVerde.png)}.bar.hp i{background:linear-gradient(#5dff6a,#1fae35)}
+.bar.en i{background:linear-gradient(#4cc3ff,#1c6fd6)}
+.bar.sta{height:.95em;margin-top:0;border-image-source:url(../img/hud/barraAmarilla.png);transition:opacity .5s}
+.bar.sta i{background:linear-gradient(#ffe14a,#e0a010)}.bar.sta.exh i{background:linear-gradient(#ff5a6a,#b01830)}
+.bar.sta.llena{opacity:0}
+.bar span{position:absolute;inset:0;text-align:center;font-size:.82em;line-height:.75em;text-shadow:1px 1px 0 #000}
 .pet{font-size:1.1em;letter-spacing:.12em;color:#ffe14a}
 #skills{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);display:flex;gap:.6em;pointer-events:none}
-.sk{position:relative;width:4.6em;height:4.6em;background:rgba(10,4,24,.85);border:3px solid #0a0618;outline:2px solid var(--cy);overflow:hidden;text-align:center}
-.sk .n{position:absolute;left:0;right:0;top:35%;font-size:.8em;transform:translateY(-50%)}
-.sk .k{position:absolute;left:.3em;bottom:.1em;font-size:1em;color:var(--cy)}
-.sk .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.72)}
-.sk .lk{position:absolute;inset:0;background:rgba(0,0,0,.8);font-size:.9em;display:flex;align-items:center;justify-content:center;color:#b9a6ff;padding:.2em}
-.sk.s4{outline-color:var(--mag)}
-#xp{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:34em;height:.5em;background:#07040f;border:1px solid rgba(255,255,255,.25);pointer-events:none}
+.sk{position:relative;width:5.2em;height:5.2em;background:rgba(6,12,22,.8) url(../img/hud/casilla.png) center/100% 100% no-repeat;border:0;outline:0;overflow:visible;text-align:center}
+.sk .ic{content:"";position:absolute;left:.7em;right:.7em;top:.55em;bottom:1.25em;opacity:.95;background:center/contain no-repeat;pointer-events:none}
+.sk .n{position:absolute;left:0;right:0;bottom:.4em;font-size:.6em;letter-spacing:.04em}
+.sk .k{position:absolute;left:.38em;top:.22em;font-size:.75em;color:#bff8ff}
+.sk .cd{position:absolute;left:.32em;right:.32em;bottom:.32em;height:0;background:rgba(0,0,0,.65)}
+.sk .lk{position:absolute;inset:auto 0 .35em 0;background:none;font-size:.7em;display:flex;align-items:center;justify-content:center;color:#c8ccd8;letter-spacing:.06em;padding:.2em}
+.sk.s4{background-image:url(../img/hud/casillaAmarilla.png)}
+.sk.lock{background-image:url(../img/hud/casillaBloqueada.png)}
+.sk.lock .ic,.sk.lock .n,.sk.lock .k{opacity:.15}
+.sk.i0 .ic{background-image:url(../img/iconos/dardo.png)}
+.sk.i0.disparo .ic{background-image:url(../img/iconos/disparar.png)}
+.sk.i1 .ic{background-image:url(../img/iconos/pulso.png)}
+.sk.i2 .ic{background-image:url(../img/iconos/perro.png)}
+.sk.i3 .ic{background-image:url(../img/iconos/vinculo.png)}
+#xp{position:absolute;left:50%;bottom:.15em;transform:translateX(-50%);width:36em;height:.95em;border:.3em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .3em .45em stretch;background:rgba(4,8,16,.75);background-clip:padding-box;pointer-events:none}
 #xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mag))}
-#bigmap{position:fixed;inset:0;background:rgba(4,2,12,.94);z-index:6;display:none}#bigmap canvas{width:100%;height:100%;display:block;cursor:grab}#bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);color:var(--cy);font-size:1.05em;letter-spacing:.08em;text-shadow:0 0 6px #000;pointer-events:none}
-#mm{position:absolute;right:1em;top:1em;width:14em;height:14em;border:3px solid #0a0618;outline:2px solid var(--cy);background:#06040f;image-rendering:pixelated;pointer-events:none}
-#btn{position:absolute;right:16.5em;top:1em;background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:.4em .7em;font:inherit;cursor:pointer}
-#panel{position:absolute;right:1em;top:16.5em;bottom:1em;width:min(320px,60%);background:var(--panel);border:1px solid var(--line);padding:12px;overflow:auto;display:none;user-select:auto}
+#bigmap{position:fixed;inset:0;background:rgba(4,2,12,.94);z-index:6;display:none}#bigmap canvas{width:100%;height:100%;display:block;cursor:grab}
+#bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);color:var(--cy);font-size:1.05em;letter-spacing:.08em;text-shadow:0 0 6px #000;pointer-events:none}
+#mm{position:absolute;right:1.75em;top:1.75em;width:10.4em;height:10.4em;border:0;outline:0;background:#06040f;image-rendering:pixelated;pointer-events:none}
+#mmf{position:absolute;right:1em;top:1em;width:12em;height:12em;background:url(../img/hud/minimapa.png) center/100% 100% no-repeat;pointer-events:none}
+#btn{position:absolute;right:16.6em;top:1.4em;font:inherit;cursor:pointer}
+#panel{position:absolute;right:1em;top:16.5em;bottom:1em;width:min(320px,60%);background:rgba(7,14,26,.94);background-clip:padding-box;border:1.6em solid transparent;border-image:url(../img/hud/panelChico.png) 36 fill / 1.6em stretch;padding:.2em .6em;overflow:auto;display:none;user-select:auto}
 #panel.on{display:block}#panel h2{margin:0 0 8px;font-size:13px;color:var(--cy)}
 .row{margin:7px 0}.row label{display:flex;justify-content:space-between;font-size:12px}
 .row input[type=range]{width:100%;accent-color:var(--mag)}
 .row select{width:100%;background:#1a0f33;color:var(--fg);border:1px solid var(--line);padding:4px}
 #panel button,#panel .b{background:#241446;color:var(--fg);border:1px solid var(--line);padding:6px 9px;font:inherit;cursor:pointer;margin:6px 6px 0 0}
 #panel textarea{width:100%;height:80px;margin-top:8px;background:#0b0616;color:var(--fg);border:1px solid var(--line);font:11px ui-monospace,monospace;display:none}
-#help{position:absolute;right:1em;bottom:1em;font-size:.85em;color:#cfc8ee;text-align:right;pointer-events:none;max-width:30%}
-#help b{color:var(--cy)}
-#toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-size:1.9em;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 12px var(--cy),0 0 3px #000;opacity:0;pointer-events:none;white-space:nowrap}
+#help{position:absolute;right:1em;bottom:2.6em;font-size:.85em;color:#cfc8ee;text-align:right;pointer-events:none;max-width:34%;opacity:0;transition:opacity .6s}
+#help b{color:var(--cy);font:inherit}
+#stage.ayuda #help{opacity:.85}
+#keys{position:absolute;right:1em;bottom:1em;font-size:.8em;color:#9fb6c8;opacity:.55;pointer-events:none;letter-spacing:.03em}
+#keys b{color:var(--cy);font-weight:400}
+#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;padding:.1em 1.4em;border:.75em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .75em 1.1em stretch;background:rgba(6,14,24,.72);background-clip:padding-box;font-size:1.15em;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 10px currentColor,0 0 3px #000;opacity:0;pointer-events:none;white-space:nowrap}
+#toast.rojo{border-image-source:url(../img/hud/avisoRojo.png);background-color:rgba(26,6,8,.74)}
+#toast:empty{display:none}
 #flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,30,60,.55));opacity:0;pointer-events:none}
-.dn{position:absolute;left:0;top:0;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
-#start,#prof{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,3,20,.8);text-align:center}
-#start{cursor:pointer}#prof{display:none;z-index:5}
-#start h1,#prof h1{margin:0 0 .3em;font-size:3.2em;letter-spacing:.1em;color:var(--cy);text-shadow:0 0 14px var(--cy)}
+#sceneFade{position:absolute;inset:0;z-index:50;background:#040810;opacity:0;pointer-events:none;transition:opacity .18s ease}
+#sceneFade.on{opacity:1}
+.dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
+#start,#prof{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,3,20,.82);text-align:center}
+#prof{display:none;z-index:5}
+#start h1,#prof h1{margin:0 0 .3em;font-size:3.2em;letter-spacing:.12em;color:var(--cy);text-shadow:0 0 14px var(--cy)}
 #start p,#prof p{margin:.3em 0;color:#d8d0f5;font-size:1.2em}
-.go{margin-top:1.2em;padding:.7em 1.8em;border:1px solid var(--mag);color:var(--mag);letter-spacing:.15em;font-size:1.2em}
+#start p.sub{font-size:.92em;color:#9fd8e8;margin-top:.6em}
+#start button.go{margin-top:1.1em;padding:.75em 2em;background:rgba(12,24,42,.92);border:1px solid var(--mag);border-radius:4px;color:var(--mag);letter-spacing:.18em;font:700 1.25em ui-monospace,Menlo,Consolas,monospace;cursor:pointer;display:inline-flex;align-items:center;gap:.6em;box-shadow:0 0 16px rgba(255,43,214,.25)}
+#start button.go:hover{background:rgba(50,16,64,.95);color:#fff}
+#start button.go::before{content:"";width:1.9em;height:1.9em;background:url(../img/iconos/exploracion.png) center/contain no-repeat;pointer-events:none}
+#continueBtn:not([hidden]){margin-top:1em;padding:.7em 1.8em;border:1px solid var(--cy);border-radius:4px;background:rgba(10,34,48,.92);color:var(--cy);font:700 1.05em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;cursor:pointer;box-shadow:0 0 14px rgba(34,232,255,.25)}
+#continueBtn:hover{background:rgba(18,58,78,.95);color:#fff}
 #cards{display:flex;gap:1em;margin-top:1.2em}
-.card{width:15em;padding:1em;border:2px solid var(--line);background:rgba(20,10,40,.9);cursor:pointer}
+.card{width:15em;padding:1em;border:2px solid var(--line);background:rgba(20,10,40,.9);cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.card::before{content:"";width:7.2em;height:7.2em;margin-bottom:.75em;border-radius:6px;border:2px solid var(--cy);background:#090d18 center/cover no-repeat;box-shadow:0 0 12px rgba(34,232,255,.35)}
+.card[data-p="vet"]::before{background-image:url(../img/retratos/vet.jpg);border-color:#22e8ff}
+.card[data-p="medic"]::before{background-image:url(../img/retratos/medic.jpg);border-color:#38ff80}
+.card[data-p="engineer"]::before{background-image:url(../img/retratos/engineer.jpg);border-color:#ffd264}
+.card[data-p="artist"]::before{background-image:url(../img/retratos/artist.jpg);border-color:#ff2bd6}
 .card h3{margin:0 0 .4em;color:var(--cy)}.card p{font-size:1em;color:#cbbff0}
 .card.ok{border-color:var(--mag)}.card.ok:hover{background:rgba(70,20,80,.9)}
 .card.no{opacity:.45;cursor:not-allowed}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b0616}
-/* ---- controles táctiles ---- */
-body.touch{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
-body.touch #stage{width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;touch-action:none;font-size:calc(min(100vw,100dvh*16/9)/100)}
-body.touch #help,body.touch #spdbox,body.touch #cross{display:none}
-body.touch #uf{top:.8em;bottom:auto;left:1em}body.touch #portrait{width:5em;height:5em}body.touch #uf .col{width:15em}
-body.touch #mm{width:11em;height:11em;right:.8em;top:.8em}body.touch #btn{right:auto;left:50%;transform:translateX(-50%);top:.8em;padding:.6em 1em;font-size:1.3em}
-body.touch #panel{top:5em;right:.8em;width:min(360px,55%)}
-body.touch #skills{pointer-events:none;bottom:.8em}body.touch .sk{pointer-events:auto;width:6.4em;height:6.4em}body.touch .sk .n{font-size:1.1em}
-body.touch #xp{width:30em}
-#tlook{position:absolute;inset:0;touch-action:none;display:none}body.touch #tlook{display:block}
-#tjoy{position:absolute;width:15em;height:15em;margin:-7.5em 0 0 -7.5em;left:14em;top:calc(100% - 13em);border-radius:50%;border:2px solid rgba(34,232,255,.45);background:radial-gradient(rgba(34,232,255,.12),rgba(10,4,24,.25));pointer-events:none;opacity:.55;transition:opacity .15s}
-body.touch:not(.playing) #tjoy{display:none}#tjoy.on{opacity:1}#tknob{position:absolute;left:50%;top:50%;width:6.4em;height:6.4em;margin:-3.2em 0 0 -3.2em;border-radius:50%;background:rgba(34,232,255,.35);border:2px solid var(--cy);box-shadow:0 0 12px rgba(34,232,255,.5)}
-.tb{position:absolute;display:none;align-items:center;justify-content:center;border-radius:50%;background:rgba(10,4,24,.6);border:2px solid var(--cy);color:var(--cy);font-weight:700;letter-spacing:.06em;font-size:1.25em;text-shadow:0 0 6px #000;touch-action:none;user-select:none;z-index:7}
-body.touch.playing .tb{display:flex}.tb.on,.tb:active{background:rgba(34,232,255,.32);color:#fff}
-#tbJ{right:3em;bottom:6em;width:11em;height:11em;font-size:1.5em;border-color:var(--mag);color:var(--mag)}
-#tbF{right:19em;bottom:3.5em;width:8.5em;height:8.5em}
-#tbS{right:17em;bottom:15.5em;width:8em;height:8em}
-#tbU{right:4em;bottom:24em;width:7.5em;height:7.5em;font-size:1.05em}
-.tb.sm{border-radius:.6em;width:7.5em;height:3.4em;font-size:1.05em;top:13em}
-#tbR{right:18.4em}#tbV{right:10.4em}#tbM{right:2.4em}
-body.touch.playing.bmo .tb:not(#tbM){display:none}
-#trot{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0b0616;color:var(--cy);font-size:20px;letter-spacing:.12em;text-align:center;padding:20px}
-@media (orientation:portrait){body.touch #trot{display:flex}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#campaignCharacters{display:grid;grid-template-columns:repeat(2,minmax(10em,20em));gap:1em;margin:1em 1em 1.5em}
-#campaignCharacters button,#campaignReplay{font:inherit;color:#d9fdec;background:#161a2d;border:1px solid #54c5a2;border-radius:6px;padding:1em;cursor:pointer}
-#campaignCharacters button:hover,#campaignCharacters button:focus-visible,#campaignReplay:hover{background:#253b43;border-color:#bdffe5}
-#campaignCharacters strong,#campaignCharacters span,#campaignHud span{display:block}
-#campaignCharacters span{margin-top:.45em;color:#c8cadf}
-#start button.go{background:#131625;border:1px solid #6d7290;border-radius:4px;color:#bdc5db;cursor:pointer;padding:.8em 1.2em}
-#campaignHud{position:absolute;top:2%;left:50%;transform:translateX(-50%);text-align:center;background:#0d1725e8;color:#a6ffe1;border:1px solid #559e91;border-radius:4px;padding:.55em 1.2em;font-size:1.6em;pointer-events:none}
-#campaignHud span{color:#e4e5f3;font-size:.8em;margin-top:.25em}
-#campaignEnd:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0c1121ed;color:#adffdf;font-size:2em}
-#campaignEnd h1{margin:0}
 
-#campaignCharacters{grid-template-columns:repeat(3,minmax(11em,15em));gap:.8em}
-#campaignCharacters button{border-color:var(--role);text-align:left;min-height:5.8em}
-#campaignCharacters strong{color:var(--role);font-size:1.2em}
-#campaignCharacters [data-character="medic"]{--role:#67ffc0}
-#campaignCharacters [data-character="singer"]{--role:#ff82d9}
-#campaignCharacters [data-character="secretary"]{--role:#7bddff}
-#campaignCharacters [data-character="fighter"]{--role:#ffae82}
-#campaignCharacters [data-character="athlete"]{--role:#c7ff63}
-#campaignCharacters [data-character="engineer"]{--role:#ffd264}
-#campaignObjective{color:#ffe198!important;font-weight:bold}
-#campaignControls{position:absolute;left:50%;transform:translateX(-50%);bottom:3.6em;color:#ebedff;background:#10182ad9;padding:.32em .7em;border-radius:3px;pointer-events:none}
-#backpackOpen:not([hidden]){position:absolute;right:1em;top:14em;z-index:2}
-#backpackOpen,#backpack button{background:#182938;border:1px solid #528784;border-radius:4px;padding:.52em .85em;color:#c9f6eb;font:inherit;cursor:pointer}
+/* ===== Mochila e inventario ===== */
+#backpackOpen:not([hidden]){position:absolute;right:1em;top:15.6em;z-index:2}
+#backpackOpen[hidden]{display:none}
+#btn,#backpackOpen{display:inline-flex;align-items:center;gap:.4em}
+#btn::before,#backpackOpen::before{content:"";width:1.7em;height:1.7em;background:center/contain no-repeat;pointer-events:none}
+#btn::before{background-image:url(../img/iconos/ajustes.png)}
+#backpackOpen::before{background-image:url(../img/iconos/mochila.png)}
+#btn,#backpackOpen,#backpack button{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
+#btn:hover,#backpackOpen:hover,#backpack button:hover{background-color:rgba(20,60,80,.85)}
 #backpack:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#090e1cbb;font-size:1.2em}
-#backpack section{width:min(76%,790px);max-height:85%;overflow:auto;background:#101a2b;border:1px solid #528784;border-radius:8px;padding:1.2em 1.5em;box-shadow:0 1em 4em #0009}
+#backpack section{position:relative;width:min(76%,790px);max-height:85%;overflow:auto;border-radius:0;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;padding:.4em 1em}
 #backpack header{display:flex;align-items:center;justify-content:space-between;gap:1em}
 #backpack h2{color:#9aebd9;margin:0;font-size:1.6em}
 #backpack h3{color:#ffd264}
@@ -111,133 +104,41 @@ body.touch.playing.bmo .tb:not(#tbM){display:none}
 #backpack button:disabled{cursor:default;opacity:.5}
 #backpack button:focus-visible,#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
 
-/* ===== Íconos de botones (img/iconos, generados con Gemini y recortados a 128 px) ===== */
-#campaignCharacters button::before,#start button.go::before,#btn::before,#backpackOpen::before,.tb::before,.sk .ic{content:"";background:center/contain no-repeat;pointer-events:none}
-#campaignCharacters button{position:relative;padding-left:5.2em}
-#campaignCharacters button::before{position:absolute;left:.5em;top:50%;width:4.2em;height:4.2em;transform:translateY(-50%);filter:drop-shadow(0 0 6px var(--role))}
-#campaignCharacters [data-character="medic"]::before{background-image:url(../img/iconos/medico.png)}
-#campaignCharacters [data-character="singer"]::before{background-image:url(../img/iconos/cantante.png)}
-#campaignCharacters [data-character="secretary"]::before{background-image:url(../img/iconos/secretaria.png)}
-#campaignCharacters [data-character="fighter"]::before{background-image:url(../img/iconos/luchadora.png)}
-#campaignCharacters [data-character="athlete"]::before{background-image:url(../img/iconos/atleta.png)}
-#campaignCharacters [data-character="engineer"]::before{background-image:url(../img/iconos/ingeniero.png)}
-#start button.go{display:inline-flex;align-items:center;gap:.6em}
-#start button.go::before{width:2.4em;height:2.4em;background-image:url(../img/iconos/exploracion.png)}
-#btn,#backpackOpen{display:inline-flex;align-items:center;gap:.4em}
-#btn::before,#backpackOpen::before{width:1.7em;height:1.7em}
-#btn::before{background-image:url(../img/iconos/ajustes.png)}
-#backpackOpen::before{background-image:url(../img/iconos/mochila.png)}
-#backpackOpen[hidden]{display:none}
-.sk .ic{position:absolute;left:.3em;right:.3em;top:.25em;bottom:1.05em;opacity:.95}
-.sk .n{top:auto;bottom:.15em;transform:none;font-size:.6em;letter-spacing:.04em}
-.sk.i0 .ic{background-image:url(../img/iconos/dardo.png)}
-.sk.i0.disparo .ic{background-image:url(../img/iconos/disparar.png)}
-.sk.i1 .ic{background-image:url(../img/iconos/pulso.png)}
-.sk.i2 .ic{background-image:url(../img/iconos/perro.png)}
-.sk.i3 .ic{background-image:url(../img/iconos/vinculo.png)}
-body.touch .sk .n{font-size:.75em}
-.tb{flex-direction:column;gap:.15em}
-.tb::before{width:55%;height:55%}
-.tb.sm{flex-direction:row;gap:.3em}.tb.sm::before{width:2.2em;height:2.2em}
-#tbJ::before{background-image:url(../img/iconos/saltar.png)}
-#tbF::before{background-image:url(../img/iconos/disparar.png)}
-#tbV::before{background-image:url(../img/iconos/vista.png)}
-#tbM::before{background-image:url(../img/iconos/mapa.png)}
-#tbS::before,#tbU::before,#tbR::before{display:none}
-
-/* ===== HUD con marcos (img/hud: hoja de interfaz de Gemini recortada a PNG transparentes; la hoja original es img/hud/hoja-gemini.jpg) =====
-   Los marcos solo traen el borde con brillo; el relleno oscuro lo pone el CSS. Los de tamaño variable usan border-image (9 partes). */
-:root{--hud-fill:rgba(7,14,26,.8)}
-/* panel de misión (arriba al centro): marco de aviso ancho */
-#campaignHud{background:var(--hud-fill);background-clip:padding-box;font-size:1.3em;border:.7em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .7em 1.1em stretch;border-radius:0;padding:0 1.1em .05em;min-width:24em;color:#bff8ff;text-shadow:0 0 8px rgba(34,232,255,.45)}
-#campaignStation{display:block;letter-spacing:.12em}
-#campaignStation::after{content:"";display:block;height:.9em;margin:.15em auto .05em;width:80%;background:url(../img/hud/divisor.png) center/contain no-repeat}
-/* barra del jefe: marco con calavera, el relleno va dentro del hueco del marco */
-#bossbar:not([hidden]){position:absolute;left:50%;top:17%;transform:translateX(-50%);width:27em;aspect-ratio:356/98;pointer-events:none;background:url(../img/hud/barraJefe.png) center/100% 100% no-repeat;z-index:1}
+/* ===== Barra de jefe (lista para fases de combate con retratos ilustrados) ===== */
+#bossbar:not([hidden]){position:absolute;left:50%;top:13%;transform:translateX(-50%);width:23em;aspect-ratio:356/98;pointer-events:none;background:url(../img/hud/barraJefe.png) center/100% 100% no-repeat;z-index:1}
+#bbp{position:absolute;left:-4.2em;top:50%;width:5.4em;height:5.4em;transform:translateY(-50%);border:2px solid #ff4a3a;background:#0a060e url(../img/retratos/zombi.jpg) center/cover no-repeat;clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%);box-shadow:0 0 14px rgba(255,48,32,.65);z-index:2}
+#bossbar[data-boss="boss"] #bbp{background-image:url(../img/retratos/boss.jpg)}
+#bossbar[data-boss="mini"] #bbp{background-image:url(../img/retratos/mini.jpg)}
+#bossbar[data-boss="coro"] #bbp{background-image:url(../img/retratos/coro.jpg);border-color:#c66eff}
+#bossbar[data-boss="madre"] #bbp{background-image:url(../img/retratos/madre.jpg);border-color:#5dff5a}
+#bossbar[data-boss="tejedor"] #bbp{background-image:url(../img/retratos/tejedor.jpg);border-color:#ff3a8a}
+#bossbar[data-boss="cosido"] #bbp{background-image:url(../img/retratos/cosido.jpg);border-color:#ff3a3a}
+#bossbar[data-boss="boca"] #bbp{background-image:url(../img/retratos/boca.jpg);border-color:#c8ff3a}
+#bossbar[data-boss="cableado"] #bbp{background-image:url(../img/retratos/cableado.jpg);border-color:#22e8ff}
+#bossbar[data-boss="colmena"] #bbp{background-image:url(../img/retratos/colmena.jpg);border-color:#ffd23f}
+#bossbar[data-boss="desollado"] #bbp{background-image:url(../img/retratos/desollado.jpg);border-color:#ff5a2a}
+#bossbar[data-boss="spitter"] #bbp{background-image:url(../img/retratos/spitter.jpg);border-color:#40ff60}
 #bossbar .bbf{position:absolute;left:13.2%;right:4.6%;top:30%;bottom:31%;background:rgba(20,4,6,.85);overflow:hidden}
 #bossbar .bbf i{display:block;height:100%;width:100%;background:linear-gradient(#ff5a4a,#a8101c);box-shadow:0 0 1em #ff2a1a inset;transition:width .2s}
 #bossbar .bbf::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,210,200,.55)}
-#bbn{position:absolute;left:14%;right:5%;top:100%;margin-top:-.2em;text-align:center;color:#ff8a7a;letter-spacing:.2em;font-size:1.05em;text-shadow:0 0 8px #ff2a1a,1px 1px 0 #000}
-/* aviso (toast): banner cian o rojo */
-#toast{top:40%;padding:.1em 1.4em;border:.75em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .75em 1.1em stretch;background:rgba(6,14,24,.72);background-clip:padding-box;font-size:1.45em;text-shadow:0 0 10px currentColor,0 0 3px #000}
-#toast.rojo{border-image-source:url(../img/hud/avisoRojo.png);background-color:rgba(26,6,8,.74)}
-#toast:empty{display:none}
-/* retrato con marco octogonal, insignia de nivel y (en la campaña) el ícono del personaje */
+#bbn{position:absolute;left:14%;right:5%;top:100%;margin-top:-.2em;text-align:center;color:#ff8a7a;letter-spacing:.2em;font-size:.95em;text-shadow:0 0 8px #ff2a1a,1px 1px 0 #000}
+
+/* ===== Retrato octogonal con marco e insignia de nivel ===== */
 #pwrap{position:relative;width:8.6em;height:9.1em;flex:none;background:url(../img/hud/marcoRetrato.png) center/100% 100% no-repeat}
 #portrait{position:absolute;left:12%;top:11%;width:76%;height:72%;border:0;outline:0;background:#0b1622;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
-#pwrap[data-role]::before{content:"";position:absolute;left:12%;top:11%;width:76%;height:72%;z-index:1;background:#0b1622 center/86% no-repeat;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
-#pwrap[data-role="medic"]::before{background-image:url(../img/iconos/medico.png)}
-#pwrap[data-role="singer"]::before{background-image:url(../img/iconos/cantante.png)}
-#pwrap[data-role="secretary"]::before{background-image:url(../img/iconos/secretaria.png)}
-#pwrap[data-role="fighter"]::before{background-image:url(../img/iconos/luchadora.png)}
-#pwrap[data-role="athlete"]::before{background-image:url(../img/iconos/atleta.png)}
-#pwrap[data-role="engineer"]::before{background-image:url(../img/iconos/ingeniero.png)}
+#pwrap[data-role]::before{content:"";position:absolute;left:12%;top:11%;width:76%;height:72%;z-index:1;background:#0b1622 center/cover no-repeat;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
+#pwrap[data-role="vet"]::before{background-image:url(../img/retratos/vet.jpg)}
+#pwrap[data-role="artist"]::before{background-image:url(../img/retratos/artist.jpg)}
+#pwrap[data-role="medic"]::before{background-image:url(../img/retratos/medic.jpg)}
+#pwrap[data-role="singer"]::before{background-image:url(../img/retratos/singer.jpg)}
+#pwrap[data-role="secretary"]::before{background-image:url(../img/retratos/secretary.jpg)}
+#pwrap[data-role="fighter"]::before{background-image:url(../img/retratos/fighter.jpg)}
+#pwrap[data-role="athlete"]::before{background-image:url(../img/retratos/athlete.jpg)}
+#pwrap[data-role="engineer"]::before{background-image:url(../img/retratos/engineer.jpg)}
 #lvb{position:absolute;right:-.9em;top:-.6em;z-index:2;width:3em;height:3em;display:flex;align-items:center;justify-content:center;padding-bottom:.25em;background:url(../img/hud/insignia.png) center/100% 100% no-repeat;color:#fff;font-size:1.1em;text-shadow:0 0 6px var(--cy),1px 1px 0 #000}
-#uf{gap:1.3em;align-items:center}
-#lvl{color:#bff8ff;letter-spacing:.14em;text-shadow:0 0 6px rgba(34,232,255,.5),1px 1px 0 #000}
-/* barras con marco de neón */
-.bar{height:1.35em;margin-bottom:.25em;background:rgba(4,8,16,.75);background-clip:padding-box;border:.32em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .32em .45em stretch;outline:0}
-.bar i{border-radius:1px}
-.bar.hp{border-image-source:url(../img/hud/barraVerde.png)}
-.bar.sta{height:.95em;margin-top:0;border-image-source:url(../img/hud/barraAmarilla.png)}
-.bar span{line-height:.75em;font-size:.82em}
-#xp{width:36em;height:.95em;bottom:.15em;border:.3em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .3em .45em stretch;background:rgba(4,8,16,.75);background-clip:padding-box}
-/* casillas de habilidades: normal (cian), profesión (amarilla) y bloqueada (gris con candado) */
-.sk{width:5.2em;height:5.2em;background:rgba(6,12,22,.8) url(../img/hud/casilla.png) center/100% 100% no-repeat;border:0;outline:0;overflow:visible}
-.sk .ic{left:.7em;right:.7em;top:.55em;bottom:1.25em}
-.sk .cd{left:.32em;right:.32em;bottom:.32em;background:rgba(0,0,0,.65)}
-.sk .k{left:.38em;top:.22em;bottom:auto;font-size:.75em;color:#bff8ff}
-.sk .n{bottom:.4em}
-.sk.s4{background-image:url(../img/hud/casillaAmarilla.png)}
-.sk.lock{background-image:url(../img/hud/casillaBloqueada.png)}
-.sk.lock .ic,.sk.lock .n,.sk.lock .k{opacity:.15}
-.sk .lk{inset:auto 0 .35em 0;background:none;font-size:.7em;color:#c8ccd8;letter-spacing:.06em}
-/* minimapa con marco de brújula */
-#mm{border:0;outline:0;right:1.9em;top:1.9em;width:12.2em;height:12.2em;background:#06040f}
-#mmf{position:absolute;right:1em;top:1em;width:14em;height:14em;background:url(../img/hud/minimapa.png) center/100% 100% no-repeat;pointer-events:none}
-/* botones (Ajustes, Mochila, mochila y menús): marco de píldora */
-#btn,#backpackOpen,#backpack button,#campaignReplay{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em}
-#btn:hover,#backpackOpen:hover,#backpack button:hover{background-color:rgba(20,60,80,.85)}
-#btn{top:1.4em;right:16.6em}
-#backpackOpen:not([hidden]){top:15.6em}
-/* teclas de los avisos de interacción */
-#campaignControls{background:rgba(6,14,24,.72);border-radius:0;padding:.3em .9em;display:flex;align-items:center;gap:.5em;bottom:6.8em}
-#campaignControls kbd,#help b{font:inherit}
-#campaignControls kbd{display:inline-flex;align-items:center;justify-content:center;width:2em;height:2em;margin-left:.4em;background:url(../img/hud/tecla.png) center/100% 100% no-repeat;color:#fff;font-weight:700;text-shadow:0 0 6px var(--cy)}
-#campaignControls kbd:first-child{margin-left:0}
-/* mira */
-#cross{width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border:0;box-shadow:none;background:url(../img/hud/mira.png) center/contain no-repeat;opacity:.85}
-/* ventanas grandes: mochila y ajustes con el panel de pestaña y esquinas */
-#backpack section{position:relative;border-radius:0;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;box-shadow:none;padding:.4em 1em}
-#panel{background:rgba(7,14,26,.94);background-clip:padding-box;border:1.6em solid transparent;border-image:url(../img/hud/panelChico.png) 36 fill / 1.6em stretch;padding:.2em .6em}
-#help{opacity:.8}
 
-/* ===== HUD que no estorba (menos ruido en pantalla) =====
-   Lo que se puede abrir con una tecla no se muestra siempre; lo que no cambia, se esconde; la pelea manda. */
-#spdbox,#btn,#backpackOpen,#campaignControls,#campaignStatus{display:none!important}
-/* controles: se ven los primeros segundos y con F1; el resto del tiempo solo una línea chica de teclas */
-#help{opacity:0;transition:opacity .6s;bottom:2.6em}
-#stage.ayuda #help{opacity:.85}
-#keys{position:absolute;right:1em;bottom:1em;font-size:.8em;color:#9fb6c8;opacity:.55;pointer-events:none;letter-spacing:.03em}
-#keys b{color:var(--cy);font-weight:400}
-/* panel de misión: solo estación y objetivo, más chico */
-#campaignHud{font-size:1.05em;min-width:0;padding:0 .9em}
-#campaignStation{font-size:1.05em}
-#campaignStation::after{height:.6em;margin:.05em auto 0}
-#campaignObjective{display:block;font-size:.95em}
-/* avisos más chicos */
-#toast{font-size:1.15em;top:38%}
-/* barra del jefe un poco más chica */
-#bossbar:not([hidden]){width:23em;top:13%}
-#bbn{font-size:.95em}
-/* stamina: solo se ve cuando la estás gastando */
-.bar.sta{transition:opacity .5s}
-.bar.sta.llena{opacity:0}
-/* casillas bloqueadas: casi invisibles hasta que se desbloquean (la opacidad la pone hud.js) */
-/* modo calma (vida llena, sin zombis a 30 m, sin habilidades recargando): el HUD de abajo se aparta */
+/* ===== HUD limpio: menos ruido en calma ===== */
+#spdbox,#btn,#backpackOpen{display:none!important}
 #uf,#skills,#xp,#mm,#mmf{transition:opacity .8s}
 #stage.calma #uf,#stage.calma #skills,#stage.calma #xp{opacity:.45}
 #stage.calma #mm,#stage.calma #mmf{opacity:.6}
-/* minimapa un poco más chico */
-#mm{width:10.4em;height:10.4em;right:1.75em;top:1.75em}
-#mmf{width:12em;height:12em}

@@ -1,12 +1,42 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+const ROOT = __dirname;
 
-app.use(express.static(path.join(__dirname), {
-  setHeaders(res) {
-    res.setHeader('Cache-Control', 'no-store');
+function buildServePayload() {
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const scriptRe = /[ \t]*<script src="(js\/[^"]+)"><\/script>\r?\n?/g;
+  const files = [];
+  let m;
+  while ((m = scriptRe.exec(html)) !== null) files.push(m[1]);
+  const bundle = files
+    .map(f => `/* === ${f} === */\n` + fs.readFileSync(path.join(ROOT, f), 'utf8'))
+    .join('\n;\n');
+  let replaced = false;
+  const servedHtml = html.replace(scriptRe, () => {
+    if (replaced) return '';
+    replaced = true;
+    return '<script src="js/all.js"></script>\n';
+  });
+  return { servedHtml, bundle };
+}
+
+app.get(['/', '/index.html'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('html').send(buildServePayload().servedHtml);
+});
+
+app.get('/js/all.js', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.type('application/javascript; charset=utf-8').send(buildServePayload().bundle);
+});
+
+app.use(express.static(ROOT, {
+  setHeaders(res, filePath) {
+    res.setHeader('Cache-Control', /\.(png|webp|jpg|jpeg)$/i.test(filePath) ? 'public, max-age=300' : 'no-store');
   }
 }));
 

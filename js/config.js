@@ -60,7 +60,7 @@ const CONFIG = {
     minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
     jefeVida: 1600,    // "La Amalgama"
     abominacionVida: 900, // vida base de las abominaciones (cada una la multiplica: El Cosido ×1,5, El Tejedor ×0,9…)
-    prueba: true,      // PRUEBA: la primera oleada trae uno de cada tipo + El Capataz + La Amalgama + las 8 abominaciones. Poner en false para jugar normal
+    prueba: false,     // PRUEBA: poner en true para probar todos los tipos + jefes juntos en la oleada 1
     // grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto y vida)
     variantes: {
       walker: ["walker", "guardia", "feriante", "abuela", "metrero", "quemado", "cloaquero", "enfermera", "reptante"],
@@ -77,9 +77,33 @@ const CONFIG = {
       { nombre: "Los primeros",  tipos: { walker: 6 } },
       { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 }, abominaciones: ["desollado"] },
       { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true, abominaciones: ["madre", "tejedor"] },
-      { nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2, screamer: 1 }, abominaciones: ["cosido", "colmena", "boca"] },
+      {
+        nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2,
+        screamer: 1 }, abominaciones: ["cosido", "colmena", "boca"]
+      },
       { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true, abominaciones: ["coro", "cableado"] }
     ]
+  },
+
+  /* ---- Campamentos MMORPG de zombis y abominaciones en Maipú ---- */
+  campamentos: {
+    radioActivar: 118,    // m: distancia para despertar un campamento
+    radioDormir: 175,     // m: distancia para desactivar y liberar enemigos lejanos
+    maxActivos: 44,       // tope de enemigos simultáneos activos (fluidez en el Templo)
+    respawnNormal: 34,    // s: tiempo de reaparición de zombis comunes
+    respawnJefe: 95,      // s: tiempo de reaparición de jefes y abominaciones
+    vidaBaseZombi: 32,    // vida base nivel 1 (escala por nivel y tipo en zInfo)
+    vidaEscalaNivel: 0.22,// +22 % de vida por nivel del campamento
+    danoBaseZombi: 5,     // daño cuerpo a cuerpo base nivel 1
+    danoEscalaNivel: 0.95,// daño adicional por nivel
+    vidaJefeMult: 5.4,    // multiplicador de vida para abominaciones de campamento
+    vidaAmalgamaMult: 8.5,// multiplicador de vida para el jefe principal del Templo
+    aggroBase: 22,        // m: radio de detección de zombis comunes
+    aggroJefe: 30,        // m: radio de detección de jefes y abominaciones
+    leashExtra: 32,       // m extra fuera del campamento antes de regresar
+    ataqueJefeCd: 4.4,    // s base entre ataques especiales de abominaciones
+    xpBaseZombi: 18,      // XP base al matar un zombi
+    xpMultJefe: 4.5       // multiplicador de XP al derrotar un jefe/abominación
   },
 
   /* ---- Mundo y gráficos ---- */
@@ -87,9 +111,16 @@ const CONFIG = {
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
     campoVision: 62,         // grados
+    campoVisionInterior: 70, // grados en tercera persona dentro de edificios
+    camDistInterior: 3.1,    // distancia de cámara en interiores (m)
     distanciaMaxCamara: 900, // m
-    gotasLluvia: 520,
+    gotasLluvia: 700,
     radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
-    radioDetalleTactil: 260  // lo mismo en celulares y tablets
+    calidad: "medio",
+    calidades: {
+      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  radioDetalle: 440, lluvia: 700 },
+      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  radioDetalle: 380, lluvia: 520 },
+      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, radioDetalle: 240, lluvia: 260 }
+    }
   }
 };

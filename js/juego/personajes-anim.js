@@ -1,0 +1,359 @@
+/* Cyber-Vet · js/juego/personajes-anim.js — animación procedural del jugador e IK de piernas.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+// ---- pose del esqueleto (ángulos suavizados) ----
+const JN=["bob","hipsX","hipsRX","hipsRZ","hipsRY","spRX","spRZ","chRX","chRY","chRZ","nkRX",
+"hdRX","hdRY","hdRZ","thLX","thLZ","thRX","thRZ","knL","knR","anL","anR","toL","toR","shLX",
+"shLZ","shRX","shRZ","elL","elR","wrL","wrR","hair","hairZ","packX","packZ","kitX","kitZ","coatX","coatZ","antX","antZ"];
+const CJ={},TJ={};JN.forEach(k=>{CJ[k]=0;TJ[k]=0;});let animT=0,hipY=H0;
+function cr(a,u){
+  const n=12,x=((u%1)+1)%1*n,i=Math.floor(x),t=x-i,p0=a[(i+n-1)%n],p1=a[i],p2=a[(i+1)%n],p3=a[(i+2)%n];
+  return 0.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);
+}
+function runLeg(f,hv,w){const u=f/6.2832,sc=clamp(0.6+0.13*hv,0.6,1.55),kK=clamp(0.72+0.1*hv,0.8,1.3);
+  let th=0.19+(cr(MC.th,u)-0.19)*sc,kn=cr(MC.kn,u)*kK,fp=cr(MC.fp,u),to=cr(MC.to,u);
+  if(w>0){
+    const s=Math.sin(f),c=Math.cos(f);
+    const wth=0.36*s,wkn=0.12+0.75*Math.max(0,-c*(s<0?1:0.35));
+    th=lerp(th,wth,w);
+    kn=lerp(kn,wkn,w);
+    fp=lerp(fp,0,w*0.8);
+    to=lerp(to,0.2*Math.max(0,-s),w);
+  }
+  return {th,kn,an:fp-(th-kn),to};}
+function poseCharacter(s,hv,dt,inp){
+  const a=clamp(hv/9,0,1.4),t=animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
+  for(const k of JN)TJ[k]=0;
+  const crouch=clamp((1-s.sq)*2.6,0,1);
+  if(s.flipT>0){
+    TJ.thLX=TJ.thRX=1.75;
+    TJ.knL=TJ.knR=2.3;
+    TJ.anL=TJ.anR=0.3;
+    TJ.shLX=TJ.shRX=1.2;
+    TJ.elL=TJ.elR=2.1;
+    TJ.spRX=-0.5;
+    TJ.chRX=-0.55;
+    TJ.hdRX=-0.2;
+    TJ.shLZ=-0.15;
+    TJ.shRZ=0.15;
+    TJ.hair=0.6;
+  }else if(s.sliding){
+    TJ.chRX=0.4;
+    TJ.spRX=0.3;
+    TJ.hdRX=-0.45;
+    TJ.hipsRX=0.1;
+    TJ.thLX=1.45;
+    TJ.knL=0.12;
+    TJ.anL=0.5;
+    TJ.toL=0.2;
+    TJ.thRX=0.5;
+    TJ.knR=2.15;
+    TJ.anR=-0.3;
+    TJ.thRZ=0.25;
+    TJ.shLX=-0.9;TJ.elL=0.35;TJ.shLZ=-0.55;TJ.shRX=0.8;TJ.elR=0.5;TJ.shRZ=0.5;TJ.hair=-0.9;
+  }else if(dashing){
+    TJ.spRX=-0.5;
+    TJ.chRX=-0.5;
+    TJ.hipsRX=-0.15;
+    TJ.hdRX=0.75;
+    TJ.thLX=1.15;
+    TJ.knL=1.0;
+    TJ.anL=-0.2;
+    TJ.thRX=-0.95;
+    TJ.knR=0.5;
+    TJ.anR=-0.6;
+    TJ.toR=0.7;
+    TJ.shLX=-1.35;TJ.shRX=-1.35;TJ.elL=TJ.elR=0.5;TJ.shLZ=-0.2;TJ.shRZ=0.2;TJ.hair=-1.1;
+  }else if(s.wallTouch&&air){
+    TJ.chRX=0.1;TJ.hdRX=0.35;TJ.shLX=TJ.shRX=2.55;TJ.elL=TJ.elR=0.35;TJ.shLZ=-0.3;TJ.shRZ=0.3;
+    TJ.thLX=0.7;TJ.knL=1.2;TJ.anL=0.6;TJ.thRX=1.0;TJ.knR=1.4;TJ.anR=0.7;TJ.hair=-0.1;
+  }else if(air&&s.jt>=1){
+    const rise=clamp((s.vy+1)/6,0,1),fall=1-rise,sd=s.jside,jt=s.jt;
+    const lead2=jt===3||jt===2?(sd>0?1:-1):(lead?1:-1); // +1: pierna izquierda guía, -1: derecha
+    const setLeg=(isL,th,kn,an,z)=>{if(isL){TJ.thLX=th;TJ.knL=kn;TJ.anL=an;TJ.thLZ=z;}else{TJ.thRX=th;TJ.knR=kn;TJ.anR=an;TJ.thRZ=z;}};
+    if(jt===1){ // salto largo: zancada estirada, brazos arriba y adelante
+      const l=lead?1:-1;
+      setLeg(lead,1.15*rise+0.95*fall,0.35+0.3*fall,0.2,0);
+      setLeg(!lead,-0.6*rise+0.35*fall,1.1-0.3*fall,-0.4*rise,0);
+      TJ.shLX=(lead?-0.5:2.5)*rise+(lead?0.6:1.7)*fall;
+      TJ.shRX=(lead?2.5:-0.5)*rise+(lead?1.7:0.6)*fall;
+      TJ.elL=TJ.elR=0.4+0.4*fall;
+      TJ.shLZ=-0.25;
+      TJ.shRZ=0.25;
+      TJ.spRX=-0.2;TJ.chRX=-0.3+0.15*fall;TJ.hipsRX=-0.1;TJ.hdRX=0.35;TJ.hair=-0.9;
+    }else if(jt===2||jt===3){ // diagonal / lateral
+      const w3=jt===3?1:0.55,ls=sd>0?false:true; // ls: la pierna guía es la izquierda (se mueve a la izquierda)
+      setLeg(ls,(0.5+0.4*w3)*rise+0.35*fall,0.9*rise+0.5*fall,-0.2,sd*0.6*w3);
+      setLeg(!ls,(0.1+0.1*w3)*rise,1.5*rise+0.6*fall,-0.3,sd*0.15*w3);
+      TJ.shLX=TJ.shRX=0.5;TJ.elL=TJ.elR=0.6;
+      TJ.shLZ=-0.3+sd*0.9*w3*(sd>0?0.6:1.2);TJ.shRZ=0.3+sd*0.9*w3*(sd>0?1.2:0.6);
+      TJ.spRZ=-sd*0.28*w3;TJ.chRZ=-sd*0.14*w3;TJ.hipsRZ=-sd*0.1*w3;TJ.hdRZ=sd*0.3*w3;
+      TJ.chRY=sd*(jt===2?0.45:0.15);TJ.hipsRY=-sd*(jt===2?0.25:0.08);TJ.spRX=-0.08;TJ.chRX=-0.1;TJ.hdRX=0.1;TJ.hair=-0.3;
+    }else{ // atrás
+      setLeg(true,0.9*rise+0.4*fall,1.5*rise+0.8*fall,-0.2,-0.05);setLeg(false,0.9*rise+0.3*fall,1.5*rise+0.8*fall,-0.2,0.05);
+      TJ.shLX=TJ.shRX=1.7*rise+0.7*fall;
+      TJ.elL=TJ.elR=0.5;
+      TJ.shLZ=-0.35;
+      TJ.shRZ=0.35;
+      TJ.chRX=0.3;
+      TJ.spRX=0.12;
+      TJ.hdRX=-0.15;
+      TJ.hair=0.5;
+    }
+  }else if(air){
+    const rise=clamp((s.vy+1)/6,0,1),fall=1-rise,L=lead?1:-1;
+    // subida: pierna guía flexionada, brazos en oposición
+    const ltx=1.25,ltk=1.7,ttx=-0.35,ttk=0.95;
+    TJ.thLX=(lead?ltx:ttx)*rise+(lead?0.55:-0.2)*fall;TJ.thRX=(lead?ttx:ltx)*rise+(lead?-0.2:0.55)*fall;
+    TJ.knL=(lead?ltk:ttk)*rise+0.4*fall;TJ.knR=(lead?ttk:ltk)*rise+0.4*fall;TJ.anL=TJ.anR=-0.3*rise+0.2*fall;
+    TJ.shLX=(lead?-0.8:1.2)*rise+0.35*fall;TJ.shRX=(lead?1.2:-0.8)*rise+0.35*fall;
+    TJ.elL=TJ.elR=1.0*rise+0.45*fall;TJ.shLZ=-1.0*fall-0.15*rise;TJ.shRZ=1.0*fall+0.15*rise;
+    TJ.spRX=-0.12*rise;TJ.chRX=-0.12*rise+0.05*fall;TJ.hdRX=0.1;TJ.hair=-0.2+clamp(-s.vy*0.06,0,1.1);
+  }else if(hv<0.8){
+    const b=Math.sin(t*1.9);
+    TJ.spRX=0.015*b;
+    TJ.chRX=0.02*b;
+    TJ.hdRY=0.35*Math.sin(t*0.45);
+    TJ.hdRX=0.06*Math.sin(t*0.8);
+    TJ.hipsX=0.012*Math.sin(t*0.7);
+    TJ.thLX=0.04;
+    TJ.thRX=-0.03;
+    TJ.knL=0.05;
+    TJ.knR=0.08;
+    TJ.shLX=0.06+0.04*b;
+    TJ.shRX=0.06-0.04*b;
+    TJ.elL=TJ.elR=0.3;
+    TJ.shLZ=-0.1;
+    TJ.shRZ=0.1;
+    TJ.hair=-0.1;
+    TJ.hairZ=0.05*Math.sin(t*1.3);
+  }else{
+    const fL=s.phase,fR=s.phase+Math.PI,w=clamp((2.4-hv)/1.4,0,1),l=runLeg(fL,hv,w),r=runLeg(fR,
+    hv,w),u=fL/6.2832,aa=Math.min(a,1.3),sc=clamp(0.6+0.12*hv,0.6,1.4);
+    const D=Math.max(Math.exp(-(s.runT||0)/(s.sprinting?4.4:3.2)),clamp(s.acc/18,0,1)*0.9);s.driveD=D;
+    const Ls=(0.14+0.62*D+0.03*aa)*(1-0.55*w);TJ.hipsRX=-0.3*Ls;TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
+    TJ.thLX=l.th-TJ.hipsRX;TJ.knL=l.kn;TJ.anL=l.an;TJ.toL=l.to;TJ.thRX=r.th-TJ.hipsRX;TJ.knR=r.kn;TJ.anR=r.an;TJ.toR=r.to;
+    TJ.thLZ=-0.02;TJ.thRZ=0.02;
+    const am=(x)=>(-0.35+(x+0.35)*sc*1.3*(1-0.6*w))+Ls;
+    TJ.shLX=am(cr(MC.arm,u));TJ.shRX=am(cr(MC.arm,u+0.5));
+    const ek=1-0.16*aa;TJ.elL=lerp(cr(MC.elb,u)*ek,0.5,w);TJ.elR=lerp(cr(MC.elb,u+0.5)*ek,0.5,w);TJ.shLZ=-0.1;TJ.shRZ=0.1;
+    const ys=1-0.5*w,pw=0.9+0.7*aa;
+    TJ.hipsRZ=cr(MC.roll,u)*ys*pw;
+    TJ.hipsRY=cr(MC.yaw,u)*ys*pw;
+    TJ.chRY=cr(MC.syaw,u)*ys*(1+0.6*aa)-TJ.hipsRY;
+    TJ.hdRY=-0.5*cr(MC.syaw,u)*ys;
+    TJ.hipsRX+=0.09*aa*ys*Math.sin(2*fL+0.6);TJ.spRX+=0.05*aa*ys*Math.sin(2*fL-0.4);
+    TJ.bob=cr(MC.lift,u)*(1+2.2*aa)*(1-w)+0.035*aa*(1-w)*Math.max(0,Math.sin(2*fL+0.9));
+    TJ.bob-=0.035*D;
+    TJ.thLX+=0.08*D;
+    TJ.thRX+=0.08*D;
+    TJ.hair=-(0.1+0.6*a)+0.12*Math.sin(2*fL)*a;TJ.hairZ=0.08*Math.sin(t*5)*(0.3+a);
+  }
+  // FRENADA: al soltar la tecla corriendo, las piernas se adelantan para frenar y el torso cae hacia atrás
+  {const br=(!air&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&Math.hypot(inp.ix,inp.iz)<0.1)?clamp((hv-2)/6,
+  0,1)*clamp(-s.acc/22,0,1):0;
+  s.brS=(s.brS||0)+(br-(s.brS||0))*Math.min(1,12*dt);
+  const k=s.brS;
+   if(k>0.02){
+     TJ.thLX+=0.45*k;
+     TJ.thRX+=0.3*k;
+     TJ.knL+=0.35*k;
+     TJ.knR+=0.5*k;
+     TJ.chRX+=0.22*k;
+     TJ.spRX+=0.1*k;
+     TJ.hdRX-=0.12*k;
+     TJ.shLX+=0.7*k;
+     TJ.shRX+=0.7*k;
+     TJ.shLZ-=0.3*k;
+     TJ.shRZ+=0.3*k;
+     TJ.bob-=0.03*k;
+   }
+   }
+  // CORTE / carga lateral
+  {const on=!air&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&hv>3.5&&s.dashT<=0;
+  const tgt=on?clamp(s.cutA||0,-1.9,1.9):0;
+  s.cutS=(s.cutS||0)+(tgt-(s.cutS||0))*Math.min(1,9*dt);
+   const cs=s.cutS,k=clamp(Math.abs(cs)/1.1,0,1)*clamp(hv/7,0.4,1.2),sg=cs>=0?1:-1;
+   if(k>0.01){const out=sg>0;
+     TJ.thLX+=0.32*k;TJ.thRX+=0.32*k;TJ.knL+=0.55*k;TJ.knR+=0.55*k;TJ.anL+=0.1*k;TJ.anR+=0.1*k;
+     TJ.chRX-=0.16*k;TJ.spRX-=0.08*k;TJ.hdRX+=0.1*k;
+     if(out){TJ.thRZ+=0.42*k;TJ.knR+=0.25*k;TJ.thLZ+=0.12*k;}else{TJ.thLZ-=0.42*k;TJ.knL+=0.25*k;TJ.thRZ-=0.12*k;}
+     TJ.chRY+=sg*0.3*k;TJ.hdRY+=sg*0.45*k;TJ.hipsRY-=sg*0.12*k;
+     if(out){
+       TJ.shRZ+=0.7*k;
+       TJ.shRX-=0.3*k;
+       TJ.shLX+=0.5*k;
+       TJ.shLZ+=0.15*k;
+     }else{
+       TJ.shLZ-=0.7*k;
+       TJ.shLX-=0.3*k;
+       TJ.shRX+=0.5*k;
+       TJ.shRZ-=0.15*k;
+     }
+     TJ.bob-=0.05*k;}
+   TJ.hipsRZ+=-s.bank*0.45;}
+  // PASO LATERAL de corte
+  if(s.plantT>0&&!air&&!s.sliding&&s.flipT<=0){const kp=Math.sin(Math.PI*(1-s.plantT/0.26)),sg=s.plantDir||1,out=sg>0;
+    if(out){
+      TJ.thRZ+=0.62*kp;
+      TJ.thRX+=0.15*kp;
+      TJ.knR+=0.8*kp;
+      TJ.thLX-=0.45*kp;
+      TJ.knL+=1.1*kp;
+      TJ.thLZ+=0.1*kp;
+      TJ.shRZ+=0.5*kp;
+      TJ.shLX+=0.4*kp;
+      TJ.shRX-=0.3*kp;
+    }
+    else{
+      TJ.thLZ-=0.62*kp;
+      TJ.thLX+=0.15*kp;
+      TJ.knL+=0.8*kp;
+      TJ.thRX-=0.45*kp;
+      TJ.knR+=1.1*kp;
+      TJ.thRZ-=0.1*kp;
+      TJ.shLZ-=0.5*kp;
+      TJ.shRX+=0.4*kp;
+      TJ.shLX-=0.3*kp;
+    }
+    TJ.bob-=0.1*kp;TJ.hipsRZ+=sg*0.25*kp;TJ.spRZ+=sg*0.2*kp;TJ.chRY+=sg*0.55*kp;TJ.hdRY+=sg*0.5*kp;TJ.chRX-=0.1*kp;}
+  if(!air&&!s.sliding&&s.flipT<=0){
+    const ac=clamp(s.acc*0.011,-0.22,0.34);
+    TJ.chRX-=ac*0.55;
+    TJ.spRX-=ac*0.45;
+    TJ.hdRX+=ac*0.6;
+    TJ.hdRY+=clamp(s.turnV*0.1,-0.5,0.5);
+    TJ.chRY+=clamp(s.turnV*0.06,-0.4,0.4);
+  }
+  if(s.skidT>0&&!air&&!s.sliding){
+    TJ.chRX=0.17;
+    TJ.spRX=0.07;
+    TJ.hdRX=-0.05;
+    TJ.hipsRX=0.06;
+    TJ.thLX=1.0;
+    TJ.knL=0.35;
+    TJ.anL=0.5;
+    TJ.toL=0.2;
+    TJ.thRX=0.15;
+    TJ.knR=1.5;
+    TJ.anR=-0.2;
+    TJ.thLZ=-0.12;
+    TJ.thRZ=0.2;
+    TJ.shLX=0.5;
+    TJ.shRX=0.6;
+    TJ.shLZ=-1.15;
+    TJ.shRZ=1.15;
+    TJ.elL=TJ.elR=0.5;
+    TJ.hair=0.5;
+  }
+  if(!air&&!s.sliding&&crouch>0){
+    TJ.thLX+=0.95*crouch;
+    TJ.thRX+=0.95*crouch;
+    TJ.knL+=1.8*crouch;
+    TJ.knR+=1.8*crouch;
+    TJ.anL+=0.2*crouch;
+    TJ.anR+=0.2*crouch;
+    TJ.chRX-=0.35*crouch;
+    TJ.spRX-=0.2*crouch;
+    TJ.shLX+=0.6*crouch;
+    TJ.shRX+=0.6*crouch;
+    TJ.hdRX+=0.3*crouch;
+  }
+  if(s.aimT>0&&!s.sliding&&!dashing&&s.flipT<=0){
+    TJ.shRX=1.5;
+    TJ.elR=0.08;
+    TJ.shRZ=0.12;
+    TJ.shLX=1.3;
+    TJ.elL=0.95;
+    TJ.shLZ=0.5;
+    TJ.wrR=0;
+    TJ.chRY+=-0.15;
+    TJ.hdRX=0;
+    TJ.hdRY=0.15;
+  }
+  TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
+  TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3;
+  // balanceo secundario (mochila, botiquín de cadera, abrigo/falda y antena con inercia de zancada, giro y salto)
+  {const spW=clamp(hv/8.5,0,1.35),ph2=s.phase*2,vyLag=air?clamp(-s.vy*0.032,-0.28,0.34):0;
+   const accLag=clamp((s.acc||0)*0.008,-0.16,0.22),turnLag=clamp((s.turnV||0)*0.055,-0.28,0.28);
+   const breath=Math.sin(t*1.9)*0.02;
+   TJ.packX=0.055*spW*Math.sin(ph2-0.75)+vyLag*0.45+accLag*0.45+breath;
+   TJ.packZ=-s.bank*0.32+turnLag*0.45+0.045*spW*Math.sin(s.phase-0.5);
+   TJ.kitX=0.14*spW*Math.sin(s.phase-0.6)+vyLag*0.65+accLag*0.6;
+   TJ.kitZ=0.12*spW*Math.cos(s.phase-0.4)-s.bank*0.45+turnLag*0.55;
+   TJ.coatX=-(0.16*spW+0.12*spW*Math.sin(ph2-0.9))+vyLag*0.9-accLag*0.7+breath*1.3;
+   TJ.coatZ=-s.bank*0.5+turnLag*0.7+0.07*spW*Math.sin(s.phase-0.65)+0.03*Math.sin(t*2.4);
+   TJ.antX=-(0.18*spW+0.16*spW*Math.sin(ph2-1.15))+vyLag*1.1-accLag*0.9+0.04*Math.sin(t*3.1);
+   TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
+  const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
+  const ks=1-Math.exp(-10*dt);
+  for(const n of JN){
+    const kk=(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
+    CJ[n]+=(TJ[n]-CJ[n])*kk;
+  }
+  const C=CJ;
+  legL.th.rotation.set(C.thLX,0,C.thLZ);legR.th.rotation.set(C.thRX,0,C.thRZ);legL.kn.rotation.x=-C.knL;legR.kn.rotation.x=-C.knR;
+  legL.an.rotation.x=C.anL;legR.an.rotation.x=C.anR;legL.to.rotation.x=C.toL;legR.to.rotation.x=C.toR;
+  armL.sh.rotation.set(C.shLX,0,C.shLZ);
+  armR.sh.rotation.set(C.shRX,0,C.shRZ);
+  armL.el.rotation.x=C.elL;
+  armR.el.rotation.x=C.elR;
+  armL.wr.rotation.x=C.wrL;
+  armR.wr.rotation.x=C.wrR;
+  hips.rotation.set(C.hipsRX,C.hipsRY,C.hipsRZ);
+  hips.position.x=C.hipsX;
+  spine.rotation.set(C.spRX,0,C.spRZ);
+  chest.rotation.set(C.chRX,C.chRY,C.chRZ);
+  neck.rotation.x=C.nkRX;head.rotation.set(C.hdRX,C.hdRY,C.hdRZ);hairG.rotation.set(C.hair,0,C.hairZ);
+  if(typeof packG!=="undefined")packG.rotation.set(C.packX,0,C.packZ);
+  if(typeof kitM!=="undefined")kitM.rotation.set(C.kitX,0,C.kitZ);
+  if(typeof coatG!=="undefined")coatG.rotation.set(C.coatX,0,C.coatZ);
+  if(typeof antG!=="undefined")antG.rotation.set(C.antX,0,C.antZ);
+  const lh=(th,kn)=>16*V*Math.cos(th)+15*V*Math.cos(th-kn)+4*V;
+  const target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
+  hipY+=(target-hipY)*(1-Math.exp(-30*dt));hips.position.y=hipY;
+  const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
+  if(s.flipT>0){
+    s.flipT-=dt;
+    const pr=1-Math.max(0,s.flipT)/(s.flipDur||0.55);
+    if(s.flipAxis===1){
+      flipG.rotation.x=0;
+      flipG.rotation.z=-s.jside*pr*Math.PI*2;
+    }else{
+      flipG.rotation.z=0;
+      flipG.rotation.x=-s.flipDir*pr*Math.PI*2;
+    }
+  }else{flipG.rotation.x=0;
+  flipG.rotation.z=0;
+  }
+}
+
+/* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
+const FL={L:{lock:null,w:0},R:{lock:null,w:0}},_fv=new THREE.Vector3(),_fT=new THREE.Vector3();
+function footIK(dt,hv){const s=st,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
+  if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;}return;}
+  player.updateMatrixWorld(true);hips.updateMatrixWorld(true);
+  const L1=16*V,L2=15*V;
+  for(const [k,leg] of [["L",legL],["R",legR]]){const F=FL[k];leg.an.getWorldPosition(_fv);
+    const contact=_fv.y-player.position.y<4*V+0.07;
+    if(contact){if(!F.lock){F.lock=_fv.clone();F.w=0;}F.w=Math.min(1,F.w+dt/0.04);}
+    else{F.w=Math.max(0,F.w-dt/0.07);if(F.w<=0)F.lock=null;}
+    if(!F.lock||F.w<=0.001)continue;
+    _fT.set(_fv.x+(F.lock.x-_fv.x)*F.w,_fv.y,_fv.z+(F.lock.z-_fv.z)*F.w);
+    hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z;
+    let dist=Math.hypot(dx,dy,dz);
+    if(dist>(L1+L2)*0.985){F.lock=null;
+    F.w=0;
+    continue;
+    }const dc=clamp(dist,Math.abs(L1-L2)+0.03,L1+L2-0.004);
+    if(dist>0.0001){const r=dc/dist;
+    dx*=r;
+    dy*=r;
+    dz*=r;
+    dist=dc;
+    }
+    const kn=Math.acos(clamp((dist*dist-L1*L1-L2*L2)/(2*L1*L2),-1,1)),cy=-(L1+L2*Math.cos(kn)),cz=L2*Math.sin(kn);
+    const Z=Math.asin(clamp(-dx/cy,-0.9,0.9));let X=Math.atan2(dz,dy)-Math.atan2(cz,cy*Math.cos(Z));
+    const x0=leg.th.rotation.x;while(X-x0>Math.PI)X-=6.2832;while(X-x0<-Math.PI)X+=6.2832;
+    const kn0=-leg.kn.rotation.x,pitch0=x0-kn0+leg.an.rotation.x;
+    leg.th.rotation.set(X,0,Z);leg.kn.rotation.x=-kn;leg.an.rotation.x=pitch0-(X-kn);}}

@@ -1,7 +1,7 @@
-// Pruebas de regresiÃ³n: abren el juego en un Chromium invisible y revisan que lo bÃ¡sico siga funcionando.
-// Uso: npm test   (o node tests/regresion.js archivo exploracion campana hud para correr solo algunas)
-// Levanta su propio servidor (server.js) en el puerto 3107, asÃ­ que no hace falta tener nada abierto.
-// Fotos en tests/out/regresion/. Sale con cÃ³digo 1 si alguna prueba falla (para que cualquier IA lo note).
+// Pruebas de regresión: abren el juego en un Chromium invisible y revisan que lo básico siga funcionando.
+// Uso: npm test   (o node tests/regresion.js archivo exploracion refugio hud movilidad calidad)
+// Levanta su propio servidor (server.js) en el puerto 3107, así que no hace falta tener nada abierto.
+// Fotos en tests/out/regresion/. Sale con código 1 si alguna prueba falla (para que cualquier IA lo note).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path'), fs = require('fs');
@@ -22,14 +22,14 @@ const PRUEBAS = {
     const { p, errs } = await abrir(b, 'file:///' + path.join(ROOT, 'index.html').replace(/\\/g, '/'));
     await p.close(); return { ok: !errs.length, errores: errs };
   },
-  // modo exploraciÃ³n: caminar, saltar, mapa grande (M) y panel de ajustes (T)
+  // exploración en superficie: caminar, saltar, mapa grande (M) y panel de ajustes (T)
   async exploracion(b) {
     const { p, errs } = await abrir(b);
     await p.click('#start .go'); await p.waitForTimeout(800);
     const s0 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1200); await p.keyboard.up('KeyW');
     const s1 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
-    await p.waitForTimeout(400); await p.keyboard.press('Space'); // altura mÃ¡xima en el segundo siguiente (medir en un solo instante fallaba si la PC iba lenta)
+    await p.waitForTimeout(400); await p.keyboard.press('Space');
     const salto = await p.evaluate(async () => { let m = 0; const t = performance.now(); while (performance.now() - t < 1000) { m = Math.max(m, __cv.st.y); await new Promise(r => requestAnimationFrame(r)); } return m; }); await p.waitForTimeout(400);
     await p.keyboard.press('KeyM'); await p.waitForTimeout(300); const mapa = await p.evaluate(() => getComputedStyle(document.getElementById('bm')).display); await p.keyboard.press('KeyM');
     await p.keyboard.press('KeyT'); await p.waitForTimeout(300); const panel = await p.evaluate(() => document.getElementById('panel').classList.contains('on')); await p.keyboard.press('KeyT');
@@ -37,42 +37,184 @@ const PRUEBAS = {
     const camino = Math.hypot(s1[0] - s0[0], s1[1] - s0[1]);
     return { ok: !errs.length && camino > 1 && salto > 0.3 && mapa === 'block' && panel, camino: +camino.toFixed(1), salto: +salto.toFixed(2), mapa, panel, errores: errs };
   },
-  // campaÃ±a: empieza en la base PM-01 (bajo Plaza de MaipÃº), recorre galerÃ­a y andÃ©n, sale a la plaza y las oleadas empiezan;
-  // al volver a la base las oleadas quedan en pausa. (El viaje a la estaciÃ³n 2 estÃ¡ desconectado a propÃ³sito, ver ROADMAP Claude 22.)
-  async campana(b) {
+  // gestor de escenas y refugio PM-01: entrar desde superficie, recorrer Base/Galería/Andén, usar mochila/GS y salir a Maipú intacta
+  async refugio(b) {
     const { p, errs } = await abrir(b);
-    await p.evaluate(() => { CONFIG.oleadas.prueba = false; CONFIG.oleadas.primeraEspera = 1; }); await p.click('[data-character=medic]'); await p.waitForTimeout(1500);
-    const r = await p.evaluate(async () => { const C = __cv.campaign, B = __cv.backpack, w = ms => new Promise(r => setTimeout(r, ms)), out = {};
-      const go = re => { const pt = C.points.find(pt => re.test(pt.txt)); if (pt) pt.fn(); return !!pt; };
-      out.inicio = document.getElementById('campaignObjective').textContent;
-      for (const pt of C.points.slice()) if (!pt.used && /revisar/i.test(pt.txt)) { try { pt.fn(); } catch (e) {} }
-      if (B.quantity('pistol')) B.use('pistol'); out.armado = B.armed;
-      out.recorrido = [go(/subir a la galer/i), go(/bajar al and/i), go(/volver a la galer/i)].every(Boolean);
-      await w(2500); out.zombisAbajo = __cv.enemies.length;            // armado pero bajo tierra: no debe empezar nada
-      go(/salir a plaza/i); for (let t = 0; t < 60 && !__cv.enemies.length; t++) await w(250); await w(500); // la PC de pruebas puede ir lenta
-      out.zombisArriba = __cv.enemies.length; out.objetivo = document.getElementById('campaignObjective').textContent;
-      go(/entrar al refugio/i); await w(600);
-      out.ocultosAbajo = __cv.enemies.every(e => !e.g.visible);
-      return out; });
-    await p.screenshot({ path: path.join(OUT, 'campana-base.png') }); await p.close();
-    return Object.assign({ ok: !errs.length && r.armado && r.recorrido && r.zombisAbajo === 0 && r.zombisArriba > 0 && /oleada/i.test(r.objetivo) && r.ocultosAbajo, errores: errs }, r);
+    await p.click('#start .go'); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const E = __cv.escenas, B = __cv.backpack;
+      const hijosAntes = __cv.scene.children.length;
+      const envCityAntes = __cv.scene.environment;
+      E.go('metro-pm01', { zone: 'base', instant: true });
+      const enBase = E.current === 'metro-pm01' && E.active.indoor && !E.active.combat && E.metroBase.zone === 'base' && E.renderScene === E.metroScene;
+      const envMetroOk = !!E.metroScene.environment && E.metroScene.environment !== envCityAntes;
+      E.go('metro-pm01', { zone: 'mezz', instant: true });
+      const enGaleria = E.metroBase.zone === 'mezz';
+      E.go('metro-pm01', { zone: 'platform', instant: true });
+      const enAnden = E.metroBase.zone === 'platform';
+      E.go('metro-pm01', { zone: 'base', instant: true });
+      // ida y vuelta de mochila y GS
+      B.add('pistol', 1); B.use('pistol');
+      __cv.saveSession();
+      const gsRaw = GS.load();
+      B.importState({ stock: [], equippedWeapon: null, equippedArmor: null, calibration: 0 });
+      const cargado = !!gsRaw && gsRaw.scene === 'metro-pm01' && B.importState(gsRaw.bag) && B.armed && B.quantity('pistol') === 1;
+      GS.clear();
+      E.go('superficie', { instant: true });
+      const enSuperficie = E.current === 'superficie' && E.renderScene === __cv.scene
+        && __cv.scene.children.length === hijosAntes && __cv.scene.environment === envCityAntes;
+      return { enBase, enGaleria, enAnden, envMetroOk, cargado, enSuperficie, colisionesMetro: E.stats().metroColliders };
+    });
+    await p.screenshot({ path: path.join(OUT, 'refugio-salida.png') }); await p.close();
+    return Object.assign({ ok: !errs.length && r.enBase && r.enGaleria && r.enAnden && r.envMetroOk && r.cargado && r.enSuperficie && r.colisionesMetro >= 10, errores: errs }, r);
   },
-  // HUD en combate: oleada de prueba con jefes, barra del jefe, aviso, retrato, mochila (I) y ajustes (T)
+  // HUD limpio, retrato, mochila (I) y ajustes (T)
   async hud(b) {
     const { p, errs } = await abrir(b);
-    await p.evaluate(() => { CONFIG.oleadas.primeraEspera = 1; CONFIG.oleadas.prueba = true; }); await p.click('[data-character=medic]'); await p.waitForTimeout(1500);
-    await p.evaluate(() => { const C = __cv.campaign, B = __cv.backpack;
-      for (const pt of C.points.slice()) if (!pt.used && /armer|pistol/i.test(pt.txt)) { try { pt.fn(); } catch (e) {} }
-      if (B.quantity('pistol')) B.use('pistol');
-      const out = C.points.find(pt => /salir a plaza/i.test(pt.txt)); if (out) out.fn(); }); // las oleadas son en la superficie
-    await p.waitForTimeout(4000);
-    await p.evaluate(() => { __cv.st.hp *= 0.62; const e = __cv.enemies.find(e => e.boss) || __cv.enemies.find(e => e.abom); if (e) e.hp = e.max * 0.55; });
-    await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'hud-campana.png') });
-    const r = await p.evaluate(() => ({ zombis: __cv.enemies.length, barraJefe: !document.getElementById('bossbar').hidden, jefe: document.getElementById('bbn').textContent, rol: document.getElementById('pwrap').dataset.role }));
-    await p.keyboard.press('KeyI'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, 'hud-mochila.png') }); await p.keyboard.press('KeyI');
-    await p.keyboard.press('KeyT'); await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, 'hud-ajustes.png') }); await p.keyboard.press('KeyT');
+    await p.click('#start .go'); await p.waitForTimeout(800);
+    const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
+    await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
+    const mochilaAbierta = await p.evaluate(() => !document.getElementById('backpack').hidden);
+    await p.screenshot({ path: path.join(OUT, 'hud-mochila.png') });
+    await p.keyboard.press('KeyI'); await p.waitForTimeout(200);
+    await p.keyboard.press('KeyT'); await p.waitForTimeout(300);
+    const ajustesAbiertos = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));
+    await p.screenshot({ path: path.join(OUT, 'hud-ajustes.png') });
+    await p.keyboard.press('KeyT'); await p.close();
+    return { ok: !errs.length && rol === 'vet' && mochilaAbierta && ajustesAbiertos, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
+  },
+  // movilidad: correr en diagonal contra un edificio no sube al techo, y rampa del corredor sube a Y=0.42
+  async movilidad(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const s = __cv.st, cam = __cv.cam;
+      const muro = boxes.find(bx => bx.tag === 'b' && bx.y1 - bx.y0 >= 4 && Math.hypot((bx.x0 + bx.x1) / 2 - s.x, (bx.z0 + bx.z1) / 2 - s.z) < 80);
+      let maxY = 0;
+      if (muro) {
+        s.x = muro.x0 - 2.0; s.y = 0; s.z = (muro.z0 + muro.z1) / 2; s.vx = s.vz = s.vy = 0; s.onGround = true;
+        cam.yaw = -Math.PI / 2;
+        for (let f = 0; f < 90; f++) { physics(1 / 60, { ix: 0.3, iz: 1, sprintHeld: true }); if (s.y > maxY) maxY = s.y; }
+      }
+      s.x = 0; s.y = 0; s.z = 69.5; s.vx = s.vz = s.vy = 0; s.onGround = true; cam.yaw = Math.PI;
+      for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1 });
+      return { muro: !!muro, maxY: +maxY.toFixed(3), andenY: +s.y.toFixed(3) };
+    });
     await p.close();
-    return Object.assign({ ok: !errs.length && r.zombis > 0 && r.barraJefe && !!r.jefe && r.rol === 'medic', errores: errs }, r);
+    return Object.assign({ ok: !errs.length && r.muro && r.maxY < 1.5 && r.andenY >= 0.35 && r.andenY <= 0.5, errores: errs }, r);
+  },
+  // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
+  async calidad(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.keyboard.press('KeyT'); await p.waitForTimeout(300);
+    const seq = [];
+    for (const q of ['alto', 'bajo', 'medio']) {
+      await p.selectOption('#qual', q); await p.waitForTimeout(200);
+      seq.push(await p.evaluate(() => localStorage.getItem('cv_qual')));
+    }
+    await p.keyboard.press('KeyT'); await p.close();
+    return { ok: !errs.length && seq.join(',') === 'alto,bajo,medio', seq, errores: errs };
+  },
+  // manifiesto de Plaza de Maipú: zonas, recintos icónicos, puertas, botín alineado con mochila e interiores
+  async manifiestoMaipu(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const M = __cv.MAIPU_MAP, B = __cv.backpack;
+      const sum = M.summary();
+      const bagIds = new Set(Object.keys(B.items));
+      let botinOk = true;
+      for (const lm of M.landmarks) {
+        if (!LOOT_TABLES[lm.lootTable]) botinOk = false;
+        const item = rollLoot(lm.lootTable, () => 0.35);
+        if (!item || !bagIds.has(item.id)) botinOk = false;
+      }
+      const metro = M.metroEntrance();
+      const urg = M.landmarkAt(-81.5, 90);
+      const mall = M.landmarkAt(-81.5, -90);
+      const torre = M.landmarkAt(-81.5, -229);
+      const cerca = M.nearestPOI(44, -52.4);
+      const intrSync = M.interiors.length === __cv.INTR.length && M.interiors.length > 0;
+      return {
+        sum,
+        botinOk,
+        metroOk: metro && metro.x === 44 && Math.abs(metro.z + 52.4) < 0.2 && metro.sceneTarget === 'metro-pm01',
+        urgOk: urg && urg.id === 'urgencias' && M.lootTableAt(-81.5, 90) === 'medical',
+        mallOk: mall && mall.id === 'centro-comercial' && M.lootTableAt(-81.5, -90) === 'commercial',
+        torreOk: torre && torre.id === 'torre-maipu' && M.dangerAt(-81.5, -229) === 4,
+        cercaOk: cerca && cerca.poi.id === 'metro-pm01' && cerca.dist < 8,
+        intrSync
+      };
+    });
+    await p.close();
+    return Object.assign({
+      ok: !errs.length && r.sum.zones === 8 && r.sum.landmarks >= 17 && r.botinOk && r.metroOk && r.urgOk && r.mallOk && r.torreOk && r.cercaOk && r.intrSync,
+      errores: errs
+    }, r);
+  },
+  // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
+  async campamentos(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => {
+      const s = __cv.st;
+      const camps = __cv.CAMPS;
+      const sinViejos = typeof makeRat === 'undefined' && typeof makeDrone === 'undefined';
+      const temploHostil = !inSafe(-808, 16) && inSafe(200, -120);
+      const campsTemplo = camps.filter(c => c.temple).length;
+      s.invuln = 999; s.x = -802; s.y = 0; s.z = 16; s.vx = s.vz = s.vy = 0;
+      for (let i = 0; i < 35; i++) updCombat(0.1);
+      hud(0.05);
+      const activos = __cv.enemies.length;
+      const jefes = __cv.enemies.filter(e => e.isBoss).map(e => e.name);
+      const bb = document.getElementById('bossbar');
+      const bossVisible = !bb.hidden && bb.dataset.boss === 'boss';
+      return { sinViejos, temploHostil, totalCamps: camps.length, campsTemplo, activos, jefes, bossVisible };
+    });
+    await p.screenshot({ path: path.join(OUT, 'templo-asedio.png') }); await p.close();
+    return Object.assign({
+      ok: !errs.length && r.sinViejos && r.temploHostil && r.totalCamps >= 25 && r.campsTemplo >= 5 && r.activos >= 15 && r.bossVisible,
+      errores: errs
+    }, r);
+  },
+  // audio, controles seguros (R no teletransporta, Esc cierra panel), bajada suave y resorte de cámara
+  async audioYControles(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(700);
+    // T abre ajustes y pausa; Escape lo cierra y reanuda
+    await p.keyboard.press('KeyT'); await p.waitForTimeout(200);
+    const abrio = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    const cerroEsc = await p.evaluate(() => !document.getElementById('panel').classList.contains('on'));
+    // R en la calle NO reinicia posición
+    const posAntes = await p.evaluate(() => { __cv.st.x = 18; __cv.st.z = 22; return [__cv.st.x, __cv.st.z]; });
+    await p.keyboard.press('KeyR'); await p.waitForTimeout(200);
+    const posDespues = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
+    const rNoReinicia = Math.hypot(posDespues[0] - posAntes[0], posDespues[1] - posAntes[1]) < 0.5;
+    // volumen/silencio, bajada suave de rampa (stepDown) y resorte de cámara
+    const r = await p.evaluate(() => {
+      const A = __cv.audio, s = __cv.st, cam = __cv.cam;
+      A.setAudioVol(0.5);
+      const volOk = Math.abs(A.getAudioVol() - 0.5) < 0.02 && localStorage.getItem('cv_vol') === '0.50';
+      const m1 = A.toggleMute();
+      const m2 = A.toggleMute();
+      A.sfx('step', { v: 0.7 }); A.sfx('land', { imp: 7 }); A.sfx('shoot'); A.updAudio(0.05);
+      // bajar rampa del corredor (andén z=74.3 → calle z=69.5) sin perder onGround
+      s.x = 0; s.y = 0.42; s.z = 74.3; s.vx = s.vz = s.vy = 0; s.onGround = true; cam.yaw = 0;
+      let aireFrames = 0, minY = s.y;
+      for (let f = 0; f < 55; f++) { physics(1 / 60, { ix: 0, iz: 1 }); if (!s.onGround) aireFrames++; if (s.y < minY) minY = s.y; }
+      const bajoRampa = minY < 0.08 && aireFrames === 0;
+      // resorte suave de cámara
+      cam.curDist = 6;
+      updCamera(1 / 60, { cx: 0, cy: 0 });
+      const camOk = Number.isFinite(cam.curDist) && cam.curDist > 0.5;
+      return { volOk, muteOk: m1 === true && m2 === false, bajoRampa, aireFrames, minY: +minY.toFixed(3), camOk };
+    });
+    await p.close();
+    return Object.assign({
+      ok: !errs.length && abrio && cerroEsc && rNoReinicia && r.volOk && r.muteOk && r.bajoRampa && r.camOk,
+      abrio, cerroEsc, rNoReinicia, errores: errs
+    }, r);
   }
 };
 
@@ -84,13 +226,12 @@ const PRUEBAS = {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(URL)).ok) break; } catch (e) {} await wait(200); }
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
     for (const n of pedidas) {
-      if (!PRUEBAS[n]) { console.log(`âœ˜ ${n}: no existe (hay: ${Object.keys(PRUEBAS).join(', ')})`); fallas++; continue; }
+      if (!PRUEBAS[n]) { console.log(`✗ ${n}: no existe (hay: ${Object.keys(PRUEBAS).join(', ')})`); fallas++; continue; }
       let r; try { r = await PRUEBAS[n](b); } catch (e) { r = { ok: false, error: e.message }; }
       if (!r.ok) fallas++;
-      const { ok, ...det } = r; console.log(`${ok ? 'âœ”' : 'âœ˜'} ${n} ${JSON.stringify(det)}`);
+      const { ok, ...det } = r; console.log(`${ok ? '✔' : '✗'} ${n} ${JSON.stringify(det)}`);
     }
   } finally { if (b) await b.close(); srv.kill(); }
-  console.log(fallas ? `${fallas} prueba(s) fallaron` : `todas las pruebas pasaron Â· fotos en ${path.relative(ROOT, OUT)}`);
+  console.log(fallas ? `${fallas} prueba(s) fallaron` : `todas las pruebas pasaron · fotos en ${path.relative(ROOT, OUT)}`);
   process.exit(fallas ? 1 : 0);
 })();
-

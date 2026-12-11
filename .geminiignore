@@ -1,0 +1,10 @@
+node_modules/
+vendor/
+tests/out/
+img/
+*.png
+*.jpg
+*.jpeg
+*.webp
+package-lock.json
+docs/historial.md

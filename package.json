@@ -9,9 +9,9 @@
     "build": "node --check server.js && node tests/check.js",
     "lint": "node --check server.js && node tests/check.js",
     "check": "node tests/check.js",
+    "mapa": "node tests/mapa.js",
     "test": "node tests/check.js && node tests/regresion.js",
-    "shot": "node tests/shot.js",
-    "movil": "node servir.js"
+    "shot": "node tests/shot.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

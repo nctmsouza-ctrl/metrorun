@@ -10,7 +10,7 @@ const path = require('path'), fs = require('fs');
   const logs = []; p.on('pageerror', e => logs.push('ERR ' + e.message));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   await p.waitForFunction(() => window.__cv, null, { timeout: 30000 }); await p.waitForTimeout(2500);
-  await p.click('#start'); await p.waitForTimeout(500);
+  await p.click('#start .go'); await p.waitForTimeout(500);
   const spots = JSON.parse(process.argv[2] || '[[24,12,-0.55,0.22,6]]'); let i = 0;
   for (const [x, z, yaw, pitch, dist, y] of spots) {
     await p.evaluate(([x, z, yaw, pitch, dist, y]) => { const s = __cv.st; s.x = x; s.z = z; s.y = y == null ? 0.16 : y; s.vx = s.vz = 0; s.hp = 999;

@@ -3,35 +3,68 @@
 "use strict";
 /* ================= Entrada ================= */
 const keys={},pressedK={};
-const TCH={mx:0,mz:0,jump:false,jumpP:false,slide:false,slideP:false,sprint:false,fire:false,s2:false,s3:false,s4:false};
-const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS","KeyD","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
+const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
+"KeyD","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
 addEventListener("keydown",e=>{
-  if(e.target?.tagName==="TEXTAREA"||campaign?.active()&&!$("backpack").hidden)return;
+  if(e.target?.tagName==="TEXTAREA"||!$("backpack").hidden)return;
+  if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
-  if(e.code==="KeyQ"&&!e.repeat){if(useCur&&useCur.alt)useCur.alt();return;}
-  if(e.code==="KeyE"&&!e.repeat){if(campaign?.active()&&paused)return;if(useCur)useCur.fn();else toast("NADA CERCA PARA USAR");return;}
+  if(e.code==="KeyQ"&&!e.repeat){if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
+  if(e.code==="KeyE"&&!e.repeat){if(paused)return;if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
-addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=false;});
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=false;mouseDrag=false;});
 let mouseL=false,mouseDrag=false;
 const locked=()=>document.pointerLockElement===canvas;
-canvas.addEventListener("mousedown",e=>{if(locked()){if(e.button===0)mouseL=true;if(e.button===2)pressedK.Mouse2=true;}else mouseDrag=true;});
+canvas.addEventListener("mousedown",e=>{
+  if(locked()){
+    if(e.button===0)mouseL=true;
+    if(e.button===2)pressedK.Mouse2=true;
+  }else mouseDrag=true;
+});
 addEventListener("mouseup",()=>{mouseL=false;mouseDrag=false;});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
-addEventListener("mousemove",e=>{if(locked()||mouseDrag){cam.yaw-=e.movementX*0.0028*P.sens;cam.pitch=clamp(cam.pitch+e.movementY*0.0028*P.sens,PMIN(),PMAX());}});
+addEventListener("mousemove",e=>{
+  if(locked()||mouseDrag){
+    const mx=clamp(e.movementX||0,-120,120),my=clamp(e.movementY||0,-120,120);
+    cam.yaw-=mx*0.0028*P.sens;
+    cam.pitch=clamp(cam.pitch+my*0.0028*P.sens,PMIN(),PMAX());
+  }
+});
+canvas.addEventListener("wheel",e=>{
+  if(typeof started==="undefined"||!started||paused||BM.on||panel.classList.contains("on")||!$("backpack").hidden)return;
+  e.preventDefault();
+  const dir=Math.sign(e.deltaY);
+  if(!dir)return;
+  if(dir<0){
+    if(!FP){
+      const next=P.camDist-0.5;
+      if(next<2.45){setFP(true);}
+      else{P.camDist=clamp(Math.round(next*2)/2,2.5,12);saveP();}
+    }
+  }else{
+    if(FP){setFP(false);P.camDist=2.5;saveP();}
+    else{P.camDist=clamp(Math.round((P.camDist+0.5)*2)/2,2.5,12);saveP();}
+  }
+  if(typeof inputs!=="undefined"&&inputs.camDist){
+    inputs.camDist[0].value=P.camDist;
+    inputs.camDist[1].textContent=String(P.camDist);
+  }
+},{passive:false});
 let gpPrev=[];
 function readInput(){
-  const inp={ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false};
+  const inp={
+    ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,
+    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false
+  };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
-  inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);inp.reset=!!pressedK.KeyR;
+  inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);inp.reset=false;
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
   inp.s1=!!keys.Digit1||mouseL;inp.s2=!!(pressedK.Digit2||pressedK.Mouse2);inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
   for(const k in pressedK)delete pressedK[k];
-  if(TOUCHDEV){if(Math.hypot(TCH.mx,TCH.mz)>0.04){inp.ix=TCH.mx;inp.iz=TCH.mz;}if(TCH.jump)inp.jumpHeld=true;if(TCH.jumpP)inp.jumpPressed=true;if(TCH.slide)inp.slideHeld=true;if(TCH.slideP)inp.slidePressed=true;
-    if(TCH.sprint)inp.sprintHeld=true;if(TCH.fire)inp.s1=true;if(TCH.s2)inp.s2=true;if(TCH.s3)inp.s3=true;if(TCH.s4)inp.s4=true;TCH.jumpP=TCH.slideP=TCH.s2=TCH.s3=TCH.s4=false;}
   try{const pads=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of pads)if(p){gp=p;break;}
     if(gp){const dz=v=>Math.abs(v)<0.16?0:v;const ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
       if(Math.abs(ax)>Math.abs(inp.ix)||Math.abs(ay)>Math.abs(inp.iz)){inp.ix=ax;inp.iz=-ay;}

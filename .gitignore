@@ -8,3 +8,4 @@ index-final-interiores.html
 # cuadros sueltos y GIF pesados del prototipo (se regeneran con prototipos/gif.js)
 prototipos/fotos/cuadros/
 prototipos/fotos/*.gif
+debug.log

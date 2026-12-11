@@ -2,17 +2,13 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:,"><title>Cyber-Vet · v0.2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Cyber-Vet · Plaza de Maipú</title>
 <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 <div id="stage">
   <canvas id="c"></canvas>
-  <div id="tlook"><div id="tjoy"><div id="tknob"></div></div></div>
-  <div class="tb" id="tbJ">SALTAR</div><div class="tb" id="tbF">DARDO</div><div class="tb" id="tbS">DESLIZAR</div><div class="tb" id="tbU">USAR</div>
-  <div class="tb sm" id="tbR">CORRER</div><div class="tb sm" id="tbV">VISTA</div><div class="tb sm" id="tbM">MAPA</div>
   <div id="cross"></div>
   <div id="spdbox" class="t"><div><b id="spd">0.0</b> m/s</div><div class="st" id="st">QUIETO</div></div>
   <canvas id="mm" width="140" height="140"></canvas><div id="mmf"></div>
@@ -30,37 +26,34 @@
   </div>
   <div id="skills" class="t"></div>
   <div id="xp"><i id="xpi"></i></div>
-  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> (mantener) sprint · <b>C</b> deslizar · <b>V</b> primera persona<br><b>Clic</b>/<b>1</b> <span class="attack-name">dardo</span> · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo<br><b>Mando:</b> RT <span class="pad-attack-name">dardo</span> · LT pulso · Y perro · LB vínculo</div>
-  <div id="keys" class="t"><b>F1</b> controles · <b>M</b> mapa · <b>T</b> ajustes</div>
+  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> sprint · <b>C</b> deslizar · <b>Rueda</b>/<b>V</b> cámara<br><b>E</b> interactuar · <b>I</b> mochila · <b>H</b> botiquín · <b>Clic</b>/<b>1</b> dardo · <b>2</b>/<b>clic der.</b> pulso · <b>3</b> perro · <b>4</b> vínculo · <b>Esc</b> cerrar menú<br><b>Mando:</b> RT dardo · LT pulso · Y perro · LB vínculo</div>
+  <div id="keys" class="t"><b>F1</b> controles · <b>E</b> usar · <b>I</b> mochila · <b>H</b> botiquín · <b>M</b> mapa · <b>T</b> ajustes</div>
   <div id="toast"></div>
   <div id="flash"></div>
+  <div id="sceneFade"></div>
   <div id="panel">
-    <h2>Ajustes de movimiento</h2>
+    <h2>Sonido</h2>
+    <div class="row"><label><span>Volumen general</span><span id="volv">75%</span></label><input id="vol" type="range" min="0" max="100" step="5" value="75"></div>
+    <button id="muteBtn" type="button">Silenciar</button><button id="unstuck" type="button">Destrabar jugador</button>
+    <h2 style="margin-top:14px">Ajustes de movimiento</h2>
     <div id="sliders"></div>
     <div class="row"><label>Resolución del pixelado</label>
       <select id="res"><option value="320x180">320×180 (muy grueso)</option><option value="480x270">480×270 (referencia)</option><option value="640x360">640×360 (fino)</option><option value="960x540">960×540</option><option value="1280x720" selected>1280×720 (nítido)</option><option value="1920x1080">1920×1080 (máximo)</option></select></div>
+    <div class="row"><label>Calidad gráfica</label>
+      <select id="qual"><option value="alto">Alta (Bloom + sombras + suavizado)</option><option value="medio">Media (Bloom + sombras)</option><option value="bajo">Baja (Sin bloom ni sombras)</option></select></div>
     <button id="reset" type="button">Restablecer</button><button id="copy" type="button">Copiar ajustes</button>
     <h2 style="margin-top:14px">Pruebas</h2>
     <button id="lvlup" type="button">Subir de nivel</button><button id="wipe" type="button">Borrar progreso</button>
     <textarea id="json" readonly></textarea>
   </div>
-  <div id="trot"><div style="font-size:48px">⟳</div><p>GIRA EL CELULAR</p><p style="font-size:14px;color:#cfc8ee">Cyber-Vet se juega en horizontal</p></div>
-  <div id="campaignHud" hidden><strong id="campaignStation"></strong><span id="campaignStatus"></span><span id="campaignObjective"></span></div>
-  <div id="bossbar" hidden><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
-  <button id="backpackOpen" type="button" hidden>Mochila (I)</button>
-  <div id="campaignControls" hidden><kbd>E</kbd> interactuar <kbd>I</kbd> mochila <kbd>H</kbd> botiquín</div>
+  <div id="bossbar" hidden><div id="bbp"></div><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
+  <button id="backpackOpen" type="button">Mochila (I)</button>
   <div id="start">
-    <h1>METRORUN</h1><p>Línea 5 · Plaza de Maipú a Vicente Valdés</p>
-    <p>Elige tu personaje</p>
-    <div id="campaignCharacters">
-      <button type="button" data-character="medic"><strong>Médico</strong><span>Más curación por botiquín</span></button>
-      <button type="button" data-character="singer"><strong>Cantante</strong><span>Más daño por disparo</span></button>
-      <button type="button" data-character="secretary"><strong>Secretaria</strong><span>Más capacidad de suministros</span></button>
-      <button type="button" data-character="fighter"><strong>Luchadora</strong><span>Más protección y daño</span></button>
-      <button type="button" data-character="athlete"><strong>Atleta</strong><span>Más rápido · salto alto y alijos en techos</span></button>
-      <button type="button" data-character="engineer"><strong>Ingeniero</strong><span>Fabrica armas y munición en talleres</span></button>
-    </div>
-    <button type="button" class="go">EXPLORACIÓN ORIGINAL</button>
+    <h1>CYBER-VET</h1>
+    <p>Plaza de Maipú · Refugio Metro PM-01</p>
+    <p class="sub">WASD mover · E interactuar · I mochila · H botiquín · M mapa · T ajustes</p>
+    <button type="button" id="continueBtn" hidden>CONTINUAR PARTIDA</button>
+    <button type="button" class="go">JUGAR</button>
   </div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
@@ -69,35 +62,58 @@
       <div id="backpackWorkshop" hidden><h3>Fabricación</h3><ul id="backpackRecipes"></ul></div>
     </section>
   </div>
-  <div id="campaignEnd" hidden><h1>LÍNEA 5 COMPLETADA</h1><p id="campaignResult"></p><button id="campaignReplay" type="button">Volver al inicio</button></div>
   <div id="prof"><h1>¡NIVEL 8!</h1><p>Elige tu profesión. Cambia cómo te mueves y peleas.</p>
     <div id="cards">
       <div class="card ok" data-p="vet"><h3>VETERINARIO</h3><p>Tu cyber-perro pelea contigo.<br><br><b>Vínculo (4):</b> el perro te lanza por los aires.</p></div>
-      <div class="card no"><h3>MÉDICO</h3><p>Próximamente.</p></div>
-      <div class="card no"><h3>INGENIERO</h3><p>Próximamente.</p></div>
-      <div class="card no"><h3>ARTISTA</h3><p>Próximamente.</p></div>
+      <div class="card no" data-p="medic"><h3>MÉDICO</h3><p>Próximamente.</p></div>
+      <div class="card no" data-p="engineer"><h3>INGENIERO</h3><p>Próximamente.</p></div>
+      <div class="card no" data-p="artist"><h3>ARTISTA</h3><p>Próximamente.</p></div>
     </div></div>
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
 </div>
 <script src="vendor/three.min.js"></script>
-<script src="js/backpack.js"></script>
-<script src="js/campaign.js"></script>
 <!-- el juego: scripts clásicos que comparten el ámbito global; el orden importa (ver tests/check.js) -->
 <script src="js/config.js"></script>
+<script src="js/juego/botin.js"></script>
+<script src="js/backpack.js"></script>
 <script src="js/core/arranque.js"></script>
 <script src="js/core/render.js"></script>
 <script src="js/mundo/texturas.js"></script>
 <script src="js/mundo/nivel.js"></script>
+<script src="js/mundo/cielo.js"></script>
 <script src="js/core/postproceso.js"></script>
+<script src="js/mundo/ciudad-datos.js"></script>
+<script src="js/mundo/maipu-datos.js"></script>
 <script src="js/mundo/ciudad.js"></script>
+<script src="js/mundo/ciudad-torres.js"></script>
 <script src="js/mundo/arquitectura.js"></script>
+<script src="js/mundo/arquitectura-unidades.js"></script>
+<script src="js/mundo/arquitectura-partes.js"></script>
 <script src="js/mundo/muebles.js"></script>
+<script src="js/mundo/muebles-malla.js"></script>
+<script src="js/mundo/muebles-interiores.js"></script>
+<script src="js/mundo/muebles-piezas.js"></script>
+<script src="js/mundo/muebles-locales.js"></script>
+<script src="js/mundo/muebles-amueblar.js"></script>
+<script src="js/mundo/muebles-planos.js"></script>
+<script src="js/mundo/muebles-publico.js"></script>
 <script src="js/mundo/manzanas.js"></script>
 <script src="js/mundo/calles.js"></script>
 <script src="js/mundo/maipu.js"></script>
+<script src="js/mundo/maipu-torre.js"></script>
+<script src="js/mundo/maipu-calles.js"></script>
+<script src="js/mundo/metro-superficie.js"></script>
+<script src="js/mundo/metro-refugio.js"></script>
+<script src="js/mundo/maipu-plaza.js"></script>
+<script src="js/mundo/maipu-lugares.js"></script>
+<script src="js/mundo/maipu-ensamblado.js"></script>
 <script src="js/mundo/metro-base.js"></script>
+<script src="js/juego/personajes-datos.js"></script>
 <script src="js/juego/personajes.js"></script>
+<script src="js/juego/personajes-anim.js"></script>
 <script src="js/juego/zombis.js"></script>
+<script src="js/juego/zombis-abom.js"></script>
+<script src="js/juego/zombis-motor.js"></script>
 <script src="js/juego/zataques.js"></script>
 <script src="js/juego/particulas.js"></script>
 <script src="js/core/audio.js"></script>
@@ -108,7 +124,7 @@
 <script src="js/core/fisica.js"></script>
 <script src="js/core/camara.js"></script>
 <script src="js/juego/hud.js"></script>
-<script src="js/core/tactil.js"></script>
+<script src="js/core/escenas.js"></script>
 <script src="js/core/bucle.js"></script>
 </body>
 </html>

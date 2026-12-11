@@ -1,5 +1,7 @@
 # Cyber-Vet (web) — contexto para Claude Code
 
+> **Lee primero `AGENTS.md`** (reglas, ahorro de tokens, cómo probar, cierre de sesión) y el `ROADMAP.md` corto. Este archivo solo trae contexto técnico. Para ubicar código: `docs/MAPA.md`.
+
 RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chile)**. Juego web en **Three.js r128**, con entrada en `index.html`, estilos en `css/game.css`, lógica en `js/core/`, `js/mundo/` y `js/juego/` (scripts clásicos que comparten el ámbito global; el orden de carga en `index.html` importa) y biblioteca local en `vendor/three.min.js`. Responde siempre en **español**, con honestidad sobre lo que no se probó en su máquina, y termina preguntándole cómo se siente el juego en sus palabras.
 
 (La carpeta `Documents/cyber-vet` es un intento anterior en Godot 4; no se usa.)
@@ -36,7 +38,7 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 ## Cómo trabajar
 - Abrir: doble clic en `index.html` o `npm start` (http://127.0.0.1:3000; en "localhost" puede quedar una versión vieja en caché).
 - Sintaxis: `npm run check`. Todo junto (sintaxis + pruebas de regresión con fotos en `tests/out/regresion/`): `npm test`.
-- Otras IA trabajan en este repo por turnos: sus instrucciones están en `AGENTS.md` y `GEMINI.md`; si cambias una regla aquí, cámbiala también allá.
+- Otras IA trabajan en este repo por turnos. Las reglas viven **solo en `AGENTS.md`**; `GEMINI.md` apunta allá. No dupliques reglas aquí.
 - Capturas automáticas: `npm i` una vez, luego `npx playwright install chromium` y `npm run shot -- "[[24,12,-0.55,0.22,6]]"` → `tests/out/`. Formato: `[x, z, yaw, pitch, distanciaCámara, y?]`.
 - Antes de dar algo por listo: revisar sintaxis, cero errores en consola y mirar capturas.
 
