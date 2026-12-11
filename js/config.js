@@ -117,7 +117,10 @@ const CONFIG = {
       visionScreamer: 34,
       visionBoss: 42,
       fovNormal: 1.75,
-      fovBoss: 2.4
+      fovBoss: 2.4,
+      alertaGrupo: 4.5,
+      esperaPatrulla: 2.2,
+      distanciaFlanqueo: 3.2
     }
   },
 

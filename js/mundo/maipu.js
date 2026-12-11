@@ -18,6 +18,8 @@ function addCamp(q,x,z,cfg){
     bossName:o.bossName||null,
     bossScale:o.bossScale||null,
     temple:!!o.temple,
+    patrol:[0,1,2,3].map(i=>{const a=i*Math.PI*.5+.35;const r=(o.radius||11)*.68;return{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r};}),
+    patrolIndex:0,patrolWait:0,alertT:0,lastX:x,lastZ:z,
     active:false,
     slots:[]
   });

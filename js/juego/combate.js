@@ -208,6 +208,29 @@ const THREAT={danger:0,active:0,target:0,nearby:0,pressure:0,pulse:0,lastZone:nu
 function threatDanger(x,z){
   try{return clamp(Math.round(MAIPU_MAP.dangerAt(x,z)),0,5);}catch(e){return 1;}
 }
+function campAlert(c,x,z,t){
+  if(!c)return;
+  c.alertT=Math.max(c.alertT||0,t||DG_.alertaGrupo||4.5);
+  c.lastX=x;c.lastZ=z;
+}
+function patrolEnemy(e,sp){
+  const c=e.camp;
+  if(!c||!c.patrol||!c.patrol.length){wander(e,sp);return;}
+  if(c.patrolWait>0){_wm[0]=_wm[1]=0;return;}
+  const p=c.patrol[c.patrolIndex%c.patrol.length],dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);
+  if(d<1.1){
+    if(e.slot===0){c.patrolIndex=(c.patrolIndex+1)%c.patrol.length;c.patrolWait=DG_.esperaPatrulla||2.2;}
+    _wm[0]=_wm[1]=0;return;
+  }
+  _wm[0]=dx/d*sp;_wm[1]=dz/d*sp;
+}
+function updateCampGroups(dt){
+  for(const c of CAMPS){
+    if(!c.active)continue;
+    c.patrolWait=Math.max(0,(c.patrolWait||0)-dt);
+    c.alertT=Math.max(0,(c.alertT||0)-dt);
+  }
+}
 function campTarget(c,d){
   const danger=threatDanger(c.x,c.z),table=DG_.densidadPorPeligro||[];
   let mult=table[danger]==null?1:table[danger];
@@ -263,7 +286,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun){
     for(const o of enemies){
       if(o.camp===e.camp&&Math.hypot(o.x-e.x,o.z-e.z)<32){
         o.prov=Math.max(o.prov,8);o.alert=Math.max(o.alert||0,3.2);
-        o.lastX=st.x;o.lastZ=st.z;
+        o.lastX=st.x;o.lastZ=st.z;campAlert(o.camp,st.x,st.z,3.2);
       }
     }
   }
@@ -399,14 +422,20 @@ function updEnemy(e,dt){
   else if(e.ret&&hd<6){e.ret=false;e.hp=Math.min(e.max,e.hp+e.max*0.35);}
   let seen=!safe&&enemyCanSee(e,d);
   if(seen){
-    e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);
+    e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);
   }else{
     for(const n of NOISES){
       const nd=Math.hypot(n.x-e.x,n.z-e.z);
-      if(nd<=n.r){e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,n.type==="shot"?3.8:2.4);e.prov=Math.max(e.prov,2.4);break;}
+      if(nd<=n.r){e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,n.type==="shot"?3.8:2.4);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,n.type==="shot"?3.8:2.4);break;}
     }
   }
-  const tx=seen?st.x:e.lastX,tz=seen?st.z:e.lastZ,tdx=tx-e.x,tdz=tz-e.z,td=Math.max(.001,Math.hypot(tdx,tdz));
+  let tx=seen?st.x:e.lastX,tz=seen?st.z:e.lastZ;
+  const rawDx=tx-e.x,rawDz=tz-e.z,rawD=Math.max(.001,Math.hypot(rawDx,rawDz));
+  if(!seen&&e.camp&&e.camp.alertT>0){
+    const side=(e.slot%3)-1,spread=DG_.distanciaFlanqueo||3.2;
+    tx+=-rawDz/rawD*side*spread;tz+=rawDx/rawD*side*spread;
+  }
+  const tdx=tx-e.x,tdz=tz-e.z,td=Math.max(.001,Math.hypot(tdx,tdz));
   const known=!e.ret&&!safe&&(e.prov>0||e.alert>0);
   const agg=known;
   e.state=seen?"chase":known?"investigate":e.ret?"return":"wander";
@@ -450,7 +479,7 @@ function updEnemy(e,dt){
     }else if(e.ret){
       mx=hx0/hd*e.speed*1.15;mz=hz0/hd*e.speed*1.15;
     }else{
-      wander(e,e.speed*0.42);mx=_wm[0];mz=_wm[1];
+      patrolEnemy(e,e.speed*0.42);mx=_wm[0];mz=_wm[1];
     }
   }
   e.vx=mx+e.kx;e.vz=mz+e.kz;
@@ -622,6 +651,7 @@ function spawnMob(c,slot){
 function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);scene.remove(e.g);if(e.hb)scene.remove(e.hb,e.hf,e.lb);}
 function updCamps(dt){
   const rOn=DG_.radioActivar||CC_.radioActivar||118,rOff=DG_.radioDormir||CC_.radioDormir||175;
+  updateCampGroups(dt);
   THREAT.pulse-=dt;
   const refresh=THREAT.pulse<=0;
   if(refresh)THREAT.pulse=DG_.intervaloDirector||0.8;

@@ -213,6 +213,25 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.noise && r.vision && r.queue === 1, errores: errs }, r);
   },
+  // grupos: patrulla, alerta compartida y puntos de flanqueo por campamento
+  async grupos(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(800);
+    const r = await p.evaluate(() => {
+      const c = __cv.CAMPS.find(x => x.active);
+      const G = __cv.groups;
+      const antes = c && c.alertT || 0;
+      if (c) G.campAlert(c, __cv.st.x, __cv.st.z, 5);
+      return {
+        patrol: !!c && c.patrol.length >= 4,
+        alert: !!c && c.alertT > antes,
+        groupApi: typeof G.campAlert === 'function' && typeof G.updateCampGroups === 'function',
+        slots: !!c && c.slots.length >= c.targetCount
+      };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.patrol && r.alert && r.groupApi && r.slots, errores: errs }, r);
+  },
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);
