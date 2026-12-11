@@ -120,7 +120,12 @@ const CONFIG = {
       fovBoss: 2.4,
       alertaGrupo: 4.5,
       esperaPatrulla: 2.2,
-      distanciaFlanqueo: 3.2
+      distanciaFlanqueo: 3.2,
+      anticipacionBloqueo: 0.8,
+      screamerMin: 13,
+      screamerMax: 20,
+      spitterMin: 8.5,
+      spitterMax: 14
     }
   },
 

@@ -352,3 +352,9 @@ Hecho: generados `img/tex/asfalto-rough.webp` y `img/tex/baldosa-metro-rough.web
 Verificado: `npm run check` ✔ (53 archivos) · `npm test` ✔ (archivo, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto de Plaza de Maipú, campamentos y audio/controles) · captura/regresión visual sin errores.
 No probado: rendimiento y comparación visual en tu PC.
 Siguiente paso exacto: probar en PC (`http://127.0.0.1:3000`) el movimiento en puertas/rampas, el zoom con rueda y suavizado de cámara, el panel de sonido/destrabe (`T`) y el nuevo audio ambiental; luego decidir si seguir con botín/filtro o integración de modelos `.vox`/3D externos.
+
+### 2026-12-11 · Codex (2) — soporte para mando Xbox 360 cableado
+Hecho: ampliado js/core/entrada.js con Gamepad API robusta para el mando Xbox 360: LS mueve, RS controla cámara, A salta, B desliza, X/RB sprint, D-pad arriba usa, abajo mochila, izquierda mapa, Start ajustes; RT/LT/Y/LB activan las cuatro habilidades. Se añadieron detección de conexión/desconexión y mensajes HUD. js/core/bucle.js ejecuta las acciones del mando y index.html muestra el esquema.
+Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye la nueva prueba gamepad, además de exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
+No probado: el mando físico en tu PC; se probó la asignación completa con un gamepad emulado en Chromium.
+Siguiente paso exacto: probar el mando Xbox 360 conectado por USB en http://127.0.0.1:3000; si el eje de cámara queda muy rápido o lento, ajustar la sensibilidad del stick derecho.

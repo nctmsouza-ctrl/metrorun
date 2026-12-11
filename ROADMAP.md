@@ -80,12 +80,6 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
 
-### 2026-12-11 · Codex (2) — soporte para mando Xbox 360 cableado
-Hecho: ampliado js/core/entrada.js con Gamepad API robusta para el mando Xbox 360: LS mueve, RS controla cámara, A salta, B desliza, X/RB sprint, D-pad arriba usa, abajo mochila, izquierda mapa, Start ajustes; RT/LT/Y/LB activan las cuatro habilidades. Se añadieron detección de conexión/desconexión y mensajes HUD. js/core/bucle.js ejecuta las acciones del mando y index.html muestra el esquema.
-Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye la nueva prueba gamepad, además de exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
-No probado: el mando físico en tu PC; se probó la asignación completa con un gamepad emulado en Chromium.
-Siguiente paso exacto: probar el mando Xbox 360 conectado por USB en http://127.0.0.1:3000; si el eje de cámara queda muy rápido o lento, ajustar la sensibilidad del stick derecho.
-
 ### 2026-12-11 · Codex (3) — Fase 1 del Director de Amenaza y densidad de mobs
 Hecho: añadido el Director de Amenaza en js/juego/combate.js y sus perillas en js/config.js. El presupuesto global de IA sube a 72; los focos cercanos se activan dentro de 145 m, se liberan fuera de 220 m y los grupos escalan por peligro, Templo y cercanía al jugador. Los respawns también se ajustan por peligro y los jefes comparten el nuevo presupuesto. Añadida la prueba director en tests/regresion.js y expuesto THREAT en window.__cv para balancear la siguiente fase.
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles) · Director probado con 3 focos activos, 23 enemigos iniciales y presupuesto 72.
@@ -103,6 +97,12 @@ Hecho: los campamentos ahora tienen cuatro puntos de patrulla y espera configura
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
 No probado: sensación de flanqueo y patrullas en tu PC; la navegación implementada es local por puntos de campamento, no navmesh completo de edificios.
 Siguiente paso exacto: probar un campamento desde varios ángulos y entrar/salir de edificios; después implementar roles tácticos y rutas por portales para interiores.
+
+### 2026-12-11 · Codex (6) — Fase 4 de roles tácticos de mobs
+Hecho: los arquetipos existentes ahora tienen roles diferenciados: runners flanquean, heavies/bomberos/antimotines bloquean la trayectoria prevista, spitters mantienen distancia y zonifican, screamers funcionan como comandantes que se retiran y coordinan, y bloaters controlan área. Los parámetros tácticos quedan en js/config.js: anticipación de bloqueo, radios del screamer y distancia del spitter. Añadida la regresión tacticas.
+Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye tacticas, grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
+No probado: balance real de daño, presión y rutas en tu PC; los roles se validaron por asignación y ejecución automática.
+Siguiente paso exacto: probar combinaciones de roles en Hospital y Templo; después implementar eventos de horda y ataques coordinados con telegráficos claros.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

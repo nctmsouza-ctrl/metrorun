@@ -435,6 +435,7 @@ function updEnemy(e,dt){
     const side=(e.slot%3)-1,spread=DG_.distanciaFlanqueo||3.2;
     tx+=-rawDz/rawD*side*spread;tz+=rawDx/rawD*side*spread;
   }
+  [tx,tz]=tacticalTarget(e,tx,tz,seen);
   const tdx=tx-e.x,tdz=tz-e.z,td=Math.max(.001,Math.hypot(tdx,tdz));
   const known=!e.ret&&!safe&&(e.prov>0||e.alert>0);
   const agg=known;
@@ -450,7 +451,7 @@ function updEnemy(e,dt){
     if(agg){
       const meleeR=e.r+0.88;
       if(e.variant==="spitter"){
-        const rad=td>14?1:td<8.5?-0.7:0;
+        const rad=td>(DG_.spitterMax||14)?1:td<(DG_.spitterMin||8.5)?-0.7:0;
         mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
         if(seen&&d<22&&e.spCd<=0&&typeof ZA!=="undefined"){
           e.spCd=rr(3.4,4.8);
@@ -458,12 +459,15 @@ function updEnemy(e,dt){
           ZA.lob(e,st.x+st.vx*0.3,st.z+st.vz*0.3,{col:0x88ff3a,dmg:5+e.lvl*0.9,r:1.5,charco:5});
         }
       }else{
-        if(td>meleeR*0.85){mx=tdx/td*e.speed;mz=tdz/td*e.speed;}
+        if(e.role==="commander"){
+          const min=DG_.screamerMin||13,max=DG_.screamerMax||20,rad=td>max?1:td<min?-1:0;
+          mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
+        }else if(td>meleeR*0.85){mx=tdx/td*e.speed;mz=tdz/td*e.speed;}
         if(e.variant==="screamer"&&seen&&d<14&&e.spCd<=0&&typeof ZA!=="undefined"){
           e.spCd=rr(5.4,7.0);
           zAttack(e);
           ZA.onda(e.x,e.z,{max:11,v:9.5,dmg:4+e.lvl*0.8,col:0xc66eff});
-          for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26){o.prov=Math.max(o.prov,9);o.alert=Math.max(o.alert||0,4);o.lastX=st.x;o.lastZ=st.z;}
+          for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26){o.prov=Math.max(o.prov,9);o.alert=Math.max(o.alert||0,4);o.lastX=st.x;o.lastZ=st.z;}campAlert(e.camp,st.x,st.z,4);
         }
         if(e.isBoss&&seen&&d<24&&e.spCd<=0){
           if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+rr(0,1.4);
@@ -592,6 +596,27 @@ function lvSprite(text,col,wide){
 function lvColor(lv){const d=lv-prog.lvl;return d<=-3?"#9aa4b0":d<=1?"#7dff7a":d<=3?"#ffe14a":"#ff5a4a";}
 const HBMAT=new THREE.SpriteMaterial({color:0x000000,fog:false,depthTest:false}),HFMAT=new THREE.SpriteMaterial({color:0xff3050,
 fog:false,depthTest:false});
+function tacticRole(v){
+  if(v==="runner")return"flanker";
+  if(v==="heavy"||v==="antimotin"||v==="bombero")return"blocker";
+  if(v==="spitter")return"zoner";
+  if(v==="screamer")return"commander";
+  if(v==="bloater"||v==="boca"||v==="madre")return"denial";
+  return"line";
+}
+function tacticalTarget(e,tx,tz,seen){
+  const dx=tx-e.x,dz=tz-e.z,d=Math.max(.001,Math.hypot(dx,dz));
+  if(e.role==="flanker"){
+    const side=e.slot%2?1:-1,spread=DG_.distanciaFlanqueo||3.2;
+    tx+=-dz/d*side*spread;tz+=dx/d*side*spread;
+  }else if(e.role==="blocker"){
+    const lead=DG_.anticipacionBloqueo||.8;
+    tx=st.x+st.vx*lead;tz=st.z+st.vz*lead;
+  }else if(e.role==="commander"&&seen&&d<=(DG_.screamerMin||13)){
+    tx=e.x-dx/d*7;tz=e.z-dz/d*7;
+  }
+  return[tx,tz];
+}
 function spawnZombieAt(variant,x,z,opts){
   const o=opts||{},isMini=(variant==="mini"),modelV=isMini?"heavy":variant;
   const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||isMini);
@@ -626,7 +651,7 @@ function spawnZombieAt(variant,x,z,opts){
     cool:rr(0.4,1.2),spCd:rr(1.5,3.2),atkIdx:0,
     kx:0,kz:0,stun:0,flash:0,ph:Math.random()*6,vx:0,vz:0,
     vision:isBoss?(DG_.visionBoss||42):(variant==="screamer"?(DG_.visionScreamer||34):(DG_.visionNormal||24)),fov:isBoss?(DG_.fovBoss||2.4):(DG_.fovNormal||1.75),
-    alert:0,lastX:x,lastZ:z,state:"idle"
+    alert:0,lastX:x,lastZ:z,state:"idle",role:tacticRole(variant)
   };
   enemies.push(e);
   return e;

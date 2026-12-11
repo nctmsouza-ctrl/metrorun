@@ -232,6 +232,22 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.patrol && r.alert && r.groupApi && r.slots, errores: errs }, r);
   },
+  // tácticas: los arquetipos reciben roles de combate diferenciados
+  async tacticas(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const f = __cv.groups.tacticRole;
+      return {
+        flanker: f('runner') === 'flanker',
+        blocker: f('heavy') === 'blocker' && f('bombero') === 'blocker',
+        zoner: f('spitter') === 'zoner',
+        commander: f('screamer') === 'commander',
+        denial: f('bloater') === 'denial'
+      };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && Object.values(r).every(Boolean), errores: errs }, r);
+  },
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);
