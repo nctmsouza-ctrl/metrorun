@@ -73,6 +73,10 @@ function frame(now){
   requestAnimationFrame(frame);
   let dt=(now-last)/1000;last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
+  if(inp.panelPressed){togglePanel();}
+  if(inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
+  if(started&&!paused&&inp.usePressed){doUse();}
+  if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(started&&!paused){
     acc+=dt;let first=true,n=0;
     while(acc>=FIX&&n<6){

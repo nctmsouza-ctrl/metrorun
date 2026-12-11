@@ -152,6 +152,29 @@ const PRUEBAS = {
       errores: errs
     }, r);
   },
+  // gamepad Xbox: ejes, botones y acciones D-pad no regresionan
+  async gamepad(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const pad = {
+        index: 0, id: 'Xbox 360 Controller (wired)', connected: true,
+        axes: [0.65, -0.72, 0.4, -0.3],
+        buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: [0, 3, 4, 6, 7, 8, 9, 12, 13].includes(i), value: 1 }))
+      };
+      Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+      const i = readInput();
+      return {
+        move: i.ix > 0.4 && i.iz > 0.4,
+        camera: i.cx < -0.2 && i.cy < -0.1,
+        jump: i.jumpHeld && i.jumpPressed,
+        skills: i.s1 && i.s2 && i.s3 && i.s4,
+        actions: i.usePressed && i.backpackPressed && i.mapPressed && i.panelPressed
+      };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.move && r.camera && r.jump && r.skills && r.actions, errores: errs }, r);
+  },
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);

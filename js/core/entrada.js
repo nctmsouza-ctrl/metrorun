@@ -12,7 +12,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
   if(e.code==="KeyQ"&&!e.repeat){if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
-  if(e.code==="KeyE"&&!e.repeat){if(paused)return;if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");return;}
+  if(e.code==="KeyE"&&!e.repeat){doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=false;mouseDrag=false;});
@@ -53,11 +53,14 @@ canvas.addEventListener("wheel",e=>{
     inputs.camDist[1].textContent=String(P.camDist);
   }
 },{passive:false});
-let gpPrev=[];
+let gpPrev=[],gpId=null;
+function doUse(){if(paused)return;if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");}
+addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
+addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){
   const inp={
     ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,
-    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false
+    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false
   };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
@@ -65,14 +68,26 @@ function readInput(){
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
   inp.s1=!!keys.Digit1||mouseL;inp.s2=!!(pressedK.Digit2||pressedK.Mouse2);inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
   for(const k in pressedK)delete pressedK[k];
-  try{const pads=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of pads)if(p){gp=p;break;}
-    if(gp){const dz=v=>Math.abs(v)<0.16?0:v;const ax=dz(gp.axes[0]||0),ay=dz(gp.axes[1]||0);
-      if(Math.abs(ax)>Math.abs(inp.ix)||Math.abs(ay)>Math.abs(inp.iz)){inp.ix=ax;inp.iz=-ay;}
-      inp.cx+=-dz(gp.axes[2]||0)*1.4;inp.cy+=dz(gp.axes[3]||0);
-      const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);const edge=i=>b(i)&&!gpPrev[i];
-      if(b(0))inp.jumpHeld=true;if(edge(0))inp.jumpPressed=true;if(b(1))inp.slideHeld=true;if(edge(1))inp.slidePressed=true;
-      if(b(2)||b(5)||b(10))inp.sprintHeld=true;if(edge(9))inp.reset=true;
+  try{
+    const pads=navigator.getGamepads?navigator.getGamepads():[];
+    let gp=null;
+    if(gpId!=null&&pads[gpId])gp=pads[gpId];
+    if(!gp)for(const p of pads)if(p){gp=p;break;}
+    if(gp){
+      if(gpId!==gp.index){gpId=gp.index;gpPrev=[];}
+      const dz=v=>{v=Number(v)||0;return Math.abs(v)<0.16?0:(Math.abs(v)-0.16)/0.84*Math.sign(v);};
+      const ax=dz(gp.axes[0]),ay=dz(gp.axes[1]);
+      if(Math.hypot(ax,ay)>0){inp.ix=ax;inp.iz=-ay;}
+      inp.cx+=-dz(gp.axes[2])*1.4;inp.cy+=dz(gp.axes[3]);
+      const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=i=>b(i)&&!gpPrev[i];
+      if(b(0))inp.jumpHeld=true;if(edge(0))inp.jumpPressed=true;
+      if(b(1))inp.slideHeld=true;if(edge(1))inp.slidePressed=true;
+      if(b(2)||b(5)||b(10))inp.sprintHeld=true;
+      if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
+      if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
       if(b(7))inp.s1=true;if(edge(6))inp.s2=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
-      gpPrev=gp.buttons.map(x=>x.pressed);}}catch(e){}
+      gpPrev=gp.buttons.map(x=>x.pressed);
+    }else{gpId=null;gpPrev=[];}
+  }catch(e){}
   return inp;}
 
