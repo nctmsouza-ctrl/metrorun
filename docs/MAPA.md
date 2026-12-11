@@ -3,14 +3,14 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 7 KB, 127 líneas
+## js/config.js — 8 KB, 150 líneas
 _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
 `CONFIG:7`
 
 ## js/juego/botin.js — 5 KB, 112 líneas
 `LOOT_TABLES:5` `LOOT_BY_KIND:68` `lootTableFor:92` `rollLoot:98`
 
-## js/backpack.js — 8 KB, 206 líneas
+## js/backpack.js — 9 KB, 206 líneas
 `DEFAULT_ROLE:34` `add:48` `spend:54` `begin:60` `use:71` `craft:100` `row:111` `render:131` `open:155` `close:162` `shot:167` `exportState:181` `importState:185`
 
 ## js/core/arranque.js — 2 KB, 44 líneas
@@ -20,9 +20,9 @@ _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar
 _reflejos contenidos de sodio urbano, humo lejano y claridad lunar (sin neón cian/magenta)_
 `setRes:18` `updShadow:37` `ENV_CITY:41`
 
-## js/mundo/texturas.js — 16 KB, 358 líneas
+## js/mundo/texturas.js — 17 KB, 359 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
-`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:219` `loadImgTex:226` `PBR_ASPH:238` `PBR_CONC:239` `PBR_PAVE:240` `PBR_TILE:241` `TX_BARK:242` `PBR_BARK:243` `PBR_METRO_OPTS:244` `TX_LEAF:256` `TX_SPLASH:284` `TX_PROPS:295` `TX_PROPS2:304` `TX_WIN_HD:313` `WINC:323` `winPair:324` `neonSign:344`
+`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:219` `loadImgTex:226` `PBR_ASPH:238` `PBR_CONC:239` `PBR_PAVE:240` `PBR_TILE:241` `TX_BARK:242` `PBR_BARK:243` `PBR_METRO_OPTS:244` `TX_LEAF:257` `TX_SPLASH:285` `TX_PROPS:296` `TX_PROPS2:305` `TX_WIN_HD:314` `WINC:324` `winPair:325` `neonSign:345`
 
 ## js/mundo/nivel.js — 4 KB, 110 líneas
 _suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)_
@@ -50,7 +50,7 @@ _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `facade:11` `gringoTower:22` `chinoTower:40` `sudTower:61` `palm:77` `caribeTower:85` `periTower:95` `lowrise:100` `lamp:103` `crate:114` `topq:116` `botq:117` `INTR:118` `tpTo:125` `annex:146` `LB:149` `LE:155` `P:156` `PE:157`
 
-## js/mundo/arquitectura.js — 24 KB, 456 líneas
+## js/mundo/arquitectura.js — 25 KB, 456 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:50` `HIDU:192` `AQM:193` `hideify:194` `GFU:202` `GFAKE:204` `amat:233` `aStore:283` `abat:284` `aq:294` `abx:313` `FRM:322` `setFr:323` `WP:333` `lq:334` `alb:335` `fq:340` `hq:343` `lrb:348` `aseg:354` `acylL:361` `ivMinus:367` `rectMinus:377` `wallF:400` `floorF:401` `acolW:406` `acol:413` `alit:418` `gridDel:419` `ALODM:429` `aflush:430`
 
@@ -69,37 +69,37 @@ _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
 _V,N en coordenadas locales de la pieza; UV opcional (si falta: proyección por eje dominante en el sistema del _
 `fbase:5` `xfm:10` `ftint:21` `aemit:34` `RB:61` `LT:82` `TB:108` `SH:129` `TBX:142` `SPH:151` `LEG:152`
 
-## js/mundo/muebles-interiores.js — 14 KB, 261 líneas
+## js/mundo/muebles-interiores.js — 15 KB, 261 líneas
 _tramos de muro de un borde del recinto (0=v0,1=v1,2=u0,3=u1) y sus vanos_
 `APAL:4` `RFL:8` `inr:12` `edgeSegs:19` `trimP:35` `trimRun:36` `roomWalls:41` `roomDress:67` `railSeg:88` `flight:91` `plate:104` `partitions:105` `levelSlab:146` `roomRuins:175` `roomBuild:213` `curtain:251`
 
-## js/mundo/muebles-piezas.js — 17 KB, 334 líneas
+## js/mundo/muebles-piezas.js — 18 KB, 334 líneas
 _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta que el alféizar)_
 `RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:80` `fPlant:81` `fVase:91` `fBooks:97` `fSofa:117` `fTable:136` `fChair:155` `fTV:163` `fBed:186` `fLamp:202` `fNight:206` `fWard:211` `fKitchen:225` `fToilet:300` `fBasin:308` `fShower:323` `fTowel:331`
 
 ## js/mundo/muebles-locales.js — 13 KB, 252 líneas
 `fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDoor:207` `fDrape:216` `fCurtains:221` `fSchoolDesk:233` `fSchoolChair:240` `fCabinet:247`
 
-## js/mundo/muebles-amueblar.js — 10 KB, 254 líneas
+## js/mundo/muebles-amueblar.js — 11 KB, 254 líneas
 `cornerOn:4` `amueblar:5`
 
 ## js/mundo/muebles-planos.js — 10 KB, 140 líneas
 `opAdd:4` `finishOps:5` `planCasa:10` `planBloque:41` `planEdif:71`
 
-## js/mundo/muebles-publico.js — 3 KB, 79 líneas
+## js/mundo/muebles-publico.js — 4 KB, 79 líneas
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `bloque:60` `edificio:68`
 
 ## js/mundo/manzanas.js — 4 KB, 57 líneas
 `arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
 
-## js/mundo/calles.js — 32 KB, 591 líneas
+## js/mundo/calles.js — 33 KB, 591 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
 
-## js/mundo/maipu.js — 30 KB, 549 líneas
+## js/mundo/maipu.js — 31 KB, 553 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:23` `CONC:24` `MAPLOTS:25` `accOf:26` `slab:27` `stack:33` `curbLine:34` `lotSlab:42` `rbox:48` `gable:58` `TXT:74` `txtTex:75` `tsign:140` `rtsign:148` `bladeCross:157` `storeBay:179` `SANDK:237` `sandbags:238` `jersey:247` `wire:252` `rubble:258` `dirt:267` `FIRES:269` `fire:279` `beam:288` `blinker:300` `watchtower:306` `sandbagsRing:313` `tent:317` `HSTY:324` `house:326` `slabBlock:350` `room:369` `woodSeg:382` `leafCard3D:403` `tree:420` `PAL:458` `shrub:518` `weedClump:533` `grass:542` `pathQuad:543` `segDist:545`
+`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:241` `sandbags:242` `jersey:251` `wire:256` `rubble:262` `dirt:271` `FIRES:273` `fire:283` `beam:292` `blinker:304` `watchtower:310` `sandbagsRing:317` `tent:321` `HSTY:328` `house:330` `slabBlock:354` `room:373` `woodSeg:386` `leafCard3D:407` `tree:424` `PAL:462` `shrub:522` `weedClump:537` `grass:546` `pathQuad:547` `segDist:549`
 
 ## js/mundo/maipu-torre.js — 15 KB, 271 líneas
 _montantes verticales de muro cortina (aluminio anodizado oscuro)_
@@ -117,11 +117,11 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _Placa metálica pintada a mano / esténcil diegético (sin neón flotante)_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 31 KB, 569 líneas
+## js/mundo/maipu-plaza.js — 32 KB, 569 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
 `PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:140` `buildMercado:220` `buildEstadio:338` `court:512` `field:521` `buildCampus:534`
 
-## js/mundo/maipu-lugares.js — 27 KB, 547 líneas
+## js/mundo/maipu-lugares.js — 28 KB, 547 líneas
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
@@ -129,7 +129,7 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:26` `RAIN:101`
 
-## js/mundo/metro-base.js — 30 KB, 638 líneas
+## js/mundo/metro-base.js — 31 KB, 638 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
 `TEX_FILE:14` `tex:18` `material:129` `cable:176` `festoon:183` `clothesline:191` `floor:217` `ceiling:221` `ribbedWall:231` `mosaicWall:235` `signPanel:244` `lamp:248` `greenCross:253` `crateStack:261` `beacon:266` `jerseyBarrier:273` `tent:283` `pillow:308` `bunk:309` `locker:321` `table:327` `chair:332` `waterJugs:337` `baseBuild:343` `ticketDesk:354` `turnstile:363` `shelf:368` `mezzBuild:377` `railArch:429` `wagonHome:435` `platformBuild:487` `update:555` `build:578` `enterBase:579` `enterMezz:585` `enterPlatform:591` `exit:597` `setSurfaceZone:603` `dispose:604`
 
@@ -137,7 +137,7 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes.js — 7 KB, 105 líneas
+## js/juego/personajes.js — 8 KB, 105 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `mkLeg:64` `mkArm:80`
 
@@ -149,7 +149,7 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 `JOINTS:6` `base:12` `zbase:39` `seg:60` `face:75` `aLegs:88` `aArms:98` `DESIGN:113`
 
-## js/juego/zombis-abom.js — 18 KB, 283 líneas
+## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
 ## js/juego/zombis-motor.js — 13 KB, 234 líneas
 _6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera_
@@ -163,23 +163,23 @@ _se recorre una copia: si el jugador muere a mitad de un ataque, clear() vacía 
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:36`
 
-## js/core/audio.js — 9 KB, 258 líneas
+## js/core/audio.js — 10 KB, 258 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
 
 ## js/juego/estado.js — 3 KB, 59 líneas
 `saveProg:15` `CJ_:20` `overlaps:36` `toward:37` `respawnAt:42` `respawn:57`
 
-## js/core/entrada.js — 4 KB, 79 líneas
-`GAMEKEYS:6` `readInput:57`
+## js/core/entrada.js — 5 KB, 94 líneas
+`GAMEKEYS:6` `doUse:57` `readInput:60`
 
 ## js/juego/avisos.js — 2 KB, 53 líneas
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 25 KB, 631 líneas
+## js/juego/combate.js — 31 KB, 759 líneas
 _proyectiles propios y enemigos_
-`HAB:6` `pointInBox:40` `rayHit:47` `aimDir:81` `castDart:102` `castPulse:116` `castDog:130` `castLink:138` `trySkill:155` `hurt:157` `addXP:175` `CC_:186` `spawnEnemy:187` `groundYAt:188` `eOverlap:195` `moveEnemy:202` `hitEnemy:211` `bloaterBurst:230` `killEnemy:236` `wander:261` `bossSummon:273` `triggerBossAttack:283` `separateEnemies:325` `updEnemy:343` `updLights:424` `ss:457` `mixField:458` `updZone:469` `lvSprite:482` `lvColor:502` `HBMAT:503` `spawnZombieAt:505` `spawnMob:542` `removeEnemy:559` `updCamps:560` `updCombat:580`
+`HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:48` `pointInBox:59` `rayHit:66` `aimDir:100` `castDart:121` `castPulse:135` `castDog:149` `castLink:157` `trySkill:174` `hurt:176` `addXP:194` `CC_:205` `DG_:206` `THREAT:207` `threatDanger:208` `campAlert:211` `patrolEnemy:216` `updateCampGroups:227` `campTarget:234` `directorBudget:243` `spawnEnemy:255` `groundYAt:256` `eOverlap:263` `moveEnemy:270` `hitEnemy:279` `bloaterBurst:301` `killEnemy:307` `wander:333` `bossSummon:345` `triggerBossAttack:355` `separateEnemies:397` `updEnemy:415` `updLights:518` `ss:551` `mixField:552` `updZone:563` `lvSprite:576` `lvColor:596` `HBMAT:597` `tacticRole:599` `tacticalTarget:607` `spawnZombieAt:620` `spawnMob:659` `removeEnemy:676` `updCamps:677` `updCombat:707`
 
 ## js/core/fisica.js — 12 KB, 312 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -193,9 +193,9 @@ _perro_
 _retrato pixelado_
 `MMG:27` `mmNear:28` `drawMM:50` `REFIMG:110` `MAPLBL:113` `bmScale:121` `bmX:122` `drawBigMap:123` `toggleBigMap:210` `enemyNear:275` `wT:285` `wS:286` `hud:288` `togglePanel:351` `syncAudioUI:367` `openProf:444` `lockPtr:453` `startGame:454`
 
-## js/core/escenas.js — 20 KB, 583 líneas
+## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/bucle.js — 3 KB, 104 líneas
+## js/core/bucle.js — 4 KB, 108 líneas
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:72`

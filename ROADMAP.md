@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** probar en PC (`http://127.0.0.1:3000`) el movimiento en puertas/rampas, el zoom con rueda y suavizado de cámara, el panel de sonido/destrabe (`T`) y el nuevo audio ambiental en superficie, interiores y Refugio PM-01; luego decidir si seguir con mecánicas de exploración (botín/filtro) o integración de modelos `.vox`/3D externos.
+> **Siguiente paso exacto:** dejar Plaza de Maipú con el estilo visual objetivo (luz nocturna con contraste, piso mojado, niebla, focos y kit de piezas para fachadas), comparando con `npm run shot` / `npm run recorrido`. Orden acordado: 1) limpieza ✔ · 2) visual Plaza · 3) ciclo de juego (Fase C) · 4) personajes/mobs `.vox` · 5) hordas y más.
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
@@ -80,12 +80,6 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
 
-### 2026-12-11 · Codex (3) — Fase 1 del Director de Amenaza y densidad de mobs
-Hecho: añadido el Director de Amenaza en js/juego/combate.js y sus perillas en js/config.js. El presupuesto global de IA sube a 72; los focos cercanos se activan dentro de 145 m, se liberan fuera de 220 m y los grupos escalan por peligro, Templo y cercanía al jugador. Los respawns también se ajustan por peligro y los jefes comparten el nuevo presupuesto. Añadida la prueba director en tests/regresion.js y expuesto THREAT en window.__cv para balancear la siguiente fase.
-Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles) · Director probado con 3 focos activos, 23 enemigos iniciales y presupuesto 72.
-No probado: rendimiento en tu PC ni sensación de dificultad con el mando físico.
-Siguiente paso exacto: probar en PC los alrededores de Plaza de Maipú, Hospital y Templo; confirmar si la densidad se siente desafiante sin saturar, y después implementar Fase 2: percepción por visión, paredes y ruido.
-
 ### 2026-12-11 · Codex (4) — Fase 2 de percepción: visión, memoria y ruido
 Hecho: los mobs ya no detectan automáticamente al jugador por distancia. Se añadió línea de visión con obstáculos y campo visual, memoria de última posición, estados de persecución/investigación/regreso, y una cola de ruidos para disparos, pulso y perro. Los grupos alertados comparten la última posición del jugador; los screamers propagan alerta y los enemigos investigan el lugar del ruido antes de volver a vagar. Las distancias de visión y FOV quedan configurables en js/config.js.
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
@@ -103,6 +97,13 @@ Hecho: los arquetipos existentes ahora tienen roles diferenciados: runners flanq
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye tacticas, grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
 No probado: balance real de daño, presión y rutas en tu PC; los roles se validaron por asignación y ejecución automática.
 Siguiente paso exacto: probar combinaciones de roles en Hospital y Templo; después implementar eventos de horda y ataques coordinados con telegráficos claros.
+
+### 2026-12-11 · Claude (1) — Limpieza: recorrido por todos los hitos
+Hecho: nuevo `npm run recorrido` (tests/recorrido.js) que pasa por los 17 hitos de MAIPU_DATA, saca una foto frente a cada puerta en tests/out/recorrido/, revisa errores de consola y si hay colisiones en la línea de acceso. tests/shot.js y tests/interior.js ahora usan GPU (igual que regresion.js): con dibujo por software salían colores más oscuros que los reales y un cuadro negro falso abajo a la derecha (no es bug del juego; con GPU no aparece). Borrado js/core/tactil.js (controles de celular huérfanos: no se cargaba desde A.2). MAPA regenerado.
+Verificado: npm test ✔ (todas) · npm run recorrido: 0 errores de consola, 16/17 accesos despejados.
+Hallazgos sin corregir (los datos de puertas de MAIPU_DATA.landmarks hoy no los usa ningún código, solo el manifiesto): (1) Estadio: la puerta "Acceso Sur" (571,−380) tiene la línea de acceso tapada; el campamento real "Acceso Sur del Estadio" está en (490,−342). (2) Bomberos: la puerta está en el borde oriente (x=404) con face "e", al revés que el resto de los hitos (face = hacia donde miras al entrar). No hay convención escrita de `face`: definirla y corregir antes de B.3 (señalética).
+No probado: en tu PC. La escotilla del Refugio PM-01 se ve como una caja negra lisa (pendiente para el paso visual).
+Siguiente paso exacto: paso 2 del plan acordado con Matías: dejar Plaza de Maipú con el estilo objetivo (luz nocturna con contraste, piso mojado, niebla, focos y un kit de piezas para fachadas: balcones, aires acondicionados, rejas, cables, letreros, daño), usando `npm run shot` y `npm run recorrido` para comparar antes/después.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
 (async () => {
   const out = path.join(__dirname, 'out'); fs.mkdirSync(out, { recursive: true });
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); // GPU: sin ella salen colores falsos y un cuadro negro en la esquina
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const logs = []; p.on('pageerror', e => logs.push('ERR ' + e.message));
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));

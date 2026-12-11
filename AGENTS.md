@@ -30,6 +30,7 @@ Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones
 - `npm start` abre el servidor en http://127.0.0.1:3000 (usa 127.0.0.1: en "localhost" puede quedar una versión vieja guardada en caché).
 - `npm run check`: solo sintaxis (rápido; úsalo en cada cambio pequeño).
 - `npm test`: sintaxis + `tests/regresion.js` (abrir por archivo, exploración, campaña hasta la estación 2 y HUD con jefes). Levanta su propio servidor. **Mira las fotos** de `tests/out/regresion/` solo cuando el cambio sea visual.
+- `npm run recorrido`: foto frente a cada uno de los 17 hitos (tests/out/recorrido/), errores de consola y accesos tapados. Útil tras cambios de mapa o visuales.
 - Si cambias algo que esas pruebas no cubren, agrega una prueba nueva en `tests/regresion.js` (una función por prueba en `PRUEBAS`).
 - Sé honesto: di qué probaste y qué no.
 
