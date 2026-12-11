@@ -12,7 +12,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   };
   const _isHttp=typeof location!=="undefined"&&location.protocol!=="file:";
   const TEX_FILE={
-    tile:"img/tex/baldosa-metro.jpg",mosaic:"img/tex/metro-mosaico.jpg",concrete:"img/tex/hormigon.jpg",
+    tile:"img/tex/baldosa-metro.jpg",tileRough:"img/tex/baldosa-metro-rough.webp",mosaic:"img/tex/metro-mosaico.jpg",concrete:"img/tex/hormigon.jpg",
     wood:"img/tex/madera-refugio.jpg",fabric:"img/tex/tela-refugio.jpg"
   };
   function tex(kind){
@@ -117,11 +117,11 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;
     t.minFilter=THREE.LinearMipmapLinearFilter;t.anisotropy=4;t.needsUpdate=true;
     const po=typeof PBR_METRO_OPTS!=="undefined"?PBR_METRO_OPTS[kind]:null;
-    const pbr=po&&typeof derivePBR==="function"?derivePBR(c,Object.assign({size:128},po)):null;
+    const pbr=po&&typeof derivePBR==="function"?derivePBR(c,Object.assign({size:512},po)):null;
     if(pbr)M.set("p:"+kind,pbr);
     if(_isHttp&&TEX_FILE[kind]){
       const im=new Image();
-      im.onload=()=>{t.image=im;t.needsUpdate=true;if(pbr)derivePBR(im,Object.assign({size:256},po),pbr);};
+      im.onload=()=>{t.image=im;t.needsUpdate=true;if(pbr)derivePBR(im,Object.assign({size:512},po),pbr);if(kind==="tile"&&pbr&&TEX_FILE.tileRough){const rm=new Image();rm.onload=()=>{pbr.roughnessMap.image=rm;pbr.roughnessMap.needsUpdate=true;};rm.src=TEX_FILE.tileRough;}};
       im.onerror=()=>{};im.src=TEX_FILE[kind];
     }
     M.set(k,t);return t;

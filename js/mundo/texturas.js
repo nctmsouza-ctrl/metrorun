@@ -238,7 +238,7 @@ function loadImgTex(url,target,onLoad){
 const PBR_ASPH=mkPBRPair(TX_ASPH,{size:256,strength:2.6,roMin:0.52,roMax:0.86,invertRough:true,puddles:0.46,seed:41});
 const PBR_CONC=mkPBRPair(TX_CONC,{size:256,strength:2.8,roMin:0.74,roMax:0.95,invertRough:true,seed:19});
 const PBR_PAVE=mkPBRPair(TX_PAVE,{size:256,strength:3.2,roMin:0.34,roMax:0.88,invertRough:true,puddles:0.28,seed:73});
-const PBR_TILE=mkPBRPair(TX_TILE,{size:256,strength:3.4,roMin:0.54,roMax:0.84,invertRough:true,seed:29});
+const PBR_TILE=mkPBRPair(TX_TILE,{size:512,strength:3.4,roMin:0.54,roMax:0.84,invertRough:true,seed:29});
 const TX_BARK=smoothT(new THREE.CanvasTexture(TX_CONC.image));
 const PBR_BARK=mkPBRPair(TX_BARK,{size:256,strength:3.8,roMin:0.84,roMax:0.98,invertRough:true,seed:53});
 const PBR_METRO_OPTS={
@@ -249,10 +249,11 @@ const PBR_METRO_OPTS={
   fabric:{strength:2.2,roMin:0.84,roMax:0.98},
   metal:{strength:1.6,roMin:0.28,roMax:0.62}
 };
-loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>derivePBR(im,PBR_ASPH.opts,PBR_ASPH));
-loadImgTex("img/tex/hormigon.jpg",TX_CONC,(_,im)=>derivePBR(im,PBR_CONC.opts,PBR_CONC));
-loadImgTex("img/tex/plaza-pavimento.jpg",TX_PAVE,(_,im)=>derivePBR(im,PBR_PAVE.opts,PBR_PAVE));
-loadImgTex("img/tex/corteza.jpg",TX_BARK,(_,im)=>derivePBR(im,PBR_BARK.opts,PBR_BARK));
+loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>derivePBR(im,Object.assign({},PBR_ASPH.opts,{size:512}),PBR_ASPH));
+loadImgTex("img/tex/asfalto-rough.webp",PBR_ASPH.roughnessMap,(t,im)=>{t.image=im;t.needsUpdate=true;});
+loadImgTex("img/tex/hormigon.jpg",TX_CONC,(_,im)=>derivePBR(im,Object.assign({},PBR_CONC.opts,{size:512}),PBR_CONC));
+loadImgTex("img/tex/plaza-pavimento.jpg",TX_PAVE,(_,im)=>derivePBR(im,Object.assign({},PBR_PAVE.opts,{size:512}),PBR_PAVE));
+loadImgTex("img/tex/corteza.jpg",TX_BARK,(_,im)=>derivePBR(im,Object.assign({},PBR_BARK.opts,{size:512}),PBR_BARK));
 const TX_LEAF=(()=>{
   // fallback procedural con alfa transparente (racimo real de hojas, nunca un cuadrado verde)
   const S=256,c=mkCanvas(S,S),x=c.getContext("2d");
