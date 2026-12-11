@@ -37,6 +37,25 @@ nova.visible=false;
 scene.add(nova);
 let novaT=0;
 const _d=new THREE.Vector3();
+const NOISES=[];
+function emitNoise(x,z,r,type){
+  NOISES.push({x,z,r,life:type==="shot"?1.8:1.1,type:type||"world"});
+  if(NOISES.length>28)NOISES.shift();
+}
+function updateNoises(dt){
+  for(let i=NOISES.length-1;i>=0;i--){NOISES[i].life-=dt;if(NOISES[i].life<=0)NOISES.splice(i,1);}
+}
+function enemyCanSee(e,d){
+  const max=e.vision||24;
+  if(d>max)return false;
+  const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
+  const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
+  if(dot/d<Math.cos(e.fov||1.75))return false;
+  const ox=e.x,oy=e.y+e.h*.68,oz=e.z,tx=st.x,ty=st.y+1.0,tz=st.z;
+  const dx=tx-ox,dy=ty-oy,dz=tz-oz,L=Math.hypot(dx,dy,dz)||1;
+  const q=qBoxes(Math.min(ox,tx)-.2,Math.max(ox,tx)+.2,Math.min(oz,tz)-.2,Math.max(oz,tz)+.2);
+  return rayHit(q,ox,oy,oz,dx/L,dy/L,dz/L,.25,Math.max(.3,L-.25))>=L-.65;
+}
 function pointInBox(x,y,z,pad){
   for(const b of qBoxes(x-pad-0.01,x+pad+0.01,z-pad-0.01,z+pad+0.01)){
     if(x>b.x0-pad&&x<b.x1+pad&&y>b.y0-pad&&y<b.y1+pad&&z>b.z0-pad&&z<b.z1+pad)return b;
@@ -111,14 +130,14 @@ function castDart(){
   s.m.lookAt(s.m.position.x+d[0],s.m.position.y+d[1],s.m.position.z+d[2]);s.m.visible=true;
   s.m.material.color.setHex(weapon?.powered?0xffc76f:0x7fe9ff);
   if(weapon)st.cd[0]=weapon.rate;
-  st.aimT=0.35;st.face=Math.atan2(-d[0],-d[2]);sfx("shoot");return true;
+  st.aimT=0.35;st.face=Math.atan2(-d[0],-d[2]);sfx("shoot");emitNoise(ox,oz,38,"shot");return true;
 }
 function castPulse(){
   novaT=0.32;
   nova.visible=true;
   nova.position.set(st.x,st.y+0.15,st.z);
   puff(st.x,st.y+0.3,st.z,18,0x22e8ff,7,2);
-  sfx("pulse");
+  sfx("pulse");emitNoise(st.x,st.z,48,"pulse");
   st.shake=Math.max(st.shake,0.15);
   for(const e of enemies.slice()){
     if(Math.hypot(e.x-st.x,e.z-st.z)<HAB.pulso.radio&&Math.abs(e.y-st.y)<4){
@@ -134,7 +153,7 @@ for(const e of enemies){
   best=e;
   }
 }
-  if(!best){toast("SIN OBJETIVO","#ff8a1f");return false;}charge={e:best,ph:0,t:0};sfx("dog");return true;}
+  if(!best){toast("SIN OBJETIVO","#ff8a1f");return false;}charge={e:best,ph:0,t:0};emitNoise(st.x,st.z,24,"dog");sfx("dog");return true;}
 function castLink(){
   camera.getWorldDirection(_d);let dx=_d.x,dz=_d.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
   st.vx=dx*26;
@@ -242,7 +261,10 @@ function hitEnemy(e,dmg,kx,kz,kb,stun){
   // aggro de manada dentro del mismo campamento
   if(e.camp){
     for(const o of enemies){
-      if(o.camp===e.camp&&Math.hypot(o.x-e.x,o.z-e.z)<32)o.prov=Math.max(o.prov,8);
+      if(o.camp===e.camp&&Math.hypot(o.x-e.x,o.z-e.z)<32){
+        o.prov=Math.max(o.prov,8);o.alert=Math.max(o.alert||0,3.2);
+        o.lastX=st.x;o.lastZ=st.z;
+      }
     }
   }
   const l=Math.hypot(kx,kz)||1,res=e.kbRes||1;
@@ -375,7 +397,19 @@ function updEnemy(e,dt){
   if(e.owner&&!enemies.includes(e.owner)&&d>48){removeEnemy(e);return;}
   if(hd>e.leash)e.ret=true;
   else if(e.ret&&hd<6){e.ret=false;e.hp=Math.min(e.max,e.hp+e.max*0.35);}
-  const agg=!e.ret&&!safe&&(d<e.aggro||e.prov>0);
+  let seen=!safe&&enemyCanSee(e,d);
+  if(seen){
+    e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);
+  }else{
+    for(const n of NOISES){
+      const nd=Math.hypot(n.x-e.x,n.z-e.z);
+      if(nd<=n.r){e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,n.type==="shot"?3.8:2.4);e.prov=Math.max(e.prov,2.4);break;}
+    }
+  }
+  const tx=seen?st.x:e.lastX,tz=seen?st.z:e.lastZ,tdx=tx-e.x,tdz=tz-e.z,td=Math.max(.001,Math.hypot(tdx,tdz));
+  const known=!e.ret&&!safe&&(e.prov>0||e.alert>0);
+  const agg=known;
+  e.state=seen?"chase":known?"investigate":e.ret?"return":"wander";
   if(agg&&e.isBoss&&!e.announced&&d<38){
     e.announced=true;
     toast(e.name+(e.abom&&e.abom.aviso?" · "+e.abom.aviso:""),"#ff6a4a");
@@ -387,26 +421,26 @@ function updEnemy(e,dt){
     if(agg){
       const meleeR=e.r+0.88;
       if(e.variant==="spitter"){
-        const rad=d>14?1:d<8.5?-0.7:0;
-        mx=dx/d*rad*e.speed;mz=dz/d*rad*e.speed;
-        if(d<22&&e.spCd<=0&&typeof ZA!=="undefined"){
+        const rad=td>14?1:td<8.5?-0.7:0;
+        mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
+        if(seen&&d<22&&e.spCd<=0&&typeof ZA!=="undefined"){
           e.spCd=rr(3.4,4.8);
           zAttack(e);
           ZA.lob(e,st.x+st.vx*0.3,st.z+st.vz*0.3,{col:0x88ff3a,dmg:5+e.lvl*0.9,r:1.5,charco:5});
         }
       }else{
-        if(d>meleeR*0.85){mx=dx/d*e.speed;mz=dz/d*e.speed;}
-        if(e.variant==="screamer"&&d<14&&e.spCd<=0&&typeof ZA!=="undefined"){
+        if(td>meleeR*0.85){mx=tdx/td*e.speed;mz=tdz/td*e.speed;}
+        if(e.variant==="screamer"&&seen&&d<14&&e.spCd<=0&&typeof ZA!=="undefined"){
           e.spCd=rr(5.4,7.0);
           zAttack(e);
           ZA.onda(e.x,e.z,{max:11,v:9.5,dmg:4+e.lvl*0.8,col:0xc66eff});
-          for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26)o.prov=Math.max(o.prov,9);
+          for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26){o.prov=Math.max(o.prov,9);o.alert=Math.max(o.alert||0,4);o.lastX=st.x;o.lastZ=st.z;}
         }
-        if(e.isBoss&&d<24&&e.spCd<=0){
+        if(e.isBoss&&seen&&d<24&&e.spCd<=0){
           if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+rr(0,1.4);
         }
       }
-      if(d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
+      if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
         const mdmg=(CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl*(e.isBoss?1.45:1);
         zAttack(e);
         hurt(mdmg);
@@ -425,7 +459,7 @@ function updEnemy(e,dt){
     moveEnemy(e,dt);
     e.g.position.set(e.x,e.y+(e.air||0),e.z);
     const mv=Math.hypot(mx,mz);
-    const fx=agg||mv<0.2?Math.atan2(-dx,-dz):Math.atan2(-mx,-mz);
+    const fx=agg?Math.atan2(-tdx,-tdz):mv<0.2?e.g.rotation.y:Math.atan2(-mx,-mz);
     e.g.rotation.y=fx;
     if(e.zm)zAnimate(e,dt,mv);
   }else if(e.zm){
@@ -561,7 +595,9 @@ function spawnZombieAt(variant,x,z,opts){
     speed:info.speed*(isBoss?1:rr(0.92,1.08)),
     kbRes:isBoss?0.18:(info.gait==="heavy"?0.45:1),
     cool:rr(0.4,1.2),spCd:rr(1.5,3.2),atkIdx:0,
-    kx:0,kz:0,stun:0,flash:0,ph:Math.random()*6,vx:0,vz:0
+    kx:0,kz:0,stun:0,flash:0,ph:Math.random()*6,vx:0,vz:0,
+    vision:isBoss?(DG_.visionBoss||42):(variant==="screamer"?(DG_.visionScreamer||34):(DG_.visionNormal||24)),fov:isBoss?(DG_.fovBoss||2.4):(DG_.fovNormal||1.75),
+    alert:0,lastX:x,lastZ:z,state:"idle"
   };
   enemies.push(e);
   return e;
@@ -621,6 +657,7 @@ function updCombat(dt){updCorpses(dt);
   // aparición, zombis, abominaciones y ataques telegráficos solo en escenas con combate activo
   const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
   if(combatOn){
+    updateNoises(dt);
     updCamps(dt);
     _eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
     for(let i=0;i<_eb.length;i++)updEnemy(_eb[i],dt);

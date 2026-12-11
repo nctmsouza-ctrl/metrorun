@@ -198,6 +198,21 @@ const PRUEBAS = {
       errores: errs
     }, r);
   },
+  // percepción: el motor publica ruido y visión para los estados de investigación
+  async percepcion(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const P = __cv.perception;
+      P.NOISES.length = 0;
+      P.emitNoise(__cv.st.x, __cv.st.z, 40, 'shot');
+      const n = P.NOISES[P.NOISES.length - 1];
+      const vision = typeof P.enemyCanSee === 'function';
+      return { noise: !!n && n.type === 'shot' && n.r === 40 && n.life > 0, vision, queue: P.NOISES.length };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.noise && r.vision && r.queue === 1, errores: errs }, r);
+  },
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);

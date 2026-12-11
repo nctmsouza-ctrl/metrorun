@@ -112,7 +112,12 @@ const CONFIG = {
       maxExtraCampamento: 8,
       densidadPorPeligro: [0.55, 0.72, 0.9, 1.08, 1.28, 1.5],
       respawnPorPeligro: [1.15, 1.05, 0.96, 0.86, 0.76, 0.66],
-      intervaloDirector: 0.8
+      intervaloDirector: 0.8,
+      visionNormal: 24,
+      visionScreamer: 34,
+      visionBoss: 42,
+      fovNormal: 1.75,
+      fovBoss: 2.4
     }
   },
 
