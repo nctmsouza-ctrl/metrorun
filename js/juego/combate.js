@@ -184,6 +184,32 @@ function addXP(n){prog.xp+=n;let up=false;while(prog.xp>=need(prog.lvl)){prog.xp
   saveProg();}
 /* ---- enemigos: zombis Vóxel HD y abominaciones en campamentos MMORPG ---- */
 const CC_=CONFIG.campamentos||{};
+const DG_=CC_.director||{};
+const THREAT={danger:0,active:0,target:0,nearby:0,pressure:0,pulse:0,lastZone:null};
+function threatDanger(x,z){
+  try{return clamp(Math.round(MAIPU_MAP.dangerAt(x,z)),0,5);}catch(e){return 1;}
+}
+function campTarget(c,d){
+  const danger=threatDanger(c.x,c.z),table=DG_.densidadPorPeligro||[];
+  let mult=table[danger]==null?1:table[danger];
+  mult*=DG_.multiplicadorCampamento||1;
+  if(c.temple)mult*=1.12;
+  if(d<42)mult*=1.08;
+  const base=c.baseCount||c.count||6;
+  return Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
+}
+function directorBudget(){
+  const max=DG_.maxActivos||CC_.maxActivos||44;
+  THREAT.active=enemies.length;
+  THREAT.target=0;THREAT.nearby=0;
+  for(const c of CAMPS){
+    if(c.active){THREAT.target+=c.targetCount||c.count;THREAT.nearby++;}
+  }
+  const playerDanger=threatDanger(st.x,st.z);
+  THREAT.danger=playerDanger;
+  THREAT.pressure=clamp((THREAT.target/max)+(playerDanger*0.045),0,1.5);
+  return max;
+}
 function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"walker",x,z,{lvl:lvl||1});}
 function groundYAt(x,z){
   let y=0;
@@ -241,8 +267,9 @@ function killEnemy(e){
   if(e.variant==="bloater")bloaterBurst(e,0x8aff3a,3.4,10+e.lvl*1.1);
   else if(e.abom&&e.abom.revienta)bloaterBurst(e,0x5dff4a,5.4,16+e.lvl*1.3);
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
+    const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);
-    e.camp.slots[e.slot]={t:rt+Math.random()*12};
+    e.camp.slots[e.slot]={t:rt*scale+Math.random()*12};
   }
   puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
   const base=(CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1);
@@ -274,7 +301,7 @@ function bossSummon(e,variant,n){
   let aliveSum=0;
   for(const o of enemies)if(o.owner===e)aliveSum++;
   const maxSum=4;
-  for(let i=0;i<n&&aliveSum<maxSum&&enemies.length<(CC_.maxActivos||44)+6;i++){
+  for(let i=0;i<n&&aliveSum<maxSum&&enemies.length<directorBudget()+6;i++){
     const a=rr(0,6.283),r=rr(2.5,5.5),sx=e.x+Math.cos(a)*r,sz=e.z+Math.sin(a)*r;
     const m=spawnZombieAt(variant,sx,sz,{lvl:Math.max(1,e.lvl-2),camp:e.camp,slot:-1,owner:e});
     if(m){m.prov=12;aliveSum++;}
@@ -541,7 +568,7 @@ function spawnZombieAt(variant,x,z,opts){
 }
 function spawnMob(c,slot){
   const isBossSlot=(slot===0&&!!c.boss);
-  if(!isBossSlot&&enemies.length>=(CC_.maxActivos||44))return;
+  if(!isBossSlot&&enemies.length>=directorBudget())return;
   const variant=isBossSlot?c.boss:c.pool[(slot+((Math.random()*c.pool.length)|0))%c.pool.length];
   for(let k=0;k<18;k++){
     const a=rr(0,6.283),r=isBossSlot?rr(0,Math.min(4.5,c.radius*0.35)+k*0.6):rr(1.5,c.radius+k*0.4);
@@ -558,23 +585,32 @@ function spawnMob(c,slot){
 }
 function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);scene.remove(e.g);if(e.hb)scene.remove(e.hb,e.hf,e.lb);}
 function updCamps(dt){
-  const rOn=CC_.radioActivar||118,rOff=CC_.radioDormir||175;
+  const rOn=DG_.radioActivar||CC_.radioActivar||118,rOff=DG_.radioDormir||CC_.radioDormir||175;
+  THREAT.pulse-=dt;
+  const refresh=THREAT.pulse<=0;
+  if(refresh)THREAT.pulse=DG_.intervaloDirector||0.8;
   for(const c of CAMPS){
     const d=Math.hypot(c.x-st.x,c.z-st.z);
     if(!c.active&&d<rOn){
-      c.active=true;c.slots=[];
-      for(let i=0;i<c.count;i++){c.slots[i]=null;spawnMob(c,i);}
+      c.active=true;c.targetCount=campTarget(c,d);c.slots=new Array(c.targetCount).fill(null);
+      for(let i=0;i<c.targetCount;i++){c.slots[i]=null;spawnMob(c,i);}
     }else if(c.active&&d>rOff){
       for(const s of c.slots)if(s&&s.g)removeEnemy(s);
-      c.active=false;c.slots=[];
+      c.active=false;c.slots=[];c.targetCount=c.baseCount||c.count;
     }else if(c.active){
-      for(let i=0;i<c.count;i++){
+      if(refresh){
+        c.targetCount=campTarget(c,d);
+        while(c.slots.length<c.targetCount)c.slots.push(null);
+      }
+      const target=c.targetCount||c.count;
+      for(let i=0;i<target;i++){
         const s=c.slots[i];
         if(!s){if(d>24||i===0)spawnMob(c,i);}
         else if(s.t!==undefined&&(s.t-=dt)<=0&&d>24)spawnMob(c,i);
       }
     }
   }
+  directorBudget();
 }
 let spawnT=0,flashK=0;const flashEl=$("flash");
 function updCombat(dt){updCorpses(dt);

@@ -175,6 +175,29 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.move && r.camera && r.jump && r.skills && r.actions, errores: errs }, r);
   },
+  // Director de amenaza: activa focos cercanos y escala los grupos por peligro
+  async director(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(1000);
+    const r = await p.evaluate(() => {
+      const activos = __cv.CAMPS.filter(c => c.active);
+      const escalado = activos.some(c => c.targetCount > c.baseCount);
+      const objetivo = activos.reduce((n, c) => n + (c.targetCount || 0), 0);
+      return {
+        max: CONFIG.campamentos.director.maxActivos,
+        activos: activos.length,
+        escalado,
+        objetivo,
+        vivos: __cv.enemies.length,
+        pressure: __cv.THREAT.pressure
+      };
+    });
+    await p.close();
+    return Object.assign({
+      ok: !errs.length && r.max >= 60 && r.activos >= 1 && r.escalado && r.objetivo >= r.vivos && r.pressure > 0,
+      errores: errs
+    }, r);
+  },
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);

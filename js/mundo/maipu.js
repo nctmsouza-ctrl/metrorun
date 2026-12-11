@@ -11,6 +11,8 @@ function addCamp(q,x,z,cfg){
     name:o.name||"Foco infectado",
     lvl:o.lvl||1,
     count:o.count||6,
+    baseCount:o.count||6,
+    targetCount:o.count||6,
     pool:o.pool||["walker","runner"],
     boss:o.boss||null,
     bossName:o.bossName||null,

@@ -66,7 +66,7 @@ window.__cv={
   MAIPU_DATA,MAIPU_MAP,
   DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,boxes,
   cam,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
-  BEAMS,MR,
+  BEAMS,MR,THREAT,
   audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
 };
 function frame(now){

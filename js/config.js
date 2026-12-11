@@ -89,7 +89,7 @@ const CONFIG = {
   campamentos: {
     radioActivar: 118,    // m: distancia para despertar un campamento
     radioDormir: 175,     // m: distancia para desactivar y liberar enemigos lejanos
-    maxActivos: 44,       // tope de enemigos simultáneos activos (fluidez en el Templo)
+    maxActivos: 44,       // límite legado por campamentos; el Director usa su propio presupuesto
     respawnNormal: 34,    // s: tiempo de reaparición de zombis comunes
     respawnJefe: 95,      // s: tiempo de reaparición de jefes y abominaciones
     vidaBaseZombi: 32,    // vida base nivel 1 (escala por nivel y tipo en zInfo)
@@ -103,7 +103,17 @@ const CONFIG = {
     leashExtra: 32,       // m extra fuera del campamento antes de regresar
     ataqueJefeCd: 4.4,    // s base entre ataques especiales de abominaciones
     xpBaseZombi: 18,      // XP base al matar un zombi
-    xpMultJefe: 4.5       // multiplicador de XP al derrotar un jefe/abominación
+    xpMultJefe: 4.5,       // multiplicador de XP al derrotar un jefe/abominación
+    director: {
+      maxActivos: 72,       // presupuesto global de enemigos con IA activa
+      radioActivar: 145,    // m: despierta focos cercanos para evitar calles vacías
+      radioDormir: 220,     // m: libera focos lejanos
+      multiplicadorCampamento: 1.34,
+      maxExtraCampamento: 8,
+      densidadPorPeligro: [0.55, 0.72, 0.9, 1.08, 1.28, 1.5],
+      respawnPorPeligro: [1.15, 1.05, 0.96, 0.86, 0.76, 0.66],
+      intervaloDirector: 0.8
+    }
   },
 
   /* ---- Mundo y gráficos ---- */
