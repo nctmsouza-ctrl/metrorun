@@ -5,7 +5,8 @@
 const JN=["bob","hipsX","hipsRX","hipsRZ","hipsRY","spRX","spRZ","chRX","chRY","chRZ","nkRX",
 "hdRX","hdRY","hdRZ","thLX","thLZ","thRX","thRZ","knL","knR","anL","anR","toL","toR","shLX",
 "shLZ","shRX","shRZ","elL","elR","wrL","wrR","hair","hairZ","packX","packZ","kitX","kitZ","coatX","coatZ","antX","antZ"];
-const CJ={},TJ={};JN.forEach(k=>{CJ[k]=0;TJ[k]=0;});let animT=0,hipY=H0;
+function iniciarPose(K){for(const k of JN)K.CJ[k]=K.TJ[k]=0;return K;}
+iniciarPose(CUERPO);
 function cr(a,u){
   const n=12,x=((u%1)+1)%1*n,i=Math.floor(x),t=x-i,p0=a[(i+n-1)%n],p1=a[i],p2=a[(i+1)%n],p3=a[(i+2)%n];
   return 0.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);
@@ -21,8 +22,10 @@ function runLeg(f,hv,w){const u=f/6.2832,sc=clamp(0.6+0.13*hv,0.6,1.55),kK=clamp
     to=lerp(to,0.2*Math.max(0,-s),w);
   }
   return {th,kn,an:fp-(th-kn),to};}
-function poseCharacter(s,hv,dt,inp){
-  const a=clamp(hv/9,0,1.4),t=animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
+// s: estado del jugador · K: cuerpo que se mueve (crearCuerpo); por defecto, los del jugador de este PC
+function poseCharacter(s,hv,dt,inp,K=CUERPO){
+  const {CJ,TJ,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,neck,head,hairG,armL,armR}=K;
+  const a=clamp(hv/9,0,1.4),t=K.animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
   for(const k of JN)TJ[k]=0;
   const crouch=clamp((1-s.sq)*2.6,0,1);
   if(s.flipT>0){
@@ -305,16 +308,16 @@ function poseCharacter(s,hv,dt,inp){
   spine.rotation.set(C.spRX,0,C.spRZ);
   chest.rotation.set(C.chRX,C.chRY,C.chRZ);
   neck.rotation.x=C.nkRX;head.rotation.set(C.hdRX,C.hdRY,C.hdRZ);hairG.rotation.set(C.hair,0,C.hairZ);
-  if(typeof packG!=="undefined")packG.rotation.set(C.packX,0,C.packZ);
-  if(typeof kitM!=="undefined")kitM.rotation.set(C.kitX,0,C.kitZ);
-  if(typeof coatG!=="undefined")coatG.rotation.set(C.coatX,0,C.coatZ);
-  if(typeof antG!=="undefined")antG.rotation.set(C.antX,0,C.antZ);
+  packG.rotation.set(C.packX,0,C.packZ);
+  kitM.rotation.set(C.kitX,0,C.kitZ);
+  coatG.rotation.set(C.coatX,0,C.coatZ);
+  antG.rotation.set(C.antX,0,C.antZ);
   const lh=(th,kn)=>16*V*Math.cos(th)+15*V*Math.cos(th-kn)+4*V;
   const target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
-  hipY+=(target-hipY)*(1-Math.exp(-30*dt));hips.position.y=hipY;
+  K.hipY+=(target-K.hipY)*(1-Math.exp(-30*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
-    s.flipT-=dt;
+    if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
     const pr=1-Math.max(0,s.flipT)/(s.flipDur||0.55);
     if(s.flipAxis===1){
       flipG.rotation.x=0;
@@ -329,8 +332,8 @@ function poseCharacter(s,hv,dt,inp){
 }
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
-const FL={L:{lock:null,w:0},R:{lock:null,w:0}},_fv=new THREE.Vector3(),_fT=new THREE.Vector3();
-function footIK(dt,hv){const s=st,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
+const _fv=new THREE.Vector3(),_fT=new THREE.Vector3();
+function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
   if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;}return;}
   player.updateMatrixWorld(true);hips.updateMatrixWorld(true);
   const L1=16*V,L2=15*V;

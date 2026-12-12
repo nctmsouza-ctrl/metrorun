@@ -56,32 +56,39 @@ function coarse(part){if(_cc.has(part))return _cc.get(part);
   const r={w:W,h:H,d:D,f};_cc.set(part,r);return r;}
 function voxK(part,v,ox,oy,oz){return voxO(coarse(part),v*CK,ox,oy,oz);}
 /* ---- esqueleto del jugador ---- */
-const player=new THREE.Group();scene.add(player);
-const flipG=new THREE.Group();flipG.position.y=0.86;player.add(flipG);
-const rig=new THREE.Group();rig.position.y=-0.86;flipG.add(rig);
-const hips=new THREE.Group();hips.position.y=H0;rig.add(hips);hips.add(voxK(PELVIS,V,0,-3*V,0));
-const kitM=voxO(KIT,V*1.1,0,0,0);kitM.position.set(-8.4*V,-1.5*V,0);hips.add(kitM);
-function mkLeg(sx){const th=new THREE.Group();th.position.set(sx*3.5*V,0,0);hips.add(th);th.add(voxK(THIGH,V,0,-16*V,0));
-  const kn=new THREE.Group();kn.position.y=-16*V;th.add(kn);kn.add(voxK(SHIN,V,0,-15*V,0));
-  const an=new THREE.Group();an.position.y=-15*V;kn.add(an);an.add(voxK(FOOT,V,0,-4*V,-1*V));
-  const to=new THREE.Group();to.position.set(0,-1*V,-5*V);an.add(to);to.add(voxK(TOE,V,0,-3*V,-2*V));return {th,kn,an,to};}
-const legL=mkLeg(-1),legR=mkLeg(1);
-const spine=new THREE.Group();spine.position.y=3*V;hips.add(spine);spine.add(voxK(ABDO,V,0,0,0));
-const coatG=new THREE.Group();coatG.position.set(0,1*V,3.5*V);hips.add(coatG);
-const chest=new THREE.Group();chest.position.y=7*V;spine.add(chest);chest.add(voxK(CHEST,V,0,0,0));
-const packG=new THREE.Group();packG.position.set(0,6*V,6*V);chest.add(packG);
-const basePackM=voxO(PACK,V,0,-5*V,3*V);packG.add(basePackM);
-const packGlow=glow(0x38f4ff,0.44,0.28,0.68);packGlow.position.set(0,-1*V,6.8*V);packG.add(packGlow);
-const antG=new THREE.Group();antG.position.set(5.5*V,5*V,4.2*V);packG.add(antG);
-const neck=new THREE.Group();neck.position.y=11*V;chest.add(neck);neck.add(voxK(NECK,V,0,-0.5*V,0));
-const head=new THREE.Group();head.position.y=3*V;neck.add(head);head.add(voxK(HEAD,V,0,0,0));
-const hairG=new THREE.Group();hairG.position.set(0,10.8*V,5.2*V);head.add(hairG);hairG.add(voxK(HAIR,V,0,-13*V,0));
-const gogGlow=glow(0xffa838,0.62,0.28,0.76);gogGlow.position.set(0,7.6*V,-6.3*V);head.add(gogGlow);
-function mkArm(sx){const sh=new THREE.Group();sh.position.set(sx*8.2*V,8.5*V,0);chest.add(sh);sh.add(voxK(UARM,V,0,-11*V,0));
-  const el=new THREE.Group();el.position.y=-11*V;sh.add(el);el.add(voxK(FARM,V,0,-11*V,0));
-  const wr=new THREE.Group();wr.position.y=-11*V;el.add(wr);wr.add(voxK(HAND,V,0,-6*V,0));return {sh,el,wr};}
-const armL=mkArm(-1),armR=mkArm(1);
-const gunM=voxO(GUN,V,0,-4*V,-2.5*V);armR.wr.add(gunM);
+// arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero.
+// CJ/TJ: ángulos actuales y buscados · FL: pies apoyados · los usa personajes-anim.js (antes de animarlo hay que pasar por iniciarPose)
+function crearCuerpo(){
+  const player=new THREE.Group();
+  const flipG=new THREE.Group();flipG.position.y=0.86;player.add(flipG);
+  const rig=new THREE.Group();rig.position.y=-0.86;flipG.add(rig);
+  const hips=new THREE.Group();hips.position.y=H0;rig.add(hips);hips.add(voxK(PELVIS,V,0,-3*V,0));
+  const kitM=voxO(KIT,V*1.1,0,0,0);kitM.position.set(-8.4*V,-1.5*V,0);hips.add(kitM);
+  function mkLeg(sx){const th=new THREE.Group();th.position.set(sx*3.5*V,0,0);hips.add(th);th.add(voxK(THIGH,V,0,-16*V,0));
+    const kn=new THREE.Group();kn.position.y=-16*V;th.add(kn);kn.add(voxK(SHIN,V,0,-15*V,0));
+    const an=new THREE.Group();an.position.y=-15*V;kn.add(an);an.add(voxK(FOOT,V,0,-4*V,-1*V));
+    const to=new THREE.Group();to.position.set(0,-1*V,-5*V);an.add(to);to.add(voxK(TOE,V,0,-3*V,-2*V));return {th,kn,an,to};}
+  const legL=mkLeg(-1),legR=mkLeg(1);
+  const spine=new THREE.Group();spine.position.y=3*V;hips.add(spine);spine.add(voxK(ABDO,V,0,0,0));
+  const coatG=new THREE.Group();coatG.position.set(0,1*V,3.5*V);hips.add(coatG);
+  const chest=new THREE.Group();chest.position.y=7*V;spine.add(chest);chest.add(voxK(CHEST,V,0,0,0));
+  const packG=new THREE.Group();packG.position.set(0,6*V,6*V);chest.add(packG);
+  const basePackM=voxO(PACK,V,0,-5*V,3*V);packG.add(basePackM);
+  const packGlow=glow(0x38f4ff,0.44,0.28,0.68);packGlow.position.set(0,-1*V,6.8*V);packG.add(packGlow);
+  const antG=new THREE.Group();antG.position.set(5.5*V,5*V,4.2*V);packG.add(antG);
+  const neck=new THREE.Group();neck.position.y=11*V;chest.add(neck);neck.add(voxK(NECK,V,0,-0.5*V,0));
+  const head=new THREE.Group();head.position.y=3*V;neck.add(head);head.add(voxK(HEAD,V,0,0,0));
+  const hairG=new THREE.Group();hairG.position.set(0,10.8*V,5.2*V);head.add(hairG);hairG.add(voxK(HAIR,V,0,-13*V,0));
+  const gogGlow=glow(0xffa838,0.62,0.28,0.76);gogGlow.position.set(0,7.6*V,-6.3*V);head.add(gogGlow);
+  function mkArm(sx){const sh=new THREE.Group();sh.position.set(sx*8.2*V,8.5*V,0);chest.add(sh);sh.add(voxK(UARM,V,0,-11*V,0));
+    const el=new THREE.Group();el.position.y=-11*V;sh.add(el);el.add(voxK(FARM,V,0,-11*V,0));
+    const wr=new THREE.Group();wr.position.y=-11*V;el.add(wr);wr.add(voxK(HAND,V,0,-6*V,0));return {sh,el,wr};}
+  const armL=mkArm(-1),armR=mkArm(1);
+  const gunM=voxO(GUN,V,0,-4*V,-2.5*V);armR.wr.add(gunM);
+  return {player,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,neck,head,hairG,armL,armR,gunM,
+    CJ:{},TJ:{},animT:0,hipY:H0,FL:{L:{lock:null,w:0},R:{lock:null,w:0}}};
+}
+const CUERPO=crearCuerpo(),{player,hips,legL,legR,CJ,TJ,FL}=CUERPO;scene.add(player);
 const pglow=new THREE.PointLight(0x9fe4ff,0.22,9,1.35);pglow.position.set(0,2.1,1.6);player.add(pglow);
 const pfill=new THREE.PointLight(0xffd6f0,0.16,6.5,1.45);pfill.position.set(0,1.75,-1.6);player.add(pfill);
 /* ---- cyber-perro ---- */

@@ -28,7 +28,10 @@ const PRUEBAS = {
     // espera 30 cuadros dibujados tras JUGAR: sin esto, un tirón de arranque (PC cargado) hacía fallar la prueba al azar
     await p.click('#start .go'); await p.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n >= 30 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     const s0 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
-    await p.keyboard.down('KeyW'); await p.waitForTimeout(1200); await p.keyboard.up('KeyW');
+    await p.keyboard.down('KeyW'); await p.waitForTimeout(1200);
+    // la tarjeta de video puede congelar el juego 1 s o más mientras prepara materiales la primera vez: se espera el avance, no el reloj
+    await p.waitForFunction(([x, z]) => Math.hypot(__cv.st.x - x, __cv.st.z - z) > 1, s0, { timeout: 8000 }).catch(() => {});
+    await p.keyboard.up('KeyW');
     const s1 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
     await p.waitForTimeout(400); await p.keyboard.down('Space'); await p.waitForTimeout(120); await p.keyboard.up('Space');
     const salto = await p.evaluate(async () => { let m = 0; const t = performance.now(); while (performance.now() - t < 1000) { m = Math.max(m, __cv.st.y); await new Promise(r => requestAnimationFrame(r)); } return m; }); await p.waitForTimeout(400);

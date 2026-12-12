@@ -32,9 +32,10 @@ function dogPose(dt,hv){
   dTailG.rotation.y=Math.sin(dg.t*(sp<0.6?8:5+sp*0.4))*(sp<0.6?0.6:0.25);
   if(!charge&&dg.grounded&&sp>7&&Math.random()<0.1)puff(dog.position.x,dog.position.y+0.03,dog.position.z,1,0x6a5aa8,0.6,0.7);
 }
-function animate(dt,inp){
-  const s=st,hv=Math.hypot(s.vx,s.vz);animT+=dt;
-  s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;
+// mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
+function animarCuerpo(s,K,dt,inp,pos,propio){
+  const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
+  if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
   if(hv>0.8&&!s.sliding){let om=6.2832*lerp(0.5+0.4*hv,1.15+0.16*hv,clamp((hv-1.5)/2,0,1));
     if(hv>2.6&&s.onGround&&s.flipT<=0&&s.skidT<=0){ // pie de apoyo anclado: la fase avanza según la velocidad real
       const e=0.05,Lt=16*V,Ls2=15*V,fx=ff=>{
@@ -46,13 +47,13 @@ function animate(dt,inp){
       if(d>0.08)om=clamp(hv/d,om*0.8,om*1.35);
       if(s.lastA!==undefined&&useA!==s.lastA&&hv>3){
         const vv=clamp(hv/9,0.3,1);
-        sfx("step",{v:vv,indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
+        if(propio)sfx("step",{v:vv,indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
         puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
         1.1+vv,0.5);
       }
       s.lastA=useA;}
     s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;}
-  if(s.wallTouch&&!s.onGround){
+  if(s.wallTouch&&!s.onGround&&!enRed){ // en red lo hace redPaso
     const tf=Math.atan2(s.wallNx,s.wallNz);
     let d=tf-s.face;
     while(d>Math.PI)d-=6.283;
@@ -66,13 +67,17 @@ function animate(dt,inp){
   s.turnV+=(df/Math.max(dt,0.001)-s.turnV)*Math.min(1,10*dt);
   s.acc+=((hv-s.phv)/Math.max(dt,0.001)-s.acc)*Math.min(1,9*dt);s.phv=hv;
   const tb=s.onGround?clamp(-s.turnV*hv*0.03,-0.5,0.5):0;s.bank+=(tb-s.bank)*Math.min(1,12*dt);}
-  player.position.set(IP.x,IP.y,IP.z);player.rotation.y=s.face;player.scale.set(1,1,1);
+  player.position.set(pos.x,pos.y,pos.z);player.rotation.y=s.face;player.scale.set(1,1,1);
   {const hasIn=Math.hypot(inp.ix,inp.iz)>0.1;
   if(hv>3.2&&s.onGround&&hasIn)s.runT=(s.runT||0)+dt;
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp);footIK(dt,hv);
+  poseCharacter(s,hv,dt,inp,K);footIK(dt,hv,s,K,propio&&FP);
+}
+function animate(dt,inp){
+  const s=st,hv=Math.hypot(s.vx,s.vz);
+  animarCuerpo(s,CUERPO,dt,inp,IP,true);
   if(FP||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
   if(charge&&!paused){const e=charge.e;
