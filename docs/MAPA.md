@@ -159,9 +159,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
-## js/juego/personajes-anim.js — 21 KB, 444 líneas
+## js/juego/personajes-anim.js — 25 KB, 497 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `brazosArma:357` `poseArma:393` `footIK:417`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:426` `manoIzqIK:431` `footIK:470`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_

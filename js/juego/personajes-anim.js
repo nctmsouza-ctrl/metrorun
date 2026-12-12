@@ -461,7 +461,7 @@ function manoIzqIK(K,peso){
     a+=clamp(sx,-0.6,0.6);b+=clamp(sy,-0.6,0.6);e=clamp(e+clamp(sz,-0.6,0.6),0.04,2.5);
   }
   if(!(a===a&&b===b&&e===e)){K.ik=null;return;}
-  a=clamp(a,-1.2,2.9);b=clamp(b,-0.4,1.7);K.ik=[a,b,e];
+  a=clamp(a,-1.2,2.9);b=clamp(b,-0.4,1.7);K.ik=[a,b,e];{const q=_ikFK(S,L,h,w,a,b,e,_ikP);K.ikErr=Math.hypot(_ikT.x-q[0],_ikT.y-q[1],_ikT.z-q[2]);} // qué tan lejos queda la palma del agarre (para las pruebas)
   A.sh.rotation.set(lerp(A.sh.rotation.x,a,peso),0,lerp(A.sh.rotation.z,b,peso));A.el.rotation.x=lerp(A.el.rotation.x,e,peso);
 }
 

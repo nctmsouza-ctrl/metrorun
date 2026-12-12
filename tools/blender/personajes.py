@@ -460,7 +460,7 @@ def veterinario():
     f.toro((0, -0.01, 1.288), 0.07, 0.017, RX(-0.3), (1.0, 1.1, 1.9))                                    # cuello alto vuelto
     for s in (-1, 1): f.caja((s * 0.05, 0.062, 1.262), (0.062, 0.014, 0.07), 0.006, Euler((0.5, s * 0.3, s * 0.55)))   # puntas del cuello
     def ccapa(p, n):
-        c = T2 if p.z > 1.262 else mezcla(T, T2, 0.35)
+        c = T2 if p.z > 1.262 else "#174851"   # esclavina bien más oscura que el abrigo: hombros oscuros, cara clara (pañuelo), cuerpo medio
         d = (p.z - 1.115) - 0.012
         return raya(c, d, 0.0022) if p.z < 1.2 else c                                                       # pespunte del ruedo
     capa = blando("capa", f, ccapa, r_poncho, tris=1000, voxel=0.0048, suav=3, pliegue=pliegues(0.003, 12, 9, 5))
@@ -719,6 +719,13 @@ def manchas(base, S, sem=0.0, dens=0.3, zmax=9.0, zmin=-1.0, esc=17.0):
     return c
 
 
+def brochazo(p, col):
+    """pasada de rodillo clara en diagonal sobre el abrigo oscuro (pecho y espalda): se lee de lejos sin depender del color"""
+    d = abs((p.z - 0.98) - 1.15 * p.x * (1 if p.y > 0 else -1)) + 0.022 * noise.noise(p * 28.0)
+    if d < 0.05 and 0.6 < p.z < 1.26 and noise.noise(Vector((p.x * 30, p.y * 30, p.z * 160))) > -0.4: return mezcla(col, "#e2e0d6", 0.92)
+    return None
+
+
 def grafitera():
     M, M2, D, D2 = "#c2358f", "#9a2670", "#4b4e58", "#34373d"; S = ["#c2358f", "#e2e0d6", "#3aa6a0", "#e0b23a"]
     cabeza("#a87656", "#1e1a22", fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
@@ -728,7 +735,7 @@ def grafitera():
     # abrigo oscuro largo con capucha caída y manchas de pintura
     def ext(f):
         for a0, a1, fa in ((18, 175.5, 1.0), (184.5, 342, 3.0)): f.falda(0.45, 0.9, (0.202, 0.175), (0.156, 0.116), math.radians(a0), math.radians(a1), 0.015, (5, 0.003, 0.03), cy=-0.008, n=40, fase=fa)
-    ab = torso(uso(manchas(manchas(lambda p, n: D2 if p.z < 0.475 else D, S, 3.0, 0.33, zmax=0.86), S, 21.0, 0.3, esc=6.5), rotura("f", (0.14, 0.47), (0.122, 0.57), 0.012, "#15161a"), remiendo("b", 0.07, 0.7, 0.045, 0.04, "#5d6068", -0.2)), 0.156, 0.106, 0.86, capucha=True, extra=ext, tris=4200, sem=8.0, regla=r_abrigo, nombre="abrigo", ruedo=0, busto=0.7)
+    ab = torso(uso(manchas(manchas(lambda p, n: D2 if p.z < 0.475 else D, S, 3.0, 0.33, zmax=0.86), S, 21.0, 0.3, esc=6.5), rotura("f", (0.14, 0.47), (0.122, 0.57), 0.012, "#15161a"), remiendo("b", 0.07, 0.7, 0.045, 0.04, "#5d6068", -0.2), brochazo), 0.156, 0.106, 0.86, capucha=True, extra=ext, tris=4200, sem=8.0, regla=r_abrigo, nombre="abrigo", ruedo=0, busto=0.7)
     mangas(uso(manchas(manchas(D, S, 5.0, 0.38), S, 21.0, 0.3, esc=6.5), remiendo("l", 0.0, 1.04, 0.032, 0.02, "#8d9094", 0.15, hilo=None, mat="plastico")), r=(0.047, 0.047, 0.042), sem=8.0, puno=0.008, hombro=0.041, costura=False)
     ta = arbol([ab])
     cinturon(ta, 0.895, D2, 0.034, METAL2)
@@ -767,9 +774,10 @@ def cantante():
     franja(arbol([pan]), K, 0.4, 0.74)
     # chaqueta corta acolchada (gajos horizontales), cuello, puños y cintura acanalados
     gajo = lambda p: (0.0075 * (abs(math.sin((p.z - 0.9) * 26)) ** 0.6 - 0.5) + 0.0018 * noise.noise(Vector((p.x * 40, p.y * 40, p.z * 12)))) * ss(0.9, 0.93, p.z) * ss(1.27, 1.24, p.z) + 0.0015 * math.sin(math.atan2(p.y, p.x) * 30) * (ss(0.925, 0.9, p.z) + ss(1.25, 1.27, p.z))
-    ch = torso(uso(lambda p, n: F2 if (p.z < 0.915 or p.z > 1.262) else (*hexc(Fc), "nailon"), suciedad((-0.08, 0.11, 0.99), 0.055, "#6a2a52", 0.55, 13.0)), 0.163, 0.112, 0.89, cuello=0.026, tris=3000, plg=gajo, ruedo=0, costuras=False, pecho=0)
+    ch = torso(uso(lambda p, n: F2 if (p.z < 0.915 or p.z > 1.262) else (*hexc(K if p.z > 1.168 else Fc), "nailon"),   # canesú claro: arriba claro, medio rosado, piernas oscuras
+                suciedad((-0.08, 0.11, 0.99), 0.055, "#6a2a52", 0.55, 13.0)), 0.163, 0.112, 0.89, cuello=0.026, tris=3000, plg=gajo, ruedo=0, costuras=False, pecho=0)
     gm = lambda p: (0.0065 * (abs(math.sin((p.z - 0.9) * 26)) ** 0.6 - 0.5) + 0.0018 * noise.noise(Vector((p.x * 40, p.y * 40, p.z * 12)))) * ss(0.775, 0.8, p.z)
-    mangas(uso(lambda p, n: F2 if p.z < 0.782 else (K if (abs(p.x) > AX and 0.006 < abs(p.y) < 0.022 and p.z < 1.19) else (*hexc(Fc), "nailon")), remiendo("r", -0.004, 1.085, 0.036, 0.016, "#8d9094", 0.3, hilo=None, mat="plastico"), remiendo("r", 0.002, 1.08, 0.036, 0.016, "#84878b", -0.45, hilo=None, mat="plastico")), r=(0.052, 0.053, 0.046), hombro=0.046, plg=gm, tris=820, muneca=0.9)
+    mangas(uso(lambda p, n: F2 if p.z < 0.782 else (K if (abs(p.x) > AX and 0.006 < abs(p.y) < 0.022 and p.z < 1.19) else (*hexc(K if p.z > 1.13 else Fc), "nailon")), remiendo("r", -0.004, 1.085, 0.036, 0.016, "#8d9094", 0.3, hilo=None, mat="plastico"), remiendo("r", 0.002, 1.08, 0.036, 0.016, "#84878b", -0.45, hilo=None, mat="plastico")), r=(0.052, 0.053, 0.046), hombro=0.046, plg=gm, tris=820, muneca=0.9)
     tt = arbol([ch])
     duro("cierre", parche(tt, (0, 0, 1.08), (0, 1, 0), 0.014, 0.33, 0.003, n=1, m=10), METAL, r_torso)
     # pelo alto recogido y audífonos grandes
