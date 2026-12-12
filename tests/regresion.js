@@ -394,10 +394,24 @@ const PRUEBAS = {
     const seq = [];
     for (const q of ['alto', 'bajo', 'medio']) {
       await p.selectOption('#qual', q); await p.waitForTimeout(200);
-      seq.push(await p.evaluate(() => localStorage.getItem('cv_qual')));
+      seq.push(await p.evaluate(() => localStorage.getItem('cv_calidad')));
     }
     await p.keyboard.press('KeyT'); await p.close();
     return { ok: !errs.length && seq.join(',') === 'alto,bajo,medio', seq, errores: errs };
+  },
+  // resolución: parte con los puntos reales de la ventana y en calidad alta, sigue a la ventana, respeta el tope y recuerda lo elegido en el panel
+  async resolucion(b) {
+    const { p, errs } = await abrir(b);
+    const ver = () => p.evaluate(() => __cv.renderer.domElement.width + 'x' + __cv.renderer.domElement.height);
+    const r = { calidad: await p.evaluate(() => QUAL) };
+    for (const [w, h] of [[2560, 1440], [1920, 1080], [3840, 2160]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300); r['v' + h] = await ver(); }
+    await p.setViewportSize({ width: 2560, height: 1440 });
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    await p.keyboard.press('KeyT'); await p.selectOption('#res', '1080'); await p.waitForTimeout(200); r.elegida = await ver();
+    await p.reload(); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await p.waitForTimeout(300);
+    r.recordada = await ver() + ' ' + await p.evaluate(() => document.getElementById('res').value);
+    await p.close();
+    return { ok: !errs.length && r.calidad === 'alto' && r.v1440 === '2560x1440' && r.v1080 === '1920x1080' && r.v2160 === '2560x1440' && r.elegida === '1920x1080' && r.recordada === '1920x1080 1080', ...r, errores: errs };
   },
   // manifiesto de Plaza de Maipú: zonas, recintos icónicos, puertas, botín alineado con mochila e interiores
   async manifiestoMaipu(b) {

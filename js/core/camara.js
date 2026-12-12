@@ -338,7 +338,8 @@ function updAmbient(dt){tAmb+=dt;
 updUse();
   const gust=0.72+0.28*Math.sin(tAmb*0.42);
   const wx=0.22*gust,wz=0.11*gust;
-  if(rain.visible){const nRain=typeof activeRainCount==="function"?Math.min(RAIN,activeRainCount()):RAIN;
+  if(rain.visible){rain.material.opacity=0.26*clamp(RH/720,1,1.8); // la gota mide siempre 1 punto de ancho: en 2K es más fina y hay que aclararla
+    const nRain=typeof activeRainCount==="function"?Math.min(RAIN,activeRainCount()):RAIN;
     for(let i=0;i<nRain;i++){const r=rainSeed[i],sp=r[3]||1;r[1]-=30*sp*dt;if(r[1]<0)r[1]+=30;
     const x=st.x+r[0],z=st.z+r[2],y=r[1];
     const o=i*6,len=0.75*sp;

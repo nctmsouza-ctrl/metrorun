@@ -9,7 +9,7 @@ const PV="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
 let rtS,rtA1,rtA2,rtB1,rtB2,rtC;
 const matBright=new THREE.ShaderMaterial({
-  uniforms:{t:{value:null},thr:{value:0.74}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform float thr;varying vec2 vUv;void main(){vec3 c=texture2D(t,vUv).rgb;float l=max(max(c.r,c.g),c.b);float k=smoothstep(thr,thr+0.36,l);gl_FragColor=vec4(c*k,1.);}"
+  uniforms:{t:{value:null},thr:{value:0.74},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform float thr;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=(texture2D(t,vUv+d).rgb+texture2D(t,vUv-d).rgb+texture2D(t,vUv+vec2(d.x,-d.y)).rgb+texture2D(t,vUv+vec2(-d.x,d.y)).rgb)*.25;float l=max(max(c.r,c.g),c.b);float k=smoothstep(thr,thr+0.36,l);gl_FragColor=vec4(c*k,1.);}"
 });
 const matBlur=new THREE.ShaderMaterial({
   uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 a=texture2D(t,vUv).rgb*.227;a+=(texture2D(t,vUv+d*1.38).rgb+texture2D(t,vUv-d*1.38).rgb)*.316;a+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.07;gl_FragColor=vec4(a,1.);}"
@@ -58,13 +58,13 @@ void main(){
     float l2=lm(c2);
     vec3 edgeC=(l2<lo||l2>hi)?c1:c2;
     vec3 blurC=0.25*(cN+cS+cE+cW);
-    outC=mix(edgeC,blurC,sub*0.48);
+    outC=mix(edgeC,blurC,sub*0.3); // a resolución nativa basta poco: más que esto borra el detalle fino
   }
   outC+=(hh(floor(vUv*res)+fract(time))-.5)*0.024;
   gl_FragColor=vec4(outC,1.);}`});
 let QUAL=(function(){
   try{
-    const v=localStorage.getItem("cv_qual");
+    const v=localStorage.getItem("cv_calidad");
     if(v&&CONFIG.mundo.calidades?.[v])return v;
   }catch(e){}return CONFIG.mundo.calidad||"medio";
 })();
@@ -72,7 +72,6 @@ function qCfg(){return CONFIG.mundo.calidades?.[QUAL]||CONFIG.mundo.calidades.me
 function activeDetailRadius(){return qCfg().radioDetalle;}
 function activeRainCount(){return qCfg().lluvia||CONFIG.mundo.gotasLluvia;}
 function setQuality(lvl){if(!CONFIG.mundo.calidades?.[lvl])lvl="medio";QUAL=lvl;
-  try{localStorage.setItem("cv_qual",lvl);}catch(e){}
   const q=qCfg();renderer.shadowMap.enabled=!!q.sombras;sunL.castShadow=!!q.sombras;
   if(q.sombras&&sunL.shadow.mapSize.x!==q.mapaSombras){
     sunL.shadow.mapSize.set(q.mapaSombras,q.mapaSombras);
@@ -81,6 +80,9 @@ function setQuality(lvl){if(!CONFIG.mundo.calidades?.[lvl])lvl="medio";QUAL=lvl;
     sunL.shadow.camera.updateProjectionMatrix();
   }
   renderer.shadowMap.needsUpdate=true;matFinal.uniforms.bloom.value=q.bloom?1:0;resizePost();}
+// lo que el jugador elige en el panel se recuerda; el valor de fábrica no se guarda (la clave vieja "cv_qual" quedaba en "medio" sin que nadie la eligiera)
+function elegirCalidad(lvl){setQuality(lvl);try{localStorage.setItem("cv_calidad",QUAL);}catch(e){}}
+let BW=640,BH=360; // resplandor: tamaño propio, para que brille igual de ancho en 720p que en 2K y no cueste más
 function mkRT(w,h,f){
   const pix=f&&w<640;
   return new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),f?Object.assign({},rtOpt,
@@ -89,10 +91,12 @@ function mkRT(w,h,f){
 function resizePost(){
   [rtS,rtA1,rtA2,rtB1,rtB2,rtC].forEach(r=>r&&r.dispose());
   rtS=mkRT(RW,RH,true);
-  rtA1=mkRT(RW/2,RH/2);
-  rtA2=mkRT(RW/2,RH/2);
-  rtB1=mkRT(RW/4,RH/4);
-  rtB2=mkRT(RW/4,RH/4);
+  BH=Math.min(360,RH/2);BW=BH*RW/RH;
+  rtA1=mkRT(BW,BH);
+  rtA2=mkRT(BW,BH);
+  rtB1=mkRT(BW/2,BH/2);
+  rtB2=mkRT(BW/2,BH/2);
+  matBright.uniforms.d.value.set(0.25/BW,0.25/BH);
   rtC=qCfg().suavizado?mkRT(RW,RH):null;
   matFinal.uniforms.res.value.set(RW,RH);
   matFXAA.uniforms.res.value.set(RW,RH);
@@ -110,12 +114,12 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   if(q.bloom){
     matBright.uniforms.t.value=rtS.texture;pass(matBright,rtA1);
-    matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.4/(RW/2),0);pass(matBlur,rtA2);
-    matBlur.uniforms.t.value=rtA2.texture;matBlur.uniforms.d.value.set(0,1.4/(RH/2));pass(matBlur,rtA1);
-    matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.8/(RW/4),0);pass(matBlur,rtB1);
-    matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(RH/4));pass(matBlur,rtB2);
-    matBlur.uniforms.t.value=rtB2.texture;matBlur.uniforms.d.value.set(1.8/(RW/4),0);pass(matBlur,rtB1);
-    matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(RH/4));pass(matBlur,rtB2);}
+    matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.4/BW,0);pass(matBlur,rtA2);
+    matBlur.uniforms.t.value=rtA2.texture;matBlur.uniforms.d.value.set(0,1.4/BH);pass(matBlur,rtA1);
+    matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.8/(BW/2),0);pass(matBlur,rtB1);
+    matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(BH/2));pass(matBlur,rtB2);
+    matBlur.uniforms.t.value=rtB2.texture;matBlur.uniforms.d.value.set(1.8/(BW/2),0);pass(matBlur,rtB1);
+    matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(BH/2));pass(matBlur,rtB2);}
   matFinal.uniforms.tS.value=rtS.texture;
   matFinal.uniforms.tB1.value=rtA1.texture;
   matFinal.uniforms.tB2.value=rtB2.texture;
@@ -124,5 +128,6 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.grain.value=useAA?0:1;
   if(useAA){pass(matFinal,rtC);matFXAA.uniforms.t.value=rtC.texture;matFXAA.uniforms.time.value=postT;pass(matFXAA,null);}
   else pass(matFinal,null);}
-setRes(RW,RH);setQuality(QUAL);
+setRes(RW,RH);ajustarRes();setQuality(QUAL);
+if(!SIN_DIBUJO){if(window.ResizeObserver)new ResizeObserver(ajustarRes).observe(canvas);addEventListener("resize",ajustarRes);}
 
