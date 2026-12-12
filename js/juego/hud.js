@@ -21,7 +21,17 @@ x.fillRect(a*4,b*4,w*4,h*4);
   f("#c58c6a",4,5,8,7);f("#b07a5a",4,10,8,2);
   f("#ff8a1f",3,5,10,2);f("#ffd28a",4,5,2,1);f("#ffd28a",10,5,2,1);f("#1a1030",5,6,2,1);f("#1a1030",9,6,2,1);
   f("#7a3a30",7,10,3,1);f("#9a6a4a",7,8,2,1);
-  $("pwrap").dataset.role="vet";})();
+})();
+const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer"};
+// cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian.
+function elegirVocacion(id){
+  prog.voc=id;
+  prog.prof=id==="veterinario"?"vet":null;
+  saveProg();
+  vestirCuerpo(CUERPO,id);
+  $("pwrap").dataset.role=ROL_RETRATO[id];
+}
+$("pwrap").dataset.role=ROL_RETRATO[prog.voc];
 const mmc=$("mm").getContext("2d");let mmT=0;
 // índice espacial de mmShapes (celdas de 32 m); se rehace solo si se agregaron formas
 const MMG=new Map(),MMQ=[];let mmN=0,mmStamp=0;
@@ -298,14 +308,14 @@ function hud(dt){const s=st;
   }
   wS(enEl,"width",pct(s.en/enMax()*100));
   wT(entEl,Math.floor(s.en));
-  wT(lvlEl,prog.prof==="vet"?"VETERINARIO":"SIN PROFESIÓN");wT(lvbEl,String(prog.lvl));
+  wT(lvlEl,vocInfo(prog.voc).nombre.toUpperCase());wT(lvbEl,String(prog.lvl));
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
   for(let i=0;i<4;i++){
     const u=skUnlocked(i),E=skEl[i];
     if(E.lock!==!u){E.lock=!u;
     E.d.classList.toggle("lock",!u);
     }wS(E.lk,"display",u?"none":"flex");
-    wT(E.lk,SK[i].prof?"PROF.":"NIV "+SK[i].lvl);
+    wT(E.lk,SK[i].prof&&SK[i].prof!==prog.prof?"VET.":"NIV "+SK[i].lvl);
     wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");
     wS(E.d,"opacity",!u?0.35:s.en<SK[i].cost?0.6:1);
   }
@@ -353,7 +363,7 @@ function hud(dt){const s=st;
 /* ---- panel, profesión ---- */
 const panel=$("panel");let paused=false,started=false;
 function togglePanel(){
-  if(!$("backpack").hidden||BM.on||$("prof").style.display==="flex")return;
+  if(!$("backpack").hidden||BM.on||!$("invita").hidden)return;
   const on=panel.classList.toggle("on");
   if(on){
     paused=true;
@@ -441,25 +451,16 @@ $("lvlup").addEventListener("click",()=>{addXP(need(prog.lvl)-prog.xp);$("lvlup"
 $("wipe").addEventListener("click",()=>{
   prog.lvl=1;
   prog.xp=0;
-  prog.prof=null;
   prog.kills=0;
   st.hp=hpMax();
   st.en=enMax();
   saveProg();
   toast("PROGRESO BORRADO","#ff8a1f");
 });
-function openProf(){paused=true;$("prof").style.display="flex";if(document.pointerLockElement)document.exitPointerLock();}
-$("prof").querySelector(".card.ok").addEventListener("click",()=>{
-  prog.prof="vet";
-  saveProg();
-  $("prof").style.display="none";
-  paused=false;
-  toast("ERES VETERINARIO · VÍNCULO (4)","#ffe14a");
-  tone(300,900,0.4,"triangle",0.06);
-});
 function lockPtr(){try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 function startGame(resume=false){
   initAudio();
+  vistaPrevia.apagar();
   $("start").style.display="none";started=true;lockPtr();
   if(typeof backpack!=="undefined"&&backpack){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
@@ -474,19 +475,13 @@ function startGame(resume=false){
       backpack.begin();
     }
   }
-  if(prog.lvl>=8&&!prog.prof&&!enRed)openProf();
 }
 {const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");
   if(sv&&btn){
     const scLabel=(typeof escenas!=="undefined"&&escenas?.get?.(sv.scene)?.label)||((sv.scene==="metro"||sv.scene==="metro-pm01")?"REFUGIO PM-01":"PLAZA DE MAIPÚ");
     btn.hidden=false;
-    btn.textContent="CONTINUAR · "+scLabel;
+    $("continueDonde").textContent=scLabel+" · nivel "+prog.lvl;
   }
 }
-$("start").addEventListener("click",e=>{
-  const button=e.target.closest("button");
-  if(button?.id==="continueBtn")startGame(true);
-  else if(button?.classList.contains("go"))startGame(false);
-});
 canvas.addEventListener("click",()=>{initAudio();if(started&&!paused&&!panel.classList.contains("on")&&!locked())lockPtr();});
 

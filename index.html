@@ -32,6 +32,7 @@
   <div id="flash"></div>
   <div id="sceneFade"></div>
   <div id="panel">
+    <button id="invitar" type="button" hidden>Invitar amigos</button>
     <h2>Sonido</h2>
     <div class="row"><label><span>Volumen general</span><span id="volv">75%</span></label><input id="vol" type="range" min="0" max="100" step="5" value="75"></div>
     <button id="muteBtn" type="button">Silenciar</button><button id="unstuck" type="button">Destrabar jugador</button>
@@ -49,26 +50,43 @@
   <div id="bossbar" hidden><div id="bbp"></div><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
   <button id="backpackOpen" type="button">Mochila (I)</button>
   <div id="start">
-    <h1>CYBER-VET</h1>
-    <p>Plaza de Maipú · Refugio Metro PM-01</p>
-    <p class="sub">WASD / mando Xbox mover · E / D-pad ↑ interactuar · I mochila · M mapa · T ajustes</p>
     <div id="menuInicio">
-      <button type="button" id="continueBtn" hidden>CONTINUAR PARTIDA</button>
-      <button type="button" class="go">JUGAR SOLO</button>
-      <div class="enred"><button type="button" id="redCrear">CREAR PARTIDA EN RED LOCAL</button><button type="button" id="redUnirse">UNIRSE (IP)</button></div>
+      <h1>CYBER-VET</h1>
+      <p>Plaza de Maipú · Refugio Metro PM-01</p>
+      <nav>
+        <button type="button" id="continueBtn" hidden><b>Continuar</b><small id="continueDonde"></small></button>
+        <button type="button" id="irSolo"><b>Jugar solo</b><small>Sin internet</small></button>
+        <button type="button" id="redCrear"><b>Crear partida</b><small>Invita hasta a 5 amigos</small></button>
+        <button type="button" id="redUnirse"><b>Unirse</b><small>Con la dirección que te pasó un amigo</small></button>
+      </nav>
+      <p class="sub">WASD o mando Xbox para moverte · E interactuar · I mochila · M mapa · T ajustes</p>
     </div>
-    <form id="redForm" hidden>
-      <h2 id="redTitulo"></h2>
-      <div id="redDatos">
-        <label>Dirección del anfitrión <input id="redIp" type="text" placeholder="192.168.1.20" autocomplete="off" spellcheck="false" maxlength="60"></label>
-        <label>Código (solo si hay varias partidas) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
+    <form id="elige" hidden>
+      <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2></header>
+      <fieldset id="eligeLista"><legend>Elige tu vocación</legend></fieldset>
+      <canvas id="vista" title="Arrastra para girar"></canvas>
+      <div id="eligeFicha">
+        <h3 id="eligeNombre"></h3>
+        <fieldset id="eligeRamas" aria-label="Rama" hidden></fieldset>
+        <p id="eligeDesc"></p>
+        <p id="eligeHab" class="sub"></p>
+        <div id="redDatos" hidden>
+          <label>Dirección de tu amigo <input id="redIp" type="text" placeholder="25.10.20.30" autocomplete="off" spellcheck="false" maxlength="60"></label>
+          <label>Código de la partida (opcional) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <button type="submit" id="eligeEntrar"></button>
+        <p id="redMsg" role="status"></p>
       </div>
-      <p>Elige tu vocación</p>
-      <div id="redVoc"></div>
-      <p class="sub">Por ahora la vocación solo te identifica: sus habilidades llegan más adelante.</p>
-      <div class="enred"><button type="submit" id="redEntrar">ENTRAR</button><button type="button" id="redVolver">VOLVER</button></div>
-      <p id="redMsg" role="status"></p>
     </form>
+  </div>
+  <div id="invita" role="dialog" aria-modal="true" aria-labelledby="invitaTitulo" hidden>
+    <section>
+      <h2 id="invitaTitulo">Invita a tus amigos</h2>
+      <p>Copia la dirección de la red que comparten y mándasela. La abre en su navegador, sin instalar el juego. Código: <b id="invitaCodigo"></b></p>
+      <ul id="invitaLista"></ul>
+      <p class="sub">No cierres la ventana de npm start: ahí corre la partida. Puedes volver aquí desde Ajustes (T).</p>
+      <button type="button" id="invitaCerrar">A jugar</button>
+    </section>
   </div>
   <div id="redInfo" class="t"></div>
   <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
@@ -79,13 +97,6 @@
       <div id="backpackWorkshop" hidden><h3>Fabricación</h3><ul id="backpackRecipes"></ul></div>
     </section>
   </div>
-  <div id="prof"><h1>¡NIVEL 8!</h1><p>Elige tu profesión. Cambia cómo te mueves y peleas.</p>
-    <div id="cards">
-      <div class="card ok" data-p="vet"><h3>VETERINARIO</h3><p>Tu cyber-perro pelea contigo.<br><br><b>Vínculo (4):</b> el perro te lanza por los aires.</p></div>
-      <div class="card no" data-p="medic"><h3>MÉDICO</h3><p>Próximamente.</p></div>
-      <div class="card no" data-p="engineer"><h3>INGENIERO</h3><p>Próximamente.</p></div>
-      <div class="card no" data-p="artist"><h3>ARTISTA</h3><p>Próximamente.</p></div>
-    </div></div>
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
 </div>
 <script src="vendor/three.min.js"></script>
@@ -149,6 +160,7 @@
 <script src="js/core/escenas.js"></script>
 <script src="js/core/red.js"></script>
 <script src="js/juego/red-otros.js"></script>
+<script src="js/juego/menu.js"></script>
 <script src="js/core/bucle.js"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/red.js — partida en red, lado del navegador: menú, conexión con el servidor (sim/partidas.js) y predicción.
+/* Cyber-Vet · js/core/red.js — partida en red, lado del navegador: conexión con el servidor (sim/partidas.js) y predicción (el menú está en js/juego/menu.js).
    El jugador de este PC se mueve al instante (redPaso, sin esperar) y cada comando queda guardado con su resultado. Cuando el servidor
    contesta hasta qué comando aplicó, se comparan: si difieren, se parte del estado del servidor y se repiten los comandos que faltan.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -25,7 +25,6 @@ function redConectar(modo,direccion,codigo,vocacion){
   let ws;
   try{ws=new WebSocket("ws://"+direccion+"/red");}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
-  if(typeof vestirCuerpo==="function")vestirCuerpo(CUERPO,vocacion); // el cuerpo propio toma el traje de la vocación elegida
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
   ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,vocacion,codigo,huella:redHuella()}));};
   ws.onmessage=e=>{
@@ -33,13 +32,13 @@ function redConectar(modo,direccion,codigo,vocacion){
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro")redComenzar(m);
+    else if(m.t==="dentro"){redComenzar(m);if(modo==="crear")abrirInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
   ws.onclose=()=>{
     clearTimeout(sinRespuesta);
     red.ws=null;
-    if(!enRed)redMensaje(modo==="crear"?"No hay servidor de partidas en este PC. Cierra la ventana de npm start si está abierta y vuelve a ejecutarlo.":"No encontré una partida en esa dirección. Revisa la IP y el firewall del anfitrión.");
+    if(!enRed)redMensaje(modo==="crear"?"No hay servidor de partidas en este PC. Cierra la ventana de npm start si está abierta y vuelve a ejecutarlo.":"No encontré una partida en esa dirección. Revisen que los dos estén en la misma red (Hamachi, Tailscale o la de la casa) y el firewall de quien la creó.");
     else{
       red.caida=true;
       $("redCaida").hidden=false;
@@ -60,15 +59,15 @@ function redComenzar(m){
   cam.yaw=m.yaw;cam.fx=st.x;cam.fy=st.y+1.3;cam.fz=st.z;
   PS.x=st.x;PS.y=st.y;PS.z=st.z;
   redMensaje("");
+  $("invitar").hidden=false;
   startGame(false);
   redInfo();
 }
 function redInfo(){
   if(!enRed)return;
-  const nombre=id=>VOCACIONES.find(v=>v.id===id)?.nombre||"";
-  const yo=red.jugadores.length<2&&red.ips.length?" · únete con "+red.ips[0]+(red.puerto===3000?"":":"+red.puerto):"";
+  const yo=red.jugadores.length<2?" · invita desde Ajustes (T)":"";
   $("redInfo").textContent="PARTIDA "+red.codigo+" · "+red.jugadores.length+"/"+red.max+yo+"\n"+
-    red.jugadores.map(j=>"Jugador "+j.id+" · "+nombre(j.vocacion)+(j.id===red.id?" (tú)":"")).join("\n");
+    red.jugadores.map(j=>"Jugador "+j.id+" · "+vocInfo(j.vocacion).nombre+(j.id===red.id?" (tú)":"")).join("\n");
 }
 
 /* ---- predicción ---- */
@@ -135,41 +134,4 @@ function redUsarTecla(signo){
   const n=signo*(USE.indexOf(u)+1);
   if(n&&redDestino(n))red.usar=n;
   sfx("interact");
-}
-
-/* ---- menú ---- */
-{
-  const form=$("redForm"),ip=$("redIp"),cod=$("redCod"),voc=$("redVoc"),menu=$("menuInicio");
-  let modo="crear",previo={};
-  try{previo=JSON.parse(localStorage.getItem("cv_red")||"null")||{};}catch(e){}
-  for(const v of VOCACIONES){
-    const l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
-    r.type="radio";r.name="vocacion";r.value=v.id;r.checked=v.id===(previo.vocacion||"atleta");
-    s.textContent=v.nombre;l.className=v.id;l.append(r,s);voc.append(l);
-  }
-  // quien abrió el juego desde la dirección del anfitrión ya la tiene puesta
-  const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  ip.value=local?previo.ip||"":location.host;
-  const abrir=m=>{
-    modo=m;
-    $("redTitulo").textContent=m==="crear"?"CREAR PARTIDA EN RED LOCAL":"UNIRSE A UNA PARTIDA";
-    $("redDatos").hidden=m==="crear";
-    menu.hidden=true;form.hidden=false;redMensaje("");
-    if(m==="unirse")ip.focus();
-  };
-  $("redCrear").addEventListener("click",()=>abrir("crear"));
-  $("redUnirse").addEventListener("click",()=>abrir("unirse"));
-  $("redVolver").addEventListener("click",()=>{
-    if(red.ws){red.ws.onclose=null;red.ws.close();red.ws=null;}
-    form.hidden=true;menu.hidden=false;
-  });
-  form.addEventListener("submit",e=>{
-    e.preventDefault();
-    const vocacion=voc.querySelector("input:checked")?.value||"atleta";
-    const dir=modo==="crear"?(location.protocol==="file:"?"127.0.0.1:3000":location.host):redDireccion(ip.value);
-    if(!dir){redMensaje("Escribe la dirección del anfitrión, por ejemplo 192.168.1.20");return;}
-    try{localStorage.setItem("cv_red",JSON.stringify({vocacion,ip:modo==="unirse"?ip.value.trim():previo.ip}));}catch(x){}
-    redConectar(modo,dir,modo==="unirse"?cod.value.trim():"",vocacion);
-  });
-  $("redRecargar").addEventListener("click",()=>location.reload());
 }

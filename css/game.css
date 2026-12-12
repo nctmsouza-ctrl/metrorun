@@ -61,50 +61,60 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #sceneFade{position:absolute;inset:0;z-index:50;background:#040810;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
 .dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
-#start,#prof{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(8,3,20,.82);text-align:center}
-#prof{display:none;z-index:5}
-#start h1,#prof h1{margin:0 0 .3em;font-size:3.2em;letter-spacing:.12em;color:var(--cy);text-shadow:0 0 14px var(--cy)}
-#start p,#prof p{margin:.3em 0;color:#d8d0f5;font-size:1.2em}
-#start p.sub{font-size:.92em;color:#9fd8e8;margin-top:.6em}
-#start button.go{margin-top:1.1em;padding:.75em 2em;background:rgba(12,24,42,.92);border:1px solid var(--mag);border-radius:4px;color:var(--mag);letter-spacing:.18em;font:700 1.25em ui-monospace,Menlo,Consolas,monospace;cursor:pointer;display:inline-flex;align-items:center;gap:.6em;box-shadow:0 0 16px rgba(255,43,214,.25)}
-#start button.go:hover{background:rgba(50,16,64,.95);color:#fff}
-#start button.go::before{content:"";width:1.9em;height:1.9em;background:url(../img/iconos/exploracion.png) center/contain no-repeat;pointer-events:none}
-#continueBtn:not([hidden]){margin-top:1em;padding:.7em 1.8em;border:1px solid var(--cy);border-radius:4px;background:rgba(10,34,48,.92);color:var(--cy);font:700 1.05em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;cursor:pointer;box-shadow:0 0 14px rgba(34,232,255,.25)}
-#continueBtn:hover{background:rgba(18,58,78,.95);color:#fff}
-/* partida en red: botones del menú, formulario, datos de la partida y aviso de caída */
-#menuInicio:not([hidden]),#redForm:not([hidden]){display:flex;flex-direction:column;align-items:center}
-.enred{display:flex;gap:1em;margin-top:1.1em}
-.enred button,#redCaida button{padding:.65em 1.3em;border:1px solid var(--cy);border-radius:4px;background:rgba(10,34,48,.92);color:var(--cy);font:700 1em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;cursor:pointer}
-.enred button:hover,#redCaida button:hover{background:rgba(18,58,78,.95);color:#fff}
-#redEntrar{border-color:var(--mag);color:var(--mag)}
-#redForm h2{margin:.2em 0 .6em;color:var(--cy);font-size:1.5em;letter-spacing:.12em}
-#redDatos:not([hidden]){display:flex;gap:1.2em;text-align:left}
-#redDatos label{font-size:1em;color:#9fd8e8}
-#redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .6em;border:1px solid var(--line);border-radius:4px;background:#0a1422;color:var(--fg);font:1.1em ui-monospace,Menlo,Consolas,monospace;user-select:text}
-#redVoc{display:flex;gap:.8em}
-#redVoc label{width:8.4em;padding:.6em;border:2px solid var(--line);border-radius:4px;background:rgba(10,20,36,.9);cursor:pointer;text-align:center}
-#redVoc label::before{content:"";display:block;height:6.6em;margin-bottom:.5em;border-radius:4px;background:#090d18 center/cover no-repeat}
-#redVoc .atleta::before{background-image:url(../img/retratos/athlete.jpg)}
-#redVoc .ingeniero::before{background-image:url(../img/retratos/engineer.jpg)}
-#redVoc .medica::before{background-image:url(../img/retratos/medic.jpg)}
-#redVoc .veterinario::before{background-image:url(../img/retratos/vet.jpg)}
-#redVoc .artista::before{background-image:url(../img/retratos/artist.jpg)}
-#redVoc input{position:absolute;opacity:0}
-#redVoc label:has(input:checked){border-color:var(--mag);background:rgba(60,18,70,.9)}
-#redVoc label:has(input:focus-visible){outline:2px solid #ffe198;outline-offset:2px}
-#start #redMsg{min-height:1.4em;color:#ffe14a}
-#redInfo{position:absolute;left:1.2em;top:5.4em;white-space:pre-line;font-size:1.05em;line-height:1.5;color:#bff8ff;pointer-events:none}
-#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:rgba(8,3,20,.82);font-size:1.2em}
-#cards{display:flex;gap:1em;margin-top:1.2em}
-.card{width:15em;padding:1em;border:2px solid var(--line);background:rgba(20,10,40,.9);cursor:pointer;display:flex;flex-direction:column;align-items:center}
-.card::before{content:"";width:7.2em;height:7.2em;margin-bottom:.75em;border-radius:6px;border:2px solid var(--cy);background:#090d18 center/cover no-repeat;box-shadow:0 0 12px rgba(34,232,255,.35)}
-.card[data-p="vet"]::before{background-image:url(../img/retratos/vet.jpg);border-color:#22e8ff}
-.card[data-p="medic"]::before{background-image:url(../img/retratos/medic.jpg);border-color:#38ff80}
-.card[data-p="engineer"]::before{background-image:url(../img/retratos/engineer.jpg);border-color:#ffd264}
-.card[data-p="artist"]::before{background-image:url(../img/retratos/artist.jpg);border-color:#ff2bd6}
-.card h3{margin:0 0 .4em;color:var(--cy)}.card p{font-size:1em;color:#cbbff0}
-.card.ok{border-color:var(--mag)}.card.ok:hover{background:rgba(70,20,80,.9)}
-.card.no{opacity:.45;cursor:not-allowed}
+/* ===== Pantalla de inicio: menú, elección de vocación e invitación ===== */
+#start{--voc:#d6a83c;position:absolute;inset:0;z-index:20;background:linear-gradient(90deg,rgba(14,15,16,.94),rgba(14,15,16,.72));color:#e8e4da}
+#start button,#invita button,#redCaida button{font:inherit;color:inherit;cursor:pointer;border:1px solid #5c5f60;border-radius:.3em;background:#23262a}
+#start button:hover,#invita button:hover,#redCaida button:hover{background:#343a3f}
+#start button:focus-visible,#start input:focus-visible,#invita :focus-visible,#redCaida :focus-visible{outline:2px solid #f0d28a;outline-offset:2px}
+#start [hidden]{display:none!important}
+#stage:has(>#start:not([style*=none]))>:is(#cross,#spdbox,#mm,#mmf,#btn,#uf,#skills,#xp,#help,#keys,#backpackOpen,#toast){visibility:hidden}
+#menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
+#menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
+#menuInicio p{margin:.2em 0;font-size:1.3em;color:#c9c3b4}
+#menuInicio nav{width:27em;margin:2em 0;display:grid;gap:.7em}
+#menuInicio nav button{display:flex;flex-direction:column;gap:.15em;padding:.8em 1.2em;text-align:left;border-left:.35em solid var(--voc)}
+#menuInicio nav b{font-size:1.5em}
+#menuInicio nav small{font-size:1.05em;color:#b9b4a6}
+#start p.sub{font-size:1.05em;color:#aaa698}
+#elige{position:absolute;inset:0;padding:3% 5%;display:grid;grid-template:auto 1fr/19em 1fr 27em;gap:1.6em 2.4em}
+#elige header{grid-column:1/-1;display:flex;align-items:center;gap:1.6em}
+#elige header h2{margin:0;font-size:2em;letter-spacing:.04em}
+#eligeVolver{padding:.5em 1em}
+#elige fieldset{margin:0;padding:0;border:0;min-width:0}
+#elige legend{padding:0 0 .6em;font-size:1.2em;color:#c9c3b4}
+#eligeLista{align-self:center}
+#eligeLista label,#eligeRamas label{position:relative;display:flex;align-items:center;gap:.9em;margin-bottom:.6em;padding:.45em .8em;border:1px solid #4a4d4f;border-left-width:.35em;border-radius:.3em;background:#1c1f22;cursor:pointer;font-size:1.2em}
+#eligeLista label:hover,#eligeRamas label:hover{background:#2b3034}
+#elige input[type=radio]{position:absolute;opacity:0}
+#elige label:has(input:checked){border-color:var(--voc);background:#34383b}
+#elige fieldset label:has(input:focus-visible){outline:2px solid #f0d28a;outline-offset:2px}
+#elige label img{width:3.2em;height:3.2em;object-fit:contain;filter:saturate(.55)}
+#vista{width:100%;height:100%;min-height:0;cursor:grab;touch-action:none}
+#vista:active{cursor:grabbing}
+#eligeFicha{align-self:center}
+#eligeFicha h3{margin:0 0 .3em;font-size:2.6em;color:var(--voc)}
+#eligeFicha p{margin:.5em 0;font-size:1.35em;line-height:1.45}
+#eligeRamas{display:flex;gap:.7em}
+#eligeRamas label{flex:1;margin:0;padding:.3em .6em}
+#eligeRamas label img{width:2.2em;height:2.2em}
+#redDatos{margin-top:1.4em;display:grid;gap:.9em}
+#redDatos label{font-size:1.15em;color:#c9c3b4}
+#redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid #6a6d6e;border-radius:.3em;background:#101214;color:#f2eee4;font:inherit;font-size:1.15em;user-select:text}
+#start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:#141414;font-size:1.45em;font-weight:700}
+#start #eligeEntrar:hover{background:var(--voc);filter:brightness(1.12)}
+#start #redMsg{min-height:3em;color:#f0d28a;font-size:1.15em}
+#redInfo{position:absolute;left:1.2em;top:5.4em;white-space:pre-line;font-size:1.05em;line-height:1.5;color:#e8e4da;pointer-events:none}
+#invita:not([hidden]),#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:rgba(14,15,16,.82);color:#e8e4da;font-size:1.2em}
+#invita section{width:44em;max-width:92%;max-height:92%;overflow:auto;padding:1.6em 2em;border:1px solid #5c5f60;border-radius:.4em;background:#1a1d20}
+#invita h2{margin:0;font-size:1.7em}
+#invita p{line-height:1.5}
+#invita p.sub{color:#aaa698}
+#invita ul{margin:1em 0;padding:0;list-style:none}
+#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em 0;border-top:1px solid #3b3f42}
+#invita li small{margin-left:.8em;color:#aaa698}
+#invita code{display:block;margin-top:.25em;color:#f0d28a;font:inherit;overflow-wrap:anywhere;user-select:text}
+#invita button,#redCaida button{flex:none;padding:.6em 1.1em}
+#invita #invitaCerrar{background:#d6a83c;border-color:#d6a83c;color:#141414;font-weight:700}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b0616}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 

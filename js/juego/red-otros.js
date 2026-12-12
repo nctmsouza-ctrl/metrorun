@@ -1,19 +1,21 @@
 /* Cyber-Vet · js/juego/red-otros.js — los demás jugadores de la partida en red: cuerpo, letrero y movimiento suavizado.
-   Se dibujan CONFIG.red.retraso segundos en el pasado, entre dos estados ya recibidos del servidor: así se ven fluidos aunque
+   Se dibujan un poco en el pasado (CONFIG.red.retraso; más si la conexión se atrasa, hasta retrasoMax), entre dos estados ya recibidos del servidor: así se ven fluidos aunque
    los mensajes lleguen disparejos. Si faltan mensajes, siguen un momento con la última velocidad y después esperan.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const otros=new Map(); // id -> {id,s:estado que se dibuja,K:cuerpo,letrero,buf:[{t,a}],pos}
-const OTRO_MAX_ADIVINA=0.15,COLOR_VOC={atleta:"#b8ff3a",ingeniero:"#ffb347",medica:"#38ff80",veterinario:"#22e8ff",artista:"#ff5ae0"};
-let otrosReloj=null; // diferencia entre el reloj del servidor (pasos/60) y el de este PC
+const otros=new Map(); // id -> {id,s:estado que se dibuja,K:cuerpo,letrero,buf:[{t,a}],pos,reloj,tarde,atraso}
+// El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó: si su conexión se
+// traba y el servidor aplica varios de golpe, igual se lo ve moverse al ritmo en que él se movió.
+// reloj: su tiempo menos el de este PC · tarde: cuánto se atrasó su peor mensaje reciente (s) · atraso: con el que se dibuja ahora
+const OTRO_MAX_ADIVINA=0.15;
 const OV={};RED_VER.forEach((k,i)=>{OV[k]=i;});
 const OTRO_SUAVES=["x","y","z","vx","vy","vz","sq","cutA"],OTRO_CUENTAS=["skidT","plantT","dashT","flipT"];
 
 function otroLetrero(j){
   const c=document.createElement("canvas"),g=c.getContext("2d");c.width=512;c.height=96;
   g.font="700 44px ui-monospace,Menlo,Consolas,monospace";g.textAlign="center";g.textBaseline="middle";
-  g.lineWidth=9;g.strokeStyle="#05030c";g.fillStyle=COLOR_VOC[j.vocacion]||"#ece8ff";
-  const t="Jugador "+j.id+" · "+(VOCACIONES.find(v=>v.id===j.vocacion)?.nombre||"");
+  g.lineWidth=9;g.strokeStyle="#05030c";g.fillStyle=vocInfo(j.vocacion).color;
+  const t="Jugador "+j.id+" · "+vocInfo(j.vocacion).nombre;
   g.strokeText(t,256,48);g.fillText(t,256,48);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));
   sp.scale.set(2.4,0.45,1);sp.position.y=2.15;
@@ -25,7 +27,7 @@ function redOtrosLista(lista){
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     K.player.add(letrero);K.player.visible=false;
     scene.add(K.player);
-    otros.set(j.id,{id:j.id,s,K,letrero,buf:[],pos:{x:0,y:0,z:0}});
+    otros.set(j.id,{id:j.id,s,K,letrero,buf:[],pos:{x:0,y:0,z:0},reloj:null,tarde:0,atraso:CONFIG.red.retraso});
     if(red.med.mensajes)toast("ENTRÓ EL JUGADOR "+j.id,"#83ffd7");
   }
   for(const [id,o] of otros)if(!lista.some(j=>j.id===id)){
@@ -36,13 +38,16 @@ function redOtrosLista(lista){
   }
 }
 function redOtrosEstado(m){
-  const t=m.k*FIX,d=t-performance.now()/1000;
-  // el mensaje que menos tardó marca el reloj; baja de a poco por si los relojes se separan
-  otrosReloj=otrosReloj===null||d>otrosReloj||otrosReloj-d>1?d:otrosReloj+(d-otrosReloj)*0.005;
+  const ahora=performance.now()/1000;
   for(const [id,...a] of m.o){
     const o=otros.get(id);
     if(!o)continue;
-    o.buf.push({t,a});
+    const t=a[a.length-1]*FIX,d=t-ahora,B=o.buf;
+    // el mensaje que menos tardó marca el reloj; baja de a poco por si su PC va más lento que este
+    o.reloj=o.reloj===null||d>o.reloj||o.reloj-d>1?d:o.reloj+(d-o.reloj)*0.02;
+    o.tarde=Math.max(o.reloj-d,o.tarde*0.997); // se olvida de a poco: baja a la mitad en unos 8 s
+    if(B.length&&B[B.length-1].t>=t)B[B.length-1].a=a; // sin comandos nuevos: vale lo último que dijo el servidor
+    else B.push({t,a});
     if(o.buf.length>60)o.buf.shift();
   }
 }
@@ -70,10 +75,12 @@ function otroMuestra(o,t){
 }
 const _oinp={ix:0,iz:1};
 function updOtros(dt){
-  if(!enRed||otrosReloj===null)return;
-  const t=performance.now()/1000+otrosReloj-CONFIG.red.retraso;
+  if(!enRed)return;
   for(const o of otros.values()){
-    if(!o.buf.length||o.buf[0].t>t+1)continue;
+    if(!o.buf.length)continue;
+    // por internet el atraso sube solo para que el otro no avance a saltos, y vuelve a bajar cuando la conexión mejora
+    o.atraso+=clamp(clamp(o.tarde+0.04,CONFIG.red.retraso,CONFIG.red.retrasoMax)-o.atraso,-0.05*dt,0.4*dt);
+    const t=performance.now()/1000+o.reloj-o.atraso;
     otroMuestra(o,t);
     const s=o.s,p=o.pos,nuevo=!o.K.player.visible;
     // último alisado: absorbe el tirón si el servidor recibió tarde los comandos del otro

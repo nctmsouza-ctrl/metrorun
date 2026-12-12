@@ -2,16 +2,17 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Progreso (se guarda) ================= */
-const prog={lvl:1,xp:0,prof:null,kills:0};
+// voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Vínculo, desde el nivel 8)
+const prog={lvl:1,xp:0,prof:null,kills:0,voc:PR.vocLocal()};
 try{
   const s=JSON.parse(localStorage.getItem("cv_prog")||"null");
   if(s&&s.lvl>=1){
     prog.lvl=Math.min(CONFIG.jugador.nivelMax,s.lvl|0);
     prog.xp=s.xp|0;
-    prog.prof=s.prof==="vet"?"vet":null;
     prog.kills=s.kills|0;
   }
 }catch(e){}
+prog.prof=prog.voc==="veterinario"?"vet":null;
 function saveProg(){try{localStorage.setItem("cv_prog",JSON.stringify(prog));}catch(e){}}
 const GS={version:1,key:"cv_gs_v1",
   save(d){try{localStorage.setItem(this.key,JSON.stringify(Object.assign({v:this.version},d)));return true;}catch(e){return false;}},

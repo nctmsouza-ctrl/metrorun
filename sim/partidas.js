@@ -5,7 +5,7 @@
 //
 // Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}.
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'error', texto} y el estado
-// {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER]...]}.
+// {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...]}.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');
@@ -13,18 +13,29 @@ const { cargarMundo } = require('./cargar-mundo');
 const FIX = 1 / 60, MAX_COLA = 90, MAX_CONEXIONES = 64;
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin las que se confunden (I, L, O, 0, 1)
 
-// direcciones de este equipo en la red local, las de casa primero
-function direcciones() {
-  const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.')).map(i => i.address);
-  const orden = ip => ['192.168.', '10.', '172.'].findIndex(p => ip.startsWith(p)) + 1 || 9;
-  return ips.sort((a, b) => orden(a) - orden(b));
+// direcciones de este equipo con las que otro puede entrar, rotuladas según la red: primero las que sirven por internet.
+// Se omiten los adaptadores virtuales (WSL, máquinas virtuales): desde otro PC no llevan a ninguna parte.
+// Solo IPv4, que es donde escucha el servidor; Hamachi también da una 2620:9b::, pero siempre junto a su 25.x.
+function direcciones(redes = os.networkInterfaces()) {
+  const cgnat = ip => { const [a, b] = ip.split('.').map(Number); return a === 100 && b >= 64 && b < 128; };
+  const l = [];
+  for (const [nombre, dirs] of Object.entries(redes)) for (const i of dirs || []) {
+    const ip = i.address;
+    if (i.family !== 'IPv4' || i.internal || ip.startsWith('169.254.') || /vethernet|virtualbox|vmware|wsl|docker/i.test(nombre)) continue;
+    if (/hamachi/i.test(nombre) || ip.startsWith('25.')) l.push({ ip, tipo: 'Hamachi', nota: 'amigos en tu red de Hamachi', orden: 0 });
+    else if (/zerotier/i.test(nombre)) l.push({ ip, tipo: 'ZeroTier', nota: 'amigos en tu red de ZeroTier', orden: 1 });
+    else if (/tailscale/i.test(nombre) || cgnat(ip)) l.push({ ip, tipo: 'Tailscale', nota: 'amigos en tu red de Tailscale', orden: 2 });
+    else if (/^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(ip)) l.push({ ip, tipo: 'Red local', nota: 'solo PC de esta misma casa o red', orden: 3 });
+    else l.push({ ip, tipo: 'Otra red', nota: nombre, orden: 4 });
+  }
+  return l.sort((a, b) => a.orden - b.orden).map(({ orden, ...d }) => d);
 }
-// solo páginas abiertas como archivo, desde este servidor o desde una dirección de red local: una web cualquiera no puede conectarse
+// solo páginas abiertas como archivo, desde este servidor o desde una red local o privada (Hamachi, Tailscale): una web cualquiera no puede conectarse
 function origenPermitido(origen, host) {
   if (!origen || origen === 'null' || origen.startsWith('file:')) return true;
   let u; try { u = new URL(origen); } catch (e) { return false; }
   return u.host === host || u.hostname === 'localhost' ||
-    (net.isIPv4(u.hostname) && /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname));
+    (net.isIPv4(u.hostname) && /^(127\.|10\.|25\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(u.hostname));
 }
 
 function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
@@ -37,7 +48,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,VOCACIONES,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion})`),
       huella: evaluar('redHuella()'),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -77,7 +88,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   function entrar(ws, m) {
     const M = cargar(), codigo = String(m.codigo || '').toUpperCase();
     if (m.v !== M.RED_VERSION || m.huella !== M.huella) return 'Tu versión del juego es distinta a la del anfitrión. Abre el juego desde la dirección del anfitrión en el navegador.';
-    if (!M.VOCACIONES.some(v => v.id === m.vocacion)) return 'Elige una vocación.';
+    if (!M.vocInfo(m.vocacion)) return 'Elige una vocación.';
     let sala;
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
@@ -90,7 +101,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: m.vocacion, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0 });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0 });
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
@@ -131,7 +142,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
       sala.paso++;
       for (const j of sala.jugadores) pasoJugador(M, j);
       if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
-        const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B)]);
+        const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
         for (const j of sala.jugadores) enviar(j.ws, { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id) });
       }
     }
@@ -186,4 +197,4 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   return { salas, cerrar() { clearInterval(reloj); clearInterval(ronda); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
 }
 
-module.exports = { crearPartidas, origenPermitido };
+module.exports = { crearPartidas, origenPermitido, direcciones };

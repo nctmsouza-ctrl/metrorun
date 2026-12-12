@@ -11,7 +11,7 @@ const path = require('path'), fs = require('fs');
   if (process.env.FP) await p.addInitScript(() => localStorage.setItem("cv_fp", "1"));
   await p.goto('file://' + path.resolve(__dirname, '..', process.env.FILE || 'index.html'));
   await p.waitForFunction(() => window.__cv, null, { timeout: 30000 }); await p.waitForTimeout(2500);
-  await p.click('#start'); await p.waitForTimeout(500);
+  await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
   await p.evaluate(() => { for (const o of [__cv.player, __cv.dog]) if (o && o.visible != null) Object.defineProperty(o, 'visible', { get: () => false, set: () => {} }); __cv.camera.children.forEach(o => Object.defineProperty(o, 'visible', { get: () => false, set: () => {} })); document.querySelectorAll('canvas').forEach(c => { if (c.width < 700) c.style.display = 'none'; }); });
   await p.addStyleTag({ content: 'body *{visibility:hidden!important} canvas{visibility:visible!important}' });
   if (process.argv[2] === "rooms") {

@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 9 KB, 168 líneas
+## js/config.js — 9 KB, 169 líneas
 _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
 `CONFIG:7`
 
@@ -142,15 +142,15 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 10 KB, 170 líneas
+## js/juego/personajes-redondos.js — 11 KB, 171 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `pistola:113` `VOC:116` `mallas:118` `vestirPerro:128` `geos:134` `grupos:140` `vocLocal:149` `vestirCuerpo:156`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `pistola:113` `VOC:116` `mallas:118` `vestirPerro:128` `geos:134` `grupos:140` `vocLocal:149` `vestirCuerpo:157`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 213 líneas
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes.js — 6 KB, 89 líneas
+## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
@@ -180,9 +180,9 @@ _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
 
-## js/juego/estado.js — 4 KB, 89 líneas
-_un jugador suelto (sin meterlo en players[]): así cada sala del servidor lleva su propia lista_
-`saveProg:15` `CJ_:20` `crearJugador:50` `addPlayer:55` `removePlayer:61` `distJugadores:64` `overlaps:65` `toward:66` `respawnAt:71` `respawn:87`
+## js/juego/estado.js — 4 KB, 90 líneas
+_voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
+`saveProg:16` `CJ_:21` `crearJugador:51` `addPlayer:56` `removePlayer:62` `distJugadores:65` `overlaps:66` `toward:67` `respawnAt:72` `respawn:88`
 
 ## js/core/entrada.js — 5 KB, 94 líneas
 `GAMEKEYS:6` `doUse:57` `readInput:60`
@@ -199,29 +199,33 @@ _proyectiles propios y enemigos_
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `physics:25` `NUDGES:217`
 
-## js/core/red-comun.js — 4 KB, 73 líneas
-_valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que p_
-`RED_VERSION:5` `VOCACIONES:6` `RED_BOT:10` `RED_FIS:13` `RED_FIS_B:15` `RED_VER:17` `RED_VER_B:18` `redLeer:20` `redPoner:21` `redComandoValido:22` `redDestino:27` `redPaso:34` `redResorte:57` `redAparicion:59` `redHuella:68`
+## js/core/red-comun.js — 6 KB, 89 líneas
+_vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:73` `redAparicion:75` `redHuella:84`
 
 ## js/core/camara.js — 22 KB, 372 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:78` `setFP:128` `inInterior:137` `updCamera:142` `updUse:196` `SMK:212` `mkSmoke:213` `STM:223` `mkSteam:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:309`
 
-## js/juego/hud.js — 19 KB, 493 líneas
+## js/juego/hud.js — 18 KB, 488 líneas
 _retrato pixelado_
-`MMG:27` `mmNear:28` `drawMM:50` `REFIMG:114` `MAPLBL:117` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:214` `enemyNear:279` `wT:289` `wS:290` `hud:292` `togglePanel:355` `syncAudioUI:371` `openProf:451` `lockPtr:460` `startGame:461`
+`ROL_RETRATO:25` `elegirVocacion:27` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:124` `MAPLBL:127` `bmScale:135` `bmX:136` `drawBigMap:137` `toggleBigMap:224` `enemyNear:289` `wT:299` `wS:300` `hud:302` `togglePanel:365` `syncAudioUI:381` `lockPtr:460` `startGame:461`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 9 KB, 176 líneas
+## js/core/red.js — 7 KB, 138 líneas
 _reemplaza en el bucle a la física de un jugador: arma un comando por paso, lo aplica al tiro y lo manda_
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:50` `redInfo:66` `redCuadro:76` `redEstado:109` `redUsarTecla:131`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:49` `redInfo:66` `redCuadro:75` `redEstado:108` `redUsarTecla:130`
 
-## js/juego/red-otros.js — 4 KB, 89 líneas
-_el mensaje que menos tardó marca el reloj; baja de a poco por si los relojes se separan_
-`OTRO_MAX_ADIVINA:7` `OTRO_SUAVES:10` `otroLetrero:12` `redOtrosLista:22` `redOtrosEstado:38` `otroMuestra:50` `updOtros:72`
+## js/juego/red-otros.js — 5 KB, 96 líneas
+_El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
+`OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:40` `otroMuestra:55` `updOtros:77`
+
+## js/juego/menu.js — 9 KB, 148 líneas
+_opciones: una por vocación; la Artista además elige rama_
+`TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:113`
 
 ## js/core/bucle.js — 5 KB, 113 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_

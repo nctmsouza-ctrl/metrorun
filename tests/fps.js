@@ -7,7 +7,7 @@ const url = process.argv[2] || 'http://localhost:3000/', tag = process.argv[3] |
   const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
-  await p.waitForTimeout(2000); await p.click('#start .go');
+  await p.waitForTimeout(2000); await p.click('#irSolo'); await p.click('#eligeEntrar');
   // contar draw calls por pasada: la escena principal y cualquier otra cámara sobre la misma escena (reflejo)
   await p.evaluate(() => { const r = __cv.renderer, o = r.render.bind(r); window.__dc = { main: 0, otra: 0 };
     r.render = (s, c) => { o(s, c); if (s === __cv.scene) { if (c === __cv.camera) __dc.main = r.info.render.calls; else __dc.otra = r.info.render.calls; } }; });
