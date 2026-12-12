@@ -37,7 +37,7 @@ fs.mkdirSync(out, { recursive: true });
       guarda('personajes-' + n, r.d); console.log(n, JSON.stringify(r.i));
     }
   }
-  if (va('caras') || va('agarre')) { // primeros planos: la cara de cada vocación y las manos sobre el arma (reposo y apuntando, por los dos lados)
+  if (va('caras') || va('agarre') || va('accesorios')) { // primeros planos: la cara de cada vocación y las manos sobre el arma (reposo y apuntando, por los dos lados)
     await p.evaluate(VOC => { VOC.forEach(v => crearCuerpo(v)); ARMAS3D.ids.forEach(id => ARMAS3D.malla(id));
       __est.pone = (e, v, o) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), x = o.x || 0; if (o.arma) vestirArma(K, o.arma);
         Object.assign(s, { onGround: true, face: o.f, pface: o.f, x, y: 0, z: 0 });
@@ -47,6 +47,10 @@ fs.mkdirSync(out, { recursive: true });
     if (va('caras')) for (const v of VOC) for (const [n, f, cx] of [['', 0.4, 0], ['-perfil', 1.45, 0]]) {
       const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f }); return __est.foto(e, __est.cam(0, 1.52, -1.0, 0, 1.47, 0, 24), 900, 900); }, [v, f]);
       guarda('cara-' + v + n, r.d);
+    }
+    if (va('accesorios')) for (const v of VOC) for (const [n, f] of [['frente', 0.0], ['tres4', 0.6], ['perfil', 1.45]]) { // primerísimo plano de máscara y gafas
+      const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f: f + (v === 'grafitera' ? -0.6 : 0) }); return __est.foto(e, __est.cam(0, 1.47, -0.62, 0, 1.45, 0, 24), 900, 900); }, [v, f]);
+      guarda('acc-' + v + '-' + n, r.d);
     }
     if (va('agarre')) {
       const TOMAS = { reposo: [0.5, 0, [-0.1, 1.2, -1.45, 0.02, 1.02, 0]], apunta: [-0.45, 1, [0.25, 1.42, -2.0, 0.25, 1.3, 0]], 'apunta-izq': [1.0, 1, [-0.15, 1.42, -1.75, -0.15, 1.3, 0]] };
