@@ -1,20 +1,15 @@
-# Metrorunners (web)
-Entrada: index.html; estilos: css/game.css; juego: js/core, js/mundo y js/juego (scripts clásicos; el orden de carga en index.html importa); Three.js r128 local: vendor/three.min.js. Ábrelo con doble clic o npm start.
-En Claude Code: abre esta carpeta (`cd Documents\metrorun` y luego `claude`). El contexto completo está en `CLAUDE.md`.
+# Metrorunners
 
-## Campaña MetroRun
+RPG cyberpunk apocalíptico en el navegador, ambientado en Maipú: la gente vive en el metro y sale a la superficie a buscar lo que falta.
 
-Descomprime el proyecto y abre `index.html` en el navegador. Elige un personaje para iniciar la campaña. El botón **Exploración original** abre la versión anterior.
+## Jugar
+Doble clic en `index.html`, o `npm start` y abrir http://127.0.0.1:3000. Con amigos: `docs/JUGAR-CON-AMIGOS.md`.
 
-- **WASD** para moverte y **E** para recoger suministros o tomar el metro.
-- **Clic izquierdo** o **1** para disparar después de recoger el arma inicial.
-- **M** para ver el mapa. Los puntos amarillos, celestes y verdes claros corresponden al arma, la protección y los botiquines. El acceso aparece en verde más intenso.
-- El acceso a la siguiente estación se abre al eliminar los zombis del sector. El progreso de la campaña dura mientras esté abierta la partida.
+- **WASD** moverse · **Espacio** saltar ×2 · **Shift** correr · **C** deslizar · **V** / rueda cámara
+- **E** interactuar · **I** mochila · **H** botiquín · **F** (mantener) cambiar filtro · **M** mapa · **T** ajustes · **F1** controles
+- **Clic** disparar · **clic derecho** apuntar · **R** recargar · **X** cambiar arma · **G** lanzables · **2** pulso · **3** perro · **4** vínculo
 
-### Profesiones, mochila y objetivos
+## Trabajar en el código
+Reglas: `ESTANDAR.md`. Estado: `ROADMAP.md`. Contexto técnico: `CLAUDE.md`. Dónde está cada cosa: `docs/MAPA.md`.
 
-- **I** abre la mochila. Allí puedes equipar armas y chalecos, curarte, recuperar aguante y usar kits de calibración. **H** usa un botiquín del inventario si te falta vida.
-- El **Atleta** corre más rápido, gasta menos aguante al esprintar y llega a los alijos altos con un doble salto. Mantén **Espacio** para ganar altura y vuelve a pulsarlo cerca del punto más alto.
-- El **Ingeniero** usa los bancos marcados «Taller» con **E**. Fabrica armas, placas y celdas con chatarra y circuitos de las cajas de mantenimiento. Hay un banco cerca del punto de inicio.
-- La pistola de respaldo siempre puede disparar. Las armas especiales gastan celdas. Lleva la pistola contigo antes de dejar Maipú.
-- Algunas estaciones requieren buscar un fusible y reparar el generador. En otras, usa la radio y resiste los refuerzos hasta que se confirme la señal. El objetivo sale bajo el nombre de la estación.
+Entrada `index.html`; juego en `js/core`, `js/mundo` y `js/juego` (scripts clásicos, el orden de carga importa); Three.js r128 en `vendor/`.

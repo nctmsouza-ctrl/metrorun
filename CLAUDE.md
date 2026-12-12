@@ -1,6 +1,6 @@
 # Metrorunners (web) — contexto para Claude Code
 
-> **Lee primero `AGENTS.md`** (reglas, ahorro de tokens, cómo probar, cierre de sesión) y el `ROADMAP.md` corto. Este archivo solo trae contexto técnico. Para ubicar código: `docs/MAPA.md`.
+> **Las reglas están en `ESTANDAR.md`**; el estado, en `ROADMAP.md`. Este archivo solo trae contexto técnico. Para ubicar código: `docs/MAPA.md`.
 
 RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chile)**. Juego web en **Three.js r128**, con entrada en `index.html`, estilos en `css/game.css`, lógica en `js/core/`, `js/mundo/` y `js/juego/` (scripts clásicos que comparten el ámbito global; el orden de carga en `index.html` importa) y biblioteca local en `vendor/three.min.js`. Responde siempre en **español**, con honestidad sobre lo que no se probó en su máquina, y termina preguntándole cómo se siente el juego en sus palabras.
 
@@ -12,7 +12,7 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - Movimiento rápido y acrobático, con sensación de "élite": carrera con carga e inclinación tipo rugby, plantadas laterales en los cambios de dirección, agarre al piso (IK de pies).
 - Teclado+mouse y mando. Tercera y primera persona (V).
 - Estilo visual objetivo: `references/personaje_objetivo_visual.png` (personaje) y `references/render_objetivo_ambiente.png` (ambiente). Noche, lluvia, pavimento mojado con reflejos, focos militares, incendios, humo.
-- **Reglas de contenido:** sin marcas registradas; el memorial de DDHH de la plaza **no se incluye** (en su lugar: trincheras, barricadas, escombros). No mostrar cosas que aún no están bien hechas (por eso **los autos están desactivados**: `carAt`/`truck`/`tank` hacen `return`).
+- **Contenido:** sin marcas registradas; el memorial de DDHH de la plaza **no se incluye** (en su lugar: trincheras, barricadas, escombros). No mostrar cosas que aún no están bien hechas (por eso **los autos están desactivados**: `carAt`/`truck`/`tank` hacen `return`).
 
 ## Mapa (v0.29)
 - Calcado de `references/mapa_maipu_referencia.png`: **1 px = 1,4 m**, origen (0,0) = cruce Av. Los Pajaritos × Av. 5 de Abril (px 737,432). Mundo: x −1045..900, z −610..475 (norte = −z).
@@ -35,18 +35,3 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - **Puertas:** `js/mundo/puertas.js` (número fijo por puerta, estado en `PUE.sala.est`, choque con `b.pu` en `qBoxes`, llaves, daño; también corre en el servidor) y `js/juego/puertas-vista.js` (modelos repetidos, animación, sonido, aviso de E).
 - **Personaje:** esqueleto de grupos `crearCuerpo` movido por código (`poseCharacter`, IK de pies `footIK`); la piel es una malla con pesos hecha en Blender (`pielGLB`, `modelos/p_<vocación>.glb`, `tools/blender/personajes.py`), con respaldo por código (`PR.VOC`, `?procedural`). Armas: `ARMAS3D` + `modelos/a_<id>.glb`.
 - Para depurar: `window.__cv` expone `st, cam, P, boxes, CAMPS, USE, ANX, FIRES, BEAMS, MR, renderer...`.
-
-## Cómo trabajar
-- Abrir: doble clic en `index.html` o `npm start` (http://127.0.0.1:3000; en "localhost" puede quedar una versión vieja en caché).
-- Sintaxis: `npm run check`. Todo junto (sintaxis + pruebas de regresión con fotos en `tests/out/regresion/`): `npm test`.
-- Otras IA trabajan en este repo por turnos. Las reglas viven **solo en `AGENTS.md`**; `GEMINI.md` apunta allá. No dupliques reglas aquí.
-- Capturas automáticas: `npm i` una vez, luego `npx playwright install chromium` y `npm run shot -- "[[24,12,-0.55,0.22,6]]"` → `tests/out/`. Formato: `[x, z, yaw, pitch, distanciaCámara, y?]`.
-- Antes de dar algo por listo: revisar sintaxis, cero errores en consola y mirar capturas.
-
-## Pendientes conocidos
-- Autos/vehículos (desactivados hasta poder hacerlos bien).
-- Metro bajo tierra real (el piso no tiene agujeros), andenes.
-- Ampliación del departamento, baúl, misiones en la base de mando.
-- Modelos de mobs propios por barrio (hoy son ratas/drones teñidos).
-- Rendimiento en su PC sin medir (≈250 draw calls y ~225k triángulos por pasada).
-- Decisión pendiente de Matías: en sprint, ¿alargar piernas o acortar zancada? (deslizamiento de pies).

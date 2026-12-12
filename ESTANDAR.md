@@ -1,0 +1,52 @@
+# Metrorunners · Estándar de trabajo (una página)
+
+Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat manda sobre esto.
+
+## 1. Comunicación
+- Cada encargo trae **meta medible**, **alcance** y **qué no tocar**. Si falta la meta, se propone una antes de empezar.
+- **Un hilo a la vez.** Nada de ramas paralelas sobre el mismo código.
+- Informe en tres líneas: **qué cambió · qué falta · cómo probarlo**. Siempre en español y sin jerga.
+- El estado vive en `ROADMAP.md` (máximo 60 líneas). No se lee `docs/archivo/`.
+- Si algo choca con un límite técnico, se para y se avisa. No se sigue puliendo sin meta.
+- No se hace push sin que Matías lo pida. Fotos solo si las pide: él juzga jugando.
+
+## 2. Código
+- Un archivo, un propósito. Archivo nuevo: máximo **600 líneas** y 40 KB. Los que ya pasan no crecen.
+- Números del juego (vida, daño, tiempos, precios) solo en `js/config.js`.
+- Sin código duplicado, sin archivos muertos y sin versiones "_viejo": se borra, git lo guarda.
+- Scripts clásicos con ámbito global: todo `.js` nuevo va en `index.html` en su orden. Luego `npm run mapa`.
+- Azar de reglas con `simRnd()`; `rng()` solo para construir el mapa (quitar o sumar una llamada **cambia todo el mapa**).
+- Cada función nueva trae su prueba corta.
+- Pruebas: `npm run test:rapido` (segundos) en cada cambio, más la de lo tocado (`node tests/regresion.js <nombre>`; red: `npm run red`). `npm test` completo **una sola vez antes de unir a main**.
+- En pruebas nuevas, **sin esperas de tiempo fijo**: se espera una condición.
+- No se mide FPS en el PC de Matías. Sin marcas registradas, sin autos, sin memorial DDHH.
+
+## 3. Visual — PROPUESTA, falta el visto bueno de Matías
+**Estilo:** noche lluviosa, materiales mate y gastados, **sin neón**; la luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja.
+
+| Vocación | Color | Vocación | Color |
+|---|---|---|---|
+| Atleta | `#d9682a` naranja | Veterinario | `#3fa5b1` petróleo |
+| Ingeniero | `#d6a83c` ámbar | Grafitera | `#cf4f9f` magenta apagado |
+| Médica | `#4fae80` verde | Cantante | `#a77bd0` lila |
+
+| Objeto | Triángulos (tope) | Textura (tope) | Peso `.glb` |
+|---|---|---|---|
+| Personaje | 25.000 | 2048 | 3 MB |
+| Manos (1.ª persona) | 5.000 | 1024 | 0,8 MB |
+| Perro o enemigo | 12.000 | 1024 | 1 MB |
+| Arma | 10.000 | 1024 | 0,5 MB |
+| Objeto grande / escombro | 8.000 | 1024 | 0,8 MB |
+| Objeto chico | 2.000 | 512 | 0,2 MB |
+
+- **Nombres** (minúsculas, sin espacios ni tildes): `p_<vocación>`, `m_<vocación>`, `a_<arma>`, `prop_<nombre>` en `modelos/`; imágenes en `img/<tipo>/`.
+- **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m.
+- **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 37,9: casi lleno, un modelo nuevo pide adelgazar otro) y el juego entero máximo 45 MB.
+- **Fluidez:** meta 60 fps a 2560×1440 (RTX 4060), juzgada por Matías jugando. Como freno en el código: hasta 400 llamadas de dibujo y 500.000 triángulos por pasada.
+
+## 4. Terminado significa
+1. Cumple la meta medible.
+2. Pasa `test:rapido` y la prueba de lo tocado, sin errores de consola.
+3. Si es visual: se ve bien en 2K, respeta los topes de la sección 3 y colisiona como se ve.
+4. No deja restos (código, archivos, cabeceras o ramas sin uso).
+5. `ROADMAP.md` actualizado en tres líneas y commit que diga qué IA lo hizo.
