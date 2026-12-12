@@ -142,9 +142,17 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes.js — 8 KB, 112 líneas
+## js/juego/personajes-redondos.js — 10 KB, 170 líneas
+_origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `pistola:113` `VOC:116` `mallas:118` `vestirPerro:128` `geos:134` `grupos:140` `vocLocal:149` `vestirCuerpo:156`
+
+## js/juego/personajes-vocaciones.js — 17 KB, 213 líneas
+_cinta reflectante en brazos (y) o tobillos_
+`ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
+
+## js/juego/personajes.js — 6 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
-`voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:61` `mkLeg:67` `mkArm:83` `CUERPO:91`
+`voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
 ## js/juego/personajes-anim.js — 15 KB, 363 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
@@ -207,13 +215,13 @@ _retrato pixelado_
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 9 KB, 175 líneas
+## js/core/red.js — 9 KB, 176 líneas
 _reemplaza en el bucle a la física de un jugador: arma un comando por paso, lo aplica al tiro y lo manda_
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:49` `redInfo:65` `redCuadro:75` `redEstado:108` `redUsarTecla:130`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:50` `redInfo:66` `redCuadro:76` `redEstado:109` `redUsarTecla:131`
 
-## js/juego/red-otros.js — 4 KB, 90 líneas
+## js/juego/red-otros.js — 4 KB, 89 líneas
 _el mensaje que menos tardó marca el reloj; baja de a poco por si los relojes se separan_
-`OTRO_MAX_ADIVINA:7` `OTRO_SUAVES:10` `otroLetrero:12` `redOtrosLista:22` `redOtrosEstado:39` `otroMuestra:51` `updOtros:73`
+`OTRO_MAX_ADIVINA:7` `OTRO_SUAVES:10` `otroLetrero:12` `redOtrosLista:22` `redOtrosEstado:38` `otroMuestra:50` `updOtros:72`
 
 ## js/core/bucle.js — 5 KB, 113 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_

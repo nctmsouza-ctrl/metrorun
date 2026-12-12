@@ -25,6 +25,7 @@ function redConectar(modo,direccion,codigo,vocacion){
   let ws;
   try{ws=new WebSocket("ws://"+direccion+"/red");}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
+  if(typeof vestirCuerpo==="function")vestirCuerpo(CUERPO,vocacion); // el cuerpo propio toma el traje de la vocación elegida
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
   ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,vocacion,codigo,huella:redHuella()}));};
   ws.onmessage=e=>{

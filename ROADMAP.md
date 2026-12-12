@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Matías prueba la red local en dos PC; después, etapa 2 de red: enemigos en el servidor (ver nota Claude (5) y "Etapas de red" en la sección 6).
+> **Siguiente paso exacto:** Matías prueba la red local en dos PC; después, etapa 2 de red: enemigos en el servidor (ver nota Claude (5) y "Etapas de red" en la sección 6). Personajes: Matías decide si se prueba un modelo externo con el veterinario (nota Claude (6)).
 > **Decisión visual pendiente:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
@@ -93,12 +93,6 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
 
-### 2026-12-11 · Claude (3) — Piloto Blender: montón de escombros
-Hecho: instalado Blender 5.3.1 (winget, paquete oficial). tools/blender/escombros_piloto.py fabrica sin interfaz un montón (≈7,8 m, 7.170 triángulos): trozos de hormigón fracturados por planos y biselados, 2 losas partidas apoyadas por el extremo bajo con fierros doblados, ladrillos, gravilla y montículo de polvo gris; oclusión propia por rayos (BVHTree) guardada en el color por vértice; UV a 3 m como TX_CONC. tools/empaquetar-modelos.js (`npm run modelos`) lo empaqueta en modelos/modelos.js (base64, en .agentignore) para que funcione con doble clic. escombros.js: lector .glb mínimo y síncrono (glbGeometry, sin GLTFLoader), placeModel/flushModels → un InstancedMesh por modelo, con la textura de hormigón del juego. Los 6 montones de la trinchera de la plaza usan el modelo (CONFIG.mundo.modelosPiloto; `index.html?procedural` o `SHOT_QUERY=?procedural npm run shot` muestran la versión de código). Prueba exploracion más robusta (espera 30 cuadros y mantiene Espacio): fallaba al azar también en la versión anterior con el PC cargado.
-Verificado: npm test ✔ (14/14) · exploracion 5/5 · recorrido 0 errores · fotos A/B procedural vs Blender en 3 puntos · huella del mapa intacta (rubbleBurn).
-No probado: en tu PC. El montículo no tiene colisión propia (solo una caja en el núcleo): el jugador se hunde un poco en los bordes. +~43k triángulos dibujados (6 copias) en 1 draw call; el .glb pesa 740 KB (se puede comprimir).
-Siguiente paso exacto: Matías decide si el salto de calidad vale la pena. Si sí: kit de guerra urbana en Blender (variantes de escombros con otras semillas, barricada de muebles, trinchera con tablones, pileta rota, carpa, poste caído) y usarlo también fuera de la plaza; si no, volver a mejoras por código (iluminación de la plaza y `strip()` iluminado).
-
 ### 2026-12-11 · Claude (4) — Etapa 0 de red: código listo para separar cliente y servidor
 Hecho: (1) `players[]` en js/juego/estado.js (máx. `CONFIG.jugador.maxJugadores` = 6); players[0] es el jugador local y envuelve st, cam, prog, player y dog, así que el código viejo sigue igual. `physics(dt, inp, j)` mueve al jugador que reciba. Los enemigos eligen objetivo (`elegirObjetivo`: visible y más cercano, sin cambiar por poco: `campamentos.cambioObjetivo`); golpes, ataques ZA y campamentos consideran a todos. (2) `simRnd()`/`simRR()` con semilla (`CONFIG.simulacion.semilla`, 0 = partida distinta cada vez) para IA, daño, botín y apariciones; Math.random queda solo para lo visual y el sonido. (3) sim/cargar-mundo.js arma el mapa real en Node sin navegador ni mallas (~3 s) leyendo los mismos archivos que index.html; `SIN_DIBUJO` salta texturas y lotes. (4) Arreglado un congelamiento al azar que ya existía: el primer cuadro podía traer dt negativo, las piernas quedaban en 1e27 y footIK no terminaba nunca.
 Verificado: npm test ✔ (5 pruebas de simulación en Node + 19 en navegador; nuevas: jugadores, objetivos, semilla, cuadroAtrasado, nodeIgualNavegador). Node y navegador dan las mismas 38.545 cajas y el mismo recorrido de 4 s (diferencia 0).
@@ -112,6 +106,12 @@ Siguiente paso exacto: etapa 1 de red (ver sección 6, "Etapas de red"): conexi�
 **Verificado:** npm test ✔ (5 de simulación + 10 de servidor + 15 con dos navegadores + 20 de regresión). Con 100 ms de ida y vuelta y 2 % de pérdida simulada (como reenvío de TCP): el personaje propio responde en 4–18 ms, 0 correcciones en unos 500 estados por jugador, y el recorrido del otro se ve con menos de 2 % de diferencia. Forzando un error de 40 cm, se corrige sin tirón; tras un corte de 1,5 s vuelven a coincidir. Tres páginas a la vez (localhost, IP de la red y archivo) entraron a la misma partida.
 **No probado:** dos PC reales, Wi-Fi real, firewall de Windows, mando en red, 6 navegadores a la vez (6 conexiones sí, sin pantalla).
 **Siguiente paso exacto:** que Matías la pruebe en dos PC; después, etapa 2 (sección 6): enemigos en el servidor. Decidir ahí cómo separar los enemigos por sala: hoy `enemies` y `CAMPS` son globales del mapa y todas las salas comparten uno.
+
+### 2026-12-12 · Claude (6) — Personajes redondeados por vocación (sin vóxel ni neón)
+**Hecho:** Matías pidió dejar el estilo de cubos y el neón: personajes de formas redondeadas, cada vocación con aspecto propio (biblia: https://claude.ai/artifact/CCvJqGq4L1qmaLjvg6Ncqc). (1) js/juego/personajes-redondos.js: arma cada personaje con esferas, cilindros, anillos y cajas de cantos redondos, unidos en una malla por hueso con color por vértice (un solo material); `vestirCuerpo(K, vocacion)` viste o cambia de traje un cuerpo y comparte las mallas entre jugadores con la misma vocación. (2) js/juego/personajes-vocaciones.js: los seis trajes (atleta, ingeniero, médica, veterinario, grafitera, cantante) y el perro con arnés. "artista" usa por ahora la grafitera; la cantante está lista pero el menú aún no deja elegir rama. (3) personajes.js: `crearCuerpo(vocacion)` crea solo los huesos y llama a `vestirCuerpo`; el esqueleto, la animación, la física y lo que viaja por red no cambiaron. Sin vocación (modo solo) usa la última elegida en el menú de red o veterinario. (4) red-otros.js: cada compañero se arma con su vocación. red.js: al conectar, el cuerpo propio toma el traje elegido. Se quitaron los brillos de neón de mochila, visor y ojos del perro. voxGeo/voxO siguen: los usan los zombis y el arma en primera persona.
+**Verificado:** en el PC de Matías, `npm test` completo ✔ (2026-12-12): sintaxis 59 archivos, simulación 5/5, servidor de red 10/10, dos navegadores en red 15/15 (atleta y artista, sin errores de consola) y regresión 20/20 · `npm run mapa` ✔ (docs/MAPA.md ya incluye los dos archivos nuevos) · antes, en el contenedor de Claude: fotos de los seis de frente y de espalda, cambio de traje en caliente y carrera con abrigo y capa.
+**No probado:** jugarlo a mano; fluidez (no se mide); dos PC reales; en red, las otras vocaciones juntas.
+**Siguiente paso exacto:** Matías espera un mejor acabado y preguntó por herramientas externas: se le propuso un piloto con el veterinario en Meshy (imagen → GLB con esqueleto); falta su respuesta. Después: elegir rama de artista en el menú, mostrar el perro solo con el veterinario, y arma propia por vocación. Los datos vóxel del jugador en personajes-datos.js (PELVIS, CHEST, HEAD, PACK, DBODY…) ya no se usan y se pueden borrar (GUN sí se usa).
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
@@ -129,7 +129,9 @@ Facciones con reputación · ratas de carga cibernéticas · semilla diaria · h
 ### Plataforma: solo PC (2026-12-07)
 Sin límite de celular: sombras, muchas luces, reflejos en piso mojado, bloom HDR, corrección de color de cine. Referencia: `prototipos/metro-vision.html` y `prototipos/fotos/vision-*.png`.
 
-### Personajes: Vóxel HD (2026-12-07)
+### Personajes: Vóxel HD (2026-12-07) — REEMPLAZADO el 2026-12-12
+> Matías cambió la dirección: personajes de **formas redondeadas, sin cubos y sin neón**, armados por código (personajes-redondos.js y personajes-vocaciones.js). Colores mate de tela, cinta reflectante y luz blanca en vez de franjas de neón. Lo de abajo queda como historia; siguen vigentes la cámara, las siluetas únicas, las caras cubiertas y la cruz verde.
+
 Elegido frente a low-poly y suave (comparación: `prototipos/fotos/comparacion-estilos.png`, código: `prototipos/estilos.js`).
 - **Cámara tipo WoW:** tercera persona detrás y arriba, a 5–7 m. Se ven espalda, mochila, casco y cara.
 - **Vóxel de ~3 cm** (unos 60 de alto). Cabeza y manos pueden ir a 2 cm si hace falta detalle.

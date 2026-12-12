@@ -22,7 +22,7 @@ function otroLetrero(j){
 function redOtrosLista(lista){
   for(const j of lista){
     if(j.id===red.id||otros.has(j.id))continue;
-    const K=iniciarPose(crearCuerpo()),letrero=otroLetrero(j),s=nuevoEstado();
+    const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     K.player.add(letrero);K.player.visible=false;
     scene.add(K.player);
     otros.set(j.id,{id:j.id,s,K,letrero,buf:[],pos:{x:0,y:0,z:0}});
@@ -30,7 +30,6 @@ function redOtrosLista(lista){
   }
   for(const [id,o] of otros)if(!lista.some(j=>j.id===id)){
     scene.remove(o.K.player);
-    o.K.player.traverse(m=>{if(m.isMesh)m.geometry.dispose();});
     o.letrero.material.map.dispose();o.letrero.material.dispose();
     otros.delete(id);
     toast("SE FUE EL JUGADOR "+id,"#ffb347");
