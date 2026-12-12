@@ -11,7 +11,7 @@ const ciclo={
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
 const teclaFiltro=CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/,"");
-$("teclaFiltro").textContent=teclaFiltro;
+$("teclaFiltro").textContent=$("teclaFiltro2").textContent=teclaFiltro;
 const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire)});
 function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
