@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 8 KB, 152 líneas
+## js/config.js — 9 KB, 159 líneas
 _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
 `CONFIG:7`
 
@@ -13,16 +13,17 @@ _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar
 ## js/backpack.js — 9 KB, 206 líneas
 `DEFAULT_ROLE:34` `add:48` `spend:54` `begin:60` `use:71` `craft:100` `row:111` `render:131` `open:155` `close:162` `shot:167` `exportState:181` `importState:185`
 
-## js/core/arranque.js — 2 KB, 44 líneas
-`P_DEF:13` `SLIDERS:14` `saveP:31` `lerp:32` `clamp:33` `rng:35`
+## js/core/arranque.js — 3 KB, 60 líneas
+_true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
+`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:33` `lerp:34` `clamp:35` `rng:37` `simSemilla:50` `simRnd:51`
 
 ## js/core/render.js — 4 KB, 89 líneas
 _reflejos contenidos de sodio urbano, humo lejano y claridad lunar (sin neón cian/magenta)_
 `setRes:18` `updShadow:37` `ENV_CITY:41`
 
-## js/mundo/texturas.js — 17 KB, 359 líneas
+## js/mundo/texturas.js — 17 KB, 360 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
-`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:219` `loadImgTex:226` `PBR_ASPH:238` `PBR_CONC:239` `PBR_PAVE:240` `PBR_TILE:241` `TX_BARK:242` `PBR_BARK:243` `PBR_METRO_OPTS:244` `TX_LEAF:257` `TX_SPLASH:285` `TX_PROPS:296` `TX_PROPS2:305` `TX_WIN_HD:314` `WINC:324` `winPair:325` `neonSign:345`
+`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315` `WINC:325` `winPair:326` `neonSign:346`
 
 ## js/mundo/nivel.js — 4 KB, 110 líneas
 _suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)_
@@ -42,17 +43,17 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 19 KB, 412 líneas
+## js/mundo/ciudad.js — 19 KB, 415 líneas
 _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute_
-`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:150` `box:161` `flat:170` `sign:171` `glowAt:180` `BATM:185` `flushBatches:186` `MATB:211` `winTex:214` `ICT:336` `iconTex:337`
+`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:151` `box:163` `flat:172` `sign:173` `glowAt:182` `BATM:187` `flushBatches:188` `MATB:214` `winTex:217` `ICT:339` `iconTex:340`
 
 ## js/mundo/ciudad-torres.js — 13 KB, 233 líneas
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `facade:11` `gringoTower:22` `chinoTower:40` `sudTower:61` `palm:77` `caribeTower:85` `periTower:95` `lowrise:100` `lamp:103` `crate:114` `topq:116` `botq:117` `INTR:118` `tpTo:125` `annex:146` `LB:149` `LE:155` `P:156` `PE:157`
 
-## js/mundo/arquitectura.js — 25 KB, 456 líneas
+## js/mundo/arquitectura.js — 25 KB, 458 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:50` `HIDU:192` `AQM:193` `hideify:194` `GFU:202` `GFAKE:204` `amat:233` `aStore:283` `abat:284` `aq:294` `abx:313` `FRM:322` `setFr:323` `WP:333` `lq:334` `alb:335` `fq:340` `hq:343` `lrb:348` `aseg:354` `acylL:361` `ivMinus:367` `rectMinus:377` `wallF:400` `floorF:401` `acolW:406` `acol:413` `alit:418` `gridDel:419` `ALODM:429` `aflush:430`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:284` `abat:285` `aq:295` `abx:315` `FRM:324` `setFr:325` `WP:335` `lq:336` `alb:337` `fq:342` `hq:345` `lrb:350` `aseg:356` `acylL:363` `ivMinus:369` `rectMinus:379` `wallF:402` `floorF:403` `acolW:408` `acol:415` `alit:420` `gridDel:421` `ALODM:431` `aflush:432`
 
 ## js/mundo/arquitectura-unidades.js — 12 KB, 227 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -159,9 +160,9 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 _6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera_
 `inside:9` `FACES:17` `SEED:25` `jointGeo:27` `CACHE:72` `geos:73` `EMAT:86` `zModel:89` `zPrewarm:114` `ABOM:143` `zInfo:159` `GAIT:168` `zAttack:172` `zAnimate:173` `CORPSES:205` `zCorpse:206` `updCorpses:212` `zClearCorpses:226`
 
-## js/juego/zataques.js — 20 KB, 363 líneas
-_se recorre una copia: si el jugador muere a mitad de un ataque, clear() vacía L dentro del ciclo (antes: "Cann_
-`mesh:29` `kill:30` `marker:31` `ball:37` `hit:48` `SEEN:49` `hint:50` `add:51` `lob:54` `charco:73` `telarana:90` `fan:112` `onda:148` `puas:166` `lluvia:205` `rayo:231` `orbes:267` `salto:293` `succion:312` `later:350` `update:353` `clear:355` `busy:356`
+## js/juego/zataques.js — 21 KB, 369 líneas
+_apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
+`mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:171` `lluvia:210` `rayo:236` `orbes:273` `salto:299` `succion:318` `later:356` `update:359` `clear:361` `busy:362`
 
 ## js/juego/particulas.js — 2 KB, 48 líneas
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
@@ -171,8 +172,9 @@ _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
 
-## js/juego/estado.js — 3 KB, 59 líneas
-`saveProg:15` `CJ_:20` `overlaps:36` `toward:37` `respawnAt:42` `respawn:57`
+## js/juego/estado.js — 4 KB, 84 líneas
+_distancia horizontal al jugador más cercano_
+`saveProg:15` `CJ_:20` `addPlayer:49` `removePlayer:56` `distJugadores:59` `overlaps:60` `toward:61` `respawnAt:66` `respawn:82`
 
 ## js/core/entrada.js — 5 KB, 94 líneas
 `GAMEKEYS:6` `doUse:57` `readInput:60`
@@ -181,13 +183,13 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 31 KB, 759 líneas
+## js/juego/combate.js — 33 KB, 783 líneas
 _proyectiles propios y enemigos_
-`HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:48` `pointInBox:59` `rayHit:66` `aimDir:100` `castDart:121` `castPulse:135` `castDog:149` `castLink:157` `trySkill:174` `hurt:176` `addXP:194` `CC_:205` `DG_:206` `THREAT:207` `threatDanger:208` `campAlert:211` `patrolEnemy:216` `updateCampGroups:227` `campTarget:234` `directorBudget:243` `spawnEnemy:255` `groundYAt:256` `eOverlap:263` `moveEnemy:270` `hitEnemy:279` `bloaterBurst:301` `killEnemy:307` `wander:333` `bossSummon:345` `triggerBossAttack:355` `separateEnemies:397` `updEnemy:415` `updLights:518` `ss:551` `mixField:552` `updZone:563` `lvSprite:576` `lvColor:596` `HBMAT:597` `tacticRole:599` `tacticalTarget:607` `spawnZombieAt:620` `spawnMob:659` `removeEnemy:676` `updCamps:677` `updCombat:707`
+`HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:49` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `aimDir:118` `castDart:139` `castPulse:153` `castDog:167` `castLink:175` `trySkill:192` `hurt:194` `addXP:211` `CC_:222` `DG_:223` `THREAT:224` `threatDanger:225` `campAlert:228` `patrolEnemy:233` `updateCampGroups:244` `campTarget:251` `directorBudget:260` `spawnEnemy:273` `groundYAt:274` `eOverlap:281` `moveEnemy:288` `hitEnemy:298` `bloaterBurst:321` `killEnemy:327` `wander:353` `bossSummon:365` `triggerBossAttack:375` `separateEnemies:417` `updEnemy:435` `updLights:536` `ss:569` `mixField:570` `updZone:581` `lvSprite:594` `lvColor:614` `HBMAT:615` `tacticRole:617` `tacticalTarget:625` `spawnZombieAt:639` `spawnMob:678` `removeEnemy:695` `updCamps:696` `updCombat:726`
 
-## js/core/fisica.js — 12 KB, 312 líneas
+## js/core/fisica.js — 12 KB, 314 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `physics:23` `NUDGES:215`
+`jumpKind:7` `redirect:13` `land:14` `physics:25` `NUDGES:217`
 
 ## js/core/camara.js — 22 KB, 367 líneas
 _perro_
@@ -201,5 +203,6 @@ _retrato pixelado_
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/bucle.js — 4 KB, 108 líneas
+## js/core/bucle.js — 4 KB, 109 líneas
+_el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y l_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:72`

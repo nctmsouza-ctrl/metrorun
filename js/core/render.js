@@ -3,7 +3,7 @@
 "use strict";
 /* ================= Render pixelado ================= */
 const canvas=$("c");let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});}
+try{renderer=SIN_DIBUJO?window.CV_RENDERER:new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:"high-performance"});}
 catch(e){
   $("err").style.display="flex";
   $("errmsg").textContent="Tu navegador no pudo abrir gráficos 3D (WebGL).";
@@ -40,7 +40,7 @@ function updShadow(px,pz){if(!sunL.castShadow)return;const sx=Math.round(px/2)*2
 /* ---- mapa de entorno PBR procedural (reflejos de cielo nocturno, faroles y neón sin pases extra) ---- */
 let ENV_CITY=null,ENV_METRO=null;
 (function(){
-  if(!THREE.PMREMGenerator)return;
+  if(!THREE.PMREMGenerator||SIN_DIBUJO)return;
   try{
     const pmrem=new THREE.PMREMGenerator(renderer);
     if(pmrem.compileEquirectangularShader)pmrem.compileEquirectangularShader();

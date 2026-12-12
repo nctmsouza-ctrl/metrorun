@@ -167,6 +167,7 @@ function _pbrNoise(u,v,freq,seed){
   return a+(b-a)*sx+(c-a+(a-b-c+d)*sx)*sy;
 }
 function derivePBR(src,opts,dst){
+  if(SIN_DIBUJO)return null;
   opts=opts||{};
   const S=opts.size||256,str=opts.strength!=null?opts.strength:3.2;
   const roMin=opts.roMin!=null?opts.roMin:0.35,roMax=opts.roMax!=null?opts.roMax:0.92;

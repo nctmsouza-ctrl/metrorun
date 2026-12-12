@@ -10,7 +10,8 @@
     "lint": "node --check server.js && node tests/check.js",
     "check": "node tests/check.js",
     "mapa": "node tests/mapa.js",
-    "test": "node tests/check.js && node tests/regresion.js",
+    "test": "node tests/check.js && node tests/simulacion.js && node tests/regresion.js",
+    "simulacion": "node tests/simulacion.js",
     "shot": "node tests/shot.js",
     "recorrido": "node tests/recorrido.js",
     "modelos": "node tools/empaquetar-modelos.js"

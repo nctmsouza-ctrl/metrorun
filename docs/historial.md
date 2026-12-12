@@ -376,3 +376,16 @@ Hecho: los campamentos ahora tienen cuatro puntos de patrulla y espera configura
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
 No probado: sensación de flanqueo y patrullas en tu PC; la navegación implementada es local por puntos de campamento, no navmesh completo de edificios.
 Siguiente paso exacto: probar un campamento desde varios ángulos y entrar/salir de edificios; después implementar roles tácticos y rutas por portales para interiores.
+
+### 2026-12-11 · Codex (6) — Fase 4 de roles tácticos de mobs
+Hecho: los arquetipos existentes ahora tienen roles diferenciados: runners flanquean, heavies/bomberos/antimotines bloquean la trayectoria prevista, spitters mantienen distancia y zonifican, screamers funcionan como comandantes que se retiran y coordinan, y bloaters controlan área. Los parámetros tácticos quedan en js/config.js: anticipación de bloqueo, radios del screamer y distancia del spitter. Añadida la regresión tacticas.
+Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye tacticas, grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
+No probado: balance real de daño, presión y rutas en tu PC; los roles se validaron por asignación y ejecución automática.
+Siguiente paso exacto: probar combinaciones de roles en Hospital y Templo; después implementar eventos de horda y ataques coordinados con telegráficos claros.
+
+### 2026-12-11 · Claude (1) — Limpieza: recorrido por todos los hitos
+Hecho: nuevo `npm run recorrido` (tests/recorrido.js) que pasa por los 17 hitos de MAIPU_DATA, saca una foto frente a cada puerta en tests/out/recorrido/, revisa errores de consola y si hay colisiones en la línea de acceso. tests/shot.js y tests/interior.js ahora usan GPU (igual que regresion.js): con dibujo por software salían colores más oscuros que los reales y un cuadro negro falso abajo a la derecha (no es bug del juego; con GPU no aparece). Borrado js/core/tactil.js (controles de celular huérfanos: no se cargaba desde A.2). MAPA regenerado.
+Verificado: npm test ✔ (todas) · npm run recorrido: 0 errores de consola, 16/17 accesos despejados.
+Hallazgos sin corregir (los datos de puertas de MAIPU_DATA.landmarks hoy no los usa ningún código, solo el manifiesto): (1) Estadio: la puerta "Acceso Sur" (571,−380) tiene la línea de acceso tapada; el campamento real "Acceso Sur del Estadio" está en (490,−342). (2) Bomberos: la puerta está en el borde oriente (x=404) con face "e", al revés que el resto de los hitos (face = hacia donde miras al entrar). No hay convención escrita de `face`: definirla y corregir antes de B.3 (señalética).
+No probado: en tu PC. La escotilla del Refugio PM-01 se ve como una caja negra lisa (pendiente para el paso visual).
+Siguiente paso exacto: paso 2 del plan acordado con Matías: dejar Plaza de Maipú con el estilo objetivo (luz nocturna con contraste, piso mojado, niebla, focos y un kit de piezas para fachadas: balcones, aires acondicionados, rejas, cables, letreros, daño), usando `npm run shot` y `npm run recorrido` para comparar antes/después.

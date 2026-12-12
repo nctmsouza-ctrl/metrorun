@@ -195,6 +195,20 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.giro < 10, errores: errs }, r);
   },
+  // el mapa armado en Node (sim/cargar-mundo.js) tiene las mismas colisiones que el del navegador, y caminar da el mismo recorrido
+  async nodeIgualNavegador(b) {
+    const { cargarMundo, HUELLA } = require('../sim/cargar-mundo');
+    const recorrido = `(() => { const s = players[0].st; players[0].cam.yaw = -0.55;
+      Object.assign(s, { x: 24, y: 0.01, z: 12, vx: 0, vy: 0, vz: 0, face: 0, sta: 100, onGround: false });
+      for (let f = 0; f < 240; f++) physics(1 / 60, { ix: f > 150 ? 0.6 : 0, iz: 1, sprintHeld: f > 60, jumpPressed: f === 90, jumpHeld: f >= 90 && f < 100 });
+      return [s.x, s.y, s.z]; })()`;
+    const { evaluar } = cargarMundo(), nodo = { huella: evaluar(HUELLA), fin: evaluar(recorrido) };
+    const { p, errs } = await abrir(b);
+    const nav = { huella: await p.evaluate(HUELLA), fin: await p.evaluate(recorrido) };
+    await p.close();
+    const dif = Math.max(...nodo.fin.map((v, i) => Math.abs(v - nav.fin[i])));
+    return { ok: !errs.length && nodo.huella === nav.huella && dif < 1e-6, huellaNode: nodo.huella, huellaNavegador: nav.huella, diferenciaMetros: dif, errores: errs };
+  },
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);

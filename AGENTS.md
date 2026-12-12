@@ -29,7 +29,9 @@ Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones
 - `npm i` y `npx playwright install chromium` una sola vez.
 - `npm start` abre el servidor en http://127.0.0.1:3000 (usa 127.0.0.1: en "localhost" puede quedar una versión vieja guardada en caché).
 - `npm run check`: solo sintaxis (rápido; úsalo en cada cambio pequeño).
-- `npm test`: sintaxis + `tests/regresion.js` (abrir por archivo, exploración, campaña hasta la estación 2 y HUD con jefes). Levanta su propio servidor. **Mira las fotos** de `tests/out/regresion/` solo cuando el cambio sea visual.
+- `npm run simulacion`: mapa, física y enemigos en Node, sin navegador (unos segundos; úsalo al tocar física, colisiones o IA).
+- Azar: en reglas del juego usa `simRnd()`/`simRR()` (con semilla); `Math.random()`/`rr()` solo para lo visual y el sonido; `rng()` solo al construir el mapa.
+- `npm test`: sintaxis + simulación + `tests/regresion.js` (abrir por archivo, exploración, campaña hasta la estación 2 y HUD con jefes). Levanta su propio servidor. **Mira las fotos** de `tests/out/regresion/` solo cuando el cambio sea visual.
 - `npm run recorrido`: foto frente a cada uno de los 17 hitos (tests/out/recorrido/), errores de consola y accesos tapados. Útil tras cambios de mapa o visuales.
 - Modelos 3D con Blender (piloto): `tools/blender/*.py` fabrica el modelo sin abrir la interfaz →
   `"C:\Program Files\Blender Foundation\Blender 5.3lender.exe" -b -P tools/blender/escombros_piloto.py -- modelos/escombro_piloto.glb [foto.png] [semilla]`,

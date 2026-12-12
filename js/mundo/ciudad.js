@@ -117,7 +117,8 @@ const [t,a,b]=key.split("|"),c=parseInt(a),f=(t==="x"||t==="c")?parseFloat(b||"0
   return VCK[key]=[t==="r"?"R":t==="e"?"E":t==="p"?"P":t==="q"?"Q":t==="g"?"G":t==="c"?"C":t==="u"?"U":"X",((c>>16)&255)/255*f,
   ((c>>8)&255)/255*f,(c&255)/255*f];
   }
-function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){const t0=key.charCodeAt(0),vc=(key[1]==="|"&&(t0===114||t0===101||t0===120||t0===112||t0===113||t0===103||t0===99||t0===117))?vcOf(key):null;
+function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){if(SIN_DIBUJO)return;
+  const t0=key.charCodeAt(0),vc=(key[1]==="|"&&(t0===114||t0===101||t0===120||t0===112||t0===113||t0===103||t0===99||t0===117))?vcOf(key):null;
   if(!uvr){
     const T=vc?vc[0]:(t0===119?"W":""),sc=T==="R"?3:T==="P"?2.4:T==="Q"?2:T==="G"?4:T==="W"?12:0;
     if(sc){
@@ -148,6 +149,7 @@ function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){const t0=key.charCodeAt(0),vc=(k
   }
 // tarjeta de follaje con color por vértice (gradiente botánico oscuro abajo -> luz arriba en lote F)
 function leafQuad(p0,p1,p2,p3,nx,ny,nz,cBot,cTop){
+  if(SIN_DIBUJO)return;
   const B=bat("F@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500)),b=B.n;
   const r0=((cBot>>16)&255)/255,g0=((cBot>>8)&255)/255,b0=(cBot&255)/255;
   const r1=((cTop>>16)&255)/255,g1=((cTop>>8)&255)/255,b1=(cTop&255)/255;
@@ -183,7 +185,8 @@ quad(key,[x-h,y-k,z],[x+h,y-k,z],[x+h,y+k,z],[x-h,y+k,z],0,0,1,1,1);
   quad(key,[x,y-k,z-h],[x,y-k,z+h],[x,y+k,z+h],[x,y+k,z-h],1,0,0,1,1);}
 const LS=[];function lightAt(col,x,y,z,k){LS.push({x,y,z,col,k:k||1});}
 const BATM=[];  // mallas de lotes estáticos: se ocultan pasada la niebla (ver updArq)
-function flushBatches(){if(typeof flushModels==="function")flushModels(); // modelos .glb instanciados (escombros.js)
+function flushBatches(){if(SIN_DIBUJO){for(const k in BATCH)delete BATCH[k];return;}
+if(typeof flushModels==="function")flushModels(); // modelos .glb instanciados (escombros.js)
 for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.BufferGeometry();
   g.setAttribute("position",new THREE.BufferAttribute(B.pos.f32(),3));
   g.setAttribute("normal",new THREE.BufferAttribute(B.nor.f32(),3));

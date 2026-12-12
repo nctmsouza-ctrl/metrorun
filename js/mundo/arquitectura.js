@@ -27,7 +27,8 @@ function tnoise(S,cells,oct,R){const out=new Float32Array(S*S);let amp=1,tot=0;
   for(let i=0;i<S*S;i++)out[i]/=tot;return out;}
 // juego de texturas: color + normal (desde altura) + rugosidad, todas repetibles
 const ANS={pint:0.32,stuc:0.72,wood:0.45,parq:0.78,cer:0.68,cerb:0.82,shopfl:0.65,wlat:0.85,azu:0.78,fab:0.55,conc:0.88,brick:1.05,teja:0.95,zinc:0.75,memb:0.55,met:0.42};
-function mkTS(S,nStr,fn){const al=new Uint8ClampedArray(S*S*4),hh=new Float32Array(S*S),ro=new Float32Array(S*S).fill(0.8);
+function mkTS(S,nStr,fn){if(SIN_DIBUJO)return {}; // su azar (aRand) es propio: saltarla no mueve el mapa
+const al=new Uint8ClampedArray(S*S*4),hh=new Float32Array(S*S),ro=new Float32Array(S*S).fill(0.8);
 for(let i=0;i<S*S;i++)al[i*4+3]=255;
 fn(S,al,hh,ro);
   const nd=new Uint8ClampedArray(S*S*4),rd=new Uint8ClampedArray(S*S*4);
@@ -291,7 +292,8 @@ function abat(k,ext){
   };
   return B;
 }
-function aq(k,a,b,c,d,col,X,uvr){const B=abat(k,!!X),i=B.nv;
+function aq(k,a,b,c,d,col,X,uvr){if(SIN_DIBUJO)return;
+  const B=abat(k,!!X),i=B.nv;
   const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];
   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const L=Math.hypot(nx,ny,nz);if(L<1e-10)return;nx/=L;ny/=L;nz/=L;
   let tx=1,tz=0;if(Math.abs(ny)<0.999){const l=Math.hypot(nz,nx);tx=nz/l;tz=-nx/l;}

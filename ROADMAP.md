@@ -1,7 +1,8 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
+> **Siguiente paso exacto:** etapa 1 de red (red local con 2 jugadores), partiendo por no perder pulsaciones entre pasos de física (ver nota Claude (4) y "Etapas de red" en la sección 6).
+> **Decisión visual pendiente:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
@@ -70,6 +71,18 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 - [ ] E.3 Modo foto, tutorial ligero, prueba con jugadores y apertura del Túnel Norte hacia la siguiente estación (Santiago Bueras).
 - **Hito: primera versión mostrable del Acto 1 (Plaza de Maipú).**
 
+### Etapas de red · coop local y en línea (estudio: https://claude.ai/artifact/BWGgmyfpaCDFoVsMQYuK6b)
+Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con código y, a futuro, emparejamiento; se puede jugar solo sin internet con el mismo servidor en el PC.
+- [x] Etapa 0 · Preparar el código sin red: `players[]`, física por jugador, azar con semilla, mapa y física en Node.
+- [ ] Etapa 1 · Red local con 2 jugadores. Antes o durante:
+  - Guardar las pulsaciones (salto, deslizar) hasta el siguiente paso de física, en vez de descartarlas por cuadro.
+  - `updCombat` corre con el dt de cada cuadro: en el servidor debe ir a paso fijo para que la semilla sirva.
+  - Colisiones que Node aún no tiene: refugio PM-01 (se arman en escenas.js) e interiores cercanos (`updArq` los carga según un solo jugador).
+  - Cuerpo y perro propios para los demás jugadores (`addPlayer` los deja en null).
+  - Ajustes de movimiento `P` (panel T) iguales para todos: los fija el servidor.
+- [ ] Etapa 2 · Zombis, combate y botín en el servidor: habilidades, disparos y XP todavía son solo del jugador local.
+- [ ] Etapa 3 · En línea.
+- [ ] Etapa 4 · Vocaciones en coop.
 
 ---
 
@@ -79,19 +92,6 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 - Personajes vóxel: FXAA mejorado + filtro lineal HD y balanceo secundario activados por defecto en calidad media (revisar en PC si requiere ajuste fino).
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
-
-### 2026-12-11 · Codex (6) — Fase 4 de roles tácticos de mobs
-Hecho: los arquetipos existentes ahora tienen roles diferenciados: runners flanquean, heavies/bomberos/antimotines bloquean la trayectoria prevista, spitters mantienen distancia y zonifican, screamers funcionan como comandantes que se retiran y coordinan, y bloaters controlan área. Los parámetros tácticos quedan en js/config.js: anticipación de bloqueo, radios del screamer y distancia del spitter. Añadida la regresión tacticas.
-Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye tacticas, grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
-No probado: balance real de daño, presión y rutas en tu PC; los roles se validaron por asignación y ejecución automática.
-Siguiente paso exacto: probar combinaciones de roles en Hospital y Templo; después implementar eventos de horda y ataques coordinados con telegráficos claros.
-
-### 2026-12-11 · Claude (1) — Limpieza: recorrido por todos los hitos
-Hecho: nuevo `npm run recorrido` (tests/recorrido.js) que pasa por los 17 hitos de MAIPU_DATA, saca una foto frente a cada puerta en tests/out/recorrido/, revisa errores de consola y si hay colisiones en la línea de acceso. tests/shot.js y tests/interior.js ahora usan GPU (igual que regresion.js): con dibujo por software salían colores más oscuros que los reales y un cuadro negro falso abajo a la derecha (no es bug del juego; con GPU no aparece). Borrado js/core/tactil.js (controles de celular huérfanos: no se cargaba desde A.2). MAPA regenerado.
-Verificado: npm test ✔ (todas) · npm run recorrido: 0 errores de consola, 16/17 accesos despejados.
-Hallazgos sin corregir (los datos de puertas de MAIPU_DATA.landmarks hoy no los usa ningún código, solo el manifiesto): (1) Estadio: la puerta "Acceso Sur" (571,−380) tiene la línea de acceso tapada; el campamento real "Acceso Sur del Estadio" está en (490,−342). (2) Bomberos: la puerta está en el borde oriente (x=404) con face "e", al revés que el resto de los hitos (face = hacia donde miras al entrar). No hay convención escrita de `face`: definirla y corregir antes de B.3 (señalética).
-No probado: en tu PC. La escotilla del Refugio PM-01 se ve como una caja negra lisa (pendiente para el paso visual).
-Siguiente paso exacto: paso 2 del plan acordado con Matías: dejar Plaza de Maipú con el estilo objetivo (luz nocturna con contraste, piso mojado, niebla, focos y un kit de piezas para fachadas: balcones, aires acondicionados, rejas, cables, letreros, daño), usando `npm run shot` y `npm run recorrido` para comparar antes/después.
 
 ### 2026-12-11 · Claude (2) — Visual Plaza, etapa 1: escombros, sacos, mugre y charcos
 Hecho: nuevo js/mundo/escombros.js (cargado antes de maipu.js). `rubble()` ahora arma montones con trozos de hormigón quebrados (prismas irregulares con oclusión por vértice), losas partidas inclinadas con fierros oxidados, ladrillos, gravilla y polvo; `sandbags()` hace sacos abultados con color y giro variados. Material nuevo "D" en ciudad.js: calcomanías de mugre (atlas TX_GRIME: mancha, grietas, aceite, barro), sin sombra. Plaza: baldosa más oscura y gastada (0xc8ccd4→0x8c8f96, senderos 0x80848a), 650 manchas en la explanada y mugre en senderos, barro de dos tonos y 28 charcos sobre la tierra, 34 charcos en la explanada, agua estancada en trincheras y montículos de tierra removida detrás de los sacos. El detalle usa semilla local (_prng): consume de rng() lo mismo que antes, y la huella del mapa (campamentos, fuegos, USE, anexos) es idéntica.
@@ -104,6 +104,13 @@ Hecho: instalado Blender 5.3.1 (winget, paquete oficial). tools/blender/escombro
 Verificado: npm test ✔ (14/14) · exploracion 5/5 · recorrido 0 errores · fotos A/B procedural vs Blender en 3 puntos · huella del mapa intacta (rubbleBurn).
 No probado: en tu PC. El montículo no tiene colisión propia (solo una caja en el núcleo): el jugador se hunde un poco en los bordes. +~43k triángulos dibujados (6 copias) en 1 draw call; el .glb pesa 740 KB (se puede comprimir).
 Siguiente paso exacto: Matías decide si el salto de calidad vale la pena. Si sí: kit de guerra urbana en Blender (variantes de escombros con otras semillas, barricada de muebles, trinchera con tablones, pileta rota, carpa, poste caído) y usarlo también fuera de la plaza; si no, volver a mejoras por código (iluminación de la plaza y `strip()` iluminado).
+
+### 2026-12-11 · Claude (4) — Etapa 0 de red: código listo para separar cliente y servidor
+Hecho: (1) `players[]` en js/juego/estado.js (máx. `CONFIG.jugador.maxJugadores` = 6); players[0] es el jugador local y envuelve st, cam, prog, player y dog, así que el código viejo sigue igual. `physics(dt, inp, j)` mueve al jugador que reciba. Los enemigos eligen objetivo (`elegirObjetivo`: visible y más cercano, sin cambiar por poco: `campamentos.cambioObjetivo`); golpes, ataques ZA y campamentos consideran a todos. (2) `simRnd()`/`simRR()` con semilla (`CONFIG.simulacion.semilla`, 0 = partida distinta cada vez) para IA, daño, botín y apariciones; Math.random queda solo para lo visual y el sonido. (3) sim/cargar-mundo.js arma el mapa real en Node sin navegador ni mallas (~3 s) leyendo los mismos archivos que index.html; `SIN_DIBUJO` salta texturas y lotes. (4) Arreglado un congelamiento al azar que ya existía: el primer cuadro podía traer dt negativo, las piernas quedaban en 1e27 y footIK no terminaba nunca.
+Verificado: npm test ✔ (5 pruebas de simulación en Node + 19 en navegador; nuevas: jugadores, objetivos, semilla, cuadroAtrasado, nodeIgualNavegador). Node y navegador dan las mismas 38.545 cajas y el mismo recorrido de 4 s (diferencia 0).
+No probado: jugándolo a mano en el PC de Matías; más de 2 jugadores peleando a la vez.
+Pendiente encontrado (sin tocar, cambia la sensación de juego): en monitores de más de 60 Hz se pierden pulsaciones de salto y deslizamiento, porque bucle.js descarta la tecla si en ese cuadro no toca paso de física. Simulado: responde el 80 % a 75 Hz, 42 % a 144 Hz. Podría explicar también que la prueba `exploracion` fallara a ratos (2 de 6 corridas antes de estos cambios).
+Siguiente paso exacto: etapa 1 de red (ver sección 6, "Etapas de red"), partiendo por guardar las pulsaciones hasta el siguiente paso de física, que también es requisito para enviar la entrada por red.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

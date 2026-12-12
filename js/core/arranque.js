@@ -3,6 +3,8 @@
 "use strict";
 const $=id=>document.getElementById(id);
 let escenas, backpack;
+// true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar mallas de la ciudad
+const SIN_DIBUJO=window.CV_SIN_DIBUJO===true;
 if(typeof THREE==="undefined"){
   $("err").style.display="flex";
   $("errmsg").textContent="No se cargó la librería 3D (Three.js). Revisa tu conexión y recarga.";
