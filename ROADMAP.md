@@ -8,7 +8,7 @@ Matías juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lín
 ## Estado
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.
 - En `main`: imagen 2K, personajes v8, puertas, retroceso, 13 armas, red local con zombis en común.
-- Sin unir: botín (rama `claude/project-thread-wqzcft`), falta que Matías diga si sale poco, justo o demasiado.
+- Botín unido: falta que Matías diga si sale poco, justo o demasiado.
 - La historia: la gente vive en el metro; cada salida a la superficie es una apuesta (buscar, decidir cuándo volver, mejorar el refugio).
 
 ## Pendiente
@@ -20,7 +20,5 @@ Matías juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lín
 - Puertas: barricadas para la almádena, guardarlas, verlas abiertas desde lejos.
 
 ## Decisiones de Matías pendientes
-- Aprobar el bloque visual de `ESTANDAR.md`.
 - Pantalla de inicio: tono, amenaza visible y música.
-- Kit de escombros en Blender o seguir con iluminación por código.
 - En sprint, ¿alargar piernas o acortar zancada?

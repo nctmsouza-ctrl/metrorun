@@ -21,7 +21,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 - En pruebas nuevas, **sin esperas de tiempo fijo**: se espera una condición.
 - No se mide FPS en el PC de Matías. Sin marcas registradas, sin autos, sin memorial DDHH.
 
-## 3. Visual — PROPUESTA, falta el visto bueno de Matías
+## 3. Visual (aprobado por Matías el 2026-12-12)
 **Estilo:** noche lluviosa, materiales mate y gastados, **sin neón**; la luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja.
 
 | Vocación | Color | Vocación | Color |
@@ -41,7 +41,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 
 - **Nombres** (minúsculas, sin espacios ni tildes): `p_<vocación>`, `m_<vocación>`, `a_<arma>`, `prop_<nombre>` en `modelos/`; imágenes en `img/<tipo>/`.
 - **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m.
-- **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 37,9: casi lleno, un modelo nuevo pide adelgazar otro) y el juego entero máximo 45 MB.
+- **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 36,9: casi lleno, un modelo nuevo pide adelgazar otro) y el juego entero máximo 45 MB.
 - **Fluidez:** meta 60 fps a 2560×1440 (RTX 4060), juzgada por Matías jugando. Como freno en el código: hasta 400 llamadas de dibujo y 500.000 triángulos por pasada.
 
 ## 4. Terminado significa
