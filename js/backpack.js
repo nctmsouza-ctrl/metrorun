@@ -146,8 +146,14 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     render();
   }
 
-  function row(parent, name, detail, label, action, disabled = false) {
+  // ícono del objeto (img/objetos/<id>.png, renderizados en Blender: tools/blender/armas.py y objetos.py)
+  function row(parent, name, detail, label, action, disabled = false, id = "") {
     const entry = document.createElement("li");
+    if (id) {
+      const icon = document.createElement("i");
+      icon.className = "obj"; icon.style.backgroundImage = "url(img/objetos/" + id + ".png)";
+      entry.append(icon);
+    }
     const body = document.createElement("span");
     const title = document.createElement("strong");
     const description = document.createElement("small");
@@ -169,14 +175,21 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   function render() {
     view.items.replaceChildren();
     view.recipes.replaceChildren();
-    for (const [id, item] of Object.entries(items)) {
+    // agrupado: armas, protección, suministros y materiales (misma lista de antes, solo ordenada)
+    const GRUPOS = [["weapon", "Armas"], ["armor", "Protección"], ["supply", "Suministros"], ["material", "Materiales y munición"]];
+    const lista = Object.entries(items).filter(([id]) => quantity(id));
+    for (const [kind, titulo] of GRUPOS) {
+      if (!lista.some(([, it]) => it.kind === kind)) continue;
+      const h = document.createElement("li"); h.className = "grupo"; h.textContent = titulo; view.items.append(h);
+      for (const [id, item] of lista) {
+      if (item.kind !== kind) continue;
       const count = quantity(id);
-      if (!count) continue;
       const equipped = item.kind === "weapon" ? ranuras[CONFIG.armas[id].ranura] === id : id === equippedArmor;
       const material = item.kind === "material";
       const gear = item.kind === "weapon" || item.kind === "armor";
       row(view.items, item.name + (item.limit ? " · " + count + "/" + limit(id) : ""), item.text,
-        equipped ? "Equipado" : gear ? "Equipar" : "Usar", material ? null : () => use(id), equipped);
+        equipped ? "Equipado" : gear ? "Equipar" : "Usar", material ? null : () => use(id), equipped, id);
+      }
     }
     view.workshop.hidden = !workshop;
     if (workshop) {
@@ -185,7 +198,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
         const disabled = room(recipe.id) < (recipe.qty || 1) || costs.some(([id, amount]) => quantity(id) < amount);
         row(view.recipes, items[recipe.id].name + (recipe.qty ? " ×" + recipe.qty : ""),
           costs.map(([id, amount]) => items[id].name + " " + quantity(id) + "/" + amount).join(" · "),
-          "Fabricar", () => craft(recipe), disabled);
+          "Fabricar", () => craft(recipe), disabled, recipe.id);
       }
     }
   }

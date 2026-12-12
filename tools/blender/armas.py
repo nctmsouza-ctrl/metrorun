@@ -1,6 +1,6 @@
 # Cyber-Vet · tools/blender/armas.py — las doce armas, modeladas por script con el taller de personaje_lib.py.
 # Uso (desde la raíz del repo; carpetas con ruta completa):
-#   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/armas.py -- <arma|todas> <carpeta .glb> [carpeta fotos]
+#   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/armas.py -- <arma|todas> <carpeta .glb> [carpeta de íconos: img/objetos]
 #   luego: npm run modelos
 # Cada arma sale en modelos/a_<id>.glb. Medidas reales en metros, las mismas del juego (js/juego/personajes-armas.js):
 # empuñadura (mano derecha) en el origen, cañón hacia +Y (en el juego: -z), arriba +Z. La punta del cañón queda en INFO.boca.
@@ -248,4 +248,5 @@ if __name__ == "__main__":
         if cual not in ("todas", nombre): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
         A = Arma(); fn(A); A.cierra()
-        L.terminar(os.path.join(sal, "a_" + nombre + ".glb"), piel=False, alcance=0.06, desgaste=0.3)
+        datos = L.terminar(os.path.join(sal, "a_" + nombre + ".glb"), piel=False, alcance=0.06, desgaste=0.3)
+        if fotos: L.icono(datos, os.path.join(fotos, nombre + ".png"))   # ícono de la mochila (img/objetos)

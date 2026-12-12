@@ -189,3 +189,14 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #mmf,#mm,.sk,#xp,#cross,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen,#backpack section{filter:saturate(.22) brightness(1.06)}
 .bar{filter:saturate(.7)}
 #lvl{color:#e8e4da;text-shadow:1px 1px 0 #000}
+
+/* mochila: íconos de los objetos (renderizados en Blender), grupos y marco mate en vez de neón */
+#backpack section{filter:none;border-image-source:url(../img/hud/panel-mate.png)}
+#backpack button{border-image-source:url(../img/hud/pildora-mate.png);color:#e8e4da}
+#backpack h2{color:#e8e4da}
+#backpack h3{color:#d9c9a0}
+#backpack li{justify-content:flex-start}
+#backpack li>span{flex:1}
+#backpack li small{color:#b9bcc0}
+#backpack li i.obj{flex:none;width:6.6em;height:3.3em;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #000b)}
+#backpack li.grupo{padding:1em .1em .3em;color:#c9c2a8;font-size:.78em;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #5b6b80}

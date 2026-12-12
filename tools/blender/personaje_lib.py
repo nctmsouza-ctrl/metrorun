@@ -491,3 +491,36 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
         co.location = ojo; co.rotation_euler = (mira - ojo).to_track_quat("-Z", "Y").to_euler(); cam.lens = 85
         sc.render.resolution_x, sc.render.resolution_y = 256, 256; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
         sc.render.filepath = retrato; bpy.ops.render.render(write_still=True)
+
+
+def icono(datos, png, res=(256, 128), desde=(1.0, -0.3, 0.35), margen=1.1):
+    """ícono para la mochila: el objeto solo, sobre fondo transparente, con cámara sin perspectiva que lo encuadra justo.
+    'desde' es hacia dónde queda la cámara vista desde el objeto (por defecto de lado: el cañón apunta a la derecha)."""
+    POS, NOR, COL, IDX = datos
+    lin = lambda c: tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
+    me = bpy.data.meshes.new("icono"); P = [Vector((p[0], -p[2], p[1])) for p in POS]
+    me.from_pydata(P, [], [tuple(IDX[i:i + 3]) for i in range(0, len(IDX), 3)])
+    ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+    for i, c in enumerate(COL): ca.data[i].color = (*lin(c), 1)
+    me.normals_split_custom_set_from_vertices([(n[0], -n[2], n[1]) for n in NOR])
+    mat = bpy.data.materials.new("m"); mat.use_nodes = True; nt = mat.node_tree
+    b = nt.nodes["Principled BSDF"]; a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"
+    nt.links.new(a.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.6
+    me.materials.append(mat); sc = bpy.context.scene
+    sc.collection.objects.link(bpy.data.objects.new("icono", me))
+    d = Vector(desde).normalized(); q = (-d).to_track_quat("-Z", "Y"); der, arr = q @ Vector((1, 0, 0)), q @ Vector((0, 1, 0))
+    xs = [p.dot(der) for p in P]; ys = [p.dot(arr) for p in P]; zs = [p.dot(d) for p in P]
+    c = der * ((min(xs) + max(xs)) / 2) + arr * ((min(ys) + max(ys)) / 2) + d * ((min(zs) + max(zs)) / 2)
+    cam = bpy.data.cameras.new("c"); cam.type = "ORTHO"; cam.ortho_scale = max(max(xs) - min(xs), (max(ys) - min(ys)) * res[0] / res[1]) * margen
+    co = bpy.data.objects.new("c", cam); co.location = c + d * 5; co.rotation_euler = q.to_euler(); sc.collection.objects.link(co); sc.camera = co
+    for nombre, e, dl, col in (("k", 3.4, d + arr * 0.9 + der * -0.6, (1, 0.96, 0.9)), ("f", 1.3, d - arr * 0.3 + der * 1.2, (0.8, 0.88, 1)), ("r", 1.6, -d + arr * 0.8, (0.9, 0.95, 1))):
+        Lz = bpy.data.lights.new(nombre, "SUN"); Lz.energy = e; Lz.color = col; lo = bpy.data.objects.new(nombre, Lz)
+        lo.rotation_euler = (-Vector(dl)).to_track_quat("-Z", "Y").to_euler(); sc.collection.objects.link(lo)
+    w = bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (0.25, 0.27, 0.3, 1)
+    sc.render.film_transparent = True; sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.image_settings.file_format = "PNG"; sc.render.image_settings.color_mode = "RGBA"; sc.render.filepath = png
+    for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT", "BLENDER_WORKBENCH"):
+        try: sc.render.engine = eng; break
+        except Exception: pass
+    sc.view_settings.view_transform = "Standard"
+    bpy.ops.render.render(write_still=True)
