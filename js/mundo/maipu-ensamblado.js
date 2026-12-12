@@ -16,7 +16,7 @@
 buildPlaza();buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();buildCentro();buildRim();
 veredasDeBorde();
 paintRoads();roadRubble();roadLamps();streetDress();
-busCorridor();
+busCorridor();pieDeEdificios();
 for(let t=-590;t<880;t+=12){
   if(Math.abs(t)<20||onMR(t,0,MR[1]))continue;
   slab(t-4.5,t+4.5,-1.6,1.6,0x2a2c34,0.45);

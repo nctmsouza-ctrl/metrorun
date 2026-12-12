@@ -239,6 +239,7 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
     color:0xa8c0cc,roughness:0.06,metalness:0.2,transparent:true,opacity:0.2,depthWrite:false,
     side:THREE.DoubleSide
   });
+  else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
   metalness:0.15,side:THREE.DoubleSide});
   else if(k==="propem")
@@ -448,10 +449,10 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;
+    const m=new THREE.Mesh(g,amat(B.k,lod));if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
-      m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s";
+      m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
     }
     m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);out.push(m);}
   S.B={};return out;}

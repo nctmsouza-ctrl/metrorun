@@ -52,17 +52,21 @@ _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `facade:11` `gringoTower:22` `chinoTower:40` `sudTower:61` `palm:77` `caribeTower:85` `periTower:95` `lowrise:100` `lamp:103` `crate:114` `topq:116` `botq:117` `INTR:118` `ponerEn:126` `tpVista:139` `tpTo:151` `annex:156` `LB:159` `LE:165` `P:166` `PE:167`
 
-## js/mundo/arquitectura.js — 25 KB, 458 líneas
+## js/mundo/arquitectura.js — 25 KB, 459 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:284` `abat:285` `aq:295` `abx:315` `FRM:324` `setFr:325` `WP:335` `lq:336` `alb:337` `fq:342` `hq:345` `lrb:350` `aseg:356` `acylL:363` `ivMinus:369` `rectMinus:379` `wallF:402` `floorF:403` `acolW:408` `acol:415` `alit:420` `gridDel:421` `ALODM:431` `aflush:432`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:338` `fq:343` `hq:346` `lrb:351` `aseg:357` `acylL:364` `ivMinus:370` `rectMinus:380` `wallF:403` `floorF:404` `acolW:409` `acol:416` `alit:421` `gridDel:422` `ALODM:432` `aflush:433`
 
 ## js/mundo/arquitectura-unidades.js — 12 KB, 227 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
 `DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:47` `setHid:60` `GFX:61` `updArq:62` `SDO:94` `sideC:95` `sideL:96` `asp:98` `sbx:99` `sq:104` `opsOf:108` `holesOf:109` `roomOf:113` `AWHT:119` `propUV:120` `sprop:121` `glassFake:126` `lodShell:135` `detShell:161` `winAsm:183` `doorAsm:210`
 
-## js/mundo/arquitectura-partes.js — 13 KB, 229 líneas
+## js/mundo/arquitectura-partes.js — 13 KB, 231 líneas
 _soportes laterales de fierro bajo el toldo_
-`staticParts:4` `facadeProps:23` `roofGable:145` `roofFlat:185` `extCols:210`
+`staticParts:4` `facadeProps:24` `roofGable:147` `roofFlat:187` `extCols:212`
+
+## js/mundo/arquitectura-detalle.js — 14 KB, 174 líneas
+_0: chorreos que nacen arriba y se pierden hacia abajo_
+`TX_MURO:7` `texMuro:8` `matMuro:38` `celdaUV:40` `manchaMuro:42` `PIE_EDIF:46` `ROTULOS:47` `letreroLocal:49` `detalleEdificio:55` `pieDeEdificios:139` `PAP:140` `PATIOS:167` `patioManzana:168` `mataMaleza:171`
 
 ## js/mundo/muebles.js — 12 KB, 314 líneas
 _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
@@ -92,8 +96,8 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `bloque:60` `edificio:68`
 
-## js/mundo/manzanas.js — 4 KB, 57 líneas
-`arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
+## js/mundo/manzanas.js — 4 KB, 58 líneas
+`arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:48`
 
 ## js/mundo/calles.js — 34 KB, 608 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
@@ -135,9 +139,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 113 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 119 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:106`
+`ZCAMPS:27` `RAIN:112`
 
 ## js/mundo/metro-base.js — 31 KB, 638 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
