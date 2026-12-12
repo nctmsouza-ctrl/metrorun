@@ -19,7 +19,7 @@ Ten en cuenta:
 - Los datos dan una vuelta por Cloudflare, así que puede sentirse más atraso que con Hamachi o Tailscale. Si molesta, usen una de esas.
 - El enlace cambia cada vez que ejecutas `npm run tunel`, y deja de servir al cerrar la ventana.
 - Cualquiera que tenga el enlace con el código puede entrar: mándalo solo a tus amigos, no lo publiques. Por el enlace solo se ve el juego, no el resto de tu PC, y nadie puede unirse sin el código.
-- Es un servicio de prueba de Cloudflare, sin garantía de que esté siempre disponible.
+- Es un servicio de prueba de Cloudflare, sin garantía de que esté siempre disponible. A veces responde que hay demasiados pedidos: espera unos 10 minutos y repite, o usen Hamachi.
 
 Los pasos que siguen son para jugar en la misma casa o con una red privada.
 

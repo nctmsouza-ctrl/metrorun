@@ -30,7 +30,9 @@ function abrirTunel({ puerto, enlace, log = console.log }) {
   p.on('error', e => log('No se pudo abrir el túnel: ' + e.message));
   p.on('exit', () => {
     if (cerrando) return;
-    log(listo ? 'El túnel de Cloudflare se cerró. Para un enlace nuevo, cierra esta ventana y repite npm run tunel.' : 'Cloudflare no dio un enlace. Esto dijo:\n' + texto.slice(-600));
+    log(listo ? 'El túnel de Cloudflare se cerró. Para un enlace nuevo, cierra esta ventana y repite npm run tunel.'
+      : /status 429/.test(texto) ? 'Cloudflare está recibiendo demasiados pedidos y no dio un enlace. Espera unos 10 minutos, cierra esta ventana y repite npm run tunel.\nMientras tanto la partida funciona en la red local, Hamachi y Tailscale.'
+      : 'Cloudflare no dio un enlace. Esto dijo:\n' + texto.slice(-600));
     enlace(null);
   });
   const cerrar = () => { cerrando = true; p.kill(); };
