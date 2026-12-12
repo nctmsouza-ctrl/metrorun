@@ -49,7 +49,7 @@ fs.mkdirSync(out, { recursive: true });
     const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 90, type: 'jpeg', ...(process.env.AGARRE_ZOOM ? { clip: { x: 440, y: 260, width: 800, height: 450 } } : {}) }); // AGARRE_ZOOM=1: solo el cuadrante del arma
     for (const id of ids) {
       await p.evaluate(id => { AR.id = id; AR.rec = null; AR.apunta = false; window.__fij && clearInterval(window.__fij); }, id); await p.waitForTimeout(500); await foto('p-' + id + '-reposo');
-      await p.evaluate(() => { window.__fij = setInterval(() => { AR.apunta = true; }, 4); }); await p.waitForTimeout(500); await foto('p-' + id + '-apunta'); await p.evaluate(() => { clearInterval(window.__fij); AR.apunta = false; }); await p.waitForTimeout(300);
+      await p.evaluate(() => { window.__fij = setInterval(() => { AR.apunta = true; AR.ap = 1; }, 2); }); await p.waitForTimeout(500); await foto('p-' + id + '-apunta'); await p.evaluate(() => { clearInterval(window.__fij); AR.apunta = false; }); await p.waitForTimeout(300);
       await p.evaluate(() => { window.__fij = setInterval(() => { AR.rec = { t: 0.45 * 1.2, dur: 1.2 }; }, 8); }); await p.waitForTimeout(350); await foto('p-' + id + '-recarga');
       await p.evaluate(() => { clearInterval(window.__fij); AR.rec = null; });
     }

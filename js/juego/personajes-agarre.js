@@ -41,9 +41,9 @@ const AGARRE=(()=>{
   return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
     bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
-    POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8])},
+    POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
-    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2]}};
+    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.33,-0.17,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.25}};
 })();
 const _aq={c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
@@ -237,10 +237,11 @@ const _FPG={};
 function _brazosGeo(voc,g){ // solo los triángulos de mangas y manos
   if(_FPG[voc])return _FPG[voc];
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ix=g.index.array,n=g.attributes.position.count,es=new Uint8Array(n);
-  const br=new Set(["shL","elL","wrL","shR","elR","wrR"].map(h=>H.indexOf(h)));
+  const br=new Set(["shL","elL","wrL","shR","elR","wrR","dL1","dL2","dR1","dR2","dRi"].map(h=>H.indexOf(h)).filter(i=>i>=0));
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
   const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);
+  {const w2=sw.clone(),a=w2.array;for(let i=0;i<n;i++){if(!es[i])continue;let t=0,t0=0;for(let k=0;k<4;k++){t0+=a[i*4+k];if(!br.has(si.array[i*4+k]))a[i*4+k]=0;t+=a[i*4+k];}for(let k=0;k<4;k++)a[i*4+k]=a[i*4+k]*t0/(t||1);}q.setAttribute("skinWeight",w2);} // solo huesos del brazo: lo que colgaba del pecho se estiraba en cintas
   q.setIndex(new THREE.BufferAttribute(new (n>65535?Uint32Array:Uint16Array)(sal),1));q.userData=g.userData;
   return _FPG[voc]=q;
 }
@@ -261,12 +262,20 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   const A=ARMAS3D.agarre(id),p=AGARRE.FP.pecho,hR=AGARRE.FP.hR,hL=AGARRE.FP.hL,k=1-Math.exp(-18*dt);
   K.arma=id;
   for(const a of [K.armL,K.armR]){a.sh.quaternion.set(0,0,0,1);a.el.quaternion.set(0,0,0,1);a.wr.quaternion.set(0,0,0,1);}
-  K.armR.sh.position.set(hR[0]-p[0],hR[1]-p[1],hR[2]-p[2]);K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);
   _pg.G.set(g.position.x-p[0],g.position.y-p[1],g.position.z-p[2]);
+  // los hombros no se ven: se ponen donde el antebrazo sigue a la mano sin torcer la muñeca: codo detrás de la mano y brazo en el plano en que dobla el codo (uR, uL en el marco de la mano)
+  {const F=AGARRE.FP,L=11*V,Q=_aq,v=Q.v,e=Q.e;
+    Q.h.copy(g.quaternion);if(A.giro)Q.h.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));Q.h.multiply(AGARRE.Di);
+    v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,L,0).applyQuaternion(Q.h).add(v);
+    Q.d.set(F.uR[0],F.uR[1],F.uR[2]).applyQuaternion(Q.h).multiplyScalar(L).add(e);K.armR.sh.position.copy(Q.d);
+    if(A.c){v.set(A.c[0],A.c[1],A.c[2]).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
+      if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
+        S.lerp(v.set(F.uL[0],F.uL[1],F.uL[2]).applyQuaternion(K.qI).multiplyScalar(L).add(e),F.sigue);}}
+    else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
   const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   if(K.fpL<0.99){K.armL.sh.quaternion.setFromEuler(_aq.eu.set(0.9,0,-0.5));} // la mano que suelta baja fuera de cuadro
-  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,r),k,fp:true,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.apL});
+  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,r),k,fp:true,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.fpL});
   return true;
 }
 
