@@ -10,14 +10,20 @@ function buildPlaza(){const P=PLZ;MAPLOTS.push([P.x0,P.x1,P.z0,P.z1,5]);
   topq((P.x0+P.x1)/2,0.03,(P.z0+P.z1)/2,P.x1-P.x0,P.z1-P.z0,"g|"+hx(0x1c3122));
   for(let i=0;i<40;i++)topq(rn(P.x0+10,P.x1-10),0.034,rn(P.z0+10,P.z1-10),rn(8,26),rn(8,22),"g|"+hx(pk([0x213826,0x192b1e,0x273620,0x1e3022])));
   // Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)
-  topq(335,0.042,-125,176,196,"p|"+hx(0xc8ccd4));
+  topq(335,0.042,-125,176,196,"p|"+hx(0x8c8f96)); // baldosa gastada (antes 0xc8ccd4: se veía recién lavada)
   const ck=roofKey(0x3a3c48);
   for(const [x,z,w,d] of [[(P.x0+P.x1)/2,P.z1-0.5,P.x1-P.x0,1],[(P.x0+P.x1)/2,P.z0+0.5,P.x1-P.x0,
   1],[P.x0+0.5,(P.z0+P.z1)/2,1,P.z1-P.z0],[P.x1-0.5,(P.z0+P.z1)/2,1,P.z1-P.z0]]){
     box(x,0,z,w,0.25,d,ck,ck,false);
     addBox(x,0,z,w,0.25,d,"f");
   }
-  for(const p of PATHS)pathQuad(p[0],p[1],p[2],p[3],p[4],"p|"+hx(0xb0b4be),0.05);
+  for(const p of PATHS)pathQuad(p[0],p[1],p[2],p[3],p[4],"p|"+hx(0x80848a),0.05);
+  // mugre sobre la explanada y los senderos: manchas, grietas, aceite y barro (escombros.js)
+  grimeField(249,421,-221,-29,650,0.058,4411);
+  {const R=_prng(6619);for(let i=0;i<34;i++)puddleAt(rn2(R,252,418),0.062,rn2(R,-218,-32),rn2(R,1,3.2),rn2(R,0.7,2),R()*3.14,0x10161c);}
+  {const R=_prng(5521);for(const p of PATHS){const L=Math.hypot(p[2]-p[0],p[3]-p[1]);
+    for(let i=0,n=L/3.5|0;i<n;i++){const t=R(),x=p[0]+(p[2]-p[0])*t+(R()-0.5)*p[4],z=p[1]+(p[3]-p[1])*t+(R()-0.5)*p[4];
+      grime(x,0.062,z,rn2(R,1.6,4.2),R()*6.283,R()<0.55?1:0,R()<0.55?0x161618:0x24221e);}}}
 
   // Pileta Histórica en el nodo central: doble anillo de piedra, espejo de agua turquesa, columna central y bancas
   for(let i=0;i<24;i++){
@@ -40,9 +46,17 @@ function buildPlaza(){const P=PLZ;MAPLOTS.push([P.x0,P.x1,P.z0,P.z1,5]);
    for(const z of [-3.5,3.5])box(px,0,pz+z,8,0.45,0.6,roofKey(0x6e4e34),roofKey(0x6e4e34),true);lightAt(0xffd088,px,3.2,pz,0.45);}
 
   // trincheras, barricadas y escombros donde antes estaba el memorial
-  dirt(130,-80,150,84);const TK=roofKey(0x07060a);
+  dirt(130,-80,150,84);const TK=roofKey(0x16110d);
+  // barro pisoteado sobre la tierra: manchas y salpicaduras que rompen el rectángulo liso
+  {const R=_prng(7731);for(let i=0;i<380;i++){const x=rn2(R,58,202),z=rn2(R,-121,-39);
+    grime(x,0.05,z,rn2(R,2.5,8),R()*6.283,R()<0.6?3:0,_pick(R,[0x120c08,0x161009,0x4a3a28,0x54422e]));}
+    for(let i=0;i<28;i++)puddleAt(rn2(R,60,200),0.052,rn2(R,-119,-41),rn2(R,1.2,3.4),rn2(R,0.8,2.2),R()*3.14,0x10161c);}
+  const RT=_prng(3317);
   for(const [z,o] of [[-52,0],[-80,6],[-108,-4]]){for(let x=70,k=0;x<190;x+=20,k++){const zz=z+(k%2?3:-3)+o*0;
   topq(x+10,0.04,zz,20,2.6,TK);
+  // agua estancada en el fondo y tierra removida detrás de los sacos
+  if(RT()<0.7)puddleAt(x+rn2(RT,4,16),0.05,zz,rn2(RT,1.6,3.6),rn2(RT,0.5,0.9),rn2(RT,-0.1,0.1),0x10161c);
+  for(const sd of [-1,1])if(RT()<0.75)spoilHeap(x+rn2(RT,4,16),zz+sd*rn2(RT,3.0,3.6),rn2(RT,4.5,8),rn2(RT,1.3,2.0),rn2(RT,0.4,0.7),rn2(RT,-0.12,0.12));
   sandbags(x,zz-1.9,x+20,zz-1.9,2);
   sandbags(x,zz+1.9,x+20,zz+1.9,2);
       if(k%2===0)topq(x+20,0.04,z,2.6,8,TK);}}

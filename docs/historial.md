@@ -364,3 +364,9 @@ Hecho: añadido el Director de Amenaza en js/juego/combate.js y sus perillas en 
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles) · Director probado con 3 focos activos, 23 enemigos iniciales y presupuesto 72.
 No probado: rendimiento en tu PC ni sensación de dificultad con el mando físico.
 Siguiente paso exacto: probar en PC los alrededores de Plaza de Maipú, Hospital y Templo; confirmar si la densidad se siente desafiante sin saturar, y después implementar Fase 2: percepción por visión, paredes y ruido.
+
+### 2026-12-11 · Codex (4) — Fase 2 de percepción: visión, memoria y ruido
+Hecho: los mobs ya no detectan automáticamente al jugador por distancia. Se añadió línea de visión con obstáculos y campo visual, memoria de última posición, estados de persecución/investigación/regreso, y una cola de ruidos para disparos, pulso y perro. Los grupos alertados comparten la última posición del jugador; los screamers propagan alerta y los enemigos investigan el lugar del ruido antes de volver a vagar. Las distancias de visión y FOV quedan configurables en js/config.js.
+Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
+No probado: sensación visual y balance en tu PC con el mando físico.
+Siguiente paso exacto: probar sigilo, disparos y ruptura de línea de visión en Plaza de Maipú, Hospital y Templo; después implementar Fase 3: coordinación de grupos y navegación por puntos/portales.

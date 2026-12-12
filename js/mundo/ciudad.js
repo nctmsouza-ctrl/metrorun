@@ -52,6 +52,10 @@ function mkMat(key){const [t,a,b]=key.split("|");
     };
     return m;
   }
+  if(t==="D")return new THREE.MeshLambertMaterial({ // calcomanías de mugre (escombros.js)
+    vertexColors:true,alphaMap:TX_GRIME,transparent:true,depthWrite:false,
+    polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3
+  });
   if(t==="E")return new THREE.MeshBasicMaterial({vertexColors:true});
   if(t==="X")
     return new THREE.MeshBasicMaterial({
@@ -189,7 +193,7 @@ function flushBatches(){for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;
   const m=new THREE.Mesh(g,MATB[base]||(MATB[base]=mkMat(base)));
   if(!/^(E|X|e\||x\||s\||t\||PROPEM|PROP2EM)/.test(base)){
     m.receiveShadow=true;
-    m.castShadow=!/^(P|G|PROP|PROP2)(\||$)/.test(base);
+    m.castShadow=!/^(P|G|D|PROP|PROP2)(\||$)/.test(base);
   }
   if(base==="F"||base.startsWith("F|")){
     if(!LEAF_DEPTH_MAT)LEAF_DEPTH_MAT=new THREE.MeshDepthMaterial({

@@ -42,9 +42,9 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 19 KB, 407 líneas
+## js/mundo/ciudad.js — 19 KB, 411 líneas
 _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute_
-`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:103` `VCK:109` `vcOf:110` `quad:116` `leafQuad:146` `box:157` `flat:166` `sign:167` `glowAt:176` `BATM:181` `flushBatches:182` `MATB:206` `winTex:209` `ICT:331` `iconTex:332`
+`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:150` `box:161` `flat:170` `sign:171` `glowAt:180` `BATM:185` `flushBatches:186` `MATB:210` `winTex:213` `ICT:335` `iconTex:336`
 
 ## js/mundo/ciudad-torres.js — 13 KB, 233 líneas
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
@@ -97,9 +97,13 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
 
-## js/mundo/maipu.js — 31 KB, 553 líneas
+## js/mundo/escombros.js — 12 KB, 173 líneas
+_0: mancha difusa de humedad / hollín_
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubblePile:125` `PAL:130` `sandbagRow:157` `spoilHeap:171`
+
+## js/mundo/maipu.js — 30 KB, 539 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:241` `sandbags:242` `jersey:251` `wire:256` `rubble:262` `dirt:271` `FIRES:273` `fire:283` `beam:292` `blinker:304` `watchtower:310` `sandbagsRing:317` `tent:321` `HSTY:328` `house:330` `slabBlock:354` `room:373` `woodSeg:386` `leafCard3D:407` `tree:424` `PAL:462` `shrub:522` `weedClump:537` `grass:546` `pathQuad:547` `segDist:549`
+`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:241` `sandbags:243` `jersey:244` `wire:249` `rubble:256` `dirt:257` `FIRES:259` `fire:269` `beam:278` `blinker:290` `watchtower:296` `sandbagsRing:303` `tent:307` `HSTY:314` `house:316` `slabBlock:340` `room:359` `woodSeg:372` `leafCard3D:393` `tree:410` `PAL:448` `shrub:508` `weedClump:523` `grass:532` `pathQuad:533` `segDist:535`
 
 ## js/mundo/maipu-torre.js — 15 KB, 271 líneas
 _montantes verticales de muro cortina (aluminio anodizado oscuro)_
@@ -117,9 +121,9 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _Placa metálica pintada a mano / esténcil diegético (sin neón flotante)_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 32 KB, 569 líneas
+## js/mundo/maipu-plaza.js — 33 KB, 583 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
-`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:140` `buildMercado:220` `buildEstadio:338` `court:512` `field:521` `buildCampus:534`
+`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:154` `buildMercado:234` `buildEstadio:352` `court:526` `field:535` `buildCampus:548`
 
 ## js/mundo/maipu-lugares.js — 28 KB, 547 líneas
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_

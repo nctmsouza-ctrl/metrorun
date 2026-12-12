@@ -239,15 +239,8 @@ function storeBay(x,z,face,w,opts){
 }
 /* ---- fortificaciones y escombros ---- */
 const SANDK=roofKey(0x6a5a3e),SANDK2=roofKey(0x7a6a48),JERK=roofKey(0x7a7c84),DIRTK="g|"+hx(0x4a3424),CHARK=roofKey(0x221c1a);
-function sandbags(x0,z0,x1,z1,rows){rows=rows||2;
-const L=Math.hypot(x1-x0,z1-z0),ax=Math.abs(x1-x0)>=Math.abs(z1-z0),n=Math.max(1,Math.round(L/1.1));
-  for(let r=0;r<rows;r++)for(let i=0;i<n;i++){
-    const t=(i+0.5+(r%2)*0.5)/n;
-    if(t>1)continue;
-    const x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;
-    box(x,r*0.38,z,ax?1.0:0.62,0.38,ax?0.62:1.0,r%2?SANDK:SANDK2,r%2?SANDK:SANDK2,false);
-  }
-  const cx=(x0+x1)/2,cz=(z0+z1)/2;addBox(cx,0,cz,ax?L:0.8,rows*0.38,ax?0.8:L,"b");}
+// sacos con forma de saco (ver escombros.js)
+function sandbags(x0,z0,x1,z1,rows){sandbagRow(x0,z0,x1,z1,rows);}
 function jersey(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),ax=Math.abs(x1-x0)>=Math.abs(z1-z0),n=Math.max(1,Math.round(L/3.1));
   for(let i=0;i<n;i++){const t=(i+0.5)/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,a=rn(-0.12,0.12);
   rbox(x,0,z,2.9,0.95,0.6,ax?a:Math.PI/2+a,JERK,JERK,false);
@@ -259,15 +252,8 @@ n=Math.max(1,Math.round(L/2.6)),cx=(x0+x1)/2,cz=(z0+z1)/2,wk="r|"+hx(0x5a5a66);
   for(const y of [0.45,0.85,1.2]){box(cx,y,cz,ax?L:0.05,0.05,ax?0.05:L,wk,wk,false);}
   for(let i=0;i<n*2;i++){const t=(i+0.5)/(n*2);box(x0+(x1-x0)*t,0.5+((i*7)%5)*0.15,z0+(z1-z0)*t,0.35,0.05,0.35,wk,wk,false);}
   addBox(cx,0,cz,ax?L:0.4,1.3,ax?0.4:L,"b");}
-function rubble(x,z,r,n,y0){y0=y0||0;
-for(let i=0;i<n;i++){const a=rng()*6.283,d=Math.sqrt(rng())*r,s=rn(0.5,2.2)*(1-d/r*0.5),col=pk([0x4a4a52,
-0x3a3634,0x5a5048,0x2a2828,0x6a6058]);
-    rbox(x+Math.cos(a)*d,y0,z+Math.sin(a)*d,s*rn(0.8,1.6),s*rn(0.3,0.8),s,rng()*3.14,roofKey(col),roofKey(dimc(col,1.15)),s>1.6);}
-  if(rng()<0.5)for(let i=0;i<3;i++){
-    const a=rng()*6.283;
-    strip(x+Math.cos(a)*r*0.5,y0+rn(0.3,1.2),z+Math.sin(a)*r*0.5,0.12,rn(1.5,3.5),0.12,0x6a3a2a);
-  }
-  }
+// escombros con trozos quebrados, losas con fierros y gravilla (ver escombros.js)
+function rubble(x,z,r,n,y0){rubblePile(x,z,r,n,y0);}
 function dirt(x,z,w,d){topq(x,0.035,z,w,d,DIRTK);}
 /* ---- fuego, humo, focos y parpadeos (se animan en updFX) ---- */
 const FIRES=[],SMOKE=[],BEAMS=[],BLINK=[];let nSmoke=0;

@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** dejar Plaza de Maipú con el estilo visual objetivo (luz nocturna con contraste, piso mojado, niebla, focos y kit de piezas para fachadas), comparando con `npm run shot` / `npm run recorrido`. Orden acordado: 1) limpieza ✔ · 2) visual Plaza · 3) ciclo de juego (Fase C) · 4) personajes/mobs `.vox` · 5) hordas y más.
+> **Siguiente paso exacto:** Matías prueba la plaza tras la etapa 1 visual (escombros, sacos, mugre, charcos); según su opinión seguir con iluminar `strip()`, escotilla PM-01/pileta, o piloto Blender/texturas CC0 (ver nota Claude (2)). Orden acordado: 1) limpieza ✔ · 2) visual Plaza · 3) ciclo de juego (Fase C) · 4) personajes/mobs `.vox` · 5) hordas y más.
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
@@ -80,12 +80,6 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
 
-### 2026-12-11 · Codex (4) — Fase 2 de percepción: visión, memoria y ruido
-Hecho: los mobs ya no detectan automáticamente al jugador por distancia. Se añadió línea de visión con obstáculos y campo visual, memoria de última posición, estados de persecución/investigación/regreso, y una cola de ruidos para disparos, pulso y perro. Los grupos alertados comparten la última posición del jugador; los screamers propagan alerta y los enemigos investigan el lugar del ruido antes de volver a vagar. Las distancias de visión y FOV quedan configurables en js/config.js.
-Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
-No probado: sensación visual y balance en tu PC con el mando físico.
-Siguiente paso exacto: probar sigilo, disparos y ruptura de línea de visión en Plaza de Maipú, Hospital y Templo; después implementar Fase 3: coordinación de grupos y navegación por puntos/portales.
-
 ### 2026-12-11 · Codex (5) — Fase 3 de grupos, patrullas y navegación local
 Hecho: los campamentos ahora tienen cuatro puntos de patrulla y espera configurable; el grupo comparte una alerta y una última posición; los enemigos se distribuyen con posiciones de flanqueo alrededor del objetivo, en vez de converger todos por la misma línea. Se añadió coordinación de líder/patrulla y API de grupos para balancear la siguiente fase.
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
@@ -104,6 +98,12 @@ Verificado: npm test ✔ (todas) · npm run recorrido: 0 errores de consola, 16/
 Hallazgos sin corregir (los datos de puertas de MAIPU_DATA.landmarks hoy no los usa ningún código, solo el manifiesto): (1) Estadio: la puerta "Acceso Sur" (571,−380) tiene la línea de acceso tapada; el campamento real "Acceso Sur del Estadio" está en (490,−342). (2) Bomberos: la puerta está en el borde oriente (x=404) con face "e", al revés que el resto de los hitos (face = hacia donde miras al entrar). No hay convención escrita de `face`: definirla y corregir antes de B.3 (señalética).
 No probado: en tu PC. La escotilla del Refugio PM-01 se ve como una caja negra lisa (pendiente para el paso visual).
 Siguiente paso exacto: paso 2 del plan acordado con Matías: dejar Plaza de Maipú con el estilo objetivo (luz nocturna con contraste, piso mojado, niebla, focos y un kit de piezas para fachadas: balcones, aires acondicionados, rejas, cables, letreros, daño), usando `npm run shot` y `npm run recorrido` para comparar antes/después.
+
+### 2026-12-11 · Claude (2) — Visual Plaza, etapa 1: escombros, sacos, mugre y charcos
+Hecho: nuevo js/mundo/escombros.js (cargado antes de maipu.js). `rubble()` ahora arma montones con trozos de hormigón quebrados (prismas irregulares con oclusión por vértice), losas partidas inclinadas con fierros oxidados, ladrillos, gravilla y polvo; `sandbags()` hace sacos abultados con color y giro variados. Material nuevo "D" en ciudad.js: calcomanías de mugre (atlas TX_GRIME: mancha, grietas, aceite, barro), sin sombra. Plaza: baldosa más oscura y gastada (0xc8ccd4→0x8c8f96, senderos 0x80848a), 650 manchas en la explanada y mugre en senderos, barro de dos tonos y 28 charcos sobre la tierra, 34 charcos en la explanada, agua estancada en trincheras y montículos de tierra removida detrás de los sacos. El detalle usa semilla local (_prng): consume de rng() lo mismo que antes, y la huella del mapa (campamentos, fuegos, USE, anexos) es idéntica.
+Verificado: npm test ✔ · npm run recorrido: 0 errores · fotos antes/después en 4 puntos de la plaza · triángulos de la escena 2,18 M → 2,28 M (+4,6 %); los lotes nuevos "D" suman pocas llamadas de dibujo.
+No probado: en tu PC (aspecto y fluidez); montones fuera de la plaza (calles, edificios destruidos) no revisados con foto.
+Siguiente paso exacto: que Matías juegue en la plaza y diga si va por buen camino. Opciones siguientes: (a) `strip()` en ciudad-torres.js dibuja sin luz ("e|"): pasarlo a material iluminado mejoraría postes, fierros y rejas en todo el mapa; (b) escotilla PM-01 y pileta con más detalle; (c) prueba piloto con Blender (requiere instalarlo) o texturas CC0 (requiere permiso para descargar).
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
