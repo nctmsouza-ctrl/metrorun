@@ -65,7 +65,7 @@ window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,
   DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,boxes,
-  cam,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
+  cam,players,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups,tacticRole},
   audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
 };

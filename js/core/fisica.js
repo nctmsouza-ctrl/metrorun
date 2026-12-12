@@ -11,7 +11,8 @@ function jumpKind(s,wx,wz,wm,sp0){
   if(ad<0.6)return {t:(s.sprinting&&sp0>P.runSpeed*1.1)?1:0,side:0};
   if(ad<1.25)return {t:2,side};if(ad<1.95)return {t:3,side};return {t:4,side:0};}
 function redirect(s,wx,wz,wm,keep){const sp1=Math.max(Math.hypot(s.vx,s.vz)*keep,P.runSpeed*0.85);s.vx=wx/wm*sp1;s.vz=wz/wm*sp1;}
-function land(imp){
+function land(imp,j=players[0]){
+  const st=j.st;
   if(imp>4){
     st.sq=1-Math.min(0.38,imp*0.028);
     st.sqv=0;
@@ -20,8 +21,9 @@ function land(imp){
     sfx("land",{imp,indoor:typeof inInt!=="undefined"&&inInt});
   }
 }
-function physics(dt,inp){
-  const s=st;s.wallTouch=false;if(inp.reset)respawn();
+// j: jugador de la lista players[] (por defecto el de este PC). Solo usa su estado, su cámara y su vista.
+function physics(dt,inp,j=players[0]){
+  const s=j.st,cam=j.cam,FP=j.fp;s.wallTouch=false;if(inp.reset)respawn(j);
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
@@ -301,11 +303,11 @@ function physics(dt,inp){
       s.flipT=s.flipDur=0.5;
       s.flipAxis=0;
       s.flipDir=1;
-      land(-vyb*0.35);
+      land(-vyb*0.35,j);
       puff(s.x,s.y+0.1,s.z,10,0x8f7ad8,3,1.2);
     }
-    else{if(s.flipT>0&&s.flipAxis===0&&s.flipDur>0.5)s.flipT=0;land(-vyb);}
+    else{if(s.flipT>0&&s.flipAxis===0&&s.flipDur>0.5)s.flipT=0;land(-vyb,j);}
     s.jt=0;}
-  if(s.y<-45)respawn();
+  if(s.y<-45)respawn(j);
 }
 

@@ -104,6 +104,31 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.muro && r.maxY < 1.5 && r.andenY >= 0.35 && r.andenY <= 0.5, errores: errs }, r);
   },
+  // lista de jugadores: players[0] envuelve al jugador local y la física mueve a otro sin tocar el estado local
+  async jugadores(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const { players, addPlayer, removePlayer, st, cam } = __cv;
+      const local = players.length === 1 && players[0].st === st && players[0].cam === cam && players[0].prog === __cv.prog;
+      const otro = addPlayer();
+      // mismo punto de partida y misma entrada: los dos deben terminar exactamente en el mismo lugar
+      Object.assign(st, { x: 24, y: 0.01, z: 12, vx: 0, vy: 0, vz: 0 });
+      Object.assign(otro.st, JSON.parse(JSON.stringify(st))); otro.cam.yaw = cam.yaw;
+      const entrada = f => ({ ix: f > 40 ? 0.5 : 0, iz: 1, sprintHeld: f > 20, jumpPressed: f === 60, jumpHeld: f >= 60 && f < 70 });
+      const antes = JSON.stringify(st);
+      for (let f = 0; f < 120; f++) physics(1 / 60, entrada(f), otro);
+      const localIntacto = JSON.stringify(st) === antes;
+      for (let f = 0; f < 120; f++) physics(1 / 60, entrada(f));
+      const avance = Math.hypot(otro.st.x - 24, otro.st.z - 12);
+      const iguales = st.x === otro.st.x && st.y === otro.st.y && st.z === otro.st.z;
+      while (addPlayer());
+      const tope = players.length;
+      for (const j of players.slice(1)) removePlayer(j);
+      return { local, localIntacto, avance: +avance.toFixed(1), iguales, tope, quedan: players.length, localProtegido: !removePlayer(players[0]) };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.local && r.localIntacto && r.avance > 5 && r.iguales && r.tope === 6 && r.quedan === 1 && r.localProtegido, errores: errs }, r);
+  },
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);

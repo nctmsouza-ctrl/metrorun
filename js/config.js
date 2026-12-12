@@ -35,6 +35,7 @@ const CONFIG = {
 
   /* ---- Jugador y progreso ---- */
   jugador: {
+    maxJugadores: 6,               // personas por partida como máximo (lista players[] en js/juego/estado.js)
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
     nivelMax: 60,
     xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
