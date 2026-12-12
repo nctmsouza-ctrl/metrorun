@@ -108,8 +108,8 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 ### 2026-12-12 · Claude (8) — Jugar por internet con un enlace de Cloudflare
 **Hecho:** (1) `npm run tunel` (server.js --tunel, sim/tunel.js) abre un túnel rápido de cloudflared y la ventana de invitar muestra el enlace como "Cloudflare (internet)"; si falta el programa, dice cómo instalarlo. (2) El navegador usa wss:// sin puerto en páginas https; al pegar un enlace de invitación completo se toma también el código. (3) Por el túnel solo se puede unir (no crear) y el código es obligatorio. (4) El servidor ya no entrega toda la carpeta del proyecto: solo css, img, js, modelos y vendor. Si el juego empieza a usar otra carpeta, hay que agregarla en server.js.
 **Verificado:** `npm test` ✔ · prueba nueva tests/tunel.js con un cloudflared simulado (enlace, código obligatorio, carpetas cerradas, otros sitios rechazados) · direccionRed en la regresión.
-**No probado:** el túnel real de Cloudflare ni su demora: cloudflared no está instalado en el PC de Matías.
-**Siguiente paso exacto:** con el visto bueno de Matías, instalar cloudflared, entrar con dos navegadores por el enlace real y medir la demora contra la red local. Después, etapa 2 (sección 6): enemigos en el servidor.
+**No probado:** el túnel real de Cloudflare ni su demora. cloudflared 2026.12.0 quedó instalado en el PC de Matías, pero el 2026-12-12 entre 02:42 y 03:03 Cloudflare rechazó los 4 pedidos de enlace (error 429, demasiados pedidos), con WARP desconectado al menos en el último. El juego ahora explica ese caso en español y sigue abierto para las otras redes (prueba `saturado`).
+**Siguiente paso exacto:** otro día, ejecutar `npm run tunel`, entrar con dos navegadores por el enlace real y medir la demora contra la red local. Si el 429 se repite, decidir con Matías entre un túnel fijo con cuenta y dominio, o quedarse con Hamachi o Tailscale. Después, etapa 2 (sección 6): enemigos en el servidor.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

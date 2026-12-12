@@ -1,6 +1,7 @@
 // Prueba de npm run tunel sin salir a internet: un cloudflared simulado (este mismo archivo) da un enlace y se revisa lo que hace el servidor.
 // No prueba Cloudflare de verdad. Uso: node tests/tunel.js   (parte de npm test)
 if (process.argv[2] === 'tunnel') { // papel de cloudflared
+  if (process.env.CF_LLENO) { console.error('quick tunnel provisioning failed with status 429'); process.exit(1); }
   console.error('INF |  https://prueba-simulada.trycloudflare.com  |');
   setTimeout(() => console.error('INF Registered tunnel connection connIndex=0'), 1500); setInterval(() => {}, 1000); return;
 }
@@ -39,6 +40,11 @@ function cliente(headers = {}) {
     const c = cliente({ ...CF, Origin: 'https://otro-sitio.example' }); await wait(500);
     prueba('otroSitioNo', !!c.falla, { falla: c.falla });
     a.ws.close(); b.ws.close();
+    // Cloudflare saturado: se explica qué hacer y el juego sigue abierto para las otras redes
+    const s2 = spawn(process.execPath, ['server.js', '--tunel'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT + 1), CLOUDFLARED: __filename, CF_LLENO: '1' } });
+    let t2 = ''; s2.stdout.on('data', d => { t2 += d; }); for (let i = 0; i < 100 && !/demasiados pedidos/.test(t2); i++) await wait(50);
+    const sigue = await fetch(`http://127.0.0.1:${PORT + 1}/`).then(x => x.ok, () => false); s2.kill();
+    prueba('saturado', /demasiados pedidos/.test(t2) && sigue, { sigue });
   } catch (e) { fallas++; console.log('✗ tunel: ' + e.stack + '\n' + sale); }
   srv.kill();
   console.log(fallas ? `${fallas} prueba(s) del túnel fallaron` : 'túnel (simulado) OK');
