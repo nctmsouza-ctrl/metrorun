@@ -203,7 +203,11 @@ function vestirCuerpo(K,voc){
   for(const m of K.piel||[])m.parent.remove(m);
   K.piel=[];K.voc=voc;
   const sk=pielGLB(K,voc);
-  if(sk){K.piel.push(sk);K.gunM.position.set(sk.geometry.userData.extras.ax-PR.ORI.wrR[0],0.665-PR.ORI.wrR[1],0);}
+  K.ag=false;
+  if(sk){K.piel.push(sk);const e=sk.geometry.userData.extras,a=e.agarre,b=e.agarreI,O=PR.ORI;
+    if(a&&b){ // manos modeladas en postura de agarre: lugar exacto del arma en la mano derecha y de la barra del guardamano en la izquierda (personajes-anim.js: poseArmaIK)
+      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;
+    }else K.gunM.position.set(e.ax-O.wrR[0],0.665-O.wrR[1],0);}
   else{
     const G=PR.geos(voc),gr=PR.grupos(K);
     for(const h in G){
@@ -212,5 +216,6 @@ function vestirCuerpo(K,voc){
     }
     K.gunM.position.set(...PR.MANO[voc]);
   }
+  K.gunBv=voc;K.gunB=K.gunM.position.clone();
   return vestirArma(K,armasDe(voc)[0]||"pistol");
 }

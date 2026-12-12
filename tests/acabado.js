@@ -49,7 +49,7 @@ fs.mkdirSync(out, { recursive: true });
       guarda('cara-' + v + n, r.d);
     }
     if (va('agarre')) {
-      const TOMAS = { reposo: [0.5, 0, [-0.1, 1.2, -1.45, 0.02, 1.02, 0]], apunta: [-1.25, 1, [0, 1.42, -1.35, 0, 1.3, 0]], 'apunta-izq': [1.0, 1, [0, 1.42, -1.35, 0, 1.3, 0]] };
+      const TOMAS = { reposo: [0.5, 0, [-0.1, 1.2, -1.45, 0.02, 1.02, 0]], apunta: [-0.45, 1, [0.25, 1.42, -2.0, 0.25, 1.3, 0]], 'apunta-izq': [1.0, 1, [-0.15, 1.42, -1.75, -0.15, 1.3, 0]] };
       const lista = [];
       for (const v of VOC) lista.push([v, null, 'agarre-' + v]);
       for (const id of await p.evaluate(() => ARMAS3D.ids)) lista.push([process.env.ACABADO_VOC || 'veterinario', id, 'arma-' + id]);

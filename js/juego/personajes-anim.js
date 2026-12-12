@@ -403,6 +403,7 @@ function poseArma(s,hv,dt,K){
   // giro que traen los huesos desde la cadera hasta la mano (sin la voltereta)
   _qA.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion).multiply(K.armR.sh.quaternion)
     .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
+  if(K.ag){poseArmaIK(s,hv,dt,K,I,k);return;} // modelos con manos en postura de agarre: las muñecas giran hacia el arma
   const w=K.apuntaW,r=K.recargando||0;
   // en reposo: larga, cruzada hacia abajo a la izquierda; arco y pistola siguen al brazo
   if(I.tipo==="dos"||w>0.01||r>0){
@@ -463,6 +464,123 @@ function manoIzqIK(K,peso){
   if(!(a===a&&b===b&&e===e)){K.ik=null;return;}
   a=clamp(a,-1.2,2.9);b=clamp(b,-0.4,1.7);K.ik=[a,b,e];{const q=_ikFK(S,L,h,w,a,b,e,_ikP);K.ikErr=Math.hypot(_ikT.x-q[0],_ikT.y-q[1],_ikT.z-q[2]);} // qué tan lejos queda la palma del agarre (para las pruebas)
   A.sh.rotation.set(lerp(A.sh.rotation.x,a,peso),0,lerp(A.sh.rotation.z,b,peso));A.el.rotation.x=lerp(A.el.rotation.x,e,peso);
+}
+
+/* ===== Las dos manos en el arma (modelos con extras.agarre: tools/blender/personajes.py) =====
+   Las manos vienen modeladas en postura de agarre: la derecha rodea la empuñadura con el arma en un lugar exacto de la palma (K.gunB) y con
+   un giro exacto respecto de la mano (AGARRE.D); la izquierda hace una C para el guardamano (centro de la barra K.agI, giro AGARRE.I).
+   Aquí se busca, para cada brazo, el codo que deja la muñeca menos torcida y se gira la muñeca lo que falte: la mano queda calzada en el arma.
+   Solo dibujo: no toca la física, la puntería ni la red. K.munR / K.munL: giro de cada muñeca (rad) · K.ikErr / K.ikFalta: como en manoIzqIK. */
+const AGARRE=(()=>{
+  const D=new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0)); // arma respecto de la mano derecha: el cañón sigue al antebrazo
+  /* mano izquierda -> arma (en coordenadas de Blender: x derecha, y frente, z arriba): la barra del guardamano descansa en la palma.
+     psi: el antebrazo llega más desde atrás · phi: la mano corrida alrededor del guardamano (negativo: por abajo a la derecha; positivo: por el costado izquierdo).
+     Se guardan varias tomas posibles y en cada momento se usa la que menos tuerce la muñeca. */
+  const toma=(psi,phi)=>{const M=new THREE.Matrix4(),col=[];
+    for(const e of [[1,0,0],[0,1,0],[0,0,1]]){
+      const h=[e[0],-e[2],e[1]];let g=[-h[2],h[1],h[0]];
+      g=[g[0]*Math.cos(psi)-g[1]*Math.sin(psi),g[0]*Math.sin(psi)+g[1]*Math.cos(psi),g[2]];
+      g=[g[0]*Math.cos(phi)+g[2]*Math.sin(phi),g[1],-g[0]*Math.sin(phi)+g[2]*Math.cos(phi)];
+      col.push(new THREE.Vector3(g[0],g[2],-g[1]));}
+    M.makeBasis(col[0],col[1],col[2]);return new THREE.Quaternion().setFromRotationMatrix(M);}; // vector en la mano izquierda -> vector en el arma
+  const TOMAS=[];for(const phi of [-0.7,-0.35,0,0.4,0.8,1.2])for(const psi of [0.1,0.6,1.1])TOMAS.push(toma(psi,phi));
+  return {D,Di:D.clone().conjugate(),TOMAS,FP:toma(0.75,-0.5),munMax:1.05,
+    culata:[-0.05,0.04,-0.07,0.37], // al apuntar: dónde apoya la culata respecto del hombro derecho (x hacia el centro, y, z) y a qué distancia queda la empuñadura
+    apoyo:[0,-0.04,0.012], // pistola a dos manos: por dónde pasa el eje que toma la mano izquierda (bajo el guardamonte)
+    lleva:[-0.02,0,0.02]};
+})();
+const _aq={c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
+  qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),
+  v:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),wr:new THREE.Vector3(),wl:new THREE.Vector3(),G:new THREE.Vector3(),B:new THREE.Vector3(),v0:new THREE.Vector3(),
+  X:new THREE.Vector3(1,0,0),uno:new THREE.Quaternion()};
+// brazo de dos huesos: hombro en S, muñeca en W con la mano girada Qh (todo en el marco del pecho). Deja en _aq.bs/be/bw los giros de hombro, codo y muñeca
+// y devuelve [giro del codo alrededor del eje hombro-muñeca, giro que queda en la muñeca (rad), costo].
+function _brazoIK(S,W,Qh,lado,prev){
+  const Q=_aq,L=11*V,d=Q.d.copy(W).sub(S),len=d.length(),dist=clamp(len,0.09,2*L*0.999),e=2*Math.acos(dist/(2*L));
+  d.multiplyScalar(1/Math.max(len,1e-6));
+  Q.v0.set(0,-(1+Math.cos(e)),-Math.sin(e)).normalize();Q.q0.setFromUnitVectors(Q.v0,d);
+  Q.be.setFromAxisAngle(Q.X,e);
+  let mejor=1e9,fi=prev||0;
+  const prueba=f=>{
+    Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);
+    Q.e.set(0,-L,0).applyQuaternion(Q.qs); // codo respecto del hombro
+    Q.qw.copy(Q.qs).multiply(Q.be).conjugate().multiply(Qh);
+    const ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));let df=f-(prev||0);df-=Math.round(df/6.2832)*6.2832;
+    // el codo no sube sobre el hombro, no se mete en el tronco y, a igual giro de muñeca, cuelga
+    const c=ang+3*Math.max(0,Q.e.y-0.02)+0.3*(Q.e.y+L)/L+6*Math.max(0,0.1-lado*(S.x+Q.e.x))*(S.z+Q.e.z>-0.2?1:0.3)+2*Math.max(0,S.z+Q.e.z-0.12)+(prev===undefined?0:0.06*Math.abs(df));
+    if(c<mejor){mejor=c;fi=f;}};
+  for(let i=0;i<16;i++)prueba(-Math.PI+i*Math.PI/8);
+  {const f0=fi;for(const o of [-0.26,-0.13,0.13,0.26])prueba(f0+o);}
+  Q.bs.setFromAxisAngle(d,fi).multiply(Q.q0);
+  Q.bw.copy(Q.bs).multiply(Q.be).conjugate().multiply(Qh);if(Q.bw.w<0)Q.bw.set(-Q.bw.x,-Q.bw.y,-Q.bw.z,-Q.bw.w);
+  const ang=2*Math.acos(Math.min(1,Q.bw.w));
+  if(ang>AGARRE.munMax)Q.bw.slerp(Q.uno,1-AGARRE.munMax/ang); // tope de la muñeca: mejor una mano algo desalineada que una muñeca rota
+  return [fi,ang,mejor+8*Math.max(0,len-2*L*0.985)];
+}
+function _brazoPone(A,peso){const Q=_aq;A.sh.quaternion.slerp(Q.bs,peso);A.el.quaternion.slerp(Q.be,peso);A.wr.quaternion.slerp(Q.bw,peso);}
+function _munecaFK(A,S,o){ // dónde está la muñeca (marco del pecho) con los giros que traen el hombro y el codo
+  o.set(0,-11*V,0).applyQuaternion(A.el.quaternion);o.y-=11*V;return o.applyQuaternion(A.sh.quaternion).add(S);
+}
+function poseArmaIK(s,hv,dt,K,I,k){
+  const Q=_aq,g=K.gunM,w=K.apuntaW,r=K.recargando||0,dos=I.tipo==="dos",AR=K.armR,AL=K.armL,L=11*V;
+  g.position.copy(K.gunB);
+  const guiada=dos||w>0.01||r>0,libre=clamp(dos?1-K.llevaW:r>0?0:1-w,0,1);
+  // giro del arma cuando va suelta en la mano: pistola, dardos y arco siguen al antebrazo; el tubo cruza el puño
+  _qE.set(I.tipo==="golpe"?(K.golpeK>0?-0.9:-0.45):-Math.PI/2,0,0,"XYZ");_qB.setFromEuler(_qE);
+  const quiere=dos&&!r?Math.max(w,K.llevaW*(1-clamp((hv-7.5)/2,0,1))):0;
+  K.ikW=(K.ikW||0)+(quiere-(K.ikW||0))*k;
+  K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;
+  if(!guiada||libre>0.99){g.quaternion.copy(_qB);K.fiR=K.fiL=undefined;K.qI=null;return;}
+  // giro buscado del arma en el marco del cuerpo y en el del pecho
+  const rx=r>0?0.35:dos?SOSTEN.rx:-1.2,ry=r>0?0.5:dos?SOSTEN.ry:0;
+  _qE.set(lerp(rx,(K.alza||0)+(K.patada||0)*0.12,w),lerp(ry,0,w),0,"YXZ");Q.g.setFromEuler(_qE);
+  Q.c.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion);
+  Q.t.copy(Q.c).conjugate().multiply(Q.g);            // arma en el marco del pecho
+  Q.h.copy(Q.t).multiply(AGARRE.Di);                  // mano derecha
+  const pesoR=1-libre;
+  if(dos){
+    // la empuñadura parte donde la deja el brazo derecho (la pose de siempre); al apuntar, la culata va al hombro
+    const SR=AR.sh.position,o2=AGARRE.lleva,cu=AGARRE.culata;
+    _munecaFK(AR,SR,Q.wr);Q.wr.x+=o2[0];Q.wr.y+=o2[1];Q.wr.z+=o2[2];
+    if(w>0.001){Q.v.set(0,-0.015,-cu[3]).applyQuaternion(Q.t);Q.v.x+=SR.x+cu[0];Q.v.y+=SR.y+cu[1];Q.v.z+=SR.z+cu[2]; // origen del arma al apuntar
+      Q.e.copy(K.gunB).applyQuaternion(Q.h);Q.v.sub(Q.e);Q.wr.lerp(Q.v,w);}
+    Q.G.copy(K.gunB).applyQuaternion(Q.h).add(Q.wr);   // origen del arma
+    const z=ARMAS3D.IZQ[K.arma],pl=K.ikW;
+    if(z&&pl>0.01&&K.agI){
+      const zm=Math.max(z[2],-SOSTEN.atras),SL=AL.sh.position,R=2*L*0.985;
+      const pone=(t,qh)=>{Q.B.set(z[0],z[1]+K.agR,lerp(z[2],zm,t)).applyQuaternion(Q.t).add(Q.G);Q.wl.copy(K.agI).applyQuaternion(qh).multiplyScalar(-1).add(Q.B);return Q.wl.distanceTo(SL);};
+      // toma de la mano izquierda: la que deja la muñeca más cómoda (la actual lleva ventaja para que no salte)
+      let mc=1e9,mi=K.tomaI||0;
+      for(let i=0;i<AGARRE.TOMAS.length;i++){Q.hl.copy(Q.t).multiply(AGARRE.TOMAS[i]);pone(0,Q.hl);const c=_brazoIK(SL,Q.wl,Q.hl,-1,K.fiL)[2]-(i===K.tomaI?0.12:0);if(c<mc){mc=c;mi=i;}}
+      K.tomaI=mi;Q.hl.copy(Q.t).multiply(AGARRE.TOMAS[mi]);
+      if(!K.qI)K.qI=Q.hl.clone();else K.qI.slerp(Q.hl,Math.min(1,k*0.6));   // el cambio de toma se hace girando la mano, no de golpe
+      Q.hl.copy(K.qI);
+      let d=pone(0,Q.hl),t=0;
+      if(d>R&&zm!==z[2]){let t0=0,d0=d;for(let q=1;q<=4;q++){const tq=q/4,dq=pone(tq,Q.hl);if(dq<=R){t=t0+(tq-t0)*(d0-R)/Math.max(1e-6,d0-dq);d=pone(t,Q.hl);break;}t0=t=tq;d0=d=dq;}}
+      K.ikFalta=Math.max(0,d-R);
+      if(d>R){const f=(1-R/d)*pl;Q.v.copy(SL).sub(Q.wl).multiplyScalar(f);Q.wl.add(Q.v);Q.wr.add(Q.v);} // el arma se acerca al hombro izquierdo lo que falte
+      const a=_brazoIK(SL,Q.wl,Q.hl,-1,K.fiL);_brazoPone(AL,pl);K.fiL=a[0];K.munL=a[1];K.ikErr=Math.max(0,Q.wl.distanceTo(SL)-2*L*0.999);
+    }else{K.fiL=undefined;K.qI=null;}
+    const a=_brazoIK(SR,Q.wr,Q.h,1,K.fiR);_brazoPone(AR,pesoR);K.fiR=a[0];K.munR=a[1];
+  }else{ // una mano: el brazo queda como viene y la muñeca termina de alinear la mano con el arma
+    Q.t2.copy(AR.sh.quaternion).multiply(AR.el.quaternion).conjugate().multiply(Q.h);if(Q.t2.w<0)Q.t2.set(-Q.t2.x,-Q.t2.y,-Q.t2.z,-Q.t2.w);
+    const ang=2*Math.acos(Math.min(1,Q.t2.w));if(ang>AGARRE.munMax)Q.t2.slerp(Q.uno,1-AGARRE.munMax/ang);
+    AR.wr.quaternion.slerp(Q.t2,pesoR);K.munR=ang;K.fiR=K.fiL=undefined;K.qI=null;
+    if(I.tipo==="una"&&w>0.01&&!r){ // pistola a dos manos: la izquierda arropa a la derecha por el costado y por debajo
+      _munecaFK(AR,AR.sh.position,Q.wr);Q.G.copy(K.gunB).applyQuaternion(Q.h).add(Q.wr);
+      const SL=AL.sh.position,R=2*L*0.985,ap=AGARRE.apoyo;
+      Q.B.set(ap[0],ap[1],ap[2]).applyQuaternion(Q.t).add(Q.G);   // la izquierda toma el puño derecho como si fuera un guardamano corto
+      let mc=1e9,mi=0;
+      for(let i=0;i<AGARRE.TOMAS.length;i++){Q.hl.copy(Q.t).multiply(AGARRE.TOMAS[i]);Q.wl.copy(K.agI).applyQuaternion(Q.hl).multiplyScalar(-1).add(Q.B);const c=_brazoIK(SL,Q.wl,Q.hl,-1,K.fiL)[2]-(i===K.tomaI?0.12:0);if(c<mc){mc=c;mi=i;}}
+      K.tomaI=mi;Q.hl.copy(Q.t).multiply(AGARRE.TOMAS[mi]);
+      Q.wl.copy(K.agI).applyQuaternion(Q.hl).multiplyScalar(-1).add(Q.B);
+      const d=Q.wl.distanceTo(SL);if(d>R)Q.wl.sub(SL).multiplyScalar(R/d).add(SL);
+      const a=_brazoIK(SL,Q.wl,Q.hl,-1,K.fiL);_brazoPone(AL,w);K.fiL=a[0];K.munL=a[1];
+    }
+  }
+  // el arma: giro exacto en el mundo, cualquiera sea la mezcla de los brazos
+  Q.t.copy(Q.c).multiply(AR.sh.quaternion).multiply(AR.el.quaternion).multiply(AR.wr.quaternion).conjugate().multiply(Q.g);
+  g.quaternion.copy(Q.t).slerp(_qB,libre);
 }
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */

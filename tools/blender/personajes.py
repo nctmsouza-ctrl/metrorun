@@ -314,7 +314,7 @@ def manos(color, puno=None, mat=None, unas=None):
         for k in range(4):
             y = 0.045 - k * 0.0218; Lk = (0.95, 1.0, 0.95, 0.8)[k]; kn = (x + s * 0.002, y, 0.642 - (0, 0, 0.002, 0.006)[k])
             if s > 0 and k == 0:   # índice estirado a lo largo del armazón, junto al gatillo
-                pts = [kn, (x - 0.003, 0.054, 0.612), (x - 0.005, 0.062, 0.585), (x - 0.006, 0.066, 0.566)]
+                pts = [kn, (x - 0.004, 0.052, 0.615), (x - 0.008, 0.059, 0.592), (x - 0.014, 0.063, 0.576)]
             elif s > 0:            # los otros tres rodean la empuñadura por delante y cierran sobre la cacha izquierda
                 pts = [kn, (x - 0.012, y, 0.627), (x - 0.036, y, 0.6255), (x - 0.053, y, 0.637 + 0.004 * (1 - Lk) * 5), (x - 0.054, y, 0.637 + 0.019 * Lk)]
             else:                  # mano izquierda: C abierta alrededor del guardamano
@@ -1008,10 +1008,10 @@ def manos_fp(nombre, fn, sal):
     fn()
     E = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # del juego (x, y arriba, z atrás) a Blender
     def pose(s):
-        if s > 0:   # derecha: dedos hacia adelante rodeando la empuñadura, antebrazo hacia atrás, abajo y a la derecha
-            c = Vector((AX - 0.02, 0.0465, 0.622)); M = Matrix.Identity(3); a = Vector((0, 0, 1)); b = Vector((0.062, -0.11, 0.26)); off = Vector((0, 0.014, -0.008))
-        else:       # izquierda: palma bajo el guardamano, dedos subiendo por la derecha, antebrazo hacia la izquierda, abajo y atrás
-            c = Vector((-AX + 0.02, 0.013, 0.622)); M = Matrix(((0, 0, -1), (1, 0, 0), (0, -1, 0))); a = Vector((-1, 0, 0)); b = Vector((-0.72, -0.5, 0.48)); off = Vector((-0.3, 0.015, 0))
+        if s > 0:   # derecha: la misma toma del personaje (el origen del arma en AG_D); el antebrazo sale hacia atrás, algo abajo y a la derecha
+            c = Vector(AG_D); M = Matrix.Identity(3); a = Vector((0, 0, 1)); b = Vector((0.045, -0.07, 0.26)); off = Vector((0, 0, 0))
+        else:       # izquierda: el guardamano descansa en la palma (el punto de apoyo queda 0,3 m a la izquierda del origen), antebrazo hacia la izquierda, abajo y atrás
+            c = Vector((AG_I[0] - AG_R, AG_I[1], AG_I[2])); M = Matrix(((0, 0, -1), (1, 0, 0), (0, -1, 0))); a = Vector((-1, 0, 0)); b = Vector((-0.72, -0.5, 0.48)); off = Vector((-0.3, 0, 0))
         R = a.rotation_difference(b.normalized()).to_matrix()
         return E @ Matrix.Translation(off) @ (R @ M).to_4x4() @ Matrix.Translation(-c)
     queda = []

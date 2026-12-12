@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Euler, noise
 import personaje_lib as L
-from personaje_lib import F, duro, mezcla, r_fijo
+from personaje_lib import F, duro, mezcla, r_fijo, ss
 
 PI = math.pi
 RY = lambda a: Euler((0, a, 0))
@@ -48,14 +48,46 @@ class Arma(dict):
         for i, (k, f) in enumerate(s.items()): duro("p%d" % i, f, k[1] if isinstance(k, tuple) else k, r_fijo("arma"), mat=material(k))
 
 
-def puno(A, col, y0=0.0, largo=0.098, rake=0.03, tam=(0.03, 0.046)):
-    A[col].loft([(0, y0 + 0.006, 0.014), (0, y0 - rake * 0.45, -largo * 0.5), (0, y0 - rake, -largo)], [tam, (tam[0] * 1.05, tam[1]), (tam[0] * 1.08, tam[1] * 1.06)], 0.011, arriba=(0, 1, 0))
-    for k in range(4): A[GOMA].caja((0, y0 - rake * (0.25 + k * 0.17), -largo * (0.25 + k * 0.17)), (tam[0] * 1.1, tam[1] * 0.7, 0.006), 0.002, RX(0.3))
+def puno(A, col, y0=0.0, largo=0.098, rake=0.03, tam=(0.03, 0.046), cachas=GOMA):
+    """empuñadura de pistola con forma de mano: lomo curvo con cola arriba, panza donde apoya la palma, base ensanchada y cachas aparte"""
+    P = lambda t, dy=0.0: (0, y0 + 0.006 - (rake + 0.006) * t + dy - 0.006 * math.sin(t * PI), 0.014 - (largo + 0.014) * t)
+    A[col].loft([P(0), P(0.2), P(0.45), P(0.7), P(0.9), P(1)], [(tam[0] * 0.96, tam[1] * 0.92), (tam[0], tam[1] * 0.9), (tam[0] * 1.06, tam[1] * 0.96), (tam[0] * 1.04, tam[1] * 1.0), (tam[0] * 1.08, tam[1] * 1.06), (tam[0] * 1.12, tam[1] * 1.1)], 0.012, arriba=(0, 1, 0))
+    A[col].loft([(0, y0 - tam[1] * 0.36, 0.016), (0, y0 - tam[1] * 0.62, 0.012), (0, y0 - tam[1] * 0.82, 0.004)], [(tam[0] * 0.8, 0.016), (tam[0] * 0.7, 0.012), (tam[0] * 0.5, 0.007)], 0.004)   # cola: donde calza la mano entre pulgar e índice
+    if cachas:
+        for sx in (-1, 1): A[cachas].loft([P(0.24, 0.002), P(0.5, 0.002), P(0.84, 0.002)], [(0.004, tam[1] * 0.62), (0.004, tam[1] * 0.7), (0.004, tam[1] * 0.74)], 0.0018, arriba=(0, 1, 0)) if False else A[cachas].caja((sx * tam[0] * 0.53, P(0.54)[1] + 0.001, P(0.54)[2]), (0.0045, tam[1] * 0.66, largo * 0.6), 0.002, RX(math.atan2(rake, largo)))
+    A[AC3].caja(P(1.0), (tam[0] * 1.16, tam[1] * 1.14, 0.006), 0.002, RX(math.atan2(rake, largo)))                                           # base
 
 
 def gatillo(A, y=0.045, z=0.016):
-    A[AC3].toro((0, y, z), 0.021, 0.0035, RY(PI / 2), (1, 1.25, 1), n=12, m=4)
-    A[AC3].loft([(0, y - 0.006, z + 0.018), (0, y, z + 0.004), (0, y + 0.007, z - 0.008)], (0.006, 0.006), 0.002, arriba=(0, 1, 0))
+    """guardamonte en lazo (pletina doblada) y gatillo curvo"""
+    A[AC3].loft([(0, y - 0.032, z - 0.008), (0, y - 0.024, z - 0.022), (0, y, z - 0.026), (0, y + 0.02, z - 0.022), (0, y + 0.03, z - 0.008), (0, y + 0.028, z + 0.006)], (0.012, 0.0038), 0.0015, arriba=(0, 1, 0))
+    A[AC2].loft([(0, y + 0.002, z + 0.006), (0, y - 0.003, z - 0.004), (0, y - 0.001, z - 0.012), (0, y + 0.004, z - 0.017)], [(0.0065, 0.007), (0.0065, 0.0055), (0.006, 0.005), (0.006, 0.004)], 0.002, arriba=(0, 1, 0))
+
+
+def pasador(A, y, z, ancho, r=0.0045, col=AC2):
+    """pasador que cruza el cajón de lado a lado (se ve su cabeza a cada costado)"""
+    A[col].cil((-ancho / 2 - 0.0015, y, z), (ancho / 2 + 0.0015, y, z), r)
+
+
+def punto_mira(A, y, z, h=0.03, orejas=True):
+    """punto de mira con torre y orejas de protección"""
+    A[AC3].caja((0, y, z + h * 0.3), (0.014, 0.02, h * 0.6), 0.003)
+    A[AC2].caja((0, y, z + h * 0.82), (0.003, 0.004, h * 0.4), 0.0008)
+    if orejas:
+        for sx in (-1, 1): A[AC3].caja((sx * 0.009, y, z + h * 0.8), (0.0035, 0.016, h * 0.5), 0.0012, Euler((0, sx * 0.25, 0)))
+
+
+def alza(A, y, z, h=0.016):
+    """alza: dos orejas con la muesca al medio"""
+    A[AC3].caja((0, y, z + h * 0.25), (0.02, 0.014, h * 0.5), 0.002)
+    for sx in (-1, 1): A[AC3].caja((sx * 0.0075, y, z + h * 0.72), (0.005, 0.01, h * 0.6), 0.001)
+
+
+def freno(A, y, z, r, largo=0.045, col=AC3):
+    """freno de boca: manguito con ventanas a los costados"""
+    A[col].cil((0, y - largo, z), (0, y, z), r * 1.5, r * 1.42); A[col].toro((0, y, z), r * 1.3, r * 0.3, RX(PI / 2), n=12, m=4)
+    for i in range(3):
+        for sx in (-1, 1): A[GOMA].caja((sx * r * 1.38, y - largo + 0.009 + i * 0.012, z), (r * 0.5, 0.006, r * 1.1), 0.001)
 
 
 def mira(A, y, z, h=0.014): A[AC3].caja((0, y, z + h / 2), (0.006, 0.008, h), 0.001)
@@ -67,16 +99,26 @@ def canon(A, y0, y1, z, r=0.012, col=AC2, boca=None):
     if boca: A[AC3].cil((0, y1 - boca, z), (0, y1 - 0.002, z), r * 1.45)
 
 
-def culata(A, col, y0, y1, z0, z1, ancho=0.038, alto0=0.05, alto1=0.11, cantonera=AC3):
-    pts = [(0, y0 - (y0 - y1) * t, z0 + (z1 - z0) * t ** 1.3) for t in (0, 0.25, 0.5, 0.75, 1)]
-    A[col].loft(pts, [(ancho * (0.85 + 0.15 * t), alto0 + (alto1 - alto0) * t) for t in (0, 0.25, 0.5, 0.75, 1)], 0.014)
-    if cantonera: A[cantonera].caja((0, y1 - 0.008, z1), (ancho * 1.04, 0.018, alto1 * 1.04), 0.006)
+def culata(A, col, y0, y1, z0, z1, ancho=0.038, alto0=0.05, alto1=0.11, cantonera=AC3, carrillera=True):
+    """culata con perfil: garganta fina tras la empuñadura, lomo casi recto, vientre que baja hacia el talón, cantonera de goma con ranuras y anilla de correa"""
+    T = (0, 0.12, 0.3, 0.5, 0.72, 0.9, 1)
+    pts = [(0, y0 - (y0 - y1) * t, z0 + (z1 - z0) * t ** 1.3) for t in T]
+    A[col].loft(pts, [(ancho * (0.74 + 0.26 * ss(0.0, 0.6, t)), (alto0 * (0.9 if t < 0.2 else 1) + (alto1 - alto0) * t ** 1.4)) for t in T], 0.015)
+    if carrillera: A[col].loft([(0, y0 - (y0 - y1) * 0.42, z0 + (z1 - z0) * 0.3 + alto0 * 0.42), (0, y0 - (y0 - y1) * 0.8, z1 + alto1 * 0.4)], (ancho * 0.8, 0.02), 0.009)
+    if cantonera:
+        A[GOMA].caja((0, y1 - 0.007, z1), (ancho * 1.04, 0.02, alto1 * 1.05), 0.007)
+        for i in range(3): A[cantonera].caja((0, y1 - 0.018, z1 + (i - 1) * alto1 * 0.3), (ancho * 1.07, 0.003, 0.004), 0.001)
+    A[AC2].toro((0, y0 - (y0 - y1) * 0.78, z1 - alto1 * 0.5 + 0.004), 0.008, 0.002, RY(PI / 2), n=8, m=4)
 
 
 def cargador(A, col, y, z, largo, giro=0.15, tam=(0.024, 0.045), curva=0.0):
-    pts = [(0, y + math.sin(giro) * largo * t + curva * t * t, z - math.cos(giro) * largo * t) for t in (0, 0.33, 0.66, 1)]
+    """cargador con nervios estampados a los costados, base y brocal"""
+    pts = [(0, y + math.sin(giro) * largo * t + curva * t * t, z - math.cos(giro) * largo * t) for t in (0, 0.2, 0.4, 0.6, 0.8, 1)]
     A[col].loft(pts, tam, 0.006, arriba=(0, 1, 0))
-    A[AC3].caja(pts[-1], (tam[0] * 1.12, tam[1] * 1.1, 0.008), 0.002, RX(-giro))
+    for sx in (-1, 1):
+        for dy in (-0.25, 0.22): A[col].loft([(p[0] + sx * tam[0] * 0.5, p[1] + dy * tam[1], p[2]) for p in pts[1:-1]], (0.004, 0.006), 0.0015, arriba=(0, 1, 0))
+    A[AC3].caja(pts[-1], (tam[0] * 1.14, tam[1] * 1.12, 0.009), 0.003, RX(-giro))
+    A[AC3].caja((0, y, z + 0.006), (tam[0] * 1.3, tam[1] * 1.25, 0.022), 0.004)
 
 
 def riel(A, y0, y1, z, n=None):
@@ -100,8 +142,12 @@ def pistol(A):
     canon(A, 0.14, 0.16, 0.054, 0.008, AC)
     for i in range(6): A[AC3].caja((0, -0.035 + i * 0.008, 0.052), (0.031, 0.003, 0.026), 0.001)                    # estrías
     A[GOMA].caja((0.0135, 0.06, 0.06), (0.004, 0.04, 0.014), 0.001)                                                  # ventana de expulsión
-    mira(A, 0.14, 0.069, 0.007); A[AC3].caja((0, -0.035, 0.072), (0.016, 0.008, 0.007), 0.001); A["#e4e6df"].esf((0, 0.14, 0.077), 0.0022)
-    A[AC3].caja((0, -0.03 - 0.003, -0.1), (0.033, 0.05, 0.008), 0.002, RX(0.3)).loft([(0, -0.05, 0.05), (0, -0.058, 0.062)], (0.008, 0.012), 0.002, arriba=(0, 1, 0))
+    mira(A, 0.14, 0.069, 0.007); alza(A, -0.035, 0.068, 0.01); A["#e4e6df"].esf((0, 0.14, 0.077), 0.0022)
+    A[AC3].loft([(0, -0.05, 0.05), (0, -0.058, 0.062)], (0.008, 0.012), 0.002, arriba=(0, 1, 0))                    # martillo
+    A[AC3].loft([(0, 0.075, 0.012), (0, 0.128, 0.013)], (0.02, 0.008), 0.002)                                     # riel bajo el cañón
+    A[AC2].caja((0.0152, 0.03, 0.03), (0.003, 0.026, 0.006), 0.001).cil((-0.016, 0.062, 0.03), (0.016, 0.062, 0.03), 0.004)   # retenida y pasador de desarme
+    A[AC2].caja((-0.0155, 0.012, 0.008), (0.003, 0.008, 0.008), 0.001)                                              # botón del cargador
+    A[AC].cil((0, 0.05, 0.062), (0, 0.075, 0.062), 0.0095)                                                          # recámara asomando por la ventana
 
 
 def subfusil(A):
@@ -114,7 +160,9 @@ def subfusil(A):
     A[AC3].caja((0, 0.2, 0.024), (0.036, 0.085, 0.04), 0.012)                                                         # guardamano
     for s in (-1, 1): A[AC2].cil((s * 0.014, -0.07, 0.06), (s * 0.014, -0.25, 0.05), 0.0055)
     A[AC3].caja((0, -0.255, 0.022), (0.036, 0.016, 0.1), 0.006)
-    riel(A, -0.06, 0.16, 0.089); mira(A, 0.19, 0.086, 0.02); A[AC3].caja((0, -0.02, 0.1), (0.02, 0.012, 0.014), 0.002)
+    riel(A, -0.06, 0.16, 0.089); punto_mira(A, 0.195, 0.084, 0.03); alza(A, -0.03, 0.094, 0.018)
+    pasador(A, 0.0, 0.032, 0.042); pasador(A, 0.15, 0.04, 0.042); A[AC2].caja((-0.022, 0.03, 0.03), (0.003, 0.02, 0.006), 0.001, RX(0.5))   # pasadores y selector
+    freno(A, 0.34, 0.06, 0.011, 0.03)
     A[AC2].cil((0.02, 0.1, 0.07), (0.036, 0.1, 0.07), 0.006)                                                          # palanca
     A[GOMA].caja((0.0205, 0.03, 0.062), (0.003, 0.05, 0.018), 0.001)
 
@@ -141,7 +189,11 @@ def bombeo(A):
     for i in range(7): A[("r", veta(MAD2))].toro((0, 0.3 + i * 0.02, 0.034), 0.0225, 0.004, RX(PI / 2), (1.05, 1, 1), n=12, m=4)
     culata(A, ("c", veta(MAD)), -0.06, -0.33, 0.03, -0.012, 0.038, 0.05, 0.118)
     A[GOMA].caja((0.0195, 0.07, 0.052), (0.003, 0.06, 0.02), 0.001); A["#e4e6df"].esf((0, 0.672, 0.078), 0.004)
-    A[AC2].caja((0, 0.11, 0.008), (0.03, 0.09, 0.008), 0.002)
+    A[AC2].caja((0, 0.11, 0.012), (0.03, 0.09, 0.008), 0.002)                                                       # boca de carga
+    A[AC2].loft([(0.021, 0.02, 0.05), (0.021, 0.09, 0.05)], (0.003, 0.014), 0.001)                                   # corredera del cerrojo
+    for sx in (-1, 1): A[AC2].loft([(sx * 0.016, 0.17, 0.034), (sx * 0.016, 0.3, 0.034)], (0.003, 0.006), 0.001)     # barras de acción
+    pasador(A, 0.0, 0.03, 0.04); pasador(A, 0.13, 0.03, 0.04)
+    A[AC3].loft([(0, -0.045, 0.08), (0, 0.16, 0.08)], (0.012, 0.004), 0.001); A[AC2].toro((0, 0.6, 0.02), 0.008, 0.002, RY(PI / 2), n=8, m=4)
 
 
 def clavadora(A):
@@ -167,10 +219,13 @@ def fusil(A):
         for s in (-1, 1): A[GOMA].caja((s * 0.0235, 0.235 + i * 0.04, 0.062), (0.004, 0.022, 0.012), 0.002)
     canon(A, 0.42, 0.645, 0.062, 0.0105, AC2, boca=0.05)
     for i in range(3): A[GOMA].caja((0, 0.606 + i * 0.012, 0.062), (0.034, 0.004, 0.006), 0.001)
-    A[AC3].caja((0, 0.47, 0.085), (0.012, 0.018, 0.05), 0.003); mira(A, 0.47, 0.105, 0.014)
+    A[AC3].caja((0, 0.47, 0.072), (0.02, 0.03, 0.028), 0.004); punto_mira(A, 0.47, 0.082, 0.036)                     # toma de gases y punto de mira
+    A[AC2].cil((0, 0.2, 0.086), (0, 0.46, 0.086), 0.0065)                                                           # tubo de gases sobre el cañón
+    pasador(A, -0.02, 0.036, 0.044); pasador(A, 0.17, 0.04, 0.044); A[AC2].caja((-0.0235, 0.02, 0.04), (0.003, 0.03, 0.007), 0.001, RX(0.6))   # pasadores y selector
+    A[AC3].caja((0, 0.105, 0.012), (0.03, 0.03, 0.02), 0.004)                                                       # brocal del cargador
     cargador(A, AC2, 0.13, 0.024, 0.16, 0.22, (0.026, 0.06), 0.02)
     culata(A, OL, -0.05, -0.285, 0.05, 0.03, 0.036, 0.05, 0.12)
-    riel(A, -0.02, 0.2, 0.095); A[AC3].caja((0, 0.0, 0.112), (0.022, 0.05, 0.022), 0.005).caja((0, 0.0, 0.126), (0.01, 0.03, 0.01), 0.002)
+    riel(A, -0.02, 0.2, 0.095); alza(A, -0.005, 0.1, 0.022)
     A[AC2].cil((0.022, 0.12, 0.07), (0.034, 0.12, 0.07), 0.006); A[GOMA].caja((0.0225, 0.06, 0.066), (0.003, 0.06, 0.018), 0.001)
     A[AC3].caja((0, -0.06, 0.09), (0.02, 0.03, 0.01), 0.003)
 
@@ -200,7 +255,9 @@ def cerrojo(A):
     A[AC2].cil((0, 0.04, 0.127), (0, 0.04, 0.136), 0.008).cil((0.016, 0.04, 0.108), (0.026, 0.04, 0.108), 0.008)      # torretas de la mira
     for y in (-0.01, 0.1): A[AC].caja((0, y, 0.085), (0.016, 0.018, 0.034), 0.003).toro((0, y, 0.108), 0.0155, 0.004, RX(PI / 2), n=12, m=4)
     A["#5d7f8a"].esf((0, 0.234, 0.108), (0.02, 0.003, 0.02)).esf((0, -0.104, 0.108), (0.017, 0.003, 0.017))
-    A[AC3].caja((0, 0.06, -0.012), (0.03, 0.07, 0.024), 0.006); mira(A, 0.74, 0.066, 0.01)
+    A[AC3].caja((0, 0.06, -0.01), (0.03, 0.075, 0.012), 0.004); mira(A, 0.74, 0.066, 0.01)                           # tapa del depósito
+    A[AC2].caja((0.0, -0.078, 0.062), (0.014, 0.02, 0.014), 0.004)                                                  # seguro tras el cerrojo
+    for y in (0.24, 0.33): A[AC3].toro((0, y, 0.04), 0.021, 0.0035, RX(PI / 2), (1, 1, 1.15), n=14, m=4)              # abrazaderas del cañón a la caña
     for y in (0.3, -0.27): A[AC2].toro((0, y, -0.012 if y > 0 else -0.07), 0.008, 0.002, RY(PI / 2), n=8, m=4)
 
 

@@ -111,11 +111,11 @@ const PRUEBAS = {
     return { ok, ...r, posturas, errores: errs };
   },
   // arma larga a dos manos (solo dibujo): en reposo, caminando y apuntando la palma izquierda queda en el guardamano, el arma casi no se corre de la mano
-  // derecha, al correr fuerte la izquierda se suelta, nada de esto mueve al jugador y las armas llevan su textura horneada
+  // derecha, al correr fuerte la izquierda se suelta, ninguna muñeca queda torcida (menos de 1,5 rad), nada de esto mueve al jugador y las armas llevan su textura horneada
   async manoEnElArma(b) {
     const { p, errs } = await abrir(b);
     const r = await p.evaluate(async () => {
-      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { peorPalma: 0, peorCorre: 0, quieto: true, suelta: 1, tex: true, casos: 0 };
+      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { peorPalma: 0, peorCorre: 0, quieto: true, suelta: 1, tex: true, casos: 0, peorMuneca: 0 };
       for (const id of ARMAS3D.ids) ARMAS3D.malla(id);
       await new Promise(r => setTimeout(r, 1500));
       for (const id of ARMAS3D.ids) { const m = ARMAS3D.malla(id).children[0].material; if (!(m.map && m.normalMap && m.roughnessMap)) d.tex = false; }
@@ -123,14 +123,14 @@ const PRUEBAS = {
         const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(); vestirArma(K, id); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0 });
         const vel = modo === 'camina' ? 3 : modo === 'corre' ? 10 : 0; s.vz = -vel; s.phv = vel; if (modo === 'corre') s.sprinting = true;
         const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz, s.hp]), antes = foto(); let palma = 0, corre = 0;
-        for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); if (k > 70 && modo !== 'corre') { palma = Math.max(palma, K.ikErr || 0); corre = Math.max(corre, K.ikFalta || 0); } }
+        for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); if (k > 70 && modo !== 'corre') { palma = Math.max(palma, K.ikErr || 0); corre = Math.max(corre, K.ikFalta || 0); d.peorMuneca = Math.max(d.peorMuneca, K.munR || 0, K.munL || 0); } }
         if (modo === 'corre') d.suelta = Math.min(d.suelta, 1 - K.ikW); else { d.peorPalma = Math.max(d.peorPalma, palma); d.peorCorre = Math.max(d.peorCorre, corre); }
         if (antes !== foto()) d.quieto = false; d.casos++;
       }
-      d.peorPalma = +(d.peorPalma * 100).toFixed(2); d.peorCorre = +(d.peorCorre * 100).toFixed(2); d.suelta = +d.suelta.toFixed(2); return d;
+      d.peorPalma = +(d.peorPalma * 100).toFixed(2); d.peorCorre = +(d.peorCorre * 100).toFixed(2); d.suelta = +d.suelta.toFixed(2); d.peorMuneca = +d.peorMuneca.toFixed(2); return d;
     });
     await p.close();
-    return { ok: !errs.length && r.tex && r.quieto && r.casos === 192 && r.peorPalma < 1.5 && r.peorCorre < 4 && r.suelta > 0.9, ...r, errores: errs };
+    return { ok: !errs.length && r.tex && r.quieto && r.casos === 192 && r.peorPalma < 1.5 && r.peorCorre < 4 && r.suelta > 0.9 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
   },
   // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
   async vocacion(b) {
