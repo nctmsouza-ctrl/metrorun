@@ -12,6 +12,7 @@ import personaje_lib as L
 from personaje_lib import F, blando, duro, banda, parche, arbol, pliegues, ss, mezcla, hexc, AX, LX, r_fijo, r_torso, r_piernas, r_bota, r_brazo, r_abrigo, r_poncho
 
 PI = math.pi
+HUESOS_PERSONA = dict(L.HUESOS)
 REFLEJO, METAL, METAL2, CUERO, CUERO2, LONA, LONA2, CUERDA, NEGRO, BLANCO, LUZ = "#d5d9d6", "#8b9197", "#5f656b", "#6b4a32", "#4f3524", "#a8946c", "#8a7852", "#cdb98a", "#23262a", "#e4e6df", "#fff0bf"
 LADOS = (("L", -1), ("R", 1))
 RY = lambda a: Euler((0, a, 0))
@@ -485,7 +486,55 @@ def cantante():
     f = F(8); f.cil((-0.208, 0, 0.68), (-0.208, 0, 0.82), 0.014, 0.016).esf((-0.208, 0, 0.848), (0.03, 0.03, 0.034)); duro("microfono", f, lambda p, n: METAL if p.z > 0.818 else METAL2, r_fijo("kit"), liso=True)
 
 
-VOCACIONES = {"atleta": atleta, "ingeniero": ingeniero, "medica": medica, "veterinario": veterinario, "grafitera": grafitera, "cantante": cantante}
+# ------------------------------------------------------------------ perro del veterinario
+V2 = 0.052
+PATAS = [(-2 * V2, 3.3 * V2), (2 * V2, 3.3 * V2), (-2 * V2, -3.3 * V2), (2 * V2, -3.3 * V2)]   # igual que en js/juego/personajes.js (delanteras primero)
+HUESOS_PERRO = {"body": (None, (0, 0, 0)), "head": ("body", (0, 7.2 * V2, 6.4 * V2)), "tail": ("body", (0, -5 * V2, 9 * V2))}
+for i, (x, y) in enumerate(PATAS): HUESOS_PERRO["up%d" % i] = ("body", (x, y, 6 * V2)); HUESOS_PERRO["lo%d" % i] = ("up%d" % i, (x, y, 3 * V2))
+
+
+def perro():
+    """pastor con arnés del color del veterinario y luz blanca de trabajo. Huesos: cuerpo, cabeza, cola y 4 patas (arriba/abajo)."""
+    P, P2, P3, T, T2 = "#8a6a48", "#4a3a2c", "#d9c3a0", "#2c8a96", "#216b75"
+    pelo = pliegues(0.006, 60, 45, 2.0, fino=0.8)
+    def r_cuerpo(p):
+        t = ss(0.27, 0.37, p.y) * ss(0.36, 0.44, p.z); return {"head": t, "body": 1 - t} if t > 0 else {"body": 1.0}
+    def manto(p, n):
+        if p.z > 0.455 and abs(p.x) < 0.1 and p.y < 0.26: return P2                                  # manto oscuro del lomo
+        return P3 if (p.z < 0.37 and p.y > 0.12) else P                                             # pecho claro
+    f = F(); f.esf((0, 0, 0.43), (0.118, 0.33, 0.115)).esf((0, 0.19, 0.415), (0.116, 0.15, 0.135)).esf((0, -0.2, 0.43), (0.112, 0.13, 0.115))
+    f.cap((0, 0.25, 0.47), (0, 0.365, 0.53), 0.08, 0.066)
+    for s in (-1, 1): f.esf((s * 0.07, -0.19, 0.4), (0.062, 0.11, 0.105)).esf((s * 0.075, 0.17, 0.4), (0.055, 0.08, 0.1))
+    cuerpo = blando("cuerpo", f, manto, r_cuerpo, tris=1500, voxel=0.007, suav=5, pliegue=pelo)
+    f = F(); f.esf((0, 0.4, 0.52), (0.082, 0.092, 0.082)).cap((0, 0.46, 0.5), (0, 0.565, 0.488), 0.046, 0.033).esf((0, 0.43, 0.555), (0.07, 0.06, 0.05))
+    for s in (-1, 1): f.tubo([(s * 0.052, 0.375, 0.575), (s * 0.058, 0.372, 0.64), (s * 0.06, 0.37, 0.69)], [0.03, 0.02, 0.006])
+    def cara(p, n): return P3 if (p.y > 0.47 and p.z < 0.5) else (P2 if (p.z > 0.56 or (p.y > 0.47)) else P)
+    blando("cabeza", f, cara, r_fijo("head"), tris=800, voxel=0.005, suav=4, pliegue=pliegues(0.003, 70, 50, 5.0))
+    f = F(8); f.esf((0, 0.582, 0.492), (0.018, 0.014, 0.014))
+    for s in (-1, 1): f.esf((s * 0.04, 0.475, 0.535), (0.011, 0.008, 0.01))
+    duro("ojos", f, "#15171a", r_fijo("head"), liso=True)
+    f = F(); f.tubo([(0, -0.27, 0.468), (0, -0.39, 0.57), (0, -0.49, 0.655)], [0.034, 0.032, 0.012])
+    blando("cola", f, lambda p, n: P2 if p.y < -0.4 else P, r_fijo("tail"), tris=260, voxel=0.006, suav=3, pliegue=pelo)
+    for i, (x, y) in enumerate(PATAS):
+        tras = y < 0; f = F()
+        f.cap((x, y, 0.36), (x, y + (0.0 if not tras else -0.02), 0.156), 0.052 if tras else 0.044, 0.032).cap((x, y + (0.0 if not tras else -0.02), 0.156), (x, y, 0.04), 0.03, 0.026)
+        f.esf((x, y + 0.014, 0.028), (0.035, 0.046, 0.027))
+        def rp(p, i=i): return L.cadena(p.z, ["lo%d" % i, ("up%d" % i, 0.156, 0.035), ("body", 0.34, 0.05)])
+        blando("pata%d" % i, f, lambda p, n: P3 if p.z < 0.17 else P, rp, tris=360, voxel=0.005, suav=3, pliegue=pliegues(0.004, 60, 45, i))
+    # arnés: dos cinchas, placa del lomo con asa, luz blanca y parches reflectantes
+    tc = arbol([cuerpo])
+    for y, w in ((0.16, 0.034), (-0.01, 0.03)): duro("cincha", banda(tc, (0, y, 0.43), (0, 1, 0), (0, 0, 1), 0, 2 * PI, w, 0.007, n=28, rmax=0.3), T, r_fijo("body"))
+    top = toca(tc, (0, 0.075, 0.43), (0, 0, 1)).z
+    duro("placa", F().caja((0, 0.075, top + 0.012), (0.075, 0.21, 0.018), 0.006), T2, r_fijo("body"))
+    duro("asa", F(6).tubo([(0, 0.02, top + 0.02), (0, 0.03, top + 0.045), (0, 0.12, top + 0.045), (0, 0.13, top + 0.02)], 0.007), NEGRO, r_fijo("body"), liso=True)
+    for s in (-1, 1):
+        q = toca(tc, (0, 0.075, 0.44), (s, 0, 0)); duro("alforja", F().caja((q.x + s * 0.012, 0.075, 0.44), (0.026, 0.13, 0.09), 0.008), T2, r_fijo("body"))
+        duro("reflejoP", F().caja((q.x + s * 0.027, 0.075, 0.45), (0.004, 0.08, 0.026), 0.001), REFLEJO, r_fijo("body"))
+    duro("luzP", F(8).cil((0, 0.17, top + 0.02), (0, 0.2, top + 0.022), 0.014), LUZ, r_fijo("body"))
+    duro("collar", banda(arbol([cuerpo]), (0, 0.31, 0.5), (0, 0.9, 0.45), (0, -0.45, 0.9), 0, 2 * PI, 0.022, 0.006, n=20, rmax=0.2), T, r_cuerpo)
+
+
+VOCACIONES = {"perro": perro, "atleta": atleta, "ingeniero": ingeniero, "medica": medica, "veterinario": veterinario, "grafitera": grafitera, "cantante": cantante}
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -493,6 +542,8 @@ if __name__ == "__main__":
     for nombre, fn in VOCACIONES.items():
         if cual not in ("todas", nombre): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
+        if nombre == "perro": L.HUESOS, L.ORDEN = HUESOS_PERRO, list(HUESOS_PERRO)
+        else: L.HUESOS, L.ORDEN = HUESOS_PERSONA, list(HUESOS_PERSONA)
         fn()
         datos = L.terminar(os.path.join(sal, "p_" + nombre + ".glb"))
         if fotos: L.foto(datos, os.path.join(fotos, "blender-" + nombre + ".png"))

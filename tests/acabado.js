@@ -9,7 +9,7 @@ fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/'));
+  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + (process.env.ACABADO_QUERY || '')); // ACABADO_QUERY=?procedural: personajes y armas armados por código (el antes)
   await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.waitForTimeout(1500);
   const guarda = (n, d) => fs.writeFileSync(path.join(out, n + '.jpg'), Buffer.from(d.split(',')[1], 'base64'));
   await p.evaluate(() => {
@@ -67,10 +67,10 @@ fs.mkdirSync(out, { recursive: true });
       console.log('horda', JSON.stringify(await p.evaluate(() => { renderer.setRenderTarget(rtS); renderer.render(scene, camera); return { vivos: enemies.length, tri: renderer.info.render.triangles, dib: renderer.info.render.calls }; })));
     }
     if (va('fp')) {
-      await poner(24, 12, -0.55, 0.05, 4); await p.evaluate(() => { enemies.length = 0; if (!FP) FP = true; }).catch(() => {}); await p.waitForTimeout(600);
-      for (const id of await p.evaluate(() => ARMAS3D.ids)) {
-        await p.evaluate(id => { const a = ARMAS[id]; AR.id = id; backpack.cargador = () => 9; CONFIG.armas[id].cad = 0.2; AR.cd = 0; AR.rec = null; }, id); await p.waitForTimeout(350);
-        await p.evaluate(() => new Promise(r => { AR.cd = 0; const a = armaInfo(); dispararArma(players[0], AR.id, [-Math.sin(cam.yaw), -0.02, -Math.cos(cam.yaw)], {}); patear(a); const t0 = performance.now(); paused = true; requestAnimationFrame(() => requestAnimationFrame(r)); })); await foto('fp-' + id); await p.evaluate(() => { paused = false; });
+      await poner(24, 12, -0.55, 0.05, 4); await p.evaluate(() => { enemies.length = 0; }); await p.waitForTimeout(300);
+      await p.evaluate(() => setFP(true)); await p.waitForTimeout(500);
+      for (const id of await p.evaluate(() => ARMAS3D.ids)) { // sin disparar: solo el arma en la mano, con el mismo encuadre
+        await p.evaluate(id => { AR.id = id; AR.rec = null; }, id); await p.waitForTimeout(450); await foto('fp-' + id);
       }
     }
   }

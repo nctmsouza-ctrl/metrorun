@@ -125,6 +125,15 @@ const PR=(()=>{
     if(SIN_DIBUJO)return;
     const B=new Obra(ORIP),gr={body:dB,head:dHeadG,tail:dTailG};
     dL.forEach((l,i)=>{gr["up"+i]=l.up;gr["lo"+i]=l.lo;});
+    // perro modelado en Blender (modelos/p_perro.glb): una malla con pesos sobre estos mismos grupos, tomados en su postura de reposo
+    if(hasModel("p_perro")&&!/[?&]procedural/.test(location.search))try{
+      const g=glbGeometry("p_perro"),H=g.userData.huesos,raiz=dB.parent;
+      if(H.some(h=>!gr[h]))throw new Error("huesos que el juego no tiene");
+      raiz.updateMatrixWorld(true);
+      const ri=new THREE.Matrix4().copy(raiz.matrixWorld).invert(),m=new THREE.SkinnedMesh(g,matPiel());
+      m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().multiplyMatrices(ri,gr[h].matrixWorld).invert())),new THREE.Matrix4());
+      m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(m);return;
+    }catch(e){console.warn("modelo p_perro no se pudo usar: "+e.message);}
     VOC.perro(B);mallas(B,gr);
   }
   function geos(voc){
@@ -154,14 +163,14 @@ const PR=(()=>{
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
 const PGLB={geo:{},mat:null,falla:{}};
+function matPiel(){return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));}
 function pielGLB(K,voc){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
     const g=PGLB.geo[voc]||(PGLB.geo[voc]=glbGeometry(n)),gr=PR.grupos(K),H=g.userData.huesos;
     if(!H||H.some(h=>!gr[h]||!PR.ORI[h]))throw new Error("huesos que el juego no tiene");
-    if(!PGLB.mat)PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5});
-    const m=new THREE.SkinnedMesh(g,PGLB.mat);
+    const m=new THREE.SkinnedMesh(g,matPiel());
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
     m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);

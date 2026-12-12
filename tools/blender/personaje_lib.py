@@ -28,6 +28,9 @@ for n, s in (("L", -1), ("R", 1)):
 ORDEN = list(HUESOS)
 
 
+def RAIZ(): return next(h for h in ORDEN if HUESOS[h][0] is None)
+
+
 def hexc(c):
     if isinstance(c, str):
         c = c.lstrip("#"); return (int(c[0:2], 16) / 255, int(c[2:4], 16) / 255, int(c[4:6], 16) / 255)
@@ -432,10 +435,10 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14):
                 "meshes": [{"name": "objeto", "extras": extras or {}, "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3}]}],
                 "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
     else: gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender/personaje_lib.py"}, "scene": 0,
-            "scenes": [{"nodes": [0, 1 + ORDEN.index("hips")]}], "nodes": nodos,
+            "scenes": [{"nodes": [0, 1 + ORDEN.index(RAIZ())]}], "nodes": nodos,
             "meshes": [{"name": "personaje", "extras": dict({"ax": AX}, **(extras or {})),
                         "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "JOINTS_0": 3, "WEIGHTS_0": 4}, "indices": 5}]}],
-            "skins": [{"joints": [1 + i for i in range(len(ORDEN))], "inverseBindMatrices": 6, "skeleton": 1 + ORDEN.index("hips")}],
+            "skins": [{"joints": [1 + i for i in range(len(ORDEN))], "inverseBindMatrices": 6, "skeleton": 1 + ORDEN.index(RAIZ())}],
             "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
     js = pad(json.dumps(gltf, separators=(",", ":")).encode(), b" "); bin_ = b"".join(bufs)
     with open(salida, "wb") as fh:
