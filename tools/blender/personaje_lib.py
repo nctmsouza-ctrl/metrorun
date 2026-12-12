@@ -385,7 +385,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     cos_lim = math.cos(math.radians(42))
     for p in PARTES:
         bm = p.bm; bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
-        ncol = []; npes = []; p.ao = []
+        ncol = []; npes = []; p.ao = []; p.cv = []
         for v in bm.verts:
             n = v.normal if v.normal.length > 0.5 else Vector((0, 0, 1))
             tg = n.orthogonal().normalized(); bt = n.cross(tg); libres = 0.0
@@ -401,6 +401,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                 for e in v.link_edges: m += e.other_vert(v).co
                 m /= len(v.link_edges); L = sum(e.calc_length() for e in v.link_edges) / len(v.link_edges)
                 curv = max(-1.0, min(1.0, (v.co - m).dot(n) / max(L, 1e-5) * 2.2))
+            p.cv.append(curv)
             base = hexc(p.color(v.co, n) if callable(p.color) else p.color)
             base = base[:3]   # (una función de color puede traer el material en un cuarto valor: solo sirve a la textura)
             var = 1 + 0.05 * noise.noise(v.co * 23.0) + 0.04 * noise.noise(v.co * 61.0)
@@ -562,7 +563,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
             e1, e2 = pb - pa, pc - pa; S = (e1 * (y2 - y0) - e2 * (y1 - y0)) / det; T = -(e2 * (x1 - x0) - e1 * (x2 - x0)) / det
             if S.length < 1e-12 or T.length < 1e-12: continue
             S.normalize(); T.normalize(); na, nb, nc = a.normal, b.normal, c.normal; fn = fc.normal
-            aa, ab, ac = p.ao[a.index], p.ao[b.index], p.ao[c.index]
+            aa, ab, ac = p.ao[a.index], p.ao[b.index], p.ao[c.index]; ca, cb, cc = p.cv[a.index], p.cv[b.index], p.cv[c.index]
             W0 = np.clip(w0[jj, ii], 0, 1).tolist(); W1 = np.clip(w1[jj, ii], 0, 1).tolist(); W2 = np.clip(w2[jj, ii], 0, 1).tolist()
             for t in range(len(W0)):
                 u0, u1, u2 = W0[t], W1[t], W2[t]; q = u0 + u1 + u2; u0 /= q; u1 /= q; u2 /= q
@@ -576,7 +577,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     ww = poly_3d_calc(d[0], loc); nh = Vector((0, 0, 0))
                     for k2 in range(len(ww)): nh += d[1][k2] * ww[k2]; curv += d[2][k2] * ww[k2]
                     if nh.length < 1e-6: nh = h[1]
-                else: N = fn; loc = P; nh = fn.copy()
+                else: N = fn; loc = P; nh = fn.copy(); curv = (ca * u0 + cb * u1 + cc * u2) * 0.8   # piezas rígidas: el canto sale de la propia malla
                 ao = aa * u0 + ab * u1 + ac * u2
                 base = hexc(colf(loc, nh)) if colf else base0; m = mat
                 if len(base) == 4: m = base[3]; base = base[:3]   # una función de color puede devolver (r, g, b, "material")
@@ -633,7 +634,8 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
         rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
         img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
-        if nombre == "material": img.scale(R // 2, R // 2)
+        lado = min(R, {"color": 2048, "relieve": 1024, "material": 512}[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
+        if lado < R: img.scale(lado, lado)
         img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
     return rutas

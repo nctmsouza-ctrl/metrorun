@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 20 KB, 289 líneas
+## js/config.js — 20 KB, 290 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -99,9 +99,9 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
 
-## js/mundo/escombros.js — 16 KB, 219 líneas
+## js/mundo/escombros.js — 17 KB, 221 líneas
 _0: mancha difusa de humedad / hollín_
-`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:157` `flushModels:158` `modelPile:167` `rubblePile:172` `PAL:176` `sandbagRow:203` `spoilHeap:217`
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:159` `flushModels:160` `modelPile:169` `rubblePile:174` `PAL:178` `sandbagRow:205` `spoilHeap:219`
 
 ## js/mundo/maipu.js — 30 KB, 539 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
@@ -143,9 +143,9 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 13 KB, 200 líneas
+## js/juego/personajes-redondos.js — 14 KB, 210 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:167` `vestirCuerpo:181`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:177` `vestirCuerpo:191`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_

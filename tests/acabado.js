@@ -27,13 +27,13 @@ fs.mkdirSync(out, { recursive: true });
   const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
   if (va('personajes')) {
     await p.evaluate(VOC => VOC.forEach(v => crearCuerpo(v)), VOC); await p.waitForTimeout(1200); // las texturas de cada modelo se decodifican aparte: se les da tiempo antes de la foto
-    for (const [n, o] of Object.entries({ frente: { f: 0.45 }, espalda: { f: Math.PI + 0.5 }, corriendo: { f: 1.35, v: 9 }, caminando: { f: 0.9, v: 2 }, salto: { f: 0.9, v: 7, salto: 1 }, cerca: { f: 0.4, cerca: 1 } })) {
+    for (const [n, o] of Object.entries({ frente: { f: 0.45 }, espalda: { f: Math.PI + 0.5 }, corriendo: { f: 1.35, v: 9 }, caminando: { f: 0.9, v: 2 }, salto: { f: 0.9, v: 7, salto: 1 }, cerca: { f: 0.4, cerca: 1 }, detalle: { f: 0.35, cerca: 2 } })) {
       const r = await p.evaluate(([VOC, o]) => { const e = __est.esc();
-        VOC.forEach((v, i) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), x = (i - 2.5) * (o.cerca ? 0.78 : 1.18); Object.assign(s, { onGround: !o.salto, face: o.f, pface: o.f, x, y: o.salto ? 0.5 : 0, z: 0 }); if (o.salto) s.vy = 3;
+        VOC.forEach((v, i) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), x = (i - 2.5) * (o.cerca === 2 ? 0.66 : o.cerca ? 0.78 : 1.18); Object.assign(s, { onGround: !o.salto, face: o.f, pface: o.f, x, y: o.salto ? 0.5 : 0, z: 0 }); if (o.salto) s.vy = 3;
           const V = o.v || 0; s.vx = -Math.sin(o.f) * V; s.vz = -Math.cos(o.f) * V; s.phv = V; s.runT = 3; s.phase = i * 1.05; if (V > 8) s.sprinting = true;
           for (let k = 0; k < 90; k++) { s.x = x; s.z = 0; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: V ? 1 : 0 }, { x, y: s.y, z: 0 }, false); for (const q of ['L', 'R']) { K.FL[q].lock = null; K.FL[q].w = 0; } }
           e.add(K.player); });
-        return __est.foto(e, o.cerca ? __est.cam(0, 1.5, -4.6, 0, 1.28, 0, 24) : __est.cam(0, 1.35, -7.4, 0, 0.92, 0, 29)); }, [VOC, o]);
+        return __est.foto(e, o.cerca === 2 ? __est.cam(0, 1.42, -2.5, 0, 1.2, 0, 26) : o.cerca ? __est.cam(0, 1.5, -4.6, 0, 1.28, 0, 24) : __est.cam(0, 1.35, -7.4, 0, 0.92, 0, 29)); }, [VOC, o]);
       guarda('personajes-' + n, r.d); console.log(n, JSON.stringify(r.i));
     }
   }
