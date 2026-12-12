@@ -109,6 +109,6 @@ function vestirArma(K,id){
   if(SIN_DIBUJO||K.arma===id)return K;
   if(K.armaG)K.gunM.remove(K.armaG);
   K.arma=id;K.armaG=ARMAS3D.malla(id);K.gunM.add(K.armaG);
-  if(K.arcoG)K.arcoG.visible=id!=="arco"; // el arco de la espalda pasa a la mano
+  if(K.arcoG){K.arcoG.visible=id!=="arco";K.arcoG.scale.setScalar(id!=="arco"?1:1e-4);} // el arco de la espalda pasa a la mano
   return K;
 }

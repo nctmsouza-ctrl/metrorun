@@ -150,6 +150,24 @@ const PR=(()=>{
   }
   return {N,ORI,Obra,H,cuerpo,pelo,VOC,MANO,mallas,geos,grupos,mat,vocLocal,vestirPerro,LX};
 })();
+/* personajes modelados en Blender (tools/blender/personajes.py → modelos/p_<vocación>.glb): UNA malla orgánica con pesos por vértice.
+   Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
+   Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
+const PGLB={geo:{},mat:null,falla:{}};
+function pielGLB(K,voc){
+  const n="p_"+voc;
+  if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
+  try{
+    const g=PGLB.geo[voc]||(PGLB.geo[voc]=glbGeometry(n)),gr=PR.grupos(K),H=g.userData.huesos;
+    if(!H||H.some(h=>!gr[h]||!PR.ORI[h]))throw new Error("huesos que el juego no tiene");
+    if(!PGLB.mat)PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5});
+    const m=new THREE.SkinnedMesh(g,PGLB.mat);
+    // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
+    m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
+    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);
+    return m;
+  }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
+}
 // viste (o cambia de traje) un cuerpo de crearCuerpo según la vocación. Las mallas se comparten entre jugadores con la misma vocación.
 function vestirCuerpo(K,voc){
   if(SIN_DIBUJO)return K;
@@ -158,11 +176,15 @@ function vestirCuerpo(K,voc){
   if(K.voc===voc)return K;
   for(const m of K.piel||[])m.parent.remove(m);
   K.piel=[];K.voc=voc;
-  const G=PR.geos(voc),gr=PR.grupos(K);
-  for(const h in G){
-    const m=new THREE.Mesh(G[h],PR.mat);m.castShadow=true;m.receiveShadow=true;
-    gr[h].add(m);K.piel.push(m);
+  const sk=pielGLB(K,voc);
+  if(sk){K.piel.push(sk);K.gunM.position.set(sk.geometry.userData.extras.ax-PR.ORI.wrR[0],0.665-PR.ORI.wrR[1],0);}
+  else{
+    const G=PR.geos(voc),gr=PR.grupos(K);
+    for(const h in G){
+      const m=new THREE.Mesh(G[h],PR.mat);m.castShadow=true;m.receiveShadow=true;
+      gr[h].add(m);K.piel.push(m);
+    }
+    K.gunM.position.set(...PR.MANO[voc]);
   }
-  K.gunM.position.set(...PR.MANO[voc]);
   return vestirArma(K,armasDe(voc)[0]||"pistol");
 }

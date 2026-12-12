@@ -144,6 +144,9 @@ function glbGeometry(name){
   const prim=json.meshes[0].primitives[0],A=prim.attributes,g=new THREE.BufferGeometry();
   g.setAttribute("position",acc(A.POSITION));if(A.NORMAL!=null)g.setAttribute("normal",acc(A.NORMAL));
   if(A.TEXCOORD_0!=null)g.setAttribute("uv",acc(A.TEXCOORD_0));if(A.COLOR_0!=null)g.setAttribute("color",acc(A.COLOR_0));
+  // personajes (tools/blender/personajes.py): pesos por vértice y nombres de sus huesos
+  if(A.JOINTS_0!=null){g.setAttribute("skinIndex",acc(A.JOINTS_0));g.setAttribute("skinWeight",acc(A.WEIGHTS_0));
+    g.userData.huesos=json.skins[0].joints.map(i=>json.nodes[i].name);g.userData.extras=json.meshes[0].extras||{};}
   if(prim.indices!=null)g.setIndex(acc(prim.indices));
   const nd=(json.nodes||[]).find(n=>n.mesh===0);
   if(nd){const m=new THREE.Matrix4();if(nd.matrix)m.fromArray(nd.matrix);

@@ -9,3 +9,4 @@ index-final-interiores.html
 prototipos/fotos/cuadros/
 prototipos/fotos/*.gif
 debug.log
+__pycache__/
