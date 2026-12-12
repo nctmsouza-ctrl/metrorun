@@ -54,6 +54,25 @@ const ARMAS3D=(()=>{
     clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.165]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36]},
     dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
   };
+  /* Puntos de agarre de cada arma (en el arma: x derecha, y arriba, z hacia la culata; la empuñadura de la mano derecha es el origen).
+     porte: cómo se lleva (AGARRE.PORTE, personajes-agarre.js) · c: centro de la barra que toma la mano izquierda (guardamano, corredera, tubo, cuerda, puño) ·
+     tomas: forma de tomarla (AGARRE.TOMAS) · atras: cuánto puede correrse esa mano hacia atrás sin salirse del apoyo · cul: [alto, largo] de la cantonera de la culata ·
+     car: por dónde entra la munición (ahí va la mano izquierda al recargar) · giro: el arma girada dentro del puño (el tubo lo cruza) ·
+     fp: primera persona [x, y, z, giro hacia el centro, ladeo] · fpA: lo mismo apuntando */
+  const AG={
+    tubo:{porte:"golpe",giro:1.12,c:[0,0,-0.13],tomas:"barra",fp:[0.2,-0.2,-0.4,0,0]},
+    pistol:{porte:"una",c:[-0.012,-0.05,-0.014],tomas:"apoyo",car:[0,-0.125,0.03],fp:[0.1,-0.13,-0.46,0.03,0]},
+    dardosCorta:{porte:"una",c:[-0.012,-0.05,-0.014],tomas:"apoyo",car:[0,0.02,-0.12],fp:[0.1,-0.13,-0.46,0.03,0]},
+    subfusil:{porte:"largo",c:[-0.01,0.004,-0.2],cul:[0.022,0.255],car:[0,-0.19,-0.13],fp:[0.17,-0.2,-0.42,0.06,-0.04]},
+    arco:{porte:"arco",c:[0,0,0.12],tomas:"cuerda",fp:[0.2,-0.12,-0.62,0,-0.25]},
+    bombeo:{porte:"largo",c:[0,0.036,-0.36],atras:0.04,cul:[-0.012,0.33],car:[0,-0.012,-0.11],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
+    clavadora:{porte:"corto",c:[-0.02,0.03,-0.15],car:[0,-0.13,-0.2],fp:[0.18,-0.21,-0.44,0.05,-0.03]},
+    fusil:{porte:"largo",c:[0,0.054,-0.33],atras:0.08,cul:[0.03,0.285],car:[0,-0.15,-0.13],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
+    cerrojo:{porte:"largo",c:[0,0.024,-0.3],atras:0.15,cul:[-0.014,0.335],car:[0.02,0.02,-0.03],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+    dardosLarga:{porte:"largo",c:[0,0.029,-0.21],atras:0.08,cul:[-0.004,0.315],car:[0,0.03,-0.02],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+    recortada:{porte:"corto",c:[0,0.034,-0.2],car:[0,0.075,-0.06],fp:[0.17,-0.19,-0.44,0.05,-0.03]},
+    marcadora:{porte:"largo",c:[0,-0.006,-0.14],cul:[0,0.25],car:[0,0.19,-0.06],fp:[0.18,-0.22,-0.44,0.06,-0.03]}
+  };
   const GEO={};
   // armas modeladas en Blender (tools/blender/armas.py → modelos/a_<id>.glb); si falta alguna, queda la armada por código de arriba
   const MATG=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.58,metalness:0.3,envMapIntensity:0.7});
@@ -129,7 +148,7 @@ const ARMAS3D=(()=>{
     }
     return new THREE.Mesh(MANOS[k],PR.mat);
   }
-  return {INFO,IZQ,malla,manos,tensar,geoFlecha,ids:Object.keys(M)};
+  return {INFO,AG,IZQ,malla,manos,tensar,geoFlecha,ids:Object.keys(M)};
 })();
 // armas con las que parte una vocación, la primera es la que lleva en la mano
 const armasDe=voc=>Object.keys(CONFIG.armas).filter(id=>(CONFIG.armas[id].voc||[]).includes(voc));

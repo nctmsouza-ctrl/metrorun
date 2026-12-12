@@ -206,7 +206,7 @@ function vestirCuerpo(K,voc){
   K.ag=false;
   if(sk){K.piel.push(sk);const e=sk.geometry.userData.extras,a=e.agarre,b=e.agarreI,O=PR.ORI;
     if(a&&b){ // manos modeladas en postura de agarre: lugar exacto del arma en la mano derecha y de la barra del guardamano en la izquierda (personajes-anim.js: poseArmaIK)
-      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;
+      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(voc,sk.geometry);
     }else K.gunM.position.set(e.ax-O.wrR[0],0.665-O.wrR[1],0);}
   else{
     const G=PR.geos(voc),gr=PR.grupos(K);
