@@ -1,11 +1,12 @@
 // Pruebas de regresión: abren el juego en un Chromium invisible y revisan que lo básico siga funcionando.
 // Uso: npm test   (o node tests/regresion.js archivo exploracion refugio hud movilidad calidad)
-// Levanta su propio servidor (server.js) en el puerto 3107, así que no hace falta tener nada abierto.
+// Levanta su propio servidor (server.js) en un puerto libre (tests/puertos.js), así que no hace falta tener nada abierto.
 // Fotos en tests/out/regresion/. Sale con código 1 si alguna prueba falla (para que cualquier IA lo note).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path'), fs = require('fs');
-const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 7, URL = `http://127.0.0.1:${PORT}/`, ROOT = path.resolve(__dirname, '..');
+const { puertosLibres, vigilar } = require('./puertos');
+let PORT, URL; const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -489,7 +490,8 @@ const PRUEBAS = {
 
 (async () => {
   const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PRUEBAS);
-  const srv = spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' });
+  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/`;
+  const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   let fallas = 0, b;
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(URL)).ok) break; } catch (e) {} await wait(200); }

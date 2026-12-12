@@ -6,7 +6,8 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const net = require('net'), path = require('path'), fs = require('fs');
-const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 10, MALA = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 11, ROOT = path.resolve(__dirname, '..');
+const { puertosLibres, vigilar } = require('./puertos');
+let PORT, MALA; const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const IDA_VUELTA = 150, PERDIDA = 0.05, REENVIO = 50, wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0, perdidos = 0, paquetes = 0, red = { ida: 0, perdida: 0 };
@@ -38,7 +39,8 @@ async function abrir(b, boton, vocacion) {
 }
 
 (async () => {
-  const srv = spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' });
+  [PORT, MALA] = await puertosLibres(2, 10);
+  const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   const tubo = intermediario(); let b;
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break; } catch (e) {} await wait(200); }
