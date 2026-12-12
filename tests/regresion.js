@@ -96,7 +96,7 @@ const PRUEBAS = {
       for (const v of V) { K[v] = iniciarPose(crearCuerpo(v)); ARMAS3D.manos('fusil', v); }
       await new Promise(r => setTimeout(r, 2000)); // las imágenes de cada modelo se decodifican aparte
       for (const v of V) {
-        const m = K[v].piel[0].material; d.tex[v] = !!(m.map && m.normalMap && m.roughnessMap);
+        const [m, ...vidrio] = [].concat(K[v].piel[0].material); d.tex[v] = !!(m.map && m.normalMap && m.roughnessMap) && vidrio.every(x => x.map); // cuerpo y, desde v8, vidrio de las gafas
         const s = nuevoEstado(); Object.assign(s, { onGround: true, x: 0, y: 0, z: 0 }); const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz]), antes = foto();
         for (let k = 0; k < 120; k++) animarCuerpo(s, K[v], 1 / 60, { ix: 0, iz: 0 }, { x: 0, y: 0, z: 0 }, false);
         d.pose[v] = [+K[v].CJ.chRX.toFixed(3), +K[v].CJ.thRZ.toFixed(3), antes === foto()];
@@ -641,7 +641,7 @@ const PRUEBAS = {
       // piezas: la corredera, el guardamano, la manija, el tambor y las palancas se separan del modelo y vuelven a su lugar; las manos siguen firmes
       const piezas = {}; for (const id of Object.keys(PIEZAS)) { usa(id, 'medica'); setFP(true); for (let i = 0; i < 20; i++) { animate(1 / 60, { ix: 0, iz: 0 }); updArmas(1 / 60); updCamera(1 / 60, { cx: 0, cy: 0 }); }
         const q = fpArma.g.userData.piezas || {}, pos = () => Object.values(q).map(m => [m.position.x, m.position.y, m.position.z]), p0 = pos(), mueve = Object.keys(q).map(() => 0); AR.cd = 0; disparar(); let palma = 0;
-        for (let i = 0; i < 110; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); pos().forEach((v, k) => { mueve[k] = Math.max(mueve[k], Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2])); }); const E = fpBrazos.K; palma = Math.max(palma, E ? E.ikErr : 0); if (![fpArma.g.position.x, fpArma.g.rotation.x, camera.position.x, camera.quaternion.w].every(Number.isFinite)) mal.push('número ' + id); }
+        for (let i = 0; i < 110; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); pos().forEach((v, k) => { mueve[k] = Math.max(mueve[k], Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2])); }); const E = fpBrazos.K; if (i === 0) si('brazos a la vista ' + id, E && E.player.visible && !Array.isArray(E.piel[0].material) && E.piel[0].geometry.index.count > 300); palma = Math.max(palma, E ? E.ikErr : 0); if (![fpArma.g.position.x, fpArma.g.rotation.x, camera.position.x, camera.quaternion.w].every(Number.isFinite)) mal.push('número ' + id); }
         const fin = pos(); piezas[id] = Object.keys(q).map((k, i) => k + ' ' + (mueve[i] * 100).toFixed(1)).join(', ') + ' · palma ' + (palma * 100).toFixed(1);
         si('piezas ' + id, Object.keys(q).length >= PIEZAS[id].length && mueve.every(v => v > 0.005)); si('piezas vuelven ' + id, id === 'revolver' || fin.every((v, k) => Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2]) < 1e-3)); setFP(false); }
       // red: el tiro viaja igual que antes, sin datos nuevos

@@ -253,7 +253,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
     if(F.K)camera.remove(F.K.player);
     F.voc=voc;F.K=null;
     const K=crearCuerpo(voc),m=K.piel[0];
-    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(voc,m.geometry);m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.visible=false;K.torso=null;
+    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(voc,m.geometry);if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.visible=false;K.torso=null;
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}
   }
