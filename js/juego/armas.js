@@ -9,6 +9,7 @@ const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["princ
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
 const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,sprint:9,patada:0,subida:0,disp:0,tiros:0};
 const vocMia=()=>prog.voc||"veterinario";
+const afinDe=(j,a)=>!!a.voc&&a.voc.includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
 const esAfin=a=>!!a.voc&&a.voc.includes(vocMia());
 const armaInfo=()=>ARMAS[AR.id];
 const enMano=()=>typeof backpack!=="undefined"&&backpack?backpack:null;
@@ -156,10 +157,10 @@ const _clavoG=new THREE.CylinderGeometry(0.006,0.006,0.09,5).rotateX(Math.PI/2),
 const _clavoM=new THREE.MeshLambertMaterial({color:0xb8bec4}),_dardoM=new THREE.MeshLambertMaterial({color:0xd86a3a}),_dardoV=new THREE.MeshLambertMaterial({color:0x3f9e74});
 const _bolaM=_pintCol.map(c=>new THREE.MeshLambertMaterial({color:c}));
 for(let i=0;i<40;i++){const m=new THREE.Mesh(_bolaG,_bolaM[0]);m.visible=false;scene.add(m);VUELO.push({m,a:false,id:"",p:[0,0,0],v:[0,0,0],vida:0,dmg:0,g:0,col:0});}
-function lanzar(id,a,ox,oy,oz,d,dist,fuerza,dmg){
+function lanzar(j,id,a,ox,oy,oz,d,dist,fuerza,dmg){
   const s=VUELO.find(q=>!q.a);if(!s)return;
   const v=a.vel*fuerza,k=AR.tiros%_bolaM.length;
-  s.a=true;s.id=id;s.dmg=dmg;s.g=a.caida||0;s.vida=a.alcance/v*1.6;s.col=_pintCol[k];
+  s.a=true;s.j=j;s.id=id;s.dmg=dmg;s.g=a.caida||0;s.vida=a.alcance/v*1.6;s.col=_pintCol[k];
   s.p[0]=ox;s.p[1]=oy;s.p[2]=oz;
   // se apunta un poco más alto para que la caída termine justo en la mira
   s.v[0]=d[0]*v;s.v[1]=d[1]*v+0.5*s.g*Math.min(dist,a.alcance)/v;s.v[2]=d[2]*v;
@@ -167,7 +168,7 @@ function lanzar(id,a,ox,oy,oz,d,dist,fuerza,dmg){
   if(id==="arco"){m.geometry=SIN_DIBUJO?_clavoG:ARMAS3D.geoFlecha();m.material=PR.mat;}
   else if(id==="clavadora"){m.geometry=_clavoG;m.material=_clavoM;}
   else if(id==="marcadora"){m.geometry=_bolaG;m.material=_bolaM[k];}
-  else{m.geometry=_dardoG;m.material=id==="dardosCorta"&&esAfin(a)?_dardoV:_dardoM;}
+  else{m.geometry=_dardoG;m.material=id==="dardosCorta"&&afinDe(j,a)?_dardoV:_dardoM;}
   m.position.set(ox,oy,oz);m.visible=true;
 }
 /* flechas clavadas que se pueden recoger */
@@ -188,17 +189,17 @@ function updClavadas(){
   }
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
-function impacto(e,a,dmg,cabeza,kx,kz,x,y,z,col){
+function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col){
   if(a.marca){e.pint=a.marca;e.pintCol=col;}
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
-  const suenio=a.duerme?(AR_DUERME(a)):0;
+  const suenio=a.duerme?AR_DUERME(j,a):0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
   puff(x,y,z,a.marca?7:5,a.marca?e.pintCol:0x7a1f22,2.4,1.6);
-  hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12);
+  hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j);
 }
 // el tranquilizante del Veterinario dura el doble
-const AR_DUERME=a=>a.duerme*(a===ARMAS.dardosLarga&&esAfin(a)?2:1);
+const AR_DUERME=(j,a)=>a.duerme*(a===ARMAS.dardosLarga&&afinDe(j,a)?2:1);
 function updVuelo(dt){
   for(const s of VUELO){
     if(!s.a)continue;
@@ -209,7 +210,7 @@ function updVuelo(dt){
     const h=rayoEnemigos(p[0],p[1],p[2],d[0],d[1],d[2],tope,0.1);
     // dardo médico: cura al compañero que toca en vez de dañarlo
     let amigo=null;
-    if(a.cura&&esAfin(a))for(const j of players)if(!j.local){
+    if(a.cura&&afinDe(s.j,a))for(const j of players)if(j!==s.j){
       const t=clamp((j.st.x-p[0])*d[0]+(j.st.y+0.9-p[1])*d[1]+(j.st.z-p[2])*d[2],0,tope);
       if(Math.hypot(j.st.x-p[0]-d[0]*t,(j.st.y+0.9-p[1]-d[1]*t)*0.5,j.st.z-p[2]-d[2]*t)<0.5&&(!h.e||t<h.t))amigo=j;
     }
@@ -219,7 +220,7 @@ function updVuelo(dt){
     }
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
-      impacto(e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col);
+      impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col);
       if(a.recupera&&simRnd()<a.recupera)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]]);
       s.a=false;s.m.visible=false;continue;
     }
@@ -251,20 +252,56 @@ function golpear(a){
   sfxArma(AR.id,"tiro");
   return true;
 }
-function golpeLlega(a){
-  const fx=-Math.sin(st.face),fz=-Math.cos(st.face),oy=st.y+1.1;let n=0;
+function tubazo(j,a,dir,op){
+  const st=j.st,H=Math.hypot(dir[0],dir[2])||1,fx=dir[0]/H,fz=dir[2]/H,oy=st.y+1.1;let n=0;
   for(const e of enemies.slice()){
     const dx=e.x-st.x,dz=e.z-st.z,d=Math.hypot(dx,dz)||0.001;
     if(d>a.alcance+e.r||(dx*fx+dz*fz)/d<0.35&&d>e.r+0.4||st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     n++;puff(st.x+dx/d*Math.min(d,1.3),oy,st.z+dz/d*Math.min(d,1.3),6,0x7a1f22,2.6,1.8);
-    hitEnemy(e,a.dano*danoArma(),dx,dz,a.empuje*(AR.derriba?1.5:1),AR.derriba?CMB.derribo:a.aturde);
-    if(AR.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
+    hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);
+    if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
-  if(n){sfxArma(AR.id,"pega");st.shake=Math.max(st.shake,0.12);}
+  if(n){sfxArma("tubo","pega");st.shake=Math.max(st.shake,0.12);}
   emitNoise(st.x,st.z,a.ruido,"golpe");
+  return n;
 }
 const danoArma=()=>dmgMul()*(enMano()?.ajuste||1);
+/* ---- EL TIRO: único camino por el que un arma afecta al mundo (balas, perdigones, proyectiles y el golpe del tubo) ----
+   No mira teclado, cámara, cargador ni cadencia: eso lo revisa antes quien llama (disparar, o el servidor en la etapa 2 de red).
+   j: jugador que dispara (players) · id: clave de CONFIG.armas · dir: [x,y,z] unitario, sale desde el pecho de j
+   op: mul multiplicador de daño · fuerza 0 a 1 (arco) · abanico en radianes · dist: m hasta lo que está en la mira · derriba (tubo)
+   Devuelve false si el jugador o el arma no valen. */
+function dispararArma(j,id,dir,op={}){
+  const a=ARMAS[id];
+  if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
+  if(!a.mun){tubazo(j,a,dir,op);return true;}
+  const ox=j.st.x,oy=j.st.y+(j.st.sliding?0.75:1.38),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
+  const boca=j.local&&!SIN_DIBUJO?bocaArma():_bp.set(ox+dir[0]*0.5,oy+dir[1]*0.5,oz+dir[2]*0.5),bx=boca.x,by=boca.y,bz=boca.z;
+  if(a.vel)lanzar(j,id,a,ox,oy,oz,desviar(dir,k),op.dist||a.alcance,0.45+0.55*fuerza,dmg*(0.35+0.65*fuerza));
+  else{
+    const suma=new Map(),d0=dir.slice(),lim=a.alcance;
+    for(let i=0;i<(a.perdigones||1);i++){
+      const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),suelo=d[1]<0?-oy/d[1]:Infinity,T=Math.min(lim,muro,suelo);
+      const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
+      if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
+        const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
+      }else if(T<lim)puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);
+      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
+    }
+    for(const [e,s] of suma){
+      // escopeta: de lejos cada perdigón llega con menos fuerza
+      const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
+      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z);
+      if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
+    }
+  }
+  if(a.mun==="b9"||a.mun==="c12"||a.mun==="b556"||a.mun==="b308"){fogon.position.set(bx,by,bz);fogon.scale.setScalar(a.perdigones?1.3:a.retro>0.03?1.2:0.7);fogon.visible=true;fogonT=0.045;}
+  else if(a.mun!=="flechas")puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
+  emitNoise(ox,oz,a.ruido,"shot");
+  return true;
+}
+// aprieta el gatillo el jugador de este PC: revisa cargador y espera, apunta, y el tiro lo hace dispararArma
 // fuerza: 0 a 1, cuánto se tensó el arco
 function disparar(fuerza=1){
   const a=armaInfo(),b=enMano();
@@ -280,30 +317,10 @@ function disparar(fuerza=1){
   b.gastar(AR.id);AR.tiros++;
   AR.cd=a.cad*(a===ARMAS.cerrojo&&esAfin(a)?0.7:1);
   const ox=st.x,oy=st.y+(st.sliding?0.75:1.38),oz=st.z;
-  const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a),dmg=a.dano*danoArma();
+  const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
   st.aimT=Math.max(st.aimT,0.45);st.face=Math.atan2(-m.d[0],-m.d[2]);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
-  const boca=bocaArma(),bx=boca.x,by=boca.y,bz=boca.z;
-  if(a.vel)lanzar(AR.id,a,ox,oy,oz,desviar(m.d,k),m.dist,0.45+0.55*fuerza,dmg*(0.35+0.65*fuerza));
-  else{
-    const suma=new Map(),d0=m.d.slice(),lim=a.alcance;
-    for(let i=0;i<(a.perdigones||1);i++){
-      const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),suelo=d[1]<0?-oy/d[1]:Infinity,T=Math.min(lim,muro,suelo);
-      const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
-      if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
-        const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
-      }else if(T<lim)puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);
-      if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
-    }
-    for(const [e,s] of suma){
-      // escopeta: de lejos cada perdigón llega con menos fuerza
-      const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
-      impacto(e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z);
-      if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-    }
-  }
-  if(a.mun==="b9"||a.mun==="c12"||a.mun==="b556"||a.mun==="b308"){fogon.position.set(bx,by,bz);fogon.scale.setScalar(a.perdigones?1.3:a.retro>0.03?1.2:0.7);fogon.visible=true;fogonT=0.045;}
-  else if(a.mun!=="flechas")puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
-  patear(a);sfxArma(AR.id,"tiro",fuerza);emitNoise(ox,oz,a.ruido,"shot");
+  dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
+  patear(a);sfxArma(AR.id,"tiro",fuerza);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
   return true;
 }
@@ -338,7 +355,7 @@ function updArmas(dt){
   if(AR.subida>0){const b=AR.subida*Math.min(1,6*dt);AR.subida-=b;cam.pitch=clamp(cam.pitch+b*0.75,PMIN(),PMAX());if(AR.subida<1e-4)AR.subida=0;}
   if(AR.autoRec>0){AR.autoRec-=dt;if(AR.autoRec<=0&&armaCargada()<=0&&!AR.rec)recargar();}
   updRecarga(dt);
-  if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.ranura==="cuerpo")golpeLlega(a);}
+  if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.ranura==="cuerpo")dispararArma(players[0],AR.id,[-Math.sin(st.face),0,-Math.cos(st.face)],{mul:danoArma(),derriba:AR.derriba});}
   AR.golpeT=Math.max(0,AR.golpeT-dt);
   if(AR.tensando){if(AR.tens===0)sfxArma("arco","tensa",a.tensar);AR.tens=Math.min(1,AR.tens+dt/(a.tensar||1));}else AR.tens=Math.max(0,AR.tens-dt*9);
   const ap=AR.apunta&&!AR.rec&&!st.sliding&&st.flipT<=0&&started&&!paused;
