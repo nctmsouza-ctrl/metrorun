@@ -1,9 +1,27 @@
 # Jugar con amigos
 
 Uno de ustedes es el **anfitrión**: en su PC corre la partida. Los demás solo necesitan Chrome o Edge; **no instalan el juego**.
-Si no están en la misma casa, todos necesitan además un programa que los junte en una red privada: Hamachi o Tailscale.
+Si no están en la misma casa hay dos caminos: un enlace de internet (Cloudflare, lo más fácil para tu amigo) o una red privada (Hamachi o Tailscale).
 
 Por ahora, en compañía se puede recorrer Maipú, verse y usar los ascensores. Los enemigos, las habilidades y el refugio todavía son solo del modo solitario.
+
+## Lo más fácil: enlace de internet con Cloudflare
+
+Solo el anfitrión instala algo, una única vez. No hace falta cuenta ni tocar el router o el firewall, y es gratis.
+
+1. Instala el programa del túnel: `winget install --id Cloudflare.cloudflared`
+2. Si hay una ventana vieja con `npm start`, ciérrala.
+3. En la carpeta del juego ejecuta `npm run tunel` y espera a que diga **Túnel listo**. Deja la ventana abierta.
+4. Abre http://127.0.0.1:3000, elige **Crear partida** y tu vocación.
+5. Copia la dirección que dice **Cloudflare (internet)** y mándasela a tu amigo. Él la abre, elige vocación y entra.
+
+Ten en cuenta:
+- Los datos dan una vuelta por Cloudflare, así que puede sentirse más atraso que con Hamachi o Tailscale. Si molesta, usen una de esas.
+- El enlace cambia cada vez que ejecutas `npm run tunel`, y deja de servir al cerrar la ventana.
+- Cualquiera que tenga el enlace con el código puede entrar: mándalo solo a tus amigos, no lo publiques. Por el enlace solo se ve el juego, no el resto de tu PC, y nadie puede unirse sin el código.
+- Es un servicio de prueba de Cloudflare, sin garantía de que esté siempre disponible.
+
+Los pasos que siguen son para jugar en la misma casa o con una red privada.
 
 ## 1. Quedar en la misma red
 

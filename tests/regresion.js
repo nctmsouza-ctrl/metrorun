@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path'), fs = require('fs');
-const PORT = Number(process.env.PUERTO_PRUEBAS) || 3107, URL = `http://127.0.0.1:${PORT}/`, ROOT = path.resolve(__dirname, '..');
+const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 7, URL = `http://127.0.0.1:${PORT}/`, ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -102,6 +102,15 @@ const PRUEBAS = {
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
     const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
+  },
+  // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
+  async direccionRed(b) {
+    const { p, errs } = await abrir(b);
+    const casos = { 'https://uno-dos.trycloudflare.com/?unirse=ABCD': 'wss://uno-dos.trycloudflare.com/red', 'uno-dos.trycloudflare.com': 'wss://uno-dos.trycloudflare.com/red', 'https://juego.example': 'wss://juego.example/red',
+      '25.10.20.30': 'ws://25.10.20.30:3000/red', ' http://192.168.1.20:3005/?unirse=ABCD ': 'ws://192.168.1.20:3005/red', 'http://127.0.0.1:3000': 'ws://127.0.0.1:3000/red', 'hola mundo': null, '': null };
+    const r = await p.evaluate(l => l.map(t => redDireccion(t)), Object.keys(casos)); await p.close();
+    const malas = Object.values(casos).map((v, i) => [v, r[i]]).filter(([v, x]) => v !== x);
+    return { ok: !errs.length && !malas.length, casos: r.length, malas, errores: errs };
   },
   // movilidad: correr en diagonal contra un edificio no sube al techo, y rampa del corredor sube a Y=0.42
   async movilidad(b) {

@@ -3,7 +3,7 @@
 const http = require('http'), WebSocket = require('ws');
 const { crearPartidas, origenPermitido, direcciones } = require('../sim/partidas');
 const { HUELLA, cargarMundo } = require('../sim/cargar-mundo');
-const PORT = 3108, wait = ms => new Promise(r => setTimeout(r, ms));
+const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 8, wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} red.${nombre} ${JSON.stringify(det)}`); };
 
