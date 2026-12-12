@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** etapa 1 de red (red local con 2 jugadores) (ver nota Claude (4) y "Etapas de red" en la sección 6).
+> **Siguiente paso exacto:** Matías prueba la red local en dos PC; después, etapa 2 de red: enemigos en el servidor (ver nota Claude (5) y "Etapas de red" en la sección 6).
 > **Decisión visual pendiente:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
@@ -74,13 +74,13 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 ### Etapas de red · coop local y en línea (estudio: https://claude.ai/artifact/BWGgmyfpaCDFoVsMQYuK6b)
 Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con código y, a futuro, emparejamiento; se puede jugar solo sin internet con el mismo servidor en el PC.
 - [x] Etapa 0 · Preparar el código sin red: `players[]`, física por jugador, azar con semilla, mapa y física en Node.
-- [ ] Etapa 1 · Red local con 2 jugadores. Antes o durante:
-  - [x] Guardar las pulsaciones (salto, deslizar) hasta el siguiente paso de física.
+- [x] Etapa 1 · Red local: salas, menú, vocación, movimiento predicho y ver a los demás. Falta probarla en dos PC reales.
+- [ ] Etapa 2 · Zombis, combate y botín en el servidor: habilidades, disparos y XP todavía son solo del jugador local. Además:
   - `updCombat` corre con el dt de cada cuadro: en el servidor debe ir a paso fijo para que la semilla sirva.
-  - Colisiones que Node aún no tiene: refugio PM-01 (se arman en escenas.js) e interiores cercanos (`updArq` los carga según un solo jugador).
-  - Cuerpo y perro propios para los demás jugadores (`addPlayer` los deja en null).
-  - Ajustes de movimiento `P` (panel T) iguales para todos: los fija el servidor.
-- [ ] Etapa 2 · Zombis, combate y botín en el servidor: habilidades, disparos y XP todavía son solo del jugador local.
+  - `enemies` y `CAMPS` son globales del mapa: con varias salas hace falta un mundo por sala (o un proceso por sala).
+  - Colisiones del refugio PM-01 en Node (hoy se arman en escenas.js) para poder entrar en red.
+  - Perro propio para los demás jugadores.
+  - Ya decidido: botín compartido; sin aire el jugador queda desmayado 1 minuto y muere si nadie lo levanta.
 - [ ] Etapa 3 · En línea.
 - [ ] Etapa 4 · Vocaciones en coop.
 
@@ -92,12 +92,6 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 - Personajes vóxel: FXAA mejorado + filtro lineal HD y balanceo secundario activados por defecto en calidad media (revisar en PC si requiere ajuste fino).
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
-
-### 2026-12-11 · Claude (2) — Visual Plaza, etapa 1: escombros, sacos, mugre y charcos
-Hecho: nuevo js/mundo/escombros.js (cargado antes de maipu.js). `rubble()` ahora arma montones con trozos de hormigón quebrados (prismas irregulares con oclusión por vértice), losas partidas inclinadas con fierros oxidados, ladrillos, gravilla y polvo; `sandbags()` hace sacos abultados con color y giro variados. Material nuevo "D" en ciudad.js: calcomanías de mugre (atlas TX_GRIME: mancha, grietas, aceite, barro), sin sombra. Plaza: baldosa más oscura y gastada (0xc8ccd4→0x8c8f96, senderos 0x80848a), 650 manchas en la explanada y mugre en senderos, barro de dos tonos y 28 charcos sobre la tierra, 34 charcos en la explanada, agua estancada en trincheras y montículos de tierra removida detrás de los sacos. El detalle usa semilla local (_prng): consume de rng() lo mismo que antes, y la huella del mapa (campamentos, fuegos, USE, anexos) es idéntica.
-Verificado: npm test ✔ · npm run recorrido: 0 errores · fotos antes/después en 4 puntos de la plaza · triángulos de la escena 2,18 M → 2,28 M (+4,6 %); los lotes nuevos "D" suman pocas llamadas de dibujo.
-No probado: en tu PC (aspecto y fluidez); montones fuera de la plaza (calles, edificios destruidos) no revisados con foto.
-Siguiente paso exacto: que Matías juegue en la plaza y diga si va por buen camino. Opciones siguientes: (a) `strip()` en ciudad-torres.js dibuja sin luz ("e|"): pasarlo a material iluminado mejoraría postes, fierros y rejas en todo el mapa; (b) escotilla PM-01 y pileta con más detalle; (c) prueba piloto con Blender (requiere instalarlo) o texturas CC0 (requiere permiso para descargar).
 
 ### 2026-12-11 · Claude (3) — Piloto Blender: montón de escombros
 Hecho: instalado Blender 5.3.1 (winget, paquete oficial). tools/blender/escombros_piloto.py fabrica sin interfaz un montón (≈7,8 m, 7.170 triángulos): trozos de hormigón fracturados por planos y biselados, 2 losas partidas apoyadas por el extremo bajo con fierros doblados, ladrillos, gravilla y montículo de polvo gris; oclusión propia por rayos (BVHTree) guardada en el color por vértice; UV a 3 m como TX_CONC. tools/empaquetar-modelos.js (`npm run modelos`) lo empaqueta en modelos/modelos.js (base64, en .agentignore) para que funcione con doble clic. escombros.js: lector .glb mínimo y síncrono (glbGeometry, sin GLTFLoader), placeModel/flushModels → un InstancedMesh por modelo, con la textura de hormigón del juego. Los 6 montones de la trinchera de la plaza usan el modelo (CONFIG.mundo.modelosPiloto; `index.html?procedural` o `SHOT_QUERY=?procedural npm run shot` muestran la versión de código). Prueba exploracion más robusta (espera 30 cuadros y mantiene Espacio): fallaba al azar también en la versión anterior con el PC cargado.
@@ -111,6 +105,13 @@ Verificado: npm test ✔ (5 pruebas de simulación en Node + 19 en navegador; nu
 No probado: jugándolo a mano en el PC de Matías; más de 2 jugadores peleando a la vez.
 (5) Después, con el visto bueno de Matías: en monitores de más de 60 Hz se perdían saltos y deslizamientos, porque bucle.js descartaba la tecla si en ese cuadro no tocaba paso de física. Ahora se guarda hasta el siguiente paso (`pendSalto`, `pendDesliza`) y se borra en pausa. Prueba `pulsaciones` con el bucle real: antes respondían 9/12 a 75 Hz y 5/12 a 144 Hz; ahora 12/12 a 60, 75 y 144 Hz. npm test ✔ (5 + 20). No probado en un monitor real de 144 Hz.
 Siguiente paso exacto: etapa 1 de red (ver sección 6, "Etapas de red"): conexión entre dos PC y los pendientes de esa lista.
+
+### 2026-12-12 · Claude (5) — Etapa 1 de red: red local
+**Hecho:** (1) sim/partidas.js: servidor con salas (código de 4 letras, máx. 6) dentro de `npm start`, WebSocket en `/red` (dependencia nueva: `ws`). El mapa de Node se carga con la primera partida. Física a 60 pasos/s, estado 30 veces/s, nadie avanza más rápido que el reloj del servidor. Carga los interiores cercanos a cada jugador y valida los ascensores. (2) js/core/red-comun.js: vocaciones, formato de mensajes y `redPaso`, el paso de un jugador, idéntico en servidor y navegador. (3) js/core/red.js: menú Jugar solo / Crear partida / Unirse (IP) con vocación; predicción propia y corrección por número de comando. (4) js/juego/red-otros.js: cuerpo, letrero y punto en el minimapa de los demás, dibujados 100 ms en el pasado. (5) `crearCuerpo()`/`animarCuerpo()`: el esqueleto dejó de ser único. Perillas en `CONFIG.red`. De paso: "Restablecer" del panel de ajustes se cortaba a mitad de camino por dashSpeed; arreglado.
+**En red todavía no hay:** enemigos, habilidades, refugio PM-01 (el servidor no tiene sus colisiones), perro de los demás, ni cambios de movimiento en el panel T (los fija el servidor). La partida guardada en solitario no se toca. Abrir el mapa, la mochila o los ajustes no detiene la partida.
+**Verificado:** npm test ✔ (5 de simulación + 10 de servidor + 15 con dos navegadores + 20 de regresión). Con 100 ms de ida y vuelta y 2 % de pérdida simulada (como reenvío de TCP): el personaje propio responde en 4–18 ms, 0 correcciones en unos 500 estados por jugador, y el recorrido del otro se ve con menos de 2 % de diferencia. Forzando un error de 40 cm, se corrige sin tirón; tras un corte de 1,5 s vuelven a coincidir. Tres páginas a la vez (localhost, IP de la red y archivo) entraron a la misma partida.
+**No probado:** dos PC reales, Wi-Fi real, firewall de Windows, mando en red, 6 navegadores a la vez (6 conexiones sí, sin pantalla).
+**Siguiente paso exacto:** que Matías la pruebe en dos PC; después, etapa 2 (sección 6): enemigos en el servidor. Decidir ahí cómo separar los enemigos por sala: hoy `enemies` y `CAMPS` son globales del mapa y todas las salas comparten uno.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

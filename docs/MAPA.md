@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 9 KB, 159 líneas
+## js/config.js — 9 KB, 168 líneas
 _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
 `CONFIG:7`
 
@@ -13,9 +13,9 @@ _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar
 ## js/backpack.js — 9 KB, 206 líneas
 `DEFAULT_ROLE:34` `add:48` `spend:54` `begin:60` `use:71` `craft:100` `row:111` `render:131` `open:155` `close:162` `shot:167` `exportState:181` `importState:185`
 
-## js/core/arranque.js — 3 KB, 60 líneas
+## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
-`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:33` `lerp:34` `clamp:35` `rng:37` `simSemilla:50` `simRnd:51`
+`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:34` `lerp:37` `clamp:38` `rng:40` `simSemilla:53` `simRnd:54`
 
 ## js/core/render.js — 4 KB, 89 líneas
 _reflejos contenidos de sodio urbano, humo lejano y claridad lunar (sin neón cian/magenta)_
@@ -47,9 +47,9 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute_
 `BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:151` `box:163` `flat:172` `sign:173` `glowAt:182` `BATM:187` `flushBatches:188` `MATB:214` `winTex:217` `ICT:339` `iconTex:340`
 
-## js/mundo/ciudad-torres.js — 13 KB, 233 líneas
+## js/mundo/ciudad-torres.js — 13 KB, 243 líneas
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
-`strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `facade:11` `gringoTower:22` `chinoTower:40` `sudTower:61` `palm:77` `caribeTower:85` `periTower:95` `lowrise:100` `lamp:103` `crate:114` `topq:116` `botq:117` `INTR:118` `tpTo:125` `annex:146` `LB:149` `LE:155` `P:156` `PE:157`
+`strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `facade:11` `gringoTower:22` `chinoTower:40` `sudTower:61` `palm:77` `caribeTower:85` `periTower:95` `lowrise:100` `lamp:103` `crate:114` `topq:116` `botq:117` `INTR:118` `ponerEn:126` `tpVista:139` `tpTo:151` `annex:156` `LB:159` `LE:165` `P:166` `PE:167`
 
 ## js/mundo/arquitectura.js — 25 KB, 458 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
@@ -142,13 +142,13 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes.js — 8 KB, 105 líneas
+## js/juego/personajes.js — 8 KB, 112 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
-`voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `mkLeg:64` `mkArm:80`
+`voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:61` `mkLeg:67` `mkArm:83` `CUERPO:91`
 
-## js/juego/personajes-anim.js — 15 KB, 360 líneas
+## js/juego/personajes-anim.js — 15 KB, 363 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`cr:9` `runLeg:13` `poseCharacter:24` `footIK:333`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `footIK:336`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -164,17 +164,17 @@ _6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
 `mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:171` `lluvia:210` `rayo:236` `orbes:273` `salto:299` `succion:318` `later:356` `update:359` `clear:361` `busy:362`
 
-## js/juego/particulas.js — 2 KB, 48 líneas
+## js/juego/particulas.js — 2 KB, 49 líneas
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
-`puff:18` `updParts:36`
+`puff:18` `updParts:37`
 
 ## js/core/audio.js — 10 KB, 258 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
 
-## js/juego/estado.js — 4 KB, 84 líneas
-_distancia horizontal al jugador más cercano_
-`saveProg:15` `CJ_:20` `addPlayer:49` `removePlayer:56` `distJugadores:59` `overlaps:60` `toward:61` `respawnAt:66` `respawn:82`
+## js/juego/estado.js — 4 KB, 89 líneas
+_un jugador suelto (sin meterlo en players[]): así cada sala del servidor lleva su propia lista_
+`saveProg:15` `CJ_:20` `crearJugador:50` `addPlayer:55` `removePlayer:61` `distJugadores:64` `overlaps:65` `toward:66` `respawnAt:71` `respawn:87`
 
 ## js/core/entrada.js — 5 KB, 94 líneas
 `GAMEKEYS:6` `doUse:57` `readInput:60`
@@ -183,7 +183,7 @@ _distancia horizontal al jugador más cercano_
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 33 KB, 783 líneas
+## js/juego/combate.js — 33 KB, 784 líneas
 _proyectiles propios y enemigos_
 `HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:49` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `aimDir:118` `castDart:139` `castPulse:153` `castDog:167` `castLink:175` `trySkill:192` `hurt:194` `addXP:211` `CC_:222` `DG_:223` `THREAT:224` `threatDanger:225` `campAlert:228` `patrolEnemy:233` `updateCampGroups:244` `campTarget:251` `directorBudget:260` `spawnEnemy:273` `groundYAt:274` `eOverlap:281` `moveEnemy:288` `hitEnemy:298` `bloaterBurst:321` `killEnemy:327` `wander:353` `bossSummon:365` `triggerBossAttack:375` `separateEnemies:417` `updEnemy:435` `updLights:536` `ss:569` `mixField:570` `updZone:581` `lvSprite:594` `lvColor:614` `HBMAT:615` `tacticRole:617` `tacticalTarget:625` `spawnZombieAt:639` `spawnMob:678` `removeEnemy:695` `updCamps:696` `updCombat:726`
 
@@ -191,18 +191,30 @@ _proyectiles propios y enemigos_
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `physics:25` `NUDGES:217`
 
-## js/core/camara.js — 22 KB, 367 líneas
-_perro_
-`dogPose:5` `animate:35` `setFP:123` `inInterior:132` `updCamera:137` `updUse:191` `SMK:207` `mkSmoke:208` `STM:218` `mkSteam:219` `SPL:229` `mkSplash:230` `MST:244` `mkMist:245` `updFX:259` `updAmbient:304`
+## js/core/red-comun.js — 4 KB, 73 líneas
+_valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que p_
+`RED_VERSION:5` `VOCACIONES:6` `RED_BOT:10` `RED_FIS:13` `RED_FIS_B:15` `RED_VER:17` `RED_VER_B:18` `redLeer:20` `redPoner:21` `redComandoValido:22` `redDestino:27` `redPaso:34` `redResorte:57` `redAparicion:59` `redHuella:68`
 
-## js/juego/hud.js — 18 KB, 486 líneas
+## js/core/camara.js — 22 KB, 372 líneas
+_mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
+`dogPose:5` `animarCuerpo:36` `animate:78` `setFP:128` `inInterior:137` `updCamera:142` `updUse:196` `SMK:212` `mkSmoke:213` `STM:223` `mkSteam:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:309`
+
+## js/juego/hud.js — 19 KB, 493 líneas
 _retrato pixelado_
-`MMG:27` `mmNear:28` `drawMM:50` `REFIMG:110` `MAPLBL:113` `bmScale:121` `bmX:122` `drawBigMap:123` `toggleBigMap:210` `enemyNear:275` `wT:285` `wS:286` `hud:288` `togglePanel:351` `syncAudioUI:367` `openProf:444` `lockPtr:453` `startGame:454`
+`MMG:27` `mmNear:28` `drawMM:50` `REFIMG:114` `MAPLBL:117` `bmScale:125` `bmX:126` `drawBigMap:127` `toggleBigMap:214` `enemyNear:279` `wT:289` `wS:290` `hud:292` `togglePanel:355` `syncAudioUI:371` `openProf:451` `lockPtr:460` `startGame:461`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/bucle.js — 4 KB, 111 líneas
+## js/core/red.js — 9 KB, 175 líneas
+_reemplaza en el bucle a la física de un jugador: arma un comando por paso, lo aplica al tiro y lo manda_
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:49` `redInfo:65` `redCuadro:75` `redEstado:108` `redUsarTecla:130`
+
+## js/juego/red-otros.js — 4 KB, 90 líneas
+_el mensaje que menos tardó marca el reloj; baja de a poco por si los relojes se separan_
+`OTRO_MAX_ADIVINA:7` `OTRO_SUAVES:10` `otroLetrero:12` `redOtrosLista:22` `redOtrosEstado:39` `otroMuestra:51` `updOtros:73`
+
+## js/core/bucle.js — 5 KB, 113 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:75`
