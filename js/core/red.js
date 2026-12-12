@@ -14,16 +14,19 @@ const RED_LIBRES=["camDist","sens"]; // ajustes propios de cada uno; los demás 
 function redMensaje(t){$("redMsg").textContent=t;}
 
 /* ---- conexión ---- */
+// de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve.
+// Con https (túnel de Cloudflare) va cifrado (wss) y sin puerto; con una IP a secas se supone el 3000 de npm start.
 function redDireccion(texto){
-  const h=texto.trim().replace(/^\w+:\/\//,"").replace(/\/.*$/,"");
+  const t=texto.trim(),h=t.replace(/^\w+:\/\//,"").replace(/[/?#].*$/,"").toLowerCase();
   if(!/^[\w.-]+(:\d{1,5})?$/.test(h))return null;
-  return /:\d+$/.test(h)?h:h+":3000";
+  if(/^(https|wss):/i.test(t)||/\.trycloudflare\.com$/.test(h))return "wss://"+h+"/red";
+  return "ws://"+h+(/:\d+$/.test(h)?"":/^http:/i.test(t)?":80":":3000")+"/red";
 }
 function redConectar(modo,direccion,codigo,vocacion){
   if(red.ws)return;
   redMensaje("Conectando…");
   let ws;
-  try{ws=new WebSocket("ws://"+direccion+"/red");}catch(e){redMensaje("Esa dirección no es válida.");return;}
+  try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
   ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,vocacion,codigo,huella:redHuella()}));};
@@ -33,12 +36,13 @@ function redConectar(modo,direccion,codigo,vocacion){
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"){redComenzar(m);if(modo==="crear")abrirInvita();}
+    else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
   ws.onclose=()=>{
     clearTimeout(sinRespuesta);
     red.ws=null;
-    if(!enRed)redMensaje(modo==="crear"?"No hay servidor de partidas en este PC. Cierra la ventana de npm start si está abierta y vuelve a ejecutarlo.":"No encontré una partida en esa dirección. Revisen que los dos estén en la misma red (Hamachi, Tailscale o la de la casa) y el firewall de quien la creó.");
+    if(!enRed)redMensaje(modo==="crear"?"No hay servidor de partidas en este PC. Cierra la ventana de npm start si está abierta y vuelve a ejecutarlo.":"No encontré una partida en esa dirección. Si es un enlace de internet, pide uno nuevo: cambia cada vez. Si no, revisen que estén en la misma red (Hamachi, Tailscale o la de la casa) y el firewall de quien la creó.");
     else{
       red.caida=true;
       $("redCaida").hidden=false;

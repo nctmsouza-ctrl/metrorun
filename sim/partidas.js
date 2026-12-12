@@ -4,7 +4,7 @@
 // Por ahora solo movimiento: sin enemigos, habilidades ni refugio PM-01 (ver ROADMAP, "Etapas de red").
 //
 // Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}.
-// Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'error', texto} y el estado
+// Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...]}.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
@@ -40,7 +40,9 @@ function origenPermitido(origen, host) {
 
 function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   const salas = new Map();
-  let mundo = null, reloj = null, previo = 0, resto = 0, conexiones = 0, pasos = 0;
+  let mundo = null, reloj = null, previo = 0, resto = 0, conexiones = 0, pasos = 0, tunel = null;
+  // direcciones que ve cada uno: a quien entró por el túnel no se le muestran las de la red del anfitrión
+  const invitaciones = ws => [...(tunel ? [{ url: tunel, tipo: 'Cloudflare (internet)', nota: 'cualquier amigo, sin instalar nada' }] : []), ...(ws.porTunel ? [] : direcciones())];
 
   // el mapa tarda unos segundos y ocupa memoria: se carga una vez, con la primera partida, y lo comparten todas las salas
   function cargar() {
@@ -86,7 +88,12 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
 
   // devuelve el jugador ya dentro de la sala, o un texto con el motivo para no entrar
   function entrar(ws, m) {
-    const M = cargar(), codigo = String(m.codigo || '').toUpperCase();
+    const codigo = String(m.codigo || '').toUpperCase();
+    // el enlace del túnel es público: solo sirve para entrar a una partida ya creada y con su código
+    if (ws.porTunel && m.t === 'crear') return 'Por este enlace solo puedes unirte. La partida la crea el anfitrión en su PC.';
+    if (ws.porTunel && !codigo) return 'Falta el código de la partida: pídeselo a quien te invitó.';
+    if (ws.porTunel && !salas.has(codigo)) return 'No existe una partida con ese código.';
+    const M = cargar();
     if (m.v !== M.RED_VERSION || m.huella !== M.huella) return 'Tu versión del juego es distinta a la del anfitrión. Abre el juego desde la dirección del anfitrión en el navegador.';
     if (!M.vocInfo(m.vocacion)) return 'Elige una vocación.';
     let sala;
@@ -106,7 +113,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
-    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: M.CONFIG.jugador.maxJugadores, ips: direcciones(), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw });
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: M.CONFIG.jugador.maxJugadores, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw });
     lista(sala);
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;
@@ -159,9 +166,10 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     verifyClient: ({ origin, req }) => conexiones < MAX_CONEXIONES && origenPermitido(origin, req.headers.host)
   });
   wss.on('error', () => {}); // el puerto ocupado lo avisa server.js
-  wss.on('connection', ws => {
+  wss.on('connection', (ws, req) => {
     let j = null, esperando = false;
     conexiones++;
+    ws.porTunel = !!req.headers['cf-connecting-ip'] || /\.trycloudflare\.com$/.test(req.headers.host || '');
     ws._socket.setNoDelay(true);
     ws.vivo = true;
     ws.on('pong', () => { ws.vivo = true; });
@@ -182,7 +190,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
       if ((m.t !== 'crear' && m.t !== 'unirse') || esperando) return;
       if (m.t === 'unirse' && !salas.size) return enviar(ws, { t: 'error', texto: 'Todavía no hay ninguna partida creada en ese equipo.' });
       esperando = true;
-      if (!mundo) enviar(ws, { t: 'preparando' });
+      if (!mundo && !ws.porTunel) enviar(ws, { t: 'preparando' });
       setTimeout(() => { // deja salir el aviso antes de ponerse a cargar el mapa
         esperando = false;
         if (ws.readyState !== 1) return;
@@ -194,7 +202,12 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   // quien se fue sin avisar (cable, suspensión) se saca a los 10 s
   const ronda = setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); } }, 5000);
   ronda.unref();
-  return { salas, cerrar() { clearInterval(reloj); clearInterval(ronda); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
+  // el enlace puede aparecer (o caerse) con la partida ya creada: se avisa a los que están dentro
+  function ponerTunel(url) {
+    tunel = url;
+    for (const sala of salas.values()) for (const j of sala.jugadores) enviar(j.ws, { t: 'ips', ips: invitaciones(j.ws) });
+  }
+  return { salas, ponerTunel, cerrar() { clearInterval(reloj); clearInterval(ronda); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
 }
 
 module.exports = { crearPartidas, origenPermitido, direcciones };

@@ -78,7 +78,7 @@ const vistaPrevia={
 
   // quien abrió el juego desde la dirección del anfitrión ya la tiene puesta
   const local=location.protocol==="file:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  ip.value=local?previo.ip||"":location.host;
+  ip.value=local?previo.ip||"":location.origin;
   function abrir(m){
     modo=m;
     $("eligeTitulo").textContent=TITULO[m];$("eligeEntrar").textContent=BOTON[m];
@@ -98,7 +98,10 @@ const vistaPrevia={
   form.addEventListener("submit",e=>{
     e.preventDefault();
     if(modo==="solo"){startGame(false);return;}
-    const dir=modo==="crear"?(location.protocol==="file:"?"127.0.0.1:3000":location.host):redDireccion(ip.value);
+    // si pegó el enlace de invitación completo, el código viene adentro
+    const enlace=ip.value.match(/[?&]unirse=(\w{4})/i);
+    if(modo==="unirse"&&enlace)cod.value=enlace[1].toUpperCase();
+    const dir=redDireccion(modo==="unirse"?ip.value:location.protocol==="file:"?"127.0.0.1":location.origin);
     if(!dir){redMensaje("Escribe la dirección que te pasó tu amigo, por ejemplo 25.10.20.30");ip.focus();return;}
     if(modo==="unirse"){previo.ip=ip.value.trim();recordar();}
     redConectar(modo,dir,modo==="unirse"?cod.value.trim():"",prog.voc);
@@ -117,17 +120,20 @@ const vistaPrevia={
     let ok=false;try{ok=document.execCommand("copy");}catch(e){}
     t.remove();return ok;
   }
-  window.abrirInvita=()=>{
+  window.listarInvita=()=>{
     const L=$("invitaLista");
     L.replaceChildren();
-    for(const {ip:d,tipo,nota} of red.ips){
+    for(const {ip:d,url:base,tipo,nota} of red.ips){
       const li=document.createElement("li"),div=document.createElement("div"),b=document.createElement("b"),s=document.createElement("small"),a=document.createElement("code"),c=document.createElement("button");
-      const url="http://"+d+":"+red.puerto+"/?unirse="+red.codigo;
+      const url=(base||"http://"+d+":"+red.puerto)+"/?unirse="+red.codigo;
       b.textContent=tipo;s.textContent=nota;a.textContent=url;c.type="button";c.textContent="Copiar";
       c.addEventListener("click",async()=>{c.textContent=await copiar(url)?"Copiado":"Cópialo a mano";setTimeout(()=>{c.textContent="Copiar";},1800);});
       div.append(b,s,a);li.append(div,c);L.append(li);
     }
     if(!red.ips.length)L.textContent="Este PC no está conectado a ninguna red.";
+  };
+  window.abrirInvita=()=>{
+    listarInvita();
     $("invitaCodigo").textContent=red.codigo;
     for(const k in keys)keys[k]=false;
     paused=true;$("invita").hidden=false;
