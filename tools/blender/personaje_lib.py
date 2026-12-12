@@ -752,7 +752,10 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     bz = mugre * lado * ss(0.55, 0.02, loc.z) * (0.55 + 0.45 * nz(loc * 11.0 + sv)) + 0.3 * mugre * max(0.0, nz(loc * 4.3 + sv * 1.7) - 0.25)
                     if bz > 0: base = mezcla(base, (0.2, 0.17, 0.14), min(0.6, bz)); rug = min(1.0, rug + 0.3 * bz)
                 if m == "luz": k = 1.0
-                elif m == "reflejo": k = max(k, 0.92)
+                elif m == "reflejo":   # cinta retrorreflectante: plata con su trama de rombos y el canto cosido, no un bloque blanco
+                    k = max(k, 0.86); u2 = (loc.x + loc.y + loc.z) / 0.0045; v2 = (loc.x + loc.y - loc.z) / 0.0045
+                    if min(abs(u2 - round(u2)), abs(v2 - round(v2))) < 0.11: k *= 0.8
+                    rug = 0.38
                 j, i = jj[t] + iy0, ii[t] + ix0
                 C[j, i, 0] = base[0] * k; C[j, i, 1] = base[1] * k; C[j, i, 2] = base[2] * k
                 # el juego rearma la normal como x·S + y·T + z·N, y S, T, N no son perpendiculares entre sí (N va suavizada entre vértices):
@@ -790,7 +793,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
         lado = min(R, (LADOS or {"color": int(os.environ.get("CV_COLOR", "2048")), "relieve": int(os.environ.get("CV_RELIEVE", "2048")), "material": 1024})[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
         if lado < R: img.scale(lado, lado)
-        img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
+        img.file_format = "JPEG"; img.save(filepath=ruta, quality=94 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
     return rutas
 

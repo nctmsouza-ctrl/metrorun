@@ -661,7 +661,7 @@ def veterinario():
     duro("cintillo", F().toro((0, -0.004, 1.572), 0.11, 0.011, RX(0.06), (1, 1.13, 1.4), n=24, m=5), T, r_fijo("head"), liso=True)
     MASC.mascara("veterinario")
     # pañuelo de arriero sobre nariz y boca: se tensa en el puente de la nariz, cae en punta sobre el pecho y se anuda en la nuca
-    f = F(); f.esf((0, 0.03, 1.432), (0.076, 0.08, 0.055)).esf((0, 0.074, 1.436), (0.05, 0.047, 0.05)).esf((0, 0.094, 1.458), (0.024, 0.022, 0.02)).esf((0, 0.104, 1.457), (0.041, 0.035, 0.035)).esf((0, 0.098, 1.42), (0.046, 0.036, 0.04))   # la tela hace carpa de la nariz al mentón: no copia la boca
+    f = F(); f.esf((0, 0.03, 1.432), (0.076, 0.08, 0.055)).esf((0, 0.074, 1.436), (0.05, 0.047, 0.05)).esf((0, 0.094, 1.458), (0.024, 0.022, 0.02)).esf((0, 0.1, 1.449), (0.037, 0.03, 0.021)).esf((0, 0.098, 1.42), (0.046, 0.036, 0.04))   # la tela hace carpa de la nariz al mentón: no copia la boca
     f.esf((0, 0.036, 1.386), (0.07, 0.056, 0.046)).esf((0, 0.04, 1.345), (0.056, 0.036, 0.046)).esf((0.003, 0.052, 1.303), (0.036, 0.02, 0.042))   # punta que cuelga, algo ladeada
     f.toro((0, -0.008, 1.432), 0.074, 0.0125, RX(0.16), (1, 1.14, 1.5), n=26, m=6)                        # la banda rodea la cabeza bajo las orejas
     f.esf((0.006, -0.094, 1.418), (0.022, 0.02, 0.019))                                                   # nudo
@@ -677,7 +677,7 @@ def veterinario():
         elif p.y > 0.03 and 1.4 <= p.z < 1.443:
             u = (p.x + p.z) / 0.024; v = (p.x - p.z) / 0.024
             if abs(u - round(u)) + abs(v - round(v)) < 0.26: c = hexc(T2)
-        if p.y > 0.04 and p.z > 1.446: c = mezcla(c, T2, 0.85 * ss(1.446, 1.45, p.z))                    # dobladillo de arriba, más oscuro
+        if p.y > 0.04 and p.z > 1.456: c = mezcla(c, T2, 0.8 * ss(1.456, 1.459, p.z))                    # dobladillo de arriba, más oscuro
         return mezcla(c, "#5a4c3c", 0.05 * max(0.0, noise.noise(p * 9.0 + Vector((4, 1, 8)))) + 0.14 * ss(1.33, 1.28, p.z))   # apenas polvo, más en la punta
     def ppan(p):   # la tela tira desde la nariz hacia las orejas y se arruga en la punta
         a = math.atan2(p.z - 1.45, math.hypot(p.x, max(0.0, 0.1 - p.y)) + 1e-4)
@@ -695,7 +695,7 @@ def atleta():
     global BRAZO_REAL; BRAZO_REAL = True   # brazos al aire: anatomía real
     cabeza(PIEL, "#2b1d16", ojos=False, fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
     GAF.gafas("atleta")
-    duro("cintillo", F().toro((0, -0.026, 1.54), 0.089, 0.0048, RX(0.14), (1, 1.13, 3.2), n=26, m=5), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
+    duro("cintillo", F().toro((0, -0.026, 1.54), 0.0945, 0.0052, RX(0.14), (1, 1.13, 3.0), n=30, m=6), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
     f = F(); f.tubo([(0, -0.095, 1.52), (0, -0.14, 1.505), (0, -0.165, 1.44), (0.005, -0.162, 1.36), (0.008, -0.148, 1.285)], [0.03, 0.037, 0.034, 0.025, 0.01])        # cola de caballo larga
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.14) * 9), mat="pelo")
     MASC.mascara("atleta")
@@ -790,7 +790,7 @@ def ingeniero():
     # casco con visera, foco de luz blanca, antiparras y pañuelo
     f = F().torno([(0.105, -0.012), (0.112, 0.0), (0.108, 0.05), (0.09, 0.094), (0.055, 0.118), (0, 0.126)], (0, 0.0, 1.495), 20, (1, 1.2))
     f.caja((0, 0.118, 1.5), (0.17, 0.085, 0.012), 0.005, RX(-0.12))
-    f.tubo([(0, -0.128, 1.548), (0, -0.108, 1.588), (0, -0.066, 1.612), (0, 0, 1.621), (0, 0.066, 1.612), (0, 0.108, 1.588), (0, 0.126, 1.55)], [0.008, 0.012, 0.013, 0.013, 0.013, 0.012, 0.008])   # nervio que sigue la copa
+    f.loft([(0, -0.13, 1.54), (0, -0.108, 1.584), (0, -0.066, 1.608), (0, 0, 1.617), (0, 0.066, 1.608), (0, 0.108, 1.584), (0, 0.128, 1.542)], [(0.012, 0.02), (0.02, 0.026), (0.022, 0.026), (0.022, 0.026), (0.022, 0.026), (0.02, 0.026), (0.012, 0.02)], 0.005, arriba=(1, 0, 0))   # nervio que sigue la copa (viga liviana: antes eran esferas y pesaba 3 mil triángulos)
     duro("casco", f, M, r_fijo("head"))
     duro("cascoAro", F().toro((0, 0, 1.492), 0.111, 0.007, None, (1, 1.2, 1), n=20, m=4), M2, r_fijo("head"), liso=True)
     f = F(10); f.caja((0, 0.118, 1.555), (0.058, 0.034, 0.046), 0.01).cil((0, 0.13, 1.555), (0, 0.146, 1.555), 0.024)

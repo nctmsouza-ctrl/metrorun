@@ -378,8 +378,8 @@ def cantante():
                 if math.hypot(p.x - math.cos(an) * R * 1.02, p.y - math.sin(an) * R * 1.02) < 0.002 and p.z > 0.003: return (*hexc("#b9bec4"), "acero")
             return (*hexc(Fc), "plastico")
         if abs(p.z - R * 0.42) < 0.0024 and r > R * 0.86: return (*hexc("#8d9399"), "acero")
-        w = M @ p; f = 2 * PI / 0.0030
-        return (*hexc("#b4b9be" if math.sin(w.x * f) * math.sin(w.z * f) > -0.25 else "#17191c"), "malla")
+        w = M @ p; f = PI / 0.0042   # malla de alambre: hilos de acero oscuro y huecos negros (antes dominaba el hilo claro y la bola se leía blanca)
+        return (*hexc("#737a81" if (abs(math.sin(w.x * f)) < 0.42 or abs(math.sin(w.z * f)) < 0.42) else "#0d0e10"), "malla")
     monta("rejillaMic", a, b, M, col, "malla", prio=PRIO * 1.1)
 
 
