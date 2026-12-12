@@ -24,7 +24,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     scrap: { name: "Chatarra", kind: "material", limit: 45, w: 0.3, text: "Material de fabricación" },
     circuit: { name: "Circuitos", kind: "material", limit: 22, w: 0.2, text: "Material de fabricación" },
     kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "Añade +4 de daño a tu equipo de disparo" },
-    cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén R, quieto, para cambiarlo" }
+    cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", quieto, para cambiarlo" }
   };
   const recipes = [
     { id: "nailer", cost: { scrap: 4, circuit: 1 } },

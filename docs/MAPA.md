@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 13 KB, 239 líneas
+## js/config.js — 14 KB, 240 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -215,9 +215,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _retrato pixelado_
 `ROL_RETRATO:25` `elegirVocacion:27` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:124` `MAPLBL:127` `bmScale:135` `bmX:136` `drawBigMap:137` `toggleBigMap:224` `enemyNear:289` `wT:299` `wS:300` `hud:302` `togglePanel:365` `syncAudioUI:381` `lockPtr:460` `startGame:461`
 
-## js/juego/ciclo-aire.js — 12 KB, 227 líneas
+## js/juego/ciclo-aire.js — 13 KB, 229 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:31` `mochilaCantidad:32` `radio:35` `RADIO_NIVEL:44` `radioAire:46` `cicloSalir:59` `cicloLlegar:66` `caerEnCombate:77` `segundoAliento:86` `soltarBolsa:96` `recogerBolsa:108` `reaparecer:122` `columnaLuz:131` `BALIZA:139` `updBaliza:142` `BOLSA:147` `ponerBolsa:156` `hudAire:172` `updCiclo:195`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:33` `mochilaCantidad:34` `radio:37` `RADIO_NIVEL:46` `radioAire:48` `cicloSalir:61` `cicloLlegar:68` `caerEnCombate:79` `segundoAliento:88` `soltarBolsa:98` `recogerBolsa:110` `reaparecer:124` `columnaLuz:133` `BALIZA:141` `updBaliza:144` `BOLSA:149` `ponerBolsa:158` `hudAire:174` `updCiclo:197`
 
 ## js/juego/ciclo-base.js — 5 KB, 98 líneas
 _pasa materiales y suministros al alijo; lo que no cabe se queda en la mochila. Devuelve los kilos guardados_

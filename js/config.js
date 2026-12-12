@@ -53,7 +53,8 @@ const CONFIG = {
      El gasto por zona (filterDrain) está en js/mundo/maipu-datos.js */
   aire: {
     cartuchos: { basico: 240, reforzado: 330, militar: 420 }, // segundos a gasto 1,0 (solo se saquean)
-    tiempoCambio: 2.5,        // s quieto, manteniendo R, para cambiar el propio cartucho
+    teclaCartucho: "KeyF",    // tecla que se mantiene para cambiar el cartucho y para el segundo aliento (código: "KeyF", "KeyG", "Digit5"…)
+    tiempoCambio: 2.5,        // s quieto, manteniendo esa tecla, para cambiar el propio cartucho
     radioLimpio: 150,         // m alrededor de la escotilla sin gasto por distancia
     distanciaPor100m: 0.08,   // +8 % de gasto por cada 100 m fuera del radio limpio
     distanciaTope: 1.4,

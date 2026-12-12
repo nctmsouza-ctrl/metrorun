@@ -10,6 +10,8 @@ const ciclo={
   salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
+const teclaFiltro=CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/,"");
+$("teclaFiltro").textContent=teclaFiltro;
 const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire)});
 function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
@@ -179,7 +181,7 @@ function hudAire(total,costo,enBase){
   wS(aireMarca,"left",pct(costo/ref*100));
   wS(aireMarca,"display",enBase?"none":"block");
   wT(aireNota,a.cambio>0?"CAMBIANDO CARTUCHO · "+Math.ceil(a.cambio/AIRE_.tiempoCambio*100)+" %":
-    a.ahogo>0?(n?"¡MANTÉN R, SIN MOVERTE, PARA CAMBIAR!":"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s"):"");
+    a.ahogo>0?(n?"¡MANTÉN "+teclaFiltro+", SIN MOVERTE, PARA CAMBIAR!":"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s"):"");
   wS(ahogoEl,"opacity",tirado?1:a.ahogo>0?(1-0.6*a.ahogo/AIRE_.ahogo.duracion).toFixed(2):0);
   wS(ahogoEl,"display",tirado||a.ahogo>0?"block":"none"); // oculto no cuesta nada
   caidoEl.hidden=!tirado;
@@ -188,7 +190,7 @@ function hudAire(total,costo,enBase){
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
   wT(caidoTx,a.muerto>0?"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
     a.levantar>0?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
-    puedeLevantarse()?"Mantén R para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
+    puedeLevantarse()?"Mantén "+teclaFiltro+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */
@@ -206,7 +208,7 @@ function updCiclo(dt){
   while(R.length>q)R.pop();
   st.peso=backpack.weight()/backpack.maxWeight();
   const e=aireEntorno(st.x,st.y,st.z,enBase);
-  for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys.KeyR,puedeLevantarse:puedeLevantarse()})){
+  for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho],puedeLevantarse:puedeLevantarse()})){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
     else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
     else if(k==="desmayo"){radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}

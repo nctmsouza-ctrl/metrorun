@@ -505,15 +505,30 @@ const PRUEBAS = {
       const recogida = !ciclo.bolsa && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
       // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
       s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
-      keys.KeyR = true; corre(8.3); keys.KeyR = false;
+      keys[CONFIG.aire.teclaCartucho] = true; corre(8.3); keys[CONFIG.aire.teclaCartucho] = false;
       const aliento = !s.inmovil && Math.abs(s.hp - hpMax() * 0.3) < 0.01 && B.quantity('medkit') === 1;
-      s.invuln = 0; s.hp = 1; hurt(50); keys.KeyR = true; corre(9); keys.KeyR = false; const unaVez = ciclo.aire.caido > 0;
+      s.invuln = 0; s.hp = 1; hurt(50); keys[CONFIG.aire.teclaCartucho] = true; corre(9); keys[CONFIG.aire.teclaCartucho] = false; const unaVez = ciclo.aire.caido > 0;
       window.requestAnimationFrame = raf; requestAnimationFrame(frame);
       return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, reaparece, punto, recogida, caido, aliento, unaVez };
     });
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'caido.png') });
     await p.close();
     return Object.assign({ ok: !errs.length && Object.values(r).every(Boolean), errores: errs }, r);
+  },
+  // teclaCartucho: con el teclado de verdad, la tecla de CONFIG mantenida cambia el cartucho; R (recargar) no lo toca
+  async teclaCartucho(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
+    const tecla = await p.evaluate(() => {
+      Object.assign(__cv.st, { x: 24, y: 0, z: 30, vx: 0, vy: 0, vz: 0, onGround: true, invuln: 999 });
+      updCiclo(0.01); __cv.backpack.add('cartucho', 1); updCiclo(0.01); ciclo.aire.cartucho.seg = 50; return CONFIG.aire.teclaCartucho;
+    });
+    const seg = () => p.evaluate(() => ciclo.aire.cartucho.seg);
+    await p.keyboard.down('KeyR'); await p.waitForTimeout(4000); await p.keyboard.up('KeyR'); const conR = await seg();
+    await p.keyboard.down(tecla); const cambio = await p.waitForFunction(() => ciclo.aire.cartucho.seg > 200, null, { timeout: 20000 }).then(() => true, () => false); await p.keyboard.up(tecla);
+    const texto = await p.evaluate(() => document.getElementById('teclaFiltro').textContent);
+    await p.close();
+    return { ok: !errs.length && conR <= 50 && cambio && tecla.endsWith(texto), tecla, texto, conR: Math.round(conR), cambio, errores: errs };
   },
   // alijo: descargar pasa materiales y suministros (no el arma), paga XP una sola vez, respeta los 60 kg, se guarda y deja sacar; bono por volver con aire
   async alijo(b) {
