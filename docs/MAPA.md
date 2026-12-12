@@ -3,15 +3,16 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 14 KB, 240 líneas
+## js/config.js — 19 KB, 280 líneas
 _aún sin usar:_
 `CONFIG:7`
 
-## js/juego/botin.js — 6 KB, 116 líneas
-`LOOT_TABLES:5` `LOOT_BY_KIND:72` `lootTableFor:96` `rollLoot:102`
+## js/juego/botin.js — 6 KB, 118 líneas
+`LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
 
-## js/backpack.js — 9 KB, 210 líneas
-`DEFAULT_ROLE:35` `add:49` `spend:55` `begin:61` `use:72` `craft:104` `row:115` `render:135` `open:159` `close:166` `shot:171` `exportState:185` `importState:189`
+## js/backpack.js — 12 KB, 255 líneas
+_armas y munición: los números están en CONFIG (js/config.js)_
+`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:137` `row:148` `render:168` `open:192` `close:199` `cargar:207` `exportState:217` `importState:221`
 
 ## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -142,21 +143,25 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 11 KB, 171 líneas
+## js/juego/personajes-redondos.js — 11 KB, 169 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `pistola:113` `VOC:116` `mallas:118` `vestirPerro:128` `geos:134` `grupos:140` `vocLocal:149` `vestirCuerpo:157`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:130` `grupos:137` `vocLocal:146` `vestirCuerpo:154`
 
-## js/juego/personajes-vocaciones.js — 17 KB, 213 líneas
+## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
+
+## js/juego/personajes-armas.js — 10 KB, 115 líneas
+_empuñadura inclinada y guardamonte, comunes a casi todas_
+`ARMAS3D:6` `INFO:51` `GEO:57` `geo:58` `geoFlecha:66` `malla:73` `tensar:84` `PIEL:91` `IZQ:92` `manos:93` `vestirArma:108`
 
 ## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
-## js/juego/personajes-anim.js — 15 KB, 363 líneas
+## js/juego/personajes-anim.js — 19 KB, 415 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `footIK:336`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `brazosArma:328` `poseArma:364` `footIK:388`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -176,28 +181,32 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 10 KB, 258 líneas
+## js/core/audio.js — 16 KB, 323 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `SFX_ARMA:237` `SFX_COMUN:262` `sfxArma:264` `updAudio:288`
 
 ## js/juego/estado.js — 4 KB, 91 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `saveProg:16` `CJ_:21` `crearJugador:51` `addPlayer:56` `removePlayer:62` `distJugadores:65` `overlaps:66` `toward:67` `respawnAt:72` `respawn:88`
 
-## js/core/entrada.js — 5 KB, 94 líneas
-`GAMEKEYS:6` `doUse:57` `readInput:60`
+## js/core/entrada.js — 5 KB, 97 líneas
+`GAMEKEYS:6` `doUse:58` `readInput:61`
 
 ## js/juego/avisos.js — 2 KB, 53 líneas
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 33 KB, 784 líneas
-_proyectiles propios y enemigos_
-`HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:49` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `aimDir:118` `castDart:139` `castPulse:153` `castDog:167` `castLink:175` `trySkill:192` `hurt:194` `addXP:211` `CC_:222` `DG_:223` `THREAT:224` `threatDanger:225` `campAlert:228` `patrolEnemy:233` `updateCampGroups:244` `campTarget:251` `directorBudget:260` `spawnEnemy:273` `groundYAt:274` `eOverlap:281` `moveEnemy:288` `hitEnemy:298` `bloaterBurst:321` `killEnemy:327` `wander:353` `bossSummon:365` `triggerBossAttack:375` `separateEnemies:417` `updEnemy:435` `updLights:536` `ss:569` `mixField:570` `updZone:581` `lvSprite:594` `lvColor:614` `HBMAT:615` `tacticRole:617` `tacticalTarget:625` `spawnZombieAt:639` `spawnMob:678` `removeEnemy:695` `updCamps:696` `updCombat:726`
+## js/juego/combate.js — 30 KB, 726 líneas
+_proyectiles enemigos (los propios están en armas.js)_
+`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:36` `enemyCanSee:40` `OBJ:55` `elegirObjetivo:56` `pointInBox:68` `rayHit:75` `castPulse:109` `castDog:123` `castLink:131` `trySkill:148` `hurt:150` `addXP:167` `CC_:178` `DG_:179` `THREAT:180` `threatDanger:181` `campAlert:184` `patrolEnemy:189` `updateCampGroups:200` `campTarget:207` `directorBudget:216` `spawnEnemy:229` `groundYAt:230` `eOverlap:237` `moveEnemy:244` `hitEnemy:254` `bloaterBurst:278` `killEnemy:284` `wander:311` `bossSummon:323` `triggerBossAttack:333` `separateEnemies:375` `updEnemy:393` `updLights:494` `ss:527` `mixField:528` `updZone:539` `lvSprite:552` `lvColor:572` `HBMAT:573` `tacticRole:575` `tacticalTarget:583` `spawnZombieAt:597` `spawnMob:636` `removeEnemy:653` `updCamps:654` `updCombat:684`
 
 ## js/juego/aire.js — 5 KB, 93 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
+
+## js/juego/armas.js — 19 KB, 369 líneas
+_cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
+`ARMAS:7` `empunar:21` `cambiarArma:28` `recargar:33` `updRecarga:43` `RAYO:58` `rayoEnemigos:59` `tapado:86` `MIRA:90` `apuntar:92` `dispersion:117` `desviar:123` `ESTELAS:131` `estela:137` `bocaArma:146` `VUELO:153` `lanzar:159` `CLAVADAS:174` `clavar:175` `updClavadas:181` `impacto:191` `AR_DUERME:201` `updVuelo:202` `patear:240` `golpear:246` `golpeLlega:254` `disparar:269` `K_ALZA:310` `armasEntrada:312` `updArmas:334` `sueltaMunicion:360`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -207,21 +216,21 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:73` `redAparicion:75` `redHuella:84`
 
-## js/core/camara.js — 23 KB, 375 líneas
+## js/core/camara.js — 24 KB, 398 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `setFP:130` `inInterior:139` `updCamera:144` `updUse:198` `SMK:215` `mkSmoke:216` `STM:226` `mkSteam:227` `SPL:237` `mkSplash:238` `MST:252` `mkMist:253` `updFX:267` `updAmbient:312`
+`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:146` `inInterior:154` `updCamera:159` `updUse:221` `SMK:238` `mkSmoke:239` `STM:249` `mkSteam:250` `SPL:260` `mkSplash:261` `MST:275` `mkMist:276` `updFX:290` `updAmbient:335`
 
-## js/juego/hud.js — 19 KB, 489 líneas
+## js/juego/hud.js — 20 KB, 510 líneas
 _retrato pixelado_
-`ROL_RETRATO:25` `elegirVocacion:27` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:124` `MAPLBL:127` `bmScale:135` `bmX:136` `drawBigMap:137` `toggleBigMap:224` `enemyNear:289` `wT:299` `wS:300` `hud:302` `togglePanel:365` `syncAudioUI:381` `lockPtr:460` `startGame:461`
+`ROL_RETRATO:25` `elegirVocacion:27` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:290` `wT:300` `wS:301` `hudArma:310` `hud:322` `togglePanel:386` `syncAudioUI:402` `lockPtr:481` `startGame:482`
 
-## js/juego/ciclo-aire.js — 13 KB, 229 líneas
+## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:33` `mochilaCantidad:34` `radio:37` `RADIO_NIVEL:46` `radioAire:48` `cicloSalir:61` `cicloLlegar:68` `caerEnCombate:79` `segundoAliento:88` `soltarBolsa:98` `recogerBolsa:110` `reaparecer:124` `columnaLuz:133` `BALIZA:141` `updBaliza:144` `BOLSA:149` `ponerBolsa:158` `hudAire:174` `updCiclo:197`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `radio:38` `RADIO_NIVEL:47` `radioAire:49` `cicloSalir:62` `cicloLlegar:69` `caerEnCombate:80` `segundoAliento:89` `soltarBolsa:99` `recogerBolsa:112` `reaparecer:126` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:199`
 
-## js/juego/ciclo-base.js — 5 KB, 98 líneas
-_pasa materiales y suministros al alijo; lo que no cabe se queda en la mochila. Devuelve los kilos guardados_
-`alijoDescargar:9` `alijoSacar:30` `alijoDibujar:47` `alijoAbrir:64` `alijoCerrar:71` `alijoInstalar:84`
+## js/juego/ciclo-base.js — 5 KB, 99 líneas
+_pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
+`alijoDescargar:9` `alijoSacar:31` `alijoDibujar:48` `alijoAbrir:65` `alijoCerrar:72` `alijoInstalar:85`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
@@ -239,6 +248,6 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:116`
 
-## js/core/bucle.js — 5 KB, 115 líneas
+## js/core/bucle.js — 5 KB, 116 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`

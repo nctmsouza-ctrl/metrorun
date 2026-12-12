@@ -30,7 +30,8 @@ function cicloGuardar(){
   ciclo.tGuardar=10;
 }
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
-function mochilaPoner(stock){backpack.importState({...backpack.exportState(),stock:stock.filter(([,q])=>q>0)});}
+// (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
+function mochilaPoner(stock){backpack.importState({...backpack.exportState(),equippedWeapon:AR.id,stock:stock.filter(([,q])=>q>0)});}
 function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
 
 /* ---- radio ---- */
@@ -96,9 +97,10 @@ function segundoAliento(){
   radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
 }
 function soltarBolsa(){
-  const d=backpack.exportState(),puesto=[],suelto=[];
+  // no se pierden el chaleco puesto, las armas de las ranuras ni las de la vocación (la mochila siempre repone esas)
+  const d=backpack.exportState(),puesto=[],suelto=[],mias=["tubo","pistol",...armasDe(prog.voc),...Object.values(d.ranuras)];
   for(const [id,q] of d.stock){
-    const p=id===d.equippedWeapon||id===d.equippedArmor?1:0;
+    const p=mias.includes(id)||id===d.equippedArmor?1:0;
     if(p)puesto.push([id,1]);
     if(q>p)suelto.push([id,q-p]);
   }

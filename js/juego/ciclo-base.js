@@ -5,12 +5,13 @@
 const alijoMax=()=>CONFIG.base.alijo[0];
 const pesoDe=id=>backpack.items[id]?.w||0;
 const alijoPeso=()=>Object.entries(ciclo.alijo.stock).reduce((n,[id,q])=>n+pesoDe(id)*q,0);
-// pasa materiales y suministros al alijo; lo que no cabe se queda en la mochila. Devuelve los kilos guardados
+// pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no cabe se queda en la mochila. Devuelve los kilos guardados
 function alijoDescargar(){
   const A=ciclo.alijo,queda=[];
+  const mia=RANURAS.map(r=>ARMAS[backpack.ranura(r)]?.mun);
   let kg=0,sobra=false,libre=alijoMax()-alijoPeso();
   for(const [id,q] of backpack.exportState().stock){
-    const it=backpack.items[id],guarda=it.kind==="material"||it.kind==="supply";
+    const it=backpack.items[id],guarda=!mia.includes(id)&&(it.kind==="material"||it.kind==="supply");
     const n=guarda?Math.min(q,it.w?Math.floor((libre+1e-6)/it.w):q):0;
     if(n){
       A.stock[id]=(A.stock[id]||0)+n;kg+=n*it.w;libre-=n*it.w;

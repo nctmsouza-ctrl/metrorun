@@ -14,7 +14,7 @@ const PR=(()=>{
     ORI["th"+n]=[s*LX,H0,0];ORI["kn"+n]=[s*LX,H0-16*V,0];ORI["an"+n]=[s*LX,H0-31*V,0];ORI["to"+n]=[s*LX,H0-32*V,-5*V];
     ORI["sh"+n]=[s*SX,H0+18.5*V,0];ORI["el"+n]=[s*SX,H0+7.5*V,0];ORI["wr"+n]=[s*SX,H0-3.5*V,0];
   }
-  ORI.gun=ORI.wrR;
+  ORI.arcoE=ORI.pack; // arco a la espalda: hueso propio para poder esconderlo cuando está en la mano
   // perro: cuerpo, cabeza, cola y patas (arriba/abajo), igual que los grupos de personajes.js
   const ORIP={body:[0,0,0],head:[0,6.4*V2,-7.2*V2],tail:[0,0,0]};
   [[-2,-3.3],[2,-3.3],[-2,3.3],[2,3.3]].forEach(([x,z],i)=>{ORIP["up"+i]=[x*V2,6*V2,z*V2];ORIP["lo"+i]=[x*V2,3*V2,z*V2];});
@@ -109,11 +109,7 @@ const PR=(()=>{
   }
   // pelo: casquete sobre la cabeza
   function pelo(B,col){return B.en("head").hm(...H(0,-0.03,0.012),0.126,0.132,0.132,col);}
-  // pistola simple en la mano derecha (el arma que hoy existe en el juego)
-  function pistola(B){const X=B.xa;
-    return B.en("gun").b(X,0.652,-0.1,0.032,0.046,0.17,N.black,0.012).b(X,0.622,-0.04,0.03,0.07,0.04,N.black2,0.012)
-      .b(X,0.678,-0.1,0.012,0.012,0.15,N.metal,0.004);}
-  const VOC={},GEOS={};
+  const VOC={},GEOS={},MANO={}; // MANO: dónde queda la mano derecha de cada vocación (los brazos cambian de ancho)
   const mat=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   function mallas(B,gr,piel){
     for(const h in B.P){
@@ -135,11 +131,12 @@ const PR=(()=>{
     if(GEOS[voc])return GEOS[voc];
     const B=new Obra(),G=GEOS[voc]={};
     (VOC[voc]||VOC.veterinario)(B);mallas(B,null,G);
+    MANO[voc]=[B.xa-SX,0.665-ORI.wrR[1],0];
     return G;
   }
   function grupos(K){
     const g={hips:K.hips,spine:K.spine,chest:K.chest,neck:K.neck,head:K.head,hair:K.hairG,pack:K.packG,ant:K.antG,coat:K.coatG,
-      kit:K.kitM,gun:K.gunM};
+      kit:K.kitM,arcoE:K.arcoG};
     for(const [n,leg,arm] of [["L",K.legL,K.armL],["R",K.legR,K.armR]]){
       g["th"+n]=leg.th;g["kn"+n]=leg.kn;g["an"+n]=leg.an;g["to"+n]=leg.to;g["sh"+n]=arm.sh;g["el"+n]=arm.el;g["wr"+n]=arm.wr;
     }
@@ -151,7 +148,7 @@ const PR=(()=>{
       try{const v=JSON.parse(localStorage.getItem(clave)||"null")?.[campo];if(v==="artista")return "grafitera";if(v!=="perro"&&VOC[v])return v;}catch(e){}
     return "veterinario";
   }
-  return {N,ORI,Obra,H,cuerpo,pelo,pistola,VOC,geos,grupos,mat,vocLocal,vestirPerro,LX};
+  return {N,ORI,Obra,H,cuerpo,pelo,VOC,MANO,mallas,geos,grupos,mat,vocLocal,vestirPerro,LX};
 })();
 // viste (o cambia de traje) un cuerpo de crearCuerpo según la vocación. Las mallas se comparten entre jugadores con la misma vocación.
 function vestirCuerpo(K,voc){
@@ -166,5 +163,6 @@ function vestirCuerpo(K,voc){
     const m=new THREE.Mesh(G[h],PR.mat);m.castShadow=true;m.receiveShadow=true;
     gr[h].add(m);K.piel.push(m);
   }
-  return K;
+  K.gunM.position.set(...PR.MANO[voc]);
+  return vestirArma(K,armasDe(voc)[0]||"pistol");
 }

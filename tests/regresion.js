@@ -333,7 +333,7 @@ const PRUEBAS = {
       const pad = {
         index: 0, id: 'Xbox 360 Controller (wired)', connected: true,
         axes: [0.65, -0.72, 0.4, -0.3],
-        buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: [0, 3, 4, 6, 7, 8, 9, 12, 13].includes(i), value: 1 }))
+        buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: [0, 3, 4, 6, 7, 8, 9, 11, 12, 13, 14, 15].includes(i), value: 1 }))
       };
       Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
       const i = readInput();
@@ -341,12 +341,107 @@ const PRUEBAS = {
         move: i.ix > 0.4 && i.iz > 0.4,
         camera: i.cx < -0.2 && i.cy < -0.1,
         jump: i.jumpHeld && i.jumpPressed,
-        skills: i.s1 && i.s2 && i.s3 && i.s4,
+        skills: i.s1 && i.s2 && i.s3 && i.s4 && i.ap && i.recarga && i.cambia,
         actions: i.usePressed && i.backpackPressed && i.mapPressed && i.panelPressed
       };
     });
     await p.close();
     return Object.assign({ ok: !errs.length && r.move && r.camera && r.jump && r.skills && r.actions, errores: errs }, r);
+  },
+  // armas: equipo de cada vocación, las 12 disparan y suenan, modelo en la mano y en primera persona, entrada de teclado y mouse
+  async armas(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    // con el juego corriendo: X cambia de arma, clic dispara la pistola una sola vez, R recarga y la munición sale en pantalla
+    await p.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); empunar('pistol', true); window._b0 = armaCargada(); });
+    await p.mouse.move(640, 360); await p.mouse.down(); await p.waitForTimeout(700); await p.mouse.up();
+    const clic = await p.evaluate(() => _b0 - armaCargada());
+    await p.keyboard.press('KeyR'); await p.waitForFunction(() => armaCargada() === 16 || armaCargada() === 15 && !AR.rec, null, { timeout: 8000 }).catch(() => {});
+    const teclado = await p.evaluate(() => ({ llena: armaCargada() >= 15, hud: document.querySelector('#arma').innerText.replace(/\s+/g, ' ') }));
+    await p.keyboard.press('KeyX'); await p.waitForTimeout(300); teclado.cambio = await p.evaluate(() => AR.id);
+    const r = await p.evaluate(() => {
+      const kits = {}, sinModelo = [], sinSonido = [], fallan = [];
+      let sonidos = 0; const crea = AC.createGain.bind(AC); AC.createGain = () => { sonidos++; return crea(); };
+      for (const voc of Object.keys(PR.VOC).filter(v => v !== 'perro')) {
+        prog.voc = voc; vestirCuerpo(CUERPO, voc); backpack.begin();
+        kits[voc] = Object.keys(ARMAS).filter(id => backpack.quantity(id));
+        if (kits[voc].length !== 4 || AR.id !== armasDe(voc)[0] && ARMAS[AR.id].ranura !== 'principal') fallan.push('kit ' + voc);
+      }
+      for (const id of Object.keys(ARMAS)) {
+        prog.voc = (ARMAS[id].voc || ['veterinario'])[0]; vestirCuerpo(CUERPO, prog.voc); backpack.begin(); empunar(id, true); AR.cd = 0;
+        for (const fp of [false, true]) { setFP(fp); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 });
+          const g = fp ? fpArma.g : CUERPO.armaG; if (!g || !g.visible || !g.parent || g.userData.id !== id || !g.children[0].geometry.attributes.position.count) sinModelo.push(id + (fp ? ' pp' : '')); }
+        setFP(false); sonidos = 0; const a = armaCargada(), ok = disparar();
+        if (!ok || ARMAS[id].mun && armaCargada() !== a - 1) fallan.push('disparo ' + id);
+        if (!sonidos) sinSonido.push(id);
+        if (ARMAS[id].mun) { backpack.gastar(id); sonidos = 0; AR.rec = null; if (!recargar() || !sonidos) sinSonido.push('recarga ' + id); }
+      }
+      return { kits, sinModelo, sinSonido, fallan };
+    });
+    await p.screenshot({ path: path.join(OUT, 'armas.png') }); await p.close();
+    return Object.assign({ ok: !errs.length && clic === 1 && teclado.llena && /PISTOLA|Pistola/.test(teclado.hud) && teclado.cambio !== 'pistol' && !r.sinModelo.length && !r.sinSonido.length && !r.fallan.length, clic, teclado, errores: errs }, r);
+  },
+  // reglas de las armas, paso a paso y con el juego detenido: un enemigo quieto a distancia conocida en plena calle
+  async armasReglas(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 200));
+      const mal = [], s = players[0].st, cm = players[0].cam, B = backpack, si = (n, v) => { if (!v) mal.push(n); };
+      started = true; paused = false; simSemilla(3);
+      for (const c of CAMPS) { c.active = false; c.slots = []; }
+      const limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const q of VUELO) q.a = false; while (CLAVADAS.length) scene.remove(CLAVADAS.pop().m); };
+      const lugar = () => { Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6, onGround: true, sliding: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); };
+      const zombi = (d, hp = 1e5) => { limpia(); const e = spawnEnemy('walker', s.x, s.z - d, 1); e.hp = e.max = hp; e.speed = 0; return e; };
+      const mira = (e, alto = 0.5) => { const ox = s.x, oy = s.y + 1.38, oz = s.z, y = e.y + e.h * alto; camera.position.set(ox, oy, oz); camera.lookAt(e.x, y, e.z); camera.updateMatrixWorld(true); };
+      const usa = (id, voc) => { prog.voc = voc || (ARMAS[id].voc || ['veterinario'])[0]; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99 ); } empunar(id, true);
+        Object.assign(AR, { cd: 0, ap: 1, apunta: false, rec: null, autoRec: 0, subida: 0, apretado: false, pide: 0, tensando: false, tens: 0 }); };
+      const pasa = t => { for (let f = 0; f < t * 60; f++) { updArmas(1 / 60); } };
+      // daño: las 12 le pegan a un enemigo a 1,2 m (tubo) u 8 m
+      const dano = {};
+      for (const id of Object.keys(ARMAS)) { lugar(); usa(id); const e = zombi(ARMAS[id].mun ? 8 : 1.2); mira(e); AR.ap = 1; disparar(); pasa(0.8); dano[id] = Math.round(1e5 - e.hp); si('daño ' + id, e.hp < 1e5); si('finito ' + id, Number.isFinite(e.hp)); }
+      // cabeza: el doble
+      lugar(); usa('cerrojo'); let e = zombi(10); mira(e, 0.5); disparar(); const cuerpo = 1e5 - e.hp; usa('cerrojo'); e = zombi(10); mira(e, 0.92); disparar(); si('cabeza', Math.abs((1e5 - e.hp) / cuerpo - 2) < 0.01);
+      for (const id of ['clavadora', 'arco']) { usa(id); e = zombi(6); mira(e, 0.92); disparar(); pasa(0.5); si('cabeza ' + id, Math.abs(1e5 - e.hp - 2 * ARMAS[id].dano) < 0.01); }
+      // una pared de verdad del mapa cubre al enemigo, también del tubo
+      { const libre = (x, z) => { limpia(); const q = spawnEnemy('walker', x, z, 1); return !!q && Math.hypot(q.x - x, q.z - z) < 0.3; };
+        const m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 4 && b.z1 - b.z0 > 0.2 && b.z1 - b.z0 < 12 && Math.hypot(b.x0 + 716, b.z0 - 20) > 60 && libre((b.x0 + b.x1) / 2, b.z0 - 0.5)), x = (m.x0 + m.x1) / 2;
+        for (const id of ['fusil', 'clavadora', 'recortada', 'tubo']) { Object.assign(s, { x, z: m.z1 + 0.5, y: 0.01 }); usa(id); limpia(); e = spawnEnemy('walker', x, m.z0 - 0.5, 1); e.hp = e.max = 1e5; mira(e); disparar(); pasa(0.6); si('atraviesa pared ' + id, e.hp === 1e5); }
+        lugar(); }
+      // cargador entero: pistola vacía, con 5 de reserva; sin reserva no recarga
+      usa('pistol'); while (B.cargador('pistol')) B.gastar('pistol'); AR.cd = 0; e = zombi(10); mira(e); const r0 = B.quantity('b9'); si('vacía no dispara', disparar() === false && AR.rec); pasa(1.3); si('cargador', B.cargador('pistol') === 15 && B.quantity('b9') === r0 - 15 && !AR.rec);
+      si('recámara', recargar() === true); pasa(1.4); si('15+1', B.cargador('pistol') === 16 && recargar() === false);
+      // cambiar de arma a media recarga la cancela y no pierde balas
+      B.gastar('pistol'); B.gastar('pistol'); const antes = B.quantity('b9'); recargar(); pasa(0.5); cambiarArma(); pasa(2); si('cambio corta recarga', AR.id !== 'pistol' && B.quantity('b9') === antes && B.cargador('pistol') === 14);
+      // bombeo: de a uno, el Ingeniero de a dos, y se corta disparando
+      const bombeo = voc => { usa('bombeo', voc); while (B.cargador('bombeo')) B.gastar('bombeo'); AR.cd = 0; recargar(); pasa(0.6); return B.cargador('bombeo'); };
+      si('bombeo de a uno', bombeo('atleta') === 1); si('bombeo ingeniero', bombeo('ingeniero') === 2); e = zombi(6); mira(e); AR.cd = 0; si('corta recarga', AR.rec && disparar() === true && !AR.rec && B.cargador('bombeo') === 1);
+      // recortada: corriendo solo la recarga la Artista
+      const corta = voc => { usa('recortada', voc); B.gastar('recortada'); B.gastar('recortada'); recargar(); s.vx = 8; pasa(1.8); s.vx = 0; return B.cargador('recortada'); };
+      si('recortada quieto', corta('medica') === 0); si('recortada artista', corta('grafitera') === 2); si('recortada cantante', corta('cantante') === 2);
+      // semiautomática: mantener el clic dispara una vez; la automática sigue
+      const manten = id => { usa(id); lugar(); e = zombi(10); mira(e); const n = B.cargador(id); for (let f = 0; f < 30; f++) { armasEntrada({ s1: true }); updArmas(1 / 60); } armasEntrada({ s1: false }); return n - B.cargador(id); };
+      si('semi', manten('pistol') === 1); const rafaga = manten('fusil'); si('ráfaga', rafaga >= 4 && rafaga <= 6);
+      // arco: tensar y soltar; sin tensar no sale
+      usa('arco'); e = zombi(12); mira(e); armasEntrada({ s1: true }); updArmas(1 / 60); armasEntrada({ s1: false }); si('arco sin tensar', B.cargador('arco') === 1);
+      for (let f = 0; f < 50; f++) { armasEntrada({ s1: true }); updArmas(1 / 60); mira(e); } armasEntrada({ s1: false }); pasa(0.5); si('arco', e.hp < 1e5);
+      // sueño, pintura y ruido
+      usa('dardosLarga'); e = zombi(10); mira(e); disparar(); pasa(0.5); si('duerme vet', e.stun > 5); usa('dardosLarga', 'atleta'); e = zombi(10); mira(e); disparar(); pasa(0.5); si('duerme otros', e.stun > 2 && e.stun <= 3);
+      usa('marcadora'); e = zombi(8); mira(e); disparar(); pasa(0.5); si('pintura', e.pint > 6); const h0 = e.hp; hitEnemy(e, 100, 0, 1, 0, 0); si('+10 %', Math.abs(h0 - e.hp - 110) < 0.01);
+      const ruido = id => { usa(id); NOISES.length = 0; e = zombi(8); mira(e); disparar(); return NOISES.length ? Math.max(...NOISES.map(n => n.r || n.radius || 0)) : 0; };
+      si('ruido', ruido('cerrojo') === 130 && ruido('arco') === 4 && ruido('marcadora') === 15);
+      // dardo médico: cura a un compañero
+      const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
+      // guardar y cargar; partida vieja con armas de energía; cambio de vocación hasta llenar la mochila
+      usa('fusil'); B.gastar('fusil'); const bolsa = JSON.parse(JSON.stringify(B.exportState())), c0 = B.cargador('fusil'); B.begin(); B.importState(bolsa); si('guarda', B.cargador('fusil') === c0 && AR.id === 'fusil');
+      prog.voc = 'ingeniero'; B.begin(); si('vieja', B.importState({ stock: [['pistol', 1], ['coil', 1], ['nailer', 1], ['cells', 40], ['medkit', 2]], equippedWeapon: 'coil' }) && AR.id === 'cerrojo' && B.quantity('clavadora') && B.quantity('bombeo') && B.quantity('tubo') && B.quantity('medkit') === 2);
+      for (const v of ['atleta', 'medica', 'veterinario', 'grafitera', 'ingeniero', 'atleta', 'cantante', 'medica']) { const d = JSON.parse(JSON.stringify(B.exportState())); prog.voc = v; B.importState(d); si('cambia a ' + v, armasDe(v).every(id => B.quantity(id)) && (ARMAS[AR.id].voc || []).includes(v) && B.weight() <= B.maxWeight() + 1e-9); }
+      // en el suelo del juego: munición que sueltan
+      usa('fusil'); const m0 = B.quantity('b556') + B.quantity('b9') + B.quantity('dardos'); B.gastar('fusil'); for (let i = 0; i < 30; i++) { e = zombi(6, 1); hitEnemy(e, 50, 0, 1, 0, 0); } si('suelta', B.quantity('b556') + B.quantity('b9') + B.quantity('dardos') > m0);
+      limpia(); return { mal, dano, rafaga };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);
   },
   // Director de amenaza: activa focos cercanos y escala los grupos por peligro
   async director(b) {
@@ -491,7 +586,8 @@ const PRUEBAS = {
       const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // el tiempo lo avanza la prueba
       const s = __cv.st, B = __cv.backpack, corre = seg => { for (let t = 0; t < seg; t += 0.1) updCiclo(0.1); };
       Object.assign(s, { x: 24, y: 0, z: 30, vx: 0, vy: 0, vz: 0, onGround: true, invuln: 999 }); updCiclo(0.01);
-      B.add('pistol'); B.use('pistol'); B.add('scrap', 10);
+      B.add('pistol'); B.use('pistol'); B.add('scrap', 10); B.add('recortada');
+      while (B.cargador('pistol') > 3) B.gastar('pistol'); cambiarArma(); const mano = AR.id, kit = [...armasDe(prog.voc), 'tubo', 'pistol'], b90 = B.quantity('b9');
       ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
       const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
       corre(10.2); const desmayo = ciclo.aire.desmayo > 55 && s.inmovil;
@@ -499,17 +595,18 @@ const PRUEBAS = {
       openBackpack(); const sinMochila = document.getElementById('backpack').hidden;
       corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - 30) < 0.1;
       const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
+      const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('recortada') === 0 && AR.id === mano && mano !== 'pistol';
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === 240;
       escenas.go('superficie', { instant: true }); updCiclo(0.1);
       Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
-      const recogida = !ciclo.bolsa && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
+      const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && B.quantity('b9') === b90 && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
       // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
       s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
       keys[CONFIG.aire.teclaCartucho] = true; corre(8.3); keys[CONFIG.aire.teclaCartucho] = false;
       const aliento = !s.inmovil && Math.abs(s.hp - hpMax() * 0.3) < 0.01 && B.quantity('medkit') === 1;
       s.invuln = 0; s.hp = 1; hurt(50); keys[CONFIG.aire.teclaCartucho] = true; corre(9); keys[CONFIG.aire.teclaCartucho] = false; const unaVez = ciclo.aire.caido > 0;
       window.requestAnimationFrame = raf; requestAnimationFrame(frame);
-      return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, reaparece, punto, recogida, caido, aliento, unaVez };
+      return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, sinRegalo, reaparece, punto, recogida, caido, aliento, unaVez };
     });
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'caido.png') });
     await p.close();
@@ -530,22 +627,23 @@ const PRUEBAS = {
     await p.close();
     return { ok: !errs.length && conR <= 50 && cambio && tecla.endsWith(texto), tecla, texto, conR: Math.round(conR), cambio, errores: errs };
   },
-  // alijo: descargar pasa materiales y suministros (no el arma), paga XP una sola vez, respeta los 60 kg, se guarda y deja sacar; bono por volver con aire
+  // alijo: descargar pasa materiales y suministros (no las armas ni la munición que usan), paga XP una sola vez, respeta los 60 kg, se guarda y deja sacar; bono por volver con aire
   async alijo(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
     const r = await p.evaluate(() => {
       const B = __cv.backpack, s = __cv.st, total = () => xpTotal();
-      updCiclo(0.01); B.add('pistol'); B.use('pistol'); B.add('cartucho', 2); updCiclo(0.01); ciclo.aire.repuestos[0].seg = 100;
+      updCiclo(0.01); B.add('pistol'); B.use('pistol'); B.add('cartucho', 2); B.add('clavos', 10); updCiclo(0.01); ciclo.aire.repuestos[0].seg = 100;
       addXP(20); const x0 = total(); escenas.enterBase(true); updCiclo(0.01); const bono = total() - x0 === 3;
       const A = escenas.getInteractables().find(u => /ALIJO/.test(u.txt)); Object.assign(s, { x: A.x, y: A.y, z: A.z }); updUse();
-      const punto = useCur === A, kg = B.weight() - 1.4, x1 = total(); doUse();
-      const descarga = ['medkit', 'energy', 'scrap', 'circuit', 'cartucho'].every(id => B.quantity(id) === 0 && ciclo.alijo.stock[id] > 0) && B.quantity('pistol') === 1 && B.armed;
-      const xp = total() - x1 === Math.round(kg * 4), guardado = GS.load().ciclo.alijo.stock.scrap === 4 && GS.load().bag.stock.length === 1;
+      const punto = useCur === A, kg0 = B.weight(), b9 = B.quantity('b9'), armas0 = B.exportState().stock.filter(([id]) => ARMAS[id]).length, x1 = total(); doUse(); const kg = kg0 - B.weight();
+      const municion = b9 > 0 && B.quantity('b9') === b9, armas = armas0 === 4 && B.exportState().stock.filter(([id]) => ARMAS[id]).length === 4;
+      const descarga = ['medkit', 'energy', 'scrap', 'circuit', 'cartucho', 'clavos'].every(id => B.quantity(id) === 0 && ciclo.alijo.stock[id] > 0) && B.quantity('pistol') === 1 && B.armed;
+      const xp = kg > 4 && total() - x1 === Math.round(kg * 4), guardado = GS.load().ciclo.alijo.stock.scrap === 4 && !GS.load().bag.stock.some(([id]) => id === 'scrap');
       const usado = alijoSacar('cartucho', 1) === 1 && ciclo.aire.repuestos.length === 1 && ciclo.aire.repuestos[0].seg === 100;
       alijoSacar('scrap', 4); const x2 = total(); alijoDescargar(); const sinTruco = total() === x2;
       ciclo.alijo.stock.scrap = 190; B.add('scrap', 10); alijoDescargar(); const tope = alijoPeso() <= 60.001 && B.quantity('scrap') > 0;
-      return { bono, punto, descarga, xp, guardado, usado, sinTruco, tope };
+      return { bono, punto, municion, armas, descarga, xp, guardado, usado, sinTruco, tope };
     });
     await p.keyboard.press('KeyQ'); await p.waitForTimeout(200);
     const abre = await p.evaluate(() => !document.getElementById('alijo').hidden && paused); await p.screenshot({ path: path.join(OUT, 'alijo.png') });

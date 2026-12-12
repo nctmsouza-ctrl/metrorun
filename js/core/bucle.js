@@ -65,7 +65,7 @@ alijoInstalar();
 window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,
-  DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,boxes,
+  DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,AR,boxes,
   cam,players,simSemilla,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups,tacticRole},
   red,otros,audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
@@ -101,7 +101,8 @@ function frame(now){
       n++;
     }
     if(n===6)acc=0;
-    if(!st.inmovil&&!panel.classList.contains("on")){if(inp.s1)trySkill(0);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
+    if(st.inmovil){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;} // en el suelo se suelta el arma
+    else if(!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);

@@ -1,0 +1,114 @@
+/* Cyber-Vet · js/juego/personajes-armas.js — modelos de las armas, con las mismas piezas redondeadas de personajes-redondos.js.
+   Medidas reales en metros. Cada arma se dibuja con la empuñadura (mano derecha) en el origen, el cañón hacia -z y arriba +y.
+   Los números del juego (daño, cargador, ruido…) están en CONFIG.armas; el disparo, en armas.js.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const ARMAS3D=(()=>{
+  const {N}=PR,F="#4c5157",F2="#6d737a",F3="#363a3f",MAD="#80593a",MAD2="#67462d",PI=Math.PI;
+  // empuñadura inclinada y guardamonte, comunes a casi todas
+  const puno=(B,col)=>B.b(0,-0.028,0.012,0.032,0.1,0.046,col,0.012,[-0.25,0,0]).t(0,0.018,-0.045,0.021,0.004,F3,"x");
+  const M={
+    tubo(B){B.c([0,0,0.16],[0,0,-0.56],0.017,0.017,F2).t(0,0,-0.56,0.017,0.006,F,"z").t(0,0,0.16,0.017,0.005,F,"z")
+      .c([0,0,-0.46],[0,0,-0.55],0.026,0.026,F).c([0,0,0.12],[0,0,-0.06],0.021,0.021,N.leather2).s(0,0.02,-0.3,0.006,0.006,0.03,"#8a5a3c");},
+    pistol(B){puno(B,F3);B.b(0,0.05,-0.055,0.03,0.036,0.19,F2,0.008).b(0,0.026,-0.05,0.028,0.02,0.16,F3,0.006)
+      .c([0,0.052,-0.14],[0,0.052,-0.158],0.008,0.008,F3).b(0,0.071,-0.135,0.006,0.008,0.008,N.white,0.002).b(0,0.071,0.03,0.016,0.008,0.008,F3,0.002);},
+    subfusil(B){puno(B,F3);B.b(0,0.055,-0.07,0.042,0.066,0.3,F,0.014).c([0,0.06,-0.21],[0,0.06,-0.34],0.013,0.012,F3)
+      .b(0,-0.07,-0.13,0.026,0.2,0.04,F2,0.008,[0.12,0,0]).b(0,0.03,-0.2,0.04,0.05,0.09,F3,0.014)
+      .c([0.014,0.06,0.07],[0.014,0.05,0.25],0.006,0.006,F2).c([-0.014,0.06,0.07],[-0.014,0.05,0.25],0.006,0.006,F2).b(0,0.02,0.255,0.034,0.1,0.016,F3,0.007)
+      .b(0,0.096,-0.19,0.008,0.02,0.01,F3,0.002).b(0,0.094,0.02,0.02,0.016,0.012,F3,0.003);},
+    // arco vertical: la mano en el centro; las palas se curvan hacia el arquero. La cuerda y la flecha las mueve armas.js
+    arco(B){const p=[];for(let i=0;i<=10;i++){const a=-1+i*0.2;p.push([0,a*0.46,-0.07+0.17*a*a]);}
+      for(let i=0;i<10;i++)B.l(p[i],p[i+1],0.011+0.005*(1-Math.abs(i-4.5)/5),0.011+0.005*(1-Math.abs(i-4.5)/5),i<2||i>7?"#3c4046":"#d9682a");
+      B.b(0,0,-0.03,0.028,0.13,0.044,F3,0.012).c([-0.004,0.475,0.1],[0.004,0.475,0.1],0.03,0.03,F2).c([-0.004,-0.475,0.1],[0.004,-0.475,0.1],0.03,0.03,F2)
+        .l([0,0.02,-0.08],[0,0.02,-0.22],0.006,0.006,F2).b(0.02,0.06,-0.06,0.02,0.012,0.03,F3,0.004);},
+    bombeo(B){puno(B,MAD2);B.b(0,0.045,-0.06,0.04,0.062,0.22,F,0.014).c([0,0.062,-0.16],[0,0.062,-0.68],0.0135,0.0125,F2).c([0,0.032,-0.16],[0,0.032,-0.58],0.0135,0.0135,F3)
+      .b(0,0.034,-0.36,0.046,0.044,0.17,MAD,0.016).b(0,0.005,0.2,0.038,0.07,0.26,MAD,0.018,[0.13,0,0]).b(0,-0.012,0.335,0.04,0.12,0.02,F3,0.008)
+      .s(0,0.08,-0.67,0.004,0.004,0.004,N.white);},
+    clavadora(B){puno(B,"#2f3338");B.b(0,0.07,-0.02,0.07,0.085,0.19,"#c99a2e",0.028).c([0,0.06,-0.1],[0,0.06,-0.21],0.034,0.026,F).c([0,0.05,-0.2],[0,0.05,-0.27],0.013,0.009,F2)
+      .b(0,-0.05,-0.14,0.028,0.2,0.05,F2,0.008,[0.35,0,0]).c([0,0.085,0.07],[0,0.085,0.19],0.026,0.026,"#a8452f").s(0,0.085,0.19,0.026,0.026,0.012,"#a8452f")
+      .b(0,-0.085,0.02,0.05,0.03,0.09,F3,0.01).b(0.037,0.075,-0.02,0.004,0.04,0.1,"#a67c1f",0.002);},
+    fusil(B){puno(B,F3);B.b(0,0.055,-0.08,0.044,0.072,0.26,F,0.014).b(0,0.058,-0.32,0.046,0.052,0.24,"#5d6450",0.016).c([0,0.062,-0.42],[0,0.062,-0.62],0.0105,0.0095,F2)
+      .c([0,0.062,-0.6],[0,0.062,-0.65],0.014,0.014,F3).b(0,-0.055,-0.13,0.028,0.15,0.06,F2,0.01,[0.22,0,0]).b(0,0.04,0.18,0.036,0.05,0.17,"#5d6450",0.014)
+      .b(0,0.02,0.27,0.036,0.13,0.03,"#5d6450",0.012).b(0,0.104,-0.06,0.02,0.022,0.16,F3,0.006).b(0,0.104,-0.42,0.008,0.04,0.012,F3,0.003);},
+    dardosCorta(B){puno(B,"#e2e0d6");B.b(0,0.045,-0.03,0.034,0.044,0.14,"#d8d6c8",0.012).c([0,0.052,-0.09],[0,0.052,-0.27],0.011,0.011,F2)
+      .c([0,0.018,-0.08],[0,0.018,-0.18],0.013,0.013,"#3f9e74").s(0,0.018,-0.18,0.013,0.013,0.008,N.metal).b(0.019,0.046,-0.02,0.003,0.02,0.02,"#2f8f63",0.001)
+      .c([0,0.052,0.04],[0,0.052,0.062],0.012,0.012,F3);},
+    cerrojo(B){puno(B,MAD2);B.b(0,0.02,-0.16,0.042,0.05,0.4,MAD,0.018).c([0,0.052,0.05],[0,0.052,-0.2],0.018,0.018,F).c([0,0.054,-0.2],[0,0.054,-0.76],0.0125,0.0095,F2)
+      .b(0,0.0,0.2,0.04,0.07,0.27,MAD,0.02,[0.12,0,0]).b(0,-0.014,0.335,0.04,0.12,0.02,F3,0.008).l([0.018,0.052,0.03],[0.058,0.03,0.045],0.005,0.005,F2).s(0.062,0.026,0.046,0.01,0.01,0.01,F3)
+      .c([0,0.108,0.06],[0,0.108,-0.17],0.0145,0.0145,F3).c([0,0.108,-0.16],[0,0.108,-0.23],0.016,0.023,F3).c([0,0.108,0.05],[0,0.108,0.1],0.016,0.02,F3)
+      .b(0,0.08,-0.1,0.014,0.03,0.018,F,0.003).b(0,0.08,0.01,0.014,0.03,0.018,F,0.003).s(0,0.108,-0.23,0.019,0.019,0.003,N.glass).b(0,-0.02,-0.06,0.03,0.04,0.07,F3,0.008);},
+    dardosLarga(B){puno(B,"#2c6f78");B.b(0,0.03,-0.1,0.042,0.052,0.3,"#2c8a96",0.018).c([0,0.056,0.04],[0,0.056,-0.66],0.0125,0.0115,F2).c([0,0.056,-0.64],[0,0.056,-0.69],0.016,0.016,F3)
+      .c([0,0.01,-0.24],[0,0.01,-0.46],0.019,0.019,N.metal).s(0,0.01,-0.46,0.019,0.019,0.012,N.metal2).b(0,0.0,0.19,0.038,0.07,0.25,"#2c8a96",0.02,[0.12,0,0]).b(0,-0.014,0.315,0.038,0.11,0.018,F3,0.008)
+      .c([0,0.095,0.03],[0,0.095,-0.12],0.013,0.013,F3).b(0,0.075,-0.05,0.012,0.03,0.03,F,0.003).c([0.024,0.03,0.02],[0.024,0.03,-0.05],0.006,0.006,"#a3552f");},
+    recortada(B){puno(B,MAD2);B.b(0,0.04,-0.03,0.05,0.056,0.13,F,0.016).c([-0.0135,0.055,-0.08],[-0.0135,0.055,-0.4],0.0135,0.0125,F2).c([0.0135,0.055,-0.08],[0.0135,0.055,-0.4],0.0135,0.0125,F2)
+      .b(0,0.028,-0.19,0.052,0.034,0.18,MAD,0.014).t(-0.0135,0.055,-0.4,0.0115,0.003,F3,"z").t(0.0135,0.055,-0.4,0.0115,0.003,F3,"z").l([0,0.07,0.03],[0.01,0.085,0.045],0.005,0.004,F3)
+      .b(0.0,0.03,-0.15,0.054,0.036,0.02,"#c2358f",0.008);},
+    marcadora(B){puno(B,"#2b2e33");B.b(0,0.045,-0.05,0.044,0.06,0.22,"#9a2670",0.018).c([0,0.05,-0.14],[0,0.05,-0.42],0.0125,0.0115,F2).s(0.0,0.135,-0.06,0.055,0.05,0.075,"#3a3d44")
+      .c([0,0.07,-0.06],[0,0.1,-0.06],0.018,0.022,F3).c([0,-0.03,0.06],[0,0.0,0.25],0.032,0.032,N.metal).s(0,0.002,0.255,0.032,0.032,0.02,N.metal2).b(0,0.01,-0.14,0.026,0.08,0.03,"#2b2e33",0.01)
+      .s(0.035,0.15,-0.08,0.018,0.018,0.018,"#3aa6a0").s(-0.034,0.15,-0.05,0.018,0.018,0.018,"#e0b23a");}
+  };
+  /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona */
+  const INFO={
+    tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42]},dardosCorta:{tipo:"una",boca:0.27,fp:[0.15,-0.15,-0.42]},
+    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36]},
+    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.165]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36]},
+    dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
+  };
+  const GEO={};
+  function geo(id){
+    if(GEO[id])return GEO[id];
+    const B=new PR.Obra({arma:[0,0,0]}),G={};
+    B.en("arma");M[id](B);PR.mallas(B,null,G);
+    return GEO[id]=G.arma;
+  }
+  // cuerda (3 puntos) y flecha puesta: van sueltas porque se mueven al tensar
+  let gFlecha=null;const mCuerda=new THREE.LineBasicMaterial({color:0xcdb98a});
+  function geoFlecha(){
+    if(gFlecha)return gFlecha;
+    const B=new PR.Obra({arma:[0,0,0]}),G={};
+    B.en("arma").c([0,0,0],[0,0,-0.7],0.0045,0.0045,N.wood).c([0,0,-0.7],[0,0,-0.745],0.009,0.001,N.metal);
+    for(const a of [0,2.1,4.2])B.b(Math.sin(a)*0.011,Math.cos(a)*0.011,0.055-0.02,0.003,0.016,0.06,"#d9682a",0.001,[0,0,-a]);
+    PR.mallas(B,null,G);return gFlecha=G.arma;
+  }
+  function malla(id){
+    const g=new THREE.Group(),m=new THREE.Mesh(geo(id),PR.mat);
+    m.castShadow=true;g.add(m);g.userData.id=id;
+    if(id==="arco"){
+      const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute([0,0.475,0.12,0,0,0.12,0,-0.475,0.12],3));
+      const c=new THREE.Line(lg,mCuerda),f=new THREE.Mesh(geoFlecha(),PR.mat);
+      c.frustumCulled=false;f.position.set(0,0.02,0.1);g.add(c,f);g.userData.cuerda=c;g.userData.flecha=f;
+    }
+    return g;
+  }
+  // tension 0 a 1; cargada: hay flecha puesta
+  function tensar(g,tension,cargada){
+    const c=g&&g.userData.cuerda;if(!c)return;
+    const z=0.12+0.4*tension,P=c.geometry.attributes.position;
+    if(P.getZ(1)!==z){P.setXYZ(1,0,0.02*tension,z);P.needsUpdate=true;}
+    g.userData.flecha.visible=cargada;g.userData.flecha.position.z=z-0.02;
+  }
+  // manos para la primera persona: guante y manga con los colores de la vocación; la izquierda solo en las armas largas
+  const PIEL={atleta:["#2c2f34","#d9a27c"],ingeniero:["#6b4a30","#c99a2e"],medica:["#6f9fc4","#2f8f63"],veterinario:["#5d4330","#2c8a96"],grafitera:["#2b2e33","#3a3d44"],cantante:["#2b2e33","#5a3550"]},MANOS={};
+  const IZQ={subfusil:[-0.03,-0.02,-0.2],bombeo:[0,0.012,-0.36],clavadora:[-0.035,0.02,-0.15],fusil:[0,0.03,-0.33],cerrojo:[0,0.0,-0.3],dardosLarga:[0,0.005,-0.21],recortada:[0,0.01,-0.2],marcadora:[0,-0.03,-0.14]};
+  function manos(id,voc){
+    const k=id+voc;
+    if(!MANOS[k]){
+      const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];
+      B.en("arma").s(0.004,-0.03,0.014,0.034,0.046,0.04,g).b(0,-0.018,-0.026,0.046,0.052,0.03,g,0.014).l([0.008,-0.05,0.04],[0.07,-0.16,0.3],0.031,0.043,m);
+      if(z)B.s(z[0]-0.004,z[1]-0.018,z[2],0.042,0.032,0.05,g).l([z[0]-0.02,z[1]-0.045,z[2]+0.03],[z[0]-0.17,z[1]-0.22,z[2]+0.3],0.03,0.042,m);
+      PR.mallas(B,null,G);MANOS[k]=G.arma;
+    }
+    return new THREE.Mesh(MANOS[k],PR.mat);
+  }
+  return {INFO,malla,manos,tensar,geoFlecha,ids:Object.keys(M)};
+})();
+// armas con las que parte una vocación, la primera es la que lleva en la mano
+const armasDe=voc=>Object.keys(CONFIG.armas).filter(id=>(CONFIG.armas[id].voc||[]).includes(voc));
+// pone un arma en la mano derecha del cuerpo K
+function vestirArma(K,id){
+  if(SIN_DIBUJO||K.arma===id)return K;
+  if(K.armaG)K.gunM.remove(K.armaG);
+  K.arma=id;K.armaG=ARMAS3D.malla(id);K.gunM.add(K.armaG);
+  if(K.arcoG)K.arcoG.visible=id!=="arco"; // el arco de la espalda pasa a la mano
+  return K;
+}

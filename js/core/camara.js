@@ -73,14 +73,15 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp,K);footIK(dt,hv,s,K,propio&&FP);
+  poseCharacter(s,hv,dt,inp,K);poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
   animarCuerpo(s,CUERPO,dt,inp,IP,true);
   player.rotation.x=s.inmovil?-1.5:0; // desmayado, caído o muerto: tendido en el suelo
   if(s.inmovil)player.position.y+=0.16;
-  if(FP||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
+  ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
+  if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
   if(charge&&!paused){const e=charge.e;
   const tx=charge.ph===0?e.x:st.x,tz=charge.ph===0?e.z:st.z;
@@ -121,15 +122,29 @@ function animate(dt,inp){
   if(s.onGround&&!s.sliding&&hv>7&&Math.random()<0.12)puff(s.x,s.y+0.03,s.z,1,0x6a5aa8,0.8,0.8);
 }
 let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45:-0.3,PMAX=()=>FP?1.45:1.25;
-const fpGun=voxO(GUN,V*0.9,0,0,0);
-fpGun.position.set(0.2,-0.2,-0.5);
-fpGun.rotation.set(0.02,0.07,0);
-fpGun.visible=false;
-camera.add(fpGun);
+// arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
+const fpArma={g:null,id:"",sway:0};
+function updFpArma(dt,hv){
+  const ver=FP&&!AR.mira;
+  if(fpArma.id!==AR.id+prog.voc){
+    if(fpArma.g)camera.remove(fpArma.g);
+    fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.g.add(ARMAS3D.manos(AR.id,prog.voc));fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
+  }
+  const g=fpArma.g,I=ARMAS3D.INFO[AR.id];
+  g.visible=ver;if(!ver)return;
+  fpArma.sway+=dt*(4+hv*0.9);
+  const a=AR.ap,k=AR.patada,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0,b=Math.min(hv,9)*0.0016*(1-a),cd=clamp(AR.cd,0,0.3)/0.3;
+  g.position.set(lerp(I.fp[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(I.fp[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.12,I.fp[2]+0.05*k-0.04*a);
+  g.rotation.set(0.06*k-r*0.55,(1-a)*0.05+r*0.35,I.tipo==="arco"?-0.25*(1-a):r*0.3);
+  if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
+    const u=AR.golpeT>0?1-AR.golpeT/ARMAS.tubo.cad:0,s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
+    g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;
+  }
+  ARMAS3D.tensar(g,AR.tens,armaCargada()>0);
+}
 scene.add(camera);
 function setFP(v){
   FP=v;
-  fpGun.visible=v;
   cam.pitch=clamp(cam.pitch,PMIN(),PMAX());
   try{localStorage.setItem("cv_fp",v?"1":"0");
   }catch(e){}
@@ -149,7 +164,7 @@ function updCamera(dt,inp){
   cam.fy+=((s.y+lerp(1.18,1.08,camInt))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
   const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt);
-  cam.dist+=(targetDist-cam.dist)*Math.min(1,5.5*dt);
+  cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=lerp(0.12,0.26,camInt);pglow.distance=lerp(8,8.5,camInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=lerp(0.16,0.08,camInt);}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
@@ -177,7 +192,7 @@ function updCamera(dt,inp){
   const camY=Math.max(s.y+0.28,cam.fy+dy*useD+0.2);
   camera.position.set(cam.fx+dx*useD+(Math.random()-0.5)*sh,camY+(Math.random()-0.5)*sh,
   cam.fz+dz*useD+(Math.random()-0.5)*sh);
-  if(FP){const bob=s.onGround?Math.sin(performance.now()*0.0125)*Math.min(hv,10)*0.0045:0;
+  if(FP||AR.mira){const bob=s.onGround?Math.sin(performance.now()*0.0125)*Math.min(hv,10)*0.0045:0;
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.sliding?0.82:1.48)-fpEye)*Math.min(1,14*dt);
     camera.position.set(IP.x,IP.y+fpEye+bob-fpDip+(Math.random()-0.5)*sh,IP.z);
@@ -188,10 +203,18 @@ function updCamera(dt,inp){
       camera.rotateZ(-fpRoll);
     }
     }
-  else camera.lookAt(cam.fx,cam.fy+0.3,cam.fz);
+  else{
+    // apuntando, la cámara se corre sobre el hombro derecho para que el cuerpo no tape la mira
+    let h=0.55*AR.ap;const rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw),c=camera.position;
+    while(h>0.05&&pointInBox(c.x+rx*h,c.y,c.z+rz*h,0.12))h-=0.1;
+    h=Math.max(0,h);
+    c.x+=rx*h;c.z+=rz*h;
+    camera.lookAt(cam.fx+rx*h,cam.fy+0.3,cam.fz+rz*h);
+  }
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
-  const tf=baseFov+clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0);cam.fov+=(tf-cam.fov)*Math.min(1,6*dt);
+  const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
+  updFpArma(dt,hv);
 }
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;

@@ -185,6 +185,17 @@ function sfx(kind,opts){
       _noiseBurst(0.048,2600*j,"highpass",0.8,0.045,820);
       tone(620*j,175,0.075,"triangle",0.042);
       break;
+    case"recoge":
+      tone(660*j,880*j,0.05,"triangle",0.03);
+      _noiseBurst(0.04,2600,"bandpass",2,0.03,1800);
+      break;
+    case"clava":
+      _noiseBurst(0.05,1500*j,"bandpass",1.6,0.05,500);
+      tone(180*j,80,0.05,"triangle",0.03);
+      break;
+    case"plaf":
+      _noiseBurst(0.07,900*j,"lowpass",0.9,0.05,260);
+      break;
     case"pulse":
       tone(175,38,0.34,"sawtooth",0.055);
       _noiseBurst(0.26,950,"bandpass",2.2,0.045,180);
@@ -218,6 +229,60 @@ function sfx(kind,opts){
     default:
       tone(340,220,0.08,"triangle",0.03);
   }
+}
+
+/* ---- armas: cada una con su disparo, su recarga y su mecanismo, armados por capas ----
+   capa de ruido: ["r", retardo, duración, frecuencia, filtro, Q, volumen, frecuencia final]
+   capa de tono:  ["t", retardo, frecuencia inicial, final, duración, onda, volumen] */
+const SFX_ARMA={
+  tubo:{saca:[["t",0,900,620,0.12,"triangle",0.03]],tiro:[["r",0.03,0.17,700,"bandpass",1.2,0.09,1900]],
+    pega:[["t",0,780,690,0.3,"triangle",0.07],["t",0,1340,1270,0.2,"sine",0.04],["t",0,120,45,0.1,"sine",0.16],["r",0,0.06,1400,"bandpass",1,0.12,400]]},
+  pistol:{tiro:[["r",0,0.035,3200,"highpass",0.7,0.2,1400],["r",0,0.13,1500,"lowpass",0.8,0.3,220],["t",0,210,58,0.09,"triangle",0.2],["r",0.07,0.2,620,"lowpass",0.6,0.07,160]],
+    recarga:[["r",0.08,0.04,2400,"bandpass",4,0.08,1600],["t",0.08,420,260,0.04,"square",0.02],["r",0.62,0.05,1700,"bandpass",3,0.11,900],["r",0.9,0.05,3000,"bandpass",4,0.1,1800]]},
+  subfusil:{tiro:[["r",0,0.025,3600,"highpass",0.7,0.13,1800],["r",0,0.075,1800,"lowpass",0.9,0.21,320],["t",0,250,80,0.055,"triangle",0.13]],
+    recarga:[["r",0.1,0.05,2000,"bandpass",4,0.09,1300],["r",0.8,0.06,1500,"bandpass",3,0.12,800],["r",1.25,0.04,2800,"bandpass",4,0.1,1900],["r",1.38,0.05,2200,"bandpass",4,0.11,1400]]},
+  arco:{tensa:[["t",0,95,190,0.5,"triangle",0.02],["r",0,0.5,480,"bandpass",7,0.05,900]],tiro:[["t",0,210,92,0.16,"triangle",0.14],["r",0,0.05,1100,"bandpass",2,0.11,500],["r",0.03,0.22,2600,"bandpass",2.5,0.05,1100]],
+    recarga:[["r",0.05,0.09,2300,"bandpass",3,0.04,1500],["r",0.38,0.03,1900,"bandpass",5,0.06,1400]]},
+  bombeo:{tiro:[["r",0,0.05,2600,"highpass",0.6,0.22,900],["r",0,0.3,1100,"lowpass",0.7,0.42,120],["t",0,130,34,0.22,"sine",0.34],["r",0.14,0.4,420,"lowpass",0.6,0.1,100],
+      ["r",0.38,0.07,1700,"bandpass",3,0.14,900],["r",0.54,0.07,2300,"bandpass",3,0.15,1300]],
+    recarga:[["r",0.22,0.05,1500,"bandpass",4,0.1,900],["t",0.27,330,210,0.04,"square",0.018]],cierra:[["r",0.02,0.07,1700,"bandpass",3,0.14,900],["r",0.17,0.07,2300,"bandpass",3,0.15,1300]]},
+  clavadora:{tiro:[["r",0,0.03,2900,"bandpass",1.4,0.17,1500],["t",0,330,120,0.045,"square",0.05],["r",0.03,0.11,5200,"highpass",0.8,0.06,3600]],
+    recarga:[["r",0.1,0.28,5400,"highpass",0.8,0.05,3000],["r",0.8,0.06,1300,"bandpass",3,0.12,800],["r",1.5,0.05,2100,"bandpass",4,0.1,1300]]},
+  fusil:{tiro:[["r",0,0.035,4200,"highpass",0.6,0.22,1800],["r",0,0.14,1700,"lowpass",0.8,0.34,200],["t",0,180,46,0.1,"triangle",0.24],["r",0.08,0.26,560,"lowpass",0.6,0.08,140]],
+    recarga:[["r",0.12,0.05,1800,"bandpass",4,0.1,1100],["r",1.0,0.07,1300,"bandpass",3,0.14,700],["r",1.6,0.05,2400,"bandpass",4,0.12,1500],["r",1.76,0.06,1900,"bandpass",4,0.14,1100]]},
+  dardosCorta:{tiro:[["r",0,0.07,3800,"bandpass",1,0.11,1500],["t",0,480,170,0.05,"sine",0.05]],recarga:[["r",0.2,0.04,2100,"bandpass",5,0.07,1500],["r",0.75,0.05,1500,"bandpass",4,0.09,900]]},
+  cerrojo:{tiro:[["r",0,0.05,3800,"highpass",0.6,0.26,1300],["r",0,0.34,1300,"lowpass",0.7,0.46,110],["t",0,150,30,0.24,"sine",0.38],["r",0.2,0.75,380,"lowpass",0.6,0.12,80],
+      ["r",0.52,0.05,2500,"bandpass",5,0.12,1900],["r",0.66,0.06,1500,"bandpass",4,0.11,900],["r",0.84,0.06,2000,"bandpass",4,0.12,1200]],
+    recarga:[["r",0.2,0.05,1800,"bandpass",5,0.09,1300],["t",0.3,520,380,0.03,"square",0.015]],cierra:[["r",0.05,0.06,1500,"bandpass",4,0.11,900],["r",0.2,0.06,2100,"bandpass",4,0.13,1300]]},
+  dardosLarga:{tiro:[["r",0,0.12,2900,"bandpass",0.9,0.15,900],["t",0,320,90,0.08,"sine",0.1]],recarga:[["r",0.2,0.05,1700,"bandpass",5,0.08,1200],["r",0.6,0.2,4600,"highpass",0.8,0.035,3200],["r",1.15,0.06,1300,"bandpass",4,0.11,800]]},
+  recortada:{tiro:[["r",0,0.05,2200,"highpass",0.6,0.22,800],["r",0,0.36,900,"lowpass",0.7,0.46,95],["t",0,115,28,0.26,"sine",0.38],["r",0.16,0.45,340,"lowpass",0.6,0.11,85]],
+    recarga:[["r",0.08,0.06,1500,"bandpass",3,0.13,800],["t",0.28,1500,1150,0.07,"sine",0.025],["t",0.34,1650,1250,0.07,"sine",0.022],["r",0.75,0.05,1100,"bandpass",4,0.09,700],["r",0.92,0.05,1150,"bandpass",4,0.09,700],["r",1.42,0.07,1800,"bandpass",3,0.16,900]]},
+  marcadora:{tiro:[["r",0,0.045,1500,"bandpass",1.3,0.15,600],["t",0,260,110,0.04,"sine",0.1]],recarga:[["r",0.2,1.1,2600,"bandpass",2.5,0.05,3400],["r",1.6,0.2,5000,"highpass",0.8,0.04,3000],["r",2.1,0.05,1500,"bandpass",4,0.09,900]]}
+};
+const SFX_COMUN={seco:[["r",0,0.025,2800,"bandpass",6,0.09,2200],["t",0,900,500,0.02,"square",0.015]],saca:[["r",0,0.08,1300,"bandpass",2,0.06,2100],["r",0.12,0.04,2000,"bandpass",5,0.06,1400]]};
+// accion: tiro · recarga · cierra · seco (sin balas) · saca · tensa · pega. fuerza: 0 a 1 (arco a medio tensar)
+function sfxArma(id,accion,fuerza){
+  if(!AC||AUD_MUTED||efectosMudos)return;
+  const capas=SFX_ARMA[id]?.[accion]||SFX_COMUN[accion];
+  if(!capas)return;
+  const j=0.96+Math.random()*0.08,v=accion==="tiro"?0.4+0.6*Math.min(1,fuerza??1):1,t0=AC.currentTime;
+  try{
+    for(const c of capas){
+      const t=t0+c[1],g=AC.createGain();g.connect(AUD_MASTER||AC.destination);
+      if(c[0]==="t"){
+        const o=AC.createOscillator();o.type=c[5];
+        o.frequency.setValueAtTime(c[2]*j,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,c[3]*j),t+c[4]);
+        g.gain.setValueAtTime(c[6]*v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+c[4]);
+        o.connect(g);o.start(t);o.stop(t+c[4]+0.01);
+      }else if(AUD_NOISE){
+        const s=AC.createBufferSource(),f=AC.createBiquadFilter();
+        s.buffer=AUD_NOISE;f.type=c[4];f.Q.value=c[5];
+        f.frequency.setValueAtTime(c[3]*j,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,c[7]),t+c[2]);
+        g.gain.setValueAtTime(c[6]*v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+c[2]);
+        s.connect(f);f.connect(g);s.start(t,Math.random()*1.2,c[2]+0.02);
+      }
+    }
+  }catch(e){}
 }
 
 function updAudio(dt){

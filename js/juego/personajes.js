@@ -65,11 +65,11 @@ function crearCuerpo(voc){
   const flipG=G(player,0,0.86,0),rig=G(flipG,0,-0.86,0),hips=G(rig,0,H0,0),kitM=G(hips,-8.4*V,-1.5*V,0);
   function mkLeg(sx){const th=G(hips,sx*3.5*V,0,0),kn=G(th,0,-16*V,0),an=G(kn,0,-15*V,0),to=G(an,0,-1*V,-5*V);return {th,kn,an,to};}
   const legL=mkLeg(-1),legR=mkLeg(1);
-  const spine=G(hips,0,3*V,0),coatG=G(hips,0,1*V,3.5*V),chest=G(spine,0,7*V,0),packG=G(chest,0,6*V,6*V),antG=G(packG,5.5*V,5*V,4.2*V);
+  const spine=G(hips,0,3*V,0),coatG=G(hips,0,1*V,3.5*V),chest=G(spine,0,7*V,0),packG=G(chest,0,6*V,6*V),antG=G(packG,5.5*V,5*V,4.2*V),arcoG=G(packG);
   const neck=G(chest,0,11*V,0),head=G(neck,0,3*V,0),hairG=G(head,0,10.8*V,5.2*V);
   function mkArm(sx){const sh=G(chest,sx*8.2*V,8.5*V,0),el=G(sh,0,-11*V,0),wr=G(el,0,-11*V,0);return {sh,el,wr};}
   const armL=mkArm(-1),armR=mkArm(1),gunM=G(armR.wr);
-  return vestirCuerpo({player,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,neck,head,hairG,armL,armR,gunM,piel:[],
+  return vestirCuerpo({player,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,arcoG,neck,head,hairG,armL,armR,gunM,piel:[],
     CJ:{},TJ:{},animT:0,hipY:H0,FL:{L:{lock:null,w:0},R:{lock:null,w:0}}},voc||PR.vocLocal());
 }
 const CUERPO=crearCuerpo(),{player,hips,legL,legR,CJ,TJ,FL}=CUERPO;scene.add(player);

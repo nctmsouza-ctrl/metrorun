@@ -29,6 +29,7 @@ function elegirVocacion(id){
   prog.prof=id==="veterinario"?"vet":null;
   saveProg();
   vestirCuerpo(CUERPO,id);
+  if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
   $("pwrap").dataset.role=ROL_RETRATO[id];
 }
 $("pwrap").dataset.role=ROL_RETRATO[prog.voc];
@@ -299,6 +300,25 @@ const bbEl=$("bossbar"),bbiEl=$("bbi"),bbnEl=$("bbn");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
 function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}}
 const pct=x=>clamp(x,0,100).toFixed(1)+"%";
+// arma en la mano: nombre, cargador / reserva, y la mira (se abre con el abanico; la del rifle tapa los bordes)
+const armaEl=document.createElement("div"),visorEl=document.createElement("div"),cruzEl=$("cross");
+armaEl.id="arma";armaEl.className="t";armaEl.hidden=true;armaEl.innerHTML='<span class="an"></span><span class="ab"></span><span class="ar"></span><i></i>';
+visorEl.id="visor";visorEl.hidden=true;
+stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.querySelector(".t"));
+const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
+skEl[0].d.classList.add("disparo");
+function hudArma(){
+  const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started||enRed; // en red todavía no hay combate
+  if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
+  wT(armaN,a.nombre);
+  wT(armaB,a.mun?c:"—");wT(armaR,a.mun?"/ "+r:"");
+  const vacia=!!a.mun&&c<=0;
+  if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
+  wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");
+  if(visorEl.hidden===!!AR.mira)visorEl.hidden=!AR.mira;
+  wS(cruzEl,"visibility",AR.mira?"hidden":"visible");
+  wS(cruzEl,"transform","scale("+(a.mun?clamp(0.7+AR.disp*9,0.7,1.9):1).toFixed(2)+")");
+}
 function hud(dt){const s=st;
   wS(hpEl,"width",pct(s.hp/hpMax()*100));wT(hptEl,Math.ceil(s.hp)+" / "+hpMax());
   wS(staEl,"width",pct(s.sta));
@@ -308,6 +328,7 @@ function hud(dt){const s=st;
   }
   wS(enEl,"width",pct(s.en/enMax()*100));
   wT(entEl,Math.floor(s.en));
+  hudArma();
   wT(lvlEl,vocInfo(prog.voc).nombre.toUpperCase());wT(lvbEl,String(prog.lvl));
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
   for(let i=0;i<4;i++){
@@ -316,7 +337,7 @@ function hud(dt){const s=st;
     E.d.classList.toggle("lock",!u);
     }wS(E.lk,"display",u?"none":"flex");
     wT(E.lk,SK[i].prof&&SK[i].prof!==prog.prof?"VET.":"NIV "+SK[i].lvl);
-    wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");
+    wS(E.cd,"height",(u?clamp(i?s.cd[i]/SK[i].cd:AR.rec?1-AR.rec.t/AR.rec.dur:0,0,1)*100:0).toFixed(1)+"%");
     wS(E.d,"opacity",!u?0.35:s.en<SK[i].cost?0.6:1);
   }
   if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;

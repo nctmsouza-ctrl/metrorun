@@ -1,39 +1,39 @@
 /* Objetos y mochila de la campaña. Los modos originales no usan este estado. */
 window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const items = {
-    pistol: {
-      name: "Pistola de servicio", kind: "weapon", damage: 23, rate: .28, w: 1.4, text: "Daño 23 · munición de respaldo ilimitada"
-    },
-    carbine: {
-      name: "Carabina de rescate", kind: "weapon", damage: 41, rate: .23, powered: true, w: 3.1,
-      text: "Daño 41 · usa una celda por disparo"
-    },
-    nailer: {
-      name: "Clavadora de taller", kind: "weapon", damage: 46, rate: .31, powered: true, w: 3.4,
-      text: "Daño 46 · usa una celda por disparo"
-    },
-    coil: {
-      name: "Carabina de bobina", kind: "weapon", damage: 76, rate: .36, powered: true, w: 3.9,
-      text: "Daño 76 · usa una celda por disparo"
-    },
     vest: { name: "Chaleco liviano", kind: "armor", rating: 4, w: 2.2, text: "Reduce 4 puntos del daño recibido" },
     plates: { name: "Chaleco con placas", kind: "armor", rating: 8, w: 4.2, text: "Reduce 8 puntos del daño recibido" },
     medkit: { name: "Botiquín", kind: "supply", limit: 5, w: 0.6, text: "Recupera vida · acceso rápido con H" },
     energy: { name: "Bebida energética", kind: "supply", limit: 4, w: 0.4, text: "Recupera aguante y energía de habilidades" },
-    cells: { name: "Celdas", kind: "material", limit: 72, w: 0.05, text: "Munición de las armas especiales" },
     scrap: { name: "Chatarra", kind: "material", limit: 45, w: 0.3, text: "Material de fabricación" },
     circuit: { name: "Circuitos", kind: "material", limit: 22, w: 0.2, text: "Material de fabricación" },
-    kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "Añade +4 de daño a tu equipo de disparo" },
+    kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "+8 % de daño con todas tus armas" },
     cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", quieto, para cambiarlo" }
   };
+  // armas y munición: los números están en CONFIG (js/config.js)
+  const RAN = { principal: "Principal", secundaria: "Secundaria", cuerpo: "Cuerpo a cuerpo" };
+  for (const [id, a] of Object.entries(CONFIG.armas)) {
+    const dano = a.perdigones ? a.perdigones + " perdigones de " + a.dano : "Daño " + a.dano;
+    items[id] = {
+      name: a.nombre, kind: "weapon", w: a.peso,
+      text: RAN[a.ranura] + " · " + dano + (a.mun ? " · carga " + a.cap + (a.mas1 ? "+1" : "") + " · " + CONFIG.municion[a.mun].nombre : "") + " · ruido " + a.ruido + " m · " + String(a.peso).replace(".", ",") + " kg"
+    };
+  }
+  for (const [id, m] of Object.entries(CONFIG.municion)) items[id] = { name: m.nombre, kind: "material", limit: m.limite, w: m.peso, text: "Munición" };
+  // partidas guardadas antes de las armas reales
+  const VIEJAS = { carbine: "fusil", nailer: "clavadora", coil: "cerrojo" };
   const recipes = [
-    { id: "nailer", cost: { scrap: 4, circuit: 1 } },
-    { id: "coil", cost: { scrap: 8, circuit: 4 } },
-    { id: "cells", qty: 12, cost: { scrap: 2, circuit: 1 } },
+    { id: "clavadora", cost: { scrap: 6, circuit: 2 } },
+    { id: "clavos", qty: 40, cost: { scrap: 1 } },
+    { id: "b9", qty: 15, cost: { scrap: 2 } },
+    { id: "c12", qty: 6, cost: { scrap: 2 } },
+    { id: "flechas", qty: 4, cost: { scrap: 1 } },
     { id: "plates", cost: { scrap: 7, circuit: 2 } }
   ];
   const DEFAULT_ROLE = { healing: 40, armor: 0, damage: 0, capacity: 0, engineer: true };
   const stock = new Map();
+  const cargadas = new Map(); // arma -> balas en el cargador
+  const ranuras = { principal: null, secundaria: null, cuerpo: null };
   let role = { ...DEFAULT_ROLE }, equippedWeapon = null, equippedArmor = null, calibration = 0, workshop = false;
   const quantity = id => stock.get(id) || 0;
   const limit = id => (items[id].limit || 1) + (role?.capacity && items[id].limit ? role.capacity : 0);
@@ -41,7 +41,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const maxWeight = () => 22 + (role?.capacity ? role.capacity * 2.5 : 0);
   const room = id => {
     const bySlot = Math.max(0, limit(id) - quantity(id));
-    if (id === "pistol") return bySlot;
+    if (id === "pistol" || id === "tubo") return bySlot;
     const w = items[id].w || 0;
     return w > 0 ? Math.min(bySlot, Math.floor((maxWeight() - weight() + 1e-6) / w)) : bySlot;
   };
@@ -58,12 +58,45 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     else stock.delete(id);
   }
 
+  // pone el arma en su ranura y en la mano
+  function equipar(id, callado) {
+    equippedWeapon = ranuras[CONFIG.armas[id].ranura] = id;
+    if (typeof empunar === "function") empunar(id, callado);
+  }
+  // da un arma con el cargador lleno y, si es nueva, su munición de partida
+  function darArma(id) {
+    if (quantity(id) || !add(id)) return false;
+    const a = CONFIG.armas[id];
+    if (a.mun) { cargadas.set(id, a.cap); if (!quantity(a.mun)) add(a.mun, CONFIG.municion[a.mun].inicio); }
+    if (!ranuras[a.ranura]) ranuras[a.ranura] = id;
+    return true;
+  }
+  // lo que lleva cada vocación: tubo, sus dos armas afines y la pistola 9 mm
+  function equipoInicial() {
+    const mias = ["tubo", ...armasDe(prog.voc), "pistol"];
+    for (const id of mias) {
+      if (quantity(id)) continue;
+      // si no cabe, deja un arma que no es de su vocación
+      while (weight() + items[id].w + 1.5 > maxWeight()) {
+        const sobra = [...stock.keys()].find(k => CONFIG.armas[k] && !mias.includes(k));
+        if (!sobra) break;
+        stock.delete(sobra);
+        cargadas.delete(sobra);
+      }
+      darArma(id);
+    }
+  }
+
   function begin(profession) {
     role = { ...DEFAULT_ROLE, ...(profession || {}) };
     stock.clear();
     equippedWeapon = null;
     equippedArmor = null;
     calibration = 0;
+    cargadas.clear();
+    ranuras.principal = ranuras.secundaria = ranuras.cuerpo = null;
+    equipoInicial();
+    equipar(ranuras.principal || "pistol", true);
     add("medkit", 2);
     add("energy", 1);
     if (role.engineer) { add("scrap", 4); add("circuit", 2); }
@@ -76,7 +109,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     }
     const item = items[id];
     if (item.kind === "weapon") {
-      equippedWeapon = id;
+      equipar(id);
     } else if (item.kind === "armor") {
       equippedArmor = id;
     } else if (id === "medkit") {
@@ -93,7 +126,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       calibration += 4;
       spend(id, 1);
     } else if (id === "cartucho") {
-      toast("CIERRA LA MOCHILA Y MANTÉN R, SIN MOVERTE");
+      toast("CIERRA LA MOCHILA Y MANTÉN " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", SIN MOVERTE");
       return false;
     } else return false;
     toast((item.kind === "weapon" || item.kind === "armor" ? "EQUIPADO · " : "USADO · ") + item.name);
@@ -138,7 +171,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     for (const [id, item] of Object.entries(items)) {
       const count = quantity(id);
       if (!count) continue;
-      const equipped = id === equippedWeapon || id === equippedArmor;
+      const equipped = item.kind === "weapon" ? ranuras[CONFIG.armas[id].ranura] === id : id === equippedArmor;
       const material = item.kind === "material";
       const gear = item.kind === "weapon" || item.kind === "armor";
       row(view.items, item.name + (item.limit ? " · " + count + "/" + limit(id) : ""), item.text,
@@ -168,41 +201,53 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     view.panel.hidden = true;
   }
 
-  function shot() {
-    if (!equippedWeapon) {
-      toast("EQUIPA UN ARMA EN LA MOCHILA · I");
-      return null;
-    }
-    const weapon = items[equippedWeapon];
-    if (weapon.powered && !quantity("cells")) {
-      toast("SIN CELDAS · CAMBIA A LA PISTOLA CON I");
-      return null;
-    }
-    if (weapon.powered) spend("cells", 1);
-    return { damage: weapon.damage + (role.damage || 0) + calibration, rate: weapon.rate, powered: weapon.powered };
+  // balas en el cargador del arma "id"
+  const cargador = id => cargadas.get(id) || 0;
+  // pasa n balas de la reserva al cargador, sin pasarse de lo que cabe
+  function cargar(id, n) {
+    const { mun, cap, mas1 } = CONFIG.armas[id], k = Math.max(0, Math.min(n, quantity(mun), cap + (mas1 ? 1 : 0) - cargador(id)));
+    if (!k) return 0;
+    spend(mun, k);
+    cargadas.set(id, cargador(id) + k);
+    return k;
   }
+  const gastar = id => cargadas.set(id, Math.max(0, cargador(id) - 1));
+  const ranura = r => ranuras[r];
 
   function exportState() {
-    return { stock: [...stock.entries()], equippedWeapon, equippedArmor, calibration };
+    return { armas: 1, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration };
   }
 
   function importState(d) {
     if (!d) return false;
     stock.clear();
-    for (const [id, qty] of d.stock || []) if (items[id] && qty > 0) add(id, qty | 0);
-    equippedWeapon = d.equippedWeapon && quantity(d.equippedWeapon) ? d.equippedWeapon : null;
+    cargadas.clear();
+    ranuras.principal = ranuras.secundaria = ranuras.cuerpo = null;
+    const L = (d.stock || []).map(([id, qty]) => [VIEJAS[id] || id, qty]);
+    // primero armas y equipo, para que el límite de peso no las deje fuera
+    for (const [id, qty] of L) if (items[id] && qty > 0 && CONFIG.armas[id]) d.armas ? add(id) : darArma(id);
+    for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) add(id, qty | 0);
+    for (const [id, n] of d.cargadas || []) if (quantity(id)) cargadas.set(id, Math.max(0, Math.min(n | 0, CONFIG.armas[id].cap + 1)));
+    equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
+    const R = d.voc === prog.voc && d.ranuras || {}; // con otra vocación parte con las armas de ella en la mano
+    for (const r in ranuras) if (R[r] && quantity(R[r]) && CONFIG.armas[R[r]].ranura === r) ranuras[r] = R[r];
+    for (const id of stock.keys()) if (CONFIG.armas[id] && !ranuras[CONFIG.armas[id].ranura]) ranuras[CONFIG.armas[id].ranura] = id;
+    if (d.voc && d.voc !== prog.voc) for (const id of armasDe(prog.voc).reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
+    const mano = d.voc && d.voc !== prog.voc ? null : VIEJAS[d.equippedWeapon] || d.equippedWeapon;
+    equipar(mano && quantity(mano) && CONFIG.armas[mano] ? mano : ranuras.principal || ranuras.secundaria || "tubo", true);
     equippedArmor = d.equippedArmor && quantity(d.equippedArmor) ? d.equippedArmor : null;
     calibration = Math.max(0, d.calibration | 0);
     return true;
   }
 
   return {
-    items, begin, add, use, open, close, shot, quantity, weight, maxWeight, exportState, importState,
+    items, begin, add, use, open, close, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
     get armed() { return !!equippedWeapon; },
+    get ajuste() { return 1 + calibration * 0.02; }, // multiplicador de daño de los kits de calibración
     get armor() { return (role.armor || 0) + (items[equippedArmor]?.rating || 0); },
     get summary() {
       const weapon = items[equippedWeapon];
-      return (weapon ? weapon.name + (weapon.powered ? " · " + quantity("cells") + " celdas" : "") : "Sin arma equipada") +
+      return (weapon ? weapon.name : "Sin arma equipada") +
         " · Protección " + this.armor + " · " + quantity("medkit") + " botiquines";
     }
   };

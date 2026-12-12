@@ -262,18 +262,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.shRX+=0.6*crouch;
     TJ.hdRX+=0.3*crouch;
   }
-  if(s.aimT>0&&!s.sliding&&!dashing&&s.flipT<=0){
-    TJ.shRX=1.5;
-    TJ.elR=0.08;
-    TJ.shRZ=0.12;
-    TJ.shLX=1.3;
-    TJ.elL=0.95;
-    TJ.shLZ=0.5;
-    TJ.wrR=0;
-    TJ.chRY+=-0.15;
-    TJ.hdRX=0;
-    TJ.hdRY=0.15;
-  }
+  brazosArma(s,hv,K);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3;
   // balanceo secundario (mochila, botiquín de cadera, abrigo/falda y antena con inercia de zancada, giro y salto)
@@ -329,6 +318,69 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else{flipG.rotation.x=0;
   flipG.rotation.z=0;
   }
+}
+
+/* ===== El arma en las manos =====
+   brazosArma elige los ángulos de los brazos (antes de suavizarlos) y poseArma, ya con el cuerpo puesto, gira el arma para que el
+   cañón apunte de verdad a donde corresponde, aunque el tronco y los brazos se balanceen.
+   K.alza: ángulo vertical de la mira · K.tens: arco tensado · K.golpeK: avance del golpe 0 a 1 · K.recargando 0 a 1 · K.patada: retroceso.
+   Los demás jugadores en red solo muestran el arma en reposo. */
+function brazosArma(s,hv,K){
+  const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
+  if(!I||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
+  const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
+  K.apuntaT=s.aimT>0&&I.tipo!=="golpe"&&!r?1:0;
+  K.llevaT=1;
+  if(K.golpeK>0&&I.tipo==="golpe"){ // golpe: levanta, cruza y vuelve
+    const u=K.golpeK,up=u<0.3?u/0.3:0,ba=u>=0.3?Math.min(1,(u-0.3)/0.3):0;
+    TJ.shRX=u<0.3?lerp(0.6,2.5,up):lerp(2.5,0.5,ba);TJ.elR=u<0.3?1.1:lerp(1.0,0.15,ba);TJ.shRZ=u<0.3?0.45:lerp(0.35,-0.6,ba);
+    TJ.chRY+=u<0.3?-0.5*up:lerp(-0.5,0.55,ba);TJ.hdRY-=u<0.3?-0.4*up:lerp(-0.4,0.4,ba);TJ.chRX-=0.2*ba;
+    return;
+  }
+  if(K.apuntaT){
+    if(!s.sliding){TJ.hdRX=alza*0.5;}
+    if(I.tipo==="una"){
+      TJ.shRX=1.38+alza;TJ.elR=0.14;TJ.shRZ=-0.22;TJ.shLX=1.3+alza;TJ.elL=0.42;TJ.shLZ=0.52;TJ.chRY+=-0.05;
+    }else if(I.tipo==="arco"){
+      const t=K.tens||0; // mano derecha: el arco; mano izquierda: la cuerda, hasta la mejilla
+      TJ.shRX=1.5+alza;TJ.elR=0.06;TJ.shRZ=-0.1;TJ.chRY+=0.35+0.35*t;TJ.hdRY=-0.3-0.3*t;
+      TJ.shLX=1.35+alza;TJ.elL=lerp(0.5,1.9,t);TJ.shLZ=lerp(0.6,0.15,t);
+    }else{
+      TJ.shRX=0.95+alza;TJ.elR=0.75;TJ.shRZ=-0.12;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=-0.28;TJ.hdRY=0.25;
+    }
+    return;
+  }
+  if(s.sliding)return;
+  const corre=clamp((hv-7.5)/2,0,1);
+  if(r>0){ // recarga: el arma al pecho y la mano izquierda va y viene
+    const v=Math.sin(r*Math.PI*3);
+    TJ.shRX=0.55;TJ.elR=1.35;TJ.shRZ=-0.1;TJ.shLX=0.6+0.2*v;TJ.elL=1.35+0.35*v;TJ.shLZ=0.5;TJ.hdRX-=0.18;
+  }else if(I.tipo==="dos"){ // arma larga cruzada adelante; corriendo fuerte, la izquierda se suelta para bracear
+    TJ.shRX=lerp(0.28,0.28+0.3*TJ.shRX,corre);TJ.elR=1.2;TJ.shRZ=0.1;
+    TJ.shLX=lerp(0.62,TJ.shLX,corre);TJ.elL=lerp(1.05,TJ.elL,corre);TJ.shLZ=lerp(0.5,TJ.shLZ,corre);
+  }
+}
+const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler();
+function poseArma(s,hv,dt,K){
+  const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
+  if(!I)return;
+  const k=1-Math.exp(-18*dt);
+  K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
+  K.llevaW=(K.llevaW||0)+((K.llevaT||0)-(K.llevaW||0))*k;
+  // giro que traen los huesos desde la cadera hasta la mano (sin la voltereta)
+  _qA.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion).multiply(K.armR.sh.quaternion)
+    .multiply(K.armR.el.quaternion).multiply(K.armR.wr.quaternion).conjugate();
+  const w=K.apuntaW,r=K.recargando||0;
+  // en reposo: larga, cruzada hacia abajo a la izquierda; arco y pistola siguen al brazo
+  if(I.tipo==="dos"||w>0.01||r>0){
+    const rx=r>0?0.35:I.tipo==="dos"?-0.42:-1.2,ry=r>0?0.5:I.tipo==="dos"?0.95:0;
+    _qE.set(lerp(rx,(K.alza||0)+(K.patada||0)*0.12,w),lerp(ry,0,w),0,"YXZ");
+    _qB.setFromEuler(_qE);_qA.multiply(_qB);
+  }else _qA.set(0,0,0,1);
+  // reposo pegado al antebrazo: pistola y tubo apuntan hacia abajo siguiendo la mano
+  _qE.set(I.tipo==="arco"?-0.1:I.tipo==="golpe"?(K.golpeK>0?-1.35:-0.75):-1.2,0,0,"XYZ");_qB.setFromEuler(_qE);
+  const libre=I.tipo==="dos"?1-K.llevaW:r>0?0:1-w;
+  g.quaternion.copy(_qA).slerp(_qB,clamp(libre,0,1));
 }
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
