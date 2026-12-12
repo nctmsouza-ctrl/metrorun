@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 27 KB, 343 líneas
+## js/config.js — 28 KB, 361 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -56,13 +56,17 @@ _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:284` `abat:285` `aq:295` `abx:315` `FRM:324` `setFr:325` `WP:335` `lq:336` `alb:337` `fq:342` `hq:345` `lrb:350` `aseg:356` `acylL:363` `ivMinus:369` `rectMinus:379` `wallF:402` `floorF:403` `acolW:408` `acol:415` `alit:420` `gridDel:421` `ALODM:431` `aflush:432`
 
-## js/mundo/arquitectura-unidades.js — 12 KB, 227 líneas
+## js/mundo/arquitectura-unidades.js — 12 KB, 219 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
-`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:47` `setHid:60` `GFX:61` `updArq:62` `SDO:94` `sideC:95` `sideL:96` `asp:98` `sbx:99` `sq:104` `opsOf:108` `holesOf:109` `roomOf:113` `AWHT:119` `propUV:120` `sprop:121` `glassFake:126` `lodShell:135` `detShell:161` `winAsm:183` `doorAsm:210`
+`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:48` `setHid:62` `GFX:63` `updArq:64` `SDO:96` `sideC:97` `sideL:98` `asp:100` `sbx:101` `sq:106` `opsOf:110` `holesOf:111` `roomOf:115` `AWHT:121` `propUV:122` `sprop:123` `glassFake:128` `lodShell:137` `detShell:163` `winAsm:185` `doorAsm:212`
 
-## js/mundo/arquitectura-partes.js — 13 KB, 229 líneas
+## js/mundo/arquitectura-partes.js — 13 KB, 230 líneas
 _soportes laterales de fierro bajo el toldo_
-`staticParts:4` `facadeProps:23` `roofGable:145` `roofFlat:185` `extCols:210`
+`staticParts:4` `facadeProps:24` `roofGable:146` `roofFlat:186` `extCols:211`
+
+## js/mundo/puertas.js — 11 KB, 206 líneas
+_estado de una puerta, en un solo número que viaja por la red_
+`PC_:9` `PU_BASE:10` `PA_:11` `PUE:12` `puertasNuevas:18` `puertasSala:21` `puertasNumerar:25` `puertaPoner:51` `PUACUM:59` `puertaReg:63` `puertaExterior:76` `puertaInterior:89` `puertasArmar:94` `puertasSoltar:97` `puertaOcupada:102` `puertaUsar:113` `puertaDanar:140` `puertaAlFrente:152` `puertaGolpe:163` `puertaTiro:172` `puertaEmpujar:180` `puertaLlave:188` `puertasVer:200`
 
 ## js/mundo/muebles.js — 12 KB, 314 líneas
 _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
@@ -71,16 +75,16 @@ _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
 _V,N en coordenadas locales de la pieza; UV opcional (si falta: proyección por eje dominante en el sistema del _
 `fbase:5` `xfm:10` `ftint:21` `aemit:34` `RB:61` `LT:82` `TB:108` `SH:129` `TBX:142` `SPH:151` `LEG:152`
 
-## js/mundo/muebles-interiores.js — 15 KB, 261 líneas
+## js/mundo/muebles-interiores.js — 14 KB, 257 líneas
 _tramos de muro de un borde del recinto (0=v0,1=v1,2=u0,3=u1) y sus vanos_
-`APAL:4` `RFL:8` `inr:12` `edgeSegs:19` `trimP:35` `trimRun:36` `roomWalls:41` `roomDress:67` `railSeg:88` `flight:91` `plate:104` `partitions:105` `levelSlab:146` `roomRuins:175` `roomBuild:213` `curtain:251`
+`APAL:4` `RFL:8` `inr:12` `edgeSegs:19` `trimP:35` `trimRun:36` `roomWalls:41` `roomDress:67` `railSeg:88` `flight:91` `plate:104` `partitions:105` `levelSlab:142` `roomRuins:171` `roomBuild:209` `curtain:247`
 
 ## js/mundo/muebles-piezas.js — 18 KB, 334 líneas
 _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta que el alféizar)_
 `RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:80` `fPlant:81` `fVase:91` `fBooks:97` `fSofa:117` `fTable:136` `fChair:155` `fTV:163` `fBed:186` `fLamp:202` `fNight:206` `fWard:211` `fKitchen:225` `fToilet:300` `fBasin:308` `fShower:323` `fTowel:331`
 
-## js/mundo/muebles-locales.js — 13 KB, 252 líneas
-`fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDoor:207` `fDrape:216` `fCurtains:221` `fSchoolDesk:233` `fSchoolChair:240` `fCabinet:247`
+## js/mundo/muebles-locales.js — 12 KB, 243 líneas
+`fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDrape:207` `fCurtains:212` `fSchoolDesk:224` `fSchoolChair:231` `fCabinet:238`
 
 ## js/mundo/muebles-amueblar.js — 11 KB, 254 líneas
 `cornerOn:4` `amueblar:5`
@@ -204,17 +208,17 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 33 KB, 772 líneas
+## js/juego/combate.js — 33 KB, 774 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:269` `bloaterBurst:294` `killEnemy:301` `premioEnemigo:318` `wander:330` `bossSummon:342` `triggerBossAttack:352` `separateEnemies:394` `updEnemy:412` `dibujarEnemigo:499` `updLights:517` `ss:550` `mixField:551` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:719` `updCombat:733`
+`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:270` `bloaterBurst:295` `killEnemy:302` `premioEnemigo:320` `wander:332` `bossSummon:344` `triggerBossAttack:354` `separateEnemies:396` `updEnemy:414` `dibujarEnemigo:501` `updLights:519` `ss:552` `mixField:553` `updZone:564` `lvSprite:577` `lvColor:597` `HBMAT:598` `tacticRole:600` `tacticalTarget:608` `spawnZombieAt:623` `spawnMob:661` `removeEnemy:678` `repartirHorda:680` `updCamps:693` `pensarEnemigos:721` `updCombat:735`
 
 ## js/juego/aire.js — 5 KB, 93 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 23 KB, 420 líneas
+## js/juego/armas.js — 23 KB, 421 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:126` `ESTELAS:134` `estela:140` `bocaArma:149` `VUELO:156` `lanzar:165` `CLAVADAS:183` `clavar:184` `updClavadas:191` `impacto:201` `AR_DUERME:212` `updVuelo:213` `patear:258` `encarar:265` `golpear:270` `tubazo:279` `dispararArma:301` `disparar:333` `K_ALZA:357` `armasEntrada:359` `updArmas:383` `sueltaMunicion:410`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:126` `ESTELAS:134` `estela:140` `bocaArma:149` `VUELO:156` `lanzar:165` `CLAVADAS:183` `clavar:184` `updClavadas:191` `impacto:201` `AR_DUERME:212` `updVuelo:213` `patear:258` `encarar:265` `golpear:270` `tubazo:279` `dispararArma:302` `disparar:334` `K_ALZA:358` `armasEntrada:360` `updArmas:384` `sueltaMunicion:411`
 
 ## js/juego/efectos-tiro.js — 6 KB, 73 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -232,17 +236,21 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
 
-## js/core/red-comun.js — 6 KB, 91 líneas
+## js/core/red-comun.js — 6 KB, 92 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:75` `redAparicion:77` `redHuella:86`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:76` `redAparicion:78` `redHuella:87`
 
 ## js/core/red-enemigos.js — 12 KB, 245 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:149` `redEnemigosEstado:159` `redQuitar:207` `redAtaque:209` `updZombisRed:224`
 
-## js/core/camara.js — 25 KB, 400 líneas
+## js/core/camara.js — 25 KB, 401 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `inInterior:156` `updCamera:161` `updUse:223` `SMK:240` `mkSmoke:241` `STM:251` `mkSteam:252` `SPL:262` `mkSplash:263` `MST:277` `mkMist:278` `updFX:292` `updAmbient:337`
+`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `inInterior:156` `updCamera:161` `updUse:223` `SMK:241` `mkSmoke:242` `STM:252` `mkSteam:253` `SPL:263` `mkSplash:264` `MST:278` `mkMist:279` `updFX:293` `updAmbient:338`
+
+## js/juego/puertas-vista.js — 22 KB, 349 líneas
+_acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
+`puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
 ## js/juego/hud.js — 20 KB, 515 líneas
 _retrato pixelado_
@@ -260,9 +268,9 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 8 KB, 145 líneas
+## js/core/red.js — 8 KB, 156 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:71` `redCuadro:80` `redEstado:113` `redUsarTecla:136`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:73` `redCuadro:82` `redEstado:115` `redPuertas:139` `redUsarTecla:146`
 
 ## js/juego/red-otros.js — 5 KB, 98 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_

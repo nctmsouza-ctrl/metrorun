@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=4; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=5; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/iconos/atleta.png",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
@@ -22,7 +22,7 @@ function vocInfo(id){
   return null;
 }
 /* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
-   [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo */
+   [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo · PU_BASE o más: puerta (puertas.js) */
 const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128};
 const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
@@ -37,7 +37,7 @@ function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});}
 function redComandoValido(c){
   return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<256&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&Math.abs(c[5])<=USE.length;
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<256&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 function redDestino(n){
@@ -50,7 +50,8 @@ function redDestino(n){
 function redPaso(j,c,dt){
   const s=j.st,b=c[3];
   j.cam.yaw=c[4];j.fp=!!(b&RED_BOT.fp);
-  if(c[5]){
+  if(c[5]>=PU_BASE){if(!puertaComando(s,c[5]))j.puMal=((c[5]-PU_BASE)>>2)+1;} // rechazada: se le recuerda cómo está
+  else if(c[5]){
     const u=USE[Math.abs(c[5])-1];
     const d=u&&Math.hypot(u.x-s.x,u.z-s.z)<u.r+1&&Math.abs(u.y-s.y)<(u.height||3)+0.1?redDestino(c[5]):null;
     if(d)ponerEn(s,d[0],d[1],d[2],d[3]);

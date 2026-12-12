@@ -14,7 +14,7 @@ function cliente(origin) {
   c.abierto = new Promise((r, x) => { ws.on('open', r); ws.on('error', x); });
   c.di = m => ws.send(JSON.stringify(m));
   c.espera = async t => { for (let i = 0; i < 1000; i++) { const k = c.msgs.findIndex(m => t.includes(m.t)); if (k >= 0) return c.msgs.splice(k, 1)[0]; await wait(10); } throw new Error('sin respuesta: ' + t); };
-  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 4, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
+  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 5, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
   // aprieta W durante "n" pasos, a "porEnvio" comandos por mensaje
   c.camina = async (n, porEnvio = 1, extra = {}) => { const t0 = performance.now(); let k = 0;
     while (k < n) { while (k < n && performance.now() - t0 >= k * 1000 / 60 / (extra.prisa || 1)) { const l = []; for (let i = 0; i < porEnvio; i++, k++) l.push([++c.seq, 0, 1, 0, 0, 0]); c.di({ t: 'c', c: l }); } await wait(4); } };
@@ -25,7 +25,7 @@ let huella;
   [PORT] = await puertosLibres(1, 8);
   const servidor = http.createServer(); await new Promise((r, x) => servidor.on('error', x).listen(PORT, r));
   const R = crearPartidas({ servidor, puerto: PORT, log: () => {}, enemigos: false });
-  huella = cargarMundo().evaluar(HUELLA);
+  const copia = cargarMundo(); huella = copia.evaluar(HUELLA);
   try {
     const a = cliente(), b = cliente();
     await b.abierto; const sinSala = await b.entra({ t: 'unirse' });
@@ -55,6 +55,20 @@ let huella;
     const lejos = await usar(); Object.assign(ja.st, { x: -81.5, y: 0.17, z: -238.6, vx: 0, vy: 0, vz: 0 });
     const cerca = await usar(); for (let i = 0; i < 40; i++) a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 0]] }); await wait(600);
     prueba('ascensor', lejos < 1 && cerca > 5 && Math.abs(a.e.y[1] - 6.1) < 0.2, { lejos, cerca, despues: a.e.y[1] });
+
+    // puertas: abre para todos, de lejos no se puede (y al que la pidió se le recuerda cómo está), y los golpes tienen cadencia
+    const L = copia.evaluar(`(() => { puertasNumerar(); const elegir = (traba, def, extra) => { for (const u of DUS) for (const b of u.blds) for (const o of b.op) if (esPuerta(o) && o.l === 0 && o.s === 'f') { const id = b.pu0 + b.op.filter(esPuerta).indexOf(o); if (PUE.traba[id] === traba && PUE.def[id] === def && Math.hypot(b.cx + 190, b.cz) < 200 && (!extra || extra(id))) return [id, u]; } };
+      return [[0, 0], [PC_.persiana, 0]].map(([t, d]) => { const [id, u] = elegir(t, d); stepDU(u, performance.now(), 1e9); const r = PUE.act.get(id); return [id, r.x, r.y, r.z, r.nx, r.nz]; }); })()`);
+    const sala = R.salas.get(da.codigo), poner = (j, [, x, y, z, nx, nz], d) => Object.assign(j.st, { x: x - nx * d, y: y + 0.02, z: z - nz * d, vx: 0, vy: 0, vz: 0 }), anota = {};
+    for (const [k, c] of [['a', a], ['b', b]]) { anota[k] = []; c.ws.on('message', d => { const m = JSON.parse(d); if (m.p) anota[k].push(...m.p); }); }
+    const jb = sala.jugadores[1], quieto = async (c, n, u = 0) => { c.di({ t: 'c', c: Array.from({ length: n }, (_, i) => [++c.seq, 0, 0, 0, 0, i ? 0 : u]) }); await wait(250); };
+    poner(ja, L[0], 1.2); poner(jb, L[0], 40); await wait(1500); const orden = 100000 + L[0][0] * 4;
+    await quieto(a, 2, orden + 1); const abiertaParaTodos = anota.a.join() === L[0][0] + ',3' && anota.b.join() === anota.a.join();
+    anota.a.length = anota.b.length = 0; await quieto(b, 2, orden); const rechazo2 = anota.b.join() === L[0][0] + ',3' && !anota.a.length;
+    const golpe = (c, arma, v, n) => c.di({ t: 'c', c: [[++c.seq, 0, 0, 0, 0, 0]], s: Array.from({ length: n }, () => [arma, v[4], 0, v[5], 1, 0]) });
+    poner(ja, L[1], 1.2); await wait(2000); golpe(a, 'tubo', L[1], 12); await wait(200); const vida = sala.mundo.puertas.vida.get(L[1][0]);
+    await wait(900); anota.b.length = 0; golpe(a, 'barra', L[1], 1); await wait(250); const levantada = anota.b.join() === L[1][0] + ',3';
+    prueba('puertas', abiertaParaTodos && rechazo2 && vida === 88 && levantada, { abiertaParaTodos, deLejosNo: rechazo2, trasDoceGolpesJuntos: vida, levantada });
 
     // sin noticias: el servidor le suelta las teclas y queda quieto
     await wait(2600); const q = Math.hypot(b.e.y[3], b.e.y[5]);

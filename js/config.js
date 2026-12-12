@@ -319,6 +319,24 @@ const CONFIG = {
     }
   },
 
+  /* ---- Puertas (js/mundo/puertas.js) ---- */
+  puertas: {
+    alcance: 1.9,        // m: desde dónde se usa con E
+    holgura: 0.06,       // m: con alguien más cerca que esto del umbral, no se cierra
+    // cómo amanecen (fracción de cada tipo; el azar es fijo, siempre las mismas casas)
+    inicio: { llave: 0.16, tablones: 0.06, casaAbierta: 0.35, danadaRota: 0.4, persiana: 0.16, localAbierto: 0.55, deptoAbierto: 0.35, interiorAbierta: 0.6 },
+    repuesto: 0.6,       // prob. de que el buzón de una casa con llave guarde la de repuesto
+    llaveRadio: 45,      // m: un zombi que muere a menos de esto de una casa con llave...
+    llaveProb: 0.3,      // ...la lleva encima con esta probabilidad (llave principal)
+    zombiCada: 1.1,      // s entre empujones de los zombis a la puerta que los frena
+    // cuánto quita cada golpe, de 100 que aguanta
+    dano: {
+      hoja:     { hacha: 50, almadena: 50, barra: 50, otros: 17, zombi: 7 },
+      tablones: { almadena: 100, hacha: 50, barra: 50, otros: 20 },
+      persiana: { barra: 100, almadena: 50, hacha: 25, otros: 12, zombi: 4 }
+    }
+  },
+
   /* ---- Mundo y gráficos ---- */
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)

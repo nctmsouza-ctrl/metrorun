@@ -32,6 +32,7 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - **Zonas:** `DIS` + `districtAt` (niebla/ambiente por barrio, `updZone`), `inSafe` (zona sin agresión).
 - **Mobs:** `CAMPS`/`addCamp`, `updCamps`, `spawnMob`, `updEnemy` (aggro, correa, regreso, respawn).
 - **Interiores:** `annex` (locales entrables), `room`, `buildTorre` (ascensor E/Q: `goFloor`), `USE` (interacción con E), `INTR` (sin lluvia adentro).
+- **Puertas:** `js/mundo/puertas.js` (número fijo por puerta, estado en `PUE.sala.est`, choque con `b.pu` en `qBoxes`, llaves, daño; también corre en el servidor) y `js/juego/puertas-vista.js` (modelos repetidos, animación, sonido, aviso de E).
 - **Personaje:** esqueleto de grupos `crearCuerpo` movido por código (`poseCharacter`, IK de pies `footIK`); la piel es una malla con pesos hecha en Blender (`pielGLB`, `modelos/p_<vocación>.glb`, `tools/blender/personajes.py`), con respaldo por código (`PR.VOC`, `?procedural`). Armas: `ARMAS3D` + `modelos/a_<id>.glb`.
 - Para depurar: `window.__cv` expone `st, cam, P, boxes, CAMPS, USE, ANX, FIRES, BEAMS, MR, renderer...`.
 

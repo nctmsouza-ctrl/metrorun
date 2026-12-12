@@ -31,15 +31,16 @@ AIN=null;
 const AQ_IN=40,AQ_OUT=62;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
 function duDist(u,x,z){return Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.z0-z,0,z-u.z1));}
 function* duGen(u){for(const b of u.blds){yield* detB(b);yield;}}
-function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.gen=duGen(u);}
-  AS=u.S;ACOL=u.cols;ALIT=u.lights;ACELL=-1;ACH="";let done=false;
+function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];u.gen=duGen(u);}
+  AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";let done=false;
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
-  AS=null;ACOL=null;ALIT=null;if(!done)return false;
+  AS=null;ACOL=null;ALIT=null;PUACUM=null;if(!done)return false;
   u.meshes=aflush(u.S,false);
   u.S=null;
   u.gen=null;
   for(const c of u.cols)gridAdd(c);
   for(const L of u.lights)LS.push(L);
+  puertasArmar(u);
   u.st=2;
   setHid();
   return true;
@@ -48,6 +49,7 @@ function freeDU(u){for(const m of u.meshes||[]){scene.remove(m);
 m.geometry.dispose();
 }u.meshes=null;
 for(const c of u.cols||[])gridDel(c);
+  puertasSoltar(u);
   if(u.lights&&u.lights.length){
     const S=new Set(u.lights);
     for(let i=LS.length-1;i>=0;i--)if(S.has(LS[i]))LS.splice(i,1);
@@ -208,19 +210,9 @@ function winAsm(b,o,R){const s=o.s,a0=o.a0,a1=o.a1,Y0=o.Y0,Y1=o.Y1,fw=0.045,d0=0
   -0.05],[a0-0.06,Y1+0.04,-0.05]],C3(o.rjc||0x24262a));
     for(const a of [a0-0.06,a1+0.06])sbx("met",b,s,a-0.015,a+0.015,Y0-0.04,Y1+0.04,-0.065,-0.035,C3(o.rjc||0x24262a));}}
 function doorAsm(b,o,R){const s=o.s,a0=o.a0,a1=o.a1,Y0=o.Y0,Y1=o.Y1,fw=0.06,fc=C3(o.t==="d2"?0x3a3e44:0xe8e4dc);
-  sbx("wood",b,s,a0,a0+fw,Y0,Y1,0.04,0.14,fc);sbx("wood",b,s,a1-fw,a1,Y0,Y1,0.04,0.14,fc);sbx("wood",b,s,a0,a1,Y1-fw,Y1,0.04,0.14,fc);
-  const leaves=o.t==="d2"?2:1,lw=(a1-a0-2*fw)/leaves,h=Y1-Y0-fw-0.01;
-  for(let i=0;i<leaves;i++){const hg=i?a1-fw:a0+fw,sg=i?-1:1,ang=(o.open!=null?o.open:1.35)*(0.85+R()*0.15),dh=0.15;
-    const H=asp(b,s,hg,0,dh),E=asp(b,s,hg+sg*Math.cos(ang)*lw,0,dh+Math.sin(ang)*lw),cu=(H[0]+E[0])/2,
-    cv=(H[2]+E[2])/2,an=Math.atan2(E[2]-H[2],E[0]-H[0]);
-    if(o.t==="d2"){
-      lrb("met",cu,Y0+0.01,cv,lw,h,0.05,an,C3(0x2a2e34));
-      const g=asp(b,s,hg+sg*Math.cos(ang)*lw*0.5,0,dh+Math.sin(ang)*lw*0.5);
-      lrb("glass",g[0],Y0+0.12,g[2],lw-0.16,h-0.24,0.06,an,AWHT);
-    }
-    else{
-      lrb("wood",cu,Y0+0.01,cv,lw,h,0.045,an,C3(o.dc||0x6a4630));
-      const hn=asp(b,s,hg+sg*Math.cos(ang)*(lw-0.08),0,dh+Math.sin(ang)*(lw-0.08));
-      lrb("met",hn[0],Y0+1.0,hn[2],0.03,0.03,0.16,an,C3(0xb8b0a0));
-    }
-    }}
+  const mk=o.t==="d2"?"met":"lac"; // marco: aluminio o madera pintada
+  sbx(mk,b,s,a0,a0+fw,Y0,Y1,0.04,0.14,fc);sbx(mk,b,s,a1-fw,a1,Y0,Y1,0.04,0.14,fc);sbx(mk,b,s,a0,a1,Y1-fw,Y1,0.04,0.14,fc);
+  // la hoja es aparte (puertas.js): se abre, se cierra y se rompe. El ángulo sale del azar del edificio: gastarlo igual no mueve lo demás
+  const leaves=o.t==="d2"?2:1,ang=[];
+  for(let i=0;i<leaves;i++)ang.push(1.35+R()*0.15);
+  puertaExterior(b,o,fw,(a1-a0-2*fw)/leaves,ang);}

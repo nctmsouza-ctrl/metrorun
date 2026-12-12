@@ -33,7 +33,7 @@ function qBoxesSurface(x0,x1,z0,z1,out){
   for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){
     const a=GRID.get((ix+2000)*4096+(iz+2000));
     if(!a)continue;
-    for(const b of a)if(b._q!==qStamp){b._q=qStamp;buf.push(b);}
+    for(const b of a)if(b._q!==qStamp){b._q=qStamp;if(b.pu&&puertaPasa(b.pu))continue;buf.push(b);} // b.pu: puerta (puertas.js); abierta no choca
   }
   return buf;
 }

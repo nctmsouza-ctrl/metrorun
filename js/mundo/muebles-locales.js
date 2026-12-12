@@ -204,15 +204,6 @@ function fSocket(y,sw){
   if(sw)pb("plas",0.022,y+0.03,0.01,0.063,y+0.09,0.018,C3(0xe6e6e2));
   else pb("dark",0.024,y+0.033,0.011,0.061,y+0.052,0.0135,C3(0x3a3a3a));
 }
-function fDoor(lw,hh,dc,ent){const k=ent?"wood":"lac",pc=cmul(dc,ent?0.9:1.03),HC=C3(0xc8c4bc);
-pb(k,0,0.01,-0.02,lw,hh,0.02,dc);
-  for(const sz of [-1,1]){for(const [y0,y1] of [[0.14,hh*0.45],[hh*0.45+0.12,hh-0.14]])
-    pb(k,0.1,y0,sz>0?0.018:-0.026,lw-0.1,y1,sz>0?0.026:-0.018,pc);
-    const z=sz*0.02;
-    pb("cromo",lw-0.1,0.94,sz>0?z:z-0.008,lw-0.04,1.06,sz>0?z+0.008:z,HC);
-    pb("cromo",lw-0.2,0.985,sz>0?z+0.045:z-0.06,lw-0.06,1.01,sz>0?z+0.06:z-0.045,HC);
-    }
-  for(const y of [0.25,hh-0.3])pb("cromo",-0.012,y,-0.015,0.01,y+0.1,0.015,C3(0xa8a49a));}
 function fDrape(w,h,col,y0){
   y0=y0||0;
   const nu=Math.max(8,Math.ceil(w*16));

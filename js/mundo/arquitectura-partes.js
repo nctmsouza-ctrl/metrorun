@@ -2,10 +2,11 @@
 "use strict";
 /* ---- partes fijas (iguales de cerca y de lejos): techo, cornisas, pilastras, alero de puerta ---- */
 function staticParts(b,R){if(b.roof.t==="gable")roofGable(b);else roofFlat(b,R);
-  for(const o of b.op)if(o.cano){const s=o.s,ac=(o.a0+o.a1)/2,y=o.Y1+0.22;sbx("conc",b,s,ac-0.8,ac+0.8,y,y+0.09,-0.85,0,C3(0xb8b4ac));
-    sbx("met",b,s,ac+0.75,ac+0.9,y-0.65,y-0.42,-0.1,0,C3(0x2a2a2c));
-    sbx(o.lit?"lamp":"dark",b,s,ac+0.77,ac+0.88,y-0.6,y-0.45,-0.13,-0.1,o.lit?C3(0xffd8a0):C3(0x333333));
-    if(o.lit)alit(0xffc890,...(()=>{const p=asp(b,s,ac+0.82,y-0.6,-0.5);return [p[0],p[1],p[2]];})(),0.5);
+  for(const o of b.op)if(o.cano){const s=o.s,ac=(o.a0+o.a1)/2,y=o.Y1+0.22,fx=Math.max(0.75,(o.a1-o.a0)/2+0.1),al=fx+0.05; // fx: el farol va al lado del vano, no encima
+    sbx("conc",b,s,ac-al,ac+al,y,y+0.09,-0.85,0,C3(0xb8b4ac));
+    sbx("met",b,s,ac+fx,ac+fx+0.15,y-0.65,y-0.42,-0.1,0,C3(0x2a2a2c));
+    sbx(o.lit?"lamp":"dark",b,s,ac+fx+0.02,ac+fx+0.13,y-0.6,y-0.45,-0.13,-0.1,o.lit?C3(0xffd8a0):C3(0x333333));
+    if(o.lit)alit(0xffc890,...(()=>{const p=asp(b,s,ac+fx+0.07,y-0.6,-0.5);return [p[0],p[1],p[2]];})(),0.5);
     if(o.Y0<0.3){
       sbx("conc",b,s,ac-0.75,ac+0.75,0,o.Y0,-0.6,0,C3(0x9a968e));
       const p=asp(b,s,ac-0.75,0,-0.6),q=asp(b,s,ac+0.75,o.Y0,0);

@@ -102,7 +102,7 @@ function flight(b,f){const col=C3(f.col||0xb4b0a8),TC=C3(0x8a6444);
   }
   }
 function plate(p){alb("conc",p.u0,p.y-0.2,p.v0,p.u1,p.y,p.v1,C3(p.col||0xb0aca4));acol(p.u0,p.y-0.2,p.v0,p.u1,p.y,p.v1);}
-function partitions(b,li,R){const lv=b.lv[li],y0=lv.y,y1=lv.y+lv.ch,h=0.05,TR=C3(0xf0ece4);ACM=[0.85,0.85,0.85];AIN=null;
+function partitions(b,li,R){let nPu=0;const lv=b.lv[li],y0=lv.y,y1=lv.y+lv.ch,h=0.05,TR=C3(0xf0ece4);ACM=[0.85,0.85,0.85];AIN=null;
   for(const p of lv.parts){const LL=p.o==="u"?b.W:b.D,a0=p.a0<0.01?b.tk:p.a0,a1=p.a1>LL-0.01?LL-b.tk:p.a1,
   PP=(a,y,x)=>p.o==="u"?[a,y,p.at+x]:[p.at+x,y,a];
     const PB=(c0,c1,ya,yb)=>{
@@ -125,13 +125,9 @@ function partitions(b,li,R){const lv=b.lv[li],y0=lv.y,y1=lv.y+lv.ch,h=0.05,TR=C3
         BX("wood",d1,d1+0.07,y0,dh+0.07,x0,x1,TR);
         BX("wood",d0-0.07,d1+0.07,dh,dh+0.07,x0,x1,TR);
       }
-      if(!d.arch){const lw=d.w-0.06,ang=(d.ent?1.2:1.45)+R()*0.25,H=PP(d0+0.03,0,h+0.03),E=PP(d0+0.03+Math.cos(ang)*lw,
-      0,h+0.03+Math.sin(ang)*lw);
-        const an=Math.atan2(E[2]-H[2],E[0]-H[0]),dc=d.ent?C3(0x6a4630):C3(pk2(R,[0xf2eee6,
+      if(!d.arch){const ang=Math.min(1.53,(d.ent?1.3:1.45)+R()*0.25),dc=d.ent?C3(0x6a4630):C3(pk2(R,[0xf2eee6,
         0xe8e2d6,0xd8c0a0]));
-        PF={ou:H[0],ov:H[2],k:-1,a:an};
-        PY=y0;
-        fDoor(lw,dh-y0-0.02,dc,d.ent);
+        puertaInterior(b,li,nPu++,PP,y0,d,ang,dc); // la hoja se mueve: puertas.js
         }
       if(d1+0.36<a1&&!D.some(q=>q!==d&&q.c-q.w/2<d1+0.4&&q.c+q.w/2>d1))for(const sg of [R()<0.5?-1:1]){
         const P=PP(d1+0.2,0,sg*h);
