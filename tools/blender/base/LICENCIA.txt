@@ -1,0 +1,20 @@
+humano.npz — derivado de la malla base humana de MakeHuman (hm08)
+
+Origen (descargado el 2026-12-12, solo datos, leídos como texto):
+  https://github.com/makehumancommunity/mpfb2  ·  src/mpfb/data/3dobjs/base.obj
+  https://github.com/makehumancommunity/makehuman  ·  makehuman/data/targets/macrodetails/caucasian-female-young.target
+  https://github.com/makehumancommunity/makehuman  ·  makehuman/data/targets/macrodetails/caucasian-male-young.target
+
+Licencia: CC0 1.0 Universal (dominio público).
+  - La cabecera de base.obj y de cada .target dice: "This asset was explicitly released as CC0 in september 2020."
+    Copyright (C) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier (targets: original (C) 2014 Manuel Bastioni).
+  - LICENSE.md de ambos repositorios, sección C ("The license for the bundled assets"): la malla base, los targets y demás
+    recursos "have been released under CC0 1.0 Universal"; texto completo en LICENSE.ASSETS.md:
+    https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.ASSETS.md
+  - El código de MakeHuman/MPFB2 (AGPL/GPL) NO se usa ni se incluye aquí: solo estos datos.
+
+Qué contiene humano.npz (lo arma construir_base.py):
+  - caras: la piel del cuerpo (grupo 'body' de base.obj; sin 'helper-*' ni 'joint-*'), 13.380 vértices.
+  - v_f / v_m: los vértices con el target femenino / masculino aplicado, en metros, Z arriba, Y al frente.
+  - juntas, j_f / j_m: nombre y centro de cada articulación ('joint-*') de la malla base.
+Lo usa tools/blender/base_humana.py (cabeza real de los personajes y molde del cuerpo).

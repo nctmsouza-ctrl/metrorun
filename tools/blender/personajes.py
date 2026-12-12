@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh
 from mathutils import Vector, Euler, noise
 import personaje_lib as L
+import base_humana as BH
 import gafas as GAF, mascaras as MASC   # accesorios de la cara (v8): gafas y máscaras por vocación
 from personaje_lib import F, blando, duro, banda, parche, arbol, pliegues, ss, mezcla, hexc, AX, LX, r_fijo, r_torso, r_piernas, r_bota, r_brazo, r_abrigo, r_poncho
 
@@ -133,26 +134,14 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
     """cabeza estilizada: cráneo redondo, mejillas llenas, nariz corta y ancha, cuello grueso. Los ojos NO son esferas con blanco (se veían de muñeco):
     van pintados en la textura sobre un párpado apenas abultado: almendra oscura, párpado de arriba grueso, sin blanco a la vista."""
     labios = labios or mezcla(piel, "#8a3a34", 0.5 if fem else 0.3)
-    f = F(20)
-    f.esf((0, -0.006, 1.492), (0.081, 0.095, 0.1)).esf((0, 0.032, 1.456), (0.068, 0.064, 0.062))            # cráneo y cara media
-    f.esf((0, 0.03, 1.414), (0.058 if fem else 0.063, 0.062, 0.054)).esf((0, 0.064, 1.386), (0.027 if fem else 0.033, 0.023, 0.021))   # mandíbula y mentón
-    for s in (-1, 1):
-        f.cap((s * 0.062, 0.0, 1.428), (s * 0.025, 0.062, 1.384), 0.021, 0.017)                              # línea de la mandíbula
-        f.esf((s * 0.044, 0.056, 1.446), (0.028, 0.024, 0.024))                                               # mejilla llena (antes: pómulo afilado)
-        f.esf((s * 0.034, 0.0815, 1.5005 - ceno * 0.003), (0.032, 0.0135, 0.0105), Euler((0, s * (0.1 + ceno * 0.22), 0)))   # arco de la ceja
-        f.esf((s * 0.034, 0.0705, 1.4735), (0.0185, 0.0125, 0.0105))                                          # párpado: bulto apenas marcado donde va el ojo pintado
-        f.esf((s * 0.0135, 0.0925, 1.4405), (0.0098, 0.0095, 0.008))                                          # aleta de la nariz
-        f.esf((s * 0.0835, -0.006, 1.464), (0.0075, 0.019, 0.03), Euler((0, 0, -s * 0.4))).esf((s * 0.0815, -0.001, 1.44), (0.007, 0.0095, 0.012))   # oreja y lóbulo
-    f.cap((0, 0.086, 1.492), (0, 0.096, 1.455), 0.0125, 0.014).esf((0, 0.0985, 1.447), (0.0145, 0.012, 0.012))   # nariz corta: puente ancho y punta redonda
-    f.esf((0, 0.0875, 1.4115), (0.023, 0.0115, 0.0072)).esf((0, 0.0865, 1.4005), (0.0195, 0.0115, 0.008))    # labios
-    f.cap((0, -0.016, 1.25), (0, -0.006, 1.405), 0.058, 0.053)                                               # cuello grueso
-    sombra = mezcla(piel, "#2a1410", 0.55); ir = hexc(iris)
+    # v8: la forma sale de una cabeza humana real (malla base de MakeHuman, CC0; base_humana.py), calzada a las medidas de modelado de siempre
+    f = BH.cabeza_bm(fem)
+    sombra = mezcla(piel, "#2a1410", 0.55); ir = hexc(iris); zb = 1.412 if fem else 1.418   # altura de la boca en la malla real
     def tez(p, n):
         c = hexc(piel)
         if p.y > 0.03:
-            d = (p.x / 0.024) ** 2 + ((p.z - 1.406) / 0.0115) ** 2
-            if p.y > 0.07 and d < 1: c = mezcla(c, labios, 0.85 * ss(1, 0.55, d))
-            if p.y > 0.075 and abs(p.z - 1.4062) < 0.0011 and abs(p.x) < 0.019: c = mezcla(c, "#2a1210", 0.45)   # comisura
+            d = (p.x / 0.025) ** 2 + ((p.z - zb) / 0.0105) ** 2
+            if p.y > 0.066 and d < 1: c = mezcla(c, labios, 0.6 * ss(1, 0.35, d))                          # labios: tinte suave sobre los labios reales de la malla
             for s in (-1, 1):
                 dd = math.hypot((p.x - s * 0.046) / 0.034, (p.z - 1.438) / 0.028)
                 if dd < 1: c = mezcla(c, "#b8483a", 0.16 * (1 - dd) ** 1.5)                                  # color en las mejillas
@@ -182,7 +171,7 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
                         elif r < 1: c = mezcla(ir, "#000000", 0.45 + 0.25 * r)
                         else: c = mezcla(mezcla("#8f867d", sombra, 0.45), "#1a0e0c", 0.5 * ss(0.0, 0.004, dz))   # casi nada de blanco, y en sombra
                     elif e < 1.5 and dz < 0: c = mezcla(c, "#3a2024", 0.4 * ss(1.5, 1.0, e))                # borde de abajo y ojera corta
-        if abs(p.x) > 0.072 and p.z > 1.43: c = mezcla(c, "#b5503e", 0.2)                                     # orejas
+        if abs(p.x) > 0.0805 and 1.425 < p.z < 1.505 and p.y < 0.01: c = mezcla(c, "#b5503e", 0.2 * ss(0.0805, 0.085, abs(p.x)))   # orejas
         c = mezcla(c, sombra, 0.14 * ss(1.4, 1.36, p.z))                                                     # bajo la mandíbula
         if barba and p.z < 1.44 and p.y > -0.01 and p.z > 1.36:
             c = mezcla(c, cejas, barba * (0.55 + 0.45 * noise.noise(p * 420)) * ss(1.445, 1.42, p.z) * ss(-0.01, 0.03, p.y))
@@ -190,7 +179,7 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
             t = corte(p)
             if t > 0: c = mezcla(c, pelo or cejas, t * (0.7 + 0.3 * noise.noise(p * 500)))
         return c
-    blando("cabeza", f, tez, r_torso, tris=1700, voxel=0.003, suav=5, prio=3.0 if ojos else 2.0)
+    blando("cabeza", f, tez, r_torso, tris=2100, voxel=0.0026, suav=2, prio=3.0 if ojos else 2.0)
     if pelo: melena(pelo, **(melena_kw or {}))
 
 
@@ -337,6 +326,9 @@ def manos(color, puno=None, mat=None, unas=None):
         blando("mano" + n, f, col, r_brazo, tris=900, voxel=0.0021, suav=2, mat=mat, prio=1.8)
 
 
+BRAZO_REAL = None   # True/False (femenino/masculino): mangas() usa el brazo de la malla humana real en vez del armado por fórmulas
+
+
 def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, sem=0.0, plg=None, puno=0.0, mat=None, musculo=1.0, muneca=0.8, costura=True):
     for n, s in LADOS:
         f = F(); x = s * AX
@@ -348,6 +340,7 @@ def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, se
         f.esf((s * 0.207, -0.02, 1.085), (r[0] * 0.66, r[0] * 0.62, 0.07 * musculo))                         # tríceps
         f.esf((x + s * 0.008, 0.008, 0.905), (r[1] * 0.72, r[1] * 0.78, 0.058))                              # vientre del antebrazo
         f.esf((x, -0.024, 0.958), r[1] * 0.6)                                                                # punta del codo
+        if BRAZO_REAL is not None: f = F(); f.bm.free(); f.bm = BH.brazo_bm(BRAZO_REAL, s)                # brazo desnudo: el de la malla humana real (base_humana.py)
         if puno: f.toro((x, 0.008, 0.758), r[2] * muneca + 0.004, puno, n=18, m=6)
         if puno and costura: f.toro((s * 0.176, 0, 1.2), hombro * 1.0, 0.005, RY(s * 1.35), n=18, m=5)   # costura del hombro
         codo = lambda p: 0.5 + 0.9 * math.exp(-((p.z - 0.95) / 0.07) ** 2) + 0.7 * math.exp(-((p.z - 0.78) / 0.05) ** 2)
@@ -637,6 +630,7 @@ def veterinario():
 
 def atleta():
     O, O2, D = "#ee7422", "#c4571c", "#2a2e33"; PIEL = "#c98f6b"
+    global BRAZO_REAL; BRAZO_REAL = True   # brazos al aire: anatomía real
     cabeza(PIEL, "#2b1d16", ojos=False, fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
     GAF.gafas("atleta")
     duro("cintillo", F().toro((0, -0.026, 1.54), 0.089, 0.0048, RX(0.14), (1, 1.13, 3.2), n=26, m=5), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
@@ -657,6 +651,7 @@ def atleta():
         if p.x < 0: return (*hexc("#d8d4c8" if (int((p.z + p.y * 0.3) * 90) % 2) else "#c4bfb2"), "tela") if p.z < 0.815 else (*hexc(PIEL), "piel")   # venda
         return (*hexc(PIEL), "piel") if p.z > 0.975 else (raya(D, p.z - 0.972, 0.003, hilo=False) if p.z > 0.96 else (O if abs(p.z - 0.9) < 0.006 else D))
     mangas(cbr, r=(0.044, 0.04, 0.035), hombro=0.05, amp=0.002, tris=760)
+    BRAZO_REAL = None
     tt = arbol([ch]); tm = arbol(partes("manga")); tp = arbol([pan])
     franja(tp, O, 0.41, 0.74, ancho=0.05); tobilleras(tp, 0.21); cintas(tm, [0.79])
     f = F(10)
