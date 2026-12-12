@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/inicio-escena.js — la escena 3D de la pantalla de inicio: la cuadrilla (las seis vocaciones y el perro) al pie de la
+/* Metrorunners · js/juego/inicio-escena.js — la escena 3D de la pantalla de inicio: la cuadrilla (las seis vocaciones y el perro) al pie de la
    escalera de la estación PM-01, a contraluz del aire contaminado de la superficie. En la portada la cámara los mira a todos; al elegir
    vocación se acerca a la elegida, que da un paso al frente bajo un foco y gira para verse entera (se puede arrastrar).
    Usa su propio lienzo (#vista) y su propio contexto 3D, que se apaga al empezar a jugar. Si el contexto no se puede crear, el menú funciona igual, sin escena.

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/camara.js — animación del jugador, cámara y efectos de ambiente.
+/* Metrorunners · js/core/camara.js — animación del jugador, cámara y efectos de ambiente.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Animación y cámara ================= */

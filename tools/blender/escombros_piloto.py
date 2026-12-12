@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/escombros_piloto.py
+# Metrorunners · tools/blender/escombros_piloto.py
 # Piloto: fabrica un montón de escombros con Blender (sin abrir la interfaz) y lo exporta a .glb.
 # Uso (desde la raíz del repo):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/escombros_piloto.py -- <salida.glb> [vista.png] [semilla]

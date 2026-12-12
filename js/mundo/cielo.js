@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/cielo.js — cúpula de cielo nocturno procedural de Santiago / Maipú.
+/* Metrorunners · js/mundo/cielo.js — cúpula de cielo nocturno procedural de Santiago / Maipú.
    Radio ajustado dentro de camera.far (720 < 900 m) con renderOrder -1000 y depthWrite false,
    acople exacto al color de niebla en el horizonte, nubes en dos capas con resplandor urbano,
    luna con detalle y halo alineada con la luz direccional, estrellas circulares y silueta sutil de la Cordillera al oriente (+X). */

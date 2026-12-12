@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/ciclo-aire.js — la salida a la superficie: barra de aire, radio, baliza, desmayo y mochila perdida (Fase C.2 y C.4).
+/* Metrorunners · js/juego/ciclo-aire.js — la salida a la superficie: barra de aire, radio, baliza, desmayo y mochila perdida (Fase C.2 y C.4).
    Las cuentas están en aire.js; aquí se juntan con la mochila, el HUD, el sonido y la partida guardada.
    Solo corre jugando solo: en red lo llevará el servidor (ROADMAP, "Etapas de red").
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

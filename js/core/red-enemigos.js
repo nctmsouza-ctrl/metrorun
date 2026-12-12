@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/red-enemigos.js — los enemigos en la partida en red (etapa 2).
+/* Metrorunners · js/core/red-enemigos.js — los enemigos en la partida en red (etapa 2).
    Manda el servidor (sim/partidas.js): hace aparecer, piensa y mata a los enemigos con las mismas reglas de combate.js. Cada sala guarda
    los suyos en un "mundo" y los pone en las listas globales mientras los simula (redEnMundo). A cada jugador le llegan solo los cercanos
    y solo lo que cambió. El navegador los dibuja un poco atrasados (updZombisRed); cuando un tiro da en uno, avisa (redGolpe) y el

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/postproceso.js — bloom de neón, grading, viñeta y grano.
+/* Metrorunners · js/core/postproceso.js — bloom de neón, grading, viñeta y grano.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ===== Post-proceso: bloom de neón, grading, viñeta y grano ===== */

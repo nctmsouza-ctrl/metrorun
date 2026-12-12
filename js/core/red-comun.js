@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/red-comun.js — lo que comparten el servidor de la partida y el navegador: vocaciones, formato de los mensajes
+/* Metrorunners · js/core/red-comun.js — lo que comparten el servidor de la partida y el navegador: vocaciones, formato de los mensajes
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";

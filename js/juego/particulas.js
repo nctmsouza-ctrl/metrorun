@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/particulas.js — partículas (InstancedMesh).
+/* Metrorunners · js/juego/particulas.js — partículas (InstancedMesh).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Partículas ================= */

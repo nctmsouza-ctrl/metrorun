@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/zombis-abom.js — diseño de las 8 abominaciones (jefes deformes).
+/* Metrorunners · js/juego/zombis-abom.js — diseño de las 8 abominaciones (jefes deformes).
    Script clásico: continuación de js/juego/zombis.js. */
 "use strict";
 (function () {

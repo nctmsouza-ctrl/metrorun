@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/arranque.js — utilidades base ($, aleatorio, clamp) y ajustes de movimiento (P).
+/* Metrorunners · js/core/arranque.js — utilidades base ($, aleatorio, clamp) y ajustes de movimiento (P).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const $=id=>document.getElementById(id);

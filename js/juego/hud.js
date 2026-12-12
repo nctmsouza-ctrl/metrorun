@@ -1,8 +1,7 @@
-/* Cyber-Vet · js/juego/hud.js — HUD, minimapa, mapa grande (M), panel de ajustes y profesión.
+/* Metrorunners · js/juego/hud.js — HUD, minimapa, mapa grande (M), panel de ajustes y profesión.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= HUD ================= */
-const elSpd=$("spd"),elSt=$("st");
 const skEl=SK.map((S,i)=>{
   const d=document.createElement("div");
   d.className="sk i"+i+(i===3?" s4":"");
@@ -275,7 +274,6 @@ addEventListener("keydown",e=>{
   }
 });
 let bmT=0;
-let hudT=0;
 /* HUD que no estorba: ayuda de controles los primeros segundos (y con F1), modo calma cuando no hay pelea */
 let helpEnd=0,helpOn=false,calmT=0;const stageEl=$("stage");
 addEventListener("keydown",e=>{

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/aire.js — reglas del filtro de aire, del peso de la mochila y de caer sin aire (Fase C.2 y C.4).
+/* Metrorunners · js/juego/aire.js — reglas del filtro de aire, del peso de la mochila y de caer sin aire (Fase C.2 y C.4).
    Aquí solo hay datos puros y cuentas: nada de pantalla, sonido, mochila ni partida guardada. Se carga también en Node
    (sim/cargar-mundo.js) para que el servidor de la partida use exactamente las mismas reglas. Lo que se ve está en ciclo-aire.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

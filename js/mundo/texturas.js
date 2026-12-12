@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/texturas.js — texturas procedurales de calle, asfalto y ventanas.
+/* Metrorunners · js/mundo/texturas.js — texturas procedurales de calle, asfalto y ventanas.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Texturas ================= */
@@ -322,38 +322,5 @@ if(_isHttp){const im=new Image();im.onload=()=>{const t=smoothT(new THREE.Textur
   }
   };
  im.onerror=()=>{};im.src="img/tex/ventanas.jpg";}
-const WINC=["#d8b474","#c8a05c","#e2cfa0","#b8c6cc","#b4844a","#c8b892"];
-function winPair(){const w=64,h=128,a=mkCanvas(w,h),b=mkCanvas(w,h),x=a.getContext("2d"),y=b.getContext("2d");
-  x.fillStyle="#242c34";
-  x.fillRect(0,0,w,h);
-  for(let j=0;j<h;j+=16){x.fillStyle="#181e24";
-  x.fillRect(0,j,w,2);
-  }x.fillStyle="#181e24";
-  for(let i=0;i<w;i+=16)x.fillRect(i,0,2,h);
-  y.fillStyle="#000";y.fillRect(0,0,w,h);
-  for(let r=0;r<8;r++)for(let c=0;c<4;c++){const px=c*16+4,py=r*16+4;const lit=rng()<0.16;
-    if(lit){
-      const col=WINC[(rng()*WINC.length)|0];
-      x.fillStyle=col;
-      x.fillRect(px,py,8,8);
-      y.fillStyle=col;
-      y.fillRect(px,py,8,8);
-    }else{x.fillStyle="#12161c";
-    x.fillRect(px,py,8,8);
-    }}
-  return {map:nearest(repeat(new THREE.CanvasTexture(a))),em:nearest(repeat(new THREE.CanvasTexture(b)))};}
-const bTex=[winPair(),winPair(),winPair(),winPair()];
-function neonSign(lines,col,w,h){const cw=256,ch=Math.max(32,Math.round(256*h/w)),c=mkCanvas(cw,ch),x=c.getContext("2d");
-  x.fillStyle="#0a0618";x.fillRect(0,0,cw,ch);x.strokeStyle=col;x.lineWidth=4;x.strokeRect(4,4,cw-8,ch-8);
-  x.fillStyle=col;x.textAlign="center";x.textBaseline="middle";const n=lines.length;
-  for(let i=0;i<n;i++){
-    const fs=Math.floor(ch/(n+0.9)*(n>1?(i?0.85:1):0.8));
-    x.font="bold "+fs+"px monospace";
-    x.fillText(lines[i],cw/2,ch*(i+1)/(n+1)+2);
-  }
-  const t=nearest(new THREE.CanvasTexture(c));
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,fog:false}));
-  return m;
-  }
 const matCache={};function lam(c){return matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));}
 

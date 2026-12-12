@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/arquitectura-partes.js — continuación de arquitectura.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/arquitectura-partes.js — continuación de arquitectura.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- partes fijas (iguales de cerca y de lejos): techo, cornisas, pilastras, alero de puerta ---- */
 function staticParts(b,R){if(b.roof.t==="gable")roofGable(b);else roofFlat(b,R);

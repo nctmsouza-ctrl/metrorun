@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/maipu.js — mapa de Maipú: calles, Plaza de Maipú, barrio cívico, Templo Votivo y ensamblado del mundo.
+/* Metrorunners · js/mundo/maipu.js — mapa de Maipú: calles, Plaza de Maipú, barrio cívico, Templo Votivo y ensamblado del mundo.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= MAIPÚ · mapa a escala (1 px de la referencia = 1,4 m; origen = cruce Pajaritos × 5 de Abril) ================= */
@@ -338,24 +338,6 @@ function house(x,z,w,d,face,hot){const dest=rng()<0.24;
     strip(x+fx,h-0.6,z+fz,face==="n"||face==="s"?w*0.6:0.1,0.18,face==="e"||face==="w"?d*0.6:0.1,c);
   }
   }
-function slabBlock(x,z,w,d,h,hot){const dest=rng()<0.22,sty=pk(["p0","p1","g1","s1","p0","h0"]);
-  if(dest){const h1=h*rn(0.45,0.75);
-  stack(x,0,z,w,h1,d,"w|"+sty,CHARK,[4,3]);
-  for(let i=0;i<4;i++){
-    const ww=w*rn(0.15,0.4);
-    box(x+rn(-w/2+ww/2,w/2-ww/2),h1,z,ww,rn(1,5),d*rn(0.6,1),"w|"+sty,CHARK,false,[4,3]);
-  }
-    rubble(x,z+(rng()<0.5?-1:1)*(d/2+3),6,10);if(hot&&nFire<70&&rng()<0.4){nFire++;fire(x+rn(-w/3,w/3),h1,z,1.6,true);}}
-  else{h=Math.round(h/3)*3+0.15;stack(x,0,z,w,h,d,"w|"+sty,roofKey(0x16141e),[4,3]);
-    for(const sg of [-1,1]){const ax=w>=d;
-    const ex=ax?x:x+sg*(w/2+0.05),ez=ax?z+sg*(d/2+0.05):z;
-    flat(ex,0.15,ez,ax?2.6:0.1,2.6,ax?0.1:2.6,"e|"+hx(0x3a2c1a));
-      rbox(ax?x:x+sg*(w/2+0.9),2.9,ax?z+sg*(d/2+0.9):z,ax?3.6:1.8,0.25,ax?1.8:3.6,0,roofKey(0x3a3c44),
-      roofKey(0x4a4c54),false);
-      glowAt(0xffc880,ax?x:x+sg*(w/2+0.6),2.4,ax?z+sg*(d/2+0.6):z,3,2,0.35);
-      }if(rng()<0.6)box(x+rn(-w/3,w/3),h,z,2.4,2,2.4,roofKey(0x4a4c58),roofKey(0x5a5c68),false);
-    if(rng()<0.5)strip(x+rn(-w/3,w/3),h,z,0.15,rn(4,8),0.15,0x777788);if(rng()<0.3)blinker(x,h+2,z,0xff2030,1.4);}
-  mmAdd(x,z,w,d);}
 /* ---- recinto simple con puerta (búnker, base) ---- */
 function room(cx,cz,W,D,H,face,wallK,o){o=o||{};const tk=0.5,DW=o.dw||3.6,DH=o.dh||3.2,k=wallK||roofKey(0x3a3c44);
   const seg=(x,z,w,d,y,h)=>{box(x,y,z,w,h,d,k,k,false);addBox(x,y,z,w,h,d,"b");};

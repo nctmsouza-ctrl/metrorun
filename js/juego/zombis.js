@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/zombis.js — constantes, helpers y diseño de zombis comunes.
+/* Metrorunners · js/juego/zombis.js — constantes, helpers y diseño de zombis comunes.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const _Z = (function () {

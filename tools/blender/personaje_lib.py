@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/personaje_lib.py — taller de personajes orgánicos hechos por script en Blender (sin abrir la interfaz).
+# Metrorunners · tools/blender/personaje_lib.py — taller de personajes orgánicos hechos por script en Blender (sin abrir la interfaz).
 # Lo usa personajes.py. Idea: cada prenda se arma con formas simples, se FUNDE (remallado por vóxel + suavizado), se le
 # marcan pliegues, se reduce a pocos triángulos y se pinta por vértice con oclusión y desgaste calculados aquí.
 # El resultado es UNA malla con pesos para el esqueleto del juego (los mismos huesos de crearCuerpo, js/juego/personajes.js),
@@ -504,10 +504,10 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
         for i, b in enumerate(bin2):
             vistas.append({"buffer": 0, "byteOffset": off, "byteLength": len(b), "target": 34963 if i == 3 else 34962}); off += len(b)
         acc = acc[:3] + [dict(acc[5], bufferView=3)]; bufs = bin2
-        gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "objeto", "mesh": 0}],
+        gltf = {"asset": {"version": "2.0", "generator": "metrorunners tools/blender"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "objeto", "mesh": 0}],
                 "meshes": [{"name": "objeto", "extras": extras or {}, "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3}]}],
                 "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
-    else: gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender/personaje_lib.py"}, "scene": 0,
+    else: gltf = {"asset": {"version": "2.0", "generator": "metrorunners tools/blender/personaje_lib.py"}, "scene": 0,
             "scenes": [{"nodes": [0, 1 + ORDEN.index(RAIZ())]}], "nodes": nodos,
             "meshes": [{"name": "personaje", "extras": dict({"ax": AX}, **(extras or {})),
                         "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "JOINTS_0": 3, "WEIGHTS_0": 4}, "indices": 5}]}],

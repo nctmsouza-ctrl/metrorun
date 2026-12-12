@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-planos.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/muebles-planos.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- planos ---- */
 function opAdd(b,s,l,a0,a1,y0,y1,t,x){const lv=b.lv[l];b.op.push(Object.assign({s,l,a0,a1,Y0:lv.y+y0,Y1:lv.y+y1,t},x||{}));}

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-anim.js — animación procedural del jugador e IK de piernas.
+/* Metrorunners · js/juego/personajes-anim.js — animación procedural del jugador e IK de piernas.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 // ---- pose del esqueleto (ángulos suavizados) ----

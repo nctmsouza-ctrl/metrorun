@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/menu.js — pantalla de inicio: Jugar solo / Crear partida / Unirse y elección de vocación sobre la escena 3D de la cuadrilla (inicio-escena.js).
+/* Metrorunners · js/juego/menu.js — pantalla de inicio: Jugar solo / Crear partida / Unirse y elección de vocación sobre la escena 3D de la cuadrilla (inicio-escena.js).
    La vocación elegida es una sola para todos los modos: queda en prog.voc (js/juego/estado.js) y viste el cuerpo del jugador.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";

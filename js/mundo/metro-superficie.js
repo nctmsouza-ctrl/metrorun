@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/metro-superficie.js — Entrada única del Metro colapsada en Av. Pajaritos × Av. 5 de Abril (44, -40) + escotilla oculta de sobrevivientes detrás del derrumbe (44, -52.4). */
+/* Metrorunners · mundo/metro-superficie.js — Entrada única del Metro colapsada en Av. Pajaritos × Av. 5 de Abril (44, -40) + escotilla oculta de sobrevivientes detrás del derrumbe (44, -52.4). */
 "use strict";
 
 const METRO_SUP = (function () {

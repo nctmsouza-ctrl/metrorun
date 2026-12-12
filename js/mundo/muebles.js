@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/muebles.js — muebles, interiores y planos de casas, bloques y edificios.
+/* Metrorunners · js/mundo/muebles.js — muebles, interiores y planos de casas, bloques y edificios.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= MUEBLES v2 · texturas finas + geometría suave (normales por vértice) ================= */

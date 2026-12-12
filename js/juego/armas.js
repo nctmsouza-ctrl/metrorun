@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/armas.js — las armas en la mano: disparar, apuntar, cargador, recarga, cambio de arma, proyectiles y flechas
+/* Metrorunners · js/juego/armas.js — las armas en la mano: disparar, apuntar, cargador, recarga, cambio de arma, proyectiles y flechas
    que se recogen. Los lanzables y lo que dejan al caer están en lanzables.js. Los números están en CONFIG.armas y CONFIG.municion; los modelos, en personajes-armas.js; los sonidos, en audio.js.
    Qué armas y cuánta munición tienes lo guarda la mochila (js/backpack.js). Solo dispara el jugador de este PC: en red todavía no hay
    combate (lo llevará el servidor, ver ROADMAP "Etapas de red").

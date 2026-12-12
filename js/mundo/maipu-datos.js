@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/maipu-datos.js — Manifiesto único de zonas, edificios icónicos,
+/* Metrorunners · js/mundo/maipu-datos.js — Manifiesto único de zonas, edificios icónicos,
    puertas, puntos de interés e interiores de Plaza de Maipú.
    Script clásico: se carga tras ciudad-datos.js y antes de arquitectura/maipu*.js. */
 "use strict";

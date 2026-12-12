@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-locales.js — piezas de oficinas, locales, clínicas y cerramientos.
+/* Metrorunners · mundo/muebles-locales.js — piezas de oficinas, locales, clínicas y cerramientos.
    Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 function fShelf(w,R){const W=C3(pk2(R,APAL.wood)),Hs=1.82;

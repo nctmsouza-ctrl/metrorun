@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/maipu-plaza.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/maipu-plaza.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- PLAZA DE MAIPÚ (sin memorial: barricadas, escombros y trincheras) ---- */
 const PLZ={x0:16,x1:431,z0:-230,z1:-20};

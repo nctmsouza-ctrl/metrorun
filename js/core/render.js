@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/render.js — renderer, escena, cámara, niebla y luces ambientales.
+/* Metrorunners · js/core/render.js — renderer, escena, cámara, niebla y luces ambientales.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Render pixelado ================= */

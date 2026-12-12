@@ -1,78 +1,13 @@
-/* Cyber-Vet · js/mundo/ciudad-torres.js — torres por estilo e interiores de locales.
+/* Metrorunners · js/mundo/ciudad-torres.js — ayudas de construcción e interiores de locales.
    Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
-/* ---- constructores de torres por estilo ---- */
+/* ---- ayudas para construir torres y calles ---- */
 const rn=(a,b)=>a+rng()*(b-a),rni=(a,b)=>Math.floor(rn(a,b+1)),pk=a=>a[(rng()*a.length)|0];
 const hx=c=>"0x"+c.toString(16).padStart(6,"0");
 function strip(x,y,z,w,h,d,col){flat(x,y,z,w,h,d,"e|"+hx(col));}
 function roofKey(c){return "r|"+hx(c);}
 function beacon(x,y,z,col){strip(x,y,z,0.7,0.7,0.7,col);glowAt(col,x,y,z,9,9,0.6);lightAt(col,x,y-2,z);}
 function mmAdd(x,z,w,d){mmShapes.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2});}
-function facade(kind,col,cx,cz,w,d,y,faces){
-  for(const f of faces){
-    let px=cx,pz=cz;
-    if(f==="n")pz=cz+d/2+0.05;
-    else if(f==="s")pz=cz-d/2-0.05;
-    else if(f==="e")px=cx+w/2+0.05;
-    else px=cx-w/2-0.05;
-    sign(kind,col,px,y,pz,f,5.2,5.2);
-  }
-  }
-// ---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó
-function gringoTower(cx,cz,w,d,H){const sty=pk(["g0","g1","g2"]),sk="w|"+sty,roof=roofKey(0x10161f),
-acc=pk([0x22e8ff,0xffffff,0xff3050]);
-  const t0=rn(10,16);box(cx,0,cz,w,t0,d,sk,roof);mmAdd(cx,cz,w,d);
-  let y=t0,ww=w*0.82,dd=d*0.82;const h1=H*0.5;box(cx,y,cz,ww,h1,dd,sk,roof);y+=h1;
-  for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]])strip(cx+sx*ww/2,t0,cz+sz*dd/2,0.5,h1,0.5,acc);
-  ww*=0.74;dd*=0.74;const h2=H*0.3;box(cx,y,cz,ww,h2,dd,sk,roof);y+=h2;
-  strip(cx,y-h2,cz+dd/2+0.1,ww*0.12,h2,0.3,0xffffff);
-  ww*=0.6;dd*=0.6;const h3=H-y-H*0.07;box(cx,y,cz,ww,h3,dd,sk,roof);y+=h3;
-  strip(cx,y,cz,0.9,H*0.07+6,0.9,0x2a3446);beacon(cx,y+H*0.07+6,cz,0xff2030);
-  facade(pk(["star","cup","bolt","gear","eye"]),pk(["#22e8ff","#ff3050","#ffd23f","#ffffff"]),
-  cx,cz,w,d,rn(5,9),["n","s"].slice(0,rni(1,2)));
-  if(rng()<0.6){
-    const tx=cx+rn(-w/3,w/3),tz=cz+rn(-d/3,d/3);
-    strip(tx,t0,tz,2,2.4,2,0x3a2a22);
-    flat(tx,t0+2.4,tz,2.4,0.4,2.4,roofKey(0x2a1c16));
-  }
-  }
-// ---- BARRIO LINTERNA (chino): pagodas verticales con techos de teja y faroles
-function chinoTower(cx,cz,w,d,H){const sty=pk(["c0","c1"]),sk="w|"+sty,roofk=roofKey(0x6a1418),gold=0xffb030;
-  const n=Math.max(5,Math.floor(H/13));let y=0;mmAdd(cx,cz,w,d);addBox(cx,0,cz,w,H,d,"b");
-  for(let i=0;i<n;i++){const k=1-i*0.012,ww=w*k,dd=d*k,hh=H/n-1.6;box(cx,y,cz,ww,hh,dd,sk,sk,false);y+=hh;
-    flat(cx,y,cz,ww+3.2,0.7,dd+3.2,roofk);
-    flat(cx,y+0.7,cz,ww+1.2,0.5,dd+1.2,roofk);
-    strip(cx,y+0.2,cz+(dd+3.2)/2,ww+3.2,0.25,0.25,gold);
-    strip(cx,y+0.2,cz-(dd+3.2)/2,ww+3.2,0.25,0.25,gold);
-    if(i<6&&i%2===0){
-      for(const [sx,sz] of [[1,1],[-1,1],[1,-1],[-1,-1]]){
-        const lx=cx+sx*(ww+3.2)/2,lz=cz+sz*(dd+3.2)/2;
-        strip(lx,y-1.6,lz,0.7,1.2,0.7,0xff2030);
-        glowAt(0xff2030,lx,y-1,lz,5,5,0.5);
-      }
-    }
-    y+=1.2;}
-  box(cx,y,cz,w*0.5,5,d*0.5,sk,roofk,false);strip(cx,y+5,cz,0.5,9,0.5,gold);beacon(cx,y+14,cz,0xff3040);
-  for(let i=0;i<rni(2,4);i++){const f=pk(["n","s","e","w"]),yy=rn(7,24),k=pk(["bowl","lantern",
-  "fish","dragon","coin","pepper"]),c=pk(["#ff3040","#ffb030","#ffd23f","#ff7a2a"]);
-    const px=f==="e"?cx+w/2+0.9:f==="w"?cx-w/2-0.9:cx+rn(-w/3,w/3),pz=f==="n"?cz+d/2+0.9:f==="s"?cz-d/2-0.9:cz+rn(-d/3,d/3);
-    sign(k,c,px,yy,pz,f,3.4,5.6);}}
-// ---- CERRO ALTO (sudamérica): cajas de colores apiladas, cables y terrazas
-function sudTower(cx,cz,w,d,H){mmAdd(cx,cz,w,d);addBox(cx,0,cz,w,H,d,"b");let y=0;const n=rni(5,9);
-  for(let i=0;i<n;i++){const sty=pk(["s0","s1","s2","s3","s4"]),ww=w*rn(0.62,1.0),dd=d*rn(0.62,
-  1.0),hh=(i===n-1?H-y:H/n*rn(0.8,1.25));
-  if(y+hh>H)break;
-    const px=cx+rn(-w*0.12,w*0.12),pz=cz+rn(-d*0.12,d*0.12);
-    box(px,y,pz,ww,hh,dd,"w|"+sty,roofKey(pk([0x5a5a5a,0x7a3a2a,0x3a4a5a])),false,[5,8]);
-    flat(px,y+hh,pz,ww+0.8,0.4,dd+0.8,roofKey(0x707078));
-    if(rng()<0.7){
-      flat(px+rn(-ww/3,ww/3),y+hh*0.4,pz+(rng()<0.5?1:-1)*(dd/2+1.3),rn(2,4),0.2,2.4,roofKey(pk([0x8a2a2a,
-      0x2a6a8a,0xc8a02a])));
-    }
-    y+=hh;}
-  sign(pk(["sun","mount","flame","heart","guitar","pepper"]),pk(["#ffb030","#ff5fa8","#22e8ff",
-  "#ffd23f"]),cx+rn(-3,3),rn(4,12),cz+d/2+0.3,"n",5.5,5.5);
-  strip(cx,y,cz,0.4,7,0.4,0x888890);beacon(cx,y+7,cz,0xffb030);}
 // ---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras
 function palm(x,z,h){
   box(x,0,z,0.34,h,0.34,"B|0","B|0",false);
@@ -82,24 +17,6 @@ function palm(x,z,h){
     else box(x+Math.cos(a)*1.2,h-0.2,z+Math.sin(a)*1.2,2.2,0.14,0.45,"g|"+hx(0x284830),"g|"+hx(0x365c3e),false);
   }
 }
-function caribeTower(cx,cz,w,d,H){const sty=pk(["k0","k1","k2","k3"]),sk="w|"+sty,roof=roofKey(0xf4f0e8);mmAdd(cx,cz,w,d);
-  const a0=rn(6,9);box(cx,0,cz,w,a0,d,sk,roof,false);addBox(cx,0,cz,w,H,d,"b");
-  for(let i=-2;i<=2;i++)strip(cx+i*(w/5),0,cz+d/2+1.2,0.6,a0,0.6,0xf4f0e8);flat(cx,a0,cz+d/2+0.6,w+0.6,0.4,2.4,roofKey(0xf4f0e8));
-  const body=H-a0,ww=w*0.9,dd=d*0.9;box(cx,a0,cz,ww,body,dd,sk,roof,false);
-  for(let by=a0+6;by<H-4;by+=6.5)flat(cx,by,cz+dd/2+0.7,ww+1.4,0.35,1.6,roofKey(0xffffff));
-  strip(cx,H,cz,ww*0.5,2.2,dd*0.5,0xffffff);beacon(cx,H+3.5,cz,pk([0xff7ab8,0x22e8ff,0xffd23f]));
-  sign(pk(["palm","wave","sun","glass","fish","heart"]),pk(["#ff7ab8","#22e8ff","#ffd23f",
-  "#ffffff"]),cx+rn(-3,3),a0+rn(2,5),cz+d/2+2.8,"n",5.2,5.2);
-  palm(cx-w/2-1.5,cz+d/2+3,rn(5,7));palm(cx+w/2+1.5,cz+d/2+3,rn(5,7));}
-// ---- PERIFERIA: bloques ruinosos con luces escasas
-function periTower(cx,cz,w,d,H){const sty=pk(["p0","p1"]),sk="w|"+sty;mmAdd(cx,cz,w,d);const cut=rng()<0.6;
-  const h1=cut?H*rn(0.45,0.8):H;box(cx,0,cz,w,h1,d,sk,roofKey(0x1c1410));
-  if(cut)box(cx+w*0.2,h1,cz,w*rn(0.3,0.5),rn(4,14),d*0.6,sk,roofKey(0x1c1410),false);
-  if(rng()<0.7){glowAt(0xff4a20,cx+rn(-w/2,w/2),rn(1,3),cz+d/2+1,5,4,0.5);lightAt(0xff4a20,cx,2,cz+d/2+2);}
-  if(rng()<0.5)strip(cx+w/2+0.5,0,cz,0.8,rn(3,8),d*0.7,0x4a3a1a);}
-function lowrise(cx,cz,w,d,h,sty,cell){box(cx,0,cz,w,h,d,"w|"+sty,roofKey(0x1a1824),true,cell||[5,8]);mmAdd(cx,cz,w,d);
-  if(rng()<0.6){const ax=cx+rn(-w/3,w/3),az=cz+rn(-d/3,d/3);box(ax,h,az,2,1.3,1.6,roofKey(0x3a3c48),roofKey(0x4a4c58),false);}
-  if(rng()<0.4)strip(cx,h,cz,0.2,rn(3,6),0.2,0x777788);}
 function lamp(x,z,col,h){
   h=h||5.4;
   strip(x,0,z,0.22,h,0.22,0x242830);

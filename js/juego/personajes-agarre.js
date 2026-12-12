@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-agarre.js — las dos manos en el arma, en tercera y en primera persona (solo dibujo: no toca física, puntería ni red).
+/* Metrorunners · js/juego/personajes-agarre.js — las dos manos en el arma, en tercera y en primera persona (solo dibujo: no toca física, puntería ni red).
    Cada arma dice dónde se toma (ARMAS3D.AG, personajes-armas.js): empuñadura en el origen para la mano derecha, punto de apoyo para la izquierda
    (guardamano, corredera, tubo, cuerda del arco, puño de la pistola), culata y por dónde entra la munición. Aquí:
    - AGARRE.PORTE: cómo se lleva cada tipo de arma (reposo, corriendo, recargando, apuntando), como lugar y giro del arma respecto del pecho.

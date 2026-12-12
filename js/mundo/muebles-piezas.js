@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-piezas.js — ubicación en muros y piezas residenciales.
+/* Metrorunners · mundo/muebles-piezas.js — ubicación en muros y piezas residenciales.
    Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- muebles: cada pieza en su propio sistema (x a lo ancho, z hacia el recinto, y arriba) ---- */

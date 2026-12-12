@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/arquitectura.js — edificios a escala real: materiales, acumulador de geometría, LOD y unidades de detalle.
+/* Metrorunners · js/mundo/arquitectura.js — edificios a escala real: materiales, acumulador de geometría, LOD y unidades de detalle.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= ARQUITECTURA v0.30 · edificios a escala real, con interiores ================= */

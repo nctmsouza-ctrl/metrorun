@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/maipu-lugares.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/maipu-lugares.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- Templo Votivo de Maipú: santuario brutalista monumental con columnata alada, campanario-mirador y fortificación ---- */
 const CROSS={mats:[]};

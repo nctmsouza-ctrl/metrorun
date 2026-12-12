@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-malla.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/muebles-malla.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- malla suave en el sistema del mueble ---- */
 let FB=null;
@@ -149,4 +149,3 @@ function TBX(k,kf,x0,y0,z0,x1,y1,z1,col,uv,colF,o){const V=[[x0,y0,z1],[x1,y0,z1
 // atajos
 const CY=(k,x,y,z,r,h,col,seg)=>LT(k,x,y,z,[[0,0],[r,0],[r,0],[r,h],[r,h],[0,h]],col,{seg:seg||12});
 const SPH=(k,x,y,z,r,col,n)=>RB(k,x-r,y-r,z-r,x+r,y+r,z+r,r,col,{n:n||2});
-const LEG=(k,x,z,h,r0,r1,col)=>LT(k,x,0,z,[[0,0],[r1,0],[r1,0],[r0,h],[r0,h],[0,h]],col,{seg:8});

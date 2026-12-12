@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/manzanas.js — relleno de manzanas y horizonte.
+/* Metrorunners · js/mundo/manzanas.js — relleno de manzanas y horizonte.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= ARQ · relleno de manzanas con casas, bloques y edificios reales ================= */

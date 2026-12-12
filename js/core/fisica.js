@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/fisica.js — movimiento y colisiones del jugador.
+/* Metrorunners · js/core/fisica.js — movimiento y colisiones del jugador.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Física (movimiento) ================= */

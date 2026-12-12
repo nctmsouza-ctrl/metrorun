@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-interiores.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/muebles-interiores.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- interiores ---- */
 const APAL={ext:[0xeadfc8,0xdccaa6,0xc9d6c2,0xe6cdb8,0xd2dade,0xeee0b0,0xcdb9a6,0xe8e4dc,0xbccdb2,0xdcbca2,0xc4d0d8,0xe8c8a8],

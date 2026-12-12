@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-publico.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/muebles-publico.js — continuación de muebles.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- constructores públicos ---- */
 function lotParts(b,R){const L=b.lot;

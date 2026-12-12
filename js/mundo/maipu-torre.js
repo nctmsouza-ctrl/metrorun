@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/maipu-torre.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/maipu-torre.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- TORRE MAIPÚ: edificio completo, 7 pisos de departamentos (28), vestíbulo y azotea ---- */
 const TW={x:-81.5,z:-229,W:44,D:26,FH:5.6,NF:8};

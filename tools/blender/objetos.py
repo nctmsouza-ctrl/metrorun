@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/objetos.py — íconos de la mochila: cada objeto se modela por script y se renderiza solo, con fondo transparente.
+# Metrorunners · tools/blender/objetos.py — íconos de la mochila: cada objeto se modela por script y se renderiza solo, con fondo transparente.
 # Uso (desde la raíz del repo; carpeta con ruta completa):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/objetos.py -- <objeto|todos> <carpeta de íconos: img/objetos>
 # Sale img/objetos/<id>.png (128×128), con los mismos ids de js/backpack.js y CONFIG.municion. Los íconos de las armas los hace armas.py.

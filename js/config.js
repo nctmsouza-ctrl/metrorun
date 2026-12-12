@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/config.js — PERILLAS del juego, editables a mano.
+/* Metrorunners · js/config.js — PERILLAS del juego, editables a mano.
    Cambia un número, guarda y recarga la página. No hace falta tocar nada más.
    Va primero en index.html: los demás scripts leen de CONFIG al cargar.
    Ojo: los ajustes de movimiento que el jugador cambió en el panel (tecla T) quedan guardados
@@ -268,40 +268,8 @@ const CONFIG = {
     derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },
 
-  /* ---- Oleadas de zombis en Plaza de Maipú (campaña, estación 1) ---- */
-  oleadas: {
-    primeraEspera: 8,  // segundos desde que equipas un arma hasta la primera oleada
-    pausa: 20,         // segundos de descanso entre oleadas
-    multiplicador: 5,  // como el de los campamentos, para las oleadas (hoy ninguna misión las usa: js/campaign.js no está cargado)
-    maxVivos: 80,      // zombis vivos a la vez como máximo (el resto espera su turno)
-    distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
-    minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
-    jefeVida: 1600,    // "La Amalgama"
-    abominacionVida: 900, // vida base de las abominaciones (cada una la multiplica: El Cosido ×1,5, El Tejedor ×0,9…)
-    prueba: false,     // PRUEBA: poner en true para probar todos los tipos + jefes juntos en la oleada 1
-    // grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto y vida)
-    variantes: {
-      walker: ["walker", "guardia", "feriante", "abuela", "metrero", "quemado", "cloaquero", "enfermera", "reptante"],
-      runner: ["runner", "escolar", "delivery", "punk"],
-      heavy: ["heavy", "antimotin", "bombero", "cyborg"]
-    },
-    // tipos: walker caminante · runner corredor · heavy bruto · spitter escupidor · bloater hinchado · screamer gritón
-    //        guardia · escolar · feriante · abuela · metrero (trabajador del metro) · delivery (repartidor) · punk
-    //        antimotin · bombero · quemado · cloaquero (de la alcantarilla) · reptante (se arrastra) · cyborg · enfermera
-    // abominaciones (jefes, en "abominaciones: [...]"): coro (El Coro, llama a la horda) · madre (La Madre, ácido y revienta)
-    //        tejedor (El Tejedor, araña que salta) · cosido (El Cosido, golpes al suelo seguidos) · boca (La Boca, escupe ácido)
-    //        cableado (El Cableado, descarga en círculo azul más grande) · colmena (La Colmena, suelta crías) · desollado (El Desollado, salta)
-    lista: [
-      { nombre: "Los primeros",  tipos: { walker: 6 } },
-      { nombre: "Vienen corriendo", tipos: { walker: 8, runner: 3 }, abominaciones: ["desollado"] },
-      { nombre: "El Capataz",    tipos: { walker: 6, runner: 2, spitter: 2 }, minijefe: true, abominaciones: ["madre", "tejedor"] },
-      {
-        nombre: "La podredumbre", tipos: { walker: 8, runner: 3, heavy: 2, spitter: 2, bloater: 2,
-        screamer: 1 }, abominaciones: ["cosido", "colmena", "boca"]
-      },
-      { nombre: "La Amalgama",   tipos: { walker: 6, runner: 2, bloater: 2 }, jefe: true, abominaciones: ["coro", "cableado"] }
-    ]
-  },
+  /* Tipos de zombi: walker · runner · heavy · spitter · bloater · screamer · guardia · escolar · feriante · abuela · metrero · delivery · punk
+     antimotin · bombero · quemado · cloaquero · reptante · cyborg · enfermera. Abominaciones: coro · madre · tejedor · cosido · boca · cableado · colmena · desollado */
 
   /* ---- Campamentos MMORPG de zombis y abominaciones en Maipú ---- */
   campamentos: {

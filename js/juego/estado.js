@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/estado.js — progreso guardado y estado del jugador.
+/* Metrorunners · js/juego/estado.js — progreso guardado y estado del jugador.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Progreso (se guarda) ================= */

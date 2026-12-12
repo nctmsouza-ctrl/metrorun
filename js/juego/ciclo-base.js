@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/ciclo-base.js — alijo compartido de PM-01: descargar la mochila y sacar cosas (Fase C.3a).
+/* Metrorunners · js/juego/ciclo-base.js — alijo compartido de PM-01: descargar la mochila y sacar cosas (Fase C.3a).
    Los datos viven en ciclo.alijo (ciclo-aire.js) y se guardan con la partida.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";

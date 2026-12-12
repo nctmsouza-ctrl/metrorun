@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/calles.js — iluminación y mobiliario de las calles de Maipú (faroles con brazo, charcos de luz,
+/* Metrorunners · js/mundo/calles.js — iluminación y mobiliario de las calles de Maipú (faroles con brazo, charcos de luz,
    paraderos dañados, kioscos cerrados con cortina metálica, basureros, bancas, grifos, tambores con fuego,
    postes con cables aéreos cruzando la calzada, semáforos, alcantarillas con vapor animado y escombros).
    Todo lo estático va a los lotes de ciudad.js (box/strip/glowAt/quad): no agrega luces dinámicas nuevas,

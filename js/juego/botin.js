@@ -1,4 +1,4 @@
-/* Cyber-Vet · juego/botin.js — tablas de botín y generador de suministros reutilizable.
+/* Metrorunners · juego/botin.js — tablas de botín y generador de suministros reutilizable.
    Todos los IDs coinciden con js/backpack.js para que cualquier saqueo entre directo a la mochila. */
 "use strict";
 

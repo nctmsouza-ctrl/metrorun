@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/maipu-calles.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/maipu-calles.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- vías principales (nombres reales de calles; sin marcas comerciales) ---- */
 const MR=[
@@ -10,7 +10,6 @@ const MR=[
 for(const r of MR){r.a0=r.c-r.w/2;r.a1=r.c+r.w/2;}
 const DG=[{n:"CAMINO A RINCONADA",w:22,pts:[[-1045,-166],[-612,-52],[-598,-16]]},{n:"AV. ESQUINA BLANCA",
 w:18,pts:[[430,20],[494,305],[550,475]]}];
-const ROADS=MR;
 function onMR(x,z,skip){
   for(const r of MR){
     if(r===skip)continue;
@@ -25,7 +24,6 @@ function onDG(x,z,pad){
   }
   return false;
 }
-function inRoad(x,z,skip){return onMR(x,z,skip)||onDG(x,z,0);}
 const zR=x=>-166+(x+1045)*(114/433);
 function xD(z){
   const p=DG[1].pts;

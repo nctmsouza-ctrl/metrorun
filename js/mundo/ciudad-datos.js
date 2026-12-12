@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/ciudad-datos.js — tablas de barrios, estilos de fachadas y locales.
+/* Metrorunners · js/mundo/ciudad-datos.js — tablas de barrios, estilos de fachadas y locales.
    Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 const DIS=[

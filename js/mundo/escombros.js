@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/escombros.js — escombros, sacos de arena y suciedad procedurales.
+/* Metrorunners · js/mundo/escombros.js — escombros, sacos de arena y suciedad procedurales.
    Trozos de hormigón quebrados (prismas irregulares), losas partidas con fierros, gravilla,
    ladrillos sueltos y calcomanías de mugre (manchas, grietas, aceite, barro) sobre el piso.
    Todo va a los lotes de ciudad.js (0 draw calls extra por pieza).

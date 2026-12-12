@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/bucle.js — gestor de escenas, mochila, teclas globales y bucle principal (va al final).
+/* Metrorunners · js/core/bucle.js — gestor de escenas, mochila, teclas globales y bucle principal (va al final).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Bucle ================= */

@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/mundo/ciudad.js — lotes de geometría fusionada y texturas procedurales de ventanas/iconos.
+/* Metrorunners · js/mundo/ciudad.js — lotes de geometría fusionada y texturas procedurales de ventanas/iconos.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ---- lotes de geometría fusionada por material ---- */

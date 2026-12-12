@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/escenas.js — Gestor de Escenas real y extensible.
+/* Metrorunners · js/core/escenas.js — Gestor de Escenas real y extensible.
    Unifica toda la app bajo un único concepto de escena activa (superficie ↔ metro-pm01,
    y a futuro cualquier otra estación o interior especial).
    Cada escena declara: scene, colliders/queryBoxes, interactables (USE), fog, background,

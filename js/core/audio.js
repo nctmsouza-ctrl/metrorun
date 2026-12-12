@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/audio.js — motor de audio procedural (ambiente dinámico + efectos + volumen).
+/* Metrorunners · js/core/audio.js — motor de audio procedural (ambiente dinámico + efectos + volumen).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Sonido ================= */

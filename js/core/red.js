@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/red.js — partida en red, lado del navegador: conexión con el servidor (sim/partidas.js) y predicción (el menú está en js/juego/menu.js).
+/* Metrorunners · js/core/red.js — partida en red, lado del navegador: conexión con el servidor (sim/partidas.js) y predicción (el menú está en js/juego/menu.js).
    El jugador de este PC se mueve al instante (redPaso, sin esperar) y cada comando queda guardado con su resultado. Cuando el servidor
    contesta hasta qué comando aplicó, se comparan: si difieren, se parte del estado del servidor y se repiten los comandos que faltan.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

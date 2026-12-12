@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/efectos-tiro.js — lo que se VE al disparar: llamarada en la boca del cañón, vainas que saltan, humo y chispas.
+/* Metrorunners · js/juego/efectos-tiro.js — lo que se VE al disparar: llamarada en la boca del cañón, vainas que saltan, humo y chispas.
    Script clásico: se carga después de js/juego/armas.js. Solo dibuja: no toca daño, cadencia ni munición, y usa Math.random
    (nunca simRnd) para no alterar la simulación compartida en red. */
 "use strict";

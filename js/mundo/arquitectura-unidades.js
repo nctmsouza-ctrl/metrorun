@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/arquitectura-unidades.js — continuación de arquitectura.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/arquitectura-unidades.js — continuación de arquitectura.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- unidades de detalle: celdas de 48 m para casas, una propia para edificios grandes ---- */
 let DUID=1;const DUS=[],DCELL=new Map(),ASTAT=aStore();

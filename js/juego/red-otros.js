@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/red-otros.js — los demás jugadores de la partida en red: cuerpo, letrero y movimiento suavizado.
+/* Metrorunners · js/juego/red-otros.js — los demás jugadores de la partida en red: cuerpo, letrero y movimiento suavizado.
    Se dibujan un poco en el pasado (CONFIG.red.retraso; más si la conexión se atrasa, hasta retrasoMax), entre dos estados ya recibidos del servidor: así se ven fluidos aunque
    los mensajes lleguen disparejos. Si faltan mensajes, siguen un momento con la última velocidad y después esperan.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

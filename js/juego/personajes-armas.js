@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-armas.js — modelos de las armas, con las mismas piezas redondeadas de personajes-redondos.js.
+/* Metrorunners · js/juego/personajes-armas.js — modelos de las armas, con las mismas piezas redondeadas de personajes-redondos.js.
    Medidas reales en metros. Cada arma se dibuja con la empuñadura (mano derecha) en el origen, el cañón hacia -z y arriba +y.
    Los números del juego (daño, cargador, ruido…) están en CONFIG.armas; el disparo, en armas.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

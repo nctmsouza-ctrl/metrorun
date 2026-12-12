@@ -1,60 +1,7 @@
-/* Cyber-Vet · js/juego/personajes.js — constructor de mallas vóxel y esqueleto del jugador y perro.
+/* Metrorunners · js/juego/personajes.js — esqueleto del jugador y del perro.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-function voxGeo(part,v,ox,oy,oz,flat){
-  const w=part.w,h=part.h,d=part.d,g=new Array(w*h*d);
-  for(let z=0;z<d;z++)for(let y=0;y<h;y++)for(let x=0;x<w;x++)g[(z*h+y)*w+x]=part.f(x,y,z)||null;
-  const has=(x,y,z)=>x>=0&&x<w&&y>=0&&y<h&&z>=0&&z<d&&g[(z*h+y)*w+x];
-  const pos=[],nor=[],col=[],idx=[];let vi=0;
-  for(let z=0;z<d;z++)for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=g[(z*h+y)*w+x];if(!k)continue;const c=PAL[k]||[1,0,1];
-    const nz=0.93+0.1*((((x*73856093)^(y*19349663)^(z*83492791))&255)/255);
-    const bx0=(x-w/2)*v+ox,by0=(h-1-y)*v+oy,bz0=(z-d/2)*v+oz;
-    for(const F of FACE_DEFS){if(has(x+F.g[0],y+F.g[1],z+F.g[2]))continue;
-      const ax=F.n[0]?0:F.n[1]?1:2,t1=ax===0?1:0,t2=ax===2?1:2;
-      for(const q of F.v){pos.push(bx0+q[0]*v,by0+q[1]*v,bz0+q[2]*v);nor.push(F.n[0],F.n[1],F.n[2]);
-        let ao=1;if(!flat){const s1=q[t1]?1:-1,s2=q[t2]?1:-1,A=[0,0,0],B=[0,0,0];A[t1]=t1===1?-s1:s1;B[t2]=t2===1?-s2:s2;
-          const bx=x+F.g[0],by=y+F.g[1],bz=z+F.g[2];
-          const a=has(bx+A[0],by+A[1],bz+A[2])?1:0,b=has(bx+B[0],by+B[1],bz+B[2])?1:0,cc=has(bx+A[0]+B[0],
-          by+A[1]+B[1],bz+A[2]+B[2])?1:0;
-          const lvl=(a&&b)?0:3-(a+b+cc);ao=[0.46,0.66,0.84,1][lvl];}
-        const sh=(flat?1.15:F.s*nz)*ao;col.push(Math.min(1,c[0]*sh),Math.min(1,c[1]*sh),Math.min(1,c[2]*sh));}
-      idx.push(vi,vi+1,vi+2,vi,vi+2,vi+3);vi+=4;}}
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
-  geo.setAttribute("normal",new THREE.Float32BufferAttribute(nor,3));
-  geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
-  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx),1));return geo;}
 const voxMat=new THREE.MeshLambertMaterial({vertexColors:true,color:0xe4e4e4});
-function vox(part,v,ox,oy,oz){return new THREE.Mesh(voxGeo(part,v,ox||0,oy||0,oz||0),voxMat);}
-// versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscuridad
-const glowMat=new THREE.MeshBasicMaterial({vertexColors:true,color:0xffffff}),outMat=new THREE.MeshBasicMaterial({color:0x07030f,
-side:THREE.BackSide});
-function voxO(part,v,ox,oy,oz){ox=ox||0;oy=oy||0;oz=oz||0;const g=new THREE.Group(),W=part.w,H=part.h,D=part.d;
-  const solid={w:W,h:H,d:D,f:(x,y,z)=>{const k=part.f(x,y,z);return k&&ACC.indexOf(k)<0?k:null;}};
-  const acc={w:W,h:H,d:D,f:(x,y,z)=>{const k=part.f(x,y,z);return k&&ACC.indexOf(k)>=0?k:null;}};
-  const m=new THREE.Mesh(voxGeo(solid,v,ox,oy,oz),voxMat);m.castShadow=true;m.receiveShadow=true;g.add(m);
-  const ag=voxGeo(acc,v,ox,oy,oz,true);if(ag.index&&ag.index.count>0)g.add(new THREE.Mesh(ag,glowMat));
-  const og=voxGeo(part,v,ox,oy,oz);og.computeBoundingBox();const bb=og.boundingBox,t=v*0.6;
-  const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z,cx=(bb.max.x+bb.min.x)/2,
-  cy=(bb.max.y+bb.min.y)/2,cz=(bb.max.z+bb.min.z)/2;
-  const om=new THREE.Mesh(og,outMat);
-  om.scale.set(1+2*t/sx,1+2*t/sy,1+2*t/sz);
-  om.position.set(cx*(1-om.scale.x),cy*(1-om.scale.y),cz*(1-om.scale.z));
-  g.add(om);
-  return g;
-  }
-const CK=2,_cc=new Map();
-function coarse(part){if(_cc.has(part))return _cc.get(part);
-  const W=Math.ceil(part.w/CK),H=Math.ceil(part.h/CK),D=Math.ceil(part.d/CK),oy0=H*CK-part.h,
-  ox0=Math.floor((W*CK-part.w)/2),oz0=Math.floor((D*CK-part.d)/2);
-  const f=(X,Y,Z)=>{const cnt={};let n=0;
-    for(let a=0;a<CK;a++)for(let b=0;b<CK;b++)for(let c=0;c<CK;c++){const x=X*CK+a-ox0,y=Y*CK+b-oy0,z=Z*CK+c-oz0;
-      if(x<0||y<0||z<0||x>=part.w||y>=part.h||z>=part.d)continue;const k=part.f(x,y,z);if(k){cnt[k]=(cnt[k]||0)+1;n++;}}
-    if(n<CK*CK*CK/3)return null;let best=null,bc=0,acc=null,ac=0;
-    for(const k in cnt){if(ACCK.includes(k)){if(cnt[k]>ac){ac=cnt[k];acc=k;}}if(cnt[k]>bc){bc=cnt[k];best=k;}}
-    return (acc&&ac>=3)?acc:best;};
-  const r={w:W,h:H,d:D,f};_cc.set(part,r);return r;}
-function voxK(part,v,ox,oy,oz){return voxO(coarse(part),v*CK,ox,oy,oz);}
 /* ---- esqueleto del jugador ---- */
 // arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos (grupos);
 // las mallas las pone vestirCuerpo (personajes-redondos.js) según la vocación, y se pueden cambiar después con la misma función.

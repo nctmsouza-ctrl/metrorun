@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/combate.js — habilidades, enemigos, campamentos, luces dinámicas y ambiente por barrio.
+/* Metrorunners · js/juego/combate.js — habilidades, enemigos, campamentos, luces dinámicas y ambiente por barrio.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Combate ================= */
@@ -548,16 +548,8 @@ function updLights(dt){lpT-=dt;
   }
   }
 /* ---- ambiente por barrio ---- */
-const _zc=new THREE.Color(),_z2=new THREE.Color();
+const _z2=new THREE.Color();
 function ss(a,b,x){x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);}
-function mixField(f,w,pf,hubF){_zc.setRGB(0,0,0);
-for(let q=0;q<4;q++){
-  _z2.setHex(DIS[q][f]);
-  _zc.r+=_z2.r*w[q];
-  _zc.g+=_z2.g*w[q];
-  _zc.b+=_z2.b*w[q];
-}
-  _z2.setHex(DIS[4][f]);_zc.lerp(_z2,pf);_z2.setHex(DIS[5][f]);_zc.lerp(_z2,hubF);return _zc;}
 const zF=new THREE.Color(0x07160f),zA=new THREE.Color(0x4a8a6a),zH=new THREE.Color(0x5aaa80),
 zG=new THREE.Color(0x0a160e);
 let zInit=false;
@@ -731,7 +723,7 @@ function pensarEnemigos(dt){
   separateEnemies(dt);
   ZA.update(dt);
 }
-let spawnT=0,flashK=0;const flashEl=$("flash");
+let flashK=0;const flashEl=$("flash");
 function updCombat(dt){updCorpses(dt);
   // enfriamientos y energía
   for(const j of players){const s=j.st;

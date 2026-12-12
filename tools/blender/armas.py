@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/armas.py — las doce armas, modeladas por script con el taller de personaje_lib.py.
+# Metrorunners · tools/blender/armas.py — las doce armas, modeladas por script con el taller de personaje_lib.py.
 # Uso (desde la raíz del repo; carpetas con ruta completa):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/armas.py -- <arma|todas> <carpeta .glb> [carpeta de íconos: img/objetos]
 #   luego: npm run modelos

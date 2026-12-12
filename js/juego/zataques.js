@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/zataques.js — ataques de zombis y abominaciones pensados para esquivarlos con la movilidad del jugador.
+/* Metrorunners · js/juego/zataques.js — ataques de zombis y abominaciones pensados para esquivarlos con la movilidad del jugador.
    Todos se anuncian antes de pegar (marca en el suelo, línea o pared que se ve venir) y cada uno pide otra respuesta:
      lob      globo en arco que cae donde marca el círculo (muévete); puede dejar charco de ácido o telaraña (salta para salir)
      fan      abanico de proyectiles rectos a la altura del pecho (muévete de lado o salta por encima)

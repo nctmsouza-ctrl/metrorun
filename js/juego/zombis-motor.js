@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/zombis-motor.js — malla orgánica de los zombis, animación y cadáveres.
+/* Metrorunners · js/juego/zombis-motor.js — malla orgánica de los zombis, animación y cadáveres.
    Script clásico: continuación de js/juego/zombis.js. */
 "use strict";
 const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS, Z_ABOM } = (function () {
@@ -229,7 +229,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     bombero: ["heavy", 1.9, 2.2, 1.2], quemado: ["walker", 1, 2.8, 1], cloaquero: ["walker",
     1.3, 2.2, 1], reptante: ["crawler", 0.6, 1.8, 1],
     cyborg: ["heavy", 1.7, 2.5, 1.1], enfermera: ["walker", 0.9, 2.7, 0.95],
-    // abominaciones: la vida es un multiplicador de CONFIG.oleadas.abominacionVida
+    // abominaciones: la vida es un multiplicador de la vida base
     coro: ["abom", 1.2, 1.9, 2.6], madre: ["abom", 1.4, 1.6, 2.5], tejedor: ["boss", 0.9, 4.4, 2.3], cosido: ["abom", 1.5, 2.2, 2.7],
     boca: ["abom", 1.1, 2.3, 2.7], cableado: ["abom", 1.2, 2.1, 2.7], colmena: ["abom", 1.1,
     2, 2.6], desollado: ["boss", 0.9, 3.8, 3.0]

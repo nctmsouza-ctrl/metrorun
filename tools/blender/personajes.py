@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/personajes.py — las seis vocaciones, modeladas por script con el taller de personaje_lib.py.
+# Metrorunners · tools/blender/personajes.py — las seis vocaciones, modeladas por script con el taller de personaje_lib.py.
 # Uso (desde la raíz del repo; las carpetas con ruta completa):
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/personajes.py -- <vocación|todas> <carpeta .glb> [carpeta fotos] [carpeta retratos del HUD: img/retratos]
 #   manos y mangas de la primera persona (modelos/m_<vocación>.glb): ... personajes.py -- manos <carpeta .glb> [vocación]

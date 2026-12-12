@@ -1,4 +1,4 @@
-/* Cyber-Vet · PM-01 — estación Plaza de Maipú, refugio seguro con acabado arquitectónico y vida bajo tierra. */
+/* Metrorunners · PM-01 — estación Plaza de Maipú, refugio seguro con acabado arquitectónico y vida bajo tierra. */
 "use strict";
 window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast,setMetroMode,addCollider}){
   const origin={x:44,z:-52.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
@@ -217,20 +217,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   function floor(cx,cy,cz,w,d,kind="tile",color=0xffffff,step=2){
     for(let x=-w/2+step/2;x<w/2;x+=step)for(let z=-d/2+step/2;z<d/2;z+=step)
       box(cx+x,cy,cz+z,step-.035,.035,step-.035,kind,color,{rough:.45});
-  }
-  function ceiling(cx,y,cz,w,d){
-    box(cx,y,cz,w,.14,d,"concrete",0x39434a,{rough:.9});
-    for(let x=cx-w/2+2;x<cx+w/2;x+=2)box(x,y-.04,cz,.09,.28,d-.4,"metal",0x59666e,{metal:.6});
-    let li=0;
-    for(let x=cx-w/2+4;x<cx+w/2;x+=8,li++){
-      box(x,y-.2,cz,1.1,.06,d-1.2,"metal",0xaeb9b6,{metal:.5});
-      box(x,y-.25,cz,0.22,.04,d-1.5,"metal",0xf1e6bd,{metal:.15,em:.35});
-      if(li%2===0)light(x,y-.28,cz,0xffe5b1,1.0,22);
-    }
-  }
-  function ribbedWall(x,y,z,w,h,d){
-    wall(x,y,z,w,h,d,"concrete",0x65727a,true);
-    for(let i=-w/2+1;i<w/2;i+=1.5)box(x+i,y+.25,z-d/2-.06,.08,h-.5,.12,"metal",0x8a969a,{metal:.55});
   }
   function mosaicWall(x,y,z,w,h,rot=0){
     const rows=Math.ceil(h/.7),cols=Math.ceil(w/1.45);

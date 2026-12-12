@@ -1,4 +1,4 @@
-/* Cyber-Vet · mundo/muebles-piezas-amueblar.js — continuación de muebles-piezas.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
+/* Metrorunners · mundo/muebles-piezas-amueblar.js — continuación de muebles-piezas.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* amoblado por tipo de recinto */
 function cornerOn(s,w,h,fn){const L=edgeLen(s);return onWall(s,w,w,h,0,fn)||onWall(s,w,w,h,L-w,fn);}

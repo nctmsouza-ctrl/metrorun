@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-redondos.js — personajes de formas redondeadas (sin vóxel ni neón), uno por vocación.
+/* Metrorunners · js/juego/personajes-redondos.js — personajes de formas redondeadas (sin vóxel ni neón), uno por vocación.
    Arma cada personaje con esferas, cilindros, anillos y cajas de cantos redondos, y los une en UNA malla por hueso del
    esqueleto de crearCuerpo (personajes.js), así la animación por código sigue igual. Los trajes están en personajes-vocaciones.js.
    Coordenadas de diseño: metros, personaje de pie en reposo, y hacia arriba, frente hacia -z, +x es el lado derecho (legR/armR).

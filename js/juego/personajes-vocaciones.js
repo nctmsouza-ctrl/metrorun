@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-vocaciones.js — el traje de cada vocación y el perro, con las piezas de personajes-redondos.js.
+/* Metrorunners · js/juego/personajes-vocaciones.js — el traje de cada vocación y el perro, con las piezas de personajes-redondos.js.
    Cada vocación se reconoce de espaldas por su forma y su objeto: Atleta arco y cuerda · Ingeniero casco con foco, cajón y antena ·
    Médica capa clara, cruz verde, camilla y oxígeno · Veterinario abrigo largo, sombrero y manga de mordida ·
    Grafitera abrigo manchado, gorro y tanque de pintura · Cantante parlante a la espalda y audífonos. Colores mate, sin neón.

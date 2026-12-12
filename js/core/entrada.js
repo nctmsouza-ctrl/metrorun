@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/core/entrada.js — teclado, mouse y mando.
+/* Metrorunners · js/core/entrada.js — teclado, mouse y mando.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Entrada ================= */
