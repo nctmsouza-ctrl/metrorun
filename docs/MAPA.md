@@ -3,16 +3,16 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 20 KB, 290 líneas
+## js/config.js — 27 KB, 343 líneas
 _aún sin usar:_
 `CONFIG:7`
 
 ## js/juego/botin.js — 6 KB, 118 líneas
 `LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
 
-## js/backpack.js — 13 KB, 269 líneas
+## js/backpack.js — 16 KB, 312 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:138` `row:150` `render:175` `open:206` `close:213` `cargar:221` `exportState:231` `importState:235`
+`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:38` `add:59` `spend:68` `equipar:78` `darArma:84` `soltar:93` `equipoInicial:106` `begin:122` `use:137` `craft:170` `row:182` `render:213` `open:246` `close:253` `cargar:261` `exportState:273` `importState:277`
 
 ## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -155,6 +155,10 @@ _cinta reflectante en brazos (y) o tobillos_
 _empuñadura inclinada y guardamonte, comunes a casi todas_
 `ARMAS3D:6` `INFO:51` `GEO:57` `MATG:59` `geo:60` `geoFlecha:70` `malla:77` `tensar:88` `PIEL:95` `IZQ:96` `MFP:99` `manosGLB:100` `manos:108` `vestirArma:137`
 
+## js/juego/personajes-armas2.js — 7 KB, 73 líneas
+_lanzables: se toman del cuerpo y asoman del puño_
+`PALA:57`
+
 ## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
@@ -181,22 +185,22 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 16 KB, 323 líneas
+## js/core/audio.js — 21 KB, 353 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `SFX_ARMA:237` `SFX_COMUN:262` `sfxArma:264` `updAudio:288`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `SFX_ARMA:237` `SFX_COMUN:292` `sfxArma:294` `updAudio:318`
 
 ## js/juego/estado.js — 4 KB, 92 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `saveProg:16` `CJ_:21` `crearJugador:51` `addPlayer:56` `removePlayer:62` `distJugadores:65` `overlaps:66` `toward:67` `respawnAt:72` `respawn:88`
 
-## js/core/entrada.js — 5 KB, 97 líneas
+## js/core/entrada.js — 6 KB, 97 líneas
 `GAMEKEYS:6` `doUse:58` `readInput:61`
 
 ## js/juego/avisos.js — 2 KB, 53 líneas
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 32 KB, 772 líneas
+## js/juego/combate.js — 33 KB, 772 líneas
 _proyectiles enemigos (los propios están en armas.js)_
 `HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:269` `bloaterBurst:294` `killEnemy:301` `premioEnemigo:318` `wander:330` `bossSummon:342` `triggerBossAttack:352` `separateEnemies:394` `updEnemy:412` `dibujarEnemigo:499` `updLights:517` `ss:550` `mixField:551` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:719` `updCombat:733`
 
@@ -204,13 +208,21 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 21 KB, 394 líneas
+## js/juego/armas.js — 23 KB, 420 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `encarar:248` `golpear:253` `tubazo:261` `dispararArma:281` `disparar:313` `K_ALZA:334` `armasEntrada:336` `updArmas:358` `sueltaMunicion:385`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:126` `ESTELAS:134` `estela:140` `bocaArma:149` `VUELO:156` `lanzar:165` `CLAVADAS:183` `clavar:184` `updClavadas:191` `impacto:201` `AR_DUERME:212` `updVuelo:213` `patear:258` `encarar:265` `golpear:270` `tubazo:279` `dispararArma:301` `disparar:333` `K_ALZA:357` `armasEntrada:359` `updArmas:383` `sueltaMunicion:410`
 
-## js/juego/efectos-tiro.js — 5 KB, 72 líneas
+## js/juego/efectos-tiro.js — 6 KB, 73 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:24` `CAL:28` `tiro:30` `chispa:45` `upd:50`
+`FXT:5` `humo:24` `CAL:28` `tiro:30` `chispa:46` `upd:51`
+
+## js/juego/lanzables.js — 14 KB, 255 líneas
+_t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
+`ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:51` `empunarLanzable:81` `lanzableEntrada:88` `arrojar:95` `soltarLanzable:106` `updLanzable:116` `nube:165` `piso:173` `luz:177` `COL:202` `explota:205`
+
+## js/juego/arsenal.js — 5 KB, 70 líneas
+_da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
+`ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:32` `updArmarios:64`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -220,17 +232,17 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:75` `redAparicion:77` `redHuella:86`
 
-## js/core/red-enemigos.js — 11 KB, 224 líneas
+## js/core/red-enemigos.js — 12 KB, 245 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redPasoEnemigos:54` `redPremio:76` `redVer:87` `ZR_PASO:107` `redGolpe:109` `redRuido:117` `redTiro:119` `redAdjuntar:121` `redVida:129` `redEnemigosEstado:139` `redQuitar:186` `redAtaque:188` `updZombisRed:203`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:149` `redEnemigosEstado:159` `redQuitar:207` `redAtaque:209` `updZombisRed:224`
 
 ## js/core/camara.js — 24 KB, 398 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:146` `inInterior:154` `updCamera:159` `updUse:221` `SMK:238` `mkSmoke:239` `STM:249` `mkSteam:250` `SPL:260` `mkSplash:261` `MST:275` `mkMist:276` `updFX:290` `updAmbient:335`
 
-## js/juego/hud.js — 20 KB, 512 líneas
+## js/juego/hud.js — 20 KB, 515 líneas
 _retrato pixelado_
-`ROL_RETRATO:25` `elegirVocacion:27` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:290` `wT:300` `wS:301` `hudArma:311` `hud:324` `togglePanel:388` `syncAudioUI:404` `lockPtr:483` `startGame:484`
+`ROL_RETRATO:25` `elegirVocacion:27` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:290` `wT:300` `wS:301` `hudArma:312` `hud:327` `togglePanel:391` `syncAudioUI:407` `lockPtr:486` `startGame:487`
 
 ## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -244,7 +256,7 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 8 KB, 144 líneas
+## js/core/red.js — 8 KB, 145 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
 `RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:71` `redCuadro:80` `redEstado:113` `redUsarTecla:136`
 
