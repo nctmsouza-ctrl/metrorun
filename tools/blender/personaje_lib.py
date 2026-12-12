@@ -403,7 +403,8 @@ def _dirs(n=20):
 def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=0.0):
     """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma).
     Con TEXTURA > 0 además desenvuelve la malla y hornea color, relieve y material en tres imágenes dentro del .glb."""
-    tree = arbol(); DIRS = _dirs()
+    PARTES.sort(key=lambda p: p.mat == "cristal")   # los lentes van al final: el juego los dibuja aparte, como vidrio transparente (extras.cristal = primer índice)
+    tree = arbol(); DIRS = _dirs(); i_cristal = None
     POS, NOR, COL, JNT, WGT, IDX, UV = [], [], [], [], [], [], []
     uvs = _desenvuelve(PARTES) if TEXTURA else None
     cos_lim = math.cos(math.radians(42))
@@ -440,6 +441,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
             w = sorted(p.regla(v.co).items(), key=lambda x: -x[1])[:4] if piel else [("hips", 1.0)]; t = sum(x[1] for x in w) or 1.0
             q = [int(round(x[1] / t * 255)) for x in w]; q[0] += 255 - sum(q)
             npes.append(([ORDEN.index(x[0]) for x in w] + [0, 0, 0])[:4] + (q + [0, 0, 0])[:4])
+        if p.mat == "cristal" and i_cristal is None: i_cristal = len(IDX)
         mapa = {}; puv = uvs[PARTES.index(p)] if uvs else None
         for fi, fc in enumerate(bm.faces):
             for ci, v in enumerate(fc.verts):
@@ -458,6 +460,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                     COL.append(ncol[v.index]); JNT.append(npes[v.index][:4]); WGT.append(npes[v.index][4:])
                 IDX.append(i)
     nv, nt = len(POS), len(IDX) // 3
+    if i_cristal is not None and piel: extras = dict(extras or {}, cristal=i_cristal)
     # ---- .glb
     def pad(b, c=b"\0"): return b + c * ((4 - len(b) % 4) % 4)
     bufs = [pad(b"".join(struct.pack("<3f", *p) for p in POS)), pad(b"".join(struct.pack("<3b", *(max(-127, min(127, int(round(c * 127)))) for c in n)) for n in NOR)),

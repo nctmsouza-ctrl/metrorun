@@ -1051,7 +1051,10 @@ if __name__ == "__main__":
         L.SEM, L.LADO = {"veterinario": ((3, 1, 7), -0.8), "atleta": ((11, 5, 2), 0.6), "ingeniero": ((6, 14, 9), 0.5), "medica": ((1, 8, 15), -0.5), "grafitera": ((17, 3, 4), 0.7), "cantante": ((9, 12, 6), -0.6)}.get(nombre, ((3, 1, 7), 0.0))
         fn()
         if os.environ.get("CV_SOLO") == "cabeza" and nombre != "perro":   # prueba rápida de accesorios: solo lo que va en la cabeza (toda la textura para ella)
-            L.PARTES[:] = [pt for pt in L.PARTES if set(pt.regla(Vector((0, 0, 1.5)))) <= {"head", "hair", "neck"}]
+            def _arriba(pt):
+                c = sum((v.co for v in pt.bm.verts), Vector((0, 0, 0))) / max(1, len(pt.bm.verts))
+                return c.z > 1.3 and set(pt.regla(c)) <= {"head", "hair", "neck"}
+            L.PARTES[:] = [pt for pt in L.PARTES if _arriba(pt)]
         if nombre != "perro":   # tamaño de la cabeza (y de todo lo que va en ella)
             piv = Vector((0, -0.005, 1.335))
             for pt in L.PARTES:
