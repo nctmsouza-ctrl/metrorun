@@ -1,9 +1,9 @@
-/* Cyber-Vet · js/juego/zombis-motor.js — generador de vóxeles, animación y cadáveres.
+/* Cyber-Vet · js/juego/zombis-motor.js — malla orgánica de los zombis, animación y cadáveres.
    Script clásico: continuación de js/juego/zombis.js. */
 "use strict";
 const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS, Z_ABOM } = (function () {
   const { VS, JOINTS, DESIGN } = _Z;
-  /* ---------- vóxeles: superelipsoides → caras visibles con color por vértice ---------- */
+  /* ---------- primitivas: superelipsoides (centro, radios, exponentes, giro) ---------- */
   const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
   const _v = new THREE.Vector3();
   function inside(pr, x, y, z, g) {
@@ -13,63 +13,110 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     e1 = pr.e[0], e2 = pr.e[1];
     return Math.pow(Math.pow(a, 2 / e2) + Math.pow(c, 2 / e2), e2 / e1) + Math.pow(b, 2 / e1) <= 1;
   }
-  // 6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera
-  const FACES = [[1, 0, 0, 0.82], [-1, 0, 0, 0.82], [0, 1, 0, 1], [0, -1, 0, 0.55], [0, 0,
-  1, 0.92], [0, 0, -1, 0.92]].map(([nx, ny, nz, sh]) => {
-    const n = [nx, ny, nz], ax = nx ? 0 : ny ? 1 : 2, t1 = (ax + 1) % 3, t2 = (ax + 2) % 3, q = [];
-    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = n[ax]; p[t1] = a; p[t2] = b; q.push(p); }
-    const A = q[0], B = q[1], C = q[2], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
-    if ((u[1] * w[2] - u[2] * w[1]) * nx + (u[2] * w[0] - u[0] * w[2]) * ny + (u[0] * w[1] - u[1] * w[0]) * nz < 0) q.reverse();
-    return { n, sh, q };
-  });
+  /* ---------- malla orgánica: las primitivas de cada pieza se funden en una superficie suave (campo de distancias + "surface nets").
+     Misma grilla que los cubos de antes, pero la piel sale continua, con normales suaves, sombra en los huecos y color por vértice. ---------- */
   let SEED = 7771; const rnd = () => { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; };
-  const _c = new THREE.Color();
-  function jointGeo(S, Pn, VS) {
+  const _c = new THREE.Color(), redondea = e => e < 1 ? 0.3 + 0.7 * e : e, FUNDE = 0.022;
+  function dist(pr, x, y, z) {
+    x -= pr.c[0]; y -= pr.c[1]; z -= pr.c[2];
+    if (pr.inv) { _v.set(x, y, z).applyMatrix4(pr.inv); x = _v.x; y = _v.y; z = _v.z; }
+    const s = pr.s, a = Math.abs(x / s[0]), b = Math.abs(y / s[1]), c = Math.abs(z / s[2]);
+    if (a > 1.7 || b > 1.7 || c > 1.7) return (Math.max(a, b, c) - 1) * pr.ms;
+    return (Math.pow(Math.pow(Math.pow(a, 2 / pr.E2) + Math.pow(c, 2 / pr.E2), pr.E2 / pr.E1) + Math.pow(b, 2 / pr.E1), pr.E1 / 2) - 1) * pr.ms;
+  }
+  let _q = 0;
+  function campo(S, x, y, z) { // distancia (aprox.) a la unión fundida; deja en _q la primitiva más cercana
+    let d = 1e9, dm = 1e9;
+    for (let i = 0; i < S.length; i++) {
+      const di = dist(S[i], x, y, z);
+      if (di <= dm + 1e-4) { dm = di; _q = i; }
+      const h = Math.max(FUNDE - Math.abs(d - di), 0) / FUNDE; d = Math.min(d, di) - h * h * FUNDE * 0.25;
+    }
+    return d;
+  }
+  const ARISTAS = []; for (let c = 0; c < 8; c++) for (const bit of [1, 2, 4]) if (!(c & bit)) ARISTAS.push([c, c | bit]);
+  const oscuro = c => ((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11 < 30;
+  const bulto = (x, y, z) => Math.sin(x * 23.1 + y * 9.3) * Math.sin(y * 17.7 + z * 14.9) * Math.sin(z * 21.3 + x * 11.1);
+  function jointGeo(S, Pn, h, det) {
+    // la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sólido
+    const Hueco = Pn.filter(p => !p.em && oscuro(p.col)), gordo = h * 0.3, Brillo = Pn.filter(p => p.em).map(p => Object.assign({}, p, { s: p.s.map(v => v + gordo) }));
+    Pn = Pn.filter(p => !p.em);
+    for (const p of S.concat(Hueco, Brillo)) { p.E1 = redondea(p.e[0]); p.E2 = redondea(p.e[1]); p.ms = Math.min(p.s[0], p.s[1], p.s[2]); }
+    const sup = (x, y, z) => { let d = campo(S, x, y, z) - infla; if (!det) d -= 0.006 * bulto(x, y, z);
+      for (let i = 0; i < Hueco.length; i++) d = Math.max(d, -dist(Hueco[i], x, y, z) - 0.011);
+      for (let i = 0; i < Brillo.length; i++) d = Math.min(d, dist(Brillo[i], x, y, z)); return d; };
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (const p of S) {
       const r = p.r ? Math.max(...p.s) : 0;
+      for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], p.c[a] - (r || p.s[a])); mx[a] = Math.max(mx[a], p.c[a] + (r || p.s[a])); }
+    }
+    const o = mn.map(v => (Math.floor(v / h) - 1) * h), N = mx.map((v, a) => Math.ceil((v - o[a]) / h) + 3), N1 = N[1], N2 = N[2],
+      C = (i, k, l) => (i * N1 + k) * N2 + l, D = new Float32Array(N[0] * N1 * N2), infla = det ? h * 0.12 : 0;
+    for (let i = 0; i < N[0]; i++) for (let k = 0; k < N1; k++) for (let l = 0; l < N2; l++) D[C(i, k, l)] = sup(o[0] + i * h, o[1] + k * h, o[2] + l * h);
+    // un vértice por celda que la superficie cruza, en el promedio de los cruces de sus aristas
+    const vid = new Int32Array(D.length).fill(-1), P = [], dv = new Float32Array(8);
+    for (let i = 0; i < N[0] - 1; i++) for (let k = 0; k < N1 - 1; k++) for (let l = 0; l < N2 - 1; l++) {
+      let neg = 0;
+      for (let c = 0; c < 8; c++) { dv[c] = D[C(i + (c & 1), k + ((c >> 1) & 1), l + ((c >> 2) & 1))]; if (dv[c] < 0) neg++; }
+      if (!neg || neg === 8) continue;
+      let sx = 0, sy = 0, sz = 0, n = 0;
+      for (const [a, b] of ARISTAS) if ((dv[a] < 0) !== (dv[b] < 0)) {
+        const t = dv[a] / (dv[a] - dv[b]);
+        sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += ((a >> 1) & 1) + (((b >> 1) & 1) - ((a >> 1) & 1)) * t; sz += ((a >> 2) & 1) + (((b >> 2) & 1) - ((a >> 2) & 1)) * t; n++;
+      }
+      vid[C(i, k, l)] = P.length / 3; P.push(o[0] + (i + sx / n) * h, o[1] + (k + sy / n) * h, o[2] + (l + sz / n) * h);
+    }
+    if (!P.length) return { lit: null, em: null };
+    // un cuadrilátero por arista de la grilla que cruza la superficie, orientado hacia afuera
+    const Q = [], eje = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    for (let i = 1; i < N[0] - 1; i++) for (let k = 1; k < N1 - 1; k++) for (let l = 1; l < N2 - 1; l++) {
+      const d0 = D[C(i, k, l)];
       for (let a = 0; a < 3; a++) {
-        mn[a] = Math.min(mn[a], p.c[a] - (r || p.s[a]));
-        mx[a] = Math.max(mx[a], p.c[a] + (r || p.s[a]));
+        const e = eje[a], d1 = D[C(i + e[0], k + e[1], l + e[2])];
+        if ((d0 < 0) === (d1 < 0)) continue;
+        const u = eje[(a + 1) % 3], w = eje[(a + 2) % 3], cel = (p, q) => vid[C(i - u[0] * p - w[0] * q, k - u[1] * p - w[1] * q, l - u[2] * p - w[2] * q)],
+          v = [cel(1, 1), cel(0, 1), cel(0, 0), cel(1, 0)];
+        if (v[0] < 0 || v[1] < 0 || v[2] < 0 || v[3] < 0) continue;
+        if (d0 < 0) Q.push(v[0], v[1], v[2], v[3]); else Q.push(v[3], v[2], v[1], v[0]);
       }
     }
-    const o = mn.map(v => Math.floor(v / VS) * VS), n = mx.map((v, a) => Math.ceil((v - o[a]) / VS) + 1),
-    id = new Int16Array(n[0] * n[1] * n[2]).fill(-1);
-    const I = (i, k, l) => (i * n[1] + k) * n[2] + l, empty = (i, k, l) => i < 0 || k < 0 || l < 0 || i >= n[0] || k >= n[1] || l >= n[2] || id[I(i,
-    k, l)] < 0;
-    for (let i = 0; i < n[0]; i++) for (let k = 0; k < n[1]; k++) for (let l = 0; l < n[2]; l++) {
-      const x = o[0] + (i + 0.5) * VS, y = o[1] + (k + 0.5) * VS, z = o[2] + (l + 0.5) * VS;
-      for (let q = S.length - 1; q >= 0; q--) if (inside(S[q], x, y, z, 0)) { id[I(i, k, l)] = q; break; }
-    }
-    const out = { lit: { p: [], c: [] }, em: { p: [], c: [] } }, h = VS / 2;
-    for (let i = 0; i < n[0]; i++) for (let k = 0; k < n[1]; k++) for (let l = 0; l < n[2]; l++) {
-      const q = id[I(i, k, l)]; if (q < 0) continue;
-      const vis = FACES.filter(F => empty(i + F.n[0], k + F.n[1], l + F.n[2])); if (!vis.length) continue;
-      const x = o[0] + (i + 0.5) * VS, y = o[1] + (k + 0.5) * VS, z = o[2] + (l + 0.5) * VS; let pr = S[q];
-      for (let t = Pn.length - 1; t >= 0; t--) if (inside(Pn[t], x, y, z, VS * 0.55)) { pr = Pn[t]; break; }
-      const T = pr.em ? out.em : out.lit, nz = pr.em ? 1 : 1 + (rnd() - 0.5) * 0.16;
+    const nv = P.length / 3, idx = new (nv > 65000 ? Uint32Array : Uint16Array)(Q.length / 4 * 6);
+    for (let f = 0, q = 0; q < Q.length; q += 4, f += 6) { idx[f] = Q[q]; idx[f + 1] = Q[q + 1]; idx[f + 2] = Q[q + 2]; idx[f + 3] = Q[q]; idx[f + 4] = Q[q + 2]; idx[f + 5] = Q[q + 3]; }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    g.computeVertexNormals();
+    // color: el de la primitiva dueña (o la pintura encima), oscurecido en los huecos y con un grano leve
+    const Nn = g.attributes.normal.array, col = new Float32Array(nv * 3), em = new Uint8Array(nv), ec = new Float32Array(nv * 3), al = 0.07, gp = h * 0.55 + 0.008;
+    for (let i = 0; i < nv; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = Nn[i * 3], ny = Nn[i * 3 + 1], nz = Nn[i * 3 + 2];
+      campo(S, x, y, z); let pr = S[_q];
+      const jx = 0.013 * Math.sin(y * 71 + z * 43), jy = 0.013 * Math.sin(x * 63 + z * 51); // bordes irregulares en manchas y parches
+      for (let t = Pn.length - 1; t >= 0; t--) if (inside(Pn[t], x + jx, y + jy, z, gp)) { pr = Pn[t]; break; }
+      for (let t = 0; t < Brillo.length; t++) if (dist(Brillo[t], x, y, z) < 0.005) { pr = Brillo[t]; break; }
+      const ao = Math.max(0, Math.min(1, campo(S, x + nx * al, y + ny * al, z + nz * al) / al)), k = (0.66 + 0.34 * ao) * (1.04 + rnd() * 0.12) * (0.93 + 0.07 * ny);
       _c.setHex(pr.col);
-      for (const F of vis) { const s = pr.em ? 1.25 : F.sh * nz;
-        for (const p of F.q) { T.p.push(x + p[0] * h, y + p[1] * h, z + p[2] * h); T.c.push(Math.min(1, _c.r * s), Math.min(1, _c.g * s), Math.min(1, _c.b * s)); } }
+      if (pr.em) { em[i] = 1; ec[i * 3] = Math.min(1, _c.r * 1.25); ec[i * 3 + 1] = Math.min(1, _c.g * 1.25); ec[i * 3 + 2] = Math.min(1, _c.b * 1.25); }
+      const m = pr.em ? 0.55 : k; col[i * 3] = Math.min(1, _c.r * m); col[i * 3 + 1] = Math.min(1, _c.g * m); col[i * 3 + 2] = Math.min(1, _c.b * m);
     }
-    const mk = T => { if (!T.p.length) return null;
-    const g = new THREE.BufferGeometry(), nv = T.p.length / 3, idx = new (nv > 65000 ? Uint32Array : Uint16Array)(nv / 4 * 6);
-      for (let f = 0, v = 0; v < nv; v += 4, f += 6) {
-        idx[f] = v;
-        idx[f + 1] = v + 1;
-        idx[f + 2] = v + 2;
-        idx[f + 3] = v;
-        idx[f + 4] = v + 2;
-        idx[f + 5] = v + 3;
-      }
-      g.setAttribute("position", new THREE.Float32BufferAttribute(T.p, 3));
-      g.setAttribute("color", new THREE.Float32BufferAttribute(T.c, 3));
-      g.setIndex(new THREE.BufferAttribute(idx, 1));
-      g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
-    return { lit: mk(out.lit), em: mk(out.em) };
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere();
+    // lo que brilla (ojos, ácido, cables): parche encima de la piel, sin luz
+    const EP = [], EC = [], sep = 0.004;
+    for (let q = 0; q < Q.length; q += 4) {
+      let n = 0, cx = 0, cy = 0, cz = 0, r = 0, gg = 0, bb = 0;
+      for (let j = 0; j < 4; j++) { const v = Q[q + j]; if (em[v]) { n++; cx += P[v * 3]; cy += P[v * 3 + 1]; cz += P[v * 3 + 2]; r = ec[v * 3]; gg = ec[v * 3 + 1]; bb = ec[v * 3 + 2]; } }
+      if (!n) continue; cx /= n; cy /= n; cz /= n;
+      for (let j = 0; j < 4; j++) { const v = Q[q + j], t = em[v] ? 1 : 0.3;
+        EP.push(cx + (P[v * 3] - cx) * t + Nn[v * 3] * sep, cy + (P[v * 3 + 1] - cy) * t + Nn[v * 3 + 1] * sep, cz + (P[v * 3 + 2] - cz) * t + Nn[v * 3 + 2] * sep); EC.push(r, gg, bb); }
+    }
+    let ge = null;
+    if (EP.length) {
+      const ne = EP.length / 3, ie = new (ne > 65000 ? Uint32Array : Uint16Array)(ne / 4 * 6);
+      for (let f = 0, v = 0; v < ne; v += 4, f += 6) { ie[f] = v; ie[f + 1] = v + 1; ie[f + 2] = v + 2; ie[f + 3] = v; ie[f + 4] = v + 2; ie[f + 5] = v + 3; }
+      ge = new THREE.BufferGeometry(); ge.setAttribute("position", new THREE.Float32BufferAttribute(EP, 3)); ge.setAttribute("color", new THREE.Float32BufferAttribute(EC, 3));
+      ge.setIndex(new THREE.BufferAttribute(ie, 1)); ge.computeBoundingSphere();
+    }
+    return { lit: g, em: ge };
   }
-  // las normales por vértice se calculan por cara (cada cara tiene sus 4 vértices propios), así que quedan planas
-  // detalle 0: de cerca · 1: a más de 22 m, cubos del doble · 2: a más de 55 m, del triple (2.600 y 1.200 triángulos en vez de 10.500)
+  // detalle 0: de cerca · 1: a más de 22 m, grilla del doble · 2: a más de 55 m, del triple
   const CACHE = [{}, {}, {}];
   function geos(v, det = 0) {
     if (CACHE[det][v]) return CACHE[det][v];
@@ -78,9 +125,17 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
       if (pr.r) pr.inv = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...pr.r)).invert();
       (byJ[pr.j] = byJ[pr.j] || []).push(pr);
     }
+    // codos y rodillas: una bola en el extremo de la pieza de arriba, para que el miembro no se vea cortado al doblarse
+    for (const n in JOINTS) {
+      const [par, x, y, z] = JOINTS[n];
+      if (!par || par === "root" || par === "torso" || !byJ[n] || !byJ[par]) continue;
+      let m = null, dm = 1e9;
+      for (const p of byJ[par]) if (!p.paint && !p.em) { const d = Math.hypot(p.c[0] - x, p.c[1] - y, p.c[2] - z) - Math.max(...p.s); if (d < dm) { dm = d; m = p; } }
+      if (m && dm < 0.12) { const r = Math.min(m.s[0], m.s[2]) * 0.9; byJ[par].unshift({ j: par, c: [x, y, z], s: [r, r, r], e: [1, 1], col: m.col }); }
+    }
     for (const j in byJ) {
       const S = byJ[j].filter(p => !p.paint), Pn = byJ[j].filter(p => p.paint);
-      if (S.length) res[j] = jointGeo(S, Pn, VS * (det + 1));
+      if (S.length) res[j] = jointGeo(S, Pn, VS * (det + 1), det);
     }
     return CACHE[det][v] = res;
   }
