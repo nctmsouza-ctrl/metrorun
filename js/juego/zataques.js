@@ -42,17 +42,19 @@ const ZA = (function () {
   }
   const setP = (arr, x, y, z) => { for (const m of arr) m.position.set(x, y, z); };
   const alive = e => !e || enemies.includes(e);
-  const pd = (x, z) => Math.hypot(st.x - x, st.z - z);
+  // apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]
+  const pd = (j, x, z) => Math.hypot(j.st.x - x, j.st.z - z);
+  const sacudir = k => { for (const j of players) j.st.shake = Math.max(j.st.shake || 0, k); };
   const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
   const blocked = (x, z) => !!pointInBox(x, 0.6, z, 0);
-  function hit(n) { if (st.hp <= 0 || st.dashT > 0 || st.invuln > 0) return false; hurt(n); return true; }
+  function hit(n, j) { const st = j.st; if (st.hp <= 0 || st.dashT > 0 || st.invuln > 0) return false; hurt(n, j); return true; }
   const SEEN = {}; // consejo la primera vez que aparece cada ataque
   function hint(k, msg, col) { if (SEEN[k]) return; SEEN[k] = 1; toast(msg, col || "#ffd27a"); }
   function add(a) { a.t = 0; L.push(a); return a; }
 
   /* ---- globo en arco (ácido, telaraña, lo que sea) ---- */
   function lob(e, tx, tz, o = {}) {
-    if (blocked(tx, tz)) { tx = st.x; tz = st.z; }
+    if (blocked(tx, tz)) { const st = objetivoSt(e); tx = st.x; tz = st.z; }
     const x0 = e.x, z0 = e.z, y0 = (e.h || 1.8) * 0.7, T = o.t || 1.1, R = o.r || 1.6, col = o.col || 0x9aff3a, H = o.arc || 4;
     const mk = marker(tx, tz, R, col), b = ball(col, o.size || 0.28);
     tone(300, 140, 0.18, "sine", 0.03);
@@ -62,7 +64,7 @@ const ZA = (function () {
       mk[0].material.opacity = 0.1 + 0.25 * k; mk[1].material.opacity = 0.4 + 0.6 * k; mk[1].scale.setScalar(R * (1.3 - 0.3 * k));
       if (k < 1) return true;
       puff(tx, 0.4, tz, 16, col, 4, 2); tone(140, 60, 0.15, "sawtooth", 0.03);
-      if (pd(tx, tz) < R && st.y < 1.3) hit(o.dmg || 12);
+      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.3) hit(o.dmg || 12, j);
       if (o.charco) charco(tx, tz, R * 1.05, col, o.charco);
       if (o.web) telarana(tx, tz, R * 1.5);
       if (o.onLand) o.onLand(tx, tz);
@@ -75,11 +77,12 @@ const ZA = (function () {
     return add({ step(dt) {
       tick -= dt; const f = this.t > life - 0.6 ? (life - this.t) / 0.6 : 1;
       d.material.opacity = 0.3 * f * (0.85 + 0.15 * Math.sin(this.t * 6));
-      if (tick <= 0 && st.onGround && pd(x, z) < R) {
+      if (tick <= 0) for (const j of players) {
+        const st = j.st; if (!st.onGround || pd(j, x, z) >= R) continue;
         tick = 0.5;
-        if (hit(5)) {
+        if (hit(5, j)) {
           puff(st.x, 0.3, st.z, 5, col, 2, 1);
-          hint("charco", "ÁCIDO EN EL SUELO · NO LO PISES", "#b8ff6a");
+          if (j.local) hint("charco", "ÁCIDO EN EL SUELO · NO LO PISES", "#b8ff6a");
         }
       }
       if (Math.random() < 0.12) puff(x + (Math.random() - 0.5) * R, 0.2, z + (Math.random() - 0.5) * R, 1, col, 0.5, 1.2);
@@ -98,11 +101,12 @@ const ZA = (function () {
     for (const k of [0.4, 0.75, 1]) { const r = mesh(G.ring, 0xffffff, 0.4, true); r.scale.setScalar(R * k); M.push(r); }
     M[0].scale.setScalar(R); for (const m of M) m.position.set(x, Y + 0.02, z);
     return add({ step(dt) {
-      if (st.onGround && pd(x, z) < R) {
+      for (const j of players) {
+        const st = j.st; if (!st.onGround || pd(j, x, z) >= R) continue;
         const k = Math.max(0, 1 - 9 * dt);
         st.vx *= k;
         st.vz *= k;
-        hint("web", "¡TELARAÑA! · SALTA PARA SOLTARTE", "#e8e8f0");
+        if (j.local) hint("web", "¡TELARAÑA! · SALTA PARA SOLTARTE", "#e8e8f0");
       }
       const f = Math.min(1, (6 - this.t) / 0.6); for (const m of M) m.material.opacity = (m === M[0] ? 0.18 : 0.28) * f;
       return this.t < 6;
@@ -110,7 +114,7 @@ const ZA = (function () {
   }
   /* ---- abanico de proyectiles rectos (primero muestra las líneas) ---- */
   function fan(e, o = {}) {
-    const n = o.n || 5, sp = o.spread || 1, col = o.col || 0xff7a1a, V = o.v || 15, wind = o.wind ?? 0.55, y = o.y || 1.05;
+    const n = o.n || 5, sp = o.spread || 1, col = o.col || 0xff7a1a, V = o.v || 15, wind = o.wind ?? 0.55, y = o.y || 1.05, st = objetivoSt(e);
     const a0 = Math.atan2(st.z - e.z, st.x - e.x), lines = [], bolts = []; let fired = false;
     for (let i = 0; i < n; i++) { const a = a0 + (n > 1 ? (i / (n - 1) - 0.5) * sp : 0), l = mesh(G.box, col, 0.2, true);
       l.scale.set(10, 0.02, 0.14);
@@ -135,9 +139,9 @@ const ZA = (function () {
       let any = false;
       for (const q of bolts) { if (!q.ok) continue;
         q.x += q.vx * dt; q.z += q.vz * dt; setP(q.b, q.x, y, q.z);
-        const gone = blocked(q.x, q.z) || this.t > wind + 2.4, hitP = !gone && Math.hypot(st.x - q.x,
-        st.z - q.z) < 0.7 && Math.abs(st.y + 0.9 - y) < 0.85;
-        if (hitP && hit(o.dmg || 10)) puff(q.x, y, q.z, 8, col, 3, 1);
+        const gone = blocked(q.x, q.z) || this.t > wind + 2.4,
+        hitP = !gone && players.find(j => pd(j, q.x, q.z) < 0.7 && Math.abs(j.st.y + 0.9 - y) < 0.85);
+        if (hitP && hit(o.dmg || 10, hitP)) puff(q.x, y, q.z, 8, col, 3, 1);
         if (gone || hitP) { q.ok = false; for (const m of q.b) m.visible = false; continue; }
         any = true; }
       return any;
@@ -148,14 +152,15 @@ const ZA = (function () {
   function onda(x, z, o = {}) {
     const col = o.col || 0xff4a3a, max = o.max || 13, V = o.v || 8, w = mesh(G.wall, col, 0.55,
     true), g = mesh(G.ring, col, 0.8, true);
-    w.position.set(x, Y - 0.05, z); g.position.set(x, Y, z); let done = false;
+    w.position.set(x, Y - 0.05, z); g.position.set(x, Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
     hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); tone(90, 40, 0.35, "sawtooth", 0.05);
     return add({ step() {
       const r = 0.6 + V * this.t, f = 1 - r / max; w.scale.set(r, o.h || 0.6, r); g.scale.setScalar(r);
       w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
-      if (!done && Math.abs(pd(x, z) - r) < 0.55 && st.onGround && hit(o.dmg || 14)) {
-        done = true;
-        const d = pd(x, z) || 1;
+      for (const j of players) {
+        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || !hit(o.dmg || 14, j)) continue;
+        done.add(j);
+        const d = pd(j, x, z) || 1;
         st.vx += (st.x - x) / d * 7;
         st.vz += (st.z - z) / d * 7;
       }
@@ -164,7 +169,7 @@ const ZA = (function () {
   }
   /* ---- fila de púas que avanza hacia donde estabas ---- */
   function puas(e, o = {}) {
-    const n = o.n || 9, col = o.col || 0xe0d4b4, a = Math.atan2(st.z - e.z, st.x - e.x), P = [];
+    const st = objetivoSt(e), n = o.n || 9, col = o.col || 0xe0d4b4, a = Math.atan2(st.z - e.z, st.x - e.x), P = [];
     for (let i = 0; i < n; i++) {
       const d = 2.2 + i * 1.6, x = e.x + Math.cos(a) * d, z = e.z + Math.sin(a) * d;
       if (blocked(x, z)) break;
@@ -190,7 +195,7 @@ const ZA = (function () {
         p.s2.position.x += 0.35;
         p.s2.rotation.z = -0.35;
           puff(p.x, 0.3, p.z, 6, 0x8a2a2a, 3, 2); kill(p.mk[0]); kill(p.mk[1]); p.mk = [];
-          if (pd(p.x, p.z) < 1.05 && st.y < 2) hit(o.dmg || 16); }
+          for (const j of players) if (pd(j, p.x, p.z) < 1.05 && j.st.y < 2) hit(o.dmg || 16, j); }
         if (p.sp) {
           const h = t < 0.6 ? (t - 0.5) / 0.1 : t < 1.3 ? 1 : Math.max(0, 1 - (t - 1.3) / 0.6);
           p.sp.scale.set(0.45, 2.3 * h, 0.45);
@@ -203,7 +208,7 @@ const ZA = (function () {
   }
   /* ---- lluvia: cosas que caen sobre círculos alrededor del jugador (uno justo encima) ---- */
   function lluvia(e, o = {}) {
-    const n = o.n || 6, R = o.r || 1.4, col = o.col || 0xff7a3a, items = [];
+    const st = objetivoSt(e), n = o.n || 6, R = o.r || 1.4, col = o.col || 0xff7a3a, items = [];
     for (let i = 0; i < n; i++) { const ang = Math.random() * 6.283, d = i === 0 ? 0 : 2 + Math.random() * (o.spread || 6);
       const x = st.x + Math.cos(ang) * d + (i === 0 ? st.vx * 0.5 : 0), z = st.z + Math.sin(ang) * d + (i === 0 ? st.vz * 0.5 : 0);
       if (!blocked(x, z)) items.push({ x, z, t0: i * (o.gap || 0.2) }); }
@@ -221,7 +226,7 @@ const ZA = (function () {
         it.mk[1].scale.setScalar(R * (1.3 - 0.3 * k)); it.mk[0].material.opacity = 0.1 + 0.3 * k;
         if (k >= 1) { it.done = true;
         puff(it.x, 0.4, it.z, 12, col, 4, 2);
-        if (pd(it.x, it.z) < R && st.y < 1.5) hit(o.dmg || 14);
+        for (const j of players) if (pd(j, it.x, it.z) < R && j.st.y < 1.5) hit(o.dmg || 14, j);
         if (o.onLand) o.onLand(it.x, it.z);
           for (const m of [...it.mk, ...it.ob]) kill(m); it.mk = it.ob = null; } }
       return any;
@@ -229,11 +234,11 @@ const ZA = (function () {
   }
   /* ---- rayo que barre: bajo (salta) o alto (deslízate por debajo) ---- */
   function rayo(e, o = {}) {
-    const high = !!o.alto, col = o.col || (high ? 0xff4af0 : 0x30e8ff), Lb = o.len || 17, T0 = o.wind || 0.85,
+    const st = objetivoSt(e), high = !!o.alto, col = o.col || (high ? 0xff4af0 : 0x30e8ff), Lb = o.len || 17, T0 = o.wind || 0.85,
     T1 = o.dur || 1.5, sw = o.sweep || 2.6;
     const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = Math.random() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
     const beam = mesh(G.box, col, 0.3, true), halo = mesh(G.box, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
-    let done = false, prev = null;
+    const done = new Set(), prev = new Map(); // por jugador: ya golpeado · ángulo anterior
     hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
     high ? "#ff8af8" : "#7ae8ff");
     const A = add({ owner: e, step() {
@@ -250,14 +255,15 @@ const ZA = (function () {
       beam.material.opacity = on ? 0.95 : 0.25 + 0.2 * Math.sin(this.t * 30);
       halo.material.opacity = on ? 0.22 : 0;
       stripe.material.opacity = on ? 0.35 : 0.15;
-      if (on && !done) { const d = pd(e.x, e.z), pa = Math.atan2(st.z - e.z, st.x - e.x), df = wrap(pa - ang);
-        const cross = prev !== null && Math.sign(df) !== Math.sign(prev) && Math.abs(df) < 1,
+      if (on) for (const j of players) { if (done.has(j)) continue;
+        const st = j.st, d = pd(j, e.x, e.z), pa = Math.atan2(st.z - e.z, st.x - e.x), df = wrap(pa - ang);
+        const cross = prev.has(j) && Math.sign(df) !== Math.sign(prev.get(j)) && Math.abs(df) < 1,
         near = Math.abs(df) < Math.atan2(0.45, Math.max(d, 0.5));
         if (d < Lb && (cross || near)) {
           const safe = high ? (st.sliding || st.slideT > 0) : !st.onGround;
-          if (!safe && hit(o.dmg || 18)) done = true;
+          if (!safe && hit(o.dmg || 18, j)) done.add(j);
         }
-        prev = df; }
+        prev.set(j, df); }
       if (on && Math.random() < 0.5) puff(e.x + c * Lb * Math.random(), y, e.z + s * Lb * Math.random(), 1, col, 1, 0.5);
       return this.t < T0 + T1 + 0.1;
     }, end() { kill(beam); kill(halo); kill(stripe); } });
@@ -275,7 +281,7 @@ const ZA = (function () {
     }
     hint("orbes", "¡ORBES QUE TE SIGUEN! · CORRE Y GIRA EN SECO", "#ff8aa8"); tone(700, 300, 0.4, "triangle", 0.03);
     return add({ step(dt) {
-      let any = false;
+      let any = false; const ob = e && players.includes(e.obj) ? e.obj : players[0], st = ob.st;
       for (const q of Q) { if (!q.ok) continue; any = true; if (this.t < q.t0) continue; if (!q.b) q.b = ball(col, 0.3);
         const tx = st.x - q.x, ty = st.y + 1 - q.y, tz = st.z - q.z, l = Math.hypot(tx, ty,
         tz) || 1, kk = Math.min(1, (this.t - q.t0 < 0.6 ? 0.5 : 1.7) * dt);
@@ -284,14 +290,14 @@ const ZA = (function () {
         q.b[1].scale.setScalar(0.66 + 0.12 * Math.sin(this.t * 12));
         if (Math.random() < 0.4) puff(q.x, q.y, q.z, 1, col, 0.3, 0.2);
         const boom = l < 0.8, gone = blocked(q.x, q.z) && q.y < 3 || this.t - q.t0 > 6.5;
-        if (boom) hit(o.dmg || 14);
+        if (boom) hit(o.dmg || 14, ob);
         if (boom || gone) { q.ok = false; puff(q.x, q.y, q.z, 14, col, 4, 1); for (const m of q.b) kill(m); q.b = null; } }
       return any;
     }, end() { for (const q of Q) if (q.b) for (const m of q.b) kill(m); } });
   }
   /* ---- salto del jefe: cae donde estabas y suelta una onda ---- */
   function salto(e, o = {}) {
-    let tx = st.x + st.vx * 0.3, tz = st.z + st.vz * 0.3; if (blocked(tx, tz)) { tx = st.x; tz = st.z; }
+    const st = objetivoSt(e); let tx = st.x + st.vx * 0.3, tz = st.z + st.vz * 0.3; if (blocked(tx, tz)) { tx = st.x; tz = st.z; }
     const x0 = e.x, z0 = e.z, R = o.r || 3.2, Tw = 0.45, T = o.t || 1.0, H = o.h || 7, mk = marker(tx, tz, R, 0xff3a2a);
     hint("salto", "¡VA A SALTARTE ENCIMA! · SAL DEL CÍRCULO Y SALTA LA ONDA", "#ff8a6a");
     const A = add({ owner: e, step() {
@@ -301,8 +307,8 @@ const ZA = (function () {
       const k = Math.min(1, (this.t - Tw) / T); e.x = x0 + (tx - x0) * k; e.z = z0 + (tz - z0) * k; e.air = H * 4 * k * (1 - k);
       e.g.position.set(e.x, e.air, e.z); e.g.rotation.y = Math.atan2(x0 - tx, z0 - tz);
       if (k < 1) return true;
-      e.air = 0; puff(tx, 0.5, tz, 30, 0x6a4a3a, 7, 3); tone(70, 30, 0.4, "sawtooth", 0.06); st.shake = Math.max(st.shake || 0, 0.5);
-      if (pd(tx, tz) < R && st.y < 1.2) hit(o.dmg || 22);
+      e.air = 0; puff(tx, 0.5, tz, 30, 0x6a4a3a, 7, 3); tone(70, 30, 0.4, "sawtooth", 0.06); sacudir(0.5);
+      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.2) hit(o.dmg || 22, j);
       onda(tx, tz, { max: 9, v: 9, dmg: 10, col: o.col || 0xff6a3a });
       return false;
     }, end() { kill(mk[0]); kill(mk[1]); if (e) e.air = 0; } });
@@ -315,10 +321,10 @@ const ZA = (function () {
     const A = add({ owner: e, step(dt) {
       if (!alive(e)) return false;
       if (this.t < T) {
-        const d = pd(e.x, e.z);
+        for (const j of players) { const st = j.st, d = pd(j, e.x, e.z);
         if (d < 18 && d > 1.2) { const ux = (e.x - st.x) / d, uz = (e.z - st.z) / d, v = (o.f || 3.4) * dt,
         nx = st.x + ux * v, nz = st.z + uz * v;
-          if (!pointInBox(nx, st.y + 0.9, nz, 0.35)) { st.x = nx; st.z = nz; } }
+          if (!pointInBox(nx, st.y + 0.9, nz, 0.35)) { st.x = nx; st.z = nz; } } }
         if (Math.floor(this.t / 0.35) !== Math.floor((this.t - dt) / 0.35)) {
           const r = mesh(G.ring, col, 0.6, true);
           r.position.set(e.x, Y, e.z);
@@ -341,7 +347,7 @@ const ZA = (function () {
         A.bit = true;
         puff(e.x, 2, e.z, 30, 0xff2a3a, 6, 2);
         tone(120, 40, 0.3, "square", 0.06);
-        if (pd(e.x, e.z) < (o.r || 4.5)) hit(o.dmg || 26);
+        for (const j of players) if (pd(j, e.x, e.z) < (o.r || 4.5)) hit(o.dmg || 26, j);
       }
       return this.t < T + 0.4;
     }, end() { for (const r of R) kill(r); } });

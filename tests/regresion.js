@@ -129,6 +129,41 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.local && r.localIntacto && r.avance > 5 && r.iguales && r.tope === 6 && r.quedan === 1 && r.localProtegido, errores: errs }, r);
   },
+  // objetivo de los enemigos con 2 jugadores: elige al más cercano, no cambia por poco, ignora a quien está a salvo y daña solo a su objetivo
+  async objetivos(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const { players, addPlayer, removePlayer, enemies, CAMPS, spawnEnemy } = __cv;
+      const a = players[0], c = addPlayer();
+      const pon = (j, x, z) => { Object.assign(j.st, { x, y: 0.01, z, vx: 0, vy: 0, vz: 0, hp: 100, invuln: 0, dashT: 0, onGround: true }); };
+      for (const e of enemies.slice()) removeEnemy(e);
+      // primer tramo de 4 × 16 m sin obstáculos en Av. Los Pajaritos (fuera de la zona segura)
+      const X = 0; let Z = 25; while (Z < 300 && qBoxes(X - 2, X + 2, Z - 3, Z + 13).some(k => k.y1 > 0.1)) Z++;
+      const e = spawnEnemy('walker', X, Z, 1);
+      if (!e) return { sinEnemigo: true };
+      pon(a, X, Z + 10); pon(c, X, Z + 4);
+      const cercano = elegirObjetivo(e).j === c;
+      pon(a, X, Z + 3.5); const mantiene = elegirObjetivo(e).j === c;   // apenas más cerca: no cambia
+      pon(a, X, Z + 1.5); const cambia = elegirObjetivo(e).j === a;     // mucho más cerca: cambia
+      pon(a, 200, -120); const ignoraSeguro = elegirObjetivo(e).j === c; // a está en zona segura
+      // golpe cuerpo a cuerpo: solo al objetivo
+      pon(c, X, Z + 0.9); e.g.rotation.y = Math.PI; e.cool = 0; e.stun = 0;
+      const hpA = a.st.hp; updEnemy(e, 1 / 60);
+      const danaObjetivo = c.st.hp < 100 && a.st.hp === hpA;
+      // ataque de área: golpea a los dos si los dos están dentro
+      pon(a, X, Z + 1); pon(c, X, Z - 1); bloaterBurst(e, 0xffffff, 3, 10);
+      const areaAmbos = a.st.hp < 100 && c.st.hp < 100;
+      ZA.clear(); removeEnemy(e);
+      // un campamento lejano despierta por el segundo jugador
+      pon(a, 24, 12); const lejos = CAMPS.find(k => Math.hypot(k.x - 24, k.z - 12) > 400);
+      pon(c, lejos.x, lejos.z); c.st.invuln = 999; a.st.invuln = 999; updCamps(1 / 60);
+      const despierta = lejos.active;
+      removePlayer(c); updCamps(1 / 60); updCombat(1 / 60);
+      return { cercano, mantiene, cambia, ignoraSeguro, danaObjetivo, areaAmbos, despierta, duerme: !lejos.active };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && Object.keys(r).length === 8 && Object.values(r).every(Boolean), errores: errs }, r);
+  },
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);

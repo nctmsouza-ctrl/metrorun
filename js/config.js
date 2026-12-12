@@ -101,6 +101,7 @@ const CONFIG = {
     vidaAmalgamaMult: 8.5,// multiplicador de vida para el jefe principal del Templo
     aggroBase: 22,        // m: radio de detección de zombis comunes
     aggroJefe: 30,        // m: radio de detección de jefes y abominaciones
+    cambioObjetivo: 0.7,  // coop: un enemigo cambia de jugador solo si otro está a menos del 70 % de la distancia del actual
     leashExtra: 32,       // m extra fuera del campamento antes de regresar
     ataqueJefeCd: 4.4,    // s base entre ataques especiales de abominaciones
     xpBaseZombi: 18,      // XP base al matar un zombi

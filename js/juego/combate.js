@@ -45,7 +45,8 @@ function emitNoise(x,z,r,type){
 function updateNoises(dt){
   for(let i=NOISES.length-1;i>=0;i--){NOISES[i].life-=dt;if(NOISES[i].life<=0)NOISES.splice(i,1);}
 }
-function enemyCanSee(e,d){
+// ¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)
+function enemyCanSee(e,d,st=players[0].st){
   const max=e.vision||24;
   if(d>max)return false;
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
@@ -56,6 +57,23 @@ function enemyCanSee(e,d){
   const q=qBoxes(Math.min(ox,tx)-.2,Math.max(ox,tx)+.2,Math.min(oz,tz)-.2,Math.max(oz,tz)+.2);
   return rayHit(q,ox,oy,oz,dx/L,dy/L,dz/L,.25,Math.max(.3,L-.25))>=L-.65;
 }
+/* ---- objetivo: a qué jugador persigue cada enemigo (e.obj) ----
+   Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
+   Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
+const jugadorFuera=j=>inSafe(j.st.x,j.st.z)||j.st.hp<=0;
+const OBJ={j:null,d:0,fuera:false,seen:false};
+function elegirObjetivo(e){
+  let best=null,bestK=Infinity;
+  for(const j of players){
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&enemyCanSee(e,d,j.st);
+    const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
+    if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
+  }
+  e.obj=OBJ.j=best;
+  return OBJ;
+}
+// estado del jugador que persigue e (si se fue de la partida, el primero de la lista)
+const objetivoSt=e=>(e&&e.obj&&players.includes(e.obj)?e.obj:players[0]).st;
 function pointInBox(x,y,z,pad){
   for(const b of qBoxes(x-pad-0.01,x+pad+0.01,z-pad-0.01,z+pad+0.01)){
     if(x>b.x0-pad&&x<b.x1+pad&&y>b.y0-pad&&y<b.y1+pad&&z>b.z0-pad&&z<b.z1+pad)return b;
@@ -173,21 +191,20 @@ function castLink(){
   }
 function trySkill(i){if(!skUnlocked(i)||st.cd[i]>0)return;const S=SK[i];if(st.en<S.cost){if(i>0)toast("SIN ENERGÍA","#ff8a1f");return;}
   const ok=[castDart,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i!==0||!(typeof backpack!=="undefined"&&backpack?.armed))st.cd[i]=S.cd;}}
-function hurt(n){if(st.invuln>0||st.hp<=0)return;
-const arm=(typeof backpack!=="undefined"&&backpack?.armor)||0;
-const dmg=Math.max(1,n-arm);
+function hurt(n,j=players[0]){const st=j.st;if(st.invuln>0||st.hp<=0)return;
+const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
 st.shake=Math.max(st.shake,0.25);
-flashK=1;
+if(j.local)flashK=1;
 sfx("hurt");
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
-    if(typeof ZA!=="undefined")ZA.clear();
-    toast("FUERA DE COMBATE","#ff5060");
-    respawn();
-    st.hp=hpMax();
-    st.en=enMax();
+    if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
+    if(j.local)toast("FUERA DE COMBATE","#ff5060");
+    respawn(j);
+    st.hp=hpMax(j.prog);
+    st.en=enMax(j.prog);
     st.invuln=1.5;
   }
   }
@@ -247,7 +264,8 @@ function directorBudget(){
   for(const c of CAMPS){
     if(c.active){THREAT.target+=c.targetCount||c.count;THREAT.nearby++;}
   }
-  const playerDanger=threatDanger(st.x,st.z);
+  let playerDanger=0;
+  for(const j of players)playerDanger=Math.max(playerDanger,threatDanger(j.st.x,j.st.z));
   THREAT.danger=playerDanger;
   THREAT.pressure=clamp((THREAT.target/max)+(playerDanger*0.045),0,1.5);
   return max;
@@ -276,8 +294,10 @@ function moveEnemy(e,dt){
   e.z=clamp(e.z,WZ0+4,WZ1-4);
   if(!e.air)e.y=groundYAt(e.x,e.z);
 }
-function hitEnemy(e,dmg,kx,kz,kb,stun){
+// j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.
+function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0]){
   if(!e||e.hp<=0)return;
+  const st=j.st;
   e.hp-=dmg;
   e.flash=0.11;
   e.prov=Math.max(e.prov,10);
@@ -302,7 +322,7 @@ function bloaterBurst(e,col,rad,dmg){
   puff(e.x,e.y+0.9,e.z,28,col,6.5,4.5);
   sfx("boom");
   if(typeof ZA!=="undefined")ZA.charco(e.x,e.z,rad,col,6.5);
-  if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0)hurt(dmg);
+  for(const j of players){const st=j.st;if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0)hurt(dmg,j);}
 }
 function killEnemy(e){
   const i=enemies.indexOf(e);
@@ -354,7 +374,7 @@ function bossSummon(e,variant,n){
 }
 function triggerBossAttack(e,d){
   if(typeof ZA==="undefined"||ZA.busy(e))return false;
-  const dmg=Math.round((CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl);
+  const st=objetivoSt(e),dmg=Math.round((CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl);
   let pool=[];
   if(e.bossKey==="boss")pool=["salto","ondas","lluvia","abanico"];
   else if(e.bossKey==="mini")pool=["golpe","ondas"];
@@ -376,7 +396,7 @@ function triggerBossAttack(e,d){
     ZA.later(0.85,()=>{if(enemies.includes(e))ZA.onda(e.x,e.z,{max:14,v:10.5,dmg:dmg,col:0xff7a3a});});
   }else if(pick==="golpe"){
     const col=(e.abom&&e.abom.golpeCol)||0xff3a2a,maxR=11*((e.abom&&e.abom.golpeR)||1);
-    st.shake=Math.max(st.shake||0,0.4);
+    for(const j of players)j.st.shake=Math.max(j.st.shake||0,0.4);
     puff(e.x,e.y+0.4,e.z,26,col,6,3);
     sfx("boom");
     ZA.onda(e.x,e.z,{max:maxR,v:9.5,dmg:dmg*1.2,col});
@@ -413,14 +433,12 @@ function separateEnemies(dt){
   }
 }
 function updEnemy(e,dt){
-  const dx=st.x-e.x,dz=st.z-e.z,d=Math.max(0.001,Math.hypot(dx,dz));
+  const O=elegirObjetivo(e),j=O.j,st=j.st,seen=O.seen,safe=O.fuera,d=O.d,dx=st.x-e.x,dz=st.z-e.z;
   e.cool-=dt;e.spCd-=dt;e.flash-=dt;e.ph+=dt;e.prov-=dt;e.wt-=dt;
   const hx0=e.home.x-e.x,hz0=e.home.z-e.z,hd=Math.max(0.001,Math.hypot(hx0,hz0));
-  const safe=inSafe(st.x,st.z)||st.hp<=0;
   if(e.owner&&!enemies.includes(e.owner)&&d>48){removeEnemy(e);return;}
   if(hd>e.leash)e.ret=true;
   else if(e.ret&&hd<6){e.ret=false;e.hp=Math.min(e.max,e.hp+e.max*0.35);}
-  let seen=!safe&&enemyCanSee(e,d);
   if(seen){
     e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);
   }else{
@@ -476,9 +494,9 @@ function updEnemy(e,dt){
       if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
         const mdmg=(CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl*(e.isBoss?1.45:1);
         zAttack(e);
-        hurt(mdmg);
+        hurt(mdmg,j);
         e.cool=e.isBoss?1.15:1.05;
-        if(e.variant==="bloater")hitEnemy(e,e.hp+1,-dx,-dz,0,0);
+        if(e.variant==="bloater")hitEnemy(e,e.hp+1,-dx,-dz,0,0,j);
       }
     }else if(e.ret){
       mx=hx0/hd*e.speed*1.15;mz=hz0/hd*e.speed*1.15;
@@ -500,7 +518,7 @@ function updEnemy(e,dt){
   }
   e.g.scale.setScalar((e.flash>0?1.12:1)*e.sc);
   const topY=e.y+(e.air||0)+e.h+0.45;
-  e.lb.visible=d<(e.isBoss?54:32);
+  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:32); // letrero: solo dibujo local
   if(e.lb.visible)e.lb.position.set(e.x,topY+0.55,e.z);
   if(e.hp<e.max&&!e.isBoss){
     e.hb.visible=e.hf.visible=true;
@@ -605,6 +623,7 @@ function tacticRole(v){
   return"line";
 }
 function tacticalTarget(e,tx,tz,seen){
+  const st=objetivoSt(e);
   const dx=tx-e.x,dz=tz-e.z,d=Math.max(.001,Math.hypot(dx,dz));
   if(e.role==="flanker"){
     const side=e.slot%2?1:-1,spread=DG_.distanciaFlanqueo||3.2;
@@ -681,7 +700,7 @@ function updCamps(dt){
   const refresh=THREAT.pulse<=0;
   if(refresh)THREAT.pulse=DG_.intervaloDirector||0.8;
   for(const c of CAMPS){
-    const d=Math.hypot(c.x-st.x,c.z-st.z);
+    const d=distJugadores(c.x,c.z);
     if(!c.active&&d<rOn){
       c.active=true;c.targetCount=campTarget(c,d);c.slots=new Array(c.targetCount).fill(null);
       for(let i=0;i<c.targetCount;i++){c.slots[i]=null;spawnMob(c,i);}
@@ -706,8 +725,10 @@ function updCamps(dt){
 let spawnT=0,flashK=0;const flashEl=$("flash");
 function updCombat(dt){updCorpses(dt);
   // enfriamientos y energía
-  for(let i=0;i<4;i++)st.cd[i]=Math.max(0,st.cd[i]-dt);
-  st.en=Math.min(enMax(),st.en+(10+prog.lvl*0.6)*dt);st.invuln-=dt;st.aimT-=dt;
+  for(const j of players){const s=j.st;
+    for(let i=0;i<4;i++)s.cd[i]=Math.max(0,s.cd[i]-dt);
+    s.en=Math.min(enMax(j.prog),s.en+(10+j.prog.lvl*0.6)*dt);s.invuln-=dt;s.aimT-=dt;
+  }
   if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
   // aparición, zombis, abominaciones y ataques telegráficos solo en escenas con combate activo
   const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
@@ -743,7 +764,10 @@ function updCombat(dt){updCorpses(dt);
   const px=b.m.position.x+b.vx*dt,py=b.m.position.y+b.vy*dt,pz=b.m.position.z+b.vz*dt;
   let dead=b.life<=0;
     if(!dead&&pointInBox(px,py,pz,0))dead=true;
-    if(!dead){const ex=st.x-px,ey=st.y+0.9-py,ez=st.z-pz;if(ex*ex+ey*ey+ez*ez<0.8*0.8){hurt(b.dmg||8);dead=true;}}
+    if(!dead)for(const j of players){
+      const ex=j.st.x-px,ey=j.st.y+0.9-py,ez=j.st.z-pz;
+      if(ex*ex+ey*ey+ez*ez<0.8*0.8){hurt(b.dmg||8,j);dead=true;break;}
+    }
     b.m.position.set(px,py,pz);if(dead){b.a=false;b.m.visible=false;}}
   // pulso
   if(novaT>0){
