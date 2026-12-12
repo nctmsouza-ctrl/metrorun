@@ -66,6 +66,30 @@ async function abrir(b, url, boton, vocacion) {
     const prA = await A.evaluate(() => [prog.lvl, prog.xp]); prueba('mismoNivel', prA[0] === ja.prog.lvl && prA[1] === ja.prog.xp, { navegador: prA, servidor: [ja.prog.lvl, ja.prog.xp] });
     await B.screenshot({ path: path.join(OUT, 'zombis-b.png') });
 
+    // lanzables: A tira un molotov de verdad a un zombi; el fuego lo pone el servidor, quema allá, y los dos lo ven; el humo tapa la vista en el servidor
+    ja.st.invuln = jb.st.invuln = 1e9; poner(ja, -746, 19); poner(jb, -746, 23); await wait(700);
+    for (const e of w.enemigos) if (!e.isBoss) e.hp = e.max = 1e5;
+    await A.evaluate(async () => {
+      backpack.add('molotov', 2); window._mo = backpack.quantity('molotov'); empunar('molotov', true); AR.cd = 0;
+      for (let i = 0; i < 100; i++) {
+        const L = enemies.filter(e => e.g.visible && e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 20 && !tapado(st.x, st.y + 1.38, st.z, e.x, e.y + e.h * 0.5, e.z)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z));
+        if (L[0]) { cam.yaw = Math.atan2(-(L[0].x - st.x), -(L[0].z - st.z)); cam.pitch = 0.2; await new Promise(r => setTimeout(r, 120)); if (disparar()) return; }
+        await new Promise(r => setTimeout(r, 60));
+      }
+    });
+    let fuego = null; for (let i = 0; i < 60 && !fuego; i++) { await wait(50); fuego = w.zonas.find(z => z.tipo === 'fuego'); }
+    await wait(1500);
+    const ve = p => p.evaluate(() => ZONAS.filter(z => z.tipo === 'fuego').map(z => [z.id, z.x, z.z, !!z.v])), [fa, fb] = [await ve(A), await ve(B)], quemados = w.enemigos.filter(e => e.quema > 0 || e.max === 1e5 && e.hp < 1e5 - 8).length;
+    const gasto = await A.evaluate(() => _mo - backpack.quantity('molotov'));
+    const igual = l => fuego && l.length === 1 && l[0][0] === fuego.id && Math.hypot(l[0][1] - fuego.x, l[0][2] - fuego.z) < 0.05 && l[0][3];
+    await B.screenshot({ path: path.join(OUT, 'zombis-fuego-b.png') });
+    prueba('molotov', !!fuego && fuego.j === ja && igual(fa) && igual(fb) && quemados > 0 && gasto === 1, { fuego: fuego && [fuego.x, fuego.z, fuego.dura], veA: fa, veB: fb, quemados, gasto });
+    // quien lanza recibe lo mismo que pide, no más: uno a 600 m, uno que no es lanzable y una lluvia de veinte no valen
+    await wait(1500); const z0 = w.zonas.length;
+    await B.evaluate(() => { ZR.zonas.push(['molotov', st.x + 600, 0, st.z, 0]); }); await wait(250); const lejosZ = w.zonas.length === z0;
+    await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(700);
+    const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', lejosZ && humos >= 1 && humos <= 5, { lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
+
     // los zombis pegan: baja la vida en el servidor y en la pantalla; al morir vuelve al inicio
     ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;
     for (let i = 0; i < 300 && !ja.caidas; i++) { menor = Math.min(menor, await A.evaluate(() => st.hp)); await wait(100); }

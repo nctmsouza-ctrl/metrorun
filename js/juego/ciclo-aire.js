@@ -31,7 +31,7 @@ function cicloGuardar(){
 }
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
 // (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
-function mochilaPoner(stock){backpack.importState({...backpack.exportState(),equippedWeapon:AR.id,stock:stock.filter(([,q])=>q>0)});}
+function mochilaPoner(stock){backpack.importState({...backpack.exportState(),equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
 function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
 
 /* ---- radio ---- */

@@ -4,6 +4,7 @@
 #   luego: npm run modelos
 # Cada arma sale en modelos/a_<id>.glb. Medidas reales en metros, las mismas del juego (js/juego/personajes-armas.js):
 # empuñadura (mano derecha) en el origen, cañón hacia +Y (en el juego: -z), arriba +Z. La punta del cañón queda en INFO.boca.
+# Las otras trece (golpe, bengalas, ballesta, lanzables) están en armas2.py.
 # Nombres genéricos, sin marcas. El color va por vértice con oclusión y cantos gastados.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -312,10 +313,11 @@ def marcadora(A):
 ARMAS = {"tubo": tubo, "pistol": pistol, "subfusil": subfusil, "arco": arco, "bombeo": bombeo, "clavadora": clavadora, "fusil": fusil,
          "dardosCorta": dardosCorta, "cerrojo": cerrojo, "dardosLarga": dardosLarga, "recortada": recortada, "marcadora": marcadora}
 
-if __name__ == "__main__":
+def principal(lista):
+    """hace los .glb (y los íconos) de las armas pedidas; también la usa armas2.py"""
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     cual = argv[0] if argv else "todas"; sal = os.path.abspath(argv[1] if len(argv) > 1 else "modelos"); fotos = os.path.abspath(argv[2]) if len(argv) > 2 else ""
-    for nombre, fn in ARMAS.items():
+    for nombre, fn in lista.items():
         if cual not in ("todas", nombre): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
         # textura horneada como la de los personajes (color, relieve con el bisel de los cantos, material): un solo hueso "arma", el juego la usa como malla rígida
@@ -324,3 +326,6 @@ if __name__ == "__main__":
         A = Arma(); fn(A); A.cierra()
         datos = L.terminar(os.path.join(sal, "a_" + nombre + ".glb"), alcance=0.06, desgaste=0.3)
         if fotos: L.icono(datos[:4], os.path.join(fotos, nombre + ".png"))   # ícono de la mochila (img/objetos)
+
+
+if __name__ == "__main__": principal(ARMAS)

@@ -137,7 +137,7 @@ function updFpArma(dt,hv){
   g.position.set(lerp(I.fp[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(I.fp[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.12,I.fp[2]+0.05*k-0.04*a);
   g.rotation.set(0.06*k-r*0.55,(1-a)*0.05+r*0.35,I.tipo==="arco"?-0.25*(1-a):r*0.3);
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
-    const u=AR.golpeT>0?1-AR.golpeT/ARMAS.tubo.cad:0,s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
+    const u=avanceGolpe(),s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
     g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;
   }
   ARMAS3D.tensar(g,AR.tens,armaCargada()>0);

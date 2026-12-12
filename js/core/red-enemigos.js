@@ -27,12 +27,12 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(){
-  return {enemigos:[],ruidos:[],za:[],ataques:[],muertes:[],
+  return {enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
 function redEnMundo(w,js,fn){
-  const L=[[enemies,w.enemigos],[CAMPS,w.camps],[NOISES,w.ruidos],[ZA.lista,w.za],[players,js.slice()]],antes=L.map(([g,s])=>g.splice(0,g.length,...s));
+  const L=[[enemies,w.enemigos],[CAMPS,w.camps],[NOISES,w.ruidos],[ZA.lista,w.za],[ZONAS,w.zonas],[players,js.slice()]],antes=L.map(([g,s])=>g.splice(0,g.length,...s));
   redMundo=w;
   try{return fn();}
   finally{
@@ -49,6 +49,16 @@ function redDanoTope(pg){
 // lo que mandó un jugador: g=[[id,daño,kx,kz,empuje,aturde]...]. Queda en cola hasta el próximo paso de enemigos
 function redGolpesValidos(g){
   return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
+}
+// dónde cayó un lanzable o una bengala: q=[[arma,x,y,z,1 si le dio a un enemigo]...]. El fuego, el humo y la atracción los lleva el servidor
+function redZonasValidas(q){
+  return Array.isArray(q)&&q.length<=4&&q.every(v=>Array.isArray(v)&&v.length===5&&typeof v[0]==="string"&&Object.hasOwn(ARMAS,v[0])&&!!ARMAS[v[0]].zona&&v.slice(1).every(Number.isFinite));
+}
+// las que este jugador todavía no conoce: [número, tipo, x, y, z, tiempo, duración]
+function redZonasVer(w,j){
+  const L=[];
+  for(const z of w.zonas)if(!j.zonasVistas.has(z.id)){j.zonasVistas.add(z.id);L.push([z.id,z.tipo,red2(z.x),red2(z.y),red2(z.z),red2(z.t),red2(z.dura)]);}
+  return L;
 }
 // un paso de dt segundos de los enemigos de una sala
 function redPasoEnemigos(w,js,dt){
@@ -67,7 +77,16 @@ function redPasoEnemigos(w,js,dt){
         hitEnemy(e,Math.min(d,tope),kx,kz,kb,stun,j);
       }
     }
+    for(const j of js){
+      j.cupoZ=Math.min(3,(j.cupoZ??3)+dt*1.5); // nadie lanza más rápido que esto
+      for(const [id,x,y,z,e] of j.zonas.splice(0)){
+        const a=ARMAS[id];
+        if(j.cupoZ<1||Math.hypot(x-j.st.x,z-j.st.z)>a.alcance*1.4+8||Math.abs(y-j.st.y)>60)continue;
+        j.cupoZ--;zonaDeArma(a,x,y,z,j,!!e);
+      }
+    }
     updateNoises(dt);
+    updZonas(dt);
     updCamps(dt);
     pensarEnemigos(dt);
   });
@@ -103,7 +122,7 @@ function redVer(w,j){
 }
 
 /* ================= Navegador ================= */
-const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
+const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
 const ZR_PASO=7; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
 function redGolpe(e,dmg,kx,kz,kb,stun){
@@ -120,6 +139,7 @@ function redTiro(id,dir,op){if(!ZR.ajeno)ZR.tiros.push([id,red2(dir[0]),red2(dir
 // agrega al mensaje de comandos lo que pasó con las armas desde el último envío
 function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
+  if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
@@ -174,6 +194,7 @@ function redEnemigosEstado(m){
     }else if(xp)addXP(xp);
     // el nivel lo lleva también el servidor: la vida que manda ya viene completa si subió
   }
+  for(const [id,tipo,x,y,z,t,dura] of m.f||[])if(CONFIG.efectos[tipo])ZONAS.push(zonaNueva(tipo,x,y,z,null,{id,t,dura}));
   for(const a of m.x||[])redAtaque(a);
   for(const [quien,id,x,y,z,fuerza,dist] of m.s||[]){
     const o=otros.get(quien);

@@ -4,7 +4,7 @@
 // Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js). Falta el refugio PM-01 (ver ROADMAP, "Etapas de red").
 //
 // Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}
-// con, si hubo: g golpes a enemigos, r ruido (m), s tiros para que los vean los demás, a arma en la mano, b cura de botiquín.
+// con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros para que los vean los demás, a arma en la mano, b cura de botiquín.
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
 // h:[mi vida, veces que caí], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás}.
@@ -52,7 +52,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,hpMax,ARMAS})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS})`),
       huella: (evaluar('redServidor()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -110,7 +110,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], arma: null, vistos: new Map(), caidas: 0, curo: 0 });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, curo: 0 });
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe
     if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
     if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
@@ -170,6 +170,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           }
           if (conZ) e.z = M.redVer(w, j);
           if (w.ataques.length) e.x = w.ataques;
+          const f = M.redZonasVer(w, j); if (f.length) e.f = f; // fuego, humo y bengalas que todavía no conoce
           const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
           enviar(j.ws, e);
         }
@@ -213,6 +214,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           j.recibido = c[0]; j.cola.push(c);
         }
         if (mundo.redGolpesValidos(m.g) && j.golpes.length < 256) j.golpes.push(...m.g);
+        if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q);
         if (m.r > 0 && m.r <= 200) j.ruido = Math.max(j.ruido, m.r);
         if (Array.isArray(m.s) && j.tiros.length < 24) j.tiros.push(...m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === 6 && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)));
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }

@@ -306,6 +306,7 @@ armaEl.id="arma";armaEl.className="t";armaEl.hidden=true;armaEl.innerHTML='<span
 visorEl.id="visor";visorEl.hidden=true;
 stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.querySelector(".t"));
 const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
+const armaL=document.createElement("span");armaL.className="al";armaEl.append(armaL); // lanzables a mano
 const armaI=document.createElement("b");armaI.className="ai";armaEl.insertBefore(armaI,armaN); // dibujo del arma en la mano (img/objetos)
 skEl[0].d.classList.add("disparo");
 function hudArma(){
@@ -313,7 +314,9 @@ function hudArma(){
   if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
   wT(armaN,a.nombre);
   if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".png)";}
-  wT(armaB,a.mun?c:"—");wT(armaR,a.mun?"/ "+r:"");
+  wT(armaB,a.mun||a.lanza?c:"—");wT(armaR,a.mun?"/ "+r:"");
+  const b=enMano(),lz=b?["lanzable","lanzable2"].map(k=>b.ranura(k)).filter(k=>k&&k!==AR.id).map(k=>ARMAS[k].corto+" ×"+b.quantity(k)).join(" · "):"";
+  wT(armaL,lz?"G  "+lz:"");
   const vacia=!!a.mun&&c<=0;
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");

@@ -149,8 +149,31 @@ def pintura(A):
     for (x, y, c) in ((0.075, -0.02, "#3aa6a0"), (0.066, 0.03, "#c2358f"), (-0.07, -0.03, "#e0b23a")): A[c].esf((x, y, 0.0095), 0.0095)
 
 
+def b38(A):
+    for (x, y) in ((-0.016, 0), (0.016, 0.004), (0, -0.024)): bala(A, x, y, 0.0056, 0.029, 0.012, "#7d7f82")
+
+
+def b22(A):
+    for (x, y) in ((-0.015, 0), (-0.003, 0.006), (0.009, 0.001), (-0.009, -0.013), (0.004, -0.014)): bala(A, x, y, 0.0033, 0.0155, 0.011, "#8a8c90")
+
+
+def virotes(A):
+    for k, (dx, a) in enumerate(((-0.045, -0.2), (0, 0.0), (0.045, 0.2))):
+        R = RY(a); t = lambda z, dx=dx, a=a: (dx + math.sin(a) * z, k * 0.01, math.cos(a) * z)
+        A["#2b2e33"].cil(t(0), t(0.19), 0.0062); A[ACERO].cil(t(0.19), t(0.232), 0.0125, 0.0005); A["#d9682a"].cil(t(-0.006), t(0.008), 0.0072)
+        for s in (-1, 1): A["#d9682a"].caja(tuple(Vector(t(0.042)) + Vector((s * 0.014 * math.cos(a), 0, -s * 0.014 * math.sin(a)))), (0.02, 0.003, 0.052), 0.001, R)
+
+
+def beng12(A):
+    for (x, y) in ((-0.026, 0), (0.026, 0.004), (0, -0.036)):
+        A[LATON].cil((x, y, 0), (x, y, 0.014), 0.0118).cil((x, y, 0), (x, y, 0.003), 0.013)
+        A["#d4622a"].cil((x, y, 0.014), (x, y, 0.06), 0.0114); A["#e0d6bc"].cil((x, y, 0.03), (x, y, 0.042), 0.0116)
+        A["#2b2e33"].cil((x, y, 0.06), (x, y, 0.064), 0.0114, 0.009)
+
+
 OBJETOS = {"medkit": medkit, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
-           "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura}
+           "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
+           "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}
 
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

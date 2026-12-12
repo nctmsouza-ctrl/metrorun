@@ -40,7 +40,7 @@ function updateNoises(dt){
 // ¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)
 function enemyCanSee(e,d,st=players[0].st){
   const max=e.vision||24;
-  if(d>max)return false;
+  if(d>max||ZONAS.length&&zonaCiega(e,st,d))return false; // humo de por medio, o una bengala lo distrae
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
   const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
   if(dot/d<Math.cos(e.fov||1.75))return false;

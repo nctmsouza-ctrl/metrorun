@@ -59,12 +59,12 @@ fs.mkdirSync(out, { recursive: true });
       }
     }
   }
-  if (va('armas')) {
-    const r = await p.evaluate(() => { const e = __est.esc(); e.children.pop();
-      ARMAS3D.ids.forEach((id, i) => { const g = ARMAS3D.malla(id), k = { pistol: 1.9, dardosCorta: 1.7, clavadora: 1.5, recortada: 1.4, subfusil: 1.4, marcadora: 1.3 }[id] || 1; if (ARMAS3D.tensar) ARMAS3D.tensar(g, 0, true);
+  if (va('armas')) for (const parte of [0, 1]) { // de a trece
+    const r = await p.evaluate(parte => { const e = __est.esc(); e.children.pop();
+      ARMAS3D.ids.slice(parte * 12, parte ? 99 : 12).forEach((id, i) => { const g = ARMAS3D.malla(id), k = { pistol: 1.9, dardosCorta: 1.7, clavadora: 1.5, recortada: 1.4, subfusil: 1.4, marcadora: 1.3 }[id] || 1; if (ARMAS3D.tensar) ARMAS3D.tensar(g, 0, true);
         g.scale.setScalar(k); g.rotation.set(0, Math.PI / 2 + 0.25, 0); g.position.set((i % 4 - 1.5) * -1.15 + (-ARMAS3D.INFO[id].boca * 0.35 + 0.1) * k, 1.55 - Math.floor(i / 4) * 0.72, 0); e.add(g); });
-      return __est.foto(e, __est.cam(0, 0.9, -4.4, 0, 0.83, 0, 30)); });
-    guarda('armas', r.d); console.log('armas', JSON.stringify(r.i));
+      return __est.foto(e, __est.cam(0, 0.9, -4.4, 0, 0.83, 0, 30)); }, parte);
+    guarda('armas' + (parte ? 2 : ''), r.d); console.log('armas', JSON.stringify(r.i));
   }
   if (va('zombis')) {
     for (const [n, ab] of [['zombis', 0], ['abominaciones', 1], ['zombis-cerca', 2]]) {

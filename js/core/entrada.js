@@ -4,7 +4,7 @@
 /* ================= Entrada ================= */
 const keys={},pressedK={};
 const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
-"KeyD","KeyR","KeyX","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
+"KeyD","KeyR","KeyX","KeyG","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
 addEventListener("keydown",e=>{
   if(!started||!$("invita").hidden||e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
@@ -61,7 +61,7 @@ addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;
 function readInput(){
   const inp={
     ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,
-    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false
+    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false,lanzable:false
   };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
@@ -69,7 +69,7 @@ function readInput(){
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
   inp.s1=!!keys.Digit1||mouseL;inp.s2=!!pressedK.Digit2;inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
   if(!locked())mouseR=false;
-  inp.ap=mouseR;inp.recarga=!!pressedK.KeyR;inp.cambia=!!pressedK.KeyX;
+  inp.ap=mouseR;inp.recarga=!!pressedK.KeyR;inp.cambia=!!pressedK.KeyX;inp.lanzable=!!pressedK.KeyG;
   for(const k in pressedK)delete pressedK[k];
   try{
     const pads=navigator.getGamepads?navigator.getGamepads():[];
@@ -88,7 +88,7 @@ function readInput(){
       if(b(2)||b(5)||b(10))inp.sprintHeld=true;
       if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
       if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
-      if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(14))inp.s2=true;if(edge(15))inp.cambia=true;if(edge(11))inp.recarga=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
+      if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(14))inp.s2=true;if(edge(15))inp.cambia=2; /* 2: pasa también por los lanzables */ if(edge(11))inp.recarga=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
       gpPrev=gp.buttons.map(x=>x.pressed);
     }else{gpId=null;gpPrev=[];}
   }catch(e){}
