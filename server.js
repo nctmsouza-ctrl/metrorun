@@ -56,4 +56,5 @@ const servidor = app.listen(PORT, '0.0.0.0', err => {
   }
 });
 // partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
-const partidas = crearPartidas({ servidor, puerto: PORT });
+const partidas = crearPartidas({ servidor, puerto: PORT, enemigos: process.env.SIN_ENEMIGOS !== '1' }); // SIN_ENEMIGOS=1: para las pruebas de movimiento
+module.exports = { partidas, servidor };

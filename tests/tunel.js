@@ -13,7 +13,7 @@ const CF = { Host: 'prueba-simulada.trycloudflare.com', Origin: 'https://prueba-
 function cliente(headers = {}) {
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}/red`, { headers }), c = { ws, m: {} };
   ws.on('message', d => { const m = JSON.parse(d); c.m[m.t] = m; }); ws.on('error', e => { c.falla = e.message; });
-  c.pide = async (m, tipos) => { for (let i = 0; i < 100 && ws.readyState === 0; i++) await wait(20); c.m = {}; ws.send(JSON.stringify(Object.assign({ v: 2, vocacion: 'atleta', huella: c.huella }, m)));
+  c.pide = async (m, tipos) => { for (let i = 0; i < 100 && ws.readyState === 0; i++) await wait(20); c.m = {}; ws.send(JSON.stringify(Object.assign({ v: 3, vocacion: 'atleta', huella: c.huella }, m)));
     for (let i = 0; i < 400; i++) { for (const t of tipos) if (c.m[t]) return c.m[t]; await wait(25); } return {}; };
   return c;
 }

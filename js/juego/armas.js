@@ -16,7 +16,7 @@ const enMano=()=>typeof backpack!=="undefined"&&backpack?backpack:null;
 const armaCargada=()=>{const b=enMano();return b?b.cargador(AR.id):0;};
 const armaReserva=()=>{const b=enMano(),m=armaInfo().mun;return b&&m?b.quantity(m):0;};
 // donde se puede pelear: en la superficie; en el refugio las armas van guardadas
-const zonaCombate=()=>!enRed&&(typeof escenas==="undefined"||!escenas?.active||!!escenas.active.combat);
+const zonaCombate=()=>(typeof escenas==="undefined"||!escenas?.active||!!escenas.active.combat);
 
 /* ---- tener en la mano, cambiar y recargar ---- */
 function empunar(id,callado){
@@ -244,11 +244,17 @@ function patear(a){
   cam.pitch=clamp(cam.pitch-a.retro*k,PMIN(),PMAX());cam.yaw+=(Math.random()-0.5)*a.retro*k*0.7;
   if(a.retro>0.03)st.shake=Math.max(st.shake,a.retro*1.6);
 }
+// gira el cuerpo hacia donde se dispara y lo deja así t segundos. En red viaja como parte del comando, para que el servidor haga lo mismo
+function encarar(yaw,t){
+  if(enRed){ZR.mira=Math.max(ZR.mira,t||0.1);return;}
+  if(t)st.aimT=Math.max(st.aimT,t);
+  st.face=yaw;
+}
 function golpear(a){
   if(AR.cd>0)return false;
   AR.cd=a.cad;AR.golpe=a.golpe;AR.golpeT=a.cad;AR.derriba=AR.sprint<0.45;
   camera.getWorldDirection(_d);
-  if(Math.hypot(_d.x,_d.z)>0.05)st.face=Math.atan2(-_d.x,-_d.z);
+  if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
   sfxArma(AR.id,"tiro");
   return true;
 }
@@ -275,6 +281,7 @@ const danoArma=()=>dmgMul()*(enMano()?.ajuste||1);
 function dispararArma(j,id,dir,op={}){
   const a=ARMAS[id];
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
+  if(enRed)redTiro(id,dir,op);
   if(!a.mun){tubazo(j,a,dir,op);return true;}
   const ox=j.st.x,oy=j.st.y+(j.st.sliding?0.75:1.38),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
   const boca=j.local&&!SIN_DIBUJO?bocaArma():_bp.set(ox+dir[0]*0.5,oy+dir[1]*0.5,oz+dir[2]*0.5),bx=boca.x,by=boca.y,bz=boca.z;
@@ -318,7 +325,7 @@ function disparar(fuerza=1){
   AR.cd=a.cad*(a===ARMAS.cerrojo&&esAfin(a)?0.7:1);
   const ox=st.x,oy=st.y+(st.sliding?0.75:1.38),oz=st.z;
   const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
-  st.aimT=Math.max(st.aimT,0.45);st.face=Math.atan2(-m.d[0],-m.d[2]);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
+  encarar(Math.atan2(-m.d[0],-m.d[2]),0.45);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
   patear(a);sfxArma(AR.id,"tiro",fuerza);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
@@ -363,7 +370,7 @@ function updArmas(dt){
   AR.mira=!!a.mira&&AR.ap>0.75; // con la mira telescópica se ve desde el ojo
   AR.disp=a.mun?dispersion(a):0;
   if(ap||AR.tens>0){
-    st.aimT=Math.max(st.aimT,0.12);st.face=cam.yaw;
+    encarar(cam.yaw,0.12);
     K_ALZA=-cam.pitch*(FP?1:0.9);
   }
   updVuelo(dt);updClavadas();

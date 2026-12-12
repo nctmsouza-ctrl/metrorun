@@ -308,7 +308,7 @@ stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.que
 const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
 skEl[0].d.classList.add("disparo");
 function hudArma(){
-  const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started||enRed; // en red todavía no hay combate
+  const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started;
   if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
   wT(armaN,a.nombre);
   wT(armaB,a.mun?c:"—");wT(armaR,a.mun?"/ "+r:"");

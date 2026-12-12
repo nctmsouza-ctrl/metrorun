@@ -114,7 +114,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       equippedArmor = id;
     } else if (id === "medkit") {
       if (st.hp >= hpMax()) { toast("YA TIENES LA VIDA LLENA"); return false; }
-      st.hp = Math.min(hpMax(), st.hp + (role.healing || 40));
+      if (enRed) ZR.cura += role.healing || 40; // la vida la lleva el servidor
+      else st.hp = Math.min(hpMax(), st.hp + (role.healing || 40));
       spend(id, 1);
     } else if (id === "energy") {
       if (st.sta >= 99 && st.en >= enMax() - 1) { toast("YA TIENES ENERGÍA SUFICIENTE"); return false; }

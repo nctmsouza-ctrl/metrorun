@@ -125,6 +125,13 @@ const CONFIG = {
     envios: 30,        // veces por segundo que el servidor manda el estado (la física va siempre a 60)
     retrasoMax: 0.35,  // s: hasta cuánto puede crecer ese atraso si la conexión por internet es irregular
     retraso: 0.1,      // s: a los demás se los ve con este atraso para que se muevan suave aunque lleguen mensajes tarde
+    cadaEnemigos: 3,   // el servidor piensa los enemigos 1 de cada tantos pasos (3 = 20 veces por segundo)
+    enviosEnemigos: 10,// veces por segundo que se mandan las posiciones de los enemigos
+    verEnemigos: 100,  // m: a cada jugador solo le llegan los enemigos a esta distancia
+    maxEnemigos: 140,  // y como máximo estos, los más cercanos
+    alcanceGolpe: 135, // m: más lejos que esto el servidor no acepta un disparo
+    golpesPorSegundo: 90, // impactos que acepta por jugador (una escopeta suma sus perdigones en uno)
+    xpCompartida: 70,  // m: todos los que estén a esta distancia de un enemigo que muere reciben XP
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
@@ -182,7 +189,8 @@ const CONFIG = {
   oleadas: {
     primeraEspera: 8,  // segundos desde que equipas un arma hasta la primera oleada
     pausa: 20,         // segundos de descanso entre oleadas
-    maxVivos: 16,      // zombis vivos a la vez como máximo (el resto espera su turno)
+    multiplicador: 5,  // como el de los campamentos, para las oleadas (hoy ninguna misión las usa: js/campaign.js no está cargado)
+    maxVivos: 80,      // zombis vivos a la vez como máximo (el resto espera su turno)
     distancia: [26, 44], // metros desde el jugador donde aparecen (siempre en calles)
     minijefeVida: 520, // "El Capataz", bruto gigante que golpea el suelo
     jefeVida: 1600,    // "La Amalgama"
@@ -214,6 +222,7 @@ const CONFIG = {
 
   /* ---- Campamentos MMORPG de zombis y abominaciones en Maipú ---- */
   campamentos: {
+    multiplicador: 5,     // CUÁNTOS ZOMBIS SALEN: 1 = como antes, 5 = cinco veces más (los jefes siguen siendo uno por campamento)
     radioActivar: 118,    // m: distancia para despertar un campamento
     radioDormir: 175,     // m: distancia para desactivar y liberar enemigos lejanos
     maxActivos: 44,       // límite legado por campamentos; el Director usa su propio presupuesto
@@ -233,7 +242,7 @@ const CONFIG = {
     xpBaseZombi: 18,      // XP base al matar un zombi
     xpMultJefe: 4.5,       // multiplicador de XP al derrotar un jefe/abominación
     director: {
-      maxActivos: 72,       // presupuesto global de enemigos con IA activa
+      maxActivos: 360,      // tope de enemigos vivos a la vez (72 × 5); si no alcanza para todos, se llena primero el foco más cercano
       radioActivar: 145,    // m: despierta focos cercanos para evitar calles vacías
       radioDormir: 220,     // m: libera focos lejanos
       multiplicadorCampamento: 1.34,

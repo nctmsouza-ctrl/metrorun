@@ -1,7 +1,7 @@
 /* Cyber-Vet · js/juego/zombis-motor.js — generador de vóxeles, animación y cadáveres.
    Script clásico: continuación de js/juego/zombis.js. */
 "use strict";
-const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, Z_TIPOS, Z_ABOM } = (function () {
+const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS, Z_ABOM } = (function () {
   const { VS, JOINTS, DESIGN } = _Z;
   /* ---------- vóxeles: superelipsoides → caras visibles con color por vértice ---------- */
   const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -24,7 +24,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   });
   let SEED = 7771; const rnd = () => { SEED = (SEED * 16807) % 2147483647; return (SEED - 1) / 2147483646; };
   const _c = new THREE.Color();
-  function jointGeo(S, Pn) {
+  function jointGeo(S, Pn, VS) {
     let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (const p of S) {
       const r = p.r ? Math.max(...p.s) : 0;
@@ -69,9 +69,10 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     return { lit: mk(out.lit), em: mk(out.em) };
   }
   // las normales por vértice se calculan por cara (cada cara tiene sus 4 vértices propios), así que quedan planas
-  const CACHE = {};
-  function geos(v) {
-    if (CACHE[v]) return CACHE[v];
+  // detalle 0: de cerca · 1: a más de 22 m, cubos del doble · 2: a más de 55 m, del triple (2.600 y 1.200 triángulos en vez de 10.500)
+  const CACHE = [{}, {}, {}];
+  function geos(v, det = 0) {
+    if (CACHE[det][v]) return CACHE[det][v];
     const P = (DESIGN[v] || DESIGN.walker)(), byJ = {}, res = {};
     for (const pr of P) {
       if (pr.r) pr.inv = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...pr.r)).invert();
@@ -79,15 +80,15 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     }
     for (const j in byJ) {
       const S = byJ[j].filter(p => !p.paint), Pn = byJ[j].filter(p => p.paint);
-      if (S.length) res[j] = jointGeo(S, Pn);
+      if (S.length) res[j] = jointGeo(S, Pn, VS * (det + 1));
     }
-    return CACHE[v] = res;
+    return CACHE[det][v] = res;
   }
   const EMAT = new THREE.MeshBasicMaterial({ vertexColors: true });
 
   /* ---------- modelo ---------- */
   function zModel(variant) {
-    const G = geos(variant), J = {};
+    const J = {};
     for (const n in JOINTS) {
       const [par, x, y, z] = JOINTS[n], g = new THREE.Group();
       g.position.set(x, y, z);
@@ -98,25 +99,53 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     // el modelo mira hacia +z, pero el juego orienta a los enemigos con atan2(-dx,-dz) (miran hacia -z):
     // se gira 180° dentro de un grupo exterior, que es el que mueve y rota el juego
     const outer = new THREE.Group(); outer.rotation.order = "YXZ"; J.root.rotation.y = Math.PI; outer.add(J.root);
-    for (const j in G) {
-      if (G[j].lit) {
-        const lm = new THREE.Mesh(G[j].lit, voxMat);
-        lm.castShadow = true;
-        lm.receiveShadow = true;
-        J[j].add(lm);
-      }
-      if (G[j].em) J[j].add(new THREE.Mesh(G[j].em, EMAT));
-    }
     return { g: outer, v: variant, gait: zInfo(variant).gait, t: Math.random() * 6, atk: 0, J,
       legs: [{ hip: J.hipL, knee: J.kneeL }, { hip: J.hipR, knee: J.kneeR }], arms: [{ sh: J.shL,
       el: J.elL }, { sh: J.shR, el: J.elR }], torso: J.torso, head: J.head };
   }
+  /* ---------- dibujo: los huesos de cada zombi no llevan mallas. Antes de cada cuadro, la misma pieza del mismo tipo de todos los zombis
+     se junta en una sola malla repetida (InstancedMesh): 300 zombis cuestan casi las mismas llamadas de dibujo que 30 ---------- */
+  const POZOS = new Map(), Z_LEJOS = 125, _dir = new THREE.Vector3();
+  function pozo(v, det, j, em) {
+    const k = v + det + j + em; let p = POZOS.get(k);
+    if (p === undefined) { const g = geos(v, det)[j]?.[em]; POZOS.set(k, p = g ? { g, em, det, m: null, n: 0 } : null); }
+    return p;
+  }
+  function meter(p, M) {
+    if (!p.m || p.n >= p.m.userData.cabe) {
+      const cabe = p.m ? p.m.userData.cabe * 2 : 16, m = new THREE.InstancedMesh(p.g, p.em === "em" ? EMAT : voxMat, cabe);
+      m.userData.cabe = cabe; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.castShadow = m.receiveShadow = p.em === "lit" && p.det === 0;
+      if (p.m) { m.instanceMatrix.array.set(p.m.instanceMatrix.array); scene.remove(p.m); p.m.dispose(); }
+      scene.add(p.m = m);
+    }
+    M.toArray(p.m.instanceMatrix.array, 16 * p.n++);
+  }
+  function poner(g, m) {
+    if (!g.visible) return;
+    const dx = g.position.x - camera.position.x, dz = g.position.z - camera.position.z, d = Math.hypot(dx, dz);
+    if (d > Z_LEJOS || d > 16 && dx * _dir.x + dz * _dir.z < d * 0.4) return; // muy lejos o a la espalda
+    const det = d < 22 * Math.max(1, g.scale.x * 0.7) ? 0 : d < 55 ? 1 : 2;
+    g.updateMatrixWorld(true);
+    for (const j in m.J) for (const em of ["lit", "em"]) { const p = pozo(m.v, det, j, em); if (p) meter(p, m.J[j].matrixWorld); }
+  }
+  function zDibujar() {
+    camera.getWorldDirection(_dir); const l = Math.hypot(_dir.x, _dir.z) || 1; _dir.x /= l; _dir.z /= l;
+    for (const p of POZOS.values()) if (p) p.n = 0;
+    for (const e of enemies) if (e.zm) poner(e.g, e.zm);
+    for (const c of CORPSES) poner(c.g, c.m);
+    for (const p of POZOS.values()) if (p && p.m) {
+      p.m.visible = p.n > 0; p.m.count = p.n;
+      if (p.n) { p.m.instanceMatrix.updateRange.count = p.n * 16; p.m.instanceMatrix.needsUpdate = true; }
+    }
+  }
   function zPrewarm() {
-    const L = Object.keys(DESIGN);
+    if (SIN_DIBUJO) return;
+    const L = [0, 1, 2].flatMap(det => Object.keys(DESIGN).map(v => [v, det]));
     const step = () => {
-      const v = L.shift();
-      if (!v) return;
-      geos(v);
+      const q = L.shift();
+      if (!q) return;
+      geos(...q);
       setTimeout(step, 30);
     };
     setTimeout(step, 200);
@@ -171,6 +200,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     -0.35, 2.6, 1], abom: [0.35, -0.55, -0.55, 2.4, 1], abuela: [0.45, -0.6, -0.95, 3.2, 1] };
   function zAttack(e) { if (e.zm) e.zm.atk = 0.5; }
   function zAnimate(e, dt, speed) {
+    if (SIN_DIBUJO) { e.zm.atk = Math.max(0, e.zm.atk - dt); return; }
     const m = e.zm, g = m.gait, A = GAIT[g] || GAIT.walker, k = Math.min(1, speed / (g === "runner" ? 4 : 2));
     if (g === "crawler") { // se arrastra: torso casi horizontal, brazos que tiran hacia adelante
       m.t += dt * 3.2 * (0.3 + 0.7 * k);
@@ -204,10 +234,10 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   /* ---------- cadáveres: caen, quedan unos segundos y se hunden ---------- */
   const CORPSES = [];
   function zCorpse(e) {
-    if (!e.zm) return;
-    scene.add(e.g); e.g.visible = true;
+    if (!e.zm || SIN_DIBUJO) return;
+    e.g.visible = true;
     CORPSES.push({ g: e.g, m: e.zm, t: 0, dir: Math.random() < 0.6 ? 1 : -1, y0: e.g.position.y, sc: e.g.scale.x });
-    if (CORPSES.length > 24) { const c = CORPSES.shift(); scene.remove(c.g); }
+    if (CORPSES.length > 60) CORPSES.shift(); 
   }
   function updCorpses(dt) {
     for (let i = CORPSES.length - 1; i >= 0; i--) {
@@ -220,12 +250,12 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
       for (const a of m.arms) { a.sh.rotation.x += (c.dir * -1.2 - a.sh.rotation.x) * Math.min(1, dt * 6); a.el.rotation.x *= 0.92; }
       for (const l of m.legs) { l.hip.rotation.x *= 0.9; l.knee.rotation.x += (0.25 - l.knee.rotation.x) * Math.min(1, dt * 6); }
       m.head.rotation.z += (0.8 - m.head.rotation.z) * Math.min(1, dt * 5);
-      if (c.t > 9) { scene.remove(c.g); CORPSES.splice(i, 1); }
+      if (c.t > 9) CORPSES.splice(i, 1);
     }
   }
-  function zClearCorpses() { for (const c of CORPSES) scene.remove(c.g); CORPSES.length = 0; }
+  function zClearCorpses() { CORPSES.length = 0; }
   return {
-    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && !ABOM[v]),
+    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && !ABOM[v]),
     Z_ABOM: Object.keys(ABOM)
   };
 })();

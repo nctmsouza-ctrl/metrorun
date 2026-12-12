@@ -2,12 +2,12 @@
 // Es la base del servidor de la partida (sim/partidas.js) y la usa tests/simulacion.js.
 //   const { evaluar } = require('./sim/cargar-mundo').cargarMundo();
 //   evaluar('physics(1/60,{ix:0,iz:1}); players[0].st')
-// Lee los mismos archivos que index.html y en el mismo orden (hasta js/core/red-comun.js), así no hay dos versiones de las reglas.
+// Lee los mismos archivos que index.html y en el mismo orden (hasta js/core/red-enemigos.js), así no hay dos versiones de las reglas.
 // El documento y el lienzo son de mentira: aceptan cualquier llamada y no hacen nada.
 // Falta (ver ROADMAP, "Etapas de red"): colisiones del metro PM-01 (se arman en escenas.js).
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
-const ULTIMO = 'js/core/red-comun.js';
+const ULTIMO = 'js/core/red-enemigos.js';
 const nada = () => {};
 
 function lienzo(el) {

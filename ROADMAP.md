@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Matías prueba las armas de cada vocación y cuenta cómo se sienten (nota Claude (9)); juega con un amigo por Cloudflare, Hamachi o Tailscale (`docs/JUGAR-CON-AMIGOS.md`); después, etapa 2 de red: enemigos y disparos en el servidor ("Etapas de red" en la sección 6). Ciclo de aire: Matías prueba una salida completa; lo siguiente es C.1, puntos de búsqueda, porque hoy no hay dónde encontrar cartuchos (nota Claude (ciclo)). Personajes: Matías decide si se prueba un modelo externo con el veterinario (nota Claude (6)).
+> **Siguiente paso exacto:** Matías juega con su amigo por Hamachi contra los zombis (nota Claude (11)). Matías prueba las armas de cada vocación y cuenta cómo se sienten (nota Claude (9)); juega con un amigo por Cloudflare, Hamachi o Tailscale (`docs/JUGAR-CON-AMIGOS.md`). Ciclo de aire: Matías prueba una salida completa; lo siguiente es C.1, puntos de búsqueda, porque hoy no hay dónde encontrar cartuchos (nota Claude (ciclo)). Personajes: Matías decide si se prueba un modelo externo con el veterinario (nota Claude (6)).
 > **Decisión visual pendiente:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
@@ -75,11 +75,10 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con código y, a futuro, emparejamiento; se puede jugar solo sin internet con el mismo servidor en el PC.
 - [x] Etapa 0 · Preparar el código sin red: `players[]`, física por jugador, azar con semilla, mapa y física en Node.
 - [x] Etapa 1 · Red local: salas, menú, vocación, movimiento predicho y ver a los demás. Falta probarla en dos PC reales.
-- [ ] Etapa 2 · Zombis, combate y botín en el servidor: habilidades, disparos y XP todavía son solo del jugador local. Además:
-  - `updCombat` corre con el dt de cada cuadro: en el servidor debe ir a paso fijo para que la semilla sirva.
-  - `enemies` y `CAMPS` son globales del mapa: con varias salas hace falta un mundo por sala (o un proceso por sala).
+- [ ] Etapa 2 · Combate y botín en el servidor. Hecho: zombis, jefes, disparos, pulso, perro, XP y daño (js/core/red-enemigos.js, nota Claude (11)). Falta:
+  - Aire, desmayo, rescate y peso en red; botín compartido; curar con dardos; perro de los demás.
   - Colisiones del refugio PM-01 en Node (hoy se arman en escenas.js) para poder entrar en red.
-  - Perro propio para los demás jugadores.
+  - El servidor no revisa munición, cadencia exacta ni paredes: hace falta antes de las partidas públicas.
   - Ya decidido: botín compartido; sin aire el jugador queda desmayado 1 minuto y muere si nadie lo levanta.
 - [ ] Etapa 3 · En línea.
 - [ ] Etapa 4 · Vocaciones en coop.
@@ -92,12 +91,6 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 - Personajes vóxel: FXAA mejorado + filtro lineal HD y balanceo secundario activados por defecto en calidad media (revisar en PC si requiere ajuste fino).
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
-
-### 2026-12-12 · Claude (8) — Jugar por internet con un enlace de Cloudflare
-**Hecho:** (1) `npm run tunel` (server.js --tunel, sim/tunel.js) abre un túnel rápido de cloudflared y la ventana de invitar muestra el enlace como "Cloudflare (internet)"; si falta el programa, dice cómo instalarlo. (2) El navegador usa wss:// sin puerto en páginas https; al pegar un enlace de invitación completo se toma también el código. (3) Por el túnel solo se puede unir (no crear) y el código es obligatorio. (4) El servidor ya no entrega toda la carpeta del proyecto: solo css, img, js, modelos y vendor. Si el juego empieza a usar otra carpeta, hay que agregarla en server.js.
-**Verificado:** `npm test` ✔ · prueba nueva tests/tunel.js con un cloudflared simulado (enlace, código obligatorio, carpetas cerradas, otros sitios rechazados) · direccionRed en la regresión.
-**No probado:** el túnel real de Cloudflare ni su demora. cloudflared 2026.12.0 quedó instalado en el PC de Matías, pero el 2026-12-12 entre 02:42 y 03:03 Cloudflare rechazó los 4 pedidos de enlace (error 429, demasiados pedidos), con WARP desconectado al menos en el último. El juego ahora explica ese caso en español y sigue abierto para las otras redes (prueba `saturado`).
-**Siguiente paso exacto:** otro día, ejecutar `npm run tunel`, entrar con dos navegadores por el enlace real y medir la demora contra la red local. Si el 429 se repite, decidir con Matías entre un túnel fijo con cuenta y dominio, o quedarse con Hamachi o Tailscale. Después, etapa 2 (sección 6): enemigos en el servidor.
 
 ### 2026-12-12 · Claude (ciclo) — Ciclo de aire y base, primera tanda (C.2, C.4 y C.3a)
 **Hecho:** (1) js/juego/aire.js: reglas puras (gasto por zona, distancia, esfuerzo, altura, refugio y peso; cartuchos, ahogo, desmayo, muerte). Se carga en Node, lista para el servidor: `airePaso(aire, estado, aireEntorno(...), dt, {mantiene, puedeLevantarse})`. (2) js/juego/ciclo-aire.js: barra de aire con la marca de costo de volver, radio (texto y voz; `CONFIG.aire.radioVoz`), baliza cian, caída y bolsa perdida. (3) js/juego/ciclo-base.js: ALIJO en la esclusa de PM-01 (E guarda todo, Q saca cosas), 60 kg, 4 XP por kilo. Lo que se saca y se vuelve a guardar no paga XP de nuevo; lo que no cabe se queda en la mochila. (4) Peso: `physics` lee `st.peso`, `st.regen` y `st.inmovil`; sin ellos se mueve igual que antes. (5) Ítem "cartucho" en mochila y botín. Números en `CONFIG.aire`, `peso`, `caida` y `base`; estilos en css/ciclo.css; todo se guarda en `GS` bajo `ciclo`.
@@ -118,6 +111,13 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 **No probado:** jugarlo a mano, cómo se oyen los sonidos (solo que cada arma emite los suyos), mando de verdad, equilibrio del daño.
 **Falta:** en red no hay combate, así que las armas solo se llevan en la mano (llega con la etapa 2); por eso el dardo médico que cura compañeros está hecho y probado, pero todavía no hay con quién usarlo. El Veterinario aún no marca enemigos al impactar con el cerrojo. Para más adelante: trabas, mejoras de banco, arrojadizas y el resto de la lista. El peso que frena lo hace otra sesión.
 **Siguiente paso exacto:** Matías prueba cada vocación y dice qué arma se siente débil, fuerte o rara; se ajusta en js/config.js. Después, etapa 2 de red: enemigos y disparos en el servidor.
+
+### 2026-12-12 · Claude (11) — Zombis ×5, y zombis y disparos en red (etapa 2, primera parte)
+**Hecho:** (1) `CONFIG.campamentos.multiplicador = 5`: cinco veces más zombis en cada campamento (los jefes no se multiplican); tope de vivos de 72 a 360, que se gasta primero en el foco más cercano a un jugador. Sin cambios en vida ni daño. `CONFIG.oleadas` tiene el mismo multiplicador, pero js/campaign.js no está cargado. (2) Los zombis se dibujan juntos por pieza (`zDibujar`, zombis-motor.js) y con menos detalle de lejos: en el Portón del Templo, 360 vivos son 76 llamadas de dibujo. (3) js/core/red-enemigos.js: el servidor hace aparecer, mueve y mata a los enemigos, un mundo por sala (`redEnMundo`), 20 veces por segundo. A cada jugador le llegan los 140 más cercanos a menos de 100 m, y solo lo que cambió. Los ataques de los jefes se repiten en cada navegador. (4) Las 12 armas, el pulso y el perro funcionan en red: el PC que dispara decide si acertó con lo que ve, y el servidor revisa distancia, daño máximo y cantidad de impactos antes de aplicarlo. Los demás ven y oyen el tiro y el arma que llevas. XP para todos los que estén a 70 m; munición para quien mata. Al morir se vuelve al inicio.
+**Verificado:** todas las partes de `npm test` ✔ (en dos tandas): sintaxis, simulación, servidor de red, túnel simulado, dos navegadores con mala conexión, `tests/red-zombis.js` (nueva: dos navegadores ven los mismos zombis a menos de 10 cm de su camino real y unos 0,3 s atrás; los tiros los matan para ambos; los zombis dañan; las trampas se recortan) y regresión 28/28.
+**No probado:** dos PC reales, Hamachi con zombis, fluidez (no se mide en el PC de Matías), equilibrio del ×5.
+**Todavía no en red:** refugio PM-01, aire y desmayo, peso, botín compartido, curar a otro con dardos, VÍNCULO, armadura de la mochila, perro de los demás. El servidor no revisa munición ni paredes: confía en el PC de cada uno (está bien entre amigos, no para partidas públicas).
+**Siguiente paso exacto:** Matías juega con su amigo por Hamachi y dice si son demasiados zombis y si los tiros se sienten bien. Después: aire y desmayo en red con rescate entre compañeros (`airePaso` en el servidor) y botín compartido.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

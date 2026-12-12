@@ -442,7 +442,7 @@ window.createMetroCampaign = function ({
   }
   function nextWave() {
     const w = waves.lista[++waves.i], q = [];
-    for (const [v, n] of Object.entries(w.tipos)) for (let i = 0; i < n; i++) q.push(v);
+    for (const [v, n] of Object.entries(w.tipos)) for (let i = 0; i < n * (OL.multiplicador || 1); i++) q.push(v);
     for (let i = q.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [q[i], q[j]] = [q[j], q[i]]; }
     if (w.minijefe) q.splice(Math.floor(q.length/2), 0, "mini");
     if (w.jefe) q.unshift("boss");

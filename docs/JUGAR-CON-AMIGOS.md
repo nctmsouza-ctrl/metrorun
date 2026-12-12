@@ -3,7 +3,7 @@
 Uno de ustedes es el **anfitrión**: en su PC corre la partida. Los demás solo necesitan Chrome o Edge; **no instalan el juego**.
 Si no están en la misma casa hay dos caminos: un enlace de internet (Cloudflare, lo más fácil para tu amigo) o una red privada (Hamachi o Tailscale).
 
-Por ahora, en compañía se puede recorrer Maipú, verse y usar los ascensores. Los enemigos, las habilidades y el refugio todavía son solo del modo solitario.
+En compañía se recorre Maipú y se pelea juntos: los zombis son los mismos para todos, y funcionan las 12 armas, el pulso, el perro y la experiencia. El refugio PM-01, el filtro de aire y el botín compartido todavía son solo del modo solitario.
 
 ## Lo más fácil: enlace de internet con Cloudflare
 

@@ -3,16 +3,16 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 19 KB, 280 líneas
+## js/config.js — 20 KB, 289 líneas
 _aún sin usar:_
 `CONFIG:7`
 
 ## js/juego/botin.js — 6 KB, 118 líneas
 `LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
 
-## js/backpack.js — 12 KB, 255 líneas
+## js/backpack.js — 12 KB, 256 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:137` `row:148` `render:168` `open:192` `close:199` `cargar:207` `exportState:217` `importState:221`
+`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:138` `row:149` `render:169` `open:193` `close:200` `cargar:208` `exportState:218` `importState:222`
 
 ## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -169,13 +169,13 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 
 ## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
-## js/juego/zombis-motor.js — 13 KB, 234 líneas
+## js/juego/zombis-motor.js — 16 KB, 264 líneas
 _6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera_
-`inside:9` `FACES:17` `SEED:25` `jointGeo:27` `CACHE:72` `geos:73` `EMAT:86` `zModel:89` `zPrewarm:114` `ABOM:143` `zInfo:159` `GAIT:168` `zAttack:172` `zAnimate:173` `CORPSES:205` `zCorpse:206` `updCorpses:212` `zClearCorpses:226`
+`inside:9` `FACES:17` `SEED:25` `jointGeo:27` `CACHE:73` `geos:74` `EMAT:87` `zModel:90` `POZOS:108` `pozo:109` `meter:114` `poner:124` `zDibujar:132` `zPrewarm:142` `ABOM:172` `zInfo:188` `GAIT:197` `zAttack:201` `zAnimate:202` `CORPSES:235` `zCorpse:236` `updCorpses:242` `zClearCorpses:256`
 
-## js/juego/zataques.js — 21 KB, 369 líneas
+## js/juego/zataques.js — 21 KB, 370 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
-`mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:171` `lluvia:210` `rayo:236` `orbes:273` `salto:299` `succion:318` `later:356` `update:359` `clear:361` `busy:362`
+`mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:171` `lluvia:210` `rayo:236` `orbes:273` `salto:299` `succion:319` `later:357` `update:360` `clear:362` `busy:363`
 
 ## js/juego/particulas.js — 2 KB, 49 líneas
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
@@ -185,7 +185,7 @@ _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `SFX_ARMA:237` `SFX_COMUN:262` `sfxArma:264` `updAudio:288`
 
-## js/juego/estado.js — 4 KB, 91 líneas
+## js/juego/estado.js — 4 KB, 92 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `saveProg:16` `CJ_:21` `crearJugador:51` `addPlayer:56` `removePlayer:62` `distJugadores:65` `overlaps:66` `toward:67` `respawnAt:72` `respawn:88`
 
@@ -196,25 +196,29 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 30 KB, 726 líneas
+## js/juego/combate.js — 33 KB, 772 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:36` `enemyCanSee:40` `OBJ:55` `elegirObjetivo:56` `pointInBox:68` `rayHit:75` `castPulse:109` `castDog:123` `castLink:131` `trySkill:148` `hurt:150` `addXP:167` `CC_:178` `DG_:179` `THREAT:180` `threatDanger:181` `campAlert:184` `patrolEnemy:189` `updateCampGroups:200` `campTarget:207` `directorBudget:216` `spawnEnemy:229` `groundYAt:230` `eOverlap:237` `moveEnemy:244` `hitEnemy:254` `bloaterBurst:278` `killEnemy:284` `wander:311` `bossSummon:323` `triggerBossAttack:333` `separateEnemies:375` `updEnemy:393` `updLights:494` `ss:527` `mixField:528` `updZone:539` `lvSprite:552` `lvColor:572` `HBMAT:573` `tacticRole:575` `tacticalTarget:583` `spawnZombieAt:597` `spawnMob:636` `removeEnemy:653` `updCamps:654` `updCombat:684`
+`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:269` `bloaterBurst:294` `killEnemy:301` `premioEnemigo:318` `wander:330` `bossSummon:342` `triggerBossAttack:352` `separateEnemies:394` `updEnemy:412` `dibujarEnemigo:499` `updLights:517` `ss:550` `mixField:551` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:719` `updCombat:733`
 
 ## js/juego/aire.js — 5 KB, 93 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 21 KB, 386 líneas
+## js/juego/armas.js — 21 KB, 393 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `golpear:247` `tubazo:255` `dispararArma:275` `disparar:306` `K_ALZA:327` `armasEntrada:329` `updArmas:351` `sueltaMunicion:377`
+`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `encarar:248` `golpear:253` `tubazo:261` `dispararArma:281` `disparar:313` `K_ALZA:334` `armasEntrada:336` `updArmas:358` `sueltaMunicion:384`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
 
-## js/core/red-comun.js — 6 KB, 89 líneas
+## js/core/red-comun.js — 6 KB, 91 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:73` `redAparicion:75` `redHuella:84`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:75` `redAparicion:77` `redHuella:86`
+
+## js/core/red-enemigos.js — 11 KB, 224 líneas
+_cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redPasoEnemigos:54` `redPremio:76` `redVer:87` `ZR_PASO:107` `redGolpe:109` `redRuido:117` `redTiro:119` `redAdjuntar:121` `redVida:129` `redEnemigosEstado:139` `redQuitar:186` `redAtaque:188` `updZombisRed:203`
 
 ## js/core/camara.js — 24 KB, 398 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
@@ -236,18 +240,18 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 8 KB, 142 líneas
+## js/core/red.js — 8 KB, 144 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:70` `redCuadro:79` `redEstado:112` `redUsarTecla:134`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:71` `redCuadro:80` `redEstado:113` `redUsarTecla:136`
 
-## js/juego/red-otros.js — 5 KB, 96 líneas
+## js/juego/red-otros.js — 5 KB, 98 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
-`OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:40` `otroMuestra:55` `updOtros:77`
+`OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
 ## js/juego/menu.js — 9 KB, 154 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:116`
 
-## js/core/bucle.js — 5 KB, 116 líneas
+## js/core/bucle.js — 5 KB, 121 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`

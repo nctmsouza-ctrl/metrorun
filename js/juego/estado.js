@@ -86,5 +86,6 @@ function respawnAt(x,y,z,yaw=-0.55,j=players[0]){
   st.face=yaw;
 }
 function respawn(j=players[0]){if(j.local&&j.st.hp<=0&&typeof caerEnCombate==="function"&&caerEnCombate())return;
+  if(!j.local)j.caidas=(j.caidas||0)+1; // en el servidor
   if(j.local&&typeof escenas!=="undefined"&&escenas)escenas.respawn();else respawnAt(CJ_.inicio.x,CJ_.inicio.y,CJ_.inicio.z,undefined,j);}
 

@@ -1,0 +1,86 @@
+// Prueba de los enemigos en red (js/core/red-enemigos.js): dos navegadores en la misma sala, en el Portón del Templo, con el servidor real.
+// Revisa que los dos vean los mismos zombis donde están, que los tiros los maten para ambos, que los zombis dañen y que las trampas no pasen.
+// Uso: node tests/red-zombis.js   (parte de npm test). Fotos en tests/out/regresion/zombis-*.png
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const { puertosLibres } = require('./puertos');
+const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let fallas = 0;
+const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} zred.${nombre} ${JSON.stringify(det)}`); };
+async function abrir(b, url, boton, vocacion) {
+  const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
+  p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
+  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+  await p.evaluate(() => { setQuality('bajo'); setRes(640, 360); });
+  await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
+  await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');
+  await p.waitForFunction(() => enRed, null, { timeout: 60000 });
+  if (boton === '#redCrear') await p.click('#invitaCerrar');
+  return p;
+}
+(async () => {
+  const [PORT] = await puertosLibres(1, 14); process.env.PORT = String(PORT); delete process.env.SIN_ENEMIGOS;
+  const { partidas } = require('../server'); let b;
+  try {
+    await wait(300);
+    b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    const url = `http://127.0.0.1:${PORT}/`, A = await abrir(b, url, '#redCrear', 'ingeniero'), B = await abrir(b, url, '#redUnirse', 'medica');
+    const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo;
+    const poner = (j, x, z) => Object.assign(j.st, { x, y: 0.05, z, vx: 0, vy: 0, vz: 0 });
+    ja.st.invuln = jb.st.invuln = 1e9;
+    poner(ja, -746, 19); poner(jb, -746, 23); ja.cola.length = jb.cola.length = 0;
+    for (const p of [A, B]) await p.evaluate(() => { cam.yaw = -Math.PI / 2; cam.pitch = 0.2; });
+    // por dónde pasó cada uno en el servidor: lo que se ve debe estar sobre ese camino, un poco atrás en el tiempo
+    const camino = new Map(), graba = setInterval(() => { const h = Date.now(); for (const e of w.enemigos) { let l = camino.get(e.id); if (!l) camino.set(e.id, l = []); l.push([h, e.x, e.z]); if (l.length > 80) l.shift(); } }, 25);
+    await wait(5000);
+    const ver = p => p.evaluate(() => ({ h: Date.now(), l: enemies.filter(e => e.g.visible).map(e => [e.id, e.variant, e.x, e.z]) }));
+    const [ra, rb] = await Promise.all([ver(A), ver(B)]), va = ra.l, vb = rb.l; clearInterval(graba); const mb = new Map(vb.map(e => [e[0], e]));
+    const comunes = va.filter(e => mb.has(e[0])), med = (l, k) => +(l.sort((x, y) => x - y)[Math.floor(l.length * k)] ?? 99).toFixed(2);
+    const fuera = [], atras = [];
+    for (const { l, h } of [ra, rb]) for (const [id, , x, z] of l) {
+      const c = (camino.get(id) || []).map(q => [Math.hypot(q[1] - x, q[2] - z), h - q[0]]).sort((p, q) => p[0] - q[0])[0]; if (!c) continue;
+      fuera.push(c[0]); const L = camino.get(id), a = L[0], f = L[L.length - 1]; if (Math.hypot(a[1] - f[1], a[2] - f[2]) > 1.5) atras.push(c[1] / 1000); // solo los que caminan
+    }
+    prueba('mismos', va.length > 50 && comunes.length > va.length * 0.9 && comunes.every(e => e[1] === mb.get(e[0])[1]) && med(fuera, 0.95) < 0.4 && med(atras, 0.5) < 1,
+      { enServidor: w.enemigos.length, veA: va.length, veB: vb.length, comunes: comunes.length, metrosFueraDelCamino: med(fuera, 0.95), segundosAtras: med(atras, 0.5), atraso: await A.evaluate(() => +ZR.atraso.toFixed(2)) });
+    await A.screenshot({ path: path.join(OUT, 'zombis-a.png') });
+
+    // A dispara de verdad (apunta con la cámara y aprieta el gatillo): mueren en el servidor y desaparecen de las dos pantallas
+    await B.evaluate(() => { window._tiros = 0; const f = dispararArma; dispararArma = (j, ...a) => { if (!j.local) window._tiros++; return f(j, ...a); }; });
+    const antes = await A.evaluate(() => prog.kills), xpB = jb.prog.xp + jb.prog.lvl * 1e6; let muertos = new Set(); const orig = w.muertes.push; w.muertes.push = function (...d) { for (const q of d) if (q[1] === ja.id) muertos.add(q[0]); return orig.apply(this, d); };
+    await A.evaluate(async () => {
+      const fin = performance.now() + 9000;
+      empunar('bombeo', true); window._n = 0;
+      while (performance.now() < fin) {
+        const L = enemies.filter(e => e.g.visible && e.hp > 0 && !e.isBoss && !tapado(st.x, st.y + 1.38, st.z, e.x, e.y + e.h * 0.5, e.z)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z));
+        if (L[0]) { cam.yaw = Math.atan2(-(L[0].x - st.x), -(L[0].z - st.z)); cam.pitch = 0.12; }
+        await new Promise(r => setTimeout(r, 60));
+        if (AR.cd <= 0) { if (armaCargada() > 0) window._n += disparar() ? 1 : 0; else { recargar(); } }
+      }
+    });
+    await wait(600);
+    const ids = [...muertos], quedanA = await A.evaluate(l => l.filter(i => ZR.porId.has(i)).length, ids), quedanB = await B.evaluate(l => l.filter(i => ZR.porId.has(i)).length, ids);
+    const ka = await A.evaluate(() => prog.kills) - antes, tb = await B.evaluate(() => window._tiros), disparos = await A.evaluate(() => window._n);
+    prueba('mueren', ids.length >= 2 && !quedanA && !quedanB && ka === ids.length && tb > 1 && jb.prog.xp + jb.prog.lvl * 1e6 > xpB, { muertos: ids.length, quedanA, quedanB, contadosEnA: ka, disparos, tirosQueVeB: tb });
+    const prA = await A.evaluate(() => [prog.lvl, prog.xp]); prueba('mismoNivel', prA[0] === ja.prog.lvl && prA[1] === ja.prog.xp, { navegador: prA, servidor: [ja.prog.lvl, ja.prog.xp] });
+    await B.screenshot({ path: path.join(OUT, 'zombis-b.png') });
+
+    // los zombis pegan: baja la vida en el servidor y en la pantalla; al morir vuelve al inicio
+    ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;
+    for (let i = 0; i < 300 && !ja.caidas; i++) { menor = Math.min(menor, await A.evaluate(() => st.hp)); await wait(100); }
+    await wait(700); const fin = await A.evaluate(() => ({ hp: st.hp, d: Math.round(Math.hypot(st.x - CJ_.inicio.x, st.z - CJ_.inicio.z)) }));
+    prueba('danan', menor < hp0 && ja.caidas >= 1 && fin.d < 5 && fin.hp > hp0 * 0.5, { vidaAntes: hp0, vidaMinimaVista: menor, caidas: ja.caidas, final: fin });
+
+    // trampas: un golpe enorme se recorta, uno a un enemigo que está a 600 m no vale, y la basura no bota al servidor
+    poner(jb, -684, 22); await wait(800);
+    const jefe = w.enemigos.find(e => e.isBoss && Math.hypot(e.x - jb.st.x, e.z - jb.st.z) < 120); jefe.hp = jefe.max = 1e6;
+    await B.evaluate(id => { ZR.golpes.push([id, 1e9, 0, 1, 0, 0]); }, jefe.id); await wait(400); const bajo = 1e6 - jefe.hp;
+    poner(jb, 24, 12); await wait(400); const h1 = jefe.hp; await B.evaluate(id => { ZR.golpes.push([id, 50, 0, 1, 0, 0]); red.ws.send('{"t":"c","c":[],"g":[[1,null]],"s":[["__proto__",1,1,1,1,1]],"a":"constructor","r":"x","b":-5}'); }, jefe.id); await wait(400);
+    prueba('trampas', bajo > 0 && bajo < 5000 && jefe.hp >= h1 && jb.arma !== 'constructor', { recortadoA: Math.round(bajo), lejosNoVale: jefe.hp >= h1 });
+    prueba('sinErrores', !A.errs.length && !B.errs.length, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
+  } catch (e) { fallas++; console.log('✗ zred:', e.stack); }
+  if (b) await b.close();
+  console.log(fallas ? `${fallas} prueba(s) de enemigos en red fallaron` : 'enemigos en red OK · fotos en tests/out/regresion');
+  process.exit(fallas ? 1 : 0);
+})();

@@ -5,7 +5,7 @@
 "use strict";
 const red={
   ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,
-  seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,avisado:false,
+  seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
   med:{correcciones:0,maxima:0,suma:0,ida:0,mensajes:0} // medidas (las lee tests/red-navegadores.js)
@@ -29,7 +29,7 @@ function redConectar(modo,direccion,codigo,vocacion){
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,vocacion,codigo,huella:redHuella()}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,codigo,huella:redHuella()}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
@@ -59,6 +59,7 @@ function redComenzar(m){
     if(inputs[k]){inputs[k][0].value=P[k];inputs[k][1].textContent=P[k];inputs[k][0].disabled=true;}
   }
   for(const e of enemies.slice())removeEnemy(e);
+  st.hp=ZR.hp=hpMax();
   redPoner(st,RED_FIS,RED_FIS_B,m.yo);
   cam.yaw=m.yaw;cam.fx=st.x;cam.fy=st.y+1.3;cam.fz=st.z;
   PS.x=st.x;PS.y=st.y;PS.z=st.z;
@@ -93,6 +94,7 @@ function redCuadro(dt,inp){
       b|=(pendSalto?B.salto:0)|(inp.jumpHeld?B.saltoSost:0)|(pendDesliza?B.desliza:0)|(inp.slideHeld?B.deslizaSost:0)|(inp.sprintHeld?B.sprint:0);
     }
     if(red.reinicio)b|=B.reinicio;
+    if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}
     const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar];
     pendSalto=pendDesliza=false;
     const destino=red.usar?redDestino(red.usar):null;
@@ -103,10 +105,9 @@ function redCuadro(dt,inp){
     nuevos.push(c);
   }
   if(n===6)acc=0;
-  if(nuevos.length&&red.ws&&red.ws.readyState===1)red.ws.send(JSON.stringify({t:"c",c:nuevos}));
+  if(nuevos.length&&red.ws&&red.ws.readyState===1)red.ws.send(JSON.stringify(redAdjuntar({t:"c",c:nuevos})));
   const k=Math.exp(-12*dt);
   red.err.x*=k;red.err.y*=k;red.err.z*=k;
-  if(jugando&&!red.avisado&&(inp.s1||inp.s2||inp.s3||inp.s4)){red.avisado=true;toast("EN RED TODAVÍA NO HAY ENEMIGOS NI HABILIDADES","#ffe14a");}
 }
 // llegó el estado del servidor: ¿coincide con lo que predije para ese mismo comando?
 function redEstado(m){
@@ -117,6 +118,7 @@ function redEstado(m){
   const creia=visto?visto.f:red.base,y=m.y;
   red.base=y;
   redOtrosEstado(m);
+  redEnemigosEstado(m);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
   redPoner(st,RED_FIS,RED_FIS_B,y);

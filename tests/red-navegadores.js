@@ -40,7 +40,7 @@ async function abrir(b, boton, vocacion) {
 
 (async () => {
   [PORT, MALA] = await puertosLibres(2, 10);
-  const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
+  const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT), SIN_ENEMIGOS: '1' }), stdio: 'ignore' }), PORT);
   const tubo = intermediario(); let b;
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break; } catch (e) {} await wait(200); }

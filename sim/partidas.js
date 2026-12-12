@@ -1,11 +1,13 @@
 // Servidor de partidas en red: salas de hasta CONFIG.jugador.maxJugadores, dentro del mismo proceso de npm start.
 // Manda el servidor: recibe lo que cada jugador aprieta (comandos numerados), simula a 60 pasos por segundo con la misma
 // física del juego (redPaso, js/core/red-comun.js) y reparte el estado CONFIG.red.envios veces por segundo.
-// Por ahora solo movimiento: sin enemigos, habilidades ni refugio PM-01 (ver ROADMAP, "Etapas de red").
+// Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js). Falta el refugio PM-01 (ver ROADMAP, "Etapas de red").
 //
-// Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}.
+// Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}
+// con, si hubo: g golpes a enemigos, r ruido (m), s tiros para que los vean los demás, a arma en la mano, b cura de botiquín.
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
-// {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...]}.
+// {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
+// h:[mi vida, veces que caí], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás}.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');
@@ -38,7 +40,7 @@ function origenPermitido(origen, host) {
     (net.isIPv4(u.hostname) && /^(127\.|10\.|25\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(u.hostname));
 }
 
-function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
+function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = true }) {
   const salas = new Map();
   let mundo = null, reloj = null, previo = 0, resto = 0, conexiones = 0, pasos = 0, tunel = null;
   // direcciones que ve cada uno: a quien entró por el túnel no se le muestran las de la red del anfitrión
@@ -50,8 +52,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion})`),
-      huella: evaluar('redHuella()'),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,hpMax,ARMAS})`),
+      huella: (evaluar('redServidor()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
       interiores: evaluar(`(js,revisar,ms=5)=>{
@@ -76,7 +78,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   const enviar = (ws, m) => { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
   const todos = () => [...salas.values()].flatMap(s => s.jugadores);
   const lista = sala => {
-    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, vocacion: j.vocacion })) });
+    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, vocacion: j.vocacion, arma: j.arma })) });
     for (const j of sala.jugadores) enviar(j.ws, m);
   };
   function nuevoCodigo() {
@@ -99,7 +101,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     let sala;
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
-      sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1 };
+      sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo() };
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
       sala = codigo ? salas.get(codigo) : [...salas.values()][0];
@@ -108,7 +110,11 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0 });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], arma: null, vistos: new Map(), caidas: 0, curo: 0 });
+    // nivel guardado en su PC: decide su vida máxima y la XP que recibe
+    if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
+    if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
+    j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
@@ -151,9 +157,23 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     for (const sala of salas.values()) {
       sala.paso++;
       for (const j of sala.jugadores) pasoJugador(M, j);
+      const R = M.CONFIG.red, w = sala.mundo;
+      if (enemigos && sala.paso % R.cadaEnemigos === 0) M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
-        for (const j of sala.jugadores) enviar(j.ws, { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id) });
+        const tiros = sala.jugadores.flatMap(j => j.tiros.splice(0).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
+        for (const j of sala.jugadores) {
+          const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas] };
+          if (w.muertes.length) { // quien lo mató y mi XP
+            e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0]);
+            for (const d of e.d) j.vistos.delete(d[0]);
+          }
+          if (conZ) e.z = M.redVer(w, j);
+          if (w.ataques.length) e.x = w.ataques;
+          const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
+          enviar(j.ws, e);
+        }
+        w.muertes.length = w.ataques.length = 0;
       }
     }
     M.interiores(todos(), ++pasos % 12 === 0);
@@ -192,6 +212,11 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
           if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
           j.recibido = c[0]; j.cola.push(c);
         }
+        if (mundo.redGolpesValidos(m.g) && j.golpes.length < 256) j.golpes.push(...m.g);
+        if (m.r > 0 && m.r <= 200) j.ruido = Math.max(j.ruido, m.r);
+        if (Array.isArray(m.s) && j.tiros.length < 24) j.tiros.push(...m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === 6 && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)));
+        if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
+        if (m.b > 0 && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
         while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
         return;
       }

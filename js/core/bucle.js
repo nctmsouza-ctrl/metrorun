@@ -82,7 +82,11 @@ function frame(now){
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
-  if(enRed){redCuadro(dt,inp);updCombat(dt);}
+  if(enRed){
+    redCuadro(dt,inp);
+    if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
+    updCombat(dt);
+  }
   else if(started&&!paused){
     acc+=dt;let first=true,n=0;
     pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;
@@ -110,6 +114,7 @@ function frame(now){
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
   animate(dt,inp);updOtros(dt);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);
+  zDibujar();
   renderPost(dt);
 }
 requestAnimationFrame(frame);

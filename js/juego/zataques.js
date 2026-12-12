@@ -47,7 +47,7 @@ const ZA = (function () {
   const sacudir = k => { for (const j of players) j.st.shake = Math.max(j.st.shake || 0, k); };
   const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
   const blocked = (x, z) => !!pointInBox(x, 0.6, z, 0);
-  function hit(n, j) { const st = j.st; if (st.hp <= 0 || st.dashT > 0 || st.invuln > 0) return false; hurt(n, j); return true; }
+  function hit(n, j) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0) return false; hurt(n, j); return true; }
   const SEEN = {}; // consejo la primera vez que aparece cada ataque
   function hint(k, msg, col) { if (SEEN[k]) return; SEEN[k] = 1; toast(msg, col || "#ffd27a"); }
   function add(a) { a.t = 0; L.push(a); return a; }
@@ -281,7 +281,7 @@ const ZA = (function () {
     }
     hint("orbes", "¡ORBES QUE TE SIGUEN! · CORRE Y GIRA EN SECO", "#ff8aa8"); tone(700, 300, 0.4, "triangle", 0.03);
     return add({ step(dt) {
-      let any = false; const ob = e && players.includes(e.obj) ? e.obj : players[0], st = ob.st;
+      let any = false; const ob = e && players.includes(e.obj) ? e.obj : players[0], st = e && e.objSt || ob.st;
       for (const q of Q) { if (!q.ok) continue; any = true; if (this.t < q.t0) continue; if (!q.b) q.b = ball(col, 0.3);
         const tx = st.x - q.x, ty = st.y + 1 - q.y, tz = st.z - q.z, l = Math.hypot(tx, ty,
         tz) || 1, kk = Math.min(1, (this.t - q.t0 < 0.6 ? 0.5 : 1.7) * dt);
@@ -304,14 +304,15 @@ const ZA = (function () {
       if (!alive(e)) return false;
       mk[1].material.opacity = 0.5 + 0.4 * Math.sin(this.t * 18); mk[0].material.opacity = 0.12 + 0.2 * Math.min(1, this.t / (Tw + T));
       if (this.t < Tw) return true;
-      const k = Math.min(1, (this.t - Tw) / T); e.x = x0 + (tx - x0) * k; e.z = z0 + (tz - z0) * k; e.air = H * 4 * k * (1 - k);
-      e.g.position.set(e.x, e.air, e.z); e.g.rotation.y = Math.atan2(x0 - tx, z0 - tz);
+      const k = Math.min(1, (this.t - Tw) / T);
+      if (!enRed) { e.x = x0 + (tx - x0) * k; e.z = z0 + (tz - z0) * k; e.air = H * 4 * k * (1 - k);
+      e.g.position.set(e.x, e.air, e.z); e.g.rotation.y = Math.atan2(x0 - tx, z0 - tz); } // en red, dónde va lo dice el servidor
       if (k < 1) return true;
-      e.air = 0; puff(tx, 0.5, tz, 30, 0x6a4a3a, 7, 3); tone(70, 30, 0.4, "sawtooth", 0.06); sacudir(0.5);
+      if (!enRed) e.air = 0; puff(tx, 0.5, tz, 30, 0x6a4a3a, 7, 3); tone(70, 30, 0.4, "sawtooth", 0.06); sacudir(0.5);
       for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.2) hit(o.dmg || 22, j);
       onda(tx, tz, { max: 9, v: 9, dmg: 10, col: o.col || 0xff6a3a });
       return false;
-    }, end() { kill(mk[0]); kill(mk[1]); if (e) e.air = 0; } });
+    }, end() { kill(mk[0]); kill(mk[1]); if (e && !enRed) e.air = 0; } });
     A.lock = () => true; return A;
   }
   /* ---- succión: te arrastra hacia la boca y al final muerde ---- */
@@ -362,7 +363,7 @@ const ZA = (function () {
   function busy(e) { for (const a of L) if (a.owner === e && a.lock && a.lock()) return true; return false; }
   return {
     lob, charco, fan, onda, puas, lluvia, rayo, orbes, salto, succion, later, update, clear,
-    busy, get count() { return L.length;
+    busy, lista: L, get count() { return L.length;
     }
   };
 })();

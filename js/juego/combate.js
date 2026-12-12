@@ -30,6 +30,7 @@ let novaT=0;
 const _d=new THREE.Vector3();
 const NOISES=[];
 function emitNoise(x,z,r,type){
+  if(enRed){redRuido(r);return;} // lo oyen los enemigos del servidor
   NOISES.push({x,z,r,life:type==="shot"?1.8:1.1,type:type||"world"});
   if(NOISES.length>28)NOISES.shift();
 }
@@ -48,6 +49,14 @@ function enemyCanSee(e,d,st=players[0].st){
   const q=qBoxes(Math.min(ox,tx)-.2,Math.max(ox,tx)+.2,Math.min(oz,tz)-.2,Math.max(oz,tz)+.2);
   return rayHit(q,ox,oy,oz,dx/L,dy/L,dz/L,.25,Math.max(.3,L-.25))>=L-.65;
 }
+// lo mismo, pero el muro de por medio se vuelve a revisar solo si alguno se movió o pasaron 8 pasos: con cientos de zombis es lo más caro
+function veA(e,d,st){
+  const V=e.vistas||(e.vistas=new Map());let v=V.get(st);
+  if(v&&v.n-->0&&Math.abs(v.x-st.x)+Math.abs(v.z-st.z)+Math.abs(v.ex-e.x)+Math.abs(v.ez-e.z)<0.6&&v.ry===e.g.rotation.y)return v.ve;
+  if(!v)V.set(st,v={});
+  v.n=8;v.x=st.x;v.z=st.z;v.ex=e.x;v.ez=e.z;v.ry=e.g.rotation.y;
+  return v.ve=enemyCanSee(e,d,st);
+}
 /* ---- objetivo: a qué jugador persigue cada enemigo (e.obj) ----
    Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
    Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
@@ -56,7 +65,7 @@ const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   let best=null,bestK=Infinity;
   for(const j of players){
-    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&enemyCanSee(e,d,j.st);
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&d<=(e.vision||24)&&veA(e,d,j.st);
     const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
@@ -64,7 +73,7 @@ function elegirObjetivo(e){
   return OBJ;
 }
 // estado del jugador que persigue e (si se fue de la partida, el primero de la lista)
-const objetivoSt=e=>(e&&e.obj&&players.includes(e.obj)?e.obj:players[0]).st;
+const objetivoSt=e=>e&&e.objSt||(e&&e.obj&&players.includes(e.obj)?e.obj:players[0]).st;
 function pointInBox(x,y,z,pad){
   for(const b of qBoxes(x-pad-0.01,x+pad+0.01,z-pad-0.01,z+pad+0.01)){
     if(x>b.x0-pad&&x<b.x1+pad&&y>b.y0-pad&&y<b.y1+pad&&z>b.z0-pad&&z<b.z1+pad)return b;
@@ -146,8 +155,10 @@ function castLink(){
   return true;
   }
 function trySkill(i){if(!skUnlocked(i)||st.cd[i]>0)return;const S=SK[i];if(st.en<S.cost){if(i>0)toast("SIN ENERGÍA","#ff8a1f");return;}
+  if(enRed&&i===3){toast("VÍNCULO TODAVÍA NO FUNCIONA EN RED","#ffe14a");return;}
   const ok=[disparar,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i)st.cd[i]=S.cd;}}
-function hurt(n,j=players[0]){const st=j.st;if(st.invuln>0||st.hp<=0)return;
+function hurt(n,j=players[0]){const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
+if(st.invuln>0||st.hp<=0)return;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
@@ -164,8 +175,10 @@ popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
     st.invuln=1.5;
   }
   }
-function addXP(n){prog.xp+=n;let up=false;while(prog.xp>=need(prog.lvl)){prog.xp-=need(prog.lvl);prog.lvl++;up=true;}
-  if(up){st.hp=hpMax();
+// suma XP a un progreso; true si subió de nivel
+function sumarXP(pg,n){pg.xp+=n;let up=false;while(pg.xp>=need(pg.lvl)){pg.xp-=need(pg.lvl);pg.lvl++;up=true;}return up;}
+function addXP(n){
+  if(sumarXP(prog,n)){st.hp=hpMax();
   st.en=enMax();
   toast("¡NIVEL "+prog.lvl+"!");
   tone(400,1200,0.4,"triangle",0.06);
@@ -190,7 +203,9 @@ function patrolEnemy(e,sp){
   const c=e.camp;
   if(!c||!c.patrol||!c.patrol.length){wander(e,sp);return;}
   if(c.patrolWait>0){_wm[0]=_wm[1]=0;return;}
-  const p=c.patrol[c.patrolIndex%c.patrol.length],dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz);
+  // cada uno va a su lugar alrededor del punto, en espiral, para que la horda no se amontone
+  const p=c.patrol[c.patrolIndex%c.patrol.length],n=Math.max(0,e.slot),R=n?0.8*Math.sqrt(n):0,
+    dx=p.x+Math.cos(n*2.4)*R-e.x,dz=p.z+Math.sin(n*2.4)*R-e.z,d=Math.hypot(dx,dz);
   if(d<1.1){
     if(e.slot===0){c.patrolIndex=(c.patrolIndex+1)%c.patrol.length;c.patrolWait=DG_.esperaPatrulla||2.2;}
     _wm[0]=_wm[1]=0;return;
@@ -211,7 +226,7 @@ function campTarget(c,d){
   if(c.temple)mult*=1.12;
   if(d<42)mult*=1.08;
   const base=c.baseCount||c.count||6;
-  return Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
+  return (CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
 }
 function directorBudget(){
   const max=DG_.maxActivos||CC_.maxActivos||44;
@@ -255,6 +270,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0]){
   if(!e||e.hp<=0)return;
   const st=j.st;
   if(e.pint>0)dmg*=CMB.pinturaDano; // marcado con pintura
+  if(enRed){redGolpe(e,dmg,kx,kz,kb,stun);return;} // lo aplica el servidor; aquí solo se ve
   e.hp-=dmg;
   e.flash=0.11;
   e.prov=Math.max(e.prov,10);
@@ -273,7 +289,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0]){
   e.stun=Math.max(e.stun,(stun||0.14)*res);
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
   sfx("hit",{boss:e.isBoss});
-  if(e.hp<=0)killEnemy(e);
+  if(e.hp<=0)killEnemy(e,j);
 }
 function bloaterBurst(e,col,rad,dmg){
   puff(e.x,e.y+0.9,e.z,28,col,6.5,4.5);
@@ -281,7 +297,8 @@ function bloaterBurst(e,col,rad,dmg){
   if(typeof ZA!=="undefined")ZA.charco(e.x,e.z,rad,col,6.5);
   for(const j of players){const st=j.st;if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0)hurt(dmg,j);}
 }
-function killEnemy(e){
+const xpEnemigo=(e,pg)=>Math.max(2,Math.round((CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1)*clamp(1+0.12*(e.lvl-pg.lvl),0.3,1.7)));
+function killEnemy(e,j=players[0]){
   const i=enemies.indexOf(e);
   if(i<0)return;
   removeEnemy(e);
@@ -294,10 +311,12 @@ function killEnemy(e){
     e.camp.slots[e.slot]={t:rt*scale+simRnd()*12};
   }
   puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
-  const base=(CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1);
-  const xp=Math.max(2,Math.round(base*clamp(1+0.12*(e.lvl-prog.lvl),0.3,1.7)));
-  prog.kills++;
-  sueltaMunicion(e);
+  if(redMundo){redPremio(e,j);return;} // en el servidor
+  premioEnemigo(e,xpEnemigo(e,prog),true);
+}
+// lo que recibe el jugador de este PC. mia: lo mató él (la munición es para quien lo mata; la XP, para todos los que estaban cerca)
+function premioEnemigo(e,xp,mia){
+  if(mia){prog.kills++;sueltaMunicion(e);}
   popup("+"+xp+" XP",e.x,e.y+e.h+0.8,e.z,"#22e8ff");
   addXP(xp);
   if(e.isBoss){
@@ -474,9 +493,13 @@ function updEnemy(e,dt){
   }else if(e.zm){
     zAnimate(e,dt,0);
   }
+  if(!SIN_DIBUJO)dibujarEnemigo(e);
+}
+// tamaño, letrero y barra de vida
+function dibujarEnemigo(e){
   e.g.scale.setScalar((e.flash>0?1.12:1)*e.sc);
   const topY=e.y+(e.air||0)+e.h+0.45;
-  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:32); // letrero: solo dibujo local
+  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:20); // letrero: solo dibujo local
   if(e.lb.visible)e.lb.position.set(e.x,topY+0.55,e.z);
   if(e.hp<e.max&&!e.isBoss){
     e.hb.visible=e.hf.visible=true;
@@ -594,16 +617,16 @@ function tacticalTarget(e,tx,tz,seen){
   }
   return[tx,tz];
 }
+let enemyId=0;
 function spawnZombieAt(variant,x,z,opts){
   const o=opts||{},isMini=(variant==="mini"),modelV=isMini?"heavy":variant;
   const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||isMini);
   const lvl=o.lvl||1,sc=o.scale||(isMini?2.1:info.sc);
   const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z);
-  if(eOverlap({r,h,y},x,z))return null;
+  if(!o.forzar&&eOverlap({r,h,y},x,z))return null;
   const zm=zModel(modelV);
   zm.g.scale.setScalar(sc);
   zm.g.position.set(x,y,z);
-  scene.add(zm.g);
   const hb=new THREE.Sprite(HBMAT),hf=new THREE.Sprite(HFMAT);
   hb.visible=hf.visible=false;scene.add(hb);scene.add(hf);hb.renderOrder=hf.renderOrder=10;
   const name=o.bossName||(abom?abom.nombre.toUpperCase():(variant==="boss"?"LA AMALGAMA":(isMini?"EL CAPATAZ":variant.toUpperCase())));
@@ -616,7 +639,7 @@ function spawnZombieAt(variant,x,z,opts){
   else if(isMini)hp=(CC_.vidaBaseZombi||32)*3.8*lvMul;
   const c=o.camp||null;
   const e={
-    type:"zombie",variant,bossKey:isBoss?variant:null,name,isBoss,abom,
+    id:o.id||++enemyId,type:"zombie",variant,bossKey:isBoss?variant:null,name,isBoss,abom,
     camp:c,slot:o.slot!==undefined?o.slot:-1,owner:o.owner||null,
     lvl,sc,home:{x:c?c.x:x,z:c?c.z:z},
     aggro:isBoss?(CC_.aggroJefe||30):(CC_.aggroBase||22)+(c&&c.temple?6:0),
@@ -638,7 +661,7 @@ function spawnMob(c,slot){
   if(!isBossSlot&&enemies.length>=directorBudget())return;
   const variant=isBossSlot?c.boss:c.pool[(slot+((simRnd()*c.pool.length)|0))%c.pool.length];
   for(let k=0;k<18;k++){
-    const a=simRR(0,6.283),r=isBossSlot?simRR(0,Math.min(4.5,c.radius*0.35)+k*0.6):simRR(1.5,c.radius+k*0.4);
+    const a=simRR(0,6.283),r=isBossSlot?simRR(0,Math.min(4.5,c.radius*0.35)+k*0.6):simRR(1.5,c.radius*(c.targetCount>20?1.5:1)+k*0.4);
     const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
     if(inSafe(x,z))continue;
     const e=spawnZombieAt(variant,x,z,{
@@ -650,26 +673,38 @@ function spawnMob(c,slot){
     if(e){c.slots[slot]=e;return;}
   }
 }
-function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);scene.remove(e.g);if(e.hb)scene.remove(e.hb,e.hf,e.lb);}
+function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(e.hb)scene.remove(e.hb,e.hf,e.lb);}
+// cuántos le tocan a cada foco despierto: el tope global se gasta primero en el más cercano a algún jugador
+function repartirHorda(rOn){
+  let libre=DG_.maxActivos||CC_.maxActivos||44;
+  const L=CAMPS.map(c=>({c,d:distJugadores(c.x,c.z)})).filter(q=>q.c.active||q.d<rOn).sort((a,b)=>a.d-b.d);
+  for(const {c,d} of L){
+    c.targetCount=Math.max(1,Math.min(libre,campTarget(c,d)));libre=Math.max(0,libre-c.targetCount);
+    // sobran en un foco que quedó lejos: se sacan los que nadie está viendo
+    while(c.slots.length>c.targetCount){
+      const s=c.slots[c.slots.length-1];
+      if(s&&s.g){if(s.prov>0||distJugadores(s.x,s.z)<60)break;removeEnemy(s);}
+      c.slots.pop();
+    }
+  }
+}
 function updCamps(dt){
   const rOn=DG_.radioActivar||CC_.radioActivar||118,rOff=DG_.radioDormir||CC_.radioDormir||175;
   updateCampGroups(dt);
   THREAT.pulse-=dt;
   const refresh=THREAT.pulse<=0;
   if(refresh)THREAT.pulse=DG_.intervaloDirector||0.8;
+  if(refresh||CAMPS.some(c=>!c.active&&distJugadores(c.x,c.z)<rOn))repartirHorda(rOn);
   for(const c of CAMPS){
     const d=distJugadores(c.x,c.z);
     if(!c.active&&d<rOn){
-      c.active=true;c.targetCount=campTarget(c,d);c.slots=new Array(c.targetCount).fill(null);
+      c.active=true;c.slots=new Array(c.targetCount).fill(null);
       for(let i=0;i<c.targetCount;i++){c.slots[i]=null;spawnMob(c,i);}
     }else if(c.active&&d>rOff){
       for(const s of c.slots)if(s&&s.g)removeEnemy(s);
       c.active=false;c.slots=[];c.targetCount=c.baseCount||c.count;
     }else if(c.active){
-      if(refresh){
-        c.targetCount=campTarget(c,d);
-        while(c.slots.length<c.targetCount)c.slots.push(null);
-      }
+      while(c.slots.length<c.targetCount)c.slots.push(null);
       const target=c.targetCount||c.count;
       for(let i=0;i<target;i++){
         const s=c.slots[i];
@@ -680,26 +715,37 @@ function updCamps(dt){
   }
   directorBudget();
 }
+// un paso de todos los enemigos y sus ataques. Los que están lejos y tranquilos piensan 1 de cada 3 pasos
+function pensarEnemigos(dt){
+  _eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
+  for(let i=0;i<_eb.length;i++){
+    const e=_eb[i];
+    e.espera=(e.espera||0)+dt;
+    if(dt<0.04&&!e.isBoss&&e.state==="wander"&&e.obj&&e.prov<=0&&Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>50&&(e.turno=(e.turno||0)+1)%3)continue;
+    const t=e.espera;e.espera=0;
+    updEnemy(e,t);
+  }
+  _eb.length=0;
+  separateEnemies(dt);
+  ZA.update(dt);
+}
 let spawnT=0,flashK=0;const flashEl=$("flash");
 function updCombat(dt){updCorpses(dt);
   // enfriamientos y energía
   for(const j of players){const s=j.st;
     for(let i=0;i<4;i++)s.cd[i]=Math.max(0,s.cd[i]-dt);
-    s.en=Math.min(enMax(j.prog),s.en+(10+j.prog.lvl*0.6)*dt);s.invuln-=dt;s.aimT-=dt;
+    s.en=Math.min(enMax(j.prog),s.en+(10+j.prog.lvl*0.6)*dt);s.invuln-=dt;if(!enRed)s.aimT-=dt; // en red, aimT lo descuenta redPaso
+
   }
   if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
   // aparición, zombis, abominaciones y ataques telegráficos solo en escenas con combate activo
-  // (en red todavía no hay enemigos: los llevará el servidor, ver ROADMAP "Etapas de red")
+  // (en red los lleva el servidor: js/core/red-enemigos.js)
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
     updateNoises(dt);
     updCamps(dt);
-    _eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
-    for(let i=0;i<_eb.length;i++)updEnemy(_eb[i],dt);
-    _eb.length=0;
-    separateEnemies(dt);
-    if(typeof ZA!=="undefined")ZA.update(dt);
-  }
+    pensarEnemigos(dt);
+  }else if(enRed)updZombisRed(dt);
   updArmas(dt);
   // proyectiles enemigos (legados si algún poder los usa)
   for(const b of ebolts){if(!b.a)continue;
