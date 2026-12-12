@@ -393,7 +393,7 @@ function updArmas(dt){
     encarar(cam.yaw,0.12);
     K_ALZA=-cam.pitch*(FP?1:0.9);
   }
-  updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);
+  updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);updCajas();
   for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;}
   if(typeof FXT!=="undefined")FXT.upd(dt); // llamarada, vainas, humo y chispas (js/juego/efectos-tiro.js)

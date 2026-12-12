@@ -319,6 +319,7 @@ function killEnemy(e,j=players[0]){
 // lo que recibe el jugador de este PC. mia: lo mató él (la munición es para quien lo mata; la XP, para todos los que estaban cerca)
 function premioEnemigo(e,xp,mia){
   if(mia){prog.kills++;sueltaMunicion(e);}
+  sueltaBotin(e); // materiales: compartidos, a todos los que reciben la XP
   popup("+"+xp+" XP",e.x,e.y+e.h+0.8,e.z,"#22e8ff");
   addXP(xp);
   if(e.isBoss){

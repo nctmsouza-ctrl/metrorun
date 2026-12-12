@@ -49,11 +49,11 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const limit = id => (items[id].limit || 1) + (role?.capacity && items[id].limit ? role.capacity : 0);
   const weight = () => { let w = 0; for (const [id, q] of stock) w += (items[id]?.w || 0) * q; return w; };
   const maxWeight = () => 22 + (role?.capacity ? role.capacity * 2.5 : 0);
-  const room = id => {
+  const room = (id, libera = 0) => { // libera: kg que se van a soltar (materiales de una receta)
     const bySlot = Math.max(0, limit(id) - quantity(id));
     if (id === "pistol" || id === "tubo") return bySlot;
     const w = items[id].w || 0;
-    return w > 0 ? Math.min(bySlot, Math.floor((maxWeight() - weight() + 1e-6) / w)) : bySlot;
+    return w > 0 ? Math.min(bySlot, Math.floor((maxWeight() - weight() + libera + 1e-6) / w)) : bySlot;
   };
 
   function add(id, amount = 1) {
@@ -167,10 +167,11 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     return true;
   }
 
+  const hueco = r => room(r.id, Object.entries(r.cost).reduce((n, [id, q]) => n + (items[id].w || 0) * q, 0));
   function craft(recipe) {
-    if (!(workshop && role.engineer || enCampo(recipe)) || !room(recipe.id)) return;
+    if (!(workshop && role.engineer || enCampo(recipe)) || !hueco(recipe)) return;
     const costs = Object.entries(recipe.cost);
-    if (recipe.qty && room(recipe.id) < recipe.qty) return;
+    if (recipe.qty && hueco(recipe) < recipe.qty) return;
     if (costs.some(([id, amount]) => quantity(id) < amount)) return;
     for (const [id, amount] of costs) spend(id, amount);
     add(recipe.id, recipe.qty);
@@ -235,7 +236,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     if (hace.length) {
       for (const recipe of hace) {
         const costs = Object.entries(recipe.cost);
-        const disabled = room(recipe.id) < (recipe.qty || 1) || costs.some(([id, amount]) => quantity(id) < amount);
+        const disabled = hueco(recipe) < (recipe.qty || 1) || costs.some(([id, amount]) => quantity(id) < amount);
         row(view.recipes, items[recipe.id].name + (recipe.qty ? " ×" + recipe.qty : ""),
           costs.map(([id, amount]) => items[id].name + " " + quantity(id) + "/" + amount).join(" · "),
           "Fabricar", () => craft(recipe), disabled, recipe.id);
