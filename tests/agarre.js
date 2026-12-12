@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
   await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.waitForTimeout(1500);
   const guarda = (n, d) => fs.writeFileSync(path.join(out, n + '.jpg'), Buffer.from(d.split(',')[1], 'base64'));
   const ids = process.env.AGARRE_IDS ? process.env.AGARRE_IDS.split(",") : await p.evaluate(() => ARMAS3D.ids); // AGARRE_IDS=fusil,pistol: solo esas armas
-  if (va('tercera')) {
+  if (va('tercera') || pide.includes('manos')) {
     await p.evaluate(VOC => {
       const E = window.__est = {};
       E.esc = () => { const e = new THREE.Scene(); e.background = new THREE.Color(0x6b7076); e.environment = scene.environment;
@@ -33,17 +33,23 @@ fs.mkdirSync(out, { recursive: true });
     await p.waitForTimeout(1800);
     // [giro del personaje, apunta]: de frente (un poco girado, como en la foto de Matías) y por el lado del brazo que va adelante
     const TOMAS = { frente: [0.2, 0], perfil: [1.35, 0], 'apunta-frente': [0.35, 1], 'apunta-perfil': [1.5, 1] };
-    for (const id of ids) for (const [t, [f, apunta]] of Object.entries(TOMAS))
+    if (va('tercera')) for (const id of ids) for (const [t, [f, apunta]] of Object.entries(TOMAS))
       guarda('t-' + id + '-' + t, await p.evaluate(([id, f, apunta]) => { const e = __est.esc(); __est.pone(e, { arma: id, f, apunta }); return __est.foto(e, __est.cam(0, 1.3, -2.3, 0, 1.12, 0, 28), 640, 640); }, [id, f, apunta]));
+  }
+  if (pide.includes('manos')) { // primer plano de las manos sobre el arma, por el frente y por arriba (solo si se pide)
+    for (const id of ids) for (const [t, apunta, d] of [['frente', 0, [0.25, 0.12, -0.55]], ['arriba', 0, [-0.3, 0.45, -0.2]], ['apunta', 1, [-0.45, 0.1, -0.45]]])
+      guarda('m-' + id + '-' + t, await p.evaluate(([id, apunta, d]) => { const e = __est.esc(), K = __est.pone(e, { arma: id, f: 0, apunta }); K.player.updateMatrixWorld(true);
+        const c = K.armaG.localToWorld(new THREE.Vector3(0, 0.02, -0.1)); return __est.foto(e, __est.cam(c.x + d[0], c.y + d[1], c.z + d[2], c.x, c.y, c.z, 30), 640, 640); }, [id, apunta, d]));
   }
   if (va('primera')) {
     await p.click('#irSolo'); await p.click('#elige .' + VOC); await p.click('#eligeEntrar'); await p.waitForTimeout(1200);
-    await p.evaluate(() => { Object.assign(st, { x: 24, z: 12, y: 0.16, vx: 0, vz: 0 }); st.hp = 9999; st.face = -0.55; cam.yaw = -0.55; cam.pitch = 0.05; cam.fx = 24; cam.fz = 12; enemies.length = 0; setFP(true);
+    await p.evaluate(() => { Object.assign(st, { x: 24, z: 12, y: 0.16, vx: 0, vz: 0 }); st.hp = 9999; st.face = -0.55; cam.yaw = -0.55; cam.pitch = 0.05; cam.fx = 24; cam.fz = 12; enemies.length = 0; setFP(true); document.getElementById('help').style.visibility = 'hidden';
       clearInterval(window.__lim); window.__lim = setInterval(() => { enemies.length = 0; st.hp = 9999; }, 100); });
     await p.waitForTimeout(600);
-    const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 90, type: 'jpeg' });
+    const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 90, type: 'jpeg', ...(process.env.AGARRE_ZOOM ? { clip: { x: 440, y: 260, width: 800, height: 450 } } : {}) }); // AGARRE_ZOOM=1: solo el cuadrante del arma
     for (const id of ids) {
       await p.evaluate(id => { AR.id = id; AR.rec = null; AR.apunta = false; window.__fij && clearInterval(window.__fij); }, id); await p.waitForTimeout(500); await foto('p-' + id + '-reposo');
+      await p.evaluate(() => { window.__fij = setInterval(() => { AR.apunta = true; }, 4); }); await p.waitForTimeout(500); await foto('p-' + id + '-apunta'); await p.evaluate(() => { clearInterval(window.__fij); AR.apunta = false; }); await p.waitForTimeout(300);
       await p.evaluate(() => { window.__fij = setInterval(() => { AR.rec = { t: 0.45 * 1.2, dur: 1.2 }; }, 8); }); await p.waitForTimeout(350); await foto('p-' + id + '-recarga');
       await p.evaluate(() => { clearInterval(window.__fij); AR.rec = null; });
     }

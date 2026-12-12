@@ -34,6 +34,7 @@ const AGARRE=(()=>{
     largo:{rep:{p:[0.075,-0.2,-0.215],r:[-0.44,0.82,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},rec:{p:[0.09,-0.12,-0.25],r:[0.28,0.5,-0.4]},ap:"culata"},
     corto:{rep:{p:[0.07,-0.2,-0.22],r:[-0.4,0.7,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
+    suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[0,-0.14,-0.215],r:[0.9,0.6,0]}},
     arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
@@ -171,6 +172,7 @@ function agarreManos(K,G,Qt,o){
     K.ikErr=Math.max(0,Q.wl.distanceTo(SL)-2*L*0.999);
     break;
   }
+  _dedos(K,A,o.wR,o.c?o.wL:0,o.gat);
   return Q.G;
 }
 // por dónde anda la mano izquierda al recargar (r: 0 a 1): del apoyo a la boca de carga, baja a buscar munición, vuelve y regresa al apoyo
@@ -190,18 +192,19 @@ function _apoyoIzq(A,tens,r){
 const _pg={G:new THREE.Vector3(),q:new THREE.Quaternion(),qa:new THREE.Quaternion(),v:new THREE.Vector3()};
 function _porte(P,q,G){_aq.eu.set(P.r[0],P.r[1],P.r[2],"YXZ");q.setFromEuler(_aq.eu);G.set(P.p[0],P.p[1],P.p[2]);}
 function poseArmaIK(s,hv,dt,K,I,k){
-  const Q=_aq,g=K.gunM,A=ARMAS3D.AG[K.arma],P=AGARRE.PORTE[A.porte],w=K.apuntaW,r=K.recargando||0,AR=K.armR,AL=K.armL,W=_pg;
+  if(!I)I={tipo:"golpe"};
+  const Q=_aq,g=K.gunM,A=ARMAS3D.agarre(K.arma),P=AGARRE.PORTE[A.porte],w=K.apuntaW,r=K.recargando||0,AR=K.armR,AL=K.armL,W=_pg;
   g.position.copy(K.gunB);
   if(AR.sh0){AR.sh.position.copy(AR.sh0);AL.sh.position.copy(AL.sh0);}
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
   K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*Math.min(1,k*2);
   K.corW=(K.corW||0)+(corre-(K.corW||0))*k;
   // cuánto manda el agarre: las armas que se llevan a dos manos, siempre; pistola y arco, al apuntar o recargar; el tubo suelta la izquierda al golpear y al correr
-  const base=P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);
+  const base=!P.rep&&!P.ap?0:P.rep?K.llevaW:K.llevaW*Math.max(w,K.recW),pesoR=clamp(base*(1-K.golpeW)*(P.cor||!P.rep?1:1-K.corW),0,1);
   // giro del arma cuando va suelta en la mano: pistola, dardos y arco siguen al antebrazo; el tubo cruza el puño
   _qE.set(I.tipo==="golpe"?(K.golpeK>0?-0.9:-0.45):-Math.PI/2,0,0,"XYZ");_qB.setFromEuler(_qE);
   K.ikW=pesoR;K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;
-  if(pesoR<0.01){g.quaternion.copy(_qB);K.fiR=K.fiL=undefined;K.qI=null;return;}
+  if(pesoR<0.01){_dedos(K,A,I.tipo==="golpe"||I.tipo==="arco"?1:0,0,0);g.quaternion.copy(_qB);K.fiR=K.fiL=undefined;K.qI=null;return;}
   Q.c.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion);
   // porte: reposo -> corriendo -> recargando -> apuntando
   const P0=P.rep||P.rec||null;
@@ -217,9 +220,13 @@ function poseArmaIK(s,hv,dt,K,I,k){
     Q.v.set(0,0,0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
   }
+  // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
+  if(K.adel){W.G.z-=K.adel*(1-w);}
   const arco=A.tomas==="cuerda",pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
-  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.tens||0,K.recW>0.5?r:0),k,wS:pesoR,
+  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.tens||0,K.recW>0.5?r:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
     poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:arco?AGARRE.POLO.arcoL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
+  if(K.adelA!==K.arma){K.adelA=K.arma;K.adel=0;}
+  if(A.c&&pesoL>0.5&&w<0.5)K.adel=clamp((K.adel||0)+(K.munL>1.05?0.004:K.munL<0.86?-0.004:0),0,0.14);
   // el arma: giro exacto, cualquiera sea la mezcla de los brazos
   Q.t.copy(AR.sh.quaternion).multiply(AR.el.quaternion).multiply(AR.wr.quaternion).conjugate().multiply(W.q);
   g.quaternion.copy(Q.t).slerp(_qB,1-pesoR);
@@ -239,7 +246,7 @@ function _brazosGeo(voc,g){ // solo los triángulos de mangas y manos
 }
 const fpBrazos={K:null,voc:""};
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
-function agarreFP(g,id,voc,ver,dt,tens,r,golpe){
+function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   const F=fpBrazos;
   if(F.voc!==voc){
     if(F.K)camera.remove(F.K.player);
@@ -251,15 +258,15 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe){
   }
   const K=F.K;if(!K)return false;
   K.player.visible=ver;if(!ver)return true;
-  const A=ARMAS3D.AG[id],p=AGARRE.FP.pecho,hR=AGARRE.FP.hR,hL=AGARRE.FP.hL,k=1-Math.exp(-18*dt);
+  const A=ARMAS3D.agarre(id),p=AGARRE.FP.pecho,hR=AGARRE.FP.hR,hL=AGARRE.FP.hL,k=1-Math.exp(-18*dt);
   K.arma=id;
   for(const a of [K.armL,K.armR]){a.sh.quaternion.set(0,0,0,1);a.el.quaternion.set(0,0,0,1);a.wr.quaternion.set(0,0,0,1);}
   K.armR.sh.position.set(hR[0]-p[0],hR[1]-p[1],hR[2]-p[2]);K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);
   _pg.G.set(g.position.x-p[0],g.position.y-p[1],g.position.z-p[2]);
-  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0);
+  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   if(K.fpL<0.99){K.armL.sh.quaternion.setFromEuler(_aq.eu.set(0.9,0,-0.5));} // la mano que suelta baja fuera de cuadro
-  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,r),k,fp:true,poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.apL});
+  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,r),k,fp:true,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.apL});
   return true;
 }
 
@@ -268,7 +275,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe){
    dentro: vértices de antebrazo y mano dentro del tronco · hondo: cuánto entra el peor (m) · n: vértices revisados */
 const _AGV={};
 function agarreMide(K){
-  const A=ARMAS3D.AG[K.arma],r={dI:-1,ejeI:0,dentro:0,hondo:0,n:0,munR:K.munR||0,munL:K.munL||0,ikW:K.ikW||0},m=K.piel[0];
+  const A=ARMAS3D.agarre(K.arma),r={dI:-1,ejeI:0,dentro:0,hondo:0,n:0,munR:K.munR||0,munL:K.munL||0,ikW:K.ikW||0},m=K.piel[0];
   K.player.updateMatrixWorld(true);
   const p=new THREE.Vector3(),q=new THREE.Vector3();
   if(A&&A.c&&K.armaG&&K.agI&&K.fiL!==undefined){
@@ -285,4 +292,39 @@ function agarreMide(K){
       const d=_dentro(K.torso,p.x,p.y,p.z,0);r.n++;if(d>0.004){r.dentro++;if(d>r.hondo)r.hondo=d;}}
   }
   return r;
+}
+
+/* ---- dedos: dos articulaciones por mano, agregadas aquí a la malla del personaje (el .glb trae la mano como una sola pieza) ----
+   Los cuatro dedos de la izquierda y los tres de la derecha que rodean la empuñadura (el índice queda junto al gatillo) pasan a dos huesos nuevos por mano:
+   d?1 en los nudillos y d?2 en la mitad del dedo. Así la mano se cierra sobre un tubo delgado o se abre para abrazar algo ancho (ARMAS3D.agarre(id).dedI / dedD).
+   Las medidas son las de manos() en tools/blender/personajes.py. */
+function dedosPrepara(g){
+  const H=g.userData.huesos,e=g.userData.extras||{},si=g.attributes.skinIndex,sw=g.attributes.skinWeight,P=g.attributes.position;
+  if(!H||!si||!sw||!e.agarre||!e.ax||H.includes("dL1"))return g;
+  const uno=sw.array instanceof Float32Array?1:sw.array instanceof Uint16Array?65535:255,AX=e.ax,n0=H.length,ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+  H.push("dL1","dL2","dR1","dR2","dRi");
+  // articulaciones en coordenadas del modelo (x, y arriba, z atrás): [lado, distancia al centro de la mano hacia la palma, altura]
+  g.userData.dedos={dL1:[-AX+0.012,0.635,-0.012],dL2:[-AX+0.05,0.6205,-0.012],dR1:[AX-0.01,0.632,-0.0],dR2:[AX-0.037,0.6255,-0.0],dRi:[AX-0.002,0.63,-0.048]};
+  for(let i=0;i<P.count;i++){
+    const x=P.getX(i),y=P.getY(i),yb=-P.getZ(i),lado=x<0?-1:1,xr=(x-lado*AX)*-lado; // xr: hacia la palma (la izquierda cierra hacia +x, la derecha hacia -x)
+    if(lado>0&&yb>0.036&&yb<0.08&&y>0.55&&y<0.634&&xr>-0.018&&xr<0.032){ // índice derecho: un hueso en el nudillo
+      const wr=H.indexOf("wrR");let es=0;for(let k=0;k<4;k++)if(si.array[i*4+k]===wr&&sw.array[i*4+k]>uno*0.5)es=1;
+      if(es){const t=ss(0.634,0.62,y);si.array[i*4]=wr;si.array[i*4+1]=n0+4;si.array[i*4+2]=si.array[i*4+3]=0;sw.array[i*4+1]=Math.round(t*uno);sw.array[i*4]=uno-sw.array[i*4+1];sw.array[i*4+2]=sw.array[i*4+3]=0;}
+      continue;}
+    if(y<0.595||y>0.662||xr<0.012||xr>0.095||yb<-0.04||yb>(lado>0?0.034:0.062))continue;
+    const wr=H.indexOf(lado<0?"wrL":"wrR");let esMano=0;for(let k=0;k<4;k++)if(si.array[i*4+k]===wr&&sw.array[i*4+k]>uno*0.5)esMano=1;
+    if(!esMano)continue;
+    const j1=lado<0?0.012:0.01,j2=lado<0?0.05:0.037,t1=ss(j1,j1+0.007,xr)*ss(0.662,0.655,y),t2=ss(j2-0.003,j2+0.004,xr),b=n0+(lado<0?0:2);
+    si.array[i*4]=wr;si.array[i*4+1]=b;si.array[i*4+2]=b+1;si.array[i*4+3]=0;
+    sw.array[i*4]=Math.round((1-t1)*uno);sw.array[i*4+2]=Math.round(t1*t2*uno);sw.array[i*4+1]=uno-sw.array[i*4]-sw.array[i*4+2];sw.array[i*4+3]=0;
+  }
+  si.needsUpdate=sw.needsUpdate=true;
+  return g;
+}
+// cierra o abre los dedos de las dos manos según el arma (peso 0: la mano como viene modelada)
+function _dedos(K,A,wR,wL,gat){
+  const D=K.ded;if(!D)return;
+  const i=A&&A.dedI||[0,0],d=A&&A.dedD||[0,0];
+  D.dL1.rotation.z=i[0]*wL;D.dL2.rotation.z=i[1]*wL;D.dR1.rotation.z=-d[0]*wR;D.dR2.rotation.z=-d[1]*wR;
+  if(D.dRi)D.dRi.rotation.z=-((A&&A.dedG||0)*wR+(gat||0)); // índice: rodea lo que no tiene gatillo; al apuntar entra al guardamonte
 }
