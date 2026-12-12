@@ -148,6 +148,24 @@ const PRUEBAS = {
     const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
+  // pantalla de inicio: la escena 3D de la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,
+  // Volver regresa a la portada y al empezar a jugar la escena se apaga
+  async inicio(b) {
+    const { p, errs } = await abrir(b); await p.waitForTimeout(1200);
+    const portada = await p.evaluate(() => [vistaPrevia.viva, vistaPrevia.cubre, vistaPrevia.fase, Object.keys(vistaPrevia.cuerpos).length, !!vistaPrevia.perro, $('start').dataset.fase].join());
+    await p.screenshot({ path: path.join(OUT, 'inicio-portada.png') });
+    await p.click('#redCrear'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
+    const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.L[1] - C.s.z).toFixed(2), +(V.L[1] - V.s.z).toFixed(2)].join(); });
+    const f0 = await p.evaluate(() => vistaPrevia.s.face); await p.mouse.move(640, 400); await p.mouse.down(); await p.mouse.move(760, 400, { steps: 6 }); await p.mouse.up();
+    const giro = await p.evaluate(f0 => vistaPrevia.s.face - f0, f0);
+    await p.screenshot({ path: path.join(OUT, 'inicio-elige.png') });
+    await p.click('#eligeVolver'); await p.waitForTimeout(1200);
+    const vuelta = await p.evaluate(() => [vistaPrevia.fase, $('menuInicio').hidden, $('elige').hidden, +(vistaPrevia.cuerpos.ingeniero.L[1] - vistaPrevia.cuerpos.ingeniero.s.z).toFixed(2)].join());
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(300);
+    const juega = await p.evaluate(() => [started, vistaPrevia.viva, vistaPrevia.cubre, !!vistaPrevia.r, prog.voc].join()); await p.close();
+    const ok = !errs.length && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
+    return { ok, portada, paso, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
+  },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
   async direccionRed(b) {
     const { p, errs } = await abrir(b);

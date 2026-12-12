@@ -196,7 +196,7 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 32 KB, 772 líneas
+## js/juego/combate.js — 33 KB, 772 líneas
 _proyectiles enemigos (los propios están en armas.js)_
 `HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:269` `bloaterBurst:294` `killEnemy:301` `premioEnemigo:318` `wander:330` `bossSummon:342` `triggerBossAttack:352` `separateEnemies:394` `updEnemy:412` `dibujarEnemigo:499` `updLights:517` `ss:550` `mixField:551` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:719` `updCombat:733`
 
@@ -208,7 +208,7 @@ _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 =
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
 `ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `encarar:248` `golpear:253` `tubazo:261` `dispararArma:281` `disparar:313` `K_ALZA:334` `armasEntrada:336` `updArmas:358` `sueltaMunicion:385`
 
-## js/juego/efectos-tiro.js — 5 KB, 72 líneas
+## js/juego/efectos-tiro.js — 6 KB, 72 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
 `FXT:5` `humo:24` `CAL:28` `tiro:30` `chispa:45` `upd:50`
 
@@ -252,10 +252,13 @@ _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección d
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
-## js/juego/menu.js — 9 KB, 154 líneas
-_opciones: una por vocación; la Artista además elige rama_
-`TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:116`
+## js/juego/inicio-escena.js — 19 KB, 219 líneas
+_lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
-## js/core/bucle.js — 5 KB, 121 líneas
+## js/juego/menu.js — 7 KB, 121 líneas
+_opciones: una por vocación; la Artista además elige rama_
+`TITULO:8` `BOTON:9` `mostrar:21` `abrir:47` `copiar:81`
+
+## js/core/bucle.js — 5 KB, 122 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`
