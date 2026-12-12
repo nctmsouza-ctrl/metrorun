@@ -162,7 +162,7 @@ const PR=(()=>{
 /* personajes modelados en Blender (tools/blender/personajes.py → modelos/p_<vocación>.glb): UNA malla orgánica con pesos por vértice.
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
-const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.22}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
+const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
 function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la primera persona)
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));

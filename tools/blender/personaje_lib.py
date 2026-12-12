@@ -5,7 +5,7 @@
 # escrita como .glb válido (malla + esqueleto). Las animaciones siguen siendo las del juego: mueven estos huesos.
 # Coordenadas de trabajo (Blender): X = derecha del personaje, Y = frente, Z = arriba, metros. En el .glb: (X, Z, -Y).
 import bpy, bmesh, math, struct, json, os
-from mathutils import Vector, Matrix, noise
+from mathutils import Vector, Matrix, Euler, noise
 from mathutils.bvhtree import BVHTree
 
 V = 0.0225
@@ -117,7 +117,7 @@ class F:
         M = Matrix.Translation(c) @ (rot.to_matrix().to_4x4() if rot else Matrix.Identity(4))
         bmesh.ops.transform(t, matrix=M, verts=t.verts); s._une(t); return s
 
-    def falda(s, z0, z1, r0, r1, a0, a1, grosor=0.02, ondas=(7, 0.0, 0.03), cy=0.0, n=72, m=10, fase=0.0, perfil=1.0):
+    def falda(s, z0, z1, r0, r1, a0, a1, grosor=0.02, ondas=(7, 0.0, 0.03), cy=0.0, n=72, m=10, fase=0.0, perfil=1.0, irreg=0.014):
         """paño que cuelga: de z1 (arriba, radios r1=(rx,ry)) a z0 (ruedo, r0), entre los ángulos a0..a1 (0 = frente, + hacia la derecha).
         ondas=(cuántas, amplitud arriba, amplitud en el ruedo): caída de la tela."""
         t = bmesh.new(); G = []
@@ -126,7 +126,7 @@ class F:
             for i in range(n + 1):
                 a = a0 + (a1 - a0) * i / n; fila = []
                 for j in range(m + 1):
-                    u = j / m; z = z1 + (z0 - z1) * u
+                    u = j / m; z = z1 + (z0 + irreg * (math.sin(a * 3 + fase * 1.7) + 0.6 * math.sin(a * 7 + fase)) - z1) * u   # el ruedo no es una línea recta
                     ur = u ** perfil; rx = r1[0] + (r0[0] - r1[0]) * ur; ry = r1[1] + (r0[1] - r1[1]) * ur
                     k = 1 + (ondas[1] + (ondas[2] - ondas[1]) * u * u) * math.sin(a * ondas[0] + fase + 1.3 * math.sin(a * 2.3)) / max(rx, 1e-3)
                     k += (grosor / max(rx, 1e-3)) * (0.5 if cara else -0.5)
@@ -201,8 +201,8 @@ def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35
 PARTES = []
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
-MATS = {"tela": (0.93, 0.0), "cuero": (0.52, 0.0), "metal": (0.36, 0.85), "piel": (0.62, 0.0), "goma": (0.8, 0.0), "plastico": (0.4, 0.0),
-        "vidrio": (0.16, 0.0), "pelo": (0.6, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
+MATS = {"tela": (0.95, 0.0), "cuero": (0.42, 0.0), "metal": (0.28, 0.9), "piel": (0.58, 0.0), "goma": (0.62, 0.0), "plastico": (0.3, 0.0), "nailon": (0.46, 0.0),
+        "vidrio": (0.12, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
 # brillo propio (canal rojo de la textura de material): la cinta reflectante y las luces blancas se leen de lejos en la noche
 BRILLO = {"luz": 1.0, "reflejo": 0.55}
 _MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
@@ -499,7 +499,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
         fh.write(struct.pack("<I4s", len(js), b"JSON")); fh.write(js); fh.write(struct.pack("<I4s", len(bin_), b"BIN\0")); fh.write(bin_)
     resumen = ", ".join("%s %d" % (p.nombre, len(p.bm.faces)) for p in PARTES)
     print("== %s · %d vértices · %d triángulos · %s" % (salida, nv, nt, resumen))
-    return (POS, NOR, COL, IDX, UV, imgs) if imgs else (POS, NOR, COL, IDX)
+    return (POS, NOR, COL, IDX, UV, imgs, JNT, WGT) if imgs else (POS, NOR, COL, IDX)
 
 
 def _desenvuelve(partes):
@@ -587,13 +587,13 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 rug, met = MATS[m] if m is not mat else (rug0, met0)
                 g1 = nz(loc * 37.0); g2 = nz(loc * 310.0)
                 cav = max(0.0, -curv)
-                k = (0.36 + 0.64 * ao ** 1.25) * (1 + desgaste * (1.4 * max(0.0, curv) - 3.2 * cav)) * (0.9 + 0.1 * (nh.z * 0.5 + 0.5)) * (0.9 + 0.1 * ss(0.0, 1.5, loc.z))
+                k = (0.27 + 0.76 * ao ** 1.5) * (1 + desgaste * (2.2 * max(0.0, curv) - 4.2 * cav)) * (0.9 + 0.1 * (nh.z * 0.5 + 0.5)) * (0.9 + 0.1 * ss(0.0, 1.5, loc.z))
                 if m != "piel" and m != "luz":   # color menos de juguete: algo apagado y con sombras frías
                     gr = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11; t2 = 0.1 + 0.25 * min(1.0, cav * 2 + (1 - ao) * 0.6)
                     base = (base[0] + (gr * 0.9 - base[0]) * t2, base[1] + (gr * 0.95 - base[1]) * t2, base[2] + (gr * 1.06 - base[2]) * t2)
                 if m == "tela":
                     k *= 1 + 0.07 * g1 + 0.045 * g2; nh = nh + nvec(loc * 270.0) * 0.055
-                    if curv > 0.12: base = mezcla(base, (0.8, 0.8, 0.78), min(0.1, (curv - 0.12) * 0.3))   # tela gastada en los cantos
+                    if curv > 0.1: base = mezcla(base, (0.82, 0.82, 0.8), min(0.2, (curv - 0.1) * 0.5))   # tela gastada en los cantos
                 elif m == "cuero":
                     w = ss(0.1, 0.5, curv) * (0.6 + 0.4 * g1) + max(0.0, nz(loc * 21.0 + Vector((5, 1, 2))) - 0.42) * 0.6
                     base = mezcla(base, mezcla(base, (0.85, 0.74, 0.6), 0.5), min(0.6, w)); k *= 1 + 0.09 * g1 + 0.04 * g2
@@ -604,7 +604,8 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     if ao < 0.75: base = mezcla(base, (0.24, 0.17, 0.12), min(0.4, (0.75 - ao) * 0.9 * (0.6 + 0.4 * g1)))   # óxido y mugre en los rincones
                 elif m == "pelo" or m == "pelaje":
                     r = nz(Vector((loc.x * 150, loc.y * 150, loc.z * 11))); k *= 1 + 0.24 * r + 0.08 * g1; nh = nh + nvec(Vector((loc.x * 150, loc.y * 150, loc.z * 11))) * 0.1
-                elif m == "piel": k *= 1 + 0.035 * g1; rug = rug + 0.06 * g2
+                elif m == "piel": k = (0.44 + 0.56 * k) * (1 + 0.03 * g1); rug = rug + 0.06 * g2   # la piel no lleva sombras tan duras como la ropa
+                elif m == "nailon": k *= 1 + 0.03 * g1; rug = rug + 0.12 * max(0.0, nz(loc * 30.0)); nh = nh + nvec(loc * 300.0) * 0.015
                 elif m == "plastico" or m == "goma":
                     w = ss(0.15, 0.5, curv); base = mezcla(base, (0.8, 0.8, 0.78), 0.22 * w); k *= 1 + 0.05 * g1; rug = rug + 0.2 * max(0.0, nz(loc * 14.0)); nh = nh + nvec(loc * 240.0) * 0.02
                 if mugre and m != "piel" and m != "luz" and m != "vidrio":
@@ -645,12 +646,42 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
     return rutas
 
 
-def foto(datos, png, res=(1400, 1000), retrato=None):
+# postura de descanso para la foto de control (giros en radianes sobre X, Y, Z de Blender y, opcional, un traslado): peso en la pierna izquierda,
+# cadera y hombros contrarios, codos algo doblados y cabeza girada. En el juego la postura la pone js/juego/personajes-anim.js.
+POSE = {"hips": (0, 0.075, 0.06, -0.03, 0, -0.006), "spine": (0, -0.05, 0), "chest": (0.02, -0.075, 0.12), "neck": (0, 0.02, 0.07), "head": (0.03, 0.03, 0.22),
+        "thL": (0, -0.125, 0), "anL": (0, 0.05, 0), "thR": (0.24, -0.02, -0.16), "knR": (-0.42, 0, 0), "anR": (0.18, 0, 0),
+        "shR": (0.1, -0.1, 0), "elR": (0.36, 0, 0), "wrR": (0.1, 0, 0), "shL": (-0.08, 0.16, 0), "elL": (0.5, 0, 0), "wrL": (0.08, 0, 0)}
+
+
+def _posa(P, N, JNT, WGT, pose):
+    """mueve la malla con sus pesos (mezcla lineal de huesos), igual que el juego"""
+    import numpy as np
+    M = {}
+    def mundo(h):
+        if h in M: return M[h]
+        pa, pos = HUESOS[h]; r = pose.get(h); R = Euler(r[:3]).to_matrix().to_4x4() if r else Matrix.Identity(4)
+        if r and len(r) > 3: R = Matrix.Translation(r[3:6]) @ R
+        loc = Matrix.Translation(Vector(pos) - Vector(HUESOS[pa][1] if pa else (0, 0, 0))) @ R
+        M[h] = (mundo(pa) @ loc) if pa else loc
+        return M[h]
+    S = np.array([np.array(mundo(h) @ Matrix.Translation(-Vector(HUESOS[h][1]))) for h in ORDEN])
+    P4 = np.c_[np.array(P), np.ones(len(P))]; Nn = np.array(N, float); J = np.array(JNT); W = np.array(WGT) / 255.0
+    out = np.zeros((len(P), 3)); outn = np.zeros((len(P), 3))
+    for k in range(4):
+        Sk = S[J[:, k]]
+        out += W[:, k, None] * np.einsum("nij,nj->ni", Sk, P4)[:, :3]; outn += W[:, k, None] * np.einsum("nij,nj->ni", Sk[:, :3, :3], Nn)
+    outn /= np.maximum(1e-9, np.linalg.norm(outn, axis=1))[:, None]
+    return [tuple(p) for p in out], [tuple(n) for n in outn]
+
+
+def foto(datos, png, res=(2000, 1400), retrato=None):
     """render de control en Blender: el personaje de frente y de espalda, con sus colores por vértice"""
     POS, NOR, COL, IDX = datos[:4]; UV, imgs = (datos[4], datos[5]) if len(datos) > 4 else (None, None)
     lin = lambda c: tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
     me = bpy.data.meshes.new("foto")
-    me.from_pydata([(p[0], -p[2], p[1]) for p in POS], [], [tuple(IDX[i:i + 3]) for i in range(0, len(IDX), 3)])
+    PB = [(p[0], -p[2], p[1]) for p in POS]; NB = [(n[0], -n[2], n[1]) for n in NOR]
+    if len(datos) > 6 and "thL" in HUESOS and not os.environ.get("CV_SIN_POSE"): PB, NB = _posa(PB, NB, datos[6], datos[7], POSE)   # la foto de control sale en postura de descanso, no en la de armado
+    me.from_pydata(PB, [], [tuple(IDX[i:i + 3]) for i in range(0, len(IDX), 3)])
     ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
     for i, c in enumerate(COL): ca.data[i].color = (*lin(c), 1)
     for pl in me.polygons: pl.use_smooth = True
@@ -666,7 +697,7 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
             tx.append(t)
         nt.links.new(tx[0].outputs["Color"], b.inputs["Base Color"])
         # (el relieve está horneado para el marco tangente de three.js, distinto al de Blender: aquí no se usa)
-        me.normals_split_custom_set_from_vertices([(n[0], -n[2], n[1]) for n in NOR])
+        me.normals_split_custom_set_from_vertices(NB)
         sp = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(tx[2].outputs["Color"], sp.inputs["Color"])
         nt.links.new(sp.outputs["Green"], b.inputs["Roughness"]); nt.links.new(sp.outputs["Blue"], b.inputs["Metallic"])
     else:
@@ -688,7 +719,12 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
         try: sc.render.engine = eng; break
         except Exception: pass
     sc.view_settings.view_transform = "Standard"
-    if png: bpy.ops.render.render(write_still=True)
+    if png:
+        bpy.ops.render.render(write_still=True)
+        ojo, mira = Vector((0.55 - 0.3, 2.3, 1.42)), Vector((0.55, 0.0, 1.2)); loc0, rot0, lens0 = co.location.copy(), co.rotation_euler.copy(), cam.lens   # de cerca: cara, hombros y pecho
+        co.location = ojo; co.rotation_euler = (mira - ojo).to_track_quat("-Z", "Y").to_euler(); cam.lens = 85
+        sc.render.resolution_x, sc.render.resolution_y = 1100, 1100; sc.render.filepath = png[:-4] + "-cara.png"; bpy.ops.render.render(write_still=True)
+        co.location, co.rotation_euler, cam.lens = loc0, rot0, lens0
     if retrato:   # retrato del HUD: cabeza y hombros del mismo modelo, sobre fondo oscuro
         po.hide_render = True; bpy.data.objects["foto0"].hide_render = True; sc.view_settings.exposure = 0.7
         w.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.022, 0.04, 1)
