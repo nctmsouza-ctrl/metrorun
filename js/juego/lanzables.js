@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/lanzables.js — molotov, bengala, fuegos artificiales y granada de humo: cómo se lanzan y lo que dejan donde caen
+/* Metrorunners · js/juego/lanzables.js — molotov, bengala, fuegos artificiales y granada de humo: cómo se lanzan y lo que dejan donde caen
    ("zonas": fuego, luz roja, ruido y humo; también las de la pistola de bengalas). Los números están en CONFIG.armas y CONFIG.efectos.
    El vuelo es el de cualquier proyectil (lanzar y updVuelo, armas.js). Jugando solo, la zona la crea este PC; en red, se avisa dónde cayó
    y la crea el servidor (redPasoEnemigos, red-enemigos.js), que es quien quema y engaña a los enemigos; aquí solo se dibuja.

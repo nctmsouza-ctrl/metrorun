@@ -1,6 +1,6 @@
-# Cyber-Vet (web)
+# Metrorunners (web)
 Entrada: index.html; estilos: css/game.css; juego: js/core, js/mundo y js/juego (scripts clásicos; el orden de carga en index.html importa); Three.js r128 local: vendor/three.min.js. Ábrelo con doble clic o npm start.
-En Claude Code: abre esta carpeta (`cd Documents\cyber-vet-web` y luego `claude`). El contexto completo está en `CLAUDE.md`.
+En Claude Code: abre esta carpeta (`cd Documents\metrorun` y luego `claude`). El contexto completo está en `CLAUDE.md`.
 
 ## Campaña MetroRun
 

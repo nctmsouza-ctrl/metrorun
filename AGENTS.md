@@ -1,4 +1,4 @@
-# Cyber-Vet · instrucciones para agentes de IA (Claude, Gemini, Codex, Cursor, Copilot, Jules…)
+# Metrorunners · instrucciones para agentes de IA (Claude, Gemini, Codex, Cursor, Copilot, Jules…)
 
 Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones anteriores: todo está escrito en el repositorio. **Este archivo es la única fuente de reglas** (`CLAUDE.md` solo agrega contexto técnico; `GEMINI.md` apunta aquí).
 

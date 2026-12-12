@@ -1,4 +1,4 @@
-# Cyber-Vet · Diseño de referencia (secciones 2–5 y 7 del ROADMAP)
+# Metrorunners · Diseño de referencia (secciones 2–5 y 7 del ROADMAP)
 
 > Archivo de consulta: **no hace falta leerlo en cada sesión**. Léelo solo si la tarea toca diseño de fondo (ideas, estaciones, arquitectura objetivo, riesgos).
 
@@ -47,7 +47,7 @@
 - **No cuesta geometría nueva**: usa lo que ya está construido.
 
 ### 3.3 El perro como sensor
-- Aprovechando a Cyber-Vet y al perro: tecla o botón **"OLFATEAR"**. El perro corre hacia el loot más cercano y ladra; aparece un pulso en el minimapa.
+- Aprovechando al veterinario y al perro: tecla o botón **"OLFATEAR"**. El perro corre hacia el loot más cercano y ladra; aparece un pulso en el minimapa.
 - Más adelante el perro gruñe antes de un peligro. El compañero se vuelve mecánica, no adorno.
 
 ### 3.4 Eres el veterinario de la estación

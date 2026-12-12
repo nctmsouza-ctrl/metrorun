@@ -143,29 +143,33 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 15 KB, 222 líneas
+## js/juego/personajes-redondos.js — 16 KB, 225 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:184` `vestirCuerpo:198`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:184` `vestirCuerpo:201`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 13 KB, 144 líneas
+## js/juego/personajes-armas.js — 17 KB, 182 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `INFO:51` `GEO:57` `MATG:59` `geo:60` `geoFlecha:70` `malla:77` `tensar:88` `PIEL:95` `IZQ:96` `MFP:99` `manosGLB:100` `manos:108` `vestirArma:137`
+`ARMAS3D:6` `INFO:51` `AG_DEF:78` `AG_TIPO:86` `agarre:88` `GEO:95` `MATG:97` `geo:98` `geoFlecha:108` `malla:115` `tensar:126` `PIEL:133` `IZQ:134` `MFP:137` `manosGLB:138` `manos:146` `vestirArma:175`
 
 ## js/juego/personajes-armas2.js — 7 KB, 73 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:57`
 
+## js/juego/personajes-agarre.js — 28 KB, 340 líneas
+_percentil 97: una correa o una manguera suelta no engorda el tronco_
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_brazoPone:119` `_hombro:121` `agarreManos:133` `_recargaMano:179` `_apoyoIzq:185` `_porte:193` `poseArmaIK:194` `_brazosGeo:237` `agarreFP:250` `agarreMide:286` `dedosPrepara:310` `_dedos:334`
+
 ## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
-## js/juego/personajes-anim.js — 36 KB, 615 líneas
+## js/juego/personajes-anim.js — 26 KB, 500 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:427` `manoIzqIK:432` `AGARRE:474` `TOMAS:486` `_brazoIK:498` `_brazoPone:520` `_munecaFK:521` `poseArmaIK:524` `footIK:588`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:427` `manoIzqIK:432` `footIK:473`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -236,9 +240,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:149` `redEnemigosEstado:159` `redQuitar:207` `redAtaque:209` `updZombisRed:224`
 
-## js/core/camara.js — 24 KB, 398 líneas
+## js/core/camara.js — 25 KB, 400 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:146` `inInterior:154` `updCamera:159` `updUse:221` `SMK:238` `mkSmoke:239` `STM:249` `mkSteam:250` `SPL:260` `mkSplash:261` `MST:275` `mkMist:276` `updFX:290` `updAmbient:335`
+`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `inInterior:156` `updCamera:161` `updUse:223` `SMK:240` `mkSmoke:241` `STM:251` `mkSteam:252` `SPL:262` `mkSplash:263` `MST:277` `mkMist:278` `updFX:292` `updAmbient:337`
 
 ## js/juego/hud.js — 20 KB, 515 líneas
 _retrato pixelado_
@@ -264,10 +268,13 @@ _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección d
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
-## js/juego/menu.js — 9 KB, 154 líneas
-_opciones: una por vocación; la Artista además elige rama_
-`TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:116`
+## js/juego/inicio-escena.js — 19 KB, 219 líneas
+_lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
-## js/core/bucle.js — 5 KB, 121 líneas
+## js/juego/menu.js — 7 KB, 121 líneas
+_opciones: una por vocación; la Artista además elige rama_
+`TITULO:8` `BOTON:9` `mostrar:21` `abrir:47` `copiar:81`
+
+## js/core/bucle.js — 5 KB, 122 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`

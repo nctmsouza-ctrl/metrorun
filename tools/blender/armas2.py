@@ -1,4 +1,4 @@
-# Cyber-Vet · tools/blender/armas2.py — segunda tanda de armas: golpe, revólver, pistola de bengalas, .22, ballesta y lanzables.
+# Metrorunners · tools/blender/armas2.py — segunda tanda de armas: golpe, revólver, pistola de bengalas, .22, ballesta y lanzables.
 # Mismo taller, mismas medidas y misma forma de uso que armas.py:
 #   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/armas2.py -- <arma|todas> <carpeta .glb> [carpeta de íconos: img/objetos]
 #   luego: npm run modelos

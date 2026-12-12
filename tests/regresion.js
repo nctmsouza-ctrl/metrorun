@@ -110,27 +110,41 @@ const PRUEBAS = {
       && r.pose.atleta[0] < r.pose.ingeniero[0] && Object.values(r.manos).every(x => x === '2,1,true');
     return { ok, ...r, posturas, errores: errs };
   },
-  // arma larga a dos manos (solo dibujo): en reposo, caminando y apuntando la palma izquierda queda en el guardamano, el arma casi no se corre de la mano
-  // derecha, al correr fuerte la izquierda se suelta, ninguna muñeca queda torcida (menos de 1,5 rad), nada de esto mueve al jugador y las armas llevan su textura horneada
+  // agarre de armas (solo dibujo): para TODAS las armas × 6 vocaciones, en reposo, caminando, apuntando y corriendo: ningún vértice de antebrazo o mano
+  // dentro del tronco, la palma izquierda en su apoyo (salvo lo que el arma le deja correrse), muñecas sin torcer (menos de 1,5 rad), las armas largas
+  // siguen a dos manos al correr, nada de esto mueve al jugador, las armas llevan su textura y un arma sin puntos de agarre recibe el de su tipo
   async manoEnElArma(b) {
     const { p, errs } = await abrir(b);
     const r = await p.evaluate(async () => {
-      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { peorPalma: 0, peorCorre: 0, quieto: true, suelta: 1, tex: true, casos: 0, peorMuneca: 0 };
-      for (const id of ARMAS3D.ids) ARMAS3D.malla(id);
+      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { casos: 0, armas: 0, dentro: 0, peorDentro: '', peorPalma: 0, cualPalma: '', peorMuneca: 0, cualMuneca: '', quieto: true, dosManosCorre: 1, tex: true, defecto: true };
+      const ids = ARMAS3D.ids.filter(id => ARMAS3D.INFO[id]); d.armas = ids.length;
+      for (const id of ids) ARMAS3D.malla(id);
       await new Promise(r => setTimeout(r, 1500));
-      for (const id of ARMAS3D.ids) { const m = ARMAS3D.malla(id).children[0].material; if (!(m.map && m.normalMap && m.roughnessMap)) d.tex = false; }
-      for (const v of V) for (const id of Object.keys(ARMAS3D.IZQ)) for (const modo of ['reposo', 'camina', 'apunta', 'corre']) {
-        const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(); vestirArma(K, id); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0 });
+      for (const id of ids) { const m = ARMAS3D.malla(id).children[0].material; if (!(m.map && m.normalMap && m.roughnessMap)) d.tex = false; }
+      const esc = new THREE.Scene();
+      for (const v of V) for (const id of ids) for (const modo of ['reposo', 'camina', 'apunta', 'corre']) {
+        const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), A = ARMAS3D.agarre(id); vestirArma(K, id); esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0 });
         const vel = modo === 'camina' ? 3 : modo === 'corre' ? 10 : 0; s.vz = -vel; s.phv = vel; if (modo === 'corre') s.sprinting = true;
-        const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz, s.hp]), antes = foto(); let palma = 0, corre = 0;
-        for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); if (k > 70 && modo !== 'corre') { palma = Math.max(palma, K.ikErr || 0); corre = Math.max(corre, K.ikFalta || 0); d.peorMuneca = Math.max(d.peorMuneca, K.munR || 0, K.munL || 0); } }
-        if (modo === 'corre') d.suelta = Math.min(d.suelta, 1 - K.ikW); else { d.peorPalma = Math.max(d.peorPalma, palma); d.peorCorre = Math.max(d.peorCorre, corre); }
+        const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz, s.hp]), antes = foto(), cual = v + ' ' + id + ' ' + modo;
+        for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); }
+        const m = agarreMide(K); esc.remove(K.player);
+        if (m.dentro > d.dentro) { d.dentro = m.dentro; d.peorDentro = cual; }
+        if (modo === 'corre') { if (AGARRE.PORTE[A.porte].cor) d.dosManosCorre = Math.min(d.dosManosCorre, K.ikW); }
+        else {
+          const sobra = m.dI - (A.atras || 0); if (sobra > d.peorPalma) { d.peorPalma = sobra; d.cualPalma = cual; }
+          const mu = Math.max(m.munR || 0, m.munL || 0); if (mu > d.peorMuneca) { d.peorMuneca = mu; d.cualMuneca = cual; }
+        }
         if (antes !== foto()) d.quieto = false; d.casos++;
       }
-      d.peorPalma = +(d.peorPalma * 100).toFixed(2); d.peorCorre = +(d.peorCorre * 100).toFixed(2); d.suelta = +d.suelta.toFixed(2); d.peorMuneca = +d.peorMuneca.toFixed(2); return d;
+      // un arma que no declara puntos de agarre recibe el de su tipo y no rompe nada
+      const P = x => !!(x && AGARRE.PORTE[x.porte] && x.fp);
+      ARMAS3D.INFO.__p1 = { tipo: 'golpe' }; ARMAS3D.INFO.__p2 = { tipo: 'dos' }; ARMAS3D.INFO.__p3 = { tipo: 'golpe', lanzable: true };
+      d.defecto = P(ARMAS3D.agarre('__p0')) && ARMAS3D.agarre('__p1').porte === 'suelta' && ARMAS3D.agarre('__p2').porte === 'largo' && ARMAS3D.agarre('__p3') === ARMAS3D.AG_DEF.lanzable;
+      for (const k of ['__p0', '__p1', '__p2', '__p3']) { delete ARMAS3D.INFO[k]; delete ARMAS3D.AG[k]; }
+      d.peorPalma = +(d.peorPalma * 100).toFixed(2); d.peorMuneca = +d.peorMuneca.toFixed(2); d.dosManosCorre = +d.dosManosCorre.toFixed(2); return d;
     });
     await p.close();
-    return { ok: !errs.length && r.tex && r.quieto && r.casos === 240 && r.peorPalma < 1.5 && r.peorCorre < 4 && r.suelta > 0.9 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
+    return { ok: !errs.length && r.tex && r.quieto && r.defecto && r.armas >= 12 && r.casos === r.armas * 24 && r.dentro === 0 && r.peorPalma < 3 && r.dosManosCorre > 0.9 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
   },
   // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
   async vocacion(b) {
@@ -147,6 +161,24 @@ const PRUEBAS = {
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
     const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
+  },
+  // pantalla de inicio: la escena 3D de la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,
+  // Volver regresa a la portada y al empezar a jugar la escena se apaga
+  async inicio(b) {
+    const { p, errs } = await abrir(b); await p.waitForTimeout(1200);
+    const portada = await p.evaluate(() => [vistaPrevia.viva, vistaPrevia.cubre, vistaPrevia.fase, Object.keys(vistaPrevia.cuerpos).length, !!vistaPrevia.perro, $('start').dataset.fase].join());
+    await p.screenshot({ path: path.join(OUT, 'inicio-portada.png') });
+    await p.click('#redCrear'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
+    const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.L[1] - C.s.z).toFixed(2), +(V.L[1] - V.s.z).toFixed(2)].join(); });
+    const f0 = await p.evaluate(() => vistaPrevia.s.face); await p.mouse.move(640, 400); await p.mouse.down(); await p.mouse.move(760, 400, { steps: 6 }); await p.mouse.up();
+    const giro = await p.evaluate(f0 => vistaPrevia.s.face - f0, f0);
+    await p.screenshot({ path: path.join(OUT, 'inicio-elige.png') });
+    await p.click('#eligeVolver'); await p.waitForTimeout(1200);
+    const vuelta = await p.evaluate(() => [vistaPrevia.fase, $('menuInicio').hidden, $('elige').hidden, +(vistaPrevia.cuerpos.ingeniero.L[1] - vistaPrevia.cuerpos.ingeniero.s.z).toFixed(2)].join());
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(300);
+    const juega = await p.evaluate(() => [started, vistaPrevia.viva, vistaPrevia.cubre, !!vistaPrevia.r, prog.voc].join()); await p.close();
+    const ok = !errs.length && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
+    return { ok, portada, paso, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
   async direccionRed(b) {

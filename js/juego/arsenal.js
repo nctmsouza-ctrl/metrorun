@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/arsenal.js — de dónde salen las armas que nadie trae de inicio: un armario por lugar (bomberos, ferretería, retén…)
+/* Metrorunners · js/juego/arsenal.js — de dónde salen las armas que nadie trae de inicio: un armario por lugar (bomberos, ferretería, retén…)
    que se abre con E, y lo que sueltan algunos enemigos. Qué hay y dónde: CONFIG.arsenal. En red cada jugador abre los suyos (propia:true):
    la mochila vive en su PC, igual que la munición que sueltan los enemigos.
    Se carga también en el servidor, porque los armarios son sólidos. Script clásico: el orden de carga de index.html importa. */

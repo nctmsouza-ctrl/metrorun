@@ -1,4 +1,4 @@
-# Cyber-Vet (web) — contexto para Claude Code
+# Metrorunners (web) — contexto para Claude Code
 
 > **Lee primero `AGENTS.md`** (reglas, ahorro de tokens, cómo probar, cierre de sesión) y el `ROADMAP.md` corto. Este archivo solo trae contexto técnico. Para ubicar código: `docs/MAPA.md`.
 

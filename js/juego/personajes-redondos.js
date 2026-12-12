@@ -185,11 +185,14 @@ function pielGLB(K,voc){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
-    const g=PGLB.geo[voc]||(PGLB.geo[voc]=glbGeometry(n)),gr=PR.grupos(K),H=g.userData.huesos;
-    if(!H||H.some(h=>!gr[h]||!PR.ORI[h]))throw new Error("huesos que el juego no tiene");
+    const g=PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry(n))),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},ori=h=>DO[h]||PR.ORI[h];
+    if(g.userData.dedos){ // huesos de los dedos (personajes-agarre.js): cuelgan de la muñeca
+      if(!K.ded){K.ded={};for(const [h,pad] of [["dL1","wrL"],["dL2","dL1"],["dR1","wrR"],["dR2","dR1"],["dRi","wrR"]]){const q=new THREE.Group(),o=DO[h],po=ori(pad);q.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);(K.ded[pad]||gr[pad]).add(q);K.ded[h]=q;}}
+      Object.assign(gr,K.ded);}
+    if(!H||H.some(h=>!gr[h]||!ori(h)))throw new Error("huesos que el juego no tiene");
     const m=new THREE.SkinnedMesh(g,matPiel(g));
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
-    m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-PR.ORI[h][0],-PR.ORI[h][1],-PR.ORI[h][2]))),new THREE.Matrix4());
+    m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-ori(h)[0],-ori(h)[1],-ori(h)[2]))),new THREE.Matrix4());
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);
     return m;
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
@@ -206,7 +209,7 @@ function vestirCuerpo(K,voc){
   K.ag=false;
   if(sk){K.piel.push(sk);const e=sk.geometry.userData.extras,a=e.agarre,b=e.agarreI,O=PR.ORI;
     if(a&&b){ // manos modeladas en postura de agarre: lugar exacto del arma en la mano derecha y de la barra del guardamano en la izquierda (personajes-anim.js: poseArmaIK)
-      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;
+      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(voc,sk.geometry);
     }else K.gunM.position.set(e.ax-O.wrR[0],0.665-O.wrR[1],0);}
   else{
     const G=PR.geos(voc),gr=PR.grupos(K);

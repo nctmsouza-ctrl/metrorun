@@ -1,4 +1,4 @@
-/* Cyber-Vet · js/juego/personajes-armas2.js — las trece armas de la segunda tanda: golpe, revólver, bengalas, .22, ballesta y lanzables.
+/* Metrorunners · js/juego/personajes-armas2.js — las trece armas de la segunda tanda: golpe, revólver, bengalas, .22, ballesta y lanzables.
    Se agregan a ARMAS3D (personajes-armas.js) con las mismas reglas: empuñadura (mano derecha) en el origen, cañón hacia -z, arriba +y.
    Aquí va la versión simple hecha por código, que es el respaldo; la buena es modelos/a_<id>.glb (tools/blender/armas2.py).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */

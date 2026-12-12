@@ -128,19 +128,21 @@ function updFpArma(dt,hv){
   const ver=FP&&!AR.mira;
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
-    fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.g.add(ARMAS3D.manos(AR.id,prog.voc));fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
+    fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
-  const g=fpArma.g,I=ARMAS3D.INFO[AR.id];
-  g.visible=ver;if(!ver)return;
+  const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);return;}
   fpArma.sway+=dt*(4+hv*0.9);
   const a=AR.ap,k=AR.patada,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0,b=Math.min(hv,9)*0.0016*(1-a),cd=clamp(AR.cd,0,0.3)/0.3;
-  g.position.set(lerp(I.fp[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(I.fp[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.12,I.fp[2]+0.05*k-0.04*a);
-  g.rotation.set(0.06*k-r*0.55,(1-a)*0.05+r*0.35,I.tipo==="arco"?-0.25*(1-a):r*0.3);
+  g.position.set(lerp(F[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(F[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.015,F[2]+0.05*k-0.04*a);
+  g.rotation.set(0.06*k+r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
     const u=avanceGolpe(),s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
     g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;
   }
   ARMAS3D.tensar(g,AR.tens,armaCargada()>0);
+  // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
+  g.updateMatrix();fpArma.manos.visible=!agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,AR.golpeT,a);
 }
 scene.add(camera);
 function setFP(v){

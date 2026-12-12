@@ -115,6 +115,7 @@ function frame(now){
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
   animate(dt,inp);updOtros(dt);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);
   zDibujar();
-  renderPost(dt);
+  // con la escena de inicio tapando el juego (inicio-escena.js) basta dibujar el mundo de vez en cuando: mantiene todo cargado sin pagar dos escenas a la vez
+  if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);
 }
 requestAnimationFrame(frame);
