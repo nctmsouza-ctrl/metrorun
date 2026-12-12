@@ -162,7 +162,7 @@ const PR=(()=>{
 /* personajes modelados en Blender (tools/blender/personajes.py → modelos/p_<vocación>.glb): UNA malla orgánica con pesos por vértice.
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
-const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
+const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3,cristal:{rug:0.07,metal:0.25,paso:0.5,entorno:2.4}}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
 function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la primera persona)
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
@@ -178,9 +178,18 @@ function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la p
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;");};
   let falta=3;const T=I.map(im=>{const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
     t.image.onload=()=>{t.needsUpdate=true;if(--falta)return;
-      m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;};
+      m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
+      g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}};
     t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));return t;});
   return m;}
+// lentes de gafas y visores (piezas "cristal" del modelo: van al final de los índices, desde extras.cristal): vidrio con tinte que deja ver
+// el interior oscuro de las gafas y refleja el entorno de verdad (transmisión delgada de MeshPhysicalMaterial: el reflejo no se apaga con la transparencia)
+function matCristal(g){
+  if(g.userData.matC)return g.userData.matC;
+  const c=g.userData.matC=new THREE.MeshPhysicalMaterial({vertexColors:true,skinning:true,roughness:PGLB.cristal.rug,metalness:PGLB.cristal.metal,transmission:PGLB.cristal.paso,transparent:true,
+    envMapIntensity:PGLB.cristal.entorno,clearcoat:1,clearcoatRoughness:0.04,depthWrite:false});
+  const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}
+  return c;}
 function pielGLB(K,voc){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
@@ -190,7 +199,9 @@ function pielGLB(K,voc){
       if(!K.ded){K.ded={};for(const [h,pad] of [["dL1","wrL"],["dL2","dL1"],["dR1","wrR"],["dR2","dR1"],["dRi","wrR"]]){const q=new THREE.Group(),o=DO[h],po=ori(pad);q.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);(K.ded[pad]||gr[pad]).add(q);K.ded[h]=q;}}
       Object.assign(gr,K.ded);}
     if(!H||H.some(h=>!gr[h]||!ori(h)))throw new Error("huesos que el juego no tiene");
-    const m=new THREE.SkinnedMesh(g,matPiel(g));
+    const iv=g.userData.extras&&g.userData.extras.cristal;let mt=matPiel(g);
+    if(iv!=null&&iv<g.index.count){if(!g.groups.length){g.addGroup(0,iv,0);g.addGroup(iv,g.index.count-iv,1);}mt=[mt,matCristal(g)];}
+    const m=new THREE.SkinnedMesh(g,mt);
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
     m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-ori(h)[0],-ori(h)[1],-ori(h)[2]))),new THREE.Matrix4());
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);
