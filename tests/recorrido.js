@@ -14,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true });
   p.on('console', m => { if (m.type() === 'error') errs.push('[' + cur + '] consola ' + m.text().slice(0, 200)); });
   await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
   await p.waitForFunction(() => window.__cv, null, { timeout: 30000 }); await p.waitForTimeout(2500);
-  await p.click('#start .go'); await p.waitForTimeout(500);
+  await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
   const lms = await p.evaluate(() => __cv.MAIPU_DATA.landmarks.map(l => ({ id: l.id, c: l.center, doors: l.doors || [] })));
   const AFUERA = { n: [0, 1], s: [0, -1], e: [-1, 0], w: [1, 0] };
   const malos = [];

@@ -21,7 +21,7 @@ function saveSession(){
   });
 }
 function openBackpack(atBench=false){
-  if(!started||paused||BM.on)return;
+  if(!started||paused||BM.on||!$("invita").hidden)return;
   paused=true;
   mouseL=false;
   for(const key in keys)keys[key]=false;
@@ -77,8 +77,8 @@ function frame(now){
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
-  if(inp.panelPressed){togglePanel();}
-  if(inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
+  if(started&&inp.panelPressed){togglePanel();}
+  if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(enRed){redCuadro(dt,inp);updCombat(dt);}

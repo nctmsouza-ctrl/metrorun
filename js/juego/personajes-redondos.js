@@ -142,9 +142,10 @@ const PR=(()=>{
     }
     return g;
   }
-  // vocación con la que parte el jugador de este PC: la última que eligió en el menú de red; si no hay, veterinario
+  // vocación con la que parte el jugador de este PC: la última que eligió en el menú; si no hay, veterinario
   function vocLocal(){
-    try{const v=JSON.parse(localStorage.getItem("cv_red")||"null");if(v&&VOC[v.vocacion])return v.vocacion;}catch(e){}
+    for(const [clave,campo] of [["cv_prog","voc"],["cv_red","vocacion"]]) // cv_red: donde se guardaba antes
+      try{const v=JSON.parse(localStorage.getItem(clave)||"null")?.[campo];if(v==="artista")return "grafitera";if(v!=="perro"&&VOC[v])return v;}catch(e){}
     return "veterinario";
   }
   return {N,ORI,Obra,H,cuerpo,pelo,VOC,MANO,mallas,geos,grupos,mat,vocLocal,vestirPerro,LX};
@@ -152,7 +153,7 @@ const PR=(()=>{
 // viste (o cambia de traje) un cuerpo de crearCuerpo según la vocación. Las mallas se comparten entre jugadores con la misma vocación.
 function vestirCuerpo(K,voc){
   if(SIN_DIBUJO)return K;
-  if(voc==="artista")voc="grafitera"; // la rama auditiva ("cantante") queda lista para cuando el menú deje elegirla
+  if(voc==="artista")voc="grafitera";
   if(!PR.VOC[voc])voc="veterinario";
   if(K.voc===voc)return K;
   for(const m of K.piel||[])m.parent.remove(m);

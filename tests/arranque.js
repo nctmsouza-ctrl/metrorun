@@ -20,7 +20,7 @@ const url = process.argv[2] || 'http://localhost:3000/', tag = process.argv[3] |
   // primeros 60 cuadros con el menú abierto (aquí caía el bloqueo de 400 ms de updArq)
   const menu = await p.evaluate(() => new Promise(res => { const d = []; let last = performance.now(); const f = () => { const t = performance.now(); d.push(t - last); last = t; if (d.length < 60) requestAnimationFrame(f); else res(d); }; requestAnimationFrame(f); }));
   const menuTot = Math.round(menu.reduce((a, b) => a + b, 0)), menuMax = Math.round(Math.max(...menu));
-  await p.click('#start .go');
+  await p.click('#irSolo'); await p.click('#eligeEntrar');
   const frames = await p.evaluate(() => new Promise(res => { const d = []; let last = performance.now(); const t0 = last; const f = () => { const t = performance.now(); d.push(t - last); last = t; if (t - t0 < 5000) requestAnimationFrame(f); else res(d); }; requestAnimationFrame(f); }));
   frames.sort((a, b) => a - b);
   const mats = () => p.evaluate(() => { const s = new Set(); __cv.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => s.add(m)); }); const i = __cv.renderer.info; return { mat: s.size, tex: i.memory.textures, geo: i.memory.geometries, prog: i.programs.length, calls: i.render.calls }; });

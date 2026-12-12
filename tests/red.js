@@ -1,7 +1,7 @@
 // Prueba del servidor de partidas (sim/partidas.js) sin navegador: salas, cupo, errores, autoridad y descarte de trampas.
 // Uso: node tests/red.js   (parte de npm test). La prueba con dos navegadores y mala conexión es tests/red-navegadores.js.
 const http = require('http'), WebSocket = require('ws');
-const { crearPartidas, origenPermitido } = require('../sim/partidas');
+const { crearPartidas, origenPermitido, direcciones } = require('../sim/partidas');
 const { HUELLA, cargarMundo } = require('../sim/cargar-mundo');
 const PORT = 3108, wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
@@ -13,7 +13,7 @@ function cliente(origin) {
   c.abierto = new Promise((r, x) => { ws.on('open', r); ws.on('error', x); });
   c.di = m => ws.send(JSON.stringify(m));
   c.espera = async t => { for (let i = 0; i < 1000; i++) { const k = c.msgs.findIndex(m => t.includes(m.t)); if (k >= 0) return c.msgs.splice(k, 1)[0]; await wait(10); } throw new Error('sin respuesta: ' + t); };
-  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 1, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
+  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 2, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
   // aprieta W durante "n" pasos, a "porEnvio" comandos por mensaje
   c.camina = async (n, porEnvio = 1, extra = {}) => { const t0 = performance.now(); let k = 0;
     while (k < n) { while (k < n && performance.now() - t0 >= k * 1000 / 60 / (extra.prisa || 1)) { const l = []; for (let i = 0; i < porEnvio; i++, k++) l.push([++c.seq, 0, 1, 0, 0, 0]); c.di({ t: 'c', c: l }); } await wait(4); } };
@@ -68,6 +68,10 @@ let huella;
 
     const ajeno = cliente('https://sitio-cualquiera.example'), rechazo = await ajeno.abierto.then(() => false, () => true);
     prueba('origen', rechazo && origenPermitido('http://192.168.1.5:3000', 'x') && origenPermitido('file://', 'x') && !origenPermitido('http://10.mal.example', 'x'), { rechazo });
+
+    const dir = (address, internal = false) => [{ address, family: 'IPv4', internal }];
+    const ips = direcciones({ 'Loopback': dir('127.0.0.1', true), 'Wi-Fi': dir('192.168.1.20'), 'vEthernet (WSL)': dir('172.20.0.1'), 'Tailscale': dir('100.101.2.3'), 'Ethernet 3': dir('25.10.20.30'), 'ZeroTier One [abc]': dir('10.147.17.5'), 'Ethernet': dir('169.254.1.1') });
+    prueba('direcciones', ips.map(i => i.tipo + ' ' + i.ip).join() === 'Hamachi 25.10.20.30,ZeroTier 10.147.17.5,Tailscale 100.101.2.3,Red local 192.168.1.20' && origenPermitido('http://25.10.20.30:3000', 'x') && origenPermitido('http://100.101.2.3:3000', 'x') && !origenPermitido('http://100.12.2.3:3000', 'x'), ips.map(i => i.tipo));
 
     for (const c of [a, b, extra, ...mas.map(x => x[0])]) c.ws.close();
     await wait(200); prueba('cierre', R.salas.size === 0, { salas: R.salas.size });

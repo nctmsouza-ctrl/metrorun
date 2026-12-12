@@ -1,4 +1,4 @@
-// Prueba de la partida en red con dos navegadores y mala conexión simulada: 100 ms de ida y vuelta y 2 % de paquetes perdidos.
+// Prueba de la partida en red con dos navegadores y mala conexión simulada: 150 ms de ida y vuelta y 5 % de paquetes perdidos.
 // Mide lo que siente cada uno: cuánto tarda en responder su propio personaje, cuánto lo corrige el servidor y cómo ve al otro.
 // Uso: node tests/red-navegadores.js   (parte de npm test). Fotos en tests/out/regresion/red-*.png
 // WebSocket viaja por TCP, que reenvía lo perdido: una pérdida no borra mensajes, los atrasa (y a los que vienen detrás).
@@ -8,7 +8,7 @@ const { spawn } = require('child_process');
 const net = require('net'), path = require('path'), fs = require('fs');
 const PORT = 3110, MALA = 3111, ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
-const IDA_VUELTA = 100, PERDIDA = 0.02, REENVIO = 50, wait = ms => new Promise(r => setTimeout(r, ms));
+const IDA_VUELTA = 150, PERDIDA = 0.05, REENVIO = 50, wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0, perdidos = 0, paquetes = 0, red = { ida: 0, perdida: 0 };
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} red2.${nombre} ${JSON.stringify(det)}`); };
 let semilla = 12345; const azar = () => { semilla = (semilla * 1103515245 + 12345) & 0x7fffffff; return semilla / 0x7fffffff; };
@@ -31,8 +31,10 @@ async function abrir(b, boton, vocacion) {
   await p.goto(`http://127.0.0.1:${MALA}/`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   await p.selectOption('#qual', 'bajo').catch(() => {}); await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
   await p.click(boton); if (boton === '#redUnirse') { await p.fill('#redIp', ''); await p.type('#redIp', `127.0.0.1:${MALA}`); }
-  await p.click('#redVoc .' + vocacion); await p.click('#redEntrar');
-  await p.waitForFunction(() => enRed, null, { timeout: 30000 }); return p;
+  if (vocacion === 'cantante') await p.click('#eligeLista .artista'); await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');
+  await p.waitForFunction(() => enRed, null, { timeout: 30000 });
+  if (boton === '#redCrear') { p.invita = await p.evaluate(() => [...document.querySelectorAll('#invitaLista code')].map(c => c.textContent)); await p.click('#invitaCerrar'); }
+  return p;
 }
 
 (async () => {
@@ -41,10 +43,10 @@ async function abrir(b, boton, vocacion) {
   try {
     for (let i = 0; i < 50; i++) { try { if ((await fetch(`http://127.0.0.1:${PORT}/`)).ok) break; } catch (e) {} await wait(200); }
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
-    const A = await abrir(b, '#redCrear', 'atleta'), B = await abrir(b, '#redUnirse', 'artista');
+    const A = await abrir(b, '#redCrear', 'atleta'), B = await abrir(b, '#redUnirse', 'cantante');
     await B.waitForFunction(() => [...otros.values()].some(o => o.K.player.visible), null, { timeout: 10000 });
     await A.waitForFunction(() => [...otros.values()].some(o => o.K.player.visible), null, { timeout: 10000 });
-    prueba('entran', /2\/6/.test(await A.textContent('#redInfo')) && /Atleta/.test(await B.textContent('#redInfo')), { info: (await B.textContent('#redInfo')).split('\n') });
+    prueba('entran', /2\/6/.test(await A.textContent('#redInfo')) && /Atleta/.test(await B.textContent('#redInfo')) && await A.evaluate(() => CUERPO.voc === 'atleta' && [...otros.values()][0].K.voc === 'cantante') && A.invita.every(u => /^http:\/\/[\d.]+:3110\/\?unirse=[A-Z2-9]{4}$/.test(u)), { invitaciones: A.invita.length, info: (await B.textContent('#redInfo')).split('\n') });
     await wait(2500); red = { ida: IDA_VUELTA / 2, perdida: PERDIDA }; await wait(1500);
     await Promise.all([A, B].map(p => p.evaluate(() => {
       const m = red.med; Object.assign(m, { correcciones: 0, maxima: 0, suma: 0, mensajes: 0 });
@@ -66,7 +68,7 @@ async function abrir(b, boton, vocacion) {
     await Promise.all([jugar(A, 'KeyD'), jugar(B, 'KeyA')]);
     await A.screenshot({ path: path.join(OUT, 'red-a.png') }); await B.screenshot({ path: path.join(OUT, 'red-b.png') });
     await wait(1800);
-    const d = await Promise.all([A, B].map(p => p.evaluate(() => ({ med: red.med, R: window.__R, x: st.x, y: st.y, z: st.z, otro: [...otros.values()][0].pos, pend: red.pend.length }))));
+    const d = await Promise.all([A, B].map(p => p.evaluate(() => ({ med: red.med, R: window.__R, x: st.x, y: st.y, z: st.z, otro: [...otros.values()][0].pos, pend: red.pend.length, atraso: [...otros.values()][0].atraso }))));
     const r2 = v => +v.toFixed(3), camino = l => l.slice(1).reduce((s, q, i) => s + Math.hypot(q[1] - l[i][1], q[3] - l[i][3]), 0);
     prueba('conexionMala', perdidos > p0[1], { segundos: (Date.now() - t0) / 1000, idaVueltaMs: IDA_VUELTA, paquetes: paquetes - p0[0], perdidos: perdidos - p0[1], tardanzaServidorMs: d.map(x => Math.round(x.med.ida)) });
     for (const [n, x, otro] of [['A', d[0], d[1]], ['B', d[1], d[0]]]) {
@@ -74,9 +76,9 @@ async function abrir(b, boton, vocacion) {
       prueba('respondeAlInstante' + n, resp.length >= 3 && resp.sort((a, b) => a - b)[resp.length >> 1] < 60, { ms: resp, peor, ojo: 'incluye esperar al siguiente cuadro' });
       prueba('correcciones' + n, m.maxima < 0.5 && m.correcciones < m.mensajes * 0.05, { estados: m.mensajes, corregidos: m.correcciones, mayorMetros: r2(m.maxima), promedioMetros: r2(m.correcciones ? m.suma / m.correcciones : 0) });
       // cuánto se mueve el otro en mi pantalla, el mayor salto entre dos cuadros y si al final está donde él cree
-      let salto = 0; const o = x.R.otro; for (let i = 1; i < o.length; i++) { const dt = (o[i][0] - o[i - 1][0]) / 1000; if (dt < 0.05) salto = Math.max(salto, Math.hypot(o[i][1] - o[i - 1][1], o[i][3] - o[i - 1][3])); }
+      let salto = 0, bruscos = 0; const o = x.R.otro; for (let i = 1; i < o.length; i++) { const dt = (o[i][0] - o[i - 1][0]) / 1000; if (dt < 0.05) { const m = Math.hypot(o[i][1] - o[i - 1][1], o[i][3] - o[i - 1][3]); salto = Math.max(salto, m); if (m > 0.6) bruscos++; } }
       const real = camino(otro.R.yo), veo = camino(o), fin = Math.hypot(x.otro.x - otro.x, x.otro.y - otro.y, x.otro.z - otro.z);
-      prueba('veAlOtro' + n, veo > 15 && Math.abs(veo - real) < real * 0.1 && salto < 1 && fin < 0.05, { caminoReal: r2(real), caminoVisto: r2(veo), mayorSaltoEntreCuadros: r2(salto), diferenciaAlFinal: r2(fin) });
+      prueba('veAlOtro' + n, veo > 15 && Math.abs(veo - real) < real * 0.03 && salto < 1 && bruscos <= 3 && fin < 0.05, { caminoReal: r2(real), caminoVisto: r2(veo), mayorSaltoEntreCuadros: r2(salto), saltosBruscos: bruscos, cuadros: o.length, atraso: r2(x.atraso), diferenciaAlFinal: r2(fin) });
     }
     // y cuando sí hay diferencia: se lo corre 40 cm a propósito mientras camina. Debe volver a coincidir sin que se note un tirón en pantalla
     await A.keyboard.down('KeyS'); await wait(500);
@@ -87,7 +89,8 @@ async function abrir(b, boton, vocacion) {
     prueba('corrigeSuave', corre.veces >= 1 && corre.metros > 0.3 && corre.metros < 0.6 && corre.tiron < 0.3 && corre.falta < 0.01, Object.fromEntries(Object.entries(corre).map(([k, v]) => [k, r2(v)])));
     // corte de 1,5 s mientras corre: al volver la conexión los dos coinciden otra vez
     await A.keyboard.down('KeyW'); red.ida = 1500; await wait(200); red.ida = IDA_VUELTA / 2; await wait(2200); await A.keyboard.up('KeyW'); await wait(1500);
-    const trasCorte = await Promise.all([A.evaluate(() => [st.x, st.z, red.pend.length, red.caida]), B.evaluate(() => { const o = [...otros.values()][0].pos; return [o.x, o.z]; })]);
+    // sinConfirmar: el mínimo durante 1 s, porque en cualquier instante puede haber además una pérdida nueva en camino
+    const trasCorte = await Promise.all([A.evaluate(async () => { let p = 1e9; for (let i = 0; i < 40; i++) { p = Math.min(p, red.pend.length); await new Promise(r => setTimeout(r, 25)); } return [st.x, st.z, p, red.caida]; }), B.evaluate(() => { const o = [...otros.values()][0].pos; return [o.x, o.z]; })]);
     const lejosCorte = Math.hypot(trasCorte[0][0] - trasCorte[1][0], trasCorte[0][1] - trasCorte[1][1]);
     prueba('corte', lejosCorte < 0.05 && trasCorte[0][2] < 40 && !trasCorte[0][3], { diferencia: r2(lejosCorte), sinConfirmar: trasCorte[0][2] });
     // ascensor de la Torre Maipú: lo valida el servidor y el otro lo ve arriba

@@ -26,7 +26,7 @@ const PRUEBAS = {
   async exploracion(b) {
     const { p, errs } = await abrir(b);
     // espera 30 cuadros dibujados tras JUGAR: sin esto, un tirón de arranque (PC cargado) hacía fallar la prueba al azar
-    await p.click('#start .go'); await p.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n >= 30 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n >= 30 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     const s0 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1200);
     // la tarjeta de video puede congelar el juego 1 s o más mientras prepara materiales la primera vez: se espera el avance, no el reloj
@@ -44,7 +44,7 @@ const PRUEBAS = {
   // gestor de escenas y refugio PM-01: entrar desde superficie, recorrer Base/Galería/Andén, usar mochila/GS y salir a Maipú intacta
   async refugio(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const E = __cv.escenas, B = __cv.backpack;
       const hijosAntes = __cv.scene.children.length;
@@ -75,7 +75,7 @@ const PRUEBAS = {
   // HUD limpio, retrato, mochila (I) y ajustes (T)
   async hud(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
     await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
     const mochilaAbierta = await p.evaluate(() => !document.getElementById('backpack').hidden);
@@ -87,10 +87,26 @@ const PRUEBAS = {
     await p.keyboard.press('KeyT'); await p.close();
     return { ok: !errs.length && rol === 'vet' && mochilaAbierta && ajustesAbiertos, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
   },
+  // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
+  async vocacion(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); const r = {};
+    for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'artista', 'cantante']) {
+      await p.click('#elige .' + v);
+      r[v] = await p.evaluate(() => { const n = prog.lvl, d = {}; prog.lvl = 7; d.n7 = skUnlocked(3); prog.lvl = 8; d.n8 = skUnlocked(3); prog.lvl = n; return [prog.voc, CUERPO.voc, vistaPrevia.K.voc, d.n7, d.n8].join(); });
+    }
+    await p.screenshot({ path: path.join(OUT, 'vocacion.png') });
+    await p.click('#eligeEntrar'); await p.waitForTimeout(300);
+    const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
+    await p.reload(); await p.waitForFunction(() => window.__cv);
+    const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
+    return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
+  },
   // movilidad: correr en diagonal contra un edificio no sube al techo, y rampa del corredor sube a Y=0.42
   async movilidad(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const s = __cv.st, cam = __cv.cam;
       const muro = boxes.find(bx => bx.tag === 'b' && bx.y1 - bx.y0 >= 4 && Math.hypot((bx.x0 + bx.x1) / 2 - s.x, (bx.z0 + bx.z1) / 2 - s.z) < 80);
@@ -215,7 +231,7 @@ const PRUEBAS = {
   // monitores rápidos: cada pulsación de salto (Espacio) y deslizamiento (C) responde una vez, sin importar los Hz
   async pulsaciones(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(500);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
     const r = await p.evaluate(() => {
       const raf = window.requestAnimationFrame, s = __cv.st, N = 12, res = {};
       const suelta = () => { for (const k in keys) keys[k] = false; for (const k in pressedK) delete pressedK[k]; };
@@ -254,7 +270,7 @@ const PRUEBAS = {
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     await p.keyboard.press('KeyT'); await p.waitForTimeout(300);
     const seq = [];
     for (const q of ['alto', 'bajo', 'medio']) {
@@ -303,7 +319,7 @@ const PRUEBAS = {
   // gamepad Xbox: ejes, botones y acciones D-pad no regresionan
   async gamepad(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(500);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
     const r = await p.evaluate(() => {
       const pad = {
         index: 0, id: 'Xbox 360 Controller (wired)', connected: true,
@@ -326,7 +342,7 @@ const PRUEBAS = {
   // Director de amenaza: activa focos cercanos y escala los grupos por peligro
   async director(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(1000);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(1000);
     const r = await p.evaluate(() => {
       const activos = __cv.CAMPS.filter(c => c.active);
       const escalado = activos.some(c => c.targetCount > c.baseCount);
@@ -349,7 +365,7 @@ const PRUEBAS = {
   // percepción: el motor publica ruido y visión para los estados de investigación
   async percepcion(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(500);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
     const r = await p.evaluate(() => {
       const P = __cv.perception;
       P.NOISES.length = 0;
@@ -364,7 +380,7 @@ const PRUEBAS = {
   // grupos: patrulla, alerta compartida y puntos de flanqueo por campamento
   async grupos(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const r = await p.evaluate(() => {
       const c = __cv.CAMPS.find(x => x.active);
       const G = __cv.groups;
@@ -399,7 +415,7 @@ const PRUEBAS = {
   // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(600);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
     const r = await p.evaluate(() => {
       const s = __cv.st;
       const camps = __cv.CAMPS;
@@ -424,7 +440,7 @@ const PRUEBAS = {
   // audio, controles seguros (R no teletransporta, Esc cierra panel), bajada suave y resorte de cámara
   async audioYControles(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(700);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(700);
     // T abre ajustes y pausa; Escape lo cierra y reanuda
     await p.keyboard.press('KeyT'); await p.waitForTimeout(200);
     const abrio = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));

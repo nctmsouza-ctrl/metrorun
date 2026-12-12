@@ -6,7 +6,7 @@ const keys={},pressedK={};
 const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
 "KeyD","KeyR","KeyX","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
 addEventListener("keydown",e=>{
-  if(e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
+  if(!started||!$("invita").hidden||e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}

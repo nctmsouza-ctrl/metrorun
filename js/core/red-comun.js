@@ -2,9 +2,25 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=1; // subirlo si cambia el formato de los mensajes
-const VOCACIONES=[{id:"atleta",nombre:"Atleta"},{id:"ingeniero",nombre:"Ingeniero"},{id:"medica",nombre:"Médica"},
-{id:"veterinario",nombre:"Veterinario"},{id:"artista",nombre:"Artista"}];
+const RED_VERSION=2; // subirlo si cambia el formato de los mensajes
+// vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
+const VOCACIONES=[
+  {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/iconos/atleta.png",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
+  {id:"ingeniero",nombre:"Ingeniero",color:"#d6a83c",icono:"img/iconos/ingeniero.png",desc:"Casco con foco, antena y un cajón lleno de herramientas."},
+  {id:"medica",nombre:"Médica",color:"#4fae80",icono:"img/iconos/medico.png",desc:"Capa clara, camilla y oxígeno: se la reconoce de lejos."},
+  {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/iconos/perro.png",desc:"Abrigo largo, manga de mordida y un perro de confianza."},
+  {id:"artista",nombre:"Artista",color:"#cf4f9f",ramas:[
+    {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/iconos/grafitera.svg",desc:"Abrigo manchado, respirador y un tanque de pintura."},
+    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/iconos/cantante.png",desc:"Audífonos y un parlante a la espalda que se escucha en toda la cuadra."}
+  ],icono:"img/iconos/grafitera.svg"}
+];
+for(const v of VOCACIONES)for(const r of v.ramas||[])r.padre=v;
+// datos de una vocación jugable; null si no existe ("artista" a secas, de partidas viejas, es grafitera)
+function vocInfo(id){
+  if(id==="artista")id="grafitera";
+  for(const v of VOCACIONES){if(v.ramas){const r=v.ramas.find(q=>q.id===id);if(r)return r;}else if(v.id===id)return v;}
+  return null;
+}
 /* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
    [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo */
 const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64};

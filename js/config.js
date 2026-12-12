@@ -52,6 +52,7 @@ const CONFIG = {
   /* ---- Partida en red (el servidor es npm start; ver sim/partidas.js y js/core/red-comun.js) ---- */
   red: {
     envios: 30,        // veces por segundo que el servidor manda el estado (la física va siempre a 60)
+    retrasoMax: 0.35,  // s: hasta cuánto puede crecer ese atraso si la conexión por internet es irregular
     retraso: 0.1,      // s: a los demás se los ve con este atraso para que se muevan suave aunque lleguen mensajes tarde
     silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
     separacion: 1.4,   // m entre jugadores al aparecer

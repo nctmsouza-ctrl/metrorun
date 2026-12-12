@@ -172,7 +172,7 @@ function addXP(n){prog.xp+=n;let up=false;while(prog.xp>=need(prog.lvl)){prog.xp
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
     if(prog.lvl===2)setTimeout(()=>toast("NUEVA HABILIDAD: PULSO (2)"),2300);
     if(prog.lvl===3)setTimeout(()=>toast("NUEVA HABILIDAD: PERRO (3)"),2300);
-    if(prog.lvl>=8&&!prog.prof)openProf();}
+    if(prog.lvl===SK[3].lvl&&prog.prof==="vet")setTimeout(()=>toast("NUEVA HABILIDAD: VÍNCULO (4)"),2300);}
   saveProg();}
 /* ---- enemigos: zombis Vóxel HD y abominaciones en campamentos MMORPG ---- */
 const CC_=CONFIG.campamentos||{};

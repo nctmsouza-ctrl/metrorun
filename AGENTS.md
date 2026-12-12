@@ -27,7 +27,7 @@ Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones
 
 ## Cómo probar (obligatorio antes de decir "listo")
 - `npm i` y `npx playwright install chromium` una sola vez.
-- `npm start` abre el servidor en http://127.0.0.1:3000 (usa 127.0.0.1: en "localhost" puede quedar una versión vieja guardada en caché).
+- `npm start` abre el servidor en http://127.0.0.1:3000 (usa 127.0.0.1: en "localhost" puede quedar una versión vieja guardada en caché). Para jugar con otros: `docs/JUGAR-CON-AMIGOS.md`.
 - `npm run check`: solo sintaxis (rápido; úsalo en cada cambio pequeño).
 - `npm run simulacion`: mapa, física y enemigos en Node, sin navegador (unos segundos; úsalo al tocar física, colisiones o IA).
 - `npm run red`: servidor de partidas y dos navegadores con mala conexión simulada (~1 min; úsalo al tocar física, entrada, `sim/`, `js/core/red*.js` o `js/juego/red-otros.js`). Todo lo que cambie el movimiento va en `physics` o `redPaso` (corren igual en servidor y navegador): si se hace en el dibujo, el servidor lo corregirá.
