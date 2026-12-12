@@ -14,6 +14,7 @@
  (z<70&&x<440)||(x<220&&z<160)||rng()<0.45?"blocks":"mix",3]);
  }
 buildPlaza();buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();buildCentro();buildRim();
+veredasDeBorde();
 paintRoads();roadRubble();roadLamps();streetDress();
 busCorridor();
 for(let t=-590;t<880;t+=12){
@@ -64,11 +65,21 @@ const ZCAMPS=[
 ];
 for(const [q,x,z,cfg] of ZCAMPS){
   addCamp(q,x,z,cfg);
-  // señal diegética discreta del foco (cajón y brasero apagado/brasas; sin neón exagerado)
-  crate(x+3.5,z+2.5,1.8,0x34302e);
+  // señal diegética discreta del foco (cajón y brasero apagado/brasas; sin neón exagerado). El campamento puede estar
+  // en un cruce, pero su señal va en la vereda más cercana y fuera de todo lo demás (antes quedaba en plena calzada)
   const emCol=cfg.temple?0xb83828:(cfg.boss?0xa85828:0x685848);
-  strip(x,0.15,z,0.68,0.34,0.68,emCol);
-  glowAt(emCol,x,0.85,z,cfg.temple?3.4:2.4,2.0,cfg.temple?0.22:0.13);
+  if(losaEn(x,z)>0&&sitioEnVereda(x+3.5,z+2.5,1.8,1.8,0)){ // el foco ya está sobre vereda o plaza: señal en su sitio de siempre
+    crate(x+3.5,z+2.5,1.8,0x34302e);
+    strip(x,losaEn(x,z),z,0.68,0.34,0.68,emCol);
+    glowAt(emCol,x,0.85,z,cfg.temple?3.4:2.4,2.0,cfg.temple?0.22:0.13);
+    continue;
+  }
+  const sen=sitioEnVereda(x+3.5,z+2.5,3.4,2.2);
+  if(!sen)continue;
+  const [mx,mz]=sen,my=losaEn(mx,mz);
+  box(mx+0.7,my,mz,1.4,1.4,1.4,"r|"+hx(0x34302e),"r|"+hx(0x34302e),true);
+  strip(mx-0.95,my,mz,0.68,0.34,0.68,emCol);
+  glowAt(emCol,mx-0.95,my+0.7,mz,cfg.temple?3.4:2.4,2.0,cfg.temple?0.22:0.13);
 }
 
 

@@ -30,7 +30,8 @@ function elemento(tag) {
   return el;
 }
 
-function cargarMundo() {
+// alCargar(archivo, g): opcional; se llama después de cada archivo (tests/colocacion.js anota así qué pieza pone cada constructor)
+function cargarMundo(alCargar) {
   const porId = {};
   // sin "contextificar" (Node 22.8 o más nuevo) el juego corre varias veces más rápido: cada nombre global deja de pasar por un intermediario
   const directo = vm.constants && vm.constants.DONT_CONTEXTIFY;
@@ -49,7 +50,10 @@ function cargarMundo() {
   const archivos = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]); // modelos/ incluido: el modelo de escombros cambia qué cajas hay
   const fin = archivos.indexOf(ULTIMO);
   if (fin < 0) throw new Error('index.html ya no carga ' + ULTIMO);
-  for (const f of archivos.slice(0, fin + 1)) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f });
+  for (const f of archivos.slice(0, fin + 1)) {
+    vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f });
+    if (alCargar) alCargar(f, g);
+  }
   return { evaluar: codigo => vm.runInContext(codigo, g, { filename: 'sim' }) };
 }
 

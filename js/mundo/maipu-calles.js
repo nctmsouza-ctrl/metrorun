@@ -6,7 +6,7 @@ const MR=[
  {n:"MONUMENTO",ax:"z",c:-147,w:15,s0:WZ0,s1:WZ1},{n:"HNOS. CARRENZ",ax:"z",c:-469,w:13,s0:WZ0,s1:WZ1},
  {n:"GRAL. ORDÓÑEZ",ax:"x",c:-388,w:13,s0:WX0,s1:-16},{n:"HNOS. CARRERA",ax:"x",c:-220,w:13,s0:WX0,s1:-147},
  {n:"EL CARMEN",ax:"x",c:137,w:13,s0:-620,s1:200},{n:"ALBERTO LLONA",ax:"z",c:200,w:14,s0:20,s1:WZ1},
- {n:"CHACABUCO",ax:"z",c:438,w:14,s0:-398,s1:-20},{n:"",ax:"x",c:-236,w:12,s0:16,s1:438}];
+ {n:"CHACABUCO",ax:"z",c:438,w:14,s0:-362,s1:-20},{n:"",ax:"x",c:-236,w:12,s0:16,s1:438}];
 for(const r of MR){r.a0=r.c-r.w/2;r.a1=r.c+r.w/2;}
 const DG=[{n:"CAMINO A RINCONADA",w:22,pts:[[-1045,-166],[-612,-52],[-598,-16]]},{n:"AV. ESQUINA BLANCA",
 w:18,pts:[[430,20],[494,305],[550,475]]}];
@@ -78,9 +78,16 @@ function roadRubble(){for(const r of MR){const hz=r.ax==="x";
   }}
 // faroles cada 40 m, alternados entre veredas; el brazo los deja sobre la calzada (ver streetLamp en calles.js)
 function roadLamps(){for(const r of MR){const hz=r.ax==="x";
-for(const [e,dir,o] of [[r.a0-1.2,1,0],[r.a1+1.2,-1,20]])for(let t=r.s0+15+o;t<r.s1-10;t+=40){const px=hz?t:e,
-pz=hz?e:t;
-if(onMR(px,pz)||onDG(px,pz,2))continue;
+for(const [c,dir,o] of [[r.a0,1,0],[r.a1,-1,20]])for(let t0=r.s0+15+o;t0<r.s1-10;t0+=40){
+// solo sobre vereda y sin meterse en una fachada: si el sitio cae en una bocacalle se corre unos metros, y en veredas
+// angostas (edificios a 1 m de la solera) el poste se acerca a la solera (enVereda y ocupado están en veredas.js)
+let t=null,e=0;
+for(const off of [1.2,0.62]){e=c-dir*off;
+  for(const dt of [0,5,-5,9,-9,13,-13]){const qx=hz?t0+dt:e,qz=hz?e:t0+dt;
+    if(!onMR(qx,qz)&&!onDG(qx,qz,2)&&enVereda(qx-0.25,qx+0.25,qz-0.25,qz+0.25)&&!ocupado(qx-0.4,qx+0.4,qz-0.4,qz+0.4,0.5)){t=t0+dt;break;}}
+  if(t!=null)break;}
+if(t==null)continue;
+const px=hz?t:e,pz=hz?e:t;
   if(rng()<0.28){strip(px,0,pz,0.24,rn(1.2,5.6),0.24,0x242830);
   continue;
   }streetLamp(px,pz,pk([0xe4a254,0xd89848,0xe6b468,0xc4d0d8,0xdca052]),hz,
