@@ -204,9 +204,9 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 19 KB, 369 líneas
+## js/juego/armas.js — 21 KB, 386 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:21` `cambiarArma:28` `recargar:33` `updRecarga:43` `RAYO:58` `rayoEnemigos:59` `tapado:86` `MIRA:90` `apuntar:92` `dispersion:117` `desviar:123` `ESTELAS:131` `estela:137` `bocaArma:146` `VUELO:153` `lanzar:159` `CLAVADAS:174` `clavar:175` `updClavadas:181` `impacto:191` `AR_DUERME:201` `updVuelo:202` `patear:240` `golpear:246` `golpeLlega:254` `disparar:269` `K_ALZA:310` `armasEntrada:312` `updArmas:334` `sueltaMunicion:360`
+`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `golpear:247` `tubazo:255` `dispararArma:275` `disparar:306` `K_ALZA:327` `armasEntrada:329` `updArmas:351` `sueltaMunicion:377`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_

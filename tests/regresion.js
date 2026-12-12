@@ -433,6 +433,10 @@ const PRUEBAS = {
       si('ruido', ruido('cerrojo') === 130 && ruido('arco') === 4 && ruido('marcadora') === 15);
       // dardo médico: cura a un compañero
       const am = addPlayer(); Object.assign(am.st, { x: s.x, y: 0.01, z: s.z - 8, hp: 10 }); limpia(); usa('dardosCorta'); camera.position.set(s.x, 1.39, s.z); camera.lookAt(s.x, 1, s.z - 8); camera.updateMatrixWorld(true); disparar(); pasa(0.5); si('cura', am.st.hp === 35); removePlayer(am);
+      // el tiro es independiente del jugador local: dispara otro, con su vocación, sin gastar lo mío (lo usará el servidor)
+      { const o = addPlayer(); Object.assign(o.st, { x: s.x, y: 0.01, z: s.z, hp: 100 }); o.prog.voc = 'veterinario'; usa('fusil', 'medica'); const c = B.cargador('fusil');
+        for (const id of Object.keys(ARMAS)) { e = zombi(ARMAS[id].mun ? 8 : 1.2); const y = e.y + e.h * 0.5 - 1.39, l = Math.hypot(e.x - s.x, y, e.z - s.z); si('otro dispara ' + id, dispararArma(o, id, [(e.x - s.x) / l, y / l, (e.z - s.z) / l]) === true); pasa(0.6); si('otro daña ' + id, e.hp < 1e5); if (id === 'dardosLarga') si('otro duerme', e.stun > 5); }
+        si('otro no gasta lo mío', B.cargador('fusil') === c); si('tiro inválido', dispararArma(o, 'nada', [0, 0, -1]) === false && dispararArma(o, 'fusil', [NaN, 0, 0]) === false); removePlayer(o); }
       // guardar y cargar; partida vieja con armas de energía; cambio de vocación hasta llenar la mochila
       usa('fusil'); B.gastar('fusil'); const bolsa = JSON.parse(JSON.stringify(B.exportState())), c0 = B.cargador('fusil'); B.begin(); B.importState(bolsa); si('guarda', B.cargador('fusil') === c0 && AR.id === 'fusil');
       prog.voc = 'ingeniero'; B.begin(); si('vieja', B.importState({ stock: [['pistol', 1], ['coil', 1], ['nailer', 1], ['cells', 40], ['medkit', 2]], equippedWeapon: 'coil' }) && AR.id === 'cerrojo' && B.quantity('clavadora') && B.quantity('bombeo') && B.quantity('tubo') && B.quantity('medkit') === 2);
