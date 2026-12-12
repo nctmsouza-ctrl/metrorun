@@ -305,7 +305,15 @@ def copas(r, y0, largo, z, abre, cuerpo, cuerpo_mat, aro, aro_mat, lente_col, fu
             ba.caja(pv + Vector((0, 0, 0.0008)), (0.017, 0.008, 0.008), 0.0, rot)
             pu = a + d * (largo + 0.002) + Vector((0, 0, -r * 1.14)); fa.caja(pu, (0.008, 0.006, 0.006), 0.0012, rot); ba.caja(pu, (0.008, 0.006, 0.006), 0.0, rot)
         fl.torno([(r * 0.915, 0), (r * 0.6, 0.0022), (0, 0.003)], b - d * 0.0012, 14, rot=rot)
-        ff.torno([(r * 1.0, 0), (0, 0)], b - d * 0.0115, 10, rot=rot)
+        # fondo oscuro en cuenco (disco + pared que sube hasta el lente): mirando de lado tampoco se ve la cara
+        R1 = [ff.bm.verts.new(a + d * (largo - 0.0015) + q @ Vector((math.cos(2 * PI * k / 12), math.sin(2 * PI * k / 12), 0)) * (r * 0.93)) for k in range(12)]
+        R0 = [ff.bm.verts.new(a + d * (largo - 0.0062) + q @ Vector((math.cos(2 * PI * k / 12), math.sin(2 * PI * k / 12), 0)) * (r * 0.93)) for k in range(12)]
+        vc = ff.bm.verts.new(a + d * (largo - 0.0062)); eje0 = a + d * (largo - 0.007)
+        for k in range(12):
+            k2 = (k + 1) % 12
+            for cara, hacia in ((ff.bm.faces.new((R1[k], R1[k2], R0[k2], R0[k])), None), (ff.bm.faces.new((R0[k], R0[k2], vc)), d)):
+                cara.normal_update(); c = cara.calc_center_median()
+                if cara.normal.dot(hacia if hacia is not None else (eje0 - c)) < 0: cara.normal_flip()
     def ccu(p, n):
         c = cuerpo(p, n) if callable(cuerpo) else cuerpo
         if cose:   # pespunte a los dos lados del vivo
@@ -316,7 +324,8 @@ def copas(r, y0, largo, z, abre, cuerpo, cuerpo_mat, aro, aro_mat, lente_col, fu
     pieza("copasG", bc, fc, T2.color(ccu, "#0b0b0c", "goma") if valvulas else ccu, cuerpo_mat, 3.0, 0.007)
     pieza("arosG", ba, fa, T.color(aro, mezcla(aro, "#ffffff", 0.25), aro_mat), aro_mat, 3.2, 0.005)
     duro("cristalG", fl, lente_col, CAB, liso=True, mat="cristal", prio=3.0)
-    duro("fondoG", ff, "#0b0c0e", CAB, liso=True, mat="goma", prio=0.6)
+    bmesh.ops.triangulate(ff.bm, faces=ff.bm.faces[:]); ff.bm.normal_update()   # (sin recalcular normales: las caras miran hacia adentro del cuenco a propósito)
+    L.PARTES.append(L.Parte("fondoG", ff.bm, "#0b0c0e", CAB, True, "goma", None, 0.6))
     return datos
 
 
