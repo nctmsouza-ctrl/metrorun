@@ -326,6 +326,9 @@ def manos(color, puno=None, mat=None, unas=None):
         blando("mano" + n, f, col, r_brazo, tris=900, voxel=0.0021, suav=2, mat=mat, prio=1.8)
 
 
+BRAZO_REAL = None   # True/False (femenino/masculino): mangas() usa el brazo de la malla humana real en vez del armado por fórmulas
+
+
 def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, sem=0.0, plg=None, puno=0.0, mat=None, musculo=1.0, muneca=0.8, costura=True):
     for n, s in LADOS:
         f = F(); x = s * AX
@@ -337,6 +340,7 @@ def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, se
         f.esf((s * 0.207, -0.02, 1.085), (r[0] * 0.66, r[0] * 0.62, 0.07 * musculo))                         # tríceps
         f.esf((x + s * 0.008, 0.008, 0.905), (r[1] * 0.72, r[1] * 0.78, 0.058))                              # vientre del antebrazo
         f.esf((x, -0.024, 0.958), r[1] * 0.6)                                                                # punta del codo
+        if BRAZO_REAL is not None: f = F(); f.bm.free(); f.bm = BH.brazo_bm(BRAZO_REAL, s)                # brazo desnudo: el de la malla humana real (base_humana.py)
         if puno: f.toro((x, 0.008, 0.758), r[2] * muneca + 0.004, puno, n=18, m=6)
         if puno and costura: f.toro((s * 0.176, 0, 1.2), hombro * 1.0, 0.005, RY(s * 1.35), n=18, m=5)   # costura del hombro
         codo = lambda p: 0.5 + 0.9 * math.exp(-((p.z - 0.95) / 0.07) ** 2) + 0.7 * math.exp(-((p.z - 0.78) / 0.05) ** 2)
@@ -626,6 +630,7 @@ def veterinario():
 
 def atleta():
     O, O2, D = "#ee7422", "#c4571c", "#2a2e33"; PIEL = "#c98f6b"
+    global BRAZO_REAL; BRAZO_REAL = True   # brazos al aire: anatomía real
     cabeza(PIEL, "#2b1d16", ojos=False, fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
     GAF.gafas("atleta")
     duro("cintillo", F().toro((0, -0.026, 1.54), 0.089, 0.0048, RX(0.14), (1, 1.13, 3.2), n=26, m=5), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
@@ -646,6 +651,7 @@ def atleta():
         if p.x < 0: return (*hexc("#d8d4c8" if (int((p.z + p.y * 0.3) * 90) % 2) else "#c4bfb2"), "tela") if p.z < 0.815 else (*hexc(PIEL), "piel")   # venda
         return (*hexc(PIEL), "piel") if p.z > 0.975 else (raya(D, p.z - 0.972, 0.003, hilo=False) if p.z > 0.96 else (O if abs(p.z - 0.9) < 0.006 else D))
     mangas(cbr, r=(0.044, 0.04, 0.035), hombro=0.05, amp=0.002, tris=760)
+    BRAZO_REAL = None
     tt = arbol([ch]); tm = arbol(partes("manga")); tp = arbol([pan])
     franja(tp, O, 0.41, 0.74, ancho=0.05); tobilleras(tp, 0.21); cintas(tm, [0.79])
     f = F(10)

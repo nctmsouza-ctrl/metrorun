@@ -172,3 +172,30 @@ def cuerpo_bm(fem=True, cabeza=False):
     for i, (M, t) in enumerate(Ms): out += W[:, i, None] * (V @ M.T + t)
     elige = None if cabeza else (out[:, 2] < H["neck"][1][2] + 0.05)
     return _bm(out, D["caras"], elige)
+
+
+def brazo_bm(fem, s, hombro=None, codo=None, muneca=None, grosor=1.0, corte=0.742):
+    """brazo real de un lado (s = -1 izquierdo, 1 derecho) puesto como lo espera mangas(): colgando recto, del hombro al puño del guante.
+    Cada tramo (hombro-codo, codo-muñeca) se gira y se estira a lo largo hasta los puntos del juego, con mezcla suave en el codo.
+    grosor: factor del grosor del brazo (1 = el de la malla base)."""
+    D = _datos(); k = "f" if fem else "m"; V = D["v_" + k].astype(np.float64); n = "r" if s > 0 else "l"; AX = L.AX
+    S, E, W = (np.array(junta(k, n + "-" + j)) for j in ("shoulder", "elbow", "hand"))
+    gS = np.array(hombro or (s * 0.188, -0.002, 1.2)); gE = np.array(codo or (s * 0.204, -0.006, 0.958)); gW = np.array(muneca or (s * AX, 0.006, 0.722))
+    bm = _bm(V, D["caras"], (V[:, 0] * s > S[0] * s - 0.05) & (V[:, 2] > W[2] - 0.06))
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(float(S[0]) - s * 0.03, 0, 0), plane_no=(-s, 0, 0), clear_outer=True)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    def tramo(a, b, ga, gb):
+        d = Vector((b - a).tolist()); gd = Vector((gb - ga).tolist()); R = np.array(d.rotation_difference(gd).to_matrix())
+        u = np.array(gd.normalized()); St = grosor * np.eye(3) + (gd.length / d.length - grosor) * np.outer(u, u); M = St @ R
+        return M, ga - M @ a
+    (M1, t1), (M2, t2) = tramo(S, E, gS, gE), tramo(E, W, gE, gW)
+    eje = (E - S) / np.linalg.norm(E - S) + (W - E) / np.linalg.norm(W - E); eje /= np.linalg.norm(eje)
+    for v in bm.verts:
+        p = np.array(v.co); w = L.ss(-0.035, 0.035, float((p - E) @ eje)); q = (M1 @ p + t1) * (1 - w) + (M2 @ p + t2) * w
+        # lo que queda hacia el torso (axila, borde del pecho y de la espalda) se recoge dentro de la sisa: no debe asomar a través de la prenda
+        m = L.ss(0.178, 0.15, s * q[0])
+        if m > 0: q[1] = gS[1] + (q[1] - gS[1]) * (1 - 0.6 * m); q[0] = s * max(s * q[0], 0.138); q[2] = q[2] + (max(q[2], 1.13) - q[2]) * m
+        v.co = Vector(q.tolist())
+    bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, corte), plane_no=(0, 0, -1), clear_outer=True)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0)
+    bm.normal_update(); return bm
