@@ -148,6 +148,8 @@ function glbGeometry(name){
   if(A.JOINTS_0!=null){g.setAttribute("skinIndex",acc(A.JOINTS_0));g.setAttribute("skinWeight",acc(A.WEIGHTS_0));
     g.userData.huesos=json.skins[0].joints.map(i=>json.nodes[i].name);g.userData.extras=json.meshes[0].extras||{};}
   if(prim.indices!=null)g.setIndex(acc(prim.indices));
+  // textura horneada dentro del .glb (personajes): [color, relieve, material] como bytes de imagen
+  if(json.images)g.userData.img=json.images.map(im=>{const bv=json.bufferViews[im.bufferView],s0=body+(bv.byteOffset||0);return {mime:im.mimeType,bytes:u8.slice(s0,s0+bv.byteLength)};});
   const nd=(json.nodes||[]).find(n=>n.mesh===0);
   if(nd){const m=new THREE.Matrix4();if(nd.matrix)m.fromArray(nd.matrix);
     else m.compose(new THREE.Vector3().fromArray(nd.translation||[0,0,0]),new THREE.Quaternion().fromArray(nd.rotation||[0,0,0,1]),new THREE.Vector3().fromArray(nd.scale||[1,1,1]));

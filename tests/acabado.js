@@ -26,6 +26,7 @@ fs.mkdirSync(out, { recursive: true });
   });
   const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
   if (va('personajes')) {
+    await p.evaluate(VOC => VOC.forEach(v => crearCuerpo(v)), VOC); await p.waitForTimeout(1200); // las texturas de cada modelo se decodifican aparte: se les da tiempo antes de la foto
     for (const [n, o] of Object.entries({ frente: { f: 0.45 }, espalda: { f: Math.PI + 0.5 }, corriendo: { f: 1.35, v: 9 }, caminando: { f: 0.9, v: 2 }, salto: { f: 0.9, v: 7, salto: 1 }, cerca: { f: 0.4, cerca: 1 } })) {
       const r = await p.evaluate(([VOC, o]) => { const e = __est.esc();
         VOC.forEach((v, i) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), x = (i - 2.5) * (o.cerca ? 0.78 : 1.18); Object.assign(s, { onGround: !o.salto, face: o.f, pface: o.f, x, y: o.salto ? 0.5 : 0, z: 0 }); if (o.salto) s.vy = 3;

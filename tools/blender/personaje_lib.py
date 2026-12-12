@@ -4,7 +4,7 @@
 # El resultado es UNA malla con pesos para el esqueleto del juego (los mismos huesos de crearCuerpo, js/juego/personajes.js),
 # escrita como .glb válido (malla + esqueleto). Las animaciones siguen siendo las del juego: mueven estos huesos.
 # Coordenadas de trabajo (Blender): X = derecha del personaje, Y = frente, Z = arriba, metros. En el .glb: (X, Z, -Y).
-import bpy, bmesh, math, struct, json
+import bpy, bmesh, math, struct, json, os
 from mathutils import Vector, Matrix, noise
 from mathutils.bvhtree import BVHTree
 
@@ -55,6 +55,13 @@ class F:
         r = (r, r, r) if isinstance(r, (int, float)) else r
         M = Matrix.Translation(c) @ (rot.to_matrix().to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((r[0], r[1], r[2], 1))
         bmesh.ops.create_uvsphere(s.bm, u_segments=s.seg, v_segments=max(6, s.seg * 2 // 3), radius=1, matrix=M); return s
+
+    def casquete(s, c, r, z0=None, z1=None, rot=None):
+        """trozo de elipsoide (cáscara abierta): solo lo que queda entre las alturas z0 y z1, medidas desde el centro en radios (-1..1)"""
+        t = bmesh.new(); bmesh.ops.create_uvsphere(t, u_segments=s.seg, v_segments=max(8, s.seg), radius=1)
+        bmesh.ops.delete(t, geom=[v for v in t.verts if (z0 is not None and v.co.z < z0) or (z1 is not None and v.co.z > z1)], context="VERTS")
+        M = Matrix.Translation(c) @ (rot.to_matrix().to_4x4() if rot else Matrix.Identity(4)) @ Matrix.Diagonal((r[0], r[1], r[2], 1))
+        bmesh.ops.transform(t, matrix=M, verts=t.verts); s._une(t); return s
 
     def cil(s, a, b, ra, rb=None, tapas=True):
         a, b = Vector(a), Vector(b); d = b - a; rb = ra if rb is None else rb
@@ -183,22 +190,40 @@ def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35
     def f(p):
         x = p.x * cg + p.z * sg; z = -p.x * sg + p.z * cg
         q = Vector((x * fxy + sem, p.y * fxy + sem * 0.7, z * fz))
-        n = noise.noise(q) + fino * noise.noise(q * 2.3 + Vector((7.1, 3.3, 1.7)))
-        r = 1 - abs(noise.noise(q * 0.9 + Vector((3.1, 9.2, 5.5)))) * 2.2   # crestas marcadas
-        d = amp * (0.75 * n + 0.45 * max(-0.6, r))
+        n = noise.noise(q)
+        r = max(0.0, 1 - abs(noise.noise(q * 1.1 + Vector((3.1, 9.2, 5.5)))) * 2.2) ** 2.0     # crestas largas: el pliegue de la tela
+        r2 = max(0.0, 1 - abs(noise.noise(q * 2.3 + Vector((7.1, 3.3, 1.7)))) * 2.4) ** 2.5
+        d = amp * (0.45 * n + 0.85 * r + fino * 0.8 * r2 - 0.3)
         return d * (mascara(p) if mascara else 1.0)
     return f
 
 
 PARTES = []
+TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
+# material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
+MATS = {"tela": (0.93, 0.0), "cuero": (0.52, 0.0), "metal": (0.36, 0.85), "piel": (0.62, 0.0), "goma": (0.8, 0.0), "plastico": (0.4, 0.0),
+        "vidrio": (0.16, 0.0), "pelo": (0.6, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0)}
+_MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
+               ("cuero", "cinturon correa tirante bolso tapa amarras mordida carcaj bolsas bolsito bota cinto mano puno funda"),
+               ("piel", "cabeza oreja"), ("vidrio", "vidrios ojos iris"), ("luz", "focoLuz luz luzP"),
+               ("plastico", "casco foco antiparras auriculares auricularDisco parlante parlanteFrente parlanteLado conos latas latasTapa botiquin botiquinCruz cajon cajonBorde cajonTapa linterna valvula antBase"),
+               ("goma", "mascara elastico elastico2 manguera cable suela rodilleras"), ("pelo", "pelo cola mono mechon cejas pompon"))
+
+
+def _mat_de(nombre):
+    for m, ns in _MAT_NOMBRE:
+        for n in ns.split():
+            if nombre == n or (nombre.startswith(n) and len(nombre) <= len(n) + 1): return m
+    return "tela"
 
 
 class Parte:
-    def __init__(s, nombre, bm, color, regla, liso):
+    def __init__(s, nombre, bm, color, regla, liso, mat=None, alta=None, prio=1.0):
         s.nombre, s.bm, s.color, s.regla, s.liso = nombre, bm, color, regla, liso
+        s.mat, s.alta, s.prio = mat or _mat_de(nombre), alta, prio
 
 
-def blando(nombre, f, color, regla, tris=1500, voxel=0.006, suav=6, pliegue=None, post=None):
+def blando(nombre, f, color, regla, tris=1500, voxel=0.006, suav=6, pliegue=None, post=None, mat=None, prio=1.0):
     """prenda o cuerpo: funde las formas, suaviza, marca pliegues y reduce a 'tris' triángulos"""
     bm = _evalua(f.bm if isinstance(f, F) else f, [("REMESH", dict(mode="VOXEL", voxel_size=voxel, adaptivity=0.0, use_smooth_shade=True)),
                                                     ("SMOOTH", dict(factor=0.6, iterations=suav))])
@@ -208,16 +233,17 @@ def blando(nombre, f, color, regla, tris=1500, voxel=0.006, suav=6, pliegue=None
             if pliegue: v.co += v.normal * pliegue(v.co)
             if post: v.co = Vector(post(v.co))
     n = sum(len(fc.verts) - 2 for fc in bm.faces)
+    alta = bm.copy() if TEXTURA else None   # la malla fina queda para hornear su relieve en la textura
     if n > tris: bm = _evalua(bm, [("DECIMATE", dict(decimate_type="COLLAPSE", ratio=tris / n))])
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()
-    p = Parte(nombre, bm, color, regla, True); PARTES.append(p); return p
+    p = Parte(nombre, bm, color, regla, True, mat, alta, prio); PARTES.append(p); return p
 
 
-def duro(nombre, f, color, regla, liso=False):
+def duro(nombre, f, color, regla, liso=False, mat=None, prio=1.0):
     """pieza rígida (casco, tanque, hebilla): se usa tal cual, con cantos marcados"""
     bm = f.bm if isinstance(f, F) else f
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
-    p = Parte(nombre, bm, color, regla, liso); PARTES.append(p); return p
+    p = Parte(nombre, bm, color, regla, liso, mat, None, prio); PARTES.append(p); return p
 
 
 def arbol(partes=None):
@@ -332,11 +358,12 @@ def r_poncho(p):
 
 
 def r_abrigo(p):
-    """abrigo largo: arriba como el torso; el faldón cuelga del hueso 'coat' y lo empujan los muslos"""
-    w = cadena(p.z, TORSO); t = ss(0.86, 0.66, p.z)
+    """abrigo largo: arriba como el torso; cada mitad del faldón sigue a su muslo (como un abrigo de montar, abierto atrás):
+    al correr la tela acompaña a la pierna en vez de dejar que la atraviese. El hueso 'coat' le da el vaivén."""
+    w = cadena(p.z, TORSO); t = ss(0.9, 0.7, p.z)
     if t > 0:
         hip = w.get("hips", 0) + w.get("spine", 0) * t; w["spine"] = w.get("spine", 0) * (1 - t)
-        k = 0.5 * ss(0.84, 0.56, p.z); l = ss(0.07, -0.07, p.x)
+        k = 0.88 * ss(0.86, 0.62, p.z); l = ss(0.03, -0.03, p.x)
         w["hips"] = hip * (1 - t); w["coat"] = hip * t * (1 - k); w["thL"] = hip * t * k * l; w["thR"] = hip * t * k * (1 - l)
     return {h: v for h, v in w.items() if v > 1e-4}
 
@@ -350,13 +377,15 @@ def _dirs(n=20):
 
 
 def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=0.0):
-    """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma)."""
+    """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma).
+    Con TEXTURA > 0 además desenvuelve la malla y hornea color, relieve y material en tres imágenes dentro del .glb."""
     tree = arbol(); DIRS = _dirs()
-    POS, NOR, COL, JNT, WGT, IDX = [], [], [], [], [], []
+    POS, NOR, COL, JNT, WGT, IDX, UV = [], [], [], [], [], [], []
+    uvs = _desenvuelve(PARTES) if TEXTURA else None
     cos_lim = math.cos(math.radians(42))
     for p in PARTES:
         bm = p.bm; bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
-        ncol = []; npes = []
+        ncol = []; npes = []; p.ao = []
         for v in bm.verts:
             n = v.normal if v.normal.length > 0.5 else Vector((0, 0, 1))
             tg = n.orthogonal().normalized(); bt = n.cross(tg); libres = 0.0
@@ -364,7 +393,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                 w = tg * d[0] + bt * d[1] + n * d[2]
                 h = tree.ray_cast(v.co + n * min(0.004, alcance * 0.05), w, alcance)
                 libres += 1.0 if h[0] is None else min(1.0, h[3] / alcance) * 0.5
-            ao = libres / len(DIRS)
+            ao = libres / len(DIRS); p.ao.append(ao)
             # curvatura: cantos salientes más claros (desgaste), hendiduras más oscuras
             curv = 0.0
             if v.link_edges:
@@ -373,6 +402,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                 m /= len(v.link_edges); L = sum(e.calc_length() for e in v.link_edges) / len(v.link_edges)
                 curv = max(-1.0, min(1.0, (v.co - m).dot(n) / max(L, 1e-5) * 2.2))
             base = hexc(p.color(v.co, n) if callable(p.color) else p.color)
+            base = base[:3]   # (una función de color puede traer el material en un cuarto valor: solo sirve a la textura)
             var = 1 + 0.05 * noise.noise(v.co * 23.0) + 0.04 * noise.noise(v.co * 61.0)
             k = (0.42 + 0.58 * ao ** 1.1) * (1 + desgaste * curv) * var * (0.9 + 0.1 * (n.z * 0.5 + 0.5))
             if mugre:   # ropa usada: color algo apagado, manchones grandes y barro desde las botas hacia arriba
@@ -385,9 +415,9 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
             w = sorted(p.regla(v.co).items(), key=lambda x: -x[1])[:4] if piel else [("hips", 1.0)]; t = sum(x[1] for x in w) or 1.0
             q = [int(round(x[1] / t * 255)) for x in w]; q[0] += 255 - sum(q)
             npes.append(([ORDEN.index(x[0]) for x in w] + [0, 0, 0])[:4] + (q + [0, 0, 0])[:4])
-        mapa = {}
-        for fc in bm.faces:
-            for v in fc.verts:
+        mapa = {}; puv = uvs[PARTES.index(p)] if uvs else None
+        for fi, fc in enumerate(bm.faces):
+            for ci, v in enumerate(fc.verts):
                 if p.liso: n = v.normal
                 else:
                     n = Vector((0, 0, 0))
@@ -395,9 +425,11 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                         if g.normal.dot(fc.normal) > cos_lim: n += g.normal * g.calc_area()
                     n = n.normalized() if n.length > 1e-9 else fc.normal
                 key = (v.index, round(n.x, 2), round(n.y, 2), round(n.z, 2)) if not p.liso else v.index
+                if puv: uv = puv[fi][ci]; key = (key, round(uv[0], 5), round(uv[1], 5))
                 i = mapa.get(key)
                 if i is None:
                     i = mapa[key] = len(POS); POS.append((v.co.x, v.co.z, -v.co.y)); NOR.append((n.x, n.z, -n.y))
+                    if puv: UV.append((uv[0], 1 - uv[1]))
                     COL.append(ncol[v.index]); JNT.append(npes[v.index][:4]); WGT.append(npes[v.index][4:])
                 IDX.append(i)
     nv, nt = len(POS), len(IDX) // 3
@@ -411,10 +443,16 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     for h in ORDEN:
         x, y, z = HUESOS[h][1]; ibm += struct.pack("<16f", 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -x, -z, y, 1)
     bufs.append(ibm)
+    imgs = []
+    if TEXTURA:
+        imgs = _hornea(PARTES, uvs, TEXTURA, desgaste, mugre, salida)
+        bufs.append(pad(b"".join(struct.pack("<2f", *u) for u in UV)))
+        for ruta in imgs:
+            with open(ruta, "rb") as fh: bufs.append(pad(fh.read()))
     vistas, off = [], 0
     for i, b in enumerate(bufs):
         v = {"buffer": 0, "byteOffset": off, "byteLength": len(b)}
-        if i < 5: v["target"] = 34962
+        if i < 5 or i == 7: v["target"] = 34962
         elif i == 5: v["target"] = 34963
         vistas.append(v); off += len(b)
     xs = [p[0] for p in POS]; ys = [p[1] for p in POS]; zs = [p[2] for p in POS]
@@ -446,18 +484,164 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
                         "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "JOINTS_0": 3, "WEIGHTS_0": 4}, "indices": 5}]}],
             "skins": [{"joints": [1 + i for i in range(len(ORDEN))], "inverseBindMatrices": 6, "skeleton": 1 + ORDEN.index(RAIZ())}],
             "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
+    if imgs:   # textura horneada: color, relieve (normal) y material (G rugosidad, B metal)
+        acc.append({"bufferView": 7, "componentType": 5126, "count": nv, "type": "VEC2"})
+        gltf["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"] = len(acc) - 1; gltf["meshes"][0]["primitives"][0]["material"] = 0
+        gltf["images"] = [{"bufferView": 8 + k, "mimeType": "image/jpeg"} for k in range(3)]; gltf["textures"] = [{"source": k} for k in range(3)]
+        gltf["materials"] = [{"name": "horneado", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 2}}, "normalTexture": {"index": 1}}]
     js = pad(json.dumps(gltf, separators=(",", ":")).encode(), b" "); bin_ = b"".join(bufs)
     with open(salida, "wb") as fh:
         fh.write(struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(js) + 8 + len(bin_)))
         fh.write(struct.pack("<I4s", len(js), b"JSON")); fh.write(js); fh.write(struct.pack("<I4s", len(bin_), b"BIN\0")); fh.write(bin_)
     resumen = ", ".join("%s %d" % (p.nombre, len(p.bm.faces)) for p in PARTES)
     print("== %s · %d vértices · %d triángulos · %s" % (salida, nv, nt, resumen))
-    return POS, NOR, COL, IDX
+    return (POS, NOR, COL, IDX, UV, imgs) if imgs else (POS, NOR, COL, IDX)
+
+
+def _desenvuelve(partes):
+    """coordenadas de textura: une las partes en una malla temporal y la desenvuelve sola (proyección inteligente de Blender).
+    Cada parte se agranda según su prioridad (la cara recibe más píxeles). Devuelve por parte, por cara, sus 3 (u, v)."""
+    vs, fs = [], []
+    for p in partes:
+        p.bm.verts.index_update(); p.bm.faces.index_update(); b = len(vs); n = max(1, len(p.bm.verts))
+        c = sum((v.co for v in p.bm.verts), Vector((0, 0, 0))) / n
+        vs.extend(tuple(c + (v.co - c) * p.prio) for v in p.bm.verts)
+        fs.extend(tuple(b + v.index for v in fc.verts) for fc in p.bm.faces)
+    me = bpy.data.meshes.new("uv"); me.from_pydata(vs, [], fs); me.update()
+    ob = bpy.data.objects.new("uv", me); bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob; ob.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(72), island_margin=0.0035)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    d = me.uv_layers.active.data; out = []; k = 0
+    for p in partes:
+        q = []
+        for fc in p.bm.faces:
+            q.append(tuple((d[k + i].uv[0], d[k + i].uv[1]) for i in range(3))); k += 3
+        out.append(q)
+    bpy.data.objects.remove(ob, do_unlink=True); bpy.data.meshes.remove(me)
+    return out
+
+
+def _hornea(partes, uvs, R, desgaste, mugre, salida):
+    """pinta la textura texel a texel: cada punto de la malla liviana busca su punto en la malla fina de la misma parte y toma de ahí
+    el relieve (mapa de normales), el color exacto (límites nítidos, costuras), la oclusión, el desgaste de cantos y el material."""
+    import numpy as np
+    from mathutils.interpolate import poly_3d_calc
+    C = np.zeros((R, R, 3), np.float32); NM = np.zeros((R, R, 3), np.float32); OR = np.zeros((R, R, 3), np.float32); OK = np.zeros((R, R), bool)
+    nz, nvec = noise.noise, noise.noise_vector
+    for p, puv in zip(partes, uvs):
+        bm = p.bm; alta = p.alta; rug0, met0 = MATS[p.mat]; mat = p.mat
+        colf = p.color if callable(p.color) else None; base0 = None if colf else hexc(p.color)
+        if alta:
+            alta.verts.ensure_lookup_table(); alta.faces.ensure_lookup_table(); alta.verts.index_update(); alta.normal_update()
+            th = BVHTree.FromBMesh(alta); cv = []
+            for v in alta.verts:
+                es = v.link_edges
+                if not es: cv.append(0.0); continue
+                m = Vector((0, 0, 0)); Ls = 0.0
+                for e in es: m += e.other_vert(v).co; Ls += e.calc_length()
+                cv.append(max(-1.0, min(1.0, (v.co - m / len(es)).dot(v.normal) / max(Ls / len(es), 1e-5) * 2.2)))
+            cv2 = []
+            for v in alta.verts:   # un pase de suavizado: quita el grano del remallado
+                es = v.link_edges; cv2.append((cv[v.index] + sum(cv[e.other_vert(v).index] for e in es)) / (1 + len(es)))
+            cache = {}; AF = alta.faces
+        for fc, tuv in zip(bm.faces, puv):
+            a, b, c = fc.verts; pa, pb, pc = a.co, b.co, c.co
+            x0, y0 = tuv[0][0] * R, tuv[0][1] * R; x1, y1 = tuv[1][0] * R, tuv[1][1] * R; x2, y2 = tuv[2][0] * R, tuv[2][1] * R
+            det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
+            if abs(det) < 1e-9: continue
+            ix0, ix1 = max(0, int(min(x0, x1, x2) - 1)), min(R - 1, int(max(x0, x1, x2) + 1)); iy0, iy1 = max(0, int(min(y0, y1, y2) - 1)), min(R - 1, int(max(y0, y1, y2) + 1))
+            gx, gy = np.meshgrid(np.arange(ix0, ix1 + 1) + 0.5, np.arange(iy0, iy1 + 1) + 0.5)
+            w1 = ((gx - x0) * (y2 - y0) - (x2 - x0) * (gy - y0)) / det; w2 = ((x1 - x0) * (gy - y0) - (gx - x0) * (y1 - y0)) / det; w0 = 1 - w1 - w2
+            A2 = abs(det); h0 = A2 / math.hypot(x2 - x1, y2 - y1); h1 = A2 / math.hypot(x2 - x0, y2 - y0); h2 = A2 / math.hypot(x1 - x0, y1 - y0)
+            dentro = (w0 * h0 > -0.75) & (w1 * h1 > -0.75) & (w2 * h2 > -0.75)
+            jj, ii = np.nonzero(dentro)
+            if not len(jj): continue
+            # marco tangente como lo arma three.js: S = dP/du, T = dP/dv (v de glTF = 1 - v de Blender)
+            e1, e2 = pb - pa, pc - pa; S = (e1 * (y2 - y0) - e2 * (y1 - y0)) / det; T = -(e2 * (x1 - x0) - e1 * (x2 - x0)) / det
+            if S.length < 1e-12 or T.length < 1e-12: continue
+            S.normalize(); T.normalize(); na, nb, nc = a.normal, b.normal, c.normal; fn = fc.normal
+            aa, ab, ac = p.ao[a.index], p.ao[b.index], p.ao[c.index]
+            W0 = np.clip(w0[jj, ii], 0, 1).tolist(); W1 = np.clip(w1[jj, ii], 0, 1).tolist(); W2 = np.clip(w2[jj, ii], 0, 1).tolist()
+            for t in range(len(W0)):
+                u0, u1, u2 = W0[t], W1[t], W2[t]; q = u0 + u1 + u2; u0 /= q; u1 /= q; u2 /= q
+                P = pa * u0 + pb * u1 + pc * u2; curv = 0.0
+                if alta:
+                    N = (na * u0 + nb * u1 + nc * u2).normalized(); h = th.ray_cast(P + N * 0.02, -N, 0.045)
+                    if h[0] is None: h = th.find_nearest(P)
+                    loc = h[0]; d = cache.get(h[2])
+                    if d is None:
+                        f2 = AF[h[2]]; d = cache[h[2]] = ([v.co for v in f2.verts], [v.normal for v in f2.verts], [cv2[v.index] for v in f2.verts])
+                    ww = poly_3d_calc(d[0], loc); nh = Vector((0, 0, 0))
+                    for k2 in range(len(ww)): nh += d[1][k2] * ww[k2]; curv += d[2][k2] * ww[k2]
+                    if nh.length < 1e-6: nh = h[1]
+                else: N = fn; loc = P; nh = fn.copy()
+                ao = aa * u0 + ab * u1 + ac * u2
+                base = hexc(colf(loc, nh)) if colf else base0; m = mat
+                if len(base) == 4: m = base[3]; base = base[:3]   # una función de color puede devolver (r, g, b, "material")
+                rug, met = MATS[m] if m is not mat else (rug0, met0)
+                g1 = nz(loc * 37.0); g2 = nz(loc * 310.0)
+                cav = max(0.0, -curv)
+                k = (0.36 + 0.64 * ao ** 1.25) * (1 + desgaste * (1.4 * max(0.0, curv) - 3.2 * cav)) * (0.9 + 0.1 * (nh.z * 0.5 + 0.5)) * (0.9 + 0.1 * ss(0.0, 1.5, loc.z))
+                if m != "piel" and m != "luz":   # color menos de juguete: algo apagado y con sombras frías
+                    gr = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11; t2 = 0.1 + 0.25 * min(1.0, cav * 2 + (1 - ao) * 0.6)
+                    base = (base[0] + (gr * 0.9 - base[0]) * t2, base[1] + (gr * 0.95 - base[1]) * t2, base[2] + (gr * 1.06 - base[2]) * t2)
+                if m == "tela":
+                    k *= 1 + 0.07 * g1 + 0.045 * g2; nh = nh + nvec(loc * 270.0) * 0.055
+                    if curv > 0.12: base = mezcla(base, (0.8, 0.8, 0.78), min(0.1, (curv - 0.12) * 0.3))   # tela gastada en los cantos
+                elif m == "cuero":
+                    w = ss(0.1, 0.5, curv) * (0.6 + 0.4 * g1) + max(0.0, nz(loc * 21.0 + Vector((5, 1, 2))) - 0.42) * 0.6
+                    base = mezcla(base, mezcla(base, (0.85, 0.74, 0.6), 0.5), min(0.6, w)); k *= 1 + 0.09 * g1 + 0.04 * g2
+                    rug = rug + 0.2 * w + 0.1 * g1; nh = nh + nvec(loc * 190.0) * 0.07
+                elif m == "metal":
+                    w = ss(0.08, 0.4, curv); r = nz(Vector((loc.x * 45, loc.y * 45, loc.z * 420)))
+                    base = mezcla(base, (0.86, 0.87, 0.86), 0.5 * w); k *= 1 + 0.08 * r + 0.06 * g1; rug = rug + 0.25 * max(0.0, g1) - 0.12 * w
+                    if ao < 0.75: base = mezcla(base, (0.24, 0.17, 0.12), min(0.4, (0.75 - ao) * 0.9 * (0.6 + 0.4 * g1)))   # óxido y mugre en los rincones
+                elif m == "pelo" or m == "pelaje":
+                    r = nz(Vector((loc.x * 150, loc.y * 150, loc.z * 11))); k *= 1 + 0.24 * r + 0.08 * g1; nh = nh + nvec(Vector((loc.x * 150, loc.y * 150, loc.z * 11))) * 0.1
+                elif m == "piel": k *= 1 + 0.035 * g1; rug = rug + 0.06 * g2
+                elif m == "plastico" or m == "goma":
+                    w = ss(0.15, 0.5, curv); base = mezcla(base, (0.8, 0.8, 0.78), 0.22 * w); k *= 1 + 0.05 * g1; rug = rug + 0.2 * max(0.0, nz(loc * 14.0)); nh = nh + nvec(loc * 240.0) * 0.02
+                if mugre and m != "piel" and m != "luz" and m != "vidrio":
+                    gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
+                    if max(base) - min(base) > 0.25: base = tuple(x + (gris - x) * 0.14 for x in base)
+                    k *= 1 + 0.08 * nz(loc * 6.5 + Vector((3.0, 1.0, 7.0)))
+                    bz = mugre * ss(0.55, 0.02, loc.z) * (0.55 + 0.45 * nz(loc * 11.0)) + 0.25 * mugre * max(0.0, nz(loc * 4.3 + Vector((9, 2, 4))) - 0.3)
+                    if bz > 0: base = mezcla(base, (0.2, 0.17, 0.14), min(0.6, bz)); rug = min(1.0, rug + 0.3 * bz)
+                if m == "luz": k = 1.0
+                j, i = jj[t] + iy0, ii[t] + ix0
+                C[j, i, 0] = base[0] * k; C[j, i, 1] = base[1] * k; C[j, i, 2] = base[2] * k
+                x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N)); q = 0.5 / math.sqrt(x * x + y * y + z * z)
+                NM[j, i, 0] = x * q + 0.5; NM[j, i, 1] = y * q + 0.5; NM[j, i, 2] = z * q + 0.5
+                OR[j, i, 0] = ao; OR[j, i, 1] = rug; OR[j, i, 2] = met; OK[j, i] = True
+        if alta: alta.free(); p.alta = None
+    # los bordes de cada isla se extienden hacia afuera (sin esto, el filtrado de la textura deja rayas en las costuras)
+    for _ in range(8):
+        falta = ~OK
+        if not falta.any(): break
+        acc = [np.zeros_like(a) for a in (C, NM, OR)]; cnt = np.zeros((R, R), np.float32)
+        for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+            mk = np.roll(np.roll(OK, dy, 0), dx, 1); cnt += mk
+            for a, s2 in zip(acc, (C, NM, OR)): a += np.roll(np.roll(s2, dy, 0), dx, 1) * mk[..., None]
+        nuevo = falta & (cnt > 0)
+        for a, s2 in zip(acc, (C, NM, OR)): s2[nuevo] = a[nuevo] / cnt[nuevo][..., None]
+        OK = OK | nuevo
+    NM[~OK] = (0.5, 0.5, 1.0); OR[~OK] = (1, 1, 0)
+    rutas = []
+    for nombre, a in (("color", C), ("relieve", NM), ("material", OR)):
+        img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
+        rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
+        img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
+        if nombre == "material": img.scale(R // 2, R // 2)
+        img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
+    print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
+    return rutas
 
 
 def foto(datos, png, res=(1400, 1000), retrato=None):
     """render de control en Blender: el personaje de frente y de espalda, con sus colores por vértice"""
-    POS, NOR, COL, IDX = datos
+    POS, NOR, COL, IDX = datos[:4]; UV, imgs = (datos[4], datos[5]) if len(datos) > 4 else (None, None)
     lin = lambda c: tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
     me = bpy.data.meshes.new("foto")
     me.from_pydata([(p[0], -p[2], p[1]) for p in POS], [], [tuple(IDX[i:i + 3]) for i in range(0, len(IDX), 3)])
@@ -465,8 +649,23 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
     for i, c in enumerate(COL): ca.data[i].color = (*lin(c), 1)
     for pl in me.polygons: pl.use_smooth = True
     mat = bpy.data.materials.new("m"); mat.use_nodes = True; nt = mat.node_tree
-    b = nt.nodes["Principled BSDF"]; a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"
-    nt.links.new(a.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.85
+    b = nt.nodes["Principled BSDF"]
+    if imgs:   # con la textura horneada: color, relieve y material, como en el juego
+        uvl = me.uv_layers.new(name="uv")
+        for lp in me.loops: uvl.data[lp.index].uv = (UV[lp.vertex_index][0], 1 - UV[lp.vertex_index][1])
+        tx = []
+        for k, ruta in enumerate(imgs):
+            t = nt.nodes.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(ruta)
+            if k: t.image.colorspace_settings.name = "Non-Color"
+            tx.append(t)
+        nt.links.new(tx[0].outputs["Color"], b.inputs["Base Color"])
+        # (el relieve está horneado para el marco tangente de three.js, distinto al de Blender: aquí no se usa)
+        me.normals_split_custom_set_from_vertices([(n[0], -n[2], n[1]) for n in NOR])
+        sp = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(tx[2].outputs["Color"], sp.inputs["Color"])
+        nt.links.new(sp.outputs["Green"], b.inputs["Roughness"]); nt.links.new(sp.outputs["Blue"], b.inputs["Metallic"])
+    else:
+        a = nt.nodes.new("ShaderNodeVertexColor"); a.layer_name = "Col"
+        nt.links.new(a.outputs["Color"], b.inputs["Base Color"]); b.inputs["Roughness"].default_value = 0.85
     me.materials.append(mat); sc = bpy.context.scene
     for k, (x, rz) in enumerate(((-0.55, 0.5), (0.55, math.pi + 0.5))):
         o = bpy.data.objects.new("foto%d" % k, me); o.location = (x, 0, 0); o.rotation_euler = (0, 0, rz + math.pi); sc.collection.objects.link(o)
@@ -491,7 +690,7 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
         lr.rotation_euler = Vector((0.15, -1, 0.3)).to_track_quat("-Z", "Y").to_euler()   # relleno desde abajo y al frente: la cara no se pierde bajo el sombrero o la capucha
         ojo, mira = Vector((0.55 - 0.3, 1.45, 1.5)), Vector((0.55, 0.0, 1.44))
         co.location = ojo; co.rotation_euler = (mira - ojo).to_track_quat("-Z", "Y").to_euler(); cam.lens = 85
-        sc.render.resolution_x, sc.render.resolution_y = 256, 256; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
+        sc.render.resolution_x, sc.render.resolution_y = (int(os.environ.get("CV_RETRATO", "256")),) * 2; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
         sc.render.filepath = retrato; bpy.ops.render.render(write_still=True)
 
 
