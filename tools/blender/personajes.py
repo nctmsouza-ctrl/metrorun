@@ -637,8 +637,8 @@ def veterinario():
 def atleta():
     O, O2, D = "#ee7422", "#c4571c", "#2a2e33"; PIEL = "#c98f6b"
     cabeza(PIEL, "#2b1d16", ojos=not gaf("atleta"), fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
-    if gaf("atleta"): gafas_visor(D, "#d9682a", alto=0.024, z=1.476, grueso=0.004, muesca=0.5, amax=1.22, correa=O, claro="#ffe2b8")   # visor deportivo envolvente, lente naranja
-    duro("cintillo", F().toro((0, -0.004, 1.538), 0.0915, 0.012, RX(0.12), (1, 1.14, 1.5), n=22, m=5), O, r_fijo("head"), liso=True)
+    if gaf("atleta"): gafas_visor(D, "#d9682a", alto=0.024, z=1.476, grueso=0.004, muesca=0.5, amax=1.22, correa=D, claro="#ffe2b8")   # visor deportivo envolvente, lente naranja
+    duro("cintillo", F().toro((0, -0.026, 1.54), 0.089, 0.0048, RX(0.14), (1, 1.13, 3.2), n=26, m=5), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
     f = F(); f.tubo([(0, -0.095, 1.52), (0, -0.14, 1.505), (0, -0.165, 1.44), (0.005, -0.162, 1.36), (0.008, -0.148, 1.285)], [0.03, 0.037, 0.034, 0.025, 0.01])        # cola de caballo larga
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.14) * 9), mat="pelo")
     mascara("#3a3f45", METAL2, 0.02)
@@ -728,7 +728,8 @@ def ingeniero():
     duro("martillo", f, lambda p, n: METAL if p.z > 0.825 else "#7a5a3a", r_fijo("hips"))
     # casco con visera, foco de luz blanca, antiparras y pañuelo
     f = F().torno([(0.105, -0.012), (0.112, 0.0), (0.108, 0.05), (0.09, 0.094), (0.055, 0.118), (0, 0.126)], (0, 0.0, 1.495), 20, (1, 1.2))
-    f.caja((0, 0.118, 1.5), (0.17, 0.085, 0.012), 0.005, RX(-0.12)).caja((0, 0.0, 1.618), (0.03, 0.2, 0.014), 0.006)
+    f.caja((0, 0.118, 1.5), (0.17, 0.085, 0.012), 0.005, RX(-0.12))
+    f.tubo([(0, -0.128, 1.548), (0, -0.108, 1.588), (0, -0.066, 1.612), (0, 0, 1.621), (0, 0.066, 1.612), (0, 0.108, 1.588), (0, 0.126, 1.55)], [0.008, 0.012, 0.013, 0.013, 0.013, 0.012, 0.008])   # nervio que sigue la copa
     duro("casco", f, M, r_fijo("head"))
     duro("cascoAro", F().toro((0, 0, 1.492), 0.111, 0.007, None, (1, 1.2, 1), n=20, m=4), M2, r_fijo("head"), liso=True)
     f = F(10); f.caja((0, 0.118, 1.555), (0.058, 0.034, 0.046), 0.01).cil((0, 0.13, 1.555), (0, 0.146, 1.555), 0.024)

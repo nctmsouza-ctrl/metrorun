@@ -143,7 +143,7 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 15 KB, 217 líneas
+## js/juego/personajes-redondos.js — 15 KB, 222 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
 `ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:184` `vestirCuerpo:198`
 
@@ -159,9 +159,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
 `voxGeo:4` `vox:28` `voxO:32` `coarse:47` `voxK:57` `crearCuerpo:62` `mkLeg:66` `mkArm:70` `CUERPO:75`
 
-## js/juego/personajes-anim.js — 25 KB, 497 líneas
+## js/juego/personajes-anim.js — 36 KB, 615 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:426` `manoIzqIK:431` `footIK:470`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:427` `manoIzqIK:432` `AGARRE:474` `TOMAS:486` `_brazoIK:498` `_brazoPone:520` `_munecaFK:521` `poseArmaIK:524` `footIK:588`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
