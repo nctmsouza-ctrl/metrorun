@@ -55,6 +55,7 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ### Fase C · Exploración real, inventario y refugio PM-01 (3 a 4 sesiones)
 - [ ] C.1 Puntos de búsqueda (`E: REVISAR`) en muebles de casas, tiendas y Urgencias conectados a `LOOT_TABLES` / `rollLoot`, con aviso del perro olfateador.
+  - Parcial: chatarra, circuitos, cartuchos y energía salen de enemigos, armarios y 12 cajas (`js/juego/saqueo.js`, `CONFIG.botin`). Faltan los muebles de casas y el aviso del perro. Sin jugarlo a mano.
 - [x] C.2 Filtro de aire, baliza de retorno y radio diegético para dar tensión real a cada salida a la superficie. Falta: tormenta, interferencia del minimapa y repetidoras.
 - [ ] C.3 (en parte: C.3a, descarga y alijo, listo) Bucle de retorno a Base PM-01: descarga/alijo, crafteo en banco de trabajo, vendedor en la Galería y mejoras visibles de la base (niveles 1 a 3).
 - [x] C.4 Muerte con mochila perdida y recuperable en el punto de caída (jugando solo; el rescate entre compañeros llega con la etapa 2 de red).

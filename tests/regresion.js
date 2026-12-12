@@ -931,6 +931,48 @@ const PRUEBAS = {
     await p.screenshot({ path: path.join(OUT, 'alijo-lugar.png') }); await p.close();
     return Object.assign({ ok: !errs.length && abre && cierra && Object.values(r).every(Boolean), abre, cierra, errores: errs }, r);
   },
+  // botín: cada material tiene de dónde salir; una salida a las cajas cercanas trae chatarra y un cartucho, y en PM-01 se fabrica con eso
+  async botin(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => {
+      const B = __cv.backpack, s = __cv.st, mal = [], si = (n, v) => { if (!v) mal.push(n); };
+      const MAT = ['scrap', 'circuit', 'cartucho', 'energy'];
+      // de dónde sale cada uno: fijo en alguna caja y también al azar de la tabla de algún enemigo
+      for (const id of MAT) {
+        si('caja da ' + id, CONFIG.botin.cajas.some(c => c.da[id]) || CONFIG.botin.cajas.some(c => LOOT_TABLES[c.tabla].some(i => i.id === id)));
+        si('enemigo da ' + id, MAIPU_MAP.landmarks.some(l => LOOT_TABLES[l.lootTable].some(i => i.id === id)));
+      }
+      si('tablas', [...CONFIG.botin.cajas.map(c => c.tabla), ...CONFIG.arsenal.cajas.map(c => c.botin)].every(t => LOOT_TABLES[t]));
+      updCiclo(0.01);
+      const kg = [+B.weight().toFixed(1)];
+      const antes = Object.fromEntries(MAT.map(id => [id, B.quantity(id)]));
+      // las tres cajas cercanas, llegando a cada una y apretando E
+      for (const c of CAJAS.slice(0, 3)) {
+        Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse();
+        si('se llega a ' + c.id, useCur && /SAQUEAR/.test(useCur.txt)); if (useCur) useCur.fn();
+        const w = B.weight(); if (useCur) useCur.fn(); si('queda vacía ' + c.id, B.weight() === w && abreEn(c) > 200);
+      }
+      updCiclo(0.01);
+      const trae = Object.fromEntries(MAT.map(id => [id, B.quantity(id) - antes[id]]));
+      kg.push(+B.weight().toFixed(1), B.maxWeight());
+      si('trae chatarra', trae.scrap >= 7); si('trae cartucho', trae.cartucho >= 1 && ciclo.aire.repuestos.length === B.quantity('cartucho'));
+      // de vuelta en el banco: con la chatarra traída (sin contar la inicial) se fabrica
+      escenas.enterBase(true); updCiclo(0.01); openBackpack(true);
+      const li = [...document.querySelectorAll('#backpackRecipes li')].find(l => /9 mm/.test(l.textContent)), n0 = B.quantity('b9'), sc = B.quantity('scrap');
+      const boton = li && li.querySelector('button'); if (boton) boton.click();
+      si('fabrica', B.quantity('b9') > n0 && B.quantity('scrap') === sc - 2 && sc >= 7); closeBackpack();
+      // enemigos: muchas muertes dejan material, y nunca armas
+      for (const id of MAT) if (B.quantity(id)) mochilaCantidad(id, 0);
+      const armas = () => B.exportState().stock.filter(([id]) => ARMAS[id]).length, a0 = armas(), c0 = B.quantity('circuit') + B.quantity('scrap') + B.quantity('energy') + B.quantity('medkit') + B.quantity('cartucho');
+      for (let i = 1; i <= 60; i++) sueltaBotin({ id: i, x: -81, z: -90, y: 0, isBoss: false });
+      si('enemigos dejan material', B.quantity('circuit') + B.quantity('scrap') + B.quantity('energy') + B.quantity('medkit') + B.quantity('cartucho') > c0 && armas() === a0);
+      si('botones de prueba ocultos', ['lvlup', 'wipe', 'copy'].every(id => !document.getElementById(id).checkVisibility()));
+      return { mal, trae, kg };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);
+  },
   // audio, controles seguros (R no teletransporta, Esc cierra panel), bajada suave y resorte de cámara
   async puertas(b) {
     const { p, errs } = await abrir(b);

@@ -244,13 +244,13 @@ const CONFIG = {
   arsenal: {
     reponer: 300,
     cajas: [
-      { id: "bomberos", rotulo: "BOMBEROS", x: 404.3, y: 0.15, z: -299, giro: 1.5708, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
-      { id: "ferreteria", rotulo: "FERRETERÍA", x: 157, y: 0.15, z: -336.7, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
-      { id: "reten", rotulo: "RETÉN", x: 94.5, y: 0.15, z: -263.7, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20 } },
-      { id: "armeria", rotulo: "ARMERÍA", x: 574, y: 0, z: -379.45, giro: 3.1416, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4 } },
-      { id: "deportes", rotulo: "DEPORTES", x: 161, y: 0.15, z: -458.7, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
-      { id: "clinica", rotulo: "CLÍNICA", x: -84.5, y: 0.15, z: 62.7, giro: 3.1416, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
-      { id: "bodega", rotulo: "BODEGA", x: -849.7, y: 0, z: 277.5, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
+      { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: 404.3, y: 0.15, z: -299, giro: 1.5708, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
+      { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 157, y: 0.15, z: -336.7, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
+      { id: "reten", botin: "military", rotulo: "RETÉN", x: 94.5, y: 0.15, z: -263.7, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20 } },
+      { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 574, y: 0, z: -379.45, giro: 3.1416, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4 } },
+      { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 161, y: 0.15, z: -458.7, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
+      { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -84.5, y: 0.15, z: 62.7, giro: 3.1416, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
+      { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -849.7, y: 0, z: 277.5, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
     ],
     // además, algunos enemigos sueltan lo que llevaban: prob de que pase y, por tipo, qué puede ser (jefes: siempre, de "jefe")
     sueltaProb: 0.07,
@@ -259,6 +259,30 @@ const CONFIG = {
       feriante: ["machete", "fuegos"], punk: ["molotov", "fuegos"], metrero: ["bengalaMano"], otros: ["molotov", "bengalaMano", "humo", "fuegos"],
       jefe: ["ballesta", "carabina", "almadena", "revolver", "hacha"]
     }
+  },
+  /* ---- De dónde salen chatarra, circuitos, cartuchos y energía (js/juego/saqueo.js; tablas en js/juego/botin.js) ----
+     da: fijo en cada apertura | tiradas: además, al azar de la tabla del lugar. Las cajas vuelven a llenarse a los "reponer" s */
+  botin: {
+    enemigoProb: 0.3,   // probabilidad de que un enemigo deje material (los jefes, siempre)
+    jefeTiradas: 3,
+    armarioTiradas: 2,  // lo que suma cada armario de armas
+    cajaTiradas: 1,
+    reponer: 300,
+    cajas: [
+      // las tres primeras quedan a menos de 250 m de PM-01: con ellas una salida corta trae chatarra, circuitos y un cartucho
+      { id: "posta", rotulo: "PUESTO CAÍDO", x: 66, z: -66, tabla: "civic", da: { scrap: 4 } },
+      { id: "mall", rotulo: "CENTRO COMERCIAL", x: -70.9, z: -39.5, tabla: "commercial", da: { scrap: 3, circuit: 1, energy: 1 } },
+      { id: "urgencias", rotulo: "URGENCIAS", x: -70, z: 58, tabla: "medical", da: { cartucho: 1, medkit: 1 } },
+      { id: "consistorial", rotulo: "MUNICIPALIDAD", x: 80.5, z: -258, tabla: "civic", da: { scrap: 3, circuit: 2 } },
+      { id: "torre", rotulo: "TORRE MAIPÚ", x: -70, z: -212, tabla: "lab", da: { circuit: 3 } },
+      { id: "mercado", rotulo: "MERCADO", x: 140, z: -332, tabla: "commercial", da: { scrap: 3, energy: 2 } },
+      { id: "mando", rotulo: "BASE DE MANDO", x: 396, z: -111.1, tabla: "military", da: { cartucho: 1, scrap: 3 } },
+      { id: "bomberos", rotulo: "COMPAÑÍA", x: 385, z: -266, tabla: "industrial", da: { scrap: 6, circuit: 1 } },
+      { id: "campus", rotulo: "CAMPUS", x: 520, z: -135, tabla: "lab", da: { circuit: 4, cartucho: 1 } },
+      { id: "estadio", rotulo: "ESTADIO", x: 475.2, z: -393.7, tabla: "military", da: { cartucho: 1, scrap: 5 } },
+      { id: "templo", rotulo: "TEMPLO", x: -722, z: 20, tabla: "military", da: { cartucho: 2, medkit: 1 } },
+      { id: "ferro", rotulo: "PATIO FERROVIARIO", x: -650, z: 200, tabla: "industrial", da: { scrap: 10, circuit: 3 } }
+    ]
   },
   combate: {
     cabeza: 2,          // multiplicador de daño en la cabeza

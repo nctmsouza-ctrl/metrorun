@@ -101,8 +101,9 @@ function lootTableFor(kind, fallback) {
   return "civilian";
 }
 
-function rollLoot(tableName, rand) {
-  const table = LOOT_TABLES[tableName] || LOOT_TABLES.civilian;
+function rollLoot(tableName, rand, filtro) {
+  let table = LOOT_TABLES[tableName] || LOOT_TABLES.civilian;
+  if (filtro) table = table.filter(filtro);
   const total = table.reduce((sum, item) => sum + item.w, 0);
   let pick = (rand || simRnd)() * total;
   for (const item of table) {

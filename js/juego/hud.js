@@ -473,6 +473,8 @@ $("copy").addEventListener("click",()=>{
   }catch(e){ta.select();
   }
 });
+// los botones de prueba solo se ven abriendo el juego con ?pruebas en la dirección
+if(new URLSearchParams(location.search).has("pruebas"))$("pruebas").hidden=$("copy").hidden=false;
 $("lvlup").addEventListener("click",()=>{addXP(need(prog.lvl)-prog.xp);$("lvlup").blur();});
 $("wipe").addEventListener("click",()=>{
   prog.lvl=1;
