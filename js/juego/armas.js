@@ -293,7 +293,7 @@ function dispararArma(j,id,dir,op={}){
       const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
       if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
         const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
-      }else if(T<lim)puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);
+      }else if(T<lim){puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);if(typeof FXT!=="undefined")FXT.chispa(x,y,z,!!a.perdigones);}
       if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
     }
     for(const [e,s] of suma){
@@ -303,7 +303,7 @@ function dispararArma(j,id,dir,op={}){
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
-  if(a.mun==="b9"||a.mun==="c12"||a.mun==="b556"||a.mun==="b308"){fogon.position.set(bx,by,bz);fogon.scale.setScalar(a.perdigones?1.3:a.retro>0.03?1.2:0.7);fogon.visible=true;fogonT=0.045;}
+  if(a.mun==="b9"||a.mun==="c12"||a.mun==="b556"||a.mun==="b308"){fogon.position.set(bx,by,bz);fogon.scale.setScalar(a.perdigones?1.3:a.retro>0.03?1.2:0.7);fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir);}
   else if(a.mun!=="flechas")puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
   emitNoise(ox,oz,a.ruido,"shot");
   return true;
@@ -376,6 +376,7 @@ function updArmas(dt){
   updVuelo(dt);updClavadas();
   for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;}
+  if(typeof FXT!=="undefined")FXT.upd(dt); // llamarada, vainas, humo y chispas (js/juego/efectos-tiro.js)
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
   C.alza=K_ALZA;C.tens=AR.tens;C.patada=AR.patada;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=AR.golpeT>0?1-AR.golpeT/ARMAS.tubo.cad:0;

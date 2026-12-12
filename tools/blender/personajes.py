@@ -1,6 +1,6 @@
 # Cyber-Vet · tools/blender/personajes.py — las seis vocaciones, modeladas por script con el taller de personaje_lib.py.
 # Uso (desde la raíz del repo; las carpetas con ruta completa):
-#   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/personajes.py -- <vocación|todas> <carpeta .glb> [carpeta fotos]
+#   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/personajes.py -- <vocación|todas> <carpeta .glb> [carpeta fotos] [carpeta retratos del HUD: img/retratos]
 #   luego: npm run modelos   (empaqueta modelos/*.glb en modelos/modelos.js)
 # Cada modelo sale en modelos/p_<vocación>.glb: una malla con pesos para los huesos del juego (las animaciones son las del juego).
 # Colores mate, cinta reflectante y luz blanca (sin neón), emblema a la espalda. Frente = +Y, derecha del personaje = +X.
@@ -64,7 +64,7 @@ def manos(color, puno=None):
             duro("puno" + n, g, puno, r_brazo, liso=True)
 
 
-def mangas(color, r=(0.056, 0.051, 0.044), hombro=0.06, amp=0.007, tris=760, sem=0.0, plg=None):
+def mangas(color, r=(0.055, 0.049, 0.041), hombro=0.06, amp=0.007, tris=760, sem=0.0, plg=None):
     for n, s in LADOS:
         f = F(); x = s * AX
         f.esf((s * 0.196, 0, 1.2), (hombro, hombro * 0.95, hombro * 1.05))
@@ -103,8 +103,12 @@ def botas(color, suela="#17191b", cana=0.21, puntera=None, cordones=True, borde=
 
 def torso(color, sw=0.165, fondo=0.108, bajo=0.875, cuello=0.022, capucha=None, amp=0.006, tris=2600, sem=0.0, regla=r_torso, extra=None, plg=None, giro=0.3, nombre="chaqueta"):
     f = F()
-    f.esf((0, 0, 1.12), (sw, fondo, 0.15)).cap((-(sw - 0.032), -0.004, 1.218), (sw - 0.032, -0.004, 1.218), 0.06).esf((0, -0.02, 1.25), (0.1, 0.075, 0.05))
-    f.esf((0, 0, 0.96), (sw * 0.91, fondo * 0.94, 0.13)).esf((0, 0, bajo + 0.015), (sw * 0.95, fondo * 1.0, 0.07))
+    f.esf((0, 0, 1.12), (sw * 0.97, fondo, 0.15)).esf((0, -0.02, 1.25), (0.1, 0.075, 0.05))
+    for s in (-1, 1):                                                                                   # trapecio: hombros caídos, no cuadrados
+        f.cap((s * 0.04, -0.01, 1.268), (s * (sw - 0.03), -0.004, 1.207), 0.047, 0.057)
+        f.esf((s * sw * 0.5, -fondo * 0.42, 1.12), (sw * 0.42, fondo * 0.55, 0.11))                      # omóplatos
+    f.esf((0, fondo * 0.16, 1.14), (sw * 0.8, fondo * 0.9, 0.095))                                       # pecho
+    f.esf((0, 0, 0.965), (sw * 0.86, fondo * 0.92, 0.13)).esf((0, 0, bajo + 0.015), (sw * 0.93, fondo * 1.0, 0.07))
     if cuello: f.toro((0, -0.008, 1.29), 0.064, cuello, RX(-0.22), (1, 1.08, 1.7))
     if capucha: f.esf((0, -0.105, 1.26), (0.105, 0.06, 0.085)).esf((0, -0.09, 1.3), (0.09, 0.05, 0.05))
     if extra: extra(f)
@@ -239,8 +243,8 @@ def veterinario():
                   (0, -0.004, 1.548), 24, (1, 1.13), RX(0.06), ala)
     duro("sombrero", f, C, r_fijo("head"), liso=False)
     duro("cintillo", F().toro((0, -0.004, 1.572), 0.11, 0.011, RX(0.06), (1, 1.13, 1.4), n=24, m=5), T, r_fijo("head"), liso=True)
-    f = F(); f.esf((0, 0.05, 1.428), (0.085, 0.08, 0.066)).esf((0, 0.07, 1.372), (0.058, 0.04, 0.052)).esf((0, -0.085, 1.42), (0.03, 0.03, 0.03)).esf((0.02, -0.1, 1.39), (0.014, 0.014, 0.035))
-    f.toro((0, -0.005, 1.43), 0.083, 0.014, None, (1, 1.15, 1.6))
+    f = F(); f.esf((0, 0.044, 1.428), (0.084, 0.068, 0.062)).esf((0, 0.052, 1.374), (0.056, 0.038, 0.05)).esf((0, -0.085, 1.42), (0.03, 0.03, 0.03)).esf((0.02, -0.1, 1.39), (0.014, 0.014, 0.035))
+    f.toro((0, -0.006, 1.365), 0.066, 0.014, None, (1, 1.12, 1.6))
     blando("panuelo", f, PAN, r_fijo("head"), tris=480, voxel=0.005, suav=4, pliegue=pliegues(0.004, 45, 14, 3))
     # cadera: correa del perro enrollada, silbato y bolsito
     f = F(); f.toro((-0.218, 0, 0.765), 0.058, 0.013, RY(PI / 2), n=14, m=5).toro((-0.232, 0, 0.765), 0.045, 0.011, RY(PI / 2), n=14, m=5)
@@ -324,7 +328,7 @@ def ingeniero():
     f = F(10); f.caja((0, 0.118, 1.555), (0.058, 0.034, 0.046), 0.01).cil((0, 0.13, 1.555), (0, 0.146, 1.555), 0.024)
     duro("foco", f, G2, r_fijo("head")); duro("focoLuz", F(10).esf((0, 0.147, 1.555), (0.02, 0.005, 0.02)), LUZ, r_fijo("head"), liso=True)
     antiparras(G2)
-    f = F(); f.esf((0, 0.052, 1.42), (0.076, 0.07, 0.052)).esf((0, 0.066, 1.375), (0.05, 0.036, 0.042)).toro((0, -0.004, 1.42), 0.08, 0.013, None, (1, 1.15, 1.5))
+    f = F(); f.esf((0, 0.044, 1.42), (0.078, 0.064, 0.054)).esf((0, 0.052, 1.375), (0.052, 0.036, 0.044)).toro((0, -0.006, 1.36), 0.066, 0.012, None, (1, 1.12, 1.6))
     blando("panuelo", f, "#6a5a48", r_fijo("head"), tris=420, voxel=0.005, suav=4, pliegue=pliegues(0.004, 45, 14, 3))
     # cajón de herramientas a la espalda, lona enrollada y antena
     f = F(); f.caja((0, -0.2, 1.06), (0.31, 0.16, 0.36), 0.03, seg=2); duro("cajon", f, G, r_fijo("pack"))
@@ -539,11 +543,14 @@ VOCACIONES = {"perro": perro, "atleta": atleta, "ingeniero": ingeniero, "medica"
 if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     cual = argv[0] if argv else "todas"; sal = os.path.abspath(argv[1] if len(argv) > 1 else "modelos"); fotos = os.path.abspath(argv[2]) if len(argv) > 2 else ""
+    retratos = os.path.abspath(argv[3]) if len(argv) > 3 else ""   # img/retratos: el retrato del HUD sale del mismo modelo
+    ROL = {"atleta": "athlete", "ingeniero": "engineer", "medica": "medic", "veterinario": "vet", "grafitera": "artist", "cantante": "singer"}
     for nombre, fn in VOCACIONES.items():
         if cual not in ("todas", nombre): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
         if nombre == "perro": L.HUESOS, L.ORDEN = HUESOS_PERRO, list(HUESOS_PERRO)
         else: L.HUESOS, L.ORDEN = HUESOS_PERSONA, list(HUESOS_PERSONA)
         fn()
-        datos = L.terminar(os.path.join(sal, "p_" + nombre + ".glb"))
-        if fotos: L.foto(datos, os.path.join(fotos, "blender-" + nombre + ".png"))
+        datos = L.terminar(os.path.join(sal, "p_" + nombre + ".glb"), mugre=0.0 if nombre == "perro" else 0.45)
+        if fotos or (retratos and nombre in ROL):
+            L.foto(datos, os.path.join(fotos, "blender-" + nombre + ".png") if fotos else "", retrato=os.path.join(retratos, ROL[nombre] + ".jpg") if (retratos and nombre in ROL) else None)

@@ -99,9 +99,9 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
 
-## js/mundo/escombros.js — 16 KB, 216 líneas
+## js/mundo/escombros.js — 16 KB, 219 líneas
 _0: mancha difusa de humedad / hollín_
-`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:154` `flushModels:155` `modelPile:164` `rubblePile:169` `PAL:173` `sandbagRow:200` `spoilHeap:214`
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:157` `flushModels:158` `modelPile:167` `rubblePile:172` `PAL:176` `sandbagRow:203` `spoilHeap:217`
 
 ## js/mundo/maipu.js — 30 KB, 539 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
@@ -143,17 +143,17 @@ _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas -
 _cyber-perro_
 `PALH:4` `PAL:11` `FACE_DEFS:13` `ACC:21` `lim:30` `fromMaps:39` `KIT:48` `SHIN:49` `THIGH:54` `FOOT:58` `TOE:67` `PELVIS:75` `ABDO:76` `CHEST:81` `NECK:90` `HEAD:97` `HAIR:117` `UARM:121` `FARM:122` `HAND:123` `GUN:124` `PACK:135` `DBODY:141` `DHEAD:142` `DUP:150`
 
-## js/juego/personajes-redondos.js — 11 KB, 169 líneas
+## js/juego/personajes-redondos.js — 13 KB, 200 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:130` `grupos:137` `vocLocal:146` `vestirCuerpo:154`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `pielGLB:167` `vestirCuerpo:181`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 10 KB, 115 líneas
+## js/juego/personajes-armas.js — 12 KB, 130 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `INFO:51` `GEO:57` `geo:58` `geoFlecha:66` `malla:73` `tensar:84` `PIEL:91` `IZQ:92` `manos:93` `vestirArma:108`
+`ARMAS3D:6` `INFO:51` `GEO:57` `MATG:59` `geo:60` `geoFlecha:70` `malla:77` `tensar:88` `PIEL:95` `IZQ:96` `manos:97` `vestirArma:123`
 
 ## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
@@ -169,9 +169,9 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 
 ## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
-## js/juego/zombis-motor.js — 16 KB, 264 líneas
-_6 caras: normal, sombreado y 4 esquinas en orden antihorario visto desde afuera_
-`inside:9` `FACES:17` `SEED:25` `jointGeo:27` `CACHE:73` `geos:74` `EMAT:87` `zModel:90` `POZOS:108` `pozo:109` `meter:114` `poner:124` `zDibujar:132` `zPrewarm:142` `ABOM:172` `zInfo:188` `GAIT:197` `zAttack:201` `zAnimate:202` `CORPSES:235` `zCorpse:236` `updCorpses:242` `zClearCorpses:256`
+## js/juego/zombis-motor.js — 21 KB, 319 líneas
+_la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
+`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:120` `geos:121` `EMAT:142` `zModel:145` `POZOS:163` `pozo:164` `meter:169` `poner:179` `zDibujar:187` `zPrewarm:197` `ABOM:227` `zInfo:243` `GAIT:252` `zAttack:256` `zAnimate:257` `CORPSES:290` `zCorpse:291` `updCorpses:297` `zClearCorpses:311`
 
 ## js/juego/zataques.js — 21 KB, 370 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
@@ -196,7 +196,7 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
 `toast:6` `popup:23` `updPopups:42`
 
-## js/juego/combate.js — 33 KB, 772 líneas
+## js/juego/combate.js — 32 KB, 772 líneas
 _proyectiles enemigos (los propios están en armas.js)_
 `HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:191` `DG_:192` `THREAT:193` `threatDanger:194` `campAlert:197` `patrolEnemy:202` `updateCampGroups:215` `campTarget:222` `directorBudget:231` `spawnEnemy:244` `groundYAt:245` `eOverlap:252` `moveEnemy:259` `hitEnemy:269` `bloaterBurst:294` `killEnemy:301` `premioEnemigo:318` `wander:330` `bossSummon:342` `triggerBossAttack:352` `separateEnemies:394` `updEnemy:412` `dibujarEnemigo:499` `updLights:517` `ss:550` `mixField:551` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:719` `updCombat:733`
 
@@ -204,9 +204,13 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 21 KB, 393 líneas
+## js/juego/armas.js — 21 KB, 394 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `encarar:248` `golpear:253` `tubazo:261` `dispararArma:281` `disparar:313` `K_ALZA:334` `armasEntrada:336` `updArmas:358` `sueltaMunicion:384`
+`ARMAS:7` `empunar:22` `cambiarArma:29` `recargar:34` `updRecarga:44` `RAYO:59` `rayoEnemigos:60` `tapado:87` `MIRA:91` `apuntar:93` `dispersion:118` `desviar:124` `ESTELAS:132` `estela:138` `bocaArma:147` `VUELO:154` `lanzar:160` `CLAVADAS:175` `clavar:176` `updClavadas:182` `impacto:192` `AR_DUERME:202` `updVuelo:203` `patear:241` `encarar:248` `golpear:253` `tubazo:261` `dispararArma:281` `disparar:313` `K_ALZA:334` `armasEntrada:336` `updArmas:358` `sueltaMunicion:385`
+
+## js/juego/efectos-tiro.js — 5 KB, 72 líneas
+_llamarada: dos planos cruzados a lo largo del cañón_
+`FXT:5` `humo:24` `CAL:28` `tiro:30` `chispa:45` `upd:50`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_

@@ -44,11 +44,11 @@ fs.mkdirSync(out, { recursive: true });
     guarda('armas', r.d); console.log('armas', JSON.stringify(r.i));
   }
   if (va('zombis')) {
-    for (const [n, ab] of [['zombis', 0], ['abominaciones', 1]]) {
-      const r = await p.evaluate(ab => { const e = __est.esc(), L = ab ? Z_ABOM : Z_TIPOS, antes = enemies.splice(0), cam = ab ? __est.cam(0, 4.5, -19, 0, 2.6, 0, 33) : __est.cam(0, 2.6, -9.5, 0, 1.15, 0, 31);
+    for (const [n, ab] of [['zombis', 0], ['abominaciones', 1], ['zombis-cerca', 2]]) {
+      const r = await p.evaluate(ab => { const cerca = ab === 2; if (cerca) ab = 0; const e = __est.esc(), L = cerca ? ["walker", "runner", "spitter", "guardia", "enfermera"] : ab ? Z_ABOM : Z_TIPOS, antes = enemies.splice(0), cam = cerca ? __est.cam(0.3, 1.7, -4.4, 0.3, 1.25, 0, 30) : ab ? __est.cam(0, 4.5, -19, 0, 2.6, 0, 33) : __est.cam(0, 2.6, -9.5, 0, 1.15, 0, 31);
         const por = ab ? 4 : 10, filas = Math.ceil(L.length / por);
         L.forEach((v, i) => { const zm = zModel(v), q = { zm, g: zm.g, hp: 1 }, I = zInfo(v), f = Math.floor(i / por); zm.t = i * 1.3; for (let k = 0; k < 20; k++) zAnimate(q, 1 / 30, i % 2 ? I.speed : I.speed * 0.5);
-          zm.g.scale.setScalar(I.sc); zm.g.position.set((i % por - (por - 1) / 2) * (ab ? 4.2 : 1.05) + (f ? 0.5 : 0), ab ? 0 : 0, f * (ab ? 5 : 1.7)); zm.g.rotation.y = ab ? 0.35 : 0.4; enemies.push(q); });
+          zm.g.scale.setScalar(I.sc); zm.g.position.set((i % por - (cerca ? 2 : (por - 1) / 2)) * (ab ? 4.2 : cerca ? 0.8 : 1.05) + (f ? 0.5 : 0), ab ? 0 : 0, f * (ab ? 5 : 1.7)); zm.g.rotation.y = ab ? 0.35 : 0.4; enemies.push(q); });
         const c0 = [camera.position.clone(), camera.quaternion.clone()]; camera.position.copy(cam.position); camera.quaternion.copy(cam.quaternion); camera.updateMatrixWorld(true); zDibujar();
         const M = scene.children.filter(m => m.isInstancedMesh && m.userData.cabe); for (const m of M) e.add(m);
         const r = __est.foto(e, cam); for (const m of M) scene.add(m); camera.position.copy(c0[0]); camera.quaternion.copy(c0[1]); enemies.length = 0; enemies.push(...antes); return r; }, ab);
@@ -56,7 +56,7 @@ fs.mkdirSync(out, { recursive: true });
     }
   }
   if (va('menu')) { await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, 'menu-vocacion.jpg'), quality: 92, type: 'jpeg' }); await p.click('#eligeVolver'); }
-  if (va('fp') || va('juego')) {
+  if (va('fp') || va('juego') || va('disparo')) {
     await p.click('#irSolo'); await p.click('#elige .veterinario'); await p.click('#eligeEntrar'); await p.waitForTimeout(1200);
     const poner = (x, z, yaw, pitch, dist) => p.evaluate(([x, z, yaw, pitch, dist]) => { Object.assign(st, { x, z, y: 0.16, vx: 0, vz: 0 }); st.hp = 60; st.face = yaw; cam.yaw = yaw; cam.pitch = pitch; P.camDist = dist; cam.fx = x; cam.fz = z; }, [x, z, yaw, pitch, dist]);
     const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 92, type: 'jpeg' });
@@ -65,6 +65,14 @@ fs.mkdirSync(out, { recursive: true });
       await p.keyboard.press('KeyI'); await p.waitForTimeout(400); await foto('mochila'); await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
       await p.evaluate(() => { const c = CAMPS[0]; Object.assign(st, { x: c.x + 13, z: c.z + 13, y: 0.2 }); st.hp = 9999; cam.yaw = 0.785; cam.pitch = 0.2; cam.fx = st.x; cam.fz = st.z; P.camDist = 5; }); await p.waitForTimeout(3500); await foto('juego-horda');
       console.log('horda', JSON.stringify(await p.evaluate(() => { renderer.setRenderTarget(rtS); renderer.render(scene, camera); return { vivos: enemies.length, tri: renderer.info.render.triangles, dib: renderer.info.render.calls }; })));
+    }
+    if (va('disparo')) { // efectos del tiro (solo lo que se ve): se repite la llamarada en cada cuadro para que salga en la foto
+      const tirar = id => p.evaluate(id => { AR.id = id; AR.rec = null; clearInterval(window.__fxi); let n = 0;
+        window.__fxi = setInterval(() => { const b = bocaArma(), d = [-Math.sin(cam.yaw) * Math.cos(cam.pitch), -Math.sin(cam.pitch), -Math.cos(cam.yaw) * Math.cos(cam.pitch)]; if (n++ % 4 === 0) FXT.tiro(ARMAS[id], b.x, b.y, b.z, d); else FXT.tiro({ mun: 'x' }, 0, 0, 0, d); AR.patada = 0.6; }, 16); }, id);
+      await poner(24, 12, -0.55, 0.12, 3.2); await p.evaluate(() => { enemies.length = 0; AR.apunta = true; }); await tirar('fusil'); await p.waitForTimeout(900); await foto('disparo-tercera');
+      await p.evaluate(() => setFP(true)); await p.waitForTimeout(500);
+      for (const id of ['fusil', 'recortada', 'pistol']) { await tirar(id); await p.waitForTimeout(700); await foto('disparo-fp-' + id); }
+      await p.evaluate(() => { clearInterval(window.__fxi); AR.apunta = false; setFP(false); });
     }
     if (va('fp')) {
       await poner(24, 12, -0.55, 0.05, 4); await p.evaluate(() => { enemies.length = 0; }); await p.waitForTimeout(300);

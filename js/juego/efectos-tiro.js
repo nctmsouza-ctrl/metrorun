@@ -1,0 +1,71 @@
+/* Cyber-Vet · js/juego/efectos-tiro.js — lo que se VE al disparar: llamarada en la boca del cañón, vainas que saltan, humo y chispas.
+   Script clásico: se carga después de js/juego/armas.js. Solo dibuja: no toca daño, cadencia ni munición, y usa Math.random
+   (nunca simRnd) para no alterar la simulación compartida en red. */
+"use strict";
+const FXT = (function () {
+  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, upd() {} };
+  // llamarada: dos planos cruzados a lo largo del cañón
+  const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
+  const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  const llama = new THREE.Group(); llama.add(new THREE.Mesh(gl, mLl), new THREE.Mesh(gl2, mLl)); llama.visible = false; scene.add(llama); let llamaT = 0;
+  // vainas: una sola malla repetida
+  const NV = 36, vainas = [], vM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.026, 6).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xffffff }), NV);
+  const _m = new THREE.Matrix4(), _z = new THREE.Matrix4().makeScale(0, 0, 0), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = new THREE.Vector3(1, 1, 1), _p = new THREE.Vector3(), _c = new THREE.Color();
+  vM.frustumCulled = false; vM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for (let i = 0; i < NV; i++) { vM.setMatrixAt(i, _z); vM.setColorAt(i, _c.setHex(0xc9a24a)); vainas.push({ on: false, p: [0, 0, 0], v: [0, 0, 0], r: [0, 0, 0], w: [0, 0, 0], t: 0, k: 1 }); }
+  scene.add(vM); let iv = 0, vivas = false;
+  // humo: unas pocas nubes suaves que suben y se abren
+  const humos = [];
+  for (let i = 0; i < 10; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xc9c9c4, transparent: true, depthWrite: false, opacity: 0 }));
+    s.visible = false; scene.add(s); humos.push({ s, t: 0, d: 1, v: [0, 0, 0], k: 1 });
+  }
+  let ih = 0;
+  function humo(x, y, z, d, k) {
+    const h = humos[ih++ % humos.length]; h.s.position.set(x, y, z); h.t = h.d = 0.55 + Math.random() * 0.35; h.k = k;
+    h.v[0] = d[0] * 0.7 + (Math.random() - 0.5) * 0.3; h.v[1] = 0.35 + Math.random() * 0.25; h.v[2] = d[2] * 0.7 + (Math.random() - 0.5) * 0.3; h.s.visible = true;
+  }
+  const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22] };
+  // a: datos del arma (CONFIG.armas) · b: punta del cañón · d: dirección del tiro
+  function tiro(a, bx, by, bz, d) {
+    if (efectosMudos) return;
+    const c = CAL[a.mun]; if (!c) return;
+    const k = a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75;
+    llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
+    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05;
+    humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
+    // la vaina sale por la derecha del arma, un poco atrás de la boca
+    const h = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / h, rz = d[0] / h, L = Math.min(0.55, (ARMAS3D.INFO[AR.id]?.boca || 0.4) * 0.75), i0 = iv++ % NV, v = vainas[i0];
+    v.on = true; v.t = 1.6; v.k = c[0]; v.p[0] = bx - d[0] * L + rx * 0.03; v.p[1] = by - d[1] * L + 0.02; v.p[2] = bz - d[2] * L + rz * 0.03;
+    const s = 1.6 + Math.random() * 1.2; v.v[0] = rx * s - d[0] * 0.5; v.v[1] = 1.6 + Math.random() * 0.9; v.v[2] = rz * s - d[2] * 0.5;
+    for (let i = 0; i < 3; i++) { v.r[i] = Math.random() * 6.28; v.w[i] = (Math.random() - 0.5) * 30; }
+    vM.setColorAt(i0, _c.setHex(c[1])); vM.instanceColor.needsUpdate = true; vivas = true;
+  }
+  // bala contra muro o piso: chispas y polvo
+  function chispa(x, y, z, pocas) {
+    if (efectosMudos) return;
+    puff(x, y, z, pocas ? 1 : 3, 0xffcf8a, 3.4, 2.2, 10, 0.16);
+    if (!pocas || Math.random() < 0.3) humo(x, y + 0.05, z, [0, 0, 0], 0.6);
+  }
+  function upd(dt) {
+    if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; }
+    for (const h of humos) if (h.t > 0) {
+      h.t -= dt; const f = 1 - h.t / h.d, s = h.s;
+      if (h.t <= 0) { s.visible = false; continue; }
+      s.position.x += h.v[0] * dt; s.position.y += h.v[1] * dt; s.position.z += h.v[2] * dt; h.v[0] *= 1 - 2.5 * dt; h.v[2] *= 1 - 2.5 * dt;
+      s.scale.setScalar((0.24 + f * 0.85) * h.k); s.material.opacity = 0.5 * (1 - f) * Math.min(1, f * 10);
+    }
+    if (!vivas) return; vivas = false;
+    for (let i = 0; i < NV; i++) {
+      const v = vainas[i]; if (!v.on) continue;
+      v.t -= dt; if (v.t <= 0) { v.on = false; vM.setMatrixAt(i, _z); continue; }
+      vivas = true; v.v[1] -= 9.8 * dt;
+      for (let a = 0; a < 3; a++) { v.p[a] += v.v[a] * dt; v.r[a] += v.w[a] * dt; }
+      const piso = (typeof st !== "undefined" ? st.y : 0) + 0.012;
+      if (v.p[1] < piso) { v.p[1] = piso; if (v.v[1] < -0.6) { v.v[1] *= -0.35; v.v[0] *= 0.5; v.v[2] *= 0.5; for (let a = 0; a < 3; a++) v.w[a] *= 0.5; } else { v.v[0] = v.v[1] = v.v[2] = 0; v.w[0] = v.w[1] = v.w[2] = 0; v.r[0] = 0; } }
+      _s.setScalar(v.k * Math.min(1, v.t * 4)); _m.compose(_p.set(v.p[0], v.p[1], v.p[2]), _q.setFromEuler(_e.set(v.r[0], v.r[1], v.r[2])), _s); vM.setMatrixAt(i, _m);
+    }
+    vM.instanceMatrix.needsUpdate = true;
+  }
+  return { tiro, chispa, upd };
+})();

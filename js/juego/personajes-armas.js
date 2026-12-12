@@ -98,8 +98,19 @@ const ARMAS3D=(()=>{
     const k=id+voc;
     if(!MANOS[k]){
       const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];
-      B.en("arma").s(0.004,-0.03,0.014,0.034,0.046,0.04,g).b(0,-0.018,-0.026,0.046,0.052,0.03,g,0.014).l([0.008,-0.05,0.04],[0.07,-0.16,0.3],0.031,0.043,m);
-      if(z)B.s(z[0]-0.004,z[1]-0.018,z[2],0.042,0.032,0.05,g).l([z[0]-0.02,z[1]-0.045,z[2]+0.03],[z[0]-0.17,z[1]-0.22,z[2]+0.3],0.03,0.042,m);
+      // manga: puño marcado y tres arrugas; guante: dedos que abrazan la empuñadura y pulgar
+      const m2="#"+new THREE.Color(m).multiplyScalar(0.72).getHexString(),g2="#"+new THREE.Color(g).multiplyScalar(1.25).getHexString();
+      const manga=(a,c,r0,r1)=>{B.l(a,c,r0,r1,m).s(a[0],a[1],a[2],r0*1.22,r0*1.22,r0*0.9,m2);
+        for(const t of [0.22,0.45,0.7])B.s(lerp(a[0],c[0],t),lerp(a[1],c[1],t),lerp(a[2],c[2],t),lerp(r0,r1,t)*1.1,lerp(r0,r1,t)*1.1,0.022,t===0.45?m2:m);};
+      B.en("arma").s(0.004,-0.03,0.014,0.034,0.046,0.04,g).b(0,-0.018,-0.026,0.046,0.052,0.03,g,0.014);
+      for(let k=0;k<4;k++){const y=-0.002-k*0.019;B.l([0.022,y,-0.012],[0.002,y,-0.04],0.0105,0.0105,g).l([0.002,y,-0.04],[-0.021,y,-0.024],0.0105,0.0095,k%2?g:g2);}
+      B.l([0.014,0.004,0.03],[-0.02,0.008,0.012],0.012,0.0105,g2);
+      manga([0.008,-0.05,0.04],[0.07,-0.16,0.3],0.031,0.043);
+      if(z){
+        B.s(z[0]-0.004,z[1]-0.018,z[2],0.042,0.032,0.05,g);
+        for(let k=0;k<4;k++){const w=z[2]-0.03+k*0.02;B.l([z[0]-0.034,z[1]-0.012,w],[z[0]-0.012,z[1]+0.024,w],0.0105,0.0105,g).l([z[0]-0.012,z[1]+0.024,w],[z[0]+0.02,z[1]+0.016,w],0.0105,0.0095,k%2?g:g2);}
+        manga([z[0]-0.02,z[1]-0.045,z[2]+0.03],[z[0]-0.17,z[1]-0.22,z[2]+0.3],0.03,0.042);
+      }
       PR.mallas(B,null,G);MANOS[k]=G.arma;
     }
     return new THREE.Mesh(MANOS[k],PR.mat);

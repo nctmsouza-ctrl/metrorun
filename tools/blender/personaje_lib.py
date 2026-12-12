@@ -349,7 +349,7 @@ def _dirs(n=20):
     return out
 
 
-def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14):
+def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=0.0):
     """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma)."""
     tree = arbol(); DIRS = _dirs()
     POS, NOR, COL, JNT, WGT, IDX = [], [], [], [], [], []
@@ -374,7 +374,13 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14):
                 curv = max(-1.0, min(1.0, (v.co - m).dot(n) / max(L, 1e-5) * 2.2))
             base = hexc(p.color(v.co, n) if callable(p.color) else p.color)
             var = 1 + 0.05 * noise.noise(v.co * 23.0) + 0.04 * noise.noise(v.co * 61.0)
-            k = (0.5 + 0.5 * ao ** 0.9) * (1 + desgaste * curv) * var * (0.9 + 0.1 * (n.z * 0.5 + 0.5))
+            k = (0.42 + 0.58 * ao ** 1.1) * (1 + desgaste * curv) * var * (0.9 + 0.1 * (n.z * 0.5 + 0.5))
+            if mugre:   # ropa usada: color algo apagado, manchones grandes y barro desde las botas hacia arriba
+                gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
+                if max(base) - min(base) > 0.25: base = tuple(c + (gris - c) * 0.14 for c in base)
+                k *= 1 + 0.08 * noise.noise(v.co * 6.5 + Vector((3.0, 1.0, 7.0)))
+                b = mugre * ss(0.55, 0.02, v.co.z) * (0.55 + 0.45 * noise.noise(v.co * 11.0))
+                if b > 0: base = mezcla(base, (0.2, 0.17, 0.14), min(0.6, b))
             ncol.append(tuple(max(0.0, min(1.0, c * k)) for c in base))
             w = sorted(p.regla(v.co).items(), key=lambda x: -x[1])[:4] if piel else [("hips", 1.0)]; t = sum(x[1] for x in w) or 1.0
             q = [int(round(x[1] / t * 255)) for x in w]; q[0] += 255 - sum(q)
@@ -449,7 +455,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14):
     return POS, NOR, COL, IDX
 
 
-def foto(datos, png, res=(1400, 1000)):
+def foto(datos, png, res=(1400, 1000), retrato=None):
     """render de control en Blender: el personaje de frente y de espalda, con sus colores por vértice"""
     POS, NOR, COL, IDX = datos
     lin = lambda c: tuple(((x + 0.055) / 1.055) ** 2.4 if x > 0.04045 else x / 12.92 for x in c)
@@ -477,4 +483,11 @@ def foto(datos, png, res=(1400, 1000)):
         try: sc.render.engine = eng; break
         except Exception: pass
     sc.view_settings.view_transform = "Standard"
-    bpy.ops.render.render(write_still=True)
+    if png: bpy.ops.render.render(write_still=True)
+    if retrato:   # retrato del HUD: cabeza y hombros del mismo modelo, sobre fondo oscuro
+        po.hide_render = True; bpy.data.objects["foto0"].hide_render = True; sc.view_settings.exposure = 0.7
+        w.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.022, 0.04, 1)
+        ojo, mira = Vector((0.55 - 0.3, 1.45, 1.5)), Vector((0.55, 0.0, 1.44))
+        co.location = ojo; co.rotation_euler = (mira - ojo).to_track_quat("-Z", "Y").to_euler(); cam.lens = 85
+        sc.render.resolution_x, sc.render.resolution_y = 256, 256; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
+        sc.render.filepath = retrato; bpy.ops.render.render(write_still=True)

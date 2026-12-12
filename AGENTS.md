@@ -37,6 +37,7 @@ Este proyecto se trabaja por turnos con varias IA. Nadie recuerda conversaciones
 - Modelos 3D con Blender (piloto): `tools/blender/*.py` fabrica el modelo sin abrir la interfaz →
   `"C:\Program Files\Blender Foundation\Blender 5.3lender.exe" -b -P tools/blender/escombros_piloto.py -- modelos/escombro_piloto.glb [foto.png] [semilla]`,
   luego `npm run modelos` (empaqueta en `modelos/modelos.js` para que funcione con doble clic). Comparar con `index.html?procedural` o `SHOT_QUERY=?procedural npm run shot`.
+  Personajes, perro y armas: `tools/blender/personajes.py` y `tools/blender/armas.py` (`-- todas <ruta completa a modelos>`), con el taller `personaje_lib.py`. Fotos de estudio para comparar: `node tests/acabado.js <carpeta>`.
 - Si cambias algo que esas pruebas no cubren, agrega una prueba nueva en `tests/regresion.js` (una función por prueba en `PRUEBAS`).
 - Sé honesto: di qué probaste y qué no.
 

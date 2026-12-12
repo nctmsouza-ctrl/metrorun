@@ -592,7 +592,7 @@ function lvSprite(text,col,wide){
   s.renderOrder=11;
   return s;
 }
-function lvColor(lv){const d=lv-prog.lvl;return d<=-3?"#9aa4b0":d<=1?"#7dff7a":d<=3?"#ffe14a":"#ff5a4a";}
+function lvColor(lv){const d=lv-prog.lvl;return d<=-3?"#9aa4b0":d<=1?"#a6d9a0":d<=3?"#e8d27a":"#f07a66";}
 const HBMAT=new THREE.SpriteMaterial({color:0x000000,fog:false,depthTest:false}),HFMAT=new THREE.SpriteMaterial({color:0xff3050,
 fog:false,depthTest:false});
 function tacticRole(v){
