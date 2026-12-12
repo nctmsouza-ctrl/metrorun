@@ -122,24 +122,31 @@ document.body.appendChild(hintEl);
 const tpFl=document.createElement("div");
 tpFl.style.cssText="position:fixed;inset:0;background:#bffcf0;opacity:0;pointer-events:none;z-index:4";
 document.body.appendChild(tpFl);
-function tpTo(x,y,z,yaw){tpFl.style.transition="none";
+// lleva a un personaje (su estado "s") a otro punto y lo deja quieto
+function ponerEn(s,x,y,z,yaw){
+  s.x=x;
+  s.y=y;
+  s.z=z;
+  s.vx=s.vz=s.vy=0;
+  s.sliding=false;
+  s.dashT=0;
+  s.jt=0;
+  s.jlock=false;
+  s.flipT=0;
+  if(yaw!=null)s.face=yaw;
+}
+let tpCaptura=null; // en red: si es una lista, tpTo solo anota el destino (lo aplica redPaso, en js/core/red-comun.js)
+function tpTo(x,y,z,yaw){
+if(tpCaptura){tpCaptura.push([x,y,z,yaw]);return;}
+tpFl.style.transition="none";
 tpFl.style.opacity=0.95;
 requestAnimationFrame(()=>{
   tpFl.style.transition="opacity .6s";
   tpFl.style.opacity=0;
 });
-  st.x=x;
-  st.y=y;
-  st.z=z;
-  st.vx=st.vz=st.vy=0;
-  st.sliding=false;
-  st.dashT=0;
-  st.jt=0;
-  st.jlock=false;
-  st.flipT=0;
-  if(yaw!=null){cam.yaw=yaw;
-  st.face=yaw;
-  }cam.fx=x;
+  ponerEn(st,x,y,z,yaw);
+  if(yaw!=null)cam.yaw=yaw;
+  cam.fx=x;
   cam.fy=y+1.3;
   cam.fz=z;
   }

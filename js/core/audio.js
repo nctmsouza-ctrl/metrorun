@@ -135,7 +135,7 @@ function _noiseBurst(dur,fFreq,fType,q,vol,fEnd){
 }
 
 function sfx(kind,opts){
-  if(!AC||AUD_MUTED)return;
+  if(!AC||AUD_MUTED||efectosMudos)return;
   const o=opts||{},j=0.9+Math.random()*0.2;
   switch(kind){
     case"step":{

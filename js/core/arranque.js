@@ -31,6 +31,8 @@ try{
   if(sv)for(const k in P_DEF)if(typeof sv[k]==="number")P[k]=sv[k];
 }catch(e){}
 function saveP(){try{localStorage.setItem("cv_P3",JSON.stringify(P));}catch(e){}}
+// partida en red: enRed lo prende js/core/red.js; efectosMudos calla partículas y sonidos al repetir pasos ya vistos
+let enRed=false,efectosMudos=false;
 function lerp(a,b,t){return a+(b-a)*t;}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 let seed=20261207;

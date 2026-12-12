@@ -1,0 +1,70 @@
+// Prueba del servidor de partidas (sim/partidas.js) sin navegador: salas, cupo, errores, autoridad y descarte de trampas.
+// Uso: node tests/red.js   (parte de npm test). La prueba con dos navegadores y mala conexión es tests/red-navegadores.js.
+const http = require('http'), WebSocket = require('ws');
+const { crearPartidas, origenPermitido } = require('../sim/partidas');
+const { HUELLA, cargarMundo } = require('../sim/cargar-mundo');
+const PORT = 3108, wait = ms => new Promise(r => setTimeout(r, ms));
+let fallas = 0;
+const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} red.${nombre} ${JSON.stringify(det)}`); };
+
+function cliente(origin) {
+  const ws = new WebSocket(`ws://127.0.0.1:${PORT}/red`, origin ? { origin } : {}), c = { ws, msgs: [], e: null, seq: 0 };
+  ws.on('message', d => { const m = JSON.parse(d); if (m.t === 'e') c.e = m; else c.msgs.push(m); });
+  c.abierto = new Promise((r, x) => { ws.on('open', r); ws.on('error', x); });
+  c.di = m => ws.send(JSON.stringify(m));
+  c.espera = async t => { for (let i = 0; i < 1000; i++) { const k = c.msgs.findIndex(m => t.includes(m.t)); if (k >= 0) return c.msgs.splice(k, 1)[0]; await wait(10); } throw new Error('sin respuesta: ' + t); };
+  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 1, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
+  // aprieta W durante "n" pasos, a "porEnvio" comandos por mensaje
+  c.camina = async (n, porEnvio = 1, extra = {}) => { const t0 = performance.now(); let k = 0;
+    while (k < n) { while (k < n && performance.now() - t0 >= k * 1000 / 60 / (extra.prisa || 1)) { const l = []; for (let i = 0; i < porEnvio; i++, k++) l.push([++c.seq, 0, 1, 0, 0, 0]); c.di({ t: 'c', c: l }); } await wait(4); } };
+  return c;
+}
+let huella;
+(async () => {
+  const servidor = http.createServer().listen(PORT), R = crearPartidas({ servidor, puerto: PORT, log: () => {} });
+  huella = cargarMundo().evaluar(HUELLA);
+  try {
+    const a = cliente(), b = cliente();
+    await b.abierto; const sinSala = await b.entra({ t: 'unirse' });
+    const da = await a.entra({ t: 'crear', vocacion: 'atleta' });
+    const prep = a.msgs.some(m => m.t === 'preparando');
+    const malas = [await b.entra({ t: 'unirse', huella: 'otra' }), await b.entra({ t: 'unirse', v: 99 }), await b.entra({ t: 'unirse', vocacion: 'mago' }), await b.entra({ t: 'unirse', codigo: 'ZZZZ' })];
+    const db = await b.entra({ t: 'unirse', codigo: da.codigo.toLowerCase() });
+    prueba('salas', sinSala.t === 'error' && da.t === 'dentro' && prep && /^[A-Z2-9]{4}$/.test(da.codigo) && malas.every(m => m.t === 'error') && db.t === 'dentro' && db.codigo === da.codigo && db.id !== da.id, { codigo: da.codigo, sinSala: sinSala.texto, malas: malas.map(m => m.t) });
+
+    await wait(100); const l = b.msgs.filter(m => m.t === 'lista').pop();
+    prueba('vocaciones', JSON.stringify(l.jugadores.map(j => j.vocacion)) === '["atleta","medica"]', l.jugadores);
+
+    // los dos quedan separados, el servidor mueve a "a" y "b" lo ve
+    const z0 = a.e.y[2], sep = Math.hypot(a.e.y[0] - b.e.y[0], a.e.y[2] - b.e.y[2]);
+    await a.camina(90); await wait(150);
+    const avance = z0 - a.e.y[2], visto = b.e.o[0];
+    prueba('mueve', sep > 1 && avance > 5 && avance < 12 && a.e.a === 90 && visto[0] === da.id && Math.abs(visto[3] - a.e.y[2]) < 1e-9, { separacion: +sep.toFixed(2), metros: +avance.toFixed(2), ultimoComando: a.e.a });
+
+    // trampa: mandar comandos 4 veces más rápido no lo hace avanzar más rápido que el reloj del servidor; y la basura se ignora
+    const z1 = b.e.y[2], t1 = performance.now();
+    await b.camina(480, 4, { prisa: 4 }); b.ws.send('{{{'); b.di({ t: 'c', c: [[1, 9, 9, 0, 0, 0], [null], [b.seq + 1, 0, 5, 0, 0, 0], 'x'] }); b.di([]); b.di(null);
+    const seg = (performance.now() - t1) / 1000, m = z1 - b.e.y[2]; // en ~2 s: como mucho ~3 s de trote
+    prueba('trampa', m < 6.5 * (seg + 1.2) && b.ws.readyState === 1, { segundos: +seg.toFixed(2), metros: +m.toFixed(1), normal: +(6.5 * seg).toFixed(1) });
+
+    // sin noticias: el servidor le suelta las teclas y queda quieto
+    await wait(2600); const q = Math.hypot(b.e.y[3], b.e.y[5]);
+    prueba('silencio', q < 0.01, { velocidad: q });
+
+    const mas = []; for (let i = 0; i < 4; i++) { const c = cliente(); mas.push([c, (await c.entra({ t: 'unirse' })).t]); }
+    const extra = cliente(), llena = await extra.entra({ t: 'unirse' });
+    prueba('cupo', mas.every(x => x[1] === 'dentro') && llena.t === 'error', { dentro: 2 + mas.length, septimo: llena.texto });
+
+    // segunda sala: aparte de la primera
+    const d2 = await extra.entra({ t: 'crear' }); await wait(120);
+    prueba('aisladas', d2.codigo !== da.codigo && extra.e.o.length === 0 && a.e.o.length === 5, { otrosEnLaNueva: extra.e.o.length, otrosEnLaPrimera: a.e.o.length });
+
+    const ajeno = cliente('https://sitio-cualquiera.example'), rechazo = await ajeno.abierto.then(() => false, () => true);
+    prueba('origen', rechazo && origenPermitido('http://192.168.1.5:3000', 'x') && origenPermitido('file://', 'x') && !origenPermitido('http://10.mal.example', 'x'), { rechazo });
+
+    for (const c of [a, b, extra, ...mas.map(x => x[0])]) c.ws.close();
+    await wait(200); prueba('cierre', R.salas.size === 0, { salas: R.salas.size });
+  } catch (e) { fallas++; console.log('✗ red: ' + e.stack); }
+  console.log(fallas ? `${fallas} prueba(s) de red fallaron` : 'servidor de partidas OK');
+  process.exit(fallas ? 1 : 0);
+})();

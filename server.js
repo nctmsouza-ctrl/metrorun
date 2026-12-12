@@ -1,6 +1,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
+const { crearPartidas } = require('./sim/partidas');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -40,6 +41,8 @@ app.use(express.static(ROOT, {
   }
 }));
 
-app.listen(PORT, '0.0.0.0', () => {
+const servidor = app.listen(PORT, '0.0.0.0', () => {
   console.log(`Cyber-Vet listening on http://0.0.0.0:${PORT}`);
 });
+// partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
+crearPartidas({ servidor, puerto: PORT });

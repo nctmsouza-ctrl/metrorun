@@ -190,7 +190,7 @@ const METRO_SUP = (function () {
       tsign("PM-01", "#d8c89c", 38.84, 1.79, -52.6, "e", 1.75, 0.55, "matte");
 
       USE.push({
-        x: hx0, z: hz0, y: 0, r: 3.4, txt: "ESCOTILLA · BAJAR AL REFUGIO",
+        x: hx0, z: hz0, y: 0, r: 3.4, txt: "ESCOTILLA · BAJAR AL REFUGIO", sinRed: true, // el servidor aún no tiene las colisiones del refugio
         fn: () => typeof escenas !== "undefined" && escenas
           ? escenas.go("metro-pm01", { zone: "base" })
           : toast("REFUGIO PM-01", "#d8b474")

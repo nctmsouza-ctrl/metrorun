@@ -46,10 +46,15 @@ players.push({
   get fp(){return typeof FP!=="undefined"&&FP;}
 });
 let _jid=1;
+// un jugador suelto (sin meterlo en players[]): así cada sala del servidor lleva su propia lista
+function crearJugador(id){
+  const j={id,local:false,st:nuevoEstado(),cam:{yaw:-0.55,pitch:0.3},prog:{lvl:1,xp:0,prof:null,kills:0},cuerpo:null,perro:null,fp:false,armadura:0};
+  j.st.hp=hpMax(j.prog);j.st.en=enMax(j.prog);
+  return j;
+}
 function addPlayer(){
   if(players.length>=CJ_.maxJugadores)return null;
-  const j={id:_jid++,local:false,st:nuevoEstado(),cam:{yaw:-0.55,pitch:0.3},prog:{lvl:1,xp:0,prof:null,kills:0},cuerpo:null,perro:null,fp:false,armadura:0};
-  j.st.hp=hpMax(j.prog);j.st.en=enMax(j.prog);
+  const j=crearJugador(_jid++);
   players.push(j);
   return j;
 }

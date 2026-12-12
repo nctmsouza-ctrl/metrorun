@@ -49,6 +49,15 @@ const CONFIG = {
     semilla: 0   // azar de enemigos, daño y botín: 0 = partida distinta cada vez; otro número = siempre la misma secuencia
   },
 
+  /* ---- Partida en red (el servidor es npm start; ver sim/partidas.js y js/core/red-comun.js) ---- */
+  red: {
+    envios: 30,        // veces por segundo que el servidor manda el estado (la física va siempre a 60)
+    retraso: 0.1,      // s: a los demás se los ve con este atraso para que se muevan suave aunque lleguen mensajes tarde
+    silencio: 0.5,     // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    separacion: 1.4,   // m entre jugadores al aparecer
+    maxPartidas: 8     // partidas a la vez en un mismo servidor
+  },
+
   /* ---- Habilidades (teclas 1 a 4) ---- */
   habilidades: {
     dardo:   { nivel: 1, energia: 0,  recarga: 0.26, dano: 12 },

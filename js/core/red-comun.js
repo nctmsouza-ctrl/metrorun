@@ -1,0 +1,72 @@
+/* Cyber-Vet · js/core/red-comun.js — lo que comparten el servidor de la partida y el navegador: vocaciones, formato de los mensajes
+   y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const RED_VERSION=1; // subirlo si cambia el formato de los mensajes
+const VOCACIONES=[{id:"atleta",nombre:"Atleta"},{id:"ingeniero",nombre:"Ingeniero"},{id:"medica",nombre:"Médica"},
+{id:"veterinario",nombre:"Veterinario"},{id:"artista",nombre:"Artista"}];
+/* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
+   [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo */
+const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64};
+const _rinp={};
+// valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
+const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
+"flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT"];
+const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting"];
+// lo que necesita el cuerpo de otro jugador para verse y animarse
+const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT"];
+const RED_VER_B=["onGround","sliding","wallTouch","sprinting"];
+const red5=v=>Math.round((v||0)*1e5)/1e5;
+function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const a=num.map(k=>red5(s[k]));a.push(b);return a;}
+function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});}
+function redComandoValido(c){
+  return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<128&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&Math.abs(c[5])<=USE.length;
+}
+// a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
+function redDestino(n){
+  const u=USE[Math.abs(n)-1],f=u&&(n>0?u.fn:u.alt);
+  if(!f||u.sinRed)return null;
+  tpCaptura=[];
+  try{f();return tpCaptura[0]||null;}finally{tpCaptura=null;}
+}
+// un paso del jugador "j" con el comando "c": idéntico en servidor y navegador, para que la predicción acierte
+function redPaso(j,c,dt){
+  const s=j.st,b=c[3];
+  j.cam.yaw=c[4];j.fp=!!(b&RED_BOT.fp);
+  if(c[5]){
+    const u=USE[Math.abs(c[5])-1];
+    const d=u&&Math.hypot(u.x-s.x,u.z-s.z)<u.r+1&&Math.abs(u.y-s.y)<(u.height||3)+0.1?redDestino(c[5]):null;
+    if(d)ponerEn(s,d[0],d[1],d[2],d[3]);
+  }
+  _rinp.ix=c[1];_rinp.iz=c[2];
+  _rinp.jumpPressed=!!(b&RED_BOT.salto);_rinp.jumpHeld=!!(b&RED_BOT.saltoSost);
+  _rinp.slidePressed=!!(b&RED_BOT.desliza);_rinp.slideHeld=!!(b&RED_BOT.deslizaSost);
+  _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.reset=!!(b&RED_BOT.reinicio);
+  physics(dt,_rinp,j);
+  // jugando solo, estas dos cosas las hace el dibujo (camara.js, personajes-anim.js); en red van por paso para que no dependan del monitor
+  if(s.flipT>0)s.flipT-=dt;
+  if(s.wallTouch&&!s.onGround){
+    let d=Math.atan2(s.wallNx,s.wallNz)-s.face;
+    while(d>Math.PI)d-=6.283;
+    while(d<-Math.PI)d+=6.283;
+    s.face+=d*Math.min(1,12*dt);
+  }
+}
+// aplastamiento al saltar y caer (mismo resorte que animate): en el servidor, para que los demás lo vean
+function redResorte(s,dt){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;}
+// punto de aparición número n, al lado del inicio y sin caer dentro de algo
+function redAparicion(n){
+  const p=CJ_.inicio,d=CONFIG.red.separacion;
+  for(let k=n;k<n+12;k++){
+    const x=p.x+(k%2?1:-1)*Math.ceil(k/2)*d;
+    if(!qBoxes(x-1,x+1,p.z-1,p.z+1).some(b=>overlaps(b,x,p.y+0.02,p.z)))return {x,y:p.y,z:p.z};
+  }
+  return p;
+}
+// resumen de las cajas de colisión: si el mapa del navegador y el del servidor difieren, no se puede jugar juntos
+function redHuella(){
+  let h=2166136261;
+  for(const b of boxes)for(const v of [b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]){h^=Math.round(v*1000);h=Math.imul(h,16777619);}
+  return boxes.length+":"+(h>>>0);
+}

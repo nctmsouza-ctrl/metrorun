@@ -16,6 +16,7 @@ for(let i=0;i<150;i++){
 scene.add(pMesh);
 let pIdx=0;
 function puff(x,y,z,n,col,spd,up,g,life){
+  if(efectosMudos)return;
   for(let i=0;i<n;i++){
     const p=parts[pIdx++%parts.length];
     p.on=true;

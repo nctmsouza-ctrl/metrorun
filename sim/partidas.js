@@ -1,0 +1,189 @@
+// Servidor de partidas en red: salas de hasta CONFIG.jugador.maxJugadores, dentro del mismo proceso de npm start.
+// Manda el servidor: recibe lo que cada jugador aprieta (comandos numerados), simula a 60 pasos por segundo con la misma
+// física del juego (redPaso, js/core/red-comun.js) y reparte el estado CONFIG.red.envios veces por segundo.
+// Por ahora solo movimiento: sin enemigos, habilidades ni refugio PM-01 (ver ROADMAP, "Etapas de red").
+//
+// Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}.
+// Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'error', texto} y el estado
+// {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER]...]}.
+const os = require('os'), net = require('net');
+const { WebSocketServer } = require('ws');
+const { cargarMundo } = require('./cargar-mundo');
+
+const FIX = 1 / 60, MAX_COLA = 90, MAX_CONEXIONES = 64;
+const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin las que se confunden (I, L, O, 0, 1)
+
+// direcciones de este equipo en la red local, las de casa primero
+function direcciones() {
+  const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal && !i.address.startsWith('169.254.')).map(i => i.address);
+  const orden = ip => ['192.168.', '10.', '172.'].findIndex(p => ip.startsWith(p)) + 1 || 9;
+  return ips.sort((a, b) => orden(a) - orden(b));
+}
+// solo páginas abiertas como archivo, desde este servidor o desde una dirección de red local: una web cualquiera no puede conectarse
+function origenPermitido(origen, host) {
+  if (!origen || origen === 'null' || origen.startsWith('file:')) return true;
+  let u; try { u = new URL(origen); } catch (e) { return false; }
+  return u.host === host || u.hostname === 'localhost' ||
+    (net.isIPv4(u.hostname) && /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname));
+}
+
+function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
+  const salas = new Map();
+  let mundo = null, reloj = null, previo = 0, resto = 0, conexiones = 0, pasos = 0;
+
+  // el mapa tarda unos segundos y ocupa memoria: se carga una vez, con la primera partida, y lo comparten todas las salas
+  function cargar() {
+    if (mundo) return mundo;
+    const t0 = performance.now(), { evaluar } = cargarMundo();
+    mundo = {
+      evaluar,
+      ...evaluar(`({CONFIG,P,VOCACIONES,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion})`),
+      huella: evaluar('redHuella()'),
+      // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
+      // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
+      interiores: evaluar(`(js,revisar,ms=5)=>{
+        if(!revisar&&!AQQ.length)return;
+        const cerca=u=>Math.min(...js.map(j=>duDist(u,j.st.x,j.st.z)));
+        if(revisar)for(const u of DUS){
+          if(u.st===0){if(cerca(u)<AQ_IN){u.st=1;AQQ.push(u);}}
+          else if(cerca(u)>AQ_OUT){
+            if(u.st===2)freeDU(u);
+            else{const i=AQQ.indexOf(u);if(i>=0)AQQ.splice(i,1);u.st=0;u.gen=null;u.S=null;}
+          }
+        }
+        if(revisar&&AQQ.length)AQQ.sort((a,b)=>!!b.gen-!!a.gen||cerca(a)-cerca(b));
+        const t0=performance.now();
+        while(AQQ.length&&stepDU(AQQ[0],t0,cerca(AQQ[0])<6?1500:ms))AQQ.shift();
+      }`)
+    };
+    log(`Partidas en red: mapa listo en ${Math.round(performance.now() - t0)} ms`);
+    return mundo;
+  }
+
+  const enviar = (ws, m) => { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
+  const todos = () => [...salas.values()].flatMap(s => s.jugadores);
+  const lista = sala => {
+    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, vocacion: j.vocacion })) });
+    for (const j of sala.jugadores) enviar(j.ws, m);
+  };
+  function nuevoCodigo() {
+    for (;;) {
+      const c = Array.from({ length: 4 }, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
+      if (!salas.has(c)) return c;
+    }
+  }
+
+  // devuelve el jugador ya dentro de la sala, o un texto con el motivo para no entrar
+  function entrar(ws, m) {
+    const M = cargar(), codigo = String(m.codigo || '').toUpperCase();
+    if (m.v !== M.RED_VERSION || m.huella !== M.huella) return 'Tu versión del juego es distinta a la del anfitrión. Abre el juego desde la dirección del anfitrión en el navegador.';
+    if (!M.VOCACIONES.some(v => v.id === m.vocacion)) return 'Elige una vocación.';
+    let sala;
+    if (m.t === 'crear') {
+      if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
+      sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1 };
+    } else {
+      if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
+      sala = codigo ? salas.get(codigo) : [...salas.values()][0];
+      if (!sala) return codigo ? 'No existe una partida con ese código.' : 'Todavía no hay ninguna partida creada en ese equipo.';
+      if (sala.jugadores.length >= M.CONFIG.jugador.maxJugadores) return `La partida está llena (${M.CONFIG.jugador.maxJugadores} jugadores).`;
+    }
+    let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
+    const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
+    Object.assign(j, { ws, sala, lugar, vocacion: m.vocacion, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0 });
+    Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
+    sala.jugadores.push(j);
+    salas.set(sala.codigo, sala);
+    M.interiores(todos(), true, 1500);
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: M.CONFIG.jugador.maxJugadores, ips: direcciones(), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw });
+    lista(sala);
+    if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
+    return j;
+  }
+  function salir(j) {
+    const sala = j.sala;
+    sala.jugadores.splice(sala.jugadores.indexOf(j), 1);
+    if (sala.jugadores.length) lista(sala); else salas.delete(sala.codigo);
+    if (!salas.size) { clearInterval(reloj); reloj = null; }
+  }
+
+  // un paso de 1/60 s de un jugador
+  function pasoJugador(M, j) {
+    const lim = Math.round(M.CONFIG.red.silencio * 60);
+    j.credito = Math.min(60, j.credito + 1.02); // nadie avanza más rápido que el reloj del servidor (2 % de holgura entre relojes)
+    if (!j.cola.length) {
+      // sin noticias: al principio se espera; si sigue mudo se le sueltan las teclas (cae, frena) y esos pasos se le descuentan al volver
+      if (++j.callado > lim) { M.redPaso(j, [0, 0, 0, 0, j.cam.yaw, 0], FIX); M.redResorte(j.st, FIX); j.deuda = Math.min(MAX_COLA, j.deuda + 1); }
+      return;
+    }
+    j.callado = 0;
+    while (j.deuda > 0 && j.cola.length > 1) { j.ack = j.cola.shift()[0]; j.deuda--; }
+    j.deuda = 0;
+    for (let n = j.cola.length > 4 ? 2 : 1; n > 0 && j.cola.length && j.credito >= 1; n--) {
+      const c = j.cola.shift();
+      M.redPaso(j, c, FIX); M.redResorte(j.st, FIX);
+      j.ack = c[0]; j.credito--;
+    }
+  }
+  function paso() {
+    const M = mundo;
+    for (const sala of salas.values()) {
+      sala.paso++;
+      for (const j of sala.jugadores) pasoJugador(M, j);
+      if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
+        const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B)]);
+        for (const j of sala.jugadores) enviar(j.ws, { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id) });
+      }
+    }
+    M.interiores(todos(), ++pasos % 12 === 0);
+  }
+  function latido() {
+    const t = performance.now();
+    resto = Math.min(0.25, resto + (t - previo) / 1000); previo = t;
+    while (resto >= FIX) { resto -= FIX; paso(); }
+  }
+
+  const wss = new WebSocketServer({
+    server: servidor, path: '/red', maxPayload: 16 * 1024,
+    verifyClient: ({ origin, req }) => conexiones < MAX_CONEXIONES && origenPermitido(origin, req.headers.host)
+  });
+  wss.on('error', () => {}); // el puerto ocupado ya lo avisa el servidor web
+  wss.on('connection', ws => {
+    let j = null, esperando = false;
+    conexiones++;
+    ws._socket.setNoDelay(true);
+    ws.vivo = true;
+    ws.on('pong', () => { ws.vivo = true; });
+    ws.on('error', () => {});
+    ws.on('close', () => { conexiones--; if (j) salir(j); j = null; });
+    ws.on('message', dato => {
+      let m; try { m = JSON.parse(dato); } catch (e) { return; }
+      if (!m || typeof m !== 'object') return;
+      if (j) {
+        if (m.t !== 'c' || !Array.isArray(m.c)) return;
+        for (const c of m.c) {
+          if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
+          j.recibido = c[0]; j.cola.push(c);
+        }
+        while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
+        return;
+      }
+      if ((m.t !== 'crear' && m.t !== 'unirse') || esperando) return;
+      if (m.t === 'unirse' && !salas.size) return enviar(ws, { t: 'error', texto: 'Todavía no hay ninguna partida creada en ese equipo.' });
+      esperando = true;
+      if (!mundo) enviar(ws, { t: 'preparando' });
+      setTimeout(() => { // deja salir el aviso antes de ponerse a cargar el mapa
+        esperando = false;
+        if (ws.readyState !== 1) return;
+        const r = entrar(ws, m);
+        if (typeof r === 'string') enviar(ws, { t: 'error', texto: r }); else j = r;
+      }, 30);
+    });
+  });
+  // quien se fue sin avisar (cable, suspensión) se saca a los 10 s
+  const ronda = setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; ws.ping(); } }, 5000);
+  ronda.unref();
+  return { salas, cerrar() { clearInterval(reloj); clearInterval(ronda); for (const ws of wss.clients) ws.terminate(); wss.close(); } };
+}
+
+module.exports = { crearPartidas, origenPermitido };
