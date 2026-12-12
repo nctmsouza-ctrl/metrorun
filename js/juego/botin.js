@@ -98,7 +98,7 @@ function lootTableFor(kind, fallback) {
 function rollLoot(tableName, rand) {
   const table = LOOT_TABLES[tableName] || LOOT_TABLES.civilian;
   const total = table.reduce((sum, item) => sum + item.w, 0);
-  let pick = (rand || Math.random)() * total;
+  let pick = (rand || simRnd)() * total;
   for (const item of table) {
     pick -= item.w;
     if (pick <= 0) return { ...item };

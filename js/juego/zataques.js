@@ -209,7 +209,7 @@ const ZA = (function () {
   /* ---- lluvia: cosas que caen sobre círculos alrededor del jugador (uno justo encima) ---- */
   function lluvia(e, o = {}) {
     const st = objetivoSt(e), n = o.n || 6, R = o.r || 1.4, col = o.col || 0xff7a3a, items = [];
-    for (let i = 0; i < n; i++) { const ang = Math.random() * 6.283, d = i === 0 ? 0 : 2 + Math.random() * (o.spread || 6);
+    for (let i = 0; i < n; i++) { const ang = simRnd() * 6.283, d = i === 0 ? 0 : 2 + simRnd() * (o.spread || 6);
       const x = st.x + Math.cos(ang) * d + (i === 0 ? st.vx * 0.5 : 0), z = st.z + Math.sin(ang) * d + (i === 0 ? st.vz * 0.5 : 0);
       if (!blocked(x, z)) items.push({ x, z, t0: i * (o.gap || 0.2) }); }
     hint("lluvia", "¡CAE ALGO DEL CIELO! · NO TE QUEDES EN LOS CÍRCULOS", "#ffc07a");
@@ -236,7 +236,7 @@ const ZA = (function () {
   function rayo(e, o = {}) {
     const st = objetivoSt(e), high = !!o.alto, col = o.col || (high ? 0xff4af0 : 0x30e8ff), Lb = o.len || 17, T0 = o.wind || 0.85,
     T1 = o.dur || 1.5, sw = o.sweep || 2.6;
-    const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = Math.random() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
+    const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = simRnd() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
     const beam = mesh(G.box, col, 0.3, true), halo = mesh(G.box, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
     const done = new Set(), prev = new Map(); // por jugador: ya golpeado · ángulo anterior
     hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
@@ -273,7 +273,7 @@ const ZA = (function () {
   function orbes(e, o = {}) {
     const n = o.n || 3, col = o.col || 0xff3a6a, V = o.v || 7, Q = [];
     for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283;
+      const a = simRnd() * 6.283;
       Q.push({
         x: e.x, y: (e.h || 1.8) * 0.8, z: e.z, vx: Math.cos(a) * 4, vy: 5, vz: Math.sin(a) * 4,
         b: null, ok: true, t0: i * 0.3

@@ -334,7 +334,7 @@ function killEnemy(e){
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
     const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);
-    e.camp.slots[e.slot]={t:rt*scale+Math.random()*12};
+    e.camp.slots[e.slot]={t:rt*scale+simRnd()*12};
   }
   puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
   const base=(CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1);
@@ -353,9 +353,9 @@ const _wm=[0,0];
 function wander(e,sp){
   _wm[0]=_wm[1]=0;
   if(e.wt<=0){
-    e.wt=rr(2.2,5.4);
+    e.wt=simRR(2.2,5.4);
     const rad=e.isBoss?Math.min(5,e.camp?e.camp.radius*0.35:4):(e.camp?e.camp.radius:8);
-    const a=rr(0,6.283),r=rr(0,rad);
+    const a=simRR(0,6.283),r=simRR(0,rad);
     e.tx=e.home.x+Math.cos(a)*r;
     e.tz=e.home.z+Math.sin(a)*r;
   }
@@ -367,7 +367,7 @@ function bossSummon(e,variant,n){
   for(const o of enemies)if(o.owner===e)aliveSum++;
   const maxSum=4;
   for(let i=0;i<n&&aliveSum<maxSum&&enemies.length<directorBudget()+6;i++){
-    const a=rr(0,6.283),r=rr(2.5,5.5),sx=e.x+Math.cos(a)*r,sz=e.z+Math.sin(a)*r;
+    const a=simRR(0,6.283),r=simRR(2.5,5.5),sx=e.x+Math.cos(a)*r,sz=e.z+Math.sin(a)*r;
     const m=spawnZombieAt(variant,sx,sz,{lvl:Math.max(1,e.lvl-2),camp:e.camp,slot:-1,owner:e});
     if(m){m.prov=12;aliveSum++;}
   }
@@ -472,7 +472,7 @@ function updEnemy(e,dt){
         const rad=td>(DG_.spitterMax||14)?1:td<(DG_.spitterMin||8.5)?-0.7:0;
         mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
         if(seen&&d<22&&e.spCd<=0&&typeof ZA!=="undefined"){
-          e.spCd=rr(3.4,4.8);
+          e.spCd=simRR(3.4,4.8);
           zAttack(e);
           ZA.lob(e,st.x+st.vx*0.3,st.z+st.vz*0.3,{col:0x88ff3a,dmg:5+e.lvl*0.9,r:1.5,charco:5});
         }
@@ -482,13 +482,13 @@ function updEnemy(e,dt){
           mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
         }else if(td>meleeR*0.85){mx=tdx/td*e.speed;mz=tdz/td*e.speed;}
         if(e.variant==="screamer"&&seen&&d<14&&e.spCd<=0&&typeof ZA!=="undefined"){
-          e.spCd=rr(5.4,7.0);
+          e.spCd=simRR(5.4,7.0);
           zAttack(e);
           ZA.onda(e.x,e.z,{max:11,v:9.5,dmg:4+e.lvl*0.8,col:0xc66eff});
           for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26){o.prov=Math.max(o.prov,9);o.alert=Math.max(o.alert||0,4);o.lastX=st.x;o.lastZ=st.z;}campAlert(e.camp,st.x,st.z,4);
         }
         if(e.isBoss&&seen&&d<24&&e.spCd<=0){
-          if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+rr(0,1.4);
+          if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+simRR(0,1.4);
         }
       }
       if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
@@ -663,12 +663,12 @@ function spawnZombieAt(variant,x,z,opts){
     lvl,sc,home:{x:c?c.x:x,z:c?c.z:z},
     aggro:isBoss?(CC_.aggroJefe||30):(CC_.aggroBase||22)+(c&&c.temple?6:0),
     leash:(c?c.radius:12)+(CC_.leashExtra||32)+(c&&c.temple?12:0),
-    wt:rr(0,3),tx:x,tz:z,ret:false,prov:0,announced:false,
+    wt:simRR(0,3),tx:x,tz:z,ret:false,prov:0,announced:false,
     zm,g:zm.g,hb,hf,lb,x,y,z,air:0,r,h,hp,max:hp,
-    speed:info.speed*(isBoss?1:rr(0.92,1.08)),
+    speed:info.speed*(isBoss?1:simRR(0.92,1.08)),
     kbRes:isBoss?0.18:(info.gait==="heavy"?0.45:1),
-    cool:rr(0.4,1.2),spCd:rr(1.5,3.2),atkIdx:0,
-    kx:0,kz:0,stun:0,flash:0,ph:Math.random()*6,vx:0,vz:0,
+    cool:simRR(0.4,1.2),spCd:simRR(1.5,3.2),atkIdx:0,
+    kx:0,kz:0,stun:0,flash:0,ph:simRnd()*6,vx:0,vz:0,
     vision:isBoss?(DG_.visionBoss||42):(variant==="screamer"?(DG_.visionScreamer||34):(DG_.visionNormal||24)),fov:isBoss?(DG_.fovBoss||2.4):(DG_.fovNormal||1.75),
     alert:0,lastX:x,lastZ:z,state:"idle",role:tacticRole(variant)
   };
@@ -678,9 +678,9 @@ function spawnZombieAt(variant,x,z,opts){
 function spawnMob(c,slot){
   const isBossSlot=(slot===0&&!!c.boss);
   if(!isBossSlot&&enemies.length>=directorBudget())return;
-  const variant=isBossSlot?c.boss:c.pool[(slot+((Math.random()*c.pool.length)|0))%c.pool.length];
+  const variant=isBossSlot?c.boss:c.pool[(slot+((simRnd()*c.pool.length)|0))%c.pool.length];
   for(let k=0;k<18;k++){
-    const a=rr(0,6.283),r=isBossSlot?rr(0,Math.min(4.5,c.radius*0.35)+k*0.6):rr(1.5,c.radius+k*0.4);
+    const a=simRR(0,6.283),r=isBossSlot?simRR(0,Math.min(4.5,c.radius*0.35)+k*0.6):simRR(1.5,c.radius+k*0.4);
     const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
     if(inSafe(x,z))continue;
     const e=spawnZombieAt(variant,x,z,{

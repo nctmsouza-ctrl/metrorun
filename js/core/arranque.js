@@ -39,5 +39,19 @@ function rng(){
   t=t+Math.imul(t^t>>>7,61|t)^t;
   return((t^t>>>14)>>>0)/4294967296;
 }
+// Tres fuentes de azar, sin mezclarlas:
+//   rng()     mapa: semilla fija, se consume solo al construir la ciudad
+//   simRnd()  reglas del juego (IA, daño, botín, apariciones): semilla de la partida; igual en servidor y clientes
+//   rr()      solo lo que se ve o se oye (partículas, lluvia, sonido, cámara): Math.random
 const rr=(a,b)=>a+Math.random()*(b-a);
+let simSeed=0;
+function simSemilla(n){simSeed=n|0;}
+function simRnd(){
+  simSeed=simSeed+0x6D2B79F5|0;
+  let t=Math.imul(simSeed^simSeed>>>15,1|simSeed);
+  t=t+Math.imul(t^t>>>7,61|t)^t;
+  return((t^t>>>14)>>>0)/4294967296;
+}
+const simRR=(a,b)=>a+simRnd()*(b-a);
+simSemilla(CONFIG.simulacion.semilla||(Math.random()*4294967296));
 

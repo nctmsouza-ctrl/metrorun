@@ -44,6 +44,11 @@ const CONFIG = {
     danoPorNivel: 0.07             // +7 % de daño por cada nivel
   },
 
+  /* ---- Simulación (lo que en red decidirá el servidor) ---- */
+  simulacion: {
+    semilla: 0   // azar de enemigos, daño y botín: 0 = partida distinta cada vez; otro número = siempre la misma secuencia
+  },
+
   /* ---- Habilidades (teclas 1 a 4) ---- */
   habilidades: {
     dardo:   { nivel: 1, energia: 0,  recarga: 0.26, dano: 12 },

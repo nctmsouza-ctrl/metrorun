@@ -164,6 +164,37 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && Object.keys(r).length === 8 && Object.values(r).every(Boolean), errores: errs }, r);
   },
+  // semilla: la misma semilla repite exactamente la misma pelea (aunque partículas y sonido usen Math.random)
+  async semilla(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const { st, enemies, CAMPS, perception, THREAT, simSemilla } = __cv;
+      const pelea = semilla => {
+        ZA.clear(); for (const e of enemies.slice()) removeEnemy(e);
+        for (const c of CAMPS) Object.assign(c, { active: false, slots: [], alertT: 0, patrolIndex: 0, patrolWait: 0, targetCount: c.baseCount || c.count });
+        Object.assign(__cv.prog, { lvl: 1, xp: 0, prof: null, kills: 0 }); // subir de nivel cura: el progreso también es estado inicial
+        perception.NOISES.length = 0; THREAT.pulse = 0; simSemilla(semilla);
+        Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
+        for (let i = 0; i < 360; i++) updCombat(1 / 60);
+        return JSON.stringify([st.hp, enemies.map(e => [e.variant, e.x, e.z, e.cool, e.atkIdx])]);
+      };
+      const a = pelea(7), a2 = pelea(7), c = pelea(8);
+      return { vivos: enemies.length, golpeado: st.hp < 1e9, repite: a === a2, cambia: a !== c };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.vivos > 10 && r.golpeado && r.repite && r.cambia, errores: errs }, r);
+  },
+  // primer cuadro con marca de tiempo anterior a la carga: antes daba dt negativo, las piernas quedaban en 1e27 y el juego se congelaba al correr
+  async cuadroAtrasado(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // un solo cuadro, sin abrir un segundo bucle
+      try { frame(last - 1300); } finally { window.requestAnimationFrame = raf; }
+      return { giro: Math.max(Math.abs(legL.th.rotation.x), Math.abs(legR.th.rotation.x)) };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && r.giro < 10, errores: errs }, r);
+  },
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);

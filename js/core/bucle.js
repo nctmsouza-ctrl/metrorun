@@ -65,13 +65,14 @@ window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,
   DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,boxes,
-  cam,players,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
+  cam,players,simSemilla,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups,tacticRole},
   audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
 };
 function frame(now){
   requestAnimationFrame(frame);
-  let dt=(now-last)/1000;last=now;if(dt>0.1)dt=0.1;
+  // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
+  let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
   if(inp.panelPressed){togglePanel();}
   if(inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
