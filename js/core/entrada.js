@@ -4,7 +4,7 @@
 /* ================= Entrada ================= */
 const keys={},pressedK={};
 const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
-"KeyD","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
+"KeyD","KeyR","KeyX","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
 addEventListener("keydown",e=>{
   if(e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
@@ -15,22 +15,23 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyE"&&!e.repeat){doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
-addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=false;mouseDrag=false;});
-let mouseL=false,mouseDrag=false;
+addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false;mouseDrag=false;});
+let mouseL=false,mouseR=false,mouseDrag=false; // mouseR: clic derecho sostenido, apunta
 const locked=()=>document.pointerLockElement===canvas;
 canvas.addEventListener("mousedown",e=>{
   if(locked()){
     if(e.button===0)mouseL=true;
-    if(e.button===2)pressedK.Mouse2=true;
+    if(e.button===2)mouseR=true;
   }else mouseDrag=true;
 });
-addEventListener("mouseup",()=>{mouseL=false;mouseDrag=false;});
+addEventListener("mouseup",e=>{if(e.button===2)mouseR=false;else{mouseL=false;mouseDrag=false;}});
 canvas.addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("mousemove",e=>{
   if(locked()||mouseDrag){
     const mx=clamp(e.movementX||0,-120,120),my=clamp(e.movementY||0,-120,120);
-    cam.yaw-=mx*0.0028*P.sens;
-    cam.pitch=clamp(cam.pitch+my*0.0028*P.sens,PMIN(),PMAX());
+    const sn=0.0028*P.sens*(1-AR.ap*(AR.mira?0.72:0.4)); // apuntando, la mira se mueve más fino
+    cam.yaw-=mx*sn;
+    cam.pitch=clamp(cam.pitch+my*sn,PMIN(),PMAX());
   }
 });
 canvas.addEventListener("wheel",e=>{
@@ -60,13 +61,15 @@ addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;
 function readInput(){
   const inp={
     ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,
-    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false
+    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false
   };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
   inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);inp.reset=false;
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
-  inp.s1=!!keys.Digit1||mouseL;inp.s2=!!(pressedK.Digit2||pressedK.Mouse2);inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
+  inp.s1=!!keys.Digit1||mouseL;inp.s2=!!pressedK.Digit2;inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
+  if(!locked())mouseR=false;
+  inp.ap=mouseR;inp.recarga=!!pressedK.KeyR;inp.cambia=!!pressedK.KeyX;
   for(const k in pressedK)delete pressedK[k];
   try{
     const pads=navigator.getGamepads?navigator.getGamepads():[];
@@ -85,7 +88,7 @@ function readInput(){
       if(b(2)||b(5)||b(10))inp.sprintHeld=true;
       if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
       if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
-      if(b(7))inp.s1=true;if(edge(6))inp.s2=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
+      if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(14))inp.s2=true;if(edge(15))inp.cambia=true;if(edge(11))inp.recarga=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
       gpPrev=gp.buttons.map(x=>x.pressed);
     }else{gpId=null;gpPrev=[];}
   }catch(e){}

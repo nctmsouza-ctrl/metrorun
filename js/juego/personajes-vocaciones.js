@@ -6,7 +6,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 (()=>{
-  const {N,H,cuerpo,pelo,pistola,VOC}=PR,PI=Math.PI,LX=PR.LX;
+  const {N,H,cuerpo,pelo,VOC}=PR,PI=Math.PI,LX=PR.LX;
   const ATRAS=[PI*0.42,PI*1.16]; // arco de faldón: espalda y costados, abierto adelante para que las piernas no lo atraviesen
   // cinta reflectante en brazos (y) o tobillos
   function cintas(B,ys,col){for(const [n,s] of [["L",-1],["R",1]])for(const y of ys)
@@ -40,14 +40,13 @@
     cintas(B,[0.78]);
     // arco compuesto cruzado en la espalda, con su cuerda, y carcaj
     const z=0.2,arco=[];for(let i=0;i<=8;i++){const a=-1.25+i*2.5/8;arco.push([-0.03+0.34*Math.sin(a)*0.72+0.12*Math.cos(a)*0.69,1.05+0.34*Math.sin(a)*0.69-0.12*Math.cos(a)*0.72+0.1,z]);}
-    B.en("pack").ch(arco,0.013,D).l(arco[0],arco[8],0.004,0.004,N.rope).s(...arco[0],0.026,0.026,0.014,O).s(...arco[8],0.026,0.026,0.014,O)
-      .l(arco[4],[arco[4][0]-0.02,arco[4][1]+0.02,z],0.019,0.019,O2)
-      .b(0,1.08,0.13,0.2,0.24,0.07,"#3a3f45",0.03)
+    B.en("arcoE").ch(arco,0.013,D).l(arco[0],arco[8],0.004,0.004,N.rope).s(...arco[0],0.026,0.026,0.014,O).s(...arco[8],0.026,0.026,0.014,O)
+      .l(arco[4],[arco[4][0]-0.02,arco[4][1]+0.02,z],0.019,0.019,O2);
+    B.en("pack").b(0,1.08,0.13,0.2,0.24,0.07,"#3a3f45",0.03)
       .c([0.1,0.9,0.15],[0.16,1.24,0.17],0.036,0.04,N.leather).c([0.16,1.24,0.17],[0.172,1.31,0.174],0.006,0.006,N.wood)
       .c([0.145,1.24,0.17],[0.15,1.3,0.172],0.006,0.006,N.wood).s(0.172,1.315,0.174,0.012,0.016,0.012,O).s(0.15,1.305,0.172,0.012,0.016,0.012,N.white);
     // rollo de cuerda en la cadera
     B.en("kit").t(-0.2,0.76,0.01,0.062,0.02,N.rope,"x").t(-0.215,0.76,0.01,0.05,0.018,N.canvas,"x").s(-0.2,0.83,0.01,0.018,0.03,0.018,N.metal);
-    pistola(B);
   };
 
   VOC.ingeniero=B=>{
@@ -74,7 +73,6 @@
       .s(0.124,1.725,0.23,0.012,0.012,0.012,N.white).t(0.124,1.5,0.23,0.014,0.004,M,"y");
     // llave grande y linterna en la cadera
     B.en("kit").l([-0.205,0.84,0],[-0.205,0.62,0.01],0.011,0.011,N.metal).t(-0.205,0.6,0.01,0.022,0.009,N.metal,"x").b(-0.2,0.8,-0.05,0.04,0.08,0.04,N.leather,0.012);
-    pistola(B);
   };
 
   VOC.medica=B=>{
@@ -102,7 +100,6 @@
     // botiquín en la cadera
     B.en("kit").b(-0.2,0.76,0,0.07,0.13,0.15,P,0.02).b(-0.238,0.76,0,0.008,0.07,0.024,V1,0.003).b(-0.238,0.76,0,0.008,0.024,0.07,V1,0.003)
       .t(-0.2,0.83,0,0.03,0.006,N.leather2,"x");
-    pistola(B);
   };
 
   VOC.veterinario=B=>{
@@ -128,7 +125,6 @@
     // correa del perro enrollada y silbato en la cadera
     B.en("kit").t(-0.215,0.77,0,0.058,0.014,"#a3552f","x").t(-0.23,0.77,0,0.044,0.012,"#a3552f","x").s(-0.21,0.7,0.01,0.016,0.024,0.016,N.metal)
       .b(-0.2,0.8,0.08,0.04,0.07,0.04,N.canvas2,0.012);
-    pistola(B);
   };
 
   VOC.grafitera=B=>{
@@ -156,7 +152,6 @@
     B.en("kit").c([-0.2,0.72,-0.04],[-0.2,0.83,-0.04],0.026,0.026,S[2]).c([-0.2,0.83,-0.04],[-0.2,0.85,-0.04],0.012,0.012,N.white)
       .c([-0.205,0.72,0.02],[-0.205,0.83,0.02],0.026,0.026,S[3]).c([-0.205,0.83,0.02],[-0.205,0.85,0.02],0.012,0.012,N.white)
       .c([-0.2,0.72,0.08],[-0.2,0.83,0.08],0.026,0.026,M).c([-0.2,0.83,0.08],[-0.2,0.85,0.08],0.012,0.012,N.white);
-    pistola(B);
   };
 
   VOC.cantante=B=>{
@@ -188,7 +183,6 @@
     B.en("chest").ch([[0.12,1.2,0.12],[0.15,1.3,0.06],[0.13,1.42,0.03]],0.006,D2);     // cable a los audífonos
     // micrófono colgado en la cadera
     B.en("kit").c([-0.205,0.68,0],[-0.205,0.82,0],0.014,0.016,N.metal2).s(-0.205,0.845,0,0.03,0.034,0.03,N.metal).t(-0.205,0.82,0,0.018,0.005,F,"y");
-    pistola(B);
   };
 
   // perro del veterinario: pastor con arnés del color del vet y luz blanca de trabajo

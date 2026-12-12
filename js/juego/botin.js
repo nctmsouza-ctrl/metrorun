@@ -8,15 +8,16 @@ const LOOT_TABLES = {
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 28 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 30 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 14 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 4, w: 12 },
-    { id: "pistol",  name: "Pistola de servicio",kind: "weapon",   qty: 1, w: 5 },
+    { id: "b9", name: "Balas 9 mm", kind: "material", qty: 8, w: 12 },
+    { id: "pistol",  name: "Pistola 9 mm", kind: "weapon",   qty: 1, w: 5 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 4 }
   ],
   commercial: [
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 30 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 24 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 20 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 6, w: 16 },
+    { id: "flechas", name: "Flechas", kind: "material", qty: 3, w: 8 },
+    { id: "pintura", name: "Bolas de pintura", kind: "material", qty: 40, w: 8 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 12 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 7 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
@@ -25,7 +26,7 @@ const LOOT_TABLES = {
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 42 },
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 26 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 14 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 5, w: 12 },
+    { id: "dardos", name: "Dardos y CO2", kind: "material", qty: 3, w: 12 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 1, w: 10 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
   ],
@@ -34,22 +35,22 @@ const LOOT_TABLES = {
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 22 },
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 20 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 18 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 6, w: 14 },
-    { id: "pistol",  name: "Pistola de servicio",kind: "weapon",   qty: 1, w: 6 },
+    { id: "c12", name: "Cartuchos cal. 12", kind: "material", qty: 4, w: 14 },
+    { id: "pistol",  name: "Pistola 9 mm", kind: "weapon",   qty: 1, w: 6 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 6 }
   ],
   industrial: [
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 4, w: 34 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 22 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 8, w: 18 },
-    { id: "nailer",  name: "Clavadora de taller",kind: "weapon",   qty: 1, w: 9 },
+    { id: "clavos", name: "Clavos", kind: "material", qty: 30, w: 18 },
+    { id: "clavadora", name: "Clavadora a gas", kind: "weapon",   qty: 1, w: 9 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 9 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 8 }
   ],
   military: [
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 10, w: 26 },
+    { id: "b556", name: "Balas 5,56 mm", kind: "material", qty: 20, w: 26 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1,  w: 18 },
-    { id: "carbine", name: "Carabina de rescate",kind: "weapon",   qty: 1,  w: 12 },
+    { id: "fusil", name: "Fusil de asalto 5,56 mm", kind: "weapon",   qty: 1,  w: 12 },
     { id: "plates",  name: "Chaleco con placas", kind: "armor",    qty: 1,  w: 12 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1,  w: 10 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1,  w: 12 },
@@ -57,10 +58,11 @@ const LOOT_TABLES = {
   ],
   lab: [
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 3,  w: 28 },
-    { id: "cells",   name: "Celdas",             kind: "material", qty: 10, w: 26 },
+    { id: "b308", name: "Balas .308", kind: "material", qty: 5, w: 16 },
+    { id: "dardos", name: "Dardos y CO2", kind: "material", qty: 3, w: 10 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1,  w: 16 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1,  w: 14 },
-    { id: "coil",    name: "Carabina de bobina", kind: "weapon",   qty: 1,  w: 8 },
+    { id: "cerrojo", name: "Rifle de cerrojo .308 con mira", kind: "weapon",   qty: 1,  w: 8 },
     { id: "plates",  name: "Chaleco con placas", kind: "armor",    qty: 1,  w: 8 }
   ]
 };

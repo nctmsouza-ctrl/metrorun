@@ -4,24 +4,15 @@
 /* ================= Combate ================= */
 const enemies=[];
 const HAB=CONFIG.habilidades;
-const SK=[{n:"DARDO",k:"1",lvl:HAB.dardo.nivel,cost:HAB.dardo.energia,cd:HAB.dardo.recarga},
+const SK=[{n:"ARMA",k:"1",lvl:1,cost:0,cd:1}, // el arma que llevas en la mano (js/juego/armas.js)
 {n:"PULSO",k:"2",lvl:HAB.pulso.nivel,cost:HAB.pulso.energia,cd:HAB.pulso.recarga},{n:"PERRO",
 k:"3",lvl:HAB.perro.nivel,cost:HAB.perro.energia,cd:HAB.perro.recarga},{
   n:"VÍNCULO",k:"4",lvl:HAB.vinculo.nivel,prof:"vet",cost:HAB.vinculo.energia,cd:HAB.vinculo.recarga
 }];
 const skUnlocked=i=>prog.lvl>=SK[i].lvl&&(!SK[i].prof||prog.prof===SK[i].prof);
-// proyectiles propios y enemigos
-const shots=[],ebolts=[],_eb=[];
-const _shotGeo=new THREE.BoxGeometry(0.12,0.12,0.7),_shotMat=new THREE.MeshBasicMaterial({color:0x7fe9ff});
+// proyectiles enemigos (los propios están en armas.js)
+const ebolts=[],_eb=[];
 const _eboltGeo=new THREE.BoxGeometry(0.2,0.2,0.2),_eboltMat=new THREE.MeshBasicMaterial({color:0xff3050});
-for(let i=0;i<36;i++){
-  const m=new THREE.Mesh(_shotGeo,_shotMat);
-  m.visible=false;
-  scene.add(m);
-  const g=glow(0x22e8ff,1.4,1.4,0.9);
-  m.add(g);
-  shots.push({m,a:false,vx:0,vy:0,vz:0,life:0,dmg:0});
-}
 for(let i=0;i<20;i++){
   const m=new THREE.Mesh(_eboltGeo,_eboltMat);
   m.visible=false;
@@ -115,41 +106,6 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
     }
     if(a<best)best=a;}
   return best;}
-function aimDir(ox,oy,oz){
-  camera.getWorldDirection(_d);const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
-  const ax=cx+_d.x*3,az=cz+_d.z*3,bx=cx+_d.x*60,bz=cz+_d.z*60;
-  const T=rayHit(qBoxes(Math.min(ax,bx)-0.01,Math.max(ax,bx)+0.01,Math.min(az,bz)-0.01,Math.max(az,
-  bz)+0.01),cx,cy,cz,_d.x,_d.y,_d.z,3,60);
-  let tx=camera.position.x+_d.x*T-ox,ty=camera.position.y+_d.y*T-oy,tz=camera.position.z+_d.z*T-oz;
-  let l=Math.hypot(tx,ty,tz)||1;
-  tx/=l;
-  ty/=l;
-  tz/=l;
-  let best=null,ba=0.2;
-  for(const e of enemies){
-    const ex=e.x-ox,ey=e.y+e.h*0.5-oy,ez=e.z-oz,el=Math.hypot(ex,ey,ez);
-    if(el>42||el<1)continue;
-    const dot=(ex*tx+ey*ty+ez*tz)/el;
-    const ang=Math.acos(clamp(dot,-1,1));
-    if(ang<ba){ba=ang;
-    best=[ex/el,ey/el,ez/el];
-    }
-  }
-  return best||[tx,ty,tz];}
-function castDart(){
-  const s=shots.find(q=>!q.a);
-  if(!s)return false;
-  const weapon=(typeof backpack!=="undefined"&&backpack?.armed)?backpack.shot():null;
-  const ox=st.x,oy=st.y+1.35,oz=st.z,d=aimDir(ox,oy,oz);
-  const speed=weapon?.powered?52:42,offset=weapon?0.25:0.7;
-  s.a=true;s.life=1.3;s.dmg=(weapon?.damage||HAB.dardo.dano)*dmgMul();
-  s.vx=d[0]*speed;s.vy=d[1]*speed;s.vz=d[2]*speed;
-  s.m.position.set(ox+d[0]*offset,oy+d[1]*offset,oz+d[2]*offset);
-  s.m.lookAt(s.m.position.x+d[0],s.m.position.y+d[1],s.m.position.z+d[2]);s.m.visible=true;
-  s.m.material.color.setHex(weapon?.powered?0xffc76f:0x7fe9ff);
-  if(weapon)st.cd[0]=weapon.rate;
-  st.aimT=0.35;st.face=Math.atan2(-d[0],-d[2]);sfx("shoot");emitNoise(ox,oz,38,"shot");return true;
-}
 function castPulse(){
   novaT=0.32;
   nova.visible=true;
@@ -190,7 +146,7 @@ function castLink(){
   return true;
   }
 function trySkill(i){if(!skUnlocked(i)||st.cd[i]>0)return;const S=SK[i];if(st.en<S.cost){if(i>0)toast("SIN ENERGÍA","#ff8a1f");return;}
-  const ok=[castDart,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i!==0||!(typeof backpack!=="undefined"&&backpack?.armed))st.cd[i]=S.cd;}}
+  const ok=[disparar,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i)st.cd[i]=S.cd;}}
 function hurt(n,j=players[0]){const st=j.st;if(st.invuln>0||st.hp<=0)return;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
@@ -298,6 +254,7 @@ function moveEnemy(e,dt){
 function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0]){
   if(!e||e.hp<=0)return;
   const st=j.st;
+  if(e.pint>0)dmg*=CMB.pinturaDano; // marcado con pintura
   e.hp-=dmg;
   e.flash=0.11;
   e.prov=Math.max(e.prov,10);
@@ -340,6 +297,7 @@ function killEnemy(e){
   const base=(CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1);
   const xp=Math.max(2,Math.round(base*clamp(1+0.12*(e.lvl-prog.lvl),0.3,1.7)));
   prog.kills++;
+  sueltaMunicion(e);
   popup("+"+xp+" XP",e.x,e.y+e.h+0.8,e.z,"#22e8ff");
   addXP(xp);
   if(e.isBoss){
@@ -742,23 +700,7 @@ function updCombat(dt){updCorpses(dt);
     separateEnemies(dt);
     if(typeof ZA!=="undefined")ZA.update(dt);
   }
-  // proyectiles propios
-  for(const s of shots){if(!s.a)continue;
-  s.life-=dt;
-  const px=s.m.position.x+s.vx*dt,py=s.m.position.y+s.vy*dt,pz=s.m.position.z+s.vz*dt;
-    let dead=s.life<=0;
-    const steps=Math.max(1,Math.ceil(Math.hypot(s.vx,s.vy,s.vz)*dt/.45));
-    for(let step=1;!dead&&step<=steps;step++){
-      const alpha=step/steps,x=lerp(s.m.position.x,px,alpha),y=lerp(s.m.position.y,py,alpha),z=lerp(s.m.position.z,pz,alpha);
-      if(pointInBox(x,y,z,0)){dead=true;puff(x,y,z,6,0x7fe9ff,3,2);break;}
-      for(const e of enemies){
-        const ex=e.x-x,ez=e.z-z,ey0=e.y+(e.air||0);
-        const hit=ex*ex+ez*ez<(e.r+0.28)**2&&y>=ey0&&y<=ey0+e.h+0.15;
-        if(!hit)continue;
-        hitEnemy(e,s.dmg,s.vx,s.vz,5,0.2);puff(x,y,z,6,0x7fe9ff,3,2);dead=true;break;
-      }
-    }
-    s.m.position.set(px,py,pz);if(dead){s.a=false;s.m.visible=false;}}
+  updArmas(dt);
   // proyectiles enemigos (legados si algún poder los usa)
   for(const b of ebolts){if(!b.a)continue;
   b.life-=dt;

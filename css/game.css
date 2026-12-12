@@ -32,6 +32,15 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 .sk.lock .ic,.sk.lock .n,.sk.lock .k{opacity:.15}
 .sk.i0 .ic{background-image:url(../img/iconos/dardo.png)}
 .sk.i0.disparo .ic{background-image:url(../img/iconos/disparar.png)}
+/* arma en la mano (hud.js) y mira del rifle */
+#arma{position:absolute;right:1.4em;bottom:3.4em;width:17em;text-align:right;pointer-events:none;color:#e8e4da;white-space:nowrap}
+#arma .an{display:block;font-size:1em;color:#cfc9bb}
+#arma .ab{font-size:2.9em;font-weight:700;line-height:1}
+#arma .ar{font-size:1.3em;color:#b9b3a5;margin-left:.35em}
+#arma i{display:block;height:.28em;width:0;margin:.35em 0 0 auto;background:#e8dcc0}
+#arma.vacia .ab{color:#ff8d6b}
+#visor{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#111,#111) 50% 50%/1px 62% no-repeat,linear-gradient(#111,#111) 50% 50%/35% 1px no-repeat,radial-gradient(circle closest-side,transparent 0 78%,rgba(0,0,0,.85) 81%,#000 84%)}
+#visor[hidden]{display:none}
 .sk.i1 .ic{background-image:url(../img/iconos/pulso.png)}
 .sk.i2 .ic{background-image:url(../img/iconos/perro.png)}
 .sk.i3 .ic{background-image:url(../img/iconos/vinculo.png)}

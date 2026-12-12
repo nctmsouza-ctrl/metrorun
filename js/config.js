@@ -58,12 +58,52 @@ const CONFIG = {
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
 
-  /* ---- Habilidades (teclas 1 a 4) ---- */
+  /* ---- Habilidades (teclas 2 a 4; la 1 y el clic disparan el arma, ver "armas") ---- */
   habilidades: {
-    dardo:   { nivel: 1, energia: 0,  recarga: 0.26, dano: 12 },
     pulso:   { nivel: 2, energia: 25, recarga: 2.5,  dano: 30, radio: 6.8 },
     perro:   { nivel: 3, energia: 30, recarga: 5,    alcance: 28 },
     vinculo: { nivel: 8, energia: 20, recarga: 4 }  // solo profesión veterinario
+  },
+
+  /* ---- Armas (js/juego/armas.js) ----
+     ranura: principal · secundaria · cuerpo | mun: munición que gasta (ver "municion") | cap: balas por carga; mas1: cabe una más en la recámara
+     dano: por bala o perdigón | cad: s entre disparos | auto: dispara mientras se mantiene apretado
+     modo de recarga: cargador (todo de una vez) · uno (de a uno; se corta disparando) · solo (una sola bala, se recarga al tiro)
+     disp: abanico desde la cadera (radianes) | apunta: abanico con clic derecho
+     mov: cuánto empeora al moverse (0 nada · 0.1 mucho; los que piden estar quieto) | retro: patada de la cámara
+     vel: proyectil que vuela, en m/s (sin vel: bala instantánea) | caida: gravedad del proyectil | alcance: m
+     ruido: m hasta donde la oyen los enemigos | peso: kg | voc: vocaciones afines, parten con ella */
+  armas: {
+    tubo:      { nombre: "Tubo de fierro", corto: "TUBO", ranura: "cuerpo", dano: 20, cad: 0.55, alcance: 1.9, golpe: 0.17, empuje: 7, aturde: 0.35, ruido: 8, peso: 1.5 },
+    pistol:    { nombre: "Pistola 9 mm", corto: "PISTOLA", ranura: "secundaria", mun: "b9", cap: 15, mas1: true, modo: "cargador", recarga: 1.25, dano: 16, cad: 0.15, disp: 0.018, apunta: 0.004, mov: 0.008, retro: 0.012, alcance: 45, empuje: 4, ruido: 60, peso: 0.8 },
+    subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, dano: 10, cad: 0.08, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, retro: 0.007, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
+    arco:      { nombre: "Arco compuesto", corto: "ARCO", ranura: "principal", mun: "flechas", cap: 1, modo: "solo", recarga: 0.55, tensar: 0.6, dano: 58, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.07, retro: 0.004, vel: 58, caida: 9, alcance: 80, empuje: 6, ruido: 4, peso: 1.9, recupera: 0.7, voc: ["atleta"] },
+    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, perdigones: 8, dano: 9, cad: 0.85, disp: 0.06, apunta: 0.045, mov: 0.006, retro: 0.05, alcance: 24, empuje: 9, aturde: 0.4, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
+    clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, dano: 13, cad: 0.16, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, retro: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
+    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, dano: 18, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, retro: 0.014, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
+    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, retro: 0.005, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, voc: ["medica"] },
+    cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, dano: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, retro: 0.06, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, voc: ["veterinario"] },
+    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, retro: 0.008, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, voc: ["veterinario"] },
+    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, quieto: true, perdigones: 9, dano: 9, cad: 0.22, disp: 0.1, apunta: 0.075, mov: 0.004, retro: 0.065, alcance: 17, empuje: 11, aturde: 0.45, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
+    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, retro: 0.003, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, voc: ["grafitera", "cantante"] }
+  },
+  // inicio: con cuánta partes si tienes un arma que la usa · suelta: cuánta deja un enemigo · limite: cuánta cabe · peso: kg por unidad
+  municion: {
+    b9:      { nombre: "Balas 9 mm", inicio: 90, suelta: 12, limite: 180, peso: 0.012 },
+    c12:     { nombre: "Cartuchos cal. 12", inicio: 24, suelta: 4, limite: 48, peso: 0.045 },
+    b556:    { nombre: "Balas 5,56 mm", inicio: 90, suelta: 10, limite: 150, peso: 0.012 },
+    b308:    { nombre: "Balas .308", inicio: 20, suelta: 3, limite: 40, peso: 0.025 },
+    flechas: { nombre: "Flechas", inicio: 16, suelta: 2, limite: 24, peso: 0.03 },
+    clavos:  { nombre: "Clavos", inicio: 120, suelta: 16, limite: 240, peso: 0.006 },
+    dardos:  { nombre: "Dardos y CO2", inicio: 14, suelta: 2, limite: 24, peso: 0.03 },
+    pintura: { nombre: "Bolas de pintura", inicio: 200, suelta: 30, limite: 400, peso: 0.003 }
+  },
+  combate: {
+    cabeza: 2,          // multiplicador de daño en la cabeza
+    pinturaDano: 1.1,   // daño que recibe un enemigo marcado con pintura
+    sueltaProb: 0.45,   // probabilidad de que un enemigo deje munición (los jefes, siempre)
+    ayudaPunteria: 0.1, // radianes: disparando sin apuntar, cuánto ayuda a acertar al enemigo más cercano a la mira
+    derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },
 
   /* ---- Oleadas de zombis en Plaza de Maipú (campaña, estación 1) ---- */
