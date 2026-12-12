@@ -323,15 +323,15 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
 
 /* ===== Postura propia de cada vocación (solo dibujo: no toca la física ni la red) =====
    inc / incC: inclinación del tronco quieto / corriendo (negativo = hacia adelante) · cab: cabeza (negativo = gacha) · ancho: piernas abiertas ·
-   rod: rodillas flexionadas · bote: cuánto rebota al andar · cad: cuánto mece la cadera al andar · peso: cadera cargada a un lado en reposo ·
+   rod: rodillas flexionadas · bote: cuánto rebota al andar · cad: cuánto mece la cadera al andar · peso: cadera cargada a un lado en reposo (la otra pierna queda suelta) · mira: cabeza girada en reposo ·
    ritmo: vaivén en reposo [amplitud, velocidad]. Atleta inclinada y ligera, ingeniero pesado y ancho, cantante con balanceo. */
 const ACTITUD={
-  atleta:{inc:-0.05,incC:-0.11,cab:0.03,ancho:-0.01,rod:0.05,bote:1.3,cad:0.85,peso:0,ritmo:[0.45,5.6]},
-  ingeniero:{inc:0.03,incC:0.05,cab:-0.03,ancho:0.09,rod:0.03,bote:0.65,cad:1.5,peso:0,ritmo:[0.25,1.3]},
-  medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.012,ritmo:[0.2,1.7]},
-  veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,ritmo:[0.3,1.1]},
-  grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.028,ritmo:[0.35,2.2]},
-  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0,ritmo:[1,5.2]}
+  atleta:{inc:-0.05,incC:-0.11,cab:0.03,ancho:-0.01,rod:0.05,bote:1.3,cad:0.85,peso:0.02,mira:0.12,ritmo:[0.45,5.6]},
+  ingeniero:{inc:0.03,incC:0.05,cab:-0.03,ancho:0.09,rod:0.03,bote:0.65,cad:1.5,peso:-0.022,mira:-0.1,ritmo:[0.25,1.3]},
+  medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.022,mira:0.16,ritmo:[0.2,1.7]},
+  veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,mira:-0.1,ritmo:[0.3,1.1]},
+  grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.03,mira:0.2,ritmo:[0.35,2.2]},
+  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,5.2]}
 };
 function actitud(s,hv,K){
   const A=ACTITUD[K.voc];
@@ -345,7 +345,9 @@ function actitud(s,hv,K){
     const w=Math.sin(t*A.ritmo[1]),am=A.ritmo[0]*q,pe=A.peso*q;
     TJ.hipsX+=pe+0.02*am*w;TJ.hipsRZ+=pe*2.2+0.05*am*w;TJ.chRZ-=0.03*am*w;
     TJ.hdRX+=0.04*am*Math.sin(2*t*A.ritmo[1]);TJ.bob-=0.012*am*(0.5+0.5*Math.cos(2*t*A.ritmo[1]));
-    if(pe>0){TJ.knL+=pe*6;TJ.thLX+=pe*3;}else if(pe<0){TJ.knR-=pe*6;TJ.thRX-=pe*3;}
+    // contrapposto: hombros contrarios a la cadera, cabeza nivelada y algo girada, pierna libre adelantada y abierta
+    TJ.spRZ-=pe*1.2;TJ.chRZ-=pe*2.4;TJ.hdRZ+=pe*1.2;TJ.hdRY+=(A.mira||0)*q;TJ.chRY-=(A.mira||0)*0.3*q;
+    if(pe>0){TJ.knL+=pe*9;TJ.thLX+=pe*5;TJ.thLZ-=pe*2;TJ.anL+=pe*3;}else if(pe<0){TJ.knR-=pe*9;TJ.thRX-=pe*5;TJ.thRZ-=pe*2;TJ.anR-=pe*3;}
   }
 }
 
