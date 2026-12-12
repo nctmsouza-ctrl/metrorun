@@ -12,7 +12,7 @@
 #aire[data-nivel="2"] .bar{border-image-source:url(../img/hud/barraAmarilla.png)}
 #aire[data-nivel="2"] .bar i{background:linear-gradient(#ff5a6a,#b01830)}
 #ahogo{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,rgba(2,8,10,.85));backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(transparent 22%,#000 62%);mask-image:radial-gradient(transparent 22%,#000 62%)}
-#caido:not([hidden]){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:rgba(6,10,16,.78);font-size:1.15em}
+#caido:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:rgba(6,10,16,.78);font-size:1.15em}
 #caido h2{margin:0;color:#ff8a7a;font-size:1.5em;letter-spacing:.12em}
 #caido b{display:block;font-size:3.4em;line-height:1.2;color:#fff}
 #caido p{margin:0;color:#d5dde6}

@@ -136,7 +136,7 @@ function columnaLuz(color,radio,alto,op){
   return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,
     side:THREE.DoubleSide,depthWrite:false,fog:false}));
 }
-const BALIZA=columnaLuz(0x22e8ff,0.9,240,0.5),BALIZA_XZ=MAIPU_MAP.metroEntrance();
+const BALIZA=columnaLuz(0x22e8ff,0.9,240,0.3),BALIZA_XZ=MAIPU_MAP.metroEntrance();
 scene.add(BALIZA);
 // más allá del alcance de la cámara se dibuja más cerca y más chica, en la misma dirección: se ve igual desde todo Maipú
 function updBaliza(){
@@ -150,7 +150,7 @@ const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHIL
   m.scale.set(1,0.75,0.72);m.position.y=0.24;
   const nudo=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,0.16,10),tela);nudo.position.y=0.52;
   const luz=glow(0xff2a1a,2.2,2.2,0.9);luz.position.y=0.75;
-  BOLSA.add(m,nudo,luz,columnaLuz(0xff2a1a,0.16,14,0.8));
+  BOLSA.add(m,nudo,luz,columnaLuz(0xff2a1a,0.12,14,0.5));
   BOLSA.visible=false;scene.add(BOLSA);
 }
 function ponerBolsa(){
@@ -165,7 +165,8 @@ aireEl.id="aire";aireEl.className="t";aireEl.hidden=true;
 aireEl.innerHTML='<div class="dato"><b>AIRE</b><span></span></div><div class="bar"><i></i><u title="Aire que cuesta volver"></u></div><small></small>';
 caidoEl.id="caido";caidoEl.hidden=true;caidoEl.innerHTML="<h2></h2><b></b><p></p>";
 ahogoEl.id="ahogo";
-stage.append(ahogoEl,aireEl,caidoEl);
+canvas.after(ahogoEl); // debajo del HUD: solo se nubla el mundo
+stage.append(aireEl,caidoEl);
 const [aireTx,aireBar,aireMarca,aireNota]=["span","i","u","small"].map(q=>aireEl.querySelector(q));
 const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
 function hudAire(total,costo,enBase){

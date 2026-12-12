@@ -3,15 +3,15 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 9 KB, 169 líneas
-_grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
+## js/config.js — 13 KB, 239 líneas
+_aún sin usar:_
 `CONFIG:7`
 
-## js/juego/botin.js — 5 KB, 112 líneas
-`LOOT_TABLES:5` `LOOT_BY_KIND:68` `lootTableFor:92` `rollLoot:98`
+## js/juego/botin.js — 6 KB, 116 líneas
+`LOOT_TABLES:5` `LOOT_BY_KIND:72` `lootTableFor:96` `rollLoot:102`
 
-## js/backpack.js — 9 KB, 206 líneas
-`DEFAULT_ROLE:34` `add:48` `spend:54` `begin:60` `use:71` `craft:100` `row:111` `render:131` `open:155` `close:162` `shot:167` `exportState:181` `importState:185`
+## js/backpack.js — 9 KB, 210 líneas
+`DEFAULT_ROLE:35` `add:49` `spend:55` `begin:61` `use:72` `craft:104` `row:115` `render:135` `open:159` `close:166` `shot:171` `exportState:185` `importState:189`
 
 ## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -180,7 +180,7 @@ _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `updAudio:223`
 
-## js/juego/estado.js — 4 KB, 90 líneas
+## js/juego/estado.js — 4 KB, 91 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `saveProg:16` `CJ_:21` `crearJugador:51` `addPlayer:56` `removePlayer:62` `distJugadores:65` `overlaps:66` `toward:67` `respawnAt:72` `respawn:88`
 
@@ -195,21 +195,33 @@ _tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcula
 _proyectiles propios y enemigos_
 `HAB:6` `NOISES:40` `emitNoise:41` `updateNoises:45` `enemyCanSee:49` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `aimDir:118` `castDart:139` `castPulse:153` `castDog:167` `castLink:175` `trySkill:192` `hurt:194` `addXP:211` `CC_:222` `DG_:223` `THREAT:224` `threatDanger:225` `campAlert:228` `patrolEnemy:233` `updateCampGroups:244` `campTarget:251` `directorBudget:260` `spawnEnemy:273` `groundYAt:274` `eOverlap:281` `moveEnemy:288` `hitEnemy:298` `bloaterBurst:321` `killEnemy:327` `wander:353` `bossSummon:365` `triggerBossAttack:375` `separateEnemies:417` `updEnemy:435` `updLights:536` `ss:569` `mixField:570` `updZone:581` `lvSprite:594` `lvColor:614` `HBMAT:615` `tacticRole:617` `tacticalTarget:625` `spawnZombieAt:639` `spawnMob:678` `removeEnemy:695` `updCamps:696` `updCombat:726`
 
-## js/core/fisica.js — 12 KB, 314 líneas
+## js/juego/aire.js — 5 KB, 93 líneas
+_aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
+`AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
+
+## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `physics:25` `NUDGES:217`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
 
 ## js/core/red-comun.js — 6 KB, 89 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:73` `redAparicion:75` `redHuella:84`
 
-## js/core/camara.js — 22 KB, 372 líneas
+## js/core/camara.js — 23 KB, 375 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `setFP:128` `inInterior:137` `updCamera:142` `updUse:196` `SMK:212` `mkSmoke:213` `STM:223` `mkSteam:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:309`
+`dogPose:5` `animarCuerpo:36` `animate:78` `setFP:130` `inInterior:139` `updCamera:144` `updUse:198` `SMK:215` `mkSmoke:216` `STM:226` `mkSteam:227` `SPL:237` `mkSplash:238` `MST:252` `mkMist:253` `updFX:267` `updAmbient:312`
 
-## js/juego/hud.js — 18 KB, 488 líneas
+## js/juego/hud.js — 19 KB, 489 líneas
 _retrato pixelado_
 `ROL_RETRATO:25` `elegirVocacion:27` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:124` `MAPLBL:127` `bmScale:135` `bmX:136` `drawBigMap:137` `toggleBigMap:224` `enemyNear:289` `wT:299` `wS:300` `hud:302` `togglePanel:365` `syncAudioUI:381` `lockPtr:460` `startGame:461`
+
+## js/juego/ciclo-aire.js — 12 KB, 227 líneas
+_la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
+`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:31` `mochilaCantidad:32` `radio:35` `RADIO_NIVEL:44` `radioAire:46` `cicloSalir:59` `cicloLlegar:66` `caerEnCombate:77` `segundoAliento:86` `soltarBolsa:96` `recogerBolsa:108` `reaparecer:122` `columnaLuz:131` `BALIZA:139` `updBaliza:142` `BOLSA:147` `ponerBolsa:156` `hudAire:172` `updCiclo:195`
+
+## js/juego/ciclo-base.js — 5 KB, 98 líneas
+_pasa materiales y suministros al alijo; lo que no cabe se queda en la mochila. Devuelve los kilos guardados_
+`alijoDescargar:9` `alijoSacar:30` `alijoDibujar:47` `alijoAbrir:64` `alijoCerrar:71` `alijoInstalar:84`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
@@ -227,6 +239,6 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:113`
 
-## js/core/bucle.js — 5 KB, 113 líneas
+## js/core/bucle.js — 5 KB, 115 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:75`
+`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`
