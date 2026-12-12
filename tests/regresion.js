@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const path = require('path'), fs = require('fs');
-const PORT = 3107, URL = `http://127.0.0.1:${PORT}/`, ROOT = path.resolve(__dirname, '..');
+const PORT = Number(process.env.PUERTO_PRUEBAS) || 3107, URL = `http://127.0.0.1:${PORT}/`, ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -436,6 +436,99 @@ const PRUEBAS = {
       ok: !errs.length && r.sinViejos && r.temploHostil && r.totalCamps >= 25 && r.campsTemplo >= 5 && r.activos >= 15 && r.bossVisible,
       errores: errs
     }, r);
+  },
+  // aire: gasta más en el Templo que en la plaza, nada en PM-01; distancia, esfuerzo, altura, interior y peso; costo de volver y cambio de cartucho
+  async aire(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const quieto = { vx: 0, vz: 0, onGround: true, airJumps: 1, dashT: 0, sprinting: false }, trota = { ...quieto, vx: 6.5 };
+      const en = (x, z, s = trota, y = 0, base = false) => aireGasto(s, aireEntorno(x, y, z, base));
+      const plaza = en(200, -120), templo = en(-780, 20), r2 = n => +n.toFixed(3);
+      const casa = MAIPU_DATA.interiors.find(i => i.landmarkId !== 'templo-votivo' && i.kind !== 'temple'), nave = MAIPU_DATA.interiors.find(i => i.landmarkId === 'templo-votivo');
+      const dentro = i => aireEntorno((i.x0 + i.x1) / 2, 0.1, (i.z0 + i.z1) / 2);
+      const e = aireEntorno(0, 0, 25), g = s => aireGasto(s, e) / aireGasto(trota, e);
+      // un minuto de reloj en la plaza gasta 30 s de filtro trotando; en la base, nada
+      const a = nuevoAire(), eb = aireEntorno(44, -12, -52, true), ep = aireEntorno(44, 0, -100);
+      for (let i = 0; i < 600; i++) airePaso(a, trota, eb, 0.1, {});
+      const base = a.cartucho.seg; for (let i = 0; i < 600; i++) airePaso(a, trota, ep, 0.1, {});
+      // cambio: 2,5 s quieto; el usado vuelve a la mochila con lo que le quedaba
+      const c = nuevoAire(); c.cartucho.seg = 50; c.repuestos.push(nuevoCartucho('militar')); const ev = [];
+      for (let i = 0; i < 24; i++) ev.push(...airePaso(c, quieto, ep, 0.1, { mantiene: true })); const antes = ev.length;
+      for (let i = 0; i < 3; i++) ev.push(...airePaso(c, quieto, ep, 0.1, { mantiene: true }));
+      const lleno = { ...trota, peso: 1 };
+      // física: con la mochila llena se corre al 80 % y no hay doble salto
+      const j = addPlayer(), corre = peso => { Object.assign(j.st, { x: 24, y: 0.01, z: 12, vx: 0, vy: 0, vz: 0, peso }); let v = 0; for (let f = 0; f < 60; f++) { physics(1 / 60, { ix: 0, iz: 1 }, j); v = Math.max(v, Math.hypot(j.st.vx, j.st.vz)); } return v; };
+      const v0 = corre(0), v1 = corre(1), sinDoble = j.st.airJumps === 0; corre(0.5); const conDoble = j.st.airJumps === 1; removePlayer(j);
+      return {
+        plaza: r2(plaza), templo: r2(templo), enBase: en(44, -52, trota, -12, true), base, plaza60: r2(240 - a.cartucho.seg),
+        esfuerzo: [r2(g(quieto)), r2(g({ ...trota, sprinting: true })), r2(g(lleno))],
+        interior: !!casa && dentro(casa).interior, templo04: nave ? r2(aireGasto(trota, dentro(nave)) / aireGasto(trota, { ...dentro(nave), templo: false, interior: false })) : 'sin interior',
+        techo: r2(en(0, 25, trota, 9) / en(0, 25)), costo: r2(aireVolver({ medio: 1 }, 100)), nivel: [aireNivel(100, 50), aireNivel(70, 50), aireNivel(40, 50)].join(''),
+        cambio: antes === 0 && ev[0] === 'cambio' && c.cartucho.tipo === 'militar' && c.repuestos.length === 1 && c.repuestos[0].seg < 50,
+        frena: r2(v1 / v0), sinDoble, conDoble
+      };
+    });
+    await p.close();
+    return Object.assign({
+      ok: !errs.length && r.templo > r.plaza * 2.5 && r.enBase === 0 && r.base === 240 && r.plaza60 === 30 && r.esfuerzo.join() === '0.8,1.25,1.2' && r.interior
+        && (r.templo04 === 0.4 || r.templo04 === 'sin interior') && r.techo === 0.85 && r.costo === 24 && r.nivel === '012' && r.cambio && Math.abs(r.frena - 0.8) < 0.02 && r.sinDoble && r.conDoble, errores: errs
+    }, r);
+  },
+  // desmayo: sin aire → ahogo con tos → desmayado 60 s → muerte con bolsa → reaparece en PM-01 → recoge la bolsa; caído en combate y segundo aliento
+  async desmayo(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => {
+      const raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; // el tiempo lo avanza la prueba
+      const s = __cv.st, B = __cv.backpack, corre = seg => { for (let t = 0; t < seg; t += 0.1) updCiclo(0.1); };
+      Object.assign(s, { x: 24, y: 0, z: 30, vx: 0, vy: 0, vz: 0, onGround: true, invuln: 999 }); updCiclo(0.01);
+      B.add('pistol'); B.use('pistol'); B.add('scrap', 10);
+      ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
+      const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
+      corre(10.2); const desmayo = ciclo.aire.desmayo > 55 && s.inmovil;
+      const x = s.x; for (let f = 0; f < 30; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: true }); const quieto = Math.abs(s.x - x) < 0.01 && Math.abs(s.z - 30) < 0.01;
+      openBackpack(); const sinMochila = document.getElementById('backpack').hidden;
+      corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - 30) < 0.1;
+      const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
+      corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === 240;
+      escenas.go('superficie', { instant: true }); updCiclo(0.1);
+      Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
+      const recogida = !ciclo.bolsa && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));
+      // vida 0: caído 40 s, los enemigos lo dejan; se levanta una sola vez con 30 % de vida gastando un botiquín
+      s.invuln = 0; s.hp = 1; hurt(50); updCiclo(0.1); const caido = ciclo.aire.caido > 39 && s.hp === 0 && escenas.current === 'superficie';
+      keys.KeyR = true; corre(8.3); keys.KeyR = false;
+      const aliento = !s.inmovil && Math.abs(s.hp - hpMax() * 0.3) < 0.01 && B.quantity('medkit') === 1;
+      s.invuln = 0; s.hp = 1; hurt(50); keys.KeyR = true; corre(9); keys.KeyR = false; const unaVez = ciclo.aire.caido > 0;
+      window.requestAnimationFrame = raf; requestAnimationFrame(frame);
+      return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, reaparece, punto, recogida, caido, aliento, unaVez };
+    });
+    await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'caido.png') });
+    await p.close();
+    return Object.assign({ ok: !errs.length && Object.values(r).every(Boolean), errores: errs }, r);
+  },
+  // alijo: descargar pasa materiales y suministros (no el arma), paga XP una sola vez, respeta los 60 kg, se guarda y deja sacar; bono por volver con aire
+  async alijo(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => {
+      const B = __cv.backpack, s = __cv.st, total = () => xpTotal();
+      updCiclo(0.01); B.add('pistol'); B.use('pistol'); B.add('cartucho', 2); updCiclo(0.01); ciclo.aire.repuestos[0].seg = 100;
+      addXP(20); const x0 = total(); escenas.enterBase(true); updCiclo(0.01); const bono = total() - x0 === 3;
+      const A = escenas.getInteractables().find(u => /ALIJO/.test(u.txt)); Object.assign(s, { x: A.x, y: A.y, z: A.z }); updUse();
+      const punto = useCur === A, kg = B.weight() - 1.4, x1 = total(); doUse();
+      const descarga = ['medkit', 'energy', 'scrap', 'circuit', 'cartucho'].every(id => B.quantity(id) === 0 && ciclo.alijo.stock[id] > 0) && B.quantity('pistol') === 1 && B.armed;
+      const xp = total() - x1 === Math.round(kg * 4), guardado = GS.load().ciclo.alijo.stock.scrap === 4 && GS.load().bag.stock.length === 1;
+      const usado = alijoSacar('cartucho', 1) === 1 && ciclo.aire.repuestos.length === 1 && ciclo.aire.repuestos[0].seg === 100;
+      alijoSacar('scrap', 4); const x2 = total(); alijoDescargar(); const sinTruco = total() === x2;
+      ciclo.alijo.stock.scrap = 190; B.add('scrap', 10); alijoDescargar(); const tope = alijoPeso() <= 60.001 && B.quantity('scrap') > 0;
+      return { bono, punto, descarga, xp, guardado, usado, sinTruco, tope };
+    });
+    await p.keyboard.press('KeyQ'); await p.waitForTimeout(200);
+    const abre = await p.evaluate(() => !document.getElementById('alijo').hidden && paused); await p.screenshot({ path: path.join(OUT, 'alijo.png') });
+    await p.keyboard.press('KeyI'); await p.keyboard.press('KeyQ'); await p.waitForTimeout(200);
+    const cierra = await p.evaluate(() => document.getElementById('alijo').hidden && !paused && document.getElementById('backpack').hidden);
+    await p.screenshot({ path: path.join(OUT, 'alijo-lugar.png') }); await p.close();
+    return Object.assign({ ok: !errs.length && abre && cierra && Object.values(r).every(Boolean), abre, cierra, errores: errs }, r);
   },
   // audio, controles seguros (R no teletransporta, Esc cierra panel), bajada suave y resorte de cámara
   async audioYControles(b) {

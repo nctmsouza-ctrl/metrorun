@@ -1,0 +1,225 @@
+/* Cyber-Vet · js/juego/ciclo-aire.js — la salida a la superficie: barra de aire, radio, baliza, desmayo y mochila perdida (Fase C.2 y C.4).
+   Las cuentas están en aire.js; aquí se juntan con la mochila, el HUD, el sonido y la partida guardada.
+   Solo corre jugando solo: en red lo llevará el servidor (ROADMAP, "Etapas de red").
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const ciclo={
+  on:false,fuera:null,         // fuera: true en la superficie, false en PM-01, null recién empezada la partida
+  aire:nuevoAire(),bolsa:null,
+  alijo:{stock:{},cart:[],sacado:0},  // sacado: kilos retirados que ya dieron XP (volver a guardarlos no paga de nuevo)
+  salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
+  aviso:0,nivel:0,calla:0,tGuardar:10
+};
+const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire)});
+function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
+// la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
+function cicloEmpezar(continuar){
+  const d=GS.load()?.ciclo||{};
+  Object.assign(ciclo,{on:!enRed,fuera:null,bolsa:d.bolsa||null,alijo:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
+  if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;}
+  st.peso=0;st.regen=1;st.inmovil=false;
+  ponerBolsa();
+}
+function cicloGuardar(){
+  if(!ciclo.on)return;
+  saveSession();
+  const {aire,bolsa,alijo,salida}=ciclo;
+  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida}});
+  ciclo.tGuardar=10;
+}
+// deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
+function mochilaPoner(stock){backpack.importState({...backpack.exportState(),stock:stock.filter(([,q])=>q>0)});}
+function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
+
+/* ---- radio ---- */
+function radio(texto,voz,col="#7ae8ff"){
+  toast(texto,col);
+  if(!AIRE_.radioVoz||isAudioMuted()||!window.speechSynthesis)return;
+  try{
+    const u=new SpeechSynthesisUtterance(voz||texto.toLowerCase());
+    u.lang="es-CL";u.volume=getAudioVol();u.rate=1.05;
+    speechSynthesis.cancel();speechSynthesis.speak(u);
+  }catch(e){}
+}
+const RADIO_NIVEL=[null,["ESTÁS EN EL LÍMITE · VUELVE","Estás en el límite. Vuelve ya.","#ffb347"],
+["YA NO ALCANZAS A VOLVER SIN REPUESTO","Ya no alcanzas a volver sin un repuesto.","#ff5060"]];
+function radioAire(dt,total,costo){
+  const frac=total/ciclo.salida.ref,aviso=AIRE_.avisos.filter(f=>frac<=f).length,nivel=aireNivel(total,costo);
+  ciclo.calla-=dt;
+  if(nivel>ciclo.nivel&&ciclo.calla<=0){radio(...RADIO_NIVEL[nivel]);ciclo.calla=12;}
+  else if(aviso>ciclo.aviso){
+    const p=Math.round(AIRE_.avisos[aviso-1]*100);
+    radio("AIRE AL "+p+" %","Te queda "+p+" por ciento de aire.",p>25?"#7ae8ff":"#ffb347");
+  }
+  ciclo.aviso=aviso;
+  if(ciclo.calla<=0||nivel<ciclo.nivel)ciclo.nivel=nivel; // en silencio no se da por avisado
+}
+
+/* ---- salir y volver ---- */
+function cicloSalir(){
+  const a=ciclo.aire,lleno=AIRE_.cartuchos.basico;
+  if(aireTotal(a)<lleno)a.cartucho=nuevoCartucho(); // nadie sale con menos aire que un básico lleno
+  a.aliento=false;a.medio=0;
+  ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;
+  cicloGuardar();
+}
+function cicloLlegar(){
+  const s=ciclo.salida,B=CONFIG.base.bonoRegreso,kg=Math.max(0,backpack.weight()-s.peso);
+  const bono=aireTotal(ciclo.aire)/s.ref>=B.aireMinimo?Math.round(Math.max(0,xpTotal()-s.xp)*B.xp):0;
+  if(bono)addXP(bono);
+  toast("DE VUELTA EN PM-01 · "+kilos(kg)+" TRAÍDOS"+(bono?" · +"+bono+" XP POR VOLVER CON AIRE":""),"#83ffd7");
+  cicloGuardar();
+}
+const kilos=k=>k.toFixed(1).replace(".",",")+" KG";
+
+/* ---- caer, levantarse y morir ---- */
+// vida 0: la llama respawn() (estado.js). true = queda caído en vez de reaparecer al tiro
+function caerEnCombate(){
+  const a=ciclo.aire;
+  if(!ciclo.on||!ciclo.fuera||aireTirado(a)&&!a.desmayo)return false;
+  a.caido=Math.min(a.desmayo||Infinity,CAIDA_.caidoCombate);
+  a.desmayo=a.ahogo=a.cambio=a.levantar=0;
+  radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
+  return true;
+}
+const puedeLevantarse=()=>players.length===1&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.length>0||backpack.quantity("medkit")>0);
+function segundoAliento(){
+  const a=ciclo.aire,sinAire=a.cartucho.seg<=0,botiquin=backpack.quantity("medkit");
+  a.repuestos.sort((x,y)=>y.seg-x.seg);
+  if(sinAire&&a.repuestos.length)a.cartucho=a.repuestos.shift();
+  else if(botiquin){mochilaCantidad("medkit",botiquin-1);if(sinAire)a.cartucho.seg=CAIDA_.aireCompartido;}
+  else a.repuestos.pop();
+  mochilaCantidad("cartucho",a.repuestos.length);
+  st.hp=hpMax()*CAIDA_.vidaAlRevivir;st.invuln=2;
+  radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
+}
+function soltarBolsa(){
+  const d=backpack.exportState(),puesto=[],suelto=[];
+  for(const [id,q] of d.stock){
+    const p=id===d.equippedWeapon||id===d.equippedArmor?1:0;
+    if(p)puesto.push([id,1]);
+    if(q>p)suelto.push([id,q-p]);
+  }
+  ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos}:null; // una sola: la anterior se pierde
+  ciclo.aire.repuestos=[];
+  mochilaPoner(puesto);
+  ponerBolsa();
+}
+function recogerBolsa(){
+  const b=ciclo.bolsa,queda=[];
+  if(!b)return;
+  for(const [id,q] of b.stock){
+    if(!backpack.items[id])continue; // objeto que ya no existe en esta versión
+    const n=backpack.add(id,q);
+    if(id==="cartucho")ciclo.aire.repuestos.push(...b.cart.splice(0,n));
+    if(n<q)queda.push([id,q-n]);
+  }
+  if(queda.length)b.stock=queda;else ciclo.bolsa=null;
+  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA",queda.length?"#ffb347":"#83ffd7");
+  ponerBolsa();
+  cicloGuardar();
+}
+function reaparecer(){
+  ciclo.aire=nuevoAire();
+  ciclo.fuera=false; // así no cuenta como un regreso con botín
+  st.hp=hpMax();st.en=enMax();
+  escenas.go("metro-pm01",{zone:"base",instant:true});
+  toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347");
+}
+
+/* ---- lo que se ve en el mundo: baliza de PM-01 y bolsa perdida ---- */
+function columnaLuz(color,radio,alto,op){
+  const g=new THREE.CylinderGeometry(radio*0.6,radio,alto,14,6,true),p=g.attributes.position,c=new Float32Array(p.count*3),col=new THREE.Color(color);
+  g.translate(0,alto/2,0);
+  for(let i=0;i<p.count;i++){const k=Math.pow(1-p.getY(i)/alto,1.4);c[i*3]=col.r*k;c[i*3+1]=col.g*k;c[i*3+2]=col.b*k;}
+  g.setAttribute("color",new THREE.BufferAttribute(c,3));
+  return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,
+    side:THREE.DoubleSide,depthWrite:false,fog:false}));
+}
+const BALIZA=columnaLuz(0x22e8ff,0.9,240,0.5),BALIZA_XZ=MAIPU_MAP.metroEntrance();
+scene.add(BALIZA);
+// más allá del alcance de la cámara se dibuja más cerca y más chica, en la misma dirección: se ve igual desde todo Maipú
+function updBaliza(){
+  const c=camera.position,dx=BALIZA_XZ.x-c.x,dz=BALIZA_XZ.z-c.z,d=Math.hypot(dx,dz),k=Math.min(1,CONFIG.mundo.distanciaMaxCamara*0.8/Math.max(d,1)),w=Math.max(1,d/110)*k;
+  BALIZA.position.set(c.x+dx*k,c.y+(2.7-c.y)*k,c.z+dz*k);
+  BALIZA.scale.set(w,k,w);
+}
+const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",sinRed:true,fn:recogerBolsa};
+{
+  const tela=new THREE.MeshStandardMaterial({color:0x4a3a2c,roughness:0.95}),m=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),tela);
+  m.scale.set(1,0.75,0.72);m.position.y=0.24;
+  const nudo=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.16,0.16,10),tela);nudo.position.y=0.52;
+  const luz=glow(0xff2a1a,2.2,2.2,0.9);luz.position.y=0.75;
+  BOLSA.add(m,nudo,luz,columnaLuz(0xff2a1a,0.16,14,0.8));
+  BOLSA.visible=false;scene.add(BOLSA);
+}
+function ponerBolsa(){
+  const b=ciclo.on&&ciclo.bolsa,i=USE.indexOf(bolsaUso);
+  if(b){BOLSA.position.set(b.x,b.y,b.z);Object.assign(bolsaUso,{x:b.x,y:b.y,z:b.z});if(i<0)USE.push(bolsaUso);}
+  else if(i>=0)USE.splice(i,1);
+}
+
+/* ---- HUD ---- */
+const aireEl=document.createElement("div"),caidoEl=document.createElement("div"),ahogoEl=document.createElement("div");
+aireEl.id="aire";aireEl.className="t";aireEl.hidden=true;
+aireEl.innerHTML='<div class="dato"><b>AIRE</b><span></span></div><div class="bar"><i></i><u title="Aire que cuesta volver"></u></div><small></small>';
+caidoEl.id="caido";caidoEl.hidden=true;caidoEl.innerHTML="<h2></h2><b></b><p></p>";
+ahogoEl.id="ahogo";
+stage.append(ahogoEl,aireEl,caidoEl);
+const [aireTx,aireBar,aireMarca,aireNota]=["span","i","u","small"].map(q=>aireEl.querySelector(q));
+const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
+function hudAire(total,costo,enBase){
+  const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.length,tirado=aireTirado(a);
+  aireEl.hidden=tirado;
+  const nivel=enBase?0:aireNivel(total,costo),t=a.medio>0?Math.ceil(total/a.medio):0;
+  if(aireEl._nivel!==nivel){aireEl._nivel=nivel;aireEl.dataset.nivel=nivel;}
+  wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+(n?" · +"+n+(n>1?" CARTUCHOS":" CARTUCHO"):""));
+  wS(aireBar,"width",pct(total/ref*100));
+  wS(aireMarca,"left",pct(costo/ref*100));
+  wS(aireMarca,"display",enBase?"none":"block");
+  wT(aireNota,a.cambio>0?"CAMBIANDO CARTUCHO · "+Math.ceil(a.cambio/AIRE_.tiempoCambio*100)+" %":
+    a.ahogo>0?(n?"¡MANTÉN R, SIN MOVERTE, PARA CAMBIAR!":"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s"):"");
+  wS(ahogoEl,"opacity",tirado?1:a.ahogo>0?(1-0.6*a.ahogo/AIRE_.ahogo.duracion).toFixed(2):0);
+  wS(ahogoEl,"display",tirado||a.ahogo>0?"block":"none"); // oculto no cuesta nada
+  caidoEl.hidden=!tirado;
+  if(!tirado)return;
+  wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
+  wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
+  wT(caidoTx,a.muerto>0?"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
+    a.levantar>0?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
+    puedeLevantarse()?"Mantén R para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
+}
+
+/* ---- un cuadro (lo llama el bucle) ---- */
+function updCiclo(dt){
+  if(escenas.current==="superficie"){
+    updBaliza();
+    BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
+  }
+  if(!started||paused||!ciclo.on)return;
+  const enBase=escenas.current!=="superficie";
+  if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
+  else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}
+  const R=ciclo.aire.repuestos,q=backpack.quantity("cartucho");
+  while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
+  while(R.length>q)R.pop();
+  st.peso=backpack.weight()/backpack.maxWeight();
+  const e=aireEntorno(st.x,st.y,st.z,enBase);
+  for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys.KeyR,puedeLevantarse:puedeLevantarse()})){
+    if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
+    else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
+    else if(k==="desmayo"){radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}
+    else if(k==="cambio"){mochilaCantidad("cartucho",ciclo.aire.repuestos.length);sfx("interact");toast("CARTUCHO CAMBIADO","#83ffd7");cicloGuardar();}
+    else if(k==="aliento"){segundoAliento();cicloGuardar();}
+    else if(k==="muerte"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");cicloGuardar();}
+    else if(k==="reaparece"){reaparecer();cicloGuardar();}
+  }
+  const a=ciclo.aire,tirado=aireTirado(a);
+  st.inmovil=tirado;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;
+  if(a.caido>0||a.muerto>0)st.hp=0; // así los enemigos lo dejan
+  const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
+  ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
+  if(ciclo.fuera&&!tirado&&!a.ahogo)radioAire(dt,total,costo);
+  hudAire(total,costo,!ciclo.fuera);
+  if((ciclo.tGuardar-=dt)<=0)cicloGuardar();
+}

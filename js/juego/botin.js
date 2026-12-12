@@ -22,6 +22,7 @@ const LOOT_TABLES = {
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
   ],
   medical: [
+    { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 14 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 42 },
     { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 26 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 14 },
@@ -39,6 +40,7 @@ const LOOT_TABLES = {
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 6 }
   ],
   industrial: [
+    { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 9 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 4, w: 34 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 22 },
     { id: "cells",   name: "Celdas",             kind: "material", qty: 8, w: 18 },
@@ -47,6 +49,7 @@ const LOOT_TABLES = {
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 8 }
   ],
   military: [
+    { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 12 },
     { id: "cells",   name: "Celdas",             kind: "material", qty: 10, w: 26 },
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1,  w: 18 },
     { id: "carbine", name: "Carabina de rescate",kind: "weapon",   qty: 1,  w: 12 },
@@ -56,6 +59,7 @@ const LOOT_TABLES = {
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 3,  w: 10 }
   ],
   lab: [
+    { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 12 },
     { id: "circuit", name: "Circuitos",          kind: "material", qty: 3,  w: 28 },
     { id: "cells",   name: "Celdas",             kind: "material", qty: 10, w: 26 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1,  w: 16 },

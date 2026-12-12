@@ -23,7 +23,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     cells: { name: "Celdas", kind: "material", limit: 72, w: 0.05, text: "Munición de las armas especiales" },
     scrap: { name: "Chatarra", kind: "material", limit: 45, w: 0.3, text: "Material de fabricación" },
     circuit: { name: "Circuitos", kind: "material", limit: 22, w: 0.2, text: "Material de fabricación" },
-    kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "Añade +4 de daño a tu equipo de disparo" }
+    kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "Añade +4 de daño a tu equipo de disparo" },
+    cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén R, quieto, para cambiarlo" }
   };
   const recipes = [
     { id: "nailer", cost: { scrap: 4, circuit: 1 } },
@@ -91,6 +92,9 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     } else if (id === "kit") {
       calibration += 4;
       spend(id, 1);
+    } else if (id === "cartucho") {
+      toast("CIERRA LA MOCHILA Y MANTÉN R, SIN MOVERTE");
+      return false;
     } else return false;
     toast((item.kind === "weapon" || item.kind === "armor" ? "EQUIPADO · " : "USADO · ") + item.name);
     if (!view.panel.hidden) render();

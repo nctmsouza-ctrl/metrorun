@@ -1,0 +1,28 @@
+/* Ciclo de aire y base: barra de aire, ahogo, caída y alijo (js/juego/ciclo-aire.js y ciclo-base.js) */
+#aire:not([hidden]){position:absolute;left:50%;bottom:7.2em;transform:translateX(-50%);width:24em;pointer-events:none;text-align:center}
+#aire .dato{display:flex;justify-content:space-between;font-size:1em;letter-spacing:.1em;margin-bottom:.2em;color:#bff8ff}
+#aire .bar{margin:0;height:1.25em}
+#aire .bar i{background:linear-gradient(#7af0ff,#1b9fc0)}
+#aire .bar u{position:absolute;top:-.45em;bottom:-.45em;width:.22em;margin-left:-.11em;background:#fff;box-shadow:0 0 .4em #000}
+#aire small{display:block;min-height:1.3em;margin-top:.3em;font-size:1em;letter-spacing:.06em;color:#ffe14a}
+#aire[data-nivel="1"] .dato{color:#ffcf5a}
+#aire[data-nivel="1"] .bar{border-image-source:url(../img/hud/barraAmarilla.png)}
+#aire[data-nivel="1"] .bar i{background:linear-gradient(#ffd05a,#d98a10)}
+#aire[data-nivel="2"] .dato{color:#ff8a7a}
+#aire[data-nivel="2"] .bar{border-image-source:url(../img/hud/barraAmarilla.png)}
+#aire[data-nivel="2"] .bar i{background:linear-gradient(#ff5a6a,#b01830)}
+#ahogo{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,rgba(2,8,10,.85));backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(transparent 22%,#000 62%);mask-image:radial-gradient(transparent 22%,#000 62%)}
+#caido:not([hidden]){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:rgba(6,10,16,.78);font-size:1.15em}
+#caido h2{margin:0;color:#ff8a7a;font-size:1.5em;letter-spacing:.12em}
+#caido b{display:block;font-size:3.4em;line-height:1.2;color:#fff}
+#caido p{margin:0;color:#d5dde6}
+#alijo:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#090e1cbb;font-size:1.2em}
+#alijo section{width:min(76%,790px);max-height:85%;overflow:auto;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;padding:.4em 1em}
+#alijo header{display:flex;align-items:center;justify-content:space-between;gap:1em}
+#alijo h2{margin:0;color:#9aebd9;font-size:1.25em}
+#alijo ul{padding:0;list-style:none}
+#alijo li{display:flex;align-items:center;gap:.8em;padding:.6em .1em;border-bottom:1px solid #35455b}
+#alijo li span{flex:1}
+#alijo button{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
+#alijo button:hover{background-color:rgba(20,60,80,.85)}
+#alijo button:focus-visible{outline:2px solid #ffe198;outline-offset:2px}

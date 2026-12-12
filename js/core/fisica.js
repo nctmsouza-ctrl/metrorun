@@ -10,7 +10,7 @@ function jumpKind(s,wx,wz,wm,sp0){
   const ad=Math.abs(d),side=d>0?-1:1;
   if(ad<0.6)return {t:(s.sprinting&&sp0>P.runSpeed*1.1)?1:0,side:0};
   if(ad<1.25)return {t:2,side};if(ad<1.95)return {t:3,side};return {t:4,side:0};}
-function redirect(s,wx,wz,wm,keep){const sp1=Math.max(Math.hypot(s.vx,s.vz)*keep,P.runSpeed*0.85);s.vx=wx/wm*sp1;s.vz=wz/wm*sp1;}
+function redirect(s,wx,wz,wm,keep){const sp1=Math.max(Math.hypot(s.vx,s.vz)*keep,P.runSpeed*0.85*efectoPeso(s.peso).vel);s.vx=wx/wm*sp1;s.vz=wz/wm*sp1;}
 function land(imp,j=players[0]){
   const st=j.st;
   if(imp>4){
@@ -21,19 +21,24 @@ function land(imp,j=players[0]){
     sfx("land",{imp,indoor:typeof inInt!=="undefined"&&inInt});
   }
 }
+// Del ciclo de aire solo lee tres datos del estado (los calcula otro, aquí o en el servidor; sin ellos todo es normal):
+// s.peso carga de la mochila 0 a 1 · s.regen multiplica la recuperación de stamina · s.inmovil desmayado, caído o muerto
+const INP_NADA={ix:0,iz:0};
 // j: jugador de la lista players[] (por defecto el de este PC). Solo usa su estado, su cámara y su vista.
 function physics(dt,inp,j=players[0]){
   const s=j.st,cam=j.cam,FP=j.fp;s.wallTouch=false;if(inp.reset)respawn(j);
+  if(s.inmovil)inp=INP_NADA;
+  const carga=efectoPeso(s.peso),trote=P.runSpeed*carga.vel;
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   let wx=rx*inp.ix+fx*inp.iz,wz=rz*inp.ix+fz*inp.iz;let wm=Math.hypot(wx,wz);if(wm>1){wx/=wm;wz/=wm;wm=1;}
-  if(s.onGround){s.coyote=P.coyote;s.airJumps=1;s.dashes=1;}else s.coyote-=dt;
+  if(s.onGround){s.coyote=P.coyote;s.airJumps=carga.doble?1:0;s.dashes=1;}else s.coyote-=dt;
   s.buffer=inp.jumpPressed?P.buffer:s.buffer-dt;s.dashCd-=dt;s.wallT-=dt;s.dashT-=dt;s.slideT-=dt;
   if(inp.slidePressed&&s.onGround&&sp0>4&&!s.sliding){
     s.sliding=true;
     s.slideT=1.0;
-    const sp=Math.min(sp0*P.slideBoost,P.runSpeed*1.8),k=sp/sp0;
+    const sp=Math.min(sp0*P.slideBoost,trote*1.8),k=sp/sp0;
     s.vx*=k;
     s.vz*=k;
     puff(s.x,s.y+0.05,s.z,8,0x8f7ad8,2.5,1.2);
@@ -41,19 +46,19 @@ function physics(dt,inp,j=players[0]){
   }
   if(s.sliding&&(!inp.slideHeld||!s.onGround||Math.hypot(s.vx,s.vz)<2.5||s.slideT<=0))s.sliding=false;
   // stamina y sprint continuo (mantener Shift)
-  const spr=inp.sprintHeld&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>P.runSpeed*0.9);s.sprinting=spr;
-  if(spr){s.sta-=P.staDrain*dt;
+  const spr=inp.sprintHeld&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
+  if(spr){s.sta-=P.staDrain*carga.sta*dt;
   s.staDelay=0.6;
   }else{
     s.staDelay-=dt;
-    if(s.staDelay<=0)s.sta=Math.min(100,s.sta+P.staRegen*(s.onGround?1:0.4)*dt);
+    if(s.staDelay<=0)s.sta=Math.min(100,s.sta+P.staRegen*(s.onGround?1:0.4)*(s.regen??1)*dt);
   }
   if(s.sta<=0){s.sta=0;s.exh=true;}if(s.exh&&s.sta>=25)s.exh=false;
   const dashing=s.dashT>0;
   let didJump=false;
   if(s.buffer>0&&!dashing){
     if(s.onGround||s.coyote>0){const K=jumpKind(s,wx,wz,wm,sp0);s.jt=K.t;s.jside=K.side;s.jlock=K.t>=3;s.vy=jumpVelocity;
-      if(K.t===1){s.vy*=0.92;const k2=Math.min(1.06,P.sprintSpeed*1.15/Math.max(sp0,1));s.vx*=k2;s.vz*=k2;}
+      if(K.t===1){s.vy*=0.92;const k2=Math.min(1.06,P.sprintSpeed*carga.vel*1.15/Math.max(sp0,1));s.vx*=k2;s.vz*=k2;}
       else if(K.t>=2){
         redirect(s,wx,wz,wm,K.t===4?0.7:0.88);
         if(K.t===4){
@@ -76,7 +81,7 @@ function physics(dt,inp,j=players[0]){
       puff(s.x,s.y+0.05,s.z,5,0x8f7ad8,2,1);
       }
     else if(s.wallT>0){
-      const k=P.runSpeed*1.4;
+      const k=trote*1.4;
       s.vx=s.wallNx*k+wx*2;
       s.vz=s.wallNz*k+wz*2;
       s.vy=jumpVelocity*0.95;
@@ -85,7 +90,7 @@ function physics(dt,inp,j=players[0]){
       s.jlock=false;
       s.buffer=0;
       s.rising=true;
-      s.airJumps=1;
+      s.airJumps=carga.doble?1:0;
       s.dashes=Math.max(s.dashes,1);
       s.face=Math.atan2(-s.wallNx,-s.wallNz);
       s.sq=1.2;
@@ -120,7 +125,7 @@ function physics(dt,inp,j=players[0]){
     if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0x8f7ad8,1,1);
   }
   else if(s.onGround){
-    const top=s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed,tgt=wm*top;
+    const top=(s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,tgt=wm*top;
     let hd=Math.atan2(-wx,-wz),h=Math.atan2(-s.vx,-s.vz),dA=hd-h;while(dA>Math.PI)dA-=6.283;while(dA<-Math.PI)dA+=6.283;
     s.skidT-=dt;s.cutA=0;s.plantT=(s.plantT||0)-dt;s.cutCool=(s.cutCool||0)-dt;
     if(!FP&&wm>0.3&&sp>4.5&&Math.abs(dA)>0.85&&Math.abs(dA)<=2.1&&s.cutCool<=0&&s.skidT<=0){
@@ -167,14 +172,14 @@ function physics(dt,inp,j=players[0]){
       ns=ns<tgt?Math.min(tgt,ns+P.accel*lerp(0.6,1,clamp(sp/6.5,0,1))*((s.plantT<=0&&s.plantT>-0.2)?1.6:1)*dt):Math.max(tgt,
       ns-(sp>top*1.02?20:P.friction)*dt);
       s.vx=-Math.sin(nh)*ns;s.vz=-Math.cos(nh)*ns;
-      if(s.sprinting&&Math.abs(dA)<0.35&&sp>P.runSpeed)s.mom=Math.min(1,s.mom+dt/1.6);
+      if(s.sprinting&&Math.abs(dA)<0.35&&sp>trote)s.mom=Math.min(1,s.mom+dt/1.6);
       else s.mom=Math.max(0,s.mom-dt*(0.2+Math.abs(dt2)/Math.max(dt,0.001)*0.35));
       }
   }
-  else{if(sp<=P.runSpeed*1.02){const t=toward(s.vx,s.vz,wx*P.runSpeed,wz*P.runSpeed,P.airAccel*dt);s.vx=t[0];s.vz=t[1];}
+  else{if(sp<=trote*1.02){const t=toward(s.vx,s.vz,wx*trote,wz*trote,P.airAccel*dt);s.vx=t[0];s.vz=t[1];}
     else{
       const nx=s.vx+wx*P.airAccel*0.6*dt,nz=s.vz+wz*P.airAccel*0.6*dt;
-      const nl=Math.hypot(nx,nz)||1,keep=Math.max(P.runSpeed,sp-2.5*dt);
+      const nl=Math.hypot(nx,nz)||1,keep=Math.max(trote,sp-2.5*dt);
       s.vx=nx/nl*keep;
       s.vz=nz/nl*keep;
     }

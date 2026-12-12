@@ -78,6 +78,8 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
   animarCuerpo(s,CUERPO,dt,inp,IP,true);
+  player.rotation.x=s.inmovil?-1.5:0; // desmayado, caído o muerto: tendido en el suelo
+  if(s.inmovil)player.position.y+=0.16;
   if(FP||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
   if(charge&&!paused){const e=charge.e;
@@ -202,6 +204,7 @@ for(const u of targets){
   best=u;
   }
 }
+if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)hintEl.textContent="E · "+best.txt;

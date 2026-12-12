@@ -49,6 +49,76 @@ const CONFIG = {
     semilla: 0   // azar de enemigos, daño y botín: 0 = partida distinta cada vez; otro número = siempre la misma secuencia
   },
 
+  /* ---- Aire y contaminación de la superficie (Fase C.2; reglas en js/juego/aire.js) ----
+     El gasto por zona (filterDrain) está en js/mundo/maipu-datos.js */
+  aire: {
+    cartuchos: { basico: 240, reforzado: 330, militar: 420 }, // segundos a gasto 1,0 (solo se saquean)
+    tiempoCambio: 2.5,        // s quieto, manteniendo R, para cambiar el propio cartucho
+    radioLimpio: 150,         // m alrededor de la escotilla sin gasto por distancia
+    distanciaPor100m: 0.08,   // +8 % de gasto por cada 100 m fuera del radio limpio
+    distanciaTope: 1.4,
+    esfuerzo: { quieto: 0.8, trote: 1.0, sprint: 1.25, dash: 1, dobleSalto: 0.5 }, // dash y doble salto: s fijos
+    altura: { techoDesde: 8, techo: 0.85, calle: -0.3, bajoCalle: 1.3 }, // metros y multiplicadores
+    interior: 0.6,
+    templo: 0.4,              // refugio dañado: reduce, no elimina
+    ahogo: { duracion: 10, radioTos: 12, cadaTos: 2, estamina: 0.5 }, // filtro en 0 antes del desmayo
+    velocidadRetorno: 6.5,    // m/s con que se calcula el costo de volver (trote)
+    factorRuta: 1.3,          // las calles no son línea recta
+    margenRetorno: 1.2,       // margen del costo de volver
+    promedio: 20,             // s: qué tan lento cambia el gasto medio con que se calcula la vuelta
+    ambar: 1.5,               // barra ámbar si aire < costo de volver × 1,5
+    avisos: [0.5, 0.25, 0.1], // la radio avisa en estas fracciones del aire con que saliste
+    radioVoz: true,           // la radio habla con la voz del navegador (false = solo texto)
+    // aún sin usar:
+    tiempoCambioMedico: 1,    // s para que el médico cambie el de otro
+    tormenta: { exterior: 2.5, interior: 0.8, aviso: 60 },
+    interferencia: 300        // m sin baliza ni repetidora: el minimapa falla
+  },
+
+  /* ---- Peso de la mochila (frena movilidad y gasta aire) ---- */
+  peso: {
+    libre: 0.5,               // fracción de carga sin efecto
+    velocidadMin: 0.8,        // velocidad con la mochila llena
+    estaminaMax: 1.3,         // gasto de estamina con la mochila llena
+    aireMax: 0.2,             // +20 % de gasto de aire con la mochila llena
+    sinDobleSalto: 0.9,       // desde 90 % de carga no hay doble salto
+    libreAtleta: 0.65         // aún sin usar: el atleta siente el peso más tarde
+  },
+
+  /* ---- Desmayo, caída, muerte y mochila perdida (Fase C.4) ---- */
+  caida: {
+    desmayo: 60,              // s desmayado sin aire antes de morir
+    caidoCombate: 40,         // s caído con vida 0 antes de morir
+    vidaAlRevivir: 0.3,
+    aireCompartido: 60,       // s de aire que recibe quien se levanta sin cartucho
+    reaparecer: 30,           // s tras morir
+    bolsaVisible: 80,         // m
+    segundoAliento: 8,        // s manteniendo R, una vez por salida (jugando solo)
+    // aún sin usar:
+    desmayoClinica3: 75, arrastre: 1.5, revivir: 4, revivirMedico: 2, revivirClinica2: 3,
+    perroTraeBolsa: { alcance: 150, fraccion: 0.5 }
+  },
+
+  /* ---- Base PM-01: regreso y alijo (Fase C.3; js/juego/ciclo-base.js) ---- */
+  base: {
+    xpPorKilo: 4,             // XP por kilo descargado en el alijo
+    bonoRegreso: { aireMinimo: 0.2, xp: 0.15 }, // volver con 20 % de aire o más: +15 % de la XP de la salida
+    alijo: [60, 120, 240],    // kg por nivel del almacén (por ahora siempre nivel 1)
+    // aún sin usar (mejoras de la base):
+    costoNivel: [
+      { chatarra: 10, circuitos: 2,  propio: 6 },
+      { chatarra: 20, circuitos: 6,  propio: 12, segundo: 6 },
+      { chatarra: 30, circuitos: 12, propio: 20, segundo: 12 }
+    ],
+    botinPorJugadores:    [1.0, 1.2, 1.4, 1.6, 1.8, 2.0], // índice = jugadores − 1
+    costoPorJugadores:    [0.5, 0.7, 0.85, 1.0, 1.15, 1.3],
+    enemigosPorJugadores: [0.6, 0.8, 0.9, 1.0, 1.15, 1.3],
+    nivelRefugio: [0, 6, 13],
+    repetidora: { chatarra: 6, circuitos: 3, celdas: 10, max: 3 },
+    descuentoConstructor: 0.2,
+    encargosPorDia: 3
+  },
+
   /* ---- Partida en red (el servidor es npm start; ver sim/partidas.js y js/core/red-comun.js) ---- */
   red: {
     envios: 30,        // veces por segundo que el servidor manda el estado (la física va siempre a 60)

@@ -462,6 +462,7 @@ function startGame(resume=false){
   initAudio();
   vistaPrevia.apagar();
   $("start").style.display="none";started=true;lockPtr();
+  cicloEmpezar(resume);
   if(typeof backpack!=="undefined"&&backpack){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
     if(sv&&sv.bag){

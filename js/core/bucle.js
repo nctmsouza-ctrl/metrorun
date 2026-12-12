@@ -21,7 +21,7 @@ function saveSession(){
   });
 }
 function openBackpack(atBench=false){
-  if(!started||paused||BM.on||!$("invita").hidden)return;
+  if(st.inmovil||!started||paused||BM.on||!$("invita").hidden)return;
   paused=true;
   mouseL=false;
   for(const key in keys)keys[key]=false;
@@ -44,7 +44,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyI"||(e.code==="Escape"&&!backpackView.panel.hidden)){
     e.preventDefault();
     if(backpackView.panel.hidden)openBackpack();else closeBackpack();
-  }else if(e.code==="KeyH"&&!paused){
+  }else if(e.code==="KeyH"&&!paused&&!st.inmovil){
     if(backpack.use("medkit"))saveSession();
   }
 });
@@ -61,6 +61,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
+alijoInstalar();
 window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,
@@ -100,9 +101,10 @@ function frame(now){
       n++;
     }
     if(n===6)acc=0;
-    if(!panel.classList.contains("on")){if(inp.s1)trySkill(0);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
+    if(!st.inmovil&&!panel.classList.contains("on")){if(inp.s1)trySkill(0);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
+  updCiclo(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
