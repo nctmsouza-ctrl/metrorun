@@ -34,7 +34,12 @@ const FXT = (function () {
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
     llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
-    if (!c[0]) return;
+    if (!c[0] || AR.id === "recortada") return; // la de dos cañones guarda los cartuchos hasta que se abre
+    const tarda = VAINA_TARDA[AR.id]; if (tarda) { espera = { a, id: AR.id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
+    vaina(c, bx, by, bz, d);
+  }
+  let espera = null; const _vd = new THREE.Vector3();
+  function vaina(c, bx, by, bz, d) {
     // la vaina sale por la derecha del arma, un poco atrás de la boca
     const h = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / h, rz = d[0] / h, L = Math.min(0.55, (ARMAS3D.INFO[AR.id]?.boca || 0.4) * 0.75), i0 = iv++ % NV, v = vainas[i0];
     v.on = true; v.t = 1.6; v.k = c[0]; v.p[0] = bx - d[0] * L + rx * 0.03; v.p[1] = by - d[1] * L + 0.02; v.p[2] = bz - d[2] * L + rz * 0.03;
@@ -49,6 +54,7 @@ const FXT = (function () {
     if (!pocas || Math.random() < 0.3) humo(x, y + 0.05, z, [0, 0, 0], 0.6);
   }
   function upd(dt) {
+    if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z]); } }
     if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; }
     for (const h of humos) if (h.t > 0) {
       h.t -= dt; const f = 1 - h.t / h.d, s = h.s;

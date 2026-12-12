@@ -109,7 +109,7 @@ function soltarLanzable(a){
   const m=miraLanzable(a);
   encarar(Math.atan2(-m.d[0],-m.d[2]),0.3);
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),dist:m.dist});
-  b.gastar(AR.id);AR.tiros++;AR.vuelve=0.45;
+  b.gastar(AR.id);AR.tiros++;AR.vuelve=0.45;retroLanza();
 }
 // curva que va a seguir y dónde cae
 let curvaEl=null,curvaAro=null;

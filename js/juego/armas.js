@@ -7,7 +7,7 @@
 const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["principal","secundaria","cuerpo"];
 // cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: arco tensado 0 a 1
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
-const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,patada:0,subida:0,disp:0,tiros:0};
+const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0};
 const vocMia=()=>prog.voc||"veterinario";
 const vocDe=a=>a.voc||a.afin||[];
 const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
@@ -121,7 +121,8 @@ function dispersion(a){
   const mov=clamp(Math.hypot(st.vx,st.vz)/P.runSpeed,0,1.4),aire=!st.onGround;
   let k=lerp(a.disp||0,a.apunta||0,AR.ap)+(a.mov||0)*mov;
   if(aire&&!(vocMia()==="atleta"&&esAfin(a)))k+=0.02+(a.mov||0)*0.6;
-  return k+Math.min(0.03,AR.subida*0.25);
+  if(st.sliding)k+=RCFG.abre.deslizar+(a.mov||0)*0.5; // al deslizarse: casi nada en las que se disparan bien corriendo
+  return k+retroAbre(); // más lo que abre disparar seguido (retroceso.js)
 }
 function desviar(d,k){
   const a=simRnd()*6.283,r=k*Math.sqrt(simRnd()),u=Math.cos(a)*r,v=Math.sin(a)*r;
@@ -255,12 +256,6 @@ function updVuelo(dt){
 }
 
 /* ---- disparar ---- */
-function patear(a){
-  const k=a===ARMAS.fusil&&esAfin(a)?0.55:1; // la Médica controla mejor la ráfaga
-  AR.patada=1;AR.subida=Math.min(0.16,AR.subida+a.retro*k);
-  cam.pitch=clamp(cam.pitch-a.retro*k,PMIN(),PMAX());cam.yaw+=(Math.random()-0.5)*a.retro*k*0.7;
-  if(a.retro>0.03)st.shake=Math.max(st.shake,a.retro*1.6);
-}
 // gira el cuerpo hacia donde se dispara y lo deja así t segundos. En red viaja como parte del comando, para que el servidor haga lo mismo
 function encarar(yaw,t){
   if(enRed){ZR.mira=Math.max(ZR.mira,t||0.1);return;}
@@ -272,7 +267,7 @@ function golpear(a){
   AR.cd=AR.golpeT=a.cad*(esAfin(a)&&a.cadAfin||1);AR.golpe=a.golpe;AR.derriba=AR.sprint<0.45;
   camera.getWorldDirection(_d);
   if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
-  sfxArma(AR.id,"tiro");
+  sfxArma(AR.id,"tiro");retroGolpe(a);
   return true;
 }
 // golpe de cualquier arma cuerpo a cuerpo. area: en vez de lo que hay al frente, todo lo que está alrededor de donde cae
@@ -287,8 +282,8 @@ function tubazo(j,id,a,dir,op){
     hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
-  if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n)sfxArma(id,"pega",1,0.6);st.shake=Math.max(st.shake,0.18);}
-  if(n){sfxArma(id,"pega");st.shake=Math.max(st.shake,0.12);}
+  if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
+  if(n){sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO)retroPega(a);}
   emitNoise(st.x,st.z,a.ruido,"golpe");
   return n;
 }
@@ -348,7 +343,7 @@ function disparar(fuerza=1){
   const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
   encarar(Math.atan2(-m.d[0],-m.d[2]),0.45);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
-  patear(a);sfxArma(AR.id,"tiro",fuerza);
+  retroTiro(AR.id,a,fuerza);sfxArma(AR.id,"tiro",fuerza);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
   return true;
 }
@@ -383,8 +378,7 @@ function armasEntrada(inp){
 function updArmas(dt){
   const a=armaInfo();
   AR.cd-=dt;AR.pide-=dt;AR.sprint=st.sprinting?0:AR.sprint+dt;
-  AR.patada=Math.max(0,AR.patada-dt*7);
-  if(AR.subida>0){const b=AR.subida*Math.min(1,6*dt);AR.subida-=b;cam.pitch=clamp(cam.pitch+b*0.75,PMIN(),PMAX());if(AR.subida<1e-4)AR.subida=0;}
+  retroAnda(dt); // la mira sube, vuelve y el arma se asienta (retroceso.js)
   if(AR.autoRec>0){AR.autoRec-=dt;if(AR.autoRec<=0&&armaCargada()<=0&&!AR.rec)recargar();}
   updRecarga(dt);
   if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")dispararArma(players[0],AR.id,[-Math.sin(st.face),0,-Math.cos(st.face)],{mul:danoArma(),derriba:AR.derriba});}
@@ -404,7 +398,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined")FXT.upd(dt); // llamarada, vainas, humo y chispas (js/juego/efectos-tiro.js)
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.tens=AR.tens;C.patada=AR.patada;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();
+  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();updPiezas();
 }
 // munición que deja un enemigo al morir: de un calibre que uses, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
 function sueltaMunicion(e){

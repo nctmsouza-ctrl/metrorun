@@ -557,6 +557,69 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);
   },
+  // retroceso: cada arma patea lo que le toca por cartucho y peso, la mira vuelve a su sitio sin pelear con la mano, el tiro se abre y se cierra,
+  // y todo da lo mismo a 30, 60, 120, 144 y 240 cuadros por segundo. Nada de esto viaja al servidor
+  async retroceso(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 300));
+      const mal = [], si = (n, v) => { if (!v) mal.push(n); }, B = backpack, azar0 = Math.random, g = x => x * 180 / Math.PI, r2 = x => +x.toFixed(3);
+      started = true; paused = false; for (const c of CAMPS) { c.active = false; c.slots = []; } for (const e of enemies.slice()) removeEnemy(e);
+      const usa = (id, voc) => { prog.voc = voc || 'atleta'; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99); } empunar(id, true);
+        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, tensando: false, tens: 0, mira: false, golpeT: 0 });
+        Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, onGround: true, sliding: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); cam.pitch = 0; cam.yaw = 1; retroLimpia(); };
+      const tiro = id => { Math.random = () => 0.5; retroTiro(id, ARMAS[id]); Math.random = azar0; }; // el azar, quieto solo durante el disparo
+      // un solo disparo: lo más que sube la mira, lo más que retrocede el arma y dónde termina
+      const uno = (id, hz = 60, voc, seg = 3) => { usa(id, voc); const d = { sube: 0, atras: 0, alza: 0, cuando: 0, curva: [] }; tiro(id);
+        for (let i = 1; i <= seg * hz; i++) { retroAnda(1 / hz); const s = -cam.pitch; if (s > d.sube) { d.sube = s; d.cuando = i / hz; } d.atras = Math.max(d.atras, Math.abs(RT.z.x)); d.alza = Math.max(d.alza, Math.abs(RT.rx.x));
+          if (i % (hz / (hz === 144 ? 24 : 30)) === 0) d.curva.push([cam.pitch, cam.yaw, RT.z.x, RT.rx.x, RT.cuerpo.x]); }
+        d.fin = Math.abs(cam.pitch) + Math.abs(cam.yaw - 1); return d; };
+      const tabla = {};
+      for (const id of Object.keys(RDATO)) { const d = uno(id); tabla[id] = [r2(RDATO[id].E), r2(g(d.sube)), r2(d.atras * 100), r2(g(d.alza))]; si('patea ' + id, d.sube > 0 && d.atras > 0); si('vuelve ' + id, d.fin < 1e-3); si('no salta ' + id, d.cuando >= 0.03); }
+      const armasTiro = Object.keys(ARMAS).filter(id => ARMAS[id].mun); si('todas tienen dato', armasTiro.every(id => RDATO[id]));
+      const orden = ['marcadora', 'carabina', 'clavadora', 'subfusil', 'pistol', 'fusil', 'revolver', 'cerrojo', 'bombeo', 'recortada'];
+      for (let i = 1; i < orden.length; i++) si(orden[i - 1] + ' < ' + orden[i], tabla[orden[i - 1]][1] < tabla[orden[i]][1]);
+      si('dardos casi nada', tabla.dardosLarga[1] < 0.1 && tabla.dardosCorta[1] < 0.1);
+      // mismos movimientos a cualquier velocidad de dibujo
+      let hz = 0; for (const id of ['pistol', 'fusil', 'cerrojo', 'recortada', 'arco']) { const A = uno(id, 240).curva, C = uno(id, 30).curva, D = uno(id, 60).curva, E = uno(id, 120).curva;
+        for (const X of [C, D, E]) X.forEach((v, i) => v.forEach((q, k) => { hz = Math.max(hz, Math.abs(q - A[i][k])); }));
+        const F = uno(id, 144), G = uno(id, 60); si('144 Hz ' + id, Math.abs(F.sube - G.sube) < 0.02 * G.sube + 1e-4 && F.fin < 1e-3); }
+      si('igual a todo Hz', hz < 1.5e-3);
+      // ráfaga: se acumula, la Médica la aguanta mejor, y todo vuelve
+      const rafaga = (id, voc, n = 20) => { usa(id, voc); let m = 0; for (let k = 0; k < n; k++) { tiro(id); for (let i = 0; i < Math.round(ARMAS[id].cad * 60); i++) { retroAnda(1 / 60); m = Math.max(m, -cam.pitch); } } const flor = retroAbre(), w = Math.abs(RT.lado); for (let i = 0; i < 240; i++) retroAnda(1 / 60); return { m, flor, lado: w, fin: Math.abs(cam.pitch) + Math.abs(cam.yaw - 1), cierra: retroAbre() }; };
+      const fA = rafaga('fusil', 'atleta'), fM = rafaga('fusil', 'medica'), sA = rafaga('subfusil', 'atleta');
+      si('ráfaga sube', g(fA.m) > 5 * tabla.fusil[1]); si('médica', fM.m < 0.65 * fA.m); si('subfusil bajo fusil', sA.m < fA.m); si('ráfaga vuelve', fA.fin < 1e-3 && fM.fin < 1e-3 && sA.fin < 1e-3);
+      si('se abre y se cierra', fA.flor > 0.011 && fA.flor <= CONFIG.retroceso.abre.tope + 1e-9 && fA.cierra < 1e-4 * 3);
+      // la mano del jugador: si corrige todo, la mira no se mueve después; si corrige la mitad, vuelve justo la otra mitad y termina donde apuntaba; si sube a propósito, se queda donde la dejó
+      const mano = frac => { usa('cerrojo'); tiro('cerrojo'); for (let i = 0; i < 6; i++) retroAnda(1 / 60); const s = RT.sube + RT.faltaP, q = frac < 0 ? 0.2 : 0; for (let i = 0; i < 5; i++) { cam.pitch += s * Math.max(0, frac) / 5 - q / 5; retroAnda(1 / 60); } const trasMano = cam.pitch; let max = trasMano; for (let i = 0; i < 240; i++) { retroAnda(1 / 60); max = Math.max(max, cam.pitch); } return { trasMano, fin: cam.pitch, max }; };
+      const todo = mano(1), mitad = mano(0.5), arriba = mano(-1);
+      si('corrige todo', todo.max < 0.004); si('corrige mitad', Math.abs(mitad.fin) < 0.004); si('mira a propósito', Math.abs(arriba.fin + 0.2) < 1e-3);
+      // cien tiros seguidos con pausas: nada de deriva; y mirando al cielo no empuja la vista hacia abajo
+      usa('pistol'); for (let k = 0; k < 100; k++) { tiro('pistol'); for (let i = 0; i < 9; i++) retroAnda(1 / 60); } for (let i = 0; i < 300; i++) retroAnda(1 / 60); const deriva = Math.abs(cam.pitch) + Math.abs(cam.yaw - 1); si('sin deriva', deriva < 1e-3);
+      usa('recortada'); cam.pitch = PMIN(); tiro('recortada'); for (let i = 0; i < 240; i++) retroAnda(1 / 60); si('tope arriba', Math.abs(cam.pitch - PMIN()) < 1e-3);
+      // dispersión: apuntar cierra; caminar, saltar y deslizarse abren; afinidades
+      const abre = (id, o, voc) => { usa(id, voc); Object.assign(st, o); AR.ap = o.ap || 0; const k = dispersion(ARMAS[id]); st.vx = 0; st.onGround = true; st.sliding = false; return k; };
+      for (const id of ['pistol', 'fusil', 'cerrojo', 'subfusil', 'ballesta']) { const q = abre(id, {}); si('apuntar ' + id, abre(id, { ap: 1 }) < q); si('moverse ' + id, abre(id, { vx: 8 }) > q); si('deslizarse ' + id, abre(id, { vx: 8, sliding: true }) > abre(id, { vx: 8 })); si('saltar ' + id, abre(id, { onGround: false }, id === 'subfusil' ? 'medica' : 'atleta') > q); }
+      si('atleta en el aire', Math.abs(abre('subfusil', { onGround: false }, 'atleta') - abre('subfusil', {}, 'atleta')) < 1e-9);
+      const pena = id => abre(id, { vx: 8 }, 'medica') - abre(id, {}, 'medica'); si('corriendo bien', Math.max(pena('pistol'), pena('subfusil'), pena('bombeo'), pena('recortada')) < pena('fusil') && pena('fusil') < pena('cerrojo'));
+      // la respiración no mueve la mira de verdad, y con mira telescópica se nota más
+      usa('cerrojo'); AR.ap = 1; AR.mira = false; let sinM = 0, conM = 0; for (let i = 0; i < 900; i++) { retroAnda(1 / 60); sinM = Math.max(sinM, Math.abs(retroRespira()[0])); } AR.mira = true; for (let i = 0; i < 900; i++) { retroAnda(1 / 60); conM = Math.max(conM, Math.abs(retroRespira()[0])); } si('respira', conM > 1.5 * sinM && sinM > 0 && cam.pitch === 0 && cam.yaw === 1); AR.mira = false;
+      // perillas en cero: nada se mueve
+      const C0 = { ...CONFIG.retroceso }; Object.assign(CONFIG.retroceso, { camara: 0, modelo: 0, dispersion: 0 }); const cero = uno('recortada'); si('perillas en cero', cero.sube === 0 && cero.atras === 0 && retroAbre() === 0); Object.assign(CONFIG.retroceso, C0);
+      // piezas: la corredera, el guardamano, la manija, el tambor y las palancas se separan del modelo y vuelven a su lugar; las manos siguen firmes
+      const piezas = {}; for (const id of Object.keys(PIEZAS)) { usa(id, 'medica'); setFP(true); for (let i = 0; i < 20; i++) { animate(1 / 60, { ix: 0, iz: 0 }); updArmas(1 / 60); updCamera(1 / 60, { cx: 0, cy: 0 }); }
+        const q = fpArma.g.userData.piezas || {}, pos = () => Object.values(q).map(m => [m.position.x, m.position.y, m.position.z]), p0 = pos(), mueve = Object.keys(q).map(() => 0); AR.cd = 0; disparar(); let palma = 0;
+        for (let i = 0; i < 110; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); pos().forEach((v, k) => { mueve[k] = Math.max(mueve[k], Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2])); }); const E = fpBrazos.K; palma = Math.max(palma, E ? E.ikErr : 0); if (![fpArma.g.position.x, fpArma.g.rotation.x, camera.position.x, camera.quaternion.w].every(Number.isFinite)) mal.push('número ' + id); }
+        const fin = pos(); piezas[id] = Object.keys(q).map((k, i) => k + ' ' + (mueve[i] * 100).toFixed(1)).join(', ') + ' · palma ' + (palma * 100).toFixed(1);
+        si('piezas ' + id, Object.keys(q).length >= PIEZAS[id].length && mueve.every(v => v > 0.005)); si('piezas vuelven ' + id, id === 'revolver' || fin.every((v, k) => Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2]) < 1e-3)); setFP(false); }
+      // red: el tiro viaja igual que antes, sin datos nuevos
+      const red0 = JSON.stringify([RED_VERSION, RED_FIS, RED_VER]); si('nada en la red', !/flor|sube|racha/.test(red0));
+      return { mal, tabla, hz: +hz.toExponential(1), rafagaGrados: [g(fA.m), g(fM.m), g(sA.m)].map(r2), piezas };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);
+  },
   // las trece de la segunda tanda: lo propio de cada una, los lanzables de principio a fin (con las teclas), los armarios y lo que sueltan los enemigos
   async armasNuevas(b) {
     const { p, errs } = await abrir(b);

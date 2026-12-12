@@ -73,7 +73,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp,K);poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
+  poseCharacter(s,hv,dt,inp,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -123,7 +123,7 @@ function animate(dt,inp){
 }
 let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45:-0.3,PMAX=()=>FP?1.45:1.25;
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
-const fpArma={g:null,id:"",sway:0};
+const fpArma={g:null,id:""};
 function updFpArma(dt,hv){
   const ver=FP&&!AR.mira;
   if(fpArma.id!==AR.id+prog.voc){
@@ -132,17 +132,17 @@ function updFpArma(dt,hv){
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
   g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);return;}
-  fpArma.sway+=dt*(4+hv*0.9);
-  const a=AR.ap,k=AR.patada,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0,b=Math.min(hv,9)*0.0016*(1-a),cd=clamp(AR.cd,0,0.3)/0.3;
-  g.position.set(lerp(F[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(F[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.015,F[2]+0.05*k-0.04*a);
-  g.rotation.set(0.06*k+r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
+  const a=AR.ap,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0;
+  g.position.set(lerp(F[0],I.mira?I.mira[0]:0,a),lerp(F[1],I.mira?I.mira[1]:-0.125,a)-r*0.015,F[2]-0.04*a);
+  g.rotation.set(r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
     const u=avanceGolpe(),s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
     g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;
   }
+  retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,AR.tens,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,AR.golpeT,a);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,AR.golpeT,a));manoCerrojo(g);
 }
 scene.add(camera);
 function setFP(v){
@@ -216,7 +216,7 @@ function updCamera(dt,inp){
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
   const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
-  updFpArma(dt,hv);
+  retroCamara();updFpArma(dt,hv);
 }
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;

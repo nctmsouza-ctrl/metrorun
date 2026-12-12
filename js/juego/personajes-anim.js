@@ -362,7 +362,7 @@ function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(!I||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
-  K.apuntaT=s.aimT>0&&I.tipo!=="golpe"&&!r?1:0;
+  K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;
   if(K.golpeK>0&&I.tipo==="golpe"){ // golpe: levanta, cruza y vuelve
     const u=K.golpeK,up=u<0.3?u/0.3:0,ba=u>=0.3?Math.min(1,(u-0.3)/0.3):0;

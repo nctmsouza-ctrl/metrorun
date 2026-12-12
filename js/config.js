@@ -149,38 +149,68 @@ const CONFIG = {
      dano: por bala o perdigón | cad: s entre disparos | auto: dispara mientras se mantiene apretado
      modo de recarga: cargador (todo de una vez) · uno (de a uno; se corta disparando) · solo (una sola bala, se recarga al tiro)
      disp: abanico desde la cadera (radianes) | apunta: abanico con clic derecho
-     mov: cuánto empeora al moverse (0 nada · 0.1 mucho; los que piden estar quieto) | retro: patada de la cámara
+     mov: cuánto empeora al moverse (0 nada · 0.1 mucho; los que piden estar quieto). El retroceso sale de "retroceso", más abajo
      vel: proyectil que vuela, en m/s (sin vel: bala instantánea) | caida: gravedad del proyectil | alcance: m
      ruido: m hasta donde la oyen los enemigos | peso: kg | voc: vocaciones afines, parten con ella | afin: afines, pero no parten con ella */
   armas: {
     tubo:      { nombre: "Tubo de fierro", corto: "TUBO", ranura: "cuerpo", dano: 20, cad: 0.55, alcance: 1.9, golpe: 0.17, empuje: 7, aturde: 0.35, ruido: 8, peso: 1.5 },
-    pistol:    { nombre: "Pistola 9 mm", corto: "PISTOLA", ranura: "secundaria", mun: "b9", cap: 15, mas1: true, modo: "cargador", recarga: 1.25, dano: 16, cad: 0.15, disp: 0.018, apunta: 0.004, mov: 0.008, retro: 0.012, alcance: 45, empuje: 4, ruido: 60, peso: 0.8 },
-    subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, dano: 10, cad: 0.08, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, retro: 0.007, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
-    arco:      { nombre: "Arco compuesto", corto: "ARCO", ranura: "principal", mun: "flechas", cap: 1, modo: "solo", recarga: 0.55, tensar: 0.6, dano: 58, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.07, retro: 0.004, vel: 58, caida: 9, alcance: 80, empuje: 6, ruido: 4, peso: 1.9, recupera: 0.7, voc: ["atleta"] },
-    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, perdigones: 8, dano: 9, cad: 0.85, disp: 0.06, apunta: 0.045, mov: 0.006, retro: 0.05, alcance: 24, empuje: 9, aturde: 0.4, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
-    clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, dano: 13, cad: 0.16, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, retro: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
-    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, dano: 18, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, retro: 0.014, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
-    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, retro: 0.005, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, voc: ["medica"] },
-    cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, dano: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, retro: 0.06, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
-    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, retro: 0.008, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, voc: ["veterinario"] },
-    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, quieto: true, perdigones: 9, dano: 9, cad: 0.22, disp: 0.1, apunta: 0.075, mov: 0.004, retro: 0.065, alcance: 17, empuje: 11, aturde: 0.45, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
-    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, retro: 0.003, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, voc: ["grafitera", "cantante"] },
+    pistol:    { nombre: "Pistola 9 mm", corto: "PISTOLA", ranura: "secundaria", mun: "b9", cap: 15, mas1: true, modo: "cargador", recarga: 1.25, dano: 16, cad: 0.15, disp: 0.018, apunta: 0.004, mov: 0.008, alcance: 45, empuje: 4, ruido: 60, peso: 0.8 },
+    subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, dano: 10, cad: 0.08, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
+    arco:      { nombre: "Arco compuesto", corto: "ARCO", ranura: "principal", mun: "flechas", cap: 1, modo: "solo", recarga: 0.55, tensar: 0.6, dano: 58, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.07, vel: 58, caida: 9, alcance: 80, empuje: 6, ruido: 4, peso: 1.9, recupera: 0.7, voc: ["atleta"] },
+    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, perdigones: 8, dano: 9, cad: 0.85, disp: 0.06, apunta: 0.045, mov: 0.006, alcance: 24, empuje: 9, aturde: 0.4, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
+    clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, dano: 13, cad: 0.16, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
+    fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, dano: 18, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
+    dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, voc: ["medica"] },
+    cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, dano: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
+    dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, voc: ["veterinario"] },
+    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, quieto: true, perdigones: 9, dano: 9, cad: 0.22, disp: 0.1, apunta: 0.075, mov: 0.004, alcance: 17, empuje: 11, aturde: 0.45, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
+    marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, voc: ["grafitera", "cantante"] },
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega | area: m alrededor del punto del golpe, le pega a todos
     machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", dano: 24, cad: 0.36, alcance: 1.9, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
     baston:    { nombre: "Bastón policial extensible", corto: "BASTÓN", ranura: "cuerpo", dano: 14, cad: 0.45, alcance: 1.8, golpe: 0.13, empuje: 14, aturde: 0.6, ruido: 5, peso: 0.6 },
     hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", dano: 52, cad: 0.95, alcance: 2.1, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
     barra:     { nombre: "Barra de bombero", corto: "BARRA", ranura: "cuerpo", dano: 40, cad: 0.85, cadAfin: 0.8, alcance: 2.2, golpe: 0.28, empuje: 9, aturde: 0.7, ruido: 10, peso: 3.6, afin: ["ingeniero"] },
     almadena:  { nombre: "Almádena", corto: "ALMÁDENA", ranura: "cuerpo", dano: 66, cad: 1.4, alcance: 2.2, golpe: 0.5, area: 2.4, empuje: 13, aturde: 1, ruido: 15, peso: 4.5 },
-    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.6, dano: 34, cad: 0.36, disp: 0.016, apunta: 0.003, mov: 0.008, retro: 0.028, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
+    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.6, dano: 34, cad: 0.36, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
     // zona: lo que deja donde cae (ver "efectos") | zonaGolpe: lo que deja si le da a un enemigo
-    pistBengala: { nombre: "Pistola de bengalas", corto: "BENGALAS", ranura: "secundaria", mun: "beng12", cap: 1, modo: "solo", recarga: 1.4, dano: 30, cad: 0.3, disp: 0.02, apunta: 0.006, mov: 0.008, retro: 0.02, vel: 42, caida: 7, alcance: 45, empuje: 6, aturde: 0.6, ruido: 40, peso: 0.5, zona: "bengalaTiro", zonaGolpe: "llama" },
-    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, dano: 13, cad: 0.16, disp: 0.02, apunta: 0.002, mov: 0.02, retro: 0.004, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
-    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, dano: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, retro: 0.008, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7 },
+    pistBengala: { nombre: "Pistola de bengalas", corto: "BENGALAS", ranura: "secundaria", mun: "beng12", cap: 1, modo: "solo", recarga: 1.4, dano: 30, cad: 0.3, disp: 0.02, apunta: 0.006, mov: 0.008, vel: 42, caida: 7, alcance: 45, empuje: 6, aturde: 0.6, ruido: 40, peso: 0.5, zona: "bengalaTiro", zonaGolpe: "llama" },
+    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, dano: 13, cad: 0.16, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
+    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, dano: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7 },
     // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" },
     fuegos:    { nombre: "Fuegos artificiales", corto: "FUEGOS", ranura: "lanzable", lanza: true, lleva: 4, dano: 4, cad: 0.7, golpe: 0.22, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 4, peso: 0.3, zona: "fuegos" },
     humo:      { nombre: "Granada de humo", corto: "HUMO", ranura: "lanzable", lanza: true, lleva: 4, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.4, zona: "humo" }
+  },
+  /* ---- Retroceso (js/juego/retroceso.js) ----
+     PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
+     Cómo se calcula: impulso = bala x velocidad + pólvora x velocidad de los gases; energía = impulso² / (2 x peso del arma). De esa energía sale todo lo demás,
+     así que cambiar el peso de un arma o su cartucho cambia su retroceso, y el orden entre armas se mantiene solo. */
+  retroceso: {
+    camara: 1,       // cuánto sube la mira y se mueve la vista
+    modelo: 1,       // cuánto se mueven el arma, los brazos y el hombro
+    dispersion: 1,   // cuánto se abre el tiro al disparar seguido
+    balanceo: 1,     // vaivén del arma al caminar, girar y caer
+    // cartuchos: [gramos que salen, m/s, gramos de pólvora]. Clavadora: la masa del pistón cuenta como bala
+    cartuchos: { b22: [2.6, 330, 0.1], b9: [8, 360, 0.4], b38: [10.2, 300, 0.35], b556: [4, 940, 1.7], b308: [9.7, 850, 3], c12: [35, 400, 1.6], beng12: [12, 75, 0.5],
+      clavos: [30, 85, 0], dardos: [3, 70, 0], pintura: [3, 90, 0], flechas: [25, 90, 0], virotes: [27, 100, 0] },
+    gases: 1200,     // m/s a los que salen los gases de la pólvora
+    // pega: cuánto de la energía llega a la mano (una corredera o un pistón de gas se comen parte; un arma rígida no se come nada)
+    mecanismos: { corredera: { pega: 0.7 }, cierre: { pega: 0.85 }, gas: { pega: 1 }, bombeo: { pega: 1 }, rigido: { pega: 1.25 }, aire: { pega: 0.8 }, cuerda: { pega: 0.5, cuerda: true } },
+    armas: { pistol: "corredera", subfusil: "cierre", carabina: "cierre", fusil: "gas", bombeo: "bombeo", cerrojo: "rigido", revolver: "rigido", recortada: "rigido", pistBengala: "rigido",
+      clavadora: "cierre", dardosCorta: "aire", dardosLarga: "aire", marcadora: "aire", arco: "cuerda", ballesta: "cuerda" },
+    afin: { fusil: 0.55 },   // quien tiene el arma como propia la controla mejor (la Médica, con el fusil)
+    mira: 0.0042, curva: 0.7, // la mira sube: mira x energía ^ curva (radianes)
+    lado: 0.34,      // desvío hacia los lados, como parte de lo que sube
+    subida: 0.016,   // s: qué tan seco es el golpe (en tres veces esto ya subió casi todo)
+    vuelve: 9,       // 1/s: rapidez con que la mira vuelve; las armas fuertes vuelven más lento
+    rafaga: 0.05,    // en ráfaga larga cada tiro sube un poco menos que el anterior
+    alApuntar: 0.2,  // apuntando, el hombro se come esta parte
+    sinCulata: 2.1,  // las de una mano levantan más la boca
+    arma: { atras: 0.0125, alza: 0.016, cuerpo: 0.018 }, // m, rad y rad por cada raíz de J
+    abre: { tiro: 0.0021, tope: 0.035, cierra: 3.2, apuntando: 0.55, deslizar: 0.006 }, // dispersión por tiro, máximo, 1/s en que se cierra, cuánto menos apuntando, castigo al deslizarse
+    respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
+    vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
   },
   // inicio: con cuánta partes si tienes un arma que la usa · suelta: cuánta deja un enemigo · limite: cuánta cabe · peso: kg por unidad
   municion: {

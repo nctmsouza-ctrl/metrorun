@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 27 KB, 343 líneas
+## js/config.js — 29 KB, 373 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -212,13 +212,21 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 23 KB, 420 líneas
+## js/juego/armas.js — 23 KB, 414 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:126` `ESTELAS:134` `estela:140` `bocaArma:149` `VUELO:156` `lanzar:165` `CLAVADAS:183` `clavar:184` `updClavadas:191` `impacto:201` `AR_DUERME:212` `updVuelo:213` `patear:258` `encarar:265` `golpear:270` `tubazo:279` `dispararArma:301` `disparar:333` `K_ALZA:357` `armasEntrada:359` `updArmas:383` `sueltaMunicion:410`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:260` `golpear:265` `tubazo:274` `dispararArma:296` `disparar:328` `K_ALZA:352` `armasEntrada:354` `updArmas:378` `sueltaMunicion:404`
 
-## js/juego/efectos-tiro.js — 6 KB, 73 líneas
+## js/juego/retroceso.js — 11 KB, 165 líneas
+_golpe que, desde quieto, lleva el resorte justo hasta "alto"_
+`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:52` `retroGolpe:77` `retroPega:78` `retroAnda:89` `retroVaiven:116` `retroRespira:135` `retroCamara:141` `retroVista:147` `retroCuerpo:160`
+
+## js/juego/armas-piezas.js — 9 KB, 105 líneas
+_separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
+`PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:47` `_giraX:48` `cerrojoEn:51` `VAINA_TARDA:55` `piezasMueve:59` `updPiezas:80` `conBombeo:89` `cargaVista:91` `manoCerrojo:97`
+
+## js/juego/efectos-tiro.js — 6 KB, 79 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:24` `CAL:28` `tiro:30` `chispa:46` `upd:51`
+`FXT:5` `humo:24` `CAL:28` `tiro:30` `vaina:42` `chispa:51` `upd:56`
 
 ## js/juego/lanzables.js — 14 KB, 255 líneas
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
