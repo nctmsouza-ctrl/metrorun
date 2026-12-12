@@ -13,8 +13,18 @@ renderer.setPixelRatio(1);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
+// brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al mostrarse se calculan ese mismo cuadro
+scene.updateMatrixWorld=function(force){for(const o of this.children)if(o.visible||force||o.children.length||!(o.isSprite||o.isMesh))o.updateMatrixWorld(force);};
 const camera=new THREE.PerspectiveCamera(CONFIG.mundo.campoVision,16/9,0.1,CONFIG.mundo.distanciaMaxCamara);
-let RW=1280,RH=720;
+let RW=1280,RH=720,RES=(function(){try{return localStorage.getItem("cv_res")||"";}catch(e){return "";}})()||String(CONFIG.mundo.resolucion||"nativa");
+// tamaño de la imagen: sigue la forma de la ventana y, en "nativa", los puntos reales del monitor (antes: siempre 1280×720 estirado)
+function ajustarRes(){
+  const p=window.devicePixelRatio||1,w=(canvas.clientWidth||1280)*p,h=(canvas.clientHeight||720)*p;
+  const k=RES==="nativa"?Math.min(1,Math.sqrt(CONFIG.mundo.resolucionMax/(w*h))):(+RES||720)/h;
+  const nw=Math.max(2,Math.round(w*k)),nh=Math.max(2,Math.round(h*k));
+  if(nw!==RW||nh!==RH)setRes(nw,nh);
+}
+function elegirRes(v){RES=v;try{localStorage.setItem("cv_res",v);}catch(e){}ajustarRes();}
 function setRes(w,h){
   RW=w;
   RH=h;

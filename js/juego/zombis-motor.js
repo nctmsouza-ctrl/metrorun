@@ -117,7 +117,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     }
     return { lit: g, em: ge };
   }
-  // detalle 0: de cerca · 1: a más de 22 m, grilla del doble · 2: a más de 55 m, del triple
+  // detalle 0: de cerca · 1: grilla del doble · 2: del triple (distancias en CONFIG.mundo.detalleZombi)
   const CACHE = [{}, {}, {}];
   function geos(v, det = 0) {
     if (CACHE[det][v]) return CACHE[det][v];
@@ -161,7 +161,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   }
   /* ---------- dibujo: los huesos de cada zombi no llevan mallas. Antes de cada cuadro, la misma pieza del mismo tipo de todos los zombis
      se junta en una sola malla repetida (InstancedMesh): 300 zombis cuestan casi las mismas llamadas de dibujo que 30 ---------- */
-  const POZOS = new Map(), Z_LEJOS = 125, _dir = new THREE.Vector3();
+  const POZOS = new Map(), Z_LEJOS = 125, Z_DET = CONFIG.mundo.detalleZombi, _dir = new THREE.Vector3();
   function pozo(v, det, j, em) {
     const k = v + det + j + em; let p = POZOS.get(k);
     if (p === undefined) { const g = geos(v, det)[j]?.[em]; POZOS.set(k, p = g ? { g, em, det, m: null, n: 0 } : null); }
@@ -171,7 +171,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     if (!p.m || p.n >= p.m.userData.cabe) {
       const cabe = p.m ? p.m.userData.cabe * 2 : 16, m = new THREE.InstancedMesh(p.g, p.em === "em" ? EMAT : voxMat, cabe);
       m.userData.cabe = cabe; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      m.castShadow = m.receiveShadow = p.em === "lit" && p.det === 0;
+      m.castShadow = m.receiveShadow = p.em === "lit" && p.det < 2;
       if (p.m) { m.instanceMatrix.array.set(p.m.instanceMatrix.array); scene.remove(p.m); p.m.dispose(); }
       scene.add(p.m = m);
     }
@@ -181,11 +181,21 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     if (!g.visible) return;
     const dx = g.position.x - camera.position.x, dz = g.position.z - camera.position.z, d = Math.hypot(dx, dz);
     if (d > Z_LEJOS || d > 16 && dx * _dir.x + dz * _dir.z < d * 0.4) return; // muy lejos o a la espalda
-    const det = d < 22 * Math.max(1, g.scale.x * 0.7) ? 0 : d < 55 ? 1 : 2;
+    const fina = d < Z_DET[0] * Math.max(1, g.scale.x * 0.7) && (g.scale.x > 2 || d <= limFino * (m.fina ? 1.2 : 1)); // 1.2: el que ya la tiene no la suelta al tiro, para que no parpadee; los jefes siempre van finos
+    m.fina = fina; const det = fina ? 0 : d < Z_DET[1] ? 1 : 2;
     g.updateMatrixWorld(true);
     for (const j in m.J) for (const em of ["lit", "em"]) { const p = pozo(m.v, det, j, em); if (p) meter(p, m.J[j].matrixWorld); }
   }
+  // distancia del zombi número "zombisFinos" más cercano: los de más allá usan la malla media
+  const _cerca = []; let limFino = Infinity;
+  function medirFinos() {
+    _cerca.length = 0; const x = camera.position.x, z = camera.position.z, n = CONFIG.mundo.zombisFinos;
+    for (const e of enemies) if (e.zm && !e.isBoss) { const d = Math.hypot(e.x - x, e.z - z); if (d < Z_DET[0]) _cerca.push(d); }
+    for (const c of CORPSES) { const d = Math.hypot(c.g.position.x - x, c.g.position.z - z); if (d < Z_DET[0]) _cerca.push(d); }
+    limFino = _cerca.length > n ? _cerca.sort((a, b) => a - b)[n - 1] : Infinity;
+  }
   function zDibujar() {
+    medirFinos();
     camera.getWorldDirection(_dir); const l = Math.hypot(_dir.x, _dir.z) || 1; _dir.x /= l; _dir.z /= l;
     for (const p of POZOS.values()) if (p) p.n = 0;
     for (const e of enemies) if (e.zm) poner(e.g, e.zm);

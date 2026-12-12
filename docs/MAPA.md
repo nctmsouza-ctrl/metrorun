@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 27 KB, 343 líneas
+## js/config.js — 28 KB, 347 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -18,9 +18,9 @@ _armas y munición: los números están en CONFIG (js/config.js)_
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
 `SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:34` `lerp:37` `clamp:38` `rng:40` `simSemilla:53` `simRnd:54`
 
-## js/core/render.js — 4 KB, 89 líneas
-_reflejos contenidos de sodio urbano, humo lejano y claridad lunar (sin neón cian/magenta)_
-`setRes:18` `updShadow:37` `ENV_CITY:41`
+## js/core/render.js — 5 KB, 99 líneas
+_brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
+`ajustarRes:21` `elegirRes:27` `setRes:28` `updShadow:47` `ENV_CITY:51`
 
 ## js/mundo/texturas.js — 17 KB, 360 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
@@ -33,9 +33,9 @@ _suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y ne
 ## js/mundo/cielo.js — 9 KB, 212 líneas
 _Campo de estrellas circulares con proyección esférica limpia (sin bloques cuadrados)_
 
-## js/core/postproceso.js — 8 KB, 129 líneas
+## js/core/postproceso.js — 8 KB, 134 líneas
 _FXAA 8 vecinos con suavizado subpíxel (mitiga el parpadeo de bordes en cubitos Vóxel HD) + grano suave al fina_
-`QUAL:65` `qCfg:71` `activeDetailRadius:72` `activeRainCount:73` `setQuality:74` `mkRT:84` `resizePost:89` `pass:101` `renderPost:103`
+`QUAL:65` `qCfg:71` `activeDetailRadius:72` `activeRainCount:73` `setQuality:74` `elegirCalidad:84` `mkRT:86` `resizePost:91` `pass:105` `renderPost:107`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 53 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -177,9 +177,9 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 
 ## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
-## js/juego/zombis-motor.js — 21 KB, 320 líneas
+## js/juego/zombis-motor.js — 21 KB, 330 líneas
 _la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
-`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:164` `pozo:165` `meter:170` `poner:180` `zDibujar:188` `zPrewarm:198` `ABOM:228` `zInfo:244` `GAIT:253` `zAttack:257` `zAnimate:258` `CORPSES:291` `zCorpse:292` `updCorpses:298` `zClearCorpses:312`
+`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:164` `pozo:165` `meter:170` `poner:180` `medirFinos:191` `zDibujar:197` `zPrewarm:208` `ABOM:238` `zInfo:254` `GAIT:263` `zAttack:267` `zAnimate:268` `CORPSES:301` `zCorpse:302` `updCorpses:308` `zClearCorpses:322`
 
 ## js/juego/zataques.js — 21 KB, 370 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
@@ -240,7 +240,7 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:149` `redEnemigosEstado:159` `redQuitar:207` `redAtaque:209` `updZombisRed:224`
 
-## js/core/camara.js — 25 KB, 400 líneas
+## js/core/camara.js — 25 KB, 401 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `inInterior:156` `updCamera:161` `updUse:223` `SMK:240` `mkSmoke:241` `STM:251` `mkSteam:252` `SPL:262` `mkSplash:263` `MST:277` `mkMist:278` `updFX:292` `updAmbient:337`
 

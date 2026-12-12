@@ -332,7 +332,11 @@ const CONFIG = {
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
-    calidad: "medio",
+    calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)
+    resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
+    resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
+    detalleZombi: [14, 36],  // m: hasta dónde un zombi usa la malla fina y la media (más lejos, la simple)
+    zombisFinos: 12,         // y como máximo cuántos a la vez usan la fina (los más cercanos): una horda encima tuyo es lo más pesado de dibujar
     calidades: {
       alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  radioDetalle: 440, lluvia: 700 },
       medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  radioDetalle: 380, lluvia: 520 },

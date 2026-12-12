@@ -21,7 +21,7 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - Barrios generados por grilla (`gridFill`/`fillBlock`): casas de 1–2 pisos con puertas, blocks de 4–10 pisos, ~25% destruidos.
 
 ## Arquitectura del código (buscar por nombre)
-- **Render:** resolución interna `RW,RH` (por defecto 1280×720, selector `#res`), post-proceso propio (bloom + grading), reflejo planar `renderReflection` + `wetMat`.
+- **Render:** resolución interna `RW,RH` (por defecto la del monitor con tope 2560×1440, `ajustarRes`, selector `#res`), post-proceso propio (bloom + grading), reflejo planar `renderReflection` + `wetMat`.
 - **Geometría estática en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH` y `flushBatches()` crea un mesh por material y por trozo de 500 m. Claves de material:
   - `r|0xRRGGBB` hormigón con textura (`TX_CONC`), `p|` baldosa (`TX_PAVE`), `q|` teja (`TX_TILE`), `g|` pasto/follaje (`TX_GRND`) → color por vértice.
   - `e|` emisivo plano, `x|col|op` brillo aditivo, `w|estilo` fachada con ventanas (`winTex`, 4×4 vanos de 3 m), `s|icono|#col` letrero pictograma, `t|TEXTO|#col` letrero de texto.

@@ -450,8 +450,8 @@ lb.append(sn,sv);
   slWrap.append(row);
   inputs[k]=[inp,sv];
   }
-$("res").addEventListener("change",e=>{const [w,h]=e.target.value.split("x").map(Number);setRes(w,h);e.target.blur();});
-$("qual").value=QUAL;$("qual").addEventListener("change",e=>{setQuality(e.target.value);e.target.blur();});
+$("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);e.target.blur();});
+$("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);e.target.blur();});
 $("reset").addEventListener("click",()=>{
   for(const k in P_DEF){
     if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor
