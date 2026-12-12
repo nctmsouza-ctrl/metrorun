@@ -499,7 +499,7 @@ function updEnemy(e,dt){
 function dibujarEnemigo(e){
   e.g.scale.setScalar((e.flash>0?1.12:1)*e.sc);
   const topY=e.y+(e.air||0)+e.h+0.45;
-  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:20); // letrero: solo dibujo local
+  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:CONFIG.mundo.letreroNivel); // letrero: solo dibujo local
   if(e.lb.visible)e.lb.position.set(e.x,topY+0.55,e.z);
   if(e.hp<e.max&&!e.isBoss){
     e.hb.visible=e.hf.visible=true;
@@ -579,8 +579,8 @@ function lvSprite(text,col,wide){
     x.font="bold "+(wide?17:21)+"px monospace";
     x.textAlign="center";
     x.textBaseline="middle";
-    x.lineWidth=5;
-    x.strokeStyle="#000";
+    x.lineWidth=4;
+    x.strokeStyle="#0b0e12";
     x.strokeText(text,W/2,17);
     x.fillStyle=col;
     x.fillText(text,W/2,17);
@@ -588,7 +588,7 @@ function lvSprite(text,col,wide){
   }
   const s=new THREE.Sprite(lvMat[k]||(lvMat[k]=new THREE.SpriteMaterial({map:lvCache[k],fog:false,
   depthTest:false,transparent:true})));
-  s.scale.set(wide?4.2:2.2,0.55,1);
+  s.scale.set(wide?4.2:1.7,wide?0.55:0.425,1);
   s.renderOrder=11;
   return s;
 }

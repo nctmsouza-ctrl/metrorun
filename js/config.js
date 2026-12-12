@@ -277,6 +277,7 @@ const CONFIG = {
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
     distanciaMaxCamara: 900, // m
     gotasLluvia: 700,
+    letreroNivel: 12,        // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
     calidad: "medio",
     calidades: {
