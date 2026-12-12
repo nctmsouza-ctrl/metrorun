@@ -11,7 +11,7 @@ const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reini
 const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
 const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
-"flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT"];
+"flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool"];
 const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting"];
 // lo que necesita el cuerpo de otro jugador para verse y animarse
 const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT"];

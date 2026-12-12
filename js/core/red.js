@@ -33,12 +33,12 @@ function redConectar(modo,direccion,codigo,vocacion){
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
     else if(m.t==="dentro")redComenzar(m);
-    else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();if(typeof redOtrosLista==="function")redOtrosLista(m.jugadores);}
+    else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
   ws.onclose=()=>{
     clearTimeout(sinRespuesta);
     red.ws=null;
-    if(!enRed)redMensaje(modo==="crear"?"No hay servidor en este PC: abre el juego con npm start.":"No encontré una partida en esa dirección. Revisa la IP y el firewall del anfitrión.");
+    if(!enRed)redMensaje(modo==="crear"?"No hay servidor de partidas en este PC. Cierra la ventana de npm start si está abierta y vuelve a ejecutarlo.":"No encontré una partida en esa dirección. Revisa la IP y el firewall del anfitrión.");
     else{
       red.caida=true;
       $("redCaida").hidden=false;
@@ -112,7 +112,7 @@ function redEstado(m){
   red.med.mensajes++;
   const creia=visto?visto.f:red.base,y=m.y;
   red.base=y;
-  if(typeof redOtrosEstado==="function")redOtrosEstado(m);
+  redOtrosEstado(m);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
   redPoner(st,RED_FIS,RED_FIS_B,y);

@@ -93,6 +93,10 @@ c.fillRect(0,0,140,140);
       c.fillStyle="#ff3050";c.fillRect(X(e.x)-1.5,Z(e.z)-1.5,3,3);
     }
   }
+  if(enRed)for(const o of otros.values()){ // compañeros: punto blanco, pegado al borde si están lejos
+    c.fillStyle="#ffffff";
+    c.fillRect(clamp(X(o.pos.x),8,132)-2.5,clamp(Z(o.pos.z),8,132)-2.5,5,5);
+  }
   c.save();
   c.translate(cx,cz);
   c.rotate(-st.face+Math.PI);

@@ -53,7 +53,7 @@ const CONFIG = {
   red: {
     envios: 30,        // veces por segundo que el servidor manda el estado (la física va siempre a 60)
     retraso: 0.1,      // s: a los demás se los ve con este atraso para que se muevan suave aunque lleguen mensajes tarde
-    silencio: 0.5,     // s sin noticias de un jugador antes de soltarle las teclas en el servidor
+    silencio: 1,       // s sin noticias de un jugador antes de soltarle las teclas en el servidor
     separacion: 1.4,   // m entre jugadores al aparecer
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },

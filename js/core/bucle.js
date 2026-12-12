@@ -67,7 +67,7 @@ window.__cv={
   DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,boxes,
   cam,players,simSemilla,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups,tacticRole},
-  red,audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
+  red,otros,audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
 };
 // salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de física,
 // y la pulsación se guarda hasta el siguiente (antes se perdía)
@@ -106,7 +106,7 @@ function frame(now){
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
-  animate(dt,inp);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);
+  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);
   renderPost(dt);
 }
 requestAnimationFrame(frame);
