@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, bmesh
 from mathutils import Vector, Euler, noise
 import personaje_lib as L
+import gafas as GAF, mascaras as MASC   # accesorios de la cara (v8): gafas y máscaras por vocación
 from personaje_lib import F, blando, duro, banda, parche, arbol, pliegues, ss, mezcla, hexc, AX, LX, r_fijo, r_torso, r_piernas, r_bota, r_brazo, r_abrigo, r_poncho
 
 PI = math.pi
@@ -546,8 +547,8 @@ CRUZ = [(0.62, 0.2, 0), (0.2, 0.62, 0)]
 # ------------------------------------------------------------------ vocaciones
 def veterinario():
     T, T2, C, PAN = "#2c8a96", "#216b75", "#5b4a3a", "#d6cbae"
-    cabeza("#c79a76", "#3a2a1e", ojos=not gaf("veterinario"), barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
-    if gaf("veterinario"): gafas_redondas(CUERO2, "#7a4e1a", r=0.0265, mat="cuero", aro="#b08a3c", correa=CUERO2, z=1.476)   # gafas de arriero: copas de cuero, aro de bronce, lente ámbar
+    cabeza("#c79a76", "#3a2a1e", ojos=False, barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
+    GAF.gafas("veterinario")
     manos(CUERO, CUERO2)
     pantalon(uso("#4a4038", suciedad((-LX, 0.045, 0.45), 0.075, "#2a221b", 0.7, 1.0), suciedad((LX + 0.02, 0.0, 0.62), 0.05, "#655a4e", 0.5, 2.0)), sem=1.0, gluteo=0.8, tris=2000)   # rodilla izquierda embarrada (se hinca junto al perro)
     botas("#3a2a20", "#1c1512")
@@ -636,8 +637,8 @@ def veterinario():
 
 def atleta():
     O, O2, D = "#ee7422", "#c4571c", "#2a2e33"; PIEL = "#c98f6b"
-    cabeza(PIEL, "#2b1d16", ojos=not gaf("atleta"), fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
-    if gaf("atleta"): gafas_visor(D, "#d9682a", alto=0.024, z=1.476, grueso=0.004, muesca=0.5, amax=1.22, correa=D, claro="#ffe2b8")   # visor deportivo envolvente, lente naranja
+    cabeza(PIEL, "#2b1d16", ojos=False, fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
+    GAF.gafas("atleta")
     duro("cintillo", F().toro((0, -0.026, 1.54), 0.089, 0.0048, RX(0.14), (1, 1.13, 3.2), n=26, m=5), O, r_fijo("head"), liso=True)   # cinta ancha y plana sobre el pelo
     f = F(); f.tubo([(0, -0.095, 1.52), (0, -0.14, 1.505), (0, -0.165, 1.44), (0.005, -0.162, 1.36), (0.008, -0.148, 1.285)], [0.03, 0.037, 0.034, 0.025, 0.01])        # cola de caballo larga
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.14) * 9), mat="pelo")
@@ -734,7 +735,7 @@ def ingeniero():
     duro("cascoAro", F().toro((0, 0, 1.492), 0.111, 0.007, None, (1, 1.2, 1), n=20, m=4), M2, r_fijo("head"), liso=True)
     f = F(10); f.caja((0, 0.118, 1.555), (0.058, 0.034, 0.046), 0.01).cil((0, 0.13, 1.555), (0, 0.146, 1.555), 0.024)
     duro("foco", f, G2, r_fijo("head")); duro("focoLuz", F(10).esf((0, 0.147, 1.555), (0.02, 0.005, 0.02)), LUZ, r_fijo("head"), liso=True)
-    gafas_redondas(G2, "#4f7885", r=0.029, mat="goma", aro=METAL2, correa=G2, z=1.476, y1=0.11)   # antiparras de soldar: copas de goma, aro de acero
+    GAF.gafas("ingeniero")
     f = F(); f.esf((0, 0.044, 1.42), (0.078, 0.064, 0.054)).esf((0, 0.052, 1.375), (0.052, 0.036, 0.044)).toro((0, -0.006, 1.36), 0.066, 0.012, None, (1, 1.12, 1.6))
     blando("panuelo", f, "#6a5a48", r_fijo("head"), tris=420, voxel=0.005, suav=4, pliegue=pliegues(0.004, 45, 14, 3))
     # cajón de herramientas a la espalda, lona enrollada y antena
@@ -765,8 +766,8 @@ def ingeniero():
 
 def medica():
     V1, V2, P, P2 = "#2f8f63", "#226c4a", "#d8d6c8", "#bdbbad"
-    cabeza("#d7a583", None, ojos=not gaf("medica"), cejas="#4a2c1c", fem=True, iris="#4f6a4a", corte=lambda p: ss(1.522, 1.54, p.z - 0.25 * abs(p.x - 0.012)))
-    if gaf("medica"): gafas_visor(P, "#7fa9b8", alto=0.029, z=1.477, grueso=0.006, muesca=0.4, amax=1.12, correa=BLANCO, ojo=0.55, vent=True)   # antiparras de seguridad claras: los ojos se adivinan detrás
+    cabeza("#d7a583", None, ojos=False, cejas="#4a2c1c", fem=True, iris="#4f6a4a", corte=lambda p: ss(1.522, 1.54, p.z - 0.25 * abs(p.x - 0.012)))
+    GAF.gafas("medica")
     manos("#8fb7d6", mat="goma")
     pan = pantalon(uso("#3b5a4c", suciedad((-LX, 0.03, 0.33), 0.07, "#2a2a22", 0.6, 12.0), suciedad((LX, 0.04, 0.62), 0.04, "#5a3a30", 0.5, 16.0)), r=0.95, sem=5.0, tris=2500)
     botas("#e2e0d6", "#8f8d84", cana=0.19, cordones=True)
@@ -839,8 +840,8 @@ def brochazo(p, col):
 
 def grafitera():
     M, M2, D, D2 = "#c2358f", "#9a2670", "#4b4e58", "#34373d"; S = ["#c2358f", "#e2e0d6", "#3aa6a0", "#e0b23a"]
-    cabeza("#a87656", "#1e1a22", ojos=not gaf("grafitera"), fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
-    if gaf("grafitera"): gafas_visor(manchas(D2, S, 31.0, 0.3, esc=40.0), "#2f8f8a", alto=0.027, z=1.468, grueso=0.009, muesca=0.5, amax=1.15, correa="#e2e0d6", ojo=0.2, claro="#f1c9e6")   # máscara de nieve salpicada de pintura, lente espejado
+    cabeza("#a87656", "#1e1a22", ojos=False, fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
+    GAF.gafas("grafitera")
     manos(manchas("#22252a", S, 9.0, 0.25), mat="tela")
     pan = pantalon("#2f3237", r=0.93, sem=6.0, gluteo=0.8, tris=2200)
     botas(manchas(M, S, 11.0, 0.42), "#e2e0d6", cana=0.17, puntera="#e2e0d6")
@@ -879,8 +880,8 @@ def grafitera():
 
 def cantante():
     Fc, F2, D, D2, K = "#dc3d9f", "#9c2873", "#2c2f35", "#1f2226", "#e2ded2"
-    cabeza("#8f5f44", "#16131a", ojos=not gaf("cantante"), cejas="#120f14", fem=True, iris="#3a2a1c", melena_kw=dict(frente=0.75, lados=0.05, nuca=-0.3, grosor=0.011))
-    if gaf("cantante"): gafas_visor(K, Fc, alto=0.026, z=1.476, grueso=0.005, muesca=0.3, amax=1.08, correa=K, ojo=0.25, rendija=0.0085, claro="#ffd9f0")   # visor de escenario: pantalla blanca con una rendija de lente rosado
+    cabeza("#8f5f44", "#16131a", ojos=False, cejas="#120f14", fem=True, iris="#3a2a1c", melena_kw=dict(frente=0.75, lados=0.05, nuca=-0.3, grosor=0.011))
+    GAF.gafas("cantante")
     manos(D2, mat="tela")
     pan = pantalon(uso(D, rotura("f", (-LX - 0.028, 0.452), (-LX + 0.03, 0.446), 0.009, "#8f5f44"), suciedad((LX, 0.04, 0.56), 0.05, "#4a4d55", 0.5, 17.0)), r=0.96, sem=7.0, tris=2400, largo=0.3)   # rodilla rota: se ve la piel
     botas("#2a2c30", K, cana=0.37, borde=K)
@@ -1049,6 +1050,8 @@ if __name__ == "__main__":
         else: L.HUESOS, L.ORDEN = HUESOS_PERSONA, list(HUESOS_PERSONA)
         L.SEM, L.LADO = {"veterinario": ((3, 1, 7), -0.8), "atleta": ((11, 5, 2), 0.6), "ingeniero": ((6, 14, 9), 0.5), "medica": ((1, 8, 15), -0.5), "grafitera": ((17, 3, 4), 0.7), "cantante": ((9, 12, 6), -0.6)}.get(nombre, ((3, 1, 7), 0.0))
         fn()
+        if os.environ.get("CV_SOLO") == "cabeza" and nombre != "perro":   # prueba rápida de accesorios: solo lo que va en la cabeza (toda la textura para ella)
+            L.PARTES[:] = [pt for pt in L.PARTES if set(pt.regla(Vector((0, 0, 1.5)))) <= {"head", "hair", "neck"}]
         if nombre != "perro":   # tamaño de la cabeza (y de todo lo que va en ella)
             piv = Vector((0, -0.005, 1.335))
             for pt in L.PARTES:

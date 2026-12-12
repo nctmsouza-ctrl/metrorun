@@ -205,7 +205,10 @@ LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; N
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
 MATS = {"tela": (0.95, 0.0), "cuero": (0.42, 0.0), "metal": (0.28, 0.9), "piel": (0.58, 0.0), "goma": (0.62, 0.0), "plastico": (0.3, 0.0), "nailon": (0.46, 0.0),
-        "vidrio": (0.12, 0.0), "lente": (0.16, 0.6), "ojo": (0.42, 0.0), "pano": (0.9, 0.0), "madera": (0.6, 0.0), "pavon": (0.5, 0.6), "polimero": (0.55, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
+        "vidrio": (0.12, 0.0), "lente": (0.16, 0.6), "ojo": (0.42, 0.0), "pano": (0.9, 0.0), "madera": (0.6, 0.0), "pavon": (0.5, 0.6), "polimero": (0.55, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0),
+        "cristal": (0.06, 0.0), "silicona": (0.48, 0.0), "acero": (0.3, 1.0), "aluminio": (0.4, 0.95), "laton": (0.34, 1.0), "tejido": (0.92, 0.0)}
+# efectos propios de un material al hornear: nombre -> f(loc, nh, base, k, rug, met, curv, ao) que devuelve (base, k, rug, met, nh). Cada módulo registra los suyos.
+MAT_FX = {}
 # brillo propio (canal rojo de la textura de material): la cinta reflectante y las luces blancas se leen de lejos en la noche
 BRILLO = {"luz": 1.0, "reflejo": 0.55}
 _MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
@@ -226,6 +229,8 @@ class Parte:
     def __init__(s, nombre, bm, color, regla, liso, mat=None, alta=None, prio=1.0):
         s.nombre, s.bm, s.color, s.regla, s.liso = nombre, bm, color, regla, liso
         s.mat, s.alta, s.prio = mat or _mat_de(nombre), alta, prio
+        s.cantos = False   # True: la malla fina es de cantos vivos (pieza rígida): su normal no se suaviza a través de las aristas marcadas
+        s.rayo = 0.02      # desde cuán afuera se busca la malla fina al hornear
 
 
 def blando(nombre, f, color, regla, tris=1500, voxel=0.006, suav=6, pliegue=None, post=None, mat=None, prio=1.0):
@@ -249,6 +254,20 @@ def duro(nombre, f, color, regla, liso=False, mat=None, prio=1.0):
     bm = f.bm if isinstance(f, F) else f
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
     p = Parte(nombre, bm, color, regla, liso, mat, None, prio); PARTES.append(p); return p
+
+
+def rigido(nombre, f, color, regla, tris=600, mat=None, prio=1.0, rayo=0.008):
+    """pieza rígida con detalle fino (roscas, estrías, tornillos, rejillas, biseles): se modela con todo el detalle; esa malla queda para hornear
+    relieve, desgaste de cantos y mugre de rincones en la textura, y al juego va reducida a 'tris' triángulos con sombreado liso
+    (el relieve horneado devuelve los cantos vivos). Sin textura (TEXTURA = 0) se comporta como duro()."""
+    bm = f.bm if isinstance(f, F) else f
+    bmesh.ops.triangulate(bm, faces=bm.faces[:]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.normal_update()
+    alta = bm.copy() if TEXTURA else None
+    n = len(bm.faces)
+    if n > tris:
+        bm = _evalua(bm, [("DECIMATE", dict(decimate_type="COLLAPSE", ratio=tris / n))])
+        bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()
+    p = Parte(nombre, bm, color, regla, bool(TEXTURA), mat, alta, prio); p.cantos = True; p.rayo = rayo; PARTES.append(p); return p
 
 
 def arbol(partes=None):
@@ -587,11 +606,20 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 u0, u1, u2 = W0[t], W1[t], W2[t]; q = u0 + u1 + u2; u0 /= q; u1 /= q; u2 /= q
                 P = pa * u0 + pb * u1 + pc * u2; curv = 0.0
                 if alta:
-                    N = (na * u0 + nb * u1 + nc * u2).normalized(); h = th.ray_cast(P + N * 0.02, -N, 0.045)
+                    N = (na * u0 + nb * u1 + nc * u2).normalized(); h = th.ray_cast(P + N * p.rayo, -N, p.rayo + 0.025)
                     if h[0] is None: h = th.find_nearest(P)
                     loc = h[0]; d = cache.get(h[2])
                     if d is None:
-                        f2 = AF[h[2]]; d = cache[h[2]] = ([v.co for v in f2.verts], [v.normal for v in f2.verts], [cv2[v.index] for v in f2.verts])
+                        f2 = AF[h[2]]
+                        if p.cantos:   # normal de cada esquina: promedio de las caras vecinas que no están al otro lado de un canto vivo
+                            ns = []
+                            for v in f2.verts:
+                                q2 = Vector((0, 0, 0))
+                                for g3 in v.link_faces:
+                                    if g3.normal.dot(f2.normal) > 0.8: q2 += g3.normal * g3.calc_area()
+                                ns.append(q2.normalized() if q2.length > 1e-12 else f2.normal.copy())
+                        else: ns = [v.normal for v in f2.verts]
+                        d = cache[h[2]] = ([v.co for v in f2.verts], ns, [cv2[v.index] for v in f2.verts])
                     ww = poly_3d_calc(d[0], loc); nh = Vector((0, 0, 0))
                     for k2 in range(len(ww)): nh += d[1][k2] * ww[k2]; curv += d[2][k2] * ww[k2]
                     if nh.length < 1e-6: nh = h[1]
@@ -650,7 +678,8 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 elif m == "nailon": k *= 1 + 0.03 * g1; rug = rug + 0.12 * max(0.0, nz(loc * 30.0)); nh = nh + nvec(loc * 300.0) * 0.015
                 elif m == "plastico" or m == "goma":
                     w = ss(0.15, 0.5, curv); base = mezcla(base, (0.8, 0.8, 0.78), 0.22 * w); k *= 1 + 0.05 * g1; rug = rug + 0.2 * max(0.0, nz(loc * 14.0)); nh = nh + nvec(loc * 240.0) * 0.02
-                if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo" and m != "lente":
+                if m in MAT_FX: base, k, rug, met, nh = MAT_FX[m](loc, nh, base, k, rug, met, curv, ao)
+                if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo" and m != "lente" and m != "cristal":
                     gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
                     if max(base) - min(base) > 0.25: base = tuple(x + (gris - x) * 0.14 for x in base)
                     sv = Vector(SEM); lado = 1 + 0.75 * LADO * max(-1.0, min(1.0, loc.x / 0.08))   # una pierna y un faldón más embarrados que los otros
@@ -687,7 +716,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
         rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
         img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
-        lado = min(R, (LADOS or {"color": int(os.environ.get("CV_COLOR", "1024")), "relieve": 1024, "material": 512})[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
+        lado = min(R, (LADOS or {"color": int(os.environ.get("CV_COLOR", "2048")), "relieve": int(os.environ.get("CV_RELIEVE", "2048")), "material": 1024})[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
         if lado < R: img.scale(lado, lado)
         img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
