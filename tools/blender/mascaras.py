@@ -232,7 +232,7 @@ def cuerpo_goma(tree, color, mat="goma", esc=1.0, hocico=1.0, tris=400, nombre="
     pts = []; NL = 44
     for i in range(NL):   # labio: sigue el contacto con la cara, del puente de la nariz a debajo del mentón
         t = i * 2 * PI / NL; cz = math.cos(t); x = 0.054 * esc * math.sin(t) * (1 - 0.6 * max(0.0, cz) ** 1.5); z = 1.418 + (0.05 if cz > 0 else 0.046 * menton) * cz
-        q = _toca(tree, (x, 0.0, z), (0, 1, 0.05)); pts.append(Vector((x, max(q.y, 0.03) + 0.0035, z)))
+        q = _toca(tree, (x, 0.0, z), (0, 1, 0.05)); pts.append(Vector((x, max(q.y, 0.03) + 0.0055, z)))
     for _ in range(2): pts = [(pts[i - 1] + pts[i] * 2 + pts[(i + 1) % NL]) / 4 for i in range(NL)]
     for i in range(NL): f.cap(pts[i] - Vector((0, 0.004, 0)), pts[(i + 1) % NL] - Vector((0, 0.004, 0)), 0.005, 0.005)   # relleno bajo el labio
     # labio de sellado: pestaña barrida a lo largo del contacto (pieza propia, lisa: el reductor de mallas la dejaba a mordiscos)
