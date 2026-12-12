@@ -258,9 +258,10 @@ function eOverlap(e,x,z){
 }
 function moveEnemy(e,dt){
   let nx=e.x+e.vx*dt;
-  if(!eOverlap(e,nx,e.z))e.x=nx;
+  let b=eOverlap(e,nx,e.z),pu=b&&b.pu;if(!b)e.x=nx;
   let nz=e.z+e.vz*dt;
-  if(!eOverlap(e,e.x,nz))e.z=nz;
+  b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
+  if((pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
   e.x=clamp(e.x,WX0+4,WX1-4);
   e.z=clamp(e.z,WZ0+4,WZ1-4);
   if(!e.air)e.y=groundYAt(e.x,e.z);
@@ -303,6 +304,7 @@ function killEnemy(e,j=players[0]){
   if(i<0)return;
   removeEnemy(e);
   if(e.zm)zCorpse(e);
+  puertaLlave(e);
   if(e.variant==="bloater")bloaterBurst(e,0x8aff3a,3.4,10+e.lvl*1.1);
   else if(e.abom&&e.abom.revienta)bloaterBurst(e,0x5dff4a,5.4,16+e.lvl*1.3);
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){

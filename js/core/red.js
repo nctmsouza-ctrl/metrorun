@@ -59,6 +59,8 @@ function redComenzar(m){
     if(inputs[k]){inputs[k][0].value=P[k];inputs[k][1].textContent=P[k];inputs[k][0].disabled=true;}
   }
   for(const e of enemies.slice())removeEnemy(e);
+  PUE.sala=puertasNuevas();puertasNumerar();
+  for(const r of PUE.act.values())r.k=puertaPasa(r)?1:0;
   st.hp=ZR.hp=hpMax();
   redPoner(st,RED_FIS,RED_FIS_B,m.yo);
   cam.yaw=m.yaw;cam.fx=st.x;cam.fy=st.y+1.3;cam.fz=st.z;
@@ -119,6 +121,7 @@ function redEstado(m){
   red.base=y;
   redOtrosEstado(m);
   redEnemigosEstado(m);
+  if(m.p)redPuertas(m.p);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
   redPoner(st,RED_FIS,RED_FIS_B,y);
@@ -132,10 +135,18 @@ function redEstado(m){
   else{red.err.x+=dx;red.err.y+=dy;red.err.z+=dz;}
   if(d>0.002){red.med.correcciones++;red.med.suma+=d;red.med.maxima=Math.max(red.med.maxima,d);}
 }
+// puertas que cambiaron, [número, estado, ...]. Lo que yo pedí y el servidor todavía no procesa se vuelve a aplicar encima
+function redPuertas(L){
+  for(let i=0;i<L.length;i+=2)puertaPoner(L[i],L[i+1]);
+  efectosMudos=true;
+  for(const p of red.pend)if(p.c[5]>=PU_BASE)puertaComando(st,p.c[5]);
+  efectosMudos=false;
+}
 // E (signo 1) y Q (signo -1) en red: los ascensores viajan como parte del comando para que el servidor también los revise
 function redUsarTecla(signo){
   const u=useCur;
   if(!u||(signo<0&&!u.alt))return;
+  if(u.puerta){red.usar=u.cod;return;}
   if(u.sinRed){toast("EN RED EL REFUGIO TODAVÍA NO SE PUEDE VISITAR","#ffe14a");return;}
   if(u.propia){if(signo>0)u.fn();sfx("interact");return;} // cada uno abre sus armarios de armas
   const n=signo*(USE.indexOf(u)+1);

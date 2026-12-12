@@ -55,7 +55,7 @@ canvas.addEventListener("wheel",e=>{
   }
 },{passive:false});
 let gpPrev=[],gpId=null;
-function doUse(){if(paused)return;if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");}
+function doUse(){if(paused)return;if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");}
 addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
 addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){

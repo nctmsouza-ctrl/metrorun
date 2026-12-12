@@ -932,6 +932,47 @@ const PRUEBAS = {
     return Object.assign({ ok: !errs.length && abre && cierra && Object.values(r).every(Boolean), abre, cierra, errores: errs }, r);
   },
   // audio, controles seguros (R no teletransporta, Esc cierra panel), bajada suave y resorte de cámara
+  async puertas(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    // arma el edificio de una puerta de cada tipo y deja al jugador frente a ella; "tecla" es la E de verdad
+    await p.evaluate(() => {
+      const elegir = (traba, def, extra) => { for (const u of DUS) for (const b of u.blds) for (const o of b.op) if (esPuerta(o) && o.l === 0 && o.s === 'f') {
+        const id = b.pu0 + b.op.filter(esPuerta).indexOf(o); if (PUE.traba[id] === traba && PUE.def[id] === def && Math.hypot(b.cx + 190, b.cz) < 200 && (!extra || extra(id))) return [id, u]; } };
+      window.ir = async (traba, def, d = 1.3, extra) => { const e = elegir(traba, def, extra); if (!e) return null; const [id, u] = e;
+        Object.assign(st, { x: (u.x0 + u.x1) / 2, z: (u.z0 + u.z1) / 2, y: 12, vx: 0, vy: 0, vz: 0 }); for (let i = 0; i < 80 && !PUE.act.has(id); i++) await new Promise(r => setTimeout(r, 100));
+        const r = window.PTA = PUE.act.get(id); if (!r) return null; frente(d); await new Promise(r => setTimeout(r, 300)); return id; };
+      window.frente = d => { const r = window.PTA; Object.assign(st, { x: r.x - r.nx * d, z: r.z - r.nz * d, y: r.y + 0.02, vx: 0, vy: 0, vz: 0, hp: 1e6 }); cam.yaw = Math.atan2(-r.nx, -r.nz); };
+      // camina 1,5 s hacia adentro y dice si pasó el umbral
+      window.pasa = () => { frente(1.3); for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1 }); return puertaAdentro(PTA, st); };
+      window.pega = (id, n) => { frente(1.3); for (let i = 0; i < n; i++) tubazo(players[0], id, ARMAS[id], [PTA.nx, 0, PTA.nz], {}); return puertaCod(PTA.id); };
+    });
+    const E = async () => { await p.keyboard.press('KeyE'); await p.waitForTimeout(150); return p.evaluate(() => puertaCod(PTA.id)); };
+    const r = {};
+    // cerrada sin llave: no deja pasar, E la abre, se pasa, con alguien en el umbral no se cierra, y E la cierra
+    r.hay = await p.evaluate(() => ir(0, 0)); r.choca = !(await p.evaluate(() => pasa())); await p.evaluate(() => frente(1.3)); await p.waitForTimeout(150);
+    r.abre = !!((await E()) & 1); await p.waitForTimeout(900); r.giro = await p.evaluate(() => PTA.k); r.cruza = await p.evaluate(() => pasa());
+    r.ocupada = await p.evaluate(() => { frente(0); return puertaUsar(st, PTA.id, PA_.cerrar) === false && !!(puertaCod(PTA.id) & 1); });
+    await p.evaluate(() => frente(1.3)); await p.waitForTimeout(150); r.cierra = !((await E()) & 1);
+    // con llave: E no la abre; el buzón da la de repuesto; con ella abre. Desde adentro siempre se puede salir
+    r.llave = await p.evaluate(() => ir(PC_.llave, 0, 1.3, id => PUE.repuesto[id])); r.trabada = !((await E()) & 1);
+    r.repuesto = await p.evaluate(() => { const b = PTA.buzon; if (!b) return 'sin buzón'; puertaUsar(st, PTA.id, PA_.buzon); return !!(puertaCod(PTA.id) & PB.llave); }); await p.waitForTimeout(100); r.abreConLlave = !!((await E()) & 1);
+    r.desdeAdentro = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); frente(-1.2); return puertaUsar(st, PTA.id, PA_.abrir) && puertaPasa(PTA); });
+    // la llave principal: la llevaba un vecino que murió cerca
+    r.principal = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); for (let i = 0; i < 60; i++) puertaLlave({ x: PTA.x + 5, z: PTA.z }); return !!(puertaCod(PTA.id) & PB.llave); });
+    // herramientas: hacha rompe la hoja en 2, barra hace saltar la cerradura en 2, barra levanta la persiana en 1, almádena bota los tablones en 1, tubo en varios
+    r.hacha = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); const a = pega('hacha', 1), b = pega('hacha', 1); return !a && !!(b & PB.rota) && pasa(); });
+    r.barra = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); const c = pega('barra', 2); return !!(c & PB.abierta) && !(c & PB.rota); });
+    r.tubo = await p.evaluate(() => { PUE.sala.est.delete(PTA.id); return !pega('tubo', 5) && !!(pega('tubo', 1) & PB.rota); });
+    r.tablones = await p.evaluate(() => ir(PC_.tablones, 0)); r.almadena = await p.evaluate(() => { const c = pega('almadena', 1); return !!(c & PB.libre) && !puertaPasa(PTA); });
+    r.persiana = await p.evaluate(() => ir(PC_.persiana, 0)); r.levanta = await p.evaluate(() => !!(pega('barra', 1) & PB.abierta) && pasa());
+    // un zombi enojado la echa abajo, pero tarda
+    r.zombi = await p.evaluate(async () => { await ir(0, 0); PUE.sala.est.delete(PTA.id); let s = 0; while (!(puertaCod(PTA.id) & PB.rota) && s < 60) { puertaEmpujar(PTA, 0.05); s += 0.05; } return +s.toFixed(1); });
+    r.repetidas = await p.evaluate(() => { let n = 0; for (const u of DUS) for (const q of u.puertas || []) if (PUE.act.get(q.id) !== q && u.st === 2) n++; return n; });
+    await p.screenshot({ path: path.join(OUT, 'puertas.png') }); await p.close();
+    const si = ['choca', 'abre', 'cruza', 'ocupada', 'cierra', 'trabada', 'repuesto', 'abreConLlave', 'desdeAdentro', 'principal', 'hacha', 'barra', 'tubo', 'almadena', 'levanta'];
+    return { ok: !errs.length && si.every(k => r[k] === true) && Math.abs(r.giro - 1) < 0.03 && r.zombi > 8 && r.zombi < 30 && !r.repetidas, fallan: si.filter(k => r[k] !== true), ...r, errores: errs };
+  },
   async audioYControles(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(700);

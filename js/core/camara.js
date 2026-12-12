@@ -239,10 +239,11 @@ for(const u of targets){
   best=u;
   }
 }
+if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=puertaCerca(best,bd);
 if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
-  if(best)hintEl.textContent="E · "+best.txt;
+  if(best)hintEl.textContent=(best.aviso?"":"E · ")+best.txt;
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
   rain.visible=hasWeather&&!inInt;
   }

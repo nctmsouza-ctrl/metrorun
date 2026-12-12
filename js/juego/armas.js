@@ -283,7 +283,8 @@ function tubazo(j,id,a,dir,op){
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
   if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
-  if(n){sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO)retroPega(a);}
+  const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
+  if(n||pu){sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO)retroPega(a);}
   emitNoise(st.x,st.z,a.ruido,"golpe");
   return n;
 }
