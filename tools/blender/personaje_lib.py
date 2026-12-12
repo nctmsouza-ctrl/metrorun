@@ -199,6 +199,7 @@ def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35
 
 
 PARTES = []
+SEM, LADO = (3.0, 1.0, 7.0), 0.0   # suciedad de cada personaje: semilla de los manchones y lado que va más embarrado (-1 izquierda, 1 derecha)
 BISEL = 0.0028   # ancho (m) del bisel pintado en el relieve de las piezas rígidas y de su canto gastado
 LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; None = los de los personajes
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
@@ -651,8 +652,9 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo":
                     gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
                     if max(base) - min(base) > 0.25: base = tuple(x + (gris - x) * 0.14 for x in base)
-                    k *= 1 + 0.08 * nz(loc * 6.5 + Vector((3.0, 1.0, 7.0)))
-                    bz = mugre * ss(0.55, 0.02, loc.z) * (0.55 + 0.45 * nz(loc * 11.0)) + 0.25 * mugre * max(0.0, nz(loc * 4.3 + Vector((9, 2, 4))) - 0.3)
+                    sv = Vector(SEM); lado = 1 + 0.75 * LADO * max(-1.0, min(1.0, loc.x / 0.08))   # una pierna y un faldón más embarrados que los otros
+                    k *= 1 + 0.08 * nz(loc * 6.5 + sv)
+                    bz = mugre * lado * ss(0.55, 0.02, loc.z) * (0.55 + 0.45 * nz(loc * 11.0 + sv)) + 0.3 * mugre * max(0.0, nz(loc * 4.3 + sv * 1.7) - 0.25)
                     if bz > 0: base = mezcla(base, (0.2, 0.17, 0.14), min(0.6, bz)); rug = min(1.0, rug + 0.3 * bz)
                 if m == "luz": k = 1.0
                 elif m == "reflejo": k = max(k, 0.92)
