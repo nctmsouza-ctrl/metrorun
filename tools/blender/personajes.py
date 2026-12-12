@@ -72,14 +72,14 @@ def mangas(color, r=(0.056, 0.051, 0.044), hombro=0.06, amp=0.007, tris=760, sem
         blando("manga" + n, f, color, r_brazo, tris=tris, voxel=0.005, suav=5, pliegue=plg or pliegues(amp, 22, 6, sem + s * 3.7, mascara=codo))
 
 
-def pantalon(color, r=1.0, amp=0.007, tris=2400, sem=0.0, largo=0.15, gluteo=1.0):
+def pantalon(color, r=1.0, amp=0.007, tris=2400, sem=0.0, largo=0.2, gluteo=1.0):
     f = F()
     f.esf((0, -0.006, 0.84), (0.152 * r, 0.106 * r, 0.1))
     for s in (-1, 1):
         x = s * LX
         f.esf((s * 0.072, -0.05 * gluteo, 0.8), (0.082 * r, 0.066 * r * gluteo, 0.085))
         f.cap((s * 0.084, 0.0, 0.755), (x, 0.006, 0.44), 0.084 * r, 0.06 * r).cap((x, 0.006, 0.44), (x, -0.004, largo), 0.058 * r, 0.05 * r)
-        f.esf((x, -0.022, 0.33), (0.05 * r, 0.052 * r, 0.09)).esf((x, 0.0, largo + 0.025), (0.062 * r, 0.066 * r, 0.036))
+        f.esf((x, -0.022, 0.33), (0.05 * r, 0.052 * r, 0.09)).esf((x, -0.004, largo + 0.03), (0.066 * r, 0.07 * r, 0.036))
     mk = lambda p: 0.45 + 0.9 * math.exp(-((p.z - 0.44) / 0.07) ** 2) + 1.1 * math.exp(-((p.z - largo - 0.05) / 0.06) ** 2) + 0.6 * math.exp(-((p.z - 0.74) / 0.05) ** 2)
     return blando("pantalon", f, color, r_piernas, tris=tris, voxel=0.006, suav=6, pliegue=pliegues(amp, 20, 5, sem, mascara=mk))
 
@@ -87,16 +87,16 @@ def pantalon(color, r=1.0, amp=0.007, tris=2400, sem=0.0, largo=0.15, gluteo=1.0
 def botas(color, suela="#17191b", cana=0.21, puntera=None, cordones=True, borde=None):
     for n, s in LADOS:
         x = s * LX; f = F()
-        f.esf((x, 0.05, 0.062), (0.054, 0.118, 0.05)).esf((x, 0.132, 0.056), (0.053, 0.058, 0.046)).esf((x, -0.04, 0.066), (0.052, 0.054, 0.056))
-        f.caja((x, 0.045, 0.03), (0.1, 0.26, 0.04), 0.018)
-        f.cap((x, -0.008, 0.08), (x, -0.008, cana), 0.058, 0.064).toro((x, -0.008, cana), 0.06, 0.012, n=20, m=6)
-        def col(p, nn, c=color, q=puntera, b=borde, h=cana): return q if (q and p.y > 0.125 and p.z < 0.1) else (b if (b and p.z > h - 0.022) else c)
-        blando("bota" + n, f, col, r_bota, tris=620, voxel=0.005, suav=4, pliegue=pliegues(0.003, 40, 12, s * 2.0, mascara=lambda p: ss(0.08, 0.13, p.z)))
-        g = F(); g.caja((x, 0.047, 0.013), (0.108, 0.278, 0.026), 0.01).caja((x, -0.052, 0.022), (0.104, 0.08, 0.03), 0.008)
-        duro("suela" + n, g, suela, r_bota)
+        f.esf((x, 0.05, 0.064), (0.054, 0.118, 0.05)).esf((x, 0.132, 0.058), (0.053, 0.058, 0.046)).esf((x, -0.04, 0.068), (0.052, 0.054, 0.056))
+        f.caja((x, 0.048, 0.022), (0.112, 0.272, 0.044), 0.016).caja((x, -0.05, 0.03), (0.108, 0.085, 0.05), 0.014)
+        f.cap((x, -0.008, 0.08), (x, -0.008, cana), 0.059, 0.066).toro((x, -0.008, cana), 0.062, 0.012, n=20, m=6)
+        def col(p, nn, c=color, q=puntera, b=borde, h=cana):
+            if p.z < 0.03: return suela
+            return q if (q and p.y > 0.125 and p.z < 0.1) else (b if (b and p.z > h - 0.022) else c)
+        blando("bota" + n, f, col, r_bota, tris=720, voxel=0.005, suav=3, pliegue=pliegues(0.003, 40, 12, s * 2.0, mascara=lambda p: ss(0.08, 0.13, p.z)))
         if cordones:
             g = F(6)
-            for k in range(4): g.cil((x - 0.024, 0.046 - k * 0.003, 0.108 + k * 0.026), (x + 0.024, 0.046 - k * 0.003, 0.108 + k * 0.026), 0.005)
+            for k in range(4): g.cil((x - 0.024, 0.048 - k * 0.003, 0.108 + k * 0.026), (x + 0.024, 0.048 - k * 0.003, 0.108 + k * 0.026), 0.005)
             duro("cordon" + n, g, mezcla(color, "#ffffff", 0.3), r_bota, liso=True)
 
 
@@ -256,14 +256,14 @@ def atleta():
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=240, voxel=0.005, suav=3, pliegue=pliegues(0.004, 40, 30))
     mascara("#3a3f45", METAL2, 0.02)
     manos(D)
-    pan = pantalon(D, r=0.9, amp=0.003, sem=2.0, tris=2000)
+    pan = pantalon(D, r=0.9, amp=0.003, sem=2.0, tris=2000, largo=0.15)
     botas("#d8d4c8", O2, cana=0.135, puntera=O, borde=D)
     # chaleco de carrera ajustado, sin mangas, con cierre; brazos al aire y mangas de compresión en los antebrazos
     def col(p, n): return D if p.z < 0.905 or (abs(p.x) < 0.012 and p.y > 0) else O
     ch = torso(col, 0.148, 0.1, 0.88, cuello=0.016, amp=0.004, tris=2400, sem=5.0)
     mangas(lambda p, n: PIEL if p.z > 0.975 else D, r=(0.046, 0.042, 0.037), hombro=0.052, amp=0.002, tris=620)
     tt = arbol([ch]); tm = arbol(partes("manga")); tp = arbol([pan])
-    franja(tp, O); tobilleras(tp, 0.2); cintas(tm, [0.79])
+    franja(tp, O); tobilleras(tp, 0.21); cintas(tm, [0.79])
     duro("cinto", banda(tt, (0, 0, 0.9), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.028, 0.006, n=36), "#1c1f23", r_torso)
     reflejo_espalda(tt, 1.21, a=55)
     correa_cruzada(tt, (-0.11, 0, 1.262), (0.16, 0, 0.94), "#3a3f45", 0.03)
@@ -358,15 +358,15 @@ def medica():
     cinturon(tt, 0.885, P2, 0.034, METAL)
     cintas(tm, [0.8], V1 if False else REFLEJO)
     # capa corta clara (poncho) con capucha puesta
-    f = F(); f.falda(0.985, 1.275, (0.275, 0.218), (0.085, 0.08), 0, 2 * PI, 0.024, (8, 0.0, 0.017), cy=-0.006)
+    f = F(); f.falda(0.93, 1.285, (0.262, 0.2), (0.08, 0.075), 0, 2 * PI, 0.024, (10, 0.0, 0.024), cy=-0.006, perfil=0.5)
     f.toro((0, -0.008, 1.285), 0.07, 0.024, RX(-0.2), (1, 1.1, 1.3))
-    poncho = blando("poncho", f, lambda p, n: P2 if p.z < 1.003 else P, r_poncho, tris=2300, voxel=0.006, suav=4, pliegue=pliegues(0.004, 9, 9, 3))
+    poncho = blando("poncho", f, lambda p, n: P2 if p.z < 0.95 else P, r_poncho, tris=2500, voxel=0.006, suav=4, pliegue=pliegues(0.004, 9, 9, 3))
     f = F(); f.esf((0, -0.03, 1.5), (0.099, 0.1, 0.116)).esf((0, -0.05, 1.37), (0.088, 0.075, 0.075)).toro((0, 0.045, 1.478), 0.094, 0.015, RX(PI / 2 - 0.18), (1, 1.18, 1))
     f.esf((0, -0.1, 1.44), (0.05, 0.05, 0.07))
     blando("capucha", f, lambda p, n: P2 if (p.y > 0.03 and abs(p.z - 1.48) < 0.13) else P, r_fijo("head"), tris=900, voxel=0.005, suav=4, pliegue=pliegues(0.004, 22, 12, 8))
     tp = arbol([poncho])
-    emblema(tp, (0, 0, 1.12), (0, -1, 0.42), 0.13, P, (V1, CRUZ), r_poncho, "rect")                      # cruz verde en la espalda
-    emblema(tp, (0.085, 0, 1.13), (0, 1, 0.42), 0.07, P, (V1, CRUZ), r_poncho, "rect")                   # y en el pecho
+    emblema(tp, (0, 0, 1.1), (0, -1, 0.2), 0.13, P, (V1, CRUZ), r_poncho, "rect")                      # cruz verde en la espalda
+    emblema(tp, (0.085, 0, 1.1), (0, 1, 0.2), 0.07, P, (V1, CRUZ), r_poncho, "rect")                   # y en el pecho
     # mascarilla con válvula
     f = F(); f.esf((0, 0.07, 1.42), (0.062, 0.05, 0.052)).esf((0, 0.1, 1.415), (0.034, 0.026, 0.032))
     blando("mascarilla", f, "#e9ecea", r_fijo("head"), tris=300, voxel=0.005, suav=3)

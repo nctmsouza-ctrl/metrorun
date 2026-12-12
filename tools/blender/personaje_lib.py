@@ -107,7 +107,7 @@ class F:
         M = Matrix.Translation(c) @ (rot.to_matrix().to_4x4() if rot else Matrix.Identity(4))
         bmesh.ops.transform(t, matrix=M, verts=t.verts); s._une(t); return s
 
-    def falda(s, z0, z1, r0, r1, a0, a1, grosor=0.02, ondas=(7, 0.0, 0.03), cy=0.0, n=72, m=10, fase=0.0):
+    def falda(s, z0, z1, r0, r1, a0, a1, grosor=0.02, ondas=(7, 0.0, 0.03), cy=0.0, n=72, m=10, fase=0.0, perfil=1.0):
         """paño que cuelga: de z1 (arriba, radios r1=(rx,ry)) a z0 (ruedo, r0), entre los ángulos a0..a1 (0 = frente, + hacia la derecha).
         ondas=(cuántas, amplitud arriba, amplitud en el ruedo): caída de la tela."""
         t = bmesh.new(); G = []
@@ -117,7 +117,7 @@ class F:
                 a = a0 + (a1 - a0) * i / n; fila = []
                 for j in range(m + 1):
                     u = j / m; z = z1 + (z0 - z1) * u
-                    rx = r1[0] + (r0[0] - r1[0]) * u; ry = r1[1] + (r0[1] - r1[1]) * u
+                    ur = u ** perfil; rx = r1[0] + (r0[0] - r1[0]) * ur; ry = r1[1] + (r0[1] - r1[1]) * ur
                     k = 1 + (ondas[1] + (ondas[2] - ondas[1]) * u * u) * math.sin(a * ondas[0] + fase + 1.3 * math.sin(a * 2.3)) / max(rx, 1e-3)
                     k += (grosor / max(rx, 1e-3)) * (0.5 if cara else -0.5)
                     fila.append(t.verts.new((math.sin(a) * rx * k, cy + math.cos(a) * ry * k, z)))
@@ -136,6 +136,24 @@ class F:
             for j in range(m):
                 t.faces.new((O[0][j], O[0][j + 1], I[0][j + 1], I[0][j])); t.faces.new((I[n][j], I[n][j + 1], O[n][j + 1], O[n][j]))
         bmesh.ops.remove_doubles(t, verts=t.verts, dist=1e-5)
+        bmesh.ops.recalc_face_normals(t, faces=t.faces); s._une(t); return s
+
+    def loft(s, pts, tam, r=0.004, arriba=(0, 0, 1), tapa=True):
+        """viga de sección rectangular de cantos redondos que sigue los puntos; tam=(ancho, alto) o una lista por punto.
+        'alto' queda hacia 'arriba' (para piezas verticales pasar arriba=(0,1,0): alto = fondo)."""
+        pts = [Vector(p) for p in pts]; n = len(pts); tams = tam if isinstance(tam[0], (list, tuple)) else [tam] * n
+        t = bmesh.new(); rings = []
+        for i, p in enumerate(pts):
+            tg = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized(); u = Vector(arriba).cross(tg)
+            if u.length < 1e-4: u = Vector((1, 0, 0))
+            u.normalize(); v = tg.cross(u); w, h = tams[i]; rr = min(r, w * 0.49, h * 0.49); ring = []
+            for (cx, cy, a0) in ((1, 1, 0), (-1, 1, 90), (-1, -1, 180), (1, -1, 270)):
+                for k in range(3):
+                    a = math.radians(a0 + k * 45); ring.append(t.verts.new(p + u * (cx * (w / 2 - rr) + rr * math.cos(a)) + v * (cy * (h / 2 - rr) + rr * math.sin(a))))
+            rings.append(ring)
+        for i in range(n - 1):
+            for k in range(12): t.faces.new((rings[i][k], rings[i][(k + 1) % 12], rings[i + 1][(k + 1) % 12], rings[i + 1][k]))
+        if tapa: t.faces.new(rings[0][::-1]); t.faces.new(rings[-1])
         bmesh.ops.recalc_face_normals(t, faces=t.faces); s._une(t); return s
 
     def _une(s, t):
@@ -328,8 +346,8 @@ def _dirs(n=20):
     return out
 
 
-def terminar(salida, extras=None):
-    """oclusión + desgaste + pesos, y escribe el .glb. Devuelve (vértices, triángulos)."""
+def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14):
+    """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma)."""
     tree = arbol(); DIRS = _dirs()
     POS, NOR, COL, JNT, WGT, IDX = [], [], [], [], [], []
     cos_lim = math.cos(math.radians(42))
@@ -341,8 +359,8 @@ def terminar(salida, extras=None):
             tg = n.orthogonal().normalized(); bt = n.cross(tg); libres = 0.0
             for d in DIRS:
                 w = tg * d[0] + bt * d[1] + n * d[2]
-                h = tree.ray_cast(v.co + n * 0.004, w, 0.22)
-                libres += 1.0 if h[0] is None else min(1.0, h[3] / 0.22) * 0.5
+                h = tree.ray_cast(v.co + n * min(0.004, alcance * 0.05), w, alcance)
+                libres += 1.0 if h[0] is None else min(1.0, h[3] / alcance) * 0.5
             ao = libres / len(DIRS)
             # curvatura: cantos salientes más claros (desgaste), hendiduras más oscuras
             curv = 0.0
@@ -353,9 +371,9 @@ def terminar(salida, extras=None):
                 curv = max(-1.0, min(1.0, (v.co - m).dot(n) / max(L, 1e-5) * 2.2))
             base = hexc(p.color(v.co, n) if callable(p.color) else p.color)
             var = 1 + 0.05 * noise.noise(v.co * 23.0) + 0.04 * noise.noise(v.co * 61.0)
-            k = (0.5 + 0.5 * ao ** 0.9) * (1 + 0.14 * curv) * var * (0.9 + 0.1 * (n.z * 0.5 + 0.5))
+            k = (0.5 + 0.5 * ao ** 0.9) * (1 + desgaste * curv) * var * (0.9 + 0.1 * (n.z * 0.5 + 0.5))
             ncol.append(tuple(max(0.0, min(1.0, c * k)) for c in base))
-            w = sorted(p.regla(v.co).items(), key=lambda x: -x[1])[:4]; t = sum(x[1] for x in w) or 1.0
+            w = sorted(p.regla(v.co).items(), key=lambda x: -x[1])[:4] if piel else [("hips", 1.0)]; t = sum(x[1] for x in w) or 1.0
             q = [int(round(x[1] / t * 255)) for x in w]; q[0] += 255 - sum(q)
             npes.append(([ORDEN.index(x[0]) for x in w] + [0, 0, 0])[:4] + (q + [0, 0, 0])[:4])
         mapa = {}
@@ -405,7 +423,15 @@ def terminar(salida, extras=None):
         hijos = [1 + ORDEN.index(c) for c in ORDEN if HUESOS[c][0] == h]
         if hijos: nd["children"] = hijos
         nodos.append(nd)
-    gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender/personaje_lib.py"}, "scene": 0,
+    if not piel:   # sin esqueleto: se quitan pesos, huesos y sus datos
+        bin2 = bufs[:3] + [bufs[5]]; vistas, off = [], 0
+        for i, b in enumerate(bin2):
+            vistas.append({"buffer": 0, "byteOffset": off, "byteLength": len(b), "target": 34963 if i == 3 else 34962}); off += len(b)
+        acc = acc[:3] + [dict(acc[5], bufferView=3)]; bufs = bin2
+        gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "objeto", "mesh": 0}],
+                "meshes": [{"name": "objeto", "extras": extras or {}, "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3}]}],
+                "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
+    else: gltf = {"asset": {"version": "2.0", "generator": "cyber-vet tools/blender/personaje_lib.py"}, "scene": 0,
             "scenes": [{"nodes": [0, 1 + ORDEN.index("hips")]}], "nodes": nodos,
             "meshes": [{"name": "personaje", "extras": dict({"ax": AX}, **(extras or {})),
                         "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "JOINTS_0": 3, "WEIGHTS_0": 4}, "indices": 5}]}],

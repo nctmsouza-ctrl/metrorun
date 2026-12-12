@@ -55,8 +55,12 @@ const ARMAS3D=(()=>{
     dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
   };
   const GEO={};
+  // armas modeladas en Blender (tools/blender/armas.py → modelos/a_<id>.glb); si falta alguna, queda la armada por código de arriba
+  const MATG=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.58,metalness:0.3,envMapIntensity:0.7});
   function geo(id){
     if(GEO[id])return GEO[id];
+    if(hasModel("a_"+id)&&!/[?&]procedural/.test(location.search))
+      try{const g=glbGeometry("a_"+id);g.userData.glb=true;return GEO[id]=g;}catch(e){console.warn("modelo a_"+id+" no se pudo usar: "+e.message);}
     const B=new PR.Obra({arma:[0,0,0]}),G={};
     B.en("arma");M[id](B);PR.mallas(B,null,G);
     return GEO[id]=G.arma;
@@ -71,7 +75,7 @@ const ARMAS3D=(()=>{
     PR.mallas(B,null,G);return gFlecha=G.arma;
   }
   function malla(id){
-    const g=new THREE.Group(),m=new THREE.Mesh(geo(id),PR.mat);
+    const g=new THREE.Group(),G=geo(id),m=new THREE.Mesh(G,G.userData.glb?MATG:PR.mat);
     m.castShadow=true;g.add(m);g.userData.id=id;
     if(id==="arco"){
       const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute([0,0.475,0.12,0,0,0.12,0,-0.475,0.12],3));
