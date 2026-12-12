@@ -205,7 +205,7 @@ LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; N
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
 MATS = {"tela": (0.95, 0.0), "cuero": (0.42, 0.0), "metal": (0.28, 0.9), "piel": (0.58, 0.0), "goma": (0.62, 0.0), "plastico": (0.3, 0.0), "nailon": (0.46, 0.0),
-        "vidrio": (0.12, 0.0), "ojo": (0.42, 0.0), "pano": (0.9, 0.0), "madera": (0.6, 0.0), "pavon": (0.5, 0.6), "polimero": (0.55, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
+        "vidrio": (0.12, 0.0), "lente": (0.16, 0.6), "ojo": (0.42, 0.0), "pano": (0.9, 0.0), "madera": (0.6, 0.0), "pavon": (0.5, 0.6), "polimero": (0.55, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
 # brillo propio (canal rojo de la textura de material): la cinta reflectante y las luces blancas se leen de lejos en la noche
 BRILLO = {"luz": 1.0, "reflejo": 0.55}
 _MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
@@ -348,7 +348,7 @@ def r_bota(p):
 
 def r_brazo(p):
     n = "L" if p.x < 0 else "R"
-    w = cadena(-p.z, ["sh" + n, ("el" + n, -0.95625, 0.055), ("wr" + n, -0.70875, 0.03)])
+    w = cadena(-p.z, ["sh" + n, ("el" + n, -0.95625, 0.055), ("wr" + n, -0.70875, 0.05)])   # unión ancha en la muñeca: al girar la mano (para tomar el arma) el giro se reparte por el antebrazo
     t = ss(0.185, 0.14, abs(p.x)) * ss(1.1, 1.2, p.z) * 0.6   # la parte del hombro metida en el torso sigue un poco al pecho
     if t > 0:
         a = w.get("sh" + n, 0); w["sh" + n] = a * (1 - t); w["chest"] = a * t
@@ -580,7 +580,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
             # marco tangente como lo arma three.js: S = dP/du, T = dP/dv (v de glTF = 1 - v de Blender)
             e1, e2 = pb - pa, pc - pa; S = (e1 * (y2 - y0) - e2 * (y1 - y0)) / det; T = -(e2 * (x1 - x0) - e1 * (x2 - x0)) / det
             if S.length < 1e-12 or T.length < 1e-12: continue
-            S.normalize(); T.normalize(); na, nb, nc = a.normal, b.normal, c.normal; fn = fc.normal
+            S.normalize(); T.normalize(); na, nb, nc = a.normal, b.normal, c.normal; fn = fc.normal; ST = S.cross(T)
             aa, ab, ac = p.ao[a.index], p.ao[b.index], p.ao[c.index]; ca, cb, cc = p.cv[a.index], p.cv[b.index], p.cv[c.index]
             W0 = np.clip(w0[jj, ii], 0, 1).tolist(); W1 = np.clip(w1[jj, ii], 0, 1).tolist(); W2 = np.clip(w2[jj, ii], 0, 1).tolist()
             for t in range(len(W0)):
@@ -644,12 +644,13 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     w = ss(0.15, 0.6, curv); base = mezcla(base, (0.7, 0.7, 0.68), 0.25 * w); k *= 1 + 0.04 * g1; nh = nh + nvec(loc * 520.0) * 0.045; rug = rug + 0.1 * g2
                 elif m == "pelo" or m == "pelaje":
                     r = nz(Vector((loc.x * 150, loc.y * 150, loc.z * 11))); k *= 1 + 0.24 * r + 0.08 * g1; nh = nh + nvec(Vector((loc.x * 150, loc.y * 150, loc.z * 11))) * 0.1
-                elif m == "piel": k = (0.6 + 0.4 * k) * (1 + 0.015 * g1); rug = rug + 0.06 * g2   # la piel no lleva sombras tan duras como la ropa
+                elif m == "piel": k = (0.7 + 0.3 * k) * (1 + 0.012 * g1); rug = rug + 0.06 * g2
+                elif m == "lente": k = 0.75 + 0.25 * k   # el lente no se ensucia ni se oscurece en los rincones: tiene que brillar   # la piel no lleva sombras tan duras como la ropa
                 elif m == "pano": k = (0.45 + 0.55 * k) * (1 + 0.03 * g2); nh = nh + nvec(loc * 270.0) * 0.04   # paño liso (pañuelo): sin cantos gastados ni manchones
                 elif m == "nailon": k *= 1 + 0.03 * g1; rug = rug + 0.12 * max(0.0, nz(loc * 30.0)); nh = nh + nvec(loc * 300.0) * 0.015
                 elif m == "plastico" or m == "goma":
                     w = ss(0.15, 0.5, curv); base = mezcla(base, (0.8, 0.8, 0.78), 0.22 * w); k *= 1 + 0.05 * g1; rug = rug + 0.2 * max(0.0, nz(loc * 14.0)); nh = nh + nvec(loc * 240.0) * 0.02
-                if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo":
+                if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo" and m != "lente":
                     gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
                     if max(base) - min(base) > 0.25: base = tuple(x + (gris - x) * 0.14 for x in base)
                     sv = Vector(SEM); lado = 1 + 0.75 * LADO * max(-1.0, min(1.0, loc.x / 0.08))   # una pierna y un faldón más embarrados que los otros
@@ -660,7 +661,12 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 elif m == "reflejo": k = max(k, 0.92)
                 j, i = jj[t] + iy0, ii[t] + ix0
                 C[j, i, 0] = base[0] * k; C[j, i, 1] = base[1] * k; C[j, i, 2] = base[2] * k
-                x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N)); q = 0.5 / math.sqrt(x * x + y * y + z * z)
+                # el juego rearma la normal como x·S + y·T + z·N, y S, T, N no son perpendiculares entre sí (N va suavizada entre vértices):
+                # hay que despejar x, y, z de ese sistema. Proyectar sobre cada eje (como antes) dejaba un quiebre de luz en cada arista de la malla liviana.
+                TN = T.cross(N); dt3 = S.dot(TN)
+                if abs(dt3) > 0.25: x, y, z = nh.dot(TN) / dt3, nh.dot(N.cross(S)) / dt3, max(0.05, nh.dot(ST) / dt3)
+                else: x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N))
+                q = 0.5 / math.sqrt(x * x + y * y + z * z)
                 NM[j, i, 0] = x * q + 0.5; NM[j, i, 1] = y * q + 0.5; NM[j, i, 2] = z * q + 0.5
                 OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = met; OK[j, i] = True
         if alta: alta.free(); p.alta = None

@@ -7,7 +7,7 @@
 # Colores mate, cinta reflectante y luz blanca (sin neón), emblema a la espalda. Frente = +Y, derecha del personaje = +X.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bpy
+import bpy, bmesh
 from mathutils import Vector, Euler, noise
 import personaje_lib as L
 from personaje_lib import F, blando, duro, banda, parche, arbol, pliegues, ss, mezcla, hexc, AX, LX, r_fijo, r_torso, r_piernas, r_bota, r_brazo, r_abrigo, r_poncho
@@ -120,22 +120,32 @@ def rotura(lado, a, b, ancho, fondo):
     return m
 
 
+# CV_OJOS: "gafas" = lentes o visor en todas las vocaciones (los ojos apenas se insinúan detrás) · "pintados" = ojos pintados en la textura, sin gafas (salvo el ingeniero)
+# "mixto" (por defecto) = gafas donde el oficio las pide (atleta, ingeniero, veterinario, grafitera) y ojos pintados en la médica y la cantante
+OJOS = os.environ.get("CV_OJOS", "mixto")
+def gaf(nombre): return OJOS == "gafas" or (OJOS == "mixto" and nombre in ("atleta", "ingeniero", "veterinario", "grafitera"))
+CAB = float(os.environ.get("CV_CABEZA", "1.05"))
+CUE = float(os.environ.get("CV_CUELLO", "0.018"))   # cuánto baja la cabeza (m): cuello más corto   # tamaño de la cabeza (y de todo lo que va en ella) respecto del modelado
+
+
 def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=None, fem=False, barba=0.0, ceno=0.0, corte=None, melena_kw=None):
+    """cabeza estilizada: cráneo redondo, mejillas llenas, nariz corta y ancha, cuello grueso. Los ojos NO son esferas con blanco (se veían de muñeco):
+    van pintados en la textura sobre un párpado apenas abultado: almendra oscura, párpado de arriba grueso, sin blanco a la vista."""
     labios = labios or mezcla(piel, "#8a3a34", 0.5 if fem else 0.3)
     f = F(20)
-    f.esf((0, -0.004, 1.49), (0.079, 0.094, 0.102)).esf((0, 0.03, 1.455), (0.064, 0.062, 0.058))            # cráneo y cara media
-    f.esf((0, 0.03, 1.413), (0.055 if fem else 0.059, 0.06, 0.053)).esf((0, 0.067, 1.384), (0.024 if fem else 0.029, 0.022, 0.019))   # mandíbula y mentón
+    f.esf((0, -0.006, 1.492), (0.081, 0.095, 0.1)).esf((0, 0.032, 1.456), (0.068, 0.064, 0.062))            # cráneo y cara media
+    f.esf((0, 0.03, 1.414), (0.058 if fem else 0.063, 0.062, 0.054)).esf((0, 0.064, 1.386), (0.027 if fem else 0.033, 0.023, 0.021))   # mandíbula y mentón
     for s in (-1, 1):
-        f.cap((s * 0.064, -0.002, 1.428), (s * 0.022, 0.066, 1.381), 0.019, 0.015)                           # línea de la mandíbula
-        f.esf((s * 0.047, 0.057, 1.447), (0.024, 0.021, 0.018))                                               # pómulo
-        f.esf((s * 0.035, 0.0822, 1.503 - ceno * 0.004), (0.031, 0.013, 0.0098), Euler((0, s * (0.16 + ceno * 0.25), 0)))   # arco superciliar
-        f.esf((s * 0.0125, 0.099, 1.4345), (0.0085, 0.0088, 0.007))                                          # aleta de la nariz
-        f.esf((s * 0.0825, -0.006, 1.464), (0.0075, 0.019, 0.03), Euler((0, 0, -s * 0.4))).esf((s * 0.0805, -0.001, 1.44), (0.007, 0.0095, 0.012))   # oreja y lóbulo
-        f.cap((s * 0.03, 0.018, 1.29), (s * 0.058, -0.022, 1.4), 0.013, 0.012)                               # músculo del cuello
-    f.cap((0, 0.086, 1.492), (0, 0.1035, 1.4435), 0.0098, 0.0118)                                            # puente y punta de la nariz
+        f.cap((s * 0.062, 0.0, 1.428), (s * 0.025, 0.062, 1.384), 0.021, 0.017)                              # línea de la mandíbula
+        f.esf((s * 0.044, 0.056, 1.446), (0.028, 0.024, 0.024))                                               # mejilla llena (antes: pómulo afilado)
+        f.esf((s * 0.034, 0.0815, 1.5005 - ceno * 0.003), (0.032, 0.0135, 0.0105), Euler((0, s * (0.1 + ceno * 0.22), 0)))   # arco de la ceja
+        f.esf((s * 0.034, 0.0705, 1.4735), (0.0185, 0.0125, 0.0105))                                          # párpado: bulto apenas marcado donde va el ojo pintado
+        f.esf((s * 0.0135, 0.0925, 1.4405), (0.0098, 0.0095, 0.008))                                          # aleta de la nariz
+        f.esf((s * 0.0835, -0.006, 1.464), (0.0075, 0.019, 0.03), Euler((0, 0, -s * 0.4))).esf((s * 0.0815, -0.001, 1.44), (0.007, 0.0095, 0.012))   # oreja y lóbulo
+    f.cap((0, 0.086, 1.492), (0, 0.096, 1.455), 0.0125, 0.014).esf((0, 0.0985, 1.447), (0.0145, 0.012, 0.012))   # nariz corta: puente ancho y punta redonda
     f.esf((0, 0.0875, 1.4115), (0.023, 0.0115, 0.0072)).esf((0, 0.0865, 1.4005), (0.0195, 0.0115, 0.008))    # labios
-    f.cap((0, -0.012, 1.25), (0, -0.002, 1.4), 0.049, 0.044)                                                 # cuello
-    sombra = mezcla(piel, "#2a1410", 0.55)
+    f.cap((0, -0.016, 1.25), (0, -0.006, 1.405), 0.058, 0.053)                                               # cuello grueso
+    sombra = mezcla(piel, "#2a1410", 0.55); ir = hexc(iris)
     def tez(p, n):
         c = hexc(piel)
         if p.y > 0.03:
@@ -143,50 +153,125 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
             if p.y > 0.07 and d < 1: c = mezcla(c, labios, 0.85 * ss(1, 0.55, d))
             if p.y > 0.075 and abs(p.z - 1.4062) < 0.0011 and abs(p.x) < 0.019: c = mezcla(c, "#2a1210", 0.45)   # comisura
             for s in (-1, 1):
-                dd = math.hypot((p.x - s * 0.046) / 0.032, (p.z - 1.438) / 0.026)
-                if dd < 1: c = mezcla(c, "#b8483a", 0.2 * (1 - dd) ** 1.5)                                         # color en las mejillas
-                dd = math.hypot((p.x - s * 0.034) / 0.026, (p.z - 1.474) / 0.017)
-                if p.y > 0.06 and dd < 1.25: c = mezcla(c, sombra, 0.19 * ss(1.25, 0.5, dd))                 # cuenca del ojo
-                dd = math.hypot((p.x - s * 0.034) / 0.02, (p.z - 1.459) / 0.008)
-                if p.y > 0.06 and dd < 1: c = mezcla(c, "#4a2a3a", 0.2 * (1 - dd))                           # ojeras
+                dd = math.hypot((p.x - s * 0.046) / 0.034, (p.z - 1.438) / 0.028)
+                if dd < 1: c = mezcla(c, "#b8483a", 0.16 * (1 - dd) ** 1.5)                                  # color en las mejillas
+                dd = math.hypot((p.x - s * 0.034) / 0.03, (p.z - 1.476) / 0.019)
+                if p.y > 0.055 and dd < 1.3: c = mezcla(c, sombra, 0.3 * ss(1.3, 0.45, dd))                  # cuenca del ojo: sombra ancha y suave
             dd = math.hypot(p.x / 0.02, (p.z - 1.447) / 0.022)
-            if p.y > 0.085 and dd < 1: c = mezcla(c, "#b5503e", 0.22 * (1 - dd))                             # nariz más cálida
-            if p.z > 1.515: c = mezcla(c, "#ffe9c8", 0.07 * ss(1.515, 1.54, p.z))                            # frente algo más clara
-            if abs(p.x) < 0.012 and 1.428 < p.z < 1.436 and p.y > 0.09: c = mezcla(c, sombra, 0.35)          # bajo la nariz
-        if abs(p.x) > 0.07 and p.z > 1.43: c = mezcla(c, "#b5503e", 0.22)                                     # orejas
-        c = mezcla(c, sombra, 0.12 * ss(1.4, 1.36, p.z) + 0.025 * max(0.0, noise.noise(p * 30.0)))           # bajo la mandíbula; casi sin manchas (se veían como parches)
+            if p.y > 0.085 and dd < 1: c = mezcla(c, "#b5503e", 0.18 * (1 - dd))                             # nariz más cálida
+            if abs(p.x) < 0.012 and 1.43 < p.z < 1.437 and p.y > 0.09: c = mezcla(c, sombra, 0.3)            # bajo la nariz
+            if ojos and p.y > 0.05:
+                for s in (-1, 1):   # ceja pintada sobre el arco: gruesa hacia la nariz, fina hacia la sien, apenas fruncida (mirada firme, no triste)
+                    u = (abs(p.x) - 0.011) / 0.05
+                    if 0 <= u <= 1:
+                        zc = 1.4985 - ceno * 0.005 * (1 - u) + 0.0115 * u - 0.0085 * u * u; th = 0.0046 * (1 - 0.62 * u) * min(1.0, u * 9 + 0.35)
+                        d = abs(p.z - zc) / th
+                        if d < 1: c = mezcla(c, cejas, (0.95 - 0.3 * max(0.0, noise.noise(Vector((p.x * 900, p.z * 260, 0))))) * ss(1.0, 0.6, d))
+            if ojos and p.y > 0.06:
+                for s in (-1, 1):   # ojo pintado: almendra con la punta de afuera algo más alta; arriba la corta un párpado grueso
+                    dx = (p.x - s * 0.034) * s; dz = p.z - 1.4735 - dx * 0.1
+                    hz = 0.0046 if dz > 0 else 0.0062
+                    e = (dx / 0.0148) ** 2 + (dz / hz) ** 2
+                    if dz > 0 and e < 2.6 and abs(dx) < 0.0175 and dz < 0.0046 * math.sqrt(max(0.0, 1 - (dx / 0.0175) ** 2)) + 0.0042 and e >= 1:
+                        c = mezcla(c, "#1a0e0c", 0.9 if dz < 0.0046 * math.sqrt(max(0.0, 1 - (dx / 0.0165) ** 2)) + 0.0026 else 0.3)   # párpado de arriba: línea gruesa y, encima, el pliegue
+                    elif e < 1:
+                        r = math.hypot(dx + 0.0008, dz + 0.0004) / 0.0064
+                        if math.hypot(dx - 0.0024, dz - 0.0022) < 0.0011: c = hexc("#cfd4d6")                 # brillo chico
+                        elif r < 0.42: c = hexc("#060607")
+                        elif r < 1: c = mezcla(ir, "#000000", 0.45 + 0.25 * r)
+                        else: c = mezcla(mezcla("#8f867d", sombra, 0.45), "#1a0e0c", 0.5 * ss(0.0, 0.004, dz))   # casi nada de blanco, y en sombra
+                    elif e < 1.5 and dz < 0: c = mezcla(c, "#3a2024", 0.4 * ss(1.5, 1.0, e))                # borde de abajo y ojera corta
+        if abs(p.x) > 0.072 and p.z > 1.43: c = mezcla(c, "#b5503e", 0.2)                                     # orejas
+        c = mezcla(c, sombra, 0.14 * ss(1.4, 1.36, p.z))                                                     # bajo la mandíbula
         if barba and p.z < 1.44 and p.y > -0.01 and p.z > 1.36:
             c = mezcla(c, cejas, barba * (0.55 + 0.45 * noise.noise(p * 420)) * ss(1.445, 1.42, p.z) * ss(-0.01, 0.03, p.y))
         if corte and p.z > 1.44 and p.y < 0.07:   # pelo rapado pintado sobre el cráneo
             t = corte(p)
             if t > 0: c = mezcla(c, pelo or cejas, t * (0.7 + 0.3 * noise.noise(p * 500)))
         return c
-    blando("cabeza", f, tez, r_torso, tris=1500, voxel=0.003, suav=3, prio=2.0)
-    if ojos:
-        f = F(12)
-        for s in (-1, 1): f.esf((s * 0.034, 0.0768, 1.474), (0.0152, 0.0092, 0.0106))                       # ojo chico y hundido bajo la ceja
-        ir = hexc(iris)
-        def cojo(p, n):
-            s = 1 if p.x > 0 else -1; dx, dz = p.x - s * 0.0337, p.z - 1.4728; r = math.hypot(dx, dz)
-            if math.hypot(dx - 0.002, dz - 0.0022) < 0.0007: return "#9aa3a8"
-            if r < 0.0027: return "#0b0b0d"
-            if r < 0.0066: return mezcla(ir, "#000000", 0.34 + 0.22 * abs(math.sin(math.atan2(dz, dx) * 9)) * (r / 0.0066))
-            if r < 0.0078: return mezcla(mezcla(ir, "#000000", 0.7), "#8d857c", ss(0.0066, 0.0078, r) * 0.6)   # borde del iris difuminado
-            return mezcla(mezcla("#b3aba2", "#7c6e67", ss(0.007, 0.015, r)), "#30221f", 0.55 * ss(1.4725, 1.481, p.z) + 0.25 * ss(1.4705, 1.466, p.z))   # blanco apagado y en sombra bajo el párpado: no brilla en la noche
-        duro("ojos", f, cojo, r_fijo("head"), liso=True, prio=3.2, mat="ojo")
-        f = F(14)
-        for s in (-1, 1):   # párpados: cáscaras finas pegadas al ojo (arriba cubre poco: mirada despierta)
-            f.casquete((s * 0.034, 0.0768, 1.474), (0.0166, 0.0106, 0.012), z0=0.1 + ceno * 0.06, rot=Euler((0.12, 0, -s * 0.1)))   # párpado de arriba pesado
-            f.casquete((s * 0.034, 0.0768, 1.474), (0.0164, 0.0103, 0.0117), z1=-0.5, rot=Euler((-0.05, 0, 0)))
-        zl = 1.474 + 0.012 * (0.1 + ceno * 0.06)
-        duro("parpados", f, lambda p, n: mezcla(piel, "#1a0f0c", 0.5) if (zl - 0.0004 < p.z < zl + 0.0016 and p.y > 0.078) else mezcla(piel, "#4a2418", 0.22 if p.z < 1.474 else 0.12), r_fijo("head"), liso=True, mat="piel", prio=2.0)
-        f = F(7)
-        for s in (-1, 1):
-            a, b, c = Vector((s * 0.013, 0.0945, 1.5025 - ceno * 0.007)), Vector((s * 0.037, 0.0935, 1.5075)), Vector((s * 0.058, 0.0835, 1.5065 + ceno * 0.002))
-            f.esf((a + b) / 2, (0.0135, 0.0042, 0.003), Euler((0, -s * math.atan2(b.z - a.z, abs(b.x - a.x)), s * 0.05)))
-            f.esf((b + c) / 2, (0.0125, 0.0038, 0.0022), Euler((0, -s * math.atan2(c.z - b.z, abs(c.x - b.x)), -s * 0.45)))
-        duro("cejas", f, cejas, r_fijo("head"), liso=True, prio=2.0)
+    blando("cabeza", f, tez, r_torso, tris=1700, voxel=0.003, suav=5, prio=3.0 if ojos else 2.0)
     if pelo: melena(pelo, **(melena_kw or {}))
+
+
+def lente(tinte, claro="#dfe9ee", ojo=0.0, zc=1.474, alto=0.022):
+    """color de un lente: tinte oscuro que aclara hacia arriba (refleja el cielo), una franja de brillo en diagonal y, apenas, la sombra de los ojos detrás"""
+    def c(p, n):
+        t = max(0.0, min(1.0, (p.z - zc) / alto * 0.5 + 0.5)); col = mezcla(mezcla(tinte, "#000000", 0.45), mezcla(tinte, claro, 0.35), t ** 1.5)
+        u = (p.x * 0.75 + (p.z - zc)) * 60
+        col = mezcla(col, claro, 0.5 * max(0.0, 1 - abs(u - 0.9) / 0.32) + 0.22 * max(0.0, 1 - abs(u - 1.75) / 0.14))    # dos franjas de brillo
+        if ojo:
+            for s in (-1, 1):
+                d = math.hypot((p.x - s * 0.034) / 0.014, (p.z - zc) / 0.007)
+                if d < 1.3: col = mezcla(col, "#050506", ojo * ss(1.3, 0.5, d))
+        return (*hexc(col), "lente")
+    return c
+
+
+def visera(rx, ry, cy, zc, alto, amax=1.25, grosor=0.004, muesca=0.4, n=28, m=6, curva=0.12, caida=0.35):
+    """pantalla curva que envuelve la cara de sien a sien (visor de una pieza): alto = media altura al centro, se angosta hacia las sienes,
+    muesca = cuánto sube el borde de abajo sobre la nariz. Devuelve un F (cáscara con grosor)."""
+    f = F(); bm = f.bm; G = []
+    for cara in (0, 1):
+        g = []
+        for i in range(n + 1):
+            a = -amax + 2 * amax * i / n; fila = []; k = 1 - caida * (abs(a) / amax) ** 2; nar = muesca * math.exp(-(a / 0.22) ** 2)
+            for j in range(m + 1):
+                v = -1 + 2 * j / m; z = zc + alto * k * (v if v > 0 else v * (1 - nar)); e = 1 - curva * v * v + (grosor / rx if cara else 0)
+                fila.append(bm.verts.new((math.sin(a) * rx * e, cy + math.cos(a) * ry * e, z)))
+            g.append(fila)
+        G.append(g)
+    I, O = G
+    for i in range(n):
+        for j in range(m):
+            bm.faces.new((O[i][j], O[i + 1][j], O[i + 1][j + 1], O[i][j + 1])); bm.faces.new((I[i][j + 1], I[i + 1][j + 1], I[i + 1][j], I[i][j]))
+        bm.faces.new((I[i][0], I[i + 1][0], O[i + 1][0], O[i][0])); bm.faces.new((O[i][m], O[i + 1][m], I[i + 1][m], I[i][m]))
+    for j in range(m):
+        bm.faces.new((O[0][j], O[0][j + 1], I[0][j + 1], I[0][j])); bm.faces.new((I[n][j], I[n][j + 1], O[n][j + 1], O[n][j]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return f
+
+
+def correa_gafas(z, color, ancho=0.011, incl=0.0, grosor=0.0045, hebilla=None):
+    """elástico de las gafas: rodea la cabeza a la altura z, por sobre el pelo o el gorro"""
+    duro("elastico2", F().toro((0, -0.006, z), 0.0875, grosor, RX(incl), (1, 1.16, ancho / grosor), n=26, m=5), color, r_fijo("head"), liso=True, mat="goma")
+    if hebilla:
+        f = F()
+        for s in (-1, 1): f.caja((s * 0.0915, 0.012, z), (0.006, 0.02, ancho * 2.2), 0.002)
+        duro("hebillaG", f, hebilla, r_fijo("head"), mat="metal")
+
+
+def gafas_redondas(marco, tinte, r=0.027, mat="cuero", aro=METAL2, correa=NEGRO, puente=None, ojo=0.3, z=1.474, y0=0.066, y1=0.107, abre=0.2, lado=True):
+    """dos copas redondas con aro, lente con tinte y protección lateral (soldador, aviador): cada copa mira un poco hacia afuera"""
+    f = F(14); g = F(16); h = F(14)
+    for s in (-1, 1):
+        d = Vector((s * math.sin(abre), math.cos(abre), 0)); a = Vector((s * 0.035, y0, z)); b = a + d * (y1 - y0)
+        f.cil(a, b, r * 1.12, r)                                                                              # copa
+        rot = d.to_track_quat("Z", "Y").to_euler()
+        g.toro(b, r, 0.0042, rot, n=18, m=5)                                                                  # aro
+        h.torno([(r * 0.93, 0), (r * 0.6, 0.0026), (0, 0.0034)], b - d * 0.001, 16, rot=rot)                    # lente apenas curvo
+        if lado: f.caja(a + Vector((s * 0.03, -0.018, 0)), (0.012, 0.05, r * 1.5), 0.005, Euler((0, 0, -s * 0.5)))   # protección lateral hacia la sien
+    f.caja((0, y1 - 0.016, z + 0.003), (0.022, 0.012, 0.014), 0.004)                                          # puente sobre la nariz
+    duro("antiparras", f, marco, r_fijo("head"), mat=mat)
+    duro("aroG", g, puente or aro, r_fijo("head"), liso=True, mat="metal")
+    duro("vidrios", h, lente(tinte, ojo=0.0), r_fijo("head"), liso=True, mat="lente", prio=2.2)
+    correa_gafas(z + 0.004, correa, hebilla=aro)
+
+
+def gafas_visor(marco, tinte, alto=0.02, z=1.476, mat="plastico", correa=NEGRO, ojo=0.35, muesca=0.45, amax=1.2, grueso=0.008, ry=0.112, rx=0.089, rendija=None, vent=False, claro="#dfe9ee"):
+    """visor de una pieza (deportivo, de seguridad, de nieve o de escenario): marco blando alrededor y pantalla curva con tinte.
+    rendija = alto de la franja de lente si el resto de la pantalla es opaca (visor de escenario)."""
+    cy = -0.004
+    fr = visera(rx, ry, cy, z, alto + grueso, amax + 0.07, 0.007, muesca * 0.8, caida=0.3, curva=0.0)
+    def cmarco(p, n):
+        if vent and p.z > z + alto + 0.002 and abs(p.x) < 0.06 and int((p.x + 0.2) * 190) % 2: return (*hexc("#0c0d0f"), "goma")   # ranuras de ventilación
+        return marco(p, n) if callable(marco) else marco
+    blando("visorMarco", fr, cmarco, r_fijo("head"), tris=520, voxel=0.0032, suav=2, mat=mat, prio=1.5)
+    le = visera(rx + 0.0105, ry + 0.0105, cy, z, alto, amax, 0.003, muesca, caida=0.3, curva=0.05)   # la pantalla va por delante del marco, que asoma alrededor
+    base = lente(tinte, claro=claro, ojo=ojo, zc=z, alto=alto)
+    def clente(p, n):
+        if rendija and abs(p.z - z - 0.001) > rendija: return (*hexc(marco(p, n) if callable(marco) else marco)[:3], mat)
+        return base(p, n)
+    duro("vidrios", le, clente, r_fijo("head"), liso=True, mat="lente", prio=2.2)
+    correa_gafas(z + 0.002, correa, ancho=0.014)
 
 
 def melena(color, n=44, frente=0.62, nuca=-0.55, lados=-0.12, largo=1.0, grosor=0.0125, vol=1.0, sem=0.0, nombre="pelo", hueso="head", extra=None, tris=1500):
@@ -203,22 +288,44 @@ def melena(color, n=44, frente=0.62, nuca=-0.55, lados=-0.12, largo=1.0, grosor=
         capa = 0.004 * (i % 3)   # tres capas: unos mechones montan sobre otros
         pts = [sup(cor.slerp(fin, t * (1 - 0.05 * (i % 3))), 0.002 + capa * math.sin(t * PI) + vol * (0.006 * math.sin(t * PI) + 0.002 * math.sin(i * 3.1))) for t in (0.0, 0.3, 0.62, 0.86, 1.0)]
         if largo > 1 and cf < 0.55: pts.append(pts[-1] + Vector((fin.x * 0.012 + 0.006 * math.sin(i * 5.1), fin.y * 0.012, -0.045 * (largo - 1) * (0.75 + 0.25 * math.sin(i * 2.3)))))
-        g = grosor * (0.62 + 0.14 * math.sin(i * 4.7)); f.tubo(pts, [g * k for k in (0.9, 1.0, 0.95, 0.8, 0.5, 0.3)][:len(pts)])
+        g = grosor * (0.8 + 0.16 * math.sin(i * 4.7)); f.tubo(pts, [g * k for k in (0.9, 1.0, 1.0, 0.92, 0.78, 0.5)][:len(pts)])   # mechones gruesos de punta roma: la punta fina se rompía en astillas al reducir la malla
     if extra: extra(f)
-    return blando(nombre, f, color, r_fijo(hueso), tris=tris, voxel=0.0028, suav=1, mat="pelo", prio=1.4)
+    return blando(nombre, f, color, r_fijo(hueso), tris=tris, voxel=0.0028, suav=3, mat="pelo", prio=1.4)
+
+
+# Agarre: dónde queda el arma dentro de cada mano, en la postura de armado (brazo colgando). El juego lee estos números del .glb (extras.agarre).
+# Mano derecha: empuñadura de pistola. El origen del arma queda en AG_D; el cañón sigue al antebrazo (hacia abajo con el brazo colgando)
+# y el lomo del arma mira al frente: punto del arma (x, y, z) -> mano (AG_D.x + x, AG_D.y + z, AG_D.z - y).
+# Mano izquierda: guardamano. Una barra a lo largo de Y (el cañón) descansa en la palma; AG_I es el centro de esa barra y AG_R su radio.
+AG_D = (AX - 0.028, 0.043, 0.6465)
+AG_I = (-AX + 0.037, 0.012, 0.651)
+AG_R = 0.024
 
 
 def manos(color, puno=None, mat=None, unas=None):
+    """manos en postura de agarre: la derecha rodea una empuñadura de pistola con el índice estirado junto al gatillo y el pulgar por el otro lado;
+    la izquierda hace una C abierta para tomar el guardamano por debajo, con el pulgar hacia adelante."""
     for n, s in LADOS:
         f = F(10); x = s * AX
-        f.caja((x, 0.012, 0.668), (0.026, 0.08, 0.068), 0.011)                                               # palma más delgada
+        f.caja((x, 0.012, 0.668), (0.026, 0.08, 0.068), 0.011)                                               # palma
+        f.esf((x - s * 0.004, 0.036, 0.676), (0.013, 0.021, 0.024))                                          # base del pulgar
+        f.esf((x - s * 0.002, -0.016, 0.672), (0.012, 0.016, 0.026))                                         # canto de la mano
+        R = [0.0092, 0.0088, 0.0082, 0.0075, 0.0068]
         for k in range(4):
-            y = 0.045 - k * 0.0218; Lk = (0.92, 1.0, 0.94, 0.78)[k]; z = 0.642 - (0, 0, 0.002, 0.006)[k]
-            pts = [(x, y, z), (x - s * 0.004, y, z - 0.03 * Lk), (x - s * 0.02, y, z - 0.046 * Lk), (x - s * 0.036, y, z - 0.036 * Lk), (x - s * 0.04, y, z - 0.018 * Lk)]
-            f.tubo(pts, [0.0088, 0.0082, 0.0076, 0.007, 0.0064])                                             # dedos más finos, separados entre sí
-            f.esf((x + s * 0.004, y, z + 0.002), 0.0098).esf(pts[1], 0.0089).esf(pts[2], 0.0083)             # nudillos y falanges
-        f.tubo([(x - s * 0.004, 0.047, 0.684), (x - s * 0.014, 0.069, 0.662), (x - s * 0.03, 0.07, 0.638), (x - s * 0.042, 0.059, 0.624)], [0.0125, 0.0105, 0.0092, 0.008])   # pulgar
-        f.esf((x - s * 0.006, 0.04, 0.676), (0.012, 0.02, 0.022))                                            # base del pulgar
+            y = 0.045 - k * 0.0218; Lk = (0.95, 1.0, 0.95, 0.8)[k]; kn = (x + s * 0.002, y, 0.642 - (0, 0, 0.002, 0.006)[k])
+            if s > 0 and k == 0:   # índice estirado a lo largo del armazón, junto al gatillo
+                pts = [kn, (x - 0.003, 0.054, 0.612), (x - 0.005, 0.062, 0.585), (x - 0.006, 0.066, 0.566)]
+            elif s > 0:            # los otros tres rodean la empuñadura por delante y cierran sobre la cacha izquierda
+                pts = [kn, (x - 0.012, y, 0.627), (x - 0.036, y, 0.6255), (x - 0.053, y, 0.637 + 0.004 * (1 - Lk) * 5), (x - 0.054, y, 0.637 + 0.019 * Lk)]
+            else:                  # mano izquierda: C abierta alrededor del guardamano
+                c = (x + 0.037, 0.651); Rb = AG_R + 0.009
+                pts = [(x + 0.006, y, 0.640)] + [(c[0] - Rb * math.cos(math.radians(a)), y + 0.004 * (a / 175.0) * (1.5 - k), c[1] - Rb * math.sin(math.radians(a))) for a in (65, 110, 150 * Lk + 150 * (1 - Lk) * 0.9, 110 + 65 * Lk)]
+            f.tubo(pts, R[:len(pts)])
+            f.esf((kn[0] + s * 0.003, y, kn[2] + 0.003), 0.0102)                                              # nudillo
+            for q in pts[1:-1]: f.esf(q, 0.0088)                                                              # falanges
+        if s > 0: pul = [(x - 0.004, 0.046, 0.688), (x - 0.026, 0.058, 0.694), (x - 0.048, 0.058, 0.678), (x - 0.053, 0.057, 0.652)]   # pulgar: por detrás de la empuñadura y adelante por la cacha izquierda
+        else: pul = [(x + 0.004, 0.047, 0.688), (x + 0.02, 0.066, 0.69), (x + 0.036, 0.088, 0.686), (x + 0.044, 0.104, 0.682)]        # pulgar hacia adelante sobre el guardamano
+        f.tubo(pul, [0.0125, 0.011, 0.0096, 0.0085]); f.esf(pul[1], 0.0115)
         f.cap((x, 0.01, 0.7), (x, 0.008, 0.745), 0.026, 0.031)
         if puno: f.toro((x, 0.008, 0.742), 0.031, 0.0075, n=16, m=6)
         def col(p, nn, c=color, q=puno):
@@ -226,7 +333,7 @@ def manos(color, puno=None, mat=None, unas=None):
             if q and p.z > 0.728: return q
             if q and abs(p.z - 0.705) < 0.0022: return mezcla(c, "#000000", 0.45)                            # costura del guante
             return c
-        blando("mano" + n, f, col, r_brazo, tris=760, voxel=0.0022, suav=2, mat=mat, prio=1.8)
+        blando("mano" + n, f, col, r_brazo, tris=900, voxel=0.0021, suav=2, mat=mat, prio=1.8)
 
 
 def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, sem=0.0, plg=None, puno=0.0, mat=None, musculo=1.0, muneca=0.8, costura=True):
@@ -439,7 +546,8 @@ CRUZ = [(0.62, 0.2, 0), (0.2, 0.62, 0)]
 # ------------------------------------------------------------------ vocaciones
 def veterinario():
     T, T2, C, PAN = "#2c8a96", "#216b75", "#5b4a3a", "#d6cbae"
-    cabeza("#c79a76", "#3a2a1e", barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
+    cabeza("#c79a76", "#3a2a1e", ojos=not gaf("veterinario"), barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
+    if gaf("veterinario"): gafas_redondas(CUERO2, "#7a4e1a", r=0.0265, mat="cuero", aro="#b08a3c", correa=CUERO2, z=1.476)   # gafas de arriero: copas de cuero, aro de bronce, lente ámbar
     manos(CUERO, CUERO2)
     pantalon(uso("#4a4038", suciedad((-LX, 0.045, 0.45), 0.075, "#2a221b", 0.7, 1.0), suciedad((LX + 0.02, 0.0, 0.62), 0.05, "#655a4e", 0.5, 2.0)), sem=1.0, gluteo=0.8, tris=2000)   # rodilla izquierda embarrada (se hinca junto al perro)
     botas("#3a2a20", "#1c1512")
@@ -528,7 +636,8 @@ def veterinario():
 
 def atleta():
     O, O2, D = "#ee7422", "#c4571c", "#2a2e33"; PIEL = "#c98f6b"
-    cabeza(PIEL, "#2b1d16", fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
+    cabeza(PIEL, "#2b1d16", ojos=not gaf("atleta"), fem=True, ceno=0.2, melena_kw=dict(frente=0.7, grosor=0.011))
+    if gaf("atleta"): gafas_visor(D, "#d9682a", alto=0.024, z=1.476, grueso=0.004, muesca=0.5, amax=1.22, correa=O, claro="#ffe2b8")   # visor deportivo envolvente, lente naranja
     duro("cintillo", F().toro((0, -0.004, 1.538), 0.0915, 0.012, RX(0.12), (1, 1.14, 1.5), n=22, m=5), O, r_fijo("head"), liso=True)
     f = F(); f.tubo([(0, -0.095, 1.52), (0, -0.14, 1.505), (0, -0.165, 1.44), (0.005, -0.162, 1.36), (0.008, -0.148, 1.285)], [0.03, 0.037, 0.034, 0.025, 0.01])        # cola de caballo larga
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.14) * 9), mat="pelo")
@@ -624,7 +733,7 @@ def ingeniero():
     duro("cascoAro", F().toro((0, 0, 1.492), 0.111, 0.007, None, (1, 1.2, 1), n=20, m=4), M2, r_fijo("head"), liso=True)
     f = F(10); f.caja((0, 0.118, 1.555), (0.058, 0.034, 0.046), 0.01).cil((0, 0.13, 1.555), (0, 0.146, 1.555), 0.024)
     duro("foco", f, G2, r_fijo("head")); duro("focoLuz", F(10).esf((0, 0.147, 1.555), (0.02, 0.005, 0.02)), LUZ, r_fijo("head"), liso=True)
-    antiparras(G2)
+    gafas_redondas(G2, "#4f7885", r=0.029, mat="goma", aro=METAL2, correa=G2, z=1.476, y1=0.11)   # antiparras de soldar: copas de goma, aro de acero
     f = F(); f.esf((0, 0.044, 1.42), (0.078, 0.064, 0.054)).esf((0, 0.052, 1.375), (0.052, 0.036, 0.044)).toro((0, -0.006, 1.36), 0.066, 0.012, None, (1, 1.12, 1.6))
     blando("panuelo", f, "#6a5a48", r_fijo("head"), tris=420, voxel=0.005, suav=4, pliegue=pliegues(0.004, 45, 14, 3))
     # cajón de herramientas a la espalda, lona enrollada y antena
@@ -655,7 +764,8 @@ def ingeniero():
 
 def medica():
     V1, V2, P, P2 = "#2f8f63", "#226c4a", "#d8d6c8", "#bdbbad"
-    cabeza("#d7a583", None, cejas="#4a2c1c", fem=True, iris="#4f6a4a", corte=lambda p: ss(1.522, 1.54, p.z - 0.25 * abs(p.x - 0.012)))
+    cabeza("#d7a583", None, ojos=not gaf("medica"), cejas="#4a2c1c", fem=True, iris="#4f6a4a", corte=lambda p: ss(1.522, 1.54, p.z - 0.25 * abs(p.x - 0.012)))
+    if gaf("medica"): gafas_visor(P, "#7fa9b8", alto=0.029, z=1.477, grueso=0.006, muesca=0.4, amax=1.12, correa=BLANCO, ojo=0.55, vent=True)   # antiparras de seguridad claras: los ojos se adivinan detrás
     manos("#8fb7d6", mat="goma")
     pan = pantalon(uso("#3b5a4c", suciedad((-LX, 0.03, 0.33), 0.07, "#2a2a22", 0.6, 12.0), suciedad((LX, 0.04, 0.62), 0.04, "#5a3a30", 0.5, 16.0)), r=0.95, sem=5.0, tris=2500)
     botas("#e2e0d6", "#8f8d84", cana=0.19, cordones=True)
@@ -728,7 +838,8 @@ def brochazo(p, col):
 
 def grafitera():
     M, M2, D, D2 = "#c2358f", "#9a2670", "#4b4e58", "#34373d"; S = ["#c2358f", "#e2e0d6", "#3aa6a0", "#e0b23a"]
-    cabeza("#a87656", "#1e1a22", fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
+    cabeza("#a87656", "#1e1a22", ojos=not gaf("grafitera"), fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
+    if gaf("grafitera"): gafas_visor(manchas(D2, S, 31.0, 0.3, esc=40.0), "#2f8f8a", alto=0.027, z=1.468, grueso=0.009, muesca=0.5, amax=1.15, correa="#e2e0d6", ojo=0.2, claro="#f1c9e6")   # máscara de nieve salpicada de pintura, lente espejado
     manos(manchas("#22252a", S, 9.0, 0.25), mat="tela")
     pan = pantalon("#2f3237", r=0.93, sem=6.0, gluteo=0.8, tris=2200)
     botas(manchas(M, S, 11.0, 0.42), "#e2e0d6", cana=0.17, puntera="#e2e0d6")
@@ -767,7 +878,8 @@ def grafitera():
 
 def cantante():
     Fc, F2, D, D2, K = "#dc3d9f", "#9c2873", "#2c2f35", "#1f2226", "#e2ded2"
-    cabeza("#8f5f44", "#16131a", cejas="#120f14", fem=True, iris="#3a2a1c", melena_kw=dict(frente=0.75, lados=0.05, nuca=-0.3, grosor=0.011))
+    cabeza("#8f5f44", "#16131a", ojos=not gaf("cantante"), cejas="#120f14", fem=True, iris="#3a2a1c", melena_kw=dict(frente=0.75, lados=0.05, nuca=-0.3, grosor=0.011))
+    if gaf("cantante"): gafas_visor(K, Fc, alto=0.026, z=1.476, grueso=0.005, muesca=0.3, amax=1.08, correa=K, ojo=0.25, rendija=0.0085, claro="#ffd9f0")   # visor de escenario: pantalla blanca con una rendija de lente rosado
     manos(D2, mat="tela")
     pan = pantalon(uso(D, rotura("f", (-LX - 0.028, 0.452), (-LX + 0.03, 0.446), 0.009, "#8f5f44"), suciedad((LX, 0.04, 0.56), 0.05, "#4a4d55", 0.5, 17.0)), r=0.96, sem=7.0, tris=2400, largo=0.3)   # rodilla rota: se ve la piel
     botas("#2a2c30", K, cana=0.37, borde=K)
@@ -936,17 +1048,18 @@ if __name__ == "__main__":
         else: L.HUESOS, L.ORDEN = HUESOS_PERSONA, list(HUESOS_PERSONA)
         L.SEM, L.LADO = {"veterinario": ((3, 1, 7), -0.8), "atleta": ((11, 5, 2), 0.6), "ingeniero": ((6, 14, 9), 0.5), "medica": ((1, 8, 15), -0.5), "grafitera": ((17, 3, 4), 0.7), "cantante": ((9, 12, 6), -0.6)}.get(nombre, ((3, 1, 7), 0.0))
         fn()
-        if nombre != "perro":   # cabeza 8% más chica (y todo lo que va en ella): proporción menos de juguete
+        if nombre != "perro":   # tamaño de la cabeza (y de todo lo que va en ella)
             piv = Vector((0, -0.005, 1.335))
             for pt in L.PARTES:
                 if not set(pt.regla(Vector((0, 0, 1.5)))) <= {"head", "hair", "neck"}: continue
                 if callable(pt.color):   # las funciones de color pintan con las medidas originales: se les devuelve el punto sin achicar
-                    pt.color = (lambda p, n, c=pt.color: c(piv + (p - piv) / 0.92 if p.z > 1.358 else p, n))
+                    pt.color = (lambda p, n, c=pt.color: c(piv + (p - piv + Vector((0, 0, CUE))) / CAB if p.z > 1.345 else p, n))
                 for bm in (pt.bm, pt.alta):
                     if bm is None: continue
                     for v in bm.verts:
                         t = ss(1.3, 1.36, v.co.z)
-                        if t > 0: v.co = piv + (v.co - piv) * (1 - 0.08 * t)
-        datos = L.terminar(os.path.join(sal, "p_" + nombre + ".glb"), mugre=0.0 if nombre == "perro" else 0.45)
+                        if t > 0: v.co = piv + (v.co - piv) * (1 + (CAB - 1) * t) - Vector((0, 0, CUE * t))
+        datos = L.terminar(os.path.join(sal, "p_" + nombre + ".glb"), mugre=0.0 if nombre == "perro" else 0.45,
+                            extras=None if nombre == "perro" else {"agarre": [round(c, 5) for c in AG_D], "agarreI": [round(c, 5) for c in AG_I], "agarreR": AG_R})
         if fotos or (retratos and nombre in ROL):
             L.foto(datos, os.path.join(fotos, "blender-" + nombre + ".png") if fotos else "", retrato=os.path.join(retratos, ROL[nombre] + ".jpg") if (retratos and nombre in ROL) else None)

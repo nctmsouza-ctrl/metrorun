@@ -37,6 +37,28 @@ fs.mkdirSync(out, { recursive: true });
       guarda('personajes-' + n, r.d); console.log(n, JSON.stringify(r.i));
     }
   }
+  if (va('caras') || va('agarre')) { // primeros planos: la cara de cada vocación y las manos sobre el arma (reposo y apuntando, por los dos lados)
+    await p.evaluate(VOC => { VOC.forEach(v => crearCuerpo(v)); ARMAS3D.ids.forEach(id => ARMAS3D.malla(id));
+      __est.pone = (e, v, o) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), x = o.x || 0; if (o.arma) vestirArma(K, o.arma);
+        Object.assign(s, { onGround: true, face: o.f, pface: o.f, x, y: 0, z: 0 });
+        for (let k = 0; k < 120; k++) { s.x = x; s.z = 0; if (o.apunta) s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, { x, y: 0, z: 0 }, false); }
+        e.add(K.player); return K; }; }, VOC);
+    await p.waitForTimeout(1500);
+    if (va('caras')) for (const v of VOC) for (const [n, f, cx] of [['', 0.4, 0], ['-perfil', 1.45, 0]]) {
+      const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f }); return __est.foto(e, __est.cam(0, 1.52, -1.0, 0, 1.47, 0, 24), 900, 900); }, [v, f]);
+      guarda('cara-' + v + n, r.d);
+    }
+    if (va('agarre')) {
+      const TOMAS = { reposo: [0.5, 0, [-0.1, 1.2, -1.45, 0.02, 1.02, 0]], apunta: [-1.25, 1, [0, 1.42, -1.35, 0, 1.3, 0]], 'apunta-izq': [1.0, 1, [0, 1.42, -1.35, 0, 1.3, 0]] };
+      const lista = [];
+      for (const v of VOC) lista.push([v, null, 'agarre-' + v]);
+      for (const id of await p.evaluate(() => ARMAS3D.ids)) lista.push([process.env.ACABADO_VOC || 'veterinario', id, 'arma-' + id]);
+      for (const [v, arma, n] of lista) for (const [t, [f, apunta, c]] of Object.entries(TOMAS)) {
+        const r = await p.evaluate(([v, arma, f, apunta, c]) => { const e = __est.esc(); __est.pone(e, v, { f, apunta, arma }); return __est.foto(e, __est.cam(...c, 26), 800, 800); }, [v, arma, f, apunta, c]);
+        guarda(n + '-' + t, r.d);
+      }
+    }
+  }
   if (va('armas')) {
     const r = await p.evaluate(() => { const e = __est.esc(); e.children.pop();
       ARMAS3D.ids.forEach((id, i) => { const g = ARMAS3D.malla(id), k = { pistol: 1.9, dardosCorta: 1.7, clavadora: 1.5, recortada: 1.4, subfusil: 1.4, marcadora: 1.3 }[id] || 1; if (ARMAS3D.tensar) ARMAS3D.tensar(g, 0, true);
