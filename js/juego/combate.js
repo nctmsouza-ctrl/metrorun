@@ -731,7 +731,8 @@ function updCombat(dt){updCorpses(dt);
   }
   if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
   // aparición, zombis, abominaciones y ataques telegráficos solo en escenas con combate activo
-  const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
+  // (en red todavía no hay enemigos: los llevará el servidor, ver ROADMAP "Etapas de red")
+  const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
     updateNoises(dt);
     updCamps(dt);

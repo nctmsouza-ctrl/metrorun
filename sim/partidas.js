@@ -147,7 +147,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     server: servidor, path: '/red', maxPayload: 16 * 1024,
     verifyClient: ({ origin, req }) => conexiones < MAX_CONEXIONES && origenPermitido(origin, req.headers.host)
   });
-  wss.on('error', () => {}); // el puerto ocupado ya lo avisa el servidor web
+  wss.on('error', () => {}); // el puerto ocupado lo avisa server.js
   wss.on('connection', ws => {
     let j = null, esperando = false;
     conexiones++;

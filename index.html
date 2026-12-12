@@ -52,9 +52,26 @@
     <h1>CYBER-VET</h1>
     <p>Plaza de Maipú · Refugio Metro PM-01</p>
     <p class="sub">WASD / mando Xbox mover · E / D-pad ↑ interactuar · I mochila · M mapa · T ajustes</p>
-    <button type="button" id="continueBtn" hidden>CONTINUAR PARTIDA</button>
-    <button type="button" class="go">JUGAR</button>
+    <div id="menuInicio">
+      <button type="button" id="continueBtn" hidden>CONTINUAR PARTIDA</button>
+      <button type="button" class="go">JUGAR SOLO</button>
+      <div class="enred"><button type="button" id="redCrear">CREAR PARTIDA EN RED LOCAL</button><button type="button" id="redUnirse">UNIRSE (IP)</button></div>
+    </div>
+    <form id="redForm" hidden>
+      <h2 id="redTitulo"></h2>
+      <div id="redDatos">
+        <label>Dirección del anfitrión <input id="redIp" type="text" placeholder="192.168.1.20" autocomplete="off" spellcheck="false" maxlength="60"></label>
+        <label>Código (solo si hay varias partidas) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p>Elige tu vocación</p>
+      <div id="redVoc"></div>
+      <p class="sub">Por ahora la vocación solo te identifica: sus habilidades llegan más adelante.</p>
+      <div class="enred"><button type="submit" id="redEntrar">ENTRAR</button><button type="button" id="redVolver">VOLVER</button></div>
+      <p id="redMsg" role="status"></p>
+    </form>
   </div>
+  <div id="redInfo" class="t"></div>
+  <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
       <header><h2 id="backpackTitle">Mochila</h2><button id="backpackClose" type="button">Cerrar (I)</button></header>
@@ -128,6 +145,7 @@
 <script src="js/core/camara.js"></script>
 <script src="js/juego/hud.js"></script>
 <script src="js/core/escenas.js"></script>
+<script src="js/core/red.js"></script>
 <script src="js/core/bucle.js"></script>
 </body>
 </html>

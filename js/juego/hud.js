@@ -382,7 +382,8 @@ if(muteEl){
 const unstuckEl=$("unstuck");
 if(unstuckEl){
   unstuckEl.addEventListener("click",()=>{
-    if(typeof escenas!=="undefined"&&escenas&&escenas.respawn)escenas.respawn();
+    if(enRed)red.reinicio=true;
+    else if(typeof escenas!=="undefined"&&escenas&&escenas.respawn)escenas.respawn();
     else respawn();
     if(panel.classList.contains("on"))togglePanel();
     if(typeof sfx==="function")sfx("interact");
@@ -413,7 +414,9 @@ $("res").addEventListener("change",e=>{const [w,h]=e.target.value.split("x").map
 $("qual").value=QUAL;$("qual").addEventListener("change",e=>{setQuality(e.target.value);e.target.blur();});
 $("reset").addEventListener("click",()=>{
   for(const k in P_DEF){
+    if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor
     P[k]=P_DEF[k];
+    if(!inputs[k])continue; // dashSpeed no tiene perilla en el panel
     inputs[k][0].value=P[k];
     inputs[k][1].textContent=P[k];
   }
@@ -467,7 +470,7 @@ function startGame(resume=false){
       backpack.begin();
     }
   }
-  if(prog.lvl>=8&&!prog.prof)openProf();
+  if(prog.lvl>=8&&!prog.prof&&!enRed)openProf();
 }
 {const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");
   if(sv&&btn){

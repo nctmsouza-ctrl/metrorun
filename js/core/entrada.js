@@ -6,12 +6,12 @@ const keys={},pressedK={};
 const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
 "KeyD","ShiftLeft","ShiftRight","KeyC","Digit1","Digit2","Digit3","Digit4"];
 addEventListener("keydown",e=>{
-  if(e.target?.tagName==="TEXTAREA"||!$("backpack").hidden)return;
+  if(e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
-  if(e.code==="KeyQ"&&!e.repeat){if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
+  if(e.code==="KeyQ"&&!e.repeat){if(enRed){if(!paused)redUsarTecla(-1);}else if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
   if(e.code==="KeyE"&&!e.repeat){doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
@@ -54,7 +54,7 @@ canvas.addEventListener("wheel",e=>{
   }
 },{passive:false});
 let gpPrev=[],gpId=null;
-function doUse(){if(paused)return;if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");}
+function doUse(){if(paused)return;if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(typeof sfx==="function")sfx("interact");}else toast("NADA CERCA PARA USAR");}
 addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
 addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){

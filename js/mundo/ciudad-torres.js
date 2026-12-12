@@ -135,21 +135,24 @@ function ponerEn(s,x,y,z,yaw){
   s.flipT=0;
   if(yaw!=null)s.face=yaw;
 }
-let tpCaptura=null; // en red: si es una lista, tpTo solo anota el destino (lo aplica redPaso, en js/core/red-comun.js)
-function tpTo(x,y,z,yaw){
-if(tpCaptura){tpCaptura.push([x,y,z,yaw]);return;}
-tpFl.style.transition="none";
+// destello y cámara al llegar a otro punto
+function tpVista(x,y,z,yaw){tpFl.style.transition="none";
 tpFl.style.opacity=0.95;
 requestAnimationFrame(()=>{
   tpFl.style.transition="opacity .6s";
   tpFl.style.opacity=0;
 });
-  ponerEn(st,x,y,z,yaw);
   if(yaw!=null)cam.yaw=yaw;
   cam.fx=x;
   cam.fy=y+1.3;
   cam.fz=z;
-  }
+}
+let tpCaptura=null; // en red: si es una lista, tpTo solo anota el destino (lo aplica redPaso, en js/core/red-comun.js)
+function tpTo(x,y,z,yaw){
+if(tpCaptura){tpCaptura.push([x,y,z,yaw]);return;}
+  tpVista(x,y,z,yaw);
+  ponerEn(st,x,y,z,yaw);
+}
 function annex(tx,tz,tw,td,q,nx,nz,o){o=o||{};
   const S=SHOP[q],W=o.W||11.6,Dp=o.D||7.6,Hs=o.H||4.8,tk=0.4,DW=3.4,DH=3.4,v0=(nx?tw:td)/2,tX=nz,tZ=-nx,wk=roofKey(S.wall);
   const wx=(u,v)=>tx+tX*u+nx*v,wz=(u,v)=>tz+tZ*u+nz*v;

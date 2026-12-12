@@ -21,7 +21,8 @@ function cliente(origin) {
 }
 let huella;
 (async () => {
-  const servidor = http.createServer().listen(PORT), R = crearPartidas({ servidor, puerto: PORT, log: () => {} });
+  const servidor = http.createServer(); await new Promise((r, x) => servidor.on('error', x).listen(PORT, r));
+  const R = crearPartidas({ servidor, puerto: PORT, log: () => {} });
   huella = cargarMundo().evaluar(HUELLA);
   try {
     const a = cliente(), b = cliente();
@@ -46,6 +47,12 @@ let huella;
     await b.camina(480, 4, { prisa: 4 }); b.ws.send('{{{'); b.di({ t: 'c', c: [[1, 9, 9, 0, 0, 0], [null], [b.seq + 1, 0, 5, 0, 0, 0], 'x'] }); b.di([]); b.di(null);
     const seg = (performance.now() - t1) / 1000, m = z1 - b.e.y[2]; // en ~2 s: como mucho ~3 s de trote
     prueba('trampa', m < 6.5 * (seg + 1.2) && b.ws.readyState === 1, { segundos: +seg.toFixed(2), metros: +m.toFixed(1), normal: +(6.5 * seg).toFixed(1) });
+
+    // ascensor de la Torre Maipú (USE 3 = planta baja): desde lejos no hace nada; al lado, sube al piso 1 y el piso lo sostiene
+    const ja = R.salas.get(da.codigo).jugadores[0], usar = async () => { a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 3]] }); await a.camina(1); await wait(120); return a.e.y[1]; };
+    const lejos = await usar(); Object.assign(ja.st, { x: -81.5, y: 0.17, z: -238.6, vx: 0, vy: 0, vz: 0 });
+    const cerca = await usar(); for (let i = 0; i < 40; i++) a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 0]] }); await wait(600);
+    prueba('ascensor', lejos < 1 && cerca > 5 && Math.abs(a.e.y[1] - 6.1) < 0.2, { lejos, cerca, despues: a.e.y[1] });
 
     // sin noticias: el servidor le suelta las teclas y queda quieto
     await wait(2600); const q = Math.hypot(b.e.y[3], b.e.y[5]);

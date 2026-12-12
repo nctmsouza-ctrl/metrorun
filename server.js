@@ -41,7 +41,8 @@ app.use(express.static(ROOT, {
   }
 }));
 
-const servidor = app.listen(PORT, '0.0.0.0', () => {
+const servidor = app.listen(PORT, '0.0.0.0', err => {
+  if (err) { console.error(err.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿hay otra ventana con npm start?` : err.message); process.exit(1); }
   console.log(`Cyber-Vet listening on http://0.0.0.0:${PORT}`);
 });
 // partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
