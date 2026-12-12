@@ -8,7 +8,7 @@ const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["princ
 // cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: arco tensado 0 a 1
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
 const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,sprint:9,patada:0,subida:0,disp:0,tiros:0};
-const vocMia=()=>CUERPO.voc||"veterinario";
+const vocMia=()=>prog.voc||"veterinario";
 const esAfin=a=>!!a.voc&&a.voc.includes(vocMia());
 const armaInfo=()=>ARMAS[AR.id];
 const enMano=()=>typeof backpack!=="undefined"&&backpack?backpack:null;
@@ -297,8 +297,8 @@ function disparar(fuerza=1){
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza
       const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
-      impacto(e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),a.perdigones?false:s.cab>0,s.d[0],s.d[2],s.x,s.y,s.z);
-      if(a.perdigones&&s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
+      impacto(e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z);
+      if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
   if(a.mun==="b9"||a.mun==="c12"||a.mun==="b556"||a.mun==="b308"){fogon.position.set(bx,by,bz);fogon.scale.setScalar(a.perdigones?1.3:a.retro>0.03?1.2:0.7);fogon.visible=true;fogonT=0.045;}

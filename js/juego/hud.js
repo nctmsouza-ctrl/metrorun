@@ -29,6 +29,7 @@ function elegirVocacion(id){
   prog.prof=id==="veterinario"?"vet":null;
   saveProg();
   vestirCuerpo(CUERPO,id);
+  if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
   $("pwrap").dataset.role=ROL_RETRATO[id];
 }
 $("pwrap").dataset.role=ROL_RETRATO[prog.voc];
@@ -301,13 +302,14 @@ function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]
 const pct=x=>clamp(x,0,100).toFixed(1)+"%";
 // arma en la mano: nombre, cargador / reserva, y la mira (se abre con el abanico; la del rifle tapa los bordes)
 const armaEl=document.createElement("div"),visorEl=document.createElement("div"),cruzEl=$("cross");
-armaEl.id="arma";armaEl.className="t";armaEl.innerHTML='<span class="an"></span><span class="ab"></span><span class="ar"></span><i></i>';
+armaEl.id="arma";armaEl.className="t";armaEl.hidden=true;armaEl.innerHTML='<span class="an"></span><span class="ab"></span><span class="ar"></span><i></i>';
 visorEl.id="visor";visorEl.hidden=true;
 stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.querySelector(".t"));
 const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
 skEl[0].d.classList.add("disparo");
 function hudArma(){
-  const a=armaInfo(),c=armaCargada(),r=armaReserva();
+  const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started||enRed; // en red todavía no hay combate
+  if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
   wT(armaN,a.nombre);
   wT(armaB,a.mun?c:"—");wT(armaR,a.mun?"/ "+r:"");
   const vacia=!!a.mun&&c<=0;

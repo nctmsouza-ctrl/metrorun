@@ -72,8 +72,18 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   }
   // lo que lleva cada vocación: tubo, sus dos armas afines y la pistola 9 mm
   function equipoInicial() {
-    const voc = typeof CUERPO !== "undefined" && CUERPO.voc || "veterinario";
-    for (const id of ["tubo", ...armasDe(voc), "pistol"]) darArma(id);
+    const mias = ["tubo", ...armasDe(prog.voc), "pistol"];
+    for (const id of mias) {
+      if (quantity(id)) continue;
+      // si no cabe, deja un arma que no es de su vocación
+      while (weight() + items[id].w + 1.5 > maxWeight()) {
+        const sobra = [...stock.keys()].find(k => CONFIG.armas[k] && !mias.includes(k));
+        if (!sobra) break;
+        stock.delete(sobra);
+        cargadas.delete(sobra);
+      }
+      darArma(id);
+    }
   }
 
   function begin(profession) {
@@ -189,9 +199,9 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
 
   // balas en el cargador del arma "id"
   const cargador = id => cargadas.get(id) || 0;
-  // pasa n balas de la reserva al cargador
+  // pasa n balas de la reserva al cargador, sin pasarse de lo que cabe
   function cargar(id, n) {
-    const mun = CONFIG.armas[id].mun, k = Math.max(0, Math.min(n, quantity(mun)));
+    const { mun, cap, mas1 } = CONFIG.armas[id], k = Math.max(0, Math.min(n, quantity(mun), cap + (mas1 ? 1 : 0) - cargador(id)));
     if (!k) return 0;
     spend(mun, k);
     cargadas.set(id, cargador(id) + k);
@@ -201,7 +211,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const ranura = r => ranuras[r];
 
   function exportState() {
-    return { armas: 1, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration };
+    return { armas: 1, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration };
   }
 
   function importState(d) {
@@ -215,10 +225,11 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) add(id, qty | 0);
     for (const [id, n] of d.cargadas || []) if (quantity(id)) cargadas.set(id, Math.max(0, Math.min(n | 0, CONFIG.armas[id].cap + 1)));
     equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
-    const R = d.ranuras || {};
+    const R = d.voc === prog.voc && d.ranuras || {}; // con otra vocación parte con las armas de ella en la mano
     for (const r in ranuras) if (R[r] && quantity(R[r]) && CONFIG.armas[R[r]].ranura === r) ranuras[r] = R[r];
     for (const id of stock.keys()) if (CONFIG.armas[id] && !ranuras[CONFIG.armas[id].ranura]) ranuras[CONFIG.armas[id].ranura] = id;
-    const mano = VIEJAS[d.equippedWeapon] || d.equippedWeapon;
+    if (d.voc && d.voc !== prog.voc) for (const id of armasDe(prog.voc).reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
+    const mano = d.voc && d.voc !== prog.voc ? null : VIEJAS[d.equippedWeapon] || d.equippedWeapon;
     equipar(mano && quantity(mano) && CONFIG.armas[mano] ? mano : ranuras.principal || ranuras.secundaria || "tubo", true);
     equippedArmor = d.equippedArmor && quantity(d.equippedArmor) ? d.equippedArmor : null;
     calibration = Math.max(0, d.calibration | 0);

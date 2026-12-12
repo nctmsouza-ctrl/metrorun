@@ -50,9 +50,9 @@ const ARMAS3D=(()=>{
   /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona */
   const INFO={
     tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42]},dardosCorta:{tipo:"una",boca:0.27,fp:[0.15,-0.15,-0.42]},
-    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36]},
-    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36]},
-    dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42]}
+    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36]},
+    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.165]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36]},
+    dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
   };
   const GEO={};
   function geo(id){
@@ -87,7 +87,20 @@ const ARMAS3D=(()=>{
     if(P.getZ(1)!==z){P.setXYZ(1,0,0.02*tension,z);P.needsUpdate=true;}
     g.userData.flecha.visible=cargada;g.userData.flecha.position.z=z-0.02;
   }
-  return {INFO,malla,tensar,geoFlecha,ids:Object.keys(M)};
+  // manos para la primera persona: guante y manga con los colores de la vocación; la izquierda solo en las armas largas
+  const PIEL={atleta:["#2c2f34","#d9a27c"],ingeniero:["#6b4a30","#c99a2e"],medica:["#6f9fc4","#2f8f63"],veterinario:["#5d4330","#2c8a96"],grafitera:["#2b2e33","#3a3d44"],cantante:["#2b2e33","#5a3550"]},MANOS={};
+  const IZQ={subfusil:[-0.03,-0.02,-0.2],bombeo:[0,0.012,-0.36],clavadora:[-0.035,0.02,-0.15],fusil:[0,0.03,-0.33],cerrojo:[0,0.0,-0.3],dardosLarga:[0,0.005,-0.21],recortada:[0,0.01,-0.2],marcadora:[0,-0.03,-0.14]};
+  function manos(id,voc){
+    const k=id+voc;
+    if(!MANOS[k]){
+      const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];
+      B.en("arma").s(0.004,-0.03,0.014,0.034,0.046,0.04,g).b(0,-0.018,-0.026,0.046,0.052,0.03,g,0.014).l([0.008,-0.05,0.04],[0.07,-0.16,0.3],0.031,0.043,m);
+      if(z)B.s(z[0]-0.004,z[1]-0.018,z[2],0.042,0.032,0.05,g).l([z[0]-0.02,z[1]-0.045,z[2]+0.03],[z[0]-0.17,z[1]-0.22,z[2]+0.3],0.03,0.042,m);
+      PR.mallas(B,null,G);MANOS[k]=G.arma;
+    }
+    return new THREE.Mesh(MANOS[k],PR.mat);
+  }
+  return {INFO,malla,manos,tensar,geoFlecha,ids:Object.keys(M)};
 })();
 // armas con las que parte una vocación, la primera es la que lleva en la mano
 const armasDe=voc=>Object.keys(CONFIG.armas).filter(id=>(CONFIG.armas[id].voc||[]).includes(voc));

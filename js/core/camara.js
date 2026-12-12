@@ -124,15 +124,15 @@ let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45
 const fpArma={g:null,id:"",sway:0};
 function updFpArma(dt,hv){
   const ver=FP&&!AR.mira;
-  if(fpArma.id!==AR.id){
+  if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
-    fpArma.id=AR.id;fpArma.g=ARMAS3D.malla(AR.id);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
+    fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.g.add(ARMAS3D.manos(AR.id,prog.voc));fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id];
   g.visible=ver;if(!ver)return;
   fpArma.sway+=dt*(4+hv*0.9);
   const a=AR.ap,k=AR.patada,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0,b=Math.min(hv,9)*0.0016*(1-a),cd=clamp(AR.cd,0,0.3)/0.3;
-  g.position.set(lerp(I.fp[0],0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(I.fp[1],I.tipo==="arco"?-0.1:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.12,I.fp[2]+0.05*k-0.04*a);
+  g.position.set(lerp(I.fp[0],I.mira?I.mira[0]:0,a)+Math.sin(fpArma.sway)*b*1.5,lerp(I.fp[1],I.mira?I.mira[1]:-0.125,a)-Math.abs(Math.cos(fpArma.sway))*b-r*0.12,I.fp[2]+0.05*k-0.04*a);
   g.rotation.set(0.06*k-r*0.55,(1-a)*0.05+r*0.35,I.tipo==="arco"?-0.25*(1-a):r*0.3);
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
     const u=AR.golpeT>0?1-AR.golpeT/ARMAS.tubo.cad:0,s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
