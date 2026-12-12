@@ -106,7 +106,7 @@ function pass(m,t){qMesh.material=m;renderer.setRenderTarget(t);renderer.render(
 let postT=0;
 function renderPost(dt){postT+=dt;const q=qCfg();
   const activeScene=(typeof escenas!=="undefined"&&escenas?.renderScene)||scene;
-  const ci=typeof camInt==="number"?camInt:0;
+  const ci=typeof luzInt==="number"?luzInt:0;
   const isMetro=typeof escenas!=="undefined"&&!!escenas?.active?.indoor;
   matBright.uniforms.thr.value=0.74+0.16*ci;
   matFinal.uniforms.bloomStr.value=0.62-0.36*ci;

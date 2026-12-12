@@ -537,7 +537,7 @@ function updLights(dt){lpT-=dt;
       }
     }
     }
-  const ci=typeof camInt==="number"?camInt:0;
+  const ci=typeof luzInt==="number"?luzInt:0;
   for(const p of LP){
     const tgt=p.keep?1:0;
     p.k+=(tgt-p.k)*Math.min(1,5*dt);
@@ -560,7 +560,7 @@ const zF=new THREE.Color(0x07160f),zA=new THREE.Color(0x4a8a6a),zH=new THREE.Col
 zG=new THREE.Color(0x0a160e);
 let zInit=false;
 function updZone(dt){const dz=districtAt(st.x,st.z),D=DIS[dz],k=zInit?Math.min(1,1.4*dt):1;zInit=true;
-  const ci=typeof camInt==="number"?camInt:0;
+  const ci=typeof luzInt==="number"?luzInt:0;
   zF.lerp(_z2.setHex(D.fog),k);zA.lerp(_z2.setHex(D.amb),k);zH.lerp(_z2.setHex(D.hs),k);zG.lerp(_z2.setHex(D.hg),k);
   scene.fog.color.copy(zF);scene.background.copy(zF);ambL.color.copy(zA);hemiL.color.copy(zH);hemiL.groundColor.copy(zG);
   ambL.intensity=lerp(0.95,0.28,ci);hemiL.intensity=lerp(0.5,0.14,ci);sunL.intensity=lerp(0.72,0.1,ci);

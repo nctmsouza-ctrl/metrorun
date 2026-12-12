@@ -152,23 +152,33 @@ function setFP(v){
   }catch(e){}
 }
 try{if(localStorage.getItem("cv_fp")==="1")setTimeout(()=>setFP(true),0);}catch(e){}
-let inInt=false,camInt=0;
+// inInt: bajo techo dentro de un recinto · camInt: lo mismo suavizado rápido (cámara) · luzInt: suavizado lento (luz, exposición y brillo: sin saltos al entrar o salir)
+let inInt=false,camInt=0,luzInt=0;
+const _QT=[];
+// ¿hay losa o techo del recinto sobre la cabeza? Los recintos (INTR) llegan hasta el borde del pretil, más arriba que la azotea:
+// sin esta revisión, pararse en un techo plano, una terraza o una ruina sin techo contaba como estar adentro y todo se oscurecía.
+function bajoTecho(x,y,z,tope){
+  const B=qBoxesSurface(x-0.05,x+0.05,z-0.05,z+0.05,_QT),c=y+1;
+  for(let i=0;i<B.length;i++){const b=B[i];if(b.y0>=c&&b.y0<=tope&&b.x0<x&&b.x1>x&&b.z0<z&&b.z1>z)return true;}
+  return false;
+}
 function inInterior(){
   if(typeof escenas!=="undefined"&&escenas?.active?.indoor)return true;
-  for(const r of INTR)if(st.x>r.x0&&st.x<r.x1&&st.z>r.z0&&st.z<r.z1&&st.y>=r.y0&&st.y<r.y1)return true;
+  for(const r of INTR)if(st.x>r.x0&&st.x<r.x1&&st.z>r.z0&&st.z<r.z1&&st.y>=r.y0&&st.y<r.y1&&bajoTecho(st.x,st.y,st.z,r.y1+1.5))return true;
   return false;
 }
 function updCamera(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);cam.yaw+=inp.cx*2.2*P.sens*dt;cam.pitch=clamp(cam.pitch+inp.cy*1.4*P.sens*dt,PMIN(),PMAX());
   inInt=inInterior();
   camInt+=((inInt?1:0)-camInt)*Math.min(1,7*dt);
+  luzInt+=((inInt?1:0)-luzInt)*Math.min(1,2.4*dt);
   const kx=1-Math.exp(-14*dt),ky=1-Math.exp(-7*dt);cam.fx+=(s.x-cam.fx)*kx;cam.fz+=(s.z-cam.fz)*kx;
   cam.fy+=((s.y+lerp(1.18,1.08,camInt))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
   const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt);
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
-  if(typeof pglow!=="undefined"){pglow.intensity=lerp(0.12,0.26,camInt);pglow.distance=lerp(8,8.5,camInt);}
-  if(typeof pfill!=="undefined"){pfill.intensity=lerp(0.16,0.08,camInt);}
+  if(typeof pglow!=="undefined"){pglow.intensity=lerp(0.12,0.26,luzInt);pglow.distance=lerp(8,8.5,luzInt);}
+  if(typeof pfill!=="undefined"){pfill.intensity=lerp(0.16,0.08,luzInt);}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
   {const ex=cam.fx+dx*cam.dist,ez=cam.fz+dz*cam.dist,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,

@@ -22,8 +22,7 @@ function fillBlock(x0,x1,z0,z1,q,kind,style){lotSlab(x0,x1,z0,z1,q);const W=x1-x
       for(let i=0;i<n;i++){const t=-tot/2+bw/2+i*(bw+gap),bx=alongX?cx+t:cx+off,bz=alongX?cz+off:cz+t;
         if(cen){const nf=6+Math.floor(rng()*4),fh=3.4,ew=alongX?bw:bd,ed=alongX?bd:bw;
           edificio(bx,bz,ew,ed,nf,face,{fh,kind:"res",g:"shop",seed:arqSeed(),dmg:rng()<0.12});
-          const top=nf*fh+0.2,nc=pk([0x22e8ff,0xff2bd6,0xffd23f]);
-          strip(bx,top,bz,ew*0.7,0.18,ed*0.7,dimc(nc,0.65));
+          const top=nf*fh+0.2;pk([0,1,2]); // antes iba aquí una losa de neón (cian, magenta o amarilla) flotando sobre la azotea: se quitó; el pk() se queda para no correr el azar del mapa
           if(nf>=8){strip(bx+ew*0.25,top,bz+ed*0.2,0.22,4.5,0.22,0x2a3040);blinker(bx+ew*0.25,top+4.7,bz+ed*0.2,0xff2a2a,1.8);}
         }else if(rng()<0.55){const nf=5+Math.floor(rng()*3);
           edificio(bx,bz,alongX?bw:bd,alongX?bd:bw,nf,face,{fh:3.2,kind:"res",g:"shop",seed:arqSeed(),dmg:rng()<0.15});
