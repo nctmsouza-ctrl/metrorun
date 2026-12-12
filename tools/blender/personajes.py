@@ -39,8 +39,14 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16"):
     blando("cabeza", f, piel, r_torso, tris=1000, voxel=0.004, suav=5)
     if ojos:
         f = F(8)
-        for s in (-1, 1): f.esf((s * 0.034, 0.083, 1.474), (0.014, 0.008, 0.008))
+        for s in (-1, 1): f.esf((s * 0.034, 0.0805, 1.474), (0.0155, 0.008, 0.0095))
+        duro("ojosBlanco", f, "#d9d6cc", r_fijo("head"), liso=True)
+        f = F(8)
+        for s in (-1, 1): f.esf((s * 0.0335, 0.0855, 1.4735), (0.0082, 0.005, 0.0085))
         duro("ojos", f, "#15171a", r_fijo("head"), liso=True)
+        f = F(6)
+        for s in (-1, 1): f.esf((s * 0.034, 0.083, 1.4815), (0.0175, 0.0085, 0.0055), Euler((0.25, 0, 0)))   # párpado
+        duro("parpados", f, mezcla(piel, "#000000", 0.18), r_fijo("head"), liso=True)
         f = F(6)
         for s in (-1, 1): f.esf((s * 0.035, 0.088, 1.493), (0.02, 0.007, 0.005), Euler((0, s * 0.18, 0)))
         duro("cejas", f, cejas, r_fijo("head"), liso=True)

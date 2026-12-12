@@ -10,9 +10,9 @@ _aún sin usar:_
 ## js/juego/botin.js — 6 KB, 118 líneas
 `LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
 
-## js/backpack.js — 12 KB, 256 líneas
+## js/backpack.js — 13 KB, 269 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:138` `row:149` `render:169` `open:193` `close:200` `cargar:208` `exportState:218` `importState:222`
+`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:33` `add:49` `spend:55` `equipar:62` `darArma:67` `equipoInicial:75` `begin:90` `use:105` `craft:138` `row:150` `render:175` `open:206` `close:213` `cargar:221` `exportState:231` `importState:235`
 
 ## js/core/arranque.js — 3 KB, 63 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -151,9 +151,9 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 12 KB, 130 líneas
+## js/juego/personajes-armas.js — 12 KB, 132 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `INFO:51` `GEO:57` `MATG:59` `geo:60` `geoFlecha:70` `malla:77` `tensar:88` `PIEL:95` `IZQ:96` `manos:97` `vestirArma:123`
+`ARMAS3D:6` `INFO:51` `GEO:57` `MATG:59` `geo:60` `geoFlecha:70` `malla:77` `tensar:88` `PIEL:95` `IZQ:96` `manos:97` `vestirArma:125`
 
 ## js/juego/personajes.js — 7 KB, 89 líneas
 _versión con contorno oscuro (tipo pixel-art) y piezas de neón a brillo pleno para destacar silueta en la oscur_
@@ -169,9 +169,9 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 
 ## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
-## js/juego/zombis-motor.js — 21 KB, 319 líneas
+## js/juego/zombis-motor.js — 21 KB, 320 líneas
 _la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
-`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:120` `geos:121` `EMAT:142` `zModel:145` `POZOS:163` `pozo:164` `meter:169` `poner:179` `zDibujar:187` `zPrewarm:197` `ABOM:227` `zInfo:243` `GAIT:252` `zAttack:256` `zAnimate:257` `CORPSES:290` `zCorpse:291` `updCorpses:297` `zClearCorpses:311`
+`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:164` `pozo:165` `meter:170` `poner:180` `zDibujar:188` `zPrewarm:198` `ABOM:228` `zInfo:244` `GAIT:253` `zAttack:257` `zAnimate:258` `CORPSES:291` `zCorpse:292` `updCorpses:298` `zClearCorpses:312`
 
 ## js/juego/zataques.js — 21 KB, 370 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
@@ -228,9 +228,9 @@ _cada ataque que lanza el servidor queda anotado para que los navegadores lo rep
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:146` `inInterior:154` `updCamera:159` `updUse:221` `SMK:238` `mkSmoke:239` `STM:249` `mkSteam:250` `SPL:260` `mkSplash:261` `MST:275` `mkMist:276` `updFX:290` `updAmbient:335`
 
-## js/juego/hud.js — 20 KB, 510 líneas
+## js/juego/hud.js — 20 KB, 512 líneas
 _retrato pixelado_
-`ROL_RETRATO:25` `elegirVocacion:27` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:290` `wT:300` `wS:301` `hudArma:310` `hud:322` `togglePanel:386` `syncAudioUI:402` `lockPtr:481` `startGame:482`
+`ROL_RETRATO:25` `elegirVocacion:27` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:290` `wT:300` `wS:301` `hudArma:311` `hud:324` `togglePanel:388` `syncAudioUI:404` `lockPtr:483` `startGame:484`
 
 ## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_

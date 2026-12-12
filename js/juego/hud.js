@@ -306,11 +306,13 @@ armaEl.id="arma";armaEl.className="t";armaEl.hidden=true;armaEl.innerHTML='<span
 visorEl.id="visor";visorEl.hidden=true;
 stageEl.insertBefore(armaEl,$("toast"));stageEl.insertBefore(visorEl,stageEl.querySelector(".t"));
 const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2],armaT=armaEl.children[3];
+const armaI=document.createElement("b");armaI.className="ai";armaEl.insertBefore(armaI,armaN); // dibujo del arma en la mano (img/objetos)
 skEl[0].d.classList.add("disparo");
 function hudArma(){
   const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started;
   if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
   wT(armaN,a.nombre);
+  if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".png)";}
   wT(armaB,a.mun?c:"—");wT(armaR,a.mun?"/ "+r:"");
   const vacia=!!a.mun&&c<=0;
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}

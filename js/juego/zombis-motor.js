@@ -41,6 +41,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     // la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sólido
     const Hueco = Pn.filter(p => !p.em && oscuro(p.col)), gordo = h * 0.3, Brillo = Pn.filter(p => p.em).map(p => Object.assign({}, p, { s: p.s.map(v => v + gordo) }));
     Pn = Pn.filter(p => !p.em);
+    for (const p of Hueco) p.hueco = 1; // lo tallado se pinta oscuro solo adentro, para que la cara no quede entera negra
     for (const p of S.concat(Hueco, Brillo)) { p.E1 = redondea(p.e[0]); p.E2 = redondea(p.e[1]); p.ms = Math.min(p.s[0], p.s[1], p.s[2]); }
     const sup = (x, y, z) => { let d = campo(S, x, y, z) - infla; if (!det) d -= 0.006 * bulto(x, y, z);
       for (let i = 0; i < Hueco.length; i++) d = Math.max(d, -dist(Hueco[i], x, y, z) - 0.011);
@@ -90,7 +91,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], nx = Nn[i * 3], ny = Nn[i * 3 + 1], nz = Nn[i * 3 + 2];
       campo(S, x, y, z); let pr = S[_q];
       const jx = 0.013 * Math.sin(y * 71 + z * 43), jy = 0.013 * Math.sin(x * 63 + z * 51); // bordes irregulares en manchas y parches
-      for (let t = Pn.length - 1; t >= 0; t--) if (inside(Pn[t], x + jx, y + jy, z, gp)) { pr = Pn[t]; break; }
+      for (let t = Pn.length - 1; t >= 0; t--) if (inside(Pn[t], x + jx, y + jy, z, Pn[t].hueco ? h * 0.22 : gp)) { pr = Pn[t]; break; }
       for (let t = 0; t < Brillo.length; t++) if (dist(Brillo[t], x, y, z) < 0.005) { pr = Brillo[t]; break; }
       const ao = Math.max(0, Math.min(1, campo(S, x + nx * al, y + ny * al, z + nz * al) / al)), k = (0.66 + 0.34 * ao) * (1.04 + rnd() * 0.12) * (0.93 + 0.07 * ny);
       _c.setHex(pr.col);

@@ -97,7 +97,9 @@ const ARMAS3D=(()=>{
   function manos(id,voc){
     const k=id+voc;
     if(!MANOS[k]){
-      const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];
+      const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m0]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];
+      // la tela clara se ve muy encendida tan cerca de la cámara: se apaga un poco para que calce con el abrigo del modelo
+      const cm=new THREE.Color(m0),lum=cm.r*0.3+cm.g*0.59+cm.b*0.11,m="#"+cm.multiplyScalar(lum>0.3?0.7:0.92).getHexString();
       // manga: puño marcado y tres arrugas; guante: dedos que abrazan la empuñadura y pulgar
       const m2="#"+new THREE.Color(m).multiplyScalar(0.72).getHexString(),g2="#"+new THREE.Color(g).multiplyScalar(1.25).getHexString();
       const manga=(a,c,r0,r1)=>{B.l(a,c,r0,r1,m).s(a[0],a[1],a[2],r0*1.22,r0*1.22,r0*0.9,m2);
