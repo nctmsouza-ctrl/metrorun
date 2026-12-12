@@ -146,6 +146,39 @@ const PRUEBAS = {
     await p.close();
     return { ok: !errs.length && r.tex && r.quieto && r.defecto && r.armas >= 12 && r.casos === r.armas * 24 && r.dentro === 0 && r.peorPalma < 3 && r.dosManosCorre > 0.9 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
   },
+  // cambiar de arma a mitad de un gesto (solo dibujo): desde cada arma, apuntando, recargando o las dos cosas seguidas, se pasa a cada una de las otras,
+  // en tercera y en primera persona. Nada puede lanzar un error (pasar de apuntar un arma larga al tubo detenía el dibujo) ni dejar el arma o los brazos sin número
+  async cambioDeArma(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 200));
+      started = true; paused = false;
+      for (const c of CAMPS) { c.active = false; c.slots = []; } for (const e of enemies.slice()) removeEnemy(e);
+      const ids = Object.keys(ARMAS), d = { armas: ids.length, casos: 0, caidas: [], malos: [] }, dt = 1 / 60, inp = { ix: 0, iz: 0 };
+      for (const id of ids) ARMAS3D.malla(id);
+      await new Promise(r => setTimeout(r, 1500));
+      const paso = n => { for (let i = 0; i < n; i++) { updArmas(dt); animate(dt, inp); updCamera(dt, { cx: 0, cy: 0 }); } };
+      const num = K => [K.gunM, K.armR.sh, K.armR.el, K.armR.wr, K.armL.sh, K.armL.el, K.armL.wr].every(o => [o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w, o.position.x, o.position.y, o.position.z].every(Number.isFinite));
+      for (const fp of [false, true]) for (const fase of ['apunta', 'recarga', 'ambos']) for (const a of ids) for (const z of ids) {
+        if (a === z) continue;
+        const cual = a + ' → ' + z + ' ' + fase + (fp ? ' pp' : ''); d.casos++;
+        try {
+          setFP(fp); AR.apunta = false; AR.ap = 0; st.aimT = 0; empunar(a, true); AR.cd = 0; paso(2);
+          const rec = () => { if (ARMAS[a].mun) AR.rec = { t: 0, dur: Math.max(1, ARMAS[a].recarga || 1), tope: armaCargada() }; };
+          if (fase !== 'recarga') { AR.apunta = true; paso(12); }
+          if (fase !== 'apunta') { rec(); paso(fase === 'ambos' ? 4 : 12); }
+          empunar(z, true); paso(8);
+          const g = fp ? fpArma.g : CUERPO.armaG;
+          if (AR.id !== z || !g || g.userData.id !== z || !num(CUERPO) || (fp && fpBrazos.K && !num(fpBrazos.K))) d.malos.push(cual);
+        } catch (e) { if (d.caidas.length < 12) d.caidas.push(cual + ': ' + e.message); else d.caidas.n = (d.caidas.n || 12) + 1; }
+      }
+      AR.apunta = false; AR.rec = null; setFP(false);
+      d.caidasTotal = d.caidas.n || d.caidas.length; d.malos = d.malos.slice(0, 12); return d;
+    });
+    await p.close();
+    return { ok: !errs.length && r.armas >= 12 && r.casos === r.armas * (r.armas - 1) * 6 && !r.caidasTotal && !r.malos.length, ...r, errores: errs };
+  },
   // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
   async vocacion(b) {
     const { p, errs } = await abrir(b);

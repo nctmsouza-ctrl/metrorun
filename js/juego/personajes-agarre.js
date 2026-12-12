@@ -211,7 +211,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   if(P0)_porte(P0,W.q,W.G);
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
   if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
-  if(w>0.001||!P0){
+  if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior
     Q.eu.set((K.alza||0)+(K.patada||0)*0.12,0,(P.ap&&P.ap.rz)||0,"YXZ");Q.g.setFromEuler(Q.eu);
     W.qa.copy(Q.c).conjugate().multiply(Q.g); // apuntando: giro exacto respecto del cuerpo, llevado al marco del pecho
     const ap=P.ap;
