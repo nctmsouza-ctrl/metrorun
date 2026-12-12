@@ -322,5 +322,7 @@ if(_isHttp){const im=new Image();im.onload=()=>{const t=smoothT(new THREE.Textur
   }
   };
  im.onerror=()=>{};im.src="img/tex/ventanas.jpg";}
+// Gasta los mismos números de rng() que las ventanas que se generaban aquí: sin esto cambia el mapa entero.
+for(let i=0;i<128;i++)if(rng()<0.16)rng();
 const matCache={};function lam(c){return matCache[c]||(matCache[c]=new THREE.MeshLambertMaterial({color:c}));}
 
