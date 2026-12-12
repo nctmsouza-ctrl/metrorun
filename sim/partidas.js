@@ -108,7 +108,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0 });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0 });
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
@@ -131,12 +131,15 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
     j.credito = Math.min(60, j.credito + 1.02); // nadie avanza más rápido que el reloj del servidor (2 % de holgura entre relojes)
     if (!j.cola.length) {
       // sin noticias: al principio se espera; si sigue mudo se le sueltan las teclas (cae, frena) y esos pasos se le descuentan al volver
-      if (++j.callado > lim) { M.redPaso(j, [0, 0, 0, 0, j.cam.yaw, 0], FIX); M.redResorte(j.st, FIX); j.deuda = Math.min(MAX_COLA, j.deuda + 1); }
+      if (++j.callado > lim) { M.redPaso(j, [0, 0, 0, 0, j.cam.yaw, 0], FIX); M.redResorte(j.st, FIX); j.deuda = Math.min(MAX_COLA, j.deuda + 1); j.vuelta = 0; }
       return;
     }
     j.callado = 0;
-    while (j.deuda > 0 && j.cola.length > 1) { j.ack = j.cola.shift()[0]; j.deuda--; }
-    j.deuda = 0;
+    // los atrasados pueden llegar de a uno: la deuda se guarda hasta 1 s después de la vuelta. Si se olvidara con el primero, los demás
+    // quedarían en cola sin crédito para alcanzarlos, y el jugador seguiría atrasado mucho después del corte
+    // (un comando que usa un ascensor nunca se descarta)
+    while (j.deuda > 0 && j.cola.length > 1 && !j.cola[0][5]) { j.ack = j.cola.shift()[0]; j.deuda--; }
+    if (j.deuda > 0 && ++j.vuelta > 60) j.deuda = 0;
     for (let n = j.cola.length > 4 ? 2 : 1; n > 0 && j.cola.length && j.credito >= 1; n--) {
       const c = j.cola.shift();
       M.redPaso(j, c, FIX); M.redResorte(j.st, FIX);
@@ -157,7 +160,12 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log }) {
   }
   function latido() {
     const t = performance.now();
-    resto = Math.min(0.25, resto + (t - previo) / 1000); previo = t;
+    resto += (t - previo) / 1000; previo = t;
+    if (resto > 0.25) { // el PC se trabó: ese tiempo no se simula, pero se acredita, porque los jugadores sí siguieron mandando comandos.
+      // Sin esto sus atrasados quedarían en cola y los verían con ese atraso por muchos segundos
+      const perdidos = (resto - 0.25) / FIX; resto = 0.25;
+      for (const j of todos()) j.credito = Math.min(60, j.credito + perdidos);
+    }
     while (resto >= FIX) { resto -= FIX; paso(); }
   }
 

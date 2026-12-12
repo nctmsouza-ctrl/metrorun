@@ -6,7 +6,8 @@ if (process.argv[2] === 'tunnel') { // papel de cloudflared
   setTimeout(() => console.error('INF Registered tunnel connection connIndex=0'), 1500); setInterval(() => {}, 1000); return;
 }
 const { spawn } = require('child_process'), path = require('path'), WebSocket = require('ws');
-const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 12, ROOT = path.resolve(__dirname, '..'), wait = ms => new Promise(r => setTimeout(r, ms));
+const { puertosLibres } = require('./puertos');
+let PORT, OTRO; const ROOT = path.resolve(__dirname, '..'), wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0; const prueba = (n, ok, det = {}) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} tunel.${n} ${JSON.stringify(det)}`); };
 const CF = { Host: 'prueba-simulada.trycloudflare.com', Origin: 'https://prueba-simulada.trycloudflare.com', 'Cf-Connecting-Ip': '203.0.113.7' };
 function cliente(headers = {}) {
@@ -17,6 +18,7 @@ function cliente(headers = {}) {
   return c;
 }
 (async () => {
+  [PORT, OTRO] = await puertosLibres(2, 12);
   const srv = spawn(process.execPath, ['server.js', '--tunel'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), CLOUDFLARED: __filename } });
   let sale = ''; srv.stdout.on('data', d => { sale += d; }); srv.stderr.on('data', d => { sale += d; });
   const hasta = async re => { for (let i = 0; i < 200 && !re.test(sale); i++) await wait(50); return re.test(sale); };
@@ -41,9 +43,9 @@ function cliente(headers = {}) {
     prueba('otroSitioNo', !!c.falla, { falla: c.falla });
     a.ws.close(); b.ws.close();
     // Cloudflare saturado: se explica qué hacer y el juego sigue abierto para las otras redes
-    const s2 = spawn(process.execPath, ['server.js', '--tunel'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT + 1), CLOUDFLARED: __filename, CF_LLENO: '1' } });
+    const s2 = spawn(process.execPath, ['server.js', '--tunel'], { cwd: ROOT, env: { ...process.env, PORT: String(OTRO), CLOUDFLARED: __filename, CF_LLENO: '1' } });
     let t2 = ''; s2.stdout.on('data', d => { t2 += d; }); for (let i = 0; i < 100 && !/demasiados pedidos/.test(t2); i++) await wait(50);
-    const sigue = await fetch(`http://127.0.0.1:${PORT + 1}/`).then(x => x.ok, () => false); s2.kill();
+    const sigue = await fetch(`http://127.0.0.1:${OTRO}/`).then(x => x.ok, () => false); s2.kill();
     prueba('saturado', /demasiados pedidos/.test(t2) && sigue, { sigue });
   } catch (e) { fallas++; console.log('✗ tunel: ' + e.stack + '\n' + sale); }
   srv.kill();

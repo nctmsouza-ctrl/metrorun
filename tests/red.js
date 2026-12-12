@@ -3,7 +3,8 @@
 const http = require('http'), WebSocket = require('ws');
 const { crearPartidas, origenPermitido, direcciones } = require('../sim/partidas');
 const { HUELLA, cargarMundo } = require('../sim/cargar-mundo');
-const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 8, wait = ms => new Promise(r => setTimeout(r, ms));
+const { puertosLibres } = require('./puertos');
+let PORT; const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} red.${nombre} ${JSON.stringify(det)}`); };
 
@@ -21,6 +22,7 @@ function cliente(origin) {
 }
 let huella;
 (async () => {
+  [PORT] = await puertosLibres(1, 8);
   const servidor = http.createServer(); await new Promise((r, x) => servidor.on('error', x).listen(PORT, r));
   const R = crearPartidas({ servidor, puerto: PORT, log: () => {} });
   huella = cargarMundo().evaluar(HUELLA);
@@ -57,6 +59,13 @@ let huella;
     // sin noticias: el servidor le suelta las teclas y queda quieto
     await wait(2600); const q = Math.hypot(b.e.y[3], b.e.y[5]);
     prueba('silencio', q < 0.01, { velocidad: q });
+
+    // el PC del anfitrión se traba 0,9 s (dos veces) mientras se juega: los comandos juntados se aplican luego y no queda una cola pegada
+    { const jc = R.salas.get(da.codigo).jugadores[0]; let prox = performance.now();
+      const manda = async ms => { let cola = 1e9; const t = performance.now(); while (performance.now() - t < ms) { while (prox < performance.now()) { prox += 1000 / 60; a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 0]] }); } cola = Math.min(cola, jc.cola.length); await wait(4); } return cola; };
+      await manda(1500); jc.credito = 1; // jugando normal casi no hay crédito juntado
+      for (let v = 0; v < 2; v++) { const t = performance.now(); while (performance.now() - t < 900); await manda(2500); }
+      const cola = await manda(400); prueba('colaTrasTraba', cola <= 4, { enCola: cola }); }
 
     const mas = []; for (let i = 0; i < 4; i++) { const c = cliente(); mas.push([c, (await c.entra({ t: 'unirse' })).t]); }
     const extra = cliente(), llena = await extra.entra({ t: 'unirse' });
