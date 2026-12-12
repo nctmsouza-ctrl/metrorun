@@ -205,3 +205,11 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 /* jefe y avisos de peligro: siguen rojos (es la señal), pero sin el resplandor de neón */
 #bossbar:not([hidden]),#toast.rojo{filter:saturate(.55) brightness(1.04)}
 #bossbar .bbf i{background:linear-gradient(#d9604f,#8e1c22);box-shadow:none}
+/* menú de vocación: el retrato del mismo modelo de Blender en vez del ícono antiguo */
+#elige label.atleta img{content:url(../img/retratos/athlete.jpg)}
+#elige label.ingeniero img{content:url(../img/retratos/engineer.jpg)}
+#elige label.medica img{content:url(../img/retratos/medic.jpg)}
+#elige label.veterinario img{content:url(../img/retratos/vet.jpg)}
+#elige label.artista img,#elige label.grafitera img{content:url(../img/retratos/artist.jpg)}
+#elige label.cantante img{content:url(../img/retratos/singer.jpg)}
+#elige label img{object-fit:cover;border-radius:.3em;filter:none}
