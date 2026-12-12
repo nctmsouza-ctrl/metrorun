@@ -292,38 +292,12 @@ AG_I = (-AX + 0.037, 0.012, 0.651)
 AG_R = 0.024
 
 
-def manos(color, puno=None, mat=None, unas=None):
-    """manos en postura de agarre: la derecha rodea una empuñadura de pistola con el índice estirado junto al gatillo y el pulgar por el otro lado;
-    la izquierda hace una C abierta para tomar el guardamano por debajo, con el pulgar hacia adelante."""
-    for n, s in LADOS:
-        f = F(10); x = s * AX
-        f.caja((x, 0.012, 0.668), (0.026, 0.08, 0.068), 0.011)                                               # palma
-        f.esf((x - s * 0.004, 0.036, 0.676), (0.013, 0.021, 0.024))                                          # base del pulgar
-        f.esf((x - s * 0.002, -0.016, 0.672), (0.012, 0.016, 0.026))                                         # canto de la mano
-        R = [0.0092, 0.0088, 0.0082, 0.0075, 0.0068]
-        for k in range(4):
-            y = 0.045 - k * 0.0218; Lk = (0.95, 1.0, 0.95, 0.8)[k]; kn = (x + s * 0.002, y, 0.642 - (0, 0, 0.002, 0.006)[k])
-            if s > 0 and k == 0:   # índice estirado a lo largo del armazón, junto al gatillo
-                pts = [kn, (x - 0.004, 0.052, 0.615), (x - 0.008, 0.059, 0.592), (x - 0.014, 0.063, 0.576)]
-            elif s > 0:            # los otros tres rodean la empuñadura por delante y cierran sobre la cacha izquierda
-                pts = [kn, (x - 0.012, y, 0.627), (x - 0.036, y, 0.6255), (x - 0.053, y, 0.637 + 0.004 * (1 - Lk) * 5), (x - 0.054, y, 0.637 + 0.019 * Lk)]
-            else:                  # mano izquierda: C abierta alrededor del guardamano
-                c = (x + 0.037, 0.651); Rb = AG_R + 0.009
-                pts = [(x + 0.006, y, 0.640)] + [(c[0] - Rb * math.cos(math.radians(a)), y + 0.004 * (a / 175.0) * (1.5 - k), c[1] - Rb * math.sin(math.radians(a))) for a in (65, 110, 150 * Lk + 150 * (1 - Lk) * 0.9, 110 + 65 * Lk)]
-            f.tubo(pts, R[:len(pts)])
-            f.esf((kn[0] + s * 0.003, y, kn[2] + 0.003), 0.0102)                                              # nudillo
-            for q in pts[1:-1]: f.esf(q, 0.0088)                                                              # falanges
-        if s > 0: pul = [(x - 0.004, 0.046, 0.688), (x - 0.026, 0.058, 0.694), (x - 0.048, 0.058, 0.678), (x - 0.053, 0.057, 0.652)]   # pulgar: por detrás de la empuñadura y adelante por la cacha izquierda
-        else: pul = [(x + 0.004, 0.047, 0.688), (x + 0.02, 0.066, 0.69), (x + 0.036, 0.088, 0.686), (x + 0.044, 0.104, 0.682)]        # pulgar hacia adelante sobre el guardamano
-        f.tubo(pul, [0.0125, 0.011, 0.0096, 0.0085]); f.esf(pul[1], 0.0115)
-        f.cap((x, 0.01, 0.7), (x, 0.008, 0.745), 0.026, 0.031)
-        if puno: f.toro((x, 0.008, 0.742), 0.031, 0.0075, n=16, m=6)
-        def col(p, nn, c=color, q=puno):
-            if callable(c): c = c(p, nn)
-            if q and p.z > 0.728: return q
-            if q and abs(p.z - 0.705) < 0.0022: return mezcla(c, "#000000", 0.45)                            # costura del guante
-            return c
-        blando("mano" + n, f, col, r_brazo, tris=900, voxel=0.0021, suav=2, mat=mat, prio=1.8)
+import guantes as GUA   # guantes detallados por vocación (v8)
+
+
+def manos(color, puno=None, mat=None, estilo="cuero"):
+    """manos enguantadas en postura de agarre (tools/blender/guantes.py): mismas líneas de dedos de siempre, guante propio de cada oficio"""
+    GUA.manos(color, puno, mat, estilo, LADOS, AG_R)
 
 
 BRAZO_REAL = None   # True/False (femenino/masculino): mangas() usa el brazo de la malla humana real en vez del armado por fórmulas
@@ -542,7 +516,7 @@ def veterinario():
     T, T2, C, PAN = "#2c8a96", "#216b75", "#5b4a3a", "#d6cbae"
     cabeza("#c79a76", "#3a2a1e", ojos=False, barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
     GAF.gafas("veterinario")
-    manos(CUERO, CUERO2)
+    manos(CUERO, CUERO2, estilo="cuero")
     pantalon(uso("#4a4038", suciedad((-LX, 0.045, 0.45), 0.075, "#2a221b", 0.7, 1.0), suciedad((LX + 0.02, 0.0, 0.62), 0.05, "#655a4e", 0.5, 2.0)), sem=1.0, gluteo=0.8, tris=2000)   # rodilla izquierda embarrada (se hinca junto al perro)
     botas("#3a2a20", "#1c1512")
     # abrigo largo: torso, cuello alto y faldón abierto adelante con caída de tela
@@ -637,7 +611,7 @@ def atleta():
     f = F(); f.tubo([(0, -0.095, 1.52), (0, -0.14, 1.505), (0, -0.165, 1.44), (0.005, -0.162, 1.36), (0.008, -0.148, 1.285)], [0.03, 0.037, 0.034, 0.025, 0.01])        # cola de caballo larga
     blando("cola", f, "#2b1d16", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.14) * 9), mat="pelo")
     mascara("#3a3f45", METAL2, 0.02)
-    manos(D, mat="goma")
+    manos(D, estilo="tecnico")
     pan = pantalon(uso(lambda p, n: (raya(O, min(p.z - 0.2, 0.405 - p.z) - 0.008, 0.0025, hilo=False) if 0.2 < p.z < 0.405 else D), suciedad((LX, 0.05, 0.455), 0.05, "#6f747b", 0.6, 4.0), rotura("f", (LX - 0.022, 0.5), (LX + 0.024, 0.492), 0.007, PIEL), suciedad((-LX, -0.03, 0.3), 0.06, "#5a4634", 0.55, 14.0)), r=0.9, amp=0.003, sem=2.0, tris=2400, largo=0.15, pretina=False)   # calzas oscuras y medias de compresión naranjas
     botas("#d8d4c8", O2, cana=0.135, puntera=O, borde=D, mat="tela")
     # chaleco de carrera ajustado, sin mangas, con cierre; brazos al aire y mangas de compresión en los antebrazos
@@ -702,7 +676,7 @@ def atleta():
 def ingeniero():
     M, M2, G, G2 = "#c99a2e", "#a67c1f", "#4a4f55", "#383c41"
     cabeza("#b98562", None, ojos=False)
-    manos("#7b5a36", "#5f4428")
+    manos("#7b5a36", "#5f4428", estilo="obra")
     pan = pantalon(uso(G, remiendo("f", -0.088, 0.64, 0.036, 0.045, "#5d6570", -0.12), suciedad((0.09, 0.06, 0.6), 0.065, "#26221c", 0.65, 9.0)), r=1.07, sem=3.0, tris=2600)
     botas("#2e2b28", "#191817", cana=0.2, puntera="#3d3934")
     rodilleras(G2); bolsillos_carga(G2)
@@ -763,7 +737,7 @@ def medica():
     V1, V2, P, P2 = "#2f8f63", "#226c4a", "#d8d6c8", "#bdbbad"
     cabeza("#d7a583", None, ojos=False, cejas="#4a2c1c", fem=True, iris="#4f6a4a", corte=lambda p: ss(1.522, 1.54, p.z - 0.25 * abs(p.x - 0.012)))
     GAF.gafas("medica")
-    manos("#8fb7d6", mat="goma")
+    manos("#8fb7d6", estilo="nitrilo")
     pan = pantalon(uso("#3b5a4c", suciedad((-LX, 0.03, 0.33), 0.07, "#2a2a22", 0.6, 12.0), suciedad((LX, 0.04, 0.62), 0.04, "#5a3a30", 0.5, 16.0)), r=0.95, sem=5.0, tris=2500)
     botas("#e2e0d6", "#8f8d84", cana=0.19, cordones=True)
     rodilleras("#55625b", "#6f7d75")
@@ -837,7 +811,7 @@ def grafitera():
     M, M2, D, D2 = "#c2358f", "#9a2670", "#4b4e58", "#34373d"; S = ["#c2358f", "#e2e0d6", "#3aa6a0", "#e0b23a"]
     cabeza("#a87656", "#1e1a22", ojos=False, fem=True, iris="#6a4a2a", ceno=0.5, melena_kw=dict(vol=0.3, grosor=0.008, largo=2.2, nuca=-0.75, lados=-0.35))
     GAF.gafas("grafitera")
-    manos(manchas("#22252a", S, 9.0, 0.25), mat="tela")
+    manos(manchas("#2b2e33", S, 9.0, 0.33, esc=30.0), estilo="pintor")
     pan = pantalon("#2f3237", r=0.93, sem=6.0, gluteo=0.8, tris=2200)
     botas(manchas(M, S, 11.0, 0.42), "#e2e0d6", cana=0.17, puntera="#e2e0d6")
     # abrigo oscuro largo con capucha caída y manchas de pintura
@@ -877,7 +851,7 @@ def cantante():
     Fc, F2, D, D2, K = "#dc3d9f", "#9c2873", "#2c2f35", "#1f2226", "#e2ded2"
     cabeza("#8f5f44", "#16131a", ojos=False, cejas="#120f14", fem=True, iris="#3a2a1c", melena_kw=dict(frente=0.75, lados=0.05, nuca=-0.3, grosor=0.011))
     GAF.gafas("cantante")
-    manos(D2, mat="tela")
+    manos("#1b1c20", estilo="fino")
     pan = pantalon(uso(D, rotura("f", (-LX - 0.028, 0.452), (-LX + 0.03, 0.446), 0.009, "#8f5f44"), suciedad((LX, 0.04, 0.56), 0.05, "#4a4d55", 0.5, 17.0)), r=0.96, sem=7.0, tris=2400, largo=0.3)   # rodilla rota: se ve la piel
     botas("#2a2c30", K, cana=0.37, borde=K)
     franja(arbol([pan]), K, 0.4, 0.74)
