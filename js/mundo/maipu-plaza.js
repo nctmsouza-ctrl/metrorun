@@ -136,7 +136,9 @@ function buildPlaza(){const P=PLZ;MAPLOTS.push([P.x0,P.x1,P.z0,P.z1,5]);
   for(let t=0.08;t<0.95;t+=0.14){
     for(const p of [PATHS[0],PATHS[4]]){
       const x=p[0]+(p[2]-p[0])*t,z=p[1]+(p[3]-p[1])*t;
-      lamp(x+3.6,z+3.6,pk([0xdca052,0xd4b276,0xb6c4cc]),5.4);
+      // al otro lado del sendero si ese sitio ya está ocupado (uno quedaba dentro de una fila de sacos)
+      const sd=ocupado(x+3.1,x+4.1,z+3.1,z+4.1,0.5)?-3.6:3.6;
+      lamp(x+sd,z+sd,pk([0xdca052,0xd4b276,0xb6c4cc]),5.4);
     }
   }
   // locales callejeros orgánicos en fachadas reales frente a la Plaza (sin carteles planos de texto artificial)

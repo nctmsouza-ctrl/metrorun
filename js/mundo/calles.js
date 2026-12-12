@@ -221,6 +221,33 @@ function buildSurvivorSign(x,z,yaw,txt,col,withTrace,Y){
   }
 }
 
+/* ---- objetos colocados a mano: [x,z,...]. Van aquí arriba (y no dentro de streetDress) porque la vegetación,
+   que se arma antes, les deja el sitio libre (reservado() en veredas.js) ---- */
+// puestos de control / triaje abandonados en esquinas clave de Maipú: [x,z,giro,sanitario,título,guía]
+const PUESTOS_CTRL=[
+  [58,-24.5,0.22,false,"ZONA EN CUARENTENA","← LA BOCA CAYÓ"],
+  [-30,26.5,Math.PI-0.18,true,"CONTROL SANITARIO","METRO PAJARITOS →"],
+  [-30,-25.5,-0.24,false,"EVACUACIÓN · SECTOR 5","CRUCE PAJARITOS →"],
+  [158,-246.4,0.08,false,"TOQUE DE QUEDA","↙ ESQUINA PAJARITOS"], // sobre la explanada del Consistorial (antes tapaba el paso entre los dos edificios)
+  [422,-25.5,-0.32,true,"FILTRO OBLIGATORIO","← METRO PAJARITOS"]
+];
+// marcas pintadas por sobrevivientes con pistas hacia el refugio detrás del Metro: [x,z,giro,texto,color,rastro]
+const MARCAS_SOBREV=[
+  [32,-24,0.24,"LA BOCA CAYÓ · RODEA POR ATRÁS ↑","#e4dfd0",false],
+  [108,-21.8,-0.06,"← METRO EN ESQUINA PAJARITOS","#e4dfd0",true],
+  [224,-21.8,-0.05,"← SIGUE 5 DE ABRIL AL REFUGIO","#e4dfd0",true],
+  [54,21.8,Math.PI+0.14,"↑ DETRÁS DEL DERRUMBE · SIGUE EL CABLE","#d8e2c8",true],
+  [-82,-22.2,0.08,"REFUGIO EN PAJARITOS × 5 DE ABRIL →","#e4dfd0",true],
+  [-82,22.2,Math.PI-0.06,"BUSCA EL HUMO EN LA ESQUINA →","#d8e2c8",true],
+  [94,-243.8,0.06,"↙ PAJARITOS · DETRÁS DEL METRO","#e4dfd0",false], // en la vereda del Consistorial (antes pisaba la calzada)
+  [21.5,32,-Math.PI/2+0.1,"↑ CRUZA 5 DE ABRIL · SIGUE EL CABLE","#e4dfd0",true]
+];
+// kioscos cerrados cerca de Plaza de Maipú: [x,z,alongX,dir]
+const KIOSCOS_CURADOS=[[62,-22.2,true,1],[188,-22.2,true,1],[356,-22.2,true,1],[-44,-22.4,true,1],[22.4,54,false,-1]];
+// carteles de avenida, cada uno en la vereda de su esquina: [x,z,texto,cara]
+// (Monumento estaba dentro de su propia calzada y Chacabuco, a 240 m de su calle)
+const CARTELES_AV=[[18,22,"AV. PAJARITOS","s"],[-22,-22,"AV. 5 DE ABRIL","n"],[-137.6,22.8,"MONUMENTO","e"],[429.4,-27.4,"CHACABUCO","w"]];
+
 function streetDress(){
   /* ---- grilla local de ocupación (cajas altas ya puestas + lo que pongamos acá) ---- */
   const G=new Map(),C=12,K=(i,j)=>i*100003+j;
@@ -251,43 +278,27 @@ function streetDress(){
     lightAt(0xe08a38,x,y+2,z,0.38);LS[LS.length-1].fire=true;};
 
   /* ---- puestos de control / triaje abandonados en esquinas clave de Maipú ---- */
-  for(const [cx,cz,yaw,med,title,guide] of [
-    [58,-24.5,0.22,false,"ZONA EN CUARENTENA","← LA BOCA CAYÓ"],
-    [-30,26.5,Math.PI-0.18,true,"CONTROL SANITARIO","METRO PAJARITOS →"],
-    [-30,-25.5,-0.24,false,"EVACUACIÓN · SECTOR 5","CRUCE PAJARITOS →"],
-    [171,-244,0.08,false,"TOQUE DE QUEDA","↙ ESQUINA PAJARITOS"],
-    [422,-25.5,-0.32,true,"FILTRO OBLIGATORIO","← METRO PAJARITOS"]
-  ]){
+  // (la altura sale del suelo real: 0,15 en vereda, 0,03 en el pasto de la plaza; así nada queda flotando)
+  for(const [cx,cz,yaw,med,title,guide] of PUESTOS_CTRL){
     if(free(cx-3.1,cx+3.1,cz-3.1,cz+3.1)){
       take(cx-3.1,cx+3.1,cz-3.1,cz+3.1);
-      buildCheckpoint(cx,cz,yaw,med,title,guide,0.15);
+      buildCheckpoint(cx,cz,yaw,med,title,guide,losaEn(cx,cz)||0.15);
     }
   }
 
   /* ---- marcas pintadas por sobrevivientes con pistas hacia el refugio detrás del Metro ---- */
-  for(const [sx,sz,yaw,txt,col,tr] of [
-    [32,-24,0.24,"LA BOCA CAYÓ · RODEA POR ATRÁS ↑","#e4dfd0",false],
-    [108,-21.8,-0.06,"← METRO EN ESQUINA PAJARITOS","#e4dfd0",true],
-    [224,-21.8,-0.05,"← SIGUE 5 DE ABRIL AL REFUGIO","#e4dfd0",true],
-    [54,21.8,Math.PI+0.14,"↑ DETRÁS DEL DERRUMBE · SIGUE EL CABLE","#d8e2c8",true],
-    [-82,-22.2,0.08,"REFUGIO EN PAJARITOS × 5 DE ABRIL →","#e4dfd0",true],
-    [-82,22.2,Math.PI-0.06,"BUSCA EL HUMO EN LA ESQUINA →","#d8e2c8",true],
-    [94,-241,0.06,"↙ PAJARITOS · DETRÁS DEL METRO","#e4dfd0",false],
-    [21.5,32,-Math.PI/2+0.1,"↑ CRUZA 5 DE ABRIL · SIGUE EL CABLE","#e4dfd0",true]
-  ]){
+  for(const [sx,sz,yaw,txt,col,tr] of MARCAS_SOBREV){
     if(free(sx-1.35,sx+1.35,sz-1.35,sz+1.35)){
       take(sx-1.35,sx+1.35,sz-1.35,sz+1.35);
-      buildSurvivorSign(sx,sz,yaw,txt,col,tr,0.15);
+      buildSurvivorSign(sx,sz,yaw,txt,col,tr,losaEn(sx,sz)||0.15);
     }
   }
 
   /* ---- kioscos cerrados curados cerca de Plaza de Maipú ---- */
-  for(const [kx,kz,hz,dir] of [
-    [62,-22.2,true,1],[188,-22.2,true,1],[356,-22.2,true,1],[-44,-22.4,true,1],[22.4,54,false,-1]
-  ]){
+  for(const [kx,kz,hz,dir] of KIOSCOS_CURADOS){
     if(free(kx-1.8,kx+1.8,kz-1.8,kz+1.8)){
       take(kx-1.8,kx+1.8,kz-1.8,kz+1.8);
-      buildKiosk(kx,kz,hz,dir,0.15,NEON);
+      buildKiosk(kx,kz,hz,dir,losaEn(kx,kz)||0.15,NEON);
     }
   }
 
@@ -301,18 +312,24 @@ function streetDress(){
       const S=(t,off,y,la,h,ac,col)=>{const [x,z]=W(t,off);strip(x,y,z,hz?la:ac,h,hz?ac:la,col);};
       const ok=(t,off,la,ac)=>{
         const f=R(t,off,la+0.3,ac+0.3);
-        if(!free(f[0],f[1],f[2],f[3]))return false;
+        if(!enVereda(f[0],f[1],f[2],f[3])||!free(f[0],f[1],f[2],f[3]))return false; // nada en la calzada ni en bocacalles
         take(f[0],f[1],f[2],f[3]);
         return true;
       };
-      const Y=0.15; // altura de la vereda (lotSlab)
+      let Y=0.15; // altura de la vereda (lotSlab); en el pasto de la plaza baja a 0,03 (se ajusta por objeto)
 
       /* ---- postes de luz/telecom en ambos lados + maraña de cables longitudinales ---- */
       let prev=null;
       const stepMin=side===0?28:46,stepMax=side===0?36:60;
-      for(let t=r.s0+(side===0?12:24);t<r.s1-12;t+=rn(stepMin,stepMax)){
+      // si el sitio cae en una bocacalle o está ocupado, el poste se corre unos metros en vez de saltarse (el tendido sigue)
+      for(let t0=r.s0+(side===0?12:24);t0<r.s1-12;t0+=rn(stepMin,stepMax)){
+        let t=null;
+        for(const dt of [0,4,-4,8,-8,12,-12]){
+          const [qx,qz]=W(t0+dt,0.48);
+          if(t0+dt>r.s0+2&&t0+dt<r.s1-2&&!nearCross(qx,qz,r)&&Math.hypot(qx,qz)>=36&&ok(t0+dt,0.48,0.42,0.42)){t=t0+dt;break;}
+        }
+        if(t==null){prev=null;continue;}
         const [x,z]=W(t,0.48);
-        if(nearCross(x,z,r)||Math.hypot(x,z)<36||!ok(t,0.48,0.42,0.42)){prev=null;continue;}
         const ph=side===0?8.8:8.2;
         S(t,0.48,0,0.3,ph,0.3,0x2a221c);
         S(t,0.48,ph-0.9,0.16,0.12,1.95,0x26201a); // cruceta superior
@@ -347,6 +364,7 @@ function streetDress(){
       /* ---- mobiliario urbano, paraderos dañados, kioscos cerrados y basura ---- */
       let nextStop=r.s0+rn(38,95);
       for(let t=r.s0+9;t<r.s1-9;t+=rn(8,14)){const [x,z]=W(t,1);if(nearCross(x,z,r)||Math.hypot(x,z)<34)continue;
+        {const [yx,yz]=W(t,1.3);Y=losaEn(yx,yz)||0.15;}
         if(t>nextStop){ // paradero de micro (mayoría dañados/post-colapso estilo Santiago)
           if(ok(t,1.45,4.4,2.0)){
             const ad=pk(NEON),dmg=rng()<0.75,lit=rng()<0.48,m="r|"+hx(0x2c3038);
@@ -519,7 +537,7 @@ function streetDress(){
   for(const h of MR.filter(r=>r.ax==="x"))for(const v of MR.filter(r=>r.ax==="z")){if(v.c<h.s0||v.c>h.s1||h.c<v.s0||h.c>v.s1)continue;
     const major=h.w>=24||v.w>=24||(h.w>=14&&v.w>=14),ph=major?6.2:5.2,arm=major?4.2:2.7;
     for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=sx<0?v.a0-1.3:v.a1+1.3,z=sz<0?h.a0-1.3:h.a1+1.3;
-      if(onDG(x,z,1)||!free(x-0.35,x+0.35,z-0.35,z+0.35))continue;take(x-0.35,x+0.35,z-0.35,z+0.35);
+      if(onDG(x,z,1)||!enVereda(x-0.35,x+0.35,z-0.35,z+0.35)||!free(x-0.35,x+0.35,z-0.35,z+0.35))continue;take(x-0.35,x+0.35,z-0.35,z+0.35);
       strip(x,0,z,0.38,0.38,0.38,0x181c22);strip(x,0,z,0.2,ph,0.2,0x242830);addBox(x,0,z,0.34,ph,0.34,"l");
       const bx=x-sx*(arm/2+0.05);strip(bx,ph-0.15,z,arm,0.14,0.14,0x242830);
       const on=rng()<0.38?-1:(rng()<0.55?1:(rng()*3|0)); // muchos apagados o en amarillo intermitente
@@ -539,8 +557,7 @@ function streetDress(){
       const kx=x-sx*0.65,kz=z-sz*0.65;strip(kx,0.15,kz,0.14,0.75,0.14,0x2c3038);strip(kx,0.78,kz,0.16,0.12,0.16,0xc8a434);}}
   /* ---- carteles de avenidas principales (señalética municipal mate, poste detrás del respaldo) ---- */
   if(typeof tsign==="function"){
-    for(const [txt,x,z,f] of [["AV. PAJARITOS",18,22,"s"],["AV. 5 DE ABRIL",-22,-22,"n"],["MONUMENTO",
-    -142,22,"e"],["CHACABUCO",198,-22,"w"]]){
+    for(const [x,z,txt,f] of CARTELES_AV){
       const ox=f==="e"?1:f==="w"?-1:0,oz=f==="n"?1:f==="s"?-1:0;
       strip(x,0,z,0.14,3.65,0.14,0x242830);
       box(x+ox*0.1,3.16,z+oz*0.1,oz?4.3:0.06,0.92,ox?4.3:0.06,"r|"+hx(0x1a2026),"r|"+hx(0x1a2026),false);

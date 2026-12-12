@@ -227,10 +227,11 @@ function storeBay(x,z,face,w,opts){
     bladeCross(cx,o.crossY||4.75,cz,face,!!o.crossDim);
   }else if(o.kind==="cafe"){
     // mesa volcada y sillas metálicas apiladas junto a la vitrina
-    fb(-hw+1.1,0.18,1.05,0.9,0.72,0.9,kR,kWd,true);
-    fb(-hw+1.1,0.9,1.05,1.05,0.08,1.05,kWd,kWd2,false);
-    fb(-hw+2.2,0.18,0.88,0.46,0.82,0.46,kM,kR,false);
-    fb(-hw+2.2,0.52,0.92,0.48,0.42,0.46,kR,kM,false);
+    // (pegadas a la fachada: en veredas de menos de 1 m la mesa quedaba mitad en la calzada)
+    fb(-hw+1.1,0.18,0.45,0.78,0.72,0.78,kR,kWd,true);
+    fb(-hw+1.1,0.9,0.45,0.86,0.08,0.86,kWd,kWd2,false);
+    fb(-hw+2.2,0.18,0.36,0.46,0.82,0.46,kM,kR,false);
+    fb(-hw+2.2,0.52,0.38,0.48,0.42,0.46,kR,kM,false);
   }else if(o.kind==="blade"){
     // cajón perpendicular de letrero antiguo apagado / oxidado
     fb(hw-0.28,4.3,0.48,0.16,0.92,0.82,kM,kR,false);
@@ -409,6 +410,7 @@ function leafCard3D(cx,cy,cz,w,h,yaw,pitch,roll,cBot,cTop){
 }
 function tree(x,z,kind,y0){
   y0=y0||0;
+  if(typeof arbolCabe==="function"&&!arbolCabe(x,z,y0))return; // ni en la calzada, ni dentro de algo, ni pegado a un muro (veredas.js)
   // alcorque / tierra oscura y hojarasca al pie del tronco
   topq(x,y0+0.032,z,rn(1.6,2.2),rn(1.6,2.2),"g|"+hx(kind==="dead"?0x24201c:0x2a241c));
   if(kind==="dead"){
@@ -507,6 +509,7 @@ function tree(x,z,kind,y0){
 }
 function shrub(x,z,y0){
   y0=y0||0;
+  if(typeof matorralCabe==="function"&&!matorralCabe(x,z,y0))return;
   const s=rn(1.15,1.95),h=rn(0.85,1.38),a0=rng()*6.283;
   const pal=pk([[0x728a74,0xc2d6b6],[0x828c68,0xcad09a],[0x8c8056,0xd6c486]]);
   // tallos cortos de madera + 5 tarjetas orgánicas de follaje inclinadas (sin cajas verdes ni luces neón)
@@ -522,6 +525,7 @@ function shrub(x,z,y0){
 }
 function weedClump(x,z,y0,sc){
   y0=y0||0;sc=sc||1;
+  if(typeof matorralCabe==="function"&&!matorralCabe(x,z,y0))return;
   const a0=rng()*6.283,w=rn(0.65,1.05)*sc,h=rn(0.45,0.72)*sc;
   const pal=pk([[0x6e846c,0xb8caa6],[0x848258,0xc8c288]]);
   for(let i=0;i<3;i++){

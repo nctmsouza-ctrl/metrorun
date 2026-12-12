@@ -95,25 +95,29 @@ _antejardín (pasto) y camino_
 ## js/mundo/manzanas.js — 4 KB, 57 líneas
 `arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
 
-## js/mundo/calles.js — 33 KB, 591 líneas
+## js/mundo/calles.js — 34 KB, 608 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
-`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
+`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `PUESTOS_CTRL:227` `MARCAS_SOBREV:235` `KIOSCOS_CURADOS:246` `CARTELES_AV:249` `streetDress:251` `NEON:272` `ROUTES:273` `WARN:274` `SEM:536` `busCorridor:567` `STOPS:568`
 
 ## js/mundo/escombros.js — 17 KB, 224 líneas
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:162` `flushModels:163` `modelPile:172` `rubblePile:177` `PAL:181` `sandbagRow:208` `spoilHeap:222`
 
-## js/mundo/maipu.js — 30 KB, 539 líneas
+## js/mundo/maipu.js — 31 KB, 543 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:241` `sandbags:243` `jersey:244` `wire:249` `rubble:256` `dirt:257` `FIRES:259` `fire:269` `beam:278` `blinker:290` `watchtower:296` `sandbagsRing:303` `tent:307` `HSTY:314` `house:316` `slabBlock:340` `room:359` `woodSeg:372` `leafCard3D:393` `tree:410` `PAL:448` `shrub:508` `weedClump:523` `grass:532` `pathQuad:533` `segDist:535`
+`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:242` `sandbags:244` `jersey:245` `wire:250` `rubble:257` `dirt:258` `FIRES:260` `fire:270` `beam:279` `blinker:291` `watchtower:297` `sandbagsRing:304` `tent:308` `HSTY:315` `house:317` `slabBlock:341` `room:360` `woodSeg:373` `leafCard3D:394` `tree:411` `PAL:450` `shrub:510` `weedClump:526` `grass:536` `pathQuad:537` `segDist:539`
 
 ## js/mundo/maipu-torre.js — 15 KB, 271 líneas
 _montantes verticales de muro cortina (aluminio anodizado oscuro)_
 `APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:10` `buildTorre:14` `wall:18` `glass:24` `furnish:234` `palmIn:261`
 
-## js/mundo/maipu-calles.js — 6 KB, 124 líneas
+## js/mundo/maipu-calles.js — 7 KB, 131 líneas
 _pasos peatonales en cada cruce de avenidas_
-`ROADS:13` `onMR:14` `onDG:21` `inRoad:28` `xD:30` `YEL:35` `paintRoads:36` `roadRubble:72` `roadLamps:80` `ZRECT:90` `ZCIRC:93` `zoneHit:94` `placeCell:101` `cellSplit:106` `gridFill:120`
+`ROADS:13` `onMR:14` `onDG:21` `inRoad:28` `xD:30` `YEL:35` `paintRoads:36` `roadRubble:72` `roadLamps:80` `ZRECT:97` `ZCIRC:100` `zoneHit:101` `placeCell:108` `cellSplit:113` `gridFill:127`
+
+## js/mundo/veredas.js — 7 KB, 147 líneas
+_índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo, con las cajas agregadas desde l_
+`SUELO:9` `sueloAlDia:11` `sueloVestido:25` `losaBajo:29` `losaEn:36` `enVereda:37` `EXPLANADAS:43` `veredasDeBorde:44` `MAXG:45` `OCUP:93` `ocupAlDia:94` `ocupado:110` `reservado:121` `arbolCabe:130` `matorralCabe:135` `sitioEnVereda:137`
 
 ## js/mundo/metro-superficie.js — 10 KB, 205 líneas
 _Luz tenue de sodio y vapor escapando entre las losas partidas_
@@ -123,17 +127,17 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _Placa metálica pintada a mano / esténcil diegético (sin neón flotante)_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 33 KB, 586 líneas
+## js/mundo/maipu-plaza.js — 34 KB, 588 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
-`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:157` `buildMercado:237` `buildEstadio:355` `court:529` `field:538` `buildCampus:551`
+`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:159` `buildMercado:239` `buildEstadio:357` `court:531` `field:540` `buildCampus:553`
 
 ## js/mundo/maipu-lugares.js — 28 KB, 547 líneas
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 108 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 113 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:26` `RAIN:101`
+`ZCAMPS:27` `RAIN:106`
 
 ## js/mundo/metro-base.js — 31 KB, 638 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
