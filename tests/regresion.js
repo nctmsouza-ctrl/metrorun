@@ -88,6 +88,28 @@ const PRUEBAS = {
     await p.keyboard.press('KeyT'); await p.close();
     return { ok: !errs.length && rol === 'vet' && mochilaAbierta && ajustesAbiertos, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
   },
+  // acabado de personajes: textura horneada puesta, postura distinta por vocación (solo dibujo: no mueve al jugador) y manos de primera persona modeladas
+  async acabadoPersonajes(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(async () => {
+      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { tex: {}, pose: {}, manos: {} }, K = {};
+      for (const v of V) { K[v] = iniciarPose(crearCuerpo(v)); ARMAS3D.manos('fusil', v); }
+      await new Promise(r => setTimeout(r, 2000)); // las imágenes de cada modelo se decodifican aparte
+      for (const v of V) {
+        const m = K[v].piel[0].material; d.tex[v] = !!(m.map && m.normalMap && m.roughnessMap);
+        const s = nuevoEstado(); Object.assign(s, { onGround: true, x: 0, y: 0, z: 0 }); const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz]), antes = foto();
+        for (let k = 0; k < 120; k++) animarCuerpo(s, K[v], 1 / 60, { ix: 0, iz: 0 }, { x: 0, y: 0, z: 0 }, false);
+        d.pose[v] = [+K[v].CJ.chRX.toFixed(3), +K[v].CJ.thRZ.toFixed(3), antes === foto()];
+        const g = ARMAS3D.manos('fusil', v), g1 = ARMAS3D.manos('pistol', v); d.manos[v] = [g.children.length, g1.children.length, !!(g.children[0] && g.children[0].material.map)].join();
+      }
+      return d;
+    });
+    await p.close();
+    const posturas = new Set(Object.values(r.pose).map(x => x[0] + '/' + x[1])).size;
+    const ok = !errs.length && Object.values(r.tex).every(Boolean) && posturas === 6 && Object.values(r.pose).every(x => x[2]) && r.pose.ingeniero[1] > r.pose.atleta[1] + 0.05
+      && r.pose.atleta[0] < r.pose.ingeniero[0] && Object.values(r.manos).every(x => x === '2,1,true');
+    return { ok, ...r, posturas, errores: errs };
+  },
   // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
   async vocacion(b) {
     const { p, errs } = await abrir(b);

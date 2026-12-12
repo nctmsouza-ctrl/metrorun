@@ -94,7 +94,19 @@ const ARMAS3D=(()=>{
   // manos para la primera persona: guante y manga con los colores de la vocación; la izquierda solo en las armas largas
   const PIEL={atleta:["#2c2f34","#d9a27c"],ingeniero:["#6b4a30","#c99a2e"],medica:["#6f9fc4","#2f8f63"],veterinario:["#5d4330","#2c8a96"],grafitera:["#2b2e33","#3a3d44"],cantante:["#2b2e33","#5a3550"]},MANOS={};
   const IZQ={subfusil:[-0.03,-0.02,-0.2],bombeo:[0,0.012,-0.36],clavadora:[-0.035,0.02,-0.15],fusil:[0,0.03,-0.33],cerrojo:[0,0.0,-0.3],dardosLarga:[0,0.005,-0.21],recortada:[0,0.01,-0.2],marcadora:[0,-0.03,-0.14]};
+  /* manos y mangas modeladas en Blender (modelos/m_<vocación>.glb, tools/blender/personajes.py -- manos): los mismos antebrazos y guantes
+     del personaje, con su textura horneada. Un solo modelo trae las dos manos; la izquierda parte en el índice extras.izq y viene 0,3 m a la izquierda. */
+  const MFP={};
+  function manosGLB(id,voc){
+    const G=MFP[voc]||(MFP[voc]=(()=>{const g=glbGeometry("m_"+voc),n=g.userData.extras.izq,ix=g.index.array;
+      const parte=a=>{const q=new THREE.BufferGeometry();for(const k of ["position","normal","uv","color"])q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(a,1));return q;};
+      return {d:parte(ix.slice(0,n)),i:parte(ix.slice(n)),mat:matPiel(g,false)};})());
+    const gr=new THREE.Group(),z=IZQ[id];gr.add(new THREE.Mesh(G.d,G.mat));
+    if(z){const m=new THREE.Mesh(G.i,G.mat);m.position.set(z[0]+0.3,z[1],z[2]);gr.add(m);}
+    return gr;
+  }
   function manos(id,voc){
+    if(hasModel("m_"+voc)&&!/[?&]procedural/.test(location.search))try{return manosGLB(id,voc);}catch(e){console.warn("manos m_"+voc+" no se pudieron usar: "+e.message);}
     const k=id+voc;
     if(!MANOS[k]){
       const B=new PR.Obra({arma:[0,0,0]}),G={},[g,m0]=PIEL[voc]||PIEL.veterinario,z=IZQ[id];

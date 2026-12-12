@@ -438,7 +438,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     nv, nt = len(POS), len(IDX) // 3
     # ---- .glb
     def pad(b, c=b"\0"): return b + c * ((4 - len(b) % 4) % 4)
-    bufs = [pad(b"".join(struct.pack("<3f", *p) for p in POS)), pad(b"".join(struct.pack("<3f", *n) for n in NOR)),
+    bufs = [pad(b"".join(struct.pack("<3f", *p) for p in POS)), pad(b"".join(struct.pack("<3b", *(max(-127, min(127, int(round(c * 127)))) for c in n)) for n in NOR)),
             pad(b"".join(struct.pack("<4B", int(c[0] * 255 + 0.5), int(c[1] * 255 + 0.5), int(c[2] * 255 + 0.5), 255) for c in COL)),
             pad(b"".join(struct.pack("<4B", *j) for j in JNT)), pad(b"".join(struct.pack("<4B", *w) for w in WGT)),
             pad(struct.pack("<%d%s" % (len(IDX), "H" if nv < 65536 else "I"), *IDX))]
@@ -449,9 +449,10 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     imgs = []
     if TEXTURA:
         imgs = _hornea(PARTES, uvs, TEXTURA, desgaste, mugre, salida)
-        bufs.append(pad(b"".join(struct.pack("<2f", *u) for u in UV)))
+        bufs.append(pad(b"".join(struct.pack("<2H", *(max(0, min(65535, int(round(c * 65535)))) for c in u)) for u in UV)))
         for ruta in imgs:
             with open(ruta, "rb") as fh: bufs.append(pad(fh.read()))
+            if not os.environ.get("CV_GUARDA_TEXTURAS"): os.remove(ruta)   # la imagen ya va dentro del .glb
     vistas, off = [], 0
     for i, b in enumerate(bufs):
         v = {"buffer": 0, "byteOffset": off, "byteLength": len(b)}
@@ -460,7 +461,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
         vistas.append(v); off += len(b)
     xs = [p[0] for p in POS]; ys = [p[1] for p in POS]; zs = [p[2] for p in POS]
     acc = [{"bufferView": 0, "componentType": 5126, "count": nv, "type": "VEC3", "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]},
-           {"bufferView": 1, "componentType": 5126, "count": nv, "type": "VEC3"},
+           {"bufferView": 1, "componentType": 5120, "normalized": True, "count": nv, "type": "VEC3"},
            {"bufferView": 2, "componentType": 5121, "normalized": True, "count": nv, "type": "VEC4"},
            {"bufferView": 3, "componentType": 5121, "count": nv, "type": "VEC4"},
            {"bufferView": 4, "componentType": 5121, "normalized": True, "count": nv, "type": "VEC4"},
@@ -488,7 +489,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
             "skins": [{"joints": [1 + i for i in range(len(ORDEN))], "inverseBindMatrices": 6, "skeleton": 1 + ORDEN.index(RAIZ())}],
             "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
     if imgs:   # textura horneada: color, relieve (normal) y material (G rugosidad, B metal)
-        acc.append({"bufferView": 7, "componentType": 5126, "count": nv, "type": "VEC2"})
+        acc.append({"bufferView": 7, "componentType": 5123, "normalized": True, "count": nv, "type": "VEC2"})
         gltf["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"] = len(acc) - 1; gltf["meshes"][0]["primitives"][0]["material"] = 0
         gltf["images"] = [{"bufferView": 8 + k, "mimeType": "image/jpeg"} for k in range(3)]; gltf["textures"] = [{"source": k} for k in range(3)]
         gltf["materials"] = [{"name": "horneado", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 2}}, "normalTexture": {"index": 1}}]
@@ -637,7 +638,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
         rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
         img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
-        lado = min(R, {"color": 2048, "relieve": 1024, "material": 512}[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
+        lado = min(R, {"color": int(os.environ.get("CV_COLOR", "1024")), "relieve": 1024, "material": 512}[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
         if lado < R: img.scale(lado, lado)
         img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))

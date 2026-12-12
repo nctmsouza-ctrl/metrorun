@@ -162,15 +162,20 @@ const PR=(()=>{
 /* personajes modelados en Blender (tools/blender/personajes.py → modelos/p_<vocación>.glb): UNA malla orgánica con pesos por vértice.
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
-const PGLB={geo:{},mat:null,falla:{},brillo:1.2};
-function matPiel(g){
+const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.22}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
+function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la primera persona)
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
   // modelo con textura horneada (color, relieve y material): parte con el color por vértice y cambia a la textura cuando las tres imágenes cargan
-  const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.6});
+  const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:piel!==false,roughness:0.86,metalness:0,envMapIntensity:0.6});
   // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
-  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*"+PGLB.brillo.toFixed(2)+";\n#endif");};
+  // y un borde de luz fría separa la silueta del fondo oscuro. En las manos de la primera persona, tan cerca de la cámara, todo va más apagado.
+  if(piel===false)m.color.setScalar(0.8);
+  m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
+    sh.fragmentShader="uniform float cvBrillo;uniform float cvBorde;\n"+sh.fragmentShader
+      .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo;\n#endif")
+      .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;");};
   let falta=3;const T=I.map(im=>{const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
     t.image.onload=()=>{t.needsUpdate=true;if(--falta)return;
       m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;};

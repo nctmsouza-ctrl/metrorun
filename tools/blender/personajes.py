@@ -754,9 +754,9 @@ def manos_fp(nombre, fn, sal):
     E = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))   # del juego (x, y arriba, z atrás) a Blender
     def pose(s):
         if s > 0:   # derecha: dedos hacia adelante rodeando la empuñadura, antebrazo hacia atrás, abajo y a la derecha
-            c = Vector((AX - 0.02, 0.0465, 0.622)); M = Matrix.Identity(3); a = Vector((0, 0, 1)); b = Vector((0.062, -0.11, 0.26)); off = Vector((0, -0.014, -0.005))
+            c = Vector((AX - 0.02, 0.0465, 0.622)); M = Matrix.Identity(3); a = Vector((0, 0, 1)); b = Vector((0.062, -0.11, 0.26)); off = Vector((0, 0.014, -0.008))
         else:       # izquierda: palma bajo el guardamano, dedos subiendo por la derecha, antebrazo hacia la izquierda, abajo y atrás
-            c = Vector((-AX + 0.02, 0.013, 0.622)); M = Matrix(((0, 0, -1), (1, 0, 0), (0, -1, 0))); a = Vector((-1, 0, 0)); b = Vector((-0.6, -0.45, 0.55)); off = Vector((-0.3, 0, 0))
+            c = Vector((-AX + 0.02, 0.013, 0.622)); M = Matrix(((0, 0, -1), (1, 0, 0), (0, -1, 0))); a = Vector((-1, 0, 0)); b = Vector((-0.72, -0.5, 0.48)); off = Vector((-0.3, 0.015, 0))
         R = a.rotation_difference(b.normalized()).to_matrix()
         return E @ Matrix.Translation(off) @ (R @ M).to_4x4() @ Matrix.Translation(-c)
     queda = []

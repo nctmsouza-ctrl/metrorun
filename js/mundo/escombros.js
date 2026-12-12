@@ -142,7 +142,10 @@ function glbGeometry(name){
     const arr=new T(u8.buffer.slice(start,start+a.count*n*T.BYTES_PER_ELEMENT));
     return new THREE.BufferAttribute(arr,n,!!a.normalized);};
   const prim=json.meshes[0].primitives[0],A=prim.attributes,g=new THREE.BufferGeometry();
-  g.setAttribute("position",acc(A.POSITION));if(A.NORMAL!=null)g.setAttribute("normal",acc(A.NORMAL));
+  g.setAttribute("position",acc(A.POSITION));
+  if(A.NORMAL!=null){let n=acc(A.NORMAL); // los personajes traen las normales en 1 byte por eje (menos peso de carga): aquí vuelven a decimales
+    if(!(n.array instanceof Float32Array)){const f=new Float32Array(n.array.length);for(let i=0;i<f.length;i++)f[i]=n.array[i]/127;n=new THREE.BufferAttribute(f,3);}
+    g.setAttribute("normal",n);}
   if(A.TEXCOORD_0!=null)g.setAttribute("uv",acc(A.TEXCOORD_0));if(A.COLOR_0!=null)g.setAttribute("color",acc(A.COLOR_0));
   // personajes (tools/blender/personajes.py): pesos por vértice y nombres de sus huesos
   if(A.JOINTS_0!=null){g.setAttribute("skinIndex",acc(A.JOINTS_0));g.setAttribute("skinWeight",acc(A.WEIGHTS_0));

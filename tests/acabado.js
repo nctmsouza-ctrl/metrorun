@@ -58,7 +58,7 @@ fs.mkdirSync(out, { recursive: true });
   }
   if (va('menu')) { await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, 'menu-vocacion.jpg'), quality: 92, type: 'jpeg' }); await p.click('#eligeVolver'); }
   if (va('fp') || va('juego') || va('disparo') || va('distancia')) {
-    await p.click('#irSolo'); await p.click('#elige .veterinario'); await p.click('#eligeEntrar'); await p.waitForTimeout(1200);
+    await p.click('#irSolo'); await p.click('#elige .' + (process.env.ACABADO_VOC || 'veterinario')); await p.click('#eligeEntrar'); // ACABADO_VOC=ingeniero: primera persona y juego con otra vocación await p.waitForTimeout(1200);
     const poner = (x, z, yaw, pitch, dist) => p.evaluate(([x, z, yaw, pitch, dist]) => { Object.assign(st, { x, z, y: 0.16, vx: 0, vz: 0 }); st.hp = 60; st.face = yaw; cam.yaw = yaw; cam.pitch = pitch; P.camDist = dist; cam.fx = x; cam.fz = z; }, [x, z, yaw, pitch, dist]);
     const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 92, type: 'jpeg' });
     if (va('juego')) {
