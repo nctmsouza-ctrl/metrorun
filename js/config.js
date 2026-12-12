@@ -131,6 +131,8 @@ const CONFIG = {
 
   /* ---- Mundo y gráficos ---- */
   mundo: {
+    // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)
+    modelosPiloto: true,
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
     campoVision: 62,         // grados

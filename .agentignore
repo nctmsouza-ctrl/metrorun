@@ -8,3 +8,5 @@ img/
 *.webp
 package-lock.json
 docs/historial.md
+modelos/
+*.glb

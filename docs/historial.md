@@ -370,3 +370,9 @@ Hecho: los mobs ya no detectan automáticamente al jugador por distancia. Se añ
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
 No probado: sensación visual y balance en tu PC con el mando físico.
 Siguiente paso exacto: probar sigilo, disparos y ruptura de línea de visión en Plaza de Maipú, Hospital y Templo; después implementar Fase 3: coordinación de grupos y navegación por puntos/portales.
+
+### 2026-12-11 · Codex (5) — Fase 3 de grupos, patrullas y navegación local
+Hecho: los campamentos ahora tienen cuatro puntos de patrulla y espera configurable; el grupo comparte una alerta y una última posición; los enemigos se distribuyen con posiciones de flanqueo alrededor del objetivo, en vez de converger todos por la misma línea. Se añadió coordinación de líder/patrulla y API de grupos para balancear la siguiente fase.
+Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
+No probado: sensación de flanqueo y patrullas en tu PC; la navegación implementada es local por puntos de campamento, no navmesh completo de edificios.
+Siguiente paso exacto: probar un campamento desde varios ángulos y entrar/salir de edificios; después implementar roles tácticos y rutas por portales para interiores.

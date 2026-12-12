@@ -119,12 +119,55 @@ function grimeField(x0,x1,z0,z1,count,y,seed){const R=_prng(seed||_seed(x0,z0,7)
     else grime(x,y,z,rn2(R,2,5),R()*6.283,3,0x3a2c20);}}
 function _pick(R,a){return a[(R()*a.length)|0];}
 
-/* ---- montón de escombros ----
-   Consume de rng() exactamente lo mismo que la versión anterior (7 por pieza + 1, +9 si había fierros)
-   para no mover el resto del mapa; el detalle sale de una semilla local. */
+/* consumo de rng() idéntico al rubble() original (7 por pieza + 1, +9 si había fierros): no mueve el resto del mapa */
+function rubbleBurn(n){for(let i=0;i<n;i++)for(let k=0;k<7;k++)rng();if(rng()<0.5)for(let k=0;k<9;k++)rng();}
+
+/* ---- modelos .glb hechos con Blender (tools/blender/) ----
+   Se empaquetan en modelos/modelos.js (window.MODELOS_GLB) para funcionar también con file://.
+   Se leen con glbGeometry (sin GLTFLoader). Cada modelo se dibuja con UN InstancedMesh (1 draw call para todas sus copias), con la textura
+   de hormigón del juego encima del color por vértice (que trae la oclusión calculada en Blender). */
+const MODEL_INST={};// nombre -> {pl:[[x,y,z,escala,giro]], mesh}
+function hasModel(name){return typeof window!=="undefined"&&!!(window.MODELOS_GLB&&window.MODELOS_GLB[name]);}
+/* lector mínimo y SÍNCRONO de .glb (una malla, atributos POSITION/NORMAL/TEXCOORD_0/COLOR_0 + índices).
+   Síncrono a propósito: el modelo entra al mundo junto con todo lo demás, sin tirones al empezar a jugar. */
+function glbGeometry(name){
+  const bin=atob(window.MODELOS_GLB[name]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const dv=new DataView(u8.buffer);let off=12,json=null,body=null;
+  while(off<u8.length){const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
+    if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(u8.subarray(off+8,off+8+len)));
+    else if(type===0x004E4942)body=off+8;off+=8+len;}
+  const CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
+  const acc=k=>{const a=json.accessors[k],bv=json.bufferViews[a.bufferView],T=CT[a.componentType],n=NC[a.type];
+    const start=body+(bv.byteOffset||0)+(a.byteOffset||0);
+    const arr=new T(u8.buffer.slice(start,start+a.count*n*T.BYTES_PER_ELEMENT));
+    return new THREE.BufferAttribute(arr,n,!!a.normalized);};
+  const prim=json.meshes[0].primitives[0],A=prim.attributes,g=new THREE.BufferGeometry();
+  g.setAttribute("position",acc(A.POSITION));if(A.NORMAL!=null)g.setAttribute("normal",acc(A.NORMAL));
+  if(A.TEXCOORD_0!=null)g.setAttribute("uv",acc(A.TEXCOORD_0));if(A.COLOR_0!=null)g.setAttribute("color",acc(A.COLOR_0));
+  if(prim.indices!=null)g.setIndex(acc(prim.indices));
+  const nd=(json.nodes||[]).find(n=>n.mesh===0);
+  if(nd){const m=new THREE.Matrix4();if(nd.matrix)m.fromArray(nd.matrix);
+    else m.compose(new THREE.Vector3().fromArray(nd.translation||[0,0,0]),new THREE.Quaternion().fromArray(nd.rotation||[0,0,0,1]),new THREE.Vector3().fromArray(nd.scale||[1,1,1]));
+    g.applyMatrix4(m);}
+  g.computeBoundingSphere();return g;}
+/* registra una copia; al final de la construcción (flushModels, desde flushBatches) se crea UN InstancedMesh por modelo */
+function placeModel(name,x,y,z,s,rot){(MODEL_INST[name]||(MODEL_INST[name]={pl:[],mesh:null})).pl.push([x,y,z,s,rot]);}
+function flushModels(){
+  for(const name in MODEL_INST){const M=MODEL_INST[name];if(M.mesh||!M.pl.length)continue;
+    const geo=glbGeometry(name);
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,map:TX_CONC,normalMap:PBR_CONC.normalMap,
+      normalScale:new THREE.Vector2(0.85,0.85),roughnessMap:PBR_CONC.roughnessMap,roughness:1,metalness:0.04,envMapIntensity:0.85});
+    const im=new THREE.InstancedMesh(geo,mat,M.pl.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+    M.pl.forEach((p,i)=>{q.setFromAxisAngle(up,p[4]);m4.compose(new THREE.Vector3(p[0],p[1],p[2]),q,new THREE.Vector3(p[3],p[3],p[3]));im.setMatrixAt(i,m4);});
+    im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);M.mesh=im;}}
+/* montón de escombros del piloto Blender (≈7,8 m de ancho a escala 1); misma colisión aproximada que el núcleo procedural */
+function modelPile(x,z,r,n){rubbleBurn(n);const s=r/3.6,rot=_prng(_seed(x,z,11))()*6.283;
+  placeModel("escombro_piloto",x,0,z,s,rot);addBox(x,0,z,2.6*s,1.1*s,2.6*s,"b");}
+
+/* ---- montón de escombros procedural ----
+   Consume de rng() lo mismo que la versión original (rubbleBurn); el detalle sale de una semilla local. */
 function rubblePile(x,z,r,n,y0){y0=y0||0;
-  for(let i=0;i<n;i++)for(let k=0;k<7;k++)rng();
-  if(rng()<0.5)for(let k=0;k<9;k++)rng();
+  rubbleBurn(n);
   const R=_prng(_seed(x,z,r*100+n)),moundH=Math.min(1.7,0.34*r+0.2);
   const hgt=d=>moundH*Math.max(0,1-(d/r)*(d/r));
   const PAL=[0x5a5a62,0x4a4642,0x6a6058,0x3e3a38,0x7a7268,0x58524a];

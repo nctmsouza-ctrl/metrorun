@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs');
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }); // GPU: sin ella salen colores falsos y un cuadro negro en la esquina
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const logs = []; p.on('pageerror', e => logs.push('ERR ' + e.message));
-  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + (process.env.SHOT_QUERY || '')); // SHOT_QUERY=?procedural para comparar
   await p.waitForFunction(() => window.__cv, null, { timeout: 30000 }); await p.waitForTimeout(2500);
   await p.click('#start .go'); await p.waitForTimeout(500);
   const spots = JSON.parse(process.argv[2] || '[[24,12,-0.55,0.22,6]]'); let i = 0;

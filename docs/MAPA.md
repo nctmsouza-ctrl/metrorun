@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 8 KB, 150 líneas
+## js/config.js — 8 KB, 152 líneas
 _grupos: en las oleadas, cada walker/runner/heavy sale como uno de estos al azar (mismo andar, distinto aspecto_
 `CONFIG:7`
 
@@ -42,9 +42,9 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 19 KB, 411 líneas
+## js/mundo/ciudad.js — 19 KB, 412 líneas
 _búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute_
-`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:150` `box:161` `flat:170` `sign:171` `glowAt:180` `BATM:185` `flushBatches:186` `MATB:210` `winTex:213` `ICT:335` `iconTex:336`
+`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:150` `box:161` `flat:170` `sign:171` `glowAt:180` `BATM:185` `flushBatches:186` `MATB:211` `winTex:214` `ICT:336` `iconTex:337`
 
 ## js/mundo/ciudad-torres.js — 13 KB, 233 líneas
 _---- AVENIDA NEÓN (gringo): rascacielos escalonados art decó_
@@ -97,9 +97,9 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `streetDress:224` `NEON:245` `ROUTES:246` `WARN:247` `SEM:518` `busCorridor:550` `STOPS:551`
 
-## js/mundo/escombros.js — 12 KB, 173 líneas
+## js/mundo/escombros.js — 16 KB, 216 líneas
 _0: mancha difusa de humedad / hollín_
-`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubblePile:125` `PAL:130` `sandbagRow:157` `spoilHeap:171`
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:154` `flushModels:155` `modelPile:164` `rubblePile:169` `PAL:173` `sandbagRow:200` `spoilHeap:214`
 
 ## js/mundo/maipu.js — 30 KB, 539 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
@@ -121,9 +121,9 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _Placa metálica pintada a mano / esténcil diegético (sin neón flotante)_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 33 KB, 583 líneas
+## js/mundo/maipu-plaza.js — 33 KB, 586 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
-`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:154` `buildMercado:234` `buildEstadio:352` `court:526` `field:535` `buildCampus:548`
+`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:157` `buildMercado:237` `buildEstadio:355` `court:529` `field:538` `buildCampus:551`
 
 ## js/mundo/maipu-lugares.js — 28 KB, 547 líneas
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_

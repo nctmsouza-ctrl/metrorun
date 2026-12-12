@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !f.startsWith('vendor/'));
+const files = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map(m => m[1]).filter(f => !f.startsWith('vendor/') && !f.startsWith('modelos/')); // modelos/: datos base64 generados
 // Guardia de tamaño (ahorra tokens a las IA): aviso si un archivo pasa de MAX_KB; error si una línea pasa de MAX_LINEA
 // (así no vuelven a entrar datos base64 ni código aplastado en una sola línea). Las imágenes van en img/.
 const MAX_KB = 40, MAX_LINEA = 2000;

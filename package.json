@@ -12,7 +12,8 @@
     "mapa": "node tests/mapa.js",
     "test": "node tests/check.js && node tests/regresion.js",
     "shot": "node tests/shot.js",
-    "recorrido": "node tests/recorrido.js"
+    "recorrido": "node tests/recorrido.js",
+    "modelos": "node tools/empaquetar-modelos.js"
   },
   "devDependencies": {
     "playwright": "^1.48.0"

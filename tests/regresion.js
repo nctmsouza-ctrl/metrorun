@@ -25,11 +25,12 @@ const PRUEBAS = {
   // exploración en superficie: caminar, saltar, mapa grande (M) y panel de ajustes (T)
   async exploracion(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#start .go'); await p.waitForTimeout(800);
+    // espera 30 cuadros dibujados tras JUGAR: sin esto, un tirón de arranque (PC cargado) hacía fallar la prueba al azar
+    await p.click('#start .go'); await p.evaluate(() => new Promise(r => { let n = 0; const f = () => (++n >= 30 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     const s0 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
     await p.keyboard.down('KeyW'); await p.waitForTimeout(1200); await p.keyboard.up('KeyW');
     const s1 = await p.evaluate(() => [__cv.st.x, __cv.st.z]);
-    await p.waitForTimeout(400); await p.keyboard.press('Space');
+    await p.waitForTimeout(400); await p.keyboard.down('Space'); await p.waitForTimeout(120); await p.keyboard.up('Space');
     const salto = await p.evaluate(async () => { let m = 0; const t = performance.now(); while (performance.now() - t < 1000) { m = Math.max(m, __cv.st.y); await new Promise(r => requestAnimationFrame(r)); } return m; }); await p.waitForTimeout(400);
     await p.keyboard.press('KeyM'); await p.waitForTimeout(300); const mapa = await p.evaluate(() => getComputedStyle(document.getElementById('bm')).display); await p.keyboard.press('KeyM');
     await p.keyboard.press('KeyT'); await p.waitForTimeout(300); const panel = await p.evaluate(() => document.getElementById('panel').classList.contains('on')); await p.keyboard.press('KeyT');

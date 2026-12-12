@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** Matías prueba la plaza tras la etapa 1 visual (escombros, sacos, mugre, charcos); según su opinión seguir con iluminar `strip()`, escotilla PM-01/pileta, o piloto Blender/texturas CC0 (ver nota Claude (2)). Orden acordado: 1) limpieza ✔ · 2) visual Plaza · 3) ciclo de juego (Fase C) · 4) personajes/mobs `.vox` · 5) hordas y más.
+> **Siguiente paso exacto:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
 
@@ -80,12 +80,6 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 
 ## 10. Notas de cierre de sesión (solo las más recientes; las antiguas están en `docs/historial.md`)
 
-### 2026-12-11 · Codex (5) — Fase 3 de grupos, patrullas y navegación local
-Hecho: los campamentos ahora tienen cuatro puntos de patrulla y espera configurable; el grupo comparte una alerta y una última posición; los enemigos se distribuyen con posiciones de flanqueo alrededor del objetivo, en vez de converger todos por la misma línea. Se añadió coordinación de líder/patrulla y API de grupos para balancear la siguiente fase.
-Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
-No probado: sensación de flanqueo y patrullas en tu PC; la navegación implementada es local por puntos de campamento, no navmesh completo de edificios.
-Siguiente paso exacto: probar un campamento desde varios ángulos y entrar/salir de edificios; después implementar roles tácticos y rutas por portales para interiores.
-
 ### 2026-12-11 · Codex (6) — Fase 4 de roles tácticos de mobs
 Hecho: los arquetipos existentes ahora tienen roles diferenciados: runners flanquean, heavies/bomberos/antimotines bloquean la trayectoria prevista, spitters mantienen distancia y zonifican, screamers funcionan como comandantes que se retiran y coordinan, y bloaters controlan área. Los parámetros tácticos quedan en js/config.js: anticipación de bloqueo, radios del screamer y distancia del spitter. Añadida la regresión tacticas.
 Verificado: npm run check ✔ (53 archivos) · npm test ✔ (incluye tacticas, grupos, percepcion, director, gamepad, exploración, refugio PM-01, HUD, movilidad, calidad, manifiesto, campamentos y audio/controles).
@@ -104,6 +98,12 @@ Hecho: nuevo js/mundo/escombros.js (cargado antes de maipu.js). `rubble()` ahora
 Verificado: npm test ✔ · npm run recorrido: 0 errores · fotos antes/después en 4 puntos de la plaza · triángulos de la escena 2,18 M → 2,28 M (+4,6 %); los lotes nuevos "D" suman pocas llamadas de dibujo.
 No probado: en tu PC (aspecto y fluidez); montones fuera de la plaza (calles, edificios destruidos) no revisados con foto.
 Siguiente paso exacto: que Matías juegue en la plaza y diga si va por buen camino. Opciones siguientes: (a) `strip()` en ciudad-torres.js dibuja sin luz ("e|"): pasarlo a material iluminado mejoraría postes, fierros y rejas en todo el mapa; (b) escotilla PM-01 y pileta con más detalle; (c) prueba piloto con Blender (requiere instalarlo) o texturas CC0 (requiere permiso para descargar).
+
+### 2026-12-11 · Claude (3) — Piloto Blender: montón de escombros
+Hecho: instalado Blender 5.3.1 (winget, paquete oficial). tools/blender/escombros_piloto.py fabrica sin interfaz un montón (≈7,8 m, 7.170 triángulos): trozos de hormigón fracturados por planos y biselados, 2 losas partidas apoyadas por el extremo bajo con fierros doblados, ladrillos, gravilla y montículo de polvo gris; oclusión propia por rayos (BVHTree) guardada en el color por vértice; UV a 3 m como TX_CONC. tools/empaquetar-modelos.js (`npm run modelos`) lo empaqueta en modelos/modelos.js (base64, en .agentignore) para que funcione con doble clic. escombros.js: lector .glb mínimo y síncrono (glbGeometry, sin GLTFLoader), placeModel/flushModels → un InstancedMesh por modelo, con la textura de hormigón del juego. Los 6 montones de la trinchera de la plaza usan el modelo (CONFIG.mundo.modelosPiloto; `index.html?procedural` o `SHOT_QUERY=?procedural npm run shot` muestran la versión de código). Prueba exploracion más robusta (espera 30 cuadros y mantiene Espacio): fallaba al azar también en la versión anterior con el PC cargado.
+Verificado: npm test ✔ (14/14) · exploracion 5/5 · recorrido 0 errores · fotos A/B procedural vs Blender en 3 puntos · huella del mapa intacta (rubbleBurn).
+No probado: en tu PC. El montículo no tiene colisión propia (solo una caja en el núcleo): el jugador se hunde un poco en los bordes. +~43k triángulos dibujados (6 copias) en 1 draw call; el .glb pesa 740 KB (se puede comprimir).
+Siguiente paso exacto: Matías decide si el salto de calidad vale la pena. Si sí: kit de guerra urbana en Blender (variantes de escombros con otras semillas, barricada de muebles, trinchera con tablones, pileta rota, carpa, poste caído) y usarlo también fuera de la plaza; si no, volver a mejoras por código (iluminación de la plaza y `strip()` iluminado).
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?

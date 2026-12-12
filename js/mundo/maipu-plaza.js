@@ -60,7 +60,10 @@ function buildPlaza(){const P=PLZ;MAPLOTS.push([P.x0,P.x1,P.z0,P.z1,5]);
   sandbags(x,zz-1.9,x+20,zz-1.9,2);
   sandbags(x,zz+1.9,x+20,zz+1.9,2);
       if(k%2===0)topq(x+20,0.04,z,2.6,8,TK);}}
-  for(const [x,z] of [[80,-66],[120,-94],[160,-62],[176,-118],[96,-118],[150,-40]])rubble(x,z,rn(3.5,6),14);
+  // piloto Blender: estos 6 montones usan el modelo .glb si está activo (CONFIG.mundo.modelosPiloto)
+  const usarModelo=CONFIG.mundo.modelosPiloto&&!/[?&]procedural/.test(location.search)&&hasModel("escombro_piloto");
+  for(const [x,z] of [[80,-66],[120,-94],[160,-62],[176,-118],[96,-118],[150,-40]]){const r=rn(3.5,6);
+    if(usarModelo)modelPile(x,z,r,14);else rubble(x,z,r,14);}
   jersey(60,-30,120,-30);jersey(140,-30,200,-30);wire(58,-124,200,-124);wire(56,-40,56,-120);
   for(const [x,z] of [[112,-70],[168,-100],[84,-104]])fire(x,0,z,1.1,true);
   for(let i=0;i<6;i++){

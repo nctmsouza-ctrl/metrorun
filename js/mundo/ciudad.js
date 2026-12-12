@@ -183,7 +183,8 @@ quad(key,[x-h,y-k,z],[x+h,y-k,z],[x+h,y+k,z],[x-h,y+k,z],0,0,1,1,1);
   quad(key,[x,y-k,z-h],[x,y-k,z+h],[x,y+k,z+h],[x,y+k,z-h],1,0,0,1,1);}
 const LS=[];function lightAt(col,x,y,z,k){LS.push({x,y,z,col,k:k||1});}
 const BATM=[];  // mallas de lotes estáticos: se ocultan pasada la niebla (ver updArq)
-function flushBatches(){for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.BufferGeometry();
+function flushBatches(){if(typeof flushModels==="function")flushModels(); // modelos .glb instanciados (escombros.js)
+for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.BufferGeometry();
   g.setAttribute("position",new THREE.BufferAttribute(B.pos.f32(),3));
   g.setAttribute("normal",new THREE.BufferAttribute(B.nor.f32(),3));
   g.setAttribute("uv",new THREE.BufferAttribute(B.uv.f32(),2));
