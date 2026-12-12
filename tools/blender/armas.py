@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 from mathutils import Vector, Euler, noise
 import personaje_lib as L
-from personaje_lib import F, duro, mezcla
+from personaje_lib import F, duro, mezcla, r_fijo
 
 PI = math.pi
 RY = lambda a: Euler((0, a, 0))
@@ -20,18 +20,32 @@ AC, AC2, AC3, MAD, MAD2, GOMA, LAT = "#4c5157", "#6d737a", "#363a3f", "#80593a",
 
 def veta(a, b=None):
     b = b or mezcla(a, "#000000", 0.3)
-    return lambda p, n: mezcla(a, b, 0.5 + 0.5 * noise.noise(Vector((p.x * 60, p.y * 5, p.z * 45))))
+    f = lambda p, n: mezcla(a, b, 0.5 + 0.5 * noise.noise(Vector((p.x * 60, p.y * 5, p.z * 45))))
+    f.mat = "madera"; return f
 
 
-def oxido(a, k=0.5): return lambda p, n: mezcla(a, "#6e4630", k * max(0.0, noise.noise(p * 30) + 0.15))
+def oxido(a, k=0.5):
+    f = lambda p, n: mezcla(a, "#6e4630", k * max(0.0, noise.noise(p * 30) + 0.15))
+    f.mat = "metal"; return f
+
+
+def material(k):
+    """material de cada pieza según su color: acero pavonado, metal claro, madera, goma o polímero (decide el acabado de la textura)"""
+    if isinstance(k, tuple): return getattr(k[1], "mat", "polimero")
+    if k in (AC, AC2, AC3): return "pavon"
+    if k in ("#8b9197", "#5f656b", LAT): return "metal"
+    if k == GOMA: return "goma"
+    if k in ("#e4e6df", "#5d7f8a"): return "plastico"
+    if k in ("#8a5a3c", "#a3552f"): return "cuero"
+    return "polimero"
 
 
 class Arma(dict):
     """un F por color/material; al final cada uno es una pieza rígida"""
-    def __missing__(s, k): s[k] = F(12); return s[k]
+    def __missing__(s, k): s[k] = F(16); return s[k]
 
     def cierra(s):
-        for i, (k, f) in enumerate(s.items()): duro("p%d" % i, f, k[1] if isinstance(k, tuple) else k, None)
+        for i, (k, f) in enumerate(s.items()): duro("p%d" % i, f, k[1] if isinstance(k, tuple) else k, r_fijo("arma"), mat=material(k))
 
 
 def puno(A, col, y0=0.0, largo=0.098, rake=0.03, tam=(0.03, 0.046)):
@@ -247,6 +261,9 @@ if __name__ == "__main__":
     for nombre, fn in ARMAS.items():
         if cual not in ("todas", nombre): continue
         bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
+        # textura horneada como la de los personajes (color, relieve con el bisel de los cantos, material): un solo hueso "arma", el juego la usa como malla rígida
+        L.TEXTURA = int(os.environ.get("CV_TEXTURA_ARMAS", "1024")); L.LADOS = {"color": 512, "relieve": 512, "material": 256}; L.BISEL = 0.004
+        L.HUESOS, L.ORDEN = {"arma": (None, (0, 0, 0))}, ["arma"]
         A = Arma(); fn(A); A.cierra()
-        datos = L.terminar(os.path.join(sal, "a_" + nombre + ".glb"), piel=False, alcance=0.06, desgaste=0.3)
-        if fotos: L.icono(datos, os.path.join(fotos, nombre + ".png"))   # ícono de la mochila (img/objetos)
+        datos = L.terminar(os.path.join(sal, "a_" + nombre + ".glb"), alcance=0.06, desgaste=0.3)
+        if fotos: L.icono(datos[:4], os.path.join(fotos, nombre + ".png"))   # ícono de la mochila (img/objetos)

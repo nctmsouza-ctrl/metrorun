@@ -75,7 +75,7 @@ const ARMAS3D=(()=>{
     PR.mallas(B,null,G);return gFlecha=G.arma;
   }
   function malla(id){
-    const g=new THREE.Group(),G=geo(id),m=new THREE.Mesh(G,G.userData.glb?MATG:PR.mat);
+    const g=new THREE.Group(),G=geo(id),m=new THREE.Mesh(G,G.userData.glb?(G.userData.img&&G.userData.img.length>=3?matPiel(G,false):MATG):PR.mat); // con textura horneada (armas.py) o, en modelos viejos, color por vértice
     m.castShadow=true;g.add(m);g.userData.id=id;
     if(id==="arco"){
       const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute([0,0.475,0.12,0,0,0.12,0,-0.475,0.12],3));

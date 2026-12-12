@@ -90,7 +90,7 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
             if p.z > 1.515: c = mezcla(c, "#ffe9c8", 0.07 * ss(1.515, 1.54, p.z))                            # frente algo más clara
             if abs(p.x) < 0.012 and 1.428 < p.z < 1.436 and p.y > 0.09: c = mezcla(c, sombra, 0.35)          # bajo la nariz
         if abs(p.x) > 0.07 and p.z > 1.43: c = mezcla(c, "#b5503e", 0.22)                                     # orejas
-        c = mezcla(c, sombra, 0.12 * ss(1.4, 1.36, p.z) + 0.07 * max(0.0, noise.noise(p * 55.0)))            # bajo la mandíbula y manchas suaves
+        c = mezcla(c, sombra, 0.12 * ss(1.4, 1.36, p.z) + 0.025 * max(0.0, noise.noise(p * 30.0)))           # bajo la mandíbula; casi sin manchas (se veían como parches)
         if barba and p.z < 1.44 and p.y > -0.01 and p.z > 1.36:
             c = mezcla(c, cejas, barba * (0.55 + 0.45 * noise.noise(p * 420)) * ss(1.445, 1.42, p.z) * ss(-0.01, 0.03, p.y))
         if corte and p.z > 1.44 and p.y < 0.07:   # pelo rapado pintado sobre el cráneo
@@ -104,17 +104,17 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
         ir = hexc(iris)
         def cojo(p, n):
             s = 1 if p.x > 0 else -1; dx, dz = p.x - s * 0.0337, p.z - 1.4728; r = math.hypot(dx, dz)
-            if math.hypot(dx - 0.002, dz - 0.0022) < 0.0009: return "#e8eef2"
+            if math.hypot(dx - 0.002, dz - 0.0022) < 0.0007: return "#9aa3a8"
             if r < 0.0027: return "#0b0b0d"
-            if r < 0.0062: return mezcla(ir, "#000000", 0.3 + 0.3 * abs(math.sin(math.atan2(dz, dx) * 9)) * (r / 0.0062))
-            if r < 0.0071: return mezcla(ir, "#000000", 0.75)
-            return mezcla(mezcla("#bfb7ac", "#85766f", ss(0.007, 0.015, r)), "#3a2a26", 0.35 * ss(1.474, 1.481, p.z))   # blanco apagado, con la sombra del párpado
-        duro("ojos", f, cojo, r_fijo("head"), liso=True, prio=3.2)
+            if r < 0.0066: return mezcla(ir, "#000000", 0.34 + 0.22 * abs(math.sin(math.atan2(dz, dx) * 9)) * (r / 0.0066))
+            if r < 0.0078: return mezcla(mezcla(ir, "#000000", 0.7), "#8d857c", ss(0.0066, 0.0078, r) * 0.6)   # borde del iris difuminado
+            return mezcla(mezcla("#b3aba2", "#7c6e67", ss(0.007, 0.015, r)), "#30221f", 0.55 * ss(1.4725, 1.481, p.z) + 0.25 * ss(1.4705, 1.466, p.z))   # blanco apagado y en sombra bajo el párpado: no brilla en la noche
+        duro("ojos", f, cojo, r_fijo("head"), liso=True, prio=3.2, mat="ojo")
         f = F(14)
         for s in (-1, 1):   # párpados: cáscaras finas pegadas al ojo (arriba cubre poco: mirada despierta)
-            f.casquete((s * 0.034, 0.0768, 1.474), (0.0166, 0.0106, 0.012), z0=0.2 + ceno * 0.06, rot=Euler((0.12, 0, -s * 0.1)))   # párpado de arriba pesado
+            f.casquete((s * 0.034, 0.0768, 1.474), (0.0166, 0.0106, 0.012), z0=0.1 + ceno * 0.06, rot=Euler((0.12, 0, -s * 0.1)))   # párpado de arriba pesado
             f.casquete((s * 0.034, 0.0768, 1.474), (0.0164, 0.0103, 0.0117), z1=-0.5, rot=Euler((-0.05, 0, 0)))
-        zl = 1.474 + 0.012 * (0.2 + ceno * 0.06)
+        zl = 1.474 + 0.012 * (0.1 + ceno * 0.06)
         duro("parpados", f, lambda p, n: mezcla(piel, "#1a0f0c", 0.5) if (zl - 0.0004 < p.z < zl + 0.0016 and p.y > 0.078) else mezcla(piel, "#4a2418", 0.22 if p.z < 1.474 else 0.12), r_fijo("head"), liso=True, mat="piel", prio=2.0)
         f = F(7)
         for s in (-1, 1):
@@ -342,10 +342,17 @@ def antiparras(col, vidrio="#5d7f8a"):
     duro("elastico2", F().toro((0, -0.002, 1.478), 0.085, 0.007, None, (1, 1.17, 1.6), n=20, m=4), NEGRO, r_fijo("head"), liso=True)
 
 
-def rodilleras(col):
+def rodilleras(col, borde=None):
+    """rodillera de concha dura: placa curva y baja pegada a la rodilla, nervio al centro y dos correas por detrás"""
     f = F(10)
-    for s in (-1, 1): f.esf((s * LX, 0.05, 0.435), (0.052, 0.032, 0.062)).esf((s * LX, 0.062, 0.435), (0.036, 0.026, 0.045))
-    duro("rodilleras", f, col, r_piernas, liso=True)
+    for s in (-1, 1):
+        f.esf((s * LX, 0.034, 0.44), (0.05, 0.03, 0.066)).caja((s * LX, 0.052, 0.44), (0.05, 0.02, 0.085), 0.009)
+        for z in (0.475, 0.405): f.toro((s * LX, 0.0, z), 0.058, 0.0065, None, (1, 1.05, 2.0), n=16, m=4)
+    def c(p, n):
+        if abs(p.z - 0.475) < 0.014 and p.y < 0.03 or abs(p.z - 0.405) < 0.014 and p.y < 0.03: return (*hexc("#2a2c2e"), "tela")   # correas
+        if borde and p.y > 0.04 and abs(abs(p.x) - LX) < 0.026 and abs(p.z - 0.44) < 0.043: return borde
+        return mezcla(col, "#000000", 0.25 * ss(0.4, 0.38, p.z))
+    duro("rodilleras", f, c, r_piernas, liso=True, mat="plastico")
 
 
 def bolsillos_carga(col):
@@ -367,7 +374,7 @@ CRUZ = [(0.62, 0.2, 0), (0.2, 0.62, 0)]
 
 # ------------------------------------------------------------------ vocaciones
 def veterinario():
-    T, T2, C, PAN = "#2c8a96", "#216b75", "#5b4a3a", "#a3552f"
+    T, T2, C, PAN = "#2c8a96", "#216b75", "#5b4a3a", "#d6cbae"
     cabeza("#c79a76", "#3a2a1e", barba=0.5, ceno=0.4, melena_kw=dict(vol=0.3, grosor=0.009, largo=1.5, nuca=-0.7))
     manos(CUERO, CUERO2)
     pantalon("#4a4038", sem=1.0, gluteo=0.8, tris=2000)
@@ -383,8 +390,9 @@ def veterinario():
         if p.y > 0.05 and 0.9 < p.z < 1.25: c = raya(c, p.x - 0.0 + (p.z - 1.08) * 0.06)                     # borde de la tapeta cruzada
         return c
     abrigo = torso(col, 0.168, 0.11, 0.86, extra=ext, tris=3300, sem=4.0, regla=r_abrigo, nombre="abrigo", ruedo=0, pecho=0, cuello=None)
-    mangas(T, sem=2.0, puno=0.008, hombro=0.04, r=(0.046, 0.047, 0.041), costura=False)   # (la esclavina tapa el hombro)
+    mangas(T, sem=2.0, puno=0.008, hombro=0.03, r=(0.044, 0.047, 0.041), costura=False)   # (la esclavina tapa el hombro)
     f = F(); f.falda(1.115, 1.29, (0.278, 0.178), (0.082, 0.078), math.radians(14), math.radians(346), 0.015, (8, 0.002, 0.016), cy=-0.008, perfil=0.4, irreg=0.006)   # esclavina sobre los hombros
+    for s in (-1, 1): f.esf((s * 0.168, -0.006, 1.2), (0.078, 0.082, 0.062))                              # la esclavina descansa sobre el hombro (antes la manga asomaba como un bulto)
     f.toro((0, -0.01, 1.288), 0.07, 0.017, RX(-0.3), (1.0, 1.1, 1.9))                                    # cuello alto vuelto
     for s in (-1, 1): f.caja((s * 0.05, 0.062, 1.262), (0.062, 0.014, 0.07), 0.006, Euler((0.5, s * 0.3, s * 0.55)))   # puntas del cuello
     def ccapa(p, n):
@@ -430,9 +438,23 @@ def veterinario():
                   (0, -0.004, 1.548), 40, (1, 1.13), RX(0.06), ala)
     duro("sombrero", f, lambda p, n: raya(C, math.hypot(p.x, p.y / 1.13) - 0.2, 0.003, hilo=False), r_fijo("head"), liso=True, mat="cuero")
     duro("cintillo", F().toro((0, -0.004, 1.572), 0.11, 0.011, RX(0.06), (1, 1.13, 1.4), n=24, m=5), T, r_fijo("head"), liso=True)
-    f = F(); f.toro((0, -0.004, 1.352), 0.06, 0.021, RX(-0.12), (1, 1.1, 1.5)).esf((0, 0.058, 1.322), (0.062, 0.03, 0.05)).esf((0, 0.07, 1.285), (0.03, 0.018, 0.034))   # pañuelo al cuello: la cara va a la vista
-    f.esf((0, -0.075, 1.36), (0.026, 0.026, 0.026)).esf((0.02, -0.088, 1.33), (0.013, 0.013, 0.032))
-    blando("panuelo", f, lambda p, n: raya(PAN, (p.z - 1.36) % 0.022 - 0.011, 0.0016, hilo=False), r_fijo("neck"), tris=520, voxel=0.004, suav=4, pliegue=pliegues(0.0022, 30, 10, 3))
+    # pañuelo de arriero sobre nariz y boca: se tensa en el puente de la nariz, cae en punta sobre el pecho y se anuda en la nuca
+    f = F(); f.esf((0, 0.03, 1.432), (0.076, 0.08, 0.055)).esf((0, 0.074, 1.436), (0.05, 0.047, 0.05)).esf((0, 0.094, 1.458), (0.024, 0.022, 0.02))   # la tela hace carpa de la nariz al mentón: no copia la boca
+    f.esf((0, 0.036, 1.386), (0.07, 0.056, 0.046)).esf((0, 0.04, 1.345), (0.056, 0.036, 0.046)).esf((0.003, 0.052, 1.303), (0.036, 0.02, 0.042))   # punta que cuelga, algo ladeada
+    f.toro((0, -0.008, 1.432), 0.074, 0.0125, RX(0.16), (1, 1.14, 1.5), n=26, m=6)                        # la banda rodea la cabeza bajo las orejas
+    f.esf((0.006, -0.094, 1.418), (0.022, 0.02, 0.019))                                                   # nudo
+    f.tubo([(0.01, -0.098, 1.415), (0.03, -0.112, 1.385), (0.036, -0.11, 1.34)], [0.012, 0.01, 0.005]).tubo([(0.0, -0.1, 1.41), (-0.016, -0.115, 1.375), (-0.014, -0.112, 1.345)], [0.012, 0.009, 0.005])   # dos puntas del nudo, distintas
+    def cpan(p, n):
+        c = hexc(PAN)
+        if p.y > 0.02 and p.z < 1.4:                                                                      # dos listas claras paralelas al borde que cuelga, como un pañuelo de arriero
+            e = (p.z - 1.262) - abs(p.x) * 1.5
+            if 0.02 < e < 0.031 or 0.04 < e < 0.046: c = mezcla(c, T2, 0.9)
+        if p.y > 0.04 and p.z > 1.44: c = mezcla(c, T2, 0.8 * ss(1.446, 1.452, p.z))                # dobladillo de arriba, más oscuro
+        return mezcla(c, "#3a3028", 0.08 * max(0.0, noise.noise(p * 9.0 + Vector((4, 1, 8)))) + 0.2 * ss(1.33, 1.28, p.z))   # polvo: más sucio en la punta
+    def ppan(p):   # la tela tira desde la nariz hacia las orejas y se arruga en la punta
+        a = math.atan2(p.z - 1.45, math.hypot(p.x, max(0.0, 0.1 - p.y)) + 1e-4)
+        return 0.0016 * math.sin(p.z * 210 + abs(p.x) * 55) * ss(0.02, 0.06, p.y) * ss(1.385, 1.4, p.z) * ss(1.462, 1.45, p.z) + 0.0014 * math.sin(abs(p.x) * 110 - p.z * 40) * ss(1.39, 1.34, p.z)
+    blando("panuelo", f, cpan, r_fijo("head"), tris=760, voxel=0.0045, suav=8, pliegue=ppan, mat="pano")
     # cadera: correa del perro enrollada, silbato y bolsito
     f = F(); f.toro((-0.218, 0, 0.765), 0.058, 0.013, RY(PI / 2), n=14, m=5).toro((-0.232, 0, 0.765), 0.045, 0.011, RY(PI / 2), n=14, m=5)
     duro("correaPerro", f, PAN, r_fijo("kit"), liso=True)
@@ -573,7 +595,7 @@ def medica():
     manos("#8fb7d6", mat="goma")
     pan = pantalon("#3b5a4c", r=0.95, sem=5.0, tris=2500)
     botas("#e2e0d6", "#8f8d84", cana=0.19, cordones=True)
-    rodilleras(P2)
+    rodilleras("#55625b", "#6f7d75")
     ch = torso(V1, 0.15, 0.1, 0.87, cuello=None, amp=0.005, tris=1500, sem=7.0, busto=0.8, cintura=0.92)
     def cm(p, n):
         if p.x < 0 and 0.985 < p.z < 1.05:
@@ -585,7 +607,7 @@ def medica():
     cinturon(tt, 0.885, P2, 0.034, METAL)
     cintas(tm, [0.8], REFLEJO); tobilleras(arbol([pan]), 0.27)
     # capa corta clara (poncho) con capucha puesta
-    f = F(); f.falda(0.985, 1.285, (0.244, 0.186), (0.08, 0.075), 0, 2 * PI, 0.015, (11, 0.003, 0.028), cy=-0.006, perfil=0.33, irreg=0.016)
+    f = F(); f.falda(0.985, 1.285, (0.244, 0.186), (0.08, 0.075), 0, 2 * PI, 0.015, (9, 0.003, 0.016), cy=-0.006, perfil=0.33, irreg=0.007)
     f.toro((0, -0.008, 1.285), 0.07, 0.024, RX(-0.2), (1, 1.1, 1.3))
     poncho = blando("poncho", f, lambda p, n: raya(P, abs(p.z - 1.0) - 0.014, 0.002), r_poncho, tris=2500, voxel=0.0048, suav=3, pliegue=pliegues(0.0045, 16, 11, 3, giro=0.2))
     f = F(); f.esf((0, -0.03, 1.5), (0.099, 0.1, 0.116)).esf((0, -0.05, 1.37), (0.088, 0.075, 0.075)).toro((0, 0.045, 1.478), 0.094, 0.015, RX(PI / 2 - 0.18), (1, 1.18, 1))
@@ -643,7 +665,7 @@ def grafitera():
     def ext(f):
         for a0, a1, fa in ((18, 175.5, 1.0), (184.5, 342, 3.0)): f.falda(0.45, 0.9, (0.202, 0.175), (0.156, 0.116), math.radians(a0), math.radians(a1), 0.015, (5, 0.003, 0.03), cy=-0.008, n=40, fase=fa)
     ab = torso(manchas(manchas(lambda p, n: D2 if p.z < 0.475 else D, S, 3.0, 0.33, zmax=0.86), S, 21.0, 0.3, esc=6.5), 0.156, 0.106, 0.86, capucha=True, extra=ext, tris=4200, sem=8.0, regla=r_abrigo, nombre="abrigo", ruedo=0, busto=0.7)
-    mangas(manchas(manchas(D, S, 5.0, 0.38), S, 21.0, 0.3, esc=6.5), r=(0.05, 0.048, 0.042), sem=8.0, puno=0.008)
+    mangas(manchas(manchas(D, S, 5.0, 0.38), S, 21.0, 0.3, esc=6.5), r=(0.047, 0.047, 0.042), sem=8.0, puno=0.008, hombro=0.041, costura=False)
     ta = arbol([ab])
     cinturon(ta, 0.895, D2, 0.034, METAL2)
     reflejo_espalda(ta, 0.95, 0.02, 60)
@@ -683,10 +705,10 @@ def cantante():
     gajo = lambda p: (0.0075 * (abs(math.sin((p.z - 0.9) * 26)) ** 0.6 - 0.5) + 0.0018 * noise.noise(Vector((p.x * 40, p.y * 40, p.z * 12)))) * ss(0.9, 0.93, p.z) * ss(1.27, 1.24, p.z) + 0.0015 * math.sin(math.atan2(p.y, p.x) * 30) * (ss(0.925, 0.9, p.z) + ss(1.25, 1.27, p.z))
     ch = torso(lambda p, n: F2 if (p.z < 0.915 or p.z > 1.262) else (*hexc(Fc), "nailon"), 0.163, 0.112, 0.89, cuello=0.026, tris=3000, plg=gajo, ruedo=0, costuras=False, pecho=0)
     gm = lambda p: (0.0065 * (abs(math.sin((p.z - 0.9) * 26)) ** 0.6 - 0.5) + 0.0018 * noise.noise(Vector((p.x * 40, p.y * 40, p.z * 12)))) * ss(0.775, 0.8, p.z)
-    mangas(lambda p, n: F2 if p.z < 0.782 else (K if (abs(p.x) > AX and 0.006 < abs(p.y) < 0.022 and p.z < 1.19) else (*hexc(Fc), "nailon")), r=(0.058, 0.055, 0.046), hombro=0.06, plg=gm, tris=820, muneca=0.9)
+    mangas(lambda p, n: F2 if p.z < 0.782 else (K if (abs(p.x) > AX and 0.006 < abs(p.y) < 0.022 and p.z < 1.19) else (*hexc(Fc), "nailon")), r=(0.052, 0.053, 0.046), hombro=0.046, plg=gm, tris=820, muneca=0.9)
     tt = arbol([ch])
     duro("cierre", parche(tt, (0, 0, 1.08), (0, 1, 0), 0.014, 0.33, 0.003, n=1, m=10), METAL, r_torso)
-    # pelo alto recogido, audífonos grandes y máscara con rejilla
+    # pelo alto recogido y audífonos grandes
     f = F(); f.esf((0, -0.03, 1.63), (0.062, 0.062, 0.058)).esf((0, -0.03, 1.59), (0.04, 0.04, 0.03)); blando("mono", f, "#16131a", r_fijo("hair"), tris=300, voxel=0.004, suav=2, pliegue=lambda p: 0.004 * math.sin(math.atan2(p.x, p.y + 0.03) * 8 + p.z * 60), mat="pelo")
     duro("monoCinta", F().toro((0, -0.03, 1.592), 0.04, 0.009, n=14, m=5), F2, r_fijo("hair"), liso=True)
     f = F()
@@ -700,8 +722,23 @@ def cantante():
     f = F(12)
     for s in (-1, 1): f.esf((s * 0.128, -0.004, 1.47), (0.006, 0.036, 0.036))
     duro("auricularDisco", f, Fc, r_fijo("head"), liso=True)
-    f = F(6); f.tubo([(0.074, 0.02, 1.455), (0.07, 0.07, 1.425), (0.04, 0.105, 1.41)], 0.0035).esf((0.034, 0.108, 1.409), (0.011, 0.009, 0.009))   # micrófono de diadema: la cara va a la vista
-    duro("microfonoD", f, lambda p, n: Fc if (p.x < 0.046 and p.y > 0.098) else D2, r_fijo("head"), liso=True, mat="plastico")
+    # máscara de escenario: concha rígida con hocico corto, rejilla de micrófono al frente, ribete rosado y dos correas
+    f = F(); f.esf((0, 0.066, 1.426), (0.066, 0.054, 0.052)).caja((0, 0.106, 1.412), (0.074, 0.034, 0.054), 0.014).cap((0, 0.094, 1.464), (0, 0.108, 1.43), 0.019, 0.026)
+    for s in (-1, 1): f.caja((s * 0.05, 0.085, 1.408), (0.02, 0.03, 0.04), 0.008, Euler((0, 0, -s * 0.5)))   # mejillas en facetas
+    def cmas(p, n):
+        if p.y > 0.112 and abs(p.x) < 0.029 and abs(p.z - 1.412) < 0.02:                                  # malla de la rejilla
+            return (*hexc("#15171a" if (math.sin(p.x * 1250) * math.sin(p.z * 1250) > 0.1) else "#a4a9ad"), "metal")
+        if p.y > 0.1 and abs(p.x) < 0.0335 and abs(p.z - 1.412) < 0.0245: return (*hexc(Fc), "plastico")    # marco rosado
+        if abs(abs(p.x) - 0.047) < 0.0022 and p.y > 0.07: return hexc("#0c0d0f")                           # junta entre la concha y las mejillas
+        c = raya(D2, p.z - 1.444 + abs(p.x) * 0.12, 0.0016, hilo=False)
+        return (*hexc(c) [:3], "plastico")
+    blando("mascara", f, cmas, r_fijo("head"), tris=620, voxel=0.0036, suav=2, prio=1.6)
+    f = F(6)
+    for dz in (-0.012, 0.0, 0.012): f.caja((0, 0.1245, 1.412 + dz), (0.056, 0.005, 0.0045), 0.0015)
+    for s in (-1, 1): f.cil((s * 0.058, 0.076, 1.4), (s * 0.058, 0.09, 1.396), 0.0075)                    # botones de las correas
+    duro("rejilla", f, METAL, r_fijo("head"))
+    f = F(); f.toro((0, -0.004, 1.438), 0.0865, 0.0055, RX(0.2), (1, 1.15, 1.3), n=20, m=4).toro((0, -0.004, 1.404), 0.083, 0.0055, RX(-0.12), (1, 1.15, 1.3), n=20, m=4)
+    duro("elastico", f, K, r_fijo("head"), liso=True)
     # parlante a la espalda: caja ancha con dos conos, asa y luz blanca
     y = -0.215
     duro("parlante", F().caja((0, y, 1.07), (0.42, 0.16, 0.42), 0.035, seg=3), D, r_fijo("pack"))

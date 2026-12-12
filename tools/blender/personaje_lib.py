@@ -199,10 +199,12 @@ def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35
 
 
 PARTES = []
+BISEL = 0.0028   # ancho (m) del bisel pintado en el relieve de las piezas rígidas y de su canto gastado
+LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; None = los de los personajes
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
 MATS = {"tela": (0.95, 0.0), "cuero": (0.42, 0.0), "metal": (0.28, 0.9), "piel": (0.58, 0.0), "goma": (0.62, 0.0), "plastico": (0.3, 0.0), "nailon": (0.46, 0.0),
-        "vidrio": (0.12, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
+        "vidrio": (0.12, 0.0), "ojo": (0.42, 0.0), "pano": (0.9, 0.0), "madera": (0.6, 0.0), "pavon": (0.5, 0.6), "polimero": (0.55, 0.0), "pelo": (0.5, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
 # brillo propio (canal rojo de la textura de material): la cinta reflectante y las luces blancas se leen de lejos en la noche
 BRILLO = {"luz": 1.0, "reflejo": 0.55}
 _MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
@@ -550,8 +552,20 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
             for v in alta.verts:   # un pase de suavizado: quita el grano del remallado
                 es = v.link_edges; cv2.append((cv[v.index] + sum(cv[e.other_vert(v).index] for e in es)) / (1 + len(es)))
             cache = {}; AF = alta.faces
+        ED = None
+        if not alta and not p.liso:   # pieza rígida de cantos vivos: por cara, sus aristas marcadas (distancia, ángulo con signo, normal de la cara vecina)
+            ED = {}
+            for fc in bm.faces:
+                vs = fc.verts; A2 = fc.calc_area() * 2; lst = [None, None, None]
+                for e in fc.edges:
+                    if len(e.link_faces) != 2: continue
+                    ang = e.calc_face_angle_signed(0.0)
+                    if abs(ang) < 0.5: continue
+                    o = e.link_faces[0] if e.link_faces[1] is fc else e.link_faces[1]
+                    lst[next(i for i in range(3) if vs[i] not in e.verts)] = (A2 / max(e.calc_length(), 1e-9), ang, o.normal.copy())
+                if lst[0] or lst[1] or lst[2]: ED[fc.index] = lst
         for fc, tuv in zip(bm.faces, puv):
-            a, b, c = fc.verts; pa, pb, pc = a.co, b.co, c.co
+            a, b, c = fc.verts; pa, pb, pc = a.co, b.co, c.co; ed = ED.get(fc.index) if ED is not None else None
             x0, y0 = tuv[0][0] * R, tuv[0][1] * R; x1, y1 = tuv[1][0] * R, tuv[1][1] * R; x2, y2 = tuv[2][0] * R, tuv[2][1] * R
             det = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
             if abs(det) < 1e-9: continue
@@ -580,7 +594,22 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     ww = poly_3d_calc(d[0], loc); nh = Vector((0, 0, 0))
                     for k2 in range(len(ww)): nh += d[1][k2] * ww[k2]; curv += d[2][k2] * ww[k2]
                     if nh.length < 1e-6: nh = h[1]
-                else: N = fn; loc = P; nh = fn.copy(); curv = (ca * u0 + cb * u1 + cc * u2) * 0.8   # piezas rígidas: el canto sale de la propia malla
+                else:
+                    N = fn; loc = P; nh = fn.copy(); curv = (ca * u0 + cb * u1 + cc * u2) * 0.8   # piezas rígidas: el canto sale de la propia malla
+                    if ED is not None:   # cantos vivos: bisel redondeado en el relieve, metal pelado a lo largo del canto (irregular) y mugre en los rincones
+                        curv *= 0.25
+                        if ed:
+                            for uu, e3 in ((u0, ed[0]), (u1, ed[1]), (u2, ed[2])):
+                                if e3 is None: continue
+                                dd = uu * e3[0]
+                                if e3[1] > 0:
+                                    tb = 1 - dd / BISEL
+                                    if tb > 0: nh = nh + (e3[2] - fn) * (0.5 * tb)
+                                    tb = 1 - dd / (BISEL * (0.7 + 1.5 * max(0.0, nz(loc * 55.0 + Vector((2, 7, 1))) + 0.25)))
+                                    if tb > curv: curv = tb
+                                else:
+                                    tb = 1 - dd / (BISEL * 1.8)
+                                    if tb > 0 and curv < 0.3: curv = min(curv, -0.45 * tb)
                 ao = aa * u0 + ab * u1 + ac * u2
                 base = hexc(colf(loc, nh)) if colf else base0; m = mat
                 if len(base) == 4: m = base[3]; base = base[:3]   # una función de color puede devolver (r, g, b, "material")
@@ -602,13 +631,24 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     w = ss(0.08, 0.4, curv); r = nz(Vector((loc.x * 45, loc.y * 45, loc.z * 420)))
                     base = mezcla(base, (0.86, 0.87, 0.86), 0.5 * w); k *= 1 + 0.08 * r + 0.06 * g1; rug = rug + 0.25 * max(0.0, g1) - 0.12 * w
                     if ao < 0.75: base = mezcla(base, (0.24, 0.17, 0.12), min(0.4, (0.75 - ao) * 0.9 * (0.6 + 0.4 * g1)))   # óxido y mugre en los rincones
+                elif m == "pavon":   # acero pavonado: oscuro, con el canto pelado hasta el metal y rayas finas a lo largo
+                    w = ss(0.1, 0.6, curv) * (0.55 + 0.45 * g1); ry = max(0.0, nz(Vector((loc.x * 420, loc.y * 14, loc.z * 420))) - 0.5) * 1.6
+                    base = mezcla(base, (0.78, 0.79, 0.8), min(0.9, 0.95 * w + 0.25 * ry)); k *= 1.3 * (1 + 0.07 * g1 + 0.1 * nz(loc * 9.0)); rug = rug - 0.14 * w + 0.12 * max(0.0, g1); met = min(1.0, met + 0.15 * w)
+                    if ao < 0.7: base = mezcla(base, (0.2, 0.15, 0.11), min(0.3, (0.7 - ao) * 0.7))
+                elif m == "madera":   # veta a lo largo (el eje Y de las armas) y barniz gastado en los cantos
+                    v1 = nz(Vector((loc.x * 70, loc.y * 7, loc.z * 70))); v2 = nz(Vector((loc.x * 300, loc.y * 12, loc.z * 300)))
+                    k *= 1 + 0.2 * v1 + 0.09 * v2; w = ss(0.1, 0.6, curv)
+                    base = mezcla(base, (0.78, 0.62, 0.42), 0.4 * w); rug = rug + 0.2 * w - 0.1 * max(0.0, v1); nh = nh + nvec(Vector((loc.x * 300, loc.y * 12, loc.z * 300))) * 0.05
+                elif m == "polimero":   # polímero mate de grano fino, con el canto blanqueado
+                    w = ss(0.15, 0.6, curv); base = mezcla(base, (0.7, 0.7, 0.68), 0.25 * w); k *= 1 + 0.04 * g1; nh = nh + nvec(loc * 520.0) * 0.045; rug = rug + 0.1 * g2
                 elif m == "pelo" or m == "pelaje":
                     r = nz(Vector((loc.x * 150, loc.y * 150, loc.z * 11))); k *= 1 + 0.24 * r + 0.08 * g1; nh = nh + nvec(Vector((loc.x * 150, loc.y * 150, loc.z * 11))) * 0.1
-                elif m == "piel": k = (0.44 + 0.56 * k) * (1 + 0.03 * g1); rug = rug + 0.06 * g2   # la piel no lleva sombras tan duras como la ropa
+                elif m == "piel": k = (0.6 + 0.4 * k) * (1 + 0.015 * g1); rug = rug + 0.06 * g2   # la piel no lleva sombras tan duras como la ropa
+                elif m == "pano": k = (0.45 + 0.55 * k) * (1 + 0.03 * g2); nh = nh + nvec(loc * 270.0) * 0.04   # paño liso (pañuelo): sin cantos gastados ni manchones
                 elif m == "nailon": k *= 1 + 0.03 * g1; rug = rug + 0.12 * max(0.0, nz(loc * 30.0)); nh = nh + nvec(loc * 300.0) * 0.015
                 elif m == "plastico" or m == "goma":
                     w = ss(0.15, 0.5, curv); base = mezcla(base, (0.8, 0.8, 0.78), 0.22 * w); k *= 1 + 0.05 * g1; rug = rug + 0.2 * max(0.0, nz(loc * 14.0)); nh = nh + nvec(loc * 240.0) * 0.02
-                if mugre and m != "piel" and m != "luz" and m != "vidrio":
+                if mugre and m != "piel" and m != "luz" and m != "vidrio" and m != "ojo":
                     gris = base[0] * 0.3 + base[1] * 0.59 + base[2] * 0.11
                     if max(base) - min(base) > 0.25: base = tuple(x + (gris - x) * 0.14 for x in base)
                     k *= 1 + 0.08 * nz(loc * 6.5 + Vector((3.0, 1.0, 7.0)))
@@ -639,7 +679,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
         rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
         img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
-        lado = min(R, {"color": int(os.environ.get("CV_COLOR", "1024")), "relieve": 1024, "material": 512}[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
+        lado = min(R, (LADOS or {"color": int(os.environ.get("CV_COLOR", "1024")), "relieve": 1024, "material": 512})[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
         if lado < R: img.scale(lado, lado)
         img.file_format = "JPEG"; img.save(filepath=ruta, quality=88 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
