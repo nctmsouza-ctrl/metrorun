@@ -45,7 +45,7 @@ for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, 
 
 const servidor = app.listen(PORT, '0.0.0.0', err => {
   if (err) { console.error(err.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿hay otra ventana con npm start?` : err.message); process.exit(1); }
-  console.log(`Cyber-Vet listening on http://0.0.0.0:${PORT}`);
+  console.log(`Metrorunners listening on http://0.0.0.0:${PORT}`);
   // npm run tunel: además, un enlace de internet para amigos que no están en la misma red
   if (process.argv.includes('--tunel')) {
     console.log('Abriendo el túnel de Cloudflare…');

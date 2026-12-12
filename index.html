@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Cyber-Vet · Plaza de Maipú</title>
+<link rel="icon" href="data:,"><title>Metrorunners · Plaza de Maipú</title>
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/ciclo.css">
+<link rel="stylesheet" href="css/inicio.css">
 </head>
 <body>
 <div id="stage">
@@ -51,9 +52,13 @@
   <div id="bossbar" hidden><div id="bbp"></div><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
   <button id="backpackOpen" type="button">Mochila (I)</button>
   <div id="start">
+    <canvas id="vista"></canvas>
+    <div id="inicioVelo"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inicioGasto" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 6.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
     <div id="menuInicio">
-      <h1>CYBER-VET</h1>
-      <p>Plaza de Maipú · Refugio Metro PM-01</p>
+      <p class="linea"><i>PM<br>01</i>Estación Plaza de Maipú · Refugio</p>
+      <h1>METRORUNNERS</h1>
+      <p class="lema">Bajo tierra se vive. Cada salida es una apuesta.</p>
       <nav>
         <button type="button" id="continueBtn" hidden><b>Continuar</b><small id="continueDonde"></small></button>
         <button type="button" id="irSolo"><b>Jugar solo</b><small>Sin internet</small></button>
@@ -65,7 +70,6 @@
     <form id="elige" hidden>
       <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2></header>
       <fieldset id="eligeLista"><legend>Elige tu vocación</legend></fieldset>
-      <canvas id="vista" title="Arrastra para girar"></canvas>
       <div id="eligeFicha">
         <h3 id="eligeNombre"></h3>
         <fieldset id="eligeRamas" aria-label="Rama" hidden></fieldset>
@@ -169,6 +173,7 @@
 <script src="js/core/escenas.js"></script>
 <script src="js/core/red.js"></script>
 <script src="js/juego/red-otros.js"></script>
+<script src="js/juego/inicio-escena.js"></script>
 <script src="js/juego/menu.js"></script>
 <script src="js/core/bucle.js"></script>
 </body>
