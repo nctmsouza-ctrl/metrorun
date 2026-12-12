@@ -262,6 +262,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.shRX+=0.6*crouch;
     TJ.hdRX+=0.3*crouch;
   }
+  actitud(s,hv,K);
   brazosArma(s,hv,K);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3;
@@ -317,6 +318,34 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     }
   }else{flipG.rotation.x=0;
   flipG.rotation.z=0;
+  }
+}
+
+/* ===== Postura propia de cada vocación (solo dibujo: no toca la física ni la red) =====
+   inc / incC: inclinación del tronco quieto / corriendo (negativo = hacia adelante) · cab: cabeza (negativo = gacha) · ancho: piernas abiertas ·
+   rod: rodillas flexionadas · bote: cuánto rebota al andar · cad: cuánto mece la cadera al andar · peso: cadera cargada a un lado en reposo ·
+   ritmo: vaivén en reposo [amplitud, velocidad]. Atleta inclinada y ligera, ingeniero pesado y ancho, cantante con balanceo. */
+const ACTITUD={
+  atleta:{inc:-0.05,incC:-0.11,cab:0.03,ancho:-0.01,rod:0.05,bote:1.3,cad:0.85,peso:0,ritmo:[0.45,5.6]},
+  ingeniero:{inc:0.03,incC:0.05,cab:-0.03,ancho:0.09,rod:0.03,bote:0.65,cad:1.5,peso:0,ritmo:[0.25,1.3]},
+  medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.012,ritmo:[0.2,1.7]},
+  veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,ritmo:[0.3,1.1]},
+  grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.028,ritmo:[0.35,2.2]},
+  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0,ritmo:[1,5.2]}
+};
+function actitud(s,hv,K){
+  const A=ACTITUD[K.voc];
+  if(!A||!s.onGround||s.sliding||s.flipT>0||s.dashT>0||s.skidT>0)return;
+  const TJ=K.TJ,t=K.animT,m=clamp((hv-0.5)/2.5,0,1),q=(1-m)*clamp(s.sq===undefined?1:s.sq*2-1,0,1),inc=A.inc+(A.incC-A.inc)*clamp(hv/8,0,1);
+  TJ.spRX+=inc*0.45;TJ.chRX+=inc*0.55;TJ.hdRX+=A.cab-inc*0.4;
+  TJ.thLZ-=A.ancho;TJ.thRZ+=A.ancho;
+  TJ.thLX+=A.rod;TJ.thRX+=A.rod;TJ.knL+=A.rod*1.9;TJ.knR+=A.rod*1.9;TJ.anL+=A.rod*0.2;TJ.anR+=A.rod*0.2;
+  TJ.bob*=A.bote;TJ.hipsRZ*=A.cad;TJ.hipsRY*=A.cad;
+  if(q>0.01){ // en reposo: peso sobre una pierna y vaivén propio
+    const w=Math.sin(t*A.ritmo[1]),am=A.ritmo[0]*q,pe=A.peso*q;
+    TJ.hipsX+=pe+0.02*am*w;TJ.hipsRZ+=pe*2.2+0.05*am*w;TJ.chRZ-=0.03*am*w;
+    TJ.hdRX+=0.04*am*Math.sin(2*t*A.ritmo[1]);TJ.bob-=0.012*am*(0.5+0.5*Math.cos(2*t*A.ritmo[1]));
+    if(pe>0){TJ.knL+=pe*6;TJ.thLX+=pe*3;}else if(pe<0){TJ.knR-=pe*6;TJ.thRX-=pe*3;}
   }
 }
 

@@ -57,7 +57,7 @@ fs.mkdirSync(out, { recursive: true });
     }
   }
   if (va('menu')) { await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, 'menu-vocacion.jpg'), quality: 92, type: 'jpeg' }); await p.click('#eligeVolver'); }
-  if (va('fp') || va('juego') || va('disparo')) {
+  if (va('fp') || va('juego') || va('disparo') || va('distancia')) {
     await p.click('#irSolo'); await p.click('#elige .veterinario'); await p.click('#eligeEntrar'); await p.waitForTimeout(1200);
     const poner = (x, z, yaw, pitch, dist) => p.evaluate(([x, z, yaw, pitch, dist]) => { Object.assign(st, { x, z, y: 0.16, vx: 0, vz: 0 }); st.hp = 60; st.face = yaw; cam.yaw = yaw; cam.pitch = pitch; P.camDist = dist; cam.fx = x; cam.fz = z; }, [x, z, yaw, pitch, dist]);
     const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 92, type: 'jpeg' });
@@ -66,6 +66,20 @@ fs.mkdirSync(out, { recursive: true });
       await p.keyboard.press('KeyI'); await p.waitForTimeout(400); await foto('mochila'); await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
       await p.evaluate(() => { const c = CAMPS[0]; Object.assign(st, { x: c.x + 13, z: c.z + 13, y: 0.2 }); st.hp = 9999; cam.yaw = 0.785; cam.pitch = 0.2; cam.fx = st.x; cam.fz = st.z; P.camDist = 5; }); await p.waitForTimeout(3500); await foto('juego-horda');
       console.log('horda', JSON.stringify(await p.evaluate(() => { renderer.setRenderTarget(rtS); renderer.render(scene, camera); return { vivos: enemies.length, tri: renderer.info.render.triangles, dib: renderer.info.render.calls }; })));
+    }
+    if (va('distancia')) { // las seis vocaciones dentro del juego (noche, lluvia, post-proceso), a distancia de juego: de frente a 15 m, de espaldas corriendo a 8 m y caminando a 5 m
+      for (const [n, D, giro, V, sep] of [['distancia-15m', 15, Math.PI + 0.35, 0, 1.5], ['distancia-8m', 8, 0.25, 9, 1.15], ['distancia-5m', 5, -0.3, 2, 0.8]]) {
+        await poner(24, 12, -0.55, 0.12, 4); await p.evaluate(() => { enemies.length = 0; });
+        await p.evaluate(([VOC, D, giro, V, sep]) => { for (const k of window.__dist || []) scene.remove(k); window.__dist = [];
+          const yaw = cam.yaw, dx = -Math.sin(yaw), dz = -Math.cos(yaw), lx = Math.cos(yaw), lz = -Math.sin(yaw), d = D - 4, f = yaw + giro;
+          VOC.forEach((v, i) => { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), u = (i - 2.5) * sep + (i > 2 ? 1 : -1) * 3.2 / D, x = st.x + dx * d + lx * u, z = st.z + dz * d + lz * u; // hueco al medio: el jugador no tapa a nadie
+            Object.assign(s, { onGround: true, face: f, pface: f, x, y: st.y, z }); s.vx = -Math.sin(f) * V; s.vz = -Math.cos(f) * V; s.phv = V; s.runT = 3; s.phase = i * 1.05; if (V > 8) s.sprinting = true;
+            for (let k = 0; k < 90; k++) { s.x = x; s.z = z; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: V ? 1 : 0 }, { x, y: s.y, z }, false); for (const q of ['L', 'R']) { K.FL[q].lock = null; K.FL[q].w = 0; } }
+            scene.add(K.player); window.__dist.push(K.player); });
+          clearInterval(window.__dti); window.__dti = setInterval(() => { CUERPO.player.visible = false; if (window.DOG && DOG.g) DOG.g.visible = false; }, 8); }, [VOC, D, giro, V, sep]);
+        await p.waitForTimeout(1300); await foto(n);
+      }
+      await p.evaluate(() => { clearInterval(window.__dti); for (const k of window.__dist) scene.remove(k); CUERPO.player.visible = true; });
     }
     if (va('disparo')) { // efectos del tiro (solo lo que se ve): se repite la llamarada en cada cuadro para que salga en la foto
       const tirar = id => p.evaluate(id => { AR.id = id; AR.rec = null; clearInterval(window.__fxi); let n = 0;

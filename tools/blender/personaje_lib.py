@@ -202,10 +202,12 @@ PARTES = []
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
 MATS = {"tela": (0.93, 0.0), "cuero": (0.52, 0.0), "metal": (0.36, 0.85), "piel": (0.62, 0.0), "goma": (0.8, 0.0), "plastico": (0.4, 0.0),
-        "vidrio": (0.16, 0.0), "pelo": (0.6, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0)}
+        "vidrio": (0.16, 0.0), "pelo": (0.6, 0.0), "luz": (0.3, 0.0), "pelaje": (0.8, 0.0), "reflejo": (0.5, 0.0)}
+# brillo propio (canal rojo de la textura de material): la cinta reflectante y las luces blancas se leen de lejos en la noche
+BRILLO = {"luz": 1.0, "reflejo": 0.55}
 _MAT_NOMBRE = (("metal", "hebilla filtros martillo llave silbato mosqueton poleas rejilla asa camillaPalo antena cierre microfono pistola tanque oxigeno boton cascoAro carcajAro remache cremallera argolla"),
                ("cuero", "cinturon correa tirante bolso tapa amarras mordida carcaj bolsas bolsito bota cinto mano puno funda"),
-               ("piel", "cabeza oreja"), ("vidrio", "vidrios ojos iris"), ("luz", "focoLuz luz luzP"),
+               ("piel", "cabeza oreja"), ("vidrio", "vidrios ojos iris"), ("luz", "focoLuz luz luzP"), ("reflejo", "cinta tobillera reflejo reflejoP"),
                ("plastico", "casco foco antiparras auriculares auricularDisco parlante parlanteFrente parlanteLado conos latas latasTapa botiquin botiquinCruz cajon cajonBorde cajonTapa linterna valvula antBase"),
                ("goma", "mascara elastico elastico2 manguera cable suela rodilleras"), ("pelo", "pelo cola mono mechon cejas pompon"))
 
@@ -611,11 +613,12 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                     bz = mugre * ss(0.55, 0.02, loc.z) * (0.55 + 0.45 * nz(loc * 11.0)) + 0.25 * mugre * max(0.0, nz(loc * 4.3 + Vector((9, 2, 4))) - 0.3)
                     if bz > 0: base = mezcla(base, (0.2, 0.17, 0.14), min(0.6, bz)); rug = min(1.0, rug + 0.3 * bz)
                 if m == "luz": k = 1.0
+                elif m == "reflejo": k = max(k, 0.92)
                 j, i = jj[t] + iy0, ii[t] + ix0
                 C[j, i, 0] = base[0] * k; C[j, i, 1] = base[1] * k; C[j, i, 2] = base[2] * k
                 x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N)); q = 0.5 / math.sqrt(x * x + y * y + z * z)
                 NM[j, i, 0] = x * q + 0.5; NM[j, i, 1] = y * q + 0.5; NM[j, i, 2] = z * q + 0.5
-                OR[j, i, 0] = ao; OR[j, i, 1] = rug; OR[j, i, 2] = met; OK[j, i] = True
+                OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = met; OK[j, i] = True
         if alta: alta.free(); p.alta = None
     # los bordes de cada isla se extienden hacia afuera (sin esto, el filtrado de la textura deja rayas en las costuras)
     for _ in range(8):
@@ -628,7 +631,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
         nuevo = falta & (cnt > 0)
         for a, s2 in zip(acc, (C, NM, OR)): s2[nuevo] = a[nuevo] / cnt[nuevo][..., None]
         OK = OK | nuevo
-    NM[~OK] = (0.5, 0.5, 1.0); OR[~OK] = (1, 1, 0)
+    NM[~OK] = (0.5, 0.5, 1.0); OR[~OK] = (0, 1, 0)
     rutas = []
     for nombre, a in (("color", C), ("relieve", NM), ("material", OR)):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"

@@ -162,13 +162,15 @@ const PR=(()=>{
 /* personajes modelados en Blender (tools/blender/personajes.py → modelos/p_<vocación>.glb): UNA malla orgánica con pesos por vértice.
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
-const PGLB={geo:{},mat:null,falla:{}};
+const PGLB={geo:{},mat:null,falla:{},brillo:1.2};
 function matPiel(g){
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
   // modelo con textura horneada (color, relieve y material): parte con el color por vértice y cambia a la textura cuando las tres imágenes cargan
   const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.6});
+  // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
+  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*"+PGLB.brillo.toFixed(2)+";\n#endif");};
   let falta=3;const T=I.map(im=>{const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
     t.image.onload=()=>{t.needsUpdate=true;if(--falta)return;
       m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;};
