@@ -356,6 +356,8 @@ function actitud(s,hv,K){
    cañón apunte de verdad a donde corresponde, aunque el tronco y los brazos se balanceen.
    K.alza: ángulo vertical de la mira · K.tens: arco tensado · K.golpeK: avance del golpe 0 a 1 · K.recargando 0 a 1 · K.patada: retroceso.
    Los demás jugadores en red solo muestran el arma en reposo. */
+// cómo se sostiene el arma larga (solo dibujo): ángulos del brazo derecho y giro del arma en reposo (rx abajo, ry hacia la izquierda)
+const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(!I||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
@@ -377,7 +379,7 @@ function brazosArma(s,hv,K){
       TJ.shRX=1.5+alza;TJ.elR=0.06;TJ.shRZ=-0.1;TJ.chRY+=0.35+0.35*t;TJ.hdRY=-0.3-0.3*t;
       TJ.shLX=1.35+alza;TJ.elL=lerp(0.5,1.9,t);TJ.shLZ=lerp(0.6,0.15,t);
     }else{
-      TJ.shRX=0.95+alza;TJ.elR=0.75;TJ.shRZ=-0.12;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=-0.28;TJ.hdRY=0.25;
+      TJ.shRX=SOSTEN.aShRX+alza;TJ.elR=SOSTEN.aElR;TJ.shRZ=SOSTEN.aShRZ;TJ.shLX=1.32+alza;TJ.elL=0.3;TJ.shLZ=0.5;TJ.chRY+=SOSTEN.aChRY;TJ.hdRY=SOSTEN.aHdRY;
     }
     return;
   }
@@ -387,7 +389,7 @@ function brazosArma(s,hv,K){
     const v=Math.sin(r*Math.PI*3);
     TJ.shRX=0.55;TJ.elR=1.35;TJ.shRZ=-0.1;TJ.shLX=0.6+0.2*v;TJ.elL=1.35+0.35*v;TJ.shLZ=0.5;TJ.hdRX-=0.18;
   }else if(I.tipo==="dos"){ // arma larga cruzada adelante; corriendo fuerte, la izquierda se suelta para bracear
-    TJ.shRX=lerp(0.28,0.28+0.3*TJ.shRX,corre);TJ.elR=1.2;TJ.shRZ=0.1;
+    TJ.shRX=lerp(SOSTEN.shRX,0.28+0.3*TJ.shRX,corre);TJ.elR=lerp(SOSTEN.elR,1.2,corre);TJ.shRZ=lerp(SOSTEN.shRZ,0.1,corre);
     TJ.shLX=lerp(0.62,TJ.shLX,corre);TJ.elL=lerp(1.05,TJ.elL,corre);TJ.shLZ=lerp(0.5,TJ.shLZ,corre);
   }
 }
@@ -404,7 +406,7 @@ function poseArma(s,hv,dt,K){
   const w=K.apuntaW,r=K.recargando||0;
   // en reposo: larga, cruzada hacia abajo a la izquierda; arco y pistola siguen al brazo
   if(I.tipo==="dos"||w>0.01||r>0){
-    const rx=r>0?0.35:I.tipo==="dos"?-0.42:-1.2,ry=r>0?0.5:I.tipo==="dos"?0.95:0;
+    const rx=r>0?0.35:I.tipo==="dos"?SOSTEN.rx:-1.2,ry=r>0?0.5:I.tipo==="dos"?SOSTEN.ry:0;
     _qE.set(lerp(rx,(K.alza||0)+(K.patada||0)*0.12,w),lerp(ry,0,w),0,"YXZ");
     _qB.setFromEuler(_qE);_qA.multiply(_qB);
   }else _qA.set(0,0,0,1);
@@ -412,6 +414,55 @@ function poseArma(s,hv,dt,K){
   _qE.set(I.tipo==="arco"?-0.1:I.tipo==="golpe"?(K.golpeK>0?-1.35:-0.75):-1.2,0,0,"XYZ");_qB.setFromEuler(_qE);
   const libre=I.tipo==="dos"?1-K.llevaW:r>0?0:1-w;
   g.quaternion.copy(_qA).slerp(_qB,clamp(libre,0,1));
+  // la mano izquierda toma el guardamano (solo dibujo): suelta al correr fuerte, al recargar y en las acrobacias
+  const quiere=I.tipo==="dos"&&!r?Math.max(w,K.llevaW*(1-clamp((hv-7.5)/2,0,1))):0;
+  K.ikW=(K.ikW||0)+(quiere-(K.ikW||0))*k;
+  manoIzqIK(K,K.ikW);
+}
+/* Mano izquierda al guardamano. Busca los ángulos del hombro y el codo izquierdos que dejan la palma bajo el punto de agarre del arma
+   (ARMAS3D.IZQ, el mismo de la primera persona). Si el brazo no alcanza, el arma se acerca al pecho lo que falte. No cambia el disparo:
+   la puntería y la boca del cañón lógicas no pasan por aquí. */
+const _ikT=new THREE.Vector3(),_ikD=new THREE.Vector3(),_ikQ=new THREE.Quaternion(),_ikP=[0,0,0],_ikP2=[0,0,0];
+function _ikFK(S,L,h,w,a,b,e,o){ // dónde queda la palma izquierda (espacio del pecho) con hombro (a, b), codo e y muñeca w
+  const cw=Math.cos(w),sw=Math.sin(w),ce=Math.cos(e),se=Math.sin(e),y=h[1]*cw-L,z=h[1]*sw,y2=y*ce-z*se-L,z2=y*se+z*ce;
+  const cb=Math.cos(b),sb=Math.sin(b),x3=h[0]*cb-y2*sb,y3=h[0]*sb+y2*cb,ca=Math.cos(a),sa=Math.sin(a);
+  o[0]=S.x+x3;o[1]=S.y+y3*ca-z2*sa;o[2]=S.z+y3*sa+z2*ca;return o;
+}
+function manoIzqIK(K,peso){
+  const g=K.gunM,z=K.arma&&ARMAS3D.IZQ[K.arma],A=K.armL;
+  if(K.gunBv!==K.voc||!K.gunB){K.gunBv=K.voc;K.gunB=g.position.clone();} // lugar del arma en la mano, sin corrección
+  g.position.copy(K.gunB);
+  if(!z||peso<0.01||!K.armaG){K.ik=null;return;}
+  K.chest.updateWorldMatrix(true,true);
+  const S=A.sh.position,L=11*V,h=[-K.gunB.x,K.gunB.y,0],w=A.wr.rotation.x,R=(L+Math.hypot(h[0],L-h[1]))*0.965;
+  // si el brazo no alcanza el punto de agarre, la mano toma el guardamano más atrás (hasta SOSTEN.atras de la empuñadura)
+  let d=0;const zm=Math.max(z[2],-SOSTEN.atras);
+  const pone=t=>{K.armaG.localToWorld(_ikT.set(z[0],z[1]-0.022,lerp(z[2],zm,t)));K.chest.worldToLocal(_ikT);return Math.hypot(_ikT.x-S.x,_ikT.y-S.y,_ikT.z-S.z);};
+  d=pone(0);
+  if(d>R&&zm!==z[2]){let t0=0,d0=d;for(let q=1;q<=4;q++){const t=q/4,dq=pone(t);if(dq<=R){d=pone(t0+(t-t0)*(d0-R)/Math.max(1e-6,d0-dq));break;}t0=t;d0=d=dq;}}
+  K.ikFalta=Math.max(0,d-R); // cuánto le falta al brazo (para las pruebas)
+  if(d>R){ // el brazo no alcanza: el arma se acerca al hombro izquierdo lo que falte
+    const f=(1-R/d)*peso;_ikD.set((S.x-_ikT.x)*f,(S.y-_ikT.y)*f,(S.z-_ikT.z)*f);_ikT.add(_ikD);
+    const len=_ikD.length();_ikD.transformDirection(K.chest.matrixWorld).multiplyScalar(len);
+    K.armR.wr.getWorldQuaternion(_ikQ).conjugate();g.position.add(_ikD.applyQuaternion(_ikQ));
+  }
+  let a=K.ik?K.ik[0]:A.sh.rotation.x,b=K.ik?K.ik[1]:A.sh.rotation.z,e=K.ik?K.ik[2]:A.el.rotation.x;
+  for(let it=0;it<6;it++){ // Gauss-Newton amortiguado sobre (hombro X, hombro Z, codo)
+    const p=_ikFK(S,L,h,w,a,b,e,_ikP),rx=_ikT.x-p[0],ry=_ikT.y-p[1],rz=_ikT.z-p[2];
+    if(rx*rx+ry*ry+rz*rz<1e-7)break;
+    const J=[];for(const [da,db,de] of [[1e-3,0,0],[0,1e-3,0],[0,0,1e-3]]){const q=_ikFK(S,L,h,w,a+da,b+db,e+de,_ikP2);J.push([(q[0]-p[0])*1e3,(q[1]-p[1])*1e3,(q[2]-p[2])*1e3]);}
+    const M=[[0,0,0],[0,0,0],[0,0,0]],v=[0,0,0];
+    for(let i=0;i<3;i++){v[i]=J[i][0]*rx+J[i][1]*ry+J[i][2]*rz;for(let j=0;j<3;j++)M[i][j]=J[i][0]*J[j][0]+J[i][1]*J[j][1]+J[i][2]*J[j][2]+(i===j?2e-4:0);}
+    const det=M[0][0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]);
+    if(Math.abs(det)<1e-12)break;
+    const sx=(v[0]*(M[1][1]*M[2][2]-M[1][2]*M[2][1])-M[0][1]*(v[1]*M[2][2]-M[1][2]*v[2])+M[0][2]*(v[1]*M[2][1]-M[1][1]*v[2]))/det;
+    const sy=(M[0][0]*(v[1]*M[2][2]-M[1][2]*v[2])-v[0]*(M[1][0]*M[2][2]-M[1][2]*M[2][0])+M[0][2]*(M[1][0]*v[2]-v[1]*M[2][0]))/det;
+    const sz=(M[0][0]*(M[1][1]*v[2]-v[1]*M[2][1])-M[0][1]*(M[1][0]*v[2]-v[1]*M[2][0])+v[0]*(M[1][0]*M[2][1]-M[1][1]*M[2][0]))/det;
+    a+=clamp(sx,-0.6,0.6);b+=clamp(sy,-0.6,0.6);e=clamp(e+clamp(sz,-0.6,0.6),0.04,2.5);
+  }
+  if(!(a===a&&b===b&&e===e)){K.ik=null;return;}
+  a=clamp(a,-1.2,2.9);b=clamp(b,-0.4,1.7);K.ik=[a,b,e];
+  A.sh.rotation.set(lerp(A.sh.rotation.x,a,peso),0,lerp(A.sh.rotation.z,b,peso));A.el.rotation.x=lerp(A.el.rotation.x,e,peso);
 }
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
