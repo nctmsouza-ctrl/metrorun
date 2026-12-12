@@ -487,6 +487,8 @@ def foto(datos, png, res=(1400, 1000), retrato=None):
     if retrato:   # retrato del HUD: cabeza y hombros del mismo modelo, sobre fondo oscuro
         po.hide_render = True; bpy.data.objects["foto0"].hide_render = True; sc.view_settings.exposure = 0.7
         w.node_tree.nodes["Background"].inputs[0].default_value = (0.012, 0.022, 0.04, 1)
+        Lr = bpy.data.lights.new("r", "SUN"); Lr.energy = 1.5; Lr.color = (1, 0.97, 0.93); lr = bpy.data.objects.new("r", Lr); sc.collection.objects.link(lr)
+        lr.rotation_euler = Vector((0.15, -1, 0.3)).to_track_quat("-Z", "Y").to_euler()   # relleno desde abajo y al frente: la cara no se pierde bajo el sombrero o la capucha
         ojo, mira = Vector((0.55 - 0.3, 1.45, 1.5)), Vector((0.55, 0.0, 1.44))
         co.location = ojo; co.rotation_euler = (mira - ojo).to_track_quat("-Z", "Y").to_euler(); cam.lens = 85
         sc.render.resolution_x, sc.render.resolution_y = 256, 256; sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 90
