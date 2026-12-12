@@ -125,10 +125,7 @@ def rotura(lado, a, b, ancho, fondo):
     return m
 
 
-# CV_OJOS: "gafas" = lentes o visor en todas las vocaciones (los ojos apenas se insinúan detrás) · "pintados" = ojos pintados en la textura, sin gafas (salvo el ingeniero)
-# "mixto" (por defecto) = gafas donde el oficio las pide (atleta, ingeniero, veterinario, grafitera) y ojos pintados en la médica y la cantante
-OJOS = os.environ.get("CV_OJOS", "mixto")
-def gaf(nombre): return OJOS == "gafas" or (OJOS == "mixto" and nombre in ("atleta", "ingeniero", "veterinario", "grafitera"))
+# (v8) Las caras van siempre tapadas: gafas en gafas.py y máscaras en mascaras.py; ya no hay ojos pintados ni CV_OJOS.
 CAB = float(os.environ.get("CV_CABEZA", "1.05"))
 CUE = float(os.environ.get("CV_CUELLO", "0.018"))   # cuánto baja la cabeza (m): cuello más corto   # tamaño de la cabeza (y de todo lo que va en ella) respecto del modelado
 
@@ -184,87 +181,6 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
         return c
     blando("cabeza", f, tez, r_torso, tris=2100, voxel=0.0026, suav=2, prio=3.0 if ojos else 2.0)
     if pelo: melena(pelo, **(melena_kw or {}))
-
-
-def lente(tinte, claro="#dfe9ee", ojo=0.0, zc=1.474, alto=0.022):
-    """color de un lente: tinte oscuro que aclara hacia arriba (refleja el cielo), una franja de brillo en diagonal y, apenas, la sombra de los ojos detrás"""
-    def c(p, n):
-        t = max(0.0, min(1.0, (p.z - zc) / alto * 0.5 + 0.5)); col = mezcla(mezcla(tinte, "#000000", 0.45), mezcla(tinte, claro, 0.35), t ** 1.5)
-        u = (p.x * 0.75 + (p.z - zc)) * 60
-        col = mezcla(col, claro, 0.5 * max(0.0, 1 - abs(u - 0.9) / 0.32) + 0.22 * max(0.0, 1 - abs(u - 1.75) / 0.14))    # dos franjas de brillo
-        if ojo:
-            for s in (-1, 1):
-                d = math.hypot((p.x - s * 0.034) / 0.014, (p.z - zc) / 0.007)
-                if d < 1.3: col = mezcla(col, "#050506", ojo * ss(1.3, 0.5, d))
-        return (*hexc(col), "lente")
-    return c
-
-
-def visera(rx, ry, cy, zc, alto, amax=1.25, grosor=0.004, muesca=0.4, n=28, m=6, curva=0.12, caida=0.35):
-    """pantalla curva que envuelve la cara de sien a sien (visor de una pieza): alto = media altura al centro, se angosta hacia las sienes,
-    muesca = cuánto sube el borde de abajo sobre la nariz. Devuelve un F (cáscara con grosor)."""
-    f = F(); bm = f.bm; G = []
-    for cara in (0, 1):
-        g = []
-        for i in range(n + 1):
-            a = -amax + 2 * amax * i / n; fila = []; k = 1 - caida * (abs(a) / amax) ** 2; nar = muesca * math.exp(-(a / 0.22) ** 2)
-            for j in range(m + 1):
-                v = -1 + 2 * j / m; z = zc + alto * k * (v if v > 0 else v * (1 - nar)); e = 1 - curva * v * v + (grosor / rx if cara else 0)
-                fila.append(bm.verts.new((math.sin(a) * rx * e, cy + math.cos(a) * ry * e, z)))
-            g.append(fila)
-        G.append(g)
-    I, O = G
-    for i in range(n):
-        for j in range(m):
-            bm.faces.new((O[i][j], O[i + 1][j], O[i + 1][j + 1], O[i][j + 1])); bm.faces.new((I[i][j + 1], I[i + 1][j + 1], I[i + 1][j], I[i][j]))
-        bm.faces.new((I[i][0], I[i + 1][0], O[i + 1][0], O[i][0])); bm.faces.new((O[i][m], O[i + 1][m], I[i + 1][m], I[i][m]))
-    for j in range(m):
-        bm.faces.new((O[0][j], O[0][j + 1], I[0][j + 1], I[0][j])); bm.faces.new((I[n][j], I[n][j + 1], O[n][j + 1], O[n][j]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return f
-
-
-def correa_gafas(z, color, ancho=0.011, incl=0.0, grosor=0.0045, hebilla=None):
-    """elástico de las gafas: rodea la cabeza a la altura z, por sobre el pelo o el gorro"""
-    duro("elastico2", F().toro((0, -0.006, z), 0.0875, grosor, RX(incl), (1, 1.16, ancho / grosor), n=26, m=5), color, r_fijo("head"), liso=True, mat="goma")
-    if hebilla:
-        f = F()
-        for s in (-1, 1): f.caja((s * 0.0915, 0.012, z), (0.006, 0.02, ancho * 2.2), 0.002)
-        duro("hebillaG", f, hebilla, r_fijo("head"), mat="metal")
-
-
-def gafas_redondas(marco, tinte, r=0.027, mat="cuero", aro=METAL2, correa=NEGRO, puente=None, ojo=0.3, z=1.474, y0=0.066, y1=0.107, abre=0.2, lado=True):
-    """dos copas redondas con aro, lente con tinte y protección lateral (soldador, aviador): cada copa mira un poco hacia afuera"""
-    f = F(14); g = F(16); h = F(14)
-    for s in (-1, 1):
-        d = Vector((s * math.sin(abre), math.cos(abre), 0)); a = Vector((s * 0.035, y0, z)); b = a + d * (y1 - y0)
-        f.cil(a, b, r * 1.12, r)                                                                              # copa
-        rot = d.to_track_quat("Z", "Y").to_euler()
-        g.toro(b, r, 0.0042, rot, n=18, m=5)                                                                  # aro
-        h.torno([(r * 0.93, 0), (r * 0.6, 0.0026), (0, 0.0034)], b - d * 0.001, 16, rot=rot)                    # lente apenas curvo
-        if lado: f.caja(a + Vector((s * 0.03, -0.018, 0)), (0.012, 0.05, r * 1.5), 0.005, Euler((0, 0, -s * 0.5)))   # protección lateral hacia la sien
-    f.caja((0, y1 - 0.016, z + 0.003), (0.022, 0.012, 0.014), 0.004)                                          # puente sobre la nariz
-    duro("antiparras", f, marco, r_fijo("head"), mat=mat)
-    duro("aroG", g, puente or aro, r_fijo("head"), liso=True, mat="metal")
-    duro("vidrios", h, lente(tinte, ojo=0.0), r_fijo("head"), liso=True, mat="lente", prio=2.2)
-    correa_gafas(z + 0.004, correa, hebilla=aro)
-
-
-def gafas_visor(marco, tinte, alto=0.02, z=1.476, mat="plastico", correa=NEGRO, ojo=0.35, muesca=0.45, amax=1.2, grueso=0.008, ry=0.112, rx=0.089, rendija=None, vent=False, claro="#dfe9ee"):
-    """visor de una pieza (deportivo, de seguridad, de nieve o de escenario): marco blando alrededor y pantalla curva con tinte.
-    rendija = alto de la franja de lente si el resto de la pantalla es opaca (visor de escenario)."""
-    cy = -0.004
-    fr = visera(rx, ry, cy, z, alto + grueso, amax + 0.07, 0.007, muesca * 0.8, caida=0.3, curva=0.0)
-    def cmarco(p, n):
-        if vent and p.z > z + alto + 0.002 and abs(p.x) < 0.06 and int((p.x + 0.2) * 190) % 2: return (*hexc("#0c0d0f"), "goma")   # ranuras de ventilación
-        return marco(p, n) if callable(marco) else marco
-    blando("visorMarco", fr, cmarco, r_fijo("head"), tris=520, voxel=0.0032, suav=2, mat=mat, prio=1.5)
-    le = visera(rx + 0.0105, ry + 0.0105, cy, z, alto, amax, 0.003, muesca, caida=0.3, curva=0.05)   # la pantalla va por delante del marco, que asoma alrededor
-    base = lente(tinte, claro=claro, ojo=ojo, zc=z, alto=alto)
-    def clente(p, n):
-        if rendija and abs(p.z - z - 0.001) > rendija: return (*hexc(marco(p, n) if callable(marco) else marco)[:3], mat)
-        return base(p, n)
-    duro("vidrios", le, clente, r_fijo("head"), liso=True, mat="lente", prio=2.2)
-    correa_gafas(z + 0.002, correa, ancho=0.014)
 
 
 def melena(color, n=44, frente=0.62, nuca=-0.55, lados=-0.12, largo=1.0, grosor=0.0125, vol=1.0, sem=0.0, nombre="pelo", hueso="head", extra=None, tris=1500):
@@ -541,25 +457,6 @@ def tirantes(tree, color=CUERO2, x=0.085, ancho=0.03, ajuste="#26282b"):
             q = toca(tree, (s * x, 0, 1.165), (0, 1, 0)); RO.hebilla(q + Vector((0, 0.009, 0)), (0, 1, 0), r_torso, 0.03, ancho + 0.012, ajuste, color, nombre="ajuste", arriba=(1, 0, 0), mat="polimero", matc=None)
 
 
-def mascara(col, filtro, rf=0.024):
-    f = F(); f.esf((0, 0.072, 1.418), (0.058, 0.048, 0.05)).esf((0, 0.1, 1.412), (0.03, 0.022, 0.028))
-    blando("mascara", f, col, r_fijo("head"), tris=300, voxel=0.005, suav=3)
-    f = F(10)
-    for s in (-1, 1): f.cil((s * 0.046, 0.088, 1.404), (s * 0.082, 0.118, 1.398), rf).torno([(rf * 0.7, 0), (rf * 0.35, 0.004), (0, 0.004)], (s * 0.082, 0.118, 1.398), 10, rot=Euler((-1.15, 0, -s * 0.85)))
-    duro("filtros", f, filtro, r_fijo("head"))
-    duro("elastico", F().toro((0, -0.004, 1.43), 0.086, 0.006, RX(0.15), (1, 1.17, 1), n=20, m=4), NEGRO, r_fijo("head"), liso=True)
-
-
-def antiparras(col, vidrio="#5d7f8a"):
-    f = F(12)
-    for s in (-1, 1): f.cil((s * 0.036, 0.078, 1.478), (s * 0.036, 0.108, 1.478), 0.031)
-    duro("antiparras", f, col, r_fijo("head"))
-    f = F(10)
-    for s in (-1, 1): f.esf((s * 0.036, 0.109, 1.478), (0.025, 0.006, 0.025))
-    duro("vidrios", f, vidrio, r_fijo("head"), liso=True)
-    duro("elastico2", F().toro((0, -0.002, 1.478), 0.085, 0.007, None, (1, 1.17, 1.6), n=20, m=4), NEGRO, r_fijo("head"), liso=True)
-
-
 def rodilleras(col, borde=None):
     """rodillera de concha dura: placa curva y baja pegada a la rodilla, nervio al centro y dos correas por detrás"""
     f = F(10)
@@ -677,7 +574,7 @@ def veterinario():
         elif p.y > 0.03 and 1.4 <= p.z < 1.443:
             u = (p.x + p.z) / 0.024; v = (p.x - p.z) / 0.024
             if abs(u - round(u)) + abs(v - round(v)) < 0.26: c = hexc(T2)
-        if p.y > 0.04 and p.z > 1.456: c = mezcla(c, T2, 0.8 * ss(1.456, 1.459, p.z))                    # dobladillo de arriba, más oscuro
+        if p.y > 0.04 and p.z > 1.456: c = mezcla(c, "#a89c80", 0.6 * ss(1.456, 1.459, p.z))                    # dobladillo de arriba, más oscuro
         return mezcla(c, "#5a4c3c", 0.05 * max(0.0, noise.noise(p * 9.0 + Vector((4, 1, 8)))) + 0.14 * ss(1.33, 1.28, p.z))   # apenas polvo, más en la punta
     def ppan(p):   # la tela tira desde la nariz hacia las orejas y se arruga en la punta
         a = math.atan2(p.z - 1.45, math.hypot(p.x, max(0.0, 0.1 - p.y)) + 1e-4)
