@@ -138,12 +138,12 @@ def _local(color, M):
     return lambda p, n: color(Mi @ p, n)
 
 
-def cremallera(tree, x, z0, z1, regla, d=(0, 1, 0), cinta="#1d1f22", diente="#a9aeb2", tirador=None, nombre="cierre", paso=0.004, cursor=None, sep=0.0055, ancho=0.02):
+def cremallera(tree, x, z0, z1, regla, d=(0, 1, 0), cinta="#1d1f22", diente="#a9aeb2", tirador=None, nombre="cierre", paso=0.004, cursor=None, sep=0.0065, ancho=0.02):
     """cremallera modelada que sigue la superficie: dos cintas de tela, dientes metálicos trabados, cursor y tirador colgando"""
     d = Vector(d).normalized(); n = max(4, int((z1 - z0) / 0.022)); pts = []
     for i in range(n + 1):
         z = z0 + (z1 - z0) * i / n; pts.append(_toca(tree, (x, 0, z), d) + d * sep)
-    for _ in range(12):   # la línea no copia cada arruga
+    for _ in range(4):   # la línea no copia cada arruga
         pts = [pts[0]] + [(pts[i - 1] + pts[i] * 2 + pts[i + 1]) / 4 for i in range(1, n)] + [pts[n]]
     u = Vector((0, 0, 1)).cross(d).normalized()
     baja = F(); bm = baja.bm; R = []
@@ -208,9 +208,8 @@ def bolsillo(tree, c, d, regla, w=0.085, h=0.09, fondo=0.016, color="#888888", c
         u0 = d.cross(Vector((0, 0, 1))).normalized(); nm = Vector((0, 0, 0)); qs = []
         for a, b in ((0, 0), (-0.4, 0.3), (0.4, 0.3), (-0.4, -0.3), (0.4, -0.3)):
             hh = tree.ray_cast(Vector(c) + u0 * (a * w) + Vector((0, 0, b * h)) + d * 0.5, -d, 1.0)
-            if hh[0] is not None: nm += hh[1]; qs.append((hh[0] - q).dot(d))
+            if hh[0] is not None: nm += hh[1]
         if nm.length > 1e-6: d = (d * (1 - pega) + nm.normalized() * pega).normalized()
-        if qs: q = q + d * (min(qs) * 0.6)   # y se hunde hasta donde la superficie se aleja
     M = marco(q, d)
     if inclin: M = M @ Matrix.Rotation(inclin, 4, "Y")
     color2 = color2 or mezcla(color, "#000000", 0.14); hs = h * solapa
