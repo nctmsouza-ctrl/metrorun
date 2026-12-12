@@ -71,8 +71,8 @@
         <p id="eligeDesc"></p>
         <p id="eligeHab" class="sub"></p>
         <div id="redDatos" hidden>
-          <label>Dirección de tu amigo <input id="redIp" type="text" placeholder="25.10.20.30" autocomplete="off" spellcheck="false" maxlength="60"></label>
-          <label>Código de la partida (opcional) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
+          <label>Dirección de tu amigo <input id="redIp" type="text" placeholder="25.10.20.30" autocomplete="off" spellcheck="false" maxlength="120"></label>
+          <label>Código de la partida (si te lo dieron) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
         </div>
         <button type="submit" id="eligeEntrar"></button>
         <p id="redMsg" role="status"></p>
@@ -84,7 +84,7 @@
       <h2 id="invitaTitulo">Invita a tus amigos</h2>
       <p>Copia la dirección de la red que comparten y mándasela. La abre en su navegador, sin instalar el juego. Código: <b id="invitaCodigo"></b></p>
       <ul id="invitaLista"></ul>
-      <p class="sub">No cierres la ventana de npm start: ahí corre la partida. Puedes volver aquí desde Ajustes (T).</p>
+      <p class="sub">No cierres la ventana de npm: ahí corre la partida. Para invitar por internet sin Hamachi, ábrela con npm run tunel. Puedes volver aquí desde Ajustes (T).</p>
       <button type="button" id="invitaCerrar">A jugar</button>
     </section>
   </div>

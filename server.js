@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { crearPartidas } = require('./sim/partidas');
+const { abrirTunel } = require('./sim/tunel');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -35,7 +36,8 @@ app.get('/js/all.js', (req, res) => {
   res.type('application/javascript; charset=utf-8').send(buildServePayload().bundle);
 });
 
-app.use(express.static(ROOT, {
+// solo las carpetas que usa el juego: el resto del proyecto (notas, pruebas, herramientas) no se entrega a quien entre por la red
+for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, express.static(path.join(ROOT, dir), {
   setHeaders(res, filePath) {
     res.setHeader('Cache-Control', /\.(png|webp|jpg|jpeg)$/i.test(filePath) ? 'public, max-age=300' : 'no-store');
   }
@@ -44,6 +46,14 @@ app.use(express.static(ROOT, {
 const servidor = app.listen(PORT, '0.0.0.0', err => {
   if (err) { console.error(err.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿hay otra ventana con npm start?` : err.message); process.exit(1); }
   console.log(`Cyber-Vet listening on http://0.0.0.0:${PORT}`);
+  // npm run tunel: además, un enlace de internet para amigos que no están en la misma red
+  if (process.argv.includes('--tunel')) {
+    console.log('Abriendo el túnel de Cloudflare…');
+    abrirTunel({ puerto: PORT, enlace: url => {
+      partidas.ponerTunel(url);
+      if (url) console.log(`Túnel listo: ${url}\nCrea la partida en http://127.0.0.1:${PORT} y copia desde ahí el enlace de invitación, que ya lleva el código.`);
+    } });
+  }
 });
 // partidas en red, en el mismo proceso y puerto (ruta /red). El mapa del servidor se carga recién al crear la primera partida.
-crearPartidas({ servidor, puerto: PORT });
+const partidas = crearPartidas({ servidor, puerto: PORT });

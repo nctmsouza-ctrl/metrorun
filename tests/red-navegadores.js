@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const net = require('net'), path = require('path'), fs = require('fs');
-const PORT = 3110, MALA = 3111, ROOT = path.resolve(__dirname, '..');
+const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 10, MALA = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 11, ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const IDA_VUELTA = 150, PERDIDA = 0.05, REENVIO = 50, wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0, perdidos = 0, paquetes = 0, red = { ida: 0, perdida: 0 };
@@ -46,7 +46,7 @@ async function abrir(b, boton, vocacion) {
     const A = await abrir(b, '#redCrear', 'atleta'), B = await abrir(b, '#redUnirse', 'cantante');
     await B.waitForFunction(() => [...otros.values()].some(o => o.K.player.visible), null, { timeout: 10000 });
     await A.waitForFunction(() => [...otros.values()].some(o => o.K.player.visible), null, { timeout: 10000 });
-    prueba('entran', /2\/6/.test(await A.textContent('#redInfo')) && /Atleta/.test(await B.textContent('#redInfo')) && await A.evaluate(() => CUERPO.voc === 'atleta' && [...otros.values()][0].K.voc === 'cantante') && A.invita.every(u => /^http:\/\/[\d.]+:3110\/\?unirse=[A-Z2-9]{4}$/.test(u)), { invitaciones: A.invita.length, info: (await B.textContent('#redInfo')).split('\n') });
+    prueba('entran', /2\/6/.test(await A.textContent('#redInfo')) && /Atleta/.test(await B.textContent('#redInfo')) && await A.evaluate(() => CUERPO.voc === 'atleta' && [...otros.values()][0].K.voc === 'cantante') && A.invita.every(u => /^http:\/\/[\d.]+:\d+\/\?unirse=[A-Z2-9]{4}$/.test(u)), { invitaciones: A.invita.length, info: (await B.textContent('#redInfo')).split('\n') });
     await wait(2500); red = { ida: IDA_VUELTA / 2, perdida: PERDIDA }; await wait(1500);
     await Promise.all([A, B].map(p => p.evaluate(() => {
       const m = red.med; Object.assign(m, { correcciones: 0, maxima: 0, suma: 0, mensajes: 0 });

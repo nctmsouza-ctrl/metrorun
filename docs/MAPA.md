@@ -215,17 +215,17 @@ _retrato pixelado_
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/red.js — 7 KB, 138 líneas
-_reemplaza en el bucle a la física de un jugador: arma un comando por paso, lo aplica al tiro y lo manda_
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:17` `redConectar:22` `redComenzar:49` `redInfo:66` `redCuadro:75` `redEstado:108` `redUsarTecla:130`
+## js/core/red.js — 8 KB, 142 líneas
+_de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:70` `redCuadro:79` `redEstado:112` `redUsarTecla:134`
 
 ## js/juego/red-otros.js — 5 KB, 96 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:40` `otroMuestra:55` `updOtros:77`
 
-## js/juego/menu.js — 9 KB, 148 líneas
+## js/juego/menu.js — 9 KB, 154 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:113`
+`TITULO:43` `BOTON:44` `mostrar:56` `abrir:82` `copiar:116`
 
 ## js/core/bucle.js — 5 KB, 113 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_

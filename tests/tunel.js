@@ -1,0 +1,46 @@
+// Prueba de npm run tunel sin salir a internet: un cloudflared simulado (este mismo archivo) da un enlace y se revisa lo que hace el servidor.
+// No prueba Cloudflare de verdad. Uso: node tests/tunel.js   (parte de npm test)
+if (process.argv[2] === 'tunnel') { // papel de cloudflared
+  console.error('INF |  https://prueba-simulada.trycloudflare.com  |');
+  setTimeout(() => console.error('INF Registered tunnel connection connIndex=0'), 1500); setInterval(() => {}, 1000); return;
+}
+const { spawn } = require('child_process'), path = require('path'), WebSocket = require('ws');
+const PORT = (Number(process.env.PUERTO_PRUEBAS) || 3100) + 12, ROOT = path.resolve(__dirname, '..'), wait = ms => new Promise(r => setTimeout(r, ms));
+let fallas = 0; const prueba = (n, ok, det = {}) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} tunel.${n} ${JSON.stringify(det)}`); };
+const CF = { Host: 'prueba-simulada.trycloudflare.com', Origin: 'https://prueba-simulada.trycloudflare.com', 'Cf-Connecting-Ip': '203.0.113.7' };
+function cliente(headers = {}) {
+  const ws = new WebSocket(`ws://127.0.0.1:${PORT}/red`, { headers }), c = { ws, m: {} };
+  ws.on('message', d => { const m = JSON.parse(d); c.m[m.t] = m; }); ws.on('error', e => { c.falla = e.message; });
+  c.pide = async (m, tipos) => { for (let i = 0; i < 100 && ws.readyState === 0; i++) await wait(20); c.m = {}; ws.send(JSON.stringify(Object.assign({ v: 2, vocacion: 'atleta', huella: c.huella }, m)));
+    for (let i = 0; i < 400; i++) { for (const t of tipos) if (c.m[t]) return c.m[t]; await wait(25); } return {}; };
+  return c;
+}
+(async () => {
+  const srv = spawn(process.execPath, ['server.js', '--tunel'], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), CLOUDFLARED: __filename } });
+  let sale = ''; srv.stdout.on('data', d => { sale += d; }); srv.stderr.on('data', d => { sale += d; });
+  const hasta = async re => { for (let i = 0; i < 200 && !re.test(sale); i++) await wait(50); return re.test(sale); };
+  try {
+    await hasta(/listening/);
+    const huella = require('../sim/cargar-mundo').cargarMundo().evaluar('redHuella()');
+    const a = cliente(); a.huella = huella;
+    const da = await a.pide({ t: 'crear' }, ['dentro', 'error']);
+    prueba('enlace', await hasta(/Túnel listo: https:\/\/prueba-simulada/)); await wait(200);
+    const ips = (a.m.ips || da).ips || [];
+    prueba('anfitrionVeEnlace', ips[0] && ips[0].url === 'https://prueba-simulada.trycloudflare.com', ips[0]);
+    const pagina = r => fetch(`http://127.0.0.1:${PORT}/${r}`).then(x => x.status);
+    const abiertas = await Promise.all(['', 'js/all.js', 'css/game.css', 'vendor/three.min.js', 'modelos/modelos.js', 'img/iconos/atleta.png'].map(pagina));
+    const cerradas = await Promise.all(['ROADMAP.md', 'package.json', 'server.js', 'sim/partidas.js', '.git/config', '.claude/settings.json', 'node_modules/ws/package.json', 'js/..%2fserver.js', 'js/%2e%2e/server.js'].map(pagina));
+    prueba('soloElJuego', abiertas.every(s => s === 200) && cerradas.every(s => s >= 400), { abiertas, cerradas });
+    const b = cliente(CF); b.huella = huella;
+    const r = []; for (const m of [{ t: 'crear' }, { t: 'unirse' }, { t: 'unirse', codigo: 'ZZZZ' }]) r.push((await b.pide(m, ['dentro', 'error'])).texto);
+    prueba('pideCodigo', r.every(Boolean), r);
+    const db = await b.pide({ t: 'unirse', codigo: da.codigo }, ['dentro', 'error']);
+    prueba('entraConCodigo', db.codigo === da.codigo && db.ips.length === 1 && !!db.ips[0].url, { ips: db.ips });
+    const c = cliente({ ...CF, Origin: 'https://otro-sitio.example' }); await wait(500);
+    prueba('otroSitioNo', !!c.falla, { falla: c.falla });
+    a.ws.close(); b.ws.close();
+  } catch (e) { fallas++; console.log('✗ tunel: ' + e.stack + '\n' + sale); }
+  srv.kill();
+  console.log(fallas ? `${fallas} prueba(s) del túnel fallaron` : 'túnel (simulado) OK');
+  process.exit(fallas ? 1 : 0);
+})();
