@@ -116,6 +116,12 @@ Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con c�
 **Siguiente paso exacto:** Matías juega una salida con las armas nuevas (los armarios de Clínica en Urgencias y Retén en la Municipalidad son los más cercanos; G saca los lanzables) y dice cuál se siente débil o exagerada.
 
 
+### 2026-12-12 · Claude (19) — Techos: ya no se oscurecen como si fueran interior
+**Causa:** los recintos (`INTR`) llegan hasta el borde del pretil, un metro sobre la azotea, así que pararse en un techo plano contaba como estar adentro: luz ambiente y sol al mínimo, cámara corta y sin lluvia.
+**Hecho:** `inInterior` (js/core/camara.js) exige además una losa o techo del recinto sobre la cabeza (`bajoTecho`, una consulta a la grilla de colisiones). Azoteas, terrazas y ruinas sin techo quedan con luz de exterior y lluvia. La luz, la exposición y el brillo usan `luzInt` (transición de ~1 s) en vez de `camInt` (cámara, rápida).
+**Verificado:** prueba nueva `techos` (18 recintos de los 11 tipos: en la azotea afuera, en planta baja y piso intermedio adentro), regresión 34/34 y `npm run simulacion`. Foto antes/después en una azotea.
+**No probado:** jugarlo a mano; `npm run red` (no toca física ni red). El piso de algunas azoteas se ve turquesa muy vivo: es el color del material del techo, no se tocó.
+
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con el perro) u otra cosa?
 2. **¿Cuánto combate?** Mínimo (esquivar, sigilo, el perro avisa) o disparos como mecánica central.

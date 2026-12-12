@@ -213,6 +213,23 @@ const PRUEBAS = {
     const ok = !errs.length && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
     return { ok, portada, paso, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
   },
+  // techos: parado en la azotea de un edificio (dentro del pretil) se está afuera, con luz de exterior y lluvia; en la planta baja y en un piso intermedio del mismo edificio, adentro
+  async techos(b) {
+    const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
+    const L = await p.evaluate(() => { const o = {}, L = []; for (const r of INTR) (o[r.kind] = o[r.kind] || []).push(r);
+      for (const k in o) { o[k].sort((a, b) => Math.hypot((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) - Math.hypot((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)); for (const r of o[k].slice(0, 2)) L.push([k, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.y1]); } return L; });
+    const r = {}, mal = [];
+    for (const [k, x, z, y1] of L) {
+      await p.evaluate(([x, z, y1]) => { Object.assign(st, { x, z, y: y1 + 3, vx: 0, vz: 0, vy: 0 }); st.hp = 9999; }, [x, z, y1]);
+      await p.waitForFunction(() => st.onGround, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
+      const d = await p.evaluate(() => { const y = st.y, o = { y: +y.toFixed(1), techo: inInterior(), luz: +luzInt.toFixed(2), sol: +sunL.intensity.toFixed(2) };
+        st.y = 0.4; o.abajo = inInterior(); st.y = y > 9 ? y - 5 : 0.4; o.medio = inInterior(); st.y = y; return o; });
+      r[k + '@' + Math.round(x) + ',' + Math.round(z)] = d;
+      if (d.y < 3 || d.techo || d.luz > 0.05 || d.sol < 0.6 || !d.abajo || !d.medio) mal.push(k);
+    }
+    await p.screenshot({ path: path.join(OUT, 'techos.png') }); await p.close();
+    return { ok: !errs.length && !mal.length, mal, r, errores: errs };
+  },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
   async direccionRed(b) {
     const { p, errs } = await abrir(b);
