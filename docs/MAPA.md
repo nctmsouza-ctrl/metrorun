@@ -203,6 +203,6 @@ _retrato pixelado_
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
 
-## js/core/bucle.js — 4 KB, 109 líneas
-_el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y l_
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:72`
+## js/core/bucle.js — 4 KB, 111 líneas
+_salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
+`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:75`

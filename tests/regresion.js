@@ -209,6 +209,45 @@ const PRUEBAS = {
     const dif = Math.max(...nodo.fin.map((v, i) => Math.abs(v - nav.fin[i])));
     return { ok: !errs.length && nodo.huella === nav.huella && dif < 1e-6, huellaNode: nodo.huella, huellaNavegador: nav.huella, diferenciaMetros: dif, errores: errs };
   },
+  // monitores rápidos: cada pulsación de salto (Espacio) y deslizamiento (C) responde una vez, sin importar los Hz
+  async pulsaciones(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#start .go'); await p.waitForTimeout(500);
+    const r = await p.evaluate(() => {
+      const raf = window.requestAnimationFrame, s = __cv.st, N = 12, res = {};
+      const suelta = () => { for (const k in keys) keys[k] = false; for (const k in pressedK) delete pressedK[k]; };
+      // avanza el bucle real del juego (frame) con la hora de un monitor de "hz"; la tecla se aprieta en distintos momentos entre dos pasos de física
+      const intento = (hz, tecla, fase) => {
+        suelta(); acc = fase / N / 60;
+        Object.assign(s, { x: 24, y: 0, z: 12, vx: 0, vy: 0, vz: tecla === 'KeyC' ? -7 : 0, onGround: true, buffer: 0, coyote: 0, airJumps: 1, sliding: false, slideT: 0, jt: 0, flipT: 0, sta: 100, exh: false, invuln: 999 });
+        if (tecla === 'KeyC') keys.KeyW = true;
+        let veces = 0, antes = false;
+        for (let f = 0; f < hz / 5; f++) {
+          if (f === 2) { keys[tecla] = true; pressedK[tecla] = true; }
+          frame(last + 1000 / hz);
+          const ahora = tecla === 'Space' ? !s.onGround : s.sliding;
+          if (ahora && !antes) veces++; antes = ahora;
+        }
+        return veces === 1 && s.airJumps === 1; // una sola vez: la pulsación guardada no gasta también el doble salto
+      };
+      window.requestAnimationFrame = () => 0;
+      try {
+        for (const hz of [60, 75, 144]) for (const [n, t] of [['salto', 'Space'], ['desliza', 'KeyC']]) {
+          let ok = 0; for (let k = 0; k < N; k++) if (intento(hz, t, k)) ok++;
+          res[n + hz] = ok + '/' + N;
+        }
+        // lo apretado en pausa no salta al volver
+        suelta(); Object.assign(s, { vx: 0, vy: 0, vz: 0, y: 0, onGround: true, sliding: false }); paused = true; pressedK.Space = true;
+        frame(last + 7); paused = false; let salta = false;
+        for (let f = 0; f < 10; f++) { frame(last + 1000 / 60); if (!s.onGround) salta = true; }
+        res.pausaLimpia = !salta;
+      } finally { window.requestAnimationFrame = raf; suelta(); last = performance.now(); acc = 0; }
+      return res;
+    });
+    await p.close();
+    const { pausaLimpia, ...tasas } = r;
+    return Object.assign({ ok: !errs.length && pausaLimpia && Object.values(tasas).every(v => v === '12/12'), errores: errs }, r);
+  },
   // calidad: abrir ajustes (T), cambiar entre alto/medio/bajo y persistir en localStorage
   async calidad(b) {
     const { p, errs } = await abrir(b);

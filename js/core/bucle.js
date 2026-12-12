@@ -69,6 +69,9 @@ window.__cv={
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups,tacticRole},
   audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
 };
+// salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de física,
+// y la pulsación se guarda hasta el siguiente (antes se perdía)
+let pendSalto=false,pendDesliza=false;
 function frame(now){
   requestAnimationFrame(frame);
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
@@ -80,17 +83,16 @@ function frame(now){
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(started&&!paused){
     acc+=dt;let first=true,n=0;
+    pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;
     while(acc>=FIX&&n<6){
       PS.x=st.x;
       PS.y=st.y;
       PS.z=st.z;
-      let i2=inp;
-      if(!first){
-        i2=Object.assign(_inp2,inp);
-        i2.jumpPressed=false;
-        i2.slidePressed=false;
-        i2.reset=false;
-      }
+      const i2=Object.assign(_inp2,inp);
+      i2.jumpPressed=pendSalto;
+      i2.slidePressed=pendDesliza;
+      pendSalto=pendDesliza=false;
+      if(!first)i2.reset=false;
       physics(FIX,i2);
       first=false;
       acc-=FIX;
@@ -99,7 +101,7 @@ function frame(now){
     if(n===6)acc=0;
     if(!panel.classList.contains("on")){if(inp.s1)trySkill(0);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
     updCombat(dt);
-  }
+  }else pendSalto=pendDesliza=false;
   {const al=started&&!paused?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}}
   animate(dt,inp);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);

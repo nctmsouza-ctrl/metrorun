@@ -1,7 +1,7 @@
 # CYBER-VET · BAJO TIERRA — Plan maestro
 
 > Documento vivo. Toda sesión (Claude, otra IA o tú) parte leyendo esto y termina actualizándolo.
-> **Siguiente paso exacto:** etapa 1 de red (red local con 2 jugadores), partiendo por no perder pulsaciones entre pasos de física (ver nota Claude (4) y "Etapas de red" en la sección 6).
+> **Siguiente paso exacto:** etapa 1 de red (red local con 2 jugadores) (ver nota Claude (4) y "Etapas de red" en la sección 6).
 > **Decisión visual pendiente:** Matías revisa el piloto Blender (6 montones de la trinchera de la plaza; comparar con `index.html?procedural`) y decide: kit completo en Blender o seguir con iluminación por código (ver nota Claude (3)).
 > **Alcance actual:** solo Plaza de Maipú + Refugio Metro PM-01 (decidido el 2026-12-08; campaña lineal eliminada en Fase A).
 > **Plataforma:** solo PC (decidido el 2026-12-07). **Personajes:** Vóxel HD (decidido el 2026-12-07, ver sección 12).
@@ -75,7 +75,7 @@ Regla: **cada fase deja el juego jugable**, termina con verificación y se cierr
 Decidido por Matías (2026-12-11): máximo 6 jugadores; partidas privadas con código y, a futuro, emparejamiento; se puede jugar solo sin internet con el mismo servidor en el PC.
 - [x] Etapa 0 · Preparar el código sin red: `players[]`, física por jugador, azar con semilla, mapa y física en Node.
 - [ ] Etapa 1 · Red local con 2 jugadores. Antes o durante:
-  - Guardar las pulsaciones (salto, deslizar) hasta el siguiente paso de física, en vez de descartarlas por cuadro.
+  - [x] Guardar las pulsaciones (salto, deslizar) hasta el siguiente paso de física.
   - `updCombat` corre con el dt de cada cuadro: en el servidor debe ir a paso fijo para que la semilla sirva.
   - Colisiones que Node aún no tiene: refugio PM-01 (se arman en escenas.js) e interiores cercanos (`updArq` los carga según un solo jugador).
   - Cuerpo y perro propios para los demás jugadores (`addPlayer` los deja en null).
@@ -109,8 +109,8 @@ Siguiente paso exacto: Matías decide si el salto de calidad vale la pena. Si s�
 Hecho: (1) `players[]` en js/juego/estado.js (máx. `CONFIG.jugador.maxJugadores` = 6); players[0] es el jugador local y envuelve st, cam, prog, player y dog, así que el código viejo sigue igual. `physics(dt, inp, j)` mueve al jugador que reciba. Los enemigos eligen objetivo (`elegirObjetivo`: visible y más cercano, sin cambiar por poco: `campamentos.cambioObjetivo`); golpes, ataques ZA y campamentos consideran a todos. (2) `simRnd()`/`simRR()` con semilla (`CONFIG.simulacion.semilla`, 0 = partida distinta cada vez) para IA, daño, botín y apariciones; Math.random queda solo para lo visual y el sonido. (3) sim/cargar-mundo.js arma el mapa real en Node sin navegador ni mallas (~3 s) leyendo los mismos archivos que index.html; `SIN_DIBUJO` salta texturas y lotes. (4) Arreglado un congelamiento al azar que ya existía: el primer cuadro podía traer dt negativo, las piernas quedaban en 1e27 y footIK no terminaba nunca.
 Verificado: npm test ✔ (5 pruebas de simulación en Node + 19 en navegador; nuevas: jugadores, objetivos, semilla, cuadroAtrasado, nodeIgualNavegador). Node y navegador dan las mismas 38.545 cajas y el mismo recorrido de 4 s (diferencia 0).
 No probado: jugándolo a mano en el PC de Matías; más de 2 jugadores peleando a la vez.
-Pendiente encontrado (sin tocar, cambia la sensación de juego): en monitores de más de 60 Hz se pierden pulsaciones de salto y deslizamiento, porque bucle.js descarta la tecla si en ese cuadro no toca paso de física. Simulado: responde el 80 % a 75 Hz, 42 % a 144 Hz. Podría explicar también que la prueba `exploracion` fallara a ratos (2 de 6 corridas antes de estos cambios).
-Siguiente paso exacto: etapa 1 de red (ver sección 6, "Etapas de red"), partiendo por guardar las pulsaciones hasta el siguiente paso de física, que también es requisito para enviar la entrada por red.
+(5) Después, con el visto bueno de Matías: en monitores de más de 60 Hz se perdían saltos y deslizamientos, porque bucle.js descartaba la tecla si en ese cuadro no tocaba paso de física. Ahora se guarda hasta el siguiente paso (`pendSalto`, `pendDesliza`) y se borra en pausa. Prueba `pulsaciones` con el bucle real: antes respondían 9/12 a 75 Hz y 5/12 a 144 Hz; ahora 12/12 a 60, 75 y 144 Hz. npm test ✔ (5 + 20). No probado en un monitor real de 144 Hz.
+Siguiente paso exacto: etapa 1 de red (ver sección 6, "Etapas de red"): conexión entre dos PC y los pendientes de esa lista.
 
 ## 11. Decisiones abiertas (para ti)
 1. **¿Quién es el protagonista?** ¿El veterinario de la estación (encaja con Cyber-Vet y el perro) u otra cosa?
