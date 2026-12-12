@@ -42,7 +42,8 @@ function fillBlock(x0,x1,z0,z1,q,kind,style){lotSlab(x0,x1,z0,z1,q);const W=x1-x
   const iw=W-2*(sw+LD)-2,id=D-2*(sw+LD)-2;
   if(iw>6&&id>6&&twoNS){for(let i=0;i<Math.min(5,Math.floor(iw*id/180));i++)
     tree(cx+rn(-iw/2.4,iw/2.4),cz+rn(-id/2.4,id/2.4),rng()<0.3?"dead":"lush");
-    dirt(cx,cz,iw*0.8,id*0.8);}}
+    dirt(cx,cz,iw*0.8,id*0.8);}
+  if(typeof patioManzana==="function")patioManzana(x0,x1,z0,z1,twoNS,twoEW&&twoNS);}
 /* ---- horizonte: muro invisible + barrio exterior de edificios (solo cáscara) ---- */
 function arqRim(){const pad=14;
   for(const [x,z,w,d] of [[(WX0+WX1)/2,WZ0-3,WX1-WX0+12,6],[(WX0+WX1)/2,WZ1+3,WX1-WX0+12,6],

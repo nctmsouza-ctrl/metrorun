@@ -19,6 +19,7 @@ function staticParts(b,R){if(b.roof.t==="gable")roofGable(b);else roofFlat(b,R);
   }
   if(b.pil)for(const [s,a] of b.pil)sbx(b.ext.mat,b,s,a-0.22,a+0.22,0.45,b.wtop,-0.12,0,cmul(b.ext.col,1.04));
   facadeProps(b,R);
+  if(typeof detalleEdificio==="function")detalleEdificio(b);
   if(b.extra)b.extra(b,R);}
 function facadeProps(b,R){
   if(b.noDet)return;
@@ -80,6 +81,7 @@ function facadeProps(b,R){
           const fCol=C3(pk2(R,[0x262c32,0x342a26,0x24302c,0x38322a]));
           sbx("met",b,s,sc-fw/2,sc+fw/2,sy0,sy0+0.68,-0.18,0,C3(0x1a1e24));
           sbx("met",b,s,sc-fw/2+0.08,sc+fw/2-0.08,sy0+0.08,sy0+0.6,-0.2,-0.14,fCol);
+          if(typeof letreroLocal==="function")letreroLocal(b,s,sc,fw,sy0);
           // abrazaderas superiores y foco colgante apagado/oxidado
           for(const bx of [sc-fw*0.32,sc+fw*0.32])sbx("met",b,s,bx-0.04,bx+0.04,sy0+0.68,sy0+0.8,-0.24,-0.02,C3(0x22262a));
         }
