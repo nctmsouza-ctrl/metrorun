@@ -48,8 +48,8 @@ fs.mkdirSync(out, { recursive: true });
       const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f }); return __est.foto(e, __est.cam(0, 1.52, -1.0, 0, 1.47, 0, 24), 900, 900); }, [v, f]);
       guarda('cara-' + v + n, r.d);
     }
-    if (va('accesorios')) for (const v of VOC) for (const [n, f] of [['frente', 0.0], ['tres4', 0.6], ['perfil', 1.45]]) { // primerísimo plano de máscara y gafas
-      const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f: f + (v === 'grafitera' ? -0.6 : 0) }); return __est.foto(e, __est.cam(0, 1.47, -0.62, 0, 1.45, 0, 24), 900, 900); }, [v, f]);
+    if (va('accesorios')) for (const v of VOC) for (const [n, f] of [['frente', 0.0], ['tres4', 0.6], ['perfil', 1.42]]) { // primerísimo plano de gafas y máscara
+      const r = await p.evaluate(([v, f]) => { const e = __est.esc(); __est.pone(e, v, { f }); return __est.foto(e, __est.cam(0, 1.47, -0.74, 0, 1.47, 0, 24), 900, 900); }, [v, f]);
       guarda('acc-' + v + '-' + n, r.d);
     }
     if (va('agarre')) {
