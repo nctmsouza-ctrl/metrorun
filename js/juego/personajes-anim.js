@@ -5,6 +5,7 @@
 const JN=["bob","hipsX","hipsRX","hipsRZ","hipsRY","spRX","spRZ","chRX","chRY","chRZ","nkRX",
 "hdRX","hdRY","hdRZ","thLX","thLZ","thRX","thRZ","knL","knR","anL","anR","toL","toR","shLX",
 "shLZ","shRX","shRZ","elL","elR","wrL","wrR","hair","hairZ","packX","packZ","kitX","kitZ","coatX","coatZ","antX","antZ"];
+const PIERNA=new Set(["hipsRX","hipsRY","hipsRZ","bob","thLX","thLZ","thRX","thRZ","knL","knR","anL","anR","toL","toR"]),BRAZO=new Set(["shLX","shRX","elL","elR"]);
 function iniciarPose(K){for(const k of JN)K.CJ[k]=K.TJ[k]=0;return K;}
 iniciarPose(CUERPO);
 function cr(a,u){
@@ -43,7 +44,7 @@ function medidaPaso(s,hv,R){
   R.del=lerp(0.28,0.36,x);R.largo=lerp(0.5,0.73,x); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo
   R.dur=clamp(R.largo*om/Math.max(hv,0.5),0.5,2.9);R.largo=R.dur*hv/om;
   const vuelo=(Math.PI-R.dur)/om;
-  R.alto=lerp(0.75,0.73,x);R.hunde=0.02*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
+  R.alto=lerp(0.75,0.73,x);R.hunde=0.03*CONFIG.carrera.peso*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
   R.fL=vuelta(s.phase-PASO0);R.fR=vuelta(s.phase-PASO0+Math.PI);
   return R;
 }
@@ -208,6 +209,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.spRX+=0.05*aa*ys*Math.sin(2*fL-0.4);
     TJ.bob=cr(MC.lift,u)*(1+2.2*aa)*(1-w)+0.035*aa*(1-w)*Math.max(0,Math.sin(2*fL+0.9));
     TJ.bob=lerp(TJ.bob-0.035*D,0,g);
+    {const q=(R.fL%Math.PI)/0.4,golpe=q*Math.exp(1-q)*g*CONFIG.carrera.peso*clamp(hv/9,0.3,1.1); // al pisar, el tronco cede un instante y la cabeza lo compensa
+     TJ.chRX-=0.045*golpe;TJ.spRX-=0.03*golpe;TJ.hdRX+=0.05*golpe;TJ.shLZ-=0.03*golpe;TJ.shRZ+=0.03*golpe;}
     TJ.thLX+=0.08*D*(1-g);
     TJ.thRX+=0.08*D*(1-g);
     TJ.hair=-(0.1+0.6*a)+0.12*Math.sin(2*fL)*a;TJ.hairZ=0.08*Math.sin(t*5)*(0.3+a);
@@ -341,8 +344,11 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
   const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
   const ks=1-Math.exp(-10*dt);
+  // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
+  K.seco=R.on?Math.min(1,(K.seco||0)+dt/0.18):0;
+  const kl=1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
   for(const n of JN){
-    const kk=(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
+    const kk=R.on&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
     CJ[n]+=(TJ[n]-CJ[n])*kk;
   }
   const C=CJ;
@@ -370,7 +376,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     K.baja=(K.baja||0)+(clamp(q,-0.4,0)-(K.baja||0))*(1-Math.exp(-25*dt));
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
-  K.hipY+=(target-K.hipY)*(1-Math.exp(-30*dt));hips.position.y=K.hipY;
+  K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):30)*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
     if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
@@ -568,22 +574,25 @@ function pieReposo(dt,hv,s,K,FP){
     _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(0,-g*(suelta?0.26:0.12),0))); // planta en el suelo, punta algo afuera
     l.an.quaternion.slerp(_rQ2,u);});
 }
-function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
-  if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;}return;}
-  player.updateMatrixWorld(true);hips.updateMatrixWorld(true);
-  const L1=16*V,L2=15*V;
-  for(const [k,leg] of [["L",legL],["R",legR]]){const F=FL[k];leg.an.getWorldPosition(_fv);
-    const contact=_fv.y-player.position.y<4*V+0.07;
-    if(contact){if(!F.lock){F.lock=_fv.clone();F.w=0;}F.w=Math.min(1,F.w+dt/0.04);}
-    else{F.w=Math.max(0,F.w-dt/0.07);if(F.w<=0)F.lock=null;}
-    if(!F.lock||F.w<=0.001)continue;
-    _fT.set(_fv.x+(F.lock.x-_fv.x)*F.w,_fv.y,_fv.z+(F.lock.z-_fv.z)*F.w);
-    hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z;
-    let dist=Math.hypot(dx,dy,dz);
-    if(dist>(L1+L2)*0.985){F.lock=null;
-    F.w=0;
-    continue;
-    }const dc=clamp(dist,Math.abs(L1-L2)+0.03,L1+L2-0.004);
+// Corriendo, el apoyo lo dice la fase del paso (K.paso) y lo que queda quieto es la punta del pie; caminando, lo dice la altura del tobillo.
+// F.lock: dónde quedó la punta en el mundo · F.o: cuánto hay que correr el pie para que siga ahí (al despegar se desvanece)
+function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,R=K.paso,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
+  if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;if(FL[k].o)FL[k].o.set(0,0,0);}return;}
+  player.updateMatrixWorld(true);
+  const Lm=31*V*0.9985,corre=R&&R.on&&R.g>0.5;
+  for(const [k,leg] of [["L",legL],["R",legR]]){const F=FL[k],o=F.o||(F.o=new THREE.Vector3());
+    leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);
+    const contact=corre?R["f"+k]<R.dur:_fT.y-player.position.y<4*V+0.07;
+    if(contact){
+      if(!F.lock)F.lock=_fv.clone().add(o);
+      F.w=Math.min(1,F.w+dt/0.03);
+      o.x=F.lock.x-_fv.x;o.z=F.lock.z-_fv.z;o.y=corre?(player.position.y+3*V-_fv.y)*F.w:0;
+      if(o.x*o.x+o.z*o.z>0.12){F.lock=null;F.w=0;} // quedó demasiado lejos (golpe, giro brusco): suelta
+    }else{F.lock=null;F.w=0;}
+    if(!F.lock)o.multiplyScalar(Math.exp(-28*dt));
+    if(o.lengthSq()<1e-8)continue;
+    _fT.add(o);hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z,dist=Math.hypot(dx,dy,dz);
+    const dc=clamp(dist,0.12,Lm);
     if(dist>0.0001){const r=dc/dist;dx*=r;dy*=r;dz*=r;dist=dc;}
     const {X,Z,kn}=piernaIK(dx,dy,dz,dist,leg.th.rotation.x);
     const pitch0=leg.th.rotation.x+leg.kn.rotation.x+leg.an.rotation.x;

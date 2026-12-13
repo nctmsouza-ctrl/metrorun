@@ -49,7 +49,8 @@ const CONFIG = {
   carrera: {
     cadenciaTrote: 3.9,    // pasos por segundo al trotar
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
-    inclina: 0.12          // cuánto más se echa adelante el tronco en sprint (rad)
+    inclina: 0.12,         // cuánto más se echa adelante el tronco en sprint (rad)
+    peso: 1                // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
   },
 
   /* ---- Jugador y progreso ---- */
