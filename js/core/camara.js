@@ -77,7 +77,7 @@ function animate(dt,inp){
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
   if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
-  if(PROBADOR.on)dog.visible=prog.voc==="veterinario";
+  dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
   if(charge&&!paused){const e=charge.e;
   const tx=charge.ph===0?e.x:st.x,tz=charge.ph===0?e.z:st.z;
   let dx=tx-dog.position.x,dz=tz-dog.position.z;
@@ -88,14 +88,14 @@ function animate(dt,inp){
     dog.position.y+=((charge.ph===0?e.y:st.y)-dog.position.y)*Math.min(1,12*dt);
     dog.rotation.y=Math.atan2(-dx,-dz);
     if(charge.ph===0&&d<1.3){
-      hitEnemy(e,45*dmgMul(),dx,dz,10,1.3);
+      hitEnemy(e,HAB.veterinario.tactica.dano*dmgMul(),dx,dz,10,1.3);
       puff(dog.position.x,dog.position.y+0.5,dog.position.z,16,0xffe14a,5,3);
       sfx("hit",{boss:e.isBoss});
       charge.ph=1;
     }
     else if(charge.ph===1&&d<1.8)charge=null;
     charge&&(charge.t+=dt);if(charge&&charge.t>4)charge=null;
-  }else{const fw=Math.sin(s.face),fz=Math.cos(s.face);const tx=s.x+fw*1.7+Math.cos(s.face)*0.9,tz=s.z+fz*1.7-Math.sin(s.face)*0.9;
+  }else{const fw=Math.sin(s.face),fz=Math.cos(s.face);const G=perroGuia(),tx=G?G[0]:s.x+fw*1.7+Math.cos(s.face)*0.9,tz=G?G[1]:s.z+fz*1.7-Math.sin(s.face)*0.9;
     dg.vx+=((tx-dog.position.x)*220-dg.vx*26)*dt;dg.vz+=((tz-dog.position.z)*220-dg.vz*26)*dt;
     const dsp0=Math.hypot(dg.vx,dg.vz),mx=Math.max(8,hv*1.3+6);if(dsp0>mx){dg.vx*=mx/dsp0;dg.vz*=mx/dsp0;}
     dog.position.x+=dg.vx*dt;dog.position.z+=dg.vz*dt;

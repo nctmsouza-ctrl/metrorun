@@ -24,12 +24,17 @@ const pglow=new THREE.PointLight(0x9fe4ff,0.22,9,1.35);pglow.position.set(0,2.1,
 const pfill=new THREE.PointLight(0xffd6f0,0.16,6.5,1.45);pfill.position.set(0,1.75,-1.6);player.add(pfill);
 /* ---- perro ---- */
 const dog=new THREE.Group();scene.add(dog);
-const dB=new THREE.Group();dog.add(dB);
-const dHeadG=new THREE.Group();dHeadG.position.set(0,6.4*V2,-7.2*V2);dB.add(dHeadG);
-const dTailG=new THREE.Group();dTailG.position.set(0,9*V2,5*V2);dTailG.rotation.x=-0.7;dB.add(dTailG);
-const dL=[];
-for(const [lx,lz] of [[-2,-3.3],[2,-3.3],[-2,3.3],[2,3.3]]){
-  const up=new THREE.Group();up.position.set(lx*V2,6*V2,lz*V2);dB.add(up);
-  const lo=new THREE.Group();lo.position.y=-3*V2;up.add(lo);dL.push({up,lo});}
-PR.vestirPerro(dB,dHeadG,dTailG,dL);
+// cuerpo de perro sobre un grupo: lo usan el del Veterinario y los de la jauría (habilidades-vista.js)
+function perroCuerpo(raiz){
+  const dB=new THREE.Group();raiz.add(dB);
+  const dHeadG=new THREE.Group();dHeadG.position.set(0,6.4*V2,-7.2*V2);dB.add(dHeadG);
+  const dTailG=new THREE.Group();dTailG.position.set(0,9*V2,5*V2);dTailG.rotation.x=-0.7;dB.add(dTailG);
+  const dL=[];
+  for(const [lx,lz] of [[-2,-3.3],[2,-3.3],[-2,3.3],[2,3.3]]){
+    const up=new THREE.Group();up.position.set(lx*V2,6*V2,lz*V2);dB.add(up);
+    const lo=new THREE.Group();lo.position.y=-3*V2;up.add(lo);dL.push({up,lo});}
+  PR.vestirPerro(dB,dHeadG,dTailG,dL);
+  return {dB,dHeadG,dTailG,dL};
+}
+const {dB,dHeadG,dTailG,dL}=perroCuerpo(dog);
 const dg={ph:0,sp:0,px:0,pz:0,t:0,idle:0,sit:0,yr:0,pyaw:0,vx:0,vz:0,gY:0,vy:0,grounded:true,hop:0,pAir:false};

@@ -3,13 +3,6 @@
 "use strict";
 /* ================= Combate ================= */
 const enemies=[];
-const HAB=CONFIG.habilidades;
-const SK=[{n:"ARMA",k:"1",lvl:1,cost:0,cd:1}, // el arma que llevas en la mano (js/juego/armas.js)
-{n:"PULSO",k:"2",lvl:HAB.pulso.nivel,cost:HAB.pulso.energia,cd:HAB.pulso.recarga},{n:"PERRO",
-k:"3",lvl:HAB.perro.nivel,cost:HAB.perro.energia,cd:HAB.perro.recarga},{
-  n:"VÍNCULO",k:"4",lvl:HAB.vinculo.nivel,prof:"vet",cost:HAB.vinculo.energia,cd:HAB.vinculo.recarga
-}];
-const skUnlocked=i=>prog.lvl>=SK[i].lvl&&(!SK[i].prof||prog.prof===SK[i].prof);
 // proyectiles enemigos (los propios están en armas.js)
 const ebolts=[],_eb=[];
 const _eboltGeo=new THREE.BoxGeometry(0.2,0.2,0.2),_eboltMat=new THREE.MeshBasicMaterial({color:0xff3050});
@@ -21,7 +14,7 @@ for(let i=0;i<20;i++){
   m.add(g);
   ebolts.push({m,a:false,vx:0,vy:0,vz:0,life:0});
 }
-const nova=new THREE.Mesh(new THREE.RingGeometry(0.9,1,40),new THREE.MeshBasicMaterial({color:0x22e8ff,
+const nova=new THREE.Mesh(new THREE.RingGeometry(0.9,1,40),new THREE.MeshBasicMaterial({color:0xa77bd0,
 transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false,fog:false}));
 nova.rotation.x=-Math.PI/2;
 nova.visible=false;
@@ -47,7 +40,7 @@ function tapado(x,y,z,st){
 const pechoDe=e=>e.y+Math.min(e.h*0.75,1.4);
 function enemyCanSee(e,d,st=players[0].st){
   const max=e.vision||24;
-  if(d>max||ZONAS.length&&zonaCiega(e,st,d))return false; // humo de por medio, o una bengala lo distrae
+  if(d>max||e.ciega>0||ZONAS.length&&zonaCiega(e,st,d))return false; // humo de por medio, o una bengala lo distrae
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
   const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
   if(dot/d<Math.cos(e.fov||1.75))return false;
@@ -67,7 +60,7 @@ function veA(e,d,st){
 /* ---- objetivo: a qué jugador persigue cada enemigo (e.obj) ----
    Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
    Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
-const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||j.st.hp<=0;
+const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||habRefugio(j.st)||j.st.hp<=0;
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   let best=null,bestK=Infinity;
@@ -122,50 +115,7 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
     }
     if(a<best)best=a;}
   return best;}
-function castPulse(){
-  novaT=0.32;
-  nova.visible=true;
-  nova.position.set(st.x,st.y+0.15,st.z);
-  puff(st.x,st.y+0.3,st.z,18,0x22e8ff,7,2);
-  sfx("pulse");emitNoise(st.x,st.z,48,"pulse");
-  st.shake=Math.max(st.shake,0.15);
-  for(const e of enemies.slice()){
-    if(Math.hypot(e.x-st.x,e.z-st.z)<HAB.pulso.radio&&Math.abs(e.y-st.y)<4){
-      hitEnemy(e,HAB.pulso.dano*dmgMul(),e.x-st.x,e.z-st.z,10,0.7);
-    }
-  }
-  return true;}
-let charge=null;
-function castDog(){let best=null,bd=HAB.perro.alcance;
-for(const e of enemies){
-  const d=Math.hypot(e.x-st.x,e.z-st.z);
-  if(d<bd){bd=d;
-  best=e;
-  }
-}
-  if(!best){toast("SIN OBJETIVO","#ff8a1f");return false;}charge={e:best,ph:0,t:0};emitNoise(st.x,st.z,24,"dog");sfx("dog");return true;}
-function castLink(){
-  camera.getWorldDirection(_d);let dx=_d.x,dz=_d.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
-  if(enRed){if(red.usar||st.viT>0||st.pm)return false;red.usar=VINCULO;dx=-Math.sin(cam.yaw);dz=-Math.cos(cam.yaw);} // el salto lo da redPaso
-  else{
-  st.vx=dx*26;
-  st.vz=dz*26;
-  st.vy=7.5;
-  st.onGround=false;
-  st.sliding=false;
-  st.dashT=0.1;
-  st.airJumps=1;
-  st.dashes=1;
-  st.face=Math.atan2(-dx,-dz);
-  }
-  dog.position.set(st.x-dx,st.y,st.z-dz);
-  puff(st.x,st.y+0.2,st.z,14,0xffe14a,4,2);
-  tone(300,1100,0.25,"sawtooth",0.05);
-  st.shake=Math.max(st.shake,0.12);
-  return true;
-  }
-function trySkill(i){if(!skUnlocked(i)||st.cd[i]>0)return;const S=SK[i];if(st.en<S.cost){if(i>0)toast("SIN ENERGÍA","#ff8a1f");return;}
-  const ok=[disparar,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i)st.cd[i]=S.cd;}}
+let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
 function hurt(n,j=players[0]){const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0)return;
 const dmg=Math.max(1,n-armaduraDe(j));
@@ -194,9 +144,6 @@ function addXP(n){
   toast("NIVEL "+prog.lvl,"#9dffc9",true);
   tone(400,1200,0.4,"triangle",0.06);
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
-    if(prog.lvl===2)setTimeout(()=>toast("NUEVA HABILIDAD: PULSO (2)"),2300);
-    if(prog.lvl===3)setTimeout(()=>toast("NUEVA HABILIDAD: PERRO (3)"),2300);
-    if(prog.lvl===SK[3].lvl&&prog.prof==="vet")setTimeout(()=>toast("NUEVA HABILIDAD: VÍNCULO (4)"),2300);
     if(trajeDeNivel(prog.lvl)>antes){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeMio()).toUpperCase()),2300);}}
   saveProg();}
 /* ---- enemigos: zombis Vóxel HD y abominaciones en campamentos MMORPG ---- */
@@ -283,6 +230,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   if(!e||e.hp<=0)return;
   const st=j.st;
   if(e.pint>0)dmg*=CMB.pinturaDano; // marcado con pintura
+  if(j===players[0]&&!SIN_DIBUJO)habGolpe(dmg);
   if(enRed){redGolpe(e,dmg,kx,kz,kb,stun,zona);return;} // lo aplica el servidor; aquí solo se ve
   if(e.ari)dmg=arieteGolpe(e,dmg,kb,zona,j);
   if(e.sud&&!(dmg=sudarioGolpe(e,dmg,kb,zona,j)))return; // hundido en su niebla no le llega nada
@@ -331,7 +279,7 @@ function killEnemy(e,j=players[0]){
 }
 // lo que recibe el jugador de este PC. mia: lo mató él (la munición es para quien lo mata; la XP, para todos los que estaban cerca)
 function premioEnemigo(e,xp,mia){
-  if(mia){prog.kills++;sueltaMunicion(e);}
+  if(mia){prog.kills++;sueltaMunicion(e);habMuerte();}
   sueltaBotin(e); // materiales: compartidos, a todos los que reciben la XP
   popup("+"+xp+" XP",e.x,e.y+e.h+0.8,e.z,"#22e8ff");
   addXP(xp);
@@ -498,6 +446,8 @@ function updEnemy(e,dt){
       patrolEnemy(e,e.speed*0.42);mx=_wm[0];mz=_wm[1];
     }
   }
+  if(e.ciega>0)e.ciega-=dt;
+  if(e.frena>0){e.frena-=dt;const k=HAB.grafitera.tactica.frena;mx*=k;mz*=k;} // pintura
   e.vx=mx+e.kx;e.vz=mz+e.kz;
   e.kx*=Math.max(0,1-7*dt);e.kz*=Math.max(0,1-7*dt);
   if(!locked){
@@ -745,7 +695,7 @@ function updCombat(dt){updCorpses(dt);
   // enfriamientos y energía
   for(const j of players){const s=j.st;
     for(let i=0;i<4;i++)s.cd[i]=Math.max(0,s.cd[i]-dt);
-    s.en=Math.min(enMax(j.prog),s.en+(10+j.prog.lvl*0.6)*dt);s.invuln-=dt;if(!enRed)s.aimT-=dt; // en red, aimT lo descuenta redPaso
+    s.en=Math.min(enMax(j.prog),s.en+habRegen(j)*dt);s.invuln-=dt;if(!enRed)s.aimT-=dt; // en red, aimT lo descuenta redPaso
 
   }
   if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
@@ -770,11 +720,11 @@ function updCombat(dt){updCorpses(dt);
       if(ex*ex+ey*ey+ez*ez<0.8*0.8){hurt(b.dmg||8,j);dead=true;break;}
     }
     b.m.position.set(px,py,pz);if(dead){b.a=false;b.m.visible=false;}}
-  // pulso
+  // golpe de bajo
   if(novaT>0){
     novaT-=dt;
     const k=1-novaT/0.32;
-    nova.scale.setScalar(Math.max(0.1,k*6.8));
+    nova.scale.setScalar(Math.max(0.1,k*HAB.cantante.tactica.radio));
     nova.material.opacity=1-k;
     nova.position.set(st.x,st.y+0.15,st.z);
     if(novaT<=0)nova.visible=false;

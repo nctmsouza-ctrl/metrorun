@@ -4,7 +4,7 @@
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const MISR={torre:null,estanque:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
+const MISR={torre:null,estanque:null,zonas:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
 const MIS_={cerca:1.8,alto:2.6,margen:6,cola:24,premio:130}; // m de holgura · m de altura · s de más para el minijuego · acciones en cola · m para recibir el premio
 const misId=j=>j.id<0?0:j.id; // en el navegador el jugador propio se llama 0 en las reglas
 const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
@@ -12,7 +12,7 @@ const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
 /* ================= Servidor ================= */
 const MIS_CAJAS=[]; // las barricadas son las mismas cajas para todas las salas: antes de simular una se ponen como ella las tiene
 function misionesServidor(){
-  torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2;
+  torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2&&!habCorriente();
   torreHueco=k=>{if(tpCaptura)tpCaptura.hueco=k;};
 }
 // g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que tiene sentido)
@@ -37,7 +37,7 @@ function misionesNuevas(g){
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.torre=m.torre;MISR.estanque=m.estanque;
+  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avanzadaSegura(m.torre);
   estanqueFlota(m.estanque,dt);

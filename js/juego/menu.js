@@ -25,7 +25,7 @@
     form.style.setProperty("--voc",v.color);
     $("eligeNombre").textContent=base.nombre;
     $("eligeDesc").textContent=v.desc;
-    $("eligeHab").textContent="Armas propias: "+armasDe(v.id).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+(base.id==="veterinario"?"Habilidad propia: Vínculo (tecla 4), desde el nivel 8.":"Sus habilidades propias llegan más adelante.");
+    $("eligeHab").textContent="Armas propias: "+armasDe(v.id).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+habTexto(v.id);
     const R=$("eligeRamas");
     R.replaceChildren();R.hidden=!base.ramas;
     if(base.ramas)for(const r of base.ramas)opcion(r,"rama",R).checked=r.id===v.id;

@@ -385,7 +385,7 @@ function updArmas(dt){
   AR.cd-=dt;AR.pide-=dt;AR.sprint=st.sprinting?0:AR.sprint+dt;
   retroAnda(dt); // la mira sube, vuelve y el arma se asienta (retroceso.js)
   if(AR.autoRec>0){AR.autoRec-=dt;if(AR.autoRec<=0&&armaCargada()<=0&&!AR.rec)recargar();}
-  updRecarga(dt);
+  updRecarga(dt*habRecarga());
   if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")dispararArma(players[0],AR.id,[-Math.sin(st.face),0,-Math.cos(st.face)],{mul:danoArma(),derriba:AR.derriba});}
   AR.golpeT=Math.max(0,AR.golpeT-dt);
   if(AR.tensando){if(AR.tens===0)sfxArma("arco","tensa",a.tensar);AR.tens=Math.min(1,AR.tens+dt/(a.tensar||1));}else AR.tens=Math.max(0,AR.tens-dt*9);

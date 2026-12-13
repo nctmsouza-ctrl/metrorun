@@ -6,7 +6,7 @@
 const AVZ={enManos:null,on:false,a:nuevaAvanzada("torre"),C:AVZ_.torre,usos:[],g:null,llego:false,luz:0,oido:0,zumba:0,
   get trepa(){return st.trF>0?{fase:TREPA_FASE[st.trF],h:st.trH}:null;},get hueco(){return st.huT>0?{k:st.huK}:null;}};
 const LUCES_TORRE=LS.filter(l=>Math.abs(l.x-AVZ.C.x)<AVZ.C.ancho/2+1&&Math.abs(l.z-AVZ.C.z)<AVZ.C.fondo/2+6);
-torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2;
+torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2&&!habCorriente();
 // las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas
 for(const l of LUCES_TORRE){l.k0=l.k;l.emer=l.y<AVZ.C.techo&&Math.abs(l.z-AVZ.C.z)<0.1||l.y<4.5&&Math.abs(l.x-AVZ.C.x)<1;}
 // luz hasta esa altura (m). 9999: toda la torre

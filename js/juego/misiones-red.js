@@ -27,6 +27,7 @@ function redMisiones(mi,me){
 }
 function misionSuceso(m,e){
   if(m==="ciclo"){cicloSuceso(e);return;}
+  if(m==="hab"){habSuceso(e);return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}

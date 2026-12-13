@@ -273,20 +273,20 @@ const PRUEBAS = {
     await p.close();
     return { ok: !errs.length && r.armas >= 12 && r.casos === r.armas * (r.armas - 1) * 6 && !r.caidasTotal && !r.malos.length, ...r, errores: errs };
   },
-  // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
+  // elegir vocación en solitario: viste el cuerpo, queda guardada, y cada una trae sus tres habilidades (HUD y ayuda)
   async vocacion(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); const r = {};
     for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'artista', 'cantante']) {
       await p.click('#elige .' + v);
-      r[v] = await p.evaluate(() => { const n = prog.lvl, d = {}; prog.lvl = 7; d.n7 = skUnlocked(3); prog.lvl = 8; d.n8 = skUnlocked(3); prog.lvl = n; return [prog.voc, CUERPO.voc, vistaPrevia.K.voc, d.n7, d.n8].join(); });
+      r[v] = await p.evaluate(() => { hudHab(); const t = HRAN.slice(1).map(k => HAB[prog.voc][k].nombre.toLowerCase()); return [prog.voc, CUERPO.voc, vistaPrevia.K.voc, t.every(n => $('eligeHab').textContent.includes(n) && $('ayudaHab').textContent.includes(n)), document.querySelectorAll('.sk').length].join(); });
     }
     await p.screenshot({ path: path.join(OUT, 'vocacion.png') });
     await p.click('#eligeEntrar'); await p.waitForTimeout(300);
     const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
     await p.reload(); await p.waitForFunction(() => window.__cv);
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
-    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
   // pantalla de inicio: la escena 3D de la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,

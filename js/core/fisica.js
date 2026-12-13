@@ -54,7 +54,8 @@ function physics(dt,inp,j=players[0]){
   const alto=s.sigilo?SG.alto:H,lento=s.inmovil?CAIDA_.arrastre:s.sigilo?SG.vel:s.camina?SG.camina.vel:0;
   // stamina y sprint continuo (mantener Shift)
   const spr=inp.sprintHeld&&!lento&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
-  if(spr){s.sta-=P.staDrain*carga.sta*dt;
+  if(s.inT>0){s.inT=Math.max(0,s.inT-dt);s.sta=100;s.exh=false;} // segundo aire del Atleta: sprint sin fin
+  if(spr){if(!(s.inT>0))s.sta-=P.staDrain*carga.sta*dt;
   s.staDelay=0.6;
   }else{
     s.staDelay-=dt;

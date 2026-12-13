@@ -238,11 +238,51 @@ const CONFIG = {
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
 
-  /* ---- Habilidades (teclas 2 a 4; la 1 y el clic disparan el arma, ver "armas") ---- */
+  /* ---- Habilidades: tres por vocación (js/juego/habilidades.js; lo que se ve, en habilidades-vista.js) ----
+     tactica: gasta el recurso propio (costo, de 100) y espera "recarga" s · comodidad: solo espera · definitiva: se carga peleando
+     zona: lo que deja en el mundo. dura: s (0: queda puesto) · max: cuántas por jugador; al poner otra se va la más vieja · radio y alcance: m
+     aturde: s · dano: a nivel 1, sube con el nivel · atrae y distrae: como en "efectos" · espera: s de vuelo antes de empezar
+     Para probarlas sin gastar ni esperar: ?habilidades en la dirección */
   habilidades: {
-    pulso:   { nivel: 2, energia: 25, recarga: 2.5,  dano: 30, radio: 6.8 },
-    perro:   { nivel: 3, energia: 30, recarga: 5,    alcance: 28 },
-    vinculo: { nivel: 8, energia: 20, recarga: 4 }  // solo profesión veterinario
+    teclas: { tactica: "KeyQ", comodidad: "Digit2", definitiva: "Digit3" }, // junto a un ascensor, Q sigue siendo BAJAR. Mando: LB · cruceta izquierda · Y
+    nivel: { tactica: 1, comodidad: 1, definitiva: 1 }, // nivel desde el que se tiene cada una
+    carga: { porDano: 0.04, porMuerte: 4, porSegundo: 0 }, // definitiva, de 100
+    atleta: {
+      recurso: { nombre: "Impulso", regen: 4, sprint: 8, muerte: 5 }, // por segundo · de más corriendo a fondo · por cada enemigo
+      tactica:    { nombre: "Carga de hombro", costo: 30, recarga: 2.5, vel: 24, dura: 0.32, ancho: 1.5, dano: 26, empuje: 13, aturde: 1.7 },
+      comodidad:  { nombre: "Tirolesa", recarga: 12, zona: "cuerda", dura: 0, max: 2, alcance: 42, alto: 2.1, vel: 15 }, // alto: m de la cuerda sobre el piso
+      definitiva: { nombre: "Segundo aire", recarga: 10, radio: 14, dura: 12, filtro: 60 } // filtro: s de aire para cada uno
+    },
+    ingeniero: {
+      recurso: { nombre: "Chatarra", regen: 3, muerte: 10 },
+      tactica:    { nombre: "Torreta de clavos", costo: 45, recarga: 6, zona: "torreta", dura: 16, max: 1, alcance: 1.6, radio: 16, cada: 0.22, dano: 7 },
+      comodidad:  { nombre: "Generador", recarga: 15, zona: "generador", dura: 0, max: 1, alcance: 1.6, luz: 1.7 },
+      definitiva: { nombre: "Sobrecarga", recarga: 10, zona: "sobrecarga", dura: 6, alcance: 1, radio: 9, cada: 0.5, dano: 9, aturde: 0.9 }
+    },
+    medica: {
+      recurso: { nombre: "Dosis", regen: 5, muerte: 5 },
+      tactica:    { nombre: "Dardo curativo", costo: 30, recarga: 1.2 }, // cura, sueño y alcance: armas.dardosCorta. Sin nadie en la mira, se lo pone ella
+      comodidad:  { nombre: "Purificador", recarga: 40, zona: "purificador", dura: 45, max: 1, alcance: 1.6, radio: 7 },
+      definitiva: { nombre: "Adrenalina", recarga: 10, radio: 14, vida: 0.5, aire: 60 } // vida: fracción que da. También caída, a sí misma
+    },
+    veterinario: {
+      recurso: { nombre: "Confianza", regen: 6, muerte: 5 },
+      tactica:    { nombre: "Marcar y atacar", costo: 30, recarga: 3.5, alcance: 28, punteria: 0.22, dano: 45, marca: 6 },
+      comodidad:  { nombre: "Rastro", recarga: 25, zona: "rastro", dura: 40, max: 1, alcance: 1, busca: 90, botines: 2, guia: 14 }, // busca: m hasta el botín · guia: s que el perro va adelante
+      definitiva: { nombre: "Jauría", recarga: 10, zona: "jauria", sigue: true, dura: 10, alcance: 1, radio: 15, cada: 0.6, perros: 3, dano: 24, aturde: 0.6 }
+    },
+    grafitera: {
+      recurso: { nombre: "Pintura", regen: 5, golpe: 0.4, muerte: 3 },
+      tactica:    { nombre: "Bomba de pintura", costo: 35, recarga: 4, zona: "pintura", espera: 0.45, dura: 6, alcance: 22, radio: 4, dano: 4, frena: 0.35, ciega: 3 }, // frena: a qué parte de su velocidad
+      comodidad:  { nombre: "Flecha pintada", recarga: 1, zona: "flecha", dura: 0, max: 12, alcance: 2 },
+      definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5 } // activo: s que distrae · refugio: m donde después no te persiguen
+    },
+    cantante: {
+      recurso: { nombre: "Volumen", regen: 5, golpe: 0.4, muerte: 3 },
+      tactica:    { nombre: "Golpe de bajo", costo: 30, recarga: 3, radio: 8.5, abre: 1.25, dano: 12, empuje: 22, aturde: 0.9, ruido: 30 }, // abre: medio ángulo, en radianes
+      comodidad:  { nombre: "Parlante señuelo", recarga: 22, zona: "parlante", espera: 0.5, dura: 14, max: 1, alcance: 26, radio: 1, atrae: 70, distrae: 5 },
+      definitiva: { nombre: "Canción de guerra", recarga: 10, zona: "cancion", sigue: true, dura: 12, alcance: 1, radio: 14, recargaArma: 2 } // recarga el arma tantas veces más rápido; adentro nadie gasta filtro
+    }
   },
 
   /* ---- Armas (js/juego/armas.js) ----

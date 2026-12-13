@@ -27,13 +27,13 @@ function efectoPeso(carga){
 function aireEntorno(x,y,z,base=false){
   const e=MAIPU_MAP.metroEntrance(),r=base?null:MAIPU_MAP.interiorAt(x,y,z);
   return {
-    base,zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)),dist:Math.hypot(x-e.x,z-e.z),y,
+    base,limpio:!base&&habLimpio(x,y,z),zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)),dist:Math.hypot(x-e.x,z-e.z),y,
     interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };
 }
 // segundos de filtro que se van por segundo real
 function aireGasto(s,e){
-  if(e.base)return 0;
+  if(e.base||e.limpio)return 0;
   const E=AIRE_.esfuerzo,H=AIRE_.altura,hv=Math.hypot(s.vx,s.vz);
   const lejos=Math.min(AIRE_.distanciaTope,1+AIRE_.distanciaPor100m*Math.max(0,e.dist-AIRE_.radioLimpio)/100);
   const esfuerzo=s.sprinting?E.sprint:hv<0.5?E.quieto:E.trote;
@@ -84,7 +84,7 @@ function airePaso(a,s,e,dt,o){
   }
   // se acabó y queda otro en la mochila: entra solo. Nadie se ahoga con aire encima
   if(a.cartucho.seg<=0&&i>=0&&a.repuestos[i]?.seg>0){a.cambio=0;a.cartucho=a.repuestos.splice(i,1)[0];ev.push("cambio");}
-  if(a.cartucho.seg>0||e.base){a.ahogo=0;return ev;}
+  if(a.cartucho.seg>0||e.base||e.limpio){a.ahogo=0;return ev;}
   if(!a.ahogo){a.ahogo=AIRE_.ahogo.duracion;a.tos=0;ev.push("ahogo");}
   a.tos-=dt;
   if(a.tos<=0){a.tos=AIRE_.ahogo.cadaTos;ev.push("tos");}

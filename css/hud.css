@@ -10,15 +10,13 @@
 .bar.sta{height:.28em;margin-top:.4em;transition:opacity .5s}
 .bar.sta i{background:var(--polvo)}.bar.sta.exh i{background:var(--oxido)}
 .bar.sta.llena{opacity:0}
-/* habilidades: esténcil de una tinta; se llenan mientras recargan */
+/* habilidades: esténcil de una tinta, apagado; se enciende cuando está lista */
 #skills{position:absolute;left:50%;bottom:1.4em;transform:translateX(-50%)}
-#skills>div:first-child{display:flex;gap:.5em;margin-bottom:.5em}
-.sk{position:relative;width:5em;height:5em;background:var(--placa);clip-path:var(--corte);overflow:hidden}
-.sk.lock{display:none}
-.sk .ic{position:absolute;inset:.8em;background:var(--papel);-webkit-mask:var(--dib) center/contain no-repeat;mask:var(--dib) center/contain no-repeat}
-.sk .k{position:absolute;left:.35em;top:.2em;font-size:1em;color:var(--polvo)}
-.sk .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgb(0 0 0/.62)}
-.sk.i1{--dib:url(../img/iconos/pulso.svg)}.sk.i2{--dib:url(../img/iconos/perro.svg)}.sk.i3{--dib:url(../img/iconos/vinculo.svg)}
+#sks{display:flex;gap:.4em}
+.sk{position:relative;width:3.6em;height:3.6em;background:var(--placa);clip-path:var(--corte);overflow:hidden}
+.sk .ic{position:absolute;inset:.65em;background:var(--papel);opacity:.25;transition:opacity .25s;-webkit-mask:var(--dib) center/contain no-repeat;mask:var(--dib) center/contain no-repeat}
+.sk.lista .ic{opacity:1}
+.sk .k{position:absolute;left:.35em;top:.2em;font-size:.8em;color:var(--polvo)}
 /* arma en la mano y mira del rifle */
 #arma{position:absolute;right:1.4em;bottom:1.4em;width:19em;text-align:right;color:var(--papel);white-space:nowrap;font-family:var(--letrero);font-stretch:condensed}
 #arma .ai{display:block;width:10em;height:4.6em;margin:0 0 .2em auto;background:right center/contain no-repeat;filter:drop-shadow(0 2px 3px #000c)}

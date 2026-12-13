@@ -2,20 +2,10 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= HUD ================= */
-// habilidades 2 a 4: la 1 es el arma, que tiene su propio letrero
-const skEl=SK.map((S,i)=>{
-  if(!i)return null;
-  const d=document.createElement("div");
-  d.className="sk i"+i;
-  d.innerHTML='<div class="ic"></div><div class="cd"></div><b class="k">'+S.k+'</b>';
-  $("sks").appendChild(d);
-  return {d,cd:d.querySelector(".cd")};
-});
 const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer"};
 // cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian.
 function elegirVocacion(id){
   prog.voc=id;
-  prog.prof=id==="veterinario"?"vet":null;
   saveProg();
   vestirCuerpo(CUERPO,id);trajePone(CUERPO,trajeMio());
   if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
@@ -285,7 +275,7 @@ function hudVe(el,si){si=!!si;if(el._ve!==si){el._ve=si;el.classList.toggle("ve"
 function hudAparece(dt){
   const A=CONFIG.pantalla.aparece,s=st,a=armaInfo(),baja=s.hp<hpMax()*A.vidaBaja;
   if(s.hp<VE.hp-0.1)VE.vida=A.vida;
-  if(s.cd.some((c,i)=>i&&c>0)||s.en<enMax()-0.5)VE.hab=A.habilidad;
+  if(habCambio())VE.hab=A.habilidad; // se usó una, o una quedó lista
   const llave=AR.id+armaB.textContent+armaR.textContent+armaL.textContent;
   if(llave!==VE.llave||AR.rec||AR.mira||AR.tens>0||AR.apunta)VE.arma=A.arma;
   VE.hp=s.hp;VE.llave=llave;
@@ -296,7 +286,7 @@ function hudAparece(dt){
   VE.vida-=dt;VE.hab-=dt;VE.arma-=dt;
 }
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
-const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),enEl=$("en"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf"),skillsEl=$("skills");
+const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf"),skillsEl=$("skills");
 const bbEl=$("bossbar"),bbiEl=$("bbi"),bbnEl=$("bbn");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
 function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}}
@@ -335,17 +325,10 @@ function hud(dt){const s=st;
     staEl._exh=s.exh;
     staEl.parentNode.classList.toggle("exh",s.exh);
   }
-  wS(enEl,"width",pct(s.en/enMax()*100));
   hudArma();
   wT(lvlEl,vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
-  for(let i=1;i<4;i++){
-    const u=skUnlocked(i),E=skEl[i];
-    if(E.lock!==!u){E.lock=!u;
-    E.d.classList.toggle("lock",!u);
-    }wS(E.cd,"height",(u?clamp(s.cd[i]/SK[i].cd,0,1)*100:0).toFixed(1)+"%");
-    wS(E.d,"opacity",s.en<SK[i].cost?0.5:1);
-  }
+  hudHab();
   if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;
   helpEnd=performance.now()+14000;
   }const ay=helpOn||performance.now()<helpEnd;
