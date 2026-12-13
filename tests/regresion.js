@@ -996,9 +996,9 @@ const PRUEBAS = {
       ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
       const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
       corre(10.2); const desmayo = ciclo.aire.desmayo > 55 && s.inmovil;
-      const x = s.x; for (let f = 0; f < 30; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: true }); const quieto = Math.abs(s.x - x) < 0.01 && Math.abs(s.z - 30) < 0.01;
+      const x = s.x; for (let f = 0; f < 30; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: true }); const s0 = [s.x - x, s.y, s.z - 30], zc = s.z, quieto = s.onGround && s.y < 0.3 && Math.hypot(s.x - x, zc - 30) < 0.6; // solo se arrastra: ni salta ni corre
       openBackpack(); const sinMochila = document.getElementById('backpack').hidden;
-      corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - 30) < 0.1;
+      corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - zc) < 0.1;
       const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
       const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('recortada') === 0 && AR.id === mano && mano !== 'pistol';
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === 240;
@@ -1011,7 +1011,7 @@ const PRUEBAS = {
       const aliento = !s.inmovil && Math.abs(s.hp - hpMax() * 0.3) < 0.01 && B.quantity('medkit') === 1;
       s.invuln = 0; s.hp = 1; hurt(50); keys[CONFIG.aire.teclaCartucho] = true; corre(9); keys[CONFIG.aire.teclaCartucho] = false; const unaVez = ciclo.aire.caido > 0;
       window.requestAnimationFrame = raf; requestAnimationFrame(frame);
-      return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, sinRegalo, reaparece, punto, recogida, caido, aliento, unaVez };
+      return { ahogo, tos, desmayo, gatea: [s0.map(v => +v.toFixed(2))], quieto, sinMochila, muerte, bolsa, puesto, guardada, sinRegalo, reaparece, punto, recogida, caido, aliento, unaVez };
     });
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'caido.png') });
     await p.close();
