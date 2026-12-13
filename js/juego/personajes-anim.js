@@ -467,7 +467,10 @@ function brazosArma(s,hv,K){
     TJ.shLX=lerp(0.62,TJ.shLX,corre);TJ.elL=lerp(1.05,TJ.elL,corre);TJ.shLZ=lerp(0.5,TJ.shLZ,corre);
   }
 }
+// corriendo el cañón va en alto, cruzado delante del pecho, para que la izquierda pase braceando por fuera sin tocarlo
+Object.assign(AGARRE.PORTE.largo.cor,{p:[0.08,-0.05,-0.22],r:[0.65,0.55,0]});Object.assign(AGARRE.PORTE.corto.cor,{p:[0.08,-0.05,-0.22],r:[0.65,0.55,0]});
 const _izq=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Quaternion()];
+const _ejeZ=new THREE.Vector3(0,0,1);
 const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler();
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
@@ -483,8 +486,9 @@ function poseArma(s,hv,dt,K){
   if(K.ag){ // poseArmaIK cruza el arma al pecho entre 7,5 y 9,5 m/s: se le pasa esa rapidez según correBrazos
     const c=s.onGround?correBrazos(hv):0,A=K.armL,q=_izq;q[0].copy(A.sh.quaternion);q[1].copy(A.el.quaternion);q[2].copy(A.wr.quaternion);
     poseArmaIK(s,7.5+2*c,dt,K,I,k);
-    // arma larga corriendo: la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
-    K.suelta=I.tipo==="dos"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;
+    // arma larga corriendo (menos la ballesta, cuyas palas estorban): la izquierda suelta el guardamano y vuelve a su braceo; al apuntar o recargar, la toma de inmediato
+    _izq[0].premultiply(_qB.setFromAxisAngle(_ejeZ,-0.16*c)); // el brazo que bracea, algo más abierto
+    K.suelta=I.tipo==="dos"&&K.arma!=="ballesta"?(K.corW||0)*(1-K.apuntaW)*(1-(K.recW||0))*K.llevaW:0;
     if(K.suelta>0.005){const u=suave(K.suelta);A.sh.quaternion.slerp(q[0],u);A.el.quaternion.slerp(q[1],u);A.wr.quaternion.slerp(q[2],u);
       if(A.sh0)A.sh.position.lerp(A.sh0,u);_dedos(K,ARMAS3D.agarre(K.arma),K.ikW,K.ikW*(1-u),0);}
     return;

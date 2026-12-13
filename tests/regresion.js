@@ -170,7 +170,7 @@ const PRUEBAS = {
         const m = agarreMide(K); esc.remove(K.player);
         if (m.dentro > d.dentro) { d.dentro = m.dentro; d.peorDentro = cual; }
         if (modo === 'corre') { if (AGARRE.PORTE[A.porte].cor) { d.dosManosCorre = Math.min(d.dosManosCorre, K.ikW);
-          if (ARMAS3D.INFO[id].tipo === 'dos') { d.suelta = Math.min(d.suelta, K.suelta); const w = new THREE.Vector3(); let a = 9, z = -9;
+          if (ARMAS3D.INFO[id].tipo === 'dos' && id !== 'ballesta') { d.suelta = Math.min(d.suelta, K.suelta); const w = new THREE.Vector3(); let a = 9, z = -9;
             for (let k = 0; k < 30; k++) { animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 1 }, { x: 0, y: 0, z: 0 }, false); K.player.updateMatrixWorld(true); K.chest.worldToLocal(K.armL.wr.getWorldPosition(w)); a = Math.min(a, w.z); z = Math.max(z, w.z);
               const q = agarreMide(K); if (q.dentro > d.dentro) { d.dentro = q.dentro; d.peorDentro = cual + ' ' + k; } }
             d.braceo = Math.min(d.braceo, z - a); for (let k = 0; k < 30; k++) { s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 1 }, { x: 0, y: 0, z: 0 }, false); } d.retoma = Math.max(d.retoma, K.suelta); } } }
