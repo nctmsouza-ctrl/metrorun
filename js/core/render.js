@@ -44,8 +44,9 @@ scene.add(sunTarget);sunL.target=sunTarget;sunL.castShadow=true;
 sunL.shadow.mapSize.set(1024,1024);sunL.shadow.camera.left=-58;sunL.shadow.camera.right=58;
 sunL.shadow.camera.top=58;sunL.shadow.camera.bottom=-58;sunL.shadow.camera.near=1;sunL.shadow.camera.far=180;
 sunL.shadow.bias=-0.0005;sunL.shadow.normalBias=0.025;scene.add(sunL);
+const LUZ_DIR=new THREE.Vector3(32,68,26); // desde dónde viene la luz con sombras; la mueve js/mundo/ciclo-dia.js
 function updShadow(px,pz){if(!sunL.castShadow)return;const sx=Math.round(px/2)*2,sz=Math.round(pz/2)*2;
-  sunL.position.set(sx+32,68,sz+26);sunTarget.position.set(sx,0,sz);sunTarget.updateMatrixWorld();}
+  sunL.position.set(sx+LUZ_DIR.x,LUZ_DIR.y,sz+LUZ_DIR.z);sunTarget.position.set(sx,0,sz);sunTarget.updateMatrixWorld();}
 
 /* ---- mapa de entorno PBR procedural (reflejos de cielo nocturno, faroles y neón sin pases extra) ---- */
 let ENV_CITY=null,ENV_METRO=null;

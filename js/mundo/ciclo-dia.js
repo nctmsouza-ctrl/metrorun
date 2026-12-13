@@ -1,0 +1,71 @@
+/* Metrorunners · js/mundo/ciclo-dia.js — hora del juego y lo que cambia con ella: sol, luna, luz, niebla y brillos.
+   Los números están en CONFIG.cielo. El dibujo del cielo está en cielo.js.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const CICLO=(function(){
+  const C=CONFIG.cielo;
+  const suave=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+  const unit=(x,y,z)=>{const l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l];};
+
+  // Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del
+  // amanecer y del atardecer · noche: estrellas y luna · sombra: desde dónde viene la luz que hace sombras
+  function en(h){
+    h=((h%24)+24)%24;
+    const largo=C.atardece-C.amanece,td=((h-C.amanece+24)%24)/largo,tn=((h-C.atardece+24)%24)/(24-largo);
+    const deDia=td<=1,alto=deDia?Math.sin(Math.PI*td):-Math.sin(Math.PI*tn);
+    // el sol sale por la cordillera (+x), pasa por el norte (-z) y se pone al poniente
+    const sol=unit(deDia?Math.cos(Math.PI*td):-Math.cos(Math.PI*tn),alto*0.82,-0.42);
+    const luna=unit(deDia?0.5:Math.cos(Math.PI*tn),deDia?-0.4:0.18+0.45*Math.sin(Math.PI*tn),0.45);
+    const dia=suave(-0.12,0.34,alto),tarde=Math.exp(-((alto/0.24)**2)),noche=1-suave(-0.24,0.04,alto);
+    const s=alto>0?sol:luna;
+    // cerca del horizonte la luz baja casi a cero: ahí se pasa de la sombra del sol a la de la luna sin salto
+    const fuerza=0.25+0.75*suave(0,0.16,Math.abs(alto));
+    return {h,alto,dia,tarde,noche,sol,luna,amanecer:h<12?tarde:0,sombra:unit(s[0],Math.max(alto>0?0.5:0.65,s[1]),s[2]),fuerza};
+  }
+
+  let fija=null;
+  if(typeof location!=="undefined"){const m=/[?&]hora=([\d.]+)/.exec(location.search||"");if(m)fija=+m[1];}
+  let t0=null;
+  const ahora=()=>{
+    if(fija!=null)return fija;
+    const t=performance.now()/1000;if(t0==null)t0=t;
+    return C.horaInicio+(t-t0)*24/(C.diaMinutos*60);
+  };
+
+  const col=a=>new THREE.Color(a[0],a[1],a[2]);
+  const tmp=new THREE.Color();
+  const NIEBLA_DIA=col(C.color.nieblaDia),NIEBLA_TARDE=col(C.color.nieblaTarde),
+    AMB_DIA=col(C.color.ambienteDia),AMB_TARDE=col(C.color.ambienteTarde),
+    CIELO_DIA=col(C.color.hemiCieloDia),SUELO_DIA=col(C.color.hemiSueloDia),
+    SOL_DIA=col(C.color.solDia),SOL_TARDE=col(C.color.solTarde),LUNA=col(C.color.luna);
+  let estado=en(fija!=null?fija:C.horaInicio),brilloAntes=-1;
+
+  // corre después de updLights y updZone: ellos dejan los valores de noche del barrio y aquí se mueven según la hora
+  function aplicar(ci){
+    const E=estado=en(ahora()),fuera=1-ci,d=E.dia*fuera,t=E.tarde*fuera,L=C.luz;
+    scene.fog.color.lerp(NIEBLA_DIA,0.9*d).lerp(NIEBLA_TARDE,0.75*t);
+    scene.background.copy(scene.fog.color);
+    const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+L.brumaAmanecer*E.amanecer*fuera;
+    scene.fog.density=dens;
+    if(typeof GFU!=="undefined")GFU.fogD.value=dens; // el vidrio lejano lleva su propia copia
+    ambL.color.lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);ambL.intensity+=(L.ambienteDia-0.95)*d;
+    hemiL.color.lerp(CIELO_DIA,d);hemiL.groundColor.lerp(SUELO_DIA,d);hemiL.intensity+=(L.cieloDia-0.5)*d;
+    tmp.copy(LUNA).lerp(SOL_DIA,E.dia).lerp(SOL_TARDE,E.alto>-0.04?E.tarde:0);sunL.color.copy(tmp);
+    sunL.intensity=lerp(sunL.intensity,L.solDia*fuera+0.1*ci,E.dia)*lerp(E.fuerza,1,ci);
+    // la sombra se mueve a saltos de 1°: moviéndola en cada cuadro, sus bordes hierven
+    const paso=Math.PI/180,az=Math.round(Math.atan2(E.sombra[2],E.sombra[0])/paso)*paso,el=Math.round(Math.asin(E.sombra[1])/paso)*paso;
+    LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);
+    // de día los faroles, sus haces y charcos de luz casi no se notan
+    if(typeof LP!=="undefined")for(const p of LP)if(!(p.src&&p.src.in))p.l.intensity*=1-0.65*d;
+    const brillo=Math.round((1-0.75*d)*50)/50;
+    if(brillo!==brilloAntes&&typeof MATB!=="undefined"){
+      brilloAntes=brillo;
+      for(const k in MATB){
+        if(k[0]!=="x"&&k[0]!=="c")continue;
+        const m=MATB[k];if(m.userData.opNoche==null)m.userData.opNoche=m.opacity;
+        m.opacity=m.userData.opNoche*brillo;
+      }
+    }
+  }
+  return {en,aplicar,get estado(){return estado;},ponerHora(h){fija=h;}};
+})();

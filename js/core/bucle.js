@@ -55,6 +55,7 @@ escenas=createSceneManager({
     updFX(dt);
     updLights(dt);
     updZone(dt);
+    CICLO.aplicar(luzInt);
     if(typeof skyDome!=="undefined")skyDome.update(dt);
     updArq(dt);
     updShadow(st.x,st.z);

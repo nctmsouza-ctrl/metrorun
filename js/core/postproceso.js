@@ -108,9 +108,10 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   const activeScene=(typeof escenas!=="undefined"&&escenas?.renderScene)||scene;
   const ci=typeof luzInt==="number"?luzInt:0;
   const isMetro=typeof escenas!=="undefined"&&!!escenas?.active?.indoor;
-  matBright.uniforms.thr.value=0.74+0.16*ci;
-  matFinal.uniforms.bloomStr.value=0.62-0.36*ci;
-  matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci);
+  const cd=isMetro?0:CICLO.estado.dia*(1-ci); // de día el cielo es claro: que no florezca entero
+  matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
+  matFinal.uniforms.bloomStr.value=(0.62-0.36*ci)*(1-0.3*cd);
+  matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci+0.06*cd);
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   if(q.bloom){
     matBright.uniforms.t.value=rtS.texture;pass(matBright,rtA1);

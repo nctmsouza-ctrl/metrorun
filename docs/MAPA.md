@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 36 KB, 456 líneas
+## js/config.js — 37 KB, 475 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -18,9 +18,9 @@ _armas y munición: los números están en CONFIG (js/config.js)_
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
 `SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:34` `lerp:37` `clamp:38` `rng:40` `simSemilla:53` `simRnd:54`
 
-## js/core/render.js — 5 KB, 99 líneas
+## js/core/render.js — 5 KB, 100 líneas
 _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
-`ajustarRes:21` `elegirRes:27` `setRes:28` `updShadow:47` `ENV_CITY:51`
+`ajustarRes:21` `elegirRes:27` `setRes:28` `LUZ_DIR:47` `updShadow:48` `ENV_CITY:52`
 
 ## js/mundo/texturas.js — 15 KB, 329 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
@@ -30,10 +30,14 @@ _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes latera
 _suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)_
 `WX0:5` `addBox:7` `gridAdd:14` `buildGrid:25` `qBoxesSurface:26` `qBoxes:40` `solid:44`
 
-## js/mundo/cielo.js — 9 KB, 212 líneas
-_Campo de estrellas circulares con proyección esférica limpia (sin bloques cuadrados)_
+## js/mundo/ciclo-dia.js — 4 KB, 72 líneas
+_Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
+`CICLO:5` `en:12` `NIEBLA_DIA:37` `aplicar:44`
 
-## js/core/postproceso.js — 8 KB, 134 líneas
+## js/mundo/cielo.js — 14 KB, 288 líneas
+_columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
+
+## js/core/postproceso.js — 9 KB, 135 líneas
 _FXAA 8 vecinos con suavizado subpíxel (mitiga el parpadeo de bordes en cubitos Vóxel HD) + grano suave al fina_
 `QUAL:65` `qCfg:71` `activeDetailRadius:72` `activeRainCount:73` `setQuality:74` `elegirCalidad:84` `mkRT:86` `resizePost:91` `pass:105` `renderPost:107`
 
@@ -333,6 +337,6 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:47` `copiar:81`
 
-## js/core/bucle.js — 5 KB, 123 líneas
+## js/core/bucle.js — 5 KB, 124 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`
+`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:77`

@@ -429,6 +429,25 @@ const CONFIG = {
   },
 
   /* ---- Mundo y gráficos ---- */
+  cielo: {
+    horaInicio: 18.6,   // hora a la que parte cada juego (0 a 24). En la dirección, ?hora=12 la deja fija
+    diaMinutos: 30,     // minutos reales que dura un día completo (30 = una hora del juego cada 75 s)
+    amanece: 6.5,
+    atardece: 19.75,
+    toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
+    luz: {
+      ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72
+      nieblaDia: 0.0058,       // de noche se usa mundo.densidadNiebla
+      brumaAmanecer: 0.003     // niebla de más al amanecer
+    },
+    color: { // rojo, verde, azul (0 a 1)
+      nieblaDia: [0.36, 0.39, 0.33], nieblaTarde: [0.33, 0.19, 0.13],
+      ambienteDia: [0.62, 0.64, 0.56], ambienteTarde: [0.52, 0.38, 0.40],
+      hemiCieloDia: [0.72, 0.76, 0.70], hemiSueloDia: [0.26, 0.23, 0.18],
+      solDia: [1.0, 0.91, 0.72], solTarde: [1.0, 0.52, 0.22], luna: [0.68, 0.78, 1.0]
+    }
+  },
+
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)
     modelosPiloto: true,
