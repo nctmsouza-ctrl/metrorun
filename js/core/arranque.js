@@ -15,7 +15,8 @@ if(typeof THREE==="undefined"){
 const P_DEF=Object.assign({},CONFIG.movimiento);
 const SLIDERS=[["runSpeed","Velocidad al correr (trote)",3,12,0.5],["sprintSpeed","Velocidad de sprint (Shift)",
 6,18,0.5],["staDrain","Gasto de stamina al sprintar",4,50,1],["staRegen","Recuperación de stamina",
-5,60,1],["accel","Aceleración en suelo",8,120,2],["friction","Frenado en suelo",8,120,2],["turnSlow",
+5,60,1],["accel","Aceleración en suelo",8,120,2],["friction","Frenado en suelo",8,120,2],["accelSprint",
+"Empuje del sprint",3,60,1],["frenoSprint","Frenado desde el sprint",8,60,1],["turnSlow",
 "Giro a baja velocidad",4,20,0.5],["turnFast","Giro a máxima velocidad",0.8,10,0.2],["turnLoss",
 "Pérdida de velocidad al girar",0,1,0.05],["sprint","Bono de sprint (momentum)",0,0.6,0.02],
 ["skidMin","Velocidad mín. para derrapar",4,14,0.5],["skidDecel","Fuerza del derrape",10,70,

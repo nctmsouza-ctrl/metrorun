@@ -125,7 +125,9 @@ function physics(dt,inp,j=players[0]){
     if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0x8f7ad8,1,1);
   }
   else if(s.onGround){
-    const top=(s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,tgt=wm*top;
+    const top=(s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
+    // del trote al tope se llega de a poco: mucho empuje al arrancar y cada vez menos. Bajo el trote, la aceleración de siempre
+    const bajoTope=s.sprinting&&sp<top,tope=bajoTope?Math.min(top,Math.max(trote,sp)+P.accelSprint*lerp(1,0.25,clamp((sp-trote)/Math.max(0.1,top-trote),0,1))*dt):top,tgt=Math.min(meta,tope);
     let hd=Math.atan2(-wx,-wz),h=Math.atan2(-s.vx,-s.vz),dA=hd-h;while(dA>Math.PI)dA-=6.283;while(dA<-Math.PI)dA+=6.283;
     s.skidT-=dt;s.cutA=0;s.plantT=(s.plantT||0)-dt;s.cutCool=(s.cutCool||0)-dt;
     if(!FP&&wm>0.3&&sp>4.5&&Math.abs(dA)>0.85&&Math.abs(dA)<=2.1&&s.cutCool<=0&&s.skidT<=0){
@@ -154,8 +156,8 @@ function physics(dt,inp,j=players[0]){
       if(nv<1.5)s.skidT=0;
     }
     else if(FP||sp<2.2||wm<0.05){
-      const rate=wm>0.05?P.accel*(FP?1.5:0.85+0.4*clamp(sp/2.2,0,1)):P.friction*(FP?1:0.72);
-      const t=toward(s.vx,s.vz,wx*top,wz*top,rate*dt);
+      const rate=wm>0.05?P.accel*(FP?1.5:0.85+0.4*clamp(sp/2.2,0,1)):(sp>trote?P.frenoSprint:P.friction*(FP?1:0.72));
+      const t=toward(s.vx,s.vz,wx*tope,wz*tope,rate*dt);
       s.vx=t[0];
       s.vz=t[1];
       if(FP){
@@ -170,7 +172,7 @@ function physics(dt,inp,j=players[0]){
       const dt2=clamp(dA,-tr*dt,tr*dt);let nh=h+dt2;
       let ns=sp*(1-P.turnLoss*Math.abs(dt2)*(0.6+0.4*clamp(sp/P.sprintSpeed,0,1.5)));
       ns=ns<tgt?Math.min(tgt,ns+P.accel*lerp(0.6,1,clamp(sp/6.5,0,1))*((s.plantT<=0&&s.plantT>-0.2)?1.6:1)*dt):Math.max(tgt,
-      ns-(sp>top*1.02?20:P.friction)*dt);
+      ns-(sp>trote?P.frenoSprint:P.friction)*dt);
       s.vx=-Math.sin(nh)*ns;s.vz=-Math.cos(nh)*ns;
       if(s.sprinting&&Math.abs(dA)<0.35&&sp>trote)s.mom=Math.min(1,s.mom+dt/1.6);
       else s.mom=Math.max(0,s.mom-dt*(0.2+Math.abs(dt2)/Math.max(dt,0.001)*0.35));

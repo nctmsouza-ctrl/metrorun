@@ -16,6 +16,18 @@ const camina = evaluar(`(() => { const s = players[0].st, x = s.x, z = s.z; let 
   return { metros: +Math.hypot(s.x - x, s.z - z).toFixed(1), y: +s.y.toFixed(2), aire, finito: [s.x, s.y, s.z].every(Number.isFinite) }; })()`);
 prueba('camina', camina.finito && camina.metros > 10 && camina.y >= 0 && camina.y < 1 && camina.aire < 30, camina);
 
+// arranque con peso: al trote en menos de 0,4 s, del trote al sprint en cerca de 1 s, y de sprint a quieto en cerca de medio segundo; en tercera y en primera persona
+for (const fp of [false, true]) {
+  const a = evaluar(`(() => { const j = players[0], s = j.st, fp0 = j.fp; Object.defineProperty(j, 'fp', { value: ${fp}, configurable: true, writable: true });
+    Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, onGround: true, sta: 100, exh: false, mom: 0, sprinting: false, face: 0 }); j.cam.yaw = 0; s.peso = 0;
+    const v = () => Math.hypot(s.vx, s.vz), r = {}; let f = 0; const paso = i => { s.x = -716; s.z = 20; physics(1 / 60, i); f++; };
+    while (v() < P.runSpeed * 0.99 && f < 200) paso({ ix: 0, iz: 1, sprintHeld: true }); r.trote = f / 60; f = 0;
+    while (v() < P.sprintSpeed && f < 300) paso({ ix: 0, iz: 1, sprintHeld: true }); r.sprint = f / 60; f = 0;
+    while (v() > 0.1 && f < 200) paso({ ix: 0, iz: 0 }); r.freno = f / 60; Object.defineProperty(j, 'fp', { value: fp0, configurable: true, writable: true });
+    for (const k in r) r[k] = +r[k].toFixed(2); return r; })()`);
+  prueba('impulso' + (fp ? '1P' : '3P'), a.trote < 0.4 && a.sprint > 0.7 && a.sprint < 1.3 && a.freno > 0.3 && a.freno < 0.6, a);
+}
+
 // una pared lo detiene
 const pared = evaluar(`(() => { const s = players[0].st, m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 3 && b.z1 - b.z0 > 3
     && !qBoxes(b.x0 - 4, b.x0 - 0.1, (b.z0 + b.z1) / 2 - 1, (b.z0 + b.z1) / 2 + 1).some(k => k !== b && k.x0 < b.x0 - 0.05 && k.y1 > 0.05));

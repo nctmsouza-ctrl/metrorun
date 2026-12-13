@@ -25,6 +25,8 @@ const CONFIG = {
     staRegen: 22,      // stamina que se recupera por segundo
     accel: 26,         // aceleración en el suelo
     friction: 34,      // frenado en el suelo
+    accelSprint: 6.5,  // con Shift, empuje al pasar del trote (m/s²): baja a un cuarto al acercarse al tope. Más alto: llega antes
+    frenoSprint: 20,   // frenado mientras va más rápido que el trote (m/s²)
     turnSlow: 11,      // giro a baja velocidad
     turnFast: 2.6,     // giro a máxima velocidad
     turnLoss: 0.45,    // velocidad que se pierde al girar (0 a 1)
