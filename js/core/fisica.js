@@ -45,9 +45,13 @@ function physics(dt,inp,j=players[0]){
     sfx("slide");
   }
   if(s.sliding&&(!inp.slideHeld||!s.onGround||Math.hypot(s.vx,s.vz)<2.5||s.slideT<=0))s.sliding=false;
-  s.sigilo=!!inp.sigilo&&s.onGround&&!s.sliding&&s.dashT<=0&&s.flipT<=0; // agachado, manda sobre el sprint
+  // caminar y agachado mandan sobre el sprint. Agachado el cuerpo es más bajo, y no se para mientras algo encima lo impida
+  const SG=CONFIG.sigilo,libre=!s.sliding&&s.dashT<=0&&s.flipT<=0;
+  const techo=s.sigilo&&!inp.sigilo&&qBoxes(s.x-R,s.x+R,s.z-R,s.z+R).some(b=>overlaps(b,s.x,s.y,s.z)&&!overlaps(b,s.x,s.y,s.z,SG.alto));
+  s.sigilo=libre&&(!!inp.sigilo||techo);s.camina=libre&&!s.sigilo&&!!inp.camina;
+  const alto=s.sigilo?SG.alto:H,lento=s.sigilo?SG.vel:s.camina?SG.camina.vel:0;
   // stamina y sprint continuo (mantener Shift)
-  const spr=inp.sprintHeld&&!s.sigilo&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
+  const spr=inp.sprintHeld&&!lento&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
   if(spr){s.sta-=P.staDrain*carga.sta*dt;
   s.staDelay=0.6;
   }else{
@@ -57,7 +61,7 @@ function physics(dt,inp,j=players[0]){
   if(s.sta<=0){s.sta=0;s.exh=true;}if(s.exh&&s.sta>=25)s.exh=false;
   const dashing=s.dashT>0;
   let didJump=false;
-  if(s.buffer>0&&!dashing){
+  if(s.buffer>0&&!dashing&&!techo){
     if(s.onGround||s.coyote>0){const K=jumpKind(s,wx,wz,wm,sp0);s.jt=K.t;s.jside=K.side;s.jlock=K.t>=3;s.vy=jumpVelocity;
       if(K.t===1){s.vy*=0.92;const k2=Math.min(1.06,P.sprintSpeed*carga.vel*1.15/Math.max(sp0,1));s.vx*=k2;s.vz*=k2;}
       else if(K.t>=2){
@@ -126,7 +130,7 @@ function physics(dt,inp,j=players[0]){
     if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0x8f7ad8,1,1);
   }
   else if(s.onGround){
-    const top=(s.sigilo?CONFIG.sigilo.vel:s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
+    const top=(lento?lento:s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
     // del trote al tope se llega de a poco: mucho empuje al arrancar y cada vez menos. Bajo el trote, la aceleración de siempre
     const bajoTope=s.sprinting&&sp<top,tope=bajoTope?Math.min(top,Math.max(trote,sp)+P.accelSprint*lerp(1,0.25,clamp((sp-trote)/Math.max(0.1,top-trote),0,1))*dt):top,tgt=Math.min(meta,tope);
     let hd=Math.atan2(-wx,-wz),h=Math.atan2(-s.vx,-s.vz),dA=hd-h;while(dA>Math.PI)dA-=6.283;while(dA<-Math.PI)dA+=6.283;
@@ -179,7 +183,7 @@ function physics(dt,inp,j=players[0]){
       else s.mom=Math.max(0,s.mom-dt*(0.2+Math.abs(dt2)/Math.max(dt,0.001)*0.35));
       }
   }
-  else{if(sp<=trote*1.02){const t=toward(s.vx,s.vz,wx*trote,wz*trote,P.airAccel*dt);s.vx=t[0];s.vz=t[1];}
+  else{if(sp<=trote*1.02){const va=lento?lento*carga.vel:trote,t=toward(s.vx,s.vz,wx*va,wz*va,P.airAccel*dt);s.vx=t[0];s.vz=t[1];}
     else{
       const nx=s.vx+wx*P.airAccel*0.6*dt,nz=s.vz+wz*P.airAccel*0.6*dt;
       const nl=Math.hypot(nx,nz)||1,keep=Math.max(trote,sp-2.5*dt);
@@ -203,12 +207,12 @@ function physics(dt,inp,j=players[0]){
   const NB=qBoxes(s.x-pad,s.x+pad,s.z-pad,s.z+pad).slice();
   const sub=Math.max(1,Math.min(8,Math.ceil(maxD/0.16)));
   const dtSub=dt/sub;
-  const canStand=(px,py,pz)=>{for(const o of NB)if(overlaps(o,px,py,pz))return false;return true;};
+  const canStand=(px,py,pz)=>{for(const o of NB)if(overlaps(o,px,py,pz,alto))return false;return true;};
   // desatasco suave si una geometría recién cargada o una esquina deja al jugador solapado
   for(let pass=0;pass<2;pass++){
     let fixed=false;
     for(const b of NB){
-      if(!overlaps(b,s.x,s.y,s.z))continue;
+      if(!overlaps(b,s.x,s.y,s.z,alto))continue;
       if(b.y1-s.y<=STEP&&b.y1-s.y>EPS&&canStand(s.x,b.y1,s.z)){s.y=b.y1;fixed=true;continue;}
       const dx0=(s.x+R)-b.x0,dx1=b.x1-(s.x-R),dz0=(s.z+R)-b.z0,dz1=b.z1-(s.z-R);
       const m=Math.min(dx0,dx1,dz0,dz1);
@@ -228,14 +232,14 @@ function physics(dt,inp,j=players[0]){
     const other=axis==="x"?"z":"x";
     s[axis]+=delta;
     for(const b of NB){
-      if(!overlaps(b,s.x,s.y,s.z))continue;
+      if(!overlaps(b,s.x,s.y,s.z,alto))continue;
       if(s.onGround&&b.y1-s.y<=STEP&&b.y1-s.y>EPS&&canStand(s.x,b.y1,s.z)){s.y=b.y1;continue;}
       // deslizamiento suave alrededor de marcos de puerta y esquinas angostas
       if(s.onGround&&b.y1>s.y+STEP){
         let nudged=false;
         for(const n of NUDGES){
           const tx=axis==="x"?s.x:s.x+n,tz=axis==="z"?s.z:s.z+n;
-          if(!overlaps(b,tx,s.y,tz)&&canStand(tx,s.y,tz)){
+          if(!overlaps(b,tx,s.y,tz,alto)&&canStand(tx,s.y,tz)){
             const step=Math.sign(n)*Math.min(Math.abs(n),Math.max(Math.abs(delta)*1.25,0.035));
             if(Math.abs(step)>=Math.abs(n)-1e-4){
               s[other]+=n;
@@ -272,9 +276,9 @@ function physics(dt,inp,j=players[0]){
     s.y+=stepY;
     let gSub=false;
     for(const b of NB){
-      if(!overlaps(b,s.x,s.y,s.z))continue;
+      if(!overlaps(b,s.x,s.y,s.z,alto))continue;
       if(stepY<=0&&prevY>=b.y1-yTol){s.y=b.y1;s.vy=0;gSub=true;}
-      else if(stepY>0&&prevY+H<=b.y0+yTol){s.y=b.y0-H;s.vy=0;s.rising=false;}
+      else if(stepY>0&&prevY+alto<=b.y0+yTol){s.y=b.y0-alto;s.vy=0;s.rising=false;}
       else{
         const dx0=(s.x+R)-b.x0,dx1=b.x1-(s.x-R),dz0=(s.z+R)-b.z0,dz1=b.z1-(s.z-R);
         const m=Math.min(dx0,dx1,dz0,dz1);

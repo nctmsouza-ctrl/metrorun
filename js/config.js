@@ -64,19 +64,29 @@ const CONFIG = {
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
   },
 
-  /* ---- Sigilo: andar agachado (mantener la tecla; en el mando, mantener B a paso lento) ---- */
+  /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
   sigilo: {
     tecla: "KeyZ",         // no usar Control: Ctrl+W cierra la pestaña del navegador
-    vel: 2.2,              // m/s
-    cadencia: 3.0,         // pasos por segundo a esa velocidad
-    cadera: 0.62,          // m: altura de la cadera (de pie son 0,79)
-    tronco: 0.5,           // rad: cuánto se echa adelante el tronco
-    levanta: 0.08,         // m: cuánto sube el pie en cada paso
-    sonido: 0.2,           // volumen de la pisada (1: como al caminar)
-    altura: 0.7,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
-    tiro: 1.0,             // m: altura desde donde sale el disparo (de pie, 1,38)
-    ojos: 1.08,            // m: altura de la vista en primera persona (de pie, 1,48)
-    camara: 0.22           // m que baja la cámara en tercera persona
+    camina: {              // 1.er toque: erguido y lento
+      vel: 2.5,            // m/s. Sobre 2,6 las piernas ya no alcanzan a caminar: tendrían que trotar
+      cadencia: 3.4,       // pasos por segundo a esa velocidad
+      cadera: 0.742,       // m: altura de la cadera (de pie son 0,79)
+      levanta: 0.035,      // m: cuánto sube el pie en cada paso
+      brazos: 0.36,        // rad: cuánto bracean
+      sonido: 0.45         // volumen de la pisada (1: como al trotar)
+    },
+    vel: 1.8,              // m/s agachado (2.º toque); lo que sigue es todo del agachado
+    cadencia: 3.2,         // pasos por segundo a esa velocidad
+    cadera: 0.47,          // m: altura de la cadera quieto
+    caderaAnda: 0.525,     // m: lo mismo al moverse (más baja, la rodilla de atrás arrastra por el suelo)
+    tronco: 0.62,          // rad: cuánto se echa adelante el tronco
+    levanta: 0.06,         // m: cuánto sube el pie en cada paso
+    sonido: 0.2,           // volumen de la pisada
+    alto: 1.2,             // m: lo que ocupa el cuerpo agachado (de pie, 1,56): pasa bajo cosas, y no se para si no cabe
+    altura: 0.6,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
+    tiro: 0.85,            // m: altura desde donde sale el disparo (de pie, 1,38)
+    ojos: 0.95,            // m: altura de la vista en primera persona (de pie, 1,48)
+    camara: 0.34           // m que baja la cámara en tercera persona
   },
 
   /* ---- Jugador y progreso ---- */
@@ -494,13 +504,7 @@ const CONFIG = {
     vida: 5000, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 2, tanque: 2.5, rota: 1.5, fuego: 0.5, cuerpo: 1 }, // mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, adelanta: 0.75, pausa: [0.25, 0.75],
-    embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3 },
-    martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 },
-    piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 },
-    escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 },
-    muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 },
-    nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 },
-    pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
+    embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3 }, martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 }, piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 }, escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 }, muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 }, nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 }, pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
 
   linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
 

@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 46 KB, 597 líneas
+## js/config.js — 47 KB, 601 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -205,9 +205,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:57`
 
-## js/juego/personajes-agarre.js — 29 KB, 346 líneas
+## js/juego/personajes-agarre.js — 30 KB, 347 líneas
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:241` `agarreFP:254` `agarreMide:292` `dedosPrepara:316` `_dedos:340`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:242` `agarreFP:255` `agarreMide:293` `dedosPrepara:317` `_dedos:341`
 
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
@@ -225,13 +225,13 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 37 KB, 617 líneas
+## js/juego/personajes-anim.js — 37 KB, 622 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:402` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `pieReposo:573` `footIK:596`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:402` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `pieReposo:573` `footIK:598`
 
-## js/juego/personajes-sigilo.js — 3 KB, 35 líneas
-_Una pierna. f: fase desde que pisa. En el apoyo la punta queda quieta en el suelo; en el aire avanza baja y se_
-`SIG_:5` `piernaSigilo:8` `poseSigilo:18`
+## js/juego/personajes-sigilo.js — 4 KB, 45 líneas
+_fase por segundo. K.sigK elige la medida de cada paso_
+`SIG_:6` `piernaSigilo:12` `poseSigilo:23`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -259,8 +259,8 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `PROBADOR:7` `saveProg:20` `progNuevo:22` `progVolver:23` `partidaNueva:25` `CJ_:33` `crearJugador:64` `addPlayer:69` `removePlayer:75` `distJugadores:78` `overlaps:79` `toward:80` `respawnAt:85` `respawn:101`
 
-## js/core/entrada.js — 6 KB, 97 líneas
-`GAMEKEYS:6` `doUse:58` `readInput:61`
+## js/core/entrada.js — 6 KB, 102 líneas
+`GAMEKEYS:6` `doUse:59` `readInput:62`
 
 ## js/juego/avisos.js — 2 KB, 56 líneas
 _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
@@ -310,9 +310,9 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:106` `avzGuiar:122` `avanzadaPaso:134` `avzLlama:170` `avzJefe:171` `avanzadaCalmar:177` `avanzadaEncender:186` `avanzadaSegura:193`
 
-## js/juego/jefe-ariete.js — 19 KB, 339 líneas
+## js/juego/jefe-ariete.js — 19 KB, 341 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:8` `ARI_ACC:9` `arieteModelo:16` `arietePrepara:22` `arieteLlega:26` `arietePoner:40` `arieteApunta:45` `arieteParte:58` `ARI_SON:70` `arieteGolpe:72` `ariTopa:156` `ariPaso:164` `ariBarre:171` `ariEncara:177` `ariCamina:182` `arieteNube:199` `arieteAire:201` `ariElige:203` `ariEmpieza:216` `ariLanza:227` `ariLlama:235` `ariArrolla:244` `arietePiensa:253` `arieteVer:322` `arieteRecibe:332`
+`ARI:8` `ARI_ACC:9` `arieteModelo:16` `arietePrepara:22` `arieteLlega:26` `arietePoner:40` `arieteApunta:45` `arieteParte:58` `ARI_SON:70` `arieteGolpe:72` `ariTopa:156` `ariPaso:164` `ariBarre:171` `ariEncara:177` `ariCamina:182` `arieteNube:201` `arieteAire:203` `ariElige:205` `ariEmpieza:218` `ariLanza:229` `ariLlama:237` `ariArrolla:246` `arietePiensa:255` `arieteVer:324` `arieteRecibe:334`
 
 ## js/juego/estanque.js — 6 KB, 118 líneas
 _fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
@@ -322,9 +322,9 @@ _fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/core/fisica.js — 13 KB, 322 líneas
+## js/core/fisica.js — 14 KB, 326 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:225`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:229`
 
 ## js/core/red-comun.js — 6 KB, 92 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
@@ -334,9 +334,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:96` `redVer:107` `ZR_PASO:127` `redGolpe:129` `redRuido:137` `redTiro:139` `redAdjuntar:141` `redVida:151` `redEnemigosEstado:161` `redQuitar:210` `redAtaque:212` `updZombisRed:227`
 
-## js/core/camara.js — 28 KB, 428 líneas
+## js/core/camara.js — 28 KB, 429 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:73` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:267` `mkSmoke:268` `STM:278` `mkSteam:279` `SPL:289` `mkSplash:290` `MST:304` `mkMist:305` `updFX:319` `updAmbient:364`
+`dogPose:5` `animarCuerpo:36` `animate:74` `updFpArma:124` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:169` `carreraCamara:170` `updCamera:184` `updUse:249` `SMK:268` `mkSmoke:269` `STM:279` `mkSteam:280` `SPL:290` `mkSplash:291` `MST:305` `mkMist:306` `updFX:320` `updAmbient:365`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

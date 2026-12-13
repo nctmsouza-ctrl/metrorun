@@ -39,7 +39,7 @@ const dmgMul=()=>1+CJ_.danoPorNivel*(prog.lvl-1);
 /* ================= Estado del jugador ================= */
 const R=0.26,H=1.56,STEP=0.45,EPS=1e-4;
 const nuevoEstado=()=>({x:CJ_.inicio.x,y:CJ_.inicio.y,z:CJ_.inicio.z,vx:0,vz:0,vy:0,onGround:false,coyote:0,
-buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,sigilo:false,slideT:0,wallT:0,wallNx:0,wallNz:0,
+buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,camina:false,sigilo:false,slideT:0,wallT:0,wallNx:0,wallNz:0,
 wallTouch:false,rising:false,trepa:null,face:0,sq:1,sqv:0,shake:0,phase:0,bank:0,lean:0,aimT:0,flipT:0,
 lead:1,jt:0,jside:0,jlock:false,flipDur:0.55,flipAxis:0,flipDir:1,sta:100,exh:false,staDelay:0,
 sprinting:false,mom:0,skidT:0,skidDir:0,turnV:0,acc:0,pface:0,phv:0,
@@ -76,7 +76,7 @@ function removePlayer(j){const i=players.indexOf(j);if(i>0)players.splice(i,1);r
 const armaduraDe=j=>j.local?((typeof backpack!=="undefined"&&backpack?.armor)||0):(j.armadura||0);
 // distancia horizontal al jugador más cercano
 function distJugadores(x,z){let d=Infinity;for(const j of players)d=Math.min(d,Math.hypot(x-j.st.x,z-j.st.z));return d;}
-function overlaps(b,px,py,pz){return px+R>b.x0&&px-R<b.x1&&pz+R>b.z0&&pz-R<b.z1&&py+H>b.y0+EPS&&py<b.y1-EPS;}
+function overlaps(b,px,py,pz,h=H){return px+R>b.x0&&px-R<b.x1&&pz+R>b.z0&&pz-R<b.z1&&py+h>b.y0+EPS&&py<b.y1-EPS;}
 function toward(vx,vz,tx,tz,step){
   const dx=tx-vx,dz=tz-vz,l=Math.hypot(dx,dz);
   if(l<=step)return[tx,tz];
