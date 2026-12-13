@@ -467,8 +467,8 @@ function brazosArma(s,hv,K){
     TJ.shLX=lerp(0.62,TJ.shLX,corre);TJ.elL=lerp(1.05,TJ.elL,corre);TJ.shLZ=lerp(0.5,TJ.shLZ,corre);
   }
 }
-// corriendo el cañón va en alto, cruzado delante del pecho, para que la izquierda pase braceando por fuera sin tocarlo
-Object.assign(AGARRE.PORTE.largo.cor,{p:[0.08,-0.05,-0.22],r:[0.65,0.55,0]});Object.assign(AGARRE.PORTE.corto.cor,{p:[0.08,-0.05,-0.22],r:[0.65,0.55,0]});
+// corriendo el arma va al pecho con el cañón arriba y a la izquierda, para que la izquierda pase braceando por fuera sin tocarlo
+Object.assign(AGARRE.PORTE.largo.cor,{p:[0.1,0.03,-0.24],r:[1.2,0.8,0]});Object.assign(AGARRE.PORTE.corto.cor,{p:[0.1,0.03,-0.24],r:[1.2,0.8,0]});
 const _izq=[new THREE.Quaternion(),new THREE.Quaternion(),new THREE.Quaternion()];
 const _ejeZ=new THREE.Vector3(0,0,1);
 const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler();
