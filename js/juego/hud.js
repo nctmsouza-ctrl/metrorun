@@ -32,6 +32,7 @@ function elegirVocacion(id){
   $("pwrap").dataset.role=ROL_RETRATO[id];
 }
 $("pwrap").dataset.role=ROL_RETRATO[prog.voc];
+trajePone(CUERPO,trajeMio()); // con la partida ya leída (estado.js): el traje se va cargando desde el principio
 const mmc=$("mm").getContext("2d");let mmT=0;
 // índice espacial de mmShapes (celdas de 32 m); se rehace solo si se agregaron formas
 const MMG=new Map(),MMQ=[];let mmN=0,mmStamp=0;

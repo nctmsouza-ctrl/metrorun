@@ -253,6 +253,7 @@ const fpBrazos={K:null,voc:""};
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
 function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr);
+  if(!tr&&CUERPO.trajeQ){if(F.K)F.K.player.visible=false;return true;} // el traje viene cargando: sin brazos hasta que llegue
   if(F.voc!==clave){
     if(F.K)camera.remove(F.K.player);
     F.voc=clave;F.K=null;

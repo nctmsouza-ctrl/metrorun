@@ -3,7 +3,7 @@
 "use strict";
 /* ================= Progreso (se guarda) ================= */
 // voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Vínculo, desde el nivel 8)
-const prog={lvl:1,xp:0,prof:null,kills:0,voc:PR.vocLocal(),traje:null}; // traje: el elegido (0 a 4, js/juego/trajes.js); null: siempre el último ganado
+const prog={lvl:1,xp:0,prof:null,kills:0,voc:PR.vocLocal(),traje:null}; // traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado
 const PROBADOR={on:false,n:0}; // js/juego/probador.js: mientras está encendido no se guarda nada
 try{
   const s=JSON.parse(localStorage.getItem("cv_prog")||"null");
@@ -11,7 +11,7 @@ try{
     prog.lvl=Math.min(CONFIG.jugador.nivelMax,s.lvl|0);
     prog.xp=s.xp|0;
     prog.kills=s.kills|0;
-    if(Number.isInteger(s.traje)&&s.traje>=0&&s.traje<=4)prog.traje=s.traje;
+    if(Number.isInteger(s.traje)&&s.traje>=1&&s.traje<=4)prog.traje=s.traje;
   }
 }catch(e){}
 prog.prof=prog.voc==="veterinario"?"vet":null;

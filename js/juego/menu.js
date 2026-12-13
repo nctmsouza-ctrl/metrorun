@@ -31,9 +31,9 @@
     if(base.ramas)for(const r of base.ramas)opcion(r,"rama",R).checked=r.id===v.id;
     vistaPrevia.elegir(v.id);
     // trajes ganados: se elige cuál llevar; el último ganado se pone solo
-    const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.hidden=!hay;G.replaceChildren();
-    for(let n=0;hay&&n<=hay;n++){const l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
-      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeMio();s.textContent=n?trajeNombre(v.id,n):"De siempre";l.append(r,s);G.append(l);}
+    const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.hidden=hay<2;G.replaceChildren();
+    for(let n=1;hay>1&&n<=hay;n++){const l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
+      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeMio();s.textContent=trajeNombre(v.id,n);l.append(r,s);G.append(l);}
   }
   form.addEventListener("change",e=>{
     if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;saveProg();trajePone(CUERPO,n);trajePone(vistaPrevia.K,n);return;}

@@ -23,7 +23,7 @@ function otroLetrero(j){
 }
 function redOtrosLista(lista){
   for(const j of lista){
-    if(otros.has(j.id)){const K=otros.get(j.id).K;if(j.arma)vestirArma(K,j.arma);if((j.traje||0)!==K.trajeQ)trajePone(K,j.traje);}
+    if(otros.has(j.id)){const K=otros.get(j.id).K;if(j.arma)vestirArma(K,j.arma);if((j.traje||1)!==K.trajeQ)trajePone(K,j.traje);}
     if(j.id===red.id||otros.has(j.id))continue;
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     if(j.arma)vestirArma(K,j.arma);

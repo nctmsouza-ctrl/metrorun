@@ -1,62 +1,125 @@
-/* Metrorunners · js/juego/trajes-fisica.js — lo que cuelga de los trajes: capas, cintas, cadenas, lazos, mangueras, faldones.
-   Cada cosa es una cadena corta de huesos que se mueve como péndulo (Verlet): conserva algo de su velocidad, cae, la empuja el viento, vuelve de a
-   poco a su forma, no se dobla más que su tope y no atraviesa el cuerpo (cápsulas). Los números de cada una vienen con el traje
-   (tools/blender/trajes/piezas.py, cuelga). Solo dibujo: no toca reglas ni red, y por eso no usa el azar de las reglas.
+/* Metrorunners · js/juego/trajes-fisica.js — lo que cuelga de los trajes: capas, abrigos, ponchos, cintas, pañuelos, delantales, cadenas, mangueras.
+   Cada cosa es una cadena corta de huesos que se mueve como péndulo (Verlet): pesa, el aire la arrastra (el viento y el propio correr son lo mismo: aire que
+   pasa), frena sola, vuelve de a poco a su forma, no se dobla más que su tope y no atraviesa el cuerpo (cápsulas).
+   Una tela ancha son varias cadenas hermanas (capaa, capab, capac): se mantienen a su distancia, así el paño no se abre ni se estira.
+   El tipo de tela sale del nombre de la cadena (CONFIG.trajes.telas; convención en ESTANDAR.md); lo que no es tela usa los números que trae el modelo.
+   La onda fina del ruedo va en la tarjeta gráfica (trajeOnda). Solo dibujo: no toca reglas ni red, y por eso no usa el azar de las reglas.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const _tv=new THREE.Vector3(),_tu=new THREE.Vector3(),_tw=new THREE.Vector3(),_tq=new THREE.Quaternion(),_tq2=new THREE.Quaternion(),_te=new THREE.Vector3();
-/* cápsulas del cuerpo: [hueso a, punto, hueso b, punto, radio] con los puntos respecto de cada hueso (m) */
-const TRAJE_CAPS=[["hips",[0,-0.02,0],"chest",[0,0.14,0],0.165],["chest",[0,0.2,0],"head",[0,0.16,0],0.1],["thL",[0,0,0],"knL",[0,0,0],0.095],["thR",[0,0,0],"knR",[0,0,0],0.095],["knL",[0,0,0],"anL",[0,0,0],0.075],["knR",[0,0,0],"anR",[0,0,0],0.075]];
-function trajeCadenas(cad){
-  return {t:0,acc:0,listo:false,caps:TRAJE_CAPS.map(()=>new Float64Array(7)),L:cad.map(c=>{const X=c.q.x,n=X.length;
-    return {...c,n,r:X.map(x=>new THREE.Vector3(x[0]-c.po[0],x[1]-c.po[1],x[2]-c.po[2])),fr:c.fo?new THREE.Vector3(X[n-1][0]-c.fo[0],X[n-1][1]-c.fo[1],X[n-1][2]-c.fo[2]):null,
-      d:X.slice(1).map((x,i)=>new THREE.Vector3(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),P:new Float64Array(n*3),A:new Float64Array(n*3),R:new Float64Array(n*3)};})};
+/* cápsulas del cuerpo: [hueso a, punto, hueso b, punto, radio] con los puntos respecto de cada hueso (m). Las dos últimas (brazos) solo las siente el poncho */
+const TRAJE_CAPS=[["hips",[0,-0.02,0],"chest",[0,0.14,0],0.165],["chest",[0,0.2,0],"head",[0,0.16,0],0.1],["thL",[0,0,0],"knL",[0,0,0],0.095],["thR",[0,0,0],"knR",[0,0,0],0.095],["knL",[0,0,0],"anL",[0,0,0],0.075],["knR",[0,0,0],"anR",[0,0,0],0.075],
+  ["shL",[0,0,0],"elL",[0,0,0],0.065],["shR",[0,0,0],"elR",[0,0,0],0.065]],CAPS_CUERPO=6;
+const TELA_ALIAS={ci:"cinta",cola:"cinta",del:"delantal"}; // nombres que ya ponen ribbon(), tails() y frontcloth() (tools/blender/trajes/piezas.py)
+// nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de un abrigo
+function telaDe(nombre){
+  let p="";for(const k of [...Object.keys(CONFIG.trajes.telas),...Object.keys(TELA_ALIAS)])if(nombre.startsWith(k)&&k.length>p.length)p=k;
+  if(!p)return {t:null};
+  const m=/^(\d*)([a-z])$/.exec(nombre.slice(p.length));return {t:TELA_ALIAS[p]||p,grupo:m?p+m[1]:null,letra:m?m[2].charCodeAt(0):0};
+}
+const _telaNombre=q=>q.h[0].replace(/0$/,"");
+// distancia del punto p a la cápsula c=[ax,ay,az,bx,by,bz]; deja el vector en _tv
+function _capDist(px,py,pz,c){
+  const ax=c[3]-c[0],ay=c[4]-c[1],az=c[5]-c[2],t=clamp(((px-c[0])*ax+(py-c[1])*ay+(pz-c[2])*az)/(ax*ax+ay*ay+az*az+1e-9),0,1);
+  return _tv.set(px-c[0]-ax*t,py-c[1]-ay*t,pz-c[2]-az*t).length();
+}
+function trajeCadenas(cad,ori){
+  // el cuerpo en reposo: la tela modelada más cerca que la cápsula no se empuja hacia afuera, solo no puede entrar más de lo que ya estaba
+  const reposo=TRAJE_CAPS.map(([a,pa,b,pb])=>{const A=ori(a),B=ori(b);return [A[0]+pa[0],A[1]+pa[1],A[2]+pa[2],B[0]+pb[0],B[1]+pb[1],B[2]+pb[2]];});
+  const L=cad.map(c=>{const X=c.q.x,n=X.length,q=c.q,T=telaDe(_telaNombre(q)),d=T.t&&CONFIG.trajes.telas[T.t];
+    return {...c,n,T,k:d||{aire:(1-q.a)*60,roce:0.01,forma:q.r,tope:q.t},g:d?1:q.g,v:d||q.v?1:0,fase:(q.x[0][0]+q.x[0][2])*9,
+      r:X.map(x=>new THREE.Vector3(x[0]-c.po[0],x[1]-c.po[1],x[2]-c.po[2])),fr:c.fo?new THREE.Vector3(X[n-1][0]-c.fo[0],X[n-1][1]-c.fo[1],X[n-1][2]-c.fo[2]):null,
+      rad:X.map(x=>TRAJE_CAPS.map((C,i)=>i>=CAPS_CUERPO&&T.t!=="poncho"?0:Math.min(C[4],Math.max(0.03,_capDist(x[0],x[1],x[2],reposo[i])-0.004)))),
+      d:X.slice(1).map((x,i)=>new THREE.Vector3(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),l:X.slice(1).map((x,i)=>Math.hypot(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),
+      N:T.t?X.map(x=>T.t==="capa"?new THREE.Vector3(0,0,1):new THREE.Vector3(x[0],0,x[2]+1e-4).normalize()):null,nw:new THREE.Vector3(),pq:new THREE.Quaternion(),
+      P:new Float64Array(n*3),A:new Float64Array(n*3),R:new Float64Array(n*3)};});
+  // hermanas: vecinas por letra, y la última con la primera si el paño da la vuelta
+  const G={},par=[],X=(c,i)=>c.q.x[Math.min(i,c.n-1)],lejos=(a,b,i)=>Math.hypot(X(a,i)[0]-X(b,i)[0],X(a,i)[1]-X(b,i)[1],X(a,i)[2]-X(b,i)[2]);
+  for(const c of L)if(c.T.grupo)(G[c.T.grupo]||(G[c.T.grupo]=[])).push(c);
+  const une=(a,b)=>{const m=Math.min(a.n,b.n),D=[];for(let i=1;i<m;i++)D.push(lejos(a,b,i));par.push({a,b,D});};
+  for(const k in G){const H=G[k].sort((a,b)=>a.T.letra-b.T.letra);let paso=0;for(let i=1;i<H.length;i++){une(H[i-1],H[i]);paso=Math.max(paso,lejos(H[i-1],H[i],0));}
+    if(H.length>3&&lejos(H[0],H[H.length-1],0)<paso*1.5)une(H[H.length-1],H[0]);}
+  return {t:performance.now()/1000,acc:0,listo:false,caps:TRAJE_CAPS.map(()=>new Float64Array(6)),L,par};
 }
 function _trajeEn(o,g,v){_tv.copy(v).applyMatrix4(g.matrixWorld);o[0]=_tv.x;o[1]=_tv.y;o[2]=_tv.z;}
-const _tf=[0,0,0];
-// un cuadro. pos: donde está parado el personaje (suelo)
+const _tf=[0,0,0],_W=[0,0,0];
+/* viento de la calle (m/s), el mismo para todos: sopla en una dirección que cambia despacio, en ráfagas. t: segundos */
+function trajeViento(t,o=_W){
+  const techo=typeof inInt!=="undefined"&&inInt?0.1:1,raf=0.5+0.28*Math.sin(t*0.53)+0.16*Math.sin(t*1.31+1)+0.06*Math.sin(t*3.7+2),a=0.7+0.5*Math.sin(t*0.11)+0.25*Math.sin(t*0.37);
+  const f=CONFIG.trajes.viento*raf*techo;o[0]=f*Math.cos(a);o[1]=0;o[2]=f*Math.sin(a);o.raf=CONFIG.trajes.viento>0?(0.35+0.65*raf)*techo:0;return o;
+}
+// un cuadro. K: cuerpo ya puesto en su postura
 function trajeFisica(K,dt){
   const C=K.cuelga;if(!C||!K.player.visible||!(dt>0))return;
   if(K!==CUERPO&&typeof camera!=="undefined"&&K.player.parent===scene&&K.player.position.distanceToSquared(camera.position)>CONFIG.trajes.lejos**2){if(C.listo){C.listo=false;for(const c of C.L)for(const g of c.G)g.quaternion.set(0,0,0,1);}return;}
   K.player.updateMatrixWorld(true);
-  const G=C.gr||(C.gr=PR.grupos(K)),piso=K.player.matrixWorld.elements[13]+0.015,an=K.M?K.M.f:1;
-  TRAJE_CAPS.forEach(([a,pa,b,pb,r],i)=>{const c=C.caps[i];_trajeEn(_tf,G[a],_te.set(...pa));c[0]=_tf[0];c[1]=_tf[1];c[2]=_tf[2];_trajeEn(_tf,G[b],_te.set(...pb));c[3]=_tf[0];c[4]=_tf[1];c[5]=_tf[2];c[6]=r*(i?1:1.04*an);});
+  const G=C.gr||(C.gr=PR.grupos(K)),piso=K.player.matrixWorld.elements[13]+0.015;
+  TRAJE_CAPS.forEach(([a,pa,b,pb],i)=>{const c=C.caps[i];_trajeEn(_tf,G[a],_te.set(...pa));c[0]=_tf[0];c[1]=_tf[1];c[2]=_tf[2];_trajeEn(_tf,G[b],_te.set(...pb));c[3]=_tf[0];c[4]=_tf[1];c[5]=_tf[2];});
   let salto=!C.listo;
-  for(const c of C.L){for(let i=0;i<c.n;i++){_tv.copy(c.r[i]).applyMatrix4(c.p.matrixWorld);c.R[i*3]=_tv.x;c.R[i*3+1]=_tv.y;c.R[i*3+2]=_tv.z;}
+  for(const c of C.L){c.p.getWorldQuaternion(c.pq);for(let i=0;i<c.n;i++){_tv.copy(c.r[i]).applyMatrix4(c.p.matrixWorld);c.R[i*3]=_tv.x;c.R[i*3+1]=_tv.y;c.R[i*3+2]=_tv.z;}
     if(Math.hypot(c.R[0]-c.P[0],c.R[1]-c.P[1],c.R[2]-c.P[2])>1.5)salto=true;} // reaparición o ascensor: se acomoda de una vez
   if(salto){for(const c of C.L){c.P.set(c.R);c.A.set(c.R);}C.listo=true;C.acc=0;}
   C.acc=Math.min(C.acc+dt,0.05);const h=1/60,N=Math.floor(C.acc/h+1e-6);C.acc-=N*h;
-  for(let s=0;s<N;s++){C.t+=h;for(const c of C.L)_trajePaso(c,C,h,(s+1)/N,piso);}
-  for(const c of C.L)_trajeGira(c);
+  for(let s=0;s<N;s++){C.t+=h;trajeViento(C.t);for(const c of C.L)_trajeAire(c,C,h,1/(N-s));
+    for(let it=0;it<4;it++){for(const p of C.par)_trajeUne(p);for(const c of C.L)_trajeAta(c,C,piso);}}
+  TRAJE.onda.value.set(performance.now()/1000%1000,_W.raf||0);
+  const u=clamp(C.acc/h,0,1);for(const c of C.L)_trajeGira(c,u); // entre paso y paso se dibuja el punto intermedio: a 120 o 144 Hz no tiembla
 }
-function _trajePaso(c,C,h,u,piso){
-  const {P,A,R,n,q}=c,vi=q.v*(CONFIG.trajes.viento||0),w=vi*(0.6+0.4*Math.sin(C.t*1.7)+0.3*Math.sin(C.t*4.3+q.x[0][0]*9));
-  const fin=c.f?(_trajeEn(_tf,c.f,c.fr),1):0;
-  P[0]+=(R[0]-P[0])*u;P[1]+=(R[1]-P[1])*u;P[2]+=(R[2]-P[2])*u;
-  for(let i=1;i<n;i++){const k=i*3;
-    for(let j=0;j<3;j++){const v=(P[k+j]-A[k+j])*q.a;A[k+j]=P[k+j];P[k+j]+=clamp(v,-0.25,0.25);}
-    P[k+1]-=9.8*q.g*h*h;P[k]+=w*0.8*h*h;P[k+2]+=w*0.6*Math.cos(C.t*0.9+i)*h*h;
-    // vuelve a su forma: lo que falta respecto de donde estaría si fuera rígida
-    const f=q.r*(1.2-i/n);for(let j=0;j<3;j++)P[k+j]+=(R[k+j]-P[k+j])*f;}
-  for(let it=0;it<3;it++){
-    if(fin){const k=(n-1)*3;P[k]=_tf[0];P[k+1]=_tf[1];P[k+2]=_tf[2];
-      for(let i=n-2;i>0;i--)_trajeLargo(P,i*3,(i+1)*3,c.d[i].length());}
-    for(let i=1;i<n;i++){const k=i*3;
-      if(q.c)for(const b of C.caps){ // afuera del cuerpo
-        const ax=b[3]-b[0],ay=b[4]-b[1],az=b[5]-b[2],t=clamp(((P[k]-b[0])*ax+(P[k+1]-b[1])*ay+(P[k+2]-b[2])*az)/(ax*ax+ay*ay+az*az+1e-9),0,1),x=P[k]-b[0]-ax*t,y=P[k+1]-b[1]-ay*t,z=P[k+2]-b[2]-az*t,l=Math.hypot(x,y,z);
-        if(l<b[6]&&l>1e-5){const e=(b[6]-l)/l;P[k]+=x*e;P[k+1]+=y*e;P[k+2]+=z*e;}}
-      if(P[k+1]<piso)P[k+1]=piso;
-      _trajeLargo(P,k,k-3,c.d[i-1].length());
-      // tope de giro respecto de su forma
-      _tu.set(R[k]-R[k-3],R[k+1]-R[k-2],R[k+2]-R[k-1]);const L=_tu.length();_tu.divideScalar(L||1);_tv.set(P[k]-P[k-3],P[k+1]-P[k-2],P[k+2]-P[k-1]).normalize();
-      const a=Math.acos(clamp(_tu.dot(_tv),-1,1));if(a>q.t){_tw.crossVectors(_tu,_tv);if(_tw.lengthSq()>1e-9){_tu.applyAxisAngle(_tw.normalize(),q.t).multiplyScalar(c.d[i-1].length());P[k]=P[k-3]+_tu.x;P[k+1]=P[k-2]+_tu.y;P[k+2]=P[k-1]+_tu.z;}}}
-  }
+// peso, aire, roce y vuelta a la forma
+function _trajeAire(c,C,h,u){
+  const {P,A,R,n,k}=c;
+  if(c.f)_trajeEn(c.fin||(c.fin=[0,0,0]),c.f,c.fr);
+  const vx=(R[0]-P[0])*u,vy=(R[1]-P[1])*u,vz=(R[2]-P[2])*u;
+  for(let j=0;j<3;j++)A[j]=P[j];P[0]+=vx;P[1]+=vy;P[2]+=vz;
+  for(let i=1;i<n;i++){const q=i*3;
+    let x=clamp(P[q]-A[q],-0.3,0.3),y=clamp(P[q+1]-A[q+1],-0.3,0.3),z=clamp(P[q+2]-A[q+2],-0.3,0.3);
+    A[q]=P[q];A[q+1]=P[q+1];A[q+2]=P[q+2];
+    // aire que pasa por la tela: el viento menos lo que ella se mueve. Mientras más rápido pasa, más flamea
+    const s=c.v?1:0,ax=_W[0]*s-x/h,ay=-y/h,az=_W[2]*s-z/h,V=Math.hypot(ax,ay,az),t=C.t*(5+Math.min(9,V))+c.fase-i*1.1,fl=c.v?Math.min(V,9)*0.3*Math.sin(t)*i/n:0,fv=c.v?Math.min(V,9)*0.16*Math.sin(t*0.73+1.7)*i/n:0,e=k.aire*h*h,il=1/(Math.hypot(ax,az)||1);
+    x+=(ax-az*il*fl)*e;y+=(ay+fv)*e-9.8*c.g*h*h;z+=(az+ax*il*fl)*e;
+    // roce propio, respecto de cómo se mueve el cuerpo del que cuelga: quita la gelatina sin frenar la carrera
+    P[q]+=x+(vx-x)*k.roce;P[q+1]+=y+(vy-y)*k.roce;P[q+2]+=z+(vz-z)*k.roce;
+    const f=k.forma*(1.2-i/n);P[q]+=(R[q]-P[q])*f;P[q+1]+=(R[q+1]-P[q+1])*f;P[q+2]+=(R[q+2]-P[q+2])*f;}
+}
+// dos cadenas hermanas: la tela se puede plegar entre ellas, pero no estirar
+function _trajeUne({a,b,D}){
+  for(let i=0;i<D.length;i++){const q=(i+1)*3,x=b.P[q]-a.P[q],y=b.P[q+1]-a.P[q+1],z=b.P[q+2]-a.P[q+2],l=Math.hypot(x,y,z)||1e-6,m=l>D[i]*1.03?D[i]*1.03:l<D[i]*0.7?D[i]*0.7:0;
+    if(!m)continue;const e=(l-m)/l*0.45;a.P[q]+=x*e;a.P[q+1]+=y*e;a.P[q+2]+=z*e;b.P[q]-=x*e;b.P[q+1]-=y*e;b.P[q+2]-=z*e;}
+}
+// afuera del cuerpo y del piso, cada tramo con su largo y sin doblarse más que su tope
+function _trajeAta(c,C,piso){
+  const {P,R,n,q,k}=c;
+  if(c.f){const m=(n-1)*3;P[m]=c.fin[0];P[m+1]=c.fin[1];P[m+2]=c.fin[2];for(let i=n-2;i>0;i--)_trajeLargo(P,i*3,(i+1)*3,c.l[i]);}
+  for(let i=1;i<n;i++){const m=i*3,rad=c.rad[i];
+    if(q.c)for(let b=0;b<C.caps.length;b++){const r=rad[b];if(!r)continue;const l=_capDist(P[m],P[m+1],P[m+2],C.caps[b]);
+      if(l<r&&l>1e-5){const e=(r-l)/l;P[m]+=_tv.x*e;P[m+1]+=_tv.y*e;P[m+2]+=_tv.z*e;}}
+    // una tela modelada por fuera del cuerpo (y de la mochila) no se mete hacia adentro: arriba casi nada, en el ruedo algo más para que caiga a plomo
+    if(c.N){const N=c.nw.copy(c.N[i]).applyQuaternion(c.pq),t=i/(n-1),f=(P[m]-R[m])*N.x+(P[m+1]-R[m+1])*N.y+(P[m+2]-R[m+2])*N.z+0.02+0.1*t*t;if(f<0){P[m]-=N.x*f;P[m+1]-=N.y*f;P[m+2]-=N.z*f;}}
+    if(P[m+1]<piso)P[m+1]=piso;
+    _trajeLargo(P,m,m-3,c.l[i-1]);
+    _tu.set(R[m]-R[m-3],R[m+1]-R[m-2],R[m+2]-R[m-1]);const L=_tu.length();_tu.divideScalar(L||1);_tv.set(P[m]-P[m-3],P[m+1]-P[m-2],P[m+2]-P[m-1]).normalize();
+    const a=Math.acos(clamp(_tu.dot(_tv),-1,1));if(a>k.tope){_tw.crossVectors(_tu,_tv);if(_tw.lengthSq()>1e-9){_tu.applyAxisAngle(_tw.normalize(),k.tope).multiplyScalar(c.l[i-1]);P[m]=P[m-3]+_tu.x;P[m+1]=P[m-2]+_tu.y;P[m+2]=P[m-1]+_tu.z;}}}
 }
 // deja el punto k a la distancia L del punto o
 function _trajeLargo(P,k,o,L){const x=P[k]-P[o],y=P[k+1]-P[o+1],z=P[k+2]-P[o+2],l=Math.hypot(x,y,z)||1e-6,e=L/l;P[k]=P[o]+x*e;P[k+1]=P[o+1]+y*e;P[k+2]=P[o+2]+z*e;}
-function _trajeGira(c){
-  c.p.getWorldQuaternion(_tq);
-  for(let i=0;i<c.n-1;i++){const k=i*3,P=c.P;
-    _tv.set(P[k+3]-P[k],P[k+4]-P[k+1],P[k+5]-P[k+2]).applyQuaternion(_tq2.copy(_tq).invert()).normalize();
+function _trajeGira(c,u){
+  const {P,A}=c,e=j=>A[j]+(P[j]-A[j])*u;c.p.getWorldQuaternion(_tq);
+  for(let i=0;i<c.n-1;i++){const k=i*3;
+    _tv.set(e(k+3)-e(k),e(k+4)-e(k+1),e(k+5)-e(k+2)).applyQuaternion(_tq2.copy(_tq).invert()).normalize();
     c.G[i].quaternion.setFromUnitVectors(_tu.copy(c.d[i]).normalize(),_tv);_tq.multiply(c.G[i].quaternion);}
 }
+
+/* ---- onda fina del paño ---- cada vértice sabe cuánto ondula (cvTela): nada arriba, donde está cosida, y lo de su tela en el ruedo. Sale de los pesos, sin nada extra en el modelo */
+function trajeOnda(g){
+  const u=g.userData,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,n=g.attributes.position.count,o=new Float32Array(n),F=u.huesos.map(()=>0);
+  for(const q of u.extras.cuelgan||[]){const t=telaDe(_telaNombre(q)).t;if(t)q.h.forEach((h,i)=>{F[u.huesos.indexOf(h)]=CONFIG.trajes.telas[t].onda*((i+0.6)/q.h.length)**1.3;});}
+  for(let i=0;i<n;i++){let s=0,t=0;for(let k=0;k<4;k++){const w=sw.array[i*4+k];t+=w;s+=w*F[si.array[i*4+k]];}o[i]=s/(t||1);}
+  g.setAttribute("cvTela",new THREE.BufferAttribute(o,1));return g;
+}
+// hacia afuera del cuerpo (igual para las dos caras del paño, así no se separan), con la luz acompañando a la onda
+const TRAJE_ONDA_GLSL=s=>"attribute float cvTela;\nuniform vec2 cvOnda;\n"+s
+  .replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>
+ vec3 cvD=normalize(vec3(position.x,0.,position.z)+vec3(0.,0.,1e-4));float cvA=cvTela*cvOnda.y;
+ float cvF=position.y*13.+position.x*9.+cvOnda.x*5.3,cvG=position.y*7.-position.x*21.+cvOnda.x*3.1;
+ objectNormal=normalize(objectNormal-dot(objectNormal,cvD)*cvA*(cos(cvF)*vec3(9.,13.,0.)+.6*cos(cvG)*vec3(-21.,7.,0.)));`)
+  .replace("#include <begin_vertex>","#include <begin_vertex>\n transformed+=cvD*cvA*(sin(cvF)+.6*sin(cvG));");

@@ -181,6 +181,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
   if(piel===false&&brillo==null)m.color.setScalar(0.8);
   m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
     sh.uniforms.cvRopa={value:ropa?ROPA.neutra:0};sh.uniforms.cvTope=ROPA.tope;sh.uniforms.cvSat=ROPA.sat;sh.uniforms.cvCinta=ropa?ROPA.cinta:{value:1};
+    if(calado&&g.attributes.cvTela){sh.uniforms.cvOnda=TRAJE.onda;sh.vertexShader=TRAJE_ONDA_GLSL(sh.vertexShader);}
     if(calado){sh.uniforms.cvHueco=TRAJE.hueco;sh.uniforms.cvRadio=TRAJE.radio;sh.uniforms.cvMedio=TRAJE.medio;}
     sh.fragmentShader="uniform float cvBrillo,cvBorde,cvRopa,cvTope,cvSat,cvCinta;\n"+ROPA.glsl+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo*cvCinta;\n#endif")
@@ -229,7 +230,7 @@ function pielGLB(K,voc,traje){
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
 }
 // viste (o cambia de traje) un cuerpo de crearCuerpo según la vocación. Las mallas se comparten entre jugadores con la misma vocación.
-// traje: 0 el de siempre, 1 a 4 los ganados por nivel (trajes.js: lo pone trajePone, que espera a que cargue)
+// traje: 1 a 4 (trajes.js: lo pone trajePone, que espera a que cargue); 0 es el cuerpo base sin piezas, que solo se usa para armarlos
 function vestirCuerpo(K,voc,traje=0){
   if(SIN_DIBUJO)return K;
   if(voc==="artista")voc="grafitera";

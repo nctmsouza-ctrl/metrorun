@@ -2,14 +2,14 @@
    Un traje son dos archivos que se piden solo cuando alguien lo lleva puesto (modelos/trajes/, los hace tools/empaquetar-trajes.js):
    - t_<vocación>_<nivel>: piezas (malla con huesos y texturas propias) y, en extras, cuánto se ensancha el cuerpo y qué cosas cuelgan.
    - c_<vocación>_<12|3|4>: imagen de color del cuerpo. Malla, relieve y material del cuerpo son los del modelo base: no se repiten.
-   Mientras cargan, el personaje sigue con lo que llevaba. Lo que cuelga se mueve en trajes-fisica.js.
+   Mientras cargan, el personaje sigue con el traje que llevaba; si aún no lleva ninguno, no se dibuja. Lo que cuelga se mueve en trajes-fisica.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TRAJE={pedido:{},geo:{},piezas:{},hueco:{value:0},radio:{value:0},medio:{value:new THREE.Vector2()}};
-// traje que corresponde a un nivel del personaje: 0 (el de siempre) a 4
+const TRAJE={onda:{value:new THREE.Vector2()},pedido:{},geo:{},piezas:{},hueco:{value:0},radio:{value:0},medio:{value:new THREE.Vector2()}};
+// traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el juego: solo es la base sobre la que se arma
 const trajeDeNivel=lvl=>CONFIG.trajes.niveles.filter(n=>lvl>=n).length;
 // el que lleva el jugador de este PC: el que eligió, si ya lo ganó; si no ha elegido, el último ganado
-const trajeMio=()=>{const t=trajeDeNivel(prog.lvl);return Number.isInteger(prog.traje)?Math.min(prog.traje,t):t;};
+const trajeMio=()=>{const t=trajeDeNivel(prog.lvl);return Number.isInteger(prog.traje)?clamp(prog.traje,1,t):t;};
 const trajeNombre=(voc,n)=>CONFIG.trajes.nombres[voc][n];
 const trajeClave=(voc,n)=>n?voc+"@"+n:voc;
 
@@ -23,7 +23,7 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
-    const p=TRAJE.piezas[c]=glbGeometry("t_"+voc+"_"+n);return _trajeArchivo(p.userData.extras.color).then(()=>{
+    const p=TRAJE.piezas[c]=trajeOnda(glbGeometry("t_"+voc+"_"+n));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p);matPiel(g);matPiel(p,undefined,undefined,undefined,true);
       return Promise.all([g.userData.lista,p.userData.lista]).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
@@ -85,17 +85,18 @@ function trajePiezas(K,voc,n){
   const m=new THREE.SkinnedMesh(g,matPiel(g));
   m.bind(new THREE.Skeleton(u.huesos.map(h=>gr[h]),u.huesos.map(h=>new THREE.Matrix4().makeTranslation(-o(h)[0],-o(h)[1],-o(h)[2]))),new THREE.Matrix4());
   m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
-  K.cuelga=cad.length?trajeCadenas(cad):null;
+  K.cuelga=cad.length?trajeCadenas(cad,ori):null;
   if(x.espalda){const E=x.espalda,w=ARMAS3D.malla(E.arma),a=ori(E.h);w.position.set(E.p[0]-a[0],E.p[1]-a[1],E.p[2]-a[2]);w.quaternion.set(...E.q);gr[E.h].add(w);K.sueltos.push(w);K.espalda={id:E.arma,g:w};trajeEspalda(K);}
 }
 function trajeEspalda(K){if(K.espalda)K.espalda.g.visible=K.arma!==K.espalda.id;} // el arma larga está en la espalda o en la mano, nunca en las dos
-// pone el traje n (0 a 4) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
+// pone el traje n (1 a 4) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
 function trajePone(K,n){
   if(SIN_DIBUJO||!K)return Promise.resolve();
-  n=clamp(n|0,0,4);K.trajeQ=n;const voc=K.voc;
+  n=clamp(n|0,1,4);K.trajeQ=n;const voc=K.voc;
   if(trajeListo(voc,n)){_trajeViste(K,n);return Promise.resolve();}
   if(!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
-  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===n&&K.voc===voc)_trajeViste(K,n);},()=>{});
+  const ve=v=>{for(const m of K.piel)m.visible=v;};if(!K.traje)ve(false);
+  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===n&&K.voc===voc)_trajeViste(K,n);},()=>{if(K.trajeQ===n&&K.voc===voc){K.trajeQ=K.traje;ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
 }
 function _trajeViste(K,n){
   if((K.traje||0)===n)return;
