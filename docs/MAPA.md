@@ -269,7 +269,7 @@ _voc: vocación elegida en el menú (js/juego/menu.js)_
 
 ## js/core/teclas.js — 5 KB, 54 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
-`TECLAS:6` `T_VENTANA:11` `T_NOMBRE:12` `teclaPone:20` `teclasGuarda:27` `teclasRestaura:28` `teclasRotula:30` `teclaTraduce:33`
+`TECLAS:6` `T_VENTANA:11` `T_NOMBRE:12` `T_MIAS:13` `teclaPone:20` `teclasGuarda:27` `teclasRestaura:28` `teclasRotula:30` `teclaTraduce:33`
 
 ## js/core/entrada.js — 6 KB, 104 líneas
 `GAMEKEYS:6` `doUse:60` `readInput:64`

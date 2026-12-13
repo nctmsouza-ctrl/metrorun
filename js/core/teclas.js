@@ -10,22 +10,22 @@ const TECLAS=[ // [tecla de fábrica, qué hace]
   ["KeyI","Mochila"],["KeyM","Mapa"],["KeyT","Ajustes"],["KeyK","Habilidades y teclas"]];
 const T_VENTANA=["KeyI","KeyM","KeyT","KeyK"],T_NO=/^(Escape|Tab|Enter|NumpadEnter|F\d+|Meta.*|Control.*|Alt.*|Arrow.*|ContextMenu|PrintScreen|CapsLock|)$/; // T_NO: del navegador o de las ventanas
 const T_NOMBRE={Space:"ESPACIO",ShiftLeft:"SHIFT",ShiftRight:"SHIFT DER.",Backspace:"BORRAR",Delete:"SUPR",Insert:"INS",Home:"INICIO",End:"FIN",PageUp:"RE PÁG",PageDown:"AV PÁG",Mouse3:"MOUSE 3",Mouse4:"MOUSE 4",Mouse5:"MOUSE 5"};
-let TB={},tEspera=null; // TB: tecla de fábrica -> [tecla elegida, cómo se llama]; "" es sin tecla · tEspera: la próxima tecla es para el libro
-try{const g=JSON.parse(localStorage.getItem("cv_teclas")||"{}");for(const [l] of TECLAS)if(Array.isArray(g[l])&&g[l].every(q=>typeof q==="string"))TB[l]=g[l].slice(0,2);}catch(e){}
-const teclaDe=l=>TB[l]?TB[l][0]:l;
+let T_MIAS={},tEspera=null; // T_MIAS: tecla de fábrica -> [tecla elegida, cómo se llama]; "" es sin tecla · tEspera: la próxima tecla es para el libro
+try{const g=JSON.parse(localStorage.getItem("cv_teclas")||"{}");for(const [l] of TECLAS)if(Array.isArray(g[l])&&g[l].every(q=>typeof q==="string"))T_MIAS[l]=g[l].slice(0,2);}catch(e){}
+const teclaDe=l=>T_MIAS[l]?T_MIAS[l][0]:l;
 const teclaNombre=(c,k)=>T_NOMBRE[c]||(k&&k.length===1&&k.trim()?k.toUpperCase():c.replace(/^(Key|Digit)/,"").replace("Numpad","NUM "));
-const teclaVe=l=>TB[l]?TB[l][1]||"—":teclaNombre(l); // lo que se muestra en pantalla
+const teclaVe=l=>T_MIAS[l]?T_MIAS[l][1]||"—":teclaNombre(l); // lo que se muestra en pantalla
 const teclaDuena=c=>TECLAS.find(([l])=>c&&teclaDe(l)===c)?.[0]||null; // a qué acción responde la tecla c
 // le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja
 function teclaPone(l,c,nombre){
   const otra=teclaDuena(c),antes=[teclaDe(l),teclaVe(l)];
-  if(otra&&otra!==l)TB[otra]=antes;
-  TB[l]=[c,nombre];
-  for(const q in TB)if(TB[q][0]===q)delete TB[q];
+  if(otra&&otra!==l)T_MIAS[otra]=antes;
+  T_MIAS[l]=[c,nombre];
+  for(const q in T_MIAS)if(T_MIAS[q][0]===q)delete T_MIAS[q];
   teclasGuarda();
 }
-function teclasGuarda(){try{localStorage.setItem("cv_teclas",JSON.stringify(TB));}catch(e){}teclasRotula();}
-function teclasRestaura(){TB={};teclasGuarda();}
+function teclasGuarda(){try{localStorage.setItem("cv_teclas",JSON.stringify(T_MIAS));}catch(e){}teclasRotula();}
+function teclasRestaura(){T_MIAS={};teclasGuarda();}
 // las teclas nombradas en la página (data-t) y en los avisos: "E · ABRIR", "MANTÉN E", "(I)"
 function teclasRotula(){for(const el of document.querySelectorAll("[data-t]"))el.textContent=teclaVe(el.dataset.t);HIC.voc=null;} // HIC: la ayuda de las habilidades se escribe otra vez
 const conTeclas=t=>t.replace(/(^|MANTÉN |· +)([EQ])(?= ·)/g,(_,a,k)=>a+teclaVe("Key"+k)).replace("(I)",()=>"("+teclaVe("KeyI")+")");
