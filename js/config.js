@@ -470,5 +470,21 @@ const CONFIG = {
       medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  radioDetalle: 380, lluvia: 520 },
       bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, radioDetalle: 240, lluvia: 260 }
     }
+  },
+
+  /* ---- Cámara de Bombeo 3: pozo hundido en la plaza de La Colonia (reglas en js/juego/estanque.js).
+     El agua alcanza para dos piscinas a la mitad: se pasa de una a otra con las compuertas. Metros y segundos ---- */
+  estanque: {
+    hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
+    balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
+    nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
+    velAgua: 0.55,              // m/s al abrir una compuerta
+    ruido: 42,                  // m: hasta dónde se oye girar una compuerta
+    rodetePeso: 14,             // kg
+    huida: { agua: -1.0, vel: 0.14 }, // al partir la bomba revienta la cañería: el agua sube hasta ahí
+    ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
+    horda: { n: 6, nivel: 7, tipos: ["cloaquero", "walker", "runner", "reptante", "spitter"] },
+    premio: { armas: ["escopeta", "arpon", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
+    xp: 400
   }
 };
