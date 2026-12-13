@@ -308,6 +308,9 @@ const armaN=armaEl.children[0],armaB=armaEl.children[1],armaR=armaEl.children[2]
 const armaL=document.createElement("span");armaL.className="al";armaEl.append(armaL); // lanzables a mano
 const armaI=document.createElement("b");armaI.className="ai";armaEl.insertBefore(armaI,armaN); // dibujo del arma en la mano (img/objetos)
 skEl[0].d.classList.add("disparo");
+{const M=CONFIG.mira,p=(k,v)=>cruzEl.style.setProperty(k,v);
+  p("--mc",M.color);p("--mb",M.borde);p("--mw",M.grosor+"px");p("--ml",M.largo+"px");p("--g",M.hueco+"px");
+  cruzEl.lastElementChild.hidden=!M.punto;}
 function hudArma(){
   const a=armaInfo(),c=armaCargada(),r=armaReserva(),fuera=!started;
   if(armaEl.hidden!==fuera)armaEl.hidden=fuera;
@@ -321,7 +324,8 @@ function hudArma(){
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");
   if(visorEl.hidden===!!AR.mira)visorEl.hidden=!AR.mira;
   wS(cruzEl,"visibility",AR.mira?"hidden":"visible");
-  wS(cruzEl,"transform","scale("+(a.mun?clamp(0.7+AR.disp*9,0.7,1.9):1).toFixed(2)+")");
+  const g=CONFIG.mira.hueco+(a.mun?Math.round(Math.min(AR.disp*CONFIG.mira.apertura,CONFIG.mira.aperturaMax)):0); // se abre en píxeles enteros
+  if(cruzEl._g!==g){cruzEl._g=g;cruzEl.style.setProperty("--g",g+"px");}
 }
 function hud(dt){const s=st;
   wS(hpEl,"width",pct(s.hp/hpMax()*100));wT(hptEl,Math.ceil(s.hp)+" / "+hpMax());

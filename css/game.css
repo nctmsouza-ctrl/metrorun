@@ -7,7 +7,12 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 .t{text-shadow:0 0 4px #000,0 0 2px #000,1px 1px 0 #000}
 #spdbox{position:absolute;left:1.2em;top:1em;pointer-events:none;font-size:1.25em}
 #spdbox b{font-size:1.5em}#spdbox .st{color:var(--mag);letter-spacing:.1em}
-#cross{position:absolute;left:50%;top:50%;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;background:url(../img/hud/mira.png) center/contain no-repeat;opacity:.85;pointer-events:none}
+/* mira: cruz fina en píxeles; color y medidas en CONFIG.mira (config.js), --g es lo que la abre la dispersión */
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+#cross i{position:absolute;background:var(--mc);box-shadow:0 0 0 1px var(--mb);width:var(--mw);height:var(--mw);left:calc(var(--mw) / -2);top:calc(var(--mw) / -2)}
+#cross i:nth-child(-n+2){height:var(--ml)}#cross i:nth-child(n+3):nth-child(-n+4){width:var(--ml)}
+#cross i:nth-child(1){top:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(2){top:var(--g)}
+#cross i:nth-child(3){left:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(4){left:var(--g)}
 #uf{position:absolute;left:1.2em;bottom:1.2em;display:flex;gap:1.3em;align-items:center;pointer-events:none}
 #uf .col{width:19em}
 #lvl{font-size:1em;letter-spacing:.14em;margin-bottom:.3em;white-space:nowrap;color:#bff8ff;text-shadow:0 0 6px rgba(34,232,255,.5),1px 1px 0 #000}
@@ -187,7 +192,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #stage.calma #uf,#stage.calma #skills,#stage.calma #xp{opacity:.45}
 #stage.calma #mm,#stage.calma #mmf{opacity:.6}
 /* HUD sin neón: los marcos (imágenes cian) se apagan a un acero mate; las barras de vida y aire conservan su color para leerse de un vistazo */
-#mmf,#mm,.sk,#xp,#cross,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen,#backpack section{filter:saturate(.22) brightness(1.06)}
+#mmf,#mm,.sk,#xp,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen,#backpack section{filter:saturate(.22) brightness(1.06)}
 .bar{filter:saturate(.7)}
 #lvl{color:#e8e4da;text-shadow:1px 1px 0 #000}
 
