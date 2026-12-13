@@ -8,6 +8,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 
 ## Estado
 - Menú fluido (por jugar, rama `claude/project-thread-be12o3`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
+  Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.
   Prueba: `node tests/inicio-costo.js` (cuenta triángulos, no mide FPS).
 - Sin carteles (por jugar, rama `claude/project-thread-chocvo`): fuera todo el texto del mundo 3D; quedan marcas chicas (flechas en el suelo, cruces verdes, letras A y B en las piscinas).
 - Día y noche (por aprobar, rama `claude/project-thread-sk88wi`): 30 min por día, parte al atardecer, sol, luna, contaminación y humo en el cielo (`ciclo-dia.js`, `CONFIG.cielo`, `?hora=12` la fija). En red cada uno ve su propia hora.

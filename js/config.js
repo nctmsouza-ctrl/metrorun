@@ -494,6 +494,7 @@ const CONFIG = {
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
+    resolucionMenu: 1920*1080, // tope de puntos del menú
     detalleZombi: [14, 36],  // m: hasta dónde un zombi usa la malla fina y la media (más lejos, la simple)
     zombisFinos: 12,         // y como máximo cuántos a la vez usan la fina (los más cercanos): una horda encima tuyo es lo más pesado de dibujar
     calidades: {

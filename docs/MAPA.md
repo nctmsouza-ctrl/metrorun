@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 40 KB, 522 líneas
+## js/config.js — 40 KB, 523 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -188,9 +188,9 @@ _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 
-## js/juego/personajes-redondos.js — 17 KB, 236 líneas
+## js/juego/personajes-redondos.js — 17 KB, 237 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `matCristal:187` `pielGLB:193` `vestirCuerpo:212`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `matCristal:188` `pielGLB:194` `vestirCuerpo:213`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -216,9 +216,9 @@ _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pec
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 26 KB, 501 líneas
+## js/juego/personajes-anim.js — 28 KB, 522 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:398` `_ikFK:428` `manoIzqIK:433` `footIK:474`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:327` `actitud:335` `SOSTEN:358` `brazosArma:359` `poseArma:396` `_ikFK:426` `manoIzqIK:431` `piernaIK:473` `pieReposo:481` `footIK:502`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -365,7 +365,7 @@ _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección d
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
-## js/juego/inicio-escena.js — 19 KB, 214 líneas
+## js/juego/inicio-escena.js — 19 KB, 215 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
 ## js/juego/menu.js — 7 KB, 121 líneas

@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/inicio-escena.js — la escena 3D de la pantalla de inicio: la cuadrilla (las seis vocaciones y el perro) al pie de la
    escalera de la estación PM-01, a contraluz del aire contaminado de la superficie. En la portada la cámara los mira a todos; al elegir
-   vocación se acerca a la elegida, que da un paso al frente bajo un foco y gira para verse entera (se puede arrastrar).
+   vocación se acerca a la elegida, que queda sola (el perro solo acompaña al veterinario), da un paso al frente bajo un foco y gira para verse entera (se puede arrastrar).
    Usa su propio lienzo (#vista) y su propio contexto 3D, que se apaga al empezar a jugar. Si el contexto no se puede crear, el menú funciona igual, sin escena.
    Los personajes son los mismos cuerpos del juego (crearCuerpo + animarCuerpo). Sin neón: luz pálida de afuera, fuego y ampolletas adentro.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -168,12 +168,13 @@ const vistaPrevia={
     requestAnimationFrame(()=>this.cuadro());
     const t0=performance.now(),dt=Math.min(0.1,(t0-this.antes)/1000),c=$("vista"),w=c.clientWidth,h=c.clientHeight;this.antes=t0;
     if(!w||!h)return;
-    const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,t=this.t+=dt,p=Math.min(1.5,devicePixelRatio||1,Math.sqrt(CONFIG.mundo.resolucionMax/(w*h)));
-    if(c.width!==Math.round(w*p)||c.height!==Math.round(h*p)){this.r.setPixelRatio(p);this.r.setSize(w,h,false);this.cam.aspect=w/h;}
+    const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,t=this.t+=dt,p=Math.min(1.5,devicePixelRatio||1,Math.sqrt(CONFIG.mundo.resolucionMenu/(w*h)));
+    if(c.width!==Math.floor(w*p)||c.height!==Math.floor(h*p)){this.r.setPixelRatio(p);this.r.setSize(w,h,false);this.cam.aspect=w/h;}
     if(this.faltan.length&&this.cuadros++>1)this.cuerpo(this.faltan.shift());
     const elige=this.fase==="elige",k=x=>1-Math.exp(-x*dt);
     // personajes: la elegida avanza un paso y gira; las demás vuelven a su lugar
-    let foco=null;
+    // ya de cerca se dibuja solo la elegida: las demás y el perro de otro no se ven ni gastan
+    let foco=null;const E=elige&&this.cuerpos[this.elegida],cerca=!!E&&this.cp.z>E.s.z-5.2;
     for(const id in this.cuerpos){
       const C=this.cuerpos[id],s=C.s,L=C.L,sel=elige&&id===this.elegida,tz=L[1]-(sel?this.PASO:0),dz=tz-s.z,v=1.9;
       const pz=s.z;
@@ -182,10 +183,10 @@ const vistaPrevia={
         foco=C;
         if(s.z===tz&&this.arrastre===null&&!calmo&&(this.quieto-=dt)<=0)s.face+=dt*0.5;
       }else{let d=L[2]-s.face;d-=Math.round(d/6.2832)*6.2832;s.face+=d*k(5);}
-      animarCuerpo(s,C.K,dt,{ix:0,iz:0},s,false);
+      if(C.K.player.visible=sel||!cerca)animarCuerpo(s,C.K,dt,{ix:0,iz:0},s,false);
     }
     // perro: sentado, mueve la cola y mira; acompaña al veterinario cuando lo eligen
-    if(this.perroP){const P=this.perroP,V=this.cuerpos.veterinario,tz=-1.45-(V?V.L[1]-V.s.z:0);
+    if(this.perroP&&(this.perro.visible=!elige||this.elegida==="veterinario")){const P=this.perroP,V=this.cuerpos.veterinario,tz=-1.45-(V?V.L[1]-V.s.z:0);
       this.perro.position.z+=(tz-this.perro.position.z)*k(3);
       P.c.rotation.y=Math.sin(t*7)*0.5;P.h.rotation.y=0.35*Math.sin(t*0.6);P.dB.position.y=-0.07+Math.sin(t*2.2)*0.004;}
     // luces: el fuego titila; el foco busca a la elegida y el resto se apaga un poco

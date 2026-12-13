@@ -215,6 +215,16 @@ const PRUEBAS = {
     await p.screenshot({ path: path.join(OUT, 'inicio-portada.png') });
     await p.click('#redCrear'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
     const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.L[1] - C.s.z).toFixed(2), +(V.L[1] - V.s.z).toFixed(2)].join(); });
+    // de cerca queda solo la elegida; el perro, solo con el veterinario; y de pie los pies no se arrastran
+    const solos = () => p.evaluate(() => Object.values(vistaPrevia.cuerpos).filter(C => C.K.player.visible).map(C => C.id).join('+') + (vistaPrevia.perro.visible ? '+perro' : ''));
+    const espera = t => p.waitForFunction(t => Object.values(vistaPrevia.cuerpos).filter(C => C.K.player.visible).map(C => C.id).join() === t, t);
+    await espera('ingeniero'); const sinPerro = await solos();
+    await p.click('#elige .veterinario'); await espera('veterinario'); const conPerro = await solos(); await p.click('#elige .ingeniero'); await espera('ingeniero');
+    const pies = await p.evaluate(() => { let peor = 0; const w = new THREE.Vector3();
+      for (const v of Object.keys(vistaPrevia.LUGAR)) { const K = iniciarPose(crearCuerpo(v)), s = Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0 }); let a = null;
+        for (let k = 0; k < 900; k++) { animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, s, false); if (k < 60) continue; K.player.updateMatrixWorld(true);
+          const q = [K.legL.an, K.legR.an].flatMap(g => g.getWorldPosition(w).toArray()); a = a || q; q.forEach((n, i) => { peor = Math.max(peor, Math.abs(n - a[i])); }); } }
+      return +peor.toFixed(4); });
     const f0 = await p.evaluate(() => vistaPrevia.s.face); await p.mouse.move(640, 400); await p.mouse.down(); await p.mouse.move(760, 400, { steps: 6 }); await p.mouse.up();
     const giro = await p.evaluate(f0 => vistaPrevia.s.face - f0, f0);
     await p.screenshot({ path: path.join(OUT, 'inicio-elige.png') });
@@ -222,8 +232,8 @@ const PRUEBAS = {
     const vuelta = await p.evaluate(() => [vistaPrevia.fase, $('menuInicio').hidden, $('elige').hidden, +(vistaPrevia.cuerpos.ingeniero.L[1] - vistaPrevia.cuerpos.ingeniero.s.z).toFixed(2)].join());
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(300);
     const juega = await p.evaluate(() => [started, vistaPrevia.viva, vistaPrevia.cubre, !!vistaPrevia.r, prog.voc].join()); await p.close();
-    const ok = !errs.length && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
-    return { ok, portada, paso, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
+    const ok = !errs.length && sinPerro === 'ingeniero' && conPerro === 'veterinario+perro' && pies < 0.005 && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
+    return { ok, portada, paso, sinPerro, conPerro, pies, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
   },
   // techos: parado en la azotea de un edificio (dentro del pretil) se está afuera, con luz de exterior y lluvia; en la planta baja y en un piso intermedio del mismo edificio, adentro
   async techos(b) {
