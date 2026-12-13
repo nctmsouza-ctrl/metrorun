@@ -58,7 +58,7 @@ function updRecarga(dt){
 
 /* ---- puntería ---- */
 // rayo contra los enemigos: cada uno es un cilindro. Devuelve el más cercano antes de "max", y si fue en la cabeza
-const RAYO={e:null,t:0,cabeza:false};
+const RAYO={e:null,t:0,cabeza:false,zona:0};
 function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
   RAYO.e=null;RAYO.t=max;RAYO.cabeza=false;
   const A=dx*dx+dz*dz;
@@ -74,7 +74,7 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
     if(Math.abs(dy)>1e-9){const a=(y0-oy)/dy,b=(y1-oy)/dy;t0=Math.max(t0,Math.min(a,b));t1=Math.min(t1,Math.max(a,b));}
     else if(oy<y0||oy>y1)continue;
     if(t1<t0||t0>=RAYO.t)continue;
-    RAYO.e=e;RAYO.t=t0;
+    RAYO.e=e;RAYO.t=t0;RAYO.zona=0;if(e.ari){RAYO.zona=arieteApunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
     // la altura a la que pasa por el centro del cuerpo decide si es cabeza
     const tc=A>1e-9?clamp(-(cx*dx+cz*dz)/A,t0,t1):t0;
     RAYO.cabeza=oy+dy*tc>y0+e.h*0.8;
@@ -199,7 +199,7 @@ function updClavadas(){
   }
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
-function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col){
+function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona){
   const marca=a.marca||a.marcaAfin&&afinDe(j,a)&&a.marcaAfin;
   if(marca){e.pint=marca;e.pintCol=a.marca?col:0x3fd0c0;}
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
@@ -207,7 +207,8 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col){
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
   if(CONFIG.pantalla.marcasGolpe)puff(x,y,z,a.marca?7:5,a.marca?e.pintCol:0x7a1f22,2.4,1.6);
-  hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j);
+  if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
+  hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j,zona);
 }
 // el tranquilizante del Veterinario dura el doble
 const AR_DUERME=(j,a)=>a.duerme*(a===ARMAS.dardosLarga&&afinDe(j,a)?2:1);
@@ -233,7 +234,7 @@ function updVuelo(dt){
     }
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
-      impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col);
+      impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col,h.zona);
       if(a.zona)zonaCae(s,a,x,y,z,d,e);
       if(a.recupera&&simRnd()<a.recupera&&!ZR.ajeno)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]],a.mun);
       s.a=false;s.m.visible=false;continue;
@@ -309,14 +310,14 @@ function dispararArma(j,id,dir,op={}){
       const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),suelo=d[1]<0?-oy/d[1]:Infinity,T=Math.min(lim,muro,suelo);
       const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
       if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
-        const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
+        const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z,zona:h.zona};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
       }else if(T<lim){puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);if(typeof FXT!=="undefined")FXT.chispa(x,y,z,!!a.perdigones);}
       if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}
     }
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza
       const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
-      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z);
+      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona);
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }

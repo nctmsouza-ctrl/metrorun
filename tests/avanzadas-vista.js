@@ -78,12 +78,19 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await hasta('panel', () => !avzEl.hidden && /VUELVE/.test(avzTit.textContent), null, 8000);
     await p.evaluate(() => { AVZ.a.arranque = AVZ.C.arranque - 1; });
     await hasta('encendida', () => AVZ.a.fase === 2 && AVZ.luz === 9999 && LUCES_TORRE.every(l => !l.off));
+    await hasta('llegaElJefe', () => AVZ.a.jefe && AVZ.a.jefe.zm.G && !AVZ.a.vencido && !AVZ.p.premio.visible && !inSafe(AVZ.C.x, AVZ.C.z));
+    // pelea de verdad (hasta 60 s: con el PC ocupado el juego va más lento), dando vueltas cerca: solo importa que pase por varios ataques sin errores
+    await p.evaluate(async () => { const E = AVZ.a.jefe, t0 = performance.now(); window._vio = new Set(); E.hp = E.max * 0.59;
+      while (performance.now() - t0 < 60000 && !(_vio.size >= 6 && E.ari.fase === 2 && E.zm.nube)) { const k = (performance.now() - t0) / 1800; st.invuln = 1; st.hp = hpMax(); ponerEn(st, -96 + Math.cos(k) * 9, 0.17, -184 + Math.sin(k) * 9, null); _vio.add(E.ari.acc); await new Promise(r => setTimeout(r, 120)); } });
+    await hasta('pelea', () => _vio.size >= 6 && AVZ.a.jefe.ari.fase === 2 && AVZ.a.jefe.zm.nube);
+    await p.evaluate(() => hitEnemy(AVZ.a.jefe, 1e6, 1, 0, 4, 0, players[0])); await hasta('vencido', () => AVZ.a.vencido && !AVZ.a.jefe && ARI_CAIDOS.length === 1);
+    await p.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
     await ir(C.x, 0.17, C.z - 9.6); await usar('ASCENSOR'); await hasta('ascensorSube', () => st.y > 5);
     await ir(C.premio.x, C.techo, C.premio.z + 1); await usar('ABRIR'); await hasta('premio', () => AVZ.a.premio);
     await entrar(); await p.evaluate(() => startGame(true));
     await hasta('sigueEncendida', () => AVZ.on && AVZ.a.fase === 2 && AVZ.a.premio && !torreSinLuz() && inSafe(AVZ.C.x, AVZ.C.z));
     paso = 'fin';
-  } catch (e) { errs.push(paso + ': ' + e.message.split('\n')[0]); }
+  } catch (e) { errs.push(paso + ': ' + e.message.split('\n')[0]); if (paso === 'pelea') errs.push(await p.evaluate(() => { const E = AVZ.a.jefe; return JSON.stringify({ vio: [...(window._vio || [])], E: E && [E.ari.acc, E.ari.fase, E.hp / E.max, E.x, E.z, E.ari.olvido], st: [st.x, st.z, st.hp, st.inmovil], nube: !!E?.zm.nube, paused, enemigos: enemies.length }); })); }
   await b.close();
   const malos = Object.keys(pasos).filter(k => !pasos[k]), ok = !errs.length && !malos.length && paso === 'fin';
   console.log(`${ok ? '✔' : '✗'} avanzadas-vista ${JSON.stringify({ pasos: Object.keys(pasos).length, malos, errores: errs })}`);

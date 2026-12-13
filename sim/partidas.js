@@ -103,6 +103,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
       sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo() };
+      if (m.jefe === 'ariete') sala.mundo.prueba = true; // partida para probar al jefe de la Torre
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
       sala = codigo ? salas.get(codigo) : [...salas.values()][0];
@@ -110,7 +111,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (sala.jugadores.length >= M.CONFIG.jugador.maxJugadores) return `La partida está llena (${M.CONFIG.jugador.maxJugadores} jugadores).`;
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
-    const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
+    const p = M.redAparicion(lugar, sala.mundo.prueba ? M.CONFIG.jefeAriete.pruebaEn : undefined), j = M.crearJugador(sala.ids++);
     Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0], curo: 0, usos: [] });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe

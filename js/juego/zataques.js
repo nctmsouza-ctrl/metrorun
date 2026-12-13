@@ -363,7 +363,8 @@ const ZA = (function () {
   function busy(e) { for (const a of L) if (a.owner === e && a.lock && a.lock()) return true; return false; }
   return {
     lob, charco, fan, onda, puas, lluvia, rayo, orbes, salto, succion, later, update, clear,
-    busy, lista: L, get count() { return L.length;
+    busy, _: { add, mesh, marker, kill, hit, pd, sacudir, G, Y }, lista: L, // "_": para ataques escritos en otro archivo (jefe-ariete.js)
+    get count() { return L.length;
     }
   };
 })();

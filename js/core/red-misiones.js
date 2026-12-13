@@ -93,7 +93,7 @@ function redPasoMisiones(w,js,dt){
     else if(p.fase)for(const t of postaPaso(p,lleva||js[0],dt)){ev.posta.push({t,j:lleva});if(t==="pisa")emitNoise(lleva.st.x,lleva.st.z,POS_.ruido,"world");}
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
     const h=EQ_.hoyo;
-    for(const e of ev.torre)if(e.t==="encendida")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
+    for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
     for(const e of ev.estanque){
       if(e.t==="andando")e.xp=misionXP({x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2},EQ_.xp,js);
       else if(e.t==="ahogo")hurt(EQ_.ahogo.dano,e.j);
@@ -106,7 +106,7 @@ function misionesFoto(m,alijo){
   const t=m.torre,e=m.estanque,p=m.posta;
   m.texto={
     alijo:JSON.stringify(alijo.stock),
-    torre:JSON.stringify({fase:t.fase,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
+    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
     estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
     posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo})
   };

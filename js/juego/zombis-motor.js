@@ -144,6 +144,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
 
   /* ---------- modelo ---------- */
   function zModel(variant) {
+    if (variant === "ariete") return arieteModelo();
     const J = {};
     for (const n in JOINTS) {
       const [par, x, y, z] = JOINTS[n], g = new THREE.Group();
@@ -231,6 +232,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
     cyborg: ["heavy", 1.7, 2.5, 1.1], enfermera: ["walker", 0.9, 2.7, 0.95],
     // abominaciones: la vida es un multiplicador de la vida base
     coro: ["abom", 1.2, 1.9, 2.6], madre: ["abom", 1.4, 1.6, 2.5], tejedor: ["boss", 0.9, 4.4, 2.3], cosido: ["abom", 1.5, 2.2, 2.7],
+    ariete: ["ariete", 1, 3.1, 3.7], // jefe con modelo propio (jefe-ariete.js)
     boca: ["abom", 1.1, 2.3, 2.7], cableado: ["abom", 1.2, 2.1, 2.7], colmena: ["abom", 1.1,
     2, 2.6], desollado: ["boss", 0.9, 3.8, 3.0]
   };
@@ -267,6 +269,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   function zAttack(e) { if (e.zm) e.zm.atk = 0.5; }
   function zAnimate(e, dt, speed) {
     if (SIN_DIBUJO) { e.zm.atk = Math.max(0, e.zm.atk - dt); return; }
+    if (e.ari) { arieteAnima(e, dt, speed); return; }
     const m = e.zm, g = m.gait, A = GAIT[g] || GAIT.walker, k = Math.min(1, speed / (g === "runner" ? 4 : 2));
     if (g === "crawler") { // se arrastra: torso casi horizontal, brazos que tiran hacia adelante
       m.t += dt * 3.2 * (0.3 + 0.7 * k);
@@ -301,11 +304,13 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   const CORPSES = [];
   function zCorpse(e) {
     if (!e.zm || SIN_DIBUJO) return;
+    if (e.ari) { arieteCae(e); return; }
     e.g.visible = true;
     CORPSES.push({ g: e.g, m: e.zm, t: 0, dir: Math.random() < 0.6 ? 1 : -1, y0: e.g.position.y, sc: e.g.scale.x });
     if (CORPSES.length > 60) CORPSES.shift(); 
   }
   function updCorpses(dt) {
+    if (!SIN_DIBUJO) arieteCaidos(dt);
     for (let i = CORPSES.length - 1; i >= 0; i--) {
       const c = CORPSES[i], m = c.m; c.t += dt;
       const f = Math.min(1, c.t / 0.65), ease = f * f * (3 - 2 * f), bounce = f >= 1 ? Math.max(0,
@@ -321,7 +326,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   }
   function zClearCorpses() { CORPSES.length = 0; }
   return {
-    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && !ABOM[v]),
+    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && v !== "ariete" && !ABOM[v]),
     Z_ABOM: Object.keys(ABOM)
   };
 })();

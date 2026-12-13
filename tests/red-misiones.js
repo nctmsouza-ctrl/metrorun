@@ -58,9 +58,12 @@ async function abrir(b, url, boton, vocacion) {
     await wait(400); const cajas = await A.evaluate(() => AVZ.a.accesos.map(c => c.vida > 0 && c.caja.y1 > 1));
     await poner(A, ja, C.tablero.x, 0.2, C.tablero.z + 0.8); await poner(B, jb, C.x, 0.2, C.z - 5);
     const xp = [ja, jb].map(j => j.prog.xp + j.prog.lvl * 1e6); await usar(A, 'PALANCA'); await jugar(A); await hasta('arranca', () => m.torre.arranque > 0);
-    m.torre.arranque = C.arranque - 1; for (const c of m.torre.accesos) if (c.vida > 0) c.vida = 100; await hasta('encendida', () => m.torre.fase === 2); await wait(600);
+    m.torre.arranque = C.arranque - 1; for (const c of m.torre.accesos) if (c.vida > 0) c.vida = 100; await hasta('encendida', () => m.torre.fase === 2); await wait(1500);
+    // con la corriente llega el Ariete: lo ven los dos y la Torre se gana al vencerlo
+    const z = m.torre.jefe, llega = await Promise.all([A, B].map(p => p.evaluate(() => !!arieteVivo() && AVZ.a.jefe === true && !AVZ.a.vencido)));
+    await poner(A, ja, z.x, 0.1, z.z + 8); await hasta('vencido', () => { z.hp = 0; return m.torre.vencido; }); await wait(600);
     const fin = await Promise.all([A, B].map(p => p.evaluate(() => [AVZ.a.fase, torreSinLuz(), prog.lvl, prog.xp])));
-    prueba('corriente', cajas.join() === 'false,true,true' && [ja, jb].every((j, i) => j.prog.xp + j.prog.lvl * 1e6 > xp[i] && fin[i].join() === [2, false, j.prog.lvl, j.prog.xp].join()), { cajas, fin });
+    prueba('corriente', cajas.join() === 'false,true,true' && llega.every(Boolean) && [ja, jb].every((j, i) => j.prog.xp + j.prog.lvl * 1e6 > xp[i] && fin[i].join() === [2, false, j.prog.lvl, j.prog.xp].join()), { cajas, llega, fin });
     await poner(A, ja, C.premio.x, C.techo + 0.05, C.premio.z + 1); await usar(A, 'ABRIR'); await wait(200); await poner(B, jb, C.premio.x, C.techo + 0.05, C.premio.z - 1); await usar(B, 'ABRIR');
     prueba('premioDeCadaUno', await A.evaluate(() => AVZ.a.premio) && await B.evaluate(() => AVZ.a.premio), {});
 
