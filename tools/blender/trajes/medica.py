@@ -1,7 +1,7 @@
 # Metrorunners · tools/blender/trajes/medica.py — trajes v2 de la Médica: Paramédica, Rescatista, Trauma, Cirujana de campo.
 # Qué cambia respecto de la v1 (niveles.py): las protecciones son cáscaras delgadas medidas sobre el brazo o la pierna (ya no esferas infladas),
 # cada cosa cuelga de algo (correa, hebilla, abrazadera), nada cruza la mochila ni el tanque, y la tela suelta sigue la convención de viento
-# (cadenas cinta*, abrigo*, panuelo*: ver cuelga() en piezas.py). Manos y muñecas quedan libres para el agarre del arma.
+# (cadenas cinta*, capa*, panuelo*: ver cuelga() en piezas.py). Manos y muñecas quedan libres para el agarre del arma.
 # Coordenadas de Blender: x derecha, y frente, z arriba. Ángulos de las cáscaras: 0 = frente, pi/2 = lado de afuera, pi = atrás.
 from piezas import *
 from piezas import _pano, _lim
@@ -179,7 +179,7 @@ def rodillera(side, col=W, vivo=G, mat="esmalte", blanda=False):
     fn = domo(c, (0.07, 0.058, 0.05) if blanda else (0.078, 0.064, 0.056), (0, 1, 0), (0, 0, -1), th); placa(fn, 6, 6, 0.006, col, bn, "goma" if blanda else mat, inset=0.06, dentro=(x, yf - 0.06, 0.45), prio=1.1)
     if not blanda:
         fn = domo((x, yf - 0.022, 0.462), (0.03, 0.03, 0.036), (0, 1, 0), (0, 0, -1), lambda phi: math.radians(50)); placa(fn, 4, 4, 0.005, vivo, bn, mat, inset=0.08, dentro=(x, yf - 0.06, 0.45))
-    cinta(bn, 0.468, ancho=0.02, mat="nailon", a0=0.75, a1=PI2 - 0.75, grosor=0.003, col=CINTA)
+    cinta(bn, 0.36, ancho=0.02, mat="nailon", grosor=0.003, col=CINTA)   # bajo la articulación (z 0,42): encima, al doblar la rodilla quedaba como un aro suelto
 
 
 def canillera(side, col=W, vivo=G, mat="esmalte"):
@@ -257,37 +257,9 @@ def camilla():
     ribbon([tuple(c + ax * -0.21 + Vector((-0.04, -0.035, -0.01))), tuple(c + ax * -0.27 + Vector((-0.055, -0.045, -0.03))), tuple(c + ax * -0.33 + Vector((-0.065, -0.045, -0.04))), tuple(c + ax * -0.39 + Vector((-0.07, -0.04, -0.05)))], 0.024, CU, "pack", "cinta3a", mat="nailon", cara=(0.5, -1, 0))   # punta suelta de la amarra
 
 
-def faldon():
-    """faldón de dos paños que cuelga del cinturón por detrás (abrigo1*, abrigo2*): no toca las piernas ni las manos; ribete verde y pespunte"""
-    zt = 0.80
-    def rcuerpo(a):
-        d = Vector((math.sin(a), math.cos(a), 0)); r = 0.0
-        for z in (0.80, 0.76, 0.72, 0.68):
-            h = e.arbol.ray_cast(Vector((0, 0, z)) + d * 0.5, -d, 0.5)
-            if h[0] is not None: r = max(r, 0.5 - h[3])
-        return r
-    for k, sd in enumerate(LADOS):
-        A = [PI - sd * (0.05 + 0.95 * i / 8) for i in range(9)]; R0 = [rcuerpo(a) + 0.02 for a in A]; rm = max(R0); R0 = [0.5 * (r + rm) for r in R0]
-        zb = lambda u: 0.335 + 0.15 * u ** 1.6
-        def pt(u, v, A=A, R0=R0, sd=sd, zb=zb):
-            x = u * 8; i = min(7, int(x)); t = x - i; a = A[i] + (A[i + 1] - A[i]) * t; r = R0[i] + (R0[i + 1] - R0[i]) * t
-            r += (0.045 + 0.015 * (1 - u)) * v ** 0.85 + 0.012 * v * math.sin(u * PI * 3.5 + 0.6); return Vector((math.sin(a) * r, math.cos(a) * r * 1.02, zt + (zb(u) - zt) * v))
-        nu, nv = 7, 12
-        def pinta(p, n, pt=pt, zb=zb):
-            best = (1e9, 0, 0)
-            for i in range(57):   # (u, v) aproximados del texel
-                u = i / 56; v = min(1.0, max(0.0, (zt - p.z) / (zt - zb(u)))); d = (pt(u, v) - p).length_squared
-                if d < best[0]: best = (d, u, v)
-            _, u, v = best; largo = zt - zb(u); canto = min(u, 1 - u) * 0.22; abajo = (1 - v) * largo; d = min(canto, abajo)
-            if d < 0.02: return hexc(G)
-            if 0.024 < d < 0.0262 and math.sin((p.x + p.z) * 620) > -0.2: return hexc("#c9cdc4")
-            if v < 0.035: return hexc("#c9cdc4")
-            return mezcla(W, "#b9beb4", 0.5 * ss(0.3, 0.0, abajo + 0.04 * nz(p * 12)) + 0.18 * ss(0.2, 0.6, nz(p * 5 + Vector((3, 1, 9)))))
-        tela("abrigo%d" % (k + 1), "hips", pt, nu, nv, 3, 4, pinta, grosor=0.004, prio=0.75)
-    # cinturón del faldón: arco rígido por detrás, con remaches y hebilla verde
-    def fnb(u, v):
-        a = PI - 1.12 + 2.24 * u; d = Vector((math.sin(a), math.cos(a) * 1.02, 0)); return Vector((0, 0, zt - 0.012 + 0.04 * v)) + d * (0.5 * (rcuerpo(a) + 0.02 + max(rcuerpo(PI - 0.5), rcuerpo(PI + 0.5)) + 0.02) + 0.003), Vector((math.sin(a), math.cos(a), 0))
-    placa(fnb, 12, 1, 0.006, GR, "hips", "polimero", inset=0.03, dentro=(0, 0, zt)); p, d = fnb(0.5, 0.5); box(tuple(p + d * 0.008), (0.06, 0.012, 0.046), G, "hips", bev=0.004, mat="esmalte"); rv([tuple(fnb(u, 0.5)[0] + fnb(u, 0.5)[1] * 0.007) for u in (0.12, 0.3, 0.7, 0.88)], "hips", 0.0055, d=(0, -1, 0))
+def capa():
+    """capa blanca con ribete verde (capaa..c): va abrochada arriba de la mochila, por detrás del tanque y del asta, y cae hasta la pantorrilla"""
+    cape(W, z0=1.24, z1=0.36, w0=0.22, w1=0.42, y0=-0.385, bn="pack", flare=0.08, borde=G)
 
 
 def estandarte():
@@ -338,6 +310,6 @@ def medica(n):
         hombrera(1, STEEL, STEEL, 1.08, mat="chapa", laminas=3); hombrera(-1, BONE, G, 1.0, mat="pintura", cruz=True, laminas=1)
         for sd in LADOS: antebrazo(sd, STEEL, STEEL, mat="chapa", barras=True); rodillera(sd, STEEL, "#17171a", mat="chapa"); canillera(sd, BONE, STEEL, mat="pintura"); muslera(sd, STEEL if sd > 0 else BONE, GD, mat="chapa" if sd > 0 else "pintura")
         brazal(2, roto=True); bolsillos(); tijeras(); camilla(); suero(1); radio(); foco(1)
-    if n == 4:   # Cirujana de campo: blanca entera, ribetes verdes, luces blancas, faldón y estandarte
+    if n == 4:   # Cirujana de campo: blanca entera, ribetes verdes, luces blancas, capa y estandarte
         for sd in LADOS: hombrera(sd, W, G, 1.1, laminas=2, luz=True, cruz=sd > 0); antebrazo(sd, W, G, luz=True); rodillera(sd, W, G); canillera(sd, W, G); muslera(sd, W, G); suero(sd)
-        gola(); faldon(); estandarte(); foco(3); tijeras()
+        gola(); capa(); estandarte(); foco(3); tijeras()

@@ -9,7 +9,8 @@
 const _tv=new THREE.Vector3(),_tu=new THREE.Vector3(),_tw=new THREE.Vector3(),_tq=new THREE.Quaternion(),_tq2=new THREE.Quaternion(),_te=new THREE.Vector3();
 /* cápsulas del cuerpo: [hueso a, punto, hueso b, punto, radio] con los puntos respecto de cada hueso (m). Las dos últimas (brazos) solo las siente el poncho */
 const TRAJE_CAPS=[["hips",[0,-0.02,0],"chest",[0,0.14,0],0.165],["chest",[0,0.2,0],"head",[0,0.16,0],0.1],["thL",[0,0,0],"knL",[0,0,0],0.095],["thR",[0,0,0],"knR",[0,0,0],0.095],["knL",[0,0,0],"anL",[0,0,0],0.075],["knR",[0,0,0],"anR",[0,0,0],0.075],
-  ["shL",[0,0,0],"elL",[0,0,0],0.065],["shR",[0,0,0],"elR",[0,0,0],0.065]],CAPS_CUERPO=6;
+  ["shL",[0,0,0],"elL",[0,0,0],0.065],["shR",[0,0,0],"elR",[0,0,0],0.065],["elL",[0,0,0],"wrL",[0,0,0],0.055],["elR",[0,0,0],"wrR",[0,0,0],0.055]],CAPS_CUERPO=6;
+const TELA_BRAZOS=["poncho","capa","abrigo"]; // telas anchas que los brazos empujan (las cintas y pañuelos chicos, no: se enredarían en el brazo)
 const TELA_ALIAS={ci:"cinta",cola:"cinta",del:"delantal"}; // nombres que ya ponen ribbon(), tails() y frontcloth() (tools/blender/trajes/piezas.py)
 // nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de un abrigo
 function telaDe(nombre){
@@ -29,7 +30,7 @@ function trajeCadenas(cad,ori){
   const L=cad.map(c=>{const X=c.q.x,n=X.length,q=c.q,T=telaDe(_telaNombre(q)),d=T.t&&CONFIG.trajes.telas[T.t];
     return {...c,n,T,k:d||{aire:(1-q.a)*60,roce:0.01,forma:q.r,tope:q.t},g:d?1:q.g,v:d||q.v?1:0,fase:(q.x[0][0]+q.x[0][2])*9,
       r:X.map(x=>new THREE.Vector3(x[0]-c.po[0],x[1]-c.po[1],x[2]-c.po[2])),fr:c.fo?new THREE.Vector3(X[n-1][0]-c.fo[0],X[n-1][1]-c.fo[1],X[n-1][2]-c.fo[2]):null,
-      rad:X.map(x=>TRAJE_CAPS.map((C,i)=>i>=CAPS_CUERPO&&T.t!=="poncho"?0:Math.min(C[4],Math.max(0.03,_capDist(x[0],x[1],x[2],reposo[i])-0.004)))),
+      rad:X.map(x=>TRAJE_CAPS.map((C,i)=>i>=CAPS_CUERPO&&!TELA_BRAZOS.includes(T.t)?0:Math.min(C[4],Math.max(0.03,_capDist(x[0],x[1],x[2],reposo[i])-0.004)))),
       d:X.slice(1).map((x,i)=>new THREE.Vector3(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),l:X.slice(1).map((x,i)=>Math.hypot(x[0]-X[i][0],x[1]-X[i][1],x[2]-X[i][2])),
       N:T.t?X.map(x=>T.t==="capa"?new THREE.Vector3(0,0,1):new THREE.Vector3(x[0],0,x[2]+1e-4).normalize()):null,nw:new THREE.Vector3(),pq:new THREE.Quaternion(),
       P:new Float64Array(n*3),A:new Float64Array(n*3),R:new Float64Array(n*3)};});

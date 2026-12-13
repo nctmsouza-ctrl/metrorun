@@ -1,6 +1,6 @@
 # Metrorunners · tools/blender/trajes/ingeniero.py — los 4 trajes del Ingeniero, retocados (v2): Maestro, Capataz, Soldador, Exo-Grúa.
 # Reemplaza a ingeniero() y a la parte "ingeniero" de mas() en niveles.py. Usa las formas de taller.py y piezas.py sin cambiarlas.
-# Tela que flota (convención del hilo de viento): cadenas de cuelga() llamadas cinta, panuelo, abrigoa..d, delantala..c.
+# Tela que flota (convención del hilo de viento): cadenas de cuelga() llamadas cinta, panuelo, delantala..c.
 # Reglas de este retoque: nada atraviesa el cuerpo ni otra pieza, cada cosa cuelga de algo (correa, gancho, hebilla), nada en las manos.
 from piezas import *
 from piezas import _lim
@@ -37,19 +37,6 @@ def tela(nombre, padre, pt, us, N, nu, nv, col, mat="lona", grosor=0.006, prio=0
         if q > 0: o[a[i + 1]] = (1 - t) * q; o[b[i + 1]] = t * q
         kf = ss(fija, 0.0, v); o = {h: w * (1 - kf) for h, w in o.items()}; o[padre] = o.get(padre, 0) + kf; return _lim(o)
     return pieza(f, col, padre, mat, liso=True, prio=prio, regla=regla)
-
-
-def _radio(arb, ang, zs, rmax=0.45):
-    """hasta dónde llega el cuerpo desde el eje vertical en la dirección ang (0 = frente, + derecha), lo más ancho entre las alturas zs"""
-    d = Vector((math.sin(ang), math.cos(ang), 0)); r = 0.08
-    for z in zs:
-        h = arb.ray_cast(Vector((0, 0, z)) + d * rmax, -d, rmax)
-        if h[0] is not None: r = max(r, rmax - h[3])
-    return r
-
-
-def _tronco():
-    T = e.T[np.isin(e.dom[e.T], ["hips", "spine", "thL", "thR", "coat"]).all(1)]; return BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in T], all_triangles=True)
 
 
 def _tela_lona(col, z_ruedo, reflejo=None, pesp="#f2ead8"):
@@ -173,23 +160,9 @@ def maestro():
     yp = frente(0.105, 1.15, 0.04, 0.05) + 0.01; box((0.105, yp, 1.15), (0.07, 0.01, 0.06), "#b98a1f", "chest", bev=0.004, mat="lona", prio=1.05); cy2(0.0045, 0.07, (0.085, yp + 0.008, 1.175), "#b7421f", "chest", bev=0.001, mat="madera"); box((0.115, yp + 0.008, 1.172), (0.016, 0.008, 0.06), "#9aa0a6", "chest", bev=0.002, mat="aluminio"); box((0.115, yp + 0.013, 1.176), (0.01, 0.003, 0.018), "#b7d86a", "chest", bev=0.001, mat="plastico")
 
 
-def faldon(col=AMB2):
-    """faldón del abrigo de capataz: cae por detrás desde el cinto hasta media pierna, con tajo al centro (cuatro cadenas: abrigoa..d)"""
-    arb = _tronco(); a0, a1 = math.radians(112), math.radians(248); z0, z1 = 0.845, 0.50; zs = [0.84, 0.80, 0.76, 0.72, 0.68, 0.62, 0.56]
-    def R(a): return max(_radio(arb, a + da, zs) for da in (-0.12, 0, 0.12)) + 0.022
-    cache = {}
-    def pt(u, v):
-        a = a0 + (a1 - a0) * (u + 1) / 2; r = cache.setdefault(round(a, 4), R(a)); tajo = 0.012 * v * (1 if u >= 0 else -1) * ss(0.25, 0.0, abs(u)); r = r * (1 + 0.07 * v) - 0.02 + (0.011 * math.sin(u * 10 + 1) + 0.006 * math.sin(u * 23)) * (0.25 + v)
-        return Vector((math.sin(a) * r + tajo, math.cos(a) * r, z0 + (z1 - z0) * v - 0.012 * ss(0.5, 1.0, abs(u)) * v))
-    def nor(u, v): a = a0 + (a1 - a0) * (u + 1) / 2; return Vector((math.sin(a), math.cos(a), 0)) * -1
-    pin = _tela_lona(col, z1, reflejo=(z1 + 0.05, z1 + 0.085))
-    tela("abrigo", "hips", pt, (-0.8, -0.27, 0.27, 0.8), 4, 16, 10, pin, grosor=0.006, nor=nor)
-    f = banda(arb, (0, 0, 0.862), (0, 0, 1), (0, 1, 0), a0 - 0.05, a1 + 0.05, 0.04, 0.008, 0.02, n=14, rmax=0.4); pieza(f, mezcla(col, "#1a1714", 0.35), "hips", "lona", liso=True, prio=0.9)   # pretina: tapa la costura del faldón
-
-
 def capataz():
-    """nivel 2: abrigo largo de capataz, hombreras cuadradas, guardas de cuero, cuello alto, arnés con cabo de vida y funda al muslo"""
-    faldon(); arnes(); cuello("#2a2c30")
+    """nivel 2: capataz con hombreras cuadradas, guardas de cuero, cuello alto, arnés con cabo de vida y funda al muslo"""
+    arnes(); cuello("#2a2c30")
     for sd in LADOS: hombrera(sd, "#2f3136", NEG, AMB, mat="polimero"); antebrazo(sd, LEA, mat="cuero"); rodillera(sd)
     thigh(-1, LEA)
     # cabo de vida: mosquetón grande colgado de la anilla del pecho (cadena propia: no es tela)

@@ -114,7 +114,7 @@ def rodillera(side, col, ribete=None, mat=None, dibujo=False):
         return d
     o = concha(bn, lambda u: 0.385 + 0.02 * abs(2 * u - 1) ** 2, lambda u: 0.515 - 0.022 * abs(2 * u - 1) ** 2, RAD(-66), RAD(66), col, g=0.012, sep=0.004, nu=13 if dibujo else 10, nv=12 if dibujo else 8, bulto=bulto, mat=mat, liso=not dibujo)
     if ribete: franja(o, lambda u: 0.494 - 0.02 * abs(2 * u - 1) ** 2, lambda u: 0.512 - 0.02 * abs(2 * u - 1) ** 2, ribete, 0.1, 0.9, g=0.004, mat="plastico")
-    cinta(bn, 0.40, ancho=0.018, mat="nailon", grosor=0.003); return o
+    cinta(bn, 0.36, ancho=0.018, mat="nailon", grosor=0.003); return o   # bajo la articulación de la rodilla (z 0,42)
 
 
 def canillera(side, col, ribete=None, mat=None, z0=0.185, z1=0.385, banda_=None):
