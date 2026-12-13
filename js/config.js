@@ -50,7 +50,8 @@ const CONFIG = {
     cadenciaTrote: 3.9,    // pasos por segundo al trotar
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.12,         // cuánto más se echa adelante el tronco en sprint (rad)
-    peso: 1                // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
+    peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
+    brazos: [5, 6.8]       // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
   },
 
   /* ---- Jugador y progreso ---- */

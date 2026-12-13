@@ -151,12 +151,12 @@ const PRUEBAS = {
     return { ok: !errs.length && r.patina < 0.03 && r.hunde < 0.03 && r.pasos < 4.8 && r.muslo > 1 && r.rodilla > 1.9, ...r, errores: errs };
   },
   // agarre de armas (solo dibujo): para TODAS las armas × 6 vocaciones, en reposo, caminando, apuntando y corriendo: ningún vértice de antebrazo o mano
-  // dentro del tronco, la palma izquierda en su apoyo (salvo lo que el arma le deja correrse), muñecas sin torcer (menos de 1,5 rad), las armas largas
-  // siguen a dos manos al correr, nada de esto mueve al jugador, las armas llevan su textura y un arma sin puntos de agarre recibe el de su tipo
+  // dentro del tronco, la palma izquierda en su apoyo (salvo lo que el arma le deja correrse), muñecas sin torcer (menos de 1,5 rad), corriendo
+  // la derecha no suelta el arma larga y la izquierda bracea (y la vuelve a tomar al apuntar), nada de esto mueve al jugador, las armas llevan su textura y un arma sin puntos de agarre recibe el de su tipo
   async manoEnElArma(b) {
     const { p, errs } = await abrir(b);
     const r = await p.evaluate(async () => {
-      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { casos: 0, armas: 0, dentro: 0, peorDentro: '', peorPalma: 0, cualPalma: '', peorMuneca: 0, cualMuneca: '', quieto: true, dosManosCorre: 1, tex: true, defecto: true };
+      const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { casos: 0, armas: 0, dentro: 0, peorDentro: '', peorPalma: 0, cualPalma: '', peorMuneca: 0, cualMuneca: '', quieto: true, dosManosCorre: 1, suelta: 1, braceo: 9, retoma: 0, tex: true, defecto: true };
       const ids = ARMAS3D.ids.filter(id => ARMAS3D.INFO[id]); d.armas = ids.length;
       for (const id of ids) ARMAS3D.malla(id);
       await new Promise(r => setTimeout(r, 1500));
@@ -169,7 +169,11 @@ const PRUEBAS = {
         for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); }
         const m = agarreMide(K); esc.remove(K.player);
         if (m.dentro > d.dentro) { d.dentro = m.dentro; d.peorDentro = cual; }
-        if (modo === 'corre') { if (AGARRE.PORTE[A.porte].cor) d.dosManosCorre = Math.min(d.dosManosCorre, K.ikW); }
+        if (modo === 'corre') { if (AGARRE.PORTE[A.porte].cor) { d.dosManosCorre = Math.min(d.dosManosCorre, K.ikW);
+          if (ARMAS3D.INFO[id].tipo === 'dos') { d.suelta = Math.min(d.suelta, K.suelta); const w = new THREE.Vector3(); let a = 9, z = -9;
+            for (let k = 0; k < 30; k++) { animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 1 }, { x: 0, y: 0, z: 0 }, false); K.player.updateMatrixWorld(true); K.chest.worldToLocal(K.armL.wr.getWorldPosition(w)); a = Math.min(a, w.z); z = Math.max(z, w.z);
+              const q = agarreMide(K); if (q.dentro > d.dentro) { d.dentro = q.dentro; d.peorDentro = cual + ' ' + k; } }
+            d.braceo = Math.min(d.braceo, z - a); for (let k = 0; k < 30; k++) { s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 1 }, { x: 0, y: 0, z: 0 }, false); } d.retoma = Math.max(d.retoma, K.suelta); } } }
         else {
           const sobra = m.dI - (A.atras || 0); if (sobra > d.peorPalma) { d.peorPalma = sobra; d.cualPalma = cual; }
           const mu = Math.max(m.munR || 0, m.munL || 0); if (mu > d.peorMuneca) { d.peorMuneca = mu; d.cualMuneca = cual; }
@@ -184,7 +188,7 @@ const PRUEBAS = {
       d.peorPalma = +(d.peorPalma * 100).toFixed(2); d.peorMuneca = +d.peorMuneca.toFixed(2); d.dosManosCorre = +d.dosManosCorre.toFixed(2); return d;
     });
     await p.close();
-    return { ok: !errs.length && r.tex && r.quieto && r.defecto && r.armas >= 12 && r.casos === r.armas * 24 && r.dentro === 0 && r.peorPalma < 3 && r.dosManosCorre > 0.9 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
+    return { ok: !errs.length && r.tex && r.quieto && r.defecto && r.armas >= 12 && r.casos === r.armas * 24 && r.dentro === 0 && r.peorPalma < 3 && r.dosManosCorre > 0.9 && r.suelta > 0.95 && r.braceo > 0.25 && r.retoma < 0.05 && r.peorMuneca > 0 && r.peorMuneca < 1.5, ...r, errores: errs };
   },
   // cambiar de arma a mitad de un gesto (solo dibujo): desde cada arma, apuntando, recargando o las dos cosas seguidas, se pasa a cada una de las otras,
   // en tercera y en primera persona. Nada puede lanzar un error (pasar de apuntar un arma larga al tubo detenía el dibujo) ni dejar el arma o los brazos sin número
