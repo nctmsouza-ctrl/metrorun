@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 36 KB, 453 líneas
+## js/config.js — 37 KB, 470 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -127,6 +127,10 @@ _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur
 _al centro del recinto, mirando al norte o al sur según de qué lado está la ventana_
 `TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `torreLetreros:156`
 
+## js/mundo/feria.js — 6 KB, 76 líneas
+_toldo: la lona es la pasarela (2,8 m), sobre cuatro fierros y un mesón con cajones_
+`FERIA:6` `buildFeria:7` `TOLDO:9` `FRUTA:13` `puesto:14`
+
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
 `onMR:13` `onDG:20` `xD:28` `YEL:33` `paintRoads:34` `roadRubble:70` `roadLamps:78` `ZRECT:95` `ZCIRC:98` `zoneHit:99` `placeCell:106` `cellSplit:111` `gridFill:125`
@@ -151,9 +155,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 120 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 121 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:113`
+`ZCAMPS:27` `RAIN:114`
 
 ## js/mundo/metro-base.js — 30 KB, 624 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
@@ -270,6 +274,10 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:15` `avzBateria:27` `avzVanoOcupado:33` `avzCaja:38` `avzDespertar:43` `avanzadaUsar:46` `avanzadaSuelta:76` `avzTermina:83` `avzOla:105` `avzGuiar:121` `avanzadaPaso:133` `avanzadaCalmar:169` `avanzadaEncender:177` `avanzadaSegura:184`
 
+## js/juego/posta.js — 2 KB, 37 líneas
+_devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
+`POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
+
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
@@ -309,6 +317,10 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 ## js/juego/avanzadas-vista.js — 19 KB, 272 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `GEO:141` `avzPintar:178` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `updAvanzadas:261`
+
+## js/juego/posta-vista.js — 4 KB, 63 líneas
+_un cuadro (lo llama el bucle)_
+`POSTA:5` `postaCaja:6` `postaIniciar:13` `postaPremio:27` `postaContar:36` `updPosta:45`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

@@ -425,6 +425,23 @@ const CONFIG = {
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
 
+  /* ---- Cadena de frío: la misión de la feria (reglas en js/juego/posta.js, lugares en js/mundo/feria.js) ---- */
+  posta: {
+    frio: 35,        // s de frío al sacar la conservadora
+    hielo: 9,        // s que devuelve cada hielera (sin pasar del máximo)
+    suelo: 2.5,      // en el suelo del pasillo se descongela esto de rápido
+    golpe: 4,        // s que se pierden con cada golpe que recibes
+    espera: 420,     // s hasta que la cámara vuelve a tener una carga
+    ruido: 16,       // m a los que se oye cuando pisas el suelo con la carga
+    camara: { x: -132, y: 5.2, z: -158.2 },
+    entrega: { x: -29.9, y: 0, z: -154 },
+    hieleras: [{ id: "norte", x: -81.5, y: 2.8, z: -157.8 }, { id: "andamio", x: -71, y: 4.4, z: -154 }, { id: "sur", x: -54, y: 2.8, z: -150.2 }],
+    xp: 90,
+    da: { medkit: 1, cartucho: 1 },  // siempre
+    extra: 2,                        // tiradas de la tabla médica si llega con más de la mitad del frío
+    tabla: "medical"
+  },
+
   /* ---- Mundo y gráficos ---- */
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)

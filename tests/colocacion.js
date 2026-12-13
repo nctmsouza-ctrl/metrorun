@@ -10,9 +10,9 @@ const { cargarMundo } = require('../sim/cargar-mundo');
 const AUTORES = ['streetDress', 'roadLamps', 'roadRubble', 'busCorridor', 'streetLamp', 'buildKiosk', 'buildCheckpoint', 'buildSurvivorSign',
   'lamp', 'crate', 'jersey', 'sandbags', 'sandbagRow', 'wire', 'rubble', 'rubblePile', 'modelPile', 'spoilHeap', 'brokenSlab', 'watchtower',
   'sandbagsRing', 'tent', 'fire', 'shrub', 'storeBay', 'house', 'slab', 'lotSlab', 'fillBlock', 'buildPlaza', 'buildCivic', 'buildMercado',
-  'buildEstadio', 'buildCampus', 'buildTemplo', 'buildRail', 'buildCentro', 'buildRim', 'buildTorre', 'buildSurface', 'paintRoads', 'veredasDeBorde'];
-// obstáculos que sí pueden estar en la calzada (es un mundo en ruinas): barricadas, sacos, alambradas y escombros
-const EN_CALZADA_OK = /jersey|sandbag|wire|rubble|roadRubble|modelPile|spoilHeap|brokenSlab|paintRoads/;
+  'buildEstadio', 'buildCampus', 'buildTemplo', 'buildRail', 'buildCentro', 'buildRim', 'buildTorre', 'buildSurface', 'paintRoads', 'veredasDeBorde', 'buildFeria'];
+// obstáculos que sí pueden estar en la calzada (es un mundo en ruinas): barricadas, sacos, alambradas, escombros y la feria libre
+const EN_CALZADA_OK = /jersey|sandbag|wire|rubble|roadRubble|modelPile|spoilHeap|brokenSlab|paintRoads|buildFeria/;
 // objetos que se arman de una vez con varias piezas: se revisan como conjunto (que la base toque el suelo)
 const CONJUNTOS = ['buildKiosk', 'buildCheckpoint', 'buildSurvivorSign'];
 
