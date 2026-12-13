@@ -64,7 +64,7 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
   const A=dx*dx+dz*dz;
   for(const e of enemies){
     if(e.hp<=0)continue;
-    const r=e.r+(margen||0.06),cx=ox-e.x,cz=oz-e.z,y0=e.y+(e.air||0),y1=y0+e.h+0.1;
+    const r=(e.blanco||e.r)+(margen||0.06),cx=ox-e.x,cz=oz-e.z,y0=e.y+(e.air||0),y1=y0+e.h+0.1;
     let t0=0,t1=max;
     if(A>1e-9){
       const B=cx*dx+cz*dz,C=cx*cx+cz*cz-r*r,D=B*B-A*C;
@@ -75,6 +75,7 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
     else if(oy<y0||oy>y1)continue;
     if(t1<t0||t0>=RAYO.t)continue;
     RAYO.e=e;RAYO.t=t0;RAYO.zona=0;if(e.ari){RAYO.zona=arieteApunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
+    if(e.sud){RAYO.zona=sudarioApunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
     // la altura a la que pasa por el centro del cuerpo decide si es cabeza
     const tc=A>1e-9?clamp(-(cx*dx+cz*dz)/A,t0,t1):t0;
     RAYO.cabeza=oy+dy*tc>y0+e.h*0.8;

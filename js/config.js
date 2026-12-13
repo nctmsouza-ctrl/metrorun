@@ -521,8 +521,15 @@ const CONFIG = {
   jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
     vida: 5000, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 2, tanque: 2.5, rota: 1.5, fuego: 0.5, cuerpo: 1 }, // mitad del cono blindado · cuánto entra según dónde le den
-    fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, adelanta: 0.75, pausa: [0.25, 0.75],
-    embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3 }, martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 }, piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 }, escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 }, muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 }, nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 }, pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
+    fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
+    tras: { martinete: 1, piston: 0.8, carga: 0.9, barrido: 0.9, vuela: 1.2, sostiene: 0.8, agarre: 0.75 }, // s que queda expuesto después de cada ataque (el resto: recupera)
+    adelanta: 0.75, pausa: [0.25, 0.75],
+    embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3, frena: 4.5 }, martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 }, piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 }, escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 }, muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 }, nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 },
+    agarre: { llega: 4.6, ancho: 1.25, aviso: 0.8, sostiene: 1.2, dano: 26, lanza: 17, sube: 8, suelta: 1.1 }, // tras el muro de escudos, a quien quede delante
+    salto: { aviso: 0.95, alto: 4.5, gravedad: 45, radio: 3.6, dano: 28, cada: 14, trozos: 5, danoTrozo: 14, onda: { max: 18, v: 11, dano: 16 } }, // desde la fase 2
+    combo: { cerca: 4.6, pegado: 0.6, avisos: [0.55, 0.5, 0.6], llega: [2.9, 3, 3.4], radios: [1.9, 1.9, 2.4], danos: [14, 14, 20], empuje: 15, abierto: 1.5 },
+    barrido: { radio: 5.4, aviso: 0.85, dura: 0.45, dano: 24, salta: 0.9, empuje: 11 }, // salta: con los pies más arriba que esto, pasa por debajo
+    pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
 
   linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
 

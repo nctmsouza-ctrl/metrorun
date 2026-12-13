@@ -134,7 +134,7 @@ function redPasoCiclo(w,js,dt){
       if(c.k==="muerto"){
         j.caida=null;j.caidas++;s.inmovil=false;s.hp=hpMax(j.prog);s.invuln=2;s.sta=100;s.exh=false;
         torreSuelta(s);
-        if(w.prueba){const p=ARI.pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
+        if(w.prueba){const p=(w.prueba==="sudario"?SUD:ARI).pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
         ev.push(["ciclo",{t:"vuelve",j:j.id}]);
       }else{s.arrastra=false;j.caida={k:"muerto",t:CAIDA_.reaparecer,lev:0};ev.push(["ciclo",{t:"muere",j:j.id}]);}
     }

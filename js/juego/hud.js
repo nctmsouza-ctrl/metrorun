@@ -498,7 +498,7 @@ function startGame(resume=false){
       backpack.begin();
     }
   }
-  if(ariPide())arieteProbar();
+  if(ariPide())arieteProbar();else if(jefePide())sudarioProbar();
 }
 {const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");
   if(sv&&btn){

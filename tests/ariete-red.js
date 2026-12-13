@@ -21,17 +21,35 @@ module.exports = async dice => {
     const va = await hasta(() => ver(A)), vb = await hasta(() => ver(B));
     dice('redLoVenLosDos', { ok: !!va && !!vb && va.id === E.id && vb.id === E.id, servidor: E.id, a: va?.id, b: vb?.id });
     // cada acción que empieza en el servidor se ve en los dos
-    const S = new Set(), V = [new Set(), new Set()]; let lejos = 0;
-    await Promise.all([A, B].map(p => p.evaluate(() => { window._acc = []; let n = -1; const f = () => { const e = arieteVivo(); if (e && e.ari.n !== n) { n = e.ari.n; _acc.push([n, e.ari.acc, e.ari.fase]); } requestAnimationFrame(f); }; f(); })));
-    const anota = setInterval(() => S.add(a.n + a.acc), 10); E.hp = E.max * 0.59;
-    await hasta(() => a.fase === 2 && [...S].length > 14, 30000); clearInterval(anota);
+    const S = new Map(), V = [new Set(), new Set()], pegado = [[], []];
+    await Promise.all([A, B].map(p => p.evaluate(() => { window._acc = []; window._peg = []; let n = -1, ta = Date.now(); const f = () => { const e = arieteVivo(), h = Date.now(); if (h - ta > 90) _peg.push([ta, h]); ta = h; if (e && e.ari.n !== n) { n = e.ari.n; _acc.push([n, e.ari.acc, e.ari.fase]); } requestAnimationFrame(f); }; f(); })));
+    const anota = setInterval(() => S.has(a.n + a.acc) || S.set(a.n + a.acc, Date.now()), 10); E.hp = E.max * 0.59;
+    await hasta(() => a.fase === 2 && S.size > 14, 30000); clearInterval(anota);
     await hasta(async () => (await ver(A)).fase === 2 && (await ver(B)).fase === 2, 3000);
     for (const [i, p] of [A, B].entries()) for (const [n, acc] of await p.evaluate(() => _acc)) V[i].add(n + acc);
-    const en = V.map(q => [...S].filter(k => q.has(k)).length / S.size), fb = [(await ver(A)).fase, (await ver(B)).fase];
-    dice('redMismasAccionesYFase', { ok: en.every(q => q > 0.7) && V.every(q => [...q].every(k => S.has(k) || +k.match(/\d+/)[0] < 3 || +k.match(/\d+/)[0] >= a.n - 1)) && fb.every(f => f === 2), vistas: en.map(q => +q.toFixed(2)), de: S.size, fases: fb });
+    for (const [i, p] of [A, B].entries()) pegado[i] = await p.evaluate(() => _peg);
+    // lo que empezó mientras ese navegador estaba pegado (cuadro de más de 90 ms) no cuenta: no tuvo cuadro para verlo
+    const justas = pegado.map(g => [...S].filter(([, t]) => !g.some(([x, y]) => t > x - 250 && t < y + 50)).map(([k]) => k)), en = V.map((q, i) => justas[i].filter(k => q.has(k)).length / justas[i].length), fb = [(await ver(A)).fase, (await ver(B)).fase];
+    dice('redMismasAccionesYFase', { ok: en.every(q => q > 0.7) && V.every(q => [...q].every(k => S.has(k) || +k.match(/\d+/)[0] <= parseInt([...S.keys()][0]) || +k.match(/\d+/)[0] >= a.n - 1)) && fb.every(f => f === 2), vistas: en.map(q => +q.toFixed(2)), de: justas.map(j => j.length), fases: fb });
     // posición: quieto, los tres coinciden
     const q = await hasta(async () => { if (!['recupera', 'anda', 'aturdido', 'furia'].includes(a.acc)) return 0; const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 1.6 && Math.hypot(n.x - E.x, n.z - E.z) < 1.6 && [m, n]; });
     dice('redMismoLugar', { ok: !!q });
+    // piezas con hueso propio: cada una encontró sus vértices en el modelo
+    const hu = await A.evaluate(() => TRAJE.piezas[ARI_CLAVE].userData.nHueso); dice('huesosPropios', { ok: ['tqL', 'tqR', 'tope', 'vast', 'cad', 'man'].every(k => hu[k] > 20), hu });
+    // agarre: los dos ven a A en el puño, sin tirones en su propia pantalla, y después sale volando
+    const quieta = () => hasta(() => ['anda', 'recupera'].includes(a.acc));
+    await quieta(); a.pausa = 99; { const pone = setInterval(() => Object.assign(ja.st, { x: E.x - Math.sin(E.g.rotation.y) * 3.1, z: E.z - Math.cos(E.g.rotation.y) * 3.1, y: 0.05, vx: 0, vz: 0 }), 5); await new Promise(q => setTimeout(q, 700)); clearInterval(pone); await quieta(); } a.acc = 'sostiene'; a.antes = 'agarre'; a.t = 0; a.n++; a.preso = ja; a.y0 = 0; a.tira = undefined; ja.st.invuln = 1e9;
+    await A.evaluate(() => { window._p = []; let t0 = performance.now(), ta = t0, px, py, pz; const f = () => { if (performance.now() - t0 < 1500) requestAnimationFrame(f); const e = arieteVivo(), q = player.position; const h = performance.now(); _p.push([q.y, px === undefined ? 0 : Math.hypot(q.x - px, q.y - py, q.z - pz) / Math.max(0.016, (h - ta) / 1000), e.ari.acc, Math.round(h - ta)]); ta = h; px = q.x; py = q.y; pz = q.z; }; f(); });
+    const alto = await hasta(async () => await B.evaluate(id => { const o = otros.get(id); return o && o.pos.y > 1.5 ? +o.pos.y.toFixed(2) : 0; }, ja.id), 2500);
+    await new Promise(r => setTimeout(r, 1600)); const ag = await A.evaluate(() => _p), lejos2 = Math.hypot(ja.st.x - E.x, ja.st.z - E.z);
+    dice('redAgarre', { ok: !!alto && Math.max(...ag.map(q => q[0])) > 2 && ag.some(q => q[2] === 'sostiene') && lejos2 > 5 && Math.max(...ag.map(q => q[1])) < 120, loVeB: alto, loVeA: +Math.max(...ag.map(q => q[0])).toFixed(2), cuadroMs: Math.max(...ag.map(q => q[3])), mayorVelocidad: +Math.max(...ag.map(q => q[1])).toFixed(2), cae_a: +lejos2.toFixed(1) });
+    // salto: los dos lo ven subir y caer donde el servidor dice
+    await quieta(); a.fase = 2; E.hp = E.max * 0.55; a.pausa = 0; a.saltoT = 0; Object.assign(ja.st, { x: E.x + 18, z: E.z, y: 0.05, vx: 0, vz: 0, agT: 0 }); Object.assign(jb.st, { x: E.x + 18, z: E.z + 3, y: 0.05 });
+    const vuelo = p => p.evaluate(() => new Promise(r => { let m = 0; const t = performance.now(), f = () => { const e = arieteVivo(); m = Math.max(m, e ? e.g.position.y : 0); if (m > 2.5 || performance.now() - t > 25000) r(+m.toFixed(1)); else requestAnimationFrame(f); }; f(); }));
+    let giro = 0; // si a ese lado no hay dónde caer, se prueba otro
+    const fuerza = setInterval(() => { if (a.acc === 'anda') { a.saltoT = 0; a.ult = 'embestida'; } else if (a.acc === 'recupera' && a.t < 0.02) { giro += 0.8; for (const j of [ja, jb]) Object.assign(j.st, { x: E.x + Math.cos(giro) * 18, z: E.z + Math.sin(giro) * 18, y: 0.05 }); } }, 5), su = await Promise.all([vuelo(A), vuelo(B)]); clearInterval(fuerza);
+    await hasta(() => !E.air && a.acc !== 'vuela', 5000); const junto = await hasta(async () => { const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 2 && Math.hypot(n.x - E.x, n.z - E.z) < 2; }, 6000);
+    dice('redSalto', { ok: su.every(v => v >= 2.5) && !!junto, su, junto });
     // A le rompe un tanque por la espalda; desde adelante el servidor no lo acepta
     const detras = k => { const s = Math.sin(E.g.rotation.y), c = Math.cos(E.g.rotation.y); Object.assign(ja.st, { x: E.x + s * 4 * k, z: E.z + c * 4 * k, y: 0.05, vx: 0, vz: 0 }); }, pega = () => A.evaluate(() => hitEnemy(arieteVivo(), 30, 0, 1, 4, 0.1, players[0], 2));
     a.tq[0] = 20; let mentira = true;

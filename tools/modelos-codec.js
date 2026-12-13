@@ -32,7 +32,7 @@ function comprime(M, cara) {
     const c = h >= 0 ? h : r; for (let k = 0; k < 4; k++) { K[w * 4 + k] = M.K[ow * 4 + k]; E.ent(cc[k], K[w * 4 + k] - (c >= 0 ? K[c * 4 + k] : 0)); }
     if (M.Si) { let ig = c >= 0; for (let k = 0; k < 4; k++) { Si[w * 4 + k] = M.Si[ow * 4 + k]; Sw[w * 4 + k] = M.Sw[ow * 4 + k]; if (c >= 0 && (Si[w * 4 + k] !== Si[c * 4 + k] || Sw[w * 4 + k] !== Sw[c * 4 + k])) ig = false; }
       if (c >= 0) E.bit(cs, h >= 0 ? 1 : 2, ig ? 0 : 1);
-      if (!ig) for (let k = 0; k < 4; k++) { const j = Si[w * 4 + k], g = c >= 0 && Si[c * 4 + k] === j; E.sim(cj[k], 6, j); if (k < 3) E.ent(cwg[k + (g ? 0 : 4)], Sw[w * 4 + k] - (g ? Sw[c * 4 + k] : 0)); } }
+      if (!ig) for (let k = 0; k < 4; k++) { const j = Si[w * 4 + k], g = c >= 0 && Si[c * 4 + k] === j; E.sim(cj[k], M.bj || 6, j); if (k < 3) E.ent(cwg[k + (g ? 0 : 4)], Sw[w * 4 + k] - (g ? Sw[c * 4 + k] : 0)); } }
     l.push(w); return w; };
 
   function triangulos(TT, cortes) { // ordena para que cada triángulo comparta arista con uno reciente, y lo escribe

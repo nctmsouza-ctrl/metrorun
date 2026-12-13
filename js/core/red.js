@@ -30,13 +30,13 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false){
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(ariPide()?{jefe:"ariete"}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){red.mia=modo==="crear"&&!ariPide();if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){red.mia=modo==="crear"&&!jefePide();if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
@@ -56,7 +56,7 @@ function redGuardado(){
   return {torre:g.avanzadas?.torre,estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado},pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
-  enRed=true;
+  enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);
   Object.assign(red,{id:m.id,codigo:m.codigo,max:m.max,ips:m.ips,puerto:m.puerto,base:m.yo});
   red.Pmia=Object.assign({},P);
   for(const k in P_DEF)if(!RED_LIBRES.includes(k)&&Number.isFinite(m.P[k])){
@@ -138,7 +138,7 @@ function redEstado(m){
   redCaidas(m.c||[]);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
-  const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
+  const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st,preso=st.agT>0;
   redPoner(st,RED_FIS,RED_FIS_B,y);
   efectosMudos=true;
   for(const p of red.pend){redPaso(red.jr,p.c,FIX);p.f=redLeer(st,RED_FIS,RED_FIS_B);}
@@ -146,7 +146,7 @@ function redEstado(m){
   Object.assign(st,{sq,sqv,shake});
   const dx=a.x-st.x,dy=a.y-st.y,dz=a.z-st.z,d=Math.hypot(dx,dy,dz);
   PS.x-=dx;PS.y-=dy;PS.z-=dz;
-  if(d>3)red.err.x=red.err.y=red.err.z=0; // muy lejos (reaparición, ascensor rechazado): salto directo
+  if(d>(preso?7:3))red.err.x=red.err.y=red.err.z=0; // muy lejos (reaparición, ascensor rechazado): salto directo. En el puño del Ariete el brazo avanza 4 m entre dos mensajes: se suaviza
   else{red.err.x+=dx;red.err.y+=dy;red.err.z+=dz;}
   if(d>0.002){red.med.correcciones++;red.med.suma+=d;red.med.maxima=Math.max(red.med.maxima,d);}
 }

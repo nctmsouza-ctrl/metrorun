@@ -11,7 +11,7 @@ const ZF={ataca:1,enojado:2,quieto:4}; // banderas de cada enemigo
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo"];
+const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   misionesServidor();
@@ -28,7 +28,7 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(g){
-  return {mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
+  return {sud:{},t0:performance.now(),mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
@@ -87,10 +87,11 @@ function redPasoEnemigos(w,js,dt){
         j.cupoZ--;zonaDeArma(a,x,y,z,j,!!e);
       }
     }
-    if(w.prueba&&!arieteVivo()&&(w.espera=(w.espera??3)-dt)<=0){w.espera=15;arieteLlega();} // partida creada con ?jefe=ariete: vuelve a los 15 s
+    if(w.prueba==="ariete"&&!arieteVivo()&&(w.espera=(w.espera??3)-dt)<=0){w.espera=15;arieteLlega();} // partida creada con ?jefe=ariete: vuelve a los 15 s
     updateNoises(dt);
     updZonas(dt);
     updCamps(dt);
+    sudarioNoche(dt);
     pensarEnemigos(dt);
   });
 }
@@ -121,7 +122,7 @@ function redVer(w,j){
     if(V.get(e.id)!==k){V.set(e.id,k);m.push(...a);}
   }
   for(const id of V.keys())if(!ya.has(id)){V.delete(id);q.push(id);}
-  return {n,m,q,j:arieteVer(L.map(v=>v[1]),j)}; // j: qué hace el Ariete, si cambió
+  return {n,m,q,j:arieteVer(L.map(v=>v[1]),j),s:sudarioVer(L.map(v=>v[1]),j)}; // j y s: qué hacen el Ariete y el Sudario, si cambió
 }
 
 /* ================= Navegador ================= */
@@ -129,12 +130,12 @@ const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruid
 const ZR_PASO=7; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
 function redGolpe(e,dmg,kx,kz,kb,stun,zona){
-  if(ZR.ajeno||!e.id)return;
+  if(ZR.ajeno||!e.id||e.sud&&e.sud.acc==="oculto")return;
   const l=Math.hypot(kx,kz)||1;
   ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),...(zona?[zona]:[])]);
   e.flash=0.11;
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?ARI_SON[arieteParte(e,kb,zona,players[0])[0]]:"hit",{boss:e.isBoss});
+  sfx(e.ari?arieteImpacto(e,arieteParte(e,kb,zona,players[0])[0],players[0]):e.sud?sudarioImpacto(e,sudarioParte(e,kb,zona,players[0]),zona):"hit",{boss:e.isBoss});
 }
 function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen
@@ -185,6 +186,7 @@ function redEnemigosEstado(m){
       e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;
     }
     if(m.z.j)arieteRecibe(m.z.j);
+    if(m.z.s)sudarioRecibe(m.z.s);
     for(const id of m.z.q)redQuitar(id);
     ZR.previo=t;
   }

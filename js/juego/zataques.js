@@ -47,8 +47,8 @@ const ZA = (function () {
   const sacudir = k => { for (const j of players) j.st.shake = Math.max(j.st.shake || 0, k); };
   const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
   const blocked = (x, z) => !!pointInBox(x, 0.6, z, 0);
-  // x, z: de dónde viene el golpe; si hay un muro de por medio no llega
-  function hit(n, j, x, z) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0 || x !== undefined && tapado(x, 1.4, z, st)) return false; hurt(n, j); return true; }
+  // x, z: de dónde viene el golpe (y: alto de ese piso); si hay un muro de por medio no llega
+  function hit(n, j, x, z, y = 0) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0 || x !== undefined && tapado(x, y + 1.4, z, st)) return false; hurt(n, j); return true; }
   const SEEN = {}; // consejo la primera vez que aparece cada ataque
   function hint(k, msg, col) { if (SEEN[k]) return; SEEN[k] = 1; toast(msg, col || "#ffd27a"); }
   function add(a) { a.t = 0; L.push(a); return a; }
@@ -153,13 +153,14 @@ const ZA = (function () {
   function onda(x, z, o = {}) {
     const col = o.col || 0xff4a3a, max = o.max || 13, V = o.v || 8, w = mesh(G.wall, col, 0.55,
     true), g = mesh(G.ring, col, 0.8, true);
-    w.position.set(x, Y - 0.05, z); g.position.set(x, Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
+    const y0 = o.y || 0; // y: sobre una azotea, solo a los que están ahí
+    w.position.set(x, y0 + Y - 0.05, z); g.position.set(x, y0 + Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
     hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); tone(90, 40, 0.35, "sawtooth", 0.05);
     return add({ step() {
       const r = 0.6 + V * this.t, f = 1 - r / max; w.scale.set(r, o.h || 0.6, r); g.scale.setScalar(r);
       w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
       for (const j of players) {
-        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || !hit(o.dmg || 14, j, x, z)) continue;
+        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || o.y !== undefined && Math.abs(st.y - y0) > 1.6 || !hit(o.dmg || 14, j, x, z, y0)) continue;
         done.add(j);
         const d = pd(j, x, z) || 1;
         st.vx += (st.x - x) / d * 7;
@@ -240,12 +241,13 @@ const ZA = (function () {
     const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = simRnd() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
     const beam = mesh(G.box, col, 0.3, true), halo = mesh(G.box, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
     const done = new Set(), prev = new Map(); // por jugador: ya golpeado · ángulo anterior
-    hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
+    if (!o.mudo) hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
     high ? "#ff8af8" : "#7ae8ff");
     const A = add({ owner: e, step() {
       if (!alive(e)) return false;
       const k = this.t < T0 ? 0 : Math.min(1, (this.t - T0) / T1), ang = a0 - dir * sw / 2 + dir * sw * k,
       c = Math.cos(ang), s = Math.sin(ang), on = this.t >= T0;
+      this.ang = ang; this.alto = high; // hacia dónde mira quien lo lanza (jefe-sudario-anim.js)
       for (const m of [beam, halo, stripe]) { m.rotation.y = -ang; }
       beam.position.set(e.x + c * Lb / 2, y, e.z + s * Lb / 2);
       halo.position.copy(beam.position);

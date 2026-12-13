@@ -1,28 +1,62 @@
-/* Metrorunners · js/juego/jefe-ariete-vista.js — el Ariete en pantalla: cuerpo, poses de cada ataque, tanques que se rompen, nube de gas, sonido, caída
-   y el modo de prueba (?jefe=ariete). Las reglas están en jefe-ariete.js; aquí solo se dibuja lo que dice e.ari (acción, tiempo, fase y tanques).
+/* Metrorunners · js/juego/jefe-ariete-vista.js — el Ariete en pantalla: cuerpo, huesos de lo que se mueve aparte (tanques, pistón, cadena, manguera), chispas, nube de gas, sonido, caída
+   y el modo de prueba (?jefe=ariete). Las reglas están en jefe-ariete.js; aquí solo se dibuja lo que dice e.ari (acción, tiempo, fase y tanques). Las poses: jefe-ariete-anim.js.
    El cuerpo es un personaje más (crearCuerpo) con el traje "ariete" de tools/blender/jefes/ariete.py, agrandado.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const ARI_CLAVE="ingeniero@ariete",ARI_CAIDOS=[];
-const arieteTrae=()=>trajeCarga("ingeniero","ariete").then(arieteTanques).catch(()=>{}); // se pide antes de que llegue, para que entre entero
-// los dos tanques de la espalda pasan a tener hueso propio: así se sueltan al romperse
-function arieteTanques(){
-  const g=TRAJE.piezas[ARI_CLAVE],u=g.userData;if(u.conTanques)return;u.conTanques=true;
+const arieteTrae=()=>trajeCarga("ingeniero","ariete").then(arieteHuesos).then(ariCalienta).catch(()=>{}); // se pide antes de que llegue, para que entre entero
+// deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
+// Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
+let ariListo=null;
+function ariCalienta(){
+  if(ariListo||SIN_DIBUJO)return;
+  const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
+  for(const m of zMateriales()){const q=new THREE.InstancedMesh(c,m,1);q.receiveShadow=true;pone(q);}
+  for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
+  pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
+  scene.add(g);
+  const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt);
+}
+const ariGasMat=()=>new THREE.SpriteMaterial({map:glowTex,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
+// piezas que pasan a tener hueso propio: los tanques (se sueltan al romperse), el tope y los vástagos del pistón, la cadena del pecho y la manguera del brazo.
+// Se reconocen por dónde están en el modelo: c = {lo,hi}, la caja de cada pieza suelta
+const ARI_CAD=[[-0.36,1.22,-0.14],[-0.2,1.03,-0.27],[0.1,0.9,-0.27],[0.32,0.82,-0.2]],ARI_XD=0.354;
+const ariCadena=c=>{
+  const t=Math.max(...c.hi.map((h,i)=>h-c.lo[i]));if(t<0.03||t>0.13)return false;
+  const q=c.hi.map((h,i)=>(h+c.lo[i])/2);let d=9;
+  for(let i=0;i<3;i++)for(let k=0;k<=10;k++)d=Math.min(d,Math.hypot(...q.map((v,n)=>v-lerp(ARI_CAD[i][n],ARI_CAD[i+1][n],k/10))));
+  return d<0.06;
+};
+const ARI_HUESOS=[
+  ["tqL","chest",[-0.13,1.12,0.36],c=>c.lo[0]>-0.255&&c.hi[0]<-0.005&&c.lo[1]>0.82&&c.hi[1]<1.46&&c.lo[2]>0.2],
+  ["tqR","chest",[0.13,1.12,0.36],c=>c.lo[0]>0.005&&c.hi[0]<0.255&&c.lo[1]>0.82&&c.hi[1]<1.46&&c.lo[2]>0.2],
+  ["tope","elR",[ARI_XD,0.55,0],c=>c.lo[0]>0.1&&c.hi[0]<0.6&&c.lo[1]>0.46&&c.hi[1]<0.615&&Math.abs(c.lo[2])<0.25&&c.hi[0]-c.lo[0]>0.3],
+  ["vast","elR",[ARI_XD,0.67,0],c=>c.lo[0]>0.1&&c.hi[0]<0.6&&c.lo[1]>0.49&&c.lo[1]<0.53&&c.hi[1]>0.64&&c.hi[1]<0.69&&c.hi[0]-c.lo[0]<0.05],
+  ["cad","chest",ARI_CAD[0],ariCadena],
+  ["man","shR",[0.5,1,0.16],c=>c.lo[0]>0.12&&c.hi[0]<0.64&&c.lo[1]<0.92&&c.hi[1]>1.14&&c.hi[1]<1.26&&c.hi[2]>0.26&&c.lo[2]>0,1]
+];
+function arieteHuesos(){
+  const g=TRAJE.piezas[ARI_CLAVE],u=g.userData;if(u.nHueso)return;u.nHueso={};
   const P=g.attributes.position.array,R=_trajePartes(g),C=new Map();
   for(const i of new Set(g.index.array)){const k=R(i);let c=C.get(k);if(!c)C.set(k,c={v:[],lo:[9,9,9],hi:[-9,-9,-9]});c.v.push(i);for(let a=0;a<3;a++){const x=P[i*3+a];if(x<c.lo[a])c.lo[a]=x;if(x>c.hi[a])c.hi[a]=x;}}
-  const I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1;
-  for(const [n,x] of [["tqL",-0.13],["tqR",0.13]]){
-    const h=u.huesos.length;u.huesos.push(n);u.extras.cuelgan.push({p:"chest",h:[n],x:[[x,1.12,0.36],[x,0.9,0.36]],r:0.1,a:0.9,g:0,t:1,f:null,c:0,v:0});u.nTanque=u.nTanque||{};let q=0;
-    for(const c of C.values())if(c.lo[0]>x-0.125&&c.hi[0]<x+0.125&&c.lo[1]>0.82&&c.hi[1]<1.46&&c.lo[2]>0.2)for(const i of c.v){q++;for(let k=0;k<4;k++){I[i*4+k]=k?0:h;W[i*4+k]=k?0:tot;}}
-    u.nTanque[n]=q;
+  const I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1,hu=n=>{let i=u.huesos.indexOf(n);if(i<0){i=u.huesos.length;u.huesos.push(n);}return i;};
+  const pesa=(i,L)=>{let r=tot;for(let k=3;k>=0;k--){const [h,w]=L[k]||[0,0],q=k?(tot===1?w:Math.round(w*tot)):r;I[i*4+k]=h;W[i*4+k]=q;r-=q;}};
+  for(const [n,pa,x,es,blanda] of ARI_HUESOS){
+    const h=hu(n);u.extras.cuelgan.push({p:pa,h:[n],x:[x,[x[0],x[1]-0.22,x[2]]],r:0.1,a:0.9,g:0,t:1,f:null,c:0,v:0});let q=0;
+    for(const c of C.values())if(!c.usada&&es(c)){c.usada=true;for(const i of c.v){q++;
+      if(!blanda)pesa(i,[[h,1]]);
+      else{const k=ariSuave((P[i*3+1]-c.lo[1]-0.04)/(c.hi[1]-c.lo[1]-0.08)),m=2*k*(1-k);pesa(i,[[hu("elR"),(1-k)*(1-m)],[hu("chest"),k*(1-m)],[h,m]]);} // la manguera: una punta en el antebrazo y la otra en la espalda
+    }}
+    u.nHueso[n]=q;
   }
 }
 function arieteViste(zm){
   const K=zm.K=crearCuerpo("ingeniero");K.player.visible=false;zm.g.add(K.player);scene.add(zm.g);
-  Object.assign(zm,{pose:{},paso:0,pie:0,humo:0,tqv:[1,1],nube:null,cae:false});
+  Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae().then(()=>{
     if(!trajeListo("ingeniero","ariete"))return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
     _trajeViste(K,"ariete");K.gunM.visible=false;if(K.espalda)K.espalda.g.visible=false;
+    K.trozo=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,0.34),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
     const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
 }
@@ -41,129 +75,123 @@ function arieteSuena(e){
   else if(a.acc==="arranca"){oye("escombro");puff(x+c*2,0.4,z+s*2,16,0x8d867a,3,3);}
   else if(a.acc==="muro"){oye("clang",1.3);oye("pisada");}
   else if(a.acc==="aturdido"){oye("clang",1.6);oye("martillazo");ariRetumba(e,0.7,40);}
+  else if(a.acc==="agarre"){oye("silbato",0.9);oye("clang",0.5);}
+  else if(a.acc==="sostiene"){oye("clang",1.2);oye("ruge",0.8);}
+  else if(a.acc==="suelta"){oye("clang",1.5);oye("ruge",1);ariRetumba(e,0.3,30);}
+  else if(a.acc==="salto"){oye("silbato",1);oye("escombro",0.6);}
+  else if(a.acc==="vuela"){oye("pistonazo",1.4);oye("gas",0.8);ariRetumba(e,0.5,35);puff(x,(e.air||0)+0.3,z,45,0x8d867a,7,3);}
+  else if(a.acc==="combo"||a.acc==="barrido")oye("silbato",0.8);
   else if(a.acc==="tambalea"){oye("boom");oye("gas",1.4);ariRetumba(e,0.4,40);}
   else if(a.acc==="furia"){oye("ruge",1.2);ariRetumba(e,0.5,60);}
   else if(a.acc==="recupera"){
     if(a.antes==="martinete"){oye("martillazo",1.2);ariRetumba(e,0.7,45);}
     else if(a.antes==="piston"){oye("pistonazo",1.2);ariRetumba(e,0.35,25);}
-    else if(a.antes==="arranca")oye("pistonazo",0.6);
+    else if(a.antes==="arranca"||a.antes==="sostiene")oye("pistonazo",0.6);
+    else if(a.antes==="vuela"){oye("martillazo",1.6);oye("escombro");ariRetumba(e,1,90);ariEmpuje(e.zm,"peso",1.6);puff(x,(e.air||0)+0.5,z,70,0x8d867a,10,5);}
+    else if(a.antes==="combo"){oye("clang",1.2);ariRetumba(e,0.35,22);}
+    if(a.antes==="martinete")ariEmpuje(e.zm,"peso",1.1);else if(a.antes==="piston")ariEmpuje(e.zm,"pec",2.2);
   }
 }
 
-/* ---- poses ---- giros (radianes) que se buscan: co columna y pe pecho [x,y,z] · cu cuello · brazos h hombro [x,y,z] y c codo · piernas m muslo y r rodilla
-   miembro hacia adelante = x positivo; tronco hacia adelante = x negativo; el lado I es -x ---- */
-const ARI_POSE={
-  base:{co:[-0.12,0,0],pe:[-0.1,0,0],cu:0.15,hI:[0.35,0,-0.3],cI:0.8,hD:[0.15,0,0.34],cD:0.55,mI:0.16,rI:-0.3,mD:0.16,rD:-0.3},
-  ruge:{co:[0.12,0,0],pe:[0.26,0,0],cu:0.35,hI:[0.2,0,-1.15],cI:0.7,hD:[0.2,0,1.15],cD:0.7,mI:0.32,rI:-0.5,mD:-0.12,rD:-0.2},
-  apunta:{co:[-0.42,0,0],pe:[-0.3,-0.25,0],cu:0.6,hI:[1.1,0,-0.1],cI:1.3,hD:[-0.85,0,0.35],cD:1.1,mI:0.85,rI:-1.1,mD:-0.25,rD:-0.75},
-  carga:{co:[-0.5,0,0],pe:[-0.25,0.2,0],cu:0.62,hI:[1.25,0,0.1],cI:1.45,hD:[-0.4,0,0.4],cD:1.2},
-  alza:{co:[0.14,0,0],pe:[0.28,-0.12,0],cu:0.05,hI:[0.9,0,-0.5],cI:0.8,hD:[2.95,0,0.1],cD:0.35,mI:0.4,rI:-0.55,mD:-0.15,rD:-0.25},
-  clava:{co:[-0.62,0,0],pe:[-0.5,0.1,0],cu:0.45,hI:[0.2,0,-0.7],cI:0.5,hD:[1.35,0,-0.05],cD:0.08,mI:0.95,rI:-1.3,mD:-0.2,rD:-0.95},
-  arma:{co:[-0.14,-0.35,0],pe:[-0.08,-0.5,0],cu:0.15,hI:[1,0,-0.2],cI:0.7,hD:[-0.75,0,0.25],cD:1.75,mI:0.55,rI:-0.7,mD:-0.3,rD:-0.4},
-  golpe:{co:[-0.28,0.35,0],pe:[-0.2,0.55,0],cu:0.25,hI:[-0.5,0,-0.4],cI:0.9,hD:[1.62,0,-0.1],cD:0.02,mI:0.8,rI:-0.9,mD:-0.45,rD:-0.25},
-  agacha:{co:[-0.75,0,0],pe:[-0.6,0,0],cu:0.3,hI:[1.15,0,-0.15],cI:0.3,hD:[1.15,0,0.15],cD:0.3,mI:1.15,rI:-1.65,mD:0.75,rD:-1.5},
-  alto:{co:[0.12,0,0],pe:[0.22,0,0],cu:-0.1,hI:[2.75,0,-0.15],cI:0.45,hD:[2.75,0,0.15],cD:0.45,mI:0.45,rI:-0.6,mD:-0.2,rD:-0.3},
-  lanza:{co:[-0.4,0,0],pe:[-0.35,0,0],cu:0.4,hI:[1.1,0,-0.1],cI:0.1,hD:[1.1,0,0.1],cD:0.1,mI:0.7,rI:-0.8,mD:-0.35,rD:-0.35},
-  muro:{co:[-0.3,0,0],pe:[-0.12,0,0],cu:0.3,hI:[1.25,0,0.35],cI:1.35,hD:[1.15,0,-0.3],cD:1.5,mI:0.5,rI:-0.85,mD:0.2,rD:-0.75},
-  mareo:{co:[-0.4,0,0],pe:[-0.42,0,0],cu:-0.35,hI:[0.5,0,-0.12],cI:0.15,hD:[0.55,0,0.12],cD:0.1,mI:1.05,rI:-1.75,mD:0.35,rD:-1.7},
-  dolor:{co:[0.2,0.3,0.12],pe:[0.3,0.35,0.1],cu:0.4,hI:[-0.4,0,-0.9],cI:1.2,hD:[-0.3,0,0.95],cD:1.1,mI:0.7,rI:-0.9,mD:-0.1,rD:-0.6}
+/* ---- tiros que le llegan ---- chispas donde está blindado y un respingo chico; devuelve qué suena. La llaman hitEnemy y, en red, redGolpe ---- */
+const _aiD=new THREE.Vector3();
+function arieteImpacto(e,parte,j){
+  const m=e.zm,dx=j.st.x-e.x,dz=j.st.z-e.z,d=Math.hypot(dx,dz)||1,y0=e.air||0;let y=y0+2.6;
+  if(j===players[0]){camera.getWorldDirection(_aiD);const h=Math.hypot(_aiD.x,_aiD.z)||1;y=clamp(camera.position.y+_aiD.y/h*(Math.hypot(camera.position.x-e.x,camera.position.z-e.z)-1.2),y0+0.6,y0+5);}
+  const x=e.x+dx/d*1.35,z=e.z+dz/d*1.35;
+  if(parte==="frente"){puff(x,y,z,7,0xffc46a,4.5,2.5,14,0.22);puff(x,y,z,2,0xfff0c8,6,1.5,14,0.12);}
+  else if(parte==="tanque"){puff(x,y,z,5,0xb9c98a,2.5,2.5,-2,0.5);puff(x,y,z,3,0xffc46a,4,2,14,0.2);}
+  else if(parte==="visor")puff(x,y,z,6,0xffa040,3.5,2,14,0.25);
+  else if(parte!=="fuego")puff(x,y,z,3,0x6b4630,2.5,1.5);
+  if(m.res&&parte!=="fuego"){const f=-(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/d,k=parte==="frente"?0.12:parte==="cuerpo"?0.2:0.45;ariEmpuje(m,"pec",f*k);ariEmpuje(m,"cab",f*k*(parte==="visor"?4:1));}
+  return ARI_SON[parte];
+}
+
+/* ---- lo que pasa a mitad de una acción ---- [s desde que empezó, qué] ---- */
+const ariPolvo=(e,ad,la,n,k)=>{const c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y);puff(e.x-s*ad+c*la,(e.air||0)+0.2,e.z-c*ad-s*la,n,0x8d867a,k,k*0.5);};
+const ariRaspa=e=>{arieteOye("escombro",e.x,e.z,0.5);ariRetumba(e,0.15,18);ariPolvo(e,-1.4,0.8,12,3.5);};
+const ariHinca=(e,k=1)=>{arieteOye("martillazo",e.x,e.z,0.7*k);ariRetumba(e,0.45*k,35);ariPolvo(e,0,0.6,22,4);ariEmpuje(e.zm,"peso",0.8*k);};
+const ARI_MOMENTO={
+  planta:[[0.36*0.6,ariRaspa],[0.68*0.6,ariRaspa]],aturdido:[[0.85,ariHinca]],tambalea:[[0.95,ariHinca]],
+  arranca:[[0.28*0.8,e=>{arieteOye("martillazo",e.x,e.z,0.5);ariRetumba(e,0.3,25);ariPolvo(e,2.4,-1,16,3);}],[0.45*0.8,e=>ariPolvo(e,2.4,-1,22,4)]],
+  combo:[[0.55,e=>arieteOye("pistonazo",e.x,e.z,0.6)],[1.05,e=>arieteOye("pistonazo",e.x,e.z,0.7)]],
+  barrido:[[0.85,e=>{arieteOye("pistonazo",e.x,e.z,1.3);ariRetumba(e,0.3,25);}]],
+  muere:[[0.9,e=>ariHinca(e,1.4)],[2.7,e=>{arieteOye("martillazo",e.x,e.z,1.6);ariRetumba(e,0.95,80);for(const d of [1,3,5])ariPolvo(e,d,0,28,8);}]]
 };
-function ariPose(a){ // [pose, rapidez con que llega]
-  const k=a.t*(a.fase>2?ARI.furia:1);
-  switch(a.acc){
-    case"entra":return a.t<0.7?["agacha",20]:["ruge",6];
-    case"furia":return["ruge",9];
-    case"apunta":case"planta":return["apunta",8];
-    case"carga":return["carga",14];
-    case"martinete":return k<ARI.martinete.aviso-0.14?["alza",7]:["clava",26];
-    case"piston":return k<ARI.piston.aviso-0.07?["arma",8]:["golpe",30];
-    case"arranca":return k<ARI.escombro.aviso*0.5?["agacha",11]:k<ARI.escombro.aviso-0.08?["alto",12]:["lanza",24];
-    case"muro":return["muro",12];
-    case"aturdido":return["mareo",a.t<0.2?16:7];
-    case"tambalea":return["dolor",14];
-    case"recupera":if(a.t<0.5)return{martinete:["clava",22],piston:["golpe",22],arranca:["lanza",14]}[a.antes]||["base",5];
-  }
-  return["base",6];
+
+// en red el navegador adelanta él mismo la embestida, el barrido y el vuelo (la posición del servidor llega atrasada); suelta cuando la otra lo alcanza
+function arieteGuia(e){
+  const a=e.ari,A=a.guia;if(!enRed||!A)return;
+  if(a.acc==="tambalea"||!ZA.lista.includes(A)){a.guia=null;return;}
+  const p=A.guia(),aire=p.air||0;
+  if(p.fin&&Math.hypot(e.x-p.x,e.z-p.z)<1&&Math.abs(ariGiro(e.g.rotation.y,p.ry))<0.25&&Math.abs((e.air||0)-aire)<0.4){a.guia=null;return;}
+  e.x=p.x;e.z=p.z;e.air=aire;e.g.rotation.y=p.ry;e.g.position.set(p.x,e.y+aire,p.z);
 }
-const ARI_J=["hD","hI","co","pe"],ARI_U=["cu","cI","cD","mI","rI","mD","rD"];
-function ariPosar(K,q){
-  K.spine.rotation.set(...q.co);K.chest.rotation.set(...q.pe);K.neck.rotation.x=q.cu;
-  for(const [A,L,h,c,m,r] of [[K.armL,K.legL,"hI","cI","mI","rI"],[K.armR,K.legR,"hD","cD","mD","rD"]]){
-    A.sh.rotation.set(...q[h]);A.el.rotation.x=q[c];
-    L.th.rotation.x=q[m];L.kn.rotation.x=q[r];L.an.rotation.x=-(q[m]+q[r])*0.9;
+// cada cuadro (la llama zAnimate)
+function arieteAnima(e,dt){
+  const a=e.ari,m=e.zm,K=m.K;if(!K)return;
+  if(enRed)a.t+=dt;arieteGuia(e);
+  if(m.mn!==a.n){m.mn=a.n;m.mt=-1;}
+  for(const [s,f] of ARI_MOMENTO[a.acc]||[]){const h=s/(a.acc==="aturdido"||a.acc==="tambalea"||a.acc==="muere"?1:ariRitmo(a));if(m.mt<h&&a.t>=h&&m.res)f(e);}
+  m.mt=a.t;
+  const P=ariMueve(e,dt),t=performance.now()/1000,G=m.G,ry=e.g.rotation.y,cr=Math.cos(ry),sr=Math.sin(ry),y0=e.g.position.y,mv=Math.abs(m.va);
+  if(G){
+    for(const l of ["L","R"])for(let i=0;i<3;i++)G["lona"+l+i]?.rotation.set(Math.sin(t*2.1+i*0.8+(l==="L"?1:0))*0.07-clamp(m.va*0.02,-0.3,0.35)+m.res.inc.x*0.8,0,m.res.gir.x*0.3); // faldón: al ser 3,7 veces más grande, el péndulo de los trajes no sirve
+    // pistón: vibra siempre un poco (más al cargarlo) y sale con el golpe
+    const carga=a.acc==="piston"||a.acc==="martinete"||a.acc==="barrido"?1:0,pt=P[ARI_I.pt]*0.2+(0.0018+0.005*carga)*Math.sin(t*(58+20*carga));
+    G.tope.position.y=m.topeY??=G.tope.position.y;G.tope.position.y-=pt;G.vast.scale.y=1+Math.max(-0.2,pt/0.16);
+    G.cad.quaternion.setFromAxisAngle(m.ejeC||(m.ejeC=new THREE.Vector3(...ARI_CAD[3].map((v,i)=>v-ARI_CAD[0][i])).normalize()),clamp(m.cad,-0.12,0.4)+Math.sin(t*2.3)*0.015);
+    m.manP||(m.manP=G.man.position.clone());G.man.position.set(m.manP.x,m.manP.y+m.man*0.5,m.manP.z+m.man);
   }
-  const largo=(m,r)=>16*V*Math.cos(m)+15*V*Math.cos(m+r); // la cadera baja hasta que el pie más estirado toque el suelo
-  K.hips.position.y=H0-31*V+Math.max(largo(q.mI,q.rI),largo(q.mD,q.rD));
-}
-// cada cuadro (la llama zAnimate). mv: m/s a los que se mueve
-function arieteAnima(e,dt,mv){
-  const a=e.ari,m=e.zm,K=m.K,q=m.pose;if(!K)return;
-  if(enRed)a.t+=dt;
-  const [n,v]=ariPose(a),T=ARI_POSE[n],k=1-Math.exp(-v*dt),t=performance.now()/1000,anda=Math.min(1,mv/2.5),corre=a.acc==="carga";
-  // paso: un ciclo cada 5 m andando y cada 7,5 m en la carga
-  const ant=m.paso;m.paso+=mv*dt/(corre?7.5:5)*Math.PI*2;
-  const s=Math.sin(m.paso),c=Math.cos(m.paso),am=(corre?0.95:0.5)*anda;
-  for(const j of ARI_J){const o=q[j]||(q[j]=ARI_POSE.base[j].slice());for(let i=0;i<3;i++)o[i]+=(T[j][i]-o[i])*k;}
-  for(const j of ARI_U)q[j]=(q[j]??ARI_POSE.base[j])+((T[j]??ARI_POSE.base[j])-(q[j]??ARI_POSE.base[j]))*k;
-  const P={...q,co:q.co.slice(),pe:q.pe.slice(),hI:q.hI.slice(),hD:q.hD.slice()};
-  P.mI=lerp(q.mI,0.12+s*am,anda);P.mD=lerp(q.mD,0.12-s*am,anda);
-  P.rI=lerp(q.rI,-0.2-Math.max(0,c)*am*1.5,anda);P.rD=lerp(q.rD,-0.2-Math.max(0,-c)*am*1.5,anda);
-  P.co[1]+=s*0.1*anda;P.pe[2]+=s*0.05*anda;P.pe[0]+=Math.sin(t*1.7)*0.02; // respira
-  if(a.acc!=="muro"){P.hI[0]-=s*0.3*anda;P.hD[0]+=s*0.22*anda;}
-  if(a.acc==="aturdido"){P.co[2]+=Math.sin(t*3.1)*0.12;P.cu+=Math.sin(t*2.3)*0.15;}
-  if(a.acc==="furia"||a.acc==="entra"&&a.t>0.7||a.acc==="tambalea")P.pe[1]+=Math.sin(t*38)*0.035;
-  if(a.acc==="planta"||a.acc==="apunta")P.mD+=Math.max(0,Math.sin(a.t*11))*0.25; // escarba con el pie
-  ariPosar(K,P);
-  const G=m.G;
-  if(G)for(const l of ["L","R"])for(let i=0;i<3;i++)G["lona"+l+i]?.rotation.set(Math.sin(t*2.1+i*0.8+(l==="L"?1:0))*0.07-Math.min(0.35,mv*0.02),0,0); // faldón: al ser 3,7 veces más grande, el péndulo de los trajes no sirve
-  // pisadas
-  if(mv>0.4&&Math.sign(s)!==Math.sign(Math.sin(ant))){arieteOye("pisada",e.x,e.z,corre?1.2:0.8);ariRetumba(e,corre?0.4:0.22,corre?34:20);puff(e.x,0.15,e.z,corre?7:3,0x8d867a,2.5,1.2);}
-  if(a.acc==="muro"&&Math.random()<dt*14)puff(e.x-Math.sin(e.g.rotation.y)*2.2,0.2,e.z-Math.cos(e.g.rotation.y)*2.2,2,0xffb45a,2.5,1.5);
-  // tanques: al romperse desaparecen con una nube; el que falta sigue soplando un rato
-  const cr=Math.cos(e.g.rotation.y),sr=Math.sin(e.g.rotation.y);
+  if(K.trozo)K.trozo.visible=a.acc==="arranca"&&a.t*ariRitmo(a)>ARI.escombro.aviso*0.4;
+  if(a.acc==="muro"&&Math.random()<dt*14)puff(e.x-sr*2.2,0.2,e.z-cr*2.2,2,0xffb45a,2.5,1.5);
+  if(a.acc==="carga"&&m.vmax&&m.va<m.vmax*0.86&&Math.random()<dt*60)for(const f of m.pies)puff(f.x,0.12,f.z,2,Math.random()<0.4?0xffb45a:0x8d867a,3,1.6); // derrapa
+  if(a.acc==="barrido"&&a.t>ARI.barrido.aviso/ariRitmo(a)&&Math.random()<dt*60){const f=2+Math.random()*3;puff(e.x-sr*f,0.2,e.z-cr*f,3,0x8d867a,3,1.2);}
+  // tanques: respiran; al romperse desaparecen con una nube, y el hueco sigue soplando un rato. Al rugir ventean
+  const ventea=a.acc==="furia"&&a.t>0.45&&a.t<1.35||a.acc==="entra"&&a.t>1.4&&a.t<2.3;
   for(const i of [0,1]){
-    const vive=a.tq[i]>0?1:0,lx=(i?0.13:-0.13)*e.sc,lz=0.4*e.sc,x=e.x+lx*cr+lz*sr,z=e.z+lz*cr-lx*sr,y=1.15*e.sc;
+    const vive=a.tq[i]>0?1:0,lx=(i?0.13:-0.13)*e.sc,lz=0.4*e.sc,x=e.x+lx*cr+lz*sr,z=e.z+lz*cr-lx*sr,y=y0+1.15*e.sc;
     if(!vive&&m.tqv[i]){puff(x,y,z,45,0x9ab83a,7,4,2,0.9);m.sopla=2.5;}
-    m.tqv[i]=vive;const h=G&&G[i?"tqR":"tqL"];if(h)h.scale.setScalar(vive?1:0.001);
+    m.tqv[i]=vive;const h=G&&G[i?"tqR":"tqL"],b=(m.resp||0)*0.018+(ventea?Math.sin(t*61+i)*0.02:0);if(h){if(vive)h.scale.set(1+b,1-b*0.4,1+b);else h.scale.setScalar(0.001);}
     if(!vive&&m.sopla>0&&Math.random()<dt*40)puff(x,y,z,2,0xb9c98a,3,5,-2,0.6);
+    if(ventea&&Math.random()<dt*45)puff(x,y+0.5,z,3,0xd6d4cc,1.6,8,-1,0.9);
   }
   m.sopla=(m.sopla||0)-dt;
   // qué tan mal está se ve en el cuerpo: vapor y chispas, más con menos vida
   const mal=1-e.hp/e.max;
-  if(mal>0.35&&Math.random()<dt*mal*9)puff(e.x+sr*0.7,4.4,e.z+cr*0.7,1,mal>0.75?0x3a3632:0xb8b4ac,0.6,2.2,-2,0.9);
-  if(mal>0.7&&Math.random()<dt*5)puff(e.x+cr*0.9,3.6,e.z-sr*0.9,3,0xffc46a,2.5,1.5);
+  if(e.hp>0&&mal>0.35&&Math.random()<dt*mal*9)puff(e.x+sr*0.7,y0+4.4,e.z+cr*0.7,1,mal>0.75?0x3a3632:0xb8b4ac,0.6,2.2,-2,0.9);
+  if(e.hp>0&&mal>0.7&&Math.random()<dt*5)puff(e.x+cr*0.9,y0+3.6,e.z-sr*0.9,3,0xffc46a,2.5,1.5);
   ariNube(e,dt,t);
 }
 // nube de gas de la fase 2: bocanadas que giran alrededor, hasta donde de verdad daña
 function ariNube(e,dt,t){
   const m=e.zm,R=e.hp>0?arieteNube(e):0;m.rn=(m.rn||0)+(R-(m.rn||0))*Math.min(1,dt*1.2);
   if(m.rn<0.3){if(m.nube)m.nube.visible=false;return;}
-  if(!m.nube){m.nube=new THREE.Group();m.gasM=new THREE.SpriteMaterial({map:glowTex,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
+  if(!m.nube){m.nube=new THREE.Group();m.gasM=ariGasMat();
     for(let i=0;i<16;i++)m.nube.add(new THREE.Sprite(m.gasM));scene.add(m.nube);}
-  m.nube.visible=true;m.nube.position.set(e.x,0,e.z);
+  m.nube.visible=true;m.nube.position.set(e.x,e.air||0,e.z);
   m.nube.children.forEach((s,i)=>{const b=i*2.4+t*(i%2?0.35:-0.28),r=m.rn*(i%4===0?0.35:0.82);s.position.set(Math.cos(b)*r,0.9+(i%3)*0.75+Math.sin(t+i)*0.25,Math.sin(b)*r);s.scale.setScalar(m.rn*(0.62+0.12*Math.sin(t*0.8+i)));});
 }
 function arieteBorra(e){const m=e.zm;scene.remove(e.g);if(m.nube){scene.remove(m.nube);m.gasM.dispose();m.nube=null;}} // se fue o se hundió
 
-/* ---- caer ---- cede de rodillas, se va de bruces y al rato se hunde ---- */
+/* ---- caer ---- cae de rodillas, mira, se va de bruces y al rato se hunde ---- */
 function arieteCae(e){
   if(e.zm.cae)return;e.zm.cae=true;e.g.visible=true;if(e.zm.nube)arieteBorra(e);scene.add(e.g);
-  arieteOye("ruge",e.x,e.z,1.2);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,toco:false});
+  const a=e.ari;a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.guia=null;e.hp=0;
+  arieteOye("ruge",e.x,e.z,1.2);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,y:e.air||0,vy:0,piso:ariPisoBajo(e.x,e.air||0,e.z)});
 }
 function arieteCaidos(dt){
   for(const c of ARI_CAIDOS.slice()){
-    const e=c.e,m=e.zm,q=m.pose,T=ARI_POSE[c.t<1.5?"mareo":"agacha"],f=clamp((c.t-1.3)/0.75,0,1),y=f*f;c.t+=dt;
-    for(const j of ARI_J)if(q[j])for(let i=0;i<3;i++)q[j][i]+=((f>0.5?0:T[j][i])-q[j][i])*Math.min(1,dt*6);
-    for(const j of ARI_U)if(q[j]!==undefined)q[j]+=((f>0.5?0:T[j]??0)-q[j])*Math.min(1,dt*6);
-    if(q.co)ariPosar(m.K,q);
-    e.g.rotation.x=-1.5*y;e.g.position.y=0.5*y-(c.t>11?(c.t-11)*0.5:0);
-    if(f>=1&&!c.toco){c.toco=true;arieteOye("martillazo",e.x,e.z,1.5);ariRetumba(e,0.9,70);puff(e.x-Math.sin(e.g.rotation.y)*3,0.4,e.z-Math.cos(e.g.rotation.y)*3,70,0x8d867a,8,3);}
-    if(c.t>15){ARI_CAIDOS.splice(ARI_CAIDOS.indexOf(c),1);arieteBorra(e);}
+    const e=c.e,a=e.ari;c.t+=dt;if(c.t>15){ARI_CAIDOS.splice(ARI_CAIDOS.indexOf(c),1);arieteBorra(e);continue;}
+    if(c.y>c.piso){c.vy-=45*dt;c.y=Math.max(c.piso,c.y+c.vy*dt);if(c.y===c.piso)ariHinca(e,1.5);} // lo mataron en el aire
+    e.air=c.y;e.g.position.y=c.y-(c.t>11?(c.t-11)*0.6:0);
+    if(c.t>4)continue; // ya está quieto en el suelo
+    a.t=c.t-(enRed?dt:0);arieteAnima(e,dt);
   }
 }
 
 /* ---- probarlo sin hacer la misión: ?jefe=ariete (o el botón de ?pruebas). Aparece frente a la Torre; lo que pase ahí no se guarda ---- */
-const ariPide=()=>new URLSearchParams(location.search).get("jefe")==="ariete";
+const jefePide=()=>{const j=new URLSearchParams(location.search).get("jefe");return j==="ariete"||j==="sudario"?j:null;},ariPide=()=>jefePide()==="ariete";
 function arieteProbar(){
   if(enRed||!started)return;
   const a=AVZ.a;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:false,premio:false});avanzadaSegura(a);AVZ.prueba=true;
