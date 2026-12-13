@@ -226,7 +226,7 @@ function campTarget(c,d){
   if(c.temple)mult*=1.12;
   if(d<42)mult*=1.08;
   const base=c.baseCount||c.count||6;
-  return (CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
+  return (c.mult||CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
 }
 function directorBudget(){
   const max=DG_.maxActivos||CC_.maxActivos||44;

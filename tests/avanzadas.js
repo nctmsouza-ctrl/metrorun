@@ -9,41 +9,44 @@ evaluar(`
   var limpia = () => { for (const e of enemies.slice()) removeEnemy(e); NOISES.length = 0; SEGURAS.length = 0; simSemilla(5); Object.assign(J.prog, { lvl: 3, voc: 'atleta' }); Object.assign(J.st, { hp: 1e6, inmovil: false }); if (globalThis.A) avanzadaCalmar(A); return globalThis.A = nuevaAvanzada('torre'); };
   var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0 });
   var pasa = (s, js = players) => { const L = []; for (let t = 0; t < s; t += 0.05) L.push(...avanzadaPaso(A, 0.05, js)); return L.map(e => e.t); };
-  var arma = () => { for (const q of C.fusibles) { va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(C.fusibleSeg + 0.2); }
-    for (const q of C.baterias) { va(q.x, q.z); avanzadaUsar(A, J, 'bateria', q.id); va(C.tablero.x, C.tablero.z + 0.5); avanzadaUsar(A, J, 'tablero'); pasa(C.bateriaSeg + 0.2); } };
+  var teclaBuena = g => g.tipo === 'letras' ? g.sec[g.n] : g.tipo === 'cables' ? g.bornes.indexOf(g.n) : mjEnMarca(g) ? 0 : -1;
+  var juega = () => { const L = [], w = A.trabajos.get(J.id); if (!w) throw Error('no empezó el minijuego'); for (let t = 0; t < 12 && A.trabajos.has(J.id); t += 0.05) { const k = teclaBuena(w.juego); if (k >= 0) avanzadaTecla(A, J, k); L.push(...pasa(0.05)); } return L; };
+  var cierra = q => { avanzadaUsar(A, J, 'acceso', q.id); juega(); };
+  var arma = () => { for (const q of C.fusibles) { va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); juega(); }
+    for (const q of C.baterias) { const p = avzBateria(A, q); va(p.x, p.z, p.y); avanzadaUsar(A, J, 'bateria', q.id); va(C.tablero.x, C.tablero.z + 0.5); avanzadaUsar(A, J, 'tablero'); juega(); } };
   var libre = (x, y, z) => !boxes.some(b => x + R > b.x0 && x - R < b.x1 && z + R > b.z0 && z - R < b.z1 && y + 1.5 > b.y0 && y + 0.3 < b.y1);
 `);
 
 prueba('puntosAlcanzables', `const mal = []; const ve = (n, q, y) => { // hay dónde pararse a menos de 1,6 m de cada punto
     for (let a = 0; a < 6.3; a += 0.4) for (const r of [0.6, 1, 1.5]) if (libre(q.x + Math.cos(a) * r, y, q.z + Math.sin(a) * r)) return; mal.push(n); };
-  C.fusibles.forEach(q => ve(q.id, q, C.techo)); C.baterias.forEach(q => ve(q.id, q, 0)); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
+  C.fusibles.forEach(q => ve(q.id, q, C.techo)); for (let k = 1; k <= 6; k++) C.rincones.forEach(([x, z], i) => ve('rincon ' + i + ' piso ' + k, { x: C.x + x, z: C.z + z }, floorY(k))); ve('bitacora', C.bitacora, 0.17); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
   if (!libre(C.trepa.x, 0, C.trepa.z)) mal.push('trepaAbajo'); if (!libre(C.trepa.x, C.techo, C.trepa.zTecho)) mal.push('trepaArriba');
   for (const q of C.accesos) { if (!libre(q.x, 0.17, q.z)) mal.push('vano ' + q.id); if (!libre(q.sale.x, 0, q.sale.z)) mal.push('sale ' + q.id); }
   return { ok: !mal.length, mal };`);
 
 prueba('techoDondeSePisa', `va(C.premio.x, C.premio.z, C.techo + 0.5); for (let f = 0; f < 60; f++) physics(1 / 60, { ix: 0, iz: 0 }); return { ok: Math.abs(J.st.y - C.techo) < 0.1, y: +J.st.y.toFixed(2) };`);
 
-prueba('recorridoCompleto', `limpia(); arma(); const lista = avzLista(A), fase = A.fase; avanzadaUsar(A, J, 'tablero');
-  const t = pasa(5); const detenido = A.arranque < 0.1; // con los tres accesos abiertos no avanza
+prueba('recorridoCompleto', `limpia(); arma(); const lista = avzLista(A), fase = A.fase; va(C.tablero.x, C.tablero.z + 0.5); avanzadaUsar(A, J, 'tablero'); const tira = juega().includes('arranca');
+  pasa(5); const detenido = A.arranque < 0.1; // con los tres accesos abiertos no avanza
   for (const e of enemies.slice()) removeEnemy(e);
-  for (const q of C.accesos.slice(0, 2)) { va(q.x + (q.id === 'oeste' ? 1.2 : 0), q.z - (q.id === 'sur' ? 1.2 : 0)); avanzadaUsar(A, J, 'acceso', q.id); pasa(C.accesoSeg + 0.2); }
+  for (const q of C.accesos.slice(0, 2)) { va(q.x + (q.id === 'oeste' ? 1.2 : 0), q.z - (q.id === 'sur' ? 1.2 : 0)); cierra(q); }
   const cerrados = 3 - avzRotos(A); let L = []; for (let k = 0; k < 60 && A.fase < 2; k++) { L.push(...pasa(1)); for (const e of enemies.slice()) removeEnemy(e); }
-  return { ok: lista && fase === 1 && detenido && cerrados === 2 && A.fase === 2 && L.includes('encendida') && inSafe(C.x, C.z) && avzRotos(A) === 3, lista, fase, detenido, cerrados, final: A.fase };`);
+  return { ok: lista && tira && fase === 1 && detenido && cerrados === 2 && A.fase === 2 && L.includes('encendida') && inSafe(C.x, C.z) && avzRotos(A) === 3, lista, fase, detenido, cerrados, final: A.fase };`);
 
 prueba('alejarseCorta', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(1); va(q.x + 5, q.z, C.techo); const L = pasa(5); return { ok: L.includes('corta') && !A.hechos[q.id] && A.fase === 0, L };`);
 
-prueba('barricadaFrenaZombiNoJugador', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); avanzadaUsar(A, J, 'acceso', 'sur'); pasa(C.accesoSeg + 0.2);
+prueba('barricadaFrenaZombiNoJugador', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q);
   const e = spawnZombieAt('walker', q.x, q.z + 3, { lvl: 1, forzar: true }); for (let f = 0; f < 240; f++) { e.vx = 0; e.vz = -2; moveEnemy(e, 1 / 60); } const zombi = e.z > q.z; removeEnemy(e);
   va(q.x, q.z - 3, 0.17); J.st.onGround = true; J.cam.yaw = Math.PI; for (let f = 0; f < 120; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 });
   return { ok: zombi && Math.abs(J.st.z - (q.z - 3)) > 4 && J.st.z > q.z, zombi, jugador: +J.st.z.toFixed(1) };`);
 
-prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); avanzadaUsar(A, J, 'acceso', 'sur'); pasa(C.accesoSeg + 0.2); va(C.tablero.x, C.tablero.z + 1);
+prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
   const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('walker', q.x - 4 + i * 1.6, q.z + 9, { lvl: 3 }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
   A.ola = 999; let cede = 0, cae = 0, t = 0; for (; t < 90 && !cae; t += 0.05) { pensarEnemigos(0.05); for (const e of avanzadaPaso(A, 0.05)) { if (e.t === 'cede') cede = t; if (e.t === 'cae') cae = t; } }
   for (let k = 0; k < 200; k++) { pensarEnemigos(0.05); avanzadaPaso(A, 0.05); } const dentro = enemies.filter(e => e.z < q.z - 0.5).length;
   return { ok: cede > 0 && cae > cede && cae > 12 && cae < 60 && dentro > 0, cede: +cede.toFixed(1), cae: +cae.toFixed(1), dentro };`);
 
-prueba('soloArribaSePausa', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); avanzadaUsar(A, J, 'acceso', 'sur'); pasa(C.accesoSeg + 0.2); A.ola = 999;
+prueba('soloArribaSePausa', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); A.ola = 999;
   for (let i = 0; i < 4; i++) { const e = spawnZombieAt('walker', q.x - 3 + i * 2, q.z + 0.9, { lvl: 3, forzar: true }); if (e) e.prov = 1e4; }
   va(C.fusibles[0].x, C.fusibles[0].z, C.techo); pasa(10); const solo = A.accesos[0].vida; const o = addPlayer(); Object.assign(o.st, { x: C.fusibles[0].x, y: C.techo, z: C.fusibles[0].z, hp: 100 }); pasa(10); const dos = A.accesos[0].vida; removePlayer(o);
   return { ok: solo === C.accesoVida && dos < solo, solo, dos: Math.round(dos) };`);
@@ -54,8 +57,24 @@ prueba('olas', `limpia(); va(C.x, C.z); A.fase = 1; A.ola = 0.01; pasa(0.1); con
 prueba('irseCalmaYGuarda', `limpia(); arma(); avzOla(A); va(C.x + 400, C.z); const L = pasa(C.olvido + 1); const g = JSON.parse(JSON.stringify(avanzadaGuardada(A))), B = nuevaAvanzada('torre', g);
   return { ok: L.includes('calma') && A.fase === 0 && !avzOleada(A).length && avzLista(B) && B.fase === 0 && B.accesos.length === 3, L, hechos: Object.keys(B.hechos).length };`);
 
-prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0]; va(q.x, q.z); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); va(-90, -225); J.st.hp = 0; pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
-  return { ok: lleva && !!p && p.x === -90, p };`);
+prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0], d = avzBateria(A, q); va(d.x, d.z, d.y); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); va(-90, -229, floorY(2)); J.st.hp = 0; pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
+  return { ok: lleva && !!p && p.x === -90 && p.piso === 2, p };`);
+
+prueba('minijuegos', `simSemilla(9); const mal = []; let afinMasFacil = true;
+  for (const tipo of ['cables', 'diales', 'letras']) for (const voc of ['ingeniero', 'medica', 'atleta']) {
+    const g = nuevoJuego(tipo, voc); for (let t = 0; t < 12 && !g.fin; t += 0.02) { const k = teclaBuena(g); if (k >= 0) mjTecla(g, k); mjPaso(g, 0.02); } if (g.fin !== 'gana') mal.push(tipo + ' no se puede ganar con ' + voc);
+    const m = nuevoJuego(tipo, voc), P = m.perdona; let n = 0; while (!m.fin && n < 9) { n++; if (tipo === 'diales') m.ang = (m.ini - 0.1 + 1) % 1; mjTecla(m, tipo === 'diales' ? 0 : (teclaBuena(m) + 1) % (tipo === 'letras' ? 8 : 4)); } if (m.fin !== 'falla' || n !== P + 1) mal.push(tipo + ' perdona ' + (n - 1));
+    const z = nuevoJuego(tipo, voc); mjPaso(z, z.seg + 0.1); if (z.fin !== 'falla') mal.push(tipo + ' sin tiempo');
+    const C2 = CONFIG.avanzadas.juegos[tipo]; if (C2.afin.includes(voc) !== (g.seg > C2.seg)) afinMasFacil = false; }
+  return { ok: !mal.length && afinMasFacil, mal, afinMasFacil };`);
+
+prueba('fallarAdelantaLaOla', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); const L = pasa(12); const uno = A.fase === 1 && A.ola <= C.olaPrimera - C.fallaOla + 0.01; const otra = avanzadaUsar(A, J, 'fusible', q.id);
+  return { ok: L.includes('falla') && uno && !A.hechos[q.id] && otra === null, L };`);
+
+prueba('escondites', `const P1 = new Set(), P2 = new Set(); let junto = 0; for (let i = 0; i < 60; i++) { simSemilla(i + 1); const e = nuevaAvanzada('torre').escondites; P1.add(e.b1.piso); P2.add(e.b2.piso); if (e.b1.x === e.b2.x && e.b1.z === e.b2.z) junto++; }
+  const a = nuevaAvanzada('torre'), b = nuevaAvanzada('torre', JSON.parse(JSON.stringify(avanzadaGuardada(a)))); return { ok: P1.size === 3 && P2.size === 3 && !junto && JSON.stringify(a.escondites) === JSON.stringify(b.escondites), b1: [...P1], b2: [...P2] };`);
+
+prueba('plazoletaTranquila', `const c = CAMPS.find(c => c.name === 'Plazoleta Torre Maipú'), n = campTarget(c, 10); return { ok: n <= 10, n };`);
 
 console.log(fallas ? `${fallas} prueba(s) de avanzadas fallaron` : 'avanzadas OK');
 process.exit(fallas ? 1 : 0);

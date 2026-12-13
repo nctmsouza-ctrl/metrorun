@@ -33,3 +33,24 @@
 #avanzada div{height:.4em;margin:.6em 0 .3em;background:rgba(255,255,255,.1)}
 #avanzada i{display:block;height:100%;width:0;background:#d6a83c}
 #avanzada small{display:block;min-height:1.3em;font-size:.9em;color:#ffcf5a}
+#hueco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050607;color:#b8b2a2;letter-spacing:.12em;font-size:1.1em;opacity:0;pointer-events:none}
+#hueco[hidden]{display:none}
+#minijuego:not([hidden]){position:absolute;left:50%;bottom:24%;transform:translateX(-50%);min-width:26em;padding:1em 1.3em;background:rgba(14,16,17,.9);border-top:.22em solid #d6a83c;text-align:center;color:#e8e4da;pointer-events:none}
+#minijuego h3{margin:0 0 .8em;font-size:1.05em;letter-spacing:.1em;color:#f0dcae}
+#minijuego .cancha{min-height:4em;font-size:1.15em}
+#minijuego .cancha[data-marca=roce]{color:#ff8a7a}
+#minijuego span{display:flex;justify-content:center;gap:.5em}
+#minijuego.letras .cancha{display:flex;justify-content:center;align-items:center;gap:.4em}
+#minijuego b{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:2em;padding:0 .3em;background:#2a2f31;border-bottom:.16em solid #14181a;color:#a8a598}
+#minijuego b.va{background:#d6a83c;color:#17140c;border-color:#8c6a1e}
+#minijuego b.ya{background:#3c5a44;color:#b9dcc0;opacity:.6}
+#minijuego.cables b{color:var(--c);font-size:1.15em}
+#minijuego.cables b.va{background:#4a4738;outline:.14em solid #f0dcae}
+#minijuego.cables b u{margin-right:.45em;color:#e8e4da;text-decoration:none}
+#minijuego em{display:block;margin:.5em 0;font-style:normal;font-size:.75em;letter-spacing:.1em;color:#8d897c}
+#minijuego.diales b{min-width:1.2em;height:.5em;padding:0}
+#minijuego .dial{position:relative;width:8em;height:8em;margin:0 auto .8em;border-radius:50%;background:radial-gradient(circle,#1b1f21 58%,transparent 59%),conic-gradient(from var(--a),#d6a83c var(--w),#3a4042 0)}
+#minijuego .dial i{position:absolute;left:50%;bottom:50%;width:.22em;height:3.9em;margin-left:-.11em;background:#f4efe2;transform-origin:50% 100%}
+#minijuego .tiempo{height:.45em;margin:1em 0 .5em;background:rgba(255,255,255,.1)}
+#minijuego .tiempo i{display:block;height:100%;background:#d6a83c}
+#minijuego small{font-size:.85em;color:#b8b2a2}

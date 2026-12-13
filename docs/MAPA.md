@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 34 KB, 420 líneas
+## js/config.js — 34 KB, 435 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -111,13 +111,13 @@ _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Point
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:162` `flushModels:163` `modelPile:172` `rubblePile:177` `PAL:181` `sandbagRow:208` `spoilHeap:222`
 
-## js/mundo/maipu.js — 29 KB, 525 líneas
+## js/mundo/maipu.js — 29 KB, 526 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:242` `sandbags:244` `jersey:245` `wire:250` `rubble:257` `dirt:258` `FIRES:260` `fire:270` `beam:279` `blinker:291` `watchtower:297` `sandbagsRing:304` `tent:308` `HSTY:315` `house:317` `room:342` `woodSeg:355` `leafCard3D:376` `tree:393` `PAL:432` `shrub:492` `weedClump:508` `grass:518` `pathQuad:519` `segDist:521`
+`CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:145` `rtsign:153` `bladeCross:162` `storeBay:184` `SANDK:243` `sandbags:245` `jersey:246` `wire:251` `rubble:258` `dirt:259` `FIRES:261` `fire:271` `beam:280` `blinker:292` `watchtower:298` `sandbagsRing:305` `tent:309` `HSTY:316` `house:318` `room:343` `woodSeg:356` `leafCard3D:377` `tree:394` `PAL:433` `shrub:493` `weedClump:509` `grass:519` `pathQuad:520` `segDist:522`
 
-## js/mundo/maipu-torre.js — 15 KB, 273 líneas
+## js/mundo/maipu-torre.js — 15 KB, 275 líneas
 _montantes verticales de muro cortina (aluminio anodizado oscuro)_
-`APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:11` `buildTorre:16` `wall:20` `glass:26` `furnish:236` `palmIn:263`
+`APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:12` `irPiso:13` `buildTorre:18` `wall:22` `glass:28` `furnish:238` `palmIn:265`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -250,9 +250,13 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 `BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `updCajas:60`
 
-## js/juego/avanzadas.js — 9 KB, 174 líneas
-_hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas:_
-`AVZ_:6` `nuevaAvanzada:8` `avzBateria:20` `avzVanoOcupado:26` `avzCaja:31` `avzDespertar:36` `avanzadaUsar:39` `avanzadaSuelta:68` `avzTermina:76` `avzOla:95` `avzGuiar:111` `avanzadaPaso:123` `avanzadaCalmar:154` `avanzadaEncender:162` `avanzadaSegura:169`
+## js/juego/minijuegos.js — 2 KB, 30 líneas
+_una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
+`MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
+
+## js/juego/avanzadas.js — 10 KB, 189 líneas
+_pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:15` `avzBateria:27` `avzVanoOcupado:33` `avzCaja:38` `avzDespertar:43` `avanzadaUsar:46` `avanzadaSuelta:76` `avzTermina:83` `avzOla:105` `avzGuiar:121` `avanzadaPaso:133` `avanzadaCalmar:169` `avanzadaEncender:177` `avanzadaSegura:184`
 
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -286,9 +290,13 @@ _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdi
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
 `alijoDescargar:9` `alijoSacar:31` `alijoDibujar:48` `alijoAbrir:65` `alijoCerrar:72` `alijoInstalar:85`
 
-## js/juego/avanzadas-vista.js — 14 KB, 208 líneas
-_luz hasta esa altura (m). 9999: toda la torre_
-`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:10` `avanzadasEmpezar:14` `avanzadasGuardar:26` `AVZ_NO:29` `avzUsar:31` `avanzadaSoltar:39` `avzBotiquin:44` `avzPremio:49` `avzTrepa:76` `avanzadaTrepar:81` `avzMalla:96` `avzPintar:129` `AVZ_HACE:150` `avzPanel:151` `avanzadasMinimapa:163` `avzContar:174` `updAvanzadas:199`
+## js/juego/minijuegos-vista.js — 6 KB, 92 líneas
+_titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
+`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:78` `linternaCambia:81` `updLinterna:83`
+
+## js/juego/avanzadas-vista.js — 19 KB, 272 líneas
+_las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
+`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `avzPintar:178` `avzZumbido:205` `avzPanel:211` `avanzadasMinimapa:223` `avzContar:234` `updAvanzadas:260`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

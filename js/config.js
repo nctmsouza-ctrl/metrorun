@@ -364,14 +364,25 @@ const CONFIG = {
      Posiciones en metros del mapa; seg: lo que dura el trabajo, parado cerca (no hay que mantener la tecla) */
   avanzadas: {
     trepar: { otros: 12, atleta: 6, bajar: 5 }, // s para subir o bajar por la fachada
+    hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
+    // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)
+    juegos: {
+      perdona: 1, castigo: 0.6,   // errores que aguanta, y los segundos que cuesta cada uno
+      afinTiempo: 1.35,
+      cables: { seg: 7, largo: 4, afin: ["ingeniero"] },
+      diales: { seg: 8, largo: 3, ancho: 0.13, vel: 0.5, acelera: 0.2, afin: ["medica", "veterinario"] }, // ancho de la marca y vueltas por segundo
+      letras: { seg: 5, largo: 5, afin: ["atleta", "cantante", "grafitera"] }
+    },
     torre: {
       nombre: "TORRE MAIPÚ", x: -81.5, z: -229, ancho: 44, fondo: 26, techo: 45.3,
       radio: 130,          // m: con alguien más cerca que esto, la zona sigue despierta
       olvido: 20,          // s sin nadie cerca antes de calmarse (se caen las barricadas; fusibles y baterías quedan)
       fusibles: [ { id: "f1", x: -77.5, z: -237.8 }, { id: "f2", x: -89.5, z: -220.2 }, { id: "f3", x: -67.5, z: -218.4 } ],
-      fusibleSeg: 4,
-      baterias: [ { id: "b1", x: -99.5, z: -238 }, { id: "b2", x: -71, z: -206 } ],
-      bateriaSeg: 2.5, bateriaPeso: 8, // kg mientras se carga
+      // cada batería se esconde en uno de sus pisos, en un rincón al azar; la bitácora del vestíbulo dice el piso y el zumbido, el departamento
+      baterias: [ { id: "b1", pisos: [1, 2, 3] }, { id: "b2", pisos: [4, 5, 6] } ],
+      rincones: [ [-19.5, -11], [-10.5, -5.5], [19.5, -11], [10.5, -5.5], [-19.5, 11.5], [-14.5, 5.5], [19.5, 11.5], [14.5, 5.5] ], // desde el centro de la torre
+      zumbido: 24, bateriaPeso: 8,     // m a los que se oye, en su mismo piso; kg mientras se carga
+      bitacora: { x: -81.5, z: -227.6 },
       tablero: { x: -77, z: -239.9 },  // donde van las baterías y la palanca
       botiquin: { x: -86.5, z: -239.9, da: { cartucho: 1, medkit: 1 } }, // a medio camino, una sola vez
       trepa: { x: -81.5, z: -243.3, zTecho: -239.6 },
@@ -381,9 +392,11 @@ const CONFIG = {
         { id: "oeste", nombre: "OESTE", x: -103.2, z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -127, z: -229 } },
         { id: "este",  nombre: "ESTE",  x: -59.8,  z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -38,  z: -229 } }
       ],
-      accesoSeg: 3, accesoVida: 100, accesoAlto: 1.3, // se salta por encima; los zombis no pueden
-      golpeZombi: 0.9, golpeTope: 8,   // vida por segundo que quita cada zombi pegado, y cuántos cuentan
-      olaPrimera: 12, olaCada: 34, olaBase: 4, olaSuma: 1, olaMax: 9, olaVivos: 16,
+      accesoVida: 100, accesoAlto: 1.3, // se salta por encima; los zombis no pueden
+      golpeZombi: 1.3, golpeTope: 6,   // vida por segundo que quita cada zombi pegado, y cuántos cuentan
+      olaPrimera: 14, olaCada: 38, olaBase: 3, olaSuma: 1, olaMax: 6, olaVivos: 8,
+      fallaOla: 8, fallaRuido: 35, // fallar un minijuego adelanta la oleada (s) y se oye a esa distancia (m)
+      palanca: 8,                  // letras de la secuencia final
       olaNivel: 3, olaTipos: ["walker", "guardia", "walker", "runner", "metrero"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
       rotosMax: 1,
@@ -391,6 +404,8 @@ const CONFIG = {
       xp: 120
     }
   },
+
+  linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
 
   /* ---- Mundo y gráficos ---- */
   mundo: {

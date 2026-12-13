@@ -77,7 +77,7 @@ function frame(now){
   requestAnimationFrame(frame);
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
-  const inp=readInput();
+  const inp=readInput();minijuegoEntrada(inp);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
@@ -110,11 +110,11 @@ function frame(now){
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);
-  updAvanzadas(dt);
+  updAvanzadas(dt);updMinijuego(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
-  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
+  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updLinterna();updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   zDibujar();
   // con la escena de inicio tapando el juego (inicio-escena.js) basta dibujar el mundo de vez en cuando: mantiene todo cargado sin pagar dos escenas a la vez
   if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);

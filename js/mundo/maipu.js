@@ -13,6 +13,7 @@ function addCamp(q,x,z,cfg){
     count:o.count||6,
     baseCount:o.count||6,
     targetCount:o.count||6,
+    mult:o.mult||0, // reemplaza a CONFIG.combate.multiplicador en este campamento
     pool:o.pool||["walker","runner"],
     boss:o.boss||null,
     bossName:o.bossName||null,

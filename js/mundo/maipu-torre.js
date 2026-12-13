@@ -8,7 +8,9 @@ const APTC=[0x789aa6,0xb87664,0xc89a56,0x669878,0xa86452,0x8a7ea0,0xc4a462,0x7a9
 const DOOR={x:TW.x,z:TW.z+16};
 function floorY(k){return k===0?0.17:k*TW.FH+0.5;}
 let torreSinLuz=()=>false; // la cambia js/juego/avanzadas.js: sin corriente no hay ascensor
-function goFloor(k){if(torreSinLuz()){toast("ASCENSOR SIN CORRIENTE · SUBE POR FUERA, ATRÁS DE LA TORRE","#ffb347");return;}
+let torreHueco=null; // y en su lugar se trepa por el hueco
+function goFloor(k){if(torreSinLuz())torreHueco(k);else irPiso(k);}
+function irPiso(k){
   const NF=TW.NF,F=floorY(k);
   if(k===0)tpTo(TW.x,F,TW.z-9.6,Math.PI);
   else if(k===NF)tpTo(TW.x-14.4,F,TW.z,-Math.PI/2);

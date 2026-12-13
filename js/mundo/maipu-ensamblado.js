@@ -29,7 +29,7 @@ const ZCAMPS=[
   [0,86,46,{name:"Paradero de 5 de Abril",lvl:2,count:5,radius:10,pool:["walker","metrero","delivery","guardia"]}],
   [0,-82,-32,{name:"Acceso Centro Comercial",lvl:4,count:6,radius:12,pool:["guardia","feriante","punk","runner","delivery"],boss:"mini",bossName:"EL CAPATAZ DEL MALL"}],
   [0,-82,48,{name:"Triaje de Urgencias 24H",lvl:5,count:7,radius:13,pool:["enfermera","quemado","bloater","spitter","reptante"],boss:"madre",bossName:"LA MADRE DE URGENCIAS"}],
-  [0,-82,-195,{name:"Plazoleta Torre Maipú",lvl:3,count:6,radius:12,pool:["guardia","cyborg","antimotin","runner","spitter"],boss:"cableado",bossName:"EL CABLEADO DE LA TORRE"}],
+  [0,-82,-195,{name:"Plazoleta Torre Maipú",lvl:3,count:5,mult:1,radius:12,pool:["guardia","cyborg","antimotin","runner","spitter"],boss:"cableado",bossName:"EL CABLEADO DE LA TORRE"}],
   // Barrio Cívico (Lv 5–8)
   [1,170,-248,{name:"Explanada Teatro y Consistorial",lvl:5,count:6,radius:12,pool:["guardia","walker","bombero","quemado","heavy"]}],
   [1,365,-250,{name:"Cuartel de Bomberos",lvl:6,count:6,radius:11,pool:["bombero","quemado","heavy","runner","walker"]}],
