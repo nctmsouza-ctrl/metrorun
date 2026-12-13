@@ -68,7 +68,7 @@ function evMalla(){
     return o;});
   // volantes de las compuertas, con su columna y un letrero que dice hacia dónde va el agua
   EV.p.volante={};
-  for(const [id,txt] of [["compuertaA","LLENAR A"],["compuertaB","LLENAR B"]]){
+  for(const [id,txt] of [["compuertaA","A"],["compuertaB","B"]]){
     const o=grupo(EV_P[id]);cil(o,0.09,0.16,0.9,fierro,0,0.45,0);cil(o,0.22,0.22,0.06,oxido,0,0.03,0);
     const v=grupo(null,o);v.position.y=1.02;aro(v,0.34,0.035,rojo,0,0,0,Math.PI/2);cil(v,0.06,0.06,0.14,bronce,0,0,0);
     for(let i=0;i<3;i++)cil(v,0.022,0.022,0.66,rojo,0,0,0,Math.PI/2,0).rotation.set(Math.PI/2,0,i*Math.PI/3);

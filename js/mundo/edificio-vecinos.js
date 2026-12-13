@@ -4,7 +4,7 @@
    Solo cambia qué hay en los recintos: el edificio, sus escaleras y sus puertas son los del mapa. No usa rng(). Corre también en el servidor.
    Script clásico: el orden de carga de index.html importa (usa las piezas de torre-zonas.js). */
 "use strict";
-const VEC={x:-92,z:-317.5,b:null,letreros:null};
+const VEC={x:-92,z:-317.5,b:null};
 /* ---- piezas hechas con cosas de casa ---- */
 function vColchon(w,d,R){
   RB("fab",0,0,0,w,0.17,d,0.05,C3(pk2(R,[0xb8b2a2,0xa8a498,0xc0b8a4])),{n:1});RB("fab",0.6,0.12,-0.02,w,0.22,d+0.02,0.04,C3(pk2(R,[0x6a3a34,0x44566a,0x5a6a4a,0x7a6a4a])),{n:1});RB("lino",0.08,0.16,0.16,0.48,0.28,d-0.16,0.05,C3(0xd8d4c8),{n:1});
@@ -63,30 +63,18 @@ const VZONA={
   repuestos(b,li,r,I,R){zVarios(3,R,1.8,0.42,1.65,w=>fGondola(w,R,true));zMuro(R,1.2,0.5,1.85,w=>fLocker(w));},
   costura(b,li,r,I,R){zVarios(2,R,1.4,0.65,1.1,(w,d)=>vCostura(w,d,R));zMuro(R,1.2,0.6,2.05,w=>fWard(w,C3(0x7a5c3c)));vSilla(R);vSilla(R);}
 };
-/* por nivel: [letrero, recinto] de los seis recintos grandes, de a pares desde la escalera (hacia la calle, hacia el patio) */
+/* por nivel: el recinto de cada uno de los seis recintos grandes, de a pares desde la escalera (hacia la calle, hacia el patio) */
 const VEC_USOS=[
-  [["CONTROL","control"],["MESA COMÚN","mesa"],["ALIMENTOS","acopio"],["AGUA","agua"],["COCINA","cocina"],["RECIÉN LLEGADOS","llegada"]],
-  [["ATENCIÓN","atencion"],["ENFERMOS","enfermos"],["REMEDIOS","botica"],["ENFERMOS 2","enfermos"],["AISLADOS","enfermos"],["TURNO","medico"]],
-  [["TALLER","taller"],["LUZ","luz"],["DESARME","desarme"],["REPUESTOS","repuestos"],["COSTURA","costura"],["HERRAMIENTAS","taller"]]
+  ["control","mesa","acopio","agua","cocina","llegada"],
+  ["atencion","enfermos","botica","enfermos","enfermos","medico"],
+  ["taller","luz","desarme","repuestos","costura","taller"]
 ];
 // se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo falta decir qué era cada recinto
 function vecinosUsar(){
   const b=VEC.b=DUS.flatMap(u=>u.blds).find(b=>b.kind==="res"&&Math.hypot(b.cx-VEC.x,b.cz-VEC.z)<1);if(!b)return;
-  VEC_USOS.forEach((P,li)=>P.forEach(([,n],i)=>{const r=b.lv[li].rooms[3+i];r.fn=VZONA[n];r.uso=n;}));
+  VEC_USOS.forEach((P,li)=>P.forEach((n,i)=>{const r=b.lv[li].rooms[3+i];r.fn=VZONA[n];r.uso=n;}));
   const L=b.libres=[];setFr(b.cx,b.cz,b.W,b.D,b.face,0.15);
   for(const c of CONFIG.botin.cajas)if(c.vecinos!=null){const [u,v]=vecinosUV(b,c.x,c.z);(L[c.vecinos]||(L[c.vecinos]=[])).push([u-0.8,v-0.8,u+0.8,v+0.8]);}
 }
 // del mundo al marco del edificio (cara norte: u corre hacia el poniente y v hacia el norte)
 const vecinosUV=(b,x,z)=>[b.W/2-(x-b.cx),b.D/2-(z-b.cz)];
-/* letreros pintados a mano en el pasillo y la lista de la entrada; solo se dibujan de cerca */
-function vecinosVer(){
-  if(!VEC.b)return;
-  const b=VEC.b,cerca=Math.hypot(camera.position.x-b.cx,camera.position.z-b.cz)<32;
-  if(cerca&&!VEC.letreros){
-    const L=[],pon=(t,u,v,y,s,w)=>L.push([t,b.cx+b.W/2-u,y+0.15,b.cz+b.D/2-v,s,w]);
-    VEC_USOS.forEach((P,li)=>P.forEach(([t],i)=>{const r=b.lv[li].rooms[3+i],p=b.lv[li].parts.filter(p=>p.o==="u"&&p.doors&&p.doors.length===3)[i%2],c=p.doors[i>>1].c;pon(t,c,p.at+(i%2?-0.14:0.14),b.lv[li].y+2.52,i%2?1:-1,1.25);}));
-    ["VECINOS · QUIÉN FALTA","201 COMPLETO","304 FALTA EL PAPÁ","402 SE FUE AL METRO","503 COMPLETO","604 FALTAN LOS NIÑOS","702 NO ABRE"].forEach((t,i)=>pon(t,8.6,6.29,1.95-i*0.17,-1,1.36));
-    scene.add(VEC.letreros=letrerosMalla(L,{fondo:"#b9ad92",borde:"#8f8468",tinta:"#3a2a22",fuente:"600 36px 'Segoe Print','Comic Sans MS',cursive"}));
-  }
-  if(VEC.letreros)VEC.letreros.visible=cerca;
-}

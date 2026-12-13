@@ -120,8 +120,8 @@ function ocupado(x0,x1,z0,z1,altoMin,yBase){
    vegetación, así que los árboles y arbustos le dejan el lugar ---- */
 function reservado(x,z,pad){
   for(const L of [typeof PUESTOS_CTRL!=="undefined"?PUESTOS_CTRL:[],typeof MARCAS_SOBREV!=="undefined"?MARCAS_SOBREV:[],
-  typeof KIOSCOS_CURADOS!=="undefined"?KIOSCOS_CURADOS:[],typeof CARTELES_AV!=="undefined"?CARTELES_AV:[]]){
-    const r=(L===PUESTOS_CTRL?5.2:L===MARCAS_SOBREV?2.6:L===CARTELES_AV?3:3.4)+(pad||0);
+  typeof KIOSCOS_CURADOS!=="undefined"?KIOSCOS_CURADOS:[]]){
+    const r=(L===PUESTOS_CTRL?5.2:L===MARCAS_SOBREV?2.6:3.4)+(pad||0);
     for(const p of L)if(Math.abs(x-p[0])<r&&Math.abs(z-p[1])<r)return true;
   }
   return false;

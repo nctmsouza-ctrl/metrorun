@@ -48,11 +48,11 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 20 KB, 426 líneas
+## js/mundo/ciudad.js — 16 KB, 338 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:118` `VCK:124` `vcOf:125` `quad:131` `leafQuad:162` `box:174` `flat:183` `sign:184` `glowAt:193` `BATM:198` `flushBatches:199` `MATB:225` `winTex:228` `ICT:350` `iconTex:351`
+`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `quad:129` `leafQuad:160` `box:172` `flat:181` `glowAt:182` `BATM:187` `flushBatches:188` `MATB:214` `winTex:217`
 
-## js/mundo/ciudad-torres.js — 8 KB, 160 líneas
+## js/mundo/ciudad-torres.js — 8 KB, 159 líneas
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
@@ -64,13 +64,13 @@ _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casa
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
 `DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:48` `setHid:62` `GFX:63` `updArq:64` `SDO:97` `sideC:98` `sideL:99` `asp:101` `sbx:102` `sq:107` `opsOf:111` `holesOf:112` `roomOf:116` `AWHT:122` `propUV:123` `sprop:124` `glassFake:129` `lodShell:138` `detShell:164` `winAsm:186` `doorAsm:213`
 
-## js/mundo/arquitectura-partes.js — 13 KB, 232 líneas
+## js/mundo/arquitectura-partes.js — 13 KB, 231 líneas
 _soportes laterales de fierro bajo el toldo_
-`staticParts:4` `facadeProps:25` `roofGable:148` `roofFlat:188` `extCols:213`
+`staticParts:4` `facadeProps:25` `roofGable:147` `roofFlat:187` `extCols:212`
 
-## js/mundo/arquitectura-detalle.js — 14 KB, 174 líneas
+## js/mundo/arquitectura-detalle.js — 13 KB, 166 líneas
 _0: chorreos que nacen arriba y se pierden hacia abajo_
-`TX_MURO:7` `texMuro:8` `matMuro:38` `celdaUV:40` `manchaMuro:42` `PIE_EDIF:46` `ROTULOS:47` `letreroLocal:49` `detalleEdificio:55` `pieDeEdificios:139` `PAP:140` `PATIOS:167` `patioManzana:168` `mataMaleza:171`
+`TX_MURO:7` `texMuro:8` `matMuro:38` `celdaUV:40` `manchaMuro:42` `PIE_EDIF:46` `detalleEdificio:47` `pieDeEdificios:131` `PAP:132` `PATIOS:159` `patioManzana:160` `mataMaleza:163`
 
 ## js/mundo/puertas.js — 11 KB, 206 líneas
 _estado de una puerta, en un solo número que viaja por la red_
@@ -107,9 +107,9 @@ _antejardín (pasto) y camino_
 ## js/mundo/manzanas.js — 4 KB, 57 líneas
 `arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
 
-## js/mundo/calles.js — 34 KB, 608 líneas
+## js/mundo/calles.js — 31 KB, 565 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
-`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `PUESTOS_CTRL:227` `MARCAS_SOBREV:235` `KIOSCOS_CURADOS:246` `CARTELES_AV:249` `streetDress:251` `NEON:272` `ROUTES:273` `WARN:274` `SEM:536` `busCorridor:567` `STOPS:568`
+`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:122` `groundArrow:177` `survivorTrace:189` `PUESTOS_CTRL:203` `MARCAS_SOBREV:211` `KIOSCOS_CURADOS:222` `streetDress:224` `NEON:245` `SEM:500` `busCorridor:524` `STOPS:525`
 
 ## js/mundo/modelos-lector.js — 9 KB, 105 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
@@ -119,11 +119,11 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `placeModel:131` `flushModels:132` `modelPile:141` `rubblePile:146` `PAL:150` `sandbagRow:177` `spoilHeap:191`
 
-## js/mundo/maipu.js — 30 KB, 526 líneas
+## js/mundo/maipu.js — 27 KB, 471 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:145` `rtsign:153` `bladeCross:162` `storeBay:184` `SANDK:243` `sandbags:245` `jersey:246` `wire:251` `rubble:258` `dirt:259` `FIRES:261` `fire:271` `beam:280` `blinker:292` `watchtower:298` `sandbagsRing:305` `tent:309` `HSTY:316` `house:318` `room:343` `woodSeg:356` `leafCard3D:377` `tree:394` `PAL:433` `shrub:493` `weedClump:509` `grass:519` `pathQuad:520` `segDist:522`
+`CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:98` `bladeCross:107` `storeBay:129` `SANDK:188` `sandbags:190` `jersey:191` `wire:196` `rubble:203` `dirt:204` `FIRES:206` `fire:216` `beam:225` `blinker:237` `watchtower:243` `sandbagsRing:250` `tent:254` `HSTY:261` `house:263` `room:288` `woodSeg:301` `leafCard3D:322` `tree:339` `PAL:378` `shrub:438` `weedClump:454` `grass:464` `pathQuad:465` `segDist:467`
 
-## js/mundo/maipu-torre.js — 5 KB, 76 líneas
+## js/mundo/maipu-torre.js — 5 KB, 75 líneas
 _muro exterior: solo choca; lo dibuja torre-plano.js_
 `DOOR:5` `floorY:6` `goFloor:9` `irPiso:10` `TORRE_CIELO:15` `buildTorre:16` `wall:19`
 
@@ -131,19 +131,19 @@ _muro exterior: solo choca; lo dibuja torre-plano.js_
 _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur) · lados: f norte, b sur, l oes_
 `TORRE:7` `torreDepto:11` `planTorre:24` `torreRegistrar:65` `torreFachada:73` `HOR:74` `EJES:75` `torreAzotea:118` `PIN:138` `TORRE_MALETAS:151` `torrePiezas:153` `torreArmarPiezas:161` `torreVer:173` `torreNada:192` `torreManchas:194` `torrePasillo:200` `torreRecibidor:216` `torreVestibulo:226`
 
-## js/mundo/torre-zonas.js — 16 KB, 171 líneas
+## js/mundo/torre-zonas.js — 14 KB, 155 líneas
 _al centro del recinto, mirando al norte o al sur según de qué lado está la ventana_
-`TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `letrerosMalla:157` `torreLetreros:165`
+`TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146`
 
-## js/mundo/edificio-vecinos.js — 10 KB, 93 líneas
+## js/mundo/edificio-vecinos.js — 9 KB, 81 líneas
 _se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo falta decir qué era cada recint_
-`VEC:7` `vColchon:9` `vCamilla:12` `vPerchero:16` `vBidones:19` `vParapeto:23` `vOllas:28` `vBici:32` `vCostura:39` `VZONA:45` `VEC_USOS:67` `vecinosUsar:73` `vecinosVer:82`
+`VEC:7` `vColchon:9` `vCamilla:12` `vPerchero:16` `vBidones:19` `vParapeto:23` `vOllas:28` `vBici:32` `vCostura:39` `VZONA:45` `VEC_USOS:67` `vecinosUsar:73`
 
-## js/mundo/estanque.js — 10 KB, 115 líneas
+## js/mundo/estanque.js — 10 KB, 113 líneas
 _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo a la calle_
 `ESQ:7` `esqB:12` `esqC:14` `esqTubo:15` `estanqueConstruir:17` `MURO:19`
 
-## js/mundo/feria.js — 6 KB, 76 líneas
+## js/mundo/feria.js — 5 KB, 72 líneas
 _toldo: la lona es la pasarela (2,8 m), sobre cuatro fierros y un mesón con cajones_
 `FERIA:6` `buildFeria:7` `TOLDO:9` `FRUTA:13` `puesto:14`
 
@@ -155,36 +155,36 @@ _pasos peatonales en cada cruce de avenidas_
 _índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo, con las cajas agregadas desde l_
 `SUELO:9` `sueloAlDia:11` `sueloVestido:25` `losaBajo:29` `losaEn:36` `enVereda:37` `EXPLANADAS:43` `veredasDeBorde:44` `MAXG:45` `OCUP:93` `ocupAlDia:94` `ocupado:110` `reservado:121` `arbolCabe:130` `matorralCabe:135` `sitioEnVereda:137`
 
-## js/mundo/metro-superficie.js — 10 KB, 205 líneas
+## js/mundo/metro-superficie.js — 10 KB, 203 líneas
 _Luz tenue de sodio y vapor escapando entre las losas partidas_
 `METRO_SUP:4` `buildSurface:5`
 
-## js/mundo/metro-acabado.js — 8 KB, 127 líneas
+## js/mundo/metro-acabado.js — 7 KB, 111 líneas
 _metros que cubre una repetición de cada textura (sin esto, un muro de 40 m estiraba una sola)_
-`METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `placa:41` `capas:57` `junta:90` `unir:109`
+`METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `capas:41` `junta:74` `unir:93`
 
-## js/mundo/metro-estaciones.js — 9 KB, 125 líneas
+## js/mundo/metro-estaciones.js — 8 KB, 111 líneas
 `METRO_ESTACIONES:5` `armar:6`
 
-## js/mundo/metro-refugio.js — 22 KB, 361 líneas
+## js/mundo/metro-refugio.js — 22 KB, 355 líneas
 _Piso de hormigón húmedo con parches y juntas de dilatación_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 34 KB, 588 líneas
+## js/mundo/maipu-plaza.js — 33 KB, 579 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
-`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:159` `buildMercado:239` `buildEstadio:357` `court:531` `field:540` `buildCampus:553`
+`PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:159` `buildMercado:234` `buildEstadio:350` `court:523` `field:532` `buildCampus:545`
 
-## js/mundo/maipu-lugares.js — 28 KB, 547 líneas
+## js/mundo/maipu-lugares.js — 27 KB, 541 líneas
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
-`CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
+`CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:435` `buildRim:540`
 
 ## js/mundo/maipu-ensamblado.js — 9 KB, 123 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:27` `RAIN:116`
 
-## js/mundo/metro-base.js — 28 KB, 572 líneas
+## js/mundo/metro-base.js — 27 KB, 556 líneas
 _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
-`TEX_FILE:14` `tex:18` `material:129` `cable:179` `festoon:186` `clothesline:194` `floor:220` `mosaicWall:224` `signPanel:233` `greenCross:237` `crateStack:257` `beacon:258` `jerseyBarrier:265` `baseBuild:278` `ticketDesk:287` `turnstile:296` `shelf:301` `mezzBuild:310` `railArch:362` `wagonHome:368` `platformBuild:420` `update:488` `build:511` `enterBase:513` `enterMezz:519` `enterPlatform:525` `exit:531` `setSurfaceZone:537` `dispose:538`
+`TEX_FILE:14` `tex:18` `material:129` `cable:178` `festoon:185` `clothesline:193` `floor:219` `mosaicWall:223` `greenCross:232` `crateStack:252` `beacon:253` `jerseyBarrier:260` `baseBuild:273` `ticketDesk:282` `turnstile:291` `shelf:296` `mezzBuild:305` `railArch:351` `wagonHome:357` `platformBuild:408` `update:472` `build:495` `enterBase:497` `enterMezz:503` `enterPlatform:509` `exit:515` `setSurfaceZone:521` `dispose:522`
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 
@@ -281,13 +281,13 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
 `ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:51` `empunarLanzable:81` `lanzableEntrada:88` `arrojar:95` `soltarLanzable:106` `updLanzable:116` `nube:165` `piso:173` `luz:177` `COL:202` `explota:205`
 
-## js/juego/arsenal.js — 5 KB, 71 líneas
+## js/juego/arsenal.js — 4 KB, 66 líneas
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
-`ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:33` `updArmarios:65`
+`ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:33` `updArmarios:60`
 
-## js/juego/saqueo.js — 4 KB, 66 líneas
+## js/juego/saqueo.js — 3 KB, 61 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `updCajas:60`
+`BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `updCajas:55`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -333,7 +333,7 @@ _retrato pixelado_
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
 `xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `radio:38` `RADIO_NIVEL:47` `radioAire:49` `cicloSalir:62` `cicloLlegar:69` `caerEnCombate:80` `segundoAliento:89` `soltarBolsa:99` `recogerBolsa:112` `reaparecer:126` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:199`
 
-## js/juego/ciclo-base.js — 5 KB, 99 líneas
+## js/juego/ciclo-base.js — 5 KB, 97 líneas
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
 `alijoDescargar:9` `alijoSacar:31` `alijoDibujar:48` `alijoAbrir:65` `alijoCerrar:72` `alijoInstalar:85`
 
@@ -353,9 +353,9 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:5` `postaCaja:6` `postaIniciar:13` `postaPremio:27` `postaContar:36` `updPosta:45`
 
-## js/core/escenas.js — 21 KB, 583 líneas
+## js/core/escenas.js — 20 KB, 550 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
-`SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `LABELS:328` `addMetroCollider:333` `block:342` `sign:368` `buildMetroOnce:398`
+`SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
 ## js/core/red.js — 8 KB, 156 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
@@ -365,7 +365,7 @@ _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección d
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
-## js/juego/inicio-escena.js — 19 KB, 219 líneas
+## js/juego/inicio-escena.js — 18 KB, 212 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
 ## js/juego/menu.js — 7 KB, 121 líneas

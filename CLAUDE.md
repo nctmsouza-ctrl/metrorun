@@ -24,7 +24,7 @@ RPG 3D cyberpunk apocalíptico de Matías, ambientado en **Maipú (Santiago, Chi
 - **Render:** resolución interna `RW,RH` (por defecto la del monitor con tope 2560×1440, `ajustarRes`, selector `#res`), post-proceso propio (bloom + grading), reflejo planar `renderReflection` + `wetMat`.
 - **Geometría estática en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH` y `flushBatches()` crea un mesh por material y por trozo de 500 m. Claves de material:
   - `r|0xRRGGBB` hormigón con textura (`TX_CONC`), `p|` baldosa (`TX_PAVE`), `q|` teja (`TX_TILE`), `g|` pasto/follaje (`TX_GRND`) → color por vértice.
-  - `e|` emisivo plano, `x|col|op` brillo aditivo, `w|estilo` fachada con ventanas (`winTex`, 4×4 vanos de 3 m), `s|icono|#col` letrero pictograma, `t|TEXTO|#col` letrero de texto.
+  - `e|` emisivo plano, `x|col|op` brillo aditivo, `w|estilo` fachada con ventanas (`winTex`, 4×4 vanos de 3 m), `t|LETRA|#col` letra chica en chapa. **Sin carteles de texto en el mundo** (pedido de Matías): orientar con marcas chicas pintadas.
   - Los UV se calculan en `quad` según el tamaño real (escala consistente con el personaje: piso = 3 m).
 - **Colisiones:** `addBox` → AABB en `boxes` + grilla espacial (`qBoxes`, celdas de 8 m). Física en `physics()`.
 - **Efectos dinámicos:** `fire`, humo (`SMOKE`), focos (`beam`/`BEAMS`), parpadeos (`blinker`), cruz del templo (`CROSS`) → se animan en `updFX`.

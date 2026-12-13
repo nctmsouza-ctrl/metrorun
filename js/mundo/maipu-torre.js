@@ -1,6 +1,6 @@
 /* Metrorunners · mundo/maipu-torre.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
-/* ---- TORRE MAIPÚ: muros que chocan, ascensor, luces y letreros. El plano, la fachada y los muebles están en torre-plano.js ---- */
+/* ---- TORRE MAIPÚ: muros que chocan, ascensor, y luces. El plano, la fachada y los muebles están en torre-plano.js ---- */
 const TW={x:-81.5,z:-229,W:44,D:26,FH:5.6,NF:8};
 const DOOR={x:TW.x,z:TW.z+16};
 function floorY(k){return k===0?0.17:k*TW.FH+0.5;}
@@ -33,7 +33,6 @@ function buildTorre(){
     coneAt(0xd4b274,TX+lx,4.78,TZ+15.8,0.34,2.3,0.06);poolAt(0xd4b274,TX+lx,0.19,TZ+15.8,4.2,3.8,0.12);
   }
   for(const px of [-6,4])puddleAt(TX+px,0.185,TZ+19.8,2.6,1.4,0.3,0x1a222c);
-  tsign("TORRE MAIPÚ","#c4b48e",TX,5.12,TZ+18.46,"n",6.4,0.62,"matte");
   addBox(TX,0,TZ+3,9.1,1.25,1.2,"b"); // mesón
   lightAt(0xc4d4d8,TX,3,TZ-9,0.34);
   lightAt(0xd8b478,TX,4.2,TZ+2,0.4);

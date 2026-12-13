@@ -75,87 +75,32 @@ function gable(x,y,z,w,d,h,key,alongX){key=key.replace(/^r\|/,"q|");const x0=x-w
     quad(uk,[x0,y-0.04,z0],[x,yt-0.04,z0],[x,yt-0.04,z1],[x0,y-0.04,z1],nx,-ny,0,1,1);
     quad(uk,[x1,y,z1-0.02],[x0,y,z1-0.02],[x,yt,z1-0.02],[x,yt,z1-0.02],0,0,-1,1,1);
     quad(uk,[x0,y,z0+0.02],[x1,y,z0+0.02],[x,yt,z0+0.02],[x,yt,z0+0.02],0,0,1,1,1);}}
-/* ---- texto en letreros (placas metálicas/esmaltadas envejecidas sin cajas neón falsas) ---- */
+/* ---- letras chicas pintadas en chapa (solo donde una pista las necesita: piscinas A y B) ---- */
 const TXT={};
-function txtTex(t,col,style){
-  const st=style||"matte",k=t+"|"+col+"|"+st;if(TXT[k])return TXT[k];
+function txtTex(t,col){
+  const k=t+"|"+col;if(TXT[k])return TXT[k];
   const W=512,H=128,c=mkCanvas(W,H),x=c.getContext("2d");
-  const fontArch=fs=>"700 "+fs+"px 'Arial Narrow','Trebuchet MS',sans-serif";
-  if(st==="hazard"){
-    x.fillStyle="#9e8034";x.fillRect(0,0,W,H);
-    x.fillStyle="#181816";
-    for(let i=-128;i<W+64;i+=36){
-      x.beginPath();x.moveTo(i,0);x.lineTo(i+18,0);x.lineTo(i+8,20);x.lineTo(i-10,20);x.fill();
-      x.beginPath();x.moveTo(i,H-20);x.lineTo(i+18,H-20);x.lineTo(i+8,H);x.lineTo(i-10,H);x.fill();
-    }
-    x.fillStyle="rgba(26,20,14,0.26)";
-    for(let i=0;i<42;i++)x.fillRect((i*67)%W,(i*31)%H,6+(i%14),3+(i%8));
-    x.fillStyle="#141412";x.textAlign="center";x.textBaseline="middle";
-    let fs=52;x.font=fontArch(fs);
-    while(x.measureText(t).width>W-56&&fs>18){fs-=2;x.font=fontArch(fs);}
-    x.fillText(t,W/2,H/2+2);
-  }else if(st==="spray"){
-    x.fillStyle="#282a2c";x.fillRect(0,0,W,H);
-    x.fillStyle="rgba(12,14,16,0.42)";
-    for(let i=0;i<30;i++)x.fillRect((i*83)%W,(i*29)%H,18+(i%24),6+(i%14));
-    x.fillStyle=col||"#dad4c2";x.textAlign="center";x.textBaseline="middle";
-    let fs=56;x.font=fontArch(fs);
-    while(x.measureText(t).width>W-64&&fs>18){fs-=2;x.font=fontArch(fs);}
-    x.shadowColor=col||"#dad4c2";x.shadowBlur=4;x.fillText(t,W/2,H/2);
-    x.shadowBlur=0;x.globalAlpha=0.38;
-    for(let i=0;i<9;i++)x.fillRect(52+i*48,H*0.68,3,12+(i*7)%24);
-    x.globalAlpha=1;
-  }else{
-    // placa metálica/esmaltada desgastada con remaches y chorreos de lluvia (sin borde neón)
-    const g=x.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,st==="lit"?"#26282a":"#1f2626");
-    g.addColorStop(1,st==="lit"?"#17181a":"#151a1b");
-    x.fillStyle=g;x.fillRect(0,0,W,H);
-    // chorreos de óxido y agua desde el borde superior
-    for(let i=0;i<16;i++){
-      const rx=(i*37+19)%W,rw=3+(i%6),rh=18+(i*23)%78;
-      x.fillStyle=i%3===0?"rgba(74,42,24,0.34)":"rgba(10,12,14,0.28)";
-      x.fillRect(rx,0,rw,rh);
-    }
-    // si es caja luminosa envejecida, tubo quemado a un costado (luz desigual, nunca plana)
-    if(st==="lit"){
-      const lg=x.createRadialGradient(W*0.36,H*0.5,8,W*0.36,H*0.5,W*0.42);
-      lg.addColorStop(0,"rgba(220,196,154,0.16)");lg.addColorStop(1,"rgba(12,14,16,0.32)");
-      x.fillStyle=lg;x.fillRect(0,0,W,H);
-    }
-    // marco metálico oscuro hundido y 4 remaches oxidados
-    x.strokeStyle="rgba(10,12,14,0.75)";x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
-    x.fillStyle="#4a382a";
-    for(const [rx,ry] of [[18,18],[W-18,18],[18,H-18],[W-18,H-18]]){
-      x.beginPath();x.arc(rx,ry,4.5,0,6.283);x.fill();
-    }
-    // manchas de suciedad y pintura saltada
-    x.fillStyle="rgba(16,14,12,0.28)";
-    for(let i=0;i<36;i++)x.fillRect((i*71)%W,(i*41)%H,6+(i%14),4+(i%8));
-    // tipografía sobria desgastada con sombra dura
-    x.textAlign="center";x.textBaseline="middle";
-    let fs=60;x.font=fontArch(fs);
-    while(x.measureText(t).width>W-68&&fs>20){fs-=2;x.font=fontArch(fs);}
-    x.fillStyle="rgba(8,10,10,0.65)";x.fillText(t,W/2+2,H/2+4);
-    x.fillStyle=col||"#c8ccc6";x.globalAlpha=0.86;x.fillText(t,W/2,H/2+2);
-    x.globalAlpha=1;
+  // chapa gastada: chorreos de óxido y agua, marco hundido, pintura saltada
+  x.fillStyle="#1b2020";x.fillRect(0,0,W,H);
+  for(let i=0;i<16;i++){
+    const rx=(i*37+19)%W,rw=3+(i%6),rh=18+(i*23)%78;
+    x.fillStyle=i%3===0?"rgba(74,42,24,0.34)":"rgba(10,12,14,0.28)";
+    x.fillRect(rx,0,rw,rh);
   }
+  x.strokeStyle="rgba(10,12,14,0.75)";x.lineWidth=8;x.strokeRect(4,4,W-8,H-8);
+  x.fillStyle="rgba(16,14,12,0.28)";
+  for(let i=0;i<36;i++)x.fillRect((i*71)%W,(i*41)%H,6+(i%14),4+(i%8));
+  x.textAlign="center";x.textBaseline="middle";x.font="700 72px 'Arial Narrow','Trebuchet MS',sans-serif";
+  x.fillStyle=col||"#c8ccc6";x.globalAlpha=0.86;x.fillText(t,W/2,H/2+2);
+  x.globalAlpha=1;
   return TXT[k]=smoothT(new THREE.CanvasTexture(c));
 }
-function tsign(t,col,x,y,z,face,w,h,style){
-  const st=style||"matte",key="t|"+t+"|"+col+"|"+st,hw=w/2;
+function tsign(t,col,x,y,z,face,w,h){
+  const key="t|"+t+"|"+col,hw=w/2;
   if(face==="n")quad(key,[x-hw,y-h/2,z],[x+hw,y-h/2,z],[x+hw,y+h/2,z],[x-hw,y+h/2,z],0,0,1,1,1);
   else if(face==="s")quad(key,[x+hw,y-h/2,z],[x-hw,y-h/2,z],[x-hw,y+h/2,z],[x+hw,y+h/2,z],0,0,-1,1,1);
   else if(face==="e")quad(key,[x,y-h/2,z+hw],[x,y-h/2,z-hw],[x,y+h/2,z-hw],[x,y+h/2,z+hw],1,0,0,1,1);
   else quad(key,[x,y-h/2,z-hw],[x,y-h/2,z+hw],[x,y+h/2,z+hw],[x,y+h/2,z-hw],-1,0,0,1,1);
-}
-// cartel rotado en ángulo arbitrario (yaw en radianes, opcional roll para letreros chuecos/caídos)
-function rtsign(t,col,x,y,z,yaw,w,h,style,roll){
-  const st=style||"hazard",key="t|"+t+"|"+col+"|"+st,hw=w/2,hh=h/2;
-  const cy=Math.cos(yaw),sy=Math.sin(yaw),cr=Math.cos(roll||0),sr=Math.sin(roll||0);
-  const nx=sy,nz=cy;
-  const P=(lx,ly)=>{const rx=lx*cr-ly*sr,ry=lx*sr+ly*cr;return [x+rx*cy,y+ry,z-rx*sy];};
-  quad(key,P(-hw,-hh),P(hw,-hh),P(hw,hh),P(-hw,hh),nx,0,nz,1,1);
 }
 /* ---- señalética comercial orgánica en 3D (sin carteles planos de texto artificial) ---- */
 // Cruz Verde física proyectada en escuadra metálica sobre la fachada (#38ff80, nunca roja)

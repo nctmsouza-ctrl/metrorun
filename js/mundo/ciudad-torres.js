@@ -90,10 +90,9 @@ function annex(tx,tz,tw,td,q,nx,nz,o){o=o||{};
   LB(0,vm,W,Dp,Hs,0.4,roofKey(0x0e0c1a));
   { // cara inferior del techo (visible desde dentro)
     const cx=wx(0,vm),cz=wz(0,vm);botq(cx,Hs,cz,nx?Dp:W,nx?W:Dp,roofKey(0x1a1830)); }
-  // marco de puerta y letrero
+  // marco de puerta
   LE(-(DW/2+0.12),v0+Dp+0.03,0.2,0.1,0,DH,S.acc);LE(DW/2+0.12,v0+Dp+0.03,0.2,0.1,0,DH,S.acc);LE(0,v0+Dp+0.03,DW+0.44,0.1,DH,0.2,S.acc);
   LE(0,v0+Dp+0.05,W,0.12,Hs-0.1,0.12,S.acc2);
-  sign(S.ic,S.col,wx(0,v0+Dp+0.14),Hs+1.5,wz(0,v0+Dp+0.14),face,2.8,2.8);
   glowAt(S.acc,wx(0,v0+Dp+1.2),2,wz(0,v0+Dp+1.2),6,5,0.3);
   // luz del interior + tiras de techo
   lightAt(S.acc,wx(0,vm),3.7,wz(0,vm),0.3);

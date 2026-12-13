@@ -87,12 +87,10 @@ function alijoInstalar(){
   escenas.get("metro-pm01").interactables.push({
     x:o.x+20.8,y:y+0.3,z:o.z+11,r:2.8,height:2.5,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
   });
-  const cv=document.createElement("canvas"),g=cv.getContext("2d");
-  cv.width=256;cv.height=72;
-  g.fillStyle="#22262a";g.fillRect(0,0,256,72);
-  g.strokeStyle="#e0c894";g.lineWidth=4;g.strokeRect(5,5,246,62);
-  g.fillStyle="#e0c894";g.font="bold 42px ui-monospace,Consolas,monospace";g.textAlign="center";g.textBaseline="middle";g.fillText("ALIJO",128,38);
-  const placa=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.53),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
-  placa.position.set(o.x+20.8,y+2.3,o.z+13.4);placa.rotation.y=Math.PI;
-  escenas.metroScene.add(placa);
+  // marca gastada en el piso (un rectángulo pintado) donde se guarda y se saca
+  const pintura=new THREE.MeshStandardMaterial({color:0x8a7446,roughness:0.95});
+  for(const [w,d,dx,dz] of [[1.4,0.06,0,-0.5],[1.4,0.06,0,0.5],[0.06,1,-0.7,0],[0.06,1,0.7,0]]){
+    const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.01,d),pintura);
+    m.position.set(o.x+20.8+dx,y+0.29,o.z+11+dz);escenas.metroScene.add(m);
+  }
 }

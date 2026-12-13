@@ -112,13 +112,6 @@ const vistaPrevia={
       const v=x.createLinearGradient(0,h*0.55,0,h);v.addColorStop(0,"rgba(214,214,180,0)");v.addColorStop(1,"rgba(214,214,180,.55)");x.fillStyle=v;x.fillRect(0,0,w,h);
     });
     const afuera=new T.Mesh(new T.PlaneGeometry(30,15),new T.MeshBasicMaterial({map:tAfuera,fog:false}));afuera.position.set(0,6.4,19);afuera.rotation.y=Math.PI;e.add(afuera);
-    // letrero colgado del dintel (placa pintada, sin luz propia)
-    const tLetrero=lienzo(1024,160,(x,w,h)=>{x.fillStyle="#1c1e1f";x.fillRect(0,0,w,h);x.fillStyle="#b08a34";x.fillRect(0,0,w,14);x.fillRect(22,36,96,96);
-      x.fillStyle="#1c1e1f";x.font="bold 46px Impact,'Arial Narrow',sans-serif";x.textAlign="center";x.fillText("PM",70,82);x.fillText("01",70,124);
-      x.fillStyle="#d9d3c0";x.textAlign="left";x.font="bold 78px Impact,'Arial Narrow',sans-serif";x.fillText("PLAZA DE MAIPÚ",150,102);
-      x.font="bold 34px Impact,'Arial Narrow',sans-serif";x.fillStyle="#b9b29c";x.fillText("↑  SUPERFICIE · FILTRO PUESTO ANTES DE SUBIR",152,144);
-      mugre(x,w,h,60,0.35);});
-    const letrero=new T.Mesh(new T.PlaneGeometry(4.6,0.72),new T.MeshBasicMaterial({map:tLetrero,color:0xa8a8a0,fog:false}));letrero.position.set(-0.85,4.5,2.78);letrero.rotation.y=Math.PI;e.add(letrero);
     // utilería del refugio: cajones, sacos, bidones
     const S={sombra:true};
     caja(mMadera,1.1,0.8,0.9,-5.3,0.4,0.6,{ry:0.2,sombra:true});caja(mMadera,0.9,0.7,0.8,-5.4,1.15,0.65,{ry:-0.15,sombra:true});caja(mMadera,0.8,0.6,0.8,5.6,0.3,0.9,{ry:0.5,sombra:true});

@@ -66,7 +66,6 @@ function estanqueConstruir(){
   // el paso: dos tablones por fuera y uno por dentro, que ella puso para cruzar sin abrir la baranda
   esqB(9.5,11,0.15,0.57,-1,-0.5,MADERA);esqB(9.5,11,0.15,0.99,-0.5,0,MADERA);esqB(9.5,11,0.15,1,0,0.5,MADERA);esqB(9.5,11,0.15,0.57,0.5,1,MADERA);
   for(const u of [9.45,11.02])esqTubo([u,0.15,-0.25],[u,2.2,-0.25],0.045,FE,6);
-  for(const c of ["n","s"])tsign("CÁMARA DE BOMBEO 3","#c4b48e",esqX(5.2),1.9,esqZ(-0.7),c,4.6,0.55,"matte");
   for(const u of [3.2,7.2])esqTubo([u,0.15,-0.71],[u,2.15,-0.71],0.05,FE,6);
   /* ---- cañería entre las piscinas: cruza la sala central (se salta) y baja a cada fondo ---- */
   for(const v of [9.5,17.5]){
@@ -78,8 +77,7 @@ function estanqueConstruir(){
   // matriz hacia el refugio: la que hay que volver a llenar
   esqTubo([22,P+1.5,23.4],[22,P+1.5,19.2],0.4,TUBO2,14);esqTubo([22,P+1.5,19.2],[22,P,19.2],0.4,TUBO2,14);esqC(21.6,22.4,P,P+1.9,18.8,23.5);
   for(const v of [20.6,22.4]){esqTubo([22,P+1.5,v],[22,P+1.5,v+0.16],0.5,OXI,14);esqB(21.9,22.1,P,P+1.15,v,v+0.16,FE,FE,false);}
-  tsign("AL REFUGIO","#c4b48e",esqX(22),P+2.25,esqZ(23.44),"s",2.6,0.4,"matte");
-  for(const [t,u,cara] of [["PISCINA A",18,"w"],["PISCINA B",26,"e"]])tsign(t,"#c4b48e",esqX(u+(cara==="w"?-0.03:0.03)),P-0.75,esqZ(13),cara,3.4,0.6,"matte");
+  for(const [t,u,cara] of [["A",18,"w"],["B",26,"e"]])tsign(t,"#c4b48e",esqX(u+(cara==="w"?-0.03:0.03)),P-0.75,esqZ(13),cara,1.2,0.3); // solo la letra: las pistas hablan de la piscina A y la B
   /* ---- estructura del galpón: se vino abajo el techo y quedaron pilares, la viga grúa y dos paños colgando ---- */
   for(const u of [1.25,42.75])for(const v of [4.6,13,22.6]){
     esqB(u-0.22,u+0.22,P,3.4,v-0.22,v+0.22,MURO,BORDE);esqB(u-0.3,u+0.3,P,P+0.5,v-0.3,v+0.3,AMA,NEG,false);
