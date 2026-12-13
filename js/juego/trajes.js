@@ -23,7 +23,7 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
-    const p=TRAJE.piezas[c]=trajeOnda(glbGeometry("t_"+voc+"_"+n));return _trajeArchivo(p.userData.extras.color).then(()=>{
+    const p=TRAJE.piezas[c]=_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n)));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p);matPiel(g);matPiel(p,undefined,undefined,undefined,true);
       return Promise.all([g.userData.lista,p.userData.lista]).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
@@ -44,17 +44,47 @@ function _trajeEnsancha(g,M){
 }
 // vértices de las piezas sueltas del modelo base que el traje reemplaza (coordenadas de Blender). B = una caja [lo,hi] o {cajas:[[lo,hi],...],salva:[[lo,hi],...]}:
 // se va la pieza suelta que cabe entera en alguna caja y no cabe entera en ninguna de "salva". La misma cuenta está en tools/blender/trajes/cuerpo.py (sobra).
-function _trajeSobra(g,B){
-  if(Array.isArray(B))B={cajas:[B],salva:[]};
+// piezas sueltas de una malla: R(i) da la misma raíz a todos los vértices de una pieza (unidos por triángulos o por estar en el mismo punto)
+function _trajePartes(g){
   const P=g.attributes.position.array,n=P.length/3,r=new Int32Array(n),id=new Map(),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},I=g.index.array;
   for(let i=0;i<n;i++){const k=Math.round(P[i*3]*1e5)+","+Math.round(P[i*3+1]*1e5)+","+Math.round(P[i*3+2]*1e5);r[i]=id.has(k)?id.get(k):(id.set(k,i),i);}
   for(let i=0;i<I.length;i+=3){const a=R(I[i]);r[R(I[i+1])]=a;r[R(I[i+2])]=R(a);}
+  return R;
+}
+function _trajeSobra(g,B){
+  if(Array.isArray(B))B={cajas:[B],salva:[]};
+  const P=g.attributes.position.array,R=_trajePartes(g),I=g.index.array;
   const usa=new Set(),caja=new Map();for(const v of I)usa.add(v);
   for(const i of usa){const x=P[i*3],y=-P[i*3+2],z=P[i*3+1],k=R(i);let m=caja.get(k);if(!m)caja.set(k,m=[x,y,z,x,y,z]);
     else{if(x<m[0])m[0]=x;if(y<m[1])m[1]=y;if(z<m[2])m[2]=z;if(x>m[3])m[3]=x;if(y>m[4])m[4]=y;if(z>m[5])m[5]=z;}}
   const cabe=(m,[lo,hi])=>m[0]>lo[0]&&m[1]>lo[1]&&m[2]>lo[2]&&m[3]<hi[0]&&m[4]<hi[1]&&m[5]<hi[2],va=new Set();
   for(const [k,m] of caja)if(B.cajas.some(c=>cabe(m,c))&&!(B.salva||[]).some(c=>cabe(m,c)))va.add(k);
   return i=>va.has(R(i));
+}
+/* piezas rígidas del traje que quedaron pegadas al hueso equivocado (coordenadas del juego: y arriba, x<0 lado L):
+   - hombreras y mantos que pesan en el pecho: al subir el brazo, el brazo las atravesaba. Pasan al hombro (las que están enteras a un lado y no atrás, donde se abrochan las capas) o se reparten con él.
+   - bolsillos y herramientas que cuelgan del cinto delante o al lado del muslo: al correr, la pierna las cruzaba. Lo que queda entero bajo el cinto pasa al muslo; lo que sube hasta el cinto se reparte con él desde abajo.
+   Las cadenas que cuelgan (capas, cintas…) y lo que va en la mochila no se tocan. */
+const TRAJE_REPARTE={torso:["chest","spine","neck"],cadera:["hips","spine","kit","coat"],hombro:[0.17,0.25,1.1,0.13],muslo:[0.04,0.24,0.80,0.80,0.70,0.2]};
+function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértice i al hueso T
+  let k0=-1;for(let k=0;k<4;k++){W[i*4+k]*=1-f;if(I[i*4+k]===T)k0=k;}
+  if(k0<0){k0=0;for(let k=1;k<4;k++)if(W[i*4+k]<W[i*4+k0])k0=k;I[i*4+k0]=T;W[i*4+k0]=0;}
+  W[i*4+k0]+=f*tot;let s=0;for(let k=0;k<4;k++)s+=W[i*4+k];if(s>0){let r=tot;for(let k=0;k<4;k++)if(k!==k0){W[i*4+k]=tot===1?W[i*4+k]/s:Math.round(W[i*4+k]*tot/s);r-=W[i*4+k];}W[i*4+k0]=r;}
+}
+function _trajeReparte(g){
+  const H=g.userData.huesos,P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1;
+  const C=TRAJE_REPARTE,hu=n=>{let i=H.indexOf(n);if(i<0){i=H.length;H.push(n);}return i;},ids=L=>new Set(L.map(n=>H.indexOf(n)).filter(i=>i>=0)),torso=ids(C.torso),cadera=ids(C.cadera);
+  const domina=i=>{let m=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+m])m=k;return I[i*4+m];},R=_trajePartes(g),pz=new Map();
+  for(const i of new Set(g.index.array)){const k=R(i);let q=pz.get(k);if(!q)pz.set(k,q={v:[],rig:true,cx:0,cy:0,cz:0,x0:9,y1:-9});
+    const d=domina(i),x=P[i*3],y=P[i*3+1];q.v.push(i);q.cx+=x;q.cy+=y;q.cz+=P[i*3+2];q.x0=Math.min(q.x0,Math.abs(x));q.y1=Math.max(q.y1,y);q.rig=q.rig&&(torso.has(d)||cadera.has(d));}
+  const ss=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);},[h0,h1,hy,hz]=C.hombro,[m0,m1,mt,b0,b1,mz]=C.muslo;
+  for(const q of pz.values()){if(!q.rig)continue;const n=q.v.length,cx=q.cx/n,cy=q.cy/n,cz=q.cz/n,lado=cx<0?"L":"R";
+    if(cy>hy&&q.x0>h0&&Math.abs(cz)<hz){const T=hu("sh"+lado);for(const i of q.v)if(torso.has(domina(i)))_trajePeso(I,W,i,T,1,tot);continue;}   // entera a un lado: va con el hombro
+    if(q.y1<mt&&cy<b0&&Math.abs(cx)>m0&&Math.abs(cz)<mz){const T=hu("th"+lado);for(const i of q.v)if(cadera.has(domina(i)))_trajePeso(I,W,i,T,1,tot);continue;}   // cuelga del cinto sobre el muslo
+    for(const i of q.v){const x=P[i*3],y=P[i*3+1],ax=Math.abs(x),d=domina(i);
+      if(y>hy&&Math.abs(P[i*3+2])<hz+0.02&&torso.has(d)){const f=ss(h0,h1,ax);if(f>0)_trajePeso(I,W,i,hu(x<0?"shL":"shR"),f,tot);}
+      else if(y<b0&&ax>m0&&ax<m1&&Math.abs(P[i*3+2])<mz&&cadera.has(d)){const f=ss(b0,b1,y);if(f>0)_trajePeso(I,W,i,hu(x<0?"thL":"thR"),f,tot);}}}
+  g.attributes.skinIndex.needsUpdate=g.attributes.skinWeight.needsUpdate=true;return g;
 }
 // vértices del cuerpo que pesan en alguno de esos huesos: el traje quita los triángulos que los tienen en sus tres puntas
 // (extras.sinHueso; p. ej. el faldón del abrigo de la grafitera, hueso "coat", que el traje reemplaza por uno que se mueve con el viento)

@@ -73,7 +73,6 @@ def _pano2(pt, nu, nv, dfun):
     return f
 
 
-RADIAL = lambda p: -Vector((p.x, p.y, 0)).normalized()   # hacia adentro en una tela que rodea el cuerpo
 
 
 def ribete(u, v, ancho_u, ancho_v, col, base=None, hilo="#efe7d6"):
@@ -225,7 +224,7 @@ def _arb(bn):
 
 def base_comun(n):
     auricular()
-    if n in (1, 3): panuelo(-1, 0.3 if n < 3 else 0.24)   # (el 2 lleva faldón y banderín; el 4, capa)
+    if n in (1, 3): panuelo(-1, 0.3 if n < 3 else 0.24)   # (el 2 lleva banderín; el 4, capa)
 
 
 # ------------------------------------------------------------------ nivel 1 · Telonera (traje inicial)
@@ -289,34 +288,10 @@ def cadera(sd, col, trim):
     cinta(bn, 0.66, ancho=0.02, mat="nailon")
 
 
-def faldon(col=K, borde=MG, z0=0.842, z1=0.51, forro=MG2):
-    """faldón de chaqueta de escenario: dos colas (abierto atrás) con tablas; separado ≥1,5 cm de piernas y glúteos"""
-    def radio(a, zs):
-        d = Vector((math.sin(a), math.cos(a), 0)); r = 0.0
-        for zz in zs:
-            h = e.arbol.ray_cast(Vector((0, 0, zz)) + d * 0.5, -d, 0.5)
-            if h[0] is not None: r = max(r, 0.5 - h[3])
-        return r or 0.15
-    for k, (a0, a1) in enumerate(((100, 174), (186, 260))):
-        A0, A1 = math.radians(a0), math.radians(a1); RR = [radio(A0 + (A1 - A0) * i / 12, (0.84, 0.78, 0.72, 0.66, 0.6, 0.54, 0.5)) for i in range(13)]; RT = [radio(A0 + (A1 - A0) * i / 12, (z0,)) for i in range(13)]
-        def pt(u, v, A0=A0, A1=A1, RR=RR, RT=RT, k=k):
-            t = (u + 1) / 2; a = A0 + (A1 - A0) * t; q = t * 12; i = min(11, int(q)); r = RR[i] + (RR[i + 1] - RR[i]) * (q - i); r0 = RT[i] + (RT[i + 1] - RT[i]) * (q - i)
-            rr = r0 + 0.027 + (r + 0.03 - r0 - 0.027) * ss(0.0, 0.3, v) + 0.03 * v + 0.007 * math.sin(t * 15.7) * ss(0.05, 0.5, v); lado_ab = 1 - t if k else t   # 1 en el canto de la abertura de atrás
-            return Vector((math.sin(a) * rr, math.cos(a) * rr, z0 + (z1 - z0) * v * (0.5 + 0.8 * lado_ab ** 1.6)))   # colas: cortas en la cadera, largas atrás
-        def pinta(u, v, p, af):
-            if not af: return hexc(forro)
-            r = ribete(u, v, 0.05, 0.04, borde)
-            if r: return r
-            if v < 0.09: return hexc("#141416")   # pretina
-            return mezcla(col, "#0b0b0d", 0.55 * ss(0.3, -0.7, math.sin((u + 1) / 2 * 15.7)))   # sombra en el fondo de cada tabla
-        tela("abrigo%d" % (k + 1), "hips", pt, [-0.6, 0.6], (z0 - z1) * 1.3, nu=8, N=4, col=col, pinta=pinta, d=RADIAL, grosor=0.006)
-
-
-# ------------------------------------------------------------------ nivel 2 · Vocalista
 def vocalista():
     combo(2); cinturon("disco"); emisor(1); munequera(1); munequera(-1, tachas=False)
     for sd in LADOS: hombrera(sd, e.V, MG, 2, 0.95); antebrazo(sd, K, MG); rodillera(sd, DK, MG)
-    thigh(1, DK); faldon()
+    thigh(1, DK)
     Q = correa((-0.13, 0, 1.27), (0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False); correa((0.13, 0, 1.27), (-0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False)   # arnés cruzado con argolla
     m = Q[4]; tor(0.03, 0.007, (0, m.y + 0.012, m.z), "#b9bcc0", "chest", rot=RX(90), metal=1); cy2(0.02, 0.008, (0, m.y + 0.01, m.z), MG, "chest", rot=RX(90), bev=0.002, mat="pintura")
 

@@ -236,7 +236,7 @@ def zahon(k, side, z1, col, ribete=None, w=0.082):
     for j in range(1, nv + 1):   # cae derecho: nunca vuelve hacia la pierna
         for i in range(nu + 1): P[j][i].y = max(P[j][i].y, P[j - 1][i].y - 0.006)
     f = _pano(lambda i, j: P[j][i], nu, nv, Vector((0, 0.008, 0))); Q = [Vector((x0, P[0][nu // 2].y, z0 - 0.03 - (z0 - 0.03 - z1) * i / N)) for i in range(N + 1)]
-    rc = r_cadena(cuelga("delantal%da" % k, "hips", Q), Q)
+    rc = r_cadena(cuelga("delantal%da" % k, "th" + lado(side), Q), Q)   # la cadena sigue al muslo: al correr, el zahón va con la pierna y no queda colgando de la cadera
     def regla(p):
         t = ss(z0 - 0.012, z0 - 0.04, p.z); o = {"hips": 1 - t}
         for h, q in rc(Vector((x0, Q[0].y, p.z))).items(): o[h] = o.get(h, 0) + q * t
