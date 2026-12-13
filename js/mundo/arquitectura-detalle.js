@@ -44,14 +44,6 @@ function manchaMuro(b,s,a0,a1,y0,y1,celda,col,d){if(a1-a0<0.2||y1-y0<0.2)return;
   lq("mugre",P(0),P(1),P(2),P(3),col,null,celdaUV(celda,2));}
 
 const PIE_EDIF=[];// lo que va en el suelo junto a los muros: se reparte al final, cuando ya se sabe qué hay alrededor
-const ROTULOS=["ALMACÉN","PANADERÍA","FERRETERÍA","FARMACIA","BOTILLERÍA","VERDULERÍA","BAZAR","REPUESTOS"];
-/* rótulo pintado sobre la cenefa de un local (genérico, sin marcas, placa gastada y sin luz) */
-function letreroLocal(b,s,sc,fw,sy0){const h=((b.seed|0)*2654435761+Math.round(sc*97))>>>0;if(h%100>=72)return;
-  const w=Math.min(fw-0.3,2.3),y0=sy0+0.15,y1=sy0+0.53,L=(s==="f"||s==="r")?sc+w/2:sc-w/2,Rg=(s==="f"||s==="r")?sc-w/2:sc+w/2;
-  const p=(a,y)=>{const q=asp(b,s,a,y,-0.206);return WP(q[0],q[1],q[2]);};
-  const n=s==="f"?[-FF[0],-FF[1]]:s==="b"?[FF[0],FF[1]]:s==="l"?[-FE[0],-FE[1]]:[FE[0],FE[1]];
-  quad("t|"+ROTULOS[(h>>>8)%ROTULOS.length]+"|#c9c1a6|matte",p(L,y0),p(Rg,y0),p(Rg,y1),p(L,y1),n[0],0,n[1],1,1);}
-
 function detalleEdificio(b){if(b.noDet)return;
   const R=aRand((b.seed|0)*31+977),E=b.ext,top=b.wtop,W=b.W,D=b.D,flat=b.roof.t!=="gable";
   const DK=[0.075,0.07,0.065],MOSS=[0.1,0.135,0.085],RUST=[0.3,0.17,0.09],GR=[0.045,0.045,0.045],FE_=C3(0x23272c);

@@ -197,7 +197,7 @@ function buildTemplo(){
   }
   for(const [x,z] of [[-800,80],[-790,-40],[-760,40]])fire(x,0,z,0.7,false);
   for(let i=0;i<12;i++)crate(C[0]+rn(-100,100),C[1]+rn(-60,90),rn(1.2,2.4),0x3a3040);
-  tsign("TEMPLO VOTIVO","#cbd4d8",tx+65.1,33.4,tz,"e",24,3.4,"matte");}
+}
 
 /* ---- patio ferroviario y maestranza (sur-poniente): tren de cercanías, locomotora descarrilada, grúa pórtico, catenarias y cabina ---- */
 function buildRail(){
@@ -390,7 +390,6 @@ function buildRail(){
     box(x,5.6,276.6,12.5,0.85,0.9,STL,STLD,false);
     box(x+14,9.2,282,0.9,3.8,0.9,STLD,STLD,false);
   }
-  tsign("MAESTRANZA · PATIO FERROVIARIO","#c8a45c",-930,6.2,276.1,"s",20,2.2,"matte");
 
   // ---- estanque ferroviario de agua elevado (x=-1024, z=268) ----
   {
@@ -418,7 +417,6 @@ function buildRail(){
       flat(sx+sg*5.16,5.4,sz,0.12,1.8,5.8,"e|"+hx(0x302e26));
     }
     gable(sx,7.95,sz,11.0,8.2,1.8,roofKey(0x4c2b22),true);
-    tsign("CABINA DE SEÑALES","#c9a236",sx,4.15,sz+3.35,"n",7.8,1.1,"hazard");
     lightAt(0xd4a864,sx,6.2,sz+4.4,0.34);
     // mástil semafórico ferroviario con reflector
     box(sx-6.5,0.15,sz+4.5,0.45,10.5,0.45,STLD,STLD,true);
@@ -533,14 +531,10 @@ function buildCentro(){
     strip(vx,3.6,62.42,11.6,0.1,0.14,0x489a6c);
   }
   if(typeof puddleAt==="function")for(const px of [-96,-81,-66])puddleAt(px,0.18,53.2,2.5,1.4,0.3,0x182624);
-  box(-81.5,18.9,62.45,20.4,3.4,0.22,"r|"+hx(0x1e2828),"r|"+hx(0x141c1c),false);
-  tsign("URGENCIAS","#58c484",-81.5,20.6,62.3,"s",20,3.1,"matte");
-  sign("cross","#38ff80",-40,20.5,62.3,"s",5.2,5.2);
-  sign("cross","#38ff80",-123,20.5,62.3,"s",5.2,5.2);
+  for(const x of [-116,-47])bladeCross(x,4.4,62.45,"s",false); // cruz verde chica en las puntas del frente
   for(const x of [-125,-108,-55,-38]){tent(x,42,7,8,0xc4c8cc);strip(x,2.75,42,1.6,0.2,0.4,0x38d878);}
   sandbags(-139,32,-110,32,2);sandbags(-53,32,-24,32,2);
   lotSlab(-139,-24,-296,-162,0);LOTE="|torre";buildTorre();LOTE="";
-  for(const s of [-1,1])sign("cross","#38ff80",TW.x+s*22.1,30,TW.z,s<0?"w":"e",6,6);
   for(const [x,z] of [[-130,-290],[-34,-290],[-130,-170]])tree(x,z,"lush");}
 /* ---- bordes del mundo: muros y horizonte ---- */
 function buildRim(){arqRim();}

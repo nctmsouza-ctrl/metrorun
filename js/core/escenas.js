@@ -325,7 +325,6 @@ window.createSceneManager = function createSceneManager({
 
   const metroColliders = [];
   const metroPoints = [];
-  const LABELS = [];
   const geoCache = new Map();
   const matCache = new Map();
   let metroBase = null;
@@ -365,36 +364,6 @@ window.createSceneManager = function createSceneManager({
     return mesh;
   }
 
-  function sign(text, x, y, z, color, w) {
-    const fg = color || "#d6fff3";
-    const width = w || 5;
-    const height = Math.max(0.75, width * 0.24);
-    const cv = document.createElement("canvas");
-    cv.width = 512;
-    cv.height = 128;
-    const g = cv.getContext("2d");
-    if (g) {
-      g.fillStyle = "#0b1622";
-      g.fillRect(0, 0, cv.width, cv.height);
-      g.strokeStyle = fg;
-      g.lineWidth = 6;
-      g.strokeRect(4, 4, cv.width - 8, cv.height - 8);
-      g.fillStyle = fg;
-      g.font = "bold 40px ui-monospace, Menlo, Consolas, monospace";
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      g.fillText(String(text || ""), cv.width / 2, cv.height / 2 + 2, cv.width - 28);
-    }
-    const tex = new THREE.CanvasTexture(cv);
-    tex.minFilter = THREE.LinearFilter;
-    const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
-    mesh.position.set(x, y, z);
-    metroGroup.add(mesh);
-    LABELS.push(mesh);
-    return mesh;
-  }
-
   function buildMetroOnce() {
     if (metroBase || typeof createMetroBase !== "function") return;
     metroBase = createMetroBase({
@@ -402,7 +371,6 @@ window.createSceneManager = function createSceneManager({
       scene: metroScene,
       group: metroGroup,
       block,
-      sign,
       respawnAt,
       st,
       toast,
@@ -544,7 +512,6 @@ window.createSceneManager = function createSceneManager({
     get metroBase() { return metroBase; },
     get colliders() { return getColliders(); },
     get points() { return getInteractables(); },
-    LABELS,
     register,
     unregister,
     get: id => registry.get(normalizeId(id)) || null,

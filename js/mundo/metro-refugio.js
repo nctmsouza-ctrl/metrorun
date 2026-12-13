@@ -15,7 +15,6 @@ const REFUGIO = (function () {
       if (addCollider) addCollider(x, y, z, w, h, d);
       return m;
     };
-    const stencilPlate = (text, x, y, z, w, h, ry, fg, bg) => METRO_ACABADO.placa(THREE, group, text, x, y, z, w, h, ry, fg, bg);
     const bulkheadLamp = (x, y, z, col, dist, inten) => {
       box(x, y - 0.08, z, 0.28, 0.14, 0.28, "metal", 0x2b3137, { metal: 0.65 });
       sphere(x, y - 0.14, z, 0.1, "metal", col || 0xffc672, { em: 1.15, rough: 0.25 });
@@ -120,7 +119,6 @@ const REFUGIO = (function () {
       pieza("sacos", X + 14.4, fy, Z + 1.2, Math.PI / 2, 1, [0.5, 0.66, 2.0]);
       bulkheadLamp(X + 20.6, F + H - 0.65, Z + 5.0, 0xd8743c, 12, 0.85);
       bulkheadLamp(X + 16.5, F + H - 0.45, Z + 5.0, 0xf0be78, 12, 0.85);
-      stencilPlate("ESCOTILLA · SALIDA", X + 23.62, fy + 2.55, Z + 5.0, 3.0, 0.78, -Math.PI / 2, "#e0c894", "#22262a");
     }
 
     /* ---- 2. PATIO CENTRAL: ESTUFA A LEÑA CON CHIMENEA, SALA Y MESA TÁCTICA ---- */
@@ -243,7 +241,6 @@ const REFUGIO = (function () {
       }
       // Cable amarillo de alimentación llegando desde el tablero del Taller hasta los focos
       cable([X + 9.2, fy + 2.6, Z - 6.2], [X + 3.4, fy + 1.6, Z - 6.6], 0.45, 0.032, 0xd8a828);
-      stencilPlate("FRENTE DE EXCAVACIÓN · L5", X, fy + 3.65, Z - 5.42, 4.2, 0.82, 0, "#e6c678", "#22201c");
 
       // Partículas de polvo mineral suspendidas en los haces de los focos (animadas en update)
       const count = 160;
@@ -285,7 +282,6 @@ const REFUGIO = (function () {
 
       bulkheadLamp(X + 12.2, F + H - 0.55, Z - 6.2, 0xffd28a, 15, 1.25);
       bulkheadLamp(X + 19.4, F + H - 0.55, Z - 8.2, 0xf2b86a, 14, 0.95);
-      stencilPlate("TALLER · ENERGÍA", X + 8.64, fy + 3.35, Z - 3.4, 3.0, 0.72, -Math.PI / 2, "#e0c894", "#24221e");
     }
 
     /* ---- 5. CLÍNICA VETERINARIA / ENFERMERÍA + RINCÓN DEL PERRO (X-23.6..-9.4, Z+2.8..+13.6) ---- */
@@ -312,7 +308,6 @@ const REFUGIO = (function () {
 
       // Rincón del perro: su cama, los platos y el juguete mordido
       pieza("camaperro", X - 12.6, cy, Z + 11.8, 0, 1, [1.45, 0.3, 1.15]);
-      stencilPlate("CLÍNICA · ENFERMERÍA", X - 8.98, fy + 3.45, Z + 6.8, 3.2, 0.74, Math.PI / 2, "#8cffb8", "#1d2622");
     }
 
     /* ---- 6. DORMITORIOS EN NICHOS (NO) + COMEDOR, DESPENSA Y HUERTO CASERO (SUR) ---- */
@@ -332,7 +327,6 @@ const REFUGIO = (function () {
       pieza("lockers", X - 12.78, fy, Z - 13.42, 0, 1, [3.1, 2.3, 0.6]);
       clothesline([X - 17.5, fy + 2.95, Z - 1.4], [X - 10.2, fy + 2.95, Z + 1.4], 0.35);
       bulkheadLamp(X - 16.2, F + H - 0.55, Z - 6.6, 0xffc67c, 16, 1.05);
-      stencilPlate("LITERAS · DESCANSO", X - 8.98, fy + 3.45, Z - 3.5, 3.0, 0.72, Math.PI / 2, "#e0cfa4", "#24201c");
 
       // Comedor comunitario: dos mesas juntas con sus bancas y lo que quedó servido
       const cx = X + 0.8, cz = Z + 11.2;

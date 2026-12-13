@@ -113,20 +113,13 @@ function buildKiosk(cx,cz,hz,dir,Y,ACC){
       }
     }
   }
-  // letrero pintado desgastado sobre el techo frontal, mirando hacia la calle (sin invertirse ni chocar con el techo)
+  // franja pintada sobre el borde del techo
   SK(0,-1.28,Y+2.58,2.55,0.1,0.04,dimc(accent,0.48));
-  if(typeof tsign==="function"&&rng()<0.72){
-    BK(-0.85,-1.16,Y+2.66,0.08,0.08,0.12,"r|"+hx(0x282c34));
-    BK(0.85,-1.16,Y+2.66,0.08,0.08,0.12,"r|"+hx(0x282c34));
-    BK(0,-1.16,Y+2.72,2.3,0.6,0.08,"r|"+hx(0x1a1e24));
-    const [qx,qz]=W(0,-1.23);
-    const face=hz?(dir>0?"n":"s"):(dir>0?"e":"w");
-    tsign(pk(["KIOSCO","DIARIOS","REVISTAS"]),"#"+accent.toString(16).padStart(6,"0"),qx,Y+3.02,qz,face,2.2,0.54,"matte");
-  }
+  if(rng()<0.72)rng(); // sorteos del antiguo letrero: se mantienen para no mover el resto del mapa
 }
 
-// puesto de control / triaje abandonado post-colapso (carpa abierta, foco caído, generador, barreras y cartel)
-function buildCheckpoint(cx,cz,yaw,med,title,guideTxt,Y){
+// puesto de control / triaje abandonado post-colapso (carpa abierta, foco caído, generador y barreras)
+function buildCheckpoint(cx,cz,yaw,med,Y){
   const yy=Y!=null?Y:0.15,ca=Math.cos(yaw),sa=Math.sin(yaw);
   const P=(lx,lz)=>[cx+lx*ca+lz*sa,cz-lx*sa+lz*ca];
   const RB=(lx,y,lz,w,h,d,a,col,coll)=>{
@@ -178,19 +171,6 @@ function buildCheckpoint(cx,cz,yaw,med,title,guideTxt,Y){
   const [t1x,t1z]=P(-2.8,2.55),[t2x,t2z]=P(0.2,2.6),[t3x,t3z]=P(2.3,2.5);
   catCable(t1x,yy+0.84,t1z,t2x,yy+0.84,t2z,0.22,0.04,"e|0xc8a020"); // cinta amarilla de cuarentena
   catCable(t2x,yy+0.84,t2z,t3x,yy+0.22,t3z,0.14,0.04,"e|0xc8a020"); // tramo cortado cayendo al piso
-  // 5. Cartel metálico de advertencia + tablero opcional de sobrevivientes (poste detrás del respaldo, sin atravesar el letrero)
-  if(typeof rtsign==="function"){
-    const [sx,sz]=P(-2.4,2.85),a1=yaw+0.12,nx1=Math.sin(a1),nz1=Math.cos(a1);
-    RB(-2.4,0,2.85,0.1,1.88,0.1,0.12,0x242830,false);
-    rbox(sx+nx1*0.085,yy+1.47,sz+nz1*0.085,2.52,0.76,0.06,a1,"r|"+hx(0x20242a),"r|"+hx(0x181c22),false);
-    rtsign(title||"ZONA EN CUARENTENA","#c9a236",sx+nx1*0.145,yy+1.85,sz+nz1*0.145,a1,2.45,0.72,"hazard",0);
-    if(guideTxt){
-      const [vx,vz]=P(1.55,2.92),a2=yaw-0.18,nx2=Math.sin(a2),nz2=Math.cos(a2);
-      RB(1.55,0,2.92,0.1,1.34,0.1,-0.18,0x3a2e22,false);
-      rbox(vx+nx2*0.085,yy+0.99,vz+nz2*0.085,2.26,0.66,0.06,a2,"r|"+hx(0x4a3e30),"r|"+hx(0x3a3024),false);
-      rtsign(guideTxt,"#e6e0cc",vx+nx2*0.145,yy+1.32,vz+nz2*0.145,a2,2.2,0.62,"spray",0);
-    }
-  }
 }
 
 // flecha pintada con spray en el pavimento guiando hacia el Refugio PM-01
@@ -205,17 +185,13 @@ function groundArrow(x,z,yaw,col,y){
   quad(k,hpt(0.65,0.52),hpt(1.25,0),hpt(0.65,-0.52),hpt(0.75,0),0,1,0,1,1); // punta
 }
 
-// señal de sobrevivientes en tablero/barrera + rastro de evacuación (maleta, cono volcado, volantes)
-function buildSurvivorSign(x,z,yaw,txt,col,withTrace,Y){
-  const yy=Y!=null?Y:0.15,nx=Math.sin(yaw),nz=Math.cos(yaw);
-  rbox(x,yy,z,0.12,1.5,0.12,yaw,"r|"+hx(0x3a3228),"r|"+hx(0x28221a),false);
-  rbox(x+nx*0.095,yy+1.15,z+nz*0.095,2.18,0.68,0.06,yaw,"r|"+hx(0x4a3e30),"r|"+hx(0x3a3024),false);
-  if(typeof rtsign==="function"){
-    rtsign(txt,col||"#e4dfd0",x+nx*0.155,yy+1.49,z+nz*0.155,yaw,2.1,0.62,"spray",0);
-  }
+// pista de sobrevivientes: flecha gastada en el suelo hacia el refugio (44,-40) + rastro de evacuación (maleta, cono volcado, volantes)
+function survivorTrace(x,z,withTrace,Y){
+  const yy=Y!=null?Y:0.15;
+  groundArrow(x,z,Math.atan2(z+40,44-x),0x9a947e,yy+0.012);
   if(withTrace){
-    rbox(x+0.75,yy,z+0.35,0.58,0.34,0.26,yaw+0.7,"r|"+hx(pk([0x4c342c,0x2e3c48,0x444234])),null,false); // maleta abandonada
-    rbox(x-0.65,yy+0.1,z-0.25,0.45,0.2,0.2,yaw+1.3,"r|"+hx(0xc8581c),null,false); // cono vial volcado
+    rbox(x+0.75,yy,z+0.35,0.58,0.34,0.26,0.7,"r|"+hx(pk([0x4c342c,0x2e3c48,0x444234])),null,false); // maleta abandonada
+    rbox(x-0.65,yy+0.1,z-0.25,0.45,0.2,0.2,1.3,"r|"+hx(0xc8581c),null,false); // cono vial volcado
     topq(x+0.25,yy+0.025,z-0.4,0.3,0.22,"r|"+hx(0xcac4b4));
     topq(x-0.2,yy+0.025,z+0.55,0.26,0.2,"r|"+hx(0xd2b450));
   }
@@ -223,30 +199,27 @@ function buildSurvivorSign(x,z,yaw,txt,col,withTrace,Y){
 
 /* ---- objetos colocados a mano: [x,z,...]. Van aquí arriba (y no dentro de streetDress) porque la vegetación,
    que se arma antes, les deja el sitio libre (reservado() en veredas.js) ---- */
-// puestos de control / triaje abandonados en esquinas clave de Maipú: [x,z,giro,sanitario,título,guía]
+// puestos de control / triaje abandonados en esquinas clave de Maipú: [x,z,giro,sanitario]
 const PUESTOS_CTRL=[
-  [58,-24.5,0.22,false,"ZONA EN CUARENTENA","← LA BOCA CAYÓ"],
-  [-30,26.5,Math.PI-0.18,true,"CONTROL SANITARIO","METRO PAJARITOS →"],
-  [-30,-25.5,-0.24,false,"EVACUACIÓN · SECTOR 5","CRUCE PAJARITOS →"],
-  [158,-246.4,0.08,false,"TOQUE DE QUEDA","↙ ESQUINA PAJARITOS"], // sobre la explanada del Consistorial (antes tapaba el paso entre los dos edificios)
-  [422,-25.5,-0.32,true,"FILTRO OBLIGATORIO","← METRO PAJARITOS"]
+  [58,-24.5,0.22,false],
+  [-30,26.5,Math.PI-0.18,true],
+  [-30,-25.5,-0.24,false],
+  [158,-246.4,0.08,false], // sobre la explanada del Consistorial (antes tapaba el paso entre los dos edificios)
+  [422,-25.5,-0.32,true]
 ];
-// marcas pintadas por sobrevivientes con pistas hacia el refugio detrás del Metro: [x,z,giro,texto,color,rastro]
+// flechas pintadas por sobrevivientes hacia el refugio detrás del Metro: [x,z,rastro]
 const MARCAS_SOBREV=[
-  [32,-24,0.24,"LA BOCA CAYÓ · RODEA POR ATRÁS ↑","#e4dfd0",false],
-  [108,-21.8,-0.06,"← METRO EN ESQUINA PAJARITOS","#e4dfd0",true],
-  [224,-21.8,-0.05,"← SIGUE 5 DE ABRIL AL REFUGIO","#e4dfd0",true],
-  [54,21.8,Math.PI+0.14,"↑ DETRÁS DEL DERRUMBE · SIGUE EL CABLE","#d8e2c8",true],
-  [-82,-22.2,0.08,"REFUGIO EN PAJARITOS × 5 DE ABRIL →","#e4dfd0",true],
-  [-82,22.2,Math.PI-0.06,"BUSCA EL HUMO EN LA ESQUINA →","#d8e2c8",true],
-  [94,-243.8,0.06,"↙ PAJARITOS · DETRÁS DEL METRO","#e4dfd0",false], // en la vereda del Consistorial (antes pisaba la calzada)
-  [21.5,32,-Math.PI/2+0.1,"↑ CRUZA 5 DE ABRIL · SIGUE EL CABLE","#e4dfd0",true]
+  [32,-24,false],
+  [108,-21.8,true],
+  [224,-21.8,true],
+  [54,21.8,true],
+  [-82,-22.2,true],
+  [-82,22.2,true],
+  [94,-243.8,false], // en la vereda del Consistorial (antes pisaba la calzada)
+  [21.5,32,true]
 ];
 // kioscos cerrados cerca de Plaza de Maipú: [x,z,alongX,dir]
 const KIOSCOS_CURADOS=[[62,-22.2,true,1],[188,-22.2,true,1],[356,-22.2,true,1],[-44,-22.4,true,1],[22.4,54,false,-1]];
-// carteles de avenida, cada uno en la vereda de su esquina: [x,z,texto,cara]
-// (Monumento estaba dentro de su propia calzada y Chacabuco, a 240 m de su calle)
-const CARTELES_AV=[[18,22,"AV. PAJARITOS","s"],[-22,-22,"AV. 5 DE ABRIL","n"],[-137.6,22.8,"MONUMENTO","e"],[429.4,-27.4,"CHACABUCO","w"]];
 
 function streetDress(){
   /* ---- grilla local de ocupación (cajas altas ya puestas + lo que pongamos acá) ---- */
@@ -270,8 +243,6 @@ function streetDress(){
   const take=(x0,x1,z0,z1)=>mark({x0,x1,z0,z1});
   const nearCross=(x,z,r)=>onMR(x,z,r)||onDG(x,z,4)||(r.ax==="x"?onMR(x-7,z,r)||onMR(x+7,z,r):onMR(x,z-7,r)||onMR(x,z+7,r));
   const NEON=[0xc89a4a,0x7e9ea8,0xb86442,0x5e9674,0xc2b48a];
-  const ROUTES=["P-504","L-109","M-01","I-18","P-212","C-04"];
-  const WARN=["EVACUACIÓN → METRO","FILTRO OBLIGATORIO","AGUA NO POTABLE","TOQUE DE QUEDA","SECTOR CLAUSURADO"];
   const fireAt=(x,y,z)=>{glowAt(0xd8621c,x,y+0.55,z,1.0,1.3,0.35);
   glowAt(0xe4a23a,x,y+0.3,z,0.5,0.65,0.4);
   poolAt(0xd87a2c,x,0.18,z,4.2,4.2,0.2);
@@ -279,18 +250,18 @@ function streetDress(){
 
   /* ---- puestos de control / triaje abandonados en esquinas clave de Maipú ---- */
   // (la altura sale del suelo real: 0,15 en vereda, 0,03 en el pasto de la plaza; así nada queda flotando)
-  for(const [cx,cz,yaw,med,title,guide] of PUESTOS_CTRL){
+  for(const [cx,cz,yaw,med] of PUESTOS_CTRL){
     if(free(cx-3.1,cx+3.1,cz-3.1,cz+3.1)){
       take(cx-3.1,cx+3.1,cz-3.1,cz+3.1);
-      buildCheckpoint(cx,cz,yaw,med,title,guide,losaEn(cx,cz)||0.15);
+      buildCheckpoint(cx,cz,yaw,med,losaEn(cx,cz)||0.15);
     }
   }
 
-  /* ---- marcas pintadas por sobrevivientes con pistas hacia el refugio detrás del Metro ---- */
-  for(const [sx,sz,yaw,txt,col,tr] of MARCAS_SOBREV){
+  /* ---- flechas de sobrevivientes hacia el refugio detrás del Metro ---- */
+  for(const [sx,sz,tr] of MARCAS_SOBREV){
     if(free(sx-1.35,sx+1.35,sz-1.35,sz+1.35)){
       take(sx-1.35,sx+1.35,sz-1.35,sz+1.35);
-      buildSurvivorSign(sx,sz,yaw,txt,col,tr,losaEn(sx,sz)||0.15);
+      survivorTrace(sx,sz,tr,losaEn(sx,sz)||0.15);
     }
   }
 
@@ -405,17 +376,10 @@ function streetDress(){
             S(t-0.95,1.95,Y+1.35,0.85,0.07,0.04,0x7e9ca4);
             B(t+1.35,2.02,Y+0.15,1.15,2.2,0.18,"r|"+hx(0x1c2026),true);
             S(t+1.35,1.91,Y+0.38,0.95,1.72,0.05,lit?dimc(ad,0.55):0x181c22);
-            // tótem vertical de parada en la esquina de la solera (cartel mirando hacia la calle, poste detrás)
+            // tótem vertical de parada en la esquina de la solera
             S(t-2.15,0.56,Y,0.16,2.52,0.16,0x1c2028);
-            if(typeof tsign==="function"&&rng()<0.65){
-              const face=hz?(dir>0?"n":"s"):(dir>0?"e":"w");
-              const isWarn=rng()<0.38,sw=isWarn?1.5:0.95;
-              B(t-2.15,0.45,Y+2.08,sw+0.08,0.54,0.06,"r|"+hx(0x1c2028));
-              const [tx_,tz_]=W(t-2.15,0.39);
-              tsign(isWarn?pk(WARN):pk(ROUTES),isWarn?"#c9a236":"#"+ad.toString(16).padStart(6,"0"),tx_,Y+2.35,tz_,face,sw,0.48,isWarn?"hazard":"matte");
-            }else{
-              S(t-2.15,0.56,Y+2.05,0.28,0.55,0.2,lit?ad:0x2e343e);
-            }
+            if(rng()<0.65){rng();rng();} // sorteos del antiguo letrero de recorrido: no mueven el resto del mapa
+            S(t-2.15,0.56,Y+2.05,0.28,0.55,0.2,lit?ad:0x2e343e);
             const [gx,gz]=W(t+1.35,1.55);
             if(lit){
               glowAt(ad,gx,Y+1.3,gz,1.8,2.0,0.16);
@@ -555,13 +519,6 @@ function streetDress(){
       if(major){strip(x,3.1,z-sz*0.18,0.34,0.85,0.28,0x14181c);strip(x,3.4,z-sz*0.18,0.36,0.2,0.32,on===2?0x34b864:(on<0?0x1a1c20:0xd83428));}
       // bolardo reflectante en esquina
       const kx=x-sx*0.65,kz=z-sz*0.65;strip(kx,0.15,kz,0.14,0.75,0.14,0x2c3038);strip(kx,0.78,kz,0.16,0.12,0.16,0xc8a434);}}
-  /* ---- carteles de avenidas principales (señalética municipal mate, poste detrás del respaldo) ---- */
-  if(typeof tsign==="function"){
-    for(const [x,z,txt,f] of CARTELES_AV){
-      const ox=f==="e"?1:f==="w"?-1:0,oz=f==="n"?1:f==="s"?-1:0;
-      strip(x,0,z,0.14,3.65,0.14,0x242830);
-      box(x+ox*0.1,3.16,z+oz*0.1,oz?4.3:0.06,0.92,ox?4.3:0.06,"r|"+hx(0x1a2026),"r|"+hx(0x1a2026),false);
-      tsign(txt,"#dde4e0",x+ox*0.16,3.62,z+oz*0.16,f,4.2,0.85,"matte");}}
 }
 
 function busCorridor(){

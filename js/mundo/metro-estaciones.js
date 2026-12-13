@@ -6,13 +6,9 @@ const METRO_ESTACIONES = (function () {
   function armar(ctx) {
     const { THREE, group, origin, levels, box, cyl, sphere, bar, cable, addCollider, chair, waterJugs, pieza, capas } = ctx;
     const X = origin.x, Z = origin.z, fy = levels.base + 0.28, H = 5.4, techo = levels.base + H;
-    const placa = (t, x, y, z, w, h, ry, fg, bg) => METRO_ACABADO.placa(THREE, group, t, x, y, z, w, h, ry, fg, bg);
-    const TIZA = "#d9ddd2", PIZARRA = "#1f2a26", PINTADO = "#e0c894", LATA = "#24221e";
     const choca = (x, z, w, h, d) => addCollider && addCollider(x, fy, z, w, h, d);
 
     /* ---- ESCLUSA: quién salió, con qué se limpia al volver ---- */
-    placa(["SALIDAS · HOY", "ROJAS  06:10  ✓", "PINTO  07:45  ✓", "TAPIA  09:30  —", "NADIE SALE SOLO"],
-      X + 23.68, fy + 2.0, Z + 0.9, 1.9, 1.5, -Math.PI / 2, TIZA, PIZARRA);
     box(X + 23.66, fy + 2.85, Z + 7.6, 0.08, 0.1, 1.9, "wood", 0x5c422c); // percha de mascarillas
     for (let i = 0; i < 4; i++) {
       const z = Z + 6.9 + i * 0.46;
@@ -30,7 +26,6 @@ const METRO_ESTACIONES = (function () {
     box(X + 20.7, fy + 0.1, Z + 7.6, 1.24, 0.015, 0.74, "glass", 0x3c5048, { op: 0.6, rough: 0.05 });
     cyl(X + 21.7, fy, Z + 7.9, 0.2, 0.46, "metal", 0x3f4a44, 12); // balde de filtros gastados
     for (let i = 0; i < 5; i++) cyl(X + 21.62 + (i % 3) * 0.08, fy + 0.42 + (i % 2) * 0.05, Z + 7.82 + (i % 4) * 0.05, 0.055, 0.1, "metal", 0x6a6458, 8, { rot: [0.6 * i, 0, 0.4] });
-    placa(["DESCONTAMINA", "ANTES DE ENTRAR"], X + 23.57, fy + 3.75, Z + 8.0, 2.0, 0.7, -Math.PI / 2, "#22201a", "#b9952f");
     capas.pon("charco", X + 19.6, fy + 0.026, Z + 7.0, 4.2, 3.4);
     capas.pon("charco", X + 21.4, fy + 0.055, Z + 5.2, 2.8, 2.6);
 
@@ -40,7 +35,6 @@ const METRO_ESTACIONES = (function () {
     pieza("bitacora", rx + 0.62, fy + 0.7425, rz + 0.1, -0.2, 0.75);
     cable([rx - 0.7, fy + 1.36, rz - 0.345], [X + 15.2, techo - 0.1, Z - 1.3], -0.2, 0.014, 0x14181c);
     chair(rx - 0.1, rz + 0.75, fy);
-    placa(["RADIO · ESCUCHA 03:00", "CANAL 7 · NO TRANSMITIR DE NOCHE"], rx, fy + 2.0, Z - 1.365, 2.2, 0.66, 0, PINTADO, LATA);
 
     /* ---- TALLER Y GENERADOR: la energía de la base ---- */
     pieza("tablero", X + 21.6, fy, Z - 13.5, 0, 1, [2.0, 2.8, 0.5]);
@@ -50,8 +44,6 @@ const METRO_ESTACIONES = (function () {
     pieza("palanca", X + 23.45, fy + 2.0, Z - 5.15, -Math.PI / 2, 1.2);
     pieza("clima", X + 10.3, fy, Z - 10.0, Math.PI / 2, 0.8, [1.5, 1.35, 2.9]); // extractor: sin él no se respira aquí abajo
     box(X + 10.3, fy + 1.3, Z - 10.0, 0.6, H - 1.3, 0.6, "metal", 0x6f787e);
-    placa("VENTILACIÓN · NO APAGAR", X + 8.94, fy + 2.5, Z - 9.6, 2.2, 0.45, Math.PI / 2, "#22201a", "#b9952f");
-    placa(["DIÉSEL: 3 BIDONES", "ENCENDER 19:00", "APAGAR 23:00"], X + 19.6, fy + 2.9, Z - 13.7, 1.7, 1.1, 0, TIZA, PIZARRA);
     box(X + 19.6, fy + 0.245, Z - 9.0, 1.9, 0.03, 0.5, "metal", 0x1c2024); // bandeja de goteo
     capas.pon("mugre", X + 19.6, fy + 0.025, Z - 9.2, 5.4, 4.2);
     capas.pon("charco", X + 21.4, fy + 0.027, Z - 8.4, 1.8, 1.2);
@@ -65,25 +57,20 @@ const METRO_ESTACIONES = (function () {
     pieza("filtros", px - 0.2, fy, pz + 1.9, 0, 1, [1.3, 1.6, 0.6]); // grava, arena y carbón
     bar([px - 0.6, fy + 1.9, pz + 0.9], [px - 0.62, fy + 1.72, pz + 1.9], 0.025, "metal", 0xb87440);
     waterJugs(px + 0.7, fy, pz + 1.75);
-    placa(["AGUA FILTRADA", "HERVIR IGUAL · 2 L POR PERSONA"], X - 9.05, fy + 3.05, Z + 0.4, 2.4, 0.72, Math.PI / 2, "#bfe4ea", "#1c2a30");
     capas.pon("charco", px + 0.6, fy + 0.027, pz + 1.7, 2.2, 1.8);
 
     /* ---- ALMACÉN: lo que alcanza a haber ---- */
     for (const [dz, dy] of [[8.6, 0], [8.6, 0.6], [10.25, 0]]) pieza("cajon", X + 12.95, fy + dy, Z + dz, -Math.PI / 2, 1);
     choca(X + 12.95, Z + 9.4, 0.85, 1.2, 3.2);
-    placa(["ALMACÉN · INVENTARIO", "latas ........ 31", "filtros ...... 09", "velas ........ 14", "vendas ....... 05", "PEDIR ANTES DE SACAR"],
-      X + 13.33, fy + 2.0, Z + 9.4, 1.9, 1.5, -Math.PI / 2, TIZA, PIZARRA);
     pieza("redhumeda", X + 4.4, fy, Z + 13.6, Math.PI, 1);
 
     /* ---- CLÍNICA: atiende al que vuelve herido, persona o perro ---- */
     pieza("botiquin", X - 18.0, fy + 1.35, Z + 13.62, Math.PI, 1);
     pieza("botiquin", X - 23.62, fy + 1.35, Z + 10.0, Math.PI / 2, 1);
-    placa(["TURNOS DE CLÍNICA", "LUN  Paz", "MIÉ  Don Hugo", "SÁB  quien pueda"], X - 20.6, fy + 2.35, Z + 13.7, 1.5, 1.15, Math.PI, "#2a2e28", "#c9c2aa");
     for (const [x, z, w, h] of [[-16.6, 8.4, 2.6, 2.2], [-20.8, 10.4, 1.8, 1.6]]) capas.pon("mugre", X + x, fy + 0.058, Z + z, w, h);
 
     /* ---- PERRERA: el rincón del perro que sale a buscar contigo ---- */
     const dx = X - 12.6, dz = Z + 11.8;
-    placa(["DUERME AQUÍ", "NO DESPERTAR"], dx, fy + 1.35, Z + 13.7, 1.1, 0.6, Math.PI, "#2a2218", "#b8a070");
     bar([dx - 0.75, fy + 1.05, Z + 13.66], [dx - 0.75, fy + 0.72, Z + 13.6], 0.016, "fabric", 0x8a3a2a); // correa colgada
     sphere(dx - 0.75, fy + 0.68, Z + 13.6, 0.07, "metal", 0xc8a040, { scale: [1, 1, 0.4] });
     box(dx + 1.05, fy, Z + 13.3, 0.5, 0.72, 0.34, "fabric", 0x9a7a48, { rot: [-0.06, 0.1, 0] }); // saco de comida
@@ -91,7 +78,6 @@ const METRO_ESTACIONES = (function () {
     /* ---- DORMITORIOS: lo que cada familia alcanzó a bajar ---- */
     pieza("maletas", X - 9.85, fy, Z - 11.4, -Math.PI / 2, 1, [0.95, 1.0, 1.75]);
     pieza("maletas", X - 13.2, fy, Z + 1.85, Math.PI, 0.85, [1.45, 0.85, 0.8]);
-    placa(["TURNOS DE AGUA Y GUARDIA", "despertar al siguiente", "sin prender la luz grande"], X - 9.34, fy + 1.9, Z + 0.4, 1.8, 1.0, -Math.PI / 2, TIZA, PIZARRA);
     for (let i = 0; i < 6; i++) { // dibujos pegados en el tabique
       const w = 0.34, y = fy + 1.5 + (i % 2) * 0.46, x = X - 15.6 + i * 0.5;
       box(x, y, Z + 2.362, w, 0.38, 0.012, "fabric", [0xd8d2bc, 0xc8d0c0, 0xd8c8b0][i % 3], { rot: [0, 0, (i % 3 - 1) * 0.07] });

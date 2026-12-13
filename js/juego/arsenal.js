@@ -52,11 +52,6 @@ for(const q of ARS.cajas){
   const pu=new THREE.Group();pu.position.set(-0.5,0,0.24);g.add(pu);c.puerta=pu;
   pieza(1,1.74,0.035,met,0.5,0.97,0,pu);pieza(0.05,0.2,0.05,lat,0.9,1,0.03,pu);
   for(let i=0;i<5;i++)pieza(0.6,0.02,0.01,osc,0.5,1.5+i*0.06,0.022,pu);
-  const cv=mkCanvas(512,96),x=cv.getContext("2d");
-  x.fillStyle="#1b2022";x.fillRect(0,0,512,96);x.strokeStyle="#e0c894";x.lineWidth=5;x.strokeRect(7,7,498,82);
-  x.fillStyle="#f0dcae";x.font="bold 58px ui-monospace,Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.fillText(q.rotulo,256,50);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.3,0.244),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}));
-  pl.position.set(0,2.06,0.2);g.add(pl);
   const br=glow(0xffd9a0,1.6,0.9,0.35);br.position.set(0,2.06,0.3);g.add(br);
   lightAt(0xffd0a0,q.x+sn*1.1,piso+2.3,q.z+cs*1.1,0.5);
   g.position.set(q.x,piso,q.z);g.rotation.y=q.giro;scene.add(g);c.g=g;

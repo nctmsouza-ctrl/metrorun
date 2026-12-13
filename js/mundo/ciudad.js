@@ -93,9 +93,7 @@ function mkMat(key){const [t,a,b]=key.split("|");
   }
   if(t==="r")return new THREE.MeshLambertMaterial({color:parseInt(a)});
   if(t==="e")return new THREE.MeshBasicMaterial({color:parseInt(a)});
-  if(t==="s")return new THREE.MeshBasicMaterial({map:iconTex(a,b),fog:true});
-  if(t==="t"){const st=key.split("|")[3]||"lit",tex=txtTex(a,b,st);
-    if(st==="lit")return new THREE.MeshLambertMaterial({map:tex,emissive:0x3c362c,emissiveMap:tex,emissiveIntensity:0.26});
+  if(t==="t"){const tex=txtTex(a,b);
     return new THREE.MeshLambertMaterial({map:tex});}
   if(t==="PROP")return new THREE.MeshLambertMaterial({map:TX_PROPS,alphaTest:0.4,side:THREE.DoubleSide});
   if(t==="PROPEM")
@@ -181,15 +179,6 @@ function box(x,y,z,w,h,d,side,roof,collide,cell){
   if(y0>0.18)quad(roof||side,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],0,-1,0,1,1);
   if(collide!==false)addBox(x,y,z,w,h,d,"b");}
 function flat(x,y,z,w,h,d,key){box(x,y,z,w,h,d,key,key,false);} // sin colisión, un solo material
-function sign(kind,col,x,y,z,face,w,h,light){const key="s|"+kind+"|"+col,hw=w/2;
-  if(face==="n")quad(key,[x-hw,y-h/2,z],[x+hw,y-h/2,z],[x+hw,y+h/2,z],[x-hw,y+h/2,z],0,0,1,1,1);
-  else if(face==="s")quad(key,[x+hw,y-h/2,z],[x-hw,y-h/2,z],[x-hw,y+h/2,z],[x+hw,y+h/2,z],0,0,-1,1,1);
-  else if(face==="e")quad(key,[x,y-h/2,z+hw],[x,y-h/2,z-hw],[x,y+h/2,z-hw],[x,y+h/2,z+hw],1,0,0,1,1);
-  else quad(key,[x,y-h/2,z-hw],[x,y-h/2,z+hw],[x,y+h/2,z+hw],[x,y+h/2,z-hw],-1,0,0,1,1);
-  const gx=face==="e"?0.5:face==="w"?-0.5:0,gz=face==="n"?0.5:face==="s"?-0.5:0;
-  glowAt(parseInt(col.replace("#","0x")),x+gx,y,z+gz,w*1.3,h*1.3,0.14);
-  if(light!==false)lightAt(parseInt(col.replace("#","0x")),x+gx*3,y,z+gz*3,0.38);
-  }
 function glowAt(col,x,y,z,sx,sy,op){const key="x|"+col+"|"+(Math.round((op==null?0.5:op)*10)/10),
 h=sx/2,k=sy/2;
 quad(key,[x-h,y-k,z],[x+h,y-k,z],[x+h,y+k,z],[x-h,y+k,z],0,0,1,1,1);
@@ -346,80 +335,3 @@ const S=512,B=128,a=mkCanvas(S,S),b=mkCanvas(S,S),x=a.getContext("2d"),y=b.getCo
       for(let i=0;i<5;i++)x.fillRect(ax+3+i*4,ay+3,2,10);
         x.fillStyle="rgba(10,10,10,.3)";x.fillRect(ax+10,ay+16,2,20);}}}
   return WT[id]={map:smoothT(new THREE.CanvasTexture(a)),em:smoothT(new THREE.CanvasTexture(b))};}
-/* ---- pictogramas neón (en vez de texto) ---- */
-const ICT={};
-function iconTex(kind,col){const k=kind+col;if(ICT[k])return ICT[k];const c=mkCanvas(96,96),x=c.getContext("2d");
-  x.fillStyle="#0a0618";x.fillRect(0,0,96,96);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.strokeRect(4,4,88,88);
-  x.lineWidth=6;
-  x.lineCap=x.lineJoin="round";
-  x.translate(48,48);
-  const L=(...p)=>{
-    x.beginPath();
-    x.moveTo(p[0],p[1]);
-    for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);
-    x.stroke();
-  };
-  const A=(cx,cy,r,a0,a1)=>{x.beginPath();x.arc(cx,cy,r,a0,a1);x.stroke();};
-  switch(kind){
-   case"bowl":A(0,-4,26,0,Math.PI);L(-26,-4,26,-4);L(-8,-22,-4,-30,0,-22,4,-30);L(10,-6,28,-34);L(16,-6,32,-30);break;
-   case"lantern":x.strokeRect(-14,-20,28,34);L(-8,-28,8,-28);L(-8,-20,-8,14);L(8,-20,8,14);L(0,14,0,32);L(-14,-4,14,-4);break;
-   case"fish":x.beginPath();
-   x.ellipse(-4,0,26,16,0,0,6.3);
-   x.stroke();
-   L(22,0,36,-14,36,14,22,0);
-   x.beginPath();
-   x.arc(-16,-3,3,0,6.3);
-   x.fill();
-   break;
-   case"dragon":L(-34,20,-22,-10,-6,14,8,-14,22,10,34,-20);L(-22,-10,-26,-20);L(8,-14,6,-26);L(34,-20,26,-30);break;
-   case"coin":A(0,0,28,0,6.3);x.strokeRect(-9,-9,18,18);break;
-   case"star":{
-     const p=[];
-     for(let i=0;i<10;i++){
-       const r=i%2?12:30,a=-Math.PI/2+i*Math.PI/5;
-       p.push(Math.cos(a)*r,Math.sin(a)*r);
-     }
-     L(...p,p[0],p[1]);
-   }
-   break;
-   case"cup":L(-18,-14,-14,20,14,20,18,-14,-18,-14);A(22,2,10,-1.5,1.5);L(-6,-24,-2,-32,2,-24,6,-32);break;
-   case"bolt":L(8,-34,-14,4,2,4,-10,34);break;
-   case"cross":x.strokeRect(-30,-30,60,60);L(0,-18,0,18);L(-18,0,18,0);break;
-   case"sun":A(0,0,14,0,6.3);
-   for(let i=0;i<8;i++){
-     const a=i*Math.PI/4;
-     L(Math.cos(a)*22,Math.sin(a)*22,Math.cos(a)*34,Math.sin(a)*34);
-   }
-   break;
-   case"mount":L(-36,26,-12,-18,4,8,16,-6,36,26,-36,26);A(22,-22,7,0,6.3);break;
-   case"flame":L(0,-34,-18,0,-14,22,0,30,14,22,18,0,6,-10,0,-34);break;
-   case"heart":x.beginPath();x.moveTo(0,26);x.bezierCurveTo(-40,-6,-20,-34,0,-12);x.bezierCurveTo(20,-34,40,-6,0,26);x.stroke();break;
-   case"palm":L(0,34,4,6,-2,-16);L(-2,-16,-26,-10);L(-2,-16,22,-12);L(-2,-16,-18,-30);L(-2,-16,16,-30);L(-2,-16,-2,-34);break;
-   case"wave":for(let j=-18;j<=18;j+=18){
-     x.beginPath();
-     x.moveTo(-34,j);
-     x.bezierCurveTo(-20,j-12,-10,j+12,0,j);
-     x.bezierCurveTo(10,j-12,20,j+12,34,j);
-     x.stroke();
-   }
-   break;
-   case"glass":L(-26,-26,26,-26,0,6,-26,-26);L(0,6,0,28);L(-14,30,14,30);A(14,-14,5,0,6.3);break;
-   case"eye":x.beginPath();
-   x.moveTo(-34,0);
-   x.quadraticCurveTo(0,-30,34,0);
-   x.quadraticCurveTo(0,30,-34,0);
-   x.stroke();
-   A(0,0,9,0,6.3);
-   break;
-   case"key":A(-16,0,13,0,6.3);L(-3,0,34,0);L(22,0,22,12);L(30,0,30,10);break;
-   case"skull":A(0,-4,24,0,6.3);L(-10,20,-10,32);L(10,20,10,32);x.beginPath();x.arc(-9,-6,5,0,6.3);x.arc(9,-6,5,0,6.3);x.fill();break;
-   case"gear":A(0,0,16,0,6.3);
-   for(let i=0;i<8;i++){
-     const a=i*Math.PI/4;
-     L(Math.cos(a)*22,Math.sin(a)*22,Math.cos(a)*34,Math.sin(a)*34);
-   }
-   break;
-   case"pepper":L(-20,-24,-10,-10,0,6,8,22,22,30);L(-20,-24,-30,-30);L(-20,-24,-8,-28);break;
-   case"guitar":A(-6,10,18,0,6.3);L(8,-4,34,-30);L(30,-34,38,-26);break;
-   default:A(0,0,26,0,6.3);}
-  return ICT[k]=nearest(new THREE.CanvasTexture(c));}

@@ -181,8 +181,6 @@ function buildCivic(){
     strip(vx,3.7,-263.62,10.4,0.08,0.12,0x8a7446);
   }
   if(typeof puddleAt==="function")for(const px of [78,94,110])puddleAt(px,0.185,-255.2,2.4,1.3,0.4,0x1e2634);
-  box(94,10.25,-263.68,19.4,2.55,0.22,"r|"+hx(0x282622),"r|"+hx(0x1c1a18),false);
-  tsign("MUNICIPALIDAD","#d2bc88",94,11.52,-263.54,"n",19,2.3,"matte");
   rubble(30,-252,5,12);fire(150,13.2,-300,1.2,true);
   sandbags(78,-250,88,-250,2);sandbags(100,-250,110,-250,2);
 
@@ -216,14 +214,11 @@ function buildCivic(){
     strip(vx,3.45,-259.48,2.1,0.08,0.1,on?vc:0x24262a);
   }
   if(typeof puddleAt==="function")for(const px of [224,238,252])puddleAt(px,0.185,-251.5,2.6,1.5,0.25,0x201c22);
-  box(238,6.12,-259.68,19.4,2.5,0.22,"r|"+hx(0x221b1e),"r|"+hx(0x181216),false);
-  tsign("TEATRO MUNICIPAL","#d2b074",238,7.36,-259.54,"n",19,2.3,"matte");
   rubble(292,-250,4,10);
   lotSlab(312,431,-392,-242,1);
   edificio(372,-296,64,50,2,"e",{fh:4.5,kind:"ofi",g:"lobby",mat:"brick"});
   edificio(398,-328,12,12,6,"e",{fh:4.2,kind:"ofi",occ:0,mat:"brick"});
-  box(404.06,6.15,-296,0.22,3.1,16.4,"r|"+hx(0x241a18),"r|"+hx(0x1a1210),false);
-  tsign("BOMBEROS","#c86858",404.2,7.7,-296,"e",16,2.8,"matte");strip(399.4,25.9,-328,1.4,0.6,1.4,0xb83828);
+  strip(399.4,25.9,-328,1.4,0.6,1.4,0xb83828);
   for(const [x,z,c] of [[330,-360,0x4a5a3a],[345,-372,0x4a5a3a],[362,-360,0x5a4a3a],[378,-376,0x3a4a5a]])tent(x,z,5,6,c);
   sandbags(320,-346,420,-346,3);wire(316,-388,426,-388);watchtower(326,-384,6,0.8);
   buildMercado();
@@ -233,7 +228,7 @@ function buildCivic(){
     flat(x,0.5,-440,w,0.06,40,"e|"+hx(0x162c28));
     rubble(x+rn(-20,20),-440,4,6,0.5);
   }
-  edificio(164,-466,40,14,1,"n",{fh:5.5,kind:"hall",mat:"conc",col:0xd0d8dc});tsign("PISCINA MUNICIPAL","#9cb6be",164,7.6,-458.8,"n",12,2.5,"matte");
+  edificio(164,-466,40,14,1,"n",{fh:5.5,kind:"hall",mat:"conc",col:0xd0d8dc});
   wire(22,-410,300,-410);for(const [x,z] of [[40,-420],[290,-462]])tree(x,z,"dead");}
 /* ---- mercado municipal de maipú (pabellón patrimonial con linterna, reloj y feria exterior) ---- */
 function buildMercado(){
@@ -304,14 +299,12 @@ function buildMercado(){
     if(typeof coneAt==="function")coneAt(0xd8ae6a,px,4.58,zF+2.9,0.28,2.1,0.11);
     if(typeof poolAt==="function")poolAt(0xd8ae6a,px,0.19,zF+2.9,3.8,3.4,0.15);
   }
-  tsign("MERCADO MUNICIPAL","#cbb07a",mx,10.25,zF+0.95,"n",18.5,1.75,"matte");
   // pabellones laterales gemelos (x=84 y x=236) con ladrillo y arcos de celosía
-  for(const [px,lbl] of [[84,"FRUTAS Y VERDURAS"],[236,"CARNES Y PESCADOS"]]){
+  for(const px of [84,236]){
     box(px,7.55,zF+0.2,14.8,2.55,1.15,kBrick,kBrickD,false);
     box(px,10.05,zF+0.22,15.6,0.34,1.35,kStone,kStoneD,false);
     flat(px,5.35,zF+0.34,11.2,1.65,0.12,kGlass);
     for(let gx=-4.2;gx<=4.2;gx+=2.1)box(px+gx,5.35,zF+0.42,0.16,1.72,0.18,kIron,kIron,false);
-    tsign(lbl,"#c4a670",px,8.85,zF+0.88,"n",12.6,1.25,"matte");
   }
   // ritmo de pilastras de ladrillo, zócalo, ventanales altos y marquesina perimetral con tensores
   for(let x=32;x<=288;x+=12.8){
@@ -467,7 +460,6 @@ function buildEstadio(){
   flat(cx,20.25,pzPress-3.66,36,2.1,0.12,"e|"+hx(0x16242c));
   box(cx,23.25,pzPress-0.6,41.6,0.55,8.6,kRoofD,kRoof,false);
   for(const ax of [-14,0,14])woodSeg(cx+ax,23.8,pzPress,cx+ax,28.5,pzPress,0.09,0.04,4,kSteelL);
-  tsign("ESTADIO SANTIAGO BUERAS","#c8b896",cx,21.5,cz+B+32.4,"n",28,3.4,"matte");
   // marcador electrónico estructural sobre la curva este
   const sxM=cx+A+26;
   for(const dz of [-11,11])woodSeg(sxM,17.6,cz+dz,sxM,29.5,cz+dz,0.45,0.35,6,kSteel);
@@ -555,7 +547,7 @@ function buildCampus(){
   edificio(600,-140,120,22,6,"n",{fh:3.8,kind:"aula",g:"lobby",mat:"conc"});
   edificio(735,-100,30,90,7,"w",{fh:3.8,kind:"ofi",mat:"conc"});
   edificio(585,-56,56,18,2,"n",{fh:3.8,kind:"aula",dmg:1,mat:"conc"});rubble(590,-40,8,16);fire(600,8,-56,1.6,true);
-  mmAdd(600,-140,120,22);mmAdd(735,-100,30,90);mmAdd(585,-56,56,18);tsign("UNIVERSIDAD","#c4c8cc",600,20,-128.8,"n",22,4,"matte");
+  mmAdd(600,-140,120,22);mmAdd(735,-100,30,90);mmAdd(585,-56,56,18);
   court(660,-90,30,16);
   sandbags(640,-102,680,-102,3);
   sandbags(640,-78,680,-78,3);
@@ -567,7 +559,6 @@ function buildCampus(){
   edificio(500,100,24,44,7,"w",{fh:3.8,kind:"ofi",mat:"conc"});
   mmAdd(565,58,140,20);
   mmAdd(500,100,24,44);
-  tsign("UNIVERSIDAD","#c4c8cc",565,15,47.8,"s",20,3.6,"matte");
   court(580,105,30,18,0x3a2a4a);
   sandbags(520,80,640,80,2);
   rubble(620,120,6,12);
@@ -578,7 +569,7 @@ function buildCampus(){
   edificio(640,175,130,24,4,"n",{fh:3.8,kind:"aula",g:"lobby",mat:"conc"});
   edificio(850,250,34,100,6,"w",{fh:3.6,kind:"ofi",mat:"stuc"});
   edificio(620,300,60,40,3,"n",{fh:3.4,kind:"aula",dmg:1,mat:"conc"});
-  mmAdd(640,175,130,24);mmAdd(850,250,34,100);mmAdd(620,300,60,40);tsign("INSTITUTO","#b8c6cc",640,13,187.2,"n",20,3.6,"matte");
+  mmAdd(640,175,130,24);mmAdd(850,250,34,100);mmAdd(620,300,60,40);
   field(720,400,150,84);for(let i=0;i<10;i++)tent(rn(600,820),rn(330,350),4,5,pk([0x3a5a7a,0x6a3a2a,0x4a6a3a,0x8a8a90]));
   rubble(650,320,8,16);
   fire(620,10,300,1.5,true);

@@ -45,9 +45,9 @@ const WSTY={
   h1:["#3c3442","#201c26",["#c89658","#b4c4cc","#d8b878"],0.18,2]
 };
 const SHOP=[
-  {ic:"cup",col:"#c8a05a",wall:0x222a34,floor:0x12161c,acc:0xc8a05a,acc2:0x8aa4b0},
-  {ic:"bowl",col:"#b86246",wall:0x36201e,floor:0x1a1010,acc:0xb86246,acc2:0xd4a454},
-  {ic:"pepper",col:"#c89448",wall:0x3c2e22,floor:0x1e1812,acc:0xc89448,acc2:0x66987e},
-  {ic:"palm",col:"#8ca092",wall:0x283638,floor:0x141c1e,acc:0x8ca092,acc2:0xc8a86a},
-  {ic:"key",col:"#78a8b0",wall:0x1a242c,floor:0x0e141a,acc:0x78a8b0,acc2:0xd0d8dc}
+  {wall:0x222a34,floor:0x12161c,acc:0xc8a05a,acc2:0x8aa4b0},
+  {wall:0x36201e,floor:0x1a1010,acc:0xb86246,acc2:0xd4a454},
+  {wall:0x3c2e22,floor:0x1e1812,acc:0xc89448,acc2:0x66987e},
+  {wall:0x283638,floor:0x141c1e,acc:0x8ca092,acc2:0xc8a86a},
+  {wall:0x1a242c,floor:0x0e141a,acc:0x78a8b0,acc2:0xd0d8dc}
 ];

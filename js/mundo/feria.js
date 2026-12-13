@@ -23,7 +23,6 @@ function buildFeria(){
       P(x+t,0.9,z+lado*(d/2-0.65),0.8,0.2,0.6,MADERA2);
       P(x+t,1.06,z+lado*(d/2-0.65),0.64,0.1,0.46,k(FRUTA[(n+i)%FRUTA.length]));
     }
-    tsign(["PAPAS 2 KG $","PALTAS","HUEVOS","PESCADERÍA","FRUTA DE LA ESTACIÓN","ESPECIAS"][n%6],"#d8d2bc",x,1.9,frente-lado*0.45,lado>0?"n":"s",1.7,0.34,"matte");
     caja(x-w/2+0.7,0,z-lado*(d/2-0.6),0.9,0.55,0.7,MADERA2); // cajones apilados atrás
   }
   const N=-157.8,S=-150.2;
@@ -44,7 +43,6 @@ function buildFeria(){
     for(let x=-135.6;x<-130.2;x+=0.6)for(const s of [-1,1])P(x,y+0.12,z+s*1.31,0.12,2.36,0.02,FIERRO);
   }
   caja(-134.8,5.2,-159.2,1.8,1,1.4,BLANCO);P(-134.8,6.2,-159.2,1,0.16,1,FIERRO); // equipo de frío
-  tsign("CÁMARA DE FRÍO","#d4e4e8",-129.96,4.4,-158.7,"e",2.4,0.45,"matte");
   // el camino lento: pallets en escalera por el poniente
   caja(-137.2,0,-153,2,1.7,1.8,MADERA);caja(-137.2,0,-155.2,2,3.4,1.8,MADERA2);
   for(const y of [0.5,1.1,2.2,2.8])P(-137.2,y,-154.29,2.02,0.08,0.02,FIERRO);
@@ -53,14 +51,12 @@ function buildFeria(){
   caja(-30,3,-154,7.2,0.16,6.4,k(0x5c6450));P(-33.6,2.7,-154,0.05,0.3,6.4,k(0x5c6450));
   P(-33.64,2.72,-154,0.02,0.12,5.6,CINTA);
   for(const [y,z,h,d] of [[3.3,-154,1.1,0.36],[3.67,-154,0.36,1.1]]){P(-33.7,y,z,0.08,h,d,"e|"+hx(0x38c870));}
-  tsign("POSTA · CADENA DE FRÍO","#b8e8c8",-33.66,2.3,-154,"w",3.6,0.44,"matte");
   caja(-29,0,-154,1,0.95,2.6,BLANCO);P(-29,0.95,-154.6,0.5,0.3,0.5,k(0x3a6a8a));
   for(const z of [-156.4,-151.6]){caja(-28,0,z,2.1,0.55,0.9,k(0x3e5248));P(-28.8,0.55,z,0.4,0.14,0.7,BLANCO);}
   /* ---- entradas, luces y restos ---- */
   for(const x of [-128.6,-35]){
     for(const z of [-160.4,-147.6])caja(x,0,z,0.18,4.6,0.18,FIERRO);
-    P(x,4.05,FERIA.zc,0.06,0.62,12.8,k(0x2a2e32));
-    for(const [f,dx] of [["w",-0.04],["e",0.04]])tsign("FERIA LIBRE · JUEVES Y DOMINGO","#e0d4a8",x+dx,4.36,FERIA.zc,f,7.5,0.52,"matte");
+    P(x,4.45,FERIA.zc,0.06,0.12,12.8,k(0x2a2e32));
   }
   // guirnaldas de ampolletas cruzando el pasillo
   for(const x of [-118,-98,-86,-60,-49]){

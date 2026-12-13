@@ -37,22 +37,6 @@ const METRO_ACABADO = (function () {
     const g = c.getContext("2d"); if (g) pinta(g, w, h);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
-  // placa o pizarra pintada a mano: una o varias líneas
-  function placa(THREE, group, lineas, x, y, z, w, h, ry, fg, bg) {
-    const L = [].concat(lineas), W = 512, H = Math.max(64, Math.round(W * h / w));
-    const t = lienzo(THREE, W, H, g => {
-      g.fillStyle = bg || "#202428"; g.fillRect(0, 0, W, H);
-      for (let i = 0; i < 260; i++) { g.fillStyle = "rgba(0,0,0," + Math.random() * 0.14 + ")"; g.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 14, 2 + Math.random() * 5); }
-      g.strokeStyle = "rgba(210,195,155,.32)"; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16);
-      g.fillStyle = fg || "#d8ccb0"; g.textAlign = "center"; g.textBaseline = "middle";
-      const alto = (H - 24) / L.length;
-      g.font = "bold " + Math.round(Math.min(46, alto * 0.68)) + "px ui-monospace, Menlo, Consolas, monospace";
-      L.forEach((s, i) => g.fillText(s, W / 2, 12 + alto * (i + 0.5), W - 40));
-    });
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0.2 }));
-    m.position.set(x, y, z); m.rotation.y = ry || 0; group.add(m); return m;
-  }
-
   /* ---- planos pegados al piso o a un muro: se juntan todos los de un mismo tipo en una sola malla ---- */
   function capas(THREE, group) {
     const tipos = {};
@@ -122,5 +106,5 @@ const METRO_ACABADO = (function () {
     }
   }
 
-  return { caja, placa, capas, unir };
+  return { caja, capas, unir };
 })();

@@ -45,15 +45,10 @@ for(const q of BOT.cajas){
   CAJAS.push(c);
   USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
   if(SIN_DIBUJO)continue;
-  // cajón de suministros sin choque (no estorba al correr), con su rótulo y una luz verde mientras tenga algo
+  // cajón de suministros sin choque (no estorba al correr), con una luz verde mientras tenga algo
   const g=new THREE.Group(),cuerpo=new THREE.MeshStandardMaterial({color:0x3f4a36,roughness:0.75,metalness:0.3}),fleje=new THREE.MeshStandardMaterial({color:0x9dbb8a,roughness:0.5,metalness:0.5});
   const pieza=(w,h,d,m,x,y)=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);r.position.set(x,y,0);r.castShadow=r.receiveShadow=true;g.add(r);};
   pieza(0.95,0.45,0.6,cuerpo,0,0.23);pieza(1,0.09,0.65,cuerpo,0,0.5);pieza(0.08,0.57,0.67,fleje,-0.28,0.285);pieza(0.08,0.57,0.67,fleje,0.28,0.285);
-  const cv=mkCanvas(512,96),x=cv.getContext("2d");
-  x.fillStyle="#141c17";x.fillRect(0,0,512,96);x.strokeStyle="#9dffc9";x.lineWidth=5;x.strokeRect(7,7,498,82);
-  x.fillStyle="#d8ffe8";x.font="bold 52px ui-monospace,Consolas,monospace";x.textAlign="center";x.textBaseline="middle";x.fillText(q.rotulo,256,50);
-  const pl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthWrite:false}));
-  pl.scale.set(1.5,0.28,1);pl.position.y=1.25;g.add(pl);
   c.luz=glow(0x6dffb0,1.5,1.5,0.55);c.luz.position.y=0.75;g.add(c.luz);
   g.position.set(q.x,q.y||0,q.z);scene.add(g);c.g=g;
 }

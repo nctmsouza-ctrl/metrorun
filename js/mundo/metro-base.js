@@ -1,6 +1,6 @@
 /* Metrorunners · PM-01 — estación Plaza de Maipú, refugio seguro con acabado arquitectónico y vida bajo tierra. */
 "use strict";
-window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast,setMetroMode,addCollider}){
+window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setMetroMode,addCollider}){
   const origin={x:44,z:-52.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
   let built=false,zone="base",savedCamDist=null,animT=0;
   const M=new Map(),Y=new THREE.Vector3(0,1,0);
@@ -173,7 +173,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     group.add(l);
     return l;
   };
-  const label=(t,x,y,z,color="#d6fff3",w=5)=>sign(t,x,y,z,color,w);
 
   // ---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----
   function cable(a,b,sag=.55,r=.024,col=0x171c22){
@@ -229,10 +228,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
       const m=box(x-w/2+.72+i*1.45,y+r*.7,z,.05,.66,1.88,"mosaic",col);
       m.rotation.y=rot;
     }
-  }
-  function signPanel(t,x,y,z,w=3.8,col=C.white){
-    box(x,y,z,w,.72,.08,"metal",0x17232b,{metal:.35});
-    label(t,x,y+.18,z-.08,typeof col==="string"?col:"#d6fff3",w*.78);
   }
   function greenCross(x,y,z,s=.65,rotY=0){
     const g=new THREE.Group();
@@ -325,17 +320,14 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
 
     ticketDesk(X-17,Z-2);
     crateStack(X-22,fy,Z-1.5,0x76543b,0x3f5d66);
-    signPanel("BOLETERÍA · PM-01",X-17,F+3.05,Z-2,9,"#f2d7c2");
     for(let x=X-6;x<=X+6;x+=2)turnstile(x,Z-1);
     box(X+14,fy,Z-2,6.2,.9,1.6,"wood",C.wood);
     shelf(X+12.4,Z-2);
-    label("BIBLIOMETRO",X+14,F+3.2,Z-2,"#ffca8a",4.4);
     // escalinata ancha de subida hacia la Plaza Hundida (luz exterior arriba)
     for(let s=0;s<10;s++)box(X+20.5,fy+s*.42,Z-7.5+s*.65,4.6,.42,.7,"tile",0x6f7982,{rough:.55});
     box(X+18.1,fy,Z-4.5,.12,2.6,6.5,"metal",C.metal,{metal:.6});
     box(X+22.9,fy,Z-4.5,.12,2.6,6.5,"metal",C.metal,{metal:.6});
     light(X+20.5,F+4.3,Z-4.5,0x7ae8ff,1.2,14);
-    signPanel("SALIDA · PLAZA DE MAIPÚ ↑",X+20.5,F+3.4,Z-8.2,6.5,"#83ffd7");
     // bancas y maceteros comunitarios (despejando el Diorama)
     for(const x of[X-20,X-8.5,X+12.5]){
       box(x,fy+.34,Z+6.4,3.4,.12,.72,"wood",0xd19f39,{metal:.1});
@@ -351,10 +343,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     box(X,fy+2.32,Z+6.5,5.5,.08,2.1,"metal",0x243038,{metal:.65});
     box(X,fy+.92,Z+6.5,5.36,1.38,2.02,"glass",0xb8e6f0,{rough:.05,metal:.15,op:.22,order:4});
     light(X,F+3.2,Z+6.5,0xffe4ad,1.15,12);
-    label("DIORAMA HISTÓRICO",X,F+2.95,Z+6.5,"#ffd89a",4.2);
 
-    signPanel("PLAZA DE MAIPÚ",X,F+4.48,Z-9,8,"#d6fff3");
-    signPanel("ANDÉN CENTRAL ↓",X+19,F+2.75,Z+7,6,"#7ae8ff");
     light(X-17,F+3.6,Z-2,0xffc48a,1.1,14);
     light(X+14,F+3.6,Z-2,0xffc48a,.8,14);
   }
@@ -415,7 +404,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
       sphere(hx,fy+.56,trainZ+2.9,.26,"fabric",0x469856,{scale:[1.8,.7,1]});
     }
     light(X-5.8,fy+2.35,trainZ+2.6,0xffc57a,1.7,18);
-    label("VAGÓN-HOGAR · L5",X-6.5,fy+3.72,trainZ+2.35,"#ffcf8e",4.6);
   }
   function platformBuild(){
     const X=origin.x,Z=origin.z,F=levels.platform,fy=F+.25;
@@ -474,14 +462,10 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     sphere(X-21.95,fy+3.05,Z+3.4,.09,"metal",0x3a2010);
     beacon(X-19.9,fy,Z-2.2,0xff8e24,true);
     beacon(X-19.9,fy,Z+2.5,0xff8e24,false);
-    signPanel("TÚNEL NORTE · ZONA PELIGROSA",X-20.6,F+4.2,Z,9.5,"#ffbe66");
-    label("PRÓXIMAMENTE · LÍNEA 5 CORTADA",X-20.2,F+2.9,Z,"#ff8e52",5.0);
 
     // escalera central subiendo hacia la Galería
     for(let s=0;s<8;s++)box(X+18,fy+s*.42,Z+1.5-s*.55,3.4,.42,.6,"tile",0x6f7982,{rough:.55});
     light(X,F+3.2,Z,0x88b9d0,.95,24);
-    signPanel("ANDÉN CENTRAL · L5",X,F+4.45,Z,10,"#d6fff3");
-    signPanel("GALERÍA ↑",X+18,F+3.8,Z+2.4,5.5,"#7ae8ff");
     light(X+16,F+3.8,Z,0x9edfff,.8,15);
   }
 

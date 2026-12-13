@@ -97,9 +97,7 @@ const METRO_SUP = (function () {
       brokenJersey(x + 1.9, z + 6.1, -0.32, 0.95);
       rubble(x, z + 3.4, 3.4, 10);
       addBox(x, 0, z, 7.8, 3.2, 11.4, "b");
-      strip(x - 4.4, 0, z + 5.8, 0.34, 5.75, 0.34, 0x762026);
-      box(x - 4.4, 5.14, z + 6.02, 4.94, 1.34, 0.08, "r|" + hx(0x1a2026), "r|" + hx(0x1a2026), false);
-      tsign("METRO L5", "#cfd4d0", x - 4.4, 5.8, z + 6.09, "n", 4.8, 1.25, "matte");
+      strip(x - 4.4, 0, z + 5.8, 0.34, 2.6, 0.34, 0x762026); // poste rojo gastado: marca la boca del metro
 
       // Luz tenue de sodio y vapor escapando entre las losas partidas
       lightAt(0xc4823c, x - 1.8, 2.75, z + 2.8, 0.34);
@@ -185,9 +183,9 @@ const METRO_SUP = (function () {
       lightAt(0xe8a454, hx0, 2.15, hy + 1.1, 0.55);
       glowAt(0xe8a454, hx0, 2.12, hy + 1.0, 2.8, 2.2, 0.22);
 
-      // Placa discreta PM-01 en el interior del paraviento poniente
-      box(38.76, 1.48, -52.6, 0.08, 0.62, 1.85, "r|" + hx(0x22262a), "r|" + hx(0x22262a), false);
-      tsign("PM-01", "#d8c89c", 38.84, 1.79, -52.6, "e", 1.75, 0.55, "matte");
+      // cruz verde chica pintada en el paraviento poniente: marca la escotilla
+      strip(38.76, 1.45, -52.6, 0.08, 0.42, 0.12, 0x3f7a5c);
+      strip(38.76, 1.6, -52.6, 0.08, 0.12, 0.42, 0x3f7a5c);
 
       USE.push({
         x: hx0, z: hz0, y: 0, r: 3.4, txt: "ESCOTILLA · BAJAR AL REFUGIO", sinRed: true, // el servidor aún no tiene las colisiones del refugio
