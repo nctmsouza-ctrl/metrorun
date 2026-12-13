@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 35 KB, 443 líneas
+## js/config.js — 37 KB, 459 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -26,9 +26,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 3 KB, 77 líneas
-_suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)_
-`WX0:5` `addBox:7` `gridAdd:14` `buildGrid:25` `qBoxesSurface:26` `qBoxes:40` `solid:44`
+## js/mundo/nivel.js — 4 KB, 102 líneas
+_excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
+`WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:52` `solid:56` `sueloGeo:73`
 
 ## js/mundo/cielo.js — 9 KB, 212 líneas
 _Campo de estrellas circulares con proyección esférica limpia (sin bloques cuadrados)_
@@ -111,7 +111,7 @@ _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Point
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:162` `flushModels:163` `modelPile:172` `rubblePile:177` `PAL:181` `sandbagRow:208` `spoilHeap:222`
 
-## js/mundo/maipu.js — 29 KB, 526 líneas
+## js/mundo/maipu.js — 30 KB, 526 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
 `CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:145` `rtsign:153` `bladeCross:162` `storeBay:184` `SANDK:243` `sandbags:245` `jersey:246` `wire:251` `rubble:258` `dirt:259` `FIRES:261` `fire:271` `beam:280` `blinker:292` `watchtower:298` `sandbagsRing:305` `tent:309` `HSTY:316` `house:318` `room:343` `woodSeg:356` `leafCard3D:377` `tree:394` `PAL:433` `shrub:493` `weedClump:509` `grass:519` `pathQuad:520` `segDist:522`
 
@@ -126,6 +126,10 @@ _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur
 ## js/mundo/torre-zonas.js — 16 KB, 167 líneas
 _al centro del recinto, mirando al norte o al sur según de qué lado está la ventana_
 `TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `torreLetreros:156`
+
+## js/mundo/estanque.js — 10 KB, 115 líneas
+_escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo a la calle_
+`ESQ:7` `esqB:12` `esqC:14` `esqTubo:15` `estanqueConstruir:17` `MURO:19`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -151,9 +155,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 120 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 121 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:113`
+`ZCAMPS:27` `RAIN:114`
 
 ## js/mundo/metro-base.js — 30 KB, 624 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
@@ -270,6 +274,10 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:15` `avzBateria:27` `avzVanoOcupado:33` `avzCaja:38` `avzDespertar:43` `avanzadaUsar:46` `avanzadaSuelta:76` `avzTermina:83` `avzOla:105` `avzGuiar:121` `avanzadaPaso:133` `avanzadaCalmar:169` `avanzadaEncender:177` `avanzadaSegura:184`
 
+## js/juego/estanque.js — 6 KB, 118 líneas
+_fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
+`EQ_:7` `nuevoEstanque:9` `estanqueBalsas:19` `estanqueAguaEn:25` `estanqueNada:35` `estanqueUsar:47` `estanqueHorda:76` `estanquePaso:90`
+
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
@@ -309,6 +317,10 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 ## js/juego/avanzadas-vista.js — 19 KB, 272 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `GEO:141` `avzPintar:178` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `updAvanzadas:261`
+
+## js/juego/estanque-vista.js — 16 KB, 217 líneas
+_lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
+`EV_NO:6` `estanqueGuardar:12` `EV_P:14` `evOlas:18` `evFundir:26` `evMalla:40` `GEO:51` `evUsar:108` `evBitacora:116` `evPremio:122` `estanqueEmpezar:142` `evContar:151` `evPanel:173` `updEstanque:185`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

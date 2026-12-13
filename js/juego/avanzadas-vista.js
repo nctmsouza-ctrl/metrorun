@@ -262,7 +262,7 @@ function updAvanzadas(dt){
   if(!AVZ.on||!started)return;
   if(!paused&&escenas.current==="superficie"){
     const L=avanzadaPaso(AVZ.a,dt);if(L.length)avzContar(L);
-    if(MJ.g&&!AVZ.a.trabajos.has(0))minijuegoCerrar();
+    if(MJ.g&&MJ.dueno==="torre"&&!AVZ.a.trabajos.has(0))minijuegoCerrar();
     AVZ.oido=avzZumbido();
     if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);}
   }else if(escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio

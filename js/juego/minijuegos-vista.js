@@ -11,9 +11,9 @@ const mjEl=document.createElement("div");mjEl.id="minijuego";mjEl.hidden=true;
 mjEl.innerHTML='<h3></h3><div class="cancha"></div><div class="tiempo"><i></i></div><small></small>';
 stage.append(mjEl);
 const mjTit=mjEl.querySelector("h3"),mjCancha=mjEl.querySelector(".cancha"),mjTiempo=mjEl.querySelector("i"),mjNota=mjEl.querySelector("small");
-// titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a medias
-function minijuegoAbrir(g,titulo,alTocar,alSoltar){
-  Object.assign(MJ,{g,titulo,alTocar,alSoltar,fin:0,marca:"",conMando:gpId!==null&&MJ.conMando});
+// titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a medias · dueno: la misión que lo abrió (solo ella lo cierra)
+function minijuegoAbrir(g,titulo,alTocar,alSoltar,dueno="torre"){
+  Object.assign(MJ,{g,titulo,alTocar,alSoltar,dueno,fin:0,marca:"",conMando:gpId!==null&&MJ.conMando});
   for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
   mouseL=mouseR=false;mjEl.className=g.tipo;mjEl.hidden=false;mjDibuja();
 }

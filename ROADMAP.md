@@ -17,6 +17,8 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. Solo sin red; en coop la Torre sigue encendida.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
 
+- Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. Solo sin red; `?reiniciaEstanque` la reinicia.
+
 ## Pendiente
 - Avanzadas, etapa B: zombis que viven en un piso (hoy no existen sobre la calle, la azotea no tiene peligro).
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.

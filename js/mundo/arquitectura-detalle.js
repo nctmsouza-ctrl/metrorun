@@ -167,7 +167,7 @@ function pieDeEdificios(){const s0=seed;seed=91177;
 const PATIOS=[];
 function patioManzana(x0,x1,z0,z1,dosNS,dosEO){const M=12.9,sw=2.4;
   const a0=x0+sw+(dosEO?M:0.4),a1=x1-sw-(dosEO?M:0.4),b0=z0+sw+M,b1=z1-sw-(dosNS?M:0.4);
-  if(a1-a0>=5&&b1-b0>=5)PATIOS.push([a0,a1,b0,b1]);}
+  if(a1-a0>=5&&b1-b0>=5)PATIOS.push(...sinHoyos(a0,a1,b0,b1,2).filter(r=>r[1]-r[0]>=5&&r[3]-r[2]>=5));}
 function mataMaleza(x,z,y,sc){const a0=rng()*6.283,w=rn(0.65,1.05)*sc,h=rn(0.45,0.72)*sc,pal=pk([[0x6e846c,0xb8caa6],[0x848258,0xc8c288]]);
   for(let i=0;i<3;i++){const a=a0+i*2.094+rn(-0.25,0.25);
     leafCard3D(x+Math.cos(a)*0.12*sc,y+h*0.42,z+Math.sin(a)*0.12*sc,w,h,a,rn(0.24,0.52),rn(-0.18,0.18),pal[0],pal[1]);}}

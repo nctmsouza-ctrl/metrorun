@@ -4,6 +4,18 @@
 /* ================= Nivel ================= */
 const WX0=-1045,WX1=900,WZ0=-610,WZ1=475,WCX=(WX0+WX1)/2,WCZ=(WZ0+WZ1)/2,WW=WX1-WX0,WD=WZ1-WZ0;
 const boxes=[];const mmShapes=[];
+// excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)
+const HOYOS=[CONFIG.estanque.hoyo];
+function sinHoyos(x0,x1,z0,z1,margen=0){
+  let L=[[x0,x1,z0,z1]];
+  for(const h of HOYOS){const a=h.x0-margen,b=h.x1+margen,c=h.z0-margen,d=h.z1+margen;
+    L=L.flatMap(r=>{const [p,q,s,t]=r;if(q<=a||p>=b||t<=c||s>=d)return [r];
+      const z0_=Math.max(s,c),z1_=Math.min(t,d),out=[];
+      if(s<c)out.push([p,q,s,c]);if(t>d)out.push([p,q,d,t]);
+      if(p<a)out.push([p,a,z0_,z1_]);if(q>b)out.push([b,q,z0_,z1_]);
+      return out;});}
+  return L;
+}
 function addBox(x,y,z,w,h,d,tag){
   const b={x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2,tag:tag||"",_q:0};
   boxes.push(b);
@@ -52,13 +64,26 @@ scene.add(m);
   scene.add(e);
   }
 // suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)
-addBox(WCX,-1,WCZ,WW+40,1,WD+40,"f");
+for(const [x0,x1,z0,z1] of sinHoyos(WCX-WW/2-20,WCX+WW/2+20,WCZ-WD/2-20,WCZ+WD/2+20))addBox((x0+x1)/2,-1,(z0+z1)/2,x1-x0,1,z1-z0,"f");
 const asphRepX=(WW+400)/7,asphRepY=(WD+400)/7;
 asphalt.repeat.set(asphRepX,asphRepY);
 if(PBR_ASPH.normalMap)PBR_ASPH.normalMap.repeat.set(asphRepX,asphRepY);
 if(PBR_ASPH.roughnessMap)PBR_ASPH.roughnessMap.repeat.set(asphRepX,asphRepY);
+// el plano del suelo, en trozos que dejan libres las excavaciones (mismas coordenadas de textura que un plano entero)
+function sueloGeo(){
+  const W=WW+400,D=WD+400,pos=[],uv=[],idx=[];
+  for(const [x0,x1,z0,z1] of sinHoyos(WCX-W/2,WCX+W/2,WCZ-D/2,WCZ+D/2)){
+    const n=pos.length/3;
+    for(const [x,z] of [[x0,z1],[x1,z1],[x1,z0],[x0,z0]]){pos.push(x-WCX,WCZ-z,0);uv.push((x-WCX)/W+0.5,(WCZ-z)/D+0.5);}
+    idx.push(n,n+1,n+2,n,n+2,n+3);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();return g;
+}
 const floor=new THREE.Mesh(
-  new THREE.PlaneGeometry(WW+400,WD+400),
+  sueloGeo(),
   new THREE.MeshStandardMaterial({
     map:asphalt,
     normalMap:PBR_ASPH.normalMap,

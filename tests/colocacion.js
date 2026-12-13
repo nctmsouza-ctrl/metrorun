@@ -48,7 +48,7 @@ function alCargar(archivo, g) {
 
 const t0 = performance.now();
 const { evaluar } = cargarMundo(alCargar);
-const mundo = evaluar('({MR,DG,boxes,qBoxesSurface,onMR,onDG,sueloVestido,WX0,WX1,WZ0,WZ1})');
+const mundo = evaluar('({MR,DG,boxes,qBoxesSurface,onMR,onDG,sueloVestido,HOYOS,WX0,WX1,WZ0,WZ1})');
 const LISTA = process.argv.includes('--lista');
 
 const buf = [];
@@ -56,7 +56,9 @@ function losa(x, z) {
   let alto = 0;
   for (const b of mundo.qBoxesSurface(x - 0.01, x + 0.01, z - 0.01, z + 0.01, buf))
     if (b.tag === 'f' && b.y0 > -0.5 && b.y1 < 1.2 && b.x0 <= x && b.x1 >= x && b.z0 <= z && b.z1 >= z) alto = Math.max(alto, b.y1);
-  return alto || (mundo.sueloVestido(x, z) ? 0.03 : 0);
+  // dentro de una excavación no hay calle ni losa: lo que está ahí tiene su propio suelo, más abajo
+  const hondo = mundo.HOYOS.some(h => x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1);
+  return alto || (hondo || mundo.sueloVestido(x, z) ? 0.03 : 0);
 }
 const cerca = (x0, x1, z0, z1) => mundo.qBoxesSurface(x0, x1, z0, z1, []).filter(b => b.tag !== 'f' && b.x1 > x0 && b.x0 < x1 && b.z1 > z0 && b.z0 < z1);
 const en = p => `(${((p.x0 + p.x1) / 2).toFixed(1)}, ${((p.z0 + p.z1) / 2).toFixed(1)})`;

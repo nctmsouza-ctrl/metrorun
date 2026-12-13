@@ -46,7 +46,7 @@ function curbLine(x0,x1,z0,z1,col,y){
 }
 function lotSlab(x0,x1,z0,z1,q,col){
   MAPLOTS.push([x0,x1,z0,z1,q]);
-  slab(x0,x1,z0,z1,col||CONC[q]);
+  for(const r of sinHoyos(x0,x1,z0,z1))slab(...r,col||CONC[q]);
   curbLine(x0,x1,z0,z1,dimc(accOf(q),0.45));
 }
 // caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales
@@ -256,7 +256,7 @@ n=Math.max(1,Math.round(L/2.6)),cx=(x0+x1)/2,cz=(z0+z1)/2,wk="r|"+hx(0x5a5a66);
   addBox(cx,0,cz,ax?L:0.4,1.3,ax?0.4:L,"b");}
 // escombros con trozos quebrados, losas con fierros y gravilla (ver escombros.js)
 function rubble(x,z,r,n,y0){rubblePile(x,z,r,n,y0);}
-function dirt(x,z,w,d){topq(x,0.035,z,w,d,DIRTK);}
+function dirt(x,z,w,d){for(const [a,b,c,e] of sinHoyos(x-w/2,x+w/2,z-d/2,z+d/2))topq((a+b)/2,0.035,(c+e)/2,b-a,e-c,DIRTK);}
 /* ---- fuego, humo, focos y parpadeos (se animan en updFX) ---- */
 const FIRES=[],SMOKE=[],BEAMS=[],BLINK=[];let nSmoke=0;
 const smokeTex=(function(){
