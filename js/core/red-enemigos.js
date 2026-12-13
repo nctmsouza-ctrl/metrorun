@@ -11,7 +11,7 @@ const ZF={ataca:1,enojado:2,quieto:4}; // banderas de cada enemigo
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo"];
+const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo","garra","puno","barre","demole"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   misionesServidor();
@@ -134,7 +134,7 @@ function redGolpe(e,dmg,kx,kz,kb,stun,zona){
   ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),...(zona?[zona]:[])]);
   e.flash=0.11;
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?ARI_SON[arieteParte(e,kb,zona,players[0])[0]]:"hit",{boss:e.isBoss});
+  sfx(e.ari?arieteImpacto(e,arieteParte(e,kb,zona,players[0])[0],players[0]):"hit",{boss:e.isBoss});
 }
 function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen

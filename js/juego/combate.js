@@ -294,7 +294,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   e.kz=kz/l*(kb||4)*res;
   e.stun=Math.max(e.stun,(stun||0.14)*res);
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?e.ari.son:"hit",{boss:e.isBoss});
+  sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):"hit",{boss:e.isBoss});
   if(e.hp<=0)killEnemy(e,j);
 }
 function bloaterBurst(e,col,rad,dmg){

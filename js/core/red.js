@@ -138,7 +138,7 @@ function redEstado(m){
   redCaidas(m.c||[]);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
-  const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
+  const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st,preso=st.agT>0;
   redPoner(st,RED_FIS,RED_FIS_B,y);
   efectosMudos=true;
   for(const p of red.pend){redPaso(red.jr,p.c,FIX);p.f=redLeer(st,RED_FIS,RED_FIS_B);}
@@ -146,7 +146,7 @@ function redEstado(m){
   Object.assign(st,{sq,sqv,shake});
   const dx=a.x-st.x,dy=a.y-st.y,dz=a.z-st.z,d=Math.hypot(dx,dy,dz);
   PS.x-=dx;PS.y-=dy;PS.z-=dz;
-  if(d>3)red.err.x=red.err.y=red.err.z=0; // muy lejos (reaparición, ascensor rechazado): salto directo
+  if(d>(preso?7:3))red.err.x=red.err.y=red.err.z=0; // muy lejos (reaparición, ascensor rechazado): salto directo. En el puño del Ariete el brazo avanza 4 m entre dos mensajes: se suaviza
   else{red.err.x+=dx;red.err.y+=dy;red.err.z+=dz;}
   if(d>0.002){red.med.correcciones++;red.med.suma+=d;red.med.maxima=Math.max(red.med.maxima,d);}
 }

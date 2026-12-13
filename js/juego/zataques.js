@@ -152,13 +152,14 @@ const ZA = (function () {
   function onda(x, z, o = {}) {
     const col = o.col || 0xff4a3a, max = o.max || 13, V = o.v || 8, w = mesh(G.wall, col, 0.55,
     true), g = mesh(G.ring, col, 0.8, true);
-    w.position.set(x, Y - 0.05, z); g.position.set(x, Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
+    const y0 = o.y || 0; // y: sobre una azotea, solo a los que están ahí
+    w.position.set(x, y0 + Y - 0.05, z); g.position.set(x, y0 + Y, z); const done = new Set(); // jugadores ya golpeados por esta onda
     hint("onda", "¡ONDA EXPANSIVA! · SÁLTALA (ESPACIO)", "#ff8a6a"); tone(90, 40, 0.35, "sawtooth", 0.05);
     return add({ step() {
       const r = 0.6 + V * this.t, f = 1 - r / max; w.scale.set(r, o.h || 0.6, r); g.scale.setScalar(r);
       w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
       for (const j of players) {
-        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || !hit(o.dmg || 14, j)) continue;
+        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || o.y !== undefined && Math.abs(st.y - y0) > 1.6 || !hit(o.dmg || 14, j)) continue;
         done.add(j);
         const d = pd(j, x, z) || 1;
         st.vx += (st.x - x) / d * 7;

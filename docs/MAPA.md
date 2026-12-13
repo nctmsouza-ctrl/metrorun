@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 48 KB, 607 líneas
+## js/config.js — 48 KB, 614 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -243,9 +243,9 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 _la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
 `inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:165` `pozo:166` `meter:171` `poner:181` `medirFinos:192` `zDibujar:198` `zPrewarm:209` `ABOM:240` `zInfo:256` `GAIT:265` `zAttack:269` `zAnimate:270` `CORPSES:304` `zCorpse:305` `updCorpses:312` `zClearCorpses:327`
 
-## js/juego/zataques.js — 21 KB, 371 líneas
+## js/juego/zataques.js — 21 KB, 372 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
-`mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:171` `lluvia:210` `rayo:236` `orbes:273` `salto:299` `succion:319` `later:357` `update:360` `clear:362` `busy:363`
+`mesh:29` `kill:30` `marker:31` `ball:37` `hit:50` `SEEN:51` `hint:52` `add:53` `lob:56` `charco:75` `telarana:93` `fan:116` `onda:152` `puas:172` `lluvia:211` `rayo:237` `orbes:274` `salto:300` `succion:320` `later:358` `update:361` `clear:363` `busy:364`
 
 ## js/juego/particulas.js — 2 KB, 49 líneas
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
@@ -270,7 +270,7 @@ _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 34 KB, 773 líneas
+## js/juego/combate.js — 33 KB, 773 líneas
 _proyectiles enemigos (los propios están en armas.js)_
 `HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:160` `hurt:162` `sumarXP:182` `addXP:183` `CC_:196` `DG_:197` `THREAT:198` `threatDanger:199` `campAlert:202` `patrolEnemy:207` `updateCampGroups:220` `campTarget:227` `directorBudget:236` `spawnEnemy:249` `groundYAt:250` `eOverlap:257` `moveEnemy:264` `hitEnemy:275` `bloaterBurst:300` `killEnemy:307` `premioEnemigo:325` `wander:338` `bossSummon:350` `triggerBossAttack:360` `separateEnemies:402` `updEnemy:420` `dibujarEnemigo:507` `updLights:525` `ss:558` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:720` `updCombat:734`
 
@@ -314,9 +314,13 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzGuiar:123` `avanzadaPaso:135` `avzRuido:172` `avzLlama:182` `avzJefe:183` `avanzadaCalmar:189` `avanzadaEncender:198` `avanzadaSegura:205`
 
-## js/juego/jefe-ariete.js — 20 KB, 341 líneas
+## js/juego/jefe-ariete.js — 21 KB, 356 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:8` `ARI_ACC:9` `arieteModelo:16` `arietePrepara:22` `arieteLlega:26` `arietePoner:40` `arieteApunta:45` `arieteParte:58` `ARI_SON:70` `arieteGolpe:72` `ariTopa:156` `ariPaso:164` `ariBarre:171` `ariEncara:177` `ariCamina:182` `arieteNube:201` `arieteAire:203` `ariElige:205` `ariEmpieza:218` `ariLanza:229` `ariLlama:237` `ariArrolla:246` `arietePiensa:255` `arieteVer:324` `arieteRecibe:334`
+`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:209` `arieteAire:211` `ariElige:213` `ariEmpieza:228` `ariLanza:240` `ariLlama:248` `ariArrolla:257` `arietePiensa:266` `arieteVer:339` `arieteRecibe:349`
+
+## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
+_agarre: solo la marca_
+`ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
 
 ## js/juego/estanque.js — 7 KB, 136 líneas
 _dónde está cada punto de uso_
@@ -330,9 +334,9 @@ _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mi
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:14` `huecoEmpezar:22` `torreMover:29` `huecoPaso:61`
 
-## js/core/fisica.js — 14 KB, 326 líneas
+## js/core/fisica.js — 14 KB, 328 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:229`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:231`
 
 ## js/core/red-comun.js — 8 KB, 106 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
@@ -378,9 +382,13 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:170` `avzZumbido:198` `avzPanel:204` `avanzadasMinimapa:216` `avzContar:227` `updAvanzadas:257`
 
-## js/juego/jefe-ariete-vista.js — 13 KB, 176 líneas
-_los dos tanques de la espalda pasan a tener hueso propio: así se sueltan al romperse_
-`ARI_CLAVE:6` `arieteTanques:9` `arieteViste:20` `arieteOye:31` `ariRetumba:32` `arieteSuena:34` `ARI_POSE:55` `ariPose:71` `ARI_J:88` `ariPosar:89` `arieteAnima:99` `ariNube:138` `arieteBorra:146` `arieteCae:149` `arieteCaidos:153` `arieteProbar:167`
+## js/juego/jefe-ariete-vista.js — 15 KB, 191 líneas
+_piezas que pasan a tener hueso propio: los tanques (se sueltan al romperse), el tope y los vástagos del pistón_
+`ARI_CLAVE:6` `ARI_CAD:10` `ARI_HUESOS:17` `arieteHuesos:25` `arieteViste:40` `arieteOye:52` `ariRetumba:53` `arieteSuena:55` `arieteImpacto:85` `ARI_MOMENTO:101` `arieteGuia:110` `arieteAnima:118` `ariNube:154` `arieteBorra:162` `arieteCae:165` `arieteCaidos:170` `arieteProbar:182`
+
+## js/juego/jefe-ariete-anim.js — 28 KB, 260 líneas
+_embestida_
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:93` `ARI_TRAS:96` `ariGuion:109` `ariMuestra:135` `ariResorte:143` `ARI_MARCHA:149` `ariPies:150` `ariPosar:189` `ariMueve:213` `ariPisada:257`
 
 ## js/juego/estanque-vista.js — 17 KB, 216 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
