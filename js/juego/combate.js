@@ -279,12 +279,13 @@ function moveEnemy(e,dt){
   if(!e.air)e.y=groundYAt(e.x,e.z);
 }
 // j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.
-function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débil del Ariete
+function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débil del jefe (Ariete o Sudario)
   if(!e||e.hp<=0)return;
   const st=j.st;
   if(e.pint>0)dmg*=CMB.pinturaDano; // marcado con pintura
   if(enRed){redGolpe(e,dmg,kx,kz,kb,stun,zona);return;} // lo aplica el servidor; aquí solo se ve
   if(e.ari)dmg=arieteGolpe(e,dmg,kb,zona,j);
+  if(e.sud&&!(dmg=sudarioGolpe(e,dmg,kb,zona,j)))return; // hundido en su niebla no le llega nada
   e.hp-=dmg;e.flash=0.11;
   e.prov=Math.max(e.prov,10);
   // aggro de manada dentro del mismo campamento
@@ -301,7 +302,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   e.kz=kz/l*(kb||4)*res;
   e.stun=Math.max(e.stun,(stun||0.14)*res);
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):"hit",{boss:e.isBoss});
+  sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):e.sud&&!SIN_DIBUJO?sudarioImpacto(e,e.sud.parte,zona):"hit",{boss:e.isBoss});
   if(e.hp<=0)killEnemy(e,j);
 }
 function bloaterBurst(e,col,rad,dmg){
@@ -418,7 +419,7 @@ function separateEnemies(dt){
       const d2=dx*dx+dz*dz;
       if(d2>=minD*minD||d2<1e-6)continue;
       const d=Math.sqrt(d2),ov=(minD-d)*Math.min(1,dt*7);
-      const ux=dx/d,uz=dz/d,wa=a.ari?0:a.isBoss?0.15:0.5,wb=b.ari?0:b.isBoss?0.15:0.5;
+      const ux=dx/d,uz=dz/d,wa=a.ari||a.sud?0:a.isBoss?0.15:0.5,wb=b.ari||b.sud?0:b.isBoss?0.15:0.5;
       if(!eOverlap(a,a.x-ux*ov*wa,a.z-uz*ov*wa)){a.x-=ux*ov*wa;a.z-=uz*ov*wa;}
       if(!eOverlap(b,b.x+ux*ov*wb,b.z+uz*ov*wb)){b.x+=ux*ov*wb;b.z+=uz*ov*wb;}
     }
@@ -628,7 +629,7 @@ function tacticalTarget(e,tx,tz,seen){
 let enemyId=0;
 function spawnZombieAt(variant,x,z,opts){
   const o=opts||{},isMini=(variant==="mini"),modelV=isMini?"heavy":variant;
-  const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||variant==="ariete"||isMini);
+  const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||variant==="ariete"||variant==="sudario"||isMini);
   const lvl=o.lvl||1,sc=o.scale||(isMini?2.1:info.sc);
   const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z);
   if(!o.forzar&&eOverlap({r,h,y},x,z))return null;
@@ -662,6 +663,7 @@ function spawnZombieAt(variant,x,z,opts){
     alert:0,lastX:x,lastZ:z,state:"idle",role:tacticRole(variant)
   };
   if(zm.ari)arietePrepara(e);
+  if(zm.sud)sudarioPrepara(e);
   enemies.push(e);return e;
 }
 function spawnMob(c,slot){
@@ -681,7 +683,7 @@ function spawnMob(c,slot){
     if(e){c.slots[slot]=e;return;}
   }
 }
-function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(e.hb)scene.remove(e.hb,e.hf,e.lb);if(e.ari&&!e.zm.cae&&!SIN_DIBUJO)arieteBorra(e);}
+function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(e.hb)scene.remove(e.hb,e.hf,e.lb);if(e.ari&&!e.zm.cae&&!SIN_DIBUJO)arieteBorra(e);if(e.sud&&!SIN_DIBUJO&&e.hp>0)sudarioBorra(e);}
 // cuántos le tocan a cada foco despierto: el tope global se gasta primero en el más cercano a algún jugador
 function repartirHorda(rOn){
   let libre=DG_.maxActivos||CC_.maxActivos||44;
@@ -732,7 +734,7 @@ function pensarEnemigos(dt){
     e.espera=(e.espera||0)+dt;
     if(dt<0.04&&!e.isBoss&&e.state==="wander"&&e.obj&&e.prov<=0&&Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>50&&(e.turno=(e.turno||0)+1)%3)continue;
     const t=e.espera;e.espera=0;
-    (e.ari?arietePiensa:updEnemy)(e,t);
+    (e.ari?arietePiensa:e.sud?sudarioPiensa:updEnemy)(e,t);
   }
   _eb.length=0;
   separateEnemies(dt);
@@ -753,6 +755,7 @@ function updCombat(dt){updCorpses(dt);
   if(combatOn){
     updateNoises(dt);
     updCamps(dt);
+    sudarioNoche(dt);
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
   updArmas(dt);

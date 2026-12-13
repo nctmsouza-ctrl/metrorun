@@ -23,7 +23,7 @@ function avanzadasEmpezar(){
   avanzadaCalmar(AVZ.a);
   AVZ.on=true;AVZ.prueba=false;torreSuelta(st);avzNegro.hidden=true;minijuegoCerrar();
   const cajas=AVZ.a.accesos.map(c=>c.caja);
-  AVZ.a=nuevaAvanzada("torre",!redAjena()&&!ariPide()&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.torre:null);
+  AVZ.a=nuevaAvanzada("torre",!redAjena()&&!jefePide()&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.torre:null);
   AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
   avanzadaSegura(AVZ.a);
   if(AVZ.on&&AVZ.a.fase===2&&!AVZ.a.vencido)arieteTrae();

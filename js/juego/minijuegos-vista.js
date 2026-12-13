@@ -83,7 +83,7 @@ function linternaCambia(){LINT.on=!LINT.on;sfx("interact");toast(LINT.on?"LINTER
 addEventListener("keydown",e=>{if(e.code==="KeyL"&&!e.repeat&&started&&!paused&&!st.inmovil&&$("invita").hidden&&$("backpack").hidden&&!["TEXTAREA","INPUT"].includes(e.target?.tagName))linternaCambia();});
 function updLinterna(){
   const l=LINT.luz;
-  l.intensity=LINT.on&&started&&st.hp>0?CONFIG.linterna.fuerza:0;
+  l.intensity=LINT.on&&started&&st.hp>0?CONFIG.linterna.fuerza*(1-SUDV.k*(1-SUD.niebla.linterna)):0; // la niebla del Sudario casi la apaga
   if(!l.intensity)return;
   const d=camera.getWorldDirection(LINT.dir);
   if(FP)l.position.copy(camera.position);

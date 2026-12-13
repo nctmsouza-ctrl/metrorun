@@ -160,7 +160,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
 // muro o columna que lo frena parado en (x,z); lo que le llega a la rodilla lo pisa
 function ariTopa(e,x,z){
   for(const b of qBoxes(x-e.r,x+e.r,z-e.r,z+e.r)){
-    if(b.tag==="f"||b.y1<=ARI.pisa||b.y0>=e.h)continue;
+    if(b.tag==="f"||b.y1<=(e.pisa??ARI.pisa)||b.y0>=e.h)continue;
     const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);
     if(dx*dx+dz*dz<e.r*e.r)return b;
   }
@@ -185,14 +185,14 @@ function ariEncara(e,ang,vel,dt){
 }
 // camina hacia (x,z) rodeando lo que tenga al frente
 function ariCamina(e,x,z,vel,dt){
-  const a=e.ari,ang=Math.atan2(z-e.z,x-e.x);let va=ang;
+  const a=e.ari||e.sud,ang=Math.atan2(z-e.z,x-e.x);let va=ang;
   const libre=q=>!ariTopa(e,e.x+Math.cos(q)*1.2,e.z+Math.sin(q)*1.2)&&!ariTopa(e,e.x+Math.cos(q)*2.6,e.z+Math.sin(q)*2.6);
   if(!libre(ang)){
     if(!a.lado)a.lado=simRnd()<0.5?1:-1;
     busca:for(const g of [0.6,1.2,1.8,2.4])for(const l of [a.lado,-a.lado])if(libre(ang+g*l)){va=ang+g*l;a.lado=l;break busca;}
   }else a.lado=0;
-  const f=ariEncara(e,va,ARI.giro,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));
-  vel=a.v=Math.min(vel,a.v+ARI.arranque*dt); // pesa: agarra velocidad de a poco
+  const f=ariEncara(e,va,e.giro??ARI.giro,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));
+  vel=a.v=Math.min(vel,a.v+(e.arranque??ARI.arranque)*dt); // pesa: agarra velocidad de a poco
   return ariPaso(e,Math.cos(va)*vel*k*dt,Math.sin(va)*vel*k*dt)/dt;
 }
 

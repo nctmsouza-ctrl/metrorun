@@ -56,6 +56,7 @@ function cvmAbre(u8){
   const dv=new DataView(u8.buffer,u8.byteOffset),nj=dv.getUint32(0,true),ng=dv.getUint32(4,true),J=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+nj)));
   const L=cvmLector(u8,8+nj),np=J.p,nw=J.w,P=new Int32Array(np*3),U=new Int32Array(nw*2),N=new Int32Array(nw*2),K=new Uint8Array(nw*4),Si=J.huesos?new Uint8Array(nw*4):null,Sw=J.huesos?new Uint8Array(nw*4):null,wp=new Uint32Array(nw);
   const C={};for(const k of ["v","w0","w1","we","e","ve"])C[k]=cvmCtx();
+  const nH=J.huesos&&J.huesos.length>64?7:6; // bits del número de hueso
   const cx=n=>Array.from({length:n},()=>cvmCtx()),cp=cx(6),cu=cx(4),cn=cx(4),cc=cx(4),cs=cvmCtx(),cj=cx(4),cwg=cx(8);
   const S={C,cop:Array.from({length:np},()=>[])},q=J.paso,mN=(1<<J.bn)-1,o=[0,0],v3=[0,0,0];let ip=0,iw=0;
   const nuevo={
@@ -67,7 +68,7 @@ function cvmAbre(u8){
       N[w*2]=o[0]+L.ent(cn[0]);N[w*2+1]=o[1]+L.ent(cn[1]);
       const c=h>=0?h:r;for(let k=0;k<4;k++)K[w*4+k]=(c>=0?K[c*4+k]:0)+L.ent(cc[k]);
       if(Si){if(c>=0&&!L.bit(cs,h>=0?1:2)){for(let k=0;k<4;k++){Si[w*4+k]=Si[c*4+k];Sw[w*4+k]=Sw[c*4+k];}}
-        else {let f=255;for(let k=0;k<4;k++){const j=Si[w*4+k]=L.sim(cj[k],6),ig=c>=0&&Si[c*4+k]===j;f-=Sw[w*4+k]=k===3?f:(ig?Sw[c*4+k]:0)+L.ent(cwg[k+(ig?0:4)]);}}}
+        else {let f=255;for(let k=0;k<4;k++){const j=Si[w*4+k]=L.sim(cj[k],nH),ig=c>=0&&Si[c*4+k]===j;f-=Sw[w*4+k]=k===3?f:(ig?Sw[c*4+k]:0)+L.ent(cwg[k+(ig?0:4)]);}}}
       l.push(w);return w;}};
   const I=cvmTriangulos(S,L,J.t,nuevo),lods=(J.lods||[]).map(l=>({t:l.t,cristal:l.cristal,ix:cvmTriangulos(S,L,l.t,null)}));
   const mU=(1<<J.bu)-1,esc=J.bk<8?255/((1<<J.bk)-1):1,pos=new Float32Array(nw*3),nor=new Float32Array(nw*3),uv=new Uint16Array(nw*2),col=new Uint8Array(nw*4);

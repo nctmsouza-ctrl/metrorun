@@ -241,12 +241,13 @@ const ZA = (function () {
     const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = simRnd() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
     const beam = mesh(G.box, col, 0.3, true), halo = mesh(G.box, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
     const done = new Set(), prev = new Map(); // por jugador: ya golpeado · ángulo anterior
-    hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
+    if (!o.mudo) hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
     high ? "#ff8af8" : "#7ae8ff");
     const A = add({ owner: e, step() {
       if (!alive(e)) return false;
       const k = this.t < T0 ? 0 : Math.min(1, (this.t - T0) / T1), ang = a0 - dir * sw / 2 + dir * sw * k,
       c = Math.cos(ang), s = Math.sin(ang), on = this.t >= T0;
+      this.ang = ang; this.alto = high; // hacia dónde mira quien lo lanza (jefe-sudario-anim.js)
       for (const m of [beam, halo, stripe]) { m.rotation.y = -ang; }
       beam.position.set(e.x + c * Lb / 2, y, e.z + s * Lb / 2);
       halo.position.copy(beam.position);

@@ -230,6 +230,11 @@ function sfx(kind,opts){
     case"escombro":{const v=o.v??1;_noiseBurst(0.7,260,"lowpass",0.9,0.14*v,700);tone(52,90,0.6,"sawtooth",0.04*v);break;}
     case"gas":_noiseBurst(1.5,5200,"highpass",0.6,0.07*(o.v??1),1800);break;
     case"ruge":{const v=o.v??1;tone(98,46,1.3,"sawtooth",0.1*v);tone(147*j,61,1.1,"square",0.035*v);_noiseBurst(1.2,900,"bandpass",0.8,0.08*v,220);break;}
+    // el Sudario: muchas máscaras que respiran a la vez, plástico que cruje y el grito en coro
+    case"mascaras":{const v=o.v??1;for(let i=0;i<3;i++)setTimeout(()=>_noiseBurst(0.9+i*0.2,(o.sale?700:1500)+i*260,"bandpass",2.2,0.03*v,(o.sale?420:2300)+i*200),i*130);tone(64*j,58,1,"sine",0.02*v);break;}
+    case"plastico":{const v=o.v??1;for(let i=0;i<5;i++)setTimeout(()=>_noiseBurst(0.04+Math.random()*0.05,3800+Math.random()*2600,"highpass",1,0.035*v),i*45+Math.random()*60);break;}
+    case"inhalan":{const v=o.v??1;_noiseBurst(1.5,500,"bandpass",1.6,0.12*v,3400);_noiseBurst(1.45,900,"bandpass",3,0.08*v,4600);tone(90,310,1.5,"sine",0.05*v);tone(134,466,1.5,"triangle",0.03*v);break;}
+    case"coro":{const v=o.v??1;for(const f of [196,233,277,311,415])tone(f*j,f*0.82,1.6,"sawtooth",0.024*v);tone(98,70,1.6,"square",0.03*v);_noiseBurst(1.6,1900,"bandpass",0.9,0.08*v,700);break;}
     case"hurt":
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);

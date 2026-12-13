@@ -53,7 +53,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -103,7 +103,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
       sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo(m.guardado) };
-      if (m.jefe === 'ariete') sala.mundo.prueba = true; // partida para probar al jefe de la Torre
+      if (m.jefe === 'ariete' || m.jefe === 'sudario') sala.mundo.prueba = m.jefe; // partida para probar a un jefe
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
       sala = codigo ? salas.get(codigo) : [...salas.values()][0];
@@ -111,7 +111,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (sala.jugadores.length >= M.CONFIG.jugador.maxJugadores) return `La partida está llena (${M.CONFIG.jugador.maxJugadores} jugadores).`;
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
-    const p = M.redAparicion(lugar, sala.mundo.prueba ? M.CONFIG.jefeAriete.pruebaEn : undefined), j = M.crearJugador(sala.ids++);
+    const p = M.redAparicion(lugar, sala.mundo.prueba ? (sala.mundo.prueba === 'sudario' ? M.CONFIG.jefeSudario : M.CONFIG.jefeAriete).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
     Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0], curo: 0, usos: [] });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe
@@ -124,7 +124,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
-    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: M.CONFIG.jugador.maxJugadores, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw });
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: M.CONFIG.jugador.maxJugadores, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw, hora: M.sudarioHora(sala.mundo) });
     lista(sala);
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;

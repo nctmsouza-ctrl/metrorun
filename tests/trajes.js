@@ -21,7 +21,7 @@ const PRUEBAS = {
       return d;
     }, VOC); await p.close();
     const dir = path.join(RAIZ, 'modelos', 'trajes'), L = fs.readdirSync(dir).filter(f => f.endsWith('.js')), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb));
-    return { ok: !errs.length && r.puestos === 24 && !r.malos.length && L.length === 44 && peor < 3072, ...r, archivos: L.length, totalMB: +(L.reduce((a, f) => a + kb(f), 0) / 1024).toFixed(1), peorKB: peor, errores: errs };
+    return { ok: !errs.length && r.puestos === 24 && !r.malos.length && L.length === 45 && peor < 3072, ...r, archivos: L.length, totalMB: +(L.reduce((a, f) => a + kb(f), 0) / 1024).toFixed(1), peorKB: peor, errores: errs };
   },
   // el agarre de las armas con cada traje: mismas exigencias que manoEnElArma (tests/regresion.js), con las armas propias, la pistola y el tubo
   async agarre(b) {

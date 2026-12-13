@@ -29,8 +29,11 @@ const CICLO=(function(){
   const ahora=()=>{
     if(fija!=null)return fija;
     const t=performance.now()/1000;if(t0==null)t0=t;
-    return C.horaInicio+(t-t0)*24/(C.diaMinutos*60);
+    return horaEn(t-t0);
   };
+  const horaEn=s=>C.horaInicio+s*24/(C.diaMinutos*60); // s: segundos desde que partió la partida
+  // en red manda el reloj de la partida: para todos es de noche a la vez. ?hora= en la dirección sigue mandando en ese PC
+  function sincroniza(h,quieta){if(fija==null){if(quieta)fija=h;else t0=performance.now()/1000-(h-C.horaInicio)*C.diaMinutos*60/24;}}
 
   const col=a=>new THREE.Color(a[0],a[1],a[2]);
   const tmp=new THREE.Color();
@@ -67,5 +70,5 @@ const CICLO=(function(){
       }
     }
   }
-  return {en,aplicar,get estado(){return estado;},ponerHora(h){fija=h;}};
+  return {en,aplicar,ahora,horaEn,sincroniza,get estado(){return estado;},ponerHora(h){fija=h;}};
 })();

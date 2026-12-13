@@ -30,9 +30,9 @@ _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes latera
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:53` `solid:59` `sueloGeo:76`
 
-## js/mundo/ciclo-dia.js — 4 KB, 72 líneas
+## js/mundo/ciclo-dia.js — 5 KB, 75 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
-`CICLO:5` `en:12` `NIEBLA_DIA:37` `aplicar:44`
+`CICLO:5` `en:12` `sincroniza:36` `NIEBLA_DIA:40` `aplicar:47`
 
 ## js/mundo/cielo.js — 14 KB, 288 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
@@ -111,9 +111,9 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:122` `groundArrow:177` `survivorTrace:189` `PUESTOS_CTRL:203` `MARCAS_SOBREV:211` `KIOSCOS_CURADOS:222` `streetDress:224` `NEON:245` `SEM:500` `busCorridor:524` `STOPS:525`
 
-## js/mundo/modelos-lector.js — 9 KB, 105 líneas
+## js/mundo/modelos-lector.js — 9 KB, 106 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
-`hasModel:5` `CVM:8` `cvmLector:24` `cvmTriangulos:36` `cvmAbre:55` `glbGeometry:80` `conLOD:91`
+`hasModel:5` `CVM:8` `cvmLector:24` `cvmTriangulos:36` `cvmAbre:55` `glbGeometry:81` `conLOD:92`
 
 ## js/mundo/escombros.js — 14 KB, 193 líneas
 _0: mancha difusa de humedad / hollín_
@@ -243,21 +243,21 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 
 ## js/juego/zombis-abom.js — 19 KB, 283 líneas
 
-## js/juego/zombis-motor.js — 22 KB, 335 líneas
+## js/juego/zombis-motor.js — 22 KB, 339 líneas
 _la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
-`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:165` `pozo:166` `meter:171` `poner:181` `medirFinos:192` `zDibujar:198` `zPrewarm:209` `ABOM:240` `zInfo:256` `GAIT:265` `zAttack:269` `zAnimate:270` `CORPSES:304` `zCorpse:305` `updCorpses:312` `zClearCorpses:327`
+`inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:166` `pozo:167` `meter:172` `poner:182` `medirFinos:193` `zDibujar:199` `zPrewarm:210` `ABOM:242` `zInfo:258` `GAIT:267` `zAttack:271` `zAnimate:272` `CORPSES:307` `zCorpse:308` `updCorpses:316` `zClearCorpses:331`
 
-## js/juego/zataques.js — 22 KB, 373 líneas
+## js/juego/zataques.js — 22 KB, 374 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
-`mesh:29` `kill:30` `marker:31` `ball:37` `hit:51` `SEEN:52` `hint:53` `add:54` `lob:57` `charco:76` `telarana:94` `fan:117` `onda:153` `puas:173` `lluvia:212` `rayo:238` `orbes:275` `salto:301` `succion:321` `later:359` `update:362` `clear:364` `busy:365`
+`mesh:29` `kill:30` `marker:31` `ball:37` `hit:51` `SEEN:52` `hint:53` `add:54` `lob:57` `charco:76` `telarana:94` `fan:117` `onda:153` `puas:173` `lluvia:212` `rayo:238` `orbes:276` `salto:302` `succion:322` `later:360` `update:363` `clear:365` `busy:366`
 
 ## js/juego/particulas.js — 2 KB, 49 líneas
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 23 KB, 378 líneas
+## js/core/audio.js — 24 KB, 383 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:259` `SFX_COMUN:314` `sfxArma:316` `updAudio:340`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:264` `SFX_COMUN:319` `sfxArma:321` `updAudio:345`
 
 ## js/juego/estado.js — 6 KB, 107 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
@@ -274,17 +274,17 @@ _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 34 KB, 781 líneas
+## js/juego/combate.js — 35 KB, 784 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `tapado:42` `enemyCanSee:48` `veA:60` `OBJ:71` `elegirObjetivo:72` `pointInBox:84` `rayHit:91` `castPulse:125` `castDog:139` `castLink:147` `trySkill:167` `hurt:169` `sumarXP:189` `addXP:190` `CC_:203` `DG_:204` `THREAT:205` `threatDanger:206` `campAlert:209` `patrolEnemy:214` `updateCampGroups:227` `campTarget:234` `directorBudget:243` `spawnEnemy:256` `groundYAt:257` `eOverlap:264` `moveEnemy:271` `hitEnemy:282` `bloaterBurst:307` `killEnemy:314` `premioEnemigo:332` `wander:345` `bossSummon:357` `triggerBossAttack:367` `separateEnemies:409` `updEnemy:427` `dibujarEnemigo:515` `updLights:533` `ss:566` `updZone:570` `lvSprite:583` `lvColor:603` `HBMAT:604` `tacticRole:606` `tacticalTarget:614` `spawnZombieAt:629` `spawnMob:667` `removeEnemy:684` `repartirHorda:686` `updCamps:699` `pensarEnemigos:728` `updCombat:742`
+`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `tapado:42` `enemyCanSee:48` `veA:60` `OBJ:71` `elegirObjetivo:72` `pointInBox:84` `rayHit:91` `castPulse:125` `castDog:139` `castLink:147` `trySkill:167` `hurt:169` `sumarXP:189` `addXP:190` `CC_:203` `DG_:204` `THREAT:205` `threatDanger:206` `campAlert:209` `patrolEnemy:214` `updateCampGroups:227` `campTarget:234` `directorBudget:243` `spawnEnemy:256` `groundYAt:257` `eOverlap:264` `moveEnemy:271` `hitEnemy:282` `bloaterBurst:308` `killEnemy:315` `premioEnemigo:333` `wander:346` `bossSummon:358` `triggerBossAttack:368` `separateEnemies:410` `updEnemy:428` `dibujarEnemigo:516` `updLights:534` `ss:567` `updZone:571` `lvSprite:584` `lvColor:604` `HBMAT:605` `tacticRole:607` `tacticalTarget:615` `spawnZombieAt:630` `spawnMob:669` `removeEnemy:686` `repartirHorda:688` `updCamps:701` `pensarEnemigos:730` `updCombat:744`
 
 ## js/juego/aire.js — 5 KB, 95 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 24 KB, 418 líneas
+## js/juego/armas.js — 24 KB, 419 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:214` `updVuelo:215` `encarar:262` `golpear:267` `tubazo:276` `dispararArma:299` `disparar:331` `K_ALZA:355` `armasEntrada:357` `updArmas:382` `sueltaMunicion:408`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:90` `MIRA:94` `apuntar:96` `dispersion:121` `desviar:128` `ESTELAS:136` `estela:142` `bocaArma:151` `VUELO:158` `lanzar:167` `CLAVADAS:185` `clavar:186` `updClavadas:193` `impacto:203` `AR_DUERME:215` `updVuelo:216` `encarar:263` `golpear:268` `tubazo:277` `dispararArma:300` `disparar:332` `K_ALZA:356` `armasEntrada:358` `updArmas:383` `sueltaMunicion:409`
 
 ## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -326,6 +326,10 @@ _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste 
 _agarre: solo la marca_
 `ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
 
+## js/juego/jefe-sudario.js — 18 KB, 251 líneas
+_cuántas veces más filtro se gasta en ese punto (aire.js)_
+`SUD:20` `SUD_ACC:21` `SUD_SOLO:22` `sudarioAire:28` `sudarioNoche:41` `AVZ_PRUEBA_SUD:50` `sudCabe:51` `sudLugar:53` `sudarioLlega:59` `sudarioModelo:66` `sudarioPrepara:67` `sudPoner:71` `SUD_CARA:76` `SUD_PUNTOS:77` `sudFrente:79` `sudarioApunta:80` `sudarioParte:93` `sudarioGolpe:101` `sudAislado:139` `sudElige:140` `sudEmpieza:149` `sudAgarra:156` `sudLleva:163` `sudSuelta:167` `sudReaparece:176` `sudarioPiensa:181` `sudarioVer:233` `sudarioRecibe:243`
+
 ## js/juego/estanque.js — 7 KB, 136 líneas
 _dónde está cada punto de uso_
 `EQ_:7` `EV_P:10` `nuevoEstanque:13` `estanqueBalsas:23` `estanqueAguaEn:29` `estanqueNada:39` `estanqueUsar:51` `estanqueHorda:80` `estanqueFlota:94` `estanqueRuido:99` `estanquePaso:109`
@@ -354,9 +358,9 @@ _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su na
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `vinculoSalta:25` `CIR:33` `caidoDist:35` `alijoNuevo:40` `cicloKilos:52` `redCae:59` `cicloUsar:70` `redPasoCiclo:103`
 
-## js/core/red-enemigos.js — 13 KB, 252 líneas
+## js/core/red-enemigos.js — 13 KB, 254 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:98` `redVer:109` `ZR_PASO:129` `redGolpe:131` `redRuido:139` `redTiro:141` `redAdjuntar:143` `redVida:155` `redEnemigosEstado:165` `redQuitar:214` `redAtaque:216` `updZombisRed:231`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:144` `redVida:156` `redEnemigosEstado:166` `redQuitar:216` `redAtaque:218` `updZombisRed:233`
 
 ## js/core/camara.js — 28 KB, 428 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
@@ -386,13 +390,21 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:170` `avzZumbido:198` `avzPanel:204` `avanzadasMinimapa:216` `avzContar:227` `updAvanzadas:257`
 
-## js/juego/jefe-ariete-vista.js — 15 KB, 191 líneas
-_piezas que pasan a tener hueso propio: los tanques (se sueltan al romperse), el tope y los vástagos del pistón_
-`ARI_CLAVE:6` `ARI_CAD:10` `ARI_HUESOS:17` `arieteHuesos:25` `arieteViste:40` `arieteOye:52` `ariRetumba:53` `arieteSuena:55` `arieteImpacto:85` `ARI_MOMENTO:101` `arieteGuia:110` `arieteAnima:118` `ariNube:154` `arieteBorra:162` `arieteCae:165` `arieteCaidos:170` `arieteProbar:182`
+## js/juego/jefe-ariete-vista.js — 16 KB, 204 líneas
+_deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
+`ARI_CLAVE:6` `ariCalienta:11` `ARI_CAD:23` `ARI_HUESOS:30` `arieteHuesos:38` `arieteViste:53` `arieteOye:65` `ariRetumba:66` `arieteSuena:68` `arieteImpacto:98` `ARI_MOMENTO:114` `arieteGuia:123` `arieteAnima:131` `ariNube:167` `arieteBorra:175` `arieteCae:178` `arieteCaidos:183` `arieteProbar:195`
 
 ## js/juego/jefe-ariete-anim.js — 28 KB, 260 líneas
 _embestida_
 `ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:93` `ARI_TRAS:96` `ariGuion:109` `ariMuestra:135` `ariResorte:143` `ARI_MARCHA:149` `ariPies:150` `ariPosar:189` `ariMueve:213` `ariPisada:257`
+
+## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
+_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Las telas y mangueras vienen e_
+`SUDV:11` `SUD_HUESOS:13` `sudarioTrae:21` `sudReparte:32` `sudarioViste:46` `sudarioSuena:63` `sudarioImpacto:83` `sudarioPierde:93` `sudarioAnima:101` `sudNube:112` `SUD_COLOR:123` `sudarioNiebla:124` `sudarioBorra:130` `sudarioCae:133` `sudarioCaidos:138` `sudarioProbar:150`
+
+## js/juego/jefe-sudario-anim.js — 17 KB, 181 líneas
+_m: las dos manos por igual_
+`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:45` `sudGuion:51` `sudMuestra:72` `SUD_PASO:80` `sudApoyos:81` `sudPisa:109` `sudLlega:117` `sudMueve:130`
 
 ## js/juego/estanque-vista.js — 17 KB, 216 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
@@ -429,9 +441,9 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:89`
 
-## js/core/bucle.js — 6 KB, 138 líneas
+## js/core/bucle.js — 6 KB, 139 líneas
 _deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `prepararRefugio:68` `frame:88`
+`saveSession:12` `openBackpack:23` `closeBackpack:33` `prepararRefugio:69` `frame:89`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

@@ -117,7 +117,7 @@ function reaparecer(){
   ciclo.aire=nuevoAire();
   ciclo.fuera=false; // así no cuenta como un regreso con botín
   st.hp=hpMax();st.en=enMax();
-  if(AVZ.prueba){ciclo.fuera=true;arieteProbar();return;} // probando al jefe: de vuelta frente a él
+  if(AVZ.prueba){ciclo.fuera=true;(AVZ.prueba==="sudario"?sudarioProbar:arieteProbar)();return;} // probando al jefe: de vuelta frente a él
   escenas.go("metro-pm01",{zone:"base",instant:true});
   toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
 }

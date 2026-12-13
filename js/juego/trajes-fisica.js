@@ -54,7 +54,7 @@ function trajeFisica(K,dt){
   const C=K.cuelga;if(!C||!K.player.visible||!(dt>0))return;
   if(K!==CUERPO&&typeof camera!=="undefined"&&K.player.parent===scene&&K.player.position.distanceToSquared(camera.position)>CONFIG.trajes.lejos**2){if(C.listo){C.listo=false;for(const c of C.L)for(const g of c.G)g.quaternion.set(0,0,0,1);}return;}
   K.player.updateMatrixWorld(true);
-  const G=C.gr||(C.gr=PR.grupos(K)),piso=K.player.matrixWorld.elements[13]+0.015;
+  const G=C.gr||(C.gr=PR.grupos(K)),piso=(K.piso??K.player.matrixWorld.elements[13])+0.015;
   TRAJE_CAPS.forEach(([a,pa,b,pb],i)=>{const c=C.caps[i];_trajeEn(_tf,G[a],_te.set(...pa));c[0]=_tf[0];c[1]=_tf[1];c[2]=_tf[2];_trajeEn(_tf,G[b],_te.set(...pb));c[3]=_tf[0];c[4]=_tf[1];c[5]=_tf[2];});
   let salto=!C.listo;
   for(const c of C.L){c.p.getWorldQuaternion(c.pq);for(let i=0;i<c.n;i++){_tv.copy(c.r[i]).applyMatrix4(c.p.matrixWorld);c.R[i*3]=_tv.x;c.R[i*3+1]=_tv.y;c.R[i*3+2]=_tv.z;}
