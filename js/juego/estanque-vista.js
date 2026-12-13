@@ -115,8 +115,8 @@ function evUsar(que){
 function evBitacora(){
   EV.e.leida=true;if(enRed)misionPide("estanque","bitacora");
   radio("BITÁCORA DE ELBA · «EL AGUA NO SE BOTA, SE CAMBIA DE LADO»",
-    "Soy Elba, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0");
-  toastT=9;estanqueGuardar();
+    "Soy Elba, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0","ELBA · BITÁCORA");
+  estanqueGuardar();
 }
 function evPremio(){
   const P=EQ_.premio,b=enMano();if(!b)return;
@@ -158,7 +158,7 @@ function evContar(L){
     else if(ev.t==="revienta"){radio("¡REVENTÓ LA CAÑERÍA! · SAL A LA CALLE","La bomba partió, pero reventó la cañería. Sal de ahí, ahora.","#ff5060");sfx("boom");}
     else if(ev.t==="ahogo"){hurt(EQ_.ahogo.dano);toast("TE AHOGAS · SUBE","#ff5060");}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
-    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Elba tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");toastT=7;addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();}
+    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Elba tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();}
   }
 }
 

@@ -34,16 +34,7 @@ function cicloGuardar(){
 function mochilaPoner(stock){backpack.importState({...backpack.exportState(),equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
 function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
 
-/* ---- radio ---- */
-function radio(texto,voz,col="#7ae8ff"){
-  toast(texto,col,true);
-  if(!AIRE_.radioVoz||isAudioMuted()||!window.speechSynthesis)return;
-  try{
-    const u=new SpeechSynthesisUtterance(voz||texto.toLowerCase());
-    u.lang="es-CL";u.volume=getAudioVol();u.rate=1.05;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
-}
+/* ---- radio (la ventanita está en radio.js) ---- */
 const RADIO_NIVEL=[null,["ESTÁS EN EL LÍMITE · VUELVE","Estás en el límite. Vuelve ya.","#ffb347"],
 ["YA NO ALCANZAS A VOLVER SIN REPUESTO","Ya no alcanzas a volver sin un repuesto.","#ff5060"]];
 function radioAire(dt,total,costo){

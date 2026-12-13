@@ -927,7 +927,17 @@ const PRUEBAS = {
       golpe();
       const limpio = textos() === 0 && !e.hb.visible && !e.hf.visible && !e.lb.visible && document.getElementById('bossbar').hidden && e.g.scale.x === e.sc;
       toast('CUALQUIERA'); const callado = document.getElementById('toast').textContent !== 'CUALQUIERA';
-      radio('AIRE AL 25 %', ''); const aire = document.getElementById('toast').textContent === 'AIRE AL 25 %';
+      // radio: ventanita aparte, de a uno, letra a letra; lo urgente corta al que habla y al final se va sola
+      const re = document.getElementById('radio'), dicho = () => document.getElementById('radioDicho').textContent;
+      RADIO.cola.length = 0; radioAbrir(null);
+      radio('AIRE AL 25 %', ''); updRadio(0.1); const letra = !re.hidden && dicho() === 'AIRE';
+      radio('B', 'Segundo aviso.'); radio('B', 'Segundo aviso.'); const espera = RADIO.cola.length === 1 && RADIO.va.texto === 'AIRE AL 25 %';
+      updRadio(1); const a = re.getBoundingClientRect(), S = document.getElementById('stage').getBoundingClientRect();
+      const tapa = ['uf', 'skills', 'mm', 'redInfo', 'arma', 'bossbar', 'keys'].filter(id => { const q = document.getElementById(id)?.getBoundingClientRect(); return q && q.width && a.left < q.right && q.left < a.right && a.top < q.bottom && q.top < a.bottom; });
+      const chica = a.width > 0 && a.width < S.width * 0.3 && a.height < S.height * 0.15 && a.right < S.left + S.width * 0.35;
+      radio('C', 'Te quedaste sin aire.', '#ff5060'); const urge = RADIO.va.texto === 'Te quedaste sin aire.' && RADIO.cola.length === 1;
+      updRadio(60); const sigue = RADIO.va.texto === 'Segundo aviso.'; updRadio(60);
+      const aire = letra && espera && !tapa.length && chica && urge && sigue && re.hidden && typeof AIRE_.radioVoz === 'undefined';
       Object.assign(CONFIG.pantalla, { textosFlotantes: true, barrasEnemigos: true, nombresEnemigos: true });
       golpe();
       const vuelve = textos() > 0 && e.hb.visible && e.lb.visible;
