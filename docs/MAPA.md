@@ -111,9 +111,9 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `PUESTOS_CTRL:227` `MARCAS_SOBREV:235` `KIOSCOS_CURADOS:246` `CARTELES_AV:249` `streetDress:251` `NEON:272` `ROUTES:273` `WARN:274` `SEM:536` `busCorridor:567` `STOPS:568`
 
-## js/mundo/escombros.js — 17 KB, 224 líneas
+## js/mundo/escombros.js — 17 KB, 227 líneas
 _0: mancha difusa de humedad / hollín_
-`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:162` `flushModels:163` `modelPile:172` `rubblePile:177` `PAL:181` `sandbagRow:208` `spoilHeap:222`
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:165` `flushModels:166` `modelPile:175` `rubblePile:180` `PAL:184` `sandbagRow:211` `spoilHeap:225`
 
 ## js/mundo/maipu.js — 30 KB, 526 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
@@ -159,11 +159,10 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _metros que cubre una repetición de cada textura (sin esto, un muro de 40 m estiraba una sola)_
 `METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `placa:41` `capas:57` `junta:90` `unir:109`
 
-## js/mundo/metro-estaciones.js — 13 KB, 166 líneas
-_pieza de Blender: frente hacia +z con giro 0; (w, h, d) = lo que choca, ya girado_
+## js/mundo/metro-estaciones.js — 9 KB, 125 líneas
 `METRO_ESTACIONES:5` `armar:6`
 
-## js/mundo/metro-refugio.js — 29 KB, 465 líneas
+## js/mundo/metro-refugio.js — 22 KB, 361 líneas
 _Piso de hormigón húmedo con parches y juntas de dilatación_
 `REFUGIO:4` `buildUnderground:5`
 
@@ -179,9 +178,9 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:27` `RAIN:116`
 
-## js/mundo/metro-base.js — 29 KB, 596 líneas
+## js/mundo/metro-base.js — 28 KB, 572 líneas
 _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
-`TEX_FILE:14` `tex:18` `material:129` `cable:179` `festoon:186` `clothesline:194` `floor:220` `mosaicWall:224` `signPanel:233` `greenCross:237` `crateStack:245` `beacon:250` `jerseyBarrier:257` `pillow:267` `bunk:268` `locker:280` `table:286` `chair:291` `waterJugs:296` `baseBuild:302` `ticketDesk:311` `turnstile:320` `shelf:325` `mezzBuild:334` `railArch:386` `wagonHome:392` `platformBuild:444` `update:512` `build:535` `enterBase:537` `enterMezz:543` `enterPlatform:549` `exit:555` `setSurfaceZone:561` `dispose:562`
+`TEX_FILE:14` `tex:18` `material:129` `cable:179` `festoon:186` `clothesline:194` `floor:220` `mosaicWall:224` `signPanel:233` `greenCross:237` `crateStack:257` `beacon:258` `jerseyBarrier:265` `baseBuild:278` `ticketDesk:287` `turnstile:296` `shelf:301` `mezzBuild:310` `railArch:362` `wagonHome:368` `platformBuild:420` `update:488` `build:511` `enterBase:513` `enterMezz:519` `enterPlatform:525` `exit:531` `setSurfaceZone:537` `dispose:538`
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 

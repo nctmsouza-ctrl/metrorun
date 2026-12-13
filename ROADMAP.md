@@ -8,6 +8,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 
 ## Estado
 - Día y noche (por aprobar, rama `claude/project-thread-sk88wi`): 30 min por día, parte al atardecer, sol, luna, contaminación y humo en el cielo (`ciclo-dia.js`, `CONFIG.cielo`, `?hora=12` la fija). En red cada uno ve su propia hora.
+- PM-01, muebles (por aprobar, rama `claude/project-thread-quo6k3`): 35 muebles y equipos de la base rehechos en Blender (`tools/blender/base.py`, `base2.py`, `base_lib.py`; se colocan con `pieza` en `metro-base.js`). Los modelos antiguos se comprimieron (color WebP, posiciones de 16 bits). Hecho con Claude.
 - PM-01, acabado (por aprobar): texturas a escala, cantos redondeados, sombras, humedad y charcos; radio, purificadora, almacén, clínica, perrera y turnos con sus objetos (`metro-acabado.js`, `metro-estaciones.js`).
 - Pantalla limpia (por aprobar): sin barras, nombres, números ni salpicadura al pegar; solo avisos de aire, caída, Torre y "por qué no se pudo". Se reactiva en `CONFIG.pantalla`.
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.

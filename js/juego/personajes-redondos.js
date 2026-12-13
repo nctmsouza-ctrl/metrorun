@@ -163,7 +163,7 @@ const PR=(()=>{
    Sus huesos son los mismos grupos de crearCuerpo, así que toda la animación por código (carrera, apoyo de pies, puntería, red) la mueve igual.
    Si el modelo falta o falla, queda el personaje armado por código. Para comparar: index.html?procedural */
 const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3,cristal:{rug:0.07,metal:0.25,paso:0.5,entorno:2.4}}; // brillo: cinta reflectante y luces · borde: luz fría en el contorno
-function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la primera persona)
+function matPiel(g,piel,brillo){ // piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas)
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
@@ -171,8 +171,8 @@ function matPiel(g,piel){ // piel=false: malla rígida sin huesos (manos de la p
   const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:piel!==false,roughness:0.86,metalness:0,envMapIntensity:0.6});
   // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
   // y un borde de luz fría separa la silueta del fondo oscuro. En las manos de la primera persona, tan cerca de la cámara, todo va más apagado.
-  if(piel===false)m.color.setScalar(0.8);
-  m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
+  if(piel===false&&brillo==null)m.color.setScalar(0.8);
+  m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
     sh.fragmentShader="uniform float cvBrillo;uniform float cvBorde;\n"+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;");};

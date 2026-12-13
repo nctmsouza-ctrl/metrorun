@@ -202,6 +202,7 @@ PARTES = []
 SEM, LADO = (3.0, 1.0, 7.0), 0.0   # suciedad de cada personaje: semilla de los manchones y lado que va más embarrado (-1 izquierda, 1 derecha)
 BISEL = 0.0028   # ancho (m) del bisel pintado en el relieve de las piezas rígidas y de su canto gastado
 LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; None = los de los personajes
+CALIDAD = 90  # calidad WebP de la textura de color (los muebles de la base bajan a 82: son muchos)
 TEXTURA = 0   # lado de la textura horneada (0 = sin textura: solo color por vértice, como las armas)
 # material -> (rugosidad, metal). Se hornea en la textura ORM; el color y el relieve fino también dependen de él.
 MATS = {"tela": (0.95, 0.0), "cuero": (0.42, 0.0), "metal": (0.28, 0.9), "piel": (0.58, 0.0), "goma": (0.62, 0.0), "plastico": (0.3, 0.0), "nailon": (0.46, 0.0),
@@ -463,7 +464,9 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     if i_cristal is not None and piel: extras = dict(extras or {}, cristal=i_cristal)
     # ---- .glb
     def pad(b, c=b"\0"): return b + c * ((4 - len(b) % 4) % 4)
-    bufs = [pad(b"".join(struct.pack("<3f", *p) for p in POS)), pad(b"".join(struct.pack("<3b", *(max(-127, min(127, int(round(c * 127)))) for c in n)) for n in NOR)),
+    xs = [p[0] for p in POS]; ys = [p[1] for p in POS]; zs = [p[2] for p in POS]; lo = (min(xs), min(ys), min(zs)); an = tuple(max(1e-9, m - l) for m, l in zip((max(xs), max(ys), max(zs)), lo))
+    # posiciones en 2 bytes por eje, repartidas entre el mínimo y el máximo del modelo (glbGeometry las devuelve a metros): la mitad de peso, error bajo 0,05 mm
+    bufs = [pad(b"".join(struct.pack("<3H", *(int(round((p[k] - lo[k]) / an[k] * 65535)) for k in range(3))) for p in POS)), pad(b"".join(struct.pack("<3b", *(max(-127, min(127, int(round(c * 127)))) for c in n)) for n in NOR)),
             pad(b"".join(struct.pack("<4B", int(c[0] * 255 + 0.5), int(c[1] * 255 + 0.5), int(c[2] * 255 + 0.5), 255) for c in COL)),
             pad(b"".join(struct.pack("<4B", *j) for j in JNT)), pad(b"".join(struct.pack("<4B", *w) for w in WGT)),
             pad(struct.pack("<%d%s" % (len(IDX), "H" if nv < 65536 else "I"), *IDX))]
@@ -484,8 +487,7 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
         if i < 5 or i == 7: v["target"] = 34962
         elif i == 5: v["target"] = 34963
         vistas.append(v); off += len(b)
-    xs = [p[0] for p in POS]; ys = [p[1] for p in POS]; zs = [p[2] for p in POS]
-    acc = [{"bufferView": 0, "componentType": 5126, "count": nv, "type": "VEC3", "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]},
+    acc = [{"bufferView": 0, "componentType": 5123, "normalized": True, "count": nv, "type": "VEC3", "min": [min(xs), min(ys), min(zs)], "max": [max(xs), max(ys), max(zs)]},
            {"bufferView": 1, "componentType": 5120, "normalized": True, "count": nv, "type": "VEC3"},
            {"bufferView": 2, "componentType": 5121, "normalized": True, "count": nv, "type": "VEC4"},
            {"bufferView": 3, "componentType": 5121, "count": nv, "type": "VEC4"},
@@ -500,9 +502,9 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
         if hijos: nd["children"] = hijos
         nodos.append(nd)
     if not piel:   # sin esqueleto: se quitan pesos, huesos y sus datos
-        bin2 = bufs[:3] + [bufs[5]]; vistas, off = [], 0
+        bin2 = bufs[:3] + [bufs[5]] + bufs[7:]; vistas, off = [], 0   # (con textura siguen las coordenadas y las imágenes)
         for i, b in enumerate(bin2):
-            vistas.append({"buffer": 0, "byteOffset": off, "byteLength": len(b), "target": 34963 if i == 3 else 34962}); off += len(b)
+            vistas.append(dict({"buffer": 0, "byteOffset": off, "byteLength": len(b)}, **({"target": 34963 if i == 3 else 34962} if i < 5 else {}))); off += len(b)
         acc = acc[:3] + [dict(acc[5], bufferView=3)]; bufs = bin2
         gltf = {"asset": {"version": "2.0", "generator": "metrorunners tools/blender"}, "scene": 0, "scenes": [{"nodes": [0]}], "nodes": [{"name": "objeto", "mesh": 0}],
                 "meshes": [{"name": "objeto", "extras": extras or {}, "primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2}, "indices": 3}]}],
@@ -514,9 +516,9 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
             "skins": [{"joints": [1 + i for i in range(len(ORDEN))], "inverseBindMatrices": 6, "skeleton": 1 + ORDEN.index(RAIZ())}],
             "accessors": acc, "bufferViews": vistas, "buffers": [{"byteLength": off}]}
     if imgs:   # textura horneada: color, relieve (normal) y material (G rugosidad, B metal)
-        acc.append({"bufferView": 7, "componentType": 5123, "normalized": True, "count": nv, "type": "VEC2"})
+        v0 = 7 if piel else 4; acc.append({"bufferView": v0, "componentType": 5123, "normalized": True, "count": nv, "type": "VEC2"})
         gltf["meshes"][0]["primitives"][0]["attributes"]["TEXCOORD_0"] = len(acc) - 1; gltf["meshes"][0]["primitives"][0]["material"] = 0
-        gltf["images"] = [{"bufferView": 8 + k, "mimeType": "image/jpeg"} for k in range(3)]; gltf["textures"] = [{"source": k} for k in range(3)]
+        gltf["images"] = [{"bufferView": v0 + 1 + k, "mimeType": "image/webp" if imgs[k].endswith(".webp") else "image/jpeg"} for k in range(3)]; gltf["textures"] = [{"source": k} for k in range(3)]
         gltf["materials"] = [{"name": "horneado", "pbrMetallicRoughness": {"baseColorTexture": {"index": 0}, "metallicRoughnessTexture": {"index": 2}}, "normalTexture": {"index": 1}}]
     js = pad(json.dumps(gltf, separators=(",", ":")).encode(), b" "); bin_ = b"".join(bufs)
     with open(salida, "wb") as fh:
@@ -790,10 +792,10 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
     for nombre, a in (("color", C), ("relieve", NM), ("material", OR)):
         img = bpy.data.images.new("h_" + nombre, R, R, alpha=False); img.colorspace_settings.name = "Non-Color" if nombre != "color" else "sRGB"
         rgba = np.ones((R, R, 4), np.float32); rgba[..., :3] = np.clip(a, 0, 1)
-        img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + ".jpg"
+        img.pixels.foreach_set(rgba.ravel()); ruta = salida[:-4] + "_" + nombre + (".webp" if nombre == "color" else ".jpg")   # el color va en WebP: la mitad de peso que JPEG sin diferencia a la vista
         lado = min(R, (LADOS or {"color": int(os.environ.get("CV_COLOR", "2048")), "relieve": int(os.environ.get("CV_RELIEVE", "2048")), "material": 1024})[nombre])   # el color es lo que más luce de cerca; relieve y material aguantan menos píxeles
         if lado < R: img.scale(lado, lado)
-        img.file_format = "JPEG"; img.save(filepath=ruta, quality=94 if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
+        img.file_format = "WEBP" if nombre == "color" else "JPEG"; img.save(filepath=ruta, quality=CALIDAD if nombre == "color" else 84 if nombre == "relieve" else 78); rutas.append(ruta)
     print("   textura %d px · %d%% ocupado" % (R, 100 * OK.mean()))
     return rutas
 
