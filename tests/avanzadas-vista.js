@@ -83,7 +83,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.evaluate(async () => { const E = AVZ.a.jefe, t0 = performance.now(); window._vio = new Set(); E.hp = E.max * 0.59;
       while (performance.now() - t0 < 60000 && !(_vio.size >= 6 && E.ari.fase === 2 && E.zm.nube)) { const k = (performance.now() - t0) / 1800; st.invuln = 1; st.hp = hpMax(); ponerEn(st, -96 + Math.cos(k) * 9, 0.17, -184 + Math.sin(k) * 9, null); _vio.add(E.ari.acc); await new Promise(r => setTimeout(r, 120)); } });
     await hasta('pelea', () => _vio.size >= 6 && AVZ.a.jefe.ari.fase === 2 && AVZ.a.jefe.zm.nube);
-    await p.evaluate(() => hitEnemy(AVZ.a.jefe, 1e6, 1, 0, 4, 0, players[0])); await hasta('vencido', () => AVZ.a.vencido && !AVZ.a.jefe && ARI_CAIDOS.length === 1);
+    await p.evaluate(async () => { while (AVZ.a.jefe && AVZ.a.jefe.hp > 0) { hitEnemy(AVZ.a.jefe, 1e6, 1, 0, 4, 0, players[0]); await new Promise(r => setTimeout(r, 50)); } }); /* avanzando como muro, de frente no recibe daño: se insiste */ await hasta('vencido', () => AVZ.a.vencido && !AVZ.a.jefe && ARI_CAIDOS.length === 1);
     await p.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
     await ir(C.x, 0.17, C.z - 9.6); await usar('ASCENSOR'); await hasta('ascensorSube', () => st.y > 5);
     await ir(C.premio.x, C.techo, C.premio.z + 1); await usar('ABRIR'); await hasta('premio', () => AVZ.a.premio);

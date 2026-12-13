@@ -51,8 +51,7 @@ function radioAire(dt,total,costo){
 
 /* ---- salir y volver ---- */
 function cicloSalir(){
-  const a=ciclo.aire,lleno=AIRE_.cartuchos.basico;
-  if(aireTotal(a)<lleno)a.cartucho=nuevoCartucho(); // nadie sale con menos aire que un básico lleno
+  const a=ciclo.aire;
   a.aliento=false;a.medio=0;
   ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;
   cicloGuardar();
@@ -166,16 +165,16 @@ stage.append(aireEl,caidoEl);
 const [aireTx,aireBar,aireMarca,aireNota]=["span","i","u","small"].map(q=>aireEl.querySelector(q));
 const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
 function hudAire(total,costo,enBase){
-  const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.length,tirado=aireTirado(a);
+  const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.length,tirado=aireTirado(a),t=Math.ceil(total);
   aireEl.hidden=tirado;
-  const nivel=enBase?0:aireNivel(total,costo),t=a.medio>0?Math.ceil(total/a.medio):0;
+  const nivel=enBase?0:aireNivel(total,costo); // el reloj y la barra cuentan lo mismo: todo el aire que llevas
   if(aireEl._nivel!==nivel){aireEl._nivel=nivel;aireEl.dataset.nivel=nivel;}
   wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+(n?" · +"+n+(n>1?" CARTUCHOS":" CARTUCHO"):""));
   wS(aireBar,"width",pct(total/ref*100));
   wS(aireMarca,"left",pct(costo/ref*100));
   wS(aireMarca,"display",enBase?"none":"block");
   wT(aireNota,a.cambio>0?"CAMBIANDO CARTUCHO · "+Math.ceil(a.cambio/AIRE_.tiempoCambio*100)+" %":
-    a.ahogo>0?(n?"¡MANTÉN "+teclaFiltro+", SIN MOVERTE, PARA CAMBIAR!":"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s"):"");
+    a.ahogo>0?"¡SIN AIRE! "+Math.ceil(a.ahogo)+" s":"");
   wS(ahogoEl,"opacity",tirado?1:a.ahogo>0?(1-0.6*a.ahogo/AIRE_.ahogo.duracion).toFixed(2):0);
   wS(ahogoEl,"display",tirado||a.ahogo>0?"block":"none"); // oculto no cuesta nada
   caidoEl.hidden=!tirado;
@@ -184,7 +183,7 @@ function hudAire(total,costo,enBase){
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
   wT(caidoTx,a.muerto>0?"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
     a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
-    enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene "+teclaFiltro+"."):
+    enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene E. Puedes arrastrarte."):
     puedeLevantarse()?"Mantén "+teclaFiltro+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
 }
 
@@ -198,6 +197,7 @@ function updCiclo(dt){
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}
+  if(enBase&&!aireTirado(ciclo.aire)&&ciclo.aire.cartucho.seg<AIRE_.cartuchos.basico)ciclo.aire.cartucho=nuevoCartucho(); // la base rellena el filtro puesto, aunque haya repuestos
   const R=ciclo.aire.repuestos,q=backpack.quantity("cartucho");
   while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
   while(R.length>q)R.pop();
@@ -213,7 +213,7 @@ function updCiclo(dt){
     else if(k==="reaparece"){reaparecer();cicloGuardar();}
   }
   const a=ciclo.aire,tirado=aireTirado(a);
-  if(!enRed){st.inmovil=tirado;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
+  if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);

@@ -69,13 +69,11 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
-  animarCuerpo(s,CUERPO,dt,inp,IP,true);
-  player.rotation.x=s.inmovil?-1.5:0; // desmayado, caído o muerto: tendido en el suelo
-  if(s.inmovil)player.position.y+=0.16;
+  CUERPO.rea=reanimaA(red.id);animarCuerpo(s,CUERPO,dt,inp,IP,true);
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
   if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
@@ -220,7 +218,7 @@ function updCamera(dt,inp){
   cam.fz+dz*useD+tiembla(2)*sh);
   if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
-    fpEye+=((s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
+    fpEye+=((s.inmovil?0.4:s.sliding?0.82:s.sigilo?CONFIG.sigilo.ojos:1.48)-fpEye)*Math.min(1,(s.sliding?14:10)*dt);
     const ox=Math.cos(cam.yaw)*CARR.x,oz=-Math.sin(cam.yaw)*CARR.x;
     camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip+tiembla(1)*sh,IP.z+oz);
     camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
@@ -261,7 +259,7 @@ if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)hintEl.textContent=(best.aviso?"":"E · ")+best.txt;
-  const caido=cicloCerca();if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=caido;}
+  const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=caido;}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
   rain.visible=hasWeather&&!inInt;
   }

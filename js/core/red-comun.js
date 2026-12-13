@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=12; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=13; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
@@ -30,10 +30,10 @@ const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","d
 "flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT",
 "trF","trU","trH","trX","trY","trZ","trG","trA","huT","huD","huK", // trepar la Torre: torre-mover.js
 "peso","regen","viT"]; // red-ciclo.js
-const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina"]; // pm: está en el refugio PM-01
+const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina","arrastra"]; // arrastra: caído, pero puede moverse por el suelo · pm: está en el refugio PM-01
 // lo que necesita el cuerpo de otro jugador para verse y animarse
 const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT","aimT","trF","trA"];
-const RED_VER_B=["onGround","sliding","wallTouch","sprinting","sigilo","inmovil","pm","camina"];
+const RED_VER_B=["onGround","sliding","wallTouch","sprinting","sigilo","inmovil","pm","camina","arrastra"];
 const red5=v=>Math.round((v||0)*1e5)/1e5;
 function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const a=num.map(k=>red5(s[k]));a.push(b);return a;}
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}

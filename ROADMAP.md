@@ -26,9 +26,8 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - PM-01, muebles (por aprobar, rama `claude/project-thread-quo6k3`): 35 muebles y equipos de la base rehechos en Blender (`tools/blender/base.py`, `base2.py`, `base_lib.py`; se colocan con `pieza` en `metro-base.js`). Los modelos antiguos se comprimieron (color WebP, posiciones de 16 bits). Hecho con Claude.
 - PM-01, acabado (por aprobar): texturas a escala, cantos redondeados, sombras, humedad y charcos; radio, purificadora, almacén, clínica, perrera y turnos con sus objetos (`metro-acabado.js`, `metro-estaciones.js`).
 - Pantalla limpia (por aprobar): sin barras, nombres, números ni salpicadura al pegar; solo avisos de aire, caída, Torre y "por qué no se pudo". Se reactiva en `CONFIG.pantalla`.
-- Estilo único de la interfaz (por jugar, rama `claude/project-thread-zikzkl`, hecho con Claude): letreros de metro para leer, lona y cinta para lo que se toca. Base en `css/estilo.css`, HUD en `css/hud.css`; cada pieza aparece cuando importa (`CONFIG.pantalla.aparece`). Prueba: `node tests/regresion.js hud`.
-- Mochila en cuadrícula, entrega 1 (por jugar, rama `claude/project-thread-zikzkl`, hecho con Claude): 10×6 casillas, ranuras con tu personaje, arrastrar, girar, ordenar y comparar, con mouse, teclado y mando (`cuadricula.js`, `inventario-vista.js`, `CONFIG.inventario`). Pruebas: `node tests/inventario.js` y `node tests/regresion.js inventario`.
-  Falta la entrega 2: soltar cosas al suelo para un compañero (hoy lo que se deja se pierde) y el alijo de PM-01 al lado de la mochila. Toca el servidor.
+- Estilo único de la interfaz (aprobado para la Alfa 0.1, rama `claude/project-thread-zikzkl`, hecho con Claude): letreros de metro para leer, lona y cinta para lo que se toca. Base en `css/estilo.css`, HUD en `css/hud.css`; cada pieza aparece cuando importa (`CONFIG.pantalla.aparece`). Prueba: `node tests/regresion.js hud`.
+- Mochila en cuadrícula, entrega 1 (aprobada para la Alfa 0.1, rama `claude/project-thread-zikzkl`, hecho con Claude): 10×6 casillas, ranuras con tu personaje, arrastrar, girar, ordenar y comparar, con mouse, teclado y mando (`cuadricula.js`, `inventario-vista.js`, `CONFIG.inventario`). Pruebas: `node tests/inventario.js` y `node tests/regresion.js inventario`. Falta la entrega 2: soltar cosas al suelo para un compañero (hoy lo que se deja se pierde) y el alijo de PM-01 al lado de la mochila. Toca el servidor.
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.
 - En `main`: imagen 2K, personajes v8, puertas, retroceso, 13 armas, red local con zombis en común.
 - Botín unido: falta que Matías diga si sale poco, justo o demasiado.
@@ -37,6 +36,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`).
 - Torre, segunda ronda (lo que pidió Matías al jugarla): minijuegos de cables, diales y letras; baterías escondidas por pisos con zumbido y bitácora; linterna (L); menos zombis; piezas nuevas en `tools/blender/torre.py`.
+- Arreglos del coop (por jugar): el cartucho de repuesto entra solo y PM-01 rellena el filtro; los golpes no pasan muros (`tapado`); al caído se lo levanta desde cualquier lado con F, E o mando, y se arrastra (`personajes-caido.js`, `CONFIG.caida`; `RED_VERSION` 13). Prueba: `node tests/red-oleadas.js` y `red-ciclo.js`.
 - Un solo modo de juego (por probar): toda partida es coop y la crea el servidor; solo, la pausa la detiene. Guarda y continúa quien la creó; al invitado no se le guarda nada. El juego local queda para el archivo abierto directo. Prueba: `node tests/red-guardado.js`.
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), El Ariete llega al cerrar los tres accesos, vuelve la luz y queda guardada. También en red.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
@@ -51,7 +51,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.
 - Refugio: botín en muebles de casas, aviso del perro, vendedor y mejoras visibles de la base.
 - Combate: ajustar armas, sigilo del perro, eventos (tormenta ácida, hordas, encargos).
-- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`; `RED_VERSION` 10). El avance dura lo que dura la sala. Falta validar munición y paredes.
+- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`). El avance dura lo que dura la sala. Falta validar munición y paredes.
 - Visual: pelo de los personajes, cinta reflectante, grosor de prendas, cuerpo bajo la ropa.
 - Puertas: barricadas para la almádena, guardarlas, verlas abiertas desde lejos.
 
