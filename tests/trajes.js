@@ -60,18 +60,18 @@ const PRUEBAS = {
     return { ok: !errs.length && r.cadenas > 20 && r.peorLargo < 0.35 && r.peorQuieto < 0.02 && r.mueve > 0.05 && r.vuelta === 6 && r.nombres === 'capa:capa cinta:null cinta:null delantal:del delantal:delantal abrigo:abrigo2 - capa:null', ...r, errores: errs };
   },
   // primera persona: los brazos llevan la manga y el antebrazo del traje, y nada más
-  // ninguna pieza rígida queda en el hueso equivocado: hombreras enteras a un lado del pecho van con el hombro; lo que cuelga bajo el cinto sobre el muslo, con el muslo
+  // ninguna hombrera queda pegada al pecho: las piezas enteras a un lado del torso van con el hombro
   async reparte(b) {
     const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
-      const d = { trajes: 0, hombro: 0, muslo: 0, cual: [] }, C = TRAJE_REPARTE;
+      const d = { trajes: 0, hombro: 0, cual: [] }, C = TRAJE_REPARTE;
       for (const v of V) for (let n = 1; n <= 4; n++) { await trajeCarga(v, n); const g = TRAJE.piezas[trajeClave(v, n)], H = g.userData.huesos, P = g.attributes.position.array, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, R = _trajePartes(g), pz = new Map(); d.trajes++;
-        for (const i of new Set(g.index.array)) { let m = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; const h = H[I[i * 4 + m]], k = R(i); let q = pz.get(k); if (!q) pz.set(k, q = { n: 0, x: 0, y: 0, z: 0, x0: 9, y1: -9, h: new Set() }); q.n++; q.x += P[i * 3]; q.y += P[i * 3 + 1]; q.z += P[i * 3 + 2]; q.x0 = Math.min(q.x0, Math.abs(P[i * 3])); q.y1 = Math.max(q.y1, P[i * 3 + 1]); q.h.add(h); }
-        for (const q of pz.values()) { const cx = q.x / q.n, cy = q.y / q.n, cz = q.z / q.n, hs = [...q.h];
+        for (const i of new Set(g.index.array)) { let m = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; const h = H[I[i * 4 + m]], k = R(i); let q = pz.get(k); if (!q) pz.set(k, q = { n: 0, x: 0, y: 0, z: 0, x0: 9, h: new Set() }); q.n++; q.x += P[i * 3]; q.y += P[i * 3 + 1]; q.z += P[i * 3 + 2]; q.x0 = Math.min(q.x0, Math.abs(P[i * 3])); q.h.add(h); }
+        for (const q of pz.values()) { const cy = q.y / q.n, cz = q.z / q.n, hs = [...q.h];
           if (cy > C.hombro[2] && q.x0 > C.hombro[0] && Math.abs(cz) < C.hombro[3] && hs.some(h => C.torso.includes(h))) { d.hombro++; d.cual.push(v + n + ' hombro'); }
-          if (q.y1 < C.muslo[2] && cy < C.muslo[3] && Math.abs(cx) > C.muslo[0] && Math.abs(cz) < C.muslo[5] && hs.some(h => C.cadera.includes(h))) { d.muslo++; d.cual.push(v + n + ' muslo'); } } }
+          } }
       return d;
     }, VOC); await p.close();
-    return { ok: !errs.length && r.trajes === 24 && !r.hombro && !r.muslo, ...r, errores: errs };
+    return { ok: !errs.length && r.trajes === 24 && !r.hombro, ...r, errores: errs };
   },
   async primera(b) {
     const { p, errs } = await abrir(b); await p.evaluate(() => probadorEntrar('ingeniero', 4));

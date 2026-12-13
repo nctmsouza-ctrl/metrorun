@@ -179,7 +179,7 @@ def rodillera(side, col=W, vivo=G, mat="esmalte", blanda=False):
     fn = domo(c, (0.07, 0.058, 0.05) if blanda else (0.078, 0.064, 0.056), (0, 1, 0), (0, 0, -1), th); placa(fn, 6, 6, 0.006, col, bn, "goma" if blanda else mat, inset=0.06, dentro=(x, yf - 0.06, 0.45), prio=1.1)
     if not blanda:
         fn = domo((x, yf - 0.022, 0.462), (0.03, 0.03, 0.036), (0, 1, 0), (0, 0, -1), lambda phi: math.radians(50)); placa(fn, 4, 4, 0.005, vivo, bn, mat, inset=0.08, dentro=(x, yf - 0.06, 0.45))
-    cinta(bn, 0.468, ancho=0.02, mat="nailon", a0=0.75, a1=PI2 - 0.75, grosor=0.003, col=CINTA)
+    cinta(bn, 0.36, ancho=0.02, mat="nailon", grosor=0.003, col=CINTA)   # bajo la articulación (z 0,42): encima, al doblar la rodilla quedaba como un aro suelto
 
 
 def canillera(side, col=W, vivo=G, mat="esmalte"):

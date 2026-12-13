@@ -61,11 +61,10 @@ function _trajeSobra(g,B){
   for(const [k,m] of caja)if(B.cajas.some(c=>cabe(m,c))&&!(B.salva||[]).some(c=>cabe(m,c)))va.add(k);
   return i=>va.has(R(i));
 }
-/* piezas rígidas del traje que quedaron pegadas al hueso equivocado (coordenadas del juego: y arriba, x<0 lado L):
-   - hombreras y mantos que pesan en el pecho: al subir el brazo, el brazo las atravesaba. Pasan al hombro (las que están enteras a un lado y no atrás, donde se abrochan las capas) o se reparten con él.
-   - bolsillos y herramientas que cuelgan del cinto delante o al lado del muslo: al correr, la pierna las cruzaba. Lo que queda entero bajo el cinto pasa al muslo; lo que sube hasta el cinto se reparte con él desde abajo.
-   Las cadenas que cuelgan (capas, cintas…) y lo que va en la mochila no se tocan. */
-const TRAJE_REPARTE={torso:["chest","spine","neck"],cadera:["hips","spine","kit","coat"],hombro:[0.17,0.25,1.1,0.13],muslo:[0.04,0.24,0.80,0.80,0.70,0.2]};
+/* hombreras y mantos del traje que pesaban en el pecho: al subir el brazo, el brazo los atravesaba (coordenadas del juego: y arriba, x<0 lado L).
+   Las piezas enteras a un lado (y no atrás, donde se abrochan las capas) pasan al hombro; las que cruzan el pecho se reparten con él hacia afuera.
+   Las cadenas que cuelgan (capas, cintas…) y lo que va en la mochila no se tocan. Lo del cinto se queda en la cadera: pasado al muslo se despegaba al correr. */
+const TRAJE_REPARTE={torso:["chest","spine","neck"],hombro:[0.17,0.25,1.1,0.13]};
 function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértice i al hueso T
   let k0=-1;for(let k=0;k<4;k++){W[i*4+k]*=1-f;if(I[i*4+k]===T)k0=k;}
   if(k0<0){k0=0;for(let k=1;k<4;k++)if(W[i*4+k]<W[i*4+k0])k0=k;I[i*4+k0]=T;W[i*4+k0]=0;}
@@ -73,17 +72,14 @@ function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértic
 }
 function _trajeReparte(g){
   const H=g.userData.huesos,P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1;
-  const C=TRAJE_REPARTE,hu=n=>{let i=H.indexOf(n);if(i<0){i=H.length;H.push(n);}return i;},ids=L=>new Set(L.map(n=>H.indexOf(n)).filter(i=>i>=0)),torso=ids(C.torso),cadera=ids(C.cadera);
+  const C=TRAJE_REPARTE,hu=n=>{let i=H.indexOf(n);if(i<0){i=H.length;H.push(n);}return i;},torso=new Set(C.torso.map(n=>H.indexOf(n)).filter(i=>i>=0));
   const domina=i=>{let m=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+m])m=k;return I[i*4+m];},R=_trajePartes(g),pz=new Map();
-  for(const i of new Set(g.index.array)){const k=R(i);let q=pz.get(k);if(!q)pz.set(k,q={v:[],rig:true,cx:0,cy:0,cz:0,x0:9,y1:-9});
-    const d=domina(i),x=P[i*3],y=P[i*3+1];q.v.push(i);q.cx+=x;q.cy+=y;q.cz+=P[i*3+2];q.x0=Math.min(q.x0,Math.abs(x));q.y1=Math.max(q.y1,y);q.rig=q.rig&&(torso.has(d)||cadera.has(d));}
-  const ss=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);},[h0,h1,hy,hz]=C.hombro,[m0,m1,mt,b0,b1,mz]=C.muslo;
+  for(const i of new Set(g.index.array)){const k=R(i);let q=pz.get(k);if(!q)pz.set(k,q={v:[],rig:true,cx:0,cy:0,cz:0,x0:9});
+    const d=domina(i),x=P[i*3];q.v.push(i);q.cx+=x;q.cy+=P[i*3+1];q.cz+=P[i*3+2];q.x0=Math.min(q.x0,Math.abs(x));q.rig=q.rig&&torso.has(d);}
+  const ss=(a,b,t)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u);},[h0,h1,hy,hz]=C.hombro;
   for(const q of pz.values()){if(!q.rig)continue;const n=q.v.length,cx=q.cx/n,cy=q.cy/n,cz=q.cz/n,lado=cx<0?"L":"R";
     if(cy>hy&&q.x0>h0&&Math.abs(cz)<hz){const T=hu("sh"+lado);for(const i of q.v)if(torso.has(domina(i)))_trajePeso(I,W,i,T,1,tot);continue;}   // entera a un lado: va con el hombro
-    if(q.y1<mt&&cy<b0&&Math.abs(cx)>m0&&Math.abs(cz)<mz){const T=hu("th"+lado);for(const i of q.v)if(cadera.has(domina(i)))_trajePeso(I,W,i,T,1,tot);continue;}   // cuelga del cinto sobre el muslo
-    for(const i of q.v){const x=P[i*3],y=P[i*3+1],ax=Math.abs(x),d=domina(i);
-      if(y>hy&&Math.abs(P[i*3+2])<hz+0.02&&torso.has(d)){const f=ss(h0,h1,ax);if(f>0)_trajePeso(I,W,i,hu(x<0?"shL":"shR"),f,tot);}
-      else if(y<b0&&ax>m0&&ax<m1&&Math.abs(P[i*3+2])<mz&&cadera.has(d)){const f=ss(b0,b1,y);if(f>0)_trajePeso(I,W,i,hu(x<0?"thL":"thR"),f,tot);}}}
+    for(const i of q.v){const x=P[i*3];if(P[i*3+1]>hy&&Math.abs(P[i*3+2])<hz+0.02){const f=ss(h0,h1,Math.abs(x));if(f>0)_trajePeso(I,W,i,hu(x<0?"shL":"shR"),f,tot);}}}
   g.attributes.skinIndex.needsUpdate=g.attributes.skinWeight.needsUpdate=true;return g;
 }
 // vértices del cuerpo que pesan en alguno de esos huesos: el traje quita los triángulos que los tienen en sus tres puntas

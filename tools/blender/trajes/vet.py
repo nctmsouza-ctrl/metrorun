@@ -1,7 +1,7 @@
 # Metrorunners · tools/blender/trajes/vet.py — VETERINARIO, silueta propia (ya no sombrero de ala ancha ni abrigo largo): guía canino de faena.
 # Capucha de faena, chaqueta corta de lona encerada con canesú oscuro, arnés de manejo con argolla, manga de mordida ceñida al antebrazo y zahones de cuero.
 # Del modelo base (modelos/p_veterinario.glb, que no se toca) el juego saca el abrigo, la esclavina, el sombrero, el pelo y la manga vieja: extras.borra (BORRA).
-# Telas con viento (convención del hilo de viento): panuelo1a/panuelo2a, delantal1a/delantal2a, capaa..capae. El resto de las cadenas conserva sus números.
+# Telas con viento (convención del hilo de viento): panuelo1a/panuelo2a, capaa..capae (los zahones van fijos al muslo). El resto de las cadenas conserva sus números.
 from piezas import *
 from piezas import _pano, _lim
 import personajes as PJ
@@ -227,7 +227,7 @@ def hombrera(side, col, canto_=None, n=3, s=1.0, puas=False, mat=None):
 
 
 def zahon(k, side, z1, col, ribete=None, w=0.082):
-    """zahón de cuero: cuelga del cinturón sobre el muslo, con su cadena (el muslo lo empuja); pespunte y ribete"""
+    """zahón de cuero: abrochado al cinturón y fijo al muslo (va con la pierna, no cuelga de la cadera); pespunte y ribete"""
     z0 = 0.872; x0 = side * (0.079 + e.LG + 0.022); nu = 6; nv = max(8, int((z0 - z1) / 0.032) + 1); N = 4
     def pt(i, j):
         u, v = i / nu * 2 - 1, j / nv; z = z0 + (z1 - z0) * v; x = x0 + u * w * (1 - 0.2 * v) + side * 0.012 * v; esq = 0.03 * ss(0.8, 1.0, v) * ss(0.6, 1.0, abs(u))
@@ -235,12 +235,8 @@ def zahon(k, side, z1, col, ribete=None, w=0.082):
     P = [[pt(i, j) for i in range(nu + 1)] for j in range(nv + 1)]
     for j in range(1, nv + 1):   # cae derecho: nunca vuelve hacia la pierna
         for i in range(nu + 1): P[j][i].y = max(P[j][i].y, P[j - 1][i].y - 0.006)
-    f = _pano(lambda i, j: P[j][i], nu, nv, Vector((0, 0.008, 0))); Q = [Vector((x0, P[0][nu // 2].y, z0 - 0.03 - (z0 - 0.03 - z1) * i / N)) for i in range(N + 1)]
-    rc = r_cadena(cuelga("delantal%da" % k, "th" + lado(side), Q), Q)   # la cadena sigue al muslo: al correr, el zahón va con la pierna y no queda colgando de la cadera
-    def regla(p):
-        t = ss(z0 - 0.012, z0 - 0.04, p.z); o = {"hips": 1 - t}
-        for h, q in rc(Vector((x0, Q[0].y, p.z))).items(): o[h] = o.get(h, 0) + q * t
-        return _lim(o)
+    f = _pano(lambda i, j: P[j][i], nu, nv, Vector((0, 0.008, 0))); mu = "th" + lado(side)
+    def regla(p): t = ss(z0 - 0.012, z0 - 0.05, p.z); return _lim({"hips": 1 - t, mu: t})
     def pinta(p, m):
         v = (z0 - p.z) / (z0 - z1); u = (p.x - x0 - side * 0.012 * v) / (w * (1 - 0.2 * v)); d = min((1 - abs(u)) * w, (1 - v) * (z0 - z1))
         if ribete and d < 0.012: return hexc(ribete)
