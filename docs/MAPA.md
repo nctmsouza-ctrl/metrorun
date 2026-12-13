@@ -251,7 +251,7 @@ _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
 _la pintura oscura (cuencas, boca) se talla en la piel; la que brilla (ojos, pústulas) pasa a ser un bulto sóli_
 `inside:9` `SEED:18` `dist:20` `campo:28` `ARISTAS:37` `jointGeo:40` `CACHE:121` `geos:122` `EMAT:143` `zModel:146` `POZOS:166` `pozo:167` `meter:172` `poner:182` `medirFinos:193` `zDibujar:199` `zPrewarm:210` `ABOM:242` `zInfo:258` `GAIT:267` `zAttack:271` `zAnimate:272` `CORPSES:307` `zCorpse:308` `updCorpses:316` `zClearCorpses:331`
 
-## js/juego/zataques.js — 22 KB, 374 líneas
+## js/juego/zataques.js — 21 KB, 374 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
 `mesh:29` `kill:30` `marker:31` `ball:37` `hit:51` `SEEN:52` `hint:53` `add:54` `lob:57` `charco:76` `telarana:94` `fan:117` `onda:153` `puas:173` `lluvia:212` `rayo:238` `orbes:276` `salto:302` `succion:322` `later:360` `update:363` `clear:365` `busy:366`
 
@@ -278,9 +278,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 33 KB, 734 líneas
+## js/juego/combate.js — 32 KB, 734 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`NOISES:24` `emitNoise:25` `updateNoises:30` `tapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:211` `moveEnemy:218` `hitEnemy:229` `bloaterBurst:256` `killEnemy:263` `premioEnemigo:281` `wander:294` `bossSummon:306` `triggerBossAttack:316` `separateEnemies:358` `updEnemy:376` `dibujarEnemigo:466` `updLights:484` `ss:517` `updZone:521` `lvSprite:534` `lvColor:554` `HBMAT:555` `tacticRole:557` `tacticalTarget:565` `spawnZombieAt:580` `spawnMob:619` `removeEnemy:636` `repartirHorda:638` `updCamps:651` `pensarEnemigos:680` `updCombat:694`
+`NOISES:24` `emitNoise:25` `updateNoises:30` `golpeTapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:211` `moveEnemy:218` `hitEnemy:229` `bloaterBurst:256` `killEnemy:263` `premioEnemigo:281` `wander:294` `bossSummon:306` `triggerBossAttack:316` `separateEnemies:358` `updEnemy:376` `dibujarEnemigo:466` `updLights:484` `ss:517` `updZone:521` `lvSprite:534` `lvColor:554` `HBMAT:555` `tacticRole:557` `tacticalTarget:565` `spawnZombieAt:580` `spawnMob:619` `removeEnemy:636` `repartirHorda:638` `updCamps:651` `pensarEnemigos:680` `updCombat:694`
 
 ## js/juego/aire.js — 5 KB, 95 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_

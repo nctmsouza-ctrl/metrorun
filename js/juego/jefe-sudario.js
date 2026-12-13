@@ -156,7 +156,7 @@ function sudEmpieza(e,k,j){
 function sudAgarra(e){
   const a=e.sud,C=SUD.mano,c=Math.cos(a.dir),s=Math.sin(a.dir);
   return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;
-    return sudSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.6&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!tapado(e.x,1.4,e.z,st);
+    return sudSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.6&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!golpeTapado(e.x,1.4,e.z,st);
   }).sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;
 }
 // tiene a alguien: lo lleva de donde lo agarró hasta debajo del sudario

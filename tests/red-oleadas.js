@@ -32,8 +32,8 @@ prueba('caer', C.cae === 'caido' && C.vida === 0 && C.quieto && C.antes && C.pie
 // un muro de por medio: ni la mordida ni la onda llegan; sin el muro, sí
 const G = evaluar(`(()=>{const [a]=js,r={};for(const con of [true,false]){redEnMundo(w,js,()=>{
     for(const j of js)pon(j,0,0.1,-300);const X=-716,Z=20,caja={x0:X-2,x1:X+2,y0:0,y1:3,z0:Z-0.55,z1:Z-0.4};pon(a,X,0.1,Z);a.caida=null;a.st.inmovil=false;a.st.hp=1e4;a.st.invuln=0;a.st.dashT=0;
-    const q0=qBoxes;if(con)qBoxes=(...k)=>[...q0(...k),caja];
-    const e={x:X,y:0,z:Z-1.1,h:1.8};r[con?'muro':'libre']=[tapado(e.x,pechoDe(e),e.z,a.st),ZA._.hit(5,a,e.x,e.z)];qBoxes=q0;});}return r;})()`);
+    const q0=qBoxes;if(con)qBoxes=(...k)=>k[0]<caja.x1&&k[1]>caja.x0&&k[2]<caja.z1&&k[3]>caja.z0?[...q0(...k),caja]:q0(...k);
+    const e={x:X,y:0,z:Z-1.1,h:1.8};r[con?'muro':'libre']=[golpeTapado(e.x,pechoDe(e),e.z,a.st),ZA._.hit(5,a,e.x,e.z)];qBoxes=q0;});}return r;})()`);
 prueba('muro', G.muro[0] && !G.muro[1] && !G.libre[0] && G.libre[1], G);
 // aire: con repuesto no hay ahogo, el cartucho entra solo; y se levanta al caído desde la cabeza, no solo desde los pies
 const R = evaluar(`(()=>{const a=nuevoAire(),s={vx:5,vz:0,onGround:true,dashT:0,airJumps:1,peso:0},e=aireEntorno(44,0,-40);a.cartucho.seg=0.05;a.repuestos.push(nuevoCartucho('basico',100));const ev=[];for(let i=0;i<40;i++)ev.push(...airePaso(a,s,e,0.1,{}));
