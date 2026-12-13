@@ -118,7 +118,6 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.chRX=0.02*b;
     TJ.hdRY=0.35*Math.sin(t*0.45);
     TJ.hdRX=0.06*Math.sin(t*0.8);
-    TJ.hipsX=0.012*Math.sin(t*0.7);
     TJ.thLX=0.04;
     TJ.thRX=-0.03;
     TJ.knL=0.05;
@@ -324,14 +323,14 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
 /* ===== Postura propia de cada vocación (solo dibujo: no toca la física ni la red) =====
    inc / incC: inclinación del tronco quieto / corriendo (negativo = hacia adelante) · cab: cabeza (negativo = gacha) · ancho: piernas abiertas ·
    rod: rodillas flexionadas · bote: cuánto rebota al andar · cad: cuánto mece la cadera al andar · peso: cadera cargada a un lado en reposo (la otra pierna queda suelta) · mira: cabeza girada en reposo ·
-   ritmo: vaivén en reposo [amplitud, velocidad]. Atleta inclinada y ligera, ingeniero pesado y ancho, cantante con balanceo. */
+   ritmo: cambio de peso en reposo [amplitud, velocidad], lento y con los pies quietos (pieReposo). Atleta inclinada y ligera, ingeniero pesado y ancho. */
 const ACTITUD={
-  atleta:{inc:-0.05,incC:-0.11,cab:0.03,ancho:-0.01,rod:0.05,bote:1.3,cad:0.85,peso:0.02,mira:0.12,ritmo:[0.45,5.6]},
-  ingeniero:{inc:0.03,incC:0.05,cab:-0.03,ancho:0.09,rod:0.03,bote:0.65,cad:1.5,peso:-0.022,mira:-0.1,ritmo:[0.25,1.3]},
-  medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.022,mira:0.16,ritmo:[0.2,1.7]},
-  veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,mira:-0.1,ritmo:[0.3,1.1]},
-  grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.03,mira:0.2,ritmo:[0.35,2.2]},
-  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,5.2]}
+  atleta:{inc:-0.05,incC:-0.11,cab:0.03,ancho:-0.01,rod:0.05,bote:1.3,cad:0.85,peso:0.02,mira:0.12,ritmo:[0.8,0.75]},
+  ingeniero:{inc:0.03,incC:0.05,cab:-0.03,ancho:0.09,rod:0.03,bote:0.65,cad:1.5,peso:-0.022,mira:-0.1,ritmo:[0.6,0.42]},
+  medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.022,mira:0.16,ritmo:[0.6,0.55]},
+  veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,mira:-0.1,ritmo:[0.7,0.48]},
+  grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.03,mira:0.2,ritmo:[0.8,0.62]},
+  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,0.7]}
 };
 function actitud(s,hv,K){
   const A=ACTITUD[K.voc];
@@ -341,10 +340,9 @@ function actitud(s,hv,K){
   TJ.thLZ-=A.ancho;TJ.thRZ+=A.ancho;
   TJ.thLX+=A.rod;TJ.thRX+=A.rod;TJ.knL+=A.rod*1.9;TJ.knR+=A.rod*1.9;TJ.anL+=A.rod*0.2;TJ.anR+=A.rod*0.2;
   TJ.bob*=A.bote;TJ.hipsRZ*=A.cad;TJ.hipsRY*=A.cad;
-  if(q>0.01){ // en reposo: peso sobre una pierna y vaivén propio
+  if(q>0.01){ // en reposo: peso sobre una pierna, que pasa despacio de un lado al otro
     const w=Math.sin(t*A.ritmo[1]),am=A.ritmo[0]*q,pe=A.peso*q;
-    TJ.hipsX+=pe+0.02*am*w;TJ.hipsRZ+=pe*2.2+0.05*am*w;TJ.chRZ-=0.03*am*w;
-    TJ.hdRX+=0.04*am*Math.sin(2*t*A.ritmo[1]);TJ.bob-=0.012*am*(0.5+0.5*Math.cos(2*t*A.ritmo[1]));
+    TJ.hipsX+=pe+0.02*am*w;TJ.hipsRZ+=pe*2.2+0.03*am*w;TJ.spRZ-=0.02*am*w;TJ.chRZ-=0.02*am*w;
     // contrapposto: hombros contrarios a la cadera, cabeza nivelada y algo girada, pierna libre adelantada y abierta
     TJ.spRZ-=pe*1.2;TJ.chRZ-=pe*2.4;TJ.hdRZ+=pe*1.2;TJ.hdRY+=(A.mira||0)*q;TJ.chRY-=(A.mira||0)*0.3*q;
     if(pe>0){TJ.knL+=pe*9;TJ.thLX+=pe*5;TJ.thLZ-=pe*2;TJ.anL+=pe*3;}else if(pe<0){TJ.knR-=pe*9;TJ.thRX-=pe*5;TJ.thRZ-=pe*2;TJ.anR-=pe*3;}
@@ -471,6 +469,36 @@ function manoIzqIK(K,peso){
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
 const _fv=new THREE.Vector3(),_fT=new THREE.Vector3();
+// ángulos de muslo (X, Z) y rodilla para que el tobillo llegue a (dx,dy,dz) desde la cadera; dist ya viene dentro del alcance
+function piernaIK(dx,dy,dz,dist,x0){const L1=16*V,L2=15*V;
+  const kn=Math.acos(clamp((dist*dist-L1*L1-L2*L2)/(2*L1*L2),-1,1)),cy=-(L1+L2*Math.cos(kn)),cz=L2*Math.sin(kn);
+  const Z=Math.asin(clamp(-dx/cy,-0.9,0.9));let X=Math.atan2(dz,dy)-Math.atan2(cz,cy*Math.cos(Z));
+  while(X-x0>Math.PI)X-=6.2832;while(X-x0<-Math.PI)X+=6.2832;
+  return {X,Z,kn};}
+// DE PIE: los dos pies quedan plantados y planos, y es la cadera la que se mueve sobre ellos (antes el vaivén arrastraba los pies de lado a lado).
+// Una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
+const _rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler();
+function pieReposo(dt,hv,s,K,FP){
+  const {hips,legL,legR}=K,L=31*V,ok=s.onGround&&hv<0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!FP;
+  K.rep=clamp((K.rep||0)+(ok?dt/0.25:-dt/0.1),0,1);
+  for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0);
+  if(!K.rep)return;
+  const u=K.rep*K.rep*(3-2*K.rep),A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12);
+  hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
+  let y=hips.position.y;
+  [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
+    _rP[i].set(g*(3.5*V+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,suelta?-0.07:0.03);
+    _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
+    const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
+    y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
+  hips.position.y=lerp(hips.position.y,y,u); // que las dos piernas alcancen el suelo
+  [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
+    _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
+    const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
+    l.th.rotation.set(lerp(l.th.rotation.x,X,u),0,lerp(l.th.rotation.z,Z,u));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,u);
+    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(0,-g*(suelta?0.26:0.12),0))); // planta en el suelo, punta algo afuera
+    l.an.quaternion.slerp(_rQ2,u);});
+}
 function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
   if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;}return;}
   player.updateMatrixWorld(true);hips.updateMatrixWorld(true);
@@ -487,14 +515,7 @@ function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K
     F.w=0;
     continue;
     }const dc=clamp(dist,Math.abs(L1-L2)+0.03,L1+L2-0.004);
-    if(dist>0.0001){const r=dc/dist;
-    dx*=r;
-    dy*=r;
-    dz*=r;
-    dist=dc;
-    }
-    const kn=Math.acos(clamp((dist*dist-L1*L1-L2*L2)/(2*L1*L2),-1,1)),cy=-(L1+L2*Math.cos(kn)),cz=L2*Math.sin(kn);
-    const Z=Math.asin(clamp(-dx/cy,-0.9,0.9));let X=Math.atan2(dz,dy)-Math.atan2(cz,cy*Math.cos(Z));
-    const x0=leg.th.rotation.x;while(X-x0>Math.PI)X-=6.2832;while(X-x0<-Math.PI)X+=6.2832;
-    const kn0=-leg.kn.rotation.x,pitch0=x0-kn0+leg.an.rotation.x;
+    if(dist>0.0001){const r=dc/dist;dx*=r;dy*=r;dz*=r;dist=dc;}
+    const {X,Z,kn}=piernaIK(dx,dy,dz,dist,leg.th.rotation.x);
+    const pitch0=leg.th.rotation.x+leg.kn.rotation.x+leg.an.rotation.x;
     leg.th.rotation.set(X,0,Z);leg.kn.rotation.x=-kn;leg.an.rotation.x=pitch0-(X-kn);}}

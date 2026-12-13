@@ -177,10 +177,11 @@ function matPiel(g,piel,brillo){ // piel=false: malla rígida sin huesos (manos 
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;");};
   let falta=3;const T=I.map(im=>{const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
-    t.image.onload=()=>{t.needsUpdate=true;if(--falta)return;
+    const lista=()=>{t.needsUpdate=true;if(--falta)return;
       m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
       g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}};
-    t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));return t;});
+    t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));t.image.decode().then(lista,e=>console.warn("textura de modelo: "+e.message)); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla
+    return t;});
   return m;}
 // lentes de gafas y visores (piezas "cristal" del modelo: van al final de los índices, desde extras.cristal): vidrio con tinte que deja ver
 // el interior oscuro de las gafas y refleja el entorno de verdad (transmisión delgada de MeshPhysicalMaterial: el reflejo no se apaga con la transparencia)

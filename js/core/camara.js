@@ -73,7 +73,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
+  poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
