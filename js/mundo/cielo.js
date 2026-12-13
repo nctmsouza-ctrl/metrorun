@@ -1,7 +1,8 @@
-/* Metrorunners · js/mundo/cielo.js — cúpula de cielo nocturno procedural de Santiago / Maipú.
+/* Metrorunners · js/mundo/cielo.js — cúpula de cielo procedural de Santiago / Maipú, de día y de noche.
    Radio ajustado dentro de camera.far (720 < 900 m) con renderOrder -1000 y depthWrite false,
-   acople exacto al color de niebla en el horizonte, nubes en dos capas con resplandor urbano,
-   luna con detalle y halo alineada con la luz direccional, estrellas circulares y silueta sutil de la Cordillera al oriente (+X). */
+   acople exacto al color de niebla en el horizonte, nubes en dos capas, sol turbio y luna con detalle,
+   estrellas, velos de contaminación, columnas de humo lejanas y la Cordillera al oriente (+X).
+   La hora y los colores de la luz los pone ciclo-dia.js. */
 "use strict";
 const skyDome = (function () {
   const skyRadius = Math.min(720, ((typeof camera !== "undefined" && camera.far) ? camera.far : 900) * 0.8);
@@ -18,6 +19,11 @@ const skyDome = (function () {
     uniforms: {
       uTime: { value: 0 },
       uMoon: { value: new THREE.Vector3(0.58, 0.36, 0.44).normalize() },
+      uSol: { value: new THREE.Vector3(-1, 0, 0) },
+      uDia: { value: 0 },
+      uTarde: { value: 0 },
+      uNoche: { value: 1 },
+      uToxico: { value: CONFIG.cielo.toxico },
       uFogColor: { value: fogCol }
     },
     vertexShader: `
@@ -32,6 +38,11 @@ const skyDome = (function () {
       uniform float uTime;
       uniform vec3 uMoon;
       uniform vec3 uFogColor;
+      uniform vec3 uSol;
+      uniform float uDia;
+      uniform float uTarde;
+      uniform float uNoche;
+      uniform float uToxico;
 
       float hash21(vec2 p) {
         p = fract(p * vec2(234.34, 435.345));
@@ -54,6 +65,17 @@ const skyDome = (function () {
           mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
           u.y
         );
+      }
+
+      // columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir
+      float humo(vec3 d, vec2 dir, float alto, float semilla) {
+        vec2 p = d.xz / max(length(d.xz), 1e-4);
+        if (dot(p, dir) < 0.9 || d.y > alto || d.y < -0.01) return 0.0;
+        float u = d.y / alto;
+        float lado = p.x * dir.y - p.y * dir.x - u * u * 0.09; // el viento la tumba
+        float ancho = 0.008 + 0.05 * u;
+        float n = noise(vec2(lado * 55.0 + semilla, d.y * 46.0 - uTime * 0.22));
+        return smoothstep(ancho, ancho * 0.2, abs(lado + (n - 0.5) * ancho)) * (1.0 - u * u) * (0.45 + 0.55 * n);
       }
 
       float fbm(vec2 p) {
@@ -91,10 +113,16 @@ const skyDome = (function () {
         float h = clamp(d.y, 0.0, 1.0);
         float az = atan(d.z, d.x);
 
-        // 1. Gradiente nocturno profundo acoplado al color de niebla en la base
-        vec3 zenith = vec3(0.014, 0.028, 0.068);
-        vec3 midSky = vec3(0.036, 0.072, 0.135);
-        vec3 lowSky = mix(uFogColor, vec3(0.062, 0.115, 0.185), 0.55);
+        // 1. Gradiente acoplado al color de niebla en la base: noche profunda, día turbio y atardecer sucio
+        float ms = max(dot(d, uSol), 0.0);
+        vec3 zenith = mix(vec3(0.014, 0.028, 0.068), vec3(0.19, 0.29, 0.40), uDia);
+        vec3 midSky = mix(vec3(0.036, 0.072, 0.135), vec3(0.40, 0.48, 0.49), uDia);
+        vec3 lowSky = mix(mix(uFogColor, vec3(0.062, 0.115, 0.185), 0.55), vec3(0.62, 0.62, 0.47), uDia);
+        // hacia el sol arde naranjo; al otro lado queda violeta
+        float haciaSol = 0.5 + 0.5 * dot(normalize(d.xz + 1e-4), normalize(uSol.xz + 1e-4));
+        zenith = mix(zenith, vec3(0.075, 0.075, 0.17), uTarde * 0.8);
+        midSky = mix(midSky, mix(vec3(0.17, 0.12, 0.24), vec3(0.50, 0.21, 0.17), haciaSol), uTarde * 0.85);
+        lowSky = mix(lowSky, mix(vec3(0.30, 0.17, 0.25), vec3(0.95, 0.45, 0.13), haciaSol * haciaSol), uTarde * 0.9);
 
         vec3 col = mix(lowSky, midSky, smoothstep(0.02, 0.28, h));
         col = mix(col, zenith, smoothstep(0.24, 0.86, h));
@@ -106,14 +134,34 @@ const skyDome = (function () {
         vec3 cityWarm  = vec3(0.18, 0.12, 0.08);
         vec3 cityAsh   = vec3(0.14, 0.09, 0.07);
         vec3 urbanGlow = mix(citySlate, mix(cityWarm, cityAsh, 0.5 + 0.5 * cos(az * 3.0 + 1.1)), azWave);
-        col += urbanGlow * domeBand * 0.36;
+        col += urbanGlow * domeBand * 0.36 * uNoche;
+
+        // velos de contaminación: vetas verde-amarillas (#c8ff3a) que derivan sobre el horizonte
+        float veta = fbm(vec2(d.x * 2.6 + d.z * 1.7 + uTime * 0.006, d.y * 17.0 - d.z * 2.1));
+        float velo = smoothstep(0.46, 0.80, veta) * smoothstep(0.02, 0.09, d.y) * (1.0 - smoothstep(0.10, 0.46, d.y));
+        vec3 toxico = vec3(0.784, 1.0, 0.227);
+        col = mix(col, toxico * (0.10 + 0.50 * uDia + 0.28 * uTarde), velo * uToxico * (0.34 + 0.16 * uTarde));
+
+        // sol hundido en el smog: disco apagado, halo ancho y rayos cuando está bajo
+        float solArriba = smoothstep(-0.07, 0.03, uSol.y);
+        vec3 solCol = mix(vec3(1.0, 0.90, 0.66), vec3(1.0, 0.44, 0.14), uTarde);
+        col += solCol * (pow(ms, 7.0) * (0.10 + 0.30 * uTarde) + pow(ms, 180.0) * 0.45) * solArriba;
+        if (uTarde > 0.05 && ms > 0.5) {
+          vec3 sDer = normalize(cross(vec3(0.0, 1.0, 0.0), uSol));
+          vec2 q = vec2(dot(d, sDer), dot(d, cross(uSol, sDer)));
+          float rayo = noise(q / max(length(q), 1e-4) * 5.0 + vec2(uTime * 0.02, 3.7));
+          col += solCol * smoothstep(0.45, 0.95, rayo) * pow(ms, 5.0) * uTarde * solArriba * 0.22;
+        }
+        float solDisco = smoothstep(0.99935, 0.99965, ms) * solArriba;
+        float franjas = 1.0 - uTarde * 0.5 * smoothstep(0.35, 0.75, noise(vec2(d.y * 260.0, d.x * 9.0 + uTime * 0.03)));
+        col = mix(col, solCol * 1.35, solDisco * franjas * 0.92);
 
         // 3. Luna con detalle de mares lunares y corona atmosférica (alineada con sunL)
         float md = max(dot(d, uMoon), 0.0);
         float moonCorona = pow(md, 14.0) * 0.14 + pow(md, 96.0) * 0.28;
-        col += vec3(0.42, 0.62, 0.88) * moonCorona * smoothstep(0.0, 0.12, d.y);
+        col += vec3(0.42, 0.62, 0.88) * moonCorona * smoothstep(0.0, 0.12, d.y) * uNoche;
 
-        float moonDisc = smoothstep(0.9987, 0.9993, md);
+        float moonDisc = smoothstep(0.9987, 0.9993, md) * uNoche;
         if (moonDisc > 0.001) {
           vec3 upRef = vec3(0.0, 1.0, 0.0);
           vec3 mRight = normalize(cross(upRef, uMoon));
@@ -148,7 +196,7 @@ const skyDome = (function () {
 
           // Estrellas circulares en proyección estereográfica conforme (cero costura en 360° y cero pellizco en cenit)
           vec2 skyUv = d.xz / (1.0 + max(d.y, 0.0));
-          float starVis = (1.0 - cloudCover * 0.92) * smoothstep(0.09, 0.40, h) * (1.0 - moonDisc);
+          float starVis = (1.0 - cloudCover * 0.92) * smoothstep(0.09, 0.40, h) * (1.0 - moonDisc) * uNoche * 0.85;
           if (starVis > 0.01) {
             vec3 stars = starLayer(skyUv, 52.0, 0.968, uTime) * 0.82
                        + starLayer(skyUv + vec2(0.37, 0.19), 96.0, 0.980, uTime * 1.15) * 0.56;
@@ -156,17 +204,31 @@ const skyDome = (function () {
           }
 
           // Iluminación de nubes: vientre teñido por la ciudad + borde plateado cerca de la luna
-          float moonRim = pow(md, 8.0) * smoothstep(0.2, 0.8, 1.0 - maskLow * 0.6);
+          float moonRim = pow(md, 8.0) * smoothstep(0.2, 0.8, 1.0 - maskLow * 0.6) * uNoche;
           vec3 cloudDark = vec3(0.022, 0.042, 0.078);
           vec3 cloudUnder = mix(vec3(0.065, 0.13, 0.195), urbanGlow * 0.75 + vec3(0.05, 0.08, 0.12), 0.55);
           vec3 lowCol = mix(cloudDark, cloudUnder, exp(-h * 3.2)) + vec3(0.28, 0.40, 0.58) * moonRim * 0.55;
           vec3 highCol = mix(vec3(0.04, 0.075, 0.135), vec3(0.16, 0.24, 0.36), pow(md, 4.0) * 0.7);
+
+          // de día: estratos sucios, más claros donde les da el sol · al atardecer: vientre encendido
+          highCol = mix(highCol, vec3(0.66, 0.66, 0.58), uDia);
+          lowCol = mix(lowCol, mix(vec3(0.30, 0.34, 0.35), vec3(0.62, 0.62, 0.52), smoothstep(0.45, 0.8, cLow)) + solCol * pow(ms, 6.0) * 0.25, uDia);
+          highCol = mix(highCol, mix(vec3(0.30, 0.17, 0.26), vec3(1.0, 0.56, 0.26), pow(ms, 2.0)), uTarde);
+          lowCol = mix(lowCol, mix(vec3(0.14, 0.09, 0.16), vec3(0.80, 0.30, 0.10), pow(ms, 3.0)), uTarde * 0.85);
 
           col = mix(col, highCol, maskHigh * 0.42);
           col = mix(col, lowCol, maskLow * 0.72);
         }
 
         // 5. Silueta distante y atmosférica de la Cordillera de los Andes hacia el oriente (+X, continua en 360°)
+        // cordón lejano y nevado, detrás del cercano
+        float lejos = (0.040 + 0.075 * noise(vec2(d.z, d.x) * 5.2 + vec2(9.4, 1.7)) + 0.018 * noise(vec2(d.z, d.x) * 17.0))
+          * smoothstep(-0.05, 0.75, d.x);
+        float lejosMask = (1.0 - smoothstep(lejos - 0.004, lejos + 0.004, d.y)) * step(0.001, lejos);
+        float nieve = smoothstep(lejos - 0.026, lejos - 0.004, d.y) * smoothstep(0.055, 0.085, lejos);
+        vec3 lejosCol = mix(col, uFogColor * 0.7, 0.45);
+        lejosCol = mix(lejosCol, mix(vec3(0.10, 0.14, 0.22), vec3(0.74, 0.76, 0.74), uDia) + vec3(0.45, 0.12, 0.08) * uTarde, nieve * 0.6);
+        col = mix(col, lejosCol, lejosMask * 0.85);
         float eastMask = smoothstep(-0.15, 0.55, d.x);
         vec2 mCoord = vec2(d.z, d.x);
         float ridge = 0.018
@@ -174,12 +236,20 @@ const skyDome = (function () {
           + 0.020 * noise(mCoord * 11.5 + vec2(5.1, -1.4));
         ridge *= (0.32 + 0.68 * eastMask);
         float mtnMask = (1.0 - smoothstep(ridge - 0.008, ridge + 0.012, d.y)) * smoothstep(-0.02, 0.015, d.y);
-        vec3 mtnCol = mix(uFogColor * 0.82, vec3(0.032, 0.058, 0.102), 0.42);
-        col = mix(col, mtnCol, mtnMask * 0.78);
+        vec3 mtnCol = mix(uFogColor * 0.82, mix(vec3(0.032, 0.058, 0.102), vec3(0.17, 0.22, 0.27), uDia), 0.42 + 0.2 * uDia);
+        mtnCol = mix(mtnCol, vec3(0.09, 0.05, 0.11), uTarde * 0.6);
+        col = mix(col, mtnCol, mtnMask * 0.82);
 
         // 6. Acople exacto al color de niebla bajo y en el horizonte (cero corte visible detrás de edificios)
         float horizonBlend = 1.0 - smoothstep(-0.01, 0.085, d.y);
         col = mix(col, uFogColor, horizonBlend);
+
+        // humo de incendios lejanos; de noche se ve el fuego en su base
+        float h1 = humo(d, vec2(-0.906, -0.423), 0.24, 3.1), h2 = humo(d, vec2(0.174, 0.985), 0.17, 11.7),
+              h3 = humo(d, vec2(-0.342, 0.940), 0.31, 27.3);
+        float hm = max(h1, max(h2, h3));
+        col = mix(col, mix(uFogColor * 0.45, vec3(0.07, 0.06, 0.06), 0.5), hm * 0.8);
+        col += vec3(0.60, 0.20, 0.04) * hm * (1.0 - smoothstep(0.0, 0.055, d.y)) * (0.25 + 0.75 * uNoche) * (0.8 + 0.2 * sin(uTime * 3.0));
 
         // 7. Dithering sutil para eliminar bandas de 8 bits en degradados oscuros
         float dither = (hash21(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) / 255.0;
@@ -201,6 +271,12 @@ const skyDome = (function () {
     radius: skyRadius,
     update(dt) {
       mat.uniforms.uTime.value += dt;
+      const E = CICLO.estado, U = mat.uniforms;
+      U.uSol.value.fromArray(E.sol);
+      U.uMoon.value.fromArray(E.luna);
+      U.uDia.value = E.dia;
+      U.uTarde.value = E.tarde;
+      U.uNoche.value = E.noche;
       if (scene.fog && scene.fog.color) {
         mat.uniforms.uFogColor.value.copy(scene.fog.color);
       }

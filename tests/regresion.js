@@ -230,6 +230,25 @@ const PRUEBAS = {
     await p.screenshot({ path: path.join(OUT, 'techos.png') }); await p.close();
     return { ok: !errs.length && !mal.length, mal, r, errores: errs };
   },
+  // día y noche: a cada hora cambian luz, niebla y brillo del cielo sin errores del sombreador; de noche queda como antes
+  async ciclo(b) {
+    const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
+    const r = {};
+    for (const h of [1, 6.5, 13, 19.5]) {
+      await p.evaluate(h => CICLO.ponerHora(h), h); await p.waitForTimeout(700);
+      r[h] = await p.evaluate(() => {
+        // brillo medio de la mitad de arriba de la imagen (el cielo), leído en el mismo cuadro en que se dibuja
+        renderPost(0);
+        const c = document.createElement('canvas'); c.width = 32; c.height = 18; const x = c.getContext('2d');
+        x.drawImage(renderer.domElement, 0, 0, 32, 18); const d = x.getImageData(0, 0, 32, 9).data;
+        let l = 0; for (let i = 0; i < d.length; i += 4) l += (d[i] + d[i + 1] + d[i + 2]) / 765;
+        return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4) };
+      });
+    }
+    await p.close();
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - 0.72) < 0.02 && r[1].niebla === 0.0075 && r[13].niebla < 0.0065 && r[19.5].sol < r[13].sol;
+    return { ok, r, errores: errs };
+  },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
   async direccionRed(b) {
     const { p, errs } = await abrir(b);
