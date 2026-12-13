@@ -62,6 +62,13 @@ function _startAmbient(ctx){
     windSrc.connect(windBp);windBp.connect(windG);windG.connect(AUD_MASTER);
     windSrc.start();
 
+    // viento en los oídos al correr: sube de volumen y de tono con la velocidad (updAudio)
+    const runSrc=ctx.createBufferSource();runSrc.buffer=AUD_NOISE;runSrc.loop=true;
+    const runBp=ctx.createBiquadFilter();runBp.type="bandpass";runBp.frequency.value=400;runBp.Q.value=0.8;
+    const runG=ctx.createGain();runG.gain.value=0.0001;
+    runSrc.connect(runBp);runBp.connect(runG);runG.connect(AUD_MASTER);
+    runSrc.start(0,0.7);
+
     // 3. Zumbido subterráneo del generador y túnel del Refugio PM-01
     const genO1=ctx.createOscillator();genO1.type="sawtooth";genO1.frequency.value=55;
     const genO2=ctx.createOscillator();genO2.type="triangle";genO2.frequency.value=110;
@@ -76,7 +83,7 @@ function _startAmbient(ctx){
     tunSrc.connect(tunBp);tunBp.connect(tunG);tunG.connect(AUD_MASTER);
     tunSrc.start();
 
-    AUD_AMB={rainLp,rainG,windBp,windG,genG,tunG};
+    AUD_AMB={rainLp,rainG,windBp,windG,runBp,runG,genG,tunG};
   }catch(e){}
 }
 
@@ -139,7 +146,8 @@ function sfx(kind,opts){
   const o=opts||{},j=0.9+Math.random()*0.2;
   switch(kind){
     case"step":{
-      const v=Math.max(0.25,Math.min(1,o.v||0.6));
+      const z=clamp((o.sprint||0)*CONFIG.carrera.pisada,0,2),v=Math.max(0.25,Math.min(1,o.v||0.6))*(1+0.35*z);
+      if(z>0.05)tone(64*j*(1-0.12*z),30,0.085,"sine",0.04*z); // en sprint, un golpe más grave debajo
       if(o.metal){
         tone(115*j,54,0.055,"triangle",0.032*v);
         _noiseBurst(0.045,1650*j,"bandpass",2.6,0.018*v,720);
@@ -334,6 +342,9 @@ function updAudio(dt){
     AUD_AMB.rainLp.frequency.setTargetAtTime(rainCut,t,0.18);
     AUD_AMB.windG.gain.setTargetAtTime(windVol,t,0.3);
     AUD_AMB.windBp.frequency.setTargetAtTime(240+110*Math.sin(AUD_T*0.19),t,0.35);
+    const vel=active&&typeof st!=="undefined"&&!st.inmovil?Math.hypot(st.vx,st.vz,st.onGround?0:st.vy*0.6):0,u=clamp((vel-4.5)/7,0,1.4);
+    AUD_AMB.runG.gain.setTargetAtTime(Math.max(0.0001,CONFIG.carrera.viento*Math.pow(u,1.6)*(0.85+0.15*Math.sin(AUD_T*2.3))),t,0.16);
+    AUD_AMB.runBp.frequency.setTargetAtTime(380+620*u+60*Math.sin(AUD_T*1.7),t,0.2);
     AUD_AMB.genG.gain.setTargetAtTime(genVol,t,0.25);
     AUD_AMB.tunG.gain.setTargetAtTime(tunVol,t,0.25);
   }catch(e){}

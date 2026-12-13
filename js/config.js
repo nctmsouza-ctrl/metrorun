@@ -51,7 +51,14 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.12,         // cuánto más se echa adelante el tronco en sprint (rad)
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
-    brazos: [5, 6.8]       // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
+    brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
+    camara1P: 1,           // cuánto se mece la vista con los pasos en primera persona (0: nada)
+    camara3P: 1,           // lo mismo en tercera persona, mucho más suave
+    ladeo: 0.07,           // cuánto se ladea la cámara al girar corriendo en tercera persona
+    fov3P: 9, fov1P: 6,    // grados que se abre la vista a velocidad tope
+    fovImpulso: 2.5,       // grados de más mientras se acelera a fondo
+    viento: 0.05,          // volumen del viento en los oídos a velocidad tope (0: sin viento)
+    pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
   },
 
   /* ---- Jugador y progreso ---- */

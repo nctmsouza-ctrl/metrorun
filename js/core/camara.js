@@ -41,7 +41,8 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
     const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
     if(paso!==s.pasoN&&s.pasoN!==undefined&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
       const vv=clamp(hv/9,0.3,1);
-      if(propio)sfx("step",{v:vv,indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
+      if(propio){CARR.pisa=vv;CARR.lado=paso&1?1:-1;}
+      if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
       puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
       1.1+vv,0.5);
     }
@@ -161,8 +162,25 @@ function inInterior(){
   for(const r of INTR)if(st.x>r.x0&&st.x<r.x1&&st.z>r.z0&&st.z<r.z1&&st.y>=r.y0&&st.y<r.y1&&bajoTecho(st.x,st.y,st.z,r.y1+1.5))return true;
   return false;
 }
+/* Lo que la carrera le hace a la cámara, siempre al compás de los pies (s.phase). pisa: pisada pendiente (la deja animarCuerpo) · cae, gira: resortes de
+   la pisada (m, rad) · w: cuánto se corre · y, x, rz: lo que se suma a la vista este cuadro · fov: grados de más · ladeo: inclinación al girar */
+const CARR={pisa:0,lado:1,w:0,y:0,x:0,rz:0,fov:0,ladeo:0,cae:muelle(17,0.6),gira:muelle(13,0.6)};
+function carreraCamara(dt,hv){
+  const s=st,C=CONFIG.carrera,corre=s.onGround&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.trepa==null,m=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed));
+  CARR.w+=((corre?clamp(hv/9,0,1.15):0)-CARR.w)*(1-Math.exp(-9*dt));
+  const primera=FP||!!AR.mira,k=(primera?C.camara1P:C.camara3P*0.4)*(1-0.8*AR.ap),f=s.phase-PASO0-0.5; // f=0: a mitad del apoyo, lo más abajo
+  if(CARR.pisa){muelleGolpe(CARR.cae,-0.026*CARR.pisa*(0.5+0.5*m));muelleGolpe(CARR.gira,0.0035*CARR.pisa*CARR.lado);CARR.pisa=0;}
+  muelleAnda(CARR.cae,dt);muelleAnda(CARR.gira,dt);
+  CARR.y=(-Math.cos(2*f)*0.024*CARR.w+CARR.cae.x)*k;CARR.x=Math.sin(f)*0.014*CARR.w*k;CARR.rz=(Math.sin(f)*0.0035*CARR.w+CARR.gira.x)*k;
+  const tf=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed*1.09-P.runSpeed))*(FP?C.fov1P:C.fov3P)+(s.sprinting&&hv>P.runSpeed*0.8?clamp(s.acc/7,0,1)*C.fovImpulso:0);
+  CARR.fov=tf;
+  CARR.ladeo+=((corre?clamp(-s.bank,-0.5,0.5)*clamp((hv-4)/4,0,1)*C.ladeo:0)-CARR.ladeo)*(1-Math.exp(-6*dt));
+}
+// temblor: suma de ondas, sin saltos de un cuadro a otro (antes era un azar nuevo en cada cuadro). De -0,5 a 0,5
+let tTiembla=0;
+const tiembla=i=>(Math.sin(tTiembla*41+i*1.9)+0.6*Math.sin(tTiembla*67+i*4.3)+0.4*Math.sin(tTiembla*97+i*2.7))/4;
 function updCamera(dt,inp){
-  const s=st,hv=Math.hypot(s.vx,s.vz);cam.yaw+=inp.cx*2.2*P.sens*dt;cam.pitch=clamp(cam.pitch+inp.cy*1.4*P.sens*dt,PMIN(),PMAX());
+  const s=st,hv=Math.hypot(s.vx,s.vz);carreraCamara(dt,hv);tTiembla+=dt;cam.yaw+=inp.cx*2.2*P.sens*dt;cam.pitch=clamp(cam.pitch+inp.cy*1.4*P.sens*dt,PMIN(),PMAX());
   inInt=inInterior();
   camInt+=((inInt?1:0)-camInt)*Math.min(1,7*dt);
   luzInt+=((inInt?1:0)-luzInt)*Math.min(1,2.4*dt);
@@ -196,17 +214,18 @@ function updCamera(dt,inp){
   const useD=cam.curDist;
   s.shake*=Math.max(0,1-9*dt);const sh=s.shake;
   const camY=Math.max(s.y+0.28,cam.fy+dy*useD+0.2);
-  camera.position.set(cam.fx+dx*useD+(Math.random()-0.5)*sh,camY+(Math.random()-0.5)*sh,
-  cam.fz+dz*useD+(Math.random()-0.5)*sh);
-  if(FP||AR.mira){const bob=s.onGround?Math.sin(performance.now()*0.0125)*Math.min(hv,10)*0.0045:0;
+  camera.position.set(cam.fx+dx*useD+tiembla(0)*sh,camY+tiembla(1)*sh,
+  cam.fz+dz*useD+tiembla(2)*sh);
+  if(FP||AR.mira){
     if(s.onGround&&!fpG&&fpVy<-4)fpDip=Math.min(0.28,-fpVy*0.014);fpG=s.onGround;fpVy=s.vy;fpDip*=Math.exp(-9*dt);
     fpEye+=((s.sliding?0.82:1.48)-fpEye)*Math.min(1,14*dt);
-    camera.position.set(IP.x,IP.y+fpEye+bob-fpDip+(Math.random()-0.5)*sh,IP.z);
-    camera.lookAt(IP.x-dx,camera.position.y-dy,IP.z-dz);
+    const ox=Math.cos(cam.yaw)*CARR.x,oz=-Math.sin(cam.yaw)*CARR.x;
+    camera.position.set(IP.x+ox,IP.y+fpEye+CARR.y-fpDip+tiembla(1)*sh,IP.z+oz);
+    camera.lookAt(IP.x+ox-dx,camera.position.y-dy,IP.z+oz-dz);
     {
       const fl=Math.hypot(dx,dz)||1,fx=-dx/fl,fz=-dz/fl,str=(s.vx*(-fz)+s.vz*fx)/P.sprintSpeed;
       fpRoll+=(clamp(str,-1,1)*0.035-fpRoll)*Math.min(1,8*dt);
-      camera.rotateZ(-fpRoll);
+      camera.rotateZ(-fpRoll+CARR.rz);
     }
     }
   else{
@@ -214,11 +233,12 @@ function updCamera(dt,inp){
     let h=0.55*AR.ap;const rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw),c=camera.position;
     while(h>0.05&&pointInBox(c.x+rx*h,c.y,c.z+rz*h,0.12))h-=0.1;
     h=Math.max(0,h);
-    c.x+=rx*h;c.z+=rz*h;
-    camera.lookAt(cam.fx+rx*h,cam.fy+0.3,cam.fz+rz*h);
+    c.x+=rx*h;c.z+=rz*h;c.y+=CARR.y;
+    camera.lookAt(cam.fx+rx*h,cam.fy+0.3+CARR.y,cam.fz+rz*h);
+    camera.rotateZ((CARR.rz-CARR.ladeo)*(1-AR.ap));
   }
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
-  const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
+  const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(CARR.fov+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
   retroCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira,RW,RH);
 }

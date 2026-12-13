@@ -116,7 +116,9 @@ function retroAnda(dt){
 function retroVaiven(dt){
   for(const m of RT_MUELLES)muelleAnda(m,dt);
   const hv=Math.hypot(st.vx,st.vz),B=RCFG.vaiven,k=v=>1-Math.exp(-v*dt);
-  RT.fase+=dt*(1.35+1.1*RT.fatiga);RT.rodar+=dt*(st.onGround?(2.2+hv*0.95):1.2);
+  RT.fase+=dt*(1.35+1.1*RT.fatiga);
+  if(st.onGround&&hv>2.6&&st.omS){const d=_rAng(st.phase-PASO0-0.5-RT.rodar);RT.rodar+=dt*st.omS+d*k(5);} // corriendo, el arma va al compás de los pies
+  else RT.rodar+=dt*(st.onGround?(2.2+hv*0.95):1.2);
   RT.fatiga=clamp(RT.fatiga+(st.sprinting?dt/B.cansa:-dt/B.descansa),0,1);
   // corriendo fuerte el arma baja y se cruza; al disparar, apuntar o recargar vuelve al frente de inmediato
   const a=armaInfo(),baja=hv>P.runSpeed*0.95&&st.sprinting&&a.ranura!=="cuerpo"&&!a.lanza&&!AR.rec&&AR.ap<0.05&&RT.desde>0.6&&!AR.apretado&&st.aimT<=0?1:0;
