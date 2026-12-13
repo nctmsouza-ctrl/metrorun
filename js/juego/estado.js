@@ -15,7 +15,17 @@ try{
   }
 }catch(e){}
 prog.prof=prog.voc==="veterinario"?"vet":null;
-function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(prog));}catch(e){}}
+// progAparte: el nivel guardado jugando solo, mientras se arma una partida nueva o se juega en red (no se pisa)
+let progAparte=null;
+function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte?{...progAparte,voc:prog.voc,prof:prog.prof}:prog));}catch(e){}}
+// toda partida nueva parte en nivel 1; progVolver: se arrepintió y volvió al menú
+function progNuevo(){if(!progAparte)progAparte={...prog};Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});st.hp=hpMax();st.en=enMax();}
+function progVolver(){if(!progAparte)return;const {lvl,xp,kills,traje}=progAparte;Object.assign(prog,{lvl,xp,kills,traje});progAparte=null;st.hp=hpMax();st.en=enMax();}
+// partida nueva jugando solo: reemplaza a la guardada, que queda copiada en cv_prog_antes y cv_gs_antes
+function partidaNueva(){
+  try{const g=localStorage.getItem(GS.key);if(g){localStorage.setItem("cv_gs_antes",g);localStorage.setItem("cv_prog_antes",JSON.stringify(progAparte||prog));}}catch(e){}
+  progAparte=null;GS.clear();saveProg();
+}
 const GS={version:1,key:"cv_gs_v1",
   save(d){if(PROBADOR.on)return false;try{localStorage.setItem(this.key,JSON.stringify(Object.assign({v:this.version},d)));return true;}catch(e){return false;}},
   load(){try{const d=JSON.parse(localStorage.getItem(this.key)||"null");return d&&d.v===this.version?d:null;}catch(e){return null;}},
