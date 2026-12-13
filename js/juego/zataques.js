@@ -48,7 +48,7 @@ const ZA = (function () {
   const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
   const blocked = (x, z) => !!pointInBox(x, 0.6, z, 0);
   // x, z: de dónde viene el golpe (y: alto de ese piso); si hay un muro de por medio no llega
-  function hit(n, j, x, z, y = 0) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0 || x !== undefined && tapado(x, y + 1.4, z, st)) return false; hurt(n, j); return true; }
+  function hit(n, j, x, z, y = 0) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0 || x !== undefined && golpeTapado(x, y + 1.4, z, st)) return false; hurt(n, j); return true; }
   const SEEN = {}; // consejo la primera vez que aparece cada ataque
   function hint(k, msg, col) { if (SEEN[k]) return; SEEN[k] = 1; toast(msg, col || "#ffd27a"); }
   function add(a) { a.t = 0; L.push(a); return a; }

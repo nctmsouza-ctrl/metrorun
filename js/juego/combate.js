@@ -39,7 +39,7 @@ function updateNoises(dt){
 }
 // ¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)
 // ¿hay un muro entre (x,y,z) y el jugador? A la altura del pecho: por encima de una barricada sí se alcanza. Una puerta abierta no tapa
-function tapado(x,y,z,st){
+function golpeTapado(x,y,z,st){
   const ty=st.y+(st.sigilo?0.9:1.4),dx=st.x-x,dy=ty-y,dz=st.z-z,L=Math.hypot(dx,dy,dz);
   if(L<0.05)return false;
   return rayHit(qBoxes(Math.min(x,st.x)-.1,Math.max(x,st.x)+.1,Math.min(z,st.z)-.1,Math.max(z,st.z)+.1),x,y,z,dx/L,dy/L,dz/L,0,L)<L-0.01;
@@ -309,7 +309,7 @@ function bloaterBurst(e,col,rad,dmg){
   puff(e.x,e.y+0.9,e.z,28,col,6.5,4.5);
   sfx("boom");
   if(typeof ZA!=="undefined")ZA.charco(e.x,e.z,rad,col,6.5);
-  for(const j of players){const st=j.st;if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0&&!tapado(e.x,pechoDe(e),e.z,st))hurt(dmg,j);}
+  for(const j of players){const st=j.st;if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0&&!golpeTapado(e.x,pechoDe(e),e.z,st))hurt(dmg,j);}
 }
 const xpEnemigo=(e,pg)=>Math.max(2,Math.round((CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1)*(e.xpMul||1)*clamp(1+0.12*(e.lvl-pg.lvl),0.3,1.7)));
 function killEnemy(e,j=players[0]){
@@ -484,7 +484,7 @@ function updEnemy(e,dt){
           if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+simRR(0,1.4);
         }
       }
-      if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0&&tapado(e.x,pechoDe(e),e.z,st))e.cool=0.2; // hay un muro: no alcanza
+      if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0&&golpeTapado(e.x,pechoDe(e),e.z,st))e.cool=0.2; // hay un muro: no alcanza
       else if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
         const mdmg=(CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl*(e.isBoss?1.45:1);
         zAttack(e);
