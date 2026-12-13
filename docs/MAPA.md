@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 38 KB, 491 líneas
+## js/config.js — 39 KB, 508 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -139,6 +139,10 @@ _se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo 
 _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo a la calle_
 `ESQ:7` `esqB:12` `esqC:14` `esqTubo:15` `estanqueConstruir:17` `MURO:19`
 
+## js/mundo/feria.js — 6 KB, 76 líneas
+_toldo: la lona es la pasarela (2,8 m), sobre cuatro fierros y un mesón con cajones_
+`FERIA:6` `buildFeria:7` `TOLDO:9` `FRUTA:13` `puesto:14`
+
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
 `onMR:13` `onDG:20` `xD:28` `YEL:33` `paintRoads:34` `roadRubble:70` `roadLamps:78` `ZRECT:95` `ZCIRC:98` `zoneHit:99` `placeCell:106` `cellSplit:111` `gridFill:125`
@@ -171,9 +175,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 122 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 123 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:115`
+`ZCAMPS:27` `RAIN:116`
 
 ## js/mundo/metro-base.js — 29 KB, 596 líneas
 _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
@@ -294,6 +298,10 @@ _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 _fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
 `EQ_:7` `nuevoEstanque:9` `estanqueBalsas:19` `estanqueAguaEn:25` `estanqueNada:35` `estanqueUsar:47` `estanqueHorda:76` `estanquePaso:90`
 
+## js/juego/posta.js — 2 KB, 37 líneas
+_devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
+`POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
+
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
@@ -337,6 +345,10 @@ _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente 
 ## js/juego/estanque-vista.js — 17 KB, 217 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `EV_P:14` `evOlas:18` `evFundir:26` `evMalla:40` `GEO:51` `evUsar:108` `evBitacora:116` `evPremio:122` `estanqueEmpezar:142` `evContar:151` `evPanel:173` `updEstanque:185`
+
+## js/juego/posta-vista.js — 4 KB, 63 líneas
+_un cuadro (lo llama el bucle)_
+`POSTA:5` `postaCaja:6` `postaIniciar:13` `postaPremio:27` `postaContar:36` `updPosta:45`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

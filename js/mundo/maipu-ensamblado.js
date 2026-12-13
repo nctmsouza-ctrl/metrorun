@@ -83,6 +83,7 @@ for(const [q,x,z,cfg] of ZCAMPS){
 }
 
 
+buildFeria();
 torreRegistrar();
 vecinosUsar();
 estanqueConstruir();
