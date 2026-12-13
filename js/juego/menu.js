@@ -54,7 +54,7 @@
     $("eligeTitulo").textContent=TITULO[m];$("eligeEntrar").textContent=BOTON[m];
     $("redDatos").hidden=m!=="unirse";
     menu.hidden=true;form.hidden=false;redMensaje("");
-    mostrar(prog.voc);vistaPrevia.modo("elige");
+    progNuevo();mostrar(prog.voc);vistaPrevia.modo("elige");
     if(m==="unirse"&&!ip.value)ip.focus();else lista.querySelector("input:checked").focus();
   }
   $("irSolo").addEventListener("click",()=>abrir("solo"));
@@ -63,11 +63,11 @@
   $("continueBtn").addEventListener("click",()=>startGame(true));
   $("eligeVolver").addEventListener("click",()=>{
     if(red.ws){red.ws.onclose=null;red.ws.close();red.ws=null;}
-    form.hidden=true;menu.hidden=false;vistaPrevia.cerrar();
+    progVolver();trajePone(CUERPO,trajeMio());form.hidden=true;menu.hidden=false;vistaPrevia.cerrar();
   });
   form.addEventListener("submit",e=>{
     e.preventDefault();
-    if(modo==="solo"){startGame(false);return;}
+    if(modo==="solo"){partidaNueva();startGame(false);return;}
     // si pegó el enlace de invitación completo, el código viene adentro
     const enlace=ip.value.match(/[?&]unirse=(\w{4})/i);
     if(modo==="unirse"&&enlace)cod.value=enlace[1].toUpperCase();
