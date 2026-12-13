@@ -487,7 +487,7 @@ function pieReposo(dt,hv,s,K,FP){
   hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
   let y=hips.position.y;
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
-    _rP[i].set(g*(3.5*V+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,suelta?-0.07:0.03);
+    _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,suelta?-0.07:0.03);
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});

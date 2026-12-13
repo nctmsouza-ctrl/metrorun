@@ -27,7 +27,7 @@ function elegirVocacion(id){
   prog.voc=id;
   prog.prof=id==="veterinario"?"vet":null;
   saveProg();
-  vestirCuerpo(CUERPO,id);
+  vestirCuerpo(CUERPO,id);trajePone(CUERPO,trajeMio());
   if(!started&&typeof backpack!=="undefined")backpack.begin(); // sus armas (al continuar una partida, la mochila guardada las reemplaza)
   $("pwrap").dataset.role=ROL_RETRATO[id];
 }

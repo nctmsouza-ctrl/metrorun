@@ -14,7 +14,7 @@ function cliente(origin) {
   c.abierto = new Promise((r, x) => { ws.on('open', r); ws.on('error', x); });
   c.di = m => ws.send(JSON.stringify(m));
   c.espera = async t => { for (let i = 0; i < 1000; i++) { const k = c.msgs.findIndex(m => t.includes(m.t)); if (k >= 0) return c.msgs.splice(k, 1)[0]; await wait(10); } throw new Error('sin respuesta: ' + t); };
-  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 5, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
+  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 6, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
   // aprieta W durante "n" pasos, a "porEnvio" comandos por mensaje
   c.camina = async (n, porEnvio = 1, extra = {}) => { const t0 = performance.now(); let k = 0;
     while (k < n) { while (k < n && performance.now() - t0 >= k * 1000 / 60 / (extra.prisa || 1)) { const l = []; for (let i = 0; i < porEnvio; i++, k++) l.push([++c.seq, 0, 1, 0, 0, 0]); c.di({ t: 'c', c: l }); } await wait(4); } };
@@ -37,6 +37,11 @@ let huella;
 
     await wait(100); const l = b.msgs.filter(m => m.t === 'lista').pop();
     prueba('vocaciones', JSON.stringify(l.jugadores.map(j => j.vocacion)) === '["atleta","medica"]', l.jugadores);
+
+    // trajes: cada uno ve el del otro, y nadie lleva uno que su nivel no le da
+    { const c = cliente(), dc = await c.entra({ t: 'unirse', codigo: da.codigo, lvl: 35, traje: 4 }), ve = () => b.msgs.filter(m => m.t === 'lista').pop().jugadores.find(j => j.id === dc.id).traje; await wait(100); const v = [ve()];
+      for (const w of [1, 9, 'x', 0]) { c.di({ t: 'c', c: [], w }); await wait(60); v.push(ve()); } c.ws.close(); await wait(100);
+      prueba('trajes', v.join() === '2,1,2,2,0', v); }
 
     // los dos quedan separados, el servidor mueve a "a" y "b" lo ve
     const z0 = a.e.y[2], sep = Math.hypot(a.e.y[0] - b.e.y[0], a.e.y[2] - b.e.y[2]);

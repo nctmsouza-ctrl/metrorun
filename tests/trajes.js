@@ -1,0 +1,90 @@
+// Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
+// Uso: node tests/trajes.js [carga agarre cuelga primera nivel probador]
+const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
+const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/');
+const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
+async function abrir(b, q = '', guardado) {
+  const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/error|warning/.test(m.type()) && /traje|modelo|Shader|WebGLProgram/i.test(m.text())) errs.push(m.text().slice(0, 600)); });
+  if (guardado) await p.addInitScript(g => { for (const k in g) localStorage.setItem(k, g[k]); }, guardado);
+  await p.goto(URL + q); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); return { p, errs };
+}
+const PRUEBAS = {
+  // los 24 cargan, se ponen y se sacan sin dejar nada colgado; y lo que pesan
+  async carga(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
+      const d = { puestos: 0, malos: [], tri: {}, huesosMax: 0 };
+      for (const v of V) { const K = iniciarPose(crearCuerpo(v)), hijos = () => { let n = 0; K.player.traverse(() => n++); return n; }, n0 = hijos();
+        for (let n = 1; n <= 4; n++) { await trajePone(K, n); const [c, t] = K.piel; d.tri[v] = (d.tri[v] || []).concat(t ? t.geometry.userData.lods ? t.geometry.index.count / 3 : t.geometry.index.count / 3 : 0); d.huesosMax = Math.max(d.huesosMax, t ? t.skeleton.bones.length : 0);
+          if (K.traje === n && K.piel.length === 2 && c.material && [].concat(c.material)[0].map && t.material.map && t.material.normalMap && t.material.roughnessMap && c.geometry.attributes.position.array.every(Number.isFinite)) d.puestos++; else d.malos.push(v + n); }
+        await trajePone(K, 0); if (hijos() !== n0 || K.piel.length !== 1) d.malos.push(v + ' sucio'); }
+      return d;
+    }, VOC); await p.close();
+    const dir = path.join(RAIZ, 'modelos', 'trajes'), L = fs.readdirSync(dir).filter(f => f.endsWith('.js')), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb));
+    return { ok: !errs.length && r.puestos === 24 && !r.malos.length && L.length === 42 && peor < 3072, ...r, archivos: L.length, totalMB: +(L.reduce((a, f) => a + kb(f), 0) / 1024).toFixed(1), peorKB: peor, errores: errs };
+  },
+  // el agarre de las armas con cada traje: mismas exigencias que manoEnElArma (tests/regresion.js), con las armas propias, la pistola y el tubo
+  async agarre(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
+      const d = { casos: 0, dentro: 0, cualDentro: '', palma: 0, cualPalma: '', muneca: 0, cualMuneca: '' }, e = new THREE.Scene();
+      for (const v of V) for (let n = 1; n <= 4; n++) for (const id of [...armasDe(v), 'pistol', 'tubo']) for (const modo of ['reposo', 'camina', 'apunta', 'corre']) {
+        const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), A = ARMAS3D.agarre(id), vel = modo === 'camina' ? 3 : modo === 'corre' ? 10 : 0, cual = [v, n, id, modo].join(' ');
+        await trajePone(K, n); vestirArma(K, id); e.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, vz: -vel, phv: vel, sprinting: modo === 'corre' });
+        for (let k = 0; k < 100; k++) { if (modo === 'apunta') s.aimT = 1; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: vel ? 1 : 0 }, { x: 0, y: 0, z: 0 }, false); }
+        const m = agarreMide(K); e.remove(K.player); d.casos++;
+        if (m.dentro > d.dentro) { d.dentro = m.dentro; d.cualDentro = cual; }
+        if (modo !== 'corre') { const q = (m.dI - (A.atras || 0)) * 100, mu = Math.max(m.munR, m.munL); if (q > d.palma) { d.palma = +q.toFixed(2); d.cualPalma = cual; } if (mu > d.muneca) { d.muneca = +mu.toFixed(2); d.cualMuneca = cual; } }
+      } return d;
+    }, VOC); await p.close();
+    return { ok: !errs.length && r.casos > 300 && r.dentro === 0 && r.palma < 3 && r.muneca < 1.5, ...r, errores: errs };
+  },
+  // lo que cuelga: corriendo, girando, saltando y deslizándose nunca se suelta, ni se estira, ni se dispara; y quieto se calma
+  async cuelga(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async V => {
+      const d = { cadenas: 0, peorLargo: 0, peorQuieto: 0, cual: '', mueve: 0 }, v3 = new THREE.Vector3(), viento = CONFIG.trajes.viento;
+      for (const v of V) for (let n = 1; n <= 4; n++) { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(); await trajePone(K, n); if (!K.cuelga) continue; scene.add(K.player); K.player.position.copy(camera.position); const b0 = [camera.position.x, camera.position.z];
+        Object.assign(s, { onGround: true, x: b0[0], y: 0, z: b0[1], face: 0, pface: 0 }); let antes = null;
+        CONFIG.trajes.viento = viento;
+        for (let k = 0; k < 640; k++) { const corre = k < 200; s.face = corre ? Math.sin(k / 25) * 2 : s.face; s.vx = corre ? -Math.sin(s.face) * 10 : 0; s.vz = corre ? -Math.cos(s.face) * 10 : 0; s.x += s.vx / 60; s.z += s.vz / 60; s.onGround = !(k > 80 && k < 130); s.y = s.onGround ? 0 : Math.sin((k - 80) / 50 * Math.PI) * 1.9; s.sliding = k > 150 && k < 190; if (k === 200) CONFIG.trajes.viento = 0;
+          animarCuerpo(s, K, 1 / 60, { ix: 0, iz: corre ? 1 : 0 }, s, false);
+          for (const c of K.cuelga.L) for (let i = 1; i < c.n; i++) { const P = c.P, j = i * 3, l = Math.hypot(P[j] - P[j - 3], P[j + 1] - P[j - 2], P[j + 2] - P[j - 1]), e = Math.abs(l - c.d[i - 1].length()) / c.d[i - 1].length(); if (!(e <= d.peorLargo)) { d.peorLargo = +e.toFixed(3); d.cual = v + n + ' ' + c.q.h[0] + ' ' + k; }
+            if (k > 60 && k < 200) { const R = c.R; d.mueve = Math.max(d.mueve, Math.hypot(P[j] - R[j], P[j + 1] - R[j + 1], P[j + 2] - R[j + 2])); } }
+          if (k === 620) antes = K.cuelga.L.map(c => c.P.slice()); }
+        K.cuelga.L.forEach((c, i) => { d.cadenas++; for (let j = 0; j < c.P.length; j++) { const q = Math.abs(c.P[j] - antes[i][j]); if (!(q <= d.peorQuieto)) { d.peorQuieto = +q.toFixed(4); d.cualQuieto = v + n + ' ' + c.q.h[0]; } } });
+        scene.remove(K.player); }
+      CONFIG.trajes.viento = viento; d.mueve = +d.mueve.toFixed(2); return d;
+    }, VOC); await p.close();
+    return { ok: !errs.length && r.cadenas > 20 && r.peorLargo < 0.35 && r.peorQuieto < 0.02 && r.mueve > 0.05, ...r, errores: errs };
+  },
+  // primera persona: los brazos llevan la manga y el antebrazo del traje, y nada más
+  async primera(b) {
+    const { p, errs } = await abrir(b); await p.evaluate(() => probadorEntrar('ingeniero', 4));
+    const r = await p.evaluate(async V => { const d = { bien: 0, malos: [] }; setFP(true); started = true; paused = false;
+      for (const v of V) for (const n of [0, 2, 4]) { await probadorPone(v, n); for (let i = 0; i < 40; i++) updCamera(1 / 60, { cx: 0, cy: 0 });
+        const K = fpBrazos.K, g = fpArma.g, q = K && K.piel[1]; if (K && K.player.visible && (K.traje || 0) === n && (!n || q.geometry.index.count < 9000) && K.ikErr < 0.02 && K.sueltos.every(x => !x.visible)) d.bien++; else d.malos.push([v + n, K && K.traje, q && q.geometry.index.count, K && K.ikErr, K && K.player.visible].join(' ')); }
+      return d; }, VOC); await p.waitForTimeout(300); await p.close();
+    return { ok: !errs.length && r.bien === 18, ...r, errores: errs };
+  },
+  // al llegar al nivel se pone el traje; se guarda el elegido; no se puede llevar uno que no se ha ganado
+  async nivel(b) {
+    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 9, xp: 0, kills: 0, voc: 'medica' }) });
+    const r = await p.evaluate(async () => { const d = { tope: CONFIG.jugador.nivelMax, antes: CUERPO.trajeQ }; d.tabla = [1, 9, 10, 29, 30, 49, 50, 79, 80].map(trajeDeNivel).join('');
+      addXP(need(9)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 0; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; addXP(20 * 2000); d.nuevo = [prog.lvl >= 30, prog.traje, trajeMio()].join(); return d; });
+    await p.close(); return { ok: !errs.length && r.tope === 80 && r.tabla === '001122334' && r.antes === 0 && r.sube === 1 && r.puesto === 1 && r.trampa === 1 && r.elige === 0 && r.guarda === 0 && r.nuevo.startsWith('true,,'), ...r, errores: errs };
+  },
+  // el probador: se entra con el botón, se cambia con N y B, sin enemigos, y no toca lo guardado
+  async probador(b) {
+    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 5, xp: 3, kills: 0, voc: 'medica' }) }), lee = () => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort())), antes = await lee();
+    await p.click('#irProbador'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); const t1 = await p.textContent('#probTraje');
+    await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'veterinario' && CUERPO.traje === 4 && dog.visible, null, { timeout: 30000 }); await p.keyboard.press('KeyB'); await p.waitForFunction(() => CUERPO.traje === 0, null, { timeout: 30000 });
+    await p.keyboard.press('Shift+KeyB'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'grafitera' && !dog.visible, null, { timeout: 30000 });
+    const z = await p.evaluate(() => st.z); await p.keyboard.down('KeyW'); await p.waitForFunction(z => Math.abs(st.z - z) > 1, z, { timeout: 20000 }); await p.keyboard.up('KeyW');
+    const r = await p.evaluate(() => ({ enemigos: enemies.length, lvl: prog.lvl, aire: ciclo.on })), igual = antes === await lee(); await p.close();
+    return { ok: !errs.length && t1 === 'Cirujana de campo · nivel 80' && !r.enemigos && r.lvl === 5 && !r.aire && igual, t1, ...r, igual, errores: errs };
+  }
+};
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }); let fallas = 0;
+  for (const n of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PRUEBAS)) { let r; try { r = await PRUEBAS[n](b); } catch (e) { r = { ok: false, error: e.message.slice(0, 900) }; } if (!r.ok) fallas++; const { ok, ...d } = r; console.log(`${ok ? '✔' : '✗'} trajes.${n} ${JSON.stringify(d)}`); }
+  await b.close(); process.exit(fallas ? 1 : 0);
+})();

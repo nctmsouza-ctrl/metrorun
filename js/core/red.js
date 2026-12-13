@@ -29,7 +29,7 @@ function redConectar(modo,direccion,codigo,vocacion){
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,codigo,huella:redHuella()}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella()}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}

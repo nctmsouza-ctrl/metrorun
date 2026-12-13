@@ -178,6 +178,7 @@ popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
 // suma XP a un progreso; true si subió de nivel
 function sumarXP(pg,n){pg.xp+=n;let up=false;while(pg.xp>=need(pg.lvl)){pg.xp-=need(pg.lvl);pg.lvl++;up=true;}return up;}
 function addXP(n){
+  const antes=trajeDeNivel(prog.lvl);
   if(sumarXP(prog,n)){st.hp=hpMax();
   st.en=enMax();
   toast("¡NIVEL "+prog.lvl+"!");
@@ -185,7 +186,8 @@ function addXP(n){
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
     if(prog.lvl===2)setTimeout(()=>toast("NUEVA HABILIDAD: PULSO (2)"),2300);
     if(prog.lvl===3)setTimeout(()=>toast("NUEVA HABILIDAD: PERRO (3)"),2300);
-    if(prog.lvl===SK[3].lvl&&prog.prof==="vet")setTimeout(()=>toast("NUEVA HABILIDAD: VÍNCULO (4)"),2300);}
+    if(prog.lvl===SK[3].lvl&&prog.prof==="vet")setTimeout(()=>toast("NUEVA HABILIDAD: VÍNCULO (4)"),2300);
+    if(trajeDeNivel(prog.lvl)>antes){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeMio()).toUpperCase()),2300);}}
   saveProg();}
 /* ---- enemigos: zombis Vóxel HD y abominaciones en campamentos MMORPG ---- */
 const CC_=CONFIG.campamentos||{};
@@ -684,6 +686,7 @@ function repartirHorda(rOn){
   }
 }
 function updCamps(dt){
+  if(PROBADOR.on)return;
   const rOn=DG_.radioActivar||CC_.radioActivar||118,rOff=DG_.radioDormir||CC_.radioDormir||175;
   updateCampGroups(dt);
   THREAT.pulse-=dt;

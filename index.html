@@ -64,6 +64,7 @@
         <button type="button" id="irSolo"><b>Jugar solo</b><small>Sin internet</small></button>
         <button type="button" id="redCrear"><b>Crear partida</b><small>Invita hasta a 5 amigos</small></button>
         <button type="button" id="redUnirse"><b>Unirse</b><small>Con la dirección que te pasó un amigo</small></button>
+        <button type="button" id="irProbador"><b>Probador</b><small>Mira y mueve los trajes de cada nivel</small></button>
       </nav>
       <p class="sub">WASD o mando Xbox para moverte · E interactuar · I mochila · M mapa · T ajustes</p>
     </div>
@@ -74,6 +75,7 @@
         <h3 id="eligeNombre"></h3>
         <fieldset id="eligeRamas" aria-label="Rama" hidden></fieldset>
         <p id="eligeDesc"></p>
+        <fieldset id="eligeTraje" aria-label="Traje" hidden></fieldset>
         <p id="eligeHab" class="sub"></p>
         <div id="redDatos" hidden>
           <label>Dirección de tu amigo <input id="redIp" type="text" placeholder="25.10.20.30" autocomplete="off" spellcheck="false" maxlength="120"></label>
@@ -92,6 +94,11 @@
       <p class="sub">No cierres la ventana de npm: ahí corre la partida. Para invitar por internet sin Hamachi, ábrela con npm run tunel. Puedes volver aquí desde Ajustes (T).</p>
       <button type="button" id="invitaCerrar">A jugar</button>
     </section>
+  </div>
+  <div id="probador" class="t" hidden>
+    <span><button type="button" id="probVocA" aria-label="Personaje anterior">‹</button><b id="probVoc"></b><button type="button" id="probVocS" aria-label="Personaje siguiente">›</button><i>N</i></span>
+    <span><button type="button" id="probTrajeA" aria-label="Traje anterior">‹</button><b id="probTraje"></b><button type="button" id="probTrajeS" aria-label="Traje siguiente">›</button><i>B</i></span>
+    <button type="button" id="probSalir">Salir</button>
   </div>
   <div id="redInfo" class="t"></div>
   <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
@@ -162,6 +169,8 @@
 <script src="js/juego/personajes-armas2.js"></script>
 <script src="js/juego/personajes-agarre.js"></script>
 <script src="js/juego/personajes-carga.js"></script>
+<script src="js/juego/trajes.js"></script>
+<script src="js/juego/trajes-fisica.js"></script>
 <script src="js/juego/personajes.js"></script>
 <script src="js/juego/personajes-anim.js"></script>
 <script src="js/juego/zombis.js"></script>
@@ -204,5 +213,6 @@
 <script src="js/juego/inicio-escena.js"></script>
 <script src="js/juego/menu.js"></script>
 <script src="js/core/bucle.js"></script>
+<script src="js/juego/probador.js"></script>
 </body>
 </html>

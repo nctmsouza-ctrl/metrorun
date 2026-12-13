@@ -215,7 +215,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
     Q.eu.set((K.alza||0)+(K.patada||0)*0.12,0,(P.ap&&P.ap.rz)||0,"YXZ");Q.g.setFromEuler(Q.eu);
     W.qa.copy(Q.c).conjugate().multiply(Q.g); // apuntando: giro exacto respecto del cuerpo, llevado al marco del pecho
     const ap=P.ap;
-    if(ap==="culata"){const b=AGARRE.bolsillo,c=A.cul||[0.01,0.3];W.v.set(0,-c[0],-c[1]).applyQuaternion(W.qa);W.v.x+=8.2*V+b[0];W.v.y+=8.5*V+b[1];W.v.z+=b[2];}
+    if(ap==="culata"){const b=AGARRE.bolsillo,c=A.cul||[0.01,0.3];W.v.set(0,-c[0],-c[1]).applyQuaternion(W.qa);W.v.x+=(AR.sh0?AR.sh0.x:8.2*V)+b[0];W.v.y+=8.5*V+b[1];W.v.z+=b[2];}
     else W.v.set(ap.off[0],ap.off[1],ap.off[2]).applyQuaternion(W.qa).add(Q.v.set(ap.piv[0],ap.piv[1],ap.piv[2]));
     Q.v.set(0,0,0.02*(K.patada||0)).applyQuaternion(W.qa);W.v.add(Q.v);
     if(P0){W.q.slerp(W.qa,w);W.G.lerp(W.v,w);}else{W.q.copy(W.qa);W.G.copy(W.v);}
@@ -234,10 +234,10 @@ function poseArmaIK(s,hv,dt,K,I,k){
 
 /* ---- primera persona: los brazos del personaje (misma malla, misma textura) colgados de la cámara, con las manos puestas en el arma de la vista ---- */
 const _FPG={};
-function _brazosGeo(voc,g){ // solo los triángulos de mangas y manos
+function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo: de esos huesos, para las piezas de los trajes)
   if(_FPG[voc])return _FPG[voc];
   const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ix=g.index.array,n=g.attributes.position.count,es=new Uint8Array(n);
-  const br=new Set(["shL","elL","wrL","shR","elR","wrR","dL1","dL2","dR1","dR2","dRi"].map(h=>H.indexOf(h)).filter(i=>i>=0));
+  const br=new Set((solo||["shL","elL","wrL","shR","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
   const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);
@@ -248,12 +248,12 @@ function _brazosGeo(voc,g){ // solo los triángulos de mangas y manos
 const fpBrazos={K:null,voc:""};
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
 function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
-  const F=fpBrazos;
-  if(F.voc!==voc){
+  const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr);
+  if(F.voc!==clave){
     if(F.K)camera.remove(F.K.player);
-    F.voc=voc;F.K=null;
-    const K=crearCuerpo(voc),m=K.piel[0];
-    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(voc,m.geometry);if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.visible=false;K.torso=null;
+    F.voc=clave;F.K=null;
+    const K=crearCuerpo(voc);_trajeViste(K,tr);const [m,pz]=K.piel;
+    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(tr){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.visible=false;K.torso=null;
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}
   }
@@ -294,7 +294,7 @@ function agarreMide(K){
     e.transformDirection(K.armaG.matrixWorld);q.set(0,0,-1).transformDirection(K.armL.wr.matrixWorld);r.ejeI=Math.acos(clamp(e.dot(q),-1,1));
   }
   if(m&&m.isSkinnedMesh&&K.torso){
-    const g=PGLB.geo[K.voc],L=_AGV[K.voc]||(_AGV[K.voc]=(()=>{const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,o=[],es=new Set(["elL","wrL","elR","wrR"].map(h=>H.indexOf(h)));
+    const g=m.geometry,L=_AGV[K.clave]||(_AGV[K.clave]=(()=>{const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,o=[],es=new Set(["elL","wrL","elR","wrR"].map(h=>H.indexOf(h)));
       for(let i=0;i<g.attributes.position.count;i++){let w=0,t=1e-9;for(let k=0;k<4;k++){const x=sw.array[i*4+k];t+=x;if(es.has(si.array[i*4+k]))w+=x;}if(w/t>0.8)o.push(i);}return o;})());
     const inv=new THREE.Matrix4().copy(K.chest.matrixWorld).invert();m.skeleton.update();
     for(const i of L){m.boneTransform(i,p.fromBufferAttribute(g.attributes.position,i));p.applyMatrix4(m.matrixWorld).applyMatrix4(inv);

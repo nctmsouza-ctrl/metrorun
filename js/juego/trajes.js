@@ -1,0 +1,108 @@
+/* Metrorunners · js/juego/trajes.js — los trajes por nivel (CONFIG.trajes): el mismo personaje, más robusto, con otro color y piezas encima.
+   Un traje son dos archivos que se piden solo cuando alguien lo lleva puesto (modelos/trajes/, los hace tools/empaquetar-trajes.js):
+   - t_<vocación>_<nivel>: piezas (malla con huesos y texturas propias) y, en extras, cuánto se ensancha el cuerpo y qué cosas cuelgan.
+   - c_<vocación>_<12|3|4>: imagen de color del cuerpo. Malla, relieve y material del cuerpo son los del modelo base: no se repiten.
+   Mientras cargan, el personaje sigue con lo que llevaba. Lo que cuelga se mueve en trajes-fisica.js.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const TRAJE={pedido:{},geo:{},piezas:{},hueco:{value:0},radio:{value:0},medio:{value:new THREE.Vector2()}};
+// traje que corresponde a un nivel del personaje: 0 (el de siempre) a 4
+const trajeDeNivel=lvl=>CONFIG.trajes.niveles.filter(n=>lvl>=n).length;
+// el que lleva el jugador de este PC: el que eligió, si ya lo ganó; si no ha elegido, el último ganado
+const trajeMio=()=>{const t=trajeDeNivel(prog.lvl);return Number.isInteger(prog.traje)?Math.min(prog.traje,t):t;};
+const trajeNombre=(voc,n)=>CONFIG.trajes.nombres[voc][n];
+const trajeClave=(voc,n)=>n?voc+"@"+n:voc;
+
+/* ---- carga a pedido ---- */
+function _trajeArchivo(n){ // como <script>: sirve igual abriendo index.html con doble clic
+  return TRAJE.pedido[n]||(TRAJE.pedido[n]=hasModel(n)?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");
+    s.src="modelos/trajes/"+n+".js";s.onload=()=>{s.remove();hasModel(n)?ok():mal(new Error("vacío"));};s.onerror=()=>{s.remove();delete TRAJE.pedido[n];mal(new Error("no se pudo cargar "+n));};document.head.appendChild(s);}));
+}
+const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
+// pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
+function trajeCarga(voc,n){
+  const c=trajeClave(voc,n);
+  return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
+    const p=TRAJE.piezas[c]=glbGeometry("t_"+voc+"_"+n);return _trajeArchivo(p.userData.extras.color).then(()=>{
+      const g=TRAJE.geo[c]=_trajeCuerpo(voc,p);matPiel(g);matPiel(p,undefined,undefined,undefined,true);
+      return Promise.all([g.userData.lista,p.userData.lista]).then(()=>{g.userData.ok=true;});});
+  }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
+}
+
+/* ---- cuerpo robusto: la misma cuenta que tools/blender/trajes/cuerpo.py (mueve). Coordenadas del juego: y arriba, -z adelante ---- */
+function _trajeEnsancha(g,M){
+  const H=g.userData.huesos,si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array,P=g.attributes.position.array,o=new Float32Array(P.length),SX=8.2*V,LX=PR.LX;
+  const F=H.map(h=>{const d=/^d([LR])/.exec(h),n=d?"wr"+d[1]:h,k=n.slice(0,2);if(M.t[n])return {t:M.t[n]};if(!M.m[k]||!/[LR]$/.test(n))return null;
+    const s=n.endsWith("L")?-1:1,br=k==="sh"||k==="el"||k==="wr";return {e:M.m[k],b:s*(br?SX:LX),d:s*(br?M.sh:M.lg),mano:k==="el"||k==="wr",pie:k==="an"||k==="to"};});
+  const ss=x=>{const t=clamp((x-0.655)/0.06,0,1);return t*t*(3-2*t);};
+  for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];let X=0,Y=0,Z=0,T=0;
+    for(let k=0;k<4;k++){const w=sw[i*4+k];if(!w)continue;const f=F[si[i*4+k]];T+=w;
+      if(!f){X+=x*w;Y+=y*w;Z+=z*w;}else if(f.t){X+=x*f.t[0]*w;Y+=y*w;Z+=z*f.t[1]*w;}
+      else{const e=f.mano?1+(f.e-1)*ss(y):f.e;X+=(f.b+(x-f.b)*e+f.d)*w;Y+=y*(f.pie?1+M.pie:1)*w;Z+=z*e*w;}}
+    T=T||1;o[i*3]=X/T;o[i*3+1]=Y/T;o[i*3+2]=Z/T;}
+  return o;
+}
+// vértices de las piezas sueltas que caben enteras en la caja (coordenadas de Blender): las que el traje reemplaza
+function _trajeSobra(g,[lo,hi]){
+  const P=g.attributes.position.array,n=P.length/3,r=new Int32Array(n),id=new Map(),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},I=g.index.array;
+  for(let i=0;i<n;i++){const k=Math.round(P[i*3]*1e5)+","+Math.round(P[i*3+1]*1e5)+","+Math.round(P[i*3+2]*1e5);r[i]=id.has(k)?id.get(k):(id.set(k,i),i);}
+  for(let i=0;i<I.length;i+=3){const a=R(I[i]);r[R(I[i+1])]=a;r[R(I[i+2])]=R(a);}
+  const usa=new Set(),fuera=new Set();for(const v of I)usa.add(v);
+  for(const i of usa){const x=P[i*3],y=-P[i*3+2],z=P[i*3+1];if(x<lo[0]||x>hi[0]||y<lo[1]||y>hi[1]||z<lo[2]||z>hi[2])fuera.add(R(i));}
+  return i=>!fuera.has(R(i));
+}
+function _trajeCuerpo(voc,pz){
+  const b=geoPiel(voc),u=b.userData,x=pz.userData.extras,g=new THREE.BufferGeometry();matPiel(b);
+  for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);
+  g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(b,x.cuerpo),3));
+  const e=Object.assign({},u.extras),sobra=x.borra?_trajeSobra(b,x.borra):null;let lods=u.lods;
+  const saca=(ix,c)=>{const I=ix.array,o=[];let q=c;for(let i=0;i<I.length;i+=3){if(sobra(I[i])){if(c!=null&&i<c)q-=3;continue;}o.push(I[i],I[i+1],I[i+2]);}return {ix:new THREE.BufferAttribute(new I.constructor(o),1),cristal:q};};
+  if(sobra){const q=saca(b.index,e.cristal);g.setIndex(q.ix);if(e.cristal!=null)e.cristal=q.cristal;if(lods)lods=lods.map(l=>saca(l.ix,l.cristal));}else g.setIndex(b.index);
+  const [mime,datos]=window.MODELOS_GLB[x.color].split(","),bin=atob(datos),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  g.userData={huesos:u.huesos,dedos:u.dedos,extras:e,lods,cuerpo:x.cuerpo,img:u.img&&u.img.length>2?[{mime,bytes},u.tx[1],u.tx[2]]:u.img,antes:u.lista};
+  g.computeBoundingSphere();return g;
+}
+
+/* ---- vestir ---- */
+// origen de cada hueso en reposo con ese cuerpo: brazos y piernas van algo más afuera
+function trajeOri(M,dedos){return h=>{
+  const q=dedos&&dedos[h]||PR.ORI[h];if(!q||!M)return q;
+  const s=/^(sh|el|wr|th|kn|an|to)([LR])$|^d([LR])/.exec(h);if(!s)return q;
+  const lado=(s[2]||s[3])==="L"?-1:1,d=s[1]&&"thknanto".includes(s[1])?M.lg:M.sh;return [q[0]+lado*d,q[1],q[2]];};}
+// corre los huesos (grupos) del cuerpo K a los de ese traje; M null: los de siempre
+function trajeHuesos(K,M){
+  const a=8.2*V+(M?M.sh:0),l=PR.LX+(M?M.lg:0);K.lx=l;
+  for(const [A,P,s] of [[K.armL,K.legL,-1],[K.armR,K.legR,1]]){A.sh0=new THREE.Vector3(s*a,8.5*V,0);A.sh.position.copy(A.sh0);P.th.position.x=s*l;}
+}
+// malla de las piezas, con los huesos de las cosas que cuelgan
+function trajePiezas(K,voc,n){
+  const c=trajeClave(voc,n),g=TRAJE.piezas[c],u=g.userData,x=u.extras,gr=PR.grupos(K),ori=trajeOri(x.cuerpo),O={},cad=[];
+  const o=h=>O[h]||ori(h);
+  if(u.huesos.includes("escL")){const e=new THREE.Group();gr.elL.add(e);gr.escL=e;O.escL=ori("elL");K.sueltos.push(e);}
+  for(const q of x.cuelgan){let pa=q.p;const G=[];
+    q.h.forEach((h,i)=>{const e=new THREE.Group(),a=o(pa);O[h]=q.x[i];e.position.set(q.x[i][0]-a[0],q.x[i][1]-a[1],q.x[i][2]-a[2]);gr[pa].add(e);gr[h]=e;G.push(e);if(!i)K.sueltos.push(e);pa=h;});
+    cad.push({q,G,p:gr[q.p],po:o(q.p),f:q.f?gr[q.f]:null,fo:q.f?o(q.f):null});}
+  const m=new THREE.SkinnedMesh(g,matPiel(g));
+  m.bind(new THREE.Skeleton(u.huesos.map(h=>gr[h]),u.huesos.map(h=>new THREE.Matrix4().makeTranslation(-o(h)[0],-o(h)[1],-o(h)[2]))),new THREE.Matrix4());
+  m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));K.piel.push(m);
+  K.cuelga=cad.length?trajeCadenas(cad):null;
+  if(x.espalda){const E=x.espalda,w=ARMAS3D.malla(E.arma),a=ori(E.h);w.position.set(E.p[0]-a[0],E.p[1]-a[1],E.p[2]-a[2]);w.quaternion.set(...E.q);gr[E.h].add(w);K.sueltos.push(w);K.espalda={id:E.arma,g:w};trajeEspalda(K);}
+}
+function trajeEspalda(K){if(K.espalda)K.espalda.g.visible=K.arma!==K.espalda.id;} // el arma larga está en la espalda o en la mano, nunca en las dos
+// pone el traje n (0 a 4) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
+function trajePone(K,n){
+  if(SIN_DIBUJO||!K)return Promise.resolve();
+  n=clamp(n|0,0,4);K.trajeQ=n;const voc=K.voc;
+  if(trajeListo(voc,n)){_trajeViste(K,n);return Promise.resolve();}
+  if(!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
+  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===n&&K.voc===voc)_trajeViste(K,n);},()=>{});
+}
+function _trajeViste(K,n){
+  if((K.traje||0)===n)return;
+  const voc=K.voc,arma=K.arma;K.voc=null;vestirCuerpo(K,voc,n);
+  if(arma)vestirArma(K,arma);
+}
+
+/* ---- que las piezas altas de la espalda no tapen la mira ---- tercera persona y apuntando (sin apuntar se ve el traje entero): lo que queda entre la cámara y el propio personaje, cerca del centro de la
+   pantalla, se dibuja con puntos salteados. Un solo número para todos: más allá del personaje propio no cambia nada. */
+function trajeMira(apunta,fp,W,H){TRAJE.hueco.value=fp||!CUERPO.traje||apunta<0.05?0:CUERPO.player.position.distanceTo(camera.position)+1.2;TRAJE.radio.value=H*0.13*apunta;TRAJE.medio.value.set(W/2,H/2);}

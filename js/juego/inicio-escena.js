@@ -42,7 +42,7 @@ const vistaPrevia={
   },
   elegir(id){
     const C=this.cuerpo(id);
-    if(C){this.K=C.K;this.s=C.s;this.elegida=C.id;}
+    if(C){this.K=C.K;this.s=C.s;this.elegida=C.id;trajePone(C.K,trajeMio());}
     return C;
   },
 

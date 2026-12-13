@@ -30,8 +30,13 @@
     R.replaceChildren();R.hidden=!base.ramas;
     if(base.ramas)for(const r of base.ramas)opcion(r,"rama",R).checked=r.id===v.id;
     vistaPrevia.elegir(v.id);
+    // trajes ganados: se elige cuál llevar; el último ganado se pone solo
+    const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.hidden=!hay;G.replaceChildren();
+    for(let n=0;hay&&n<=hay;n++){const l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
+      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeMio();s.textContent=n?trajeNombre(v.id,n):"De siempre";l.append(r,s);G.append(l);}
   }
   form.addEventListener("change",e=>{
+    if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;saveProg();trajePone(CUERPO,n);trajePone(vistaPrevia.K,n);return;}
     if(e.target.name==="rama")mostrar(e.target.value);
     else if(e.target.name==="vocacion")mostrar(e.target.value==="artista"?previo.rama||"grafitera":e.target.value);
     else return;

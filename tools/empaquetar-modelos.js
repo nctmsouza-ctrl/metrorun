@@ -36,8 +36,8 @@ function avif(im, k) {
   const b = fs.readFileSync(f); return b.length < im.bytes.length ? { mime: 'image/avif', bytes: b } : im;
 }
 
-function empaca(nombre) {
-  const G = leeGlb(path.join(dir, nombre + '.glb')), n = G.pos.length / 3, img = G.img.map(avif), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
+function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_)/.test(nombre)) {
+  const G = leeGlb(path.join(carpeta, nombre + '.glb')), n = G.pos.length / 3, img = G.img.map(avif), mP = (1 << BITS.pos) - 1, q = [0, 1, 2].map(k => (G.max[k] - G.min[k]) / mP);
   const bu = G.img.length ? Math.ceil(Math.log2(Math.max(...G.img.map(i => ancho(i.bytes))))) + 2 : 12, bk = G.img.length >= 3 ? BITS.color : 8, mU = (1 << bu) - 1, mK = (1 << bk) - 1;
   const M = { wp: new Int32Array(n), U: Array.from(G.uv, x => Math.round(x * mU / 65535)), N: new Int32Array(n * 2), K: Array.from(G.col, x => Math.round(x * mK / 255)), Si: G.si, Sw: G.sw, q, bn: BITS.normal, lods: [] }, ids = new Map(), P = [], o = [0, 0];
   for (let i = 0; i < n; i++) { const p = [0, 1, 2].map(k => Math.round(G.pos[i * 3 + k] * mP / 65535)), c = p.join(); if (!ids.has(c)) { ids.set(c, ids.size); P.push(...p); } M.wp[i] = ids.get(c);
@@ -47,7 +47,7 @@ function empaca(nombre) {
   // hacia qué lado gira la textura respecto de la malla (igual en casi todos los triángulos)
   let s = 0; for (let t = 0; t < nt; t++) { const [a, b, c] = [0, 1, 2].map(i => G.ix[t * 3 + i]), x = (i, j, k) => M.U[i * 2 + k] - M.U[j * 2 + k]; s += Math.sign(x(b, a, 0) * x(c, a, 1) - x(b, a, 1) * x(c, a, 0)); } M.sg = s < 0 ? -1 : 1;
   // versiones livianas: personajes y objetos; las armas y las manos siempre se ven de cerca
-  if (/^(p_|prop_)/.test(nombre) && nt >= LOD_DESDE) for (const l of livianas(M, [[0.4, 0.004], [0.2, 0.01]].map(([k, c]) => [Math.round(nt * k), c]), t => M.cortes.length && t >= M.cortes[0] ? 1 : 0))
+  if (liviano && nt >= LOD_DESDE) for (const l of livianas(M, [[0.4, 0.004], [0.2, 0.01]].map(([k, c]) => [Math.round(nt * k), c]), t => M.cortes.length && t >= M.cortes[0] ? 1 : 0))
     { const nc = M.cortes.length ? l.tris.filter(t => t < M.cortes[0]).length : 0; M.lods.push({ T: l.T, cortes: nc ? [nc] : [], cristal: M.cortes.length ? nc * 3 : undefined }); }
   const r = [0, 1].map(c => comprime(M, c)), cara = r[1].bytes.length < r[0].bytes.length ? 1 : 0, R = r[cara];
   const J = { p: R.np, w: R.nw, t: nt, min: G.min, paso: q, bu, bn: BITS.normal, bk, sg: M.sg, cara, huesos: G.huesos || undefined, extras: G.extras, lods: M.lods.length ? M.lods.map(l => ({ t: l.T.length / 3, cristal: l.cristal })) : undefined, img: img.map(i => [i.mime, i.bytes.length]) };
@@ -67,6 +67,8 @@ function comprueba(nombre, G, D, M) {
   M.lods.forEach((l, i) => { if (D.lods[i].ix.length !== l.T.length || D.lods[i].ix.some(v => v >= D.J.w)) throw new Error(nombre + ': versión liviana dañada'); });
 }
 
+module.exports = { empaca, avif }; // los trajes usan lo mismo: tools/empaquetar-trajes.js
+if (require.main === module) {
 const glbs = fs.readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), suma = { malla: 0, img: 0 };
 let out = '/* generado por tools/empaquetar-modelos.js: no editar ni leer (datos base64) */\nwindow.MODELOS_GLB={\n';
 for (const f of glbs) {
@@ -77,3 +79,4 @@ for (const f of glbs) {
 out += '};\n';
 fs.writeFileSync(path.join(dir, 'modelos.js'), out);
 console.log('modelos/modelos.js · ' + glbs.length + ' modelos · ' + (Buffer.byteLength(out) / 1024).toFixed(0) + ' KB (mallas ' + (suma.malla / 1024 | 0) + ' KB, texturas ' + (suma.img / 1024 | 0) + ' KB)');
+}

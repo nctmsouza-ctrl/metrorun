@@ -170,7 +170,7 @@ const ROPA={neutra:0.85,tope:{value:0.8},sat:{value:1.3},cinta:{value:1},
   glsl:`vec3 cvRopaLuz(vec3 c,float n){return mix(c,vec3(dot(c,vec3(.299,.587,.114))),n);}
 vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/tope;return tela*i/pow(1.+l*l*l,1./3.);}
 `};
-function matPiel(g,piel,brillo,ropa=piel!==false){ // piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
+function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: piezas de los trajes, que no tapan la mira (trajeMira) · piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
@@ -181,6 +181,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false){ // piel=false: malla rígida 
   if(piel===false&&brillo==null)m.color.setScalar(0.8);
   m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
     sh.uniforms.cvRopa={value:ropa?ROPA.neutra:0};sh.uniforms.cvTope=ROPA.tope;sh.uniforms.cvSat=ROPA.sat;sh.uniforms.cvCinta=ropa?ROPA.cinta:{value:1};
+    if(calado){sh.uniforms.cvHueco=TRAJE.hueco;sh.uniforms.cvRadio=TRAJE.radio;sh.uniforms.cvMedio=TRAJE.medio;}
     sh.fragmentShader="uniform float cvBrillo,cvBorde,cvRopa,cvTope,cvSat,cvCinta;\n"+ROPA.glsl+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo*cvCinta;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;")
@@ -188,13 +189,16 @@ function matPiel(g,piel,brillo,ropa=piel!==false){ // piel=false: malla rígida 
  reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseColor,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
 vec3 outgoingLight =`)
-      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=max(cvRopaLuz(gl_FragColor.rgb,1.-cvSat),0.);\n#include <tonemapping_fragment>");};
-  let falta=3;const T=I.map(im=>{const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
-    const lista=()=>{t.needsUpdate=true;if(--falta)return;
-      m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
-      g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}};
-    t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));t.image.decode().then(lista,e=>console.warn("textura de modelo: "+e.message)); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla
+      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=max(cvRopaLuz(gl_FragColor.rgb,1.-cvSat),0.);\n#include <tonemapping_fragment>");
+    if(calado)sh.fragmentShader="uniform float cvHueco,cvRadio;uniform vec2 cvMedio;\n"+sh.fragmentShader.replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
+ if(vViewPosition.z<cvHueco){float q=smoothstep(cvRadio*1.3,cvRadio*.7,distance(gl_FragCoord.xy,cvMedio))*.9;vec2 p=mod(floor(gl_FragCoord.xy),2.);if(q>(p.x+2.*mod(p.x+p.y,2.)+.5)/4.)discard;}`);};
+  if(calado)m.customProgramCacheKey=()=>"calado";
+  const abre=[g.userData.antes];
+  const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
+    t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));abre.push(t.image.decode().then(()=>{t.needsUpdate=true;})); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla
     return t;});
+  g.userData.lista=Promise.all(abre).then(()=>{m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
+      g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}},e=>console.warn("textura de modelo: "+e.message));
   return m;}
 // lentes de gafas y visores (piezas "cristal" del modelo: van al final de los índices, desde extras.cristal): vidrio con tinte que deja ver
 // el interior oscuro de las gafas y refleja el entorno de verdad (transmisión delgada de MeshPhysicalMaterial: el reflejo no se apaga con la transparencia)
@@ -204,11 +208,13 @@ function matCristal(g){
     envMapIntensity:PGLB.cristal.entorno,clearcoat:1,clearcoatRoughness:0.04,depthWrite:false});
   const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}
   return c;}
-function pielGLB(K,voc){
+const geoPiel=voc=>PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry("p_"+voc)));
+function pielGLB(K,voc,traje){
   const n="p_"+voc;
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
-    const g=PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry(n))),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},ori=h=>DO[h]||PR.ORI[h];
+    const g=traje?TRAJE.geo[trajeClave(voc,traje)]:geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null,ori=trajeOri(M,DO);
+    trajeHuesos(K,M);
     if(g.userData.dedos){ // huesos de los dedos (personajes-agarre.js): cuelgan de la muñeca
       if(!K.ded){K.ded={};for(const [h,pad] of [["dL1","wrL"],["dL2","dL1"],["dR1","wrR"],["dR2","dR1"],["dRi","wrR"]]){const q=new THREE.Group(),o=DO[h],po=ori(pad);q.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);(K.ded[pad]||gr[pad]).add(q);K.ded[h]=q;}}
       Object.assign(gr,K.ded);}
@@ -223,18 +229,19 @@ function pielGLB(K,voc){
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
 }
 // viste (o cambia de traje) un cuerpo de crearCuerpo según la vocación. Las mallas se comparten entre jugadores con la misma vocación.
-function vestirCuerpo(K,voc){
+// traje: 0 el de siempre, 1 a 4 los ganados por nivel (trajes.js: lo pone trajePone, que espera a que cargue)
+function vestirCuerpo(K,voc,traje=0){
   if(SIN_DIBUJO)return K;
   if(voc==="artista")voc="grafitera";
   if(!PR.VOC[voc])voc="veterinario";
   if(K.voc===voc)return K;
-  for(const m of K.piel||[])m.parent.remove(m);
-  K.piel=[];K.voc=voc;
-  const sk=pielGLB(K,voc);
+  for(const m of [...K.piel||[],...K.sueltos||[]])m.parent.remove(m);
+  K.piel=[];K.sueltos=[];K.cuelga=K.espalda=K.M=null;K.voc=voc;K.traje=K.trajeQ=traje;K.clave=trajeClave(voc,traje);
+  const sk=pielGLB(K,voc,traje);
   K.ag=false;
   if(sk){K.piel.push(sk);const e=sk.geometry.userData.extras,a=e.agarre,b=e.agarreI,O=PR.ORI;
     if(a&&b){ // manos modeladas en postura de agarre: lugar exacto del arma en la mano derecha y de la barra del guardamano en la izquierda (personajes-anim.js: poseArmaIK)
-      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(voc,sk.geometry);
+      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(K.clave,sk.geometry);
     }else K.gunM.position.set(e.ax-O.wrR[0],0.665-O.wrR[1],0);}
   else{
     const G=PR.geos(voc),gr=PR.grupos(K);
@@ -245,5 +252,6 @@ function vestirCuerpo(K,voc){
     K.gunM.position.set(...PR.MANO[voc]);
   }
   K.gunBv=voc;K.gunB=K.gunM.position.clone();
+  if(sk&&traje)trajePiezas(K,voc,traje);
   return vestirArma(K,armasDe(voc)[0]||"pistol");
 }
