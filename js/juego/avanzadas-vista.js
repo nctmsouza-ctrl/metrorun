@@ -3,7 +3,7 @@
    Solo corre jugando solo: en red la Torre queda encendida, como siempre (etapa D del plan).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const AVZ={on:false,a:nuevaAvanzada("torre"),C:AVZ_.torre,usos:[],g:null,trepa:null,hueco:null,luz:0,oido:0,zumba:0};
+const AVZ={enManos:null,on:false,a:nuevaAvanzada("torre"),C:AVZ_.torre,usos:[],g:null,trepa:null,hueco:null,luz:0,oido:0,zumba:0};
 const LUCES_TORRE=LS.filter(l=>Math.abs(l.x-AVZ.C.x)<AVZ.C.ancho/2+1&&Math.abs(l.z-AVZ.C.z)<AVZ.C.fondo/2+6);
 torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2;
 // las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas
@@ -76,7 +76,7 @@ function avzPremio(){
   const lleva=()=>a().cargas.has(0);
   for(const q of C.fusibles)uso({x:q.x,y:T,z:q.z},()=>avzUsar("fusible",q.id),()=>viva()&&!a().hechos[q.id],"REPONER FUSIBLE");
   for(const q of C.baterias){
-    const u=uso({x:0,z:0},()=>avzUsar("bateria",q.id),()=>{const p=viva()&&!lleva()&&avzBateria(a(),q);if(p){u.x=p.x;u.y=p.y;u.z=p.z;}return!!p;},"LEVANTAR BATERÍA · SIN ARMA PRINCIPAL");
+    const u=uso({x:0,z:0},()=>avzUsar("bateria",q.id),()=>{const p=viva()&&!lleva()&&avzBateria(a(),q);if(p){u.x=p.x;u.y=p.y;u.z=p.z;}return!!p;},"LEVANTAR BATERÍA · CON LAS DOS MANOS");
   }
   uso(C.tablero,()=>avzUsar("tablero"),viva,()=>lleva()?"INSTALAR BATERÍA":avzLista(a())?a().arranque>0?"LA CORRIENTE YA VIENE":"PALANCA · DAR LA CORRIENTE":"TABLERO DE LA TORRE");
   uso(C.bitacora,avzBitacora,()=>viva()&&avzPisosFaltan().length>0,"LEER LA BITÁCORA");
@@ -133,15 +133,15 @@ function avanzadaTrepar(dt){
 function avzMalla(){
   if(AVZ.g)return AVZ.g;
   const C=AVZ.C,T=C.techo,g=AVZ.g=new THREE.Group(),mat=(c,r=0.7,m=0.35)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-  const fierro=mat(0x4a5054),oscuro=mat(0x24292c),ambar=mat(0xb98a35,0.6),madera=mat(0x6b5138,0.95,0);
+  const fierro=mat(0x4a5054);
   const pieza=(p,w,h,d,m,x,y,z)=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);r.position.set(x,y,z);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
   const grupo=(x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);g.add(q);return q;};
   const foco=(p,col,y,t=1)=>{const l=glow(col,t,t,0.6);l.position.y=y;p.add(l);return l;};
   // piezas de tools/blender/torre.py; si falta el modelo queda una caja del mismo porte
-  const gM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.62,metalness:0.28,envMapIntensity:0.7}),GEO={};
+  const GEO={};
   const modelo=(p,id,caja)=>{
-    if(!hasModel("t_"+id))return pieza(p,...caja,fierro,0,caja[1]/2,0);
-    const r=new THREE.Mesh(GEO[id]||(GEO[id]=glbGeometry("t_"+id)),gM);r.castShadow=r.receiveShadow=true;p.add(r);return r;
+    if(!hasModel("prop_"+id))return pieza(p,...caja,fierro,0,caja[1]/2,0);
+    const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id)),r=new THREE.Mesh(G,matPiel(G,false));r.castShadow=r.receiveShadow=true;p.add(r);return r;
   };
   AVZ.p={f:{},b:{},c:{}};
   for(const q of C.fusibles){ // caja de fusibles: luz roja mientras falta
@@ -150,22 +150,22 @@ function avzMalla(){
     for(const k of ["no","si"])AVZ.p.f[q.id][k].position.set(0.36,1.62,0.1);
   }
   for(const q of C.baterias){const p=grupo(0,0,0);modelo(p,"bateria",[0.58,0.42,0.32]);const l=foco(p,0xffb050,0.45,1.5);AVZ.p.b[q.id]={p,l};}
-  {const p=AVZ.p.mesa=grupo(C.tablero.x,0.17,C.tablero.z-1.2);modelo(p,"tablero",[2,2.05,0.4]);
+  {const mano=()=>{const m=new THREE.Group();modelo(m,"bateria",[0.58,0.42,0.32]).castShadow=false;return{malla:m,asa:[0.35,0.29,0]};};AVZ.enManos={tp:mano(),fp:mano()};}
+  {const p=AVZ.p.mesa=grupo(C.tablero.x,0.17,C.tablero.z-1.32);modelo(p,"tablero",[2,2.05,0.4]);
    const l=new THREE.Group();l.position.set(0.5,1.5,0.26);p.add(l);modelo(l,"palanca",[0.2,0.34,0.05]);AVZ.p.palanca=l;AVZ.p.tab=foco(p,0xffb050,2.3);}
-  {const p=grupo(C.botiquin.x,0.17,C.botiquin.z-0.9);pieza(p,0.8,0.6,0.28,mat(0xd8d4c8,0.8,0.05),0,1.3,0);pieza(p,0.34,0.1,0.03,mat(0x4fae80),0,1.3,0.15);pieza(p,0.1,0.34,0.03,mat(0x4fae80),0,1.3,0.15);AVZ.p.bot=foco(p,0x8fe0a0,1.85,0.8);}
-  {const p=grupo(C.bitacora.x,1.27,C.bitacora.z+1.5);pieza(p,0.42,0.04,0.3,mat(0x4a3326,0.9,0),0,0.02,0);pieza(p,0.38,0.02,0.27,mat(0xd8cfb4,0.95,0),0,0.05,0);AVZ.p.bit=foco(p,0xffe2a0,0.2,0.8);} // sobre el mesón
+  {const p=grupo(C.botiquin.x,1.2,C.botiquin.z-1.42);modelo(p,"botiquin",[0.8,0.62,0.2]);AVZ.p.bot=foco(p,0x8fe0a0,0.85,0.8);}
+  {const p=grupo(C.bitacora.x,1.27,C.bitacora.z+1.5);p.rotation.y=Math.PI;modelo(p,"bitacora",[0.42,0.05,0.3]);AVZ.p.bit=foco(p,0xffe2a0,0.2,0.8);} // sobre el mesón
   {// luces de emergencia: unas cajitas ámbar por pasillo, que se apagan al volver la corriente
    const n=7*4,M=AVZ.p.emer=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.12,0.07),new THREE.MeshBasicMaterial({color:0xc98a3c}),n),m4=new THREE.Matrix4();
    for(let i=0;i<n;i++)M.setMatrixAt(i,m4.makeTranslation(C.x+[-16,-6,6,16][i%4],floorY(1+(i>>2))+2.7,C.z-1.55));
    M.frustumCulled=false;g.add(M);}
-  for(const q of C.accesos){ // barricada: parapeto de tablas y fierros, del alto que choca
+  for(const q of C.accesos){ // barricada: módulos de puertas, tablas y sacos hacia afuera, del alto que choca
     const p=grupo(q.x,0,q.z),largo=Math.max(q.w,q.d),n=Math.round(largo/1.5),A=C.accesoAlto;
-    if(q.d>q.w)p.rotation.y=Math.PI/2;
-    for(let i=0;i<=n;i++)pieza(p,0.12,A,0.5,fierro,-largo/2+0.1+i*(largo-0.2)/n,A/2,0);
-    for(let k=0;k<4;k++)pieza(p,largo,0.24,0.07,k%2?madera:oscuro,0,0.2+k*0.32,k%2?0.2:-0.2).rotation.z=(k%2?1:-1)*0.012;
+    if(q.d>q.w)p.rotation.y=Math.sign(q.x-C.x)*Math.PI/2;
+    for(let i=0;i<n;i++){const m=modelo(p,"barricada",[1.5,A,0.4]);m.position.x=-largo/2+(i+0.5)*largo/n;m.scale.set(largo/n/1.5*(i%2?-1:1),A/1.15,1);}
     p.visible=false;AVZ.p.c[q.id]=p;
   }
-  {const p=grupo(C.premio.x,T,C.premio.z);pieza(p,1.3,0.6,0.75,mat(0x3f4a36,0.75,0.3),0,0.3,0);pieza(p,1.34,0.1,0.8,mat(0x8a9a6a),0,0.62,0);foco(p,0x8fe0a0,1,1.6);AVZ.p.premio=p;}
+  {const p=grupo(C.premio.x,T,C.premio.z);modelo(p,"cajon",[1.3,0.6,0.75]);foco(p,0x8fe0a0,1,1.6);AVZ.p.premio=p;}
   {// escala de mantenimiento por la fachada de atrás
     const z=C.trepa.z+0.45,alto=T+1.3,n=Math.floor(alto/0.4),M=new THREE.InstancedMesh(new THREE.BoxGeometry(0.62,0.05,0.05),fierro,n),m4=new THREE.Matrix4();
     for(const s of [-1,1])pieza(g,0.06,alto,0.08,fierro,C.trepa.x+s*0.33,alto/2,z);
@@ -176,17 +176,18 @@ function avzMalla(){
   scene.add(g);return g;
 }
 function avzPintar(){
+  cargarBulto(CUERPO,AVZ.on&&AVZ.a.cargas.has(0)&&!st.inmovil?AVZ.enManos.tp:null); // la batería va en las manos, no flotando al lado
   const a=AVZ.a,P=AVZ.p,C=AVZ.C,d=Math.hypot(st.x-C.x,st.z-C.z);
   AVZ.g.visible=AVZ.on&&escenas.current==="superficie"&&d<220;
   if(!AVZ.g.visible)return;
   for(const id in P.f){P.f[id].no.visible=!a.hechos[id]&&a.fase<2;P.f[id].si.visible=!P.f[id].no.visible;
     const q=C.fusibles.find(k=>k.id===id),l=AVZ_LUZ.f[id];l.x=q.x;l.y=C.techo+1.7;l.z=q.z+(q.z<C.z?0.7:-0.7);l.off=!P.f[id].no.visible;}
   for(const q of C.baterias){
-    const {p,l}=P.b[q.id],s=avzBateria(a,q),mia=a.cargas.get(0)===q.id,puesta=!!a.hechos[q.id],luz=AVZ_LUZ.b[q.id];
-    p.visible=puesta||a.fase<2&&(!!s||mia&&!FP);p.rotation.y=mia?st.face:0;
+    const {p,l}=P.b[q.id],s=avzBateria(a,q),puesta=!!a.hechos[q.id],luz=AVZ_LUZ.b[q.id];
+    p.visible=puesta||a.fase<2&&!!s;
     l.visible=!!s;if(s)l.material.opacity=0.45+0.25*Math.sin(performance.now()/260);
     luz.off=a.fase===2||!s;if(s){luz.x=s.x;luz.y=s.y+1;luz.z=s.z;}
-    if(s)p.position.set(s.x,s.y,s.z);else if(puesta)p.position.set(C.tablero.x+(q.id===C.baterias[0].id?-0.5:0.5),0.45,C.tablero.z-0.86);else if(mia)p.position.set(IP.x+Math.sin(st.face)*0.45,IP.y+0.7,IP.z+Math.cos(st.face)*0.45);
+    if(s)p.position.set(s.x,s.y,s.z);else if(puesta)p.position.set(C.tablero.x+(q.id===C.baterias[0].id?-0.5:0.5),0.45,C.tablero.z-0.98);
   }
   for(const c of a.accesos){const p=P.c[c.q.id];p.visible=c.vida>0;if(p.visible){const k=1-c.vida/C.accesoVida;p.rotation.z=k*0.05*Math.sin(performance.now()/90);p.position.y=-k*0.18;}}
   P.palanca.rotation.x=a.arranque>0||a.fase===2?2.5:0.35;
@@ -264,7 +265,6 @@ function updAvanzadas(dt){
     if(MJ.g&&!AVZ.a.trabajos.has(0))minijuegoCerrar();
     AVZ.oido=avzZumbido();
     if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);}
-    if(AVZ.a.cargas.has(0)&&armaInfo().ranura==="principal"){const b=enMano();empunar(b&&b.ranura("secundaria")||"tubo",true);}
   }else if(escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
   avzPintar();avzPanel();

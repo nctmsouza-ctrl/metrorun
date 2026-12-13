@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 34 KB, 435 líneas
+## js/config.js — 35 KB, 435 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -56,9 +56,9 @@ _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmera
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:338` `fq:343` `hq:346` `lrb:351` `aseg:357` `acylL:364` `ivMinus:370` `rectMinus:380` `wallF:403` `floorF:404` `acolW:409` `acol:416` `alit:421` `gridDel:422` `ALODM:432` `aflush:433`
 
-## js/mundo/arquitectura-unidades.js — 12 KB, 219 líneas
+## js/mundo/arquitectura-unidades.js — 12 KB, 220 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
-`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:48` `setHid:62` `GFX:63` `updArq:64` `SDO:96` `sideC:97` `sideL:98` `asp:100` `sbx:101` `sq:106` `opsOf:110` `holesOf:111` `roomOf:115` `AWHT:121` `propUV:122` `sprop:123` `glassFake:128` `lodShell:137` `detShell:163` `winAsm:185` `doorAsm:212`
+`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:48` `setHid:62` `GFX:63` `updArq:64` `SDO:97` `sideC:98` `sideL:99` `asp:101` `sbx:102` `sq:107` `opsOf:111` `holesOf:112` `roomOf:116` `AWHT:122` `propUV:123` `sprop:124` `glassFake:129` `lodShell:138` `detShell:164` `winAsm:186` `doorAsm:213`
 
 ## js/mundo/arquitectura-partes.js — 13 KB, 232 líneas
 _soportes laterales de fierro bajo el toldo_
@@ -83,9 +83,9 @@ _V,N en coordenadas locales de la pieza; UV opcional (si falta: proyección por 
 _tramos de muro de un borde del recinto (0=v0,1=v1,2=u0,3=u1) y sus vanos_
 `APAL:4` `RFL:8` `inr:12` `edgeSegs:19` `trimP:35` `trimRun:36` `roomWalls:41` `roomDress:67` `railSeg:88` `flight:91` `plate:104` `partitions:105` `levelSlab:142` `roomRuins:171` `roomBuild:209` `curtain:247`
 
-## js/mundo/muebles-piezas.js — 18 KB, 334 líneas
+## js/mundo/muebles-piezas.js — 18 KB, 335 líneas
 _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta que el alféizar)_
-`RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:80` `fPlant:81` `fVase:91` `fBooks:97` `fSofa:117` `fTable:136` `fChair:155` `fTV:163` `fBed:186` `fLamp:202` `fNight:206` `fWard:211` `fKitchen:225` `fToilet:300` `fBasin:308` `fShower:323` `fTowel:331`
+`RMI:5` `pmap:6` `pb:14` `pcol:19` `wallPF:23` `pfoot:27` `rFree:34` `edgeLen:40` `sidesByLen:41` `onWall:43` `freeAt:55` `rmInfo:56` `FACC:81` `fPlant:82` `fVase:92` `fBooks:98` `fSofa:118` `fTable:137` `fChair:156` `fTV:164` `fBed:187` `fLamp:203` `fNight:207` `fWard:212` `fKitchen:226` `fToilet:301` `fBasin:309` `fShower:324` `fTowel:332`
 
 ## js/mundo/muebles-locales.js — 12 KB, 243 líneas
 `fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDrape:207` `fCurtains:212` `fSchoolDesk:224` `fSchoolChair:231` `fCabinet:238`
@@ -115,9 +115,13 @@ _0: mancha difusa de humedad / hollín_
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
 `CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:145` `rtsign:153` `bladeCross:162` `storeBay:184` `SANDK:243` `sandbags:245` `jersey:246` `wire:251` `rubble:258` `dirt:259` `FIRES:261` `fire:271` `beam:280` `blinker:292` `watchtower:298` `sandbagsRing:305` `tent:309` `HSTY:316` `house:318` `room:343` `woodSeg:356` `leafCard3D:377` `tree:394` `PAL:433` `shrub:493` `weedClump:509` `grass:519` `pathQuad:520` `segDist:522`
 
-## js/mundo/maipu-torre.js — 15 KB, 275 líneas
-_montantes verticales de muro cortina (aluminio anodizado oscuro)_
-`APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:12` `irPiso:13` `buildTorre:18` `wall:22` `glass:28` `furnish:238` `palmIn:265`
+## js/mundo/maipu-torre.js — 5 KB, 75 líneas
+_muro exterior: solo choca; lo dibuja torre-plano.js_
+`DOOR:5` `floorY:6` `goFloor:9` `irPiso:10` `TORRE_CIELO:15` `buildTorre:16` `wall:19`
+
+## js/mundo/torre-plano.js — 21 KB, 251 líneas
+_marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur) · lados: f norte, b sur, l oes_
+`TORRE:7` `torreDepto:11` `planTorre:24` `torreRegistrar:64` `torreFachada:72` `HOR:73` `EJES:74` `torreAzotea:117` `PIN:137` `torrePiezas:150` `torreArmarPiezas:158` `torreVer:170` `torreNada:189` `torreManchas:191` `torrePasillo:197` `torreRecibidor:213` `torreVestibulo:223`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -143,9 +147,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 119 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 120 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:112`
+`ZCAMPS:27` `RAIN:113`
 
 ## js/mundo/metro-base.js — 30 KB, 624 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
@@ -173,13 +177,17 @@ _lanzables: se toman del cuerpo y asoman del puño_
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
 `AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_brazoPone:119` `_hombro:121` `agarreManos:133` `_recargaMano:179` `_apoyoIzq:185` `_porte:193` `poseArmaIK:194` `_brazosGeo:237` `agarreFP:250` `agarreMide:286` `dedosPrepara:310` `_dedos:334`
 
+## js/juego/personajes-carga.js — 5 KB, 75 líneas
+_el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
+`CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
+
 ## js/juego/personajes.js — 3 KB, 36 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 26 KB, 500 líneas
+## js/juego/personajes-anim.js — 26 KB, 501 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:397` `_ikFK:427` `manoIzqIK:432` `footIK:473`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:328` `actitud:336` `SOSTEN:360` `brazosArma:361` `poseArma:398` `_ikFK:428` `manoIzqIK:433` `footIK:474`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -222,9 +230,9 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 23 KB, 415 líneas
+## js/juego/armas.js — 23 KB, 416 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:260` `golpear:265` `tubazo:274` `dispararArma:297` `disparar:329` `K_ALZA:353` `armasEntrada:355` `updArmas:379` `sueltaMunicion:405`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:260` `golpear:265` `tubazo:274` `dispararArma:297` `disparar:329` `K_ALZA:353` `armasEntrada:355` `updArmas:380` `sueltaMunicion:406`
 
 ## js/juego/retroceso.js — 11 KB, 165 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -296,7 +304,7 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 
 ## js/juego/avanzadas-vista.js — 19 KB, 272 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `avzPintar:178` `avzZumbido:205` `avzPanel:211` `avanzadasMinimapa:223` `avzContar:234` `updAvanzadas:260`
+`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `GEO:141` `avzPintar:178` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `updAvanzadas:261`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

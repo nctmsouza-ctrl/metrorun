@@ -380,7 +380,7 @@ const CONFIG = {
       fusibles: [ { id: "f1", x: -77.5, z: -237.8 }, { id: "f2", x: -89.5, z: -220.2 }, { id: "f3", x: -67.5, z: -218.4 } ],
       // cada batería se esconde en uno de sus pisos, en un rincón al azar; la bitácora del vestíbulo dice el piso y el zumbido, el departamento
       baterias: [ { id: "b1", pisos: [1, 2, 3] }, { id: "b2", pisos: [4, 5, 6] } ],
-      rincones: [ [-19.5, -11], [-10.5, -5.5], [19.5, -11], [10.5, -5.5], [-19.5, 11.5], [-14.5, 5.5], [19.5, 11.5], [14.5, 5.5] ], // desde el centro de la torre
+      rincones: [ [-19.5, -11], [-10.5, -5.5], [19.5, -11], [10.5, -5.5], [-19.5, 11.5], [-15.6, 5.2], [19.5, 11.5], [15.6, 5.2] ], // desde el centro de la torre
       zumbido: 24, bateriaPeso: 8,     // m a los que se oye, en su mismo piso; kg mientras se carga
       bitacora: { x: -81.5, z: -227.6 },
       tablero: { x: -77, z: -239.9 },  // donde van las baterías y la palanca

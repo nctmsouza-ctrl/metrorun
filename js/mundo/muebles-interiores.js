@@ -241,7 +241,7 @@ function roomBuild(b,li,r,R){const lv=b.lv[li],I=inr(b,r),lit=!!r.lit,top=li===b
   roomDress(b,li,r,I,R);
   RMI=rmInfo(b,li,r,I);PY=lv.y;
   const lite=li>=2&&b.W*b.D*b.lv.length>10000;
-  amueblar(b,li,r,I,R,lit,lite);
+  (r.fn||amueblar)(b,li,r,I,R,lit,lite);
   if(aband&&!lite&&r.t!=="esc"&&r.t!=="bat")roomRuins(I,lv,R);
   ACM=[1,1,1];AIN=null;}
 function curtain(b,o,R){const s=o.s,fc=C3(pk2(R,APAL.fab)),lc=cmul(fc,1.35).map(v=>Math.min(1,

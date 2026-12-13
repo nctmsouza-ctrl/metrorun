@@ -353,6 +353,7 @@ const avanceGolpe=()=>{const a=armaInfo();return AR.golpeT>0?clamp(1-AR.golpeT/(
 let K_ALZA=0; // ángulo vertical del último disparo o de la mira: lo copia el cuerpo
 /* lo que aprieta el jugador en este cuadro. inp.s1: gatillo · inp.ap: apuntar · inp.recarga · inp.cambia */
 function armasEntrada(inp){
+  if(CUERPO.bulto){AR.apunta=AR.tensando=AR.apretado=AR.prep=false;AR.pide=0;AR.rec=null;return;} // las dos manos ocupadas (personajes-carga.js)
   const a=armaInfo(),gat=!!inp.s1,flanco=gat&&!AR.apretado;
   AR.apunta=!!inp.ap&&a.ranura!=="cuerpo"&&!a.lanza&&zonaCombate();
   if(inp.cambia)cambiarArma(inp.cambia===2);

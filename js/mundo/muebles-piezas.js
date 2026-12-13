@@ -75,6 +75,7 @@ function rmInfo(b,li,r,I){const lv=b.lv[li],blk=[],wins=[[],[],[],[]];
   }
   for(const p of b.plates)if(Math.abs(p.y-lv.y)<0.02||p.y>lv.y&&p.y<lv.y+lv.ch)blk.push([p.u0,p.v0,p.u1,p.v1]);
   if(b.colsG)for(const [u,v] of b.colsG)blk.push([u-0.4,v-0.4,u+0.4,v+0.4]);
+  if(b.libres&&b.libres[li])blk.push(...b.libres[li]); // lugares que deben quedar sin muebles (torre-plano.js)
   return {I,blk,wins,r,lv};}
 /* piezas (v2): x a lo ancho, z hacia el recinto (frente en z=d), y arriba */
 const FACC=[0xc8643a,0xd8b040,0x3a6a8a,0x8a3a4a,0x5a7a5a,0xe8e0d0,0x2a3a4a,0xb87a5a];

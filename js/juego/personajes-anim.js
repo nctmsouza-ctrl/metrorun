@@ -360,6 +360,7 @@ function actitud(s,hv,K){
 const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,aShRZ:-0.35,aChRY:-0.5,aHdRY:0.45,atras:0.17};
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
+  if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
   if(!I||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
@@ -396,8 +397,8 @@ function brazosArma(s,hv,K){
 const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler();
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
-  if(!I)return;
   const k=1-Math.exp(-18*dt);
+  if(poseBulto(K,k)||!I)return;
   K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
   K.llevaW=(K.llevaW||0)+((K.llevaT||0)-(K.llevaW||0))*k;
   // giro que traen los huesos desde la cadera hasta la mano (sin la voltereta)

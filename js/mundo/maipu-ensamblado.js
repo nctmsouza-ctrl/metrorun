@@ -83,6 +83,7 @@ for(const [q,x,z,cfg] of ZCAMPS){
 }
 
 
+torreRegistrar();
 flushBatches();ALODM.push(...aflush(ASTAT,true));
 buildGrid();
 

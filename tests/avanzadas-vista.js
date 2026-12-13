@@ -27,6 +27,20 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.evaluate(() => { localStorage.clear(); startGame(false); });
     await hasta('apagada', () => AVZ.on && torreSinLuz() && LUCES_TORRE.length > 30 && LUCES_TORRE.every(l => l.off || l.emer) && LUCES_TORRE.some(l => l.off) && LINT.luz.intensity > 0 && Object.keys(MATB).some(k => k === 'E|torre'));
     const C = await p.evaluate(() => CONFIG.avanzadas.torre);
+    // con los muebles puestos, desde el ascensor se camina hasta los seis rincones de cada piso (relleno de 20 cm, cuerpo de 68 cm)
+    await ir(C.x, 0.17, C.z - 8);
+    await hasta('rincones', () => {
+      if (TORRE.u.st !== 2) return false;
+      const PA = 0.2, W = 250, H = 170, ox = TW.x - 25, oz = TW.z - 17, id = (x, z) => Math.round((z - oz) / PA) * W + Math.round((x - ox) / PA);
+      for (let k = 1; k < TW.NF; k++) {
+        const y = floorY(k), tapa = new Uint8Array(W * H), cola = [id(TW.x, TW.z + 0.6)];
+        for (const b of qBoxes(ox, ox + 50, oz, oz + 34)) if (!b.pu && b.y1 > y + 0.45 && b.y0 < y + 1.75)
+          for (let i = Math.max(0, Math.ceil((b.x0 - 0.34 - ox) / PA)); i <= Math.min(W - 1, (b.x1 + 0.34 - ox) / PA); i++) for (let j = Math.max(0, Math.ceil((b.z0 - 0.34 - oz) / PA)); j <= Math.min(H - 1, (b.z1 + 0.34 - oz) / PA); j++) tapa[j * W + i] = 1;
+        while (cola.length) { const c = cola.pop(); if (c < 0 || c >= W * H || tapa[c]) continue; tapa[c] = 2; cola.push(c - 1, c + 1, c - W, c + W); }
+        if (CONFIG.avanzadas.torre.rincones.some(([x, z]) => tapa[id(TW.x + x, TW.z + z)] !== 2)) throw new Error('rincón tapado en el piso ' + k);
+      }
+      return true;
+    });
     await ir(C.x, 0.17, C.z - 9.6); await usar('HUECO'); await hasta('trepaPiso1', () => !AVZ.hueco && avzPiso(st.y) === 1 && avzNegro.hidden);
     await ir(C.bitacora.x, 0.17, C.bitacora.z); await usar('LEER'); await hasta('bitacora', () => AVZ.a.leida && /PISO \d Y \d/.test(avzFila.adentro.textContent));
     await ir(C.trepa.x, 0, C.trepa.z); await usar('SUBIR');
@@ -34,7 +48,10 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     for (const q of C.fusibles) { await ir(q.x, C.techo, q.z + (q.z < C.z ? 0.9 : -0.9)); await usar('REPONER'); await jugar(); await hasta('fusible ' + q.id, id => AVZ.a.hechos[id], q.id); }
     for (const q of C.baterias) {
       const d = await p.evaluate(id => avzBateria(AVZ.a, { id }), q.id); await ir(d.x + 0.3, d.y, d.z + 0.3); await hasta('zumba ' + q.id, () => AVZ.oido > 0.9);
-      await usar('LEVANTAR'); await hasta('sinPrincipal', () => AVZ.a.cargas.has(0) && armaInfo().ranura !== 'principal' && avanzadaKilos() === 8);
+      await usar('LEVANTAR'); await hasta('enLasManos', () => { // las palmas en las asas, sin arma a la vista ni disparo
+        if (!AVZ.a.cargas.has(0) || avanzadaKilos() !== 8 || !CUERPO.bulto || CUERPO.bultoW < 1 || CUERPO.gunM && CUERPO.gunM.visible) return false;
+        const m = cargaMide(CUERPO), n = AR.tiros; armasEntrada({ s1: true }); armasEntrada({ s1: false }); return m.der < 0.03 && m.izq < 0.03 && m.munR < 1.2 && AR.tiros === n && !AR.apretado;
+      });
       await ir(C.tablero.x, 0.17, C.tablero.z + 1); await usar('INSTALAR'); await jugar(); await hasta('bateria ' + q.id, id => AVZ.a.hechos[id], q.id);
     }
     for (const [id, dx] of [['oeste', 1.4], ['este', -1.4]]) {

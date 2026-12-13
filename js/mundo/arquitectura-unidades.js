@@ -30,7 +30,7 @@ AIN=null;
   }
 const AQ_IN=40,AQ_OUT=62;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
 function duDist(u,x,z){return Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.z0-z,0,z-u.z1));}
-function* duGen(u){for(const b of u.blds){yield* detB(b);yield;}}
+function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}}
 function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];u.gen=duGen(u);}
   AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";let done=false;
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
@@ -87,6 +87,7 @@ aqT-=dt;
       m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR;
     }
     for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR+60;}}
+  torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;
   while((AQCUR||AQQ.length)&&performance.now()-t0<budget){const u=AQCUR||AQQ[0];if(!AQCUR){AQCUR=u;AQQ.shift();}
@@ -125,13 +126,13 @@ function sprop(b,s,cc,cr,a0,a1,y0,y1,d,em,atlas){
   a0,a0,a1]:[a0,a1,a1,a0],ys=[y0,y0,y1,y1],P=i=>asp(b,s,ord[i],ys[i],d);
   lq(k,P(0),P(1),P(2),P(3),AWHT,null,propUV(cc,cr));}
 // vidrio lejano con interior simulado
-function glassFake(b,o,Y0,Y1,a0,a1){const s=o.s,lv=b.lv[o.l],ac=(a0+a1)/2,ins=b.tk+0.4,pin=s==="f"?[ac,
+function glassFake(b,o,Y0,Y1,a0,a1,d=-0.012){const s=o.s,lv=b.lv[o.l],ac=(a0+a1)/2,ins=b.tk+0.4,pin=s==="f"?[ac,
 ins]:s==="b"?[ac,b.D-ins]:s==="l"?[ins,ac]:[b.W-ins,ac];
   const rm=roomOf(b,o.l,pin[0],pin[1])||{u0:0,u1:b.W,v0:0,v1:b.D};
   const fb=s==="f"||s==="b",rw=fb?rm.u1-rm.u0:rm.v1-rm.v0,dep=Math.max(1.5,fb?rm.v1-rm.v0:rm.u1-rm.u0);
   const xr=a=>s==="f"?rm.u1-a:s==="b"?a-rm.u0:s==="l"?rm.v0:rm.v1-a,V=(a,y)=>[xr(a),y-lv.y,
   rw,lv.ch,dep,o.sd,o.lit?1:0,(a-a0)/(a1-a0),(y-Y0)/(Y1-Y0)];
-  const ord=(s==="f"||s==="r")?[a1,a0,a0,a1]:[a0,a1,a1,a0],ys=[Y0,Y0,Y1,Y1],P=i=>asp(b,s,ord[i],ys[i],-0.012);
+  const ord=(s==="f"||s==="r")?[a1,a0,a0,a1]:[a0,a1,a1,a0],ys=[Y0,Y0,Y1,Y1],P=i=>asp(b,s,ord[i],ys[i],d);
   lq("gfake",P(0),P(1),P(2),P(3),AWHT,[V(ord[0],ys[0]),V(ord[1],ys[1]),V(ord[2],ys[2]),V(ord[3],ys[3])]);}
 /* ---- versión lejana: muros llenos, vidrios con interior simulado, puertas cerradas ---- */
 function lodShell(b,R){const E=b.ext;

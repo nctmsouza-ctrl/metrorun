@@ -125,13 +125,13 @@ let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
 const fpArma={g:null,id:""};
 function updFpArma(dt,hv){
-  const ver=FP&&!AR.mira;
+  const ver=FP&&!AR.mira&&!CUERPO.bulto;
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
-  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);return;}
+  g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto,hv,dt);return;}
   const a=AR.ap,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0;
   g.position.set(lerp(F[0],I.mira?I.mira[0]:0,a),lerp(F[1],I.mira?I.mira[1]:-0.125,a)-r*0.015,F[2]-0.04*a);
   g.rotation.set(r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
