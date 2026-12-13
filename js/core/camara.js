@@ -36,17 +36,18 @@ function dogPose(dt,hv){
 function animarCuerpo(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
-  if(hv>(s.sigilo?0.25:0.8)&&!s.sliding){
-    const om=s.sigilo?ritmoSigilo(hv):ritmoPaso(hv,s.acc);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
+  const lento=(s.sigilo||s.camina)&&hv<3.4;
+  if(hv>(lento?0.25:0.8)&&!s.sliding){
+    const om=lento?ritmoSigilo(hv,K):ritmoPaso(hv,s.acc);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
     const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
-    if(paso!==s.pasoN&&s.pasoN!==undefined&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
+    if(paso!==s.pasoN&&s.pasoN!==undefined&&!lento&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
       const vv=clamp(hv/9,0.3,1);
       if(propio){CARR.pisa=vv;CARR.lado=paso&1?1:-1;}
       if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
       puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
       1.1+vv,0.5);
     }
-    else if(propio&&s.sigilo&&paso!==s.pasoN&&hv>0.8)sfx("step",{v:0.3,suave:CONFIG.sigilo.sonido,indoor:inInt}); // sin polvo
+    else if(propio&&lento&&s.onGround&&paso!==s.pasoN&&s.pasoN!==undefined&&hv>0.8)sfx("step",{v:0.3,suave:(s.sigilo?CONFIG.sigilo:CONFIG.sigilo.camina).sonido,indoor:inInt}); // sin polvo
     s.pasoN=paso;}
   if(s.wallTouch&&!s.onGround&&!enRed){ // en red lo hace redPaso
     const tf=Math.atan2(s.wallNx,s.wallNz);

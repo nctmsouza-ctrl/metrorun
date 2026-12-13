@@ -114,7 +114,7 @@ function avzHueco(dt){
 function avzTrepa(d){
   if(AVZ.trepa||AVZ.hueco||AVZ.a.trabajos.has(0))return;
   AVZ.trepa={fase:d>0?"entra":"baja",u:0,h:d>0?0.17:AVZ.C.techo+1.5,de:{x:st.x,y:st.y,z:st.z,face:st.face}};
-  st.trepa=0;st.sliding=st.sigilo=false;st.dashT=st.slideT=st.flipT=0;sfx("clava");
+  st.trepa=0;st.sliding=st.sigilo=st.camina=false;st.dashT=st.slideT=st.flipT=0;sfx("clava");
 }
 function avzBajarse(){AVZ.trepa=null;st.trepa=null;}
 const avzGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto

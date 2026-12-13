@@ -64,19 +64,29 @@ const CONFIG = {
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
   },
 
-  /* ---- Sigilo: andar agachado (mantener la tecla; en el mando, mantener B a paso lento) ---- */
+  /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
   sigilo: {
     tecla: "KeyZ",         // no usar Control: Ctrl+W cierra la pestaña del navegador
-    vel: 2.2,              // m/s
-    cadencia: 3.0,         // pasos por segundo a esa velocidad
-    cadera: 0.62,          // m: altura de la cadera (de pie son 0,79)
-    tronco: 0.5,           // rad: cuánto se echa adelante el tronco
-    levanta: 0.08,         // m: cuánto sube el pie en cada paso
-    sonido: 0.2,           // volumen de la pisada (1: como al caminar)
-    altura: 0.7,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
-    tiro: 1.0,             // m: altura desde donde sale el disparo (de pie, 1,38)
-    ojos: 1.08,            // m: altura de la vista en primera persona (de pie, 1,48)
-    camara: 0.22           // m que baja la cámara en tercera persona
+    camina: {              // 1.er toque: erguido y lento
+      vel: 2.5,            // m/s. Sobre 2,6 las piernas ya no alcanzan a caminar: tendrían que trotar
+      cadencia: 3.4,       // pasos por segundo a esa velocidad
+      cadera: 0.742,       // m: altura de la cadera (de pie son 0,79)
+      levanta: 0.035,      // m: cuánto sube el pie en cada paso
+      brazos: 0.36,        // rad: cuánto bracean
+      sonido: 0.45         // volumen de la pisada (1: como al trotar)
+    },
+    vel: 1.8,              // m/s agachado (2.º toque); lo que sigue es todo del agachado
+    cadencia: 3.2,         // pasos por segundo a esa velocidad
+    cadera: 0.47,          // m: altura de la cadera quieto
+    caderaAnda: 0.525,     // m: lo mismo al moverse (más baja, la rodilla de atrás arrastra por el suelo)
+    tronco: 0.62,          // rad: cuánto se echa adelante el tronco
+    levanta: 0.06,         // m: cuánto sube el pie en cada paso
+    sonido: 0.2,           // volumen de la pisada
+    alto: 1.2,             // m: lo que ocupa el cuerpo agachado (de pie, 1,56): pasa bajo cosas, y no se para si no cabe
+    altura: 0.6,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
+    tiro: 0.85,            // m: altura desde donde sale el disparo (de pie, 1,38)
+    ojos: 0.95,            // m: altura de la vista en primera persona (de pie, 1,48)
+    camara: 0.34           // m que baja la cámara en tercera persona
   },
 
   /* ---- Jugador y progreso ---- */

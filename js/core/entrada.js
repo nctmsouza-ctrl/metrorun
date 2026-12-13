@@ -55,17 +55,18 @@ canvas.addEventListener("wheel",e=>{
   }
 },{passive:false});
 let gpPrev=[],gpId=null;
+let postura=0,_sprAntes=false; // 0 normal · 1 caminar · 2 agachado. Cada toque pasa a la siguiente
 function doUse(){if(paused)return;if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&typeof sfx==="function")sfx("interact");}else if(!avanzadaSoltar())toast("NADA CERCA PARA USAR");}
 addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
 addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){
   const inp={
-    ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,sigilo:false,
+    ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,camina:false,sigilo:false,
     reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false,lanzable:false
   };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
-  inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);inp.sigilo=!!keys[CONFIG.sigilo.tecla];inp.reset=false;
+  inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);let toque=!!pressedK[CONFIG.sigilo.tecla];inp.reset=false;
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
   inp.s1=!!keys.Digit1||mouseL;inp.s2=!!pressedK.Digit2;inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
   if(!locked())mouseR=false;
@@ -84,7 +85,7 @@ function readInput(){
       inp.cx+=-dz(gp.axes[2])*1.4;inp.cy+=dz(gp.axes[3]);
       const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=i=>b(i)&&!gpPrev[i];
       if(b(0))inp.jumpHeld=true;if(edge(0))inp.jumpPressed=true;
-      if(b(1))inp.slideHeld=inp.sigilo=true; /* corriendo desliza; a paso lento, sigilo */ if(edge(1))inp.slidePressed=true;
+      if(b(1))inp.slideHeld=true;if(edge(1)){if(Math.hypot(st.vx,st.vz)>4)inp.slidePressed=true;else toque=true;} // corriendo desliza; quieto o a paso lento, cambia la postura
       if(b(2)||b(5)||b(10))inp.sprintHeld=true;
       if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
       if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
@@ -92,5 +93,9 @@ function readInput(){
       gpPrev=gp.buttons.map(x=>x.pressed);
     }else{gpId=null;gpPrev=[];}
   }catch(e){}
+  if(!started||paused)toque=false;
+  if(toque)postura=(postura+1)%3;
+  else if(inp.jumpPressed||inp.slidePressed||inp.sprintHeld&&!_sprAntes||st.inmovil||st.trepa!=null)postura=0;
+  _sprAntes=inp.sprintHeld;inp.camina=postura===1;inp.sigilo=postura===2;
   return inp;}
 
