@@ -158,6 +158,22 @@ const CONFIG = {
     interferencia: 300        // m sin baliza ni repetidora: el minimapa falla
   },
 
+  /* ---- Cuadrícula de la mochila (js/juego/cuadricula.js) ----
+     piezas: [casillas de ancho, de alto, cuántas unidades caben juntas en un montón]. Lo que va en las ranuras no ocupa casillas */
+  inventario: {
+    ancho: 10, alto: 6,
+    piezas: {
+      subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
+      recortada: [4, 1, 1], marcadora: [3, 2, 1], carabina: [5, 1, 1], ballesta: [4, 3, 1],
+      pistol: [2, 1, 1], revolver: [2, 1, 1], dardosCorta: [2, 1, 1], pistBengala: [2, 1, 1],
+      tubo: [3, 1, 1], machete: [3, 1, 1], baston: [2, 1, 1], hacha: [4, 2, 1], barra: [4, 1, 1], almadena: [4, 2, 1],
+      molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
+      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
+      b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
+      b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10]
+    }
+  },
+
   /* ---- Peso de la mochila (frena movilidad y gasta aire) ---- */
   peso: {
     libre: 0.5,               // fracción de carga sin efecto

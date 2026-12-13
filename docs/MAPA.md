@@ -3,16 +3,20 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 48 KB, 607 líneas
+## js/config.js — 49 KB, 623 líneas
 _aún sin usar:_
 `CONFIG:7`
 
 ## js/juego/botin.js — 6 KB, 119 líneas
 `LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
 
-## js/backpack.js — 16 KB, 313 líneas
+## js/juego/cuadricula.js — 5 KB, 100 líneas
+_medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
+`crearCuadricula:6` `hueco:12` `repartir:20`
+
+## js/backpack.js — 16 KB, 305 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:14` `VIEJAS:24` `DEFAULT_ROLE:38` `add:59` `spend:68` `equipar:78` `darArma:84` `soltar:93` `equipoInicial:106` `begin:122` `use:137` `craft:171` `row:183` `render:214` `open:247` `close:254` `cargar:262` `exportState:274` `importState:278`
+`RAN:15` `VIEJAS:25` `DEFAULT_ROLE:39` `rejilla:56` `add:72` `spend:81` `equipar:91` `darArma:97` `intentar:105` `tomarOtra:116` `ponerEnRanura:121` `sacarDeRanura:133` `soltar:141` `equipoInicial:156` `begin:172` `use:188` `craft:222` `recetas:233` `cargar:243` `exportState:255` `importState:259`
 
 ## js/core/arranque.js — 4 KB, 66 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -417,9 +421,15 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:89`
 
-## js/core/bucle.js — 6 KB, 138 líneas
+## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
+
+## js/juego/inventario-vista.js — 18 KB, 328 líneas
+_dónde caería lo que se lleva, o la casilla del cursor_
+`RAN:7` `icono:20` `caja:28` `pieza:29` `ranura:38` `dibujar:49` `marcar:71` `DATOS:87` `DATOS_CH:88` `comparar:89` `fichar:107` `ayuda:124` `avisar:131` `usar:132` `dejar:138` `ordenar:145` `tomar:146` `suelta:147` `girar:148` `poner:156` `arrastrar:180` `fabricar:227` `cursorEn:230` `mover:236` `aceptar:261` `FLECHAS:273` `mando:290`
+
+## js/core/bucle.js — 6 KB, 133 líneas
 _deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `prepararRefugio:68` `frame:88`
+`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:63` `frame:83`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

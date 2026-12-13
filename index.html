@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Metrorunners · Plaza de Maipú</title>
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/inventario.css">
 <link rel="stylesheet" href="css/ciclo.css">
 <link rel="stylesheet" href="css/inicio.css">
 </head>
@@ -105,9 +106,14 @@
   <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section>
-      <header><h2 id="backpackTitle">Mochila</h2><button id="backpackClose" type="button">Cerrar (I)</button></header>
-      <ul id="backpackItems"></ul>
-      <div id="backpackWorkshop" hidden><h3>Fabricación</h3><ul id="backpackRecipes"></ul></div>
+      <header><h2 id="backpackTitle">Mochila</h2><div id="invPeso"><i></i><span></span></div><button id="invOrdenar" type="button">Ordenar (O)</button><button id="backpackClose" type="button">Cerrar (I)</button></header>
+      <div id="invArriba">
+        <div id="invEquipo"><div id="invIzq"></div><canvas id="invCuerpo" aria-hidden="true"></canvas><div id="invDer"></div></div>
+        <div id="invCampo" tabindex="-1" aria-label="Cuadrícula de la mochila"></div>
+      </div>
+      <div id="invFuera" hidden></div>
+      <div id="invAbajo"><div id="invFicha"></div><div id="invFabrica" hidden><h3>Fabricación</h3><ul></ul></div></div>
+      <p id="invAyuda"></p>
     </section>
   </div>
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
@@ -117,6 +123,7 @@
 <!-- el juego: scripts clásicos que comparten el ámbito global; el orden importa (ver tests/check.js) -->
 <script src="js/config.js"></script>
 <script src="js/juego/botin.js"></script>
+<script src="js/juego/cuadricula.js"></script>
 <script src="js/backpack.js"></script>
 <script src="js/core/arranque.js"></script>
 <script src="js/core/render.js"></script>
@@ -222,6 +229,8 @@
 <script src="js/juego/red-otros.js"></script>
 <script src="js/juego/inicio-escena.js"></script>
 <script src="js/juego/menu.js"></script>
+<script src="js/juego/inventario-cuerpo.js"></script>
+<script src="js/juego/inventario-vista.js"></script>
 <script src="js/core/bucle.js"></script>
 <script src="js/juego/probador.js"></script>
 </body>

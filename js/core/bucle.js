@@ -3,11 +3,7 @@
 "use strict";
 /* ================= Bucle ================= */
 let last=performance.now(),acc=0;const FIX=1/60;const PS={x:0,y:0,z:0},IP={x:0,y:0,z:0},_inp2={};
-const backpackView={
-  panel:$("backpack"),title:$("backpackTitle"),items:$("backpackItems"),
-  workshop:$("backpackWorkshop"),recipes:$("backpackRecipes")
-};
-backpack=createMetroBackpack(st,hpMax,enMax,toast,backpackView);
+backpack=createMetroBackpack(st,hpMax,enMax,toast,{cambio:()=>inventario.refrescar()});
 backpack.begin();
 function saveSession(){
   if(typeof GS==="undefined"||!GS||redAjena()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la mochila de la partida en red no pisa la guardada jugando solo
@@ -27,12 +23,11 @@ function openBackpack(atBench=false){
   for(const key in keys)keys[key]=false;
   for(const key in pressedK)delete pressedK[key];
   if(locked())document.exitPointerLock();
-  backpack.open(atBench);
-  $("backpackClose").focus();
+  inventario.abrir(atBench);
 }
 function closeBackpack(){
-  if(backpackView.panel.hidden)return;
-  backpack.close();
+  if(!inventario.abierto)return;
+  inventario.cerrar();
   saveSession();
   paused=false;
   lockPtr();
@@ -41,9 +36,9 @@ $("backpackOpen").addEventListener("click",()=>openBackpack());
 $("backpackClose").addEventListener("click",closeBackpack);
 addEventListener("keydown",e=>{
   if(e.repeat||!started)return;
-  if(e.code==="KeyI"||(e.code==="Escape"&&!backpackView.panel.hidden)){
+  if(e.code==="KeyI"||(e.code==="Escape"&&inventario.abierto)){
     e.preventDefault();
-    if(backpackView.panel.hidden)openBackpack();else closeBackpack();
+    if(inventario.abierto)closeBackpack();else openBackpack();
   }else if(e.code==="KeyH"&&!paused&&!st.inmovil){
     if(backpack.use("medkit"))saveSession();
   }
@@ -125,7 +120,7 @@ function frame(now){
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);
-  updAvanzadas(dt);updEstanque(dt,inp);updPosta(dt);updMinijuego(dt);updMisionesRed();
+  updAvanzadas(dt);updEstanque(dt,inp);updPosta(dt);updMinijuego(dt);updMisionesRed();inventario.cuadro(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}

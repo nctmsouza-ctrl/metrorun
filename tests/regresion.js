@@ -85,6 +85,48 @@ const PRUEBAS = {
     await p.screenshot({ path: path.join(OUT, 'refugio-salida.png') }); await p.close();
     return Object.assign({ ok: !errs.length && r.enBase && r.enGaleria && r.enAnden && r.envMetroOk && r.cargado && r.enSuperficie && r.colisionesMetro >= 10, errores: errs }, r);
   },
+  // mochila en cuadrícula, con el mouse de verdad, teclado y un mando de mentira: arrastrar, girar, equipar, comparar; nada se sale del panel
+  async inventario(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && !paused);
+    await p.evaluate(() => { prog.voc = 'veterinario'; backpack.begin(); backpack.add('vest'); backpack.add('carabina'); });
+    await p.keyboard.press('KeyI'); await p.waitForFunction(() => inventario.abierto);
+    const mal = [], si = (n, v) => { if (!v) mal.push(n); };
+    const centro = q => p.evaluate(q => { const r = (q.r ? document.querySelector(`[data-r="${q.r}"]`) : document.querySelector(`#invCampo [data-p="${backpack.rejilla().piezas.findIndex(x => x.id === q.id)}"]`)).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
+    const lugar = id => p.evaluate(id => { const q = backpack.rejilla().piezas.find(x => x.id === id); return q && [q.x, q.y, q.r]; }, id);
+    const casilla = (x, y) => p.evaluate(([x, y]) => { const r = document.getElementById('invCampo').getBoundingClientRect(), c = r.width / CONFIG.inventario.ancho; return [r.x + (x + 0.5) * c, r.y + (y + 0.5) * c]; }, [x, y]);
+    const lleva = async (de, a, tecla) => { await p.mouse.move(...de); await p.mouse.down(); await p.mouse.move(de[0] + 12, de[1] + 4); await p.mouse.move(...a, { steps: 4 }); if (tecla) await p.keyboard.press(tecla); await p.mouse.up(); };
+    // medidas: todo dentro del panel y las ranuras no pisan la cuadrícula
+    const med = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), S = q('#backpack section'), m = [];
+      for (const s of ['#backpack header', '#invIzq', '#invCuerpo', '#invDer', '#invCampo', '#invAbajo', '#invAyuda']) { const r = q(s); if (r.left < S.left || r.right > S.right + 1 || r.top < S.top || r.bottom > S.bottom + 1 || r.width < 20 || r.height < 8) m.push(s + ' ' + [r.left, r.top, r.right, r.bottom].map(Math.round)); }
+      if (q('#invDer').right > q('#invCampo').left) m.push('ranuras sobre la cuadrícula'); if (S.height > innerHeight || S.width > innerWidth) m.push('panel más grande que la pantalla'); return m; });
+    mal.push(...med);
+    // arrastrar a una casilla, y girar en el aire
+    await lleva(await centro({ id: 'medkit' }), await casilla(9, 5)); si('arrastra', String(await lugar('medkit')) === '9,5,0');
+    await lleva(await centro({ id: 'vest' }), await casilla(40, 5)); const v0 = await lugar('vest'); si('soltar afuera no mueve', !!v0);
+    const hueco = await p.evaluate(() => { const C = backpack.rejilla(), i = C.piezas.findIndex(q => q.id === 'carabina'); for (let x = 0; x < C.ancho; x++) for (let y = 0; y < 2; y++) if (C.prueba(i, x, y, 1) === 'libre') return [x, y]; });
+    await lleva(await centro({ id: 'carabina' }), await casilla(hueco[0], hueco[1] + 2), 'KeyR'); si('gira', (await lugar('carabina'))?.[2] === 1);
+    // ficha con comparación, y a la ranura
+    await p.mouse.click(...await centro({ id: 'carabina' })); const ficha = await p.evaluate(() => document.getElementById('invFicha').innerText);
+    si('compara', /Carabina/.test(ficha) && /Comparado con Rifle de cerrojo/.test(ficha) && /▼/.test(ficha) && /▲/.test(ficha));
+    const alto = await p.evaluate(() => { const f = document.getElementById('invFicha'); return f.scrollHeight <= f.clientHeight + 1; }); si('la ficha cabe', alto);
+    await lleva(await centro({ id: 'carabina' }), await centro({ r: 'principal' })); si('equipa arrastrando', await p.evaluate(() => backpack.ranura('principal') === 'carabina' && AR.id === 'carabina' && backpack.quantity('cerrojo') === 1));
+    await p.waitForTimeout(450); await p.mouse.dblclick(...await centro({ id: 'vest' })); si('doble clic', await p.evaluate(() => backpack.chaleco === 'vest'));
+    await lleva(await centro({ r: 'chaleco' }), await casilla(6, 4)); si('de la ranura a la mochila', await p.evaluate(() => backpack.chaleco === null) && !!await lugar('vest'));
+    // dejar pide confirmar
+    await p.mouse.click(...await centro({ id: 'scrap' })); await p.click('#invFicha .dejar'); si('pide confirmar', await p.evaluate(() => backpack.quantity('scrap') === 4)); await p.click('#invFicha .dejar'); si('deja', await p.evaluate(() => backpack.quantity('scrap') === 0));
+    // teclado: O ordena, flechas y Enter mueven
+    await p.keyboard.press('KeyO'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
+    const id0 = await p.evaluate(() => backpack.rejilla().piezas.find(q => q.x === 0 && q.y === 0).id); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); si('teclado', (await lugar(id0))?.[1] === 4);
+    // mando: cruceta, A, X (equipa) y B (cierra)
+    await p.evaluate(() => { window._gp = { index: 0, id: 'prueba', axes: [0, 0, 0, 0], buttons: [...Array(17)].map(() => ({ pressed: false })) }; navigator.getGamepads = () => [_gp]; gpId = 0; });
+    const cuadros = () => p.evaluate(() => new Promise(r => { let n = 0; const f = () => ++n > 4 ? r() : requestAnimationFrame(f); f(); })); const boton = async i => { await p.evaluate(i => { _gp.buttons[i].pressed = true; }, i); await cuadros(); await p.evaluate(i => { _gp.buttons[i].pressed = false; }, i); await cuadros(); };
+    await cuadros(); await boton(13); si('ayuda del mando', /RB ordena/.test(await p.evaluate(() => document.getElementById('invAyuda').textContent)));
+    for (let i = 0; i < 12; i++) await boton(14); await boton(12); await boton(12); await boton(2); si('mando saca la principal', await p.evaluate(() => backpack.ranura('principal') === null && !!AR.id));
+    await boton(1); si('mando cierra', await p.evaluate(() => !inventario.abierto && !paused)); si('personaje a la vista', await p.evaluate(() => !invCuerpo.falla && !!invCuerpo.K));
+    si('guardada con lugares', await p.evaluate(() => GS.load().bag.piezas.length > 0));
+    await p.close(); return { ok: !errs.length && !mal.length, mal, errores: errs };
+  },
   // HUD limpio, retrato, mochila (I) y ajustes (T)
   async hud(b) {
     const { p, errs } = await abrir(b);
@@ -800,7 +842,7 @@ const PRUEBAS = {
       usa('humo'); B.add('molotov', 2); B.add('fuegos', 1); si('dos a la vez', B.ranura('lanzable') === 'humo' && B.ranura('lanzable2') === 'molotov'); armasEntrada({ lanzable: true }); si('G pasa al otro', AR.id === 'molotov');
       { const g = JSON.parse(JSON.stringify(B.exportState())); B.begin(); B.importState(g); si('guarda lanzables', B.quantity('humo') === 2 && B.quantity('molotov') === 2 && B.quantity('fuegos') === 1 && B.ranura('lanzable2') === 'molotov' && !ARMAS[AR.id].lanza); }
       // la Artista arma molotov sin banco; el resto no
-      const receta = voc => { prog.voc = voc; B.begin(); B.add('scrap', 4); openBackpack(); const li = [...document.querySelectorAll('#backpackRecipes li')].find(l => /Molotov/.test(l.textContent)), bt = li && li.querySelector('button'); if (bt) bt.click(); closeBackpack(); return B.quantity('molotov'); };
+      const receta = voc => { prog.voc = voc; B.begin(); B.add('scrap', 4); openBackpack(); const li = [...document.querySelectorAll('#invFabrica li')].find(l => /Molotov/.test(l.textContent)), bt = li && li.querySelector('button'); if (bt) bt.click(); closeBackpack(); return B.quantity('molotov'); };
       si('receta', receta('grafitera') === 1 && receta('atleta') === 0);
       // dejar un arma ajena hace lugar; las propias no se dejan
       usa('hacha', 'medica'); si('dejar', B.soltar('hacha') && !B.quantity('hacha') && B.quantity(AR.id) && !B.soltar('pistol'));
@@ -1085,7 +1127,7 @@ const PRUEBAS = {
       si('trae chatarra', trae.scrap >= 7); si('trae cartucho', trae.cartucho >= 1 && ciclo.aire.repuestos.length === B.quantity('cartucho'));
       // de vuelta en el banco: con la chatarra traída (sin contar la inicial) se fabrica
       escenas.enterBase(true); updCiclo(0.01); openBackpack(true);
-      const li = [...document.querySelectorAll('#backpackRecipes li')].find(l => /9 mm/.test(l.textContent)), n0 = B.quantity('b9'), sc = B.quantity('scrap');
+      const li = [...document.querySelectorAll('#invFabrica li')].find(l => /9 mm/.test(l.textContent)), n0 = B.quantity('b9'), sc = B.quantity('scrap');
       const boton = li && li.querySelector('button'); if (boton) boton.click();
       si('fabrica', B.quantity('b9') > n0 && B.quantity('scrap') === sc - 2 && sc >= 7); closeBackpack();
       // enemigos: muchas muertes dejan material, y nunca armas
@@ -1183,7 +1225,7 @@ const PRUEBAS = {
 
 (async () => {
   const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PRUEBAS);
-  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/`;
+  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/?solo`;
   const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   let fallas = 0, b;
   try {

@@ -26,11 +26,12 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - PM-01, muebles (por aprobar, rama `claude/project-thread-quo6k3`): 35 muebles y equipos de la base rehechos en Blender (`tools/blender/base.py`, `base2.py`, `base_lib.py`; se colocan con `pieza` en `metro-base.js`). Los modelos antiguos se comprimieron (color WebP, posiciones de 16 bits). Hecho con Claude.
 - PM-01, acabado (por aprobar): texturas a escala, cantos redondeados, sombras, humedad y charcos; radio, purificadora, almacén, clínica, perrera y turnos con sus objetos (`metro-acabado.js`, `metro-estaciones.js`).
 - Pantalla limpia (por aprobar): sin barras, nombres, números ni salpicadura al pegar; solo avisos de aire, caída, Torre y "por qué no se pudo". Se reactiva en `CONFIG.pantalla`.
+- Mochila en cuadrícula, entrega 1 (por jugar, rama `claude/project-thread-zikzkl`, hecho con Claude): 10×6 casillas, ranuras con tu personaje, arrastrar, girar, ordenar y comparar, con mouse, teclado y mando (`cuadricula.js`, `inventario-vista.js`, `CONFIG.inventario`). Pruebas: `node tests/inventario.js` y `node tests/regresion.js inventario`.
+  Falta la entrega 2: soltar cosas al suelo para un compañero (hoy lo que se deja se pierde) y el alijo de PM-01 al lado de la mochila. Toca el servidor.
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.
 - En `main`: imagen 2K, personajes v8, puertas, retroceso, 13 armas, red local con zombis en común.
 - Botín unido: falta que Matías diga si sale poco, justo o demasiado.
 - La historia: la gente vive en el metro; cada salida a la superficie es una apuesta (buscar, decidir cuándo volver, mejorar el refugio).
-
 - Torre Maipú es un ex refugio de lujo (`js/mundo/torre-zonas.js`): hechos vestíbulo, clínica (piso 1) y planta técnica (piso 4); faltan los demás pisos.
 - Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`).
@@ -39,7 +40,6 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), El Ariete llega al cerrar los tres accesos, vuelve la luz y queda guardada. También en red.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
 - Feria libre (por probar): calle entre la Torre y el centro comercial (x −138..−24, z −154), toldos para correr por arriba y la misión "cadena de frío" (`js/mundo/feria.js`, `js/juego/posta*.js`, `CONFIG.posta`). También en red; sin modelos nuevos.
-
 - Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. También en red; `?reiniciaEstanque` la reinicia.
 - Peso de los modelos (por jugar): `modelos.js` bajó de 40,3 a 18,7 MB sin achicar texturas (AVIF y compresor propio: `tools/modelos-codec.js`, `js/mundo/modelos-lector.js`).
   Personajes, perro y 8 muebles llevan dos versiones livianas (`tools/modelos-lod.js`, `CONFIG.mundo.lodPantalla`). `npm run modelos` ahora pide ffmpeg.

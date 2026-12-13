@@ -145,18 +145,9 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #btn::before,#backpackOpen::before{content:"";width:1.7em;height:1.7em;background:center/contain no-repeat;pointer-events:none}
 #btn::before{background-image:url(../img/iconos/ajustes.png)}
 #backpackOpen::before{background-image:url(../img/iconos/mochila.png)}
-#btn,#backpackOpen,#backpack button{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
-#btn:hover,#backpackOpen:hover,#backpack button:hover{background-color:rgba(20,60,80,.85)}
-#backpack:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#090e1cbb;font-size:1.2em}
-#backpack section{position:relative;width:min(76%,790px);max-height:85%;overflow:auto;border-radius:0;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;padding:.4em 1em}
-#backpack header{display:flex;align-items:center;justify-content:space-between;gap:1em}
-#backpack h2{color:#9aebd9;margin:0;font-size:1.6em}
-#backpack h3{color:#ffd264}
-#backpack ul{padding:0;list-style:none}
-#backpack li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.65em .1em;border-bottom:1px solid #35455b}
-#backpack li small{display:block;color:#b6c7dc}
-#backpack button:disabled{cursor:default;opacity:.5}
-#backpack button:focus-visible,#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
+#btn,#backpackOpen{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
+#btn:hover,#backpackOpen:hover{background-color:rgba(20,60,80,.85)}
+#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
 
 /* ===== Barra de jefe (lista para fases de combate con retratos ilustrados) ===== */
 #bossbar:not([hidden]){position:absolute;left:50%;top:13%;transform:translateX(-50%);width:23em;aspect-ratio:356/98;pointer-events:none;background:url(../img/hud/barraJefe.png) center/100% 100% no-repeat;z-index:1}
@@ -197,21 +188,10 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #stage.calma #uf,#stage.calma #skills,#stage.calma #xp{opacity:.45}
 #stage.calma #mm,#stage.calma #mmf{opacity:.6}
 /* HUD sin neón: los marcos (imágenes cian) se apagan a un acero mate; las barras de vida y aire conservan su color para leerse de un vistazo */
-#mmf,#mm,.sk,#xp,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen,#backpack section{filter:saturate(.22) brightness(1.06)}
+#mmf,#mm,.sk,#xp,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen{filter:saturate(.22) brightness(1.06)}
 .bar{filter:saturate(.7)}
 #lvl{color:#e8e4da;text-shadow:1px 1px 0 #000}
 
-/* mochila: íconos de los objetos (renderizados en Blender), grupos y marco mate en vez de neón */
-#backpack section{filter:none;border-image-source:url(../img/hud/panel-mate.png)}
-#backpack button{border-image-source:url(../img/hud/pildora-mate.png);color:#e8e4da}
-#backpack h2{color:#e8e4da}
-#backpack h3{color:#d9c9a0}
-#backpack li{justify-content:flex-start}
-#backpack li>span{flex:1}
-#backpack li small{color:#b9bcc0}
-#backpack button.dejar{opacity:.75;margin-left:.4em}
-#backpack li i.obj{flex:none;width:6.6em;height:3.3em;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #000b)}
-#backpack li.grupo{padding:1em .1em .3em;color:#c9c2a8;font-size:.78em;letter-spacing:.16em;text-transform:uppercase;border-bottom:1px solid #5b6b80}
 #arma .ai{display:block;width:10em;height:4.6em;margin:0 0 .2em auto;background:right center/contain no-repeat;opacity:.92;filter:drop-shadow(0 2px 3px #000c)}
 #help{bottom:15.5em}
 /* jefe y avisos de peligro: siguen rojos (es la señal), pero sin el resplandor de neón */

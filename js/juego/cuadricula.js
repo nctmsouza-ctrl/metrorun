@@ -1,0 +1,99 @@
+/* Metrorunners · js/juego/cuadricula.js — reglas de la cuadrícula de la mochila: qué pieza va en qué casillas, giro, montones y orden.
+   Solo cuentas: no sabe de pantalla, de peso ni de armas en la mano. Cuánto hay de cada cosa lo manda js/backpack.js; aquí solo se
+   decide dónde va. Tamaños en CONFIG.inventario. Se carga también en Node. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+// medida(id) -> [ancho, alto, cuántas unidades caben en un montón]
+function crearCuadricula(ancho,alto,medida){
+  let piezas=[]; // {id,n,x,y,r}: r=1 girada · x=-1 no encontró lugar (solo pasa con partidas viejas o al cambiar de vocación)
+  const lados=(id,r)=>{const m=medida(id);return r?[m[1],m[0]]:[m[0],m[1]];};
+  const toca=(p,x,y,w,h)=>{const [a,b]=lados(p.id,p.r);return p.x>=0&&p.x<x+w&&p.x+a>x&&p.y<y+h&&p.y+b>y;};
+  const dentro=(x,y,w,h)=>x>=0&&y>=0&&x+w<=ancho&&y+h<=alto;
+  // primer lugar libre, de arriba a abajo; girada solo si derecha no cabe
+  function hueco(L,id){
+    for(const r of medida(id)[0]===medida(id)[1]?[0]:[0,1]){
+      const [w,h]=lados(id,r);
+      for(let y=0;y+h<=alto;y++)for(let x=0;x+w<=ancho;x++)if(!L.some(p=>toca(p,x,y,w,h)))return{x,y,r};
+    }
+    return null;
+  }
+  // reparte n unidades en L: primero completa montones, después abre otros. Devuelve lo que no cupo
+  function repartir(L,id,n){
+    const pila=medida(id)[2];
+    for(const p of L)if(n>0&&p.id===id&&p.x>=0){const k=Math.min(n,Math.max(0,pila-p.n));p.n+=k;n-=k;}
+    while(n>0){const q=hueco(L,id);if(!q)break;const k=Math.min(n,pila);L.push({id,n:k,...q});n-=k;}
+    return n;
+  }
+  const copia=L=>L.map(p=>({...p}));
+  return{
+    ancho,alto,lados,
+    get piezas(){return piezas;},
+    get fuera(){return piezas.reduce((n,p)=>n+(p.x<0?1:0),0);},
+    cabe(id,n){return n-repartir(copia(piezas),id,n);},
+    // deja en la cuadrícula justo esas cantidades (Map id -> n) sin mover lo que ya tenía lugar
+    ajustar(quiere){
+      const hay=new Map();
+      for(const p of piezas)hay.set(p.id,(hay.get(p.id)||0)+p.n);
+      for(const [id,n] of hay){
+        let sobra=n-(quiere.get(id)||0);
+        // se gasta primero lo que no tiene lugar y después el montón más chico
+        for(const p of piezas.filter(p=>p.id===id).sort((a,b)=>(a.x<0?0:1)-(b.x<0?0:1)||a.n-b.n)){if(sobra<=0)break;const k=Math.min(sobra,p.n);p.n-=k;sobra-=k;}
+      }
+      piezas=piezas.filter(p=>p.n>0);
+      for(const p of piezas.filter(p=>p.x<0)){piezas.splice(piezas.indexOf(p),1);const r=repartir(piezas,p.id,p.n);if(r)piezas.push({...p,n:r});}
+      for(const [id,n] of quiere){
+        const falta=n-(hay.get(id)||0);
+        if(falta>0){const r=repartir(piezas,id,falta);if(r)piezas.push({id,n:r,x:-1,y:-1,r:0});}
+      }
+    },
+    // qué pasaría al dejar la pieza i ahí: "libre", "junta" (mismo montón), "cambia" (trueque con la que estaba) o null
+    prueba(i,x,y,r){
+      const p=piezas[i],[w,h]=lados(p.id,r);
+      if(!dentro(x,y,w,h))return null;
+      const T=piezas.filter(q=>q!==p&&toca(q,x,y,w,h));
+      if(!T.length)return"libre";
+      if(T.length>1)return null;
+      if(T[0].id===p.id&&medida(p.id)[2]>1)return T[0].n<medida(p.id)[2]?"junta":null;
+      const L=piezas.filter(q=>q!==p&&q!==T[0]).concat({...p,x,y,r});
+      return hueco(L,T[0].id)?"cambia":null;
+    },
+    mover(i,x,y,r){
+      const que=this.prueba(i,x,y,r),p=piezas[i];
+      if(!que)return false;
+      const [w,h]=lados(p.id,r),o=piezas.find(q=>q!==p&&toca(q,x,y,w,h)),antes={x:p.x,y:p.y};
+      if(que==="junta"){const k=Math.min(p.n,medida(p.id)[2]-o.n);o.n+=k;p.n-=k;piezas=piezas.filter(q=>q.n>0);return true;}
+      Object.assign(p,{x,y,r});
+      if(que==="cambia"){
+        // la que estaba se va al lugar que quedó libre, o al primero donde quepa
+        const L=piezas.filter(q=>q!==o),[a,b]=lados(o.id,o.r);
+        if(dentro(antes.x,antes.y,a,b)&&!L.some(q=>toca(q,antes.x,antes.y,a,b)))Object.assign(o,antes);
+        else Object.assign(o,hueco(L,o.id));
+      }
+      return true;
+    },
+    // junta los montones y acomoda de la pieza más grande a la más chica. Si así cupiera menos que antes, no toca nada
+    ordenar(){
+      const suma=new Map();
+      for(const p of piezas)suma.set(p.id,(suma.get(p.id)||0)+p.n);
+      const area=id=>medida(id)[0]*medida(id)[1],L=[];
+      let resto=0;const fuera=[];
+      for(const id of [...suma.keys()].sort((a,b)=>area(b)-area(a)||medida(b)[0]-medida(a)[0]||(a<b?-1:1))){
+        const r=repartir(L,id,suma.get(id));
+        if(r){resto++;fuera.push({id,n:r,x:-1,y:-1,r:0});}
+      }
+      if(resto>this.fuera)return false;
+      piezas=[...L,...fuera];
+      return true;
+    },
+    exportar(){return piezas.map(p=>[p.id,p.n,p.x,p.y,p.r]);},
+    // recupera los lugares guardados; lo que venga mal (fuera, encimado, desconocido) se descarta y ajustar() lo vuelve a poner
+    cargar(D){
+      piezas=[];
+      for(const d of Array.isArray(D)?D:[]){
+        if(!Array.isArray(d)||!medida(d[0]))continue;
+        const [id,n,x,y]=d,r=d[4]?1:0,[w,h]=lados(id,r);
+        if(![n,x,y].every(Number.isInteger)||n<1||n>medida(id)[2]||!dentro(x,y,w,h)||piezas.some(p=>toca(p,x,y,w,h)))continue;
+        piezas.push({id,n,x,y,r});
+      }
+    }
+  };
+}
