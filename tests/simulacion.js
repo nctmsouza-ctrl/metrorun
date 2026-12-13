@@ -28,6 +28,15 @@ for (const fp of [false, true]) {
   prueba('impulso' + (fp ? '1P' : '3P'), a.trote < 0.4 && a.sprint > 0.7 && a.sprint < 1.3 && a.freno > 0.3 && a.freno < 0.6, a);
 }
 
+// sigilo: baja a su paso aunque se apriete el sprint, no salta a otro estado y al soltar vuelve al trote; el comando de red lo lleva y los demás lo reciben
+const sig = evaluar(`(() => { const j = players[0], s = j.st, v = () => +Math.hypot(s.vx, s.vz).toFixed(2), r = {};
+  Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, onGround: true, sta: 100, exh: false, sprinting: false, face: 0 }); j.cam.yaw = 0;
+  const va = (n, b) => { for (let f = 0; f < n; f++) { s.x = -716; s.z = 20; redPaso(j, [f, 0, 1, b, 0, 0], 1 / 60); } };
+  va(60, 0); r.trote = v(); va(60, RED_BOT.sigilo | RED_BOT.sprint); r.sigilo = v(); r.on = s.sigilo && !s.sprinting; r.tiro = alturaTiro(s);
+  const o = nuevoEstado(); redPoner(o, RED_VER, RED_VER_B, redLeer(s, RED_VER, RED_VER_B)); r.red = o.sigilo && redComandoValido([1, 0, 1, 511, 0, 0]);
+  va(60, 0); r.vuelve = v(); r.off = !s.sigilo; return r; })()`);
+prueba('sigilo', Math.abs(sig.sigilo - evaluar('CONFIG.sigilo.vel')) < 0.05 && sig.on && sig.off && sig.red && sig.tiro < 1.38 && sig.vuelve > 6, sig);
+
 // una pared lo detiene
 const pared = evaluar(`(() => { const s = players[0].st, m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 3 && b.z1 - b.z0 > 3
     && !qBoxes(b.x0 - 4, b.x0 - 0.1, (b.z0 + b.z1) / 2 - 1, (b.z0 + b.z1) / 2 + 1).some(k => k !== b && k.x0 < b.x0 - 0.05 && k.y1 > 0.05));

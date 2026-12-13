@@ -41,10 +41,10 @@ function ritmoPaso(hv,acc=0){
 function medidaPaso(s,hv,R){
   const om=s.omS||ritmoPaso(hv),x=clamp((hv-2.2)/4.3,0,1);
   R.g=clamp((hv-2.2)/0.8,0,1);R.m=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed));
-  R.del=lerp(0.28,0.36,x);R.largo=lerp(0.5,0.73,x); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo
+  R.del=lerp(lerp(0.28,0.36,x),0.27,R.m);R.largo=lerp(lerp(0.5,0.73,x),0.6,R.m); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo. En sprint pisa más debajo del cuerpo: así la cadera va alta y la rodilla casi recta
   R.dur=clamp(R.largo*om/Math.max(hv,0.5),0.5,2.9);R.largo=R.dur*hv/om;
   const vuelo=(Math.PI-R.dur)/om;
-  R.alto=lerp(0.75,0.73,x);R.hunde=0.03*CONFIG.carrera.peso*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
+  R.alto=lerp(lerp(0.75,0.73,x),CONFIG.carrera.cadera,R.m);R.hunde=lerp(0.03,0.012,R.m)*CONFIG.carrera.peso*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
   R.fL=vuelta(s.phase-PASO0);R.fR=vuelta(s.phase-PASO0+Math.PI);
   return R;
 }
@@ -195,7 +195,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     if(g>0){R.on=true;R.L=piernaCarrera(R.fL,hv,R);R.R=piernaCarrera(R.fR,hv,R);
       for(const k of ["th","kn","an","to"]){l[k]=lerp(l[k],R.L[k],g);r[k]=lerp(r[k],R.R[k],g);}}
     const D=Math.max(Math.exp(-(s.runT||0)/(s.sprinting?4.4:3.2)),clamp(s.acc/18,0,1)*0.9);s.driveD=D;
-    const Ls=(0.14+0.62*D+0.03*aa)*(1-0.55*w)+CONFIG.carrera.inclina*m;TJ.hipsRX=-0.3*Ls+0.09*aa*(1-0.5*w)*Math.sin(2*fL+0.6)*(1-0.5*g);TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
+    const Ls=(lerp(0.14,0.12,m)+0.62*lerp(D,D*D*D*D,m)+0.03*aa)*(1-0.55*w)+CONFIG.carrera.inclina*m; /* en sprint, la inclinación del arranque se va en un segundo */TJ.hipsRX=-0.3*Ls+0.09*aa*(1-0.5*w)*Math.sin(2*fL+0.6)*(1-0.5*g);TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
     TJ.thLX=l.th-TJ.hipsRX;TJ.knL=l.kn;TJ.anL=l.an;TJ.toL=l.to;TJ.thRX=r.th-TJ.hipsRX;TJ.knR=r.kn;TJ.anR=r.an;TJ.toR=r.to;
     TJ.thLZ=lerp(-0.02,0.04,g);TJ.thRZ=-TJ.thLZ; // corriendo, los pies caen casi en una línea
     const am=(x)=>(-0.35+(x+0.35)*sc*1.3*(1-0.6*w))+Ls;
@@ -326,6 +326,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.shRX+=0.6*crouch;
     TJ.hdRX+=0.3*crouch;
   }
+  poseSigilo(s,hv,dt,K,air);
   actitud(s,hv,K);
   brazosArma(s,hv,K);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
@@ -346,9 +347,9 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const ks=1-Math.exp(-10*dt);
   // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
   K.seco=R.on?Math.min(1,(K.seco||0)+dt/0.18):0;
-  const kl=1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
+  const sg=K.sigW||0,kl=R.on||!sg?1-Math.exp(-lerp(48,400,K.seco*K.seco*(R.g||0))*dt):1-Math.exp(-160*sg*dt-24*dt),kb=1-Math.exp(-lerp(48,90,K.seco)*dt);
   for(const n of JN){
-    const kk=R.on&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
+    const kk=(R.on||sg>0.5)&&PIERNA.has(n)?kl:R.on&&BRAZO.has(n)?kb:(n==="packX"||n==="packZ"||n==="kitX"||n==="kitZ"||n==="coatX"||n==="coatZ"||n==="antX"||n==="antZ")?ks:k;
     CJ[n]+=(TJ[n]-CJ[n])*kk;
   }
   const C=CJ;
@@ -376,6 +377,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     K.baja=(K.baja||0)+(clamp(q,-0.4,0)-(K.baja||0))*(1-Math.exp(-25*dt));
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
+  if(sg>0&&!air)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):30)*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
@@ -408,10 +410,10 @@ const ACTITUD={
 function actitud(s,hv,K){
   const A=ACTITUD[K.voc];
   if(!A||!s.onGround||s.sliding||s.flipT>0||s.dashT>0||s.skidT>0)return;
-  const TJ=K.TJ,t=K.animT,m=clamp((hv-0.5)/2.5,0,1),q=(1-m)*clamp(s.sq===undefined?1:s.sq*2-1,0,1),inc=A.inc+(A.incC-A.inc)*clamp(hv/8,0,1);
+  const TJ=K.TJ,t=K.animT,m=clamp((hv-0.5)/2.5,0,1),q=(1-m)*(1-(K.sigW||0))*clamp(s.sq===undefined?1:s.sq*2-1,0,1),sprint=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),sg=K.sigW||0,rod=A.rod*(1-0.8*sprint)*(1-sg),inc=(A.inc+(A.incC-A.inc)*clamp(hv/8,0,1))*(1-0.5*sprint);
   TJ.spRX+=inc*0.45;TJ.chRX+=inc*0.55;TJ.hdRX+=A.cab-inc*0.4;
   TJ.thLZ-=A.ancho;TJ.thRZ+=A.ancho;
-  TJ.thLX+=A.rod;TJ.thRX+=A.rod;TJ.knL+=A.rod*1.9;TJ.knR+=A.rod*1.9;TJ.anL+=A.rod*0.2;TJ.anR+=A.rod*0.2;
+  TJ.thLX+=rod;TJ.thRX+=rod;TJ.knL+=rod*1.9;TJ.knR+=rod*1.9;TJ.anL+=rod*0.2;TJ.anR+=rod*0.2;
   TJ.bob*=A.bote;TJ.hipsRZ*=A.cad;TJ.hipsRY*=A.cad;
   if(q>0.01){ // en reposo: peso sobre una pierna, que pasa despacio de un lado al otro
     const w=Math.sin(t*A.ritmo[1]),am=A.ritmo[0]*q,pe=A.peso*q;
@@ -577,7 +579,7 @@ function pieReposo(dt,hv,s,K,FP){
   hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
   let y=hips.position.y;
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
-    _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,suelta?-0.07:0.03);
+    _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,(suelta?-0.07:0.03)+(suelta?-0.13:0.11)*(K.sigW||0)); // agachado, un pie bien adelante del otro
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
@@ -591,10 +593,10 @@ function pieReposo(dt,hv,s,K,FP){
 }
 // Corriendo, el apoyo lo dice la fase del paso (K.paso) y lo que queda quieto es la punta del pie; caminando, lo dice la altura del tobillo.
 // F.lock: dónde quedó la punta en el mundo · F.o: cuánto hay que correr el pie para que siga ahí (al despegar se desvanece)
-function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,R=K.paso,ok=s.onGround&&hv>2.2&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
+function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,S=K.sigPaso,sig=!!S&&S.on,R=sig?S:K.paso,ok=s.onGround&&hv>(sig?0.3:2.2)&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
   if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;if(FL[k].o)FL[k].o.set(0,0,0);}return;}
   player.updateMatrixWorld(true);
-  const Lm=31*V*0.9985,corre=R&&R.on&&R.g>0.5;
+  const Lm=31*V*0.9985,corre=sig||R&&R.on&&R.g>0.5;
   for(const [k,leg] of [["L",legL],["R",legR]]){const F=FL[k],o=F.o||(F.o=new THREE.Vector3());
     leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);
     const contact=corre?R["f"+k]<R.dur:_fT.y-player.position.y<4*V+0.07;

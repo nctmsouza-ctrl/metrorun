@@ -101,7 +101,7 @@ function arrojar(a){
   sfxArma(AR.id,"tiro");
   return true;
 }
-const miraLanzable=a=>apuntar(st.x,st.y+1.38,st.z,a.alcance,0);
+const miraLanzable=a=>apuntar(st.x,st.y+alturaTiro(st),st.z,a.alcance,0);
 // la mano se abre: sale el objeto
 function soltarLanzable(a){
   const b=enMano();
@@ -136,7 +136,7 @@ function updLanzable(dt,a){
   if(!ver)return;
   encarar(cam.yaw,0.12);
   const m=miraLanzable(a),v=a.vel,P=curvaEl.geometry.attributes.position,g=a.caida,h=1/45;
-  let x=st.x,y=st.y+1.38,z=st.z,vx=m.d[0]*v,vy=m.d[1]*v+0.5*g*Math.min(m.dist,a.alcance)/v,vz=m.d[2]*v,n=0;
+  let x=st.x,y=st.y+alturaTiro(st),z=st.z,vx=m.d[0]*v,vy=m.d[1]*v+0.5*g*Math.min(m.dist,a.alcance)/v,vz=m.d[2]*v,n=0;
   for(;n<95;n++){
     const L=Math.hypot(vx,vy,vz)*h,dx=vx*h/L,dy=vy*h/L,dz=vz*h/L,w=Math.min(rayoMuro(x,y,z,dx,dy,dz,L+0.02),dy<0?(0.02-y)/dy:Infinity);
     {const q=0.5*Math.max(0,1-n/14);P.setXYZ(n,x-m.d[2]*q,y,z+m.d[0]*q);} // parte de la mano, a la derecha: de frente taparía la mira

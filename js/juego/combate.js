@@ -44,7 +44,7 @@ function enemyCanSee(e,d,st=players[0].st){
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
   const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
   if(dot/d<Math.cos(e.fov||1.75))return false;
-  const ox=e.x,oy=e.y+e.h*.68,oz=e.z,tx=st.x,ty=st.y+1.0,tz=st.z;
+  const ox=e.x,oy=e.y+e.h*.68,oz=e.z,tx=st.x,ty=st.y+(st.sigilo?CONFIG.sigilo.altura:1),tz=st.z;
   const dx=tx-ox,dy=ty-oy,dz=tz-oz,L=Math.hypot(dx,dy,dz)||1;
   const q=qBoxes(Math.min(ox,tx)-.2,Math.max(ox,tx)+.2,Math.min(oz,tz)-.2,Math.max(oz,tz)+.2);
   return rayHit(q,ox,oy,oz,dx/L,dy/L,dz/L,.25,Math.max(.3,L-.25))>=L-.65;

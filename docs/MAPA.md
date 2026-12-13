@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 43 KB, 550 líneas
+## js/config.js — 44 KB, 584 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -14,9 +14,9 @@ _aún sin usar:_
 _armas y munición: los números están en CONFIG (js/config.js)_
 `RAN:14` `VIEJAS:24` `DEFAULT_ROLE:38` `add:59` `spend:68` `equipar:78` `darArma:84` `soltar:93` `equipoInicial:106` `begin:122` `use:137` `craft:171` `row:183` `render:214` `open:247` `close:254` `cargar:262` `exportState:274` `importState:278`
 
-## js/core/arranque.js — 3 KB, 63 líneas
+## js/core/arranque.js — 4 KB, 64 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
-`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:34` `lerp:37` `clamp:38` `rng:40` `simSemilla:53` `simRnd:54`
+`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:35` `lerp:38` `clamp:39` `rng:41` `simSemilla:54` `simRnd:55`
 
 ## js/core/render.js — 5 KB, 100 líneas
 _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
@@ -186,7 +186,8 @@ _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni dron
 _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
 `TEX_FILE:14` `tex:18` `material:129` `cable:178` `festoon:185` `clothesline:193` `floor:219` `mosaicWall:223` `greenCross:232` `crateStack:252` `beacon:253` `jerseyBarrier:260` `baseBuild:273` `ticketDesk:282` `turnstile:291` `shelf:296` `mezzBuild:305` `railArch:351` `wagonHome:357` `platformBuild:408` `update:472` `build:495` `enterBase:497` `enterMezz:503` `enterPlatform:509` `exit:515` `setSurfaceZone:521` `dispose:522`
 
-## js/juego/personajes-datos.js — 1 KB, 19 líneas
+## js/juego/personajes-datos.js — 2 KB, 34 líneas
+`MC_SPRINT:20`
 
 ## js/juego/personajes-redondos.js — 20 KB, 259 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
@@ -212,21 +213,25 @@ _percentil 97: una correa o una manguera suelta no engorda el tronco_
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
 
-## js/juego/trajes.js — 9 KB, 110 líneas
+## js/juego/trajes.js — 15 KB, 168 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajeSobra:46` `_trajeCuerpo:54` `trajeOri:68` `trajeHuesos:73` `trajePiezas:78` `trajeEspalda:91` `trajePone:93` `_trajeViste:101` `trajeMira:109`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:68` `_trajeReparte:73` `_trajeConHueso:87` `TRAJE_PONCHO:92` `_trajePoncho:93` `_trajeCuerpo:110` `trajeOri:126` `trajeHuesos:131` `trajePiezas:136` `trajeEspalda:149` `trajePone:151` `_trajeViste:159` `trajeMira:167`
 
-## js/juego/trajes-fisica.js — 12 KB, 126 líneas
+## js/juego/trajes-fisica.js — 12 KB, 129 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
-`TRAJE_CAPS:11` `TELA_ALIAS:13` `telaDe:15` `_capDist:22` `trajeCadenas:26` `_trajeEn:44` `trajeViento:47` `trajeFisica:52` `_trajeAire:69` `_trajeUne:85` `_trajeAta:90` `_trajeLargo:104` `_trajeGira:105` `trajeOnda:113` `TRAJE_ONDA_GLSL:120`
+`TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:86` `_trajeAta:91` `_trajeLargo:107` `_trajeGira:108` `trajeOnda:116` `TRAJE_ONDA_GLSL:123`
 
 ## js/juego/personajes.js — 3 KB, 36 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 29 KB, 529 líneas
+## js/juego/personajes-anim.js — 37 KB, 617 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:332` `actitud:340` `SOSTEN:363` `brazosArma:364` `poseArma:401` `_ikFK:433` `manoIzqIK:438` `piernaIK:480` `pieReposo:488` `footIK:509`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:402` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `pieReposo:573` `footIK:596`
+
+## js/juego/personajes-sigilo.js — 3 KB, 35 líneas
+_Una pierna. f: fase desde que pisa. En el apoyo la punta queda quieta en el suelo; en el aire avanza baja y se_
+`SIG_:5` `piernaSigilo:8` `poseSigilo:18`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -246,13 +251,13 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 21 KB, 353 líneas
+## js/core/audio.js — 21 KB, 364 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:83` `tone:105` `_noiseBurst:121` `sfx:137` `SFX_ARMA:237` `SFX_COMUN:292` `sfxArma:294` `updAudio:318`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:245` `SFX_COMUN:300` `sfxArma:302` `updAudio:326`
 
-## js/juego/estado.js — 5 KB, 94 líneas
+## js/juego/estado.js — 5 KB, 95 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
-`PROBADOR:7` `saveProg:18` `CJ_:23` `crearJugador:53` `addPlayer:58` `removePlayer:64` `distJugadores:67` `overlaps:68` `toward:69` `respawnAt:74` `respawn:90`
+`PROBADOR:7` `saveProg:18` `CJ_:23` `crearJugador:54` `addPlayer:59` `removePlayer:65` `distJugadores:68` `overlaps:69` `toward:70` `respawnAt:75` `respawn:91`
 
 ## js/core/entrada.js — 6 KB, 97 líneas
 `GAMEKEYS:6` `doUse:58` `readInput:61`
@@ -273,9 +278,9 @@ _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 =
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
 `ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:260` `golpear:265` `tubazo:274` `dispararArma:297` `disparar:329` `K_ALZA:353` `armasEntrada:355` `updArmas:380` `sueltaMunicion:406`
 
-## js/juego/retroceso.js — 11 KB, 165 líneas
+## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
-`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:52` `retroGolpe:77` `retroPega:78` `retroAnda:89` `retroVaiven:116` `retroRespira:135` `retroCamara:141` `retroVista:147` `retroCuerpo:160`
+`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:52` `retroGolpe:77` `retroPega:78` `retroAnda:89` `retroVaiven:116` `retroRespira:137` `retroCamara:143` `retroVista:149` `retroCuerpo:162`
 
 ## js/juego/armas-piezas.js — 9 KB, 105 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -313,9 +318,9 @@ _fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/core/fisica.js — 13 KB, 319 líneas
+## js/core/fisica.js — 13 KB, 322 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:225`
 
 ## js/core/red-comun.js — 6 KB, 92 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
@@ -325,9 +330,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:150` `redEnemigosEstado:160` `redQuitar:208` `redAtaque:210` `updZombisRed:225`
 
-## js/core/camara.js — 26 KB, 414 líneas
+## js/core/camara.js — 28 KB, 428 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:128` `setFP:149` `bajoTecho:161` `inInterior:166` `updCamera:171` `updUse:234` `SMK:253` `mkSmoke:254` `STM:264` `mkSteam:265` `SPL:275` `mkSplash:276` `MST:290` `mkMist:291` `updFX:305` `updAmbient:350`
+`dogPose:5` `animarCuerpo:36` `animate:73` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:267` `mkSmoke:268` `STM:278` `mkSteam:279` `SPL:289` `mkSplash:290` `MST:304` `mkMist:305` `updFX:319` `updAmbient:364`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

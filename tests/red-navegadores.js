@@ -57,7 +57,7 @@ async function abrir(b, boton, vocacion) {
       addEventListener('keydown', e => { if (e.code === 'KeyW' && !e.repeat) tecla = performance.now(); });
       const f = () => { const t = performance.now(), o = [...otros.values()][0]; if (t - antes > 100) R.largos++; antes = t;
         if (tecla && Math.hypot(st.vx, st.vz) > 0.2) { R.resp.push(t - tecla); tecla = 0; }
-        R.yo.push([t, st.x, st.y, st.z]); if (o) R.otro.push([t, o.pos.x, o.pos.y, o.pos.z]); requestAnimationFrame(f); }; requestAnimationFrame(f);
+        R.yo.push([t, st.x, st.y, st.z]); if (o && o.s.sigilo) R.sigilo = true; if (o) R.otro.push([t, o.pos.x, o.pos.y, o.pos.z]); requestAnimationFrame(f); }; requestAnimationFrame(f);
     })));
     const t0 = Date.now(), p0 = [paquetes, perdidos];
     // 14 s de juego real con el teclado: correr, esprintar, saltar, deslizarse y cambiar de rumbo, cada uno por su lado
@@ -65,7 +65,7 @@ async function abrir(b, boton, vocacion) {
       for (let v = 0; v < 4; v++) {
         await k.down('KeyW'); await wait(700); await k.down('ShiftLeft'); await wait(500); await k.press('Space', { delay: 120 }); await wait(700);
         await k.down(lado); await wait(350); await k.up(lado); await k.down('KeyC'); await wait(250); await k.up('KeyC'); await k.up('ShiftLeft');
-        await k.up('KeyW'); await k.down('KeyS'); await wait(600); await k.up('KeyS'); await wait(450);
+        await k.up('KeyW'); await k.down('KeyS'); await k.down('KeyZ'); await wait(600); await k.up('KeyZ'); await k.up('KeyS'); await wait(450);
       } };
     await Promise.all([jugar(A, 'KeyD'), jugar(B, 'KeyA')]);
     await A.screenshot({ path: path.join(OUT, 'red-a.png') }); await B.screenshot({ path: path.join(OUT, 'red-b.png') });
@@ -77,6 +77,7 @@ async function abrir(b, boton, vocacion) {
       const resp = x.R.resp.map(Math.round), peor = Math.max(...resp), m = x.med;
       prueba('respondeAlInstante' + n, resp.length >= 3 && resp.sort((a, b) => a - b)[resp.length >> 1] < 60, { ms: resp, peor, ojo: 'incluye esperar al siguiente cuadro' });
       prueba('correcciones' + n, m.maxima < 0.5 && m.correcciones < m.mensajes * 0.05, { estados: m.mensajes, corregidos: m.correcciones, mayorMetros: r2(m.maxima), promedioMetros: r2(m.correcciones ? m.suma / m.correcciones : 0) });
+      prueba('sigiloDelOtro' + n, x.R.sigilo === true, {});
       // cuánto se mueve el otro en mi pantalla, el mayor salto entre dos cuadros y si al final está donde él cree
       let salto = 0, bruscos = 0; const o = x.R.otro; for (let i = 1; i < o.length; i++) { const dt = (o[i][0] - o[i - 1][0]) / 1000; if (dt < 0.05) { const m = Math.hypot(o[i][1] - o[i - 1][1], o[i][3] - o[i - 1][3]); salto = Math.max(salto, m); if (m > 0.6) bruscos++; } }
       const real = camino(otro.R.yo), veo = camino(o), fin = Math.hypot(x.otro.x - otro.x, x.otro.y - otro.y, x.otro.z - otro.z);

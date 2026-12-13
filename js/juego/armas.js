@@ -299,7 +299,7 @@ function dispararArma(j,id,dir,op={}){
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
   if(enRed)redTiro(id,dir,op);
   if(!a.mun&&!a.lanza){tubazo(j,id,a,dir,op);return true;}
-  const ox=j.st.x,oy=j.st.y+(j.st.sliding?0.75:1.38),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
+  const ox=j.st.x,oy=j.st.y+alturaTiro(j.st),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
   const boca=j.local&&!SIN_DIBUJO?bocaArma():_bp.set(ox+dir[0]*0.5,oy+dir[1]*0.5,oz+dir[2]*0.5),bx=boca.x,by=boca.y,bz=boca.z;
   if(a.vel)lanzar(j,id,a,ox,oy,oz,desviar(dir,k),op.dist||a.alcance,0.45+0.55*fuerza,dmg*(0.35+0.65*fuerza));
   else{
@@ -340,7 +340,7 @@ function disparar(fuerza=1){
   }
   b.gastar(AR.id);AR.tiros++;
   AR.cd=a.cad*(esAfin(a)&&a.cadAfin||1);
-  const ox=st.x,oy=st.y+(st.sliding?0.75:1.38),oz=st.z;
+  const ox=st.x,oy=st.y+alturaTiro(st),oz=st.z;
   const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
   encarar(Math.atan2(-m.d[0],-m.d[2]),0.45);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});

@@ -29,12 +29,13 @@ const dmgMul=()=>1+CJ_.danoPorNivel*(prog.lvl-1);
 /* ================= Estado del jugador ================= */
 const R=0.26,H=1.56,STEP=0.45,EPS=1e-4;
 const nuevoEstado=()=>({x:CJ_.inicio.x,y:CJ_.inicio.y,z:CJ_.inicio.z,vx:0,vz:0,vy:0,onGround:false,coyote:0,
-buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,slideT:0,wallT:0,wallNx:0,wallNz:0,
+buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,sigilo:false,slideT:0,wallT:0,wallNx:0,wallNz:0,
 wallTouch:false,rising:false,trepa:null,face:0,sq:1,sqv:0,shake:0,phase:0,bank:0,lean:0,aimT:0,flipT:0,
 lead:1,jt:0,jside:0,jlock:false,flipDur:0.55,flipAxis:0,flipDir:1,sta:100,exh:false,staDelay:0,
 sprinting:false,mom:0,skidT:0,skidDir:0,turnV:0,acc:0,pface:0,phv:0,
   hp:100,en:100,invuln:0,cd:[0,0,0,0]});
 const st=nuevoEstado();
+const alturaTiro=s=>s.sliding?0.75:s.sigilo?CONFIG.sigilo.tiro:1.38; // m sobre los pies desde donde sale el disparo
 const cam={yaw:-0.55,pitch:0.3,fx:CJ_.inicio.x,fy:1.3,fz:CJ_.inicio.z,fov:CONFIG.mundo.campoVision,dist:6.5};
 st.hp=hpMax();st.en=enMax();
 /* ================= Lista de jugadores (máx. CONFIG.jugador.maxJugadores) =================

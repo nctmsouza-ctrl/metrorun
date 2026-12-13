@@ -146,7 +146,7 @@ function sfx(kind,opts){
   const o=opts||{},j=0.9+Math.random()*0.2;
   switch(kind){
     case"step":{
-      const z=clamp((o.sprint||0)*CONFIG.carrera.pisada,0,2),v=Math.max(0.25,Math.min(1,o.v||0.6))*(1+0.35*z);
+      const z=clamp((o.sprint||0)*CONFIG.carrera.pisada,0,2),v=Math.max(0.25,Math.min(1,o.v||0.6))*(1+0.35*z)*(o.suave??1);
       if(z>0.05)tone(64*j*(1-0.12*z),30,0.085,"sine",0.04*z); // en sprint, un golpe más grave debajo
       if(o.metal){
         tone(115*j,54,0.055,"triangle",0.032*v);

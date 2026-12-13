@@ -51,7 +51,8 @@ const CONFIG = {
   carrera: {
     cadenciaTrote: 3.9,    // pasos por segundo al trotar
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
-    inclina: 0.12,         // cuánto más se echa adelante el tronco en sprint (rad)
+    inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
+    cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     camara1P: 1,           // cuánto se mece la vista con los pasos en primera persona (0: nada)
@@ -61,6 +62,21 @@ const CONFIG = {
     fovImpulso: 2.5,       // grados de más mientras se acelera a fondo
     viento: 0.05,          // volumen del viento en los oídos a velocidad tope (0: sin viento)
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
+  },
+
+  /* ---- Sigilo: andar agachado (mantener la tecla; en el mando, mantener B a paso lento) ---- */
+  sigilo: {
+    tecla: "KeyZ",         // no usar Control: Ctrl+W cierra la pestaña del navegador
+    vel: 2.2,              // m/s
+    cadencia: 3.0,         // pasos por segundo a esa velocidad
+    cadera: 0.62,          // m: altura de la cadera (de pie son 0,79)
+    tronco: 0.5,           // rad: cuánto se echa adelante el tronco
+    levanta: 0.08,         // m: cuánto sube el pie en cada paso
+    sonido: 0.2,           // volumen de la pisada (1: como al caminar)
+    altura: 0.7,           // m: a qué altura te buscan los ojos de los enemigos (de pie, 1). Más baja que el muro: no te ven
+    tiro: 1.0,             // m: altura desde donde sale el disparo (de pie, 1,38)
+    ojos: 1.08,            // m: altura de la vista en primera persona (de pie, 1,48)
+    camara: 0.22           // m que baja la cámara en tercera persona
   },
 
   /* ---- Jugador y progreso ---- */

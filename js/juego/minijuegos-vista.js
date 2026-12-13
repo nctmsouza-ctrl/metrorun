@@ -52,7 +52,7 @@ function minijuegoEntrada(inp){
     }
   }catch(e){}
   inp.ix=inp.iz=0;
-  for(const k of ["jumpPressed","jumpHeld","slidePressed","slideHeld","sprintHeld","s1","s2","s3","s4","usePressed","backpackPressed","mapPressed","ap","recarga","cambia","lanzable"])inp[k]=false;
+  for(const k of ["jumpPressed","jumpHeld","slidePressed","slideHeld","sprintHeld","sigilo","s1","s2","s3","s4","usePressed","backpackPressed","mapPressed","ap","recarga","cambia","lanzable"])inp[k]=false;
   if(suelta){mouseR=false;MJ.alSoltar();minijuegoCerrar();}
 }
 function mjDibuja(){

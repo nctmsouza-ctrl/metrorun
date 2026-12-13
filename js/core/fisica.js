@@ -45,8 +45,9 @@ function physics(dt,inp,j=players[0]){
     sfx("slide");
   }
   if(s.sliding&&(!inp.slideHeld||!s.onGround||Math.hypot(s.vx,s.vz)<2.5||s.slideT<=0))s.sliding=false;
+  s.sigilo=!!inp.sigilo&&s.onGround&&!s.sliding&&s.dashT<=0&&s.flipT<=0; // agachado, manda sobre el sprint
   // stamina y sprint continuo (mantener Shift)
-  const spr=inp.sprintHeld&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
+  const spr=inp.sprintHeld&&!s.sigilo&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
   if(spr){s.sta-=P.staDrain*carga.sta*dt;
   s.staDelay=0.6;
   }else{
@@ -125,7 +126,7 @@ function physics(dt,inp,j=players[0]){
     if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0x8f7ad8,1,1);
   }
   else if(s.onGround){
-    const top=(s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
+    const top=(s.sigilo?CONFIG.sigilo.vel:s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
     // del trote al tope se llega de a poco: mucho empuje al arrancar y cada vez menos. Bajo el trote, la aceleración de siempre
     const bajoTope=s.sprinting&&sp<top,tope=bajoTope?Math.min(top,Math.max(trote,sp)+P.accelSprint*lerp(1,0.25,clamp((sp-trote)/Math.max(0.1,top-trote),0,1))*dt):top,tgt=Math.min(meta,tope);
     let hd=Math.atan2(-wx,-wz),h=Math.atan2(-s.vx,-s.vz),dA=hd-h;while(dA>Math.PI)dA-=6.283;while(dA<-Math.PI)dA+=6.283;
