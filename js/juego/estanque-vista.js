@@ -9,7 +9,7 @@ const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"LA CAÑERÍA RE
 const _cargarBultoBase=cargarBulto;
 cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?EV.bulto:null));
 const estanqueKilos=()=>EV.on&&EV.e.lleva.has(0)?EQ_.rodetePeso:0;
-function estanqueGuardar(){if(EV.on&&!enRed){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
+function estanqueGuardar(){if(EV.on&&!redAjena()){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
 
 /* ---- piezas ---- */
 function evOlas(){ // relieve de agua quieta, hecho una vez
@@ -140,7 +140,7 @@ function evPremio(){
 /* ---- partir (la primera vez que corre el juego) ---- */
 function estanqueEmpezar(){
   EV.listo=true;EV.on=true;
-  EV.e=nuevoEstanque(!enRed&&!/[?&]reiniciaEstanque/.test(location.search)?GS.load()?.estanque:null);
+  EV.e=nuevoEstanque(!redAjena()&&!/[?&]reiniciaEstanque/.test(location.search)?GS.load()?.estanque:null);
   for(const u of EV.usos){const i=USE.indexOf(u);if(i>=0)USE.splice(i,1);}
   if(EV.on)USE.push(...EV.usos);
   evMalla();

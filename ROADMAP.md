@@ -35,6 +35,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`).
 - Torre, segunda ronda (lo que pidió Matías al jugarla): minijuegos de cables, diales y letras; baterías escondidas por pisos con zumbido y bitácora; linterna (L); menos zombis; piezas nuevas en `tools/blender/torre.py`.
+- Un solo modo de juego (por probar): toda partida es coop y la crea el servidor; solo, la pausa la detiene. Guarda y continúa quien la creó; al invitado no se le guarda nada. El juego local queda para el archivo abierto directo. Prueba: `node tests/red-guardado.js`.
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. También en red.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
 - Feria libre (por probar): calle entre la Torre y el centro comercial (x −138..−24, z −154), toldos para correr por arriba y la misión "cadena de frío" (`js/mundo/feria.js`, `js/juego/posta*.js`, `CONFIG.posta`). También en red; sin modelos nuevos.

@@ -35,6 +35,8 @@ try{
 function saveP(){if(PROBADOR.on)return;try{localStorage.setItem("cv_P3",JSON.stringify(enRed?{...red.Pmia,camDist:P.camDist,sens:P.sens}:P));}catch(e){}}
 // partida en red: enRed lo prende js/core/red.js; efectosMudos calla partículas y sonidos al repetir pasos ya vistos
 let enRed=false,efectosMudos=false,enPaso=false; // enPaso: dentro de redPaso
+// la partida que creó este PC es la guardada: se guarda y se continúa. En la de otro no se toca lo guardado aquí
+const redAjena=()=>enRed&&!red.mia;
 function lerp(a,b,t){return a+(b-a)*t;}
 function clamp(v,a,b){return v<a?a:v>b?b:v;}
 let seed=20261207;

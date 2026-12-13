@@ -23,7 +23,7 @@ function avanzadasEmpezar(){
   avanzadaCalmar(AVZ.a);
   AVZ.on=true;AVZ.prueba=false;torreSuelta(st);avzNegro.hidden=true;minijuegoCerrar();
   const cajas=AVZ.a.accesos.map(c=>c.caja);
-  AVZ.a=nuevaAvanzada("torre",!enRed&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.torre:null);
+  AVZ.a=nuevaAvanzada("torre",!redAjena()&&!ariPide()&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.torre:null);
   AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
   avanzadaSegura(AVZ.a);
   if(AVZ.on&&AVZ.a.fase===2&&!AVZ.a.vencido)arieteTrae();
@@ -32,7 +32,7 @@ function avanzadasEmpezar(){
   if(AVZ.on)USE.push(...AVZ.usos);
   avzMalla().visible=AVZ.on;avzEl.hidden=true;
 }
-function avanzadasGuardar(){if(AVZ.on&&!AVZ.prueba&&!enRed){saveSession();GS.save({...(GS.load()||{}),avanzadas:{torre:avanzadaGuardada(AVZ.a)}});}}
+function avanzadasGuardar(){if(AVZ.on&&!AVZ.prueba&&!redAjena()){saveSession();GS.save({...(GS.load()||{}),avanzadas:{torre:avanzadaGuardada(AVZ.a)}});}}
 
 /* ---- usar ---- */
 const AVZ_NO={ya:"YA ESTÁ LISTO",ocupado:"TERMINA LO QUE ESTÁS HACIENDO",manos:"TIENES LAS MANOS OCUPADAS · E LEJOS DE AQUÍ PARA SOLTAR",andando:"LA CORRIENTE YA VIENE · CUIDA LOS ACCESOS",

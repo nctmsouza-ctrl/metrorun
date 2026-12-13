@@ -15,8 +15,22 @@ function misionesServidor(){
   torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2;
   torreHueco=k=>{if(tpCaptura)tpCaptura.hueco=k;};
 }
-function misionesNuevas(){
-  const m={torre:nuevaAvanzada("torre"),estanque:nuevoEstanque(),posta:{...nuevaPosta(),de:0},ev:[],texto:{}};
+// g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que tiene sentido)
+function misionesGuardadas(g){
+  const r={},t=g&&g.torre,e=g&&g.estanque,C=AVZ_.torre,voc=v=>typeof v==="string"&&!!vocInfo(v);
+  if(t&&typeof t==="object"){
+    r.torre={fase:t.fase===2?2:0,hechos:{},autores:{},leida:!!t.leida,vencido:!!(t.vencido??(t.fase===2&&t.premio))};
+    for(const q of [...C.fusibles,...C.baterias])if(voc(t.hechos?.[q.id]))r.torre.hechos[q.id]=t.hechos[q.id];
+    for(const k of ["arriba","adentro","afuera"])if(voc(t.autores?.[k]))r.torre.autores[k]=t.autores[k];
+    const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
+    if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
+  }
+  if(e&&[0,1,2,3].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida};
+  return r;
+}
+function misionesNuevas(g){
+  g=misionesGuardadas(g);
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }
@@ -105,7 +119,7 @@ function redPasoMisiones(w,js,dt){
 function misionesFoto(m,alijo){
   const t=m.torre,e=m.estanque,p=m.posta;
   m.texto={
-    alijo:JSON.stringify(alijo.stock),
+    alijo:JSON.stringify(alijo),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
     estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
     posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo})

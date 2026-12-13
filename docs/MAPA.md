@@ -14,9 +14,9 @@ _aún sin usar:_
 _armas y munición: los números están en CONFIG (js/config.js)_
 `RAN:14` `VIEJAS:24` `DEFAULT_ROLE:38` `add:59` `spend:68` `equipar:78` `darArma:84` `soltar:93` `equipoInicial:106` `begin:122` `use:137` `craft:171` `row:183` `render:214` `open:247` `close:254` `cargar:262` `exportState:274` `importState:278`
 
-## js/core/arranque.js — 4 KB, 64 líneas
+## js/core/arranque.js — 4 KB, 66 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
-`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:35` `lerp:38` `clamp:39` `rng:41` `simSemilla:54` `simRnd:55`
+`SIN_DIBUJO:7` `P_DEF:15` `SLIDERS:16` `saveP:35` `lerp:40` `clamp:41` `rng:43` `simSemilla:56` `simRnd:57`
 
 ## js/core/render.js — 5 KB, 100 líneas
 _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
@@ -338,13 +338,13 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:33` `RED_VER:35` `RED_VER_B:36` `redLeer:38` `redPoner:39` `redComandoValido:40` `redDestino:46` `redPaso:53` `redPasoYa:57` `redResorte:90` `redAparicion:92` `redHuella:101`
 
-## js/core/red-misiones.js — 7 KB, 119 líneas
-_deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesNuevas:18` `misionesPoner:24` `misionLugar:32` `misionUsar:49` `misionXP:79` `redPasoMisiones:85` `misionesFoto:105` `misionesVer:114`
+## js/core/red-misiones.js — 8 KB, 133 líneas
+_g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:93` `redPasoMisiones:99` `misionesFoto:119` `misionesVer:128`
 
-## js/core/red-ciclo.js — 7 KB, 127 líneas
+## js/core/red-ciclo.js — 8 KB, 139 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `vinculoSalta:25` `CIR:33` `cicloKilos:35` `redCae:42` `cicloUsar:53` `redPasoCiclo:86`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `vinculoSalta:25` `CIR:33` `alijoNuevo:35` `cicloKilos:47` `redCae:54` `cicloUsar:65` `redPasoCiclo:98`
 
 ## js/core/red-enemigos.js — 13 KB, 252 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
@@ -382,7 +382,7 @@ _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente 
 _los dos tanques de la espalda pasan a tener hueso propio: así se sueltan al romperse_
 `ARI_CLAVE:6` `arieteTanques:9` `arieteViste:20` `arieteOye:31` `ariRetumba:32` `arieteSuena:34` `ARI_POSE:55` `ariPose:71` `ARI_J:88` `ariPosar:89` `arieteAnima:99` `ariNube:138` `arieteBorra:146` `arieteCae:149` `arieteCaidos:153` `arieteProbar:167`
 
-## js/juego/estanque-vista.js — 16 KB, 216 líneas
+## js/juego/estanque-vista.js — 17 KB, 216 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evMalla:37` `GEO:48` `evUsar:106` `evBitacora:115` `evPremio:121` `estanqueEmpezar:141` `evContar:150` `evPanel:171` `updEstanque:183`
 
@@ -390,7 +390,7 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
 
-## js/juego/ciclo-red.js — 4 KB, 83 líneas
+## js/juego/ciclo-red.js — 5 KB, 83 líneas
 _lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia_
 `CIC:5` `cicloAvisa:8` `cicloAdjuntar:9` `redEscena:14` `redCaidas:24` `cicloCerca:31` `curables:41` `cicloSuceso:46` `alijoPide:78` `alijoRed:82`
 
@@ -402,9 +402,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
-## js/core/red.js — 9 KB, 162 líneas
+## js/core/red.js — 10 KB, 171 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:75` `redCuadro:84` `redEstado:119` `redPuertas:145` `redUsarTecla:152`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:54` `redComenzar:58` `redInfo:80` `redCuadro:89` `redEstado:128` `redPuertas:154` `redUsarTecla:161`
 
 ## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
@@ -413,9 +413,9 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 ## js/juego/inicio-escena.js — 19 KB, 215 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
-## js/juego/menu.js — 8 KB, 126 líneas
+## js/juego/menu.js — 8 KB, 129 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:86`
+`TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:89`
 
 ## js/core/bucle.js — 6 KB, 138 líneas
 _deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _

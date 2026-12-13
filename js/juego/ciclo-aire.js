@@ -17,13 +17,13 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!enRed&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
   if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
 }
 function cicloGuardar(){
-  if(!ciclo.on||enRed)return;
+  if(!ciclo.on||redAjena())return;
   saveSession();
   const {aire,bolsa,alijo,salida}=ciclo;
   GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida}});
@@ -194,7 +194,7 @@ function updCiclo(dt){
     updBaliza();
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
-  if(!started||paused&&!enRed||!ciclo.on)return; // en red la partida no se detiene
+  if(!started||paused&&(!enRed||red.pausa)||!ciclo.on)return; // con compañeros la partida no se detiene
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}
@@ -219,5 +219,5 @@ function updCiclo(dt){
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
   if(ciclo.fuera&&!tirado&&!a.ahogo)radioAire(dt,total,costo);
   hudAire(total,costo,!ciclo.fuera);
-  if((ciclo.tGuardar-=dt)<=0)cicloGuardar();
+  if((ciclo.tGuardar-=dt)<=0){cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();ciclo.tGuardar=10;}}
 }

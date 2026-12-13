@@ -79,4 +79,4 @@ function alijoPide(que,id,n,cart=[]){
   if(que==="pon"&&id==="cartucho")for(let i=0;i<n;i++)misionPide("alijo","pon","cartucho:1:"+Math.round(cart[i]??AIRE_.cartuchos.basico));
   else misionPide("alijo",que,id+":"+n);
 }
-function alijoRed(stock){ciclo.alijo.stock=stock;if(!alijoEl.hidden)alijoDibujar();}
+function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado};if(!alijoEl.hidden)alijoDibujar();}

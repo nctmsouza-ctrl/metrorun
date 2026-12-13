@@ -27,8 +27,8 @@ function redServidor(){
   }
 }
 const red2=v=>Math.round((v||0)*100)/100;
-function redMundoNuevo(){
-  return {mis:misionesNuevas(),alijo:alijoNuevo(),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
+function redMundoNuevo(g){
+  return {mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales

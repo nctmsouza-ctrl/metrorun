@@ -31,7 +31,19 @@ function vinculoSalta(s,yaw){
 
 /* ================= Servidor ================= */
 const CIR={cerca:2.4,kilos:null}; // m para levantar a alguien
-const alijoNuevo=()=>({stock:{},cart:[],sacado:0});
+// g: el guardado en el navegador de quien crea la partida
+function alijoNuevo(g){
+  const A={stock:{},cart:[],sacado:0};
+  if(!g||typeof g!=="object"||!g.stock)return A;
+  let kg=0;
+  for(const [id,q] of Object.entries(g.stock)){
+    const k=cicloKilos(id),n=Number.isInteger(q)&&k>=0?Math.min(q,k?Math.floor((CONFIG.base.alijo[0]-kg+1e-6)/k):500):0;
+    if(n>0){A.stock[id]=n;kg+=n*k;}
+  }
+  for(let i=0;i<(A.stock.cartucho||0);i++)A.cart.push(clamp(Number.isFinite(g.cart?.[i])?g.cart[i]:AIRE_.cartuchos.basico,0,AIRE_.cartuchos.militar));
+  A.sacado=Number.isFinite(g.sacado)?clamp(g.sacado,0,1e4):0;
+  return A;
+}
 function cicloKilos(id){
   if(!CIR.kilos)CIR.kilos=createMetroBackpack(nuevoEstado(),hpMax,enMax,()=>{},{panel:{},title:{},items:{},workshop:{},recipes:{}}).items;
   return Object.hasOwn(CIR.kilos,id)&&["material","supply"].includes(CIR.kilos[id].kind)?CIR.kilos[id].w||0:-1;

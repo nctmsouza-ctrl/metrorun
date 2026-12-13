@@ -5,13 +5,13 @@
 "use strict";
 const red={
   ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,
-  seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
+  mia:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
   med:{correcciones:0,maxima:0,suma:0,ida:0,mensajes:0} // medidas (las lee tests/red-navegadores.js)
 };
 const RED_LIBRES=["camDist","sens"]; // ajustes propios de cada uno; los demás cambian la física y los fija el servidor
-function redMensaje(t){$("redMsg").textContent=t;}
+function redMensaje(t){$("redMsg").textContent=t;if(t&&$("elige").hidden)$("continueDonde").textContent=t;} // al continuar no hay formulario: va en el botón
 
 /* ---- conexión ---- */
 // de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve.
@@ -22,20 +22,21 @@ function redDireccion(texto){
   if(/^(https|wss):/i.test(t)||/\.trycloudflare\.com$/.test(h))return "wss://"+h+"/red";
   return "ws://"+h+(/:\d+$/.test(h)?"":/^http:/i.test(t)?":80":":3000")+"/red";
 }
-function redConectar(modo,direccion,codigo,vocacion){
+// continuar: abre la partida guardada en este PC. El mundo (Torre, Cámara de Bombeo, alijo) lo lleva el servidor: se le manda como quedó
+function redConectar(modo,direccion,codigo,vocacion,continuar=false){
   if(red.ws)return;
   redMensaje("Conectando…");
   let ws;
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(ariPide()?{jefe:"ariete"}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(ariPide()?{jefe:"ariete"}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){redComenzar(m);if(modo==="crear")abrirInvita();}
+    else if(m.t==="dentro"){red.mia=modo==="crear"&&!ariPide();if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
@@ -50,7 +51,11 @@ function redConectar(modo,direccion,codigo,vocacion){
     }
   };
 }
-function redComenzar(m){
+function redGuardado(){
+  const g=GS.load()||{},c=g.ciclo?.alijo;
+  return {torre:g.avanzadas?.torre,estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado},pm:!!g.scene&&g.scene!=="superficie"};
+}
+function redComenzar(m,continuar=false){
   enRed=true;
   Object.assign(red,{id:m.id,codigo:m.codigo,max:m.max,ips:m.ips,puerto:m.puerto,base:m.yo});
   red.Pmia=Object.assign({},P);
@@ -67,7 +72,7 @@ function redComenzar(m){
   PS.x=st.x;PS.y=st.y;PS.z=st.z;
   redMensaje("");
   $("invitar").hidden=false;
-  startGame(false);
+  startGame(continuar);
   estanqueEmpezar();
   MISR.torre=AVZ.a;MISR.estanque=EV.e;
   redInfo();
@@ -84,6 +89,10 @@ function redInfo(){
 function redCuadro(dt,inp){
   const jugando=started&&!paused,nuevos=[];
   if(red.caida)return;
+  // jugando solo, la pausa detiene la partida (con el alijo abierto no: lo lleva el servidor)
+  const pausa=paused&&red.jugadores.length===1&&alijoEl.hidden;
+  if(pausa!==red.pausa&&red.ws&&red.ws.readyState===1){red.pausa=pausa;red.ws.send(JSON.stringify({t:"c",c:[],z:pausa?1:0}));ZR.reloj=null;}
+  if(red.pausa){acc=0;pendSalto=pendDesliza=false;return;}
   acc+=dt;
   if(jugando){pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;}else pendSalto=pendDesliza=false;
   let n=0;

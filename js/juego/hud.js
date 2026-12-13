@@ -504,7 +504,7 @@ function startGame(resume=false){
     if(sv&&sv.bag){
       backpack.begin();
       backpack.importState(sv.bag);
-      if(sv.scene&&sv.scene!=="superficie"&&typeof escenas!=="undefined"&&escenas){
+      if(!enRed&&sv.scene&&sv.scene!=="superficie"&&typeof escenas!=="undefined"&&escenas){
         escenas.go(sv.scene,{zone:sv.metroZone||"base",instant:true});
       }
       toast("PARTIDA CARGADA","#83ffd7");

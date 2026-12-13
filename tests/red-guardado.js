@@ -1,0 +1,49 @@
+// Un solo modo de juego: la partida que crea este PC se guarda, se continúa, se pausa estando solo, y la de un amigo no toca lo guardado.
+// Uso: node tests/red-guardado.js   (parte de npm run red)
+const { chromium } = require('playwright');
+const { puertosLibres } = require('./puertos');
+let fallas = 0;
+const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} guardado.${n} ${JSON.stringify(d)}`); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const [PORT] = await puertosLibres(1, 24); process.env.PORT = String(PORT); process.env.SIN_ENEMIGOS = '1';
+  const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/`; let b, paso = '';
+  const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t; while (!await f()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(50); } };
+  try {
+    b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    const errs = [], cargar = async p => { await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => { setQuality('bajo'); setRes(640, 360); }); };
+    const pagina = async () => { const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(); p.on('pageerror', e => errs.push(e.message)); await cargar(p); return p; };
+    const sala = () => [...partidas.salas.values()][0], cierra = async () => hasta('sala cerrada', () => !partidas.salas.size);
+    const entra = async (p, boton) => { await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`); if (boton !== '#continueBtn') await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed && started, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar'); };
+    // partida nueva: nivel 1; se avanza y se guarda
+    const A = await pagina();
+    prueba('menu', await A.evaluate(() => $('irSolo').hidden && $('continueBtn').hidden), {});
+    await entra(A, '#redCrear'); let s = sala(), m = s.mundo.mis; const C = await A.evaluate(() => CONFIG.avanzadas.torre);
+    m.torre.hechos[C.fusibles[0].id] = 'medica'; m.torre.escondites && 0; m.estanque.sello = true; m.estanque.nivel = 2; s.mundo.alijo.stock = { cartucho: 2 }; s.mundo.alijo.cart = [50, 70];
+    const esc = JSON.stringify(m.torre.escondites); await wait(600);
+    await A.evaluate(() => { addXP(need(1) + 5); backpack.add('medkit', 1); ciclo.aire.cartucho.seg = 77; ciclo.tGuardar = 0; }); await wait(400);
+    const antes = await A.evaluate(() => ({ lvl: prog.lvl, xp: prog.xp, kit: backpack.quantity('medkit') }));
+    // pausa estando solo: el mundo se detiene y al volver sigue sin corregir
+    await A.evaluate(() => togglePanel()); await wait(300); const k = s.paso; await wait(700); const quieto = s.paso === k; await A.evaluate(() => { red.med.maxima = 0; togglePanel(); }); await wait(700);
+    prueba('pausa', quieto && s.paso > k + 20 && await A.evaluate(() => red.med.maxima) < 0.1, { quieto, pasos: s.paso - k });
+    // continuar: todo como estaba
+    await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); m = s.mundo.mis; await wait(800);
+    const ve = await A.evaluate(() => ({ lvl: prog.lvl, xp: prog.xp, kit: backpack.quantity('medkit'), aire: ciclo.aire.cartucho.seg, hechos: Object.keys(AVZ.a.hechos).length, sello: EV.e.sello, nivel: EV.e.nivel, alijo: ciclo.alijo.stock.cartucho, cart: ciclo.alijo.cart.map(c => c.seg) }));
+    prueba('continuar', ve.lvl === antes.lvl && ve.xp === antes.xp && ve.kit === antes.kit && ve.aire < 78 && ve.aire > 60 && ve.hechos === 1 && ve.sello && ve.nivel === 2 && ve.alijo === 2 && ve.cart.join() === '50,70' && JSON.stringify(m.torre.escondites) === esc && s.jugadores[0].prog.lvl === antes.lvl, { antes, ve });
+    // un amigo entra: lo suyo guardado no cambia, y con dos la pausa ya no detiene
+    const B = await pagina(); await B.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); localStorage.setItem('cv_prog', '{"lvl":9,"xp":3}'); }); await cargar(B); await entra(B, '#redUnirse');
+    await B.evaluate(() => { addXP(9999); cicloGuardar(); avanzadasGuardar(); estanqueGuardar(); saveSession(); }); await A.evaluate(() => togglePanel()); await wait(400); const k2 = s.paso; await wait(500);
+    const lB = await B.evaluate(() => [localStorage.getItem('cv_gs_v1'), JSON.parse(localStorage.getItem('cv_prog')).lvl]);
+    prueba('amigo', lB[0] === '{"v":1,"marca":1}' && lB[1] === 9 && s.paso > k2 + 15, { lB, anda: s.paso - k2 }); await A.evaluate(() => togglePanel()); await B.close();
+    // desde el refugio, y basura en lo guardado
+    await hasta('solo', () => s.jugadores.length === 1); await A.evaluate(() => { const g = GS.load(); g.scene = 'metro-pm01'; g.avanzadas.torre.hechos.zzz = 'x'; g.avanzadas.torre.fase = 99; g.ciclo.alijo.stock.oro = 1e9; localStorage.setItem('cv_gs_v1', JSON.stringify(g)); started = false; ciclo.on = false; });
+    await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); await wait(800);
+    prueba('refugio', s.jugadores[0].st.pm && await A.evaluate(() => escenas.current === 'metro-pm01' && st.pm) && s.mundo.mis.torre.fase === 0 && !s.mundo.mis.torre.hechos.zzz && !s.mundo.alijo.stock.oro, { fase: s.mundo.mis.torre.fase });
+    // partida nueva otra vez: parte de cero y deja copia de la anterior
+    await cargar(A); await cierra(); await entra(A, '#redCrear'); await wait(500);
+    const n = await A.evaluate(() => ({ lvl: prog.lvl, kit: backpack.quantity('medkit'), hechos: Object.keys(AVZ.a.hechos).length, copia: !!localStorage.getItem('cv_gs_antes') }));
+    prueba('nueva', n.lvl === 1 && n.kit < antes.kit && n.hechos === 0 && n.copia, n);
+    prueba('sinErrores', !errs.length, errs.slice(0, 4));
+  } catch (e) { prueba('en "' + paso + '"', false, e.message.split('\n')[0]); }
+  if (b) await b.close(); console.log(fallas ? fallas + ' fallaron' : 'guardado OK'); process.exit(fallas ? 1 : 0);
+})();

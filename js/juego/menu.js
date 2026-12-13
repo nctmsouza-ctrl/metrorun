@@ -5,8 +5,8 @@
 /* la escena 3D de fondo y la vista de la vocación elegida están en js/juego/inicio-escena.js (vistaPrevia) */
 {
   const lista=$("eligeLista"),form=$("elige"),menu=$("menuInicio"),ip=$("redIp"),cod=$("redCod"),vista=$("vista");
-  const TITULO={solo:"JUGAR SOLO",crear:"CREAR PARTIDA",unirse:"UNIRSE A UN AMIGO"};
-  const BOTON={solo:"EMPEZAR",crear:"CREAR Y ENTRAR",unirse:"ENTRAR"};
+  const TITULO={solo:"JUGAR SOLO",crear:"NUEVA PARTIDA",unirse:"UNIRSE A UN AMIGO"};
+  const BOTON={solo:"EMPEZAR",crear:"EMPEZAR",unirse:"ENTRAR"};
   let modo="solo",previo={};
   try{previo=JSON.parse(localStorage.getItem("cv_red")||"null")||{};}catch(e){}
 
@@ -60,7 +60,10 @@
   $("irSolo").addEventListener("click",()=>abrir("solo"));
   $("redCrear").addEventListener("click",()=>abrir("crear"));
   $("redUnirse").addEventListener("click",()=>abrir("unirse"));
-  $("continueBtn").addEventListener("click",()=>startGame(true));
+  // un solo modo: todo se juega en una partida a la que pueden entrar amigos. Sin servidor (archivo abierto directo, o ?solo en las pruebas) queda el juego local
+  const sinServidor=location.protocol==="file:"||new URLSearchParams(location.search).has("solo");
+  $("irSolo").hidden=!sinServidor;
+  $("continueBtn").addEventListener("click",()=>{if(sinServidor)startGame(true);else redConectar("crear",redDireccion(location.origin),"",prog.voc,true);});
   $("eligeVolver").addEventListener("click",()=>{
     if(red.ws){red.ws.onclose=null;red.ws.close();red.ws=null;}
     progVolver();trajePone(CUERPO,trajeMio());form.hidden=true;menu.hidden=false;vistaPrevia.cerrar();

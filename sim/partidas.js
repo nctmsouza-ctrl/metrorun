@@ -53,7 +53,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -102,7 +102,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     let sala;
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
-      sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo() };
+      sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo(m.guardado) };
       if (m.jefe === 'ariete') sala.mundo.prueba = true; // partida para probar al jefe de la Torre
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
@@ -120,6 +120,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
+    if (m.t === 'crear' && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a); // la dejó en el refugio
     sala.jugadores.push(j);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
@@ -161,6 +162,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   function paso() {
     const M = mundo;
     for (const sala of salas.values()) {
+      if (sala.jugadores.length === 1 && sala.jugadores[0].pausa) continue; // solo y en pausa: el mundo espera
       sala.paso++;
       M.misionesPoner(sala.mundo, FIX);
       M.puertasSala(sala.mundo.puertas, sala.jugadores, sala.mundo.enemigos);
@@ -227,6 +229,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (!m || typeof m !== 'object') return;
       if (j) {
         if (m.t !== 'c' || !Array.isArray(m.c)) return;
+        if (m.z !== undefined) j.pausa = !!m.z;
         for (const c of m.c) {
           if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
           j.recibido = c[0]; j.cola.push(c);

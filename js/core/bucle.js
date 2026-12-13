@@ -10,7 +10,7 @@ const backpackView={
 backpack=createMetroBackpack(st,hpMax,enMax,toast,backpackView);
 backpack.begin();
 function saveSession(){
-  if(typeof GS==="undefined"||!GS||enRed||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la mochila de la partida en red no pisa la guardada jugando solo
+  if(typeof GS==="undefined"||!GS||redAjena()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la mochila de la partida en red no pisa la guardada jugando solo
   const prev=GS.load()||{};
   GS.save({
     ...prev,
@@ -100,7 +100,7 @@ function frame(now){
     redCuadro(dt,inp);
     if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;}
     else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
-    updCombat(dt);
+    if(!red.pausa)updCombat(dt);
   }
   else if(started&&!paused){
     acc+=dt;let first=true,n=0;
