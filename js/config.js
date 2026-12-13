@@ -395,7 +395,7 @@ const CONFIG = {
      Cada una tiene tres puestos abiertos a la vez: arriba (fusibles), adentro (baterías) y afuera (accesos).
      Posiciones en metros del mapa; seg: lo que dura el trabajo, parado cerca (no hay que mantener la tecla) */
   avanzadas: {
-    trepar: { otros: 12, atleta: 6, bajar: 5 }, // s para subir o bajar por la fachada
+    trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)
     juegos: {

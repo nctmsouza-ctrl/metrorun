@@ -7,6 +7,7 @@ Matías juega la rama `claude/project-thread-1w20k3` (Torre como zona habitable,
 Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
 
 ## Estado
+- Trepar la fachada (por jugar, rama `claude/project-thread-elyi2w`): de cara a la pared y con animación; W sube, S baja, salto suelta.
 - Menú fluido (aprobado, en `main`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
   Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.
   Prueba: `node tests/inicio-costo.js` (cuenta triángulos, no mide FPS).

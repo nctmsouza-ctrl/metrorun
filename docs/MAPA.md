@@ -224,9 +224,9 @@ _un cuadro. pos: donde está parado el personaje (suelo)_
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 28 KB, 522 líneas
+## js/juego/personajes-anim.js — 29 KB, 529 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:327` `actitud:335` `SOSTEN:358` `brazosArma:359` `poseArma:396` `_ikFK:426` `manoIzqIK:431` `piernaIK:473` `pieReposo:481` `footIK:502`
+`iniciarPose:8` `cr:10` `runLeg:14` `poseCharacter:26` `ACTITUD:332` `actitud:340` `SOSTEN:363` `brazosArma:364` `poseArma:401` `_ikFK:433` `manoIzqIK:438` `piernaIK:480` `pieReposo:488` `footIK:509`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -349,9 +349,9 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:78` `linternaCambia:81` `updLinterna:83`
 
-## js/juego/avanzadas-vista.js — 19 KB, 272 líneas
+## js/juego/avanzadas-vista.js — 21 KB, 294 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:112` `avanzadaTrepar:117` `avzMalla:133` `GEO:141` `avzPintar:178` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `updAvanzadas:261`
+`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:114` `avzBajarse:119` `avanzadaTrepar:121` `avzMalla:155` `GEO:163` `avzPintar:200` `avzZumbido:228` `avzPanel:234` `avanzadasMinimapa:246` `avzContar:257` `updAvanzadas:283`
 
 ## js/juego/estanque-vista.js — 17 KB, 217 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
