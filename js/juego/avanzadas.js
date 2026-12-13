@@ -11,7 +11,7 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
   for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:floorY(l.piso),z:C.z+l.z,pista:l.pista};}
   return E;
 }
-// vencido: cayó el Ariete, el jefe que llega con la corriente (jefe-ariete.js); recién ahí la Torre está ganada · jefe: mientras pelea
+// vencido: cayó el Ariete, el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
   const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),jefe:null,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
@@ -99,6 +99,7 @@ function avzTermina(a,j,w,js,ev){
   }
   avzDespertar(a,ev);
   if(w.tipo!=="acceso"&&avzLista(a))ev.push({t:"lista"});
+  if(w.tipo==="acceso"&&!avzRotos(a)&&!a.vencido&&!a.jefe)avzLlama(a,ev);
 }
 
 /* ---- la horda ---- */
@@ -145,6 +146,7 @@ function avanzadaPaso(a,dt,js=players){
   }
   for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j)a.cargas.delete(id);else if(!avzVivo(j))avanzadaSuelta(a,j);}
   if(a.fase!==1)return ev;
+  avzJefe(a,ev);
   const vivos=js.filter(avzVivo);
   if(vivos.some(j=>Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))a.solo=0;
   else if((a.solo+=dt)>=C.olvido){avanzadaCalmar(a);ev.push({t:"calma"});return ev;}
@@ -163,7 +165,7 @@ function avanzadaPaso(a,dt,js=players){
   // jugando solo, mientras registra los pisos no siguen llegando
   if((js.length>1||vivos.some(j=>j.st.y<5))&&(a.ola-=dt)<=0){const n=avzOla(a);if(n)ev.push({t:"ola",n});}
   if((a.acum+=dt)>0.25){a.acum=0;avzGuiar(a);}
-  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(!a.vencido)avzLlama(a,ev);}
+  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(a.vencido)ev.push({t:"vencido"});else if(!a.jefe)avzLlama(a,ev);}
   return ev;
 }
 // lo que se oyó de cada cosa que pasó (atrae zombis)
@@ -181,7 +183,7 @@ function avzLlama(a,ev){a.jefe=arieteLlega();ev.push({t:"jefe"});}
 function avzJefe(a,ev){
   const e=a.jefe;if(!e||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
-  if(e.hp<=0){a.vencido=true;avanzadaSegura(a);ev.push({t:"vencido"});}else ev.push({t:"retira"});
+  if(e.hp<=0){a.vencido=true;avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else ev.push({t:"retira"});
 }
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){

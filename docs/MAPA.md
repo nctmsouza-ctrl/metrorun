@@ -310,9 +310,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 11 KB, 208 líneas
+## js/juego/avanzadas.js — 11 KB, 210 líneas
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:106` `avzGuiar:122` `avanzadaPaso:134` `avzRuido:170` `avzLlama:180` `avzJefe:181` `avanzadaCalmar:187` `avanzadaEncender:196` `avanzadaSegura:203`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzGuiar:123` `avanzadaPaso:135` `avzRuido:172` `avzLlama:182` `avzJefe:183` `avanzadaCalmar:189` `avanzadaEncender:198` `avanzadaSegura:205`
 
 ## js/juego/jefe-ariete.js — 20 KB, 341 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
@@ -374,9 +374,9 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:82` `updLinterna:84`
 
-## js/juego/avanzadas-vista.js — 19 KB, 269 líneas
+## js/juego/avanzadas-vista.js — 20 KB, 270 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:170` `avzZumbido:198` `avzPanel:204` `avanzadasMinimapa:216` `avzContar:227` `updAvanzadas:256`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:170` `avzZumbido:198` `avzPanel:204` `avanzadasMinimapa:216` `avzContar:227` `updAvanzadas:257`
 
 ## js/juego/jefe-ariete-vista.js — 13 KB, 176 líneas
 _los dos tanques de la espalda pasan a tener hueso propio: así se sueltan al romperse_
