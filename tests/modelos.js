@@ -7,7 +7,7 @@ const raiz = path.join(__dirname, '..'), TOPE_MB = 20;
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || /no se pud/.test(m.text())) errs.push(m.text()); });
   await p.goto('file:///' + path.join(raiz, 'index.html').replace(/\\/g, '/')); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   const r = await p.evaluate(async () => {
-    const malos = [], nombres = Object.keys(MODELOS_GLB);
+    const malos = [], nombres = Object.keys(MODELOS_GLB).filter(n => !/^c_/.test(n)); // c_*: imágenes de color de los trajes (tests/trajes.js), no son mallas
     for (const n of nombres) {
       const g = glbGeometry(n), u = g.userData, pos = g.attributes.position;
       let mal = !g.index.count || !(g.boundingSphere.radius > 0.01 && g.boundingSphere.radius < 20) || g.index.array.some(i => i >= pos.count) || (u.lods || []).some(l => !l.ix.count || l.ix.count >= g.index.count);
