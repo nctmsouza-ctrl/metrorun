@@ -1,4 +1,4 @@
-// Refugio PM-01, alijo, caer y levantarse, dardo que cura y Vínculo en red: dos navegadores en la misma sala y el servidor real.
+// Refugio PM-01, alijo, caer y levantarse, dardo que cura y las habilidades del Veterinario en red: dos navegadores en la misma sala y el servidor real.
 // Uso: node tests/red-ciclo.js   (parte de npm run red). No saca fotos. 
 const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos');
@@ -71,9 +71,9 @@ async function abrir(b, url, boton, vocacion) {
     await A.evaluate(() => { const o = [...otros.values()][0], d = [o.pos.x - st.x, o.pos.y + 0.9 - st.y - 1.38, o.pos.z - st.z], l = Math.hypot(...d); dispararArma(players[0], 'dardosCorta', d.map(v => v / l)); });
     await hasta('cura', () => jb.st.hp > 50, 5000); await wait(200); prueba('dardo', Math.round(jb.st.hp) === 55 && await B.evaluate(() => Math.round(st.hp)) === 55, { hp: jb.st.hp });
 
-    // ---- Vínculo del Veterinario, nivel 8
-    jb.prog.lvl = 8; await B.evaluate(() => { prog.lvl = 8; st.en = enMax(); st.cd[3] = 0; red.med.maxima = 0; }); const v0 = [jb.st.x, jb.st.z]; await B.evaluate(() => trySkill(3)); await wait(900);
-    const vin = { salto: +Math.hypot(jb.st.x - v0[0], jb.st.z - v0[1]).toFixed(1), corr: await B.evaluate(() => +red.med.maxima.toFixed(3)) }; prueba('vinculo', vin.salto > 4 && vin.corr < 0.1, vin);
+    // ---- el Veterinario suelta la jauría: la zona la crea el servidor y los dos la ven
+    await B.evaluate(() => { HB.ult = 100; st.cd[3] = 0; trySkill(3); }); const ven = p => p.evaluate(() => ZONAS.some(z => z.tipo === 'jauria' && z.v && z.v.perros.length === 3));
+    await hasta('jauría', async () => await ven(A) && await ven(B), 5000); prueba('jauria', await B.evaluate(() => HB.ult < 100 && st.cd[3] > 0), {});
 
     // ---- B se queda sin aire, nadie lo ayuda, muere y vuelve en PM-01; su bolsa queda arriba
     await poner(B, jb, -700, 0.1, 20); await wait(400);

@@ -6,8 +6,8 @@
 const TREPA_FASE=[null,"entra","escala","sale","baja"];
 const TREPA_SUBE=90001,TREPA_BAJA=90002; // comandos "usar" de la red
 const torreGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto
-const torreOcupado=s=>s.trF>0||s.huT>0;
-function torreSuelta(s){s.trF=s.trU=s.huT=0;s.trepa=null;}
+const torreOcupado=s=>s.trF>0||s.huT>0||s.tiZ>0;
+function torreSuelta(s){s.trF=s.trU=s.huT=s.tiZ=0;s.trepa=null;}
 // a dónde deja el ascensor (o el hueco) en el piso k: [x, y, z, giro]
 function torrePiso(k){const antes=tpCaptura;tpCaptura=[];try{irPiso(k);return tpCaptura[0];}finally{tpCaptura=antes;}}
 // d: 1 desde la calle, -1 desde la azotea. Devuelve false si no está donde parte la escala
@@ -27,6 +27,7 @@ function huecoEmpezar(s,k,carga){
 }
 // un paso; devuelve true si se hizo cargo del movimiento
 function torreMover(s,dt,inp,voc){
+  if(s.tiZ>0)return cuerdaPaso(s,dt,inp); // colgado de una tirolesa (habilidades.js)
   if(s.huT>0)return huecoPaso(s,dt);
   if(!(s.trF>0))return false;
   if(s.hp<=0||s.inmovil){torreSuelta(s);return false;} // lo botaron: cae

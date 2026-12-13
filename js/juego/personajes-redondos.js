@@ -127,7 +127,7 @@ const PR=(()=>{
     dL.forEach((l,i)=>{gr["up"+i]=l.up;gr["lo"+i]=l.lo;});
     // perro modelado en Blender (modelos/p_perro.glb): una malla con pesos sobre estos mismos grupos, tomados en su postura de reposo
     if(hasModel("p_perro")&&!/[?&]procedural/.test(location.search))try{
-      const g=glbGeometry("p_perro"),H=g.userData.huesos,raiz=dB.parent;
+      const g=vestirPerro.g||(vestirPerro.g=glbGeometry("p_perro")),H=g.userData.huesos,raiz=dB.parent;
       if(H.some(h=>!gr[h]))throw new Error("huesos que el juego no tiene");
       raiz.updateMatrixWorld(true);
       const ri=new THREE.Matrix4().copy(raiz.matrixWorld).invert(),m=new THREE.SkinnedMesh(g,matPiel(g));

@@ -1,9 +1,9 @@
 /* Metrorunners · js/core/red-ciclo.js — en la partida en red, lado del servidor: el refugio PM-01, caer y ser levantado, curar a un compañero y el alijo de la sala.
    El aire lo lleva el PC de cada uno (ciclo-aire.js), que avisa cuánto pesa su mochila, si se está ahogando y si se desmayó; desde ahí manda el servidor:
    cuenta los segundos, ve quién lo levanta y lo hace reaparecer en PM-01. El lado del navegador está en js/juego/ciclo-red.js.
-   Los viajes al refugio y Vínculo son parte de redPaso: van igual en los dos lados. Script clásico: el orden de carga de index.html importa. */
+   Los viajes al refugio son parte de redPaso: van igual en los dos lados. Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const PM_USO=90010,VINCULO=90003; // comandos "usar" de la red: PM_USO + número del paso
+const PM_USO=90010; // comandos "usar" de la red: PM_USO + número del paso
 const PMR={cajas:null,pasos:[]};  // choques del refugio y sus seis pasos (escotilla, escaleras, brecha)
 // m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados
 function pmInstalar(m){
@@ -21,14 +21,6 @@ function pmDestino(s,i){
   if(!q||s.inmovil||torreOcupado(s)||!!s.pm!==i>0||Math.hypot(s.x-q.de.x,s.z-q.de.z)>q.de.r+1||Math.abs(s.y-q.de.y)>3)return null;
   return q.a;
 }
-// el salto del Veterinario con su perro. s.viT: segundos hasta el próximo
-function vinculoSalta(s,yaw){
-  if(s.viT>0||s.inmovil||s.pm||torreOcupado(s))return false;
-  const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
-  Object.assign(s,{vx:dx*26,vz:dz*26,vy:7.5,onGround:false,sliding:false,dashT:0.1,airJumps:1,dashes:1,face:yaw,viT:HAB.vinculo.recarga-0.5});
-  return true;
-}
-
 /* ================= Servidor ================= */
 const CIR={margen:0.6,kilos:null}; // m de más que perdona el servidor: lo que se ve va atrasado respecto de donde está cada uno
 // distancia de (x,z) al cuerpo tendido de s: los pies están en s y la cabeza 1,7 m hacia donde mira
@@ -77,6 +69,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
     }
     return true;
   }
+  if(que==="hab"){habServidor(w,j,accion,dato,js);return true;}
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
@@ -107,6 +100,7 @@ function redPasoCiclo(w,js,dt){
       const s=j.st,[peso,ahogo,,desmayo]=j.ciclo;
       s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
       j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);
+      if(j.habT)for(const k in j.habT)j.habT[k]-=dt;
       j.usos=j.usos.filter(u=>!cicloUsar(w,j,u,js));
       if(j.xpAlijo>=1){const xp=Math.round(j.xpAlijo);j.xpAlijo=0;if(sumarXP(j.prog,xp))s.hp=hpMax(j.prog);ev.push(["ciclo",{t:"guarda",j:j.id,xp}]);}
       if(desmayo&&!j.caida&&!j.avisoDesmayo)redCae(j,"desmayo");

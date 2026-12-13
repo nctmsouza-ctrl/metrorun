@@ -4,14 +4,15 @@
 /* ================= Entrada ================= */
 const keys={},pressedK={};
 const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","KeyA","KeyS",
-"KeyD","KeyR","KeyX","KeyG","ShiftLeft","ShiftRight","KeyC",CONFIG.sigilo.tecla,"Digit1","Digit2","Digit3","Digit4"];
+"KeyD","KeyR","KeyX","KeyG","ShiftLeft","ShiftRight","KeyC",CONFIG.sigilo.tecla,"Digit1",...Object.values(CONFIG.habilidades.teclas)];
 addEventListener("keydown",e=>{
   if(!started||!$("invita").hidden||e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
-  if(e.code==="KeyQ"&&!e.repeat){if(enRed){if(!paused)redUsarTecla(-1);}else if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
+  if(paused&&Object.values(CONFIG.habilidades.teclas).includes(e.code))return; // Q también cierra el alijo
+  if(e.code==="KeyQ"&&!e.repeat&&useCur&&useCur.alt){if(enRed)redUsarTecla(-1);else{useCur.alt();sfx("interact");}return;} // BAJAR en el ascensor; lejos de ahí, habilidad
   if(e.code==="KeyE"&&!e.repeat){keys.KeyE=true;doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
@@ -69,7 +70,7 @@ function readInput(){
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
   inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);let toque=!!pressedK[CONFIG.sigilo.tecla];inp.reset=false;
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
-  inp.s1=!!keys.Digit1||mouseL;inp.s2=!!pressedK.Digit2;inp.s3=!!pressedK.Digit3;inp.s4=!!pressedK.Digit4;
+  inp.s1=!!keys.Digit1||mouseL;{const T=CONFIG.habilidades.teclas;inp.s2=!!pressedK[T.tactica];inp.s3=!!pressedK[T.comodidad];inp.s4=!!pressedK[T.definitiva];}
   if(!locked())mouseR=false;
   inp.ap=mouseR;inp.recarga=!!pressedK.KeyR;inp.cambia=!!pressedK.KeyX;inp.lanzable=!!pressedK.KeyG;
   for(const k in pressedK)delete pressedK[k];
@@ -90,7 +91,7 @@ function readInput(){
       if(b(2)||b(5)||b(10))inp.sprintHeld=true;
       if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
       if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
-      if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(14))inp.s2=true;if(edge(15))inp.cambia=2; /* 2: pasa también por los lanzables */ if(edge(11))inp.recarga=true;if(edge(3))inp.s3=true;if(edge(4))inp.s4=true;
+      if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(4))inp.s2=true;if(edge(15))inp.cambia=2; /* 2: pasa también por los lanzables */ if(edge(11))inp.recarga=true;if(edge(14))inp.s3=true;if(edge(3))inp.s4=true;
       gpPrev=gp.buttons.map(x=>x.pressed);
     }else{gpId=null;gpPrev=[];}
   }catch(e){}

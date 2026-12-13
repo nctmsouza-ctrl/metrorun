@@ -127,6 +127,21 @@ const PRUEBAS = {
     si('guardada con lugares', await p.evaluate(() => GS.load().bag.piezas.length > 0));
     await p.close(); return { ok: !errs.length && !mal.length, mal, errores: errs };
   },
+  // libro de habilidades (K): las tres de cada vocación con su ícono; cambiar teclas, choque con intercambio, recordar y restaurar
+  async libro(b) {
+    const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
+    const r = {}, en = f => p.evaluate(f), clic = l => p.click(`#libro [data-accion="${l}"]`);
+    await p.keyboard.press('KeyK'); r.abre = await en(() => LIBRO.abierto && paused && document.querySelectorAll('#libro article').length === 3);
+    r.vocaciones = await en(async () => { const mal = []; for (const b of document.querySelectorAll('#libro .vocs button')) { b.click(); for (const i of document.querySelectorAll('#libro article img')) { await i.decode().catch(() => mal.push(i.src)); } if (document.querySelectorAll('#libro article .que p').length !== 6) mal.push(b.textContent); } return mal.join(); });
+    await p.click('#libro .vocs button:nth-child(3)'); await clic('KeyQ'); await p.keyboard.press('KeyP'); r.libre = await en(() => teclaVe('KeyQ') + document.querySelector('.sk .cinta').textContent);
+    await clic('Digit2'); await p.keyboard.press('KeyR'); r.choque = await en(() => teclaVe('Digit2') + document.querySelectorAll('#libro footer button').length); await p.click('#libro footer button'); r.cambio = await en(() => teclaVe('Digit2') + teclaVe('KeyR'));
+    await clic('Digit3'); await p.keyboard.press('Escape'); r.cancela = await en(() => teclaVe('Digit3') + LIBRO.abierto);
+    await p.keyboard.press('Escape'); r.cierra = await en(() => !LIBRO.abierto && !paused); await en(() => { st.hp = 40; st.en = 100; st.cd.fill(0); });
+    await p.keyboard.press('KeyQ', { delay: 80 }); await p.waitForTimeout(150); const q = await en(() => st.cd[1] > 0); await p.keyboard.press('KeyP', { delay: 80 }); await p.waitForTimeout(150); r.usa = !q && await en(() => st.cd[1] > 0);
+    await p.reload(); await p.waitForFunction(() => window.__cv); r.recuerda = await en(() => teclaVe('KeyQ') + teclaVe('Digit2') + teclaVe('KeyR')); await en(() => teclasRestaura()); r.restaura = await en(() => teclaVe('KeyQ') + teclaVe('Digit2') + teclaVe('KeyR')); await p.close();
+    const bien = r.abre && !r.vocaciones && r.libre === 'PP' && r.choque === '22' && r.cambio === 'R2' && r.cancela === '3true' && r.cierra && r.usa && r.recuerda === 'PR2' && r.restaura === 'Q2R';
+    return { ok: !errs.length && bien, ...r, errores: errs };
+  },
   // HUD limpio, retrato, mochila (I) y ajustes (T)
   async hud(b) {
     const { p, errs } = await abrir(b);
@@ -134,10 +149,10 @@ const PRUEBAS = {
     const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
     // cada pieza aparece cuando importa y se va sola
     const aparece = await p.evaluate(() => {
-      const ve = () => ['uf', 'skills', 'arma'].filter(id => document.getElementById(id).classList.contains('ve')).join(), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); return ve(); };
+      const ve = () => ['uf', 'arma'].filter(id => document.getElementById(id).classList.contains('ve')).join(), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); return ve(); };
       const antes = [st.hp, st.en], calma = pasa(); st.hp = hpMax() - 10; hud(0.1);
       const golpe = ve(), luego = pasa(); st.hp = hpMax() * 0.4; const baja = pasa(); st.hp = antes[0]; st.en = 5; hud(0.1); const habilidad = ve(); st.en = antes[1];
-      return [calma, golpe, luego, baja, habilidad].join('|') === '|uf||uf|skills';
+      return [calma, golpe, luego, baja, habilidad].join('|') === '|uf||uf|' && getComputedStyle(document.getElementById('skills')).opacity === '1' && document.querySelectorAll('.sk:not(.lista)').length > 0;
     });
     await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
     const mochilaAbierta = await p.evaluate(() => !document.getElementById('backpack').hidden);
@@ -273,20 +288,20 @@ const PRUEBAS = {
     await p.close();
     return { ok: !errs.length && r.armas >= 12 && r.casos === r.armas * (r.armas - 1) * 6 && !r.caidasTotal && !r.malos.length, ...r, errores: errs };
   },
-  // elegir vocación en solitario: viste el cuerpo, queda guardada, y Vínculo sigue siendo solo del veterinario desde el nivel 8
+  // elegir vocación en solitario: viste el cuerpo, queda guardada, y cada una trae sus tres habilidades (HUD y ayuda)
   async vocacion(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); const r = {};
     for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'artista', 'cantante']) {
       await p.click('#elige .' + v);
-      r[v] = await p.evaluate(() => { const n = prog.lvl, d = {}; prog.lvl = 7; d.n7 = skUnlocked(3); prog.lvl = 8; d.n8 = skUnlocked(3); prog.lvl = n; return [prog.voc, CUERPO.voc, vistaPrevia.K.voc, d.n7, d.n8].join(); });
+      r[v] = await p.evaluate(() => { hudHab(); const t = HRAN.slice(1).map(k => HAB[prog.voc][k].nombre.toLowerCase()); return [prog.voc, CUERPO.voc, vistaPrevia.K.voc, t.every(n => $('eligeHab').textContent.includes(n) && $('ayudaHab').textContent.includes(n)), document.querySelectorAll('.sk').length].join(); });
     }
     await p.screenshot({ path: path.join(OUT, 'vocacion.png') });
     await p.click('#eligeEntrar'); await p.waitForTimeout(300);
     const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
     await p.reload(); await p.waitForFunction(() => window.__cv);
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
-    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, false, v === 'veterinario'].join(); });
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
   // pantalla de inicio: la escena 3D de la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,

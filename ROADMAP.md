@@ -7,15 +7,16 @@ Matías juega la rama `claude/project-thread-1w20k3` (Torre como zona habitable,
 Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
 
 ## Estado
+- Habilidades por vocación (por jugar, rama `claude/habilidades`, hecho con Claude): táctica (Q, gasta el recurso propio), comodidad (2, queda en el mundo para todos) y definitiva (3, se carga peleando); mando LB · ← · Y. También en red (`RED_VERSION` 16).
+  `habilidades.js`, `habilidades-vista.js`, `CONFIG.habilidades`; con `?habilidades` no gastan ni esperan. Libro y teclas a elección con K (`habilidades-libro.js`, `js/core/teclas.js`); íconos en `img/habilidades` (`tools/iconos/habilidades.py`). Pruebas: `node tests/habilidades.js` y `node tests/red-habilidades.js`.
+  Falta: variantes, ajustar números, y guardar generador, flechas y mural con la partida (hoy duran lo que dura la sala).
 - Carrera, camino A (por jugar, rama `claude/carrera`, hecho con Claude): sprint propio, pies que no patinan, brazo izquierdo que bracea, cámara y sonido al compás de los pies, arranque con impulso. Perillas en `CONFIG.carrera`. Prueba: `node tests/regresion.js carrera`. Sigue el camino B: capturas reales mezcladas por velocidad, con arranques, frenadas y giros.
 - El Ariete, jefe de la Torre (por jugar, hecho con Claude): llega al volver la corriente y la Torre se gana al vencerlo. Blindado de frente; débil en el visor y en los dos tanques de la espalda; aturdido si embiste un muro.
   `jefe-ariete.js`, `jefe-ariete-ataques.js`, `jefe-ariete-anim.js`, `jefe-ariete-vista.js`, `CONFIG.jefeAriete`; modelo en `tools/blender/jefes/`. Para probarlo: `?jefe=ariete`, solo o creando partida. Prueba: `node tests/ariete.js [--red]`. Falta: la misión de la Torre en red, donde ya está preparado.
 - El Sudario, abominación de la Plaza (por jugar, hecho con Claude): sale solo de noche, uno por mundo, y se va al amanecer. Niebla que gasta el filtro ×3 y apaga la linterna, mano larga, coro, barrido de dedos; débil en el pecho cuando inhala; cada máscara que pierde achica la niebla. `jefe-sudario*.js`, `CONFIG.jefeSudario`. `?jefe=sudario`, solo o creando partida. Prueba: `node tests/sudario.js [--red]`. En red la hora ya es la misma para todos (`RED_VERSION` 15).
 - Sigilo, segunda versión (por jugar, hecho con Claude): Z por toques: caminar (2,5 m/s) → agachado completo (1,8 m/s, pasa bajo 1,2 m) → normal; sprint, salto y deslizar lo cancelan (mando: B quieto o a paso lento). Perillas en `CONFIG.sigilo`. `RED_VERSION` 10. Las pisadas no las oyen nunca los enemigos. Prueba: `node tests/regresion.js carrera postura`.
 - Trepar la fachada (por jugar, rama `claude/project-thread-elyi2w`): de cara a la pared y con animación; W sube, S baja, salto suelta.
-- Menú fluido (aprobado, en `main`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
-  Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.
-  Prueba: `node tests/inicio-costo.js` (cuenta triángulos, no mide FPS).
+- Menú fluido (aprobado, en `main`). Prueba: `node tests/inicio-costo.js`.
 - Colores de los personajes como en el prototipo (por jugar, rama `claude/project-thread-ecztc7`): la luz ya no tiñe ni quema la ropa, en el menú y en partida (`ROPA` en `personajes-redondos.js`). Hecho con Claude. Prueba: `node tests/modelos.js`.
 - Trajes por nivel (por jugar, hecho con Claude): 6 personajes × 4 trajes (niveles 1/30/50/80: se empieza con el Básico, el personaje antiguo ya no aparece; nivel máximo 60 → 80), más robustos, con piezas y capas que se mueven. Se cargan a pedido (`modelos/trajes/`, 17,5 MB en total; rediseño v2 de los 24 ya integrado).
   Código: `trajes.js`, `trajes-fisica.js`, `probador.js`, `CONFIG.trajes`; receta en `tools/blender/trajes/` y después `npm run trajes`. En red cada uno ve el traje del otro (`RED_VERSION` 7). Telas con peso y viento: convención en ESTANDAR.md, sección 3. Peso: hasta 44.000 triángulos de cerca (ingeniero 4; el tope de ESTANDAR es 25.000) y unos 13.600 de lejos; por decidir si se alivia, según cómo corra en el PC de Matías.
@@ -43,15 +44,14 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Feria libre (por probar): calle entre la Torre y el centro comercial (x −138..−24, z −154), toldos para correr por arriba y la misión "cadena de frío" (`js/mundo/feria.js`, `js/juego/posta*.js`, `CONFIG.posta`). También en red; sin modelos nuevos.
 - Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. También en red; `?reiniciaEstanque` la reinicia.
 - Peso de los modelos (por jugar): `modelos.js` bajó de 40,3 a 18,7 MB sin achicar texturas (AVIF y compresor propio: `tools/modelos-codec.js`, `js/mundo/modelos-lector.js`).
-  Personajes, perro y 8 muebles llevan dos versiones livianas (`tools/modelos-lod.js`, `CONFIG.mundo.lodPantalla`). `npm run modelos` ahora pide ffmpeg.
-  Prueba: `node tests/modelos.js`.
+  Personajes, perro y 8 muebles llevan dos versiones livianas (`tools/modelos-lod.js`, `CONFIG.mundo.lodPantalla`). `npm run modelos` ahora pide ffmpeg. Prueba: `node tests/modelos.js`.
 
 ## Pendiente
 - Avanzadas, etapa B: zombis que viven en un piso (hoy no existen sobre la calle, la azotea no tiene peligro).
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.
 - Refugio: botín en muebles de casas, aviso del perro, vendedor y mejoras visibles de la base.
 - Combate: ajustar armas, sigilo del perro, eventos (tormenta ácida, hordas, encargos).
-- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`). El avance dura lo que dura la sala. Falta validar munición y paredes.
+- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero y dardos (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`). El avance dura lo que dura la sala. Falta validar munición y paredes.
 - Visual: pelo de los personajes, cinta reflectante, grosor de prendas, cuerpo bajo la ropa.
 - Puertas: barricadas para la almádena, guardarlas, verlas abiertas desde lejos.
 

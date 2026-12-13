@@ -7,17 +7,17 @@
 const ZONAS=[],EFEC=CONFIG.efectos;let zonaSig=1;
 // t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)
 function zonaNueva(tipo,x,y,z,j,op){
-  const c=EFEC[tipo],dura=op&&op.dura||c.dura;
-  return {id:op&&op.id||zonaSig++,tipo,c,x,y,z,j,dura,t:op&&op.t!==undefined?op.t:-(c.espera||0),tic:0,v:null};
+  const c=EFEC[tipo]||HABZ[tipo],dura=op&&op.dura||c.dura||1e9; // jid: número de quien la puso · p2: segundo punto o dirección (habilidades.js)
+  return {id:op&&op.id||zonaSig++,tipo,c,x,y,z,j,jid:op&&op.jid!==undefined?op.jid:j?j.id:0,p2:op&&op.p2||null,dura,t:op&&op.t!==undefined?op.t:-(c.espera||0),tic:0,v:null};
 }
 // la zona que deja un arma donde cayó. golpe: le dio de lleno a un enemigo
 function zonaDeArma(a,x,y,z,j,golpe){
   const tipo=golpe&&a.zonaGolpe||a.zona,c=EFEC[tipo];
-  if(ZONAS.length>=EFEC.maximo)zonaBorra(0);
+  if(ZONAS.filter(z=>!z.c.hab).length>=EFEC.maximo)zonaBorra(ZONAS.findIndex(z=>!z.c.hab));
   const n=zonaNueva(tipo,x,y,z,j,{dura:c.dura*(a.duraAfin&&j&&afinDe(j,a)?a.duraAfin:1)});
   ZONAS.push(n);return n;
 }
-function zonaBorra(i){const z=ZONAS.splice(i,1)[0];if(z.v)ZV.quita(z);}
+function zonaBorra(i){const z=ZONAS.splice(i,1)[0];if(z.v)(z.c.hab?HV:ZV).quita(z);}
 // altura donde queda lo que cayó en (x,z) desde la altura y: el techo o mueble que haya debajo, o la calle
 function pisoBajo(x,y,z){
   let p=0;
@@ -38,7 +38,7 @@ function zonaCae(s,a,x,y,z,d,e){
 function zonaCiega(e,st,d){
   for(const z of ZONAS){
     const c=z.c;
-    if(z.t<0)continue;
+    if(z.t<0||c.activo&&z.t>c.activo)continue;
     if(c.toca){
       if(d<c.toca||z.t<0.5)continue;
       const dx=st.x-e.x,dz=st.z-e.z,t=clamp(((z.x-e.x)*dx+(z.z-e.z)*dz)/(dx*dx+dz*dz||1),0,1);
@@ -54,6 +54,7 @@ function updZonas(dt){
     const z=ZONAS[i],c=z.c;
     z.t+=dt;
     if(z.t>=z.dura){zonaBorra(i);continue;}
+    if(c.hab){if(manda)habZona(z,dt);if(!SIN_DIBUJO)HV.dibuja(z,dt);continue;}
     if(manda&&z.t>=0&&(z.tic-=dt)<=0){
       if(c.atrae){z.tic=1;NOISES.push({x:z.x,z:z.z,r:c.atrae,life:1.1,type:"world"});if(NOISES.length>28)NOISES.shift();}
       else if(c.quema){

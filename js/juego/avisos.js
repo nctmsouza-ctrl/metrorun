@@ -11,7 +11,7 @@ function tonoAviso(col){
 // imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado
 function toast(t,col,imprescindible){
   if(!imprescindible&&!CONFIG.pantalla.todosLosAvisos)return;
-  toastEl.textContent=t;
+  toastEl.textContent=conTeclas(t);
   toastEl.dataset.tono=tonoAviso(col);
   toastEl.style.opacity=1;
   toastT=2.2;

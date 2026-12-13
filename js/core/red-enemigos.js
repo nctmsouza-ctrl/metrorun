@@ -55,10 +55,10 @@ function redGolpesValidos(g){
 function redZonasValidas(q){
   return Array.isArray(q)&&q.length<=4&&q.every(v=>Array.isArray(v)&&v.length===5&&typeof v[0]==="string"&&Object.hasOwn(ARMAS,v[0])&&!!ARMAS[v[0]].zona&&v.slice(1).every(Number.isFinite));
 }
-// las que este jugador todavía no conoce: [número, tipo, x, y, z, tiempo, duración]
+// las que este jugador todavía no conoce: [número, tipo, x, y, z, tiempo, duración, quién la puso, segundo punto?]
 function redZonasVer(w,j){
   const L=[];
-  for(const z of w.zonas)if(!j.zonasVistas.has(z.id)){j.zonasVistas.add(z.id);L.push([z.id,z.tipo,red2(z.x),red2(z.y),red2(z.z),red2(z.t),red2(z.dura)]);}
+  for(const z of w.zonas)if(!j.zonasVistas.has(z.id)){j.zonasVistas.add(z.id);L.push([z.id,z.tipo,red2(z.x),red2(z.y),red2(z.z),red2(z.t),red2(z.dura),z.j?z.j.id:0,...(z.p2?[z.p2.map(red2)]:[])]);}
   return L;
 }
 // un paso de dt segundos de los enemigos de una sala
@@ -203,7 +203,7 @@ function redEnemigosEstado(m){
     }else if(xp)addXP(xp);
     // el nivel lo lleva también el servidor: la vida que manda ya viene completa si subió
   }
-  for(const [id,tipo,x,y,z,t,dura] of m.f||[])if(CONFIG.efectos[tipo])ZONAS.push(zonaNueva(tipo,x,y,z,null,{id,t,dura}));
+  for(const [id,tipo,x,y,z,t,dura,jid,p2] of m.f||[])if(CONFIG.efectos[tipo]||HABZ[tipo])zonaPone(zonaNueva(tipo,x,y,z,null,{id,t,dura,jid,p2}));
   for(const a of m.x||[])redAtaque(a);
   for(const [quien,id,x,y,z,fuerza,dist] of m.s||[]){
     const o=otros.get(quien);

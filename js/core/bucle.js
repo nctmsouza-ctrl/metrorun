@@ -94,8 +94,8 @@ function frame(now){
   if(started&&!paused&&inp.backpackPressed){openBackpack();}
   if(enRed){
     redCuadro(dt,inp);
-    if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;}
-    else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
+    if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;if(inp.s4&&!paused)habCaida();}
+    else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
     if(!red.pausa)updCombat(dt);
   }
   else if(started&&!paused){
@@ -116,12 +116,12 @@ function frame(now){
       n++;
     }
     if(n===6)acc=0;
-    if(st.inmovil||st.trepa!=null){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;} // en el suelo o trepando se suelta el arma
-    else if(!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
+    if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;if(inp.s4)habCaida();} // en el suelo o trepando se suelta el arma
+    else if(!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);
-  updAvanzadas(dt);updEstanque(dt,inp);updPosta(dt);updMinijuego(dt);updMisionesRed();inventario.cuadro(dt);
+  updAvanzadas(dt);updEstanque(dt,inp);updPosta(dt);updMinijuego(dt);updMisionesRed();updHab(dt);inventario.cuadro(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
