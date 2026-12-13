@@ -42,21 +42,53 @@ function _trajeEnsancha(g,M){
     T=T||1;o[i*3]=X/T;o[i*3+1]=Y/T;o[i*3+2]=Z/T;}
   return o;
 }
-// vértices de las piezas sueltas que caben enteras en la caja (coordenadas de Blender): las que el traje reemplaza
-function _trajeSobra(g,[lo,hi]){
+// vértices de las piezas sueltas del modelo base que el traje reemplaza (coordenadas de Blender). B = una caja [lo,hi] o {cajas:[[lo,hi],...],salva:[[lo,hi],...]}:
+// se va la pieza suelta que cabe entera en alguna caja y no cabe entera en ninguna de "salva". La misma cuenta está en tools/blender/trajes/cuerpo.py (sobra).
+function _trajeSobra(g,B){
+  if(Array.isArray(B))B={cajas:[B],salva:[]};
   const P=g.attributes.position.array,n=P.length/3,r=new Int32Array(n),id=new Map(),R=i=>{while(r[i]!==i)i=r[i]=r[r[i]];return i;},I=g.index.array;
   for(let i=0;i<n;i++){const k=Math.round(P[i*3]*1e5)+","+Math.round(P[i*3+1]*1e5)+","+Math.round(P[i*3+2]*1e5);r[i]=id.has(k)?id.get(k):(id.set(k,i),i);}
   for(let i=0;i<I.length;i+=3){const a=R(I[i]);r[R(I[i+1])]=a;r[R(I[i+2])]=R(a);}
-  const usa=new Set(),fuera=new Set();for(const v of I)usa.add(v);
-  for(const i of usa){const x=P[i*3],y=-P[i*3+2],z=P[i*3+1];if(x<lo[0]||x>hi[0]||y<lo[1]||y>hi[1]||z<lo[2]||z>hi[2])fuera.add(R(i));}
-  return i=>!fuera.has(R(i));
+  const usa=new Set(),caja=new Map();for(const v of I)usa.add(v);
+  for(const i of usa){const x=P[i*3],y=-P[i*3+2],z=P[i*3+1],k=R(i);let m=caja.get(k);if(!m)caja.set(k,m=[x,y,z,x,y,z]);
+    else{if(x<m[0])m[0]=x;if(y<m[1])m[1]=y;if(z<m[2])m[2]=z;if(x>m[3])m[3]=x;if(y>m[4])m[4]=y;if(z>m[5])m[5]=z;}}
+  const cabe=(m,[lo,hi])=>m[0]>lo[0]&&m[1]>lo[1]&&m[2]>lo[2]&&m[3]<hi[0]&&m[4]<hi[1]&&m[5]<hi[2],va=new Set();
+  for(const [k,m] of caja)if(B.cajas.some(c=>cabe(m,c))&&!(B.salva||[]).some(c=>cabe(m,c)))va.add(k);
+  return i=>va.has(R(i));
+}
+// vértices del cuerpo que pesan en alguno de esos huesos: el traje quita los triángulos que los tienen en sus tres puntas
+// (extras.sinHueso; p. ej. el faldón del abrigo de la grafitera, hueso "coat", que el traje reemplaza por uno que se mueve con el viento)
+function _trajeConHueso(g,nombres){
+  const H=g.userData.huesos,ids=new Set(nombres.map(n=>H.indexOf(n)).filter(i=>i>=0)),si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array;
+  return i=>{for(let k=0;k<4;k++)if(sw[i*4+k]>0&&ids.has(si[i*4+k]))return true;return false;};
+}
+// el poncho de la médica pesaba solo en el pecho: al subir el brazo, la manga lo atravesaba. Ahora sus costados siguen al hombro
+const TRAJE_PONCHO={medica:[[-0.31,-0.235,0.96],[0.31,0.225,1.33]]};
+function _trajePoncho(b,g,voc,M){
+  const B=TRAJE_PONCHO[voc];if(!B)return;
+  const P=b.attributes.position.array,H=b.userData.huesos,es=_trajeSobra(b,B),I=b.attributes.skinIndex.clone(),W=b.attributes.skinWeight.clone(),w=W.array,tot=w instanceof Uint8Array?255:1,A=g.attributes.position.array;
+  for(const i of new Set(b.index.array)){
+    const x=P[i*3],u=clamp((Math.abs(x)-0.1)/0.1,0,1),f=u*u*(3-2*u);if(!f||!es(i))continue;
+    let m=0,r=0;for(let k=1;k<4;k++)if(w[i*4+k]<w[i*4+m])m=k;
+    for(let k=0;k<4;k++)if(k!==m){const q=w[i*4+k]*(1-f);w[i*4+k]=tot===1?q:Math.round(q);r+=w[i*4+k];}
+    I.array[i*4+m]=H.indexOf(x<0?"shL":"shR");w[i*4+m]=tot-r;
+    A[i*3]+=Math.sign(x)*f*0.025;A[i*3+2]*=1+f*0.12;} // la manga del traje es más ancha que la del modelo base
+  // y la parte de la manga que queda debajo se angosta hacia el eje del brazo
+  const bi=b.attributes.skinIndex.array,bw=b.attributes.skinWeight.array,sL=H.indexOf("shL"),sR=H.indexOf("shR"),eje=Math.abs(PR.ORI.shL[0])+M.sh;
+  for(const i of new Set(b.index.array)){
+    let q=0;for(let k=0;k<4;k++)if(bi[i*4+k]===sL||bi[i*4+k]===sR)q+=bw[i*4+k]/tot;
+    const t=clamp((P[i*3+1]-1.06)/0.08,0,1);if(!q||!t||es(i))continue;
+    const e=1-0.42*t*q,cx=Math.sign(P[i*3])*eje;A[i*3]=cx+(A[i*3]-cx)*e;A[i*3+2]*=e;if(P[i*3+1]>1.26)A[i*3+1]-=0.045*q;}
+  g.setAttribute("skinIndex",I);g.setAttribute("skinWeight",W);
 }
 function _trajeCuerpo(voc,pz){
   const b=geoPiel(voc),u=b.userData,x=pz.userData.extras,g=new THREE.BufferGeometry();matPiel(b);
   for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);
   g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(b,x.cuerpo),3));
-  const e=Object.assign({},u.extras),sobra=x.borra?_trajeSobra(b,x.borra):null;let lods=u.lods;
-  const saca=(ix,c)=>{const I=ix.array,o=[];let q=c;for(let i=0;i<I.length;i+=3){if(sobra(I[i])){if(c!=null&&i<c)q-=3;continue;}o.push(I[i],I[i+1],I[i+2]);}return {ix:new THREE.BufferAttribute(new I.constructor(o),1),cristal:q};};
+  _trajePoncho(b,g,voc,x.cuerpo);
+  const e=Object.assign({},u.extras),caja=x.borra?_trajeSobra(b,x.borra):null,con=x.sinHueso?_trajeConHueso(b,x.sinHueso):null;let lods=u.lods;
+  const sobra=caja||con?(p,q,r)=>(caja&&caja(p))||(con&&con(p)&&con(q)&&con(r)):null;
+  const saca=(ix,c)=>{const I=ix.array,o=[];let q=c;for(let i=0;i<I.length;i+=3){if(sobra(I[i],I[i+1],I[i+2])){if(c!=null&&i<c)q-=3;continue;}o.push(I[i],I[i+1],I[i+2]);}return {ix:new THREE.BufferAttribute(new I.constructor(o),1),cristal:q};};
   if(sobra){const q=saca(b.index,e.cristal);g.setIndex(q.ix);if(e.cristal!=null)e.cristal=q.cristal;if(lods)lods=lods.map(l=>saca(l.ix,l.cristal));}else g.setIndex(b.index);
   const [mime,datos]=window.MODELOS_GLB[x.color].split(","),bin=atob(datos),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
   g.userData={huesos:u.huesos,dedos:u.dedos,extras:e,lods,cuerpo:x.cuerpo,img:u.img&&u.img.length>2?[{mime,bytes},u.tx[1],u.tx[2]]:u.img,antes:u.lista};

@@ -6,17 +6,25 @@
 import bpy, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from niveles import *
+import grafitera2
+VOC["grafitera"] = grafitera2.grafitera
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")); SAL = os.path.join(RAIZ, "modelos", "trajes")
 GRUPO = {1: "12", 2: "12", 3: "3", 4: "4"}
 
 
 def piezas(v, n):
-    bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v)); empieza(v, n, G); mas(v); VOC[v](n)
-    L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "1024")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
+    if v == "atleta":   # su receta v2 vive en atleta_v2.py y formas.py
+        os.environ["REPO"] = RAIZ; import atleta_v2; return atleta_v2.hace(n, SAL)
+    if v == "cantante":   # su receta v2 vive en cantante_v2.py y hacer_cantante.py
+        import hacer_cantante; return hacer_cantante.piezas(n)
+    bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v))
+    L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048" if v == "veterinario" else "1024")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
+    empieza(v, n, G); e.G = G; mas(v); VOC[v](n)
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n])}
     if e.espalda: ex["espalda"] = e.espalda
-    if v == "veterinario": ex["borra"] = [[-0.36, 0.60, -0.13], [-0.12, 1.06, 0.14]]   # la manga original del antebrazo: la reemplaza la del traje (piezas sueltas que caben en esta caja)
-    d = L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); tr = sum(len(p.bm.faces) for p in L.PARTES)
+    if v == "grafitera": ex["sinHueso"] = ["coat"]   # el faldón viejo del abrigo: lo reemplaza el del traje, que se mueve con el viento
+    if v == "veterinario": ex["borra"] = BORRA   # abrigo largo, esclavina, sombrero, pelo y manga del modelo base: los reemplaza el traje (vet.py)
+    d = L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=(0.3 if n < 4 else 0.12) * (0.5 if v == "veterinario" else 1)); tr = sum(len(p.bm.faces) for p in L.PARTES)
     if os.environ.get("CV_DETALLE"):
         from collections import Counter
         c = Counter(); [c.update({(p.mat, len(p.bm.faces)): 1}) for p in L.PARTES]; print(sorted(((k[1] * q, q, k) for k, q in c.items()), reverse=True)[:14])
@@ -31,7 +39,9 @@ if __name__ == "__main__":
     elif que == "color":
         for v in vs:
             G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v))
-            for g in (a[2:] or ("12", "3", "4")): C.pinta(G, v, int(g[-1]), os.path.join(SAL, "c_%s_%s.webp" % (v, g)), salpica=v == "grafitera" and g != "4")
+            for g in (a[2:] or ("12", "3", "4")):
+                if v == "grafitera": grafitera2.pinta(G, int(g[-1]), os.path.join(SAL, "c_%s_%s.webp" % (v, g))); continue
+                C.pinta(G, v, int(g[-1]), os.path.join(SAL, "c_%s_%s.webp" % (v, g)), salpica=v == "grafitera" and g != "4")
     elif que == "hoja":
         import hoja
         for v in vs: hoja.hace(v, a[3] if len(a) > 3 else "1234", a[2], SAL, RAIZ)

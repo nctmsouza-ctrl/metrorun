@@ -31,21 +31,12 @@ def _tmp(G, k, dato):
     mime, b = G["img"][k]; f = os.path.join(bpy.app.tempdir, "h%d_%d%s" % (id(G) % 99999, k, ".webp" if "webp" in mime else ".jpg")); open(f, "wb").write(b); i = _img(f, dato); i.pack(); return i
 
 
-def _sueltas(T, P, caja):
-    """triángulos de las piezas sueltas que caben enteras en la caja"""
-    r = np.arange(len(P)); key = {}; ig = np.array([key.setdefault(tuple(np.round(p, 5)), i) for i, p in enumerate(P)])
-    def R(i):
-        while r[i] != i: r[i] = r[r[i]]; i = r[i]
-        return i
-    for a, b, c in ig[T]: x, y, z = R(a), R(b), R(c); r[y] = x; r[R(z)] = R(x)
-    raiz = np.array([R(i) for i in ig]); fuera = set(raiz[~((P > np.array(caja[0])) & (P < np.array(caja[1]))).all(1)]); return np.array([raiz[t[0]] not in fuera for t in T])
-
-
 def hace(v, niveles, carpeta, SAL, RAIZ):
     filas = []
     for n in niveles:
         n = int(n); bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(RAIZ, "modelos", "p_%s.glb" % v)); S = C.lee(os.path.join(SAL, "t_%s_%d.glb" % (v, n))); ex = S["extras"]; M = ex["cuerpo"]; P = C.ensancha(G, M); T = G["T"]
-        if "borra" in ex: T = T[~_sueltas(T, G["P"], ex["borra"])]
+        if "borra" in ex: T = T[~C.sobra(G["P"], T, ex["borra"])]
+        if "sinHueso" in ex: con = np.isin(G["J"], [G["huesos"].index(q) for q in ex["sinHueso"]]) & (G["W"] > 0); T = T[~con.any(1)[T].all(1)]
         pos = {}; base = dict(L.HUESOS_BASE)
         for h in S["huesos"]:
             s = -1 if h[-1] == "L" else 1
