@@ -43,7 +43,7 @@ function abrirCaja(c){
 for(const q of BOT.cajas){
   const c={...q,abre:0,g:null,luz:null};
   CAJAS.push(c);
-  USE.push({x:q.x,y:0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
+  USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
   if(SIN_DIBUJO)continue;
   // cajón de suministros sin choque (no estorba al correr), con su rótulo y una luz verde mientras tenga algo
   const g=new THREE.Group(),cuerpo=new THREE.MeshStandardMaterial({color:0x3f4a36,roughness:0.75,metalness:0.3}),fleje=new THREE.MeshStandardMaterial({color:0x9dbb8a,roughness:0.5,metalness:0.5});
@@ -55,7 +55,7 @@ for(const q of BOT.cajas){
   const pl=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthWrite:false}));
   pl.scale.set(1.5,0.28,1);pl.position.y=1.25;g.add(pl);
   c.luz=glow(0x6dffb0,1.5,1.5,0.55);c.luz.position.y=0.75;g.add(c.luz);
-  g.position.set(q.x,0,q.z);scene.add(g);c.g=g;
+  g.position.set(q.x,q.y||0,q.z);scene.add(g);c.g=g;
 }
 function updCajas(){
   for(const c of CAJAS)if(c.g){

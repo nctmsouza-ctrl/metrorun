@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 36 KB, 453 líneas
+## js/config.js — 36 KB, 456 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -123,9 +123,13 @@ _muro exterior: solo choca; lo dibuja torre-plano.js_
 _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur) · lados: f norte, b sur, l oes_
 `TORRE:7` `torreDepto:11` `planTorre:24` `torreRegistrar:65` `torreFachada:73` `HOR:74` `EJES:75` `torreAzotea:118` `PIN:138` `TORRE_MALETAS:151` `torrePiezas:153` `torreArmarPiezas:161` `torreVer:173` `torreNada:192` `torreManchas:194` `torrePasillo:200` `torreRecibidor:216` `torreVestibulo:226`
 
-## js/mundo/torre-zonas.js — 16 KB, 167 líneas
+## js/mundo/torre-zonas.js — 16 KB, 171 líneas
 _al centro del recinto, mirando al norte o al sur según de qué lado está la ventana_
-`TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `torreLetreros:156`
+`TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `letrerosMalla:157` `torreLetreros:165`
+
+## js/mundo/edificio-vecinos.js — 10 KB, 93 líneas
+_se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo falta decir qué era cada recint_
+`VEC:7` `vColchon:9` `vCamilla:12` `vPerchero:16` `vBidones:19` `vParapeto:23` `vOllas:28` `vBici:32` `vCostura:39` `VZONA:45` `VEC_USOS:67` `vecinosUsar:73` `vecinosVer:82`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -151,9 +155,9 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:437` `buildRim:546`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 120 líneas
+## js/mundo/maipu-ensamblado.js — 9 KB, 121 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:27` `RAIN:113`
+`ZCAMPS:27` `RAIN:114`
 
 ## js/mundo/metro-base.js — 30 KB, 624 líneas
 _---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_

@@ -13,6 +13,8 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Botín unido: falta que Matías diga si sale poco, justo o demasiado.
 - La historia: la gente vive en el metro; cada salida a la superficie es una apuesta (buscar, decidir cuándo volver, mejorar el refugio).
 
+- Torre Maipú es un ex refugio de lujo (`js/mundo/torre-zonas.js`): hechos vestíbulo, clínica (piso 1) y planta técnica (piso 4); faltan los demás pisos.
+- Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`). `modelos.js` quedó en 39,9 de 40 MB: el próximo modelo obliga a adelgazar otros.
 - Torre, segunda ronda (lo que pidió Matías al jugarla): minijuegos de cables, diales y letras; baterías escondidas por pisos con zumbido y bitácora; linterna (L); menos zombis; piezas nuevas en `tools/blender/torre.py`.
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. Solo sin red; en coop la Torre sigue encendida.

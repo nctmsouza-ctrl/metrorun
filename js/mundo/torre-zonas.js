@@ -152,15 +152,19 @@ function torreControl(y){
   for(let i=0;i<4;i++)pie(20.2,2.9+i*1.6);
   for(let i=0;i<3;i++){let a=[20.2,y+0.92,2.9+i*1.6];for(let j=1;j<=5;j++){const t=j/5,p=[20.2,y+0.92-Math.sin(t*Math.PI)*0.22,2.9+(i+t)*1.6];aseg("fab",a,p,0.035,C3(0x5a1f22));a=p;}acol(20.17,y+0.6,2.9+i*1.6,20.23,y+0.95,4.5+i*1.6);}
 }
-/* ---- letreros del refugio: un solo dibujo con todos los textos, visible solo adentro ---- */
+/* ---- letreros: un solo dibujo con todos los textos ---- */
+// L: [texto, x, y, z (mundo), hacia dónde mira en z (1 o -1), ancho] · o: colores y letra
+function letrerosMalla(L,o){
+  const N=L.length,c=document.createElement("canvas"),H=64;c.width=512;c.height=H*N;const g=c.getContext("2d"),P=[],Q=[],V=[],X=[];
+  L.forEach(([t,x,y,z,s,w],i)=>{
+    g.fillStyle=o.fondo;g.fillRect(0,i*H,512,H);g.strokeStyle=o.borde;g.lineWidth=3;g.strokeRect(5,i*H+5,502,H-10);g.fillStyle=o.tinta;g.font=o.fuente;g.textAlign="center";g.textBaseline="middle";g.fillText(t,256,i*H+H/2+2,470);
+    const h=w/8,b=P.length/3;for(const [a,e] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(x+a*s*w/2,y+e*h/2,z);Q.push(0,0,s);V.push(a>0?1:0,1-(i+(e>0?0:1))/N);}X.push(b,b+1,b+2,b,b+2,b+3);});
+  const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute(P,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(Q,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(V,2));G.setIndex(X);
+  const T=new THREE.CanvasTexture(c);T.encoding=THREE.sRGBEncoding;T.anisotropy=4;const M=new THREE.Mesh(G,new THREE.MeshStandardMaterial({map:T,roughness:0.7,metalness:0.1}));M.name="letreros";return M;
+}
 function torreLetreros(){
   const L=[["SOLO RESIDENTES",0,3.35,-12.2,1,2.6]];
   for(const k in TORRE_USOS)TORRE_USOS[k].letras.forEach((t,i)=>L.push([t,[-12,12,-10.8,10.8][i],floorY(+k)+2.68,i<2?-1.6:1.6,i<2?1:-1,1.7]));
   L.push(["CLÍNICA PRIVADA",0,floorY(1)+2.9,1.6,-1,2.8],["SOLO PERSONAL",0,floorY(4)+2.9,1.6,-1,2.8]);
-  const N=L.length,c=document.createElement("canvas"),H=64;c.width=512;c.height=H*N;const g=c.getContext("2d"),P=[],Q=[],V=[],X=[];
-  L.forEach(([t,x,y,z,s,w],i)=>{
-    g.fillStyle="#26241f";g.fillRect(0,i*H,512,H);g.strokeStyle="#8a7650";g.lineWidth=3;g.strokeRect(5,i*H+5,502,H-10);g.fillStyle="#c9b88e";g.font="600 34px Georgia,serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t,256,i*H+H/2+2,470);
-    const h=w/8,b=P.length/3;for(const [a,e] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(TW.x+x+a*s*w/2,y+e*h/2,TW.z+z);Q.push(0,0,s);V.push(a>0?1:0,1-(i+(e>0?0:1))/N);}X.push(b,b+1,b+2,b,b+2,b+3);});
-  const G=new THREE.BufferGeometry();G.setAttribute("position",new THREE.Float32BufferAttribute(P,3));G.setAttribute("normal",new THREE.Float32BufferAttribute(Q,3));G.setAttribute("uv",new THREE.Float32BufferAttribute(V,2));G.setIndex(X);
-  const T=new THREE.CanvasTexture(c);T.encoding=THREE.sRGBEncoding;T.anisotropy=4;const M=new THREE.Mesh(G,new THREE.MeshStandardMaterial({map:T,roughness:0.7,metalness:0.1}));M.name="letreros";return M;
+  return letrerosMalla(L.map(([t,x,y,z,s,w])=>[t,TW.x+x,y,TW.z+z,s,w]),{fondo:"#26241f",borde:"#8a7650",tinta:"#c9b88e",fuente:"600 34px Georgia,serif"});
 }

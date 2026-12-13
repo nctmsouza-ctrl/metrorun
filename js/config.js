@@ -281,7 +281,10 @@ const CONFIG = {
       { id: "campus", rotulo: "CAMPUS", x: 520, z: -135, tabla: "lab", da: { circuit: 4, cartucho: 1 } },
       { id: "estadio", rotulo: "ESTADIO", x: 475.2, z: -393.7, tabla: "military", da: { cartucho: 1, scrap: 5 } },
       { id: "templo", rotulo: "TEMPLO", x: -722, z: 20, tabla: "military", da: { cartucho: 2, medkit: 1 } },
-      { id: "ferro", rotulo: "PATIO FERROVIARIO", x: -650, z: 200, tabla: "industrial", da: { scrap: 10, circuit: 3 } }
+      { id: "ferro", rotulo: "PATIO FERROVIARIO", x: -650, z: 200, tabla: "industrial", da: { scrap: 10, circuit: 3 } },
+      // dentro del edificio de los vecinos: y es el alto del piso; vecinos, el nivel (edificio-vecinos.js les deja el lugar libre)
+      { id: "vecinosEnf", rotulo: "REMEDIOS", x: -93.9, y: 3.7, z: -313.1, vecinos: 1, tabla: "medical", da: { medkit: 1 } },
+      { id: "vecinosTaller", rotulo: "TALLER", x: -86.5, y: 7.1, z: -313.1, vecinos: 2, tabla: "industrial", da: { scrap: 4, circuit: 2 } }
     ]
   },
   combate: {
