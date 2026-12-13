@@ -247,7 +247,7 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
   const pieza=(id,x,y,z,giro=0,esc=1,col)=>{
     if(typeof hasModel!=="function"||!hasModel("prop_"+id))return null;
     const g=geos[id]||(geos[id]=glbGeometry("prop_"+id)),m=new THREE.Mesh(g,matPiel(g,false,1.5));
-    m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(m);
+    m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(conLOD(m));
     if(!g.boundingBox)g.computeBoundingBox();
     const b=g.boundingBox,c=Math.abs(Math.cos(giro)),n=Math.abs(Math.sin(giro)),w=(b.max.x-b.min.x)*esc,d=(b.max.z-b.min.z)*esc;
     if(capas&&y-levels.base<.5)capas.pon("sombra",x,levels.base+.312,z,Math.min(6,(w*c+d*n)*1.15+.2),Math.min(6,(w*n+d*c)*1.15+.2));

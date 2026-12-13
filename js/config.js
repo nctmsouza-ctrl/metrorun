@@ -480,6 +480,8 @@ const CONFIG = {
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)
     modelosPiloto: true,
+    // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
+    lodPantalla: [0.13, 0.05],
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
     campoVision: 62,         // grados

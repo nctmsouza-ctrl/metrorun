@@ -51,7 +51,7 @@ function evMalla(){
   const GEO={};
   const modelo=(p,id,medida,x,y,z,ry)=>{
     if(!hasModel("prop_"+id))return caja(p,...medida,fierro,x,y+medida[1]/2,z,ry);
-    const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id));return pon(p,G,matPiel(G,false),x,y,z,0,ry,0);
+    const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id));return conLOD(pon(p,G,matPiel(G,false),x,y,z,0,ry,0));
   };
   EV.p={};
   // agua: una por piscina y otra para cuando revienta la cañería

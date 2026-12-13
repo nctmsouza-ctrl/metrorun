@@ -124,43 +124,9 @@ function rubbleBurn(n){for(let i=0;i<n;i++)for(let k=0;k<7;k++)rng();if(rng()<0.
 
 /* ---- modelos .glb hechos con Blender (tools/blender/) ----
    Se empaquetan en modelos/modelos.js (window.MODELOS_GLB) para funcionar también con file://.
-   Se leen con glbGeometry (sin GLTFLoader). Cada modelo se dibuja con UN InstancedMesh (1 draw call para todas sus copias), con la textura
+   Se leen con hasModel y glbGeometry (modelos-lector.js). Cada modelo se dibuja con UN InstancedMesh (1 draw call para todas sus copias), con la textura
    de hormigón del juego encima del color por vértice (que trae la oclusión calculada en Blender). */
 const MODEL_INST={};// nombre -> {pl:[[x,y,z,escala,giro]], mesh}
-function hasModel(name){return typeof window!=="undefined"&&!!(window.MODELOS_GLB&&window.MODELOS_GLB[name]);}
-/* lector mínimo y SÍNCRONO de .glb (una malla, atributos POSITION/NORMAL/TEXCOORD_0/COLOR_0 + índices).
-   Síncrono a propósito: el modelo entra al mundo junto con todo lo demás, sin tirones al empezar a jugar. */
-function glbGeometry(name){
-  const bin=atob(window.MODELOS_GLB[name]),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-  const dv=new DataView(u8.buffer);let off=12,json=null,body=null;
-  while(off<u8.length){const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);
-    if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(u8.subarray(off+8,off+8+len)));
-    else if(type===0x004E4942)body=off+8;off+=8+len;}
-  const CT={5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4};
-  const acc=k=>{const a=json.accessors[k],bv=json.bufferViews[a.bufferView],T=CT[a.componentType],n=NC[a.type];
-    const start=body+(bv.byteOffset||0)+(a.byteOffset||0);
-    const arr=new T(u8.buffer.slice(start,start+a.count*n*T.BYTES_PER_ELEMENT));
-    return new THREE.BufferAttribute(arr,n,!!a.normalized);};
-  const prim=json.meshes[0].primitives[0],A=prim.attributes,g=new THREE.BufferGeometry();
-  let pos=acc(A.POSITION); // las posiciones vienen en 2 bytes por eje, repartidas entre el mínimo y el máximo del modelo (la mitad de peso): aquí vuelven a metros
-  if(!(pos.array instanceof Float32Array)){const q=json.accessors[A.POSITION],f=new Float32Array(pos.array.length);
-    for(let i=0;i<f.length;i++){const k=i%3;f[i]=q.min[k]+pos.array[i]/65535*(q.max[k]-q.min[k]);}pos=new THREE.BufferAttribute(f,3);}
-  g.setAttribute("position",pos);
-  if(A.NORMAL!=null){let n=acc(A.NORMAL); // los personajes traen las normales en 1 byte por eje (menos peso de carga): aquí vuelven a decimales
-    if(!(n.array instanceof Float32Array)){const f=new Float32Array(n.array.length);for(let i=0;i<f.length;i++)f[i]=n.array[i]/127;n=new THREE.BufferAttribute(f,3);}
-    g.setAttribute("normal",n);}
-  if(A.TEXCOORD_0!=null)g.setAttribute("uv",acc(A.TEXCOORD_0));if(A.COLOR_0!=null)g.setAttribute("color",acc(A.COLOR_0));
-  // personajes (tools/blender/personajes.py): pesos por vértice y nombres de sus huesos
-  if(A.JOINTS_0!=null){g.setAttribute("skinIndex",acc(A.JOINTS_0));g.setAttribute("skinWeight",acc(A.WEIGHTS_0));
-    g.userData.huesos=json.skins[0].joints.map(i=>json.nodes[i].name);g.userData.extras=json.meshes[0].extras||{};}
-  if(prim.indices!=null)g.setIndex(acc(prim.indices));
-  // textura horneada dentro del .glb (personajes): [color, relieve, material] como bytes de imagen
-  if(json.images)g.userData.img=json.images.map(im=>{const bv=json.bufferViews[im.bufferView],s0=body+(bv.byteOffset||0);return {mime:im.mimeType,bytes:u8.slice(s0,s0+bv.byteLength)};});
-  const nd=(json.nodes||[]).find(n=>n.mesh===0);
-  if(nd){const m=new THREE.Matrix4();if(nd.matrix)m.fromArray(nd.matrix);
-    else m.compose(new THREE.Vector3().fromArray(nd.translation||[0,0,0]),new THREE.Quaternion().fromArray(nd.rotation||[0,0,0,1]),new THREE.Vector3().fromArray(nd.scale||[1,1,1]));
-    g.applyMatrix4(m);}
-  g.computeBoundingSphere();return g;}
 /* registra una copia; al final de la construcción (flushModels, desde flushBatches) se crea UN InstancedMesh por modelo */
 function placeModel(name,x,y,z,s,rot){(MODEL_INST[name]||(MODEL_INST[name]={pl:[],mesh:null})).pl.push([x,y,z,s,rot]);}
 function flushModels(){

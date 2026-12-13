@@ -141,7 +141,7 @@ function avzMalla(){
   const GEO={};
   const modelo=(p,id,caja)=>{
     if(!hasModel("prop_"+id))return pieza(p,...caja,fierro,0,caja[1]/2,0);
-    const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id)),r=new THREE.Mesh(G,matPiel(G,false));r.castShadow=r.receiveShadow=true;p.add(r);return r;
+    const G=GEO[id]||(GEO[id]=glbGeometry("prop_"+id)),r=new THREE.Mesh(G,matPiel(G,false));r.castShadow=r.receiveShadow=true;p.add(conLOD(r));return r;
   };
   AVZ.p={f:{},b:{},c:{}};
   for(const q of C.fusibles){ // caja de fusibles: luz roja mientras falta

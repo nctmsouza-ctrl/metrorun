@@ -132,7 +132,7 @@ const PR=(()=>{
       raiz.updateMatrixWorld(true);
       const ri=new THREE.Matrix4().copy(raiz.matrixWorld).invert(),m=new THREE.SkinnedMesh(g,matPiel(g));
       m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().multiplyMatrices(ri,gr[h].matrixWorld).invert())),new THREE.Matrix4());
-      m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(m);return;
+      m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));return;
     }catch(e){console.warn("modelo p_perro no se pudo usar: "+e.message);}
     VOC.perro(B);mallas(B,gr);
   }
@@ -204,7 +204,7 @@ function pielGLB(K,voc){
     const m=new THREE.SkinnedMesh(g,mt);
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
     m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-ori(h)[0],-ori(h)[1],-ori(h)[2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(m);
+    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));
     return m;
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
 }
