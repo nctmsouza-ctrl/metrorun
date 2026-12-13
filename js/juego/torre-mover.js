@@ -1,0 +1,68 @@
+/* Metrorunners · js/juego/torre-mover.js — las dos formas de subir la Torre sin corriente: por la escala de la fachada y por el hueco del ascensor.
+   Mientras duran reemplazan a la física. Todo el estado son números dentro del estado del jugador (trF… y hu…): así viaja por la red, el servidor
+   corre lo mismo y la predicción acierta. Sin pantalla: lo que se ve está en avanzadas-vista.js. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+// trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la azotea · 4 de la azotea a la escala
+const TREPA_FASE=[null,"entra","escala","sale","baja"];
+const TREPA_SUBE=90001,TREPA_BAJA=90002; // comandos "usar" de la red
+const torreGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto
+const torreOcupado=s=>s.trF>0||s.huT>0;
+function torreSuelta(s){s.trF=s.trU=s.huT=0;s.trepa=null;}
+// a dónde deja el ascensor (o el hueco) en el piso k: [x, y, z, giro]
+function torrePiso(k){const antes=tpCaptura;tpCaptura=[];try{irPiso(k);return tpCaptura[0];}finally{tpCaptura=antes;}}
+// d: 1 desde la calle, -1 desde la azotea. Devuelve false si no está donde parte la escala
+function trepaEmpezar(s,d){
+  const C=CONFIG.avanzadas.torre,q=C.trepa,y=d>0?0:C.techo;
+  if(torreOcupado(s)||Math.hypot(s.x-q.x,s.z-(d>0?q.z:q.zTecho))>3.4||Math.abs(s.y-y)>2.5)return false;
+  Object.assign(s,{trF:d>0?1:4,trU:0,trH:d>0?0.17:C.techo+1.5,trX:s.x,trY:s.y,trZ:s.z,trG:s.face,trA:0,trepa:0});
+  s.sliding=s.sigilo=false;s.dashT=s.slideT=s.flipT=0;sfx("clava");
+  return true;
+}
+// carga: lleva una batería en las manos, y se demora más
+function huecoEmpezar(s,k,carga){
+  if(torreOcupado(s)||k<0||k>TW.NF)return false;
+  const h=CONFIG.avanzadas.hueco,aca=s.y<2?0:Math.round((s.y-0.5)/TW.FH);
+  s.huK=k;s.huT=1e-4;s.huD=(k>aca?h.sube:h.baja)*(carga?h.conCarga:1);sfx("clava");
+  return true;
+}
+// un paso; devuelve true si se hizo cargo del movimiento
+function torreMover(s,dt,inp,voc){
+  if(s.huT>0)return huecoPaso(s,dt);
+  if(!(s.trF>0))return false;
+  if(s.hp<=0||s.inmovil){torreSuelta(s);return false;} // lo botaron: cae
+  const C=CONFIG.avanzadas.torre,q=C.trepa,t=CONFIG.avanzadas.trepar,tope=C.techo+1.5,azotea=C.techo+0.02,antes=s.trH,z=q.z+0.22; // z: pegado a la escala, para que las manos lleguen
+  s.vx=s.vy=s.vz=0;s.onGround=false;s.wallTouch=false;s.sprinting=false;
+  if(s.trF===2){
+    if(inp.jumpPressed){torreSuelta(s);s.vz=-2.5;s.vy=1.5;sfx("cut");return true;} // se suelta, despegándose de la fachada
+    const dir=inp.iz>0.3?1:inp.iz<-0.3?-1:0;
+    s.trH=clamp(s.trH+dir*dt*(dir>0?tope/(t[voc]||t.otros):tope/t.bajar),0.17,tope);
+    s.x=q.x;s.y=s.trH;s.z=z;s.face=Math.PI;
+    s.trA+=Math.sign(s.trH-antes)*Math.min(Math.abs(s.trH-antes)/1.6,2.5*dt)*Math.PI*2; // una brazada por lado cada 1,6 m
+    if(Math.floor(antes/0.8)!==Math.floor(s.trH/0.8))sfx("cut");
+    if(dir>0&&s.trH>=tope){s.trF=3;s.trU=0;}
+    else if(dir<0&&s.trH<=0.17){torreSuelta(s);ponerEn(s,q.x,0.17,z,null);sfx("land");return true;}
+    s.trepa=s.trA;
+    return true;
+  }
+  s.trU=Math.min(1,s.trU+dt/(s.trF===1?t.entra:t.borde));
+  const a=Math.min(1,s.trU*2),b=clamp(s.trU*2-1,0,1); // a: primera mitad · b: segunda
+  if(s.trF===3){s.x=q.x;s.z=lerp(z,q.zTecho,a);s.y=lerp(tope,azotea,b);s.face=Math.PI;}
+  else{
+    const baja=s.trF===4,g=baja?a:s.trU; // desde la azotea: primero sube al borde y recién ahí pasa hacia afuera
+    s.x=lerp(s.trX,q.x,g);s.y=lerp(s.trY,s.trH,g);s.z=lerp(s.trZ,z,baja?b:s.trU);s.face=s.trG+torreGiro(s.trG,Math.PI)*g;
+  }
+  s.trA+=dt*5;s.trepa=s.trA;
+  if(s.trU>=1){
+    if(s.trF===3){torreSuelta(s);ponerEn(s,q.x,azotea,q.zTecho,null);sfx("land");}
+    else s.trF=2;
+  }
+  return true;
+}
+function huecoPaso(s,dt){
+  const antes=s.huT;s.huT+=dt;
+  s.vx=s.vy=s.vz=0;
+  if(Math.floor(antes/0.5)!==Math.floor(s.huT/0.5))sfx("step",{v:0.6});
+  if(antes<s.huD*0.75&&s.huT>=s.huD*0.75){ponerEn(s,...torrePiso(s.huK));sfx("land");}
+  if(s.huT>=s.huD||s.hp<=0||s.inmovil)s.huT=0;
+  return true;
+}

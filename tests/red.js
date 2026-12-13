@@ -14,18 +14,18 @@ function cliente(origin) {
   c.abierto = new Promise((r, x) => { ws.on('open', r); ws.on('error', x); });
   c.di = m => ws.send(JSON.stringify(m));
   c.espera = async t => { for (let i = 0; i < 1000; i++) { const k = c.msgs.findIndex(m => t.includes(m.t)); if (k >= 0) return c.msgs.splice(k, 1)[0]; await wait(10); } throw new Error('sin respuesta: ' + t); };
-  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: 8, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
+  c.entra = async m => { await c.abierto; c.di(Object.assign({ v: VERSION, vocacion: 'medica', huella }, m)); return c.espera(['dentro', 'error']); };
   // aprieta W durante "n" pasos, a "porEnvio" comandos por mensaje
   c.camina = async (n, porEnvio = 1, extra = {}) => { const t0 = performance.now(); let k = 0;
     while (k < n) { while (k < n && performance.now() - t0 >= k * 1000 / 60 / (extra.prisa || 1)) { const l = []; for (let i = 0; i < porEnvio; i++, k++) l.push([++c.seq, 0, 1, 0, 0, 0]); c.di({ t: 'c', c: l }); } await wait(4); } };
   return c;
 }
-let huella;
+let huella, VERSION;
 (async () => {
   [PORT] = await puertosLibres(1, 8);
   const servidor = http.createServer(); await new Promise((r, x) => servidor.on('error', x).listen(PORT, r));
   const R = crearPartidas({ servidor, puerto: PORT, log: () => {}, enemigos: false });
-  const copia = cargarMundo(); huella = copia.evaluar(HUELLA);
+  const copia = cargarMundo(); huella = copia.evaluar(HUELLA); VERSION = copia.evaluar('RED_VERSION');
   try {
     const a = cliente(), b = cliente();
     await b.abierto; const sinSala = await b.entra({ t: 'unirse' });
@@ -56,6 +56,7 @@ let huella;
     prueba('trampa', m < 6.5 * (seg + 1.2) && b.ws.readyState === 1, { segundos: +seg.toFixed(2), metros: +m.toFixed(1), normal: +(6.5 * seg).toFixed(1) });
 
     // ascensor de la Torre Maipú (USE 3 = planta baja): desde lejos no hace nada; al lado, sube al piso 1 y el piso lo sostiene
+    R.salas.get(da.codigo).mundo.mis.torre.fase = 2; // con corriente
     const ja = R.salas.get(da.codigo).jugadores[0], usar = async () => { a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 3]] }); await a.camina(1); await wait(120); return a.e.y[1]; };
     const lejos = await usar(); Object.assign(ja.st, { x: -81.5, y: 0.17, z: -238.6, vx: 0, vy: 0, vz: 0 });
     const cerca = await usar(); for (let i = 0; i < 40; i++) a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 0]] }); await wait(600);

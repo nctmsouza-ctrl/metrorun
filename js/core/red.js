@@ -68,6 +68,8 @@ function redComenzar(m){
   redMensaje("");
   $("invitar").hidden=false;
   startGame(false);
+  estanqueEmpezar();
+  MISR.torre=AVZ.a;MISR.estanque=EV.e;
   redInfo();
 }
 function redInfo(){
@@ -101,6 +103,7 @@ function redCuadro(dt,inp){
     pendSalto=pendDesliza=false;
     const destino=red.usar?redDestino(red.usar):null;
     red.usar=0;red.reinicio=false;
+    if(MISR.estanque)estanqueFlota(MISR.estanque,FIX);
     redPaso(red.jr,c,FIX);
     if(destino&&Math.hypot(st.x-destino[0],st.y-destino[1],st.z-destino[2])<1)tpVista(...destino);
     red.pend.push({c,f:redLeer(st,RED_FIS,RED_FIS_B),t:performance.now()});
@@ -122,6 +125,7 @@ function redEstado(m){
   redOtrosEstado(m);
   redEnemigosEstado(m);
   if(m.p)redPuertas(m.p);
+  if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
   redPoner(st,RED_FIS,RED_FIS_B,y);

@@ -11,9 +11,9 @@ const mjEl=document.createElement("div");mjEl.id="minijuego";mjEl.hidden=true;
 mjEl.innerHTML='<h3></h3><div class="cancha"></div><div class="tiempo"><i></i></div><small></small>';
 stage.append(mjEl);
 const mjTit=mjEl.querySelector("h3"),mjCancha=mjEl.querySelector(".cancha"),mjTiempo=mjEl.querySelector("i"),mjNota=mjEl.querySelector("small");
-// titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a medias · dueno: la misión que lo abrió (solo ella lo cierra)
-function minijuegoAbrir(g,titulo,alTocar,alSoltar,dueno="torre"){
-  Object.assign(MJ,{g,titulo,alTocar,alSoltar,dueno,fin:0,marca:"",conMando:gpId!==null&&MJ.conMando});
+// titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a medias · dueno: la misión que lo abrió (solo ella lo cierra) · red(ganó): avisa al servidor
+function minijuegoAbrir(g,titulo,alTocar,alSoltar,dueno="torre",red=null){
+  Object.assign(MJ,{g,titulo,alTocar,alSoltar,dueno,red,fin:0,marca:"",conMando:gpId!==null&&MJ.conMando});
   for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
   mouseL=mouseR=false;mjEl.className=g.tipo;mjEl.hidden=false;mjDibuja();
 }
@@ -70,6 +70,7 @@ function mjDibuja(){
 function updMinijuego(dt){
   if(MJ.fin>0)MJ.fin-=dt;
   const g=MJ.g;if(!g)return;
+  if(MJ.red){mjPaso(g,dt);if(g.fin){MJ.red(g.fin==="gana");minijuegoCerrar();return;}} // en red el juego corre aquí y el servidor solo recibe el resultado
   wS(mjTiempo,"width",pct((1-g.t/g.seg)*100));
   if(g.tipo==="diales"){const a=mjCancha.querySelector(".dial i");if(a)a.style.transform=`rotate(${(g.ang*360).toFixed(1)}deg)`;}
 }

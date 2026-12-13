@@ -5,6 +5,10 @@
    Sin pantalla ni guardado (eso está en estanque-vista.js): corre igual en Node. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const EQ_=CONFIG.estanque;
+// dónde está cada punto de uso
+const evDe=(u,v,y)=>({x:esqX(u),y,z:esqZ(v)});
+const EV_P={compuertaA:evDe(19.4,6,EQ_.pasillo),compuertaB:evDe(24.6,21,EQ_.pasillo),sello:evDe(8,13,EQ_.pasillo+0.55),rodete:evDe(30,8,EQ_.fondo),
+  bomba:evDe(5.4,8,EQ_.fondo),palanca:evDe(36,13,EQ_.pasillo+0.55),bitacora:evDe(36.4,3,EQ_.pasillo),premio:evDe(7,-2.4,0.15)};
 // fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando
 function nuevoEstanque(g){
   const e={fase:0,nivel:EQ_.nivelInicial,sello:false,leida:false,premio:false,...g,lleva:new Set(),trabajos:new Map(),hundido:new Map(),balsa:null};
@@ -86,11 +90,25 @@ function estanqueHorda(e){
   return n;
 }
 
-/* ---- un paso ---- */
-function estanquePaso(e,dt,js=players){
-  const ev=[],meta=e.fase===2?EQ_.huida.agua+0.25:null,vel=e.fase===2?EQ_.huida.vel:EQ_.velAgua;
+// el agua y las balsas van hacia su nivel
+function estanqueFlota(e,dt){
+  const meta=e.fase===2?EQ_.huida.agua+0.25:null,vel=e.fase===2?EQ_.huida.vel:EQ_.velAgua;
   [0,1].forEach(i=>{const m=meta??EQ_.balsa[i?2-e.nivel:e.nivel],d=m-e.balsa[i];e.balsa[i]+=Math.sign(d)*Math.min(Math.abs(d),vel*dt);});
   estanqueBalsas(e);
+}
+function estanqueRuido(L){
+  const h=EQ_.hoyo,cx=(h.x0+h.x1)/2,cz=(h.z0+h.z1)/2;
+  for(const ev of L){
+    if(ev.t==="compuerta")emitNoise(cx,cz,EQ_.ruido,"world");
+    else if(ev.t==="falla")emitNoise(ev.j.st.x,ev.j.st.z,EQ_.ruido,"world");
+    else if(ev.t==="revienta")emitNoise(cx,cz,90,"world");
+  }
+}
+
+/* ---- un paso. flota=false: el agua ya la movió otro (el servidor, 60 veces por segundo) ---- */
+function estanquePaso(e,dt,js=players,flota=true){
+  const ev=[];
+  if(flota)estanqueFlota(e,dt);
   for(const [id,w] of e.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!eqVivo(j)||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6||Math.abs(j.st.y-w.y)>1.5){e.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}

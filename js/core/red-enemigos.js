@@ -14,6 +14,7 @@ let redMundo=null; // mundo de la sala que se está simulando; null en el navega
 const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
+  misionesServidor();
   for(const k of ZA_RED){
     const f=ZA[k];
     ZA[k]=(...a)=>{
@@ -27,7 +28,7 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(){
-  return {puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
+  return {mis:misionesNuevas(),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
@@ -122,7 +123,7 @@ function redVer(w,j){
 }
 
 /* ================= Navegador ================= */
-const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
+const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],usos:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
 const ZR_PASO=7; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
 function redGolpe(e,dmg,kx,kz,kb,stun){
@@ -140,6 +141,7 @@ function redTiro(id,dir,op){if(!ZR.ajeno)ZR.tiros.push([id,red2(dir[0]),red2(dir
 function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
   if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
+  if(ZR.usos.length)m.u=ZR.usos.splice(0,24);
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}

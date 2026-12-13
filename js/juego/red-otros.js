@@ -9,7 +9,7 @@ const otros=new Map(); // id -> {id,s:estado que se dibuja,K:cuerpo,letrero,buf:
 // reloj: su tiempo menos el de este PC · tarde: cuánto se atrasó su peor mensaje reciente (s) · atraso: con el que se dibuja ahora
 const OTRO_MAX_ADIVINA=0.15;
 const OV={};RED_VER.forEach((k,i)=>{OV[k]=i;});
-const OTRO_SUAVES=["x","y","z","vx","vy","vz","sq","cutA"],OTRO_CUENTAS=["skidT","plantT","dashT","flipT"];
+const OTRO_SUAVES=["x","y","z","vx","vy","vz","sq","cutA","trA"],OTRO_CUENTAS=["skidT","plantT","dashT","flipT"];
 
 function otroLetrero(j){
   const c=document.createElement("canvas"),g=c.getContext("2d");c.width=512;c.height=96;

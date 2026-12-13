@@ -165,6 +165,16 @@ function avanzadaPaso(a,dt,js=players){
   if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});}
   return ev;
 }
+// lo que se oyó de cada cosa que pasó (atrae zombis)
+function avzRuido(L){
+  const C=AVZ_.torre;
+  for(const e of L){
+    if(e.t==="despierta")emitNoise(C.x,C.z,45,"world");
+    else if(e.t==="cerrado")emitNoise(e.q.x,e.q.z,22,"world");
+    else if(e.t==="falla")emitNoise(e.j.st.x,e.j.st.z,C.fallaRuido,"world");
+    else if(e.t==="arranca")emitNoise(C.x,C.z,80,"world");
+  }
+}
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){
   const C=AVZ_[a.id];

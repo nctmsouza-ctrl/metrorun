@@ -1,0 +1,117 @@
+/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3 y la posta de la feria.
+   Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, posta.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
+   usa ([misión, acción, dato]...), revisa que esté al lado y reparte cómo quedó todo y lo que pasó. El minijuego corre en el PC de quien lo juega, sin
+   atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
+   Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
+"use strict";
+const MISR={torre:null,estanque:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
+const MIS_={cerca:1.8,alto:2.6,margen:6,cola:24,premio:130}; // m de holgura · m de altura · s de más para el minijuego · acciones en cola · m para recibir el premio
+const misId=j=>j.id<0?0:j.id; // en el navegador el jugador propio se llama 0 en las reglas
+const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
+
+/* ================= Servidor ================= */
+const MIS_CAJAS=[]; // las barricadas son las mismas cajas para todas las salas: antes de simular una se ponen como ella las tiene
+function misionesServidor(){
+  torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2;
+  torreHueco=k=>{if(tpCaptura)tpCaptura.hueco=k;};
+}
+function misionesNuevas(){
+  const m={torre:nuevaAvanzada("torre"),estanque:nuevoEstanque(),posta:{...nuevaPosta(),de:0},ev:[],texto:{}};
+  m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
+  return m;
+}
+// deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
+function misionesPoner(w,dt){
+  const m=w.mis;
+  MISR.torre=m.torre;MISR.estanque=m.estanque;
+  for(const c of m.torre.accesos)avzCaja(m.torre,c);
+  avanzadaSegura(m.torre);
+  estanqueFlota(m.estanque,dt);
+}
+// dónde hay que estar para cada acción
+function misionLugar(m,que,id){
+  if(m==="torre"){
+    const C=AVZ_.torre;
+    if(que==="fusible"){const q=C.fusibles.find(f=>f.id===id);return q&&{x:q.x,y:C.techo,z:q.z,r:2.4};}
+    if(que==="bateria"){const q=C.baterias.find(f=>f.id===id),p=q&&avzBateria(MISR.torre,q);return p&&{x:p.x,y:p.y,z:p.z,r:2.4};}
+    if(que==="acceso"){const q=C.accesos.find(f=>f.id===id);return q&&{x:q.x,y:0.17,z:q.z,r:q.r};}
+    if(que==="tablero"||que==="bitacora")return{...C[que],y:0.17,r:2.4};
+  }else if(m==="estanque"){const p=Object.hasOwn(EV_P,que)&&EV_P[que];return p&&{...p,r:2.2};}
+  else if(m==="posta"){
+    if(que==="camara")return{...POS_.camara,r:2};
+    if(que==="entrega")return{...POS_.entrega,r:2.4};
+    if(que==="hielo"){const h=POS_.hieleras.find(q=>q.id===id);return h&&{...h,r:1.8};}
+  }
+  return null;
+}
+const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.isArray(q)&&q.length<=3&&typeof q[0]==="string"&&typeof q[1]==="string"&&(q[2]===undefined||typeof q[2]==="string"||Number.isFinite(q[2])));
+// una acción de j. Lo que pase queda en "ev"
+function misionUsar(m,j,[mis,que,dato],js,ev){
+  const t=m.torre,e=m.estanque,p=m.posta,hay=mis==="torre"?t:mis==="estanque"?e:null;
+  if(mis!=="posta"&&!hay)return;
+  if(j.st.hp<=0||j.st.inmovil)return;
+  if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
+  if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
+    const w=hay&&hay.trabajos.get(j.id);
+    if(w&&!w.juego.fin)w.juego.fin=dato===1&&w.juego.t>0.4?"gana":"falla";
+    return;
+  }
+  if(mis==="torre"&&que==="deja"){if(avanzadaSuelta(t,j))ev.push({t:"deja",j});return;}
+  const q=misionLugar(mis,que,dato);
+  if(!q||Math.hypot(q.x-j.st.x,q.z-j.st.z)>q.r+MIS_.cerca||Math.abs(q.y-j.st.y)>MIS_.alto)return;
+  if(que==="bitacora"){hay.leida=true;return;}
+  if(mis==="posta"){
+    if(que==="camara"){if(postaTomar(p,j)){p.de=j.id;ev.push({t:"toma",j});}}
+    else if(p.de!==j.id)return;
+    else if(que==="hielo"){if(postaHielo(p,dato))ev.push({t:"hielo",j});}
+    else{const r=postaEntregar(p);if(r)ev.push({t:"entrega",j,entera:r.entera,xp:misionXP(POS_.entrega,POS_.xp,js)});}
+    return;
+  }
+  const r=mis==="torre"?avanzadaUsar(t,j,que,dato,js):estanqueUsar(e,j,que);
+  if(r===null){
+    const w=hay.trabajos.get(j.id),g=w.juego;
+    g.seg+=MIS_.margen; // el reloj que vale es el del navegador; este solo evita que quede pegado
+    ev.push({t:"juego",j,que:w.tipo||w.que,id:dato,juego:g.tipo});
+  }else if(typeof r==="string")ev.push({t:"no",j,por:r});
+  else ev.push(...r);
+}
+// experiencia para todos los que estaban cerca: {id: cuánta}
+function misionXP(c,n,js){
+  const xp={};
+  for(const j of js)if(Math.hypot(j.st.x-c.x,j.st.z-c.z)<MIS_.premio){xp[j.id]=n;if(sumarXP(j.prog,n))j.st.hp=hpMax(j.prog);}
+  return xp;
+}
+// un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
+function redPasoMisiones(w,js,dt){
+  redEnMundo(w,js,()=>{
+    const m=w.mis,ev={torre:[],estanque:[],posta:[]},p=m.posta;
+    for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
+    ev.torre.push(...avanzadaPaso(m.torre,dt,js));
+    ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
+    const lleva=js.find(j=>j.id===p.de);
+    if(p.fase===1&&!lleva){p.fase=0;p.frio=0;ev.posta.push({t:"perdida"});}
+    else if(p.fase)for(const t of postaPaso(p,lleva||js[0],dt)){ev.posta.push({t,j:lleva});if(t==="pisa")emitNoise(lleva.st.x,lleva.st.z,POS_.ruido,"world");}
+    avzRuido(ev.torre);estanqueRuido(ev.estanque);
+    const h=EQ_.hoyo;
+    for(const e of ev.torre)if(e.t==="encendida")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
+    for(const e of ev.estanque){
+      if(e.t==="andando")e.xp=misionXP({x:(h.x0+h.x1)/2,z:(h.z0+h.z1)/2},EQ_.xp,js);
+      else if(e.t==="ahogo")hurt(EQ_.ahogo.dano,e.j);
+    }
+    for(const k in ev)for(const e of ev[k])m.ev.push([k,{...e,j:e.j?e.j.id:undefined,q:e.q?e.q.id:undefined}]);
+  });
+}
+// cómo están: una línea por misión. Solo viaja la que cambió (misionesVer)
+function misionesFoto(m){
+  const t=m.torre,e=m.estanque,p=m.posta;
+  m.texto={
+    torre:JSON.stringify({fase:t.fase,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
+    estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
+    posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo})
+  };
+}
+function misionesVer(m,j){
+  const v=j.misVistas||(j.misVistas={}),r={};let hay=false;
+  for(const k in m.texto)if(v[k]!==m.texto[k]){v[k]=m.texto[k];r[k]=JSON.parse(m.texto[k]);hay=true;}
+  return hay?r:null;
+}

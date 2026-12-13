@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/estanque-vista.js — la Cámara de Bombeo 3 en pantalla: agua, balsas, compuertas, piezas, puntos de uso, radio,
-   panel y guardado. Las reglas están en estanque.js. Solo corre jugando solo: en red el pozo queda quieto, con las piscinas a medias.
+   panel y guardado. Las reglas están en estanque.js; en red las corre el servidor (js/core/red-misiones.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const EV={on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],bulto:null,manos:null,fpBase:null,t:0,acum:0};
@@ -9,10 +9,7 @@ const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"LA CAÑERÍA RE
 const _cargarBultoBase=cargarBulto;
 cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?EV.bulto:null));
 const estanqueKilos=()=>EV.on&&EV.e.lleva.has(0)?EQ_.rodetePeso:0;
-function estanqueGuardar(){if(EV.on){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
-const evDe=(u,v,y)=>({x:esqX(u),y,z:esqZ(v)});
-const EV_P={compuertaA:evDe(19.4,6,EQ_.pasillo),compuertaB:evDe(24.6,21,EQ_.pasillo),sello:evDe(8,13,EQ_.pasillo+0.55),rodete:evDe(30,8,EQ_.fondo),
-  bomba:evDe(5.4,8,EQ_.fondo),palanca:evDe(36,13,EQ_.pasillo+0.55),bitacora:evDe(36.4,3,EQ_.pasillo),premio:evDe(7,-2.4,0.15)};
+function estanqueGuardar(){if(EV.on&&!enRed){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
 
 /* ---- piezas ---- */
 function evOlas(){ // relieve de agua quieta, hecho una vez
@@ -100,21 +97,23 @@ function evMalla(){
   {const o=grupo(evDe(2.4,1.2,EQ_.pasillo));modelo(o,"cajon",[1.3,0.6,0.75],0,0,0,0.3);modelo(o,"cajon",[1.3,0.6,0.75],1.5,0,0.1,-0.1);modelo(o,"cajon",[1.3,0.6,0.75],0.6,0.62,0.05,0.5);}
   {const o=grupo(evDe(22,0.66,EQ_.pasillo));modelo(o,"fusibles",[0.86,1.5,0.26],0,0.3,0,0);modelo(o,"redhumeda",[0.9,1,0.2],2.4,0,0,0);}
   EV.p.premio=grupo(EV_P.premio);modelo(EV.p.premio,"cajon",[1.3,0.6,0.75],0,0,0,0.2);brillo(EV.p.premio,0x8fe0a0,0,1,0,1.6);
-  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=Math.PI/2;return{malla:m,asa:[0.36,0,0]};};EV.manos={tp:mano(),fp:mano()};}
+  {const mano=()=>{const m=new THREE.Group(),o=rodete(m);o.rotation.x=Math.PI/2;return{malla:m,asa:[0.36,0,0]};};EV.mano=mano;EV.manos={tp:mano(),fp:mano()};}
   evFundir(g);scene.add(g);return g;
 }
 
 /* ---- usar ---- */
+const evTitulo=que=>que==="bomba"?"CENTRAR EL RODETE":"SECUENCIA DE PARTIDA";
 function evUsar(que){
+  if(enRed){misionPide("estanque",que);return;}
   const e=EV.e,j=players[0],r=estanqueUsar(e,j,que);
   if(r===null){
     const w=e.trabajos.get(j.id);
-    minijuegoAbrir(w.juego,que==="bomba"?"CENTRAR EL RODETE":"SECUENCIA DE PARTIDA",k=>mjTecla(w.juego,k),()=>e.trabajos.delete(j.id),"estanque");
+    minijuegoAbrir(w.juego,evTitulo(que),k=>mjTecla(w.juego,k),()=>e.trabajos.delete(j.id),"estanque");
   }else if(typeof r==="string")toast(EV_NO[r],"#ffb347");
-  else evContar(r);
+  else{estanqueRuido(r);evContar(r);}
 }
 function evBitacora(){
-  EV.e.leida=true;
+  EV.e.leida=true;if(enRed)misionPide("estanque","bitacora");
   radio("BITÁCORA DE ELBA · «EL AGUA NO SE BOTA, SE CAMBIA DE LADO»",
     "Soy Elba, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0");
   toastT=9;estanqueGuardar();
@@ -127,7 +126,7 @@ function evPremio(){
   EV.e.premio=true;toast(L.join(" · ").toUpperCase(),"#9dffc9");sfx("recoge");estanqueGuardar();
 }
 {
-  const e=()=>EV.e,uso=(id,fn,si,txt,r)=>{const u={...EV_P[id],r:r||1.7,height:1.2,sinRed:true,propia:true,fn,si};if(typeof txt==="function")Object.defineProperty(u,"txt",{get:txt});else u.txt=txt;EV.usos.push(u);};
+  const e=()=>EV.e,uso=(id,fn,si,txt,r)=>{const u={...EV_P[id],r:r||1.7,height:1.2,propia:true,fn,si};if(typeof txt==="function")Object.defineProperty(u,"txt",{get:txt});else u.txt=txt;EV.usos.push(u);};
   uso("compuertaA",()=>evUsar("compuertaA"),()=>e().fase!==2,"GIRAR · EL AGUA PASA DE B A A");
   uso("compuertaB",()=>evUsar("compuertaB"),()=>e().fase!==2,"GIRAR · EL AGUA PASA DE A A B");
   uso("sello",()=>evUsar("sello"),()=>!e().sello,"TOMAR EL SELLO");
@@ -140,8 +139,8 @@ function evPremio(){
 
 /* ---- partir (la primera vez que corre el juego) ---- */
 function estanqueEmpezar(){
-  EV.listo=true;EV.on=!enRed;
-  EV.e=nuevoEstanque(EV.on&&!/[?&]reiniciaEstanque/.test(location.search)?GS.load()?.estanque:null);
+  EV.listo=true;EV.on=true;
+  EV.e=nuevoEstanque(!enRed&&!/[?&]reiniciaEstanque/.test(location.search)?GS.load()?.estanque:null);
   for(const u of EV.usos){const i=USE.indexOf(u);if(i>=0)USE.splice(i,1);}
   if(EV.on)USE.push(...EV.usos);
   evMalla();
@@ -149,18 +148,17 @@ function estanqueEmpezar(){
 
 /* ---- contar lo que pasó ---- */
 function evContar(L){
-  const h=EQ_.hoyo,cx=(h.x0+h.x1)/2,cz=(h.z0+h.z1)/2;
   for(const ev of L){
-    if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfx("clava");sfx("boom");emitNoise(cx,cz,EQ_.ruido,"world");}
+    if(ev.t==="compuerta"){toast("LA COMPUERTA CRUJE · EL AGUA CAMBIA DE PISCINA","#83ffd7");sfx("clava");sfx("boom");}
     else if(ev.t==="sello"){toast("SELLO DE LA BOMBA","#9dffc9");sfx("recoge");estanqueGuardar();}
     else if(ev.t==="carga"){toast("RODETE · LLÉVALO A LA BOMBA DE LA PISCINA A","#e8dcc0");sfx("recoge");}
     else if(ev.t==="armada"){radio("BOMBA ARMADA · LA PARTIDA ESTÁ EN EL PILAR DE LA B","Bomba armada. La partida está en el pilar de la piscina B.","#83ffd7");sfx("interact");estanqueGuardar();}
-    else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a");sfx("plaf");emitNoise(st.x,st.z,EQ_.ruido,"world");}
+    else if(ev.t==="falla"){toast("SE TE ZAFÓ · EL GOLPE SE OYÓ ARRIBA","#ff8a5a");sfx("plaf");}
     else if(ev.t==="corta")toast("LO DEJASTE A MEDIAS","#ffb347");
-    else if(ev.t==="revienta"){radio("¡REVENTÓ LA CAÑERÍA! · SAL A LA CALLE","La bomba partió, pero reventó la cañería. Sal de ahí, ahora.","#ff5060");sfx("boom");emitNoise(cx,cz,90,"world");}
+    else if(ev.t==="revienta"){radio("¡REVENTÓ LA CAÑERÍA! · SAL A LA CALLE","La bomba partió, pero reventó la cañería. Sal de ahí, ahora.","#ff5060");sfx("boom");}
     else if(ev.t==="ahogo"){hurt(EQ_.ahogo.dano);toast("TE AHOGAS · SUBE","#ff5060");}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
-    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Elba tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");toastT=7;addXP(EQ_.xp);sfx("boom");estanqueGuardar();}
+    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Elba tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");toastT=7;addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();}
   }
 }
 
@@ -187,16 +185,16 @@ function updEstanque(dt,inp){
   if(!EV.listo)estanqueEmpezar();
   const e=EV.e,h=EQ_.hoyo,cerca=escenas.current==="superficie"&&Math.hypot(st.x-(h.x0+h.x1)/2,st.z-(h.z0+h.z1)/2)<170;
   EV.g.visible=cerca;
-  if(!paused&&EV.on){
-    const L=estanquePaso(e,dt);if(L.length)evContar(L);
+  if(!paused&&EV.on&&!enRed){
+    const L=estanquePaso(e,dt);estanqueRuido(L);evContar(L);
     if(MJ.g&&MJ.dueno==="estanque"&&!e.trabajos.has(0))minijuegoCerrar();
   }
-  if(!paused&&cerca&&!enRed){ // en red el servidor no conoce el agua: solo se ve
+  if(!paused&&cerca&&!enRed){ // en red, nadar es parte de redPaso
     if(estanqueNada(e,st,dt,inp.jumpHeld)&&EV.on&&ciclo.on)ciclo.aire.cartucho.seg=Math.max(0,ciclo.aire.cartucho.seg-EQ_.ahogo.filtro*dt);
   }
   const lleva=EV.on&&e.lleva.has(0)&&!st.inmovil;
   EV.bulto=lleva?EV.manos.tp:null;
-  if(lleva){st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();if(!CUERPO.bulto)cargarBulto(CUERPO,null);
+  if(lleva){if(!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();if(!CUERPO.bulto)cargarBulto(CUERPO,null);
     if(AVZ.enManos){if(AVZ.enManos.fp!==EV.manos.fp)EV.fpBase=AVZ.enManos.fp;AVZ.enManos.fp=EV.manos.fp;}}
   else{if(CUERPO.bulto===EV.manos.tp)_cargarBultoBase(CUERPO,null);if(AVZ.enManos&&AVZ.enManos.fp===EV.manos.fp)AVZ.enManos.fp=EV.fpBase;}
   evPanel();

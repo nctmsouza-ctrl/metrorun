@@ -1,0 +1,57 @@
+/* Metrorunners · js/juego/misiones-red.js — las misiones en la partida en red, lado del navegador: pide al servidor cada acción, copia el estado que
+   manda y cuenta lo que pasó con los mismos avisos de jugar solo (avanzadas-vista.js, estanque-vista.js, posta-vista.js).
+   El servidor está en js/core/red-misiones.js. Los premios y el botiquín son de cada uno: nadie le quita el suyo a otro.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+function misionPide(m,que,dato){ZR.usos.push(dato===undefined?[m,que]:[m,que,dato]);}
+const misMio=id=>id===red.id?0:id; // en las reglas, el jugador de este PC es el 0
+const misNombre=id=>"JUGADOR "+id;
+function redMisiones(mi,me){
+  const a=AVZ.a,e=EV.e,p=POSTA.p;
+  if(mi.torre){
+    const {cargas,vidas,...t}=mi.torre;
+    Object.assign(a,t);
+    a.cargas=new Map(cargas.map(([id,b])=>[misMio(id),b]));
+    a.accesos.forEach((c,i)=>{c.vida=vidas[i];c.avisado=c.vida<AVZ.C.accesoVida*0.4;avzCaja(a,c);});
+    avanzadaSegura(a);
+  }
+  if(mi.estanque){
+    const {lleva,balsa,...t}=mi.estanque;
+    Object.assign(e,t);
+    e.lleva=new Set(lleva.map(misMio));
+    balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
+  }
+  if(mi.posta)Object.assign(p,mi.posta);
+  for(const [m,q] of me)misionSuceso(m,q);
+}
+function misionSuceso(m,e){
+  const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
+  if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
+  if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}
+  if(e.t==="corta"&&mio&&MJ.g&&MJ.dueno===m)minijuegoCerrar();
+  if(m==="posta"){
+    if(e.t==="toma"){if(mio){sfx("recoge");postaAvisaToma();}else toast(misNombre(e.j)+" LLEVA LAS VACUNAS · CÚBRELO","#9fe6ff");}
+    else if(e.t==="hielo"){if(mio)postaSuenaHielo();}
+    else if(e.t==="entrega"){const b=enMano(),xp=e.xp[red.id];if(b&&xp)postaPaga(b,e,xp);}
+    else if(e.t==="perdida"||mio)postaContar([e.t]);
+    return;
+  }
+  if(!mio&&["carga","falla","vano","corta","ahogo","deja"].includes(e.t))return; // esto solo le importa a quien le pasó
+  if(e.t==="deja"){toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return;}
+  (m==="torre"?avzContar:evContar)([{...e,q}]);
+}
+// el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
+function misionJuego(m,e){
+  const g=nuevoJuego(e.juego,prog.voc,e.que==="palanca"&&m==="torre"?AVZ.C.palanca:0);
+  minijuegoAbrir(g,m==="torre"?avzTitulo(e.que,e.id):evTitulo(e.que),k=>mjTecla(g,k),()=>misionPide(m,"suelta"),m,gano=>misionPide(m,"fin",gano?1:0));
+}
+// lo que llevan los demás en las manos
+function updMisionesRed(){
+  if(!enRed)return;
+  for(const o of otros.values()){
+    const b=AVZ.a.cargas.has(o.id),r=EV.e.lleva.has(o.id);
+    if(b&&!o.bateria)o.bateria=AVZ.mano();
+    if(r&&!o.rodete)o.rodete=EV.mano();
+    cargarBulto(o.K,b?o.bateria:r?o.rodete:null);
+  }
+}
