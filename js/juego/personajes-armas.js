@@ -138,7 +138,7 @@ const ARMAS3D=(()=>{
   function manosGLB(id,voc){
     const G=MFP[voc]||(MFP[voc]=(()=>{const g=glbGeometry("m_"+voc),n=g.userData.extras.izq,ix=g.index.array;
       const parte=a=>{const q=new THREE.BufferGeometry();for(const k of ["position","normal","uv","color"])q.setAttribute(k,g.attributes[k]);q.setIndex(new THREE.BufferAttribute(a,1));return q;};
-      return {d:parte(ix.slice(0,n)),i:parte(ix.slice(n)),mat:matPiel(g,false)};})());
+      return {d:parte(ix.slice(0,n)),i:parte(ix.slice(n)),mat:matPiel(g,false,null,true)};})());
     const gr=new THREE.Group(),z=IZQ[id];gr.add(new THREE.Mesh(G.d,G.mat));
     if(z){const m=new THREE.Mesh(G.i,G.mat);m.position.set(z[0]+0.3,z[1],z[2]);gr.add(m);}
     return gr;

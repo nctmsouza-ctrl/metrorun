@@ -10,6 +10,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Menú fluido (aprobado, en `main`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
   Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.
   Prueba: `node tests/inicio-costo.js` (cuenta triángulos, no mide FPS).
+- Colores de los personajes como en el prototipo (por jugar, rama `claude/project-thread-ecztc7`): la luz ya no tiñe ni quema la ropa, en el menú y en partida (`ROPA` en `personajes-redondos.js`). Hecho con Claude. Prueba: `node tests/modelos.js`.
 - Sin carteles (por jugar, rama `claude/project-thread-chocvo`): fuera todo el texto del mundo 3D; quedan marcas chicas (flechas en el suelo, cruces verdes, letras A y B en las piscinas).
 - Día y noche (por aprobar, rama `claude/project-thread-sk88wi`): 30 min por día, parte al atardecer, sol, luna, contaminación y humo en el cielo (`ciclo-dia.js`, `CONFIG.cielo`, `?hora=12` la fija). En red cada uno ve su propia hora.
 - PM-01, muebles (por aprobar, rama `claude/project-thread-quo6k3`): 35 muebles y equipos de la base rehechos en Blender (`tools/blender/base.py`, `base2.py`, `base_lib.py`; se colocan con `pieza` en `metro-base.js`). Los modelos antiguos se comprimieron (color WebP, posiciones de 16 bits). Hecho con Claude.

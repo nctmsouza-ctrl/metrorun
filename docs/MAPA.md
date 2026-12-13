@@ -188,9 +188,9 @@ _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 
-## js/juego/personajes-redondos.js — 17 KB, 237 líneas
+## js/juego/personajes-redondos.js — 19 KB, 250 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `matPiel:166` `matCristal:188` `pielGLB:194` `vestirCuerpo:213`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:201` `pielGLB:207` `vestirCuerpo:226`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
