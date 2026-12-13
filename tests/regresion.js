@@ -132,6 +132,13 @@ const PRUEBAS = {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     const rol = await p.evaluate(() => document.getElementById('pwrap').dataset.role);
+    // cada pieza aparece cuando importa y se va sola
+    const aparece = await p.evaluate(() => {
+      const ve = () => ['uf', 'skills', 'arma'].filter(id => document.getElementById(id).classList.contains('ve')).join(), pasa = () => { for (let i = 0; i < 80; i++) hud(0.1); return ve(); };
+      const antes = [st.hp, st.en], calma = pasa(); st.hp = hpMax() - 10; hud(0.1);
+      const golpe = ve(), luego = pasa(); st.hp = hpMax() * 0.4; const baja = pasa(); st.hp = antes[0]; st.en = 5; hud(0.1); const habilidad = ve(); st.en = antes[1];
+      return [calma, golpe, luego, baja, habilidad].join('|') === '|uf||uf|skills';
+    });
     await p.keyboard.press('KeyI'); await p.waitForTimeout(300);
     const mochilaAbierta = await p.evaluate(() => !document.getElementById('backpack').hidden);
     await p.screenshot({ path: path.join(OUT, 'hud-mochila.png') });
@@ -140,7 +147,7 @@ const PRUEBAS = {
     const ajustesAbiertos = await p.evaluate(() => document.getElementById('panel').classList.contains('on'));
     await p.screenshot({ path: path.join(OUT, 'hud-ajustes.png') });
     await p.keyboard.press('KeyT'); await p.close();
-    return { ok: !errs.length && rol === 'vet' && mochilaAbierta && ajustesAbiertos, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
+    return { ok: !errs.length && aparece && rol === 'vet' && mochilaAbierta && ajustesAbiertos, aparece, rol, mochilaAbierta, ajustesAbiertos, errores: errs };
   },
   // acabado de personajes: textura horneada puesta, postura distinta por vocación (solo dibujo: no mueve al jugador) y manos de primera persona modeladas
   async acabadoPersonajes(b) {

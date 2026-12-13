@@ -184,7 +184,7 @@ function addXP(n){
   const antes=trajeDeNivel(prog.lvl);
   if(sumarXP(prog,n)){st.hp=hpMax();
   st.en=enMax();
-  toast("¡NIVEL "+prog.lvl+"!");
+  toast("NIVEL "+prog.lvl,"#9dffc9",true);
   tone(400,1200,0.4,"triangle",0.06);
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
     if(prog.lvl===2)setTimeout(()=>toast("NUEVA HABILIDAD: PULSO (2)"),2300);

@@ -31,7 +31,7 @@ function cliente(headers = {}) {
     const ips = (a.m.ips || da).ips || [];
     prueba('anfitrionVeEnlace', ips[0] && ips[0].url === 'https://prueba-simulada.trycloudflare.com', ips[0]);
     const pagina = r => fetch(`http://127.0.0.1:${PORT}/${r}`).then(x => x.status);
-    const abiertas = await Promise.all(['', 'js/all.js', 'css/game.css', 'vendor/three.min.js', 'modelos/modelos.js', 'img/iconos/atleta.png'].map(pagina));
+    const abiertas = await Promise.all(['', 'js/all.js', 'css/game.css', 'vendor/three.min.js', 'modelos/modelos.js', 'img/retratos/athlete.jpg'].map(pagina));
     const cerradas = await Promise.all(['ROADMAP.md', 'package.json', 'server.js', 'sim/partidas.js', '.git/config', '.claude/settings.json', 'node_modules/ws/package.json', 'js/..%2fserver.js', 'js/%2e%2e/server.js'].map(pagina));
     prueba('soloElJuego', abiertas.every(s => s === 200) && cerradas.every(s => s >= 400), { abiertas, cerradas });
     const b = cliente(CF); b.huella = huella;

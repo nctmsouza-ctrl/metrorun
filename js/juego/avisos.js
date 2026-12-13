@@ -3,13 +3,16 @@
 "use strict";
 /* ================= Interfaz: avisos, números de daño ================= */
 const stage=$("stage"),toastEl=$("toast");let toastT=0;
+// los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo ojo, verde bien, y papel
+function tonoAviso(col){
+  const c=parseInt((col||"#ece6d6").slice(1,7),16),r=c>>16&255,g=c>>8&255,b=c&255;
+  return r>g?g<128?"peligro":r-b>80?"ojo":"":g>b?"bien":"";
+}
 // imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado
 function toast(t,col,imprescindible){
   if(!imprescindible&&!CONFIG.pantalla.todosLosAvisos)return;
   toastEl.textContent=t;
-  toastEl.style.color=col||"";
-  const c=parseInt((col||"#22e8ff").slice(1,7),16);
-  toastEl.classList.toggle("rojo",(c>>16&255)>200&&(c>>8&255)<170);
+  toastEl.dataset.tono=tonoAviso(col);
   toastEl.style.opacity=1;
   toastT=2.2;
 }

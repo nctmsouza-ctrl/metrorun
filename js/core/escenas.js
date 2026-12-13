@@ -435,13 +435,13 @@ window.createSceneManager = function createSceneManager({
       const S = 2.4;
       const sx = (wx) => cx + (wx - playerState.x) * S;
       const sz = (wz) => cz + (wz - playerState.z) * S;
-      c.fillStyle = "#0b0e12";
+      c.fillStyle = MAPA.fondo;
       c.fillRect(0, 0, 140, 140);
-      c.strokeStyle = isBase ? "#d8b468" : "#5ac8e0";
+      c.strokeStyle = MAPA.polvo;
       c.lineWidth = 1.5;
       if (isBase) {
         c.strokeRect(sx(o.x - 24), sz(o.z - 14), 48 * S, 28 * S);
-        c.strokeStyle = "rgba(216,180,104,0.45)";
+        c.strokeStyle = MAPA.borde;
         c.lineWidth = 1;
         c.beginPath();
         c.moveTo(sx(o.x + 13.5), sz(o.z - 1.5)); c.lineTo(sx(o.x + 13.5), sz(o.z + 14));
@@ -450,24 +450,24 @@ window.createSceneManager = function createSceneManager({
         c.moveTo(sx(o.x - 9.2), sz(o.z - 14)); c.lineTo(sx(o.x - 9.2), sz(o.z + 14));
         c.moveTo(sx(o.x - 24), sz(o.z + 2.5)); c.lineTo(sx(o.x - 9.2), sz(o.z + 2.5));
         c.stroke();
-        c.strokeStyle = "#e09c44";
+        c.strokeStyle = MAPA.ocre;
         c.strokeRect(sx(o.x - 6.2), sz(o.z - 14), 12.4 * S, 8.5 * S);
       } else {
         c.strokeRect(sx(o.x - 24), sz(o.z - 11), 48 * S, 22 * S);
       }
-      c.fillStyle = "#e6cc86";
+      c.fillStyle = MAPA.ocre;
       for (const pt of metroPoints) {
         if (Math.abs(pt.y - playerState.y) > 3) continue;
         c.fillRect(sx(pt.x) - 3, sz(pt.z) - 3, 6, 6);
       }
-      c.fillStyle = isBase ? "#e6cc86" : "#7ae8ff";
-      c.font = "bold 10px monospace";
+      c.fillStyle = MAPA.papel;
+      c.font = "600 condensed 13px Bahnschrift,'Arial Narrow',sans-serif";
       c.textAlign = "center";
       c.fillText(zName, 70, 15);
       c.save();
       c.translate(cx, cz);
       c.rotate(-playerState.face + Math.PI);
-      c.fillStyle = "#5dff6a";
+      c.fillStyle = MAPA.ocre;
       c.beginPath();
       c.moveTo(0, 5);
       c.lineTo(-3.5, -3);

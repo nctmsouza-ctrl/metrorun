@@ -5,14 +5,14 @@
 const RED_VERSION=12; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
-  {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/iconos/atleta.png",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
-  {id:"ingeniero",nombre:"Ingeniero",color:"#d6a83c",icono:"img/iconos/ingeniero.png",desc:"Casco con foco, antena y un cajón lleno de herramientas."},
-  {id:"medica",nombre:"Médica",color:"#4fae80",icono:"img/iconos/medico.png",desc:"Capa clara, camilla y oxígeno: se la reconoce de lejos."},
-  {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/iconos/perro.png",desc:"Abrigo largo, manga de mordida y un perro de confianza."},
+  {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
+  {id:"ingeniero",nombre:"Ingeniero",color:"#d6a83c",icono:"img/retratos/engineer.jpg",desc:"Casco con foco, antena y un cajón lleno de herramientas."},
+  {id:"medica",nombre:"Médica",color:"#4fae80",icono:"img/retratos/medic.jpg",desc:"Capa clara, camilla y oxígeno: se la reconoce de lejos."},
+  {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/retratos/vet.jpg",desc:"Abrigo largo, manga de mordida y un perro de confianza."},
   {id:"artista",nombre:"Artista",color:"#cf4f9f",ramas:[
-    {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/iconos/grafitera.svg",desc:"Abrigo manchado, respirador y un tanque de pintura."},
-    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/iconos/cantante.png",desc:"Audífonos y un parlante a la espalda que se escucha en toda la cuadra."}
-  ],icono:"img/iconos/grafitera.svg"}
+    {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/retratos/artist.jpg",desc:"Abrigo manchado, respirador y un tanque de pintura."},
+    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/retratos/singer.jpg",desc:"Audífonos y un parlante a la espalda que se escucha en toda la cuadra."}
+  ],icono:"img/retratos/artist.jpg"}
 ];
 for(const v of VOCACIONES)for(const r of v.ramas||[])r.padre=v;
 // datos de una vocación jugable; null si no existe ("artista" a secas, de partidas viejas, es grafitera)

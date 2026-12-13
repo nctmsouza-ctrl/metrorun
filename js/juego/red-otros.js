@@ -13,7 +13,7 @@ const OTRO_SUAVES=["x","y","z","vx","vy","vz","sq","cutA","trA"],OTRO_CUENTAS=["
 
 function otroLetrero(j){
   const c=document.createElement("canvas"),g=c.getContext("2d");c.width=512;c.height=96;
-  g.font="700 44px ui-monospace,Menlo,Consolas,monospace";g.textAlign="center";g.textBaseline="middle";
+  g.font="600 condensed 50px Bahnschrift,'Arial Narrow',sans-serif";g.textAlign="center";g.textBaseline="middle";
   g.lineWidth=9;g.strokeStyle="#05030c";g.fillStyle=vocInfo(j.vocacion).color;
   const t="Jugador "+j.id+" · "+vocInfo(j.vocacion).nombre;
   g.strokeText(t,256,48);g.fillText(t,256,48);

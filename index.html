@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,"><title>Metrorunners · Plaza de Maipú</title>
+<link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/hud.css">
 <link rel="stylesheet" href="css/inventario.css">
 <link rel="stylesheet" href="css/ciclo.css">
 <link rel="stylesheet" href="css/inicio.css">
@@ -13,26 +15,18 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
-  <div id="spdbox" class="t"><div><b id="spd">0.0</b> m/s</div><div class="st" id="st">QUIETO</div></div>
-  <canvas id="mm" width="140" height="140"></canvas><div id="mmf"></div>
+  <canvas id="mm" width="140" height="140"></canvas>
   <div id="bigmap"><canvas id="bm"></canvas><div id="bmh">M · cerrar &nbsp;|&nbsp; rueda · zoom &nbsp;|&nbsp; arrastrar · mover &nbsp;|&nbsp; R · foto de referencia &nbsp;|&nbsp; C · centrar</div></div>
-  <button id="btn" type="button">Ajustes (T)</button>
-  <div id="uf" class="t">
-    <div id="pwrap"><canvas id="portrait" width="64" height="64"></canvas><b id="lvb">1</b></div>
-    <div class="col">
-      <div id="lvl">LVL 1 · SIN PROFESIÓN</div>
-      <div class="bar hp"><i id="hp"></i><span id="hpt"></span></div>
-      <div class="bar en"><i id="en"></i><span id="ent"></span></div>
-      <div class="bar sta"><i id="sta"></i></div>
-      <div class="pet">PERRO</div>
-    </div>
+  <div id="uf">
+    <p><span>VIDA</span><span id="hpt"></span></p>
+    <div class="bar hp"><i id="hp"></i></div>
+    <div class="bar sta"><i id="sta"></i></div>
   </div>
-  <div id="skills" class="t"></div>
-  <div id="xp"><i id="xpi"></i></div>
+  <div id="skills"><div id="sks"></div><div class="bar"><i id="en"></i></div></div>
   <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> sprint · <b>C</b> deslizar · <b>Z</b> caminar · otra vez, agacharse · otra, normal · <b>Rueda</b>/<b>V</b> cámara<br><b>E</b> interactuar · <b>I</b> mochila · <b>H</b> botiquín · <b id="teclaFiltro2">F</b> (mantener) cambiar filtro · <b>Clic</b>/<b>1</b> disparar · <b>clic der.</b> apuntar · <b>R</b> recargar · <b>X</b> cambiar arma · <b>G</b> lanzables (mantén clic y suelta) · <b>2</b> pulso · <b>3</b> perro · <b>4</b> vínculo · <b>Esc</b> cerrar menú<br><b>Mando Xbox:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · R3 recargar · D-pad → cambiar arma · ← pulso · Y perro · LB vínculo</div>
   <div id="keys" class="t"><b>F1</b> controles · <b>E</b> usar · <b>I</b> mochila · <b>H</b> botiquín · <b id="teclaFiltro">F</b> filtro · <b>L</b> linterna · <b>M</b> mapa · <b>T</b> ajustes</div>
   <div id="toast"></div>
-  <div id="radio" hidden><b id="radioQuien"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
+  <div id="radio" hidden><b id="radioQuien" class="cinta"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
   <div id="flash"></div>
   <div id="sceneFade"></div>
   <div id="panel">
@@ -51,8 +45,7 @@
     <button id="lvlup" type="button">Subir de nivel</button><button id="pruebaJefe" type="button">Pelear con el jefe de la Torre</button> <button id="wipe" type="button">Borrar progreso</button></div>
     <textarea id="json" readonly></textarea>
   </div>
-  <div id="bossbar" hidden><div id="bbp"></div><div class="bbf"><i id="bbi"></i></div><span id="bbn"></span></div>
-  <button id="backpackOpen" type="button">Mochila (I)</button>
+  <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
   <div id="start">
     <canvas id="vista"></canvas>
     <div id="inicioVelo"></div>
@@ -105,14 +98,14 @@
   <div id="redInfo" class="t"></div>
   <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
-    <section>
-      <header><h2 id="backpackTitle">Mochila</h2><div id="invPeso"><i></i><span></span></div><button id="invOrdenar" type="button">Ordenar (O)</button><button id="backpackClose" type="button">Cerrar (I)</button></header>
+    <section class="lona">
+      <header><h2 id="backpackTitle" class="cinta">Mochila</h2><div id="yo"><div id="pwrap"></div><div><p><span id="lvl"></span> · nivel <b id="lvb">1</b></p><div id="xp"><i id="xpi"></i></div></div></div><div id="invPeso"><i></i><span></span></div><button id="invOrdenar" type="button">Ordenar (O)</button><button id="backpackClose" type="button">Cerrar (I)</button></header>
       <div id="invArriba">
         <div id="invEquipo"><div id="invIzq"></div><canvas id="invCuerpo" aria-hidden="true"></canvas><div id="invDer"></div></div>
         <div id="invCampo" tabindex="-1" aria-label="Cuadrícula de la mochila"></div>
       </div>
       <div id="invFuera" hidden></div>
-      <div id="invAbajo"><div id="invFicha"></div><div id="invFabrica" hidden><h3>Fabricación</h3><ul></ul></div></div>
+      <div id="invAbajo"><div id="invFicha"></div><div id="invFabrica" hidden><h3 class="cinta">Fabricación</h3><ul></ul></div></div>
       <p id="invAyuda"></p>
     </section>
   </div>

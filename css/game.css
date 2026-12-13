@@ -1,114 +1,47 @@
-:root{--bg:#0b0616;--fg:#ece8ff;--mag:#ff2bd6;--cy:#22e8ff;--panel:rgba(16,8,32,.9);--line:rgba(255,255,255,.16);--hud-fill:rgba(7,14,26,.8)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow:hidden;user-select:none}
+html,body{margin:0;height:100%;background:var(--tunel);color:var(--papel);font:13px/1.35 var(--lectura);overflow:hidden;user-select:none}
 body{display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:min(100vw,calc(100vh*16/9));aspect-ratio:16/9;background:#000;overflow:hidden;font-size:calc(min(100vw,100vh*16/9)/100)}
+.t{text-shadow:0 0 4px #000,1px 1px 0 #000}
 canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
-.t{text-shadow:0 0 4px #000,0 0 2px #000,1px 1px 0 #000}
-#spdbox{position:absolute;left:1.2em;top:1em;pointer-events:none;font-size:1.25em}
-#spdbox b{font-size:1.5em}#spdbox .st{color:var(--mag);letter-spacing:.1em}
 /* mira: cruz fina en píxeles; color y medidas en CONFIG.mira (config.js), --g es lo que la abre la dispersión */
 #cross{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
 #cross i{position:absolute;background:var(--mc);box-shadow:0 0 0 1px var(--mb);width:var(--mw);height:var(--mw);left:calc(var(--mw) / -2);top:calc(var(--mw) / -2)}
 #cross i:nth-child(-n+2){height:var(--ml)}#cross i:nth-child(n+3):nth-child(-n+4){width:var(--ml)}
 #cross i:nth-child(1){top:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(2){top:var(--g)}
 #cross i:nth-child(3){left:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(4){left:var(--g)}
-#uf{position:absolute;left:1.2em;bottom:1.2em;display:flex;gap:1.3em;align-items:center;pointer-events:none}
-#uf .col{width:19em}
-#lvl{font-size:1em;letter-spacing:.14em;margin-bottom:.3em;white-space:nowrap;color:#bff8ff;text-shadow:0 0 6px rgba(34,232,255,.5),1px 1px 0 #000}
-.bar{position:relative;height:1.35em;margin-bottom:.25em;background:rgba(4,8,16,.75);background-clip:padding-box;border:.32em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .32em .45em stretch;outline:0}
-.bar i{display:block;height:100%;width:100%;border-radius:1px}
-.bar.hp{border-image-source:url(../img/hud/barraVerde.png)}.bar.hp i{background:linear-gradient(#5dff6a,#1fae35)}
-.bar.en i{background:linear-gradient(#4cc3ff,#1c6fd6)}
-.bar.sta{height:.95em;margin-top:0;border-image-source:url(../img/hud/barraAmarilla.png);transition:opacity .5s}
-.bar.sta i{background:linear-gradient(#ffe14a,#e0a010)}.bar.sta.exh i{background:linear-gradient(#ff5a6a,#b01830)}
-.bar.sta.llena{opacity:0}
-.bar span{position:absolute;inset:0;text-align:center;font-size:.82em;line-height:.75em;text-shadow:1px 1px 0 #000}
-.pet{font-size:1.1em;letter-spacing:.12em;color:#ffe14a}
-#skills{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);display:flex;gap:.6em;pointer-events:none}
-.sk{position:relative;width:5.2em;height:5.2em;background:rgba(6,12,22,.8) url(../img/hud/casilla.png) center/100% 100% no-repeat;border:0;outline:0;overflow:visible;text-align:center}
-.sk .ic{content:"";position:absolute;left:.7em;right:.7em;top:.55em;bottom:1.25em;opacity:.95;background:center/contain no-repeat;pointer-events:none}
-.sk .n{position:absolute;left:0;right:0;bottom:.4em;font-size:.6em;letter-spacing:.04em}
-.sk .k{position:absolute;left:.38em;top:.22em;font-size:.75em;color:#bff8ff}
-.sk .cd{position:absolute;left:.32em;right:.32em;bottom:.32em;height:0;background:rgba(0,0,0,.65)}
-.sk .lk{position:absolute;inset:auto 0 .35em 0;background:none;font-size:.7em;display:flex;align-items:center;justify-content:center;color:#c8ccd8;letter-spacing:.06em;padding:.2em}
-.sk.s4{background-image:url(../img/hud/casillaAmarilla.png)}
-.sk.lock{background-image:url(../img/hud/casillaBloqueada.png)}
-.sk.lock .ic,.sk.lock .n,.sk.lock .k{opacity:.15}
-.sk.i0 .ic{background-image:url(../img/iconos/dardo.png)}
-.sk.i0.disparo .ic{background-image:url(../img/iconos/disparar.png)}
-/* arma en la mano (hud.js) y mira del rifle */
-#arma{position:absolute;right:1.4em;bottom:3.4em;width:17em;text-align:right;pointer-events:none;color:#e8e4da;white-space:nowrap}
-#arma .an{display:block;font-size:1em;color:#cfc9bb}
-#arma .ab{font-size:2.9em;font-weight:700;line-height:1}
-#arma .ar{font-size:1.3em;color:#b9b3a5;margin-left:.35em}
-#arma i{display:block;height:.28em;width:0;margin:.35em 0 0 auto;background:#e8dcc0}
-#arma .al{display:block;font-size:.95em;color:#cfc9bb;margin-top:.35em}
-#arma.vacia .ab{color:#ff8d6b}
-#visor{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#111,#111) 50% 50%/1px 62% no-repeat,linear-gradient(#111,#111) 50% 50%/35% 1px no-repeat,radial-gradient(circle closest-side,transparent 0 78%,rgba(0,0,0,.85) 81%,#000 84%)}
-#visor[hidden]{display:none}
-.sk.i1 .ic{background-image:url(../img/iconos/pulso.png)}
-.sk.i2 .ic{background-image:url(../img/iconos/perro.png)}
-.sk.i3 .ic{background-image:url(../img/iconos/vinculo.png)}
-#xp{position:absolute;left:50%;bottom:.15em;transform:translateX(-50%);width:36em;height:.95em;border:.3em solid transparent;border-image:url(../img/hud/barraCian.png) 14 18 fill / .3em .45em stretch;background:rgba(4,8,16,.75);background-clip:padding-box;pointer-events:none}
-#xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mag))}
-#bigmap{position:fixed;inset:0;background:rgba(4,2,12,.94);z-index:6;display:none}#bigmap canvas{width:100%;height:100%;display:block;cursor:grab}
-#bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);color:var(--cy);font-size:1.05em;letter-spacing:.08em;text-shadow:0 0 6px #000;pointer-events:none}
-#mm{position:absolute;right:1.75em;top:1.75em;width:10.4em;height:10.4em;border:0;outline:0;background:#06040f;image-rendering:pixelated;pointer-events:none}
-#mmf{position:absolute;right:1em;top:1em;width:12em;height:12em;background:url(../img/hud/minimapa.png) center/100% 100% no-repeat;pointer-events:none}
-#btn{position:absolute;right:16.6em;top:1.4em;font:inherit;cursor:pointer}
-#panel{position:absolute;right:1em;top:16.5em;bottom:1em;width:min(320px,60%);background:rgba(7,14,26,.94);background-clip:padding-box;border:1.6em solid transparent;border-image:url(../img/hud/panelChico.png) 36 fill / 1.6em stretch;padding:.2em .6em;overflow:auto;display:none;user-select:auto}
-#panel.on{display:block}#panel h2{margin:0 0 8px;font-size:13px;color:var(--cy)}
-.row{margin:7px 0}.row label{display:flex;justify-content:space-between;font-size:12px}
-.row input[type=range]{width:100%;accent-color:var(--mag)}
-.row select{width:100%;background:#1a0f33;color:var(--fg);border:1px solid var(--line);padding:4px}
-#panel button,#panel .b{background:#241446;color:var(--fg);border:1px solid var(--line);padding:6px 9px;font:inherit;cursor:pointer;margin:6px 6px 0 0}
-#panel textarea{width:100%;height:80px;margin-top:8px;background:#0b0616;color:var(--fg);border:1px solid var(--line);font:11px ui-monospace,monospace;display:none}
-#help{position:absolute;right:1em;bottom:12em;font-size:.85em;color:#cfc8ee;text-align:right;pointer-events:none;max-width:34%;opacity:0;transition:opacity .6s}
-#help b{color:var(--cy);font:inherit}
-#stage.ayuda #help{opacity:.85}
-#keys{position:absolute;right:1em;bottom:1em;font-size:.8em;color:#9fb6c8;opacity:.55;pointer-events:none;letter-spacing:.03em}
-#keys b{color:var(--cy);font-weight:400}
-#toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;padding:.1em 1.4em;border:.75em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .75em 1.1em stretch;background:rgba(6,14,24,.72);background-clip:padding-box;font-size:1.15em;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 10px currentColor,0 0 3px #000;opacity:0;pointer-events:none;white-space:nowrap}
-#toast.rojo{border-image-source:url(../img/hud/avisoRojo.png);background-color:rgba(26,6,8,.74)}
-#toast:empty{display:none}
-/* radio: un aviso a la vez, sobre el retrato */
-#radio{position:absolute;left:1.2em;bottom:12em;z-index:4;width:25em;padding:.5em .8em;background:rgba(10,13,16,.72);border-left:.2em solid var(--rc);color:#e8e4da;pointer-events:none}
-#radio b{display:block;font-size:.8em;letter-spacing:.16em;color:var(--rc)}
-#radio p{margin:.15em 0 0;font-size:1.05em;line-height:1.4}
-#radioFalta{visibility:hidden}
 #flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,30,60,.55));opacity:0;pointer-events:none}
-#sceneFade{position:absolute;inset:0;z-index:50;background:#040810;opacity:0;pointer-events:none;transition:opacity .18s ease}
+#sceneFade{position:absolute;inset:0;z-index:50;background:#050605;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
 .dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
-/* ===== Pantalla de inicio: menú, elección de vocación e invitación ===== */
-#start{--voc:#d6a83c;position:absolute;inset:0;z-index:20;background:linear-gradient(90deg,rgba(14,15,16,.94),rgba(14,15,16,.72));color:#e8e4da}
-#start button,#invita button,#redCaida button{font:inherit;color:inherit;cursor:pointer;border:1px solid #5c5f60;border-radius:.3em;background:#23262a}
-#start button:hover,#invita button:hover,#redCaida button:hover{background:#343a3f}
-#start button:focus-visible,#start input:focus-visible,#invita :focus-visible,#redCaida :focus-visible{outline:2px solid #f0d28a;outline-offset:2px}
+/* ===== Pantalla de inicio: menú y elección de vocación ===== */
+#start{--voc:var(--ocre);position:absolute;inset:0;z-index:20;background:linear-gradient(90deg,rgba(14,15,16,.94),rgba(14,15,16,.72));color:var(--papel)}
+#start button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--linea);background:var(--acero)}
+#start button:hover{background:var(--acero)}
+#start button:focus-visible,#start input:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
 #start [hidden]{display:none!important}
-#stage:has(>#start:not([style*=none]))>:is(#cross,#spdbox,#mm,#mmf,#btn,#uf,#skills,#xp,#help,#keys,#backpackOpen,#toast,#radio){visibility:hidden}
+#stage:has(>#start:not([style*=none]))>:is(#cross,#mm,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden}
 #menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
 #menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
-#menuInicio p{margin:.2em 0;font-size:1.3em;color:#c9c3b4}
+#menuInicio p{margin:.2em 0;font-size:1.3em;color:var(--polvo)}
 #menuInicio nav{width:27em;margin:2em 0;display:grid;gap:.7em}
 #menuInicio nav button{display:flex;flex-direction:column;gap:.15em;padding:.8em 1.2em;text-align:left;border-left:.35em solid var(--voc)}
 #menuInicio nav b{font-size:1.5em}
-#menuInicio nav small{font-size:1.05em;color:#b9b4a6}
-#start p.sub{font-size:1.05em;color:#aaa698}
+#menuInicio nav small{font-size:1.05em;color:var(--polvo)}
+#start p.sub{font-size:1.05em;color:var(--polvo)}
 #elige{position:absolute;inset:0;padding:3% 5%;display:grid;grid-template:auto 1fr/19em 1fr 27em;gap:1.6em 2.4em}
 #elige header{grid-column:1/-1;display:flex;align-items:center;gap:1.6em}
 #elige header h2{margin:0;font-size:2em;letter-spacing:.04em}
 #eligeVolver{padding:.5em 1em}
 #elige fieldset{margin:0;padding:0;border:0;min-width:0}
-#elige legend{padding:0 0 .6em;font-size:1.2em;color:#c9c3b4}
+#elige legend{padding:0 0 .6em;font-size:1.2em;color:var(--polvo)}
 #eligeLista{align-self:center}
-#eligeLista label,#eligeRamas label{position:relative;display:flex;align-items:center;gap:.9em;margin-bottom:.6em;padding:.45em .8em;border:1px solid #4a4d4f;border-left-width:.35em;border-radius:.3em;background:#1c1f22;cursor:pointer;font-size:1.2em}
-#eligeLista label:hover,#eligeRamas label:hover{background:#2b3034}
+#eligeLista label,#eligeRamas label{position:relative;display:flex;align-items:center;gap:.9em;margin-bottom:.6em;padding:.45em .8em;border:1px solid var(--linea);border-left-width:.35em;background:var(--acero);cursor:pointer;font-size:1.2em}
+#eligeLista label:hover,#eligeRamas label:hover{background:var(--acero)}
 #elige input[type=radio]{position:absolute;opacity:0}
-#elige label:has(input:checked){border-color:var(--voc);background:#34383b}
-#elige fieldset label:has(input:focus-visible){outline:2px solid #f0d28a;outline-offset:2px}
-#elige label img{width:3.2em;height:3.2em;object-fit:contain;filter:saturate(.55)}
+#elige label:has(input:checked){border-color:var(--voc);background:var(--acero)}
+#elige fieldset label:has(input:focus-visible){outline:2px solid var(--ocre);outline-offset:2px}
+#elige label img{width:3.2em;height:3.2em;object-fit:cover}
 #vista{width:100%;height:100%;min-height:0;cursor:grab;touch-action:none}
 #vista:active{cursor:grabbing}
 #eligeFicha{align-self:center}
@@ -118,97 +51,39 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #eligeRamas label{flex:1;margin:0;padding:.3em .6em}
 #eligeRamas label img{width:2.2em;height:2.2em}
 #redDatos{margin-top:1.4em;display:grid;gap:.9em}
-#redDatos label{font-size:1.15em;color:#c9c3b4}
-#redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid #6a6d6e;border-radius:.3em;background:#101214;color:#f2eee4;font:inherit;font-size:1.15em;user-select:text}
-#start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:#141414;font-size:1.45em;font-weight:700}
+#redDatos label{font-size:1.15em;color:var(--polvo)}
+#redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid var(--linea);background:var(--tunel);color:var(--papel);font:inherit;font-size:1.15em;user-select:text}
+#start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:var(--tunel);font-size:1.45em;font-weight:700}
 #start #eligeEntrar:hover{background:var(--voc);filter:brightness(1.12)}
-#start #redMsg{min-height:3em;color:#f0d28a;font-size:1.15em}
-#redInfo{position:absolute;left:1.2em;top:5.4em;white-space:pre-line;font-size:1.05em;line-height:1.5;color:#e8e4da;pointer-events:none}
-#invita:not([hidden]),#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:rgba(14,15,16,.82);color:#e8e4da;font-size:1.2em}
-#invita section{width:44em;max-width:92%;max-height:92%;overflow:auto;padding:1.6em 2em;border:1px solid #5c5f60;border-radius:.4em;background:#1a1d20}
-#invita h2{margin:0;font-size:1.7em}
-#invita p{line-height:1.5}
-#invita p.sub{color:#aaa698}
-#invita ul{margin:1em 0;padding:0;list-style:none}
-#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em 0;border-top:1px solid #3b3f42}
-#invita li small{margin-left:.8em;color:#aaa698}
-#invita code{display:block;margin-top:.25em;color:#f0d28a;font:inherit;overflow-wrap:anywhere;user-select:text}
-#invita button,#redCaida button{flex:none;padding:.6em 1.1em}
-#invita #invitaCerrar{background:#d6a83c;border-color:#d6a83c;color:#141414;font-weight:700}
-#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:#0b0616}
+#start #redMsg{min-height:3em;color:var(--ocre);font-size:1.15em}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--tunel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ===== Mochila e inventario ===== */
-#backpackOpen:not([hidden]){position:absolute;right:1em;top:15.6em;z-index:2}
-#backpackOpen[hidden]{display:none}
-#btn,#backpackOpen{display:inline-flex;align-items:center;gap:.4em}
-#btn::before,#backpackOpen::before{content:"";width:1.7em;height:1.7em;background:center/contain no-repeat;pointer-events:none}
-#btn::before{background-image:url(../img/iconos/ajustes.png)}
-#backpackOpen::before{background-image:url(../img/iconos/mochila.png)}
-#btn,#backpackOpen{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;border-radius:0;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
-#btn:hover,#backpackOpen:hover{background-color:rgba(20,60,80,.85)}
-#backpackOpen:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
-
-/* ===== Barra de jefe (lista para fases de combate con retratos ilustrados) ===== */
-#bossbar:not([hidden]){position:absolute;left:50%;top:13%;transform:translateX(-50%);width:23em;aspect-ratio:356/98;pointer-events:none;background:url(../img/hud/barraJefe.png) center/100% 100% no-repeat;z-index:1}
-#bbp{position:absolute;left:-4.2em;top:50%;width:5.4em;height:5.4em;transform:translateY(-50%);border:2px solid #ff4a3a;background:#0a060e url(../img/retratos/zombi.jpg) center/cover no-repeat;clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%);box-shadow:0 0 14px rgba(255,48,32,.65);z-index:2}
-#bossbar[data-boss="boss"] #bbp{background-image:url(../img/retratos/boss.jpg)}
-#bossbar[data-boss="mini"] #bbp{background-image:url(../img/retratos/mini.jpg)}
-#bossbar[data-boss="coro"] #bbp{background-image:url(../img/retratos/coro.jpg);border-color:#c66eff}
-#bossbar[data-boss="madre"] #bbp{background-image:url(../img/retratos/madre.jpg);border-color:#5dff5a}
-#bossbar[data-boss="tejedor"] #bbp{background-image:url(../img/retratos/tejedor.jpg);border-color:#ff3a8a}
-#bossbar[data-boss="cosido"] #bbp{background-image:url(../img/retratos/cosido.jpg);border-color:#ff3a3a}
-#bossbar[data-boss="boca"] #bbp{background-image:url(../img/retratos/boca.jpg);border-color:#c8ff3a}
-#bossbar[data-boss="cableado"] #bbp{background-image:url(../img/retratos/cableado.jpg);border-color:#22e8ff}
-#bossbar[data-boss="colmena"] #bbp{background-image:url(../img/retratos/colmena.jpg);border-color:#ffd23f}
-#bossbar[data-boss="desollado"] #bbp{background-image:url(../img/retratos/desollado.jpg);border-color:#ff5a2a}
-#bossbar[data-boss="spitter"] #bbp{background-image:url(../img/retratos/spitter.jpg);border-color:#40ff60}
-#bossbar .bbf{position:absolute;left:13.2%;right:4.6%;top:30%;bottom:31%;background:rgba(20,4,6,.85);overflow:hidden}
-#bossbar .bbf i{display:block;height:100%;width:100%;background:linear-gradient(#ff5a4a,#a8101c);box-shadow:0 0 1em #ff2a1a inset;transition:width .2s}
-#bossbar .bbf::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(255,210,200,.55)}
-#bbn{position:absolute;left:14%;right:5%;top:100%;margin-top:-.2em;text-align:center;color:#ff8a7a;letter-spacing:.2em;font-size:.95em;text-shadow:0 0 8px #ff2a1a,1px 1px 0 #000}
-
-/* ===== Retrato octogonal con marco e insignia de nivel ===== */
-#pwrap{position:relative;width:8.6em;height:9.1em;flex:none;background:url(../img/hud/marcoRetrato.png) center/100% 100% no-repeat}
-#portrait{position:absolute;left:12%;top:11%;width:76%;height:72%;border:0;outline:0;background:#0b1622;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
-#pwrap[data-role]::before{content:"";position:absolute;left:12%;top:11%;width:76%;height:72%;z-index:1;background:#0b1622 center/cover no-repeat;clip-path:polygon(22% 0,78% 0,100% 22%,100% 78%,78% 100%,22% 100%,0 78%,0 22%)}
-#pwrap[data-role="vet"]::before{background-image:url(../img/retratos/vet.jpg)}
-#pwrap[data-role="artist"]::before{background-image:url(../img/retratos/artist.jpg)}
-#pwrap[data-role="medic"]::before{background-image:url(../img/retratos/medic.jpg)}
-#pwrap[data-role="singer"]::before{background-image:url(../img/retratos/singer.jpg)}
-#pwrap[data-role="secretary"]::before{background-image:url(../img/retratos/secretary.jpg)}
-#pwrap[data-role="fighter"]::before{background-image:url(../img/retratos/fighter.jpg)}
-#pwrap[data-role="athlete"]::before{background-image:url(../img/retratos/athlete.jpg)}
-#pwrap[data-role="engineer"]::before{background-image:url(../img/retratos/engineer.jpg)}
-#lvb{position:absolute;right:-.9em;top:-.6em;z-index:2;width:3em;height:3em;display:flex;align-items:center;justify-content:center;padding-bottom:.25em;background:url(../img/hud/insignia.png) center/100% 100% no-repeat;color:#fff;font-size:1.1em;text-shadow:0 0 6px var(--cy),1px 1px 0 #000}
-
-/* ===== HUD limpio: menos ruido en calma ===== */
-#spdbox,#btn,#backpackOpen{display:none!important}
-#uf,#skills,#xp,#mm,#mmf{transition:opacity .8s}
-#stage.calma #uf,#stage.calma #skills,#stage.calma #xp{opacity:.45}
-#stage.calma #mm,#stage.calma #mmf{opacity:.6}
-/* HUD sin neón: los marcos (imágenes cian) se apagan a un acero mate; las barras de vida y aire conservan su color para leerse de un vistazo */
-#mmf,#mm,.sk,#xp,#pwrap,#panel,#toast:not(.rojo),#btn,#backpackOpen{filter:saturate(.22) brightness(1.06)}
-.bar{filter:saturate(.7)}
-#lvl{color:#e8e4da;text-shadow:1px 1px 0 #000}
-
-#arma .ai{display:block;width:10em;height:4.6em;margin:0 0 .2em auto;background:right center/contain no-repeat;opacity:.92;filter:drop-shadow(0 2px 3px #000c)}
-#help{bottom:15.5em}
-/* jefe y avisos de peligro: siguen rojos (es la señal), pero sin el resplandor de neón */
-#bossbar:not([hidden]),#toast.rojo{filter:saturate(.55) brightness(1.04)}
-#bossbar .bbf i{background:linear-gradient(#d9604f,#8e1c22);box-shadow:none}
-/* menú de vocación: el retrato del mismo modelo de Blender en vez del ícono antiguo */
-#elige label.atleta img{content:url(../img/retratos/athlete.jpg)}
-#elige label.ingeniero img{content:url(../img/retratos/engineer.jpg)}
-#elige label.medica img{content:url(../img/retratos/medic.jpg)}
-#elige label.veterinario img{content:url(../img/retratos/vet.jpg)}
-#elige label.artista img,#elige label.grafitera img{content:url(../img/retratos/artist.jpg)}
-#elige label.cantante img{content:url(../img/retratos/singer.jpg)}
-#elige label img{object-fit:cover;border-radius:.3em;filter:none}
+/* ===== Ventanas de acero: ajustes (T), invitación, conexión perdida y probador ===== */
+#panel{position:absolute;right:1.4em;top:14.4em;bottom:1.4em;width:30em;padding:1em 1.3em;background:rgb(20 22 21/.95);clip-path:var(--corte);overflow:auto;display:none;user-select:auto;font-size:1.1em}
+#panel.on{display:block}
+#panel h2{margin:0 0 .5em;font:700 condensed 1.5em/1.1 var(--letrero)}
+.row{margin:.6em 0}.row label{display:flex;justify-content:space-between}
+.row input[type=range]{width:100%;accent-color:var(--ocre)}
+.row select{width:100%;background:var(--acero);color:var(--papel);border:1px solid var(--linea);padding:.35em;font:inherit}
+#panel button{margin:.5em .5em 0 0}
+#panel textarea{width:100%;height:6em;margin-top:.6em;background:var(--tunel);color:var(--papel);border:1px solid var(--linea);font:inherit;display:none}
+#invita:not([hidden]),#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:var(--velo);font-size:1.25em}
+#invita section{width:44em;max-width:92%;max-height:92%;overflow:auto;padding:1.6em 2em;background:var(--tunel);clip-path:var(--corte)}
+#invita h2{margin:0;font:700 condensed 2em/1.1 var(--letrero)}
+#invita p{line-height:1.5}
+#invita p.sub,#invita li small{color:var(--polvo)}
+#invita ul{margin:1em 0;padding:0;list-style:none}
+#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em 0;border-top:1px solid var(--linea)}
+#invita li small{margin-left:.8em}
+#invita code{display:block;margin-top:.25em;color:var(--ocre);font:inherit;overflow-wrap:anywhere;user-select:text}
+#invita li button{flex:none}
+#invita #invitaCerrar{background:var(--ocre);border-color:var(--ocre);color:var(--tunel);font-weight:700}
 /* probador de trajes: solo personaje, traje y nivel, abajo al centro */
-.probando>:is(#uf,#skills,#xp,#keys,#help,#mm,#mmf,#backpackOpen,#redInfo,#spdbox){display:none!important}
-#probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.2em;color:#e8e4da;pointer-events:none}
+.probando>:is(#uf,#skills,#keys,#help,#mm,#redInfo){display:none!important}
+#eligeTraje{display:flex;flex-wrap:wrap;gap:.5em}#eligeTraje label{position:relative;padding:.35em .8em;border:1px solid var(--linea);background:var(--acero);cursor:pointer;font-size:1.1em}
+
+#probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.35em;pointer-events:none}
 #probador span{display:flex;align-items:center;gap:.5em}#probador b{min-width:7em;text-align:center;font-weight:600}#probTraje{min-width:15em!important}
-#probador i{font-style:normal;opacity:.55}#probador .cargando{opacity:.5}
-#probador button{pointer-events:auto;padding:.1em .6em;border:1px solid #6a6d6e;border-radius:.3em;background:rgba(16,18,20,.7);color:inherit;font:inherit;cursor:pointer}
-#eligeTraje{display:flex;flex-wrap:wrap;gap:.5em}#eligeTraje label{position:relative;padding:.35em .8em;border:1px solid #4a4d4f;border-radius:.3em;background:#1c1f22;cursor:pointer;font-size:1.1em}
+#probador i{font-style:normal;color:var(--polvo)}#probador .cargando{opacity:.5}
+#probador button{pointer-events:auto}

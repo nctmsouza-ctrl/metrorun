@@ -217,10 +217,10 @@ function avanzadasMinimapa(c,X,Z){
   if(!AVZ.on||AVZ.a.fase===2)return;
   const a=AVZ.a,C=AVZ.C,punto=(q,col)=>{c.fillStyle=col;c.fillRect(X(q.x)-2.5,Z(q.z)-2.5,5,5);};
   if(Math.hypot(st.x-C.x,st.z-C.z)>90)return;
-  for(const q of C.fusibles)if(!a.hechos[q.id])punto(q,"#ff8a5a");
-  for(const id in a.sueltas)if(avzBateria(a,{id}))punto(a.sueltas[id],"#ffb050"); // solo las que ya encontró
-  for(const k of a.accesos)punto(k.q,k.vida<=0?"#ff5060":k.avisado?"#ffcf5a":"#8fe0a0");
-  punto(C.tablero,"#e8dcc0");punto(C.trepa,"#e8dcc0");
+  for(const q of C.fusibles)if(!a.hechos[q.id])punto(q,MAPA.ocre);
+  for(const id in a.sueltas)if(avzBateria(a,{id}))punto(a.sueltas[id],MAPA.ocre); // solo las que ya encontró
+  for(const k of a.accesos)punto(k.q,k.vida<=0?MAPA.oxido:k.avisado?MAPA.ocre:MAPA.polvo);
+  punto(C.tablero,MAPA.papel);punto(C.trepa,MAPA.papel);
 }
 
 /* ---- contar lo que pasó ---- */

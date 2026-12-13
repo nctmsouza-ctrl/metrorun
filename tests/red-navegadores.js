@@ -100,7 +100,8 @@ async function abrir(b, boton, vocacion) {
     await A.evaluate(() => { red.med.maxima = 0; });
     const subida = await B.evaluate(async () => { const n = USE.findIndex(u => /PLANTA BAJA/.test(u.txt)) + 1; red.usar = n; await new Promise(r => setTimeout(r, 900)); return st.y; }); // lejos del ascensor: el servidor no lo deja
     prueba('ascensorDeLejos', subida < 3, { altura: r2(subida) });
-    const solo = await A.evaluate(() => [localStorage.getItem('cv_gs_v1'), (saveSession(), localStorage.getItem('cv_gs_v1')), enemies.length]);
+    // la partida es de quien la creó: al invitado no se le toca lo guardado
+    const solo = await B.evaluate(() => [localStorage.getItem('cv_gs_v1'), (saveSession(), localStorage.getItem('cv_gs_v1')), enemies.length]);
     prueba('noPisaPartidaSolo', solo[0] === solo[1] && solo[2] === 0, { enemigos: solo[2] });
     await B.context().close(); await A.waitForFunction(() => otros.size === 0, null, { timeout: 5000 }).catch(() => {});
     prueba('salida', await A.evaluate(() => otros.size === 0 && /1\/6/.test(document.getElementById('redInfo').textContent)), {});

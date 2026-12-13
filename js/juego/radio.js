@@ -16,7 +16,7 @@ function radio(titular,frase,col="#7ae8ff",quien="PM-01"){
 function radioAbrir(m){
   RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;
   if(!m)return;
-  RADIO.quien.textContent=m.quien;RADIO.el.style.setProperty("--rc",m.col);
+  RADIO.quien.textContent=m.quien;RADIO.el.dataset.tono=m.urge?"peligro":"";
   radioLetras(0);sfx("radio");
 }
 // lo que falta por decir ocupa su lugar sin verse: la ventanita no cambia de tamaño al escribir

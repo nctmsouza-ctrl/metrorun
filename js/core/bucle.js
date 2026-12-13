@@ -32,7 +32,7 @@ function closeBackpack(){
   paused=false;
   lockPtr();
 }
-$("backpackOpen").addEventListener("click",()=>openBackpack());
+
 $("backpackClose").addEventListener("click",closeBackpack);
 addEventListener("keydown",e=>{
   if(e.repeat||!started)return;

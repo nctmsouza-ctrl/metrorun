@@ -1,61 +1,56 @@
 /* Ciclo de aire y base: barra de aire, ahogo, caída y alijo (js/juego/ciclo-aire.js y ciclo-base.js) */
-#aire:not([hidden]){position:absolute;left:50%;bottom:7.2em;transform:translateX(-50%);width:24em;pointer-events:none;text-align:center}
-#aire .dato{display:flex;justify-content:space-between;font-size:1em;letter-spacing:.1em;margin-bottom:.2em;color:#bff8ff}
-#aire .bar{margin:0;height:1.25em}
-#aire .bar i{background:linear-gradient(#7af0ff,#1b9fc0)}
-#aire .bar u{position:absolute;top:-.45em;bottom:-.45em;width:.22em;margin-left:-.11em;background:#fff;box-shadow:0 0 .4em #000}
-#aire small{display:block;min-height:1.3em;margin-top:.3em;font-size:1em;letter-spacing:.06em;color:#ffe14a}
-#aire[data-nivel="1"] .dato{color:#ffcf5a}
-#aire[data-nivel="1"] .bar{border-image-source:url(../img/hud/barraAmarilla.png)}
-#aire[data-nivel="1"] .bar i{background:linear-gradient(#ffd05a,#d98a10)}
-#aire[data-nivel="2"] .dato{color:#ff8a7a}
-#aire[data-nivel="2"] .bar{border-image-source:url(../img/hud/barraAmarilla.png)}
-#aire[data-nivel="2"] .bar i{background:linear-gradient(#ff5a6a,#b01830)}
+/* el aire es la apuesta de la salida: siempre a la vista, abajo a la izquierda; lo urgente (small) va al centro */
+#aire:not([hidden]){position:absolute;left:0;right:0;bottom:1.4em;pointer-events:none}
+#aire::before{content:"";position:absolute;left:1.4em;bottom:0;width:19em;height:4.3em;background:var(--placa);clip-path:var(--corte)}
+#aire .dato{position:relative;display:flex;justify-content:space-between;width:17.2em;margin:0 0 .5em 2.3em;font:600 condensed 1em/1 var(--letrero)}
+#aire .dato b,#aire .dato span{font-size:1.5em}
+#aire .bar{width:17.2em;margin:0 0 1.1em 2.3em}
+#aire .bar u{position:absolute;top:-.3em;bottom:-.3em;width:.2em;margin-left:-.1em;background:var(--ocre)}
+#aire small{position:absolute;left:50%;bottom:5em;transform:translateX(-50%);font:600 condensed 1.7em/1.2 var(--letrero);white-space:nowrap}
+#aire[data-nivel="1"] .dato{color:var(--ocre)}#aire[data-nivel="1"] .bar i{background:var(--ocre)}
+#aire[data-nivel="2"]{color:var(--oxido)}#aire[data-nivel="2"] .bar i{background:var(--oxido)}
 #ahogo{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,rgba(2,8,10,.85));backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(transparent 22%,#000 62%);mask-image:radial-gradient(transparent 22%,#000 62%)}
-#caido:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:rgba(6,10,16,.78);font-size:1.15em}
-#caido h2{margin:0;color:#ff8a7a;font-size:1.5em;letter-spacing:.12em}
-#caido b{display:block;font-size:3.4em;line-height:1.2;color:#fff}
-#caido p{margin:0;color:#d5dde6}
-#alijo:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:#090e1cbb;font-size:1.2em}
-#alijo section{width:min(76%,790px);max-height:85%;overflow:auto;background:rgba(7,14,26,.94);background-clip:padding-box;border:2.2em solid transparent;border-image:url(../img/hud/panel.png) 46 50 40 50 fill / 2.2em 2.4em 2em 2.4em stretch;padding:.4em 1em}
+#caido:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:var(--placa);clip-path:var(--corte);font-size:1.2em}
+#caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
+#caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}
+#caido p{margin:0;color:var(--polvo)}
+#alijo:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.3em}
+#alijo section{width:52em;max-height:40em;overflow:auto;padding:1.8em 2.2em}
 #alijo header{display:flex;align-items:center;justify-content:space-between;gap:1em}
-#alijo h2{margin:0;color:#9aebd9;font-size:1.25em}
+#alijo h2{margin:0;font-size:1.3em}
 #alijo ul{padding:0;list-style:none}
-#alijo li{display:flex;align-items:center;gap:.8em;padding:.6em .1em;border-bottom:1px solid #35455b}
+#alijo li{display:flex;align-items:center;gap:.8em;padding:.55em .1em;border-bottom:1px solid var(--linea)}
 #alijo li span{flex:1}
-#alijo button{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
-#alijo button:hover{background-color:rgba(20,60,80,.85)}
-#alijo button:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
-#avanzada:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:rgba(14,16,17,.72);border-left:.22em solid #d6a83c;pointer-events:none;font-size:.95em;color:#e8e4da}
-#avanzada h3{margin:0 0 .5em;font-size:1em;letter-spacing:.08em;color:#f0dcae}
+#avanzada:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.15em;color:var(--papel)}
+#avanzada h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #avanzada p{display:flex;gap:.8em;margin:.25em 0}
-#avanzada b{width:5.2em;flex:none;color:#b8b2a2;font-weight:400}
-#avanzada div{height:.4em;margin:.6em 0 .3em;background:rgba(255,255,255,.1)}
-#avanzada i{display:block;height:100%;width:0;background:#d6a83c}
-#avanzada small{display:block;min-height:1.3em;font-size:.9em;color:#ffcf5a}
-#hueco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050607;color:#b8b2a2;letter-spacing:.12em;font-size:1.1em;opacity:0;pointer-events:none}
+#avanzada b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
+#avanzada div{height:.4em;margin:.6em 0 .3em;background:var(--riel)}
+#avanzada i{display:block;height:100%;width:0;background:var(--ocre)}
+#avanzada small{display:block;min-height:1.3em;font-size:.9em;color:var(--ocre)}
+#hueco{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#050607;color:var(--polvo);letter-spacing:.12em;font-size:1.1em;opacity:0;pointer-events:none}
 #hueco[hidden]{display:none}
-#minijuego:not([hidden]){position:absolute;left:50%;bottom:24%;transform:translateX(-50%);min-width:26em;padding:1em 1.3em;background:rgba(14,16,17,.9);border-top:.22em solid #d6a83c;text-align:center;color:#e8e4da;pointer-events:none}
-#minijuego h3{margin:0 0 .8em;font-size:1.05em;letter-spacing:.1em;color:#f0dcae}
+#minijuego:not([hidden]){position:absolute;left:50%;bottom:24%;transform:translateX(-50%);min-width:26em;padding:1em 1.3em;background:var(--placa);border-top:.22em solid var(--ocre);text-align:center;color:var(--papel);pointer-events:none}
+#minijuego h3{margin:0 0 .8em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #minijuego .cancha{min-height:4em;font-size:1.15em}
-#minijuego .cancha[data-marca=roce]{color:#ff8a7a}
+#minijuego .cancha[data-marca=roce]{color:var(--oxido)}
 #minijuego span{display:flex;justify-content:center;gap:.5em}
 #minijuego.letras .cancha{display:flex;justify-content:center;align-items:center;gap:.4em}
-#minijuego b{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:2em;padding:0 .3em;background:#2a2f31;border-bottom:.16em solid #14181a;color:#a8a598}
-#minijuego b.va{background:#d6a83c;color:#17140c;border-color:#8c6a1e}
+#minijuego b{display:inline-flex;align-items:center;justify-content:center;min-width:2em;height:2em;padding:0 .3em;background:var(--acero);border-bottom:.16em solid var(--tunel);color:var(--polvo)}
+#minijuego b.va{background:var(--ocre);color:var(--tunel);border-color:var(--linea)}
 #minijuego b.ya{background:#3c5a44;color:#b9dcc0;opacity:.6}
 #minijuego.cables b{color:var(--c);font-size:1.15em}
-#minijuego.cables b.va{background:#4a4738;outline:.14em solid #f0dcae}
-#minijuego.cables b u{margin-right:.45em;color:#e8e4da;text-decoration:none}
-#minijuego em{display:block;margin:.5em 0;font-style:normal;font-size:.75em;letter-spacing:.1em;color:#8d897c}
+#minijuego.cables b.va{background:#4a4738;outline:.14em solid var(--papel)}
+#minijuego.cables b u{margin-right:.45em;color:var(--papel);text-decoration:none}
+#minijuego em{display:block;margin:.5em 0;font-style:normal;font-size:.75em;letter-spacing:.1em;color:var(--polvo)}
 #minijuego.diales b{min-width:1.2em;height:.5em;padding:0}
-#minijuego .dial{position:relative;width:8em;height:8em;margin:0 auto .8em;border-radius:50%;background:radial-gradient(circle,#1b1f21 58%,transparent 59%),conic-gradient(from var(--a),#d6a83c var(--w),#3a4042 0)}
-#minijuego .dial i{position:absolute;left:50%;bottom:50%;width:.22em;height:3.9em;margin-left:-.11em;background:#f4efe2;transform-origin:50% 100%}
-#minijuego .tiempo{height:.45em;margin:1em 0 .5em;background:rgba(255,255,255,.1)}
-#minijuego .tiempo i{display:block;height:100%;background:#d6a83c}
-#minijuego small{font-size:.85em;color:#b8b2a2}
-#estanque:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:rgba(14,16,17,.72);border-left:.22em solid #3fa5b1;pointer-events:none;font-size:.95em;color:#e8e4da}
-#estanque h3{margin:0 0 .5em;font-size:1em;letter-spacing:.08em;color:#cfe4e2}
+#minijuego .dial{position:relative;width:8em;height:8em;margin:0 auto .8em;border-radius:50%;background:radial-gradient(circle,var(--acero) 58%,transparent 59%),conic-gradient(from var(--a),var(--ocre) var(--w),var(--linea) 0)}
+#minijuego .dial i{position:absolute;left:50%;bottom:50%;width:.22em;height:3.9em;margin-left:-.11em;background:var(--papel);transform-origin:50% 100%}
+#minijuego .tiempo{height:.45em;margin:1em 0 .5em;background:var(--riel)}
+#minijuego .tiempo i{display:block;height:100%;background:var(--ocre)}
+#minijuego small{font-size:.85em;color:var(--polvo)}
+#estanque:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--agua);pointer-events:none;font-size:1.15em;color:var(--papel)}
+#estanque h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #estanque p{display:flex;gap:.8em;margin:.25em 0}
-#estanque b{width:5.2em;flex:none;color:#b8b2a2;font-weight:400}
-#estanque small{display:block;min-height:1.3em;margin-top:.5em;font-size:.9em;color:#ffcf5a}
+#estanque b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
+#estanque small{display:block;min-height:1.3em;margin-top:.5em;font-size:.9em;color:var(--ocre)}

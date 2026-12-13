@@ -1,0 +1,56 @@
+/* HUD (js/juego/hud.js): solo placas de letrero. Cada pieza lleva .ve mientras importa; los tiempos están en CONFIG.pantalla.aparece */
+#uf,#skills,#arma{opacity:0;transition:opacity .45s;pointer-events:none}
+:is(#uf,#skills,#arma).ve,#stage.ayuda :is(#uf,#skills,#arma){opacity:1}
+.bar{position:relative;height:.5em;background:var(--riel)}
+.bar i{display:block;height:100%;width:100%;background:var(--papel)}
+/* vida y aguante, sobre el aire */
+#uf{position:absolute;left:1.4em;bottom:6.2em;width:19em;padding:.5em .9em .7em;background:var(--placa);clip-path:var(--corte)}
+#uf p{display:flex;justify-content:space-between;margin:0 0 .25em;font:600 condensed 1.5em/1.1 var(--letrero)}
+#uf.baja{color:var(--oxido)}#uf.baja .hp i{background:var(--oxido)}
+.bar.sta{height:.28em;margin-top:.4em;transition:opacity .5s}
+.bar.sta i{background:var(--polvo)}.bar.sta.exh i{background:var(--oxido)}
+.bar.sta.llena{opacity:0}
+/* habilidades: esténcil de una tinta; se llenan mientras recargan */
+#skills{position:absolute;left:50%;bottom:1.4em;transform:translateX(-50%)}
+#skills>div:first-child{display:flex;gap:.5em;margin-bottom:.5em}
+.sk{position:relative;width:5em;height:5em;background:var(--placa);clip-path:var(--corte);overflow:hidden}
+.sk.lock{display:none}
+.sk .ic{position:absolute;inset:.8em;background:var(--papel);-webkit-mask:var(--dib) center/contain no-repeat;mask:var(--dib) center/contain no-repeat}
+.sk .k{position:absolute;left:.35em;top:.2em;font-size:1em;color:var(--polvo)}
+.sk .cd{position:absolute;left:0;right:0;bottom:0;height:0;background:rgb(0 0 0/.62)}
+.sk.i1{--dib:url(../img/iconos/pulso.svg)}.sk.i2{--dib:url(../img/iconos/perro.svg)}.sk.i3{--dib:url(../img/iconos/vinculo.svg)}
+/* arma en la mano y mira del rifle */
+#arma{position:absolute;right:1.4em;bottom:1.4em;width:19em;text-align:right;color:var(--papel);white-space:nowrap;font-family:var(--letrero);font-stretch:condensed}
+#arma .ai{display:block;width:10em;height:4.6em;margin:0 0 .2em auto;background:right center/contain no-repeat;filter:drop-shadow(0 2px 3px #000c)}
+#arma .an{display:block;font-size:1.2em;color:var(--polvo)}
+#arma .ab{font-size:3.6em;font-weight:700;line-height:1}
+#arma .ar{font-size:1.6em;color:var(--polvo);margin-left:.35em}
+#arma i{display:block;height:.28em;width:0;margin:.35em 0 0 auto;background:var(--ocre)}
+#arma .al{display:block;font-size:1.15em;color:var(--polvo);margin-top:.35em}
+#arma.vacia .ab{color:var(--oxido)}
+#visor{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#111,#111) 50% 50%/1px 62% no-repeat,linear-gradient(#111,#111) 50% 50%/35% 1px no-repeat,radial-gradient(circle closest-side,transparent 0 78%,rgba(0,0,0,.85) 81%,#000 84%)}
+#visor[hidden]{display:none}
+/* minimapa y mapa grande (los colores del dibujo, en MAPA de hud.js) */
+#mm{position:absolute;right:1.4em;top:1.4em;width:11.5em;height:11.5em;opacity:.88;clip-path:var(--corte);pointer-events:none}
+#bigmap{position:fixed;inset:0;background:var(--tunel);z-index:6;display:none}#bigmap canvas{width:100%;height:100%;display:block;cursor:grab}
+#bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);padding:.4em 1.2em;background:var(--placa);font-size:1.2em;color:var(--polvo);pointer-events:none}
+/* lo que se puede hacer con E, avisos y ayuda */
+#pista{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:5;display:none;padding:.35em 1em;background:var(--placa);border-bottom:.16em solid var(--ocre);color:var(--papel);font:600 condensed calc(min(100vw,100vh*16/9)*.015)/1.25 var(--letrero);letter-spacing:.03em;pointer-events:none}
+#toast{--tono:var(--papel);position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;max-width:60%;padding:.4em 1.5em;background:var(--placa);clip-path:var(--corte);color:var(--tono);font:600 condensed 1.6em/1.25 var(--letrero);letter-spacing:.03em;text-align:center;opacity:0;pointer-events:none}
+#toast:empty{display:none}
+#toast[data-tono=peligro]{--tono:var(--oxido)}#toast[data-tono=ojo]{--tono:var(--ocre)}#toast[data-tono=bien]{--tono:var(--musgo)}
+#help,#keys{position:absolute;right:1.4em;color:var(--polvo);text-align:right;pointer-events:none;opacity:0;transition:opacity .6s}
+#help{bottom:16em;max-width:34%;font-size:1.1em}#keys{bottom:13.8em;font-size:1.05em}
+:is(#help,#keys) b{color:var(--papel);font-weight:600}
+#stage.ayuda :is(#help,#keys){opacity:.95}
+#redInfo{position:absolute;left:1.2em;top:1.2em;white-space:pre-line;font-size:1.15em;line-height:1.45;color:var(--polvo);pointer-events:none}
+/* radio: un aviso a la vez, sobre la vida; quien habla va rotulado en cinta */
+#radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;background:var(--placa);clip-path:polygon(0 .5em,100% .5em,100% 100%,0 100%,0 0,12em 0,12em .5em);color:var(--papel);pointer-events:none}
+#radio b{position:absolute;left:.6em;top:0;font-size:1.05em;line-height:1.1}
+#radio[data-tono=peligro] b{background-color:var(--oxido)}
+#radio p{margin:.45em 0 0;font-size:1.2em;line-height:1.35}
+#radioFalta{visibility:hidden}
+/* jefe: apagada de fábrica (CONFIG.pantalla.barraJefe) */
+#bossbar:not([hidden]){position:absolute;left:50%;top:5%;transform:translateX(-50%);width:30em;padding:.5em 1em .7em;background:var(--placa);clip-path:var(--corte);color:var(--oxido);z-index:1;pointer-events:none}
+#bbn{display:block;margin-bottom:.3em;font:600 condensed 1.5em/1.1 var(--letrero);text-align:center}
+#bossbar .bar i{background:var(--oxido);transition:width .2s}

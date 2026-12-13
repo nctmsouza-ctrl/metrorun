@@ -47,7 +47,7 @@ function alijoSacar(id,n){
 const alijoEl=document.createElement("div");
 alijoEl.id="alijo";alijoEl.hidden=true;
 alijoEl.setAttribute("role","dialog");alijoEl.setAttribute("aria-modal","true");alijoEl.setAttribute("aria-label","Alijo");
-alijoEl.innerHTML='<section><header><h2></h2><button type="button">Cerrar (Q)</button></header><ul></ul></section>';
+alijoEl.innerHTML='<section class="lona"><header><h2 class="cinta"></h2><button type="button">Cerrar (Q)</button></header><ul></ul></section>';
 stage.append(alijoEl);
 const alijoCerrarEl=alijoEl.querySelector("button");
 function alijoDibujar(){

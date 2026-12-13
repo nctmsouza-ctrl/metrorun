@@ -1,6 +1,6 @@
 /* Pantalla de inicio: portada sobre la escena 3D de la cuadrilla (js/juego/inicio-escena.js) y elección de vocación.
    Se carga después de game.css y solo retoca lo de #start. Sin neón: negro hollín, ocre de señalética y la bruma pálida de afuera. */
-#start{--ocre:#c9973a;--papel:#ece6d6;background:linear-gradient(90deg,rgba(10,11,10,.96),rgba(10,11,10,.75));overflow:hidden}
+#start{background:linear-gradient(90deg,rgba(10,11,10,.96),rgba(10,11,10,.75));overflow:hidden}
 #vista{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default;touch-action:none}
 #start[data-fase=elige] #vista{cursor:grab}
 #start[data-fase=elige] #vista:active{cursor:grabbing}
@@ -22,40 +22,40 @@
 /* ---- portada ---- */
 #menuInicio{pointer-events:none;padding:4.6% 0 4% 5.5%;justify-content:flex-start}
 #menuInicio>*{pointer-events:auto}
-#menuInicio .linea{display:flex;align-items:center;gap:.8em;margin:0 0 .5em;font:700 1.25em/1 "Arial Narrow","Bahnschrift Condensed",Arial,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#cfc8b4;animation:inicioSube .9s .5s cubic-bezier(.2,.7,.2,1) both}
-#menuInicio .linea i{display:grid;place-items:center;width:2.5em;height:2.5em;background:var(--ocre);color:#141412;font:400 1em/.95 Impact,"Arial Narrow",sans-serif;letter-spacing:.04em;text-align:center}
+#menuInicio .linea{display:flex;align-items:center;gap:.8em;margin:0 0 .5em;font:700 condensed 1.35em/1 var(--letrero);letter-spacing:.14em;text-transform:uppercase;color:var(--polvo);animation:inicioSube .9s .5s cubic-bezier(.2,.7,.2,1) both}
+#menuInicio .linea i{display:grid;place-items:center;width:2.5em;height:2.5em;background:var(--ocre);color:var(--tunel);font:700 condensed 1.08em/.95 var(--letrero);letter-spacing:.04em;text-align:center}
 #menuInicio h1{margin:0 0 0 -.04em;font:400 6.7em/.9 Impact,"Haettenschweiler","Arial Narrow",sans-serif;letter-spacing:.012em;color:var(--papel);filter:url(#inicioGasto) drop-shadow(0 .03em .12em rgba(0,0,0,.7));animation:inicioSube 1.1s .65s cubic-bezier(.2,.7,.2,1) both}
-#menuInicio .lema{margin:.55em 0 0;padding-left:.9em;border-left:.22em solid var(--ocre);font:italic 1.5em/1.3 Georgia,"Times New Roman",serif;color:#d8d2c0;animation:inicioSube 1s .85s cubic-bezier(.2,.7,.2,1) both}
+#menuInicio .lema{margin:.55em 0 0;padding-left:.9em;border-left:.22em solid var(--ocre);font:400 1.62em/1.3 var(--letrero);color:var(--papel);animation:inicioSube 1s .85s cubic-bezier(.2,.7,.2,1) both}
 @keyframes inicioSube{from{opacity:0;transform:translateY(1.2em)}}
 #menuInicio nav{width:28em;margin:auto 0 1.4em;gap:.45em;counter-reset:op;animation:inicioSube 1s 1s cubic-bezier(.2,.7,.2,1) both}
 #start #menuInicio nav button{position:relative;display:grid;grid-template-columns:2.6em 1fr;align-items:center;column-gap:.2em;padding:.62em 1em .62em .9em;text-align:left;
-  border:0;border-left:.3em solid #6d6a5e;border-radius:0;background:linear-gradient(90deg,rgba(24,25,23,.92),rgba(24,25,23,.55));
+  border:0;border-left:.3em solid var(--linea);border-radius:0;background:linear-gradient(90deg,rgba(24,25,23,.92),rgba(24,25,23,.55));
   clip-path:polygon(0 0,100% 0,100% calc(100% - .7em),calc(100% - .7em) 100%,0 100%);transition:transform .16s,border-color .16s,background .16s}
-#menuInicio nav button::before{counter-increment:op;content:"0" counter(op);grid-row:1/3;font:400 1.5em/1 Impact,"Arial Narrow",sans-serif;color:#77735f;transition:color .16s}
-#menuInicio nav b{grid-column:2;font:400 1.75em/1.1 Impact,"Arial Narrow",sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--papel)}
-#menuInicio nav small{grid-column:2;font-size:1em;color:#aaa592}
+#menuInicio nav button::before{counter-increment:op;content:"0" counter(op);grid-row:1/3;font:700 condensed 1.62em/1 var(--letrero);color:var(--polvo);transition:color .16s}
+#menuInicio nav b{grid-column:2;font:700 condensed 1.89em/1.1 var(--letrero);letter-spacing:.07em;text-transform:uppercase;color:var(--papel)}
+#menuInicio nav small{grid-column:2;font-size:1em;color:var(--polvo)}
 #start #menuInicio nav button:is(:hover,:focus-visible){transform:translateX(.7em);border-left-color:var(--ocre);background:linear-gradient(90deg,rgba(58,47,24,.95),rgba(30,29,25,.6))}
 #menuInicio nav button:is(:hover,:focus-visible)::before{color:var(--ocre)}
 #start #menuInicio nav #continueBtn{border-left-color:var(--ocre)}
-#menuInicio p.sub{margin:0;font-size:.95em;letter-spacing:.04em;color:#8f8b7c}
+#menuInicio p.sub{margin:0;font-size:.95em;letter-spacing:.04em;color:var(--polvo)}
 
 /* ---- elección de vocación: lista a la izquierda, ficha a la derecha y la elegida, de cuerpo entero, al medio ---- */
 #elige{pointer-events:none;padding:3% 4.5%;grid-template:auto 1fr/19em 1fr 26em}
 #elige>*{pointer-events:auto}
-#elige header h2{font:400 2.6em/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.08em;color:var(--papel)}
-#start #eligeVolver{border:0;border-left:.3em solid #6d6a5e;border-radius:0;background:rgba(24,25,23,.85);padding:.55em 1.1em;letter-spacing:.08em;text-transform:uppercase}
+#elige header h2{font:700 condensed 2.81em/1 var(--letrero);letter-spacing:.08em;color:var(--papel)}
+#start #eligeVolver{border:0;border-left:.3em solid var(--linea);border-radius:0;background:rgba(24,25,23,.85);padding:.55em 1.1em;letter-spacing:.08em;text-transform:uppercase}
 #start #eligeVolver:hover{border-left-color:var(--ocre);background:rgba(58,47,24,.95)}
-#elige legend{font:700 1.05em/1 "Arial Narrow",Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#aaa592;padding-bottom:.9em}
-#eligeLista label,#eligeRamas label{border:0;border-left:.3em solid #55534a;border-radius:0;background:linear-gradient(90deg,rgba(24,25,23,.92),rgba(24,25,23,.5));transition:transform .16s,background .16s}
+#elige legend{font:700 condensed 1.13em/1 var(--letrero);letter-spacing:.1em;text-transform:uppercase;color:var(--polvo);padding-bottom:.9em}
+#eligeLista label,#eligeRamas label{border:0;border-left:.3em solid var(--linea);border-radius:0;background:linear-gradient(90deg,rgba(24,25,23,.92),rgba(24,25,23,.5));transition:transform .16s,background .16s}
 #eligeLista label:hover,#eligeRamas label:hover{background:linear-gradient(90deg,rgba(44,44,40,.95),rgba(30,29,25,.6))}
-#eligeLista label span{font:400 1.25em/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.07em;text-transform:uppercase}
+#eligeLista label span{font:700 condensed 1.35em/1 var(--letrero);letter-spacing:.07em;text-transform:uppercase}
 #elige label:has(input:checked){border-left-color:var(--voc);background:linear-gradient(90deg,rgba(52,56,59,.96),rgba(40,42,43,.6))}
 #eligeLista label:has(input:checked){transform:translateX(.7em)}
 #eligeLista label img{border-radius:0}
 #eligeFicha{grid-column:3;padding:1.6em 1.6em 1.2em;border-top:.25em solid var(--voc);background:rgba(14,15,14,.72)}
-#eligeFicha h3{font:400 4em/.95 Impact,"Arial Narrow",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+#eligeFicha h3{font:700 condensed 4.32em/.95 var(--letrero);letter-spacing:.03em;text-transform:uppercase}
 #eligeFicha p{font-size:1.25em}
-#start #eligeEntrar{border-radius:0;font:400 1.7em/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.12em;clip-path:polygon(0 0,100% 0,100% calc(100% - .6em),calc(100% - .6em) 100%,0 100%)}
+#start #eligeEntrar{border-radius:0;font:700 condensed 1.84em/1 var(--letrero);letter-spacing:.12em;clip-path:polygon(0 0,100% 0,100% calc(100% - .6em),calc(100% - .6em) 100%,0 100%)}
 #redDatos input{border-radius:0}
-#elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font-size:.95em;letter-spacing:.2em;text-transform:uppercase;color:#cfc8b4;text-shadow:0 0 .5em #000,0 0 .2em #000}
+#elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font-size:.95em;letter-spacing:.08em;text-transform:uppercase;color:var(--polvo);text-shadow:0 0 .5em #000,0 0 .2em #000}
 @media (prefers-reduced-motion:reduce){#start::after,#menuInicio>*{animation:none}#start::after{opacity:0}}

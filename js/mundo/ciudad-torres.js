@@ -34,10 +34,10 @@ function topq(x,y,z,w,d,key){const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;quad(key,
 function botq(x,y,z,w,d,key){const x0=x-w/2,x1=x+w/2,z0=z-d/2,z1=z+d/2;quad(key,[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1],0,-1,0,1,1);}
 const INTR=[],USE=[],ANX=[];let useCur=null;
 const hintEl=document.createElement("div");
-hintEl.style.cssText="position:fixed;left:50%;bottom:24%;transform:translateX(-50%);padding:7px 16px;background:rgba(8,5,22,.78);border:1px solid #20ffd0;color:#20ffd0;font:700 15px monospace;letter-spacing:.18em;display:none;z-index:5;pointer-events:none;text-shadow:0 0 8px #20ffd0";
+hintEl.id="pista";
 document.body.appendChild(hintEl);
 const tpFl=document.createElement("div");
-tpFl.style.cssText="position:fixed;inset:0;background:#bffcf0;opacity:0;pointer-events:none;z-index:4";
+tpFl.style.cssText="position:fixed;inset:0;background:#ece6d6;opacity:0;pointer-events:none;z-index:4";
 document.body.appendChild(tpFl);
 // lleva a un personaje (su estado "s") a otro punto y lo deja quieto
 function ponerEn(s,x,y,z,yaw){

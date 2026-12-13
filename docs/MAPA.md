@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 49 KB, 623 líneas
+## js/config.js — 49 KB, 624 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -266,9 +266,9 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 ## js/core/entrada.js — 6 KB, 102 líneas
 `GAMEKEYS:6` `doUse:59` `readInput:62`
 
-## js/juego/avisos.js — 2 KB, 56 líneas
-_imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
-`toast:7` `popup:25` `updPopups:45`
+## js/juego/avisos.js — 2 KB, 59 líneas
+_los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
+`tonoAviso:7` `toast:12` `popup:28` `updPopups:48`
 
 ## js/juego/radio.js — 2 KB, 35 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
@@ -362,9 +362,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 526 líneas
-_retrato pixelado_
-`ROL_RETRATO:24` `elegirVocacion:26` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:126` `MAPLBL:129` `bmScale:137` `bmX:138` `drawBigMap:139` `toggleBigMap:226` `enemyNear:290` `wT:300` `wS:301` `hudArma:315` `hud:331` `togglePanel:396` `syncAudioUI:412` `lockPtr:494` `startGame:495`
+## js/juego/hud.js — 21 KB, 512 líneas
+_habilidades 2 a 4: la 1 es el arma, que tiene su propio letrero_
+`ROL_RETRATO:14` `elegirVocacion:16` `MAPA:27` `MMG:30` `mmNear:31` `drawMM:53` `REFIMG:118` `MAPLBL:121` `bmScale:129` `bmX:130` `drawBigMap:131` `toggleBigMap:218` `hudVe:284` `hudAparece:285` `wT:301` `wS:302` `hudArma:315` `hud:331` `togglePanel:383` `syncAudioUI:398` `lockPtr:480` `startGame:481`
 
 ## js/juego/ciclo-aire.js — 13 KB, 224 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -423,7 +423,7 @@ _opciones: una por vocación; la Artista además elige rama_
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 
-## js/juego/inventario-vista.js — 18 KB, 328 líneas
+## js/juego/inventario-vista.js — 19 KB, 328 líneas
 _dónde caería lo que se lleva, o la casilla del cursor_
 `RAN:7` `icono:20` `caja:28` `pieza:29` `ranura:38` `dibujar:49` `marcar:71` `DATOS:87` `DATOS_CH:88` `comparar:89` `fichar:107` `ayuda:124` `avisar:131` `usar:132` `dejar:138` `ordenar:145` `tomar:146` `suelta:147` `girar:148` `poner:156` `arrastrar:180` `fabricar:227` `cursorEn:230` `mover:236` `aceptar:261` `FLECHAS:273` `mando:290`
 

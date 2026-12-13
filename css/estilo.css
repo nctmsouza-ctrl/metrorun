@@ -1,0 +1,20 @@
+/* Base común de toda la interfaz (se carga primero). Dos materiales:
+   - placa: señalética de metro gastada, para lo que se LEE (HUD, avisos, menús, mapa)
+   - lona y cinta: equipo de campo, para lo que se TOCA (mochila, alijo, quién habla por radio)
+   Los colores tienen un solo significado: ocre = elegido o se puede hacer, óxido = peligro, musgo = mejora. Sin colores sueltos en los demás .css. */
+:root{
+  --tunel:#141615;--acero:#232725;--linea:#5a5c53;--polvo:#b3af9f;--papel:#ece6d6;--ocre:#d6a83c;--oxido:#e07a62;--musgo:#9dbb74;--agua:#8fb0b0;
+  --placa:rgb(20 22 21/.84);--riel:rgb(0 0 0/.5);--velo:rgb(10 11 10/.8);
+  --letrero:Bahnschrift,"Arial Narrow",Arial,sans-serif;--lectura:Bahnschrift,Arial,sans-serif;
+  --corte:polygon(0 0,100% 0,100% calc(100% - .7em),calc(100% - .7em) 100%,0 100%);
+  --tela:repeating-linear-gradient(0deg,rgb(255 255 255/.028) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgb(0 0 0/.16) 0 1px,transparent 1px 3px),radial-gradient(120% 130% at 30% 0,#3a3b30,#25271f 75%);
+  --tira:linear-gradient(90deg,rgb(0 0 0/.16),transparent 6% 94%,rgb(0 0 0/.16)),repeating-linear-gradient(90deg,rgb(0 0 0/.05) 0 1px,transparent 1px 5px)}
+/* lona con pespunte */
+.lona{background:var(--tela);border:1px solid #14150f;outline:.14em dashed rgb(236 230 214/.26);outline-offset:-.75em;box-shadow:0 1.2em 3em #000a}
+/* cinta adhesiva rotulada a mano: bordes cortados a tirones */
+.cinta{display:inline-block;padding:.16em .9em .12em;background:var(--tira),#cfc5a8;color:#1c1d19;font-family:var(--letrero);font-stretch:condensed;font-weight:700;text-shadow:none;transform:rotate(-.7deg);
+  clip-path:polygon(0 0,100% 0,99% 18%,100% 34%,98.8% 52%,100% 70%,99.2% 86%,100% 100%,0 100%,1% 84%,0 66%,1.2% 48%,0 30%,.9% 14%)}
+/* botón de acero, igual en todas las ventanas */
+:is(#panel,#invita,#redCaida,#probador,#backpack,#alijo) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
+:is(#panel,#invita,#redCaida,#probador,#backpack,#alijo) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
+:is(#panel,#invita,#redCaida,#probador,#backpack,#alijo) :focus-visible{outline:2px solid var(--ocre);outline-offset:1px}
