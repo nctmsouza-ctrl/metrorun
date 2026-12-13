@@ -65,7 +65,7 @@ function _trajeSobra(g,B){
    Las piezas enteras a un lado (y no atrás, donde se abrochan las capas) pasan al hombro; las que cruzan el pecho se reparten con él hacia afuera.
    Las cadenas que cuelgan (capas, cintas…) y lo que va en la mochila no se tocan. Lo del cinto se queda en la cadera: pasado al muslo se despegaba al correr. */
 const TRAJE_REPARTE={torso:["chest","spine","neck"],hombro:[0.17,0.25,1.1,0.13],
-  faldon:{tela:"abrigo",max:0.8,z:[0.06,-0.04],y:[0.84,0.66]}}; // el ruedo de un abrigo, por delante y a los lados, va casi entero con el muslo: si no, la pierna lo atravesaba al caminar
+  faldon:{tela:"abrigo",max:1,z:[0.05,-0.05],y:[0.87,0.77]}}; // el paño delantero de un abrigo, desde justo bajo el cinto, va con el muslo: si no, la pierna lo atravesaba al caminar
 function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértice i al hueso T
   let k0=-1;for(let k=0;k<4;k++){W[i*4+k]*=1-f;if(I[i*4+k]===T)k0=k;}
   if(k0<0){k0=0;for(let k=1;k<4;k++)if(W[i*4+k]<W[i*4+k0])k0=k;I[i*4+k0]=T;W[i*4+k0]=0;}

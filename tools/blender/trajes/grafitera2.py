@@ -16,6 +16,7 @@ T_ = "#46aebb"; AMA = "#d9b23a"; CREMA = "#e6e3de"
 ABRIGO = {1: "#2b2d33", 2: "#2b2d33", 3: "#2b2d33", 4: "#d8d3c5"}
 FORRO = {1: "#8a2a6c", 2: "#8a2a6c", 3: "#8a2a6c", 4: "#2c8793"}
 Z0, CY = 0.893, -0.012
+RUEDO_RODILLA = 0.565   # altura mínima del ruedo por delante en los niveles con rodilleras
 
 
 def _h(i, j, k):
@@ -71,7 +72,10 @@ class Faldon:
         k = max(0.0, min(len(s.ZS) - 1.001, (0.90 - z) / 0.03)); i = int(k); t = k - i; return s._i(s.tb[i], th) * (1 - t) + s._i(s.tb[i + 1], th) * t
 
     def _i(s, L_, th): x = (th % PI2) / PI2 * s.NT; i = int(x) % s.NT; t = x - int(x); return L_[i] * (1 - t) + L_[(i + 1) % s.NT] * t
-    def z1(s, th): b = (1 - math.cos(th)) / 2; return 0.525 - 0.215 * b ** 2.2 if s.el else 0.535 - 0.085 * b
+    def z1(s, th):
+        b = (1 - math.cos(th)) / 2; z = 0.525 - 0.215 * b ** 2.2 if s.el else 0.535 - 0.085 * b
+        if s.n < 2: return z
+        return z + (max(z, RUEDO_RODILLA) - z) * (1 - ss(0.2, 0.45, b))   # por delante el ruedo queda sobre las rodilleras (tope 0,527): si no, se cruzaban con él
     def borde(s, v): return rad(9 + 9 * v)
 
     def pt(s, u, v, lado_):
