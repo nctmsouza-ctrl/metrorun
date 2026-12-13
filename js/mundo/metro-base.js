@@ -242,11 +242,19 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     g.add(new THREE.Mesh(new THREE.BoxGeometry(s*.28,s,.05),mat));
     group.add(g);
   }
-  function crateStack(x,fy,z,col1=0x6f523a,col2=0x445a64){
-    box(x,fy,z,.78,.56,.62,"wood",col1,{rough:.85});
-    box(x+.62,fy,z+.18,.52,.44,.52,"metal",col2,{metal:.45,rough:.6});
-    box(x+.12,fy+.56,z+.04,.46,.38,.44,"wood",0x886446,{rough:.84,rot:[0,.28,0]});
-  }
+  // pieza de Blender (modelos/prop_<id>.glb, tools/blender/base.py, base2.py y torre.py): frente hacia +z con giro 0; col = [ancho, alto, fondo] de lo que choca, ya girado
+  const geos={};
+  const pieza=(id,x,y,z,giro=0,esc=1,col)=>{
+    if(typeof hasModel!=="function"||!hasModel("prop_"+id))return null;
+    const g=geos[id]||(geos[id]=glbGeometry("prop_"+id)),m=new THREE.Mesh(g,matPiel(g,false,1.5));
+    m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(m);
+    if(!g.boundingBox)g.computeBoundingBox();
+    const b=g.boundingBox,c=Math.abs(Math.cos(giro)),n=Math.abs(Math.sin(giro)),w=(b.max.x-b.min.x)*esc,d=(b.max.z-b.min.z)*esc;
+    if(capas&&y-levels.base<.5)capas.pon("sombra",x,levels.base+.312,z,Math.min(6,(w*c+d*n)*1.15+.2),Math.min(6,(w*n+d*c)*1.15+.2));
+    if(col&&addCollider)addCollider(x,y,z,col[0],col[1],col[2]);
+    return m;
+  };
+  function crateStack(x,fy,z){pieza("cajon",x+.2,fy,z,.1,.8);pieza("cajon",x+.28,fy+.48,z+.03,-.22,.62);}
   function beacon(x,fy,z,col=0xff9622,withLight=true){
     cyl(x,fy,z,.24,.08,"metal",C.darkmetal,10,{metal:.7});
     cyl(x,fy+.08,z,.045,1.05,"metal",0x4a565e,8,{metal:.65});
@@ -264,45 +272,13 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     stripe.position.y=.62;g.add(stripe);
     group.add(g);
   }
-  function pillow(x,y,z,sx=1){sphere(x,y,z,.3,"wood",0xe2ddd3,{scale:[sx,.35,.7]});}
-  function bunk(x,z,accent,fy=levels.base+.28){
-    for(const dx of[-1.5,1.5]){
-      cyl(x+dx,fy,z,.055,1.35,"metal",C.darkmetal,10);
-      bar([x+dx,fy+1.3,z-.85],[x+dx,fy+1.3,z+.85],.045,"metal",C.darkmetal);
-    }
-    box(x,fy+.16,z,3.35,.14,1.65,"metal",C.darkmetal,{metal:.55});
-    box(x,fy+.30,z,3.1,.34,1.28,"fabric",0xc8c0b3,{rough:.95});
-    box(x,fy+.64,z+.05,3.0,.09,1.2,"fabric",accent,{rough:.94});
-    pillow(x-1,fy+.80,z+.35);
-    pillow(x+1,fy+.80,z+.35);
-    box(x,fy+.52,z-.78,3.05,.65,.08,"wood",C.wood);
-  }
-  function locker(x,z,c=0x3c5962,fy=levels.base+.28){
-    box(x,fy,z,.75,1.9,.55,"metal",c,{metal:.45});
-    box(x-.18,fy+.7,z-.3,.04,.1,.02,"metal",C.metal,{metal:.8});
-    box(x+.18,fy+.7,z-.3,.04,.1,.02,"metal",C.metal,{metal:.8});
-    for(let dy=.45;dy<1.6;dy+=.27)box(x,fy+dy,z-.3,.36,.025,.025,"metal",0x17232b,{metal:.6});
-  }
-  function table(x,z,fy=levels.base+.28){
-    cyl(x,fy+.74,z,.58,.07,"wood",0x8b6548,16,{rough:.72});
-    for(const a of[0,1.57,3.14,4.71])cyl(x+Math.cos(a)*.38,fy,z+Math.sin(a)*.38,.045,.74,"metal",C.darkmetal,8);
-    cyl(x,fy,z,.06,.74,"metal",C.darkmetal,8);
-  }
-  function chair(x,z,fy=levels.base+.28){
-    box(x,fy+.44,z,.54,.07,.54,"fabric",0x394f57,{rough:.9});
-    for(const a of[0,1.57,3.14,4.71])cyl(x+Math.cos(a)*.2,fy,z+Math.sin(a)*.2,.03,.44,"metal",C.darkmetal,8);
-    box(x,fy+.51,z+.22,.54,.48,.07,"fabric",0x394f57,{rough:.9});
-  }
-  function waterJugs(x,fy,z){
-    for(const [dx,dz] of [[0,0],[.46,.12],[.22,.44]]){
-      cyl(x+dx,fy,z+dz,.16,.44,"glass",0x7ad6e8,10,{rough:.15,metal:.05,op:.78});
-      cyl(x+dx,fy+.44,z+dz,.06,.08,"metal",0x246a92,8);
-    }
-  }
+  const table=(x,z,fy=levels.base+.28)=>pieza("carrete",x,fy,z,x);
+  const chair=(x,z,fy=levels.base+.28)=>pieza("silla",x,fy,z,Math.PI);
+  const waterJugs=(x,fy,z)=>pieza("bidones",x,fy,z);
   function baseBuild(){
     capas=METRO_ACABADO.capas(THREE,group);
     const ctx={THREE,group,origin,levels,C,box,cyl,cone,sphere,bar,wall,light,cable,festoon,clothesline,
-      crateStack,waterJugs,greenCross,beacon,anims,material,addCollider,table,chair,locker,bunk,capas};
+      crateStack,waterJugs,greenCross,beacon,anims,material,addCollider,chair,pieza,capas};
     REFUGIO.buildUnderground(ctx);
     METRO_ESTACIONES.armar(ctx);
     capas.cerrar();capas=null;

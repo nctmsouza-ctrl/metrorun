@@ -41,7 +41,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 
 - **Nombres** (minúsculas, sin espacios ni tildes): `p_<vocación>`, `m_<vocación>`, `a_<arma>`, `prop_<nombre>` en `modelos/`; imágenes en `img/<tipo>/`.
 - **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m.
-- **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 36,9: casi lleno, un modelo nuevo pide adelgazar otro) y el juego entero máximo 45 MB.
+- **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 39,4: casi lleno, un modelo nuevo pide adelgazar otro) y el juego entero máximo 45 MB.
 - **Fluidez:** meta 60 fps a 2560×1440 (RTX 4060), juzgada por Matías jugando. Como freno en el código: hasta 400 llamadas de dibujo y 500.000 triángulos por pasada.
 
 ## 4. Terminado significa

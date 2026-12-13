@@ -5,9 +5,8 @@ const REFUGIO = (function () {
   function buildUnderground(ctx) {
     const {
       THREE, group, origin, levels, C,
-      box, cyl, cone, sphere, bar, wall, light, cable, festoon, clothesline,
-      crateStack, waterJugs, greenCross, beacon, anims, material,
-      addCollider, table, chair, locker, bunk
+      box, sphere, bar, wall, light, cable, festoon, clothesline,
+      crateStack, waterJugs, greenCross, anims, addCollider, chair, pieza
     } = ctx;
 
     const X = origin.x, Z = origin.z, F = levels.base, fy = F + 0.28, H = 5.4;
@@ -17,19 +16,6 @@ const REFUGIO = (function () {
       return m;
     };
     const stencilPlate = (text, x, y, z, w, h, ry, fg, bg) => METRO_ACABADO.placa(THREE, group, text, x, y, z, w, h, ry, fg, bg);
-    const sandbagRow = (x0, z0, x1, z1, rows) => {
-      const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 0.72));
-      const yaw = Math.atan2(x1 - x0, z1 - z0);
-      for (let r = 0; r < (rows || 2); r++) {
-        for (let i = 0; i < n; i++) {
-          const t = (i + (r % 2) * 0.35 + 0.3) / (n + 0.3);
-          const px = x0 + (x1 - x0) * t, pz = z0 + (z1 - z0) * t;
-          box(px, fy + r * 0.22, pz, 0.34, 0.22, 0.64, "fabric", r % 2 ? 0x86785c : 0x76684f, {
-            rot: [0, yaw, 0], rough: 0.96
-          });
-        }
-      }
-    };
     const bulkheadLamp = (x, y, z, col, dist, inten) => {
       box(x, y - 0.08, z, 0.28, 0.14, 0.28, "metal", 0x2b3137, { metal: 0.65 });
       sphere(x, y - 0.14, z, 0.1, "metal", col || 0xffc672, { em: 1.15, rough: 0.25 });
@@ -126,12 +112,12 @@ const REFUGIO = (function () {
       for (const sz of [Z + 2.95, Z + 3.25, Z + 6.75, Z + 7.05]) {
         box(X + 13.5, fy + 0.25, sz, 0.04, 2.68, 0.24, "fabric", 0xa8b4a4, { op: 0.32, rough: 0.45 });
       }
-      // Estante de mascarillas, botas, filtros y descontaminación en el muro sur/este
-      colBox(X + 22.8, fy, Z + 10.2, 0.9, 2.1, 3.2, "metal", 0x3f474e, { metal: 0.55 });
-      crateStack(X + 21.6, fy, Z + 12.2, 0x6b5038, 0x445258);
-      crateStack(X + 15.6, fy, Z + 12.0, 0x5c4430, 0x4c584e);
+      // Estante de repuestos y filtros en el muro este, cajones de pertrechos, agua y un parapeto de sacos junto a la puerta
+      pieza("estante", X + 23.25, fy, Z + 10.2, -Math.PI / 2, 1, [0.6, 2.25, 2.4]);
+      crateStack(X + 21.4, fy, Z + 12.6);
+      crateStack(X + 15.6, fy, Z + 12.6);
       waterJugs(X + 18.6, fy, Z + 12.6);
-      sandbagRow(X + 14.4, Z + 1.4, X + 14.4, Z - 0.8, 2);
+      pieza("sacos", X + 14.4, fy, Z + 1.2, Math.PI / 2, 1, [0.5, 0.66, 2.0]);
       bulkheadLamp(X + 20.6, F + H - 0.65, Z + 5.0, 0xd8743c, 12, 0.85);
       bulkheadLamp(X + 16.5, F + H - 0.45, Z + 5.0, 0xf0be78, 12, 0.85);
       stencilPlate("ESCOTILLA · SALIDA", X + 23.62, fy + 2.55, Z + 5.0, 3.0, 0.78, -Math.PI / 2, "#e0c894", "#22262a");
@@ -143,38 +129,22 @@ const REFUGIO = (function () {
       box(X + 1.5, fy + 0.02, Z + 2.2, 7.2, 0.07, 6.2, "wood", 0x5c4632, { rough: 0.92 });
       box(X + 1.5, fy + 0.095, Z + 3.4, 3.8, 0.025, 2.4, "fabric", 0x6b3f36, { rough: 0.98 });
 
-      // ESTUFA DE TAMBOR METÁLICO CON CHIMENEA REAL HASTA EL TECHO (nada de fogata abierta sin salida)
-      const sx = X + 1.5, sz = Z + 2.0;
-      colBox(sx, fy + 0.08, sz, 1.05, 0.24, 1.05, "concrete", 0x4c4844, { rough: 0.95 }); // base refractaria
-      cyl(sx, fy + 0.32, sz, 0.44, 0.96, "metal", 0x2a2e32, 14, { metal: 0.65, rough: 0.62 });
-      cyl(sx, fy + 1.26, sz, 0.48, 0.06, "metal", 0x3b4046, 14, { metal: 0.72 });
-      // Tetera de metal sobre la estufa
-      cyl(sx + 0.14, fy + 1.32, sz - 0.08, 0.13, 0.18, "metal", 0x7c868e, 10, { metal: 0.78, rough: 0.38 });
-      // Boca del hogar con brasas vivas animadas (contenidas dentro de la estufa)
-      box(sx, fy + 0.56, sz + 0.42, 0.38, 0.32, 0.08, "metal", 0x16181a, { metal: 0.7 });
-      const ember = sphere(sx, fy + 0.72, sz + 0.38, 0.15, "metal", 0xff7b28, { em: 1.5, rough: 0.3 });
-      const stoveLight = light(sx, fy + 1.05, sz + 0.6, 0xff943c, 1.55, 16);
-      anims.fires.push({ mesh: ember, pl: stoveLight, baseY: fy + 0.72, baseI: stoveLight.intensity });
-      // Tubo metálico vertical de chimenea saliendo del tambor hasta el ducto del techo
-      cyl(sx, fy + 1.32, sz - 0.18, 0.11, H - 1.55, "metal", 0x24282c, 10, { metal: 0.72, rough: 0.58 });
-      cyl(sx, F + H - 0.55, sz - 0.18, 0.18, 0.36, "metal", 0x3b4248, 10, { metal: 0.65 });
-      // Leñero con troncos partidos junto a la estufa
-      for (let i = 0; i < 6; i++) {
-        cyl(sx - 0.95 + (i % 3) * 0.18, fy + 0.16 + Math.floor(i / 3) * 0.16, sz - 0.25, 0.075, 0.68, "wood", 0x5c3e26, 8, { rot: [Math.PI / 2, 0.08, 0] });
-      }
+      // Estufa de tambor con su chimenea hasta el cielo, tetera y leñero (pieza de Blender); la brasa viva la anima el juego
+      const sx = X + 1.5, sz = Z + 2.0, ty = fy + 0.09; // ty: sobre la tarima
+      pieza("estufa", sx, ty, sz, 0, 1, [1.05, 1.3, 1.05]);
+      if (addCollider) addCollider(sx - 0.95, ty, sz, 0.7, 0.6, 0.7);
+      const ember = sphere(sx, ty + 0.72, sz + 0.33, 0.085, "metal", 0xff7b28, { em: 1.5, rough: 0.3 });
+      const stoveLight = light(sx, fy + 1.05, sz + 0.75, 0xff943c, 1.55, 16);
+      anims.fires.push({ mesh: ember, pl: stoveLight, baseY: ty + 0.72, baseI: stoveLight.intensity });
 
-      // Asientos recuperados (sillón gastado, banca de madera, mesa de carrete)
-      colBox(sx, fy + 0.09, sz + 3.2, 2.35, 0.42, 0.85, "fabric", 0x4d5a58, { rough: 0.95 });
-      box(sx, fy + 0.51, sz + 3.52, 2.35, 0.52, 0.22, "fabric", 0x455250, { rough: 0.95 });
-      for (const dx of [-1.06, 1.06]) box(sx + dx, fy + 0.36, sz + 3.2, 0.22, 0.34, 0.85, "fabric", 0x455250, { rough: 0.95 });
-      box(sx - 2.7, fy + 0.09, sz + 0.4, 0.55, 0.44, 2.2, "wood", 0x6b4c35);
-      cyl(sx, fy + 0.09, sz + 1.65, 0.52, 0.46, "wood", 0x6d513a, 12); // carrete como mesa baja
-      cyl(sx + 0.18, fy + 0.55, sz + 1.6, 0.06, 0.14, "metal", 0xb84c3c, 8);
-      cyl(sx - 0.16, fy + 0.55, sz + 1.72, 0.06, 0.14, "metal", 0x4c7c88, 8);
+      // Sala: sofá recuperado de cara a la estufa, banca y carrete de cable como mesa baja
+      pieza("sillon", sx, ty, sz + 3.2, Math.PI, 1, [2.35, 0.9, 0.9]);
+      pieza("banca", sx - 2.7, ty, sz + 0.4, Math.PI / 2, 1, [0.45, 0.46, 2.0]);
+      pieza("carrete", sx, ty, sz + 1.65, 0.4, 1, [0.9, 0.46, 0.9]);
 
-      // MESA TÁCTICA DE PLANIFICACIÓN CON MAPA DE MAIPÚ Y TEMPLO VOTIVO (X+5.4, Z-0.8)
-      const tx = X + 5.2, tz = Z - 0.8;
-      colBox(tx, fy, tz, 2.6, 0.82, 1.35, "wood", 0x543c2a, { rough: 0.88 });
+      // Mesa de planificación (una puerta vieja sobre caballetes) con el mapa de Maipú, la radio de onda corta y su lámpara
+      const tx = X + 6.5, tz = Z - 0.8;
+      pieza("tactica", tx, fy, tz, 0, 1, [2.6, 0.85, 1.35]);
       // Mapa dibujado en canvas sobre la mesa
       const mcv = document.createElement("canvas"); mcv.width = 256; mcv.height = 160;
       const mg = mcv.getContext("2d");
@@ -196,13 +166,7 @@ const REFUGIO = (function () {
       mapMesh.rotation.x = -Math.PI / 2;
       mapMesh.position.set(tx - 0.25, fy + 0.83, tz);
       group.add(mapMesh);
-      // Radio de onda corta + lámpara articulada sobre la mesa táctica
-      box(tx + 0.82, fy + 0.82, tz - 0.25, 0.56, 0.34, 0.36, "metal", 0x2e353a, { metal: 0.55 });
-      box(tx + 0.82, fy + 0.98, tz - 0.06, 0.26, 0.1, 0.02, "metal", 0xe8a846, { em: 0.9 });
-      bar([tx + 1.05, fy + 1.15, tz - 0.35], [tx + 1.12, fy + 1.95, tz - 0.35], 0.012, "metal", 0x9aa2a8);
-      bar([tx - 1.05, fy + 0.82, tz - 0.4], [tx - 0.72, fy + 1.48, tz - 0.12], 0.022, "metal", 0x3b4046);
-      cone(tx - 0.68, fy + 1.38, tz - 0.1, 0.16, 0.18, "metal", 0x3e4844, 10, { metal: 0.5 });
-      light(tx - 0.4, fy + 1.42, tz, 0xffcc7c, 0.95, 10);
+      light(tx - 0.62, fy + 1.2, tz - 0.08, 0xffcc7c, 0.95, 10);
       chair(tx - 0.5, tz + 1.05, fy);
       chair(tx + 0.5, tz + 1.05, fy);
 
@@ -255,44 +219,26 @@ const REFUGIO = (function () {
       box(X, fy + 0.02, Z - 13.95, 4.2, 0.06, 0.95, "tile", 0x76828a, { rough: 0.6 });
       light(X, fy + 2.25, Z - 13.5, 0x8bc2da, 1.15, 11); // luz fría tenue del Metro filtrándose por la brecha
 
-      // Montículos de tierra/escombros y sacos llenos a los costados (centro X-2..X+2 despejado hasta Z-11.5)
-      for (const [mx, mz, mr, mh] of [
-        [-4.2, -11.4, 1.45, 1.1], [-4.6, -9.2, 1.15, 0.8], [4.3, -11.2, 1.5, 1.15], [4.7, -8.8, 1.1, 0.75]
-      ]) {
-        cone(X + mx, fy, Z + mz, mr, mh, "dirt", 0x644f3b, 9, { rough: 0.98 });
-        box(X + mx * 0.85, fy + 0.18, Z + mz + 0.5, 0.58, 0.36, 0.48, "concrete", 0x5c6268, { rot: [0.2, 0.5, -0.2] });
-      }
-      sandbagRow(X - 5.4, Z - 6.2, X - 5.4, Z - 12.2, 3);
-      sandbagRow(X + 5.4, Z - 6.2, X + 5.4, Z - 12.2, 3);
+      // Montones de tierra y escombro a los costados, contenidos con sacos (centro X-2..X+2 despejado hasta Z-11.5)
+      const ey = fy + 0.1; // sobre la tierra excavada
+      for (const [mx, mz, mr, g] of [[-4.2, -11.4, 1.45, 0.3], [-4.6, -9.2, 1.15, 2.2], [4.3, -11.2, 1.5, 4.0], [4.6, -9.3, 1.0, 5.3]])
+        pieza("monticulo", X + mx, ey, Z + mz, g, mr / 1.5, [mr * 1.3, mr * 0.45, mr * 1.3]);
+      for (const sx of [-5.85, 5.85]) for (let i = 0; i < 3; i++)
+        pieza("sacos", X + sx, ey, Z - 7.0 - i * 2.05, sx < 0 ? Math.PI / 2 : -Math.PI / 2, 1, [0.5, 0.66, 2.0]);
 
-      // Carretilla sobre tablones + palas y picotas
-      for (const dx of [-2.9, -2.3]) box(X + dx, fy + 0.06, Z - 8.4, 0.24, 0.05, 4.2, "wood", 0x6e5136);
-      const wx = X - 2.6, wz = Z - 8.6;
-      box(wx, fy + 0.34, wz, 0.78, 0.36, 1.05, "metal", 0x3a5262, { metal: 0.55 });
-      cone(wx, fy + 0.62, wz, 0.34, 0.24, "dirt", 0x624d3a, 8);
-      cyl(wx, fy + 0.22, wz - 0.62, 0.22, 0.12, "metal", 0x1c2024, 10, { rot: [0, 0, Math.PI / 2] });
-      for (const hx of [-0.3, 0.3]) bar([wx + hx, fy + 0.42, wz + 0.4], [wx + hx, fy + 0.58, wz + 1.15], 0.03, "wood", 0x7a5c3c);
-      // Picota y pala apoyadas en puntal poniente
-      bar([X - 3.3, fy, Z - 5.9], [X - 3.05, fy + 1.45, Z - 5.5], 0.025, "wood", 0x7c5a38);
-      box(X - 3.05, fy + 1.38, Z - 5.5, 0.58, 0.08, 0.08, "metal", 0x3b4248, { metal: 0.72 });
+      // Carretilla cargada; picota, pala y casco en la entrada, contra el primer puntal
+      pieza("carretilla", X - 2.6, ey, Z - 8.6, 0.25, 1, [0.8, 0.7, 1.6]);
+      pieza("herramientas", X - 3.1, fy, Z - 5.0);
 
-      // Compresor amarillo + manguera neumática + martillo demoledor
-      colBox(X + 4.2, fy, Z - 7.8, 1.15, 0.85, 0.72, "metal", 0xd49c24, { metal: 0.45, rough: 0.52 });
-      cyl(X + 4.2, fy + 0.22, Z - 7.8, 0.24, 0.98, "metal", 0xc28a1e, 10, { rot: [0, 0, Math.PI / 2], metal: 0.55 });
-      cable([X + 3.6, fy + 0.4, Z - 8.0], [X + 2.3, fy + 0.22, Z - 11.2], 0.22, 0.03, 0x1c2024);
-      bar([X + 2.3, fy + 0.15, Z - 11.2], [X + 2.1, fy + 1.05, Z - 11.0], 0.055, "metal", 0x424a52, { metal: 0.72 });
-      box(X + 2.1, fy + 0.98, Z - 11.0, 0.44, 0.07, 0.07, "metal", 0x262c32, { metal: 0.7 });
+      // Compresor de obra, su manguera y el martillo demoledor clavado en el frente
+      pieza("compresor", X + 4.5, ey, Z - 7.5, Math.PI, 1, [1.3, 0.9, 0.72]);
+      pieza("demoledor", X + 2.3, ey, Z - 11.2, Math.PI);
+      cable([X + 3.9, ey + 0.5, Z - 7.6], [X + 1.9, ey + 0.03, Z - 10.6], 0.12, 0.016, 0x1c2024);
 
       // Dos focos halógenos de obra en trípode iluminando el frente de excavación
       for (const fx of [X - 3.4, X + 3.4]) {
         const fz = Z - 6.6;
-        for (let a = 0; a < 3; a++) {
-          const ang = a * 2.094;
-          bar([fx, fy + 1.25, fz], [fx + Math.cos(ang) * 0.52, fy, fz + Math.sin(ang) * 0.52], 0.022, "metal", 0x2a3036);
-        }
-        cyl(fx, fy + 1.2, fz, 0.025, 0.75, "metal", 0xc89a24, 8);
-        box(fx, fy + 1.92, fz, 0.44, 0.32, 0.22, "metal", 0xd8a224, { metal: 0.42 });
-        box(fx, fy + 1.94, fz - 0.12, 0.36, 0.24, 0.04, "metal", 0xfff0c8, { em: 1.5, rough: 0.2 });
+        pieza("foco", fx, ey, fz, Math.PI);
         light(fx, fy + 2.05, fz - 1.2, 0xffe8ba, 1.45, 16);
       }
       // Cable amarillo de alimentación llegando desde el tablero del Taller hasta los focos
@@ -320,42 +266,22 @@ const REFUGIO = (function () {
     {
       // Banco de trabajo de crafteo (X+12, Z-6.2 — sincronizado con interactuable en escenas.js)
       const wx = X + 12.0, wz = Z - 6.2;
-      colBox(wx, fy, wz, 2.8, 0.92, 1.05, "wood", 0x62442e, { rough: 0.88 });
-      box(wx - 0.9, fy + 0.92, wz - 0.25, 0.34, 0.26, 0.28, "metal", 0x3b4852, { metal: 0.72 }); // prensa tornillo
-      box(wx + 0.7, fy + 0.92, wz + 0.1, 0.52, 0.22, 0.32, "metal", 0x8c3028, { metal: 0.55 }); // caja herramientas
-      // Panel perforado de herramientas sobre el banco
-      box(wx, fy + 1.45, wz - 0.58, 2.6, 1.15, 0.08, "wood", 0x463526, { rough: 0.92 });
-      for (let i = -0.9; i <= 0.9; i += 0.36) {
-        box(wx + i, fy + 1.72, wz - 0.52, 0.08, 0.48, 0.04, "metal", 0x8c969e, { metal: 0.78 });
-      }
-      // Estanterías metálicas de chatarra y repuestos en el muro norte del taller
-      for (const sx of [X + 11.4, X + 14.8]) {
-        colBox(sx, fy, Z - 12.8, 2.4, 2.25, 0.85, "metal", 0x3e464e, { metal: 0.58 });
-        for (let sh = 0.55; sh <= 1.85; sh += 0.65) {
-          box(sx, fy + sh, Z - 12.8, 2.28, 0.06, 0.78, "wood", 0x604a36);
-          box(sx - 0.6, fy + sh + 0.06, Z - 12.8, 0.52, 0.36, 0.48, "metal", 0x5c6658);
-          box(sx + 0.55, fy + sh + 0.06, Z - 12.8, 0.46, 0.32, 0.44, "metal", 0x7c4832);
-        }
-      }
+      pieza("banco", wx, fy, wz, 0, 1, [2.8, 0.95, 1.05]);
+      // Estanterías de repuestos en el muro norte (la segunda va girada: no son gemelas)
+      pieza("estante", X + 11.4, fy, Z - 13.35, 0, 1, [2.4, 2.25, 0.6]);
+      pieza("estante", X + 14.8, fy, Z - 13.35, Math.PI, 1, [2.4, 2.25, 0.6]);
 
-      // GENERADOR DIÉSEL ENJAULADO CON DUCTO DE ESCAPE AL TECHO (X+19.6, Z-9.8)
+      // Generador diésel enjaulado sobre su radier, con el escape hasta el cielo (X+19.6, Z-9.8)
       const gx = X + 19.6, gz = Z - 9.8;
       colBox(gx, fy, gz, 3.2, 0.24, 2.1, "concrete", 0x3d4248, { rough: 0.94 });
-      box(gx, fy + 0.24, gz, 2.55, 1.38, 1.32, "metal", 0x455442, { metal: 0.55, rough: 0.58 });
-      box(gx - 0.85, fy + 0.85, gz + 0.68, 0.62, 0.56, 0.08, "metal", 0x22282c, { metal: 0.65 });
-      sphere(gx - 0.72, fy + 1.2, gz + 0.74, 0.045, "metal", 0x48e078, { em: 1.2 });
-      // Jaula de protección + tubo de escape subiendo hacia la chimenea de superficie
-      for (const dx of [-1.55, 1.55]) for (const dz of [-1.02, 1.02]) {
-        bar([gx + dx, fy + 0.2, gz + dz], [gx + dx, fy + 2.15, gz + dz], 0.03, "metal", 0x6a7278);
-      }
-      cyl(gx + 0.85, fy + 1.62, gz - 0.2, 0.14, H - 1.85, "metal", 0x5c646a, 10, { metal: 0.72 });
-      // Bidones de combustible diésel
-      for (let i = 0; i < 3; i++) box(X + 22.6, fy, Z - 11.8 + i * 0.72, 0.42, 0.62, 0.32, "metal", 0x8c2c24, { metal: 0.45 });
+      pieza("generador", gx, fy + 0.24, gz);
+      if (addCollider) addCollider(gx, fy, gz, 2.7, 1.5, 1.4);
+      pieza("combustible", X + 22.9, fy, Z - 11.3, -Math.PI / 2, 1, [0.5, 0.55, 1.45]);
 
-      // Banco de baterías automotrices y tablero eléctrico principal en el muro este
-      colBox(X + 22.8, fy, Z - 6.2, 0.85, 0.95, 2.8, "wood", 0x4e3c2c);
-      box(X + 23.58, fy + 1.65, Z - 6.2, 0.22, 1.35, 1.45, "metal", 0x4a545c, { metal: 0.62 });
-      cable([X + 22.8, fy + 2.6, Z - 6.2], [X + 12.0, fy + 3.2, Z - 6.2], 0.35, 0.03, 0x1b2024);
+      // Mesón de pallets para el banco de baterías, bajo la palanca del muro este
+      for (const dz of [-0.62, 0.62]) pieza("pallets", X + 22.95, fy, Z - 6.2 + dz, Math.PI / 2 + dz * 0.05);
+      if (addCollider) addCollider(X + 22.95, fy, Z - 6.2, 0.85, 0.85, 2.5);
+      cable([X + 23.4, fy + 2.3, Z - 5.3], [X + 13.2, fy + 2.1, Z - 6.62], 0.35, 0.03, 0x1b2024);
 
       bulkheadLamp(X + 12.2, F + H - 0.55, Z - 6.2, 0xffd28a, 15, 1.25);
       bulkheadLamp(X + 19.4, F + H - 0.55, Z - 8.2, 0xf2b86a, 14, 0.95);
@@ -370,91 +296,61 @@ const REFUGIO = (function () {
       greenCross(X - 9.0, fy + 2.5, Z + 3.85, 0.85, Math.PI / 2);
       greenCross(X - 23.62, fy + 2.65, Z + 7.5, 0.72, Math.PI / 2);
 
-      // Mesa veterinaria de acero inoxidable + lámpara quirúrgica + soporte de suero
-      const vx = X - 16.6, vz = Z + 7.6;
-      colBox(vx, fy, vz, 2.1, 0.92, 1.05, "metal", 0x9aa8a8, { metal: 0.68, rough: 0.36 });
-      box(vx, fy + 0.92, vz, 1.9, 0.06, 0.88, "fabric", 0xd8e6e2, { rough: 0.82 });
-      cyl(vx, fy + 2.65, vz, 0.42, 0.16, "metal", 0xc8d4d4, 14, { metal: 0.5 });
-      sphere(vx, fy + 2.58, vz, 0.22, "metal", 0xe6fff8, { em: 1.35, rough: 0.2 });
-      bar([vx, fy + 2.8, vz], [vx, F + H, vz], 0.04, "metal", 0x626c70);
+      // Mesa de atención con su lámpara quirúrgica, portasuero y carro de curaciones (cy: sobre la baldosa)
+      const vx = X - 16.6, vz = Z + 7.6, cy = fy + 0.055;
+      pieza("mesavet", vx, cy, vz, 0, 1, [2.1, 0.95, 1.05]);
+      pieza("lampara", vx, fy, vz, 0.7);
       light(vx, fy + 2.4, vz, 0xdcf6f0, 1.35, 14);
-      // Soporte IV + carrito de instrumental
-      cyl(vx + 1.35, fy, vz - 0.55, 0.025, 2.0, "metal", 0xa6b2b6, 8, { metal: 0.78 });
-      box(vx + 1.35, fy + 1.72, vz - 0.45, 0.12, 0.24, 0.08, "metal", 0xcce8ec, { op: 0.75 });
-      colBox(vx - 1.55, fy, vz + 0.35, 0.75, 0.82, 0.55, "metal", 0x8c9aa0, { metal: 0.62 });
+      pieza("suero", vx + 1.35, cy, vz - 0.55, 0.5);
+      pieza("carro", vx - 1.55, cy, vz + 0.35, 0.12, 1, [0.8, 0.9, 0.56]);
 
-      // Camilla de recuperación, botiquín y lavamanos con bidón
-      colBox(X - 21.2, fy, Z + 11.4, 2.25, 0.58, 1.05, "metal", 0x6c767c, { metal: 0.55 });
-      box(X - 21.2, fy + 0.58, Z + 11.4, 2.1, 0.16, 0.94, "fabric", 0x5c6e5c, { rough: 0.94 });
-      colBox(X - 22.9, fy, Z + 5.2, 0.85, 2.15, 2.6, "metal", 0xc2cecc, { metal: 0.35, rough: 0.55 });
-      waterJugs(X - 22.6, fy, Z + 8.8);
+      // Camilla de recuperación, botiquín mural y agua
+      pieza("camilla", X - 21.2, cy, Z + 11.4, 0, 1, [2.3, 0.75, 1.0]);
+      for (const dz of [-0.66, 0.66]) pieza("vitrina", X - 23.35, cy, Z + 5.2 + dz, Math.PI / 2);
+      if (addCollider) addCollider(X - 23.35, fy, Z + 5.2, 0.5, 2.15, 2.64);
+      waterJugs(X - 22.6, cy, Z + 8.8);
 
-      // Rincón acogedor del Cyber-Perro: cama acolchada + platos metálicos de comida y agua
-      const dx = X - 12.6, dz = Z + 11.8;
-      box(dx, fy + 0.02, dz, 1.45, 0.12, 1.15, "wood", 0x6b4e34);
-      box(dx, fy + 0.14, dz, 1.25, 0.18, 0.95, "fabric", 0x7c5a44, { rough: 0.96 });
-      cyl(dx - 0.95, fy + 0.02, dz + 0.2, 0.18, 0.1, "metal", 0x9aa6ac, 12, { metal: 0.75 });
-      cyl(dx - 0.95, fy + 0.02, dz - 0.25, 0.18, 0.1, "metal", 0x9aa6ac, 12, { metal: 0.75 });
-      cyl(dx - 0.95, fy + 0.09, dz - 0.25, 0.14, 0.03, "metal", 0x4ca6c8, 10); // agua
+      // Rincón del perro: su cama, los platos y el juguete mordido
+      pieza("camaperro", X - 12.6, cy, Z + 11.8, 0, 1, [1.45, 0.3, 1.15]);
       stencilPlate("CLÍNICA · ENFERMERÍA", X - 8.98, fy + 3.45, Z + 6.8, 3.2, 0.74, Math.PI / 2, "#8cffb8", "#1d2622");
     }
 
     /* ---- 6. DORMITORIOS EN NICHOS (NO) + COMEDOR, DESPENSA Y HUERTO CASERO (SUR) ---- */
     {
-      // 3 Nichos de literas de 2 pisos con divisiones de terciado, cortinas y baúles personales
-      const bunkCols = [0x4f7872, 0x8e5642, 0x627058];
+      // 3 nichos con dos camarotes cada uno contra el tabique, un baúl por camarote y la cortina a medio correr
       for (let i = 0; i < 3; i++) {
-        const bz = Z - 11.2 + i * 4.9;
-        bunk(X - 21.4, bz, bunkCols[i], fy);
-        bunk(X - 21.4, bz, bunkCols[(i + 1) % 3], fy + 1.18);
-        if (addCollider) addCollider(X - 21.4, fy, bz, 3.4, 2.3, 1.7);
-        box(X - 18.8, fy, bz + 0.2, 0.75, 0.45, 0.55, "wood", 0x5c422c); // baúl personal
-        if (i < 2) {
-          colBox(X - 20.6, fy, bz + 2.45, 5.2, 2.45, 0.16, "wood", 0x5c4632, { rough: 0.92 });
+        const bz = Z - 11.2 + i * 4.9, lz = bz - 1.85;
+        for (const lx of [X - 22.6, X - 20.6]) {
+          pieza("litera", lx, fy, lz);
+          pieza("baul", lx - 0.45, fy, lz + 0.82, 0.06 * (i - 1));
         }
-        // Cortina de tela parcialmente corrida + luz cálida baja de cabecera
+        if (addCollider) addCollider(X - 21.6, fy, lz + 0.2, 4.0, 2.3, 1.5);
+        if (i < 2) colBox(X - 20.6, fy, bz + 2.45, 5.2, 2.45, 0.16, "wood", 0x5c4632, { rough: 0.92 });
         box(X - 17.8, fy + 0.15, bz - 0.85, 0.06, 2.35, 1.05, "curtain", 0xd4c29e, { rough: 0.95 });
       }
-      // Lockers metálicos y tendedero de ropa secándose
-      for (let i = 0; i < 4; i++) {
-        locker(X - 14.5 + i * 1.15, Z - 13.0, 0x425258, fy);
-        if (addCollider) addCollider(X - 14.5 + i * 1.15, fy, Z - 13.0, 0.95, 2.0, 0.7);
-      }
+      // Casilleros contra el muro norte y tendedero de ropa secándose
+      pieza("lockers", X - 12.78, fy, Z - 13.42, 0, 1, [3.1, 2.3, 0.6]);
       clothesline([X - 17.5, fy + 2.95, Z - 1.4], [X - 10.2, fy + 2.95, Z + 1.4], 0.35);
       bulkheadLamp(X - 16.2, F + H - 0.55, Z - 6.6, 0xffc67c, 16, 1.05);
       stencilPlate("LITERAS · DESCANSO", X - 8.98, fy + 3.45, Z - 3.5, 3.0, 0.72, Math.PI / 2, "#e0cfa4", "#24201c");
 
-      // Comedor comunitario al sur del patio (abierto y acogedor)
+      // Comedor comunitario: dos mesas juntas con sus bancas y lo que quedó servido
       const cx = X + 0.8, cz = Z + 11.2;
-      colBox(cx, fy, cz, 4.4, 0.82, 1.25, "wood", 0x6a4b33, { rough: 0.88 });
-      box(cx, fy, cz - 0.95, 4.0, 0.46, 0.42, "wood", 0x5a3f2a);
-      box(cx, fy, cz + 0.95, 4.0, 0.46, 0.42, "wood", 0x5a3f2a);
-      for (let i = -1.4; i <= 1.4; i += 0.95) {
-        cyl(cx + i, fy + 0.83, cz - 0.25, 0.14, 0.03, "metal", 0xc8c4b8, 10);
-        cyl(cx + i + 0.22, fy + 0.83, cz + 0.22, 0.06, 0.12, "metal", 0x627c84, 8);
+      for (const s of [-1, 1]) {
+        pieza("mesa", cx + s * 1.11, fy, cz, s < 0 ? 0 : Math.PI);
+        pieza("vajilla", cx + s * 1.11, fy + 0.82, cz, s < 0 ? 0.05 : Math.PI);
+        for (const dz of [-0.95, 0.95]) pieza("banca", cx + s * 1.02, fy, cz + dz, dz < 0 ? 0 : Math.PI);
       }
-      // Despensa y estación de agua filtrada (X+7.8, Z+12.8)
-      colBox(X + 7.6, fy, Z + 12.8, 3.4, 2.1, 0.85, "wood", 0x5c422c);
-      for (let sh = 0.55; sh <= 1.75; sh += 0.6) {
-        for (let k = -1.2; k <= 1.2; k += 0.48) {
-          cyl(X + 7.6 + k, fy + sh, Z + 12.75, 0.11, 0.26, "metal", k > 0 ? 0x8c4434 : 0x5c7252, 8);
-        }
-      }
-      colBox(X + 10.9, fy, Z + 12.6, 2.2, 0.82, 0.9, "wood", 0x56402e);
-      waterJugs(X + 10.7, fy + 0.82, Z + 12.6);
-
-      // Huerto hidropónico casero compacto de tubos PVC en el muro sur (X-5.4, Z+12.7)
-      const hx = X - 5.4, hz = Z + 12.7;
-      colBox(hx, fy, hz, 3.8, 0.52, 0.95, "metal", 0x3a444a, { metal: 0.5 }); // estanque solución
-      for (const dx of [-1.85, 1.85]) bar([hx + dx, fy, hz], [hx + dx, fy + 2.35, hz], 0.035, "metal", 0x646e74);
-      for (let tier = 0; tier < 3; tier++) {
-        const ty = fy + 0.95 + tier * 0.52;
-        cyl(hx, ty, hz, 0.09, 3.6, "metal", 0xd6dad8, 10, { rot: [0, 0, Math.PI / 2], rough: 0.45 });
-        for (let p = -1.4; p <= 1.4; p += 0.46) {
-          sphere(hx + p, ty + 0.15, hz, 0.13, "fabric", tier % 2 ? 0x3c8a4a : 0x4ca256, { rough: 0.9 });
-        }
-      }
-      box(hx, fy + 2.38, hz, 3.4, 0.06, 0.16, "metal", 0xd896c8, { em: 0.85 });
+      if (addCollider) { addCollider(cx, fy, cz, 4.4, 0.84, 1.25); for (const dz of [-0.95, 0.95]) addCollider(cx, fy, cz + dz, 4.0, 0.46, 0.42); }
+      // Despensa contra el muro sur y mesón de pallets con el agua filtrada
+      for (const s of [-1, 1]) pieza("despensa", X + 7.6 + s * 0.86, fy, Z + 13.36, Math.PI);
+      if (addCollider) addCollider(X + 7.6, fy, Z + 13.36, 3.4, 2.1, 0.45);
+      for (const s of [-1, 1]) pieza("pallets", X + 10.95 + s * 0.62, fy, Z + 13.15, s * 0.04);
+      if (addCollider) addCollider(X + 10.95, fy, Z + 13.15, 2.45, 0.85, 0.85);
+      waterJugs(X + 10.6, fy + 0.82, Z + 13.1);
+      // Huerto de tubos en el muro sur, con su luz de cultivo
+      const hx = X - 5.4, hz = Z + 13.1;
+      pieza("hidroponia", hx, fy, hz, Math.PI, 1, [3.8, 2.4, 0.95]);
       light(hx, fy + 2.15, hz - 0.35, 0xdca0cc, 0.55, 8);
       bulkheadLamp(X + 1.2, F + H - 0.55, Z + 11.2, 0xffca80, 14, 0.95);
     }
