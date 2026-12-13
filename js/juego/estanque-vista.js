@@ -194,6 +194,7 @@ function updEstanque(dt,inp){
   }
   const lleva=EV.on&&e.lleva.has(0)&&!st.inmovil;
   EV.bulto=lleva?EV.manos.tp:null;
+  if(enRed&&!paused&&cerca&&ciclo.on&&estanqueAguaEn(e,st.x,st.y,st.z)!==null)ciclo.aire.cartucho.seg=Math.max(0,ciclo.aire.cartucho.seg-EQ_.ahogo.filtro*dt);
   if(lleva){if(!enRed)st.peso=(backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight();if(!CUERPO.bulto)cargarBulto(CUERPO,null);
     if(AVZ.enManos){if(AVZ.enManos.fp!==EV.manos.fp)EV.fpBase=AVZ.enManos.fp;AVZ.enManos.fp=EV.manos.fp;}}
   else{if(CUERPO.bulto===EV.manos.tp)_cargarBultoBase(CUERPO,null);if(AVZ.enManos&&AVZ.enManos.fp===EV.manos.fp)AVZ.enManos.fp=EV.fpBase;}

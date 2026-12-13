@@ -392,14 +392,14 @@ window.createSceneManager = function createSceneManager({
     // Puntos interactuables (USE) propios de metro-pm01
     metroPoints.length = 0;
     metroPoints.push(
-      { ...metroBase.basePoint(), fn: () => go("superficie") },
-      { ...metroBase.mezzPoint(), fn: () => go("metro-pm01", { zone: "mezz" }) },
-      { ...metroBase.backBasePoint(), fn: () => go("metro-pm01", { zone: "base" }) },
-      { ...metroBase.platformPoint(), fn: () => go("metro-pm01", { zone: "platform" }) },
-      { ...metroBase.backMezzPoint(), fn: () => go("metro-pm01", { zone: "mezz" }) },
+      { ...metroBase.basePoint(), pm: 1, fn: () => go("superficie") },
+      { ...metroBase.mezzPoint(), pm: 2, fn: () => go("metro-pm01", { zone: "mezz" }) },
+      { ...metroBase.backBasePoint(), pm: 3, fn: () => go("metro-pm01", { zone: "base" }) },
+      { ...metroBase.platformPoint(), pm: 4, fn: () => go("metro-pm01", { zone: "platform" }) },
+      { ...metroBase.backMezzPoint(), pm: 5, fn: () => go("metro-pm01", { zone: "mezz" }) },
       {
         x: o.x + 12.0, y: lv.base + 0.4, z: o.z - 6.2, r: 3.4,
-        txt: "Banco de trabajo · Crafteo",
+        txt: "Banco de trabajo · Crafteo", propia: true,
         fn: () => { if (typeof openBackpack === "function") openBackpack(true); }
       }
     );

@@ -9,18 +9,22 @@ const alijoPeso=()=>Object.entries(ciclo.alijo.stock).reduce((n,[id,q])=>n+pesoD
 function alijoDescargar(){
   const A=ciclo.alijo,queda=[];
   const mia=RANURAS.map(r=>ARMAS[backpack.ranura(r)]?.mun);
+  const va=[]; // en red, lo que se le pide guardar al servidor
   let kg=0,sobra=false,libre=alijoMax()-alijoPeso();
   for(const [id,q] of backpack.exportState().stock){
     const it=backpack.items[id],guarda=!mia.includes(id)&&(it.kind==="material"||it.kind==="supply");
     const n=guarda?Math.min(q,it.w?Math.floor((libre+1e-6)/it.w):q):0;
     if(n){
-      A.stock[id]=(A.stock[id]||0)+n;kg+=n*it.w;libre-=n*it.w;
-      if(id==="cartucho")A.cart.push(...ciclo.aire.repuestos.splice(0,n));
+      const cart=id==="cartucho"?ciclo.aire.repuestos.splice(0,n):[];
+      kg+=n*it.w;libre-=n*it.w;
+      if(enRed)va.push([id,n,cart.map(c=>c.seg)]);
+      else{A.stock[id]=(A.stock[id]||0)+n;A.cart.push(...cart);}
     }
     if(n<q){queda.push([id,q-n]);sobra=sobra||guarda;}
   }
   if(!kg){toast(sobra?"EL ALIJO ESTÁ LLENO":"NO TRAES NADA QUE GUARDAR","#ffb347",true);return 0;}
   mochilaPoner(queda);
+  if(enRed){for(const [id,n,cart] of va)alijoPide("pon",id,n,cart);toast("ALIJO +"+kilos(kg)+(sobra?" · NO CUPO TODO":""),"#83ffd7");return kg;}
   const nuevos=Math.max(0,kg-A.sacado),xp=Math.round(nuevos*CONFIG.base.xpPorKilo);
   A.sacado=Math.max(0,A.sacado-kg);
   if(xp)addXP(xp);
@@ -29,6 +33,7 @@ function alijoDescargar(){
   return kg;
 }
 function alijoSacar(id,n){
+  if(enRed){alijoPide("saca",id,Math.min(n,ciclo.alijo.stock[id]||0));return 0;}
   const A=ciclo.alijo,hay=A.stock[id]||0,k=backpack.add(id,Math.min(n,hay));
   if(!k){toast("NO TE CABE MÁS","#ffb347",true);return 0;}
   if(id==="cartucho")ciclo.aire.repuestos.push(...A.cart.splice(0,k));
@@ -85,7 +90,7 @@ addEventListener("keydown",e=>{
 function alijoInstalar(){
   const M=escenas.metroBase,o=M.origin,y=M.levels.base;
   escenas.get("metro-pm01").interactables.push({
-    x:o.x+20.8,y:y+0.3,z:o.z+11,r:2.8,height:2.5,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
+    x:o.x+20.8,y:y+0.3,z:o.z+11,r:2.8,height:2.5,propia:true,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
   });
   // marca gastada en el piso (un rectángulo pintado) donde se guarda y se saca
   const pintura=new THREE.MeshStandardMaterial({color:0x8a7446,roughness:0.95});

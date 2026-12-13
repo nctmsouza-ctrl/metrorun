@@ -34,7 +34,7 @@ function redOtrosLista(lista){
     if(red.med.mensajes)toast("ENTRÓ EL JUGADOR "+j.id,"#83ffd7");
   }
   for(const [id,o] of otros)if(!lista.some(j=>j.id===id)){
-    scene.remove(o.K.player);
+    o.K.player.parent?.remove(o.K.player);
     o.letrero.material.map.dispose();o.letrero.material.dispose();
     otros.delete(id);
     toast("SE FUE EL JUGADOR "+id,"#ffb347");
@@ -91,7 +91,9 @@ function updOtros(dt){
     p.x+=(s.x-p.x)*k;p.y+=(s.y-p.y)*k;p.z+=(s.z-p.z)*k;
     o.K.player.visible=true;
     _oinp.iz=s.acc>-6?1:0; // no se sabe qué aprieta: si frena fuerte, se anima como quien soltó la tecla
+    {const va=s.pm?escenas.metroScene:scene;if(o.K.player.parent!==va)va.add(o.K.player);} // el refugio es otra escena
     animarCuerpo(s,o.K,dt,_oinp,p,false);
+    o.K.player.rotation.x=s.inmovil?-1.5:0;if(s.inmovil)o.K.player.position.y+=0.16;
     const e=clamp(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)/9,0.7,5); // el letrero se lee igual de cerca que de lejos
     o.letrero.scale.set(2.4*e,0.45*e,1);o.letrero.position.y=1.9+0.25*e;
   }

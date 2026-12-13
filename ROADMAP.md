@@ -33,11 +33,11 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`).
 - Torre, segunda ronda (lo que pidió Matías al jugarla): minijuegos de cables, diales y letras; baterías escondidas por pisos con zumbido y bitácora; linterna (L); menos zombis; piezas nuevas en `tools/blender/torre.py`.
-- Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. Solo sin red; en coop la Torre sigue encendida.
+- Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. También en red.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
-- Feria libre (por probar): calle entre la Torre y el centro comercial (x −138..−24, z −154), toldos para correr por arriba y la misión "cadena de frío" (`js/mundo/feria.js`, `js/juego/posta*.js`, `CONFIG.posta`). Solo sin red; sin modelos nuevos.
+- Feria libre (por probar): calle entre la Torre y el centro comercial (x −138..−24, z −154), toldos para correr por arriba y la misión "cadena de frío" (`js/mundo/feria.js`, `js/juego/posta*.js`, `CONFIG.posta`). También en red; sin modelos nuevos.
 
-- Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. Solo sin red; `?reiniciaEstanque` la reinicia.
+- Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. También en red; `?reiniciaEstanque` la reinicia.
 - Peso de los modelos (por jugar): `modelos.js` bajó de 40,3 a 18,7 MB sin achicar texturas (AVIF y compresor propio: `tools/modelos-codec.js`, `js/mundo/modelos-lector.js`).
   Personajes, perro y 8 muebles llevan dos versiones livianas (`tools/modelos-lod.js`, `CONFIG.mundo.lodPantalla`). `npm run modelos` ahora pide ffmpeg.
   Prueba: `node tests/modelos.js`.
@@ -47,7 +47,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.
 - Refugio: botín en muebles de casas, aviso del perro, vendedor y mejoras visibles de la base.
 - Combate: ajustar armas, sigilo del perro, eventos (tormenta ácida, hordas, encargos).
-- Red: aire, desmayo, rescate, botín compartido, PM-01 en el servidor, validar munición y paredes. Falta probar en dos PC.
+- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`; `RED_VERSION` 10). El avance dura lo que dura la sala. Falta validar munición y paredes.
 - Visual: pelo de los personajes, cinta reflectante, grosor de prendas, cuerpo bajo la ropa.
 - Puertas: barricadas para la almádena, guardarlas, verlas abiertas desde lejos.
 

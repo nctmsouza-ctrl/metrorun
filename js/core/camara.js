@@ -260,6 +260,7 @@ if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)hintEl.textContent=(best.aviso?"":"E · ")+best.txt;
+  const caido=cicloCerca();if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=caido;}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
   rain.visible=hasWeather&&!inInt;
   }

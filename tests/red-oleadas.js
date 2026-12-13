@@ -4,7 +4,7 @@ const { evaluar } = require('../sim/cargar-mundo').cargarMundo();
 let fallas = 0;
 const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} oleadas.${n} ${JSON.stringify(d)}`); };
 evaluar(`redServidor();puertasNumerar();
-var w=redMundoNuevo(),js=[1,2,3].map(id=>Object.assign(crearJugador(id),{usos:[],golpes:[],zonas:[],vistos:new Map(),vocacion:"medica",ruido:0}));
+var w=redMundoNuevo(),js=[1,2,3].map(id=>Object.assign(crearJugador(id),{usos:[],golpes:[],zonas:[],vistos:new Map(),vocacion:"medica",ruido:0,ciclo:[0,0,0,0],caida:null,caidas:0}));
 var pon=(j,x,y,z)=>Object.assign(j.st,{x,y,z,vx:0,vy:0,vz:0,hp:100});
 var corre=(seg,mata)=>{const ev=[];let peor=0;for(let i=0;i<seg*20;i++){misionesPoner(w,0.05);const t=performance.now();
   redPasoEnemigos(w,js,0.05);redPasoMisiones(w,js,0.05);peor=Math.max(peor,performance.now()-t);
@@ -22,4 +22,10 @@ const E = evaluar(`(()=>{const m=w.mis,e=m.estanque,h=EQ_.hoyo;for(const j of js
   e.fase=2;const antes=w.enemigos.length,n=redEnMundo(w,js,()=>estanqueHorda(e));const a=corre(6,false);for(const j of js)pon(j,(h.x0+h.x1)/2+j.id*2,0.1,h.z0-12);const b=corre(12,false);
   return{n,antes,despues:w.enemigos.length,fase:e.fase,ev:[...a.ev,...b.ev].map(q=>q[1].t),cerca:w.enemigos.filter(z=>z.hp>0&&Math.hypot(z.x-js[0].st.x,z.z-js[0].st.z)<25).length,vida:js.map(j=>Math.round(j.st.hp)),msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
 prueba('estanque', E.fase === 3 && E.n > 0 && E.ev.includes('andando') && E.cerca > 0, E);
+// un zombi bota a uno de verdad: queda caído, los demás lo levantan; si nadie ayuda, muere y vuelve en PM-01
+const C = evaluar(`(()=>{const [a,b]=js,paso=s=>{for(let i=0;i<s*20;i++)redPasoCiclo(w,js,0.05);};for(const j of js)pon(j,-716,0.1,20);pon(js[2],0,0.1,0);
+  const bota=()=>redEnMundo(w,js,()=>{a.st.invuln=0;hurt(1e4,a);});bota();paso(0.1);const r={cae:a.caida&&a.caida.k,vida:a.st.hp,quieto:a.st.inmovil};
+  b.ciclo=[0,0,1,0];paso(1.5);r.antes=!!a.caida;paso(1);r.pie=!a.caida&&!a.st.inmovil&&a.st.hp>0;b.ciclo=[0,0,0,0];
+  bota();paso(CAIDA_.caidoCombate+0.2);r.muere=a.caida.k;paso(CAIDA_.reaparecer+0.2);r.vuelve=!a.caida&&a.st.pm&&a.st.hp===hpMax(a.prog);r.veces=a.caidas;return r;})()`);
+prueba('caer', C.cae === 'caido' && C.vida === 0 && C.quieto && C.antes && C.pie && C.muere === 'muerto' && C.vuelve && C.veces === 1, C);
 console.log(fallas ? fallas + ' fallaron' : 'oleadas en red OK'); process.exit(fallas ? 1 : 0);

@@ -28,7 +28,7 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(){
-  return {mis:misionesNuevas(),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
+  return {mis:misionesNuevas(),alijo:alijoNuevo(),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
@@ -71,6 +71,7 @@ function redPasoEnemigos(w,js,dt){
       if(j.ruido){emitNoise(j.st.x,j.st.z,j.ruido,"shot");j.ruido=0;}
       const tope=redDanoTope(j.prog);
       for(const [id,d,kx,kz,kb,stun] of j.golpes.splice(0)){
+        if(j.st.inmovil||j.st.pm)continue;
         const e=porId.get(id);
         if(j.cupo<1)break;
         if(!e||e.hp<=0||Math.hypot(e.x-j.st.x,e.z-j.st.z)>CR_.alcanceGolpe)continue;
@@ -142,6 +143,7 @@ function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
   if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
   if(ZR.usos.length)m.u=ZR.usos.splice(0,24);
+  cicloAdjuntar(m);
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
@@ -156,7 +158,7 @@ function redVida(hp,caidas){
     if(d>0)popup("-"+d,st.x,st.y+2,st.z,"#ff5060");
   }
   ZR.hp=st.hp=hp;
-  if(caidas>ZR.caidas){ZR.caidas=caidas;cam.yaw=-0.55;toast("FUERA DE COMBATE · VUELVES AL INICIO","#ff5060",true);}
+  ZR.caidas=caidas;
 }
 // parte del estado del servidor que habla de enemigos: z posiciones · x ataques · d muertes · s tiros de otros · h mi vida
 function redEnemigosEstado(m){

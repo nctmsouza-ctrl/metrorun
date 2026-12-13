@@ -494,6 +494,7 @@ function startGame(resume=false){
   initAudio();
   vistaPrevia.apagar();
   $("start").style.display="none";started=true;lockPtr();
+  setTimeout(prepararRefugio,4000);
   cicloEmpezar(resume);
   avanzadasEmpezar();
   if(typeof backpack!=="undefined"&&backpack){

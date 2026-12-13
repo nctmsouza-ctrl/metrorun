@@ -4,7 +4,6 @@
 //   evaluar('physics(1/60,{ix:0,iz:1}); players[0].st')
 // Lee los mismos archivos que index.html y en el mismo orden (hasta js/core/red-enemigos.js), así no hay dos versiones de las reglas.
 // El documento y el lienzo son de mentira: aceptan cualquier llamada y no hacen nada.
-// Falta (ver ROADMAP, "Etapas de red"): colisiones del metro PM-01 (se arman en escenas.js).
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..');
 const ULTIMO = 'js/core/red-enemigos.js';
@@ -54,6 +53,9 @@ function cargarMundo(alCargar) {
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f });
     if (alCargar) alCargar(f, g);
   }
+  // el refugio PM-01 se arma igual que en el navegador, solo para sacar sus choques
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/core/escenas.js'), 'utf8'), g, { filename: 'js/core/escenas.js' });
+  vm.runInContext('pmInstalar(createSceneManager({THREE,scene,player:null,dog:null,camera:null,st:nuevoEstado(),respawnAt(){},toast(){},onSave(){}}))', g);
   return { evaluar: codigo => vm.runInContext(codigo, g, { filename: 'sim' }) };
 }
 

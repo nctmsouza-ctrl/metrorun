@@ -1,13 +1,13 @@
 // Servidor de partidas en red: salas de hasta CONFIG.jugador.maxJugadores, dentro del mismo proceso de npm start.
 // Manda el servidor: recibe lo que cada jugador aprieta (comandos numerados), simula a 60 pasos por segundo con la misma
 // física del juego (redPaso, js/core/red-comun.js) y reparte el estado CONFIG.red.envios veces por segundo.
-// Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js). Falta el refugio PM-01 (ver ROADMAP, "Etapas de red").
+// Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js).
 //
 // Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, huella, codigo?} y luego {t:'c', c:[comandos]}
-// con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros para que los vean los demás, a arma en la mano, b cura de botiquín, u lo que usó de una misión.
+// con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros para que los vean los demás, a arma en la mano, b cura de botiquín, u lo que usó de una misión, del alijo o un dardo que cura, v [carga, ahogo, tecla, desmayo].
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
-// h:[mi vida, veces que caí], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
+// c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
 // mi misiones que cambiaron {torre, estanque, posta}, me lo que pasó en ellas [[misión, suceso]...]}. Reglas en js/core/red-misiones.js.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
@@ -53,7 +53,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -111,7 +111,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, curo: 0, usos: [] });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0], curo: 0, usos: [] });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe
     if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
@@ -167,12 +167,14 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       for (const j of sala.jugadores) for (; j.golpeados < j.tiros.length; j.golpeados++) { const t = j.tiros[j.golpeados]; M.puertaTiro(j, t[0], t[1], t[3], sala.paso); }
       const R = M.CONFIG.red, w = sala.mundo;
       if (enemigos && sala.paso % R.cadaEnemigos === 0) M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos);
+      if (sala.paso % R.cadaEnemigos === 0) M.redPasoCiclo(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % R.cadaEnemigos === 0) M.redPasoMisiones(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
         const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
         const sucesos = w.mis.ev.splice(0);
-        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis);
+        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo);
+        const caidos = M.caidasVer(sala.jugadores);
         for (const j of sala.jugadores) {
           const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas] };
           if (w.muertes.length) { // quien lo mató y mi XP
@@ -185,6 +187,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           const p = M.puertasVer(w.puertas, j); if (p.length) e.p = p; // puertas que cambiaron
           const mi = M.misionesVer(w.mis, j); if (mi) e.mi = mi;
           if (sucesos.length) e.me = sucesos;
+          if (caidos.length) e.c = caidos;
           const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
           enviar(j.ws, e);
         }
@@ -230,11 +233,12 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (mundo.redGolpesValidos(m.g) && j.golpes.length < 256) j.golpes.push(...m.g);
         if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q);
         if (mundo.misionValida(m.u) && j.usos.length < 48) j.usos.push(...m.u);
+        if (mundo.cicloValido(m.v)) j.ciclo = m.v;
         if (m.r > 0 && m.r <= 200) j.ruido = Math.max(j.ruido, m.r);
         if (Array.isArray(m.s) && j.tiros.length < 24) j.tiros.push(...m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === 6 && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)));
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
         if (Number.isInteger(m.w) && trajeDe(mundo, j, m.w) !== j.traje) { j.traje = trajeDe(mundo, j, m.w); lista(j.sala); }
-        if (m.b > 0 && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
+        if (m.b > 0 && !j.caida && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
         while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
         return;
       }

@@ -2,6 +2,9 @@
 "use strict";
 window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setMetroMode,addCollider}){
   const origin={x:44,z:-52.4,floor:-12},levels={base:-12,mezz:-6,platform:-20};
+  // dónde queda el que llega a cada parte: [x, y, z, giro]
+  const llegadas={base:[origin.x+16.2,levels.base+.46,origin.z+5,Math.PI/2],mezz:[origin.x+8,levels.mezz+.46,origin.z+5,0],
+    platform:[origin.x+18,levels.platform+.46,origin.z+5,0],calle:[origin.x,.02,origin.z,Math.PI]};
   let built=false,zone="base",savedCamDist=null,animT=0;
   const M=new Map(),Y=new THREE.Vector3(0,1,0);
   const anims={fires:[],beacons:[],sway:[],dust:[]};
@@ -241,7 +244,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
   const geos={};
   const pieza=(id,x,y,z,giro=0,esc=1,col)=>{
     if(typeof hasModel!=="function"||!hasModel("prop_"+id))return null;
-    const g=geos[id]||(geos[id]=glbGeometry("prop_"+id)),m=new THREE.Mesh(g,matPiel(g,false,1.5));
+    const g=geos[id]||(geos[id]=glbGeometry("prop_"+id)),m=new THREE.Mesh(g,SIN_DIBUJO?undefined:matPiel(g,false,1.5));
     m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(conLOD(m));
     if(!g.boundingBox)g.computeBoundingBox();
     const b=g.boundingBox,c=Math.abs(Math.cos(giro)),n=Math.abs(Math.sin(giro)),w=(b.max.x-b.min.x)*esc,d=(b.max.z-b.min.z)*esc;
@@ -497,25 +500,25 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
   function enterBase(){
     if(typeof setMetroMode==="function")setMetroMode(true);
     zone="base";
-    respawnAt(origin.x+16.2,levels.base+.46,origin.z+5.0,Math.PI/2);
+    respawnAt(...llegadas.base);
     st.invuln=2;
   }
   function enterMezz(){
     if(typeof setMetroMode==="function")setMetroMode(true);
     zone="mezz";
-    respawnAt(origin.x+8,levels.mezz+.46,origin.z+5,0);
+    respawnAt(...llegadas.mezz);
     st.invuln=2;
   }
   function enterPlatform(){
     if(typeof setMetroMode==="function")setMetroMode(true);
     zone="platform";
-    respawnAt(origin.x+18,levels.platform+.46,origin.z+5,0);
+    respawnAt(...llegadas.platform);
     st.invuln=2;
   }
   function exit(){
     if(typeof setMetroMode==="function")setMetroMode(false);
     zone="surface";
-    respawnAt(origin.x,.02,origin.z,Math.PI);
+    respawnAt(...llegadas.calle);
     st.invuln=2;
   }
   function setSurfaceZone(){zone="surface";}
@@ -533,7 +536,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
   }
   zone="surface";
   return {
-    origin,levels,build,update,enterBase,enterMezz,enterPlatform,exit,setSurfaceZone,dispose,get zone(){return zone;},
+    origin,levels,llegadas,build,update,enterBase,enterMezz,enterPlatform,exit,setSurfaceZone,dispose,get zone(){return zone;},
     basePoint(){
       return{x:origin.x+19.6,y:levels.base+.3,z:origin.z+5,r:3.4,height:2.5,color:0xe8be74,txt:"Subir por la escotilla · Superficie",fn:exit};
     },

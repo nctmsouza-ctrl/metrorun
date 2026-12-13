@@ -1,0 +1,125 @@
+/* Metrorunners · js/core/red-ciclo.js — en la partida en red, lado del servidor: el refugio PM-01, caer y ser levantado, curar a un compañero y el alijo de la sala.
+   El aire lo lleva el PC de cada uno (ciclo-aire.js), que avisa cuánto pesa su mochila, si se está ahogando y si se desmayó; desde ahí manda el servidor:
+   cuenta los segundos, ve quién lo levanta y lo hace reaparecer en PM-01. El lado del navegador está en js/juego/ciclo-red.js.
+   Los viajes al refugio y Vínculo son parte de redPaso: van igual en los dos lados. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+const PM_USO=90010,VINCULO=90003; // comandos "usar" de la red: PM_USO + número del paso
+const PMR={cajas:null,pasos:[]};  // choques del refugio y sus seis pasos (escotilla, escaleras, brecha)
+// m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados
+function pmInstalar(m){
+  const B=m.metroBase,L=B.llegadas,o=B.origin;
+  PMR.cajas=m.get("metro-pm01").colliders;
+  PMR.pasos=[
+    {de:{x:o.x,y:0,z:o.z,r:3.4},a:L.base},{de:B.basePoint(),a:L.calle},{de:B.mezzPoint(),a:L.mezz},
+    {de:B.backBasePoint(),a:L.base},{de:B.platformPoint(),a:L.platform},{de:B.backMezzPoint(),a:L.mezz}
+  ];
+}
+function pmPoner(s,a){ponerEn(s,...a);s.onGround=false;s.pm=a[1]<-1;}
+// a dónde lleva el paso i desde donde está; null si no puede
+function pmDestino(s,i){
+  const q=PMR.pasos[i];
+  if(!q||s.inmovil||torreOcupado(s)||!!s.pm!==i>0||Math.hypot(s.x-q.de.x,s.z-q.de.z)>q.de.r+1||Math.abs(s.y-q.de.y)>3)return null;
+  return q.a;
+}
+// el salto del Veterinario con su perro. s.viT: segundos hasta el próximo
+function vinculoSalta(s,yaw){
+  if(s.viT>0||s.inmovil||s.pm||torreOcupado(s))return false;
+  const dx=-Math.sin(yaw),dz=-Math.cos(yaw);
+  Object.assign(s,{vx:dx*26,vz:dz*26,vy:7.5,onGround:false,sliding:false,dashT:0.1,airJumps:1,dashes:1,face:yaw,viT:HAB.vinculo.recarga-0.5});
+  return true;
+}
+
+/* ================= Servidor ================= */
+const CIR={cerca:2.4,kilos:null}; // m para levantar a alguien
+const alijoNuevo=()=>({stock:{},cart:[],sacado:0});
+function cicloKilos(id){
+  if(!CIR.kilos)CIR.kilos=createMetroBackpack(nuevoEstado(),hpMax,enMax,()=>{},{panel:{},title:{},items:{},workshop:{},recipes:{}}).items;
+  return Object.hasOwn(CIR.kilos,id)&&["material","supply"].includes(CIR.kilos[id].kind)?CIR.kilos[id].w||0:-1;
+}
+// lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó]
+const cicloValido=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3;
+// vida 0 en el servidor: queda caído y los demás pueden levantarlo (la llama hurt)
+function redCae(j,k="caido"){
+  if(!redMundo)return false;
+  const t=k==="caido"?CAIDA_.caidoCombate:CAIDA_.desmayo;
+  if(j.caida&&(j.caida.k!=="desmayo"||k==="desmayo"))return true;
+  const antes=j.caida?j.caida.t:Infinity;
+  j.caida={k,t:Math.min(t,antes),lev:0};
+  j.st.inmovil=true;
+  redMundo.mis.ev.push(["ciclo",{t:"cae",j:j.id,k}]);
+  return true;
+}
+// [cosa, acción, dato] que no son de una misión. true si era de aquí
+function cicloUsar(w,j,[que,accion,dato],js){
+  const ev=w.mis.ev,s=j.st;
+  if(que==="cura"){
+    const q=js.find(k=>k.id===dato),a=ARMAS.dardosCorta;
+    if(q&&q!==j&&!s.inmovil&&j.vocacion==="medica"&&!(j.esperaCura>0)&&q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-s.x,q.st.z-s.z)<a.alcance*1.3){
+      const n=Math.min(a.cura,hpMax(q.prog)-q.st.hp);
+      j.esperaCura=a.recarga*0.8;q.st.hp+=n;ev.push(["ciclo",{t:"cura",j:j.id,q:q.id,n:Math.round(n)}]);
+    }
+    return true;
+  }
+  if(que!=="alijo")return false;
+  const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
+  let n=Math.floor(+cuantos);
+  if(!s.pm||s.inmovil||kg<0||!(n>0&&n<=500))return true;
+  if(accion==="pon"){
+    const usado=Object.entries(A.stock).reduce((t,[k,q])=>t+cicloKilos(k)*q,0),cabe=kg?Math.min(n,Math.floor((CONFIG.base.alijo[0]-usado+1e-6)/kg)):n;
+    if(cabe<n)ev.push(["ciclo",{t:"sobra",j:j.id,id,n:n-Math.max(0,cabe),seg:+seg||0}]); // vuelve a su mochila
+    if(cabe<=0)return true;
+    A.stock[id]=(A.stock[id]||0)+cabe;
+    if(id==="cartucho")for(let i=0;i<cabe;i++)A.cart.push(clamp(+seg||0,0,AIRE_.cartuchos.militar));
+    const total=cabe*kg,xp=Math.max(0,total-A.sacado)*CONFIG.base.xpPorKilo;
+    A.sacado=Math.max(0,A.sacado-total);
+    j.xpAlijo=(j.xpAlijo||0)+xp; // se paga junto al terminar el paso
+  }else if(accion==="saca"){
+    n=Math.min(n,A.stock[id]||0);
+    if(!n)return true;
+    if(n<A.stock[id])A.stock[id]-=n;else delete A.stock[id];
+    A.sacado+=n*kg;
+    ev.push(["ciclo",{t:"saca",j:j.id,id,n,cart:id==="cartucho"?A.cart.splice(0,n):[]}]);
+  }
+  return true;
+}
+// un paso de dt segundos. Va antes que las misiones: deja en j.usos solo lo de ellas
+function redPasoCiclo(w,js,dt){
+  redEnMundo(w,js,()=>{
+    const ev=w.mis.ev;
+    for(const j of js){
+      const s=j.st,[peso,ahogo,,desmayo]=j.ciclo;
+      s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
+      j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);
+      j.usos=j.usos.filter(u=>!cicloUsar(w,j,u,js));
+      if(j.xpAlijo>=1){const xp=Math.round(j.xpAlijo);j.xpAlijo=0;if(sumarXP(j.prog,xp))s.hp=hpMax(j.prog);ev.push(["ciclo",{t:"guarda",j:j.id,xp}]);}
+      if(desmayo&&!j.caida&&!j.avisoDesmayo)redCae(j,"desmayo");
+      j.avisoDesmayo=!!desmayo; // un aviso vale una vez: hay que dejar de mandarlo para volver a caer
+    }
+    for(const j of js){
+      const c=j.caida,s=j.st;
+      if(!c)continue;
+      if(c.k!=="desmayo")s.hp=0; // así los enemigos lo dejan
+      c.t=Math.max(0,c.t-dt);
+      if(c.k!=="muerto"){
+        // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
+        const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&Math.hypot(k.st.x-s.x,k.st.z-s.z)<CIR.cerca);
+        c.de=q?q.id:0;
+        c.falta=q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
+        c.lev=q?c.lev+dt:0;
+        if(q&&c.lev>=c.falta){
+          j.caida=null;s.inmovil=false;s.hp=hpMax(j.prog)*CAIDA_.vidaAlRevivir;s.invuln=2;
+          ev.push(["ciclo",{t:"arriba",j:j.id,q:q.id}]);
+          continue;
+        }
+      }
+      if(c.t>0)continue;
+      if(c.k==="muerto"){
+        j.caida=null;j.caidas++;s.inmovil=false;s.hp=hpMax(j.prog);s.invuln=2;s.sta=100;s.exh=false;
+        torreSuelta(s);pmPoner(s,PMR.pasos[0].a);
+        ev.push(["ciclo",{t:"vuelve",j:j.id}]);
+      }else{j.caida={k:"muerto",t:CAIDA_.reaparecer,lev:0};ev.push(["ciclo",{t:"muere",j:j.id}]);}
+    }
+  });
+}
+// los que están en el suelo: [id, cómo, segundos, cuánto lo han levantado (0 a 1), quién]
+const caidasVer=js=>js.filter(j=>j.caida).map(j=>[j.id,j.caida.k,red2(j.caida.t),red2(j.caida.lev/(j.caida.falta||1)),j.caida.de||0]);

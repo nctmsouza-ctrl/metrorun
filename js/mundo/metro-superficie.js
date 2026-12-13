@@ -188,7 +188,7 @@ const METRO_SUP = (function () {
       strip(38.76, 1.6, -52.6, 0.08, 0.12, 0.42, 0x3f7a5c);
 
       USE.push({
-        x: hx0, z: hz0, y: 0, r: 3.4, txt: "ESCOTILLA · BAJAR AL REFUGIO", sinRed: true, // el servidor aún no tiene las colisiones del refugio
+        x: hx0, z: hz0, y: 0, r: 3.4, txt: "ESCOTILLA · BAJAR AL REFUGIO", pm: 0, // pm: número del paso en red (red-ciclo.js)
         fn: () => typeof escenas !== "undefined" && escenas
           ? escenas.go("metro-pm01", { zone: "base" })
           : toast("REFUGIO PM-01", "#d8b474")

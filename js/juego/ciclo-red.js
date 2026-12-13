@@ -1,0 +1,82 @@
+/* Metrorunners · js/juego/ciclo-red.js — en la partida en red, lado del navegador: entrar y salir del refugio PM-01, caer y levantar a un compañero,
+   los dardos que curan y el alijo de la sala. Las cuentas las lleva el servidor (js/core/red-ciclo.js).
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const CIC={pide:false,caidos:[],mandado:"",carga:0}; // pide: me desmayé y el servidor todavía no contesta
+const cicloTecla=()=>!!keys[CONFIG.aire.teclaCartucho]&&started&&!paused;
+// lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
+function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight()*100)/100;}
+function cicloAdjuntar(m){
+  const solo=red.jugadores.length<2,v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0],k=v.join();
+  if(k!==CIC.mandado){CIC.mandado=k;m.v=v;}
+}
+// la escena que se dibuja sigue a donde dice la física que estoy
+function redEscena(){
+  const B=escenas.metroBase,va=st.pm?"metro-pm01":"superficie",zona=st.y<B.levels.base-3?"platform":st.y>B.levels.mezz-1?"mezz":"base";
+  if(escenas.current===va&&(!st.pm||B.zone===zona))return;
+  const s={...st},yaw=cam.yaw;
+  escenas.go(va,{zone:zona,instant:true});
+  Object.assign(st,s);
+  if(MJ.g)minijuegoCerrar();
+  tpVista(st.x,st.y,st.z,yaw);
+  PS.x=st.x;PS.y=st.y;PS.z=st.z;red.err.x=red.err.y=red.err.z=0;
+}
+function redCaidas(L){
+  const a=ciclo.aire,yo=L.find(q=>q[0]===red.id);
+  CIC.caidos=L;
+  if(yo){CIC.pide=false;a.desmayo=a.caido=a.muerto=0;a[yo[1]]=Math.max(0.01,yo[2]);a.levantar=yo[3]*CAIDA_.segundoAliento;}
+  else if(!CIC.pide)a.desmayo=a.caido=a.muerto=a.levantar=0;
+}
+// el compañero caído que tengo al lado: aviso para levantarlo, en el mismo lugar que los demás avisos de uso
+function cicloCerca(){
+  if(!enRed||st.inmovil||!CIC.caidos.length)return null;
+  for(const [id,k,,lev,de] of CIC.caidos){
+    const o=otros.get(id);
+    if(!o||k==="muerto"||!!o.s.pm!==!!st.pm||Math.abs(o.pos.y-st.y)>2||Math.hypot(o.pos.x-st.x,o.pos.z-st.z)>CIR.cerca)continue;
+    return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN "+teclaFiltro+" · LEVANTAR AL "+misNombre(id);
+  }
+  return null;
+}
+// a quién le puede llegar un dardo que cura, disparado por j
+function curables(j){
+  const L=[...otros.values()].filter(o=>o.id!==j.id&&!o.s.pm).map(o=>({id:o.id,st:o.pos}));
+  if(!j.local)L.push({id:red.id,st});
+  return L;
+}
+function cicloSuceso(e){
+  const mio=e.j===red.id,a=ciclo.aire;
+  if(e.t==="cura"){
+    const p=e.q===red.id?st:otros.get(e.q)?.pos;
+    if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");
+    if(e.q===red.id)sfx("recoge");
+  }else if(e.t==="cae"){
+    if(!mio)toast(misNombre(e.j)+" CAYÓ · LEVÁNTALO","#ff8a6a",true);
+    else if(e.k==="caido")radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
+  }else if(e.t==="arriba"){
+    if(mio&&e.q===red.id)segundoAliento();
+    else if(mio){a.cartucho.seg=Math.max(a.cartucho.seg,CAIDA_.aireCompartido);a.ahogo=0;toast("TE LEVANTÓ EL "+misNombre(e.q),"#83ffd7",true);}
+    else if(e.q===red.id)toast(misNombre(e.j)+" ESTÁ DE PIE","#83ffd7");
+  }else if(!mio)return;
+  else if(e.t==="muere"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");}
+  else if(e.t==="vuelve"){
+    ciclo.aire=nuevoAire();ciclo.fuera=false;st.en=enMax();
+    toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
+  }
+  else if(e.t==="guarda")addXP(e.xp);
+  else if(e.t==="saca"){
+    const n=backpack.add(e.id,e.n);
+    if(e.id==="cartucho")a.repuestos.push(...e.cart.slice(0,n).map(s=>nuevoCartucho("basico",s)));
+    if(n<e.n){alijoPide("pon",e.id,e.n-n,e.cart.slice(n));toast("NO TE CABE MÁS","#ffb347",true);}
+    if(!alijoEl.hidden)alijoDibujar();
+  }else if(e.t==="sobra"){
+    const n=backpack.add(e.id,e.n);
+    if(e.id==="cartucho")for(let i=0;i<n;i++)a.repuestos.push(nuevoCartucho("basico",e.seg));
+    toast("EL ALIJO ESTÁ LLENO · NO CUPO TODO","#ffb347",true);
+  }
+}
+// el alijo es de la sala: se pide al servidor. Los cartuchos van de a uno, con el aire que les queda
+function alijoPide(que,id,n,cart=[]){
+  if(que==="pon"&&id==="cartucho")for(let i=0;i<n;i++)misionPide("alijo","pon","cartucho:1:"+Math.round(cart[i]??AIRE_.cartuchos.basico));
+  else misionPide("alijo",que,id+":"+n);
+}
+function alijoRed(stock){ciclo.alijo.stock=stock;if(!alijoEl.hidden)alijoDibujar();}

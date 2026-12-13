@@ -60,7 +60,7 @@ function veA(e,d,st){
 /* ---- objetivo: a qué jugador persigue cada enemigo (e.obj) ----
    Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
    Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
-const jugadorFuera=j=>inSafe(j.st.x,j.st.z)||j.st.hp<=0;
+const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||j.st.hp<=0;
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   let best=null,bestK=Infinity;
@@ -139,6 +139,8 @@ for(const e of enemies){
   if(!best){toast("SIN OBJETIVO","#ff8a1f");return false;}charge={e:best,ph:0,t:0};emitNoise(st.x,st.z,24,"dog");sfx("dog");return true;}
 function castLink(){
   camera.getWorldDirection(_d);let dx=_d.x,dz=_d.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+  if(enRed){if(red.usar||st.viT>0||st.pm)return false;red.usar=VINCULO;dx=-Math.sin(cam.yaw);dz=-Math.cos(cam.yaw);} // el salto lo da redPaso
+  else{
   st.vx=dx*26;
   st.vz=dz*26;
   st.vy=7.5;
@@ -148,6 +150,7 @@ function castLink(){
   st.airJumps=1;
   st.dashes=1;
   st.face=Math.atan2(-dx,-dz);
+  }
   dog.position.set(st.x-dx,st.y,st.z-dz);
   puff(st.x,st.y+0.2,st.z,14,0xffe14a,4,2);
   tone(300,1100,0.25,"sawtooth",0.05);
@@ -155,7 +158,6 @@ function castLink(){
   return true;
   }
 function trySkill(i){if(!skUnlocked(i)||st.cd[i]>0)return;const S=SK[i];if(st.en<S.cost){if(i>0)toast("SIN ENERGÍA","#ff8a1f");return;}
-  if(enRed&&i===3){toast("VÍNCULO TODAVÍA NO FUNCIONA EN RED","#ffe14a");return;}
   const ok=[disparar,castPulse,castDog,castLink][i]();if(ok){st.en-=S.cost;if(i)st.cd[i]=S.cd;}}
 function hurt(n,j=players[0]){const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0)return;
@@ -168,6 +170,7 @@ sfx("hurt");
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
     if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
+    if(redCae(j))return;
     if(j.local)toast("FUERA DE COMBATE","#ff5060",true);
     respawn(j);
     st.hp=hpMax(j.prog);

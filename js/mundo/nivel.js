@@ -49,7 +49,10 @@ function qBoxesSurface(x0,x1,z0,z1,out){
   }
   return buf;
 }
+let cajasRefugio=null; // en red, mientras se mueve a alguien que está en PM-01: los choques de allá abajo (redPaso)
 function qBoxes(x0,x1,z0,z1){
+  if(cajasRefugio){QB.length=0;for(const b of cajasRefugio)if(b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1)QB.push(b);return QB;}
+  if(enRed&&enPaso)return qBoxesSurface(x0,x1,z0,z1,QB);
   if(typeof escenas!=="undefined"&&escenas)return escenas.queryBoxes(x0,x1,z0,z1,QB);
   return qBoxesSurface(x0,x1,z0,z1,QB);
 }

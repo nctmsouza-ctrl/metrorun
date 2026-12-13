@@ -102,9 +102,10 @@ function redPasoMisiones(w,js,dt){
   });
 }
 // cómo están: una línea por misión. Solo viaja la que cambió (misionesVer)
-function misionesFoto(m){
+function misionesFoto(m,alijo){
   const t=m.torre,e=m.estanque,p=m.posta;
   m.texto={
+    alijo:JSON.stringify(alijo.stock),
     torre:JSON.stringify({fase:t.fase,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
     estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
     posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo})

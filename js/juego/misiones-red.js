@@ -8,6 +8,7 @@ const misMio=id=>id===red.id?0:id; // en las reglas, el jugador de este PC es el
 const misNombre=id=>"JUGADOR "+id;
 function redMisiones(mi,me){
   const a=AVZ.a,e=EV.e,p=POSTA.p;
+  if(mi.alijo)alijoRed(mi.alijo);
   if(mi.torre){
     const {cargas,vidas,...t}=mi.torre;
     Object.assign(a,t);
@@ -25,6 +26,7 @@ function redMisiones(mi,me){
   for(const [m,q] of me)misionSuceso(m,q);
 }
 function misionSuceso(m,e){
+  if(m==="ciclo"){cicloSuceso(e);return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}

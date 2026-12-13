@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/ciclo-aire.js — la salida a la superficie: barra de aire, radio, baliza, desmayo y mochila perdida (Fase C.2 y C.4).
    Las cuentas están en aire.js; aquí se juntan con la mochila, el HUD, el sonido y la partida guardada.
-   Solo corre jugando solo: en red lo llevará el servidor (ROADMAP, "Etapas de red").
+   En red el aire corre aquí igual, pero caer, levantarse y reaparecer lo manda el servidor (red-ciclo.js, ciclo-red.js) y nada se guarda.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const ciclo={
@@ -17,13 +17,13 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:!enRed,fuera:null,bolsa:d.bolsa||null,alijo:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!enRed&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
   if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
 }
 function cicloGuardar(){
-  if(!ciclo.on)return;
+  if(!ciclo.on||enRed)return;
   saveSession();
   const {aire,bolsa,alijo,salida}=ciclo;
   GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida}});
@@ -85,7 +85,7 @@ function caerEnCombate(){
   radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   return true;
 }
-const puedeLevantarse=()=>players.length===1&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.length>0||backpack.quantity("medkit")>0);
+const puedeLevantarse=()=>(enRed?red.jugadores.length<2:players.length===1)&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.length>0||backpack.quantity("medkit")>0);
 function segundoAliento(){
   const a=ciclo.aire,sinAire=a.cartucho.seg<=0,botiquin=backpack.quantity("medkit");
   a.repuestos.sort((x,y)=>y.seg-x.seg);
@@ -148,7 +148,7 @@ function updBaliza(){
   BALIZA.position.set(c.x+dx*k,c.y+(2.7-c.y)*k,c.z+dz*k);
   BALIZA.scale.set(w,k,w);
 }
-const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",sinRed:true,fn:recogerBolsa};
+const BOLSA=new THREE.Group(),bolsaUso={x:0,y:0,z:0,r:2.4,txt:"RECOGER TU MOCHILA",propia:true,fn:recogerBolsa};
 {
   const tela=new THREE.MeshStandardMaterial({color:0x4a3a2c,roughness:0.95}),m=new THREE.Mesh(new THREE.SphereGeometry(0.34,14,10),tela);
   m.scale.set(1,0.75,0.72);m.position.y=0.24;
@@ -191,7 +191,8 @@ function hudAire(total,costo,enBase){
   wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
   wT(caidoTx,a.muerto>0?"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
-    a.levantar>0?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
+    a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
+    enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene "+teclaFiltro+"."):
     puedeLevantarse()?"Mantén "+teclaFiltro+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
 }
 
@@ -201,27 +202,27 @@ function updCiclo(dt){
     updBaliza();
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
-  if(!started||paused||!ciclo.on)return;
+  if(!started||paused&&!enRed||!ciclo.on)return; // en red la partida no se detiene
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}
   const R=ciclo.aire.repuestos,q=backpack.quantity("cartucho");
   while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
   while(R.length>q)R.pop();
-  st.peso=(backpack.weight()+avanzadaKilos())/backpack.maxWeight();
+  if(enRed)cicloAvisa();else st.peso=(backpack.weight()+avanzadaKilos())/backpack.maxWeight();
   const e=aireEntorno(st.x,st.y,st.z,enBase);
-  for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho],puedeLevantarse:puedeLevantarse()})){
+  if(!enRed||!aireTirado(ciclo.aire))for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho]&&!cicloCerca(),puedeLevantarse:puedeLevantarse()})){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
     else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
-    else if(k==="desmayo"){radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}
+    else if(k==="desmayo"){if(enRed)CIC.pide=true;radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}
     else if(k==="cambio"){mochilaCantidad("cartucho",ciclo.aire.repuestos.length);sfx("interact");toast("CARTUCHO CAMBIADO","#83ffd7");cicloGuardar();}
     else if(k==="aliento"){segundoAliento();cicloGuardar();}
     else if(k==="muerte"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");cicloGuardar();}
     else if(k==="reaparece"){reaparecer();cicloGuardar();}
   }
   const a=ciclo.aire,tirado=aireTirado(a);
-  st.inmovil=tirado;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;
-  if(a.caido>0||a.muerto>0)st.hp=0; // así los enemigos lo dejan
+  if(!enRed){st.inmovil=tirado;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
+  if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
   if(ciclo.fuera&&!tirado&&!a.ahogo)radioAire(dt,total,costo);

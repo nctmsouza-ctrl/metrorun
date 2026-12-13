@@ -101,7 +101,7 @@ function redCuadro(dt,inp){
     if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}
     const c=[++red.seq,ix,iz,b,Math.round(cam.yaw*1e4)/1e4,red.usar];
     pendSalto=pendDesliza=false;
-    const destino=red.usar?redDestino(red.usar):null;
+    const destino=red.usar>=PM_USO&&red.usar<PU_BASE?pmDestino(st,red.usar-PM_USO):red.usar&&red.usar<TREPA_SUBE?redDestino(red.usar):null;
     red.usar=0;red.reinicio=false;
     if(MISR.estanque)estanqueFlota(MISR.estanque,FIX);
     redPaso(red.jr,c,FIX);
@@ -111,6 +111,7 @@ function redCuadro(dt,inp){
   }
   if(n===6)acc=0;
   if(nuevos.length&&red.ws&&red.ws.readyState===1)red.ws.send(JSON.stringify(redAdjuntar({t:"c",c:nuevos})));
+  redEscena();
   const k=Math.exp(-12*dt);
   red.err.x*=k;red.err.y*=k;red.err.z*=k;
 }
@@ -125,6 +126,7 @@ function redEstado(m){
   redOtrosEstado(m);
   redEnemigosEstado(m);
   if(m.p)redPuertas(m.p);
+  redCaidas(m.c||[]);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st;
@@ -151,8 +153,8 @@ function redUsarTecla(signo){
   const u=useCur;
   if(!u||(signo<0&&!u.alt))return;
   if(u.puerta){red.usar=u.cod;return;}
-  if(u.sinRed){toast("EN RED EL REFUGIO TODAVÍA NO SE PUEDE VISITAR","#ffe14a",true);return;}
-  if(u.propia){if(signo>0)u.fn();sfx("interact");return;} // cada uno abre sus armarios de armas
+  if(u.pm!==undefined){if(signo>0&&pmDestino(st,u.pm))red.usar=PM_USO+u.pm;sfx("interact");return;}
+  if(u.propia){(signo>0?u.fn:u.alt)();sfx("interact");return;} // cada uno abre sus armarios de armas
   const n=signo*(USE.indexOf(u)+1);
   if(n&&redDestino(n))red.usar=n;
   sfx("interact");

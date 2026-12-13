@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 44 KB, 584 líneas
+## js/config.js — 45 KB, 584 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -26,9 +26,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 4 KB, 102 líneas
+## js/mundo/nivel.js — 5 KB, 105 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:52` `solid:56` `sueloGeo:73`
+`WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:53` `solid:59` `sueloGeo:76`
 
 ## js/mundo/ciclo-dia.js — 4 KB, 72 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -182,9 +182,9 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:27` `RAIN:116`
 
-## js/mundo/metro-base.js — 27 KB, 556 líneas
-_sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
-`TEX_FILE:14` `tex:18` `material:129` `cable:178` `festoon:185` `clothesline:193` `floor:219` `mosaicWall:223` `greenCross:232` `crateStack:252` `beacon:253` `jerseyBarrier:260` `baseBuild:273` `ticketDesk:282` `turnstile:291` `shelf:296` `mezzBuild:305` `railArch:351` `wagonHome:357` `platformBuild:408` `update:472` `build:495` `enterBase:497` `enterMezz:503` `enterPlatform:509` `exit:515` `setSurfaceZone:521` `dispose:522`
+## js/mundo/metro-base.js — 28 KB, 559 líneas
+_dónde queda el que llega a cada parte: [x, y, z, giro]_
+`TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:498` `enterBase:500` `enterMezz:506` `enterPlatform:512` `exit:518` `setSurfaceZone:524` `dispose:525`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
@@ -213,9 +213,9 @@ _percentil 97: una correa o una manguera suelta no engorda el tronco_
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
 
-## js/juego/trajes.js — 15 KB, 168 líneas
+## js/juego/trajes.js — 15 KB, 172 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:68` `_trajeReparte:73` `_trajeConHueso:87` `TRAJE_PONCHO:92` `_trajePoncho:93` `_trajeCuerpo:110` `trajeOri:126` `trajeHuesos:131` `trajePiezas:136` `trajeEspalda:149` `trajePone:151` `_trajeViste:159` `trajeMira:167`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:69` `_trajeReparte:74` `_trajeConHueso:91` `TRAJE_PONCHO:96` `_trajePoncho:97` `_trajeCuerpo:114` `trajeOri:130` `trajeHuesos:135` `trajePiezas:140` `trajeEspalda:153` `trajePone:155` `_trajeViste:163` `trajeMira:171`
 
 ## js/juego/trajes-fisica.js — 12 KB, 129 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
@@ -255,9 +255,9 @@ _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:245` `SFX_COMUN:300` `sfxArma:302` `updAudio:326`
 
-## js/juego/estado.js — 5 KB, 95 líneas
+## js/juego/estado.js — 6 KB, 107 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
-`PROBADOR:7` `saveProg:18` `CJ_:23` `crearJugador:54` `addPlayer:59` `removePlayer:65` `distJugadores:68` `overlaps:69` `toward:70` `respawnAt:75` `respawn:91`
+`PROBADOR:7` `saveProg:20` `progNuevo:22` `progVolver:23` `partidaNueva:25` `CJ_:33` `crearJugador:64` `addPlayer:69` `removePlayer:75` `distJugadores:78` `overlaps:79` `toward:80` `respawnAt:85` `respawn:103`
 
 ## js/core/entrada.js — 6 KB, 97 líneas
 `GAMEKEYS:6` `doUse:58` `readInput:61`
@@ -266,17 +266,17 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
 `toast:7` `popup:25` `updPopups:45`
 
-## js/juego/combate.js — 33 KB, 770 líneas
+## js/juego/combate.js — 33 KB, 773 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:157` `hurt:160` `sumarXP:179` `addXP:180` `CC_:193` `DG_:194` `THREAT:195` `threatDanger:196` `campAlert:199` `patrolEnemy:204` `updateCampGroups:217` `campTarget:224` `directorBudget:233` `spawnEnemy:246` `groundYAt:247` `eOverlap:254` `moveEnemy:261` `hitEnemy:272` `bloaterBurst:297` `killEnemy:304` `premioEnemigo:322` `wander:335` `bossSummon:347` `triggerBossAttack:357` `separateEnemies:399` `updEnemy:417` `dibujarEnemigo:504` `updLights:522` `ss:555` `updZone:559` `lvSprite:572` `lvColor:592` `HBMAT:593` `tacticRole:595` `tacticalTarget:603` `spawnZombieAt:618` `spawnMob:656` `removeEnemy:673` `repartirHorda:675` `updCamps:688` `pensarEnemigos:717` `updCombat:731`
+`HAB:6` `NOISES:31` `emitNoise:32` `updateNoises:37` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `castPulse:118` `castDog:132` `castLink:140` `trySkill:160` `hurt:162` `sumarXP:182` `addXP:183` `CC_:196` `DG_:197` `THREAT:198` `threatDanger:199` `campAlert:202` `patrolEnemy:207` `updateCampGroups:220` `campTarget:227` `directorBudget:236` `spawnEnemy:249` `groundYAt:250` `eOverlap:257` `moveEnemy:264` `hitEnemy:275` `bloaterBurst:300` `killEnemy:307` `premioEnemigo:325` `wander:338` `bossSummon:350` `triggerBossAttack:360` `separateEnemies:402` `updEnemy:420` `dibujarEnemigo:507` `updLights:525` `ss:558` `updZone:562` `lvSprite:575` `lvColor:595` `HBMAT:596` `tacticRole:598` `tacticalTarget:606` `spawnZombieAt:621` `spawnMob:659` `removeEnemy:676` `repartirHorda:678` `updCamps:691` `pensarEnemigos:720` `updCombat:734`
 
 ## js/juego/aire.js — 5 KB, 93 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 23 KB, 416 líneas
+## js/juego/armas.js — 24 KB, 417 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:260` `golpear:265` `tubazo:274` `dispararArma:297` `disparar:329` `K_ALZA:353` `armasEntrada:355` `updArmas:380` `sueltaMunicion:406`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:89` `MIRA:93` `apuntar:95` `dispersion:120` `desviar:127` `ESTELAS:135` `estela:141` `bocaArma:150` `VUELO:157` `lanzar:166` `CLAVADAS:184` `clavar:185` `updClavadas:192` `impacto:202` `AR_DUERME:213` `updVuelo:214` `encarar:261` `golpear:266` `tubazo:275` `dispararArma:298` `disparar:330` `K_ALZA:354` `armasEntrada:356` `updArmas:381` `sueltaMunicion:407`
 
 ## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -306,75 +306,95 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 10 KB, 189 líneas
+## js/juego/avanzadas.js — 10 KB, 199 líneas
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:15` `avzBateria:27` `avzVanoOcupado:33` `avzCaja:38` `avzDespertar:43` `avanzadaUsar:46` `avanzadaSuelta:76` `avzTermina:83` `avzOla:105` `avzGuiar:121` `avanzadaPaso:133` `avanzadaCalmar:169` `avanzadaEncender:177` `avanzadaSegura:184`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:15` `avzBateria:27` `avzVanoOcupado:33` `avzCaja:38` `avzDespertar:43` `avanzadaUsar:46` `avanzadaSuelta:76` `avzTermina:83` `avzOla:105` `avzGuiar:121` `avanzadaPaso:133` `avzRuido:169` `avanzadaCalmar:179` `avanzadaEncender:187` `avanzadaSegura:194`
 
-## js/juego/estanque.js — 6 KB, 118 líneas
-_fase: 0 parada · 1 bomba armada · 2 huyendo del agua · 3 andando_
-`EQ_:7` `nuevoEstanque:9` `estanqueBalsas:19` `estanqueAguaEn:25` `estanqueNada:35` `estanqueUsar:47` `estanqueHorda:76` `estanquePaso:90`
+## js/juego/estanque.js — 7 KB, 136 líneas
+_dónde está cada punto de uso_
+`EQ_:7` `EV_P:10` `nuevoEstanque:13` `estanqueBalsas:23` `estanqueAguaEn:29` `estanqueNada:39` `estanqueUsar:51` `estanqueHorda:80` `estanqueFlota:94` `estanqueRuido:99` `estanquePaso:109`
 
 ## js/juego/posta.js — 2 KB, 37 líneas
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
+## js/juego/torre-mover.js — 4 KB, 69 líneas
+_trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
+`TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:14` `huecoEmpezar:22` `torreMover:29` `huecoPaso:61`
+
 ## js/core/fisica.js — 13 KB, 322 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:225`
 
-## js/core/red-comun.js — 6 KB, 92 líneas
+## js/core/red-comun.js — 8 KB, 106 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:31` `RED_VER:33` `RED_VER_B:34` `redLeer:36` `redPoner:37` `redComandoValido:38` `redDestino:43` `redPaso:50` `redResorte:76` `redAparicion:78` `redHuella:87`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:33` `RED_VER:35` `RED_VER_B:36` `redLeer:38` `redPoner:39` `redComandoValido:40` `redDestino:46` `redPaso:53` `redPasoYa:57` `redResorte:90` `redAparicion:92` `redHuella:101`
 
-## js/core/red-enemigos.js — 12 KB, 246 líneas
+## js/core/red-misiones.js — 7 KB, 119 líneas
+_deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores_
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesNuevas:18` `misionesPoner:24` `misionLugar:32` `misionUsar:49` `misionXP:79` `redPasoMisiones:85` `misionesFoto:105` `misionesVer:114`
+
+## js/core/red-ciclo.js — 7 KB, 126 líneas
+_m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `vinculoSalta:25` `CIR:33` `cicloKilos:35` `redCae:42` `cicloUsar:53` `redPasoCiclo:86`
+
+## js/core/red-enemigos.js — 12 KB, 250 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:150` `redEnemigosEstado:160` `redQuitar:208` `redAtaque:210` `updZombisRed:225`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:97` `redVer:108` `ZR_PASO:128` `redGolpe:130` `redRuido:138` `redTiro:140` `redAdjuntar:142` `redVida:154` `redEnemigosEstado:164` `redQuitar:212` `redAtaque:214` `updZombisRed:229`
 
-## js/core/camara.js — 28 KB, 428 líneas
+## js/core/camara.js — 28 KB, 429 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:73` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:267` `mkSmoke:268` `STM:278` `mkSteam:279` `SPL:289` `mkSplash:290` `MST:304` `mkMist:305` `updFX:319` `updAmbient:364`
+`dogPose:5` `animarCuerpo:36` `animate:73` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:268` `mkSmoke:269` `STM:279` `mkSteam:280` `SPL:290` `mkSplash:291` `MST:305` `mkMist:306` `updFX:320` `updAmbient:365`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 522 líneas
+## js/juego/hud.js — 21 KB, 523 líneas
 _retrato pixelado_
 `ROL_RETRATO:24` `elegirVocacion:26` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:126` `MAPLBL:129` `bmScale:137` `bmX:138` `drawBigMap:139` `toggleBigMap:226` `enemyNear:290` `wT:300` `wS:301` `hudArma:315` `hud:331` `togglePanel:395` `syncAudioUI:411` `lockPtr:492` `startGame:493`
 
-## js/juego/ciclo-aire.js — 13 KB, 231 líneas
+## js/juego/ciclo-aire.js — 13 KB, 232 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `radio:38` `RADIO_NIVEL:47` `radioAire:49` `cicloSalir:62` `cicloLlegar:69` `caerEnCombate:80` `segundoAliento:89` `soltarBolsa:99` `recogerBolsa:112` `reaparecer:126` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:199`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `radio:38` `RADIO_NIVEL:47` `radioAire:49` `cicloSalir:62` `cicloLlegar:69` `caerEnCombate:80` `segundoAliento:89` `soltarBolsa:99` `recogerBolsa:112` `reaparecer:126` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:200`
 
-## js/juego/ciclo-base.js — 5 KB, 97 líneas
+## js/juego/ciclo-base.js — 5 KB, 102 líneas
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
-`alijoDescargar:9` `alijoSacar:31` `alijoDibujar:48` `alijoAbrir:65` `alijoCerrar:72` `alijoInstalar:85`
+`alijoDescargar:9` `alijoSacar:35` `alijoDibujar:53` `alijoAbrir:70` `alijoCerrar:77` `alijoInstalar:90`
 
-## js/juego/minijuegos-vista.js — 6 KB, 92 líneas
+## js/juego/minijuegos-vista.js — 6 KB, 93 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
-`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:78` `linternaCambia:81` `updLinterna:83`
+`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:82` `updLinterna:84`
 
-## js/juego/avanzadas-vista.js — 21 KB, 294 líneas
+## js/juego/avanzadas-vista.js — 19 KB, 265 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:12` `AVZ_LUZ:15` `avanzadasEmpezar:21` `avanzadasGuardar:33` `AVZ_NO:36` `avzUsar:38` `avanzadaSoltar:51` `avzPisosFaltan:56` `avzBitacora:57` `avzBotiquin:61` `avzPremio:66` `avzHueco:101` `avzTrepa:114` `avzBajarse:119` `avanzadaTrepar:121` `avzMalla:155` `GEO:163` `avzPintar:200` `avzZumbido:228` `avzPanel:234` `avanzadasMinimapa:246` `avzContar:257` `updAvanzadas:283`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:34` `AVZ_NO:37` `avzUsar:40` `avzNo:49` `avanzadaSoltar:56` `avzPisosFaltan:63` `avzBitacora:64` `avzBotiquin:68` `avzPremio:73` `avzHueco:107` `avzTrepa:118` `avzMalla:124` `GEO:132` `avzPintar:169` `avzZumbido:197` `avzPanel:203` `avanzadasMinimapa:215` `avzContar:226` `updAvanzadas:252`
 
-## js/juego/estanque-vista.js — 17 KB, 217 líneas
+## js/juego/estanque-vista.js — 16 KB, 216 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
-`EV_NO:6` `estanqueGuardar:12` `EV_P:14` `evOlas:18` `evFundir:26` `evMalla:40` `GEO:51` `evUsar:108` `evBitacora:116` `evPremio:122` `estanqueEmpezar:142` `evContar:151` `evPanel:173` `updEstanque:185`
+`EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evMalla:37` `GEO:48` `evUsar:106` `evBitacora:115` `evPremio:121` `estanqueEmpezar:141` `evContar:150` `evPanel:171` `updEstanque:183`
 
-## js/juego/posta-vista.js — 4 KB, 63 líneas
+## js/juego/posta-vista.js — 5 KB, 70 líneas
 _un cuadro (lo llama el bucle)_
-`POSTA:5` `postaCaja:6` `postaIniciar:13` `postaPremio:27` `postaContar:36` `updPosta:45`
+`POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
+
+## js/juego/ciclo-red.js — 4 KB, 83 líneas
+_lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia_
+`CIC:5` `cicloAvisa:8` `cicloAdjuntar:9` `redEscena:14` `redCaidas:24` `cicloCerca:31` `curables:41` `cicloSuceso:46` `alijoPide:78` `alijoRed:82`
+
+## js/juego/misiones-red.js — 3 KB, 60 líneas
+_el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
+`misionPide:6` `redMisiones:9` `misionSuceso:28` `misionJuego:46` `updMisionesRed:51`
 
 ## js/core/escenas.js — 20 KB, 550 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
-## js/core/red.js — 8 KB, 156 líneas
+## js/core/red.js — 8 KB, 162 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:73` `redCuadro:82` `redEstado:115` `redPuertas:139` `redUsarTecla:146`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:75` `redCuadro:84` `redEstado:119` `redPuertas:145` `redUsarTecla:152`
 
-## js/juego/red-otros.js — 5 KB, 99 líneas
+## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:43` `otroMuestra:58` `updOtros:80`
 
@@ -385,9 +405,9 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:86`
 
-## js/core/bucle.js — 6 KB, 126 líneas
-_salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
-`saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:77`
+## js/core/bucle.js — 6 KB, 138 líneas
+_deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
+`saveSession:12` `openBackpack:23` `closeBackpack:33` `prepararRefugio:68` `frame:88`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

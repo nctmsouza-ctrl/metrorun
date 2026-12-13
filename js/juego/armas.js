@@ -222,10 +222,11 @@ function updVuelo(dt){
     const h=rayoEnemigos(p[0],p[1],p[2],d[0],d[1],d[2],tope,0.1);
     // dardo médico: cura al compañero que toca en vez de dañarlo
     let amigo=null;
-    if(a.cura&&afinDe(s.j,a))for(const j of players)if(j!==s.j){
+    if(a.cura&&afinDe(s.j,a))for(const j of enRed?curables(s.j):players)if(j!==s.j){
       const t=clamp((j.st.x-p[0])*d[0]+(j.st.y+0.9-p[1])*d[1]+(j.st.z-p[2])*d[2],0,tope);
       if(Math.hypot(j.st.x-p[0]-d[0]*t,(j.st.y+0.9-p[1]-d[1]*t)*0.5,j.st.z-p[2]-d[2]*t)<0.5&&(!h.e||t<h.t))amigo=j;
     }
+    if(amigo&&enRed){if(!ZR.ajeno)misionPide("cura","dardo",amigo.id);s.a=false;s.m.visible=false;continue;} // la vida la sube el servidor
     if(amigo){
       amigo.st.hp=Math.min(hpMax(amigo.prog),amigo.st.hp+a.cura);
       popup("+"+a.cura,amigo.st.x,amigo.st.y+2,amigo.st.z,"#7fdca8");s.a=false;s.m.visible=false;continue;
