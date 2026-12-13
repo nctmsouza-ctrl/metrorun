@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/habilidades.css">
 <link rel="stylesheet" href="css/inventario.css">
 <link rel="stylesheet" href="css/ciclo.css">
 <link rel="stylesheet" href="css/inicio.css">
@@ -23,8 +24,8 @@
     <div class="bar sta"><i id="sta"></i></div>
   </div>
   <div id="skills"><div id="sks"></div></div>
-  <div id="help" class="t"><b>WASD</b> mover · <b>Espacio</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b>Shift</b> sprint · <b>C</b> deslizar · <b>Z</b> caminar · otra vez, agacharse · otra, normal · <b>Rueda</b>/<b>V</b> cámara<br><b>E</b> interactuar · <b>I</b> mochila · <b>H</b> botiquín · <b id="teclaFiltro2">F</b> (mantener) cambiar filtro · <b>Clic</b>/<b>1</b> disparar · <b>clic der.</b> apuntar · <b>R</b> recargar · <b>X</b> cambiar arma · <b>G</b> lanzables (mantén clic y suelta) · <span id="ayudaHab"></span> · <b>Esc</b> cerrar menú<br><b>Mando Xbox:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</div>
-  <div id="keys" class="t"><b>F1</b> controles · <b>E</b> usar · <b>I</b> mochila · <b>H</b> botiquín · <b id="teclaFiltro">F</b> filtro · <b>L</b> linterna · <b>M</b> mapa · <b>T</b> ajustes</div>
+  <div id="help" class="t"><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b> mover · <b data-t="Space">ESPACIO</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b data-t="ShiftLeft">SHIFT</b> sprint · <b data-t="KeyC">C</b> deslizar · <b data-t="KeyZ">Z</b> caminar · otra vez, agacharse · otra, normal · <b>Rueda</b>/<b data-t="KeyV">V</b> cámara<br><b data-t="KeyE">E</b> interactuar · <b data-t="KeyI">I</b> mochila · <b data-t="KeyH">H</b> botiquín · <b data-t="KeyF">F</b> (mantener) cambiar filtro · <b>Clic</b>/<b data-t="Digit1">1</b> disparar · <b>clic der.</b> apuntar · <b data-t="KeyR">R</b> recargar · <b data-t="KeyX">X</b> cambiar arma · <b data-t="KeyG">G</b> lanzables (mantén clic y suelta) · <span id="ayudaHab"></span> · <b>Esc</b> cerrar menú<br><b>Mando Xbox:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</div>
+  <div id="keys" class="t"><b>F1</b> controles · <b data-t="KeyE">E</b> usar · <b data-t="KeyI">I</b> mochila · <b data-t="KeyH">H</b> botiquín · <b id="teclaFiltro" data-t="KeyF">F</b> filtro · <b data-t="KeyL">L</b> linterna · <b data-t="KeyM">M</b> mapa · <b data-t="KeyK">K</b> habilidades y teclas · <b data-t="KeyT">T</b> ajustes</div>
   <div id="toast"></div>
   <div id="radio" hidden><b id="radioQuien" class="cinta"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
   <div id="flash"></div>
@@ -33,7 +34,7 @@
     <button id="invitar" type="button" hidden>Invitar amigos</button>
     <h2>Sonido</h2>
     <div class="row"><label><span>Volumen general</span><span id="volv">75%</span></label><input id="vol" type="range" min="0" max="100" step="5" value="75"></div>
-    <button id="muteBtn" type="button">Silenciar</button><button id="unstuck" type="button">Destrabar jugador</button>
+    <button id="muteBtn" type="button">Silenciar</button><button id="unstuck" type="button">Destrabar jugador</button><button id="verLibro" type="button">Habilidades y teclas</button>
     <h2 style="margin-top:14px">Ajustes de movimiento</h2>
     <div id="sliders"></div>
     <div class="row"><label>Resolución de la imagen</label>
@@ -183,6 +184,7 @@
 <script src="js/juego/particulas.js"></script>
 <script src="js/core/audio.js"></script>
 <script src="js/juego/estado.js"></script>
+<script src="js/core/teclas.js"></script>
 <script src="js/core/entrada.js"></script>
 <script src="js/juego/avisos.js"></script>
 <script src="js/juego/radio.js"></script>
@@ -229,6 +231,7 @@
 <script src="js/core/red.js"></script>
 <script src="js/juego/red-otros.js"></script>
 <script src="js/juego/inicio-escena.js"></script>
+<script src="js/juego/habilidades-libro.js"></script>
 <script src="js/juego/menu.js"></script>
 <script src="js/juego/inventario-cuerpo.js"></script>
 <script src="js/juego/inventario-vista.js"></script>

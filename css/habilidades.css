@@ -1,0 +1,37 @@
+/* Habilidades: la barra de abajo (habilidades-vista.js) y el libro (habilidades-libro.js). Se lee sobre placa; lo que se toca va en cinta, sobre lona */
+#skills{position:absolute;left:50%;bottom:1.4em;transform:translateX(-50%);pointer-events:none}
+#sks{display:flex;gap:.6em}
+.sk{position:relative;width:5.2em;height:5.2em;border:.16em solid var(--linea);background:var(--tunel);transition:border-color .25s}
+/* --k: cuánto le falta, de 0 (recién usada) a 1; se va aclarando y recién lista toma su color */
+.sk img{display:block;width:100%;height:100%;filter:grayscale(1) brightness(calc(.28 + .4*var(--k,0)))}
+.sk.lista{border-color:var(--papel)}.sk.lista img{filter:none}
+.sk .cinta{position:absolute;left:50%;top:-.75em;padding:.1em .6em .06em;font-size:1.1em;line-height:1.1;white-space:nowrap;transform:translateX(-50%) rotate(-.7deg)}
+.sk:not(.lista) .cinta{filter:brightness(.6)}
+
+#libro:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.15em;cursor:default;pointer-events:auto}
+#libro section{width:82em;max-width:96%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:1.1em;padding:1.9em 2.4em}
+#libro header,#libro footer,#libro .pie{display:flex;align-items:center;gap:1.2em}
+#libro header nav{flex:1;display:flex;gap:.5em}
+#libro h2{margin:0;font-size:1.7em}
+#libro h3{margin:0;font:700 condensed 1.75em/1.1 var(--letrero)}
+#libro p{margin:0}
+#libro button.cur{border-color:var(--ocre);color:var(--ocre)}
+#libro .vocs{display:grid;grid-template-columns:repeat(6,1fr);gap:.5em}
+#libro .recurso{margin:1em 0;padding:.7em 1em;background:var(--placa);clip-path:var(--corte);color:var(--polvo)}
+#libro .recurso b{margin-right:.8em;color:var(--papel);font:700 condensed 1.25em var(--letrero)}
+#libro .fichas{display:grid;gap:.8em}
+#libro article{display:flex;align-items:center;gap:1.5em;min-height:10em;padding:1em 1.5em 1em 1em;background:var(--placa);clip-path:var(--corte)}
+#libro article img{width:8.4em;height:8.4em;flex:none;border:.16em solid var(--papel)}
+#libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
+#libro .que{flex:1;display:grid;gap:.35em}
+#libro .que small{font-size:1em;color:var(--polvo)}
+#libro .que p{max-width:44em;font-size:1.15em;line-height:1.35}
+#libro .que .como{font-size:1em;color:var(--polvo)}
+/* la tecla: un pedazo de cinta rotulada */
+#libro button.tecla{flex:none;min-width:6.2em;padding:.35em .9em .3em;border:0;background:var(--tira),#cfc5a8;color:#1c1d19;font:700 condensed 1.2em/1.2 var(--letrero)}
+#libro button.tecla:hover{background:var(--tira),#e4dbc0}
+#libro button.tecla.espera{background:var(--tira),var(--ocre)}
+#libro .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em 1em}
+#libro .lista div{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.45em .7em;background:var(--placa)}
+#libro .pie{justify-content:space-between;margin-top:1em;color:var(--polvo)}
+#libro footer{min-height:2.4em}#libro footer p{font-size:1.1em}#libro footer span{display:flex;gap:.5em}

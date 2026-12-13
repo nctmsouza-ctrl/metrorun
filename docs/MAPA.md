@@ -267,6 +267,10 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _voc: vocación elegida en el menú (js/juego/menu.js)_
 `PROBADOR:7` `saveProg:19` `progNuevo:21` `progVolver:22` `partidaNueva:24` `CJ_:32` `crearJugador:63` `addPlayer:68` `removePlayer:74` `distJugadores:77` `overlaps:78` `toward:79` `respawnAt:84` `respawn:102`
 
+## js/core/teclas.js — 5 KB, 54 líneas
+_le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
+`TECLAS:6` `T_VENTANA:11` `T_NOMBRE:12` `teclaPone:20` `teclasGuarda:27` `teclasRestaura:28` `teclasRotula:30` `teclaTraduce:33`
+
 ## js/core/entrada.js — 6 KB, 104 líneas
 `GAMEKEYS:6` `doUse:60` `readInput:64`
 
@@ -306,9 +310,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
 `ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:51` `empunarLanzable:82` `lanzableEntrada:89` `arrojar:96` `soltarLanzable:107` `updLanzable:117` `nube:166` `piso:174` `luz:178` `COL:203` `explota:206`
 
-## js/juego/habilidades.js — 15 KB, 267 líneas
+## js/juego/habilidades.js — 15 KB, 268 líneas
 _un generador en la Torre o pegado a ella mueve el ascensor_
-`HAB:7` `HABZ:8` `habCorriente:19` `zonaPone:24` `habZona:33` `habHace:55` `habServidor:74` `cargaSalta:88` `cuerdaEmpezar:95` `cuerdaPaso:106` `habGolpe:126` `habMuerte:127` `habRegen:128` `habNo:131` `trySkill:133` `habGasta:141` `habEntrada:146` `habCaida:148` `habPide:153` `habDelante:161` `habMira:166` `habCae:171` `habPared:173` `habAmarra:182` `HACE:196` `habEmbiste:246` `habSuceso:259`
+`HAB:7` `HABZ:8` `habCorriente:19` `zonaPone:24` `habZona:33` `habHace:55` `habServidor:74` `cargaSalta:88` `cuerdaEmpezar:95` `cuerdaPaso:106` `habGolpe:127` `habMuerte:128` `habRegen:129` `habNo:132` `trySkill:134` `habGasta:142` `habEntrada:147` `habCaida:149` `habPide:154` `habDelante:162` `habMira:167` `habCae:172` `habPared:174` `habAmarra:183` `HACE:197` `habEmbiste:247` `habSuceso:260`
 
 ## js/juego/arsenal.js — 4 KB, 66 líneas
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
@@ -378,17 +382,17 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 20 KB, 495 líneas
+## js/juego/hud.js — 20 KB, 493 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:208` `hudVe:274` `hudAparece:275` `wT:291` `wS:292` `hudArma:305` `hud:321` `togglePanel:366` `syncAudioUI:381` `lockPtr:463` `startGame:464`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:208` `hudVe:274` `hudAparece:275` `wT:289` `wS:290` `hudArma:303` `hud:319` `togglePanel:364` `syncAudioUI:379` `lockPtr:461` `startGame:462`
 
-## js/juego/ciclo-aire.js — 13 KB, 224 líneas
+## js/juego/ciclo-aire.js — 13 KB, 222 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `RADIO_NIVEL:38` `radioAire:40` `cicloSalir:53` `cicloLlegar:59` `caerEnCombate:70` `segundoAliento:79` `soltarBolsa:89` `recogerBolsa:102` `reaparecer:116` `columnaLuz:126` `BALIZA:134` `updBaliza:137` `BOLSA:142` `ponerBolsa:151` `hudAire:167` `updCiclo:191`
+`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:32` `mochilaCantidad:33` `RADIO_NIVEL:36` `radioAire:38` `cicloSalir:51` `cicloLlegar:57` `caerEnCombate:68` `segundoAliento:77` `soltarBolsa:87` `recogerBolsa:100` `reaparecer:114` `columnaLuz:124` `BALIZA:132` `updBaliza:135` `BOLSA:140` `ponerBolsa:149` `hudAire:165` `updCiclo:189`
 
-## js/juego/habilidades-vista.js — 20 KB, 277 líneas
+## js/juego/habilidades-vista.js — 18 KB, 269 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
-`HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:220` `ONDAS:228` `habOnda:231` `updHab:233` `HICO:250` `HIC:258` `hudHab:262` `habCambio:276`
+`HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:220` `ONDAS:228` `habOnda:231` `updHab:233` `HIC:250` `hudHab:255`
 
 ## js/juego/ciclo-base.js — 5 KB, 102 líneas
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
@@ -448,6 +452,10 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 
 ## js/juego/inicio-escena.js — 19 KB, 215 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
+
+## js/juego/habilidades-libro.js — 8 KB, 97 líneas
+_qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
+`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:83`
 
 ## js/juego/menu.js — 8 KB, 129 líneas
 _opciones: una por vocación; la Artista además elige rama_

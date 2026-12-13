@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/habilidades-vista.js — lo que se ve y se oye de las habilidades: lo que queda en el mundo (HV, lo llama updZonas),
-   el rastro del perro, el brillo del personaje cuando la definitiva está lista y los tres íconos del HUD.
+   el rastro del perro, el brillo del personaje cuando la definitiva está lista y los tres íconos del HUD (img/habilidades).
    Reglas y teclas en habilidades.js. Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCOL={atleta:0xd9682a,ingeniero:0xd6a83c,medica:0x4fae80,veterinario:0x3fa5b1,grafitera:0xc2358f,cantante:0xa77bd0}; // color de cada vocación
@@ -246,31 +246,23 @@ function updHab(dt){
   if(habHalo.visible){habHalo.material.color.setHex(HCOL[prog.voc]);habHalo.material.opacity=k;habHalo.position.set(st.x,st.y+1,st.z);}
 }
 
-/* ================= HUD: tres íconos que se encienden cuando están listos ================= */
-const HICO={ // dibujos de una tinta, en 48×48
-  atleta:["M6 30l14-16 8 4 12-4 2 8-11 5 3 15h-8l-4-11-10 7z","M4 10l40 14v4L4 14zM20 22h4v6h6v12h-5v-7h-4v7h-5V28h4z","M26 3L10 27h11l-3 18 20-26H26z"],
-  ingeniero:["M8 16h20v4h16v5H28v5H8zM16 32h5l5 13h-5l-3-7-3 7h-5z","M6 14h36v24H6zm20 3l-9 11h6l-2 8 10-12h-7z","M24 2l4 13 13-5-7 12 11 6-13 3 2 14-10-9-10 9 2-14L3 28l11-6-7-12 13 5z"],
-  medica:["M32 4l12 12-4 4-3-3-5 5 2 2-16 16-7 1-6 6-3-3 6-6 1-7 16-16 2 2 5-5-4-4z","M14 8h20v6H14zM11 17h26v25H11zm10 5v5h-5v6h5v5h6v-5h5v-6h-5v-5z","M24 44L6 25a11 11 0 0 1 18-13 11 11 0 0 1 18 13zM21 18v6h-6v5h6v6h6v-6h6v-5h-6v-6z"],
-  veterinario:["M12 3l8 9h9l4 8 11 4v6l-4 4H30l-3 5H8l3-14zM9 41h19v4H7z","M24 22c8 0 13 8 13 14s-6 7-13 5c-7 2-13 1-13-5s5-14 13-14zM10 14a4 6 0 1 0 .1 0zM38 14a4 6 0 1 0 .1 0zM18 4a4 6 0 1 0 .1 0zM30 4a4 6 0 1 0 .1 0z","M4 8l5 5h6l3 6-3 5H4zM30 8l5 5h6l3 6-3 5H30zM17 26l5 5h6l3 6-3 5H17z"],
-  grafitera:["M24 3c8 12 14 18 14 27a14 14 0 0 1-28 0C10 21 16 15 24 3zM4 40h5v5H4zM40 40h5v5h-5z","M24 3l17 18H30v24H18V21H7z","M4 8h40v30H4zm4 25h32L29 17l-8 10-4-4zM14 12a3 3 0 1 0 .1 0zM10 40h4v6h-4zM32 40h4v4h-4z"],
-  cantante:["M5 17h9l12-10v34L14 31H5zM31 14l4-3c6 7 6 19 0 26l-4-3c4-6 4-14 0-20zM39 8l4-3c8 10 8 28 0 38l-4-3c6-9 6-23 0-32z","M11 3h26v42H11zm13 4a5 5 0 1 0 .1 0zm0 14a9 9 0 1 0 .1 0z","M17 6l24-4v30a7 6 0 1 1-5-6V13l-14 3v21a7 6 0 1 1-5-6z"]
-};
+/* ================= HUD: tres íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
 const HIC=[1,2,3].map(i=>{
-  const d=document.createElement("div");d.className="sk";d.innerHTML='<div class="ic"></div><span class="k"></span>';d.children[1].textContent=habTecla(HRAN[i]);$("sks").append(d);
-  return {d,ic:d.children[0],lista:null};
+  const d=document.createElement("div"),im=document.createElement("img"),k=document.createElement("span");
+  d.className="sk";im.alt="";k.className="cinta";k.dataset.t=HAB.teclas[HRAN[i]];d.append(im,k);$("sks").append(d);
+  return {d,im,lista:null,k:-1};
 });
 function hudHab(){
   if(HIC.voc!==prog.voc){
-    HIC.voc=prog.voc;HIC.cambio=true;$("ayudaHab").textContent=habTexto(prog.voc);
-    HIC.forEach((h,i)=>{h.ic.style.setProperty("--dib",'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill-rule="evenodd" d="'+HICO[prog.voc][i]+'"/></svg>')+'")');h.lista=null;});
+    HIC.voc=prog.voc;$("ayudaHab").textContent=habTexto(prog.voc);
+    HIC.forEach((h,i)=>{h.im.src=habIcono(prog.voc,HRAN[i+1]);h.lista=null;});
   }
   HIC.forEach((h,i)=>{
-    const l=habLista(i+1);
+    const l=habLista(i+1),k=Math.round(habAvance(i+1)*20)/20;
+    if(k!==h.k){h.k=k;h.d.style.setProperty("--k",k);}
     if(l===h.lista)return;
     // volvió a estar lista: una nota corta (la definitiva, dos)
     if(l&&h.lista===false&&started){tone(520+i*90,660+i*90,0.12,"sine",0.03);if(i===2)tone(780,1040,0.35,"sine",0.035);}
-    h.lista=l;HIC.cambio=true;h.d.classList.toggle("lista",l);
+    h.lista=l;h.d.classList.toggle("lista",l);
   });
 }
-// ¿se usó o quedó lista alguna desde la última vez?
-function habCambio(){const c=!!HIC.cambio;HIC.cambio=false;return c;}

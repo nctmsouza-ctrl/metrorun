@@ -587,7 +587,7 @@ const CONFIG = {
     barraJefe: false,       // barra grande del jefe arriba, con su retrato y nombre
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // salpicadura y "inflado" del enemigo al pegarle
-    aparece: { vida: 5, vidaBaja: 0.5, habilidad: 3, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
 

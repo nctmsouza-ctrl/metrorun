@@ -270,23 +270,21 @@ addEventListener("keydown",e=>{
   }
 });
 // cada pieza aparece cuando importa y se va sola (CONFIG.pantalla.aparece)
-const VE={vida:0,hab:0,arma:0,hp:st.hp,llave:""};
+const VE={vida:0,arma:0,hp:st.hp,llave:""};
 function hudVe(el,si){si=!!si;if(el._ve!==si){el._ve=si;el.classList.toggle("ve",si);}}
 function hudAparece(dt){
   const A=CONFIG.pantalla.aparece,s=st,a=armaInfo(),baja=s.hp<hpMax()*A.vidaBaja;
   if(s.hp<VE.hp-0.1)VE.vida=A.vida;
-  if(habCambio())VE.hab=A.habilidad; // se usó una, o una quedó lista
   const llave=AR.id+armaB.textContent+armaR.textContent+armaL.textContent;
   if(llave!==VE.llave||AR.rec||AR.mira||AR.tens>0||AR.apunta)VE.arma=A.arma;
   VE.hp=s.hp;VE.llave=llave;
   hudVe(ufEl,VE.vida>0||baja||!staEl._llena);
-  hudVe(skillsEl,VE.hab>0);
   hudVe(armaEl,VE.arma>0);
   if(ufEl._baja!==baja){ufEl._baja=baja;ufEl.classList.toggle("baja",baja);}
-  VE.vida-=dt;VE.hab-=dt;VE.arma-=dt;
+  VE.vida-=dt;VE.arma-=dt;
 }
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
-const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf"),skillsEl=$("skills");
+const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf");
 const bbEl=$("bossbar"),bbiEl=$("bbi"),bbnEl=$("bbn");
 function wT(el,v){v=String(v);if(el._t!==v){el._t=v;el.textContent=v;}}
 function wS(el,p,v){v=String(v);const k="_s"+p;if(el[k]!==v){el[k]=v;el.style[p]=v;}}
@@ -309,7 +307,7 @@ function hudArma(){
   if(armaEl._id!==AR.id){armaEl._id=AR.id;armaI.style.backgroundImage="url(img/objetos/"+AR.id+".png)";}
   wT(armaB,a.mun||a.lanza?c:"—");wT(armaR,a.mun?"/ "+r:"");
   const b=enMano(),lz=b?["lanzable","lanzable2"].map(k=>b.ranura(k)).filter(k=>k&&k!==AR.id).map(k=>ARMAS[k].corto+" ×"+b.quantity(k)).join(" · "):"";
-  wT(armaL,lz?"G  "+lz:"");
+  wT(armaL,lz?teclaVe("KeyG")+"  "+lz:"");
   const vacia=!!a.mun&&c<=0;
   if(armaEl._v!==vacia){armaEl._v=vacia;armaEl.classList.toggle("vacia",vacia);}
   wS(armaT,"width",AR.rec?pct(AR.rec.t/AR.rec.dur*100):a.tensar?pct(AR.tens*100):"0%");

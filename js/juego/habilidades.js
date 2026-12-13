@@ -120,8 +120,9 @@ function cuerdaPaso(s,dt,inp){
 /* ================= El jugador de este PC ================= */
 const HB={ult:0,embiste:null,guia:null,no:0,prueba:/[?&]habilidades\b/.test(location.search)};
 const habMia=i=>HAB[prog.voc][HRAN[i]];
-const habTexto=v=>"Habilidades: "+HRAN.slice(1).map(k=>habTecla(k)+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
-const habTecla=k=>HAB.teclas[k].replace(/^(Key|Digit)/,"");
+const habTexto=v=>"Habilidades: "+HRAN.slice(1).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
+// cuánto lleva la ranura i para estar lista, de 0 a 1
+const habAvance=i=>{const H=habMia(i),r=1-st.cd[i]/H.recarga;return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
 const habGana=n=>{if(n)st.en=Math.min(enMax(),st.en+n);};
 function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc].recurso.golpe);}
 function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc].recurso.muerte);}

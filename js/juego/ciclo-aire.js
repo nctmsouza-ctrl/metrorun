@@ -10,8 +10,6 @@ const ciclo={
   salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
-const teclaFiltro=CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/,"");
-$("teclaFiltro").textContent=$("teclaFiltro2").textContent=teclaFiltro;
 const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire)});
 function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
@@ -184,7 +182,7 @@ function hudAire(total,costo,enBase){
   wT(caidoTx,a.muerto>0?"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
     a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
     enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene E. Puedes arrastrarte."):
-    puedeLevantarse()?"Mantén "+teclaFiltro+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
+    puedeLevantarse()?"Mantén "+teclaVe(CONFIG.aire.teclaCartucho)+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */

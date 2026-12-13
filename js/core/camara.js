@@ -258,8 +258,8 @@ if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=p
 if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
-  if(best)hintEl.textContent=(best.aviso?"":"E · ")+best.txt;
-  const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=caido;}
+  if(best)hintEl.textContent=conTeclas((best.aviso?"":"E · ")+best.txt);
+  const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=conTeclas(caido);}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
   rain.visible=hasWeather&&!inInt;
   }

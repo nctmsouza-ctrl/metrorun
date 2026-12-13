@@ -8,7 +8,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 
 ## Estado
 - Habilidades por vocación (por jugar, rama `claude/habilidades`, hecho con Claude): táctica (Q, gasta el recurso propio), comodidad (2, queda en el mundo para todos) y definitiva (3, se carga peleando); mando LB · ← · Y. También en red (`RED_VERSION` 16).
-  `habilidades.js`, `habilidades-vista.js`, `CONFIG.habilidades`; con `?habilidades` no gastan ni esperan. Pruebas: `node tests/habilidades.js` y `node tests/red-habilidades.js`.
+  `habilidades.js`, `habilidades-vista.js`, `CONFIG.habilidades`; con `?habilidades` no gastan ni esperan. Libro y teclas a elección con K (`habilidades-libro.js`, `js/core/teclas.js`); íconos en `img/habilidades` (`tools/iconos/habilidades.py`). Pruebas: `node tests/habilidades.js` y `node tests/red-habilidades.js`.
   Falta: variantes, ajustar números, y guardar generador, flechas y mural con la partida (hoy duran lo que dura la sala).
 - Carrera, camino A (por jugar, rama `claude/carrera`, hecho con Claude): sprint propio, pies que no patinan, brazo izquierdo que bracea, cámara y sonido al compás de los pies, arranque con impulso. Perillas en `CONFIG.carrera`. Prueba: `node tests/regresion.js carrera`. Sigue el camino B: capturas reales mezcladas por velocidad, con arranques, frenadas y giros.
 - El Ariete, jefe de la Torre (por jugar, hecho con Claude): llega al volver la corriente y la Torre se gana al vencerlo. Blindado de frente; débil en el visor y en los dos tanques de la espalda; aturdido si embiste un muro.
