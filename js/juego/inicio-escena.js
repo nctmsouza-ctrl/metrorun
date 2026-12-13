@@ -23,6 +23,8 @@ const vistaPrevia={
     this.faltan=Object.keys(this.LUGAR); // los cuerpos se crean de a uno por cuadro para no trabar la carga
     requestAnimationFrame(()=>this.cuadro());
   },
+  // el mundo de atrás ya se dibujó 8 veces y terminó de armar lo cercano: hasta empezar a jugar no hace falta tocarlo
+  mundoDescansa(){return this.cubre&&this.salto>=64&&!AQQ.length&&!AQCUR;},
   cerrar(){this.modo("portada");},
   apagar(){this.viva=this.cubre=false;if(this.r){this.r.dispose();this.r.forceContextLoss();this.r=null;}},
   modo(f){this.fase=f;$("start").dataset.fase=f;},
@@ -166,7 +168,7 @@ const vistaPrevia={
     requestAnimationFrame(()=>this.cuadro());
     const t0=performance.now(),dt=Math.min(0.1,(t0-this.antes)/1000),c=$("vista"),w=c.clientWidth,h=c.clientHeight;this.antes=t0;
     if(!w||!h)return;
-    const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,t=this.t+=dt,p=Math.min(1.5,devicePixelRatio||1);
+    const calmo=matchMedia("(prefers-reduced-motion:reduce)").matches,t=this.t+=dt,p=Math.min(1.5,devicePixelRatio||1,Math.sqrt(CONFIG.mundo.resolucionMax/(w*h)));
     if(c.width!==Math.round(w*p)||c.height!==Math.round(h*p)){this.r.setPixelRatio(p);this.r.setSize(w,h,false);this.cam.aspect=w/h;}
     if(this.faltan.length&&this.cuadros++>1)this.cuerpo(this.faltan.shift());
     const elige=this.fase==="elige",k=x=>1-Math.exp(-x*dt);

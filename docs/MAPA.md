@@ -365,13 +365,13 @@ _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección d
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:42` `otroMuestra:57` `updOtros:79`
 
-## js/juego/inicio-escena.js — 18 KB, 212 líneas
+## js/juego/inicio-escena.js — 19 KB, 214 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
 ## js/juego/menu.js — 7 KB, 121 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:47` `copiar:81`
 
-## js/core/bucle.js — 5 KB, 124 líneas
+## js/core/bucle.js — 6 KB, 126 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:77`

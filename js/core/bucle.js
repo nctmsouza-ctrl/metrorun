@@ -78,7 +78,9 @@ function frame(now){
   requestAnimationFrame(frame);
   // el navegador puede marcar el primer cuadro con una hora anterior a "last": sin el máximo, dt sale negativo y la animación explota
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
-  const inp=readInput();minijuegoEntrada(inp);
+  const inp=readInput();
+  if(!started&&!enRed&&vistaPrevia.mundoDescansa())return; // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
+  minijuegoEntrada(inp);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
@@ -117,7 +119,7 @@ function frame(now){
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
   animate(dt,inp);updOtros(dt);updCamera(dt,inp);updLinterna();updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   zDibujar();
-  // con la escena de inicio tapando el juego (inicio-escena.js) basta dibujar el mundo de vez en cuando: mantiene todo cargado sin pagar dos escenas a la vez
+  // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);
 }
 requestAnimationFrame(frame);
