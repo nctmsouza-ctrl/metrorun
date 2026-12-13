@@ -20,7 +20,7 @@ for(const u of USE)if(u.txt.startsWith("ASCENSOR")){const t=u.txt,o=t.replace("A
 // (con ?reiniciaTorre en la dirección, parte apagada otra vez: para volver a jugarla)
 function avanzadasEmpezar(){
   avanzadaCalmar(AVZ.a);
-  AVZ.on=!enRed;AVZ.trepa=AVZ.hueco=null;avzNegro.hidden=true;minijuegoCerrar();
+  AVZ.on=!enRed;AVZ.hueco=null;avzBajarse();avzNegro.hidden=true;minijuegoCerrar();
   const cajas=AVZ.a.accesos.map(c=>c.caja);
   AVZ.a=nuevaAvanzada("torre",AVZ.on&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.torre:null);
   AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
@@ -86,8 +86,8 @@ function avzPremio(){
     uso({x:q.x,z:q.z,r:q.r},()=>avzUsar("acceso",q.id),()=>viva()&&!lleva()&&c().vida<C.accesoVida*0.95,()=>(c().vida>0?"REFORZAR ACCESO ":"CERRAR ACCESO ")+q.nombre);
   }
   uso({x:C.premio.x,y:T,z:C.premio.z},avzPremio,()=>a().fase===2&&!a().premio,"ABRIR · CAJA DE LA AZOTEA");
-  uso({x:C.trepa.x,z:C.trepa.z,r:2.2},()=>avzTrepa(1),()=>!lleva(),"SUBIR POR LA FACHADA");
-  uso({x:C.trepa.x,y:T,z:C.trepa.zTecho,r:2.2},()=>avzTrepa(-1),()=>true,"BAJAR POR LA FACHADA");
+  uso({x:C.trepa.x,z:C.trepa.z,r:2.2},()=>avzTrepa(1),()=>!lleva()&&!AVZ.trepa,"SUBIR POR LA FACHADA");
+  uso({x:C.trepa.x,y:T,z:C.trepa.zTecho,r:2.2},()=>avzTrepa(-1),()=>!AVZ.trepa,"BAJAR POR LA FACHADA");
 }
 
 /* ---- sin corriente: de un piso a otro por el hueco del ascensor, con la pantalla a oscuras mientras trepa ---- */
@@ -108,24 +108,46 @@ function avzHueco(dt){
   return true;
 }
 
-/* ---- subir por fuera: reemplaza a la física mientras dura ---- */
+/* ---- subir por fuera: reemplaza a la física mientras dura. W sube, S baja, salto suelta ----
+   fase "entra": se acomoda al pie de la escala · "baja": de la azotea a la escala · "escala": manda el jugador · "sale": pasa el borde a la azotea
+   h: altura en la escala · st.trepa: fase de la animación (null si no está trepando); siempre de cara a la fachada (+z) */
 function avzTrepa(d){
-  const t=AVZ_.trepar;
   if(AVZ.trepa||AVZ.hueco||AVZ.a.trabajos.has(0))return;
-  AVZ.trepa={d,t:0,dur:d<0?t.bajar:t[prog.voc]||t.otros};sfx("clava");
+  AVZ.trepa={fase:d>0?"entra":"baja",u:0,h:d>0?0.17:AVZ.C.techo+1.5,de:{x:st.x,y:st.y,z:st.z,face:st.face}};
+  st.trepa=0;st.sliding=false;st.dashT=st.slideT=st.flipT=0;sfx("clava");
 }
-function avanzadaTrepar(dt){
+function avzBajarse(){AVZ.trepa=null;st.trepa=null;}
+const avzGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a)); // por el lado corto
+function avanzadaTrepar(dt,inp){
   if(AVZ.hueco)return avzHueco(dt);
   const T=AVZ.trepa;if(!T)return false;
-  if(!avzVivo(players[0])){AVZ.trepa=null;return false;} // lo botaron: cae
-  const C=AVZ.C,q=C.trepa,tope=C.techo+1.5,antes=T.t;
-  T.t+=dt;
-  const k=Math.min(1,T.t/T.dur),s=T.d>0?k:1-k; // s: 0 en la calle, 1 en la azotea
-  const sube=Math.min(1,s/0.94),pasa=Math.max(0,(s-0.94)/0.06);
-  st.x=q.x;st.y=sube*tope-pasa*1.45;st.z=q.z+(q.zTecho-q.z)*pasa;
-  st.vx=st.vz=0;st.vy=T.d*2;st.face=0;st.onGround=false;st.wallTouch=true;st.sprinting=false;
-  if(Math.floor(antes/0.8)!==Math.floor(T.t/0.8))sfx("cut");
-  if(k>=1){AVZ.trepa=null;ponerEn(st,q.x,T.d>0?C.techo+0.02:0.17,T.d>0?q.zTecho:q.z,null);st.wallTouch=false;sfx("land");}
+  if(!avzVivo(players[0])){avzBajarse();return false;} // lo botaron: cae
+  const C=AVZ.C,q=C.trepa,t=AVZ_.trepar,tope=C.techo+1.5,azotea=C.techo+0.02,antes=T.h,z=q.z+0.22; // z: pegado a la escala, para que las manos lleguen
+  st.vx=st.vy=st.vz=0;st.onGround=false;st.wallTouch=false;st.sprinting=false;
+  if(T.fase==="escala"){
+    if(inp.jumpPressed){avzBajarse();st.vz=-2.5;st.vy=1.5;sfx("cut");return true;} // se suelta, despegándose de la fachada
+    const dir=inp.iz>0.3?1:inp.iz<-0.3?-1:0;
+    T.h=clamp(T.h+dir*dt*(dir>0?tope/(t[prog.voc]||t.otros):tope/t.bajar),0.17,tope);
+    st.x=q.x;st.y=T.h;st.z=z;st.face=Math.PI;
+    st.trepa+=Math.sign(T.h-antes)*Math.min(Math.abs(T.h-antes)/1.6,2.5*dt)*Math.PI*2; // una brazada por lado cada 1,6 m
+    if(Math.floor(antes/0.8)!==Math.floor(T.h/0.8))sfx("cut");
+    if(dir>0&&T.h>=tope){T.fase="sale";T.u=0;}
+    else if(dir<0&&T.h<=0.17){avzBajarse();ponerEn(st,q.x,0.17,z,null);sfx("land");}
+    return true;
+  }
+  T.u=Math.min(1,T.u+dt/(T.fase==="entra"?t.entra:t.borde));
+  const a=Math.min(1,T.u*2),b=clamp(T.u*2-1,0,1),de=T.de; // a: primera mitad · b: segunda
+  if(T.fase==="sale"){st.x=q.x;st.z=lerp(z,q.zTecho,a);st.y=lerp(tope,azotea,b);st.face=Math.PI;}
+  else{
+    const baja=T.fase==="baja",g=baja?a:T.u; // desde la azotea: primero sube al borde y recién ahí pasa hacia afuera
+    st.x=lerp(de.x,q.x,g);st.y=lerp(de.y,T.h,g);st.z=lerp(de.z,z,baja?b:T.u);st.face=de.face+avzGiro(de.face,Math.PI)*g;
+    cam.yaw+=avzGiro(cam.yaw,Math.PI)*Math.min(1,8*dt); // la cámara queda a la espalda
+  }
+  st.trepa+=dt*5;
+  if(T.u>=1){
+    if(T.fase==="sale"){avzBajarse();ponerEn(st,q.x,azotea,q.zTecho,null);sfx("land");}
+    else T.fase="escala";
+  }
   return true;
 }
 

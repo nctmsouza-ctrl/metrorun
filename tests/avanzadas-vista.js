@@ -44,7 +44,22 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await ir(C.x, 0.17, C.z - 9.6); await usar('HUECO'); await hasta('trepaPiso1', () => !AVZ.hueco && avzPiso(st.y) === 1 && avzNegro.hidden);
     await ir(C.bitacora.x, 0.17, C.bitacora.z); await usar('LEER'); await hasta('bitacora', () => AVZ.a.leida && /PISO \d Y \d/.test(avzFila.adentro.textContent));
     await ir(C.trepa.x, 0, C.trepa.z); await usar('SUBIR');
-    await hasta('arriba', T => !AVZ.trepa && st.y > T - 0.5 && st.onGround, C.techo);
+    // de cara a la fachada (+z), W sube, quieto se queda, S baja hasta la calle, salto suelta, y desde arriba se baja
+    const mira = () => Math.abs(Math.sin(st.face)) < 0.05 && Math.cos(st.face) < -0.99 && Math.abs(CUERPO.player.rotation.y - st.face) < 0.01;
+    const escala = () => hasta('enEscala', () => AVZ.trepa && AVZ.trepa.fase === 'escala');
+    const tecla = async (k, n, f, a) => { await p.keyboard.down(k); await hasta(n, f, a); await p.keyboard.up(k); };
+    await escala(); await hasta('miraLaFachada', mira);
+    await tecla('KeyW', 'sube', () => st.y > 6);
+    const y0 = await p.evaluate(() => st.y); await p.waitForTimeout(200);
+    await hasta('quietoNoSeMueve', y => Math.abs(st.y - y) < 0.05, y0);
+    await tecla('KeyS', 'bajaALaCalle', () => !AVZ.trepa && st.trepa === null && st.onGround && st.y < 0.5);
+    await usar('SUBIR'); await escala(); await tecla('KeyW', 'sube2', () => st.y > 4);
+    await tecla('Space', 'suelta', () => !AVZ.trepa && st.trepa === null); await hasta('cae', () => st.onGround && st.y < 0.5);
+    await ir(C.trepa.x, 0, C.trepa.z); await usar('SUBIR'); await escala();
+    await tecla('KeyW', 'arriba', T => !AVZ.trepa && st.y > T - 0.5 && st.onGround, C.techo);
+    await usar('BAJAR'); await escala(); await hasta('miraAlBajar', mira);
+    await tecla('KeyS', 'bajaDesdeArriba', T => st.y < T - 4, C.techo);
+    await tecla('KeyW', 'vuelveArriba', T => !AVZ.trepa && st.y > T - 0.5 && st.onGround, C.techo);
     for (const q of C.fusibles) { await ir(q.x, C.techo, q.z + (q.z < C.z ? 0.9 : -0.9)); await usar('REPONER'); await jugar(); await hasta('fusible ' + q.id, id => AVZ.a.hechos[id], q.id); }
     for (const q of C.baterias) {
       const d = await p.evaluate(id => avzBateria(AVZ.a, { id }), q.id); await ir(d.x + 0.3, d.y, d.z + 0.3); await hasta('zumba ' + q.id, () => AVZ.oido > 0.9);

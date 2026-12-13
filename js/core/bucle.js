@@ -102,13 +102,13 @@ function frame(now){
       i2.slidePressed=pendDesliza;
       pendSalto=pendDesliza=false;
       if(!first)i2.reset=false;
-      if(!avanzadaTrepar(FIX))physics(FIX,i2);
+      if(!avanzadaTrepar(FIX,i2))physics(FIX,i2);
       first=false;
       acc-=FIX;
       n++;
     }
     if(n===6)acc=0;
-    if(st.inmovil){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;} // en el suelo se suelta el arma
+    if(st.inmovil||st.trepa!=null){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;} // en el suelo o trepando se suelta el arma
     else if(!panel.classList.contains("on")){armasEntrada(inp);if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);}
     updCombat(dt);
   }else pendSalto=pendDesliza=false;

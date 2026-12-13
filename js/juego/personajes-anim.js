@@ -28,7 +28,12 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const a=clamp(hv/9,0,1.4),t=K.animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
   for(const k of JN)TJ[k]=0;
   const crouch=clamp((1-s.sq)*2.6,0,1);
-  if(s.flipT>0){
+  if(s.trepa!=null){ // trepando: mano de un lado y pierna del otro suben juntas
+    const i=0.5+0.5*Math.sin(s.trepa),d=1-i;
+    TJ.shLX=lerp(1.9,2.8,i);TJ.elL=lerp(1.5,0.2,i);TJ.shRX=lerp(1.9,2.8,d);TJ.elR=lerp(1.5,0.2,d);TJ.shLZ=-0.12;TJ.shRZ=0.12;
+    TJ.thLX=lerp(0.25,1.25,d);TJ.knL=lerp(0.35,1.8,d);TJ.thRX=lerp(0.25,1.25,i);TJ.knR=lerp(0.35,1.8,i);TJ.anL=TJ.knL-TJ.thLX;TJ.anR=TJ.knR-TJ.thRX;
+    TJ.hipsRZ=0.07*(i-d);TJ.chRY=0.12*(i-d);TJ.chRX=-0.05;TJ.hdRX=0.3;TJ.hair=-0.1;
+  }else if(s.flipT>0){
     TJ.thLX=TJ.thRX=1.75;
     TJ.knL=TJ.knR=2.3;
     TJ.anL=TJ.anR=0.3;
@@ -359,7 +364,7 @@ const SOSTEN={shRX:-0.2,elR:1.75,shRZ:-0.1,rx:-0.28,ry:1.2,aShRX:0.95,aElR:1.9,a
 function brazosArma(s,hv,K){
   const TJ=K.TJ,I=K.arma&&ARMAS3D.INFO[K.arma];
   if(K.bulto){K.apuntaT=K.llevaT=0;TJ.chRY*=0.3;TJ.hipsRX*=0.35;TJ.spRX*=0.35;TJ.chRX=TJ.chRX*0.35+0.06;return;} // con un bulto en las manos: el tronco firme y algo hacia atrás (personajes-carga.js)
-  if(!I||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
+  if(!I||s.trepa!=null||s.flipT>0||s.dashT>0||(s.wallTouch&&!s.onGround)){K.apuntaT=0;K.llevaT=0;return;}
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;
@@ -396,6 +401,8 @@ const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler(
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
   const k=1-Math.exp(-18*dt);
+  if(s.trepa!=null){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // trepando, las manos van en la escala
+  if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;}
   if(poseBulto(K,k)||!I)return;
   K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
   K.llevaW=(K.llevaW||0)+((K.llevaT||0)-(K.llevaW||0))*k;
