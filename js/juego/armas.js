@@ -206,7 +206,7 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col){
   const suenio=a.duerme?AR_DUERME(j,a):0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  puff(x,y,z,a.marca?7:5,a.marca?e.pintCol:0x7a1f22,2.4,1.6);
+  if(CONFIG.pantalla.marcasGolpe)puff(x,y,z,a.marca?7:5,a.marca?e.pintCol:0x7a1f22,2.4,1.6);
   hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j);
 }
 // el tranquilizante del Veterinario dura el doble
@@ -278,7 +278,7 @@ function tubazo(j,id,a,dir,op){
     if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:d>a.alcance+e.r||(dx*fx+dz*fz)/d<0.35&&d>e.r+0.4)continue;
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    n++;puff(st.x+dx/d*Math.min(d,1.3),oy,st.z+dz/d*Math.min(d,1.3),6,0x7a1f22,2.6,1.8);
+    n++;if(CONFIG.pantalla.marcasGolpe)puff(st.x+dx/d*Math.min(d,1.3),oy,st.z+dz/d*Math.min(d,1.3),6,0x7a1f22,2.6,1.8);
     hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }

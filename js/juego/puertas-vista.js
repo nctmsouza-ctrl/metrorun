@@ -306,8 +306,8 @@ if(!SIN_DIBUJO){
     if(nuevo&PB.llave){
       puSonido("llave",r);
       const m=Math.round(Math.hypot(r.x-st.x,r.z-st.z));
-      toast(nuevo&PB.buzon?"LLAVE DE REPUESTO · ABRE ESTA CASA":"LLAVE DE UNA CASA · PUERTA A "+m+" M AL "+puRumbo(r.x-st.x,r.z-st.z),"#ffe2a8");
-    }else if(nuevo&PB.buzon){puSonido("trabada",r);toast("BUZÓN VACÍO · UN VECINO PUEDE TENER LA LLAVE, O FUERZA LA PUERTA","#ffb347");}
+      toast(nuevo&PB.buzon?"LLAVE DE REPUESTO · ABRE ESTA CASA":"LLAVE DE UNA CASA · PUERTA A "+m+" M AL "+puRumbo(r.x-st.x,r.z-st.z),"#ffe2a8",true);
+    }else if(nuevo&PB.buzon){puSonido("trabada",r);toast("BUZÓN VACÍO · UN VECINO PUEDE TENER LA LLAVE, O FUERZA LA PUERTA","#ffb347",true);}
   };
   PUE.alGolpear=(r,traba)=>{
     r.sac=1;puSucio=true;puSonido("golpe",r);
@@ -317,7 +317,7 @@ if(!SIN_DIBUJO){
     if(efectosMudos)return;
     r.sac=Math.max(r.sac,0.7);puSucio=true;puSonido("trabada",r);
     toast({llave:r.buzon&&!(puertaCod(r.id)&PB.buzon)?"CERRADA CON LLAVE · REVISA EL BUZÓN O FUÉRZALA A GOLPES":"CERRADA CON LLAVE · UN VECINO PUEDE TENERLA, O FUÉRZALA A GOLPES",
-      tablones:"TAPIADA · ROMPE LOS TABLONES A GOLPES",persiana:"PERSIANA TRABADA · LA BARRA LA LEVANTA DE UN GOLPE",ocupada:"HAY ALGUIEN EN LA PUERTA"}[motivo],"#ffb347");
+      tablones:"TAPIADA · ROMPE LOS TABLONES A GOLPES",persiana:"PERSIANA TRABADA · LA BARRA LA LEVANTA DE UN GOLPE",ocupada:"HAY ALGUIEN EN LA PUERTA"}[motivo],"#ffb347",true);
   };
 }
 const puRumbo=(x,z)=>["ESTE","SURESTE","SUR","SUROESTE","OESTE","NOROESTE","NORTE","NORESTE"][Math.round(Math.atan2(z,x)/(Math.PI/4))+8&7];

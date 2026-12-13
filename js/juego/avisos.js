@@ -3,7 +3,9 @@
 "use strict";
 /* ================= Interfaz: avisos, números de daño ================= */
 const stage=$("stage"),toastEl=$("toast");let toastT=0;
-function toast(t,col){
+// imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado
+function toast(t,col,imprescindible){
+  if(!imprescindible&&!CONFIG.pantalla.todosLosAvisos)return;
   toastEl.textContent=t;
   toastEl.style.color=col||"";
   const c=parseInt((col||"#22e8ff").slice(1,7),16);
@@ -21,6 +23,7 @@ for(let i=0;i<16;i++){
 }
 let dnIdx=0;
 function popup(txt,x,y,z,col){
+  if(!CONFIG.pantalla.textosFlotantes)return;
   const p=dnPool[dnIdx++%dnPool.length];
   p.el.textContent=txt;
   p.el.style.color=col||"#fff";

@@ -17,12 +17,12 @@ function darUna(b,lista){
 function abrirArmario(c){
   const b=enMano();if(!b)return;
   const s=abreEn(c);
-  if(s){toast("ARMARIO VACÍO · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95");return;}
+  if(s){toast("ARMARIO VACÍO · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
   const id=darUna(b,c.armas),L=[];
   for(const k in c.da){const n=b.add(k,c.da[k]);if(n)L.push(b.items[k].name+(n>1?" ×"+n:""));}
   L.push(...darBotin(b,tirarBotin(c.botin,CONFIG.botin.armarioTiradas,simRnd)));
   if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
-  if(!L.length){toast(id==="lleno"?"NO TE CABE · DEJA ALGO EN LA MOCHILA (I)":"YA TIENES TODO LO DE ESTE ARMARIO","#ffb347");return;}
+  if(!L.length){toast(id==="lleno"?"NO TE CABE · DEJA ALGO EN LA MOCHILA (I)":"YA TIENES TODO LO DE ESTE ARMARIO","#ffb347",true);return;}
   toast(L.join(" · ").toUpperCase()+(id==="lleno"?" · UN ARMA NO TE CUPO":""),"#e8dcc0");
   if(id!=="lleno")c.abre=performance.now()+ARS.reponer*1000; // si un arma no cupo, se puede volver por ella
   sfx("recoge");

@@ -33,9 +33,9 @@ function sueltaBotin(e){
 function abrirCaja(c){
   const b=enMano();if(!b)return;
   const s=abreEn(c);
-  if(s){toast("YA LA REVISASTE · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95");return;}
+  if(s){toast("YA LA REVISASTE · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
   const L=[...darBotin(b,c.da),...darBotin(b,tirarBotin(c.tabla,c.tiradas||BOT.cajaTiradas,simRnd))];
-  if(!L.length){toast("NO TE CABE NADA · GUARDA EN EL ALIJO O DEJA ALGO (I)","#ffb347");return;}
+  if(!L.length){toast("NO TE CABE NADA · GUARDA EN EL ALIJO O DEJA ALGO (I)","#ffb347",true);return;}
   c.abre=performance.now()+BOT.reponer*1000;
   toast(L.join(" · ").toUpperCase()+" → MOCHILA","#9dffc9");sfx("recoge");
   if(typeof saveSession==="function")saveSession();

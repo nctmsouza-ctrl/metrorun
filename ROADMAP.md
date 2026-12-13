@@ -3,10 +3,11 @@
 Reglas en `ESTANDAR.md`. Lo antiguo está en `docs/archivo/` (no hace falta leerlo); ideas y diseño en `docs/ROADMAP-diseno.md`.
 
 ## Siguiente paso
-Matías juega **Torre Maipú** (rama `claude/project-thread-pztl5f`) solo, de 6 a 10 minutos, y dice si quiere repetirla. Para volver a jugarla apagada: `?reiniciaTorre`.
+Matías juega la rama `claude/project-thread-1w20k3` (Torre como zona habitable, ya aprobada, y pantalla limpia) y dice cómo se siente pelear sin barras ni números.
 Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
 
 ## Estado
+- Pantalla limpia (por aprobar): sin barras, nombres, números ni salpicadura al pegar; solo avisos de aire, caída, Torre y "por qué no se pudo". Se reactiva en `CONFIG.pantalla`.
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.
 - En `main`: imagen 2K, personajes v8, puertas, retroceso, 13 armas, red local con zombis en común.
 - Botín unido: falta que Matías diga si sale poco, justo o demasiado.

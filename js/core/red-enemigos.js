@@ -153,7 +153,7 @@ function redVida(hp,caidas){
     if(d>0)popup("-"+d,st.x,st.y+2,st.z,"#ff5060");
   }
   ZR.hp=st.hp=hp;
-  if(caidas>ZR.caidas){ZR.caidas=caidas;cam.yaw=-0.55;toast("FUERA DE COMBATE · VUELVES AL INICIO","#ff5060");}
+  if(caidas>ZR.caidas){ZR.caidas=caidas;cam.yaw=-0.55;toast("FUERA DE COMBATE · VUELVES AL INICIO","#ff5060",true);}
 }
 // parte del estado del servidor que habla de enemigos: z posiciones · x ataques · d muertes · s tiros de otros · h mi vida
 function redEnemigosEstado(m){
@@ -188,7 +188,7 @@ function redEnemigosEstado(m){
       if(charge&&charge.e===e)charge.ph=1;
       if(e.g.visible)zCorpse(e);
       removeEnemy(e);
-      puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
+      if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
       if(xp)premioEnemigo(e,xp,quien===red.id);
       if(e.isBoss)toast("DERROTADO: "+e.name,"#ffd25a");
     }else if(xp)addXP(xp);

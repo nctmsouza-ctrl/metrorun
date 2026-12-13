@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 35 KB, 443 líneas
+## js/config.js — 36 KB, 453 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -222,9 +222,9 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 ## js/core/entrada.js — 6 KB, 97 líneas
 `GAMEKEYS:6` `doUse:58` `readInput:61`
 
-## js/juego/avisos.js — 2 KB, 53 líneas
-_tamaño del escenario cacheado (leer clientWidth cada cuadro fuerza a recalcular la página) y movimiento con tr_
-`toast:6` `popup:23` `updPopups:42`
+## js/juego/avisos.js — 2 KB, 56 líneas
+_imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
+`toast:7` `popup:25` `updPopups:45`
 
 ## js/juego/combate.js — 33 KB, 767 líneas
 _proyectiles enemigos (los propios están en armas.js)_

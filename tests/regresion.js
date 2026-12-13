@@ -807,6 +807,7 @@ const PRUEBAS = {
       const campsTemplo = camps.filter(c => c.temple).length;
       s.invuln = 999; s.x = -802; s.y = 0; s.z = 16; s.vx = s.vz = s.vy = 0;
       for (let i = 0; i < 35; i++) updCombat(0.1);
+      CONFIG.pantalla.barraJefe = true; // apagada de fábrica; aquí se comprueba que se puede volver a encender
       hud(0.05);
       const activos = __cv.enemies.length;
       const jefes = __cv.enemies.filter(e => e.isBoss).map(e => e.name);
@@ -819,6 +820,27 @@ const PRUEBAS = {
       ok: !errs.length && r.sinViejos && r.temploHostil && r.totalCamps >= 25 && r.campsTemplo >= 5 && r.activos >= 15 && r.bossVisible,
       errores: errs
     }, r);
+  },
+  // pantalla limpia: al pegar no salen números, barra ni nombre, y solo pasan los avisos imprescindibles
+  async pantallaLimpia(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started);
+    const r = await p.evaluate(() => {
+      const s = __cv.st; s.invuln = 999;
+      const e = spawnZombieAt('walker', s.x + 2, s.z, { forzar: true });
+      const golpe = () => { hitEnemy(e, 5, 1, 0); dibujarEnemigo(e); hud(0.05); };
+      const textos = () => [...document.querySelectorAll('.dn')].filter(d => d.style.display !== 'none').length;
+      golpe();
+      const limpio = textos() === 0 && !e.hb.visible && !e.hf.visible && !e.lb.visible && document.getElementById('bossbar').hidden && e.g.scale.x === e.sc;
+      toast('CUALQUIERA'); const callado = document.getElementById('toast').textContent !== 'CUALQUIERA';
+      radio('AIRE AL 25 %', ''); const aire = document.getElementById('toast').textContent === 'AIRE AL 25 %';
+      Object.assign(CONFIG.pantalla, { textosFlotantes: true, barrasEnemigos: true, nombresEnemigos: true });
+      golpe();
+      const vuelve = textos() > 0 && e.hb.visible && e.lb.visible;
+      return { limpio, callado, aire, vuelve };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && Object.values(r).every(Boolean), errores: errs }, r);
   },
   // aire: gasta más en el Templo que en la plaza, nada en PM-01; distancia, esfuerzo, altura, interior y peso; costo de volver y cambio de cartucho
   async aire(b) {

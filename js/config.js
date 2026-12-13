@@ -415,6 +415,16 @@ const CONFIG = {
 
   linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
 
+  /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  pantalla: {
+    barrasEnemigos: false,  // barra de vida sobre cada enemigo herido
+    nombresEnemigos: false, // "Nv 3" o "★ NOMBRE" flotando sobre los enemigos
+    barraJefe: false,       // barra grande del jefe arriba, con su retrato y nombre
+    textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
+    marcasGolpe: false,     // salpicadura y "inflado" del enemigo al pegarle
+    todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
+  },
+
   /* ---- Mundo y gráficos ---- */
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)

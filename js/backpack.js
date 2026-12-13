@@ -159,7 +159,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       calibration += 4;
       spend(id, 1);
     } else if (id === "cartucho") {
-      toast("CIERRA LA MOCHILA Y MANTÉN " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", SIN MOVERTE");
+      toast("CIERRA LA MOCHILA Y MANTÉN " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", SIN MOVERTE",true);
       return false;
     } else return false;
     toast((item.kind === "weapon" || item.kind === "armor" ? "EQUIPADO · " : "USADO · ") + item.name);

@@ -19,7 +19,7 @@ function alijoDescargar(){
     }
     if(n<q){queda.push([id,q-n]);sobra=sobra||guarda;}
   }
-  if(!kg){toast(sobra?"EL ALIJO ESTÁ LLENO":"NO TRAES NADA QUE GUARDAR","#ffb347");return 0;}
+  if(!kg){toast(sobra?"EL ALIJO ESTÁ LLENO":"NO TRAES NADA QUE GUARDAR","#ffb347",true);return 0;}
   mochilaPoner(queda);
   const nuevos=Math.max(0,kg-A.sacado),xp=Math.round(nuevos*CONFIG.base.xpPorKilo);
   A.sacado=Math.max(0,A.sacado-kg);
@@ -30,7 +30,7 @@ function alijoDescargar(){
 }
 function alijoSacar(id,n){
   const A=ciclo.alijo,hay=A.stock[id]||0,k=backpack.add(id,Math.min(n,hay));
-  if(!k){toast("NO TE CABE MÁS","#ffb347");return 0;}
+  if(!k){toast("NO TE CABE MÁS","#ffb347",true);return 0;}
   if(id==="cartucho")ciclo.aire.repuestos.push(...A.cart.splice(0,k));
   if(k<hay)A.stock[id]=hay-k;else delete A.stock[id];
   A.sacado+=k*pesoDe(id);

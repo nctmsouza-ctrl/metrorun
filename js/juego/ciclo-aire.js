@@ -36,7 +36,7 @@ function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.fil
 
 /* ---- radio ---- */
 function radio(texto,voz,col="#7ae8ff"){
-  toast(texto,col);
+  toast(texto,col,true);
   if(!AIRE_.radioVoz||isAudioMuted()||!window.speechSynthesis)return;
   try{
     const u=new SpeechSynthesisUtterance(voz||texto.toLowerCase());
@@ -119,7 +119,7 @@ function recogerBolsa(){
     if(n<q)queda.push([id,q-n]);
   }
   if(queda.length)b.stock=queda;else ciclo.bolsa=null;
-  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA",queda.length?"#ffb347":"#83ffd7");
+  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA",queda.length?"#ffb347":"#83ffd7",queda.length>0);
   ponerBolsa();
   cicloGuardar();
 }
@@ -128,7 +128,7 @@ function reaparecer(){
   ciclo.fuera=false; // así no cuenta como un regreso con botín
   st.hp=hpMax();st.en=enMax();
   escenas.go("metro-pm01",{zone:"base",instant:true});
-  toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347");
+  toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
 }
 
 /* ---- lo que se ve en el mundo: baliza de PM-01 y bolsa perdida ---- */

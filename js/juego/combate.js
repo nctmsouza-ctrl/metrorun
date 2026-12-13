@@ -168,7 +168,7 @@ sfx("hurt");
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
     if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
-    if(j.local)toast("FUERA DE COMBATE","#ff5060");
+    if(j.local)toast("FUERA DE COMBATE","#ff5060",true);
     respawn(j);
     st.hp=hpMax(j.prog);
     st.en=enMax(j.prog);
@@ -312,7 +312,7 @@ function killEnemy(e,j=players[0]){
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);
     e.camp.slots[e.slot]={t:rt*scale+simRnd()*12};
   }
-  puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
+  if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
   if(redMundo){redPremio(e,j);return;} // en el servidor
   premioEnemigo(e,xpEnemigo(e,prog),true);
 }
@@ -500,11 +500,11 @@ function updEnemy(e,dt){
 }
 // tamaño, letrero y barra de vida
 function dibujarEnemigo(e){
-  e.g.scale.setScalar((e.flash>0?1.12:1)*e.sc);
+  e.g.scale.setScalar((e.flash>0&&CONFIG.pantalla.marcasGolpe?1.12:1)*e.sc);
   const topY=e.y+(e.air||0)+e.h+0.45;
-  e.lb.visible=Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:CONFIG.mundo.letreroNivel); // letrero: solo dibujo local
+  e.lb.visible=CONFIG.pantalla.nombresEnemigos&&Math.hypot(players[0].st.x-e.x,players[0].st.z-e.z)<(e.isBoss?54:CONFIG.mundo.letreroNivel); // letrero: solo dibujo local
   if(e.lb.visible)e.lb.position.set(e.x,topY+0.55,e.z);
-  if(e.hp<e.max&&!e.isBoss){
+  if(CONFIG.pantalla.barrasEnemigos&&e.hp<e.max&&!e.isBoss){
     e.hb.visible=e.hf.visible=true;
     e.hb.position.set(e.x,topY,e.z);
     e.hf.position.set(e.x,topY,e.z);

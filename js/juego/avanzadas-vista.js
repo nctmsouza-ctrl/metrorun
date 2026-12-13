@@ -43,14 +43,14 @@ function avzUsar(tipo,id){
     return;
   }
   if(r==="falta"){const C=AVZ.C,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias);
-    toast("FALTAN "+[f&&f+(f>1?" FUSIBLES EN LA AZOTEA":" FUSIBLE EN LA AZOTEA"),b&&b+(b>1?" BATERÍAS":" BATERÍA")].filter(Boolean).join(" Y "),"#ffb347");}
-  else if(typeof r==="string")toast(AVZ_NO[r],"#ffb347");
+    toast("FALTAN "+[f&&f+(f>1?" FUSIBLES EN LA AZOTEA":" FUSIBLE EN LA AZOTEA"),b&&b+(b>1?" BATERÍAS":" BATERÍA")].filter(Boolean).join(" Y "),"#ffb347",true);}
+  else if(typeof r==="string")toast(AVZ_NO[r],"#ffb347",true);
   else if(r)avzContar(r);
 }
 // E sin nada cerca: suelta la batería (la llama doUse)
 function avanzadaSoltar(){
   if(!AVZ.on||!avanzadaSuelta(AVZ.a,players[0]))return false;
-  toast("BATERÍA EN EL SUELO","#e8dcc0");sfx("clava");return true;
+  toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return true;
 }
 const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
 function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
@@ -60,15 +60,15 @@ function avzBitacora(){
 }
 function avzBotiquin(){
   const b=enMano(),L=b?darBotin(b,AVZ.C.botiquin.da):[];
-  if(!L.length){toast("NO TE CABE · DEJA ALGO EN LA MOCHILA (I)","#ffb347");return;}
-  AVZ.a.botiquin=true;toast(L.join(" · ").toUpperCase(),"#9dffc9");sfx("recoge");avanzadasGuardar();
+  if(!L.length){toast("NO TE CABE · DEJA ALGO EN LA MOCHILA (I)","#ffb347",true);return;}
+  AVZ.a.botiquin=true;toast(L.join(" · ").toUpperCase(),"#9dffc9",true);sfx("recoge");avanzadasGuardar();
 }
 function avzPremio(){
   const P=AVZ.C.premio,b=enMano();if(!b)return;
   const id=darUna(b,P.armas),L=[...darBotin(b,P.da),...darBotin(b,tirarBotin(P.tabla,P.tiradas,simRnd))];
   if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
-  if(!L.length){toast("NO TE CABE NADA · DEJA ALGO Y VUELVE","#ffb347");return;}
-  AVZ.a.premio=true;toast(L.join(" · ").toUpperCase(),"#9dffc9");sfx("recoge");avanzadasGuardar();
+  if(!L.length){toast("NO TE CABE NADA · DEJA ALGO Y VUELVE","#ffb347",true);return;}
+  AVZ.a.premio=true;toast(L.join(" · ").toUpperCase(),"#9dffc9",true);sfx("recoge");avanzadasGuardar();
 }
 {
   const C=AVZ.C,a=()=>AVZ.a,T=C.techo,viva=()=>a().fase<2;
@@ -236,18 +236,18 @@ function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");emitNoise(C.x,C.z,45,"world");}
-    else if(e.t==="carga"){toast("BATERÍA AL TABLERO DEL VESTÍBULO","#e8dcc0");sfx("recoge");}
-    else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9");sfx("interact");guarda=true;}
-    else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9");sfx("interact");guarda=true;}
+    else if(e.t==="carga"){toast("BATERÍA AL TABLERO DEL VESTÍBULO","#e8dcc0",true);sfx("recoge");}
+    else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
+    else if(e.t==="bateria"){toast("BATERÍA "+e.n+" DE "+C.baterias.length,"#9dffc9",true);sfx("interact");guarda=true;}
     else if(e.t==="lista")radio("TODO CONECTADO · TIRA LA PALANCA DEL VESTÍBULO","Todo conectado. Baja y tira la palanca.","#83ffd7");
-    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9");sfx("clava");emitNoise(e.q.x,e.q.z,22,"world");}
-    else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a");sfx(Q?"plaf":"clava");emitNoise(st.x,st.z,C.fallaRuido,"world");}
-    else if(e.t==="vano")toast(AVZ_NO.vano,"#ffb347");
+    else if(e.t==="cerrado"){toast("ACCESO "+e.q.nombre+" CERRADO","#9dffc9",true);sfx("clava");emitNoise(e.q.x,e.q.z,22,"world");}
+    else if(e.t==="falla"){const Q=e.tipo==="fusible"||e.tipo==="tablero";toast(Q?"CHISPAZO · SE OYÓ EN TODA LA TORRE":"FALLÓ · TE OYERON","#ff8a5a",true);sfx(Q?"plaf":"clava");emitNoise(st.x,st.z,C.fallaRuido,"world");}
+    else if(e.t==="vano")toast(AVZ_NO.vano,"#ffb347",true);
     else if(e.t==="cede")radio("CEDE EL ACCESO "+e.q.nombre,"Cede el acceso "+e.q.nombre.toLowerCase()+".","#ffb347");
     else if(e.t==="cae"){radio("ENTRARON POR EL "+e.q.nombre,"Entraron por el "+e.q.nombre.toLowerCase()+".","#ff5060");sfx("boom");}
-    else if(e.t==="ola"&&AVZ.a.nOla>1)toast("VIENEN MÁS","#ffb347");
+    else if(e.t==="ola"&&AVZ.a.nOla>1)toast("VIENEN MÁS","#ffb347",true);
     else if(e.t==="arranca"){radio("VUELVE LA CORRIENTE · AGUANTA "+C.arranque+" SEGUNDOS","La corriente está volviendo. Aguanta.","#ffb347");sfx("boom");emitNoise(C.x,C.z,80,"world");}
-    else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0");
+    else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0",true);
     else if(e.t==="encendida"){
       const q=AVZ.a.autores,n=k=>(q[k]&&vocInfo(q[k])?.nombre||"—").toUpperCase();
       radio("TORRE MAIPÚ ENCENDIDA · ARRIBA: "+n("arriba")+" · ADENTRO: "+n("adentro")+" · AFUERA: "+n("afuera"),"Torre Maipú tiene corriente. Bien hecho. Arriba hay una caja.","#83ffd7");

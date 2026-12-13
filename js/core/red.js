@@ -147,7 +147,7 @@ function redUsarTecla(signo){
   const u=useCur;
   if(!u||(signo<0&&!u.alt))return;
   if(u.puerta){red.usar=u.cod;return;}
-  if(u.sinRed){toast("EN RED EL REFUGIO TODAVÍA NO SE PUEDE VISITAR","#ffe14a");return;}
+  if(u.sinRed){toast("EN RED EL REFUGIO TODAVÍA NO SE PUEDE VISITAR","#ffe14a",true);return;}
   if(u.propia){if(signo>0)u.fn();sfx("interact");return;} // cada uno abre sus armarios de armas
   const n=signo*(USE.indexOf(u)+1);
   if(n&&redDestino(n))red.usar=n;

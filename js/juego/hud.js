@@ -363,7 +363,7 @@ function hud(dt){const s=st;
   if(bbEl){
     const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
     let boss=null,bestScore=1e9;
-    if(combatOn){
+    if(combatOn&&CONFIG.pantalla.barraJefe){
       for(const e of enemies){
         if(!e.isBoss||e.hp<=0)continue;
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
