@@ -9,7 +9,7 @@ async function abrir(b, url, boton, vocacion) {
   const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
-  await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); window._toasts = []; const f = toast; toast = (t, ...a) => { _toasts.push(t); return f(t, ...a); }; });
+  await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); window._toasts = []; const f = toast; toast = (t, ...a) => { _toasts.push(t); return f(t, ...a); }; const g = radio; radio = (t, ...a) => { _toasts.push(t); return g(t, ...a); }; });
   await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
   await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');
   await p.waitForFunction(() => enRed, null, { timeout: 60000 });
