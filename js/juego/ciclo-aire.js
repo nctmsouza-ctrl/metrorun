@@ -208,7 +208,7 @@ function updCiclo(dt){
   const R=ciclo.aire.repuestos,q=backpack.quantity("cartucho");
   while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
   while(R.length>q)R.pop();
-  st.peso=backpack.weight()/backpack.maxWeight();
+  st.peso=(backpack.weight()+avanzadaKilos())/backpack.maxWeight();
   const e=aireEntorno(st.x,st.y,st.z,enBase);
   for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho],puedeLevantarse:puedeLevantarse()})){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");

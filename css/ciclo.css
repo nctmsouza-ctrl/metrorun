@@ -26,3 +26,10 @@
 #alijo button{background:rgba(6,14,24,.8);background-clip:padding-box;border:.55em solid transparent;border-image:url(../img/hud/pildora.png) 22 30 fill / .55em .8em stretch;color:#bff8ff;padding:.1em .7em;font:inherit;cursor:pointer}
 #alijo button:hover{background-color:rgba(20,60,80,.85)}
 #alijo button:focus-visible{outline:2px solid #ffe198;outline-offset:2px}
+#avanzada:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:rgba(14,16,17,.72);border-left:.22em solid #d6a83c;pointer-events:none;font-size:.95em;color:#e8e4da}
+#avanzada h3{margin:0 0 .5em;font-size:1em;letter-spacing:.08em;color:#f0dcae}
+#avanzada p{display:flex;gap:.8em;margin:.25em 0}
+#avanzada b{width:5.2em;flex:none;color:#b8b2a2;font-weight:400}
+#avanzada div{height:.4em;margin:.6em 0 .3em;background:rgba(255,255,255,.1)}
+#avanzada i{display:block;height:100%;width:0;background:#d6a83c}
+#avanzada small{display:block;min-height:1.3em;font-size:.9em;color:#ffcf5a}

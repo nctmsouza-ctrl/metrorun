@@ -359,6 +359,39 @@ const CONFIG = {
     }
   },
 
+  /* ---- Avanzadas: zonas que se levantan entre varios (reglas en js/juego/avanzadas.js) ----
+     Cada una tiene tres puestos abiertos a la vez: arriba (fusibles), adentro (baterías) y afuera (accesos).
+     Posiciones en metros del mapa; seg: lo que dura el trabajo, parado cerca (no hay que mantener la tecla) */
+  avanzadas: {
+    trepar: { otros: 12, atleta: 6, bajar: 5 }, // s para subir o bajar por la fachada
+    torre: {
+      nombre: "TORRE MAIPÚ", x: -81.5, z: -229, ancho: 44, fondo: 26, techo: 45.3,
+      radio: 130,          // m: con alguien más cerca que esto, la zona sigue despierta
+      olvido: 20,          // s sin nadie cerca antes de calmarse (se caen las barricadas; fusibles y baterías quedan)
+      fusibles: [ { id: "f1", x: -77.5, z: -237.8 }, { id: "f2", x: -89.5, z: -220.2 }, { id: "f3", x: -67.5, z: -218.4 } ],
+      fusibleSeg: 4,
+      baterias: [ { id: "b1", x: -99.5, z: -238 }, { id: "b2", x: -71, z: -206 } ],
+      bateriaSeg: 2.5, bateriaPeso: 8, // kg mientras se carga
+      tablero: { x: -77, z: -239.9 },  // donde van las baterías y la palanca
+      botiquin: { x: -86.5, z: -239.9, da: { cartucho: 1, medkit: 1 } }, // a medio camino, una sola vez
+      trepa: { x: -81.5, z: -243.3, zTecho: -239.6 },
+      // ancho y fondo del vano; sale: por dónde llega la horda
+      accesos: [
+        { id: "sur",   nombre: "SUR",   x: -81.5,  z: -216.3, w: 9,   d: 0.6, r: 4.6, sale: { x: -82,  z: -186 } },
+        { id: "oeste", nombre: "OESTE", x: -103.2, z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -127, z: -229 } },
+        { id: "este",  nombre: "ESTE",  x: -59.8,  z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -38,  z: -229 } }
+      ],
+      accesoSeg: 3, accesoVida: 100, accesoAlto: 1.3, // se salta por encima; los zombis no pueden
+      golpeZombi: 0.9, golpeTope: 8,   // vida por segundo que quita cada zombi pegado, y cuántos cuentan
+      olaPrimera: 12, olaCada: 34, olaBase: 4, olaSuma: 1, olaMax: 9, olaVivos: 16,
+      olaNivel: 3, olaTipos: ["walker", "guardia", "walker", "runner", "metrero"],
+      arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
+      rotosMax: 1,
+      premio: { x: -75, z: -229, tabla: "military", tiradas: 7, da: { cartucho: 1 }, armas: ["carabina", "revolver", "ballesta"] },
+      xp: 120
+    }
+  },
+
   /* ---- Mundo y gráficos ---- */
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)

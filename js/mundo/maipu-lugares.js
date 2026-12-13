@@ -539,7 +539,7 @@ function buildCentro(){
   sign("cross","#38ff80",-123,20.5,62.3,"s",5.2,5.2);
   for(const x of [-125,-108,-55,-38]){tent(x,42,7,8,0xc4c8cc);strip(x,2.75,42,1.6,0.2,0.4,0x38d878);}
   sandbags(-139,32,-110,32,2);sandbags(-53,32,-24,32,2);
-  lotSlab(-139,-24,-296,-162,0);buildTorre();
+  lotSlab(-139,-24,-296,-162,0);LOTE="|torre";buildTorre();LOTE="";
   for(const s of [-1,1])sign("cross","#38ff80",TW.x+s*22.1,30,TW.z,s<0?"w":"e",6,6);
   for(const [x,z] of [[-130,-290],[-34,-290],[-130,-170]])tree(x,z,"lush");}
 /* ---- bordes del mundo: muros y horizonte ---- */

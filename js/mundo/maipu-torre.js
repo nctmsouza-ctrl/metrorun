@@ -7,7 +7,9 @@ const APTI=["bowl","lantern","fish","dragon","coin","star","cup","bolt","sun","m
 const APTC=[0x789aa6,0xb87664,0xc89a56,0x669878,0xa86452,0x8a7ea0,0xc4a462,0x7a94a0];
 const DOOR={x:TW.x,z:TW.z+16};
 function floorY(k){return k===0?0.17:k*TW.FH+0.5;}
-function goFloor(k){const NF=TW.NF,F=floorY(k);
+let torreSinLuz=()=>false; // la cambia js/juego/avanzadas.js: sin corriente no hay ascensor
+function goFloor(k){if(torreSinLuz()){toast("ASCENSOR SIN CORRIENTE · SUBE POR FUERA, ATRÁS DE LA TORRE","#ffb347");return;}
+  const NF=TW.NF,F=floorY(k);
   if(k===0)tpTo(TW.x,F,TW.z-9.6,Math.PI);
   else if(k===NF)tpTo(TW.x-14.4,F,TW.z,-Math.PI/2);
   else tpTo(TW.x,F,TW.z+0.6,-Math.PI/2);}
@@ -50,8 +52,8 @@ function buildTorre(){
   // ---- planta baja: vestíbulo y podio arquitectónico ----
   wall("x",-Zc,-21.95,21.95,0,FH,th,[]);
   wall("x",Zc,-21.95,21.95,0,FH,th,[[-4.5,4.5,0,4.6]]);
-  wall("z",-E,-12.45,12.45,0,FH,th);
-  wall("z",E,-12.45,12.45,0,FH,th);
+  wall("z",-E,-12.45,12.45,0,FH,th,[[-2,2,0,3.4]]); // accesos laterales del vestíbulo
+  wall("z",E,-12.45,12.45,0,FH,th,[[-2,2,0,3.4]]);
   for(const [x,z] of [[-12,-4],[12,-4],[-12,5],[12,5]]){
     box(TX+x,0,TZ+z,1.2,FH,1.2,wc,wc,false);
     addBox(TX+x,0,TZ+z,1.2,FH,1.2,"b");

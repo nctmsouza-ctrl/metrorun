@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 31 KB, 387 líneas
+## js/config.js — 34 KB, 420 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -37,16 +37,16 @@ _Campo de estrellas circulares con proyección esférica limpia (sin bloques cua
 _FXAA 8 vecinos con suavizado subpíxel (mitiga el parpadeo de bordes en cubitos Vóxel HD) + grano suave al fina_
 `QUAL:65` `qCfg:71` `activeDetailRadius:72` `activeRainCount:73` `setQuality:74` `elegirCalidad:84` `mkRT:86` `resizePost:91` `pass:105` `renderPost:107`
 
-## js/mundo/ciudad-datos.js — 3 KB, 53 líneas
+## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
-`DIS:4` `districtAt:14` `inSafe:24` `WSTY:26` `SHOP:46`
+`DIS:4` `districtAt:14` `SEGURAS:24` `inSafe:25` `WSTY:27` `SHOP:47`
 
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 19 KB, 415 líneas
-_búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute_
-`BATCH:5` `WIND_U:14` `LEAF_DEPTH_MAT:15` `mkMat:16` `bat:107` `VCK:113` `vcOf:114` `quad:120` `leafQuad:151` `box:163` `flat:172` `sign:173` `glowAt:182` `BATM:187` `flushBatches:188` `MATB:214` `winTex:217` `ICT:339` `iconTex:340`
+## js/mundo/ciudad.js — 20 KB, 426 líneas
+_LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
+`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:118` `VCK:124` `vcOf:125` `quad:131` `leafQuad:162` `box:174` `flat:183` `sign:184` `glowAt:193` `BATM:198` `flushBatches:199` `MATB:225` `winTex:228` `ICT:350` `iconTex:351`
 
 ## js/mundo/ciudad-torres.js — 8 KB, 160 líneas
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
@@ -115,9 +115,9 @@ _0: mancha difusa de humedad / hollín_
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
 `CAMPS:5` `addCamp:6` `dimc:27` `CONC:28` `MAPLOTS:29` `accOf:30` `slab:31` `stack:37` `curbLine:38` `lotSlab:46` `rbox:52` `gable:62` `TXT:78` `txtTex:79` `tsign:144` `rtsign:152` `bladeCross:161` `storeBay:183` `SANDK:242` `sandbags:244` `jersey:245` `wire:250` `rubble:257` `dirt:258` `FIRES:260` `fire:270` `beam:279` `blinker:291` `watchtower:297` `sandbagsRing:304` `tent:308` `HSTY:315` `house:317` `room:342` `woodSeg:355` `leafCard3D:376` `tree:393` `PAL:432` `shrub:492` `weedClump:508` `grass:518` `pathQuad:519` `segDist:521`
 
-## js/mundo/maipu-torre.js — 15 KB, 271 líneas
+## js/mundo/maipu-torre.js — 15 KB, 273 líneas
 _montantes verticales de muro cortina (aluminio anodizado oscuro)_
-`APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:10` `buildTorre:14` `wall:18` `glass:24` `furnish:234` `palmIn:261`
+`APTI:5` `APTC:7` `DOOR:8` `floorY:9` `goFloor:11` `buildTorre:16` `wall:20` `glass:26` `furnish:236` `palmIn:263`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -250,6 +250,10 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 `BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `updCajas:60`
 
+## js/juego/avanzadas.js — 9 KB, 174 líneas
+_hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas:_
+`AVZ_:6` `nuevaAvanzada:8` `avzBateria:20` `avzVanoOcupado:26` `avzCaja:31` `avzDespertar:36` `avanzadaUsar:39` `avanzadaSuelta:68` `avzTermina:76` `avzOla:95` `avzGuiar:111` `avanzadaPaso:123` `avanzadaCalmar:154` `avanzadaEncender:162` `avanzadaSegura:169`
+
 ## js/core/fisica.js — 13 KB, 319 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:222`
@@ -262,17 +266,17 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:29` `redEnMundo:34` `redDanoTope:45` `redGolpesValidos:50` `redZonasValidas:54` `redZonasVer:58` `redPasoEnemigos:64` `redPremio:95` `redVer:106` `ZR_PASO:126` `redGolpe:128` `redRuido:136` `redTiro:138` `redAdjuntar:140` `redVida:149` `redEnemigosEstado:159` `redQuitar:207` `redAtaque:209` `updZombisRed:224`
 
-## js/core/camara.js — 26 KB, 412 líneas
+## js/core/camara.js — 26 KB, 413 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `bajoTecho:160` `inInterior:165` `updCamera:170` `updUse:233` `SMK:251` `mkSmoke:252` `STM:262` `mkSteam:263` `SPL:273` `mkSplash:274` `MST:288` `mkMist:289` `updFX:303` `updAmbient:348`
+`dogPose:5` `animarCuerpo:36` `animate:78` `updFpArma:127` `setFP:148` `bajoTecho:160` `inInterior:165` `updCamera:170` `updUse:233` `SMK:252` `mkSmoke:253` `STM:263` `mkSteam:264` `SPL:274` `mkSplash:275` `MST:289` `mkMist:290` `updFX:304` `updAmbient:349`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 515 líneas
+## js/juego/hud.js — 21 KB, 517 líneas
 _retrato pixelado_
-`ROL_RETRATO:24` `elegirVocacion:26` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:124` `MAPLBL:127` `bmScale:135` `bmX:136` `drawBigMap:137` `toggleBigMap:224` `enemyNear:288` `wT:298` `wS:299` `hudArma:310` `hud:325` `togglePanel:389` `syncAudioUI:405` `lockPtr:486` `startGame:487`
+`ROL_RETRATO:24` `elegirVocacion:26` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:289` `wT:299` `wS:300` `hudArma:311` `hud:326` `togglePanel:390` `syncAudioUI:406` `lockPtr:487` `startGame:488`
 
 ## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -281,6 +285,10 @@ _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdi
 ## js/juego/ciclo-base.js — 5 KB, 99 líneas
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
 `alijoDescargar:9` `alijoSacar:31` `alijoDibujar:48` `alijoAbrir:65` `alijoCerrar:72` `alijoInstalar:85`
+
+## js/juego/avanzadas-vista.js — 14 KB, 208 líneas
+_luz hasta esa altura (m). 9999: toda la torre_
+`AVZ:6` `LUCES_TORRE:7` `avzLuzHasta:10` `avanzadasEmpezar:14` `avanzadasGuardar:26` `AVZ_NO:29` `avzUsar:31` `avanzadaSoltar:39` `avzBotiquin:44` `avzPremio:49` `avzTrepa:76` `avanzadaTrepar:81` `avzMalla:96` `avzPintar:129` `AVZ_HACE:150` `avzPanel:151` `avanzadasMinimapa:163` `avzContar:174` `updAvanzadas:199`
 
 ## js/core/escenas.js — 21 KB, 583 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
@@ -301,6 +309,6 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:8` `BOTON:9` `mostrar:21` `abrir:47` `copiar:81`
 
-## js/core/bucle.js — 5 KB, 122 líneas
+## js/core/bucle.js — 5 KB, 123 líneas
 _salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de_
 `saveSession:12` `openBackpack:23` `closeBackpack:33` `frame:76`

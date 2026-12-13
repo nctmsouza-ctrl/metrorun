@@ -3,7 +3,8 @@
 Reglas en `ESTANDAR.md`. Lo antiguo está en `docs/archivo/` (no hace falta leerlo); ideas y diseño en `docs/ROADMAP-diseno.md`.
 
 ## Siguiente paso
-Matías juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
+Matías juega **Torre Maipú** (rama `claude/project-thread-pztl5f`) solo, de 6 a 10 minutos, y dice si quiere repetirla. Para volver a jugarla apagada: `?reiniciaTorre`.
+Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
 
 ## Estado
 - El juego: Plaza de Maipú + refugio Metro PM-01. Solo PC. Sin campaña lineal.
@@ -11,7 +12,11 @@ Matías juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lín
 - Botín unido: falta que Matías diga si sale poco, justo o demasiado.
 - La historia: la gente vive en el metro; cada salida a la superficie es una apuesta (buscar, decidir cuándo volver, mejorar el refugio).
 
+- Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), vuelve la luz y queda guardada. Solo sin red; en coop la Torre sigue encendida.
+- Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
+
 ## Pendiente
+- Avanzadas, etapa B: zombis que viven en un piso (hoy no existen sobre la calle, la azotea no tiene peligro).
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.
 - Refugio: botín en muebles de casas, aviso del perro, vendedor y mejoras visibles de la base.
 - Combate: ajustar armas, sigilo del perro, eventos (tormenta ácida, hordas, encargos).

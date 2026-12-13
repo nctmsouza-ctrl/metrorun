@@ -21,7 +21,8 @@ function districtAt(x,z){
   if(Math.abs(x)<150&&Math.abs(z)<160)return 0;
   return z<0?2:3;
 }
-function inSafe(x,z){return x>16&&x<431&&z>-230&&z<-20;}
+const SEGURAS=[]; // rectángulos que se vuelven seguros al levantar una avanzada (js/juego/avanzadas.js)
+function inSafe(x,z){return x>16&&x<431&&z>-230&&z<-20||SEGURAS.some(s=>x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);}
 // id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]
 const WSTY={
   g0:["#323842","#1e222a",["#d8b474","#c8d2d8","#b8864a","#e2cfa0"],0.18,0],

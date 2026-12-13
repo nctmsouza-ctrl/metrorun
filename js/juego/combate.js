@@ -520,7 +520,7 @@ let lpT=0;
 function updLights(dt){lpT-=dt;
   if(lpT<=0){lpT=0.25;
   const best=[];
-  for(const s of LS){const dx=s.x-camera.position.x,dz=s.z-camera.position.z,dy=s.y-camera.position.y,
+  for(const s of LS){if(s.off)continue;const dx=s.x-camera.position.x,dz=s.z-camera.position.z,dy=s.y-camera.position.y,
   d2=dx*dx+dz*dz+dy*dy*(s.in?5:0.3);
   if(d2>2600)continue;
       if(best.length<6||d2<best[best.length-1].d2){best.push({s,d2});best.sort((a,b)=>a.d2-b.d2);if(best.length>6)best.pop();}}

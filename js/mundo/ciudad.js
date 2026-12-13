@@ -2,6 +2,8 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ---- lotes de geometría fusionada por material ---- */
+// LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagarlo (TORRE_U.alto: hasta qué altura hay luz)
+let LOTE="";const TORRE_U={alto:{value:9999}};
 const BATCH={};
 // búfer tipado que crece al doble: evita arreglos JS dinámicos y la copia extra de Float32BufferAttribute
 class GA{constructor(T,c){this.a=new T(c||1024);this.n=0;}
@@ -56,6 +58,15 @@ function mkMat(key){const [t,a,b]=key.split("|");
     vertexColors:true,alphaMap:TX_GRIME,transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3
   });
+  if(a==="torre"){
+    const m=mkMat(t);
+    m.onBeforeCompile=sh=>{
+      sh.uniforms.uAlto=TORRE_U.alto;
+      sh.vertexShader="varying float vAlto;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvAlto=position.y;");
+      sh.fragmentShader="varying float vAlto;uniform float uAlto;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\nif(vAlto>uAlto)diffuseColor.rgb*=0.05;");
+    };
+    return m;
+  }
   if(t==="E")return new THREE.MeshBasicMaterial({vertexColors:true});
   if(t==="X")
     return new THREE.MeshBasicMaterial({
@@ -127,7 +138,7 @@ function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){if(SIN_DIBUJO)return;
       if(v<1e-4)v=Math.hypot(p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2])/sc;
     }
   }
-  const B=bat((vc?vc[0]:key)+"@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500)),b=B.n;
+  const B=bat((vc?vc[0]+(LOTE&&(vc[0]==="E"||vc[0]==="X")?LOTE:""):key)+"@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500)),b=B.n;
   for(let q=0;q<4;q++){
     const p=q===0?p0:q===1?p1:q===2?p2:p3;
     B.pos.p3(p[0],p[1],p[2]);

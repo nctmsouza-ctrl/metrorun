@@ -1,0 +1,173 @@
+/* Metrorunners · js/juego/avanzadas.js — reglas de las avanzadas: zonas de la ciudad que se levantan entre varios (hoy, Torre Maipú).
+   Tres puestos abiertos a la vez: arriba (fusibles), adentro (baterías y palanca) y afuera (accesos que la horda rompe).
+   Aquí no hay pantalla, sonido ni partida guardada: cada regla recibe la zona y el jugador que actúa, y corre igual en Node.
+   Lo que se ve está en avanzadas-vista.js; los números, en CONFIG.avanzadas. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+const AVZ_=CONFIG.avanzadas,AVZ_FASE={dormida:0,despierta:1,encendida:2};
+// hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
+function nuevaAvanzada(id,g){
+  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,...g,
+    trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
+  a.accesos=C.accesos.map(q=>({q,vida:0,caja:null,avisado:false}));
+  return a;
+}
+const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin});
+const avzHechos=(a,L)=>L.filter(q=>a.hechos[q.id]).length;
+const avzLista=a=>{const C=AVZ_[a.id];return avzHechos(a,C.fusibles)===C.fusibles.length&&avzHechos(a,C.baterias)===C.baterias.length;};
+const avzRotos=a=>a.accesos.filter(c=>c.vida<=0).length;
+const avzVivo=j=>j.st.hp>0&&!j.st.inmovil;
+// dónde está una batería: suelta en el suelo, o null si alguien la lleva o ya se instaló
+function avzBateria(a,q){
+  if(a.hechos[q.id])return null;
+  for(const b of a.cargas.values())if(b===q.id)return null;
+  return a.sueltas[q.id]||{x:q.x,y:0,z:q.z};
+}
+// ¿hay alguien (jugador o zombi) parado en el vano? Entonces no se puede cerrar
+function avzVanoOcupado(q,js){
+  const toca=(x,z,r)=>Math.abs(x-q.x)<q.w/2+r&&Math.abs(z-q.z)<q.d/2+r;
+  return js.some(j=>j.st.y<3&&toca(j.st.x,j.st.z,R))||enemies.some(e=>e.hp>0&&toca(e.x,e.z,e.r));
+}
+// la barricada es una caja sólida que se guarda bajo tierra mientras el acceso está abierto
+function avzCaja(a,c){
+  const q=c.q,alto=AVZ_[a.id].accesoAlto,cerrado=c.vida>0;
+  if(!c.caja){if(!cerrado)return;c.caja=addBox(q.x,0,q.z,q.w,alto,q.d,"b");}
+  c.caja.y0=cerrado?0:-60;c.caja.y1=cerrado?alto:-59;
+}
+function avzDespertar(a,ev){if(a.fase)return;a.fase=1;a.ola=AVZ_[a.id].olaPrimera;a.nOla=0;ev.push({t:"despierta"});}
+
+/* ---- empezar un trabajo: {tipo, id}. Devuelve null si empezó, o el motivo por el que no se puede ---- */
+function avanzadaUsar(a,j,tipo,id,js=players){
+  const C=AVZ_[a.id],carga=a.cargas.get(j.id);
+  if(a.fase===2)return"ya";
+  if(a.trabajos.has(j.id))return"ocupado";
+  let seg=0,p=null;
+  if(tipo==="fusible"){p=C.fusibles.find(q=>q.id===id);if(a.hechos[id])return"ya";seg=C.fusibleSeg;}
+  else if(tipo==="bateria"){
+    const q=C.baterias.find(b=>b.id===id);
+    if(carga)return"manos";
+    if(!avzBateria(a,q))return"ya";
+    a.cargas.set(j.id,id);delete a.sueltas[id];
+    const ev=[{t:"carga",j,id}];avzDespertar(a,ev);return ev;
+  }else if(tipo==="tablero"){
+    p=C.tablero;
+    if(carga)seg=C.bateriaSeg;
+    else if(a.arranque>0)return"andando";
+    else if(!avzLista(a))return"falta";
+    else{a.arranque=0.001;a.ola=Math.min(a.ola,3);return[{t:"arranca",j}];}
+  }else if(tipo==="acceso"){
+    const c=a.accesos.find(k=>k.q.id===id);p=c.q;
+    if(carga)return"manos";
+    if(c.vida>=C.accesoVida)return"ya";
+    if(c.vida<=0&&avzVanoOcupado(c.q,js))return"vano";
+    seg=C.accesoSeg;
+  }
+  a.trabajos.set(j.id,{tipo,id,t:0,seg,r:p.r||2.6,x:j.st.x,y:j.st.y,z:j.st.z,voc:j.prog.voc});
+  return null;
+}
+// deja en el suelo la batería que lleva
+function avanzadaSuelta(a,j){
+  const id=a.cargas.get(j.id);if(!id)return false;
+  a.cargas.delete(j.id);
+  const C=AVZ_[a.id],alto=j.st.y>2; // desde un techo o en el aire vuelve a su lugar: nadie la pierde arriba
+  if(!alto)a.sueltas[id]={x:j.st.x,y:0,z:j.st.z};
+  else if(C.baterias.some(q=>q.id===id))delete a.sueltas[id];
+  return true;
+}
+function avzTermina(a,j,w,js,ev){
+  const C=AVZ_[a.id],quien=j.prog.voc||"";
+  if(w.tipo==="acceso"){
+    const c=a.accesos.find(k=>k.q.id===w.id);
+    if(c.vida<=0&&avzVanoOcupado(c.q,js)){ev.push({t:"vano",j});return;}
+    c.vida=C.accesoVida;c.avisado=false;avzCaja(a,c);a.autores.afuera=quien;
+    ev.push({t:"cerrado",j,q:c.q});
+  }else if(w.tipo==="fusible"){
+    a.hechos[w.id]=quien;a.autores.arriba=quien;ev.push({t:"fusible",j,n:avzHechos(a,C.fusibles)});
+  }else{
+    const id=a.cargas.get(j.id);if(!id)return;
+    a.cargas.delete(j.id);a.hechos[id]=quien;a.autores.adentro=quien;ev.push({t:"bateria",j,n:avzHechos(a,C.baterias)});
+  }
+  avzDespertar(a,ev);
+  if(w.tipo!=="acceso"&&avzLista(a))ev.push({t:"lista"});
+}
+
+/* ---- la horda ---- */
+const avzOleada=a=>enemies.filter(e=>e.ola===a.id&&e.hp>0);
+function avzOla(a){
+  const C=AVZ_[a.id],n=Math.min(C.olaBase+C.olaSuma*a.nOla,C.olaMax,C.olaVivos-avzOleada(a).length);
+  const primero=Math.floor(simRnd()*3),lados=a.nOla?2:1; // la primera llega por un solo lado
+  let salen=0;
+  for(let i=0;i<n;i++){
+    const c=a.accesos[(primero+i%lados)%a.accesos.length],s=c.q.sale;
+    for(let k=0;k<6;k++){
+      const e=spawnZombieAt(C.olaTipos[Math.floor(simRnd()*C.olaTipos.length)],s.x+simRR(-6,6),s.z+simRR(-6,6),{lvl:C.olaNivel});
+      if(!e)continue;
+      e.ola=a.id;e.acceso=c;e.home={x:c.q.x,z:c.q.z};e.leash=70;salen++;break;
+    }
+  }
+  a.nOla++;a.ola=C.olaCada;
+  return salen;
+}
+// los de la oleada van a su acceso; si está abierto, siguen hasta el vestíbulo
+function avzGuiar(a){
+  const C=AVZ_[a.id];
+  for(const e of enemies){
+    if(e.ola!==a.id||e.hp<=0)continue;
+    e.prov=Math.max(e.prov,2);e.alert=Math.max(e.alert,2);
+    if(e.state==="chase")continue;
+    const q=e.acceso.q,dentro=e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;
+    e.lastX=dentro?C.tablero.x:q.x;e.lastZ=dentro?C.tablero.z+2:q.z;
+  }
+}
+
+/* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
+function avanzadaPaso(a,dt,js=players){
+  const C=AVZ_[a.id],ev=[];
+  if(a.fase===2)return ev;
+  for(const [id,w] of a.trabajos){
+    const j=js.find(k=>k.id===id);
+    if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
+    if((w.t+=dt)>=w.seg){a.trabajos.delete(id);avzTermina(a,j,w,js,ev);}
+  }
+  for(const id of [...a.cargas.keys()]){const j=js.find(k=>k.id===id);if(!j)a.cargas.delete(id);else if(!avzVivo(j))avanzadaSuelta(a,j);}
+  if(a.fase!==1)return ev;
+  const vivos=js.filter(avzVivo);
+  if(vivos.some(j=>Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))a.solo=0;
+  else if((a.solo+=dt)>=C.olvido){avanzadaCalmar(a);ev.push({t:"calma"});return ev;}
+  else return ev;
+  // accesos. Jugando solo, los que nadie puede atender (está arriba o lejos) no pierden vida
+  for(const c of a.accesos){
+    if(c.vida<=0)continue;
+    if(js.length<2&&!vivos.some(j=>j.st.y<8&&Math.hypot(j.st.x-c.q.x,j.st.z-c.q.z)<55))continue;
+    let n=0;
+    for(const e of enemies)if(e.hp>0&&(e.prov>0||e.alert>0)&&e.y<2&&Math.abs(e.x-c.q.x)<c.q.w/2+e.r+0.7&&Math.abs(e.z-c.q.z)<c.q.d/2+e.r+0.7)n++;
+    if(!n)continue;
+    c.vida=Math.max(0,c.vida-Math.min(n,C.golpeTope)*C.golpeZombi*dt);
+    if(c.vida<=0){avzCaja(a,c);ev.push({t:"cae",q:c.q});}
+    else if(c.vida<C.accesoVida*0.4&&!c.avisado){c.avisado=true;ev.push({t:"cede",q:c.q});}
+  }
+  if((a.ola-=dt)<=0){const n=avzOla(a);if(n)ev.push({t:"ola",n});}
+  if((a.acum+=dt)>0.25){a.acum=0;avzGuiar(a);}
+  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});}
+  return ev;
+}
+// se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
+function avanzadaCalmar(a){
+  const C=AVZ_[a.id];
+  for(const e of avzOleada(a))removeEnemy(e);
+  for(const c of a.accesos){c.vida=0;avzCaja(a,c);}
+  Object.assign(a,{fase:0,arranque:0,ola:C.olaPrimera,nOla:0,solo:0,sueltas:{}});
+  a.cargas.clear();a.trabajos.clear();
+}
+// con corriente para siempre: los accesos quedan abiertos y los zombis ya no persiguen adentro (inSafe)
+function avanzadaEncender(a){
+  const C=AVZ_[a.id];
+  for(const e of avzOleada(a)){e.ola=null;e.prov=e.alert=0;}
+  for(const c of a.accesos){c.vida=0;avzCaja(a,c);}
+  a.fase=2;a.arranque=0;a.cargas.clear();a.trabajos.clear();
+  avanzadaSegura(a);
+}
+function avanzadaSegura(a){
+  const C=AVZ_[a.id],i=SEGURAS.findIndex(s=>s.id===a.id);
+  if(i>=0)SEGURAS.splice(i,1);
+  if(a.fase===2)SEGURAS.push({id:a.id,x0:C.x-C.ancho/2,x1:C.x+C.ancho/2,z0:C.z-C.fondo/2,z1:C.z+C.fondo/2});
+}

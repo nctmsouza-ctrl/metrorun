@@ -234,6 +234,7 @@ function updUse(){
 let best=null,bd=1e9;
 const targets=(typeof escenas!=="undefined"&&escenas)?escenas.getInteractables():USE;
 for(const u of targets){
+  if(u.si&&!u.si())continue; // si: solo aparece cuando se puede usar
   const d=Math.hypot(st.x-u.x,st.z-u.z);
   if(d<u.r&&Math.abs(st.y-u.y)<(u.height||3)&&d<bd){bd=d;
   best=u;

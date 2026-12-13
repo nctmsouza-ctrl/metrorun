@@ -103,6 +103,7 @@ c.fillRect(0,0,140,140);
       c.fillStyle="#ff3050";c.fillRect(X(e.x)-1.5,Z(e.z)-1.5,3,3);
     }
   }
+  avanzadasMinimapa(c,X,Z);
   if(enRed)for(const o of otros.values()){ // compañeros: punto blanco, pegado al borde si están lejos
     c.fillStyle="#ffffff";
     c.fillRect(clamp(X(o.pos.x),8,132)-2.5,clamp(Z(o.pos.z),8,132)-2.5,5,5);
@@ -489,6 +490,7 @@ function startGame(resume=false){
   vistaPrevia.apagar();
   $("start").style.display="none";started=true;lockPtr();
   cicloEmpezar(resume);
+  avanzadasEmpezar();
   if(typeof backpack!=="undefined"&&backpack){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
     if(sv&&sv.bag){
