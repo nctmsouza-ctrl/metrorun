@@ -36,23 +36,16 @@ function dogPose(dt,hv){
 function animarCuerpo(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
-  if(hv>0.8&&!s.sliding){let om=6.2832*lerp(0.5+0.4*hv,1.15+0.16*hv,clamp((hv-1.5)/2,0,1));
-    if(hv>2.6&&s.onGround&&s.flipT<=0&&s.skidT<=0){ // pie de apoyo anclado: la fase avanza según la velocidad real
-      const e=0.05,Lt=16*V,Ls2=15*V,fx=ff=>{
-        const q=runLeg(ff,hv,0);
-        return[Lt*Math.sin(q.th)+Ls2*Math.sin(q.th-q.kn),-(Lt*Math.cos(q.th)+Ls2*Math.cos(q.th-q.kn))];
-      };
-      const f=s.phase,a0=fx(f),a1=fx(f+e),b0=fx(f+Math.PI),b1=fx(f+Math.PI+e),useA=a0[1]<=b0[1],
-      d=-(useA?(a1[0]-a0[0]):(b1[0]-b0[0]))/e;
-      if(d>0.08)om=clamp(hv/d,om*0.8,om*1.35);
-      if(s.lastA!==undefined&&useA!==s.lastA&&hv>3){
-        const vv=clamp(hv/9,0.3,1);
-        if(propio)sfx("step",{v:vv,indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
-        puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
-        1.1+vv,0.5);
-      }
-      s.lastA=useA;}
-    s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;}
+  if(hv>0.8&&!s.sliding){
+    const om=ritmoPaso(hv,s.acc);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
+    const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
+    if(paso!==s.pasoN&&s.pasoN!==undefined&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
+      const vv=clamp(hv/9,0.3,1);
+      if(propio)sfx("step",{v:vv,indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
+      puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
+      1.1+vv,0.5);
+    }
+    s.pasoN=paso;}
   if(s.wallTouch&&!s.onGround&&!enRed){ // en red lo hace redPaso
     const tf=Math.atan2(s.wallNx,s.wallNz);
     let d=tf-s.face;

@@ -22,11 +22,64 @@ function runLeg(f,hv,w){const u=f/6.2832,sc=clamp(0.6+0.13*hv,0.6,1.55),kK=clamp
     to=lerp(to,0.2*Math.max(0,-s),w);
   }
   return {th,kn,an:fp-(th-kn),to};}
+/* ===== Carrera =====
+   Cada pierna tiene dos tramos. APOYO: la punta del pie está quieta en el suelo y la cadera le pasa por encima a la velocidad real; los ángulos
+   salen de ahí, así el pie no puede patinar. RECOBRO: la curva medida (MC al trotar, MC_SPRINT al correr) llevada desde el despegue hasta el apoyo.
+   La cadencia sube poco con la velocidad; la diferencia la pone el vuelo entre un paso y otro. Distancias en metros, hacia adelante positivo. */
+const PASO0=Math.PI/6; // fase en que apoya el pie izquierdo (muestra 1 de las curvas); el derecho, media vuelta después
+const suave=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+const vuelta=f=>((f%6.28318531)+6.28318531)%6.28318531;
+// radianes de fase por segundo según la velocidad. acc: aceleración (al arrancar, pasos más cortos y seguidos)
+function ritmoPaso(hv,acc=0){
+  const C=CONFIG.carrera,camina=6.2832*lerp(0.5+0.4*hv,1.15+0.16*hv,clamp((hv-1.5)/2,0,1));
+  const cad=hv<P.runSpeed?lerp(3.1,C.cadenciaTrote,clamp((hv-2.6)/Math.max(0.5,P.runSpeed-2.6),0,1))*(1+0.1*clamp(acc/18,0,1))
+    :lerp(C.cadenciaTrote,C.cadenciaSprint,clamp((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed*1.09-P.runSpeed),0,1));
+  return lerp(camina,Math.PI*cad,clamp((hv-2.2)/0.8,0,1));
+}
+// medidas del paso a esta velocidad. g: cuánto manda la carrera sobre la caminata · m: trote 0, sprint 1 · dur: fase que dura el apoyo
+function medidaPaso(s,hv,R){
+  const om=s.omS||ritmoPaso(hv),x=clamp((hv-2.2)/4.3,0,1);
+  R.g=clamp((hv-2.2)/0.8,0,1);R.m=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed));
+  R.del=lerp(0.28,0.36,x);R.largo=lerp(0.5,0.73,x); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo
+  R.dur=clamp(R.largo*om/Math.max(hv,0.5),0.5,2.9);R.largo=R.dur*hv/om;
+  const vuelo=(Math.PI-R.dur)/om;
+  R.alto=lerp(0.75,0.73,x);R.hunde=0.02*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
+  R.fL=vuelta(s.phase-PASO0);R.fR=vuelta(s.phase-PASO0+Math.PI);
+  return R;
+}
+// altura de la cadera sobre el suelo: se hunde en el apoyo y vuela entre pasos
+function altoPaso(f,R){const u=f%Math.PI;
+  if(u<R.dur)return R.alto-R.hunde*Math.sin(Math.PI*u/R.dur);
+  const v=(u-R.dur)/(Math.PI-R.dur);return R.alto+R.arco*4*v*(1-v);}
+// pierna de apoyo, q: 0 al tocar, 1 al despegar. El talón se levanta girando sobre la punta
+function piernaApoyo(q,R){
+  const p=0.06*(1-R.m)*(1-suave(q/0.2))-1.1*suave((q-0.4)/0.6)*lerp(0.7,1,R.g),cp=Math.cos(p),sp=Math.sin(p);
+  const ad=R.del-R.largo*q-V*(sp+5*cp),dy=3*V+V*cp-5*V*sp-altoPaso(q*R.dur*0.9999,R),al=31*V*0.998,d=Math.min(al,Math.hypot(ad,dy));
+  const {X,kn}=piernaIK(0,dy,-ad,d,0);
+  return {th:X,kn,fp:p,to:clamp(-p,0,0.95)};
+}
+function curvaPaso(v,R){ // recobro según las curvas, v: 0 al despegar, 1 al apoyar
+  const A=MC,B=MC_SPRINT,a=(A.ap[1]+(12+A.ap[0]-A.ap[1])*v)/12,b=(B.ap[1]+(12+B.ap[0]-B.ap[1])*v)/12,m=R.m,sc=R.sc,kK=R.kK;
+  return {th:lerp(0.19+(cr(A.th,a)-0.19)*sc,cr(B.th,b),m),kn:lerp(cr(A.kn,a)*kK,cr(B.kn,b),m),fp:lerp(cr(A.fp,a),cr(B.fp,b),m),to:lerp(cr(A.to,a),cr(B.to,b),m)};
+}
+function piernaCarrera(f,hv,R){
+  let l;
+  if(f<R.dur)l=piernaApoyo(f/R.dur,R);
+  else{
+    R.sc=clamp(0.6+0.1*hv,0.6,1.25);R.kK=clamp(0.72+0.06*hv,0.8,1.1);
+    const v=(f-R.dur)/(6.28318531-R.dur),a=1-suave(v/0.3),b=suave((v-0.7)/0.3);l=curvaPaso(v,R);
+    if(a>0){const e=piernaApoyo(1,R),c=curvaPaso(0,R);for(const k in l)l[k]+=(e[k]-c[k])*a;} // empalma con el despegue…
+    if(b>0){const e=piernaApoyo(0,R),c=curvaPaso(1,R);for(const k in l)l[k]+=(e[k]-c[k])*b;} // …y con el próximo apoyo
+    l.kn=Math.max(0.05,l.kn);
+  }
+  l.an=l.fp-(l.th-l.kn);return l;
+}
 // s: estado del jugador · K: cuerpo que se mueve (crearCuerpo); por defecto, los del jugador de este PC
 function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const {CJ,TJ,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,neck,head,hairG,armL,armR}=K;
   const a=clamp(hv/9,0,1.4),t=K.animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
   for(const k of JN)TJ[k]=0;
+  const R=K.paso||(K.paso={});R.on=false; // el paso de carrera de este cuadro (medidaPaso); on: manda sobre la cadera y los pies
   const crouch=clamp((1-s.sq)*2.6,0,1);
   if(s.trepa!=null){ // trepando: mano de un lado y pierna del otro suben juntas
     const i=0.5+0.5*Math.sin(s.trepa),d=1-i;
@@ -137,23 +190,26 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   }else{
     const fL=s.phase,fR=s.phase+Math.PI,w=clamp((2.4-hv)/1.4,0,1),l=runLeg(fL,hv,w),r=runLeg(fR,
     hv,w),u=fL/6.2832,aa=Math.min(a,1.3),sc=clamp(0.6+0.12*hv,0.6,1.4);
+    medidaPaso(s,hv,R);const g=R.g,m=R.m,cm=k=>lerp(cr(MC[k],u),cr(MC_SPRINT[k],u),m);
+    if(g>0){R.on=true;R.L=piernaCarrera(R.fL,hv,R);R.R=piernaCarrera(R.fR,hv,R);
+      for(const k of ["th","kn","an","to"]){l[k]=lerp(l[k],R.L[k],g);r[k]=lerp(r[k],R.R[k],g);}}
     const D=Math.max(Math.exp(-(s.runT||0)/(s.sprinting?4.4:3.2)),clamp(s.acc/18,0,1)*0.9);s.driveD=D;
-    const Ls=(0.14+0.62*D+0.03*aa)*(1-0.55*w);TJ.hipsRX=-0.3*Ls;TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
+    const Ls=(0.14+0.62*D+0.03*aa)*(1-0.55*w)+CONFIG.carrera.inclina*m;TJ.hipsRX=-0.3*Ls+0.09*aa*(1-0.5*w)*Math.sin(2*fL+0.6)*(1-0.5*g);TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
     TJ.thLX=l.th-TJ.hipsRX;TJ.knL=l.kn;TJ.anL=l.an;TJ.toL=l.to;TJ.thRX=r.th-TJ.hipsRX;TJ.knR=r.kn;TJ.anR=r.an;TJ.toR=r.to;
-    TJ.thLZ=-0.02;TJ.thRZ=0.02;
+    TJ.thLZ=lerp(-0.02,0.04,g);TJ.thRZ=-TJ.thLZ; // corriendo, los pies caen casi en una línea
     const am=(x)=>(-0.35+(x+0.35)*sc*1.3*(1-0.6*w))+Ls;
-    TJ.shLX=am(cr(MC.arm,u));TJ.shRX=am(cr(MC.arm,u+0.5));
-    const ek=1-0.16*aa;TJ.elL=lerp(cr(MC.elb,u)*ek,0.5,w);TJ.elR=lerp(cr(MC.elb,u+0.5)*ek,0.5,w);TJ.shLZ=-0.1;TJ.shRZ=0.1;
+    const braceo=q=>lerp(am(cr(MC.arm,q)),cr(MC_SPRINT.arm,q)+0.6*Ls,m),ek=1-0.16*aa,codo=q=>lerp(lerp(cr(MC.elb,q)*ek,0.5,w),cr(MC_SPRINT.elb,q),m);
+    TJ.shLX=braceo(u);TJ.shRX=braceo(u+0.5);TJ.elL=codo(u);TJ.elR=codo(u+0.5);TJ.shLZ=-0.1-0.06*m;TJ.shRZ=-TJ.shLZ;
     const ys=1-0.5*w,pw=0.9+0.7*aa;
-    TJ.hipsRZ=cr(MC.roll,u)*ys*pw;
-    TJ.hipsRY=cr(MC.yaw,u)*ys*pw;
-    TJ.chRY=cr(MC.syaw,u)*ys*(1+0.6*aa)-TJ.hipsRY;
-    TJ.hdRY=-0.5*cr(MC.syaw,u)*ys;
-    TJ.hipsRX+=0.09*aa*ys*Math.sin(2*fL+0.6);TJ.spRX+=0.05*aa*ys*Math.sin(2*fL-0.4);
+    TJ.hipsRZ=cm("roll")*ys*pw;
+    TJ.hipsRY=cm("yaw")*ys*pw;
+    TJ.chRY=cm("syaw")*ys*(1+0.6*aa)-TJ.hipsRY;
+    TJ.hdRY=-0.5*cm("syaw")*ys;
+    TJ.spRX+=0.05*aa*ys*Math.sin(2*fL-0.4);
     TJ.bob=cr(MC.lift,u)*(1+2.2*aa)*(1-w)+0.035*aa*(1-w)*Math.max(0,Math.sin(2*fL+0.9));
-    TJ.bob-=0.035*D;
-    TJ.thLX+=0.08*D;
-    TJ.thRX+=0.08*D;
+    TJ.bob=lerp(TJ.bob-0.035*D,0,g);
+    TJ.thLX+=0.08*D*(1-g);
+    TJ.thRX+=0.08*D*(1-g);
     TJ.hair=-(0.1+0.6*a)+0.12*Math.sin(2*fL)*a;TJ.hairZ=0.08*Math.sin(t*5)*(0.3+a);
   }
   // FRENADA: al soltar la tecla corriendo, las piernas se adelantan para frenar y el torso cae hacia atrás
@@ -233,6 +289,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.chRY+=clamp(s.turnV*0.06,-0.4,0.4);
   }
   if(s.skidT>0&&!air&&!s.sliding){
+    R.on=false;
     TJ.chRX=0.17;
     TJ.spRX=0.07;
     TJ.hdRX=-0.05;
@@ -307,7 +364,12 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   coatG.rotation.set(C.coatX,0,C.coatZ);
   antG.rotation.set(C.antX,0,C.antZ);
   const lh=(th,kn)=>16*V*Math.cos(th)+15*V*Math.cos(th-kn)+4*V;
-  const target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
+  let target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
+  if(R.on){ // corriendo: la altura del paso, menos lo que bajen a la pierna de apoyo las demás posturas (agacharse, cortar, frenar)
+    const q=R.fL<R.dur?lh(C.thLX+C.hipsRX,C.knL)-lh(R.L.th,R.L.kn):R.fR<R.dur?lh(C.thRX+C.hipsRX,C.knR)-lh(R.R.th,R.R.kn):K.baja||0;
+    K.baja=(K.baja||0)+(clamp(q,-0.4,0)-(K.baja||0))*(1-Math.exp(-25*dt));
+    target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
+  }else K.baja=0;
   K.hipY+=(target-K.hipY)*(1-Math.exp(-30*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){

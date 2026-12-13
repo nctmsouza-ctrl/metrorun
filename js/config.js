@@ -45,6 +45,13 @@ const CONFIG = {
     sens: 1            // sensibilidad del mouse
   },
 
+  /* ---- Cómo se siente correr (solo dibujo, cámara y sonido; la velocidad y el impulso están en "movimiento") ---- */
+  carrera: {
+    cadenciaTrote: 3.9,    // pasos por segundo al trotar
+    cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
+    inclina: 0.12          // cuánto más se echa adelante el tronco en sprint (rad)
+  },
+
   /* ---- Jugador y progreso ---- */
   jugador: {
     maxJugadores: 6,               // personas por partida como máximo (lista players[] en js/juego/estado.js)
