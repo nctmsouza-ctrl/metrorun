@@ -491,13 +491,13 @@ const CONFIG = {
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
   jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
-    vida: 4000, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
+    vida: 5000, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 2, tanque: 2.5, rota: 1.5, fuego: 0.5, cuerpo: 1 }, // mitad del cono blindado · cuánto entra según dónde le den
-    fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.1, giro: 1.9, terco: 2.5, entra: 3.2, ruge: 1.8, tambalea: 2, recupera: 0.75, pausa: [0.45, 1.1],
+    fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, adelanta: 0.75, pausa: [0.25, 0.75],
     embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3 },
     martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 },
     piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 },
-    escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.55, abre: 4.6, dano: 24 },
+    escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 },
     muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 },
     nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 },
     pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué

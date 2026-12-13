@@ -191,6 +191,8 @@ function ariCamina(e,x,z,vel,dt){
 }
 
 /* ---- pensar ---- */
+// hacia dónde pegar: no donde está, sino donde va a estar en s segundos si sigue igual (correr en círculo no basta: hay que cambiar de dirección)
+const ariAdelanta=(e,st,s)=>Math.atan2(st.z+st.vz*s-e.z,st.x+st.vx*s-e.x);
 const ariRitmo=a=>a.fase>2?ARI.furia:1;
 const ariVel=a=>ariRitmo(a)*(a.tq[0]<=0&&a.tq[1]<=0?ARI.sinTanques:1);
 const ariDano=(e,n)=>Math.round(n*(1+CJ_.vidaPorNivel/CJ_.vidaBase*(e.lvl-1)));
@@ -204,7 +206,7 @@ function ariElige(e,j,d,dt){
   const a=e.ari,st=j.st,alto=st.y>ARI.alcanzaAlto,ve=!tapado(e.x,3,e.z,st.x,st.y+1,st.z),L=[],mete=(k,n)=>{if(n>0&&(k!==a.ult||k==="embestida"&&a.fase>2))L.push([k,n]);};
   const lejos=players.filter(q=>q.st.hp>0&&Math.hypot(q.st.x-e.x,q.st.z-e.z)<ARI.escombro.alcance&&(ariCielo(q.st)||!tapado(e.x,4.5,e.z,q.st.x,q.st.y+1,q.st.z))).sort((p,q)=>(q.st.y*3+Math.hypot(q.st.x-e.x,q.st.z-e.z))-(p.st.y*3+Math.hypot(p.st.x-e.x,p.st.z-e.z)))[0];
   if(!alto&&ve){
-    mete("embestida",d>6?4:d>4?1:0);mete("martinete",d<7?3:0);mete("piston",d<ARI.piston.largo?3:0);
+    mete("embestida",d>6?3:d>4?1:0);mete("martinete",d<11?3:0);mete("piston",d<ARI.piston.largo?3:0);
     mete("muro",a.fase>1&&d<13?2.5:0);
   }
   if(lejos&&(lejos!==j||alto||d>7))mete("arranca",alto||!ve?5:2);
@@ -214,7 +216,7 @@ function ariElige(e,j,d,dt){
   return[L[0][0],j];
 }
 function ariEmpieza(e,k,j){
-  const a=e.ari,st=j.st,R=ariRitmo(a),ang=Math.atan2(st.z-e.z,st.x-e.x);
+  const a=e.ari,st=j.st,R=ariRitmo(a),ang=ariAdelanta(e,st,k==="piston"?ARI.adelanta*ARI.piston.aviso:0);
   a.ult=k;e.obj=j;a.dir=ang;
   if(k==="embestida"){a.cadena=a.fase>2?ARI.embestida.cadena:1;arietePoner(e,"apunta");}
   else if(k==="martinete"){
@@ -275,7 +277,7 @@ function arietePiensa(e,dt){
     }
   }else if(a.acc==="entra"){if(a.t>=ARI.entra)arietePoner(e,"anda");}
   else if(a.acc==="apunta"){
-    if(j){ariEncara(e,ang,ARI.giro*2.4,dt);a.dir=-e.g.rotation.y-Math.PI/2;}
+    if(j){ariEncara(e,ariAdelanta(e,st,ARI.adelanta*(E.aviso/R+d/E.vel)),ARI.giro*2.4,dt);a.dir=-e.g.rotation.y-Math.PI/2;}
     if(a.t>=E.apunta/R){
       [a.len,a.choca]=ariBarre(e,a.dir,E.largo);a.rec=0;
       ZA.franja(e,{x:e.x,z:e.z,a:a.dir,len:a.len,w:E.ancho,wind:E.aviso/R,v:E.vel*ariVel(a)});

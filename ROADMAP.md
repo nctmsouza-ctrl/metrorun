@@ -10,6 +10,8 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Carrera, camino A (por jugar, rama `claude/carrera`, hecho con Claude): sprint propio, pies que no patinan, brazo izquierdo que bracea, cámara y sonido al compás de los pies, arranque con impulso. Perillas en `CONFIG.carrera`. Prueba: `node tests/regresion.js carrera`.
   Sigue el camino B: capturas reales mezcladas por velocidad, con arranques, frenadas y giros.
 - Sigilo y sprint más derecho (por jugar, rama `claude/sigilo`, hecho con Claude): Z mantenida agacha (mando: B a paso lento). Perillas en `CONFIG.sigilo`. Los enemigos ven menos por sobre los muros bajos; las pisadas no las oyen nunca, agachado o no.
+- El Ariete, jefe de la Torre (por jugar, hecho con Claude): llega al volver la corriente y la Torre se gana al vencerlo. Blindado de frente; débil en el visor y en los dos tanques de la espalda; aturdido si embiste un muro.
+  `jefe-ariete.js`, `jefe-ariete-vista.js`, `CONFIG.jefeAriete`; modelo en `tools/blender/jefes/`. Para probarlo: `?jefe=ariete`, solo o creando partida. Prueba: `node tests/ariete.js [--red]`. Falta: la misión de la Torre en red, donde ya está preparado.
 - Trepar la fachada (por jugar, rama `claude/project-thread-elyi2w`): de cara a la pared y con animación; W sube, S baja, salto suelta.
 - Menú fluido (aprobado, en `main`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
   Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.
