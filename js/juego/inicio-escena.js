@@ -42,7 +42,7 @@ const vistaPrevia={
   },
   elegir(id){
     const C=this.cuerpo(id);
-    if(C){this.K=C.K;this.s=C.s;this.elegida=C.id;}
+    if(C){this.K=C.K;this.s=C.s;this.elegida=C.id;trajePone(C.K,trajeMio());}
     return C;
   },
 
@@ -208,7 +208,7 @@ const vistaPrevia={
     this.lado+=((foco?-0.035:0.085)-this.lado)*k(2.6);
     this.cam.position.copy(this.cp);this.cam.lookAt(this.ct);
     this.cam.setViewOffset(w,h,-this.lado*w,0,w,h);
-    this.r.render(this.esc,this.cam);
+    ROPA.en(true);this.r.render(this.esc,this.cam);ROPA.en(false);
   }
 };
 const _viA=new THREE.Vector3(),_viB=new THREE.Vector3();

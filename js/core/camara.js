@@ -73,7 +73,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(hv<2.5)s.runT=0;
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
-  poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);
+  poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -83,6 +83,7 @@ function animate(dt,inp){
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
   if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
   // perro
+  if(PROBADOR.on)dog.visible=prog.voc==="veterinario";
   if(charge&&!paused){const e=charge.e;
   const tx=charge.ph===0?e.x:st.x,tz=charge.ph===0?e.z:st.z;
   let dx=tx-dog.position.x,dz=tz-dog.position.z;
@@ -226,7 +227,7 @@ function updCamera(dt,inp){
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
   const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(clamp(hv-P.runSpeed,0,16)*1.2+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
-  retroCamara();updFpArma(dt,hv);
+  retroCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira,RW,RH);
 }
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;

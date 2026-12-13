@@ -220,3 +220,10 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #elige label.artista img,#elige label.grafitera img{content:url(../img/retratos/artist.jpg)}
 #elige label.cantante img{content:url(../img/retratos/singer.jpg)}
 #elige label img{object-fit:cover;border-radius:.3em;filter:none}
+/* probador de trajes: solo personaje, traje y nivel, abajo al centro */
+.probando>:is(#uf,#skills,#xp,#keys,#help,#mm,#mmf,#backpackOpen,#redInfo,#spdbox){display:none!important}
+#probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.2em;color:#e8e4da;pointer-events:none}
+#probador span{display:flex;align-items:center;gap:.5em}#probador b{min-width:7em;text-align:center;font-weight:600}#probTraje{min-width:15em!important}
+#probador i{font-style:normal;opacity:.55}#probador .cargando{opacity:.5}
+#probador button{pointer-events:auto;padding:.1em .6em;border:1px solid #6a6d6e;border-radius:.3em;background:rgba(16,18,20,.7);color:inherit;font:inherit;cursor:pointer}
+#eligeTraje{display:flex;flex-wrap:wrap;gap:.5em}#eligeTraje label{position:relative;padding:.35em .8em;border:1px solid #4a4d4f;border-radius:.3em;background:#1c1f22;cursor:pointer;font-size:1.1em}

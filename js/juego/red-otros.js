@@ -23,10 +23,11 @@ function otroLetrero(j){
 }
 function redOtrosLista(lista){
   for(const j of lista){
-    if(j.arma&&otros.has(j.id))vestirArma(otros.get(j.id).K,j.arma);
+    if(otros.has(j.id)){const K=otros.get(j.id).K;if(j.arma)vestirArma(K,j.arma);if((j.traje||0)!==K.trajeQ)trajePone(K,j.traje);}
     if(j.id===red.id||otros.has(j.id))continue;
     const K=iniciarPose(crearCuerpo(j.vocacion)),letrero=otroLetrero(j),s=nuevoEstado();
     if(j.arma)vestirArma(K,j.arma);
+    trajePone(K,j.traje);
     K.player.add(letrero);K.player.visible=false;
     scene.add(K.player);
     otros.set(j.id,{id:j.id,vocacion:j.vocacion,s,K,letrero,buf:[],pos:{x:0,y:0,z:0},reloj:null,tarde:0,atraso:CONFIG.red.retraso});

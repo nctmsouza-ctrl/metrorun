@@ -144,6 +144,7 @@ function redAdjuntar(m){
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
   if(AR.id!==ZR.arma)m.a=ZR.arma=AR.id;
+  if(trajeMio()!==ZR.traje)m.w=ZR.traje=trajeMio(); // el traje que llevo: los demás me ven con él
   return m;
 }
 function redVida(hp,caidas){

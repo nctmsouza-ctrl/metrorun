@@ -52,7 +52,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
@@ -78,7 +78,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   const enviar = (ws, m) => { if (ws.readyState === 1) ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
   const todos = () => [...salas.values()].flatMap(s => s.jugadores);
   const lista = sala => {
-    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, vocacion: j.vocacion, arma: j.arma })) });
+    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, vocacion: j.vocacion, arma: j.arma, traje: j.traje })) });
     for (const j of sala.jugadores) enviar(j.ws, m);
   };
   function nuevoCodigo() {
@@ -114,6 +114,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe
     if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
     if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
+    j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     sala.jugadores.push(j);
@@ -124,6 +125,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;
   }
+  // el traje que pide, hasta donde su nivel lo deja
+  function trajeDe(M, j, n) { return Number.isInteger(n) ? Math.max(0, Math.min(n, M.trajeDeNivel(j.prog.lvl))) : 0; }
   function salir(j) {
     const sala = j.sala;
     sala.jugadores.splice(sala.jugadores.indexOf(j), 1);
@@ -221,6 +224,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (m.r > 0 && m.r <= 200) j.ruido = Math.max(j.ruido, m.r);
         if (Array.isArray(m.s) && j.tiros.length < 24) j.tiros.push(...m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === 6 && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)));
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
+        if (Number.isInteger(m.w) && trajeDe(mundo, j, m.w) !== j.traje) { j.traje = trajeDe(mundo, j, m.w); lista(j.sala); }
         if (m.b > 0 && performance.now() - j.curo > 900) { j.curo = performance.now(); j.st.hp = Math.min(mundo.hpMax(j.prog), j.st.hp + Math.min(80, m.b)); }
         while (j.cola.length > MAX_COLA) j.ack = j.cola.shift()[0];
         return;

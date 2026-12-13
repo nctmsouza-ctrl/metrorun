@@ -49,11 +49,28 @@ const CONFIG = {
   jugador: {
     maxJugadores: 6,               // personas por partida como máximo (lista players[] en js/juego/estado.js)
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
-    nivelMax: 60,
+    nivelMax: 80,                  // el último traje se gana aquí
     xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
     vidaBase: 100, vidaPorNivel: 8,
     energiaBase: 100, energiaPorNivel: 3,
     danoPorNivel: 0.07             // +7 % de daño por cada nivel
+  },
+
+  /* ---- Trajes: cada personaje cambia de ropa al llegar a estos niveles (antes del primero, la de siempre) ---- */
+  trajes: {
+    niveles: [10, 30, 50, 80],     // Básico, Robusto, Chatarra, Élite
+    nombres: {                     // el primero es el traje de siempre
+      atleta: ["Atleta", "Corredor", "Mensajero", "Rompefilas", "Relámpago"],
+      ingeniero: ["Ingeniero", "Maestro", "Capataz", "Soldador", "Exo-Grúa"],
+      medica: ["Médica", "Paramédica", "Rescatista", "Trauma", "Cirujana de campo"],
+      veterinario: ["Veterinario", "Arriero", "Baqueano", "Domador", "Jefe de jauría"],
+      grafitera: ["Grafitera", "Rayadora", "Brigadista", "Muralista", "Leyenda"],
+      cantante: ["Cantante", "Telonera", "Vocalista", "Gira", "Estelar"]
+    },
+    viento: 2.5,                   // cuánto mueve el viento las capas y cintas (m/s²)
+    camProbador: 3.6,              // m: cámara al entrar al probador
+    horaProbador: 10,              // hora del día en el probador de la pantalla de inicio
+    lejos: 28                      // a más metros que esto, lo que cuelga de los demás jugadores va quieto
   },
 
   /* ---- Simulación (lo que en red decidirá el servidor) ---- */

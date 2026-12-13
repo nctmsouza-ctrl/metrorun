@@ -1,0 +1,14 @@
+// Empaqueta los trajes por nivel (modelos/trajes/) en un archivo .js por traje, que el juego pide solo cuando alguien lo lleva puesto (js/juego/trajes.js).
+// t_<vocación>_<nivel>.glb: piezas del traje (malla con huesos y sus texturas) · c_<vocación>_<12|3|4>.webp: color del cuerpo con ese traje.
+// Va como .js y no como .avif/.glb para que funcione igual abriendo index.html con doble clic. Los originales quedan intactos.
+// Uso: npm run trajes [vocación]   (después de tools/blender/trajes/hacer.py)
+const fs = require('fs'), path = require('path'), { empaca, avif } = require('./empaquetar-modelos');
+const dir = path.join(__dirname, '..', 'modelos', 'trajes'), solo = process.argv[2] || '', peso = {}; let total = 0;
+for (const f of fs.readdirSync(dir).filter(f => /\.(glb|webp)$/.test(f) && f.includes(solo)).sort()) {
+  const n = f.replace(/\.\w+$/, ''); let s, nota = '';
+  if (f.endsWith('.glb')) { const r = empaca(n, dir, true); s = r.sale.toString('base64'); nota = r.nt + ' triángulos (' + r.lods.join('/') + ' de lejos)'; }
+  else { const a = avif({ mime: 'image/webp', bytes: fs.readFileSync(path.join(dir, f)) }, 0); s = a.mime + ',' + a.bytes.toString('base64'); }
+  const out = '/* generado por tools/empaquetar-trajes.js: no editar ni leer */\nwindow.MODELOS_GLB[' + JSON.stringify(n) + ']="' + s + '";\n';
+  fs.writeFileSync(path.join(dir, n + '.js'), out); total += out.length; peso[n] = out.length; console.log(n.padEnd(18), (out.length / 1024).toFixed(0).padStart(5) + ' KB', nota);
+}
+console.log('trajes · ' + Object.keys(peso).length + ' archivos · ' + (total / 1048576).toFixed(1) + ' MB');
