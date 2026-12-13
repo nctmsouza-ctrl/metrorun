@@ -149,11 +149,14 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     if(opts.scale)m.scale.set(...opts.scale);
     if(opts.rot)m.rotation.set(...opts.rot);
     if(opts.order)m.renderOrder=opts.order;
-    group.add(m);
+    m.userData.une=true;group.add(m);
     return m;
   };
-  const box=(x,y,z,w,h,d,kind="concrete",color=0xffffff,opts={})=>mesh(new THREE.BoxGeometry(w,h,d),kind,color,x,y+h/2,z,opts);
-  const cyl=(x,y,z,r,h,kind="metal",color=0xffffff,seg=14,opts={})=>mesh(new THREE.CylinderGeometry(r,r,h,seg),kind,color,x,y+h/2,z,opts);
+  // sombra de contacto: todo lo que se apoya en el piso de la base la deja sola
+  let capas=null;
+  const sombra=(x,y,z,w,h,d,o)=>{if(capas&&!o.em&&!o.op&&Math.abs(y-levels.base-.28)<.12&&h>.2&&Math.max(w,d)>.3&&w<6&&d<6)capas.pon("sombra",x,levels.base+.312,z,w*1.3+.2,d*1.3+.2);};
+  const box=(x,y,z,w,h,d,kind="concrete",color=0xffffff,opts={})=>{sombra(x,y,z,w,h,d,opts);return mesh(METRO_ACABADO.caja(THREE,kind,w,h,d),kind,color,x,y+h/2,z,opts);};
+  const cyl=(x,y,z,r,h,kind="metal",color=0xffffff,seg=14,opts={})=>{sombra(x,y,z,r*2,h,r*2,opts);return mesh(new THREE.CylinderGeometry(r,r,h,seg),kind,color,x,y+h/2,z,opts);};
   const cone=(x,y,z,r,h,kind="metal",color=0xffffff,seg=12,opts={})=>mesh(new THREE.ConeGeometry(r,h,seg),kind,color,x,y+h/2,z,opts);
   const sphere=(x,y,z,r,kind,color,opts={})=>mesh(new THREE.SphereGeometry(r,14,10),kind,color,x,y,z,opts);
   const bar=(a,b,r,kind="metal",color=0xffffff,opts={})=>{
@@ -231,11 +234,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     box(x,y,z,w,.72,.08,"metal",0x17232b,{metal:.35});
     label(t,x,y+.18,z-.08,typeof col==="string"?col:"#d6fff3",w*.78);
   }
-  function lamp(x,y,z,col=0xffe4ad){
-    cyl(x,y,z,.055,.42,"metal",C.darkmetal,10);
-    sphere(x,y+.52,z,.17,"metal",col,{em:.55});
-    light(x,y+.42,z,col,.8,14);
-  }
   function greenCross(x,y,z,s=.65,rotY=0){
     const g=new THREE.Group();
     g.position.set(x,y,z);g.rotation.y=rotY;
@@ -264,31 +262,6 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     body.position.y=.54;g.add(body);
     const stripe=new THREE.Mesh(new THREE.BoxGeometry(len-.08,.18,.36),material("hazard",0xffffff,.55,.15,0,1));
     stripe.position.y=.62;g.add(stripe);
-    group.add(g);
-  }
-  function tent(x,fy,z,rotY=0,col=0x5d7a72){
-    const g=new THREE.Group();g.position.set(x,fy,z);g.rotation.y=rotY;
-    const w=2.5,l=3.2,h=1.75;
-    const matF=material("fabric",col,.94,0,0,1),matP=material("metal",C.darkmetal,.4,.7,0,1);
-    // piso aislante + colchoneta
-    const pad=new THREE.Mesh(new THREE.BoxGeometry(w-.1,.05,l-.1),material("fabric",0x2e383d,.95,0,0,1));
-    pad.position.y=.025;g.add(pad);
-    const mat=new THREE.Mesh(new THREE.BoxGeometry(1.15,.14,2.1),material("fabric",0xb87454,.95,0,0,1));
-    mat.position.set(-.35,.12,0);g.add(mat);
-    // dos faldones inclinados en A + cumbrera + postes
-    for(const s of [-1,1]){
-      const wallF=new THREE.Mesh(new THREE.BoxGeometry(.06,Math.hypot(w/2,h),l),matF);
-      wallF.position.set(s*w/4,h/2,0);wallF.rotation.z=s*Math.atan2(w/2,h);g.add(wallF);
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,h+.08,8),matP);
-      pole.position.set(0,h/2,s*(l/2-.06));g.add(pole);
-    }
-    const ridge=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,l+.12,8),matP);
-    ridge.rotation.x=Math.PI/2;ridge.position.y=h;g.add(ridge);
-    // fondo cerrado + farol cálido colgando
-    const back=new THREE.Mesh(new THREE.BoxGeometry(w*.76,h*.78,.05),matF);
-    back.position.set(0,h*.42,-l/2+.04);g.add(back);
-    const lant=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),material("metal",0xffcf78,.2,0,1.25,1));
-    lant.position.set(0,h-.28,.55);g.add(lant);
     group.add(g);
   }
   function pillow(x,y,z,sx=1){sphere(x,y,z,.3,"wood",0xe2ddd3,{scale:[sx,.35,.7]});}
@@ -327,14 +300,12 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     }
   }
   function baseBuild(){
-    if(typeof REFUGIO!=="undefined"&&REFUGIO.buildUnderground){
-      REFUGIO.buildUnderground({
-        THREE,group,origin,levels,C,
-        box,cyl,cone,sphere,bar,wall,light,cable,festoon,clothesline,
-        crateStack,waterJugs,greenCross,beacon,anims,material,
-        addCollider,table,chair,locker,bunk
-      });
-    }
+    capas=METRO_ACABADO.capas(THREE,group);
+    const ctx={THREE,group,origin,levels,C,box,cyl,cone,sphere,bar,wall,light,cable,festoon,clothesline,
+      crateStack,waterJugs,greenCross,beacon,anims,material,addCollider,table,chair,locker,bunk,capas};
+    REFUGIO.buildUnderground(ctx);
+    METRO_ESTACIONES.armar(ctx);
+    capas.cerrar();capas=null;
   }
 
   function ticketDesk(x,z){
@@ -561,7 +532,8 @@ window.createMetroBase=function({THREE,scene,group,block,sign,respawnAt,st,toast
     }
   }
 
-  function build(){if(built)return;built=true;baseBuild();mezzBuild();platformBuild();}
+  function build(){if(built)return;built=true;baseBuild();mezzBuild();platformBuild();
+    METRO_ACABADO.unir(THREE,group,new Set([...anims.fires.map(f=>f.mesh),...anims.beacons.map(b=>b.bulb)]));}
   function enterBase(){
     if(typeof setMetroMode==="function")setMetroMode(true);
     zone="base";
