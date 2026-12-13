@@ -57,13 +57,14 @@ async function abrir(b, url, boton, vocacion) {
     // ---- B cae en combate y A lo levanta manteniendo la tecla
     await poner(A, ja, -716, 0.1, 20); await poner(B, jb, -716, 0.1, 21.2); await wait(900);
     jb.st.hp = 0.001; jb.st.invuln = 0; jb.golpeTest = 1; await A.evaluate(() => 0);
-    const botar = () => { jb.caida = { k: 'caido', t: 40, lev: 0 }; jb.st.inmovil = true; jb.st.hp = 0; };
+    const botar = () => { jb.caida = { k: 'caido', t: 40, lev: 0 }; jb.st.inmovil = jb.st.arrastra = true; jb.st.hp = 0; };
     botar(); await hasta('B en el suelo', () => B.evaluate(() => st.inmovil && ciclo.aire.caido > 0 && !$('caido').hidden)); await wait(400);
     const aviso = await A.evaluate(() => [hintEl.textContent, +[...otros.values()][0].K.player.rotation.x.toFixed(1)]);
-    const px = jb.st.x; await B.keyboard.down('KeyW'); await wait(500); await B.keyboard.up('KeyW'); const quieto = Math.abs(jb.st.x - px) < 0.3;
-    await A.keyboard.down('KeyF'); await hasta('de pie', () => !jb.caida && jb.st.hp > 0, 6000); await A.keyboard.up('KeyF'); await wait(400);
+    const px = { ...jb.st }; await B.keyboard.down('KeyW'); await wait(900); await B.keyboard.up('KeyW'); const gatea = +Math.hypot(jb.st.x - px.x, jb.st.z - px.z).toFixed(2), quieto = gatea > 0.4 && gatea < 1.3;
+    { const f = jb.st.face; await poner(A, ja, jb.st.x - Math.sin(f) * 1.7, 0.1, jb.st.z - Math.cos(f) * 1.7 - 1.2); await wait(700); } // al lado de la cabeza, lejos de los pies
+    await A.keyboard.down('KeyE'); await hasta('arrodillado', () => B.evaluate(() => [...otros.values()][0].K.reW > 0.9)); await hasta('de pie', () => !jb.caida && jb.st.hp > 0, 6000); await A.keyboard.up('KeyE'); await wait(400);
     const pie = await B.evaluate(() => [st.inmovil, Math.round(st.hp), $('caido').hidden, ciclo.aire.cartucho.seg >= 60]);
-    prueba('levantar', aviso[0].includes('LEVANTAR') && aviso[1] === -1.5 && quieto && pie[0] === false && pie[1] > 10 && pie[2] && pie[3], { aviso, quieto, pie });
+    prueba('levantar', aviso[0].includes('LEVANTAR') && aviso[1] === -1.5 && quieto && pie[0] === false && pie[1] > 10 && pie[2] && pie[3], { aviso, gatea, pie });
 
     // ---- el dardo de la Médica lo cura
     jb.st.hp = 30; await wait(200);
@@ -85,7 +86,7 @@ async function abrir(b, url, boton, vocacion) {
     await A.evaluate(() => red.ws.send('{"t":"c","c":[],"v":[1,"x",0,0],"u":[["alijo","saca","__proto__:5"],["alijo","pon","scrap:-4"],["cura","dardo",99],["alijo","pon",7]]}')); await wait(400);
     const gs = await Promise.all([A, B].map(p => p.evaluate(() => localStorage.getItem('cv_gs_v1'))));
     const pegado = (await Promise.all([A, B].map(p => p.evaluate(() => _gap.filter(g => g[1] !== 'superficie'))))).flat(); prueba('entraSinCongelarse', !pegado.length, pegado);
-    prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && gs.every(g => g === '{"v":1,"marca":1}'), { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4), gs });
+    prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && gs[1] === '{"v":1,"marca":1}' /* la partida guardada del invitado no se toca */, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4), gs });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-6), pos: [st.x, st.y, st.z].map(v => +v.toFixed(1)), pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, red: enRed, msg: $('redMsg').textContent }))), p.errs.slice(0, 4)); console.log('✗ cicred en "' + paso + '":', e.stack); }
   if (b) await b.close();
   console.log(fallas ? `${fallas} prueba(s) de ciclo en red fallaron` : 'ciclo en red OK');

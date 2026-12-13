@@ -47,7 +47,8 @@ const ZA = (function () {
   const sacudir = k => { for (const j of players) j.st.shake = Math.max(j.st.shake || 0, k); };
   const wrap = a => { while (a > Math.PI) a -= 6.2832; while (a < -Math.PI) a += 6.2832; return a; };
   const blocked = (x, z) => !!pointInBox(x, 0.6, z, 0);
-  function hit(n, j) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0) return false; hurt(n, j); return true; }
+  // x, z: de dónde viene el golpe (y: alto de ese piso); si hay un muro de por medio no llega
+  function hit(n, j, x, z, y = 0) { const st = j.st; if (enRed || st.hp <= 0 || st.dashT > 0 || st.invuln > 0 || x !== undefined && tapado(x, y + 1.4, z, st)) return false; hurt(n, j); return true; }
   const SEEN = {}; // consejo la primera vez que aparece cada ataque
   function hint(k, msg, col) { if (SEEN[k]) return; SEEN[k] = 1; toast(msg, col || "#ffd27a"); }
   function add(a) { a.t = 0; L.push(a); return a; }
@@ -64,7 +65,7 @@ const ZA = (function () {
       mk[0].material.opacity = 0.1 + 0.25 * k; mk[1].material.opacity = 0.4 + 0.6 * k; mk[1].scale.setScalar(R * (1.3 - 0.3 * k));
       if (k < 1) return true;
       puff(tx, 0.4, tz, 16, col, 4, 2); tone(140, 60, 0.15, "sawtooth", 0.03);
-      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.3) hit(o.dmg || 12, j);
+      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.3) hit(o.dmg || 12, j, tx, tz);
       if (o.charco) charco(tx, tz, R * 1.05, col, o.charco);
       if (o.web) telarana(tx, tz, R * 1.5);
       if (o.onLand) o.onLand(tx, tz);
@@ -80,7 +81,7 @@ const ZA = (function () {
       if (tick <= 0) for (const j of players) {
         const st = j.st; if (!st.onGround || pd(j, x, z) >= R) continue;
         tick = 0.5;
-        if (hit(5, j)) {
+        if (hit(5, j, x, z)) {
           puff(st.x, 0.3, st.z, 5, col, 2, 1);
           if (j.local) hint("charco", "ÁCIDO EN EL SUELO · NO LO PISES", "#b8ff6a");
         }
@@ -159,7 +160,7 @@ const ZA = (function () {
       const r = 0.6 + V * this.t, f = 1 - r / max; w.scale.set(r, o.h || 0.6, r); g.scale.setScalar(r);
       w.material.opacity = 0.55 * f + 0.1; g.material.opacity = 0.8 * f + 0.1;
       for (const j of players) {
-        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || o.y !== undefined && Math.abs(st.y - y0) > 1.6 || !hit(o.dmg || 14, j)) continue;
+        const st = j.st; if (done.has(j) || Math.abs(pd(j, x, z) - r) >= 0.55 || !st.onGround || o.y !== undefined && Math.abs(st.y - y0) > 1.6 || !hit(o.dmg || 14, j, x, z, y0)) continue;
         done.add(j);
         const d = pd(j, x, z) || 1;
         st.vx += (st.x - x) / d * 7;
@@ -196,7 +197,7 @@ const ZA = (function () {
         p.s2.position.x += 0.35;
         p.s2.rotation.z = -0.35;
           puff(p.x, 0.3, p.z, 6, 0x8a2a2a, 3, 2); kill(p.mk[0]); kill(p.mk[1]); p.mk = [];
-          for (const j of players) if (pd(j, p.x, p.z) < 1.05 && j.st.y < 2) hit(o.dmg || 16, j); }
+          for (const j of players) if (pd(j, p.x, p.z) < 1.05 && j.st.y < 2) hit(o.dmg || 16, j, p.x, p.z); }
         if (p.sp) {
           const h = t < 0.6 ? (t - 0.5) / 0.1 : t < 1.3 ? 1 : Math.max(0, 1 - (t - 1.3) / 0.6);
           p.sp.scale.set(0.45, 2.3 * h, 0.45);
@@ -227,7 +228,7 @@ const ZA = (function () {
         it.mk[1].scale.setScalar(R * (1.3 - 0.3 * k)); it.mk[0].material.opacity = 0.1 + 0.3 * k;
         if (k >= 1) { it.done = true;
         puff(it.x, 0.4, it.z, 12, col, 4, 2);
-        for (const j of players) if (pd(j, it.x, it.z) < R && j.st.y < 1.5) hit(o.dmg || 14, j);
+        for (const j of players) if (pd(j, it.x, it.z) < R && j.st.y < 1.5) hit(o.dmg || 14, j, it.x, it.z);
         if (o.onLand) o.onLand(it.x, it.z);
           for (const m of [...it.mk, ...it.ob]) kill(m); it.mk = it.ob = null; } }
       return any;
@@ -262,7 +263,7 @@ const ZA = (function () {
         near = Math.abs(df) < Math.atan2(0.45, Math.max(d, 0.5));
         if (d < Lb && (cross || near)) {
           const safe = high ? (st.sliding || st.slideT > 0) : !st.onGround;
-          if (!safe && hit(o.dmg || 18, j)) done.add(j);
+          if (!safe && hit(o.dmg || 18, j, e.x, e.z)) done.add(j);
         }
         prev.set(j, df); }
       if (on && Math.random() < 0.5) puff(e.x + c * Lb * Math.random(), y, e.z + s * Lb * Math.random(), 1, col, 1, 0.5);
@@ -310,7 +311,7 @@ const ZA = (function () {
       e.g.position.set(e.x, e.air, e.z); e.g.rotation.y = Math.atan2(x0 - tx, z0 - tz); } // en red, dónde va lo dice el servidor
       if (k < 1) return true;
       if (!enRed) e.air = 0; puff(tx, 0.5, tz, 30, 0x6a4a3a, 7, 3); tone(70, 30, 0.4, "sawtooth", 0.06); sacudir(0.5);
-      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.2) hit(o.dmg || 22, j);
+      for (const j of players) if (pd(j, tx, tz) < R && j.st.y < 1.2) hit(o.dmg || 22, j, tx, tz);
       onda(tx, tz, { max: 9, v: 9, dmg: 10, col: o.col || 0xff6a3a });
       return false;
     }, end() { kill(mk[0]); kill(mk[1]); if (e && !enRed) e.air = 0; } });
@@ -349,7 +350,7 @@ const ZA = (function () {
         A.bit = true;
         puff(e.x, 2, e.z, 30, 0xff2a3a, 6, 2);
         tone(120, 40, 0.3, "square", 0.06);
-        for (const j of players) if (pd(j, e.x, e.z) < (o.r || 4.5)) hit(o.dmg || 26, j);
+        for (const j of players) if (pd(j, e.x, e.z) < (o.r || 4.5)) hit(o.dmg || 26, j, e.x, e.z);
       }
       return this.t < T + 0.4;
     }, end() { for (const r of R) kill(r); } });

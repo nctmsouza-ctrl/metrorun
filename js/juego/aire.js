@@ -82,6 +82,8 @@ function airePaso(a,s,e,dt,o){
     if(c.seg>0)a.repuestos.push(c);
     ev.push("cambio");
   }
+  // se acabó y queda otro en la mochila: entra solo. Nadie se ahoga con aire encima
+  if(a.cartucho.seg<=0&&i>=0&&a.repuestos[i]?.seg>0){a.cambio=0;a.cartucho=a.repuestos.splice(i,1)[0];ev.push("cambio");}
   if(a.cartucho.seg>0||e.base){a.ahogo=0;return ev;}
   if(!a.ahogo){a.ahogo=AIRE_.ahogo.duracion;a.tos=0;ev.push("ahogo");}
   a.tos-=dt;

@@ -171,14 +171,17 @@ const CONFIG = {
   /* ---- Desmayo, caída, muerte y mochila perdida (Fase C.4) ---- */
   caida: {
     desmayo: 60,              // s desmayado sin aire antes de morir
-    caidoCombate: 40,         // s caído con vida 0 antes de morir
+    caidoCombate: 60,         // s caído con vida 0 antes de morir
     vidaAlRevivir: 0.3,
     aireCompartido: 60,       // s de aire que recibe quien se levanta sin cartucho
     reaparecer: 30,           // s tras morir
     bolsaVisible: 80,         // m
-    segundoAliento: 8,        // s manteniendo R, una vez por salida (jugando solo)
+    segundoAliento: 8,        // s manteniendo la tecla, una vez por salida (jugando solo)
+    arrastre: 1.1,            // m/s arrastrándose en el suelo
+    revivir: 4, revivirMedico: 2, // s que tarda un compañero en levantarte
+    alcanza: 2,               // m desde cualquier parte del cuerpo caído para levantarlo
     // aún sin usar:
-    desmayoClinica3: 75, arrastre: 1.5, revivir: 4, revivirMedico: 2, revivirClinica2: 3,
+    desmayoClinica3: 75, revivirClinica2: 3,
     perroTraeBolsa: { alcance: 150, fraccion: 0.5 }
   },
 

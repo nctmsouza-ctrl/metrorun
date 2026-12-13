@@ -25,7 +25,7 @@ const ariSuave=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
       const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.3-0.3*k));
       if(k<1)return true;
       puff(o.x,0.6,o.z,14,0x8d867a,5,2);
-      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<2.4&&hit(o.dmg,j)){j.st.vx+=Math.cos(o.a)*o.push;j.st.vz+=Math.sin(o.a)*o.push;}
+      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<2.4&&hit(o.dmg,j,o.x,o.z)){j.st.vx+=Math.cos(o.a)*o.push;j.st.vz+=Math.sin(o.a)*o.push;}
       return false;
     },end(){for(const m of M)kill(m);}});
   };
@@ -43,7 +43,7 @@ const ariSuave=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
       if(u<=1.1)for(const j of players){
         const st=j.st,d=pd(j,o.x,o.z);if(ya.has(j)||d>o.r||st.y>o.salta||st.sliding)continue;
         const q=((Math.atan2(st.z-o.z,st.x-o.x)-o.a0)*s%6.2832+6.2832)%6.2832;
-        if(q<antes-0.12||q>va+0.12||!hit(o.dmg,j))continue;
+        if(q<antes-0.12||q>va+0.12||!hit(o.dmg,j,e.x,e.z))continue;
         ya.add(j);const a=o.a0+s*va+s*0.9;st.vx+=Math.cos(a)*o.push;st.vz+=Math.sin(a)*o.push;
       }
       antes=va;M[0].material.opacity*=0.9;if(u>1)M[1].visible=false;
@@ -62,7 +62,7 @@ const ariSuave=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
       M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.5+0.4*Math.sin(this.t*(8+14*k));M[1].scale.setScalar(o.r*(1.5-0.5*k));
       if(k<1)return true;
       if(!cayo){cayo=true;for(const m of M)m.visible=false;puff(o.x,o.y+0.4,o.z,60,0x8d867a,9,4);
-        for(const j of players)if(pd(j,o.x,o.z)<o.r&&Math.abs(j.st.y-o.y)<1.6)hit(o.dmg,j);}
+        for(const j of players)if(pd(j,o.x,o.z)<o.r&&Math.abs(j.st.y-o.y)<1.6)hit(o.dmg,j,o.x,o.z,o.y);}
       return enRed&&this.t<o.wind+o.dura+0.6;
     },guia(){const p=ariVuelo(o,(this.t-o.wind)/o.dura);p.ry=o.ry;p.fin=this.t>=o.wind+o.dura;return p;},end(){for(const m of M)kill(m);}});
   };
@@ -154,7 +154,7 @@ const ARI_SIGUE={
   agarre(e,dt,j,R){
     const a=e.ari,C=ARI.agarre;ariEncara(e,a.dir,5,dt);if(a.t<C.aviso/R)return;
     const c=Math.cos(a.dir),s=Math.sin(a.dir),q=players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;
-      return st.hp>0&&!st.inmovil&&!st.pm&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2;}).sort((p,r)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(r.st.x-e.x,r.st.z-e.z))[0];
+      return st.hp>0&&!st.inmovil&&!st.pm&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!tapado(e.x,1.4,e.z,st);}).sort((p,r)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(r.st.x-e.x,r.st.z-e.z))[0];
     if(!q){arietePoner(e,"recupera");return;}
     arietePoner(e,"sostiene");a.preso=q;a.y0=q.st.y;ariSostiene(e,0);
   },

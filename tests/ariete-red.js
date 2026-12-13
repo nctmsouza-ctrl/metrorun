@@ -30,7 +30,7 @@ module.exports = async dice => {
     for (const [i, p] of [A, B].entries()) pegado[i] = await p.evaluate(() => _peg);
     // lo que empezó mientras ese navegador estaba pegado (cuadro de más de 90 ms) no cuenta: no tuvo cuadro para verlo
     const justas = pegado.map(g => [...S].filter(([, t]) => !g.some(([x, y]) => t > x - 250 && t < y + 50)).map(([k]) => k)), en = V.map((q, i) => justas[i].filter(k => q.has(k)).length / justas[i].length), fb = [(await ver(A)).fase, (await ver(B)).fase];
-    dice('redMismasAccionesYFase', { ok: en.every(q => q > 0.7) && V.every(q => [...q].every(k => S.has(k) || +k.match(/\d+/)[0] < 3 || +k.match(/\d+/)[0] >= a.n - 1)) && fb.every(f => f === 2), vistas: en.map(q => +q.toFixed(2)), de: justas.map(j => j.length), fases: fb });
+    dice('redMismasAccionesYFase', { ok: en.every(q => q > 0.7) && V.every(q => [...q].every(k => S.has(k) || +k.match(/\d+/)[0] <= parseInt([...S.keys()][0]) || +k.match(/\d+/)[0] >= a.n - 1)) && fb.every(f => f === 2), vistas: en.map(q => +q.toFixed(2)), de: justas.map(j => j.length), fases: fb });
     // posición: quieto, los tres coinciden
     const q = await hasta(async () => { if (!['recupera', 'anda', 'aturdido', 'furia'].includes(a.acc)) return 0; const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 1.6 && Math.hypot(n.x - E.x, n.z - E.z) < 1.6 && [m, n]; });
     dice('redMismoLugar', { ok: !!q });

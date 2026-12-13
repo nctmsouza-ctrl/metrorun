@@ -7,13 +7,14 @@ if (process.argv[2] === 'tunnel') { // papel de cloudflared
 }
 const { spawn } = require('child_process'), path = require('path'), WebSocket = require('ws');
 const { puertosLibres } = require('./puertos');
+const VERSION = +/RED_VERSION=(\d+)/.exec(require('fs').readFileSync(path.join(__dirname, '../js/core/red-comun.js'), 'utf8'))[1];
 let PORT, OTRO; const ROOT = path.resolve(__dirname, '..'), wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0; const prueba = (n, ok, det = {}) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} tunel.${n} ${JSON.stringify(det)}`); };
 const CF = { Host: 'prueba-simulada.trycloudflare.com', Origin: 'https://prueba-simulada.trycloudflare.com', 'Cf-Connecting-Ip': '203.0.113.7' };
 function cliente(headers = {}) {
   const ws = new WebSocket(`ws://127.0.0.1:${PORT}/red`, { headers }), c = { ws, m: {} };
   ws.on('message', d => { const m = JSON.parse(d); c.m[m.t] = m; }); ws.on('error', e => { c.falla = e.message; });
-  c.pide = async (m, tipos) => { for (let i = 0; i < 100 && ws.readyState === 0; i++) await wait(20); c.m = {}; ws.send(JSON.stringify(Object.assign({ v: 13, vocacion: 'atleta', huella: c.huella }, m)));
+  c.pide = async (m, tipos) => { for (let i = 0; i < 100 && ws.readyState === 0; i++) await wait(20); c.m = {}; ws.send(JSON.stringify(Object.assign({ v: VERSION, vocacion: 'atleta', huella: c.huella }, m)));
     for (let i = 0; i < 400; i++) { for (const t of tipos) if (c.m[t]) return c.m[t]; await wait(25); } return {}; };
   return c;
 }

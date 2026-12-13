@@ -35,6 +35,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Edificio de los vecinos, 90 m al norte de la Torre, para explorar (`js/mundo/edificio-vecinos.js`): hechos los tres primeros niveles, con dos cajas de botín; faltan familias, piso quemado, huerto y vigías.
 - Torre, tercera ronda (acabado, por aprobar): plano con 28 departamentos amoblados, fachada y azotea nuevas (`js/mundo/torre-plano.js`), 14 piezas `prop_*` y la batería en las dos manos (`personajes-carga.js`).
 - Torre, segunda ronda (lo que pidió Matías al jugarla): minijuegos de cables, diales y letras; baterías escondidas por pisos con zumbido y bitácora; linterna (L); menos zombis; piezas nuevas en `tools/blender/torre.py`.
+- Arreglos del coop (por jugar): el cartucho de repuesto entra solo y PM-01 rellena el filtro; los golpes no pasan muros (`tapado`); al caído se lo levanta desde cualquier lado con F, E o mando, y se arrastra (`personajes-caido.js`, `CONFIG.caida`; `RED_VERSION` 13). Prueba: `node tests/red-oleadas.js` y `red-ciclo.js`.
 - Un solo modo de juego (por probar): toda partida es coop y la crea el servidor; solo, la pausa la detiene. Guarda y continúa quien la creó; al invitado no se le guarda nada. El juego local queda para el archivo abierto directo. Prueba: `node tests/red-guardado.js`.
 - Avanzadas, etapa A hecha: la Torre se levanta con tres puestos (fusibles arriba, baterías adentro, accesos afuera), El Ariete llega al cerrar los tres accesos, vuelve la luz y queda guardada. También en red.
 - Plan de las etapas B a F: https://claude.ai/artifact/4UBaYuRKaSKfcPdnhHkGMQ
@@ -50,7 +51,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Mapa: alturas y escaleras de Torre Maipú (FH = 5,6), brújula y señalética.
 - Refugio: botín en muebles de casas, aviso del perro, vendedor y mejoras visibles de la base.
 - Combate: ajustar armas, sigilo del perro, eventos (tormenta ácida, hordas, encargos).
-- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`; `RED_VERSION` 10). El avance dura lo que dura la sala. Falta validar munición y paredes.
+- Red completa (por jugar, rama `claude/project-thread-a5bn51`): misiones, PM-01, alijo de la sala, aire, desmayo, levantar a un compañero, dardos y Vínculo (`red-misiones.js`, `red-ciclo.js`, `ciclo-red.js`). El avance dura lo que dura la sala. Falta validar munición y paredes.
 - Visual: pelo de los personajes, cinta reflectante, grosor de prendas, cuerpo bajo la ropa.
 - Puertas: barricadas para la almádena, guardarlas, verlas abiertas desde lejos.
 

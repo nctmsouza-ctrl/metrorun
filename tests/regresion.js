@@ -1183,7 +1183,7 @@ const PRUEBAS = {
 
 (async () => {
   const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PRUEBAS);
-  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/`;
+  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/?solo`;
   const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   let fallas = 0, b;
   try {

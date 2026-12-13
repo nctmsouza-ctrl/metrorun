@@ -30,7 +30,12 @@ function vinculoSalta(s,yaw){
 }
 
 /* ================= Servidor ================= */
-const CIR={cerca:2.4,kilos:null}; // m para levantar a alguien
+const CIR={margen:0.6,kilos:null}; // m de más que perdona el servidor: lo que se ve va atrasado respecto de donde está cada uno
+// distancia de (x,z) al cuerpo tendido de s: los pies están en s y la cabeza 1,7 m hacia donde mira
+function caidoDist(s,x,z,p=s){
+  const fx=-Math.sin(s.face),fz=-Math.cos(s.face),k=clamp((x-p.x)*fx+(z-p.z)*fz,0,1.7);
+  return Math.hypot(x-p.x-fx*k,z-p.z-fz*k);
+}
 // g: el guardado en el navegador de quien crea la partida
 function alijoNuevo(g){
   const A={stock:{},cart:[],sacado:0};
@@ -57,7 +62,7 @@ function redCae(j,k="caido"){
   if(j.caida&&(j.caida.k!=="desmayo"||k==="desmayo"))return true;
   const antes=j.caida?j.caida.t:Infinity;
   j.caida={k,t:Math.min(t,antes),lev:0};
-  j.st.inmovil=true;
+  j.st.inmovil=j.st.arrastra=true;
   redMundo.mis.ev.push(["ciclo",{t:"cae",j:j.id,k}]);
   return true;
 }
@@ -114,12 +119,13 @@ function redPasoCiclo(w,js,dt){
       c.t=Math.max(0,c.t-dt);
       if(c.k!=="muerto"){
         // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
-        const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&Math.hypot(k.st.x-s.x,k.st.z-s.z)<CIR.cerca);
+        const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
         c.de=q?q.id:0;
         c.falta=q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
-        c.lev=q?c.lev+dt:0;
+        c.lev=q?c.lev+dt:Math.max(0,c.lev-dt); // si lo interrumpen no se pierde todo de golpe
+        s.arrastra=!q; // mientras lo levantan se queda quieto
         if(q&&c.lev>=c.falta){
-          j.caida=null;s.inmovil=false;s.hp=hpMax(j.prog)*CAIDA_.vidaAlRevivir;s.invuln=2;
+          j.caida=null;s.inmovil=s.arrastra=false;s.hp=hpMax(j.prog)*CAIDA_.vidaAlRevivir;s.invuln=2;
           ev.push(["ciclo",{t:"arriba",j:j.id,q:q.id}]);
           continue;
         }
@@ -130,9 +136,9 @@ function redPasoCiclo(w,js,dt){
         torreSuelta(s);
         if(w.prueba){const p=ARI.pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
         ev.push(["ciclo",{t:"vuelve",j:j.id}]);
-      }else{j.caida={k:"muerto",t:CAIDA_.reaparecer,lev:0};ev.push(["ciclo",{t:"muere",j:j.id}]);}
+      }else{s.arrastra=false;j.caida={k:"muerto",t:CAIDA_.reaparecer,lev:0};ev.push(["ciclo",{t:"muere",j:j.id}]);}
     }
   });
 }
 // los que están en el suelo: [id, cómo, segundos, cuánto lo han levantado (0 a 1), quién]
-const caidasVer=js=>js.filter(j=>j.caida).map(j=>[j.id,j.caida.k,red2(j.caida.t),red2(j.caida.lev/(j.caida.falta||1)),j.caida.de||0]);
+const caidasVer=js=>js.filter(j=>j.caida).map(j=>[j.id,j.caida.k,red2(j.caida.t),red2(Math.min(1,j.caida.lev/(j.caida.falta||1))),j.caida.de||0]);

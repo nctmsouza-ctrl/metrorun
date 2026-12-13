@@ -121,7 +121,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
       if(this.t<o.wind){B.llena(this.t/o.wind);return true;}
       if(!ya){ya=true;B.llena(1);const c=Math.cos(o.a),s=Math.sin(o.a);
         for(let d=2;d<o.len;d+=1.2)puff(o.x+c*d,0.5,o.z+s*d,3,0x8d867a,2.6,1.6);
-        for(const j of players)if(j.st.y<3.4&&enBanda(j.st,o)&&hit(o.dmg,j)){j.st.vx+=c*12;j.st.vz+=s*12;}}
+        for(const j of players)if(j.st.y<3.4&&enBanda(j.st,o)&&hit(o.dmg,j,o.x,o.z)){j.st.vx+=c*12;j.st.vz+=s*12;}}
       B.apaga(Math.max(0,1-9*dt));
       return this.t<o.wind+0.4;
     },end(){for(const m of B.M)kill(m);}});
@@ -134,7 +134,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
       const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.35-0.35*k));
       if(k<1)return true;
       puff(o.x,0.3,o.z,34,0x8d867a,7,4);
-      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<1.6)hit(o.dmg,j);
+      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<1.6)hit(o.dmg,j,o.x,o.z);
       return false;
     },end(){for(const m of M)kill(m);}});
   };
@@ -149,7 +149,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
       M[0].material.opacity=0.1+0.3*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.4-0.4*k));
       if(k<1)return true;
       if(!cayo){cayo=true;puff(tx,ty+0.5,tz,26,0x8d867a,6,3.5);if(!SIN_DIBUJO)arieteOye("martillazo",tx,tz,0.6);
-        for(const j of players)if(pd(j,tx,tz)<o.r&&Math.abs(j.st.y-ty)<2)hit(o.dmg,j);}
+        for(const j of players)if(pd(j,tx,tz)<o.r&&Math.abs(j.st.y-ty)<2)hit(o.dmg,j,tx,tz,ty);}
       return false;
     },end(){for(const m of [...M,b])kill(m);}});
   };
@@ -259,7 +259,7 @@ function ariArrolla(e,atras,largo,ancho,dmg,empuje,cada){
   for(const j of players){
     const st=j.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s,l=dz*c-dx*s;
     if(st.hp<=0||st.y>3.6||d<-atras||d>largo||Math.abs(l)>ancho)continue;
-    if(a.dados.get(j)>0||!ZA._.hit(dmg,j))continue;
+    if(a.dados.get(j)>0||!ZA._.hit(dmg,j,e.x,e.z))continue;
     a.dados.set(j,cada);st.vx=c*empuje-s*Math.sign(l||1)*empuje*0.5;st.vz=s*empuje+c*Math.sign(l||1)*empuje*0.5;if(st.hp>0)st.vy=Math.max(st.vy,4);
   }
 }

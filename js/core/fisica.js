@@ -29,7 +29,7 @@ function physics(dt,inp,j=players[0]){
   const s=j.st,cam=j.cam,FP=j.fp;s.wallTouch=false;
   if(s.agT>0){s.agT-=dt;s.vx=s.vy=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
   if(inp.reset)respawn(j);
-  if(s.inmovil)inp=INP_NADA;
+  if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
   const carga=efectoPeso(s.peso),trote=P.runSpeed*carga.vel;
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
@@ -51,7 +51,7 @@ function physics(dt,inp,j=players[0]){
   const SG=CONFIG.sigilo,libre=!s.sliding&&s.dashT<=0&&s.flipT<=0;
   const techo=s.sigilo&&!inp.sigilo&&qBoxes(s.x-R,s.x+R,s.z-R,s.z+R).some(b=>overlaps(b,s.x,s.y,s.z)&&!overlaps(b,s.x,s.y,s.z,SG.alto));
   s.sigilo=libre&&(!!inp.sigilo||techo);s.camina=libre&&!s.sigilo&&!!inp.camina;
-  const alto=s.sigilo?SG.alto:H,lento=s.sigilo?SG.vel:s.camina?SG.camina.vel:0;
+  const alto=s.sigilo?SG.alto:H,lento=s.inmovil?CAIDA_.arrastre:s.sigilo?SG.vel:s.camina?SG.camina.vel:0;
   // stamina y sprint continuo (mantener Shift)
   const spr=inp.sprintHeld&&!lento&&wm>0.2&&!s.exh&&!s.sliding&&(s.onGround||sp0>trote*0.9);s.sprinting=spr;
   if(spr){s.sta-=P.staDrain*carga.sta*dt;

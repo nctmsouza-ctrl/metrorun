@@ -12,7 +12,7 @@ addEventListener("keydown",e=>{
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
   if(e.code==="KeyQ"&&!e.repeat){if(enRed){if(!paused)redUsarTecla(-1);}else if(useCur&&useCur.alt){useCur.alt();if(typeof sfx==="function")sfx("interact");}return;}
-  if(e.code==="KeyE"&&!e.repeat){doUse();return;}
+  if(e.code==="KeyE"&&!e.repeat){keys.KeyE=true;doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false;mouseDrag=false;});
@@ -56,7 +56,8 @@ canvas.addEventListener("wheel",e=>{
 },{passive:false});
 let gpPrev=[],gpId=null;
 let postura=0,_sprAntes=false; // 0 normal · 1 caminar · 2 agachado. Cada toque pasa a la siguiente
-function doUse(){if(paused)return;if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&typeof sfx==="function")sfx("interact");}else if(!avanzadaSoltar())toast("NADA CERCA PARA USAR");}
+function doUse(){if(paused||CIC.cerca)return; // al lado de un caído, mantener E es levantarlo
+if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&typeof sfx==="function")sfx("interact");}else if(!avanzadaSoltar())toast("NADA CERCA PARA USAR");}
 addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
 addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){
