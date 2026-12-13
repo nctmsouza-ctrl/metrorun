@@ -5,6 +5,18 @@
    en el navegador y pisan estos valores; el botón "restablecer" del panel vuelve a los de aquí. */
 "use strict";
 const CONFIG = {
+  /* ---- Mira (la cruz del centro). Medidas en píxeles de pantalla ---- */
+  mira: {
+    color: "#ffffff",           // color de la cruz (p. ej. "#22ff66" verde, "#22e8ff" cian)
+    borde: "rgba(0,0,0,.75)",   // contorno de 1 px para que se vea sobre cualquier fondo
+    largo: 4,                   // largo de cada línea
+    grosor: 2,                  // grosor de cada línea
+    hueco: 3,                   // espacio del centro a cada línea, con el arma quieta
+    punto: false,               // true: agrega un punto al centro (con largo: 0 queda solo el punto)
+    apertura: 100,              // cuánto se abre con la dispersión del tiro (píxeles por radián)
+    aperturaMax: 14             // tope de la apertura
+  },
+
   /* ---- Movimiento del jugador (los mismos que el panel de ajustes, tecla T) ---- */
   movimiento: {
     runSpeed: 6.5,     // velocidad al trotar (m/s)
