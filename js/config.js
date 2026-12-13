@@ -56,10 +56,10 @@ const CONFIG = {
     danoPorNivel: 0.07             // +7 % de daño por cada nivel
   },
 
-  /* ---- Trajes: cada personaje cambia de ropa al llegar a estos niveles (antes del primero, la de siempre) ---- */
+  /* ---- Trajes: cada personaje cambia de ropa al llegar a estos niveles; el primero es con el que se empieza ---- */
   trajes: {
-    niveles: [10, 30, 50, 80],     // Básico, Robusto, Chatarra, Élite
-    nombres: {                     // el primero es el traje de siempre
+    niveles: [1, 30, 50, 80],      // Básico (inicial), Robusto, Chatarra, Élite
+    nombres: {                     // el primero es el nombre de la vocación; los demás, sus cuatro trajes
       atleta: ["Atleta", "Corredor", "Mensajero", "Rompefilas", "Relámpago"],
       ingeniero: ["Ingeniero", "Maestro", "Capataz", "Soldador", "Exo-Grúa"],
       medica: ["Médica", "Paramédica", "Rescatista", "Trauma", "Cirujana de campo"],
@@ -67,7 +67,17 @@ const CONFIG = {
       grafitera: ["Grafitera", "Rayadora", "Brigadista", "Muralista", "Leyenda"],
       cantante: ["Cantante", "Telonera", "Vocalista", "Gira", "Estelar"]
     },
-    viento: 2.5,                   // cuánto mueve el viento las capas y cintas (m/s²)
+    viento: 3.2,                   // m/s: viento de la calle en una ráfaga fuerte (bajo techo casi no hay)
+    /* Telas que flotan, por el comienzo del nombre de su cadena de huesos (ESTANDAR.md, sección 3). aire: cuánto la arrastra el aire (1/s; liviana = alto) ·
+       roce: cuánto frena sola (0 a 1 por paso; bajo = gelatina) · forma: cuánto vuelve a como fue modelada · tope: doblez máximo (rad) · onda: ondulación del ruedo (m) */
+    telas: {
+      capa:     { aire: 1.5, roce: 0.035, forma: 0.010, tope: 1.5, onda: 0.012 },
+      abrigo:   { aire: 1.0, roce: 0.055, forma: 0.022, tope: 1.1, onda: 0.006 },
+      poncho:   { aire: 1.1, roce: 0.050, forma: 0.020, tope: 1.0, onda: 0.008 },
+      cinta:    { aire: 3.2, roce: 0.020, forma: 0.008, tope: 2.2, onda: 0.006 },
+      panuelo:  { aire: 2.4, roce: 0.035, forma: 0.015, tope: 1.7, onda: 0.006 },
+      delantal: { aire: 0.6, roce: 0.070, forma: 0.030, tope: 1.2, onda: 0.003 }
+    },
     camProbador: 3.6,              // m: cámara al entrar al probador
     horaProbador: 10,              // hora del día en el probador de la pantalla de inicio
     lejos: 28                      // a más metros que esto, lo que cuelga de los demás jugadores va quieto

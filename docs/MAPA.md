@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 42 KB, 540 líneas
+## js/config.js — 43 KB, 550 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -188,9 +188,9 @@ _sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 
-## js/juego/personajes-redondos.js — 20 KB, 258 líneas
+## js/juego/personajes-redondos.js — 20 KB, 259 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:205` `pielGLB:212` `vestirCuerpo:233`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:206` `pielGLB:213` `vestirCuerpo:234`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -204,21 +204,21 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:57`
 
-## js/juego/personajes-agarre.js — 28 KB, 340 líneas
+## js/juego/personajes-agarre.js — 29 KB, 346 líneas
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_brazoPone:119` `_hombro:121` `agarreManos:133` `_recargaMano:179` `_apoyoIzq:185` `_porte:193` `poseArmaIK:194` `_brazosGeo:237` `agarreFP:250` `agarreMide:286` `dedosPrepara:310` `_dedos:334`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:241` `agarreFP:254` `agarreMide:292` `dedosPrepara:316` `_dedos:340`
 
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
 
-## js/juego/trajes.js — 9 KB, 109 líneas
-_traje que corresponde a un nivel del personaje: 0 (el de siempre) a 4_
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajeSobra:46` `_trajeCuerpo:54` `trajeOri:68` `trajeHuesos:73` `trajePiezas:78` `trajeEspalda:91` `trajePone:93` `_trajeViste:100` `trajeMira:108`
+## js/juego/trajes.js — 9 KB, 110 líneas
+_traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajeSobra:46` `_trajeCuerpo:54` `trajeOri:68` `trajeHuesos:73` `trajePiezas:78` `trajeEspalda:91` `trajePone:93` `_trajeViste:101` `trajeMira:109`
 
-## js/juego/trajes-fisica.js — 5 KB, 63 líneas
-_un cuadro. pos: donde está parado el personaje (suelo)_
-`TRAJE_CAPS:9` `trajeCadenas:10` `_trajeEn:15` `trajeFisica:18` `_trajePaso:32` `_trajeLargo:56` `_trajeGira:57`
+## js/juego/trajes-fisica.js — 12 KB, 126 líneas
+_nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
+`TRAJE_CAPS:11` `TELA_ALIAS:13` `telaDe:15` `_capDist:22` `trajeCadenas:26` `_trajeEn:44` `trajeViento:47` `trajeFisica:52` `_trajeAire:69` `_trajeUne:85` `_trajeAta:90` `_trajeLargo:104` `_trajeGira:105` `trajeOnda:113` `TRAJE_ONDA_GLSL:120`
 
 ## js/juego/personajes.js — 3 KB, 36 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
@@ -333,9 +333,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 521 líneas
+## js/juego/hud.js — 21 KB, 522 líneas
 _retrato pixelado_
-`ROL_RETRATO:24` `elegirVocacion:26` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:289` `wT:299` `wS:300` `hudArma:314` `hud:330` `togglePanel:394` `syncAudioUI:410` `lockPtr:491` `startGame:492`
+`ROL_RETRATO:24` `elegirVocacion:26` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:126` `MAPLBL:129` `bmScale:137` `bmX:138` `drawBigMap:139` `toggleBigMap:226` `enemyNear:290` `wT:300` `wS:301` `hudArma:315` `hud:331` `togglePanel:395` `syncAudioUI:411` `lockPtr:492` `startGame:493`
 
 ## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_

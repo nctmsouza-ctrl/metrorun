@@ -12,9 +12,12 @@ TRONCO = {"hips": (1.10, 1.10), "spine": (1.14, 1.12), "chest": (1.17, 1.13), "p
 MIEMBRO = {"sh": 1.30, "el": 1.27, "wr": 1.22, "th": 1.22, "kn": 1.2, "an": 1.25, "to": 1.22}
 
 
-def medidas(nivel):
+PROPIO = {}   # voc -> {"t": tronco, "m": miembros}: una figura puede traer su propio cuerpo (ingeniero.py)
+
+
+def medidas(nivel, voc=None):
     """números del ensanchado que viajan al juego en extras.cuerpo"""
-    f = FUERZA[nivel]
+    f = FUERZA[nivel]; TRONCO, MIEMBRO = (PROPIO[voc]["t"], PROPIO[voc]["m"]) if voc in PROPIO else (globals()["TRONCO"], globals()["MIEMBRO"])
     return {"f": f, "sh": round(0.03 * f, 4), "lg": round(0.014 * f, 4), "pie": round(0.08 * f, 4),
             "t": {k: [round(1 + (a - 1) * f, 4), round(1 + (b - 1) * f, 4)] for k, (a, b) in TRONCO.items()}, "m": {k: round(1 + (v - 1) * f, 4) for k, v in MIEMBRO.items()}}
 
@@ -52,6 +55,22 @@ def lee(ruta):
     return {"P": np.c_[P[:, 0], -P[:, 2], P[:, 1]], "N": np.c_[N[:, 0], -N[:, 2], N[:, 1]], "uv": acc(A["TEXCOORD_0"]) / 65535.0, "col": acc(A["COLOR_0"])[:, :3] / 255.0,
             "J": acc(A["JOINTS_0"]), "W": acc(A["WEIGHTS_0"]) / 255.0, "T": acc(p["indices"]).reshape(-1, 3).astype(int), "img": im,
             "huesos": [j["nodes"][i]["name"] for i in j["skins"][0]["joints"]], "extras": j["meshes"][0].get("extras", {})}
+
+
+def sobra(P, T, B):
+    """triángulos de las piezas sueltas del modelo base que el traje reemplaza. B = {"cajas": [[lo, hi], ...], "salva": [[lo, hi], ...]} (o una sola caja [lo, hi]):
+    se va la pieza suelta que cabe entera en alguna caja y no cabe entera en ninguna de 'salva'. La misma cuenta la repite el juego (_trajeSobra en js/juego/trajes.js)."""
+    if isinstance(B, list): B = {"cajas": [B], "salva": []}
+    r = np.arange(len(P)); key = {}; ig = np.array([key.setdefault(tuple(np.round(p, 5)), i) for i, p in enumerate(P)])
+    def R(i):
+        while r[i] != i: r[i] = r[r[i]]; i = r[i]
+        return i
+    for a, b, c in ig[T]: x, y, z = R(a), R(b), R(c); r[y] = x; r[R(z)] = R(x)
+    raiz = np.array([R(i) for i in ig]); usa = np.unique(T); lo = np.full((len(P), 3), 9.0); hi = -lo; np.minimum.at(lo, raiz[usa], P[usa]); np.maximum.at(hi, raiz[usa], P[usa])
+    cabe = lambda c: (lo > np.array(c[0])).all(1) & (hi < np.array(c[1])).all(1); va = np.zeros(len(P), bool)
+    for c in B["cajas"]: va |= cabe(c)
+    for c in B.get("salva", ()): va &= ~cabe(c)
+    return va[raiz[T[:, 0]]]
 
 
 def ensancha(G, M):
@@ -121,10 +140,12 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
     piel = (H > 10) & (H < 40) & (S > 0.3) & (S < 0.75) & (V > 0.35); muneca = (Z > 0.68) & (Z < 0.98) & (ax > 0.15); tobillo = (Z > 0.08) & (Z < 0.3)
     if v == "atleta":
         p(piernas & oscuro, "#4a4e56"); p(piel & (ax > 0.13) & (Z > 0.8) & (Z < 1.4), "#2c2e33", 0.8); p(blanco & (muneca | tobillo), "#2c2e33"); G = hr(8, 40) & (S > 0.45) & (Z < 1.38) & (Z > 0.25)
-    if v == "ingeniero": p(piernas & oscuro, "#55595f"); G = hr(24, 70) & (S > 0.2) & (Z < 1.42) & (Z > 0.72)
+    if v == "ingeniero": piernas = (Z > 0.16) & (Z < 0.86) & (ax < 0.24); p(piernas & oscuro, "#55595f"); G = hr(24, 70) & (S > 0.2) & (Z < 1.42) & (Z > 0.72)
     if v == "medica":
         p((Z > 1.34) & (Z < 1.5) & (ax > 0.035) & ((H > 270) | (H < 15)) & (S > 0.12), "#e8ebe6", 0.6); p(piernas & hr(90, 200), "#2e6247"); G = hr(90, 175) & (S > 0.25) & (Z < 1.4)
-    if v == "veterinario": p((Z > 1.29) & (Z < 1.455) & (Y > 0.03) & (ax < 0.085), "#d9cdb2", 0.3); p(blanco & (muneca | tobillo), "#2f6f78"); G = hr(160, 205) & (S > 0.25) & (Z < 1.42)
+    if v == "veterinario":   # (la manga alta iba a la sombra de la esclavina, que el traje ya no lleva: se repinta del color de la manga)
+        p((Z > 1.29) & (Z < 1.455) & (Y > 0.03) & (ax < 0.085), "#d9cdb2", 0.3); p(blanco & (muneca | tobillo), "#2f6f78"); G = hr(160, 205) & (S > 0.25) & (Z < 1.42); M = (ax > 0.15) & (Z > 1.085) & (Z < 1.27)
+        p(M, "#1c5963", 0.45); G = G | M
     if v == "grafitera":
         ab = (Z > 0.45) & (Z < 1.4) & (Y > -0.2); p(ab & ((S > 0.25) | (V > 0.3)) & ~((H > 15) & (H < 45) & (S > 0.3)), "#2e3035")
         p((Z > 1.4) & hr(150, 200) & (S > 0.3), "#25282c", 0.5); p(blanco & (muneca | tobillo), "#2e3035")
@@ -150,6 +171,10 @@ def pinta(G, v, nivel, ruta, R=2048, salpica=False):
         if z.sum() < 60: continue
         w = _ss(0.38, 0.62, _caja(z.astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok; L = max(lum[z].mean(), 0.01)
         c = hx(col) * ((1 - d) + d * bw * 0.3 / L)[..., None]; out += (c - out) * w[..., None]; print("   zona", col, int(z.sum()))
+    if v == "medica":   # la sombra horneada de la manga contra el poncho: ahora el poncho cubre la manga (_trajePoncho en js/juego/trajes.js) y esa mancha quedaría a la vista
+        _, pon = raster(dict(G, T=G["T"][sobra(G["P"], G["T"], [[-0.31, -0.235, 0.96], [0.31, 0.225, 1.33]])]), R); lu = out.mean(-1); cb = np.maximum(_caja(pon.astype(np.float32), 10), 1e-3); lb = _caja(lu * pon, 10) / cb
+        meta = np.percentile(lu[pon], 65); tono = np.median(out[pon & (lu > meta * 0.85) & (lu < meta * 1.2)], axis=0); w = _ss(0.85, 0.55, lb / meta) * _ss(0.085, 0.12, np.abs(X)) * pon
+        det = np.clip(lu / np.maximum(lb, 1e-3), 0.6, 1.3); out += (tono * (0.55 + 0.45 * det)[..., None] - out) * w[..., None]; print("   poncho", int((w > 0.5).sum()), "de", int(pon.sum()))
     if salpica:   # salpicaduras de pintura de la grafitera: pintadas en la tela (en el prototipo eran discos sueltos)
         rng = np.random.default_rng(4); fr = [t for t in G["T"] if 0.45 < G["P"][t, 2].mean() < 1.38 and G["N"][t, 1].mean() > 0.5 and abs(G["P"][t, 0].mean()) < 0.23]
         for k, i in enumerate(rng.choice(len(fr), 120, replace=False)):

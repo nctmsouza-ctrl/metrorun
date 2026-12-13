@@ -17,7 +17,7 @@ const PRUEBAS = {
       for (const v of V) { const K = iniciarPose(crearCuerpo(v)), hijos = () => { let n = 0; K.player.traverse(() => n++); return n; }, n0 = hijos();
         for (let n = 1; n <= 4; n++) { await trajePone(K, n); const [c, t] = K.piel; d.tri[v] = (d.tri[v] || []).concat(t ? t.geometry.userData.lods ? t.geometry.index.count / 3 : t.geometry.index.count / 3 : 0); d.huesosMax = Math.max(d.huesosMax, t ? t.skeleton.bones.length : 0);
           if (K.traje === n && K.piel.length === 2 && c.material && [].concat(c.material)[0].map && t.material.map && t.material.normalMap && t.material.roughnessMap && c.geometry.attributes.position.array.every(Number.isFinite)) d.puestos++; else d.malos.push(v + n); }
-        await trajePone(K, 0); if (hijos() !== n0 || K.piel.length !== 1) d.malos.push(v + ' sucio'); }
+        _trajeViste(K, 0); if (hijos() !== n0 || K.piel.length !== 1) d.malos.push(v + ' sucio'); }
       return d;
     }, VOC); await p.close();
     const dir = path.join(RAIZ, 'modelos', 'trajes'), L = fs.readdirSync(dir).filter(f => f.endsWith('.js')), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb));
@@ -52,31 +52,34 @@ const PRUEBAS = {
           if (k === 620) antes = K.cuelga.L.map(c => c.P.slice()); }
         K.cuelga.L.forEach((c, i) => { d.cadenas++; for (let j = 0; j < c.P.length; j++) { const q = Math.abs(c.P[j] - antes[i][j]); if (!(q <= d.peorQuieto)) { d.peorQuieto = +q.toFixed(4); d.cualQuieto = v + n + ' ' + c.q.h[0]; } } });
         scene.remove(K.player); }
-      CONFIG.trajes.viento = viento; d.mueve = +d.mueve.toFixed(2); return d;
+      CONFIG.trajes.viento = viento; d.mueve = +d.mueve.toFixed(2);
+      // convención de nombres (ESTANDAR.md) y paño que da la vuelta: seis cadenas de poncho, seis uniones
+      d.nombres = ['capaa', 'ci0', 'cola1', 'dela', 'delantalb', 'abrigo2c', 'cadena', 'capa'].map(n => { const t = telaDe(n); return t.t ? t.t + ':' + t.grupo : '-'; }).join(' ');
+      const ori = trajeOri(null), o = ori('chest'), cad = [...'abcdef'].map((l, i) => { const a = i * Math.PI / 3, x = [0, 1, 2].map(j => [Math.cos(a) * 0.3, o[1] - j * 0.15, Math.sin(a) * 0.3]); return { q: { h: ['poncho' + l + '0', 'poncho' + l + '1'], x, r: 0, a: 0.9, g: 1, t: 1, c: 1, v: 0 }, po: o }; }); d.vuelta = trajeCadenas(cad, ori).par.length; return d;
     }, VOC); await p.close();
-    return { ok: !errs.length && r.cadenas > 20 && r.peorLargo < 0.35 && r.peorQuieto < 0.02 && r.mueve > 0.05, ...r, errores: errs };
+    return { ok: !errs.length && r.cadenas > 20 && r.peorLargo < 0.35 && r.peorQuieto < 0.02 && r.mueve > 0.05 && r.vuelta === 6 && r.nombres === 'capa:capa cinta:null cinta:null delantal:del delantal:delantal abrigo:abrigo2 - capa:null', ...r, errores: errs };
   },
   // primera persona: los brazos llevan la manga y el antebrazo del traje, y nada más
   async primera(b) {
     const { p, errs } = await abrir(b); await p.evaluate(() => probadorEntrar('ingeniero', 4));
     const r = await p.evaluate(async V => { const d = { bien: 0, malos: [] }; setFP(true); started = true; paused = false;
-      for (const v of V) for (const n of [0, 2, 4]) { await probadorPone(v, n); for (let i = 0; i < 40; i++) updCamera(1 / 60, { cx: 0, cy: 0 });
-        const K = fpBrazos.K, g = fpArma.g, q = K && K.piel[1]; if (K && K.player.visible && (K.traje || 0) === n && (!n || q.geometry.index.count < 9000) && K.ikErr < 0.02 && K.sueltos.every(x => !x.visible)) d.bien++; else d.malos.push([v + n, K && K.traje, q && q.geometry.index.count, K && K.ikErr, K && K.player.visible].join(' ')); }
+      for (const v of V) for (const n of [1, 2, 4]) { await probadorPone(v, n); for (let i = 0; i < 40; i++) updCamera(1 / 60, { cx: 0, cy: 0 });
+        const K = fpBrazos.K, g = fpArma.g, q = K && K.piel[1]; if (K && K.player.visible && (K.traje || 0) === n && (!n || q.geometry.index.count < 9000) && K.ikErr < 0.02 && !K.armaG.parent && K.sueltos.every(x => !x.visible)) d.bien++; else d.malos.push([v + n, K && K.traje, q && q.geometry.index.count, K && K.ikErr, K && K.player.visible].join(' ')); }
       return d; }, VOC); await p.waitForTimeout(300); await p.close();
     return { ok: !errs.length && r.bien === 18, ...r, errores: errs };
   },
   // al llegar al nivel se pone el traje; se guarda el elegido; no se puede llevar uno que no se ha ganado
   async nivel(b) {
-    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 9, xp: 0, kills: 0, voc: 'medica' }) });
+    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 29, xp: 0, kills: 0, voc: 'medica' }) });
     const r = await p.evaluate(async () => { const d = { tope: CONFIG.jugador.nivelMax, antes: CUERPO.trajeQ }; d.tabla = [1, 9, 10, 29, 30, 49, 50, 79, 80].map(trajeDeNivel).join('');
-      addXP(need(9)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 0; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; addXP(20 * 2000); d.nuevo = [prog.lvl >= 30, prog.traje, trajeMio()].join(); return d; });
-    await p.close(); return { ok: !errs.length && r.tope === 80 && r.tabla === '001122334' && r.antes === 0 && r.sube === 1 && r.puesto === 1 && r.trampa === 1 && r.elige === 0 && r.guarda === 0 && r.nuevo.startsWith('true,,'), ...r, errores: errs };
+      addXP(need(29)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 1; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; addXP(20 * 2000); d.nuevo = [prog.lvl >= 50, prog.traje, trajeMio()].join(); return d; });
+    await p.close(); return { ok: !errs.length && r.tope === 80 && r.tabla === '111122334' && r.antes === 1 && r.sube === 2 && r.puesto === 2 && r.trampa === 2 && r.elige === 1 && r.guarda === 1 && r.nuevo.startsWith('true,,'), ...r, errores: errs };
   },
   // el probador: se entra con el botón, se cambia con N y B, sin enemigos, y no toca lo guardado
   async probador(b) {
     const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 5, xp: 3, kills: 0, voc: 'medica' }) }), lee = () => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort())), antes = await lee();
     await p.click('#irProbador'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); const t1 = await p.textContent('#probTraje');
-    await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'veterinario' && CUERPO.traje === 4 && dog.visible, null, { timeout: 30000 }); await p.keyboard.press('KeyB'); await p.waitForFunction(() => CUERPO.traje === 0, null, { timeout: 30000 });
+    await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'veterinario' && CUERPO.traje === 4 && dog.visible, null, { timeout: 30000 }); await p.keyboard.press('KeyB'); await p.waitForFunction(() => CUERPO.traje === 1, null, { timeout: 30000 });
     await p.keyboard.press('Shift+KeyB'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'grafitera' && !dog.visible, null, { timeout: 30000 });
     const z = await p.evaluate(() => st.z); await p.keyboard.down('KeyW'); await p.waitForFunction(z => Math.abs(st.z - z) > 1, z, { timeout: 20000 }); await p.keyboard.up('KeyW');
     const r = await p.evaluate(() => ({ enemigos: enemies.length, lvl: prog.lvl, aire: ciclo.on })), igual = antes === await lee(); await p.close();

@@ -126,7 +126,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     return j;
   }
   // el traje que pide, hasta donde su nivel lo deja
-  function trajeDe(M, j, n) { return Number.isInteger(n) ? Math.max(0, Math.min(n, M.trajeDeNivel(j.prog.lvl))) : 0; }
+  function trajeDe(M, j, n) { return Number.isInteger(n) ? Math.max(1, Math.min(n, M.trajeDeNivel(j.prog.lvl))) : 1; }
   function salir(j) {
     const sala = j.sala;
     sala.jugadores.splice(sala.jugadores.indexOf(j), 1);

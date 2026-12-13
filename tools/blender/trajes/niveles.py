@@ -19,17 +19,6 @@ def mas(v):
         tube(P, 0.011, "#4a3424", "arcoE", mat="madera", n=4); tube([P[0], P[-1]], 0.002, "#d8d2c0", "arcoE", mat="soga", lados=4)
         for i in (1, 5): cy2(0.016, 0.06, P[i], "#2a2a2a", "arcoE", bev=0.004, mat="goma")
         a, b = Vector(P[3]), Vector(P[2]); d = (b - a).normalized(); pieza(F(10).cil(a - d * 0.05, a + d * 0.05, 0.0155), "#2b1e15", "arcoE", "cuero")
-    if v == "ingeniero":
-        x, y, z = mv("hips", (0.175, 0.09, 0.80)); cy2(0.011, 0.22, (x, y, z), "#9aa0a6", "hips", metal=1); tor(0.025, 0.009, (x, y, 0.675), "#9aa0a6", "hips", rot=(R90, 0, 0), metal=1); cy2(0.03, 0.04, (x, y, 0.925), "#5a3f2b", "hips")
-        lbind((0, 0.15, 1.565), "head", 0.02)
-    if v == "medica":
-        tb = (0, math.radians(-8), 0); cy2(0.072, 0.52, mv("chest", (0.11, -0.20, 1.22)), "#7c9686", "pack", rot=tb, bev=0.03, mat="pintura", prio=1.1); cy2(0.03, 0.06, mv("chest", (0.145, -0.20, 1.50)), "#3a3d42", "pack", metal=1); cy2(0.012, 0.05, mv("chest", (0.145, -0.20, 1.55)), "#c9cdc9", "pack", metal=1)
-        c = Vector(mv("chest", (0.11, -0.20, 1.22)))
-        for dz in (-0.15, 0.13): tor(0.074, 0.006, (c.x - math.sin(math.radians(8)) * dz, c.y, c.z + dz), "#2a2c30", "pack", rot=tb, mat="goma")
-        sph((0.145 * 1.17, -0.20 * 1.13 + 0.03, 1.515), (0.012, 0.012, 0.012), "#e4e0d6", "pack", seg=10)   # manómetro
-    if v == "veterinario" and e.nivel != 3:   # (en el nivel 3 la reemplaza la manga de mordida)
-        x, y, r = eje("elL", 0.82, 0.05); r = min(0.08, max(0.066, r + 0.006)); cy2(r, 0.30, (x, y, 0.80), "#3b2618", "elL", bev=0.012, r2=r + 0.004, prio=1.1)
-        for zz in (0.71, 0.80, 0.89): cy2(r + 0.006, 0.02, (x, y, zz), "#1c130d", "elL", bev=0.003); box((x - r - 0.006, y, zz), (0.006, 0.022, 0.024), "#9a9ea2", "elL", bev=0.0015, mat="cromo")
     if v == "cantante":
         c = mv("chest", (0, -0.24, 1.2)); box(c, (0.36 * 1.17, 0.15, 0.46), "#26282c", "pack", bev=0.03, prio=0.9); box((c[0], c[1], 1.43), (0.37 * 1.17, 0.155, 0.014), "#c84ea6", "pack", bev=0.004, mat="pintura")
         for sx in (-1, 1): spk2(sx * 0.1, c[1] - 0.078, 1.27); spk2(sx * 0.1, c[1] - 0.078, 1.09)
@@ -113,54 +102,7 @@ def escudo():
 
 
 # ------------------------------------------------------------------ INGENIERO · Maestro, Capataz, Soldador, Exo-Grúa
-def ingeniero(n):
-    A, LX = e.A, 0.079 + e.LG
-    if n == 2:
-        for sd in LADOS: pauld(sd, e.V, "box", "#d9dcd6"); fguard(sd, LEA)
-        collar(DK, .089, .026, 1.30); thigh(-1, LEA); back_w("a_bombeo", -1)
-    if n == 3:
-        for sd in LADOS:
-            b = lado(sd); pauld3(sd, STEEL, RUB, None, 1.05, "box"); x0 = sd * (e.SX + 0.012); rv([(x0 + dx, 0.101, 1.25 - sd * dx * 0.25) for dx in (-0.06, 0, 0.06)], "sh" + b); box((x0, 0.0, 1.287), (0.05, 0.205, 0.012), A, "sh" + b, rot=(0, sd * math.radians(14), 0), bev=0.003)
-            x, y, r = eje("el" + b, 0.83, 0.07); r = max(0.074, min(0.084, r + 0.008)); cy2(r, 0.21, (x, y, 0.83), "#6b4a2e", "el" + b, bev=0.012, r2=r + 0.006, prio=1.1); tor(r + 0.004, 0.012, (x, y, 0.935), "#4a3020", "el" + b)   # manguito de cuero
-            for zz in (0.76, 0.88): cy2(r + 0.006, 0.016, (x, y, zz), "#2b1e15", "el" + b, bev=0.002)
-            knee(sd, RUB, STEEL); shin(sd, STEEL, A); tasset(sd, STEEL, RUB, w=0.1, x=sd * (LX + 0.065))
-        gorget(RUB); frontcloth("#553722", 1.25, 0.48, 0.105, 0.2, "spine", wrap=0.06)
-        for sd in LADOS: correa((sd * 0.09, 0, 1.235), (sd * 0.075, 0, 1.33), 0.028, "#3a2518", "chest", hebilla=False); cinta("spine", 0.97, "#3a2518", ancho=0.03, a0=sd * 0.95, a1=sd * 2.9, cx=0.0, rmax=0.3)
-        y = e.FY + 0.03; box((0, y, 0.95), (0.19, 0.012, 0.1), "#3f2819", "spine", bev=0.005); box((0, y + 0.004, 0.985), (0.195, 0.012, 0.034), "#3f2819", "spine", bev=0.004); rv([(sd * 0.085, y + 0.011, 0.985) for sd in LADOS] + [(sd * 0.085, frente(sd * 0.085, 1.21, 0.02, 0.02) + 0.022, 1.21) for sd in LADOS], "spine"); cy2(0.005, 0.1, (0.05, y + 0.012, 1.0), "#b9bcc0", "spine", metal=1, bev=0); cy2(0.006, 0.09, (0.03, y + 0.012, 1.0), "#c9a22e", "spine", bev=0, mat="plastico")
-        # careta de soldar levantada, con vidrio y bisagras
-        R = (math.radians(-62), 0, 0); sph((0, 0.09, 1.655), (0.095, 0.03, 0.085), "#202022", "head", rot=R, seg=20, prio=1.1); box((0, 0.112, 1.69), (0.104, 0.014, 0.046), "#16181a", "head", rot=R, bev=0.004, mat="polimero"); box((0, 0.116, 1.697), (0.09, 0.010, 0.034), "#2f5a48", "head", rot=R, bev=0.002, mat="lente")
-        for sd in LADOS: cy2(0.02, 0.02, (sd * 0.118, 0.03, 1.585), "#8a9098", "head", rot=(0, R90, 0), metal=1); obox((sd * 0.122, 0.035, 1.585), (sd * 0.098, 0.075, 1.65), 0.016, 0.006, "#2a2c30", "head", bev=0.0015)
-        # dos cilindros a la espalda; el soplete cuelga de la cadera
-        for x, r, h, z, c in ((0.14, 0.058, 0.44, 1.08, "#6a7f8f"), (0.258, 0.045, 0.36, 1.04, "#b9962e")):
-            cy2(r, h, (x, -0.275, z), c, "pack", bev=0.024, mat="pintura", prio=1.1); cy2(r * 0.36, 0.05, (x, -0.275, z + h / 2 + 0.02), "#b7892b", "pack", metal=1); cy2(r * 0.5, 0.012, (x, -0.275, z + h / 2 + 0.045), "#5a3520", "pack", mat="pintura")
-            for dz in (-0.12, 0.1): tor(r + 0.002, 0.005, (x, -0.275, z + dz), "#2a2c30", "pack", mat="goma")
-        obox((0.06, -0.262, 1.1), (0.31, -0.262, 1.1), 0.03, 0.012, "#2a2c30", "pack"); xs = costado(1, 0.72) + 0.03
-        cy2(0.011, 0.2, (xs, 0.03, 0.70), "#b7892b", "hips", metal=1); cy2(0.017, 0.06, (xs, 0.03, 0.80), "#2a2c30", "hips"); cone(0.014, 0.03, (xs, 0.03, 0.588), "#b7892b", "hips", rot=(math.pi, 0, 0)); box((xs - 0.012, 0.03, 0.765), (0.03, 0.05, 0.05), "#3a2518", "hips", bev=0.006)
-        hose([(0.14, -0.275, 1.35), (0.26, -0.22, 1.28), (0.335, -0.14, 1.0), (xs + 0.03, 0.0, 0.88), (xs, 0.03, 0.83)], 0.008, RUB, "pack", fin="hips"); back_w("a_bombeo", -1)
-    if n == 4:
-        for sd in LADOS: pauld3(sd, A, "#d9dcd6", None, 1.15, "box"); fguard(sd, A, "#d9dcd6"); knee(sd, A, "#d9dcd6"); xs, ys = shin(sd, A, "#d9dcd6"); tasset(sd, A, "#d9dcd6"); detalle_grua(sd, xs, ys)
-        gorget(DK, 0.1, 0.06); y = chest(A, "#d9dcd6", None); lbind((0.085, y + 0.026, 1.19), "chest"); lbind((-0.085, y + 0.026, 1.19), "chest"); exo("#8a9096", "#d6aa35")
-        yh = max(e.FY + 0.01, frente(0, 0.88, 0.2, 0.03) + 0.008); hazard((-0.135, yh, 0.88), (0.135, yh, 0.88), 8, 0.035, "spine")
-        box((0, -0.27, 1.12), (0.34, 0.14, 0.40), "#3a3d42", "pack", bev=0.03); box((0, -0.345, 1.12), (0.26, 0.02, 0.3), A, "pack", bev=0.006, prio=1.1)
-        for i in range(5): box((0, -0.357, 1.2 - i * 0.032), (0.17, 0.008, 0.014), "#1b1b1c", "pack", bev=0.002, mat="polimero")   # rejilla del motor
-        hazard((-0.12, -0.357, 1.005), (0.12, -0.357, 1.005), 8, 0.03, "pack", 0.006); rv([(sx * 0.115, -0.357, zz) for sx in LADOS for zz in (0.985, 1.255)], "pack", d=(0, -1, 0))
-        # jaula antivuelco y pluma de grúa con cable y gancho
-        tube([(-0.26, -0.15, 1.26), (-0.28, -0.16, 1.6), (0, -0.175, 1.74), (0.28, -0.16, 1.6), (0.26, -0.15, 1.26)], 0.016, A, "pack", mat="pintura", n=5); lbind((0, -0.158, 1.758), "pack", 0.02)
-        for sd in LADOS: obox((sd * 0.26, -0.15, 1.28), (sd * 0.14, -0.22, 1.2), 0.026, 0.026, A, "pack"); sph((sd * 0.262, -0.15, 1.3), (0.023, 0.023, 0.02), "#2a2c30", "pack", seg=10)
-        obox((-0.14, -0.33, 1.2), (-0.37, -0.33, 1.72), 0.05, 0.05, A, "pack", bev=0.008); hazard((-0.2, -0.302, 1.335), (-0.31, -0.302, 1.585), 5, 0.05, "pack", 0.008); obox((-0.37, -0.33, 1.72), (-0.47, -0.2, 1.75), 0.035, 0.035, A, "pack", bev=0.006)
-        for p in ((-0.37, -0.33, 1.72), (-0.14, -0.33, 1.2)): cy2(0.035, 0.064, p, "#3a3d42", "pack", rot=(R90, 0, 0)); cy2(0.014, 0.074, p, "#b9bcc0", "pack", rot=(R90, 0, 0), metal=1)
-        tube([(-0.17, -0.365, 1.25), (-0.345, -0.365, 1.66)], 0.011, "#b9bcc0", "pack", metal=1); cy2(0.022, 0.03, (-0.47, -0.2, 1.742), "#3a3d42", "pack", rot=(0, R90, 0))
-        P = [(-0.47, -0.2, 1.735), (-0.47, -0.2, 1.67), (-0.47, -0.2, 1.605), (-0.47, -0.2, 1.50)]; hs = cuelga("gancho", "pack", P, rig=0.02, am=0.97, g=1.0, tope=1.1, choca=0); rg = r_cadena(hs, P); tube(P[:3] + [(-0.47, -0.2, 1.57)], 0.003, "#1b1b1c", "pack", regla=rg, lados=5); fijo = r_fijo(hs[2])
-        cy2(0.013, 0.03, (-0.47, -0.2, 1.565), A, "pack", mat="pintura", regla=fijo); tube([(-0.47, -0.2, 1.552), (-0.47, -0.2, 1.53), (-0.445, -0.2, 1.51), (-0.455, -0.2, 1.482), (-0.485, -0.2, 1.486), (-0.495, -0.2, 1.508)], 0.0075, "#b9bcc0", "pack", metal=1, regla=fijo, n=3)
-        back_w("a_bombeo", 1)
-
-
-def detalle_grua(sd, xs, ys):
-    b = lado(sd); x = sd * (e.SX + 0.012); hazard((x - 0.08, 0.112, 1.21 + sd * 0.02), (x + 0.08, 0.112, 1.21 - sd * 0.02), 6, 0.025, "sh" + b, 0.008)
-    rv([(x + dx, 0.11, 1.262 - sd * dx * 0.25) for dx in (-0.06, 0, 0.06)], "sh" + b); cy2(0.026, 0.05, (sd * (e.SX + 0.01), 0.07, 1.315), "#2a2c30", "sh" + b, rot=(R90, 0, 0)); lbind((sd * (e.SX + 0.01), 0.093, 1.315), "sh" + b, 0.018); box((sd * (e.SX + 0.01), 0.06, 1.288), (0.02, 0.03, 0.03), "#2a2c30", "sh" + b, bev=0.004)
-    ex, ey, er = eje("el" + b, 0.85, 0.04); xp = ex + sd * 0.052; cy2(0.014, 0.17, (xp, 0.06, 0.85), "#b9bcc0", "el" + b, metal=1); cy2(0.022, 0.07, (xp, 0.06, 0.80), A_(), "el" + b, mat="pintura")   # pistón del antebrazo
-    xl = sd * (0.079 + e.LG); yt = -frente(xl, 0.55, 0.04, 0.1, d=(0, -1, 0)) - 0.022; r = (math.radians(-6), 0, 0); cy2(0.014, 0.17, (xl, yt, 0.57), "#b9bcc0", "th" + b, rot=r, metal=1); cy2(0.023, 0.08, (xl, yt - 0.004, 0.52), A_(), "th" + b, rot=r, mat="pintura"); cinta("th" + b, 0.53, ancho=0.02, mat="nailon")
-    hazard((xs - 0.048, ys + 0.022, 0.222), (xs + 0.048, ys + 0.022, 0.222), 4, 0.026, "kn" + b, 0.006)
+from ingeniero import ingeniero   # los 4 trajes del Ingeniero viven en ingeniero.py (retoque v2)
 
 
 A_ = lambda: e.A
@@ -210,59 +152,7 @@ def pouch_suero(sd):
     tube([P[0], P[1]], 0.003, "#cfd3cf", "hips", mat="goma", regla=rg, lados=5); box((x, y, 0.74), (0.064, 0.03, 0.1), "#cfe3df", "hips", bev=0.014, mat="silicona", regla=f, prio=1.1); box((x, y + 0.0155, 0.735), (0.04, 0.003, 0.045), BONE, "hips", bev=0.001, mat="lona", regla=f); box((x, y, 0.793), (0.05, 0.012, 0.01), "#3fa76c", "hips", bev=0.002, mat="plastico", regla=f)
 
 
-# ------------------------------------------------------------------ VETERINARIO · Arriero, Baqueano, Domador, Jefe de jauría
-def veterinario(n):
-    if n == 2:
-        for sd in LADOS: pauld(sd, e.V, "round", "#2b1e15", 1.05); knee(sd, e.V)
-        fguard(1, e.V); back_w("a_cerrojo", 1)
-    if n == 3:
-        J = "#8a7350"
-        for sd in LADOS: b = lado(sd); pauld3(sd, LEA, STEEL, None, 1.18); spikes((sd * (e.SX + 0.02), 0, 1.262), 0.08, 4, "sh" + b, a0=sd * 30, a1=sd * 150, r=0.012, h=0.045); knee(sd, LEA, STEEL); shin(sd, STEEL, LEA); tasset(sd, LEA, "#2b1e15")
-        cy2(0.108, 0.05, (0, 0.0, 1.325), "#2b1e15", "chest", bev=0.01); spikes((0, 0, 1.325), 0.118, 9, "chest", r=0.013, h=0.05, a0=-110, a1=110); x, y, r = fguard(1, LEA, "#2b1e15"); cy2(0.070, 0.04, (x, y, 0.752), "#2b1e15", "elR", bev=0.006); spikes((x, y, 0.752), 0.076, 7, "elR", r=0.009, h=0.032)
-        frontcloth("#4a3020", 1.1, 0.8, 0.14, 0.125, "spine", wrap=0.05); rv([(dx, max(e.FY + 0.012 - 0.05 * (dx / 0.14) ** 2, frente(dx, zz, 0.02, 0.02) + 0.008) + 0.013, zz) for dx in (-0.09, -0.03, 0.03, 0.09) for zz in (1.05, 0.97, 0.89)], "spine", 0.008)
-        x, y, r = eje("elL", 0.83, 0.08); r = max(0.085, r + 0.014)   # manga de mordida de yute, con correas y marcas de colmillo
-        def yute(p, m): a = math.atan2(p.y - y, p.x - x); t = 0.5 + 0.5 * math.sin(a * 46) * math.sin(p.z * 900); return mezcla(J, "#4a3a22", 0.4 * t + 0.5 * ss(0.3, 0.6, nz(p * 22)))
-        cy2(r - 0.004, 0.33, (x, y, 0.83), yute, "elL", bev=0.02, r2=r + 0.003, mat="soga", prio=1.3)
-        for zz in (0.72, 0.83, 0.94): cy2(r + 0.006, 0.022, (x, y, zz), "#3a2a1c", "elL", bev=0.003); box((x - r * 0.5 - 0.004, y + r * 0.87, zz), (0.03, 0.008, 0.03), "#9a9ea2", "elL", rot=(0, 0, math.radians(30)), bev=0.002, mat="cromo")
-        for i in range(3): obox((x - 0.04 + i * 0.03, y + r + 0.001, 0.905), (x - 0.02 + i * 0.03, y + r - 0.001, 0.78), 0.005, 0.006, "#2a1d12", "elL", bev=0, mat="cuero")
-        lazo(); cadena(); back_w("a_cerrojo", 1)
-    if n == 4:
-        for sd in LADOS: pauld3(sd, LEA, BONE, None, 1.12); knee(sd, LEA, BONE); shin(sd, LEA, BONE)
-        fguard(1, LEA, BONE); x, y, r = eje("elL", 0.9, 0.02); cy2(max(0.078, r + 0.016), 0.02, (x, y, 0.955), BONE, "elL", bev=0.004); cy2(max(0.074, r + 0.012), 0.02, (x, y, 0.655), BONE, "elL", bev=0.004)
-        # manto de piel sobre los hombros (mechones) y capa larga
-        for k, (R, r, z, c) in enumerate(((0.212, 0.05, 1.275, "#5f4f3f"), (0.17, 0.045, 1.31, "#7a6853"), (0.125, 0.04, 1.34, "#8c7a63"))): pelaje(R, r, z, c, k)
-        cape("#1f6f7a", z0=1.28, z1=0.3, w0=0.2, w1=0.38, flare=0.09)
-        for i in range(3): x = -0.05 + i * 0.05; box((x, frente(x, 1.05, 0.02, 0.06) + 0.008, 1.05 - i * 0.012), (0.022, 0.014, 0.07), BONE, "chest", bev=0.005, mat="pintura")
-        Q = [(math.sin(a) * 0.15, math.cos(a) * 0.14 + 0.02, 1.235 - 0.05 * math.cos(a)) for a in (-0.9, -0.45, 0, 0.45, 0.9)]   # colmillos en un cordón
-        Q = [(x, max(y, frente(x, z, 0.02, 0.02) + 0.01), z) for x, y, z in Q]; tube(Q, 0.004, "#3a2518", "chest", lados=5)
-        for x, y, z in Q[1:4]: cone(0.009, 0.045, (x, y + 0.004, z - 0.024), BONE, "chest", rot=(math.pi, 0, 0)); L.PARTES[-1].mat = "espuma"
-        back_w("a_cerrojo", 1)
-
-
-def pelaje(R, r, z, col, k):
-    f = F(); t = bmesh.new(); n, m = 30, 8; vs = []
-    for i in range(n):
-        a = i * PI2 / n
-        for j in range(m): b = j * PI2 / m; q = r * (1 + 0.16 * nz(Vector((math.cos(a) * 5, math.sin(a) * 5, j * 1.3 + k * 7)))); ext = 0.018 * (i % 2) if j in (5, 6, 7) else 0; s = R + q * math.cos(b) + ext; vs.append(t.verts.new((s * math.cos(a), s * math.sin(a) * 0.92 - 0.02, z + q * math.sin(b) - ext * 1.4)))
-    for i in range(n):
-        for j in range(m): t.faces.new((vs[i * m + j], vs[((i + 1) % n) * m + j], vs[((i + 1) % n) * m + (j + 1) % m], vs[i * m + (j + 1) % m]))
-    f._une(t); c1, c2 = hexc(col), mezcla(col, "#2a2018", 0.6); pieza(f, lambda p, m: mezcla(c1, c2, ss(-0.1, 0.5, nz(Vector((p.x * 34, p.y * 34, p.z * 60))))), "chest", "piel2", liso=True, prio=1.1, regla=_manto)
-
-
-def _manto(p): t = 0.35 * ss(0.17, 0.26, abs(p.x)); return _lim({"chest": 1 - t, "sh" + ("L" if p.x < 0 else "R"): t})
-
-
-def lazo():
-    """vara de captura: la vara va fija y el lazo de la punta se mece"""
-    q = math.radians(-18); cy2(0.009, 1.05, (-0.1, -0.30, 1.16), "#8a6a44", "pack", rot=(0, q, 0), bev=0, mat="madera")
-    for k in (-0.5, 0.2, 0.46): cy2(0.0125, 0.04, (-0.1 + math.sin(q) * k, -0.30, 1.16 + math.cos(q) * k), "#2b1e15", "pack", rot=(0, q, 0), bev=0.002)
-    P = [(-0.262, -0.30, 1.66), (-0.265, -0.30, 1.71), (-0.268, -0.30, 1.77)]; rg = r_cadena(cuelga("lazo", "pack", P, rig=0.3, am=0.9, g=0.3, tope=0.6, choca=0), P); tor(0.06, 0.007, (-0.265, -0.30, 1.71), "#c9c2ae", "pack", rot=(R90, 0, 0), mat="soga", regla=rg)
-
-
-def cadena():
-    x0, y0 = 0.15, max(0.12, frente(0.15, 0.78, 0.04, 0.06) + 0.012); P = [(x0, y0, 0.80 - 0.05 * i) for i in range(5)]; hs = cuelga("cadena", "hips", P, rig=0.02, am=0.96, tope=1.3); rg = r_cadena(hs, P)
-    for i in range(7): c = (x0, y0, 0.785 - i * 0.028); h = hs[min(3, int((0.80 - c[2]) / 0.05))]; tor(0.0155, 0.0042, c, "#8a8f96", "hips", rot=(R90, 0, R90 * (i % 2)), metal=1, esc=(0.72, 1.12, 1), regla=r_fijo(h))
-    tor(0.02, 0.005, (x0, y0, 0.585), "#b9bcc0", "hips", rot=(R90, 0, 0), metal=1, regla=r_fijo(hs[3]))
+from vet import veterinario, BORRA   # el veterinario tiene su archivo: vet.py
 
 
 # ------------------------------------------------------------------ GRAFITERA · Rayadora, Brigadista, Muralista, Leyenda
@@ -324,4 +214,5 @@ def cantante(n):
         cape(A, z0=1.3, z1=0.34, w0=0.17, w1=0.46, flare=0.12); tor(0.085, 0.012, (0, 0.0, 1.335), BONE, "chest", mat="pintura"); lbind((0, 0.097, 1.33), "chest", 0.009)
 
 
+from medica import medica   # los 4 trajes de la Médica viven en medica.py (retoque v2)
 VOC = {"atleta": atleta, "ingeniero": ingeniero, "medica": medica, "veterinario": veterinario, "grafitera": grafitera, "cantante": cantante}
