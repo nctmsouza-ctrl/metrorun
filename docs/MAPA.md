@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 39 KB, 508 líneas
+## js/config.js — 40 KB, 522 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -111,9 +111,13 @@ _antejardín (pasto) y camino_
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:129` `groundArrow:197` `buildSurvivorSign:209` `PUESTOS_CTRL:227` `MARCAS_SOBREV:235` `KIOSCOS_CURADOS:246` `CARTELES_AV:249` `streetDress:251` `NEON:272` `ROUTES:273` `WARN:274` `SEM:536` `busCorridor:567` `STOPS:568`
 
-## js/mundo/escombros.js — 17 KB, 227 líneas
+## js/mundo/modelos-lector.js — 9 KB, 105 líneas
+_normal ↔ octaedro de 2 enteros (0..m)_
+`hasModel:5` `CVM:8` `cvmLector:24` `cvmTriangulos:36` `cvmAbre:55` `glbGeometry:80` `conLOD:91`
+
+## js/mundo/escombros.js — 14 KB, 193 líneas
 _0: mancha difusa de humedad / hollín_
-`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `hasModel:130` `glbGeometry:133` `placeModel:165` `flushModels:166` `modelPile:175` `rubblePile:180` `PAL:184` `sandbagRow:211` `spoilHeap:225`
+`_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `placeModel:131` `flushModels:132` `modelPile:141` `rubblePile:146` `PAL:150` `sandbagRow:177` `spoilHeap:191`
 
 ## js/mundo/maipu.js — 30 KB, 526 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
@@ -321,9 +325,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 517 líneas
+## js/juego/hud.js — 21 KB, 521 líneas
 _retrato pixelado_
-`ROL_RETRATO:24` `elegirVocacion:26` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:289` `wT:299` `wS:300` `hudArma:311` `hud:326` `togglePanel:390` `syncAudioUI:406` `lockPtr:487` `startGame:488`
+`ROL_RETRATO:24` `elegirVocacion:26` `MMG:37` `mmNear:38` `drawMM:60` `REFIMG:125` `MAPLBL:128` `bmScale:136` `bmX:137` `drawBigMap:138` `toggleBigMap:225` `enemyNear:289` `wT:299` `wS:300` `hudArma:314` `hud:330` `togglePanel:394` `syncAudioUI:410` `lockPtr:491` `startGame:492`
 
 ## js/juego/ciclo-aire.js — 13 KB, 231 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_

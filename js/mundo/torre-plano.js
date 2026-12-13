@@ -165,7 +165,7 @@ function torreArmarPiezas(){
     if(!hasModel("prop_"+id))continue;
     const g=glbGeometry("prop_"+id),M=new THREE.InstancedMesh(g,matPiel(g,false),por[id].length);
     por[id].forEach((q,i)=>M.setMatrixAt(i,m.makeRotationY(q[4]).setPosition(q[1],q[2],q[3])));
-    M.castShadow=id==="clima"||id==="estanque";M.receiveShadow=true;M.frustumCulled=false;M.name=id;G.add(M);
+    M.castShadow=id==="clima"||id==="estanque";M.receiveShadow=true;M.frustumCulled=false;M.name=id;G.add(conLOD(M));
   }
   G.add(torreLetreros());scene.add(G);
 }
