@@ -147,8 +147,16 @@ _índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo
 _Luz tenue de sodio y vapor escapando entre las losas partidas_
 `METRO_SUP:4` `buildSurface:5`
 
-## js/mundo/metro-refugio.js — 30 KB, 494 líneas
-_Placa metálica pintada a mano / esténcil diegético (sin neón flotante)_
+## js/mundo/metro-acabado.js — 8 KB, 127 líneas
+_metros que cubre una repetición de cada textura (sin esto, un muro de 40 m estiraba una sola)_
+`METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `placa:41` `capas:57` `junta:90` `unir:109`
+
+## js/mundo/metro-estaciones.js — 13 KB, 166 líneas
+_pieza de Blender: frente hacia +z con giro 0; (w, h, d) = lo que choca, ya girado_
+`METRO_ESTACIONES:5` `armar:6`
+
+## js/mundo/metro-refugio.js — 29 KB, 465 líneas
+_Piso de hormigón húmedo con parches y juntas de dilatación_
 `REFUGIO:4` `buildUnderground:5`
 
 ## js/mundo/maipu-plaza.js — 34 KB, 588 líneas
@@ -163,9 +171,9 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:27` `RAIN:114`
 
-## js/mundo/metro-base.js — 30 KB, 624 líneas
-_---- cableado aéreo con caída natural (catenaria) y guirnaldas de bombillas ----_
-`TEX_FILE:14` `tex:18` `material:129` `cable:176` `festoon:183` `clothesline:191` `floor:217` `mosaicWall:221` `signPanel:230` `lamp:234` `greenCross:239` `crateStack:247` `beacon:252` `jerseyBarrier:259` `tent:269` `pillow:294` `bunk:295` `locker:307` `table:313` `chair:318` `waterJugs:323` `baseBuild:329` `ticketDesk:340` `turnstile:349` `shelf:354` `mezzBuild:363` `railArch:415` `wagonHome:421` `platformBuild:473` `update:541` `build:564` `enterBase:565` `enterMezz:571` `enterPlatform:577` `exit:583` `setSurfaceZone:589` `dispose:590`
+## js/mundo/metro-base.js — 29 KB, 596 líneas
+_sombra de contacto: todo lo que se apoya en el piso de la base la deja sola_
+`TEX_FILE:14` `tex:18` `material:129` `cable:179` `festoon:186` `clothesline:194` `floor:220` `mosaicWall:224` `signPanel:233` `greenCross:237` `crateStack:245` `beacon:250` `jerseyBarrier:257` `pillow:267` `bunk:268` `locker:280` `table:286` `chair:291` `waterJugs:296` `baseBuild:302` `ticketDesk:311` `turnstile:320` `shelf:325` `mezzBuild:334` `railArch:386` `wagonHome:392` `platformBuild:444` `update:512` `build:535` `enterBase:537` `enterMezz:543` `enterPlatform:549` `exit:555` `setSurfaceZone:561` `dispose:562`
 
 ## js/juego/personajes-datos.js — 1 KB, 19 líneas
 

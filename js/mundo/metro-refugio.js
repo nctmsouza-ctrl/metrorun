@@ -16,33 +16,7 @@ const REFUGIO = (function () {
       if (addCollider) addCollider(x, y, z, w, h, d);
       return m;
     };
-    // Placa metálica pintada a mano / esténcil diegético (sin neón flotante)
-    const stencilPlate = (text, x, y, z, w, h, ry, fg, bg) => {
-      const cv = document.createElement("canvas");
-      cv.width = 512; cv.height = 144;
-      const g = cv.getContext("2d");
-      if (g) {
-        g.fillStyle = bg || "#202428";
-        g.fillRect(0, 0, cv.width, cv.height);
-        g.strokeStyle = "rgba(210,195,155,.32)";
-        g.lineWidth = 6;
-        g.strokeRect(8, 8, cv.width - 16, cv.height - 16);
-        g.fillStyle = fg || "#d8ccb0";
-        g.font = "bold 46px ui-monospace, Menlo, Consolas, monospace";
-        g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 40);
-      }
-      const t = new THREE.CanvasTexture(cv);
-      t.minFilter = THREE.LinearFilter;
-      const m = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h),
-        new THREE.MeshStandardMaterial({ map: t, roughness: 0.85, metalness: 0.2 })
-      );
-      m.position.set(x, y, z);
-      m.rotation.y = ry || 0;
-      group.add(m);
-      return m;
-    };
+    const stencilPlate = (text, x, y, z, w, h, ry, fg, bg) => METRO_ACABADO.placa(THREE, group, text, x, y, z, w, h, ry, fg, bg);
     const sandbagRow = (x0, z0, x1, z1, rows) => {
       const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 0.72));
       const yaw = Math.atan2(x1 - x0, z1 - z0);
@@ -380,9 +354,6 @@ const REFUGIO = (function () {
 
       // Banco de baterías automotrices y tablero eléctrico principal en el muro este
       colBox(X + 22.8, fy, Z - 6.2, 0.85, 0.95, 2.8, "wood", 0x4e3c2c);
-      for (let i = 0; i < 6; i++) {
-        box(X + 22.75, fy + 0.95, Z - 7.2 + i * 0.42, 0.44, 0.32, 0.3, "metal", 0x1e2226, { metal: 0.3 });
-      }
       box(X + 23.58, fy + 1.65, Z - 6.2, 0.22, 1.35, 1.45, "metal", 0x4a545c, { metal: 0.62 });
       cable([X + 22.8, fy + 2.6, Z - 6.2], [X + 12.0, fy + 3.2, Z - 6.2], 0.35, 0.03, 0x1b2024);
 

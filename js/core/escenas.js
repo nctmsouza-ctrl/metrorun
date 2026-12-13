@@ -317,8 +317,8 @@ window.createSceneManager = function createSceneManager({
 
   /* ==================== Escena 2: Refugio Metro PM-01 ==================== */
   const metroScene = new THREE.Scene();
-  metroScene.add(new THREE.HemisphereLight(0xd8c8ae, 0x1a1e24, 0.72));
-  metroScene.add(new THREE.AmbientLight(0x9e9280, 0.28));
+  metroScene.add(new THREE.HemisphereLight(0xd8c8ae, 0x1a1e24, 0.6));
+  metroScene.add(new THREE.AmbientLight(0x9e9280, 0.22));
 
   const metroGroup = new THREE.Group();
   metroScene.add(metroGroup);
