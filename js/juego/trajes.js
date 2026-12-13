@@ -64,7 +64,8 @@ function _trajeSobra(g,B){
 /* hombreras y mantos del traje que pesaban en el pecho: al subir el brazo, el brazo los atravesaba (coordenadas del juego: y arriba, x<0 lado L).
    Las piezas enteras a un lado (y no atrás, donde se abrochan las capas) pasan al hombro; las que cruzan el pecho se reparten con él hacia afuera.
    Las cadenas que cuelgan (capas, cintas…) y lo que va en la mochila no se tocan. Lo del cinto se queda en la cadera: pasado al muslo se despegaba al correr. */
-const TRAJE_REPARTE={torso:["chest","spine","neck"],hombro:[0.17,0.25,1.1,0.13]};
+const TRAJE_REPARTE={torso:["chest","spine","neck"],hombro:[0.17,0.25,1.1,0.13],
+  faldon:{tela:"abrigo",max:0.8,z:[0.06,-0.04],y:[0.84,0.66]}}; // el ruedo de un abrigo, por delante y a los lados, va casi entero con el muslo: si no, la pierna lo atravesaba al caminar
 function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértice i al hueso T
   let k0=-1;for(let k=0;k<4;k++){W[i*4+k]*=1-f;if(I[i*4+k]===T)k0=k;}
   if(k0<0){k0=0;for(let k=1;k<4;k++)if(W[i*4+k]<W[i*4+k0])k0=k;I[i*4+k0]=T;W[i*4+k0]=0;}
@@ -80,6 +81,9 @@ function _trajeReparte(g){
   for(const q of pz.values()){if(!q.rig)continue;const n=q.v.length,cx=q.cx/n,cy=q.cy/n,cz=q.cz/n,lado=cx<0?"L":"R";
     if(cy>hy&&q.x0>h0&&Math.abs(cz)<hz){const T=hu("sh"+lado);for(const i of q.v)if(torso.has(domina(i)))_trajePeso(I,W,i,T,1,tot);continue;}   // entera a un lado: va con el hombro
     for(const i of q.v){const x=P[i*3];if(P[i*3+1]>hy&&Math.abs(P[i*3+2])<hz+0.02){const f=ss(h0,h1,Math.abs(x));if(f>0)_trajePeso(I,W,i,hu(x<0?"shL":"shR"),f,tot);}}}
+  const F=C.faldon;   // abrigo abierto (grafitera): la mitad de adelante del ruedo sigue al muslo de su lado; la de atrás sigue con el viento
+  for(const i of new Set(g.index.array)){const x=P[i*3];if(Math.abs(x)<0.02||!H[domina(i)].startsWith(F.tela))continue;
+    const f=F.max*ss(F.z[0],F.z[1],P[i*3+2])*ss(F.y[0],F.y[1],P[i*3+1]);if(f>0)_trajePeso(I,W,i,hu(x<0?"thL":"thR"),f,tot);}
   g.attributes.skinIndex.needsUpdate=g.attributes.skinWeight.needsUpdate=true;return g;
 }
 // vértices del cuerpo que pesan en alguno de esos huesos: el traje quita los triángulos que los tienen en sus tres puntas

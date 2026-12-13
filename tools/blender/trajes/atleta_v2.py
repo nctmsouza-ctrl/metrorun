@@ -10,6 +10,9 @@ from formas import *
 from personaje_lib import parche
 from piezas import _lim
 LADOS = (1, -1)
+import cuerpo
+# brazos menos inflados que el ensanchado común (como el ingeniero): con 1,30 los hombros del Corredor se veían hinchados y quebrados
+cuerpo.PROPIO["atleta"] = {"t": cuerpo.TRONCO, "m": dict(cuerpo.MIEMBRO, sh=1.12, el=1.08, wr=1.05)}
 CB, OLIVA, GRIS = "#1c1d20", "#4a4d45", "#3a3d42"
 
 
