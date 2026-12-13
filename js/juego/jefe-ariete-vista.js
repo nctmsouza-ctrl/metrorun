@@ -4,7 +4,20 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const ARI_CLAVE="ingeniero@ariete",ARI_CAIDOS=[];
-const arieteTrae=()=>trajeCarga("ingeniero","ariete").then(arieteHuesos).catch(()=>{}); // se pide antes de que llegue, para que entre entero
+const arieteTrae=()=>trajeCarga("ingeniero","ariete").then(arieteHuesos).then(ariCalienta).catch(()=>{}); // se pide antes de que llegue, para que entre entero
+// deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
+// Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
+let ariListo=null;
+function ariCalienta(){
+  if(ariListo||SIN_DIBUJO)return;
+  const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
+  for(const m of zMateriales()){const q=new THREE.InstancedMesh(c,m,1);q.receiveShadow=true;pone(q);}
+  for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
+  pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
+  scene.add(g);
+  const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt);
+}
+const ariGasMat=()=>new THREE.SpriteMaterial({map:glowTex,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
 // piezas que pasan a tener hueso propio: los tanques (se sueltan al romperse), el tope y los vástagos del pistón, la cadena del pecho y la manguera del brazo.
 // Se reconocen por dónde están en el modelo: c = {lo,hi}, la caja de cada pieza suelta
 const ARI_CAD=[[-0.36,1.22,-0.14],[-0.2,1.03,-0.27],[0.1,0.9,-0.27],[0.32,0.82,-0.2]],ARI_XD=0.354;
@@ -154,7 +167,7 @@ function arieteAnima(e,dt){
 function ariNube(e,dt,t){
   const m=e.zm,R=e.hp>0?arieteNube(e):0;m.rn=(m.rn||0)+(R-(m.rn||0))*Math.min(1,dt*1.2);
   if(m.rn<0.3){if(m.nube)m.nube.visible=false;return;}
-  if(!m.nube){m.nube=new THREE.Group();m.gasM=new THREE.SpriteMaterial({map:glowTex,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
+  if(!m.nube){m.nube=new THREE.Group();m.gasM=ariGasMat();
     for(let i=0;i<16;i++)m.nube.add(new THREE.Sprite(m.gasM));scene.add(m.nube);}
   m.nube.visible=true;m.nube.position.set(e.x,e.air||0,e.z);
   m.nube.children.forEach((s,i)=>{const b=i*2.4+t*(i%2?0.35:-0.28),r=m.rn*(i%4===0?0.35:0.82);s.position.set(Math.cos(b)*r,0.9+(i%3)*0.75+Math.sin(t+i)*0.25,Math.sin(b)*r);s.scale.setScalar(m.rn*(0.62+0.12*Math.sin(t*0.8+i)));});

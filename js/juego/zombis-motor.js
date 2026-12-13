@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/zombis-motor.js — malla orgánica de los zombis, animación y cadáveres.
    Script clásico: continuación de js/juego/zombis.js. */
 "use strict";
-const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS, Z_ABOM } = (function () {
+const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, zMateriales, Z_TIPOS, Z_ABOM } = (function () {
   const { VS, JOINTS, DESIGN } = _Z;
   /* ---------- primitivas: superelipsoides (centro, radios, exponentes, giro) ---------- */
   const sp = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
@@ -326,7 +326,7 @@ const { zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zP
   }
   function zClearCorpses() { CORPSES.length = 0; }
   return {
-    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && v !== "ariete" && !ABOM[v]),
+    zModel, zInfo, zAnimate, zAttack, zCorpse, updCorpses, zClearCorpses, zPrewarm, zDibujar, zMateriales: () => [voxMat, EMAT], Z_TIPOS: Object.keys(ZI).filter(v => v !== "boss" && v !== "ariete" && !ABOM[v]),
     Z_ABOM: Object.keys(ABOM)
   };
 })();
