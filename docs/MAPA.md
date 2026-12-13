@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 45 KB, 584 líneas
+## js/config.js — 46 KB, 594 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -205,9 +205,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:57`
 
-## js/juego/personajes-agarre.js — 29 KB, 346 líneas
+## js/juego/personajes-agarre.js — 30 KB, 347 líneas
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:241` `agarreFP:254` `agarreMide:292` `dedosPrepara:316` `_dedos:340`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:242` `agarreFP:255` `agarreMide:293` `dedosPrepara:317` `_dedos:341`
 
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
@@ -225,13 +225,13 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22`
 
-## js/juego/personajes-anim.js — 37 KB, 617 líneas
+## js/juego/personajes-anim.js — 37 KB, 622 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:402` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `pieReposo:573` `footIK:596`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:402` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `pieReposo:573` `footIK:598`
 
-## js/juego/personajes-sigilo.js — 3 KB, 35 líneas
-_Una pierna. f: fase desde que pisa. En el apoyo la punta queda quieta en el suelo; en el aire avanza baja y se_
-`SIG_:5` `piernaSigilo:8` `poseSigilo:18`
+## js/juego/personajes-sigilo.js — 4 KB, 45 líneas
+_fase por segundo. K.sigK elige la medida de cada paso_
+`SIG_:6` `piernaSigilo:12` `poseSigilo:23`
 
 ## js/juego/zombis.js — 23 KB, 350 líneas
 _ojos hundidos que brillan, boca, sangre seca y camisa rasgada_
@@ -259,8 +259,8 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
 `PROBADOR:7` `saveProg:20` `progNuevo:22` `progVolver:23` `partidaNueva:25` `CJ_:33` `crearJugador:64` `addPlayer:69` `removePlayer:75` `distJugadores:78` `overlaps:79` `toward:80` `respawnAt:85` `respawn:103`
 
-## js/core/entrada.js — 6 KB, 97 líneas
-`GAMEKEYS:6` `doUse:58` `readInput:61`
+## js/core/entrada.js — 6 KB, 102 líneas
+`GAMEKEYS:6` `doUse:59` `readInput:62`
 
 ## js/juego/avisos.js — 2 KB, 56 líneas
 _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
@@ -322,9 +322,9 @@ _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mi
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:14` `huecoEmpezar:22` `torreMover:29` `huecoPaso:61`
 
-## js/core/fisica.js — 13 KB, 322 líneas
+## js/core/fisica.js — 14 KB, 326 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:225`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:229`
 
 ## js/core/red-comun.js — 8 KB, 106 líneas
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
@@ -342,9 +342,9 @@ _m: el gestor de escenas. Los choques y los lugares salen de la misma construcci
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:97` `redVer:108` `ZR_PASO:128` `redGolpe:130` `redRuido:138` `redTiro:140` `redAdjuntar:142` `redVida:154` `redEnemigosEstado:164` `redQuitar:212` `redAtaque:214` `updZombisRed:229`
 
-## js/core/camara.js — 28 KB, 429 líneas
+## js/core/camara.js — 28 KB, 430 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:73` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:268` `mkSmoke:269` `STM:279` `mkSteam:280` `SPL:290` `mkSplash:291` `MST:305` `mkMist:306` `updFX:320` `updAmbient:365`
+`dogPose:5` `animarCuerpo:36` `animate:74` `updFpArma:124` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:169` `carreraCamara:170` `updCamera:184` `updUse:249` `SMK:269` `mkSmoke:270` `STM:280` `mkSteam:281` `SPL:291` `mkSplash:292` `MST:306` `mkMist:307` `updFX:321` `updAmbient:366`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -390,7 +390,7 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
-## js/core/red.js — 8 KB, 162 líneas
+## js/core/red.js — 9 KB, 162 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
 `RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:25` `redComenzar:53` `redInfo:75` `redCuadro:84` `redEstado:119` `redPuertas:145` `redUsarTecla:152`
 

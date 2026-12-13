@@ -31,8 +31,8 @@ const AGARRE=(()=>{
   /* cómo se lleva cada tipo de arma. p: dónde va la empuñadura respecto del pecho (x derecha, y arriba, z atrás) · r: giro del arma [alza, hacia la izquierda, ladeo]
      rep: reposo · cor: corriendo fuerte · rec: recargando · ap: apuntando (piv: punto fijo, off: de ahí a la empuñadura a lo largo del arma; "culata": la culata al hombro) */
   const PORTE={
-    largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},rec:{p:[0.09,-0.12,-0.25],r:[0.28,0.5,-0.4]},ap:"culata"},
-    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
+    largo:{rep:{p:[0.06,-0.16,-0.24],r:[-0.25,0.95,0]},cor:{p:[0.05,-0.09,-0.2],r:[0.55,0.95,0]},sig:{p:[0.07,-0.08,-0.25],r:[0.45,0.5,0]},rec:{p:[0.09,-0.12,-0.25],r:[0.28,0.5,-0.4]},ap:"culata"},
+    corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
     golpe:{rep:{p:[0,-0.14,-0.215],r:[0.9,0.6,0]}},
@@ -213,6 +213,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   // porte: reposo -> corriendo -> recargando -> apuntando
   const P0=P.rep||P.rec||null;
   if(P0)_porte(P0,W.q,W.G);
+  if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
   if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
   if((w>0.001&&P.ap)||!P0){ // un porte sin postura de apuntar (tubo) no la mezcla, aunque quede resto de apuntado del arma anterior

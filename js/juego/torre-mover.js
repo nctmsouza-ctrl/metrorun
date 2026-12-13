@@ -15,7 +15,7 @@ function trepaEmpezar(s,d){
   const C=CONFIG.avanzadas.torre,q=C.trepa,y=d>0?0:C.techo;
   if(torreOcupado(s)||Math.hypot(s.x-q.x,s.z-(d>0?q.z:q.zTecho))>3.4||Math.abs(s.y-y)>2.5)return false;
   Object.assign(s,{trF:d>0?1:4,trU:0,trH:d>0?0.17:C.techo+1.5,trX:s.x,trY:s.y,trZ:s.z,trG:s.face,trA:0,trepa:0});
-  s.sliding=s.sigilo=false;s.dashT=s.slideT=s.flipT=0;sfx("clava");
+  s.sliding=s.sigilo=s.camina=false;s.dashT=s.slideT=s.flipT=0;sfx("clava");
   return true;
 }
 // carga: lleva una batería en las manos, y se demora más

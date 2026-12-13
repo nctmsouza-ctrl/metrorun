@@ -23,23 +23,23 @@ function vocInfo(id){
 }
 /* ---- comandos: lo que el jugador aprieta en un paso de 1/60 s ----
    [número, ix, iz, botones, giro de cámara, usar]   usar: 0 nada · n botón E del punto USE[n-1] · -n botón Q del mismo · PU_BASE o más: puerta (puertas.js) */
-const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128,sigilo:256};
+const RED_BOT={salto:1,saltoSost:2,desliza:4,deslizaSost:8,sprint:16,fp:32,reinicio:64,apunta:128,sigilo:256,camina:512};
 const _rinp={};
 // valores que deciden el movimiento: el servidor se los manda a su dueño y el navegador los compara con lo que predijo
 const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
 "flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT",
 "trF","trU","trH","trX","trY","trZ","trG","trA","huT","huD","huK", // trepar la Torre: torre-mover.js
 "peso","regen","viT"]; // red-ciclo.js
-const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm"]; // pm: está en el refugio PM-01
+const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina"]; // pm: está en el refugio PM-01
 // lo que necesita el cuerpo de otro jugador para verse y animarse
 const RED_VER=["x","y","z","vx","vy","vz","face","sq","flipT","flipDur","flipAxis","flipDir","lead","jt","jside","skidT","cutA","plantT","plantDir","dashT","aimT","trF","trA"];
-const RED_VER_B=["onGround","sliding","wallTouch","sprinting","sigilo","inmovil","pm"];
+const RED_VER_B=["onGround","sliding","wallTouch","sprinting","sigilo","inmovil","pm","camina"];
 const red5=v=>Math.round((v||0)*1e5)/1e5;
 function redLeer(s,num,log){let b=0;log.forEach((k,i)=>{if(s[k])b|=1<<i;});const a=num.map(k=>red5(s[k]));a.push(b);return a;}
 function redPoner(s,num,log,a){num.forEach((k,i)=>{s[k]=a[i];});const b=a[num.length];log.forEach((k,i)=>{s[k]=!!(b&1<<i);});s.trepa=s.trF>0?s.trA:null;}
 function redComandoValido(c){
   return Array.isArray(c)&&c.length===6&&c.every(Number.isFinite)&&Number.isInteger(c[0])&&Math.abs(c[1])<=1&&Math.abs(c[2])<=1&&
-    Number.isInteger(c[3])&&c[3]>=0&&c[3]<512&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||c[5]===TREPA_SUBE||c[5]===TREPA_BAJA||c[5]===VINCULO||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
+    Number.isInteger(c[3])&&c[3]>=0&&c[3]<1024&&Math.abs(c[4])<1e6&&Number.isInteger(c[5])&&(Math.abs(c[5])<=USE.length||c[5]===TREPA_SUBE||c[5]===TREPA_BAJA||c[5]===VINCULO||c[5]>=PM_USO&&c[5]<PM_USO+PMR.pasos.length||puertaComandoValido(c[5]));
 }
 // a dónde lleva un punto de uso (ascensor, puerta): null si no mueve a nadie (por ejemplo, si solo da un aviso).
 // Sin corriente en la Torre, ["hueco", piso]: se trepa (torre-mover.js).
@@ -70,7 +70,7 @@ function redPasoYa(j,c,dt){
   _rinp.ix=c[1];_rinp.iz=c[2];
   _rinp.jumpPressed=!!(b&RED_BOT.salto);_rinp.jumpHeld=!!(b&RED_BOT.saltoSost);
   _rinp.slidePressed=!!(b&RED_BOT.desliza);_rinp.slideHeld=!!(b&RED_BOT.deslizaSost);
-  _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.sigilo=!!(b&RED_BOT.sigilo);_rinp.reset=!!(b&RED_BOT.reinicio)&&!s.inmovil;
+  _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.sigilo=!!(b&RED_BOT.sigilo);_rinp.camina=!!(b&RED_BOT.camina);_rinp.reset=!!(b&RED_BOT.reinicio)&&!s.inmovil;
   if(s.viT>0)s.viT=Math.max(0,s.viT-dt);
   if(b&RED_BOT.apunta)s.aimT=0.15;else if(s.aimT>0)s.aimT=Math.max(0,s.aimT-dt); // disparando o apuntando, el cuerpo mira hacia la cámara
   if(torreMover(s,dt,_rinp,j.vocacion||prog.voc))return;

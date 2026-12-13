@@ -9,7 +9,7 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 ## Estado
 - Carrera, camino A (por jugar, rama `claude/carrera`, hecho con Claude): sprint propio, pies que no patinan, brazo izquierdo que bracea, cámara y sonido al compás de los pies, arranque con impulso. Perillas en `CONFIG.carrera`. Prueba: `node tests/regresion.js carrera`.
   Sigue el camino B: capturas reales mezcladas por velocidad, con arranques, frenadas y giros.
-- Sigilo y sprint más derecho (por jugar, rama `claude/sigilo`, hecho con Claude): Z mantenida agacha (mando: B a paso lento). Perillas en `CONFIG.sigilo`. Los enemigos ven menos por sobre los muros bajos; las pisadas no las oyen nunca, agachado o no.
+- Sigilo, segunda versión (por jugar, hecho con Claude): Z por toques: caminar (2,5 m/s) → agachado completo (1,8 m/s, pasa bajo 1,2 m) → normal; sprint, salto y deslizar lo cancelan (mando: B quieto o a paso lento). Perillas en `CONFIG.sigilo`. `RED_VERSION` 9. Las pisadas no las oyen nunca los enemigos. Prueba: `node tests/regresion.js carrera postura`.
 - Trepar la fachada (por jugar, rama `claude/project-thread-elyi2w`): de cara a la pared y con animación; W sube, S baja, salto suelta.
 - Menú fluido (aprobado, en `main`): el mundo del juego descansa detrás del menú una vez cargado (`vistaPrevia.mundoDescansa`).
   Al elegir se dibuja solo la elegida (el perro, solo con el veterinario), a lo más 1920×1080 puntos (`CONFIG.mundo.resolucionMenu`). De pie los pies quedan plantados (`pieReposo`), también en partida.

@@ -95,7 +95,7 @@ function redCuadro(dt,inp){
     let b=FP?B.fp:0,ix=0,iz=0;
     if(jugando){ // en pausa, mapa o mochila la partida sigue: se mandan las teclas sueltas
       ix=clamp(Math.round(inp.ix*1000)/1000,-1,1);iz=clamp(Math.round(inp.iz*1000)/1000,-1,1);
-      b|=(pendSalto?B.salto:0)|(inp.jumpHeld?B.saltoSost:0)|(pendDesliza?B.desliza:0)|(inp.slideHeld?B.deslizaSost:0)|(inp.sprintHeld?B.sprint:0)|(inp.sigilo?B.sigilo:0);
+      b|=(pendSalto?B.salto:0)|(inp.jumpHeld?B.saltoSost:0)|(pendDesliza?B.desliza:0)|(inp.slideHeld?B.deslizaSost:0)|(inp.sprintHeld?B.sprint:0)|(inp.sigilo?B.sigilo:0)|(inp.camina?B.camina:0);
     }
     if(red.reinicio)b|=B.reinicio;
     if(ZR.mira>0){b|=B.apunta;ZR.mira-=FIX;}

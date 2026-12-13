@@ -377,8 +377,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     K.baja=(K.baja||0)+(clamp(q,-0.4,0)-(K.baja||0))*(1-Math.exp(-25*dt));
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
-  if(sg>0&&!air)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
-  K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):30)*dt));hips.position.y=K.hipY;
+  if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
+  K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
     if(!enRed)s.flipT-=dt; // en red lo descuenta redPaso
@@ -560,7 +560,7 @@ function manoIzqIK(K,peso){
 /* Las dos manos en el arma (modelos con manos en postura de agarre): poseArmaIK, en js/juego/personajes-agarre.js */
 
 /* ===== Agarre al suelo: IK de piernas con pie de apoyo anclado en el mundo ===== */
-const _fv=new THREE.Vector3(),_fT=new THREE.Vector3();
+const _fv=new THREE.Vector3(),_fT=new THREE.Vector3(),_fM=new THREE.Vector3();
 // ángulos de muslo (X, Z) y rodilla para que el tobillo llegue a (dx,dy,dz) desde la cadera; dist ya viene dentro del alcance
 function piernaIK(dx,dy,dz,dist,x0){const L1=16*V,L2=15*V;
   const kn=Math.acos(clamp((dist*dist-L1*L1-L2*L2)/(2*L1*L2),-1,1)),cy=-(L1+L2*Math.cos(kn)),cz=L2*Math.sin(kn);
@@ -575,11 +575,12 @@ function pieReposo(dt,hv,s,K,FP){
   K.rep=clamp((K.rep||0)+(ok?dt/0.25:-dt/0.1),0,1);
   for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0);
   if(!K.rep)return;
-  const u=K.rep*K.rep*(3-2*K.rep),A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12);
+  const u=K.rep*K.rep*(3-2*K.rep),A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12),ag=K.agaW||0,talon=-0.85*ag,cp=Math.cos(talon),sp=Math.sin(talon);
   hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
   let y=hips.position.y;
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
-    _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,(suelta?-0.07:0.03)+(suelta?-0.13:0.11)*(K.sigW||0)); // agachado, un pie bien adelante del otro
+    _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,lerp(suelta?-0.07:0.03,suelta?-0.24:0.1,ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
+    if(!suelta&&ag){_rP[i].y+=V*(cp-1-5*sp);_rP[i].z-=V*(5-5*cp-sp);}
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
@@ -588,7 +589,8 @@ function pieReposo(dt,hv,s,K,FP){
     _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
     const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
     l.th.rotation.set(lerp(l.th.rotation.x,X,u),0,lerp(l.th.rotation.z,Z,u));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,u);
-    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(0,-g*(suelta?0.26:0.12),0))); // planta en el suelo, punta algo afuera
+    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(suelta?0:talon,-g*(suelta?0.26:0.12),0))); // planta en el suelo, punta algo afuera
+    if(!suelta&&ag)l.to.rotation.x=lerp(l.to.rotation.x,-talon,u);
     l.an.quaternion.slerp(_rQ2,u);});
 }
 // Corriendo, el apoyo lo dice la fase del paso (K.paso) y lo que queda quieto es la punta del pie; caminando, lo dice la altura del tobillo.
@@ -599,7 +601,7 @@ function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K
   const Lm=31*V*0.9985,corre=sig||R&&R.on&&R.g>0.5;
   for(const [k,leg] of [["L",legL],["R",legR]]){const F=FL[k],o=F.o||(F.o=new THREE.Vector3());
     leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);
-    const contact=corre?R["f"+k]<R.dur:_fT.y-player.position.y<4*V+0.07;
+    const contact=corre?R["f"+k]<R.dur&&!(sig&&R["f"+k]<R.talon*R.dur):_fT.y-player.position.y<4*V+0.07;
     if(contact){
       if(!F.lock)F.lock=_fv.clone().add(o);
       F.w=Math.min(1,F.w+dt/0.03);
@@ -608,9 +610,12 @@ function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K
     }else{F.lock=null;F.w=0;}
     if(!F.lock)o.multiplyScalar(Math.exp(-28*dt));
     if(o.lengthSq()<1e-8)continue;
-    _fT.add(o);hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z,dist=Math.hypot(dx,dy,dz);
-    const dc=clamp(dist,0.12,Lm);
-    if(dist>0.0001){const r=dc/dist;dx*=r;dy*=r;dz*=r;dist=dc;}
-    const {X,Z,kn}=piernaIK(dx,dy,dz,dist,leg.th.rotation.x);
-    const pitch0=leg.th.rotation.x+leg.kn.rotation.x+leg.an.rotation.x;
-    leg.th.rotation.set(X,0,Z);leg.kn.rotation.x=-kn;leg.an.rotation.x=pitch0-(X-kn);}}
+    _fM.copy(_fv).add(o);_fT.add(o);
+    for(let n=0;n<(sig?3:1);n++){ // agachado, abrir la pierna también gira el pie: se corrige lo que eso corre la punta
+      if(n){leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);_fT.add(_fM).sub(_fv);}
+      hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z,dist=Math.hypot(dx,dy,dz);
+      const dc=clamp(dist,0.12,Lm);
+      if(dist>0.0001){const r=dc/dist;dx*=r;dy*=r;dz*=r;dist=dc;}
+      const {X,Z,kn}=piernaIK(dx,dy,dz,dist,leg.th.rotation.x);
+      const pitch0=leg.th.rotation.x+leg.kn.rotation.x+leg.an.rotation.x;
+      leg.th.rotation.set(X,0,Z);leg.kn.rotation.x=-kn;leg.an.rotation.x=pitch0-(X-kn);}}}
