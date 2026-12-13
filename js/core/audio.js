@@ -161,6 +161,10 @@ function sfx(kind,opts){
       }
       break;
     }
+    case"radio": // se abre el canal: clic y un soplo corto de estática
+      _noiseBurst(0.02,3200,"highpass",0.7,0.03);
+      _noiseBurst(0.22,1900*j,"bandpass",1.4,0.014,1300);
+      break;
     case"land":{
       const k=Math.min(1.2,Math.max(0.3,(o.imp||6)/11));
       tone(125*j,36,0.14,"sine",0.075*k);

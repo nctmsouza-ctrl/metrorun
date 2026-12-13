@@ -57,7 +57,7 @@ const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
 function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
 function avzBitacora(){
   const p=avzPisosFaltan();AVZ.a.leida=true;
-  radio("BITÁCORA · BATERÍAS EN "+p.map(k=>"PISO "+k).join(" Y "),"Los residentes se fueron en helicóptero y nos dejaron abajo. Las baterías: "+AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>{const e=AVZ.a.escondites[q.id];return "la del piso "+e.piso+" "+e.pista;}).join("; ")+".","#ffe2a0");avanzadasGuardar();
+  radio("BITÁCORA · BATERÍAS EN "+p.map(k=>"PISO "+k).join(" Y "),"Los residentes se fueron en helicóptero y nos dejaron abajo. Las baterías: "+AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>{const e=AVZ.a.escondites[q.id];return "la del piso "+e.piso+" "+e.pista;}).join("; ")+".","#ffe2a0","BITÁCORA");avanzadasGuardar();
 }
 function avzBotiquin(){
   const b=enMano(),L=b?darBotin(b,AVZ.C.botiquin.da):[];
@@ -275,9 +275,9 @@ function avzContar(L){
     else if(e.t==="jefe")radio("ALGO ENORME VIENE POR EL SUR","Volvió la luz. Y algo enorme viene por el sur. No le disparen al escudo.","#ff5060");
     else if(e.t==="retira")toast("SE FUE · LA PALANCA LO LLAMA DE NUEVO","#e8dcc0",true);
     else if(e.t==="vencido"){
-      const q=AVZ.a.autores,n=k=>(q[k]&&vocInfo(q[k])?.nombre||"—").toUpperCase();
-      radio("TORRE MAIPÚ GANADA · ARRIBA: "+n("arriba")+" · ADENTRO: "+n("adentro")+" · AFUERA: "+n("afuera"),"Cayó. La Torre es de ustedes. Arriba hay una caja.","#83ffd7");
-      toastT=6;addXP(C.xp);guarda=true;
+      const q=AVZ.a.autores,n=k=>q[k]&&vocInfo(q[k])?.nombre||"—";
+      radio("TORRE MAIPÚ GANADA","Cayó. La Torre es de ustedes. Arriba hay una caja. La ganaron, arriba: "+n("arriba")+"; adentro: "+n("adentro")+"; afuera: "+n("afuera")+".","#83ffd7");
+      addXP(C.xp);guarda=true;
     }
   }
   if(guarda)avanzadasGuardar();

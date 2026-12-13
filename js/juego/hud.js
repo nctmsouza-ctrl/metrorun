@@ -387,6 +387,7 @@ function hud(dt){const s=st;
       bbEl.hidden=true;
     }
   }
+  updRadio(dt);
   if(toastT>0){toastT-=dt;if(toastT<0.5)toastEl.style.opacity=Math.max(0,toastT*2);}
   mmT-=dt;if(mmT<=0){mmT=0.07;drawMM();}
   if(BM.on){bmT-=dt;if(BM.dirty||bmT<=0){BM.dirty=false;bmT=0.25;drawBigMap();}}}

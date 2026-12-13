@@ -152,7 +152,6 @@ const CONFIG = {
     promedio: 20,             // s: qué tan lento cambia el gasto medio con que se calcula la vuelta
     ambar: 1.5,               // barra ámbar si aire < costo de volver × 1,5
     avisos: [0.5, 0.25, 0.1], // la radio avisa en estas fracciones del aire con que saliste
-    radioVoz: true,           // la radio habla con la voz del navegador (false = solo texto)
     // aún sin usar:
     tiempoCambioMedico: 1,    // s para que el médico cambie el de otro
     tormenta: { exterior: 2.5, interior: 0.8, aviso: 60 },
@@ -509,6 +508,13 @@ const CONFIG = {
   linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
+  radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
+    letras: 45,            // letras por segundo al escribirse
+    lectura: 22,           // letras por segundo que se dan para leer, ya escrito
+    minimo: 3.5,           // s que queda a la vista como mínimo
+    maximo: 11,            // s como máximo (bitácoras largas)
+    cola: 4                // cuántos avisos esperan su turno
+  },
   pantalla: {
     barrasEnemigos: false,  // barra de vida sobre cada enemigo herido
     nombresEnemigos: false, // "Nv 3" o "★ NOMBRE" flotando sobre los enemigos

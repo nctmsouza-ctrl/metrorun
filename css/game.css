@@ -72,6 +72,11 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #toast{position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;padding:.1em 1.4em;border:.75em solid transparent;border-image:url(../img/hud/avisoCian.png) 24 34 fill / .75em 1.1em stretch;background:rgba(6,14,24,.72);background-clip:padding-box;font-size:1.15em;letter-spacing:.14em;color:var(--cy);text-shadow:0 0 10px currentColor,0 0 3px #000;opacity:0;pointer-events:none;white-space:nowrap}
 #toast.rojo{border-image-source:url(../img/hud/avisoRojo.png);background-color:rgba(26,6,8,.74)}
 #toast:empty{display:none}
+/* radio: un aviso a la vez, sobre el retrato */
+#radio{position:absolute;left:1.2em;bottom:12em;z-index:4;width:25em;padding:.5em .8em;background:rgba(10,13,16,.72);border-left:.2em solid var(--rc);color:#e8e4da;pointer-events:none}
+#radio b{display:block;font-size:.8em;letter-spacing:.16em;color:var(--rc)}
+#radio p{margin:.15em 0 0;font-size:1.05em;line-height:1.4}
+#radioFalta{visibility:hidden}
 #flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,30,60,.55));opacity:0;pointer-events:none}
 #sceneFade{position:absolute;inset:0;z-index:50;background:#040810;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
@@ -82,7 +87,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #start button:hover,#invita button:hover,#redCaida button:hover{background:#343a3f}
 #start button:focus-visible,#start input:focus-visible,#invita :focus-visible,#redCaida :focus-visible{outline:2px solid #f0d28a;outline-offset:2px}
 #start [hidden]{display:none!important}
-#stage:has(>#start:not([style*=none]))>:is(#cross,#spdbox,#mm,#mmf,#btn,#uf,#skills,#xp,#help,#keys,#backpackOpen,#toast){visibility:hidden}
+#stage:has(>#start:not([style*=none]))>:is(#cross,#spdbox,#mm,#mmf,#btn,#uf,#skills,#xp,#help,#keys,#backpackOpen,#toast,#radio){visibility:hidden}
 #menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
 #menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
 #menuInicio p{margin:.2em 0;font-size:1.3em;color:#c9c3b4}

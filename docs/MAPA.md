@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 47 KB, 601 líneas
+## js/config.js — 48 KB, 607 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -251,9 +251,9 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 23 KB, 374 líneas
+## js/core/audio.js — 23 KB, 378 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:255` `SFX_COMUN:310` `sfxArma:312` `updAudio:336`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:259` `SFX_COMUN:314` `sfxArma:316` `updAudio:340`
 
 ## js/juego/estado.js — 6 KB, 105 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habilidades; hoy solo existe "vet" (Ví_
@@ -265,6 +265,10 @@ _voc: vocación elegida en el menú (js/juego/menu.js) · prof: la que abre habi
 ## js/juego/avisos.js — 2 KB, 56 líneas
 _imprescindible: se muestra aunque CONFIG.pantalla.todosLosAvisos esté apagado_
 `toast:7` `popup:25` `updPopups:45`
+
+## js/juego/radio.js — 2 KB, 35 líneas
+_frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
+`RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
 ## js/juego/combate.js — 34 KB, 770 líneas
 _proyectiles enemigos (los propios están en armas.js)_
@@ -310,7 +314,7 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:106` `avzGuiar:122` `avanzadaPaso:134` `avzLlama:170` `avzJefe:171` `avanzadaCalmar:177` `avanzadaEncender:186` `avanzadaSegura:193`
 
-## js/juego/jefe-ariete.js — 19 KB, 341 líneas
+## js/juego/jefe-ariete.js — 20 KB, 341 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
 `ARI:8` `ARI_ACC:9` `arieteModelo:16` `arietePrepara:22` `arieteLlega:26` `arietePoner:40` `arieteApunta:45` `arieteParte:58` `ARI_SON:70` `arieteGolpe:72` `ariTopa:156` `ariPaso:164` `ariBarre:171` `ariEncara:177` `ariCamina:182` `arieteNube:201` `arieteAire:203` `ariElige:205` `ariEmpieza:218` `ariLanza:229` `ariLlama:237` `ariArrolla:246` `arietePiensa:255` `arieteVer:324` `arieteRecibe:334`
 
@@ -342,13 +346,13 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 524 líneas
+## js/juego/hud.js — 21 KB, 525 líneas
 _retrato pixelado_
-`ROL_RETRATO:24` `elegirVocacion:26` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:126` `MAPLBL:129` `bmScale:137` `bmX:138` `drawBigMap:139` `toggleBigMap:226` `enemyNear:290` `wT:300` `wS:301` `hudArma:315` `hud:331` `togglePanel:395` `syncAudioUI:411` `lockPtr:493` `startGame:494`
+`ROL_RETRATO:24` `elegirVocacion:26` `MMG:38` `mmNear:39` `drawMM:61` `REFIMG:126` `MAPLBL:129` `bmScale:137` `bmX:138` `drawBigMap:139` `toggleBigMap:226` `enemyNear:290` `wT:300` `wS:301` `hudArma:315` `hud:331` `togglePanel:396` `syncAudioUI:412` `lockPtr:494` `startGame:495`
 
-## js/juego/ciclo-aire.js — 13 KB, 232 líneas
+## js/juego/ciclo-aire.js — 13 KB, 223 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `radio:38` `RADIO_NIVEL:47` `radioAire:49` `cicloSalir:62` `cicloLlegar:69` `caerEnCombate:80` `segundoAliento:89` `soltarBolsa:99` `recogerBolsa:112` `reaparecer:126` `columnaLuz:136` `BALIZA:144` `updBaliza:147` `BOLSA:152` `ponerBolsa:161` `hudAire:177` `updCiclo:200`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:34` `mochilaCantidad:35` `RADIO_NIVEL:38` `radioAire:40` `cicloSalir:53` `cicloLlegar:60` `caerEnCombate:71` `segundoAliento:80` `soltarBolsa:90` `recogerBolsa:103` `reaparecer:117` `columnaLuz:127` `BALIZA:135` `updBaliza:138` `BOLSA:143` `ponerBolsa:152` `hudAire:168` `updCiclo:191`
 
 ## js/juego/ciclo-base.js — 5 KB, 97 líneas
 _pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
