@@ -90,11 +90,11 @@ async function abrir(b, url, boton, vocacion) {
     await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(700);
     const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', lejosZ && humos >= 1 && humos <= 5, { lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
 
-    // los zombis pegan: baja la vida en el servidor y en la pantalla; al morir vuelve al inicio
+    // los zombis pegan: baja la vida en el servidor y en la pantalla; al llegar a 0 queda caído, y lo dejan
     ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;
-    for (let i = 0; i < 300 && !ja.caidas; i++) { menor = Math.min(menor, await A.evaluate(() => st.hp)); await wait(100); }
-    await wait(700); const fin = await A.evaluate(() => ({ hp: st.hp, d: Math.round(Math.hypot(st.x - CJ_.inicio.x, st.z - CJ_.inicio.z)) }));
-    prueba('danan', menor < hp0 && ja.caidas >= 1 && fin.d < 5 && fin.hp > hp0 * 0.5, { vidaAntes: hp0, vidaMinimaVista: menor, caidas: ja.caidas, final: fin });
+    for (let i = 0; i < 300 && !ja.caida; i++) { menor = Math.min(menor, await A.evaluate(() => st.hp)); await wait(100); }
+    await wait(700); const fin = await A.evaluate(() => ({ hp: st.hp, suelo: st.inmovil, arrastra: st.arrastra }));
+    prueba('danan', menor < hp0 && !!ja.caida && fin.suelo && fin.arrastra && fin.hp === 0, { vidaAntes: hp0, vidaMinimaVista: menor, caida: ja.caida && ja.caida.k, final: fin });
 
     // trampas: un golpe enorme se recorta, uno a un enemigo que está a 600 m no vale, y la basura no bota al servidor
     poner(jb, -684, 22); await wait(800);

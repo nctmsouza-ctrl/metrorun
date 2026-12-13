@@ -343,6 +343,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.coatZ=-s.bank*0.5+turnLag*0.7+0.07*spW*Math.sin(s.phase-0.65)+0.03*Math.sin(t*2.4);
    TJ.antX=-(0.18*spW+0.16*spW*Math.sin(ph2-1.15))+vyLag*1.1-accLag*0.9+0.04*Math.sin(t*3.1);
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
+  poseCaido(s,hv,dt,K);
   const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
   const ks=1-Math.exp(-10*dt);
   // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
@@ -378,6 +379,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
+  if(K.reW>0)target=lerp(target,20.1*V,K.reW);
   K.hipY+=(target-K.hipY)*(1-Math.exp(-(R.on?lerp(30,120,K.seco):lerp(30,90,sg))*dt));hips.position.y=K.hipY;
   const piv=(s.onGround&&s.flipT>0)?0.55:1.0;flipG.position.y=piv;rig.position.y=-piv;
   if(s.flipT>0){
@@ -477,7 +479,7 @@ const _qA=new THREE.Quaternion(),_qB=new THREE.Quaternion(),_qE=new THREE.Euler(
 function poseArma(s,hv,dt,K){
   const I=K.arma&&ARMAS3D.INFO[K.arma],g=K.gunM;
   const k=1-Math.exp(-18*dt);
-  if(s.trepa!=null){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // trepando, las manos van en la escala
+  if(s.trepa!=null||!K.bulto&&(K.caeW>0.2||K.reW>0.2)){if(K.gunM)K.gunM.visible=false;K.sinArma=true;return;} // trepando, las manos van en la escala
   if(K.sinArma){K.sinArma=false;if(K.gunM)K.gunM.visible=!K.bulto;}
   if(poseBulto(K,k)||!I)return;
   K.apuntaW=(K.apuntaW||0)+((K.apuntaT||0)-(K.apuntaW||0))*k;
@@ -571,7 +573,7 @@ function piernaIK(dx,dy,dz,dist,x0){const L1=16*V,L2=15*V;
 // Una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
 const _rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler();
 function pieReposo(dt,hv,s,K,FP){
-  const {hips,legL,legR}=K,L=31*V,ok=s.onGround&&hv<0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!FP;
+  const {hips,legL,legR}=K,L=31*V,ok=s.onGround&&hv<0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0||K.reW>0)&&!FP;
   K.rep=clamp((K.rep||0)+(ok?dt/0.25:-dt/0.1),0,1);
   for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0);
   if(!K.rep)return;

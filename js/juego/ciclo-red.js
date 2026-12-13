@@ -2,8 +2,9 @@
    los dardos que curan y el alijo de la sala. Las cuentas las lleva el servidor (js/core/red-ciclo.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CIC={pide:false,caidos:[],mandado:"",carga:0}; // pide: me desmayé y el servidor todavía no contesta
-const cicloTecla=()=>!!keys[CONFIG.aire.teclaCartucho]&&started&&!paused;
+const CIC={pide:false,caidos:[],mandado:"",carga:0,cerca:false}; // pide: me desmayé y el servidor todavía no contesta
+// la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar
+const cicloTecla=()=>started&&!paused&&(!!keys[CONFIG.aire.teclaCartucho]||CIC.cerca&&(!!keys.KeyE||!!gpPrev[12]));
 // lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
 function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight()*100)/100;}
 function cicloAdjuntar(m){
@@ -24,24 +25,33 @@ function redEscena(){
 function redCaidas(L){
   const a=ciclo.aire,yo=L.find(q=>q[0]===red.id);
   CIC.caidos=L;
-  if(yo){CIC.pide=false;a.desmayo=a.caido=a.muerto=0;a[yo[1]]=Math.max(0.01,yo[2]);a.levantar=yo[3]*CAIDA_.segundoAliento;}
+  if(yo){CIC.pide=false;a.desmayo=a.caido=a.muerto=0;a[yo[1]]=Math.max(0.01,yo[2]);a.levantar=yo[4]?Math.max(0.01,yo[3]*CAIDA_.segundoAliento):0;}
   else if(!CIC.pide)a.desmayo=a.caido=a.muerto=a.levantar=0;
 }
 // el compañero caído que tengo al lado: aviso para levantarlo, en el mismo lugar que los demás avisos de uso
 function cicloCerca(){
+  let murio=null;CIC.cerca=false; // cerca: hay alguien a quien levantar
   if(!enRed||st.inmovil||!CIC.caidos.length)return null;
-  for(const [id,k,,lev,de] of CIC.caidos){
+  for(const [id,k,t,lev,de] of CIC.caidos){
     const o=otros.get(id);
-    if(!o||k==="muerto"||!!o.s.pm!==!!st.pm||Math.abs(o.pos.y-st.y)>2||Math.hypot(o.pos.x-st.x,o.pos.z-st.z)>CIR.cerca)continue;
-    return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN "+teclaFiltro+" · LEVANTAR AL "+misNombre(id);
+    if(!o||!!o.s.pm!==!!st.pm||Math.abs(o.pos.y-st.y)>2||caidoDist(o.s,st.x,st.z,o.pos)>CAIDA_.alcanza)continue;
+    if(k==="muerto"){murio="MURIÓ · VUELVE A PM-01 EN "+Math.ceil(t)+" s";continue;}
+    CIC.cerca=true;
+    return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN E · LEVANTAR AL "+misNombre(id);
   }
-  return null;
+  return murio;
 }
 // a quién le puede llegar un dardo que cura, disparado por j
 function curables(j){
   const L=[...otros.values()].filter(o=>o.id!==j.id&&!o.s.pm).map(o=>({id:o.id,st:o.pos}));
   if(!j.local)L.push({id:red.id,st});
   return L;
+}
+// a quién está levantando el jugador id: dónde está tendido, para la pose (personajes-caido.js)
+function reanimaA(id){
+  const q=enRed&&CIC.caidos.find(q=>q[4]===id&&q[0]!==id);if(!q)return null;
+  if(q[0]===red.id)return {p:IP,face:st.face};
+  const o=otros.get(q[0]);return o?{p:o.pos,face:o.s.face}:null;
 }
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
