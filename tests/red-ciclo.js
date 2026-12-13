@@ -81,11 +81,11 @@ async function abrir(b, url, boton, vocacion) {
     await hasta('muere', () => jb.caida && jb.caida.k === 'muerto'); jb.caida.t = 0.5; await hasta('vuelve', () => !jb.caida && jb.st.pm); await hasta('escena', () => B.evaluate(() => escenas.current === 'metro-pm01')); await wait(300);
     const fin = await B.evaluate(() => [escenas.current, st.inmovil, !!ciclo.bolsa, ciclo.aire.cartucho.seg > 200, backpack.quantity('scrap'), $('caido').hidden]);
     prueba('muerte', des.join() === 'true,true,false' && fin.join() === 'metro-pm01,false,true,true,0,true', { des, fin });
-    // ---- nada de esto toca la partida guardada de jugar solo, ni las trampas rompen la sala
+    // ---- se guarda en el PC de quien creó la partida y no en el del invitado, ni las trampas rompen la sala
     await A.evaluate(() => red.ws.send('{"t":"c","c":[],"v":[1,"x",0,0],"u":[["alijo","saca","__proto__:5"],["alijo","pon","scrap:-4"],["cura","dardo",99],["alijo","pon",7]]}')); await wait(400);
     const gs = await Promise.all([A, B].map(p => p.evaluate(() => localStorage.getItem('cv_gs_v1'))));
     const pegado = (await Promise.all([A, B].map(p => p.evaluate(() => _gap.filter(g => g[1] !== 'superficie'))))).flat(); prueba('entraSinCongelarse', !pegado.length, pegado);
-    prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && gs.every(g => g === '{"v":1,"marca":1}'), { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4), gs });
+    prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && JSON.parse(gs[0]).bag && gs[1] === '{"v":1,"marca":1}', { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4), gs });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-6), pos: [st.x, st.y, st.z].map(v => +v.toFixed(1)), pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, red: enRed, msg: $('redMsg').textContent }))), p.errs.slice(0, 4)); console.log('✗ cicred en "' + paso + '":', e.stack); }
   if (b) await b.close();
   console.log(fallas ? `${fallas} prueba(s) de ciclo en red fallaron` : 'ciclo en red OK');
