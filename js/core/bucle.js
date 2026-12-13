@@ -10,7 +10,7 @@ const backpackView={
 backpack=createMetroBackpack(st,hpMax,enMax,toast,backpackView);
 backpack.begin();
 function saveSession(){
-  if(typeof GS==="undefined"||!GS||enRed)return; // la mochila de la partida en red no pisa la guardada jugando solo
+  if(typeof GS==="undefined"||!GS||enRed||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la mochila de la partida en red no pisa la guardada jugando solo
   const prev=GS.load()||{};
   GS.save({
     ...prev,

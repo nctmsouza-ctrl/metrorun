@@ -11,7 +11,7 @@ const ZF={ataca:1,enojado:2,quieto:4}; // banderas de cada enemigo
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion"];
+const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   for(const k of ZA_RED){
@@ -46,9 +46,9 @@ function redDanoTope(pg){
   if(!_danoTope)for(const a of Object.values(CONFIG.armas))_danoTope=Math.max(_danoTope,a.dano*(a.perdigones||1)*CONFIG.combate.cabeza*CONFIG.combate.pinturaDano);
   return _danoTope*(1+CJ_.danoPorNivel*(pg.lvl-1))*1.6; // 1,6: margen para la mejora del taller
 }
-// lo que mandó un jugador: g=[[id,daño,kx,kz,empuje,aturde]...]. Queda en cola hasta el próximo paso de enemigos
+// lo que mandó un jugador: g=[[id,daño,kx,kz,empuje,aturde,punto débil del Ariete?]...]. Queda en cola hasta el próximo paso de enemigos
 function redGolpesValidos(g){
-  return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&q.length===6&&q.every(Number.isFinite)&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
+  return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&(q.length===6||q.length===7)&&q.every(Number.isFinite)&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
 }
 // dónde cayó un lanzable o una bengala: q=[[arma,x,y,z,1 si le dio a un enemigo]...]. El fuego, el humo y la atracción los lleva el servidor
 function redZonasValidas(q){
@@ -69,12 +69,12 @@ function redPasoEnemigos(w,js,dt){
       j.cupo=Math.min(CR_.golpesPorSegundo,(j.cupo??CR_.golpesPorSegundo)+CR_.golpesPorSegundo*dt);
       if(j.ruido){emitNoise(j.st.x,j.st.z,j.ruido,"shot");j.ruido=0;}
       const tope=redDanoTope(j.prog);
-      for(const [id,d,kx,kz,kb,stun] of j.golpes.splice(0)){
+      for(const [id,d,kx,kz,kb,stun,zona] of j.golpes.splice(0)){
         const e=porId.get(id);
         if(j.cupo<1)break;
         if(!e||e.hp<=0||Math.hypot(e.x-j.st.x,e.z-j.st.z)>CR_.alcanceGolpe)continue;
         j.cupo--;
-        hitEnemy(e,Math.min(d,tope),kx,kz,kb,stun,j);
+        hitEnemy(e,Math.min(d,tope),kx,kz,kb,stun,j,zona);
       }
     }
     for(const j of js){
@@ -85,6 +85,7 @@ function redPasoEnemigos(w,js,dt){
         j.cupoZ--;zonaDeArma(a,x,y,z,j,!!e);
       }
     }
+    if(w.prueba&&!arieteVivo()&&(w.espera=(w.espera??3)-dt)<=0){w.espera=15;arieteLlega();} // partida creada con ?jefe=ariete: vuelve a los 15 s
     updateNoises(dt);
     updZonas(dt);
     updCamps(dt);
@@ -118,20 +119,20 @@ function redVer(w,j){
     if(V.get(e.id)!==k){V.set(e.id,k);m.push(...a);}
   }
   for(const id of V.keys())if(!ya.has(id)){V.delete(id);q.push(id);}
-  return {n,m,q};
+  return {n,m,q,j:arieteVer(L.map(v=>v[1]),j)}; // j: qué hace el Ariete, si cambió
 }
 
 /* ================= Navegador ================= */
 const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
 const ZR_PASO=7; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
-function redGolpe(e,dmg,kx,kz,kb,stun){
+function redGolpe(e,dmg,kx,kz,kb,stun,zona){
   if(ZR.ajeno||!e.id)return;
   const l=Math.hypot(kx,kz)||1;
-  ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0)]);
+  ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),...(zona?[zona]:[])]);
   e.flash=0.11;
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx("hit",{boss:e.isBoss});
+  sfx(e.ari?ARI_SON[arieteParte(e,kb,zona,players[0])[0]]:"hit",{boss:e.isBoss});
 }
 function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen
@@ -179,6 +180,7 @@ function redEnemigosEstado(m){
       if(f&ZF.ataca&&!e.atacaba)zAttack(e);
       e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;
     }
+    if(m.z.j)arieteRecibe(m.z.j);
     for(const id of m.z.q)redQuitar(id);
     ZR.previo=t;
   }

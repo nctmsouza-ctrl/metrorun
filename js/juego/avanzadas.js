@@ -11,14 +11,15 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
   for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:floorY(l.piso),z:C.z+l.z,pista:l.pista};}
   return E;
 }
+// vencido: cayó el Ariete, el jefe que llega con la corriente (jefe-ariete.js); recién ahí la Torre está ganada · jefe: mientras pelea
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
-  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
+  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),jefe:null,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
     trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
   a.accesos=C.accesos.map(q=>({q,vida:0,caja:null,avisado:false}));
   return a;
 }
-const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites});
+const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites,vencido:a.vencido});
 const avzHechos=(a,L)=>L.filter(q=>a.hechos[q.id]).length;
 const avzLista=a=>{const C=AVZ_[a.id];return avzHechos(a,C.fusibles)===C.fusibles.length&&avzHechos(a,C.baterias)===C.baterias.length;};
 const avzRotos=a=>a.accesos.filter(c=>c.vida<=0).length;
@@ -45,7 +46,7 @@ function avzDespertar(a,ev){if(a.fase)return;a.fase=1;a.ola=AVZ_[a.id].olaPrimer
 /* ---- empezar un trabajo: {tipo, id}. Devuelve null si empezó (cada trabajo es un minijuego), la lista de lo que pasó, o el motivo por el que no se puede ---- */
 function avanzadaUsar(a,j,tipo,id,js=players){
   const C=AVZ_[a.id],carga=a.cargas.get(j.id);
-  if(a.fase===2)return"ya";
+  if(a.fase===2){const L=[];if(tipo==="tablero"&&!a.vencido&&!a.jefe)avzLlama(a,L);return L.length?L:"ya";} // se había retirado: la palanca lo llama otra vez
   if(a.trabajos.has(j.id))return"ocupado";
   let juego=null;
   if(tipo==="fusible"){if(a.hechos[id])return"ya";juego="cables";}
@@ -132,7 +133,7 @@ function avzGuiar(a){
 /* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
 function avanzadaPaso(a,dt,js=players){
   const C=AVZ_[a.id],ev=[];
-  if(a.fase===2)return ev;
+  if(a.fase===2){avzJefe(a,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
@@ -162,18 +163,26 @@ function avanzadaPaso(a,dt,js=players){
   // jugando solo, mientras registra los pisos no siguen llegando
   if((js.length>1||vivos.some(j=>j.st.y<5))&&(a.ola-=dt)<=0){const n=avzOla(a);if(n)ev.push({t:"ola",n});}
   if((a.acum+=dt)>0.25){a.acum=0;avzGuiar(a);}
-  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});}
+  if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(!a.vencido)avzLlama(a,ev);}
   return ev;
+}
+/* ---- el jefe ---- */
+function avzLlama(a,ev){a.jefe=arieteLlega();ev.push({t:"jefe"});}
+function avzJefe(a,ev){
+  const e=a.jefe;if(!e||e.hp>0&&enemies.includes(e))return;
+  a.jefe=null;
+  if(e.hp<=0){a.vencido=true;avanzadaSegura(a);ev.push({t:"vencido"});}else ev.push({t:"retira"});
 }
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){
   const C=AVZ_[a.id];
   for(const e of avzOleada(a))removeEnemy(e);
+  if(a.jefe){removeEnemy(a.jefe);a.jefe=null;}
   for(const c of a.accesos){c.vida=0;avzCaja(a,c);}
   Object.assign(a,{fase:0,arranque:0,ola:C.olaPrimera,nOla:0,solo:0,sueltas:{}});
   a.cargas.clear();a.trabajos.clear();
 }
-// con corriente para siempre: los accesos quedan abiertos y los zombis ya no persiguen adentro (inSafe)
+// con corriente para siempre: los accesos quedan abiertos. Vencido el jefe, los zombis ya no persiguen adentro (inSafe)
 function avanzadaEncender(a){
   const C=AVZ_[a.id];
   for(const e of avzOleada(a)){e.ola=null;e.prov=e.alert=0;}
@@ -184,5 +193,5 @@ function avanzadaEncender(a){
 function avanzadaSegura(a){
   const C=AVZ_[a.id],i=SEGURAS.findIndex(s=>s.id===a.id);
   if(i>=0)SEGURAS.splice(i,1);
-  if(a.fase===2)SEGURAS.push({id:a.id,x0:C.x-C.ancho/2,x1:C.x+C.ancho/2,z0:C.z-C.fondo/2,z1:C.z+C.fondo/2});
+  if(a.fase===2&&a.vencido)SEGURAS.push({id:a.id,x0:C.x-C.ancho/2,x1:C.x+C.ancho/2,z0:C.z-C.fondo/2,z1:C.z+C.fondo/2});
 }

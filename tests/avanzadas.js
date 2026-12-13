@@ -31,7 +31,7 @@ prueba('recorridoCompleto', `limpia(); arma(); const lista = avzLista(A), fase =
   for (const e of enemies.slice()) removeEnemy(e);
   for (const q of C.accesos.slice(0, 2)) { va(q.x + (q.id === 'oeste' ? 1.2 : 0), q.z - (q.id === 'sur' ? 1.2 : 0)); cierra(q); }
   const cerrados = 3 - avzRotos(A); let L = []; for (let k = 0; k < 60 && A.fase < 2; k++) { L.push(...pasa(1)); for (const e of enemies.slice()) removeEnemy(e); }
-  return { ok: lista && tira && fase === 1 && detenido && cerrados === 2 && A.fase === 2 && L.includes('encendida') && inSafe(C.x, C.z) && avzRotos(A) === 3, lista, fase, detenido, cerrados, final: A.fase };`);
+  return { ok: lista && tira && fase === 1 && detenido && cerrados === 2 && A.fase === 2 && L.includes('encendida') && L.includes('jefe') && !inSafe(C.x, C.z) && avzRotos(A) === 3, lista, fase, detenido, cerrados, final: A.fase };`);
 
 prueba('alejarseCorta', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(1); va(q.x + 5, q.z, C.techo); const L = pasa(5); return { ok: L.includes('corta') && !A.hechos[q.id] && A.fase === 0, L };`);
 

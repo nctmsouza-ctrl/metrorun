@@ -216,6 +216,16 @@ function sfx(kind,opts){
       tone((o.boss?140:210)*j,75,0.065,"triangle",0.038);
       _noiseBurst(0.045,1200,"bandpass",1.4,0.024,420);
       break;
+    // el Ariete (v: lo que se oye según la distancia)
+    case"clang":{const v=o.v??1;tone(1180*j,760,0.16,"square",0.02*v);tone(2330*j,1900,0.22,"triangle",0.028*v);_noiseBurst(0.05,4200,"highpass",1,0.05*v);break;}
+    case"tanque":{const v=o.v??1;tone(310*j,150,0.2,"triangle",0.07*v);tone(640*j,520,0.12,"sine",0.04*v);_noiseBurst(0.16,3000,"bandpass",0.9,0.05*v,1200);break;}
+    case"silbato":{const v=o.v??1;tone(620,1750,0.95,"sine",0.05*v);tone(930,2600,0.95,"triangle",0.022*v);_noiseBurst(1.05,2400,"bandpass",1.2,0.05*v,5200);break;}
+    case"pistonazo":{const v=o.v??1;tone(150*j,32,0.22,"square",0.07*v);_noiseBurst(0.28,3600,"highpass",0.7,0.07*v,900);break;}
+    case"martillazo":{const v=o.v??1;tone(72,24,0.7,"sine",0.2*v);tone(210*j,60,0.3,"sawtooth",0.06*v);_noiseBurst(0.5,520,"lowpass",0.8,0.16*v,70);break;}
+    case"pisada":{const v=o.v??1;tone(58*j,26,0.2,"sine",0.16*v);tone(420*j,180,0.06,"square",0.012*v);_noiseBurst(0.12,420,"lowpass",0.9,0.07*v,120);break;}
+    case"escombro":{const v=o.v??1;_noiseBurst(0.7,260,"lowpass",0.9,0.14*v,700);tone(52,90,0.6,"sawtooth",0.04*v);break;}
+    case"gas":_noiseBurst(1.5,5200,"highpass",0.6,0.07*(o.v??1),1800);break;
+    case"ruge":{const v=o.v??1;tone(98,46,1.3,"sawtooth",0.1*v);tone(147*j,61,1.1,"square",0.035*v);_noiseBurst(1.2,900,"bandpass",0.8,0.08*v,220);break;}
     case"hurt":
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);

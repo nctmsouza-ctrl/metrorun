@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=8; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=10; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/iconos/atleta.png",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
@@ -75,8 +75,8 @@ function redPaso(j,c,dt){
 // aplastamiento al saltar y caer (mismo resorte que animate): en el servidor, para que los demás lo vean
 function redResorte(s,dt){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;}
 // punto de aparición número n, al lado del inicio y sin caer dentro de algo
-function redAparicion(n){
-  const p=CJ_.inicio,d=CONFIG.red.separacion;
+function redAparicion(n,p=CJ_.inicio){
+  const d=CONFIG.red.separacion;
   for(let k=n;k<n+12;k++){
     const x=p.x+(k%2?1:-1)*Math.ceil(k/2)*d;
     if(!qBoxes(x-1,x+1,p.z-1,p.z+1).some(b=>overlaps(b,x,p.y+0.02,p.z)))return {x,y:p.y,z:p.z};
