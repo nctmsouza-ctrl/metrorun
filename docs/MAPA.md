@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 35 KB, 435 líneas
+## js/config.js — 35 KB, 443 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -115,13 +115,17 @@ _0: mancha difusa de humedad / hollín_
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
 `CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:145` `rtsign:153` `bladeCross:162` `storeBay:184` `SANDK:243` `sandbags:245` `jersey:246` `wire:251` `rubble:258` `dirt:259` `FIRES:261` `fire:271` `beam:280` `blinker:292` `watchtower:298` `sandbagsRing:305` `tent:309` `HSTY:316` `house:318` `room:343` `woodSeg:356` `leafCard3D:377` `tree:394` `PAL:433` `shrub:493` `weedClump:509` `grass:519` `pathQuad:520` `segDist:522`
 
-## js/mundo/maipu-torre.js — 5 KB, 75 líneas
+## js/mundo/maipu-torre.js — 5 KB, 76 líneas
 _muro exterior: solo choca; lo dibuja torre-plano.js_
 `DOOR:5` `floorY:6` `goFloor:9` `irPiso:10` `TORRE_CIELO:15` `buildTorre:16` `wall:19`
 
-## js/mundo/torre-plano.js — 21 KB, 251 líneas
+## js/mundo/torre-plano.js — 21 KB, 255 líneas
 _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur) · lados: f norte, b sur, l oes_
-`TORRE:7` `torreDepto:11` `planTorre:24` `torreRegistrar:64` `torreFachada:72` `HOR:73` `EJES:74` `torreAzotea:117` `PIN:137` `torrePiezas:150` `torreArmarPiezas:158` `torreVer:170` `torreNada:189` `torreManchas:191` `torrePasillo:197` `torreRecibidor:213` `torreVestibulo:223`
+`TORRE:7` `torreDepto:11` `planTorre:24` `torreRegistrar:65` `torreFachada:73` `HOR:74` `EJES:75` `torreAzotea:118` `PIN:138` `TORRE_MALETAS:151` `torrePiezas:153` `torreArmarPiezas:161` `torreVer:173` `torreNada:192` `torreManchas:194` `torrePasillo:200` `torreRecibidor:216` `torreVestibulo:226`
+
+## js/mundo/torre-zonas.js — 16 KB, 167 líneas
+_al centro del recinto, mirando al norte o al sur según de qué lado está la ventana_
+`TZ_MET:6` `zMesaOperar:8` `zCarro:16` `zMonitor:22` `zFrio:26` `zLitera:31` `zRackBat:37` `zTablero:44` `zBanco:49` `zLavadora:56` `zPantallas:59` `zArmero:63` `zCentro:71` `zJunto:73` `ZONA:80` `TORRE_USOS:132` `torreUsar:141` `torreControl:146` `torreLetreros:156`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_

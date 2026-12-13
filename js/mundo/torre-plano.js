@@ -51,8 +51,9 @@ function planTorre(){
       (s==="f"?puN:puS).push({c:U(pa),w:1.3,h:2.35,ent:1});
     }
     L.parts.push({o:"u",at:p0,a0:0,a1:W,doors:puN},{o:"u",at:p1,a0:0,a1:W,doors:puS},{o:"v",at:19.6,a0:0,a1:p0},{o:"v",at:24.4,a0:0,a1:p0},{o:"v",at:22,a0:p1,a1:D});
+    torreUsar(L,k);
     for(const s of "lr")opAdd(b,s,k,11.9,14.1,0.9,3,"w");
-    b.libres[k]=CONFIG.avanzadas.torre.rincones.map(([x,z])=>[torreU(x)-0.75,torreV(z)-0.75,torreU(x)+0.75,torreV(z)+0.75]); // donde puede haber una batería no van muebles
+    b.libres[k]=CONFIG.avanzadas.torre.baterias.flatMap(q=>q.lugares).filter(l=>l.piso===k).map(l=>[torreU(l.x)-0.75,torreV(l.z)-0.75,torreU(l.x)+0.75,torreV(l.z)+0.75]); // donde puede haber una batería no van muebles
   }
   finishOps(b,R,false);
   for(const o of b.op)if(o.t!=="o"&&o.l>0){const r=R();o.br=r<0.13?2:r<0.36?1:0;if(o.t==="s"&&o.br===2)o.br=1;}
@@ -146,11 +147,13 @@ function torreAzotea(b){
   ducto([[16.2,3.8],[8,3.8],[8,11.2],[6.4,11.2]]);ducto([[12.2,22.2],[8,22.2],[8,14.8],[6.4,14.8]]);
   for(const [u,v] of [[19,7],[20.2,18.6],[38.6,4.2],[37,21.6],[10.5,16.6]]){acylL("met",u,y,v,0.12,0.6,10,GAL);acylL("met",u,y+0.6,v,0.27,0.12,10,cmul(GAL,0.8),true);}
 }
+// equipaje que no cupo en el último helicóptero: en la fila del ascensor y junto al helipuerto (x, alto, z, giro)
+const TORRE_MALETAS=[[-2.9,0.17,-8.6,1.5],[-2.9,0.17,-6.2,1.7],[-2.4,TW.NF*TW.FH+0.5,3.4,-1.2]];
 /* ---- piezas de Blender repartidas por el edificio (modelos/prop_<id>.glb): una sola malla repetida por modelo ---- */
 function torrePiezas(){
   const L=[],C=(id,dx,y,dz,giro)=>L.push([id,TW.x+dx,y,TW.z+dz,giro||0]),T=TW.NF*TW.FH+0.5;
-  C("ascensor",0,0.17,-12.32);C("buzones",-9.4,0.17,-12.28);C("redhumeda",8.6,0.17,-12.34);C("maletas",9.4,0.17,4.4,-0.6);C("maletas",-15.6,0.17,1.6,2.8);
-  for(let k=1;k<TW.NF;k++){const F=floorY(k),s=k%2?1:-1;C("ascensor",0,F,-1.47);C("redhumeda",s*5,F,1.48,Math.PI);if(k%3)C("maletas",-s*(15.6+k%3),F,-s*0.75,k*1.3);}
+  C("ascensor",0,0.17,-12.32);C("buzones",-9.4,0.17,-12.28);C("redhumeda",8.6,0.17,-12.34);for(const q of TORRE_MALETAS)C("maletas",...q);
+  for(let k=1;k<TW.NF;k++){const F=floorY(k),s=k%2?1:-1;C("ascensor",0,F,-1.47);C("redhumeda",s*5,F,1.48,Math.PI);if(k%3&&!TORRE_USOS[k])C("maletas",-s*(15.6+k%3),F,-s*0.75,k*1.3);}
   for(const [x,z] of [[-4,-10.2],[4,-10.2],[-8,10.2]])C("clima",x,T,z,z>0?Math.PI:0);
   C("estanque",-11.5,T,-9.4,Math.PI);
   return L;
@@ -164,13 +167,13 @@ function torreArmarPiezas(){
     por[id].forEach((q,i)=>M.setMatrixAt(i,m.makeRotationY(q[4]).setPosition(q[1],q[2],q[3])));
     M.castShadow=id==="clima"||id==="estanque";M.receiveShadow=true;M.frustumCulled=false;M.name=id;G.add(M);
   }
-  scene.add(G);
+  G.add(torreLetreros());scene.add(G);
 }
 /* ---- qué pisos se dibujan: el interior del piso donde uno está, y de ese piso la mitad más cercana; en los demás, el vidrio con interior simulado ---- */
 function torreVer(){
   const u=TORRE.u,C=camera.position,dentro=Math.abs(C.x-TW.x)<22&&Math.abs(C.z-TW.z)<13,p=C.y<5.4?0:Math.round((C.y-2.2)/TW.FH),lejos=Math.hypot(C.x-TW.x,C.z-TW.z);
   if(!TORRE.mallas&&lejos<160)torreArmarPiezas();
-  if(TORRE.mallas){TORRE.mallas.visible=lejos<160;for(const M of TORRE.mallas.children)M.visible=M.name==="clima"||M.name==="estanque"||dentro&&p<TW.NF||lejos<45;}
+  if(TORRE.mallas){TORRE.mallas.visible=lejos<160;for(const M of TORRE.mallas.children)M.visible=M.name==="clima"||M.name==="estanque"||(M.name==="letreros"?dentro&&p<TW.NF:lejos<30);}
   if(!u||u.st!==2||!u.meshes){TORRE.ve="";return;}
   const du=C.x-TW.x,ve=p+(dentro?"d":"a")+(du<8?"o":"")+(du>-8?"e":"");if(TORRE.ve===ve)return;TORRE.ve=ve;
   for(const M of u.meshes){const c=M.userData.ch;if(!c)continue;const k=parseInt(c.slice(2)),la=c[c.length-1],si=dentro?k===p&&(la!=="o"&&la!=="e"||ve.includes(la)):k===0;M.visible=c[1]==="p"?si:!si&&!dentro;}
@@ -200,11 +203,11 @@ function torrePasillo(b,li,r,I,R){
   // zócalo alto gastado, pasamanos de madera y placas de cada puerta
   for(const [s,c] of [["+v",V0+0.006],["-v",V1-0.006]]){
     const H=edgeSegs(b,li,r,I,s==="+v"?0:1).H.map(h=>({...h,a0:h.a0-0.1,a1:h.a1+0.1}));if(s==="+v")H.push({a0:20.8,a1:23.2,y0:lv.y,y1:lv.y+3});
-    wallF("stuc",s,c,I.u0,I.u1,lv.y+0.09,lv.y+1.1,H,C3(0x7d8a7e));
+    wallF("stuc",s,c,I.u0,I.u1,lv.y+0.09,lv.y+1.1,H,C3(TORRE_USOS[li]?TORRE_USOS[li].zoc:0x7d8a7e));
     for(const q of rectMinus(I.u0,I.u1,lv.y+1.1,lv.y+1.18,H))alb("wood",q[0],q[2],Math.min(c,c+(s==="+v"?0.05:-0.05)),q[1],q[3],Math.max(c,c+(s==="+v"?0.05:-0.05)),C3(0x6a4c34));
   }
   for(const p of lv.parts)if(p.o==="u"&&p.doors)for(const d of p.doors)if(d.ent){const n=p.at<13,v=n?V0+0.01:V1-0.01;
-    alb("cromo",d.c+0.95,lv.y+1.6,Math.min(v,v+(n?0.02:-0.02)),d.c+1.25,lv.y+1.78,Math.max(v,v+(n?0.02:-0.02)),C3(0xb8a878));alb("fab",d.c-0.6,lv.y,n?V0+0.1:V1-0.7,d.c+0.6,lv.y+0.02,n?V0+0.7:V1-0.1,C3(pk2(R,[0x5a4434,0x4a4a44,0x6a3a30])));}
+    alb("cromo",d.c+0.95,lv.y+1.6,Math.min(v,v+(n?0.02:-0.02)),d.c+1.25,lv.y+1.78,Math.max(v,v+(n?0.02:-0.02)),C3(0xb8a878));if(!TORRE_USOS[li])alb("fab",d.c-0.6,lv.y,n?V0+0.1:V1-0.7,d.c+0.6,lv.y+0.02,n?V0+0.7:V1-0.1,C3(pk2(R,[0x5a4434,0x4a4a44,0x6a3a30])));}
   torreManchas(I,lv,R,11);
   for(let i=0;i<3;i++){const u=3+i*15+R()*6,w=4.5;const J={u0:Math.max(I.u0,u-w),u1:Math.min(I.u1,u+w),v0:I.v0,v1:I.v1};roomRuins(J,lv,R);}
   for(const s of [2,3])onWall(s,0.5,0.5,1.2,0.1,()=>fPlant(1.2,R,true,0.25,0,0.25));
@@ -242,8 +245,9 @@ function torreVestibulo(b,li,r,I,R){
   for(const u of [9,34.4])pone(u,1,0,0.5,0.5,()=>fPlant(1.6,R,true,0.25,0,0.25));
   pone(27,0.25,0,0.1,0.1,torreNada);
   for(const [u,v] of [[14.2,13.4],[27.6,9.6]])pone(u,v,0,1.8,0.5,(w,d)=>fBench(w,d));
+  torreControl(y);
   // ruina: cielo caído, polvo, papeles
-  RMI.blk.push([16.6,0,27.6,5],[17.4,20,26.6,26]);
+  RMI.blk.push([18.6,2,20.5,8.4],[16.6,0,27.6,5],[17.4,20,26.6,26]);
   torreManchas(I,lv,R,9);
   for(const [a,c] of [[8.5,1],[26,2],[9,12],[27,17]])roomRuins({u0:a,u1:a+8.5,v0:c,v1:c+8},lv,R);
   for(let i=0;i<9;i++){const u=I.u0+1.5+R()*25,v=I.v0+1.5+R()*22,a=R()*6.28;if(!rFree([u-0.5,v-0.5,u+0.5,v+0.5]))continue;lrb("pint",u,y+0.012+i*0.002,v,0.6+R()*0.5,0.03,0.5+R()*0.4,a,C3(0xb8b4aa));}

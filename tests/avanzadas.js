@@ -19,7 +19,7 @@ evaluar(`
 
 prueba('puntosAlcanzables', `const mal = []; const ve = (n, q, y) => { // hay dónde pararse a menos de 1,6 m de cada punto
     for (let a = 0; a < 6.3; a += 0.4) for (const r of [0.6, 1, 1.5]) if (libre(q.x + Math.cos(a) * r, y, q.z + Math.sin(a) * r)) return; mal.push(n); };
-  C.fusibles.forEach(q => ve(q.id, q, C.techo)); for (let k = 1; k <= 6; k++) C.rincones.forEach(([x, z], i) => ve('rincon ' + i + ' piso ' + k, { x: C.x + x, z: C.z + z }, floorY(k))); ve('bitacora', C.bitacora, 0.17); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
+  C.fusibles.forEach(q => ve(q.id, q, C.techo)); C.baterias.forEach(q => q.lugares.forEach((l, i) => ve(q.id + ' lugar ' + i, { x: C.x + l.x, z: C.z + l.z }, floorY(l.piso)))); ve('bitacora', C.bitacora, 0.17); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
   if (!libre(C.trepa.x, 0, C.trepa.z)) mal.push('trepaAbajo'); if (!libre(C.trepa.x, C.techo, C.trepa.zTecho)) mal.push('trepaArriba');
   for (const q of C.accesos) { if (!libre(q.x, 0.17, q.z)) mal.push('vano ' + q.id); if (!libre(q.sale.x, 0, q.sale.z)) mal.push('sale ' + q.id); }
   return { ok: !mal.length, mal };`);
@@ -71,8 +71,8 @@ prueba('minijuegos', `simSemilla(9); const mal = []; let afinMasFacil = true;
 prueba('fallarAdelantaLaOla', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); const L = pasa(12); const uno = A.fase === 1 && A.ola <= C.olaPrimera - C.fallaOla + 0.01; const otra = avanzadaUsar(A, J, 'fusible', q.id);
   return { ok: L.includes('falla') && uno && !A.hechos[q.id] && otra === null, L };`);
 
-prueba('escondites', `const P1 = new Set(), P2 = new Set(); let junto = 0; for (let i = 0; i < 60; i++) { simSemilla(i + 1); const e = nuevaAvanzada('torre').escondites; P1.add(e.b1.piso); P2.add(e.b2.piso); if (e.b1.x === e.b2.x && e.b1.z === e.b2.z) junto++; }
-  const a = nuevaAvanzada('torre'), b = nuevaAvanzada('torre', JSON.parse(JSON.stringify(avanzadaGuardada(a)))); return { ok: P1.size === 3 && P2.size === 3 && !junto && JSON.stringify(a.escondites) === JSON.stringify(b.escondites), b1: [...P1], b2: [...P2] };`);
+prueba('escondites', `const P1 = new Set(), P2 = new Set(); let junto = 0; for (let i = 0; i < 60; i++) { simSemilla(i + 1); const e = nuevaAvanzada('torre').escondites; P1.add(e.b1.pista); P2.add(e.b2.pista); if (e.b1.piso === e.b2.piso && e.b1.x === e.b2.x && e.b1.z === e.b2.z) junto++; }
+  const a = nuevaAvanzada('torre'), b = nuevaAvanzada('torre', JSON.parse(JSON.stringify(avanzadaGuardada(a)))); return { ok: P1.size === 4 && P2.size === 4 && !junto && JSON.stringify(a.escondites) === JSON.stringify(b.escondites), b1: [...P1], b2: [...P2] };`);
 
 prueba('plazoletaTranquila', `const c = CAMPS.find(c => c.name === 'Plazoleta Torre Maipú'), n = campTarget(c, 10); return { ok: n <= 10, n };`);
 

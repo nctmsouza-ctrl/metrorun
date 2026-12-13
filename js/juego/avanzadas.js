@@ -6,14 +6,14 @@
 const AVZ_=CONFIG.avanzadas,AVZ_FASE={dormida:0,despierta:1,encendida:2};
 // pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js
 const avzPiso=y=>y<2?0:Math.max(1,Math.min(TW.NF,Math.round((y-0.5)/TW.FH)));
-function avzEsconde(C){ // dos rincones distintos, cada uno en uno de los pisos de esa batería
-  const L=C.rincones.slice(),E={};
-  for(const q of C.baterias){const [x,z]=L.splice(Math.floor(simRnd()*L.length),1)[0],piso=q.pisos[Math.floor(simRnd()*q.pisos.length)];E[q.id]={piso,x:C.x+x,y:floorY(piso),z:C.z+z};}
+function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de algo
+  const E={};
+  for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:floorY(l.piso),z:C.z+l.z,pista:l.pista};}
   return E;
 }
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
-  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,escondites:g?.escondites||avzEsconde(C),
+  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
     trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
   a.accesos=C.accesos.map(q=>({q,vida:0,caja:null,avisado:false}));
   return a;

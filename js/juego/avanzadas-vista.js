@@ -56,7 +56,7 @@ const avanzadaKilos=()=>AVZ.on&&AVZ.a.cargas.has(0)?AVZ.C.bateriaPeso:0;
 function avzPisosFaltan(){return AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>AVZ.a.escondites[q.id].piso);}
 function avzBitacora(){
   const p=avzPisosFaltan();AVZ.a.leida=true;
-  radio("BITÁCORA · BATERÍAS EN "+p.map(k=>"PISO "+k).join(" Y "),"Dejaron las baterías en "+p.map(k=>"el piso "+k).join(" y ")+". Zumban: síguelas de oído.","#ffe2a0");avanzadasGuardar();
+  radio("BITÁCORA · BATERÍAS EN "+p.map(k=>"PISO "+k).join(" Y "),"Los residentes se fueron en helicóptero y nos dejaron abajo. Las baterías: "+AVZ.C.baterias.filter(q=>!AVZ.a.hechos[q.id]).map(q=>{const e=AVZ.a.escondites[q.id];return "la del piso "+e.piso+" "+e.pista;}).join("; ")+".","#ffe2a0");avanzadasGuardar();
 }
 function avzBotiquin(){
   const b=enMano(),L=b?darBotin(b,AVZ.C.botiquin.da):[];

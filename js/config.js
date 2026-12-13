@@ -378,9 +378,17 @@ const CONFIG = {
       radio: 130,          // m: con alguien más cerca que esto, la zona sigue despierta
       olvido: 20,          // s sin nadie cerca antes de calmarse (se caen las barricadas; fusibles y baterías quedan)
       fusibles: [ { id: "f1", x: -77.5, z: -237.8 }, { id: "f2", x: -89.5, z: -220.2 }, { id: "f3", x: -67.5, z: -218.4 } ],
-      // cada batería se esconde en uno de sus pisos, en un rincón al azar; la bitácora del vestíbulo dice el piso y el zumbido, el departamento
-      baterias: [ { id: "b1", pisos: [1, 2, 3] }, { id: "b2", pisos: [4, 5, 6] } ],
-      rincones: [ [-19.5, -11], [-10.5, -5.5], [19.5, -11], [10.5, -5.5], [-19.5, 11.5], [-15.6, 5.2], [19.5, 11.5], [15.6, 5.2] ], // desde el centro de la torre
+      // cada batería está donde alguien la usaba (desde el centro de la torre); la bitácora del vestíbulo dice el piso y para qué servía, no el cuarto
+      baterias: [ { id: "b1", lugares: [
+        { piso: 1, x: -9.9, z: -11.9, pista: "mantenía respirando a los de las camas" },
+        { piso: 1, x: 9.9, z: -11.9, pista: "sostenía la lámpara de la mesa del cirujano" },
+        { piso: 1, x: -8.3, z: 11.9, pista: "la pidió el médico para atender" },
+        { piso: 1, x: 8.3, z: 11.9, pista: "mantenía fríos los remedios" } ] },
+      { id: "b2", lugares: [
+        { piso: 4, x: -9.9, z: -11.9, pista: "quedó con las de reserva, la única que no se sulfató" },
+        { piso: 4, x: 9.9, z: -11.9, pista: "la estaban reparando en el banco" },
+        { piso: 4, x: -8.3, z: 11.9, pista: "el personal la escondió donde dormía" },
+        { piso: 4, x: 8.3, z: 11.9, pista: "alimentaba las cámaras de la guardia" } ] } ],
       zumbido: 24, bateriaPeso: 8,     // m a los que se oye, en su mismo piso; kg mientras se carga
       bitacora: { x: -81.5, z: -227.6 },
       tablero: { x: -77, z: -239.9 },  // donde van las baterías y la palanca

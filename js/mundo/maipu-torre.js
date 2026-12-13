@@ -70,5 +70,6 @@ function buildTorre(){
   lightAt(0xb8c8cc,TX-14.5,A+3,TZ,0.38);lightAt(0xd4a462,TX+18,A+3,TZ-8,0.34);
   for(const [x,z,k] of [[18.5,-9,0],[18.5,9,1],[-18.5,-9,1],[-18.5,9,0],[18.5,0,0]])tree(TX+x,TZ+z,k?"lush":"dead",A);
   for(const [x,z] of [[-4,-10.2],[4,-10.2],[-8,10.2]])addBox(TX+x,A,TZ+z,3.4,1.6,1.8,"b"); // equipos de aire
+  for(const [x,y,z] of TORRE_MALETAS)addBox(TX+x,y,TZ+z,0.8,0.7,1.3,"b");
   addBox(TX-11.5,A,TZ-9.4,2.8,3.9,2.8,"b"); // estanque
 }

@@ -27,7 +27,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
     await p.evaluate(() => { localStorage.clear(); startGame(false); });
     await hasta('apagada', () => AVZ.on && torreSinLuz() && LUCES_TORRE.length > 30 && LUCES_TORRE.every(l => l.off || l.emer) && LUCES_TORRE.some(l => l.off) && LINT.luz.intensity > 0 && Object.keys(MATB).some(k => k === 'E|torre'));
     const C = await p.evaluate(() => CONFIG.avanzadas.torre);
-    // con los muebles puestos, desde el ascensor se camina hasta los seis rincones de cada piso (relleno de 20 cm, cuerpo de 68 cm)
+    // con los muebles puestos, desde el ascensor se camina hasta cada lugar donde puede haber una batería (relleno de 20 cm, cuerpo de 68 cm)
     await ir(C.x, 0.17, C.z - 8);
     await hasta('rincones', () => {
       if (TORRE.u.st !== 2) return false;
@@ -37,7 +37,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
         for (const b of qBoxes(ox, ox + 50, oz, oz + 34)) if (!b.pu && b.y1 > y + 0.45 && b.y0 < y + 1.75)
           for (let i = Math.max(0, Math.ceil((b.x0 - 0.34 - ox) / PA)); i <= Math.min(W - 1, (b.x1 + 0.34 - ox) / PA); i++) for (let j = Math.max(0, Math.ceil((b.z0 - 0.34 - oz) / PA)); j <= Math.min(H - 1, (b.z1 + 0.34 - oz) / PA); j++) tapa[j * W + i] = 1;
         while (cola.length) { const c = cola.pop(); if (c < 0 || c >= W * H || tapa[c]) continue; tapa[c] = 2; cola.push(c - 1, c + 1, c - W, c + W); }
-        if (CONFIG.avanzadas.torre.rincones.some(([x, z]) => tapa[id(TW.x + x, TW.z + z)] !== 2)) throw new Error('rincón tapado en el piso ' + k);
+        if (CONFIG.avanzadas.torre.baterias.some(q => q.lugares.some(l => l.piso === k && tapa[id(TW.x + l.x, TW.z + l.z)] !== 2))) throw new Error('rincón tapado en el piso ' + k);
       }
       return true;
     });
