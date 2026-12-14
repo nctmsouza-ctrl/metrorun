@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 55 KB, 695 líneas
+## js/config.js — 56 KB, 696 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -34,9 +34,9 @@ _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes latera
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:13` `sinHoyos:14` `addBox:24` `gridAdd:31` `buildGrid:42` `qBoxesSurface:43` `qBoxes:58` `solid:64` `sueloGeo:81`
 
-## js/mundo/ciclo-dia.js — 5 KB, 75 líneas
+## js/mundo/ciclo-dia.js — 5 KB, 82 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
-`CICLO:5` `en:12` `sincroniza:36` `NIEBLA_DIA:40` `aplicar:47`
+`CICLO:5` `en:12` `sincroniza:36` `NIEBLA_DIA:40` `luzDeDia:48` `aplicar:54`
 
 ## js/mundo/cielo.js — 14 KB, 288 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
@@ -194,9 +194,25 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_PTA:109` `PY_ESC:111` `PUMAY:114` `PY_MODULOS:115` `mrPumay:117` `SEC:126` `PY_ROT:141` `mlPuntoCaja:147` `pumayFachadas:149` `pumayMultiFachada:180` `pyCajon:203` `pySal:212` `pyVidriera:215` `pyCafe:225` `pumayFrentesSur:229` `pumayTorre:243` `pumayPajaritos:262` `pumayMesaTerraza:303` `PY_CL:306` `pumayTechos:307` `pumayClaraboya:353` `pumayClima:363` `pumayLejos:365` `pumayMampara:414` `pumayMultiMuros:420` `pumayCenefa:430` `pumayBaranda:432` `pumayTabiques:438` `PY_LETRA:447` `pumayFrente:449` `pumayMecanica:475` `pumayEscala:490` `pyLampara:497` `pyReja:502` `pyMacetero:508` `pumayCostado:510` `pumayAtrio:515`
 
-## js/mundo/maipu-real.js — 13 KB, 195 líneas
+## js/mundo/maipu-pajaritos-locales.js — 34 KB, 212 líneas
+_cara plana hacia el frente de la pieza (2 triángulos)_
+`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:40` `pjIsla:45` `pjCajas:47` `pjSilla:49` `pjMesa:51` `pjJuego:53` `pjPanel:56` `pjPerchero:59` `pjMesaPilas:62` `pjVitrinaBaja:63` `pjMuroZapatos:66` `pjAcero:69` `pjCampana:75` `pjSillon:76` `pjCarro:77` `pjSuper:80` `pjBodega:95` `pjBanos:102` `pjFarmacia:107` `pjConveniencia:112` `pjCafe:115` `pjHamburguesas:122` `pjZapatillas:125` `pjOptica:129` `pjBazar:135` `PJ_ROPA:138` `pjProbadores:139` `pjModa:141` `pjBelleza:146` `pjCalzadoNinos:151` `pjAccesorios:155` `pjJoyas:158` `pjManicure:161` `pjHogar:165` `pjMedico:171` `pjComida:182` `pjMesas:188` `pjTerraza:189` `pjJuegos:190` `pjVacioL:201` `PJ_ARMA:204` `pjLocal:207`
+
+## js/mundo/maipu-pajaritos-terminaciones.js — 9 KB, 65 líneas
+_luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
+`PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
+
+## js/mundo/maipu-pajaritos-interior.js — 24 KB, 186 líneas
+_locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:101` `pjTabiques:121` `pjFrente:129` `pjColumnas:156` `pjMacetero:160` `pjBasurero:162` `pjBanca:163` `pjDecoracion:164` `pjPatioComidas:178`
+
+## js/mundo/maipu-pajaritos.js — 26 KB, 215 líneas
+_vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjVitrina:73` `pjFachadas:75` `pjOvalo:112` `pjEsquina:116` `pjCuerpoVidrio:141` `pjTorre:147` `pjClima:166` `pjLosa:168` `pjPoligono:171` `pjPisoOchavo:172` `pjTechos:173` `pjVereda:200` `pjLejos:208`
+
+## js/mundo/maipu-real.js — 13 KB, 198 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
-`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:127`
+`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
 ## js/mundo/maipu-plaza-metro-base.js — 19 KB, 199 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_

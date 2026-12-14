@@ -124,6 +124,7 @@ function mrFranjas(P,paso){
   return out;
 }
 const mrEnPumay=(x,z)=>x>pyX(PY_W)&&x<pyX(PY_E)&&z>pyZ(PY_N)&&z<pyZ(PY_S);
+const mrEnPajaritos=(x,z)=>x>pyX(PJ_W)&&x<pyX(PJ_E)&&z>pyZ(PJ_N)&&z<pyZ(PJ_S);
 function maipuReal(){
   const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
@@ -145,6 +146,7 @@ function maipuReal(){
     for(let i=0;i+3<P.length;i+=2){
       const ax=P[i],az=P[i+1],bx=P[i+2],bz=P[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.1)continue;
       if(mrEnPumay((ax+bx)/2,(az+bz)/2)||mrEnPumay(ax,az)&&mrEnPumay(bx,bz))continue; // los pasillos del mall chico ya tienen su piso
+      if(mrEnPajaritos((ax+bx)/2,(az+bz)/2)||mrEnPajaritos(ax,az)&&mrEnPajaritos(bx,bz))continue; // tampoco cruzan el mall grande
       const nx=-(bz-az)/L*w/2,nz=(bx-ax)/L*w/2,y=losaEn((ax+bx)/2,(az+bz)/2)+0.012;
       quad(SEND,[ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],0,1,0,L/2,w/2);
     }
@@ -152,6 +154,7 @@ function maipuReal(){
   // edificios
   for(const [id,cat,h,pisos,P,rects] of M.edificios){
     if(id===117)continue; // el mall chico de 5 de Abril va hecho a mano (maipu-pumay.js)
+    if(id===116)continue; // el mall grande de Pajaritos, también (maipu-pajaritos.js)
     if(rects.length&&MR_USO[cat]){ // fachada e interior del juego, en los rectángulos que cubren la planta
       // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
       // Si los pisos de la ficha no caben (menos de 2,45 m cada uno), van menos pisos y el mismo alto
@@ -188,7 +191,7 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
-  mrPumay();maipuPlazaMetro(); // la Plaza Mayor y la zona del metro, hechas a mano (maipu-plaza-metro.js)
+  mrPumay();mrPajaritos();maipuPlazaMetro(); // los dos malls y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }

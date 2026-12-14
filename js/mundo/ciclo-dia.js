@@ -43,16 +43,23 @@ const CICLO=(function(){
     SOL_DIA=col(C.color.solDia),SOL_TARDE=col(C.color.solTarde),LUNA=col(C.color.luna);
   let estado=en(fija!=null?fija:C.horaInicio),brilloAntes=-1;
 
+  // recintos con lucarna o ventanales (su registro en INTR trae dia(x,y,z), de 0 a 1): de día, adentro se ve sin linterna
+  let claro=0,tClaro=0;
+  function luzDeDia(ci){
+    const t=performance.now()/1000,dt=Math.min(0.1,t-tClaro);tClaro=t;let m=0;
+    if(ci>0.01)for(const r of INTR)if(r.dia&&st.x>r.x0&&st.x<r.x1&&st.z>r.z0&&st.z<r.z1&&st.y>=r.y0&&st.y<r.y1)m=Math.max(m,r.dia(st.x,st.y,st.z));
+    return claro+=(m-claro)*(1-Math.exp(-2.4*dt));
+  }
   // corre después de updLights y updZone: ellos dejan los valores de noche del barrio y aquí se mueven según la hora
   function aplicar(ci){
-    const E=estado=en(ahora()),fuera=1-ci,d=E.dia*fuera,t=E.tarde*fuera,L=C.luz;
+    const E=estado=en(ahora()),adentro=ci*luzDeDia(ci),fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,L=C.luz;
     scene.fog.color.lerp(NIEBLA_DIA,0.9*d).lerp(NIEBLA_TARDE,0.75*t);
     scene.background.copy(scene.fog.color);
     const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+L.brumaAmanecer*E.amanecer*fuera;
     scene.fog.density=dens;
     if(typeof GFU!=="undefined")GFU.fogD.value=dens; // el vidrio lejano lleva su propia copia
-    ambL.color.lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);ambL.intensity+=(L.ambienteDia-0.95)*d;
-    hemiL.color.lerp(CIELO_DIA,d);hemiL.groundColor.lerp(SUELO_DIA,d);hemiL.intensity+=(L.cieloDia-0.5)*d;
+    ambL.color.lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);ambL.intensity+=(L.ambienteDia-0.95)*d+L.ambienteAdentro*E.dia*adentro;
+    hemiL.color.lerp(CIELO_DIA,d);hemiL.groundColor.lerp(SUELO_DIA,d);hemiL.intensity+=(L.cieloDia-0.5)*d+L.cieloAdentro*E.dia*adentro;
     tmp.copy(LUNA).lerp(SOL_DIA,E.dia).lerp(SOL_TARDE,E.alto>-0.04?E.tarde:0);sunL.color.copy(tmp);
     sunL.intensity=lerp(sunL.intensity,L.solDia*fuera+0.1*ci,E.dia)*lerp(E.fuerza,1,ci);
     // la sombra se mueve a saltos de 1°: moviéndola en cada cuadro, sus bordes hierven
