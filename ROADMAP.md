@@ -3,11 +3,11 @@
 Reglas en `ESTANDAR.md`. Lo antiguo está en `docs/archivo/` (no hace falta leerlo); ideas y diseño en `docs/ROADMAP-diseno.md`.
 
 ## Siguiente paso
-Matías juega la rama `claude/project-thread-1w20k3` (Torre como zona habitable, ya aprobada, y pantalla limpia) y dice cómo se siente pelear sin barras ni números.
-Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 líneas" en el panel T), cómo se siente la patada de las armas, si hay demasiadas puertas cerradas, qué personaje se ve peor y qué queda mal puesto en la calle.
+Matías recorre el Maipú real (`?solo&prueba=real`): plaza, avenidas, los dos malls y la PM-01 nueva, y dice cómo se siente. Después, seguir el mapeo hacia el Templo.
 
 ## Estado
-- Mall grande de Pajaritos (por probar, rama `claude/mall-pajaritos`, hecho con Claude): silueta 116 a mano, 3 niveles con 39 recintos (tiendas, súper, centro médico, comidas, baños, bodega), torre y 34 cajas de botín (`maipu-pajaritos*.js`). Ver en `?solo&prueba=real`. Prueba: `node tests/pajaritos.js`. Falta: que Matías lo juegue.
+- Maipú real (por jugar, en `main`, solo con `?prueba=real`, hecho con Claude): Plaza Mayor y metro (`maipu-plaza-metro*.js`), Pajaritos y 5 de Abril (`maipu-avenidas*.js`), mall chico (`maipu-pumay.js`, `maipu-locales.js`), mall grande (`maipu-pajaritos*.js`, prueba `node tests/pajaritos.js`). La plaza y el mall chico son el estándar de detalle.
+- PM-01 en la estación real (por jugar, hecho con Claude): `metro-real.js`; `?pm01=viejo` vuelve a la anterior. Rubén fuma junto a la radio de la boletería (`ruben-vista.js`, `tools/blender/npc/ruben.py`, `npm run trajes npc_ruben`).
 - Duelo 1v1 completo en bruto (por jugar): Duelo en el menú y el amigo entra por Unirse. Arena Techos de Pajaritos (`duelo-arena.js`), armas repartidas, zombis en la calle, al mejor de 5 con aire que sube (`red-duelo.js`, `duelo-vista.js`, `CONFIG.duelo`, `tests/red-duelo.js`). Las habilidades, el fuego y las granadas todavía no dañan al rival.
 - Habilidades por vocación (por jugar, rama `claude/habilidades`, hecho con Claude): táctica (Q, gasta el recurso propio), comodidad (2, queda en el mundo para todos) y definitiva (3, se carga peleando); mando LB · ← · Y. También en red (`RED_VERSION` 16).
   `habilidades.js`, `habilidades-vista.js`, `CONFIG.habilidades`; con `?habilidades` no gastan ni esperan. Libro y teclas a elección con K (`habilidades-libro.js`, `js/core/teclas.js`); íconos en `img/habilidades` (`tools/iconos/habilidades.py`). Pruebas: `node tests/habilidades.js` y `node tests/red-habilidades.js`. Falta: variantes, ajustar números, y guardar generador, flechas y mural con la partida (hoy duran lo que dura la sala).
@@ -27,7 +27,6 @@ Después juega una salida y dice, en orden: si va fluido en 2K (si no, "1080 lí
 - Sin carteles (por jugar, rama `claude/project-thread-chocvo`): fuera todo el texto del mundo 3D; quedan marcas chicas (flechas en el suelo, cruces verdes, letras A y B en las piscinas).
 - Día y noche (por aprobar, rama `claude/project-thread-sk88wi`): 30 min por día, parte al atardecer, sol, luna, contaminación y humo en el cielo (`ciclo-dia.js`, `CONFIG.cielo`, `?hora=12` la fija).
 - PM-01, muebles (por aprobar, rama `claude/project-thread-quo6k3`): 35 muebles y equipos de la base rehechos en Blender (`tools/blender/base.py`, `base2.py`, `base_lib.py`; se colocan con `pieza` en `metro-base.js`). Los modelos antiguos se comprimieron (color WebP, posiciones de 16 bits). Hecho con Claude.
-- Rubén Balacera, guía por radio (por jugar, rama `claude/ruben`, hecho con Claude): de pie junto a la radio de PM-01, fumando, sin animar. `ruben-vista.js`, `modelos/trajes/npc_ruben.glb` (se carga al entrar a la base); receta en `tools/blender/npc/ruben.py` y después `npm run trajes npc_ruben`.
 - PM-01, acabado (por aprobar): texturas a escala, cantos redondeados, sombras, humedad y charcos; radio, purificadora, almacén, clínica, perrera y turnos con sus objetos (`metro-acabado.js`, `metro-estaciones.js`).
 - Pantalla limpia (por aprobar): sin barras, nombres, números ni salpicadura al pegar; solo avisos de aire, caída, Torre y "por qué no se pudo". Se reactiva en `CONFIG.pantalla`.
 - Estilo único de la interfaz (aprobado para la Alfa 0.1, rama `claude/project-thread-zikzkl`, hecho con Claude): letreros de metro para leer, lona y cinta para lo que se toca. Base en `css/estilo.css`, HUD en `css/hud.css`; cada pieza aparece cuando importa (`CONFIG.pantalla.aparece`). Prueba: `node tests/regresion.js hud`.

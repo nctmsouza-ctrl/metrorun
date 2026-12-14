@@ -207,9 +207,9 @@ _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales 
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 `PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:101` `pjTabiques:121` `pjFrente:129` `pjColumnas:156` `pjMacetero:160` `pjBasurero:162` `pjBanca:163` `pjDecoracion:164` `pjPatioComidas:178`
 
-## js/mundo/maipu-pajaritos.js — 26 KB, 215 líneas
+## js/mundo/maipu-pajaritos.js — 27 KB, 221 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjVitrina:73` `pjFachadas:75` `pjOvalo:112` `pjEsquina:116` `pjCuerpoVidrio:141` `pjTorre:147` `pjClima:166` `pjLosa:168` `pjPoligono:171` `pjPisoOchavo:172` `pjTechos:173` `pjVereda:200` `pjLejos:208`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjPerfiles:73` `pjVitrina:79` `pjFachadas:81` `pjOvalo:118` `pjEsquina:122` `pjCuerpoVidrio:147` `pjTorre:153` `pjClima:172` `pjLosa:174` `pjPoligono:177` `pjPisoOchavo:178` `pjTechos:179` `pjVereda:206` `pjLejos:214`
 
 ## js/mundo/maipu-real.js — 13 KB, 198 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
@@ -259,9 +259,9 @@ _desde aquí, coordenadas respecto del centro_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-real.js — 37 KB, 453 líneas
+## js/mundo/metro-real.js — 38 KB, 465 líneas
 _---- cotas (y = cara superior del piso) ----_
-`MEZ:11` `PASO:32` `lienzo:34` `tex:38` `material:86` `box:97` `bar:108` `muro:114` `luz:120` `matMosaico:123` `matNombre:138` `boveda:148` `muroVano:166` `perfilOval:174` `perfilTunel:180` `marco:183` `escalera:191` `baranda:229` `reticulado:236` `mezanina:247` `caja:298` `hall:329` `bordesAnden:364` `pasarela:375` `tunel:385` `tuneles:416` `update:429` `build:434`
+`MEZ:11` `PASO:32` `lienzo:34` `tex:38` `material:86` `box:97` `bar:115` `muro:121` `luz:127` `matMosaico:130` `matNombre:145` `boveda:155` `muroVano:173` `perfilOval:181` `perfilTunel:187` `marco:190` `escalera:198` `baranda:236` `reticulado:243` `mezanina:254` `caja:309` `hall:340` `bordesAnden:375` `pasarela:386` `tunel:396` `tuneles:427` `update:440` `build:446`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
