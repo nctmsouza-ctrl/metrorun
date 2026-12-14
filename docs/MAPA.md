@@ -223,7 +223,7 @@ _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
 `OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
-## js/mundo/maipu-smapa.js — 11 KB, 96 líneas
+## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
 `SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:75` `smLejos:93`
 
@@ -250,6 +250,18 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 ## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
+
+## js/mundo/maipu-b-piezas.js — 10 KB, 60 líneas
+_cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
+`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `bFuera:41` `bLocal:54`
+
+## js/mundo/maipu-b-rubros.js — 12 KB, 52 líneas
+_góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
+`rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
+
+## js/mundo/maipu-alberto-llona.js — 5 KB, 43 líneas
+_el paso entre la oficina y Tesorería, cerrado con plancha_
+`ALL:6` `bMedianera:41` `albertoLlonaConstruir:42`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _

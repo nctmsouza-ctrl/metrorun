@@ -4,7 +4,7 @@
    Aquí van el marco, los muros con vanos, las escaleras y los escombros. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const OR_ANG=0.0594,OR_C=Math.cos(OR_ANG),OR_S=Math.sin(OR_ANG);
-const OR_HECHOS=new Set([57,1,0]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
+const OR_HECHOS=new Set([57,1,0,51,52,53,54,55,56]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
 function orFr(x,z,ang){const c=ang==null?OR_C:Math.cos(ang),s=ang==null?OR_S:Math.sin(ang);FE=[c,s];FF=[-s,c];FO=[x,z];FY=0;AY0=0;AU0=Math.floor(x/16)*16;AV0=Math.floor(z/16)*16;PF={ou:0,ov:0,k:0};PY=0;}
 // caja en un marco girado: mismas caras y mismos bits de "skip" que abx
 function albGir(k,u0,y0,v0,u1,y1,v1,col,skip){let t;
@@ -96,4 +96,4 @@ function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z,o.ang);const p=WP(c,0,
   const rec={x0:p[0]-c+0.6,x1:p[0]+c-0.6,z0:p[2]-d+0.5,z1:p[2]+d-0.5,y0:-1,y1:o.alto,kind:o.kind,dia:o.dia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);
   for(const q of o.botin||[]){const w=WP(q.a,0,q.b);CONFIG.botin.cajas.push({id:q.id,rotulo:q.rotulo,x:+w[0].toFixed(2),y:q.y,z:+w[2].toFixed(2),tabla:q.tabla,da:{}});}
   pyFr();return u;}
-function mrOriente(){smapaConstruir();tesoreriaConstruir();patioConstruir();bibliotecaConstruir();}
+function mrOriente(){smapaConstruir();tesoreriaConstruir();patioConstruir();bibliotecaConstruir();albertoLlonaConstruir();}

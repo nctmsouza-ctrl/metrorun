@@ -16,13 +16,13 @@ function TB(k,p,r,col,o){mas(k,p.length*16,[...p,col]);}function SH(k,u,v,f,col)
 function acolW(x0,y0,z0,x1,y1,z1){const b={x0,x1,y0,y1,z0,z1};if(x1<=x0||y1<=y0||z1<=z0)INV.push(new Error("choque al revés "+[x0,y0,z0,x1,y1,z1].map(v=>v.toFixed(2))).stack);for(const k in b)if(!Number.isFinite(b[k]))malo.push(new Error("choque NaN").stack);COLS.push(b);return b;}
 function duOf(cx,cz,hw,hd){const u={id:DUS.length+1,blds:[]};DUS.push(u);return u;}
 `+["aRand","ivMinus","rectMinus","WP","lq","alb","acol"].map(n=>fn(arq,n)).join("\n")+"\n"+arq.split(/\r?\n/).find(l=>l.startsWith("const girado=")),g);
-const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js","maipu-biblioteca.js","maipu-biblioteca-interior.js"];
+const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js","maipu-biblioteca.js","maipu-biblioteca-interior.js","maipu-b-piezas.js","maipu-b-rubros.js","maipu-alberto-llona.js"];
 for(const f of FUENTES)vm.runInContext(rd(f),g,{filename:f});
 // cada caja queda anotada con su mueble (la llamada a orEn que la dibuja) para buscar piezas que se atraviesen
 vm.runInContext(`var PZ=[],OBJ=0,NOBJ=0,orEn0=orEn,orB0=orB;orEn=function(a,b,c,y,f){const o=OBJ;OBJ=o||++NOBJ;const l=(new Error().stack.split("\\n").slice(2,4).map(s=>(s.match(/at ([^ ]+).*?:(\\d+):\\d+/)||[]).slice(1).join(":")).join(" < "));const v=NOM;if(!o)NOM=l+" ("+a.toFixed(1)+", "+b.toFixed(1)+")";orEn0(a,b,c,y,f);OBJ=o;NOM=v;};var NOM="";
 orB=function(k,a0,b0,a1,b1,y0,y1,col,s){if(a1-a0>1e-3&&b1-b0>1e-3&&y1-y0>1e-3){const p=WP((a0+a1)/2,0,(b0+b1)/2);PZ.push({o:OBJ,n:NOM||k+" "+[a0,b0,a1,b1].map(v=>v.toFixed(1)),x:p[0],z:p[2],e:FE,f:FF,hu:(a1-a0)/2,hv:(b1-b0)/2,y0,y1});}orB0(k,a0,b0,a1,b1,y0,y1,col,s);};
 // de los muebles con piezas redondeadas cuenta su volumen de choque, 3 cm más chico
-var orCol0=orCol;orCol=function(a0,b0,a1,b1,y0,y1){if(OBJ&&a1-a0>0.1&&b1-b0>0.1){const p=WP((a0+a1)/2,0,(b0+b1)/2);PZ.push({o:OBJ,n:NOM,x:p[0],z:p[2],e:FE,f:FF,hu:(a1-a0)/2-0.03,hv:(b1-b0)/2-0.03,y0:y0+0.02,y1});}orCol0(a0,b0,a1,b1,y0,y1);};`,g);
+var enTecho=false,orTecho0=orTecho;orTecho=function(...a){enTecho=true;orTecho0(...a);enTecho=false;};var orCol0=orCol;orCol=function(a0,b0,a1,b1,y0,y1){if(OBJ&&!enTecho&&a1-a0>0.1&&b1-b0>0.1){const p=WP((a0+a1)/2,0,(b0+b1)/2);PZ.push({o:OBJ,n:NOM,x:p[0],z:p[2],e:FE,f:FF,hu:(a1-a0)/2-0.03,hv:(b1-b0)/2-0.03,y0:y0+0.02,y1});}orCol0(a0,b0,a1,b1,y0,y1);};`,g);
 vm.runInContext("mrOriente();var FIJO=TRI,NF=COLS.length;for(const u of DUS){TRI=0;for(const b of u.blds)for(const _ of b.gen(b));u.tri=TRI;}",g);
 const r=vm.runInContext("({FIJO,NF,U:DUS.map(u=>u.tri),COLS,malo,INV,LUZ,C:CONFIG.botin.cajas,POR})",g);
 console.log("triángulos fijos",r.FIJO,"detalle",r.U.join(),"choques",r.COLS.length,"(fijos "+r.NF+") luces",r.LUZ);
@@ -46,6 +46,7 @@ for(const c of r.C){const ok=cerca(c.x,c.y,c.z,0.9);if(!ok)fallas++;console.log(
 for(const [n,x,z,a0,b0,a1,b1,y,min,A=0.0594] of [["hall",180,-71,5,9,12,34,.15,90],["espera",180,-71,.5,9,5,28,.15,25],["funcionarios",180,-71,13,9,16.5,34,.15,30],["archivo",180,-71,3.4,.5,9.8,7.8,.15,15],["cocina",180,-71,10.2,5,16.6,7.8,.15,6],["baños",180,-71,10.2,.5,16.6,4,.15,4],
   ["oficina piso 2",180,-71,1.3,15,10.2,34,4.65,60],["salas piso 2",180,-71,10.6,15,15.8,34.5,4.65,30],["sala de pagos",181.34,-146.53,13.3,.5,33,8,.15,90],["detrás de las ventanillas",181.34,-146.53,14,9.3,29,13.4,.15,35],["bóveda",181.34,-146.53,29.7,9.5,33.4,13.4,.15,6],["oficina de pagos",181.34,-146.53,.5,.5,12.8,9,.15,60],["archivo aplastado",181.34,-146.53,.5,9.4,12.8,13.4,.15,0],["patio",181.34,-146.53,9.5,-15.5,36,-.5,.15,280],["terraza de los toros",181.34,-146.53,37,-15,45,-1,1.65,0],
   ["sala de lectura",184.92,-176.99,.5,.5,15.8,13.7,.2,90,.08],["sala infantil",184.92,-176.99,16.3,.5,27,13.7,.2,85,.08],["auditorio",184.92,-176.99,27.6,.5,40,13.7,.2,0,.08],
+  ["librería",182.2,-116,.5,.8,7,6,.2,14,.0434],["fuente de soda",182.2,-116,.5,12,8,17.6,.2,15,.0434],["peluquería",182.2,-116,.5,18.4,6.6,22.4,.2,10,.0434],["almacén",182.2,-116,.5,28.2,8,33.6,.2,18,.0434],["trámites",180.39,-129.75,2.4,.5,9.4,8.4,.2,22,.0637],["ferretería",192.6,-105.4,1.5,1.4,6.8,5.2,.2,7,.0434],
   ["derrumbe norte",180,-71,1.3,1,15.8,10,4.65,0],["piso 3",180,-71,1.3,1,15.8,39,8.15,0],["techo",180,-71,0,0,17,40,11.85,0]]){
   const ca=Math.cos(A),sa=Math.sin(A);let k=0;for(const [i,j,h] of Q){if(Math.abs(h-y)>0.06)continue;const dx=X0+i*S-x,dz=Z0+j*S-z,a=dx*ca+dz*sa,b=-dx*sa+dz*ca;if(a>a0&&a<a1&&b>b0&&b<b1)k++;}
   const m=k*S*S,ok=min?m>=min:m===0;if(!ok)fallas++;console.log(ok?"✓":"✗",n,m.toFixed(1)+" m²");}
