@@ -16,7 +16,7 @@ const ljTocaHoyo=P=>{const h=CONFIG.piscinaReal.hoyo;let a=1e9,b=-1e9,c=1e9,d=-1
 function lejosSin(M){const q=MAIPU_LEJOS.PARCHE,corta=([a,b,c,d])=>{if(b<=q[0]||a>=q[1]||d<=q[2]||c>=q[3])return [[a,b,c,d]];
     const o=[],z0=Math.max(c,q[2]),z1=Math.min(d,q[3]);if(c<z0)o.push([a,b,c,z0]);if(d>z1)o.push([a,b,z1,d]);if(a<q[0])o.push([a,q[0],z0,z1]);if(b>q[1])o.push([q[1],b,z0,z1]);return o;};
   return Object.assign({},M,{veredas:M.veredas.flatMap(corta),plazas:M.plazas.flatMap(corta)});}
-function maipuLejos(){QFINO=2;ljGrilla();ljChoques();ljEdificios();if(!SIN_DIBUJO)ljDibujo();ljCalle();ljArboles();LJ.G=null;LJ.H.clear();QFINO=0;}
+function maipuLejos(){QFINO=2;ljGrilla();ljChoques();barriosConstruir();ljEdificios();if(!SIN_DIBUJO)ljDibujo();ljCalle();ljArboles();LJ.G=null;LJ.H.clear();QFINO=0;}
 /* ---- la grilla: d = distancia de cada nudo al borde de la calzada más cercana (negativa adentro) ---- */
 function ljGrilla(){const [X0,X1,Z0,Z1]=MAIPU_LEJOS.R,C=LJ.C,nx=(X1-X0)/C,nz=(Z1-Z0)/C,W=nx+1,d=new Float32Array(W*(nz+1)).fill(9),T=new Uint8Array(nx*nz);
   for(const [w,,P] of MAIPU_LEJOS.calles){const r=w/20,m=r+7;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,u=bx-ax,v=bz-az,l=u*u+v*v||1;
