@@ -11,7 +11,7 @@ function pzAlcorque(x,z,y,r){ // taza con solera y rejilla a medio robar
   pzPiso("G",[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],y+0.012,0x3c3226);for(const [a,b,w,d] of [[0,-r,r*2+0.12,0.1],[0,r,r*2+0.12,0.1],[-r,0,0.1,r*2],[r,0,0.1,r*2]])pzCaja("PZ_HOR",x+a,y,z+b,w,0.05,d,0,0x8c887e,{sinBase:true});
 }
 let PZ_LEVE=false; // árboles del Maipú lejano: sin ramitas con hojas encima y con menos caras
-const pzTrozo=(a,b,r0,r1,n,seco)=>{if(PZ_LEVE){if(!seco&&r0<0.075)return;n=r0>0.14?5:3;}if(!SIN_DIBUJO)woodSeg(a[0],a[1],a[2],b[0],b[1],b[2],r0,r1,n,seco?"B|1":"B|0");};
+const pzTrozo=(a,b,r0,r1,n,seco)=>{if(PZ_LEVE){if(!seco&&r0<0.075)return;n=r0>0.14?5:3;}if(!SIN_DIBUJO){const q=QFINO;QFINO=r0<0.13?1:0;woodSeg(a[0],a[1],a[2],b[0],b[1],b[2],r0,r1,n,seco?"B|1":"B|0");QFINO=q;}};
 // árbol de copa. tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco
 function pzArbol(x,z,h,tipo,y,sem){
   const R=aRand(sem),r=(a,b)=>a+(b-a)*R(),seco=tipo===2,b=clamp(h*0.032,0.12,0.42),la=r(0,6.3),li=r(0.1,0.5)*(h/10),hf=h*(tipo===1?0.3:0.38),F=[x+Math.cos(la)*li,y+hf,z+Math.sin(la)*li],W=h*(tipo===0?0.42:tipo===1?0.34:0.34);

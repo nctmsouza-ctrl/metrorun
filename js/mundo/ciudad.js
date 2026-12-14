@@ -126,6 +126,7 @@ const [t,a,b]=key.split("|"),c=parseInt(a),f=(t==="x"||t==="c")?parseFloat(b||"0
   return VCK[key]=[t==="r"?"R":t==="e"?"E":t==="p"?"P":t==="q"?"Q":t==="g"?"G":t==="c"?"C":t==="u"?"U":"X",((c>>16)&255)/255*f,
   ((c>>8)&255)/255*f,(c&255)/255*f];
   }
+let QFINO=0; // 1: trozos de 125 m que se ocultan pasado CONFIG.mundo.radioMedio (ramas finas); 2: hormigón en trozos de 250 m (Maipú lejano)
 function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){if(SIN_DIBUJO)return;
   const t0=key.charCodeAt(0),vc=(key[1]==="|"&&(t0===114||t0===101||t0===120||t0===112||t0===113||t0===103||t0===99||t0===117))?vcOf(key):null;
   if(!uvr){
@@ -136,7 +137,7 @@ function quad(key,p0,p1,p2,p3,nx,ny,nz,u,v,uvr){if(SIN_DIBUJO)return;
       if(v<1e-4)v=Math.hypot(p2[0]-p0[0],p2[1]-p0[1],p2[2]-p0[2])/sc;
     }
   }
-  const B=bat((vc?vc[0]+(LOTE&&(vc[0]==="E"||vc[0]==="X")?LOTE:""):key)+"@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500)),b=B.n;
+  const B=bat((vc?vc[0]+(LOTE&&(vc[0]==="E"||vc[0]==="X")?LOTE:""):key)+(QFINO===2&&vc&&vc[0]==="R"?"@n"+Math.floor((p0[0]+1200)/250)+"."+Math.floor((p0[2]+800)/250):QFINO===1?"@f"+Math.floor((p0[0]+1200)/125)+"."+Math.floor((p0[2]+800)/125):"@"+Math.floor((p0[0]+1200)/500)+"."+Math.floor((p0[2]+800)/500))),b=B.n;
   for(let q=0;q<4;q++){
     const p=q===0?p0:q===1?p1:q===2?p2:p3;
     B.pos.p3(p[0],p[1],p[2]);
@@ -205,7 +206,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
     });
     m.customDepthMaterial=LEAF_DEPTH_MAT;
   }
-  g.computeBoundingSphere();if(k.includes("@c"))m.userData.cerca=CONFIG.mundo.radioCerca;else if(k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMedio; // detalle chico: solo de cerca
+  g.computeBoundingSphere();if(k.includes("@c"))m.userData.cerca=CONFIG.mundo.radioCerca;else if(k.includes("@f"))m.userData.cerca=k.startsWith("PZ_MET")?CONFIG.mundo.radioFierros:CONFIG.mundo.radioMedio; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
   scene.add(m);
   if(m.material.fog!==false)BATM.push(m);
