@@ -238,6 +238,19 @@ const CONFIG = {
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
 
+  /* ---- Duelo 1v1 (js/core/red-duelo.js): partida creada con ?duelo=1 ---- */
+  duelo: {
+    jugadores: 2,
+    dano: 1,           // multiplicador del daño de las armas contra el otro jugador
+    cabeza: 1.5,
+    radio: 0.34,       // m: grosor del cuerpo como blanco
+    sobreTiro: 0.37,   // m de cuerpo por encima de la altura desde donde dispara
+    atrasoMax: 0.3,    // s: hasta cuánto se retrocede al rival para compensar la conexión
+    adelanto: 0.25,    // s que se le perdona a un tiro que llega antes de lo que da la cadencia
+    reaparecer: 3,     // s
+    proteccion: 1      // s sin recibir daño del rival al reaparecer
+  },
+
   /* ---- Habilidades: tres por vocación (js/juego/habilidades.js; lo que se ve, en habilidades-vista.js) ----
      tactica: gasta el recurso propio (costo, de 100) y espera "recarga" s · comodidad: solo espera · definitiva: se carga peleando
      zona: lo que deja en el mundo. dura: s (0: queda puesto) · max: cuántas por jugador; al poner otra se va la más vieja · radio y alcance: m

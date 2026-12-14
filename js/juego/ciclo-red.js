@@ -35,7 +35,7 @@ function cicloCerca(){
   for(const [id,k,t,lev,de] of CIC.caidos){
     const o=otros.get(id);
     if(!o||!!o.s.pm!==!!st.pm||Math.abs(o.pos.y-st.y)>2||caidoDist(o.s,st.x,st.z,o.pos)>CAIDA_.alcanza)continue;
-    if(k==="muerto"){murio="MURIÓ · VUELVE A PM-01 EN "+Math.ceil(t)+" s";continue;}
+    if(k==="muerto"){if(!red.duelo)murio="MURIÓ · VUELVE A PM-01 EN "+Math.ceil(t)+" s";continue;}
     CIC.cerca=true;
     return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN E · LEVANTAR AL "+misNombre(id);
   }
@@ -43,6 +43,7 @@ function cicloCerca(){
 }
 // a quién le puede llegar un dardo que cura, disparado por j
 function curables(j){
+  if(red.duelo)return [];
   const L=[...otros.values()].filter(o=>o.id!==j.id&&!o.s.pm).map(o=>({id:o.id,st:o.pos}));
   if(!j.local)L.push({id:red.id,st});
   return L;
@@ -55,6 +56,7 @@ function reanimaA(id){
 }
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
+  if(e.t==="pega"||e.t==="duelo"){dueloSuceso(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");
@@ -69,7 +71,9 @@ function cicloSuceso(e){
   }else if(!mio)return;
   else if(e.t==="muere"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");}
   else if(e.t==="vuelve"){
-    ciclo.aire=nuevoAire();ciclo.fuera=false;st.en=enMax();
+    ciclo.aire=nuevoAire();st.en=enMax();
+    if(red.duelo)return; // vuelve ahí mismo, no a PM-01
+    ciclo.fuera=false;
     toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
   }
   else if(e.t==="guarda")addXP(e.xp);

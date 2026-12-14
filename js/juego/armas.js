@@ -62,7 +62,7 @@ const RAYO={e:null,t:0,cabeza:false,zona:0};
 function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
   RAYO.e=null;RAYO.t=max;RAYO.cabeza=false;
   const A=dx*dx+dz*dz;
-  for(const e of enemies){
+  for(const e of RIVALES.length&&!ZR.ajeno?enemies.concat(RIVALES):enemies){ // en un duelo, también el otro jugador
     if(e.hp<=0)continue;
     const r=(e.blanco||e.r)+(margen||0.06),cx=ox-e.x,cz=oz-e.z,y0=e.y+(e.air||0),y1=y0+e.h+0.1;
     let t0=0,t1=max;
@@ -233,6 +233,7 @@ function updVuelo(dt){
       amigo.st.hp=Math.min(hpMax(amigo.prog),amigo.st.hp+a.cura);
       popup("+"+a.cura,amigo.st.x,amigo.st.y+2,amigo.st.z,"#7fdca8");s.a=false;s.m.visible=false;continue;
     }
+    if(h.e&&h.e.rival){s.a=false;s.m.visible=false;continue;} // duelo: el daño lo pone el servidor
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
       impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col,h.zona);
@@ -310,7 +311,8 @@ function dispararArma(j,id,dir,op={}){
     for(let i=0;i<(a.perdigones||1);i++){
       const d=desviar(d0,k),muro=rayoMuro(ox,oy,oz,d[0],d[1],d[2],lim),suelo=d[1]<0?-oy/d[1]:Infinity,T=Math.min(lim,muro,suelo);
       const h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],T),L=h.t,x=ox+d[0]*L,y=oy+d[1]*L,z=oz+d[2]*L;
-      if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
+      if(h.e&&h.e.rival); // duelo: el daño lo pone el servidor
+      else if(h.e){ // los perdigones que dan en el mismo enemigo se suman en un solo golpe
         const s=suma.get(h.e)||{n:0,cab:0,d,x,y,z,zona:h.zona};s.n++;if(h.cabeza)s.cab++;suma.set(h.e,s);
       }else if(T<lim){puff(x,y,z,a.perdigones?1:3,0xb0aa9c,1.6,1.4);if(typeof FXT!=="undefined")FXT.chispa(x,y,z,!!a.perdigones);}
       if(i<4){const ex=x-bx,ey=y-by,ez=z-bz,l=Math.hypot(ex,ey,ez)||1;estela(bx,by,bz,[ex/l,ey/l,ez/l],l);}

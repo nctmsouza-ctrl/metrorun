@@ -55,7 +55,7 @@ function habZona(z,dt){
 function habHace(j,k,p,ev){
   const v=habVoc(j),H=HAB[v]?.[k],[x,y,z,...p2]=p;
   if(H.zona){zonaPone(zonaNueva(H.zona,x,y,z,j,{p2:p2.length?p2:null}));return;}
-  const cerca=players.filter(q=>!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio);
+  const cerca=players.filter(q=>(q===j||!redMundo?.duelo)&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio);
   if(v==="atleta"){
     const L=cerca.filter(q=>q.st.hp>0&&!q.st.inmovil);
     for(const q of L)q.st.inT=H.dura;

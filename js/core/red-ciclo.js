@@ -48,8 +48,15 @@ function cicloKilos(id){
 // lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó]
 const cicloValido=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3;
 // vida 0 en el servidor: queda caído y los demás pueden levantarlo (la llama hurt)
-function redCae(j,k="caido"){
+// de: quién lo mató, en un duelo
+function redCae(j,k="caido",de=null){
   if(!redMundo)return false;
+  if(redMundo.duelo){ // en el duelo no hay caídos: muere al tiro
+    if(j.caida)return true;
+    j.caida={k:"muerto",t:DU.reaparecer,lev:0};j.st.inmovil=true;j.st.arrastra=false;
+    redMundo.mis.ev.push(["ciclo",{t:"duelo",j:j.id,q:de?de.id:0}]);
+    return true;
+  }
   const t=k==="caido"?CAIDA_.caidoCombate:CAIDA_.desmayo;
   if(j.caida&&(j.caida.k!=="desmayo"||k==="desmayo"))return true;
   const antes=j.caida?j.caida.t:Infinity;
@@ -63,7 +70,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
   const ev=w.mis.ev,s=j.st;
   if(que==="cura"){
     const q=js.find(k=>k.id===dato),a=ARMAS.dardosCorta;
-    if(q&&q!==j&&!s.inmovil&&j.vocacion==="medica"&&!(j.esperaCura>0)&&q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-s.x,q.st.z-s.z)<a.alcance*1.3){
+    if(q&&q!==j&&!w.duelo&&!s.inmovil&&j.vocacion==="medica"&&!(j.esperaCura>0)&&q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-s.x,q.st.z-s.z)<a.alcance*1.3){
       const n=Math.min(a.cura,hpMax(q.prog)-q.st.hp);
       j.esperaCura=a.recarga*0.8;q.st.hp+=n;ev.push(["ciclo",{t:"cura",j:j.id,q:q.id,n:Math.round(n)}]);
     }
@@ -128,7 +135,8 @@ function redPasoCiclo(w,js,dt){
       if(c.k==="muerto"){
         j.caida=null;j.caidas++;s.inmovil=false;s.hp=hpMax(j.prog);s.invuln=2;s.sta=100;s.exh=false;
         torreSuelta(s);
-        if(w.prueba){const p=(w.prueba==="sudario"?SUD:ARI).pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
+        if(w.duelo)dueloVuelve(j);
+        else if(w.prueba){const p=(w.prueba==="sudario"?SUD:ARI).pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
         ev.push(["ciclo",{t:"vuelve",j:j.id}]);
       }else{s.arrastra=false;j.caida={k:"muerto",t:CAIDA_.reaparecer,lev:0};ev.push(["ciclo",{t:"muere",j:j.id}]);}
     }

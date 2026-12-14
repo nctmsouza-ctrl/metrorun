@@ -28,7 +28,7 @@ function redServidor(){
 }
 const red2=v=>Math.round((v||0)*100)/100;
 function redMundoNuevo(g){
-  return {sud:{},t0:performance.now(),mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],
+  return {sud:{},t0:performance.now(),mis:misionesNuevas(g),alijo:alijoNuevo(g&&g.alijo),puertas:puertasNuevas(),enemigos:[],ruidos:[],za:[],zonas:[],ataques:[],muertes:[],duelo:false,balas:[],
     camps:CAMPS.map(c=>({...c,active:false,slots:[],alertT:0,patrolIndex:0,patrolWait:0,targetCount:c.baseCount}))};
 }
 // ejecuta fn con los enemigos, focos, ruidos, ataques y jugadores de esa sala puestos en las listas globales
@@ -139,7 +139,11 @@ function redGolpe(e,dmg,kx,kz,kb,stun,zona){
 }
 function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen
-function redTiro(id,dir,op){if(!ZR.ajeno)ZR.tiros.push([id,red2(dir[0]),red2(dir[1]),red2(dir[2]),red2(op.fuerza??1),Math.round(op.dist||0)]);}
+function redTiro(id,dir,op){
+  if(ZR.ajeno)return;
+  if(red.duelo){const r=v=>Math.round(v*1e4)/1e4;ZR.tiros.push([id,...dir.map(r),red2(op.fuerza??1),Math.round(op.dist||0),r(op.abanico||0)]);return;} // aquí el servidor repite el tiro: va más fino
+  ZR.tiros.push([id,red2(dir[0]),red2(dir[1]),red2(dir[2]),red2(op.fuerza??1),Math.round(op.dist||0)]);
+}
 // agrega al mensaje de comandos lo que pasó con las armas desde el último envío
 function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);

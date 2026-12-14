@@ -96,4 +96,5 @@ function updOtros(dt){
     const e=clamp(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)/9,0.7,5); // el letrero se lee igual de cerca que de lejos
     o.letrero.scale.set(2.4*e,0.45*e,1);o.letrero.position.y=1.9+0.25*e;
   }
+  dueloMira();
 }

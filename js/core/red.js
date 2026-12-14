@@ -5,7 +5,7 @@
 "use strict";
 const red={
   ws:null,id:0,codigo:"",vocacion:"",jugadores:[],max:0,ips:[],puerto:0,caida:false,
-  mia:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
+  mia:false,duelo:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
   med:{correcciones:0,maxima:0,suma:0,ida:0,mensajes:0} // medidas (las lee tests/red-navegadores.js)
@@ -30,13 +30,13 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false){
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(modo==="crear"&&dueloPide()?{duelo:true}:{}),...(continuar&&!dueloPide()?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){red.mia=modo==="crear"&&!jefePide();if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!red.duelo;if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };

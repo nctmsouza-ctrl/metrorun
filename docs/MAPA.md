@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 54 KB, 674 líneas
+## js/config.js — 55 KB, 687 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -290,9 +290,9 @@ _proyectiles enemigos (los propios están en armas.js)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 24 KB, 419 líneas
+## js/juego/armas.js — 24 KB, 421 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:90` `MIRA:94` `apuntar:96` `dispersion:121` `desviar:128` `ESTELAS:136` `estela:142` `bocaArma:151` `VUELO:158` `lanzar:167` `CLAVADAS:185` `clavar:186` `updClavadas:193` `impacto:203` `AR_DUERME:215` `updVuelo:216` `encarar:263` `golpear:268` `tubazo:277` `dispararArma:300` `disparar:332` `K_ALZA:356` `armasEntrada:358` `updArmas:383` `sueltaMunicion:409`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:90` `MIRA:94` `apuntar:96` `dispersion:121` `desviar:128` `ESTELAS:136` `estela:142` `bocaArma:151` `VUELO:158` `lanzar:167` `CLAVADAS:185` `clavar:186` `updClavadas:193` `impacto:203` `AR_DUERME:215` `updVuelo:216` `encarar:264` `golpear:269` `tubazo:278` `dispararArma:301` `disparar:334` `K_ALZA:358` `armasEntrada:360` `updArmas:385` `sueltaMunicion:411`
 
 ## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -366,13 +366,17 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:93` `redPasoMisiones:99` `misionesFoto:119` `misionesVer:128`
 
-## js/core/red-ciclo.js — 8 KB, 139 líneas
+## js/core/red-ciclo.js — 8 KB, 147 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `CIR:25` `caidoDist:27` `alijoNuevo:32` `cicloKilos:44` `redCae:51` `cicloUsar:62` `redPasoCiclo:96`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `CIR:25` `caidoDist:27` `alijoNuevo:32` `cicloKilos:44` `redCae:52` `cicloUsar:69` `redPasoCiclo:103`
 
-## js/core/red-enemigos.js — 13 KB, 254 líneas
+## js/core/red-duelo.js — 6 KB, 112 líneas
+_s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
+`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloVuelve:94` `dueloMira:102` `dueloSuceso:107`
+
+## js/core/red-enemigos.js — 14 KB, 258 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:144` `redVida:156` `redEnemigosEstado:166` `redQuitar:216` `redAtaque:218` `updZombisRed:233`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:148` `redVida:160` `redEnemigosEstado:170` `redQuitar:220` `redAtaque:222` `updZombisRed:237`
 
 ## js/core/camara.js — 28 KB, 428 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
@@ -430,9 +434,9 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
 
-## js/juego/ciclo-red.js — 5 KB, 93 líneas
+## js/juego/ciclo-red.js — 5 KB, 97 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:51` `cicloSuceso:56` `alijoPide:88` `alijoRed:92`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `cicloSuceso:57` `alijoPide:92` `alijoRed:96`
 
 ## js/juego/misiones-red.js — 3 KB, 61 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
@@ -446,7 +450,7 @@ _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
 `RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:54` `redComenzar:58` `redInfo:80` `redCuadro:89` `redEstado:128` `redPuertas:154` `redUsarTecla:161`
 
-## js/juego/red-otros.js — 6 KB, 100 líneas
+## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:43` `otroMuestra:58` `updOtros:80`
 
