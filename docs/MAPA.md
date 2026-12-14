@@ -211,9 +211,9 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _planta del piso (en L) sin el núcleo_
 `PT_CUARTOS:19` `PT_TIPOS:21` `PT_BOTIN:28` `ptMarco:29` `ptPunto:31` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptNucleo:66` `ptGenerador:84` `ptVentanal:94` `ptTab:99` `ptPiso:101` `ptCamilla:117` `ptAmueblar:121` `PT_ARMA:133` `ptVer:165`
 
-## js/mundo/maipu-pajaritos.js — 27 KB, 222 líneas
+## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `pjVereda:207` `pjLejos:215`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
 
 ## js/mundo/maipu-real.js — 13 KB, 198 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_

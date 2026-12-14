@@ -71,7 +71,7 @@ function ptNucleo(){const C=PJC,T=PJ_TT,[h0,m0,h1,m1]=PT.hueco,F=[PJ_F[1],(PJ_F[
   pyBC("pint",h0,m0-0.12,h1,m0,PJ_F[1],T+2.7,C.blanco); // muro entre la escala y el pasillo
   // muro poniente con una puerta por piso, cierre oriente y losas
   const op=[];for(let k=1;k<=PT.NF;k++)op.push([PT.puerta[0],PT.puerta[1],ptY(k),ptY(k)+2.25]);
-  pyMuro("pint","w",PJ_NUCLEO[0],-53,-46,PJ_F[2]-0.35,T,op,C.blanco,0.3);pyBC("pint",-41.55,-52.7,-41.42,-46.3,PJ_PAR,T-0.3,C.blanco);
+  pyMuro("pint","w",PJ_NUCLEO[0]-0.02,-52.98,-46.02,PJ_F[2]-0.35,T,op,C.blanco,0.3);pyBC("pint",-41.55,-52.7,-41.42,-46.3,PJ_PAR,T-0.3,C.blanco);
   pyBC("conc",-52,-46.3,-46,-46,PJ_F[2]-0.35,PJ_F[2],C.horm);
   for(let k=1;k<=PT.NF+1;k++)for(const r of ptNucleoSinEscala()){const y=ptY(k);pyB("conc",r[0],r[1],r[2],r[3],y-0.3,k>PT.NF?y-0.01:y,C.hormO);if(k<=PT.NF)pyPlano("pybal",r[0],r[1],r[2],r[3],y+0.005,true,C3(0xb8bcbc));pyPlano("pint",r[0],r[1],r[2],r[3],y-0.305,false,C.blanco);}
   // ascensor
@@ -97,7 +97,7 @@ function ptVentanal(s,c,a0,a1,y,sd,ciego){const C=PJC,o=s==="n"||s==="e"?-1:1,yc
   const n=Math.max(1,Math.round((a1-a0)/1.4)),w=(a1-a0)/n;for(let i=0;i<=n;i++){const a=clamp(a0+i*w-0.03,a0,a1-0.06);B("met",a,a+0.06,0.03,0.13,y+1.07,yc,C.alum);
     if(i<n&&R()<0.4){const h=yc-0.12-R()*1.5;B("lac",a0+i*w+0.06,a0+(i+1)*w-0.04,0.16,0.175,Math.max(y+1.1,h),yc-0.04,C3(0xc4c6c2));}}} // persiana a medio bajar
 function ptTab(hz,c,a0,a1,y,ps){const yt=y+PT.CIELO,v=(ps||[]).map(p=>[p[0],p[1],y,y+2.15]);pyMuro("pint",hz?"n":"e",c+0.06,a0,a1,y,yt,v,pjMuroBlanco(),0.12);
-  for(const p of ps||[])for(const a of [p[0]-0.05,p[1]]){if(hz)pyB("met",a,c-0.075,a+0.05,c+0.075,y,y+2.2,PJC.alum);else pyB("met",c-0.075,a,c+0.075,a+0.05,y,y+2.2,PJC.alum);}}
+  for(const p of ps||[])for(const a of [p[0]-0.05,p[1]-0.02]){if(hz)pyB("met",a,c-0.075,a+0.07,c+0.075,y,y+2.2,PJC.alum);else pyB("met",c-0.075,a,c+0.075,a+0.07,y,y+2.2,PJC.alum);}}
 function ptPiso(k){const C=PJC,y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1300+k),tono=[0x5a8aa8,0x5a9a7a,0xb08a4a,0x8a6a9a,0x4a8a9a,0xa86a5a][k-1];
   for(const r of ptPlanta()){pyPlano("pybal",r[0],r[1],r[2],r[3],y+0.005,true,C3(0xc4c8c6));pyPlano("pint",r[0],r[1],r[2],r[3],yc,false,C.blanco);}
   let i=0;for(const f of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,-46,M],["e",E,S,-53],["s",S,W,E],["w",W,S,N]])ptVentanal(f[0],f[1],f[2],f[3],y,1310+k*10+i++,k===1&&f[0]==="w"); // el piso 1 da al muro del patio de comidas
@@ -126,7 +126,7 @@ function ptAmueblar(q,tipo,k,i){const [id,e0,n0,e1,n1,front]=q,m=mlMarco({e0:e0+
   ML=null;PY=0;}
 const ptAzul=()=>C3(0x2a5a78);
 const ptCama=R=>(w,d)=>{pb("met",0.05,0.12,0.08,w-0.05,0.6,d-0.08,PJM);pb("cuero",0,0.6,0.02,w,0.72,d-0.02,ptAzul());pb("cuero",w-0.5,0.72,0.05,w,0.84,d-0.05,ptAzul());if(R()<0.7)pb("fab",0.1,0.72,0.04,w-0.6,0.735,d-0.04,PJB);pb("met",w-0.04,0.3,0,w,1.05,d,PJM);pcol(0,0,w,d,0.76);};
-const ptPC=(x,z)=>{pb("dark",x+0.2,0.76,z+0.12,x+0.3,0.88,z+0.2,PJN);pb("dark",x,0.86,z+0.12,x+0.5,1.18,z+0.16,PJN);pb("plas",x+0.02,0.76,z+0.28,x+0.46,0.785,z+0.44,PJO);};
+const ptPC=(x,z,h=0.76)=>{pb("dark",x+0.2,h,z+0.12,x+0.3,h+0.12,z+0.2,PJN);pb("dark",x,h+0.1,z+0.12,x+0.5,h+0.42,z+0.16,PJN);pb("plas",x+0.02,h,z+0.28,x+0.46,h+0.025,z+0.44,PJO);};
 const ptEscritorio=R=>(w,d)=>{pb("wood",0,0.72,0,w,0.76,d,C3(0xc8b898));pb("lac",0.02,0,0.05,0.42,0.72,d-0.05,PJB);pb("met",w-0.06,0,0.05,w-0.02,0.72,d-0.05,PJO);ptPC(w*0.45,0.05);if(R()<0.6)pb("lac",0.1,0.76,0.2,0.32,0.79,0.5,PJB);pcol(0,0,w,d,0.76);};
 const ptGabinete=(R,env)=>(w,d)=>{pb("lac",0,0,0,w,0.9,d,PJB);pb("lac",0,0.9,0,w,2,0.04,PJB);for(const x of [0,w-0.03])pb("lac",x,0.9,0,x+0.03,2,d-0.08,PJB);for(const y of [1.25,1.62]){pb("lac",0,y,0,w,y+0.025,d-0.08,PJB);pjMercaderia(0.06,w-0.06,y+0.025,0.06,d-0.12,0.24,env,R,0.55);}pb("lac",0,2,0,w,2.04,d-0.06,PJB);pb("met",w/2-0.01,0.5,d,w/2+0.01,0.62,d+0.02,PJM);pcol(0,0,w,d,2);};
 const ptSuero=()=>{CY("met",0.25,0,0.25,0.22,0.05,PJM,10);pb("met",0.24,0.05,0.24,0.26,1.8,0.26,PJM);pb("met",0.1,1.78,0.24,0.4,1.8,0.26,PJM);pb("plas",0.12,1.5,0.24,0.2,1.75,0.27,PJB);pcol(0.15,0.15,0.35,0.35,1.8);};
@@ -158,7 +158,7 @@ const PT_ARMA={
     for(let x=0.2;x+2<W*0.6;x+=2.4)mlMuro("b",x,2,0.85,li);mlMuro("b",W-2.6,2.4,0.5,(w,d)=>{pb("met",0,0.05,0,w,1.9,d,C3(0x6a7a84));for(let x=0.4;x<w;x+=0.4)pb("dark",x-0.005,0.08,d,x+0.005,1.88,d+0.004,PJN);pcol(0,0,w,d,1.9);});
     mlSuelta(W/2-0.8,D*0.42,1.6,0.8,0,(w,d)=>{pjMesa(w,d,C3(0xb09878));});for(const x of [W/2-0.7,W/2+0.2])mlSuelta(x,D*0.42-0.6,0.5,0.5,0,()=>pjSilla(C3(0x2a7ab8),R()<0.4));},
   espera(R,id){const W=ML.W,D=ML.D,c=C3(0x2a7ab8),fila=(w,d)=>{const n=Math.floor(w/0.6);for(let i=0;i<n;i++){const x=i*0.6;pb("plas",x+0.03,0.42,0.05,x+0.55,0.46,0.5,c);pb("plas",x+0.03,0.46,0.02,x+0.55,0.88,0.06,c);}pb("met",0,0.36,0.2,w,0.41,0.28,PJN);for(const x of [0.2,w-0.28])pb("met",x,0,0.1,x+0.08,0.36,0.4,PJN);pcol(0,0,w,d,0.5);};
-    if(id==="NN"){for(let z=0.6;z+1<D-2;z+=1.9)for(const x of [0.5,4.9])if(R()<0.85)mlSuelta(x,z,3,0.55,0,fila);mlSuelta(3.4,D-1.8,3.2,0.75,2,(w,d)=>{pjMeson(w,d,1.1,PJB);pb("lac",0,0.3,d,w,0.5,d+0.01,c);ptPC(0.5,0.1);});return;}
+    if(id==="NN"){for(let z=0.6;z+1<D-2;z+=1.9)for(const x of [0.5,4.9])if(R()<0.85)mlSuelta(x,z,3,0.55,0,fila);mlSuelta(3.4,D-1.8,3.2,0.75,2,(w,d)=>{pjMeson(w,d,1.1,PJB);pb("lac",0,0.3,d,w,0.5,d+0.01,c);ptPC(0.5,0.1,1.1);});return;}
     for(const s of ["l","r"])for(let z=1.5;z+2.4<D-0.6;z+=2.7)mlMuro(s,z,2.4,0.55,fila);}
 };
 /* ---- qué se dibuja. Lo llama pjVer antes de cada pasada: el piso de la cámara (en la escala, los dos vecinos) y, afuera, el vidrio con interior simulado ---- */

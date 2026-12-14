@@ -38,7 +38,7 @@ function pjArco(P,Q,t0,t1,y0,y1,col){const p=pjLin(P,Q).p,r=(t1-t0)/2,m=(t0+t1)/
   for(let i=1;i<4;i++){const a=t0+(t1-t0)*i/4;pjCaja("met",P,Q,a-0.03,a+0.03,y0,f(a),-0.2,-0.1,PJC.blanco);}
   for(const y of [y0,y0+(y1-y0)*0.45])pjCaja("met",P,Q,t0,t1,y,y+0.07,-0.2,-0.1,PJC.blanco);}
 /* ---- registro (lo llama maipuReal en ?prueba=real) ---- */
-function mrPajaritos(){
+function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
   const e0=-104.6,cx=pyX((e0+PJ_E)/2),cz=pyZ((PJ_S-16.2)/2),W=PJ_E-e0,D=-16.2-PJ_S;
   const b={cx,cz,W,D,face:"s",kind:"shop",op:[],lv:[],seed:116,gen:pajaritosDetalle,noDet:false},u=duOf(cx,cz,W/2,D/2,true);u.blds.push(b);PAJARITOS={b,u,u2:[]};
   AS=ASTAT;ACH="@pajaritos";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;pyFr();
@@ -64,8 +64,8 @@ function mrPajaritos(){
 }
 // niveles a la vista: el propio; desde el borde del atrio, también los otros dos; desde la calle, el primero
 function pjVer(){const C=camera.position,e=C.x-25,n=12-C.z,torre=ptVer(e,n,C.y),den=!torre&&e>-104.6&&e<PJ_E&&n>PJ_S&&n<-16.2&&C.y<PJ_NO,p=!den?0:C.y<PJ_F[1]-0.2?0:C.y<PJ_F[2]-0.2?1:2,
-    atrio=den&&e>-85&&e<-65&&n>-58&&n<-38,alto=!den&&!torre&&C.y>6;
-  for(const u of PAJARITOS.u2)if(u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=k===p||atrio&&Math.abs(k-p)<2||alto&&k<2;}}
+    atrio=den&&e>-85&&e<-65&&n>-58&&n<-38,alto=!den&&!torre&&C.y>9;
+  for(const u of PAJARITOS.u2)if(u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=!torre&&!alto&&k===p||atrio&&Math.abs(k-p)<2||alto&&k===1;}}
 /* ---- fachadas rectas ---- */
 // paño de placas: juntas finas cada 1,5 × 0,85 m sobre el muro
 function pjPlacas(s,c,a0,a1,y0,y1){const o=s==="n"||s==="e"?0.012:-0.012;for(let a=a0+1.5;a<a1-0.2;a+=1.5)pyCara("lac",s,c+o,a,a+0.025,y0,y1,PJC.junta);for(let y=y0+0.85;y<y1-0.1;y+=0.85)pyCara("lac",s,c+o,a0,a1,y,y+0.025,PJC.junta);}
@@ -144,7 +144,7 @@ function pjEsquina(){const C=PJC,K=C.negro,top=11.2,alto=12.9,lado=(P,Q)=>pjLin(
   // cornisa escalonada en todo el ochavo
   for(const [P,Q] of [[PJ_D,PJ_EE],[PJ_EE,PJ_FF],[PJ_FF,PJ_G],[PJ_G,PJ_H],[PJ_H,PJ_I]]){const L=lado(P,Q);
     pjCaja("stuc",P,Q,-0.1,L+0.1,top,top+0.5,-0.35,0.2,K);pjCaja("stuc",P,Q,-0.2,L+0.2,top+0.5,alto-0.3,-0.35,0.36,K);pjCaja("stuc",P,Q,-0.28,L+0.28,alto-0.3,alto,-0.35,0.55,K);pjChoque(P,Q,0,L,top,alto,0.35);}
-  pyMuro("stuc","w",-50.5,-31.2,-16.25,PJ_F[2],alto,[[-31,-20,PJ_F[2],alto+1]],K,0.3);
+  pyMuro("stuc","w",-50.5,-27.9,-16.25,PJ_F[2],alto,[[-28,-20,PJ_F[2],alto+1]],K,0.3);
 }
 /* ---- torre médica: dos cuerpos de vidrio verdoso, núcleo de hormigón con balcones y sala de máquinas ---- */
 function pjCuerpoVidrio(s,c,a0,a1,sd){const C=PJC,H=3.35,y0=PJ_PAR,R=aRand(sd*31+7),o=s==="n"||s==="e"?1:-1,n=Math.round((a1-a0)/1.4),w=(a1-a0)/n;
@@ -204,10 +204,11 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
     aseg("met",pyP3(e+1.2,PJ_F[2],-18.6),pyP3(e+0.5,15.3,-17.6),0.14,C.oscuro);pyCol(e+1.05,-18.75,e+1.35,-18.45,PJ_F[2],13);}
 }
 /* ---- vereda de Pajaritos: tres palmeras en sus jardineras, a unos 7 m de los árboles de la calle (que pone maipu-real.js) ---- */
+const PJ_SIN_ARBOL=[]; // sitios donde el modelo del sector trae un árbol pegado a la vitrina (los anota mrPajaritos)
 function pjVereda(){const C=PJC,R=aRand(1161),tr=C3(0x6a5844),ho=C3(0x4a5a34);
   for(const [e,n,h] of [[-35.6,-47.6,9.5],[-35.8,-29,8],[-35.4,-22,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
     for(let i=0;i<5;i++)acylL("wood",pyX(e),0.75+h*i/5,pyZ(n),0.42-i*0.03,h/5+0.02,8,cmul(tr,0.85+R()*0.3),false);pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);
-    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=3.1+R()*0.8,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
+    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=2.5+R()*0.6,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
       for(let j=0;j<3;j++){const A=q(j/3),B=q((j+1)/3),f=j===2?0.25:1,g=j===0?0.4:1,P=(v,s,k)=>pyP3(e+v[0]+sx*s*k,v[1]-0.12*k,n+v[2]+sz*s*k),col=seca?C3(0x7a6238):cmul(ho,0.8+R()*0.4);
         lq("plas",P(A,1,g),P(B,1,f),pyP3(e+B[0],B[1],n+B[2]),pyP3(e+A[0],A[1],n+A[2]),col);lq("plas",pyP3(e+A[0],A[1],n+A[2]),pyP3(e+B[0],B[1],n+B[2]),P(B,-1,f),P(A,-1,g),col);}}}
 }
