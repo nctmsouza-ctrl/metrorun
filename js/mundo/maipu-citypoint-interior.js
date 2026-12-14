@@ -38,7 +38,7 @@ function cpTramo(e0,e1,n0,n1,y0,r,k,dir){ // k huellas desde y0; dir: -1 sube ha
   const a=dir>0?e0:e1,b=dir>0?e1:e0,Y0=y0+r,Y1=y0+r*k;for(const n of [n0+0.04,n1-0.04]){aseg("met",pyP3(a,Y0+0.9,n),pyP3(b,Y1+0.9,n),0.05,C.negro);for(let i=0;i<=4;i++)aseg("met",pyP3(a+(b-a)*i/4,Y0+(Y1-Y0)*i/4,n),pyP3(a+(b-a)*i/4,Y0+(Y1-Y0)*i/4+0.9,n),0.03,C.negro);}
   lq("conc",pyP3(a,y0-0.12,n0),pyP3(b,Y1-0.3,n0),pyP3(b,Y1-0.3,n1),pyP3(a,y0-0.12,n1),C.horm);}
 // E = caja de la escala, n2 = frente de los ascensores, F = niveles, p0 = nivel de la calle, T = cielo del último (la usa también maipu-meds-interior.js)
-function cpEscala(E,n2,F,p0,T){const C=CPC,[e0,n0,e1,n1]=E,A=[n0+0.12,n0+1.54],B=[n0+1.66,n0+3.08],x0=e0+1.5,x1=e0+4.3,U=F.length-1;
+function cpEscala(E,n2,F,p0,T,sinAsc){const C=CPC,[e0,n0,e1,n1]=E,A=[n0+0.12,n0+1.54],B=[n0+1.66,n0+3.08],x0=e0+1.5,x1=e0+4.3,U=F.length-1;
   for(let p=p0;p<U;p++){const y=F[p],h=F[p+1]-y,N=2*Math.ceil(h/2/0.238),r=h/N,k=N/2;
     cpTramo(x0,x1,A[0],A[1],y,r,k-1,-1);pyBC("pyter",e0+0.08,A[0],x0,B[1],y+r*k-0.22,y+r*k,C.granitoC);cpTramo(x0,x1,B[0],B[1],y+r*k,r,k-1,1);}
   // en el último nivel no sube otro tramo: baranda
@@ -47,6 +47,7 @@ function cpEscala(E,n2,F,p0,T){const C=CPC,[e0,n0,e1,n1]=E,A=[n0+0.12,n0+1.54],B
   for(let p=p0;p<=U;p++){const a=F[p],t=p<U?F[p+1]:T,q=C3(0xd6d3ca);
     pyBC("pint",e0-0.075,n0-0.1,e0+0.075,n2,a,t,q);pyBC("pint",e0,n0-0.1,e1,n0+0.1,a,t,q);pyBC("pint",e0,n1-0.1,e1,n1+0.08,a,t,q);mdTab("e",e1,n0,n2,a,t,[[n0+0.7,n0+2.6,a,a+2.2]],q);
     const G=pySal("e",e1);for(const n of [n0+0.64,n0+2.6])G(n,n+0.06,a,a+2.25,-0.1,0.1,"met",C.alum);G(n0+0.64,n0+2.66,a+2.2,a+2.26,-0.1,0.1,"met",C.alum);G(n0+0.75,n0+0.8,a+0.01,a+2.18,0.1,1.0,"met",C3(0x8a3a30));G(n0+2.8,n0+3.1,a+1.5,a+1.8,0.08,0.09,"lac",C.azul);
+    if(sinAsc)continue; // edificios chicos: solo escala
     pyBC("pint",e0+0.08,n1+0.08,e1-0.08,n2-0.1,a,t,C.horm,63);mdTab("n",n2,e0,e1,a,t,[],q);
     const H=pySal("n",n2);for(const e of [e0+1.3,e0+3.6]){H(e-0.62,e+0.62,a,a+2.25,0.08,0.12,"met",C.granito);const g=(p*3+Math.round(-e))%4===0?0.35:0.01;H(e-0.5,e-g/2,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);H(e+g/2,e+0.5,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);if(g>0.1)H(e-g/2,e+g/2,a+0.01,a+2.12,0.121,0.125,"dark",C.negro);H(e+0.72,e+0.84,a+1.0,a+1.25,0.08,0.1,"cromo",C.zinc);}}}
 // mecánica del pasillo al patio de comidas: sube hacia el poniente

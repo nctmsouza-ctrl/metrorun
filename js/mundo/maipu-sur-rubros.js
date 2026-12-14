@@ -1,0 +1,25 @@
+/* Metrorunners · js/mundo/maipu-sur-rubros.js — rubros propios del sur de 5 de Abril: minimercado, óptica, atención de público y oficinas. Todo saqueado.
+   No hay fotos de adentro: los muebles salen de cómo son otros locales del mismo rubro. Marco de maipu-locales.js (x a lo ancho, z desde el fondo al frente). Script clásico. */
+"use strict";
+// minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café
+MD.mini=function(R,o){const W=ML.W,D=ML.D,c=MEC.rojo;mdPiso(0xcac8c0);
+  mlTramo("b",2.0,0.85,(w,d,i)=>cpMural(w,R,i%2?CPM.gris:c),0.2);
+  if(o.frio){mlTramo("l",1.2,0.45,(w,d)=>{pb("met",0,0,0,w,1.9,0.04,CPM.gris);for(const y of [0.12,0.52,0.92,1.32,1.72]){pb("met",0.02,y,0.04,w-0.02,y+0.025,d,CPM.blanco);mlProductos(0.06,w-0.06,y+0.026,0.08,0.4,mlPick(R,["caja","frasco"]),R,0.85);}pcol(0,0,w,d,1.9);},1.2,1.4);
+    mlMuro("r",1.4,Math.min(3,D-2.8),0.7,(w,d)=>{pb("lac",0,0,0,w,0.95,d,CPM.grisO);pb("lac",-0.02,0.95,-0.02,w+0.02,0.99,d+0.02,CPM.blanco);for(const x of [0.2,1.1]){pb("dark",x,0.99,0.1,x+0.55,1.6,0.55,MLN);pb("cromo",x+0.1,1.05,0.55,x+0.45,1.25,0.57,MLM);pb("lac",x+0.05,1.3,0.55,x+0.5,1.52,0.56,c);}for(let i=0;i<5;i++)CY("papel" in ATX?"papel":"lac",w-0.3-i*0.1,0.99,0.5,0.035,0.1+0.03*(i%3),MLB,8);pcol(0,0,w,d,1.5);});mdTirado(R,26);return;}
+  for(let z=2.6;z+0.95<D-3.2;z+=2.15)mlSuelta(0.9,z,Math.max(1.3,W-2.9),0.95,0,w=>cpGondola(w,R,[c,CPM.amar||mlRGB(0xd8b830)][Math.round(z)%2]));
+  mlMuro("l",Math.max(2.6,D-5.2),Math.min(3,D-4),0.75,(w,d)=>{pb("lac",0,0,0.1,w,1.0,d,CPM.blanco);pb("lac",0,0.3,d,w,0.62,d+0.006,c);pb("lac",-0.02,1.0,0.06,w+0.02,1.04,d+0.04,CPM.grisO);mlCaja(0.4,1.04,0.25);mlCaja(1.6,1.04,0.25);pb("dark",w-0.5,1.04,0.2,w-0.1,1.34,0.55,MLN);pcol(0,0.05,w,d+0.02,1.05);});
+  mdTirado(R,46,[0xe6e4dc,0xb89a70,0xd84a3a,0xd8b830,0x2a6ab8,0xd8d2c0]);};
+// óptica: muros de repisas con anteojos, mesas de atención y espejo
+MD.optica=function(R){const W=ML.W,D=ML.D;mdPiso(0xc9c4ba);for(const s of ["l","r"])mlTramo(s,1.3,0.22,(w,d)=>{pb("lac",0,0.5,0,w,2.3,0.04,MLB);pb("lac",0,0,0,w,0.5,d,MEC.rojo);for(let y=0.75;y<2.2;y+=0.24){pb("glass",0.04,y,0.04,w-0.04,y+0.012,d-0.02,MLB);for(let x=0.1;x<w-0.2;x+=0.2)if(R()<0.3){for(const u of [0,0.07])pb("dark",x+u,y+0.02,0.12,x+u+0.055,y+0.055,0.128,MLN);pb("dark",x+0.05,y+0.04,0.12,x+0.075,y+0.047,0.126,MLN);}}pb("lamp",0.04,2.3,0.04,w-0.04,2.32,0.16,mlRGB(0x8f8b86));pcol(0,0,w,d,2.3);},0.3,1.2);
+  mlMuro("b",(W-2)/2,2,0.12,(w)=>{pb("met",0,0.9,0,w,2.1,0.03,MLG);pb("espejo",0.04,0.94,0.03,w*0.55,2.06,0.034,MLB);});for(let z=1.2;z+0.8<D-1.6;z+=1.9)mlSuelta(W/2-0.75,z,1.5,0.7,0,(w,d)=>{pb("lac",0,0,0.1,0.05,0.72,d-0.1,MLB);pb("lac",w-0.05,0,0.1,w,0.72,d-0.1,MLB);pb("glass",-0.02,0.72,0,w+0.02,0.74,d,MLB);mdPantalla(0.15,0.74,0.2,0.4);pcol(0,0,w,d,0.75);});
+  for(let i=0;i<3;i++)mlSuelta(0.8+R()*(W-2),1+R()*(D-3),0.6,0.58,0,()=>mdGiro(R));mdTirado(R,24);};
+// atención de público: módulos con separadores, sillas de espera y tótem de números
+MD.modulos=function(R,o){const W=ML.W,D=ML.D,c=o.c?C3(o.c):MDC.azul;mdPiso(0xb9bcba);
+  for(let x=0.4;x+2<W-0.4;x+=2.15)mlSuelta(x,1.5,2,0.75,0,(w,d)=>{mdEscritorio(w-0.1,d,R);pb("lac",w-0.08,0,-0.5,w-0.04,1.35,d+0.35,MLB);pcol(w-0.08,-0.5,w-0.04,d+0.35,1.35);pb("lac",0.1,0.2,d,w-0.2,0.65,d+0.02,c);});
+  for(let x=0.9;x+0.6<W-0.8;x+=2.15)if(R()<0.75)mlSuelta(x,0.7,0.6,0.58,0,()=>mdGiro(R));PF=ML.pf;pb("lac",0.3,2.3,0.01,W-0.3,2.62,0.05,c);for(let x=1;x+0.5<W-0.6;x+=2.15)pb("lac",x,2.36,0.05,x+0.5,2.56,0.055,MLB);
+  for(let z=3.7;z+0.6<D-1.8;z+=1.5)for(let x=0.8;x+2.2<W-1;x+=3.1){if(R()<0.25)continue;mlSuelta(x+R()*0.2,z,2.2,0.6,0,(w,d)=>{pb("met",0,0.36,0.26,w,0.4,0.31,MLG);for(const u of [0.2,w-0.25])pb("met",u,0,0.08,u+0.05,0.36,0.5,MLG);for(let i=0;i<4;i++){if(R()<0.15)continue;pb("plas",0.03+i*0.55,0.4,0.08,0.5+i*0.55,0.44,0.52,c);pb("plas",0.03+i*0.55,0.5,0.06,0.5+i*0.55,0.86,0.1,c);}pcol(0,0.06,w,0.54,0.84);});}
+  mlSuelta(W-1.1,D-2.6,0.5,0.4,0,(w,d)=>{pb("lac",0,0,0,w,1.35,d,MLB);pb("dark",0.06,0.95,d,w-0.06,1.28,d+0.006,MLN);pb("lac",0,0.3,d,w,0.5,d+0.005,c);pcol(0,0,w,d,1.35);});mdTirado(R,Math.round(W*D/4));};
+// oficina de planta libre: puestos enfrentados, cajoneras y papeles por todos lados
+MD.oficinas=function(R){const W=ML.W,D=ML.D;mdPiso(0x8f959a);mlTramo("b",0.95,0.48,(w,d)=>{if(R()<0.35)return;pb("met",0,0,0,w-0.05,1.9,d,MLG);const a=R()<0.5;pb("met",0.02,0.04,d,w/2-0.04,1.86,d+(a?0.02:0.02),cmul(MLG,1.1));if(a)pb("met",w-0.1,0.04,d,w-0.07,1.86,d+0.42,cmul(MLG,1.1));for(let y=0.4;y<1.8;y+=0.4)if(a)mlProductos(w/2,w-0.12,y,0.1,0.4,"libro",R,0.8);pcol(0,0,w-0.05,d,1.9);},0.4);
+  for(let z=1.6;z+1.7<D-1.2;z+=2.9)for(let x=0.6;x+1.6<W-0.6;x+=1.75){if(R()<0.12)continue;mlSuelta(x,z,1.6,0.7,0,(w,d)=>mdEscritorio(w,d,R));if(R()<0.7)mlSuelta(x+0.5,z+0.78,0.6,0.58,0,()=>mdGiro(R));}
+  mlSuelta(W-1.3,D-2.2,0.7,0.65,0,(w,d)=>{RB("plas",0,0.02,0,w,0.95,d,0.03,mlRGB(0xb8b8b0),{n:1});pb("dark",0.06,0.96,0.06,w-0.06,1.0,d-0.1,MLN);pb("dark",0.1,0.3,d,w-0.1,0.5,d+0.12,MLG);pcol(0,0,w,d,1);});mdTirado(R,Math.round(W*D/3),[0xe6e4dc,0xe6e4dc,0xe6e4dc,0xd8d2c0,0x9ab8c4]);};

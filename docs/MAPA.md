@@ -223,7 +223,7 @@ _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
 `OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
-## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
+## js/mundo/maipu-smapa.js — 11 KB, 96 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
 `SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:75` `smLejos:93`
 
@@ -275,9 +275,9 @@ _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde 
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
 `CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_LOCALES:95`
 
-## js/mundo/maipu-citypoint-interior.js — 13 KB, 109 líneas
+## js/mundo/maipu-citypoint-interior.js — 13 KB, 110 líneas
 _plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
-`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:41` `cpMecanica:53` `cpMarco:62` `cpRecinto:64` `CP_LADOS:74` `cpTienda:76` `cpVestibulo:81` `cpComidas:93` `cpHall:101`
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:41` `cpMecanica:54` `cpMarco:63` `cpRecinto:65` `CP_LADOS:75` `cpTienda:77` `cpVestibulo:82` `cpComidas:94` `cpHall:102`
 
 ## js/mundo/maipu-meds.js — 13 KB, 98 líneas
 _solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde l_
@@ -287,7 +287,26 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-real.js — 14 KB, 201 líneas
+## js/mundo/maipu-sur-base.js — 11 KB, 88 líneas
+_desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `suCenefa:82` `suRejaB:85` `mrSur:87`
+
+## js/mundo/maipu-sur-rubros.js — 5 KB, 26 líneas
+_minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
+
+## js/mundo/maipu-sur-esquina.js — 12 KB, 76 líneas
+_muros: zócalo, franja roja y blanca a media altura, hormigón gris con juntas_
+`SE_MINI:7` `SE_DENT:35` `SE_OFI:58` `suEsquina:75`
+
+## js/mundo/maipu-sur-clinica.js — 5 KB, 31 líneas
+_portal rojo de la óptica, con la cortina a medio subir_
+`SC_LOTE:6` `SC_E:7` `suClinica:30`
+
+## js/mundo/maipu-sur-5abril.js — 14 KB, 75 líneas
+_galpón de hormigón rayado, al sur del paso de autos_
+`suAbril:74`
+
+## js/mundo/maipu-real.js — 14 KB, 202 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
