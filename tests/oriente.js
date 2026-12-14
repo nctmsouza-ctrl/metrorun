@@ -8,7 +8,7 @@ const g=vm.createContext({console,Math});
 vm.runInContext(`"use strict";var FO=[0,0],FE=[1,0],FF=[0,1],FY=0,AY0=0,AU0=0,AV0=0,PF={ou:0,ov:0,k:0},PY=0,ASTAT={},AS,ACH,ACM,AIN,AGR,ACELL,AWHT=[1,1,1],DUS=[],INTR=[],LUZ=0,CONFIG={botin:{cajas:[]}};
 var TRI=0,POR={},malo=[],INV=[],COLS=[];function mas(k,n,P){TRI+=n;POR[k]=(POR[k]||0)+n;for(const p of P)for(const v of p)if(!Number.isFinite(v)&&malo.length<5)malo.push(new Error("NaN "+k).stack);}
 function C3(h){return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}function cmul(c,f){return [c[0]*f,c[1]*f,c[2]*f];}function mmAdd(){}function alit(){LUZ++;}
-function pyFr(){FE=[1,0];FF=[0,1];FO=[0,0];FY=0;PF={ou:0,ov:0,k:0};PY=0;}
+function abx(k,a,b,c,d,e,f,col,s){albGir(k,a,b,c,d,e,f,col,s);}function pyFr(){FE=[1,0];FF=[0,1];FO=[0,0];FY=0;PF={ou:0,ov:0,k:0};PY=0;}
 function aq(k,a,b,c,d,col){if(!col||col.length!==3)throw Error("sin color "+k);mas(k,2,[a,b,c,d,col]);}
 function aseg(k,P,Q,s,col){if(!col)throw Error("sin color "+k);mas(k,8,[P,Q,col]);}function acylL(k,x,y,z,r,h,n,col,cap){if(!col)throw Error("sin color "+k);mas(k,n*(cap?3:2),[[x,y,z,r,h],col]);}
 function LT(k,x,y,z,P,col,o){mas(k,P.length*(o&&o.seg||12)*2,[[x,y,z],col]);}function RB(k,a,b,c,d,e,f,r,col){mas(k,140,[[a,b,c,d,e,f],col]);}
@@ -16,7 +16,7 @@ function TB(k,p,r,col,o){mas(k,p.length*16,[...p,col]);}function SH(k,u,v,f,col)
 function acolW(x0,y0,z0,x1,y1,z1){const b={x0,x1,y0,y1,z0,z1};if(x1<=x0||y1<=y0||z1<=z0)INV.push(new Error("choque al revés "+[x0,y0,z0,x1,y1,z1].map(v=>v.toFixed(2))).stack);for(const k in b)if(!Number.isFinite(b[k]))malo.push(new Error("choque NaN").stack);COLS.push(b);return b;}
 function duOf(cx,cz,hw,hd){const u={id:DUS.length+1,blds:[]};DUS.push(u);return u;}
 `+["aRand","ivMinus","rectMinus","WP","lq","alb","acol"].map(n=>fn(arq,n)).join("\n")+"\n"+arq.split(/\r?\n/).find(l=>l.startsWith("const girado=")),g);
-const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js","maipu-biblioteca.js","maipu-biblioteca-interior.js","maipu-b-piezas.js","maipu-b-rubros.js","maipu-alberto-llona.js"];
+const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js","maipu-biblioteca.js","maipu-biblioteca-interior.js","maipu-b-piezas.js","maipu-b-rubros.js","maipu-alberto-llona.js","maipu-teatro.js","maipu-teatro-interior.js"];
 for(const f of FUENTES)vm.runInContext(rd(f),g,{filename:f});
 // cada caja queda anotada con su mueble (la llamada a orEn que la dibuja) para buscar piezas que se atraviesen
 vm.runInContext(`var PZ=[],OBJ=0,NOBJ=0,orEn0=orEn,orB0=orB;orEn=function(a,b,c,y,f){const o=OBJ;OBJ=o||++NOBJ;const l=(new Error().stack.split("\\n").slice(2,4).map(s=>(s.match(/at ([^ ]+).*?:(\\d+):\\d+/)||[]).slice(1).join(":")).join(" < "));const v=NOM;if(!o)NOM=l+" ("+a.toFixed(1)+", "+b.toFixed(1)+")";orEn0(a,b,c,y,f);OBJ=o;NOM=v;};var NOM="";
@@ -29,10 +29,10 @@ console.log("triángulos fijos",r.FIJO,"detalle",r.U.join(),"choques",r.COLS.len
 console.log(Object.entries(r.POR).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x.join(" ")).join(" · "));
 for(const e of [...r.malo,...r.INV].slice(0,4))console.log(e);
 // caminata: celdas de 0,2 m, cuerpo de radio 0,26 y alto 1,56, peldaño 0,45
-const S=0.2,X0=166,Z0=-190,NX=360,NZ=900,RR=0.26,H=1.56,ST=0.45,B=new Map();
+const S=0.2,X0=24,Z0=-226,NX=1070,NZ=1080,RR=0.26,H=1.56,ST=0.45,B=new Map();
 for(const c of r.COLS)for(let i=Math.floor((c.x0-RR-X0)/S);i<=Math.ceil((c.x1+RR-X0)/S);i++)for(let j=Math.floor((c.z0-RR-Z0)/S);j<=Math.ceil((c.z1+RR-Z0)/S);j++){if(i<0||j<0||i>=NX||j>=NZ)continue;const x=X0+i*S,z=Z0+j*S;
-  if(x+RR>c.x0+1e-4&&x-RR<c.x1-1e-4&&z+RR>c.z0+1e-4&&z-RR<c.z1-1e-4){const k=i*1000+j;let l=B.get(k);if(!l)B.set(k,l=[]);l.push(c.y0,c.y1);}}
-const piso=(i,j,y)=>{const l=B.get(i*1000+j)||[];let h=0.15;for(let q=0;q<l.length;q+=2)if(l[q+1]<=y+ST+1e-6&&l[q+1]>h)h=l[q+1];for(let q=0;q<l.length;q+=2)if(l[q]<h+H-1e-4&&l[q+1]>h+1e-4)return null;return h;};
+  if(x+RR>c.x0+1e-4&&x-RR<c.x1-1e-4&&z+RR>c.z0+1e-4&&z-RR<c.z1-1e-4){const k=i*2000+j;let l=B.get(k);if(!l)B.set(k,l=[]);l.push(c.y0,c.y1);}}
+const piso=(i,j,y)=>{const l=B.get(i*2000+j)||[];let h=0.15;for(let q=0;q<l.length;q+=2)if(l[q+1]<=y+ST+1e-6&&l[q+1]>h)h=l[q+1];for(let q=0;q<l.length;q+=2)if(l[q]<h+H-1e-4&&l[q+1]>h+1e-4)return null;return h;};
 const V=new Set(),Q=[],put=(i,j,h)=>{const k=i+","+j+","+Math.round(h*20);if(!V.has(k)){V.add(k);Q.push([i,j,h]);}};put(Math.round((184-X0)/S),Math.round((-26-Z0)/S),0.15);
 for(let q=0;q<Q.length;q++){const [i,j,y]=Q[q];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=NX||v>=NZ)continue;const h=piso(u,v,y);if(h!=null&&h>y-1.2)put(u,v,h);}}
 const cerca=(x,y,z,d)=>Q.some(([i,j,h])=>Math.abs(h-y)<0.3&&Math.hypot(X0+i*S-x,Z0+j*S-z)<d);let fallas=r.malo.length+r.INV.length;
@@ -47,6 +47,7 @@ for(const [n,x,z,a0,b0,a1,b1,y,min,A=0.0594] of [["hall",180,-71,5,9,12,34,.15,9
   ["oficina piso 2",180,-71,1.3,15,10.2,34,4.65,60],["salas piso 2",180,-71,10.6,15,15.8,34.5,4.65,30],["sala de pagos",181.34,-146.53,13.3,.5,33,8,.15,90],["detrás de las ventanillas",181.34,-146.53,14,9.3,29,13.4,.15,35],["bóveda",181.34,-146.53,29.7,9.5,33.4,13.4,.15,6],["oficina de pagos",181.34,-146.53,.5,.5,12.8,9,.15,60],["archivo aplastado",181.34,-146.53,.5,9.4,12.8,13.4,.15,0],["patio",181.34,-146.53,9.5,-15.5,36,-.5,.15,280],["terraza de los toros",181.34,-146.53,37,-15,45,-1,1.65,0],
   ["sala de lectura",184.92,-176.99,.5,.5,15.8,13.7,.2,90,.08],["sala infantil",184.92,-176.99,16.3,.5,27,13.7,.2,85,.08],["auditorio",184.92,-176.99,27.6,.5,40,13.7,.2,0,.08],
   ["librería",182.2,-116,.5,.8,7,6,.2,14,.0434],["fuente de soda",182.2,-116,.5,12,8,17.6,.2,15,.0434],["peluquería",182.2,-116,.5,18.4,6.6,22.4,.2,10,.0434],["almacén",182.2,-116,.5,28.2,8,33.6,.2,18,.0434],["trámites",180.39,-129.75,2.4,.5,9.4,8.4,.2,22,.0637],["ferretería",192.6,-105.4,1.5,1.4,6.8,5.2,.2,7,.0434],
+  ["hall del teatro",33,-221.5,.4,15,6.6,34,.2,55,0],["hall, piso 2",33,-221.5,.4,15,6.6,34,3.9,45,0],["platea",33,-221.5,14,16,36,34,.2,170,0],["escenario",33,-221.5,37,13,49,34,1.3,120,0],["pasillo del teatro",33,-221.5,8,41,36.5,43.1,.2,25,0],["boletería",33,-221.5,10.6,35,16.8,40.6,.2,12,0],["camarín grande",33,-221.5,17.3,35,23.8,40.6,.2,14,0],["camarín chico",33,-221.5,24.3,35,30.3,40.6,.2,14,0],["techo de la sala",33,-221.5,8,16,36,34,8.5,0,0],
   ["derrumbe norte",180,-71,1.3,1,15.8,10,4.65,0],["piso 3",180,-71,1.3,1,15.8,39,8.15,0],["techo",180,-71,0,0,17,40,11.85,0]]){
   const ca=Math.cos(A),sa=Math.sin(A);let k=0;for(const [i,j,h] of Q){if(Math.abs(h-y)>0.06)continue;const dx=X0+i*S-x,dz=Z0+j*S-z,a=dx*ca+dz*sa,b=-dx*sa+dz*ca;if(a>a0&&a<a1&&b>b0&&b<b1)k++;}
   const m=k*S*S,ok=min?m>=min:m===0;if(!ok)fallas++;console.log(ok?"✓":"✗",n,m.toFixed(1)+" m²");}

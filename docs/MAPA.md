@@ -263,6 +263,14 @@ _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 _el paso entre la oficina y Tesorería, cerrado con plancha_
 `ALL:6` `bMedianera:41` `albertoLlonaConstruir:42`
 
+## js/mundo/maipu-teatro.js — 12 KB, 90 líneas
+_pisos_
+`TEC:8` `TE_VANOS:9` `teatroConstruir:10` `teFuera:15` `teLejos:89`
+
+## js/mundo/maipu-teatro-interior.js — 12 KB, 82 líneas
+_butaca quemada: queda el fierro y, a veces, un trozo del tapiz naranjo_
+`teButaca:6` `teCercha:9` `teTocador:12`
+
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
