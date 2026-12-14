@@ -315,6 +315,34 @@ _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centr
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
 `misionTorreMedica:7`
 
+## js/mundo/maipu-templo-datos.js — 5 KB, 29 líneas
+_rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
+`TEMPLO_DATOS:4`
+
+## js/mundo/maipu-templo-base.js — 24 KB, 239 líneas
+_hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:74` `tvBuf:75` `tvCara:77` `tvCaraW:78` `tvTapa:94` `tvChoque:96` `tvPrisma:101` `tvCaja:116` `tvCil:119` `tvSup:130` `tvBarra:143` `tvBarraW:144` `tvMuro:155` `tvCaracol:194` `TV_VER:205` `tvMallas:206` `tvVer:218` `tvGradas:220` `tvChoqueF:233`
+
+## js/mundo/maipu-templo-exterior.js — 18 KB, 187 líneas
+_ángulo en que el radio R corta la línea v=f(u)_
+`TVH:5` `TV_HC:6` `TV_HL:7` `TV_LIM:9` `TV_LAT:10` `TVO:15` `TV_BRAZO:22` `tvBulbo:24` `tvPlataforma:26` `tvMata:51` `tvVidrio:53` `tvEn:60` `tvAbside:63` `tvBrazo:86` `TV_ESCAL:105` `tvCrucero:106` `tvVanoTramo:127` `TV_M2:129` `tvManto2:130` `tvMantos:136` `tvIntermedio:159` `TV_TER:164` `tvAla:165`
+
+## js/mundo/maipu-templo-torre.js — 19 KB, 186 líneas
+_contrafuerte: cada escalón se recoge 80 cm_
+`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:105` `tvCampanario:146` `tvEscombro:177`
+
+## js/mundo/maipu-templo-nave.js — 19 KB, 171 líneas
+_zócalo gris azulado de 3,5 m en las alas y el crucero_
+`TV_LUGARES:5` `TVP:8` `tvBanca:10` `tvPisoNave:20` `TV_LIBRE:28` `tvBancas:29` `tvPresbiterio:45` `tvRetablo:69` `TV_CAM:85` `tvDeambulatorio:86` `tvCapillas:112` `tvVestibulo:128` `tvTechos:146` `tvGrieta:154` `tvDano:156` `tvNave:164`
+
+## js/mundo/maipu-templo-explanada.js — 19 KB, 153 líneas
+_eje de cada columnata, de la escalinata hacia el oriente_
+`TVX:5` `tvCurva:12` `tvColumnata:18` `tvSuelos:56` `tvCapilla:71` `tvJinete:91` `tvMonumento:100` `tvBanos:111` `tvArbol:119` `tvParque:132` `tvExplanada:149`
+
+## js/mundo/maipu-templo.js — 4 KB, 44 líneas
+_suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; las calles vecinas quedan afuera_
+`tvRecinto:5` `tvLejos:13` `maipuTemplo:37`
+
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:35` `RAIN:126`

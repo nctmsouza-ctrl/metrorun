@@ -38,6 +38,6 @@ function maipuTemplo(){
   const t0=performance.now();tvMateriales();
   tvRecinto();tvLejos();
   tvPlataforma();tvAbside();tvAmbos(tvBrazo);tvCrucero();tvMantos();tvAmbos(tvIntermedio);tvAmbos(tvAla);
-  tvTorreBase();tvCoro();tvMirador();tvCampanario();tvNave();
+  tvTorreBase();tvCoro();tvMirador();tvCampanario();tvNave();tvExplanada();
   tvMallas();tvMallas.ms=performance.now()-t0;
 }
