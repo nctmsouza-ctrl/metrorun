@@ -88,14 +88,14 @@ addEventListener("keydown",e=>{
 
 /* ---- el lugar en la base: junto a las cajas de la esclusa, al lado de la escotilla (lo llama bucle.js al crear las escenas) ---- */
 function alijoInstalar(){
-  const M=escenas.metroBase,o=M.origin,y=M.levels.base;
+  const M=escenas.metroBase,o=M.origin,y=M.levels.base-(M.real?0.28:0),ax=o.x+(M.real?6:20.8),az=o.z+(M.real?0:11); // en la estación real, a 6 m de la escotilla
   escenas.get("metro-pm01").interactables.push({
-    x:o.x+20.8,y:y+0.3,z:o.z+11,r:2.8,height:2.5,propia:true,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
+    x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
   });
   // marca gastada en el piso (un rectángulo pintado) donde se guarda y se saca
   const pintura=new THREE.MeshStandardMaterial({color:0x8a7446,roughness:0.95});
   for(const [w,d,dx,dz] of [[1.4,0.06,0,-0.5],[1.4,0.06,0,0.5],[0.06,1,-0.7,0],[0.06,1,0.7,0]]){
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,0.01,d),pintura);
-    m.position.set(o.x+20.8+dx,y+0.29,o.z+11+dz);escenas.metroScene.add(m);
+    m.position.set(ax+dx,y+0.29,az+dz);escenas.metroScene.add(m);
   }
 }

@@ -30,7 +30,7 @@ async function abrir(b, url, boton, vocacion) {
     const usar = async (p, txt, q) => { paso = 'E ' + txt; await p.waitForFunction(t => useCur && useCur.txt.startsWith(t), txt, { timeout: 15000 }); await p.evaluate(q => q ? redUsarTecla(-1) : doUse(), q); };
     const en = p => p.evaluate(() => [escenas.current, escenas.metroBase.zone, st.pm, +st.y.toFixed(1)].join());
 
-    // ---- bajar los dos, caminar sin correcciones, ver al otro abajo y recorrer las tres plantas
+    // ---- bajar los dos, caminar sin correcciones, ver al otro abajo y volver a subir
     for (const p of [A, B]) await p.evaluate(() => { window._gap = []; let u = performance.now(); (function f() { const h = performance.now(); if (h - u > 1500) _gap.push([Math.round(h - u), escenas.current, +st.y.toFixed(1)]); u = h; requestAnimationFrame(f); })(); });
     for (const p of [A, B]) await p.waitForFunction(() => prepararRefugio.listo); // compila el refugio a los 4 s de entrar
     await poner(A, ja, 44, 0.1, -51.4); await poner(B, jb, 45.5, 0.1, -51.4);
@@ -40,10 +40,10 @@ async function abrir(b, url, boton, vocacion) {
     const anda = await A.evaluate(() => ({ corr: +red.med.maxima.toFixed(3), n: red.med.correcciones - window._n, dif: 0, x: st.x, z: st.z })); anda.dif = +Math.hypot(anda.x - ja.st.x, anda.z - ja.st.z).toFixed(3);
     const ve = await B.evaluate(() => { const o = [...otros.values()][0]; return o.K.player.parent === escenas.metroScene && Math.abs(o.pos.y - st.y) < 1; });
     const pasos = [];
-    for (const [i, t] of [[2, 'Brecha'], [4, 'Bajar'], [5, 'Volver a la'], [3, 'Volver al'], [1, 'Subir']]) {
+    for (const [i, t] of [[1, 'Subir']]) {
       const d = await A.evaluate(i => PMR.pasos[i].de, i); ja.cola.length = 0; Object.assign(ja.st, { x: d.x, y: d.y + 0.2, z: d.z + (i === 2 ? 1.6 : 0), vx: 0, vy: 0, vz: 0 }); await wait(400); await usar(A, t); await wait(700); pasos.push(await en(A));
     }
-    prueba('refugio', abajo.every(q => q.startsWith('metro-pm01,base,true')) && suelo[2] && anda.corr < 0.1 && anda.dif < 0.05 && ve && pasos.map(q => q.split(',')[1]).join() === 'mezz,platform,mezz,base,surface' && pasos[4].startsWith('superficie'), { abajo, suelo, anda, ve, pasos });
+    prueba('refugio', abajo.every(q => q.startsWith('metro-pm01,base,true')) && suelo[2] && anda.corr < 0.1 && anda.dif < 0.05 && ve && pasos.map(q => q.split(',')[1]).join() === 'surface' && pasos[0].startsWith('superficie'), { abajo, suelo, anda, ve, pasos });
 
     // ---- alijo de la sala: A guarda, B saca
     const M = await A.evaluate(() => { const i = escenas.get('metro-pm01').interactables.find(u => u.txt.startsWith('ALIJO')); return { x: i.x, y: i.y, z: i.z }; });

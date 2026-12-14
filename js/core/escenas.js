@@ -301,7 +301,7 @@ window.createSceneManager = function createSceneManager({
       if (opts && opts.spawn && typeof respawnAt === "function") {
         respawnAt(opts.spawn.x, opts.spawn.y, opts.spawn.z, opts.spawn.yaw != null ? opts.spawn.yaw : Math.PI);
       } else if (prev && prev.id === "metro-pm01" && metroBase && typeof respawnAt === "function") {
-        respawnAt(metroBase.origin.x, 0.02, metroBase.origin.z, Math.PI);
+        respawnAt(...metroBase.llegadas.calle);
         if (st) st.invuln = 2;
       }
     },

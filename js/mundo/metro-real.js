@@ -19,7 +19,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   const PA={x0:-5,x1:19,z0:-62,z1:-58};                      // pasarela sobre las vías
   const TU={x0:2.7,x1:11.3,largo:24};                        // túneles en los extremos
   const llegadas={base:[origin.x,MEZ+.46,origin.z-2,Math.PI],mezz:[40,DES+.46,-53,Math.PI],
-    platform:[15,AND+.46,-48,Math.PI],calle:[origin.x,.02,origin.z+1.5,0]};
+    platform:[15,AND+.46,-48,Math.PI],calle:[44,.02,-52.4,Math.PI]} /* calle: donde está la escotilla en la superficie (metro-superficie.js, maipu-plaza-metro-accesos.js) */;
   let built=false,zone="surface",animT=0;
   const M=new Map(),Y=new THREE.Vector3(0,1,0),parpadeo=[];
 
