@@ -384,7 +384,7 @@ window.createSceneManager = function createSceneManager({
     const lv = metroBase.levels;
     if (metroBase.real) {
       metroPoints.length = 0;
-      for (const p of metroBase.puntos()) metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : 6,
+      for (const p of metroBase.puntos()) metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : undefined,
         fn: p.id === "salir" ? () => go("superficie") : () => { if (typeof openBackpack === "function") openBackpack(true); } });
       return;
     }
