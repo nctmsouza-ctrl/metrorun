@@ -167,7 +167,8 @@ _Luz tenue de sodio y vapor escapando entre las losas partidas_
 _metros que cubre una repetición de cada textura (sin esto, un muro de 40 m estiraba una sola)_
 `METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `capas:41` `junta:74` `unir:93`
 
-## js/mundo/metro-estaciones.js — 8 KB, 111 líneas
+## js/mundo/metro-estaciones.js — 8 KB, 116 líneas
+_Rubén, el guía de la radio: de pie al lado de la mesa, de cara a donde aparecen los que llegan (ruben-vista.js_
 `METRO_ESTACIONES:5` `armar:6`
 
 ## js/mundo/metro-refugio.js — 22 KB, 355 líneas
@@ -206,9 +207,9 @@ _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni dron
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/metro-base.js — 28 KB, 559 líneas
+## js/mundo/metro-base.js — 28 KB, 560 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
-`TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:498` `enterBase:500` `enterMezz:506` `enterPlatform:512` `exit:518` `setSurfaceZone:524` `dispose:525`
+`TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
@@ -469,6 +470,9 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 ## js/juego/posta-vista.js — 5 KB, 70 líneas
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
+
+## js/juego/ruben-vista.js — 3 KB, 37 líneas
+`RUBEN:6`
 
 ## js/juego/ciclo-red.js — 5 KB, 97 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
