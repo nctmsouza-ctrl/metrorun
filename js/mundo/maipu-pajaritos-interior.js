@@ -93,9 +93,10 @@ function pjAscensor(){const C=PJC,e0=-76.1,e1=-73.9,n0=-55.6,n1=-53.2,T=PJ_YT[2]
 /* ---- núcleo de hormigón: entrada del centro médico por Pajaritos y su escala propia al segundo nivel ---- */
 function pjNucleo(){const C=PJC,[e0,n0,e1,n1]=PJ_NUCLEO,[a0,b0,a1,b1]=PJ_ESCMED,F2=PJ_F[1],y1=PJ_F[2]-0.35,bl=C3(0xdfe3e2);
   for(const [s,c,a,b,v] of [["n",n1,e0,e1-0.3,[]],["w",e0,n0,n1,[]],["s",n0,e0,e1-0.3,[[-51.65,-50.6,F2,F2+2.3]]]])pyMuro("pint",s,c,a,b,0.15,y1,v,bl,0.3);
-  pyPlano("pint",e0,n0,e1,n1,9.95,false,C.blanco);pyCol(e0,n0,e1,n1,9.95,10.1);pjTramo(a0,b0,a1,b1,"w",PJ_F[0],F2,25);pjBaranda(a0,b1,a1,b1,F2);pjBaranda(a1,b0,a1,b1,F2);
+  for(const r of [[e0,n0,e1,PT.hueco[1]-0.12],[-46.3,PT.hueco[1]-0.12,e1,n1]]){pyPlano("pint",...r,9.95,false,C.blanco);pyCol(...r,9.95,10.1);} // la escala de la torre sigue hacia arriba
+  pjTramo(a0,b0,a1,b1,"w",PJ_F[0],F2,25);pjBaranda(a0,b1,a1,b1,F2);pjBaranda(a1,b0,a1,b1,F2);
   // portería: mesón curvo simplificado, directorio en blanco, sillas y macetero
-  pyBC("lac",-47.5,-47.6,-44.5,-46.9,0.15,1.2,C3(0x2a7ab8));pyB("marmol",-47.6,-47.7,-44.4,-46.8,1.2,1.25,C.blanco);pyB("lac",-51.69,-49.6,-51.62,-47.2,1.4,2.8,C.blanco);pjMacetero(-41.2,-47,0.15,1161);
+  pyBC("lac",-47.5,-47.6,-44.5,-46.9,0.15,1.2,C3(0x2a7ab8));pyB("marmol",-47.6,-47.7,-44.4,-46.8,1.2,1.25,C.blanco);pyB("lac",-51.69,-49.6,-51.62,-47.2,1.4,2.8,C.blanco);pjMacetero(-48.6,-47,0.15,1161);
   for(let i=0;i<3;i++){pyB("plas",-50.9+i*0.6,-46.9,-50.4+i*0.6,-46.4,0.57,0.62,C3(0x2a7ab8));pyB("plas",-50.9+i*0.6,-46.42,-50.4+i*0.6,-46.35,0.62,1.0,C3(0x2a7ab8));}pyBC("met",-50.9,-46.75,-49.2,-46.55,0.15,0.57,C.zinc);}
 /* ---- franja sur: pista de entrada, estacionamiento techado, andén de carga y sala técnica (sin vehículos) ---- */
 function pjEstacionamiento(){const C=PJC,F=PJ_F[0],as=C3(0x5a5b5c),li=C3(0xd0cdc4),am=C.amarillo,Y=F+0.012;

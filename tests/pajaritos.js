@@ -5,7 +5,7 @@ const rd=f=>fs.readFileSync(W+f,"utf8"),t0=Date.now();
 const arq=rd("arquitectura.js"),fn=(src,n)=>{const i=src.indexOf("function "+n+"(");if(i<0)throw Error("falta "+n);let j=src.indexOf("{",src.indexOf(")",i)),d=0;for(;;j++){if(src[j]==="{")d++;else if(src[j]==="}"&&--d===0)break;}return src.slice(i,j+1);};
 const g=vm.createContext({console,Math,performance});
 const pu=rd("maipu-pumay.js").split(/\r?\n/);
-const pre=`"use strict";var SIN_DIBUJO=false,ASTAT={},AS,ACH,ACM,AIN,AGR,ACELL,ACOL=null,AWHT=[1,1,1],DUS=[],LS=[],INTR=[],scene={add(){}},THREE={Object3D:function(){}},camera={position:{}},CONFIG={botin:{cajas:[]}};
+const pre=`"use strict";var SIN_DIBUJO=false,ASTAT={},AS,ACH,ACM,AIN,AGR,ACELL,ACOL=null,AWHT=[1,1,1],DUS=[],LS=[],INTR=[],scene={add(){}},THREE={Object3D:function(){}},camera={position:{}},CONFIG={botin:{cajas:[]},avanzadas:{torre:{premio:{}}}},MAIPU_REAL_ON=false;function pk2(R,a){return a[Math.floor(R()*a.length)];}function TB(k,P,r,col){mas(k,P.length*12,[...P,col]);}
 var T={},TB0={},malo=[];function mas(k,n,P){T[ACH]=(T[ACH]||0)+n;const q=ACH+"|"+k;TB0[q]=(TB0[q]||0)+n;for(const p of P||[])for(const v of p)if(!Number.isFinite(v)&&malo.length<5)malo.push(new Error("NaN "+k).stack);}
 function C3(h){return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}function cmul(c,f){return [c[0]*f,c[1]*f,c[2]*f];}
 function setFr(){}function mmAdd(){}function alit(){}
@@ -23,7 +23,7 @@ vm.runInContext(src,g);
 vm.runInContext(rd("maipu-locales.js"),g,{filename:"locales"});
 const ps=rd("maipu-pumay.js"),a=ps.indexOf("const PYC={"),b=ps.indexOf("};",a)+2;
 vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","pyVitrina","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
-for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-interior.js","maipu-pajaritos.js"])vm.runInContext(rd(f),g,{filename:f});
+for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-interior.js","maipu-pajaritos-torre.js","maipu-pajaritos.js","maipu-pajaritos-mision.js"])vm.runInContext(rd(f),g,{filename:f});
 vm.runInContext("mrPajaritos();var FIJO=T['@pajaritos'];for(const u of DUS){T={};u.n0=COLS.length;for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
 const r=vm.runInContext("({FIJO,U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0})",g);
 console.log("ms",Date.now()-t0,"fijo",r.FIJO,"unidades",JSON.stringify(r.U),"choques",r.COLS.length,"cajas",r.C.length);
@@ -42,6 +42,12 @@ let fallas=0;const niv=[0,0,0];for(const [, ,h] of Q)for(let p=0;p<3;p++)if(Math
 for(const c of r.C)if(!cerca(c.x,c.y,c.z,0.9))fallas++,console.log("NO SE LLEGA",c.id,c.rotulo,(c.x-25).toFixed(1),(12-c.z).toFixed(1),c.y);
 // cada local: ¿se pisa adentro?
 const L=vm.runInContext("PJ_LOCALES",g);L.forEach((l,p)=>{for(const q of l){let n=0;const y=[0.15,5.4,10.5][p];for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-y)<0.06&&e>q[1]+0.4&&e<q[3]-0.4&&m>q[2]+0.4&&m<q[4]-0.4)n++;}const A=(q[3]-q[1])*(q[4]-q[2]);if(n*S*S/A<0.2)console.log("poco espacio",q[0],q[6],Math.round(100*n*S*S/A)+"%");}});
+// la torre médica: todo lo de la misión se alcanza a pie (la azotea también, por la escala)
+{const m=vm.runInContext("misionTorreMedica()",g),C=m.torre,P=[["bitácora",C.bitacora.x,0.15,C.bitacora.z],["tablero",C.tablero.x,0.15,C.tablero.z],["botiquín",C.botiquin.x,0.15,C.botiquin.z],["premio",C.premio.x,C.techo,C.premio.z],["trepa abajo",C.trepa.x,0,C.trepa.z],["trepa arriba",C.trepa.xTecho,C.techo,C.trepa.zTecho]];
+  for(const q of C.fusibles)P.push([q.id,q.x,C.techo,q.z]);for(const q of C.baterias)for(const l of q.lugares)P.push([q.id+" piso "+l.piso,C.x+l.x,m.pisos.y(l.piso),C.z+l.z]);for(const q of C.accesos){P.push(["acceso "+q.id,q.x,0.15,q.z]);for(const p of q.ruta)P.push(["ruta "+q.id+" "+(p[0]-25).toFixed(1)+","+(12-p[1]).toFixed(1),p[0],0.15,p[1]]);}
+  for(let k=0;k<=m.pisos.NF;k++){const l=m.pisos.llega(k);P.push(["ascensor "+k,l[0],l[1],l[2]]);}
+  for(const p of P)if(!cerca(p[1],p[2],p[3],/ruta|ascensor|arriba/.test(p[0])?0.25:0.9))fallas++,console.log("NO SE LLEGA",...p);
+  const pisos=[];for(let k=1;k<=m.pisos.NF;k++){let n=0;for(const [, ,h] of Q)if(Math.abs(h-m.pisos.y(k))<0.06)n++;pisos.push(Math.round(n*S*S));}console.log("torre: m2 por piso",pisos.join(" "));if(pisos.some(n=>n<150))fallas++;}
 console.log("ms total",Date.now()-t0);
 if(r.malo.length||r.INV.length||niv.some(n=>n*S*S<400))fallas++;
 console.log(fallas?"FALLA: "+fallas:"OK");process.exit(fallas?1:0);
