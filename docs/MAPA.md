@@ -370,9 +370,9 @@ _un generador en la Torre o pegado a ella mueve el ascensor_
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
 `ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:33` `updArmarios:60`
 
-## js/juego/saqueo.js — 3 KB, 61 líneas
+## js/juego/saqueo.js — 4 KB, 74 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `updCajas:55`
+`BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `creaCajasMalla:54` `updCajas:61`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
