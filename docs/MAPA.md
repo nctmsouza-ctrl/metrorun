@@ -279,7 +279,7 @@ _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó ab
 _zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
 `ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:30` `ES_ARB:33` `esSuelo:35` `esObjetos:47`
 
-## js/mundo/maipu-lejos-datos.js — 70 KB, 68 líneas
+## js/mundo/maipu-lejos-datos.js — 69 KB, 68 líneas
 _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 `MAIPU_LEJOS:4`
 
@@ -287,9 +287,9 @@ _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 
 ## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
 
-## js/mundo/maipu-lejos.js — 13 KB, 84 líneas
+## js/mundo/maipu-lejos.js — 13 KB, 85 líneas
 _saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus calles)_
-`LJ_TIERRA:8` `lejosSin:12` `maipuLejos:15` `ljGrilla:17` `ljRects:32` `ljChoques:34` `ljBarra:38` `ljCaja:41` `ljDibujo:44` `ljArboles:66` `ljCalle:71`
+`LJ_TIERRA:9` `lejosSin:13` `maipuLejos:16` `ljGrilla:18` `ljRects:33` `ljChoques:35` `ljBarra:39` `ljCaja:42` `ljDibujo:45` `ljArboles:67` `ljCalle:72`
 
 ## js/mundo/maipu-lejos-edificios.js — 13 KB, 80 líneas
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
