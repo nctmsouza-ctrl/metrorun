@@ -307,7 +307,7 @@ _recepción del instituto, espera junto a la escala y restos en los pasillos_
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
 `SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `suCenefa:82` `suRejaB:85` `mrSur:87`
 
-## js/mundo/maipu-sur-rubros.js — 9 KB, 43 líneas
+## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
 
 ## js/mundo/maipu-sur-esquina.js — 12 KB, 76 líneas
@@ -329,6 +329,14 @@ _malla negra sobre el pasillo, rota a tramos, con sus postes y cables_
 ## js/mundo/maipu-sur-salud.js — 7 KB, 40 líneas
 _frente: ventanas con cortina a los lados y acceso al centro_
 `SS_A:7` `SS_E:8` `suSalud:39`
+
+## js/mundo/maipu-sur-poniente.js — 12 KB, 56 líneas
+_galería La Colonia: cuerpo blanco de dos pisos, alero de tejas y pasillo de puestos de ropa_
+`suPoniente:55`
+
+## js/mundo/maipu-sur-parroquia.js — 7 KB, 45 líneas
+_techo: esquinas bajas, cumbrera en diagonal de norte a suroriente_
+`sqFuera:25` `suParroquia:41`
 
 ## js/mundo/maipu-real.js — 14 KB, 202 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_

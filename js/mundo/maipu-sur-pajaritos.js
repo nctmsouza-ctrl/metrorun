@@ -43,7 +43,7 @@ const SP=[
   // banco retranqueado: vidriera con cenefa azul y la sala de cajas abierta hasta el fondo
   {id:14,x:23.8,z:123,ang:0,W:52.2,L:22.2,ye:5.8,techo:"plano",v:3.3,col:0xc4c6c2,zocalo:0x8a8c88,frentes:[{s:"w",t0:2.4,t1:16.6,d:26,tipo:"vitrina",puerta:5.4,marco:0xa4a8ab,rubro:"banco",tono:0x2c4a7a,luz:true,caja:[9.5,11.5,"commercial"]}],
    fuera(E){suCenefa("w",0,0.2,18,3.9,4.75,C3(0x31485e),C3(0xd8d6ce),0.5);orBC("stuc",-0.7,0.2,0,18,4.75,5.9,C3(0xcfd0cc));orBC("stuc",-2.6,0.6,-0.7,17.8,3.55,3.9,C3(0xc2c4c0));for(const b of [0.9,6.2,12.4,17.4])orBC("met",-2.5,b-0.1,-2.3,b+0.1,0.15,3.55,BC.gris);orPlano("cer",-2.6,0.6,0,17.8,0.17,true,C3(0xa8a69c));
-     orBC("met",-1.6,-0.7,-1.4,-0.5,0.15,6.4,BC.grisO);orBC("lac",-2.1,-1.3,-0.9,0.1,5.4,6.8,C3(0xc8702e));orB("lac",-2.12,-0.95,-2.1,-0.25,5.75,6.45,BC.blanco);for(let a=8;a<52;a+=7.4)orB("memb",a,0.3,a+0.25,21.9,5.05,5.5,BC.gris);for(const [a,b] of [[14,5],[24,14],[36,6],[45,16]])orBC("met",a,b,a+1.6,b+1.2,5.1,6.2,BC.metal);}},
+     orBC("met",-1.6,-0.7,-1.4,-0.5,0.15,6.4,BC.grisO);orBC("lac",-2.1,-1.3,-0.9,0.1,5.4,6.8,C3(0xc8702e));for(let a=8;a<52;a+=7.4)orB("memb",a,0.3,a+0.25,21.9,5.05,5.5,BC.gris);for(const [a,b] of [[14,5],[24,14],[36,6],[45,16]])orBC("met",a,b,a+1.6,b+1.2,5.1,6.2,BC.metal);}},
   {id:142,x:76.2,z:120.2,ang:0,W:11.6,L:26,ye:5,yc:6,techo:"b",vuelo:0.2,col:0xb8b2a2,colT:0xb09f86,frentes:[]},
   // banco de aletas blancas verticales y cenefa azul
   {id:16,x:23.6,z:145.6,ang:0,W:17.4,L:20.6,ye:6.8,techo:"plano",v:2.9,col:0xd2d4d2,zocalo:0x8c8e8c,frentes:[{s:"w",t0:3,t1:10.6,d:13,tipo:"vitrina",puerta:4.8,marco:0x2c3036,rubro:"banco",tono:0x2a4f9a,caja:[5.6,11.2,"commercial"]},{s:"w",t0:11.6,t1:18.4,tipo:"ventana",marco:0x2c3036}],
