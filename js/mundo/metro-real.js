@@ -103,6 +103,13 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     if(o.solido&&addCollider)addCollider(x,y,z,w,h,d);
     return add(g,kind,color,o);
   }
+  // pieza de Blender (modelos/prop_<id>.glb), igual que en metro-base.js: frente hacia +z con giro 0; col = [ancho, alto, fondo] de lo que choca
+  const pieza=(id,x,y,z,giro=0,col,esc=1)=>{
+    if(col&&addCollider)addCollider(x,y,z,col[0],col[1],col[2]);
+    if(typeof SIN_DIBUJO!=="undefined"&&SIN_DIBUJO||typeof hasModel!=="function"||!hasModel("prop_"+id))return;
+    const m=new THREE.Mesh(glbGeometry("prop_"+id),matPiel(glbGeometry("prop_"+id),false,1.5));
+    m.position.set(x,y,z);m.rotation.y=giro;m.scale.setScalar(esc);m.name="prop_"+id;group.add(conLOD(m));
+  };
   const choque=(x0,y0,z0,x1,y1,z1)=>addCollider&&addCollider((x0+x1)/2,y0,(z0+z1)/2,x1-x0,y1-y0,z1-z0);
   const caja2=(x0,y0,z0,x1,y1,z1,kind,color,o={})=>box((x0+x1)/2,y0,(z0+z1)/2,x1-x0,y1-y0,z1-z0,kind,color,o);
   function bar(a,b,r,kind="acero",color=0xffffff,o={}){
@@ -264,6 +271,10 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const [a,b,c,d] of[[bx-3,bz-2.2,bx+3,bz-2.15],[bx-3,bz+2.15,bx+3,bz+2.2],[bx-3,bz-2.2,bx-2.95,bz+2.2]])
       caja2(a,F+1.15,b,c,F+2.6,d,"liso",0xa8cfd6,{op:.28,rough:.05,metal:.2,order:3});
     caja2(bx-3.05,F+2.6,bz-2.25,bx+3.05,F+2.75,bz+2.25,"acero",0x3b4248,{metal:.6});
+    // radio de la guardia contra el costado sur de la boletería, y Rubén al lado, de cara al paso de los torniquetes (ruben-vista.js; el servidor solo conoce sus choques)
+    pieza("radio",bx,F,bz+2.65,0,[1.8,.82,.72]);pieza("bitacora",bx+.62,F+.7425,bz+2.75,-.2,null,.75);pieza("silla",bx-.1,F,bz+3.4,Math.PI);
+    const ux=bx+1.36,uz=bz+2.91;if(typeof RUBEN!=="undefined")RUBEN.pone(group,ux,F,uz,Math.atan2(ux-48,uz+58));
+    if(addCollider)addCollider(ux,F,uz,.5,1.6,.5);
     // torniquetes en x = 49 (lado pagado al poniente, hacia la caja)
     for(let z=-84;z<=-44;z+=1.5){
       box(49,F,z,.9,1.0,.28,"acero",0xb9c0c4,{metal:.7,rough:.3});box(49,F+1.0,z,.92,.05,.3,"liso",0x8e2a2a,{rough:.4});
@@ -429,6 +440,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function update(dt){
     if(!built)return;animT+=dt;
     if(st&&typeof st.y==="number")zone=st.y>MEZ-1.5?"base":st.y>DES-1.2?"mezz":"platform";
+    if(zone==="base"&&typeof RUBEN!=="undefined")RUBEN.mueve(dt);
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
   function build(){

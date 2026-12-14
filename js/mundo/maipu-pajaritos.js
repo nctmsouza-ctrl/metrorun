@@ -69,8 +69,14 @@ function pjPlacas(s,c,a0,a1,y0,y1){const o=s==="n"||s==="e"?0.012:-0.012;for(let
 function pjPilar(s,c,a,y1){const o=s==="n"||s==="e"?1:-1,B=(k,w,d,h0,h1,col)=>{const c0=Math.min(c,c+o*d),c1=Math.max(c,c+o*d);if(s==="n"||s==="s")pyBC(k,a-w,c0,a+w,c1,h0,h1,col);else pyBC(k,c0,a-w,c1,a+w,h0,h1,col);};
   B("stuc",0.45,0.32,0.15,1.5,PJC.oscuro);B("stuc",0.42,0.3,1.5,y1-0.5,PJC.pilar);B("stuc",0.5,0.4,y1-0.5,y1,PJC.pilar);}
 function pjCortina(s,c,a0,a1,y0,y1){pyCara("zinc",s,c,a0,a1,y0,y1,PJC.cortina);if(s==="n"||s==="s")pyCol(a0,c-0.1,a1,c+0.1,y0,y1);else pyCol(c-0.1,a0,c+0.1,a1,y0,y1);}
+// perfiles de aluminio de la vitrina: marco, montantes cada 1,6 m, travesaño y puerta
+function pjPerfiles(s,c,a0,a1,y0,y1,puerta){const al=PYC.alum,o=s==="s"?-1:s==="n"?1:s==="e"?1:-1,mk=(b0,b1,h0,h1)=>{
+    if(s==="s"||s==="n")pyB("met",b0,Math.min(c,c+o*0.08),b1,Math.max(c,c+o*0.08),h0,h1,al);else pyB("met",Math.min(c,c+o*0.08),b0,Math.max(c,c+o*0.08),b1,h0,h1,al);};
+  mk(a0,a1,y1-0.08,y1);mk(a0,a1,y0,y0+0.3);mk(a0,a0+0.08,y0,y1);mk(a1-0.08,a1,y0,y1);mk(a0,a1,y0+2.6,y0+2.68);
+  const n=Math.max(1,Math.round((a1-a0)/1.6));for(let i=1;i<n;i++){const a=a0+(a1-a0)*i/n;if(puerta&&a>puerta[0]-0.05&&a<puerta[1]+0.05)continue;mk(a-0.04,a+0.04,y0,y1);}
+  if(puerta){mk(puerta[0]-0.06,puerta[0],y0,y0+2.6);mk(puerta[1],puerta[1]+0.06,y0,y0+2.6);}}
 // vitrina a la calle: perfiles, zócalo y un par de vinilos desteñidos en blanco
-function pjVitrina(s,c,a0,a1,y0,y1,vin,puerta){pyVitrina(s,c,a0,a1,y0,y1,puerta);const o=s==="n"||s==="e"?-0.03:0.03;
+function pjVitrina(s,c,a0,a1,y0,y1,vin,puerta){pjPerfiles(s,c,a0,a1,y0,y1,puerta);const o=s==="n"||s==="e"?-0.03:0.03;
   for(const [p,q] of vin||[])pyCara("lac",s,c+o,a0+(a1-a0)*p,a0+(a1-a0)*q,y0+0.3,y0+1.05,PJC.vinilo);} // franja baja: deja ver el local
 function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   // ===== Pajaritos (oriente) =====
@@ -86,7 +92,7 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   for(let n=-60.3;n<-53.7;n+=0.6)pyB("lac",E-0.1,n,E+0.02,Math.min(-53.6,n+0.6),3.55,3.8,Math.round((n+60.3)/0.6)%2?C.negro:C.amarillo);
   for(const n of [-60.3,-53.75])pyB("lac",E-0.2,n,E+0.03,n+0.15,0.15,3.8,C.amarillo);
   pyB("lac",E,-60.2,E+0.16,-53.9,4.15,5.35,C.blanco);pyB("lac",E+0.16,-60.2,E+0.17,-53.9,4.15,4.5,C.naranjo);pyB("met",E,-59.6,E+0.25,-54.6,6.6,9.3,C.oscuro);
-  pjVitrina("e",E,-45.3,-40.1,0.15,3.9,[[0.02,0.3],[0.72,0.98]],[-43.7,-41.9]);pjVitrina("e",E,-38.9,-31.9,0.15,3.9,[],[-36.4,-34.6]);pyVitrina("e",E,-38.6,-32.2,6.3,9.9,null);
+  pjVitrina("e",E,-45.3,-40.1,0.15,3.9,[[0.02,0.3],[0.72,0.98]],[-43.7,-41.9]);pjVitrina("e",E,-38.9,-31.9,0.15,3.9,[],[-36.4,-34.6]);pjPerfiles("e",E,-38.6,-32.2,6.3,9.9,null);
   pyCara("lac","e",E-0.03,-38.4,-32.4,6.7,9.7,C.vinilo);pyB("lac",E,-45.2,E+0.12,-40.2,4.0,4.5,C.azul);pyB("lac",E,-37.6,E+0.12,-33.2,4.05,4.5,C3(0x24406a));pyBC("met",E,-45.4,E+1.1,-40,4.6,4.72,C.oscuro);
   // ===== 5 de Abril (norte) =====
   const VN=[[-103.5,-97.7],[-96.3,-90.2],[-88.8,-82.7],[-81.3,-75.2],[-73.8,-67.7],[-66.3,-58.9]];
@@ -97,7 +103,7 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   // cuerpo norponiente, más alto, con sus ventanas y el óvalo celeste desteñido (sin nombre)
   pyMuro("stuc","n",N,-104.6,-90,PJ_COR,PJ_NO,[[-96.4,-94.4,12.6,15]],C.panel,0.3);pyMuro("stuc","e",-90,-37.5,N,PJ_COR,PJ_NO,[[-37.2,-23,PJ_COR,14]],C.panel,0.3);
   pyMuro("stuc","w",-104.6,-37.5,N,0,PJ_NO,[],C.horm,0.3);pyMuro("stuc","s",-37.5,-104.6,-90,PJ_COR,PJ_NO,[],C.horm,0.3);pyMuro("stuc","s",-37.5,-104.6,PJ_W,0,PJ_COR,[],C.horm,0.3);
-  pyVitrina("n",N,-96.4,-94.4,12.6,15,null);pyCara("dark","n",N-0.2,-96.4,-94.4,12.6,15,C.negro);
+  pjPerfiles("n",N,-96.4,-94.4,12.6,15,null);pyCara("dark","n",N-0.2,-96.4,-94.4,12.6,15,C.negro);
   pjOvalo([-103.4,N+0.55],[-97.2,N+0.55],3.1,14.6,2.2);pjOvalo([PJ_E+0.75,-38.2],[PJ_E+0.75,-44.2],3,11.6,2.0);
   // ===== poniente y sur: medianeras =====
   pyMuro("conc","w",PJ_W,PJ_S,M,0,6.4,[],C.horm,0.3);pyMuro("conc","w",PJ_W,M,-37.5,0,PJ_T+0.7,[],C.horm,0.3);
@@ -105,7 +111,7 @@ function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   pyMuro("conc","s",M,PJ_W,-66.5,PJ_F[1]-0.35,PJ_T+0.7,[],C.horm,0.3);pyMuro("conc","s",M,-66.5,PJ_E,PJ_F[1]-0.35,PJ_PAR,[],C.horm,0.3);
   for(const e of [-95,-88,-79,-70])pyB("met",e,M-0.18,e+0.18,M,5.5,PJ_T+0.6,C.zinc);
   // terraza norte del patio de comidas: mampara con su puerta corrediza abierta, y la baranda es el propio pretil
-  pyMuro("stuc","n",-23,-90,-66.5,PJ_F[2],PJ_T+0.7,[[-89.6,-66.9,PJ_F[2],14.2]],C.panel,0.3);pyVitrina("n",-23,-89.6,-80.2,PJ_F[2],14.2,null);pyVitrina("n",-23,-76.4,-66.9,PJ_F[2],14.2,null);
+  pyMuro("stuc","n",-23,-90,-66.5,PJ_F[2],PJ_T+0.7,[[-89.6,-66.9,PJ_F[2],14.2]],C.panel,0.3);pjPerfiles("n",-23,-89.6,-80.2,PJ_F[2],14.2,null);pjPerfiles("n",-23,-76.4,-66.9,PJ_F[2],14.2,null);
   for(const [a,b] of [[-89.6,-80.2],[-76.4,-66.9]]){pyB("glass",a,-23.1,b,-23.07,PJ_F[2],14.2,C.vidrio);pyCol(a,-23.15,b,-23,PJ_F[2],14.2);}
 }
 // letrero ovalado de dos caras, en blanco: P→Q da el ancho y el lado (exterior a la izquierda)
