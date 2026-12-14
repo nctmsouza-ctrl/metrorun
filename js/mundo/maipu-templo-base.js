@@ -21,7 +21,7 @@ function tvReg(P,y0,y1,extra){if(TVREG&&y1-y0>0.02)TVREG.push(Object.assign({g:T
 const TVC={SIL:0xd2c6aa,SI2:0xbdb095,CRE:0xdccfb2,CR2:0xc9bb9c,GRI:0x8f9496,ZOC:0x7f8a90,COB:0x6f9a8c,CO2:0x527a70,LAD:0x9c5a42,MAI:0xb39c70,MET:0x2c2a28,MAD:0x6e4a2c,MA2:0x8c6238,
   OSC:0x14161a,PIS:0xa59f92,PI2:0x8c877b,BLA:0xcfcabf,PAS:0x59663a,TIE:0x5c4c38,BRO:0x54503c,VER:0x3f6652,AMA:0xc8a038};
 /* ---- materiales propios ---- */
-const TVM={},TV_ESC={SIL:1/7.2,LIS:1/3,COB:1/3.2,LAD:1/1.6,MAI:1/4,MAD:1/1.6,PIS:1/3.2,ART:1/4,MET:1/2,VID:1/2,OSC:1,HOJ:1/2};
+const TVM={},TV_ESC={SIL:1/7.2,LIS:1/3,COB:1/3.2,LAD:1/1.6,MAI:1/4,MAD:1/1.6,PIS:1/3.2,ART:1/4,MET:1/2,VID:1/2,PAS:1/4,OSC:1,HOJ:1/2};
 const TV_NIEBLA=0.8; // la mole del templo nunca se pierde del todo en la niebla: se adivina desde la plaza
 function tvNiebla(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <fog_fragment>",
   "#ifdef USE_FOG\n float fF=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);fF=min(fF,"+k.toFixed(2)+");\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fF);\n#endif");};m.customProgramCacheKey=()=>"tvn"+k;return m;}
@@ -69,7 +69,7 @@ function tvMateriales(){
   }
   TVM.VID=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.12,metalness:0.1,transparent:true,opacity:0.34,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:1.6});
   for(const k in TVM)tvNiebla(TVM[k],TV_NIEBLA);
-  TVM.PAS=MATB["g|"+hx(TVC.PAS)]||(MATB["g|"+hx(TVC.PAS)]=mkMat("g|"+hx(TVC.PAS)));
+  TVM.PAS=tvNiebla(mkMat("G"),TV_NIEBLA);
 }
 /* ---- acumuladores: TVB[zona][material] ---- */
 const TVB={},tvCol=pzCol;
@@ -109,9 +109,10 @@ function tvPrisma(m,P,h0,h1,col,o){
   const W=P.map(p=>tvW([p[0],p[1],0])),A=tvArea(W);let s=0;const e=TV_ESC[m]||1;
   for(let i=0;i<n;i++){const j=(i+1)%n,a=P[i],b=P[j],c=Q[j],d=Q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1e-4)continue;
     if(!(o.sin&&o.sin.includes(i))){const wa=W[i],wb=W[j],nx=(wb[2]-wa[2])*Math.sign(A),nz=-(wb[0]-wa[0])*Math.sign(A);
-      const y0=TVMUNDO?h0:TV_P+h0,y1=TVMUNDO?h1:TV_P+h1;tvCara(m,[[a[0],a[1],h0],[b[0],b[1],h0],[c[0],c[1],h1],[d[0],d[1],h1]],col,{n:[nx,0,nz],uv:[[s*e,y0*e],[(s+L)*e,y0*e],[(s+L)*e,y1*e],[s*e,y1*e]]});}
+      const y0=TVMUNDO?h0:TV_P+h0,y1=TVMUNDO?h1:TV_P+h1;tvCara(m,[[a[0],a[1],h0],[b[0],b[1],h0],[c[0],c[1],h1],[d[0],d[1],h1]],col,{n:[nx,0,nz],uv:m==="MAD"&&L>h1-h0?[[y0*e,s*e],[y0*e,(s+L)*e],[y1*e,(s+L)*e],[y1*e,s*e]]:[[s*e,y0*e],[(s+L)*e,y0*e],[(s+L)*e,y1*e],[s*e,y1*e]]});} // la veta de la madera sigue el largo de la pieza
     s+=L;}
-  if(o.tapa!==false)tvTapa(o.mt||m,Q,h1,o.ct==null?col:o.ct);
+  if(o.tapa!==false){if(n===4&&(o.mt||m)==="MAD"){const a=Math.hypot(Q[1][0]-Q[0][0],Q[1][1]-Q[0][1])*e,b=Math.hypot(Q[2][0]-Q[1][0],Q[2][1]-Q[1][1])*e;tvCara("MAD",Q.map(p=>[p[0],p[1],h1]),o.ct==null?col:o.ct,{n:[0,1,0],uv:a>b?[[0,0],[0,a],[b,a],[b,0]]:[[0,0],[a,0],[a,b],[0,b]]});}
+    else tvTapa(o.mt||m,Q,h1,o.ct==null?col:o.ct);}
   if(o.base)tvTapa(o.mb||m,P,h0,o.cb==null?col:o.cb,false);
 }
 const tvRec=(u0,u1,v0,v1)=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
