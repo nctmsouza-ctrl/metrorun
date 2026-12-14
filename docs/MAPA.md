@@ -398,13 +398,17 @@ _estar: sillón contra el muro, mueble del televisor al frente y alfombra_
 _fila de casas pareadas del condominio: dos pisos blancos con techo de teja roja; una puerta por casa_
 `lcFila:7` `coloniaPlazaConstruir:12` `lcSuelos:26` `lcPlaza:32` `lcCerco:40` `giRayadoN:46` `lcSitio:48`
 
-## js/mundo/maipu-barrios.js — 9 KB, 48 líneas
+## js/mundo/maipu-barrios.js — 13 KB, 61 líneas
 _huellas del mapa que pisaban algo hecho a mano: [x,z] en décimas -> medida recortada_
-`LB_ZONAS:5` `LB_AJUSTE:7` `lbPisa:10` `lbLocal:11` `lbObstaculos:16` `barriosConstruir:18` `lbBlock:36` `blocksConstruir:41` `lbPatio:43`
+`LB_ZONAS:5` `LB_AJUSTE:7` `lbPisa:10` `lbPartes:12` `lbLocal:18` `lbEscuela:23` `lbObstaculos:28` `barriosConstruir:30` `lbBlock:49` `blocksConstruir:54` `lbPatio:56`
 
 ## js/mundo/maipu-barrios-sitios.js — 6 KB, 39 líneas
 _edificio blanco de tres pisos, revestido en planchas_
 `sitiosConstruir:6` `LB_SUR:15` `lbEriazo:17` `lbChacabuco:32`
+
+## js/mundo/maipu-barrios-plazas.js — 4 KB, 26 líneas
+_centro aproximado de cada área; quedan fuera la plaza, la ex Medialuna, el Templo y los bandejones_
+`LB_PLAZAS:5` `barriosPlazas:6` `lbJuegos:23`
 
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
