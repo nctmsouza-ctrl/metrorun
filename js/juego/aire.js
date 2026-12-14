@@ -27,7 +27,7 @@ function efectoPeso(carga){
 function aireEntorno(x,y,z,base=false){
   const e=MAIPU_MAP.metroEntrance(),r=base?null:MAIPU_MAP.interiorAt(x,y,z);
   return {
-    base,limpio:!base&&habLimpio(x,y,z),zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)),dist:Math.hypot(x-e.x,z-e.z),y,
+    base,limpio:!base&&habLimpio(x,y,z),zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:Math.hypot(x-e.x,z-e.z),y,
     interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };
 }

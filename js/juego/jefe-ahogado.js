@@ -1,0 +1,242 @@
+/* Metrorunners · js/juego/jefe-ahogado.js — reglas del AHOGADO, abominación de 6 m que vive en las alcantarillas de la plaza de La Colonia (sobre la Cámara de Bombeo).
+   Un cuerpo hinchado de agua negra con una tapa de alcantarilla por cara (la tapa es su boca) y una bomba centrífuga en la espalda.
+   Sale cuando alguien entra a la plaza y vuelve abajo cuando se van. Corre igual jugando solo y en el servidor (allá dentro de redEnMundo).
+   tapas     antes de salir la tapa tiembla y burbujea (1,6 s): encima de ella no hay que estar
+   galope    corre en cuatro patas sobre los nudillos; de cerca da un zarpazo (abanico que avisa) y de lejos embiste en línea: si choca un muro queda aturdido
+   succión   abre la tapa (la boca: daño ×3) y traga aire: arrastra hacia él. Después vomita agua negra que gasta el filtro ×2,5 al pisarla
+   arrastre  agarra al que tenga encima, corre a la alcantarilla más cercana y se hunde con él. Se le suelta pegándole a la boca, que es lo único que asoma
+   bomba     la de la espalda se rompe a balazos: lo aturde y ya no puede tragar ni vomitar
+   Se mete por una alcantarilla y sale por otra cerca del más solo. Números en CONFIG.jefeAhogado; cuerpo y sonido en jefe-ahogado-vista.js.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta: 105, suelta: 150, zona: { x0: -180, x1: 20, z0: 85, z1: 275 },
+    tapas: [[-114, 171], [-6, 155], [-58, 247], [-70, 103], [-98, 247], [-34, 131], [-30, 183], [-142, 171]], // alcantarillas: lugares abiertos alrededor del pozo
+    vida: 5200, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.2,
+    vel: { galope: 6.6, furia: 1.25 }, giro: 2.8, arranque: 7,
+    dano: { tapa: 0.35, boca: 3, bomba: 2, cuerpo: 1, ojos: 1.5, fuego: 1 }, bombaVida: 0.08, sueltaVida: 0.012, furia: 0.5,
+    asoma: { aviso: 1.6, radio: 3.6, dano: 18, sale: 1.1 }, hunde: 1.1, abajo: 2.2, cambia: [18, 28], pausa: [0.6, 1.3], recupera: 0.9, revienta: 2.2, seva: 1.4,
+    zarpazo: { alcance: 6, aviso: 0.65, abre: 1.4, dano: 20, empuje: 9 },
+    embiste: { min: 9, max: 26, aviso: 0.9, vel: 18, ancho: 2.2, dano: 25, aturde: 1.7 },
+    succion: { radio: 17, aviso: 1.2, dura: 2.2, fuerza: 6.5, boca: 3, dano: 16 },
+    vomito: { largo: 13, abre: 0.9, aviso: 0.45, dura: 1.1, charco: 9, radio: 3.2, aire: 2.5, dano: 4 },
+    arrastre: { alcance: 4.2, aviso: 0.75, lleva: 1.1, tapaLejos: 40, ahoga: 4, dano: 6, aire: 6 },
+    pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado
+const AHO=CONFIG.jefeAhogado;
+const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva"];
+const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
+const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
+const ahogadoVivo=()=>enemies.find(e=>e.aho&&e.hp>0)||null;
+const ahoOculto=e=>{const a=e.aho;return a.acc==="bajo"||a.acc==="asoma"||a.acc==="hunde"&&a.t>AHO.hunde*0.6||a.acc==="seva"&&a.t>AHO.seva*0.5;};
+const ahoBoca=a=>a.acc==="abre"&&a.t>0.3||a.acc==="succiona"||a.acc==="vomita"||a.acc==="vomito"||a.acc==="ahoga";
+const ahoTapa=i=>({x:AHO.tapas[i][0],z:AHO.tapas[i][1]});
+// cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él
+function ahogadoAire(x,y,z){
+  let k=1;for(const c of AHO_AGUA)if(y<c.y+1.2&&Math.hypot(x-c.x,z-c.z)<c.r)k=Math.max(k,AHO.vomito.aire);
+  for(const e of enemies)if(e.aho&&e.aho.acc==="ahoga"&&e.aho.preso&&Math.hypot(e.x-x,e.z-z)<2.5)k=Math.max(k,AHO.arrastre.aire);
+  return k;
+}
+
+/* ---- cuándo sale ---- */
+const ahoCerca=(L,r)=>L.filter(j=>!j.st.pm&&Math.hypot(j.st.x-AHO.centro.x,j.st.z-AHO.centro.z)<r);
+function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando hay alguien)
+  const S=redMundo?(redMundo.aho||(redMundo.aho={})):AHO_SOLO,e=ahogadoVivo(),prueba=redMundo?redMundo.prueba==="ahogado":typeof AVZ!=="undefined"&&AVZ.prueba==="ahogado";
+  S.espera=Math.max(0,(S.espera||0)-dt);
+  if(e||S.espera>0)return;
+  if(!ahoCerca(players,prueba?200:AHO.despierta).length)return;
+  if(ahogadoLlega())S.espera=prueba?15:240; // muerto, vuelve a los 4 minutos
+}
+function ahogadoLlega(){
+  const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=Math.max(1,players.length),i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),p=ahoTapa(i);
+  const e=spawnZombieAt("ahogado",p.x,p.z,{lvl,forzar:true,bossName:AHO.nombre});
+  e.hp=e.max=Math.round(AHO.vida*(1+AHO.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1)));
+  e.aho.bv=e.max*AHO.bombaVida;e.prov=1e9;ahoAsoma(e,i);
+  return e;
+}
+// la alcantarilla por la que sale: cerca del más solo, pero no debajo de nadie
+function ahoTapaPara(e,L){
+  let j=null,md=-1;for(const q of L){let d=1e3;for(const o of L)if(o!==q)d=Math.min(d,Math.hypot(o.st.x-q.st.x,o.st.z-q.st.z));if(d>md){md=d;j=q;}}
+  let b=0,bd=1e9;AHO.tapas.forEach((t,i)=>{const dj=j?Math.hypot(t[0]-j.st.x,t[1]-j.st.z):0,cerca=L.some(q=>Math.hypot(t[0]-q.st.x,t[1]-q.st.z)<7),s=Math.abs(dj-15)+(cerca?60:0)+(e&&i===e.aho.tapa?40:0);if(s<bd){bd=s;b=i;}});
+  return b;
+}
+function ahogadoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"ahogado",jx:"ahogado",atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)ahogadoViste(zm);return zm;}
+function ahogadoPrepara(e){
+  Object.assign(e,{r:AHO.radio,blanco:AHO.blanco,h:AHO.alto,pisa:1,giro:AHO.giro,arranque:AHO.arranque,kbRes:1e-6,xpMul:AHO.xpMul,announced:true,jx:"ahogado"});
+  e.aho={acc:"bajo",antes:"",t:0,n:1,tapa:0,bomba:true,bv:1,pausa:1.2,cambia:simRR(...AHO.cambia),ult:"",v:0,lado:0,preso:null,presoId:0,boca:0,dir:0,furia:false,parte:"cuerpo",meta:null};
+}
+function ahoPoner(e,acc){const a=e.aho;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="arrastra"&&acc!=="ahoga")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)ahogadoSuena(e);}
+function ahoAsoma(e,i){const a=e.aho,p=ahoTapa(i);a.tapa=i;e.x=p.x;e.z=p.z;ZA.tapa(e,{x:p.x,z:p.z,r:AHO.asoma.radio,wind:AHO.asoma.aviso,dmg:ariDano(e,AHO.asoma.dano)});ahoPoner(e,"asoma");}
+
+/* ---- dónde le duele ---- zona: 0 cuerpo · 1 tapa (boca si está abierta) · 2 bomba · 3 ojos ---- */
+// [zona, hueso, x, y, z, radio] en el modelo (1 = 3 m), las mismas piezas de tools/blender/jefes/ahogado
+const AHO_PUNTOS=[[1,"tapa",0,1.1,-1.02,0.17],[3,"head",0,1.28,-0.92,0.12],[2,"chest",0.08,1.42,0.26,0.2]];
+const _ahP=new THREE.Vector3();
+function ahogadoApunta(e,ox,oy,oz,dx,dy,dz){
+  const H=e.zm.K&&e.zm.K.h;if(!H)return 0;let zona=0,md=1;
+  for(const [n,h,x,y,z,r] of AHO_PUNTOS){
+    const o=AHO_ORI[h];H[h].localToWorld(_ahP.set(x-o[0],y-o[1],z-o[2]));
+    const px=_ahP.x-ox,py=_ahP.y-oy,pz=_ahP.z-oz,t=px*dx+py*dy+pz*dz;if(t<=0)continue;
+    const k=Math.hypot(px-dx*t,py-dy*t,pz-dz*t)/(r*e.sc);if(k<md){md=k;zona=n;}
+  }
+  return zona;
+}
+// frente: 1 de frente, -1 por la espalda
+function ahoFrente(e,j){const dx=j.st.x-e.x,dz=j.st.z-e.z,d=Math.hypot(dx,dz)||1e-6;return-(dx*Math.sin(e.g.rotation.y)+dz*Math.cos(e.g.rotation.y))/d;}
+function ahogadoParte(e,kb,zona,j){
+  if((kb||0)<=0.02)return"fuego";
+  const a=e.aho,fr=ahoFrente(e,j);
+  if(zona===1&&fr>-0.2)return ahoBoca(a)?"boca":"tapa";
+  if(zona===3&&fr>0)return"ojos";
+  if(zona===2&&fr<0.3&&a.bomba)return"bomba";
+  return a.acc==="ahoga"?"tapa":"cuerpo"; // hundido solo asoma la cabeza
+}
+function ahogadoGolpe(e,dmg,kb,zona,j){
+  const a=e.aho;if(ahoOculto(e))return 0;
+  const p=a.parte=ahogadoParte(e,kb,zona,j);
+  if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
+  if((p==="boca"||p==="tapa")&&a.preso&&a.preso!==j&&(a.boca+=dmg*(p==="boca"?1:0.5))>=e.max*AHO.sueltaVida)ahoSuelta(e,"hunde");
+  return dmg*AHO.dano[p];
+}
+
+/* ---- marcas (ZA) ---- */
+{
+  const {add,mesh,marker,kill,hit,pd,G,Y,banda}=ZA._;
+  // la tapa tiembla: el que esté encima al salir vuela
+  ZA.tapa=(e,o)=>{const M=marker(o.x,o.z,o.r,0x6a8a5a);
+    return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.06+0.24*k;M[1].scale.setScalar(o.r*(1.2-0.2*k)+Math.sin(this.t*40)*0.05);
+      if(!SIN_DIBUJO&&Math.random()<0.5)puff(o.x+simRR(-1,1)*0.2,0.2,o.z,1,0x4a5a40,1.5,1.5);
+      if(this.t<o.wind)return true;
+      for(const j of players){const st=j.st;if(pd(j,o.x,o.z)>o.r||st.y>2||!hit(o.dmg,j,o.x,o.z))continue;const d=pd(j,o.x,o.z)||1;st.vx+=(st.x-o.x)/d*8;st.vz+=(st.z-o.z)/d*8;if(st.hp>0)st.vy=Math.max(st.vy,8);}
+      return false;},end(){for(const m of M)kill(m);}});};
+  // zarpazo: medio círculo al frente que se llena
+  ZA.zarpa=(e,o)=>{const D=mesh(new THREE.CircleGeometry(1,24,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x8aa070,0.1),R=mesh(new THREE.RingGeometry(0.9,1,24,1,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x8aa070,0.5,true),ya=new Set();
+    for(const m of [D,R]){m.position.set(o.x,Y,o.z);m.rotation.y=-o.a;m.scale.setScalar(o.r);}
+    return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);D.material.opacity=0.06+0.3*k;
+      if(this.t<o.wind)return true;
+      for(const j of players){const st=j.st,d=pd(j,o.x,o.z),g=Math.atan2(st.z-o.z,st.x-o.x)-o.a,ga=Math.atan2(Math.sin(g),Math.cos(g));
+        if(ya.has(j)||d>o.r||Math.abs(ga)>o.abre/2+0.15||st.y>2.4||!hit(o.dmg,j,o.x,o.z))continue;ya.add(j);st.vx+=Math.cos(o.a)*o.push;st.vz+=Math.sin(o.a)*o.push;}
+      return false;},end(){kill(D);kill(R);}});};
+  ZA.embiste=(e,o)=>{const B=banda(o,0x8aa070);return add({step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
+  // traga aire: arrastra hacia la boca; el que llega se lleva un mordisco
+  ZA.succiona=(e,o)=>{const R=[],ya=new Set();
+    return add({owner:e,step(dt){if(!enemies.includes(e)||e.aho.acc!=="succiona"&&e.aho.acc!=="abre")return false;
+      if(this.t>o.wind){for(const j of players){const st=j.st,d=pd(j,e.x,e.z);if(d>o.r||d<0.5||st.dashT>0||st.agT>0)continue;const ux=(e.x-st.x)/d,uz=(e.z-st.z)/d,v=o.f*(1-d/o.r*0.5)*dt,nx=st.x+ux*v,nz=st.z+uz*v;
+          if(!pointInBox(nx,st.y+0.9,nz,0.35)){st.x=nx;st.z=nz;}
+          if(d<o.boca&&!ya.has(j)&&hit(o.dmg,j,e.x,e.z)){ya.add(j);st.vx-=ux*6;st.vz-=uz*6;}}}
+      if(Math.floor(this.t/0.3)!==Math.floor((this.t-dt)/0.3)){const r=mesh(G.ring,0x6a8a5a,0.5,true);r.position.set(e.x,Y,e.z);r.userData.t=0;R.push(r);}
+      for(const r of R){r.userData.t+=dt;const s=Math.max(0.3,o.r*(1-r.userData.t/1));r.scale.setScalar(s);r.material.opacity=0.5*(s>0.3?1:0);}
+      return this.t<o.wind+o.dura;},end(){for(const r of R)kill(r);}});};
+  // agua negra en abanico: deja charcos que gastan el filtro y queman de a poco
+  ZA.vomito=(e,o)=>{const D=mesh(new THREE.CircleGeometry(1,24,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x3a4a2a,0.1);D.position.set(o.x,Y,o.z);D.rotation.y=-o.a;D.scale.setScalar(o.largo);const C=[];let tick=0,ya=false;
+    return add({step(dt){
+      const k=Math.min(1,this.t/o.wind);D.material.opacity=0.05+0.25*k*(this.t<o.wind+o.dura?1:0);
+      if(this.t>=o.wind&&!ya){ya=true;for(let i=0;i<4;i++){const g=o.a+(i/3-0.5)*o.abre*0.8,d=o.largo*(0.35+0.2*(i%2)+0.25*(i>1)),x=o.x+Math.cos(g)*d,z=o.z+Math.sin(g)*d;
+        const c={x,z,y:groundYAt(x,z),r:o.r,m:mesh(G.disc,0x2a3420,0.55)};c.m.position.set(x,c.y+Y+0.01,z);c.m.scale.setScalar(o.r);C.push(c);AHO_AGUA.push(c);}}
+      if((tick-=dt)<=0&&ya){tick=0.5;for(const j of players)if(C.some(c=>pd(j,c.x,c.z)<c.r&&j.st.y<c.y+1.2))hit(o.dmg,j);}
+      const f=this.t>o.wind+o.charco-1?Math.max(0,o.wind+o.charco-this.t):1;for(const c of C)c.m.material.opacity=0.55*f;
+      return this.t<o.wind+o.charco;
+    },end(){kill(D);for(const c of C){kill(c.m);const i=AHO_AGUA.indexOf(c);if(i>=0)AHO_AGUA.splice(i,1);}}});};
+}
+
+/* ---- pensar ---- */
+const ahoSirve=j=>j.st.hp>0&&!j.st.inmovil&&!j.st.pm;
+const ahoVel=a=>AHO.vel.galope*(a.furia?AHO.vel.furia:1)*(a.bomba?1:0.85);
+function ahoElige(e,j,d){
+  const a=e.aho,st=j.st,ve=!tapado(e.x,2,e.z,st.x,st.y+1,st.z),L=[],mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.3:n]);};
+  mete("zarpa",d<AHO.zarpazo.alcance-0.5&&st.y<2.5?4:0);
+  mete("agarra",d<AHO.arrastre.alcance&&st.y<2.2&&players.filter(ahoSirve).length>0?(players.length>1?2.5:1.5):0);
+  mete("embiste",ve&&d>AHO.embiste.min&&d<AHO.embiste.max?2.5:0);
+  mete("abre",a.bomba&&d<AHO.succion.radio-3&&d>4?2:0);
+  if(!L.length)return null;
+  let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
+  return L[0][0];
+}
+function ahoEmpieza(e,k,j){
+  const a=e.aho,st=j.st;a.ult=k;e.obj=j;a.pausa=simRR(...AHO.pausa)/(a.furia?1.3:1);
+  if(k==="zarpa"){const C=AHO.zarpazo;a.dir=ariAdelanta(e,st,C.aviso*0.5);ZA.zarpa(e,{x:e.x,z:e.z,a:a.dir,r:C.alcance,abre:C.abre,wind:C.aviso,dmg:ariDano(e,C.dano),push:C.empuje});ahoPoner(e,"zarpa");}
+  else if(k==="embiste"){const C=AHO.embiste;a.dir=ariAdelanta(e,st,0.4);const [l]=ariBarre(e,a.dir,C.max+4);a.largo=l;ZA.embiste(e,{x:e.x,z:e.z,a:a.dir,len:l,w:C.ancho,wind:C.aviso});ahoPoner(e,"apunta");}
+  else if(k==="abre"){const C=AHO.succion;a.dir=Math.atan2(st.z-e.z,st.x-e.x);ZA.succiona(e,{r:C.radio,wind:C.aviso,dura:C.dura,f:C.fuerza,boca:C.boca,dmg:ariDano(e,C.dano)});ahoPoner(e,"abre");}
+  else{a.dir=Math.atan2(st.z-e.z,st.x-e.x);ahoPoner(e,"agarra");}
+}
+function ahoAgarra(e){const C=AHO.arrastre,c=Math.cos(a_dir(e)),s=Math.sin(a_dir(e));
+  return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=Math.hypot(dx,dz);return ahoSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d<C.alcance+0.6&&(dx*c+dz*s)/(d||1)>-0.2;})
+    .sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;}
+const a_dir=e=>e.aho.dir;
+// la tapa más cercana a la que puede correr con la presa
+function ahoTapaCerca(e){let b=-1,bd=AHO.arrastre.tapaLejos;AHO.tapas.forEach((t,i)=>{const d=Math.hypot(t[0]-e.x,t[1]-e.z);if(d<bd){bd=d;b=i;}});return b;}
+function ahoLleva(e){const a=e.aho,st=a.preso.st,c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),hu=a.acc==="ahoga";st.x=e.x-s*(hu?0.6:1.8);st.z=e.z-c*(hu?0.6:1.8);st.y=hu?-0.6:1.2;st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;}
+function ahoSuelta(e,acc){
+  const a=e.aho,q=a.preso;
+  if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,b=simRnd()*6.283;Object.assign(st,{agT:0,x:e.x+Math.cos(b)*2.4,z:e.z+Math.sin(b)*2.4,y:0.5,vx:Math.cos(b)*7,vz:Math.sin(b)*7,vy:9,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.8);}
+  a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
+}
+function ahogadoPiensa(e,dt){
+  const a=e.aho,Z=AHO.zona;a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
+  if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
+  if(!ahoOculto(e))a.cambia-=dt;
+  const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1);
+  let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
+  const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
+  if(!ahoCerca(players,AHO.suelta).length&&!["bajo","hunde","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
+  switch(a.acc){
+    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
+    case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=AHO.asoma.aviso)ahoPoner(e,"sale");break;
+    case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
+    case"anda":{
+      if(!j){a.v=0;break;}
+      e.obj=j;a.pausa-=dt;
+      if(a.cambia<=0){const i=ahoTapaCerca(e);a.cambia=99;if(i>=0){a.tapa=i;a.meta=ahoTapa(i);a.tm=0;}else{ahoPoner(e,"hunde");break;}} // se va por la alcantarilla más cercana
+      if(a.meta){const t=a.meta;a.tm+=dt;if(Math.hypot(t.x-e.x,t.z-e.z)<1.5||a.tm>8){if(a.tm<=8){e.x=t.x;e.z=t.z;}a.meta=null;ahoPoner(e,"hunde");break;}mv=ariCamina(e,t.x,t.z,ahoVel(a)*1.1,dt);break;}
+      const k=a.pausa<=0&&ahoElige(e,j,d);if(k){ahoEmpieza(e,k,j);break;}
+      if(d>3)mv=ariCamina(e,st.x,st.z,ahoVel(a)*(d<8?0.6:1),dt);else{a.v=0;ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),AHO.giro,dt);}
+      break;
+    }
+    case"zarpa":ariEncara(e,a.dir,4,dt);if(a.t>=AHO.zarpazo.aviso)ahoPoner(e,"zarpazo");break;
+    case"zarpazo":if(a.t>=0.55)ahoPoner(e,"recupera");break;
+    case"apunta":ariEncara(e,a.dir,4,dt);if(a.t>=AHO.embiste.aviso){a.x0=e.x;a.z0=e.z;a.ya=new Set();ahoPoner(e,"embiste");}break;
+    case"embiste":{
+      const C=AHO.embiste,c=Math.cos(a.dir),s=Math.sin(a.dir),dd=C.vel*dt,choca=ariPaso(e,c*dd,s*dd)<dd*0.5;mv=C.vel;
+      for(const q of players){const qs=q.st;if(a.ya.has(q)||Math.hypot(qs.x-e.x,qs.z-e.z)>C.ancho+1||qs.y>2.6||qs.dashT>0||qs.invuln>0)continue;a.ya.add(q);hurt(ariDano(e,C.dano),q);qs.vx+=c*10-s*6;qs.vz+=s*10+c*6;qs.vy=Math.max(qs.vy,5);}
+      if(choca){ahoPoner(e,"aturdido");if(!SIN_DIBUJO)ariRetumba(e,0.5,30);}else if(Math.hypot(e.x-a.x0,e.z-a.z0)>=a.largo)ahoPoner(e,"recupera");
+      break;
+    }
+    case"abre":if(a.t>=AHO.succion.aviso)ahoPoner(e,"succiona");break;
+    case"succiona":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),1.5,dt);if(a.t>=AHO.succion.dura){const C=AHO.vomito;a.dir=j?Math.atan2(st.z-e.z,st.x-e.x):a.dir;ZA.vomito(e,{x:e.x,z:e.z,a:a.dir,largo:C.largo,abre:C.abre,wind:C.aviso,charco:C.charco*(a.furia?1.5:1),r:C.radio*(a.furia?1.3:1),dmg:ariDano(e,C.dano)});ahoPoner(e,"vomita");}break;
+    case"vomita":ariEncara(e,a.dir,3,dt);if(a.t>=AHO.vomito.aviso+AHO.vomito.dura)ahoPoner(e,"recupera");break;
+    case"agarra":ariEncara(e,a.dir,4,dt);if(a.t>=AHO.arrastre.aviso){const q=ahoAgarra(e),i=ahoTapaCerca(e);if(!q){ahoPoner(e,"recupera");break;}
+      a.preso=q;a.boca=0;if(i>=0)a.tapa=i;a.meta=i>=0?ahoTapa(i):null;q.st.zafa=false;ahoPoner(e,"arrastra");hurt(ariDano(e,AHO.arrastre.dano),q);if(q.st.hp>0)ahoLleva(e);}break;
+    case"arrastra":case"ahoga":{
+      const q=a.preso,s=q&&q.st,C=AHO.arrastre;
+      if(!s||!players.includes(q)||!ahoSirve(q)){if(s)s.agT=0;a.preso=null;ahoPoner(e,a.acc==="ahoga"?"hunde":"recupera");break;}
+      if(s.zafa){s.zafa=false;if((q.vocacion||q.prog.voc)==="atleta"){ahoSuelta(e,a.acc==="ahoga"?"hunde":"recupera");break;}}
+      if(a.acc==="arrastra"){const t=a.meta;if(t)mv=ariCamina(e,t.x,t.z,ahoVel(a)*0.9,dt);ahoLleva(e);const ll=t&&Math.hypot(t.x-e.x,t.z-e.z)<1.6;
+        if(ll||a.t>(t?C.lleva*3:C.lleva)){if(ll){e.x=t.x;e.z=t.z;}a.meta=null;a.pica=0;ahoPoner(e,"ahoga");}break;} // si no alcanza la alcantarilla, se hunde en el barro ahí mismo
+      ahoLleva(e);if((a.pica+=dt)>=1){a.pica=0;hurt(ariDano(e,C.dano),q);if(!ahoSirve(q))break;}
+      if(a.t>=C.ahoga)ahoSuelta(e,"hunde");
+      break;
+    }
+    case"hunde":if(a.t>=AHO.hunde)ahoPoner(e,"bajo");break;
+    case"revienta":if(a.t>=AHO.revienta)ahoPoner(e,"anda");break;
+    case"aturdido":if(a.t>=AHO.embiste.aturde)ahoPoner(e,"recupera");break;
+    case"seva":if(a.t>=AHO.seva){removeEnemy(e);return;}break;
+    default:if(a.t>=AHO.recupera)ahoPoner(e,"anda"); // recupera
+  }
+  e.y=0;e.air=0;e.g.position.set(e.x,0,e.z);a.v=a.acc==="anda"||a.acc==="arrastra"?a.v:0;
+  zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
+}
+
+/* ---- red: [id, n, acción, de qué viene, tapa, bomba, a quién tiene] ---- */
+function ahogadoVer(L,j){
+  const V=j.ahoV||(j.ahoV=new Map()),o=[],ya=new Set();
+  for(const e of L){if(!e.aho)continue;const a=e.aho,q=[e.id,a.n,AHO_ACC.indexOf(a.acc),AHO_ACC.indexOf(a.antes),a.tapa,a.bomba?1:0,a.presoId],k=q.join();ya.add(e.id);if(V.get(e.id)!==k){V.set(e.id,k);o.push(q);}}
+  for(const id of V.keys())if(!ya.has(id))V.delete(id);
+  return o.length?o:undefined;
+}
+function ahogadoRecibe(L){
+  for(const [id,n,acc,antes,tapa,bomba,preso] of L){
+    const e=ZR.porId.get(id),a=e&&e.aho;if(!a)continue;
+    if(a.bomba&&!bomba)ahogadoRevienta(e);
+    if(a.n!==n){Object.assign(a,{antes:AHO_ACC[antes],acc:AHO_ACC[acc],t:0,n});ahogadoSuena(e);}
+    Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});
+  }
+}
+JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto};

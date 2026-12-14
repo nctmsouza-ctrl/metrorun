@@ -235,6 +235,15 @@ function sfx(kind,opts){
     case"plastico":{const v=o.v??1;for(let i=0;i<5;i++)setTimeout(()=>_noiseBurst(0.04+Math.random()*0.05,3800+Math.random()*2600,"highpass",1,0.035*v),i*45+Math.random()*60);break;}
     case"inhalan":{const v=o.v??1;_noiseBurst(1.5,500,"bandpass",1.6,0.12*v,3400);_noiseBurst(1.45,900,"bandpass",3,0.08*v,4600);tone(90,310,1.5,"sine",0.05*v);tone(134,466,1.5,"triangle",0.03*v);break;}
     case"coro":{const v=o.v??1;for(const f of [196,233,277,311,415])tone(f*j,f*0.82,1.6,"sawtooth",0.024*v);tone(98,70,1.6,"square",0.03*v);_noiseBurst(1.6,1900,"bandpass",0.9,0.08*v,700);break;}
+    // el Tendido: zumbido de transformador, arcos eléctricos y postes que crujen
+    case"zumbido":{const v=o.v??1,d=o.d||1.2;tone(100,100,d,"sawtooth",0.022*v);tone(50,50,d,"square",0.018*v);tone(150*j,150*j,d,"sine",0.012*v);break;}
+    case"chispa":{const v=o.v??1;for(let i=0;i<4;i++)setTimeout(()=>_noiseBurst(0.03+Math.random()*0.06,6000,"highpass",0.5,0.07*v,2500),i*40+Math.random()*50);tone(1800*j,300,0.12,"square",0.03*v);break;}
+    case"madera":{const v=o.v??1;tone(130*j,60,0.18,"triangle",0.08*v);_noiseBurst(0.1,900,"bandpass",1.4,0.05*v,300);break;}
+    // el Ahogado: agua negra, burbujas y la tapa de fierro
+    case"burbujas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>tone(180+Math.random()*260,400+Math.random()*400,0.06,"sine",0.03*v),i*70+Math.random()*60);_noiseBurst(0.6,500,"lowpass",0.7,0.05*v,200);break;}
+    case"chapoteo":{const v=o.v??1;_noiseBurst(0.35,1200,"bandpass",0.6,0.1*v,300);tone(90*j,40,0.25,"sine",0.06*v);break;}
+    case"tapa":{const v=o.v??1;tone(410*j,395*j,0.5,"triangle",0.05*v);tone(1130*j,1100*j,0.35,"sine",0.025*v);_noiseBurst(0.08,3000,"bandpass",1,0.06*v,900);break;}
+    case"gorgoteo":{const v=o.v??1;tone(70,45,1.1,"sawtooth",0.07*v);for(let i=0;i<6;i++)setTimeout(()=>tone(110+Math.random()*90,60,0.1,"square",0.03*v),i*120);_noiseBurst(1,420,"lowpass",1.2,0.08*v,160);break;}
     case"hurt":
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);

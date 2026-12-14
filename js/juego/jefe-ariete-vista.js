@@ -191,7 +191,7 @@ function arieteCaidos(dt){
 }
 
 /* ---- probarlo sin hacer la misión: ?jefe=ariete (o el botón de ?pruebas). Aparece frente a la Torre; lo que pase ahí no se guarda ---- */
-const jefePide=()=>{const j=new URLSearchParams(location.search).get("jefe");return j==="ariete"||j==="sudario"?j:null;},ariPide=()=>jefePide()==="ariete";
+const jefePide=()=>{const j=new URLSearchParams(location.search).get("jefe");return j==="ariete"||j==="sudario"||JEFX[j]?j:null;},ariPide=()=>jefePide()==="ariete";
 function arieteProbar(){
   if(enRed||!started)return;
   const a=AVZ.a;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:false,premio:false});avanzadaSegura(a);AVZ.prueba=true;

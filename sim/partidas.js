@@ -105,7 +105,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (m.t === 'crear') {
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
       sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo(m.duelo === true ? undefined : m.guardado) };
-      if (m.jefe === 'ariete' || m.jefe === 'sudario') sala.mundo.prueba = m.jefe; // partida para probar a un jefe
+      if (m.jefe === 'ariete' || m.jefe === 'sudario' || m.jefe === 'tendido' || m.jefe === 'ahogado') sala.mundo.prueba = m.jefe; // partida para probar a un jefe
       else if (m.duelo === true) M.dueloMundo(sala.mundo); // los jugadores se dañan entre ellos: js/core/red-duelo.js
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
@@ -114,7 +114,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (sala.jugadores.length >= cupo(sala)) return `La partida está llena (${cupo(sala)} jugadores).`;
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
-    const p = M.redAparicion(lugar, sala.mundo.prueba ? (sala.mundo.prueba === 'sudario' ? M.CONFIG.jefeSudario : M.CONFIG.jefeAriete).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
+    const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
     Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0], curo: 0, usos: [], du: M.dueloNuevo() });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe

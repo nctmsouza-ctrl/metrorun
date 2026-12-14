@@ -185,7 +185,7 @@ function ariEncara(e,ang,vel,dt){
 }
 // camina hacia (x,z) rodeando lo que tenga al frente
 function ariCamina(e,x,z,vel,dt){
-  const a=e.ari||e.sud,ang=Math.atan2(z-e.z,x-e.x);let va=ang;
+  const a=e.ari||e.sud||e.ten||e.aho,ang=Math.atan2(z-e.z,x-e.x);let va=ang;
   const libre=q=>!ariTopa(e,e.x+Math.cos(q)*1.2,e.z+Math.sin(q)*1.2)&&!ariTopa(e,e.x+Math.cos(q)*2.6,e.z+Math.sin(q)*2.6);
   if(!libre(ang)){
     if(!a.lado)a.lado=simRnd()<0.5?1:-1;

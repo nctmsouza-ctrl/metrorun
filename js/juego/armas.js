@@ -76,6 +76,7 @@ function rayoEnemigos(ox,oy,oz,dx,dy,dz,max,margen){
     if(t1<t0||t0>=RAYO.t)continue;
     RAYO.e=e;RAYO.t=t0;RAYO.zona=0;if(e.ari){RAYO.zona=arieteApunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
     if(e.sud){RAYO.zona=sudarioApunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
+    if(e.jx){RAYO.zona=JEFX[e.jx].apunta(e,ox,oy,oz,dx,dy,dz);RAYO.cabeza=false;continue;}
     // la altura a la que pasa por el centro del cuerpo decide si es cabeza
     const tc=A>1e-9?clamp(-(cx*dx+cz*dz)/A,t0,t1):t0;
     RAYO.cabeza=oy+dy*tc>y0+e.h*0.8;
