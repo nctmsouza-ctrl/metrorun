@@ -82,7 +82,7 @@ aqT-=dt;
     AQQ.sort((a,b)=>duDist(a,x,z)-duDist(b,x,z));
     const cx=camera.position.x,cz=camera.position.z;
     // no se dibuja lo que la niebla ya tapa entero (a 2,3/densidad queda el 0,5 %: unos 400 m de día y 300 m de noche)
-    const FR=2.3/Math.max(1e-4,scene.fog.density),LR=Math.min(FR,typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC);
+    const FR=2.05/Math.max(1e-4,scene.fog.density),LR=Math.min(FR,typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC);
     for(const m of ALODM){
       const s=m.geometry.boundingSphere;
       m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(LR,m.userData.cerca||LR);

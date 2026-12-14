@@ -36,7 +36,7 @@ const bEntra=F=>F.rubro&&(F.tipo==="abierta"||F.tipo==="vitrina");
 function bEdificio(E){E.Y=E.Y||0.2;const col=E.col,botin=[];
   for(const F of E.frentes)if(bEntra(F)&&F.caja){const p=bPunto(E,bAncho(F),F.caja[0],F.caja[1]);botin.push({id:"b"+E.id+"-"+F.s+Math.round(F.t0),rotulo:B_RUBROS[F.rubro].rotulo,a:p[0],b:p[1],y:E.Y,tabla:F.caja[2]});}
   return orEdificio({id:E.id,x:E.x,z:E.z,ang:E.ang,W:E.W,L:E.L,alto:E.yc||E.ye,kind:"tienda",dia:()=>0.55,botin,
-    fuera(){bMedidas(E);bFuera(E,aRand(E.id*37+5));if(E.fuera)E.fuera(E,aRand(E.id*41+3));},
+    fuera(){bMedidas(E);bFuera(E,aRand(E.id*37+5));if(E.fuera){const c=ACH;if(E.casa)ACH=c.replace("@or","@orq");E.fuera(E,aRand(E.id*41+3));ACH=c;}},
     lejos(){bMedidas(E);let sd=E.id*50+9000;for(const F of E.frentes)if(bEntra(F))orFalso(F.s,F.s==="w"||F.s==="n"?B_G+0.01:(F.s==="s"?E.L:E.W)-B_G-0.01,F.t0+0.16,F.t1-0.16,E.Y,E.Y+B_ALTO-0.5,4,sd++);},
     dentro:function*(){bMedidas(E);const R=aRand(E.id*43+11);for(const F of E.frentes)if(bEntra(F)){const Q=bAncho(F),m=bMarco(E,Q);orEn(m[0],m[1],m[2],E.Y,()=>bLocal(Q.t1-Q.t0,F.d,E.Y,F,R));yield;bMedidas(E);}if(E.dentro)yield* E.dentro(E,R);}});}
 // paño con un lado que puede medir cero (la punta de un hastial): parte por un vértice que no esté repetido
@@ -51,7 +51,7 @@ function bFuera(E,R){const {W,L,Y,ye}=E,k=C3(E.col),g=B_G,zo=C3(E.zocalo||0x7772
     for(const F of FS)bFrente(s,c,F.t0+0.15,F.t1-0.15,Y,F,R);}
   if(E.techo==="plano"){orBC("memb",g,g,W-g,L-g,ye-0.75,ye-0.6,C3(0x77726a));for(const r of [[-0.04,-0.04,W+0.04,g],[-0.04,L-g,W+0.04,L+0.04],[-0.04,g,g,L-g],[W-g,g,W+0.04,L-g]])orB("conc",...r,ye,ye+0.07,BC.gris);}
   else{const a=E.techo==="a",T={L:a?L:W,ye,yc:E.yc,vuelo:E.vuelo||0.35},n=a?W:L,go=()=>{orTecho(T,-(E.vuelo||0.35),n+(E.vuelo||0.35),E.huecos||[],C3(E.colT),cmul(C3(E.colT),0.86),C3(0x6a6258));
-      for(const c of [0,n])for(let i=0;i<10;i++){const p=T.L*i/10,q=T.L*(i+1)/10;for(const d of [0,c?-0.2:0.2])muTri(E.mat||"stuc",[c+d,ye,p],[c+d,ye,q],[c+d,orAguaY(T,q),q],[c+d,orAguaY(T,p),p],k);if(i%5===0)orCol(c?c-0.2:0,T.L*i/10,c?c:0.2,T.L*(i+5)/10,ye,(ye+E.yc)/2);}};
+      for(const c of [0,n])for(let i=0;i<2;i++){const p=T.L*i/2,q=T.L*(i+1)/2;for(const d of [0,c?-0.2:0.2])muTri(E.mat||"stuc",[c+d,ye,p],[c+d,ye,q],[c+d,orAguaY(T,q),q],[c+d,orAguaY(T,p),p],k);orCol(c?c-0.2:0,p,c?c:0.2,q,ye,(ye+E.yc)/2);}};
     if(E.limas)bLimas(E);else if(a)go();else orEn(W,0,Math.PI/2,0,go);}}
 // techo a cuatro aguas (E.limas): cumbrera a lo largo, con un faldón en cada punta
 function bLimas(E){const {W,L,ye,yc}=E,v=E.vuelo||0.35,m=W/2,y=ye-(yc-ye)*v/m,A=[-v,y,-v],B=[W+v,y,-v],C=[W+v,y,L+v],D=[-v,y,L+v],P=[m,yc,m],Q=[m,yc,L-m],k=C3(E.colT),ci=C3(0x6a6258),b=p=>[p[0],p[1]-0.06,p[2]];

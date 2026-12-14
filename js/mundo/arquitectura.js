@@ -453,7 +453,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k)||!lod&&B.k==="porc";if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k)||!lod&&B.k==="porc";if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;else if(lod&&B.k!=="gfake"&&/^@orq/.test(B.ch))m.userData.cerca=CONFIG.mundo.radioCasas;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
@@ -461,9 +461,9 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
     m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);out.push(m);}
   S.B={};return out;}
 // junta los lotes chicos de edificios (menos los de la torre de Pajaritos, @tv, que se apagan por piso) que comparten material: cada lote cuesta una llamada de dibujo por pocos triángulos
-function juntarChicos(L,max,lado){const G=new Map(),out=[];L=L.flatMap(m=>{const c=m.userData.ch||"",fi=m.userData.fino&&/^@(or|su)/.test(c);if(!fi&&(/^@tv/.test(c)||m.geometry.index.count<CONFIG.mundo.edificioPesado*3||!m.geometry.attributes.position))return [m];const q=fi?partirLote(m,2500,90):partirLote(m,CONFIG.mundo.edificioPesado,300);if(q.length>1){scene.remove(m);for(const h of q){h.matrixAutoUpdate=false;h.updateMatrix();scene.add(h);}}return q;});
+function juntarChicos(L,max,lado){const G=new Map(),out=[];L=L.flatMap(m=>{const c=m.userData.ch||"",fi=m.userData.fino&&/^@(or|su)/.test(c);if(!fi&&(/^@tv/.test(c)||m.geometry.index.count<CONFIG.mundo.edificioPesado*3||!m.geometry.attributes.position))return [m];const q=fi?partirLote(m,2500,90):partirLote(m,CONFIG.mundo.edificioPesado,200);if(q.length>1){scene.remove(m);for(const h of q){h.matrixAutoUpdate=false;h.updateMatrix();scene.add(h);}}return q;});
   for(const m of L){const c=m.geometry.boundingSphere.center,t=m.geometry.index.count/3;
-    if(/^@tv/.test(m.userData.ch||"")||t>max||m.geometry.index.count<m.geometry.attributes.position.count){out.push(m);continue;}const k=m.material.uuid+"|"+Object.keys(m.geometry.attributes).join()+"|"+(q=>Math.floor(c.x/q)+"."+Math.floor(c.z/q))(m.userData.fino?lado/2:lado);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
+    if(/^@tv/.test(m.userData.ch||"")||t>max||m.geometry.index.count<m.geometry.attributes.position.count){out.push(m);continue;}const k=m.material.uuid+"|"+Object.keys(m.geometry.attributes).join()+"|"+(q=>Math.floor(c.x/q)+"."+Math.floor(c.z/q))(m.userData.fino||m.userData.cerca?lado/2:lado)+"|"+(m.userData.cerca||0);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
   for(const l of G.values()){if(l.length<2){out.push(l[0]);continue;}const g=new THREE.BufferGeometry(),n=l.reduce((s,m)=>s+m.geometry.attributes.position.count,0);
     for(const a in l[0].geometry.attributes){const s=l[0].geometry.attributes[a].itemSize,v=new Float32Array(n*s);let o=0;for(const m of l){v.set(m.geometry.attributes[a].array,o);o+=m.geometry.attributes[a].array.length;}g.setAttribute(a,new THREE.BufferAttribute(v,s));}
     const I=new Uint32Array(l.reduce((s,m)=>s+m.geometry.index.count,0));let o=0,b=0;for(const m of l){const q=m.geometry.index.array;for(let i=0;i<q.length;i++)I[o++]=q[i]+b;b+=m.geometry.attributes.position.count;scene.remove(m);m.geometry.dispose();}

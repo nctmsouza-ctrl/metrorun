@@ -62,7 +62,7 @@ function orTecho(T,a0,a1,huecos,cn,cs,ci){const m=T.L/2,b0=-T.vuelo,b1=T.L+T.vue
     for(const [d,k] of [[0.06,c],[0,ci]])lq("zinc",[r[0],z+d,r[3]],[r[1],z+d,r[3]],[r[1],y+d,r[2]],[r[0],y+d,r[2]],k);
     for(const [u,v] of [[r[0],r[0]],[r[1],r[1]]])lq("met",[u,y,r[2]],[v,z,r[3]],[v,z+0.06,r[3]],[u,y+0.06,r[2]],ci);
     const n=Math.max(1,Math.ceil((r[3]-r[2])/1.8));for(let i=0;i<n;i++){const t=r[2]+(r[3]-r[2])*i/n,u=r[2]+(r[3]-r[2])*(i+1)/n,h=(orAguaY(T,t)+orAguaY(T,u))/2;orCol(r[0],t,r[1],u,h-0.3,h+0.06);}}
-  for(let a=a0;a<a1;a+=2.4)if(!H.some(h=>h.y0<m&&h.y1>m&&a+2.4>h.a0&&a<h.a1))for(const q of [-1,1]){const z=Math.min(a1,a+2.4);lq("zinc",[a,T.yc+0.09,m],[z,T.yc+0.09,m],[z,T.yc-0.02,m+q*0.28],[a,T.yc-0.02,m+q*0.28],cn);}}
+  const pc=H.length?2.4:a1-a0;for(let a=a0;a<a1-1e-6;a+=pc)if(!H.some(h=>h.y0<m&&h.y1>m&&a+pc>h.a0&&a<h.a1))for(const q of [-1,1]){const z=Math.min(a1,a+pc);lq("zinc",[a,T.yc+0.09,m],[z,T.yc+0.09,m],[z,T.yc-0.02,m+q*0.28],[a,T.yc-0.02,m+q*0.28],cn);}}
 // losa con huecos [[a0,b0,a1,b1],…]
 function orLosa(k,a0,b0,a1,b1,y0,y1,huecos,col){for(const r of rectMinus(a0,a1,b0,b1,(huecos||[]).map(h=>({a0:h[0],a1:h[2],y0:h[1],y1:h[3]}))))orBC(k,r[0],r[2],r[1],r[3],y0,y1,col);}
 /* ---- un mueble o un trozo en su propio marco: fn dibuja en (x, y, z) desde (a,b), girado "ang"; y es el piso ---- */

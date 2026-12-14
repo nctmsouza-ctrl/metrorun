@@ -662,10 +662,11 @@ const CONFIG = {
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
+    radioCasas: 150,         // m: marcos, antejardines y cobertizos de las casas comunes del Maipú real
     radioCerca: 120,         // m: marcos, tablas y rejas del Maipú lejano, y los fierros y plásticos de los edificios, solo se dibujan hasta aquí
     radioMedio: 140,         // m: hormigones chicos, matas de la plaza y ramas finas
-    loteChico: [2000, 400],  // triángulos y m: lotes de edificio más chicos que esto se juntan con los del mismo material en ese cuadro
-    edificioPesado: 3500,    // triángulos: el lote de un edificio que pasa de esto aparta sus piezas menudas, que de lejos no se ven
+    loteChico: [2000, 300],  // triángulos y m: lotes de edificio más chicos que esto se juntan con los del mismo material en ese cuadro
+    edificioPesado: 1500,    // triángulos: el lote de un edificio que pasa de esto aparta sus piezas menudas, que de lejos no se ven
     lotePesado: [9000, 300], // triángulos y m: un lote más pesado se parte en cuadros de ese lado
     radioInterior: 20,       // m: los fierros y plásticos de un interior se dibujan hasta esta distancia del edificio
     radioFierros: 180,       // m: barandas y fierros de la plaza (de lejos miden menos de un punto de pantalla)
