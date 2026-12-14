@@ -93,7 +93,7 @@ function plazaMobiliario(){
 function pzVallas(){
   const o={alto:0.95,col:0x2f5a44,paso:2,barr:0.14,malas:0.1},Y=PZM.Y;
   for(const [a,b] of [[-134,-121.5],[-109.5,-92.5],[-84.5,-72.5],[-60.5,-55.5]])pzBaranda([[22.1,Y,a],[22.1,Y,b]],Object.assign({piso:()=>Y,rota:p=>Math.abs(p[2]+100)<1.2||Math.abs(p[2]+80)<1.1},o));
-  for(const [a,b] of [[56,78],[86,108],[120,152]])pzBaranda([[a,Y,-19.9],[b,Y,-19.5]],Object.assign({piso:()=>Y,rota:p=>Math.abs(p[0]-95)<1.1||Math.abs(p[0]-131)<2.2},o));
+  for(const [a,b] of [[56,78],[86,108],[120,138.6],[144.2,152]])pzBaranda([[a,Y,-19.9],[b,Y,-19.5]],Object.assign({piso:()=>Y,rota:p=>Math.abs(p[0]-95)<1.1||Math.abs(p[0]-131)<2.2},o));
 }
 function pzRespiradero(){ // rejilla de ventilación del túnel, con murete
   const Y=PZM.Y,x=33.5,z=-156.2,w=4,d=7;

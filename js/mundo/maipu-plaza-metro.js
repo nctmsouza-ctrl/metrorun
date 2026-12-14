@@ -73,12 +73,13 @@ const PLAZA_METRO_IDS=new Set([4,5,6,7,8,50]);        // volúmenes genéricos q
 function plazaMetroSin(M){
   const lin=P=>{let n=0;for(let i=0;i<P.length;i+=2)if(plazaMetroTapa(P[i],P[i+1]))n++;return n*2>=P.length;};
   const losa=r=>!plazaMetroTapa((r[0]+r[1])/2,(r[2]+r[3])/2);
+  M=avenidasSin(M);
   return Object.assign({},M,{veredas:M.veredas.filter(losa),plazas:M.plazas.filter(losa),senderos:M.senderos.filter(s=>!lin(s[1])),
     edificios:M.edificios.filter(e=>!PLAZA_METRO_IDS.has(e[0])),arboles:M.arboles.filter(a=>!plazaMetroTapa(a[0],a[1]))});
 }
 /* ================= choques: el suelo, en franjas de cajas ================= */
-function pzChoques(){
-  const filas=(x0,x1,z0,z1,paso,alt,f)=>{ // une celdas iguales en x y después en z
+// recorre una malla y une las celdas de igual alto en franjas: f(x0,x1,z0,z1,alto)
+function pzFilas(x0,x1,z0,z1,paso,alt,f){ // une celdas iguales en x y después en z
     let prev=new Map();
     for(let z=z0;z<z1-1e-6;z+=paso){const act=new Map();let ini=x0,h=null;
       for(let x=x0;x<=x1+1e-6;x+=paso){const v=x<x1-1e-6?alt(x+paso/2,z+paso/2):null;
@@ -86,21 +87,22 @@ function pzChoques(){
       for(const [k,p] of prev)if(act.get(k)!==p)f(...p);
       prev=act;}
     for(const p of prev.values())f(...p);
-  };
+  }
+function pzChoques(){
   const H=PZM.hoyo,q=h=>h>=PZM.Y-0.03?PZM.Y:Math.round(h/0.08)*0.08,esc=(x,z)=>PZ_BAJO.some(b=>b[2]&&pzDentro(b[0],x,z));
   const caja=(y0,y1,x0,x1,z0,z1,t)=>addBox((x0+x1)/2,y0,(z0+z1)/2,x1-x0,y1-y0,z1-z0,t);
   // anillo de afuera del hoyo, a nivel
-  filas(20,172,-165,-18,1,(x,z)=>x>H.x0&&x<H.x1&&z>H.z0&&z<H.z1?null:pzDentro(PZ_BORDE,x,z)?PZM.Y:null,(a,b,c,d,h)=>caja(0,h,a,b,c,d,"f"));
+  pzFilas(20,172,-165,-18,1,(x,z)=>x>H.x0&&x<H.x1&&z>H.z0&&z<H.z1?null:pzDentro(PZ_BORDE,x,z)?PZM.Y:null,(a,b,c,d,h)=>caja(0,h,a,b,c,d,"f"));
   // dentro: piso a nivel (losa) con su macizo debajo, y el suelo hundido
-  filas(H.x0,H.x1,H.z0,H.z1,0.5,(x,z)=>esc(x,z)?null:q(pzSuelo(x,z)),(a,b,c,d,h)=>{
+  pzFilas(H.x0,H.x1,H.z0,H.z1,0.5,(x,z)=>esc(x,z)?null:q(pzSuelo(x,z)),(a,b,c,d,h)=>{
     if(h===PZM.Y){caja(-0.4,h,a,b,c,d,"f");caja(-7.6,-0.4,a,b,c,d,"b");}else caja(-7.6,h,a,b,c,d,"f");});
   // las escaleras, más finas
   for(const n in PZ_ESCALAS){const e=PZ_ESCALAS[n],X=e.P.map(p=>p[0]),Z=e.P.map(p=>p[1]),g=(v,f)=>f(v*2)/2;
-    filas(g(Math.min(...X),Math.floor),g(Math.max(...X),Math.ceil),g(Math.min(...Z),Math.floor),g(Math.max(...Z),Math.ceil),0.25,
+    pzFilas(g(Math.min(...X),Math.floor),g(Math.max(...X),Math.ceil),g(Math.min(...Z),Math.floor),g(Math.max(...Z),Math.ceil),0.25,
       (x,z)=>esc(Math.floor(x*2)/2+0.25,Math.floor(z*2)/2+0.25)?(pzDentro(e.P,x,z)?pzEscY(e,x,z):pzDentro(e.P,Math.floor(x*2)/2+0.25,Math.floor(z*2)/2+0.25)?pzSuelo(x,z):null):null,
       (a,b,c,d,h)=>caja(-7.6,h,a,b,c,d,"f"));}
   // el tablero del puente; donde va en el aire, solo su espesor. El paño caído queda como rampa
-  filas(40,149,-139,-30,0.5,(x,z)=>{const t=pzDt(x,z),s=pzDs(x,z);if(t<26||t>148.5||s<0||s>PZ_W||pzRoto(t,s))return null;return Math.round(pzPuenteY(t)/0.06)*0.06;},
+  pzFilas(40,149,-139,-30,0.5,(x,z)=>{const t=pzDt(x,z),s=pzDs(x,z);if(t<26||t>148.5||s<0||s>PZ_W||pzRoto(t,s))return null;return Math.round(pzPuenteY(t)/0.06)*0.06;},
     (a,b,c,d,h)=>{const t=pzDt((a+b)/2,(c+d)/2);caja(t>PZ_V0&&t<PZ_V1?h-0.72:0,h,a,b,c,d,"f");});
   for(let i=0;i<16;i++){const t=91.6+i*0.36,y=pzCaidoY(t+0.18);for(const s of [0.55,1.6]){const [x,z]=pzD(t+0.18,s);addBox(x,y-0.3,z,0.95,0.3,0.95,"f");}}
 }
@@ -271,5 +273,5 @@ function pzPuente(){
 /* ================= entrada ================= */
 function maipuPlazaMetro(){
   PZM.cajas0=boxes.length;pzMateriales();pzChoques();pzDibuja(); // sin dibujo (servidor) quedan solo los choques
-  plazaAccesos();plazaMobiliario();plazaArboles();plazaRuina();
+  plazaAccesos();plazaMobiliario();plazaArboles();plazaRuina();avenidas(); // avenidas: maipu-avenidas.js
 }
