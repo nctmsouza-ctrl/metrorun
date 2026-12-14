@@ -259,9 +259,9 @@ _desde aquí, coordenadas respecto del centro_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-real.js — 38 KB, 465 líneas
+## js/mundo/metro-real.js — 45 KB, 532 líneas
 _---- cotas (y = cara superior del piso) ----_
-`MEZ:11` `PASO:32` `lienzo:34` `tex:38` `material:86` `box:97` `bar:115` `muro:121` `luz:127` `matMosaico:130` `matNombre:145` `boveda:155` `muroVano:173` `perfilOval:181` `perfilTunel:187` `marco:190` `escalera:198` `baranda:236` `reticulado:243` `mezanina:254` `caja:309` `hall:340` `bordesAnden:375` `pasarela:386` `tunel:396` `tuneles:427` `update:440` `build:446`
+`MEZ:11` `PASO:32` `lienzo:34` `tex:38` `material:89` `box:100` `bar:118` `muro:124` `luz:130` `matMosaico:133` `matNombre:148` `boveda:158` `muroVano:176` `perfilOval:184` `perfilTunel:190` `marco:193` `escalera:202` `perfil:252` `piedra:268` `derrumbe:272` `baranda:297` `reticulado:304` `mezanina:315` `caja:367` `hall:400` `bordesAnden:437` `pasarela:448` `tunel:458` `tuneles:489` `update:503` `build:509`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
