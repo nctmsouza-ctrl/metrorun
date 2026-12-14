@@ -8,7 +8,7 @@
 .sk .cinta{position:absolute;left:50%;top:-.75em;padding:.1em .6em .06em;font-size:1.1em;line-height:1.1;white-space:nowrap;transform:translateX(-50%) rotate(-.7deg)}
 .sk:not(.lista) .cinta{filter:brightness(.6)}
 
-#libro:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.15em;cursor:default;pointer-events:auto}
+#libro:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.08em;cursor:default;pointer-events:auto}
 #libro section{width:82em;max-width:96%;max-height:94%;overflow:auto;display:flex;flex-direction:column;gap:1.1em;padding:1.9em 2.4em}
 #libro header,#libro footer,#libro .pie{display:flex;align-items:center;gap:1.2em}
 #libro header nav{flex:1;display:flex;gap:.5em}
@@ -20,8 +20,8 @@
 #libro .recurso{margin:1em 0;padding:.7em 1em;background:var(--placa);clip-path:var(--corte);color:var(--polvo)}
 #libro .recurso b{margin-right:.8em;color:var(--papel);font:700 condensed 1.25em var(--letrero)}
 #libro .fichas{display:grid;gap:.8em}
-#libro article{display:flex;align-items:center;gap:1.5em;min-height:10em;padding:1em 1.5em 1em 1em;background:var(--placa);clip-path:var(--corte)}
-#libro article img{width:8.4em;height:8.4em;flex:none;border:.16em solid var(--papel)}
+#libro article{display:flex;align-items:center;gap:1.5em;min-height:9.2em;padding:.6em 1.5em .7em .9em;background:var(--placa);clip-path:var(--corte)}
+#libro article img{width:7.8em;height:7.8em;flex:none;border:.16em solid var(--papel)}
 #libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
 #libro .que{flex:1;display:grid;gap:.35em}
 #libro .que small{font-size:1em;color:var(--polvo)}

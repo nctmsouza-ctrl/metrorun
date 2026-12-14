@@ -175,7 +175,7 @@ const HV=(()=>{
       scene.remove(z.v.g);
       for(const u of z.v.usos)USE.splice(USE.indexOf(u),1);
       if(z.v.luz)LS.splice(LS.indexOf(z.v.luz),1);
-      if(z.tipo==="jauria"){for(const p of z.v.perros)puff(p.g.position.x,p.g.position.y+0.4,p.g.position.z,6,0x8f8a80,1.5,1);return;} // la malla del perro es una sola para todos
+      if(z.tipo==="jauria"){for(const p of z.v.perros){p.g.traverse(o=>{if(o.skeleton)o.skeleton.dispose();});puff(p.g.position.x,p.g.position.y+0.4,p.g.position.z,6,0x8f8a80,1.5,1);}return;} // la malla del perro es una sola para todos
       const comp=new Set(Object.values(ME));
       z.v.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!comp.has(o.material))o.material.dispose();});
     }
