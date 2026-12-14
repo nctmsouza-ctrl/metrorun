@@ -301,7 +301,7 @@ window.createSceneManager = function createSceneManager({
       if (opts && opts.spawn && typeof respawnAt === "function") {
         respawnAt(opts.spawn.x, opts.spawn.y, opts.spawn.z, opts.spawn.yaw != null ? opts.spawn.yaw : Math.PI);
       } else if (prev && prev.id === "metro-pm01" && metroBase && typeof respawnAt === "function") {
-        respawnAt(metroBase.origin.x, 0.02, metroBase.origin.z, Math.PI);
+        respawnAt(...metroBase.llegadas.calle);
         if (st) st.invuln = 2;
       }
     },
@@ -366,7 +366,9 @@ window.createSceneManager = function createSceneManager({
 
   function buildMetroOnce() {
     if (metroBase || typeof createMetroBase !== "function") return;
-    metroBase = createMetroBase({
+    // PM-01 dentro de la estación real (metro-real.js); ?pm01=viejo vuelve a la base anterior
+    const fabrica = typeof createMetroReal === "function" && !/[?&]pm01=viejo/.test(location.search) ? createMetroReal : createMetroBase;
+    metroBase = fabrica({
       THREE,
       scene: metroScene,
       group: metroGroup,
@@ -380,6 +382,12 @@ window.createSceneManager = function createSceneManager({
     metroBase.build();
     const o = metroBase.origin;
     const lv = metroBase.levels;
+    if (metroBase.real) {
+      metroPoints.length = 0;
+      for (const p of metroBase.puntos()) metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : undefined,
+        fn: p.id === "salir" ? () => go("superficie") : () => { if (typeof openBackpack === "function") openBackpack(true); } });
+      return;
+    }
 
     // Límites de contención para Galería y Andén
     addMetroCollider(o.x - 23.8, lv.mezz, o.z, 0.5, 5.2, 22);
@@ -432,14 +440,19 @@ window.createSceneManager = function createSceneManager({
       const zName = metroBase && metroBase.zone === "mezz" ? "GALERÍA"
         : metroBase && metroBase.zone === "platform" ? "ANDÉN"
         : "BASE PM-01";
-      const S = 2.4;
+      const S = metroBase && metroBase.real ? 1.2 : 2.4;
       const sx = (wx) => cx + (wx - playerState.x) * S;
       const sz = (wz) => cz + (wz - playerState.z) * S;
       c.fillStyle = MAPA.fondo;
       c.fillRect(0, 0, 140, 140);
       c.strokeStyle = MAPA.polvo;
       c.lineWidth = 1.5;
-      if (isBase) {
+      if (metroBase && metroBase.real) {
+        for (const r of metroBase.planta) {
+          c.strokeStyle = r[4] === metroBase.zone ? MAPA.borde : MAPA.polvo;
+          c.strokeRect(sx(r[0]), sz(r[1]), (r[2] - r[0]) * S, (r[3] - r[1]) * S);
+        }
+      } else if (isBase) {
         c.strokeRect(sx(o.x - 24), sz(o.z - 14), 48 * S, 28 * S);
         c.strokeStyle = MAPA.borde;
         c.lineWidth = 1;

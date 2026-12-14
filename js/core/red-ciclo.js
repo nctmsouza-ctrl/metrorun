@@ -9,6 +9,8 @@ const PMR={cajas:null,pasos:[]};  // choques del refugio y sus seis pasos (escot
 function pmInstalar(m){
   const B=m.metroBase,L=B.llegadas,o=B.origin;
   PMR.cajas=m.get("metro-pm01").colliders;
+  // estación real (metro-real.js): los niveles se recorren a pie, solo quedan la escotilla de bajada y la de subida
+  if(B.real){PMR.pasos=[{de:{x:L.calle[0],y:0,z:L.calle[2],r:3.4},a:L.base},{de:B.puntos().find(p=>p.id==="salir"),a:L.calle}];return;}
   PMR.pasos=[
     {de:{x:o.x,y:0,z:o.z,r:3.4},a:L.base},{de:B.basePoint(),a:L.calle},{de:B.mezzPoint(),a:L.mezz},
     {de:B.backBasePoint(),a:L.base},{de:B.platformPoint(),a:L.platform},{de:B.backMezzPoint(),a:L.mezz}
