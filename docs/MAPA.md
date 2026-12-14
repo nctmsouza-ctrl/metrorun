@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 701 líneas
+## js/config.js — 56 KB, 702 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -287,9 +287,9 @@ _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 
 ## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
 
-## js/mundo/maipu-lejos.js — 13 KB, 85 líneas
-_saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus calles)_
-`LJ_TIERRA:9` `lejosSin:13` `maipuLejos:16` `ljGrilla:18` `ljRects:33` `ljChoques:35` `ljBarra:39` `ljCaja:42` `ljDibujo:45` `ljArboles:67` `ljCalle:72`
+## js/mundo/maipu-lejos.js — 14 KB, 88 líneas
+_el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que lo tocan se pintan por celdas_
+`LJ_TIERRA:9` `lejosSin:16` `maipuLejos:19` `ljGrilla:21` `ljRects:36` `ljChoques:38` `ljBarra:42` `ljCaja:45` `ljDibujo:48` `ljArboles:70` `ljCalle:75`
 
 ## js/mundo/maipu-lejos-edificios.js — 13 KB, 80 líneas
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
@@ -310,6 +310,14 @@ _lucernarios chicos, en coordenadas del mundo_
 ## js/mundo/maipu-mercado-interior.js — 10 KB, 55 líneas
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
+
+## js/mundo/maipu-piscina.js — 13 KB, 72 líneas
+_fondo del vaso: [z, profundidad]_
+`PISC:8` `PIC:11` `piscinaConstruir:13` `piVaso:24` `piReja:41` `piToldo:42` `piBorde:43` `piChica:53` `piParque:55` `PI_ARB:63` `piSuelo:64`
+
+## js/mundo/maipu-piscina-camarines.js — 8 KB, 43 líneas
+_ventana corrida con barrotes por fuera_
+`cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmBanca:20` `cmCasilleros:21` `pabellonConstruir:35`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _

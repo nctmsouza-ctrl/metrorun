@@ -9,6 +9,9 @@ const LJ={C:2,Y:0.15,G:null,H:new Map(),COL:{9:0x67763f,1:0x6e6a64,2:0x5c6a40,3:
 const LJ_TIERRA=[[-275,-165,-220,-30],[-275,-170,135,262],[-170,160,215,262]];
 const ljEn=(q,x,z)=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3];
 const ljNuevo=(x,z)=>!ljEn(MAIPU_LEJOS.VIEJO,x,z)||ljEn(MAIPU_LEJOS.PARCHE,x,z);
+// el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que lo tocan se pintan por celdas
+const ljHoyo=(x,z)=>enHoyo(CONFIG.piscinaReal.hoyo,x,z);
+const ljTocaHoyo=P=>{const h=CONFIG.piscinaReal.hoyo;let a=1e9,b=-1e9,c=1e9,d=-1e9;for(let i=0;i<P.length;i+=2){a=Math.min(a,P[i]/10);b=Math.max(b,P[i]/10);c=Math.min(c,P[i+1]/10);d=Math.max(d,P[i+1]/10);}return a<h.x1&&b>h.x0&&c<h.z1&&d>h.z0;};
 // saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus calles)
 function lejosSin(M){const q=MAIPU_LEJOS.PARCHE,corta=([a,b,c,d])=>{if(b<=q[0]||a>=q[1]||d<=q[2]||c>=q[3])return [[a,b,c,d]];
     const o=[],z0=Math.max(c,q[2]),z1=Math.min(d,q[3]);if(c<z0)o.push([a,b,c,z0]);if(d>z1)o.push([a,b,z1,d]);if(a<q[0])o.push([a,q[0],z0,z1]);if(b>q[1])o.push([q[1],b,z0,z1]);return o;};
@@ -21,10 +24,10 @@ function ljGrilla(){const [X0,X1,Z0,Z1]=MAIPU_LEJOS.R,C=LJ.C,nx=(X1-X0)/C,nz=(Z1
     for(let j=j0;j<=j1;j++)for(let k=i0;k<=i1;k++){const x=X0+k*C,z=Z0+j*C,t=clamp(((x-ax)*u+(z-az)*v)/l,0,1),q=Math.hypot(x-ax-t*u,z-az-t*v)-r;if(q<d[j*W+k])d[j*W+k]=q;}}}
   LJ.G={X0,Z0,nx,nz,W,d,T};
   // tipo de suelo por celda: 0 fuera, 1 vereda, 8 sitio; después las áreas (parques, canchas, estacionamientos…)
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)T[j*nx+i]=ljNuevo(X0+i*C+1,Z0+j*C+1)?((d[j*W+i]+d[j*W+i+1]+d[(j+1)*W+i]+d[(j+1)*W+i+1])/4<3.4?1:8):0;
+  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)T[j*nx+i]=ljNuevo(X0+i*C+1,Z0+j*C+1)&&!ljHoyo(X0+i*C+1,Z0+j*C+1)?((d[j*W+i]+d[j*W+i+1]+d[(j+1)*W+i]+d[(j+1)*W+i+1])/4<3.4?1:8):0;
   LJ.FINAS=[];LJ.CAN=MAIPU_LEJOS.areas.filter(a=>a[0]!==2&&a[0]!==6).map(a=>{const V=[];for(let i=0;i<a[1].length;i+=2)V.push([a[1][i]/10,a[1][i+1]/10]);return V;});for(const [k,P] of MAIPU_LEJOS.areas){
     // lo que cabe entero dentro de la manzana se dibuja con su borde exacto; lo demás pinta las celdas
-    if(k!==6){let ok=true;for(let i=0;i<P.length&&ok;i+=2)ok=ljNuevo(P[i]/10,P[i+1]/10)&&ljD(P[i]/10,P[i+1]/10)>1;if(ok){LJ.FINAS.push([k,P]);continue;}}
+    if(k!==6){let ok=!ljTocaHoyo(P);for(let i=0;i<P.length&&ok;i+=2)ok=ljNuevo(P[i]/10,P[i+1]/10)&&ljD(P[i]/10,P[i+1]/10)>1;if(ok){LJ.FINAS.push([k,P]);continue;}}
     let z0=1e9,z1=-1e9;for(let i=1;i<P.length;i+=2){z0=Math.min(z0,P[i]/10);z1=Math.max(z1,P[i]/10);}
     for(let j=Math.max(0,Math.floor((z0-Z0)/C));j<=Math.min(nz-1,Math.floor((z1-Z0)/C));j++){const z=Z0+j*C+1,xs=[];for(let i=0,q=P.length-2;i<P.length;q=i,i+=2){const zi=P[i+1]/10,zq=P[q+1]/10;if((zi>z)!==(zq>z))xs.push(P[i]/10+(z-zi)*(P[q]-P[i])/10/(zq-zi));}
       xs.sort((a,b)=>a-b);for(let s=0;s+1<xs.length;s+=2)for(let i=Math.max(0,Math.ceil((xs[s]-X0-1)/C));i<nx&&X0+i*C+1<xs[s+1];i++)if(T[j*nx+i]&&d[j*W+i]>2)T[j*nx+i]=k;}}}

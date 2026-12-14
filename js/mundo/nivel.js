@@ -7,9 +7,9 @@ const boxes=[];const mmShapes=[];
 // excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)
 const HOYOS=[CONFIG.estanque.hoyo];
 // la explanada hundida de la Plaza Mayor real: un hoyo a cielo abierto, con suelo transitable bajo cero
-const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo);
+const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo,CONFIG.piscinaReal.hoyo);
 const enHoyo=(h,x,z)=>x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1;
-const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)); // y el súper subterráneo de City Point
+const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)); // y el súper subterráneo de City Point y la piscina municipal
 // el suelo más alto que no pase de "tope", ahí abajo (si todo queda más arriba, el más bajo)
 function pisoHondo(x,z,tope){let y=-99,m=99;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(b.tag==="f"&&b.x1>x&&b.x0<=x&&b.z1>z&&b.z0<=z){if(b.y1<=tope&&b.y1>y)y=b.y1;if(b.y1<m)m=b.y1;}return y>-99?y:m<99?m:0;}
 function sinHoyos(x0,x1,z0,z1,margen=0){

@@ -696,5 +696,6 @@ const CONFIG = {
   /* ---- Plaza Mayor real (?prueba=real, maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
   plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } },
   /* ---- City Point real (?prueba=real, maipu-citypoint.js): el rectángulo del supermercado subterráneo y su bajada ---- */
+  piscinaReal: { hoyo: { x0: 165, x1: 191, z0: -294, z1: -244 } }, // vaso de la piscina municipal (Maipú real); bordes impares en x y pares en z, como la grilla de maipu-lejos.js
   cityPoint: { hoyo: { x0: -78, x1: -15.1, z0: -126.8, z1: -95.4 } }
 };
