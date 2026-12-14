@@ -186,7 +186,15 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
 `MAIPU_REAL:5`
 
-## js/mundo/maipu-real.js — 13 KB, 191 líneas
+## js/mundo/maipu-locales.js — 43 KB, 347 líneas
+_marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
+`mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:87` `mlMuroRopa:91` `mlRackRedondo:94` `mlMesaDoblada:101` `mlManiqui:104` `mlProbador:108` `mlLuminoso:112` `mlBancada:114` `mlVitrina:117` `mlJoyas:122` `mlSilla:128` `mlMesaRedonda:131` `ML_PAL:133` `mlRopa:138` `mlFarmacia:144` `mlJoyeria:155` `mlOptica:161` `mlCalzado:173` `mlTelefonia:183` `mlElectronica:193` `mlBelleza:198` `mlPeluqueria:205` `mlLibreria:214` `mlCafeteria:220` `mlComidaRapida:231` `mlJugueteria:246` `mlCambio:251` `mlSalud:257` `mlDental:264` `mlCajaCompensacion:272` `mlBanos:279` `mlBodega:286` `mlMultitienda:293` `mlModulo:313` `mlVacio:325` `mlLocal:328` `ML_BOTIN:343`
+
+## js/mundo/maipu-pumay.js — 38 KB, 373 líneas
+_cara vertical vista desde afuera: s = lado hacia donde mira ("s","n","e","w"); c = n o e del plano; a0..a1 = t_
+`PY_W:11` `PYC:12` `pyFr:19` `pyB:20` `pyCol:21` `pyBC:22` `pyCara:24` `pyPlano:30` `pyVidrioFalso:32` `pyMuro:39` `pyVitrina:44` `PY_L1:50` `PY_L2:73` `PY_PISO2:90` `PY_MEC:98` `PY_ESC:107` `PUMAY:109` `PY_MODULOS:110` `mrPumay:111` `SEC:120` `PY_ROT:135` `mlPuntoCaja:141` `pumayFachadas:143` `pyCajon:198` `pyAla:209` `pumayMesaTerraza:215` `pumayTechos:218` `pumayClima:260` `pumayLejos:262` `pumayMultiMuros:306` `pumayCenefa:314` `pumayBaranda:316` `pumayTabiques:320` `pumayFrente:331` `pumayMecanica:342` `pumayEscala:356` `pumayAtrio:361`
+
+## js/mundo/maipu-real.js — 13 KB, 193 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:126`
 

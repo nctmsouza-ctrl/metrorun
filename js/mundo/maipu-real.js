@@ -7,7 +7,7 @@ const MAIPU_REAL_ON=!!(PRUEBA&&PRUEBA.includes("real"));
 // uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso
 const MR_USO={comercial:["ofi","shop"],residencial:["res",null],salud:["hosp",null],financiero:["ofi","shop"],
   "servicios publicos":["ofi",null],servicios:["ofi","shop"],entretenimiento:["shop",null],menor:["res","shop"]};
-const MR_GRANDE={116:"shop",117:"shop"}; // los dos centros comerciales: tiendas en todos los pisos
+const MR_GRANDE={116:"shop"}; // los dos centros comerciales: tiendas en todos los pisos
 // lado de la fachada: el que mira a la calzada más cercana. En edificio() (setFr, arquitectura.js) el frente de "n" queda
 // en el borde de z mayor, el de "s" en el de z menor, el de "e" en x mayor y el de "w" en x menor
 function mrFachada(x0,x1,z0,z1){
@@ -149,6 +149,7 @@ function maipuReal(){
   }
   // edificios
   for(const [id,cat,h,pisos,P,rects] of M.edificios){
+    if(id===117)continue; // el mall chico de 5 de Abril va hecho a mano (maipu-pumay.js)
     if(rects.length&&MR_USO[cat]){ // fachada e interior del juego, en los rectángulos que cubren la planta
       // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
       // Si los pisos de la ficha no caben (menos de 2,45 m cada uno), van menos pisos y el mismo alto
@@ -185,6 +186,7 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
+  mrPumay();
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }
