@@ -71,7 +71,7 @@ function pjPilar(s,c,a,y1){const o=s==="n"||s==="e"?1:-1,B=(k,w,d,h0,h1,col)=>{c
 function pjCortina(s,c,a0,a1,y0,y1){pyCara("zinc",s,c,a0,a1,y0,y1,PJC.cortina);if(s==="n"||s==="s")pyCol(a0,c-0.1,a1,c+0.1,y0,y1);else pyCol(c-0.1,a0,c+0.1,a1,y0,y1);}
 // vitrina a la calle: perfiles, zócalo y un par de vinilos desteñidos en blanco
 function pjVitrina(s,c,a0,a1,y0,y1,vin,puerta){pyVitrina(s,c,a0,a1,y0,y1,puerta);const o=s==="n"||s==="e"?-0.03:0.03;
-  for(const [p,q] of vin||[])pyCara("lac",s,c+o,a0+(a1-a0)*p,a0+(a1-a0)*q,y0+0.3,y1-0.1,PJC.vinilo);}
+  for(const [p,q] of vin||[])pyCara("lac",s,c+o,a0+(a1-a0)*p,a0+(a1-a0)*q,y0+0.3,y0+1.05,PJC.vinilo);} // franja baja: deja ver el local
 function pjFachadas(){const C=PJC,E=PJ_E,N=PJ_N,M=PJ_M;
   // ===== Pajaritos (oriente) =====
   const V=[[-77,-69.2,0.15,4.4],[-66.4,-61.4,0.15,4.2],[-60.3,-53.6,0.15,4.0],[-45.3,-40.1,0.15,3.9],[-38.9,-31.9,0.15,3.9],[-38.6,-32.2,6.3,9.9],[-53,-46,0,PJ_PAR]];
