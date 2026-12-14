@@ -89,9 +89,9 @@ function plazaAccesos(){
       for(let i=0;i<n;i++){const e=R()*3|0,p=i/n,q=(i+1)/n,a=[ax+(bx-ax)*p,az+(bz-az)*p],b=[ax+(bx-ax)*q,az+(bz-az)*q];pzQ("PZ_VID",[a[0],Y+0.5,a[1]],[b[0],Y+0.5,b[1]],[b[0],Y+3,b[1]],[a[0],Y+3,a[1]],0x8c9c96,[[e*0.25+0.002,0],[e*0.25+0.248,0],[e*0.25+0.248,1],[e*0.25+0.002,1]]);
         pzCaja("PZ_MET",a[0],Y,a[1],0.09,3.2,0.09,0,N.ACE2);}}
     pzCaja("PZ_MET",cx,Y,cz,1.9,2.5,1.9,0,0x4d5457);pzCaja("PZ_MET",cx,Y+0.1,cz+0.96,0.95,2.1,0.03,0,0x71797d);pzCaja("PZ_HOR",cx,Y+3.4,cz,3.9,0.12,5.4,0,0x46484a);pzChoca(cx,Y,cz,3.6,3.5,5.1);mmAdd(cx,cz,3.6,5.1);}
-  // tercer acceso, en el foso: dintel, oscuridad y la reja doblada en la línea del bloque rojo
-  {const a=[62.75,-83.25],b=[69.15,-80.03],L=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),n=[(b[1]-a[1])/-L,(b[0]-a[0])/L],Q=(t,d)=>[a[0]+(b[0]-a[0])*t+n[0]*d,a[1]+(b[1]-a[1])*t+n[1]*d],YM=PZM.YM,ref=[Q(0.5,9)[0],Q(0.5,9)[1]],A=(t,d,y)=>{const p=Q(t,d);return [p[0],y,p[1]];};
-    pzMuro("PZ_HOR",[A(0,0.02,YM+2.9),A(1,0.02,YM+2.9)],[A(0,0.02,-0.25),A(1,0.02,-0.25)],ref,0x7e2c24,0x4a1c17);pzMuro("PZ_HOR",[A(0,0.02,YM),A(1,0.02,YM)],[A(0,0.02,YM+2.9),A(1,0.02,YM+2.9)],ref,N.OSC);
+  // tercer acceso, en el foso: la boca entra hacia el poniente, bajo la terraza (corte CC' de Mobil), con la reja doblada. Al norte, el muro del bloque rojo
+  {const a=[62.75,-74.35],b=[62.72,-80.05],L=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),n=[(b[1]-a[1])/-L,(b[0]-a[0])/L],Q=(t,d)=>[a[0]+(b[0]-a[0])*t+n[0]*d,a[1]+(b[1]-a[1])*t+n[1]*d],YM=PZM.YM,ref=[Q(0.5,9)[0],Q(0.5,9)[1]],A=(t,d,y)=>{const p=Q(t,d);return [p[0],y,p[1]];};
+    pzMuro("PZ_HOR",[[62.75,YM,-83.23],[69.15,YM,-80.01]],[[62.75,-0.25,-83.23],[69.15,-0.25,-80.01]],[66,-74],0x7e2c24,0x4a1c17);pzMuro("PZ_HOR",[A(0,0.02,YM),A(1,0.02,YM)],[A(0,0.02,YM+2.9),A(1,0.02,YM+2.9)],ref,N.OSC);
     const R=aRand(83);for(const t of [0.01,0.25,0.5,0.75,0.99]){const p=Q(t,0.12);pzCaja("PZ_HOR",p[0],YM,p[1],0.28,2.95,0.28,yaw,0x6e6b63);}
     {const p=Q(0.5,0.14);pzCaja("PZ_HOR",p[0],YM+2.85,p[1],L,0.4,0.36,yaw,PZC.HOR);}
     for(let m=0;m<4;m++){if(m===2)continue;const p=Q(0.13+m*0.245,0.14);for(let y=0.1;y<2.8;y+=0.13)pzCaja("PZ_MET",p[0],YM+y,p[1],L*0.22,0.024,0.03,yaw,0x656c70,{rol:m===1&&y>0.5&&y<2?(R()-0.5)*0.2:0,sinBase:true});}
