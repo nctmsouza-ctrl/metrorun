@@ -52,15 +52,15 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 16 KB, 339 líneas
+## js/mundo/ciudad.js — 18 KB, 351 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `QFINO:129` `quad:130` `leafQuad:161` `box:173` `flat:182` `glowAt:183` `BATM:188` `flushBatches:189` `MATB:215` `winTex:218`
+`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `QFINO:129` `quad:130` `leafQuad:161` `box:173` `flat:182` `glowAt:183` `BATM:188` `LOTE_MAX:192` `partirLote:193` `flushBatches:201` `MATB:227` `winTex:230`
 
 ## js/mundo/ciudad-torres.js — 8 KB, 159 líneas
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 25 KB, 463 líneas
+## js/mundo/arquitectura.js — 26 KB, 463 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437`
 
@@ -279,7 +279,7 @@ _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó ab
 _zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
 `ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:30` `ES_ARB:33` `esSuelo:35` `esObjetos:47`
 
-## js/mundo/maipu-lejos-datos.js — 69 KB, 68 líneas
+## js/mundo/maipu-lejos-datos.js — 70 KB, 68 líneas
 _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 `MAIPU_LEJOS:4`
 
@@ -437,6 +437,49 @@ _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centr
 ## js/mundo/maipu-pajaritos-mision.js — 5 KB, 48 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
 `misionTorreMedica:7`
+
+## js/mundo/maipu-templo-datos.js — 5 KB, 29 líneas
+_rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
+`TEMPLO_DATOS:4`
+
+## js/mundo/maipu-templo-base.js — 25 KB, 243 líneas
+_hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:75` `TVAIRE:76` `tvAire:77` `tvBuf:78` `tvCara:80` `tvCaraW:81` `tvTapa:97` `tvChoque:99` `tvPrisma:104` `tvCaja:120` `tvCil:123` `tvSup:134` `tvBarra:147` `tvBarraW:148` `tvMuro:159` `tvCaracol:198` `TV_VER:209` `tvMallas:210` `tvVer:222` `tvGradas:224` `tvChoqueF:237`
+
+## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
+_ángulo en que el radio R corta la línea v=f(u)_
+`TVH:5` `TV_HC:6` `TV_HL:7` `TV_LIM:9` `TV_LAT:10` `TVO:15` `TV_BRAZO:22` `tvBulbo:24` `tvPlataforma:26` `tvMata:51` `tvVidrio:53` `tvEn:60` `tvAbside:63` `tvBrazo:87` `TV_ESCAL:106` `tvCrucero:107` `tvVanoTramo:128` `TV_M2:130` `tvManto2:131` `tvMantos:137` `tvIntermedio:160` `TV_TER:165` `tvAla:166`
+
+## js/mundo/maipu-templo-torre.js — 20 KB, 188 líneas
+_contrafuerte: cada escalón se recoge 80 cm_
+`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:107` `tvCampanario:148` `tvEscombro:179`
+
+## js/mundo/maipu-templo-enseres.js — 14 KB, 74 líneas
+_canasto de mimbre con flores secas, en pie o volcado_
+`TVS_:5` `tvTope:9` `tvSilla:11` `tvReclina:15` `tvConfesionario:19` `tvVelas:28` `tvCandelabro:30` `tvFlores:34` `tvEstacion:39` `tvLienzo:44` `tvLampara:49` `tvSaco:53` `tvColchon:56` `tvBidon:57` `tvJaba:60` `tvBidonAgua:62` `tvToldo:64` `tvLosaRota:67` `tvRepisa:71`
+
+## js/mundo/maipu-templo-ruina.js — 21 KB, 154 líneas
+_bordes rasgados y el tramo que arrancaron, hecho un rollo_
+`tvAlfombra:5` `tvSucio:15` `tvMenudo:26` `tvZocalos:31` `tvVestirAltar:37` `tvVestirNaves:54` `tvVestirCapillas:73` `tvVestirCamarin:89` `tvVestirVestibulo:96` `TV_CAMPO:109` `tvVestirCrucero:111` `tvCampamentos:120` `tvDerrumbes:133` `tvVestirMirador:146` `tvRuina:151`
+
+## js/mundo/maipu-templo-nave.js — 18 KB, 162 líneas
+_zócalo gris azulado de 3,5 m en las alas y el crucero_
+`TV_LUGARES:5` `TVP:8` `tvBanca:10` `tvPisoNave:20` `TV_LIBRE:28` `tvBancas:29` `tvPresbiterio:45` `tvRetablo:69` `TV_CAM:85` `tvDeambulatorio:86` `tvCapillas:111` `tvVestibulo:126` `tvTechos:140` `tvGrieta:148` `tvDano:150` `tvNave:155`
+
+## js/mundo/maipu-templo-explanada.js — 19 KB, 154 líneas
+_eje de cada columnata, de la escalinata hacia el oriente_
+`TVX:5` `tvCurva:12` `tvColumnata:18` `tvSuelos:56` `tvCapilla:71` `tvJinete:91` `tvMonumento:100` `tvBanos:111` `tvArbol:119` `tvArbolito:120` `tvParque:133` `tvExplanada:150`
+
+## js/mundo/maipu-templo-rejas.js — 8 KB, 68 líneas
+_paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
+`TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:49` `tvRutas:60`
+
+## js/mundo/maipu-templo-solido.js — 241 KB, 194 líneas
+`TEMPLO_SOLIDO:4` `tvSolido:193`
+
+## js/mundo/maipu-templo.js — 4 KB, 44 líneas
+_suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; las calles vecinas quedan afuera_
+`tvRecinto:5` `tvLejos:13` `maipuTemplo:37`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
