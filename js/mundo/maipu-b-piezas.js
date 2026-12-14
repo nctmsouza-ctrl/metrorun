@@ -28,16 +28,17 @@ function bFrente(s,c,t0,t1,y,F,R){const e=s==="w"||s==="n"?1:-1,hz=s==="n"||s===
     for(const t of [t0+0.05,t1-0.05])aseg("met",orPt(s,c,t,h-0.42),orPt(s,c-e*1.03,t,h-0.47),0.035,BC.grisO);aseg("met",orPt(s,c-e*1.03,t0,h-0.47),orPt(s,c-e*1.03,t1,h-0.47),0.035,BC.grisO);}}
 /* ---- el edificio ----
    E={id,x,z,ang,W,L,Y,ye,yc,techo:"a"|"b"|"plano",vuelo,col,colT,g, frentes:[{s,t0,t1,tipo,rubro,d,caja:[x,z,tabla],…}], extra:{fuera,dentro}, cerrados:[[a0,b0,a1,b1]] } */
+const bAncho=F=>F.i0==null?F:{...F,t0:F.i0,t1:F.i1}; // interior más ancho que su puerta
 const bMarco=(E,F)=>F.s==="w"?[B_G,F.t1,-Math.PI/2]:F.s==="e"?[E.W-B_G,F.t0,Math.PI/2]:F.s==="n"?[F.t0,B_G,0]:[F.t1,E.L-B_G,Math.PI];
 const bPunto=(E,F,x,z)=>F.s==="w"?[B_G+z,F.t1-x]:F.s==="e"?[E.W-B_G-z,F.t0+x]:F.s==="n"?[F.t0+x,B_G+z]:[F.t1-x,E.L-B_G-z];
 const bMedidas=E=>{B_ALTO=E.v||2.9;B_LETRA=Math.min(0.5,E.ye-0.14-(E.Y+B_ALTO+0.06)+(E.techo==="plano"?0.1:0));};
 const bEntra=F=>F.rubro&&(F.tipo==="abierta"||F.tipo==="vitrina");
 function bEdificio(E){E.Y=E.Y||0.2;const col=E.col,botin=[];
-  for(const F of E.frentes)if(bEntra(F)&&F.caja){const p=bPunto(E,F,F.caja[0],F.caja[1]);botin.push({id:"b"+E.id+"-"+F.s+Math.round(F.t0),rotulo:B_RUBROS[F.rubro].rotulo,a:p[0],b:p[1],y:E.Y,tabla:F.caja[2]});}
+  for(const F of E.frentes)if(bEntra(F)&&F.caja){const p=bPunto(E,bAncho(F),F.caja[0],F.caja[1]);botin.push({id:"b"+E.id+"-"+F.s+Math.round(F.t0),rotulo:B_RUBROS[F.rubro].rotulo,a:p[0],b:p[1],y:E.Y,tabla:F.caja[2]});}
   return orEdificio({id:E.id,x:E.x,z:E.z,ang:E.ang,W:E.W,L:E.L,alto:E.yc||E.ye,kind:"tienda",dia:()=>0.55,botin,
     fuera(){bMedidas(E);bFuera(E,aRand(E.id*37+5));if(E.fuera)E.fuera(E,aRand(E.id*41+3));},
     lejos(){bMedidas(E);let sd=E.id*50+9000;for(const F of E.frentes)if(bEntra(F))orFalso(F.s,F.s==="w"||F.s==="n"?B_G+0.01:(F.s==="s"?E.L:E.W)-B_G-0.01,F.t0+0.16,F.t1-0.16,E.Y,E.Y+B_ALTO-0.5,4,sd++);},
-    dentro:function*(){bMedidas(E);const R=aRand(E.id*43+11);for(const F of E.frentes)if(bEntra(F)){const m=bMarco(E,F);orEn(m[0],m[1],m[2],E.Y,()=>bLocal(F.t1-F.t0,F.d,E.Y,F,R));yield;bMedidas(E);}if(E.dentro)yield* E.dentro(E,R);}});}
+    dentro:function*(){bMedidas(E);const R=aRand(E.id*43+11);for(const F of E.frentes)if(bEntra(F)){const Q=bAncho(F),m=bMarco(E,Q);orEn(m[0],m[1],m[2],E.Y,()=>bLocal(Q.t1-Q.t0,F.d,E.Y,F,R));yield;bMedidas(E);}if(E.dentro)yield* E.dentro(E,R);}});}
 // paño con un lado que puede medir cero (la punta de un hastial): parte por un vértice que no esté repetido
 function muTri(k,a,b,c,d,col){if(Math.abs(a[1]-d[1])<1e-4)lq(k,b,c,d,d,col);else lq(k,a,b,c,d,col);}
 function bFuera(E,R){const {W,L,Y,ye}=E,k=C3(E.col),g=B_G,zo=C3(E.zocalo||0x77726a);
@@ -46,7 +47,7 @@ function bFuera(E,R){const {W,L,Y,ye}=E,k=C3(E.col),g=B_G,zo=C3(E.zocalo||0x7772
     orMuro(E.mat||"stuc",s,c,t0,t1,Y,ye,[...V,...(E.vanos&&E.vanos[s]||[])],FS.length?k:cmul(k,0.86),g);
     for(const r of V.reduce((l,v)=>ivMinus(l,v[0],v[1]),[[t0,t1]]))orCara("stuc",s,c+(s==="e"||s==="s"?0.004:-0.004),r[0],r[1],Y,Y+0.4,zo);
     for(const v of E.vanos&&E.vanos[s]||[]){const q=s==="e"||s==="s"?c-0.14:c+0.14;orCara("glass",s,q,...v,BC.vidrio);orCara("dark",s,s==="e"||s==="s"?q-0.05:q+0.05,...v,BC.negro);if(hz)orCol(v[0],q-0.05,v[1],q+0.05,v[2],v[3]);else orCol(q-0.05,v[0],q+0.05,v[1],v[2],v[3]);
-      for(let i=1;i<3;i++){const t=v[0]+(v[1]-v[0])*i/3;aseg("met",orPt(s,q,t,v[2]),orPt(s,q,t,v[3]),0.035,BC.grisO);}}
+      for(let i=1;i<3;i++){const t=v[0]+(v[1]-v[0])*i/3;aseg("met",orPt(s,q,t,v[2]),orPt(s,q,t,v[3]),0.035,E.palo?C3(E.palo):BC.grisO);}if(E.palo){const f=s==="e"||s==="s"?0.06:-0.06,n=Math.round((v[1]-v[0])/0.16);for(let i=0;i<=n;i++){const t=v[0]+(v[1]-v[0])*i/n;aseg("met",orPt(s,c+f,t,v[2]-0.04),orPt(s,c+f,t,v[3]+0.04),0.018,C3(E.palo));}for(const y of [v[2],(v[2]+v[3])/2,v[3]])aseg("met",orPt(s,c+f,v[0]-0.03,y),orPt(s,c+f,v[1]+0.03,y),0.028,C3(E.palo));}}
     for(const F of FS)bFrente(s,c,F.t0+0.15,F.t1-0.15,Y,F,R);}
   if(E.techo==="plano"){orBC("memb",g,g,W-g,L-g,ye-0.75,ye-0.6,C3(0x77726a));for(const r of [[-0.04,-0.04,W+0.04,g],[-0.04,L-g,W+0.04,L+0.04],[-0.04,g,g,L-g],[W-g,g,W+0.04,L-g]])orB("conc",...r,ye,ye+0.07,BC.gris);}
   else{const a=E.techo==="a",T={L:a?L:W,ye,yc:E.yc,vuelo:E.vuelo||0.35},n=a?W:L,go=()=>{orTecho(T,-(E.vuelo||0.35),n+(E.vuelo||0.35),E.huecos||[],C3(E.colT),cmul(C3(E.colT),0.86),C3(0x6a6258));

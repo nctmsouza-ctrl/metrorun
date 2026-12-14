@@ -1,6 +1,6 @@
 /* Metrorunners · js/mundo/maipu-tesoreria.js — la oficina de pagos de Alberto Llona (silueta 1 de la Plaza de Maipú real), hecha a mano.
    Fuentes (dic. 2026): fotos públicas de la fachada poniente y del patio (Wikimedia Commons), y satélite.
-   Galpón blanco de un piso a dos aguas: frontón de tablas, tres arcos con cortina al poniente y arcos con ventana de fierro al patio.
+   Galpón blanco de un piso a dos aguas: frontón de tablas, tres arcos tapados de azul al poniente y arcos con ventana de fierro al patio.
    Del interior no hay fotos: es una oficina de pagos común, con las cerchas a la vista; el archivo del fondo quedó bajo el techo caído.
    Marco: a = al oriente (0 a 33,8), b = al sur (0 a 13,9), desde la esquina norponiente. Interior: maipu-tesoreria-interior.js; patio: maipu-patio.js. */
 "use strict";
@@ -8,7 +8,7 @@ const TS={X:181.34,Z:-146.53,W:33.8,L:13.87,Y:0.15,techo:{L:13.87,ye:4.6,yc:6.9,
   // arcos: [centro, ancho, abajo, arriba]
   PON:[[2.9,2.6,1.05,3.95],[6.95,2.6,1.05,3.95],[11,2.6,1.05,3.95]],NOR:[6.6,10.9,15.2,19.5,23.8].map(a=>[a,1.7,1.05,3.3]),PUERTA:[28.6,1.9,0.15,3.15],
   HUECOS:[[2.2,8.2,8.6,13.2],[18.4,1.6,21.8,4.4]],ARCHIVO:9.1};
-const TSC={blanco:C3(0xdedbd2),sucio:C3(0xc4c0b4),tabla:C3(0xd2d0c8),negro:C3(0x17181a),fierro:C3(0x23262a),vidrio:C3(0x9db4b0),madera:C3(0xb07a3c),maderaO:C3(0x6e4a28),petroleo:C3(0x1f6a68),
+const TSC={blanco:C3(0xdedbd2),sucio:C3(0xc4c0b4),tabla:C3(0xd2d0c8),negro:C3(0x17181a),fierro:C3(0x23262a),vidrio:C3(0x9db4b0),madera:C3(0xb07a3c),maderaO:C3(0x6e4a28),panel:C3(0x1c4fae),petroleo:C3(0x1f6a68),
   gris:C3(0x9a9c9c),grisO:C3(0x5c6062),metal:C3(0xb9bab6),zinc:C3(0xcfd0cc),zincO:C3(0x8e908c),bajo:C3(0x7a7468)};
 function tesoreriaConstruir(){
   orEdificio({id:1,x:TS.X,z:TS.Z,W:TS.W,L:TS.L,alto:TS.techo.yc,kind:"ofi",fuera:tsFuera,lejos:tsLejos,dentro:tsDentro,dia:x=>x>198&&x<204?0.8:0.5,
@@ -23,10 +23,10 @@ function tsFronton(s,c,R,T){T=T||TS.techo;const n=66,q=T.L/n,e=s==="w"?-1:1;
   for(const [p,q0] of [[0,0.25],[0.25,0.5],[0.5,0.75],[0.75,1]])orCol(c-0.15,T.L*p,c+0.15,T.L*q0,T.ye,(orAguaY(T,T.L*p)+orAguaY(T,T.L*q0))/2);}
 /* ---- lo que siempre se ve ---- */
 function tsFuera(){const C=TSC,{W,L,techo:T}=TS,R=aRand(101),g=0.35;
-  // poniente: tres arcos con cortina negra; la del medio, rajada
+  // poniente: tres arcos tapados con paneles azules; el del medio, roto
   orArcos("stuc","w",0,0,L,0,T.ye,TS.PON,[],C.blanco,g);orCara("stuc","w",-0.004,0,L,0.15,0.5,C.sucio);
-  TS.PON.forEach((v,i)=>{if(i===1){for(const [p,q,y] of [[0,0.22,v[2]],[0.22,0.34,v[2]+0.7],[0.34,0.5,v[2]+1.7],[0.5,0.62,v[2]+1.1],[0.8,1,v[2]]])orRelleno("fab","w",0.2,v,C.negro,p,q,y);}
-    else orRelleno("fab","w",0.2,v,C.negro);
+  TS.PON.forEach((v,i)=>{if(i===1){for(const [p,q,y] of [[0,0.22,v[2]],[0.22,0.34,v[2]+0.7],[0.34,0.5,v[2]+1.7],[0.5,0.62,v[2]+1.1],[0.8,1,v[2]]])orRelleno("fab","w",0.2,v,C.panel,p,q,y);}
+    else orRelleno("fab","w",0.2,v,C.panel);
     orB("conc",-0.05,v[0]-v[1]/2-0.04,0.1,v[0]+v[1]/2+0.04,v[2]-0.07,v[2],C.sucio);orCol(0.14,v[0]-v[1]/2,0.26,v[0]+v[1]/2,v[2],v[3]);
     for(let j=0;j<4;j++){const b=v[0]-1.1+R()*1.9,y=v[2]+0.25+R()*0.5;for(let k=0;k<4;k++)if(i!==1)aseg("pint",[0.185,y+R()*0.3,b+k*0.09],[0.185,y+R()*0.35,b+0.05+k*0.1],0.018,C3(0xa8aaa6));}});
   // rayados en el muro, focos del letrero y el letrero en blanco
