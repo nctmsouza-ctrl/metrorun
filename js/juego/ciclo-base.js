@@ -88,7 +88,7 @@ addEventListener("keydown",e=>{
 
 /* ---- el lugar en la base: junto a las cajas de la esclusa, al lado de la escotilla (lo llama bucle.js al crear las escenas) ---- */
 function alijoInstalar(){
-  const M=escenas.metroBase,o=M.origin,y=M.levels.base-(M.real?0.28:0),ax=o.x+(M.real?6:20.8),az=o.z+(M.real?0:11); // en la estación real, a 6 m de la escotilla
+  const M=escenas.metroBase,o=M.origin,y=M.levels.base-(M.real?0.28:0),ax=o.x+(M.real?2.5:20.8),az=o.z+(M.real?-7:11); // en la estación real, entre la escotilla y los torniquetes
   escenas.get("metro-pm01").interactables.push({
     x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
   });
