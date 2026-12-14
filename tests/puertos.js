@@ -11,4 +11,6 @@ async function puertosLibres(n, desde = 0) {
 }
 // si el servidor propio se cierra antes de tiempo, la prueba debe decirlo en vez de seguir contra otro
 function vigilar(srv, puerto) { srv.on('exit', c => { if (c) { console.log(`✗ el servidor de la prueba se cerró solo (código ${c}, puerto ${puerto}): ¿puerto ocupado?`); process.exit(1); } }); return srv; }
-module.exports = { puertosLibres, vigilar };
+// llamar antes de require('../server') o cargarMundo: servidor y navegadores usan la escena chica más las zonas pedidas, p. ej. 'torre,plaza'
+function escenaChica(zonas = '') { process.env.MAPA_PRUEBA = zonas; }
+module.exports = { puertosLibres, vigilar, escenaChica };

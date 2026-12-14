@@ -1,13 +1,13 @@
 // Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
 // Uso: node tests/trajes.js [carga agarre cuelga primera nivel probador]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
-const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/');
+const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
 const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
 async function abrir(b, q = '', guardado) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/error|warning/.test(m.type()) && /traje|modelo|Shader|WebGLProgram/i.test(m.text())) errs.push(m.text().slice(0, 600)); });
   if (guardado) await p.addInitScript(g => { for (const k in g) localStorage.setItem(k, g[k]); }, guardado);
-  await p.goto(URL + q); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); return { p, errs };
+  await p.goto(URL + q.replace('?', '&')); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); return { p, errs };
 }
 const PRUEBAS = {
   // los 24 cargan, se ponen y se sacan sin dejar nada colgado; y lo que pesan

@@ -17,7 +17,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 - Scripts clásicos con ámbito global: todo `.js` nuevo va en `index.html` en su orden. Luego `npm run mapa`.
 - Azar de reglas con `simRnd()`; `rng()` solo para construir el mapa (quitar o sumar una llamada **cambia todo el mapa**).
 - Cada función nueva trae su prueba corta.
-- Pruebas: `npm run test:rapido` (segundos) en cada cambio, más la de lo tocado (`node tests/regresion.js <nombre>`; red: `npm run red`). `npm test` completo **una sola vez antes de unir a main**.
+- Pruebas: `npm run test:rapido` (~3 min, escena chica) en cada cambio, más la de lo tocado (`node tests/regresion.js <nombre>`; red: `npm run red`). `npm test` completo **solo en versiones grandes**.
 - En pruebas nuevas, **sin esperas de tiempo fijo**: se espera una condición.
 - No se mide FPS en el PC de Matías. Sin marcas registradas, sin autos, sin memorial DDHH.
 

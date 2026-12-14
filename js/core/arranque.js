@@ -5,6 +5,9 @@ const $=id=>document.getElementById(id);
 let escenas, backpack;
 // true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar mallas de la ciudad
 const SIN_DIBUJO=window.CV_SIN_DIBUJO===true;
+// ?prueba: escena chica para las pruebas (suelo plano con las mismas coordenadas, sin Maipú ni modelos pesados). ?prueba=torre,plaza suma esas zonas (maipu-ensamblado.js)
+const PRUEBA=(m=>m&&(m[1]||"").split(","))(/[?&]prueba(?:=([\w,]*))?(?=&|$)/.exec(location.search));
+const zonaVa=z=>!PRUEBA||PRUEBA.includes(z);
 if(typeof THREE==="undefined"){
   $("err").style.display="flex";
   $("errmsg").textContent="No se cargó la librería 3D (Three.js). Revisa tu conexión y recarga.";

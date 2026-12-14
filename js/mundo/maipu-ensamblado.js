@@ -1,7 +1,7 @@
 /* Metrorunners · mundo/maipu-ensamblado.js — continuación de maipu.js. Script clásico: ámbito global compartido; el orden de carga de index.html importa. */
 "use strict";
 /* ---- ensamblado ---- */
-{const XL=[-1045,-1008,-931,-854,-777,-700,-623,-546,-469,-378,-301,-224,-147,-16],ZL=[-610,
+if(zonaVa("barrios")){const XL=[-1045,-1008,-931,-854,-777,-700,-623,-546,-469,-378,-301,-224,-147,-16],ZL=[-610,
 -542,-465,-388,-304,-220,-154,-77,-20,20,70,137,214,291,375,475];
  const WD={[-1045]:0,[-16]:0,[-610]:0,[-20]:0,[20]:0,[475]:0,[-469]:13,[-147]:15,[-388]:13,[-220]:13,[137]:13};
  gridFill(XL,ZL,WD,(x,z)=>z<0?(x>-180?[0,"blocks",0]:[2,rng()<0.6?"blocks":"mix",2]):(x>-160&&z<160?[0,
@@ -13,16 +13,23 @@
  gridFill(XS,ZS,{[16]:0,[WX1]:0,[20]:0,[WZ1]:0,[200]:14,[137]:13},(x,z)=>[z<70&&x<440?0:(x<200&&z<160?0:(x>440?7:3)),
  (z<70&&x<440)||(x<220&&z<160)||rng()<0.45?"blocks":"mix",3]);
  }
-buildPlaza();buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();buildCentro();buildRim();
+if(zonaVa("plaza"))buildPlaza();
+if(!PRUEBA){buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();}
+if(zonaVa("torre")||zonaVa("centro"))buildCentro();
+if(!PRUEBA){
+buildRim();
 veredasDeBorde();
 paintRoads();roadRubble();roadLamps();streetDress();
-busCorridor();pieDeEdificios();
-for(let t=-590;t<880;t+=12){
+}
+busCorridor();
+if(!PRUEBA)pieDeEdificios();
+else stack(50,0,24,10,5,2,"r|"+hx(0x3a3e44)); // escena chica: un muro de 5 m para probar choques y tiros
+if(!PRUEBA)for(let t=-590;t<880;t+=12){
   if(Math.abs(t)<20||onMR(t,0,MR[1]))continue;
   slab(t-4.5,t+4.5,-1.6,1.6,0x2a2c34,0.45);
   if(rng()<0.25)jersey(t-4,0,t+4,0);
 }
-sandbags(18,26,30,26,2);
+if(!PRUEBA)sandbags(18,26,30,26,2);
 // ---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----
 const ZCAMPS=[
   // Centro · Pajaritos (Lv 2–6: primeros contactos al salir de Plaza de Maipú)
@@ -65,6 +72,7 @@ const ZCAMPS=[
 ];
 for(const [q,x,z,cfg] of ZCAMPS){
   addCamp(q,x,z,cfg);
+  if(PRUEBA)continue;
   // señal diegética discreta del foco (cajón y brasero apagado/brasas; sin neón exagerado). El campamento puede estar
   // en un cruce, pero su señal va en la vereda más cercana y fuera de todo lo demás (antes quedaba en plena calzada)
   const emCol=cfg.temple?0xb83828:(cfg.boss?0xa85828:0x685848);
@@ -83,8 +91,8 @@ for(const [q,x,z,cfg] of ZCAMPS){
 }
 
 
-buildFeria();
-torreRegistrar();
+if(zonaVa("feria"))buildFeria();
+if(zonaVa("torre"))torreRegistrar();
 vecinosUsar();
 estanqueConstruir();
 flushBatches();ALODM.push(...aflush(ASTAT,true));

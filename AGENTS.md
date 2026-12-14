@@ -10,10 +10,12 @@ Lee `ESTANDAR.md` (las reglas) y `ROADMAP.md` (estado y siguiente paso). Haz lo 
 ## Comandos
 - `npm i` y `npx playwright install chromium`, una vez.
 - `npm start` → http://127.0.0.1:3000 (en "localhost" puede quedar una versión vieja en caché).
-- `npm run test:rapido`: sintaxis, simulación y colocación (segundos).
-- `node tests/regresion.js <nombre>`: una sola prueba de navegador. Las nuevas van en `PRUEBAS`.
-- `npm run red`: servidor y dos navegadores (~2 min). Al tocar física, entrada, `sim/`, `js/core/red*.js` o `js/juego/red-otros.js`. El movimiento va en `physics` o `redPaso`: corren igual en servidor y navegador.
-- `npm test`: todo. Una vez antes de unir a main.
+- `npm run test:rapido`: la de todos los días (~3 min): reglas en Node más el navegador en la escena chica.
+- `node tests/regresion.js <nombre>`: una sola prueba de navegador (2 a 10 s). Las nuevas van en `PRUEBAS` y usan solas la **escena chica**: `?prueba`, suelo plano con las coordenadas de siempre, un muro en (50,24), sin Maipú, sin modelos y a 180p.
+  - Si necesita algo más se pide solo eso: `ZONAS` (`modelos`, `torre`, `plaza`, `feria`, `centro`, `barrios`). `COMPLETAS` es solo para lo que revisa Maipú entero o la escena del menú.
+  - En red: `escenaChica('torre,plaza')` (`tests/puertos.js`) antes de cargar el servidor; los dos navegadores van al mismo mapa.
+- `npm run red`: servidor y dos navegadores (varios minutos; mejor `node tests/red-<tema>.js`, la de lo tocado). Al tocar física, entrada, `sim/`, `js/core/red*.js` o `js/juego/red-otros.js`. El movimiento va en `physics` o `redPaso`: corren igual en servidor y navegador.
+- `npm test`: todo, con Maipú entero donde hace falta. Solo en versiones grandes.
 - `npm run mapa`: regenera `docs/MAPA.md`.
 - `npm run recorrido` y `npm run shot`: fotos, solo si Matías las pide.
 

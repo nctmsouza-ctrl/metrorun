@@ -1,5 +1,5 @@
 // Pruebas de regresión: abren el juego en un Chromium invisible y revisan que lo básico siga funcionando.
-// Uso: npm test   (o node tests/regresion.js archivo exploracion refugio hud movilidad calidad)
+// Uso: node tests/regresion.js [nombres]   --chica: solo las de la escena chica (npm run test:rapido)   --resto: las demás (npm test)
 // Levanta su propio servidor (server.js) en un puerto libre (tests/puertos.js), así que no hace falta tener nada abierto.
 // Fotos en tests/out/regresion/. Sale con código 1 si alguna prueba falla (para que cualquier IA lo note).
 const { chromium } = require('playwright');
@@ -13,10 +13,14 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function abrir(b, url = URL) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.waitForTimeout(1500);
+  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); if (!/[?&]prueba/.test(url)) await p.waitForTimeout(1500);
   return { p, errs };
 }
 
+// Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
+// ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
+const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
+const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
 const PRUEBAS = {
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
   async feria(b) {
@@ -1246,8 +1250,9 @@ const PRUEBAS = {
 };
 
 (async () => {
-  const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PRUEBAS);
-  [PORT] = await puertosLibres(1, 7); URL = `http://127.0.0.1:${PORT}/?solo`;
+  const args = process.argv.slice(2), nombres = args.filter(a => a[0] !== '-');
+  const pedidas = nombres.length ? nombres : Object.keys(PRUEBAS).filter(n => { const chica = !ZONAS[n] && !COMPLETAS.has(n); return args.includes('--chica') ? chica : args.includes('--resto') ? !chica : true; });
+  [PORT] = await puertosLibres(1, 7); const BASE = URL = `http://127.0.0.1:${PORT}/?solo`;
   const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   let fallas = 0, b;
   try {
@@ -1255,9 +1260,10 @@ const PRUEBAS = {
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
     for (const n of pedidas) {
       if (!PRUEBAS[n]) { console.log(`✗ ${n}: no existe (hay: ${Object.keys(PRUEBAS).join(', ')})`); fallas++; continue; }
+      URL = COMPLETAS.has(n) ? BASE : BASE + '&prueba=' + (ZONAS[n] || ''); const t0 = Date.now();
       let r; try { r = await PRUEBAS[n](b); } catch (e) { r = { ok: false, error: e.message }; }
       if (!r.ok) fallas++;
-      const { ok, ...det } = r; console.log(`${ok ? '✔' : '✗'} ${n} ${JSON.stringify(det)}`);
+      const { ok, ...det } = r; console.log(`${ok ? '✔' : '✗'} ${n} ${((Date.now() - t0) / 1000).toFixed(1)}s ${JSON.stringify(det)}`);
     }
   } finally { if (b) await b.close(); srv.kill(); }
   console.log(fallas ? `${fallas} prueba(s) fallaron` : `todas las pruebas pasaron · fotos en ${path.relative(ROOT, OUT)}`);

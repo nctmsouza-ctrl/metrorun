@@ -2,7 +2,7 @@
 // Uso: node tests/avanzadas-vista.js   (parte de npm run test:lento). No saca fotos. Las reglas se prueban en tests/avanzadas.js.
 const { chromium } = require('playwright');
 const path = require('path');
-const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/');
+const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?prueba=torre,plaza,feria';
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } }), errs = [];

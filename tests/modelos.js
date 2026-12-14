@@ -5,7 +5,7 @@ const raiz = path.join(__dirname, '..'), TOPE_MB = 20;
 (async () => {
   const mb = fs.statSync(path.join(raiz, 'modelos', 'modelos.js')).size / 1e6, b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || /no se pud/.test(m.text())) errs.push(m.text()); });
-  await p.goto('file:///' + path.join(raiz, 'index.html').replace(/\\/g, '/')); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+  await p.goto('file:///' + path.join(raiz, 'index.html').replace(/\\/g, '/') + '?prueba'); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   const r = await p.evaluate(async () => {
     const malos = [], nombres = Object.keys(MODELOS_GLB).filter(n => !/^c_/.test(n)); // c_*: imágenes de color de los trajes (tests/trajes.js), no son mallas
     for (const n of nombres) {

@@ -26,9 +26,13 @@ function buildServePayload() {
   return { servedHtml, bundle };
 }
 
+// MAPA_PRUEBA=<zonas>: servidor de pruebas con la escena chica (PRUEBA en js/core/arranque.js); la página va al mismo mapa que carga sim/cargar-mundo.js
+const CHICA = process.env.MAPA_PRUEBA;
 app.get(['/', '/index.html'], (req, res) => {
+  if (CHICA !== undefined && req.query.prueba === undefined) return res.redirect(req.path + '?' + new URLSearchParams({ ...req.query, prueba: CHICA }).toString().replace(/%2C/g, ','));
   res.setHeader('Cache-Control', 'no-store');
-  res.type('html').send(buildServePayload().servedHtml);
+  const html = buildServePayload().servedHtml;
+  res.type('html').send(req.query.prueba === undefined || /modelos/.test(req.query.prueba) ? html : html.replace('<script src="modelos/modelos.js">', '<script>window.MODELOS_GLB={}')); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
 });
 
 app.get('/js/all.js', (req, res) => {

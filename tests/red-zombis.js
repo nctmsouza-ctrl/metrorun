@@ -3,7 +3,7 @@
 // Uso: node tests/red-zombis.js   (parte de npm test). Fotos en tests/out/regresion/zombis-*.png
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
-const { puertosLibres } = require('./puertos');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
 const OUT = path.join(__dirname, 'out', 'regresion'); fs.mkdirSync(OUT, { recursive: true });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;

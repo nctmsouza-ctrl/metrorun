@@ -31,7 +31,7 @@ function elemento(tag) {
 
 // alCargar(archivo, g): opcional; se llama después de cada archivo (tests/colocacion.js anota así qué pieza pone cada constructor)
 function cargarMundo(alCargar) {
-  const porId = {};
+  const porId = {}, CHICA = process.env.MAPA_PRUEBA; // escena chica de las pruebas (tests/puertos.js: escenaChica), igual que index.html?prueba
   // sin "contextificar" (Node 22.8 o más nuevo) el juego corre varias veces más rápido: cada nombre global deja de pasar por un intermediario
   const directo = vm.constants && vm.constants.DONT_CONTEXTIFY;
   const g = directo ? vm.createContext(directo) : vm.createContext({});
@@ -40,7 +40,7 @@ function cargarMundo(alCargar) {
     setTimeout: () => 0, clearTimeout: nada, requestAnimationFrame: () => 0, addEventListener: nada,
     document: { createElement: elemento, getElementById: id => porId[id] || (porId[id] = elemento('div')), addEventListener: nada, body: elemento('body') },
     localStorage: { getItem: () => null, setItem: nada, removeItem: nada },
-    location: { search: '', protocol: 'file:' }, navigator: {}, Image: function () { return elemento('img'); },
+    location: { search: CHICA === undefined ? '' : '?prueba=' + CHICA, protocol: 'file:' }, navigator: {}, Image: function () { return elemento('img'); },
     CV_SIN_DIBUJO: true
   });
   g.CV_RENDERER = new Proxy({ shadowMap: {}, capabilities: { getMaxAnisotropy: () => 1 } }, { get: (o, k) => (k in o ? o[k] : nada) });
@@ -50,6 +50,7 @@ function cargarMundo(alCargar) {
   const fin = archivos.indexOf(ULTIMO);
   if (fin < 0) throw new Error('index.html ya no carga ' + ULTIMO);
   for (const f of archivos.slice(0, fin + 1)) {
+    if (CHICA !== undefined && f.startsWith('modelos/') && !CHICA.includes('modelos')) continue;
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f });
     if (alCargar) alCargar(f, g);
   }

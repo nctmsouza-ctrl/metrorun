@@ -68,7 +68,7 @@ function prepararRefugio(){
   const ve=player.visible;renderer.setRenderTarget(rtS);
   for(const v of [true,false]){player.visible=v;renderer.compile(M,camera);} // con y sin las luces que lleva encima: al llegar parpadea
   player.visible=ve;renderer.setRenderTarget(rt);
-  L.forEach((o,i)=>antes[i]&&antes[i].add(o));
+  L.forEach((o,i)=>antes[i]&&antes[i].add(o));prepararRefugio.listo=true;
 }
 window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,

@@ -2,7 +2,7 @@
 // Uso: node tests/red-duelo.js   (parte de npm run red). No saca fotos. --sin-navegador: solo la primera parte
 const WebSocket = require('ws');
 const { cargarMundo, HUELLA } = require('../sim/cargar-mundo');
-const { puertosLibres } = require('./puertos');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0, PORT, huella, VERSION;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} duelo.${nombre} ${JSON.stringify(det)}`); };

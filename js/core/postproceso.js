@@ -112,6 +112,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
   matFinal.uniforms.bloomStr.value=(0.62-0.36*ci)*(1-0.3*cd);
   matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci+0.06*cd);
+  if(PRUEBA){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   if(q.bloom){
     matBright.uniforms.t.value=rtS.texture;pass(matBright,rtA1);
@@ -129,6 +130,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.grain.value=useAA?0:1;
   if(useAA){pass(matFinal,rtC);matFXAA.uniforms.t.value=rtC.texture;matFXAA.uniforms.time.value=postT;pass(matFXAA,null);}
   else pass(matFinal,null);}
+if(PRUEBA){RES="180";QUAL="bajo";}
 setRes(RW,RH);ajustarRes();setQuality(QUAL);
 if(!SIN_DIBUJO){if(window.ResizeObserver)new ResizeObserver(ajustarRes).observe(canvas);addEventListener("resize",ajustarRes);}
 

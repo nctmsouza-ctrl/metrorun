@@ -14,7 +14,7 @@ const vistaPrevia={
 
   abrir(){
     if(this.viva)return;
-    const c=$("vista");
+    const c=$("vista");if(PRUEBA){c.hidden=true;return;} // en la escena de prueba el menú va sin su escena 3D
     try{
       this.r=this.r||new THREE.WebGLRenderer({canvas:c,antialias:true,powerPreference:"high-performance"});
       if(!this.esc)this.armar();

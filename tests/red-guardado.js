@@ -1,7 +1,7 @@
 // Un solo modo de juego: la partida que crea este PC se guarda, se continúa, se pausa estando solo, y la de un amigo no toca lo guardado.
 // Uso: node tests/red-guardado.js   (parte de npm run red)
 const { chromium } = require('playwright');
-const { puertosLibres } = require('./puertos');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
 let fallas = 0;
 const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} guardado.${n} ${JSON.stringify(d)}`); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
