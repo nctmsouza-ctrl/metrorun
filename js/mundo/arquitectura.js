@@ -335,7 +335,10 @@ function setFr(cx,cz,W,D,face,y0){
 }
 function WP(u,y,v){return [FO[0]+FE[0]*u+FF[0]*v,FY+y,FO[1]+FE[1]*u+FF[1]*v];}
 function lq(k,a,b,c,d,col,X,uvr){aq(k,WP(a[0],a[1],a[2]),WP(b[0],b[1],b[2]),WP(c[0],c[1],c[2]),WP(d[0],d[1],d[2]),col,X,uvr);}
+// marco girado (edificios que no siguen los ejes, maipu-oriente-base.js): la caja se dibuja cara por cara y su choque va por tramos
+const girado=()=>Math.abs(FE[0]*FE[1])>1e-6;
 function alb(k,u0,y0,v0,u1,y1,v1,col,skip){
+  if(girado())return albGir(k,u0,y0,v0,u1,y1,v1,col,skip|0);
   const a=WP(u0,y0,v0),b=WP(u1,y1,v1);
   abx(k,Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[1],
   b[1]),Math.max(a[2],b[2]),col,skip);
@@ -414,6 +417,7 @@ function acolW(x0,y0,z0,x1,y1,z1){
   }return b;
 }
 function acol(u0,y0,v0,u1,y1,v1){
+  if(girado())return acolGir(u0,y0,v0,u1,y1,v1);
   const a=WP(u0,y0,v0),b=WP(u1,y1,v1);
   return acolW(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),
   Math.max(a[1],b[1]),Math.max(a[2],b[2]));

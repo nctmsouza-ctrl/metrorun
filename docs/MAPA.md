@@ -60,9 +60,9 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 25 KB, 459 líneas
+## js/mundo/arquitectura.js — 25 KB, 463 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:338` `fq:343` `hq:346` `lrb:351` `aseg:357` `acylL:364` `ivMinus:370` `rectMinus:380` `wallF:403` `floorF:404` `acolW:409` `acol:416` `alit:421` `gridDel:422` `ALODM:432` `aflush:433`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437`
 
 ## js/mundo/arquitectura-unidades.js — 12 KB, 220 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -219,7 +219,39 @@ _planta del piso (en L) sin el núcleo_
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
 
-## js/mundo/maipu-real.js — 13 KB, 198 líneas
+## js/mundo/maipu-oriente-base.js — 11 KB, 100 líneas
+_caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
+
+## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
+_vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
+`SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:75` `smLejos:93`
+
+## js/mundo/maipu-smapa-interior.js — 19 KB, 137 líneas
+_tándem de sillas negras sobre una viga metálica_
+`smSillas:8` `smSilla:13` `smPantalla:17` `smEscritorio:20` `smArchivador:27` `smRepisa:31` `smCaja:34` `smPoste:37` `smLuz:40` `smCasete:41`
+
+## js/mundo/maipu-tesoreria.js — 7 KB, 61 líneas
+_arcos: [centro, ancho, abajo, arriba]_
+`TSC:11` `tesoreriaConstruir:13` `tsFronton:18` `tsFuera:25` `tsLejos:60`
+
+## js/mundo/maipu-tesoreria-interior.js — 11 KB, 73 líneas
+_escritorio de madera con cajonera de fierro: cajones abiertos a distinta medida_
+`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20`
+
+## js/mundo/maipu-patio.js — 9 KB, 61 líneas
+_toro de fierro negro sobre su pedestal, de 2,3 m de largo_
+`ptMundo:7` `ptToro:9` `ptVerja:16` `patioConstruir:19` `ptVerde:58`
+
+## js/mundo/maipu-biblioteca.js — 5 KB, 43 líneas
+_al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y un arco tapiado_
+`BBC:10` `bibliotecaConstruir:11` `bbFuera:15` `bbVentanaRecta:38` `bbLejos:42`
+
+## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
+_un libro parado o acostado_
+`bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
+
+## js/mundo/maipu-real.js — 13 KB, 199 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
