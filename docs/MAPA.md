@@ -223,9 +223,9 @@ _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
 `OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
-## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
+## js/mundo/maipu-smapa.js — 11 KB, 98 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
-`SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:75` `smLejos:93`
+`SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:77` `smLejos:95`
 
 ## js/mundo/maipu-smapa-interior.js — 19 KB, 137 líneas
 _tándem de sillas negras sobre una viga metálica_
@@ -251,17 +251,17 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 11 KB, 67 líneas
+## js/mundo/maipu-b-piezas.js — 11 KB, 68 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
-`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `muTri:42` `bFuera:43` `bLimas:56` `bLocal:61`
+`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:36` `muTri:43` `bFuera:44` `bLimas:57` `bLocal:62`
 
 ## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 `rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
 
-## js/mundo/maipu-alberto-llona.js — 5 KB, 43 líneas
-_el paso entre la oficina y Tesorería, cerrado con plancha_
-`ALL:6` `bMedianera:41` `albertoLlonaConstruir:42`
+## js/mundo/maipu-alberto-llona.js — 6 KB, 44 líneas
+_portón de aspa azul entre la oficina baja y esta hilera: una hoja quedó abierta_
+`ALAZ:6` `ALL:7` `bMedianera:42` `albertoLlonaConstruir:43`
 
 ## js/mundo/maipu-teatro.js — 12 KB, 90 líneas
 _pisos_
@@ -275,9 +275,9 @@ _butaca quemada: queda el fierro y, a veces, un trozo del tapiz naranjo_
 _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó abierto, y por un paño caído al ori_
 `rapaNuiConstruir:7` `rnTenis:12` `rnBanca:32` `rnMuro:37` `rnBaranda:42` `rnTubo:44` `rnPlaza:45` `rnVerde:73`
 
-## js/mundo/maipu-estacionamiento.js — 12 KB, 76 líneas
+## js/mundo/maipu-estacionamiento.js — 12 KB, 80 líneas
 _zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
-`ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:30` `ES_ARB:33` `esSuelo:35` `esObjetos:47`
+`ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:34` `ES_ARB:37` `esSuelo:39` `esObjetos:51`
 
 ## js/mundo/maipu-lejos-datos.js — 69 KB, 68 líneas
 _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
@@ -319,9 +319,9 @@ _fondo del vaso: [z, profundidad]_
 _ventana corrida con barrotes por fuera_
 `cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmRojo:22` `cmBanca:27` `cmCasilleros:28` `pabellonConstruir:42`
 
-## js/mundo/maipu-rejas.js — 4 KB, 28 líneas
+## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
-`RJC:4` `rejaCalle:6` `hojaAspa:12` `jardinera:14` `rejasConstruir:15`
+`RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _

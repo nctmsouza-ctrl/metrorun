@@ -21,8 +21,12 @@ const ESE=[
   // casas de teja del oriente
   {id:213,x:231.6,z:-98.4,ang:0.02,W:13,L:25,ye:3.3,yc:6.2,techo:"b",vuelo:0.6,col:0xcbbf9f,zocalo:0x7c4636,colT:0x9a5640,vanos:{w:ES_VENT(6,4,1.3),s:ES_VENT(3,4,1.3)},frentes:[]},
   {id:214,x:230.6,z:-69.2,ang:0.02,W:14.4,L:32,ye:3.3,yc:6.2,techo:"b",limas:true,vuelo:0.8,col:0xc8c8be,zocalo:0x8c8a82,colT:0x4c5054,vanos:{w:ES_VENT(3,4.2,1.3).concat(ES_VENT(3,4.2,1.3).map(v=>[v[0]+17,v[1]+17,v[2],v[3]]))},frentes:[{s:"w",t0:14.2,t1:16.6,tipo:"tapiada"}]},
-  // galpones del norte: dientes de ocho metros, de plancha clara y oscura
-  ...[0,1,2].map(i=>({id:215+i,x:190.6-Math.sin(0.085)*8*i,z:-216+Math.cos(0.085)*8*i,ang:0.085,W:15.8,L:8,ye:3.9,yc:5.5,techo:"a",vuelo:0.02,col:0xb3ab99,mat:"brick",colT:i===1?0x8f8a7c:0xa8a08e,vanos:{w:[[2.4,5.6,2.4,3.4]]},frentes:i===2?[{s:"s",t0:2,t1:5.6,tipo:"cerrada",cortina:0x6a6f6c},{s:"s",t0:9.4,t1:13,tipo:"tapiada"}]:[]})),
+  // anexo de la biblioteca: tres naves de estuco blanco a la calle, con fierros azules y el acceso en la del medio (Street View, 2025)
+  ...[0,1,2].map(i=>({id:215+i,x:190.6-Math.sin(0.085)*8*i,z:-216+Math.cos(0.085)*8*i,ang:0.085,W:15.8,L:8,v:2.6,ye:3.9,yc:5.5,techo:"a",vuelo:0.02,col:0xdad6ca,zocalo:0xb4b0a4,colT:i===1?0x8f8a7c:0xa8a08e,palo:0x26365c,
+    vanos:{w:i===0?[[1.6,3.6,1.1,2.7],[4.4,6.4,1.1,2.7]]:i===2?[[2.2,3.8,1.2,2.6],[4.2,5.8,1.2,2.6]]:[]},
+    frentes:i===1?[{s:"w",t0:1.6,t1:5.4,i0:0.45,i1:7.55,d:9,tipo:"abierta",baja:0,rubro:"libreria",caja:[5.2,7.6,"civic"],luz:true}]:i===2?[{s:"s",t0:2,t1:5.6,tipo:"cerrada",cortina:0x6a6f6c},{s:"s",t0:9.4,t1:13,tipo:"tapiada"}]:[],
+    fuera(){for(const b of i===2?[0.1,7.9]:[0.1]){acylL("lac",-0.07,0.15,b,0.06,3.6,8,ALAZ,false);orB("lac",-0.2,b-0.14,0,b+0.14,3.7,3.95,ALAZ);}
+      if(i===1){orEn(-0.1,1.75,-2.5,0,()=>hojaRecta(1.7,2.4,ALAZ));orEn(-0.1,5.25,-Math.PI/2-0.15+Math.PI,0,()=>hojaRecta(1.7,2.4,ALAZ));orB("lac",-0.95,1.4,-0.88,5.6,3.15,3.85,C3(0x2c3038));for(const b of [1.6,3.5,5.4])aseg("met",[0,3.5,b],[-0.9,3.5,b],0.04,ALAZ);}}})),
   ...[0,1,2].map(i=>({id:218+i,x:210-Math.sin(0.085)*7*i,z:-212.4+Math.cos(0.085)*7*i,ang:0.085,W:6.6,L:7,ye:3.6,yc:5,techo:"a",vuelo:0.02,col:0xaea48e,colT:i===1?0xa39a86:0x857f72,vanos:{w:[[2,5,2.2,3.1]]},frentes:i===2?[{s:"s",t0:1.6,t1:5,tipo:"cerrada",cortina:0x7a5a44}]:[]})),
   {id:221,x:198,z:-186.6,ang:0.05,W:2.8,L:7.2,ye:2.9,techo:"plano",col:0x9a7a5e,mat:"zinc",frentes:[{s:"n",t0:0.4,t1:2.4,tipo:"tapiada"}]},
   {id:222,x:216.4,z:-188.2,ang:0.06,W:11.6,L:6.4,ye:3,yc:4.3,techo:"a",vuelo:0.35,col:0xc2b698,zocalo:0x6c4a3c,colT:0x8c5a48,vanos:{n:[[1.5,3,1.2,2.2],[8.4,9.9,1.2,2.2]]},frentes:[{s:"n",t0:4.6,t1:6.8,tipo:"tapiada"}]}

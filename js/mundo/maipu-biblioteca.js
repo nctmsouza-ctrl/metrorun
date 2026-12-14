@@ -5,7 +5,7 @@
    Marco propio, girado 4,6°: a = al oriente (0 a 40,6), b = al sur (0 a 14,2). Interior: maipu-biblioteca-interior.js. Script clásico. */
 "use strict";
 const BB={X:184.92,Z:-176.99,ANG:0.08,W:40.6,L:14.2,Y:0.2,techo:{L:14.2,ye:4.4,yc:6.8,vuelo:0.45},
-  VENT:[3.6,12.4,22.8].map(a=>[a,1.8,1.1,3.35]),OSC:[36,1.8,1.1,3.35],PUERTAS:[8,18.4,31.6].map(a=>[a,1.9,0.2,3.2]),PON:[[2.2,3.9,1.1,3],[9.8,11.5,1.1,3]],
+  VENT:[3.6,12.4,22.8].map(a=>[a,1.8,1.1,3.35]),OSC:[36,1.8,1.1,3.35],PUERTAS:[8,18.4,31.6].map(a=>[a,1.9,0.2,3.2]),PON:[[3,2,1.1,3.4],[6.6,2.3,0.25,3.6],[10.9,3,1.05,3.75]],
   HUECO:[29.5,3,37.5,12.2],LECT:16,HALL:27.2};
 const BBC={estante:C3(0xb4b2ac),estanteO:C3(0x84827c),alfombra:C3(0x585060),lima:C3(0x9aa528),azul:C3(0x1d3a5e),silla:C3(0x1e2a44),amarillo:C3(0xd8a416),libros:[0xa33a2c,0x2d4f78,0xd2cdbd,0x2c5a44,0xc79a34,0x4a3550,0x22252a,0xb9b3a2,0x7c2f35,0x3a7a86].map(C3)};
 function bibliotecaConstruir(){
@@ -22,9 +22,9 @@ function bbFuera(){const C=TSC,{W,L,Y,techo:T}=BB,R=aRand(1),g=0.35;
     if(i!==1){orEn(v[0]-0.94,L-0.2,0,0,hoja);orEn(v[0]+0.01,L-0.2,0,0,hoja);}else{orEn(v[0]-0.92,L-0.36,-1.35,0,hoja);orEn(v[0]+0.88,L-0.36,-1.95,0,hoja);}});
   orBC("conc",17.3,L-0.36,19.5,L+0.5,0.1,Y,C.sucio);
   for(const a of [5.8,15.2,25,34])acylL("zinc",a,0.15,L+0.1,0.05,4.1,8,C.metal,false);
-  // a la calle: frontón de tablas, dos ventanas de fierro y la base del letrero
-  orMuro("stuc","w",0,g,L-g,0,T.ye,BB.PON,C.blanco,g);orCara("stuc","w",-0.004,0,L,0.15,0.5,C.sucio);
-  for(const [p,q,y0,y1] of BB.PON)bbVentanaRecta("w",0.14,p,q,y0,y1,R);orB("met",-0.14,5.2,-0.05,8.6,2,3.1,C.grisO);orB("lac",-0.15,5.25,-0.14,8.55,2.05,3.05,BBC.azul);orB("lac",-0.155,5.5,-0.15,6.3,2.25,2.85,C.sucio);
+  // a la calle: frontón de tablas, tres arcos tapados con paneles azules (Street View, 2025)
+  orArcos("stuc","w",0,g,L-g,0,T.ye,BB.PON,[],C.blanco,g);orCara("stuc","w",-0.004,0,5.4,0.15,0.5,C.sucio);orCara("stuc","w",-0.004,7.8,L,0.15,0.5,C.sucio);
+  for(const v of BB.PON){orRelleno("fab","w",0.14,v,C.panel);orRelleno("dark","w",0.2,v,C.negro);orCol(0.08,v[0]-v[1]/2,0.22,v[0]+v[1]/2,v[2],v[3]);orB("conc",-0.05,v[0]-v[1]/2-0.04,0.1,v[0]+v[1]/2+0.04,v[2]-0.07,v[2],C.sucio);}
   // norte y oriente: muros ciegos con ventanas altas
   const alto=[3,11.5,20,24].map(a=>[a,a+1.6,3,3.8]);orMuro("stuc","n",0,0,W,0,T.ye,alto,C.sucio,g);for(const v of alto)bbVentanaRecta("n",0.14,...v,R);
   orMuro("stuc","e",W,g,L-g,0,T.ye,[],C.sucio,g);
@@ -39,4 +39,4 @@ function bbVentanaRecta(s,c,t0,t1,y0,y1,R){const n=3,m=y1-y0>1.2?4:2,C=TSC,hz=s=
   for(let i=0;i<n;i++)for(let j=0;j<m;j++)if(R()>0.22)orCara("glass",s,c,t0+(t1-t0)*i/n,t0+(t1-t0)*(i+1)/n,y0+(y1-y0)*j/m,y0+(y1-y0)*(j+1)/m,C.vidrio);
   for(let i=0;i<=n;i++){const t=t0+0.02+(t1-t0-0.04)*i/n;P(t,y0,t,y1,i%n?0.03:0.05);}for(let j=0;j<=m;j++){const y=y0+0.02+(y1-y0-0.04)*j/m;P(t0,y,t1,y,j%m?0.03:0.05);}
   if(hz)orCol(t0,c-0.05,t1,c+0.05,y0,y1);else orCol(c-0.05,t0,c+0.05,t1,y0,y1);}
-function bbLejos(){let sd=7300;const L=BB.L;for(const v of BB.VENT)orFalso("s",L-0.2,v[0]-0.9,v[0]+0.9,v[2],v[3]-0.9,5,sd++);const p=BB.PUERTAS[1];orFalso("s",L-0.3,p[0]-0.95,p[0]+0.95,0.22,2.25,6,sd++);for(const [a,b,y0,y1] of BB.PON)orFalso("w",0.2,a+0.02,b-0.02,y0,y1,5,sd++);}
+function bbLejos(){let sd=7300;const L=BB.L;for(const v of BB.VENT)orFalso("s",L-0.2,v[0]-0.9,v[0]+0.9,v[2],v[3]-0.9,5,sd++);const p=BB.PUERTAS[1];orFalso("s",L-0.3,p[0]-0.95,p[0]+0.95,0.22,2.25,6,sd++);}

@@ -64,9 +64,11 @@ function smFuera(){const C=SMC,{W,L,F}=SM,R=aRand(5701);
   orBC("stuc",1.6,29.6,5.4,37.4,11.85,14.3,C.blanco);orB("conc",1.5,29.5,5.5,37.5,14.3,14.42,C.claro);orB("met",5.4,32,5.45,32.95,11.9,13.95,C.oscuro);
   orBC("met",9.2,4.4,10.6,5.8,11.85,12.75,C.metal);orB("zinc",8.6,2.2,9.2,5,11.85,12.2,C.metal);
   // reja roja del paso norte: una hoja abierta
-  const reja=(a0,b0,a1,b1)=>{const n=Math.round(Math.hypot(a1-a0,b1-b0)/0.13);for(let i=0;i<=n;i++){const t=i/n;aseg("met",[a0+(a1-a0)*t,0.12,b0+(b1-b0)*t],[a0+(a1-a0)*t,2.3,b0+(b1-b0)*t],0.022,C.rojo);}
-    for(const y of [0.25,2.2])aseg("met",[a0,y,b0],[a1,y,b1],0.04,C.rojo);orCol(Math.min(a0,a1)-0.03,Math.min(b0,b1)-0.03,Math.max(a0,a1)+0.03,Math.max(b0,b1)+0.03,0,2.3);};
+  const reja=(a0,b0,a1,b1,K)=>{K=K||C.rojo;const n=Math.round(Math.hypot(a1-a0,b1-b0)/0.13);for(let i=0;i<=n;i++){const t=i/n;aseg("met",[a0+(a1-a0)*t,0.12,b0+(b1-b0)*t],[a0+(a1-a0)*t,2.3,b0+(b1-b0)*t],0.022,K);}
+    for(const y of [0.25,2.2])aseg("met",[a0,y,b0],[a1,y,b1],0.04,K);orCol(Math.min(a0,a1)-0.03,Math.min(b0,b1)-0.03,Math.max(a0,a1)+0.03,Math.max(b0,b1)+0.03,0,2.3);};
   reja(0.3,-1.5,0.3,-0.05);reja(0.35,-3.05,1.75,-3.05);
+  // reja celeste delante de la fachada, con un paño botado (Street View, 2025)
+  for(let b=0.6;b<38;b+=2.5)if(Math.abs(b-18)>1.3){reja(-1.25,b,-1.25,b+2.5,C3(0x4f86b4));aseg("met",[-1.25,0.1,b],[-1.25,2.45,b],0.07,C3(0x4f86b4));}
   // vereda: bolardos de hormigón, uno volcado, y tiras de celosía caídas
   for(let i=0;i<14;i++){const b=1.6+i*2.75;if(i===6)orEn(-4.3,b,0.6,0.15,()=>orBC("conc",0,0,0.75,0.26,0.15,0.41,C.claro));else{acylL("conc",-4.6,0.15,b,0.13,0.72,12,C.claro,true);orCol(-4.73,b-0.13,-4.47,b+0.13,0.15,0.87);}}
   for(let i=0;i<7;i++){const b=14+R()*6,a=-0.5-R()*1.6;orEn(a,b,1.2+R()*0.7,0.15,()=>aseg("met",[0,0.04+i*0.012,0],[1.2+R()*1.4,0.05+i*0.02,0],0.05,C.metalO));}
