@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 55 KB, 687 líneas
+## js/config.js — 55 KB, 693 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -186,6 +186,10 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:27` `RAIN:116`
 
+## js/mundo/duelo-arena.js — 7 KB, 104 líneas
+_desde aquí, coordenadas respecto del centro_
+`ARENA:6` `dueloArena:22` `pared:41`
+
 ## js/mundo/metro-base.js — 28 KB, 559 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:498` `enterBase:500` `enterMezz:506` `enterPlatform:512` `exit:518` `setSurfaceZone:524` `dispose:525`
@@ -282,9 +286,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 33 KB, 734 líneas
+## js/juego/combate.js — 33 KB, 733 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`NOISES:24` `emitNoise:25` `updateNoises:30` `golpeTapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:211` `moveEnemy:218` `hitEnemy:229` `bloaterBurst:256` `killEnemy:263` `premioEnemigo:281` `wander:294` `bossSummon:306` `triggerBossAttack:316` `separateEnemies:358` `updEnemy:376` `dibujarEnemigo:466` `updLights:484` `ss:517` `updZone:521` `lvSprite:534` `lvColor:554` `HBMAT:555` `tacticRole:557` `tacticalTarget:565` `spawnZombieAt:580` `spawnMob:619` `removeEnemy:636` `repartirHorda:638` `updCamps:651` `pensarEnemigos:680` `updCombat:694`
+`NOISES:24` `emitNoise:25` `updateNoises:30` `golpeTapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:211` `moveEnemy:218` `hitEnemy:228` `bloaterBurst:255` `killEnemy:262` `premioEnemigo:280` `wander:293` `bossSummon:305` `triggerBossAttack:315` `separateEnemies:357` `updEnemy:375` `dibujarEnemigo:465` `updLights:483` `ss:516` `updZone:520` `lvSprite:533` `lvColor:553` `HBMAT:554` `tacticRole:556` `tacticalTarget:564` `spawnZombieAt:579` `spawnMob:618` `removeEnemy:635` `repartirHorda:637` `updCamps:650` `pensarEnemigos:679` `updCombat:693`
 
 ## js/juego/aire.js — 5 KB, 95 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -366,13 +370,13 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:93` `redPasoMisiones:99` `misionesFoto:119` `misionesVer:128`
 
-## js/core/red-ciclo.js — 8 KB, 147 líneas
+## js/core/red-ciclo.js — 8 KB, 148 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:17` `pmDestino:19` `CIR:25` `caidoDist:27` `alijoNuevo:32` `cicloKilos:44` `redCae:52` `cicloUsar:69` `redPasoCiclo:103`
 
-## js/core/red-duelo.js — 6 KB, 112 líneas
+## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
-`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloVuelve:94` `dueloMira:102` `dueloSuceso:107`
+`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloMundo:94` `dueloPone:101` `rondaNueva:111` `redPasoRonda:125` `dueloMira:157` `DUS_:162` `dueloSuceso:163`
 
 ## js/core/red-enemigos.js — 14 KB, 258 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
@@ -438,6 +442,10 @@ _un cuadro (lo llama el bucle)_
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
 `CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `cicloSuceso:57` `alijoPide:92` `alijoRed:96`
 
+## js/juego/duelo-vista.js — 4 KB, 66 líneas
+_marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
+`DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
+
 ## js/juego/misiones-red.js — 3 KB, 61 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:9` `misionSuceso:28` `misionJuego:47` `updMisionesRed:52`
@@ -446,9 +454,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
-## js/core/red.js — 10 KB, 172 líneas
+## js/core/red.js — 10 KB, 174 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:81` `redCuadro:90` `redEstado:129` `redPuertas:155` `redUsarTecla:162`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:82` `redCuadro:91` `redEstado:130` `redPuertas:157` `redUsarTecla:164`
 
 ## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
@@ -471,9 +479,9 @@ _opciones: una por vocación; la Artista además elige rama_
 _dónde caería lo que se lleva, o la casilla del cursor_
 `RAN:7` `icono:20` `caja:28` `pieza:29` `ranura:38` `dibujar:49` `marcar:71` `DATOS:87` `DATOS_CH:88` `comparar:89` `fichar:107` `ayuda:124` `avisar:131` `usar:132` `dejar:138` `ordenar:145` `tomar:146` `suelta:147` `girar:148` `poner:156` `arrastrar:180` `fabricar:227` `cursorEn:230` `mover:236` `aceptar:261` `FLECHAS:273` `mando:290`
 
-## js/core/bucle.js — 6 KB, 134 líneas
+## js/core/bucle.js — 6 KB, 135 líneas
 _deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
-`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:64` `frame:84`
+`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:65` `frame:85`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

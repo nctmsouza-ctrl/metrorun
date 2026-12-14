@@ -90,12 +90,67 @@ function redPasoDuelo(w,js,paso){
     }finally{RIVALES.length=0;}
   });
 }
-// vuelve al punto de inicio con la vida llena (la llama redPasoCiclo)
-function dueloVuelve(j){
-  const p=redAparicion(j.lugar||0);
-  ponerEn(j.st,p.x,p.y,p.z,null);j.st.pm=false;
+// la sala es de duelo: solo los zombis y los cables de la arena
+function dueloMundo(w){
+  w.duelo=true;w.camps=ARENA.focos.map(([x,z])=>{addCamp(7,ARENA.x+x,ARENA.z+z,DU.zombis);return CAMPS.pop();});
+  w.zonas=ARENA.cables.map(([a,b,c,d,e,f])=>zonaNueva("cuerda",ARENA.x+a,b,ARENA.z+c,null,{p2:[ARENA.x+d,e,ARENA.z+f]}));
+  // f: espera (falta gente) · pelea · pausa (murió uno) · final (alguien ganó). p: rondas ganadas por jugador · hay: armas que siguen en su lugar
+  w.ronda={f:"espera",t:0,n:0,p:{},lado:0,tic:0,hay:ARENA.armas.map(()=>true)};
+}
+// lo deja en el punto de partida n (0 o 1), mirando al centro
+function dueloPone(j,n){
+  const [x,y,z]=ARENA.partida[n%2],s=j.st;
+  ponerEn(s,ARENA.x+x,y+0.02,ARENA.z+z,Math.atan2(x,z));
+  torreSuelta(s);Object.assign(s,{pm:false,onGround:true,agT:0,sta:100,exh:false});
   Object.assign(j.du,{antes:[],tiros:[],prot:DU.proteccion});
 }
+// murió y está solo en la sala: vuelve sin esperar ronda (la llama redPasoCiclo)
+const dueloVuelve=j=>dueloPone(j,j.lugar||0);
+// altura del aire contaminado a los t s de la ronda; igual en los dos lados
+const dueloAire=t=>(t-DU.aire.desde)/(DU.aire.hasta-DU.aire.desde)*DU.aire.alto;
+function rondaNueva(w,js){
+  const r=w.ronda,ev=w.mis.ev;
+  r.f="pelea";r.t=r.tic=0;r.n++;r.lado^=1;r.hay.fill(true);w.balas=[];
+  enemies.length=NOISES.length=0;ZA.lista.length=0;
+  for(const c of CAMPS){c.active=false;c.slots=[];c.alertT=0;}
+  for(let i=ZONAS.length-1;i>=0;i--)if(ZONAS[i].jid)ZONAS.splice(i,1); // quedan los cables
+  js.forEach((j,i)=>{
+    j.caida=null;j.golpes.length=j.zonas.length=0;
+    dueloPone(j,i+r.lado);
+    Object.assign(j.st,{inmovil:false,arrastra:false,hp:hpMax(j.prog),invuln:1});
+  });
+  ev.push(["ciclo",{t:"ronda",n:r.n,l:js.map(j=>[j.id,j.st.x,j.st.y,j.st.z,j.st.face])}]);
+}
+// un paso de dt s de las rondas. w.ronda=null: sin rondas (tests/red-duelo.js)
+function redPasoRonda(w,js,dt){
+  const r=w.ronda;if(!r)return;
+  if(js.length<2){if(r.f!=="espera")Object.assign(r,{f:"espera",n:0,p:{}});r.t=0;return;}
+  r.t+=dt;
+  redEnMundo(w,js,()=>{
+    const ev=w.mis.ev;
+    if(r.f==="espera"){if(r.t>=DU.espera)rondaNueva(w,js);return;}
+    if(r.f==="pausa"){if(r.t>=DU.reaparecer)rondaNueva(w,js);return;}
+    if(r.f==="final"){if(r.t>=DU.descanso){r.p={};r.n=0;rondaNueva(w,js);}return;}
+    const vivos=()=>js.filter(j=>!j.caida&&j.st.hp>0),aire=dueloAire(r.t);
+    for(const j of vivos())ARENA.armas.forEach((a,i)=>{ // se toman al pasar: son del primero que llega
+      if(!r.hay[i]||Math.hypot(ARENA.x+a.x-j.st.x,ARENA.z+a.z-j.st.z)>1.1||Math.abs(a.y-j.st.y)>1.2)return;
+      r.hay[i]=false;ev.push(["ciclo",{t:"toma",j:j.id,i}]);
+    });
+    if(aire>0&&(r.tic-=dt)<=0){
+      r.tic=DU.aire.cada;
+      for(const j of vivos())if(j.st.y+1<aire&&(j.st.hp-=DU.aire.dano)<=0){j.st.hp=0;redCae(j);}
+    }
+    const V=vivos();
+    if(V.length===js.length)return;
+    r.f="pausa";r.t=0;
+    if(V.length!==1)return; // cayeron los dos a la vez: se repite sin punto
+    const q=V[0];r.p[q.id]=(r.p[q.id]||0)+1;
+    const fin=r.p[q.id]>=DU.gana;
+    if(fin){r.f="final";for(const j of js)if(j.caida)j.caida.t=DU.descanso;}
+    ev.push(["ciclo",{t:fin?"final":"punto",q:q.id}]);
+  });
+}
+const dueloVer=w=>({f:w.ronda.f,t:red2(w.ronda.t),p:w.ronda.p,h:w.ronda.hay.map(v=>v?1:0)});
 
 /* ================= Navegador ================= */
 // cada cuadro: los rivales como se ven en pantalla, para que la mira y los proyectiles se detengan en ellos. El daño lo decide el servidor
@@ -104,8 +159,14 @@ function dueloMira(){
   if(!red.duelo)return;
   for(const o of otros.values())if(o.K.player.visible&&!o.s.inmovil&&!o.s.pm)RIVALES.push({rival:o,hp:1,r:DU.radio,x:o.pos.x,y:o.pos.y,z:o.pos.z,h:dueloAlto(o.s)});
 }
+const DUS_=["pega","duelo","ronda","punto","final","toma"];
 function dueloSuceso(e){
+  const yo=e.q===red.id;
   if(e.t==="pega"){if(e.j===red.id)sfx("hit");}
+  else if(e.t==="ronda")dueloRonda(e);
+  else if(e.t==="toma"){if(e.j===red.id)dueloToma(ARENA.armas[e.i]);}
+  else if(e.t==="punto"){if(yo)toast("GANASTE LA RONDA","#83ffd7",true);}
+  else if(e.t==="final")toast(yo?"GANASTE EL DUELO":"GANÓ EL "+misNombre(e.q),yo?"#83ffd7":"#ff5060",true);
   else if(e.j===red.id)toast(e.q?"TE MATÓ EL "+misNombre(e.q):"MORISTE","#ff5060",true);
   else if(e.q===red.id)toast("MATASTE AL "+misNombre(e.j),"#83ffd7",true);
 }

@@ -72,7 +72,7 @@ function redPasoYa(j,c,dt){
   _rinp.ix=c[1];_rinp.iz=c[2];
   _rinp.jumpPressed=!!(b&RED_BOT.salto);_rinp.jumpHeld=!!(b&RED_BOT.saltoSost);
   _rinp.slidePressed=!!(b&RED_BOT.desliza);_rinp.slideHeld=!!(b&RED_BOT.deslizaSost);
-  _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.sigilo=!!(b&RED_BOT.sigilo);_rinp.camina=!!(b&RED_BOT.camina);_rinp.reset=!!(b&RED_BOT.reinicio)&&!s.inmovil;
+  _rinp.sprintHeld=!!(b&RED_BOT.sprint);_rinp.sigilo=!!(b&RED_BOT.sigilo);_rinp.camina=!!(b&RED_BOT.camina);_rinp.reset=!!(b&RED_BOT.reinicio)&&!s.inmovil&&!(j.sala?j.sala.mundo.duelo:enRed&&red.duelo);
   if(s.viT>0)s.viT=Math.max(0,s.viT-dt);
   if(b&RED_BOT.apunta)s.aimT=0.15;else if(s.aimT>0)s.aimT=Math.max(0,s.aimT-dt); // disparando o apuntando, el cuerpo mira hacia la cámara
   if(torreMover(s,dt,_rinp,j.vocacion||prog.voc))return;

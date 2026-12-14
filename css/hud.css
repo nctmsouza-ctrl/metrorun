@@ -45,3 +45,7 @@
 #bossbar:not([hidden]){position:absolute;left:50%;top:5%;transform:translateX(-50%);width:30em;padding:.5em 1em .7em;background:var(--placa);clip-path:var(--corte);color:var(--oxido);z-index:1;pointer-events:none}
 #bbn{display:block;margin-bottom:.3em;font:600 condensed 1.5em/1.1 var(--letrero);text-align:center}
 #bossbar .bar i{background:var(--oxido);transition:width .2s}
+/* duelo: rondas ganadas, las mías a la izquierda */
+#duelo{position:absolute;left:50%;top:1.6em;transform:translateX(-50%);display:flex;gap:1.6em;pointer-events:none}#duelo[hidden]{display:none}
+#duelo span{display:flex;gap:.3em}#duelo span:first-child{flex-direction:row-reverse}
+#duelo i{width:1.5em;height:.45em;background:var(--placa);box-shadow:0 0 0 1px #0006}#duelo span:first-child i.si{background:var(--ocre)}#duelo span:last-child i.si{background:var(--oxido)}

@@ -53,8 +53,9 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
+      arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
       // (revisar=false solo sigue armando lo pendiente, 5 ms por paso; si alguien ya está encima, se termina de inmediato)
       interiores: evaluar(`(js,revisar,ms=5)=>{
@@ -105,7 +106,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (salas.size >= M.CONFIG.red.maxPartidas) return 'Este servidor ya tiene el máximo de partidas.';
       sala = { codigo: nuevoCodigo(), jugadores: [], paso: 0, ids: 1, mundo: M.redMundoNuevo(m.duelo === true ? undefined : m.guardado) };
       if (m.jefe === 'ariete' || m.jefe === 'sudario') sala.mundo.prueba = m.jefe; // partida para probar a un jefe
-      else if (m.duelo === true) sala.mundo.duelo = true; // los jugadores se dañan entre ellos: js/core/red-duelo.js
+      else if (m.duelo === true) M.dueloMundo(sala.mundo); // los jugadores se dañan entre ellos: js/core/red-duelo.js
     } else {
       if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
       sala = codigo ? salas.get(codigo) : [...salas.values()][0];
@@ -122,12 +123,13 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
+    if (sala.mundo.duelo) M.dueloPone(j, lugar);
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a); // la dejó en el refugio
     sala.jugadores.push(j);
     if (sala.mundo.duelo) medir(ws);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
-    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: j.cam.yaw, hora: M.sudarioHora(sala.mundo) });
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: sala.mundo.duelo ? j.st.face : j.cam.yaw, hora: M.sudarioHora(sala.mundo) });
     lista(sala);
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;
@@ -175,6 +177,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (w.duelo) M.redPasoDuelo(w, sala.jugadores, sala.paso);
       if (enemigos && sala.paso % R.cadaEnemigos === 0) M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % R.cadaEnemigos === 0) M.redPasoCiclo(w, sala.jugadores, FIX * R.cadaEnemigos);
+      if (w.duelo && sala.paso % R.cadaEnemigos === 0) M.redPasoRonda(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % R.cadaEnemigos === 0) M.redPasoMisiones(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % Math.round(60 / M.CONFIG.red.envios) === 0) {
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
@@ -195,6 +198,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           const mi = M.misionesVer(w.mis, j); if (mi) e.mi = mi;
           if (sucesos.length) e.me = sucesos;
           if (caidos.length) e.c = caidos;
+          if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
           const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;
           enviar(j.ws, e);
         }

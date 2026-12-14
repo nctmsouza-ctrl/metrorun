@@ -52,6 +52,7 @@ escenas=createSceneManager({
     updZone(dt);
     CICLO.aplicar(luzInt);
     sudarioNiebla(dt);
+    dueloVista(dt);
     if(typeof skyDome!=="undefined")skyDome.update(dt);
     updArq(dt);
     updShadow(st.x,st.z);

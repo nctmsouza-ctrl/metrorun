@@ -65,6 +65,7 @@ function redComenzar(m,continuar=false){
     if(inputs[k]){inputs[k][0].value=P[k];inputs[k][1].textContent=P[k];inputs[k][0].disabled=true;}
   }
   for(const e of enemies.slice())removeEnemy(e);
+  if(red.duelo)dueloEntrar();
   PUE.sala=puertasNuevas();puertasNumerar();
   for(const r of PUE.act.values())r.k=puertaPasa(r)?1:0;
   st.hp=ZR.hp=hpMax();
@@ -136,6 +137,7 @@ function redEstado(m){
   redOtrosEstado(m);
   redEnemigosEstado(m);
   if(m.p)redPuertas(m.p);
+  if(m.du)dueloEstado(m.du);
   redCaidas(m.c||[]);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;

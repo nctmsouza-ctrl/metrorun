@@ -91,7 +91,7 @@ function redPasoEnemigos(w,js,dt){
     updateNoises(dt);
     updZonas(dt);
     updCamps(dt);
-    sudarioNoche(dt);
+    if(!w.duelo)sudarioNoche(dt);
     pensarEnemigos(dt);
   });
 }
