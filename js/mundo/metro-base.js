@@ -475,6 +475,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
   function update(dt){
     if(!built||zone==="surface")return;
     animT+=dt;
+    if(zone==="base"&&typeof RUBEN!=="undefined")RUBEN.mueve(dt);
     for(const f of anims.fires){
       const k=.86+.14*Math.sin(animT*11.3)+.07*Math.sin(animT*23.7);
       f.mesh.scale.set(.92+.08*Math.sin(animT*9),k,.92+.08*Math.cos(animT*8));

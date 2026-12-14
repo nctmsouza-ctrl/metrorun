@@ -35,6 +35,11 @@ const METRO_ESTACIONES = (function () {
     pieza("bitacora", rx + 0.62, fy + 0.7425, rz + 0.1, -0.2, 0.75);
     cable([rx - 0.7, fy + 1.36, rz - 0.345], [X + 15.2, techo - 0.1, Z - 1.3], -0.2, 0.014, 0x14181c);
     chair(rx - 0.1, rz + 0.75, fy);
+    // Rubén, el guía de la radio: de pie al lado de la mesa, de cara a donde aparecen los que llegan (ruben-vista.js; el servidor solo conoce su choque)
+    const ux = X + 17.16, uz = Z - 0.7;
+    if (typeof RUBEN !== "undefined") RUBEN.pone(group, ux, fy, uz, Math.atan2(ux - (X + 16.2), uz - (Z + 5)));
+    choca(ux, uz, 0.5, 1.6, 0.5);
+    capas.pon("sombra", ux, fy + 0.032, uz, 0.95, 0.85);
 
     /* ---- TALLER Y GENERADOR: la energía de la base ---- */
     pieza("tablero", X + 21.6, fy, Z - 13.5, 0, 1, [2.0, 2.8, 0.5]);

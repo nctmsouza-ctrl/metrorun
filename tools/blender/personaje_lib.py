@@ -46,6 +46,9 @@ def ss(a, b, x):
 
 
 # ---------------------------------------------------------------- formas
+SIN_SOMBRA = set()   # piezas que en reposo tocan otras y en la pose final no (brazos de un NPC posado): no oscurecen a las demás
+
+
 class F:
     """acumula formas simples en un bmesh"""
     def __init__(s, seg=16):
@@ -405,11 +408,13 @@ def terminar(salida, extras=None, piel=True, alcance=0.22, desgaste=0.14, mugre=
     """oclusión + desgaste + pesos, y escribe el .glb (piel=False: objeto rígido sin esqueleto, como un arma).
     Con TEXTURA > 0 además desenvuelve la malla y hornea color, relieve y material en tres imágenes dentro del .glb."""
     PARTES.sort(key=lambda p: p.mat == "cristal")   # los lentes van al final: el juego los dibuja aparte, como vidrio transparente (extras.cristal = primer índice)
-    tree = arbol(); DIRS = _dirs(); i_cristal = None
+    tree0 = arbol(); DIRS = _dirs(); i_cristal = None
+    tree1 = arbol([q for q in PARTES if q.nombre not in SIN_SOMBRA]) if SIN_SOMBRA else tree0
     POS, NOR, COL, JNT, WGT, IDX, UV = [], [], [], [], [], [], []
     uvs = _desenvuelve(PARTES) if TEXTURA else None
     cos_lim = math.cos(math.radians(42))
     for p in PARTES:
+        tree = tree0 if p.nombre in SIN_SOMBRA else tree1
         bm = p.bm; bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bm.normal_update()
         ncol = []; npes = []; p.ao = []; p.cv = []
         for v in bm.verts:
@@ -587,13 +592,37 @@ def _desenvuelve(partes):
                 for q in caras: lab[q] = nlab
                 cambio = True
         if not cambio: break
+    if os.environ.get("CV_DIAG_UV"):
+        import collections
+        dueno = []
+        for pi, p in enumerate(partes): dueno += [pi] * len(p.bm.faces)
+        comp = [-1] * nf; tam = []
+        for i in range(nf):
+            if comp[i] >= 0: continue
+            c = len(tam); pila = [i]; comp[i] = c; k = 0
+            while pila:
+                q = pila.pop(); k += 1
+                for j, _l in vec[q]:
+                    if comp[j] < 0 and lab[j] == lab[q]: comp[j] = c; pila.append(j)
+            tam.append(k)
+        chic = collections.Counter(); tot = collections.Counter()
+        for c0 in range(len(tam)):
+            pass
+        vis = set()
+        for i in range(nf):
+            c = comp[i]
+            if c in vis: continue
+            vis.add(c); tot[partes[dueno[i]].nombre] += 1
+            if tam[c] <= 4: chic[partes[dueno[i]].nombre] += 1
+        print("DIAG_UV", sorted(tot.items(), key=lambda t: -t[1])[:25]); print("DIAG_CHICAS", sorted(chic.items(), key=lambda t: -t[1])[:25])
     for e in bm.edges: e.seam = len(e.link_faces) != 2 or lab[e.link_faces[0].index] != lab[e.link_faces[1].index]
     bm.to_mesh(me); bm.free()
     bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.unwrap(method="ANGLE_BASED", margin=0.001)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(rotate=True, margin=0.0025)
+    try: bpy.ops.uv.pack_islands(rotate=True, margin=0.0025, shape_method="CONCAVE")
+    except TypeError: bpy.ops.uv.pack_islands(rotate=True, margin=0.0025)
     bpy.ops.object.mode_set(mode="OBJECT")
     d = me.uv_layers.active.data; out = []; k = 0
     for p in partes:
@@ -612,8 +641,9 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
     from mathutils.interpolate import poly_3d_calc
     C = np.zeros((R, R, 3), np.float32); NM = np.zeros((R, R, 3), np.float32); OR = np.zeros((R, R, 3), np.float32); OK = np.zeros((R, R), bool)
     nz, nvec = noise.noise, noise.noise_vector
-    arb = arbol(partes); D12 = _dirs(12)   # oclusión fina: se mide en la malla fina de cada prenda (medida solo en los vértices de la malla liviana dejaba manchas con forma de triángulo)
+    arb0 = arbol(partes); arb1 = arbol([q for q in partes if q.nombre not in SIN_SOMBRA]) if SIN_SOMBRA else arb0; D12 = _dirs(12)   # oclusión fina: se mide en la malla fina de cada prenda (medida solo en los vértices de la malla liviana dejaba manchas con forma de triángulo)
     for p, puv in zip(partes, uvs):
+        arb = arb0 if p.nombre in SIN_SOMBRA else arb1
         bm = p.bm; alta = p.alta; rug0, met0 = MATS[p.mat]; mat = p.mat
         colf = p.color if callable(p.color) else None; base0 = None if colf else hexc(p.color)
         if alta:
