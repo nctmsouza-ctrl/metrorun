@@ -4,6 +4,65 @@
    de 1 m) y los árboles del modelo. Sin carteles ni nombres a la vista. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const MAIPU_REAL_ON=!!(PRUEBA&&PRUEBA.includes("real"));
+// uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso
+const MR_USO={comercial:["ofi","shop"],residencial:["res",null],salud:["hosp",null],financiero:["ofi","shop"],
+  "servicios publicos":["ofi",null],servicios:["ofi","shop"],entretenimiento:["shop",null],menor:["res","shop"]};
+const MR_GRANDE={116:"shop",117:"shop"}; // los dos centros comerciales: tiendas en todos los pisos
+// lado de la fachada: el que mira a la calzada más cercana
+function mrFachada(x0,x1,z0,z1){
+  let best="s",bd=1e9;
+  const lados={n:[(x0+x1)/2,z0-1],s:[(x0+x1)/2,z1+1],w:[x0-1,(z0+z1)/2],e:[x1+1,(z0+z1)/2]};
+  for(const f in lados){const [px,pz]=lados[f];
+    for(const [w,P] of MAIPU_REAL.calles)for(let i=0;i+3<P.length;i+=2){
+      const d=segDist(px,pz,P[i],P[i+1],P[i+2],P[i+3])-w/2;if(d<bd){bd=d;best=f;}
+    }}
+  return best;
+}
+/* ---- Locales de los dos centros comerciales y de los centros médicos, piso por piso ----
+   Investigados en el directorio del mall grande, reseñas públicas y fichas del mall chico (dic. 2026), con nombres genéricos.
+   Cada local: [tipo de pieza que amuebla el juego, tabla de botín de su caja (botin.js) o null si no lleva caja, rótulo]. */
+const MRL={
+  super:["merc","commercial","SUPERMERCADO"],bodega:["nave","industrial","BODEGA"],farmacia:["shop","medical","FARMACIA"],
+  flores:["shop","civilian","FLORERÍA"],cafe:["kit","commercial","CAFETERÍA"],pan:["kit","commercial","PANADERÍA"],
+  cajero:["ofi","civic","CAJEROS"],juguetes:["shop","civilian","JUGUETERÍA"],medico:["hosp","medical","CENTRO MÉDICO"],
+  pelu:["shop",null,"PELUQUERÍA"],estetica:["hosp","medical","ESTÉTICA"],bebe:["shop","civilian","TIENDA DE BEBÉ"],
+  ninos:["shop",null,"ROPA INFANTIL"],medias:["shop",null,"CALCETERÍA"],juegos:["shop","lab","JUEGOS Y TECNOLOGÍA"],
+  optica:["shop","medical","ÓPTICA"],cocina:["kit","commercial","COCINERÍA"],comedor:["lobby",null,"COMEDOR"],
+  depto:["shop","civilian","TIENDA POR DEPARTAMENTOS"],rapida:["kit","commercial","COMIDA RÁPIDA"],
+  homeo:["shop","medical","FARMACIA NATURAL"],carne:["merc","commercial","CARNICERÍA"],skate:["shop","civilian","DEPORTES"],
+  calzado:["shop",null,"ZAPATERÍA"],celus:["shop","lab","CELULARES"],bazar:["shop","civilian","BAZAR"],
+  caja:["ofi","civic","CAJA DE COMPENSACIÓN"],pagos:["ofi","civic","PAGOS"],dental:["hosp","medical","CLÍNICA DENTAL"],
+  cambio:["ofi","civic","CASA DE CAMBIO"],libros:["ofi","lab","LIBRERÍA TÉCNICA"],boutique:["shop",null,"BOUTIQUE"],
+  joyas:["shop","civic","JOYERÍA"],oficina:["ofi",null,"OFICINA"],box:["hosp",null,"BOX"],urgencia:["hosp","medical","URGENCIA"],
+  kine:["hosp","medical","KINESIOLOGÍA"],imagen:["hosp","lab","IMAGENOLOGÍA"]
+};
+const MR_PROGRAMA={
+  // mall grande de Pajaritos: 3 niveles (Matías). 1: súper y servicios · 2: salud y tiendas · 3: patio de comidas
+  116:[["super","super","bodega","super","farmacia","flores","cafe","pan","cajero","juguetes","super"],
+       ["medico","medico","medico","pelu","estetica","bebe","ninos","medias","juegos","optica","medico"],
+       ["cocina","comedor","cocina","comedor","cocina","comedor","cocina","comedor","cocina","comedor","cocina"]],
+  // mall chico de 5 de Abril: 2 pisos (Matías), locales de todo tipo
+  117:[["depto","depto","rapida","farmacia","homeo","carne","skate","calzado","celus","bazar","depto"],
+       ["caja","pagos","dental","cambio","libros","bebe","boutique","joyas","optica","oficina","pagos"]],
+  // centros médicos: 6 y 5 pisos (Matías)
+  118:[["urgencia","box","farmacia","box","imagen"],["box","medico","box","kine"],["box","medico","box"],["box","oficina","box"],["box","box","medico"],["oficina","box","box"]],
+  2:[["kine","box","farmacia","box"],["box","kine","box","imagen"],["box","medico","box"],["box","box","oficina"],["oficina","box","box"]]
+};
+// pone el programa en las piezas (después de planificar, antes de amueblar: el detalle se arma al acercarse) y una caja por local
+function mrProgramar(b,id,parte){
+  const prog=MR_PROGRAMA[id];if(!prog)return;
+  setFr(b.cx,b.cz,b.W,b.D,b.face,0.15);
+  b.lv.forEach((L,li)=>{
+    const lista=prog[Math.min(li,prog.length-1)];let n=parte*3;
+    for(const r of L.rooms){
+      if(r.t==="esc"||r.t==="hall")continue;
+      const [t,tabla,rot]=MRL[lista[n++%lista.length]];r.t=t;r.uso=rot;
+      if(!tabla||(r.u1-r.u0)*(r.v1-r.v0)<12)continue;
+      const p=WP((r.u0+r.u1)/2,0,(r.v0+r.v1)/2);
+      CONFIG.botin.cajas.push({id:"mr"+id+"-"+parte+"-"+li+"-"+n,rotulo:rot,x:+p[0].toFixed(2),y:+L.y.toFixed(2),z:+p[2].toFixed(2),tabla,da:{}});
+    }
+  });
+}
 const MR_ESTILO={comercial:["c0","c1","s2","g1"],residencial:["h0","h1","k0","k2"],salud:["k1"],financiero:["g2"],
   "servicios publicos":["s0","s1","s3"],servicios:["s4"],religioso:["p0"],transporte:["g0"],"espacio publico":["p1"],
   entretenimiento:["c0"],menor:["p1","s2","c1"]};
@@ -52,7 +111,15 @@ function maipuReal(){
     }
   }
   // edificios
-  for(const [id,cat,h,P] of M.edificios){
+  for(const [id,cat,h,pisos,P,rects] of M.edificios){
+    if(rects.length&&MR_USO[cat]){ // fachada e interior del juego, en los rectángulos que cubren la planta
+      // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
+      // Si los pisos de la ficha no caben (menos de 2,45 m cada uno), van menos pisos y el mismo alto
+      const nf=Math.max(1,Math.min(pisos,Math.floor((h-1)/2.45))),fh=Math.min(6,Math.max(2.45,(h-1)/nf)),[kind,g]=MR_GRANDE[id]?[MR_GRANDE[id],null]:MR_USO[cat];
+      rects.forEach(([x0,x1,z0,z1],n)=>mrProgramar(edificio((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,nf,mrFachada(x0,x1,z0,z1),
+        {fh,kind,g,seed:id*131+n*17+7,dmg:!MR_PROGRAMA[id]&&(id*7+n)%9===0}),id,n));
+      continue;
+    }
     const est=MR_ESTILO[cat]||MR_ESTILO.menor,fach="w|"+est[id%est.length];
     // sentido: área con signo en (x,z); se recorre en sentido horario para que las paredes miren hacia afuera
     let A=0;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2)A+=P[j]*P[i+1]-P[i]*P[j+1];

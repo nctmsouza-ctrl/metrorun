@@ -9,10 +9,48 @@ const D = path.join(__dirname, "datos-maipu"), OUT = path.join(__dirname, "..", 
 const OX = 25, OZ = 12, G = p => [Math.round((p[0] + OX) * 100) / 100, Math.round((OZ - p[1]) * 100) / 100];
 const datos = JSON.parse(fs.readFileSync(path.join(D, "edificios_maipu.json"), "utf8"));
 const IGNORAR = new Set([119]); // duplica la silueta del 118 (guía, regla 5)
+const PISOS_MATIAS = { 116: 3, 117: 2, 118: 6, 2: 5 }; // confirmados por Matías (2026-12-14); el alto no cambia
 
-// ---- edificios: [id, categoría, alto (m), [x,z,...]] con la planta pasada al juego (sentido horario visto desde arriba en x,z) ----
-const edificios = datos.edificios.filter(e => !IGNORAR.has(e.id)).map(e =>
-  [e.id, e.categoria, e.altura_m, e.planta.poligono_xy.map(G).flat()]);
+// ---- edificios: [id, categoría, alto (m), pisos, [x,z,...], rectángulos] con la planta pasada al juego ----
+// rectángulos [x0,x1,z0,z1] alineados a los ejes que cubren la planta: cada uno será un edificio con fachada e interior
+// (edificio() de muebles-publico.js). Si no cubren al menos el 85 % (planta girada o muy irregular), va vacío y el
+// edificio queda como volumen cerrado con su planta exacta.
+const enPoli = (x, z, P) => { let r = false; for (let i = 0, j = P.length - 2; i < P.length; j = i, i += 2) {
+  const xi = P[i], zi = P[i + 1], xj = P[j], zj = P[j + 1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) r = !r; } return r; };
+function rectangulos(P) {
+  const S = 0.5, xs = P.filter((_, i) => i % 2 === 0), zs = P.filter((_, i) => i % 2), x0 = Math.min(...xs), z0 = Math.min(...zs);
+  const nx = Math.ceil((Math.max(...xs) - x0) / S), nz = Math.ceil((Math.max(...zs) - z0) / S), c = new Uint8Array(nx * nz);
+  let total = 0;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) if (enPoli(x0 + (i + 0.5) * S, z0 + (j + 0.5) * S, P)) { c[j * nx + i] = 1; total++; }
+  const out = []; let cubierto = 0;
+  for (let vuelta = 0; vuelta < 6; vuelta++) {
+    // el rectángulo lleno más grande (método del histograma)
+    const h = new Int32Array(nx); let best = null;
+    for (let j = 0; j < nz; j++) {
+      for (let i = 0; i < nx; i++) h[i] = c[j * nx + i] ? h[i] + 1 : 0;
+      const st = [];
+      for (let i = 0; i <= nx; i++) {
+        const hi = i < nx ? h[i] : 0; let ini = i;
+        while (st.length && st[st.length - 1][1] >= hi) { const [k, hk] = st.pop(); const a = hk * (i - k);
+          if (hk && (!best || a > best.a)) best = { a, i0: k, i1: i, j0: j - hk + 1, j1: j + 1 }; ini = k; }
+        st.push([ini, hi]);
+      }
+    }
+    if (!best) break;
+    const w = (best.i1 - best.i0) * S, d = (best.j1 - best.j0) * S;
+    if (w < 5 || d < 5 || best.a < Math.max(160, total * 0.08)) break; // 40 m² y lados de 5 m como mínimo
+    for (let j = best.j0; j < best.j1; j++) for (let i = best.i0; i < best.i1; i++) c[j * nx + i] = 0;
+    cubierto += best.a;
+    out.push([x0 + best.i0 * S, x0 + best.i1 * S, z0 + best.j0 * S, z0 + best.j1 * S].map(v => Math.round(v * 100) / 100));
+    if (cubierto >= total * 0.97) break;
+  }
+  return cubierto >= total * 0.85 ? out : [];
+}
+const edificios = datos.edificios.filter(e => !IGNORAR.has(e.id)).map(e => {
+  const P = e.planta.poligono_xy.map(G).flat();
+  const pisos = PISOS_MATIAS[e.id] || e.pisos_estimados || 0;
+  return [e.id, e.categoria, e.altura_m, pisos, P, pisos ? rectangulos(P) : []];
+});
 
 // ---- calles: ancho total de calzada por clase de vía (m) ----
 const ANCHO = { P: n => (n || 2) * 3.3, S: n => (n || 2) * 3.2, T: () => 7, U: n => (n || 2) * 3.1, R: () => 7, L: () => 5,
@@ -64,7 +102,7 @@ fs.writeFileSync(OUT, `/* Metrorunners · js/mundo/maipu-real-datos.js — GENER
    x al este, z al sur, origen en el cruce Pajaritos × 5 de Abril. Script clásico. */
 "use strict";
 const MAIPU_REAL={
-  // [id, categoría, alto en m, [x,z, x,z, ...]]
+  // [id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]
   edificios:${j(edificios)},
   // [ancho de calzada, [x,z, ...]]
   calles:${j(calles)},
@@ -78,5 +116,5 @@ const MAIPU_REAL={
   arboles:${j(arboles, 16)}
 };
 `);
-console.log("edificios", edificios.length, "calles", calles.length, "veredas", veredas.length, "plazas", plazas.length, "árboles", arboles.length,
+console.log("edificios", edificios.length, "con fachada", edificios.filter(e => e[5].length).length, "calles", calles.length, "veredas", veredas.length, "plazas", plazas.length, "árboles", arboles.length,
   (fs.statSync(OUT).size / 1024).toFixed(0) + " KB");
