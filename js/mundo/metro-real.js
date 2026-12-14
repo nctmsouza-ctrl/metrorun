@@ -14,8 +14,8 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   const origin={x:44,z:-46,floor:MEZ};                     // escotilla de la plaza, junto al pabellón B
   // ---- planta (x este, z sur), en metros del juego ----
   const MZ={x0:34.6,x1:62,z0:-88,z1:-40,h:5.85};           // mezanina
-  const CJ={x0:34.6,x1:46,z0:-72,z1:-48};                   // caja de escaleras (bajo los pabellones)
-  const HO={x0:35,x1:46,z0:-72,z1:-50};                     // atrio abierto sobre la caja
+  const CJ={x0:34.6,x1:46,z0:-72,z1:-45};                   // caja de escaleras (bajo los pabellones)
+  const HO={x0:34.6,x1:46,z0:-72,z1:-50};                     // atrio abierto sobre la caja
   const HA={x0:-6.1,x1:34.6,z0:-72,z1:-48,techo:-12};       // gran caja de andenes
   const FO={x0:6.6,x1:14};                                  // foso de vías (ejes 8,5 y 12,1)
   const AW={x0:1.8,x1:FO.x0},AE={x0:FO.x1,x1:19.3};         // andenes poniente y oriente
@@ -29,7 +29,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   let built=false,zone="surface",animT=0;
   const M=new Map(),Y=new THREE.Vector3(0,1,0),parpadeo=[];
   // ---- texturas pintadas a escala (cada una cubre PASO metros) ----
-  const PASO={peldano:.3,granito:2,lamas:2,moteado:1.5,panel:2.4,hormigon:3,metal:1.5,acero:1.5,riel:2,goma:1};
+  const PASO={peldano:.3,granito:2,lamas:2,moteado:1.5,panel:2.4,hormigon:3,metal:1.5,acero:1.5,riel:2,goma:1,huella:.3};
   const rnd=(a,b)=>a+Math.random()*(b-a);
   function lienzo(w,h,pinta){
     const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");if(g)pinta(g,w,h);
@@ -79,6 +79,9 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     });
     else if(kind==="peldano")t=lienzo(64,64,(g,s)=>{ // peldaño de escalera mecánica: estrías finas
       g.fillStyle="#3c4146";g.fillRect(0,0,s,s);g.fillStyle="#7d858b";for(let x=0;x< s;x+=4)g.fillRect(x,0,2,s);
+    });
+    else if(kind==="huella")t=lienzo(64,64,(g,s)=>{ // huella de escalera fija: goma gris con nervios
+      g.fillStyle="#85827c";g.fillRect(0,0,s,s);g.fillStyle="#65625d";for(let x=0;x< s;x+=8)g.fillRect(x,0,3,s);
     });
     else t=lienzo(4,4,(g)=>{g.fillStyle="#fff";g.fillRect(0,0,4,4);});
     M.set("t:"+kind,t);return t;
@@ -182,48 +185,106 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   // marco de mosaico moteado siguiendo un contorno (lista de puntos), pegado a un muro en z
   function marco(z,pts,ancho,mira){
     for(let i=0;i< pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],L=Math.hypot(x1-x0,y1-y0);if(L<.05)continue;
-      const g=new THREE.BoxGeometry(L+.02,ancho,.14);g.rotateZ(Math.atan2(y1-y0,x1-x0));g.translate((x0+x1)/2,(y0+y1)/2,z+mira*.07);
+      const g=new THREE.BoxGeometry(L+ancho*.22,ancho,.14);g.rotateZ(Math.atan2(y1-y0,x1-x0));g.translate((x0+x1)/2,(y0+y1)/2,z+mira*.07);
       const uv=g.attributes.uv;for(let k=0;k< uv.count;k++)uv.setXY(k,uv.getX(k)*L/1.5,uv.getY(k)*ancho/1.5);add(g,"moteado",0xffffff,{rough:.45});}
   }
 
-  // ---- escalera: corre a lo largo de eje ("z" o "x"), de s=sa (altura ya) a s=sb (altura yb); ocupa c0..c1 en el otro eje.
-  //      carriles: [{c0,c1,tipo:"mec"|"fija"}]. Las mecánicas llevan peldaño estriado, zócalo inox, vidrio, pasamanos negro con vuelta.
-  function escalera(eje,c0,c1,sa,ya,sb,yb,carriles){
-    const n=Math.max(2,Math.round(Math.abs(yb-ya)/.19)),ds=(sb-sa)/n,dy=(yb-ya)/n,piso=Math.min(ya,yb),EX=eje==="x";
-    const B=(cA,cB,s0,s1,y0,h,kind,col,o)=>EX?box((s0+s1)/2,y0,(cA+cB)/2,Math.abs(s1-s0),h,cB-cA,kind,col,o):box((cA+cB)/2,y0,(s0+s1)/2,cB-cA,h,Math.abs(s1-s0),kind,col,o);
+  // ---- escalera: corre a lo largo de eje ("z" o "x") entre (sa,ya) y (sb,yb). Un carril por tipo, como en el corte AA':
+  //      {c0,c1,tipo:"mec"} una mecánica contra el muro · {c0,c1,tipo:"fija",desc:largo del descanso} ancha, narices amarillas.
+  //      o.cierra: llena hasta el piso de abajo · o.relleno: franjas contra el muro · o.parapetos: costados abiertos
+  function escalera(eje,sa,ya,sb,yb,carriles,o={}){
+    if(ya< yb)[sa,ya,sb,yb]=[sb,yb,sa,ya];                                    // siempre se arma de arriba hacia abajo
+    const EX=eje==="x",u=Math.sign(sb-sa),run=Math.abs(sb-sa),piso=yb,bajo=o.cierra?{piso}:{};
+    const B=(cA,cB,s0,s1,y0,h,kind,col,q)=>EX?box((s0+s1)/2,y0,(cA+cB)/2,Math.abs(s1-s0),h,cB-cA,kind,col,q):box((cA+cB)/2,y0,(s0+s1)/2,cB-cA,h,Math.abs(s1-s0),kind,col,q);
     const C=(cA,cB,s0,s1,y0,y1)=>EX?choque(Math.min(s0,s1),y0,cA,Math.max(s0,s1),y1,cB):choque(cA,y0,Math.min(s0,s1),cB,y1,Math.max(s0,s1));
-    for(let i=0;i< n;i++){
-      const top=ya+dy*(i+1),sA=sa+ds*i,sB=sa+ds*(i+1);
-      C(c0,c1,sA,sB,top-piso<2.2?piso:top-.3,top);
-      for(const c of carriles){const mec=c.tipo==="mec";
-        B(c.c0,c.c1,sA,sB,top-.19,.19,mec?"peldano":"granito",mec?0xffffff:0xd2ccc0,{rough:mec?.5:.6,metal:mec?.5:0});
-        if(mec){const k=ya< yb?sA:sB;B(c.c0+.04,c.c0+.1,k-.015,k+.015,top-.19,.19,"liso",0xd8b21c,{});B(c.c1-.1,c.c1-.04,k-.015,k+.015,top-.19,.19,"liso",0xd8b21c,{});}
-        else{const k=ya< yb?sA+Math.sign(ds)*.05:sB-Math.sign(ds)*.05;B(c.c0,c.c1,k-.04,k+.04,top-.004,.01,"goma",0xffffff,{});}}
-    }
-    // pieza inclinada genérica a lo largo de la escalera
-    const L=Math.hypot(sb-sa,yb-ya),ang=Math.atan2(yb-ya,sb-sa),sm=(sa+sb)/2,ym=(ya+yb)/2;
-    const inclinada=(c,w,h,dy0,kind,col,o={},extra=0)=>{let g;
-      if(EX){g=new THREE.BoxGeometry(L+extra,h,w);g.rotateZ(ang);g.translate(sm,ym+dy0,c);}
-      else{g=new THREE.BoxGeometry(w,h,L+extra);g.rotateX(-ang);g.translate(c,ym+dy0,sm);}return add(g,kind,col,o);};
-    inclinada((c0+c1)/2,c1-c0,.4,-.5,"hormigon",0x9a9a96);
-    const P=(c,s,y)=>EX?[s,y,c]:[c,y,s],u=Math.sign(sb-sa);
+    const P=(c,s,y)=>EX?[s,y,c]:[c,y,s],recta=[[sa,ya],[sb,yb]];
+    // choque angosto que sigue una ruta: que no se atraviesen barandas ni parapetos
+    const valla=(c,esp,ruta,alto)=>{for(let i=0;i< ruta.length-1;i++){const [s0,y0]=ruta[i],[s1,y1]=ruta[i+1],n=Math.max(1,Math.ceil(Math.abs(y1-y0)/.5));
+      for(let k=0;k< n;k++){const yA=y0+(y1-y0)*k/n,yB=y0+(y1-y0)*(k+1)/n;C(c-esp/2,c+esp/2,s0+(s1-s0)*k/n,s0+(s1-s0)*(k+1)/n,Math.min(yA,yB)-.2,Math.max(yA,yB)+alto);}}};
+    // pasamanos doble de acero con pies, horizontal en las puntas
+    const pasamanos=(c,ruta,pies)=>{const R=[[ruta[0][0]-u*.3,ya],...ruta,[sb+u*.3,yb]];
+      for(const h of[.95,.68])for(let i=0;i< R.length-1;i++)bar(P(c,R[i][0],R[i][1]+h),P(c,R[i+1][0],R[i+1][1]+h),.024,"acero",0xc8ced2,{metal:.7,rough:.3});
+      for(const q of[R[0],R[R.length-1]])bar(P(c,q[0],q[1]+(pies?0:.68)),P(c,q[0],q[1]+.95),.024,"acero",0xc8ced2,{metal:.7,rough:.3});
+      if(pies)for(let i=0;i< ruta.length-1;i++){const [s0,y0]=ruta[i],[s1,y1]=ruta[i+1],n=Math.max(1,Math.round(Math.abs(s1-s0)/1.4));
+        for(let k=0;k< n;k++){const s=s0+(s1-s0)*(k+.5)/n,y=y0+(y1-y0)*(k+.5)/n;bar(P(c,s,y-.18),P(c,s,y+.95),.022,"acero",0x9aa1a6,{metal:.7,rough:.35});}}};
     for(const c of carriles){
-      if(c.tipo!=="mec"){bar(P((c.c0+c.c1)/2,sa,ya+.95),P((c.c0+c.c1)/2,sb,yb+.95),.025,"acero",0xc8ced2,{metal:.7});
-        for(const t of[0,.5,1])bar(P((c.c0+c.c1)/2,sa+(sb-sa)*t,ya+(yb-ya)*t),P((c.c0+c.c1)/2,sa+(sb-sa)*t,ya+(yb-ya)*t+.95),.02,"acero",0xc8ced2,{metal:.7});continue;}
-      // descansos planos arriba y abajo (placas de peine) — 1 m a cada extremo
-      for(const [s,y] of[[sa,ya],[sb,yb]]){const d=s===sa?-u:u;B(c.c0,c.c1,Math.min(s,s+d),Math.max(s,s+d),y-.02,.03,"acero",0x9aa1a6,{metal:.75,rough:.3});}
-      for(const lado of[-1,1]){const cb=lado<0?c.c0-.08:c.c1+.08;
-        inclinada(cb,.16,.55,-.02,"acero",0xc3c9cd,{metal:.75,rough:.25},2);            // zócalo inox
-        inclinada(cb,.03,.82,.68,"liso",0xa9cfd4,{op:.3,rough:.05,metal:.2,order:3},1.2); // vidrio
-        // pasamanos negro con vuelta en los extremos
-        const a=P(cb,sa-u*.9,ya+1.0),b=P(cb,sb+u*.9,yb+1.0);bar(a,b,.045,"liso",0x141618,{rough:.6});
-        for(const [s,y] of[[sa-u*.9,ya],[sb+u*.9,yb]]){const g=new THREE.TorusGeometry(.42,.045,6,10,Math.PI);
-          if(EX){g.rotateY(0);g.rotateZ(s===sa-u*.9?(u>0?Math.PI/2:-Math.PI/2):(u>0?-Math.PI/2:Math.PI/2));}else{g.rotateY(Math.PI/2);g.rotateX(s===sa-u*.9?(u>0?-Math.PI/2:Math.PI/2):(u>0?Math.PI/2:-Math.PI/2));}
-          const p=P(cb,s,y+.58);g.translate(p[0],p[1],p[2]);add(g,"liso",0x141618,{rough:.6});}
-        // pedestal de la boca (caja inox baja)
-        for(const [s,y] of[[sa-u*.9,ya],[sb+u*.9,yb]])B(cb-.09,cb+.09,s-.5,s+.5,y,.16,"acero",0xc3c9cd,{metal:.75});
+      const mec=c.tipo==="mec",cm=(c.c0+c.c1)/2,an=c.c1-c.c0,d=c.desc||0,ym=(ya+yb)/2;
+      const ruta=d?[[sa,ya],[sa+u*(run-d)/2,ym],[sa+u*(run+d)/2,ym],[sb,yb]]:recta;
+      if(!mec)B(c.c0,c.c1,sa,sa-u*.06,ya+.001,.008,"liso",0xd8b21c,{});           // nariz del piso de arriba
+      for(let i=0;i< ruta.length-1;i++){
+        const [s0,y0]=ruta[i],[s1,y1]=ruta[i+1],n=y0===y1?1:Math.round((y0-y1)/.182),ds=(s1-s0)/n,dy=(y0-y1)/n;
+        for(let k=0;k< n;k++){const top=y0-dy*(k+1),a=s0+ds*k,b=a+ds;
+          if(k< n-1||i< ruta.length-2||y0===y1)B(c.c0,c.c1,a,b,top-.17,.17,mec?"peldano":"huella",0xffffff,{rough:mec?.5:.8,metal:mec?.5:0});
+          C(mec?c.c0-.15:c.c0,mec?c.c1+.15:c.c1,a,b,o.cierra?piso:top-.36,top);
+          if(k< n-1||i< ruta.length-2)B(c.c0,c.c1,b-u*(mec?.03:.06),b+u*.004,top-.03,.034,"liso",0xd8b21c,{});} // nariz amarilla
+      }
+      perfil(EX,cm,ruta,-.36,-.2,mec?an+.26:an,"hormigon",0x9a9a96,bajo);
+      if(!mec){
+        if(an>3){pasamanos(cm,ruta,true);valla(cm,.06,ruta,.95);}
+        for(const b of c.muros||[])pasamanos(b,ruta,false);
+        continue;}
+      for(const [s,y,e] of[[sa,ya,-u],[sb,yb,u]])B(c.c0,c.c1,s,s+e,y+.001,.012,"acero",0x9aa1a6,{metal:.75,rough:.3}); // placas de peine
+      const F=1,largo=[[sa-u*F,ya],[sa,ya],[sb,yb],[sb+u*F,yb]];
+      for(const lado of[-1,1]){const cb=lado<0?c.c0-.07:c.c1+.07;
+        perfil(EX,cb,[[sa-u*F,ya],[sa,ya]],0,.2,.12,"acero",0xc3c9cd,{metal:.75,rough:.25});
+        perfil(EX,cb,recta,-.36,.2,.12,"acero",0xc3c9cd,{metal:.75,rough:.25,...bajo});                 // zócalo inox
+        perfil(EX,cb,[[sb,yb],[sb+u*F,yb]],0,.2,.12,"acero",0xc3c9cd,{metal:.75,rough:.25});
+        perfil(EX,cb,largo,.2,.94,.025,"liso",0xa9cfd4,{op:.3,rough:.05,metal:.2,order:3});              // vidrio
+        const pts=[],R=.38,arco=(s0,y0,e,sube)=>{for(let k=0;k<=8;k++){const t=(sube?k:8-k)/8*Math.PI;pts.push([s0+e*Math.sin(t)*R*.6,y0+.6-Math.cos(t)*R]);}};
+        arco(sa-u*F,ya,-u,true);pts.push([sa-u*.12,ya+.98],[sa+u*.12,ya+.98-.12*(ya-yb)/run],[sb-u*.12,yb+.98+.12*(ya-yb)/run],[sb+u*.12,yb+.98]);arco(sb+u*F,yb,u,false);
+        add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([s,y])=>new THREE.Vector3(...P(cb,s,y))),false,"centripetal"),90,.04,6,false),"liso",0x141618,{rough:.6}); // pasamanos negro
+        valla(cb,.12,largo,1);
       }
     }
+    for(const [a,b] of o.relleno||[]){perfil(EX,(a+b)/2,recta,-.36,.2,b-a,"acero",0xaab0b4,{metal:.6,rough:.4,...bajo});valla((a+b)/2,b-a,recta,1);}
+    for(const p of o.parapetos||[]){const ruta=p.ruta||recta;perfil(EX,p.c,ruta,-.36,.85,.15,"hormigon",0xc4c6c4,{rough:.8,...bajo});
+      for(let i=0;i< ruta.length-1;i++)bar(P(p.c,ruta[i][0],ruta[i][1]+.95),P(p.c,ruta[i+1][0],ruta[i+1][1]+.95),.03,"acero",0xc8ced2,{metal:.7,rough:.3});
+      valla(p.c,.15,ruta,1);}
+  }
+  // franja vertical que sigue una ruta (s,y) entre y+lo y y+hi, con espesor esp, centrada en c (eje transversal)
+  function perfil(EX,c,ruta,lo,hi,esp,kind,col,o){
+    const pos=[],idx=[],n=ruta.length,h=esp/2,paso=PASO[kind]||2,uv=[];
+    for(const side of[-h,h])for(const [s,y] of ruta)for(const dy of[lo,hi]){const Y=o.piso==null?y+dy:dy===lo?o.piso:Math.max(o.piso,y+dy);pos.push(EX?[s,Y,c+side]:[c+side,Y,s]);uv.push([s/paso,Y/paso]);}
+    const V=(si,i,t)=>si*n*2+i*2+t;
+    for(let i=0;i< n-1;i++){
+      idx.push(V(0,i,0),V(0,i+1,0),V(0,i+1,1),V(0,i,0),V(0,i+1,1),V(0,i,1));   // cara 1
+      idx.push(V(1,i,0),V(1,i+1,1),V(1,i+1,0),V(1,i,0),V(1,i,1),V(1,i+1,1));   // cara 2
+      idx.push(V(0,i,1),V(0,i+1,1),V(1,i+1,1),V(0,i,1),V(1,i+1,1),V(1,i,1));   // canto superior
+      idx.push(V(0,i,0),V(1,i+1,0),V(0,i+1,0),V(0,i,0),V(1,i,0),V(1,i+1,0));   // canto inferior
+    }
+    for(const i of[0,n-1])idx.push(V(0,i,0),V(1,i,0),V(1,i,1),V(0,i,0),V(1,i,1),V(0,i,1)); // tapas
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos.flat(),3));
+    g.setAttribute("uv",new THREE.Float32BufferAttribute(uv.flat(),2));g.setIndex(idx);g.computeVertexNormals();
+    return add(g,kind,col,{...o,side:true});
+  }
+  // trozo de cascote girado sobre su propio centro (y = centro)
+  function piedra(x,y,z,w,h,d,col){const g=new THREE.BoxGeometry(w,h,d);
+    g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rnd(-.7,.7),rnd(0,3),rnd(-.7,.7))));g.translate(x,y,z);
+    const uv=g.attributes.uv;for(let k=0;k< uv.count;k++)uv.setXY(k,uv.getX(k)*w/3,uv.getY(k)*h/3);return add(g,"hormigon",col,{rough:.95});}
+  // ---- derrumbe: donde no hay datos del interior real, techo caído (losa inclinada, cascote, fierros, polvo) ----
+  function derrumbe(x0,x1,z0,z1,y,alto,lado,muros=[]){ // muros: x de parapetos que el cascote no debe cruzar · // lado: dirección hacia donde cae la pila ("x+","x-","z+","z-")
+    const w=x1-x0,d=z1-z0,EXd=lado[0]==="x",sg=lado[1]==="+"?1:-1,f1=rnd(0,6),f2=rnd(0,6);
+    // talud: alto contra el muro, muere en el piso por el frente y por los costados; todo el cascote se apoya en él
+    const talud=(x,z)=>{const t=EXd?(sg>0?x-x0:x1-x)/w:(sg>0?z-z0:z1-z)/d,c=EXd?(z-z0)/d:(x-x0)/w;
+      const borde=Math.min(1,Math.min(c,1-c)*4.5),n=.12*Math.sin(x*2.1+f1)*Math.sin(z*1.7+f2);
+      return Math.max(0,Math.min(1,(1-t)*1.08+n*(1-t)))**1.15*alto*Math.sqrt(borde);};
+    const nx=Math.ceil(w/.45),nz=Math.ceil(d/.45),pos=[],uv=[],idx=[],V=[];
+    for(let b=0;b<=nz;b++)for(let a=0;a<=nx;a++){const x=x0+w*a/nx,z=z0+d*b/nz,h=talud(x,z);V.push([x,y+(h>.05?h+rnd(-.12,.12):-.03),z]);}
+    for(let b=0;b< nz;b++)for(let a=0;a< nx;a++){const q=b*(nx+1)+a;for(const k of[q,q+nx+1,q+1,q+1,q+nx+1,q+nx+2]){idx.push(pos.length/3);pos.push(...V[k]);uv.push(V[k][0]/3,V[k][2]/3);}} // caras planas
+    const g0=new THREE.BufferGeometry();g0.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g0.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    g0.setIndex(idx);g0.computeVertexNormals();add(g0,"hormigon",0x6a6661,{rough:.97});
+    for(let k=0;k< Math.round(w*d*2.6);k++){const x=rnd(x0+.3,x1-.3),z=rnd(z0+.3,z1-.3),h=talud(x,z);if(h>alto-.7||muros.some(m=>Math.abs(x-m)<.95))continue;
+      const q=h< .5?rnd(.15,.45):rnd(.3,1);piedra(x,y+h+q*.08,z,q*rnd(.9,1.6),q*rnd(.5,.9),q*rnd(.8,1.3),[0x8a8680,0x9a968f,0x716d68][k%3]);}
+    // losas del techo tumbadas sobre el talud, con la misma pendiente
+    const ang=Math.atan2(alto,EXd?w:d);
+    for(const [t,c] of(EXd?d:w)>5?[[.42,.3],[.55,.68]]:[[.45,.5]]){const x=EXd?(sg>0?x0+t*w:x1-t*w):x0+c*w,z=EXd?z0+c*d:(sg>0?z0+t*d:z1-t*d),m=2.3,g=new THREE.BoxGeometry(m,.24,m*.8);
+      g.rotateY(rnd(-.4,.4));if(EXd)g.rotateZ(-sg*ang);else g.rotateX(sg*ang);g.translate(x,y+talud(x,z)+.1,z);add(g,"hormigon",0xa09c95,{rough:.9});
+      for(let k=0;k<4;k++){const e=rnd(-.8,.8),a=EXd?[x+sg*.9,y+talud(x+sg*.9,z)+.15,z+e]:[x+e,y+talud(x,z+sg*.9)+.15,z+sg*.9];bar(a,[a[0]+rnd(-.2,.2)+(EXd?sg*.5:0),a[1]+rnd(.05,.4),a[2]+rnd(-.2,.2)+(EXd?0:sg*.5)],.012,"liso",0x5a3a26,{rough:.8});}}
+    // choque escalonado que sigue la pendiente (no se trepa: cada escalón > paso)
+    for(let i=0;i<4;i++){const t0=i/4,t1=(i+1)/4,h=alto*(1-t0);
+      if(EXd){const a=sg>0?x0+t0*w:x1-t1*w,b=sg>0?x0+t1*w:x1-t0*w;choque(a,y,z0,b,y+Math.max(h,1.2),z1);}
+      else{const a=sg>0?z0+t0*d:z1-t1*d,b=sg>0?z0+t1*d:z1-t0*d;choque(x0,y,a,x1,y+Math.max(h,1.2),b);}}
+    const l=luz((x0+x1)/2,y+alto+.5,(z0+z1)/2,0xffb070,.5,10);parpadeo.push({l,b:l.intensity,ph:x0});
   }
   // ---- baranda: tubos de acero con pasamanos; amarilla en los extremos del andén ----
   function baranda(x0,z0,x1,z1,y,col=0xb7bec2,solido=true){
@@ -247,7 +308,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function mezanina(){
     const F=MEZ,T=MEZ+MZ.h,{x0,x1,z0,z1}=MZ;
     const pisos=[[x0,z0,x1,HO.z0],[x0,HO.z1,x1,z1],[HO.x1,HO.z0,x1,HO.z1],[x0,HO.z0,HO.x0,HO.z1]];
-    for(const p of pisos){caja2(p[0],F-.35,p[1],p[2],F,p[3],"granito",0xffffff,{rough:.55});choque(p[0],F-.35,p[1],p[2],F,p[3]);}
+    for(const p of pisos){if(p[2]-p[0]< .01)continue;caja2(p[0],F-.35,p[1],p[2],F,p[3],"granito",0xffffff,{rough:.55});choque(p[0],F-.35,p[1],p[2],F,p[3]);}
     caja2(x0-.4,T,z0-.4,x1+.4,T+.5,z1+.4,"hormigon",0x7c8186);choque(x0,T,z0,x1,T+.5,z1);
     for(let z=z0+3;z< z1;z+=6)caja2(x0,T-.9,z-.3,x1,T,z+.3,"hormigon",0x8f9497);           // vigas muy marcadas
     caja2(48.7,T-.9,z0,49.3,T,z1,"hormigon",0x8f9497);
@@ -274,12 +335,9 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       caja2(x1-.3,F,zc-2.6,x1-.05,F+3.2,zc+2.6,"liso",0x2c3136,{metal:.4,rough:.5});
       for(let k=0;k<12;k++)box(x1-.32,F+.4+k*.22,zc,.04,.12,5,"acero",0x8d959a,{metal:.7,rough:.35});
       caja2(x1-.35,F+3.2,zc-2.7,x1-.05,F+3.6,zc+2.7,"liso",0x1d3f72,{rough:.4});}
-    // accesos reales sellados: escaleras a los pabellones A (norte) y B (sur) con escombro; salida a la explanada soldada
-    for(const [za,zb] of[[-87.6,-80],[-40.4,-46.5]]){const dir=Math.sign(zb-za);
-      for(let i=0;i<10;i++)caja2(36.2,F+i*.36,za+dir*i*.65-(dir>0?0:.65),41.8,F+(i+1)*.36,za+dir*i*.65+(dir>0?.65:0),"granito",0xbab3a6);
-      for(let k=0;k<9;k++){const r=box(37+Math.random()*4.6,F+2+Math.random()*1.6,za+dir*(2+Math.random()*4),rnd(.6,1.6),rnd(.4,1.1),rnd(.6,1.4),"hormigon",0x7d7a74);
-        r.rotation.set(rnd(-.5,.5),rnd(0,3),rnd(-.5,.5));}
-      choque(36,F,Math.min(za,zb),42,T,Math.max(za,zb));}
+    // accesos reales: las escaleras que bajan de los pabellones A (norte) y B (sur) llegan aquí; arriba están tapadas por el derrumbe
+    for(const [sa,sb] of[[-87,-79.9],[-40.6,-46.4]]){const h=Math.abs(sa-sb)*Math.tan(.54);
+      escalera("z",sa,F+h,sb,F,[{c0:36.2,c1:41.6,tipo:"fija"}],{cierra:true,parapetos:[{c:36.12},{c:41.68}]});}
     caja2(x1-.25,F,-65,x1-.05,F+4,-59,"acero",0x5b5249,{metal:.55,rough:.7});
     for(let k=0;k<5;k++)box(x1-.28,F+.4+k*.8,-62,.03,.04,6,"liso",0x2a2420);
     // atrio: baranda de vidrio alrededor del hueco (abierta solo donde arranca el tramo 1)
@@ -297,31 +355,33 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   // ======================= CAJA DE ESCALERAS: tres tramos (-6,85 → -10,33 → -13,82 → -17,3) =======================
   function caja(){
     const {x0,x1,z0,z1}=CJ,top=MEZ-.35,hm=material("hormigon",0xa3a7a9,{rough:.85}),pm=material("panel",0xffffff,{rough:.6});
-    const A=[35,40],B=[40.6,45.6],run=(MEZ-D1)/Math.tan(Math.PI/6);           // 30°, 6,03 m por tramo
+    const A=[34.6,40.05],B=[40.55,46],run=(MEZ-D1)/Math.tan(Math.PI/6);           // 30°, 6,03 m por tramo
     const zN=-50-run;                                                         // -56,03
     // piso -17,3 al norte del tramo 3 y fondo bajo los tramos
     caja2(x0,DES-.35,z0,x1,DES,z1,"granito",0xffffff,{rough:.55});choque(x0,DES-.35,z0,x1,DES,zN);choque(B[0],DES-.35,zN,x1,DES,z1);
     // descanso 1 (-10,33) al norte, ancho completo; descanso 2 (-13,82) al sur, ancho completo
-    caja2(HO.x0,D1-.35,zN-3.2,x1,D1,zN,"granito",0xffffff);choque(HO.x0,D1-.35,zN-3.2,x1,D1,zN);
+    caja2(HO.x0,D1-.35,zN-4.5,x1,D1,zN,"granito",0xffffff);choque(HO.x0,D1-.35,zN-4.5,x1,D1,zN);
     caja2(HO.x0,D2-.35,-50,x1,D2,z1,"granito",0xffffff);choque(HO.x0,D2-.35,-50,x1,D2,z1);
-    for(const [y,za,zb] of[[D1,zN-3.2,zN-3.2],[D2,z1,z1]])baranda(HO.x0,za,x1,zb,y,0xb7bec2,true);
-    const carril=(c)=>[{c0:c[0]+.1,c1:c[0]+1.3,tipo:"mec"},{c0:c[0]+1.5,c1:c[1]-1.5,tipo:"fija"},{c0:c[1]-1.3,c1:c[1]-.1,tipo:"mec"}];
-    escalera("z",A[0],A[1],-50,MEZ,zN,D1,carril(A));     // tramo 1: baja al norte
-    escalera("z",B[0],B[1],zN,D1,-50,D2,carril(B));      // tramo 2: vuelve al sur
-    escalera("z",A[0],A[1],-50,D2,zN,DES,carril(A));     // tramo 3: baja al norte, bajo el tramo 1
+    baranda(HO.x0,zN-4.5,x1,zN-4.5,D1,0xb7bec2,true);
+    // corte AA': fija de 3,9 m y una mecánica contra el muro exterior
+    const cA=[{c0:34.85,c1:35.95,tipo:"mec"},{c0:36.1,c1:A[1],tipo:"fija",muros:[A[1]-.07]}],cB=[{c0:B[0],c1:44.5,tipo:"fija",muros:[B[0]+.07]},{c0:44.65,c1:45.75,tipo:"mec"}];
+    const rA={relleno:[[34.6,34.72]]},rB={relleno:[[45.88,46]]};
+    escalera("z",-50,MEZ,zN,D1,cA,rA);                    // tramo 1: baja al norte
+    escalera("z",zN,D1,-50,D2,cB,rB);                     // tramo 2: vuelve al sur
+    escalera("z",-50,D2,zN,DES,cA,{...rA,cierra:true});    // tramo 3: baja al norte, bajo el tramo 1
     caja2(40.05,DES,zN,40.55,MEZ+1.1,-50,"hormigon",0xb4b7b9,{solido:true});    // tabique entre tramos
     // muros: hormigón visto en el pozo, panel claro a la altura de la mano en cada nivel
     muro(x1,z0,x1,z1,DES,top-DES,hm,3,3);muro(x0,z0,x1,z0,DES,top-DES,hm,3,3);muro(x1,z1,x0,z1,DES,top-DES,hm,3,3);
-    muro(x0,z1,x0,-56,DES,top-DES,hm,3,3);muro(x0,-66,x0,z0,DES,top-DES,hm,3,3);muro(x0,-56,x0,-66,DES+3.2,top-DES-3.2,hm,3,3);
+    const xw=x0+.02;muro(xw,z1,xw,-56,DES,top-DES,hm,3,3);muro(xw,-66,xw,z0,DES,top-DES,hm,3,3);muro(xw,-56,xw,-66,DES+3.2,top-DES-3.2,hm,3,3);muro(xw,HO.z1,xw,HO.z0,top,.36,hm,3,3);
     for(const y of[DES,D1,D2])muro(x1-.02,z0,x1-.02,z1,y,2.6,pm,2.4,2.4);
     choque(x1,DES,z0,x1+.5,top,z1);choque(x0,DES,z0-.5,x1,top,z0);choque(x0,DES,z1,x1,top,z1+.5);
     choque(x0-.5,DES,z0,x0,top,-66);choque(x0-.5,DES,-56,x0,top,z1);choque(x0-.5,DES+3.2,-66,x0,top,-56);
     // ascensor en la esquina norte-oriente (pozo vidriado de mezanina a -17,3)
-    caja2(42.6,DES,z0+.3,45.7,top,z0+3.2,"liso",0x9cc4cc,{op:.25,rough:.05,metal:.3,order:3});choque(42.6,DES,z0+.3,45.7,top,z0+3.2);
-    for(const [x,z] of[[42.6,z0+.3],[45.7,z0+.3],[42.6,z0+3.2],[45.7,z0+3.2]])box(x,DES,z,.12,top-DES,.12,"acero",0x9aa1a6,{metal:.7});
+    caja2(42.6,DES,z0+.3,45.7,MEZ+2.7,z0+3.2,"liso",0x9cc4cc,{op:.25,rough:.05,metal:.3,order:3});choque(42.6,DES,z0+.3,45.7,MEZ+2.7,z0+3.2);
+    for(const [x,z] of[[42.6,z0+.3],[45.7,z0+.3],[42.6,z0+3.2],[45.7,z0+3.2]])box(x,DES,z,.12,MEZ+2.72-DES,.12,"acero",0x9aa1a6,{metal:.7});
     for(const y of[DES,D1,D2,MEZ])box(44.15,y+2.6,z0+3.25,3.2,.12,.08,"acero",0x9aa1a6,{metal:.7});
     // ductos de ventilación (aquí va la purificadora)
-    box(45.4,DES,-69.5+6,.9,top-DES,.9,"acero",0x8b9398,{metal:.55,rough:.45,solido:true});
+    box(45.4,DES,-69.5+6,.9,MEZ+MZ.h-DES,.9,"acero",0x8b9398,{metal:.55,rough:.45,solido:true});
     luz(40,MEZ-2,-60,0xfff0d0,1.0,22);luz(40,D2+2.4,-49.5,0xfff0d0,.8,14);luz(40,DES+3,-64,0xffe8c4,.9,18);
   }
 
@@ -334,19 +394,21 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const [a,b,c,d] of[[x0,-59,AW.x0,EM.z0],[x0,EM.z1,AW.x0,z1],[x0,EM.z0,-1.9,EM.z1]]){caja2(a,VIA,b,c,BAJ,d,"hormigon",0x8f9396);choque(a,VIA,b,c,BAJ,d);}
     caja2(x0,BAJ-.02,-59,AW.x0,BAJ+.01,z1,"granito",0xffffff,{rough:.5});
     caja2(x0,VIA,z0,AW.x0,DES,-59,"hormigon",0x8f9396,{solido:true});caja2(x0,DES-.02,z0,AW.x0,DES+.01,-59,"granito",0xffffff,{rough:.5});
-    muro(AW.x0,z0,AW.x0,-59,AND,DES-AND,mm,4);muro(AW.x0,-59,AW.x0,EM.z0,AND,BAJ-AND,mm,4);muro(AW.x0,EM.z1,AW.x0,z1,AND,BAJ-AND,mm,4);
-    escalera("z",-5.6,-2.2,-59,DES,-59+(DES-BAJ)/Math.tan(.6),BAJ,[{c0:-5.5,c1:-2.3,tipo:"fija"}]); // del bloque a la banda
+    const xm=AW.x0+.02,xp=NO.x1-.02,xh=x1-.02;muro(xm,z0,xm,-59,AND,DES-AND,mm,4);muro(xm,-59,xm,EM.z0,AND,BAJ-AND,mm,4);muro(xm,EM.z1,xm,z1,AND,BAJ-AND,mm,4);
+    escalera("z",-59,DES,-59+(DES-BAJ)/Math.tan(.6),BAJ,[{c0:x0,c1:-2.35,tipo:"fija",muros:[x0+.07]}],{cierra:true,parapetos:[{c:-2.275}]}); // del bloque a la banda
+    baranda(-1.9,EM.z0,AW.x0,EM.z0,BAJ);baranda(-1.9,EM.z1,AW.x0,EM.z1,BAJ);
     baranda(AW.x0,-59,AW.x0,EM.z0,BAJ);baranda(AW.x0,EM.z1,AW.x0,z1,BAJ);baranda(-2.2,-59,AW.x0,-59,DES,0xb7bec2,true);baranda(AW.x0,z0,AW.x0,PA.z0,DES);baranda(AW.x0,PA.z1,AW.x0,-59,DES);
     // oriente: nivel -17,3 con salas debajo (frente de panel con puertas de servicio)
     caja2(NO.x1,VIA,z0,x1,DES,z1,"hormigon",0x8f9396,{solido:true});caja2(NO.x1,DES-.02,z0,x1,DES+.01,z1,"granito",0xffffff,{rough:.5});
-    muro(NO.x1,z1,NO.x1,EM.z1,AND,DES-AND,pm,2.4,2.4);muro(NO.x1,EM.z0,NO.x1,z0,AND,DES-AND,pm,2.4,2.4);
-    for(const z of[-70,-67.5,-58,-56])caja2(NO.x1-.04,AND,z-.5,NO.x1-.01,AND+2.2,z+.5,"liso",0x40464b,{metal:.4});
+    muro(xp,z1,xp,EM.z1,AND,DES-AND,pm,2.4,2.4);muro(xp,EM.z0,xp,z0,AND,DES-AND,pm,2.4,2.4);
+    for(const z of[-70,-67.5,-58,-56])caja2(NO.x1-.07,AND,z-.5,NO.x1-.01,AND+2.2,z+.5,"liso",0x40464b,{metal:.4});
     baranda(NO.x1,z0,NO.x1,PA.z0,DES);baranda(NO.x1,PA.z1,NO.x1,EM.z0,DES);baranda(NO.x1,EM.z1,NO.x1,z1,DES);
     // escaleras perpendiculares a la vía (como en el corte): oriente sube al este, poniente baja desde la banda
-    escalera("x",EM.z0,EM.z1,AE.x1,AND,NO.x1,DES,[{c0:EM.z0+.1,c1:EM.z0+1.3,tipo:"mec"},{c0:EM.z0+1.5,c1:EM.z1-1.5,tipo:"fija"},{c0:EM.z1-1.3,c1:EM.z1-.1,tipo:"mec"}]);
-    escalera("x",EM.z0,EM.z1,-1.9,BAJ,AW.x0+1.6,AND,[{c0:EM.z0+.1,c1:EM.z0+1.3,tipo:"mec"},{c0:EM.z0+1.5,c1:EM.z1-.2,tipo:"fija"}]);
+    const run=NO.x1-AE.x1,dm=1.3,ym=(AND+DES)/2,rO=[[NO.x1,DES],[NO.x1-(run-dm)/2,ym],[NO.x1-(run+dm)/2,ym],[AE.x1,AND]];
+    escalera("x",NO.x1,DES,AE.x1,AND,[{c0:-54.3,c1:-53.2,tipo:"mec"},{c0:-53.05,c1:-49.15,tipo:"fija",desc:dm}],{cierra:true,parapetos:[{c:-49.075,ruta:rO}]});
+    escalera("x",-1.9,BAJ,AW.x0,AND,[{c0:-54.25,c1:-53.15,tipo:"mec"},{c0:-53,c1:EM.z1,tipo:"fija",muros:[EM.z1-.07]}],{cierra:true,relleno:[[EM.z0,-54.38]]});
     // muros perimetrales de la caja (hormigón visto con panel abajo) y techo con vigas profundas
-    muro(x0,z1,x0,z0,BAJ,techo-BAJ,hm,3,3);muro(x1,z0,x1,-66,DES,techo-DES,hm,3,3);muro(x1,-56,x1,z1,DES,techo-DES,hm,3,3);muro(x1,-66,x1,-56,DES+3.2,techo-DES-3.2,hm,3,3);
+    muro(x0,z1,x0,z0,BAJ,techo-BAJ,hm,3,3);muro(xh,z0,xh,-66,DES,techo-DES,hm,3,3);muro(xh,-56,xh,z1,DES,techo-DES,hm,3,3);muro(xh,-66,xh,-56,DES+3.2,techo-DES-3.2,hm,3,3);
     choque(x0-.5,VIA,z0,x0,techo,z1);choque(x1,DES,z0,x1+.5,techo,-66);choque(x1,DES,-56,x1+.5,techo,z1);choque(x1,DES+3.2,-66,x1+.5,techo,-56);
     caja2(x0-.3,techo,z0-.3,x1+.3,techo+.6,z1+.3,"hormigon",0x8e9294);choque(x0,techo,z0,x1,techo+.6,z1);
     for(let x=x0+2;x< x1;x+=4.2)caja2(x-.35,techo-1.2,z0,x+.35,techo,z1,"hormigon",0xa0a3a4);
@@ -421,7 +483,8 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       muro(TU.x0,b,TU.x0,a,VIA,3.2,hm,3,3);muro(TU.x1,a,TU.x1,b,VIA,3.2,hm,3,3);
       boveda((TU.x0+TU.x1)/2,VIA+3.2,(TU.x1-TU.x0)/2,2.2,a,b,"hormigon",0x5d6164,16,0,Math.PI,{rough:.9,metal:0});
       choque(TU.x0-.4,VIA,a,TU.x0,VIA+5.4,b);choque(TU.x1,VIA,a,TU.x1+.4,VIA+5.4,b);
-      for(let k=0;k<14;k++){const r=box(rnd(TU.x0+.4,TU.x1-.4),VIA+rnd(0,2.6),fin+(fin< HA.z0?rnd(0,3):-rnd(0,3)),rnd(.8,2.2),rnd(.6,1.6),rnd(.8,2),"hormigon",0x6d6a64);r.rotation.set(rnd(-.6,.6),rnd(0,3),rnd(-.6,.6));}
+      const zf=fin< HA.z0?fin-.6:fin+.6;muro(TU.x0-.5,zf,TU.x1+.5,zf,VIA,5.6,hm,3,3);  // tapón del derrumbe (cierra el túnel)
+      for(let k=0;k<34;k++){const hy=rnd(0,1)**1.6*5;piedra(rnd(TU.x0+.3+hy*.15,TU.x1-.3-hy*.15),VIA+hy,fin+(fin< HA.z0?rnd(0,3-hy*.5):-rnd(0,3-hy*.5)),rnd(.8,2.2),rnd(.6,1.6),rnd(.8,2),0x6d6a64);}
       choque(TU.x0,VIA,fin< HA.z0?fin-.5:fin-1.5,TU.x1,VIA+5.4,fin< HA.z0?fin+1.5:fin+.5);
       const l=luz((TU.x0+TU.x1)/2,VIA+2.5,(a+b)/2,0xff9a4a,.7,16);parpadeo.push({l,b:l.intensity,ph:a});}
   }
@@ -434,6 +497,10 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function build(){
     if(built)return;built=true;
     mezanina();caja();hall();pasarela();tunel();tuneles();
+    // zonas sin datos del interior real: quedan derrumbadas
+    derrumbe(-6.1,-1.6,-72,-66.5,DES,5.2,"z+");          // rincón nor-poniente del bloque -17,3
+    derrumbe(MZ.x0,48,-88,-81,MEZ,5.4,"z+",[36.12,41.68]);             // extremo norte de la mezanina (bajo el pabellón A)
+    derrumbe(34.7,43.1,-43.4,-40,MEZ,5.4,"z-",[36.12,41.68]);choque(35.4,MEZ,-41.8,42.4,MEZ+MZ.h,-40);   // escalera del pabellón B
     if(typeof METRO_ACABADO!=="undefined")METRO_ACABADO.unir(THREE,group,new Set());
   }
   const ir=(k)=>()=>{respawnAt(...llegadas[k]);if(st)st.invuln=2;zone=k==="calle"?"surface":k;};
