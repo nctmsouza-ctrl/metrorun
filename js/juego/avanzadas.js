@@ -4,8 +4,8 @@
    Lo que se ve está en avanzadas-vista.js; los números, en CONFIG.avanzadas. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const AVZ_=CONFIG.avanzadas,AVZ_FASE={dormida:0,despierta:1,encendida:2};
-// pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js
-const avzPiso=y=>y<2?0:Math.max(1,Math.min(TW.NF,Math.round((y-0.5)/TW.FH)));
+// pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js
+const avzPiso=y=>MT.piso(y);
 function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de algo
   const E={};
   for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:floorY(l.piso),z:C.z+l.z,pista:l.pista};}
@@ -78,7 +78,7 @@ function avanzadaSuelta(a,j){
   const id=a.cargas.get(j.id);if(!id)return false;
   a.cargas.delete(j.id);
   const C=AVZ_[a.id],piso=avzPiso(j.st.y),adentro=Math.abs(j.st.x-C.x)<C.ancho/2&&Math.abs(j.st.z-C.z)<C.fondo/2;
-  if(adentro||!piso)a.sueltas[id]={piso,x:j.st.x,y:floorY(piso)-(piso?0:0.17),z:j.st.z}; // en otro techo no queda: vuelve a su escondite
+  if(adentro||!piso)a.sueltas[id]={piso,x:j.st.x,y:C.mall?j.st.y:floorY(piso)-(piso?0:0.17),z:j.st.z}; // en otro techo no queda: vuelve a su escondite
   return true;
 }
 function avzTermina(a,j,w,js,ev){
@@ -119,15 +119,25 @@ function avzOla(a){
   a.nOla++;a.ola=C.olaCada;
   return salen;
 }
+// siguiente punto del camino de un acceso hasta el tablero (null: ya llegó, o ese acceso no tiene camino). Parte por el más cercano
+function avzRuta(e,q){
+  const L=q.ruta;if(!L)return null;
+  if(e.avzR===undefined){let m=1e9;L.forEach((p,i)=>{const d=Math.hypot(p[0]-e.x,p[1]-e.z);if(d<m){m=d;e.avzR=i;}});}
+  while(e.avzR<L.length&&Math.hypot(L[e.avzR][0]-e.x,L[e.avzR][1]-e.z)<0.9)e.avzR++;
+  const p=L[e.avzR];if(!p)return null;
+  const dx=p[0]-e.x,dz=p[1]-e.z,d=Math.max(0.1,Math.hypot(dx,dz));
+  return [p[0]+dx/d*1.8,p[1]+dz/d*1.8]; // apunta un poco más allá: el zombi se detiene a un paso de lo que busca
+}
 // los de la oleada van a su acceso; si está abierto, siguen hasta el vestíbulo
 function avzGuiar(a){
   const C=AVZ_[a.id];
   for(const e of enemies){
     if(e.ola!==a.id||e.hp<=0)continue;
     e.prov=Math.max(e.prov,2);e.alert=Math.max(e.alert,2);
-    if(e.state==="chase")continue;
+    if(e.state==="chase"){e.avzR=undefined;continue;}
     const q=e.acceso.q,dentro=e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;
-    e.lastX=dentro?C.tablero.x:q.x;e.lastZ=dentro?C.tablero.z+2:q.z;
+    const p=dentro&&avzRuta(e,q); // por dentro del mall hay pasillos que seguir
+    e.lastX=p?p[0]:dentro?C.tablero.x:q.x;e.lastZ=p?p[1]:dentro?C.tablero.z+(C.mall?0.8:2):q.z;
   }
 }
 

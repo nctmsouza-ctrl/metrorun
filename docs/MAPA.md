@@ -127,9 +127,9 @@ _0: mancha difusa de humedad / hollín_
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
 `CAMPS:5` `addCamp:6` `dimc:28` `CONC:29` `MAPLOTS:30` `accOf:31` `slab:32` `stack:38` `curbLine:39` `lotSlab:47` `rbox:53` `gable:63` `TXT:79` `txtTex:80` `tsign:98` `bladeCross:107` `storeBay:129` `SANDK:188` `sandbags:190` `jersey:191` `wire:196` `rubble:203` `dirt:204` `FIRES:206` `fire:216` `beam:225` `blinker:237` `watchtower:243` `sandbagsRing:250` `tent:254` `HSTY:261` `house:263` `room:288` `woodSeg:301` `leafCard3D:322` `tree:339` `PAL:378` `shrub:438` `weedClump:454` `grass:464` `pathQuad:465` `segDist:467`
 
-## js/mundo/maipu-torre.js — 5 KB, 75 líneas
-_muro exterior: solo choca; lo dibuja torre-plano.js_
-`DOOR:5` `floorY:6` `goFloor:9` `irPiso:10` `TORRE_CIELO:15` `buildTorre:16` `wall:19`
+## js/mundo/maipu-torre.js — 6 KB, 75 líneas
+_pisos de la torre donde se juega la misión: alturas, piso de una altura y a dónde deja el ascensor [x, y, z, g_
+`DOOR:5` `floorY:10` `goFloor:13` `irPiso:14` `TORRE_CIELO:15` `buildTorre:16` `wall:19`
 
 ## js/mundo/torre-plano.js — 21 KB, 255 líneas
 _marco local: u = x - TW.x + 22 (oeste a este) · v = z - TW.z + 13 (norte a sur) · lados: f norte, b sur, l oes_
@@ -195,21 +195,29 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyVidriera:217` `pyCafe:227` `pumayFrentesSur:231` `pumayTorre:245` `pumayPajaritos:264` `pumayMesaTerraza:305` `PY_CL:308` `pumayTechos:309` `pumayClaraboya:355` `pumayClima:365` `pumayLejos:367` `pumayMampara:416` `pumayMultiMuros:422` `pumayCenefa:432` `pumayBaranda:434` `pumayTabiques:440` `PY_LETRA:449` `pumayFrente:451` `pumayMecanica:477` `pumayEscala:492` `pyLampara:499` `pyReja:504` `pyMacetero:510` `pumayCostado:512` `pumayAtrio:517`
 
-## js/mundo/maipu-pajaritos-locales.js — 34 KB, 212 líneas
+## js/mundo/maipu-pajaritos-locales.js — 34 KB, 213 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
-`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:40` `pjIsla:45` `pjCajas:47` `pjSilla:49` `pjMesa:51` `pjJuego:53` `pjPanel:56` `pjPerchero:59` `pjMesaPilas:62` `pjVitrinaBaja:63` `pjMuroZapatos:66` `pjAcero:69` `pjCampana:75` `pjSillon:76` `pjCarro:77` `pjSuper:80` `pjBodega:95` `pjBanos:102` `pjFarmacia:107` `pjConveniencia:112` `pjCafe:115` `pjHamburguesas:122` `pjZapatillas:125` `pjOptica:129` `pjBazar:135` `PJ_ROPA:138` `pjProbadores:139` `pjModa:141` `pjBelleza:146` `pjCalzadoNinos:151` `pjAccesorios:155` `pjJoyas:158` `pjManicure:161` `pjHogar:165` `pjMedico:171` `pjComida:182` `pjMesas:188` `pjTerraza:189` `pjJuegos:190` `pjVacioL:201` `PJ_ARMA:204` `pjLocal:207`
+`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:41` `pjIsla:46` `pjCajas:48` `pjSilla:50` `pjMesa:52` `pjJuego:54` `pjPanel:57` `pjPerchero:60` `pjMesaPilas:63` `pjVitrinaBaja:64` `pjMuroZapatos:67` `pjAcero:70` `pjCampana:76` `pjSillon:77` `pjCarro:78` `pjSuper:81` `pjBodega:96` `pjBanos:103` `pjFarmacia:108` `pjConveniencia:113` `pjCafe:116` `pjHamburguesas:123` `pjZapatillas:126` `pjOptica:130` `pjBazar:136` `PJ_ROPA:139` `pjProbadores:140` `pjModa:142` `pjBelleza:147` `pjCalzadoNinos:152` `pjAccesorios:156` `pjJoyas:159` `pjManicure:162` `pjHogar:166` `pjMedico:172` `pjComida:183` `pjMesas:189` `pjTerraza:190` `pjJuegos:191` `pjVacioL:202` `PJ_ARMA:205` `pjLocal:208`
 
 ## js/mundo/maipu-pajaritos-terminaciones.js — 9 KB, 65 líneas
 _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
 `PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
 
-## js/mundo/maipu-pajaritos-interior.js — 24 KB, 186 líneas
-_locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:101` `pjTabiques:121` `pjFrente:129` `pjColumnas:156` `pjMacetero:160` `pjBasurero:162` `pjBanca:163` `pjDecoracion:164` `pjPatioComidas:178`
+## js/mundo/maipu-pajaritos-saqueo.js — 11 KB, 76 líneas
+_dens: piezas por m² de piso_
+`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:72`
 
-## js/mundo/maipu-pajaritos.js — 27 KB, 221 líneas
+## js/mundo/maipu-pajaritos-interior.js — 24 KB, 187 líneas
+_locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:102` `pjTabiques:122` `pjFrente:130` `pjColumnas:157` `pjMacetero:161` `pjBasurero:163` `pjBanca:164` `pjDecoracion:165` `pjPatioComidas:179`
+
+## js/mundo/maipu-pajaritos-torre.js — 22 KB, 166 líneas
+_planta del piso (en L) sin el núcleo_
+`PT_CUARTOS:19` `PT_TIPOS:21` `ptMarco:22` `ptPunto:24` `ptFijo:27` `ptLuzDia:46` `ptPuertasAscensor:48` `ptNucleo:59` `ptGenerador:77` `ptVentanal:87` `ptTab:92` `ptPiso:94` `ptCamilla:110` `ptAmueblar:114` `PT_ARMA:127` `ptVer:159`
+
+## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
-`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjPerfiles:73` `pjVitrina:79` `pjFachadas:81` `pjOvalo:118` `pjEsquina:122` `pjCuerpoVidrio:147` `pjTorre:153` `pjClima:172` `pjLosa:174` `pjPoligono:177` `pjPisoOchavo:178` `pjTechos:179` `pjVereda:206` `pjLejos:214`
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
 
 ## js/mundo/maipu-real.js — 13 KB, 198 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
@@ -246,6 +254,10 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 ## js/mundo/maipu-avenidas-objetos.js — 16 KB, 105 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
+
+## js/mundo/maipu-pajaritos-mision.js — 5 KB, 48 líneas
+_por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
+`misionTorreMedica:7`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
@@ -399,9 +411,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 11 KB, 210 líneas
-_pisos de la Torre: floorY(k) y TW vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzGuiar:123` `avanzadaPaso:135` `avzRuido:172` `avzLlama:182` `avzJefe:183` `avanzadaCalmar:189` `avanzadaEncender:198` `avanzadaSegura:205`
+## js/juego/avanzadas.js — 12 KB, 220 líneas
+_pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:145` `avzRuido:182` `avzLlama:192` `avzJefe:193` `avanzadaCalmar:199` `avanzadaEncender:208` `avanzadaSegura:215`
 
 ## js/juego/jefe-ariete.js — 21 KB, 356 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
@@ -431,9 +443,9 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/juego/torre-mover.js — 4 KB, 70 líneas
+## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
-`TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:14` `huecoEmpezar:22` `torreMover:29` `huecoPaso:62`
+`TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
 
 ## js/core/fisica.js — 14 KB, 329 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
@@ -487,9 +499,9 @@ _pasa materiales y suministros al alijo, menos la munición de las armas que lle
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:82` `updLinterna:84`
 
-## js/juego/avanzadas-vista.js — 20 KB, 270 líneas
+## js/juego/avanzadas-vista.js — 21 KB, 275 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:170` `avzZumbido:198` `avzPanel:204` `avanzadasMinimapa:216` `avzContar:227` `updAvanzadas:257`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:262`
 
 ## js/juego/jefe-ariete-vista.js — 16 KB, 204 líneas
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _

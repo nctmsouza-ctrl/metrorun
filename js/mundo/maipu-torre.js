@@ -3,15 +3,15 @@
 /* ---- TORRE MAIPÚ: muros que chocan, ascensor, y luces. El plano, la fachada y los muebles están en torre-plano.js ---- */
 const TW={x:-81.5,z:-229,W:44,D:26,FH:5.6,NF:8};
 const DOOR={x:TW.x,z:TW.z+16};
-function floorY(k){return k===0?0.17:k*TW.FH+0.5;}
+// pisos de la torre donde se juega la misión: alturas, piso de una altura y a dónde deja el ascensor [x, y, z, giro].
+// Con ?prueba=real los cambia maipu-pajaritos-mision.js por los de la torre médica
+const MT={NF:TW.NF,y:k=>k===0?0.17:k*TW.FH+0.5,piso:y=>y<2?0:Math.max(1,Math.min(TW.NF,Math.round((y-0.5)/TW.FH))),
+  llega:k=>k===0?[TW.x,MT.y(0),TW.z-9.6,Math.PI]:k===TW.NF?[TW.x-14.4,MT.y(k),TW.z,-Math.PI/2]:[TW.x,MT.y(k),TW.z+0.6,-Math.PI/2]};
+function floorY(k){return MT.y(k);}
 let torreSinLuz=()=>false; // la cambia js/juego/avanzadas.js: sin corriente no hay ascensor
 let torreHueco=null; // y en su lugar se trepa por el hueco
 function goFloor(k){if(torreSinLuz())torreHueco(k);else irPiso(k);}
-function irPiso(k){
-  const NF=TW.NF,F=floorY(k);
-  if(k===0)tpTo(TW.x,F,TW.z-9.6,Math.PI);
-  else if(k===NF)tpTo(TW.x-14.4,F,TW.z,-Math.PI/2);
-  else tpTo(TW.x,F,TW.z+0.6,-Math.PI/2);}
+function irPiso(k){tpTo(...MT.llega(k));}
 const TORRE_CIELO=[5,3.6]; // alto del cielo en el vestíbulo y en los pisos
 function buildTorre(){
   const TX=TW.x,TZ=TW.z,FH=TW.FH,NF=TW.NF,E=21.7,Zc=12.7,th=0.5,A=NF*FH+0.5,cDark=roofKey(0x1d222a),cRib=roofKey(0x4a505a),TUBO="e|"+hx(0xc9d2d2),AMP="e|"+hx(0xd8b27a);

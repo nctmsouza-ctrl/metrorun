@@ -3,7 +3,7 @@
    esquina (2022 y 2025), fotos del interior y el directorio de tiendas del propio centro comercial.
    Ejes reales: e = este, n = norte (m). Juego: x = e+25, z = 12-n. Nada de marcas: letreros apagados o en blanco.
    Tres niveles: 1 súper, farmacias y frente a la calle · 2 centro médico y tiendas · 3 patio de comidas con terraza al norte.
-   Encima, la torre médica de vidrio verdoso (cerrada: solo fachada). Interior: maipu-pajaritos-interior.js; muebles: maipu-pajaritos-locales.js.
+   Encima, la torre médica de vidrio verdoso (por dentro: maipu-pajaritos-torre.js). Interior: maipu-pajaritos-interior.js; muebles: maipu-pajaritos-locales.js.
    Usa las utilidades de coordenadas reales de maipu-pumay.js (pyB, pyMuro, pyCara…). Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const PJ_W=-99.9,PJ_E=-39.8,PJ_S=-79.7,PJ_N=-17.3,PJ_M=-67,PJ_F=[0.15,5.4,10.5],PJ_LOSA=0.35,PJ_COR=10.6,PJ_PAR=12.2,PJ_T=15.7,PJ_NO=16.6,PJ_TT=32.4;
@@ -38,7 +38,7 @@ function pjArco(P,Q,t0,t1,y0,y1,col){const p=pjLin(P,Q).p,r=(t1-t0)/2,m=(t0+t1)/
   for(let i=1;i<4;i++){const a=t0+(t1-t0)*i/4;pjCaja("met",P,Q,a-0.03,a+0.03,y0,f(a),-0.2,-0.1,PJC.blanco);}
   for(const y of [y0,y0+(y1-y0)*0.45])pjCaja("met",P,Q,t0,t1,y,y+0.07,-0.2,-0.1,PJC.blanco);}
 /* ---- registro (lo llama maipuReal en ?prueba=real) ---- */
-function mrPajaritos(){
+function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
   const e0=-104.6,cx=pyX((e0+PJ_E)/2),cz=pyZ((PJ_S-16.2)/2),W=PJ_E-e0,D=-16.2-PJ_S;
   const b={cx,cz,W,D,face:"s",kind:"shop",op:[],lv:[],seed:116,gen:pajaritosDetalle,noDet:false},u=duOf(cx,cz,W/2,D/2,true);u.blds.push(b);PAJARITOS={b,u,u2:[]};
   AS=ASTAT;ACH="@pajaritos";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;pyFr();
@@ -49,20 +49,23 @@ function mrPajaritos(){
   const SEC={};
   PJ_LOCALES.forEach((lista,piso)=>{for(const L of lista){const k=((L[1]+L[3])/2<-75?"w":"e")+((L[2]+L[4])/2<-42?"s":"n"),S=SEC[k]||(SEC[k]={e0:1e9,n0:1e9,e1:-1e9,n1:-1e9,f:[]});
     S.e0=Math.min(S.e0,L[1]);S.n0=Math.min(S.n0,L[2]);S.e1=Math.max(S.e1,L[3]);S.n1=Math.max(S.n1,L[4]);S.f.push([piso,()=>pjLocal(L,piso)]);
-    const tabla=PJ_BOTIN[L[6]];if(!tabla)continue;const p=mlPuntoCaja({e0:L[1],n0:L[2],e1:L[3],n1:L[4],front:L[5]});
+    const tabla=PJ_BOTIN[L[6]];if(!tabla||!PJ_CON_CAJA[L[0]])continue;const p=pjRincon(L,PJ_CON_CAJA[L[0]]);
     CONFIG.botin.cajas.push({id:"pj-"+L[0],rotulo:PJ_ROT[L[6]]||"LOCAL",x:+p[0].toFixed(2),y:PJ_F[piso],z:+p[1].toFixed(2),tabla,da:{}});}});
   for(const k in SEC){const S=SEC[k],x=pyX((S.e0+S.e1)/2),z=pyZ((S.n0+S.n1)/2),ub=duOf(x,z,(S.e1-S.e0)/2,(S.n1-S.n0)/2,true);PAJARITOS.u2.push(ub);
     ub.blds.push({cx:x,cz:z,W:S.e1-S.e0,D:S.n1-S.n0,face:"s",kind:"shop",op:[],lv:[],seed:116,noDet:false,
       gen:function*(){for(const [piso,fn] of S.f){ACH="@j"+piso;pyFr();fn();pyFr();PY=0;ACH="";yield;}}});}
   for(const r of [[e0,-37.5,-90,PJ_N,PJ_NO],[PJ_W,PJ_M,-66.5,-23,PJ_T],[-66.5,PJ_M,PJ_E,-16.2,10.4],[PJ_W,PJ_S,PJ_E,PJ_M,5.3],[-90,-23,-66.5,PJ_N,10.4]]){
     const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0:-1,y1:r[4],kind:"shop",dia:pjLuzDia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
+  // la torre médica: unidad propia, con un canal por piso
+  {const P=PT,x=pyX((P.W+PJ_E)/2),z=pyZ((P.S+P.N)/2),ub=PT.u=duOf(x,z,(PJ_E-P.W)/2,(P.N-P.S)/2,true);ub.blds.push({cx:x,cz:z,W:PJ_E-P.W,D:P.N-P.S,face:"s",kind:"shop",op:[],lv:[],seed:117,noDet:false,gen:ptDetalle});
+    for(const q of PT_BOTIN){const k=q[1],p=ptCajaEn(q);CONFIG.botin.cajas.push({id:"pt-"+q[0],rotulo:"TORRE MÉDICA",x:+p[0].toFixed(2),y:ptY(k),z:+p[1].toFixed(2),tabla:"medical",da:{}});}}
   // elige qué nivel de muebles se dibuja justo antes de cada pasada (three llama a updateMatrixWorld de todo lo que está en la escena)
   if(!SIN_DIBUJO){const v=new THREE.Object3D();v.matrixAutoUpdate=false;v.updateMatrixWorld=pjVer;scene.add(v);}
 }
 // niveles a la vista: el propio; desde el borde del atrio, también los otros dos; desde la calle, el primero
-function pjVer(){const C=camera.position,e=C.x-25,n=12-C.z,den=e>-104.6&&e<PJ_E&&n>PJ_S&&n<-16.2&&C.y<PJ_NO,p=!den?0:C.y<PJ_F[1]-0.2?0:C.y<PJ_F[2]-0.2?1:2,
-    atrio=den&&e>-85&&e<-65&&n>-58&&n<-38,alto=!den&&C.y>6;
-  for(const u of PAJARITOS.u2)if(u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=k===p||atrio&&Math.abs(k-p)<2||alto&&k<2;}}
+function pjVer(){const C=camera.position,e=C.x-25,n=12-C.z,torre=ptVer(e,n,C.y),den=!torre&&e>-104.6&&e<PJ_E&&n>PJ_S&&n<-16.2&&C.y<PJ_NO,p=!den?0:C.y<PJ_F[1]-0.2?0:C.y<PJ_F[2]-0.2?1:2,
+    atrio=den&&e>-85&&e<-65&&n>-58&&n<-38,alto=!den&&!torre&&C.y>9;
+  for(const u of PAJARITOS.u2)if(u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=!torre&&!alto&&k===p||atrio&&Math.abs(k-p)<2||alto&&k===1;}}
 /* ---- fachadas rectas ---- */
 // paño de placas: juntas finas cada 1,5 × 0,85 m sobre el muro
 function pjPlacas(s,c,a0,a1,y0,y1){const o=s==="n"||s==="e"?0.012:-0.012;for(let a=a0+1.5;a<a1-0.2;a+=1.5)pyCara("lac",s,c+o,a,a+0.025,y0,y1,PJC.junta);for(let y=y0+0.85;y<y1-0.1;y+=0.85)pyCara("lac",s,c+o,a0,a1,y,y+0.025,PJC.junta);}
@@ -141,7 +144,7 @@ function pjEsquina(){const C=PJC,K=C.negro,top=11.2,alto=12.9,lado=(P,Q)=>pjLin(
   // cornisa escalonada en todo el ochavo
   for(const [P,Q] of [[PJ_D,PJ_EE],[PJ_EE,PJ_FF],[PJ_FF,PJ_G],[PJ_G,PJ_H],[PJ_H,PJ_I]]){const L=lado(P,Q);
     pjCaja("stuc",P,Q,-0.1,L+0.1,top,top+0.5,-0.35,0.2,K);pjCaja("stuc",P,Q,-0.2,L+0.2,top+0.5,alto-0.3,-0.35,0.36,K);pjCaja("stuc",P,Q,-0.28,L+0.28,alto-0.3,alto,-0.35,0.55,K);pjChoque(P,Q,0,L,top,alto,0.35);}
-  pyMuro("stuc","w",-50.5,-31.2,-16.25,PJ_F[2],alto,[[-31,-20,PJ_F[2],alto+1]],K,0.3);
+  pyMuro("stuc","w",-50.5,-27.9,-16.25,PJ_F[2],alto,[[-28,-20,PJ_F[2],alto+1]],K,0.3);
 }
 /* ---- torre médica: dos cuerpos de vidrio verdoso, núcleo de hormigón con balcones y sala de máquinas ---- */
 function pjCuerpoVidrio(s,c,a0,a1,sd){const C=PJC,H=3.35,y0=PJ_PAR,R=aRand(sd*31+7),o=s==="n"||s==="e"?1:-1,n=Math.round((a1-a0)/1.4),w=(a1-a0)/n;
@@ -151,23 +154,21 @@ function pjCuerpoVidrio(s,c,a0,a1,sd){const C=PJC,H=3.35,y0=PJ_PAR,R=aRand(sd*31
     const h0=Math.min(c,c+o*0.07),h1=Math.max(c,c+o*0.07);for(const q of [y,y+1.15]){if(s==="n"||s==="s")pyB("met",a0,h0,a1,h1,q,q+0.07,C.alum);else pyB("met",h0,a0,h1,a1,q,q+0.07,C.alum);}}
   for(let i=0;i<=n;i++){const a=Math.min(a1-0.06,a0+w*i),h0=Math.min(c,c+o*0.1),h1=Math.max(c,c+o*0.1);if(s==="n"||s==="s")pyB("met",a,h0,a+0.06,h1,y0,PJ_TT,C.alum,12);else pyB("met",h0,a,h1,a+0.06,y0,PJ_TT,C.alum,12);}}
 function pjTorre(){const C=PJC,[e0,n0,e1,n1]=PJ_NUCLEO,W=-66.5,X=-57,E=-46.5,S=-66,N=-19.8,M=-28,T=PJ_TT;
-  let sd=1;for(const f of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,n1,M],["e",E,S,n0],["s",S,W,E],["w",W,S,N]])pjCuerpoVidrio(...f,sd++);
+  // vidrio de afuera en tres mallas: al entrar se quita el que uno tiene de espaldas (ptVer)
+  let sd=1;for(const f of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,n1,M],["e",E,S,n0],["s",S,W,E],["w",W,S,N]]){ACH=f[1]===X?"@tvX":f[1]===M?"@tvM":"@tvR";pjCuerpoVidrio(...f,sd++);}ACH="@pajaritos";
   // zócalo entre el techo del zócalo comercial y la primera hilera de vidrio
   for(const [s,c,a,b] of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,S,M],["s",S,W,E],["w",W,S,N]])if(s!=="w")pyCara("porc",s,c,a,b,PJ_F[2],PJ_PAR,C.verdeO);else pyCara("porc",s,c,a,b,PJ_T,PJ_PAR+3.5,C.verdeO);
-  pyCol(-60,S,X,N,PJ_F[2],T);pyCol(X,S,E,M,PJ_F[2],T);pyCol(W,-33.5,-60,N,PJ_F[2],T);pyCol(W,S,-60,-60,PJ_F[2],T);pyCol(W,-60,-60,-33.5,PJ_T-0.4,T);
-  for(const [a,b,c,d] of [[W,S,X,N],[X,S,E,M]]){pyPlano("memb",a,b,c,d,T,true,C.techo);}
-  for(const [a,b,c,d] of [[W,S,W+0.25,N],[W,N-0.25,X,N],[X-0.25,M,X,N],[X,M-0.25,E,M],[E-0.25,S,E,M],[W,S,E,S+0.25]])pyBC("met",a,b,c,d,T,T+0.9,C.verdeO);
+  ptFijo(); // losas, choques, antepechos, caseta de la escala y escala de servicio
   // núcleo: hormigón a la vista con juntas, puerta del centro médico, ventana alta y balcones de servicio
   const op=[[-51.6,-49.2,0.15,3.2],[-51.4,-49.4,5.8,8.8]];for(let y=13;y<T-2;y+=3.35)op.push([-50.7,-48.9,y,y+2.5]);
-  pyMuro("conc","e",e1,n0,n1,0,T+1.7,op,C.horm,0.3);pyMuro("conc","s",n0,e0,e1,PJ_F[2],T+1.7,[],C.horm,0.3);pyMuro("conc","n",n1,e0,e1,PJ_F[2],T+1.7,[],C.horm,0.3);pyMuro("conc","w",e0,n0,n1,T,T+1.7,[],C.horm,0.3);
-  pyPlano("memb",e0,n0,e1,n1,T+1.5,true,C.techo);pyCol(e0,n0,e1-1.3,n1,PJ_F[2]+0.4,T+1.5);
+  op.push([...PT.gato,T,T+0.9]);pyMuro("conc","e",e1,n0,n1,0,T+0.9,op,C.horm,0.3);pyMuro("conc","s",n0,e0,e1,PJ_F[2],T+0.9,[],C.horm,0.3);pyMuro("conc","n",n1,e0,e1,PJ_F[2],T+0.9,[],C.horm,0.3);
   for(let y=13;y<T-2;y+=3.35){pyCara("conc","e",e1-1.2,-50.7,-48.9,y,y+2.5,C.hormO);pyB("conc",e1-1.2,-50.7,e1,-48.9,y-0.15,y,C.hormO);pyB("met",e1-0.12,-50.7,e1-0.06,-48.9,y,y+1,C.oscuro);}
   pyB("conc",e1,-52.2,e1+1.2,-48.6,9.0,9.35,C.horm);pyB("lac",e1,-51.6,e1+0.12,-49.2,3.3,4.1,C.azul);pyCara("glass","e",e1-0.15,-51.4,-49.4,5.8,8.8,C.vidrio);
   for(const n of [-51.6,-50.45,-49.27])pyB("met",e1-0.2,n,e1-0.1,n+0.07,0.15,3.2,C.alum);pyB("glass",e1-0.17,-50.4,e1-0.14,-49.2,0.15,3.2,C.vidrio);pyCol(e1-0.2,-50.4,e1-0.1,-49.2,0.15,3.2);
   // sala de máquinas de la azotea: pantalla de zinc, cuatro manejadoras y dos hileras de condensadores
-  for(const [a,b,c,d] of [[-63.5,-55.5,-50,-55.3],[-63.5,-29.2,-50,-29],[-63.5,-55.5,-63.3,-29],[-50.2,-55.5,-50,-29]])pyBC("zinc",a,b,c,d,T,T+2.4,C.zinc);
-  pyPlano("zinc",-63.3,-55.3,-50.2,-29.2,T+0.05,true,C.horm);for(let i=0;i<4;i++)pyBC("met",-61+i*2.4,-40,-59.5+i*2.4,-33,T+0.05,T+1.9,C.blanco);
-  for(let i=0;i<6;i++)for(const e of [-62.4,-60.6])pjClima(e,-54+i*2,T+0.05);
+  for(const [a,b,c,d] of [[-63.5,-44,-50,-43.8],[-63.5,-31.2,-50,-31],[-63.5,-44,-63.3,-31],[-50.2,-44,-50,-31]])pyBC("zinc",a,b,c,d,T,T+2.4,C.zinc);
+  pyPlano("zinc",-63.3,-43.8,-50.2,-31.2,T+0.05,true,C.horm);for(let i=0;i<4;i++)pyBC("met",-61+i*2.4,-39.6,-59.5+i*2.4,-33,T+0.05,T+1.9,C.blanco);
+  for(let i=0;i<6;i++)pjClima(-62.6+i*2,-42.8,T+0.05);
 }
 function pjClima(e,n,y){pyBC("met",e,n,e+1.5,n+1.5,y,y+1.3,PJC.zinc);acylL("dark",pyX(e+0.75),y+1.3,pyZ(n+0.75),0.55,0.06,8,PJC.negro,true);}
 /* ---- techos: zócalo comercial, patio de comidas con lucarna girada, domo, patio de máquinas y toldos de la terraza ---- */
@@ -203,10 +204,11 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
     aseg("met",pyP3(e+1.2,PJ_F[2],-18.6),pyP3(e+0.5,15.3,-17.6),0.14,C.oscuro);pyCol(e+1.05,-18.75,e+1.35,-18.45,PJ_F[2],13);}
 }
 /* ---- vereda de Pajaritos: tres palmeras en sus jardineras, a unos 7 m de los árboles de la calle (que pone maipu-real.js) ---- */
+const PJ_SIN_ARBOL=[]; // sitios donde el modelo del sector trae un árbol pegado a la vitrina (los anota mrPajaritos)
 function pjVereda(){const C=PJC,R=aRand(1161),tr=C3(0x6a5844),ho=C3(0x4a5a34);
   for(const [e,n,h] of [[-35.6,-47.6,9.5],[-35.8,-29,8],[-35.4,-22,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
     for(let i=0;i<5;i++)acylL("wood",pyX(e),0.75+h*i/5,pyZ(n),0.42-i*0.03,h/5+0.02,8,cmul(tr,0.85+R()*0.3),false);pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);
-    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=3.1+R()*0.8,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
+    for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=2.5+R()*0.6,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
       for(let j=0;j<3;j++){const A=q(j/3),B=q((j+1)/3),f=j===2?0.25:1,g=j===0?0.4:1,P=(v,s,k)=>pyP3(e+v[0]+sx*s*k,v[1]-0.12*k,n+v[2]+sz*s*k),col=seca?C3(0x7a6238):cmul(ho,0.8+R()*0.4);
         lq("plas",P(A,1,g),P(B,1,f),pyP3(e+B[0],B[1],n+B[2]),pyP3(e+A[0],A[1],n+A[2]),col);lq("plas",pyP3(e+A[0],A[1],n+A[2]),pyP3(e+B[0],B[1],n+B[2]),P(B,-1,f),P(A,-1,g),col);}}}
 }
