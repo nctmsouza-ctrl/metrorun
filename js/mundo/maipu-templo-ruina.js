@@ -109,12 +109,12 @@ function tvVestirVestibulo(){
 const TV_CAMPO=[[61,-21.6,3.5],[43.6,-13.2,2.6],[43.2,-8.6,1.6],[75.6,10.4,2.4]];
 // crucero y brazos: sillas apiladas y botadas, atriles, cascotes y bancas arrimadas
 function tvVestirCrucero(){
-  const R=aRand(4406);tvAmbos(s=>{const c=TVO.bulbo,a=TV_BRAZO,p=(k,l)=>[c[0]+Math.cos(a)*k-Math.sin(a)*l,c[1]+Math.sin(a)*k+Math.cos(a)*l];
+  const R=aRand(4406),RD=aRand(4407);tvAmbos(s=>{const c=TVO.bulbo,a=TV_BRAZO,p=(k,l)=>[c[0]+Math.cos(a)*k-Math.sin(a)*l,c[1]+Math.sin(a)*k+Math.cos(a)*l];
     for(let i=0;i<5;i++){const q=p(-8.6-(i%2)*0.2,-4.6+i*0.95);tvSilla(q[0],q[1],0,a+Math.PI/2+(R()-0.5)*0.5,{caida:i===1||i===4,col:0x4e3422});}
     {const q=p(-6.3,-3.1),r=p(-6.6,2.7);tvBanca(q[0],q[1],2.6,a+Math.PI/2+0.35,{caida:s>0});tvBanca(r[0],r[1],2.6,a-0.2,{caida:s<0});}
     for(let i=0;i<3;i++){const q=p(-3.9,-4.2+i*0.1);if(i)tvSilla(q[0],q[1],0.46*(i-1)+0.46,a+0.1*i,{caida:true,g:"pila sillas"});else tvJaba(q[0],q[1],0,a,0.9,0.95,0.46,TVC.MA2);}
     tvCandelabro(p(1.2,2.7)[0],p(1.2,2.7)[1],0.16,1.35,false);tvCandelabro(p(-4.8,0.6)[0],p(-4.8,0.6)[1],0.01,1.35,true,a+1);
-    if(!SIN_DIBUJO)for(let i=0;i<34;i++){const q=p(1.5-R()*11,(R()-0.5)*8),t=0.06+R()*0.16;if(Math.hypot(q[0]-c[0],q[1]-c[1])<5.3)continue;tvCaja("SIL",q[0],q[1],0,t,t*0.8,t*0.6,R()*3,R()<0.5?TVC.CR2:TVC.SI2,{nc:true,nr:true});}
+    if(!SIN_DIBUJO)for(let i=0;i<34;i++){const q=p(1.5-RD()*11,(RD()-0.5)*8),t=0.06+RD()*0.16;if(Math.hypot(q[0]-c[0],q[1]-c[1])<5.3)continue;tvCaja("SIL",q[0],q[1],0,t,t*0.8,t*0.6,RD()*3,RD()<0.5?TVC.CR2:TVC.SI2,{nc:true,nr:true});}
   });
 }
 function tvCampamentos(){

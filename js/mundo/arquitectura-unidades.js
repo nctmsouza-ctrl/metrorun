@@ -72,7 +72,7 @@ aqT-=dt;
   // primer cuadro: partir desde la posición del jugador (antes aqPX=1e9 forzaba un "salto" y bloqueaba 400 ms)
   if(aqPX===1e9){aqPX=x;aqPZ=z;aqT=0;}const jump=Math.hypot(x-aqPX,z-aqPZ)>28;
   if(aqT<=0||jump||force){aqT=0.25;aqPX=x;aqPZ=z;let nb=0;
-    for(const u of DUS){const d=duDist(u,x,z);if(u.st===2){if(d>AQ_OUT)freeDU(u);else nb++;}
+    for(const u of DUS){const d=duDist(u,x,z);if(u.st===2){if(d>AQ_OUT)freeDU(u);else{nb++;for(const m of u.meshes)if(m.userData.fino&&!m.userData.ch)m.visible=d<CONFIG.mundo.radioInterior;}}
       else if(u.st===1&&d>AQ_OUT){u.st=0;u.gen=null;u.S=null;const i=AQQ.indexOf(u);if(i>=0)AQQ.splice(i,1);if(AQCUR===u)AQCUR=null;}
       else if(u.st===0&&d<AQ_IN){u.st=1;AQQ.push(u);}}
     if(nb>=22){

@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 702 líneas
+## js/config.js — 56 KB, 705 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -60,9 +60,9 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 26 KB, 463 líneas
+## js/mundo/arquitectura.js — 27 KB, 472 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437` `juntarChicos:464`
 
 ## js/mundo/arquitectura-unidades.js — 12 KB, 221 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -450,9 +450,9 @@ _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por l
 _ángulo en que el radio R corta la línea v=f(u)_
 `TVH:5` `TV_HC:6` `TV_HL:7` `TV_LIM:9` `TV_LAT:10` `TVO:15` `TV_BRAZO:22` `tvBulbo:24` `tvPlataforma:26` `tvMata:51` `tvVidrio:53` `tvEn:60` `tvAbside:63` `tvBrazo:87` `TV_ESCAL:106` `tvCrucero:107` `tvVanoTramo:128` `TV_M2:130` `tvManto2:131` `tvMantos:137` `tvIntermedio:160` `TV_TER:165` `tvAla:166`
 
-## js/mundo/maipu-templo-torre.js — 20 KB, 188 líneas
+## js/mundo/maipu-templo-torre.js — 20 KB, 189 líneas
 _contrafuerte: cada escalón se recoge 80 cm_
-`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:107` `tvCampanario:148` `tvEscombro:179`
+`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:108` `tvCampanario:149` `tvEscombro:180`
 
 ## js/mundo/maipu-templo-enseres.js — 14 KB, 74 líneas
 _canasto de mimbre con flores secas, en pie o volcado_
@@ -470,11 +470,11 @@ _zócalo gris azulado de 3,5 m en las alas y el crucero_
 _eje de cada columnata, de la escalinata hacia el oriente_
 `TVX:5` `tvCurva:12` `tvColumnata:18` `tvSuelos:56` `tvCapilla:71` `tvJinete:91` `tvMonumento:100` `tvBanos:111` `tvArbol:119` `tvArbolito:120` `tvParque:133` `tvExplanada:150`
 
-## js/mundo/maipu-templo-rejas.js — 8 KB, 68 líneas
+## js/mundo/maipu-templo-rejas.js — 9 KB, 69 líneas
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
-`TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:49` `tvRutas:60`
+`TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 241 KB, 194 líneas
+## js/mundo/maipu-templo-solido.js — 240 KB, 194 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:193`
 
 ## js/mundo/maipu-templo.js — 4 KB, 44 líneas

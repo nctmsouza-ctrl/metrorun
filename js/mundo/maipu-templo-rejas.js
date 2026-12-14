@@ -25,7 +25,8 @@ function tvRejas(){
   const n=P.length,c=[-730,60],A=P.reduce((s,p,i)=>{const q=P[(i+1)%n];return s+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1;
   // borde corrido 70 cm hacia adentro
   const N=P.map((p,i)=>{const a=P[(i+n-1)%n],b=P[(i+1)%n],u=(x,y)=>{const l=Math.hypot(y[0]-x[0],y[1]-x[1]);return [-(y[1]-x[1])/l*A,(y[0]-x[0])/l*A];},s=u(a,p),t=u(p,b),x=s[0]+t[0],y=s[1]+t[1],l=Math.hypot(x,y),k=0.7/Math.max(0.5,(s[0]*x+s[1]*y)/l);return [p[0]+x/l*k,p[1]+y/l*k];});void c;
-  const R=aRand(1974001),Y=TV_S;let k=0,ac=0,X=[1e9,-1e9,1e9,-1e9],zona="reja_0";const cierra=()=>{TV_CEN[zona]=X;k++;zona="reja_"+k;ac=0;X=[1e9,-1e9,1e9,-1e9];};
+  const R=aRand(1974001),RD=aRand(1974002),Y=TV_S; // RD: azar solo del dibujo; R decide los choques y debe gastarse igual en el servidor
+  let k=0,ac=0,X=[1e9,-1e9,1e9,-1e9],zona="reja_0";const cierra=()=>{TV_CEN[zona]=X;k++;zona="reja_"+k;ac=0;X=[1e9,-1e9,1e9,-1e9];};
   const pilar=(x,z,g,h,y)=>tvPieza("reja",()=>{tvCaja("SIL",x,z,0,g,g,h,y,TVC.SI2,{});tvCaja("SIL",x,z,h,g+0.12,g+0.12,0.12,y,TVC.SIL,{nc:true,nr:true,base:true});});
   const muro=(a,b,h0,h1,e)=>{const m=Math.max(1,Math.ceil(Math.min(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))/0.35));for(let i=0;i<m;i++){const x0=lerp(a[0],b[0],i/m),x1=lerp(a[0],b[0],(i+1)/m),z0=lerp(a[1],b[1],i/m),z1=lerp(a[1],b[1],(i+1)/m);addBox((x0+x1)/2,h0,(z0+z1)/2,Math.max(e,Math.abs(x1-x0)),h1-h0,Math.max(e,Math.abs(z1-z0)),"b");}};
   for(let i=0;i<n;i++){const a=N[i],b=N[(i+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/L,(b[1]-a[1])/L],y=Math.atan2(d[1],d[0]),f=[-d[1]*A,d[0]*A],en=s=>[a[0]+d[0]*s,a[1]+d[1]*s];
@@ -35,7 +36,7 @@ function tvRejas(){
     for(const [s0,s1] of tr){const m=Math.max(1,Math.round((s1-s0)/2.6));for(let j=0;j<m;j++){const p=en(s0+(s1-s0)*j/m),q=en(s0+(s1-s0)*(j+1)/m),t=R(),caido=t<0.07,lad=t>0.93;ac+=2.6;X=[Math.min(X[0],p[0],q[0]),Math.max(X[1],p[0],q[0]),Math.min(X[2],p[1],q[1]),Math.max(X[3],p[1],q[1])];
         tvZona("exp",()=>{if(!(j===0&&s0>0))pilar(p[0],p[1],0.3,caido&&R()<0.4?1.3:2.5,y);tvPieza("reja",()=>{const g=0.11,z=[[p[0]-f[0]*g,p[1]-f[1]*g],[q[0]-f[0]*g,q[1]-f[1]*g],[q[0]+f[0]*g,q[1]+f[1]*g],[p[0]+f[0]*g,p[1]+f[1]*g]];tvPrisma("SIL",z,0,0.6,TVC.SI2,{nc:true});muro(p,q,0,0.6,0.22);});});
         if(!caido)muro(p,q,0.6,lad?2.1:2.5,0.1);
-        if(!SIN_DIBUJO){const g=R();tvZona(zona,()=>tvAire(()=>{const k=lad?0.28:0,o=0.16,u=[p[0]+d[0]*o,0.62,p[1]+d[1]*o],w=[q[0]-d[0]*o,0.62,q[1]-d[1]*o];if(caido){const e=g<0.5?1:-1,h=[f[0]*e*0.4,0,f[1]*e*0.4];tvPano([u[0]+h[0],Y+0.05,u[2]+h[2]],[w[0]+h[0],Y+0.05,w[2]+h[2]],[f[0]*e*0.998,0.05,f[1]*e*0.998],1.9,R,0.1);}else tvPano(u,w,[f[0]*k,Math.sqrt(1-k*k),f[1]*k],1.85,R,0.03);}));}
+        if(!SIN_DIBUJO){const g=RD();tvZona(zona,()=>tvAire(()=>{const k=lad?0.28:0,o=0.16,u=[p[0]+d[0]*o,0.62,p[1]+d[1]*o],w=[q[0]-d[0]*o,0.62,q[1]-d[1]*o];if(caido){const e=g<0.5?1:-1,h=[f[0]*e*0.4,0,f[1]*e*0.4];tvPano([u[0]+h[0],Y+0.05,u[2]+h[2]],[w[0]+h[0],Y+0.05,w[2]+h[2]],[f[0]*e*0.998,0.05,f[1]*e*0.998],1.9,RD,0.1);}else tvPano(u,w,[f[0]*k,Math.sqrt(1-k*k),f[1]*k],1.85,RD,0.03);}));}
         if(ac>55)cierra();}}
     for(const [u,w,g] of V){tvZona("exp",()=>{for(const s of [u,w]){const q=en(s);pilar(q[0],q[1],0.62,3.5,y);}});
       [[u+0.36,1,g[2]],[w-0.36,-1,g[3]]].forEach(([s,k,cae],z)=>{const q=en(s),t=(0.9+R()*0.5),W=1.95;

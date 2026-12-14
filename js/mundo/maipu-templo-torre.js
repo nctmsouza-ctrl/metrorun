@@ -100,8 +100,9 @@ function tvCoro(){
   // órgano: caja de madera y tres cuerpos de tubos; algunos doblados por el terremoto
   if(!SIN_DIBUJO)tvZona("int",()=>{const R=aRand(77),caja=TVC.MAD;for(const [v,w,H] of [[-3.35,2.2,3.6],[0,4.1,4.3],[3.35,2.2,3.6]]){for(const k of [-1,1])tvCaja("MAD",88.45,v+k*(w/2+0.06),C+2.3,0.12,0.8,H,Math.PI/2,caja,{nr:true,nc:true});tvCaja("MAD",88.45,v,C+2.3+H,w+0.34,0.9,0.16,Math.PI/2,caja,{nc:true,nr:true,base:true});tvCaja("MAD",88.75,v,C+2.3,w,0.08,H,Math.PI/2,0x3e2a1c,{nc:true,nr:true});
       const n=Math.round(w/0.2);for(let i=0;i<n;i++){const x=v-w/2+0.1+i*(w-0.2)/(n-1),q=Math.abs(i/(n-1)-0.5)*2,h=H*(0.55+0.32*q),k=R()<0.12?0.3:0;tvAire(()=>{tvBarra("MET",[88.35,x,C+2.82],[88.35,x,C+3.15],0.02,0x9a9a94,7,0.085);tvBarra("MET",[88.35,x,C+3.15],[88.35-k,x+k*0.3,C+2.6+h],0.085,0x9a9a94,7);});}}
-    tvCaja("MAD",86.9,0,C+2.32,1.7,0.7,0.95,Math.PI/2,0x5a3a22,{nr:true});for(let k=0;k<2;k++)tvCaja("LIS",86.55-k*0.12,0,C+2.95+k*0.1-0.14,1.2,0.2,0.05,Math.PI/2,0xd8d0bc,{nc:true,nr:true,base:true});});
+    for(let k=0;k<2;k++)tvCaja("LIS",86.55-k*0.12,0,C+2.95+k*0.1-0.14,1.2,0.2,0.05,Math.PI/2,0xd8d0bc,{nc:true,nr:true,base:true});});
   tvZona("int",()=>tvPieza("órgano",()=>tvCaja("MAD",88.4,0,C+2.31,9.2,0.9,0.5,Math.PI/2,TVC.MAD,{})));
+  tvZona("int",()=>tvCaja("MAD",86.9,0,C+2.32,1.7,0.7,0.95,Math.PI/2,0x5a3a22,{nr:true})); // consola: choca también en el servidor
 }
 /* ---- mirador: sala de ventanales a 56 m ---- */
 function tvMirador(){

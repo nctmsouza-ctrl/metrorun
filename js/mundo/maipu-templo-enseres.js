@@ -46,7 +46,7 @@ function tvLienzo(u,v,h,w,l,yaw,col,s0,o){if(SIN_DIBUJO)return;o=o||{};const g=t
     tvSup("LIS",8,7,(s,t)=>{const p=g((s-0.5)*w*(1-0.08*t),0.05*Math.sin(s*9+t*3+s0)*(0.3+t));return [p[0],p[1],h-t*(l-b[Math.round(s*8)]*l*0.4)];},col,{dos:true,uv:[w,l],tono:(s,t)=>1-0.35*t*t+0.06*Math.sin(s*31)});
     if(o.franja)tvSup("LIS",4,7,(s,t)=>{const p=g((s-0.5)*w*0.26,0.05*Math.sin((0.5+(s-0.5)*0.26)*9+t*3+s0)*(0.3+t)+0.012);return [p[0],p[1],h-t*l*0.78];},o.franja,{dos:true,uv:[w,l]});});}
 /* ---- lámpara: tambor de fierro con vidrio, de un cable; caída queda volcada con el cable encima ---- */
-function tvLampara(u,v,h,techo,caida){if(SIN_DIBUJO){if(caida)tvTope(u,v,0,0.9,0.9,0.7,0);return;}tvPieza("lámpara"+u.toFixed(0)+v.toFixed(0),()=>{
+function tvLampara(u,v,h,techo,caida){if(SIN_DIBUJO){if(caida)tvTope(u,v,0,0.9,0.9,0.8,0);return;}tvPieza("lámpara"+u.toFixed(0)+v.toFixed(0),()=>{
   if(caida){tvBarra("MET",[u-0.4,v,0.46],[u+0.3,v+0.1,0.42],0.45,0x34302a,14,0.45);tvBarra("LIS",[u-0.42,v,0.46],[u-0.45,v,0.46],0.4,0xd8ccb0,14,0.38);tvAire(()=>{let p=[u+0.3,v+0.1,0.42];for(let i=0;i<12;i++){const a=i*0.9,q=[u+0.6+0.45*Math.cos(a)+i*0.06,v+0.5*Math.sin(a),0.03+0.02*(i%2)];tvBarra("MET",p,q,0.015,0x1c1a18,4);p=q;}});tvTope(u,v,0,0.9,0.9,0.8,0);return;}
   tvAire(()=>tvBarra("MET",[u,v,h+0.9],[u,v,techo],0.014,0x1c1a18,4));tvCil("MET",u,v,0.5,h,h+0.5,0x34302a,{n:16,nc:true,nr:true,tapa:true});tvCil("MET",u,v,0.12,h+0.5,h+0.9,0x34302a,{n:8,r2:0.03,nc:true,nr:true});tvCil("LIS",u,v,0.45,h-0.06,h,0xd8ccb0,{n:16,base:true,nc:true,nr:true});for(const k of [0,0.46])tvCil("MET",u,v,0.53,h+k,h+k+0.04,0x7a6a40,{n:16,nc:true,nr:true,base:true});});}
 /* ---- campamento de sobrevivientes ---- */

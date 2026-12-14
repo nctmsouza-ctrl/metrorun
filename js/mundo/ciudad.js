@@ -189,11 +189,11 @@ const BATM=[];  // mallas de lotes estáticos: se ocultan pasada la niebla (ver 
 // Un lote pesado se parte en celdas que comparten vértices: así no se dibuja (ni da sombra) lo que queda fuera de la vista.
 // Lo menudo (tiras de menos de 5 cm, piezas de menos de 30 cm y el fierro bajo de la plaza) va aparte y se oculta pasados LOTE_LEJOS m:
 // a esa distancia mide menos de un punto de pantalla de ancho. Postes, faroles y cables gruesos se ven siempre.
-const LOTE_MAX=4000,LOTE_LEJOS=120;
+const LOTE_MAX=4000,LOTE_LEJOS=95;
 function partirLote(m,max=LOTE_MAX,cel=80){const g=m.geometry,I=g.index.array,P=g.attributes.position.array;if(I.length/3<=max){if(!g.boundingSphere)g.computeBoundingSphere();return [m];}
   const C=new Map(),met=m.name==="PZ_MET",d2=(a,b)=>(P[a]-P[b])**2+(P[a+1]-P[b+1])**2+(P[a+2]-P[b+2])**2;
   for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],
-      area2=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx),L=Math.sqrt(Math.max(d2(a,b),d2(b,c),d2(a,c))),fino=L<0.3||area2<0.05*L||met&&Math.max(P[a+1],P[b+1],P[c+1])<2.4,M=met?40:cel,
+      area2=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx),L=Math.sqrt(Math.max(d2(a,b),d2(b,c),d2(a,c))),fino=L<0.3||area2<0.05*L||met&&Math.max(P[a+1],P[b+1],P[c+1])<2.4,M=fino?Math.min(cel,80):cel,
       k=Math.floor((P[a]+P[b]+P[c])/3/M)*4096+Math.floor((P[a+2]+P[b+2]+P[c+2])/3/M)+(fino?1e8:0);let l=C.get(k);if(!l)C.set(k,l=[]);l.push(I[i],I[i+1],I[i+2]);}
   return [...C].map(([k,l])=>{const h=new THREE.BufferGeometry();for(const n in g.attributes)h.setAttribute(n,g.attributes[n]);h.setIndex(new THREE.BufferAttribute(new I.constructor(l),1));
     const B=new THREE.Box3(),v=new THREE.Vector3(),e=new THREE.Sphere();for(const i of l)B.expandByPoint(v.set(P[i*3],P[i*3+1],P[i*3+2]));B.getCenter(e.center);let r=0;for(const i of l)r=Math.max(r,e.center.distanceToSquared(v.set(P[i*3],P[i*3+1],P[i*3+2])));e.radius=Math.sqrt(r);h.boundingSphere=e;
@@ -221,7 +221,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
   g.computeBoundingSphere();if(k.includes("@c"))m.userData.cerca=CONFIG.mundo.radioCerca;else if(k.includes("@f"))m.userData.cerca=k.startsWith("PZ_MET")?CONFIG.mundo.radioFierros:CONFIG.mundo.radioMedio; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
   m.name=base;
-  for(const q of partirLote(m)){scene.add(q);if(q.material.fog!==false)BATM.push(q);}
+  for(const q of partirLote(m,...CONFIG.mundo.lotePesado)){scene.add(q);if(q.material.fog!==false)BATM.push(q);}
   } // letreros/brillos sin niebla se ven de lejos: no se ocultan
   for(const k in BATCH)delete BATCH[k];}
 const MATB={};
