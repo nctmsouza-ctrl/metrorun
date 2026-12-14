@@ -208,7 +208,7 @@ function tvCaracol(m,u,v,ri,re,h0,h1,a0,col,o){
 /* ---- pone las mallas en la escena y las enciende según la distancia ---- */
 const TV_VER={lejos:[290,1e9],ext:[0,300],exp:[0,240],det:[0,130],int:[0,120],torre:[0,150],reja:[0,85]},TVG={},TV_CEN={}; // TV_CEN: caja [x0,x1,z0,z1] de las zonas que se encienden por su propia distancia (rejas)
 function tvMallas(){
-  if(SIN_DIBUJO)return;let tri=0;const T={};
+  if(SIN_DIBUJO)return;relTemplo();let tri=0;const T={};
   for(const z in TVB){const g=new THREE.Group();g.name="templo-"+z;g.visible=false;TVG[z]=g;T[z]=0;
     for(const m in TVB[z]){const B=TVB[z][m],q=new THREE.BufferGeometry();if(!B.k)continue;
       q.setAttribute("position",new THREE.BufferAttribute(new Float32Array(B.p),3));q.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(B.n),3));

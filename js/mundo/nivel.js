@@ -9,12 +9,14 @@ const HOYOS=[CONFIG.estanque.hoyo];
 // la explanada hundida de la Plaza Mayor real: un hoyo a cielo abierto, con suelo transitable bajo cero
 const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo,CONFIG.piscinaReal.hoyo);
 const enHoyo=(h,x,z)=>x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1;
-const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)); // y el súper subterráneo de City Point y la piscina municipal
+// zonas con desnivel (maipu-relieve.js): su suelo, calle incluida, va aparte y baja de cero
+const RELIEVE=HONDO?Object.values(CONFIG.relieve):[],enRelieve=(x,z)=>RELIEVE.some(h=>enHoyo(h,x,z))&&relEn(x,z)<-0.02;
+const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)||enRelieve(x,z)); // y el súper subterráneo de City Point y la piscina municipal
 // el suelo más alto que no pase de "tope", ahí abajo (si todo queda más arriba, el más bajo)
 function pisoHondo(x,z,tope){let y=-99,m=99;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(b.tag==="f"&&b.x1>x&&b.x0<=x&&b.z1>z&&b.z0<=z){if(b.y1<=tope&&b.y1>y)y=b.y1;if(b.y1<m)m=b.y1;}return y>-99?y:m<99?m:0;}
-function sinHoyos(x0,x1,z0,z1,margen=0){
+function sinHoyos(x0,x1,z0,z1,margen=0,mas=[]){
   let L=[[x0,x1,z0,z1]];
-  for(const h of HOYOS){const a=h.x0-margen,b=h.x1+margen,c=h.z0-margen,d=h.z1+margen;
+  for(const h of mas.length?[...HOYOS,...mas]:HOYOS){const a=h.x0-margen,b=h.x1+margen,c=h.z0-margen,d=h.z1+margen;
     L=L.flatMap(r=>{const [p,q,s,t]=r;if(q<=a||p>=b||t<=c||s>=d)return [r];
       const z0_=Math.max(s,c),z1_=Math.min(t,d),out=[];
       if(s<c)out.push([p,q,s,c]);if(t>d)out.push([p,q,d,t]);
@@ -73,7 +75,8 @@ scene.add(m);
   scene.add(e);
   }
 // suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)
-for(const [x0,x1,z0,z1] of sinHoyos(WCX-WW/2-20,WCX+WW/2+20,WCZ-WD/2-20,WCZ+WD/2+20))addBox((x0+x1)/2,-1,(z0+z1)/2,x1-x0,1,z1-z0,"f");
+for(const [x0,x1,z0,z1] of sinHoyos(WCX-WW/2-20,WCX+WW/2+20,WCZ-WD/2-20,WCZ+WD/2+20,0,RELIEVE))addBox((x0+x1)/2,-1,(z0+z1)/2,x1-x0,1,z1-z0,"f");
+for(const h of RELIEVE)addBox((h.x0+h.x1)/2,-1,(h.z0+h.z1)/2,h.x1-h.x0,1,h.z1-h.z0,"f");
 const asphRepX=(WW+400)/7,asphRepY=(WD+400)/7;
 asphalt.repeat.set(asphRepX,asphRepY);
 if(PBR_ASPH.normalMap)PBR_ASPH.normalMap.repeat.set(asphRepX,asphRepY);
@@ -81,7 +84,7 @@ if(PBR_ASPH.roughnessMap)PBR_ASPH.roughnessMap.repeat.set(asphRepX,asphRepY);
 // el plano del suelo, en trozos que dejan libres las excavaciones (mismas coordenadas de textura que un plano entero)
 function sueloGeo(){
   const W=WW+400,D=WD+400,pos=[],uv=[],idx=[];
-  for(const [x0,x1,z0,z1] of sinHoyos(WCX-W/2,WCX+W/2,WCZ-D/2,WCZ+D/2)){
+  for(const [x0,x1,z0,z1] of sinHoyos(WCX-W/2,WCX+W/2,WCZ-D/2,WCZ+D/2,0,RELIEVE)){
     const n=pos.length/3;
     for(const [x,z] of [[x0,z1],[x1,z1],[x1,z0],[x0,z0]]){pos.push(x-WCX,WCZ-z,0);uv.push((x-WCX)/W+0.5,(WCZ-z)/D+0.5);}
     idx.push(n,n+1,n+2,n,n+2,n+3);

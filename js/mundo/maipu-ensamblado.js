@@ -14,7 +14,7 @@ if(zonaVa("barrios")){const XL=[-1045,-1008,-931,-854,-777,-700,-623,-546,-469,-
  (z<70&&x<440)||(x<220&&z<160)||rng()<0.45?"blocks":"mix",3]);
  }
 if(zonaVa("plaza"))buildPlaza();
-if(MAIPU_REAL_ON)maipuReal(); // ?prueba=real: la planta real del sector (maipu-real.js)
+if(MAIPU_REAL_ON){maipuReal();desnivelesConstruir();} // ?prueba=real: la planta real del sector (maipu-real.js)
 if(!PRUEBA){buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();}
 if(zonaVa("torre")||zonaVa("centro"))buildCentro();
 if(!PRUEBA){

@@ -35,6 +35,7 @@ function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.pue
   AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";let done=false;
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
   AS=null;ACOL=null;ALIT=null;PUACUM=null;if(!done)return false;
+  if(u.rel)relUnidad(u); // el terreno está hundido (maipu-relieve.js)
   u.meshes=aflush(u.S,false);
   u.S=null;
   u.gen=null;

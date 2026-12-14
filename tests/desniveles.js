@@ -1,0 +1,26 @@
+// Metrorunners · tests/desniveles.js — los desniveles del Maipú real (maipu-relieve.js): se baja y se sube caminando, se llega al botín
+// de abajo y el suelo no deja rendijas ni cajas al revés. Uso: node tests/desniveles.js
+"use strict";
+process.env.MAPA_PRUEBA = "real"; const m = require("../sim/cargar-mundo.js").cargarMundo(), J = s => JSON.parse(m.evaluar("JSON.stringify(" + s + ")")); let malo = 0;
+const di = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) malo++; };
+const B = J("boxes.map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.y1])"), C = J("CONFIG.botin.cajas.map(c=>[c.id,c.x,c.y==null?0.15:c.y,c.z])");
+di(!B.some(b => !(b[1] > b[0] && b[3] > b[2] && b[5] > b[4])), "sin cajas al revés");
+// recorrido en celdas de 0,4 m: peldaño de 0,45, caída de hasta 1 m, 1,75 m libres de alto, cuerpo de 0,5 m
+function camina([x0, x1, z0, z1], [ix, iy, iz]) {
+  const S = 0.4, r = 0.25, nx = Math.round((x1 - x0) / S), nz = Math.round((z1 - z0) / S), G = Array.from({ length: nx * nz }, () => []);
+  for (const b of B) { if (b[1] <= x0 || b[0] >= x1 || b[3] <= z0 || b[2] >= z1) continue;
+    for (let i = Math.max(0, Math.floor((b[0] - r - x0) / S)); i <= Math.min(nx - 1, Math.floor((b[1] + r - x0) / S)); i++) for (let j = Math.max(0, Math.floor((b[2] - r - z0) / S)); j <= Math.min(nz - 1, Math.floor((b[3] + r - z0) / S)); j++) {
+      const x = x0 + (i + .5) * S, z = z0 + (j + .5) * S; if (b[1] > x - r && b[0] < x + r && b[3] > z - r && b[2] < z + r) G[j * nx + i].push(b); } }
+  // pies a la altura y: sube al apoyo más alto que no pase de y+0,45; null si algo le topa el cuerpo
+  const pisa = (k, y) => { let p = -99; for (const b of G[k]) if (b[5] <= y + 0.45 && b[5] > p) p = b[5]; if (p < y - 1) return null; for (const b of G[k]) if (b[5] > p + 0.01 && b[4] < p + 1.75) return null; return p; };
+  const V = new Map(), k0 = Math.floor((iz - z0) / S) * nx + Math.floor((ix - x0) / S), p0 = pisa(k0, iy + 0.3), Q = []; if (p0 == null) return { V, lleg: () => false };
+  const pon = (k, y) => { const t = k + "|" + Math.round(y * 10); if (!V.has(t)) { V.set(t, y); Q.push([k, y]); } }; pon(k0, p0);
+  while (Q.length) { const [k, y] = Q.pop(), i = k % nx, j = (k - i) / nx; for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b; if (u < 0 || v < 0 || u >= nx || v >= nz) continue; const p = pisa(v * nx + u, y); if (p != null) pon(v * nx + u, p); } }
+  const lleg = (x, y, z, d) => { d = d || 1; for (let i = Math.floor((x - d - x0) / S); i <= (x + d - x0) / S; i++) for (let j = Math.floor((z - d - z0) / S); j <= (z + d - z0) / S; j++) for (let q = -4; q <= 4; q++) if (V.has((j * nx + i) + "|" + (Math.round(y * 10) + q))) return true; return false; };
+  return { V, lleg };
+}
+const va = (n, r, zona, P, caja) => { for (const [t, x, y, z] of P) di(r.lleg(x, y, z, 0.8), n + ": se llega a " + t); for (const [id, x, y, z] of C) if (x > zona[0] && x < zona[1] && z > zona[2] && z < zona[3] && (!caja || caja(id, y))) di(r.lleg(x, y, z, 1.4), n + ": se llega a la caja " + id); };
+{ const Z = [104, 209, -236, -160], P = [["el pie de la escalera", 189, -2.85, -222], ["el anexo de la biblioteca", 192, -2.8, -204], ["Rapa Nui", 134, -0.75, -179], ["la gradería", 141, -1.1, -227.6]];
+  va("Piscina, desde arriba", camina(Z, [189, 0.15, -232]), Z, P, (id, y) => y < -0.3); va("Piscina, de vuelta", camina(Z, [165, -2.85, -205]), Z, [["la calle de arriba", 189, 0.15, -232], ["el borde sur", 160, 0.15, -163]], () => false);
+  const h = []; for (let x = 116; x < 207; x += 0.7) for (let z = -229.7; z < -164; z += 0.7) if (!B.some(b => b[0] <= x && b[1] > x && b[2] <= z && b[3] > z && b[5] > -3.2)) h.push([x, z]); di(!h.length, "Piscina: el suelo no tiene hoyos" + (h.length ? " " + JSON.stringify(h.slice(0, 4)) : "")); }
+process.exit(malo ? 1 : 0);
