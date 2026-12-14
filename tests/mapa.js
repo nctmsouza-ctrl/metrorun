@@ -9,6 +9,7 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const orden = [...html.matchAll(/<script[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1].replace(/\?.*$/, ''))
   .filter((f) => f.startsWith('js/'));
 
+const vistas = new Map(); // función de nivel superior -> archivo: si dos comparten nombre, la última pisa a la otra sin avisar
 const out = [];
 out.push('# Mapa de código (generado por `npm run mapa`; no editar a mano)');
 out.push('');
@@ -26,6 +27,7 @@ for (const rel of orden) {
   out.push(`## ${rel} — ${kb} KB, ${lines.length} líneas`);
   if (cabecera) out.push(`_${cabecera}_`);
   const items = [];
+  for (const l of lines) { const m = l.match(/^(?:async\s+)?function\*?\s+([A-Za-z_$][\w$]*)/); if (!m) continue; if (vistas.has(m[1])) { console.error(`✗ ${m[1]} está en ${vistas.get(m[1])} y en ${rel}`); process.exitCode = 1; } vistas.set(m[1], rel); }
   lines.forEach((l, i) => {
     let m = l.match(/^ {0,2}(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/);
     if (m) return items.push(`${m[1]}:${i + 1}`);

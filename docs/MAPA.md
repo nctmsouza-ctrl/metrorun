@@ -388,7 +388,15 @@ _edificio por su frente sur: de x0 a x1, fachada en zf, fondo L_
 
 ## js/mundo/maipu-obra.js — 16 KB, 78 líneas
 _fuente de soda azul con toldos verdes_
-`obraConstruir:6` `obFrente:29` `obGrua:70`
+`obraConstruir:6` `obFrente:29` `obGrua:70` `OB_N:77`
+
+## js/mundo/maipu-colonia.js — 10 KB, 47 líneas
+_estar: sillón contra el muro, mueble del televisor al frente y alfombra_
+`LC_MURO:23` `lcCobertizo:27` `lcCasa:30` `LC_CASAS:44` `coloniaConstruir:46`
+
+## js/mundo/maipu-colonia-plaza.js — 10 KB, 55 líneas
+_fila de casas pareadas del condominio: dos pisos blancos con techo de teja roja; una puerta por casa_
+`lcFila:7` `coloniaPlazaConstruir:12` `lcSuelos:26` `lcPlaza:32` `lcCerco:40` `giRayadoN:46` `lcSitio:48`
 
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
