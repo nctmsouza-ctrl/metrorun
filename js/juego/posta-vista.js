@@ -57,7 +57,7 @@ function updPosta(dt){
   if(!on){G.enCamara.visible=G.encima.visible=false;for(const h of G.hielos)h.g.visible=false;return;}
   if(!enRed&&!paused&&escenas.current==="superficie")postaContar(postaPaso(p,players[0],dt));
   G.enCamara.visible=p.fase===0;
-  for(const h of G.hielos)h.g.visible=!(p.fase===1&&p.usadas[h.h.id]);
+  for(const h of G.hielos)h.g.visible=!(p.fase===1&&p.usadas[h.h.id])&&Math.hypot(h.h.x-st.x,h.h.z-st.z)<20;
   const mia=postaMia(),o=mia?null:otros.get(p.de),s=o?o.s:st,q=o?o.pos:IP;
   G.encima.visible=p.fase===1&&(mia?!players[0].fp:!!o);
   if(p.fase!==1)return;

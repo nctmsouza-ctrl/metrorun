@@ -20,7 +20,7 @@ function suTorre(E){
   SU_TORRES.push(E);return u;}
 // desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos
 function suVer(E){const C=camera.position,e=C.x-25,n=12-C.z,den=cpEn(e,n,E.r),q=E.esc,esc=cpEn(e,n,[q[0]-0.5,q[1]-0.5,q[2]+2.2,q[3]+0.5]);let p=0;for(let i=1;i<E.F.length;i++)if(C.y>E.F[i]-0.2)p=i;
-  for(const u of E.us)if(u.st===2&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c.slice(0,2)!=="@m")continue;const k=+c.slice(2);m.visible=!den?k===0&&(!m.userData.fino||duDist(u,C.x,C.z)<CONFIG.mundo.radioInterior*0.6):k===p||esc&&Math.abs(k-p)<2;}}
+  for(const u of E.us)if(u.st===2&&u.cer&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c.slice(0,2)!=="@m")continue;const k=+c.slice(2);m.visible=!den?k===0&&(!m.userData.fino||duDist(u,C.x,C.z)<CONFIG.mundo.radioInterior*0.6):k===p||esc&&Math.abs(k-p)<2;}}
 function suMarco(E,L,p){const R=E.P[p],x=[Math.min(...R.map(r=>r[0])),Math.min(...R.map(r=>r[1])),Math.max(...R.map(r=>r[2])),Math.max(...R.map(r=>r[3]))];
   cpRecinto(L,E.F[p],suCielo(E,p)-0.004,[x[0]+0.35,x[1]+0.35,x[2]-0.35,x[3]-0.35],(E.lados||{})[p+L[0]],p>0);}
 function* suDetalle(E){const U=E.F.length-1,q=E.esc,H=[q[0]+0.1,q[1]+0.1,q[0]+4.3,q[3]-0.1],C=CPC;pyFr();PY=0;

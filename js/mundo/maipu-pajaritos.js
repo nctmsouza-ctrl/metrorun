@@ -65,7 +65,7 @@ function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
 // niveles a la vista: el propio; desde el borde del atrio, también los otros dos; desde la calle, el primero
 function pjVer(){const C=camera.position,e=C.x-25,n=12-C.z,torre=ptVer(e,n,C.y),den=!torre&&e>-104.6&&e<PJ_E&&n>PJ_S&&n<-16.2&&C.y<PJ_NO,p=!den?0:C.y<PJ_F[1]-0.2?0:C.y<PJ_F[2]-0.2?1:2,
     atrio=den&&e>-85&&e<-65&&n>-58&&n<-38,alto=!den&&!torre&&C.y>9;
-  for(const u of PAJARITOS.u2)if(u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=!torre&&!alto&&k===p||atrio&&Math.abs(k-p)<2||alto&&k===1;}}
+  for(const u of PAJARITOS.u2)if(u.st===2&&u.cer&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=!torre&&!alto&&k===p||atrio&&Math.abs(k-p)<2||alto&&k===1;}}
 /* ---- fachadas rectas ---- */
 // paño de placas: juntas finas cada 1,5 × 0,85 m sobre el muro
 function pjPlacas(s,c,a0,a1,y0,y1){const o=s==="n"||s==="e"?0.012:-0.012;for(let a=a0+1.5;a<a1-0.2;a+=1.5)pyCara("lac",s,c+o,a,a+0.025,y0,y1,PJC.junta);for(let y=y0+0.85;y<y1-0.1;y+=0.85)pyCara("lac",s,c+o,a0,a1,y,y+0.025,PJC.junta);}

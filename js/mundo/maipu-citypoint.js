@@ -32,8 +32,8 @@ function mrCityPoint(){
 // qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en la caja de escala, los vecinos
 function cpVer(){const C=camera.position,e=C.x-25,n=12-C.z,den=cpEn(e,n,[CP_W,CP_S,CP_P,CP_N])||cpEn(e,n,[CP_P,CP_S,CP_E,CP_A])||cpEn(e,n,[CP_P,CP_B,CP_E,CP_N])||C.y<0;
   let p=0;for(let i=1;i<CP_F.length;i++)if(C.y>CP_F[i]-0.2)p=i;const esc=cpEn(e,n,[-63,107.5,-53,114.5]);
-  for(const u of CITYPOINT.us)if(u.st===2&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c[0]!=="@")continue;const k=+c.slice(2);
-    m.visible=!den?k===1||k===2||k===0&&n>CP_A&&n<CP_B&&e>-49.8&&e<-33:k===p||(p===1||p===2)&&(k===1||k===2)||esc&&Math.abs(k-p)<2||p===0&&k===1&&e>-52;}}
+  for(const u of CITYPOINT.us)if(u.st===2&&u.cer&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c[0]!=="@")continue;const k=+c.slice(2);
+    m.visible=!den?deCalle(u,m)&&(k===1||k===2&&duDist(u,C.x,C.z)<CONFIG.mundo.radioOtroPiso||k===0&&n>CP_A&&n<CP_B&&e>-49.8&&e<-33):m.userData.fino&&duDist(u,C.x,C.z)>CONFIG.mundo.radioFinoMall?false:k===p||(p===1||p===2)&&(k===1||k===2)&&!m.userData.fino||esc&&Math.abs(k-p)<2||p===0&&k===1&&e>-52;}}
 /* ---- suelos fijos: se pisan aunque el detalle todavía no haya cargado ---- */
 function cpLosa(e0,n0,e1,n1,y0,y1){addBox(pyX((e0+e1)/2),y0,pyZ((n0+n1)/2),e1-e0,y1-y0,n1-n0,"f");}
 function cpSuelos(){const C=CPC,h=CONFIG.cityPoint.hoyo,H=[h.x0-25,12-h.z1,h.x1-25,12-h.z0],[f0,g0,f1,g1]=CP_FOSO,S=CP_F[1]-CP_LOSA;

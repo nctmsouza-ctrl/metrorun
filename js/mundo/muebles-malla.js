@@ -38,7 +38,7 @@ function aemit(k,V,N,UV,idx,col,o,cols){fbase();const X=xfm(o),B=abat(k,false),i
     W.push(w);
     WN.push(wn);
     B.p.p3(w[0],w[1],w[2]);B.n.p3(wn[0],wn[1],wn[2]);
-    if(UV)B.uv.p2(UV[j][0],UV[j][1]);
+    if(ALI)B.uv.p2(ALI[0],ALI[1]);else if(UV)B.uv.p2(UV[j][0],UV[j][1]);
     else{
       const ax=Math.abs(n[0]),ay=Math.abs(n[1]),az=Math.abs(n[2]);
       if(ay>=ax&&ay>=az)B.uv.p2(p[0]/ts,p[2]/ts);

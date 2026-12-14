@@ -23,7 +23,7 @@ function mrMeds(){
 }
 // solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde la terraza, el último
 function meVer(){const C=camera.position,e=C.x-25,n=12-C.z,den=cpEn(e,n,[ME_W,ME_S,ME_E,ME_N]);let p=0;for(let i=1;i<5;i++)if(C.y>ME_F[i]-0.2)p=i;const esc=cpEn(e,n,[-66.5,155.5,-57,161.5]);
-  for(const u of MEDSE.us)if(u.st===2&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c[0]!=="@")continue;const k=+c.slice(2);m.visible=!den?k===0:k===p||esc&&Math.abs(k-p)<2;}}
+  for(const u of MEDSE.us)if(u.st===2&&u.cer&&u.meshes)for(const m of u.meshes){const c=m.userData.ch;if(!c||c[0]!=="@")continue;const k=+c.slice(2);m.visible=!den?k===0&&deCalle(u,m):k===p||esc&&Math.abs(k-p)<2;}}
 // ventana corrida: vidrio verdoso con choque, perfiles delgados cada 1,3 m
 function meCinta(s,c,a0,a1,y0,y1){const F=pySal(s,c),n=Math.max(1,Math.round((a1-a0)/1.3));F(a0,a1,y0,y1,-0.14,-0.125,"glass",MEC.vid,true);for(let i=0;i<=n;i++){const a=Math.min(a1-0.05,a0+(a1-a0)*i/n);F(a,a+0.05,y0,y1,-0.18,-0.09,"met",CPC.oscuro);}for(const y of [y0,y1-0.05])F(a0,a1,y,y+0.05,-0.18,-0.06,"met",CPC.alum);}
 // juntas de los paneles grises: franjas por antepecho y cortes alternados

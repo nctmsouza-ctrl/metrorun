@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 58 KB, 714 líneas
+## js/config.js — 58 KB, 721 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -60,13 +60,17 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 27 KB, 472 líneas
+## js/mundo/arquitectura.js — 29 KB, 483 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437` `juntarChicos:464`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:52` `HIDU:194` `AQM:195` `hideify:196` `GFU:204` `GFAKE:206` `amat:235` `aStore:286` `ALISO:288` `alisoDe:289` `alisar:291` `ALI:296` `abat:297` `aq:307` `abx:327` `FRM:336` `setFr:337` `WP:347` `lq:348` `alb:351` `fq:357` `hq:360` `lrb:365` `aseg:371` `acylL:378` `ivMinus:384` `rectMinus:394` `wallF:417` `floorF:418` `acolW:423` `acol:430` `alit:436` `gridDel:437` `ALODM:447` `aflush:448` `juntarChicos:475`
 
-## js/mundo/arquitectura-unidades.js — 13 KB, 222 líneas
+## js/mundo/arquitectura-unidades.js — 14 KB, 231 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
-`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:49` `setHid:63` `GFX:64` `updArq:65` `SDO:99` `sideC:100` `sideL:101` `asp:103` `sbx:104` `sq:109` `opsOf:113` `holesOf:114` `roomOf:118` `AWHT:124` `propUV:125` `sprop:126` `glassFake:131` `lodShell:140` `detShell:166` `winAsm:188` `doorAsm:215`
+`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:49` `duGrande:65` `duVer:66` `setHid:71` `GFX:72` `updArq:73` `SDO:108` `sideC:109` `sideL:110` `asp:112` `sbx:113` `sq:118` `opsOf:122` `holesOf:123` `roomOf:127` `AWHT:133` `propUV:134` `sprop:135` `glassFake:140` `lodShell:149` `detShell:175` `winAsm:197` `doorAsm:224`
+
+## js/mundo/arquitectura-lejana.js — 3 KB, 22 líneas
+_color medio lineal de la textura de un material, medido al crearla (mkTS)_
+`LEJANAS:5` `lejanasArmar:8` `lejanasVer:21`
 
 ## js/mundo/arquitectura-partes.js — 13 KB, 231 líneas
 _soportes laterales de fierro bajo el toldo_

@@ -125,15 +125,15 @@ function mrPumay(){
   AS=null;ACH="";
   mmAdd(cx,cz,W,D);
   // muebles: una unidad de detalle por sector de ~24×22 m (ambos pisos), así solo se arma lo cercano sin multiplicar las llamadas de dibujo
-  const SEC={},unidad=(e0,n0,e1,n1,fn)=>{const k=Math.floor(((e0+e1)/2-PY_W)/24)+":"+Math.floor(((n0+n1)/2-PY_S)/22),S=SEC[k]||(SEC[k]={e0,n0,e1,n1,f:[]});
-    S.e0=Math.min(S.e0,e0);S.n0=Math.min(S.n0,n0);S.e1=Math.max(S.e1,e1);S.n1=Math.max(S.n1,n1);S.f.push(fn);};
+  const SEC={},unidad=(e0,n0,e1,n1,fn,y)=>{const k=Math.floor(((e0+e1)/2-PY_W)/24)+":"+Math.floor(((n0+n1)/2-PY_S)/22),S=SEC[k]||(SEC[k]={e0,n0,e1,n1,f:[]});
+    S.e0=Math.min(S.e0,e0);S.n0=Math.min(S.n0,n0);S.e1=Math.max(S.e1,e1);S.n1=Math.max(S.n1,n1);S.f.push(fn);fn.p=y>=PY_F2-0.1?1:0;};
   for(const [piso,lista] of [[PY_F1,PY_L1],[PY_F2,PY_L2]])for(const [id,e0,n0,e1,n1,front,rubro,color] of lista){
     const h=piso>1?(e0>=-61.7&&n0<85?PY_ALA-0.3:PY_TECHO-0.3)-piso:PY_LOSA-piso,bloq=PY_MEC.filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0).map(m=>[m[0]-0.6,m[1]-0.6,m[2]+0.6,m[3]+0.6]).concat(piso>1?[]:[PY_ASC,...PY_PTA].filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0));
-    unidad(e0,n0,e1,n1,()=>mlLocal({...pyDentro(e0,n0,e1,n1),y:piso,h,front,rubro,color,bloq,seed:Math.round(117000+e0*13+n0*7+piso)}));}
-  for(const [e,n,t,y] of PY_MODULOS)unidad(e-1,n-0.7,e+1,n+0.7,()=>{PY=y;PF={ou:pyX(e-1.0),ov:pyZ(n+0.7),k:0};mlModulo(t,aRand(Math.round(e*31+n)));});
+    unidad(e0,n0,e1,n1,()=>mlLocal({...pyDentro(e0,n0,e1,n1),y:piso,h,front,rubro,color,bloq,seed:Math.round(117000+e0*13+n0*7+piso)}),piso);}
+  for(const [e,n,t,y] of PY_MODULOS)unidad(e-1,n-0.7,e+1,n+0.7,()=>{PY=y;PF={ou:pyX(e-1.0),ov:pyZ(n+0.7),k:0};mlModulo(t,aRand(Math.round(e*31+n)));},y);
   for(const k in SEC){const S=SEC[k],ub=duOf(pyX((S.e0+S.e1)/2),pyZ((S.n0+S.n1)/2),(S.e1-S.e0)/2,(S.n1-S.n0)/2,true);
     ub.blds.push({cx:pyX((S.e0+S.e1)/2),cz:pyZ((S.n0+S.n1)/2),W:S.e1-S.e0,D:S.n1-S.n0,face:"s",kind:"shop",op:[],lv:[],seed:117,noDet:false,
-      gen:function*(){for(const fn of S.f){pyFr();fn();pyFr();PY=0;yield;}}});}
+      gen:function*(){for(const fn of S.f){pyFr();ACH="@y"+fn.p;fn();ACH="";pyFr();PY=0;yield;}}});ub.alto2=PY_F2;}
   const rec={x0:pyX(PY_W),x1:pyX(PY_E),z0:pyZ(PY_N),z1:pyZ(PY_S),y0:-1,y1:PY_PAR,kind:"shop"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);
   // una caja de botín por local, en el rincón que los muebles le dejan libre
   for(const [piso,lista] of [[PY_F1,PY_L1],[PY_F2,PY_L2]])for(const [id,e0,n0,e1,n1,front,rubro] of lista){

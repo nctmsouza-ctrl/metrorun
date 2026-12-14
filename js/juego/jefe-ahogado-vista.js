@@ -198,7 +198,7 @@ let AHO_TAPAS=null;
 function ahogadoTapas(){
   if(AHO_TAPAS||!started)return;AHO_TAPAS=new THREE.Group();
   const geo=new THREE.CylinderGeometry(0.62,0.62,0.05,20),mat=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:0.55,metalness:0.6}),aro=new THREE.TorusGeometry(0.66,0.05,6,24).rotateX(Math.PI/2);
-  for(const [x,z] of AHO.tapas){const y=groundYAt(x,z)+0.03;const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;AHO_TAPAS.add(m);const r=new THREE.Mesh(aro,mat);r.position.set(x,y+0.01,z);AHO_TAPAS.add(r);}
+  [geo,aro].forEach((g,q)=>{const m=new THREE.InstancedMesh(g,mat,AHO.tapas.length),M=new THREE.Matrix4();AHO.tapas.forEach(([x,z],i)=>m.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.03+q*0.01,z)));m.frustumCulled=false;m.receiveShadow=true;AHO_TAPAS.add(m);});
   scene.add(AHO_TAPAS);
 }
 

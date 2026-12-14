@@ -47,7 +47,8 @@ fn(S,al,hh,ro);
     };
     return smoothT(t);
     }; // ya está en la GPU: soltar la copia en RAM
-  return {map:T(al),normalMap:T(nd),roughnessMap:T(rd)};}
+  const md=[0,0,0];for(let i=0;i<S*S;i+=7)for(let q=0;q<3;q++)md[q]+=al[i*4+q];const R={map:T(al),normalMap:T(nd),roughnessMap:T(rd)},sr=R.map.encoding===THREE.sRGBEncoding;
+  R.medio=md.map(v=>{v/=255*Math.ceil(S*S/7);return sr?Math.pow(v,2.2):v;});return R;}
 const ATX={},ATS={};
 (function(){const R=aRand(9091),C=(al,i,r,g,b)=>{al[i*4]=r;al[i*4+1]=g;al[i*4+2]=b;};
   // revoque/estuco pintable (2 m)
@@ -278,12 +279,22 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
       }
     }
     if(k==="reja"){m.alphaTest=0.5;m.roughness=0.5;}if(k==="hoja")m.alphaTest=0.5;}
-  if(lod)hideify(m);return AQM[key]=m;}
+  if(lod)hideify(m);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
 
 /* ---- acumulador de geometría (lotes por material) ---- */
 let AS=null,ACELL=-1,ACH="",ACM=[1,1,1],AGR=0,AY0=0,AIN=null,AU0=0,AV0=0,ACOL=null,ALIT=null;
 function aStore(){return {B:{}};}
-function abat(k,ext){
+// los materiales sin textura se dibujan juntos: su aspereza, brillo y metal van en el UV, que no usan. "lisof": los que de lejos no se dibujan. La luz ("lamp"), solo en interiores
+const ALISO={lac:0,dark:0,espejo:0,porc:0,lamp:0,plas:1,goma:1,cromo:1};
+function alisoDe(k){if(!(k in ALISO)||ATX[k])return null;const fijo=AS===ASTAT;if(k==="lamp"&&fijo)return null;
+  return {k:ALISO[k]||k==="porc"&&!fijo?"lisof":"liso",m:k==="lamp"?[1,-2]:[AROUGH[k]||0.6,(k==="porc"||k==="cromo"||k==="espejo"?42:k==="lac"?28:16)+(k==="cromo"?0.55:0)]};}
+function alisar(m){const q=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,r);const R=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn("alisar: falta "+a);s.fragmentShader=s.fragmentShader.replace(a,b);};
+    s.vertexShader="varying vec2 vLiso;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vLiso=uv;");
+    s.fragmentShader="varying vec2 vLiso;\n"+s.fragmentShader;R("#include <envmap_common_pars_fragment>","#include <envmap_common_pars_fragment>\n#define envMapIntensity (floor(vLiso.y+.01)*.01)");
+    R("#include <roughnessmap_fragment>","float roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
+    R("gl_FragColor = vec4( outgoingLight, diffuseColor.a );","gl_FragColor = vec4( vLiso.y<-1. ? diffuseColor.rgb : outgoingLight, diffuseColor.a );");};return m;}
+let ALI=null; // aspereza y brillo del material que se está agregando
+function abat(k,ext){const li=alisoDe(k);ALI=li&&li.m;if(li)k=li.k;
   const key=k+ACH;
   let B=AS.B[key];
   if(!B)
@@ -301,7 +312,7 @@ function aq(k,a,b,c,d,col,X,uvr){if(SIN_DIBUJO)return;
   const bx=ny*tz,by=nz*tx-nx*tz,bz=-ny*tx,ts=ATS[k]||1,lamp=k==="lamp";
   const m0=lamp?1:ACM[0],m1=lamp?1:ACM[1],m2=lamp?1:ACM[2];
   for(let q=0;q<4;q++){const p=q===0?a:q===1?b:q===2?c:d,px=p[0]-AU0,pz=p[2]-AV0;B.p.p3(p[0],p[1],p[2]);B.n.p3(nx,ny,nz);
-    const uu=uvr?(q===0||q===3?uvr[0]:uvr[2]):(px*tx+pz*tz)/ts,vv=uvr?(q<2?uvr[1]:uvr[3]):(px*bx+p[1]*by+pz*bz)/ts;B.uv.p2(uu,vv);
+    const uu=uvr?(q===0||q===3?uvr[0]:uvr[2]):(px*tx+pz*tz)/ts,vv=uvr?(q<2?uvr[1]:uvr[3]):(px*bx+p[1]*by+pz*bz)/ts;if(ALI)B.uv.p2(ALI[0],ALI[1]);else B.uv.p2(uu,vv);
     let f=1;
     if(!lamp){
       if(AGR)f*=1-0.3*Math.exp(-Math.max(0,p[1]-AY0)*1.6);
@@ -433,7 +444,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[],A_FINO=new Set(["met","plas","goma","cromo","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
+const ALODM=[],A_FINO=new Set(["met","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));
@@ -453,7 +464,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k)||!lod&&B.k==="porc";if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;else if(lod&&B.k!=="gfake"&&/^@orq/.test(B.ch))m.userData.cerca=CONFIG.mundo.radioCasas;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;else if(lod&&B.k!=="gfake"&&/^@orq/.test(B.ch))m.userData.cerca=CONFIG.mundo.radioCasas;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
@@ -463,7 +474,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
 // junta los lotes chicos de edificios (menos los de la torre de Pajaritos, @tv, que se apagan por piso) que comparten material: cada lote cuesta una llamada de dibujo por pocos triángulos
 function juntarChicos(L,max,lado){const G=new Map(),out=[];L=L.flatMap(m=>{const c=m.userData.ch||"",fi=m.userData.fino&&/^@(or|su)/.test(c);if(!fi&&(/^@tv/.test(c)||m.geometry.index.count<CONFIG.mundo.edificioPesado*3||!m.geometry.attributes.position))return [m];const q=fi?partirLote(m,2500,90):partirLote(m,CONFIG.mundo.edificioPesado,200);if(q.length>1){scene.remove(m);for(const h of q){h.matrixAutoUpdate=false;h.updateMatrix();scene.add(h);}}return q;});
   for(const m of L){const c=m.geometry.boundingSphere.center,t=m.geometry.index.count/3;
-    if(/^@tv/.test(m.userData.ch||"")||t>max||m.geometry.index.count<m.geometry.attributes.position.count){out.push(m);continue;}const k=m.material.uuid+"|"+Object.keys(m.geometry.attributes).join()+"|"+(q=>Math.floor(c.x/q)+"."+Math.floor(c.z/q))(m.userData.fino||m.userData.cerca?lado/2:lado)+"|"+(m.userData.cerca||0);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
+    if(/^@tv/.test(m.userData.ch||"")||t>max||m.geometry.index.count<m.geometry.attributes.position.count){out.push(m);continue;}const k=m.material.uuid+"|"+Object.keys(m.geometry.attributes).join()+"|"+(q=>Math.floor(c.x/q)+"."+Math.floor(c.z/q))(lado/2)+"|"+(m.userData.cerca||0);let l=G.get(k);if(!l)G.set(k,l=[]);l.push(m);}
   for(const l of G.values()){if(l.length<2){out.push(l[0]);continue;}const g=new THREE.BufferGeometry(),n=l.reduce((s,m)=>s+m.geometry.attributes.position.count,0);
     for(const a in l[0].geometry.attributes){const s=l[0].geometry.attributes[a].itemSize,v=new Float32Array(n*s);let o=0;for(const m of l){v.set(m.geometry.attributes[a].array,o);o+=m.geometry.attributes[a].array.length;}g.setAttribute(a,new THREE.BufferAttribute(v,s));}
     const I=new Uint32Array(l.reduce((s,m)=>s+m.geometry.index.count,0));let o=0,b=0;for(const m of l){const q=m.geometry.index.array;for(let i=0;i<q.length;i++)I[o++]=q[i]+b;b+=m.geometry.attributes.position.count;scene.remove(m);m.geometry.dispose();}

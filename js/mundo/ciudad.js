@@ -189,7 +189,7 @@ const BATM=[];  // mallas de lotes estáticos: se ocultan pasada la niebla (ver 
 // Un lote pesado se parte en celdas que comparten vértices: así no se dibuja (ni da sombra) lo que queda fuera de la vista.
 // Lo menudo (tiras de menos de 5 cm, piezas de menos de 30 cm y el fierro bajo de la plaza) va aparte y se oculta pasados LOTE_LEJOS m:
 // a esa distancia mide menos de un punto de pantalla de ancho. Postes, faroles y cables gruesos se ven siempre.
-const LOTE_MAX=4000,LOTE_LEJOS=95;
+const LOTE_MAX=4000,LOTE_LEJOS=75;
 function partirLote(m,max=LOTE_MAX,cel=80){const g=m.geometry,I=g.index.array,P=g.attributes.position.array;if(I.length/3<=max){if(!g.boundingSphere)g.computeBoundingSphere();return [m];}
   const C=new Map(),met=m.name==="PZ_MET",d2=(a,b)=>(P[a]-P[b])**2+(P[a+1]-P[b+1])**2+(P[a+2]-P[b+2])**2;
   for(let i=0;i<I.length;i+=3){const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3,ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],

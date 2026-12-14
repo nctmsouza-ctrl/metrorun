@@ -59,7 +59,7 @@ for(const q of ARS.cajas){
 // la puerta se cierra cuando el armario vuelve a tener cosas
 function updArmarios(dt){
   for(const c of ARMARIOS)if(c.g){
-    c.g.visible=Math.hypot(c.x-st.x,c.z-st.z)<110;
+    c.g.visible=Math.hypot(c.x-st.x,c.z-st.z)<45;
     c.puerta.rotation.y+=((abreEn(c)?-1.9:0)-c.puerta.rotation.y)*Math.min(1,4*dt);
   }
 }

@@ -97,7 +97,7 @@ if(zonaVa("feria"))buildFeria();
 if(zonaVa("torre"))torreRegistrar();
 vecinosUsar();
 estanqueConstruir();
-flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));
+flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));lejanasArmar();
 buildGrid();
 
 // respiraderos de vapor

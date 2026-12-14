@@ -668,6 +668,13 @@ const CONFIG = {
     loteChico: [2000, 300],  // triángulos y m: lotes de edificio más chicos que esto se juntan con los del mismo material en ese cuadro
     edificioPesado: 1500,    // triángulos: el lote de un edificio que pasa de esto aparta sus piezas menudas, que de lejos no se ven
     lotePesado: [9000, 300], // triángulos y m: un lote más pesado se parte en cuadros de ese lado
+    radioDesdeMall: 150,     // m: hasta dónde se dibuja la calle desde adentro de un mall
+    radioFinoMall: 9,        // m: adentro de un mall, los fierros y plásticos de cada sector (miden unos 24 m) se dibujan hasta aquí
+    radioOtroPiso: 12,       // m: en el mall chico, los muebles del piso en que no se está
+    radioTextura: 110,       // m: más lejos, los edificios se dibujan sin textura y de una sola vez por cuadro (arquitectura-lejana.js)
+    cuadroLejano: 150,       // m: lado de ese cuadro
+    piezaLejana: 0.04,       // m²: las piezas más chicas no entran en la versión lejana
+    radioInteriorVer: 30,    // m: más lejos, un interior no se dibuja y la puerta se ve cerrada u oscura
     radioInterior: 20,       // m: los fierros y plásticos de un interior se dibujan hasta esta distancia del edificio
     radioFierros: 180,       // m: barandas y fierros de la plaza (de lejos miden menos de un punto de pantalla)
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)

@@ -158,7 +158,7 @@ const PT_ARMA={
 /* ---- qué se dibuja. Lo llama pjVer antes de cada pasada: el piso de la cámara (en la escala, los dos vecinos) y, afuera, el vidrio con interior simulado ---- */
 function ptVer(e,n,y){const u=PT.u,[a,b,c,d]=PJ_NUCLEO,nuc=e>a-0.3&&e<c&&n>b&&n<d,den=y>PJ_PAR-1.8&&y<PJ_TT-0.1&&(nuc||n>PT.S&&(e>PT.W&&e<PT.X&&n<PT.N||e>=PT.X&&e<PT.E&&n<PT.M)),
     f=(y-PJ_PAR)/PT.H+1,k0=Math.floor(f),k1=nuc?Math.ceil(f-0.35):k0,cerca=e>-75&&e<-30&&n>-82&&n<-12;
-  if(u&&u.st===2&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=k===0?cerca:den&&(k===k0||k===k1);}
+  if(u&&u.st===2&&u.cer&&u.meshes)for(const m of u.meshes){const k=+m.userData.ch.slice(2);m.visible=k===0?cerca:den&&(k===k0||k===k1);}
   // vidrio de afuera: se quita el de los paños que uno tiene de espaldas (X y M son los del rincón de la planta en L)
   if(!PT.ve.length)PT.ve=ALODM.filter(m=>(m.userData.ch||"").startsWith("@tv"));
   const q={"@tvX":den&&e<PT.X,"@tvM":den&&n<PT.M,"@tvR":den};for(const m of PT.ve){const o=q[m.userData.ch];if(o)m.visible=false;else if(m.userData.pt)m.visible=true;m.userData.pt=o;}
