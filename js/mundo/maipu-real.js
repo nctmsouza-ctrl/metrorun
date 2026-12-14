@@ -156,7 +156,7 @@ function maipuReal(){
   for(const [id,cat,h,pisos,P,rects] of M.edificios){
     if(id===117)continue; // el mall chico de 5 de Abril va hecho a mano (maipu-pumay.js)
     if(OR_HECHOS.has(id))continue; // la hilera de Alberto Llona que ya va a mano (maipu-oriente-base.js)
-    if(id===118||id===3)continue; // City Point (maipu-citypoint.js); el 3 es un volumen suelto dentro de su ala norte
+    if(id===118||id===3||id===2)continue; // City Point (maipu-citypoint.js) y el centro médico de Chacabuco (maipu-meds.js); el 3 es un volumen suelto dentro de su ala norte
     if(id===116)continue; // el mall grande de Pajaritos, también (maipu-pajaritos.js)
     if(rects.length&&MR_USO[cat]){ // fachada e interior del juego, en los rectángulos que cubren la planta
       // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
@@ -194,7 +194,7 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
-  mrPumay();mrPajaritos();mrCityPoint();mrOriente();maipuPlazaMetro(); // los malls, la hilera de Alberto Llona y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
+  mrPumay();mrPajaritos();mrCityPoint();mrMeds();mrOriente();maipuPlazaMetro(); // los malls, la hilera de Alberto Llona y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }

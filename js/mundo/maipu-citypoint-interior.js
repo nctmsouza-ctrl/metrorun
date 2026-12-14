@@ -23,7 +23,7 @@ function* cityPointDetalle(){const C=CPC;pyFr();PY=0;
   // paso desde la bajada: dintel rojo y reja a medio subir
   ACH="@m0";{const F=pySal("e",CP_FOSO[0]);F(127.4,131.4,-1.5,-0.4,0.01,0.12,"lac",C.rojo);F(128.6,130.2,-1.15,-0.75,0.12,0.14,"lac",C.blanco);F(127.4,131.4,-1.75,-1.5,-0.1,0.0,"pycor",C.zinc);}
   yield;pyFr();
-  ACH="";cpEscala();yield;pyFr();cpMecanica();yield;pyFr();
+  ACH="";cpEscala(CP_ESC,CP_ASC[3],CP_F,1,CP_T-0.35);yield;pyFr();cpMecanica();yield;pyFr();
   // medianeras pintadas por dentro
   for(const p of [1,2]){ACH="@m"+p;const y=CP_F[p],t=cpCielo(p),b=C3(0xd9d5cc);pyCara("pint","n",CP_S+0.305,CP_W+0.3,CP_E-0.3,y,t,b);pyCara("pint","s",CP_N-0.305,CP_W+0.3,CP_E-0.3,y,t,b);pyCara("pint","e",CP_W+0.305,CP_S+0.3,CP_N-0.3,y,t,b);}
   for(let p=3;p<7;p++){ACH="@m"+p;const y=CP_F[p],t=cpCielo(p);pyCara("pint","s",CP_TN-0.305,CP_TW+0.3,CP_TE-0.3,y,t,C3(0xdcdad2));}
@@ -37,17 +37,18 @@ function cpTramo(e0,e1,n0,n1,y0,r,k,dir){ // k huellas desde y0; dir: -1 sube ha
   const p=(e1-e0)/k,C=CPC;for(let i=0;i<k;i++){const y=y0+r*(i+1),a=dir>0?e0+p*i:e1-p*(i+1);pyBC("pyter",a,n0,a+p,n1,y-0.22,y,C.granitoC,8);pyB("goma",dir>0?a:a+p-0.04,n0,dir>0?a+0.04:a+p,n1,y,y+0.005,C.negro);}
   const a=dir>0?e0:e1,b=dir>0?e1:e0,Y0=y0+r,Y1=y0+r*k;for(const n of [n0+0.04,n1-0.04]){aseg("met",pyP3(a,Y0+0.9,n),pyP3(b,Y1+0.9,n),0.05,C.negro);for(let i=0;i<=4;i++)aseg("met",pyP3(a+(b-a)*i/4,Y0+(Y1-Y0)*i/4,n),pyP3(a+(b-a)*i/4,Y0+(Y1-Y0)*i/4+0.9,n),0.03,C.negro);}
   lq("conc",pyP3(a,y0-0.12,n0),pyP3(b,Y1-0.3,n0),pyP3(b,Y1-0.3,n1),pyP3(a,y0-0.12,n1),C.horm);}
-function cpEscala(){const C=CPC,[e0,n0,e1,n1]=CP_ESC,A=[108.62,110.04],B=[110.16,111.58],x0=-60.7,x1=-57.9;
-  for(let p=1;p<6;p++){const y=CP_F[p],h=CP_F[p+1]-y,N=2*Math.ceil(h/2/0.238),r=h/N,k=N/2;
+// E = caja de la escala, n2 = frente de los ascensores, F = niveles, p0 = nivel de la calle, T = cielo del último (la usa también maipu-meds-interior.js)
+function cpEscala(E,n2,F,p0,T){const C=CPC,[e0,n0,e1,n1]=E,A=[n0+0.12,n0+1.54],B=[n0+1.66,n0+3.08],x0=e0+1.5,x1=e0+4.3,U=F.length-1;
+  for(let p=p0;p<U;p++){const y=F[p],h=F[p+1]-y,N=2*Math.ceil(h/2/0.238),r=h/N,k=N/2;
     cpTramo(x0,x1,A[0],A[1],y,r,k-1,-1);pyBC("pyter",e0+0.08,A[0],x0,B[1],y+r*k-0.22,y+r*k,C.granitoC);cpTramo(x0,x1,B[0],B[1],y+r*k,r,k-1,1);}
   // en el último nivel no sube otro tramo: baranda
-  const y=CP_F[6];pyBC("met",x1,A[0],x1+0.05,A[1],y+0.95,y+1.0,C.negro);pyBC("glass",x1+0.01,A[0],x1+0.03,A[1],y,y+0.95,C.vidrio);
+  const y=F[U];pyBC("met",x1,A[0],x1+0.05,A[1],y+0.95,y+1.0,C.negro);pyBC("glass",x1+0.01,A[0],x1+0.03,A[1],y,y+0.95,C.vidrio);
   // muros de la caja y núcleo de ascensores, piso a piso (las puertas a la escala miran al oriente)
-  for(let p=1;p<7;p++){const a=CP_F[p],t=p<6?CP_F[p+1]:CP_T-0.35,q=C3(0xd6d3ca);
-    pyBC("pint",e0-0.075,n0-0.1,e0+0.075,CP_ASC[3],a,t,q);pyBC("pint",e0,n0-0.1,e1,n0+0.1,a,t,q);pyBC("pint",e0,n1-0.1,e1,n1+0.08,a,t,q);mdTab("e",e1,n0,CP_ASC[3],a,t,[[109.2,111.1,a,a+2.2]],q);
-    const F=pySal("e",e1);for(const n of [109.14,111.1])F(n,n+0.06,a,a+2.25,-0.1,0.1,"met",C.alum);F(109.14,111.16,a+2.2,a+2.26,-0.1,0.1,"met",C.alum);F(109.25,109.3,a+0.01,a+2.18,0.1,1.0,"met",C3(0x8a3a30));F(111.3,111.6,a+1.5,a+1.8,0.08,0.09,"lac",C.azul);
-    pyBC("pint",e0+0.08,n1+0.08,e1-0.08,CP_ASC[3]-0.1,a,t,C.horm,63);mdTab("n",CP_ASC[3],e0,e1,a,t,[],q);
-    const G=pySal("n",CP_ASC[3]);for(const e of [-60.9,-58.6]){G(e-0.62,e+0.62,a,a+2.25,0.08,0.12,"met",C.granito);const g=(p*3+Math.round(-e))%4===0?0.35:0.01;G(e-0.5,e-g/2,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);G(e+g/2,e+0.5,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);if(g>0.1)G(e-g/2,e+g/2,a+0.01,a+2.12,0.121,0.125,"dark",C.negro);G(e+0.72,e+0.84,a+1.0,a+1.25,0.08,0.1,"cromo",C.zinc);}}}
+  for(let p=p0;p<=U;p++){const a=F[p],t=p<U?F[p+1]:T,q=C3(0xd6d3ca);
+    pyBC("pint",e0-0.075,n0-0.1,e0+0.075,n2,a,t,q);pyBC("pint",e0,n0-0.1,e1,n0+0.1,a,t,q);pyBC("pint",e0,n1-0.1,e1,n1+0.08,a,t,q);mdTab("e",e1,n0,n2,a,t,[[n0+0.7,n0+2.6,a,a+2.2]],q);
+    const G=pySal("e",e1);for(const n of [n0+0.64,n0+2.6])G(n,n+0.06,a,a+2.25,-0.1,0.1,"met",C.alum);G(n0+0.64,n0+2.66,a+2.2,a+2.26,-0.1,0.1,"met",C.alum);G(n0+0.75,n0+0.8,a+0.01,a+2.18,0.1,1.0,"met",C3(0x8a3a30));G(n0+2.8,n0+3.1,a+1.5,a+1.8,0.08,0.09,"lac",C.azul);
+    pyBC("pint",e0+0.08,n1+0.08,e1-0.08,n2-0.1,a,t,C.horm,63);mdTab("n",n2,e0,e1,a,t,[],q);
+    const H=pySal("n",n2);for(const e of [e0+1.3,e0+3.6]){H(e-0.62,e+0.62,a,a+2.25,0.08,0.12,"met",C.granito);const g=(p*3+Math.round(-e))%4===0?0.35:0.01;H(e-0.5,e-g/2,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);H(e+g/2,e+0.5,a+0.01,a+2.12,0.12,0.14,"cromo",C.zinc);if(g>0.1)H(e-g/2,e+g/2,a+0.01,a+2.12,0.121,0.125,"dark",C.negro);H(e+0.72,e+0.84,a+1.0,a+1.25,0.08,0.1,"cromo",C.zinc);}}}
 // mecánica del pasillo al patio de comidas: sube hacia el poniente
 function cpMecanica(){const C=CPC,[e0,n0,e1,n1]=CP_MEC,a=CP_F[1],b=CP_F[2],N=20,p=(e1-e0)/N,h=b-a;
   for(let i=0;i<N;i++){const y=a+h*(i+1)/N,x=e1-p*(i+1);pyBC("met",x,n0+0.12,x+p,n1-0.12,y-0.25,y,C3(0x5c5f62),8);}
@@ -58,11 +59,13 @@ function cpMecanica(){const C=CPC,[e0,n0,e1,n1]=CP_MEC,a=CP_F[1],b=CP_F[2],N=20,
   const y=b,[v0,w0,v1,w1]=CP_VMEC,B=(x0,z0,x1,z1)=>{const hz=x1-x0>z1-z0;pyB("pygra",x0-(hz?0:0.05),z0-(hz?0.05:0),x1+(hz?0:0.05),z1+(hz?0.05:0),y,y+0.12,C.granito);pyB("glass",x0-(hz?0:0.012),z0-(hz?0.012:0),x1+(hz?0:0.012),z1+(hz?0.012:0),y+0.12,y+1,C.vidrio);pyB("cromo",x0-(hz?0:0.03),z0-(hz?0.03:0),x1+(hz?0:0.03),z1+(hz?0.03:0),y+1,y+1.06,C.zinc);pyCol(x0-0.05,z0-0.05,x1+0.05,z1+0.05,y,y+1.06);};
   ACH="@m2";B(v0,w0,v1,w0);B(v0,w1,v1,w1);B(v1,w0,v1,w1);ACH="";}
 /* ---- tabiques y frente de cada recinto ---- */
-function cpMarco(L,p){const [id,e0,n0,e1,n1,s,tipo,o]=L,y=CP_F[p],t=cpCielo(p)-0.004,ext=p>2?[CP_TW+0.35,CP_TS+0.35,CP_TE-0.35,CP_TN-0.35]:p===0?[CP_SUB[0]+0.05,CP_SUB[1]+0.05,CP_SUB[2]-0.05,CP_SUB[3]-0.05]:[CP_W+0.35,CP_S+0.35,CP_E-0.35,CP_N-0.35];
+function cpMarco(L,p){cpRecinto(L,CP_F[p],cpCielo(p)-0.004,p>2?[CP_TW+0.35,CP_TS+0.35,CP_TE-0.35,CP_TN-0.35]:p===0?[CP_SUB[0]+0.05,CP_SUB[1]+0.05,CP_SUB[2]-0.05,CP_SUB[3]-0.05]:[CP_W+0.35,CP_S+0.35,CP_E-0.35,CP_N-0.35],CP_LADOS[p+L[0]],p>2);}
+// ext = cara interior de la fachada (ahí no va tabique) · solo = lados que llevan tabique · clin = puertas de madera
+function cpRecinto(L,y,t,ext,solo,clin){const [id,e0,n0,e1,n1,s,tipo,o]=L;
   // lados: se arman salvo que caigan en un muro de fachada; los sectores "nada" ponen solo los que se indican en CP_LADOS
-  const lad={s:[e0,e1,n0,n0<=ext[1]],n:[e0,e1,n1,n1>=ext[3]],w:[n0,n1,e0,e0<=ext[0]],e:[n0,n1,e1,e1>=ext[2]]},solo=CP_LADOS[p+id];
+  const lad={s:[e0,e1,n0,n0<=ext[1]],n:[e0,e1,n1,n1>=ext[3]],w:[n0,n1,e0,e0<=ext[0]],e:[n0,n1,e1,e1>=ext[2]]};
   for(const q of "snwe"){const [a0,a1,c,fach]=lad[q];if(fach||solo!=null&&!solo.includes(q))continue;if(q===s&&o.f!=="nada"){
-      if(o.f==="puerta")mdPuerta(L,y,t,p>2?MDC.madera:C3(0xb8b4aa));else if(o.f==="tienda")cpTienda(s,c,a0,a1,y,t,C3(o.c));
+      if(o.f==="puerta")mdPuerta(L,y,t,clin?MDC.madera:C3(0xb8b4aa));else if(o.f==="tienda")cpTienda(s,c,a0,a1,y,t,C3(o.c));
       else{const v=(o.va||[[a0+0.4,a1-0.4]]).map(([a,b])=>[a,b,y,y+2.6]);mdTab(s,c,a0,a1,y,t,v);const F=pySal(s,c);for(const [a,b] of v){for(const x of [a-0.05,b])F(x,x+0.05,y,y+2.65,-0.09,0.09,"met",CPC.alum);F(a,b,y+2.6,y+2.65,-0.09,0.09,"met",CPC.alum);}}
       continue;}
     mdTab(q,c,a0,a1,y,t);}
