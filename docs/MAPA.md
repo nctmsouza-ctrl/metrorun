@@ -350,6 +350,10 @@ _hogar: camas armadas sin ropa, sillones corridos y repisas de loza casi vacías
 _tira de locales iguales: q = lista de "tipo:rubro:botín" (a abierta, v vitrina, c cerrada, t tapiada)_
 `suMural:9` `SN_K:71` `suQuioscos:72` `suMonumento:75`
 
+## js/mundo/maipu-sur-casas.js — 19 KB, 106 líneas
+_frontón de otro color: triángulo pegado al hastial, por tramos_
+`scPuerta:8` `scFronton:10` `scCasa:11` `scBalcon:15` `SC_MURO:71` `scMuro:72` `SC_PATIO:73` `scPatio:74` `SC_RC:80` `SC_CAJAS:102` `suCasas:103`
+
 ## js/mundo/maipu-real.js — 14 KB, 202 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
