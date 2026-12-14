@@ -238,7 +238,7 @@ const CONFIG = {
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
 
-  /* ---- Duelo 1v1 (js/core/red-duelo.js): partida creada con ?duelo=1 ---- */
+  /* ---- Duelo 1v1 (js/core/red-duelo.js): Duelo en el menú de inicio, o ?duelo=1 ---- */
   duelo: {
     jugadores: 2,
     dano: 1,           // multiplicador del daño de las armas contra el otro jugador
@@ -247,8 +247,14 @@ const CONFIG = {
     sobreTiro: 0.37,   // m de cuerpo por encima de la altura desde donde dispara
     atrasoMax: 0.3,    // s: hasta cuánto se retrocede al rival para compensar la conexión
     adelanto: 0.25,    // s que se le perdona a un tiro que llega antes de lo que da la cadencia
-    reaparecer: 3,     // s
-    proteccion: 1      // s sin recibir daño del rival al reaparecer
+    reaparecer: 3,     // s entre que uno muere y parte la ronda siguiente
+    proteccion: 1,     // s sin recibir daño del rival al aparecer
+    arena: { x: 1500, z: -200 }, // dónde está Techos de Pajaritos (js/mundo/duelo-arena.js): lejos del mapa, no se ve desde él
+    gana: 3,           // rondas para ganar: al mejor de 5
+    espera: 3,         // s desde que entra el segundo hasta la primera ronda
+    descanso: 6,       // s entre que termina un duelo y parte otro
+    aire: { desde: 45, hasta: 90, alto: 24, dano: 9, cada: 0.5 }, // aire contaminado: s en que empieza a subir y en que llega a "alto" m. Quita "dano" cada tantos s
+    zombis: { count: 4, mult: 1, radius: 7, lvl: 2, pool: ["walker", "runner", "walker", "punk"] } // por foco; hay dos, en la calle
   },
 
   /* ---- Habilidades: tres por vocación (js/juego/habilidades.js; lo que se ve, en habilidades-vista.js) ----

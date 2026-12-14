@@ -56,7 +56,7 @@ function reanimaA(id){
 }
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
-  if(e.t==="pega"||e.t==="duelo"){dueloSuceso(e);return;}
+  if(DUS_.includes(e.t)){dueloSuceso(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");

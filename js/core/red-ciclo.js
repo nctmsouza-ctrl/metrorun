@@ -133,6 +133,7 @@ function redPasoCiclo(w,js,dt){
       }
       if(c.t>0)continue;
       if(c.k==="muerto"){
+        if(w.duelo&&w.ronda&&w.ronda.f!=="espera")continue; // lo levanta la ronda siguiente
         j.caida=null;j.caidas++;s.inmovil=false;s.hp=hpMax(j.prog);s.invuln=2;s.sta=100;s.exh=false;
         torreSuelta(s);
         if(w.duelo)dueloVuelve(j);

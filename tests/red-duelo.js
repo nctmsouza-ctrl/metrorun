@@ -1,5 +1,5 @@
 // Duelo 1v1 (js/core/red-duelo.js): daño entre jugadores con el servidor real. Primero con clientes sin pantalla; al final, dos navegadores que se disparan.
-// Uso: node tests/red-duelo.js   (parte de npm run red). No saca fotos. --sin-navegador: solo la primera parte
+// Uso: node tests/red-duelo.js   (parte de npm run red). No saca fotos. --sin-navegador, --solo-navegador: solo una de las dos partes
 const WebSocket = require('ws');
 const { cargarMundo, HUELLA } = require('../sim/cargar-mundo');
 const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
@@ -15,12 +15,55 @@ function cliente() {
   c.tira = (id, d, n = 7) => c.di({ t: 'c', c: [[++c.seq, 0, 0, 0, 0, 0]], s: [[id, ...d, 1, 8, 0].slice(0, n)] });
   return c;
 }
+// la arena se recorre: cada tablón en los dos sentidos, cada tramo de escala y cada nivel de andamio con un salto simple
+const RECORRE = `(()=>{
+  dueloArena();const X=ARENA.x,Z=ARENA.z,j=crearJugador(),s=j.st,malos=[];
+  const pon=(x,y,z)=>{ponerEn(s,X+x,y+0.02,Z+z,0);for(let i=0;i<10;i++)redPaso(j,[0,0,0,0,0,0],1/60);};
+  const anda=(dx,dz,n,fin)=>{for(let i=0;i<n&&!fin();i++)redPaso(j,[0,0,1,0,Math.atan2(-dx,-dz),0],1/60);};
+  for(const [x0,z0,x1,z1,y] of ARENA.tablones)for(const [a,b,c,d] of [[x0,z0,x1,z1],[x1,z1,x0,z0]]){
+    const L=Math.hypot(c-a,d-b),ux=(c-a)/L,uz=(d-b)/L,va=()=>(s.x-X-a)*ux+(s.z-Z-b)*uz;
+    pon(a-ux*1.2,y,b-uz*1.2);anda(ux,uz,300,()=>va()>L+1||s.y<y-0.2);if(va()<L+0.9||Math.abs(s.y-y)>0.2)malos.push(["tablon",a,b,y]);
+  }
+  for(const [cx,cz,w,,n] of ARENA.edificios)for(let f=0;f<n;f++){pon(cx-w/2+3.2,f*3,cz-2.6);anda(0,1,200,()=>s.z-Z>cz+2.4);if(Math.abs(s.y-f*3-3)>0.2)malos.push(["escala",cx,cz,f]);}
+  for(const [cx,cz,t] of ARENA.andamios)for(let y=0;y<t;y+=1.5){
+    const d=y%3?1:-1;pon(cx-d*1.7,y,cz);anda(d,0,60,()=>(s.x-X-cx)*d>-1);
+    for(let i=0;i<46;i++)redPaso(j,[0,0,(s.x-X-cx)*d<1.5?1:0,i?2:3,Math.atan2(-d,0),0],1/60);
+    if(Math.abs(s.y-y-1.5)>0.2)malos.push(["andamio",cx,y]);
+  }
+  for(const [x,y,z] of [...ARENA.partida,...ARENA.armas.map(a=>[a.x,a.y,a.z])]){pon(x,y,z);if(Math.hypot(s.x-X-x,s.y-y,s.z-Z-z)>0.1)malos.push(["punto",x,y,z]);}
+  return malos;})()`;
+async function rondas(partidas) {
+  const a = cliente(), b = cliente(), da = await a.entra({ t: 'crear', duelo: true }), db = await b.entra({ t: 'unirse', codigo: da.codigo });
+  const sala = partidas.salas.get(da.codigo), [ja, jb] = sala.jugadores, r = sala.mundo.ronda, hasta = async (f, ms = 5000) => { for (let i = 0; i < ms / 20 && !f(); i++) await wait(20); return !!f(); };
+  const sitio = j => [j.st.x, j.st.z].map(Math.round).join(), de = (q, t) => q.ev.filter(e => e.t === t);
+  const parte = await hasta(() => r.f === 'pelea'), s1 = [sitio(ja), sitio(jb)];
+  await wait(150); const avisa = de(a, 'ronda')[0];
+  // un arma es del primero que pasa, una vez por ronda
+  Object.assign(ja.st, { x: 1501, y: 6.02, z: -200 }); await hasta(() => !r.hay[1], 1000); await wait(600); const toma = de(b, 'toma'), queda = b.e.du || a.e.du;
+  prueba('rondaParte', parte && s1[0] !== s1[1] && avisa && avisa.n === 1 && toma.length === 1 && toma[0].j === da.id && toma[0].i === 1, { lugares: s1, toma: toma[0], estado: queda });
+  // matar da el punto; la siguiente parte sola, con la vida llena, los lados cambiados y las armas en su lugar
+  const mata = (x, y) => { y.du.prot = 0; y.st.hp = 5; Object.assign(x.st, { x: 1500, y: 0.02, z: -176 }); Object.assign(y.st, { x: 1506, y: 0.02, z: -176 }); };
+  mata(ja, jb); await wait(400); a.tira('fusil', [0.9987, -0.05, 0]); const punto = await hasta(() => r.f === 'pausa', 1500), p1 = { ...r.p };
+  const otra = await hasta(() => r.f === 'pelea'), s2 = [sitio(ja), sitio(jb)];
+  prueba('rondaPunto', punto && p1[da.id] === 1 && !p1[db.id] && otra && r.n === 2 && s2[0] === s1[1] && s2[1] === s1[0] && jb.st.hp === 100 && !jb.caida && !jb.st.inmovil && r.hay.every(Boolean), { p1, s2 });
+  // el aire: al que está en la calle lo mata, al de arriba no, y eso también da el punto
+  const arriba = j => Object.assign(j.st, { x: 1484, y: 9.02, z: -181 });
+  arriba(ja); Object.assign(jb.st, { x: 1500, y: 0.02, z: -176 }); r.t = 52; const aire = await hasta(() => r.f === 'pausa', 9000), sano = ja.st.hp;
+  prueba('rondaAire', aire && r.p[da.id] === 2 && sano === 100, { seg: +r.t.toFixed(1), vidaArriba: sano });
+  // el tercer punto termina el duelo, y después parte otro desde cero
+  await hasta(() => r.f === 'pelea'); mata(ja, jb); jb.st.hp = 0.5; r.t = 60; arriba(ja); const fin = await hasta(() => r.f === 'final', 3000); await wait(150); const gana = de(b, 'final')[0];
+  const denuevo = await hasta(() => r.f === 'pelea', 8000);
+  prueba('rondaFinal', fin && gana && gana.q === da.id && denuevo && r.n === 1 && !Object.keys(r.p).length, { gana });
+  b.ws.close(); await hasta(() => r.f === 'espera', 1000); prueba('rondaSolo', r.f === 'espera', { f: r.f });
+  a.ws.close(); await wait(150);
+}
 async function sinPantalla(partidas) {
   const copia = cargarMundo(); huella = copia.evaluar(HUELLA); VERSION = copia.evaluar('RED_VERSION');
   const a = cliente(), b = cliente(), c = cliente();
   const da = await a.entra({ t: 'crear', duelo: true }), db = await b.entra({ t: 'unirse', codigo: da.codigo }), dc = await c.entra({ t: 'unirse', codigo: da.codigo });
   prueba('sala', da.duelo === true && db.duelo === true && dc.t === 'error', { max: da.max, tercero: dc.texto });
-  const sala = partidas.salas.get(da.codigo), [ja, jb] = sala.jugadores, X = 44, Z = -10;
+  const malos = JSON.parse(copia.evaluar(`JSON.stringify(${RECORRE})`)); prueba('arena', !malos.length, { malos });
+  const sala = partidas.salas.get(da.codigo), [ja, jb] = sala.jugadores, X = 44, Z = -10; sala.mundo.ronda = null; // el daño se prueba sin rondas, en la ciudad
   const poner = (j, x, z, y = 0.02) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0 });
   // deja a los dos quietos, 8 m uno del otro, con vida llena y sin nada pendiente
   const listos = async (x = X, z = Z, dz = 8) => { poner(ja, x, z); poner(jb, x, z - dz); for (const j of [ja, jb]) { j.caida = null; j.st.inmovil = false; j.st.hp = 100; j.du.prot = 0; j.du.libre = 0; } sala.mundo.balas.length = 0; await wait(400); poner(ja, x, z); poner(jb, x, z - dz); a.ev.length = b.ev.length = 0; };
@@ -55,7 +98,7 @@ async function sinPantalla(partidas) {
   // muerte: sin estado caído, avisa quién fue, y vuelve a los 3 s con la vida llena
   await listos(); jb.st.hp = 10; a.tira('fusil', [0, -0.05, -0.9987]); await wait(250);
   const muerto = b.e.c && b.e.c[0], aviso = [a, b].map(q => q.ev.find(e => e.t === 'duelo')); await wait(2300); const aun = !!jb.caida; await wait(900);
-  prueba('muerte', muerto && muerto[1] === 'muerto' && aviso.every(e => e && e.j === db.id && e.q === da.id) && a.ev.some(e => e.t === 'pega' && e.j === da.id) && aun && !jb.caida && jb.st.hp === 100 && !jb.st.inmovil && !jb.st.pm && Math.hypot(jb.st.x - 24, jb.st.z - 12) < 6,
+  prueba('muerte', muerto && muerto[1] === 'muerto' && aviso.every(e => e && e.j === db.id && e.q === da.id) && a.ev.some(e => e.t === 'pega' && e.j === da.id) && aun && !jb.caida && jb.st.hp === 100 && !jb.st.inmovil && !jb.st.pm && Math.hypot(jb.st.x - 1523, jb.st.z + 219) < 1,
     { muerto, aviso: aviso[0], vuelveEn: [+jb.st.x.toFixed(1), +jb.st.z.toFixed(1)], vida: jb.st.hp });
   a.ws.close(); b.ws.close(); c.ws.close(); await wait(150);
 
@@ -73,15 +116,23 @@ async function navegadores(partidas) {
     const abrir = async (boton, vocacion) => {
       const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(), url = `http://127.0.0.1:${PORT}/`;
       p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.goto(url + (boton === '#redCrear' ? '?duelo=1' : '')); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+      await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
       await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
+      if (boton === '#redDuelo') for (const [w, h] of [[1280, 720], [2560, 1440], [800, 450]]) { await p.setViewportSize({ width: w, height: h }); await wait(150); const c = await p.evaluate(() => { document.getElementById('continueBtn').hidden = false; const L = [...document.querySelectorAll('#menuInicio>*:not([hidden]), #menuInicio nav button:not([hidden])')].map(e => e.getBoundingClientRect()), n = document.querySelector('#menuInicio nav').getBoundingClientRect(), l = document.querySelector('#menuInicio .lema').getBoundingClientRect(); document.getElementById('continueBtn').hidden = true; return [Math.round(Math.max(...L.map(r => r.bottom))), innerHeight, Math.round(n.top - l.bottom)]; }); prueba('menuCabe', c[0] <= c[1] && c[2] >= 0, { pantalla: w + 'x' + h, abajo: c[0], espacio: c[2] }); }
       await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
       await p.click('#elige .' + vocacion); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 });
-      if (boton === '#redCrear') await p.click('#invitaCerrar');
+      if (boton === '#redDuelo') await p.click('#invitaCerrar');
       return p;
     };
-    const A = await abrir('#redCrear', 'medica'), B = await abrir('#redUnirse', 'atleta');
+    const A = await abrir('#redDuelo', 'medica'), B = await abrir('#redUnirse', 'atleta');
     const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores;
+    // la ronda parte sola en los dos; la escopeta de adentro queda en la mano y desaparece de su lugar, y el aire se ve
+    for (const p of [A, B]) await p.waitForFunction(() => DUV.f === 'pelea' && st.x > 1400, null, { timeout: 20000 });
+    ja.cola.length = 0; Object.assign(ja.st, { x: 1501, y: 6.02, z: -200 }); await A.waitForFunction(() => AR.id === 'bombeo', null, { timeout: 5000 }).catch(() => {}); await wait(700);
+    sala.mundo.ronda.t = 60; for (const p of [A, B]) await p.waitForFunction(() => DUV.capas[0].position.y > 6, null, { timeout: 6000 }).catch(() => {});
+    const vr = await Promise.all([A, B].map(p => p.evaluate(() => ({ arma: AR.id, escopeta: DUV.armas[1].visible, rifle: DUV.armas[0].visible, aire: +DUV.capas[0].position.y.toFixed(1), marcas: !document.getElementById('duelo').hidden, mapa: getComputedStyle(document.getElementById('mm')).display, f: DUV.f, t: +DUV.t.toFixed(1), y: +st.y.toFixed(1) }))));
+    prueba('navegadorRonda', vr[0].arma === 'bombeo' && vr[1].arma !== 'bombeo' && vr.every(v => !v.escopeta && v.rifle && v.aire > 6 && v.aire < 14 && v.marcas && v.mapa === 'none'), vr);
+    sala.mundo.ronda = null; jb.caida = null; jb.st.inmovil = false; jb.st.hp = 100;
     for (const [j, z] of [[ja, -10], [jb, -18]]) { j.cola.length = 0; Object.assign(j.st, { x: 44, y: 0.02, z, vx: 0, vy: 0, vz: 0, invuln: 1e9 }); }
     await A.waitForFunction(() => RIVALES.length === 1 && Math.hypot(RIVALES[0].x - st.x, RIVALES[0].z - st.z + 8) < 12 && Math.abs(st.z + 10) < 2, null, { timeout: 15000 }); await wait(800);
     // en tercera persona, con la mira de la pantalla sobre el pecho del otro, hasta matarlo
@@ -103,7 +154,7 @@ async function navegadores(partidas) {
 (async () => {
   [PORT] = await puertosLibres(1, 30); process.env.PORT = String(PORT); process.env.SIN_ENEMIGOS = '1';
   const { partidas } = require('../server');
-  try { await wait(300); await sinPantalla(partidas); if (!process.argv.includes('--sin-navegador')) await navegadores(partidas); }
+  try { await wait(300); if (!process.argv.includes('--solo-navegador')) { await sinPantalla(partidas); await rondas(partidas); } if (!process.argv.includes('--sin-navegador')) await navegadores(partidas); }
   catch (e) { fallas++; console.log('✗ duelo', e.stack); }
   process.exit(fallas ? 1 : 0);
 })();

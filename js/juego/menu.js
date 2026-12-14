@@ -5,8 +5,8 @@
 /* la escena 3D de fondo y la vista de la vocación elegida están en js/juego/inicio-escena.js (vistaPrevia) */
 {
   const lista=$("eligeLista"),form=$("elige"),menu=$("menuInicio"),ip=$("redIp"),cod=$("redCod"),vista=$("vista");
-  const TITULO={solo:"JUGAR SOLO",crear:"NUEVA PARTIDA",unirse:"UNIRSE A UN AMIGO"};
-  const BOTON={solo:"EMPEZAR",crear:"EMPEZAR",unirse:"ENTRAR"};
+  const TITULO={solo:"JUGAR SOLO",crear:"NUEVA PARTIDA",duelo:"DUELO",unirse:"UNIRSE A UN AMIGO"};
+  const BOTON={solo:"EMPEZAR",crear:"EMPEZAR",duelo:"CREAR DUELO",unirse:"ENTRAR"};
   let modo="solo",previo={};
   try{previo=JSON.parse(localStorage.getItem("cv_red")||"null")||{};}catch(e){}
 
@@ -59,10 +59,11 @@
   }
   $("irSolo").addEventListener("click",()=>abrir("solo"));
   $("redCrear").addEventListener("click",()=>abrir("crear"));
+  $("redDuelo").addEventListener("click",()=>abrir("duelo"));
   $("redUnirse").addEventListener("click",()=>abrir("unirse"));
   // un solo modo: todo se juega en una partida a la que pueden entrar amigos. Sin servidor (archivo abierto directo, o ?solo en las pruebas) queda el juego local
   const sinServidor=location.protocol==="file:"||new URLSearchParams(location.search).has("solo");
-  $("irSolo").hidden=!sinServidor;
+  $("irSolo").hidden=!sinServidor;$("redDuelo").hidden=sinServidor;
   $("continueBtn").addEventListener("click",()=>{if(sinServidor)startGame(true);else redConectar("crear",redDireccion(location.origin),"",prog.voc,true);});
   $("eligeVolver").addEventListener("click",()=>{
     if(red.ws){red.ws.onclose=null;red.ws.close();red.ws=null;}
@@ -77,7 +78,7 @@
     const dir=redDireccion(modo==="unirse"?ip.value:location.protocol==="file:"?"127.0.0.1":location.origin);
     if(!dir){redMensaje("Escribe la dirección que te pasó tu amigo, por ejemplo 25.10.20.30");ip.focus();return;}
     if(modo==="unirse"){previo.ip=ip.value.trim();recordar();}
-    redConectar(modo,dir,modo==="unirse"?cod.value.trim():"",prog.voc);
+    redConectar(modo==="unirse"?modo:"crear",dir,modo==="unirse"?cod.value.trim():"",prog.voc,false,modo==="duelo"||modo==="crear"&&dueloPide());
   });
 
   // arrastrar para girar al personaje
