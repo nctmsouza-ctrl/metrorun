@@ -24,7 +24,7 @@ function merLado(s,c,L,R){const C=MERC,Y=MER.Y,H=MER.H,T=MER.ALTO,e=s==="e"||s==
   orCara("lac",s,c-e*0.1,0.1,L-0.1,H,T-0.3,C.poli);orCara("lac",{n:"s",s:"n",e:"w",w:"e"}[s],c-e*0.24,0.24,L-0.24,H,T-0.3,cmul(C.poli,1.12));ch(0,L,-0.24,-0.08,H,T);bx("met",0.1,L-0.1,-0.26,-0.04,H-0.14,H,C.fierro);
   const n=Math.round(L/4.05),p=L/n;for(let i=0;i<=n;i++){const t=clamp(i*p,0.16,L-0.16);if(s==="s"&&t>0.3&&t<69)continue;bx(s==="e"?"conc":"met",t-0.14,t+0.14,-0.3,s==="e"?0.3:0.02,Y,H-0.14,s==="e"?C.horm:C.fierro);ch(t-0.14,t+0.14,-0.3,0.02,Y,H);}
   if(s!=="s"){for(const r of PU.reduce((l,v)=>ivMinus(l,v[0],v[1]),[[0.3,L-0.3]])){const m=Math.max(1,Math.round((r[1]-r[0])/2)),q=(r[1]-r[0])/m;for(let i=0;i<m;i++){const a=r[0]+q*i,b=a+q,x=R();
-        bx("met",a,a+0.05,-0.18,-0.08,Y,H-0.14,C.fierro);bx("met",a+0.05,b,-0.18,-0.08,Y,Y+0.08,C.fierro);if(s==="n"&&a>30&&b<50){bx("stuc",a,b,-0.2,-0.06,Y,H-0.14,C.oliva);}
+        bx("met",a,a+0.05,-0.18,-0.08,Y,H-0.14,C.fierro);bx("met",a+0.05,b,-0.18,-0.08,Y,Y+0.08,C.fierro);if(s==="n"&&a>30&&b<50){bx("stuc",a,b,-0.2,-0.06,Y,H-0.14,C3(0xc6c5bb));}
         else if(x<0.1)for(let h=Y+0.3;h<H-0.2;h+=0.36)aseg("wood",orPt(s,c-e*0.04,a+0.04,h+R()*0.1),orPt(s,c-e*0.04,b-0.04,h+R()*0.1),0.17,cmul(BC.madera,0.6+R()*0.4));
         else if(x<0.24)for(let j=0;j<5;j++){const t=a+R()*(q-0.4),h=0.15+R()*0.7;lq("glass",orPt(s,c-e*0.13,t,Y+0.08),orPt(s,c-e*0.13,t+0.35,Y+0.08),orPt(s,c-e*0.13,t+0.25,Y+0.08+h),orPt(s,c-e*0.13,t+0.08,Y+0.08+h*0.6),BC.vidrio);}
         else orCara("glass",s,c-e*0.13,a+0.05,b,Y+0.08,H-0.14,BC.vidrio);ch(a,b,-0.18,-0.08,Y,H);
@@ -76,7 +76,7 @@ function merPatioNorte(R){const C=MERC,A=MER.ang,en=(x,z,g,f)=>{const u=x-MER.X,
   // fierros del letrero de la fachada oriente: quedan tres letras sueltas, en blanco
   orB("met",MER.W+0.62,20,MER.W+0.66,44,3.05,3.1,BC.grisO);for(const b of [22,23.4,38])orB("lac",MER.W+0.64,b,MER.W+0.74,b+0.8,3.1,4.1,BC.blanco);}
 function merSuelo(){const Y=0.15,R=aRand(322),G=MER.ang,W=(a,b)=>[MER.X+a*Math.cos(G)-b*Math.sin(G),MER.Z+a*Math.sin(G)+b*Math.cos(G)],T=(k,a0,b0,a1,b1,h,c)=>pzPiso(k,[W(a0,b0),W(a1,b0),W(a1,b1),W(a0,b1)],Y+h,c);
-  T("PZ_HOR",-8,0,0,77,0.014,0x8f8c82);T("PZ_HOR",81.1,0,88,77,0.014,0x8f8c82);T("PZ_HOR",0,58.8,81.1,72.2,0.014,0x949086);T("PZ_HOR",0,72.2,81.1,77,0.014,0x8a877d);T("PZ_HOR",-8,-20,88,0,0.014,0x8f8c82);T("PZ_HOR",28,-9,56,-0.1,0.018,0xa4a198);T("G",-13,-4,-8,77,0.016,0x6a6042);
+  T("PZ_HOR",-8,0,0,77,0.014,0x8f8c82);T("PZ_HOR",81.1,0,88,77,0.014,0x8f8c82);T("PZ_HOR",88,-2,94,64,0.014,0x86837a);T("PZ_HOR",0,58.8,81.1,72.2,0.014,0x949086);T("PZ_HOR",0,72.2,81.1,77,0.014,0x8a877d);T("PZ_HOR",-8,-20,88,0,0.014,0x8f8c82);T("PZ_HOR",28,-9,56,-0.1,0.018,0xa4a198);T("G",-13,-4,-8,77,0.016,0x6a6042);
   for(let i=0;i<46;i++){const p=R()<0.5?W(-7+R()*94,59+R()*13):W(-7+R()*94,-18+R()*17);pzMancha(R()<0.7?0:1,p[0],Y+0.024,p[1],0.8+R()*2.4,0.8+R()*2.4,R()*6,R()<0.7?0x24211e:0x3e3428);}
-  let s=3400;const lv=PZ_LEVE;PZ_LEVE=true;for(const [a,b,h] of [[-10.5,10,10],[-10.6,22,11],[-10.2,37,10],[-10.5,52,12],[-10.4,66,10],[85.6,12,10],[85.8,25,11],[86,39,10],[86,54,12],[60,70,8],[75,70,9]]){const p=W(a,b);pzArbol(p[0],p[1],h,1,Y+0.002,s++);}PZ_LEVE=lv;
+  let s=3400;const lv=PZ_LEVE;PZ_LEVE=true;for(const [a,b,h] of [[-10.5,10,10],[-10.6,22,11],[-10.2,37,10],[-10.5,52,12],[-10.4,66,10],[85.6,12,10],[86,54,12],[60,70,8],[75,70,9]]){const p=W(a,b);pzArbol(p[0],p[1],h,1,Y+0.002,s++);}PZ_LEVE=lv;{const p=W(85.6,42);pzConifera(p[0],p[1],10,Y+0.002,s++);}
   for(let i=0;i<40;i++){const p=W(-12.6+R()*4,-3+R()*78);pzMata(p[0],Y+0.02,p[1],0.6+R()*0.8,0.3+R()*0.6,R()<0.5?0xb0a070:0x8a9a64);}}

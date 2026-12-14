@@ -251,9 +251,9 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 10 KB, 62 líneas
+## js/mundo/maipu-b-piezas.js — 11 KB, 67 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
-`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `muTri:42` `bFuera:43` `bLocal:56`
+`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `muTri:42` `bFuera:43` `bLimas:56` `bLocal:61`
 
 ## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
@@ -311,13 +311,17 @@ _lucernarios chicos, en coordenadas del mundo_
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
 
-## js/mundo/maipu-piscina.js — 13 KB, 72 líneas
+## js/mundo/maipu-piscina.js — 13 KB, 73 líneas
 _fondo del vaso: [z, profundidad]_
-`PISC:8` `PIC:11` `piscinaConstruir:13` `piVaso:24` `piReja:41` `piToldo:42` `piBorde:43` `piChica:53` `piParque:55` `PI_ARB:63` `piSuelo:64`
+`PISC:8` `PIC:11` `piscinaConstruir:13` `piVaso:24` `piReja:41` `piToldo:42` `piBorde:43` `piChica:53` `piParque:55` `PI_ARB:64` `piSuelo:65`
 
-## js/mundo/maipu-piscina-camarines.js — 8 KB, 43 líneas
+## js/mundo/maipu-piscina-camarines.js — 9 KB, 50 líneas
 _ventana corrida con barrotes por fuera_
-`cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmBanca:20` `cmCasilleros:21` `pabellonConstruir:35`
+`cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmRojo:22` `cmBanca:27` `cmCasilleros:28` `pabellonConstruir:42`
+
+## js/mundo/maipu-rejas.js — 4 KB, 28 líneas
+_reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
+`RJC:4` `rejaCalle:6` `hojaAspa:12` `jardinera:14` `rejasConstruir:15`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _

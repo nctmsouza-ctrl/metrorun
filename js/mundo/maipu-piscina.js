@@ -52,10 +52,11 @@ function piBorde(R){const [x0,x1,z0,z1]=PISC.T,C=PIC,Y=PISC.Y;for(const r of [[x
   orEn(193,-266,0,0,()=>{for(const a of [0,1])for(const b of [0,1])aseg("wood",[a*1.1,Y,b*1.1],[0.2+a*0.7,Y+2,0.2+b*0.7],0.08,BC.blanco);orB("wood",0.1,0.1,1,1,Y+2,Y+2.08,BC.blanco);orB("wood",0.9,0.1,0.98,1,Y+2.08,Y+2.9,C.naranja);orCol(0.1,0.1,1,1,Y,Y+2.08);});}
 function piChica(R){const C=PIC,Y=PISC.Y;for(const r of [[203.6,-256.8,209.4,-251.4],[202,-250,210.8,-243.6]]){const [a,b,c,d]=r,e=0.3;orPlano("pytab",a+e,b+e,c-e,d-e,Y+0.05,true,C.azul);for(const q of [[a,b,c,b+e],[a,d-e,c,d],[a,b+e,a+e,d-e],[c-e,b+e,c,d-e]])orBC("conc",...q,Y,Y+0.3,C3(0xb9b7ac));}
   for(let i=0;i<10;i++)orEn(203+R()*6.5,-249+R()*4.4,R()*3,0,()=>lq("lac",[0,Y+0.06,0.5],[0.5,Y+0.06,0.6],[0.6,Y+0.06,0],[0.05,Y+0.06,0],C3(0x5a4a2a)));piReja(200.6,-258.4,200.6,-241.4,1.1,R,C.celeste);piReja(200.6,-258.4,207,-258.4,1.1,R,C.celeste);piReja(200.6,-241.4,212.4,-241.4,1.1,R,C.celeste);}
-function piParque(R){const Y=PISC.Y,k=C3(0x4a4e50);
+function piParque(R){const Y=PISC.Y,BL=C3(0xb4b8b8);
   // cierre de malla del recinto, con pasos abiertos
-  const malla=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/3));for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n);aseg("met",[x,Y,z],[x,Y+2.4,z],0.06,k);}for(const h of [0.1,0.85,1.6,2.35])aseg("met",[x0,Y+h,z0],[x1,Y+h,z1],0.022,k);orCol(Math.min(x0,x1)-0.04,Math.min(z0,z1)-0.04,Math.max(x0,x1)+0.04,Math.max(z0,z1)+0.04,Y,Y+2.4);};
-  malla(104.5,-388,104.5,-330);malla(104.5,-326,104.5,-239.6);malla(104.5,-239.6,128,-239.6);malla(131,-239.6,160,-239.6);malla(198,-239.6,200,-239.6);malla(204,-239.6,219.4,-239.6);
+  const malla=(x0,z0,x1,z1,A=2.4,k=C3(0x4a4e50))=>{const l=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(l/3));for(let i=0;i<=n;i++){const x=lerp(x0,x1,i/n),z=lerp(z0,z1,i/n);aseg("met",[x,Y,z],[x,Y+A,z],0.07,k);}for(let h=0.1;h<A;h+=A>3?0.42:0.75)aseg("met",[x0,Y+h,z0],[x1,Y+h,z1],0.022,k);orCol(Math.min(x0,x1)-0.04,Math.min(z0,z1)-0.04,Math.max(x0,x1)+0.04,Math.max(z0,z1)+0.04,Y,Y+A);};
+  malla(104.5,-388,104.5,-330);malla(104.5,-326,104.5,-239.6);// hacia el parque del sur, malla blanca de casi cuatro metros
+  malla(104.5,-239.6,128,-239.6,3.8,BL);malla(131,-239.6,160,-239.6,3.8,BL);malla(198,-239.6,200,-239.6,3.8,BL);malla(204,-239.6,219.4,-239.6,3.8,BL);
   // canastillo de basura, mesas de cemento y juegos de agua secos
   for(const [x,z,g] of [[150,-296,0.2],[128,-298,-0.4],[176,-322,0.5],[206,-289,0.9],[226,-289,0],[120,-262,0.3]])orEn(x,z,g,0,()=>{orBC("conc",0,0,1.8,0.8,Y+0.68,Y+0.76,BC.gris);orBC("conc",0.7,0.25,1.1,0.55,Y,Y+0.68,BC.gris);for(const b of [-0.6,1.1]){orBC("conc",0.1,b,1.7,b+0.3,Y+0.38,Y+0.45,BC.gris);for(const a of [0.3,1.3])orB("conc",a,b+0.05,a+0.2,b+0.25,Y,Y+0.38,BC.gris);}});
   for(const [x,z] of [[214,-272],[158,-282],[199,-262]]){RB("plas",x,Y,z,x+0.5,Y+0.95,z+0.5,0.05,C3(0x9a8a2a));orCol(x,z,x+0.5,z+0.5,Y,Y+0.95);}}

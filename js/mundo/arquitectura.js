@@ -433,7 +433,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[],A_FINO=new Set(["met","plas","lac","goma","cromo","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
+const ALODM=[],A_FINO=new Set(["met","plas","goma","cromo","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));

@@ -20,7 +20,7 @@ const ESE=[
   {id:212,x:207.3,z:-83.4,ang:0.03,W:2.8,L:6.4,v:2.4,ye:3.6,techo:"plano",col:0xc4b99c,zocalo:0x77705f,frentes:[{s:"e",t0:0.5,t1:4.4,d:2.3,tipo:"abierta",baja:0.12,rubro:"cuidador",cortina:0x6f7a74,caja:[3.3,0.9,"workshop"]},{s:"e",t0:4.7,t1:6.1,tipo:"tapiada"}]},
   // casas de teja del oriente
   {id:213,x:231.6,z:-98.4,ang:0.02,W:13,L:25,ye:3.3,yc:6.2,techo:"b",vuelo:0.6,col:0xcbbf9f,zocalo:0x7c4636,colT:0x9a5640,vanos:{w:ES_VENT(6,4,1.3),s:ES_VENT(3,4,1.3)},frentes:[]},
-  {id:214,x:230.6,z:-69.2,ang:0.02,W:14.4,L:32,ye:3.3,yc:6.4,techo:"b",vuelo:0.6,col:0xd0c6ad,zocalo:0x7c4636,colT:0x8f5a48,vanos:{w:ES_VENT(3,4.2,1.3).concat(ES_VENT(3,4.2,1.3).map(v=>[v[0]+17,v[1]+17,v[2],v[3]]))},frentes:[{s:"w",t0:14.2,t1:16.6,tipo:"tapiada"}]},
+  {id:214,x:230.6,z:-69.2,ang:0.02,W:14.4,L:32,ye:3.3,yc:6.2,techo:"b",limas:true,vuelo:0.8,col:0xc8c8be,zocalo:0x8c8a82,colT:0x4c5054,vanos:{w:ES_VENT(3,4.2,1.3).concat(ES_VENT(3,4.2,1.3).map(v=>[v[0]+17,v[1]+17,v[2],v[3]]))},frentes:[{s:"w",t0:14.2,t1:16.6,tipo:"tapiada"}]},
   // galpones del norte: dientes de ocho metros, de plancha clara y oscura
   ...[0,1,2].map(i=>({id:215+i,x:190.6-Math.sin(0.085)*8*i,z:-216+Math.cos(0.085)*8*i,ang:0.085,W:15.8,L:8,ye:3.9,yc:5.5,techo:"a",vuelo:0.02,col:0xb3ab99,mat:"brick",colT:i===1?0x8f8a7c:0xa8a08e,vanos:{w:[[2.4,5.6,2.4,3.4]]},frentes:i===2?[{s:"s",t0:2,t1:5.6,tipo:"cerrada",cortina:0x6a6f6c},{s:"s",t0:9.4,t1:13,tipo:"tapiada"}]:[]})),
   ...[0,1,2].map(i=>({id:218+i,x:210-Math.sin(0.085)*7*i,z:-212.4+Math.cos(0.085)*7*i,ang:0.085,W:6.6,L:7,ye:3.6,yc:5,techo:"a",vuelo:0.02,col:0xaea48e,colT:i===1?0xa39a86:0x857f72,vanos:{w:[[2,5,2.2,3.1]]},frentes:i===2?[{s:"s",t0:1.6,t1:5,tipo:"cerrada",cortina:0x7a5a44}]:[]})),

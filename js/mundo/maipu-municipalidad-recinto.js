@@ -20,7 +20,7 @@ function pileta(x,z,y,r,n,col){const m=18,P=(a,q,h)=>[x+Math.cos(a)*q,h,z+Math.s
 const RJ={id:308,x:368.1,z:-185.4,ang:0.092,W:23.4,L:22.2,ye:3.7,y1:6.3,LN:[7.9,6.8,14.9,15.6]}; // juzgado grande: techo en pirámide trunca con lucernario al centro
 const REC=[
   // pabellón de teja, al poniente del parque: oficinas hacia el patio de los árboles rojos y hacia el parque
-  {id:302,x:262,z:-91.8,ang:-0.016,W:11,L:61.5,v:2.5,ye:3.4,yc:6.1,techo:"b",vuelo:0.6,col:0xcfc4a6,zocalo:0x74402f,colT:0xa4563a,
+  {id:302,x:262,z:-91.8,ang:-0.016,W:11,L:61.5,v:2.5,ye:3.4,yc:6.3,techo:"b",limas:true,vuelo:0.8,col:0xcbcabf,zocalo:0x8c8a82,colT:0x8c4632,
     vanos:{w:REV(4,13.2,2.3).concat(REV(5,28.6,2.2),REV(4,48.6,3)),e:REV(5,2,2.4).concat(REV(5,23,2.4),REV(5,46,3)),s:REV(2,2,4.6,2.2),n:REV(1,7.6,3,1.6)},
     frentes:[{s:"w",t0:4.6,t1:12,d:5,tipo:"vitrina",puerta:3,rubro:"atencion",caja:[6.6,4,"civic"]},{s:"w",t0:22.8,t1:25.2,tipo:"tapiada"},{s:"w",t0:40.2,t1:45.6,d:5,tipo:"abierta",baja:0.15,rubro:"tramites",cortina:0x6a7068,caja:[4.4,3.2,"civic"]},
       {s:"e",t0:14.6,t1:21.4,d:5,tipo:"vitrina",puerta:2.6,rubro:"casino",caja:[1,4.2,"civilian"]},{s:"e",t0:36.4,t1:38.6,tipo:"tapiada"},{s:"e",t0:40,t1:44.6,d:5,tipo:"abierta",baja:0.2,rubro:"bodegam",cortina:0x7a6a50,caja:[3.2,3.4,"workshop"]}]},
