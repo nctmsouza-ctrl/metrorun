@@ -8,7 +8,7 @@
    Segundo piso: multitienda, isla de locales, pasarelas alrededor del vacío, centro dental y caja de compensación.
    Script clásico: el orden de carga de index.html importa (usa maipu-locales.js y la arquitectura del juego). */
 "use strict";
-const PY_W=-132,PY_E=-37,PY_S=34,PY_N=99.5,PY_F1=0.15,PY_F2=5.15,PY_LOSA=4.85,PY_TECHO=10.15,PY_PAR=10.9,PY_ALA=9.6;
+const PY_W=-132,PY_E=-37,PY_S=34,PY_N=99.5,PY_F1=0.15,PY_F2=5.15,PY_LOSA=4.85,PY_TECHO=10.15,PY_PAR=10.9,PY_FRO=13.1,PY_ALA=9.6;
 const PYC={
   beige:C3(0xd9cdb6),beigeO:C3(0xc4b69c),granito:C3(0xc9bfae),oscuro:C3(0x26282b),alum:C3(0x55595d),zinc:C3(0x8e9296),
   naranjo:C3(0xb8743a),blanco:C3(0xeceae6),vidrio:C3(0xa8c0cc),azul:C3(0x2b62c4),verde:C3(0x2fa35a),amarillo:C3(0xd8b45a),
@@ -153,27 +153,26 @@ function mlPuntoCaja(L){const m=mlMarco(L),o=PF;PF=m.pf;const p=pmap(m.W-0.5,m.D
 function pumayFachadas(){const C=PYC,S=PY_S;
   // ===== 5 de Abril (sur) =====
   // muro con vanos: vitrinas de planta baja y entradas
-  const vanosS=[[-131.4,-125.9,0.15,3.6],[-125.6,-118.4,0.15,4.6],[-118.1,-115.1,0.15,3.6],[-114.5,-101.1,0.15,3.6],[-100.5,-86.8,0.15,3.6],[-86.2,-82.4,0.15,3.6],[-81.8,-70.5,0.15,3.6],[-70.2,-59.4,0.15,9.0],[-82.1,-70.2,8.6,PY_PAR+0.1]];
+  const vanosS=[[-131.4,-125.9,0.15,3.6],[-125.6,-118.4,0.15,4.6],[-118.1,-115.1,0.15,3.6],[-114.5,-110.1,0.55,3.9],[-109.5,-106.5,0.15,2.6],[-106.1,-101.1,0.55,3.9],[-100.5,-86.8,0.15,3.6],[-86.2,-82.4,0.15,3.6],[-81.8,-70.5,0.15,3.6],[-70.2,-59.4,0.15,9.0],[-82.1,-70.2,8.6,PY_PAR+0.1]];
   pyMuro("conc","s",S,PY_W,-59.4,PY_F1-0.15,PY_PAR,vanosS,C.beige,0.3);pyMuro("conc","s",S,-59.4,-51,PY_F1-0.15,PY_ALA+0.2,[[-59.1,-51.3,0.15,3.6],[-59.1,-51.3,5.2,8.6]],C.blanco,0.3);
   // carpintería de las vitrinas de planta baja (puerta al centro)
-  for(const [a0,a1] of [[-131.4,-125.9],[-118.1,-115.1],[-114.5,-101.1],[-100.5,-86.8],[-86.2,-82.4],[-81.8,-70.5],[-59.1,-51.3]]){const m=(a0+a1)/2,pw=Math.min(1.8,(a1-a0)*0.4);pyVitrina("s",S,a0,a1,0.15,3.6,[m-pw/2,m+pw/2]);}
-  for(const e of [-110.6,-105.6,-103.3])pyBC("stuc",e,S-0.2,e+0.5,S+0.05,0.15,3.6,C.beige);
-  pyBC("pycor",-114.5,S-0.1,-110.6,S-0.02,0.15,3.6,C3(0x3a3b3d));for(const [e0,e1,col] of [[-105.1,-103.3,0x7a9ad0],[-102.8,-101.1,0xc8b8a8]]){pyBC("lac",e0,S-0.12,e1,S-0.02,0.6,2.7,C3(col));pyB("lac",e0+0.25,S-0.13,e1-0.25,S-0.12,0.9,1.5,C3(0xe8e6e0));}
-  pyB("stuc",-110.1,S-0.22,-105.6,S-0.02,2.75,3.55,C.blanco);for(const e of [-109.9,-106.1])pyBC("lac",e,S-0.75,e+0.08,S-0.08,0.15,2.7,C3(0x2a4f9a));
+  for(const [a0,a1] of [[-131.4,-125.9],[-118.1,-115.1],[-100.5,-86.8],[-86.2,-82.4],[-81.8,-70.5],[-59.1,-51.3]]){const m=(a0+a1)/2,pw=Math.min(1.8,(a1-a0)*0.4);pyVitrina("s",S,a0,a1,0.15,3.6,[m-pw/2,m+pw/2]);}
+  pumayMultiFachada();
   // machones de granito entre vitrinas
-  for(const e of [-131.7,-125.9,-118.4,-115.1,-114.8,-101.1,-100.8,-86.5,-82.1,-70.5])pyBC("marmol",e-0.3,S-0.18,e+0.3,S,0.15,3.6,C.granito);
+  for(const e of [-131.7,-125.9,-118.4,-86.5,-82.1,-70.5])pyBC("marmol",e-0.3,S-0.18,e+0.3,S,0.15,3.6,C.granito);
   // bandeja oscura sobre vitrinas y alero
-  pyB("lac",-118.4,S-0.08,-70.2,S,3.6,4.5,C.oscuro);pyBC("conc",-118.4,S-1.0,-70.2,S,4.5,4.8,C.oscuro);pyB("conc",-118.3,S-0.98,-70.3,S-0.02,4.44,4.5,C.techo);
-  // bloque de la galería: muro beige liso, tres carteleras desteñidas, alero sobre la entrada
-  pyB("stuc",PY_W,S-0.04,-114.8,S,3.6,PY_PAR,C.beige);
-  for(const [e0,e1,col] of [[-131.6,-127.4,0x9a7a5a],[-127.1,-122.9,0x6a7a8a],[-122.6,-118.4,0x8a6a6a]]){pyBC("met",e0,S-0.35,e1,S-0.05,5.0,7.7,C.oscuro);pyB("lac",e0+0.12,S-0.37,e1-0.12,S-0.35,5.12,7.58,C3(col));}
-  pyBC("conc",-126.0,S-1.4,-118.0,S,4.6,4.9,C.oscuro);
+  pyB("lac",-100.8,S-0.08,-70.2,S,3.6,4.5,C.oscuro);pyBC("conc",-118.4,S-1.0,-70.2,S,4.5,4.8,C.oscuro);pyB("conc",-118.3,S-0.98,-70.3,S-0.02,4.44,4.5,C.techo);
+  // bloque de la galería: muro beige alto y, abajo, marco oscuro corrido con tres afiches grandes; debajo, los paños de los locales
+  pyB("stuc",PY_W,S-0.04,-115.1,S,7.8,PY_FRO,C.beige);pyMuro("conc","s",S,PY_W,-82.1,PY_PAR,PY_FRO,[],C.beige,0.3);pyBC("conc",PY_W,S+0.3,PY_W+0.3,S+4,PY_PAR,PY_FRO,C.beige);
+  pyBC("met",-131.8,S-0.22,-115.3,S,4.65,7.8,C.oscuro);pyB("lac",-131.8,S-0.1,-125.6,S,3.6,4.65,C.oscuro);pyB("lac",-118.4,S-0.1,-115.3,S,3.6,4.65,C.oscuro);pyB("lac",-125.6,S-0.1,-118.4,S,3.5,4.65,C3(0x2a2b2e));
+  for(const [e0,e1,col,c2] of [[-131.6,-126.5,0x8a8f94,0xb89a4a],[-126.3,-120.9,0xb8b0a4,0xa85a3a],[-120.7,-115.5,0x7a8086,0x50565c]]){pyB("lac",e0,S-0.25,e1,S-0.22,4.85,7.6,C3(col));pyB("lac",e0+0.5,S-0.26,e0+2.1,S-0.25,5.0,7.1,C3(c2));pyB("lac",e0+2.6,S-0.26,e1-0.4,S-0.25,6.5,7.0,C3(0xd8d4ca));pyB("lac",e0+2.6,S-0.26,e1-1.1,S-0.25,5.9,6.2,C3(0xd8d4ca));}
+  pyB("lac",-131.5,S-0.16,-126.1,S-0.1,3.75,4.5,C3(0x3f8a52));pyB("lac",-118.2,S-0.16,-115.4,S-0.1,3.7,4.6,C3(0xa83a34));pyB("lac",-118.05,S-0.17,-115.55,S-0.16,3.85,4.45,C3(0xe4e0d8));
   // cajones inclinados de color sobre la multitienda, la farmacia, belleza y la farmacia del extremo
-  const caj=[[-114.8,-110.13,C.azul],[-110.13,-105.47,C.azul],[-105.47,-100.8,C.azul],[-100.8,-96.05,C.verde],[-96.05,-91.3,C.verde],[-91.3,-86.7,C.amarillo],[-86.7,-82.1,C.amarillo],[-82.1,-76.15,C.rojo],[-76.15,-70.2,C.rojo]];
+  const caj=[[-100.8,-96.05,C.verde],[-96.05,-91.3,C.verde],[-91.3,-86.7,C.amarillo],[-86.7,-82.1,C.amarillo],[-82.1,-76.15,C.rojo],[-76.15,-70.2,C.rojo]];
   for(const [e0,e1,col] of caj)pyCajon(e0,e1,col);
   // banda alta: revestimiento gris de tablillas horizontales, de la multitienda a belleza, con marco naranjo salido; arriba, estuco beige
-    pyB("stuc",-114.8,S-0.04,-82.1,S,8.0,PY_PAR,C.beige);pyB("pytab",-114.8,S-0.1,-82.6,S-0.04,8.0,10.0,C3(0x77797c));
-  for(const [e0,e1,y0,y1] of [[-115.1,-82.3,10.0,10.3],[-82.6,-82.3,8.0,10.0],[-115.1,-114.8,8.0,10.0]])pyB("lac",e0,S-0.35,e1,S-0.04,y0,y1,C.naranjo);
+  pyB("stuc",-115.1,S-0.04,-82.1,S,7.8,PY_FRO,C.beige);pyB("pytab",-114.8,S-0.1,-82.6,S-0.04,7.95,10.5,C3(0x6a6c70));
+  for(const [e0,e1,y0,y1] of [[-115.1,-82.3,10.5,10.8],[-82.6,-82.3,7.95,10.5],[-115.1,-114.8,7.95,10.5]])pyB("lac",e0,S-0.35,e1,S-0.04,y0,y1,C.naranjo);
   // tramo de la farmacia del extremo: remate más bajo (8,6 m) y el muro principal retirado 3 m
   pyB("stuc",-82.1,S-0.04,-70.2,S,8.0,8.6,C.blanco);pyBC("conc",-82.1,S,-70.2,S+3,8.6,8.9,C.blanco);
   pyMuro("stuc","s",S+3,-82.1,-70.2,8.6,PY_PAR,[],C.beige,0.3);
@@ -206,6 +205,39 @@ function pumayFachadas(){const C=PYC,S=PY_S;
   pyMuro("conc","w",PY_W,PY_S,PY_N,PY_F1-0.15,PY_PAR,[],C.hormigon,0.3);
   for(const e of [-120,-95,-80])pyB("met",e,PY_N,e+0.15,PY_N+0.15,0.15,PY_PAR,C.alum); // bajadas de agua
 }
+// multitienda a 5 de Abril, medida en Street View (mayo de 2025) y en una foto del acceso: pilares crema a 5,0 / 3,6 / 5,2 m, portón negro plegado,
+// vitrinas altas con malla en el tramo de arriba, marquesina de acero con escuadras y un solo cajón azul de tres paños
+function pumayMultiFachada(){const C=PYC,S=PY_S,ne=C3(0x17181a),al=C3(0x9a9ea2),cr=C3(0xd8cfbc),az=C3(0x1f66c8),bl=C3(0xe8e8e4);
+  for(const [e0,e1] of [[-115.1,-114.5],[-110.1,-109.5],[-106.5,-106.1],[-101.1,-100.5]]){pyBC("stuc",e0,S-0.22,e1,S,0.15,4.5,cr);pyB("conc",e0-0.02,S-0.24,e1+0.02,S,0.15,0.5,cmul(cr,0.8));}
+  // vitrinas: zócalo crema, vidrio, montantes cada 1,25 m, travesaño y malla arriba
+  for(const [e0,e1,ma] of [[-114.5,-110.1,false],[-106.1,-101.1,true]]){pyBC("stuc",e0,S-0.08,e1,S,0.15,0.55,cr);pyBC("glass",e0,S+0.03,e1,S+0.045,0.55,3.9,C.vidrio);
+    const n=Math.round((e1-e0)/1.25);for(let i=0;i<=n;i++){const e=Math.min(e1-0.06,e0+(e1-e0)*i/n);pyB("met",e,S,e+0.06,S+0.1,0.55,3.9,al);}
+    for(const y of [0.55,2.72,3.84])pyB("met",e0,S,e1,S+0.1,y,y+0.06,al);pyB("lac",e0,S-0.06,e1,S,3.9,4.5,ne);
+    if(ma){for(let y=2.85;y<3.8;y+=0.12)pyB("met",e0,S-0.03,e1,S-0.015,y,y+0.015,ne);for(let e=e0+0.12;e<e1;e+=0.16)pyB("met",e,S-0.03,e+0.015,S-0.015,2.8,3.84,ne);}
+    else for(const [a,b,col] of [[0.1,1.3,0x2a6ac0],[1.5,2.9,0xd8b83a],[3.05,4.3,0xc84a7a]])pyB("lac",e0+a,S+0.06,e0+b,S+0.07,2.8,3.75,C3(col));
+    for(const [a,b,y0,y1,col] of ma?[[0.2,1.1,0.7,1.9,0xd8b83a],[3.7,4.8,0.7,1.5,0x2a4f9a]]:[[2.7,3.9,1.2,1.5,0xc84a7a],[2.7,3.9,1.6,1.9,0xc84a7a]])pyB("lac",e0+a,S+0.06,e0+b,S+0.07,y0,y1,C3(col));}
+  // acceso: portón negro de tablero plegado a cada lado, puerta de vidrio abierta y letrero claro sin marca (una bolsa azul)
+  for(const [e0,e1] of [[-109.75,-108.85],[-107.15,-106.25]]){pyBC("lac",e0,S-0.42,e1,S-0.22,0.17,2.7,ne);for(const y of [0.3,1.1,1.9])pyB("dark",e0+0.1,S-0.43,e1-0.1,S-0.42,y,y+0.68,C3(0x232427));}
+  for(const [e0,e1] of [[-109.5,-108.85],[-107.15,-106.5]])pyBC("lac",e0,S-0.22,e1,S+0.1,0.15,2.6,ne);
+  for(const e of [-108.85,-107.21])pyB("met",e,S,e+0.06,S+0.1,0.15,2.6,al);pyB("met",-108.85,S,-107.15,S+0.1,2.2,2.27,al);pyB("glass",-108.8,S+0.05,-107.2,S+0.06,2.27,2.6,C.vidrio);
+  for(const e of [-108.8,-107.23])pyB("glass",e,S+0.1,e+0.03,S+0.95,0.17,2.18,C.vidrio);pyB("met",-109.5,S-0.5,-106.5,S+0.1,0.15,0.17,C3(0x55585c));
+  pyBC("marmol",-109.5,S-0.16,-106.5,S,2.7,3.95,C3(0xcac6bc));pyB("lac",-109.5,S-0.14,-106.5,S,3.95,4.5,ne);
+  {const m=-108,f=S-0.2;pyB("lac",m-0.34,f,m+0.34,f+0.04,2.9,3.45,az);for(const x of [-0.2,0.15])pyB("lac",m+x,f,m+x+0.05,f+0.04,3.45,3.66,az);pyB("lac",m-0.2,f,m+0.2,f+0.04,3.66,3.71,az);}
+  // marquesina: losa de acero oscuro, cielo claro con focos redondos y escuadras
+  pyBC("met",-115.1,S-1.7,-100.5,S,4.62,4.85,ne);pyB("stuc",-115,S-1.6,-100.6,S-0.02,4.56,4.62,cr);pyB("met",-115.1,S-1.75,-100.5,S-1.65,4.5,4.95,ne);
+  for(const e of [-113.6,-111.2,-109.1,-106.9,-104.4,-102.2])acylL("lac",pyX(e),4.44,pyZ(S-0.75),0.09,0.13,10,bl,true);
+  for(const e of [-114.8,-110.5,-106.3,-100.9]){aseg("met",pyP3(e,3.9,S-0.22),pyP3(e,4.6,S-1.45),0.07,ne);aseg("met",pyP3(e,4.95,S-1.7),pyP3(e,5.1,S-0.4),0.05,ne);}
+  // cajón azul: fondo azul al ras del muro y, delante, tres paños inclinados con los trazos blancos curvos
+  const y0=5.05,y1=7.75,b=0.45,t=1.25,x0=-114.1,x1=-101.4,P=(e,v,d)=>pyP3(e,y0+(y1-y0)*v,S-b-(t-b)*v-(d||0)),T=[x0,-111.1,-104.6,x1];
+  pyB("lac",-114.9,S-0.06,-100.7,S,4.95,7.85,cmul(az,0.8));
+  for(let i=0;i<3;i++)lq("lac",P(T[i],0),P(T[i+1],0),P(T[i+1],1),P(T[i],1),i===1?az:cmul(az,1.08));
+  lq("met",P(x0,1),P(x1,1),pyP3(x1,y1,S),pyP3(x0,y1,S),ne);lq("met",pyP3(x0,y0,S),pyP3(x1,y0,S),P(x1,0),P(x0,0),ne);
+  {const A=pyP3(x0,y0,S),B=P(x0,0),D=P(x0,1),E=pyP3(x0,y1,S);lq("lac",A,B,D,E,cmul(az,0.7));const A2=pyP3(x1,y0,S),B2=P(x1,0),D2=P(x1,1),E2=pyP3(x1,y1,S);lq("lac",B2,A2,E2,D2,cmul(az,0.7));}
+  for(const e of T)aseg("met",P(e,-0.04,0.05),P(e,1.1,0.05),0.09,ne);for(const v of [0,1])aseg("met",P(x0,v,0.04),P(x1,v,0.04),0.08,ne);
+  const trazo=(pts)=>{for(let i=0;i<pts.length-1;i++){const [a,c]=pts[i],[d,f]=pts[i+1],dx=d-a,dy=(f-c)*(y1-y0),l=Math.hypot(dx,dy)||1,h=0.09,u=-dy/l*h,w=dx/l*h/(y1-y0);lq("lac",P(a-u,c-w,0.02),P(d-u,f-w,0.02),P(d+u,f+w,0.02),P(a+u,c+w,0.02),bl);}};
+  const arco=(ce,cv,r,g0,g1)=>{const q=[];for(let i=0;i<=14;i++){const g=g0+(g1-g0)*i/14;q.push([ce+Math.cos(g)*r,cv+Math.sin(g)*r/(y1-y0)]);}return q;};
+  trazo([[-113.95,0.98],[-113.95,0.62],...arco(-112.6,0.62,1.35,Math.PI,Math.PI*2).slice(1),[-111.25,0.98]]);trazo(arco(-104.5,-0.12,2.25,Math.PI*0.5,0.12));
+  pyCol(x0,S-t,x1,S,y0,y1);}
 // cajón inclinado de color con marco oscuro y el arco blanco de la fachada
 function pyCajon(e0,e1,col){const S=PY_S,y0=5.0,y1=8.0,b=0.35,t=1.15,k="lac";
   lq(k,pyP3(e0,y0,S-b),pyP3(e1,y0,S-b),pyP3(e1,y1,S-t),pyP3(e0,y1,S-t),col);
@@ -288,7 +320,7 @@ function pumayClaraboya(){const [e0,n0,e1,n1]=PY_CL,C=PYC,T=PY_TECHO,yt=12,ea=e0
 function pumayClima(e,n,y){const C=PYC;pyBC("met",e,n,e+1.8,n+1.1,y,y+1.1,C.zinc);pyB("dark",e+0.2,n+1.1,e+1.6,n+1.12,y+0.2,y+0.95,C.oscuro);acylL("met",pyX(e+0.9),y+1.1,pyZ(n+0.55),0.4,0.03,10,C.oscuro,true);}
 /* ---- de lejos: vidrios con interior simulado y fondos oscuros tras las entradas (se ocultan al cargar el detalle) ---- */
 function pumayLejos(){const S=PY_S,E=PY_E;let sd=1;
-  for(const [a0,a1] of [[-131.4,-125.9],[-118.1,-115.1],[-114.5,-101.1],[-100.5,-86.8],[-86.2,-82.4],[-81.8,-70.5],[-59.1,-51.3]])pyVidrioFalso("s",S+0.1,a0,a1,0.45,3.5,5,sd++);
+  for(const [a0,a1] of [[-131.4,-125.9],[-118.1,-115.1],[-114.5,-110.1],[-108.8,-107.2],[-106.1,-101.1],[-100.5,-86.8],[-86.2,-82.4],[-81.8,-70.5],[-59.1,-51.3]])pyVidrioFalso("s",S+0.1,a0,a1,0.45,3.5,5,sd++);
   pyVidrioFalso("s",S+0.1,-59.1,-51.3,5.3,8.5,6,sd++);pyVidrioFalso("s",42.5,-50.7,-37.4,0.45,3.5,6,sd++);pyVidrioFalso("e",-51.1,34.3,42.1,0.45,3.5,6,sd++);
   for(const [a0,a1] of [[42.7,51.7],[62.9,66.5],[67.1,71.5],[72.1,80.4],[86.3,99.2]])pyVidrioFalso("e",E-0.1,a0,a1,0.45,3.5,5,sd++);
   pyVidrioFalso("e",E-0.1,42.7,85,5.3,8.5,7,sd++);pyVidrioFalso("e",E-0.1,86.3,99.2,6.1,8.1,7,sd++);
@@ -335,12 +367,21 @@ function* pumayDetalle(b){
   PY=0;
 }
 // muros propios de la multitienda (los demás los ponen los locales vecinos) y cielos de la galería
+// mampara: vidrio con perfiles negros cada 1,5 m, franja esmerilada a la altura de la vista y acceso abierto con dintel azul y antenas
+function pumayMampara(s,c,a0,a1,ac){const y=PY_F2,yt=PY_TECHO-0.3,ne=C3(0x17181a),az=C3(0x2b62c4),
+  B=(k,b0,b1,h0,h1,g,col,co)=>{const f=co?pyBC:pyB;if(s==="n")f(k,b0,c-g,b1,c+g,h0,h1,col);else f(k,c-g,b0,c+g,b1,h0,h1,col);};
+  for(const [b0,b1] of [[a0,ac[0]],[ac[1],a1]]){B("glass",b0,b1,y+0.12,yt-0.08,0.015,PYC.vidrio,true);B("met",b0,b1,y,y+0.12,0.05,ne,true);B("met",b0,b1,y+2.9,y+2.97,0.04,ne);B("lac",b0,b1,y+1.2,y+1.32,0.018,C3(0xdfe6ea));
+    const n=Math.max(1,Math.round((b1-b0)/1.5));for(let i=0;i<=n;i++){const a=Math.min(b1-0.06,b0+(b1-b0)*i/n);B("met",a,a+0.06,y,yt,0.05,ne);}}
+  B("met",a0,a1,yt-0.1,yt,0.06,ne);B("lac",ac[0]-0.1,ac[1]+0.1,y+2.9,y+3.75,0.14,az,true);B("lac",ac[0]+0.15,ac[1]-0.15,y+3.05,y+3.6,0.15,C3(0x3a74d8));B("glass",ac[0],ac[1],y+3.75,yt-0.1,0.015,PYC.vidrio,true);
+  for(const a of [ac[0]+0.12,(ac[0]+ac[1])/2,ac[1]-0.17])B("plas",a,a+0.05,y,y+1.55,0.3,C3(0xd8dadc),true);}
 function pumayMultiMuros(){const col=C3(0xe6e3dd),t=0.075,neg=PYC.oscuro;
   // piso 1: costado al pasillo norte-sur con la entrada oriente, remate hacia el hall y bajo la escala
   pyMuro("pint","e",-67.4+t,45.7,74.1,PY_F1,PY_LOSA,[[55,64,PY_F1,3.6]],col,0.15);pyB("lac",-67.3,55,-67.2,64,3.2,PY_LOSA,neg);
   pyBC("pint",-70.2,45.7-t,-67.4,45.7+t,PY_F1,PY_LOSA,col);pyBC("pint",-105.4,74.1-t,-102.1,74.1+t,PY_F1,PY_LOSA,col);
   // piso 2: costado oriente sobre el hall y el pasillo, con entrada amplia
-  pyMuro("pint","e",-70.2+t,34,60,PY_F2,PY_TECHO-0.3,[[46,58,PY_F2,PY_F2+3.4]],col,0.15);pyB("lac",-70.1,46,-70.0,58,PY_F2+3.0,PY_F2+4.0,neg);
+  pyMuro("pint","e",-70.2+t,34,60,PY_F2,PY_TECHO-0.3,[[46,58,PY_F2,PY_TECHO-0.3]],col,0.15);
+  // límite de la tienda en el 2.º piso, donde lo marca el plano: mamparas de vidrio de piso a cielo hacia el pasillo y hacia el hall
+  pyBC("pint",-118.4,59.9,-112.5,60.05,PY_F2,PY_TECHO-0.3,col);pumayMampara("n",60,-112.5,-70.2,[-92,-87]);pumayMampara("e",-70.2,46,58,[50,54]);
   // cielos de los locales de la galería que no tienen segundo piso encima
   for(const [e0,n0,e1,n1] of [[-132,34,-125.6,80.7],[-118.4,60,-112.5,80.7]]){pyBC("conc",e0,n0,e1,n1,PY_LOSA,PY_F2,PYC.blanco,8);pyPlano("pint",e0,n0,e1,n1,PY_LOSA,false,PYC.cielo);}}
 function pumayCenefa(e0,n0,e1,n1,y){const c=C3(0xb8b5b0),w=0.45;pyPlano("pygra",e0,n0,e1,n0+w,y,true,c);pyPlano("pygra",e0,n1-w,e1,n1,y,true,c);pyPlano("pygra",e0,n0,e0+w,n1,y,true,c);pyPlano("pygra",e1-w,n0,e1,n1,y,true,c);}
