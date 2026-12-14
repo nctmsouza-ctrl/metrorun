@@ -1,7 +1,7 @@
 // Las misiones en red con dos navegadores en la misma sala y el servidor real: cada uno hace una parte, los dos ven lo mismo y los dos cobran.
 // Uso: node tests/red-misiones.js   (parte de npm run red). No saca fotos. Las reglas se prueban en tests/avanzadas.js, estanque.js y feria.js.
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
+const { puertosLibres } = require('./puertos'); // con Maipú entero: en la escena chica fallaba a veces
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} misred.${nombre} ${JSON.stringify(det)}`); };

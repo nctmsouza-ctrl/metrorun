@@ -974,7 +974,7 @@ const PRUEBAS = {
       const activos = __cv.enemies.length;
       const jefes = __cv.enemies.filter(e => e.isBoss).map(e => e.name);
       const bb = document.getElementById('bossbar');
-      const bossVisible = !bb.hidden && bb.dataset.boss === 'boss';
+      const bossVisible = !bb.hidden && bbnEl.textContent.startsWith('LA AMALGAMA DEL TEMPLO');
       return { sinViejos, temploHostil, totalCamps: camps.length, campsTemplo, activos, jefes, bossVisible };
     });
     await p.screenshot({ path: path.join(OUT, 'templo-asedio.png') }); await p.close();
@@ -1064,9 +1064,10 @@ const PRUEBAS = {
       ciclo.aire.cartucho.seg = 0; updCiclo(0.1);
       const ahogo = ciclo.aire.ahogo > 0 && !s.inmovil && s.regen === 0.5, tos = NOISES.some(n => n.type === 'tos' && n.r === 12);
       corre(10.2); const desmayo = ciclo.aire.desmayo > 55 && s.inmovil;
-      const x = s.x; for (let f = 0; f < 30; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: true }); const quieto = Math.abs(s.x - x) < 0.01 && Math.abs(s.z - 30) < 0.01;
+      // desmayado solo se arrastra (CONFIG: 1,1 m/s) y no salta
+      const x = s.x; for (let f = 0; f < 30; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: true }); const zCae = s.z, gatea = Math.hypot(s.x - x, zCae - 30), arrastra = gatea > 0.1 && gatea < 0.6 && s.y < 0.1;
       openBackpack(); const sinMochila = document.getElementById('backpack').hidden;
-      corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - 30) < 0.1;
+      corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - zCae) < 0.1;
       const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
       const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('recortada') === 0 && AR.id === mano && mano !== 'pistol';
       corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === 240;
@@ -1079,7 +1080,7 @@ const PRUEBAS = {
       const aliento = !s.inmovil && Math.abs(s.hp - hpMax() * 0.3) < 0.01 && B.quantity('medkit') === 1;
       s.invuln = 0; s.hp = 1; hurt(50); keys[CONFIG.aire.teclaCartucho] = true; corre(9); keys[CONFIG.aire.teclaCartucho] = false; const unaVez = ciclo.aire.caido > 0;
       window.requestAnimationFrame = raf; requestAnimationFrame(frame);
-      return { ahogo, tos, desmayo, quieto, sinMochila, muerte, bolsa, puesto, guardada, sinRegalo, reaparece, punto, recogida, caido, aliento, unaVez };
+      return { ahogo, tos, desmayo, arrastra, sinMochila, muerte, bolsa, puesto, guardada, sinRegalo, reaparece, punto, recogida, caido, aliento, unaVez };
     });
     await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'caido.png') });
     await p.close();

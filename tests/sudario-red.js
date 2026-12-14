@@ -1,7 +1,7 @@
 // Segunda parte de tests/sudario.js (--red): dos navegadores en una partida creada con ?jefe=sudario, con el servidor real.
 // Los dos tienen que ver lo mismo que el servidor: la noche, la acción, el lugar, las máscaras, a quién tiene agarrado y la muerte.
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
+const { puertosLibres } = require('./puertos'); // con Maipú entero: en la escena chica fallaba a veces
 module.exports = async dice => {
   const [PORT] = await puertosLibres(1, 22); process.env.PORT = String(PORT); delete process.env.SIN_ENEMIGOS;
   const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?jefe=sudario`;
