@@ -23,19 +23,20 @@ function redDireccion(texto){
   return "ws://"+h+(/:\d+$/.test(h)?"":/^http:/i.test(t)?":80":":3000")+"/red";
 }
 // continuar: abre la partida guardada en este PC. El mundo (Torre, Cámara de Bombeo, alijo) lo lleva el servidor: se le manda como quedó
-function redConectar(modo,direccion,codigo,vocacion,continuar=false){
+function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false){
   if(red.ws)return;
   redMensaje("Conectando…");
   let ws;
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(modo==="crear"&&dueloPide()?{duelo:true}:{}),...(continuar&&!dueloPide()?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
+    else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinicia npm start para jugar el duelo.");ws.onclose=null;ws.close();}
     else if(m.t==="dentro"){red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!red.duelo;if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}

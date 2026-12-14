@@ -1,4 +1,4 @@
-/* Metrorunners · js/core/red-duelo.js — duelo 1v1: daño entre jugadores. La sala se crea con ?duelo=1; en las demás nada de esto corre.
+/* Metrorunners · js/core/red-duelo.js — duelo 1v1: daño entre jugadores. La sala se crea con Duelo, en el menú (o ?duelo=1); en las demás nada de esto corre.
    Manda el servidor: cada tiro llega con su dirección (redTiro) y aquí se revisa con las mismas reglas de armas.js: muros, zombis de por
    medio, alcance, abanico, caída y cadencia. El rival se busca donde estaba cuando el que dispara lo vio (ida y vuelta + lo atrasado que
    se dibuja a los demás), hasta CONFIG.duelo.atrasoMax. Se carga también en Node. Script clásico: el orden de carga de index.html importa. */

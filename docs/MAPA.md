@@ -446,9 +446,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
-## js/core/red.js — 10 KB, 171 líneas
+## js/core/red.js — 10 KB, 172 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:54` `redComenzar:58` `redInfo:80` `redCuadro:89` `redEstado:128` `redPuertas:154` `redUsarTecla:161`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:81` `redCuadro:90` `redEstado:129` `redPuertas:155` `redUsarTecla:162`
 
 ## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
@@ -461,9 +461,9 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:83`
 
-## js/juego/menu.js — 8 KB, 129 líneas
+## js/juego/menu.js — 8 KB, 130 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:89`
+`TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:90`
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 

@@ -238,7 +238,7 @@ const CONFIG = {
     maxPartidas: 8     // partidas a la vez en un mismo servidor
   },
 
-  /* ---- Duelo 1v1 (js/core/red-duelo.js): partida creada con ?duelo=1 ---- */
+  /* ---- Duelo 1v1 (js/core/red-duelo.js): Duelo en el menú de inicio, o ?duelo=1 ---- */
   duelo: {
     jugadores: 2,
     dano: 1,           // multiplicador del daño de las armas contra el otro jugador

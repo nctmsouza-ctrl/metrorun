@@ -73,14 +73,15 @@ async function navegadores(partidas) {
     const abrir = async (boton, vocacion) => {
       const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(), url = `http://127.0.0.1:${PORT}/`;
       p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.goto(url + (boton === '#redCrear' ? '?duelo=1' : '')); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+      await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
       await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
+      if (boton === '#redDuelo') for (const [w, h] of [[1280, 720], [2560, 1440], [800, 450]]) { await p.setViewportSize({ width: w, height: h }); await wait(150); const c = await p.evaluate(() => { document.getElementById('continueBtn').hidden = false; const L = [...document.querySelectorAll('#menuInicio>*:not([hidden]), #menuInicio nav button:not([hidden])')].map(e => e.getBoundingClientRect()), n = document.querySelector('#menuInicio nav').getBoundingClientRect(), l = document.querySelector('#menuInicio .lema').getBoundingClientRect(); document.getElementById('continueBtn').hidden = true; return [Math.round(Math.max(...L.map(r => r.bottom))), innerHeight, Math.round(n.top - l.bottom)]; }); prueba('menuCabe', c[0] <= c[1] && c[2] >= 0, { pantalla: w + 'x' + h, abajo: c[0], espacio: c[2] }); }
       await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
       await p.click('#elige .' + vocacion); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 });
-      if (boton === '#redCrear') await p.click('#invitaCerrar');
+      if (boton === '#redDuelo') await p.click('#invitaCerrar');
       return p;
     };
-    const A = await abrir('#redCrear', 'medica'), B = await abrir('#redUnirse', 'atleta');
+    const A = await abrir('#redDuelo', 'medica'), B = await abrir('#redUnirse', 'atleta');
     const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores;
     for (const [j, z] of [[ja, -10], [jb, -18]]) { j.cola.length = 0; Object.assign(j.st, { x: 44, y: 0.02, z, vx: 0, vy: 0, vz: 0, invuln: 1e9 }); }
     await A.waitForFunction(() => RIVALES.length === 1 && Math.hypot(RIVALES[0].x - st.x, RIVALES[0].z - st.z + 8) < 12 && Math.abs(st.z + 10) < 2, null, { timeout: 15000 }); await wait(800);
