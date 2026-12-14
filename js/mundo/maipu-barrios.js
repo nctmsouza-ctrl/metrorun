@@ -2,8 +2,7 @@
    Corre dentro de maipuLejos(), con la grilla de calles lista y todo lo hecho a mano ya puesto. También los blocks de Hermanos Carrera y la plaza de su esquina.
    Fuentes (dic. 2026): huella, giro y tamaño del mapa abierto; blocks, patio y sitio eriazo, del satélite. Estimado: colores, ventanas, rejas e interiores. Script clásico. */
 "use strict";
-// [x0,x1,z0,z1]; quedan fuera 5 de Abril y su bajada (z -75..75), que se trabajan aparte
-const LB_ZONAS=[[-560,-160,75,392],[-560,-160,-436,-75]];
+const LB_ZONAS=[[-960,900,-436,398]]; // [x0,x1,z0,z1]
 // huellas del mapa que pisaban algo hecho a mano: [x,z] en décimas -> medida recortada
 const LB_AJUSTE=[[-4370,939,[-4370,960,202,243]],[-2948,1127,[-2948,1144,187,100]]];
 const lbEsq=(x,z,w,d,g,m)=>{const c=Math.cos(g),s=Math.sin(g),W=w/2+m,D=d/2+m;return [[-W,-D],[W,-D],[W,D],[-W,D]].map(([a,b])=>[x+a*c-b*s,z+a*s+b*c]);};
@@ -13,19 +12,24 @@ function lbLocal(id,[x,z,w,d,g,t,n],s,caja){const c=Math.cos(g),q=Math.sin(g),R=
   const h=Math.min(D-0.65,12),rub=r[0]==="ferreteria2"?"bodegam":r[0],ye=t===5?5.4:Math.max(4.2,3*n+0.5);bEdificio({id,x:x-w/2*c+d/2*q,z:z-w/2*q-d/2*c,ang:g,W:w,L:d,Y:0.2,v:2.8,ye,yc:ye+1.3,vuelo:0.2,techo:t===5?(w>=d?"a":"b"):"plano",mat:R()<0.2?"brick":"stuc",col:LJ_MURO[Math.floor(R()*10)],colT:LJ_ZINC[Math.floor(R()*4)],zocalo:0x6a665e,
     frentes:[{s,t0:m-2.1,t1:m+2.1,i0:m-u/2,i1:m+u/2,d:h,tipo:R()<0.35&&t!==5?"vitrina":"abierta",puerta:1.7,baja:0.1,marco:0x3a3d40,cortina:[0x6f7a7c,0x7a6a50,0x5c6460,0x7c4a3c][Math.floor(R()*4)],rubro:rub,caja:caja?[u/2,Math.max(1.6,h-3.4),r[1]]:undefined},...(N>14?[{s,t0:0.8,t1:Math.min(4.6,m-2.5),tipo:"cerrada",cortina:0x6c6f6e}]:[])],
     fuera(E,R){const q=scLado(E,s);if(t!==5&&n>1)suHilera(s,q,0.6,N-0.6,Math.max(2,Math.round(N/3.4)),4,5.5,id*7);if(ye>4)suCenefa(s,q,m-2.4,m+2.4,3.1,3.8,C3([0x3a4a5a,0x7a3a30,0x4a5a3a,0xb09a4a][Math.floor(R()*4)]),C3(0xd0cabc),0.1);}});}
-function barriosConstruir(){const V=[],H=new Map(),cel=(x,z)=>Math.floor(x/24)*4096+Math.floor(z/24),pon=P=>{let x=0,z=0;for(const p of P){x+=p[0]/4;z+=p[1]/4;}const o={P,x,z},k=cel(x,z);if(!H.has(k))H.set(k,[]);H.get(k).push(o);return o;};
+// choques altos ya puestos, por celdas de 24 m: ni la casa, ni su puerta ni su antejardín pueden tocarlos
+function lbObstaculos(){const C=new Map();for(const b of boxes){if(b.y1<0.5||b.y0>3||b.tag==="f"||b.x1-b.x0>200||b.z1-b.z0>200)continue;const P=[[b.x0,b.z0],[b.x1,b.z0],[b.x1,b.z1],[b.x0,b.z1]];for(let i=Math.floor(b.x0/24);i<=Math.floor(b.x1/24);i++)for(let j=Math.floor(b.z0/24);j<=Math.floor(b.z1/24);j++){const k=i*4096+j;if(!C.has(k))C.set(k,[]);C.get(k).push(P);}}
+  return P=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const [x,z] of P){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,z);d=Math.max(d,z);}for(let i=Math.floor(a/24);i<=Math.floor(b/24);i++)for(let j=Math.floor(c/24);j<=Math.floor(d/24);j++)for(const Q of C.get(i*4096+j)||[])if(lbPisa(P,Q))return true;return false;};}
+function barriosConstruir(){const V=[],topa=lbObstaculos(),H=new Map(),cel=(x,z)=>Math.floor(x/24)*4096+Math.floor(z/24),pon=P=>{let x=0,z=0;for(const p of P){x+=p[0]/4;z+=p[1]/4;}const o={P,x,z},k=cel(x,z);if(!H.has(k))H.set(k,[]);H.get(k).push(o);return o;};
   for(const [x,z,N] of LB_AJUSTE){const q=MAIPU_LEJOS.casas.find(c=>c[0]===x&&c[1]===z);if(q)q.splice(0,4,...N);}
   // ocupado: lo que sigue genérico, más las casas y filas de La Colonia (así tampoco nace un árbol ni un muro adentro)
   for(const P of OR_PLANTAS.concat(LC_OCUPA)){ljAnota(P);pon(P);}
   for(const [,,Q] of MAIPU_LEJOS.vol)for(let i=0,j=Q.length-2;i<Q.length;j=i,i+=2){const ax=Q[j]/10,az=Q[j+1]/10,bx=Q[i]/10,bz=Q[i+1]/10;pon(lbEsq((ax+bx)/2,(az+bz)/2,Math.hypot(bx-ax,bz-az)||0.1,0.2,Math.atan2(bz-az,bx-ax),0));}
   MAIPU_LEJOS.casas.forEach((q,i)=>{const [X,Z,w,d,g]=q,x=X/10,z=Z/10;if(ljSin(x,z))return;const P=lbEsq(x,z,w/10,d/10,g*Math.PI/1800,0),o=pon(P);if(LB_ZONAS.some(b=>ljEn(b,x,z))&&q[5]!==0&&q[5]!==3&&q[5]!==4&&Math.min(w,d)>=56)V.push([i,q,o]);});
   const veci=(x,z,o)=>{const L=[];for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(const p of H.get(cel(x+a*24,z+b*24))||[])if(p!==o)L.push(p.P);return L;};
-  for(const [i,q,o] of V){const x=q[0]/10,z=q[1]/10,w=q[2]/10,d=q[3]/10,g=q[4]*Math.PI/1800,c=Math.cos(g),s=Math.sin(g),N=veci(x,z,o);if(N.some(P=>lbPisa(P,lbEsq(x,z,w,d,g,-0.1))))continue;
+  for(const [i,q,o] of V){let x=q[0]/10,z=q[1]/10,w=q[2]/10,d=q[3]/10;const g=q[4]*Math.PI/1800,c=Math.cos(g),s=Math.sin(g),N=veci(x,z,o),pisa=(x,z,w,d)=>{const P=lbEsq(x,z,w,d,g,-0.02);return N.some(Q=>lbPisa(P,Q))||topa(P);};
+    // la huella del mapa se monta en la del vecino: se recorta por el lado que menos pierda
+    if(pisa(x,z,w,d)){let m=null;for(let r=0.6;r<=w*0.45&&!m;r+=0.6)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const W=w-(a?r:0),D=d-(b?r:0),X=x+(a*c-b*s)*r/2,Z=z+(a*s+b*c)*r/2;if(Math.min(W,D)>=5.6&&!pisa(X,Z,W,D)){m=[X,Z,W,D];break;}}if(!m)continue;LJ_SIN.push([x-0.1,x+0.1,z-0.1,z+0.1]);[x,z,w,d]=m;o.P=lbEsq(x,z,w,d,g,0);}
     // el frente es la cara más cercana a una calle que tenga paso libre delante de la puerta
-    const K=[["s",-s,c,d,w],["n",s,-c,d,w],["e",c,s,w,d],["w",-c,-s,w,d]].map(([l,u,v,f,a])=>({l,u,v,f,a,k:ljD(x+u*(f/2+2.5),z+v*(f/2+2.5))})).filter(e=>{const P=lbEsq(x+e.u*(e.f/2+1),z+e.v*(e.f/2+1),1.6,1.8,Math.atan2(e.v,e.u),0);return e.a>=5.4&&!N.some(Q=>lbPisa(P,Q));}).sort((a,b)=>a.k-b.k),e=K[0];if(!e)continue;
-    const caja=i%6===0,id=10000+i;if(q[5]!==1){lbLocal(id,[x,z,w,d,g,q[5],q[6]],e.l,caja);ljAnota(o.P);continue;}
+    const K=[["s",-s,c,d,w],["n",s,-c,d,w],["e",c,s,w,d],["w",-c,-s,w,d]].map(([l,u,v,f,a])=>({l,u,v,f,a,k:ljD(x+u*(f/2+2.5),z+v*(f/2+2.5))})).filter(e=>{const P=lbEsq(x+e.u*(e.f/2+1),z+e.v*(e.f/2+1),1.6,1.8,Math.atan2(e.v,e.u),0);return e.a>=5.4&&!N.some(Q=>lbPisa(P,Q))&&!topa(P);}).sort((a,b)=>a.k-b.k),e=K[0];if(!e)continue;
+    const caja=i%6===0&&i!==1518,id=10000+i;if(q[5]!==1){lbLocal(id,[x,z,w,d,g,q[5],q[6]],e.l,caja);ljAnota(o.P);continue;}
     // la reja y el cobertizo solo van si el antejardín no topa con un vecino
-    let dc=e.k+2.5;const F=Math.min(dc-1.35,4.6);if(F>0){const A=lbEsq(x+e.u*(e.f/2+F/2+0.1),z+e.v*(e.f/2+F/2+0.1),F+0.5,e.a+0.4,Math.atan2(e.v,e.u),0);if(N.some(Q=>lbPisa(A,Q)))dc=0;else pon(A),ljAnota(A);}
+    let dc=e.k+2.5;const F=Math.min(dc-1.35,4.6);if(F>0){const A=lbEsq(x+e.u*(e.f/2+F/2+0.1),z+e.v*(e.f/2+F/2+0.1),F+0.5,e.a+0.4,Math.atan2(e.v,e.u),0);if(N.some(Q=>lbPisa(A,Q))||topa(A))dc=0;else pon(A),ljAnota(A);}
     lcCasa(id,[x,z,w,d,q[4]/10,Math.min(2,q[6]),e.l,dc],caja);ljAnota(o.P);}}
 /* ---- blocks de Hermanos Carrera: cuatro pisos alrededor de un patio; abajo, dos departamentos abiertos por escalera ---- */
 LJ_SIN.push([-408,-394,341,368],[-400,-373,331,343],[-375,-348,327,340],[-356,-342,338,364],[-356,-345,362,390],[-388,-376,356,381]);
