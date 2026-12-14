@@ -327,6 +327,14 @@ _senderos: puntos, ancho, color_
 _caseta del guardia del estacionamiento_
 `CNC:7` `consistorialConstruir:8` `cnFachadas:19` `cnPinta:43` `cnMural:45` `cnTecho:70`
 
+## js/mundo/maipu-estadio.js — 18 KB, 84 líneas
+_cancha: bandas, medio, áreas y círculo, muy gastados_
+`ESC:8` `estEn:11` `estadioConstruir:12` `estPista:14` `estTablero:25` `estTorres:39` `estCarpa:45` `estCampo:49` `estNorte:60` `estTribuna:63` `estReja:76` `estAro:77` `estPiso:79` `estCanchas:81`
+
+## js/mundo/maipu-estadio-gimnasios.js — 20 KB, 104 líneas
+_alto del suelo levantado; null donde manda el del mapa_
+`GIC:8` `giH:12` `gimnasiosConstruir:14` `giSuelo:15` `giPlataforma:19` `giCancha:31` `giRayado:34` `giFrente:41` `giCasco:59` `giCerchas:65` `giCatre:66` `giNuevo:69` `giViejo:92` `giRayado2:103`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
