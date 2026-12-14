@@ -3,7 +3,7 @@
    blanqueada con escalera roja, pabellón blanco con dos toros negros, palmeras, un ciprés y el toldo de ferias hecho tiras.
    La reja de la escalera queda cerrada: lo que hay detrás no es parte del juego. Marco de maipu-tesoreria.js (b negativo = hacia el norte). */
 "use strict";
-const PT={B0:-16.2,E:36.3,Y:0.166,YT:1.65,ESC:[-11.2,-5.4]};
+const PTO={B0:-16.2,E:36.3,Y:0.166,YT:1.65,ESC:[-11.2,-5.4]};
 function ptMundo(a,b){const p=WP(a,0,b);return [p[0],p[2]];}
 // toro de fierro negro sobre su pedestal, de 2,3 m de largo
 function ptToro(a,b,ang,y){orEn(a,b,ang,y,()=>{const n=C3(0x1c1d1f),T=(p,r)=>TB("met",p,r,n,{seg:9});
@@ -16,7 +16,7 @@ function ptToro(a,b,ang,y){orEn(a,b,ang,y,()=>{const n=C3(0x1c1d1f),T=(p,r)=>TB(
 function ptVerja(a0,b0,a1,b1,y,h,c){const L=Math.hypot(a1-a0,b1-b0),n=Math.max(1,Math.round(L/0.14)),P=(t,q)=>[a0+(a1-a0)*t,y+q,b0+(b1-b0)*t];
   for(let i=0;i<=n;i++)aseg("met",P(i/n,0.06),P(i/n,h+(i%2?0.08:0)),i%Math.round(n/Math.max(1,Math.round(L/2.2)))?0.018:0.05,c);for(const q of [0.12,h*0.55,h-0.08])aseg("met",P(0,q),P(1,q),0.035,c);
   orCol(Math.min(a0,a1)-0.03,Math.min(b0,b1)-0.03,Math.max(a0,a1)+0.03,Math.max(b0,b1)+0.03,y,y+h);}
-function patioConstruir(){const C=TSC,R=aRand(1441),{B0,E,Y,YT,ESC}=PT,N=C3(0x1e2123),piedra=C3(0xcfcabd);
+function patioConstruir(){const C=TSC,R=aRand(1441),{B0,E,Y,YT,ESC}=PTO,N=C3(0x1e2123),piedra=C3(0xcfcabd);
   orFr(TS.X,TS.Z);const m=WP(20,0,-8);AS=ASTAT;ACH="@patio";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;
   // baldosa, con el borde norte siguiendo el muro de la biblioteca
   for(let i=0;i<4;i++){const a=1.6+i*8.7,c=a+8.7,z=t=>-16.46+(t-1.6)*0.0268;lq("pybal",[a,Y,-0.02],[c,Y,-0.02],[c,Y,z(c)],[a,Y,z(a)],C3(0x8f8672));}
@@ -55,6 +55,6 @@ function patioConstruir(){const C=TSC,R=aRand(1441),{B0,E,Y,YT,ESC}=PT,N=C3(0x1e
   const T=(a,b)=>ptMundo(a,b),p1=T(E+2.1,-12.5),p2=T(E+2.1,-4),c=T(E+3.1,-9.9);pyFr();ptVerde(p1,p2,c);
 }
 // palmeras y ciprés de la terraza, y la maleza de las jardineras
-function ptVerde(p1,p2,c){pzPalma(p1[0],p1[1],1.3,PT.YT,811);pzPalma(p2[0],p2[1],1.6,PT.YT,812);const R=aRand(813);pzChoca(c[0],PT.YT,c[1],0.5,3,0.5);
-  pzTrozo([c[0],PT.YT,c[1]],[c[0],PT.YT+8.6,c[1]],0.14,0.02,6,false);for(let i=0;i<120;i++){const t=i/120,y=PT.YT+0.5+t*8.6,w=0.75*Math.sin(Math.min(1,(1-t)*1.5)*1.57)+0.12;pzTira(0,[c[0],y,c[1]],i*2.4,w,0.7,0.75,0.05,2,0x35452f,0x5f7352);}
+function ptVerde(p1,p2,c){pzPalma(p1[0],p1[1],1.3,PTO.YT,811);pzPalma(p2[0],p2[1],1.6,PTO.YT,812);const R=aRand(813);pzChoca(c[0],PTO.YT,c[1],0.5,3,0.5);
+  pzTrozo([c[0],PTO.YT,c[1]],[c[0],PTO.YT+8.6,c[1]],0.14,0.02,6,false);for(let i=0;i<120;i++){const t=i/120,y=PTO.YT+0.5+t*8.6,w=0.75*Math.sin(Math.min(1,(1-t)*1.5)*1.57)+0.12;pzTira(0,[c[0],y,c[1]],i*2.4,w,0.7,0.75,0.05,2,0x35452f,0x5f7352);}
   orFr(TS.X,TS.Z);const M=[];for(let i=0;i<46;i++){const g=i%2?[2.8,-5.6,8.6,-2.2]:[2.6,-14,7.2,-8.8],w=WP(g[0]+R()*(g[2]-g[0]),0,g[1]+R()*(g[3]-g[1]));M.push([w[0],w[2],0.5+R()*0.5,0.3+R()*0.5]);}pyFr();for(const q of M)pzMata(q[0],0.3,q[1],q[2],q[3],R()<0.4?0xb0a070:0x93a070);}
