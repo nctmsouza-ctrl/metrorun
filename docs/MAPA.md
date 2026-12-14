@@ -350,6 +350,14 @@ _reja de barrotes a lo largo de una línea quebrada; h = alto, cae = cuántos pa
 _banda de ventanas de un piso: vano oscuro, vidrios y palillos claros; s = cara, c = plano_
 `UNC:9` `universidadConstruir:11` `unBanda:20` `unFrente:23` `unLados:43` `unAtras:52` `unTerraza:57` `unRecinto:67`
 
+## js/mundo/maipu-transversal.js — 14 KB, 72 líneas
+_[centro x, z, ancho de oriente a poniente, largo de norte a sur, giro en grados]_
+`PT_H:6` `PT_P:10` `ptToldo:13` `ptMesas:16` `ptJardinera:17` `PT_M:18` `transversalConstruir:19` `ptMesas2:71`
+
+## js/mundo/maipu-transversal-frente.js — 6 KB, 41 líneas
+_la franja entre la solera y la vereda es de esta cuadra: sin árboles sueltos del mapa general_
+`PT_T:4` `transversalFrente:8` `ptSeto:9` `ptCerco:12` `ptTramo:13` `ptEsquina:39`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
