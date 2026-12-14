@@ -194,9 +194,21 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `pyVitrina:54` `PY_L1:60` `PY_L2:83` `PY_PISO2:100` `PY_MEC:108` `PY_ESC:115` `PUMAY:118` `PY_MODULOS:119` `mrPumay:121` `SEC:130` `PY_ROT:145` `mlPuntoCaja:151` `pumayFachadas:153` `pyCajon:210` `pyAla:221` `pumayMesaTerraza:227` `PY_CL:230` `pumayTechos:231` `pumayClaraboya:278` `pumayClima:288` `pumayLejos:290` `pumayMultiMuros:338` `pumayCenefa:346` `pumayBaranda:348` `pumayTabiques:354` `PY_LETRA:366` `pumayFrente:368` `pumayMecanica:394` `pumayEscala:409` `pyLampara:416` `pyReja:421` `pyMacetero:427` `pumayCostado:429` `pumayAtrio:434`
 
-## js/mundo/maipu-real.js — 13 KB, 195 líneas
+## js/mundo/maipu-pajaritos-locales.js — 34 KB, 212 líneas
+_cara plana hacia el frente de la pieza (2 triángulos)_
+`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:40` `pjIsla:45` `pjCajas:47` `pjSilla:49` `pjMesa:51` `pjJuego:53` `pjPanel:56` `pjPerchero:59` `pjMesaPilas:62` `pjVitrinaBaja:63` `pjMuroZapatos:66` `pjAcero:69` `pjCampana:75` `pjSillon:76` `pjCarro:77` `pjSuper:80` `pjBodega:95` `pjBanos:102` `pjFarmacia:107` `pjConveniencia:112` `pjCafe:115` `pjHamburguesas:122` `pjZapatillas:125` `pjOptica:129` `pjBazar:135` `PJ_ROPA:138` `pjProbadores:139` `pjModa:141` `pjBelleza:146` `pjCalzadoNinos:151` `pjAccesorios:155` `pjJoyas:158` `pjManicure:161` `pjHogar:165` `pjMedico:171` `pjComida:182` `pjMesas:188` `pjTerraza:189` `pjJuegos:190` `pjVacioL:201` `PJ_ARMA:204` `pjLocal:207`
+
+## js/mundo/maipu-pajaritos-interior.js — 23 KB, 176 líneas
+_locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:72` `pjTramo:76` `pjAscensor:86` `pjNucleo:93` `pjEstacionamiento:100` `pjTabiques:120` `pjFrente:128` `pjColumnas:146` `pjMacetero:150` `pjBasurero:152` `pjBanca:153` `pjDecoracion:154` `pjPatioComidas:168`
+
+## js/mundo/maipu-pajaritos.js — 26 KB, 215 líneas
+_vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
+`PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjVitrina:73` `pjFachadas:75` `pjOvalo:112` `pjEsquina:116` `pjCuerpoVidrio:141` `pjTorre:147` `pjClima:166` `pjLosa:168` `pjPoligono:171` `pjPisoOchavo:172` `pjTechos:173` `pjVereda:200` `pjLejos:208`
+
+## js/mundo/maipu-real.js — 13 KB, 199 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
-`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:127`
+`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
