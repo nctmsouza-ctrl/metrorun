@@ -1,0 +1,96 @@
+/* Metrorunners · js/mundo/maipu-municipalidad-recinto.js — lo que rodea la casa de la Alcaldía (Maipú real): el pabellón largo de teja, los dos
+   juzgados, las oficinas grises, los galpones y bodegas, el estacionamiento sin autos y la Plaza Alcaldía con su arboleda.
+   Fuentes (dic. 2026): plantas de OpenStreetMap y satélite (techos, colores, senderos, copas y palmas). Las fachadas y los interiores son
+   estimados: no hay fotos. El letrero verde de la esquina existe (foto de Wikimedia Commons, 2026); aquí va sin letras.
+   La ex Medialuna, al poniente, queda vacía a propósito. Script clásico. */
+"use strict";
+LJ_SIN.push([226,395,-188,-24.5]); // aquí no van casas ni árboles genéricos
+const REV=(n,t,p,w,y)=>Array.from({length:n},(_,i)=>[t+i*p,t+i*p+(w||1.4),y||1.35,(y||1.35)+1.15]);
+// sala de atención de público: mesón con separaciones, bancas y números botados
+B_RUBROS.atencion={rotulo:"ATENCIÓN DE PÚBLICO",muro:0xc6c4b0,piso:["cer",0x9c988c],arma(w,d,y,R){rbMeson(0.1,d*0.5,0,w-1.5,y,0x8a7450,R,false);for(let a=1.5;a<w-1.8;a+=1.4)orB("glass",a,d*0.5+0.05,a+0.02,d*0.5+0.45,y+1,y+1.5,BC.vidrio);
+  for(let i=0;i<Math.floor((w-1)/0.62);i++)rbSilla(0.6+i*0.62,0.75,0,y,0x2f5a7a,R()<0.25);rbEscritorio(0.5,d-1.5,0,y,R,0x9a8460);if(w>4.6)rbEscritorio(2.6,d-1.4,0.06,y,R,0x9a8460);for(let i=0;i<2;i++)tsKardex(w-0.1-i*0.5,d-0.12,Math.PI,y,R);}};
+B_RUBROS.casino={rotulo:"CASINO",muro:0xc8b690,piso:["cerb",0xaaa498],arma(w,d,y,R){rbMeson(0.1,d-2.1,0,w-1.4,y,0x6a6f60,R,false);rbRefri(2.9,d-0.13,Math.PI,y,0xd4d4cc,R);for(let i=0;i<Math.floor((w-1)/1.9);i++){const t=R()<0.35;rbMesa(1+i*1.9,1.9,R()*0.2,y,0xb8a888,t);if(!t){rbSilla(0.95+i*1.9,1.2,0,y,0x7a3a2e,false);if(R()<0.6)rbSilla(1.05+i*1.9,2.65,3.14,y,0x7a3a2e,false);}}}};
+B_RUBROS.bodegam={rotulo:"BODEGA MUNICIPAL",muro:0xa8a08c,piso:["conc",0x7c786e],arma(w,d,y,R){rbRepisa(0.1,d-0.45,0,w-0.3,y,R,0.35,0x7c8278);for(let i=0;i<5;i++){const a=0.4+i%3*0.7,b=0.8+Math.floor(i/3)*0.8;orB("caj",a,b,a+0.5,b+0.45,y,y+0.35+R()*0.15,cmul(C3(0x9a7a4e),0.8+R()*0.3));orCol(a,b,a+0.5,b+0.45,y,y+0.45);}
+  for(let i=0;i<4;i++)aseg("wood",[w-0.25-i*0.09,y+0.03,1.3],[w-0.12-i*0.04,y+1.5,d-0.6+i*0.02],0.035,BC.madera);for(let i=0;i<3;i++)acylL("goma",w-0.6,y+i*0.17,0.8,0.32,0.16,12,BC.negro,true);orCol(w-0.9,0.5,w-0.3,1.1,y,y+0.51);}};
+const RJ={id:308,x:368.1,z:-185.4,ang:0.092,W:23.4,L:22.2,ye:3.7,y1:6.3,LN:[7.9,6.8,14.9,15.6]}; // juzgado grande: techo en pirámide trunca con lucernario al centro
+const REC=[
+  // pabellón de teja, al poniente del parque: oficinas hacia el patio de los árboles rojos y hacia el parque
+  {id:302,x:262,z:-91.8,ang:-0.016,W:11,L:61.5,v:2.5,ye:3.4,yc:6.1,techo:"b",vuelo:0.6,col:0xcfc4a6,zocalo:0x74402f,colT:0xa4563a,
+    vanos:{w:REV(4,13.2,2.3).concat(REV(5,28.6,2.2),REV(4,48.6,3)),e:REV(5,2,2.4).concat(REV(5,23,2.4),REV(5,46,3)),s:REV(2,2,4.6,2.2),n:REV(1,7.6,3,1.6)},
+    frentes:[{s:"w",t0:4.6,t1:12,d:5,tipo:"vitrina",puerta:3,rubro:"atencion",caja:[6.6,4,"civic"]},{s:"w",t0:22.8,t1:25.2,tipo:"tapiada"},{s:"w",t0:40.2,t1:45.6,d:5,tipo:"abierta",baja:0.15,rubro:"tramites",cortina:0x6a7068,caja:[4.4,3.2,"civic"]},
+      {s:"e",t0:14.6,t1:21.4,d:5,tipo:"vitrina",puerta:2.6,rubro:"casino",caja:[1,4.2,"civilian"]},{s:"e",t0:36.4,t1:38.6,tipo:"tapiada"},{s:"e",t0:40,t1:44.6,d:5,tipo:"abierta",baja:0.2,rubro:"bodegam",cortina:0x7a6a50,caja:[3.2,3.4,"workshop"]}]},
+  {id:303,x:255.9,z:-100.2,ang:-0.02,W:16,L:7.9,v:2.4,ye:3.3,yc:4.9,techo:"a",vuelo:0.5,col:0xc4bca4,zocalo:0x6a6258,colT:0x9a968c,vanos:{n:REV(4,2,3.4),w:REV(2,1.6,2.8)},frentes:[{s:"s",t0:0.8,t1:5.2,d:5.4,tipo:"abierta",baja:0.3,rubro:"tramites",cortina:0x77786e,caja:[3.6,3.4,"civic"]}]},
+  // galpón largo de teja entre la ex Medialuna y los jardines: cerrado al poniente
+  {id:304,x:299.2,z:-161.3,ang:0,W:7.4,L:52.4,v:2.6,ye:3.5,yc:5.2,techo:"b",vuelo:0.35,col:0xb8a888,zocalo:0x6a5648,colT:0x945844,vanos:{e:REV(5,3,3.2,1.8,1.7).concat(REV(6,27,3.2,1.8,1.7))},
+    frentes:[{s:"e",t0:19.6,t1:25.4,d:6.4,tipo:"abierta",baja:0.25,rubro:"bodegam",cortina:0x5f6f6a,caja:[3.6,4.6,"workshop"]},{s:"e",t0:47.4,t1:50.6,tipo:"tapiada"}]},
+  // oficinas grises en ele
+  {id:305,x:308.4,z:-164.6,ang:0,W:14.5,L:8.9,v:2.5,ye:3.4,yc:5,techo:"a",vuelo:0.4,col:0xb9b6aa,zocalo:0x5f6462,colT:0x7c7f7c,vanos:{n:REV(2,9,2.6),s:REV(4,1.4,3.2),w:REV(2,1.8,3.2)},frentes:[{s:"n",t0:1.4,t1:7.6,d:6,tipo:"vitrina",puerta:2.4,rubro:"atencion",caja:[5.4,5,"civic"]}]},
+  {id:306,x:322.95,z:-167.3,ang:0,W:11.4,L:16.5,v:2.5,ye:3.4,yc:5.4,techo:"b",vuelo:0.4,col:0xb4b1a6,zocalo:0x5f6462,colT:0x747874,vanos:{e:REV(2,1.4,2.6).concat(REV(2,11,2.4)),s:REV(3,1.4,3.2)},frentes:[{s:"e",t0:6.4,t1:8.6,tipo:"tapiada"}]},
+  // centro de planchas al norte: sin información de qué es; va cerrado
+  {id:307,x:336.2,z:-178.2,ang:0.02,W:20.6,L:18.6,v:2.6,ye:4.3,techo:"plano",col:0xa9aaa4,zocalo:0x5c6062,vanos:{s:REV(3,10.4,3,2,1.5),e:REV(4,2,4,2,1.5),w:REV(4,2,4,2,1.5)},frentes:[{s:"s",t0:3.4,t1:7,tipo:"cerrada",cortina:0x6c7678}]},
+  {id:309,x:373.3,z:-147.3,ang:0.1,W:15.1,L:8.4,v:2.5,ye:3.3,yc:4.8,techo:"a",vuelo:0.5,col:0xc2b694,zocalo:0x6c5a48,colT:0x9c9484,vanos:{n:REV(2,8.6,3),s:REV(4,1.6,3.4),e:REV(2,1.6,3)},frentes:[{s:"n",t0:1.6,t1:6.8,d:6,tipo:"vitrina",puerta:1.6,rubro:"tramites",caja:[4.2,3.8,"civic"]}]},
+  {id:310,x:339.4,z:-156.3,ang:0.005,W:18.8,L:4.6,v:2.2,ye:3.2,yc:4,techo:"a",vuelo:0.25,col:0x9a8c74,zocalo:0x5c5044,colT:0x8a6248,frentes:[{s:"s",t0:1.4,t1:4.8,tipo:"cerrada",cortina:0x6a6258},{s:"s",t0:7.4,t1:11,tipo:"cerrada",cortina:0x77705f},{s:"s",t0:13.6,t1:17,d:3.9,tipo:"abierta",baja:0.3,rubro:"bodegam",cortina:0x6a6258,caja:[2.4,2.4,"workshop"]}]},
+  {id:311,x:345.2,z:-142.4,ang:0.01,W:25,L:5.4,v:2.3,ye:3.1,yc:4.1,techo:"a",vuelo:0.3,col:0xb2aa94,zocalo:0x5f584c,colT:0x93907f,vanos:{n:REV(6,1.6,3.8),s:REV(4,1.6,3.8)},frentes:[{s:"s",t0:18,t1:22,tipo:"tapiada"}]},
+  {id:312,x:332,z:-111.7,ang:-0.02,W:16.6,L:10.3,v:2.4,ye:3.2,yc:4.9,techo:"a",vuelo:0.45,col:0xc9bfa2,zocalo:0x6a4c3a,colT:0x9a8f7c,vanos:{n:REV(3,2,4.4),s:REV(2,9.6,3.2),e:REV(2,2,3.6)},frentes:[{s:"s",t0:2,t1:6.4,d:6,tipo:"abierta",baja:0.1,rubro:"casino",cortina:0x6f5a44,caja:[2,5.4,"civilian"]}]},
+  // cuerpo bajo detrás de la casa de la Alcaldía: cocina, con paso a la casa por el sur
+  {id:313,x:303.4,z:-107.6,ang:0,W:10.4,L:6.48,Y:0.3,v:2.2,ye:3,yc:4.3,techo:"b",vuelo:0,col:0xc4bba2,zocalo:0x5c5348,colT:0x55585a,vanos:{n:REV(2,1.6,4.6),w:REV(1,2.4,3)},frentes:[{s:"s",t0:5.45,t1:6.95,tipo:"paso"}],
+    *dentro(E,R){const y=E.Y;orPlano("cerb",B_G,B_G,10.15,6.23,y+0.004,true,C3(0xb2aa9c));orEn(0.35,0.36,0,y,()=>{orB("lac",0,0,2.6,0.6,y,y+0.86,C3(0xb0a48c));orB("marmol",-0.02,-0.02,2.62,0.63,y+0.86,y+0.9,BC.gris);orB("cromo",0.9,0.12,1.5,0.5,y+0.895,y+0.905,BC.metal);orCol(0,0,2.6,0.62,y,y+0.9);});
+      rbRefri(9.9,1.1,Math.PI/2,y,0xd8d8d2,R);rbMesa(6.4,3,0.3,y,0xb8a888,false);rbSilla(6.2,2.2,0.2,y,0x5a4632,false);rbSilla(7.6,4.4,1,y,0x5a4632,true);orPapeles(1,1.4,9,5.4,y,14,R);yield;}}
+];
+function recintoConstruir(){for(const E of REC)bEdificio(E);juzgadoConstruir();
+  orFr(0,0,0);AS=ASTAT;ACH="@or10.4";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;recintoPatio();ACELL=-1;AS=null;ACH="";pyFr();recintoSuelo();}
+/* ---- juzgado grande ---- */
+function juzgadoConstruir(){const {W,L,ye,y1,LN}=RJ,Y=0.2,k=C3(0xc6b898),F=[{s:"e",t0:8.6,t1:13.2,tipo:"vitrina",puerta:1.7}],g=B_G;
+  orEdificio({id:308,x:RJ.x,z:RJ.z,ang:RJ.ang,W,L,alto:8,kind:"ofi",dia:()=>0.7,botin:[{id:"ju-estrado",rotulo:"ESTRADO",a:1.7,b:7,y:Y+0.36,tabla:"civic"},{id:"ju-archivo",rotulo:"CUSTODIA",a:17,b:2,y:Y,tabla:"civic"}],
+    lejos(){orFalso("e",W-g-0.02,8.8,13,Y,3,8,9401);},
+    fuera(){B_ALTO=2.9;B_LETRA=0;const R=aRand(308),V=REV(5,1.6,4.3),VE=REV(2,1.8,3.2).concat(REV(2,14.8,3.2));
+      orBC("conc",0,0,W,L,0,Y,BC.gris);for(const [s,c,t0,t1,v] of [["n",0,g,W-g,V],["s",L,g,W-g,V],["w",0,0,L,REV(4,2,5)],["e",W,0,L,VE]]){orMuro("stuc",s,c,t0,t1,Y,ye,s==="e"?[...v,[8.75,13.05,Y,Y+2.9]]:v,k,g);muVanos(s,c,v,[R()*4|0],R);const e=s==="e"||s==="s"?0.004:-0.004;for(const r of s==="e"?[[0,8.75],[13.05,L]]:[[t0,t1]])orCara("stuc",s,c+e,r[0],r[1],Y,0.75,C3(0x7a4c3a));}
+      for(const f of F)bFrente(f.s,W,f.t0+0.15,f.t1-0.15,Y,f,R);
+      // faldones: del alero al lucernario, por fuera y por dentro; el choque va en escalones
+      const o=0.6,t=C3(0xa0604a),A=[-o,-o,W+o,L+o],yb=ye-0.15,q=(r,y)=>[[r[0],y,r[1]],[r[2],y,r[1]],[r[2],y,r[3]],[r[0],y,r[3]]],P=q(A,yb),Q=q(LN,y1);for(let i=0;i<4;i++){const j=(i+1)%4;muDoble("zinc",P[j],P[i],Q[i],Q[j],cmul(t,[0.86,0.95,1,0.9][i]),C3(0x6a5a48));aseg("zinc",P[i],Q[i],0.16,cmul(t,0.8));}
+      const N=9;for(let i=0;i<N;i++){const u=i/N,v=(i+1)/N,r=A.map((a,j)=>lerp(a,LN[j],u)),s=A.map((a,j)=>lerp(a,LN[j],v)),h=lerp(yb,y1,v);for(const b of [[r[0],r[1],r[2],s[1]],[r[0],s[3],r[2],r[3]],[r[0],s[1],s[0],s[3]],[s[2],s[1],r[2],s[3]]])orCol(...b,h-0.5,h);}
+      // lucernario: marcos, vidrio a medias y tapa
+      for(const [s,c,a,b] of [["n",LN[1],LN[0],LN[2]],["s",LN[3],LN[0],LN[2]],["w",LN[0],LN[1],LN[3]],["e",LN[2],LN[1],LN[3]]]){const n=6;for(let i=0;i<n;i++){const u=a+(b-a)*i/n;if(R()>0.35)orCara("glass",s,c,u,a+(b-a)*(i+1)/n,y1,y1+0.9,BC.vidrio);aseg("met",orPt(s,c,u,y1),orPt(s,c,u,y1+0.9),0.06,BC.grisO);}if(s==="n"||s==="s")orCol(a,c-0.08,b,c+0.08,y1,y1+0.9);else orCol(c-0.08,a,c+0.08,b,y1,y1+0.9);}
+      orBC("zinc",LN[0]-0.3,LN[1]-0.3,LN[2]+0.3,LN[3]+0.3,y1+0.9,y1+1.02,C3(0x5c6468));},
+    dentro:function*(){const y=Y,R=aRand(318),H=3.3,K=C3(0xc9c3b0),tab=(s,c,t0,t1,v)=>orMuro("pint",s,c,t0,t1,y,H,v||[],K,0.12);
+      orPlano("cer",g,g,W-g,L-g,y+0.004,true,C3(0x9a9486));orPlano("parq",g,4.2,7.6,18.2,y+0.008,true,C3(0x86643f));
+      tab("e",7.8,4,18.4,[[9.6,12,y,2.5]]);tab("s",4.2,g,7.8);tab("s",18.4,g,7.8);tab("s",6.7,15,W-g,[[16.6,17.8,y,2.4]]);tab("s",15.8,15,W-g,[[19,20.2,y,2.4]]);yield;
+      // cielo falso en todo lo que no es el patio de luz
+      for(const r of [[g,g,W-g,LN[1]],[g,LN[3],W-g,L-g],[g,LN[1],LN[0],LN[3]],[LN[2],LN[1],W-g,LN[3]]])orBC("pint",...r,H,H+0.08,C3(0xb8b6aa));
+      // patio de luz: bancas y el mesón de entrada
+      tsBanca(9,7.4,0,4,y,false);tsBanca(12.4,13.2,0.2,3,y,true);tsBanca(8.5,14.8,-0.1,4,y,false);orEn(16.4,8.1,0,y,()=>{orB("wood",0,0,3,0.6,y,y+1.02,C3(0x6f5236));orB("wood",-0.04,-0.04,3.04,0.66,y+1.02,y+1.07,C3(0x86643f));orCol(0,0,3,0.62,y,y+1.07);});yield;
+      // sala de audiencias: estrado alto al poniente, mesas de las partes y bancas del público
+      orBC("wood",g,6.4,2.6,16,y,y+0.36,C3(0x5e4128));orBC("wood",1.9,9,2.4,13.4,y+0.36,y+1.4,C3(0x6f4a2c));orB("wood",1.8,8.9,2.5,13.5,y+1.4,y+1.46,C3(0x86643f));for(const b of [10,11.2,12.4])tsSilla(1.2,b,Math.PI/2,y+0.36,b===12.4);
+      orB("met",g+0.01,10.6,g+0.04,11.8,2,3,C3(0x7a2c28));tsMesa(4.2,6.4,1.5,y,R);tsMesa(4.1,14.2,1.7,y,R);for(let i=0;i<3;i++)for(const b of [5,13.6])if(!(b>10&&i===0))orEn(5.4+i*0.8,b+(i===2?0.3:0),0,y,()=>{orB("wood",0,0,0.42,3.4,y+0.42,y+0.47,C3(0x7a5a38));orB("wood",0.4,0,0.44,3.4,y+0.5,y+0.9,C3(0x7a5a38));for(const z of [0.1,3.2])orB("wood",0.02,z,0.4,z+0.08,y,y+0.42,C3(0x5e4128));orCol(0,0,0.44,3.4,y,y+0.9);});yield;
+      // custodia al norte (repisas con cajas) y oficina de actuarios al sur
+      for(let i=0;i<4;i++)rbRepisa(15.6+i*1.5,0.7,0,1.4,y,R,0.55,0x8c8a7c);for(let i=0;i<5;i++)tsKardex(20+i*0.5,6.6,Math.PI,y,R);for(let i=0;i<3;i++){tsMesa(15.8+i*2.4,19.6,0,y,R);tsSilla(16.6+i*2.4,18.5,0.4*i,y,i===1);}
+      orEscombro(3.6,20.4,2.6,1.3,y,1.4,24,R);orEscombro(4,2.2,2.6,1.4,y,1.5,24,R);alit(0xb9c0bc,11.4,3,11,0.6);alit(0xa8a48c,4.6,2.6,11,0.35);orPapeles(1,5,22,17,y,60,R);orPapeles(15.4,16.4,22.6,21.6,y,26,R);}});}
+/* ---- patio de estacionamiento, sin autos, y lo que hay en el parque ---- */
+function recintoPatio(){const R=aRand(330),Y=0.15,L=C3(0xb9b5a6),Q=Y+0.026,raya=(x,z,l)=>{for(let i=0;i<4;i++)if(R()>0.14)orPlano("pint",x-0.05,z+l*i/4,x+0.05,z+l*(i+1)/4,Q,true,cmul(L,0.7+R()*0.3));},rayaH=(x,z,l)=>{for(let i=0;i<4;i++)if(R()>0.14)orPlano("pint",x+l*i/4,z-0.05,x+l*(i+1)/4,z+0.05,Q,true,cmul(L,0.7+R()*0.3));};
+  for(let i=0;i<=11;i++)raya(301.4+i*2.6,-182.6,4.6);for(let i=0;i<=12;i++)raya(341+i*2.4,-149.6,4.4);for(let i=0;i<=8;i++)rayaH(329.6,-144+i*2.6,4.4);for(let i=0;i<=10;i++)raya(350+i*2.6,-132.6,4.2);
+  for(let i=0;i<11;i++)if(R()>0.15)orBC("conc",302+i*2.6,-182.9,303.7+i*2.6,-182.75,Y,Y+0.13,BC.gris);
+  // barrera de la entrada por Primera Transversal, levantada, y la caseta del guardia
+  orBC("met",388.2,-126.6,388.6,-126.2,Y,Y+1.05,C3(0xa88a34));aseg("met",[388.4,Y+0.95,-126.4],[388.4,Y+4.2,-124.2],0.09,C3(0xb8b4a8));orBC("stuc",384,-117.6,386.4,-115,Y,Y+2.4,C3(0xc4bca4));orB("zinc",383.6,-118,386.8,-114.6,Y+2.4,Y+2.52,C3(0x7c7f7c));orB("dark",386.4,-117.2,386.42,-115.4,Y+1.1,Y+2,BC.negro);orB("wood",384.9,-115,385.7,-114.97,Y,Y+2,MUC.madera);
+  // letrero verde de la esquina, sin letras, agujereado
+  for(const x of [381.6,384.8])orBC("met",x-0.05,-31.05,x+0.05,-30.95,Y,Y+3.6,BC.grisO);orBC("lac",381.1,-30.95,385.3,-30.9,Y+1.7,Y+3.7,C3(0x2c6a44));for(const r of [[381.2,1.8,385.2,1.86],[381.2,3.54,385.2,3.6],[381.2,1.86,381.26,3.54],[385.14,1.86,385.2,3.54]])orB("lac",r[0],-30.9,r[2],-30.89,Y+r[1],Y+r[3],BC.blanco);orB("lac",382.9,-30.9,383.5,-30.89,Y+2.4,Y+3.05,C3(0x7a2c28));
+  // pileta redonda junto a la casa, seca
+  {const x=322.6,z=-96.4,n=18;for(let i=0;i<n;i++){const a=i/n*6.2832,b=(i+1)/n*6.2832,P=(q,r,y)=>[x+Math.cos(q)*r,y,z+Math.sin(q)*r];lq("conc",P(a,1.7,Y+0.5),P(b,1.7,Y+0.5),P(b,1.45,Y+0.5),P(a,1.45,Y+0.5),BC.gris);lq("conc",P(b,1.7,Y+0.5),P(a,1.7,Y+0.5),P(a,1.7,Y),P(b,1.7,Y),BC.gris);lq("conc",P(a,1.45,Y+0.5),P(b,1.45,Y+0.5),P(b,1.45,Y),P(a,1.45,Y),cmul(BC.gris,0.8));}acylL("conc",x,Y,z,0.22,0.9,10,BC.gris,true);acylL("conc",x,Y+0.9,z,0.6,0.12,14,BC.gris,true);orCol(x-1.5,z-1.5,x+1.5,z+1.5,Y,Y+0.5);}
+  // puentecito blanco sobre el cauce seco del parque
+  {const x0=332.4,x1=341,zc=-57.6,n=8,y=t=>Y+0.06+Math.sin(t*Math.PI)*0.75,B=C3(0xc8c5b8);for(let i=0;i<n;i++){const t=i/n,u=(i+1)/n,a=lerp(x0,x1,t),b=lerp(x0,x1,u);lq("wood",[a,y(t),zc+0.8],[b,y(u),zc+0.8],[b,y(u),zc-0.8],[a,y(t),zc-0.8],C3(0x8a7a60));orCol(a,zc-0.8,b,zc+0.8,Y-0.1,(y(t)+y(u))/2);
+    for(const q of [-0.8,0.8]){aseg("wood",[a,y(t)+0.95,zc+q],[b,y(u)+0.95,zc+q],0.08,B);aseg("wood",[a,y(t)+0.5,zc+q],[b,y(u)+0.5,zc+q],0.05,B);aseg("wood",[a,y(t)-0.1,zc+q],[a,y(t)+0.98,zc+q],0.08,B);orCol(a,zc+q-0.05,b,zc+q+0.05,Y,y(t)+0.98);}}}
+  // bancas de fierro y madera, algunas volcadas
+  for(const [x,z,g] of [[296,-62,0.3],[318,-47,-0.4],[326,-74,1.4],[351,-66,2],[308,-76,0],[345,-40,0.1],[288,-44,1.5],[362,-84,-0.8]])orEn(x,z,g,Y,()=>{if(R()<0.3){for(let i=0;i<4;i++)orB("wood",0,i*0.13,1.7,i*0.13+0.1,Y+0.02,Y+0.05,BC.maderaO);return;}for(let i=0;i<4;i++)orB("wood",0,i*0.12,1.7,i*0.12+0.1,Y+0.42,Y+0.46,BC.madera);for(let i=0;i<3;i++)orB("wood",0,-0.06,1.7,-0.02,Y+0.55+i*0.13,Y+0.65+i*0.13,BC.madera);for(const u of [0.15,1.5]){orB("met",u,0,u+0.05,0.46,Y,Y+0.42,BC.negro);orB("met",u,-0.02,u+0.05,0,Y+0.42,Y+0.95,BC.negro);}orCol(0,-0.06,1.7,0.5,Y,Y+0.9);});}
+// [x, z, alto, tipo]: copas del satélite; tipo 0 ancho, 1 cerrado y oscuro, 2 seco
+const MU_ARB=[[285,-96,14,1],[292,-91,13,0],[283,-84,13,1],[294,-80,14,0],[287,-73,15,1],[297,-70,13,0],[283,-60,14,1],[291,-55,12,0],[285,-40,12,1],[296,-38,11,2],[303,-63,14,1],[306,-55,13,0],[312,-69,14,1],[318,-60,12,0],[322,-84,15,1],[329,-92,14,0],[336,-85,15,1],[343,-92,13,1],[331,-79,12,0],[341,-76,14,1],[349,-84,14,0],[350,-74,13,2],[346,-60,14,1],[353,-56,15,0],[341,-47,13,1],[333,-38,12,0],[346,-35,14,1],[354,-43,13,0],[358,-33,14,1],[365,-40,13,1],[362,-51,15,0],[370,-57,14,1],[363,-66,14,1],[372,-69,15,0],[378,-77,13,1],[371,-82,14,0],[376,-91,13,1],[383,-86,12,0],[375,-46,12,2],[373,-33,13,0],[366,-93,12,1],[355,-96,13,0],[358,-88,12,2],[318,-38,10,2],[309,-32,11,0],
+  // jardines entre el galpón de teja y las oficinas, y patio de los árboles rojos
+  [311,-148,14,1],[319,-146,13,1],[312,-139,14,0],[320,-132,13,1],[311,-128,13,0],[324,-124,10,2],[354,-108,14,1],[362,-112,12,0],[353,-116,13,1],[250,-82,10,0],[252,-74,10,0],[249,-63,9,0],[251,-55,10,0],[253,-46,10,2],[250,-36,9,0],[280,-68,9,1],[279,-50,9,1],[378,-188,9,1],[340,-186,9,1]];
+function recintoSuelo(){const Y=0.15,R=aRand(331),T=(k,P,h,c)=>pzPiso(k,P,Y+h,c),caja=(k,a,b,c,d,h,q)=>T(k,[[a,c],[b,c],[b,d],[a,d]],h,q),A=0x47494c;
+  // asfalto del patio en piezas que no se enciman, tierra de jardín y gravilla
+  caja("PZ_ASF",296.4,335.8,-187,-168,0.016,A);caja("PZ_ASF",334.8,338.6,-168,-118,0.016,A);caja("PZ_ASF",328.6,334.8,-149.6,-118,0.016,A);caja("PZ_ASF",338.6,372.2,-151,-143,0.016,A);caja("PZ_ASF",338.6,345,-143,-118,0.016,A);caja("PZ_ASF",345,391,-133,-123.6,0.016,A);caja("PZ_ASF",370.6,372.6,-143,-133,0.016,A);
+  caja("G",345,391,-123.6,-119.6,0.018,0x5f6a42);caja("G",345.6,370,-136.4,-133.4,0.018,0x5f6a42);caja("G",307,328,-150,-109,0.014,0x565f3c);caja("G",246.2,261.2,-91,-29,0.014,0x6a5c42);caja("PZ_ASF",302,318.6,-86.8,-81,0.02,0x8a8070);caja("PZ_ASF",318.8,328,-109,-92,0.018,0x85796a);
+  caja("G",334.2,339.2,-74,-44,0.02,0x4f4a38); // cauce seco bajo el puente
+  for(let i=0;i<36;i++){const x=298+R()*40,z=-186+R()*17;pzMancha(R()<0.6?0:1,Math.min(x,334),Y+0.03,z,1+R()*2.4,1+R()*2.4,R()*6,R()<0.7?0x1d1c1b:0x3a3026);}
+  let s=3310;const lv=PZ_LEVE;PZ_LEVE=true;for(const [x,z,h,t] of MU_ARB)pzArbol(x,z,h,t,Y+0.002,s++);PZ_LEVE=lv;
+  for(const [x,z,h] of [[303,-43,8],[316,-118,9],[322,-139,10],[374,-156,8],[388,-137,8],[350,-125.6,7],[369,-124.6,7],[281,-82,7]])pzPalma(x,z,h,Y+0.005,s++);
+  for(const [x,z] of [[300,-84],[330,-66],[349,-48],[289,-32],[326,-110],[364,-75]])pzFarolito(x,z,x===300);
+  for(let i=0;i<150;i++){const t=R(),x=t<0.7?278+R()*104:t<0.85?308+R()*19:247+R()*13,z=t<0.7?-84+R()*54:t<0.85?-149+R()*38:-90+R()*58;if(x>300&&x<321&&z<-78||Math.abs(z+57.6)<1.2&&x>331&&x<343)continue;pzMata(x,Y+0.02,z,0.5+R()*1.1,0.25+R()*0.6,R()<0.45?0xb0a070:R()<0.5?0x7c8f5c:0x94a072);}}

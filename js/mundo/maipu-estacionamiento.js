@@ -28,7 +28,7 @@ const ESE=[
   {id:222,x:216.4,z:-188.2,ang:0.06,W:11.6,L:6.4,ye:3,yc:4.3,techo:"a",vuelo:0.35,col:0xc2b698,zocalo:0x6c4a3c,colT:0x8c5a48,vanos:{n:[[1.5,3,1.2,2.2],[8.4,9.9,1.2,2.2]]},frentes:[{s:"n",t0:4.6,t1:6.8,tipo:"tapiada"}]}
 ];
 function estacionamientoConstruir(){for(const E of ESE)bEdificio(E);
-  orFr(0,0,0);AS=ASTAT;ACH="@estacionamiento";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;esObjetos();ACELL=-1;AS=null;ACH="";pyFr();esSuelo();}
+  orFr(0,0,0);AS=ASTAT;ACH="@or9.4";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;esObjetos();ACELL=-1;AS=null;ACH="";pyFr();esSuelo();}
 // árboles: [x, z, alto, tipo]
 const ES_ARB=[[209.9,-96,9,1],[209.7,-88,8,0],[209.8,-72.4,9,1],[209.6,-62.6,9,0],[209.4,-51,8,1],[209.2,-44,7,2],[202.4,-107.4,11,1],[203.2,-98.4,9,0],[202,-90.6,9,1],[227.8,-101,10,1],[228.2,-89.6,10,0],[227.8,-80.8,10,1],[228.2,-71,9,0],[228,-60.4,10,1],[228.4,-50,8,2],[210.8,-27.6,9,1],[221.4,-24.4,7,2],[229.6,-26,11,1],
   [219,-209.6,10,0],[224.6,-204,8,1],[228.6,-196,9,1],[232,-189,9,0],[232.6,-206.4,8,2],[194.2,-184.4,9,0],[207.4,-186.2,8,1]];

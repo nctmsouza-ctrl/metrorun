@@ -295,6 +295,14 @@ _saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus call
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
 `LJ_SIN:6` `LJ_MURO:7` `ljAnota:10` `ljOcupa:13` `ljMateriales:15` `LJ_ESC:20` `ljQ:22` `ljChoque:27` `ljEdificios:28` `ljCasa:34` `VID:48` `ljReja:68` `ljVolumen:74`
 
+## js/mundo/maipu-municipalidad.js — 12 KB, 87 líneas
+_ventanas de un muro: vidrio (o tablas) con marco y palillos; t = cuáles van tapiadas_
+`MUC:10` `municipalidadConstruir:11` `muVanos:16` `muHastial:22` `muLucarna:25` `muFuera:33` `muSaco:54` `muCama:55`
+
+## js/mundo/maipu-municipalidad-recinto.js — 17 KB, 97 líneas
+_sala de atención de público: mesón con separaciones, bancas y números botados_
+`REV:8` `REC:16` `recintoConstruir:40` `juzgadoConstruir:43` `recintoPatio:69` `MU_ARB:84` `recintoSuelo:87`
+
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`

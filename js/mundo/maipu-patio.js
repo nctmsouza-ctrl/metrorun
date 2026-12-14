@@ -17,7 +17,7 @@ function ptVerja(a0,b0,a1,b1,y,h,c){const L=Math.hypot(a1-a0,b1-b0),n=Math.max(1
   for(let i=0;i<=n;i++)aseg("met",P(i/n,0.06),P(i/n,h+(i%2?0.08:0)),i%Math.round(n/Math.max(1,Math.round(L/2.2)))?0.018:0.05,c);for(const q of [0.12,h*0.55,h-0.08])aseg("met",P(0,q),P(1,q),0.035,c);
   orCol(Math.min(a0,a1)-0.03,Math.min(b0,b1)-0.03,Math.max(a0,a1)+0.03,Math.max(b0,b1)+0.03,y,y+h);}
 function patioConstruir(){const C=TSC,R=aRand(1441),{B0,E,Y,YT,ESC}=PTO,N=C3(0x1e2123),piedra=C3(0xcfcabd);
-  orFr(TS.X,TS.Z);const m=WP(20,0,-8);AS=ASTAT;ACH="@patio";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;
+  orFr(TS.X,TS.Z);const m=WP(20,0,-8);AS=ASTAT;ACH="@or9.4";ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;
   // baldosa, con el borde norte siguiendo el muro de la biblioteca
   for(let i=0;i<4;i++){const a=1.6+i*8.7,c=a+8.7,z=t=>-16.46+(t-1.6)*0.0268;lq("pybal",[a,Y,-0.02],[c,Y,-0.02],[c,Y,z(c)],[a,Y,z(a)],C3(0x8f8672));}
   for(const b of [-13.2,-9.9,-6.6,-3.3])orPlano("pygra",9.5,b-0.09,E-0.2,b+0.09,Y+0.003,true,C3(0x6c6558));
