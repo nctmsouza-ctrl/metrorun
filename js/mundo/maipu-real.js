@@ -128,7 +128,8 @@ const mrEnPajaritos=(x,z)=>x>pyX(PJ_W)&&x<pyX(PJ_E)&&z>pyZ(PJ_N)&&z<pyZ(PJ_S);
 function maipuReal(){
   const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
-  const losa=(r,key)=>{
+  const losa=(r0,key)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,key);}; // sin tapar la bajada de City Point
+  const losa1=(r,key)=>{
     const [x0,x1,z0,z1]=r,w=x1-x0,d=z1-z0;
     addBox((x0+x1)/2,0,(z0+z1)/2,w,SOL,d,"f");
     if(SIN_DIBUJO)return;
@@ -154,6 +155,7 @@ function maipuReal(){
   // edificios
   for(const [id,cat,h,pisos,P,rects] of M.edificios){
     if(id===117)continue; // el mall chico de 5 de Abril va hecho a mano (maipu-pumay.js)
+    if(id===118||id===3)continue; // City Point (maipu-citypoint.js); el 3 es un volumen suelto dentro de su ala norte
     if(id===116)continue; // el mall grande de Pajaritos, también (maipu-pajaritos.js)
     if(rects.length&&MR_USO[cat]){ // fachada e interior del juego, en los rectángulos que cubren la planta
       // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
@@ -191,7 +193,7 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
-  mrPumay();mrPajaritos();maipuPlazaMetro(); // los dos malls y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
+  mrPumay();mrPajaritos();mrCityPoint();maipuPlazaMetro(); // los dos malls y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }

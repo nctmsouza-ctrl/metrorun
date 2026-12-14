@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 696 líneas
+## js/config.js — 55 KB, 698 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -30,9 +30,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 5 KB, 110 líneas
+## js/mundo/nivel.js — 5 KB, 111 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:13` `sinHoyos:14` `addBox:24` `gridAdd:31` `buildGrid:42` `qBoxesSurface:43` `qBoxes:58` `solid:64` `sueloGeo:81`
+`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:14` `sinHoyos:15` `addBox:25` `gridAdd:32` `buildGrid:43` `qBoxesSurface:44` `qBoxes:59` `solid:65` `sueloGeo:82`
 
 ## js/mundo/ciclo-dia.js — 5 KB, 82 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -211,7 +211,23 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjPerfiles:73` `pjVitrina:79` `pjFachadas:81` `pjOvalo:118` `pjEsquina:122` `pjCuerpoVidrio:147` `pjTorre:153` `pjClima:172` `pjLosa:174` `pjPoligono:177` `pjPisoOchavo:178` `pjTechos:179` `pjVereda:206` `pjLejos:214`
 
-## js/mundo/maipu-real.js — 13 KB, 198 líneas
+## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
+_registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
+`MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
+
+## js/mundo/maipu-citypoint.js — 20 KB, 167 líneas
+_qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpLosa:38` `cpSuelos:39` `cpPlacas:52` `cpVentanal:54` `cpAcceso:57` `cpLetra:61` `cpDisco:63` `cpPlaca:65` `cpPatio:104` `cpBajada:120` `cpTorre:131` `cpTechos:147` `cpLejos:160`
+
+## js/mundo/maipu-citypoint-locales.js — 26 KB, 118 líneas
+_góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
+`CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_LOCALES:95`
+
+## js/mundo/maipu-citypoint-interior.js — 13 KB, 106 líneas
+_plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:40` `cpMecanica:52` `cpMarco:61` `CP_LADOS:71` `cpTienda:73` `cpVestibulo:78` `cpComidas:90` `cpHall:98`
+
+## js/mundo/maipu-real.js — 14 KB, 200 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
