@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 705 líneas
+## js/config.js — 56 KB, 706 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -334,6 +334,21 @@ _cancha: bandas, medio, áreas y círculo, muy gastados_
 ## js/mundo/maipu-estadio-gimnasios.js — 20 KB, 104 líneas
 _alto del suelo levantado; null donde manda el del mapa_
 `GIC:8` `giH:12` `gimnasiosConstruir:14` `giSuelo:15` `giPlataforma:19` `giCancha:31` `giRayado:34` `giFrente:41` `giCasco:59` `giCerchas:65` `giCatre:66` `giNuevo:69` `giViejo:92` `giRayado2:103`
+
+## js/mundo/maipu-campus-rubros.js — 6 KB, 30 líneas
+`caPupitre:4`
+
+## js/mundo/maipu-instituto.js — 14 KB, 101 líneas
+_bloques: a0..a1 de punta a punta, b0..b1 el cuerpo cerrado, g = lado de la galería que da al patio_
+`INC:9` `IN_BL:12` `IN_FR:13` `institutoConstruir:17` `inPlataforma:21` `inBloque:30` `inGaleria:35` `IN_PU:49` `inBaranda:51` `inVidriera:54` `inPatio:73` `inTecho:92`
+
+## js/mundo/maipu-instituto-recinto.js — 8 KB, 44 líneas
+_reja de barrotes a lo largo de una línea quebrada; h = alto, cae = cuántos paños faltan (de 0 a 1)_
+`caReja:5` `inRecinto:10` `inSur:29`
+
+## js/mundo/maipu-universidad.js — 12 KB, 81 líneas
+_banda de ventanas de un piso: vano oscuro, vidrios y palillos claros; s = cara, c = plano_
+`UNC:9` `universidadConstruir:11` `unBanda:20` `unFrente:23` `unLados:43` `unAtras:52` `unTerraza:57` `unRecinto:67`
 
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
