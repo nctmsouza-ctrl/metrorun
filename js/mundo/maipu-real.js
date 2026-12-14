@@ -8,10 +8,11 @@ const MAIPU_REAL_ON=!!(PRUEBA&&PRUEBA.includes("real"));
 const MR_USO={comercial:["ofi","shop"],residencial:["res",null],salud:["hosp",null],financiero:["ofi","shop"],
   "servicios publicos":["ofi",null],servicios:["ofi","shop"],entretenimiento:["shop",null],menor:["res","shop"]};
 const MR_GRANDE={116:"shop",117:"shop"}; // los dos centros comerciales: tiendas en todos los pisos
-// lado de la fachada: el que mira a la calzada más cercana
+// lado de la fachada: el que mira a la calzada más cercana. En edificio() (setFr, arquitectura.js) el frente de "n" queda
+// en el borde de z mayor, el de "s" en el de z menor, el de "e" en x mayor y el de "w" en x menor
 function mrFachada(x0,x1,z0,z1){
   let best="s",bd=1e9;
-  const lados={n:[(x0+x1)/2,z0-1],s:[(x0+x1)/2,z1+1],w:[x0-1,(z0+z1)/2],e:[x1+1,(z0+z1)/2]};
+  const lados={n:[(x0+x1)/2,z1+1],s:[(x0+x1)/2,z0-1],w:[x0-1,(z0+z1)/2],e:[x1+1,(z0+z1)/2]};
   for(const f in lados){const [px,pz]=lados[f];
     for(const [w,P] of MAIPU_REAL.calles)for(let i=0;i+3<P.length;i+=2){
       const d=segDist(px,pz,P[i],P[i+1],P[i+2],P[i+3])-w/2;if(d<bd){bd=d;best=f;}
@@ -42,10 +43,11 @@ const MR_PROGRAMA={
        ["medico","medico","medico","pelu","estetica","bebe","ninos","medias","juegos","optica","medico"],
        ["cocina","comedor","cocina","comedor","cocina","comedor","cocina","comedor","cocina","comedor","cocina"]],
   // mall chico de 5 de Abril: 2 pisos (Matías), locales de todo tipo
-  117:[["depto","depto","rapida","farmacia","homeo","carne","skate","calzado","celus","bazar","depto"],
+  117:[["depto","farmacia","rapida","farmacia","homeo","carne","skate","calzado","celus","bazar","depto"],
        ["caja","pagos","dental","cambio","libros","bebe","boutique","joyas","optica","oficina","pagos"]],
   // centros médicos: 6 y 5 pisos (Matías)
-  118:[["urgencia","box","farmacia","box","imagen"],["box","medico","box","kine"],["box","medico","box"],["box","oficina","box"],["box","box","medico"],["oficina","box","box"]],
+  // 118: en el primer piso, el centro comercial (súper, tiendas, farmacia); arriba, el centro médico
+  118:[["super","farmacia","boutique","urgencia","calzado","super","bazar"],["box","medico","box","kine"],["box","medico","box"],["box","oficina","box"],["box","box","medico"],["oficina","box","box"]],
   2:[["kine","box","farmacia","box"],["box","kine","box","imagen"],["box","medico","box"],["box","box","oficina"],["oficina","box","box"]]
 };
 // pone el programa en las piezas (después de planificar, antes de amueblar: el detalle se arma al acercarse) y una caja por local
@@ -62,6 +64,41 @@ function mrProgramar(b,id,parte){
       CONFIG.botin.cajas.push({id:"mr"+id+"-"+parte+"-"+li+"-"+n,rotulo:rot,x:+p[0].toFixed(2),y:+L.y.toFixed(2),z:+p[2].toFixed(2),tabla,da:{}});
     }
   });
+}
+/* ---- Fachadas de los edificios con nombre, según sus exteriores en Street View (dic. 2026) ----
+   cinta: ventanas corridas de pilar a pilar en los pisos de arriba · opaco: pisos de arriba casi ciegos (paneles)
+   aletas: pilares verticales cada 2 m (celosía de hormigón) · paneles: cajones de color sobre las vitrinas del primer piso */
+const MR_FACHADA={
+  116:{col:0xe4e4e0,mat:"stuc",cinta:1,cara:"e"},                         // mall grande: paneles blancos y vidrio verdoso arriba
+  117:{col:0xcdbfa6,mat:"conc",opaco:1,cara:"n",paneles:[0x2e5f9e,0x3f8f5a,0xc9b07a,0xa8323e]}, // mall chico: hormigón beige y cajones de color
+  118:{col:0xb8bcc0,mat:"conc",aletas:1,cara:"e"},                        // centro médico del centro comercial: torre con celosía
+  2:{col:0xc8ccd0,mat:"stuc",cinta:1,cara:"s"},                           // centro médico de Chacabuco: revestimiento gris y ventanas corridas
+  120:{col:0xc8ccd0,mat:"stuc",cinta:1}
+};
+function mrAjuste(id){
+  const F=MR_FACHADA[id];if(!F)return null;
+  return b=>{
+    const porLado={};
+    for(const o of b.op)if(o.t==="w"&&o.l>0)(porLado[o.s+o.l]||(porLado[o.s+o.l]=[])).push(o);
+    if(F.cinta)for(const k in porLado){
+      const L=porLado[k].sort((a,c)=>a.a0-c.a0),lv=b.lv[L[0].l];
+      L.forEach((o,i)=>{if(i)o.a0=L[i-1].a1+0.3;o.Y0=lv.y+0.8;o.Y1=lv.y+lv.ch-0.12;});
+    }
+    if(F.opaco){const fuera=new Set();for(const k in porLado)porLado[k].forEach((o,i)=>{if(i%3)fuera.add(o);});b.op=b.op.filter(o=>!fuera.has(o));}
+    if(F.aletas){const ya=new Set(b.pil.map(p=>p[0]+p[1].toFixed(1)));
+      for(const s of "fb")for(let a=1;a<b.W-0.5;a+=2)if(!ya.has(s+a.toFixed(1)))b.pil.push([s,a]);}
+  };
+}
+// cajones de color sobre las vitrinas (fachada principal, segundo piso), gastados
+function mrPaneles(b,cols){
+  setFr(b.cx,b.cz,b.W,b.D,b.face,0.15);
+  const n=Math.max(2,Math.round(b.W/14)),w=b.W/n,lv=b.lv[1]||b.lv[0];
+  for(let i=0;i<n;i++){
+    if(i%5===3)continue; // uno se cayó
+    const c=cols[i%cols.length],key=roofKey(dimc(c,0.62)),u=w*(i+0.5),y=lv.y+0.4,h=Math.min(3.2,lv.fh-0.6);
+    const p=WP(u,0,-0.35),q=WP(u+1,0,-0.35),ax=Math.abs(q[0]-p[0])>0.5;
+    box(p[0],y,p[2],ax?w-1.4:0.5,h,ax?0.5:w-1.4,key,key,false);
+  }
 }
 const MR_ESTILO={comercial:["c0","c1","s2","g1"],residencial:["h0","h1","k0","k2"],salud:["k1"],financiero:["g2"],
   "servicios publicos":["s0","s1","s3"],servicios:["s4"],religioso:["p0"],transporte:["g0"],"espacio publico":["p1"],
@@ -116,8 +153,13 @@ function maipuReal(){
       // el edificio del juego suma la losa (0,15) y el antepecho (~0,85) sobre sus pisos: así el techo queda al alto real.
       // Si los pisos de la ficha no caben (menos de 2,45 m cada uno), van menos pisos y el mismo alto
       const nf=Math.max(1,Math.min(pisos,Math.floor((h-1)/2.45))),fh=Math.min(6,Math.max(2.45,(h-1)/nf)),[kind,g]=MR_GRANDE[id]?[MR_GRANDE[id],null]:MR_USO[cat];
-      rects.forEach(([x0,x1,z0,z1],n)=>mrProgramar(edificio((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,nf,mrFachada(x0,x1,z0,z1),
-        {fh,kind,g,seed:id*131+n*17+7,dmg:!MR_PROGRAMA[id]&&(id*7+n)%9===0}),id,n));
+      const F=MR_FACHADA[id]||{};
+      rects.forEach(([x0,x1,z0,z1],n)=>{
+        const b=edificio((x0+x1)/2,(z0+z1)/2,x1-x0,z1-z0,nf,(n===0&&F.cara)||mrFachada(x0,x1,z0,z1),
+          {fh,kind,g,seed:id*131+n*17+7,dmg:!MR_PROGRAMA[id]&&(id*7+n)%9===0,col:F.col,mat:F.mat,ajuste:mrAjuste(id)});
+        mrProgramar(b,id,n);
+        if(F.paneles&&n===0&&!SIN_DIBUJO)mrPaneles(b,F.paneles);
+      });
       continue;
     }
     const est=MR_ESTILO[cat]||MR_ESTILO.menor,fach="w|"+est[id%est.length];

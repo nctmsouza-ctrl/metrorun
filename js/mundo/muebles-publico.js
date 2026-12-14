@@ -75,4 +75,5 @@ W=ns?w:d,D=ns?d:w,b=planEdif(W,D,nf,o,R);
     0xbfc4bc,0xd8c4a8])),pl:C3(0x6a6a6a)
   };
   if(o.dmg)b.ext.col=cmul(b.ext.col,0.5);
-  b.roof={t:"flat"};return regB(b);}
+  b.roof={t:"flat"};if(o.ajuste)o.ajuste(b); // ajuste: retoca la planificación (vanos, piezas) antes de registrarlo
+  return regB(b);}

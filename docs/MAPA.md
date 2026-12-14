@@ -104,7 +104,7 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 ## js/mundo/muebles-planos.js — 10 KB, 140 líneas
 `opAdd:4` `finishOps:5` `planCasa:10` `planBloque:41` `planEdif:71`
 
-## js/mundo/muebles-publico.js — 4 KB, 79 líneas
+## js/mundo/muebles-publico.js — 4 KB, 80 líneas
 _antejardín (pasto) y camino_
 `lotParts:4` `casa:39` `bloque:60` `edificio:68`
 
@@ -186,9 +186,9 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
 `MAIPU_REAL:5`
 
-## js/mundo/maipu-real.js — 10 KB, 149 líneas
+## js/mundo/maipu-real.js — 13 KB, 191 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
-`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:12` `MRL:24` `MR_PROGRAMA:39` `mrProgramar:52` `MR_ESTILO:66` `mrFranjas:71` `maipuReal:89`
+`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:126`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
