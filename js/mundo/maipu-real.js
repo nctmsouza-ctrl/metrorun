@@ -126,7 +126,7 @@ function mrFranjas(P,paso){
 const mrEnPumay=(x,z)=>x>pyX(PY_W)&&x<pyX(PY_E)&&z>pyZ(PY_N)&&z<pyZ(PY_S);
 const mrEnPajaritos=(x,z)=>x>pyX(PJ_W)&&x<pyX(PJ_E)&&z>pyZ(PJ_N)&&z<pyZ(PJ_S);
 function maipuReal(){
-  const M=MAIPU_REAL,SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
+  const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
   const losa=(r,key)=>{
     const [x0,x1,z0,z1]=r,w=x1-x0,d=z1-z0;
@@ -191,8 +191,7 @@ function maipuReal(){
     for(const f of mrFranjas(P,1))for(const [x0,x1] of f.tr)
       if(x1-x0>0.05)addBox((x0+x1)/2,0,(f.z0+f.z1)/2,x1-x0,h,f.z1-f.z0,"b");
   }
-  mrPumay();
-  mrPajaritos();
+  mrPumay();mrPajaritos();maipuPlazaMetro(); // los dos malls y, al final, la Plaza Mayor con sus avenidas (maipu-plaza-metro.js)
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }

@@ -45,16 +45,29 @@ for(const q of BOT.cajas){
   CAJAS.push(c);
   USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
   if(SIN_DIBUJO)continue;
-  // cajón de suministros sin choque (no estorba al correr), con una luz verde mientras tenga algo
-  const g=new THREE.Group(),cuerpo=new THREE.MeshStandardMaterial({color:0x3f4a36,roughness:0.75,metalness:0.3}),fleje=new THREE.MeshStandardMaterial({color:0x9dbb8a,roughness:0.5,metalness:0.5});
-  const pieza=(w,h,d,m,x,y)=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);r.position.set(x,y,0);r.castShadow=r.receiveShadow=true;g.add(r);};
-  pieza(0.95,0.45,0.6,cuerpo,0,0.23);pieza(1,0.09,0.65,cuerpo,0,0.5);pieza(0.08,0.57,0.67,fleje,-0.28,0.285);pieza(0.08,0.57,0.67,fleje,0.28,0.285);
+  const g=new THREE.Group(); // aquí va solo su luz verde; el cajón se dibuja junto con los demás (cajasMalla)
   c.luz=glow(0x6dffb0,1.5,1.5,0.55);c.luz.position.y=0.75;g.add(c.luz);
   g.position.set(q.x,q.y||0,q.z);scene.add(g);c.g=g;
 }
+// cajón de suministros sin choque (no estorba al correr). Son más de cien: todos salen en dos mallas repetidas, cuerpo y flejes
+let cajasMalla=null,cajasVista="";
+function creaCajasMalla(){
+  const une=L=>{const p=[],n=[],u=[],ix=[];for(const [w,h,d,x,y] of L){const b=new THREE.BoxGeometry(w,h,d).translate(x,y,0),k=p.length/3;p.push(...b.attributes.position.array);n.push(...b.attributes.normal.array);u.push(...b.attributes.uv.array);for(const i of b.index.array)ix.push(i+k);}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(p,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(n,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);return g;};
+  const malla=(L,o)=>{const m=new THREE.InstancedMesh(une(L),new THREE.MeshStandardMaterial(o),Math.max(1,CAJAS.length));m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m);return m;};
+  return [malla([[0.95,0.45,0.6,0,0.23],[1,0.09,0.65,0,0.5]],{color:0x3f4a36,roughness:0.75,metalness:0.3}),
+    malla([[0.08,0.57,0.67,-0.28,0.285],[0.08,0.57,0.67,0.28,0.285]],{color:0x9dbb8a,roughness:0.5,metalness:0.5})];
+}
 function updCajas(){
-  for(const c of CAJAS)if(c.g){
+  if(SIN_DIBUJO)return;
+  const ver=[];let clave="";
+  CAJAS.forEach((c,i)=>{if(!c.g)return;
     c.g.visible=Math.hypot(c.x-st.x,c.z-st.z)<110;
     c.luz.visible=!abreEn(c);
-  }
+    if(c.g.visible){ver.push(c);clave+=i+",";}
+  });
+  if(cajasMalla&&clave===cajasVista)return;
+  cajasMalla=cajasMalla||creaCajasMalla();cajasVista=clave;
+  const M=new THREE.Matrix4();
+  for(const m of cajasMalla){ver.forEach((c,i)=>m.setMatrixAt(i,M.makeTranslation(c.g.position.x,c.g.position.y,c.g.position.z)));m.count=ver.length;m.visible=ver.length>0;m.instanceMatrix.needsUpdate=true;}
 }

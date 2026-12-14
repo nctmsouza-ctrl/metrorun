@@ -22,7 +22,7 @@ const pz=rd("muebles-piezas.js");src+="var PF={ou:0,ov:0,k:0},PY=0;\n"+["pmap","
 vm.runInContext(src,g);
 vm.runInContext(rd("maipu-locales.js"),g,{filename:"locales"});
 const ps=rd("maipu-pumay.js"),a=ps.indexOf("const PYC={"),b=ps.indexOf("};",a)+2;
-vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","pyVitrina","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
+vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
 for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-interior.js","maipu-pajaritos-torre.js","maipu-pajaritos.js","maipu-pajaritos-mision.js"])vm.runInContext(rd(f),g,{filename:f});
 vm.runInContext("mrPajaritos();var FIJO=T['@pajaritos'];for(const u of DUS){T={};u.n0=COLS.length;for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
 const r=vm.runInContext("({FIJO,U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0})",g);

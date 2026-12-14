@@ -32,7 +32,7 @@ app.get(['/', '/index.html'], (req, res) => {
   if (CHICA !== undefined && req.query.prueba === undefined) return res.redirect(req.path + '?' + new URLSearchParams({ ...req.query, prueba: CHICA }).toString().replace(/%2C/g, ','));
   res.setHeader('Cache-Control', 'no-store');
   const html = buildServePayload().servedHtml;
-  res.type('html').send(req.query.prueba === undefined || /modelos/.test(req.query.prueba) ? html : html.replace('<script src="modelos/modelos.js">', '<script>window.MODELOS_GLB={}')); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
+  res.type('html').send(req.query.prueba === undefined || /modelos|real/.test(req.query.prueba) ? html : html.replace('<script src="modelos/modelos.js">', '<script>window.MODELOS_GLB={}')); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
 });
 
 app.get('/js/all.js', (req, res) => {

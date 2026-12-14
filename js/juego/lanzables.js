@@ -20,7 +20,7 @@ function zonaDeArma(a,x,y,z,j,golpe){
 function zonaBorra(i){const z=ZONAS.splice(i,1)[0];if(z.v)(z.c.hab?HV:ZV).quita(z);}
 // altura donde queda lo que cayó en (x,z) desde la altura y: el techo o mueble que haya debajo, o la calle
 function pisoBajo(x,y,z){
-  let p=0;
+  let p=enHondo(x,z)?-9:0;
   for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1&&b.y1<=y+0.25&&b.y1>p)p=b.y1;
   return p;
 }
@@ -139,7 +139,7 @@ function updLanzable(dt,a){
   const m=miraLanzable(a),v=a.vel,P=curvaEl.geometry.attributes.position,g=a.caida,h=1/45;
   let x=st.x,y=st.y+alturaTiro(st),z=st.z,vx=m.d[0]*v,vy=m.d[1]*v+0.5*g*Math.min(m.dist,a.alcance)/v,vz=m.d[2]*v,n=0;
   for(;n<95;n++){
-    const L=Math.hypot(vx,vy,vz)*h,dx=vx*h/L,dy=vy*h/L,dz=vz*h/L,w=Math.min(rayoMuro(x,y,z,dx,dy,dz,L+0.02),dy<0?(0.02-y)/dy:Infinity);
+    const L=Math.hypot(vx,vy,vz)*h,dx=vx*h/L,dy=vy*h/L,dz=vz*h/L,w=Math.min(rayoMuro(x,y,z,dx,dy,dz,L+0.02),dy<0&&!enHondo(x,z)?(0.02-y)/dy:Infinity);
     {const q=0.5*Math.max(0,1-n/14);P.setXYZ(n,x-m.d[2]*q,y,z+m.d[0]*q);} // parte de la mano, a la derecha: de frente taparía la mira
     if(w<L){x+=dx*w;y+=dy*w;z+=dz*w;break;}
     x+=dx*L;y+=dy*L;z+=dz*L;vy-=g*h;

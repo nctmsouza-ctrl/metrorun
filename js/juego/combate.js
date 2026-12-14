@@ -201,7 +201,8 @@ function directorBudget(){
   return max;
 }
 function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"walker",x,z,{lvl:lvl||1});}
-function groundYAt(x,z){
+function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo importa en la explanada hundida)
+  if(enHondo(x,z))return pisoHondo(x,z,y0+0.6);
   let y=0;
   for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3)){
     if(b.tag==="f"&&b.y1<=1.8&&b.y1>y)y=b.y1;
@@ -222,7 +223,7 @@ function moveEnemy(e,dt){
   b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
   if((pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
   if(!ARENA.ya||!arenaDentro(e.x,e.z,20)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
-  if(!e.air)e.y=groundYAt(e.x,e.z);
+  if(!e.air)e.y=groundYAt(e.x,e.z,e.y);
 }
 // j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.
 function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débil del jefe (Ariete o Sudario)

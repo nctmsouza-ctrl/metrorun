@@ -387,9 +387,9 @@ updUse();
     for(let i=0;i<SPL_S.length;i++){
       const s=SPL_S[i];
       s.ph+=dt*s.sp;
-      if(s.ph>=1){s.ph-=1;s.dx=rr(-22,22);s.dz=rr(-22,22);}
+      if(s.ph>=1){s.ph-=1;s.dx=rr(-22,22);s.dz=rr(-22,22);s.yh=enHondo(st.x+s.dx,st.z+s.dz)?pisoHondo(st.x+s.dx,st.z+s.dz,3)+0.03:0.12;}
       const u=s.ph;
-      P[i*3]=st.x+s.dx;P[i*3+1]=0.12+u*0.06;P[i*3+2]=st.z+s.dz;
+      P[i*3]=st.x+s.dx;P[i*3+1]=(enHondo(st.x+s.dx,st.z+s.dz)?s.yh??0.12:0.12)+u*0.06;P[i*3+2]=st.z+s.dz;
       Z[i]=0.14+u*0.42;
       A[i]=0.34*(1-u)*Math.min(1,u*5);
     }

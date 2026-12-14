@@ -100,7 +100,7 @@ function apuntar(ox,oy,oz,alc,ayuda){
   const salto=lejos>0.4?lejos*0.8:0; // en tercera persona se saltan los primeros metros: lo que hay entre la cámara y el jugador
   const px=c.x+_d.x*salto,py=c.y+_d.y*salto,pz=c.z+_d.z*salto;
   let T=rayoMuro(px,py,pz,_d.x,_d.y,_d.z,max);
-  if(_d.y<-1e-4)T=Math.min(T,Math.max(0.5,-py/_d.y)); // el suelo de la calle no tiene caja
+  if(_d.y<-1e-4&&!enHondo(px,pz)&&!enHondo(px-_d.x*py/_d.y,pz-_d.z*py/_d.y))T=Math.min(T,Math.max(0.5,-py/_d.y)); // el suelo de la calle no tiene caja
   const h=rayoEnemigos(px,py,pz,_d.x,_d.y,_d.z,T);
   if(h.e)T=h.t+0.05;
   let x=px+_d.x*T-ox,y=py+_d.y*T-oy,z=pz+_d.z*T-oz,l=Math.hypot(x,y,z)||1;
@@ -220,7 +220,7 @@ function updVuelo(dt){
     ZR.ajeno=enRed&&s.j!==players[0]; // lo lanzó otro: se ve, pero el daño lo avisa su PC
     s.vida-=dt;s.v[1]-=s.g*dt;
     const a=ARMAS[s.id],p=s.p,L=Math.hypot(...s.v)*dt||1e-6,d=s.v.map(c=>c*dt/L);
-    const muro=rayoMuro(p[0],p[1],p[2],d[0],d[1],d[2],L+0.02),suelo=d[1]<0?(0.02-p[1])/d[1]:Infinity;
+    const muro=rayoMuro(p[0],p[1],p[2],d[0],d[1],d[2],L+0.02),suelo=d[1]<0&&!enHondo(p[0],p[2])?(0.02-p[1])/d[1]:Infinity;
     const tope=Math.min(L,muro,suelo<0?0:suelo);
     const h=rayoEnemigos(p[0],p[1],p[2],d[0],d[1],d[2],tope,0.1);
     // dardo médico: cura al compañero que toca en vez de dañarlo
