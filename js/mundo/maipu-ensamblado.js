@@ -14,6 +14,7 @@ if(zonaVa("barrios")){const XL=[-1045,-1008,-931,-854,-777,-700,-623,-546,-469,-
  (z<70&&x<440)||(x<220&&z<160)||rng()<0.45?"blocks":"mix",3]);
  }
 if(zonaVa("plaza"))buildPlaza();
+if(MAIPU_REAL_ON)maipuReal(); // ?prueba=real: la planta real del sector (maipu-real.js)
 if(!PRUEBA){buildCivic();buildEstadio();buildCampus();buildTemplo();buildRail();}
 if(zonaVa("torre")||zonaVa("centro"))buildCentro();
 if(!PRUEBA){
@@ -21,9 +22,9 @@ buildRim();
 veredasDeBorde();
 paintRoads();roadRubble();roadLamps();streetDress();
 }
-busCorridor();
+if(!MAIPU_REAL_ON)busCorridor();
 if(!PRUEBA)pieDeEdificios();
-else stack(50,0,24,10,5,2,"r|"+hx(0x3a3e44)); // escena chica: un muro de 5 m para probar choques y tiros
+else if(!MAIPU_REAL_ON)stack(50,0,24,10,5,2,"r|"+hx(0x3a3e44)); // escena chica: un muro de 5 m para probar choques y tiros
 if(!PRUEBA)for(let t=-590;t<880;t+=12){
   if(Math.abs(t)<20||onMR(t,0,MR[1]))continue;
   slab(t-4.5,t+4.5,-1.6,1.6,0x2a2c34,0.45);
@@ -71,6 +72,7 @@ const ZCAMPS=[
   [4,-808,16,{name:"Atrio del Templo Votivo",lvl:18,count:10,radius:16,temple:true,pool:["antimotin","cyborg","bombero","spitter","bloater","screamer","heavy","quemado"],boss:"boss",bossName:"LA AMALGAMA DEL TEMPLO",bossScale:3.0}]
 ];
 for(const [q,x,z,cfg] of ZCAMPS){
+  if(MAIPU_REAL_ON)break; // los campamentos son del mapa de siempre
   addCamp(q,x,z,cfg);
   if(PRUEBA)continue;
   // señal diegética discreta del foco (cajón y brasero apagado/brasas; sin neón exagerado). El campamento puede estar

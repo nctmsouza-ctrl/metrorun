@@ -1,0 +1,6677 @@
+{
+ "meta": {
+  "proyecto": "Sector Plaza de Maipú (Av. 5 de Abril / Av. Los Pajaritos), Maipú, Santiago, Chile",
+  "archivo_modelo": "Maipu_Plaza_alturas.obj",
+  "unidades": "metros reales",
+  "sistema_coordenadas": "Coordenadas de Blender tras importar el OBJ con opciones por defecto: X = este, Y = norte, Z = arriba. Origen en el centro del terreno exportado.",
+  "origen_latlon_aprox": [
+   -33.510661,
+   -70.757135
+  ],
+  "z_suelo_aprox_m": 3.0,
+  "correccion_escala": "El STL de TopoExport venía en Web Mercator (planta inflada ~20%); se escaló X e Y por cos(33.51°)=0.834. Z no se modificó.",
+  "fuentes": [
+   "Overture Maps (siluetas, vía TopoExport)",
+   "OpenStreetMap (nombres, alturas puntuales)",
+   "Google Maps (nombres, locales y pisos de los centros comerciales)",
+   "Estimación visual sobre imagen satelital (alturas)"
+  ],
+  "advertencias": [
+   "Las alturas son estimaciones (+/- 1 piso salvo las marcadas alta).",
+   "Algunas siluetas agrupan varios edificios en uno (ej. 89, 117).",
+   "tipologia_sugerida es una suposición genérica por tipo de edificio, no un plano real."
+  ],
+  "total_edificios": 123
+ },
+ "edificios": [
+  {
+   "id": 0,
+   "objeto_blender": "000_Auditorio_Municipal_10m",
+   "nombre": "Auditorio Municipal",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 10,
+   "pisos_estimados": 3,
+   "altura_piso_m": 3.33,
+   "z_base_m": 6.03,
+   "z_techo_m": 16.03,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 576.8,
+    "centroide_xy": [
+     179.59,
+     180.27
+    ],
+    "centroide_latlon": [
+     -33.50904,
+     -70.755197
+    ],
+    "poligono_xy": [
+     [
+      159.92,
+      188.99
+     ],
+     [
+      200.45,
+      185.74
+     ],
+     [
+      198.93,
+      171.43
+     ],
+     [
+      158.83,
+      174.9
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "Auditorio Municipal"
+  },
+  {
+   "id": 1,
+   "objeto_blender": "001_Tesoreria_General_de_la_Republica_8m",
+   "nombre": "Tesorería General de la República",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 6.06,
+   "z_techo_m": 14.06,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 470.2,
+    "centroide_xy": [
+     172.81,
+     150.55
+    ],
+    "centroide_latlon": [
+     -33.509307,
+     -70.75527
+    ],
+    "poligono_xy": [
+     [
+      155.47,
+      144.67
+     ],
+     [
+      156.34,
+      158.53
+     ],
+     [
+      190.14,
+      156.43
+     ],
+     [
+      189.29,
+      142.58
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "Tesorería General de la República"
+  },
+  {
+   "id": 2,
+   "objeto_blender": "002_Centro_MEDS_Maipu_18m",
+   "nombre": "Centro MEDS Maipú",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": "Chacabuco 40",
+   "altura_m": 18,
+   "pisos_estimados": 5,
+   "altura_piso_m": 3.6,
+   "z_base_m": 4.18,
+   "z_techo_m": 22.18,
+   "confianza_altura": "baja",
+   "planta": {
+    "area_m2": 1785.0,
+    "centroide_xy": [
+     -61.54,
+     159.51
+    ],
+    "centroide_latlon": [
+     -33.509226,
+     -70.757799
+    ],
+    "poligono_xy": [
+     [
+      -87.48,
+      176.58
+     ],
+     [
+      -35.93,
+      177.08
+     ],
+     [
+      -35.6,
+      142.45
+     ],
+     [
+      -87.15,
+      141.96
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [
+     {
+      "nombre": "Centro MEDS Maipú",
+      "tipo": "centro de salud (kinesiología, traumatología)",
+      "piso": null
+     }
+    ],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": [
+     "número real de pisos",
+     "altura (estimada 18 m)"
+    ]
+   },
+   "notas": "Ubicado en el edificio Espacio Centro Maipú."
+  },
+  {
+   "id": 3,
+   "objeto_blender": "003_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.48,
+   "z_techo_m": 8.48,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 41.9,
+    "centroide_xy": [
+     -41.79,
+     131.25
+    ],
+    "centroide_latlon": [
+     -33.509481,
+     -70.757586
+    ],
+    "poligono_xy": [
+     [
+      -45.36,
+      128.3
+     ],
+     [
+      -45.47,
+      134.08
+     ],
+     [
+      -38.22,
+      134.21
+     ],
+     [
+      -38.12,
+      128.42
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 4,
+   "objeto_blender": "004_Kiosco_Plaza_de_Maipu_3m",
+   "nombre": "Kiosco Plaza de Maipú",
+   "categoria": "espacio publico",
+   "subtipo": "mobiliario urbano",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 4.02,
+   "z_techo_m": 7.02,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 27.4,
+    "centroide_xy": [
+     11.58,
+     134.32
+    ],
+    "centroide_latlon": [
+     -33.509453,
+     -70.75701
+    ],
+    "poligono_xy": [
+     [
+      9.38,
+      137.66
+     ],
+     [
+      13.3,
+      137.94
+     ],
+     [
+      13.79,
+      130.97
+     ],
+     [
+      9.87,
+      130.69
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "estructura abierta, sin interior relevante",
+    "por_confirmar": []
+   },
+   "notas": "Kiosco plaza"
+  },
+  {
+   "id": 5,
+   "objeto_blender": "005_Kiosco_Plaza_de_Maipu_3m",
+   "nombre": "Kiosco Plaza de Maipú",
+   "categoria": "espacio publico",
+   "subtipo": "mobiliario urbano",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 3.0,
+   "z_techo_m": 6.0,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 55.6,
+    "centroide_xy": [
+     36.03,
+     102.82
+    ],
+    "centroide_latlon": [
+     -33.509736,
+     -70.756746
+    ],
+    "poligono_xy": [
+     [
+      32.71,
+      98.5
+     ],
+     [
+      33.14,
+      107.44
+     ],
+     [
+      39.35,
+      107.14
+     ],
+     [
+      38.92,
+      98.2
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "estructura abierta, sin interior relevante",
+    "por_confirmar": []
+   },
+   "notas": "Kiosco plaza"
+  },
+  {
+   "id": 6,
+   "objeto_blender": "006_Metro_Plaza_de_Maipu_Salida_A_3m",
+   "nombre": "Metro Plaza de Maipú - Salida A",
+   "categoria": "transporte",
+   "subtipo": "acceso Metro",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 3.66,
+   "z_techo_m": 6.66,
+   "confianza_altura": "alta",
+   "planta": {
+    "area_m2": 134.1,
+    "centroide_xy": [
+     13.39,
+     97.52
+    ],
+    "centroide_latlon": [
+     -33.509784,
+     -70.75699
+    ],
+    "poligono_xy": [
+     [
+      18.09,
+      90.37
+     ],
+     [
+      8.74,
+      90.34
+     ],
+     [
+      8.68,
+      104.68
+     ],
+     [
+      18.04,
+      104.71
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "escalera fija/mecánica y ascensor hacia la mezzanina subterránea",
+    "por_confirmar": []
+   },
+   "notas": "Altura 3 m según OpenStreetMap."
+  },
+  {
+   "id": 7,
+   "objeto_blender": "007_Metro_Plaza_de_Maipu_Salida_B_3m",
+   "nombre": "Metro Plaza de Maipú - Salida B",
+   "categoria": "transporte",
+   "subtipo": "acceso Metro",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 3.91,
+   "z_techo_m": 6.91,
+   "confianza_altura": "alta",
+   "planta": {
+    "area_m2": 134.1,
+    "centroide_xy": [
+     13.82,
+     58.43
+    ],
+    "centroide_latlon": [
+     -33.510136,
+     -70.756986
+    ],
+    "poligono_xy": [
+     [
+      18.47,
+      65.63
+     ],
+     [
+      18.53,
+      51.29
+     ],
+     [
+      9.17,
+      51.24
+     ],
+     [
+      9.12,
+      65.58
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "escalera fija/mecánica y ascensor hacia la mezzanina subterránea",
+    "por_confirmar": []
+   },
+   "notas": "Altura 3 m según OpenStreetMap."
+  },
+  {
+   "id": 8,
+   "objeto_blender": "008_Kiosco_Av_Los_Pajaritos_3m",
+   "nombre": "Kiosco Av. Los Pajaritos",
+   "categoria": "espacio publico",
+   "subtipo": "mobiliario urbano",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 4.17,
+   "z_techo_m": 7.17,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 15.0,
+    "centroide_xy": [
+     1.95,
+     59.18
+    ],
+    "centroide_latlon": [
+     -33.510129,
+     -70.757114
+    ],
+    "poligono_xy": [
+     [
+      3.41,
+      56.64
+     ],
+     [
+      0.41,
+      56.7
+     ],
+     [
+      0.5,
+      61.71
+     ],
+     [
+      3.49,
+      61.66
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "estructura abierta, sin interior relevante",
+    "por_confirmar": []
+   },
+   "notas": "Kiosco"
+  },
+  {
+   "id": 9,
+   "objeto_blender": "009_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.1,
+   "z_techo_m": 9.1,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 20.6,
+    "centroide_xy": [
+     28.0,
+     -32.63
+    ],
+    "centroide_latlon": [
+     -33.510955,
+     -70.756833
+    ],
+    "poligono_xy": [
+     [
+      30.38,
+      -34.84
+     ],
+     [
+      25.3,
+      -34.44
+     ],
+     [
+      25.6,
+      -30.43
+     ],
+     [
+      30.73,
+      -30.82
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 10,
+   "objeto_blender": "010_Oficina_comercial_Enel_Maipu_8m",
+   "nombre": "Oficina comercial Enel Maipú",
+   "categoria": "servicios",
+   "subtipo": "oficina comercial",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.7,
+   "z_techo_m": 12.7,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 1285.4,
+    "centroide_xy": [
+     14.18,
+     -35.78
+    ],
+    "centroide_latlon": [
+     -33.510983,
+     -70.756982
+    ],
+    "poligono_xy": [
+     [
+      5.62,
+      -34.32
+     ],
+     [
+      17.89,
+      -35.64
+     ],
+     [
+      17.31,
+      -42.92
+     ],
+     [
+      1.89,
+      -42.42
+     ],
+     [
+      2.18,
+      -46.2
+     ],
+     [
+      10.08,
+      -45.23
+     ],
+     [
+      35.55,
+      -48.27
+     ],
+     [
+      37.11,
+      -59.09
+     ],
+     [
+      -0.47,
+      -58.04
+     ],
+     [
+      -0.61,
+      -55.98
+     ],
+     [
+      -6.68,
+      -55.56
+     ],
+     [
+      -6.24,
+      -46.23
+     ],
+     [
+      -2.8,
+      -45.41
+     ],
+     [
+      -1.65,
+      -14.38
+     ],
+     [
+      1.0,
+      -12.19
+     ],
+     [
+      36.51,
+      -13.39
+     ],
+     [
+      35.73,
+      -27.88
+     ],
+     [
+      6.04,
+      -26.66
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con módulos y sala de espera",
+    "por_confirmar": []
+   },
+   "notas": "Oficina comercial Enel y locales (2 pisos)"
+  },
+  {
+   "id": 11,
+   "objeto_blender": "011_Galeria_comercial_Padre_Hurtado_7m",
+   "nombre": "Galería comercial Padre Hurtado",
+   "categoria": "comercial",
+   "subtipo": "centro comercial",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 4.66,
+   "z_techo_m": 11.66,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 395.9,
+    "centroide_xy": [
+     10.75,
+     -78.07
+    ],
+    "centroide_latlon": [
+     -33.511364,
+     -70.757019
+    ],
+    "poligono_xy": [
+     [
+      35.03,
+      -75.12
+     ],
+     [
+      34.64,
+      -83.32
+     ],
+     [
+      -13.54,
+      -81.02
+     ],
+     [
+      -13.15,
+      -72.82
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "pasillos centrales con locales a ambos lados, núcleos de escaleras mecánicas/ascensores, baños públicos, bodegas y carga en un costado",
+    "por_confirmar": []
+   },
+   "notas": "Galería comercial Padre Hurtado"
+  },
+  {
+   "id": 12,
+   "objeto_blender": "012_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.92,
+   "z_techo_m": 10.92,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 292.8,
+    "centroide_xy": [
+     14.28,
+     -102.43
+    ],
+    "centroide_latlon": [
+     -33.511583,
+     -70.756981
+    ],
+    "poligono_xy": [
+     [
+      2.34,
+      -108.43
+     ],
+     [
+      2.55,
+      -96.06
+     ],
+     [
+      26.23,
+      -96.44
+     ],
+     [
+      26.03,
+      -108.79
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 13,
+   "objeto_blender": "013_Funeraria_La_Pompeya_6m",
+   "nombre": "Funeraria La Pompeya",
+   "categoria": "servicios",
+   "subtipo": "funeraria",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.92,
+   "z_techo_m": 10.92,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 298.0,
+    "centroide_xy": [
+     16.4,
+     -90.87
+    ],
+    "centroide_latlon": [
+     -33.511479,
+     -70.756958
+    ],
+    "poligono_xy": [
+     [
+      30.08,
+      -96.5
+     ],
+     [
+      2.55,
+      -96.06
+     ],
+     [
+      2.71,
+      -85.24
+     ],
+     [
+      30.24,
+      -85.68
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "salas de velatorio, recepción, oficinas",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 14,
+   "objeto_blender": "014_BancoEstado_6m",
+   "nombre": "BancoEstado",
+   "categoria": "financiero",
+   "subtipo": "sucursal bancaria",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.91,
+   "z_techo_m": 10.91,
+   "confianza_altura": "alta",
+   "planta": {
+    "area_m2": 1226.3,
+    "centroide_xy": [
+     32.69,
+     -123.34
+    ],
+    "centroide_latlon": [
+     -33.511771,
+     -70.756782
+    ],
+    "poligono_xy": [
+     [
+      61.82,
+      -109.56
+     ],
+     [
+      61.02,
+      -134.62
+     ],
+     [
+      1.3,
+      -132.73
+     ],
+     [
+      1.93,
+      -113.21
+     ],
+     [
+      50.85,
+      -114.77
+     ],
+     [
+      51.03,
+      -109.22
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con cajas, módulos de ejecutivos, bóveda y oficinas internas al fondo, cajeros en la fachada",
+    "por_confirmar": []
+   },
+   "notas": "2 pisos según OpenStreetMap."
+  },
+  {
+   "id": 15,
+   "objeto_blender": "015_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.14,
+   "z_techo_m": 9.14,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 16.6,
+    "centroide_xy": [
+     30.29,
+     -136.49
+    ],
+    "centroide_latlon": [
+     -33.511889,
+     -70.756808
+    ],
+    "poligono_xy": [
+     [
+      27.47,
+      -137.65
+     ],
+     [
+      27.99,
+      -134.5
+     ],
+     [
+      33.1,
+      -135.32
+     ],
+     [
+      32.58,
+      -138.5
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 16,
+   "objeto_blender": "016_Banco_Consorcio_6m",
+   "nombre": "Banco Consorcio",
+   "categoria": "financiero",
+   "subtipo": "sucursal bancaria",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.85,
+   "z_techo_m": 10.85,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 55.0,
+    "centroide_xy": [
+     3.99,
+     -135.9
+    ],
+    "centroide_latlon": [
+     -33.511884,
+     -70.757092
+    ],
+    "poligono_xy": [
+     [
+      -2.51,
+      -133.97
+     ],
+     [
+      10.41,
+      -133.59
+     ],
+     [
+      10.53,
+      -137.84
+     ],
+     [
+      -2.48,
+      -138.2
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con cajas, módulos de ejecutivos, bóveda y oficinas internas al fondo, cajeros en la fachada",
+    "por_confirmar": []
+   },
+   "notas": "Banco Consorcio"
+  },
+  {
+   "id": 17,
+   "objeto_blender": "017_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.7,
+   "z_techo_m": 10.7,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 97.7,
+    "centroide_xy": [
+     -4.53,
+     -86.47
+    ],
+    "centroide_latlon": [
+     -33.511439,
+     -70.757184
+    ],
+    "poligono_xy": [
+     [
+      2.19,
+      -90.34
+     ],
+     [
+      -11.58,
+      -89.69
+     ],
+     [
+      -11.25,
+      -82.61
+     ],
+     [
+      2.52,
+      -83.26
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 18,
+   "objeto_blender": "018_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.68,
+   "z_techo_m": 7.68,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 19.0,
+    "centroide_xy": [
+     -9.39,
+     -97.9
+    ],
+    "centroide_latlon": [
+     -33.511542,
+     -70.757236
+    ],
+    "poligono_xy": [
+     [
+      -13.64,
+      -96.81
+     ],
+     [
+      -5.17,
+      -96.75
+     ],
+     [
+      -5.16,
+      -99.0
+     ],
+     [
+      -13.62,
+      -99.05
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 19,
+   "objeto_blender": "019_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.79,
+   "z_techo_m": 10.79,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 94.6,
+    "centroide_xy": [
+     -2.71,
+     -114.48
+    ],
+    "centroide_latlon": [
+     -33.511691,
+     -70.757164
+    ],
+    "poligono_xy": [
+     [
+      1.15,
+      -107.29
+     ],
+     [
+      0.7,
+      -118.22
+     ],
+     [
+      -1.43,
+      -118.13
+     ],
+     [
+      -1.64,
+      -123.11
+     ],
+     [
+      -6.11,
+      -122.92
+     ],
+     [
+      -5.45,
+      -107.01
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 20,
+   "objeto_blender": "020_Banco_de_Chile_y_Servipag_8m",
+   "nombre": "Banco de Chile y Servipag",
+   "categoria": "financiero",
+   "subtipo": "sucursal bancaria",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.31,
+   "z_techo_m": 12.31,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 439.4,
+    "centroide_xy": [
+     -55.41,
+     -92.55
+    ],
+    "centroide_latlon": [
+     -33.511494,
+     -70.757733
+    ],
+    "poligono_xy": [
+     [
+      -45.62,
+      -103.73
+     ],
+     [
+      -63.32,
+      -104.01
+     ],
+     [
+      -63.41,
+      -97.88
+     ],
+     [
+      -67.96,
+      -97.95
+     ],
+     [
+      -68.0,
+      -95.0
+     ],
+     [
+      -70.3,
+      -95.03
+     ],
+     [
+      -70.34,
+      -91.79
+     ],
+     [
+      -62.76,
+      -91.67
+     ],
+     [
+      -62.93,
+      -80.81
+     ],
+     [
+      -45.84,
+      -80.55
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [
+     {
+      "nombre": "Banco de Chile",
+      "tipo": "banco",
+      "piso": 1
+     },
+     {
+      "nombre": "Servipag",
+      "tipo": "pagos",
+      "piso": 1
+     }
+    ],
+    "tipologia_sugerida": "hall de atención con cajas, módulos de ejecutivos, bóveda y oficinas internas al fondo, cajeros en la fachada",
+    "por_confirmar": []
+   },
+   "notas": "Banco de Chile y locales"
+  },
+  {
+   "id": 21,
+   "objeto_blender": "021_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.31,
+   "z_techo_m": 10.31,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 106.2,
+    "centroide_xy": [
+     -54.55,
+     -100.87
+    ],
+    "centroide_latlon": [
+     -33.511569,
+     -70.757723
+    ],
+    "poligono_xy": [
+     [
+      -45.62,
+      -103.73
+     ],
+     [
+      -63.32,
+      -104.01
+     ],
+     [
+      -63.41,
+      -97.88
+     ],
+     [
+      -45.57,
+      -97.89
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 22,
+   "objeto_blender": "022_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.38,
+   "z_techo_m": 7.38,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 11.3,
+    "centroide_xy": [
+     -44.43,
+     -122.95
+    ],
+    "centroide_latlon": [
+     -33.511767,
+     -70.757614
+    ],
+    "poligono_xy": [
+     [
+      -46.41,
+      -121.66
+     ],
+     [
+      -43.33,
+      -120.84
+     ],
+     [
+      -42.43,
+      -124.24
+     ],
+     [
+      -45.53,
+      -125.07
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 23,
+   "objeto_blender": "023_Banco_CrediChile_7m",
+   "nombre": "Banco CrediChile",
+   "categoria": "financiero",
+   "subtipo": "sucursal bancaria",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 4.21,
+   "z_techo_m": 11.21,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 293.8,
+    "centroide_xy": [
+     -59.67,
+     -135.22
+    ],
+    "centroide_latlon": [
+     -33.511878,
+     -70.757779
+    ],
+    "poligono_xy": [
+     [
+      -72.33,
+      -129.63
+     ],
+     [
+      -47.34,
+      -129.04
+     ],
+     [
+      -47.02,
+      -140.76
+     ],
+     [
+      -71.91,
+      -141.45
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con cajas, módulos de ejecutivos, bóveda y oficinas internas al fondo, cajeros en la fachada",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 24,
+   "objeto_blender": "024_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 4.27,
+   "z_techo_m": 9.27,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 56.4,
+    "centroide_xy": [
+     -57.1,
+     -121.79
+    ],
+    "centroide_latlon": [
+     -33.511757,
+     -70.757751
+    ],
+    "poligono_xy": [
+     [
+      -48.65,
+      -123.17
+     ],
+     [
+      -65.5,
+      -123.74
+     ],
+     [
+      -65.61,
+      -120.41
+     ],
+     [
+      -48.63,
+      -119.84
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 25,
+   "objeto_blender": "025_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.18,
+   "z_techo_m": 7.18,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 17.1,
+    "centroide_xy": [
+     -68.38,
+     -148.29
+    ],
+    "centroide_latlon": [
+     -33.511995,
+     -70.757873
+    ],
+    "poligono_xy": [
+     [
+      -69.47,
+      -143.69
+     ],
+     [
+      -67.64,
+      -143.63
+     ],
+     [
+      -67.27,
+      -152.88
+     ],
+     [
+      -69.12,
+      -152.95
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 26,
+   "objeto_blender": "026_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 4.24,
+   "z_techo_m": 9.24,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 91.6,
+    "centroide_xy": [
+     -60.1,
+     -147.95
+    ],
+    "centroide_latlon": [
+     -33.511992,
+     -70.757783
+    ],
+    "poligono_xy": [
+     [
+      -65.19,
+      -143.52
+     ],
+     [
+      -55.35,
+      -143.11
+     ],
+     [
+      -54.98,
+      -152.38
+     ],
+     [
+      -64.89,
+      -152.78
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 27,
+   "objeto_blender": "027_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 4.21,
+   "z_techo_m": 9.21,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 80.0,
+    "centroide_xy": [
+     -60.14,
+     -157.7
+    ],
+    "centroide_latlon": [
+     -33.51208,
+     -70.757784
+    ],
+    "poligono_xy": [
+     [
+      -64.78,
+      -153.39
+     ],
+     [
+      -55.67,
+      -153.22
+     ],
+     [
+      -55.51,
+      -162.0
+     ],
+     [
+      -64.62,
+      -162.17
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 28,
+   "objeto_blender": "028_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.14,
+   "z_techo_m": 7.14,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 18.1,
+    "centroide_xy": [
+     -67.99,
+     -157.84
+    ],
+    "centroide_latlon": [
+     -33.512081,
+     -70.757868
+    ],
+    "poligono_xy": [
+     [
+      -69.1,
+      -152.95
+     ],
+     [
+      -67.27,
+      -152.88
+     ],
+     [
+      -66.87,
+      -162.71
+     ],
+     [
+      -68.72,
+      -162.78
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 29,
+   "objeto_blender": "029_Vivienda_6m",
+   "nombre": "Vivienda",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.13,
+   "z_techo_m": 10.13,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 168.6,
+    "centroide_xy": [
+     -61.65,
+     -175.82
+    ],
+    "centroide_latlon": [
+     -33.512243,
+     -70.7578
+    ],
+    "poligono_xy": [
+     [
+      -65.96,
+      -185.01
+     ],
+     [
+      -66.69,
+      -167.01
+     ],
+     [
+      -57.35,
+      -166.62
+     ],
+     [
+      -56.61,
+      -184.64
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda"
+  },
+  {
+   "id": 30,
+   "objeto_blender": "030_Banco_Santander_6m",
+   "nombre": "Banco Santander",
+   "categoria": "financiero",
+   "subtipo": "sucursal bancaria",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.39,
+   "z_techo_m": 10.39,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 166.6,
+    "centroide_xy": [
+     -42.4,
+     -171.01
+    ],
+    "centroide_latlon": [
+     -33.512199,
+     -70.757592
+    ],
+    "poligono_xy": [
+     [
+      -37.67,
+      -179.87
+     ],
+     [
+      -47.04,
+      -179.92
+     ],
+     [
+      -47.13,
+      -162.14
+     ],
+     [
+      -37.76,
+      -162.09
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con cajas, módulos de ejecutivos, bóveda y oficinas internas al fondo, cajeros en la fachada",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda"
+  },
+  {
+   "id": 31,
+   "objeto_blender": "031_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 4.27,
+   "z_techo_m": 9.27,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 49.4,
+    "centroide_xy": [
+     -55.24,
+     -174.44
+    ],
+    "centroide_latlon": [
+     -33.51223,
+     -70.757731
+    ],
+    "poligono_xy": [
+     [
+      -54.76,
+      -166.18
+     ],
+     [
+      -52.73,
+      -182.39
+     ],
+     [
+      -55.71,
+      -182.77
+     ],
+     [
+      -57.77,
+      -166.44
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 32,
+   "objeto_blender": "032_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.35,
+   "z_techo_m": 7.35,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 14.3,
+    "centroide_xy": [
+     -54.11,
+     -159.49
+    ],
+    "centroide_latlon": [
+     -33.512096,
+     -70.757719
+    ],
+    "poligono_xy": [
+     [
+      -55.58,
+      -157.03
+     ],
+     [
+      -52.72,
+      -156.97
+     ],
+     [
+      -52.62,
+      -161.95
+     ],
+     [
+      -55.51,
+      -162.0
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 33,
+   "objeto_blender": "033_Supermercado_Alvi_sector_8m",
+   "nombre": "Supermercado Alvi (sector)",
+   "categoria": "comercial",
+   "subtipo": "supermercado",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.4,
+   "z_techo_m": 13.4,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 527.2,
+    "centroide_xy": [
+     103.42,
+     -187.73
+    ],
+    "centroide_latlon": [
+     -33.51235,
+     -70.756019
+    ],
+    "poligono_xy": [
+     [
+      88.9,
+      -196.59
+     ],
+     [
+      89.33,
+      -178.18
+     ],
+     [
+      117.95,
+      -178.86
+     ],
+     [
+      117.51,
+      -197.27
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "sala de ventas con góndolas, cajas al frente, bodega y andén atrás",
+    "por_confirmar": []
+   },
+   "notas": "Supermercado Alvi (nave)"
+  },
+  {
+   "id": 34,
+   "objeto_blender": "034_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.4,
+   "z_techo_m": 9.4,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 37.3,
+    "centroide_xy": [
+     102.76,
+     -169.86
+    ],
+    "centroide_latlon": [
+     -33.512189,
+     -70.756026
+    ],
+    "poligono_xy": [
+     [
+      107.63,
+      -168.33
+     ],
+     [
+      107.26,
+      -172.27
+     ],
+     [
+      97.89,
+      -171.39
+     ],
+     [
+      98.26,
+      -167.44
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 35,
+   "objeto_blender": "035_Complejo_comercial_Los_Pajaritos_9m",
+   "nombre": "Complejo comercial Los Pajaritos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 9,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.5,
+   "z_base_m": 5.19,
+   "z_techo_m": 14.19,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 2131.3,
+    "centroide_xy": [
+     95.39,
+     -139.8
+    ],
+    "centroide_latlon": [
+     -33.511919,
+     -70.756105
+    ],
+    "poligono_xy": [
+     [
+      119.64,
+      -162.53
+     ],
+     [
+      107.82,
+      -162.43
+     ],
+     [
+      108.06,
+      -158.89
+     ],
+     [
+      85.16,
+      -158.23
+     ],
+     [
+      85.06,
+      -157.17
+     ],
+     [
+      66.29,
+      -156.68
+     ],
+     [
+      66.04,
+      -145.11
+     ],
+     [
+      65.18,
+      -143.93
+     ],
+     [
+      65.24,
+      -138.26
+     ],
+     [
+      65.86,
+      -137.14
+     ],
+     [
+      65.92,
+      -126.4
+     ],
+     [
+      68.5,
+      -123.35
+     ],
+     [
+      88.7,
+      -122.82
+     ],
+     [
+      88.61,
+      -118.9
+     ],
+     [
+      100.56,
+      -118.62
+     ],
+     [
+      101.9,
+      -119.05
+     ],
+     [
+      122.88,
+      -120.96
+     ],
+     [
+      122.12,
+      -155.94
+     ],
+     [
+      119.2,
+      -155.99
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Complejo comercial (2 pisos + equipos)"
+  },
+  {
+   "id": 36,
+   "objeto_blender": "036_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.32,
+   "z_techo_m": 9.32,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 36.5,
+    "centroide_xy": [
+     121.67,
+     -22.72
+    ],
+    "centroide_latlon": [
+     -33.510866,
+     -70.755822
+    ],
+    "poligono_xy": [
+     [
+      119.05,
+      -26.47
+     ],
+     [
+      119.69,
+      -18.59
+     ],
+     [
+      124.3,
+      -18.97
+     ],
+     [
+      123.66,
+      -26.85
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 37,
+   "objeto_blender": "037_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.24,
+   "z_techo_m": 11.24,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 86.7,
+    "centroide_xy": [
+     90.04,
+     -71.56
+    ],
+    "centroide_latlon": [
+     -33.511305,
+     -70.756163
+    ],
+    "poligono_xy": [
+     [
+      95.88,
+      -67.95
+     ],
+     [
+      95.65,
+      -75.52
+     ],
+     [
+      84.21,
+      -75.18
+     ],
+     [
+      84.44,
+      -67.6
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 38,
+   "objeto_blender": "038_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.16,
+   "z_techo_m": 11.16,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 446.1,
+    "centroide_xy": [
+     100.3,
+     -91.14
+    ],
+    "centroide_latlon": [
+     -33.511481,
+     -70.756053
+    ],
+    "poligono_xy": [
+     [
+      116.0,
+      -88.54
+     ],
+     [
+      119.6,
+      -88.58
+     ],
+     [
+      119.52,
+      -97.29
+     ],
+     [
+      81.93,
+      -96.95
+     ],
+     [
+      82.04,
+      -84.75
+     ],
+     [
+      116.0,
+      -85.06
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 39,
+   "objeto_blender": "039_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.25,
+   "z_techo_m": 11.25,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 97.8,
+    "centroide_xy": [
+     103.16,
+     -72.22
+    ],
+    "centroide_latlon": [
+     -33.511311,
+     -70.756022
+    ],
+    "poligono_xy": [
+     [
+      97.12,
+      -76.2
+     ],
+     [
+      97.23,
+      -68.05
+     ],
+     [
+      109.18,
+      -68.22
+     ],
+     [
+      109.06,
+      -76.43
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 40,
+   "objeto_blender": "040_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.27,
+   "z_techo_m": 11.27,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 63.1,
+    "centroide_xy": [
+     113.96,
+     -72.15
+    ],
+    "centroide_latlon": [
+     -33.51131,
+     -70.755905
+    ],
+    "poligono_xy": [
+     [
+      109.59,
+      -68.57
+     ],
+     [
+      118.04,
+      -68.26
+     ],
+     [
+      118.33,
+      -75.72
+     ],
+     [
+      109.87,
+      -76.03
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 41,
+   "objeto_blender": "041_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.11,
+   "z_techo_m": 9.11,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 29.5,
+    "centroide_xy": [
+     67.24,
+     -104.56
+    ],
+    "centroide_latlon": [
+     -33.511602,
+     -70.756409
+    ],
+    "poligono_xy": [
+     [
+      69.39,
+      -101.09
+     ],
+     [
+      69.27,
+      -108.11
+     ],
+     [
+      65.09,
+      -108.05
+     ],
+     [
+      65.2,
+      -101.01
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 42,
+   "objeto_blender": "042_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.22,
+   "z_techo_m": 9.22,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 47.0,
+    "centroide_xy": [
+     41.05,
+     -102.58
+    ],
+    "centroide_latlon": [
+     -33.511584,
+     -70.756692
+    ],
+    "poligono_xy": [
+     [
+      37.0,
+      -105.52
+     ],
+     [
+      36.89,
+      -99.8
+     ],
+     [
+      45.1,
+      -99.64
+     ],
+     [
+      45.22,
+      -105.36
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 43,
+   "objeto_blender": "043_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.22,
+   "z_techo_m": 9.22,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 42.1,
+    "centroide_xy": [
+     38.97,
+     -90.71
+    ],
+    "centroide_latlon": [
+     -33.511477,
+     -70.756714
+    ],
+    "poligono_xy": [
+     [
+      43.34,
+      -93.92
+     ],
+     [
+      33.58,
+      -91.56
+     ],
+     [
+      34.56,
+      -87.5
+     ],
+     [
+      44.39,
+      -89.88
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 44,
+   "objeto_blender": "044_Comercio_1_piso_4m",
+   "nombre": "Comercio 1 piso",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.21,
+   "z_techo_m": 9.21,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 56.8,
+    "centroide_xy": [
+     38.24,
+     -69.78
+    ],
+    "centroide_latlon": [
+     -33.511289,
+     -70.756722
+    ],
+    "poligono_xy": [
+     [
+      32.66,
+      -67.13
+     ],
+     [
+      44.01,
+      -67.46
+     ],
+     [
+      43.87,
+      -72.43
+     ],
+     [
+      32.43,
+      -72.1
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 1 piso"
+  },
+  {
+   "id": 45,
+   "objeto_blender": "045_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.18,
+   "z_techo_m": 8.18,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 21.9,
+    "centroide_xy": [
+     53.38,
+     -86.36
+    ],
+    "centroide_latlon": [
+     -33.511438,
+     -70.756559
+    ],
+    "poligono_xy": [
+     [
+      50.8,
+      -88.45
+     ],
+     [
+      51.0,
+      -84.05
+     ],
+     [
+      55.95,
+      -84.27
+     ],
+     [
+      55.76,
+      -88.68
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 46,
+   "objeto_blender": "046_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.15,
+   "z_techo_m": 8.15,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 25.6,
+    "centroide_xy": [
+     62.65,
+     -90.93
+    ],
+    "centroide_latlon": [
+     -33.511479,
+     -70.756459
+    ],
+    "poligono_xy": [
+     [
+      57.94,
+      -89.36
+     ],
+     [
+      67.48,
+      -89.82
+     ],
+     [
+      67.35,
+      -92.49
+     ],
+     [
+      57.81,
+      -92.03
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 47,
+   "objeto_blender": "047_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.19,
+   "z_techo_m": 11.19,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 31.4,
+    "centroide_xy": [
+     52.7,
+     -36.65
+    ],
+    "centroide_latlon": [
+     -33.510991,
+     -70.756566
+    ],
+    "poligono_xy": [
+     [
+      57.3,
+      -38.47
+     ],
+     [
+      47.99,
+      -38.19
+     ],
+     [
+      48.08,
+      -34.83
+     ],
+     [
+      57.4,
+      -35.1
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 48,
+   "objeto_blender": "048_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.94,
+   "z_techo_m": 10.94,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 95.4,
+    "centroide_xy": [
+     40.0,
+     -26.37
+    ],
+    "centroide_latlon": [
+     -33.510898,
+     -70.756703
+    ],
+    "poligono_xy": [
+     [
+      37.97,
+      -16.62
+     ],
+     [
+      42.9,
+      -16.84
+     ],
+     [
+      42.03,
+      -36.12
+     ],
+     [
+      37.09,
+      -35.9
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 49,
+   "objeto_blender": "049_Clinica_Cruz_Nacional_9m",
+   "nombre": "Clínica Cruz Nacional",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": null,
+   "altura_m": 9,
+   "pisos_estimados": 4,
+   "altura_piso_m": 2.25,
+   "z_base_m": 5.03,
+   "z_techo_m": 14.03,
+   "confianza_altura": "alta",
+   "planta": {
+    "area_m2": 245.2,
+    "centroide_xy": [
+     68.46,
+     -25.25
+    ],
+    "centroide_latlon": [
+     -33.510888,
+     -70.756396
+    ],
+    "poligono_xy": [
+     [
+      62.71,
+      -15.27
+     ],
+     [
+      75.08,
+      -15.64
+     ],
+     [
+      74.42,
+      -35.1
+     ],
+     [
+      61.66,
+      -34.81
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": []
+   },
+   "notas": "OpenStreetMap indica 4 pisos y 9 m (la altura podría estar subestimada)."
+  },
+  {
+   "id": 50,
+   "objeto_blender": "050_Glorieta_Plaza_de_Maipu_3m",
+   "nombre": "Glorieta Plaza de Maipú",
+   "categoria": "espacio publico",
+   "subtipo": "mobiliario urbano",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 5.4,
+   "z_techo_m": 8.4,
+   "confianza_altura": "alta",
+   "planta": {
+    "area_m2": 40.8,
+    "centroide_xy": [
+     127.57,
+     99.19
+    ],
+    "centroide_latlon": [
+     -33.509769,
+     -70.755758
+    ],
+    "poligono_xy": [
+     [
+      130.04,
+      103.27
+     ],
+     [
+      130.12,
+      95.16
+     ],
+     [
+      125.09,
+      95.11
+     ],
+     [
+      125.02,
+      103.23
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "estructura abierta, sin interior relevante",
+    "por_confirmar": []
+   },
+   "notas": "Altura 3 m según OpenStreetMap."
+  },
+  {
+   "id": 51,
+   "objeto_blender": "051_Locales_comerciales_Alberto_Llona_7m",
+   "nombre": "Locales comerciales Alberto Llona",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 5.74,
+   "z_techo_m": 12.74,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 459.9,
+    "centroide_xy": [
+     157.73,
+     107.84
+    ],
+    "centroide_latlon": [
+     -33.509691,
+     -70.755433
+    ],
+    "poligono_xy": [
+     [
+      161.49,
+      103.1
+     ],
+     [
+      160.71,
+      87.95
+     ],
+     [
+      150.53,
+      88.47
+     ],
+     [
+      152.6,
+      128.7
+     ],
+     [
+      162.28,
+      128.2
+     ],
+     [
+      161.33,
+      109.83
+     ],
+     [
+      170.52,
+      109.35
+     ],
+     [
+      170.18,
+      102.65
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio Alberto Llona"
+  },
+  {
+   "id": 52,
+   "objeto_blender": "052_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.98,
+   "z_techo_m": 9.98,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 45.0,
+    "centroide_xy": [
+     166.32,
+     96.89
+    ],
+    "centroide_latlon": [
+     -33.50979,
+     -70.75534
+    ],
+    "poligono_xy": [
+     [
+      162.85,
+      93.68
+     ],
+     [
+      163.08,
+      100.36
+     ],
+     [
+      169.79,
+      100.12
+     ],
+     [
+      169.56,
+      93.41
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 53,
+   "objeto_blender": "053_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 6.12,
+   "z_techo_m": 12.12,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 96.4,
+    "centroide_xy": [
+     166.58,
+     118.94
+    ],
+    "centroide_latlon": [
+     -33.509591,
+     -70.755337
+    ],
+    "poligono_xy": [
+     [
+      170.11,
+      126.1
+     ],
+     [
+      169.66,
+      111.53
+     ],
+     [
+      163.07,
+      111.73
+     ],
+     [
+      163.52,
+      126.41
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 54,
+   "objeto_blender": "054_Edificio_Alberto_Llona_7m",
+   "nombre": "Edificio Alberto Llona",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 6.06,
+   "z_techo_m": 13.06,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 247.0,
+    "centroide_xy": [
+     169.63,
+     136.58
+    ],
+    "centroide_latlon": [
+     -33.509433,
+     -70.755304
+    ],
+    "poligono_xy": [
+     [
+      183.87,
+      131.42
+     ],
+     [
+      154.85,
+      133.27
+     ],
+     [
+      155.39,
+      141.75
+     ],
+     [
+      184.4,
+      139.9
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "Edificio municipal"
+  },
+  {
+   "id": 55,
+   "objeto_blender": "055_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.64,
+   "z_techo_m": 8.64,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 10.3,
+    "centroide_xy": [
+     162.56,
+     24.7
+    ],
+    "centroide_latlon": [
+     -33.510439,
+     -70.755381
+    ],
+    "poligono_xy": [
+     [
+      160.26,
+      25.85
+     ],
+     [
+      164.89,
+      25.77
+     ],
+     [
+      164.86,
+      23.55
+     ],
+     [
+      160.23,
+      23.62
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 56,
+   "objeto_blender": "056_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.72,
+   "z_techo_m": 8.72,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 27.5,
+    "centroide_xy": [
+     166.56,
+     33.52
+    ],
+    "centroide_latlon": [
+     -33.51036,
+     -70.755338
+    ],
+    "poligono_xy": [
+     [
+      169.8,
+      31.47
+     ],
+     [
+      163.47,
+      31.24
+     ],
+     [
+      163.31,
+      35.57
+     ],
+     [
+      169.65,
+      35.8
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 57,
+   "objeto_blender": "057_SMAPA_8m",
+   "nombre": "SMAPA",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.66,
+   "z_techo_m": 13.66,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 693.8,
+    "centroide_xy": [
+     162.32,
+     62.21
+    ],
+    "centroide_latlon": [
+     -33.510102,
+     -70.755383
+    ],
+    "poligono_xy": [
+     [
+      172.02,
+      82.0
+     ],
+     [
+      169.66,
+      41.44
+     ],
+     [
+      152.61,
+      42.43
+     ],
+     [
+      154.98,
+      82.99
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "SMAPA (2 pisos)"
+  },
+  {
+   "id": 58,
+   "objeto_blender": "058_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.5,
+   "z_techo_m": 11.5,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 98.1,
+    "centroide_xy": [
+     147.61,
+     -22.98
+    ],
+    "centroide_latlon": [
+     -33.510868,
+     -70.755542
+    ],
+    "poligono_xy": [
+     [
+      144.05,
+      -29.6
+     ],
+     [
+      143.7,
+      -16.51
+     ],
+     [
+      151.17,
+      -16.32
+     ],
+     [
+      151.51,
+      -29.5
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 59,
+   "objeto_blender": "059_Casino_Nueva_Vida_6m",
+   "nombre": "Casino Nueva Vida",
+   "categoria": "entretenimiento",
+   "subtipo": "casino / juegos",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.65,
+   "z_techo_m": 11.65,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 94.1,
+    "centroide_xy": [
+     160.28,
+     -25.04
+    ],
+    "centroide_latlon": [
+     -33.510886,
+     -70.755405
+    ],
+    "poligono_xy": [
+     [
+      155.76,
+      -30.22
+     ],
+     [
+      155.52,
+      -20.08
+     ],
+     [
+      164.79,
+      -19.86
+     ],
+     [
+      165.03,
+      -30.0
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "sala de máquinas abierta, caja, baños",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 60,
+   "objeto_blender": "060_Comercio_7m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 5.53,
+   "z_techo_m": 12.53,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 370.8,
+    "centroide_xy": [
+     150.23,
+     -42.83
+    ],
+    "centroide_latlon": [
+     -33.511046,
+     -70.755514
+    ],
+    "poligono_xy": [
+     [
+      158.21,
+      -36.5
+     ],
+     [
+      164.81,
+      -36.3
+     ],
+     [
+      165.09,
+      -46.01
+     ],
+     [
+      153.01,
+      -46.35
+     ],
+     [
+      153.18,
+      -52.07
+     ],
+     [
+      138.75,
+      -52.5
+     ],
+     [
+      138.27,
+      -35.82
+     ],
+     [
+      152.2,
+      -35.42
+     ],
+     [
+      152.17,
+      -34.43
+     ],
+     [
+      158.15,
+      -34.25
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 61,
+   "objeto_blender": "061_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.47,
+   "z_techo_m": 11.47,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 358.2,
+    "centroide_xy": [
+     149.93,
+     -108.09
+    ],
+    "centroide_latlon": [
+     -33.511634,
+     -70.755517
+    ],
+    "poligono_xy": [
+     [
+      140.58,
+      -98.09
+     ],
+     [
+      144.81,
+      -98.03
+     ],
+     [
+      144.75,
+      -94.54
+     ],
+     [
+      156.45,
+      -94.33
+     ],
+     [
+      156.91,
+      -121.22
+     ],
+     [
+      142.97,
+      -121.46
+     ],
+     [
+      142.76,
+      -108.76
+     ],
+     [
+      145.25,
+      -108.73
+     ],
+     [
+      145.12,
+      -102.0
+     ],
+     [
+      140.65,
+      -102.08
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 62,
+   "objeto_blender": "062_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.59,
+   "z_techo_m": 8.59,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 26.6,
+    "centroide_xy": [
+     164.5,
+     -123.97
+    ],
+    "centroide_latlon": [
+     -33.511776,
+     -70.75536
+    ],
+    "poligono_xy": [
+     [
+      160.83,
+      -122.22
+     ],
+     [
+      168.13,
+      -122.1
+     ],
+     [
+      168.19,
+      -125.72
+     ],
+     [
+      160.83,
+      -125.85
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 63,
+   "objeto_blender": "063_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.65,
+   "z_techo_m": 11.65,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 190.6,
+    "centroide_xy": [
+     164.98,
+     -105.46
+    ],
+    "centroide_latlon": [
+     -33.51161,
+     -70.755355
+    ],
+    "poligono_xy": [
+     [
+      172.96,
+      -97.84
+     ],
+     [
+      173.1,
+      -101.55
+     ],
+     [
+      170.72,
+      -101.65
+     ],
+     [
+      171.09,
+      -111.2
+     ],
+     [
+      167.74,
+      -111.32
+     ],
+     [
+      167.84,
+      -113.81
+     ],
+     [
+      159.14,
+      -114.15
+     ],
+     [
+      158.54,
+      -98.37
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 64,
+   "objeto_blender": "064_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.81,
+   "z_techo_m": 8.81,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 26.8,
+    "centroide_xy": [
+     167.68,
+     -87.86
+    ],
+    "centroide_latlon": [
+     -33.511452,
+     -70.755325
+    ],
+    "poligono_xy": [
+     [
+      170.3,
+      -85.21
+     ],
+     [
+      169.45,
+      -91.16
+     ],
+     [
+      165.06,
+      -90.54
+     ],
+     [
+      165.91,
+      -84.55
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 65,
+   "objeto_blender": "065_Comercio_7m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 5.54,
+   "z_techo_m": 12.54,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 747.1,
+    "centroide_xy": [
+     156.08,
+     -75.97
+    ],
+    "centroide_latlon": [
+     -33.511345,
+     -70.755451
+    ],
+    "poligono_xy": [
+     [
+      142.84,
+      -91.76
+     ],
+     [
+      143.06,
+      -62.14
+     ],
+     [
+      172.44,
+      -62.36
+     ],
+     [
+      172.38,
+      -70.33
+     ],
+     [
+      166.16,
+      -70.27
+     ],
+     [
+      166.1,
+      -77.24
+     ],
+     [
+      172.82,
+      -77.3
+     ],
+     [
+      172.77,
+      -84.52
+     ],
+     [
+      165.05,
+      -84.46
+     ],
+     [
+      165.03,
+      -87.2
+     ],
+     [
+      158.81,
+      -87.15
+     ],
+     [
+      158.77,
+      -91.88
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 66,
+   "objeto_blender": "066_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.84,
+   "z_techo_m": 11.84,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 186.4,
+    "centroide_xy": [
+     180.5,
+     -43.49
+    ],
+    "centroide_latlon": [
+     -33.511052,
+     -70.755187
+    ],
+    "poligono_xy": [
+     [
+      173.29,
+      -36.13
+     ],
+     [
+      184.01,
+      -36.41
+     ],
+     [
+      183.89,
+      -41.5
+     ],
+     [
+      189.85,
+      -41.65
+     ],
+     [
+      189.64,
+      -50.0
+     ],
+     [
+      183.8,
+      -49.85
+     ],
+     [
+      183.86,
+      -47.72
+     ],
+     [
+      179.24,
+      -47.6
+     ],
+     [
+      179.18,
+      -49.98
+     ],
+     [
+      172.85,
+      -49.81
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 67,
+   "objeto_blender": "067_Notaria_24_6m",
+   "nombre": "Notaría 24",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.79,
+   "z_techo_m": 11.79,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 136.6,
+    "centroide_xy": [
+     177.23,
+     -28.18
+    ],
+    "centroide_latlon": [
+     -33.510915,
+     -70.755222
+    ],
+    "poligono_xy": [
+     [
+      182.71,
+      -35.1
+     ],
+     [
+      172.37,
+      -34.59
+     ],
+     [
+      171.84,
+      -21.32
+     ],
+     [
+      181.95,
+      -21.63
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 68,
+   "objeto_blender": "068_Registro_Civil_e_Identificacion_8m",
+   "nombre": "Registro Civil e Identificación",
+   "categoria": "servicios publicos",
+   "subtipo": "oficina pública / municipal",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 5.42,
+   "z_techo_m": 13.42,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 696.7,
+    "centroide_xy": [
+     157.03,
+     -193.64
+    ],
+    "centroide_latlon": [
+     -33.512403,
+     -70.75544
+    ],
+    "poligono_xy": [
+     [
+      151.45,
+      -189.6
+     ],
+     [
+      158.17,
+      -189.72
+     ],
+     [
+      158.36,
+      -179.27
+     ],
+     [
+      173.79,
+      -179.55
+     ],
+     [
+      173.45,
+      -197.96
+     ],
+     [
+      159.52,
+      -197.72
+     ],
+     [
+      159.27,
+      -211.15
+     ],
+     [
+      143.59,
+      -210.86
+     ],
+     [
+      144.15,
+      -180.51
+     ],
+     [
+      156.84,
+      -180.74
+     ],
+     [
+      156.78,
+      -183.97
+     ],
+     [
+      153.54,
+      -183.91
+     ],
+     [
+      153.5,
+      -186.41
+     ],
+     [
+      151.51,
+      -186.36
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "hall de atención con mesón y sala de espera, oficinas, archivo, baños",
+    "por_confirmar": []
+   },
+   "notas": "Registro Civil (2 pisos)"
+  },
+  {
+   "id": 69,
+   "objeto_blender": "069_Comercio_7m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 5.49,
+   "z_techo_m": 12.49,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 261.3,
+    "centroide_xy": [
+     166.07,
+     -167.78
+    ],
+    "centroide_latlon": [
+     -33.512171,
+     -70.755343
+    ],
+    "poligono_xy": [
+     [
+      172.97,
+      -158.43
+     ],
+     [
+      173.35,
+      -176.84
+     ],
+     [
+      159.17,
+      -177.14
+     ],
+     [
+      158.79,
+      -158.72
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 70,
+   "objeto_blender": "070_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.44,
+   "z_techo_m": 8.44,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 50.7,
+    "centroide_xy": [
+     153.97,
+     -174.86
+    ],
+    "centroide_latlon": [
+     -33.512234,
+     -70.755473
+    ],
+    "poligono_xy": [
+     [
+      149.45,
+      -172.13
+     ],
+     [
+      158.35,
+      -171.9
+     ],
+     [
+      158.5,
+      -177.59
+     ],
+     [
+      149.6,
+      -177.82
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 71,
+   "objeto_blender": "071_Clinica_Bellolio_6m",
+   "nombre": "Clínica Bellolio",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.43,
+   "z_techo_m": 11.43,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 118.5,
+    "centroide_xy": [
+     149.39,
+     -164.73
+    ],
+    "centroide_latlon": [
+     -33.512143,
+     -70.755523
+    ],
+    "poligono_xy": [
+     [
+      142.91,
+      -169.2
+     ],
+     [
+      143.09,
+      -159.96
+     ],
+     [
+      155.85,
+      -160.21
+     ],
+     [
+      155.67,
+      -169.53
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 72,
+   "objeto_blender": "072_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 5.43,
+   "z_techo_m": 8.43,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 21.1,
+    "centroide_xy": [
+     148.61,
+     -176.05
+    ],
+    "centroide_latlon": [
+     -33.512245,
+     -70.755531
+    ],
+    "poligono_xy": [
+     [
+      146.63,
+      -173.34
+     ],
+     [
+      150.47,
+      -173.26
+     ],
+     [
+      150.59,
+      -178.76
+     ],
+     [
+      146.75,
+      -178.84
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 73,
+   "objeto_blender": "073_Vivienda_2_pisos_6.5m",
+   "nombre": "Vivienda 2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6.5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.25,
+   "z_base_m": 3.83,
+   "z_techo_m": 10.33,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 135.9,
+    "centroide_xy": [
+     -87.02,
+     -164.42
+    ],
+    "centroide_latlon": [
+     -33.51214,
+     -70.758074
+    ],
+    "poligono_xy": [
+     [
+      -89.05,
+      -166.86
+     ],
+     [
+      -95.24,
+      -165.31
+     ],
+     [
+      -93.38,
+      -157.82
+     ],
+     [
+      -79.46,
+      -161.29
+     ],
+     [
+      -82.08,
+      -171.83
+     ],
+     [
+      -89.82,
+      -169.91
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 2 pisos (por tamaño)"
+  },
+  {
+   "id": 74,
+   "objeto_blender": "074_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.94,
+   "z_techo_m": 8.94,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 105.9,
+    "centroide_xy": [
+     -85.41,
+     -146.63
+    ],
+    "centroide_latlon": [
+     -33.51198,
+     -70.758056
+    ],
+    "poligono_xy": [
+     [
+      -90.28,
+      -141.15
+     ],
+     [
+      -80.82,
+      -140.91
+     ],
+     [
+      -80.54,
+      -152.11
+     ],
+     [
+      -90.0,
+      -152.34
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 75,
+   "objeto_blender": "075_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.85,
+   "z_techo_m": 8.85,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 91.2,
+    "centroide_xy": [
+     -87.38,
+     -181.87
+    ],
+    "centroide_latlon": [
+     -33.512297,
+     -70.758078
+    ],
+    "poligono_xy": [
+     [
+      -81.73,
+      -177.79
+     ],
+     [
+      -81.58,
+      -185.75
+     ],
+     [
+      -93.04,
+      -185.96
+     ],
+     [
+      -93.18,
+      -177.99
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 76,
+   "objeto_blender": "076_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.51,
+   "z_techo_m": 8.51,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 53.5,
+    "centroide_xy": [
+     -118.09,
+     -148.09
+    ],
+    "centroide_latlon": [
+     -33.511993,
+     -70.758409
+    ],
+    "poligono_xy": [
+     [
+      -126.48,
+      -149.8
+     ],
+     [
+      -126.52,
+      -146.63
+     ],
+     [
+      -109.72,
+      -146.37
+     ],
+     [
+      -109.67,
+      -149.57
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 77,
+   "objeto_blender": "077_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.46,
+   "z_techo_m": 8.46,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 92.7,
+    "centroide_xy": [
+     -124.61,
+     -177.15
+    ],
+    "centroide_latlon": [
+     -33.512255,
+     -70.758479
+    ],
+    "poligono_xy": [
+     [
+      -126.82,
+      -165.24
+     ],
+     [
+      -122.95,
+      -165.15
+     ],
+     [
+      -122.39,
+      -189.02
+     ],
+     [
+      -126.29,
+      -189.11
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 78,
+   "objeto_blender": "078_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.48,
+   "z_techo_m": 8.48,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 41.0,
+    "centroide_xy": [
+     -125.03,
+     -159.92
+    ],
+    "centroide_latlon": [
+     -33.5121,
+     -70.758484
+    ],
+    "poligono_xy": [
+     [
+      -122.98,
+      -165.16
+     ],
+     [
+      -126.85,
+      -165.24
+     ],
+     [
+      -127.09,
+      -154.7
+     ],
+     [
+      -123.19,
+      -154.61
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 79,
+   "objeto_blender": "079_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.41,
+   "z_techo_m": 8.41,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 36.6,
+    "centroide_xy": [
+     -133.08,
+     -152.51
+    ],
+    "centroide_latlon": [
+     -33.512033,
+     -70.758571
+    ],
+    "poligono_xy": [
+     [
+      -136.29,
+      -155.38
+     ],
+     [
+      -136.58,
+      -149.96
+     ],
+     [
+      -129.88,
+      -149.61
+     ],
+     [
+      -129.59,
+      -155.07
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 80,
+   "objeto_blender": "080_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.38,
+   "z_techo_m": 6.38,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 12.5,
+    "centroide_xy": [
+     -138.2,
+     -161.55
+    ],
+    "centroide_latlon": [
+     -33.512114,
+     -70.758626
+    ],
+    "poligono_xy": [
+     [
+      -136.5,
+      -163.44
+     ],
+     [
+      -140.41,
+      -162.78
+     ],
+     [
+      -139.89,
+      -159.67
+     ],
+     [
+      -135.98,
+      -160.32
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 81,
+   "objeto_blender": "081_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.27,
+   "z_techo_m": 8.27,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 94.1,
+    "centroide_xy": [
+     -141.48,
+     -140.7
+    ],
+    "centroide_latlon": [
+     -33.511927,
+     -70.758661
+    ],
+    "poligono_xy": [
+     [
+      -147.25,
+      -144.8
+     ],
+     [
+      -147.38,
+      -136.76
+     ],
+     [
+      -135.72,
+      -136.57
+     ],
+     [
+      -135.59,
+      -144.67
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 82,
+   "objeto_blender": "082_Vivienda_2_pisos_6.5m",
+   "nombre": "Vivienda 2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6.5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.25,
+   "z_base_m": 3.36,
+   "z_techo_m": 9.86,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 188.1,
+    "centroide_xy": [
+     -139.36,
+     -178.04
+    ],
+    "centroide_latlon": [
+     -33.512263,
+     -70.758639
+    ],
+    "poligono_xy": [
+     [
+      -135.07,
+      -188.78
+     ],
+     [
+      -143.83,
+      -188.71
+     ],
+     [
+      -143.69,
+      -167.33
+     ],
+     [
+      -134.86,
+      -167.39
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 2 pisos (por tamaño)"
+  },
+  {
+   "id": 83,
+   "objeto_blender": "083_Vivienda_2_pisos_6.5m",
+   "nombre": "Vivienda 2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6.5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.25,
+   "z_base_m": 3.19,
+   "z_techo_m": 9.69,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 231.9,
+    "centroide_xy": [
+     -154.91,
+     -177.51
+    ],
+    "centroide_latlon": [
+     -33.512258,
+     -70.758806
+    ],
+    "poligono_xy": [
+     [
+      -150.61,
+      -164.91
+     ],
+     [
+      -149.61,
+      -189.02
+     ],
+     [
+      -159.8,
+      -189.45
+     ],
+     [
+      -160.26,
+      -178.26
+     ],
+     [
+      -159.17,
+      -178.21
+     ],
+     [
+      -159.7,
+      -165.29
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 2 pisos (por tamaño)"
+  },
+  {
+   "id": 84,
+   "objeto_blender": "084_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.18,
+   "z_techo_m": 8.18,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 114.0,
+    "centroide_xy": [
+     -154.89,
+     -152.48
+    ],
+    "centroide_latlon": [
+     -33.512033,
+     -70.758806
+    ],
+    "poligono_xy": [
+     [
+      -159.44,
+      -146.31
+     ],
+     [
+      -149.99,
+      -146.59
+     ],
+     [
+      -150.34,
+      -158.64
+     ],
+     [
+      -159.79,
+      -158.36
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 85,
+   "objeto_blender": "085_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.15,
+   "z_techo_m": 8.15,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 75.6,
+    "centroide_xy": [
+     -154.74,
+     -141.67
+    ],
+    "centroide_latlon": [
+     -33.511936,
+     -70.758804
+    ],
+    "poligono_xy": [
+     [
+      -150.06,
+      -145.67
+     ],
+     [
+      -159.11,
+      -146.0
+     ],
+     [
+      -159.42,
+      -137.66
+     ],
+     [
+      -150.36,
+      -137.34
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 86,
+   "objeto_blender": "086_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.1,
+   "z_techo_m": 8.1,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 69.4,
+    "centroide_xy": [
+     -180.26,
+     -178.28
+    ],
+    "centroide_latlon": [
+     -33.512265,
+     -70.75908
+    ],
+    "poligono_xy": [
+     [
+      -184.72,
+      -174.42
+     ],
+     [
+      -176.01,
+      -174.18
+     ],
+     [
+      -175.79,
+      -182.14
+     ],
+     [
+      -184.51,
+      -182.39
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 87,
+   "objeto_blender": "087_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.1,
+   "z_techo_m": 8.1,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 86.9,
+    "centroide_xy": [
+     -179.72,
+     -164.45
+    ],
+    "centroide_latlon": [
+     -33.512141,
+     -70.759074
+    ],
+    "poligono_xy": [
+     [
+      -175.39,
+      -159.47
+     ],
+     [
+      -175.09,
+      -169.16
+     ],
+     [
+      -184.04,
+      -169.44
+     ],
+     [
+      -184.34,
+      -159.74
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 88,
+   "objeto_blender": "088_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.09,
+   "z_techo_m": 8.09,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 77.6,
+    "centroide_xy": [
+     -180.32,
+     -146.86
+    ],
+    "centroide_latlon": [
+     -33.511982,
+     -70.759081
+    ],
+    "poligono_xy": [
+     [
+      -176.22,
+      -151.53
+     ],
+     [
+      -184.85,
+      -151.14
+     ],
+     [
+      -184.46,
+      -142.2
+     ],
+     [
+      -175.76,
+      -142.58
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 89,
+   "objeto_blender": "089_Manzana_comercial_5_de_Abril_Manuel_Rodriguez_12m",
+   "nombre": "Manzana comercial 5 de Abril - Manuel Rodríguez",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 12,
+   "pisos_estimados": 3,
+   "altura_piso_m": 4.0,
+   "z_base_m": 3.02,
+   "z_techo_m": 15.02,
+   "confianza_altura": "baja",
+   "planta": {
+    "area_m2": 7226.2,
+    "centroide_xy": [
+     -207.83,
+     -61.78
+    ],
+    "centroide_latlon": [
+     -33.511217,
+     -70.759377
+    ],
+    "poligono_xy": [
+     [
+      -252.86,
+      -115.19
+     ],
+     [
+      -253.8,
+      -78.51
+     ],
+     [
+      -238.73,
+      -78.88
+     ],
+     [
+      -238.61,
+      -58.22
+     ],
+     [
+      -254.17,
+      -57.84
+     ],
+     [
+      -255.04,
+      -20.5
+     ],
+     [
+      -163.92,
+      -19.26
+     ],
+     [
+      -162.05,
+      -108.76
+     ],
+     [
+      -173.22,
+      -109.27
+     ],
+     [
+      -173.14,
+      -100.04
+     ],
+     [
+      -204.88,
+      -100.91
+     ],
+     [
+      -205.12,
+      -81.37
+     ],
+     [
+      -220.81,
+      -81.86
+     ],
+     [
+      -221.06,
+      -100.54
+     ],
+     [
+      -223.55,
+      -100.67
+     ],
+     [
+      -223.8,
+      -113.49
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Silueta fusionada: un edificio alto (~4 pisos) más galerías y naves bajas. Conviene dividirla antes de modelar interiores."
+  },
+  {
+   "id": 90,
+   "objeto_blender": "090_Locales_y_estacionamiento_calle_Monumento_7m",
+   "nombre": "Locales y estacionamiento calle Monumento",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 3.71,
+   "z_techo_m": 10.71,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 844.0,
+    "centroide_xy": [
+     -186.82,
+     48.57
+    ],
+    "centroide_latlon": [
+     -33.510224,
+     -70.759151
+    ],
+    "poligono_xy": [
+     [
+      -175.15,
+      30.59
+     ],
+     [
+      -197.97,
+      29.99
+     ],
+     [
+      -198.88,
+      66.42
+     ],
+     [
+      -175.25,
+      66.85
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio/estacionamiento"
+  },
+  {
+   "id": 91,
+   "objeto_blender": "091_Comercio_2_pisos_6m",
+   "nombre": "Comercio 2 pisos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.57,
+   "z_techo_m": 9.57,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 394.5,
+    "centroide_xy": [
+     -174.71,
+     133.3
+    ],
+    "centroide_latlon": [
+     -33.509462,
+     -70.75902
+    ],
+    "poligono_xy": [
+     [
+      -166.99,
+      146.1
+     ],
+     [
+      -167.04,
+      120.45
+     ],
+     [
+      -182.35,
+      120.47
+     ],
+     [
+      -182.45,
+      146.11
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos"
+  },
+  {
+   "id": 92,
+   "objeto_blender": "092_Comercio_2_pisos_6m",
+   "nombre": "Comercio 2 pisos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.74,
+   "z_techo_m": 9.74,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 413.5,
+    "centroide_xy": [
+     -172.99,
+     103.59
+    ],
+    "centroide_latlon": [
+     -33.509729,
+     -70.759001
+    ],
+    "poligono_xy": [
+     [
+      -178.78,
+      86.36
+     ],
+     [
+      -179.37,
+      120.48
+     ],
+     [
+      -167.04,
+      120.45
+     ],
+     [
+      -166.7,
+      86.83
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos"
+  },
+  {
+   "id": 93,
+   "objeto_blender": "093_Locales_comerciales_calle_Monumento_7m",
+   "nombre": "Locales comerciales calle Monumento",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 7,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.5,
+   "z_base_m": 3.75,
+   "z_techo_m": 10.75,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 1019.3,
+    "centroide_xy": [
+     -136.13,
+     132.94
+    ],
+    "centroide_latlon": [
+     -33.509465,
+     -70.758604
+    ],
+    "poligono_xy": [
+     [
+      -144.25,
+      162.63
+     ],
+     [
+      -141.52,
+      162.66
+     ],
+     [
+      -141.58,
+      167.06
+     ],
+     [
+      -129.08,
+      167.24
+     ],
+     [
+      -128.1,
+      99.61
+     ],
+     [
+      -143.36,
+      99.4
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Franja comercial calle Monumento"
+  },
+  {
+   "id": 94,
+   "objeto_blender": "094_Comercio_1_piso_4m",
+   "nombre": "Comercio 1 piso",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.02,
+   "z_techo_m": 8.02,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 114.5,
+    "centroide_xy": [
+     -140.04,
+     84.4
+    ],
+    "centroide_latlon": [
+     -33.509902,
+     -70.758646
+    ],
+    "poligono_xy": [
+     [
+      -132.27,
+      88.15
+     ],
+     [
+      -132.19,
+      80.82
+     ],
+     [
+      -147.8,
+      80.64
+     ],
+     [
+      -147.88,
+      87.99
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 1 piso"
+  },
+  {
+   "id": 95,
+   "objeto_blender": "095_Comercio_1_piso_4m",
+   "nombre": "Comercio 1 piso",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.05,
+   "z_techo_m": 8.05,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 297.5,
+    "centroide_xy": [
+     -138.17,
+     56.57
+    ],
+    "centroide_latlon": [
+     -33.510152,
+     -70.758626
+    ],
+    "poligono_xy": [
+     [
+      -144.57,
+      68.33
+     ],
+     [
+      -132.05,
+      68.5
+     ],
+     [
+      -131.73,
+      44.83
+     ],
+     [
+      -144.35,
+      44.66
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 1 piso"
+  },
+  {
+   "id": 96,
+   "objeto_blender": "096_Heladeria_Rincon_Aleman_4m",
+   "nombre": "Heladería Rincón Alemán",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.03,
+   "z_techo_m": 8.03,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 149.3,
+    "centroide_xy": [
+     -138.0,
+     38.85
+    ],
+    "centroide_latlon": [
+     -33.510312,
+     -70.758624
+    ],
+    "poligono_xy": [
+     [
+      -144.34,
+      32.93
+     ],
+     [
+      -144.35,
+      44.66
+     ],
+     [
+      -131.73,
+      44.83
+     ],
+     [
+      -131.61,
+      33.0
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 1 piso"
+  },
+  {
+   "id": 97,
+   "objeto_blender": "097_Comercio_1_piso_4m",
+   "nombre": "Comercio 1 piso",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 3.82,
+   "z_techo_m": 7.82,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 60.7,
+    "centroide_xy": [
+     -170.83,
+     63.35
+    ],
+    "centroide_latlon": [
+     -33.510091,
+     -70.758978
+    ],
+    "poligono_xy": [
+     [
+      -175.24,
+      59.93
+     ],
+     [
+      -175.25,
+      66.85
+     ],
+     [
+      -166.44,
+      66.72
+     ],
+     [
+      -166.35,
+      59.9
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 1 piso"
+  },
+  {
+   "id": 98,
+   "objeto_blender": "098_Comercio_2_pisos_6m",
+   "nombre": "Comercio 2 pisos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.81,
+   "z_techo_m": 9.81,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 242.5,
+    "centroide_xy": [
+     -172.67,
+     76.69
+    ],
+    "centroide_latlon": [
+     -33.509971,
+     -70.758998
+    ],
+    "poligono_xy": [
+     [
+      -178.96,
+      67.06
+     ],
+     [
+      -178.78,
+      86.36
+     ],
+     [
+      -166.7,
+      86.83
+     ],
+     [
+      -166.44,
+      66.72
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos"
+  },
+  {
+   "id": 99,
+   "objeto_blender": "099_Comercio_2_pisos_6m",
+   "nombre": "Comercio 2 pisos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.71,
+   "z_techo_m": 9.71,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 260.2,
+    "centroide_xy": [
+     -170.75,
+     45.25
+    ],
+    "centroide_latlon": [
+     -33.510254,
+     -70.758977
+    ],
+    "poligono_xy": [
+     [
+      -175.23,
+      59.88
+     ],
+     [
+      -166.35,
+      59.9
+     ],
+     [
+      -166.27,
+      30.62
+     ],
+     [
+      -175.15,
+      30.59
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos"
+  },
+  {
+   "id": 100,
+   "objeto_blender": "100_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.09,
+   "z_techo_m": 8.09,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 48.0,
+    "centroide_xy": [
+     -155.09,
+     -131.05
+    ],
+    "centroide_latlon": [
+     -33.51184,
+     -70.758808
+    ],
+    "poligono_xy": [
+     [
+      -159.09,
+      -134.05
+     ],
+     [
+      -159.17,
+      -128.13
+     ],
+     [
+      -151.09,
+      -128.02
+     ],
+     [
+      -151.02,
+      -134.0
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 101,
+   "objeto_blender": "101_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 3.55,
+   "z_techo_m": 7.55,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 78.5,
+    "centroide_xy": [
+     -139.96,
+     -75.06
+    ],
+    "centroide_latlon": [
+     -33.511336,
+     -70.758645
+    ],
+    "poligono_xy": [
+     [
+      -135.06,
+      -70.7
+     ],
+     [
+      -133.98,
+      -77.73
+     ],
+     [
+      -144.86,
+      -79.44
+     ],
+     [
+      -145.95,
+      -72.39
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 102,
+   "objeto_blender": "102_Vivienda_1_2_pisos_5m",
+   "nombre": "Vivienda 1-2 pisos",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 2,
+   "altura_piso_m": 2.5,
+   "z_base_m": 3.25,
+   "z_techo_m": 8.25,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 59.4,
+    "centroide_xy": [
+     -138.0,
+     -126.57
+    ],
+    "centroide_latlon": [
+     -33.5118,
+     -70.758624
+    ],
+    "poligono_xy": [
+     [
+      -143.94,
+      -124.27
+     ],
+     [
+      -132.21,
+      -123.82
+     ],
+     [
+      -132.02,
+      -128.85
+     ],
+     [
+      -143.83,
+      -129.32
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 103,
+   "objeto_blender": "103_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.46,
+   "z_techo_m": 9.46,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 272.9,
+    "centroide_xy": [
+     -121.24,
+     -133.03
+    ],
+    "centroide_latlon": [
+     -33.511858,
+     -70.758443
+    ],
+    "poligono_xy": [
+     [
+      -123.01,
+      -122.82
+     ],
+     [
+      -113.87,
+      -122.71
+     ],
+     [
+      -113.65,
+      -141.63
+     ],
+     [
+      -129.58,
+      -141.82
+     ],
+     [
+      -129.75,
+      -127.13
+     ],
+     [
+      -123.03,
+      -127.05
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 104,
+   "objeto_blender": "104_Parroquia_Nuestra_Senora_del_Carmen_9m",
+   "nombre": "Parroquia Nuestra Señora del Carmen",
+   "categoria": "religioso",
+   "subtipo": "templo",
+   "direccion": null,
+   "altura_m": 9,
+   "pisos_estimados": null,
+   "altura_piso_m": null,
+   "z_base_m": 3.28,
+   "z_techo_m": 12.28,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 736.6,
+    "centroide_xy": [
+     -126.76,
+     -95.27
+    ],
+    "centroide_latlon": [
+     -33.511518,
+     -70.758503
+    ],
+    "poligono_xy": [
+     [
+      -144.51,
+      -92.12
+     ],
+     [
+      -144.34,
+      -85.8
+     ],
+     [
+      -139.05,
+      -91.07
+     ],
+     [
+      -129.1,
+      -81.08
+     ],
+     [
+      -112.56,
+      -81.13
+     ],
+     [
+      -112.6,
+      -98.95
+     ],
+     [
+      -108.95,
+      -104.95
+     ],
+     [
+      -111.9,
+      -108.18
+     ],
+     [
+      -117.23,
+      -106.37
+     ],
+     [
+      -144.41,
+      -106.94
+     ],
+     [
+      -144.63,
+      -96.8
+     ],
+     [
+      -140.34,
+      -96.71
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "nave única hacia el altar, sacristía y dependencias anexas",
+    "por_confirmar": []
+   },
+   "notas": "Parroquia Nuestra Señora del Carmen"
+  },
+  {
+   "id": 105,
+   "objeto_blender": "105_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.01,
+   "z_techo_m": 8.01,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 48.9,
+    "centroide_xy": [
+     -132.69,
+     -50.54
+    ],
+    "centroide_latlon": [
+     -33.511116,
+     -70.758567
+    ],
+    "poligono_xy": [
+     [
+      -136.35,
+      -47.23
+     ],
+     [
+      -129.22,
+      -47.01
+     ],
+     [
+      -129.0,
+      -53.83
+     ],
+     [
+      -136.18,
+      -54.07
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 106,
+   "objeto_blender": "106_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.69,
+   "z_techo_m": 9.69,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 162.5,
+    "centroide_xy": [
+     -137.77,
+     -60.93
+    ],
+    "centroide_latlon": [
+     -33.511209,
+     -70.758621
+    ],
+    "poligono_xy": [
+     [
+      -129.95,
+      -66.04
+     ],
+     [
+      -145.39,
+      -66.32
+     ],
+     [
+      -145.59,
+      -55.81
+     ],
+     [
+      -130.13,
+      -55.52
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 107,
+   "objeto_blender": "107_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 3.9,
+   "z_techo_m": 7.9,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 28.1,
+    "centroide_xy": [
+     -139.3,
+     -46.66
+    ],
+    "centroide_latlon": [
+     -33.511081,
+     -70.758638
+    ],
+    "poligono_xy": [
+     [
+      -142.66,
+      -44.57
+     ],
+     [
+      -135.96,
+      -44.55
+     ],
+     [
+      -135.95,
+      -48.75
+     ],
+     [
+      -142.64,
+      -48.77
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 108,
+   "objeto_blender": "108_Locales_comerciales_Av_5_de_Abril_8m",
+   "nombre": "Locales comerciales Av. 5 de Abril",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 3.89,
+   "z_techo_m": 11.89,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 774.0,
+    "centroide_xy": [
+     -124.52,
+     -28.29
+    ],
+    "centroide_latlon": [
+     -33.510916,
+     -70.758478
+    ],
+    "poligono_xy": [
+     [
+      -144.28,
+      -18.92
+     ],
+     [
+      -104.75,
+      -18.04
+     ],
+     [
+      -104.7,
+      -37.44
+     ],
+     [
+      -144.06,
+      -38.77
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos (5 de Abril)"
+  },
+  {
+   "id": 109,
+   "objeto_blender": "109_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.4,
+   "z_techo_m": 10.4,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 87.3,
+    "centroide_xy": [
+     -107.7,
+     -47.16
+    ],
+    "centroide_latlon": [
+     -33.511085,
+     -70.758297
+    ],
+    "poligono_xy": [
+     [
+      -104.08,
+      -53.31
+     ],
+     [
+      -111.12,
+      -53.42
+     ],
+     [
+      -111.31,
+      -41.02
+     ],
+     [
+      -104.28,
+      -40.91
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 110,
+   "objeto_blender": "110_Comercio_6m",
+   "nombre": "Comercio",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.21,
+   "z_techo_m": 10.21,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 92.2,
+    "centroide_xy": [
+     -115.84,
+     -60.68
+    ],
+    "centroide_latlon": [
+     -33.511207,
+     -70.758385
+    ],
+    "poligono_xy": [
+     [
+      -120.47,
+      -65.09
+     ],
+     [
+      -120.41,
+      -60.83
+     ],
+     [
+      -121.83,
+      -60.81
+     ],
+     [
+      -121.76,
+      -56.39
+     ],
+     [
+      -110.46,
+      -56.56
+     ],
+     [
+      -110.59,
+      -65.27
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio"
+  },
+  {
+   "id": 111,
+   "objeto_blender": "111_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.18,
+   "z_techo_m": 7.18,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 34.3,
+    "centroide_xy": [
+     -114.21,
+     -68.45
+    ],
+    "centroide_latlon": [
+     -33.511277,
+     -70.758367
+    ],
+    "poligono_xy": [
+     [
+      -118.5,
+      -66.5
+     ],
+     [
+      -109.98,
+      -66.37
+     ],
+     [
+      -109.92,
+      -70.39
+     ],
+     [
+      -118.43,
+      -70.53
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 112,
+   "objeto_blender": "112_Construccion_menor_3m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 3,
+   "pisos_estimados": 1,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.74,
+   "z_techo_m": 6.74,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 11.1,
+    "centroide_xy": [
+     -109.95,
+     -124.94
+    ],
+    "centroide_latlon": [
+     -33.511785,
+     -70.758321
+    ],
+    "poligono_xy": [
+     [
+      -111.7,
+      -126.49
+     ],
+     [
+      -111.41,
+      -123.1
+     ],
+     [
+      -108.2,
+      -123.36
+     ],
+     [
+      -108.48,
+      -126.79
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor (por tamaño)"
+  },
+  {
+   "id": 113,
+   "objeto_blender": "113_Vivienda_comercio_6m",
+   "nombre": "Vivienda/comercio",
+   "categoria": "residencial",
+   "subtipo": "vivienda",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.8,
+   "z_techo_m": 9.8,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 205.1,
+    "centroide_xy": [
+     -101.42,
+     -129.97
+    ],
+    "centroide_latlon": [
+     -33.51183,
+     -70.758229
+    ],
+    "poligono_xy": [
+     [
+      -107.78,
+      -123.54
+     ],
+     [
+      -101.71,
+      -123.54
+     ],
+     [
+      -101.71,
+      -119.5
+     ],
+     [
+      -95.78,
+      -119.5
+     ],
+     [
+      -95.76,
+      -138.62
+     ],
+     [
+      -107.78,
+      -138.62
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "living-comedor y cocina en planta baja, dormitorios arriba",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 114,
+   "objeto_blender": "114_Galeria_La_Colonia_5m",
+   "nombre": "Galería La Colonia",
+   "categoria": "comercial",
+   "subtipo": "centro comercial",
+   "direccion": null,
+   "altura_m": 5,
+   "pisos_estimados": 1,
+   "altura_piso_m": 5.0,
+   "z_base_m": 3.96,
+   "z_techo_m": 8.96,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 68.0,
+    "centroide_xy": [
+     -90.23,
+     -126.88
+    ],
+    "centroide_latlon": [
+     -33.511803,
+     -70.758108
+    ],
+    "poligono_xy": [
+     [
+      -95.7,
+      -123.88
+     ],
+     [
+      -84.78,
+      -123.68
+     ],
+     [
+      -84.67,
+      -129.87
+     ],
+     [
+      -95.76,
+      -130.05
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "pasillos centrales con locales a ambos lados, núcleos de escaleras mecánicas/ascensores, baños públicos, bodegas y carga en un costado",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda 1-2 pisos (por tamaño)"
+  },
+  {
+   "id": 115,
+   "objeto_blender": "115_Restaurante_Galeria_La_Colonia_6m",
+   "nombre": "Restaurante (Galería La Colonia)",
+   "categoria": "comercial",
+   "subtipo": "centro comercial",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 4.08,
+   "z_techo_m": 10.08,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 138.7,
+    "centroide_xy": [
+     -78.57,
+     -124.13
+    ],
+    "centroide_latlon": [
+     -33.511778,
+     -70.757983
+    ],
+    "poligono_xy": [
+     [
+      -84.8,
+      -118.59
+     ],
+     [
+      -72.45,
+      -118.46
+     ],
+     [
+      -72.33,
+      -129.63
+     ],
+     [
+      -84.67,
+      -129.87
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "pasillos centrales con locales a ambos lados, núcleos de escaleras mecánicas/ascensores, baños públicos, bodegas y carga en un costado",
+    "por_confirmar": []
+   },
+   "notas": "Vivienda/comercio"
+  },
+  {
+   "id": 116,
+   "objeto_blender": "116_Espacio_Urbano_Plaza_Maipu_16m",
+   "nombre": "Espacio Urbano Plaza Maipú",
+   "categoria": "comercial",
+   "subtipo": "centro comercial",
+   "direccion": "Av. Los Pajaritos 1790",
+   "altura_m": 16,
+   "pisos_estimados": 4,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.28,
+   "z_techo_m": 20.28,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 3842.6,
+    "centroide_xy": [
+     -70.82,
+     -48.17
+    ],
+    "centroide_latlon": [
+     -33.511095,
+     -70.757899
+    ],
+    "poligono_xy": [
+     [
+      -104.75,
+      -18.04
+     ],
+     [
+      -57.85,
+      -16.62
+     ],
+     [
+      -55.46,
+      -19.08
+     ],
+     [
+      -53.6,
+      -19.07
+     ],
+     [
+      -50.53,
+      -16.25
+     ],
+     [
+      -44.93,
+      -16.16
+     ],
+     [
+      -40.71,
+      -19.75
+     ],
+     [
+      -40.63,
+      -25.74
+     ],
+     [
+      -42.71,
+      -27.87
+     ],
+     [
+      -39.96,
+      -31.16
+     ],
+     [
+      -39.56,
+      -79.48
+     ],
+     [
+      -99.71,
+      -80.18
+     ],
+     [
+      -100.33,
+      -37.59
+     ],
+     [
+      -104.7,
+      -37.44
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [
+     {
+      "nombre": "Lider Express",
+      "tipo": "supermercado",
+      "piso": 1
+     },
+     {
+      "nombre": "IntegraMédica Maipú",
+      "tipo": "centro médico",
+      "piso": null
+     },
+     {
+      "nombre": "Burger King Maipú 5 de Abril",
+      "tipo": "comida rápida",
+      "piso": null
+     },
+     {
+      "nombre": "Patio de comidas",
+      "tipo": "patio de comidas",
+      "piso": null
+     }
+    ],
+    "tipologia_sugerida": "pasillos centrales con locales a ambos lados, núcleos de escaleras mecánicas/ascensores, baños públicos, bodegas y carga en un costado",
+    "por_confirmar": [
+     "piso exacto del patio de comidas (probablemente el nivel superior)",
+     "si son 3 o 4 niveles",
+     "ubicación de estacionamientos (las reseñas mencionan fila para entrar)"
+    ]
+   },
+   "notas": "La silueta abarca todo el mall. Según el usuario tiene 3-4 pisos."
+  },
+  {
+   "id": 117,
+   "objeto_blender": "117_Mall_Pumay_10m",
+   "nombre": "Mall Pumay",
+   "categoria": "comercial",
+   "subtipo": "centro comercial",
+   "direccion": "Av. 5 de Abril 33",
+   "altura_m": 10,
+   "pisos_estimados": 2,
+   "altura_piso_m": 5.0,
+   "z_base_m": 4.18,
+   "z_techo_m": 14.18,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 6049.7,
+    "centroide_xy": [
+     -85.61,
+     67.17
+    ],
+    "centroide_latlon": [
+     -33.510057,
+     -70.758059
+    ],
+    "poligono_xy": [
+     [
+      -132.39,
+      98.82
+     ],
+     [
+      -38.03,
+      99.76
+     ],
+     [
+      -38.14,
+      86.31
+     ],
+     [
+      -36.65,
+      42.36
+     ],
+     [
+      -51.27,
+      42.48
+     ],
+     [
+      -50.96,
+      35.08
+     ],
+     [
+      -131.61,
+      33.0
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [
+     {
+      "nombre": "Hites",
+      "tipo": "tienda por departamento",
+      "piso": 1
+     },
+     {
+      "nombre": "McDonald's",
+      "tipo": "comida rápida",
+      "piso": 1
+     },
+     {
+      "nombre": "Caja Los Andes",
+      "tipo": "servicios",
+      "piso": 1
+     },
+     {
+      "nombre": "Uno Dental",
+      "tipo": "dentista",
+      "piso": 2
+     },
+     {
+      "nombre": "Aurus Joyería",
+      "tipo": "joyería",
+      "piso": null
+     }
+    ],
+    "tipologia_sugerida": "pasillos centrales con locales a ambos lados, núcleos de escaleras mecánicas/ascensores, baños públicos, bodegas y carga en un costado",
+    "por_confirmar": [
+     "distribución exacta de locales por piso"
+    ]
+   },
+   "notas": "Google Maps lo describe como centro comercial vecinal de dos pisos. La silueta de Overture incluye también el podio bajo el Centro Dávila."
+  },
+  {
+   "id": 118,
+   "objeto_blender": "118_Centro_Davila_Maipu_22m",
+   "nombre": "Centro Dávila Maipú",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": "Av. Los Pajaritos 1948",
+   "altura_m": 22,
+   "pisos_estimados": 6,
+   "altura_piso_m": 3.67,
+   "z_base_m": 4.12,
+   "z_techo_m": 26.12,
+   "confianza_altura": "baja",
+   "planta": {
+    "area_m2": 2568.9,
+    "centroide_xy": [
+     -77.18,
+     122.01
+    ],
+    "centroide_latlon": [
+     -33.509564,
+     -70.757968
+    ],
+    "poligono_xy": [
+     [
+      -111.52,
+      102.51
+     ],
+     [
+      -112.41,
+      139.66
+     ],
+     [
+      -37.43,
+      141.43
+     ],
+     [
+      -36.91,
+      134.84
+     ],
+     [
+      -45.78,
+      134.93
+     ],
+     [
+      -45.81,
+      122.35
+     ],
+     [
+      -45.03,
+      112.54
+     ],
+     [
+      -38.11,
+      112.59
+     ],
+     [
+      -38.0,
+      104.67
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [
+     {
+      "nombre": "Centro Dávila Maipú",
+      "tipo": "centro médico",
+      "piso": null
+     }
+    ],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": [
+     "número real de pisos",
+     "altura (estimada 22 m)"
+    ]
+   },
+   "notas": "Ubicado en el Centro Comercial City Point Maipú. Antes era Vidaintegra Maipú."
+  },
+  {
+   "id": 119,
+   "objeto_blender": "119_Centro_Davila_Maipu_volumen_interior_22m",
+   "nombre": "Centro Dávila Maipú (volumen interior)",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": null,
+   "altura_m": 22,
+   "pisos_estimados": 6,
+   "altura_piso_m": 3.67,
+   "z_base_m": 4.25,
+   "z_techo_m": 26.25,
+   "confianza_altura": "baja",
+   "planta": {
+    "area_m2": 1517.0,
+    "centroide_xy": [
+     -76.99,
+     122.4
+    ],
+    "centroide_latlon": [
+     -33.50956,
+     -70.757966
+    ],
+    "poligono_xy": [
+     [
+      -102.92,
+      136.55
+     ],
+     [
+      -51.87,
+      137.94
+     ],
+     [
+      -51.06,
+      108.24
+     ],
+     [
+      -102.11,
+      106.86
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": []
+   },
+   "notas": "Volumen duplicado/interior del Centro Dávila (misma silueta que el 118). Puede borrarse en Blender si molesta."
+  },
+  {
+   "id": 120,
+   "objeto_blender": "120_Anexo_Centro_MEDS_8m",
+   "nombre": "Anexo Centro MEDS",
+   "categoria": "salud",
+   "subtipo": "centro médico",
+   "direccion": null,
+   "altura_m": 8,
+   "pisos_estimados": 2,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.12,
+   "z_techo_m": 12.12,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 210.3,
+    "centroide_xy": [
+     -92.86,
+     158.64
+    ],
+    "centroide_latlon": [
+     -33.509234,
+     -70.758137
+    ],
+    "poligono_xy": [
+     [
+      -87.27,
+      149.19
+     ],
+     [
+      -98.31,
+      149.09
+     ],
+     [
+      -98.48,
+      168.07
+     ],
+     [
+      -87.36,
+      168.17
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "recepción y sala de espera en planta baja, boxes de consulta en pisos superiores, toma de muestras, ascensores y escaleras",
+    "por_confirmar": []
+   },
+   "notas": "Comercio junto a MEDS"
+  },
+  {
+   "id": 121,
+   "objeto_blender": "121_Construccion_menor_4m",
+   "nombre": "Construcción menor",
+   "categoria": "menor",
+   "subtipo": "bodega / anexo / construcción ligera",
+   "direccion": null,
+   "altura_m": 4,
+   "pisos_estimados": 1,
+   "altura_piso_m": 4.0,
+   "z_base_m": 4.12,
+   "z_techo_m": 8.12,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 16.2,
+    "centroide_xy": [
+     -104.82,
+     151.59
+    ],
+    "centroide_latlon": [
+     -33.509298,
+     -70.758266
+    ],
+    "poligono_xy": [
+     [
+      -106.01,
+      155.33
+     ],
+     [
+      -103.88,
+      155.4
+     ],
+     [
+      -103.62,
+      147.87
+     ],
+     [
+      -105.77,
+      147.79
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "espacio único",
+    "por_confirmar": []
+   },
+   "notas": "Construcción menor"
+  },
+  {
+   "id": 122,
+   "objeto_blender": "122_Comercio_2_pisos_6m",
+   "nombre": "Comercio 2 pisos",
+   "categoria": "comercial",
+   "subtipo": "locales comerciales",
+   "direccion": null,
+   "altura_m": 6,
+   "pisos_estimados": 2,
+   "altura_piso_m": 3.0,
+   "z_base_m": 3.36,
+   "z_techo_m": 9.36,
+   "confianza_altura": "media",
+   "planta": {
+    "area_m2": 355.8,
+    "centroide_xy": [
+     -171.63,
+     160.5
+    ],
+    "centroide_latlon": [
+     -33.509217,
+     -70.758987
+    ],
+    "poligono_xy": [
+     [
+      -165.41,
+      146.11
+     ],
+     [
+      -177.75,
+      146.07
+     ],
+     [
+      -177.85,
+      174.89
+     ],
+     [
+      -165.51,
+      174.93
+     ]
+    ]
+   },
+   "interior": {
+    "contiene": [],
+    "tipologia_sugerida": "locales con frente a la calle, trastienda/bodega y baño al fondo",
+    "por_confirmar": []
+   },
+   "notas": "Comercio 2 pisos"
+  }
+ ]
+}

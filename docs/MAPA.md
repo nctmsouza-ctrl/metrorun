@@ -182,9 +182,17 @@ _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la d
 _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 `CROSS:4` `buildTemplo:5` `buildRail:203` `railCar:244` `buildCentro:435` `buildRim:540`
 
-## js/mundo/maipu-ensamblado.js — 10 KB, 131 líneas
+## js/mundo/maipu-real-datos.js — 36 KB, 411 líneas
+_[id, categoría, alto en m, [x,z, x,z, ...]]_
+`MAIPU_REAL:5`
+
+## js/mundo/maipu-real.js — 5 KB, 82 líneas
+_franjas de 1 m a lo largo de z: los tramos de x que caen dentro del polígono (choques en cajas alineadas a los_
+`MAIPU_REAL_ON:6` `MR_ESTILO:7` `mrFranjas:12` `maipuReal:30`
+
+## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
-`ZCAMPS:34` `RAIN:124`
+`ZCAMPS:35` `RAIN:126`
 
 ## js/mundo/duelo-arena.js — 7 KB, 104 líneas
 _desde aquí, coordenadas respecto del centro_
