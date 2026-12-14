@@ -38,6 +38,8 @@ function bEdificio(E){E.Y=E.Y||0.2;const col=E.col,botin=[];
     fuera(){bMedidas(E);bFuera(E,aRand(E.id*37+5));if(E.fuera)E.fuera(E,aRand(E.id*41+3));},
     lejos(){bMedidas(E);let sd=E.id*50+9000;for(const F of E.frentes)if(bEntra(F))orFalso(F.s,F.s==="w"||F.s==="n"?B_G+0.01:(F.s==="s"?E.L:E.W)-B_G-0.01,F.t0+0.16,F.t1-0.16,E.Y,E.Y+B_ALTO-0.5,4,sd++);},
     dentro:function*(){bMedidas(E);const R=aRand(E.id*43+11);for(const F of E.frentes)if(bEntra(F)){const m=bMarco(E,F);orEn(m[0],m[1],m[2],E.Y,()=>bLocal(F.t1-F.t0,F.d,E.Y,F,R));yield;bMedidas(E);}if(E.dentro)yield* E.dentro(E,R);}});}
+// paño con un lado que puede medir cero (la punta de un hastial): parte por un vértice que no esté repetido
+function muTri(k,a,b,c,d,col){if(Math.abs(a[1]-d[1])<1e-4)lq(k,b,c,d,d,col);else lq(k,a,b,c,d,col);}
 function bFuera(E,R){const {W,L,Y,ye}=E,k=C3(E.col),g=B_G,zo=C3(E.zocalo||0x77726a);
   orBC("conc",0,0,W,L,0,Y,BC.gris);
   for(const s of ["w","e","n","s"]){const c=s==="e"?W:s==="s"?L:0,hz=s==="n"||s==="s",t0=hz?g:0,t1=hz?W-g:L,FS=E.frentes.filter(f=>f.s===s),V=FS.map(f=>[f.t0+0.15,f.t1-0.15,Y,Y+B_ALTO]);
@@ -48,7 +50,7 @@ function bFuera(E,R){const {W,L,Y,ye}=E,k=C3(E.col),g=B_G,zo=C3(E.zocalo||0x7772
     for(const F of FS)bFrente(s,c,F.t0+0.15,F.t1-0.15,Y,F,R);}
   if(E.techo==="plano"){orBC("memb",g,g,W-g,L-g,ye-0.75,ye-0.6,C3(0x77726a));for(const r of [[-0.04,-0.04,W+0.04,g],[-0.04,L-g,W+0.04,L+0.04],[-0.04,g,g,L-g],[W-g,g,W+0.04,L-g]])orB("conc",...r,ye,ye+0.07,BC.gris);}
   else{const a=E.techo==="a",T={L:a?L:W,ye,yc:E.yc,vuelo:E.vuelo||0.35},n=a?W:L,go=()=>{orTecho(T,-(E.vuelo||0.35),n+(E.vuelo||0.35),E.huecos||[],C3(E.colT),cmul(C3(E.colT),0.86),C3(0x6a6258));
-      for(const c of [0,n])for(let i=0;i<10;i++){const p=T.L*i/10,q=T.L*(i+1)/10;for(const d of [0,c?-0.2:0.2])lq(E.mat||"stuc",[c+d,ye,p],[c+d,ye,q],[c+d,orAguaY(T,q),q],[c+d,orAguaY(T,p),p],k);if(i%5===0)orCol(c?c-0.2:0,T.L*i/10,c?c:0.2,T.L*(i+5)/10,ye,(ye+E.yc)/2);}};
+      for(const c of [0,n])for(let i=0;i<10;i++){const p=T.L*i/10,q=T.L*(i+1)/10;for(const d of [0,c?-0.2:0.2])muTri(E.mat||"stuc",[c+d,ye,p],[c+d,ye,q],[c+d,orAguaY(T,q),q],[c+d,orAguaY(T,p),p],k);if(i%5===0)orCol(c?c-0.2:0,T.L*i/10,c?c:0.2,T.L*(i+5)/10,ye,(ye+E.yc)/2);}};
     if(a)go();else orEn(W,0,Math.PI/2,0,go);}}
 // interior común de un local: piso, muros de los lados y del fondo, cielo con planchas caídas, tubos; después, el rubro
 function bLocal(w,d,y,F,R){const B=B_RUBROS[F.rubro],h=y+B_ALTO+0.1,K=C3(F.muro||B.muro);orPlano(B.piso[0],0,0,w,d,y+0.004,true,C3(B.piso[1]));
