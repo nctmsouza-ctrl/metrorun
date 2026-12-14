@@ -1,21 +1,7 @@
 // Metrorunners · tools/templo-chequeo.js — arma el Templo Votivo sin navegador y revisa: medidas inválidas, triángulos por zona, piezas que se
 // atraviesan (debe dar 0) y que se pueda caminar a cada lugar y a cada caja de botín. Uso: node tools/templo-chequeo.js [--v]
 "use strict";
-const fs = require("fs"), vm = require("vm"), path = require("path"), W = path.join(__dirname, "..", "js", "mundo") + "/", V = process.argv.includes("--v"), t0 = Date.now();
-const rd = f => fs.readFileSync(W + f, "utf8");
-const fn = (src, n) => { const i = src.indexOf("function " + n + "("); if (i < 0) throw Error("falta " + n); let d = 0, j = src.indexOf("{", src.indexOf(")", i)); for (;; j++) { if (src[j] === "{") d++; else if (src[j] === "}" && --d === 0) break; } return src.slice(i, j + 1); };
-const g = vm.createContext({ console, performance, setTimeout }); g.self = g.window = g;
-vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "vendor", "three.min.js"), "utf8"), g);
-vm.runInContext(`"use strict";var SIN_DIBUJO=false,boxes=[],INTR=[],ARB=[],CONFIG={botin:{cajas:[]}},MATB={},scene={add(){}},camera={position:{x:0,y:0,z:0}};
-const hx=c=>"0x"+c.toString(16).padStart(6,"0"),pzCol=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
-function addBox(x,y,z,w,h,d,tag){const b={x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2,tag:tag||""};if(!(w>0&&h>0&&d>0)||!Number.isFinite(x+y+z+w+h+d))MAL.push(new Error("caja "+[x,y,z,w,h,d].join()).stack);boxes.push(b);return b;}
-var MAL=[];function lightAt(){}var HOJAS=0;function leafCard3D(){HOJAS++;}function pzArbol(x,z,h,t,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.6,h*0.4,0.6,"b");}function pzPalma(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.9,h,0.9,"b");}function pzConifera(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.7,h*0.5,0.7,"b");}function losaEn(){return 0.15;}`, g);
-vm.runInContext(fn(rd("arquitectura.js"), "aRand") + "\n" + fn(rd("maipu-real.js"), "mrFranjas") + "\n" + fn(rd("maipu-plaza-metro.js"), "pzFilas"), g);
-const orden = [...fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").matchAll(/js\/mundo\/(maipu-templo[^"]*\.js)/g)].map(m => m[1]);
-for (const f of orden) vm.runInContext(rd(f), g, { filename: f });
-// sin lienzo: los materiales no hacen falta; las mallas quedan en TVB para contarlas
-vm.runInContext("tvMateriales=()=>{};tvMallas=()=>{};TVREG=[];maipuTemplo();", g);
-const R = vm.runInContext("({TVB,TVREG,boxes,MAL,ARB,cajas:CONFIG.botin.cajas,lug:typeof TV_LUGARES==='undefined'?[]:TV_LUGARES})", g);
+const fs = require("fs"), V = process.argv.includes("--v"), t0 = Date.now(), R = require("./templo-armar")();
 let fallas = 0; const tri = {}; let nan = 0;
 for (const z in R.TVB) { tri[z] = 0; for (const m in R.TVB[z]) { const B = R.TVB[z][m]; tri[z] += B.i.length / 3; for (const v of B.p) if (!Number.isFinite(v)) nan++; for (const v of B.n) if (!Number.isFinite(v)) nan++; } }
 console.log("triángulos", JSON.stringify(tri), "total", Object.entries(tri).reduce((a, [k, v]) => a + v, 0), "choques", R.boxes.length, "ms", Date.now() - t0);
@@ -39,7 +25,7 @@ for (const L of celda.values()) for (let i = 0; i < L.length; i++) for (let j = 
   const p = punto(A, B); if (p) { const o = pares.get(n) || { n: 0, ej: [] }; o.n++; if (o.ej.length < 3) o.ej.push([p[0].toFixed(1), p[1].toFixed(1), Math.max(A.y0, B.y0).toFixed(1)].join("/")); pares.set(n, o); } }
 const at = [...pares.values()].reduce((a, b) => a + b.n, 0); console.log("piezas", R.TVREG.length, "ATRAVESADAS", at); for (const [k, o] of pares) console.log("  ", k, o.n, o.ej.join("  ")); if (at) fallas++;
 // ---- caminata: celdas de 0,2 m, cuerpo de radio 0,26 y alto 1,56, peldaño 0,45, caída de hasta 3 m ----
-const C = 0.2, X0 = -925, Z0 = -105, NX = 1900, NZ = 1190, r = 0.26, H = 1.56, ST = 0.45, G = new Map();
+const C = 0.2, X0 = -925, Z0 = -118, NX = 1920, NZ = 1860, r = 0.26, H = 1.56, ST = 0.45, G = new Map();
 for (const c of R.boxes) { if (c.tag === "f" && c.y1 < 0.2) continue; for (let i = Math.max(0, Math.ceil((c.x0 - r - X0) / C)); i <= Math.min(NX - 1, Math.floor((c.x1 + r - X0) / C)); i++) for (let j = Math.max(0, Math.ceil((c.z0 - r - Z0) / C)); j <= Math.min(NZ - 1, Math.floor((c.z1 + r - Z0) / C)); j++) { const k = i * 2000 + j; let l = G.get(k); if (!l) G.set(k, l = []); l.push(c.y0, c.y1); } }
 const piso = (i, j, y) => { const l = G.get(i * 2000 + j) || []; let h = 0.15; for (let q = 0; q < l.length; q += 2) if (l[q + 1] <= y + ST && l[q + 1] > h) h = l[q + 1]; for (let q = 0; q < l.length; q += 2) if (l[q] < h + H && l[q + 1] > h + 1e-3) return null; return h; };
 const Vi = new Set(), Q = []; const put = (i, j, h) => { const k = (i * 2000 + j) * 1200 + Math.round((h + 5) * 10); if (Vi.has(k)) return; Vi.add(k); Q.push(i, j, h); };
@@ -48,7 +34,15 @@ for (let q = 0; q < Q.length; q += 3) { const i = Q[q], j = Q[q + 1], y = Q[q + 
 const llega = (x, y, z, d) => { for (let q = 0; q < Q.length; q += 3) if (Math.abs(Q[q + 2] - y) < 0.35 && Math.hypot(X0 + Q[q] * C - x, Z0 + Q[q + 1] * C - z) < d) return true; return false; };
 for (const [n, x, y, z] of R.lug) { const ok = llega(x, y, z, 0.9); if (!ok) fallas++; if (!ok || V) console.log(ok ? "llega" : "NO SE LLEGA", n, x.toFixed(1), y.toFixed(1), z.toFixed(1)); }
 for (const c of R.cajas) { const ok = llega(c.x, c.y, c.z, 1.3); if (!ok) { fallas++; console.log("NO SE LLEGA A LA CAJA", c.id, c.x, c.y, c.z); } }
-console.log("lugares", R.lug.length, "cajas", R.cajas.length, "celdas", Q.length / 3, "ms", Date.now() - t0); console.log(fallas ? "FALLA" : "OK");
+console.log("lugares", R.lug.length, "cajas", R.cajas.length, "celdas", Q.length / 3, "ms", Date.now() - t0); 
 if (V) { const m = new Map(); for (let q = 0; q < Q.length; q += 3) { const x = X0 + Q[q] * C, z = Z0 + Q[q + 1] * C; if (Math.hypot(x + 778.9, Math.abs(z - 30) - 11.5) < 2) { const k = z < 30 ? "norte" : "sur"; m.set(k, Math.max(m.get(k) || 0, Q[q + 2] - 4.05)); } } console.log("más alto en los torreones", [...m].join(" · ")); let e = 0; for (let q = 0; q < Q.length; q += 3) if (Math.hypot(X0 + Q[q] * C + 790.6, Z0 + Q[q + 1] * C - 25.7) < 1.5) e = Math.max(e, Q[q + 2] - 4.05); console.log("caracol del campanario", e); }
+// ---- escalada por fuera: desde la explanada, caminando, cayendo y saltando (doble salto: 3,3 m), a qué parte de cada techo se llega ----
+{ const K = 0.2, A0 = -870, B0 = -15, NA = 560, NB = 450, g = new Map(); for (const c of R.boxes) for (let i = Math.max(0, Math.ceil((c.x0 - r - A0) / K)); i <= Math.min(NA - 1, Math.floor((c.x1 + r - A0) / K)); i++) for (let j = Math.max(0, Math.ceil((c.z0 - r - B0) / K)); j <= Math.min(NB - 1, Math.floor((c.z1 + r - B0) / K)); j++) { const k = i * 1000 + j; let l = g.get(k); if (!l) g.set(k, l = []); l.push([c.y0, c.y1]); }
+  // por celda: altos donde cabe el cuerpo de pie, con el techo libre que tienen encima
+  const pie = new Map(); for (const [k, l] of g) { l.sort((a, b) => a[0] - b[0]); const u = []; for (const [a, b] of l) { const t = u[u.length - 1]; if (t && a <= t[1] + 1e-3) t[1] = Math.max(t[1], b); else u.push([a, b]); } const o = []; for (let q = 0; q < u.length; q++) { const t = q + 1 < u.length ? u[q + 1][0] : 1e3; if (t - u[q][1] >= H) o.push([u[q][1], t, 0]); } pie.set(k, o); }
+  const JU = +(process.env.SALTO || 3.3), qs = [], mete = (k, e) => { if (!e[2]) { e[2] = 1; qs.push([k, e]); } }; { const k = Math.round((-765 - A0) / K) * 1000 + Math.round((30 - B0) / K); mete(k, pie.get(k)[0]); }
+  while (qs.length) { const [k, e] = qs.pop(); for (const d of [1000, -1000, 1, -1]) for (const f of pie.get(k + d) || []) { if (f[2]) continue; const y = Math.max(e[0], f[0]); if (f[0] - e[0] > JU || Math.min(e[1], f[1]) < y + H) continue; mete(k + d, f); } }
+  const Z = { "anillo del ábside": [7, 7.9, 0, 30], "tambor": [12, 12.6, 0, 34], "brazos": [14.9, 15.3, 24, 45], "crucero": [23.5, 29, 28, 52], "manto central": [28, 54.5, 46, 69], "terrazas altas de las alas": [16.1, 35, 66, 82], "mantos de las alas": [17, 34.4, 46, 74], "marquesina y tejadillo": [12.9, 20, 84, 92], "terraza de la torre": [56.5, 58, 67, 87], "techo del mirador": [63.5, 64, 69, 81], "techo del campanario": [75.8, 76.2, 69, 82], "cupulín": [77, 82.5, 69, 82], "brazos de la cruz": [87, 88, 74, 77], "punta de la cruz": [89.5, 91, 74, 77] };
+  for (const n in Z) { const [a, b, c, d] = Z[n]; let t = 0, s = 0; for (const [k, l] of pie) { const u = A0 + Math.floor(k / 1000) * K + 863.3; if (u < c || u > d) continue; for (const e of l) { const h = e[0] - 4.05; if (h < a || h > b || e[1] < 99) continue; t++; s += e[2]; } } const ok = t && s / t > 0.9; if (!ok) fallas++; console.log(ok ? "se escala" : "NO SE ESCALA", n, (100 * s / (t || 1)).toFixed(0) + "%", t); } }
 if (process.env.TEMPLO_MALLA) { const o = {}; for (const z in R.TVB) for (const m in R.TVB[z]) o[z + "|" + m] = { p: R.TVB[z][m].p.map(v => +v.toFixed(2)), i: R.TVB[z][m].i, c: R.TVB[z][m].c.map(v => +v.toFixed(2)) }; fs.writeFileSync(process.env.TEMPLO_MALLA, JSON.stringify(o)); }
-process.exit(fallas ? 1 : 0);
+console.log(fallas ? "FALLA" : "OK"); process.exit(fallas ? 1 : 0);

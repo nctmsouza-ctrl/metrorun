@@ -116,7 +116,8 @@ function tvBanos(){
   const R=aRand(105);tvMundo(()=>tvEscombro(x+9.6*Math.cos(-1),z+9.6*Math.sin(-1),Y,1,0.8,R,12));
 }
 /* ---- árboles propios (azar fijo): tipo 0 común, 1 palmera, 2 pimiento de ramas colgantes, 3 seco ---- */
-function tvArbol(x,z,h,tipo,y,sem){
+function tvArbol(x,z,h,tipo,y,sem){tvAire(()=>tvArbolito(x,z,h,tipo,y,sem));}
+function tvArbolito(x,z,h,tipo,y,sem){
   const R=aRand(sem),r=(a,b)=>a+(b-a)*R(),b=clamp(h*0.035,0.14,0.75),seco=tipo===3;
   addBox(x,y,z,b*1.7,h*(tipo===1?0.95:0.4),b*1.7,"b");if(TVREG)TVREG.push({g:"árbol",P:[[x-b,z-b],[x+b,z-b],[x+b,z+b],[x-b,z+b]],y0:y+0.16,y1:y+h*0.8});if(SIN_DIBUJO)return;
   const T=(p,q,a,c,n)=>tvBarraW("LIS",p,q,a,seco?0x5a5046:0x5c4c3a,n||6,c);

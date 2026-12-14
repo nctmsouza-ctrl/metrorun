@@ -48,7 +48,7 @@ function tvPlataforma(){
         if(!SIN_DIBUJO)tvZona("det",()=>{const R=aRand(i*31+d+a[0]+TVS);for(let k=0;k<9;k++){const t=t0+0.4+R()*(t1-t0-0.8),w=p(t,(R()-0.5)*0.7),h=0.2+R()*0.5;tvMata(w[0],w[1],TVH.TERR+0.72,h,R()<0.5?TVC.PAS:0x8a7c4a,R);}});});}});
 }
 // mata seca: hojas finas en abanico
-function tvMata(u,v,h,al,col,R){for(let i=0;i<7;i++){const a=R()*6.283,l=al*(0.5+R()*0.6),c=Math.cos(a),s=Math.sin(a);tvCara("PAS",[[u-s*0.03,v+c*0.03,h],[u+s*0.03,v-c*0.03,h],[u+c*l*0.7,v+s*l*0.7,h+l]],col,{n:[0.2,0.9,0.1],dos:true});}}
+function tvMata(u,v,h,al,col,R){if(!TVAIRE)return tvAire(()=>tvMata(u,v,h,al,col,R));for(let i=0;i<7;i++){const a=R()*6.283,l=al*(0.5+R()*0.6),c=Math.cos(a),s=Math.sin(a);tvCara("PAS",[[u-s*0.03,v+c*0.03,h],[u+s*0.03,v-c*0.03,h],[u+c*l*0.7,v+s*l*0.7,h+l]],col,{n:[0.2,0.9,0.1],dos:true});}}
 /* ---- ventana vertical con alféizar: vidrio oscuro hundido o vitral ---- */
 function tvVidrio(u,v,h0,h1,w,yaw,o){
   o=o||{};const c=Math.cos(yaw)*w/2,s=Math.sin(yaw)*w/2,R=aRand((u*71+v*13+h0*7)|0);if(SIN_DIBUJO)return;
@@ -75,7 +75,8 @@ function tvAbside(){
   const B=TVO.tam.slice(0,-1),ent2=[...B.slice(1).reverse().map(p=>[p[0],-p[1]]),...B],Lb=tvLargo(B),vt=[];
   for(const s of tub)for(const k of s?[-1,1]:[1]){const w=s<16?0.65:0.3;if(s)vt.push({s:[Lb+k*s-w,Lb+k*s+w],h:[7.7,11.9]});else vt.push({s:[Lb-w,Lb+w],h:[7.7,11.9]});}
   tvPieza("tambor",()=>{
-    tvMuro("SIL",ent2,TVH.ANI+0.05,TVH.TAM-0.05,TVC.SIL,vt,{e:0.5,mi:"LIS",ci:TVC.CRE});
+    tvMuro("SIL",ent2,TVH.ANI-0.25,TVH.TAM-0.05,TVC.SIL,vt,{e:0.5,mi:"LIS",ci:TVC.CRE});
+    tvAmbos(()=>tvMuro("SIL",[[24.6,21.5],[29.4,22.4]],TVH.ANI-0.25,TVH.TAM-0.05,TVC.SIL,[],{e:0.5,mi:"LIS",ci:TVC.CRE}));
     tvAmbos(()=>{const Q=[...TVO.tam.map(p=>p[0]<27.6?[p[0]+(p[0]-27.75)*0.02,p[1]*1.02]:p),[32.8,16.9],[33,15.3],...TVO.u.slice().reverse()];tvTapa("COB",Q,TVH.TAM+0.25,TVC.COB);tvTapa("LIS",Q,TVH.TAM-0.05,TVC.CR2,false);
       for(let i=0;i+1<B.length;i++){const a=B[i],b=B[i+1],o=p=>[p[0]+(p[0]-27.75)*0.02,p[1]*1.02];tvCara("COB",[[...o(a),TVH.TAM-0.05],[...o(b),TVH.TAM-0.05],[...o(b),TVH.TAM+0.25],[...o(a),TVH.TAM+0.25]],TVC.CO2,{con:[27.75,0,12]});}});
   });

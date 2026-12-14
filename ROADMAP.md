@@ -48,7 +48,7 @@ Matías recorre el Maipú real (`?solo&prueba=real`): plaza, avenidas, los dos m
 - Cámara de Bombeo 3 (por jugar): pozo de 9 m en la plaza al sur (x −78, z 175); el agua se cambia entre dos piscinas para armar la bomba y al final se escapa de la inundación. También en red; `?reiniciaEstanque` la reinicia.
 - Peso de los modelos (por jugar): `modelos.js` bajó de 40,3 a 18,7 MB sin achicar texturas (AVIF y compresor propio: `tools/modelos-codec.js`, `js/mundo/modelos-lector.js`).
   Personajes, perro y 8 muebles llevan dos versiones livianas (`tools/modelos-lod.js`, `CONFIG.mundo.lodPantalla`). `npm run modelos` ahora pide ffmpeg. Prueba: `node tests/modelos.js`.
-- Templo Votivo a escala real (por jugar, `?prueba=real`, x −930..−548): exterior, nave, mirador y campanario subibles, columnatas, capilla y explanada (`js/mundo/maipu-templo*.js`). Faltan las calles que lo unen con la plaza. Prueba: `node tools/templo-chequeo.js`.
+- Templo Votivo a escala real (por jugar, `?prueba=real`, x −930..−548): exterior, nave, mirador y campanario subibles, columnatas, capilla y explanada (`js/mundo/maipu-templo*.js`). Todo se pisa y se escala hasta la cruz (andamios), rejas con portones. Faltan las calles hasta la plaza. Si se cambia el templo: `node tools/templo-solido.js --genera` y después `node tools/templo-chequeo.js`.
 
 ## Pendiente
 - Avanzadas, etapa B: zombis que viven en un piso (hoy no existen sobre la calle, la azotea no tiene peligro).

@@ -319,25 +319,40 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 24 KB, 239 líneas
+## js/mundo/maipu-templo-base.js — 25 KB, 242 líneas
 _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:74` `tvBuf:75` `tvCara:77` `tvCaraW:78` `tvTapa:94` `tvChoque:96` `tvPrisma:101` `tvCaja:116` `tvCil:119` `tvSup:130` `tvBarra:143` `tvBarraW:144` `tvMuro:155` `tvCaracol:194` `TV_VER:205` `tvMallas:206` `tvVer:218` `tvGradas:220` `tvChoqueF:233`
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:75` `TVAIRE:76` `tvAire:77` `tvBuf:78` `tvCara:80` `tvCaraW:81` `tvTapa:97` `tvChoque:99` `tvPrisma:104` `tvCaja:119` `tvCil:122` `tvSup:133` `tvBarra:146` `tvBarraW:147` `tvMuro:158` `tvCaracol:197` `TV_VER:208` `tvMallas:209` `tvVer:221` `tvGradas:223` `tvChoqueF:236`
 
-## js/mundo/maipu-templo-exterior.js — 18 KB, 187 líneas
+## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_
-`TVH:5` `TV_HC:6` `TV_HL:7` `TV_LIM:9` `TV_LAT:10` `TVO:15` `TV_BRAZO:22` `tvBulbo:24` `tvPlataforma:26` `tvMata:51` `tvVidrio:53` `tvEn:60` `tvAbside:63` `tvBrazo:86` `TV_ESCAL:105` `tvCrucero:106` `tvVanoTramo:127` `TV_M2:129` `tvManto2:130` `tvMantos:136` `tvIntermedio:159` `TV_TER:164` `tvAla:165`
+`TVH:5` `TV_HC:6` `TV_HL:7` `TV_LIM:9` `TV_LAT:10` `TVO:15` `TV_BRAZO:22` `tvBulbo:24` `tvPlataforma:26` `tvMata:51` `tvVidrio:53` `tvEn:60` `tvAbside:63` `tvBrazo:87` `TV_ESCAL:106` `tvCrucero:107` `tvVanoTramo:128` `TV_M2:130` `tvManto2:131` `tvMantos:137` `tvIntermedio:160` `TV_TER:165` `tvAla:166`
 
-## js/mundo/maipu-templo-torre.js — 19 KB, 186 líneas
+## js/mundo/maipu-templo-torre.js — 20 KB, 188 líneas
 _contrafuerte: cada escalón se recoge 80 cm_
-`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:105` `tvCampanario:146` `tvEscombro:177`
+`TVT:5` `tvTorreBase:6` `tvTorreon:25` `tvFrente:55` `tvVitral:82` `tvCoro:93` `tvMirador:107` `tvCampanario:148` `tvEscombro:179`
 
-## js/mundo/maipu-templo-nave.js — 19 KB, 171 líneas
+## js/mundo/maipu-templo-enseres.js — 14 KB, 74 líneas
+_canasto de mimbre con flores secas, en pie o volcado_
+`TVS_:5` `tvTope:9` `tvSilla:11` `tvReclina:15` `tvConfesionario:19` `tvVelas:28` `tvCandelabro:30` `tvFlores:34` `tvEstacion:39` `tvLienzo:44` `tvLampara:49` `tvSaco:53` `tvColchon:56` `tvBidon:57` `tvJaba:60` `tvBidonAgua:62` `tvToldo:64` `tvLosaRota:67` `tvRepisa:71`
+
+## js/mundo/maipu-templo-ruina.js — 21 KB, 154 líneas
+_bordes rasgados y el tramo que arrancaron, hecho un rollo_
+`tvAlfombra:5` `tvSucio:15` `tvMenudo:26` `tvZocalos:31` `tvVestirAltar:37` `tvVestirNaves:54` `tvVestirCapillas:73` `tvVestirCamarin:89` `tvVestirVestibulo:96` `TV_CAMPO:109` `tvVestirCrucero:111` `tvCampamentos:120` `tvDerrumbes:133` `tvVestirMirador:146` `tvRuina:151`
+
+## js/mundo/maipu-templo-nave.js — 18 KB, 162 líneas
 _zócalo gris azulado de 3,5 m en las alas y el crucero_
-`TV_LUGARES:5` `TVP:8` `tvBanca:10` `tvPisoNave:20` `TV_LIBRE:28` `tvBancas:29` `tvPresbiterio:45` `tvRetablo:69` `TV_CAM:85` `tvDeambulatorio:86` `tvCapillas:112` `tvVestibulo:128` `tvTechos:146` `tvGrieta:154` `tvDano:156` `tvNave:164`
+`TV_LUGARES:5` `TVP:8` `tvBanca:10` `tvPisoNave:20` `TV_LIBRE:28` `tvBancas:29` `tvPresbiterio:45` `tvRetablo:69` `TV_CAM:85` `tvDeambulatorio:86` `tvCapillas:111` `tvVestibulo:126` `tvTechos:140` `tvGrieta:148` `tvDano:150` `tvNave:155`
 
-## js/mundo/maipu-templo-explanada.js — 19 KB, 153 líneas
+## js/mundo/maipu-templo-explanada.js — 19 KB, 154 líneas
 _eje de cada columnata, de la escalinata hacia el oriente_
-`TVX:5` `tvCurva:12` `tvColumnata:18` `tvSuelos:56` `tvCapilla:71` `tvJinete:91` `tvMonumento:100` `tvBanos:111` `tvArbol:119` `tvParque:132` `tvExplanada:149`
+`TVX:5` `tvCurva:12` `tvColumnata:18` `tvSuelos:56` `tvCapilla:71` `tvJinete:91` `tvMonumento:100` `tvBanos:111` `tvArbol:119` `tvArbolito:120` `tvParque:133` `tvExplanada:150`
+
+## js/mundo/maipu-templo-rejas.js — 8 KB, 68 líneas
+_paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
+`TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:49` `tvRutas:60`
+
+## js/mundo/maipu-templo-solido.js — 240 KB, 194 líneas
+`TEMPLO_SOLIDO:4` `tvSolido:193`
 
 ## js/mundo/maipu-templo.js — 4 KB, 44 líneas
 _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; las calles vecinas quedan afuera_

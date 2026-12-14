@@ -52,6 +52,7 @@ function tvMateriales(){
   TVM.ART=pzTex(512,(x,S)=>{x.fillStyle=g(206);x.fillRect(0,0,S,S);const n=4,t=S/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){x.fillStyle=g(120);x.fillRect(i*t+13,j*t+13,t-26,t-26);x.fillStyle=g(r(160,190)|0);x.fillRect(i*t+20,j*t+20,t-34,t-34);}manchas(x,S,40);grano(x,S,5000);},
     {strength:3,roMin:0.6,roMax:0.95,env:0.6,ns:1.1});
   TVM.MET=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,metalness:0.5,envMapIntensity:1});
+  TVM.REJ=TVM.MET.clone();TVM.REJ.side=THREE.DoubleSide;
   TVM.OSC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.25,metalness:0.2,envMapIntensity:1.3});
   // vitral de dalle de verre: trozos gruesos de vidrio en una red de cemento; brilla apenas, como si entrara luz de afuera
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),e=mkCanvas(S,S),y=e.getContext("2d");x.fillStyle="#4a463e";x.fillRect(0,0,S,S);y.fillStyle="#000";y.fillRect(0,0,S,S);
@@ -72,7 +73,9 @@ function tvMateriales(){
 }
 /* ---- acumuladores: TVB[zona][material] ---- */
 const TVB={},tvCol=pzCol;
-function tvBuf(m){const z=TVB[TVZ]||(TVB[TVZ]={});return z[m]||(z[m]={p:[],n:[],u:[],c:[],i:[],k:0});}
+let TVAIRE=false; // follaje, telas, cables y fierros delgados: se atraviesan, y el auditor de solidez (tools/templo-solido.js) no los cuenta
+function tvAire(f){const a=TVAIRE;TVAIRE=true;f();TVAIRE=a;}
+function tvBuf(m){const z=TVB[TVZ]||(TVB[TVZ]={}),B=z[m]||(z[m]={p:[],n:[],u:[],c:[],i:[],k:0,a:[],v:false});if(B.v!==TVAIRE){B.a.push(B.i.length);B.v=TVAIRE;}return B;}
 // cara plana de 3 o más vértices locales. o.ref: punto hacia el que mira · o.con: punto del que se aleja · o.uv · o.dos: por los dos lados
 function tvCara(m,P,col,o){if(SIN_DIBUJO)return;tvCaraW(m,P.map(tvW),col,o);}
 function tvCaraW(m,W,col,o){
@@ -144,7 +147,7 @@ function tvBarra(m,a,b,r,col,n,r2){if(SIN_DIBUJO)return;tvBarraW(m,tvW(a),tvW(b)
 function tvBarraW(m,A,B,r,col,n,r2){
   const d=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],l=Math.hypot(...d);if(l<1e-4)return;const w=d.map(v=>v/l),e=Math.abs(w[1])>0.9?[1,0,0]:[0,1,0];
   let x=[w[1]*e[2]-w[2]*e[1],w[2]*e[0]-w[0]*e[2],w[0]*e[1]-w[1]*e[0]];const k=Math.hypot(...x);x=x.map(v=>v/k);const y=[w[1]*x[2]-w[2]*x[1],w[2]*x[0]-w[0]*x[2],w[0]*x[1]-w[1]*x[0]];
-  const Q=tvBuf(m),k0=Q.k,c=tvCol(col),s=TV_ESC[m]||1;
+  const ai=TVAIRE;if(Math.max(r,r2)<0.1)TVAIRE=true;const Q=tvBuf(m),k0=Q.k,c=tvCol(col),s=TV_ESC[m]||1;TVAIRE=ai;
   for(let i=0;i<=n;i++){const a=i/n*6.28318,ca=Math.cos(a),sa=Math.sin(a),N=[x[0]*ca+y[0]*sa,x[1]*ca+y[1]*sa,x[2]*ca+y[2]*sa];
     for(const [P,q,t] of [[A,r,0],[B,r2,l]]){Q.p.push(P[0]+N[0]*q,P[1]+N[1]*q,P[2]+N[2]*q);Q.n.push(...N);Q.c.push(...c);Q.u.push(a*q*s,t*s);}}
   for(let i=0;i<n;i++){const a=k0+i*2;Q.i.push(a,a+2,a+3,a,a+3,a+1);}Q.k+=(n+1)*2;
@@ -202,7 +205,7 @@ function tvCaracol(m,u,v,ri,re,h0,h1,a0,col,o){
   return a0+da*n;
 }
 /* ---- pone las mallas en la escena y las enciende según la distancia ---- */
-const TV_VER={lejos:[290,1e9],ext:[0,300],exp:[0,240],det:[0,130],int:[0,120],torre:[0,150]},TVG={};
+const TV_VER={lejos:[290,1e9],ext:[0,300],exp:[0,240],det:[0,130],int:[0,120],torre:[0,150],reja:[0,85]},TVG={},TV_CEN={}; // TV_CEN: caja [x0,x1,z0,z1] de las zonas que se encienden por su propia distancia (rejas)
 function tvMallas(){
   if(SIN_DIBUJO)return;let tri=0;const T={};
   for(const z in TVB){const g=new THREE.Group();g.name="templo-"+z;g.visible=false;TVG[z]=g;T[z]=0;
@@ -215,7 +218,7 @@ function tvMallas(){
   const o=new THREE.Object3D();o.updateMatrixWorld=tvVer;scene.add(o);
   tvMallas.tri=T;return tri;
 }
-function tvVer(){const c=camera.position,d=Math.max(0,Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40)));for(const z in TVG){const r=TV_VER[z.split("_")[0]]||[0,200];TVG[z].visible=d>=r[0]&&d<r[1];}}
+function tvVer(){const c=camera.position,d=Math.max(0,Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40)));for(const z in TVG){const r=TV_VER[z.split("_")[0]]||[0,200],q=TV_CEN[z],e=q?Math.hypot(Math.max(q[0]-c.x,0,c.x-q[1]),Math.max(q[2]-c.z,0,c.z-q[3])):d;TVG[z].visible=e>=r[0]&&e<r[1];}}
 // gradas que bajan desde un borde [[u,v],...] hacia su derecha (lado 1) o izquierda (-1): n peldaños de alto dh y huella t
 function tvGradas(m,P,n,dh,t,h0,fondo,col,lado,o){
   o=o||{};const N=P.length,s=lado||1,dir=i=>{const a=P[Math.max(0,i)],b=P[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[1]-a[1])/l*s,-(b[0]-a[0])/l*s];};

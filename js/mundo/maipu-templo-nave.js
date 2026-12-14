@@ -25,15 +25,15 @@ function tvPisoNave(){
     for(const [a,b] of [[44.8,51.5],[52.7,58.8],[60,66],[67.2,69.2]])tvMuro("LIS",[[a,TV_LAT(a)-0.4],[b,TV_LAT(b)-0.4]],0,3.5,TVC.ZOC,[],{e:0.07,nc:true,nr:true});});
 }
 /* ---- bancas: hileras en arco en torno al altar ---- */
-const TV_LIBRE=[[58,3.6,2.4],[56.5,-19,2.7],[64.5,21,2.4],[72.6,6.2,3.4],[73.4,-7,4],[68.3,12.4,3],[68.3,-12.4,3],[40,-3,2],[71,-12.2,2]]; // escombros, cruz, mesón y pilares: ahí no van bancas
+const TV_LIBRE=[[58,3.6,2.4],[56.5,-19,2.7],[64.5,21,2.4],[72.6,6.2,3.4],[73.4,-7,4],[68.3,12.4,3],[68.3,-12.4,3],[40,-3,2],[71,-12.2,2],...TV_CAMPO,[64.6,-0.1,1.6],[58.5,-1.3,1.2],[63.5,3.1,1.2]]; // escombros, cruz, mesón y pilares: ahí no van bancas
 function tvBancas(){
   const libre=(u,v,L,y)=>[-0.5,-0.25,0,0.25,0.5].every(k=>TV_LIBRE.every(q=>Math.hypot(u+Math.cos(y)*L*k-q[0],(v+Math.sin(y)*L*k)*TVS-q[1])>q[2]*0.85));
   const R=aRand(1974);
   tvAmbos(s=>{
-    for(let i=0;i<15;i++){const r=38.4+i*1.55,lim=tvCorta(r,u=>TV_LIM(u)-1.5),a0=tvAng(r,2.1);const L=(lim-a0)*r-0.1;if(L<2)continue;
-      if(R()<0.24){R();continue;}const q=tvR(r,(a0+lim)/2+(R()-0.5)*0.012),caida=R()<0.16;if(libre(q[0],q[1],L,(a0+lim)/2+Math.PI/2))tvBanca(q[0]+(caida?0.15:0),q[1],L,(a0+lim)/2+Math.PI/2+(R()-0.5)*0.05,{caida});}
-    for(let i=0;i<14;i++){const r=38.6+i*1.6,a0=tvCorta(r,u=>TV_LIM(u)+1.7),a1=tvCorta(r,u=>TV_LAT(u)-2.4),L=(a1-a0)*r;if(L<2)continue;
-      if(R()<0.36){R();continue;}const q=tvR(r,(a0+a1)/2);if(libre(q[0],q[1],L,(a0+a1)/2+Math.PI/2))tvBanca(q[0],q[1],L,(a0+a1)/2+Math.PI/2+(R()-0.5)*0.06,{caida:R()<0.2});}
+    for(let i=0;i<12;i++){const r=38.4+i*1.55,lim=tvCorta(r,u=>TV_LIM(u)-1.5),a0=tvAng(r,2.1);const L=(lim-a0)*r-0.1;if(L<2)continue;
+      const q=tvR(r,(a0+lim)/2+(R()-0.5)*0.012),caida=R()<0.16;if(libre(q[0],q[1],L,(a0+lim)/2+Math.PI/2))tvBanca(q[0]+(caida?0.15:0),q[1],L,(a0+lim)/2+Math.PI/2+(R()-0.5)*0.05,{caida});}
+    for(let i=0;i<14;i++){const r=38.6+i*1.6,a0=tvCorta(r,u=>TV_LIM(u)+1.7),a1=tvCorta(r,u=>TV_LAT(u)-3),L=(a1-a0)*r;if(L<2)continue;
+      const q=tvR(r,(a0+a1)/2);if(libre(q[0],q[1],L,(a0+a1)/2+Math.PI/2))tvBanca(q[0],q[1],L,(a0+a1)/2+Math.PI/2+(R()-0.5)*0.06,{caida:R()<0.2});}
   });
   // barricadas: bancas desarmadas contra los vanos del portal y una trinchera a media nave
   tvPieza("barricada",()=>{
@@ -59,9 +59,9 @@ function tvPresbiterio(){
   tvAmbos(()=>{
     tvPieza("crucero",()=>tvPrisma("SIL",[tvK(375,577),tvK(398,563),tvK(418,592),tvK(409,640),tvK(393,636)],0,TVH.TAM+1.5,TVC.SIL,{}));
     tvPieza("tambor",()=>{tvMuro("LIS",[...TVO.u.slice(2),[32,16.1]],0,TVH.TAM-0.05,TVC.CRE,[],{e:0.5,d:0.25});});
-    tvPieza("listones",()=>{if(SIN_DIBUJO)return;const P=TVO.u.slice(3);const L=tvLargo(P);for(let s=0.2;s<L-0.2;s+=0.34){const q=tvEn(P,s);if((s*7|0)%11===0)continue;tvCaja("MAD",q[0]+0.06*Math.sin(q[2]),q[1]-0.06*Math.cos(q[2]),TVP+0.5,0.2,0.08,4.6+(s*13|0)%3*0.12,q[2],0x3e2a1c,{nc:true,nr:true});}});
+    tvPieza("listones",()=>{if(SIN_DIBUJO)return;const P=TVO.u.slice(3);const L=tvLargo(P);for(let s=0.2;s<L-0.2;s+=0.34){const q=tvEn(P,s);tvCaja("MAD",q[0]+0.06*Math.sin(q[2]),q[1]-0.06*Math.cos(q[2]),TVP+0.5,0.2,0.08,4.6+(s*13|0)%3*0.12,q[2],0x3e2a1c,{nc:true,nr:true});}});
     // sitiales del coro
-    tvPieza("sitiales",()=>{for(let i=0;i<5;i++){if(i===3&&TVS>0)continue;const q=tvEn(TVO.u.slice(3),1.8+i*1.5);tvCaja("MAD",q[0]+0.95*Math.sin(q[2]),q[1]-0.95*Math.cos(q[2]),TVP+0.5,1,0.6,0.5,q[2],TVC.MAD,{nr:true});tvCaja("MAD",q[0]+0.66*Math.sin(q[2]),q[1]-0.66*Math.cos(q[2]),TVP+1,1,0.07,0.9,q[2],TVC.MAD,{nc:true,nr:true});}});
+    tvPieza("sitiales",()=>{for(let i=0;i<5;i++){const q=tvEn(TVO.u.slice(3),1.8+i*1.5);tvCaja("MAD",q[0]+0.95*Math.sin(q[2]),q[1]-0.95*Math.cos(q[2]),TVP+0.5,1,0.6,0.5,q[2],TVC.MAD,{nr:true});tvCaja("MAD",q[0]+0.66*Math.sin(q[2]),q[1]-0.66*Math.cos(q[2]),TVP+1,1,0.07,0.9,q[2],TVC.MAD,{nc:true,nr:true});}});
   });
   tvRetablo();
 }
@@ -96,7 +96,6 @@ function tvDeambulatorio(){
     });
     if(!sur){ // derrumbe de la sacristía: queda un hueco contra el muro exterior
       const R=aRand(614);for(const [t,k,r,al] of [[0.4,0.28,1.5,2.6],[0.52,0.5,2.1,3.4],[0.5,0.18,1.6,3.2]]){const p=par(t),q=[p[0][0]+(p[1][0]-p[0][0])*k,p[0][1]+(p[1][1]-p[0][1])*k];tvEscombro(q[0],q[1],t>0.33?h*0.9:0,r,al,R,22,true);}
-      const a=par(0.3),b=par(0.43);tvPieza("losa caída",()=>{if(!SIN_DIBUJO)tvSup("SIL",4,3,(x,t)=>{const p=[a[0][0]+(a[1][0]-a[0][0])*x*0.55,a[0][1]+(a[1][1]-a[0][1])*x*0.55],q=[b[0][0]+(b[1][0]-b[0][0])*x*0.6,b[0][1]+(b[1][1]-b[0][1])*x*0.6];return [p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,1.1+t*3.4];},TVC.CR2,{dos:true,uv:[4,4]});});
       const c=par(0.4),m=k=>[c[0][0]+(c[1][0]-c[0][0])*k,c[0][1]+(c[1][1]-c[0][1])*k],q=m(0.82);tvCofre("sacristia","BOTIQUÍN DE LA SACRISTÍA",q[0],q[1],h,"medical",{medkit:2});tvLugar("sacristía derrumbada",q[0],q[1],h);
       tvZona("int",()=>tvPieza("cajonera",()=>{const w=par(0.45);tvCaja("MAD",w[1][0]+0.5,w[1][1]-0.7,h,1.5,0.5,0.95,tvEn(E,LE*0.45)[2],TVC.MAD,{nr:true});}));
     }else{const p=par(0.45);tvLugar("primer descanso del camarín",(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2,1.44);}
@@ -114,15 +113,14 @@ function tvCapillas(){
     tvPieza("capilla",()=>{const P=tvBulbo(5.2,2).map(q=>[q[0],q[1]]);tvPrisma("LIS",P,0,0.16,TVC.BLA,{mt:"PIS",ct:TVC.PIS,tag:"f"});
       const q=p(2.6,0);tvCaja("LIS",q[0],q[1],0.16,2.4,0.9,0.95,a+Math.PI/2,0xc8c0b0,{nr:true});tvCaja("LIS",q[0],q[1],1.11,2.7,1.1,0.1,a+Math.PI/2,0xdcd4c4,{nc:true,nr:true});
       const w=p(4.3,0);tvCaja("MAD",w[0],w[1],0.16,1.9,0.3,4.6,a+Math.PI/2,TVC.MA2,{nr:true});if(!SIN_DIBUJO){const m=p(4.1,0);tvBarra("MET",[...m,2.4],[...m,4.5],0.06,TVC.BRO,6);tvBarra("MET",[...p(4.1,-0.6),3.8],[...p(4.1,0.6),3.8],0.06,TVC.BRO,6);}});
-    for(let i=0;i<3;i++)for(const k of [-1,1]){if((i+k+s)%4===0)continue;const q=p(-0.9-i*1.5,k*1.9);tvBanca(q[0],q[1],2.3,a+Math.PI/2+Math.PI,{h:i<2?0.16:0});}
+    for(let i=0;i<3;i++)for(const k of [-1,1]){const q=p(-0.9-i*1.5,k*1.9);tvBanca(q[0],q[1],2.3,a+Math.PI/2+Math.PI,{h:i<2?0.16:0});}
     // velero de fierro con cabos de vela
     const v=p(0.6,-3.4);tvPieza("velero",()=>{tvCaja("MET",v[0],v[1],0.16,1.3,0.5,0.85,a,0x3a3632,{});if(!SIN_DIBUJO){const R=aRand(12+s);for(let i=0;i<22;i++){const q=[v[0]+(R()-0.5)*0.9,v[1]+(R()-0.5)*0.6];tvCil("LIS",q[0],q[1],0.025,1.01,1.05+R()*0.16,R()<0.4?0xb04030:0xe8e0c8,{nc:true,nr:true,n:5});}}});
     if(s>0){const q=p(0.2,-2.1);tvCofre("velas","VELAS Y FÓSFOROS",q[0],q[1],0.16,"civilian",{scrap:2,energy:1});tvLugar("capilla norte",...p(0.2,0.6),0.16);}else{const q=p(0.2,-2.1);tvCofre("ofrendas","BIDÓN DE AGUA",q[0],q[1],0.16,"commercial",{energy:2});tvLugar("capilla sur",...p(0.2,0.6),0.16);}
   });
   if(!SIN_DIBUJO)lightAt(0xff9a50,...(()=>{const w=tvW([30.4,32,1.4]);return w;})(),0.7);
   // bajada a la cripta y al museo: el antepecho sigue en pie y la escala está llena de escombros
-  tvPieza("bajada a la cripta",()=>{const R=aRand(301);tvMuro("LIS",[[44.9,14.8],[44.9,11.4],[39.4,11.4],[39.4,14.8]],0,1,TVC.CR2,[],{e:0.25});if(!SIN_DIBUJO)tvTapa("OSC",tvRec(39.5,44.8,11.5,14.8),0.02,0x0c0d0f);});
-  const R=aRand(302);TVS=1;tvPieza("bajada a la cripta",()=>{for(const [u,v,r] of [[40.8,13.2,1.1],[42.4,13.3,1.2],[43.8,13.2,1]])tvEscombro(u,v,0,r,1.3,R,14);});
+  tvPieza("bajada a la cripta",()=>{const R=aRand(301);tvMuro("LIS",[[44.9,14.8],[44.9,11.4],[39.4,11.4],[39.4,14.8]],0,1,TVC.CR2,[],{e:0.25});});
 }
 /* ---- vestíbulo: la Gran Cruz de 25 cubos de madera, el mesón de recuerdos y las puertas de vidrio amarillo ---- */
 function tvVestibulo(){
@@ -131,16 +129,12 @@ function tvVestibulo(){
     for(let i=1;i<=5;i++)for(const k of [-1,1]){if(k>0&&i>2)continue;tvCaja("MAD",cu,cv+k*i*t,0.3+10*t,t-0.02,t-0.02,t-0.02,0,M[(i*3+k+5)%5],{nc:true,nr:true,base:true});}
     for(const [u,v,y] of [[71.4,7.6,0.4],[70.9,8.1,1],[72,8.4,0.2]])tvCaja("MAD",u,v,0,t-0.02,t-0.02,t-0.02,y,M[2],{});});
   tvPieza("mesón",()=>{tvMuro("MAD",[[71.4,-8.4],[71.4,-5],[75.2,-5]],0,1,TVC.MAD,[],{e:0.55});if(!SIN_DIBUJO)tvMuro("VID",[[71.4,-8.3],[71.4,-5.1]],1.0,1.35,0x9ab0b8,[],{e:0.5,nc:true,nr:true});});
-  tvPieza("repisa",()=>{for(const [u,v,y] of [[74.6,-8.6,0],[72.8,-8.7,0.06]]){tvCaja("MAD",u,v,0,1.5,0.4,1.9,y,TVC.MA2,{nr:true});}});
   tvCofre("recuerdos","TIENDA DE RECUERDOS",73.4,-7,0,"commercial",{scrap:2});tvLugar("tienda de recuerdos",73.4,-6.6,0);
   // hojas de vidrio amarillo del portal: cerradas a los lados, una caída al centro
   if(!SIN_DIBUJO){const hoja=(P,ax,ay,w,h,col)=>{for(let i=0;i<4;i++)for(let j=0;j<8;j++){if((i*5+j*3)%7===0)continue;const q=(a,b)=>P.map((p,k)=>p+ax[k]*a*w+ay[k]*b*h);tvCara("VID",[q(i/4,j/8),q((i+1)/4,j/8),q((i+1)/4,(j+1)/8),q(i/4,(j+1)/8)],col,{dos:false,n:[1,0.5,0]});}
       const q=(a,b)=>P.map((p,k)=>p+ax[k]*a*w+ay[k]*b*h);for(let i=0;i<=4;i++)tvBarra("MET",q(i/4,0),q(i/4,1),0.035,TVC.MET,4);for(let j=0;j<=8;j++)tvBarra("MET",q(0,j/8),q(1,j/8),0.03,TVC.MET,4);};
     for(const v of [3.2,4.65,-6.05,-4.6])hoja([83.1,v,0.05],[0,1,0],[0,0,1],1.42,8.5,0xd8b040);hoja([80.2,-1.9,0.06],[0.2,0.98,0],[0.98,-0.2,0.02],1.4,3.4,0xd8b040);}
   for(const v of [4.6,-4.6])addBox(...tvCajaM(83.1,v,0,0.2,2.9,8.6));
-  // estandartes lisos, rasgados, en sus mástiles
-  if(!SIN_DIBUJO){const R=aRand(19),C=[0x8a2f2a,0x2f4a80,0xd0c8b4,0x5a6a3a,0xb89040];tvAmbos(s=>{for(let i=0;i<5;i++){const u=51.5+i*3.6,v=TV_LIM(u)-0.9,c=C[(i+(s>0?0:2))%5],k=R();if(k<0.2)continue;const y=7.4;tvBarra("MET",[u,v+0.45,y],[u,v-1.1,y+0.9],0.035,TVC.BRO,5);
-        tvSup("LIS",4,6,(a,t)=>[u+0.12*Math.sin(a*5+t*4+i),v+0.2-a*1.1,y+0.15+a*0.62-t*(2.6-(k>0.6&&a>0.5?1.1:0)-0.3*Math.sin(a*9+i))],c,{dos:true,uv:[1.2,2.6]});}});}
 }
 /* ---- techo para la lluvia y los tiros: cajas gruesas bajo los mantos ---- */
 function tvTechos(){
@@ -156,15 +150,12 @@ function tvGrieta(P,N,col){if(SIN_DIBUJO)return;for(let i=0;i+1<P.length;i++){co
 function tvDano(){
   const R=aRand(2702),zig=(p,d,n,l,q)=>{const L=[p];for(let i=0;i<n;i++){const a=L[L.length-1];L.push([a[0]+d[0]*l+(R()-0.5)*q[0],a[1]+d[1]*l+(R()-0.5)*q[1],a[2]+d[2]*l+(R()-0.5)*q[2]]);}return L;};
   tvZona("det",()=>{for(const [v,h,n] of [[10.6,4,12],[-11.4,30,14],[-9.8,8,9],[12.2,44,8]])tvGrieta(zig([87.9-Math.abs(Math.abs(v)-11.5)*0.35-(h/56)*0.7,v,h],[0,0.15,1],n,0.8,[0,0.6,0.2]),[1,0,0]);});
-  tvZona("int",()=>{for(const s of [1,-1]){tvGrieta(zig([67.15,s*12.2,0.5],[0,0,1],16,0.9,[0,0.7,0.3]),[-1,0,0]);tvGrieta(zig([69.55,s*12.6,2],[0,0,1],10,0.9,[0,0.6,0.3]),[1,0,0]);}
-    // pilar del crucero con el revestimiento caído, como quedó en 2010
-    const p=[47.2,-8.1];if(!SIN_DIBUJO)for(let i=0;i<9;i++)tvCaja("LAD",p[0]-0.12-R()*0.04,p[1]+(R()-0.5)*0.9,1+i*0.62,0.5+R()*0.5,0.08,0.66,Math.PI/2,0x8a6a54,{nc:true,nr:true});});
   for(const [u,v,r,al,n] of [[45.4,-6.6,1,0.5,14],[58,3.6,1.5,0.6,18],[56.5,-19,1.6,0.7,20],[64.5,21,1.3,0.6,14],[79.8,5.6,1.2,0.6,14],[40,-3,1.3,0.5,14],[71,-12.2,1.2,0.6,12]])tvEscombro(u,v,0.01,r,al,R,n);
 }
 function tvNave(){
-  tvZona("int",()=>{tvPisoNave();tvBancas();tvPresbiterio();tvDeambulatorio();tvCapillas();tvVestibulo();});
+  tvZona("int",()=>{tvPisoNave();tvBancas();tvPresbiterio();tvDeambulatorio();tvCapillas();tvVestibulo();});tvRuina();
   tvTechos();tvDano();
-  tvLugar("portal",80,0,0);tvLugar("altar",35,0,TVP);tvLugar("ala norte",60,18,0);tvLugar("ala sur",60,-18,0);tvLugar("terraza sur por el brazo",45,-26,TVH.TERR);
+  tvLugar("portal",80,0,0);tvLugar("altar",35,0,TVP);tvLugar("ala norte",60,24,0);tvLugar("ala sur",60,-24,0);tvLugar("terraza sur por el brazo",45,-26,TVH.TERR);
   tvLugar("coro",79.5,0,TVT.coro);tvLugar("torreón norte, descanso",82.6,11.5,TVH.MIR);tvLugar("terraza alta",76,12.5,TVH.MIR);tvLugar("mirador",80,0,TVH.MIR);tvLugar("campanario",79.6,-2.5,66.5);
   tvCofre("torre","HERRAMIENTAS",79.2,11.6,TVT.coro,"industrial",{scrap:4,kit:1});tvCofre("carillon","CABLES Y BATERÍAS",71.6,-4.6,66.5,"lab",{circuit:3,scrap:2});tvCofre("mirador","TURISTA PERDIDO",71,-7.6,TVH.MIR,"civilian",{energy:1});
 }
