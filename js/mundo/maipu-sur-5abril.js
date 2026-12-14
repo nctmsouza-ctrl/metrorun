@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/maipu-sur-5abril.js — la hilera sur de 5 de Abril entre la esquina y Esquina Blanca, y la cuadra que sigue al oriente (niveles B y C).
-   Siluetas 9, 36, 47, 48, 58, 59, 60, 66 y 67, más lo que la ficha no traía y sí está en el satélite: la nave de puestos, los tres frentes que siguen,
+   Siluetas 9, 36, 47, 48, 58, 59, 60, 66 y 67, más lo que la ficha no traía y sí está en el satélite: la nave de puestos (salida de la galería, maipu-sur-galeria.js), los tres frentes que siguen,
    el galpón de atrás de la esquina y los locales con galería del oriente.
    Fuentes (dic. 2026): Street View de mayo de 2025 (frentes, colores, cortinas, rejas) y satélite (techos y fondos). Las siluetas van donde las muestra el satélite.
    Supuesto: qué vendía cada local cerrado y todo lo de adentro. Formato: bEdificio (maipu-b-piezas.js) y suB (maipu-sur-base.js). Script clásico. */
@@ -10,10 +10,9 @@ const SA=[
    fuera(E,R){suCenefa("w",0,0,10.2,3.35,3.75,BC.grisO);for(const b of [0,5.1,10.2])orB("conc",-0.12,Math.max(0,b-0.14),0,Math.min(10.2,b+0.14),3.75,7.2,BC.gris);const C=[0x2f8f9a,0x3f7a4c,0x24407e,0x8fb8a4].map(C3);
      for(let i=0;i<26;i++){const b=0.5+R()*8.8,h=4.1+R()*1.7,g=0.1+R()*0.16,t=0.4+R()*0.9,q=(R()-0.5)*0.9;lq("lac",[-0.008-i*0.0006,h,b],[-0.008-i*0.0006,h,b+g],[-0.008-i*0.0006,h+t,b+g+q],[-0.008-i*0.0006,h+t,b+q],cmul(C[i%4],0.75));}
      for(const b of [0.4,3.6,6.6,9.8])orB("met",-2.5,b-0.04,-2.42,b+0.04,0,2.6,b>6?C3(0x24407e):BC.grisO);aseg("met",[-2.46,2.6,0.4],[-2.46,2.6,9.8],0.06,C3(0x24407e));}},
-  {id:1105,x:36.2,z:60.6,ang:0.02,W:25,L:10,ye:4.2,yc:5.6,techo:"a",vuelo:0.3,col:0xb5ad9c,colT:0x9b9282,frentes:[],huecos:[[14,2.2,17,4.2]],fuera(E,R){for(let i=0;i<3;i++)orEn(3+i*7,2+R()*5,R(),0,()=>lq("zinc",[0,5.75,1.5],[0.9,5.76,1.5],[0.9,5.85,0],[0,5.8,0],C3(0x7a4c34)));}},
   {id:9,x:51.3,z:44.6,ang:0.03,W:5.2,L:4.2,ye:2.9,yc:3.5,techo:"a",vuelo:0.35,col:0xb9a48c,colT:0x9a5a42,v:2.1,frentes:[{s:"s",t0:1.2,t1:4.2,d:3.7,tipo:"abierta",baja:0.3,rubro:"vacio"}]},
   // centro comercial de puestos: paso al medio y locales a los lados; atrás, la bóveda de ladrillo
-  {id:48,x:61.7,z:28.2,ang:0.03,W:10.1,L:19.8,ye:4.6,yc:5.5,techo:"b",vuelo:0.2,col:0x5a5c5e,colT:0xa09888,huecos:[[6,12,8,14.5]],gal:[0.25,6.6,9.85,19.5],pasillo:2.8,puestos:{0:"civilian",3:"commercial"},frentes:[
+  {id:48,x:61.7,z:28.2,ang:0.03,W:10.1,L:19.8,ye:4.6,yc:5.5,techo:"b",vuelo:0.2,col:0x5a5c5e,colT:0xa09888,huecos:[[6,12,8,14.5]],gal:[0.25,6.6,9.85,19.5],pasillo:2.8,puestos:{0:"civilian",3:"commercial"},frentes:[{s:"s",t0:3.3,t1:6.8,tipo:"abierta",baja:0},
      {s:"n",t0:0.3,t1:3.1,d:6,tipo:"abierta",rubro:"soda",toldo:0x2a5a3e,caja:[1.9,2.6,"commercial"]},{s:"n",t0:3.4,t1:6.6,tipo:"abierta",baja:0.08},{s:"n",t0:6.9,t1:9.9,d:6,tipo:"vitrina",rubro:"peluqueria",marco:0x1c1d20,letrero:[0x1e2124]}],
    fuera(E){const N=C3(0x1e2124),V=C3(0x2f7a56);suCenefa("n",0,0.1,3.2,3.5,4.75,N);orEn(1.65,0,0,0,()=>acylL("lac",0,4.1,-0.2,0.34,0.02,14,C3(0xb8b49c),true));suCenefa("n",0,3.3,6.7,3.3,5.6,C3(0xdfe2dc),V,0.2);suCenefa("n",0,6.8,10,3.5,4.75,N,C3(0x3f9a78));
      for(const a of [3.25,6.75])orBC("met",a-0.08,-0.12,a+0.08,0,0.2,3.5,N);for(let i=0;i<12;i++){const t=Math.PI*i/12,u=Math.PI*(i+1)/12,P=(q,b)=>[5-Math.cos(q)*2.6,5.2+Math.sin(q)*1.5,b];lq("brick",P(t,1),P(u,1),P(u,6),P(t,6),C3(0x8a6444));lq("brick",[P(t,1)[0],5.2,1],[P(u,1)[0],5.2,1],P(u,1),P(t,1),C3(0x7a5638));}},
@@ -30,13 +29,15 @@ const SA=[
   // local celeste de dos aguas, letrero ancho
   {id:473,x:83,z:28.8,ang:0.03,W:3.8,L:5.6,ye:4.5,yc:6.2,techo:"a",vuelo:0.25,v:2.6,col:0x3f7fae,zocalo:0x2f6594,colT:0x93462f,frentes:[{s:"n",t0:0.35,t1:3.45,d:5,tipo:"abierta",baja:0.5,rubro:"soda",cortina:0x8c9092}],fuera(){suCenefa("n",0,-0.05,3.85,3.05,4.3,C3(0xd9d6cc),C3(0xa83230),0.3);}},
   // nave de puestos de madera y fierro, con reja celeste a la calle
-  {id:1111,x:99.8,z:29.5,ang:0.03,W:15.6,L:39,v:4.3,ye:5.4,yc:7.6,techo:"b",vuelo:0.3,col:0xc9c5b8,zocalo:0x5c86b0,colT:0x9d9c86,huecos:[[4.4,9,6.4,12.5],[9.4,24,11.4,28]],gal:[0.3,7.5,15.3,38.6],pasillo:4.2,puestos:{1:"commercial",4:"civilian",10:"commercial",13:"civilian"},frentes:[
+  {id:1111,x:99.8,z:29.5,ang:0.03,W:15.6,L:42.4,v:4.3,ye:5.4,yc:7.6,techo:"b",vuelo:0.3,col:0xc9c5b8,zocalo:0x5c86b0,colT:0x9d9c86,huecos:[8,14,20,26,32,38].map(b=>[b,0.8,b+1.6,14.8]),gal:[0.3,7.5,15.3,41.9],pasillo:8.6,galPiso:0xb8b09a,puestos:{1:"commercial",4:"civilian",10:"lab",13:"civilian",16:"civilian"},frentes:[{s:"s",t0:3.8,t1:11.8,tipo:"abierta",baja:0},
      {s:"n",t0:0.5,t1:3.6,d:6.6,tipo:"vitrina",rubro:"almacen",marco:0x3f78ae,caja:[2.3,5,"commercial"]},{s:"n",t0:3.9,t1:12.6,tipo:"abierta",baja:0.04},{s:"n",t0:12.9,t1:15.2,d:6.6,tipo:"vitrina",rubro:"libreria",marco:0x3f78ae}],
-   fuera(E,R){suCenefa("n",0,0,15.6,5.15,7.1,C3(0xd6d5cd),0,0.25);orB("wood",-0.1,-0.5,15.7,0,4.75,5.05,C3(0x7a4a30));for(let a=0.4;a<15.5;a+=1.5)orB("wood",a,-0.9,a+0.12,0,4.6,4.75,C3(0x6a4028));
+   fuera(E,R){sgLucarnas(E);suCenefa("n",0,0,15.6,5.15,7.1,C3(0xd6d5cd),0,0.25);orB("wood",-0.1,-0.5,15.7,0,4.75,5.05,C3(0x7a4a30));for(let a=0.4;a<15.5;a+=1.5)orB("wood",a,-0.9,a+0.12,0,4.6,4.75,C3(0x6a4028));
      const A=C3(0x3f78ae);suRejaB(3.95,-0.15,6.4,-0.15,0.2,2.3,A);suRejaB(10.2,-0.15,12.6,-0.15,0.2,2.3,A);suRejaB(6.4,-0.15,5.6,-1.9,0.2,2.3,A);
      for(const [a,b,c] of [[3.2,-3.2,0],[7.4,-3.4,1],[11.4,-3.1,0],[14.2,-3.6,1]]){aseg("met",[a,0.15,b],[a+(c?0.5:0),2.6,b+(c?0.2:0)],0.05,BC.metal);for(let i=0;i<6;i++){const t=i*Math.PI/3,u=t+Math.PI/3,x=a+(c?0.45:0);lq("fab",[x,2.55,b],[x+Math.cos(t)*0.22,1.2,b+Math.sin(t)*0.22],[x+Math.cos(u)*0.22,1.2,b+Math.sin(u)*0.22],[x,2.55,b],C3(0x24408e));}orCol(a-0.15,b-0.15,a+0.15,b+0.15,0.15,2.5);}},
    *dentro(E,R){orPlano("cer",3.8,0.25,12.7,7.5,E.Y+0.004,true,C3(0x8f897c));for(const [x,z,g] of [[5.2,2.6,0.2],[8.4,3.8,-0.3],[11.2,2.4,0.1],[6.6,5.4,0.4]]){rbMesa(x,z,g,E.Y,0x3f6a9a,R()<0.35);rbSilla(x-0.2,z-0.75,0.1,E.Y,0x24408e,R()<0.4);rbSilla(x+0.3,z+0.78,3.1,E.Y,0x24408e,false);}
-     for(let b=2;b<38;b+=4.5){for(const [p,q] of [[0.3,7.8],[7.8,15.3]])aseg("wood",[p,p<1?5.2:7.2,b],[q,p<1?7.2:5.2,b],0.14,C3(0x6a4a30));aseg("wood",[0.3,5.1,b],[15.3,5.1,b],0.14,C3(0x6a4a30));}yield;}},
+     // como en la foto del propio centro: cerchas blancas, islas verdes al medio y segundo piso con ventanas al lado oriente
+     sgCerchas(E,9);yield;for(let b=10,i=1;b<38;b+=4.6,i++){sgIsla(6.4,b,2.8,3,E.Y,R,i);yield;}
+     orB("stuc",12.1,7.5,15.3,41.9,2.75,5.3,BC.blanco);for(let b=8.5,i=0;b<40;b+=4.2,i++)suFalsaB("w",12.1,[b,b+2.8,3.5,4.9],3,1160+i);yield;}},
   // frente angosto de dos pisos con el letrero oxidado
   {id:1112,x:115.7,z:30,ang:0.03,W:7.6,L:27,ye:6.8,techo:"plano",v:2.6,col:0x8a5a3c,zocalo:0x3a3c40,frentes:[{s:"n",t0:0.3,t1:3.5,d:7,tipo:"abierta",baja:0.3,rubro:"libreria",cortina:0x2f5fa8,caja:[2,5.4,"civilian"]},{s:"n",t0:4,t1:7.3,tipo:"cerrada",cortina:0x6a7064}],
    fuera(E,R){orBC("met",0.2,-1.1,3.8,0,2.95,3.6,BC.negro);suFalsaB("n",0,[0.8,3.2,3.9,5.1],2,1121);suFalsaB("n",0,[4.4,6.8,3.9,5.1],2,1122);suCenefa("n",0,0,7.6,5.6,7.1,C3(0xb8ab98));for(let i=0;i<12;i++){const a=0.2+R()*6.8,w=0.2+R()*0.7;orCara("lac","n",-0.172-i*0.0005,a,a+w,5.7+R()*0.6,6.5+R()*0.5,cmul(C3(0x8a4a2c),0.7+R()*0.4));}}},

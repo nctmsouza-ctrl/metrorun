@@ -87,4 +87,4 @@ function suRejaB(a0,b0,a1,b1,y,h,col,paso){const L=Math.hypot(a1-a0,b1-b0),N=Mat
 // reserva el terreno de lo hecho a mano para que el suelo lejano (maipu-lejos-edificios.js, si está) no ponga ahí casas genéricas
 function suReserva(L,m){if(typeof LJ_SIN==="undefined")return;const k=m==null?1:m;for(const E of L){let X,Z;if(E.r){X=[E.r[0]+25,E.r[2]+25];Z=[12-E.r[3],12-E.r[1]];}else{const c=Math.cos(E.ang||0),s=Math.sin(E.ang||0),P=[[0,0],[E.W,0],[E.W,E.L],[0,E.L]];X=P.map(p=>E.x+p[0]*c-p[1]*s);Z=P.map(p=>E.z+p[0]*s+p[1]*c);}
   LJ_SIN.push([Math.min(...X)-k,Math.max(...X)+k,Math.min(...Z)-k,Math.max(...Z)+k]);}}
-function mrSur(){suEsquina();suClinica();suAbril();suPajaritos();suSalud();suPoniente();suParroquia();suManzana();suMonumento();}
+function mrSur(){suEsquina();suClinica();suAbril();suGaleriaPH();suPajaritos();suSalud();suPoniente();suParroquia();suManzana();suMonumento();}

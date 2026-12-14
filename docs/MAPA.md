@@ -318,13 +318,17 @@ _muros: zócalo, franja roja y blanca a media altura, hormigón gris con juntas_
 _portal rojo de la óptica, con la cortina a medio subir_
 `SC_LOTE:6` `SC_E:7` `suClinica:30`
 
-## js/mundo/maipu-sur-5abril.js — 14 KB, 76 líneas
-_galpón de hormigón rayado, al sur del paso de autos_
-`suAbril:74`
+## js/mundo/maipu-sur-galeria.js — 17 KB, 108 líneas
+_a = x - 30 a la altura de cada bloque_
+`SG_A:8` `SG_TIPOS:10` `SG_HONDO:22` `SG_LETRA:23` `sgHilera:24` `SG_N:32` `SG_ISLAS:53` `sgLucarnas:56` `sgCerchas:58` `sgCampana:60` `sgIsla:62` `sgManiqui:68` `sgLona:70` `SG_PASAJE:74` `sgFuera:75` `SG_OESTE:96` `sgOeste:97` `SG_ESTE:101` `sgEste:102` `suGaleriaPH:105`
 
-## js/mundo/maipu-sur-pajaritos.js — 15 KB, 82 líneas
-_malla negra sobre el pasillo, rota a tramos, con sus postes y cables_
-`SP_RUB:8` `suHilera:9` `SP_N:13` `SP_PASILLO:15` `suMarcoMalla:74` `suPajaritos:77` `suToldo:80`
+## js/mundo/maipu-sur-5abril.js — 15 KB, 77 líneas
+_galpón de hormigón rayado, al sur del paso de autos_
+`suAbril:75`
+
+## js/mundo/maipu-sur-pajaritos.js — 10 KB, 60 líneas
+_funeraria y el local de parapeto blanco, con portal de pilares de madera_
+`suMarcoMalla:53` `suPajaritos:56` `suToldo:58`
 
 ## js/mundo/maipu-sur-salud.js — 7 KB, 41 líneas
 _frente: ventanas con cortina a los lados y acceso al centro_
