@@ -378,6 +378,10 @@ _esquina de dos pisos, beige, con franja naranja hacia la calle_
 _edificio verde angosto de tres pisos_
 `abrilNorteConstruir:5` `apPlanchaE:23` `anFrente:25`
 
+## js/mundo/maipu-plaza-monumento.js — 13 KB, 86 líneas
+_terraza de la pirámide, en tierra apisonada con parches, y la explanada de pastelones con franjas oscuras_
+`MMC:9` `mmH:11` `monumentoConstruir:14` `MM_SEND:15` `mmSuelo:17` `mmMuros:28` `mmPiramide:43` `mmMuebles:65` `mmVerde:79`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
