@@ -245,7 +245,7 @@ function updZombisRed(dt){
     const p=B[0],q=B[1]||p,u=q===p?1:clamp((t-p.t)/(q.t-p.t||1),0,1),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);
     const nuevo=!e.g.visible,mv=nuevo||dt<=0?0:Math.hypot(x-e.x,z-e.z)/dt;
     e.vmed=(e.vmed||0)+(mv-(e.vmed||0))*Math.min(1,10*dt);
-    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air?e.y:groundYAt(x,z);
+    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air?e.y:groundYAt(x,z,e.y);
     let r=q.r-p.r;while(r>Math.PI)r-=6.2832;while(r<-Math.PI)r+=6.2832;
     e.g.rotation.y=p.r+r*u;
     e.flash-=dt;e.g.visible=true;

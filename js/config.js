@@ -688,5 +688,7 @@ const CONFIG = {
     horda: { n: 6, nivel: 7, tipos: ["cloaquero", "walker", "runner", "reptante", "spitter"] },
     premio: { armas: ["escopeta", "arpon", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
     xp: 400
-  }
+  },
+  /* ---- Plaza Mayor real (?prueba=real, maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
+  plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } }
 };
