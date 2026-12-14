@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 698 líneas
+## js/config.js — 56 KB, 700 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -279,6 +279,22 @@ _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó ab
 _zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
 `ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:30` `ES_ARB:33` `esSuelo:35` `esObjetos:47`
 
+## js/mundo/maipu-lejos-datos.js — 70 KB, 68 líneas
+_[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
+`MAIPU_LEJOS:4`
+
+## js/mundo/maipu-lejos-casas1.js — 26 KB, 21 líneas
+
+## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
+
+## js/mundo/maipu-lejos.js — 13 KB, 84 líneas
+_saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus calles)_
+`LJ_TIERRA:8` `lejosSin:12` `maipuLejos:15` `ljGrilla:17` `ljRects:32` `ljChoques:34` `ljBarra:38` `ljCaja:41` `ljDibujo:44` `ljArboles:66` `ljCalle:71`
+
+## js/mundo/maipu-lejos-edificios.js — 13 KB, 80 líneas
+_recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
+`LJ_SIN:6` `LJ_MURO:7` `ljAnota:10` `ljOcupa:13` `ljMateriales:15` `LJ_ESC:20` `ljQ:22` `ljChoque:27` `ljEdificios:28` `ljCasa:34` `VID:48` `ljReja:68` `ljVolumen:74`
+
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
@@ -323,9 +339,9 @@ _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:68` `pzVallas:96` `pzRespiradero:101` `pzPlazoleta:108` `pzGlorieta:116`
 
-## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 108 líneas
+## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 109 líneas
 _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
-`pzTira:5` `pzAlcorque:10` `pzArbol:15` `pzArbolito:31` `pzConifera:37` `pzPalma:43` `PZ_PRADOS:50` `pzParque:61` `plazaArboles:82` `qBoxesLibre:107`
+`pzTira:5` `pzAlcorque:10` `PZ_LEVE:13` `pzArbol:16` `pzArbolito:32` `pzConifera:38` `pzPalma:44` `PZ_PRADOS:51` `pzParque:62` `plazaArboles:83` `qBoxesLibre:108`
 
 ## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 66 líneas
 _montón de escombros con polvo debajo. choca: si estorba el paso_

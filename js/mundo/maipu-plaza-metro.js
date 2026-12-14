@@ -73,7 +73,7 @@ const PLAZA_METRO_IDS=new Set([4,5,6,7,8,50]);        // volúmenes genéricos q
 function plazaMetroSin(M){
   const lin=P=>{let n=0;for(let i=0;i<P.length;i+=2)if(plazaMetroTapa(P[i],P[i+1]))n++;return n*2>=P.length;};
   const losa=r=>!plazaMetroTapa((r[0]+r[1])/2,(r[2]+r[3])/2);
-  M=estacionamientoSin(avenidasSin(M));
+  M=lejosSin(estacionamientoSin(avenidasSin(M)));
   return Object.assign({},M,{veredas:M.veredas.filter(losa),plazas:M.plazas.filter(losa),senderos:M.senderos.filter(s=>!lin(s[1])),
     edificios:M.edificios.filter(e=>!PLAZA_METRO_IDS.has(e[0])),arboles:M.arboles.filter(a=>!plazaMetroTapa(a[0],a[1]))});
 }

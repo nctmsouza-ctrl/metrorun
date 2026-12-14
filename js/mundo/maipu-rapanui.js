@@ -7,7 +7,7 @@ const RN={Y:0.15,C:[128.9,-179.3],verde:C3(0x3f7d4a),ocre:C3(0xa35c42),ocreO:C3(
 function rapaNuiConstruir(){
   bEdificio({id:211,x:96,z:-197,ang:0,W:4.2,L:8.8,ye:2.9,yc:4,v:2.3,techo:"b",vuelo:0.4,col:0xc9bfa6,zocalo:0x6c4a3c,colT:0x7c4a44,frentes:[{s:"e",t0:0.6,t1:4.4,d:3.7,tipo:"abierta",baja:0.15,rubro:"club",cortina:0x5a6a60,caja:[0.6,3.1,"civilian"]},{s:"e",t0:5,t1:8.2,tipo:"tapiada"}]});
   const en=(n,f)=>{orFr(0,0,0);AS=ASTAT;ACH=n;ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;f();ACELL=-1;AS=null;ACH="";pyFr();};
-  en("@tenis",rnTenis);en("@rapanui",rnPlaza);rnVerde();}
+  en("@rapanui",rnTenis);en("@rapanui",rnPlaza);rnVerde();}
 /* ---- canchas ---- */
 function rnTenis(){const R=aRand(2201),Y=RN.Y,M=C3(0x5d6763),L=(x0,z0,x1,z1)=>orPlano("pint",Math.min(x0,x1),Math.min(z0,z1),Math.max(x0,x1),Math.max(z0,z1),Y+0.014,true,cmul(RN.linea,0.8+R()*0.25));
   

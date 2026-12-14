@@ -10,7 +10,8 @@ function pzTira(k,o,yaw,L,w,sube,cae,n,col,col2){
 function pzAlcorque(x,z,y,r){ // taza con solera y rejilla a medio robar
   pzPiso("G",[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],y+0.012,0x3c3226);for(const [a,b,w,d] of [[0,-r,r*2+0.12,0.1],[0,r,r*2+0.12,0.1],[-r,0,0.1,r*2],[r,0,0.1,r*2]])pzCaja("PZ_HOR",x+a,y,z+b,w,0.05,d,0,0x8c887e,{sinBase:true});
 }
-const pzTrozo=(a,b,r0,r1,n,seco)=>{if(!SIN_DIBUJO)woodSeg(a[0],a[1],a[2],b[0],b[1],b[2],r0,r1,n,seco?"B|1":"B|0");};
+let PZ_LEVE=false; // árboles del Maipú lejano: sin ramitas con hojas encima y con menos caras
+const pzTrozo=(a,b,r0,r1,n,seco)=>{if(PZ_LEVE){if(!seco&&r0<0.075)return;n=r0>0.14?5:3;}if(!SIN_DIBUJO)woodSeg(a[0],a[1],a[2],b[0],b[1],b[2],r0,r1,n,seco?"B|1":"B|0");};
 // árbol de copa. tipo: 0 plátano (ancho), 1 quillay (cerrado y oscuro), 2 seco
 function pzArbol(x,z,h,tipo,y,sem){
   const R=aRand(sem),r=(a,b)=>a+(b-a)*R(),seco=tipo===2,b=clamp(h*0.032,0.12,0.42),la=r(0,6.3),li=r(0.1,0.5)*(h/10),hf=h*(tipo===1?0.3:0.38),F=[x+Math.cos(la)*li,y+hf,z+Math.sin(la)*li],W=h*(tipo===0?0.42:tipo===1?0.34:0.34);
@@ -21,7 +22,7 @@ function pzArbol(x,z,h,tipo,y,sem){
   const col=tipo===1?[0x3e5040,0x64786a,0x96a894]:R()<0.35?[0x5c5238,0x96864e,0xc0ab68]:[0x4a5c48,0x809474,0xb4c49c],n=tipo===1?6:5+(h>14?2:0);
   for(let i=0;i<n;i++){const a=i/n*6.283+r(-0.3,0.3),k=i%2?1:0.66,e=[F[0]+Math.cos(a)*W*k*r(0.6,0.8),y+h*r(0.6,0.74)+(1-k)*h*0.16,F[2]+Math.sin(a)*W*k*r(0.6,0.8)],mid=[lerp(F[0],e[0],0.5),lerp(F[1],e[1],0.62),lerp(F[2],e[2],0.5)];
     pzTrozo(F,mid,b*0.5,b*0.32,6,seco);pzTrozo(mid,e,b*0.32,b*0.14,5,seco);
-    for(let j=0;j<(seco?5:2);j++){const g=a+r(-1.2,1.2),l=h*r(0.09,0.2),s=j<2?mid:e,f=[s[0]+Math.cos(g)*l,s[1]+l*r(0.4,1.1),s[2]+Math.sin(g)*l];pzTrozo(s,f,b*0.17,0.02,4,seco);if(seco)pzTrozo([lerp(s[0],f[0],0.6),lerp(s[1],f[1],0.6),lerp(s[2],f[2],0.6)],[f[0]+r(-0.6,0.6),f[1]+r(0,0.6),f[2]+r(-0.6,0.6)],0.03,0.01,3,true);}
+    for(let j=0;j<(seco?5:2);j++){const g=a+r(-1.2,1.2),l=h*r(0.09,0.2),s=j<2?mid:e,f=[s[0]+Math.cos(g)*l,s[1]+l*r(0.4,1.1),s[2]+Math.sin(g)*l];pzTrozo(s,f,b*0.17,0.02,4,seco);if(seco&&!PZ_LEVE)pzTrozo([lerp(s[0],f[0],0.6),lerp(s[1],f[1],0.6),lerp(s[2],f[2],0.6)],[f[0]+r(-0.6,0.6),f[1]+r(0,0.6),f[2]+r(-0.6,0.6)],0.03,0.01,3,true);}
     if(seco)continue;const c=W*r(0.95,1.2);
     leafCard3D(e[0],e[1]+c*0.2,e[2],c*1.15,c,a+0.35,r(0.15,0.4),r(-0.2,0.2),col[1],col[2]);leafCard3D(e[0],e[1]+c*0.25,e[2],c*1.1,c*0.95,a+1.9,r(0.2,0.45),r(-0.2,0.2),col[1],col[2]);
     leafCard3D(lerp(e[0],F[0],0.35),e[1]+c*0.05,lerp(e[2],F[2],0.35),c*1.1,c,a+0.9,r(0.9,1.15),r(-0.2,0.2),col[0],col[1]);

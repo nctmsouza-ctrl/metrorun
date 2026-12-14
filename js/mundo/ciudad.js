@@ -205,7 +205,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
     });
     m.customDepthMaterial=LEAF_DEPTH_MAT;
   }
-  g.computeBoundingSphere();
+  g.computeBoundingSphere();if(k.includes("@c"))m.userData.cerca=CONFIG.mundo.radioCerca;else if(k.includes("@f"))m.userData.cerca=CONFIG.mundo.radioMedio; // detalle chico: solo de cerca
   if(k.startsWith("X"))m.renderOrder=3;
   scene.add(m);
   if(m.material.fog!==false)BATM.push(m);
