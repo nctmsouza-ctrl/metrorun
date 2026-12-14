@@ -30,4 +30,7 @@ const va = (n, r, zona, P, caja) => { for (const [t, x, y, z] of P) di(r.lleg(x,
   const a = r(0, -1.5), b = r(1, -1.5), e = w(14.8, 2);
   va("Mercado, rampa poniente", camina(Z, [a[0], 0.15, a[1]]), Z, P, s); va("Mercado, rampa oriente", camina(Z, [b[0], 0.15, b[1]]), Z, P, () => false); va("Mercado, escalera", camina(Z, [e[0], 0.2, e[1]]), Z, P, () => false);
   const q = w(30, 20); va("Mercado, de abajo hacia arriba", camina(Z, [q[0], y, q[1]]), Z, [p("la calle por el poniente", a, 0.15), p("la calle por el oriente", b, 0.15), p("la nave", e, 0.2)], () => false); }
+{ const Z = [-1040, -540, -140, 270], L = J("TV_LUGARES"), r = camina(Z, [-552, 0.15, 21]); let n = 0; for (const [t, x, y, z] of L) if (y < 10 && x > Z[0] && x < Z[1] && z > Z[2] && z < Z[3]) { const ok = r.lleg(x, y, z, 1.2); n += ok; if (!ok) di(false, "Templo: no se llega a " + t + " " + [x, y, z].map(v => v.toFixed(1))); }
+  di(n > 5, "Templo: se llega a " + n + " de " + L.length + " lugares desde el acceso (la torre, con celda más fina, en tools/templo-chequeo.js)");
+  const q = (x, z) => +m.evaluar("pisoHondo(" + x + "," + z + ",1)").toFixed(2); console.log("alturas hacia el poniente", [-550, -620, -700, -764, -820, -890, -930, -1000].map(x => x + ": " + q(x, -100)).join(" · ")); }
 process.exit(malo ? 1 : 0);

@@ -705,6 +705,7 @@ const CONFIG = {
   /* ---- Desniveles del Maipú real (maipu-relieve.js): rectángulos que bajan con todo lo que tienen encima; calle: si se ve asfalto ahí ---- */
   relieve: {
     piscina: { x0: 114, x1: 208, z0: -230, z1: -164, calle: true }, // el parque al sur de la Piscina, 3 m más abajo
+    templo: { x0: -1250, x1: -548, z0: -812, z1: 678, calle: true }, // del acceso del Templo hacia el poniente el terreno cae 4 m
     mercado: { x0: 300, x1: 400, z0: -308, z1: -270, calle: true } // no baja: aquí se abren las rampas y la escalera del subterráneo
   },
   mercadoSub: { zona: { x0: 303, x1: 397, z0: -307, z1: -219 }, piso: -4.25 } // subterráneo del Mercado (maipu-mercado-sub.js)

@@ -76,7 +76,7 @@ scene.add(m);
   }
 // suelo (asfalto mojado PBR: relieve de grano y charcos que reflejan faroles y neón)
 for(const [x0,x1,z0,z1] of sinHoyos(WCX-WW/2-20,WCX+WW/2+20,WCZ-WD/2-20,WCZ+WD/2+20,0,RELIEVE))addBox((x0+x1)/2,-1,(z0+z1)/2,x1-x0,1,z1-z0,"f");
-for(const h of RELIEVE)addBox((h.x0+h.x1)/2,-1,(h.z0+h.z1)/2,h.x1-h.x0,1,h.z1-h.z0,"f");
+for(const h of RELIEVE){const a=Math.max(h.x0,WX0-20),b=Math.min(h.x1,WX1+20),c=Math.max(h.z0,WZ0-20),d=Math.min(h.z1,WZ1+20);addBox((a+b)/2,-1,(c+d)/2,b-a,1,d-c,"f");}
 const asphRepX=(WW+400)/7,asphRepY=(WD+400)/7;
 asphalt.repeat.set(asphRepX,asphRepY);
 if(PBR_ASPH.normalMap)PBR_ASPH.normalMap.repeat.set(asphRepX,asphRepY);

@@ -52,19 +52,24 @@ function relLote(B,C,I,kn){const M=relMezcla(B,C,kn),T=(t,a,b,c)=>{if(t<0)I.p3(a
 // el Templo arma sus propias mallas (tvMallas): se bajan justo antes
 function relTemplo(){for(const z in TVB)for(const m in TVB[z]){const B=TVB[z][m];if(!B.k)continue;
   relMalla(()=>B.p,()=>B.i,()=>B.k,B.i.length,()=>B.n,(u,v,t)=>{for(const [g,s] of [[B.p,3],[B.n,3],[B.u,2],[B.c,3]])for(let k=0;k<s;k++)g.push(g[u*s+k]+(g[v*s+k]-g[u*s+k])*t);return B.k++;},(t,a,b,c)=>{if(t<0)B.i.push(a,b,c);else{B.i[t]=a;B.i[t+1]=b;B.i[t+2]=c;}},()=>{});}}
-/* ---- choques: el suelo se parte en paños de a lo más 7 cm de diferencia; lo alto, en tramos ---- */
-function relRango(q,a,b,c,d){let m=0,M=-99;const nx=Math.max(1,Math.min(60,Math.ceil((b-a)*2))),nz=Math.max(1,Math.min(60,Math.ceil((d-c)*2)));for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const y=relEnZona(q,a+(b-a)*i/nx,c+(d-c)*j/nz);if(y<m)m=y;if(y>M)M=y;}return [m,M];}
-function relCajas(){const mas=[];
+/* ---- choques: el suelo se parte en paños de 7 a 10 cm de diferencia; lo alto, en tramos ---- */
+function relRango(q,a,b,c,d){let m=0,M=-99;const X=[a,b],Z=[c,d];for(const v of q.X)if(v>a&&v<b)X.push(v);for(const v of q.Z)if(v>c&&v<d)Z.push(v); // los extremos están en esquinas y quiebres
+  for(const z of Z)for(const x of X){const y=relEnZona(q,x,z);if(y<m)m=y;if(y>M)M=y;}return [m,M];}
+const relRedondo=(a,b)=>{const w=b-a,p=w>12?5:w>3?1:0,m=(a+b)/2;return p?Math.round(m/p)*p:m;}; // cortes en números redondos, para que calcen entre losas vecinas
+function relCajas(){const mas=[],suelo=[];
   for(const b of boxes)for(const k in REL){const q=REL[k];if(b.x1<=q.x0||b.x0>=q.x1||b.z1<=q.z0||b.z0>=q.z1)continue;
     const w=b.x1-b.x0,d=b.z1-b.z0,f=b.tag==="f",base=f&&b.y0<-0.5;if(!f&&Math.max(w,d)<2.4||b.pu){const y=relEn((b.x0+b.x1)/2,(b.z0+b.z1)/2);b.y0+=y-(f||b.pu?0:0.2);b.y1+=y;break;}
-    const tol=base?0.3:f?0.07:0.3,min=base?1:f?0.3:1,P=[],cola=[[b.x0,b.x1,b.z0,b.z1]];
+    const tol=f?(k==="templo"?0.1:0.07):0.3,min=base?1:f?0.3:1,P=[],cola=[[b.x0,b.x1,b.z0,b.z1]];
     while(cola.length){const [x0,x1,z0,z1]=cola.pop();let c=null;for(const e of [q.x0,q.x1])if(x0<e-1e-6&&x1>e+1e-6)c=["x",e];if(!c)for(const e of [q.z0,q.z1])if(z0<e-1e-6&&z1>e+1e-6)c=["z",e];
-      let m=0,M=0;if(!c){if(x1>q.x0+1e-6&&x0<q.x1-1e-6&&z1>q.z0+1e-6&&z0<q.z1-1e-6){[m,M]=relRango(q,x0,x1,z0,z1);if(M-m>tol){const W=x1-x0,D=z1-z0,xm=(x0+x1)/2,zm=(z0+z1)/2;let dx=0,dz=0;for(let i=0;i<=8;i++){const r=relRango(q,x0,x1,z0+D*i/8,z0+D*i/8),s=relRango(q,x0+W*i/8,x0+W*i/8,z0,z1);dx=Math.max(dx,r[1]-r[0]);dz=Math.max(dz,s[1]-s[0]);}
+      let m=0,M=0;if(!c){if(x1>q.x0+1e-6&&x0<q.x1-1e-6&&z1>q.z0+1e-6&&z0<q.z1-1e-6){[m,M]=relRango(q,x0,x1,z0,z1);if(M-m>tol){const W=x1-x0,D=z1-z0,xm=relRedondo(x0,x1),zm=relRedondo(z0,z1);let dx=0,dz=0;for(const i of [0,0.5,1]){const r=relRango(q,x0,x1,z0+D*i,z0+D*i),s=relRango(q,x0+W*i,x0+W*i,z0,z1);dx=Math.max(dx,r[1]-r[0]);dz=Math.max(dz,s[1]-s[0]);}
         const puedeX=W>min*1.5&&dx>0.01,puedeZ=D>min*1.5&&dz>0.01;if(puedeX&&(!puedeZ||dx>=dz))c=["x",xm];else if(puedeZ)c=["z",zm];}}}
       if(c){if(c[0]==="x")cola.push([x0,c[1],z0,z1],[c[1],x1,z0,z1]);else cola.push([x0,x1,z0,c[1]],[x0,x1,c[1],z1]);continue;}
       P.push([x0,x1,z0,z1,m,M]);}
-    const y0=b.y0,y1=b.y1;P.forEach(([a,c,e,g,m,M],i)=>{const o=i?{...b}:b;o.x0=a;o.x1=c;o.z0=e;o.z1=g;o.y0=y0+m-(m<0?(f?0.3:0.2):0);o.y1=y1+(base?m:f?(m+M)/2:M);if(i)mas.push(o);});break;}
-  for(const b of mas)boxes.push(b);}
+    const y0=b.y0,y1=b.y1;P.forEach(([a,c,e,g,m,M],i)=>{const o=i?{...b}:b;o.x0=a;o.x1=c;o.z0=e;o.z1=g;o.y0=y0+m-(m<0?(f?0.3:0.2):0);o.y1=y1+(f?(m+M)/2:M);if(i)mas.push(o);if(f&&P.length>1)suelo.push(o);});break;}
+  for(const b of mas)boxes.push(b);
+  // las franjas vecinas del mismo alto se juntan en una (el suelo lejano viene en tiras de 2 m)
+  const N=new Map(),fuera=new Set(),n=v=>v.toFixed(2);suelo.sort((a,b)=>a.z0-b.z0);for(const b of suelo){const k=n(b.x0)+n(b.x1)+"|"+n(b.y0)+"|"+n(b.y1),a=N.get(k+n(b.z0));if(a){a.z1=b.z1;fuera.add(b);N.set(k+n(a.z1),a);}else N.set(k+n(b.z1),b);}
+  if(fuera.size){let j=0;for(const b of boxes)if(!fuera.has(b))boxes[j++]=b;boxes.length=j;}}
 /* ---- huecos en el suelo, para bajar a un subterráneo: REL_HUECO lleva polígonos convexos [[x,z]…]; se saca lo que esté a ras de suelo ---- */
 const REL_HUECO=[];
 function relHuecoMalla(P,I,ni,mezcla,tri){for(const H of REL_HUECO){const S=H.reduce((s,p,i)=>{const q=H[(i+1)%H.length];return s+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1,x0=Math.min(...H.map(p=>p[0])),x1=Math.max(...H.map(p=>p[0])),z0=Math.min(...H.map(p=>p[1])),z1=Math.max(...H.map(p=>p[1])),N=I.n;
@@ -95,9 +100,9 @@ function relAplicar(){
   relCajas();relHuecoCajas();SUELO.G.clear();SUELO.n=0;
   for(const k in MODEL_INST)for(const p of MODEL_INST[k].pl)p[1]+=relEn(p[0],p[2]);
   for(const l of [...LS,...FIRES])l.y+=relEn(l.x,l.z);for(const l of SMOKE)l.y+=relEn(l.x,l.z);
-  for(const c of CONFIG.botin.cajas)c.y+=relEn(c.x,c.z);
+  for(const c of [...CONFIG.botin.cajas,...CONFIG.arsenal.cajas]){const y=relEn(c.x,c.z);if(y)c.y=(c.y??0.15)+y;}
   for(const r of INTR){const y=relEn((r.x0+r.x1)/2,(r.z0+r.z1)/2);r.y0+=y;r.y1+=y;}
   for(const u of DUS){const y=relEn((u.x0+u.x1)/2,(u.z0+u.z1)/2);if(y<-0.01)u.rel=y;} // el interior se dibuja al acercarse (stepDU)
   for(const l of TV_LUGARES)l[2]+=relEn(l[1],l[3]);}
-// lo que se arma al acercarse: baja de una vez, con el alto del centro del edificio
-function relUnidad(u){const y=u.rel;for(const k in u.S.B){const p=u.S.B[k].p;for(let i=1;i<p.n;i+=3)p.a[i]+=y;}for(const c of u.cols){c.y0+=y;c.y1+=y;}for(const l of u.lights)l.y+=y;}
+// lo que se arma al acercarse: baja punto por punto, igual que lo fijo; los choques, con el alto del centro
+function relUnidad(u){const y=u.rel;for(const k in u.S.B){const p=u.S.B[k].p;for(let i=0;i<p.n;i+=3)p.a[i+1]+=relEn(p.a[i],p.a[i+2]);}for(const c of u.cols){c.y0+=y;c.y1+=y;}for(const l of u.lights)l.y+=y;}
