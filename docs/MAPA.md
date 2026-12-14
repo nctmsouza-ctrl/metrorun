@@ -259,9 +259,9 @@ _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda d
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 `rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
 
-## js/mundo/maipu-interior-base.js — 8 KB, 57 líneas
+## js/mundo/maipu-interior-base.js — 9 KB, 61 líneas
 _marco de un mueble: x a lo largo de la pared, z hacia adentro_
-`CI_PLAN:9` `ciEn:12` `ciHuella:13` `ciPone:18` `ciHoja:23` `ciCieloRaso:41` `ciMarco:46` `ciEscala:48` `ciBaranda:50` `ciVentana:54`
+`CI_PLAN:9` `ciEn:12` `ciHuella:13` `ciPone:18` `ciHoja:23` `ciGradas:26` `ciCieloRaso:43` `ciMarco:48` `ciEscala:50` `ciBaranda:52` `ciLibre:56` `ciVentana:58`
 
 ## js/mundo/maipu-interior-muebles.js — 19 KB, 59 líneas
 _rollizo acostado a lo largo de z_
@@ -269,6 +269,12 @@ _rollizo acostado a lo largo de z_
 
 ## js/mundo/maipu-interior-casas.js — 16 KB, 66 líneas
 _casa chica de una persona mayor: estar con cocina y un dormitorio_
+
+## js/mundo/maipu-interior-patios.js — 16 KB, 64 líneas
+_taller de confección: corte, bodega con el techo abierto y oficina_
+
+## js/mundo/maipu-interior-oriente.js — 18 KB, 69 líneas
+_sala de clases de 7 m: mesa del profesor al poniente y seis puestos, con alguno menos y sillas botadas_
 
 ## js/mundo/maipu-alberto-llona.js — 6 KB, 44 líneas
 _portón de aspa azul entre la oficina baja y esta hilera: una hoja quedó abierta_
