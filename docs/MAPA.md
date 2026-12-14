@@ -259,9 +259,9 @@ _desde aquí, coordenadas respecto del centro_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-real.js — 45 KB, 532 líneas
+## js/mundo/metro-real.js — 62 KB, 701 líneas
 _---- cotas (y = cara superior del piso) ----_
-`MEZ:11` `PASO:32` `lienzo:34` `tex:38` `material:89` `box:100` `bar:118` `muro:124` `luz:130` `matMosaico:133` `matNombre:148` `boveda:158` `muroVano:176` `perfilOval:184` `perfilTunel:190` `marco:193` `escalera:202` `perfil:252` `piedra:268` `derrumbe:272` `baranda:297` `reticulado:304` `mezanina:315` `caja:367` `hall:400` `bordesAnden:437` `pasarela:448` `tunel:458` `tuneles:489` `update:503` `build:509`
+`MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:435` `torniquetes:440` `boleteria:457` `hallLibre:481` `pagadas:501` `accesoC:525` `OJO:541` `intermedio:542` `ARCO:555` `cambioAnden:556` `brazo:583` `bordesAnden:624` `andenes:633` `tunel:639` `update:670` `BOTIN:677` `build:678`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
@@ -538,7 +538,7 @@ _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:9` `misionSuceso:28` `misionJuego:47` `updMisionesRed:52`
 
-## js/core/escenas.js — 20 KB, 563 líneas
+## js/core/escenas.js — 21 KB, 565 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:332` `block:341` `buildMetroOnce:367`
 
