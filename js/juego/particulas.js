@@ -38,7 +38,7 @@ function updParts(dt){if(!pDirty)return;let any=false;
   for(const p of parts){if(!p.on)continue;p.life-=dt;if(p.life<=0){p.on=false;pMesh.setMatrixAt(p.i,_pZ);continue;}any=true;
     p.vy-=p.g*dt;
     p.x+=p.vx*dt;
-    p.y=Math.max(0.05,p.y+p.vy*dt);
+    p.y=Math.max(p.y<0?-7:0.05,p.y+p.vy*dt);
     p.z+=p.vz*dt;
     const k=p.life/p.max;
     _pM.makeScale(k,k,k).setPosition(p.x,p.y,p.z);

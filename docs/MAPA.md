@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 55 KB, 693 líneas
+## js/config.js — 55 KB, 695 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -30,9 +30,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 5 KB, 105 líneas
+## js/mundo/nivel.js — 5 KB, 110 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:53` `solid:59` `sueloGeo:76`
+`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:13` `sinHoyos:14` `addBox:24` `gridAdd:31` `buildGrid:42` `qBoxesSurface:43` `qBoxes:58` `solid:64` `sueloGeo:81`
 
 ## js/mundo/ciclo-dia.js — 5 KB, 75 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -198,6 +198,30 @@ _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "py
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:127`
 
+## js/mundo/maipu-plaza-metro-base.js — 19 KB, 199 líneas
+_textura repetible pintada a mano, con su relieve y rugosidad_
+`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:139` `pzDentro:142` `pzCaja:144` `pzBarra:154` `PZ_UV:163` `pzMancha:164` `pzHoja:169` `pzMata:171` `pzBaranda:174`
+
+## js/mundo/maipu-plaza-metro.js — 27 KB, 276 líneas
+_prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
+`PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzChoques:80` `PZC:111` `pzMuro:113` `pzDibujaEscala:120` `pzRelleno:138` `pzZonas:145` `pzMalla:155` `pzDibuja:161` `pzPuente:240` `maipuPlazaMetro:272`
+
+## js/mundo/maipu-plaza-metro-accesos.js — 13 KB, 120 líneas
+_pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
+`PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82` `pzEscotilla:108`
+
+## js/mundo/maipu-plaza-metro-mobiliario.js — 14 KB, 122 líneas
+_transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
+`pzQuitasol:7` `pzFarol:20` `pzFarolito:28` `pzBanca:35` `pzMacetero:41` `pzParadero:49` `pzToldo:57` `plazaMobiliario:65` `pzVallas:93` `pzRespiradero:98` `pzPlazoleta:105` `pzGlorieta:113`
+
+## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 106 líneas
+_tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
+`pzTira:5` `pzAlcorque:10` `pzArbol:15` `pzArbolito:31` `pzConifera:37` `pzPalma:43` `PZ_PRADOS:50` `pzParque:61` `plazaArboles:80` `qBoxesLibre:105`
+
+## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 66 líneas
+_montón de escombros con polvo debajo. choca: si estorba el paso_
+`pzEscombros:5` `pzChorreo:13` `pzLosaRota:15` `plazaRuina:19`
+
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
 `ZCAMPS:35` `RAIN:126`
@@ -302,9 +326,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 33 KB, 735 líneas
+## js/juego/combate.js — 33 KB, 736 líneas
 _proyectiles enemigos (los propios están en armas.js)_
-`NOISES:24` `emitNoise:25` `updateNoises:30` `golpeTapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:211` `moveEnemy:218` `hitEnemy:228` `bloaterBurst:256` `killEnemy:263` `premioEnemigo:281` `wander:294` `bossSummon:306` `triggerBossAttack:316` `separateEnemies:358` `updEnemy:376` `dibujarEnemigo:466` `updLights:484` `ss:517` `updZone:521` `lvSprite:534` `lvColor:554` `HBMAT:555` `tacticRole:557` `tacticalTarget:565` `spawnZombieAt:580` `spawnMob:620` `removeEnemy:637` `repartirHorda:639` `updCamps:652` `pensarEnemigos:681` `updCombat:695`
+`NOISES:24` `emitNoise:25` `updateNoises:30` `golpeTapado:35` `enemyCanSee:41` `veA:53` `OBJ:64` `elegirObjetivo:65` `pointInBox:77` `rayHit:84` `hurt:119` `sumarXP:139` `addXP:140` `CC_:150` `DG_:151` `THREAT:152` `threatDanger:153` `campAlert:156` `patrolEnemy:161` `updateCampGroups:174` `campTarget:181` `directorBudget:190` `spawnEnemy:203` `groundYAt:204` `eOverlap:212` `moveEnemy:219` `hitEnemy:229` `bloaterBurst:257` `killEnemy:264` `premioEnemigo:282` `wander:295` `bossSummon:307` `triggerBossAttack:317` `separateEnemies:359` `updEnemy:377` `dibujarEnemigo:467` `updLights:485` `ss:518` `updZone:522` `lvSprite:535` `lvColor:555` `HBMAT:556` `tacticRole:558` `tacticalTarget:566` `spawnZombieAt:581` `spawnMob:621` `removeEnemy:638` `repartirHorda:640` `updCamps:653` `pensarEnemigos:682` `updCombat:696`
 
 ## js/juego/aire.js — 5 KB, 95 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
