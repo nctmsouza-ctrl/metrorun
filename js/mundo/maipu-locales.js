@@ -70,21 +70,21 @@ function mlProductos(x0,x1,y,z0,z1,tipo,R,huecos){let x=x0;const dz=z1-z0,hh=1-(
       pb("plas",x,y,z0,xx,y+hm*0.9,zf,MLB,8);x=xx+0.02;}
     else if(tipo==="perfume"){const w=0.05+R()*0.04,h=0.09+R()*0.08,zf=z0+dz*0.3+w*0.7;pb("glass",x,y,z0+dz*0.3,x+w,y+h,zf,mlRGB(mlPick(R,[0xe8b0c0,0xf0d080,0x9ad0e8,0xc8a0e0,0xe8e0d0])),8);
       pb("cromo",x+w*0.3,y+h,z0+dz*0.3+w*0.2,x+w*0.7,y+h+0.025,z0+dz*0.3+w*0.5,MLM,8);x+=w+0.04;}
-    else if(tipo==="zapato"){const c=mlRGB(mlPick(R,[0x1a1a1c,0x6a4428,0xe8e6e0,0x2a3a6a,0xa82a2a,0x8a8a8a]));
+    else if(tipo==="zapato"){if(x+0.21>x1)break;const c=mlRGB(mlPick(R,[0x1a1a1c,0x6a4428,0xe8e6e0,0x2a3a6a,0xa82a2a,0x8a8a8a]));
       pb("cuero",x,y,z0+0.02,x+0.21,y+0.08,z0+0.28,c,8);pb("cuero",x+0.01,y+0.08,z0+0.03,x+0.2,y+0.12,z0+0.12,c,8|16);mlCara("goma",x,y,x+0.21,y+0.015,z0+0.281,MLB);mlCara("dark",x+0.103,y+0.015,x+0.107,y+0.08,z0+0.281,MLN);x+=0.3;}
-    else if(tipo==="cartera"){const c=mlRGB(mlPick(R,[0x1a1a1c,0x8a5a34,0xd8c8b0,0x7a2230,0x5a6a5a])),w=0.22+R()*0.08;pb("cuero",x,y,z0+0.06,x+w,y+0.16,z0+0.17,c,8);mlCara("cuero",x+w*0.3,y+0.16,x+w*0.34,y+0.24,z0+0.12,c);mlCara("cuero",x+w*0.66,y+0.16,x+w*0.7,y+0.24,z0+0.12,c);mlCara("cuero",x+w*0.3,y+0.225,x+w*0.7,y+0.24,z0+0.12,c);x+=w+0.1;}
-    else if(tipo==="juguete2"){const w=0.07+R()*0.08;pb("plas",x,y,z0+0.04,x+w,y+0.07+R()*0.07,z1,mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0x6a3a2a])),8);x+=w+0.01;} // golosinas
+    else if(tipo==="cartera"){const c=mlRGB(mlPick(R,[0x1a1a1c,0x8a5a34,0xd8c8b0,0x7a2230,0x5a6a5a])),w=Math.min(0.22+R()*0.08,x1-x);pb("cuero",x,y,z0+0.06,x+w,y+0.16,z0+0.17,c,8);mlCara("cuero",x+w*0.3,y+0.16,x+w*0.34,y+0.24,z0+0.12,c);mlCara("cuero",x+w*0.66,y+0.16,x+w*0.7,y+0.24,z0+0.12,c);mlCara("cuero",x+w*0.3,y+0.225,x+w*0.7,y+0.24,z0+0.12,c);x+=w+0.1;}
+    else if(tipo==="juguete2"){const w=Math.min(0.07+R()*0.08,x1-x);pb("plas",x,y,z0+0.04,x+w,y+0.07+R()*0.07,z1,mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0x6a3a2a])),8);x+=w+0.01;} // golosinas
     else if(tipo==="libro"){ // tramo de libros: bloque oscuro y los lomos como caras de altura y color propios
       const zf=z0+Math.min(dz,0.22),n=6+Math.floor(R()*8);let xx=x,hm=0;
       for(let i=0;i<n&&xx<x1-0.04;i++){const w=0.025+R()*0.035,h=0.18+R()*0.1;hm=Math.max(hm,h);mlCara("plas",xx+0.002,y,xx+w-0.002,y+h,zf+0.002,mlRGB(mlPick(R,[0x8a2a2a,0x2a4a7a,0x3a6a3a,0xd8c8a0,0x1a1a1a,0xc87a2a,0xe8e4dc])));xx+=w;}
       pb("plas",x,y,z0,xx,y+hm*0.85,zf,mlRGB(0xd8d2c4),8);x=xx+0.03;}
-    else if(tipo==="juguete"){const w=0.18+R()*0.22,h=0.15+R()*0.25,c=mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0xf08a20])),zf=z0+Math.min(dz,0.3);
+    else if(tipo==="juguete"){const w=Math.min(0.18+R()*0.22,x1-x),h=0.15+R()*0.25,c=mlRGB(mlPick(R,[0xe83a3a,0x3a8ae8,0xf0c020,0x4ab84a,0xe86ab0,0xf08a20])),zf=z0+Math.min(dz,0.3);
       pb("plas",x,y,z0,x+w,y+h,zf,c,8);mlCara("glass",x+w*0.15,y+h*0.3,x+w*0.85,y+h*0.85,zf+0.003,MLB);x+=w+0.03;}
-    else if(tipo==="electro"){const w=0.22+R()*0.2,h=0.15+R()*0.2,zf=z0+Math.min(dz,0.35);pb("plas",x,y,z0,x+w,y+h,zf,mlRGB(mlPick(R,[0xe8e8e4,0x2a2a2c,0xc8ccd0])),8);
+    else if(tipo==="electro"){const w=Math.min(0.22+R()*0.2,x1-x),h=0.15+R()*0.2,zf=z0+Math.min(dz,0.35);pb("plas",x,y,z0,x+w,y+h,zf,mlRGB(mlPick(R,[0xe8e8e4,0x2a2a2c,0xc8ccd0])),8);
       mlCara("plas",x+0.02,y+h*0.3,x+w-0.02,y+h*0.7,zf+0.003,mlRGB(mlPick(R,[0x2a6ab8,0xd83a2a,0x1a1a1c])));x+=w+0.04;}
-    else if(tipo==="doblada"){const w=0.3,c=mlRGB(mlPick(R,ML.pal)),n=3+Math.floor(R()*4),zf=z0+Math.min(dz,0.32);pb("fab",x,y,z0+0.02,x+w,y+n*0.035,zf,mlVar(c,R,0.1),8);
+    else if(tipo==="doblada"){if(x+0.3>x1)break;const w=0.3,c=mlRGB(mlPick(R,ML.pal)),n=3+Math.floor(R()*4),zf=z0+Math.min(dz,0.32);pb("fab",x,y,z0+0.02,x+w,y+n*0.035,zf,mlVar(c,R,0.1),8);
       for(let i=1;i<n;i+=2)mlCara("fab",x,y+i*0.035,x+w,y+i*0.035+0.035,zf+0.002,mlVar(c,R,0.15));x+=w+0.05;}
-    else{const w=0.1+R()*0.12,h=0.1+R()*0.15;pb("plas",x,y,z0,x+w,y+h,z0+Math.min(dz,0.2),mlRGB(mlPick(R,[0xe8e4dc,0xc8b898,0x8a6a4a,0x3a5a7a])),8);x+=w+0.02;}}}
+    else{const w=Math.min(0.1+R()*0.12,x1-x),h=0.1+R()*0.15;pb("plas",x,y,z0,x+w,y+h,z0+Math.min(dz,0.2),mlRGB(mlPick(R,[0xe8e4dc,0xc8b898,0x8a6a4a,0x3a5a7a])),8);x+=w+0.02;}}}
 // ropa colgada en una barra (prendas planas con su colgador)
 function mlColgadas(x0,x1,y,z,R,largo){let x=x0;const L=largo||0.9; // cada prenda es un plano de dos caras de canto a la barra
   while(x<x1-0.05){if(R()<0.3){x+=0.15;continue;}const c=mlVar(mlRGB(mlPick(R,ML.pal)),R,0.12),y0=y-0.06-L*(0.8+R()*0.3),p=pmap(x,z-0.24),q=pmap(x,z+0.24),

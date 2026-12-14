@@ -4,15 +4,16 @@
 "use strict";
 // refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje: 0 a lo largo de x, 1 de z
 function avRefugio(x,z,L,eje,est){
-  const Y=PZM.Y,yaw=eje?Math.PI/2:0,h=2.65,n=Math.max(2,Math.round(L/3)),R=aRand((x*7+z*3+400)|0),P=(u,v)=>eje?[x+v,z+u]:[x+u,z+v],cae=est===2,w=3.1;
-  for(let i=0;i<n;i++){const u=-L/2+0.8+i*(L-1.6)/(n-1),[a,b]=P(u,0),baja=cae&&i>=n-2;pzCaja("PZ_MET",a,Y,b,0.14,baja?1.5:h,0.2,yaw,0x3a4044,{rol:baja?0.12:0});pzChoca(a,Y,b,0.22,h,0.22);
+  const Y=PZM.Y,yaw=eje?Math.PI/2:0,h=2.65,n=Math.max(2,Math.round(L/3)),R=aRand((x*7+z*3+400)|0),P=(u,v)=>eje?[x+v,z+u]:[x+u,z+v],cae=est===2,w=3.1,ub=L/6+0.08,g=0.5,yc=u=>h-(u-ub)*Math.tan(g); // ub: donde se partió la losa; de ahí cuelga con g de caída
+  for(let i=0;i<n;i++){const u=-L/2+0.8+i*(L-1.6)/(n-1),[a,b]=P(u,0),baja=cae&&i===n-1;pzCaja("PZ_MET",a,Y,b,0.14,baja?yc(u)-0.04:h,0.2,yaw,0x3a4044);pzChoca(a,Y,b,0.22,baja?yc(u):h,0.22);
     if(!baja)for(const s of [-1,1]){const q=P(u,s*1.2);pzBarra("PZ_MET",[a,Y+h-0.55,b],[q[0],Y+h,q[1]],0.035,0x3a4044);}}
   const tramo=(u0,u1,y,rol)=>{const [a,b]=P((u0+u1)/2,0);pzCaja("PZ_MET",a,y,b,u1-u0,0.2,w,yaw,0x74281f,{arriba:0x5f5d56,matArriba:"PZ_HOR",rol});pzCaja("PZ_MET",a,y-0.02,b,u1-u0-0.16,0.02,w-0.16,yaw,0x5a5c58,{rol});};
-  if(cae){tramo(-L/2,L/6,Y+h,0);tramo(L/6+0.1,L/2,Y+h-0.62,-0.3);pzEscombros(...((q)=>[q[0],Y,q[1]])(P(L/2-0.6,0.3)),0.7,14,R,false);}else tramo(-L/2,L/2,Y+h,0);
+  if(cae){tramo(-L/2,ub,Y+h,0);{const l=L/2-ub,um=ub+l/2*Math.cos(g),[a,b]=P(um,0),y=Y+h-l/2*Math.sin(g),rol=eje?g:-g;pzCaja("PZ_MET",a,y,b,l,0.2,w,yaw,0x74281f,{arriba:0x5f5d56,matArriba:"PZ_HOR",rol});
+    for(let i=0;i<5;i++){const u=ub+l*Math.cos(g)*(i+0.5)/5,q=P(u,0),e=l*Math.cos(g)/5;pzChoca(q[0],Y+yc(u)-0.1,q[1],eje?w:e,0.36,eje?e:w);}}pzChoca(...(q=>[q[0],Y+h,q[1]])(P(-L/6+0.04,0)),eje?w:L*2/3+0.08,0.2,eje?L*2/3+0.08:w);pzEscombros(...((q)=>[q[0],Y,q[1]])(P(L/2-0.6,0.3)),0.7,14,R,false);}else{tramo(-L/2,L/2,Y+h,0);pzChoca(x,Y+h,z,eje?w:L,0.2,eje?L:w);}
   for(const s of [-0.45,0.45]){const [a,b]=P(0,s);pzCaja("PZ_MET",a,Y+0.42,b,L*0.62,0.05,0.36,yaw,0x596064);for(const u of [-L*0.26,L*0.26]){const q=P(u,s);pzCaja("PZ_MET",q[0],Y,q[1],0.06,0.42,0.3,yaw,0x484e52);}}
   {const [a,b]=P(0,0),l=L*0.62;pzChoca(a,Y,b,eje?1.26:l,0.47,eje?l:1.26);}
   // vidrio a media altura entre columnas: casi todos rotos
-  for(let i=0;i+1<n;i++){const u0=-L/2+0.8+i*(L-1.6)/(n-1),u1=u0+(L-1.6)/(n-1),e=1+(R()*3|0),a=P(u0+0.08,0),b=P(u1-0.08,0);pzQ("PZ_VID",[a[0],Y+0.7,a[1]],[b[0],Y+0.7,b[1]],[b[0],Y+2.2,b[1]],[a[0],Y+2.2,a[1]],0x768682,[[e*0.25+0.002,0],[e*0.25+0.248,0],[e*0.25+0.248,1],[e*0.25+0.002,1]]);const m=P((u0+u1)/2,0.8);pzQuiebre(m[0],Y,m[1],e*3,0.8,R);}
+  for(let i=0;i+1<n-(cae?1:0);i++){const u0=-L/2+0.8+i*(L-1.6)/(n-1),u1=u0+(L-1.6)/(n-1),e=1+(R()*3|0),a=P(u0+0.08,0),b=P(u1-0.08,0);pzQ("PZ_VID",[a[0],Y+0.7,a[1]],[b[0],Y+0.7,b[1]],[b[0],Y+2.2,b[1]],[a[0],Y+2.2,a[1]],0x768682,[[e*0.25+0.002,0],[e*0.25+0.248,0],[e*0.25+0.248,1],[e*0.25+0.002,1]]);const m=P((u0+u1)/2,0.8);pzQuiebre(m[0],Y,m[1],e*3,0.8,R);}
 }
 // cabeza de semáforo: tres luces apagadas, caja negra y ribete blanco. T lleva puntos locales al mundo
 function avCabeza(x,y,z,yaw,rol,viva){
@@ -55,13 +56,13 @@ function avObjetos(){
   avSemaforo(2.9,-160.6,Y,3.14,{brazo:4,cuelga:1});avSemaforo(23,-161.4,Y,3.14,{peaton:1});avSemaforo(-8.2,-157.6,Y,3.14,{});
   // postes y tendido: vereda poniente de Pajaritos y vereda sur de 5 de Abril
   const tira=(P,f)=>{const S=P.map(f);for(let i=0;i+1<S.length;i++){const a=S[i],b=S[i+1];[0,1,2,3].forEach(k=>{if((i*3+k)%5!==2)avCable(a.alto[k],b.alto[k],0.55+k*0.06);});avCable(a.bajo,b.bajo,0.9,0.035);avCable([a.bajo[0],a.bajo[1]-0.3,a.bajo[2]],[b.bajo[0],b.bajo[1]-0.25,b.bajo[2]],1.2,0.024);}return S;};
-  const W=tira([-160.6,-133,-105,-77,-49,-21],(z,i)=>avPoste(-8.15,z,0,{trafo:i===1||i===4,cae:i===3?1.5:0})),S=tira([[12.6,23.8],[40,23.2],[68,23.4],[96,23.5],[124,23.6],[149,23.8]],([x,z],i)=>avPoste(x,z,1.57,{trafo:i===2}));
+  const W=tira([-160.6,-133,-105,-77,-49,-21],(z,i)=>avPoste(-8.15,z,i===3?-0.45:0,{trafo:i===1||i===4,cae:i===3?1.5:0})),S=tira([[12.6,23.8],[40,23.2],[68,23.4],[96,23.5],[124,23.6],[149,23.8]],([x,z],i)=>avPoste(x,z,1.57,{trafo:i===2}));
   for(let k=0;k<4;k++)if(k!==1)avCable(W[5].alto[k],S[0].alto[k],1.3);avCable(W[5].bajo,S[0].bajo,1.5,0.05); // el tendido cruza la esquina en diagonal, como en las fotos
-  avCable(S[3].alto[1],[92,0.05,12.4],0.4);avCable(W[1].alto[2],[1.4,0.2,-122],0.4);avCable(S[5].bajo,[152,0.05,9],0.6,0.03); // los cortados llegan al suelo
+  avCable(S[3].alto[1],[91,0.05,16.6],0.4);avCable(W[1].alto[2],[1.4,0.2,-122],0.4);avCable(S[5].bajo,[152,0.05,9],0.6,0.03); // los cortados llegan al suelo
   // faroles altos de andén y el mástil de la isla
   const cr=0x7d7660;[-152,-138.5,-117,-94,-72,-38].forEach((z,i)=>pzFarol(2.2,z,Y,{h:8.6,yaw:1.57,col:cr,viva:i===1?1:i===4?-1:0,cae:i===3?0.32:0}));[[20.6,-6.2],[47,-6.4],[66,-6.2],[100,-5.8],[121,-5.6],[137,-5.2]].forEach(([x,z],i)=>pzFarol(x,z,Y,{h:8.6,col:cr,viva:i===2?1:0}));[[16,12.6],[44,12.6],[64,12.7],[83,12.8],[104,13.2],[134,14.4]].forEach(([x,z],i)=>pzFarol(x,z,Y,{h:8.6,col:cr,viva:i===0?-1:i===4?1:0,cae:i===2?1.45:0}));
   {const x=23.4,z=-18.2,h=15;pzBarra("PZ_MET",[x,Y,z],[x,Y+h,z],0.2,0x85867e,12,0.1);pzCaja("PZ_HOR",x,Y,z,0.9,0.3,0.9,0,0x6c685f);pzChoca(x,Y,z,0.9,0.3,0.9);pzChoca(x,Y,z,0.4,h,0.4);for(let i=0;i<6;i++){const a=i/6*6.283,p=[x+Math.cos(a)*0.95,Y+h-0.2,z+Math.sin(a)*0.95];pzBarra("PZ_MET",[x,Y+h-0.3,z],p,0.03,0x85867e);pzCaja("PZ_MET",p[0],p[1]-0.2,p[2],0.36,0.24,0.3,-a,0x4c5052,{rol:i===2?0.9:-0.3});}}
-  pzPalma(19.6,-25.6,4.6,Y,617);
+  pzPalma(19.1,-25.2,4.6,Y,617);
   // vallas verdes del borde de los andenes
   const o={alto:0.95,col:0x2a5440,paso:2,barr:0.16,malas:0.14,piso:()=>0},B=(a,b,f)=>pzBaranda([[a[0],Y,a[1]],[b[0],Y,b[1]]],Object.assign({rota:f},o));
   for(const [a,b] of [[-151,-136],[-122,-112],[-99,-88],[-71.5,-67],[-56,-50],[-41,-25]])B([-0.45,a],[-0.45,b],p=>Math.abs(p[2]+92)<1.1||Math.abs(p[2]+30)<1.1);
@@ -71,9 +72,9 @@ function avObjetos(){
   [[-151,A,0],[-147.6,LI,1],[-141,A,1],[-137.5,A,0],[-128,LI,0],[-124.6,A,2],[-118,BL,0],[-112,A,1],[-99,A,0],[-95.5,LI,2],[-89,A,0],[-84,V,1],[-70,A,0],[-66.6,A,1],[-60,A,0],[-55,BL,2],[-43,A,0],[-39.4,A,1],[-33,A,0],[-27,LI,0]].forEach(([z,c,e],i)=>pzToldo(-9.55,z,c,(i%3-1)*0.04,e));
   [[28,LI,0],[45,A,1],[73,V,0],[78,V,0],[84,V,2],[102,A,0],[107,A,1],[112,A,0],[122,A,0],[128.5,LI,1],[135,A,0],[140,A,2]].forEach(([x,c,e])=>pzToldo(x,24.6,c,0,e));
   // barreras de hormigón corridas para cerrar el corredor, y neumáticos quemados
-  [[5.6,-33,0.1],[7.9,-32.6,0.05],[10.6,-31.6,-0.5],[14.4,-32.4,0.2],[17.4,-34.6,0.9,1],[145.6,2.2,1.5],[145.8,5,1.62],[146.6,8.2,1.1,1],[-14.6,7.6,1.57],[-14.4,10.4,1.4]].forEach(([x,z,g,q])=>avJersey(x,0,z,g,{rol:q?0.5:0}));
+  [[6.3,-33,0.1],[8.45,-32.6,0.05],[12,-31.5,-0.5],[14.4,-32.4,0.2],[17.4,-34.6,0.9,1],[145.6,2.2,1.5],[145.8,5,1.62],[146.6,8.2,1.1,1],[-14.6,7.6,1.57],[-14.4,10.4,1.4]].forEach(([x,z,g,q])=>avJersey(x,0,z,g,{rol:q?0.5:0}));
   // bancas sueltas de los andenes
-  for(const [x,z,g,r] of [[2.2,-120,1.57],[2.2,-91,1.57,1],[2.2,-54,1.57],[99,13.3,0],[103.4,13.3,0],[106.8,13.4,0,1],[58,12.8,0],[40,-6.2,0],[57,-6.2,0,1],[103,-5.9,0]])pzBanca(x,Y,z,2,g,{rota:r});
+  for(const [x,z,g,r] of [[2.2,-120,1.57],[2.2,-91,1.57,1],[2.2,-54,1.57],[98.7,13.3,0],[101.8,13.3,0],[106.8,13.4,0,1],[58,12.8,0],[40,-6.2,0],[57,-6.2,0,1],[103,-5.9,0]])pzBanca(x,Y,z,2,g,{rota:r});
 }
 /* ---- la calle rota: parches, baches con agua, grietas, tapas, basura y maleza ---- */
 function avBache(x,z,r,R){
@@ -90,11 +91,11 @@ function avDerrumbe(R){
   for(const [x,z,q] of [[8,-118,1.3],[16.6,-92,1.6],[-4.6,-60,0.9],[19,-58,1.1],[7.4,-47,1.2],[-3,-128,1],[2.6,-4,1.5],[-6.6,7,1.1],[9,18.5,1],[52,0.6,1.4],[88,7.4,1.5],[64,-13.6,1.1],[112,-16,1.2],[119,1.4,1.2],[74,18.6,1],[132,19.4,1.2],[157,4,1.6],[-24,10,1.2],[14,-148,1.2]])avBache(x,z,q,R);
   // el pavimento partido en el medio del cruce: losas de asfalto levantadas
   for(const [x,z,w,g,h] of [[1.2,4.4,1.8,0.3,0.26],[4,1.4,1.5,-0.5,0.2],[-2,7.6,1.6,0.9,0.22],[36,6.8,1.5,0.1,0.2],[9.4,-74,1.5,1.4,0.2]]){pzLosaRota(x,0,z,w,g,h,0x3c3e42);pzMata(x,0,z,0.7,0.45);}
-  for(const [x,z,k,n] of [[-6,-76.5,0.7,16],[-8.4,-168,0.8,16],[12.4,-118,0.5,9],[12.2,-66,0.6,11],[60,4.2,0.6,10],[100,4.6,0.5,8],[21,16.8,0.7,14],[-11,21.6,0.8,16]])pzEscombros(x,0,z,k,n,R,false);
+  for(const [x,z,k,n] of [[-6.4,-79.4,0.7,16],[-8.4,-168,0.8,16],[12.4,-118,0.5,9],[12.2,-66,0.6,11],[60,4.2,0.6,10],[100,4.6,0.5,8],[21,16.8,0.7,14],[-11,21.6,0.8,16]])pzEscombros(x,0,z,k,n,R,false);
   for(const [x,z] of [[6.2,-100],[9.8,-132],[17.8,-76],[14.6,-112],[-5,-88],[-3,-40],[0,0],[12,2],[34,-12],[48,7],[70,0.8],[96,18.8],[110,-11.6],[126,7.6],[148,-13],[-20,12],[-17,-4]])avTapa(x,z,0.34);
   for(const [x,z,g] of [[-7.2,-140,1.57],[-7.2,-96,1.57],[-7.2,-52,1.57],[-7.2,-26,1.57],[5.1,-130,1.57],[5.1,-84,1.57],[5.1,-44,1.57],[21.1,-128,1.57],[21.1,-96,1.57],[21.1,-64,1.57],[60,-18.9,0],[92,-18.7,0],[126,-18.5,0],[50,-9.6,0],[104,-9.2,0],[50,21.9,0],[90,22.2,0],[130,22.4,0],[70,-3.2,0],[84,10.1,0]])avSumidero(x,z,g);
   // barricada quemada: neumáticos, ceniza y fierros
-  for(const [x,z] of [[12.2,-35.4],[148.4,6.4],[-16.4,13]]){pzMancha(1,x,0,z,6,5,R()*6,0x060606);pzMancha(1,x+0.5,0,z,3.6,3.4,R()*6,0x3a3836);for(let i=0;i<9;i++)avNeumatico(x+r(-1.7,1.7),0,z+r(-1.3,1.3),R,R()<0.75);for(let i=0;i<8;i++){const a=R()*6.3;pzBarra("PZ_MET",[x+r(-1,1),0.05,z+r(-1,1)],[x+Math.cos(a)*1.6,r(0.05,0.5),z+Math.sin(a)*1.4],0.012,0x4c3022);}}
+  for(const [x,z] of [[12.2,-35.4],[148.4,6.4],[-16.4,13]]){pzMancha(1,x,0,z,6,5,R()*6,0x060606);pzMancha(1,x+0.5,0,z,3.6,3.4,R()*6,0x3a3836);const N=[];for(let i=0;i<40&&N.length<9;i++){const p=[x+r(-2,2),z+r(-1.6,1.6)];if(N.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<0.9))continue;N.push(p);avNeumatico(p[0],0,p[1],R,R()<0.75);}for(let i=0;i<8;i++){const a=R()*6.3;pzBarra("PZ_MET",[x+r(-1,1),0.05,z+r(-1,1)],[x+Math.cos(a)*1.6,r(0.05,0.5),z+Math.sin(a)*1.4],0.012,0x4c3022);}}
   // maleza y hojas en soleras, separadores y juntas
   for(const k in AV_LOSAS){const P=AV_LOSAS[k];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],n=Math.hypot(b[0]-a[0],b[1]-a[1])*0.42|0;for(let j=0;j<n;j++){const t=R();pzMata(lerp(a[0],b[0],t)+r(-0.14,0.14),0,lerp(a[1],b[1],t)+r(-0.14,0.14),r(0.3,0.8),r(0.14,0.5),R()<0.5?0xc4b282:0xb0bc94);}}}
   for(const S of AV_SEP)for(let i=0;i+1<S.length;i++){const a=S[i],b=S[i+1],n=Math.hypot(b[0]-a[0],b[1]-a[1])*0.4|0;for(let j=0;j<n;j++){const t=R();pzMata(lerp(a[0],b[0],t)+(R()<0.5?-0.36:0.36),0,lerp(a[1],b[1],t)+r(-0.2,0.2),r(0.3,0.8),r(0.14,0.5),0xbcb084);}}

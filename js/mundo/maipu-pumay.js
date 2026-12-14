@@ -106,6 +106,7 @@ const PY_MEC=[ // el plano del centro comercial muestra una sola por tramo, al c
   [-100,50,-91,51.25,"e"],[-100,51.35,-91,52.6,"e"]                    // interior de la multitienda
 ];
 // puertas a la calle: espacio sin muebles detrás de cada una [e0,n0,e1,n1]
+const PY_ASC=[-55.1,64.3,-52.8,66.8]; // ascensor del ala, dentro del local 60: ahí no van muebles
 const PY_PTA=[[-97.1,34,-94.8,38],[-90,34,-88,38],[-77.6,34,-75,38],[-41,75.2,-37,77.4],[-41,87.7,-37,89.7],[-41,92.4,-37,94.4],[-41,96.8,-37,98.6],
   [-129.9,34,-127.5,38],[-117.6,34,-115.4,37],[-57.6,34,-55.4,38],[-46,42.4,-43.6,45],[-41,48.2,-37,50.6],[-40,63.6,-37,65.9],[-41,68.1,-37,70.5]];
 // escalas fijas: [e0,n0,e1,n1, sube hacia]
@@ -127,7 +128,7 @@ function mrPumay(){
   const SEC={},unidad=(e0,n0,e1,n1,fn)=>{const k=Math.floor(((e0+e1)/2-PY_W)/24)+":"+Math.floor(((n0+n1)/2-PY_S)/22),S=SEC[k]||(SEC[k]={e0,n0,e1,n1,f:[]});
     S.e0=Math.min(S.e0,e0);S.n0=Math.min(S.n0,n0);S.e1=Math.max(S.e1,e1);S.n1=Math.max(S.n1,n1);S.f.push(fn);};
   for(const [piso,lista] of [[PY_F1,PY_L1],[PY_F2,PY_L2]])for(const [id,e0,n0,e1,n1,front,rubro,color] of lista){
-    const h=piso>1?(e0>=-61.7&&n0<85?PY_ALA-0.3:PY_TECHO-0.3)-piso:PY_LOSA-piso,bloq=PY_MEC.filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0).map(m=>[m[0]-0.6,m[1]-0.6,m[2]+0.6,m[3]+0.6]).concat(piso>1?[]:PY_PTA.filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0));
+    const h=piso>1?(e0>=-61.7&&n0<85?PY_ALA-0.3:PY_TECHO-0.3)-piso:PY_LOSA-piso,bloq=PY_MEC.filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0).map(m=>[m[0]-0.6,m[1]-0.6,m[2]+0.6,m[3]+0.6]).concat(piso>1?[]:[PY_ASC,...PY_PTA].filter(m=>m[0]<e1&&m[2]>e0&&m[1]<n1&&m[3]>n0));
     unidad(e0,n0,e1,n1,()=>mlLocal({...pyDentro(e0,n0,e1,n1),y:piso,h,front,rubro,color,bloq,seed:Math.round(117000+e0*13+n0*7+piso)}));}
   for(const [e,n,t,y] of PY_MODULOS)unidad(e-1,n-0.7,e+1,n+0.7,()=>{PY=y;PF={ou:pyX(e-1.0),ov:pyZ(n+0.7),k:0};mlModulo(t,aRand(Math.round(e*31+n)));});
   for(const k in SEC){const S=SEC[k],ub=duOf(pyX((S.e0+S.e1)/2),pyZ((S.n0+S.n1)/2),(S.e1-S.e0)/2,(S.n1-S.n0)/2,true);
@@ -402,7 +403,7 @@ function* pumayDetalle(b){
   for(const s of PY_ESC)pumayEscala(s);
   // ascensores: puertas de acero cerradas en ambos pisos
   for(const y of [PY_F1,PY_F2]){pyBC("met",-108.9,74.1,-105.4,77.4,y,y+(y>1?4.1:4.6),PYC.zinc);pyB("cromo",-108.2,77.4,-106.1,77.45,y,y+2.2,C3(0xb8bcbf));}
-  pyBC("met",-55,64.4,-52.9,66,PY_F1,PY_LOSA,PYC.zinc);
+  pyBC("met",-55,64.4,-52.9,66.72,PY_F1,PY_LOSA,PYC.zinc);
   yield;pyFr();
   // decoración del atrio: muro negro con jardineras colgantes, lámparas de mimbre, plantas en maceteros y bancas
   pumayAtrio();yield;pyFr();

@@ -77,10 +77,12 @@ function pzParque(){
 // igual que pzCorta, sirve también para polígonos apenas cóncavos: deja libre el paseo del puente
 const pzRecortaNC=P=>pzRecP(P).filter((p,i,A)=>{const q=A[(i+1)%A.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>0.05;});
 const enPrado=(x,z)=>PZ_PRADOS.some(P=>pzDentro(P,x,z));
+// lejos de las soleras de los prados: un tronco no nace encima de una
+const pzSinSolera=(x,z,d)=>PZ_PRADOS.every(P0=>{const P=pzRecortaNC(P0);return P.every((a,i)=>{const b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],t=clamp(((x-a[0])*u+(z-a[1])*v)/(u*u+v*v),0,1);return Math.hypot(x-a[0]-u*t,z-a[1]-v*t)>d;});});
 function plazaArboles(){
   pzParque();
   const Y=PZM.Y,ya=[],lejos=(x,z,d)=>ya.every(p=>Math.hypot(p[0]-x,p[1]-z)>d);
-  for(const [x,z,h] of [[46,-152.5,7.4],[98,-118.5,6.6],[133,-117,7],[165.6,-112,6.4],[162,-138,7.2]]){pzPalma(x,z,h,Y,(x*7+z*3)|0);ya.push([x,z]);}
+  for(const [x,z,h] of [[46,-152.5,7.4],[98,-118.5,6.6],[133.4,-118.6,7],[165.6,-112,6.4],[162,-138,7.2]]){pzPalma(x,z,h,Y,(x*7+z*3)|0);ya.push([x,z]);}
   pzConifera(111.6,-62,13.5,0.3,41);pzConifera(119,-56,9,0.3,43,true);ya.push([111.6,-62],[119,-56]);
   for(const [x,z,h] of [[126.5,-50.2,6.5],[134,-44.6,5.5]])pzArbol(x,z,h,z>-46?2:1,0.3,(x*9+z)|0);
   // los del modelo del sector que caen en la plaza, menos los que quedarían en el hundido, sobre el puente o encima de algo
@@ -89,16 +91,16 @@ function plazaArboles(){
     if(pzDentro(PZ_PNO,x,z)){ya.push([x,z]);pzArbol(x,z,clamp(h,7,16),i%3===0?2:0,pzPradoNO(x,z)-0.05,i*131+5);continue;} // los grandes del prado norponiente
     if(pzSuelo(x,z)!==Y)continue;const t=pzDt(x,z),s=pzDs(x,z);if(t>0&&t<156&&s>-1.4&&s<PZ_W+1.4)continue;
     if([[-1.2,0],[1.2,0],[0,-1.2],[0,1.2]].some(([a,b])=>pzSuelo(x+a,z+b)!==Y||!pzDentro(PZ_BORDE,x+a,z+b)))continue;
-    if(qBoxesLibre(x,z,0.9)){ya.push([x,z]);const seco=(i*7)%10<3,parque=pzDs(x,z)>PZ_W;
-      if(parque&&i%3===1)pzConifera(x,z,clamp(h*1.5,9,17),Y,i*131+5,seco);else pzArbol(x,z,clamp(parque?h*1.25:h,6,17),seco?2:i%3===0?1:0,Y,i*131+5);}}
+    if(qBoxesLibre(x,z,0.9)&&pzSinSolera(x,z,0.75)){ya.push([x,z]);const seco=(i*7)%10<3,parque=pzDs(x,z)>PZ_W;
+      if(parque&&i%3===1&&pzDs(x,z)>PZ_W+4.5)pzConifera(x,z,clamp(h*1.5,9,17),Y,i*131+5,seco);else pzArbol(x,z,clamp(parque?h*1.25:h,6,17),seco?2:i%3===0?1:0,Y,i*131+5);}}
   // el parque es tupido: cedros, pinos y árboles viejos entre los senderos (foto aérea)
   [[66,-143,14],[90,-146,12],[99,-146,15],[118,-146,13],[130,-149,11],[72,-118,10],[86,-131,13],[107,-124,14],[119,-124,12],[126,-132,15],[139,-118,13],[146,-124,11],[155,-131,14],[158,-116,10],[148,-96,12],[136,-92,13],[122,-92,10],[142,-84,9],[158,-72,11],[148,-70,13],[129,-78,9],[156,-54,10],[147,-41,9],[159,-101,12],[54,-146,11],[58,-141,13],[70,-142,15],[78,-134,12],[84,-149,12],[68,-129,14],[104,-150,13],[112,-146,15],[124,-147,12],[134,-147,14],[108,-139,12],[116,-131,13],[130,-136,12],[153,-142,13],[158,-146,11],[152,-120,14],[141,-122,11],[127,-110,12],[122,-100,11],[132,-104,10],[115,-74,12],[123,-72,11],[137,-64,14],[145,-58,15],[150,-52,13],[142,-50,12],[153,-60,12],[148,-46,11],[96,-121,12],[88,-118,11],[102,-117,10]].forEach(([x,z,h],j)=>{
-    if(!lejos(x,z,3.6)||pzSuelo(x,z)!==Y||pzDs(x,z)<PZ_W+1.6||!qBoxesLibre(x,z,0.9))return;ya.push([x,z]);
-    if(j%2)pzConifera(x,z,h*1.15,Y,j*53+7,j%6===3);else pzArbol(x,z,h,j%8===4?2:j%4?1:0,Y,j*53+7);});
+    if(!lejos(x,z,3.6)||pzSuelo(x,z)!==Y||pzDs(x,z)<PZ_W+1.6||!qBoxesLibre(x,z,0.9)||!pzSinSolera(x,z,0.75))return;ya.push([x,z]);
+    if(j%2&&pzDs(x,z)>PZ_W+4.5)pzConifera(x,z,h*1.15,Y,j*53+7,j%6===3);else pzArbol(x,z,h,j%8===4?2:j%4?1:0,Y,j*53+7);});
   // arbolitos con tutores del prado sur y la terraza: casi todos secos
   for(const [x,z] of [[103,-35],[108.5,-33.4],[113.5,-35.2],[119,-32.6],[125,-34.6],[130,-31.4],[54,-58.5],[46.8,-61.4],[40.6,-64.6]])pzArbolito(x,z,pzSuelo(x,z));
   // hileras que la foto aérea muestra en la vereda de Pajaritos, la terraza y 5 de Abril
-  [[28.2,-139],[28.2,-107],[28.2,-87],[28.2,-67.5],[28.2,-55],[47,-98.5],[53.5,-67],[60.5,-21.8],[79.2,-21.8],[92.5,-21.8],[107,-21.8],[121,-21.8],[138,-22],[150,-22.4],[160,-24],[163.2,-44],[163.8,-63],[164.6,-76],[165.4,-99],[166.4,-131]].forEach(([x,z],j)=>{
+  [[28.2,-139],[28.2,-107],[28.2,-87],[28.2,-67.5],[28.2,-55],[47,-98.5],[55.6,-71.2],[60.5,-21.8],[79.2,-21.8],[92.5,-21.8],[107,-21.8],[121,-21.8],[138,-22],[150,-22.4],[160,-24],[165,-45.4],[163.8,-63],[164.6,-76],[165.4,-99],[166.4,-131]].forEach(([x,z],j)=>{
     if(lejos(x,z,4)&&qBoxesLibre(x,z,0.8)){ya.push([x,z]);pzArbol(x,z,6+((j*37)%30)/10,j%4===1?2:j%3===0?1:0,Y,j*97+11);}});
 }
 // nada que choque a menos de r (todavía no hay grilla: recorre las cajas puestas por la plaza)

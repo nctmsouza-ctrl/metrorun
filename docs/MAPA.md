@@ -191,9 +191,9 @@ _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectá
 _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
 `mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:89` `mlMuroRopa:93` `mlRackRedondo:96` `mlMesaDoblada:103` `mlManiqui:106` `mlProbador:113` `mlLuminoso:117` `mlBancada:119` `mlVitrina:122` `mlJoyas:127` `mlSilla:133` `mlMesaRedonda:136` `ML_PAL:138` `mlPiso:145` `mlCorre:147` `mlDisco:149` `mlMostrador:151` `mlRepisas:153` `mlListones:157` `mlMesaCuad:158` `mlMesaDos:160` `mlRopa:162` `mlLenceria:169` `mlFarmacia:179` `mlPisoTramo:213` `mlJoyeria:214` `mlOptica:220` `mlCalzado:233` `mlDeportes:246` `mlSucursal:258` `mlTelefonia:267` `mlVitrinaFundas:277` `mlElectronica:279` `mlBelleza:286` `mlPeluqueria:293` `mlLibreria:302` `mlPasteleria:309` `mlDonas:322` `mlCafeteria:335` `mlComidaRapida:346` `mlJugueteria:362` `mlCambio:367` `mlSalud:373` `mlDental:380` `mlCajaCompensacion:388` `mlBanos:396` `mlBodega:438` `mlMuroPerfume:446` `mlIslaCosmetica:449` `mlBarraDoble:454` `mlTarima:457` `mlMuroSeccion:459` `mlMuroZapatos:460` `ML_DIB:462` `mlCartel:464` `mlSeccion:467` `mlPasillo:470` `mlMultiEntrada:472` `mlMultiPiso1:479` `mlMultitienda:499` `mlLavadora:519` `mlSofa:521` `mlAmbiente:523` `mlCama:529` `mlComedor:532` `mlModulo:536` `mlVacio:548` `mlLocal:551` `ML_BOTIN:568`
 
-## js/mundo/maipu-pumay.js — 63 KB, 538 líneas
+## js/mundo/maipu-pumay.js — 63 KB, 539 líneas
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
-`PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_PTA:109` `PY_ESC:112` `PUMAY:115` `PY_MODULOS:116` `mrPumay:118` `SEC:127` `PY_ROT:142` `mlPuntoCaja:148` `pumayFachadas:150` `pumayMultiFachada:181` `pyCajon:204` `pySal:213` `pyVidriera:216` `pyCafe:226` `pumayFrentesSur:230` `pumayTorre:244` `pumayPajaritos:263` `pumayMesaTerraza:304` `PY_CL:307` `pumayTechos:308` `pumayClaraboya:354` `pumayClima:364` `pumayLejos:366` `pumayMampara:415` `pumayMultiMuros:421` `pumayCenefa:431` `pumayBaranda:433` `pumayTabiques:439` `PY_LETRA:448` `pumayFrente:450` `pumayMecanica:476` `pumayEscala:491` `pyLampara:498` `pyReja:503` `pyMacetero:509` `pumayCostado:511` `pumayAtrio:516`
+`PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyVidriera:217` `pyCafe:227` `pumayFrentesSur:231` `pumayTorre:245` `pumayPajaritos:264` `pumayMesaTerraza:305` `PY_CL:308` `pumayTechos:309` `pumayClaraboya:355` `pumayClima:365` `pumayLejos:367` `pumayMampara:416` `pumayMultiMuros:422` `pumayCenefa:432` `pumayBaranda:434` `pumayTabiques:440` `PY_LETRA:449` `pumayFrente:451` `pumayMecanica:477` `pumayEscala:492` `pyLampara:499` `pyReja:504` `pyMacetero:510` `pumayCostado:512` `pumayAtrio:517`
 
 ## js/mundo/maipu-pajaritos-locales.js — 34 KB, 212 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
@@ -227,13 +227,13 @@ _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las gra
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
 `PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82` `pzEscotilla:108`
 
-## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 122 líneas
+## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 125 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
-`pzQuitasol:7` `pzFarol:20` `pzFarolito:28` `pzBanca:35` `pzMacetero:41` `pzParadero:49` `pzToldo:57` `plazaMobiliario:65` `pzVallas:93` `pzRespiradero:98` `pzPlazoleta:105` `pzGlorieta:113`
+`pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:68` `pzVallas:96` `pzRespiradero:101` `pzPlazoleta:108` `pzGlorieta:116`
 
-## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 106 líneas
+## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 108 líneas
 _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
-`pzTira:5` `pzAlcorque:10` `pzArbol:15` `pzArbolito:31` `pzConifera:37` `pzPalma:43` `PZ_PRADOS:50` `pzParque:61` `plazaArboles:80` `qBoxesLibre:105`
+`pzTira:5` `pzAlcorque:10` `pzArbol:15` `pzArbolito:31` `pzConifera:37` `pzPalma:43` `PZ_PRADOS:50` `pzParque:61` `plazaArboles:82` `qBoxesLibre:107`
 
 ## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 66 líneas
 _montón de escombros con polvo debajo. choca: si estorba el paso_
@@ -243,9 +243,9 @@ _montón de escombros con polvo debajo. choca: si estorba el paso_
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
 `AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `avSumidero:89`
 
-## js/mundo/maipu-avenidas-objetos.js — 15 KB, 104 líneas
+## js/mundo/maipu-avenidas-objetos.js — 16 KB, 105 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
-`avRefugio:6` `avCabeza:18` `avSemaforo:24` `avPoste:32` `avCable:40` `avNeumatico:42` `avObjetos:43` `avBache:79` `avDerrumbe:84`
+`avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_

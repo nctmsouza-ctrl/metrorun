@@ -13,6 +13,7 @@ function pzQuitasol(x,z,o){
     const A=T(p[0]*b,h,p[1]*b),B=T(q[0]*b,h,q[1]*b),C=T(q[0]*W,H,q[1]*W),D=T(p[0]*W,H,p[1]*W),m=(u,v,t)=>u.map((n,j)=>n+(v[j]-n)*t);
     if(roto){pzQ("PZ_LON",A,m(A,B,0.5),m(D,C,0.36),D,col);const f=m(D,C,0.62),F=[f[0],f[1]-0.9-R()*0.8,f[2]];pzP("PZ_LON",[B,C,m(D,C,0.7)],col);pzP("PZ_LON",[m(D,C,0.36),m(A,D,0.8),F],dimc(col,0.8));}
     else pzQ("PZ_LON",A,B,C,D,col);
+    if(o.cae)for(let a=0.25;a<1;a+=0.25)for(let t=0.2;t<1;t+=0.2){const q=m(m(A,D,a),m(B,C,a),t);if(q[1]<Y+2.4)pzChoca(q[0],Math.max(Y,q[1]-0.3),q[2],0.8,q[1]-Math.max(Y,q[1]-0.3)+0.05,0.8);} // la lona tumbada también estorba
     pzBarra("PZ_MET",A,D,0.035,g,6);pzBarra("PZ_MET",D,C,0.04,g,6);pzBarra("PZ_MET",m(A,B,0.5),m(D,C,0.5),0.022,g,6);}
   if(o.cae){for(let i=0;i<7;i++){const p=T(0,0.4+i*0.5,0);pzChoca(p[0],Y,p[2],1,Math.max(0.5,p[1]-Y+0.4),1);}}else pzChoca(x,Y,z,0.95,3.4,0.95);
 }
@@ -51,6 +52,7 @@ function pzParadero(z0,z1,est){
   for(let i=0;i<=n;i++){const z=lerp(z0+0.15,z1-0.15,i/n);pzCaja("PZ_MET",xb-0.1,Y,z,0.08,h,0.08,0,0x6c7276);pzChoca(xb-0.1,Y,z,0.1,h,0.1);if(i%2===0)pzBarra("PZ_MET",[xb-0.1,Y+h-0.5,z],[xa+0.6,Y+h,z],0.028,0x6c7276);}
   for(let i=0;i<n;i++){const a=lerp(z0+0.15,z1-0.15,i/n),b=lerp(z0+0.15,z1-0.15,(i+1)/n),e=R()*4|0;pzQ("PZ_VID",[xb-0.1,Y+0.25,b],[xb-0.1,Y+0.25,a],[xb-0.1,Y+2.2,a],[xb-0.1,Y+2.2,b],0x768682,[[e*0.25+0.002,0],[e*0.25+0.248,0],[e*0.25+0.248,1],[e*0.25+0.002,1]]);if(e<3)pzChoca(xb-0.1,Y+0.25,(a+b)/2,0.08,1.95,b-a);pzQuiebre(xb-0.6,Y,(a+b)/2,e*4,0.7,R);}
   pzCaja("PZ_MET",(xa+xb)/2,Y+h,cz,xb-xa,0.16,L,0,0x7f2a24,{arriba:0x5c6062,rol:est===2?0.1:0});pzCaja("PZ_MET",(xa+xb)/2,Y+h-0.02,cz,xb-xa-0.1,0.02,L-0.1,0,0x9a9d9c,{rol:est===2?0.1:0});
+  pzChoca((xa+xb)/2,Y+h,cz,xb-xa,0.16,L);
   pzCaja("PZ_MET",xb-0.55,Y+0.45,cz,0.38,0.05,L*0.7,0,0x5b6266);for(const k of [-0.3,0.3])pzCaja("PZ_MET",xb-0.55,Y,cz+k*L,0.06,0.45,0.3,0,0x4c5255);pzChoca(xb-0.55,Y,cz,0.38,0.5,L*0.7);
 }
 // toldo de feria de 3 x 3: en pie, vencido o en el suelo
@@ -59,8 +61,9 @@ function pzToldo(x,z,col,yaw,est){
   for(let i=0;i<4;i++){const [a,b]=e[i],[c,d]=e[(i+1)%4],A=T(a,H[i],b),B=T(c,H[(i+1)%4],d);
     if(i!==falta)pzP("PZ_LON",[A,B,top],dimc(col,0.85+i*0.06));const g=0.28;if(est<2)pzQ("PZ_LON",[A[0],A[1]-g,A[2]],[B[0],B[1]-g*(0.5+R()),B[2]],B,A,dimc(col,0.8));
     pzBarra("PZ_MET",A,B,0.018,0x9aa0a0);pzBarra("PZ_MET",T(a+(est?(R()-0.5)*0.6:0),0,b),A,0.022,0x9aa0a0);if(H[i]>1)pzChoca(T(a,0,b)[0],Y,T(a,0,b)[2],0.1,H[i],0.1);}
+  if(est===2)pzChoca(x,Y,z,1.7,0.5,1.7);else if(est===1)pzChoca(T(1,0,1)[0],Y,T(1,0,1)[2],1,1,1); // la lona en el suelo se pisa; la esquina vencida no se atraviesa
   if(est<2){pzCaja("PZ_HOR",T(0.2,0,0.7)[0],Y+0.7,T(0.2,0,0.7)[2],2,0.04,0.7,yaw,0x6a5842,{rol:est?0.2:0});for(const k of [-0.8,0.8])pzCaja("PZ_HOR",T(0.2+k,0,0.7)[0],Y,T(0.2+k,0,0.7)[2],0.05,0.7,0.6,yaw,0x4c3f30);const p=T(0.2,0,0.7),[c,s]=pzGira(yaw);pzChoca(p[0],Y,p[2],2*c+0.7*s,0.74,2*s+0.7*c);
-    for(let i=0;i<4;i++){const q=T((R()-0.5)*2.4,0,(R()-0.5)*2.4);pzCaja("PZ_HOR",q[0],Y,q[2],0.45,0.26,0.34,R()*3,[0x7a5a34,0x3c5a6a,0x6a6a60][i%3],{cab:R()<0.3?0.9:0});}}
+    for(let i=0;i<4;i++){const q=T(-1+i*0.66,0,-0.15-R()*0.95),v=R()<0.3;pzCaja("PZ_HOR",q[0],v?Y+0.13:Y,q[2],0.45,0.26,0.34,R()*3,[0x7a5a34,0x3c5a6a,0x6a6a60][i%3],{cab:v?0.9:0});}}
 }
 function plazaMobiliario(){
   const Y=PZM.Y,YE=PZM.YE,R=PZM.R;
@@ -69,7 +72,7 @@ function plazaMobiliario(){
   // faroles: explanada, puente y bordes
   for(const [x,z,y,o] of [[83.7,-39.4,YE,{viva:1}],[97.5,-39.6,YE,{}],[72,-61,YE,{yaw:0.3,viva:2}],[97.2,-71.5,YE,{yaw:-0.78}],[111,-26.2,Y,{h:8,viva:-1}],[60.4,-69.5,Y,{yaw:1.57}],[60.4,-47,Y,{yaw:1.57,viva:1}],[46.6,-92.5,Y,{viva:1}],[29.4,-74,Y,{yaw:1.57,h:8}],[29.4,-98,Y,{yaw:1.57,h:8,viva:1}],[29.4,-124,Y,{yaw:1.57,h:8}],[29.8,-48,Y,{yaw:1.57,h:8,viva:-1}],[75,-21,Y,{h:8,viva:1}],[140,-21,Y,{h:8}],[167.4,-128,Y,{h:8,yaw:1.57}],[165.6,-70,Y,{h:8,yaw:1.57,viva:1}]])pzFarol(x,z,y,o);
   for(const t of [14,32,50,112,130,146]){const [x,z]=pzD(t,PZ_W+0.45);pzFarol(x,z,Y,{h:5,uno:1,yaw:0.78+1.57,viva:t===32||t===130?1:0});}
-  [[70,-134],[86,-140],[101,-133],[121,-133],[138,-127],[92,-113.5],[112,-101.5],[128,-88],[143,-100],[146,-76],[133,-66],[152,-66],[58,-150],[108,-149],[148,-146]].forEach(([x,z],i)=>pzFarolito(x,z,i%4===1));
+  [[70,-134],[86,-140],[101,-133],[121,-133],[138,-127],[92,-113.5],[112,-101.5],[128,-88],[143,-100],[146,-76],[133,-66],[152.7,-67.4],[57.4,-151.4],[108,-149],[148,-146]].forEach(([x,z],i)=>pzFarolito(x,z,i%4===1));
   // bancas y maceteros de la explanada y la terraza
   for(const [x,z,l,g,r] of [[74.5,-47,2.6,-0.78],[80.5,-53.2,2.6,-0.78],[90,-46.5,2.6,-0.78,1],[96.5,-51,2.6,-0.78],[74.6,-70.5,2.4,0.4],[82.6,-70.2,2.6,-0.78],[89,-74.5,2.4,0.78,1],[99,-60.5,2.6,0.6]])pzBanca(x,YE,z,l,g,{rota:r});
   for(const [x,z,l,g,r] of [[53.6,-73.6,2.4,0],[47.2,-73.6,2.4,0],[54,-50.8,2.4,1.57],[40.6,-70,2.4,1.57],[47,-57.5,2.4,0,1],[60.3,-56,2.2,1.57],[60.3,-76,2.2,1.57],[32.6,-82,2.4,1.57],[32.6,-45,2.4,1.57]])pzBanca(x,Y,z,l,g,{rota:r});
@@ -87,7 +90,7 @@ function plazaMobiliario(){
   {const x=27.6,z=-42.6;pzCaja("PZ_MET",x,Y,z,2,2.5,3,0,0x33483c);pzCaja("PZ_MET",x,Y+2.5,z,2.4,0.14,3.4,0,0x22302a);for(let i=0;i<17;i++)pzCaja("PZ_MET",x+1.02,Y+0.3+i*0.12,z,0.03,0.1,2.6,0,dimc(0x6a7274,0.8+R()*0.3),{cab:i>4&&i<11?(R()-0.5)*0.04:0});pzChoca(x,Y,z,2,2.6,3);mmAdd(x,z,2,3);}
   // feria: azules, lila y verdes; la mayoría ya no se sostiene
   const A=0x2f4f78,LI=0x6a5a80,V=0x3d6a4e;
-  for(const [x,z,c,g,e] of [[70,-25.6,A,0,0],[73.4,-25.5,A,0.05,1],[84.6,-25.7,V,0,0],[88.2,-25.4,A,-0.06,2],[98.8,-25.5,LI,0.1,1],[114,-25.4,A,0,0],[117.5,-25.6,A,0.04,2],[129,-25.5,V,0,1],[47.4,-24.2,A,0,0],[51,-24,A,0.03,1],[54.6,-24.1,LI,0,0],[77.2,-25.6,A,0,0],[103.2,-25.4,LI,0.05,0],[106.8,-25.5,V,0,2],[139.6,-25.4,A,0,0],[152.6,-27,A,0.1,1],[156.4,-26.8,A,0,0],[156,-22.6,V,0,2],[29.5,-131.4,LI,0,0],[36.6,-122,LI,0.2,1],[46.6,-39.2,A,0,0],[46.8,-43.2,LI,0.12,1],[58.8,-32.2,A,0.2,0],[29.4,-129,A,0,0],[29.5,-125.2,A,-0.05,1],[29.6,-118,V,0.08,0],[29.4,-114.2,LI,0,2]])pzToldo(x,z,c,g,e);
+  for(const [x,z,c,g,e] of [[70,-25.6,A,0,0],[73.4,-25.5,A,0.05,1],[84.6,-25.7,V,0,0],[88.2,-25.4,A,-0.06,2],[98.8,-25.5,LI,0.1,1],[114,-25.4,A,0,0],[117.5,-25.6,A,0.04,2],[129,-25.5,V,0,1],[47.4,-24.2,A,0,0],[51,-24,A,0.03,1],[54.6,-24.1,LI,0,0],[77.2,-25.6,A,0,0],[103.2,-25.4,LI,0.05,0],[106.8,-25.5,V,0,2],[139.6,-25.4,A,0,0],[152.6,-27,A,0.1,1],[156.4,-26.8,A,0,0],[156,-22.6,V,0,2],[29.5,-132.1,LI,0,0],[36.6,-122,LI,0.2,1],[46.6,-39.2,A,0,0],[46.8,-43.2,LI,0.12,1],[56.4,-31,A,0.2,0],[29.4,-129,A,0,0],[29.5,-125.95,A,-0.05,1],[29.6,-118,V,0.08,0],[29.4,-114.2,LI,0,2]])pzToldo(x,z,c,g,e);
 }
 // vallas peatonales verdes junto a la calzada
 function pzVallas(){
