@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 707 líneas
+## js/config.js — 58 KB, 714 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -30,9 +30,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 5 KB, 111 líneas
+## js/mundo/nivel.js — 6 KB, 114 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:14` `sinHoyos:15` `addBox:25` `gridAdd:32` `buildGrid:43` `qBoxesSurface:44` `qBoxes:59` `solid:65` `sueloGeo:82`
+`WX0:5` `HOYOS:8` `HONDO:10` `RELIEVE:13` `pisoHondo:16` `sinHoyos:17` `addBox:27` `gridAdd:34` `buildGrid:45` `qBoxesSurface:46` `qBoxes:61` `solid:67` `sueloGeo:85`
 
 ## js/mundo/ciclo-dia.js — 5 KB, 82 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -64,9 +64,9 @@ _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmera
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HIDU:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:234` `aStore:285` `abat:286` `aq:296` `abx:316` `FRM:325` `setFr:326` `WP:336` `lq:337` `alb:340` `fq:346` `hq:349` `lrb:354` `aseg:360` `acylL:367` `ivMinus:373` `rectMinus:383` `wallF:406` `floorF:407` `acolW:412` `acol:419` `alit:425` `gridDel:426` `ALODM:436` `aflush:437` `juntarChicos:464`
 
-## js/mundo/arquitectura-unidades.js — 12 KB, 221 líneas
+## js/mundo/arquitectura-unidades.js — 13 KB, 222 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
-`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:48` `setHid:62` `GFX:63` `updArq:64` `SDO:98` `sideC:99` `sideL:100` `asp:102` `sbx:103` `sq:108` `opsOf:112` `holesOf:113` `roomOf:117` `AWHT:123` `propUV:124` `sprop:125` `glassFake:130` `lodShell:139` `detShell:165` `winAsm:187` `doorAsm:214`
+`DUID:4` `duOf:5` `wsz:14` `regB:16` `AQ_IN:31` `duDist:32` `stepDU:34` `freeDU:49` `setHid:63` `GFX:64` `updArq:65` `SDO:99` `sideC:100` `sideL:101` `asp:103` `sbx:104` `sq:109` `opsOf:113` `holesOf:114` `roomOf:118` `AWHT:124` `propUV:125` `sprop:126` `glassFake:131` `lodShell:140` `detShell:166` `winAsm:188` `doorAsm:215`
 
 ## js/mundo/arquitectura-partes.js — 13 KB, 231 líneas
 _soportes laterales de fierro bajo el toldo_
@@ -303,13 +303,21 @@ _ventanas de un muro: vidrio (o tablas) con marco y palillos; t = cuáles van ta
 _sala de atención de público: mesón con separaciones, bancas y números botados_
 `REV:8` `maceta:16` `pileta:18` `REC:21` `alcaldiaPatio:55` `recintoConstruir:69` `juzgadoConstruir:72` `recintoPatio:98` `MU_ARB:112` `recintoSuelo:115`
 
-## js/mundo/maipu-mercado.js — 15 KB, 83 líneas
+## js/mundo/maipu-mercado.js — 14 KB, 81 líneas
 _lucernarios chicos, en coordenadas del mundo_
-`MER:8` `MERC:13` `mercadoConstruir:16` `merLado:22` `merFuera:38` `merPergola:55` `merBanca:57` `merTinaja:59` `merTerraza:60` `merPatioSur:65` `merPatioNorte:71` `merSuelo:78`
+`MER:8` `MERC:13` `mercadoConstruir:16` `merLado:22` `merFuera:38` `merPergola:55` `merBanca:57` `merTinaja:59` `merTerraza:60` `merPatioSur:65` `merPatioNorte:71` `merSuelo:76`
 
 ## js/mundo/maipu-mercado-interior.js — 10 KB, 55 líneas
 _lista de puestos: i, esquina a, plano b del frente, lado al que mira_
 `MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
+
+## js/mundo/maipu-mercado-sub.js — 17 KB, 101 líneas
+_rampas en coordenadas del mundo: esquina, giro y si se baja hacia donde crece el largo; va0, va1: hasta dónde _
+`MSU:6` `mercadoSubHuecos:17` `mercadoSubConstruir:20` `msRampa:37` `msEscalera:50`
+
+## js/mundo/maipu-relieve.js — 13 KB, 109 líneas
+_X, Z: líneas donde el terreno puede quebrarse (incluyen los bordes de la zona); alto(x,z): cuánto baja en cada_
+`REL:7` `relZona:9` `relEnZona:14` `relEn:18` `relPlano:20` `relCorte:28` `relMalla:32` `relLote:50` `relTemplo:53` `relRango:56` `relCajas:59` `REL_HUECO:74` `relHuecoMalla:75` `relHuecoCajas:82` `relAplicar:91` `relUnidad:108`
 
 ## js/mundo/maipu-piscina.js — 13 KB, 73 líneas
 _fondo del vaso: [z, profundidad]_
@@ -318,6 +326,10 @@ _fondo del vaso: [z, profundidad]_
 ## js/mundo/maipu-piscina-camarines.js — 9 KB, 50 líneas
 _ventana corrida con barrotes por fuera_
 `cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmRojo:22` `cmBanca:27` `cmCasilleros:28` `pabellonConstruir:42`
+
+## js/mundo/maipu-piscina-sur.js — 7 KB, 51 líneas
+_alto del terreno: borde en z -230, talud hasta el muro de piedra y fondo parejo; al sur vuelve a nivel en ramp_
+`PSU:6` `psAlto:8` `psSuelo:13` `psMurete:20` `psEscalera:25` `psGradas:29` `psMuroPiedra:37` `psBordes:42` `piscinaSurConstruir:45` `desnivelesConstruir:50`
 
 ## js/mundo/maipu-ramirez.js — 10 KB, 74 líneas
 _senderos: puntos, ancho, color_
@@ -567,6 +579,9 @@ _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o 
 
 ## js/mundo/maipu-templo-solido.js — 240 KB, 194 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:193`
+
+## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
+`TVR_N:6` `temploRelieve:8`
 
 ## js/mundo/maipu-templo.js — 4 KB, 44 líneas
 _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; las calles vecinas quedan afuera_

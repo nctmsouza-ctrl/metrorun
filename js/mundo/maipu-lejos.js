@@ -1,8 +1,8 @@
 /* Metrorunners · js/mundo/maipu-lejos.js — el suelo del Maipú real alrededor de la plaza: del Templo Votivo (x -961) al Estadio (x 899).
    Lee MAIPU_LEJOS (maipu-lejos-datos.js, generado por tools/maipu-lejos.js). Con las calles arma un campo de distancias en una grilla de
    2 m: lo que no es calzada lleva losa de 0,15 m, con la solera siguiendo el borde real de la calle. El sector de la plaza (VIEJO) no se toca,
-   salvo el PARCHE del sur, donde faltaban calles. Todo plano. En la realidad el recinto del Templo está unos 9 m más abajo que el cruce (473 contra 482 m s.n.m.): para
-   hacerlo, la bajada cabe pareja en 5 de Abril entre x -275 y x -540 (3,4 %), sumando una altura h(x) a las losas, casas y calles con x < -275.
+   salvo el PARCHE del sur, donde faltaban calles. Se arma plano; desde
+   el acceso del Templo hacia el poniente el terreno baja después, al final de la construcción (maipu-templo-relieve.js).
    Corre igual en el servidor (solo choques). Script clásico. */
 "use strict";
 const LJ={C:2,Y:0.15,G:null,H:new Map(),COL:{9:0x67763f,1:0x6e6a64,2:0x5c6a40,3:0x8a6244,4:0x3f4144,5:0x2c5560,6:0x77736a,7:0x7c4434,8:0x6d6350}};

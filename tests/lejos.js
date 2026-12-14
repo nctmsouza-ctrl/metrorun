@@ -3,7 +3,7 @@
 "use strict";
 process.env.MAPA_PRUEBA = "real"; const m = require("../sim/cargar-mundo.js").cargarMundo(), J = s => JSON.parse(m.evaluar("JSON.stringify(" + s + ")")); let malo = 0;
 const di = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) malo++; };
-const L = J("MAIPU_LEJOS"), B = J("boxes.map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.y1,b.tag])"), altas = B.filter(b => b[5] > 0.5), losas = B.filter(b => b[6] === "f" && Math.abs(b[5] - 0.15) < 0.02);
+const L = J("MAIPU_LEJOS"), B = J("boxes.map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.y1,b.tag,relEn((b.x0+b.x1)/2,(b.z0+b.z1)/2)])"), altas = B.filter(b => b[5] > 0.5), losas = B.filter(b => b[6] === "f" && Math.abs(b[5] - 0.15 - b[7]) < 0.06);
 di(L.casas.length > 1500 && L.calles.length > 300, L.casas.length + " casas y " + L.calles.length + " calles");
 const sobre = (x, z) => losas.some(b => x > b[0] - 0.6 && x < b[1] + 0.6 && z > b[2] - 0.6 && z < b[3] + 0.6);
 const caidas = L.casas.filter(c => !sobre(c[0] / 10, c[1] / 10)); di(!caidas.length, "todas las casas están sobre una manzana, no en la calle" + (caidas.length ? ": " + JSON.stringify(caidas.slice(0, 5)) : ""));

@@ -702,5 +702,12 @@ const CONFIG = {
   plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } },
   /* ---- City Point real (?prueba=real, maipu-citypoint.js): el rectángulo del supermercado subterráneo y su bajada ---- */
   piscinaReal: { hoyo: { x0: 165, x1: 191, z0: -294, z1: -244 } }, // vaso de la piscina municipal (Maipú real); bordes impares en x y pares en z, como la grilla de maipu-lejos.js
-  cityPoint: { hoyo: { x0: -78, x1: -15.1, z0: -126.8, z1: -95.4 } }
+  cityPoint: { hoyo: { x0: -78, x1: -15.1, z0: -126.8, z1: -95.4 } },
+  /* ---- Desniveles del Maipú real (maipu-relieve.js): rectángulos que bajan con todo lo que tienen encima; calle: si se ve asfalto ahí ---- */
+  relieve: {
+    piscina: { x0: 114, x1: 208, z0: -230, z1: -164, calle: true }, // el parque al sur de la Piscina, 3 m más abajo
+    templo: { x0: -1250, x1: -548, z0: -812, z1: 678, calle: true }, // del acceso del Templo hacia el poniente el terreno cae 4 m
+    mercado: { x0: 300, x1: 400, z0: -308, z1: -270, calle: true } // no baja: aquí se abren las rampas y la escalera del subterráneo
+  },
+  mercadoSub: { zona: { x0: 303, x1: 397, z0: -307, z1: -219 }, piso: -4.25 } // subterráneo del Mercado (maipu-mercado-sub.js)
 };
