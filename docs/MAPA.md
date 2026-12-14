@@ -382,6 +382,14 @@ _edificio verde angosto de tres pisos_
 _terraza de la pirámide, en tierra apisonada con parches, y la explanada de pastelones con franjas oscuras_
 `MMC:9` `mmH:11` `monumentoConstruir:14` `MM_SEND:15` `mmSuelo:17` `mmMuros:28` `mmPiramide:43` `mmMuebles:65` `mmVerde:79`
 
+## js/mundo/maipu-chacabuco.js — 10 KB, 52 líneas
+_edificio por su frente sur: de x0 a x1, fachada en zf, fondo L_
+`cjToldos:8` `chacabucoConstruir:9` `giRayadoO:36` `cjCalle:38`
+
+## js/mundo/maipu-obra.js — 16 KB, 78 líneas
+_fuente de soda azul con toldos verdes_
+`obraConstruir:6` `obFrente:29` `obGrua:70`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
