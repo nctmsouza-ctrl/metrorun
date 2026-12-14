@@ -275,6 +275,10 @@ _butaca quemada: queda el fierro y, a veces, un trozo del tapiz naranjo_
 _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó abierto, y por un paño caído al ori_
 `rapaNuiConstruir:7` `rnTenis:12` `rnBanca:32` `rnMuro:37` `rnBaranda:42` `rnTubo:44` `rnPlaza:45` `rnVerde:73`
 
+## js/mundo/maipu-estacionamiento.js — 12 KB, 76 líneas
+_zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
+`ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:30` `ES_ARB:33` `esSuelo:35` `esObjetos:47`
+
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
 `MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
