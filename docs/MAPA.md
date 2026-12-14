@@ -303,40 +303,48 @@ _solo se dibuja el nivel en que se está; en la escala, también los vecinos; de
 _recepción del instituto, espera junto a la escala y restos en los pasillos_
 `ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
-## js/mundo/maipu-sur-base.js — 11 KB, 88 líneas
+## js/mundo/maipu-sur-base.js — 12 KB, 91 líneas
 _desde la calle se dibuja el primer piso; adentro, el piso propio; en la escala, también los vecinos_
-`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `suCenefa:82` `suRejaB:85` `mrSur:87`
+`SUR_HECHOS:7` `SUC:8` `SU_TORRES:10` `suTorre:11` `suVer:22` `suMarco:24` `suFalso:36` `suVentana:37` `suLetrero:40` `suJuntas:43` `suCortina:45` `suDiagonal:47` `suChaflan:50` `suClima:52` `suReja:54` `suB:60` `suFalsaB:80` `suCenefa:82` `suRejaB:85` `suReserva:88` `mrSur:90`
 
 ## js/mundo/maipu-sur-rubros.js — 10 KB, 48 líneas
 _minimercado de esquina: murales de frío al fondo, góndolas bajas, mesón de caja y máquina de café_
 
-## js/mundo/maipu-sur-esquina.js — 12 KB, 76 líneas
+## js/mundo/maipu-sur-esquina.js — 12 KB, 77 líneas
 _muros: zócalo, franja roja y blanca a media altura, hormigón gris con juntas_
 `SE_MINI:7` `SE_DENT:35` `SE_OFI:58` `suEsquina:75`
 
-## js/mundo/maipu-sur-clinica.js — 5 KB, 31 líneas
+## js/mundo/maipu-sur-clinica.js — 5 KB, 32 líneas
 _portal rojo de la óptica, con la cortina a medio subir_
 `SC_LOTE:6` `SC_E:7` `suClinica:30`
 
-## js/mundo/maipu-sur-5abril.js — 14 KB, 75 líneas
+## js/mundo/maipu-sur-5abril.js — 14 KB, 76 líneas
 _galpón de hormigón rayado, al sur del paso de autos_
 `suAbril:74`
 
-## js/mundo/maipu-sur-pajaritos.js — 15 KB, 81 líneas
+## js/mundo/maipu-sur-pajaritos.js — 15 KB, 82 líneas
 _malla negra sobre el pasillo, rota a tramos, con sus postes y cables_
 `SP_RUB:8` `suHilera:9` `SP_N:13` `SP_PASILLO:15` `suMarcoMalla:74` `suPajaritos:77` `suToldo:80`
 
-## js/mundo/maipu-sur-salud.js — 7 KB, 40 líneas
+## js/mundo/maipu-sur-salud.js — 7 KB, 41 líneas
 _frente: ventanas con cortina a los lados y acceso al centro_
 `SS_A:7` `SS_E:8` `suSalud:39`
 
-## js/mundo/maipu-sur-poniente.js — 12 KB, 56 líneas
+## js/mundo/maipu-sur-poniente.js — 12 KB, 57 líneas
 _galería La Colonia: cuerpo blanco de dos pisos, alero de tejas y pasillo de puestos de ropa_
 `suPoniente:55`
 
-## js/mundo/maipu-sur-parroquia.js — 7 KB, 45 líneas
+## js/mundo/maipu-sur-parroquia.js — 7 KB, 46 líneas
 _techo: esquinas bajas, cumbrera en diagonal de norte a suroriente_
 `sqFuera:25` `suParroquia:41`
+
+## js/mundo/maipu-sur-manzana.js — 13 KB, 72 líneas
+_hogar: camas armadas sin ropa, sillones corridos y repisas de loza casi vacías_
+`SM_PAL:16` `SM_T:17` `SM_E:40` `SM_C:55` `suManzana:70`
+
+## js/mundo/maipu-sur-monumento.js — 17 KB, 77 líneas
+_tira de locales iguales: q = lista de "tipo:rubro:botín" (a abierta, v vitrina, c cerrada, t tapiada)_
+`suMural:9` `SN_K:71` `suQuioscos:72` `suMonumento:75`
 
 ## js/mundo/maipu-real.js — 14 KB, 202 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_

@@ -73,3 +73,4 @@ const SE_OFI={id:103,r:[-3,-47.8,18,-27.2],F:[0.2,4],T:7.5,P:[[[-3,-44.6,6.2,-27
     // reja de tubos a la vereda, con los portones abiertos
     for(const [a,b] of [[-33.6,-27.4],[-44.2,-40.4]])suReja(w-3.3,a,w-3.3,b,0.15,2.1,C.alum,0.2);suReja(w-3.3,-40.4,w-1.2,-41.6,0.15,2.1,C.alum,0.2);suReja(w-3.3,-44.6,w-0.9,-44.9,0.15,2.1,C.alum,0.2);}};
 function suEsquina(){for(const E of [SE_MINI,SE_DENT,SE_OFI])suTorre(E);}
+suReserva([SE_MINI,SE_DENT,SE_OFI]);

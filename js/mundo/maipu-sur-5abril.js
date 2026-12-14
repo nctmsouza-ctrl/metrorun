@@ -72,3 +72,4 @@ const SA=[
      for(const [i,a] of [1.8,5.8,9.9,13.9,17.9].entries()){suFalsaB("n",0,[a,a+3.3,4.1,6.3],3,1151+i);if(i===1)continue;for(let k=0;k<3;k++)aseg("met",[a-0.2,4.3+k*0.32,-1.85],[a+3.5,4.3+k*0.32,-1.85],0.04,BC.metal);}}}
 ];
 function suAbril(){for(const E of SA)suB(E);}
+suReserva(SA);

@@ -53,3 +53,4 @@ const SO=[
    fuera(E){for(let i=0;i<4;i++)suFalsaB("n",0,[0.8+i*3.1,3.4+i*3.1,3.9,5.4],3,1030+i);orBC("stuc",0,-5,13.4,0,2.95,3.2,BC.blanco);for(const a of [0.2,4.4,8.8,13])orBC("stuc",a-0.15,-4.9,a+0.15,-4.6,0.15,2.95,BC.blanco);suCenefa("n",-5,1,6,3,3.7,C3(0x4a7a9a),BC.blanco,0.08);}}
 ];
 function suPoniente(){for(const E of SO)suB(E);}
+suReserva(SO);

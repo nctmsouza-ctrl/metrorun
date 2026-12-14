@@ -78,3 +78,4 @@ function suPajaritos(){for(const E of SP){if(E===SP_PASILLO){orEdificio({id:E.id
   else if(E.abierto)suToldo(E);else suB(E);}}
 // cubierta de postes sin muros
 function suToldo(E){orEdificio({id:E.id,x:E.x,z:E.z,ang:E.ang,W:E.W,L:E.L,alto:E.ye+0.2,kind:"tienda",dia:()=>1,botin:[],fuera(){orBC("zinc",0,0,E.W,E.L,E.ye,E.ye+0.08,C3(E.col));for(let a=0.2;a<E.W;a+=5.2)for(const b of [0.2,E.L-0.3]){orBC("met",a,b,a+0.1,b+0.1,0.15,E.ye,BC.grisO);}},lejos(){},dentro:function*(){yield;}});pyFr();}
+suReserva(SP);suReserva([SP_PASILLO]);

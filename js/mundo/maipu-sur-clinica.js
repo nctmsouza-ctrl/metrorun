@@ -28,3 +28,4 @@ const SC_E={id:49,r:SC_LOTE,F:[0.2,3.65,6.95,10.25],T:13.3,P:[[SC_LOTE],[SC_LOTE
     pyBC("memb",w+0.3,s+0.3,e-0.3,m,6.7,6.95,C3(0x8a867c));for(const [a,b] of [[65,-31],[66.6,-31],[69,-31.2],[71.5,-32],[65.4,-33.4]])suClima(a,b,6.95,1.3);pyBC("met",65,-34.6,71,-34,7.1,7.6,C.zinc);pyBC("met",64.6,-32.4,65,-30,7.1,7.6,C.zinc);
     pyBC("memb",w+0.3,m+0.3,e-0.3,n-0.3,12.95,13.3,C3(0x9b9385));for(const [a,b,c] of [[65,-22,5.2],[65.6,-27.4,3.8]]){pyBC("conc",a,b,a+c,b+4,13.3,13.55,C.hormO);for(let i=0;i<2;i++)for(let j=0;j<2;j++)pyB("glass",a+0.2+i*c/2,b+0.2+j*2,a+c/2-0.1+i*c/2,b+1.9+j*2,13.55,13.6,C.vid);for(const t of [0,0.5,1])aseg("met",pyP3(a+c*t,13.65,b),pyP3(a+c*t,13.65,b+4),0.08,C.alum);}}};
 function suClinica(){suTorre(SC_E);}
+suReserva([SC_E]);

@@ -56,7 +56,7 @@ function suReja(e0,n0,e1,n1,y,h,col,paso){const hz=Math.abs(e1-e0)>Math.abs(n1-n
   if(hz)pyCol(Math.min(e0,e1),n0-0.05,Math.max(e0,e1),n0+0.05,y,y+h);else pyCol(e0-0.05,Math.min(n0,n1),e0+0.05,Math.max(n0,n1),y,y+h);}
 /* ---- edificios B y C: los del kit, más galería, segundo piso de mentira y cajas propias ---- */
 // E.gal=[a0,b0,a1,b1]: galería de puestos a los dos lados de un pasillo a lo largo de b; E.puestos={i:tabla} los que llevan caja
-const suPuestos=E=>{const [a0,b0,a1,b1]=E.gal,m=(a0+a1)/2,pas=E.pasillo||2.4,n=Math.max(1,Math.floor((b1-b0)/2.9)),L=(b1-b0)/n,o=[];for(let i=0;i<n;i++)for(const l of [0,1])o.push({i:i*2+l,l,a0:l?m+pas/2:a0,a1:l?a1:m-pas/2,b0:b0+L*i,b1:b0+L*(i+1)});return o;};
+const suPuestos=E=>{const [a0,b0,a1,b1]=E.gal,m=(a0+a1)/2,pas=E.pasillo||2.4,n=Math.max(1,Math.floor((b1-b0)/2.9)),L=(b1-b0)/n,o=[];for(let i=0;i<n;i++)for(const l of [0,1])o.push({i:i*2+l,l,a0:l?m+pas/2:a0,a1:l?a1:m-pas/2,b0:b0+L*i,b1:b0+L*(i+1),fin:i===n-1});if(!E.paso)return o;const pisa=q=>q&&!q.l&&q.b1>E.paso[0]&&q.b0<E.paso[1];return o.map(q=>pisa(o[q.i+2])?Object.assign(q,{fin:true}):q).filter(q=>!pisa(q));}; // E.paso=[b0,b1]: boca lateral, sin puestos del lado poniente
 function suB(E){E.Y=E.Y||0.2;
   if(E.gal){const d=E.dentro;E.dentro=function*(E,R){yield* suGaleria(E,R);if(d)yield* d(E,R);};}
   const u=bEdificio(E);orFr(E.x,E.z,E.ang);
@@ -65,7 +65,7 @@ function suB(E){E.Y=E.Y||0.2;
 function* suGaleria(E,R){const [a0,b0,a1,b1]=E.gal,y=E.Y,h=2.5,P=suPuestos(E);orPlano("cer",a0,b0,a1,b1,y+0.004,true,C3(E.galPiso||0x9d978a));
   for(const q of P){const c=q.l?q.a0:q.a1,s=q.l?"w":"e",f=q.l?a1:a0,caja=E.puestos&&E.puestos[q.i],t=caja?1:R(),col=cmul(BC.cosas[Math.floor(R()*7)%7],0.75),k=cmul(BC.blanco,0.78+R()*0.14);
     // tabiques bajos entre puestos, viga con letrero y cortina
-    orBC("pint",q.a0,q.b0,q.a1,q.b0+0.07,y,y+h,k);if(q.i>=P.length-2)orBC("pint",q.a0,q.b1-0.07,q.a1,q.b1,y,y+h,k);
+    orBC("pint",q.a0,q.b0,q.a1,q.b0+0.07,y,y+h,k);if(q.fin)orBC("pint",q.a0,q.b1-0.07,q.a1,q.b1,y,y+h,k);
     const lx=q.l?[c-0.1,c+0.06]:[c-0.06,c+0.1];orB("met",lx[0],q.b0,lx[1],q.b1,y+2.15,y+h,BC.grisO);orCol(lx[0],q.b0,lx[1],q.b1,y+2.15,y+h);orCara("lac",s,q.l?c-0.105:c+0.105,q.b0+0.12,q.b1-0.12,y+2.19,y+h-0.04,col);
     if(t<0.4){bCortina(s,c,q.b0+0.08,q.b1-0.08,y,y+2.15,1,C3([0x8c9296,0x7a7f74,0x9a8a6e][q.i%3]));continue;}
     if(t<0.52){orEn((q.a0+q.a1)/2,(q.b0+q.b1)/2,0,0,()=>orEscombro(0,0,Math.min(1,(q.a1-q.a0)*0.42),1,y,1,14,R));continue;}
@@ -84,4 +84,7 @@ function suCenefa(s,c,t0,t1,y0,y1,col,tinta,g){const e=s==="e"||s==="s"?1:-1,d=g
 // reja de terreno en el marco del edificio
 function suRejaB(a0,b0,a1,b1,y,h,col,paso){const L=Math.hypot(a1-a0,b1-b0),N=Math.max(1,Math.round(L/(paso||0.17))),P=(t,u)=>[a0+(a1-a0)*t,y+u,b0+(b1-b0)*t];for(const u of [0.14,h-0.06])aseg("met",P(0,u),P(1,u),0.045,col);for(let i=0;i<=N;i++)aseg("met",P(i/N,i%14?0.14:0),P(i/N,i%14?h-0.06:h),i%14?0.018:0.07,col);
   orCol(Math.min(a0,a1)-0.04,Math.min(b0,b1)-0.04,Math.max(a0,a1)+0.04,Math.max(b0,b1)+0.04,y,y+h);}
-function mrSur(){suEsquina();suClinica();suAbril();suPajaritos();suSalud();suPoniente();suParroquia();}
+// reserva el terreno de lo hecho a mano para que el suelo lejano (maipu-lejos-edificios.js, si está) no ponga ahí casas genéricas
+function suReserva(L,m){if(typeof LJ_SIN==="undefined")return;const k=m==null?1:m;for(const E of L){let X,Z;if(E.r){X=[E.r[0]+25,E.r[2]+25];Z=[12-E.r[3],12-E.r[1]];}else{const c=Math.cos(E.ang||0),s=Math.sin(E.ang||0),P=[[0,0],[E.W,0],[E.W,E.L],[0,E.L]];X=P.map(p=>E.x+p[0]*c-p[1]*s);Z=P.map(p=>E.z+p[0]*s+p[1]*c);}
+  LJ_SIN.push([Math.min(...X)-k,Math.max(...X)+k,Math.min(...Z)-k,Math.max(...Z)+k]);}}
+function mrSur(){suEsquina();suClinica();suAbril();suPajaritos();suSalud();suPoniente();suParroquia();suManzana();suMonumento();}

@@ -42,3 +42,4 @@ function suParroquia(){const e=SQ;orEdificio({id:104,x:e.x,z:e.z,ang:0,W:e.W,L:e
     botin:[{id:"b104-altar",rotulo:"SAGRARIO",a:9.4,b:3,y:e.y+0.36,tabla:"civilian"},{id:"b104-colecta",rotulo:"COLECTA",a:15.6,b:25,y:e.y,tabla:"civic"},{id:"b104-acopio",rotulo:"AYUDA",a:24.4,b:7,y:e.y,tabla:"civilian"}]});
   // anexo: sacristía y salón
   suB({id:1041,x:-118,z:97.4,ang:0,W:8.8,L:19.4,ye:3.6,techo:"plano",v:2.5,col:0xc2b498,zocalo:0x8a6a50,frentes:[{s:"w",t0:3,t1:7,d:7.6,tipo:"abierta",baja:0,rubro:"tramites",caja:[2,4.4,"civic"]},{s:"w",t0:10,t1:16,d:7.6,tipo:"abierta",baja:0.1,rubro:"soda",caja:[3.4,3.6,"commercial"]}]});}
+suReserva([SQ]);

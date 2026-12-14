@@ -37,3 +37,4 @@ const SS_E={id:35,r:[68,-158,122,-120],F:[0.2,4.1],T:7.9,P:[[SS_A,SS_B,SS_C],[SS
     pyBC("zinc",SS_B[0]+0.1,SS_B[1]+0.3,SS_B[2]-0.3,SS_B[3]-0.3,7.95,8.2,C3(0x9a9a90));pyBC("zinc",SS_C[0]+0.3,SS_C[1]+0.3,SS_C[2],SS_C[3]-0.3,7.95,8.2,C3(0x8f9684));
     for(let i=0;i<9;i++)suClima(78+(i%3)*2.6,-151+Math.floor(i/3)*8.4,8.2,1.5);pyBC("met",77,-149,77.6,-127,8.4,9,C.zinc);pyBC("met",72,-143.5,76,-139,8.2,10,C3(0xa29a86));}};
 function suSalud(){suTorre(SS_E);}
+suReserva([SS_E]);
