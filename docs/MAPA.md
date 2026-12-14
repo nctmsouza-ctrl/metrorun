@@ -358,6 +358,14 @@ _[centro x, z, ancho de oriente a poniente, largo de norte a sur, giro en grados
 _la franja entre la solera y la vereda es de esta cuadra: sin árboles sueltos del mapa general_
 `PT_T:4` `transversalFrente:8` `ptSeto:9` `ptCerco:12` `ptTramo:13` `ptEsquina:39`
 
+## js/mundo/maipu-bomberos.js — 13 KB, 74 líneas
+_chaquetón colgado con su casco; rollo de manguera_
+`BOM:6` `BOC:8` `boTraje:10` `boRollo:11` `bomberosConstruir:44` `bomPatio:62`
+
+## js/mundo/maipu-abril-poniente.js — 13 KB, 58 líneas
+_banda de plancha acanalada en el frente norte_
+`apPlancha:22` `abrilPonienteConstruir:23` `apVereda:49`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
