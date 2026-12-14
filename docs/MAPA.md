@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 696 líneas
+## js/config.js — 56 KB, 698 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -30,9 +30,9 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 5 KB, 110 líneas
+## js/mundo/nivel.js — 5 KB, 111 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
-`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:13` `sinHoyos:14` `addBox:24` `gridAdd:31` `buildGrid:42` `qBoxesSurface:43` `qBoxes:58` `solid:64` `sueloGeo:81`
+`WX0:5` `HOYOS:8` `HONDO:10` `pisoHondo:14` `sinHoyos:15` `addBox:25` `gridAdd:32` `buildGrid:43` `qBoxesSurface:44` `qBoxes:59` `solid:65` `sueloGeo:82`
 
 ## js/mundo/ciclo-dia.js — 5 KB, 82 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
@@ -195,7 +195,7 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyVidriera:217` `pyCafe:227` `pumayFrentesSur:231` `pumayTorre:245` `pumayPajaritos:264` `pumayMesaTerraza:305` `PY_CL:308` `pumayTechos:309` `pumayClaraboya:355` `pumayClima:365` `pumayLejos:367` `pumayMampara:416` `pumayMultiMuros:422` `pumayCenefa:432` `pumayBaranda:434` `pumayTabiques:440` `PY_LETRA:449` `pumayFrente:451` `pumayMecanica:477` `pumayEscala:492` `pyLampara:499` `pyReja:504` `pyMacetero:510` `pumayCostado:512` `pumayAtrio:517`
 
-## js/mundo/maipu-pajaritos-locales.js — 34 KB, 213 líneas
+## js/mundo/maipu-pajaritos-locales.js — 35 KB, 213 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
 `PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:41` `pjIsla:46` `pjCajas:48` `pjSilla:50` `pjMesa:52` `pjJuego:54` `pjPanel:57` `pjPerchero:60` `pjMesaPilas:63` `pjVitrinaBaja:64` `pjMuroZapatos:67` `pjAcero:70` `pjCampana:76` `pjSillon:77` `pjCarro:78` `pjSuper:81` `pjBodega:96` `pjBanos:103` `pjFarmacia:108` `pjConveniencia:113` `pjCafe:116` `pjHamburguesas:123` `pjZapatillas:126` `pjOptica:130` `pjBazar:136` `PJ_ROPA:139` `pjProbadores:140` `pjModa:142` `pjBelleza:147` `pjCalzadoNinos:152` `pjAccesorios:156` `pjJoyas:159` `pjManicure:162` `pjHogar:166` `pjMedico:172` `pjComida:183` `pjMesas:189` `pjTerraza:190` `pjJuegos:191` `pjVacioL:202` `PJ_ARMA:205` `pjLocal:208`
 
@@ -223,7 +223,7 @@ _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
 `OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
-## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
+## js/mundo/maipu-smapa.js — 11 KB, 96 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
 `SMC:9` `SM_VANOS:12` `smapaConstruir:13` `smFuera:18` `smCelosia:75` `smLejos:93`
 
@@ -251,7 +251,23 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-real.js — 13 KB, 199 líneas
+## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
+_registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
+`MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
+
+## js/mundo/maipu-citypoint.js — 20 KB, 167 líneas
+_qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpLosa:38` `cpSuelos:39` `cpPlacas:52` `cpVentanal:54` `cpAcceso:57` `cpLetra:61` `cpDisco:63` `cpPlaca:65` `cpPatio:104` `cpBajada:120` `cpTorre:131` `cpTechos:147` `cpLejos:160`
+
+## js/mundo/maipu-citypoint-locales.js — 26 KB, 118 líneas
+_góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
+`CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_LOCALES:95`
+
+## js/mundo/maipu-citypoint-interior.js — 13 KB, 106 líneas
+_plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:40` `cpMecanica:52` `cpMarco:61` `CP_LADOS:71` `cpTienda:73` `cpVestibulo:78` `cpComidas:90` `cpHall:98`
+
+## js/mundo/maipu-real.js — 14 KB, 201 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
@@ -303,7 +319,7 @@ _desde aquí, coordenadas respecto del centro_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-real.js — 62 KB, 701 líneas
+## js/mundo/metro-real.js — 63 KB, 701 líneas
 _---- cotas (y = cara superior del piso) ----_
 `MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:435` `torniquetes:440` `boleteria:457` `hallLibre:481` `pagadas:501` `accesoC:525` `OJO:541` `intermedio:542` `ARCO:555` `cambioAnden:556` `brazo:583` `bordesAnden:624` `andenes:633` `tunel:639` `update:670` `BOTIN:677` `build:678`
 

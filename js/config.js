@@ -691,5 +691,7 @@ const CONFIG = {
     xp: 400
   },
   /* ---- Plaza Mayor real (?prueba=real, maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
-  plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } }
+  plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } },
+  /* ---- City Point real (?prueba=real, maipu-citypoint.js): el rectángulo del supermercado subterráneo y su bajada ---- */
+  cityPoint: { hoyo: { x0: -78, x1: -15.1, z0: -126.8, z1: -95.4 } }
 };
