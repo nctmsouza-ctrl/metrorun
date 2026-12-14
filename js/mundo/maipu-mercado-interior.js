@@ -13,7 +13,7 @@ B_RUBROS.puesto={rotulo:"PUESTO",muro:0xa3905a,piso:["cer",0x9a8c6c],arma(w,d,y,
   else if(k==="flores"){for(let i=0;i<8;i++){const a=0.4+(i%4)*0.75,b=d-0.5-Math.floor(i/4)*0.6;acylL("plas",a,y,b,0.15,0.34,10,C3([0x2c4a3a,0x3a3d40,0x5a3a2a][i%3]),false);for(let j=0;j<4;j++)aseg("plas",[a,y+0.2,b],[a+(R()-0.5)*0.4,y+0.6+R()*0.4,b+(R()-0.5)*0.4],0.015,C3(0x6a5c34));orCol(a-0.13,b-0.13,a+0.13,b+0.13,y,y+0.34);}caj(0.3,0.5,2);}
   else if(k==="carne"){orB("azu",0.06,d-0.12,w-0.06,d-0.104,y+0.6,y+2.1,BC.azulejo);orB("met",0.2,d-1.5,w-1.2,d-0.9,y,y+0.9,BC.blanco);orB("cromo",0.18,d-1.52,w-1.18,d-0.88,y+0.9,y+0.94,BC.metal);orCol(0.2,d-1.5,w-1.2,d-0.9,y,y+0.94);aseg("cromo",[0.3,y+2.1,d-0.4],[w-0.3,y+2.1,d-0.4],0.04,BC.metal);for(let i=0;i<7;i++){const a=0.5+i*0.36;aseg("cromo",[a,y+2.1,d-0.4],[a,y+1.85,d-0.4],0.016,BC.metal);aseg("cromo",[a,y+1.85,d-0.4],[a+0.06,y+1.8,d-0.42],0.016,BC.metal);}}
   else{rbRepisa(0.1,d-0.45,0,w-0.2,y,R,0.4,0x7a5a38);rbMesa(1.1,1.1,0.2,y,0x7a5a38,R()<0.5);caj(w-0.8,0.5,2);}}};
-function* merDentro(){const C=MERC,{W,L,Y:y,PAT:P,HIL,MOD,NAVES,COC}=MER,R=aRand(321);orPlano("cer",0.3,0.3,W-0.3,COC,y+0.004,true,C.piso);B_ALTO=2.4;B_LETRA=0.4;
+function* merDentro(){const C=MERC,{W,L,Y:y,PAT:P,HIL,MOD,NAVES,COC}=MER,R=aRand(321);for(const r of rectMinus(0.3,W-0.3,0.3,COC,[{a0:MSU.H[0],a1:MSU.H[2],y0:MSU.H[1],y1:MSU.H[3]}]))orPlano("cer",r[0],r[2],r[1],r[3],y+0.004,true,C.piso);B_ALTO=2.4;B_LETRA=0.4;
   // cerchas y columnas: las columnas bajan por el medio de cada hilera doble y por los bordes del patio
   const col=(a,b)=>{orB("met",a-0.13,b-0.13,a+0.13,b+0.13,y,8.6,C.fierro);orCol(a-0.13,b-0.13,a+0.13,b+0.13,y,8.6);},cer=(p,q,n)=>{const X=(t,h)=>[lerp(p[0],q[0],t),h,lerp(p[1],q[1],t)];aseg("met",X(0,7.3),X(1,7.3),0.12,C.fierro);aseg("met",X(0,8.55),X(1,8.55),0.12,C.fierro);for(let i=0;i<n;i++)aseg("met",X(i/n,i%2?7.3:8.55),X((i+1)/n,i%2?8.55:7.3),0.08,C.fierro);};
   for(const h of HIL){cer([0.4,h+3],[P[0]-0.3,h+3],12);cer([P[2]+0.3,h+3],[W-0.4,h+3],12);for(const a of [P[0]-0.3,P[2]+0.3])col(a,h+3);}for(const a of [P[0]-0.3,P[2]+0.3]){cer([a,0.5],[a,COC],20);col(a,COC-0.3);}yield;
@@ -26,7 +26,7 @@ function* merDentro(){const C=MERC,{W,L,Y:y,PAT:P,HIL,MOD,NAVES,COC}=MER,R=aRand
     yield;}
   for(const p of todo){const F={tipo:p.k?"abierta":p.i%9===4?"tapiada":"cerrada",baja:p.k?0.12:1,cortina:[0x2c2c2e,0x3a3632,0x4a4038][p.i%3],rubro:"puesto",k:p.k,t0:p.a,t1:p.a+MOD},Q=aRand(3300+p.i);bFrente(p.s,p.b,p.a+0.11,p.a+MOD-0.11,y,F,Q);if(p.k){const n=p.s==="n";orEn(n?p.a:p.a+MOD,n?p.b+0.25:p.b-0.25,n?0:Math.PI,y,()=>bLocal(MOD,2.7,y,F,Q));}if(p.i%16===15)yield;}
   merPatio(R,y);yield;yield* merCocinerias(R,y);
-  for(const [a0,a1] of [[0.6,30],[50,80]])for(const b0 of [1,12.2,21.2,30.2,40])orPapeles(a0,b0,a1,b0+2.6,y,16,R);}
+  for(const [a0,a1] of [[0.6,30],[50,80]])for(const b0 of [3.3,12.2,21.2,30.2,40])orPapeles(a0,b0,a1,b0+2.6,y,16,R);}
 function merPatio(R,y){const C=MERC,P=MER.PAT;
   // escenario: frente rojo, tablado oscuro y dos gradas
   orBC("wood",35,0.9,45,4.9,y,y+0.84,C.rojo);orB("marmol",34.9,0.8,45.1,5,y+0.84,y+0.9,C3(0x26282a));orCol(34.9,0.8,45.1,5,y+0.84,y+0.9);for(const i of [0,1])orBC("wood",45.1+i*0.35,2,45.45+i*0.35,3.6,y,y+0.6-i*0.3,C.rojo);orB("fab",37.6,0.33,42.4,0.37,y+1.5,y+3,C3(0x2a2f3a));

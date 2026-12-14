@@ -3,6 +3,8 @@
 "use strict";
 process.env.MAPA_PRUEBA = "real"; const m = require("../sim/cargar-mundo.js").cargarMundo(), J = s => JSON.parse(m.evaluar("JSON.stringify(" + s + ")")); let malo = 0;
 const di = (ok, t) => { console.log((ok ? "✓ " : "✗ ") + t); if (!ok) malo++; };
+// los muros y muebles de adentro se arman al acercarse: aquí se arman de una vez
+m.evaluar(`(()=>{for(const u of DUS){if(!u.blds.some(b=>[320,325,215,216,217].includes(b.seed)))continue;u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";for(const _ of duGen(u));AS=null;ACOL=null;ALIT=null;PUACUM=null;if(u.rel)relUnidad(u);boxes.push(...u.cols);}})()`);
 const B = J("boxes.map(b=>[b.x0,b.x1,b.z0,b.z1,b.y0,b.y1])"), C = J("CONFIG.botin.cajas.map(c=>[c.id,c.x,c.y==null?0.15:c.y,c.z])");
 di(!B.some(b => !(b[1] > b[0] && b[3] > b[2] && b[5] > b[4])), "sin cajas al revés");
 // recorrido en celdas de 0,4 m: peldaño de 0,45, caída de hasta 1 m, 1,75 m libres de alto, cuerpo de 0,5 m
@@ -23,4 +25,9 @@ const va = (n, r, zona, P, caja) => { for (const [t, x, y, z] of P) di(r.lleg(x,
 { const Z = [104, 209, -236, -160], P = [["el pie de la escalera", 189, -2.85, -222], ["el anexo de la biblioteca", 192, -2.8, -204], ["Rapa Nui", 134, -0.75, -179], ["la gradería", 141, -1.1, -227.6]];
   va("Piscina, desde arriba", camina(Z, [189, 0.15, -232]), Z, P, (id, y) => y < -0.3); va("Piscina, de vuelta", camina(Z, [165, -2.85, -205]), Z, [["la calle de arriba", 189, 0.15, -232], ["el borde sur", 160, 0.15, -163]], () => false);
   const h = []; for (let x = 116; x < 207; x += 0.7) for (let z = -229.7; z < -164; z += 0.7) if (!B.some(b => b[0] <= x && b[1] > x && b[2] <= z && b[3] > z && b[5] > -3.2)) h.push([x, z]); di(!h.length, "Piscina: el suelo no tiene hoyos" + (h.length ? " " + JSON.stringify(h.slice(0, 4)) : "")); }
+{ const Z = [300, 400, -310, -216], w = (a, b) => J("msMer(" + a + "," + b + ")"), r = (i, t) => J("msMundo(MSU.R[" + i + "]," + t + ",2.7)"), p = (n, q, y) => [n, q[0], y, q[1]], y = J("MSU.F");
+  const P = [p("la sala", w(40, 20), y), p("la antesala", w(38, -5), y), p("la bodega", w(3, 52), y), p("la cámara de frío", w(16, 51), y), p("las bombas", w(58.7, 52), y), p("el generador", w(69.6, 51), y), p("el rincón sur poniente", w(2, 46), y), p("el refugio", w(76.8, 3), y)], s = (id, h) => h < -2;
+  const a = r(0, -1.5), b = r(1, -1.5), e = w(14.8, 2);
+  va("Mercado, rampa poniente", camina(Z, [a[0], 0.15, a[1]]), Z, P, s); va("Mercado, rampa oriente", camina(Z, [b[0], 0.15, b[1]]), Z, P, () => false); va("Mercado, escalera", camina(Z, [e[0], 0.2, e[1]]), Z, P, () => false);
+  const q = w(30, 20); va("Mercado, de abajo hacia arriba", camina(Z, [q[0], y, q[1]]), Z, [p("la calle por el poniente", a, 0.15), p("la calle por el oriente", b, 0.15), p("la nave", e, 0.2)], () => false); }
 process.exit(malo ? 1 : 0);

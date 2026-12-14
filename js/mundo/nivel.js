@@ -11,7 +11,7 @@ const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO
 const enHoyo=(h,x,z)=>x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1;
 // zonas con desnivel (maipu-relieve.js): su suelo, calle incluida, va aparte y baja de cero
 const RELIEVE=HONDO?Object.values(CONFIG.relieve):[],enRelieve=(x,z)=>RELIEVE.some(h=>enHoyo(h,x,z))&&relEn(x,z)<-0.02;
-const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)||enRelieve(x,z)); // y el súper subterráneo de City Point y la piscina municipal
+const enHondo=(x,z)=>!!HONDO&&(enHoyo(HONDO,x,z)||enHoyo(CONFIG.cityPoint.hoyo,x,z)||enHoyo(CONFIG.piscinaReal.hoyo,x,z)||enHoyo(CONFIG.mercadoSub.zona,x,z)||enRelieve(x,z)); // y el súper subterráneo de City Point y la piscina municipal
 // el suelo más alto que no pase de "tope", ahí abajo (si todo queda más arriba, el más bajo)
 function pisoHondo(x,z,tope){let y=-99,m=99;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(b.tag==="f"&&b.x1>x&&b.x0<=x&&b.z1>z&&b.z0<=z){if(b.y1<=tope&&b.y1>y)y=b.y1;if(b.y1<m)m=b.y1;}return y>-99?y:m<99?m:0;}
 function sinHoyos(x0,x1,z0,z1,margen=0,mas=[]){

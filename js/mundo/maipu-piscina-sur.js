@@ -47,4 +47,4 @@ function piscinaSurConstruir(){const R=aRand(2952);orFr(0,0,0);AS=ASTAT;ACH="@pi
   ACELL=-1;AS=null;ACH="";pyFr();
   CONFIG.botin.cajas.push({id:"real-graderia",rotulo:"GRADERÍA",x:134.5,y:PSU.B,z:-223.6,tabla:"civilian",da:{}});}
 /* ---- orden de los desniveles (lo llama maipu-ensamblado.js cuando ya está todo lo demás) ---- */
-function desnivelesConstruir(){if(!CONFIG.relieve)return;relZona("piscina",[114,116,119,122,125,131,140,150,196,197,202,203,207,208],[-230,-226,-225,-205,-197,-191,-188,-187,-179,-178,-170,-166,-164],psAlto);psSuelo();relAplicar();piscinaSurConstruir();}
+function desnivelesConstruir(){if(!CONFIG.relieve)return;relZona("piscina",[114,116,119,122,125,131,140,150,196,197,202,203,207,208],[-230,-226,-225,-205,-197,-191,-188,-187,-179,-178,-170,-166,-164],psAlto);psSuelo();mercadoSubHuecos();relAplicar();piscinaSurConstruir();mercadoSubConstruir();}

@@ -44,10 +44,11 @@ function relMalla(P,I,nv,ni,N,mezcla,tri,listo){
   if(!hay)return;listo();const p=P(),n=N();
   for(let i=0;i<nv();i++){const x=p[i*3],z=p[i*3+2],q=relDe(x,z);if(!q)continue;const y=relEnZona(q,x,z);p[i*3+1]+=y;
     if(n[i*3+1]>0.9){const a=(relEnZona(q,x+0.5,z)-relEnZona(q,x-0.5,z)),b=(relEnZona(q,x,z+0.5)-relEnZona(q,x,z-0.5));if(a||b){const l=Math.hypot(a,1,b);n[i*3]=-a/l;n[i*3+1]=1/l;n[i*3+2]=-b/l;}}}}
+// interpola un vértice nuevo entre u y v en los búferes C de un lote
+const relMezcla=(B,C,kn)=>(u,v,t)=>{for(const [g,s] of C){if(g.n<B[kn]*s)continue;for(let k=0;k<s;k++)g.p1(g.a[u*s+k]+(g.a[v*s+k]-g.a[u*s+k])*t);}if(B.x)for(let k=0;k<9;k++)B.x.push(B.x[u*9+k]+(B.x[v*9+k]-B.x[u*9+k])*t);return B[kn]++;};
 // lotes de búferes que crecen (ciudad.js y arquitectura.js); C: [[búfer, tamaño]…], el primero es la posición
-function relLote(B,C,I,kn){
-  relMalla(()=>C[0][0].a,()=>I.a,()=>B[kn],I.n,()=>C[1][0].a,(u,v,t)=>{for(const [g,s] of C){if(g.n<B[kn]*s)continue;for(let k=0;k<s;k++)g.p1(g.a[u*s+k]+(g.a[v*s+k]-g.a[u*s+k])*t);}if(B.x)for(let k=0;k<9;k++)B.x.push(B.x[u*9+k]+(B.x[v*9+k]-B.x[u*9+k])*t);return B[kn]++;},
-    (t,a,b,c)=>{if(t<0)I.p3(a,b,c);else{I.a[t]=a;I.a[t+1]=b;I.a[t+2]=c;}},()=>{});}
+function relLote(B,C,I,kn){const M=relMezcla(B,C,kn),T=(t,a,b,c)=>{if(t<0)I.p3(a,b,c);else{I.a[t]=a;I.a[t+1]=b;I.a[t+2]=c;}};
+  if(REL_HUECO.length)relHuecoMalla(C[0][0],I,I.n,M,T);relMalla(()=>C[0][0].a,()=>I.a,()=>B[kn],I.n,()=>C[1][0].a,M,T,()=>{});}
 // el Templo arma sus propias mallas (tvMallas): se bajan justo antes
 function relTemplo(){for(const z in TVB)for(const m in TVB[z]){const B=TVB[z][m];if(!B.k)continue;
   relMalla(()=>B.p,()=>B.i,()=>B.k,B.i.length,()=>B.n,(u,v,t)=>{for(const [g,s] of [[B.p,3],[B.n,3],[B.u,2],[B.c,3]])for(let k=0;k<s;k++)g.push(g[u*s+k]+(g[v*s+k]-g[u*s+k])*t);return B.k++;},(t,a,b,c)=>{if(t<0)B.i.push(a,b,c);else{B.i[t]=a;B.i[t+1]=b;B.i[t+2]=c;}},()=>{});}}
@@ -63,7 +64,24 @@ function relCajas(){const mas=[];
       if(c){if(c[0]==="x")cola.push([x0,c[1],z0,z1],[c[1],x1,z0,z1]);else cola.push([x0,x1,z0,c[1]],[x0,x1,c[1],z1]);continue;}
       P.push([x0,x1,z0,z1,m,M]);}
     const y0=b.y0,y1=b.y1;P.forEach(([a,c,e,g,m,M],i)=>{const o=i?{...b}:b;o.x0=a;o.x1=c;o.z0=e;o.z1=g;o.y0=y0+m-(m<0?(f?0.3:0.2):0);o.y1=y1+(base?m:f?(m+M)/2:M);if(i)mas.push(o);});break;}
-  for(const b of mas)boxes.push(b);SUELO.G.clear();SUELO.n=0;}
+  for(const b of mas)boxes.push(b);}
+/* ---- huecos en el suelo, para bajar a un subterráneo: REL_HUECO lleva polígonos convexos [[x,z]…]; se saca lo que esté a ras de suelo ---- */
+const REL_HUECO=[];
+function relHuecoMalla(P,I,ni,mezcla,tri){for(const H of REL_HUECO){const S=H.reduce((s,p,i)=>{const q=H[(i+1)%H.length];return s+p[0]*q[1]-q[0]*p[1];},0)>0?1:-1,x0=Math.min(...H.map(p=>p[0])),x1=Math.max(...H.map(p=>p[0])),z0=Math.min(...H.map(p=>p[1])),z1=Math.max(...H.map(p=>p[1])),N=I.n;
+  for(let t=0;t<N;t+=3){const p=P.a,v=[I.a[t],I.a[t+1],I.a[t+2]].map(i=>[p[i*3],p[i*3+2],i,p[i*3+1]]);if(v.some(q=>q[3]>0.32||q[3]<-0.1))continue;
+    if(Math.max(v[0][0],v[1][0],v[2][0])<=x0||Math.min(v[0][0],v[1][0],v[2][0])>=x1||Math.max(v[0][1],v[1][1],v[2][1])<=z0||Math.min(v[0][1],v[1][1],v[2][1])>=z1)continue;
+    let Q=v;const sal=[];for(let e=0;e<H.length&&Q.length>2;e++){const a=H[e],b=H[(e+1)%H.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]),s=q=>{const w=((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))*S/l;return Math.abs(w)<1e-4?0:w;},D=[],F=[];
+      for(let i=0;i<Q.length;i++){const u=Q[i],w=Q[(i+1)%Q.length],m=s(u),n=s(w);if(m>=0)D.push(u);if(m<=0)F.push(u);if(m*n<0){const k=m/(m-n),c=[u[0]+(w[0]-u[0])*k,u[1]+(w[1]-u[1])*k,mezcla(u[2],w[2],k),0];D.push(c);F.push(c);}}
+      if(F.some(q=>s(q)<0))for(let i=1;i+1<F.length;i++)sal.push([F[0],F[i],F[i+1]]);Q=D.some(q=>s(q)>0)?D:[];}
+    if(Q.length<3){if(!sal.length)continue;}tri(t,0,0,0);for(const T of sal)tri(-1,T[0][2],T[1][2],T[2][2]);}}}
+function relHuecoCajas(){const dentro=(H,x,z)=>pzDentro(H,x,z);
+  for(const H of REL_HUECO){const x0=Math.min(...H.map(p=>p[0])),x1=Math.max(...H.map(p=>p[0])),z0=Math.min(...H.map(p=>p[1])),z1=Math.max(...H.map(p=>p[1])),mas=[];
+    for(let n=boxes.length-1;n>=0;n--){const b=boxes[n];if(b.y1>0.32||b.y0<-1.1||b.y1<-0.5||b.x1<=x0||b.x0>=x1||b.z1<=z0||b.z0>=z1)continue;
+      const C=[[b.x0,b.x1,b.z0,b.z1]],P=[];while(C.length){const [p,q,s,t]=C.pop();if(q<=x0||p>=x1||t<=z0||s>=z1){P.push([p,q,s,t]);continue;}
+        const c=p<x0-1e-6?["x",x0]:q>x1+1e-6?["x",x1]:s<z0-1e-6?["z",z0]:t>z1+1e-6?["z",z1]:null;if(!c){const n=[[p,s],[q,s],[p,t],[q,t],[(p+q)/2,(s+t)/2]].filter(k=>dentro(H,k[0],k[1])).length;if(n===5)continue;if(Math.max(q-p,t-s)<0.45){if(!dentro(H,(p+q)/2,(s+t)/2))P.push([p,q,s,t]);continue;}}
+        const e=c||(q-p>t-s?["x",(p+q)/2]:["z",(s+t)/2]);if(e[0]==="x")C.push([p,e[1],s,t],[e[1],q,s,t]);else C.push([p,q,s,e[1]],[p,q,e[1],t]);}
+      boxes[n]=boxes[boxes.length-1];boxes.pop();for(const [p,q,s,t] of P)mas.push({...b,x0:p,x1:q,z0:s,z1:t});}
+    for(const b of mas)boxes.push(b);}}
 /* ---- todo junto: después de maipuReal y antes de armar las mallas ---- */
 function relAplicar(){
   if(!Object.keys(REL).length)return;
@@ -74,7 +92,7 @@ function relAplicar(){
     const m=new THREE.Mesh(g,floor.material);m.receiveShadow=true;scene.add(m);}
   if(!SIN_DIBUJO){for(const k in BATCH){const B=BATCH[k];if(B.n)relLote(B,[[B.pos,3],[B.nor,3],[B.uv,2],[B.col,3]],B.idx,"n");}
     for(const k in ASTAT.B){const B=ASTAT.B[k];if(B.nv)relLote(B,[[B.p,3],[B.n,3],[B.uv,2],[B.c,3],[B.ce,1]],B.i,"nv");}}
-  relCajas();
+  relCajas();relHuecoCajas();SUELO.G.clear();SUELO.n=0;
   for(const k in MODEL_INST)for(const p of MODEL_INST[k].pl)p[1]+=relEn(p[0],p[2]);
   for(const l of [...LS,...FIRES])l.y+=relEn(l.x,l.z);for(const l of SMOKE)l.y+=relEn(l.x,l.z);
   for(const c of CONFIG.botin.cajas)c.y+=relEn(c.x,c.z);

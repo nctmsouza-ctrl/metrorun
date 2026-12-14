@@ -1,7 +1,7 @@
 /* Metrorunners · js/mundo/maipu-mercado.js — el Mercado de Maipú (Maipú real), abierto en 2022: nave de vidrio y fierro blanco envuelta en
    listones de madera rojiza, patio central bajo un lucernario, puestos en hileras y cocinerías al sur.
    Fuentes: planta de OpenStreetMap, satélite (techos, lucernarios, ductos, pérgolas y rampas) y once fotos de Wikimedia Commons (dic. 2022).
-   Estimado: el reparto exacto de los puestos, los baños y las alturas. El estacionamiento subterráneo existe, pero aquí sus rampas están tapadas.
+   Estimado: el reparto exacto de los puestos, los baños y las alturas. El estacionamiento subterráneo va en maipu-mercado-sub.js.
    Marco: a = al oriente (0 a 81,1), b = al sur (0 a 58,8). Por dentro: maipu-mercado-interior.js. Script clásico. */
 "use strict";
 LJ_SIN.push([296,400,-305,-203.6]);
@@ -70,8 +70,6 @@ function merPatioSur(R){const C=MERC;orEn(-2.6,69.2,0,0,()=>merPergola(80,2.7,C.
   merTinaja(6,67.6,0.15,0.55,false);merTinaja(33,68.2,0.15,0.5,true);merTinaja(62,67.8,0.15,0.55,false);}
 function merPatioNorte(R){const C=MERC,A=MER.ang,en=(x,z,g,f)=>{const u=x-MER.X,v=z-MER.Z,c=Math.cos(A),s=Math.sin(A);orEn(u*c+v*s,-u*s+v*c,g-A,0,f);};
   en(311.4,-293.6,0.46,()=>{merPergola(12.6,3.8,C.viga,R);merBanca(2,1,0);merBanca(6,1,0);merTinaja(0.6,4.8,0.15,0.5,false);});en(366.2,-284.6,-0.44,()=>{merPergola(28,3,C3(0x4a3426),R);for(let i=0;i<4;i++)merBanca(2+i*6.6,0.8,0);});en(398.6,-294.5,Math.PI/2,()=>merPergola(17.5,3,C3(0x4a3426),R));
-  // rampas del subterráneo: muros bajos, portón y derrumbe que tapa la bajada
-  for(const [x,z,g,m] of [[306.6,-302.1,0.46,1],[368.8,-292.6,-0.46,0]])en(x,z,g,()=>{const l=26;for(const b of [0,5.2])orBC("conc",0,b,l,b+0.28,0.1,1.15,C.horm);const a=m?l-5:5,e=m?1:-1;orBC("conc",m?l-0.5:0,0.28,m?l:0.5,5.2,0.1,2.5,C.horm);orB("dark",m?l-0.53:0.5,0.6,m?l-0.5:0.53,4.9,0.2,2.2,BC.negro);orEscombro(a,2.75,3.6,2.2,0.15,2,34,R);for(let i=0;i<3;i++){const u=m?3+i*1.2:l-4-i*1.2;orBC("conc",u,0.8+i*1.3,u+0.35,2+i*1.3,0.15,0.95,C3(0x8c8a80));}});
   en(387.6,-284,0,()=>pileta(0,0,0.15,1.2,1,C3(0x6a665c)));for(const [x,z] of [[326,-285],[343,-291],[358,-292],[381,-282]])en(x,z,0,()=>{aseg("met",[0,0.15,0],[0.1,5.2,0],0.1,BC.metal);acylL("met",0.1,5.2,0,0.36,0.1,12,BC.grisO,true);orCol(-0.1,-0.1,0.1,0.1,0.15,4);});
   // fierros del letrero de la fachada oriente: quedan tres letras sueltas, en blanco
   orB("met",MER.W+0.62,20,MER.W+0.66,44,3.05,3.1,BC.grisO);for(const b of [22,23.4,38])orB("lac",MER.W+0.64,b,MER.W+0.74,b+0.8,3.1,4.1,BC.blanco);}
