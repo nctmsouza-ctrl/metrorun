@@ -636,6 +636,7 @@ const CONFIG = {
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72
+      ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
       nieblaDia: 0.0058,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.003     // niebla de más al amanecer
     },

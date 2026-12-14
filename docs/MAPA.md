@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 55 KB, 693 líneas
+## js/config.js — 55 KB, 694 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -34,9 +34,9 @@ _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes latera
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `sinHoyos:9` `addBox:19` `gridAdd:26` `buildGrid:37` `qBoxesSurface:38` `qBoxes:53` `solid:59` `sueloGeo:76`
 
-## js/mundo/ciclo-dia.js — 5 KB, 75 líneas
+## js/mundo/ciclo-dia.js — 5 KB, 82 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
-`CICLO:5` `en:12` `sincroniza:36` `NIEBLA_DIA:40` `aplicar:47`
+`CICLO:5` `en:12` `sincroniza:36` `NIEBLA_DIA:40` `luzDeDia:48` `aplicar:54`
 
 ## js/mundo/cielo.js — 14 KB, 288 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
@@ -198,9 +198,13 @@ _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "py
 _cara plana hacia el frente de la pieza (2 triángulos)_
 `PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:40` `pjIsla:45` `pjCajas:47` `pjSilla:49` `pjMesa:51` `pjJuego:53` `pjPanel:56` `pjPerchero:59` `pjMesaPilas:62` `pjVitrinaBaja:63` `pjMuroZapatos:66` `pjAcero:69` `pjCampana:75` `pjSillon:76` `pjCarro:77` `pjSuper:80` `pjBodega:95` `pjBanos:102` `pjFarmacia:107` `pjConveniencia:112` `pjCafe:115` `pjHamburguesas:122` `pjZapatillas:125` `pjOptica:129` `pjBazar:135` `PJ_ROPA:138` `pjProbadores:139` `pjModa:141` `pjBelleza:146` `pjCalzadoNinos:151` `pjAccesorios:155` `pjJoyas:158` `pjManicure:161` `pjHogar:165` `pjMedico:171` `pjComida:182` `pjMesas:188` `pjTerraza:189` `pjJuegos:190` `pjVacioL:201` `PJ_ARMA:204` `pjLocal:207`
 
-## js/mundo/maipu-pajaritos-interior.js — 23 KB, 176 líneas
+## js/mundo/maipu-pajaritos-terminaciones.js — 9 KB, 65 líneas
+_luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
+`PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
+
+## js/mundo/maipu-pajaritos-interior.js — 24 KB, 186 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:72` `pjTramo:76` `pjAscensor:86` `pjNucleo:93` `pjEstacionamiento:100` `pjTabiques:120` `pjFrente:128` `pjColumnas:146` `pjMacetero:150` `pjBasurero:152` `pjBanca:153` `pjDecoracion:154` `pjPatioComidas:168`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:101` `pjTabiques:121` `pjFrente:129` `pjColumnas:156` `pjMacetero:160` `pjBasurero:162` `pjBanca:163` `pjDecoracion:164` `pjPatioComidas:178`
 
 ## js/mundo/maipu-pajaritos.js — 26 KB, 215 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_

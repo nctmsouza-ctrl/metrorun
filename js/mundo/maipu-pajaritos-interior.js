@@ -8,8 +8,8 @@
 // locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]
 const PJ_LOCALES=[[
   ["101",-99.6,-58,-82,-31,"e","super",0x2a6ab0],["102",-99.6,-66.7,-82,-58,"e","bodega",0x8a8a86],["103",-104.3,-37.2,-99.9,-31,"n","banos",0xe8ecee],
-  ["104",-104.3,-26,-89.4,-17.6,"s","farmacia",0x2a5aa8],["105",-89.4,-26,-74.6,-17.6,"s","farmacia",0x2f9a5a],["106",-74.6,-26,-67,-17.6,"s","conveniencia",0xc8452a],
-  ["107",-67,-26,-58.2,-17.6,"s","cafe",0x3a5a3a],["108",-58.2,-26,-50.6,-19.4,"s","hamburguesas",0xb8401e],["109",-56,-45.7,-40.1,-39.5,"e","zapatillas",0x24406a],
+  ["104",-104.3,-26,-89.4,PJ_FONDO,"s","farmacia",0x2a5aa8],["105",-89.4,-26,-74.6,PJ_FONDO,"s","farmacia",0x2f9a5a],["106",-74.6,-26,-67,PJ_FONDO,"s","conveniencia",0xc8452a],
+  ["107",-67,-26,-58.2,PJ_FONDO,"s","cafe",0x3a5a3a],["108",-58.2,-26,-50.6,-19.4,"s","hamburguesas",0xb8401e],["109",-56,-45.7,-40.1,-39.5,"e","zapatillas",0x24406a],
   ["110",-56,-39.5,-40.1,-31.3,"e","optica",0x2a7ab0],["111",-66,-39.5,-56,-31.3,"w","cafe",0x8a5a3a],["112",-66,-45.7,-56,-39.5,"w","cafe",0xd87a9a,"donas"],
   ["113",-66,-53.2,-52.3,-45.7,"w","lentes_sol",0xe0a080],["114",-66,-66.7,-56.3,-53.2,"w","vacio",0x8a8a86]
 ],[
@@ -27,20 +27,20 @@ const PJ_LOCALES=[[
 ]];
 const PJ_SIN_FRENTE={mesas:1,terraza:1,juegos:1},PJ_ABIERTO={super:1,cafe:1,hamburguesas:1,comida:1,medico:1};
 const PJ_YT=[5.05,10.15,15.4]; // cielo de cada nivel
-const pjBlanco=()=>C3(0xe9e6df),pjGris=()=>C3(0x4c4d50);
+const pjBlanco=()=>C3(0xe9e6df),pjGris=()=>C3(0x66676a);
 function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   // ===== pisos =====
   for(const [e0,n0,e1,n1] of PJ_PLANTA)pyCol(e0,n0,e1,n1,0,F1);pyCol(PJ_W,PJ_S,PJ_E,PJ_M,0,F1);pjPisoOchavo(0,F1);
-  pyPlano("pybal",-99.6,-66.7,-40.1,-31.2,F1+0.003,true,pjBlanco());pyPlano("pybal",-104.3,-37.2,-99.6,-17.6,F1+0.003,true,pjBlanco());pyPlano("pybal",-99.6,-31.2,-57.9,-17.6,F1+0.003,true,pjBlanco());
-  pyPlano("pybal",-57.9,-31.2,-50.5,-19.4,F1+0.003,true,pjBlanco());pjPoligono(PJ_OCHAVO,F1+0.003,"pybal",pjBlanco());
-  pjLosa(1,[PJ_VACIO,PJ_ESCALA,PJ_ESCMED],"pybal",pjBlanco());
+  pyPlano("pyter",-99.6,-66.7,-40.1,-31.2,F1+0.003,true,pjBlanco());pyPlano("pyter",-104.3,-37.2,-99.6,-17.6,F1+0.003,true,pjBlanco());pyPlano("pyter",-99.6,-31.2,-57.9,-17.6,F1+0.003,true,pjBlanco());
+  pyPlano("pyter",-57.9,-31.2,-50.5,-19.4,F1+0.003,true,pjBlanco());pjPoligono(PJ_OCHAVO,F1+0.003,"pyter",pjBlanco());
+  pjLosa(1,[PJ_VACIO,PJ_ESCALA,PJ_ESCMED],"pyter",pjBlanco());
   for(const r of rectMinus(-99.6,-66.8,-66.7,-23.3,[PJ_VACIO,PJ_ESCALA].map(h=>({a0:h[0],a1:h[2],y0:h[1],y1:h[3]}))))pyPlano("pybal",r[0],r[2],r[1],r[3],F3+0.004,true,C3(0xcfcac0));
   pyPlano("pybal",-104.3,-37.2,-99.6,-17.6,F3+0.004,true,C3(0x5a5660));pyPlano("pybal",-99.6,-23.3,-90.3,-17.6,F3+0.004,true,C3(0x5a5660));pyPlano("wood",-90,-23.3,-66.5,-17.6,F3+0.006,true,C3(0x8a7a66));
   yield;pyFr();
   // franjas gris oscuro: a lo largo de los pasillos y en diagonal hacia la entrada principal
-  for(const y of [F1,F2]){const eo=y===F1?-66:-64,ew=y===F1?-82:-84;for(const n of [-30.6,-26.6])pyPlano("pybal",-104.2,n-0.18,-50.5,n+0.18,y+0.007,true,pjGris());
-    for(const e of [ew+0.7,eo-0.7])pyPlano("pybal",e-0.18,-66.6,e+0.18,-30.8,y+0.007,true,pjGris());for(const n of [-57,-39,-35])pyPlano("pybal",ew+0.9,n-0.18,eo-0.9,n+0.18,y+0.007,true,pjGris());
-    for(let i=0;i<4;i++){const a=pjLin([-50.4+i*2.4,-30.6],[-46.4+i*2.4>-41.5?-41.5:-46.4+i*2.4,-21]),p=(t,d)=>a.p(t,y+0.008,d);lq("pybal",p(0,-0.18),p(a.L,-0.18),p(a.L,0.18),p(0,0.18),pjGris());}}
+  for(const y of [F1,F2]){const eo=y===F1?-66:-64,ew=y===F1?-82:-84;for(const n of [-30.6,-26.6])pyPlano("pygra",-104.2,n-0.18,-50.5,n+0.18,y+0.007,true,pjGris());
+    for(const e of [ew+0.7,eo-0.7])pyPlano("pygra",e-0.18,-66.6,e+0.18,-30.8,y+0.007,true,pjGris());for(const n of [-57,-39,-35])pyPlano("pygra",ew+0.9,n-0.18,eo-0.9,n+0.18,y+0.007,true,pjGris());
+    for(let i=0;i<4;i++){const a=pjLin([-50.4+i*2.4,-30.6],[-46.4+i*2.4>-41.5?-41.5:-46.4+i*2.4,-21]),p=(t,d)=>a.p(t,y+0.008,d);lq("pygra",p(0,-0.18),p(a.L,-0.18),p(a.L,0.18),p(0,0.18),pjGris());}}
   yield;pyFr();
   // ===== atrio: barandas, mecánicas, escala, ascensor =====
   const [v0,w0,v1,w1]=PJ_VACIO;
@@ -51,6 +51,7 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   const [s0,t0,s1,t1]=PJ_ESCALA;pjTramo(s0,t0,s0+1.35,t1,"n",F1,F2,25);pjTramo(s1-1.35,t0,s1,t1,"s",F2,F3,25);
   for(const [a,b,c,d,y] of [[s0,t0,s0,t1,F2],[s1,t0,s1,t1,F2],[s0,t0,s1,t0,F2],[s0,t0,s0,t1,F3],[s1,t0,s1,t1,F3],[s0,t1,s1,t1,F3]])pjBaranda(a,b,c,d,y);
   pjAscensor();yield;pyFr();
+  pjTerminaciones();yield;pyFr();pjExhibidores();yield;pyFr();
   pjNucleo();yield;pyFr();
   pjEstacionamiento();yield;pyFr();
   // ===== tabiques y frentes =====
@@ -68,9 +69,9 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   // luces de emergencia tenues: la ciudad está sin corriente
   for(const [e,y,n] of [[-46,4.2,-24],[-60,4.2,-28.5],[-75,4.4,-34],[-92,4.4,-28.5],[-75,4.4,-57],[-91,4.4,-45],[-50,4,-57],[-75,4,-73],[-46,3.6,-49],[-46,9,-24],[-75,9,-34],[-75,9,-58],[-92,9,-28.5],[-54,9,-60],[-86,14.4,-50],[-74,14.4,-32],[-97,14.4,-27],[-86,14.4,-32]])alit(0xffd6a0,pyX(e),y,pyZ(n),0.35);
   PY=0;}
-/* ---- baranda: perfil bajo de acero, paños de vidrio y pasamanos redondeado de madera ---- */
-function pjBaranda(e0,n0,e1,n1,y){const hz=Math.abs(n1-n0)<1e-3,L=hz?e1-e0:n1-n0,B=(k,a0,a1,w,h0,h1,col)=>hz?pyB(k,e0+a0,n0-w,e0+a1,n0+w,y+h0,y+h1,col):pyB(k,e0-w,n0+a0,e0+w,n0+a1,y+h0,y+h1,col),n=Math.max(1,Math.round(L/1.5));
-  B("met",0,L,0.06,-0.35,0.08,PJC.alum);B("glass",0,L,0.01,0.08,1.0,PJC.vidrio);B("wood",0,L,0.05,1.0,1.07,PJC.madera);for(let i=0;i<=n;i++){const a=Math.min(L-0.04,L*i/n);B("cromo",a,a+0.04,0.025,0.05,1.0,PJC.zinc);}
+/* ---- baranda: zócalo de granito, vidrio casi sin montantes y pasamanos grueso de madera sobre perfil de acero ---- */
+function pjBaranda(e0,n0,e1,n1,y){const hz=Math.abs(n1-n0)<1e-3,L=hz?e1-e0:n1-n0,B=(k,a0,a1,w,h0,h1,col)=>hz?pyB(k,e0+a0,n0-w,e0+a1,n0+w,y+h0,y+h1,col):pyB(k,e0-w,n0+a0,e0+w,n0+a1,y+h0,y+h1,col),n=Math.max(1,Math.round(L/1.8));
+  B("pygra",0,L,0.13,-0.02,0.14,pjGranito());B("glass",0,L,0.012,0.14,1.0,PJC.vidrio);B("cromo",0,L,0.03,0.97,1.0,PJC.zinc);B("wood",0,L,0.055,1.0,1.08,PJC.madera);for(let i=0;i<=n;i++){const a=Math.min(L-0.025,L*i/n);B("cromo",a,a+0.025,0.022,0.14,0.98,PJC.zinc);}
   if(hz)pyCol(e0,n0-0.05,e1,n0+0.05,y,y+1.08);else pyCol(e0-0.05,n0,e0+0.05,n1,y,y+1.08);}
 /* ---- tramo inclinado: escala fija de terrazo o mecánica detenida; sube hacia dir, de y0 a y1 en N peldaños ---- */
 function pjTramo(e0,n0,e1,n1,dir,y0,y1,N,mec){const C=PJC,ns=dir==="n"||dir==="s",h=y1-y0,inv=dir==="s"||dir==="w",m=mec?0.16:0.04,P=(t,y,q)=>{const u=inv?1-t:t;return ns?pyP3(q,y,n0+(n1-n0)*u):pyP3(e0+(e1-e0)*u,y,q);};
@@ -117,7 +118,7 @@ function pjEstacionamiento(){const C=PJC,F=PJ_F[0],as=C3(0x5a5b5c),li=C3(0xd0cdc
   pyBC("conc",-48.9,-79.4,-44.5,-72.6,F,F+0.9,C.horm);for(let i=0;i<3;i++)pyBC("conc",-48.9,-72.6+i*0.35,-44.5,-72.25+i*0.35,F,F+0.9-(i+1)*0.22,C.hormO);for(const n of [-78.5,-76,-73.5])pyB("goma",-44.5,n-0.2,-44.35,n+0.2,F+0.4,F+0.88,C.negro);
   const R=aRand(1162);for(const [e,n] of [[-48.2,-78.8],[-46.6,-78.6],[-48.2,-76.6]]){pyBC("wood",e,n,e+1.2,n+1,F+0.9,F+1.04,C3(0xb0905a));let y=F+1.04;for(let i=0;i<2+R()*2;i++){const h=0.35+R()*0.2;pyBC("caj",e+0.08+R()*0.1,n+0.08,e+1.05,n+0.9,y,y+h,C3(0xb89a70));y+=h;}}}
 /* ---- tabiques de 15 cm entre locales y frente hacia el pasillo ---- */
-function pjTabiques(L,p,YA){const [id,e0,n0,e1,n1,fr,ru,col]=L;if(PJ_SIN_FRENTE[ru])return;const y=PJ_F[p],yt=PJ_YT[p],t=0.075,bl=C3(0xe2dfd8),
+function pjTabiques(L,p,YA){const [id,e0,n0,e1,n1,fr,ru,col]=L;if(PJ_SIN_FRENTE[ru])return;const y=PJ_F[p],yt=PJ_YT[p];if(p<2)pyPlano("pybal",e0,n0,e1,n1,y+0.009,true,C3(0xd8d4cc));const t=0.075,bl=pjMuroBlanco(),
     ext={s:n0<-66.6,n:n1>-17.7||ru==="medico",e:e1>-40.2,w:e0<-99.5};
   for(const s of "snew"){const hz=s==="s"||s==="n",c=s==="s"?n0:s==="n"?n1:s==="e"?e1:e0,a0=hz?e0:n0,a1=hz?e1:n1;
     if(s===fr){if(!ext[s])pjFrente(s,c,a0,a1,y,yt,ru,col,id);continue;}if(ext[s])continue;
@@ -130,28 +131,37 @@ function pjFrente(s,c,a0,a1,y,yt,ru,color,id){const C=PJC,R=aRand(+id*31+7),o=s=
   B("pint",a0,a1,ys,yt,-0.08,0.08,C.blanco,true);B("lac",a0,a1,yv,ys,-0.1,0.12,C.oscuro,true);
   if(ru==="banos"||ru==="bodega"){const d=ru==="banos"?[a0+0.5,a0+1.7,a1-1.7,a1-0.5]:[m-1.3,m+1.3];let a=a0;for(let i=0;i<d.length;i+=2){B("cer",a,d[i],y,yv,-0.08,0.08,pjBlanco(),true);B("met",d[i]-0.06,d[i],y,yv,-0.1,0.1,C.zinc);B("met",d[i+1],d[i+1]+0.06,y,yv,-0.1,0.1,C.zinc);B("cer",d[i],d[i+1],y+2.2,yv,-0.08,0.08,pjBlanco(),true);a=d[i+1];}
     B("cer",a,a1,y,yv,-0.08,0.08,pjBlanco(),true);return;}
-  // letrero de caja de luz en blanco, del color de la tienda, y pilastras
-  const w=Math.min(W*0.62,6);B("lac",m-w/2,m+w/2,yv+0.14,ys-0.14,0.12,0.2,col);B("plas",m-w/2+0.1,m+w/2-0.1,yv+0.24,ys-0.24,0.2,0.205,C3(0xd8d5cc));
-  for(const a of [a0,a1-0.28]){B("lac",a,a+0.28,y,yv,-0.1,0.12,C.blanco,true);B("dark",a-0.01,a+0.29,y,y+0.15,-0.11,0.13,C.oscuro);}
-  if(PJ_ABIERTO[ru]){ // boca abierta: rollo de cortina arriba, alguna a medio bajar
-    B("zinc",a0+0.28,a1-0.28,yv-0.28,yv,-0.12,0.1,C.zinc);if(ru==="cafe"||ru==="hamburguesas")B("zinc",a0+0.28,a0+0.28+W*0.28,y,yv-0.28,-0.02,0.02,C.cortina,true);return;}
-  // vitrina de piso a dintel con puerta abierta al centro; algún paño quebrado
-  const pu=1.9,i0=a0+0.28,i1=a1-0.28,tramos=[[i0,m-pu/2],[m+pu/2,i1]];
-  for(const [b0,b1] of tramos){const n=Math.max(1,Math.round((b1-b0)/1.5)),q=(b1-b0)/n;B("met",b0,b1,y,y+0.18,-0.05,0.05,C.alum);B("met",b0,b1,yv-0.07,yv,-0.05,0.05,C.alum);
-    for(let i=0;i<=n;i++)B("met",Math.min(b1-0.05,b0+i*q),Math.min(b1,b0+i*q+0.05),y,yv,-0.05,0.05,C.alum);
-    for(let i=0;i<n;i++){const roto=R()<0.14;B("glass",b0+i*q,b0+(i+1)*q,y+0.18,roto?y+0.7+R()*0.5:yv-0.07,-0.012,0.012,C.vidrio);}
-    B("plas",b0,b1,y+1.1,y+1.16,0.014,0.016,C.vinilo);if(s==="s"||s==="n")pyCol(b0,c-0.06,b1,c+0.06,y,yv);else pyCol(c-0.06,b0,c+0.06,b1,y,yv);}
-  for(const a of [m-pu/2,m+pu/2-0.04])B("glass",a,a+0.04,y+0.05,y+2.4,-0.9,-0.04,C.vidrio);B("met",m-pu/2,m+pu/2,y+2.42,y+2.5,-0.05,0.05,C.alum);B("glass",m-pu/2,m+pu/2,y+2.5,yv-0.07,-0.012,0.012,C.vidrio);}
+  // letrero: caja de marco metálico con el color de la tienda y un dibujo simple en vez de nombre
+  const al=C3(0xa8acb0),gr=pjGranito(),w=W-0.8,x0=m-w/2,x1=m+w/2,yc=(yv+ys)/2,cl=col[0]+col[1]+col[2]>1.5?C3(0x2a2c30):C3(0xf2f0ea);
+  B("met",x0,x1,yv+0.08,ys-0.08,0.12,0.22,al);B("lac",x0+0.05,x1-0.05,yv+0.13,ys-0.13,0.22,0.226,col);B("lac",a0,a1,ys,ys+0.09,0.08,0.24,C.blanco);B("pygra",a0,a1,y,y+0.013,0.12,0.5,gr);
+  if(ru==="farmacia"||ru==="medico"){B("lac",m-0.24,m+0.24,yc-0.08,yc+0.08,0.227,0.232,cl);B("lac",m-0.08,m+0.08,yc-0.24,yc+0.24,0.227,0.232,cl);}
+  else{const n=3+Math.floor(R()*4);let x=m-n*0.13;for(let i=0;i<n;i++){const h=0.1+R()*0.12;B("lac",x,x+0.17,yc-h,yc+h*(R()<0.5?1:0.3),0.227,0.232,cl);x+=0.26;}}
+  // pilastras: zócalo de granito y negro arriba
+  for(const a of [a0,a1-0.3]){B("pygra",a,a+0.3,y,y+1.1,-0.1,0.18,gr,true);B("lac",a,a+0.3,y+1.1,yv,-0.1,0.14,C.oscuro,true);}
+  const cortina=(b0,b1,h)=>{B("pycor",b0,b1,h,yv,-0.02,0.02,C.cortina,h<y+1);B("met",b0,b1,h-0.07,h,-0.05,0.05,al);};
+  if(PJ_ABIERTO[ru]){ // boca abierta: rollo de cortina arriba, alguna con un paño cerrado
+    B("pycor",a0+0.3,a1-0.3,yv-0.3,yv,-0.12,0.1,C.cortina);for(const a of [a0+0.3,a1-0.35])B("met",a,a+0.05,y,yv,-0.06,0.12,al);if(ru==="cafe"||ru==="hamburguesas")cortina(a0+0.3,a0+0.3+W*0.28,y+0.07);return;}
+  // vitrina de piso a dintel con tarima de exhibición y puerta abierta al centro; algún paño quebrado, con sus trozos en el piso
+  const pu=1.9,i0=a0+0.3,i1=a1-0.3,tramos=[[i0,m-pu/2],[m+pu/2,i1]],cor=R()<0.3;
+  for(const [b0,b1] of tramos){const n=Math.max(1,Math.round((b1-b0)/1.3)),q=(b1-b0)/n;B("met",b0,b1,y,y+0.12,-0.05,0.07,al);B("met",b0,b1,yv-0.07,yv,-0.05,0.07,al);
+    for(let i=0;i<=n;i++)B("met",Math.min(b1-0.04,b0+i*q),Math.min(b1,b0+i*q+0.04),y,yv,-0.05,0.07,al);
+    for(let i=0;i<n;i++){const roto=R()<0.14;B("glass",b0+i*q,b0+(i+1)*q,y+0.12,roto?y+0.7+R()*0.5:yv-0.07,-0.012,0.012,C.vidrio);
+      if(roto)for(let k=0;k<7;k++){const u=b0+(i+R())*q,d=0.2+R()*0.9,g=0.04+R()*0.08;B("porc",u,u+g,y+0.014,y+0.022,d,d+g*0.7,C3(0x9db4ac));}}
+    B("lac",b0+0.05,b1-0.05,y,y+0.3,-0.55,-0.06,C.blanco);for(let x=b0+0.15;x<b1-0.4;x+=0.5+R()*0.4)if(R()<0.8){const h=0.12+R()*0.5;B("lac",x,x+0.32,y+0.3,y+0.3+h,-0.45,-0.16,R()<0.35?col:C3(0xdcd8d0));}
+    if(b1-b0>1.2&&R()<0.6){const x=b0+0.15+R()*(b1-b0-1);B("lac",x,x+0.6,y+1.3,y+2.15,-0.03,-0.02,col);B("lac",x+0.06,x+0.54,y+1.4,y+1.7,-0.019,-0.015,C3(0xf0eee8));}
+    if(s==="s"||s==="n")pyCol(b0,c-0.06,b1,c+0.06,y,yv);else pyCol(c-0.06,b0,c+0.06,b1,y,yv);}
+  for(const a of [m-pu/2,m+pu/2-0.04]){B("glass",a,a+0.04,y+0.05,y+2.4,-0.9,-0.04,C.vidrio);B("cromo",a-0.02,a+0.06,y+0.9,y+1.3,-0.84,-0.8,C3(0xc0c4c8));}B("met",m-pu/2,m+pu/2,y+2.42,y+2.5,-0.05,0.07,al);B("glass",m-pu/2,m+pu/2,y+2.5,yv-0.07,-0.012,0.012,C.vidrio);
+  if(cor)B("pycor",i0,i1,y+2.3,yv,0.08,0.12,C.cortina);}
 /* ---- pilares, focos, lámparas, maceteros, basureros y bancas de los pasillos ---- */
 function pjColumnas(){const C=PJC;
   for(const p of [0,1])for(const [e,n] of [[-81.2,-54],[-81.2,-42],[-68.8,-54],[-68.8,-42],[-68.8,-34],[-81.2,-34]]){pyBC("pint",e-0.32,n-0.32,e+0.32,n+0.32,PJ_F[p],PJ_YT[p],C.blanco);pyB("met",e-0.34,n-0.34,e+0.34,n+0.34,PJ_F[p],PJ_F[p]+0.2,C.oscuro);}
   for(const [e,n] of [[-81.1,-57],[-81.1,-42],[-68.6,-57],[-68.6,-42],[-90.2,-42],[-81.1,-27]]){acylL("lac",pyX(e),PJ_F[2],pyZ(n),0.36,PJ_T-0.3-PJ_F[2],16,C.naranjo,false);pyCol(e-0.3,n-0.3,e+0.3,n+0.3,PJ_F[2],PJ_T-0.3);acylL("met",pyX(e),PJ_F[2],pyZ(n),0.39,0.18,16,C.oscuro,false);}
   for(const p of [0,1]){for(const e of [-46,-46])for(const n of [-28.5])pyBC("pint",e-0.4,n-0.4,e+0.4,n+0.4,PJ_F[p],PJ_YT[p]+(p?0:0),C.blanco);}}
-function pjMacetero(e,n,y,sd){const R=aRand(sd),ve=[0x3a5a2a,0x5a6a34,0x6a5a30];pyBC("lac",e-0.35,n-0.35,e+0.35,n+0.35,y,y+0.6,C3(0x5a4030));pyPlano("dark",e-0.31,n-0.31,e+0.31,n+0.31,y+0.605,true,C3(0x2a2018));
-  for(let i=0;i<12;i++){const a=i*2.399,l=0.35+R()*0.35,h=0.6+R()*0.7,c=C3(ve[Math.floor(R()*3)]),x=Math.cos(a),z=Math.sin(a),w=0.05,P=(d,yy,s)=>pyP3(e+x*d-z*w*s,y+yy,n+z*d+x*w*s);lq("plas",P(0.05,0.6,1),P(l*0.6,0.6+h,1.6),P(l*0.6,0.6+h,-1.6),P(0.05,0.6,-1),c);lq("plas",P(l*0.6,0.6+h,1.6),P(l*1.1,0.5+h*0.85,0.2),P(l*1.1,0.5+h*0.85,-0.2),P(l*0.6,0.6+h,-1.6),c);}}
+function pjMacetero(e,n,y,sd){const R=aRand(sd);pyBC("lac",e-0.35,n-0.35,e+0.35,n+0.35,y,y+0.6,C3(0x5a4030));pyPlano("dark",e-0.31,n-0.31,e+0.31,n+0.31,y+0.605,true,C3(0x2a2018));
+  for(let i=0;i<4;i++)pyVerde(e+(R()-0.5)*0.25,n+(R()-0.5)*0.25,y+0.55,0.9+R()*0.4,0.8+R()*0.7,R,false);}
 function pjBasurero(e,n,y){acylL("cromo",pyX(e),y,pyZ(n),0.2,0.8,14,C3(0xa8acb0),false);acylL("dark",pyX(e),y+0.8,pyZ(n),0.21,0.05,14,PJC.negro,true);pyCol(e-0.18,n-0.18,e+0.18,n+0.18,y,y+0.85);}
 function pjBanca(e,n,y,l,ns){const a=ns?0.45:l,b=ns?l:0.45;pyB("wood",e,n,e+a,n+b,y+0.4,y+0.46,PJC.madera);pyCol(e,n,e+a,n+b,y,y+0.46);for(const t of [0.15,0.8]){if(ns)pyB("met",e+0.05,n+l*t,e+0.4,n+l*t+0.08,y,y+0.4,PJC.oscuro);else pyB("met",e+l*t,n+0.05,e+l*t+0.08,n+0.4,y,y+0.4,PJC.oscuro);}}
-function pjDecoracion(){const C=PJC,[F1,F2]=PJ_F,lz=C3(0x9a968c);let sd=1170;
+function pjDecoracion(){const C=PJC,[F1,F2]=PJ_F,lz=C3(0xc8c5bc);let sd=1170;
   // líneas de luz y focos apagados en el cielo de los pasillos; cilindros colgantes
   for(const p of [0,1]){const y=PJ_YT[p]-0.02;for(let e=-98;e<-51;e+=4.5)pyB("lamp",e,-28.6,e+3,-28.5,y-0.03,y,lz);for(const e of [-83,-67.4])for(let n=-64;n<-33;n+=4.5)pyB("lamp",e+0.3,n,e+0.42,n+3,y-0.03,y,lz);
     for(const [e,n] of [[-48,-26],[-44,-24],[-47,-20.5],[-60,-28.5],[-72,-28.5],[-86,-28.5]]){acylL("lac",pyX(e),y-1.15,pyZ(n),0.34,0.8,16,p?C.zinc:C.blanco,false);acylL("lamp",pyX(e),y-1.14,pyZ(n),0.31,0.01,16,lz,true);aseg("met",pyP3(e,y-0.35,n),pyP3(e,y,n),0.02,C.oscuro);}}

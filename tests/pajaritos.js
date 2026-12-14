@@ -12,6 +12,7 @@ function setFr(){}function mmAdd(){}function alit(){}
 function lq(k,a,b,c,d,col){if(!col)throw Error("sin color "+k);mas(k,c===d?1:2,[a,b,c,d,col]);}
 function alb(k,x0,y0,z0,x1,y1,z1,col,skip){if(!col)throw Error("sin color "+k);let n=6;for(let s=skip||0;s;s>>=1)n-=s&1;mas(k,n*2,[[x0,y0,z0,x1,y1,z1],col]);if(x1<=x0||y1<=y0||z1<=z0)INV.push([k,x0,y0,z0,x1,y1,z1,new Error().stack.split("\\n").slice(2,6).join("<")]);}var INV=[];
 function aseg(k,P,Q,s,col){mas(k,8,[P,Q,col]);}function acylL(k,x,y,z,r,h,n,col,cap){mas(k,n*(cap?3:2),[[x,y,z,r,h],col]);}
+function LT(k,x,y,z,P,col,o){mas(k,P.length*(o&&o.seg||12)*2,[[x,y,z],col]);}function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function CY(k,x,y,z,r,h,col,s){mas(k,(s||12)*6,[[x,y,z,r,h],col]);}function SPH(k,x,y,z,r,col,n){mas(k,48*(n||2)*(n||2)/2,[[x,y,z],col]);}function RB(k,a,b,c,d,e,f,r,col,o){mas(k,140,[[a,b,c,d,e,f],col]);}
 var COLS=[];function acolW(x0,y0,z0,x1,y1,z1){const b={x0,x1,y0,y1,z0,z1};for(const k in b)if(!Number.isFinite(b[k]))malo.push(new Error("col NaN").stack);COLS.push(b);return b;}function acol(a,b,c,d,e,f){return acolW(a,b,c,d,e,f);}
 function duOf(cx,cz,hw,hd){const u={id:DUS.length+1,x0:cx-hw,x1:cx+hw,z0:cz-hd,z1:cz+hd,blds:[],st:0};DUS.push(u);return u;}
@@ -21,8 +22,8 @@ const pz=rd("muebles-piezas.js");src+="var PF={ou:0,ov:0,k:0},PY=0;\n"+["pmap","
 vm.runInContext(src,g);
 vm.runInContext(rd("maipu-locales.js"),g,{filename:"locales"});
 const ps=rd("maipu-pumay.js"),a=ps.indexOf("const PYC={"),b=ps.indexOf("};",a)+2;
-vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","pyVitrina","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n"),g,{filename:"pumay"});
-for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-interior.js","maipu-pajaritos.js"])vm.runInContext(rd(f),g,{filename:f});
+vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","pyVitrina","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
+for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-interior.js","maipu-pajaritos.js"])vm.runInContext(rd(f),g,{filename:f});
 vm.runInContext("mrPajaritos();var FIJO=T['@pajaritos'];for(const u of DUS){T={};u.n0=COLS.length;for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
 const r=vm.runInContext("({FIJO,U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0})",g);
 console.log("ms",Date.now()-t0,"fijo",r.FIJO,"unidades",JSON.stringify(r.U),"choques",r.COLS.length,"cajas",r.C.length);

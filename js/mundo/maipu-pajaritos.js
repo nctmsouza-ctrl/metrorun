@@ -13,7 +13,7 @@ const PJC={
   naranjo:C3(0xd8682a),amarillo:C3(0xd8a820),vela:C3(0xc89a4a),techo:C3(0x77756f),zinc:C3(0x9aa0a4),vinilo:C3(0xd8d2c8),madera:C3(0x8a6238)
 };
 // vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)
-const PJ_VACIO=[-80,-53,-70,-43],PJ_ESCALA=[-74.4,-65.2,-71.6,-59.2],PJ_ESCMED=[-50.8,-52.7,-44,-51.1],PJ_NUCLEO=[-52,-53,-40.2,-46];
+const PJ_VACIO=[-80,-53,-70,-43],PJ_ESCALA=[-74.4,-65.2,-71.6,-59.2],PJ_ESCMED=[-50.8,-52.7,-44,-51.1],PJ_NUCLEO=[-52,-53,-40.2,-46],PJ_DOMO=[-77.4,-34.4,-74.6,-31.6];
 // esquina ochavada: vértices de la silueta, en sentido horario desde el poniente (norte → oriente → sur)
 const PJ_A=[-57.9,-17.3],PJ_B=[-55.5,-19.1],PJ_CC=[-53.6,-19.1],PJ_D=[-50.5,-16.25],PJ_EE=[-44.9,-16.2],PJ_FF=[-40.7,-19.75],PJ_G=[-40.65,-25.7],PJ_H=[-42.7,-27.9],PJ_I=[-39.9,-31.2];
 // plantas rectangulares que cubren la silueta (la esquina ochavada va aparte)
@@ -55,7 +55,7 @@ function mrPajaritos(){
     ub.blds.push({cx:x,cz:z,W:S.e1-S.e0,D:S.n1-S.n0,face:"s",kind:"shop",op:[],lv:[],seed:116,noDet:false,
       gen:function*(){for(const [piso,fn] of S.f){ACH="@j"+piso;pyFr();fn();pyFr();PY=0;ACH="";yield;}}});}
   for(const r of [[e0,-37.5,-90,PJ_N,PJ_NO],[PJ_W,PJ_M,-66.5,-23,PJ_T],[-66.5,PJ_M,PJ_E,-16.2,10.4],[PJ_W,PJ_S,PJ_E,PJ_M,5.3],[-90,-23,-66.5,PJ_N,10.4]]){
-    const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0:-1,y1:r[4],kind:"shop"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
+    const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0:-1,y1:r[4],kind:"shop",dia:pjLuzDia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
   // elige qué nivel de muebles se dibuja justo antes de cada pasada (three llama a updateMatrixWorld de todo lo que está en la escena)
   if(!SIN_DIBUJO){const v=new THREE.Object3D();v.matrixAutoUpdate=false;v.updateMatrixWorld=pjVer;scene.add(v);}
 }
@@ -175,14 +175,14 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
   pjLosa(2,[PJ_VACIO,PJ_ESCALA,PJ_NUCLEO],"memb",C.techo);
   pyBC("memb",PJ_W,PJ_S,PJ_E,PJ_M,PJ_F[1]-PJ_LOSA,PJ_F[1],C.techo,8);pyPlano("pint",PJ_W,PJ_S,PJ_E,PJ_M,PJ_F[1]-PJ_LOSA,false,C.horm);
   // techo del patio de comidas: cielo negro por dentro; hueco cuadrado con cuatro esquinas tapadas = lucarna girada en 45°
-  for(const q of rectMinus(PJ_W,-66.5,PJ_M,-23,[{a0:c[0]-r,a1:c[0]+r,y0:c[1]-r,y1:c[1]+r}])){pyBC("memb",q[0],q[2],q[1],q[3],T-0.3,T,C.techo,8);pyPlano("stuc",q[0],q[2],q[1],q[3],T-0.3,false,C3(0x1a1b1e));}
+  for(const q of rectMinus(PJ_W,-66.5,PJ_M,-23,[{a0:c[0]-r,a1:c[0]+r,y0:c[1]-r,y1:c[1]+r},{a0:PJ_DOMO[0],a1:PJ_DOMO[2],y0:PJ_DOMO[1],y1:PJ_DOMO[3]}])){pyBC("memb",q[0],q[2],q[1],q[3],T-0.3,T,C.techo,8);pyPlano("stuc",q[0],q[2],q[1],q[3],T-0.3,false,C3(0x1a1b1e));}
   for(const [a,b] of [[1,1],[1,-1],[-1,-1],[-1,1]]){const E=c[0]+a*r,N=c[1]+b*r,t=[[E,N],[c[0],N],[E,c[1]]];if(a*b<0)t.reverse();
     lq("memb",pyP3(...[t[0][0],T,t[0][1]]),pyP3(t[1][0],T,t[1][1]),pyP3(t[2][0],T,t[2][1]),pyP3(t[2][0],T,t[2][1]),C.techo);lq("stuc",pyP3(t[2][0],T-0.3,t[2][1]),pyP3(t[1][0],T-0.3,t[1][1]),pyP3(t[0][0],T-0.3,t[0][1]),pyP3(t[0][0],T-0.3,t[0][1]),C3(0x1a1b1e));
     for(let i=0;i<5;i++){const x=c[0]+a*r*(i+0.5)/5,h=r*(i+1)/5,n0=c[1]+b*(r-h),n1=N;pyCol(Math.min(x-a*r/10,x+a*r/10),Math.min(n0,n1),Math.max(x-a*r/10,x+a*r/10),Math.max(n0,n1),T-0.3,T);}}
   // lucarna: pirámide baja de vidrio con perfiles en rombo
   const V=[[c[0],c[1]+r],[c[0]+r,c[1]],[c[0],c[1]-r],[c[0]-r,c[1]]],tope=pyP3(c[0],T+2.1,c[1]);
-  for(let i=0;i<4;i++){const a=V[i],b=V[(i+1)%4],A=pyP3(a[0],T+0.35,a[1]),B=pyP3(b[0],T+0.35,b[1]);lq("glass",B,A,tope,tope,C3(0x8fb4b0));pjCaja("met",a,b,0,r*1.4142,T-0.3,T+0.4,-0.15,0.1,C.alum);aseg("met",A,tope,0.12,C.alum);
-    for(const f of [0.25,0.5,0.75]){const m=(p,q,k)=>p.map((v,j)=>v+(q[j]-v)*k);aseg("met",m(A,B,f),m(m(A,tope,f<0.5?f*2:f>0.5?(1-f)*2:1),m(B,tope,f<0.5?f*2:f>0.5?(1-f)*2:1),f),0.06,C.alum);aseg("met",m(A,tope,f),m(B,tope,f),0.06,C.alum);}}
+  for(let i=0;i<4;i++){const a=V[i],b=V[(i+1)%4],A=pyP3(a[0],T+0.35,a[1]),B=pyP3(b[0],T+0.35,b[1]);lq("glass",B,A,tope,tope,C3(0x8fb4b0));pjCaja("lac",a,b,0,r*1.4142,T-0.3,T+0.4,-0.15,0.1,C.blanco);aseg("lac",A,tope,0.16,C.blanco);
+    for(const f of [0.25,0.5,0.75]){const m=(p,q,k)=>p.map((v,j)=>v+(q[j]-v)*k);aseg("lac",m(A,B,f),m(m(A,tope,f<0.5?f*2:f>0.5?(1-f)*2:1),m(B,tope,f<0.5?f*2:f>0.5?(1-f)*2:1),f),0.06,C.blanco);aseg("lac",m(A,tope,f),m(B,tope,f),0.06,C.blanco);}}
   for(let i=0;i<6;i++){const h=r*(1-i/6);pyCol(c[0]-h/2,c[1]-h/2,c[0]+h/2,c[1]+h/2,T+0.1,T+0.35+1.75*(i+1)/6);}
   // domo redondo
   acylL("stuc",pyX(-76),T,pyZ(-33),2.3,0.8,20,C.blanco,false);acylL("glass",pyX(-76),T+0.8,pyZ(-33),2.3,0.05,20,C.vidrio,true);pyCol(-77.6,-34.6,-74.4,-31.4,T,T+0.85);
@@ -196,9 +196,9 @@ function pjTechos(){const C=PJC,T=PJ_T,c=[-75,-48],r=6.5;
   for(let i=0;i<4;i++){const e=-88.2+i*5.3,p=[pyP3(e,13.6,-22.6),pyP3(e+4.6,14.6,-22.6),pyP3(e+4.2,13.0,-17.9),pyP3(e+0.5,14.9,-17.7)];lq("fab",p[3],p[2],p[1],p[0],C.vela);lq("fab",p[0],p[1],p[2],p[3],C.vela);
     aseg("met",pyP3(e+1.2,PJ_F[2],-18.6),pyP3(e+0.5,15.3,-17.6),0.14,C.oscuro);pyCol(e+1.05,-18.75,e+1.35,-18.45,PJ_F[2],13);}
 }
-/* ---- vereda de Pajaritos: tres palmeras en sus jardineras y la reja peatonal ---- */
+/* ---- vereda de Pajaritos: tres palmeras en sus jardineras, a unos 7 m de los árboles de la calle (que pone maipu-real.js) ---- */
 function pjVereda(){const C=PJC,R=aRand(1161),tr=C3(0x6a5844),ho=C3(0x4a5a34);
-  for(const [e,n,h] of [[-35.6,-45.6,9.5],[-35.8,-36.6,8],[-35.4,-24,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
+  for(const [e,n,h] of [[-35.6,-47.6,9.5],[-35.8,-29,8],[-35.4,-22,9]]){pyBC("conc",e-1.5,n-1.5,e+1.5,n+1.5,0.15,0.75,C.hormO);pyPlano("dark",e-1.3,n-1.3,e+1.3,n+1.3,0.76,true,C3(0x3a3026));
     for(let i=0;i<5;i++)acylL("wood",pyX(e),0.75+h*i/5,pyZ(n),0.42-i*0.03,h/5+0.02,8,cmul(tr,0.85+R()*0.3),false);pyCol(e-0.4,n-0.4,e+0.4,n+0.4,0.75,h+0.75);
     for(let i=0;i<26;i++){const a=i*2.4,cae=0.2+(i%4)*0.55,L=3.1+R()*0.8,seca=i%4===3,q=t=>[Math.cos(a)*L*t,h+0.8+Math.sin(t*2.6)*(1.5-cae*0.6)-t*t*cae*2.2,Math.sin(a)*L*t],w=0.32,sx=-Math.sin(a)*w,sz=Math.cos(a)*w;
       for(let j=0;j<3;j++){const A=q(j/3),B=q((j+1)/3),f=j===2?0.25:1,g=j===0?0.4:1,P=(v,s,k)=>pyP3(e+v[0]+sx*s*k,v[1]-0.12*k,n+v[2]+sz*s*k),col=seca?C3(0x7a6238):cmul(ho,0.8+R()*0.4);
