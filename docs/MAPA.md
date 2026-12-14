@@ -186,17 +186,17 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
 `MAIPU_REAL:5`
 
-## js/mundo/maipu-locales.js — 43 KB, 347 líneas
+## js/mundo/maipu-locales.js — 45 KB, 361 líneas
 _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
-`mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:87` `mlMuroRopa:91` `mlRackRedondo:94` `mlMesaDoblada:101` `mlManiqui:104` `mlProbador:108` `mlLuminoso:112` `mlBancada:114` `mlVitrina:117` `mlJoyas:122` `mlSilla:128` `mlMesaRedonda:131` `ML_PAL:133` `mlRopa:138` `mlFarmacia:144` `mlJoyeria:155` `mlOptica:161` `mlCalzado:173` `mlTelefonia:183` `mlElectronica:193` `mlBelleza:198` `mlPeluqueria:205` `mlLibreria:214` `mlCafeteria:220` `mlComidaRapida:231` `mlJugueteria:246` `mlCambio:251` `mlSalud:257` `mlDental:264` `mlCajaCompensacion:272` `mlBanos:279` `mlBodega:286` `mlMultitienda:293` `mlModulo:313` `mlVacio:325` `mlLocal:328` `ML_BOTIN:343`
+`mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:87` `mlMuroRopa:91` `mlRackRedondo:94` `mlMesaDoblada:101` `mlManiqui:104` `mlProbador:108` `mlLuminoso:112` `mlBancada:114` `mlVitrina:117` `mlJoyas:122` `mlSilla:128` `mlMesaRedonda:131` `ML_PAL:133` `mlRopa:138` `mlFarmacia:144` `mlJoyeria:155` `mlOptica:161` `mlCalzado:173` `mlSucursal:183` `mlTelefonia:192` `mlVitrinaFundas:202` `mlElectronica:204` `mlBelleza:211` `mlPeluqueria:218` `mlLibreria:227` `mlCafeteria:233` `mlComidaRapida:244` `mlJugueteria:259` `mlCambio:264` `mlSalud:270` `mlDental:277` `mlCajaCompensacion:285` `mlBanos:292` `mlBodega:299` `mlMultitienda:306` `mlModulo:326` `mlVacio:338` `mlLocal:341` `ML_BOTIN:357`
 
-## js/mundo/maipu-pumay.js — 38 KB, 373 líneas
-_cara vertical vista desde afuera: s = lado hacia donde mira ("s","n","e","w"); c = n o e del plano; a0..a1 = t_
-`PY_W:11` `PYC:12` `pyFr:19` `pyB:20` `pyCol:21` `pyBC:22` `pyCara:24` `pyPlano:30` `pyVidrioFalso:32` `pyMuro:39` `pyVitrina:44` `PY_L1:50` `PY_L2:73` `PY_PISO2:90` `PY_MEC:98` `PY_ESC:107` `PUMAY:109` `PY_MODULOS:110` `mrPumay:111` `SEC:120` `PY_ROT:135` `mlPuntoCaja:141` `pumayFachadas:143` `pyCajon:198` `pyAla:209` `pumayMesaTerraza:215` `pumayTechos:218` `pumayClima:260` `pumayLejos:262` `pumayMultiMuros:306` `pumayCenefa:314` `pumayBaranda:316` `pumayTabiques:320` `pumayFrente:331` `pumayMecanica:342` `pumayEscala:356` `pumayAtrio:361`
+## js/mundo/maipu-pumay.js — 49 KB, 456 líneas
+_tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
+`PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `pyVitrina:54` `PY_L1:60` `PY_L2:83` `PY_PISO2:100` `PY_MEC:108` `PY_ESC:115` `PUMAY:118` `PY_MODULOS:119` `mrPumay:121` `SEC:130` `PY_ROT:145` `mlPuntoCaja:151` `pumayFachadas:153` `pyCajon:210` `pyAla:221` `pumayMesaTerraza:227` `PY_CL:230` `pumayTechos:231` `pumayClaraboya:278` `pumayClima:288` `pumayLejos:290` `pumayMultiMuros:338` `pumayCenefa:346` `pumayBaranda:348` `pumayTabiques:354` `PY_LETRA:366` `pumayFrente:368` `pumayMecanica:394` `pumayEscala:409` `pyLampara:416` `pyReja:421` `pyMacetero:427` `pumayCostado:429` `pumayAtrio:434`
 
-## js/mundo/maipu-real.js — 13 KB, 193 líneas
+## js/mundo/maipu-real.js — 13 KB, 195 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
-`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:126`
+`MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:127`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_

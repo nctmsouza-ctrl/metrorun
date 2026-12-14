@@ -123,6 +123,7 @@ function mrFranjas(P,paso){
   }
   return out;
 }
+const mrEnPumay=(x,z)=>x>pyX(PY_W)&&x<pyX(PY_E)&&z>pyZ(PY_N)&&z<pyZ(PY_S);
 function maipuReal(){
   const M=MAIPU_REAL,SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
@@ -143,6 +144,7 @@ function maipuReal(){
     if(!w)continue;
     for(let i=0;i+3<P.length;i+=2){
       const ax=P[i],az=P[i+1],bx=P[i+2],bz=P[i+3],L=Math.hypot(bx-ax,bz-az);if(L<0.1)continue;
+      if(mrEnPumay((ax+bx)/2,(az+bz)/2)||mrEnPumay(ax,az)&&mrEnPumay(bx,bz))continue; // los pasillos del mall chico ya tienen su piso
       const nx=-(bz-az)/L*w/2,nz=(bx-ax)/L*w/2,y=losaEn((ax+bx)/2,(az+bz)/2)+0.012;
       quad(SEND,[ax+nx,y,az+nz],[bx+nx,y,bz+nz],[bx-nx,y,bz-nz],[ax-nx,y,az-nz],0,1,0,L/2,w/2);
     }
