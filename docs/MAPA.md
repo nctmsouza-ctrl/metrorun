@@ -202,9 +202,9 @@ _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de
 _textura repetible pintada a mano, con su relieve y rugosidad_
 `PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:139` `pzDentro:142` `pzCaja:144` `pzBarra:154` `PZ_UV:163` `pzMancha:164` `pzHoja:169` `pzMata:171` `pzBaranda:174`
 
-## js/mundo/maipu-plaza-metro.js — 27 KB, 276 líneas
+## js/mundo/maipu-plaza-metro.js — 27 KB, 278 líneas
 _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
-`PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzChoques:80` `PZC:111` `pzMuro:113` `pzDibujaEscala:120` `pzRelleno:138` `pzZonas:145` `pzMalla:155` `pzDibuja:161` `pzPuente:240` `maipuPlazaMetro:272`
+`PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzFilas:82` `pzChoques:91` `PZC:113` `pzMuro:115` `pzDibujaEscala:122` `pzRelleno:140` `pzZonas:147` `pzMalla:157` `pzDibuja:163` `pzPuente:242` `maipuPlazaMetro:274`
 
 ## js/mundo/maipu-plaza-metro-accesos.js — 13 KB, 120 líneas
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
@@ -221,6 +221,14 @@ _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen,
 ## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 66 líneas
 _montón de escombros con polvo debajo. choca: si estorba el paso_
 `pzEscombros:5` `pzChorreo:13` `pzLosaRota:15` `plazaRuina:19`
+
+## js/mundo/maipu-avenidas.js — 10 KB, 90 líneas
+_andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
+`AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `avSumidero:89`
+
+## js/mundo/maipu-avenidas-objetos.js — 15 KB, 104 líneas
+_refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
+`avRefugio:6` `avCabeza:18` `avSemaforo:24` `avPoste:32` `avCable:40` `avNeumatico:42` `avObjetos:43` `avBache:79` `avDerrumbe:84`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 133 líneas
 _---- Campamentos MMORPG de zombis y abominaciones por barrio (sin ratas ni drones) ----_
