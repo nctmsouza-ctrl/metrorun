@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 56 KB, 706 líneas
+## js/config.js — 57 KB, 706 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -259,6 +259,17 @@ _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda d
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 `rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
 
+## js/mundo/maipu-interior-base.js — 8 KB, 57 líneas
+_marco de un mueble: x a lo largo de la pared, z hacia adentro_
+`CI_PLAN:9` `ciEn:12` `ciHuella:13` `ciPone:18` `ciHoja:23` `ciCieloRaso:41` `ciMarco:46` `ciEscala:48` `ciBaranda:50` `ciVentana:54`
+
+## js/mundo/maipu-interior-muebles.js — 19 KB, 59 líneas
+_rollizo acostado a lo largo de z_
+`acylZ:52`
+
+## js/mundo/maipu-interior-casas.js — 16 KB, 66 líneas
+_casa chica de una persona mayor: estar con cocina y un dormitorio_
+
 ## js/mundo/maipu-alberto-llona.js — 6 KB, 44 líneas
 _portón de aspa azul entre la oficina baja y esta hilera: una hoja quedó abierta_
 `ALAZ:6` `ALL:7` `bMedianera:42` `albertoLlonaConstruir:43`
@@ -370,7 +381,7 @@ _banda de plancha acanalada en el frente norte_
 _hilera de ventanas simuladas del piso alto_
 `ACC:9` `acAltos:11` `abrilCarmenConstruir:12` `suMuralito:41` `acColegio:43` `acSur:56` `giRayadoEn:68`
 
-## js/mundo/maipu-rodriguez.js — 15 KB, 69 líneas
+## js/mundo/maipu-rodriguez.js — 16 KB, 69 líneas
 _esquina de dos pisos, beige, con franja naranja hacia la calle_
 `rodriguezConstruir:11` `suHilera:49` `rzCalle:52`
 
@@ -378,7 +389,7 @@ _esquina de dos pisos, beige, con franja naranja hacia la calle_
 _edificio verde angosto de tres pisos_
 `abrilNorteConstruir:5` `apPlanchaE:23` `anFrente:25`
 
-## js/mundo/maipu-plaza-monumento.js — 13 KB, 86 líneas
+## js/mundo/maipu-plaza-monumento.js — 14 KB, 86 líneas
 _terraza de la pirámide, en tierra apisonada con parches, y la explanada de pastelones con franjas oscuras_
 `MMC:9` `mmH:11` `monumentoConstruir:14` `MM_SEND:15` `mmSuelo:17` `mmMuros:28` `mmPiramide:43` `mmMuebles:65` `mmVerde:79`
 
@@ -473,9 +484,9 @@ _hogar: camas armadas sin ropa, sillones corridos y repisas de loza casi vacías
 _tira de locales iguales: q = lista de "tipo:rubro:botín" (a abierta, v vitrina, c cerrada, t tapiada)_
 `suMural:9` `SN_K:71` `suQuioscos:72` `suMonumento:75`
 
-## js/mundo/maipu-sur-casas.js — 19 KB, 106 líneas
+## js/mundo/maipu-sur-casas.js — 19 KB, 107 líneas
 _frontón de otro color: triángulo pegado al hastial, por tramos_
-`scPuerta:8` `scFronton:10` `scCasa:11` `scBalcon:15` `SC_MURO:71` `scMuro:72` `SC_PATIO:73` `scPatio:74` `SC_RC:80` `SC_CAJAS:102` `suCasas:103`
+`scPuerta:8` `scFronton:10` `scCasa:11` `scBalcon:15` `SC_MURO:72` `scMuro:73` `SC_PATIO:74` `scPatio:75` `SC_RC:81` `SC_CAJAS:103` `suCasas:104`
 
 ## js/mundo/maipu-real.js — 14 KB, 202 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
@@ -553,7 +564,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 240 KB, 194 líneas
+## js/mundo/maipu-templo-solido.js — 241 KB, 194 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:193`
 
 ## js/mundo/maipu-templo.js — 4 KB, 44 líneas
