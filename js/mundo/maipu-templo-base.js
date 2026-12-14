@@ -197,7 +197,7 @@ function tvCaracol(m,u,v,ri,re,h0,h1,a0,col,o){
     if(o.falta&&o.falta(i,n))continue;
     const a=a0+da*i,b=a+da*1.06,h=h0+dh*(i+1),P=[[u+ri*Math.cos(a),v+ri*Math.sin(a)],[u+re*Math.cos(a),v+re*Math.sin(a)],[u+re*Math.cos(b),v+re*Math.sin(b)],[u+ri*Math.cos(b),v+ri*Math.sin(b)]];
     tvPrisma(m,P,h-dh-0.06,h,col,{nc:true,nr:true,base:true});
-    const c=(a+b)/2,w=re-ri;for(const q of w>1?[ri+w*0.27,ri+w*0.73]:[medio]){const p=tvW([u+q*Math.cos(c),v+q*Math.sin(c),h-0.2]),s=Math.max(0.3,Math.min(0.85,w>1?w*0.56:w));addBox(p[0],p[1],p[2],s,0.2,s,"b");}
+    const c=(a+b)/2,w=re-ri;for(const q of w>1.5?[ri+w*0.17,ri+w*0.46,ri+w*0.8]:[medio-w*0.2,medio+w*0.22]){const p=tvW([u+q*Math.cos(c),v+q*Math.sin(c),h-0.2]),s=Math.max(0.3,Math.min(0.75,q*Math.abs(da)*1.2+0.06));addBox(p[0],p[1],p[2],s,0.2,s,"f");}
   }
   return a0+da*n;
 }

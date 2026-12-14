@@ -130,14 +130,14 @@ const TV_M2=[[37.5,27.3],[29,23.3],[20.6,19.1],[18,16.6],[16.2,14.4],[15,12.4]];
 function tvManto2(d){ // d: espesor hacia adentro
   const C=s=>{const L=[0,0.3,0.58,0.74,0.88,1],k=L.findIndex(x=>s<=x+1e-9),i=Math.max(1,k),t=(s-L[i-1])/(L[i]-L[i-1]),a=TV_M2[i-1],b=TV_M2[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];};
   const U=[[32.6,15.3],...TVO.u.slice().reverse()],LU=tvLargo(U);
-  return (s,t)=>{const k=Math.abs(2*s-1),g=s<0.5?-1:1,f=k*Math.PI/2,c=C(t),b=tvEn(U,LU*Math.pow(t,1.15)*0.985),bh=TVH.TAM+0.1,sn=Math.sin(f),cs=Math.cos(f);
-    return [c[0]+(b[0]-c[0])*sn*sn,g*Math.max(0,b[1]-d*0.7)*sn,bh+(c[1]-d-bh)*Math.pow(cs,0.82)];};
+  return (s,t)=>{const k=Math.abs(2*s-1),g=s<0.5?-1:1,f=k*Math.PI/2,c=C(t),b=tvEn(U,LU*Math.pow(t,1.15)*0.985),bh=TVH.TAM+(d?-0.5:0.1),sn=Math.sin(f),cs=Math.cos(f);
+    return [c[0]+(b[0]-c[0])*sn*sn,g*Math.max(0,b[1]-d*0.05)*sn,bh+(c[1]-d-bh)*Math.pow(cs,0.82)];};
 }
 function tvMantos(){
   if(SIN_DIBUJO)return;
   const R0=35.9,R1=54.2,a=R=>tvCorta(R,TV_LIM);
   tvPieza("mantos",()=>{
-    const fc=d=>(s,t)=>{const R=R0+(R1-R0)*t,k=2*s-1,q=tvR(R,a(R)*k);return [q[0],q[1],tvHC(R)+1.1*Math.pow(Math.abs(k),3)-d];};
+    const fc=d=>(s,t)=>{const R=R0+(R1-R0)*t,k=2*s-1,q=tvR(R,a(R)*k);return [q[0],q[1],tvHC(R)+1.1*Math.pow(Math.abs(k),3)*Math.min(1,t*4)-2*k*k*Math.max(0,1-t*4)-d];};
     const tono=(s,t)=>0.86+0.2*Math.sin(s*23+t*5)*Math.sin(t*17)+0.06;
     tvSup("COB",14,22,fc(0),TVC.COB,{n:[-0.6,0.8,0],uv:[24,34],tono});
     tvSup("ART",12,20,fc(0.9),TVC.CRE,{n:[0.6,-0.8,0],uv:[20,34]});
@@ -146,9 +146,11 @@ function tvMantos(){
       tvSup("COB",10,14,fl(0),TVC.COB,{n:[-0.4,0.9,0],uv:[13,30],tono});tvSup("ART",10,14,fl(0.7),TVC.CRE,{n:[0.4,-0.9,0],uv:[12,30]});
       // faldón de afuera hasta el muro
       tvSup("SIL",1,14,(s,t)=>{const R=35.9+25.2*t,q=tvR(R,b(R));return [q[0],q[1],s?tvHL(R)+0.52:Math.min(16.2,tvHL(R))];},TVC.SIL,{con:[50,5,18],uv:[8,30],dos:true,m2:"LIS",c2:TVC.CRE});
-      tvSup("COB",1,14,(s,t)=>{const R=35.9+25.2*t,q=tvR(R,b(R)),u=q[0],w=[u,Math.max(q[1]+0.1,TV_LAT(u)+0.3)];return s?[...w,16.1]:[q[0],q[1],16.35];},TVC.COB,{n:[0,1,0],uv:[3,30]});});
+      tvSup("COB",1,14,(s,t)=>{const R=35.9+25.2*t,q=tvR(R,b(R)),u=q[0],w=[u,Math.max(q[1]+0.1,TV_LAT(u)+0.3)];return s?[...w,16.1]:[q[0],q[1],16.35];},TVC.COB,{n:[0,1,0],uv:[3,30],dos:true,m2:"LIS",c2:TVC.CRE});});
     const f2=tvManto2(0);tvSup("COB",28,16,f2,TVC.COB,{n:[-0.3,0.9,0],uv:[44,26],tono});
     tvSup("LIS",28,16,tvManto2(0.7),TVC.CRE,{n:[0.3,-0.9,0],uv:[40,26]});
+    // lucarna entre la losa del crucero y el borde del manto: paños de vitral con huecos
+    tvSup("VIT",24,1,(s,t)=>{const q=f2(0.12+0.76*s,0),h=Math.max(TVH.CRU,q[2]-0.7);return [q[0]-0.15,q[1],t?h:Math.min(h,TVH.CRU)];},0xd8d8e8,{n:[1,0,0],uv:[12,1.5],salta:i=>i%7===3||i===12});
     // canto del arco, hacia el crucero
     const g2=tvManto2(0.7);tvSup("SIL",28,1,(s,t)=>(t?f2:g2)(s,0),TVC.SIL,{n:[1,0,0],uv:[44,0.8],dos:true});
   });
@@ -156,7 +158,7 @@ function tvMantos(){
 /* ---- muros entre la nave central y las alas: gran arco y paño hasta el manto ---- */
 function tvIntermedio(){
   tvPieza("muro nave",()=>{const a=[49.7,TV_LIM(49.7)],b=[67.4,TV_LIM(67.4)],L=Math.hypot(b[0]-a[0],b[1]-a[1]),hs=s=>{const t=s/L,u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t;return tvHC(Math.hypot(u-TV_C,v))+1.2;};
-    tvMuro("SIL",[a,b],0,hs,TVC.SIL,[{s:[0.6,L-0.5],h:[0,24.1],arco:17}],{e:0.8,mi:"LIS",ci:TVC.CRE,paso:1.4});});
+    tvMuro("SIL",[a,b],0,hs,TVC.SIL,[{s:[0.6,L-0.5],h:[0,22.8],arco:17}],{e:0.8,mi:"LIS",ci:TVC.CRE,paso:1.4});});
 }
 /* ---- alas: muro exterior, fachada con puerta y cuatro terrazas de ventanas ---- */
 const TV_TER=[[65.6,16.2,20.7,30.4],[64.6,20.7,25.2,29.4],[63.6,25.2,29.7,28.4],[62.6,29.7,34.1,27.4]]; // radio, alto inferior y superior, v exterior
@@ -164,7 +166,7 @@ function tvAla(){
   const ang=(R,v)=>tvAng(R,v);
   tvPieza("muro ala",()=>{
     const P=[[43.9,17.8],[69.5,30.6],[73.4,30.9]],nich=[9.2,17.3,25.4].map(s=>({s:[s-0.55,s+0.55],h:[1.6,13.4]}));
-    tvMuro("SIL",P,0,s=>Math.min(16.2,15.2+s*0.04),TVC.SIL,nich,{e:0.6,mi:"LIS",ci:TVC.CRE});
+    tvMuro("SIL",P,0,16.1,TVC.SIL,nich,{e:0.6,mi:"LIS",ci:TVC.CRE});
     nich.forEach((n,i)=>{const p=tvEn(P,(n.s[0]+n.s[1])/2);tvVidrio(p[0],p[1],1.6,13.4,1.1,p[2],{n:5,vit:i,roto:0.14});});
   });
   // fachada: cuatro marcos que se abren hacia afuera

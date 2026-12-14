@@ -29,7 +29,7 @@ function tvTorreon(s){
   // paredes: anillo interior abierto hacia el poniente, donde va la puerta
   const a0=Math.PI+0.44,P=tvArco(TVT.ri+0.1,a0,a0+6.2832-0.88,18,tc).reverse();
   tvMuro("SIL",P,0,M-0.02,TVC.SIL,[],{e:0.2,mi:"LIS",ci:TVC.CR2,nc:true,nr:true});
-  tvChoqueF(82,cu+3.4,cv-3.4,cv+3.4,0,M,0.4,(u,v)=>{const d=Math.hypot(u-cu,v-cv);return d>TVT.ri-0.02&&(u<cu?Math.abs(v-cv)<3.2&&Math.abs(v-cv)>0.9:d<3.2);});
+  tvChoqueF(82,cu+3.4,cv-3.4,cv+3.4,0,M,0.2,(u,v)=>{const d=Math.hypot(u-cu,v-cv);return d>TVT.ri-0.02&&(u<cu?Math.abs(v-cv)<3.2&&Math.abs(v-cv)>0.9:d<3.2);});
   const pu=[{s:[2.85,3.95],h:[0,2.3]},{s:[2.85,3.95],h:[TVT.coro,TVT.coro+2.3]}];if(s>0)pu.push({s:[2.85,3.95],h:[M,M+2.2]});
   tvMuro("SIL",[[82.1,cv+3.4],[82.1,cv-3.4]],0,M+2.6,TVC.SIL,pu,{e:0.5,mi:"LIS",ci:TVC.CR2});
   // ventanitas verticales (frente publicado: cada 5,05 m)
@@ -41,12 +41,12 @@ function tvTorreon(s){
   tvSup("COB",20,4,(a,t)=>{const x=a*6.2832,q=2.7*Math.cos(t*1.5);return [cu+q*Math.cos(x),cv+q*Math.sin(x),M+2.8+1.05*Math.sin(t*1.5708)];},TVC.COB,{n:[0,1,0],uv:[17,3]});
   tvMuro("SIL",tvArco(2.6,-2.6,2.6,16,tc).reverse(),M,M+1,TVC.SIL,[],{e:0.3,nr:true});
   // caracol: sur entero hasta el coro; norte, del coro al mirador, con peldaños quebrados
-  const ab=Math.PI+0.2,paso=0.349;
-  tvCil("SIL",cu,cv,0.32,0,s>0?M+2.5:TVT.coro+3.4,TVC.CR2,{n:8,tapa:true,nr:true});
-  const R=aRand(s>0?51:52);
-  if(s<0){tvCaracol("LIS",cu,cv,0.3,2.2,0,TVT.coro,ab+0.35,TVC.CR2);tvCaracol("LIS",cu,cv,0.3,2.2,TVT.coro,TVT.coro+2.7,ab+0.35+paso*61,TVC.CR2,{falta:i=>i>9});}
-  else{tvCaracol("LIS",cu,cv,0.3,2.2,0,TVT.coro-2.4,ab+0.35,TVC.CR2,{falta:i=>i<26||i%9===4});
-    const n=Math.round((M-TVT.coro)/0.18);tvCaracol("LIS",cu,cv,0.3,2.2,TVT.coro,M,ab-paso*n-0.35,TVC.CR2,{falta:i=>i===71||i===72||i===150||i===151||i===203});}
+  // sale del descanso (puerta al poniente) y llega a él: el giro por peldaño se ajusta al alto de cada tramo
+  const ab=Math.PI+0.5,da=(h,k)=>(6.28319*k-0.95)/Math.round(h/0.18),C=TVT.coro,d1=da(C,3),d2=da(M-C,12);
+  tvCil("SIL",cu,cv,0.32,0,s>0?M+2.5:C+3.4,TVC.CR2,{n:8,tapa:true,nr:true});
+  const R=aRand(s>0?51:52),cara=(h0,h1,d,falta)=>tvCaracol("LIS",cu,cv,0.3,2.2,h0,h1,ab,TVC.CR2,{da:d,falta});
+  if(s<0){cara(0,C,d1);cara(C,C+2.7,d1,i=>i>9);}
+  else{cara(0,C-2.4,d1,i=>i<26||i%9===4);cara(C,M,d2,i=>i===71||i===150||i===203);}
   // descansos frente a las puertas
   for(const h of s>0?[TVT.coro,M]:[0.02,TVT.coro])if(h>1)tvPrisma("LIS",[[82.2,cv-0.85],[83.15,cv-0.85],[83.15,cv+0.85],[82.2,cv+0.85]],h-0.2,h,TVC.CR2,{base:true,tag:"f",nr:true});
   if(s<0)tvEscombro(cu-0.2,cv,TVT.coro+0.02,1.1,0.5,R,9);else tvEscombro(cu-1.6,cv,0,1.6,1.5,R,16,true);
@@ -57,7 +57,7 @@ function tvFrente(){
   // portal: cuatro marcos que se abren hacia afuera y dos pilares
   [[83.3,6.1,8.7,0.8],[84.6,6.9,9.4,0.9],[85.8,7.5,10,0.9],[87,8.2,10.5,0.9]].forEach(([u,w,h,e],i)=>tvMuro("SIL",[[u,8.7],[u,-8.7]],0,i?12.4:11,TVC.SIL,[{s:[8.7-w,8.7+w],h:[0,h]}],{e:i?1.2:e,mi:"LIS",ci:TVC.CRE}));
   tvAmbos(s=>{tvPrisma("SIL",tvRec(82.95,84.1,2.25,3.15),0,8.75,TVC.SIL);
-    tvPrisma("SIL",[[84.5,9],[88.5,9],[88.5,12.6],[86.4,12.6],[84.5,12]],0,12.3,TVC.SIL,{nc:true,nr:true});tvChoque([[85.5,9],[88.5,9],[88.5,12.6],[86.5,12.6]],0,12.3);
+    tvPrisma("SIL",tvRec(87,88.5,8.6,12.6),0,12.3,TVC.SIL,{nr:true});
     for(const v of [1.55,4.7,7.7])tvPrisma("SIL",tvRec(87.6,91,v-0.18,v+0.18),10.9,12.3,TVC.SI2,{nc:true,nr:true,base:true});
     // mástiles inclinados
     tvCaja("SIL",89.3,10.7,10.7,1.2,1,2.1,0,TVC.SI2,{nr:true});tvBarra("MET",[89.4,10.7,11],s>0?[91.2,10.9,27]:[90.4,10.8,19.5],0.09,TVC.MET,8,0.04);
@@ -69,7 +69,7 @@ function tvFrente(){
   tvMuro("SIL",[[89.6,10.6],[89.6,-10.6]],13,16.9,TVC.SIL,F,{e:0.5,mi:"LIS",ci:TVC.CRE,nr:true});
   for(const v of [-6.2,-3.1,0,3.1,6.2])tvVidrio(89.6,v,14.2,15.9,0.56,Math.PI/2,{n:1});
   tvAmbos(()=>{tvMuro("SIL",[[87,10.4],[89.8,10.4]],13,16.9,TVC.SIL,[],{e:0.5,nc:true,nr:true});});
-  [[89.95,10.7,16.9],[88.8,9.6,17.6],[87.6,8.9,18.3],[86.4,8.3,19],[85.2,7.6,19.6]].forEach(([u,w,h],i)=>tvPrisma("SIL",tvRec(83.6,u,-w,w),h-(i?0.72:0.1),h,TVC.SIL,{base:true,nr:true,paso:2,mb:"LIS",cb:TVC.CRE}));
+  [[89.95,10.7,16.9],[88.8,9.6,17.6],[87.6,8.9,18.3],[86.4,8.3,19],[85.2,7.6,19.6]].forEach(([u,w,h],i)=>tvPrisma("SIL",w>8.4&&u>87.9?[[83.6,-8.3],[87.9,-8.3],[87.9,-w],[u,-w],[u,w],[87.9,w],[87.9,8.3],[83.6,8.3]]:tvRec(83.6,u,-Math.min(w,8.3),Math.min(w,8.3)),h-(i?0.72:0.1),h,TVC.SIL,{base:true,nr:true,paso:2,mb:"LIS",cb:TVC.CRE}));
   // muro del vitral, retirado, y el de la embocadura, al ras de los torreones
   tvMuro("SIL",[[83.4,8.8],[83.4,-8.8]],19.6,M-0.7,TVC.SIL,[{s:[8.8-6.2,8.8+6.2],h:[19.7,50.5],arco:6.2}],{e:0.7,mi:"LIS",ci:TVC.CRE,nc:true});
   tvMuro("SIL",[[85.7,9],[85.7,-9]],40,M,TVC.SIL,[{s:[1,17],h:[39,52.5],arco:8}],{e:0.6,nc:true});
@@ -114,7 +114,7 @@ function tvMirador(){
     tvMuro("SIL",[[69.4,-9.1],[69.4,9.1]],M,T,TVC.SIL,[-1.8,-0.6,0.6].map(v=>({s:[9.1+v+0.12,9.1+v+1.08],h:[M+0.8,M+4.5]})),{e:0.35,mi:"LIS",ci:TVC.BLA});
     for(const v of [-1.2,0,1.2])tvVidrio(69.4,v,M+0.8,M+4.5,0.96,Math.PI/2,{n:4,roto:0.3});
     // techo: faldón inclinado del frente y losa en torno al campanario
-    tvSup("COB",1,1,(a,t)=>[83.9-t*3.2,(a*2-1)*9.3,M+5.6+t*(T-M-5.6)],TVC.COB,{n:[0.6,0.8,0],uv:[18,3.4]});
+    tvSup("SIL",1,1,(a,t)=>[83.9-t*3.2,(a*2-1)*9.3,M+5.6+t*(T-M-5.6)],TVC.COB,{n:[0.6,0.8,0],uv:[18,3.4]});
     tvSup("LIS",1,1,(a,t)=>[83.5-t*3,(a*2-1)*9,M+5.4+t*(T-M-5.7)],TVC.BLA,{n:[-0.6,-0.8,0],uv:[18,3.4]});
     tvAmbos(()=>{for(const [x,y] of [[83.7,M+5.6],[80.7,T]])void x;tvCara("SIL",[[83.7,9.27,M+5.5],[80.7,9.27,M+5.5],[80.7,9.27,T]],TVC.SIL,{n:[0,0,-TVS]});
       tvPrisma("SIL",tvRec(69.2,80.9,6.5,9.3),T-0.3,T,TVC.SI2,{base:true,mb:"LIS",cb:TVC.BLA,paso:2});});
@@ -127,7 +127,7 @@ function tvMirador(){
     tvPrisma("VID",tvRec(74.8,77.8,-1.5,1.5),B-0.2,B-0.05,0x9ab0b8,{base:true,tag:"f",paso:3,nr:true});
     tvMuro("MET",[[74.7,-1.6],[77.9,-1.6],[77.9,1.6],[74.7,1.6]],B,B+0.4,0x5a3c2a,[],{e:0.12,cerrado:true,nr:true});
     tvMuro("LIS",[[70.25,-6.45],[80.65,-6.45],[80.65,6.45],[70.25,6.45]],T-0.3,B-0.3,TVC.BLA,[],{e:0.3,cerrado:true,nc:true,nr:true});
-    tvCaracol("MET",E[0],E[1],0.12,1.4,M,B,0.6,0x4a4642,{sube:0.19,da:0.42});tvCil("MET",E[0],E[1],0.12,M,B+1.1,0x4a4642,{n:8,nr:true});
+    tvCaracol("MET",E[0],E[1],0.12,1.4,M,B,0.6,0x4a4642,{sube:0.19,da:0.42});tvCil("MET",E[0],E[1],0.12,M,B+1.1,0x4a4642,{n:8,nr:true});tvPrisma("MET",tvRec(E[0]-1.6,E[0]+0.2,E[1]-1.6,E[1]-0.75),B-0.12,B,0x4a4642,{base:true,tag:"f",nr:true});
     tvAmbos(s=>{if(s>0)tvMuro("MET",[[E[0]-1.65,E[1]-1.65],[E[0]-1.65,E[1]+1.65],[E[0]+1.65,E[1]+1.65]],B,B+1,0x4a4642,[],{e:0.06,nr:true});});
   });
   // rosa de los vientos, barandas y friso

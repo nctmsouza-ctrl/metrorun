@@ -9,7 +9,7 @@ vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "vendor", "three.min.
 vm.runInContext(`"use strict";var SIN_DIBUJO=false,boxes=[],INTR=[],ARB=[],CONFIG={botin:{cajas:[]}},MATB={},scene={add(){}},camera={position:{x:0,y:0,z:0}};
 const hx=c=>"0x"+c.toString(16).padStart(6,"0"),pzCol=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 function addBox(x,y,z,w,h,d,tag){const b={x0:x-w/2,x1:x+w/2,y0:y,y1:y+h,z0:z-d/2,z1:z+d/2,tag:tag||""};if(!(w>0&&h>0&&d>0)||!Number.isFinite(x+y+z+w+h+d))MAL.push(new Error("caja "+[x,y,z,w,h,d].join()).stack);boxes.push(b);return b;}
-var MAL=[];function pzArbol(x,z,h,t,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.6,h*0.4,0.6,"b");}function pzPalma(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.9,h,0.9,"b");}function pzConifera(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.7,h*0.5,0.7,"b");}function losaEn(){return 0.15;}`, g);
+var MAL=[];function lightAt(){}function pzArbol(x,z,h,t,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.6,h*0.4,0.6,"b");}function pzPalma(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.9,h,0.9,"b");}function pzConifera(x,z,h,y){ARB.push([x,z,h,y]);addBox(x,y,z,0.7,h*0.5,0.7,"b");}function losaEn(){return 0.15;}`, g);
 vm.runInContext(fn(rd("arquitectura.js"), "aRand") + "\n" + fn(rd("maipu-real.js"), "mrFranjas") + "\n" + fn(rd("maipu-plaza-metro.js"), "pzFilas"), g);
 const orden = [...fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8").matchAll(/js\/mundo\/(maipu-templo[^"]*\.js)/g)].map(m => m[1]);
 for (const f of orden) vm.runInContext(rd(f), g, { filename: f });
@@ -26,7 +26,7 @@ const bord = (x, z, P) => { let d = 1e9; for (let i = 0, j = P.length - 1; i < P
 for (const q of R.TVREG) { const X = q.P.map(p => p[0]), Z = q.P.map(p => p[1]); q.b = [Math.min(...X), Math.max(...X), Math.min(...Z), Math.max(...Z)]; }
 for (const [x, z, h, y] of R.ARB) { const r = 0.35; R.TVREG.push({ g: "árbol", P: [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], y0: y + 0.12, y1: y + h * 0.9, b: [x - r, x + r, z - r, z + r] }); }
 // uniones de obra: piezas que en el edificio real son una sola masa de hormigón
-const UNIDAS = new Set(["anillo|tambor", "anillo|brazo", "anillo|plataforma", "brazo|tambor", "brazo|crucero", "brazo|muro ala", "crucero|tambor", "crucero|muro nave", "crucero|muro ala", "fachada ala|muro ala", "fachada ala|torre", "fachada ala|terraza alta",
+const UNIDAS = new Set(["anillo|tambor", "anillo|brazo", "anillo|plataforma", "brazo|tambor", "brazo|crucero", "brazo|muro ala", "crucero|tambor", "crucero|presbiterio", "crucero|muro nave", "crucero|muro ala", "fachada ala|muro ala", "fachada ala|torre", "fachada ala|terraza alta",
   "muro nave|torre", "terraza alta|torre", "muro ala|terraza alta", "escalinata|plataforma", "escalinata|terraza", "plataforma|terraza"]);
 const TOL = 0.12, pares = new Map(), celda = new Map(), S = 12;
 R.TVREG.forEach((q, i) => { for (let a = Math.floor(q.b[0] / S); a <= Math.floor(q.b[1] / S); a++) for (let c = Math.floor(q.b[2] / S); c <= Math.floor(q.b[3] / S); c++) { const k = a + "," + c; if (!celda.has(k)) celda.set(k, []); celda.get(k).push(i); } });
@@ -49,5 +49,6 @@ const llega = (x, y, z, d) => { for (let q = 0; q < Q.length; q += 3) if (Math.a
 for (const [n, x, y, z] of R.lug) { const ok = llega(x, y, z, 0.9); if (!ok) fallas++; if (!ok || V) console.log(ok ? "llega" : "NO SE LLEGA", n, x.toFixed(1), y.toFixed(1), z.toFixed(1)); }
 for (const c of R.cajas) { const ok = llega(c.x, c.y, c.z, 1.3); if (!ok) { fallas++; console.log("NO SE LLEGA A LA CAJA", c.id, c.x, c.y, c.z); } }
 console.log("lugares", R.lug.length, "cajas", R.cajas.length, "celdas", Q.length / 3, "ms", Date.now() - t0); console.log(fallas ? "FALLA" : "OK");
+if (V) { const m = new Map(); for (let q = 0; q < Q.length; q += 3) { const x = X0 + Q[q] * C, z = Z0 + Q[q + 1] * C; if (Math.hypot(x + 778.9, Math.abs(z - 30) - 11.5) < 2) { const k = z < 30 ? "norte" : "sur"; m.set(k, Math.max(m.get(k) || 0, Q[q + 2] - 4.05)); } } console.log("más alto en los torreones", [...m].join(" · ")); let e = 0; for (let q = 0; q < Q.length; q += 3) if (Math.hypot(X0 + Q[q] * C + 790.6, Z0 + Q[q + 1] * C - 25.7) < 1.5) e = Math.max(e, Q[q + 2] - 4.05); console.log("caracol del campanario", e); }
 if (process.env.TEMPLO_MALLA) { const o = {}; for (const z in R.TVB) for (const m in R.TVB[z]) o[z + "|" + m] = { p: R.TVB[z][m].p.map(v => +v.toFixed(2)), i: R.TVB[z][m].i, c: R.TVB[z][m].c.map(v => +v.toFixed(2)) }; fs.writeFileSync(process.env.TEMPLO_MALLA, JSON.stringify(o)); }
 process.exit(fallas ? 1 : 0);
