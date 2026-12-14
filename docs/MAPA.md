@@ -255,7 +255,7 @@ _un libro parado o acostado_
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
 `B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `bFuera:41` `bLocal:54`
 
-## js/mundo/maipu-b-rubros.js — 12 KB, 52 líneas
+## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
 `rbCosa:5` `rbGondola:7` `rbBotada:10` `rbMeson:12` `rbCaja:14` `rbRefri:15` `rbSilla:17` `rbMesa:19` `rbEscritorio:21` `rbRepisa:22` `B_RUBROS:24`
 
@@ -270,6 +270,10 @@ _pisos_
 ## js/mundo/maipu-teatro-interior.js — 12 KB, 82 líneas
 _butaca quemada: queda el fierro y, a veces, un trozo del tapiz naranjo_
 `teButaca:6` `teCercha:9` `teTocador:12`
+
+## js/mundo/maipu-rapanui.js — 13 KB, 82 líneas
+_reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó abierto, y por un paño caído al ori_
+`rapaNuiConstruir:7` `rnTenis:12` `rnBanca:32` `rnMuro:37` `rnBaranda:42` `rnTubo:44` `rnPlaza:45` `rnVerde:73`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
