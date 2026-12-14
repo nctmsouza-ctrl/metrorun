@@ -219,7 +219,7 @@ _planta del piso (en L) sin el núcleo_
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
 
-## js/mundo/maipu-oriente-base.js — 11 KB, 100 líneas
+## js/mundo/maipu-oriente-base.js — 12 KB, 100 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
 `OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
@@ -365,6 +365,10 @@ _chaquetón colgado con su casco; rollo de manguera_
 ## js/mundo/maipu-abril-poniente.js — 13 KB, 58 líneas
 _banda de plancha acanalada en el frente norte_
 `apPlancha:22` `abrilPonienteConstruir:23` `apVereda:49`
+
+## js/mundo/maipu-abril-carmen.js — 15 KB, 69 líneas
+_hilera de ventanas simuladas del piso alto_
+`ACC:9` `acAltos:11` `abrilCarmenConstruir:12` `suMuralito:41` `acColegio:43` `acSur:56` `giRayadoEn:68`
 
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
