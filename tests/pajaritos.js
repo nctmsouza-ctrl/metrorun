@@ -23,7 +23,7 @@ vm.runInContext(src,g);
 vm.runInContext(rd("maipu-locales.js"),g,{filename:"locales"});
 const ps=rd("maipu-pumay.js"),a=ps.indexOf("const PYC={"),b=ps.indexOf("};",a)+2;
 vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
-for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-interior.js","maipu-pajaritos-torre.js","maipu-pajaritos.js","maipu-pajaritos-mision.js"])vm.runInContext(rd(f),g,{filename:f});
+for(const f of ["maipu-pajaritos-locales.js","maipu-pajaritos-terminaciones.js","maipu-pajaritos-saqueo.js","maipu-pajaritos-interior.js","maipu-pajaritos-torre.js","maipu-pajaritos.js","maipu-pajaritos-mision.js"])vm.runInContext(rd(f),g,{filename:f});
 vm.runInContext("mrPajaritos();var FIJO=T['@pajaritos'];for(const u of DUS){T={};u.n0=COLS.length;for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
 const r=vm.runInContext("({FIJO,U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0})",g);
 console.log("ms",Date.now()-t0,"fijo",r.FIJO,"unidades",JSON.stringify(r.U),"choques",r.COLS.length,"cajas",r.C.length);

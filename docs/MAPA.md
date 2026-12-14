@@ -195,21 +195,25 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_PTA:109` `PY_ESC:112` `PUMAY:115` `PY_MODULOS:116` `mrPumay:118` `SEC:127` `PY_ROT:142` `mlPuntoCaja:148` `pumayFachadas:150` `pumayMultiFachada:181` `pyCajon:204` `pySal:213` `pyVidriera:216` `pyCafe:226` `pumayFrentesSur:230` `pumayTorre:244` `pumayPajaritos:263` `pumayMesaTerraza:304` `PY_CL:307` `pumayTechos:308` `pumayClaraboya:354` `pumayClima:364` `pumayLejos:366` `pumayMampara:415` `pumayMultiMuros:421` `pumayCenefa:431` `pumayBaranda:433` `pumayTabiques:439` `PY_LETRA:448` `pumayFrente:450` `pumayMecanica:476` `pumayEscala:491` `pyLampara:498` `pyReja:503` `pyMacetero:509` `pumayCostado:511` `pumayAtrio:516`
 
-## js/mundo/maipu-pajaritos-locales.js — 34 KB, 212 líneas
+## js/mundo/maipu-pajaritos-locales.js — 34 KB, 213 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
-`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:40` `pjIsla:45` `pjCajas:47` `pjSilla:49` `pjMesa:51` `pjJuego:53` `pjPanel:56` `pjPerchero:59` `pjMesaPilas:62` `pjVitrinaBaja:63` `pjMuroZapatos:66` `pjAcero:69` `pjCampana:75` `pjSillon:76` `pjCarro:77` `pjSuper:80` `pjBodega:95` `pjBanos:102` `pjFarmacia:107` `pjConveniencia:112` `pjCafe:115` `pjHamburguesas:122` `pjZapatillas:125` `pjOptica:129` `pjBazar:135` `PJ_ROPA:138` `pjProbadores:139` `pjModa:141` `pjBelleza:146` `pjCalzadoNinos:151` `pjAccesorios:155` `pjJoyas:158` `pjManicure:161` `pjHogar:165` `pjMedico:171` `pjComida:182` `pjMesas:188` `pjTerraza:189` `pjJuegos:190` `pjVacioL:201` `PJ_ARMA:204` `pjLocal:207`
+`PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:41` `pjIsla:46` `pjCajas:48` `pjSilla:50` `pjMesa:52` `pjJuego:54` `pjPanel:57` `pjPerchero:60` `pjMesaPilas:63` `pjVitrinaBaja:64` `pjMuroZapatos:67` `pjAcero:70` `pjCampana:76` `pjSillon:77` `pjCarro:78` `pjSuper:81` `pjBodega:96` `pjBanos:103` `pjFarmacia:108` `pjConveniencia:113` `pjCafe:116` `pjHamburguesas:123` `pjZapatillas:126` `pjOptica:130` `pjBazar:136` `PJ_ROPA:139` `pjProbadores:140` `pjModa:142` `pjBelleza:147` `pjCalzadoNinos:152` `pjAccesorios:156` `pjJoyas:159` `pjManicure:162` `pjHogar:166` `pjMedico:172` `pjComida:183` `pjMesas:189` `pjTerraza:190` `pjJuegos:191` `pjVacioL:202` `PJ_ARMA:205` `pjLocal:208`
 
 ## js/mundo/maipu-pajaritos-terminaciones.js — 9 KB, 65 líneas
 _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
 `PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
 
+## js/mundo/maipu-pajaritos-saqueo.js — 11 KB, 76 líneas
+_dens: piezas por m² de piso_
+`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:72`
+
 ## js/mundo/maipu-pajaritos-interior.js — 24 KB, 187 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 `PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:102` `pjTabiques:122` `pjFrente:130` `pjColumnas:157` `pjMacetero:161` `pjBasurero:163` `pjBanca:164` `pjDecoracion:165` `pjPatioComidas:179`
 
-## js/mundo/maipu-pajaritos-torre.js — 22 KB, 172 líneas
+## js/mundo/maipu-pajaritos-torre.js — 22 KB, 166 líneas
 _planta del piso (en L) sin el núcleo_
-`PT_CUARTOS:19` `PT_TIPOS:21` `PT_BOTIN:28` `ptMarco:29` `ptPunto:31` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptNucleo:66` `ptGenerador:84` `ptVentanal:94` `ptTab:99` `ptPiso:101` `ptCamilla:117` `ptAmueblar:121` `PT_ARMA:133` `ptVer:165`
+`PT_CUARTOS:19` `PT_TIPOS:21` `ptMarco:22` `ptPunto:24` `ptFijo:27` `ptLuzDia:46` `ptPuertasAscensor:48` `ptNucleo:59` `ptGenerador:77` `ptVentanal:87` `ptTab:92` `ptPiso:94` `ptCamilla:110` `ptAmueblar:114` `PT_ARMA:127` `ptVer:159`
 
 ## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_

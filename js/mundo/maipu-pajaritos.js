@@ -49,7 +49,7 @@ function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
   const SEC={};
   PJ_LOCALES.forEach((lista,piso)=>{for(const L of lista){const k=((L[1]+L[3])/2<-75?"w":"e")+((L[2]+L[4])/2<-42?"s":"n"),S=SEC[k]||(SEC[k]={e0:1e9,n0:1e9,e1:-1e9,n1:-1e9,f:[]});
     S.e0=Math.min(S.e0,L[1]);S.n0=Math.min(S.n0,L[2]);S.e1=Math.max(S.e1,L[3]);S.n1=Math.max(S.n1,L[4]);S.f.push([piso,()=>pjLocal(L,piso)]);
-    const tabla=PJ_BOTIN[L[6]];if(!tabla)continue;const p=mlPuntoCaja({e0:L[1],n0:L[2],e1:L[3],n1:L[4],front:L[5]});
+    const tabla=PJ_BOTIN[L[6]];if(!tabla||!PJ_CON_CAJA[L[0]])continue;const p=pjRincon(L,PJ_CON_CAJA[L[0]]);
     CONFIG.botin.cajas.push({id:"pj-"+L[0],rotulo:PJ_ROT[L[6]]||"LOCAL",x:+p[0].toFixed(2),y:PJ_F[piso],z:+p[1].toFixed(2),tabla,da:{}});}});
   for(const k in SEC){const S=SEC[k],x=pyX((S.e0+S.e1)/2),z=pyZ((S.n0+S.n1)/2),ub=duOf(x,z,(S.e1-S.e0)/2,(S.n1-S.n0)/2,true);PAJARITOS.u2.push(ub);
     ub.blds.push({cx:x,cz:z,W:S.e1-S.e0,D:S.n1-S.n0,face:"s",kind:"shop",op:[],lv:[],seed:116,noDet:false,
@@ -58,7 +58,7 @@ function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
     const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0:-1,y1:r[4],kind:"shop",dia:pjLuzDia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
   // la torre médica: unidad propia, con un canal por piso
   {const P=PT,x=pyX((P.W+PJ_E)/2),z=pyZ((P.S+P.N)/2),ub=PT.u=duOf(x,z,(PJ_E-P.W)/2,(P.N-P.S)/2,true);ub.blds.push({cx:x,cz:z,W:PJ_E-P.W,D:P.N-P.S,face:"s",kind:"shop",op:[],lv:[],seed:117,noDet:false,gen:ptDetalle});
-    for(const [k,id] of PT_BOTIN){const p=ptPunto(id,1);CONFIG.botin.cajas.push({id:"pt-"+k+id,rotulo:"TORRE MÉDICA",x:+p[0].toFixed(2),y:ptY(k),z:+p[1].toFixed(2),tabla:"medical",da:{}});}}
+    for(const q of PT_BOTIN){const k=q[1],p=ptCajaEn(q);CONFIG.botin.cajas.push({id:"pt-"+q[0],rotulo:"TORRE MÉDICA",x:+p[0].toFixed(2),y:ptY(k),z:+p[1].toFixed(2),tabla:"medical",da:{}});}}
   // elige qué nivel de muebles se dibuja justo antes de cada pasada (three llama a updateMatrixWorld de todo lo que está en la escena)
   if(!SIN_DIBUJO){const v=new THREE.Object3D();v.matrixAutoUpdate=false;v.updateMatrixWorld=pjVer;scene.add(v);}
 }

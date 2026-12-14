@@ -1,5 +1,5 @@
-/* Metrorunners · js/mundo/maipu-pajaritos-torre.js — la torre médica del mall grande por dentro: núcleo con escala y ascensor, seis pisos de
-   consultas, azotea recorrible y la escala de servicio por fuera. La fachada de vidrio está en maipu-pajaritos.js (pjTorre) y la misión que
+/* Metrorunners · js/mundo/maipu-pajaritos-torre.js — la torre médica del mall grande por dentro: núcleo con escala y ascensor, seis pisos
+   (dos en pie y cuatro quemados: de su interior no hay datos), azotea recorrible y la escala de servicio por fuera. La fachada de vidrio está en maipu-pajaritos.js (pjTorre) y la misión que
    se juega aquí, en maipu-pajaritos-mision.js. La planta es supuesta: no hay planos públicos.
    Cada piso va en su propio canal (ACH "@t1".."@t6") y solo se dibuja el de la cámara; "@t0" es el núcleo.
    Ejes reales: e = este, n = norte (m). Script clásico: el orden de carga de index.html importa. */
@@ -18,17 +18,10 @@ const ptNucleoSinEscala=()=>rectMinus(-51.7,-40.5,-52.7,-46.3,[{a0:PT.hueco[0],a
 // recintos de cada piso: [id, e0,n0,e1,n1, frente]. SB y NB son salas de espera de paso hacia SC y ND
 const PT_CUARTOS=[["W1",-66.2,-65.7,-60.8,-58.5,"e"],["W2",-66.2,-58.5,-60.8,-52,"e"],["W3",-66.2,-52,-60.8,-45.5,"e"],["W4",-66.2,-45.5,-60.8,-39,"e"],["W5",-66.2,-39,-60.8,-32.5,"e"],
   ["SA",-58.8,-65.7,-53,-60.6,"w"],["SC",-53,-65.7,-46.8,-53.3,"w"],["NA",-58.8,-49.9,-52.15,-42,"w"],["ND",-52.15,-45.8,-46.8,-35.5,"w"],["NC",-58.8,-35.5,-46.8,-28.3,"w"]];
-const PT_TIPOS=[
-  ["consulta","consulta","oficina","consulta","bodega","consulta","camas","dental","consulta","oficina"],
-  ["camas","consulta","bodega","consulta","lab","oficina","imagen","lab","consulta","camas"],
-  ["consulta","dental","consulta","oficina","consulta","bodega","lab","consulta","camas","consulta"],
-  ["oficina","consulta","consulta","lab","consulta","consulta","imagen","camas","bodega","oficina"],
-  ["consulta","oficina","consulta","consulta","bodega","lab","camas","dental","consulta","guardia"],
-  ["oficina","oficina","bodega","consulta","consulta","oficina","guardia","lab","oficina","consulta"]];
-const PT_BOTIN=[[1,"W4"],[2,"W3"],[3,"SC"],[4,"NA"],[5,"W5"],[6,"SA"]]; // pisos y recintos con caja de botín
+const PT_TIPOS={2:{W1:"camas",W4:"consulta",SC:"imagen",NA:"lab"},5:{W2:"oficina",W5:"bodega",NA:"dental",NC:"guardia"}}; // solo lo que nombra la bitácora de la misión; el resto está en PT_ABRE (saqueo)
 function ptMarco(id){const q=PT_CUARTOS.find(c=>c[0]===id);return mlMarco({e0:q[1]+0.08,n0:q[2]+0.08,e1:q[3]-0.08,n1:q[4]-0.08,front:q[5]});}
-// punto despejado junto a la puerta de un recinto (batería a la izquierda, caja de botín a la derecha): [x, z] del juego
-function ptPunto(id,der){const m=ptMarco(id),o=PF;PF=m.pf;const p=pmap(der?m.W-0.5:0.9,m.D-1.5);PF=o;return p;}
+// punto despejado junto a la puerta de un recinto, para la batería: [x, z] del juego
+function ptPunto(id){const m=ptMarco(id),o=PF;PF=m.pf;const p=pmap(0.9,m.D-1.5);PF=o;return p;}
 
 /* ---- lo que está siempre: losas, muros que chocan, azotea y escala de servicio. Lo llama pjTorre con el acumulador fijo ---- */
 function ptFijo(){const C=PJC,T=PJ_TT,g=0.3,{W,X,E,S,N,M}=PT,[e0,n0,e1,n1]=PJ_NUCLEO;
@@ -57,8 +50,8 @@ function ptPuertasAscensor(y){const [a,b,c]=PT.shaft,m=(a+c)/2;pyB("met",m-0.85,
 
 /* ---- detalle de cerca ---- */
 function* ptDetalle(){pyFr();PY=0;ACH="@t0";ptNucleo();yield;
-  for(let k=1;k<=PT.NF;k++){ACH="@t"+k;pyFr();PY=0;ptPiso(k);yield;
-    for(let i=0;i<PT_CUARTOS.length;i++){pyFr();ptAmueblar(PT_CUARTOS[i],PT_TIPOS[k-1][i],k,i);if(i%3===2)yield;}
+  for(let k=1;k<=PT.NF;k++){ACH="@t"+k;pyFr();PY=0;const ab=PT_ABRE[k];if(!ab){ptQuemado(k);yield;continue;}ptPiso(k);yield;
+    for(let i=0;i<PT_CUARTOS.length;i++){pyFr();if(ab.includes(PT_CUARTOS[i][0]))ptAmueblar(PT_CUARTOS[i],PT_TIPOS[k][PT_CUARTOS[i][0]],k,i);else ptClausura(PT_CUARTOS[i],k);if(i%3===2)yield;}
     for(const q of [["SB",-58.8,-60.6,-53,-51.9,"w"],["NB",-58.8,-42,-52.15,-35.5,"w"],["NN",-66.2,-31,-57.3,-20.1,"s"]]){pyFr();ptAmueblar(q,"espera",k,20);}
     pyFr();PY=0;yield;}
   ACH="@t0";ptGenerador();pyFr();PY=0;ACH="";}
@@ -91,11 +84,11 @@ function ptGenerador(){const C=PJC,y=PJ_F[0],am=C3(0xc8962a),a=-65.6,b=-62,c=-69
   alit(0xffb868,pyX(-59.5),3.4,pyZ(-69.5),0.5);}
 
 /* ---- un piso: ventanales por dentro, tabiques con sus puertas, cielo y pasillo ---- */
-function ptVentanal(s,c,a0,a1,y,sd,ciego){const C=PJC,o=s==="n"||s==="e"?-1:1,yc=y+PT.CIELO,R=aRand(sd),B=(k,b0,b1,d0,d1,h0,h1,col)=>{const p=c+o*d0,q=c+o*d1,l=Math.min(p,q),h=Math.max(p,q);if(s==="n"||s==="s")pyB(k,b0,l,b1,h,h0,h1,col);else pyB(k,l,b0,h,b1,h0,h1,col);};
-  if(ciego){B("pint",a0,a1,0,0.3,y,yc,C.blanco);return;}
-  B("pint",a0,a1,0.02,0.3,y,y+1.02,pjMuroBlanco());B("lac",a0,a1,0.02,0.34,y+1.02,y+1.07,C.blanco);B("met",a0,a1,0.04,0.12,yc-0.1,yc,C.alum);B("glass",a0,a1,0.07,0.085,y+1.07,yc-0.1,C.vidrio);
-  const n=Math.max(1,Math.round((a1-a0)/1.4)),w=(a1-a0)/n;for(let i=0;i<=n;i++){const a=clamp(a0+i*w-0.03,a0,a1-0.06);B("met",a,a+0.06,0.03,0.13,y+1.07,yc,C.alum);
-    if(i<n&&R()<0.4){const h=yc-0.12-R()*1.5;B("lac",a0+i*w+0.06,a0+(i+1)*w-0.04,0.16,0.175,Math.max(y+1.1,h),yc-0.04,C3(0xc4c6c2));}}} // persiana a medio bajar
+function ptVentanal(s,c,a0,a1,y,sd,ciego,quem){const C=PJC,mu=quem?PT_HOLLIN:pjMuroBlanco,al=quem?C3(0x2a2826):C.alum,o=s==="n"||s==="e"?-1:1,yc=y+PT.CIELO,R=aRand(sd),B=(k,b0,b1,d0,d1,h0,h1,col)=>{const p=c+o*d0,q=c+o*d1,l=Math.min(p,q),h=Math.max(p,q);if(s==="n"||s==="s")pyB(k,b0,l,b1,h,h0,h1,col);else pyB(k,l,b0,h,b1,h0,h1,col);};
+  if(ciego){B("pint",a0,a1,0,0.3,y,yc,quem?mu():C.blanco);return;}
+  B("pint",a0,a1,0.02,0.3,y,y+1.02,mu());B("lac",a0,a1,0.02,0.34,y+1.02,y+1.07,quem?al:C.blanco);B("met",a0,a1,0.04,0.12,yc-0.1,yc,al);if(!quem)B("glass",a0,a1,0.07,0.085,y+1.07,yc-0.1,C.vidrio);
+  const n=Math.max(1,Math.round((a1-a0)/1.4)),w=(a1-a0)/n;for(let i=0;i<=n;i++){const a=clamp(a0+i*w-0.03,a0,a1-0.06);B("met",a,a+0.06,0.03,0.13,y+1.07,yc,al);
+    if(!quem&&i<n&&R()<0.4){const h=yc-0.12-R()*1.5;B("lac",a0+i*w+0.06,a0+(i+1)*w-0.04,0.16,0.175,Math.max(y+1.1,h),yc-0.04,C3(0xc4c6c2));}}} // persiana a medio bajar
 function ptTab(hz,c,a0,a1,y,ps){const yt=y+PT.CIELO,v=(ps||[]).map(p=>[p[0],p[1],y,y+2.15]);pyMuro("pint",hz?"n":"e",c+0.06,a0,a1,y,yt,v,pjMuroBlanco(),0.12);
   for(const p of ps||[])for(const a of [p[0]-0.05,p[1]-0.02]){if(hz)pyB("met",a,c-0.075,a+0.07,c+0.075,y,y+2.2,PJC.alum);else pyB("met",c-0.075,a,c+0.075,a+0.07,y,y+2.2,PJC.alum);}}
 function ptPiso(k){const C=PJC,y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1300+k),tono=[0x5a8aa8,0x5a9a7a,0xb08a4a,0x8a6a9a,0x4a8a9a,0xa86a5a][k-1];
@@ -120,7 +113,8 @@ function ptCamilla(e,n,y,R){const C=PJC;for(const a of [0.08,0.56])for(const b o
 /* ---- muebles: cada recinto en su marco (z=0 es el fondo; la puerta está al centro de z=D). Las esquinas junto a la puerta quedan libres ---- */
 function ptAmueblar(q,tipo,k,i){const [id,e0,n0,e1,n1,front]=q,m=mlMarco({e0:e0+0.08,n0:n0+0.08,e1:e1-0.08,n1:n1-0.08,front}),R=aRand(130000+k*100+i*7+(id==="NB"?3:id==="NN"?5:0)),W=m.W,D=m.D;
   PY=ptY(k);ML={pf:m.pf,W,D,h:PT.CIELO,pal:ML_PAL.mujer,muro:MLB,mueble:MLB,occ:tipo==="espera"?[]:[[0,D-2.3,1.7,D],[W-1.1,D-2.2,W,D],[W/2-0.9,D-1.9,W/2+0.9,D]]};
-  PT_ARMA[tipo](R,id);PF=m.pf;
+  if(PT_BOTIN.some(b=>b[1]===k&&b[2]===id))mlToma(W-1.15,0,W,1.15);
+  PT_ARMA[tipo](R,id);pjRegados(aRand(134000+k*100+i*7),"medico",0.5);PF=m.pf;
   if(tipo!=="espera"&&R()<0.75){const x=W/2-0.55;pb("wood",x,0,D-1.1,x+0.045,2.1,D-0.06,C3(0xc8ccca));pcol(x,D-1.1,x+0.045,D-0.06,2.1);} // hoja abierta
   const y=PY+PT.CIELO-0.012;for(let x=1.5;x<W-0.5;x+=3)for(let z=1.5;z<D-0.5;z+=3){const p=pmap(x,z);lq("lamp",[p[0]-0.3,y,p[1]-0.3],[p[0]+0.3,y,p[1]-0.3],[p[0]+0.3,y,p[1]+0.3],[p[0]-0.3,y,p[1]+0.3],C3(0x8e8b82));}
   ML=null;PY=0;}

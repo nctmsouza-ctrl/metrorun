@@ -53,14 +53,14 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   pjAscensor();yield;pyFr();
   pjTerminaciones();yield;pyFr();pjExhibidores();yield;pyFr();
   pjNucleo();yield;pyFr();
-  pjEstacionamiento();yield;pyFr();
+  pjEstacionamiento();pjEstacCaido();yield;pyFr();pjPasillosSucios();yield;pyFr();
   // ===== tabiques y frentes =====
   const YA=new Set();for(let p=0;p<3;p++){for(const L of PJ_LOCALES[p])pjTabiques(L,p,YA);yield;pyFr();}
   // remates que no pertenecen a un local: costado oriente del pasillo norte hacia el hall y muro de la torre en el patio de comidas
   pyMuro("pint","w",-66.8,-66.7,-23,F3,PJ_T-0.3,[],C3(0xb8b4aa),0.28);
   // vidrio real de las vitrinas a la calle (los marcos son de la fachada)
-  for(const [a,b] of [[-103.5,-97.7],[-96.3,-90.2],[-88.8,-82.7],[-81.3,-75.2],[-73.8,-67.7],[-66.3,-58.9]])pyBC("glass",a,-17.45,b,-17.42,F1,3.9,C.vidrio);
-  for(const [a,b] of [[-45.3,-43.7],[-41.9,-40.1],[-38.9,-36.4],[-34.6,-31.9]])pyBC("glass",-39.95,a,-39.92,b,F1,3.9,C.vidrio);
+  for(const [a,b] of [[-103.5,-97.7],[-96.3,-90.2],[-88.8,-82.7],[-81.3,-75.2],[-73.8,-67.7],[-66.3,-58.9]])pjVidrioCalle(true,a,b,-17.45,F1,3.9);
+  for(const [a,b] of [[-45.3,-43.7],[-41.9,-40.1],[-38.9,-36.4],[-34.6,-31.9]])pjVidrioCalle(false,a,b,-39.95,F1,3.9);
   pyBC("glass",-39.95,-43.7,-39.92,-41.9,2.8,3.9,C.vidrio);pyBC("glass",-39.95,-36.4,-39.92,-34.6,2.8,3.9,C.vidrio);pyBC("glass",-39.95,-38.6,-39.92,-32.2,6.3,9.9,C.vidrio);
   for(const [P,Q] of [[PJ_D,PJ_EE],[PJ_FF,PJ_G],[PJ_H,PJ_I]])pjChoque(P,Q,0.7,pjLin(P,Q).L-0.7,5.9,10.2,0.25);
   yield;pyFr();
@@ -146,9 +146,9 @@ function pjFrente(s,c,a0,a1,y,yt,ru,color,id){const C=PJC,R=aRand(+id*31+7),o=s=
   const pu=1.9,i0=a0+0.3,i1=a1-0.3,tramos=[[i0,m-pu/2],[m+pu/2,i1]],cor=R()<0.3;
   for(const [b0,b1] of tramos){const n=Math.max(1,Math.round((b1-b0)/1.3)),q=(b1-b0)/n;B("met",b0,b1,y,y+0.12,-0.05,0.07,al);B("met",b0,b1,yv-0.07,yv,-0.05,0.07,al);
     for(let i=0;i<=n;i++)B("met",Math.min(b1-0.04,b0+i*q),Math.min(b1,b0+i*q+0.04),y,yv,-0.05,0.07,al);
-    for(let i=0;i<n;i++){const roto=R()<0.14;B("glass",b0+i*q,b0+(i+1)*q,y+0.12,roto?y+0.7+R()*0.5:yv-0.07,-0.012,0.012,C.vidrio);
+    for(let i=0;i<n;i++){const roto=R()<0.55;B("glass",b0+i*q,b0+(i+1)*q,y+0.12,roto?y+0.7+R()*0.5:yv-0.07,-0.012,0.012,C.vidrio);
       if(roto)for(let k=0;k<7;k++){const u=b0+(i+R())*q,d=0.2+R()*0.9,g=0.04+R()*0.08;B("porc",u,u+g,y+0.014,y+0.022,d,d+g*0.7,C3(0x9db4ac));}}
-    B("lac",b0+0.05,b1-0.05,y,y+0.3,-0.55,-0.06,C.blanco);for(let x=b0+0.15;x<b1-0.4;x+=0.5+R()*0.4)if(R()<0.8){const h=0.12+R()*0.5;B("lac",x,x+0.32,y+0.3,y+0.3+h,-0.45,-0.16,R()<0.35?col:C3(0xdcd8d0));}
+    B("lac",b0+0.05,b1-0.05,y,y+0.3,-0.55,-0.06,C.blanco);for(let x=b0+0.15;x<b1-0.4;x+=0.5+R()*0.4)if(R()<0.22){const h=0.12+R()*0.5;B("lac",x,x+0.32,y+0.3,y+0.3+h,-0.45,-0.16,R()<0.35?col:C3(0xdcd8d0));}
     if(b1-b0>1.2&&R()<0.6){const x=b0+0.15+R()*(b1-b0-1);B("lac",x,x+0.6,y+1.3,y+2.15,-0.03,-0.02,col);B("lac",x+0.06,x+0.54,y+1.4,y+1.7,-0.019,-0.015,C3(0xf0eee8));}
     if(s==="s"||s==="n")pyCol(b0,c-0.06,b1,c+0.06,y,yv);else pyCol(c-0.06,b0,c+0.06,b1,y,yv);}
   for(const a of [m-pu/2,m+pu/2-0.04]){B("glass",a,a+0.04,y+0.05,y+2.4,-0.9,-0.04,C.vidrio);B("cromo",a-0.02,a+0.06,y+0.9,y+1.3,-0.84,-0.8,C3(0xc0c4c8));}B("met",m-pu/2,m+pu/2,y+2.42,y+2.5,-0.05,0.07,al);B("glass",m-pu/2,m+pu/2,y+2.5,yv-0.07,-0.012,0.012,C.vidrio);

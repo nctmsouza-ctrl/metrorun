@@ -9,9 +9,9 @@ function misionTorreMedica(){
   const lugar=(piso,id,pista)=>{const p=ptPunto(id);return {piso,x:+(p[0]-cx).toFixed(2),z:+(p[1]-cz).toFixed(2),pista};};
   // por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento
   const pasillo=[[-49.5,-27.6],[-60,-28.2],[-67.7,-30.4],[-67.7,-55],[-69,-64],[-69,-68.6]].map(p=>[X(p[0]),Z(p[1])]);
-  const tubos=[];for(let k=1;k<=PT.NF;k++){const y=ptY(k)+PT.CIELO-0.05;for(let n=-64;n<-30;n+=5)tubos.push([X(-59.8),y,Z(n+0.75)]);for(const q of PT_CUARTOS)tubos.push([X((q[1]+q[3])/2),y,Z((q[2]+q[4])/2)]);for(const n of [-28,-23])tubos.push([X(-61.8),y,Z(n)]);tubos.push([X(-49.5),y,Z(-50.9)]);}
-  for(let e=-95;e<=-55;e+=8)tubos.unshift([X(e),4.95,Z(-71)]);
-  const emer=[[X(-60),4.6,Z(-67.1)],[X(-46),4.3,Z(-46.4)]];for(let k=1;k<=PT.NF;k++)for(const n of [-56,-50.9,-40])emer.push([X(-60.55),ptY(k)+2.75,Z(n)]);
+  const tubos=[];for(const k of [2,5]){const y=ptY(k)+PT.CIELO-0.05;for(let n=-64;n<-30;n+=5)tubos.push([X(-59.8),y,Z(n+0.75)]);for(const q of PT_CUARTOS)if(PT_ABRE[k].includes(q[0]))tubos.push([X((q[1]+q[3])/2),y,Z((q[2]+q[4])/2)]);for(const n of [-28,-23])tubos.push([X(-61.8),y,Z(n)]);tubos.push([X(-49.5),y,Z(-50.9)]);}
+  for(let e=-79;e<=-55;e+=8)tubos.unshift([X(e),4.95,Z(-71)]);
+  const emer=[[X(-60),4.6,Z(-67.1)],[X(-46),4.3,Z(-46.4)]];for(const k of [2,5])for(const n of [-56,-50.9,-40])emer.push([X(-60.55),ptY(k)+2.75,Z(n)]);
   return {
     pisos:{NF:PT.NF+1,y:k=>k===0?0.17:ptY(k),piso:y=>y<10?0:Math.max(1,Math.min(PT.NF+1,Math.round((y-PJ_PAR)/PT.H)+1)),llega:k=>[X(asc),k===0?0.17:ptY(k),Z(PT.shaft[1]-1.1),Math.PI]},
     torre:{
@@ -43,5 +43,5 @@ if(MAIPU_REAL_ON){const m=misionTorreMedica();Object.assign(MT,m.pisos);Object.a
   // luces que vuelven con la corriente (torre: las maneja avanzadas-vista.js); las de los pasillos quedan bajas sin ella
   const luz=(e,y,n,k,emer)=>LS.push({x:e+25,y,z:12-n,col:0xd4dcdc,k,in:1,torre:1,emer});
   luz(-46,3.8,-49,0.4,true);luz(-60,4.3,-71,0.5,true);luz(-80,4.3,-72,0.4,false);
-  for(let k=1;k<=PT.NF;k++){const y=ptY(k)+2.6;luz(-59.8,y,-58,0.34,true);luz(-59.8,y,-41,0.34,true);luz(-62,y,-25.5,0.34,false);luz(-49.5,y,-50.9,0.3,true);luz(-50,y,-59,0.3,false);luz(-52,y,-32,0.3,false);}
+  for(let k=1;k<=PT.NF;k++){const y=ptY(k)+2.6;if(!PT_ABRE[k]){luz(-49.5,y,-50.9,0.3,true);continue;}luz(-59.8,y,-58,0.34,true);luz(-59.8,y,-41,0.34,true);luz(-62,y,-25.5,0.34,false);luz(-49.5,y,-50.9,0.3,true);luz(-50,y,-59,0.3,false);luz(-52,y,-32,0.3,false);}
   luz(-49,PJ_TT+2.3,-50.9,0.34,false);}
