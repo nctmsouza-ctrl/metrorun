@@ -4,7 +4,7 @@
    Aquí van el marco, los muros con vanos, las escaleras y los escombros. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const OR_ANG=0.0594,OR_C=Math.cos(OR_ANG),OR_S=Math.sin(OR_ANG);
-const OR_HECHOS=new Set([57]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
+const OR_HECHOS=new Set([57,1]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
 function orFr(x,z){FE=[OR_C,OR_S];FF=[-OR_S,OR_C];FO=[x,z];FY=0;AY0=0;AU0=Math.floor(x/16)*16;AV0=Math.floor(z/16)*16;PF={ou:0,ov:0,k:0};PY=0;}
 // caja en un marco girado: mismas caras y mismos bits de "skip" que abx
 function albGir(k,u0,y0,v0,u1,y1,v1,col,skip){let t;
@@ -36,6 +36,33 @@ function orFalso(s,c,t0,t1,y0,y1,dep,sd){const w=t1-t0,h=y1-y0+0.5,V=(t,y)=>[t-t
 function orMuro(k,s,c,t0,t1,y0,y1,vanos,col,g){g=g||0.2;const m=s==="s"||s==="e"?c-g:c,M=m+g;
   for(const r of rectMinus(t0,t1,y0,y1,(vanos||[]).map(v=>({a0:v[0],a1:v[1],y0:v[2],y1:v[3]})))){
     if(s==="n"||s==="s")orBC(k,r[0],m,r[1],M,r[2],r[3],col);else orBC(k,m,r[0],M,r[1],r[2],r[3],col);}}
+/* ---- arcos de medio punto: v=[centro, ancho, y de abajo, y de arriba] ---- */
+const orPt=(s,c,t,y)=>s==="n"||s==="s"?[t,y,c]:[c,y,t];
+const orArcoY=(v,t)=>v[3]-v[1]/2+Math.sqrt(Math.max(0,v[1]*v[1]/4-(t-v[0])*(t-v[0])));
+// lo que llena un arco (vidrio, cortina, tabla), de la parte p0 a la p1 de su ancho
+function orRelleno(k,s,c,v,col,p0,p1,y0){const N=12,a=v[0]-v[1]/2,q0=p0||0,q1=p1==null?1:p1,yb=y0==null?v[2]:y0;
+  for(let i=0;i<N;i++){const t=a+v[1]*(q0+(q1-q0)*i/N),u=a+v[1]*(q0+(q1-q0)*(i+1)/N),y=Math.max(yb,orArcoY(v,t)),z=Math.max(yb,orArcoY(v,u));if(y-yb>0.01||z-yb>0.01)lq(k,orPt(s,c,t,yb),orPt(s,c,u,yb),orPt(s,c,u,z),orPt(s,c,t,y),col);}}
+// muro con vanos rectos y arcos
+function orArcos(k,s,c,t0,t1,y0,y1,arcos,vanos,col,g){const d=s==="s"||s==="e"?c-g:c+g,N=12;
+  orMuro(k,s,c,t0,t1,y0,y1,[...arcos.map(v=>[v[0]-v[1]/2,v[0]+v[1]/2,v[2],v[3]]),...(vanos||[])],col,g);
+  for(const v of arcos)for(let i=0;i<N;i++){const A=Math.PI*(1-i/N),B=Math.PI*(1-(i+1)/N),r=v[1]/2,yc=v[3]-r,t=v[0]+r*Math.cos(A),u=v[0]+r*Math.cos(B),y=yc+r*Math.sin(A),z=yc+r*Math.sin(B);
+    for(const p of [c,d])lq(k,orPt(s,p,t,y),orPt(s,p,u,z),orPt(s,p,u,v[3]),orPt(s,p,t,v[3]),col);lq(k,orPt(s,c,t,y),orPt(s,c,u,z),orPt(s,d,u,z),orPt(s,d,t,y),col);}}
+// ventana de fierro en un arco: vidrios (faltan los de "rota") y palillos
+function orVentana(s,c,v,n,vid,col,rota,R){const a=v[0]-v[1]/2,w=v[1]/n,yc=v[3]-v[1]/2,P=(t,y,u,z,g)=>aseg("met",orPt(s,c,t,y),orPt(s,c,u,z),g||0.035,col);
+  for(let i=0;i<n;i++)for(const [y0,y1] of [[v[2],(v[2]+yc)/2],[(v[2]+yc)/2,yc]])if(R()>rota)orCara("glass",s,c,a+w*i,a+w*(i+1),y0,y1,vid);
+  for(let i=0;i<n;i++)if(R()>rota)orRelleno("glass",s,c,v,vid,i/n,(i+1)/n,yc);
+  for(let i=1;i<n;i++)P(a+w*i,v[2],a+w*i,orArcoY(v,a+w*i));for(const y of [v[2]+0.02,(v[2]+yc)/2,yc])P(a,y,a+v[1],y,y===yc?0.05:0.035);
+  for(let i=0;i<10;i++){const A=Math.PI*i/10,B=Math.PI*(i+1)/10,r=v[1]/2-0.02;P(v[0]+r*Math.cos(A),yc+r*Math.sin(A),v[0]+r*Math.cos(B),yc+r*Math.sin(B),0.045);}
+  for(const t of [a+0.02,a+v[1]-0.02])P(t,v[2],t,yc);
+  if(s==="n"||s==="s")orCol(a,c-0.05,a+v[1],c+0.05,v[2],v[3]);else orCol(c-0.05,a,c+0.05,a+v[1],v[2],v[3]);}
+/* ---- techo a dos aguas con la cumbrera a lo largo de a: T={L, ye (alero), yc (cumbre), vuelo} ---- */
+const orAguaY=(T,b)=>T.yc-(T.yc-T.ye)*Math.abs(b-T.L/2)/(T.L/2);
+function orTecho(T,a0,a1,huecos,cn,cs,ci){const m=T.L/2,b0=-T.vuelo,b1=T.L+T.vuelo,H=(huecos||[]).map(h=>({a0:h[0],a1:h[2],y0:h[1],y1:h[3]}));
+  for(const [p,q,c] of [[b0,m,cn],[m,b1,cs]])for(const r of rectMinus(a0,a1,p,q,H)){const y=orAguaY(T,r[2]),z=orAguaY(T,r[3]);
+    for(const [d,k] of [[0.06,c],[0,ci]])lq("zinc",[r[0],z+d,r[3]],[r[1],z+d,r[3]],[r[1],y+d,r[2]],[r[0],y+d,r[2]],k);
+    for(const [u,v] of [[r[0],r[0]],[r[1],r[1]]])lq("met",[u,y,r[2]],[v,z,r[3]],[v,z+0.06,r[3]],[u,y+0.06,r[2]],ci);
+    const n=Math.max(1,Math.ceil((r[3]-r[2])/1.8));for(let i=0;i<n;i++){const t=r[2]+(r[3]-r[2])*i/n,u=r[2]+(r[3]-r[2])*(i+1)/n,h=(orAguaY(T,t)+orAguaY(T,u))/2;orCol(r[0],t,r[1],u,h-0.3,h+0.06);}}
+  for(let a=a0;a<a1;a+=2.4)if(!H.some(h=>h.y0<m&&h.y1>m&&a+2.4>h.a0&&a<h.a1))for(const q of [-1,1]){const z=Math.min(a1,a+2.4);lq("zinc",[a,T.yc+0.09,m],[z,T.yc+0.09,m],[z,T.yc-0.02,m+q*0.28],[a,T.yc-0.02,m+q*0.28],cn);}}
 // losa con huecos [[a0,b0,a1,b1],…]
 function orLosa(k,a0,b0,a1,b1,y0,y1,huecos,col){for(const r of rectMinus(a0,a1,b0,b1,(huecos||[]).map(h=>({a0:h[0],a1:h[2],y0:h[1],y1:h[3]}))))orBC(k,r[0],r[2],r[1],r[3],y0,y1,col);}
 /* ---- un mueble o un trozo en su propio marco: fn dibuja en (x, y, z) desde (a,b), girado "ang"; y es el piso ---- */
@@ -69,4 +96,4 @@ function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z);const p=WP(c,0,d),hx=
   const rec={x0:p[0]-c+0.6,x1:p[0]+c-0.6,z0:p[2]-d+0.5,z1:p[2]+d-0.5,y0:-1,y1:o.alto,kind:o.kind,dia:o.dia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);
   for(const q of o.botin||[]){const w=WP(q.a,0,q.b);CONFIG.botin.cajas.push({id:q.id,rotulo:q.rotulo,x:+w[0].toFixed(2),y:q.y,z:+w[2].toFixed(2),tabla:q.tabla,da:{}});}
   pyFr();return u;}
-function mrOriente(){smapaConstruir();}
+function mrOriente(){smapaConstruir();tesoreriaConstruir();patioConstruir();}

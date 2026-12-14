@@ -211,9 +211,9 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:63` `pjPlacas:68` `pjPilar:69` `pjCortina:71` `pjPerfiles:73` `pjVitrina:79` `pjFachadas:81` `pjOvalo:118` `pjEsquina:122` `pjCuerpoVidrio:147` `pjTorre:153` `pjClima:172` `pjLosa:174` `pjPoligono:177` `pjPisoOchavo:178` `pjTechos:179` `pjVereda:206` `pjLejos:214`
 
-## js/mundo/maipu-oriente-base.js — 8 KB, 73 líneas
+## js/mundo/maipu-oriente-base.js — 11 KB, 100 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
-`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orLosa:40` `orEn:42` `orTramo:45` `orBaranda:50` `orEscombro:54` `orPapeles:62` `orEdificio:64` `mrOriente:72`
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
 
 ## js/mundo/maipu-smapa.js — 10 KB, 96 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
@@ -222,6 +222,18 @@ _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
 ## js/mundo/maipu-smapa-interior.js — 19 KB, 137 líneas
 _tándem de sillas negras sobre una viga metálica_
 `smSillas:8` `smSilla:13` `smPantalla:17` `smEscritorio:20` `smArchivador:27` `smRepisa:31` `smCaja:34` `smPoste:37` `smLuz:40` `smCasete:41`
+
+## js/mundo/maipu-tesoreria.js — 7 KB, 61 líneas
+_arcos: [centro, ancho, abajo, arriba]_
+`TSC:11` `tesoreriaConstruir:13` `tsFronton:18` `tsFuera:25` `tsLejos:60`
+
+## js/mundo/maipu-tesoreria-interior.js — 11 KB, 73 líneas
+_escritorio de madera con cajonera de fierro: cajones abiertos a distinta medida_
+`tsBanca:4` `tsSilla:9` `tsMesa:13` `tsKardex:17` `tsTubo:18` `tsCercha:20`
+
+## js/mundo/maipu-patio.js — 9 KB, 61 líneas
+_toro de fierro negro sobre su pedestal, de 2,3 m de largo_
+`ptMundo:7` `ptToro:9` `ptVerja:16` `patioConstruir:19` `ptVerde:58`
 
 ## js/mundo/maipu-real.js — 13 KB, 199 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
