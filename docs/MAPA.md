@@ -370,6 +370,14 @@ _banda de plancha acanalada en el frente norte_
 _hilera de ventanas simuladas del piso alto_
 `ACC:9` `acAltos:11` `abrilCarmenConstruir:12` `suMuralito:41` `acColegio:43` `acSur:56` `giRayadoEn:68`
 
+## js/mundo/maipu-rodriguez.js — 15 KB, 69 líneas
+_esquina de dos pisos, beige, con franja naranja hacia la calle_
+`rodriguezConstruir:11` `suHilera:49` `rzCalle:52`
+
+## js/mundo/maipu-abril-norte.js — 11 KB, 48 líneas
+_edificio verde angosto de tres pisos_
+`abrilNorteConstruir:5` `apPlanchaE:23` `anFrente:25`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
