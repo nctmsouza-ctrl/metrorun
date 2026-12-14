@@ -251,9 +251,9 @@ _al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y u
 _un libro parado o acostado_
 `bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
 
-## js/mundo/maipu-b-piezas.js — 10 KB, 60 líneas
+## js/mundo/maipu-b-piezas.js — 10 KB, 62 líneas
 _cortina metálica: "baja" = parte que tapa (1 = cerrada); a medio abrir queda doblada abajo_
-`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `bFuera:41` `bLocal:54`
+`B_G:7` `bCortina:10` `bFrente:16` `bEdificio:35` `muTri:42` `bFuera:43` `bLocal:56`
 
 ## js/mundo/maipu-b-rubros.js — 13 KB, 55 líneas
 _góndola de fierro de n cuerpos, 0,45 de fondo; fr = caras con mercadería_
@@ -295,13 +295,21 @@ _saca del mapa real las losas del parche (aquí se vuelven a hacer, con sus call
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
 `LJ_SIN:6` `LJ_MURO:7` `ljAnota:10` `ljOcupa:13` `ljMateriales:15` `LJ_ESC:20` `ljQ:22` `ljChoque:27` `ljEdificios:28` `ljCasa:34` `VID:48` `ljReja:68` `ljVolumen:74`
 
-## js/mundo/maipu-municipalidad.js — 12 KB, 87 líneas
+## js/mundo/maipu-municipalidad.js — 14 KB, 98 líneas
 _ventanas de un muro: vidrio (o tablas) con marco y palillos; t = cuáles van tapiadas_
-`MUC:10` `municipalidadConstruir:11` `muVanos:16` `muHastial:22` `muLucarna:25` `muFuera:33` `muSaco:54` `muCama:55`
+`MUC:10` `municipalidadConstruir:11` `muVanos:16` `MU_ALTO:21` `muHastial:23` `muLucarna:27` `muFuera:35` `muMirador:58` `muSaco:65` `muCama:66`
 
-## js/mundo/maipu-municipalidad-recinto.js — 17 KB, 97 líneas
+## js/mundo/maipu-municipalidad-recinto.js — 24 KB, 126 líneas
 _sala de atención de público: mesón con separaciones, bancas y números botados_
-`REV:8` `REC:16` `recintoConstruir:40` `juzgadoConstruir:43` `recintoPatio:69` `MU_ARB:84` `recintoSuelo:87`
+`REV:8` `maceta:16` `pileta:18` `REC:21` `alcaldiaPatio:55` `recintoConstruir:69` `juzgadoConstruir:72` `recintoPatio:98` `MU_ARB:112` `recintoSuelo:115`
+
+## js/mundo/maipu-mercado.js — 15 KB, 83 líneas
+_lucernarios chicos, en coordenadas del mundo_
+`MER:8` `MERC:13` `mercadoConstruir:16` `merLado:22` `merFuera:38` `merPergola:55` `merBanca:57` `merTinaja:59` `merTerraza:60` `merPatioSur:65` `merPatioNorte:71` `merSuelo:78`
+
+## js/mundo/maipu-mercado-interior.js — 10 KB, 55 líneas
+_lista de puestos: i, esquina a, plano b del frente, lado al que mira_
+`MER_COC:5` `MER_AB:6` `merPuestos:8` `merPatio:30`
 
 ## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
