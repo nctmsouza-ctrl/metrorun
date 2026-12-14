@@ -458,5 +458,5 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";
     }
-    m.matrixAutoUpdate=false;m.updateMatrix();scene.add(m);out.push(m);}
+    for(const q of lod?partirLote(m,1200,200):[m]){q.matrixAutoUpdate=false;q.updateMatrix();scene.add(q);out.push(q);}}
   S.B={};return out;}
