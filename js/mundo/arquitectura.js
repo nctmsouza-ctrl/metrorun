@@ -433,7 +433,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[];
+const ALODM=[],A_FINO=new Set(["met","plas","lac","goma","cromo","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));
@@ -453,7 +453,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";

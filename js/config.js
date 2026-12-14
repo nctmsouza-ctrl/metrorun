@@ -662,7 +662,7 @@ const CONFIG = {
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
-    radioCerca: 150,         // m: marcos, tablas y rejas del Maipú lejano (maipu-lejos) solo se dibujan hasta aquí
+    radioCerca: 150,         // m: marcos, tablas y rejas del Maipú lejano, y los fierros y plásticos de los edificios, solo se dibujan hasta aquí
     radioMedio: 240,         // m: hormigones chicos, matas de la plaza y ramas finas
     radioFierros: 180,       // m: barandas y fierros de la plaza (de lejos miden menos de un punto de pantalla)
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)

@@ -85,7 +85,7 @@ aqT-=dt;
     const FR=2.3/Math.max(1e-4,scene.fog.density),LR=Math.min(FR,typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC);
     for(const m of ALODM){
       const s=m.geometry.boundingSphere;
-      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR;
+      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(LR,m.userData.cerca||LR);
     }
     for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.cerca||Math.min(FR,LR+60));}}
   torreVer();
