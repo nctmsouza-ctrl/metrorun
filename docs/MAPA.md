@@ -219,9 +219,9 @@ _planta del piso (en L) sin el núcleo_
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
 `PJ_W:9` `PJC:10` `PJ_VACIO:16` `PJ_A:18` `PJ_PLANTA:20` `PJ_OCHAVO:21` `PAJARITOS:22` `pjLin:24` `pjCaja:25` `pjChoque:29` `pjDiag:31` `pjArco:34` `mrPajaritos:41` `SEC:49` `pjVer:66` `pjPlacas:71` `pjPilar:72` `pjCortina:74` `pjPerfiles:76` `pjVitrina:82` `pjFachadas:84` `pjOvalo:121` `pjEsquina:125` `pjCuerpoVidrio:150` `pjTorre:156` `pjClima:173` `pjLosa:175` `pjPoligono:178` `pjPisoOchavo:179` `pjTechos:180` `PJ_SIN_ARBOL:207` `pjVereda:208` `pjLejos:216`
 
-## js/mundo/maipu-oriente-base.js — 12 KB, 100 líneas
+## js/mundo/maipu-oriente-base.js — 12 KB, 101 líneas
 _caja en un marco girado: mismas caras y mismos bits de "skip" que abx_
-`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `orEdificio:91` `mrOriente:99`
+`OR_ANG:6` `OR_HECHOS:7` `orFr:8` `albGir:10` `acolGir:19` `orB:25` `orCol:26` `orBC:27` `orCara:29` `orPlano:32` `orFalso:34` `orMuro:36` `orRelleno:43` `orArcos:46` `orVentana:51` `orTecho:60` `orLosa:67` `orEn:69` `orTramo:72` `orBaranda:77` `orEscombro:81` `orPapeles:89` `OR_PLANTAS:91` `orEdificio:92` `mrOriente:100`
 
 ## js/mundo/maipu-smapa.js — 11 KB, 98 líneas
 _vanos de los pisos altos: cada 6,3 m, cinco paños entre machones_
@@ -390,13 +390,21 @@ _edificio por su frente sur: de x0 a x1, fachada en zf, fondo L_
 _fuente de soda azul con toldos verdes_
 `obraConstruir:6` `obFrente:29` `obGrua:70` `OB_N:77`
 
-## js/mundo/maipu-colonia.js — 10 KB, 47 líneas
+## js/mundo/maipu-colonia.js — 10 KB, 48 líneas
 _estar: sillón contra el muro, mueble del televisor al frente y alfombra_
-`LC_MURO:23` `lcCobertizo:27` `lcCasa:30` `LC_CASAS:44` `coloniaConstruir:46`
+`LC_OCUPA:23` `LC_MURO:24` `lcCobertizo:28` `lcCasa:31` `LC_CASAS:45` `coloniaConstruir:47`
 
 ## js/mundo/maipu-colonia-plaza.js — 10 KB, 55 líneas
 _fila de casas pareadas del condominio: dos pisos blancos con techo de teja roja; una puerta por casa_
 `lcFila:7` `coloniaPlazaConstruir:12` `lcSuelos:26` `lcPlaza:32` `lcCerco:40` `giRayadoN:46` `lcSitio:48`
+
+## js/mundo/maipu-barrios.js — 8 KB, 44 líneas
+_[x0,x1,z0,z1]; quedan fuera 5 de Abril y su bajada (z -75..75), que se trabajan aparte_
+`LB_ZONAS:6` `LB_AJUSTE:8` `lbPisa:11` `lbLocal:12` `barriosConstruir:16` `lbBlock:32` `blocksConstruir:37` `lbPatio:39`
+
+## js/mundo/maipu-barrios-sitios.js — 6 KB, 39 líneas
+_edificio blanco de tres pisos, revestido en planchas_
+`sitiosConstruir:6` `LB_SUR:15` `lbEriazo:17` `lbChacabuco:32`
 
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_

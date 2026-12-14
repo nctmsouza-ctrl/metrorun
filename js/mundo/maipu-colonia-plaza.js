@@ -4,7 +4,7 @@
 "use strict";
 LJ_SIN.push([-87,-72,214,264],[-86,-10,266,336],[-58,-12,214,264],[-64.5,-59,219,225],[-27,-16,340,371],[-158,-152,286,293]);
 // fila de casas pareadas del condominio: dos pisos blancos con techo de teja roja; una puerta por casa
-function lcFila(id,x,z,W,L,s,cajas){const N=s==="e"||s==="w"?L:W,D=s==="e"||s==="w"?W:L,n=Math.round(N/6.6),u=N/n,B=C3(0x5a4030);bEdificio({id,x,z,ang:0,W,L,Y:0.2,v:2.45,ye:5.2,yc:7,vuelo:0.45,techo:W>=L?"a":"b",col:0xdad8d0,colT:0x9a5040,zocalo:0xa8a294,
+function lcFila(id,x,z,W,L,s,cajas){const N=s==="e"||s==="w"?L:W,D=s==="e"||s==="w"?W:L,n=Math.round(N/6.6),u=N/n,B=C3(0x5a4030);LC_OCUPA.push([[x,z],[x+W,z],[x+W,z+L],[x,z+L]]);bEdificio({id,x,z,ang:0,W,L,Y:0.2,v:2.45,ye:5.2,yc:7,vuelo:0.45,techo:W>=L?"a":"b",col:0xdad8d0,colT:0x9a5040,zocalo:0xa8a294,
   frentes:Array.from({length:n},(_,i)=>{const a=i*u,ok=(i*3+id)%4!==0;return ok?{s,t0:a+u/2-0.7,t1:a+u/2+0.7,i0:a+(i?0.12:0.35),i1:a+u-(i===n-1?0.35:0.12),d:D-0.65,tipo:"abierta",baja:0,cortina:0x4a3a2c,rubro:"casa",luz:(i+id)%5===0,caja:cajas.includes(i)?[u/2-0.2,D-0.65-(D>7?2.6:1.2),"civilian"]:undefined}:{s,t0:a+u/2-0.7,t1:a+u/2+0.7,tipo:"tapiada"};}),
   fuera(E,R){const q=scLado(E,s),o=LC_OP[s],qo=scLado(E,o);for(let i=0;i<n;i++){const a=i*u;suFalsaB(s,q,[a+0.5,a+u/2-0.95,1.1,2.2],2,id*31+i*4);suFalsaB(s,q,[a+0.8,a+2.2,3.6,4.8],2,id*31+i*4+1);suFalsaB(s,q,[a+u-2.2,a+u-0.8,3.6,4.8],2,id*31+i*4+2);suFalsaB(o,qo,[a+u/2-0.7,a+u/2+0.7,3.6,4.7],2,id*31+i*4+3);if(i)orB("stuc",...lcQ(E,s,a-0.09,a+0.09,0.002,0.5),0.2,5.1,C3(0xcac7bd));
     // alero de teja sobre cada puerta
