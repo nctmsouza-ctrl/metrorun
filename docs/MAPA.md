@@ -319,6 +319,14 @@ _fondo del vaso: [z, profundidad]_
 _ventana corrida con barrotes por fuera_
 `cmVent:6` `camarinesConstruir:7` `cmFuera:9` `cmRojo:22` `cmBanca:27` `cmCasilleros:28` `pabellonConstruir:42`
 
+## js/mundo/maipu-ramirez.js — 10 KB, 74 líneas
+_senderos: puntos, ancho, color_
+`RZC:9` `rzH:12` `RZ_SEND:14` `rzEn:21` `ramirezConstruir:22` `rzSuelo:24` `rzSenda:34` `rzMuros:37` `rzFarol:50` `rzBanca:51` `rzMuebles:52` `rzVerde:66`
+
+## js/mundo/maipu-consistorial.js — 12 KB, 73 líneas
+_caseta del guardia del estacionamiento_
+`CNC:7` `consistorialConstruir:8` `cnFachadas:19` `cnPinta:43` `cnMural:45` `cnTecho:70`
+
 ## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
