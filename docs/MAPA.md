@@ -52,9 +52,9 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 410 líneas
 `MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
 
-## js/mundo/ciudad.js — 16 KB, 338 líneas
+## js/mundo/ciudad.js — 18 KB, 349 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
-`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `quad:129` `leafQuad:160` `box:172` `flat:181` `glowAt:182` `BATM:187` `flushBatches:188` `MATB:214` `winTex:217`
+`LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `quad:129` `leafQuad:160` `box:172` `flat:181` `glowAt:182` `BATM:187` `LOTE_MAX:191` `partirLote:192` `flushBatches:200` `MATB:225` `winTex:228`
 
 ## js/mundo/ciudad-torres.js — 8 KB, 159 líneas
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_

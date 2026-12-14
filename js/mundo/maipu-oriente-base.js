@@ -91,7 +91,7 @@ function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0
 function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z,o.ang);const p=WP(c,0,d),hx=c*OR_C+d*OR_S,hz=d*OR_C+c*OR_S;
   const b={cx:p[0],cz:p[2],W:o.W,D:o.L,face:"s",kind:o.kind,op:[],lv:[],seed:o.id,noDet:false,gen:function*(){ACH="";ACM=[1,1,1];AIN=null;AGR=0;orFr(o.x,o.z,o.ang);for(const _ of o.dentro()){pyFr();yield;orFr(o.x,o.z,o.ang);}pyFr();}};
   const u=duOf(p[0],p[2],hx,hz,true);u.blds.push(b);
-  AS=ASTAT;ACH="@or"+o.id;ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;o.fuera();ACELL=u.id;o.lejos();ACELL=-1;AS=null;ACH="";
+  AS=ASTAT;ACH="@or"+Math.floor(o.x/60)+"."+Math.floor(o.z/60);ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;o.fuera();ACELL=u.id;o.lejos();ACELL=-1;AS=null;ACH="";
   mmAdd(p[0],p[2],o.W,o.L);
   const rec={x0:p[0]-c+0.6,x1:p[0]+c-0.6,z0:p[2]-d+0.5,z1:p[2]+d-0.5,y0:-1,y1:o.alto,kind:o.kind,dia:o.dia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);
   for(const q of o.botin||[]){const w=WP(q.a,0,q.b);CONFIG.botin.cajas.push({id:q.id,rotulo:q.rotulo,x:+w[0].toFixed(2),y:q.y,z:+w[2].toFixed(2),tabla:q.tabla,da:{}});}

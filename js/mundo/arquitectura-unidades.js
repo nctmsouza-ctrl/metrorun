@@ -84,9 +84,9 @@ aqT-=dt;
     const LR=typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC;
     for(const m of ALODM){
       const s=m.geometry.boundingSphere;
-      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR;
+      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.lejos||LR);
     }
-    for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<LR+60;}}
+    for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.lejos||LR+60);}}
   torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;
