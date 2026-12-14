@@ -262,27 +262,31 @@ function pumayTorre(){const C=PYC,S=PY_S,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xdc
 function pumayPajaritos(){const C=PYC,S=PY_S,E=PY_E,cr=PYC.crema,ne=C3(0x17181a),bl=C3(0xe4e3de),Y1=12.2,F=pySal("e",E),al=C3(0x8a8e92);
   // bahía de la terraza
   pyMuro("stuc","e",-51,S,42.4,PY_F1-0.15,11,[[35.5,41.5,0.15,3.6]],cr,0.3);pyVidriera("e",-51,35.5,41.5,{p:[37.6,39.4],let:[2.85,3.55],col:0x1b1b1d,marco:C3(0x232427)});
-  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.4]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
-  // ventanal del segundo piso en una cara: vidrio, montantes, barandas y portales blancos
-  const ventanal=(s,c,a0,a1,por)=>{const G=pySal(s,c);G(a0,a1,5.2,7.4,-0.06,-0.045,"glass",C.vidrio,true);const n=Math.round((a1-a0)/1.3);for(let i=0;i<=n;i++){const x=Math.min(a1-0.06,a0+(a1-a0)*i/n);G(x,x+0.06,5.2,7.4,-0.1,0.02,"met",al);}for(const y of [5.2,5.75,6.15,7.34])G(a0,a1,y,y+0.05,-0.1,0.03,"met",al);
-    for(const [b0,b1] of por){for(const x of [b0,b1-0.14])G(x,x+0.14,4.7,7.75,0,0.7,"conc",bl);G(b0,b1,7.5,7.75,0,0.7,"conc",bl,true);}G(a0,a1,7.4,7.8,0,0.14,"lac",C3(0x33363a));G(a0,a1,4.7,5.2,0,0.25,"conc",bl);G(a0,a1,3.6,4.7,0,0.12,"lac",ne);};
-  ventanal("s",42.4,-50.5,-39.5,[[-50.3,-45.4],[-44.8,-39.9]]);pyCafe("s",42.4,-51,E,7.8,Y1,5201);
+  pyMuro("conc","s",42.4,-51,E,PY_F1-0.15,Y1,[[-50.7,-39,0.15,3.6],[-50.5,-39.5,5.2,7.2]],bl,0.3);pyVidriera("s",42.4,-50.7,-39,{p:[-46,-43.6],let:[2.85,3.6],col:0x1b1b1d,marca:0xd8d4ca,mx:0.3,afi:[0xc83a2a,0xd8a83a,0xc83a2a]});
+  // ventanal del segundo piso: el piso del juego está 1,5 m más arriba que el real, así que el muro cortina baja por delante de la losa con vidrio opaco
+  // (antepecho) hasta la faja de los letreros; los montantes y los portales blancos corren de una pieza y se ve del alto real
+  const ventanal=(s,c,a0,a1,por)=>{const G=pySal(s,c),op=C3(0x5c6a72);G(a0,a1,5.2,7.2,-0.06,-0.045,"glass",C.vidrio,true);G(a0,a1,4.05,5.2,0,0.03,"lac",op);
+    const n=Math.round((a1-a0)/1.3);for(let i=0;i<=n;i++){const x=Math.min(a1-0.06,a0+(a1-a0)*i/n);G(x,x+0.06,4.05,7.2,-0.1,0.08,"met",al);}
+    for(const y of [4.05,4.65,5.17,5.7,7.14])G(a0,a1,y,y+0.05,-0.1,0.09,"met",al);
+    for(const [b0,b1] of por){for(const x of [b0,b1-0.14])G(x,x+0.14,3.85,7.4,0,0.7,"conc",bl);G(b0,b1,7.2,7.42,0,0.7,"conc",bl,true);}
+    G(a0,a1,7.2,7.5,0,0.14,"lac",C3(0x33363a));G(a0,a1,3.85,4.05,0,0.32,"conc",bl,true);G(a0,a1,3.6,3.85,0,0.12,"lac",ne);};
+  ventanal("s",42.4,-50.5,-39.5,[[-50.3,-45.4],[-44.8,-39.9]]);pyCafe("s",42.4,-51,E,7.5,Y1,5201);
   // cara a Pajaritos
-  const vE=[[46.6,51.7,0.15,3.6],[52,62.6,0.15,3.8],[62.9,66.5,0.15,3.6],[67.1,71.5,0.15,3.6],[72.1,80.4,0.15,3.6],[46.8,77.6,5.2,7.4]],vN=[[80.7,86,0.15,3.8],[86.3,90.9,0.15,3.6],[91.3,95.5,0.15,3.6],[96.1,99.2,0.15,3.6],[96.3,99,5.3,7.3]];
+  const vE=[[46.6,51.7,0.15,3.6],[52,62.6,0.15,3.8],[62.9,66.5,0.15,3.6],[67.1,71.5,0.15,3.6],[72.1,80.4,0.15,3.6],[46.8,77.6,5.2,7.2]],vN=[[80.7,86,0.15,3.8],[86.3,90.9,0.15,3.6],[91.3,95.5,0.15,3.6],[96.1,99.2,0.15,3.6],[96.3,99,5.3,7.3]];
   pyMuro("conc","e",E,42.4,80.7,PY_F1-0.15,Y1,vE,bl,0.3);pyMuro("stuc","e",E,80.7,PY_N,PY_F1-0.15,12.5,vN,cr,0.3);
   ventanal("e",E,46.8,77.6,[[47,51.4],[52.2,56.6],[58,62.4],[63,67.2],[68.6,72.8],[73.2,77.4]]);
   for(const n of [52,62.6,66.8,71.8,80.55])pyBC("conc",E-0.05,n-0.25,E+0.2,n+0.25,0.15,3.7,bl);
-  pyVidriera("e",E,46.6,51.7,{p:[48.2,50.6],marco:ne});F(46.6,51.7,3.65,4.6,0.12,0.4,"lac",ne,true);F(46.7,51.6,3.65,3.75,0.4,0.43,"lac",C3(0xa8322c));F(47.6,50.4,4.0,4.3,0.4,0.42,"lac",bl);
+  pyVidriera("e",E,46.6,51.7,{p:[48.2,50.6],marco:ne});F(46.6,51.7,3.0,3.8,0.04,0.4,"lac",ne,true);F(46.7,51.6,3.0,3.1,0.4,0.43,"lac",C3(0xa8322c));F(47.6,50.4,3.3,3.6,0.4,0.42,"lac",bl);
   pyVidriera("e",E,62.9,66.5,{p:[64,65.5],marco:ne,afi:[0x6a4a9a]});pyVidriera("e",E,67.1,71.5,{p:[68.6,70.1],marco:ne,cort:2.5,afi:[0xd8b83a,0xe0d8c8]});pyVidriera("e",E,72.1,80.4,{p:[75.4,77.2],afi:[0x6a4ab0,0x6a4ab0,0x4a9a5a,0x6a4ab0]});
-  for(const [a,b,c1,c2] of [[52.6,62,0x24262a,0xd8d4ca],[63,66.3,0x2a2430,0xc88ab0],[67.3,71.4,0x5a3a24,0xe0d8c8],[72.3,77.4,0x24262a,0xd8d4ca]]){F(a,b,3.75,4.55,0.12,0.2,"lac",C3(c1));F(a+(b-a)*0.3,a+(b-a)*0.7,4.02,4.28,0.2,0.215,"lac",C3(c2));}
+  for(const [a,b,c1,c2] of [[52.6,62,0x24262a,0xd8d4ca],[63,66.3,0x2a2430,0xc88ab0],[67.3,71.4,0x5a3a24,0xe0d8c8],[72.3,77.4,0x24262a,0xd8d4ca]]){F(a,b,3.12,3.8,0.04,0.24,"lac",C3(c1),true);F(a+(b-a)*0.3,a+(b-a)*0.7,3.34,3.58,0.24,0.255,"lac",C3(c2));}
   // esquina negra nervada y paño rojo
-  acylL("met",pyX(-38.35),0,pyZ(43.75),1.62,7.8,18,ne,true);for(let i=0;i<22;i++){const g=-Math.PI*0.75+i/21*Math.PI*1.1,x=-38.35+Math.cos(g)*1.65,n=43.75+Math.sin(g)*1.65;aseg("met",pyP3(x,0.1,n),pyP3(x,7.75,n),0.07,C3(0x26282b));}pyCol(-39.5,42.15,-36.75,45.3,0,7.8);
-  F(44.4,46.5,0.1,7.5,0,0.45,"lac",C3(0xa82a28),true);
+  acylL("met",pyX(-38.35),0,pyZ(43.75),1.62,7.5,18,ne,true);for(let i=0;i<22;i++){const g=-Math.PI*0.75+i/21*Math.PI*1.1,x=-38.35+Math.cos(g)*1.65,n=43.75+Math.sin(g)*1.65;aseg("met",pyP3(x,0.1,n),pyP3(x,7.45,n),0.07,C3(0x26282b));}pyCol(-39.5,42.15,-36.75,45.3,0,7.5);
+  F(44.4,46.5,0.1,7.3,0,0.45,"lac",C3(0xa82a28),true);
   // tableros café, pantallas apagadas, letrero viejo en blanco y paño blanco del centro dental
-  pyCafe("e",E,42.4,82.4,7.8,Y1,5301);pyCafe("s",42.4,-51,-50.9,7.8,Y1,5302);
+  pyCafe("e",E,42.4,82.4,7.5,Y1,5301);
   for(const [a,b,y0,y1] of [[44.8,49.8,8.2,11.2],[71.2,77,8.9,12.0]]){F(a,b,y0,y1,0.12,0.5,"met",ne,true);F(a+0.15,b-0.15,y0+0.5,y1-0.12,0.5,0.51,"dark",C3(0x0b0d10));for(let x=a+1;x<b-0.3;x+=1)F(x,x+0.012,y0+0.5,y1-0.12,0.51,0.514,"met",C3(0x1e2126));}
   F(60.9,64.1,8.5,11.9,0.12,0.6,"lac",C3(0xc8c8c0),true);F(60.9,64.1,8.0,8.42,0.12,0.5,"lac",C3(0xc8c8c0));for(let i=0;i<13;i++)F(61.2+(i%4)*0.7,61.5+(i%4)*0.7,8.9+Math.floor(i/4)*0.75,9.2+Math.floor(i/4)*0.75,0.6,0.68,"lac",C3(0xb0b0a8));
-  F(77.8,82.4,3.65,7.8,0,0.2,"lac",bl,true);F(78.9,81.3,5.4,7.4,0.2,0.4,"lac",C3(0x2a6ac0),true);F(78.9,81.3,4.7,5.35,0.2,0.4,"lac",C3(0x4a9a3a),true);
+  F(77.8,82.4,3.65,7.5,0,0.2,"lac",bl,true);F(78.9,81.3,5.1,7.15,0.2,0.4,"lac",C3(0x2a6ac0),true);F(78.9,81.3,4.4,5.05,0.2,0.4,"lac",C3(0x4a9a3a),true);
   // volumen café salido 1,2 m sobre el acceso norte
   pyBC("stuc",E,82.4,E+1.1,95.8,4.7,12.8,C3(0x2c1f18));pyCafe("e",E+1.1,82.4,95.8,4.7,12.8,5401);{const R=aRand(77);for(const [sd,c] of [["s",82.4],["n",95.8]])pyCara("stuc",sd,c+(sd==="s"?-0.01:0.01),E,E+1.1,4.7,12.8,cmul(C3(0x4a3428),0.9+R()*0.2));}
   for(const [dx,dy,col] of [[-0.55,0.5,0x5a8a4a],[0.55,0.5,0xb08a3a],[-0.55,-0.6,0x3a5a9a],[0.55,-0.6,0xa04a3a]])pyB("lac",E+1.24,91+dx-0.45,E+1.3,91+dx+0.45,9+dy-0.45,9+dy+0.45,C3(col)); // cuatro placas desteñidas, sin nombre
@@ -360,9 +364,9 @@ function pumayClima(e,n,y){const C=PYC;pyBC("met",e,n,e+1.8,n+1.1,y,y+1.1,C.zinc
 /* ---- de lejos: vidrios con interior simulado y fondos oscuros tras las entradas (se ocultan al cargar el detalle) ---- */
 function pumayLejos(){const S=PY_S,E=PY_E;let sd=1;
   for(const [a0,a1] of [[-131.4,-125.9],[-118.1,-115.1],[-114.5,-110.1],[-108.8,-107.2],[-106.1,-101.1],[-100.1,-91.7],[-91.1,-86.75],[-86.25,-82.5],[-81.8,-70.6],[-59.1,-54]])pyVidrioFalso("s",S+0.1,a0,a1,0.45,3.5,5,sd++);
-  pyVidrioFalso("s",42.5,-50.7,-39,0.45,3.5,6,sd++);pyVidrioFalso("s",42.5,-50.5,-39.5,5.3,7.3,6,sd++);pyVidrioFalso("e",-51.1,35.5,41.5,0.45,3.5,6,sd++);
+  pyVidrioFalso("s",42.5,-50.7,-39,0.45,3.5,6,sd++);pyVidrioFalso("s",42.5,-50.5,-39.5,5.3,7.1,6,sd++);pyVidrioFalso("e",-51.1,35.5,41.5,0.45,3.5,6,sd++);
   for(const [a0,a1] of [[46.6,51.7],[62.9,66.5],[67.1,71.5],[72.1,80.4],[86.3,90.9],[91.3,95.5],[96.1,99.2]])pyVidrioFalso("e",E-0.1,a0,a1,0.45,3.5,5,sd++);
-  pyVidrioFalso("e",E-0.1,46.8,77.6,5.3,7.3,7,sd++);pyVidrioFalso("e",E-0.1,96.3,99,5.4,7.2,7,sd++);
+  pyVidrioFalso("e",E-0.1,46.8,77.6,5.3,7.1,7,sd++);pyVidrioFalso("e",E-0.1,96.3,99,5.4,7.2,7,sd++);
   // fondos oscuros de las entradas abiertas (galería, hall sur-oriente, pasillos de Pajaritos)
   const F=C3(0x0d0e10);pyB("dark",-125.6,S+8,-118.4,S+8.1,0.15,4.6,F);pyB("dark",-67.3,S+6,-62.3,S+6.1,0.15,3.6,F);
   pyB("dark",E-8,52,E-7.9,62.6,0.15,3.8,F);pyB("dark",E-8,80.7,E-7.9,86,0.15,3.8,F);
