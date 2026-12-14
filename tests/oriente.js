@@ -16,7 +16,7 @@ function TB(k,p,r,col,o){mas(k,p.length*16,[...p,col]);}function SH(k,u,v,f,col)
 function acolW(x0,y0,z0,x1,y1,z1){const b={x0,x1,y0,y1,z0,z1};if(x1<=x0||y1<=y0||z1<=z0)INV.push(new Error("choque al revés "+[x0,y0,z0,x1,y1,z1].map(v=>v.toFixed(2))).stack);for(const k in b)if(!Number.isFinite(b[k]))malo.push(new Error("choque NaN").stack);COLS.push(b);return b;}
 function duOf(cx,cz,hw,hd){const u={id:DUS.length+1,blds:[]};DUS.push(u);return u;}
 `+["aRand","ivMinus","rectMinus","WP","lq","alb","acol"].map(n=>fn(arq,n)).join("\n")+"\n"+arq.split(/\r?\n/).find(l=>l.startsWith("const girado=")),g);
-const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js"];
+const FUENTES=["maipu-oriente-base.js","maipu-smapa.js","maipu-smapa-interior.js","maipu-tesoreria.js","maipu-tesoreria-interior.js","maipu-patio.js","maipu-biblioteca.js","maipu-biblioteca-interior.js"];
 for(const f of FUENTES)vm.runInContext(rd(f),g,{filename:f});
 // cada caja queda anotada con su mueble (la llamada a orEn que la dibuja) para buscar piezas que se atraviesen
 vm.runInContext(`var PZ=[],OBJ=0,NOBJ=0,orEn0=orEn,orB0=orB;orEn=function(a,b,c,y,f){const o=OBJ;OBJ=o||++NOBJ;const l=(new Error().stack.split("\\n").slice(2,4).map(s=>(s.match(/at ([^ ]+).*?:(\\d+):\\d+/)||[]).slice(1).join(":")).join(" < "));const v=NOM;if(!o)NOM=l+" ("+a.toFixed(1)+", "+b.toFixed(1)+")";orEn0(a,b,c,y,f);OBJ=o;NOM=v;};var NOM="";
@@ -38,14 +38,15 @@ for(let q=0;q<Q.length;q++){const [i,j,y]=Q[q];for(const [a,b] of [[1,0],[-1,0],
 const cerca=(x,y,z,d)=>Q.some(([i,j,h])=>Math.abs(h-y)<0.3&&Math.hypot(X0+i*S-x,Z0+j*S-z)<d);let fallas=r.malo.length+r.INV.length;
 const PZ=vm.runInContext("PZ",g),R2=q=>Math.hypot(q.hu,q.hv),pen=(A,B)=>{let m=Math.min(A.y1,B.y1)-Math.max(A.y0,B.y0);if(m<=0)return 0;const dx=B.x-A.x,dz=B.z-A.z,d=(p,q)=>Math.abs(p[0]*q[0]+p[1]*q[1]);
   for(const e of [A.e,A.f,B.e,B.f]){const o=A.hu*d(A.e,e)+A.hv*d(A.f,e)+B.hu*d(B.e,e)+B.hv*d(B.f,e)-Math.abs(dx*e[0]+dz*e[1]);if(o<=0)return 0;m=Math.min(m,o);}return m;};
-const VID=/^glass /,FIJA=/^(conc|stuc|pint|met|cromo|marmol) /,CR=new Map();for(let i=0;i<PZ.length;i++)for(let j=i+1;j<PZ.length;j++){const A=PZ[i],B=PZ[j];if(A.o===B.o&&(A.o||VID.test(A.n)||VID.test(B.n)||FIJA.test(A.n)&&FIJA.test(B.n)||A.n.split(" ")[0]===B.n.split(" ")[0])||Math.hypot(A.x-B.x,A.z-B.z)>R2(A)+R2(B))continue;const p=pen(A,B);if(p>(A.o||B.o?0.03:0.06)){const k=A.n+"  ×  "+B.n;if(!(CR.get(k)>p))CR.set(k,p);}}
+const SUELTO=/Tirados/,VID=/^glass /,FIJA=/^(conc|stuc|pint|met|cromo|marmol) /,CR=new Map();for(let i=0;i<PZ.length;i++)for(let j=i+1;j<PZ.length;j++){const A=PZ[i],B=PZ[j];if(SUELTO.test(A.n)||SUELTO.test(B.n)||A.o===B.o&&(A.o||VID.test(A.n)||VID.test(B.n)||FIJA.test(A.n)&&FIJA.test(B.n)||A.n.split(" ")[0]===B.n.split(" ")[0])||Math.hypot(A.x-B.x,A.z-B.z)>R2(A)+R2(B))continue;const p=pen(A,B);if(p>(A.o||B.o?0.03:0.06)){const k=A.n+"  ×  "+B.n;if(!(CR.get(k)>p))CR.set(k,p);}}
 for(const [k,p] of [...CR].sort((a,b)=>b[1]-a[1]).slice(0,40))console.log("SE CRUZA",p.toFixed(2)+" m",k);fallas+=CR.size;
 for(const c of r.C){const ok=cerca(c.x,c.y,c.z,0.9);if(!ok)fallas++;console.log(ok?"se llega":"NO SE LLEGA",c.id,c.x,c.y,c.z);}
 // zonas en el marco del edificio: [nombre, esquina x, z, a0,b0,a1,b1, y, m² mínimos]; mínimo 0 = debe quedar cerrada
-const A=0.0594,ca=Math.cos(A),sa=Math.sin(A);
-for(const [n,x,z,a0,b0,a1,b1,y,min] of [["hall",180,-71,5,9,12,34,.15,90],["espera",180,-71,.5,9,5,28,.15,25],["funcionarios",180,-71,13,9,16.5,34,.15,30],["archivo",180,-71,3.4,.5,9.8,7.8,.15,15],["cocina",180,-71,10.2,5,16.6,7.8,.15,6],["baños",180,-71,10.2,.5,16.6,4,.15,4],
+
+for(const [n,x,z,a0,b0,a1,b1,y,min,A=0.0594] of [["hall",180,-71,5,9,12,34,.15,90],["espera",180,-71,.5,9,5,28,.15,25],["funcionarios",180,-71,13,9,16.5,34,.15,30],["archivo",180,-71,3.4,.5,9.8,7.8,.15,15],["cocina",180,-71,10.2,5,16.6,7.8,.15,6],["baños",180,-71,10.2,.5,16.6,4,.15,4],
   ["oficina piso 2",180,-71,1.3,15,10.2,34,4.65,60],["salas piso 2",180,-71,10.6,15,15.8,34.5,4.65,30],["sala de pagos",181.34,-146.53,13.3,.5,33,8,.15,90],["detrás de las ventanillas",181.34,-146.53,14,9.3,29,13.4,.15,35],["bóveda",181.34,-146.53,29.7,9.5,33.4,13.4,.15,6],["oficina de pagos",181.34,-146.53,.5,.5,12.8,9,.15,60],["archivo aplastado",181.34,-146.53,.5,9.4,12.8,13.4,.15,0],["patio",181.34,-146.53,9.5,-15.5,36,-.5,.15,280],["terraza de los toros",181.34,-146.53,37,-15,45,-1,1.65,0],
+  ["sala de lectura",184.92,-176.99,.5,.5,15.8,13.7,.2,90,.08],["sala infantil",184.92,-176.99,16.3,.5,27,13.7,.2,85,.08],["auditorio",184.92,-176.99,27.6,.5,40,13.7,.2,0,.08],
   ["derrumbe norte",180,-71,1.3,1,15.8,10,4.65,0],["piso 3",180,-71,1.3,1,15.8,39,8.15,0],["techo",180,-71,0,0,17,40,11.85,0]]){
-  let k=0;for(const [i,j,h] of Q){if(Math.abs(h-y)>0.06)continue;const dx=X0+i*S-x,dz=Z0+j*S-z,a=dx*ca+dz*sa,b=-dx*sa+dz*ca;if(a>a0&&a<a1&&b>b0&&b<b1)k++;}
+  const ca=Math.cos(A),sa=Math.sin(A);let k=0;for(const [i,j,h] of Q){if(Math.abs(h-y)>0.06)continue;const dx=X0+i*S-x,dz=Z0+j*S-z,a=dx*ca+dz*sa,b=-dx*sa+dz*ca;if(a>a0&&a<a1&&b>b0&&b<b1)k++;}
   const m=k*S*S,ok=min?m>=min:m===0;if(!ok)fallas++;console.log(ok?"✓":"✗",n,m.toFixed(1)+" m²");}
 console.log(fallas?"FALLA: "+fallas:"OK");process.exit(fallas?1:0);

@@ -4,8 +4,8 @@
    Aquí van el marco, los muros con vanos, las escaleras y los escombros. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const OR_ANG=0.0594,OR_C=Math.cos(OR_ANG),OR_S=Math.sin(OR_ANG);
-const OR_HECHOS=new Set([57,1]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
-function orFr(x,z){FE=[OR_C,OR_S];FF=[-OR_S,OR_C];FO=[x,z];FY=0;AY0=0;AU0=Math.floor(x/16)*16;AV0=Math.floor(z/16)*16;PF={ou:0,ov:0,k:0};PY=0;}
+const OR_HECHOS=new Set([57,1,0]); // siluetas que ya van hechas a mano (maipu-real.js se las salta)
+function orFr(x,z,ang){const c=ang==null?OR_C:Math.cos(ang),s=ang==null?OR_S:Math.sin(ang);FE=[c,s];FF=[-s,c];FO=[x,z];FY=0;AY0=0;AU0=Math.floor(x/16)*16;AV0=Math.floor(z/16)*16;PF={ou:0,ov:0,k:0};PY=0;}
 // caja en un marco girado: mismas caras y mismos bits de "skip" que abx
 function albGir(k,u0,y0,v0,u1,y1,v1,col,skip){let t;
   if(u0>u1){t=u0;u0=u1;u1=t;}if(v0>v1){t=v0;v0=v1;v1=t;}if(y0>y1){t=y0;y0=y1;y1=t;}
@@ -88,12 +88,12 @@ function orEscombro(a,b,ra,rb,y,h,n,R,cols){const pal=cols||[0x9a948a,0x86807a,0
 // papeles y basura chica en el suelo
 function orPapeles(a0,b0,a1,b1,y,n,R){for(let i=0;i<n;i++){const a=a0+R()*(a1-a0),b=b0+R()*(b1-b0),g=R()*3.14,yy=y+0.016+i%7*0.0015;orEn(a,b,g,0,()=>lq("lac",[0,yy,0.297],[0.21,yy,0.297],[0.21,yy,0],[0,yy,0],C3([0xe6e3da,0xd6d1c2,0xc9d4da,0xb8b09c][i%4])));}}
 /* ---- registro de un edificio de la hilera: parte fija, versión de lejos y detalle ---- */
-function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z);const p=WP(c,0,d),hx=c*OR_C+d*OR_S,hz=d*OR_C+c*OR_S;
-  const b={cx:p[0],cz:p[2],W:o.W,D:o.L,face:"s",kind:o.kind,op:[],lv:[],seed:o.id,noDet:false,gen:function*(){ACH="";ACM=[1,1,1];AIN=null;AGR=0;orFr(o.x,o.z);for(const _ of o.dentro()){pyFr();yield;orFr(o.x,o.z);}pyFr();}};
+function orEdificio(o){const c=o.W/2,d=o.L/2;orFr(o.x,o.z,o.ang);const p=WP(c,0,d),hx=c*OR_C+d*OR_S,hz=d*OR_C+c*OR_S;
+  const b={cx:p[0],cz:p[2],W:o.W,D:o.L,face:"s",kind:o.kind,op:[],lv:[],seed:o.id,noDet:false,gen:function*(){ACH="";ACM=[1,1,1];AIN=null;AGR=0;orFr(o.x,o.z,o.ang);for(const _ of o.dentro()){pyFr();yield;orFr(o.x,o.z,o.ang);}pyFr();}};
   const u=duOf(p[0],p[2],hx,hz,true);u.blds.push(b);
   AS=ASTAT;ACH="@or"+o.id;ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;o.fuera();ACELL=u.id;o.lejos();ACELL=-1;AS=null;ACH="";
   mmAdd(p[0],p[2],o.W,o.L);
   const rec={x0:p[0]-c+0.6,x1:p[0]+c-0.6,z0:p[2]-d+0.5,z1:p[2]+d-0.5,y0:-1,y1:o.alto,kind:o.kind,dia:o.dia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);
   for(const q of o.botin||[]){const w=WP(q.a,0,q.b);CONFIG.botin.cajas.push({id:q.id,rotulo:q.rotulo,x:+w[0].toFixed(2),y:q.y,z:+w[2].toFixed(2),tabla:q.tabla,da:{}});}
   pyFr();return u;}
-function mrOriente(){smapaConstruir();tesoreriaConstruir();patioConstruir();}
+function mrOriente(){smapaConstruir();tesoreriaConstruir();patioConstruir();bibliotecaConstruir();}

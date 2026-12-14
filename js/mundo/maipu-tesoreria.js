@@ -15,7 +15,7 @@ function tesoreriaConstruir(){
     botin:[{id:"ts-boveda",rotulo:"BÓVEDA",a:32.4,b:12.5,y:TS.Y,tabla:"civic"},{id:"ts-of",rotulo:"OFICINA",a:1.3,b:1.3,y:TS.Y,tabla:"civic"}]});
 }
 // frontón de tablas bajo las dos aguas
-function tsFronton(s,c,R){const T=TS.techo,n=66,q=T.L/n,e=s==="w"?-1:1;
+function tsFronton(s,c,R,T){T=T||TS.techo;const n=66,q=T.L/n,e=s==="w"?-1:1;
   for(let i=0;i<n;i++){const b=q*i,f=0.9+R()*0.14,k=cmul(TSC.tabla,f),y=orAguaY(T,b),z=orAguaY(T,b+q),falta=s==="w"&&(i===20||i===21||i===47);if(!falta)lq("pint",[c,T.ye,b],[c,T.ye,b+q-0.012],[c,z,b+q-0.012],[c,y,b],k);
     lq("dark",[c-e*0.03,T.ye,b],[c-e*0.03,T.ye,b+q],[c-e*0.03,z,b+q],[c-e*0.03,y,b],falta?TSC.negro:cmul(k,0.55));}
   orB("wood",Math.min(c,c+e*0.06),0,Math.max(c,c+e*0.06),T.L,T.ye-0.1,T.ye+0.06,TSC.tabla);

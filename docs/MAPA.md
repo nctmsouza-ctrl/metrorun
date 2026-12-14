@@ -235,6 +235,14 @@ _escritorio de madera con cajonera de fierro: cajones abiertos a distinta medida
 _toro de fierro negro sobre su pedestal, de 2,3 m de largo_
 `ptMundo:7` `ptToro:9` `ptVerja:16` `patioConstruir:19` `ptVerde:58`
 
+## js/mundo/maipu-biblioteca.js — 5 KB, 43 líneas
+_al patio: ventanas de fierro, tres puertas de tabla (la del medio, abierta) y un arco tapiado_
+`BBC:10` `bibliotecaConstruir:11` `bbFuera:15` `bbVentanaRecta:38` `bbLejos:42`
+
+## js/mundo/maipu-biblioteca-interior.js — 12 KB, 78 líneas
+_un libro parado o acostado_
+`bbLibro:6` `bbEstante:8` `bbEstanteCaido:15` `bbTirados:16` `bbSilla:18` `bbMesa:22` `bbCurvo:24` `bbSofa:26` `bbEspejo:27`
+
 ## js/mundo/maipu-real.js — 13 KB, 199 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
