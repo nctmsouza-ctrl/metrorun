@@ -84,4 +84,4 @@ function suCenefa(s,c,t0,t1,y0,y1,col,tinta,g){const e=s==="e"||s==="s"?1:-1,d=g
 // reja de terreno en el marco del edificio
 function suRejaB(a0,b0,a1,b1,y,h,col,paso){const L=Math.hypot(a1-a0,b1-b0),N=Math.max(1,Math.round(L/(paso||0.17))),P=(t,u)=>[a0+(a1-a0)*t,y+u,b0+(b1-b0)*t];for(const u of [0.14,h-0.06])aseg("met",P(0,u),P(1,u),0.045,col);for(let i=0;i<=N;i++)aseg("met",P(i/N,i%14?0.14:0),P(i/N,i%14?h-0.06:h),i%14?0.018:0.07,col);
   orCol(Math.min(a0,a1)-0.04,Math.min(b0,b1)-0.04,Math.max(a0,a1)+0.04,Math.max(b0,b1)+0.04,y,y+h);}
-function mrSur(){suEsquina();suClinica();suAbril();}
+function mrSur(){suEsquina();suClinica();suAbril();suPajaritos();suSalud();}

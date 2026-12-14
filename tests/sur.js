@@ -3,7 +3,7 @@
 // Uso: node tests/sur.js [--faltan] (--faltan lista los recintos adonde no se entra)
 process.env.MAPA_PRUEBA='real';const t0=Date.now(),{evaluar}=require('../sim/cargar-mundo').cargarMundo();let fallas=0;const mal=t=>{fallas++;console.log("✗ "+t);};
 // [nombre, x0, z0, x1, z1, inicio x, z]
-const ZONAS=[["5 de Abril sur",-5,12,240,82,40,22.5]];
+const ZONAS=[["5 de Abril sur",-5,12,240,82,40,22.5],["Pajaritos sur",4,60,215,180,10,96]];
 const D=evaluar(`(()=>{const malo=[],CC=boxes.slice(),YA=new Set(boxes);for(const u of DUS){if(!u.blds.some(b=>b.cz>12||b.cx<25))continue;try{let n=0;while(!stepDU(u,performance.now(),1e9)&&n++<9999);for(const c of u.cols||[])if(!YA.has(c))CC.push(c);}catch(e){malo.push(e.stack.split("\\n").slice(0,4).join(" | "));}}
  return {malo,cajas:CONFIG.botin.cajas.map(c=>({id:c.id,x:c.x,y:c.y,z:c.z})),boxes:CC.map(b=>[b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]),T:SU_TORRES.map(E=>({id:E.id,F:E.F,P:E.P,LOC:E.LOC}))};})()`);
 for(const m of new Set(D.malo))mal(m);
