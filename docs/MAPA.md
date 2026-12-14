@@ -223,9 +223,17 @@ _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde 
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
 `CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_LOCALES:95`
 
-## js/mundo/maipu-citypoint-interior.js — 13 KB, 106 líneas
+## js/mundo/maipu-citypoint-interior.js — 13 KB, 109 líneas
 _plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
-`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:40` `cpMecanica:52` `cpMarco:61` `CP_LADOS:71` `cpTienda:73` `cpVestibulo:78` `cpComidas:90` `cpHall:98`
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:41` `cpMecanica:53` `cpMarco:62` `cpRecinto:64` `CP_LADOS:74` `cpTienda:76` `cpVestibulo:81` `cpComidas:93` `cpHall:101`
+
+## js/mundo/maipu-meds.js — 12 KB, 98 líneas
+_solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde l_
+`ME_W:7` `ME_UW:8` `ME_R:9` `ME_ESC:10` `MEC:11` `MEDSE:12` `mrMeds:13` `meVer:25` `meCinta:28` `meJuntas:30` `ME_STACK:32` `meVanosN:33` `meAltos:36` `mePrimero:56` `ME_VU:78` `meUltimo:79` `meTechos:85` `meLejos:94`
+
+## js/mundo/maipu-meds-interior.js — 12 KB, 68 líneas
+_recepción del instituto, espera junto a la escala y restos en los pasillos_
+`ME_LADOS:19` `meMarco:20` `mePizarra:36` `ME_LOCALES:51`
 
 ## js/mundo/maipu-real.js — 14 KB, 200 líneas
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_

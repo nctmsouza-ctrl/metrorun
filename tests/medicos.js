@@ -24,14 +24,14 @@ vm.runInContext(rd("maipu-locales.js"),g,{filename:"locales"});
 const ps=rd("maipu-pumay.js"),a=ps.indexOf("const PYC={"),b=ps.indexOf("};",a)+2;
 vm.runInContext(ps.slice(a,b)+"\n"+pu.filter(l=>l.startsWith("const pyX=")).join("\n")+"\n"+["pyFr","pyB","pyCol","pyBC","pyCara","pyPlano","pyVidrioFalso","pyMuro","mlPuntoCaja"].map(n=>fn(ps,n)).join("\n")+"\n"+ps.slice(ps.indexOf("const pyVerde="),ps.indexOf("// reja negra colgada")),g,{filename:"pumay"});
 const ps2=ps;vm.runInContext(["pySal","pumayClima"].map(n=>fn(ps,n)).join("\n")+"\n"+(ps.match(/^function pyMacetero[\s\S]*?\n(?=function)/m)||[""])[0],g);
-for(const f of ["maipu-medicos-muebles.js","maipu-citypoint.js","maipu-citypoint-locales.js","maipu-citypoint-interior.js"])vm.runInContext(rd(f),g,{filename:f});
-vm.runInContext("mrCityPoint();for(const u of DUS){T={};for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
-const r=vm.runInContext("({U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0,LOC:CP_LOCALES,F:CP_F})",g);
+for(const f of ["maipu-medicos-muebles.js","maipu-citypoint.js","maipu-citypoint-locales.js","maipu-citypoint-interior.js","maipu-meds.js","maipu-meds-interior.js"])vm.runInContext(rd(f),g,{filename:f});
+vm.runInContext("mrCityPoint();mrMeds();for(const u of DUS){T={};for(const b of u.blds)for(const _ of b.gen(b));u.T=T;}",g);
+const r=vm.runInContext("({U:DUS.map(u=>u.T),COLS,malo,INV,C:CONFIG.botin.cajas,TB0,ED:[{n:'City Point',LOC:CP_LOCALES,F:CP_F,r:[-111.4,104.7,-37.2,141.2]},{n:'MEDS',LOC:ME_LOCALES,F:ME_F,r:[-87.3,142.3,-35.8,176.8]}]})",g);
 console.log("ms",Date.now()-t0,"unidades",JSON.stringify(r.U),"choques",r.COLS.length,"cajas",r.C.length);
 console.log("NaN",r.malo.length,r.malo[0]||"","invertidas",r.INV.length);for(const i of r.INV.slice(0,12))console.log(JSON.stringify(i));
 console.log(Object.entries(r.TB0).sort((x,y)=>y[1]-x[1]).slice(0,12).map(x=>x.join(" ")).join(" · "));
 // caminata: celdas de 0,2 m, cuerpo de radio 0,26 y alto 1,56, peldaño 0,45; desde la vereda de Pajaritos
-const HY=[-78,-15.1,-126.8,-95.4],S=0.2,X0=-90,Z0=-134,NX=420,NZ=250,RR=0.26,H=1.56,ST=0.3,B=new Map();
+const HY=[-78,-15.1,-126.8,-95.4],S=0.2,X0=-90,Z0=-170,NX=420,NZ=430,RR=0.26,H=1.56,ST=0.3,B=new Map();
 for(const c of r.COLS)for(let i=Math.floor((c.x0-RR-X0)/S);i<=Math.ceil((c.x1+RR-X0)/S);i++)for(let j=Math.floor((c.z0-RR-Z0)/S);j<=Math.ceil((c.z1+RR-Z0)/S);j++){if(i<0||j<0||i>=NX||j>=NZ)continue;const x=X0+i*S,z=Z0+j*S;
   if(x+RR>c.x0+1e-4&&x-RR<c.x1-1e-4&&z+RR>c.z0+1e-4&&z-RR<c.z1-1e-4){const k=i*1000+j;let l=B.get(k);if(!l)B.set(k,l=[]);l.push(c.y0,c.y1);}}
 const piso=(i,j,y)=>{const l=B.get(i*1000+j)||[],x=X0+i*S,z=Z0+j*S;let h=x>HY[0]&&x<HY[1]&&z>HY[2]&&z<HY[3]?-99:0.15;for(let q=0;q<l.length;q+=2)if(l[q+1]<=y+ST+1e-6&&l[q+1]>h)h=l[q+1];if(h<-50)return null;for(let q=0;q<l.length;q+=2)if(l[q]<h+H-1e-4&&l[q+1]>h+1e-4)return null;return h;};
@@ -39,8 +39,9 @@ const V=new Map(),Q=[],put=(i,j,h)=>{const k=i+","+j+","+Math.round(h*20);if(V.h
 put(Math.round((-35+25-X0)/S),Math.round((12-121-Z0)/S),0.15);
 for(let q=0;q<Q.length;q++){const [i,j,y]=Q[q];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=NX||v>=NZ)continue;const h=piso(u,v,y);if(h!=null&&h>y-0.6)put(u,v,h);}}
 const cerca=(x,y,z,d)=>{for(const [i,j,h] of Q)if(Math.abs(h-y)<0.3&&Math.hypot(X0+i*S-x,Z0+j*S-z)<d)return true;return false;};
-let fallas=0;const niv=r.F.map((y,p)=>{let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25;if(Math.abs(h-y)<0.06&&e<-37)n++;}return Math.round(n*S*S);});console.log("m2 alcanzados por nivel",niv.join(" "));
+let fallas=0;
 for(const c of r.C)if(!cerca(c.x,c.y,c.z,0.9))fallas++,console.log("NO SE LLEGA",c.id,c.rotulo,(c.x-25).toFixed(1),(12-c.z).toFixed(1),c.y);
-r.LOC.forEach((l,p)=>{for(const q of l||[]){let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-r.F[p])<0.1&&e>q[1]+0.2&&e<q[3]-0.2&&m>q[2]+0.2&&m<q[4]-0.2)n++;}const A=(q[3]-q[1])*(q[4]-q[2]),k=Math.round(100*n*S*S/A);if(k<15){console.log("poco espacio",p,q[0],q[6],k+"%");if(k<3)fallas++;}}});
-if(r.malo.length||r.INV.length||niv.some(n=>n<150))fallas++;
+for(const E of r.ED){const niv=E.F.map(y=>{let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-y)<0.06&&e>E.r[0]&&e<E.r[2]&&m>E.r[1]&&m<E.r[3])n++;}return Math.round(n*S*S);});console.log(E.n,"m2 alcanzados por nivel",niv.join(" "));if(niv.some(n=>n<150))fallas++;
+  E.LOC.forEach((l,p)=>{for(const q of l||[]){let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-E.F[p])<0.1&&e>q[1]+0.2&&e<q[3]-0.2&&m>q[2]+0.2&&m<q[4]-0.2)n++;}const A=(q[3]-q[1])*(q[4]-q[2]),k=Math.round(100*n*S*S/A);if(k<15){console.log("poco espacio",p,q[0],q[6],k+"%");if(k<3)fallas++;}}});}
+if(r.malo.length||r.INV.length)fallas++;
 console.log("ms total",Date.now()-t0);console.log(fallas?"FALLA: "+fallas:"OK");process.exit(fallas?1:0);
