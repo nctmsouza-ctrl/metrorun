@@ -1,0 +1,41 @@
+/* Metrorunners · js/juego/pesadillas-pinta.js — qué pinta tiene cada individuo: qué caras le tocan, de qué color es su ropa y su piel, y lo que se mueve solo
+   (telas, correas, pelo). Un mismo modelo trae varias cabezas; cada criatura muestra las suyas y las demás quedan reducidas a un punto. El color va por hueso,
+   en el hueco libre de la matriz que lee la tarjeta: no cuesta nada. Todo sale de un número que viaja por la red: los del grupo ven la misma.
+   Se carga después de pesadillas-vista.js. Solo navegador. Script clásico. */
+"use strict";
+const pesAzar=(s,i)=>{const q=Math.sin(s*12.9898+i*78.233+4.1)*43758.5453;return q-Math.floor(q);};
+// tonos que multiplican la textura: ropa gastada y piel de gente distinta
+const PES_ROPA=[[1,1,1],[0.62,0.7,0.9],[1.15,0.78,0.66],[0.78,0.9,0.8],[1.12,1.02,0.78],[0.55,0.55,0.6],[0.9,0.76,0.86],[1.2,1.16,1.1]],
+  PES_PIEL=[1,0.8,0.55,0.92,0.3,0.7],PES_PELO=[[1,1,1],[1.2,1.1,1],[0.8,0.8,0.85],[1.1,0.9,0.75]]; // PIEL: 1 la más clara, 0 la más morena
+const PES_PINTA={
+  apretados(e,K,s,tinte){
+    const n=K.V.nom.filter(b=>b.startsWith("x_c")).length,q=[...Array(n).keys()].sort((a,b)=>pesAzar(s,a)-pesAzar(s,b));
+    K.cab={L:q[0],C:q[1],R:q[2]};
+    ["L","C","R"].forEach((l,i)=>{
+      pesCabeza(K,q[i],"ca"+l);const p=PES_PIEL[pesAzar(s,20+i)*PES_PIEL.length|0];
+      tinte(["x_c"+q[i],"x_m"+q[i]],PES_PELO[pesAzar(s,50+i)*PES_PELO.length|0],p);
+      tinte(["to"+l,"ab"+l,"pe"+l,"sh"+l,"el"+l,"cu"+l,"ca"+l,"xq"+l,...(l==="C"?["xgL","xgR","xt0","xt1","xt2","xt0b","xt1b","xt2b"]:["wr"+l,"xd"+l,"xe"+l,"xp"+l,l==="L"?"xt3":"xt4"])],PES_ROPA[pesAzar(s,30+i)*PES_ROPA.length|0],p);
+    });
+    const a=PES_ROPA[pesAzar(s,40)*6|0],b=PES_ROPA[pesAzar(s,41)*6|0];tinte(["th0","kn0","th1","kn1"],a);tinte(["th2","kn2","th3","kn3"],b);tinte(["xt5"],PES_ROPA[pesAzar(s,42)*PES_ROPA.length|0]);
+  }
+};
+// número propio: los Apretados lo llevan junto a sus cabezas vivas, así al partirse cada mitad conserva su cara
+const pesSemilla=e=>e.pes.k==="apretados"?e.pes.x[1]>>3:e.id||0;
+function pesPinta(e){
+  const K=e.zm.K,f=PES_PINTA[e.pes.k];if(!K||!f||!K.V.nom.some(b=>b.startsWith("x_c")))return;
+  const T=K.tinte=new Float32Array(K.V.n*4).fill(1);for(const b of K.V.nom)if(b.startsWith("x_c"))K.h[b].scale.setScalar(0.001);
+  f(e,K,pesSemilla(e),(H,c,p=0.8)=>{for(const b of H){const i=K.V.idx[b];if(i!==undefined){T.set(c,i*4);T[i*4+3]=p;}}});
+}
+// cuelga la cabeza i del cuello que le toca
+function pesCabeza(K,i,cuello){const b=K.h["x_c"+i];K.h[cuello].add(b);b.position.set(0,0,0);b.userData.p.set(0,0,0);b.scale.setScalar(1);}
+
+/* ---- lo que cuelga: cada tela es un péndulo con resorte; la arrastra la carrera, el giro y el vaivén del cuerpo ---- */
+function pesTelas(e,m,K,dt){
+  const L=K.telas||(K.telas=K.V.nom.filter(b=>b.startsWith("xt")).map(b=>({b,o:K.h[b],x:0,z:0,vx:0,vz:0,hijo:K.h[b].parent.userData.tela,f:Math.random()*6})));
+  if(!L.length)return;for(const t of L)t.o.userData.tela=t;const g=e.g.rotation.y,c=Math.cos(g),s=Math.sin(g),ad=-(m.vx*s+m.vz*c),la=m.vx*c-m.vz*s,giro=clamp((g-(m.gAnt??g))/Math.max(dt,0.004),-6,6);m.gAnt=g;const T=performance.now()/1000,d=Math.min(dt,1/30);
+  for(const t of L){
+    const pa=t.hijo,q=pa?0.5:1;let inc=0,lad=0;if(!pa)for(let b=t.o.parent;b&&b!==K.raiz;b=b.parent){inc+=b.rotation.x;lad+=b.rotation.z;}
+    const tx=clamp(-ad*0.1*q-inc*0.75+Math.sin(T*1.7+t.f)*0.03+Math.sin(m.fase*12.566+t.f)*0.09*Math.min(1,m.va),-0.75,0.75),tz=clamp(la*0.1*q-giro*0.09-lad*0.8+Math.sin(T*1.3+t.f*2)*0.03,-0.6,0.6);
+    t.vx+=((tx-t.x)*70-t.vx*6)*d;t.vz+=((tz-t.z)*70-t.vz*6)*d;t.x+=t.vx*d;t.z+=t.vz*d;t.o.rotation.set(t.x+m.gp*0.15,0,t.z);
+  }
+}

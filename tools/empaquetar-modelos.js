@@ -58,7 +58,7 @@ function empaca(nombre, carpeta = dir, liviano = /^(p_|prop_)/.test(nombre)) {
 }
 // ida y vuelta: cada triángulo original tiene que volver, con sus esquinas en el mismo lugar, textura, normal y huesos (dentro del redondeo)
 function comprueba(nombre, G, D, M) {
-  const firma = (P, U, S, W, ix, t) => { const e = [0, 1, 2].map(i => { const v = ix[t * 3 + i]; return [P(v), U(v), S ? [0, 1, 2, 3].map(k => S[v * 4 + k] + ':' + W[v * 4 + k]).join() : ''].join('|'); }); const m = e.indexOf([...e].sort()[0]); return e[m] + e[(m + 1) % 3] + e[(m + 2) % 3]; };
+  const firma = (P, U, S, W, ix, t) => { const e = [0, 1, 2].map(i => { const v = ix[t * 3 + i]; return [P(v), U(v), S ? [0, 1, 2, 3].map(k => S[v * 4 + k] + ':' + W[v * 4 + k]).join() : ''].join('|'); }); return [0, 1, 2].map(m => e[m] + e[(m + 1) % 3] + e[(m + 2) % 3]).sort()[0]; }; // la menor de las tres vueltas: un triángulo con dos esquinas iguales puede volver empezando por la otra
   const mU = (1 << D.J.bu) - 1, pd = v => [0, 1, 2].map(k => Math.round((D.pos[v * 3 + k] - D.J.min[k]) / D.J.paso[k] || 0)).join(), ud = v => [0, 1].map(k => Math.round(D.uv[v * 2 + k] * mU / 65535)).join();
   const nt = G.ix.length / 3, corte = M.cortes[0] || nt, hay = [new Map(), new Map()];
   for (let t = 0; t < nt; t++) { const f = firma(v => [0, 1, 2].map(k => M.P[M.wp[v] * 3 + k]).join(), v => M.U[v * 2] + ',' + M.U[v * 2 + 1], G.si, G.sw, G.ix, t), h = hay[t < corte ? 0 : 1]; h.set(f, (h.get(f) || 0) + 1); }

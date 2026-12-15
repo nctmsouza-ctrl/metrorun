@@ -606,7 +606,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -620,9 +620,9 @@ _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; la
 _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 `COMUNIDADES:38` `comLibre:40` `comLargo:45` `comSuelo:47` `comunidadesConstruir:48`
 
-## js/mundo/maipu-colapso.js — 7 KB, 65 líneas
+## js/mundo/maipu-colapso.js — 9 KB, 76 líneas
 _marco local: u a lo largo, v a lo ancho_
-`COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpSuero:12` `clpZapatos:13` `clpSuelo:15` `CLP:23` `clpCabe:47` `colapsoConstruir:53`
+`COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 140 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
@@ -913,17 +913,21 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
 
-## js/juego/pesadillas-poses.js — 16 KB, 175 líneas
+## js/juego/pesadillas-poses.js — 17 KB, 183 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_POSE:25` `pesNuevo:105` `pesAnima:109` `pesDesdeRaiz:153` `pesPie:155` `pesFormas:167`
+`PESP:7` `PES_POSE:25` `pesNuevo:113` `pesAnima:117` `pesDesdeRaiz:161` `pesPie:163` `pesFormas:175`
 
 ## js/juego/pesadillas-polillas.js — 7 KB, 66 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polMalla:9` `polNube:27` `polAnima:30` `polDibuja:47` `polCae:56` `polFocos:61`
 
-## js/juego/pesadillas-vista.js — 16 KB, 197 líneas
+## js/juego/pesadillas-vista.js — 18 KB, 203 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesFila:49` `pesHuesoEn:54` `pesDibuja:56` `pesSombras:71` `pesApunta:83` `pesOye:94` `PES_SON:95` `pesSuena:105` `pesImpacto:108` `pesEstalla:114` `pesUniones:121` `pesBase:132` `pesCae:137` `pesPasoCaido:154` `pesHuesosCaidos:170` `pesCaidos:181` `pesProbar:192`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:73` `pesApunta:85` `pesOye:96` `PES_SON:97` `pesSuena:107` `pesImpacto:110` `pesEstalla:116` `pesUniones:123` `pesBase:134` `pesCae:139` `pesPasoCaido:158` `pesHuesosCaidos:174` `pesCaidos:187` `pesProbar:198`
+
+## js/juego/pesadillas-pinta.js — 4 KB, 42 líneas
+_tonos que multiplican la textura: ropa gastada y piel de gente distinta_
+`PES_ROPA:8` `PES_PINTA:10` `pesPinta:24` `pesCabeza:30` `pesTelas:33`
 
 ## js/juego/pesadillas-grandes-vista.js — 16 KB, 145 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_

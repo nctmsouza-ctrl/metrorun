@@ -15,7 +15,7 @@ const pesEspera=acc=>(e,a,dt,C)=>{const v=pesQuieta(e,dt);if(a.t>=C[acc])pesList
 
 /* ================= Los Apretados ================= */
 PES_ES.apretados={
-  nace(e,a){const v=e.max*PES_T.apretados.cabeza;a.cab=[v,v,v];a.x=[0,7];}, // x: [mitad (0 entero, 1 izquierda, 2 derecha), cabezas vivas en bits]
+  nace(e,a){const v=e.max*PES_T.apretados.cabeza;a.cab=[v,v,v];a.x=[0,7|(simRnd()*120|0)<<3];}, // x: [mitad (0 entero, 1 izquierda, 2 derecha), cabezas vivas en 3 bits + el número que decide su pinta]
   // en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo
   busca(e,a,j,d,C,dt){
     if((a.filaT=(a.filaT??0)-dt)<=0){a.filaT=0.5;const L=enemies.filter(o=>o.jx==="apretados"&&o.obj===j&&o.prov>0&&pesD(o,e)<14).sort((p,q)=>p.id-q.id);a.fila=(L.indexOf(e)-(L.length-1)/2)*C.fila;}
@@ -26,11 +26,11 @@ PES_ES.apretados={
     if(!z)return dmg;const n=dmg*C.debil;if(!(a.x[1]&1<<z-1))return dmg;
     if((a.cab[z-1]-=n)>0||n>=e.hp)return n;
     a.x[1]&=~(1<<z-1);
-    if(!a.x[0]&&z===2&&a.x[1]===5){ // sin el del medio no queda nada que los una
+    if(!a.x[0]&&z===2&&(a.x[1]&7)===5){const pinta=a.x[1]&~7; // sin el del medio no queda nada que los una
       const v=e.max*C.mitadVida,o=spawnZombieAt("apretados",e.x,e.z,{lvl:e.lvl,owner:e.camp?null:e,camp:e.camp,forzar:true}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y);
-      for(const [q,m,l] of [[e,1,-1],[o,2,1]]){Object.assign(q,{hp:v+(q===e?n:0),max:v,r:0.45,blanco:0.5,prov:12,stun:0.5,xpMul:C.xp/2});q.pes.x=[m,m===1?1:4];q.x+=c*l*0.5;q.z-=s*l*0.5;q.pes.cab=[v,v,v];q.pes.pausa=1.6;}
+      for(const [q,m,l] of [[e,1,-1],[o,2,1]]){Object.assign(q,{hp:v+(q===e?n:0),max:v,r:0.45,blanco:0.5,prov:12,stun:0.5,xpMul:C.xp/2});q.pes.x=[m,(m===1?1:4)|pinta];q.x+=c*l*0.5;q.z-=s*l*0.5;q.pes.cab=[v,v,v];q.pes.pausa=1.6;}
       o.g.rotation.y=e.g.rotation.y;o.obj=e.obj;o.lastX=e.lastX;o.lastZ=e.lastZ;pesPoner(e,"recupera");pesPoner(o,"recupera");
-    }else if(!a.x[1])return e.hp+1;
+    }else if(!(a.x[1]&7))return e.hp+1;
     return n;
   },zona:true
 };

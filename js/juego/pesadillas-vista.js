@@ -6,28 +6,28 @@
 const PESV={L:{},caidos:[],max:72,dir:new THREE.Vector3()};
 
 /* ---- modelo de cada tipo: se pide la primera vez que aparece uno ---- */
-const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono;uniform highp sampler2D pesTex;
+const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono;varying vec4 pesTinte;uniform highp sampler2D pesTex;
 mat4 pesHueso(float i){int x=int(i+.5)*4,y=int(pesFila);return mat4(texelFetch(pesTex,ivec2(x,y),0),texelFetch(pesTex,ivec2(x+1,y),0),texelFetch(pesTex,ivec2(x+2,y),0),texelFetch(pesTex,ivec2(x+3,y),0));}
 `;
 function pesPiel(sh,tex){
   sh.uniforms.pesTex={value:tex};
   sh.vertexShader=PESV_GLSL+sh.vertexShader
-    .replace("#include <skinbase_vertex>","pesTono=fract(pesFila);mat4 pesM=skinWeight.x*pesHueso(skinIndex.x)+skinWeight.y*pesHueso(skinIndex.y)+skinWeight.z*pesHueso(skinIndex.z)+skinWeight.w*pesHueso(skinIndex.w);")
+    .replace("#include <skinbase_vertex>","pesTono=fract(pesFila);mat4 pesM=skinWeight.x*pesHueso(skinIndex.x)+skinWeight.y*pesHueso(skinIndex.y)+skinWeight.z*pesHueso(skinIndex.z)+skinWeight.w*pesHueso(skinIndex.w);pesTinte=vec4(pesM[0].w,pesM[1].w,pesM[2].w,pesM[3].w);")
     .replace("#include <skinnormal_vertex>","objectNormal=mat3(pesM)*objectNormal;")
     .replace("#include <skinning_vertex>","transformed=(pesM*vec4(transformed,1.)).xyz;");
 }
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
-    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=PESV.max;
+    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=PESV.max;
     return Promise.resolve(u.lista).then(()=>{
       const tex=new THREE.DataTexture(new Float32Array(MAX*n*16),n*4,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.skinning=false;mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
-        sh.fragmentShader="varying float pesTono;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1));");};mt.customProgramCacheKey=()=>"pes";
+        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*.74;\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");};mt.customProgramCacheKey=()=>"pes";
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
-      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
+      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
       V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
@@ -46,19 +46,21 @@ function pesMonta(zm){
 
 /* ---- dibujo: antes de cada cuadro, la fila de huesos de cada una que se ve ---- */
 const pesTonoDe=id=>0.05+(id*0.618034%1)*0.9;
+// el color propio de cada hueso (pesadillas-pinta.js) va en la cuarta fila de su matriz, que no se usa
+function pesTinte(D,o,n,T){for(let i=0;i<n;i++)for(let j=0;j<4;j++)D[o+i*16+j*4+3]=T?T[i*4+j]:1;}
 function pesFila(V,d,tono,escribe){
   if(V.usa>=PESV.max)return;const L=CONFIG.mundo.lodPantalla,t=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<V.mallas.length-1&&t<L[k])k++;
   const D=V.tex.image.data,o=V.usa*V.n*16;escribe(D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
 }
 // matriz del hueso en el mundo, quitándole su lugar de reposo
-function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];D[o+15]=1;}
+function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)if((c&3)<3)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];}
 const pesSeVe=(x,z,r,L=PES.lejos)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);return d<L&&(d<r||dx*PESV.dir.x+dz*PESV.dir.z>d*0.3)?d:-1;};
 function pesDibuja(){
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
     const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
-    e.g.updateMatrixWorld(true);pesFila(K.V,d,pesTonoDe(e.id||0),(D,o)=>{for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
+    e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o));}
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
@@ -119,16 +121,16 @@ function pesEstalla(o){
 
 /* ---- sin fuerzas: al morir, cada hueso es un punto que cae, unido a sus vecinos por distancias fijas ---- */
 function pesUniones(HU,PU,ori,nom){
-  const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[];
-  nom.forEach((n,i)=>{const p=HU[n][0];if(p){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push([ix[a],i,0.35]);}});
+  const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[],x=nom.map(n=>n[0]==="x"); // x...: detalle que sigue a su padre
+  nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push([ix[a],i,0.35]);}});
   for(const n in PU)if(n in ix){tip[ix[n]]=pts.length;L.push([ix[n],pts.length,1]);const p=HU[n][0];if(p)L.push([ix[p],pts.length,0.3]);pts.push(PU[n]);}
   const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1],pts[a][2]-pts[b][2]);
   for(const H of hijos)for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)L.push([H[i],H[j],1]);
   // hacia dónde apunta cada hueso (su hijo más lejano o su punta) y, si tiene varios hijos, un segundo punto para saber cómo gira
   const eje=nom.map((n,i)=>{const H=hijos[i].slice().sort((a,b)=>d(i,b)-d(i,a)),a=H.length?H[0]:tip[i];let b=-1,m=0.02;if(a>=0)for(const q of H)if(q!==a){const v=[0,1,2].map(k=>pts[q][k]-pts[a][k]),l=Math.hypot(...v);if(l>m){m=l;b=q;}}return[a,b];});
-  return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),eje};
+  return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),eje,x};
 }
-const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4();
+const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4(),_pcN=new THREE.Matrix4();
 function pesBase(q,P,i,a,b){ // giro del hueso i según hacia dónde quedaron sus puntos
   _pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize();
   _pvB.set(P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]);_pvB.addScaledVector(_pvA,-_pvB.dot(_pvA)).normalize();
@@ -138,10 +140,12 @@ function pesCae(e,fuerza=1){
   if(e.pes.k==="polillas")return polCae(e);
   const K=e.zm.K;if(!K||e.g.visible===false)return;const V=K.V,C=V.cae,n=V.n,N=C.pts.length;
   e.g.updateMatrixWorld(true);
-  const c={V,tono:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
+  const c={V,sig:[],tono:K.tinte?0.1648:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
   let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
   const l=Math.hypot(hx,hz),f=Math.min(l,7)/l*fuerza;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0;
   for(let i=0;i<n;i++){const M=K.B[i].matrixWorld,q=new THREE.Quaternion(),s=new THREE.Vector3();M.decompose(_pvA,q,s);c.P.set([_pvA.x,_pvA.y,_pvA.z],i*3);c.q0.push(q);c.s0.push(s);}
+  pesTinte(c.D,0,n,K.tinte);
+  for(let i=0;i<n;i++)if(C.x[i]){let p=K.B[i].parent;while(K.B.indexOf(p)<0||C.x[K.B.indexOf(p)])p=p.parent;c.sig.push([i,K.B.indexOf(p),new THREE.Matrix4().copy(p.matrixWorld).invert().multiply(K.B[i].matrixWorld)]);} // cabeza, dedos y telas: van pegados a su hueso
   for(const h in V.PU){const i=V.idx[h];if(i===undefined)continue;const t=C.eje[i][0]>=n?C.eje[i][0]:C.L.find(L=>L[0]===i&&L[1]>=n)?.[1];if(t===undefined)continue;
     const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
   for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),r=()=>(Math.random()-0.5)*1.4;
@@ -154,14 +158,14 @@ function pesCae(e,fuerza=1){
 function pesPasoCaido(c){
   const {P,Q}=c,C=c.V.cae,N=P.length/3,dt=1/60;let mov=0;
   for(let i=0;i<N;i++){
-    const o=i*3,x=P[o],y=P[o+1],z=P[o+2],vx=(x-Q[o])*0.985,vy=(y-Q[o+1])*0.985-9.8*dt*dt,vz=(z-Q[o+2])*0.985;
+    if(C.x[i])continue;const o=i*3,x=P[o],y=P[o+1],z=P[o+2],vx=(x-Q[o])*0.985,vy=(y-Q[o+1])*0.985-9.8*dt*dt,vz=(z-Q[o+2])*0.985;
     Q[o]=x;Q[o+1]=y;Q[o+2]=z;P[o]=x+vx;P[o+1]=y+vy;P[o+2]=z+vz;
     if(!pointInBox(x,y+0.08,z,0)&&pointInBox(P[o],y+0.08,P[o+2],0.03)){P[o]=Q[o]=x;P[o+2]=Q[o+2]=z;}
   }
   if(c.V.k==="camilla"&&c.t<2.4&&Math.random()<0.5)for(let i=0;i<c.V.n;i++)if(/^[tm]\d/.test(c.V.nom[i])&&Math.random()<0.3){const f=(1-c.t/2.4)*0.05;P[i*3]+=(Math.random()-0.5)*f;P[i*3+1]+=Math.random()*f;P[i*3+2]+=(Math.random()-0.5)*f;} // las patas siguen pataleando un momento
   for(let k=0;k<5;k++){
     for(let i=0;i<C.L.length;i++){const [a,b,w]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*0.75&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
-    for(let i=0;i<N;i++){const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
+    for(let i=0;i<N;i++){if(C.x[i])continue;const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
   }
   for(let i=0;i<N*3;i++)mov=Math.max(mov,Math.abs(P[i]-Q[i]));
   return mov;
@@ -170,11 +174,13 @@ const pesSueloDe=(x,y,z)=>{let m=groundYAt(x,z,y);for(const b of qBoxes(x-0.02,x
 function pesHuesosCaidos(c){
   const {V,P}=c;
   for(let i=0;i<V.n;i++){
+    if(V.cae.x[i])continue;
     const [a,b]=V.cae.eje[i];
     if(c.b0[i])pesBase(_pcQ,P,i,a,b).multiply(c.b0[i]).multiply(c.q0[i]);
     else if(c.d0[i])_pcQ.setFromUnitVectors(c.d0[i],_pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize()).multiply(c.q0[i]);
     else _pcQ.copy(c.q0[i]);
-    pesHuesoEn(c.D,i*16,_pcM.compose(_pvA.set(P[i*3],P[i*3+1]-c.hunde,P[i*3+2]),_pcQ,c.s0[i]).elements,V.ori[V.nom[i]]);
+    _pcM.compose(_pvA.set(P[i*3],P[i*3+1]-c.hunde,P[i*3+2]),_pcQ,c.s0[i]);pesHuesoEn(c.D,i*16,_pcM.elements,V.ori[V.nom[i]]);
+    for(const s of c.sig)if(s[1]===i)pesHuesoEn(c.D,s[0]*16,_pcN.multiplyMatrices(_pcM,s[2]).elements,V.ori[V.nom[s[0]]]);
   }
   c.x=P[0];c.z=P[2];
 }
