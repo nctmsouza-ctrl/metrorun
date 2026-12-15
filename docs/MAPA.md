@@ -921,9 +921,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:75` `polCae:84` `polFocos:89`
 
-## js/juego/pesadillas-vista.js — 18 KB, 204 líneas
+## js/juego/pesadillas-vista.js — 18 KB, 205 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:74` `pesApunta:86` `pesOye:97` `PES_SON:98` `pesSuena:108` `pesImpacto:111` `pesEstalla:117` `pesUniones:124` `pesBase:135` `pesCae:140` `pesPasoCaido:159` `pesHuesosCaidos:175` `pesCaidos:188` `pesProbar:199`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:74` `pesApunta:86` `pesOye:97` `PES_SON:98` `pesSuena:108` `pesImpacto:111` `pesEstalla:117` `pesUniones:124` `pesBase:136` `pesCae:141` `pesPasoCaido:160` `pesHuesosCaidos:176` `pesCaidos:189` `pesProbar:200`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 55 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_

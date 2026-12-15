@@ -27,7 +27,7 @@ function pesTrae(k){
         sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*.74;\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");};mt.customProgramCacheKey=()=>"pes";
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
-      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
+      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos,(PESP[k]||{}).firmes),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
       V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
@@ -121,14 +121,15 @@ function pesEstalla(o){
 }
 
 /* ---- sin fuerzas: al morir, cada hueso es un punto que cae, unido a sus vecinos por distancias fijas ---- */
-function pesUniones(HU,PU,ori,nom){
+function pesUniones(HU,PU,ori,nom,firmes){
   const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[],x=nom.map(n=>n[0]==="x"); // x...: detalle que sigue a su padre
   nom.forEach((n,i)=>{const p=HU[n][0];if(p&&!x[i]){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push([ix[a],i,0.35]);}});
   for(const n in PU)if(n in ix){tip[ix[n]]=pts.length;L.push([ix[n],pts.length,1]);const p=HU[n][0];if(p)L.push([ix[p],pts.length,0.3]);pts.push(PU[n]);}
   const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1],pts[a][2]-pts[b][2]);
   for(const H of hijos)for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)L.push([H[i],H[j],1]);
+  for(const [a,b] of firmes||[])L.push([ix[a],ix[b],1]); // huesos que no pueden torcerse entre sí
   // hacia dónde apunta cada hueso (su hijo más lejano o su punta) y, si tiene varios hijos, un segundo punto para saber cómo gira
-  const eje=nom.map((n,i)=>{const H=hijos[i].slice().sort((a,b)=>d(i,b)-d(i,a)),a=H.length?H[0]:tip[i];let b=-1,m=0.02;if(a>=0)for(const q of H)if(q!==a){const v=[0,1,2].map(k=>pts[q][k]-pts[a][k]),l=Math.hypot(...v);if(l>m){m=l;b=q;}}return[a,b];});
+  const eje=nom.map((n,i)=>{const H=hijos[i].slice().sort((a,b)=>d(i,b)-d(i,a)),a=H.length?H[0]:tip[i];let b=-1,m=0.02;if(a>=0)for(const q of H)if(q!==a){const e=[0,1,2].map(k=>pts[a][k]-pts[i][k]),le=Math.hypot(...e)||1,v=[0,1,2].map(k=>pts[q][k]-pts[a][k]),p=(v[0]*e[0]+v[1]*e[1]+v[2]*e[2])/le,l=Math.sqrt(Math.max(0,v[0]**2+v[1]**2+v[2]**2-p*p)); /* lo que se aparta del eje */ if(l>m){m=l;b=q;}}return[a,b];});
   return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),eje,x};
 }
 const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4(),_pcN=new THREE.Matrix4();

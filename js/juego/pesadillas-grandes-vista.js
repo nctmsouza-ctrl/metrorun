@@ -4,7 +4,7 @@
 "use strict";
 const _pgL=n=>[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[i<3?n:-n,1,0]]);
 Object.assign(PESP,{
-  recorrido:{mancha:2.6,largoM:1.9,raiz:"cuerpo",pecho:"del",zanc:3.3,apoya:0.6,sube:0.5,peso:2.4,L:_pgL(0.5),debil:[[1,"mot",[0,0.1,0.05],0.62]],
+  recorrido:{firmes:[["f0","f1"],["f1","f2"],["f3","f4"],["f4","f5"],["f0","f4"],["f1","f3"],["f1","f5"],["f2","f4"],["f0","f5"],["f2","f3"],["cu","f1"],["cu","f4"],["co1","f1"],["co1","f4"]],mancha:2.6,largoM:1.9,raiz:"cuerpo",pecho:"del",zanc:3.3,apoya:0.6,sube:0.5,peso:2.4,L:_pgL(0.5),debil:[[1,"mot",[0,0.1,0.05],0.62]],
     grosor:{cuerpo:1.05,del:1,tra:1,cu:0.7,ca:0.65,man:0.3,mot:0.4,co1:0.45,co2:0.32,co3:0.2,f:0.3,t:0.2,m:0.12}},
   camilla:{mancha:1.5,largoM:1.8,raiz:"cuerpo",pecho:"pcF",zanc:1.7,apoya:0.55,sube:0.28,peso:0.5,L:[..._pgL(0.6),["shR","elR","wrR",null,[0.6,-0.6,0.4]],["shL","elL","wrL",null,[-0.6,-0.6,0.4]]],
     debil:[[1,"caF",[0,0.16,-0.06],0.27],[2,"caV",[0,0.18,0.26],0.27],[3,"caM",[0,0.16,-0.26],0.27],[4,"bo0",[0,-0.3,0],0.2],[5,"bo1",[0,-0.3,0],0.2]],
