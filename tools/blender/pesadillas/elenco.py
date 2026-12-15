@@ -116,5 +116,25 @@ def feriante(i, o):
 
 
 CARAS = [viejo, oficinista, senora, joven, ahogada, maestro]
+# ---- El de Arriba: los que se quedaron en el entretecho. Boca desencajada hacia abajo, ojos de no haber visto luz
+def maestro(i, o):
+    """barba de semanas con yeso, frente partida"""
+    K = cabeza_real(i, dict(sem=61.7, edad=0.6, flaco=1.4, gordo=-0.4, nariz_larga=0.6, menton=0.6, boca=1.15, abre_ojo=1.9, ojera=1.7, cejas=1.0, pelo_c="#4a4038", barba=1.3, ojo="#d9cfae", iris="#c9c2a0", mira=(0.0, 0.9), sangre=1.2, falta=0.35, piel=dict(a="#b3a596", b="#7d6b62", frio="#66646e", rojo="#7d3a34")), o)
+    pelo(K, "#4d443a", largo=0.09, n=52, ancho=0.016, peina=(0, -1, -0.5), cae=1.4, casco=260, sem=5); return K
+
+
+def vecina(i, o):
+    """anciana de moño deshecho, sin dientes, mejillas hundidas"""
+    K = cabeza_real(i, dict(sem=66.1, mujer=0.9, edad=1.2, flaco=1.8, gordo=-0.6, boca=1.3, labios=0.5, abre_ojo=1.6, ojera=1.9, cejas=0.2, pelo_c="#8f8a80", labio="#59353a", ojo="#c8bfa6", iris="#8d9296", mira=(0.1, 0.6), sangre=0.6, falta=0.8, piel=dict(a="#bcaea4", b="#8c7a76", frio="#6f6b7c", rojo="#85444a")), o)
+    pelo(K, "#8d877c", largo=0.2, n=46, ancho=0.013, peina=lambda p, n: (n.x, -0.6, -0.8), cae=2.2, casco=240, desorden=0.5, sem=7, tramos=6, vuela=0.012); return K
+
+
+def escolar(i, o):
+    """joven rapado: la piel de media cabeza quedó pegada al yeso"""
+    K = cabeza_real(i, dict(sem=69.9, edad=0.1, flaco=1.0, boca=1.05, corre=0.012, abre_ojo=2.0, ojera=1.5, cejas=0.8, pelo_c="#15110f", ojo="#b8483c", iris="#e0d9c0", mira=(-0.1, 0.8), sangre=1.5, herida=((0.05, 0.12, 0.765), (0.024, 0.035, 0.018)), piel=dict(a="#a8927f", b="#70584c", frio="#5e5a66", rojo="#84302c")), o)
+    pelo(K, "#14100e", largo=0.012, n=1, casco=260, sem=6, mascara=lambda T: rampa(-0.005, 0.01, T[:, 0] + 0.012 * ruido(T, 40))); return K
+
+
+TECHO = [maestro, vecina, escolar]
 BALONES = [gasfiter, repartidor, feriante]
 OFICINA = [gerente, secretaria, practicante, contador]

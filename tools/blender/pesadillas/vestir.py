@@ -28,6 +28,18 @@ def r_zonas(P, Z, mapa, sig=0.045, funde=10):
     return f
 
 
+def solo(peso, pre):
+    """los mismos pesos, pero solo de los huesos que empiezan por pre: para piezas que en reposo se tocan (mano y muslo)"""
+    def f(p):
+        o = {h: w for h, w in peso(p).items() if h.startswith(pre)}; s_ = sum(o.values())
+        return {h: w / s_ for h, w in o.items()} if s_ > 1e-3 else None
+    def g(p):
+        o = f(p)
+        if o: return o
+        b = min((h for h in H if h.startswith(pre) and not h.startswith("x")), key=lambda h: (V(H[h][1]) - V(p)).length); return {b: 1.0}
+    return g
+
+
 def mano_piel(nom, l, P, J, Z, HU, wr, dedos, peso, tris=1150, sem=1, desde=0.085, prio=1.35, zona=None, **col):
     """mano (y el antebrazo que se vea) con huesos en los dedos: dedos = (falanges, puntas, pulgar) o None si va empuñada y quieta"""
     zm = (np.linalg.norm(P - J[l + "-hand"], axis=1) < desde) | np.isin(Z, [l + "m"] + [l + "d%d" % k for k in range(1, 6)]); zm = zm if zona is None else zm | zona
