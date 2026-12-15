@@ -6,25 +6,53 @@ const POL={n:230,nubes:6,m:null,caen:[],apaga:new Map(),t:0,u:{value:0}};
 // silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos
 POL.gente=(()=>{const r=aRand(4177),L=[],C=[[0,1.72,0,0.14,0.17,0.14,12],[0,1.25,0,0.24,0.32,0.15,34],[0,0.88,0,0.2,0.14,0.14,12],[-0.14,0.42,0,0.1,0.44,0.1,16],[0.14,0.42,0,0.1,0.44,0.1,16],[-0.48,1.36,-0.12,0.3,0.1,0.09,15],[0.48,1.36,-0.12,0.3,0.1,0.09,15]];
   for(const [x,y,z,a,b,c,n] of C)for(let i=0;i<n;i++){const g=r()*6.283,q=Math.acos(2*r()-1),k=Math.cbrt(r());L.push([x+a*k*Math.sin(q)*Math.cos(g),y+b*k*Math.cos(q),z+c*k*Math.sin(q)*Math.sin(g)]);}return L;})();
+// el dibujo: tres pares de alas distintos (moteada, la que tiene un ojo humano y la de la calavera) y, en el último cuadro, el pelo del cuerpo
+function polDibujo(){
+  const c=mkCanvas(1024,1024),x=c.getContext("2d"),r=aRand(991),T=512;x.clearRect(0,0,1024,1024);
+  const ala=(q,del)=>{x.beginPath();if(del){x.moveTo(4,150);x.bezierCurveTo(90,40,330,-6,500,26);x.bezierCurveTo(516,60,492,110,470,128);x.bezierCurveTo(452,176,420,190,398,208);x.bezierCurveTo(300,262,120,262,4,236);}else{x.moveTo(4,292);x.bezierCurveTo(120,262,300,276,372,318);x.bezierCurveTo(398,352,366,392,350,404);x.bezierCurveTo(330,452,262,470,214,494);x.bezierCurveTo(120,500,36,452,4,392);}x.closePath();};
+  const B=[["#6f675b","#3a342d","#b3a78f"],["#5b4a3d","#2a211c","#a98a63"],["#4d4c4c","#222122","#97938a"]];
+  for(let q=0;q<3;q++){
+    const [m,o,l]=B[q];x.save();x.translate((q%2)*T,(q>>1)*T);
+    for(const del of [false,true]){
+      const y0=del?0:262,yc=del?190:340,xr=4;x.save();ala(q,del);x.clip();x.fillStyle=m;x.fillRect(0,y0,T,T);
+      for(let i=0;i<9;i++){const R=90+i*52;x.strokeStyle=i%2?o:l;x.globalAlpha=0.16+0.12*r();x.lineWidth=10+r()*22;x.beginPath();for(let k=0;k<=24;k++){const g=-1.2+k*0.11,w=R+14*Math.sin(k*1.7+i)+r()*8;x[k?"lineTo":"moveTo"](xr+Math.cos(g)*w,yc+Math.sin(g)*w*0.8);}x.stroke();}
+      x.globalAlpha=1;for(let i=0;i<5200;i++){const g=-1.5+r()*3,w=r()*520,px=xr+Math.cos(g)*w,py=yc+Math.sin(g)*w*0.8,k=r();x.strokeStyle=k<0.45?o:k<0.8?m:l;x.globalAlpha=0.25+r()*0.4;x.lineWidth=1+r()*1.4;x.beginPath();x.moveTo(px,py);x.lineTo(px+Math.cos(g)*(6+r()*9),py+Math.sin(g)*(6+r()*9));x.stroke();} // escamas
+      x.globalAlpha=0.75;x.strokeStyle="#191512";for(let i=0;i<9;i++){const g=-0.95+i*0.23+(del?-0.12:0.3);x.lineWidth=3.2-i*0.1;x.beginPath();x.moveTo(xr,yc);x.quadraticCurveTo(xr+Math.cos(g*0.6)*200,yc+Math.sin(g*0.6)*170,xr+Math.cos(g)*520,yc+Math.sin(g)*420);x.stroke();}
+      x.globalAlpha=1;
+      if(q===1){ // un ojo de persona que mira
+        const ex=del?318:214,ey=del?116:382,e=del?1:0.8;x.save();x.translate(ex,ey);x.scale(e,e);x.rotate(-0.1);x.fillStyle="rgba(20,10,8,.75)";x.beginPath();x.ellipse(0,0,86,52,0,0,7);x.fill();x.beginPath();x.moveTo(-66,4);x.quadraticCurveTo(0,-50,66,0);x.quadraticCurveTo(0,42,-66,4);x.clip();x.fillStyle="#c9bda4";x.fillRect(-80,-60,160,120);x.strokeStyle="rgba(140,30,24,.75)";x.lineWidth=1.6;for(let i=0;i<16;i++){const g=r()*6.28;x.beginPath();x.moveTo(Math.cos(g)*66,Math.sin(g)*36);x.lineTo(Math.cos(g+0.2)*34,Math.sin(g+0.2)*20);x.stroke();}
+        const ir=x.createRadialGradient(2,-2,5,2,-2,27);ir.addColorStop(0,"#0a0706");ir.addColorStop(0.42,"#0a0706");ir.addColorStop(0.5,"#8a6a34");ir.addColorStop(1,"#2c1c0e");x.fillStyle=ir;x.beginPath();x.arc(2,-2,27,0,7);x.fill();x.fillStyle="#f2ead8";x.beginPath();x.arc(-7,-11,5,0,7);x.fill();x.restore();
+      }else if(q===2&&del){ // media calavera por ala: cuenca, nariz y dientes contra el cuerpo
+        x.fillStyle="#b9ad92";x.beginPath();x.ellipse(60,172,104,78,0,0,7);x.fill();x.fillStyle="#0e0b0a";x.beginPath();x.ellipse(86,156,33,27,0.3,0,7);x.fill();x.beginPath();x.moveTo(0,186);x.lineTo(24,206);x.lineTo(0,214);x.fill();for(let i=0;i<5;i++)x.fillRect(8+i*17,224,4,22);
+      }else{x.fillStyle=o;x.beginPath();x.ellipse(del?300:210,del?112:380,34,26,0,0,7);x.fill();x.fillStyle=l;x.beginPath();x.ellipse(del?304:212,del?110:378,13,10,0,0,7);x.fill();}
+      x.restore();x.save();x.globalCompositeOperation="destination-out"; // cantos comidos y agujeros de ceniza
+      for(let i=0;i<(del?13:10);i++){const g=-0.9+r()*1.7,w=del?430+r()*90:330+r()*80;x.beginPath();x.ellipse(xr+Math.cos(g)*w,yc+Math.sin(g)*w*0.6,6+r()*20,4+r()*10,r()*3,0,7);x.fill();}for(let i=0;i<3;i++){x.beginPath();x.ellipse(120+r()*240,(del?90:330)+r()*90,4+r()*9,3+r()*6,r()*3,0,7);x.fill();}x.restore();
+    }x.restore();
+  }
+  x.fillStyle="#4a4239";x.fillRect(T,T,T,T);for(let i=0;i<5200;i++){const k=r();x.strokeStyle=k<0.4?"#25201b":k<0.75?"#6f6455":"#a3957d";x.globalAlpha=0.5;x.lineWidth=1.5+r()*2;const px=T+r()*T,py=T+r()*T;x.beginPath();x.moveTo(px,py);x.lineTo(px+(r()-0.5)*10,py+14+r()*18);x.stroke();}
+  x.globalAlpha=0.5;x.fillStyle="#1c1714";for(let i=0;i<7;i++)x.fillRect(T,T+190+i*44,T,13);x.globalAlpha=1;const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
+}
 function polMalla(){
-  // cuerpo (dos triángulos cruzados) y dos alas con su dibujo; "ala": -1 izquierda, 1 derecha, 0 cuerpo
-  const P=[],U=[],A=[],I=[];const q=(v,uv,al)=>{const b=P.length/3;for(let i=0;i<4;i++){P.push(...v[i]);U.push(...uv[i]);A.push(al);}I.push(b,b+1,b+2,b,b+2,b+3);};
-  for(const s of [-1,1])q([[0,0,-0.5],[s*0.95,0,-0.62],[s*0.8,0,0.45],[0,0,0.35]],[[0.02,0.98],[0.98,0.98],[0.98,0.3],[0.02,0.3]],s);
-  q([[-0.09,0.04,-0.55],[0.09,0.04,-0.55],[0.06,0.04,0.5],[-0.06,0.04,0.5]],[[0.05,0.22],[0.2,0.22],[0.2,0.02],[0.05,0.02]],0);
+  // cuerpo redondo y peludo, antenas, patas y cuatro alas con curva. "ala": -1 izquierda, 1 derecha, 0 cuerpo
+  const P=[],U=[],A=[],I=[],v=(p,uv,al)=>{P.push(...p);U.push(uv[0]*0.5,0.5+uv[1]*0.5);A.push(al);return P.length/3-1;};
+  for(const s of [-1,1])for(const [z0,z1,x1,v0,v1] of [[-0.72,0.06,1.02,1,0.49],[0.0,0.72,1.02,0.49,0]]){ // delantera y trasera: rejilla de 4 x 2, abombada
+    const del=z0<-0.5,f=[];for(let i=0;i<=4;i++)for(let j=0;j<=2;j++){const a=i/4,b=j/2;f.push(v([s*(0.03+a*x1),(del?0.035:0.0)+0.1*Math.sin(a*2.6)-0.05*b*a,z0+(z1-z0)*b],[0.005+a*0.99,v0+(v1-v0)*b],s));}
+    for(let i=0;i<4;i++)for(let j=0;j<2;j++){const a=f[i*3+j],b=f[(i+1)*3+j],c=f[(i+1)*3+j+1],d=f[i*3+j+1];if(s>0)I.push(a,d,c,a,c,b);else I.push(a,c,d,a,b,c);}
+  }
+  const cu=(q,w)=>[1.02+q*0.96,-0.02-w*0.96],AN=[[-0.62,0.02],[-0.56,0.075],[-0.45,0.085],[-0.36,0.125],[-0.18,0.14],[-0.04,0.1],[0.14,0.105],[0.36,0.075],[0.56,0.012]],an=[]; // cabeza, tórax y abdomen
+  AN.forEach(([z,R],k)=>{for(let i=0;i<=7;i++){const g=i/7*6.283;an.push(v([Math.sin(g)*R,Math.cos(g)*R*0.85-0.01,z],cu(i/7,k/8),0));}});
+  for(let k=0;k<AN.length-1;k++)for(let i=0;i<7;i++){const a=an[k*8+i],b=an[k*8+i+1],c=an[(k+1)*8+i+1],d=an[(k+1)*8+i];I.push(a,c,b,a,d,c);}
+  const tri=(a,b,c)=>{const q=[a,b,c].map(p=>v(p,cu(0.5,0.6),0));I.push(q[0],q[1],q[2]);};
+  for(const s of [-1,1]){tri([s*0.03,0.03,-0.58],[s*0.16,0.1,-0.82],[s*0.07,0.05,-0.62]);tri([s*0.16,0.1,-0.82],[s*0.34,0.07,-1.0],[s*0.11,0.075,-0.72]);for(let k=0;k<3;k++){const z=-0.36+k*0.13;tri([s*0.08,-0.06,z-0.012],[s*0.26,-0.11,z-0.06+k*0.07],[s*0.08,-0.06,z+0.012]);tri([s*0.26,-0.11,z-0.06+k*0.07],[s*0.31,-0.26,z-0.04+k*0.1],[s*0.23,-0.1,z-0.04+k*0.07]);}}
   const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(U),2));g.setAttribute("ala",new THREE.BufferAttribute(new Float32Array(A),1));g.setIndex(I);g.computeVertexNormals();
-  const c=mkCanvas(128,128),x=c.getContext("2d"),r=aRand(991);x.clearRect(0,0,128,128);
-  x.fillStyle="#6b655b";x.beginPath();x.moveTo(2,6);x.quadraticCurveTo(70,-8,124,10);x.quadraticCurveTo(118,52,92,62);x.quadraticCurveTo(70,84,40,86);x.quadraticCurveTo(10,80,2,60);x.fill();
-  x.globalCompositeOperation="source-atop";for(let i=0;i<240;i++){x.fillStyle=`rgba(${r()<0.5?"30,27,24":"168,160,146"},${0.1+r()*0.25})`;x.fillRect(r()*128,r()*92,1+r()*5,1+r()*2);}
-  x.strokeStyle="rgba(28,24,20,.7)";x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(2,12+i*8);x.quadraticCurveTo(60,8+i*12,122-i*10,12+i*12);x.stroke();}
-  x.fillStyle="rgba(20,16,14,.9)";x.beginPath();x.ellipse(74,34,9,8,0,0,7);x.fill();x.fillStyle="rgba(196,186,166,.9)";x.beginPath();x.arc(75,33,3.4,0,7);x.fill();
-  x.globalCompositeOperation="source-over";x.fillStyle="#3a352f";x.fillRect(4,96,26,32);
-  const mt=new THREE.MeshStandardMaterial({color:0x6a645a,map:new THREE.CanvasTexture(c),side:THREE.DoubleSide,alphaTest:0.4,roughness:0.95,metalness:0,emissive:0x2a2620,emissiveIntensity:0.5});
-  mt.onBeforeCompile=sh=>{sh.uniforms.polT=POL.u;sh.vertexShader="attribute float ala;uniform float polT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`vec3 transformed=position;
-float pf=dot(vec3(instanceMatrix[3]),vec3(3.1,0.,2.3))*0.+float(gl_InstanceID);float pa=ala*(.35+.95*sin(polT*(34.+mod(pf,7.)*3.)+pf*1.7));transformed=vec3(position.x*cos(pa),position.y+abs(position.x)*sin(pa*ala),position.z);`);};
-  mt.customProgramCacheKey=()=>"polilla";
+  POL.pin=new THREE.InstancedBufferAttribute(new Float32Array(POL.n*POL.nubes),1);POL.pin.setUsage(THREE.DynamicDrawUsage);g.setAttribute("pin",POL.pin);
+  const tx=polDibujo(),mt=new THREE.MeshStandardMaterial({color:0x9a9286,map:tx,side:THREE.DoubleSide,alphaTest:0.4,roughness:0.95,metalness:0,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:0.07});
+  mt.onBeforeCompile=sh=>{sh.uniforms.polT=POL.u;sh.vertexShader="attribute float ala,pin;uniform float polT;\n"+sh.vertexShader.replace("#include <uv_vertex>","#include <uv_vertex>\n{float q=mod(floor(pin*7.),5.);q=q<2.?0.:q<4.?1.:2.;if(ala!=0.)vUv+=vec2(mod(q,2.)*.5,-floor(q*.5)*.5);}").replace("#include <begin_vertex>",`vec3 transformed=position;
+float lx=abs(position.x),w=polT*(30.+mod(pin,7.)*3.)+pin*1.7,pa=ala*(.3+.95*sin(w-lx*.55)+(position.z>.0?.12:0.));if(ala!=0.){transformed=vec3(position.x*cos(pa)-position.y*sin(pa),position.y*cos(pa)+position.x*sin(pa),position.z);}else transformed.y-=.05*sin(w);`);};
+  mt.customProgramCacheKey=()=>"polilla2";
   const m=POL.m=new THREE.InstancedMesh(g,mt,POL.n*POL.nubes);m.frustumCulled=false;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.count=0;m.castShadow=false;scene.add(m);
 }
-function polNube(e){const p=[];for(let i=0;i<POL.n;i++)p.push({x:e.x,y:e.y+1.6,z:e.z,g:Math.random()*6.283,f:0.6+Math.random()*1.6,r:0.35+Math.random()*1.25,h:Math.random(),o:Math.random()*99,s:0.06+Math.random()*0.055,ry:0,vy:0});return p;}
+function polNube(e){const p=[];for(let i=0;i<POL.n;i++)p.push({x:e.x,y:e.y+1.6,z:e.z,g:Math.random()*6.283,f:0.6+Math.random()*1.6,r:0.35+Math.random()*1.25,h:Math.random(),o:Math.random()*99,s:Math.random()<0.07?0.15+Math.random()*0.06:0.05+Math.random()*0.05,ry:0,vy:0});return p;}
 const _poM=new THREE.Matrix4(),_poQ=new THREE.Quaternion(),_poE=new THREE.Euler(),_poP=new THREE.Vector3(),_poS=new THREE.Vector3();
 // a dónde quiere ir cada una según lo que hace la nube
 function polAnima(e,dt){
@@ -43,7 +71,7 @@ function polAnima(e,dt){
   }
   if(acc==="envuelve"&&J===st&&Math.random()<dt*3)sfx("aleteo",{v:0.6});
 }
-const _polPone=(p,i,inc)=>{_poE.set(inc+Math.sin(p.o+POL.u.value*3)*0.5,p.ry,Math.sin(p.o*2+POL.u.value*4)*0.5);POL.m.setMatrixAt(i,_poM.compose(_poP.set(p.x,p.y,p.z),_poQ.setFromEuler(_poE),_poS.setScalar(p.s)));};
+const _polPone=(p,i,inc)=>{POL.pin.array[i]=p.o;_poE.set(inc+Math.sin(p.o+POL.u.value*3)*0.5,p.ry,Math.sin(p.o*2+POL.u.value*4)*0.5);POL.m.setMatrixAt(i,_poM.compose(_poP.set(p.x,p.y,p.z),_poQ.setFromEuler(_poE),_poS.setScalar(p.s)));};
 function polDibuja(dt){
   const L=enemies.filter(e=>e.pes&&e.pes.k==="polillas");if(!L.length&&!POL.caen.length){if(POL.m)POL.m.visible=false;polFocos(L,dt);return;}
   if(!POL.m)polMalla();POL.u.value+=dt;let i=0;const max=POL.n*POL.nubes;
@@ -51,7 +79,7 @@ function polDibuja(dt){
   for(let q=POL.caen.length-1;q>=0;q--){const p=POL.caen[q];p.vida-=dt;if(p.vida<=0){POL.caen.splice(q,1);continue;}
     if(p.y>p.piso+0.02){p.vy=Math.max(-1.5,p.vy-3*dt);p.y=Math.max(p.piso+0.02,p.y+p.vy*dt);p.x+=Math.sin(p.o+p.vida*5)*0.5*dt;p.z+=Math.cos(p.o+p.vida*4)*0.5*dt;}else p.vy=0;
     if(i<max){const s=p.s;p.s*=Math.min(1,p.vida);_polPone(p,i++,0);p.s=s;}}
-  POL.m.count=i;POL.m.visible=i>0;POL.m.instanceMatrix.needsUpdate=true;polFocos(L,dt);
+  POL.m.count=i;POL.m.visible=i>0;POL.m.instanceMatrix.needsUpdate=POL.pin.needsUpdate=true;polFocos(L,dt);
 }
 function polCae(e){
   const L=e.zm.pol;if(!L)return;const piso=groundYAt(e.x,e.z,e.y);puff(e.x,e.y+1.4,e.z,30,0x6e675c,3,1.5,-0.2,1.8);pesOye(e,"aleteo",1.2);
