@@ -32,6 +32,9 @@ CONFIG.jefeTendido={ nombre: "EL TENDIDO", noche: 0.5, zona: { x0: -520, x1: -32
     descarga: { radio: 18, aviso: 0.9, dano: 20, vel: 13 },
     calle: [8, 13], // cuánto caza abajo antes de volver a subir
     pruebaEn: { x: -430, y: 0.05, z: -170 }, pruebaSale: null }; // ?jefe=tendido
+// en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Torre Maipú y la plaza
+CONFIG.jefeTendido.zonaReal={ x0: -180, x1: 10, z0: -260, z1: -40 };
+if(typeof MAIPU_REAL_ON!=="undefined"&&MAIPU_REAL_ON)Object.assign(CONFIG.jefeTendido,{zona:CONFIG.jefeTendido.zonaReal,pruebaEn:{x:-40,y:0.05,z:-180}});
 const TEN=CONFIG.jefeTendido;
 const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","acecha","latigo","iza","muerde","salta","cae","golpe","carga","arco","pisa","descarga","chispazo","derriba","derribado","recupera","seva"];
 const TEN_SOLO={}; // lo que en red guarda cada sala (w.ten)

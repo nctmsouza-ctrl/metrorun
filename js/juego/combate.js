@@ -221,7 +221,7 @@ function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo imp
 function eOverlap(e,x,z){
   for(const b of qBoxes(x-e.r-0.12,x+e.r+0.12,z-e.r-0.12,z+e.r+0.12)){
     if(b.tag==="f")continue;
-    if(x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&e.y+e.h>b.y0+0.25&&e.y<b.y1)return b;
+    if(x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&e.y+e.h>b.y0+0.25&&e.y+0.3<b.y1)return b; // sube escalones y losas de hasta 30 cm
   }
   return null;
 }

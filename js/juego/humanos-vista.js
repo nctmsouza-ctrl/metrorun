@@ -69,7 +69,7 @@ const HUV=(function(){
     const ivx=dt>0?(e.x-m.px)/dt:0,ivz=dt>0?(e.z-m.pz)/dt:0;m.px=e.x;m.pz=e.z;
     const k=Math.min(1,10*dt);s.vx+=(clamp(ivx,-9,9)-s.vx)*k;s.vz+=(clamp(ivz,-9,9)-s.vz)*k;
     if(d>95&&(m.n++&1))return; // lejos: se mueve uno de cada dos cuadros
-    s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y+Math.PI;
+    s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y; // misma convención que el jugador: mira hacia (-sen, -cos)
     const hv=Math.hypot(s.vx,s.vz);
     s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
     K.apuntaT=e.apunta&&hv<3.2?1:0;

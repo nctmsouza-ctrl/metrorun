@@ -20,29 +20,37 @@ const humRR=(a,b)=>a+(b-a)*simRnd();
 const humPick=L=>L[(simRnd()*L.length)|0];
 
 /* ================= Navegación: grilla de 2 m alrededor de cada refugio ================= */
-const HN_C=2,HN_R=200,HNAV=[];
+const HN_C=1,HN_R=200,HNAV=[]; // 1 m: con 2 m un muro delgado caía entre dos centros y la ruta lo atravesaba
 function navDe(ci){
   let n=HNAV[ci];
   if(!n){const C=COMUNIDADES[ci].cfg,N=HN_R*2/HN_C|0;n=HNAV[ci]={ox:C.x-HN_R,oz:C.z-HN_R,N,b:new Uint8Array(N*N),fila:0,listo:false,g:null,f:null,s:null,h:null,k:0};}
   return n;
+}
+// margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda
+function navCeldaLibre(x,z,y){
+  for(const b of qBoxes(x-0.6,x+0.6,z-0.6,z+0.6))if(b.tag!=="f"&&b.y1>y+0.3&&b.y0<y+1.8&&x>b.x0-0.55&&x<b.x1+0.55&&z>b.z0-0.55&&z<b.z1+0.55)return false;
+  return true;
 }
 // arma unas filas por vez: en el servidor no se nota
 function navConstruir(n,ms){
   const t0=performance.now();
   while(n.fila<n.N&&performance.now()-t0<ms){
     const j=n.fila++;
-    for(let i=0;i<n.N;i++){const x=n.ox+(i+0.5)*HN_C,z=n.oz+(j+0.5)*HN_C,y=groundYAt(x,z);n.b[j*n.N+i]=comLibre(x,z,y)&&!inSafe(x,z)?0:1;}
+    for(let i=0;i<n.N;i++){const x=n.ox+(i+0.5)*HN_C,z=n.oz+(j+0.5)*HN_C,y=groundYAt(x,z);n.b[j*n.N+i]=navCeldaLibre(x,z,y)&&!inSafe(x,z)?0:1;}
   }
   if(n.fila>=n.N&&!n.listo){n.listo=true;const L=n.N*n.N;n.g=new Float32Array(L);n.f=new Int32Array(L);n.s=new Uint32Array(L);n.h=[];}
 }
 const navI=(n,x,z)=>{const i=Math.floor((x-n.ox)/HN_C),j=Math.floor((z-n.oz)/HN_C);return i<0||j<0||i>=n.N||j>=n.N?-1:j*n.N+i;};
 const navP=(n,c)=>({x:n.ox+((c%n.N)+0.5)*HN_C,z:n.oz+(((c/n.N)|0)+0.5)*HN_C});
 const navLibre=(n,x,z)=>{const c=navI(n,x,z);return c>=0&&!n.b[c];};
-function navCerca(n,x,z,rad=4){
+function navCerca(n,x,z,rad=4,mismoLado){
+  rad=Math.round(rad*2/HN_C);
   const c=navI(n,x,z);if(c>=0&&!n.b[c])return c;
+  const y=mismoLado?groundYAt(x,z)+0.9:0;
+  const vale=k=>{if(!mismoLado)return true;const p=navP(n,k);return !tapado(x,y,z,p.x,y,p.z);}; // no elegir la celda del otro lado del muro
   const i0=Math.floor((x-n.ox)/HN_C),j0=Math.floor((z-n.oz)/HN_C);
   for(let r=1;r<=rad;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
-    if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=i0+di,j=j0+dj;if(i<0||j<0||i>=n.N||j>=n.N)continue;const k=j*n.N+i;if(!n.b[k])return k;}
+    if(Math.max(Math.abs(di),Math.abs(dj))!==r)continue;const i=i0+di,j=j0+dj;if(i<0||j<0||i>=n.N||j>=n.N)continue;const k=j*n.N+i;if(!n.b[k]&&vale(k))return k;}
   return -1;
 }
 // ¿se puede ir en línea recta de (x0,z0) a (x1,z1) sin pisar una celda tapada?
@@ -55,7 +63,7 @@ function navLinea(n,x0,z0,x1,z1){
 const NAV_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function navRuta(n,x0,z0,x1,z1){
   if(!n.listo)return null;
-  const a=navCerca(n,x0,z0),b=navCerca(n,x1,z1,6);if(a<0||b<0)return null;
+  const a=navCerca(n,x0,z0,4,true),b=navCerca(n,x1,z1,6);if(a<0||b<0)return null;
   const pb=navP(n,b);
   if(navLinea(n,x0,z0,pb.x,pb.z))return [pb];
   const N=n.N,G=n.g,F=n.f,S=n.s,H=n.h,st=++n.k*2,bi=b%N,bj=(b/N)|0;
@@ -63,7 +71,7 @@ function navRuta(n,x0,z0,x1,z1){
   H.length=0;const push=(c,f)=>{H.push([f,c]);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}};
   const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,c=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(c<H.length&&H[c][0]<H[m][0])m=c;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m;}}return t[1];};
   G[a]=0;S[a]=st;F[a]=-1;push(a,heur(a));let best=a,bh=heur(a),it=0;
-  while(H.length&&it++<9000){
+  while(H.length&&it++<40000){
     const c=pop();if(S[c]===st+1)continue;S[c]=st+1;
     if(c===b){best=b;break;}
     const h=heur(c);if(h<bh){bh=h;best=c;}
@@ -76,8 +84,10 @@ function navRuta(n,x0,z0,x1,z1){
     }
   }
   const P=[];for(let c=best;c>=0&&c!==a;c=F[c])P.push(navP(n,c));P.reverse();
+  if(!navLibre(n,x0,z0))P.unshift(navP(n,a)); // parte pegado a un muro: primero a su celda libre, sin cruzarlo
   // estira: se salta los puntos que se ven en línea recta
   const R=[];let px=x0,pz=z0,i=0;
+  if(!navLibre(n,x0,z0)&&P.length){R.push(P[0]);px=P[0].x;pz=P[0].z;i=1;}
   while(i<P.length){let k=i;while(k+1<P.length&&navLinea(n,px,pz,P[k+1].x,P[k+1].z))k++;R.push(P[k]);px=P[k].x;pz=P[k].z;i=k+1;}
   return R.length?R:null;
 }
@@ -250,12 +260,18 @@ function humCubre(e,h,st,modo){
 function humIr(e,h,x,z,vel,dt,T){
   const n=navDe(h.ci);
   if(!h.ruta||!h.meta||Math.hypot(h.meta.x-x,h.meta.z-z)>1.5||T>h.rutaT){h.meta={x,z};h.ruta=navRuta(n,e.x,e.z,x,z)||[{x,z}];h.rutaT=T+4;}
-  while(h.ruta.length&&Math.hypot(h.ruta[0].x-e.x,h.ruta[0].z-e.z)<(h.ruta.length>1?1.3:0.6))h.ruta.shift();
+  while(h.ruta.length){ // suelta el punto al llegar; el de una esquina, solo si desde aquí ya se ve el siguiente
+    const d0=Math.hypot(h.ruta[0].x-e.x,h.ruta[0].z-e.z);
+    if(h.ruta.length===1?d0<0.6:d0<0.45||d0<1.3&&navLinea(n,e.x,e.z,h.ruta[1].x,h.ruta[1].z))h.ruta.shift();else break;}
   const p=h.ruta[0];
   if(!p){h.vx=h.vz=0;return true;}
   const dx=p.x-e.x,dz=p.z-e.z,d=Math.hypot(dx,dz)||1;
   const v=h.ruta.length===1?Math.min(vel,d*2.5):vel;
   h.vx=dx/d*v;h.vz=dz/d*v;
+  // roza una esquina o un saco: gira un poco el paso hacia donde sí se puede
+  if(v>0.3){const pa=0.25;if(eOverlap(e,e.x+h.vx/v*pa,e.z+h.vz/v*pa)){
+    for(const a of [0.5,-0.5,1,-1,1.4,-1.4]){const c=Math.cos(a),s=Math.sin(a),ux=(dx*c-dz*s)/d,uz=(dx*s+dz*c)/d;
+      if(!eOverlap(e,e.x+ux*pa,e.z+uz*pa)){h.vx=ux*v;h.vz=uz*v;break;}}}}
   // trabado: recalcula
   if(T>h.trabaT){if(Math.hypot(e.x-h.tx,e.z-h.tz)<0.4&&v>0.5){h.ruta=null;h.atasco=(h.atasco||0)+1;}else h.atasco=0;h.tx=e.x;h.tz=e.z;h.trabaT=T+1.2;}
   return false;
