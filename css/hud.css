@@ -41,10 +41,14 @@
 #radio[data-tono=peligro] b{background-color:var(--oxido)}
 #radio p{margin:.45em 0 0;font-size:1.2em;line-height:1.35}
 #radioFalta{visibility:hidden}
-/* jefe: apagada de fábrica (CONFIG.pantalla.barraJefe) */
-#bossbar:not([hidden]){position:absolute;left:50%;top:5%;transform:translateX(-50%);width:30em;padding:.5em 1em .7em;background:var(--placa);clip-path:var(--corte);color:var(--oxido);z-index:1;pointer-events:none}
-#bbn{display:block;margin-bottom:.3em;font:600 condensed 1.5em/1.1 var(--letrero);text-align:center}
-#bossbar .bar i{background:var(--oxido);transition:width .2s}
+/* jefe: una línea fina con su nombre, solo mientras pelea (CONFIG.pantalla.barraJefe) */
+#bossbar:not([hidden]){position:absolute;left:50%;top:2.2em;transform:translateX(-50%);width:20em;color:var(--papel);z-index:1;pointer-events:none;opacity:.85}
+#bbn{display:block;margin-bottom:.35em;font:600 condensed 1.05em/1 var(--letrero);letter-spacing:.14em;text-align:center;text-shadow:0 0 4px #000,0 1px 2px #000}
+#bossbar .bar{height:.32em;min-height:3px}#bossbar .bar i{background:var(--oxido);transition:width .25s}
+/* tiro a la cabeza: cuatro trazos en diagonal alrededor de la mira, un instante (efectos-sangre.js) */
+#pega{--a:.45em;position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}
+#pega i{position:absolute;left:-.055em;top:-.35em;width:.11em;height:.7em;background:var(--papel);box-shadow:0 0 0 1px #0007}
+#pega i:nth-child(1){transform:rotate(45deg) translateY(calc(-.7em - var(--a)))}#pega i:nth-child(2){transform:rotate(135deg) translateY(calc(-.7em - var(--a)))}#pega i:nth-child(3){transform:rotate(225deg) translateY(calc(-.7em - var(--a)))}#pega i:nth-child(4){transform:rotate(315deg) translateY(calc(-.7em - var(--a)))}
 /* duelo: rondas ganadas, las mías a la izquierda */
 #duelo{position:absolute;left:50%;top:1.6em;transform:translateX(-50%);display:flex;gap:1.6em;pointer-events:none}#duelo[hidden]{display:none}
 #duelo span{display:flex;gap:.3em}#duelo span:first-child{flex-direction:row-reverse}

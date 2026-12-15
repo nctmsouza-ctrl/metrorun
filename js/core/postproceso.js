@@ -71,10 +71,6 @@ let QUAL=(function(){
   }catch(e){}return CONFIG.mundo.calidad||"medio";
 })();
 function qCfg(){return CONFIG.mundo.calidades?.[QUAL]||CONFIG.mundo.calidades.medio;}
-let DIST=(function(){try{const v=localStorage.getItem("cv_distancia");if(v&&CONFIG.mundo.distancias?.[v])return v;}catch(e){}return CONFIG.mundo.distancia||"normal";})();
-function distK(){return CONFIG.mundo.distancias?.[DIST]?.k||1;}
-function elegirDistancia(v){if(!CONFIG.mundo.distancias?.[v])v="normal";DIST=v;try{localStorage.setItem("cv_distancia",v);}catch(e){}if(typeof updArq==="function")try{updArq(0,true);}catch(e){}}
-function activeDetailRadius(){return qCfg().radioDetalle*Math.max(1,distK());}
 function activeRainCount(){return qCfg().lluvia||CONFIG.mundo.gotasLluvia;}
 function setQuality(lvl){if(!CONFIG.mundo.calidades?.[lvl])lvl="medio";QUAL=lvl;
   const q=qCfg();renderer.shadowMap.enabled=!!q.sombras;sunL.castShadow=!!q.sombras;
@@ -91,7 +87,7 @@ let BW=640,BH=360; // resplandor: tamaño propio, para que brille igual de ancho
 function mkRT(w,h,f){
   const pix=f&&w<640;
   return new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),f?Object.assign({},rtOpt,
-  {minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true}):rtOpt);
+  {minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:true}):rtOpt); // con stencil, three pide 24 bits de profundidad; sin él son 16 y de lejos parpadean las marcas del suelo
 }
 function resizePost(){
   [rtS,rtA1,rtA2,rtB1,rtB2,rtC].forEach(r=>r&&r.dispose());

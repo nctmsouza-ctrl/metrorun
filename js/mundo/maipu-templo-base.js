@@ -24,7 +24,7 @@ const TVC={SIL:0xd2c6aa,SI2:0xbdb095,CRE:0xdccfb2,CR2:0xc9bb9c,GRI:0x8f9496,ZOC:
 const TVM={},TV_ESC={SIL:1/7.2,LIS:1/3,COB:1/3.2,LAD:1/1.6,MAI:1/4,MAD:1/1.6,PIS:1/3.2,ART:1/4,MET:1/2,VID:1/2,PAS:1/4,OSC:1,HOJ:1/2};
 const TV_NIEBLA=0.8; // la mole del templo nunca se pierde del todo en la niebla: se adivina desde la plaza
 function tvNiebla(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <fog_fragment>",
-  "#ifdef USE_FOG\n float fF=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);fF=min(fF,"+k.toFixed(2)+");\n gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fF);\n#endif");};m.customProgramCacheKey=()=>"tvn"+k;return m;}
+  "#ifdef USE_FOG\n float fF=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);fF=min(fF,"+k.toFixed(2)+");\n gl_FragColor.rgb=mix(mix(gl_FragColor.rgb,fogColor,fF),nieToxica(fogColor),nieBorde(vNieB));\n#endif");};m.customProgramCacheKey=()=>"tvn"+k;return m;}
 function tvMateriales(){
   if(SIN_DIBUJO||TVM.SIL)return;pzMateriales();
   const R=aRand(9041),r=(a,b)=>a+(b-a)*R(),g=pzGris;
@@ -206,7 +206,7 @@ function tvCaracol(m,u,v,ri,re,h0,h1,a0,col,o){
   return a0+da*n;
 }
 /* ---- pone las mallas en la escena y las enciende según la distancia ---- */
-const TV_VER={lejos:[290,1e9],ext:[0,300],exp:[0,240],det:[0,130],int:[0,120],torre:[0,150],reja:[0,85]},TVG={},TV_CEN={}; // TV_CEN: caja [x0,x1,z0,z1] de las zonas que se encienden por su propia distancia (rejas)
+const TV_DENTRO=new Set(["int","torre"]),TVG={}; // por fuera el templo se dibuja siempre entero; solo lo de adentro se apaga de lejos
 function tvMallas(){
   temploRelieve();if(SIN_DIBUJO)return;relTemplo();let tri=0;const T={};
   for(const z in TVB){const g=new THREE.Group();g.name="templo-"+z;g.visible=false;TVG[z]=g;T[z]=0;
@@ -214,12 +214,12 @@ function tvMallas(){
       q.setAttribute("position",new THREE.BufferAttribute(new Float32Array(B.p),3));q.setAttribute("normal",new THREE.BufferAttribute(new Float32Array(B.n),3));
       q.setAttribute("uv",new THREE.BufferAttribute(new Float32Array(B.u),2));q.setAttribute("color",new THREE.BufferAttribute(new Float32Array(B.c),3));
       q.setIndex(new THREE.BufferAttribute(B.k>65535?new Uint32Array(B.i):new Uint16Array(B.i),1));q.computeBoundingSphere();T[z]+=B.i.length/3;
-      const k=new THREE.Mesh(q,TVM[m]);k.receiveShadow=z!=="lejos";k.castShadow=z!=="lejos"&&m!=="VID"&&m!=="VIT";k.matrixAutoUpdate=false;if(m==="VID")k.renderOrder=2;g.add(k);}
+      const k=new THREE.Mesh(q,TVM[m]);k.receiveShadow=true;k.castShadow=m!=="VID"&&m!=="VIT";k.matrixAutoUpdate=false;if(m==="VID")k.renderOrder=2;g.add(k);}
     tri+=T[z];scene.add(g);delete TVB[z];}
   const o=new THREE.Object3D();o.updateMatrixWorld=tvVer;scene.add(o);
   tvMallas.tri=T;return tri;
 }
-function tvVer(){const c=camera.position,d=Math.max(0,Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40)));for(const z in TVG){const r=TV_VER[z.split("_")[0]]||[0,200],q=TV_CEN[z],e=q?Math.hypot(Math.max(q[0]-c.x,0,c.x-q[1]),Math.max(q[2]-c.z,0,c.z-q[3])):d;TVG[z].visible=e>=r[0]&&e<r[1];}}
+function tvVer(){const c=camera.position,d=Math.hypot(Math.max(0,Math.abs(c.x+815)-48),Math.max(0,Math.abs(c.z-30)-40));for(const z in TVG)TVG[z].visible=!TV_DENTRO.has(z.split("_")[0])||d<CONFIG.mundo.radioTemplo;}
 // gradas que bajan desde un borde [[u,v],...] hacia su derecha (lado 1) o izquierda (-1): n peldaños de alto dh y huella t
 function tvGradas(m,P,n,dh,t,h0,fondo,col,lado,o){
   o=o||{};const N=P.length,s=lado||1,dir=i=>{const a=P[Math.max(0,i)],b=P[Math.min(N-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[1]-a[1])/l*s,-(b[0]-a[0])/l*s];};

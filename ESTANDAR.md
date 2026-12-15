@@ -43,7 +43,7 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 - **Ropa que flota:** cadenas de huesos hechas con `cuelga()` (`tools/blender/trajes/piezas.py`). El **comienzo del nombre** dice qué tela es: `capa`, `abrigo`, `poncho`, `cinta`, `panuelo`, `delantal` (peso y viento en `CONFIG.trajes.telas`, no en el modelo). Otro nombre (`cadena`, `gancho`…) usa los números del modelo.
   - Paño ancho: varias cadenas de igual largo con una letra en orden de borde a borde (`abrigoa`, `abrigob`, `abrigoc`); si da la vuelta, se cierra solo. Dos paños iguales: número antes de la letra (`cinta1a`, `cinta2a`).
   - 3 a 5 huesos por cadena, una fila de vértices cada 4 cm o menos, la de arriba 100 % en el hueso padre. Se modela en reposo, sin viento y a 1 cm o más del cuerpo y la mochila. La onda del ruedo la pone el juego.
-- **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m.
+- **LOD obligatorio** en todo lo que se repite o se ve a más de 40 m, menos los edificios: nunca cambian a una versión simple (Matías, 2026-12-15).
 - **Carga:** `modelos/modelos.js` máximo **40 MB** (hoy 18,7; los `.glb` no se achican a mano: `npm run modelos` los comprime y les hace las versiones livianas) y el juego entero máximo 45 MB.
 - **Fluidez:** meta 60 fps a 2560×1440 (RTX 4060), juzgada por Matías jugando. Como freno en el código: hasta 400 llamadas de dibujo y 500.000 triángulos por pasada.
 

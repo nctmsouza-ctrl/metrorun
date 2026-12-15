@@ -340,9 +340,9 @@ function hud(dt){const s=st;
     let boss=null,bestScore=1e9;
     if(combatOn&&CONFIG.pantalla.barraJefe){
       for(const e of enemies){
-        if(!e.isBoss||e.hp<=0)continue;
+        if(!e.isBoss||e.hp<=0||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&JEFX[e.jx].oculto(e))continue; // solo mientras pelea
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
-        if(dist>54&&e.prov<=0)continue;
+        if(dist>70)continue;
         const sc=dist-(e.prov>0?25:0)-(e.bossKey==="boss"?15:0);
         if(sc<bestScore){bestScore=sc;boss=e;}
       }
@@ -350,7 +350,7 @@ function hud(dt){const s=st;
     if(boss){
       if(bbEl.hidden)bbEl.hidden=false;
       wS(bbiEl,"width",pct(boss.hp/boss.max*100));
-      wT(bbnEl,boss.name+" · Nv "+boss.lvl);
+      wT(bbnEl,boss.name);
     }else if(!bbEl.hidden){
       bbEl.hidden=true;
     }
@@ -424,7 +424,6 @@ lb.append(sn,sv);
   }
 $("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);e.target.blur();});
 $("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);e.target.blur();});
-if($("dist")){$("dist").value=DIST;$("dist").addEventListener("change",e=>{elegirDistancia(e.target.value);e.target.blur();});}
 $("reset").addEventListener("click",()=>{
   for(const k in P_DEF){
     if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor

@@ -61,12 +61,12 @@ async function abrir(b, url, boton, vocacion) {
     jb.st.hp = 0.001; jb.st.invuln = 0; jb.golpeTest = 1; await A.evaluate(() => 0);
     const botar = () => { jb.caida = { k: 'caido', t: 40, lev: 0 }; jb.st.inmovil = jb.st.arrastra = true; jb.st.hp = 0; };
     botar(); await hasta('B en el suelo', () => B.evaluate(() => st.inmovil && ciclo.aire.caido > 0 && !$('caido').hidden)); await wait(400);
-    const aviso = await A.evaluate(() => [hintEl.textContent, +[...otros.values()][0].K.player.rotation.x.toFixed(1)]);
+    const aviso = await A.evaluate(() => [hintEl.textContent, (K => !!K.rag && K.head.getWorldPosition(new THREE.Vector3()).y - K.player.position.y < 0.9)([...otros.values()][0].K)]);
     const px = { ...jb.st }; await B.keyboard.down('KeyW'); await wait(900); await B.keyboard.up('KeyW'); const gatea = +Math.hypot(jb.st.x - px.x, jb.st.z - px.z).toFixed(2), quieto = gatea > 0.4 && gatea < 1.3;
     { const f = jb.st.face; await poner(A, ja, jb.st.x - Math.sin(f) * 1.7, 0.1, jb.st.z - Math.cos(f) * 1.7 - 1.2); await wait(700); } // al lado de la cabeza, lejos de los pies
     await A.keyboard.down('KeyE'); await hasta('arrodillado', () => B.evaluate(() => [...otros.values()][0].K.reW > 0.9)); await hasta('de pie', () => !jb.caida && jb.st.hp > 0, 6000); await A.keyboard.up('KeyE'); await wait(400);
     const pie = await B.evaluate(() => [st.inmovil, Math.round(st.hp), $('caido').hidden, ciclo.aire.cartucho.seg >= 60]);
-    prueba('levantar', aviso[0].includes('LEVANTAR') && aviso[1] === -1.5 && quieto && pie[0] === false && pie[1] > 10 && pie[2] && pie[3], { aviso, gatea, pie });
+    prueba('levantar', aviso[0].includes('LEVANTAR') && aviso[1] && quieto && pie[0] === false && pie[1] > 10 && pie[2] && pie[3], { aviso, gatea, pie });
 
     // ---- el dardo de la Médica lo cura
     jb.st.hp = 30; await wait(200);

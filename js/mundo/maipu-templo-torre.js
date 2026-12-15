@@ -176,13 +176,20 @@ function tvCampanario(){
     campana(76.4,-4,B,0.62,true);campana(79.3,4.6,B,0.4,true);
   });
 }
-// montón de escombros: trozos de hormigón y fierros; tapa=true lleva choque de muro completo
-function tvEscombro(u,v,h,r,al,R,n,tapa,yaw){
-  if(!SIN_DIBUJO)for(let i=0;i<n;i++){const a=R()*6.283,q=Math.sqrt(R())*r,s=0.18+R()*0.5*Math.min(1.4,r*0.6),y=h+Math.max(0,al*(1-q/r)*(0.5+R()*0.5)-s*0.4),P=[];const x=u+q*Math.cos(a),z=v+q*Math.sin(a),m=4+(R()*2|0),g=R()*6;
-      for(let k=0;k<m;k++){const t=g+k/m*6.283,rr=s*(0.7+R()*0.6);P.push([x+rr*Math.cos(t),z+rr*Math.sin(t)]);}
-      tvPrisma(R()<0.6?"SIL":"LIS",P,h,y+s*0.7,R()<0.5?TVC.SI2:TVC.CR2,{nc:true,nr:true,arr:P.map(p=>[p[0]+(x-p[0])*0.25+(R()-0.5)*0.12,p[1]+(z-p[1])*0.25+(R()-0.5)*0.12])});
-      if(R()<0.22)tvBarra("MET",[x,z,y],[x+(R()-0.5)*1.1,z+(R()-0.5)*1.1,y+s+R()*0.8],0.018,0x6a4630,4);}
-  else for(let i=0;i<n;i++){R();}
+// trozo quebrado: caja de esquinas corridas, girada en cualquier dirección. c: centro [u,v,h], t: medias medidas, Q: azar del dibujo
+function tvTrozo(m,c,t,Q,col){const a=Q()*6.283,b=(Q()-0.5)*1.5,d=(Q()-0.5)*1.5,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cd=Math.cos(d),sd=Math.sin(d),E=[];
+  for(let i=0;i<8;i++){const q=()=>0.68+Q()*0.45,x=(i&1?1:-1)*t[0]*q(),y=(i&2?1:-1)*t[1]*q(),z=(i&4?1:-1)*t[2]*q(),y1=y*cb-z*sb,z1=y*sb+z*cb,x2=x*cd+z1*sd,z2=z1*cd-x*sd;E.push([c[0]+x2*ca-y1*sa,c[1]+x2*sa+y1*ca,c[2]+z2]);}
+  for(const f of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])tvCara(m,f.map(i=>E[i]),col,{con:c});}
+const TV_CASCOTE=[0xb9ad93,0xa39a88,0x8f897c,0xc6bba2];
+// montón de escombros: un cuerpo continuo de ripio y polvo, con trozos de hormigón medio enterrados, ladrillos, ripio suelto al pie y fierros; tapa=true lleva choque de muro completo
+function tvEscombro(u,v,h,r,al,R,n,tapa){
+  for(let i=0;i<n;i++)R(); // el azar que reciben decide choques más adelante: se gasta igual con y sin dibujo
+  if(!SIN_DIBUJO){const Q=aRand(Math.round(Math.abs(u*131+v*977+h*53))+n),f1=Q()*6,f2=Q()*6,f3=Q()*6,
+      on=(a,t)=>1+0.16*Math.sin(a*3+f1)+0.1*Math.sin(a*5+f2+t*4),alto=(a,q)=>{const t=q/(r*1.08*on(a,1));return t>=1?0:al*0.8*Math.pow(1-t,1.15)*(1+0.2*Math.sin(a*4+f3+t*9)+0.12*Math.sin(a*9+t*17));};
+    tvAire(()=>{tvSup("MAI",22,8,(s,t)=>{const a=s*6.28318,q=r*1.08*on(a,1)*t;return [u+q*Math.cos(a),v+q*Math.sin(a),t>=1?h-0.04:h+alto(a,q*0.999)+0.01];},0x8d8473,{n:[0,0,1],ref:[u,v,h+al+4],uv:[r*6.3,r*1.6],tono:(s,t)=>0.72+0.22*t+0.12*Math.sin(s*31+f2+t*13)});
+    for(let i=0;i<n*3;i++){const a=Q()*6.283,g=i<n,q=r*(g?Math.sqrt(Q())*0.92:0.45+Q()*0.75),e=g?0.14+Q()*0.3*Math.min(1.3,r*0.6):0.03+Q()*0.07,y=h+alto(a,q),lad=!g&&Q()<0.35;
+      tvTrozo(lad?"LAD":Q()<0.6?"SIL":"LIS",[u+q*Math.cos(a),v+q*Math.sin(a),y+(g?e*0.12:e*0.35)],lad?[0.14,0.07,0.045]:[e*(0.9+Q()*0.7),e*(0.6+Q()*0.4),e*(0.4+Q()*0.35)],Q,lad?0x9a5a44:TV_CASCOTE[Q()*4|0]);
+      if(g&&Q()<0.3){const x=u+q*Math.cos(a),z=v+q*Math.sin(a),k=[x+(Q()-0.5)*0.7,z+(Q()-0.5)*0.7,y+e+Q()*0.45];tvBarra("MET",[x,z,y-0.05],k,0.014,0x6a4630,5);tvBarra("MET",k,[k[0]+(Q()-0.5)*0.6,k[1]+(Q()-0.5)*0.6,k[2]+(Q()-0.6)*0.4],0.014,0x6a4630,5);}}});}
   tvReg(tvArco(r*0.7,0,6.283,8,[u,v]).slice(0,-1).map(p=>{const w=tvW([p[0],p[1],0]);return [w[0],w[2]];}),tvW([0,0,h+0.1])[1],tvW([0,0,h+al*0.6])[1],{suelto:1});
   const c=tvW([u,v,h]);if(tapa){const b=r*1.5;addBox(c[0],c[1],c[2],b,Math.max(al,2.4),b,"b");}else if(al>0.45)addBox(c[0],c[1],c[2],r*0.9,al*0.5,r*0.9,"b");
 }

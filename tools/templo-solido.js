@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), armar = require("./templo-arma
 const C = 0.4, TOL = 0.2, FINO = new Set(["VID", "OSC"]);
 function muestras(R) { // S: pisables [i,j,y,zona,mat] en la grilla del mundo · M: paredes [x,y,z,nx,nz,...]
   const S = [], M = [];
-  for (const z in R.TVB) { if (z === "lejos" || z === "det") continue; for (const m in R.TVB[z]) { if (m === "VID") continue; const B = R.TVB[z][m], p = B.p;
+  for (const z in R.TVB) { if (z === "det") continue; for (const m in R.TVB[z]) { if (m === "VID") continue; const B = R.TVB[z][m], p = B.p;
     let aire = false, ia = 0; for (let t = 0; t < B.i.length; t += 3) { while (ia < B.a.length && B.a[ia] <= t) { aire = !aire; ia++; } if (aire) continue; const [a, b, c] = [B.i[t] * 3, B.i[t + 1] * 3, B.i[t + 2] * 3], A = [p[a], p[a + 1], p[a + 2]], D = [p[b], p[b + 1], p[b + 2]], E = [p[c], p[c + 1], p[c + 2]];
       const u = [D[0] - A[0], D[1] - A[1], D[2] - A[2]], v = [E[0] - A[0], E[1] - A[1], E[2] - A[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n); if (l < 1e-5) continue; n = n.map(q => q / l);
       const id = z + "|" + m; if (n[1] < -0.25) continue;

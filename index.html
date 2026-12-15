@@ -41,8 +41,6 @@
       <select id="res"><option value="nativa">La de tu monitor (la más nítida)</option><option value="1080">1080 líneas (más liviana)</option><option value="720">720 líneas (la de antes)</option><option value="540">540 líneas</option><option value="270">270 líneas (pixelada)</option></select></div>
     <div class="row"><label>Calidad gráfica</label>
       <select id="qual"><option value="alto">Alta (sombras finas, brillo y suavizado)</option><option value="medio">Media (sombras simples, brillo y suavizado)</option><option value="bajo">Baja (sin sombras, brillo ni suavizado)</option></select></div>
-    <div class="row"><label>Distancia de dibujo</label>
-      <select id="dist"><option value="maxima">Máxima (todo con detalle, para PC potente)</option><option value="lejana">Lejana (detalle hasta que lo tapa la niebla)</option><option value="normal">Normal (la de antes)</option><option value="corta">Corta (la más liviana)</option></select></div>
     <button id="reset" type="button">Restablecer</button><button id="copy" type="button" hidden>Copiar ajustes</button>
     <div id="pruebas" hidden><h2 style="margin-top:14px">Pruebas</h2>
     <button id="lvlup" type="button">Subir de nivel</button><button id="pruebaJefe" type="button">Pelear con el jefe de la Torre</button> <button id="wipe" type="button">Borrar progreso</button></div>
@@ -123,6 +121,7 @@
 <script src="js/juego/cuadricula.js"></script>
 <script src="js/backpack.js"></script>
 <script src="js/core/arranque.js"></script>
+<script src="js/core/niebla.js"></script>
 <script src="js/core/render.js"></script>
 <script src="js/mundo/texturas.js"></script>
 <script src="js/mundo/nivel.js"></script>
@@ -136,7 +135,6 @@
 <script src="js/mundo/ciudad-torres.js"></script>
 <script src="js/mundo/arquitectura.js"></script>
 <script src="js/mundo/arquitectura-unidades.js"></script>
-<script src="js/mundo/arquitectura-lejana.js"></script>
 <script src="js/mundo/arquitectura-partes.js"></script>
 <script src="js/mundo/arquitectura-detalle.js"></script>
 <script src="js/mundo/puertas.js"></script>
@@ -262,6 +260,7 @@
 <script src="js/mundo/maipu-plaza-metro-ruina.js"></script>
 <script src="js/mundo/maipu-avenidas.js"></script>
 <script src="js/mundo/maipu-avenidas-objetos.js"></script>
+<script src="js/mundo/veredas-acabado.js"></script>
 <script src="js/mundo/maipu-pajaritos-mision.js"></script>
 <script src="js/mundo/maipu-templo-datos.js"></script>
 <script src="js/mundo/maipu-templo-base.js"></script>
@@ -293,6 +292,7 @@
 <script src="js/juego/personajes-anim.js"></script>
 <script src="js/juego/personajes-sigilo.js"></script>
 <script src="js/juego/personajes-caido.js"></script>
+<script src="js/juego/personajes-ragdoll.js"></script>
 <script src="js/juego/zombis.js"></script>
 <script src="js/juego/zombis-abom.js"></script>
 <script src="js/juego/zombis-motor.js"></script>
@@ -310,6 +310,7 @@
 <script src="js/juego/retroceso.js"></script>
 <script src="js/juego/armas-piezas.js"></script>
 <script src="js/juego/efectos-tiro.js"></script>
+<script src="js/juego/efectos-sangre.js"></script>
 <script src="js/juego/lanzables.js"></script>
 <script src="js/juego/habilidades.js"></script>
 <script src="js/juego/arsenal.js"></script>

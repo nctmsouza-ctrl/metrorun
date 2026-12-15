@@ -21,15 +21,20 @@ const HUV=(function(){
       q.l.geometry.attributes.position.needsUpdate=true;}
     for(const f of FL){if(!f.s.visible)continue;f.t-=dt;if(f.t<=0)f.s.visible=false;}
     for(let i=CAIDOS.length-1;i>=0;i--){const c=CAIDOS[i];c.t+=dt;
-      if(c.t<1.2)animarCuerpo(c.s,c.K,dt,{ix:0,iz:0},c.pos,false);
-      if(c.t>9){c.pos.y-=dt*0.4;c.K.player.position.y=c.pos.y+0.16;}
+      if(c.t<6)animarCuerpo(c.s,c.K,dt,{ix:0,iz:0},c.pos,false);
+      if(c.t>9){c.pos.y-=dt*0.4;c.K.player.position.y=c.pos.y;}
       if(c.t>11){scene.remove(c.K.player);CAIDOS.splice(i,1);}}
   }
-  // boca del arma: un poco adelante y a la derecha del pecho
-  function boca(e){const r=e.g.rotation.y,fx=-Math.sin(r),fz=-Math.cos(r),y=e.y+(e.agacha?1.08:1.42);return [e.x+fx*0.62-fz*0.16,y,e.z+fz*0.62+fx*0.16];}
+  // boca del arma: la punta del cañón que se ve en sus manos; sin cuerpo armado todavía, adelante y a la derecha del pecho
+  const _bh=new THREE.Vector3();
+  function boca(e){
+    const K=e.zm&&e.zm.K,I=K&&K.armaG&&ARMAS3D.INFO[K.arma];
+    if(I&&K.player.visible&&K.gunM.visible){K.armaG.updateWorldMatrix(true,false);K.armaG.localToWorld(_bh.set(0,0.055,-I.boca));return [_bh.x,_bh.y,_bh.z];}
+    const r=e.g.rotation.y,fx=-Math.sin(r),fz=-Math.cos(r),y=e.y+(e.agacha?1.08:1.42);return [e.x+fx*0.62-fz*0.16,y,e.z+fz*0.62+fx*0.16];}
   const oye=(x,z,alc)=>clamp(1.1-Math.hypot(x-camera.position.x,z-camera.position.z)/alc,0,1);
   function disparo(e,x,y,z,arma,pega){
     if(!e||!e.g)return;
+    if(e.zm){const m=e.zm;m.tiro=0.8;m.pat=1;m.alza=Math.atan2(y-(e.y+(e.agacha?1.05:1.45)),Math.hypot(x-e.x,z-e.z)||1);} // sostiene el arma arriba, con el alza del tiro y su patada
     const a=boca(e),v=oye(e.x,e.z,arma==="cerrojo"?260:180);
     if(v>0.02)sfxArma(HUM_SFX[arma]||arma,"tiro",1,v*0.85);
     if(!e.g.visible&&!(e.zm&&e.zm.K&&e.zm.K.player.visible))return;
@@ -37,7 +42,7 @@ const HUV=(function(){
     const d=Math.hypot(x-a[0],y-a[1],z-a[2]);
     if(arma!=="bombeo"||Math.random()<0.5){const q=TR[it++%TR.length];q.a=a;q.b=[x,y,z];q.t=0;q.T=Math.max(0.03,d/340);q.l.visible=true;}
     if(!pega)puff(x,y,z,3,0x8a8070,1.3,0.9);
-    else if(CONFIG.pantalla.marcasGolpe)puff(x,y,z,2,0x6a2020,1.2,0.6);
+    else if(!FP||Math.hypot(x-st.x,z-st.z)>1.2)SANGRE.salpica(x,y,z,x-a[0],y-a[1],z-a[2],0.7);
     // la bala pasa cerca: chasquido
     if(!pega&&Math.hypot(e.x-st.x,e.z-st.z)>8){
       const dx=x-a[0],dy=y-a[1],dz=z-a[2],L=d||1,px=st.x-a[0],py=st.y+1.4-a[1],pz=st.z-a[2],t=clamp((px*dx+py*dy+pz*dz)/(L*L),0,1);
@@ -72,14 +77,17 @@ const HUV=(function(){
     s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y; // misma convención que el jugador: mira hacia (-sen, -cos)
     const hv=Math.hypot(s.vx,s.vz);
     s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
-    K.apuntaT=e.apunta&&hv<3.2?1:0;
+    // brazosArma (personajes-anim.js) levanta el arma solo si aimT>0: peleando siempre, salvo que corra sin haber disparado recién
+    m.tiro=Math.max(0,(m.tiro||0)-dt);m.pat=(m.pat||0)*Math.exp(-14*dt);
+    s.aimT=m.tiro>0||e.apunta&&hv<3.2?0.3:0;
+    K.alza=(K.alza||0)+((s.aimT?clamp(m.alza||0,-0.7,0.7):0)-(K.alza||0))*k;K.patada=m.pat;
     if(e.flash>0)s.invuln=0.1;
     _inp.iz=hv>0.4?1:0;
     animarCuerpo(s,K,(d>95?2:1)*dt,_inp,p,false);
   }
   function cae(e){
     const m=e.zm;if(!m||!m.K)return;
-    m.s.inmovil=true;m.s.vx=m.s.vz=0;CAIDOS.push({K:m.K,s:m.s,pos:{...m.pos},t:0});m.K=null;
+    m.s.inmovil=true;m.s.arrastra=false;m.s.vx=m.s.vz=0;CAIDOS.push({K:m.K,s:m.s,pos:{...m.pos},t:0});m.K=null;
     if(CAIDOS.length>16){const c=CAIDOS.shift();scene.remove(c.K.player);}
   }
   function borra(e){const m=e.zm;if(m&&m.K){scene.remove(m.K.player);m.K=null;}}

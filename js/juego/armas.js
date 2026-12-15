@@ -201,14 +201,15 @@ function updClavadas(){
   }
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
-function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona){
+// cab: los perdigones ya traen sumado lo de la cabeza; solo avisa que dio ahí
+function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab){
   const marca=a.marca||a.marcaAfin&&afinDe(j,a)&&a.marcaAfin;
   if(marca){e.pint=marca;e.pintCol=a.marca?col:0x3fd0c0;}
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
   const suenio=a.duerme?AR_DUERME(j,a):0;
   if(suenio&&e.stun<=0)popup(e.isBoss?"ATURDIDO":"DORMIDO",e.x,e.y+e.h+1.1,e.z,"#bfe3d0");
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
-  if(CONFIG.pantalla.marcasGolpe)puff(x,y,z,a.marca?7:5,a.marca?e.pintCol:0x7a1f22,2.4,1.6);
+  if(!SIN_DIBUJO&&!a.marca&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);SANGRE.tiro(e,x,y,z,kx,0,kz,c,zona);if(c&&j.local&&!ZR.ajeno)SANGRE.marca();}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
   hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j,zona);
 }
@@ -283,7 +284,7 @@ function tubazo(j,id,a,dir,op){
     if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:d>a.alcance+e.r||(dx*fx+dz*fz)/d<0.35&&d>e.r+0.4)continue;
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    n++;if(CONFIG.pantalla.marcasGolpe)puff(st.x+dx/d*Math.min(d,1.3),oy,st.z+dz/d*Math.min(d,1.3),6,0x7a1f22,2.6,1.8);
+    n++;if(!SIN_DIBUJO)SANGRE.tiro(e,st.x+dx/d*Math.min(d,1.3),oy,st.z+dz/d*Math.min(d,1.3),dx,0,dz,false,0);
     hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
@@ -321,7 +322,7 @@ function dispararArma(j,id,dir,op={}){
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza
       const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
-      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona);
+      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona,s.cab*2>s.n);
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
@@ -403,7 +404,7 @@ function updArmas(dt){
   updVuelo(dt);updClavadas();updLanzable(dt,a);updZonas(dt);updArmarios(dt);updCajas();
   for(const e of ESTELAS)if(e.t>0){e.t-=dt;e.m.material.opacity=Math.max(0,e.t/0.06)*0.7;if(e.t<=0)e.m.visible=false;}
   if(fogonT>0){fogonT-=dt;if(fogonT<=0)fogon.visible=false;}
-  if(typeof FXT!=="undefined")FXT.upd(dt); // llamarada, vainas, humo y chispas (js/juego/efectos-tiro.js)
+  if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);} // llamarada, vainas, humo y chispas (js/juego/efectos-tiro.js)
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
   C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();updPiezas();

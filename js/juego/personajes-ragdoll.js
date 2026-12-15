@@ -1,0 +1,89 @@
+/* Metrorunners · js/juego/personajes-ragdoll.js — el cuerpo que cae sin fuerzas: al morir, desmayarse o caer en combate, el esqueleto pasa a ser
+   quince puntos unidos por huesos que caen con su peso, chocan con el suelo y las cajas, y al rato quedan quietos del todo. Si el caído se arrastra,
+   vuelve a la postura de personajes-caido.js. Solo dibujo: dónde está el jugador lo sigue diciendo la física. Medidas en CONFIG.ragdoll.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const RAG_=CONFIG.ragdoll;
+// puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tobillos (izquierda, derecha) · 14 vientre
+const RAG_R=[0.1,0.115,0.09,0.09,0.05,0.05,0.045,0.045,0.11,0.11,0.065,0.065,0.055,0.055,0.11];
+// uniones [a,b,fuerza]: los huesos son rígidos; las del tronco ceden un poco, para que la espalda se doble
+const RAG_U=[[0,2,1],[0,3,1],[2,3,1],[8,9,1],[2,4,1],[4,6,1],[3,5,1],[5,7,1],[8,10,1],[10,12,1],[9,11,1],[11,13,1],[0,1,1],[1,2,0.3],[1,3,0.3],[14,8,1],[14,9,1],[14,0,0.9],[14,2,0.8],[14,3,0.8],[0,8,0.25],[0,9,0.25],[2,8,0.25],[3,9,0.25],[2,9,0.15],[3,8,0.15]];
+// distancias mínimas, para que nada se doble al revés ni se meta en el cuerpo
+const RAG_M=[[2,6,0.2],[3,7,0.2],[8,12,0.3],[9,13,0.3],[10,11,0.14],[12,13,0.12],[4,14,0.2],[5,14,0.2],[6,14,0.17],[7,14,0.17],[1,14,0.4],[10,0,0.36],[11,0,0.36],[6,7,0.1]];
+const _rv=Array.from({length:8},()=>new THREE.Vector3()),_rm=new THREE.Matrix4(),_rq=Array.from({length:8},()=>new THREE.Quaternion()),_rp=new THREE.Quaternion();
+const RAG_PIE=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-0.55),RAG_NADA=new THREE.Quaternion();
+const ragGrupos=K=>K.ragG||(K.ragG=[K.hips,K.spine,K.chest,K.neck,K.head,K.armL.sh,K.armL.el,K.armL.wr,K.armR.sh,K.armR.el,K.armR.wr,K.legL.th,K.legL.kn,K.legL.an,K.legL.to,K.legR.th,K.legR.kn,K.legR.an,K.legR.to]);
+const ragFoto=K=>ragGrupos(K).map(g=>g.quaternion.clone());
+// la postura normal solo mueve algunos ejes de cada hueso: hay que dejar los demás en cero
+function ragLimpia(K){for(const g of ragGrupos(K))g.rotation.set(0,0,0);K.hips.position.z=0;}
+function ragEmpieza(s,K,pos){
+  K.player.updateMatrixWorld(true);const p=new Float64Array(45),w=_rv[0],pon=(i,g,y)=>{w.set(0,y||0,0).applyMatrix4(g.matrixWorld);p[i*3]=w.x;p[i*3+1]=w.y;p[i*3+2]=w.z;};
+  pon(0,K.neck);pon(1,K.head,0.12);pon(2,K.armL.sh);pon(3,K.armR.sh);pon(4,K.armL.el);pon(5,K.armR.el);pon(6,K.armL.wr);pon(7,K.armR.wr);
+  pon(8,K.legL.th);pon(9,K.legR.th);pon(10,K.legL.kn);pon(11,K.legR.kn);pon(12,K.legL.an);pon(13,K.legR.an);pon(14,K.spine,0.06);
+  // parte con el impulso que traía; parado, se va hacia atrás o de lado y las rodillas ceden hacia adelante
+  const V=K.ragV||[0,0,0],hv=Math.hypot(V[0],V[2]),a=s.face+(Math.random()-0.5)*1.8,q=new Float64Array(p),h=RAG_.paso,em=RAG_.empuje*(K.caeW>0.5?0.15:hv>2?0.5:1),bx=Math.sin(a)*em,bz=Math.cos(a)*em,fx=-Math.sin(s.face),fz=-Math.cos(s.face);
+  for(let i=0;i<15;i++){const alto=i<8?1:i===14?0.5:0,ro=(i===10||i===11)&&em>0.5?0.9+Math.random()*0.5:0;
+    q[i*3]-=(V[0]+bx*alto+fx*ro)*h;q[i*3+1]-=Math.min(2,V[1])*h;q[i*3+2]-=(V[2]+bz*alto+fz*ro)*h;}
+  const L=RAG_U.map(([i,j])=>Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1],p[i*3+2]-p[j*3+2]));
+  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face};K.ragSal=null;
+}
+// un punto contra el suelo y las cajas: sube lo que es piso, vereda o peldaño; de lo demás sale por el lado más corto
+function ragChoca(R,i,B,base){
+  const p=R.p,q=R.q,k=i*3,r=RAG_R[i];let toca=false;
+  for(const b of B){const x=p[k],y=p[k+1],z=p[k+2];if(x<=b.x0-r||x>=b.x1+r||z<=b.z0-r||z>=b.z1+r||y<=b.y0-r||y>=b.y1+r)continue;
+    const up=b.y1+r-y;if(up<0.3||q[k+1]>b.y1){if(x>b.x0-r*0.5&&x<b.x1+r*0.5&&z>b.z0-r*0.5&&z<b.z1+r*0.5){p[k+1]=b.y1+r;toca=true;}continue;}
+    const a=x-b.x0+r,c=b.x1+r-x,d=z-b.z0+r,e=b.z1+r-z,m=Math.min(a,c,d,e);if(m===a)p[k]=b.x0-r;else if(m===c)p[k]=b.x1+r;else if(m===d)p[k+2]=b.z0-r;else p[k+2]=b.z1+r;}
+  if(p[k+1]<base+r){p[k+1]=base+r;toca=true;}
+  if(toca){const f=RAG_.roce;q[k]=p[k]-(p[k]-q[k])*f;q[k+2]=p[k+2]-(p[k+2]-q[k+2])*f;q[k+1]=p[k+1];}
+}
+function ragUne(p,i,j,L,f){const a=i*3,b=j*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],d=Math.hypot(x,y,z)||1e-6,k=(d-L)/d*0.5*f;p[a]+=x*k;p[a+1]+=y*k;p[a+2]+=z*k;p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k;}
+function ragPaso(R,h,B,base){
+  const p=R.p,q=R.q,fr=1-RAG_.aire*h,g=RAG_.gravedad*h*h;
+  for(let k=0;k<45;k++){const v=(p[k]-q[k])*fr,n=p[k]+clamp(v,-0.12,k%3===1?0.03:0.12)-(k%3===1?g:0);q[k]=p[k];p[k]=n;}
+  for(let it=0;it<8;it++){
+    for(let u=0;u<RAG_U.length;u++)ragUne(p,RAG_U[u][0],RAG_U[u][1],R.L[u],RAG_U[u][2]);
+    for(const [i,j,m] of RAG_M){const d=Math.hypot(p[j*3]-p[i*3],p[j*3+1]-p[i*3+1],p[j*3+2]-p[i*3+2]);if(d<m)ragUne(p,i,j,m,0.7);}
+    // rodillas solo hacia adelante y codos solo hacia atrás: adelante = derecha × arriba del tronco, con signo cambiado
+    const rx=p[9]-p[6]+p[27]-p[24],ry=p[10]-p[7]+p[28]-p[25],rz=p[11]-p[8]+p[29]-p[26],ux=p[0]-p[42],uy=p[1]-p[43],uz=p[2]-p[44];
+    let fx=uy*rz-uz*ry,fy=uz*rx-ux*rz,fz=ux*ry-uy*rx;const l=Math.hypot(fx,fy,fz)||1;fx/=l;fy/=l;fz/=l;
+    for(const [a,b,c,s] of [[8,10,12,1],[9,11,13,1],[2,4,6,-1],[3,5,7,-1]]){const A=a*3,C=b*3,D=c*3,o=((p[C]-(p[A]+p[D])/2)*fx+(p[C+1]-(p[A+1]+p[D+1])/2)*fy+(p[C+2]-(p[A+2]+p[D+2])/2)*fz)*s;
+      if(o<0.012){const e=(0.012-o)*0.5*s;p[C]+=fx*e;p[C+1]+=fy*e;p[C+2]+=fz*e;for(const X of [A,D]){p[X]-=fx*e/2;p[X+1]-=fy*e/2;p[X+2]-=fz*e/2;}}}
+    for(let i=0;i<15;i++)ragChoca(R,i,B,base);
+  }
+}
+// marco [derecha, arriba, atrás] como cuaternión, desde el eje "arriba" y una derecha aproximada
+function ragMarco(q,up,der){const y=_rv[5].copy(up).normalize(),x=_rv[6].copy(der).addScaledVector(y,-der.dot(y));if(x.lengthSq()<1e-8)x.set(1,0,0).addScaledVector(y,-y.x);x.normalize();return q.setFromRotationMatrix(_rm.makeBasis(x,y,_rv[7].crossVectors(x,y)));}
+// de los puntos al esqueleto
+function ragHuesos(K,s,pos){
+  const R=K.rag,p=R.p,P=K.player,v=(o,a,b)=>o.set(p[b*3]-p[a*3],p[b*3+1]-p[a*3+1],p[b*3+2]-p[a*3+2]),[up,der,u,w,e]=_rv,[qP,qT,qM,qH,qA,qB,qZ]=_rq;
+  P.position.set(pos.x,pos.y,pos.z);P.rotation.set(0,R.giro,0);P.scale.set(1,1,1);K.flipG.rotation.set(0,0,0);qZ.copy(P.quaternion);
+  const loc=(g,padre,mundo)=>g.quaternion.copy(_rp.copy(padre).invert().multiply(mundo));
+  e.set((p[24]+p[27])/2-pos.x,(p[25]+p[28])/2-pos.y,(p[26]+p[29])/2-pos.z).applyQuaternion(_rp.copy(qZ).invert());
+  K.hips.position.set(e.x,e.y-K.flipG.position.y-K.rig.position.y,e.z);
+  up.set(p[42]-(p[24]+p[27])/2,p[43]-(p[25]+p[28])/2,p[44]-(p[26]+p[29])/2);ragMarco(qP,up,v(der,8,9));loc(K.hips,qZ,qP);
+  ragMarco(qT,v(up,14,0),v(der,2,3));qM.copy(qP).slerp(qT,0.5);loc(K.spine,qP,qM);loc(K.chest,qM,qT);
+  ragMarco(qH,v(up,0,1),der);qM.copy(qT).slerp(qH,0.5);loc(K.neck,qT,qM);loc(K.head,qM,qH);
+  for(const [A,a,b,c,q,sg,x,y,z] of [[K.armL,2,4,6,qT,1,"sh","el","wr"],[K.armR,3,5,7,qT,1,"sh","el","wr"],[K.legL,8,10,12,qP,-1,"th","kn","an"],[K.legR,9,11,13,qP,-1,"th","kn","an"]]){
+    v(u,b,a);v(w,c,b);e.set(1,0,0).applyQuaternion(q).multiplyScalar(0.02);der.crossVectors(u,w).multiplyScalar(sg).add(e); // eje de la bisagra: el doblez del codo o de la rodilla
+    ragMarco(qA,u,der);ragMarco(qB,w,der);loc(A[x],q,qA);loc(A[y],qA,qB);A[z].quaternion.copy(sg<0?RAG_PIE:RAG_NADA);if(A.to)A.to.quaternion.copy(RAG_NADA);}
+  const m=suave(clamp(R.t/0.14,0,1));if(m<1)ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(R.de[i]).slerp(t,m);});
+}
+// la llama animarCuerpo antes de las posturas. Devuelve true mientras el cuerpo cae o yace suelto: entonces nadie más lo mueve
+function ragCuerpo(s,hv,dt,K,pos){
+  if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
+  else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
+  else if(!s.arrastra&&K.ragArr){K.ragArr=false;K.ragV=null;}
+  const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
+  if(R&&(!va||lejos)){K.ragSal=lejos?null:{q:ragFoto(K),y:K.hips.position.y,u:1};K.rag=null;ragLimpia(K);K.caeU=lejos&&!s.inmovil?0:1;if(!lejos)K.hipY=K.ragSal.y;}
+  if(!va){if(K.ragSal)ragLimpia(K);return false;}
+  if(!K.rag)ragEmpieza(s,K,pos);
+  const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(K.gunM)K.gunM.visible=false;K.sinArma=true;
+  if(!r.fin){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
+    const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;
+    while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
+    const dx=pos.x-p[42],dz=pos.z-p[44],d=Math.hypot(dx,dz);if(d>RAG_.correa){const k=(d-RAG_.correa)/d*Math.min(1,6*dt);for(let i=0;i<15;i++)for(const Q of [p,r.q]){Q[i*3]+=dx*k;Q[i*3+2]+=dz*k;}} // no se aleja de donde el juego dice que está
+    if(r.calma>0.3||r.t>RAG_.maximo)r.fin=true;}
+  ragHuesos(K,s,pos);return true;
+}
+// al volver a la postura normal, de a poco desde como quedó tirado
+function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);const m=1-suave(S.u);ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(S.q[i]).slerp(t,m);});if(!S.u){K.ragSal=null;}}

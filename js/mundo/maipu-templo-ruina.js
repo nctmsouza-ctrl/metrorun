@@ -134,11 +134,11 @@ function tvDerrumbes(){
   const R=aRand(888);
   // bajada a la cripta: la losa del piso cedió y tapó la escala
   TVS=1;tvPieza("bajada a la cripta",()=>{for(const [u,v,r,al] of [[41,12.9,1.3,1.5],[42.6,13.1,1.4,1.8],[43.7,12.8,1,1.3],[40.4,13.9,0.9,1.1],[42.2,14.2,1,1.2]])tvEscombro(u,v,0,r,al,R,24);});
-  tvPieza("bajada a la cripta",()=>{tvLosaRota([[39.9,12.2,0.5],[42.3,11.9,1.1],[42.6,14.3,1.9],[40.2,14.6,1.3]],0.22,TVC.PIS,5);tvLosaRota([[44.4,12,0.3],[44.5,14.2,0.4],[42.9,14.4,1.7],[42.8,12.2,1.6]],0.2,TVC.PIS,6);});
+  tvPieza("bajada a la cripta",()=>{tvLosaRota([[39.9,12.2,0.3],[42.3,11.9,1],[42.6,14.3,1.6],[40.2,14.6,0.9]],0.22,TVC.PIS,5,0);tvLosaRota([[44.4,12,0.12],[44.5,14.2,0.16],[42.9,14.4,1.35],[42.8,12.2,1.3]],0.2,TVC.PIS,6,0);});
   // sacristía: media losa del techo
-  tvPieza("losa caída",()=>{tvLosaRota([[19.4,18.2,5.2],[21.8,19,4.9],[22.6,16.5,1.4],[20.4,15.6,1.7]],0.25,TVC.CR2,7);});
+  tvPieza("losa caída",()=>{tvEscombro(21,17.8,0.9,1.1,0.9,R,14);tvLosaRota([[19.4,18.2,1.85],[21.8,19,1.75],[22.6,16.7,1.02],[20.6,16,1.08]],0.25,TVC.CR2,7,0.9);});
   // trozos de cornisa y vigas sobre los montones de la nave
-  for(const [u,v,y,l] of [[58.2,3.7,0.5,2.2],[56.4,-19,1.9,2.4],[64.4,21.1,0.9,2.3]]){const g=tvGira(u,v,y),a=g(-l/2,-0.35),b=g(-l/2,0.35),c=g(l/2,0.3),d=g(l/2,-0.4);tvPieza("escombro",()=>tvLosaRota([[...a,0.95],[...b,1.05],[...c,0.35],[...d,0.3]],0.28,TVC.CR2,u|0));}
+  for(const [u,v,y,l] of [[58.2,3.7,0.5,2.2],[56.4,-19,1.9,2.4],[64.4,21.1,0.9,2.3]]){const g=tvGira(u,v,y),a=g(-l/2,-0.35),b=g(-l/2,0.35),c=g(l/2,0.3),d=g(l/2,-0.4);tvPieza("escombro",()=>tvLosaRota([[...a,0.68],[...b,0.76],[...c,0.1],[...d,0.06]],0.28,TVC.CR2,u|0,0));}
   // cielo desprendido: el hormigón de adentro y los fierros colgando
   if(!SIN_DIBUJO)for(const [u,v,r,f] of [[58,3.6,1.5,q=>tvHC(q)-0.93],[56.5,-19,1.4,q=>tvHL(q)-0.62],[64.5,21,1.3,q=>tvHL(q)-0.62]]){const P=[];for(let i=0;i<9;i++){const a=i/9*6.283,q=r*(0.7+R()*0.5);P.push([u+q*Math.cos(a),v+q*Math.sin(a)]);}const H=(a,b)=>f(Math.hypot(a-TV_C,b))-0.12;tvTapa("SIL",P,H,0x6a6458,false);tvAire(()=>{for(let i=0;i<9;i++){const a=R()*6.283,q=r*R()*0.8,x=u+q*Math.cos(a),z=v+q*Math.sin(a),h=H(x,z)+0.1;tvBarra("MET",[x,z,h],[x+(R()-0.5)*0.8,z+(R()-0.5)*0.8,h-0.5-R()*0.9],0.014,0x6a4630,4);}});}
 }

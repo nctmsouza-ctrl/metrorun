@@ -47,8 +47,7 @@ fn(S,al,hh,ro);
     };
     return smoothT(t);
     }; // ya está en la GPU: soltar la copia en RAM
-  const md=[0,0,0];for(let i=0;i<S*S;i+=7)for(let q=0;q<3;q++)md[q]+=al[i*4+q];const R={map:T(al),normalMap:T(nd),roughnessMap:T(rd)},sr=R.map.encoding===THREE.sRGBEncoding;
-  R.medio=md.map(v=>{v/=255*Math.ceil(S*S/7);return sr?Math.pow(v,2.2):v;});return R;}
+  return {map:T(al),normalMap:T(nd),roughnessMap:T(rd)};}
 const ATX={},ATS={};
 (function(){const R=aRand(9091),C=(al,i,r,g,b)=>{al[i*4]=r;al[i*4+1]=g;al[i*4+2]=b;};
   // revoque/estuco pintable (2 m)
@@ -191,24 +190,25 @@ const ATX={},ATS={};
   });
 })();
 /* ---- materiales ---- */
-const HIDU={value:new Float32Array(24).fill(-9)};   // unidades de detalle construidas → su LOD se oculta
+const HID_N=48,HIDU={value:new Float32Array(HID_N).fill(-9)};   // unidades de detalle construidas → su LOD se oculta
 const AQM={},AROUGH={porc:0.12,dark:0.45};
 function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
   m.onBeforeCompile=s=>{
     s.uniforms.uHid=HIDU;
-    s.vertexShader="attribute float aCell;\nuniform float uHid[24];\n"+s.vertexShader.replace("#include <project_vertex>",
-    "#include <project_vertex>\n for(int i=0;i<24;i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");
+    s.vertexShader="attribute float aCell;\nuniform float uHid["+HID_N+"];\n"+s.vertexShader.replace("#include <project_vertex>",
+    "#include <project_vertex>\n for(int i=0;i<"+HID_N+";i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");
   };
   return m;
   }
 const GFU={camPos:{value:camera.position},fogC:{value:scene.fog.color},fogD:{value:scene.fog.density},uHid:HIDU};
 // vidrio lejano: "interior mapping" (piso, cielo, muros, mueble, cortinas, luz encendida o apagada) + reflejo
 const GFAKE=new THREE.ShaderMaterial({uniforms:GFU,
- vertexShader:`attribute float aCell;attribute vec4 aR;attribute vec3 aS;attribute vec2 aW;uniform float uHid[24];
+ vertexShader:`attribute float aCell;attribute vec4 aR;attribute vec3 aS;attribute vec2 aW;uniform float uHid[${HID_N}];
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vN=normal;vR=aR;vS=aS;vW=aW;gl_Position=projectionMatrix*viewMatrix*w;
-for(int i=0;i<24;i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}}`,
+for(int i=0;i<${HID_N};i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}}`,
  fragmentShader:`uniform vec3 camPos;uniform vec3 fogC;uniform float fogD;
+${NIEBLA_GLSL}
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
 void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
@@ -231,7 +231,7 @@ void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-
  float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.);if(e<cw)c=(lit>.5?vec3(.85,.55,.32):vec3(.09,.08,.08))*(.75+.25*sin(vW.x*90.));}
  if(cu>.82&&vW.y>.6)c=lit>.5?vec3(.8,.66,.48):vec3(.1);
  float fr=.05+.6*pow(1.-clamp(-dot(V,n),0.,1.),5.);c=mix(c,fogC*1.7+vec3(.02,.025,.035),fr);
- float dist=length(vWp-camPos);c=mix(c,fogC,1.-exp(-fogD*fogD*dist*dist));gl_FragColor=vec4(c,1.);}`});
+ float dist=length(vWp-camPos);c=mix(mix(c,fogC,1.-exp(-fogD*fogD*dist*dist)),nieToxica(fogC),nieBorde(vec4(vWp.xz,camPos.xz)));gl_FragColor=vec4(c,1.);}`});
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
   if(k==="gfake")return GFX||GFAKE;
   if(k==="lamp")m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
@@ -444,7 +444,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[],A_FINO=new Set(["met","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioCerca
+const ALODM=[],A_FINO=new Set(["met","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));
@@ -464,7 +464,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioCerca;else if(lod&&B.k!=="gfake"&&/^@orq/.test(B.ch))m.userData.cerca=CONFIG.mundo.radioCasas;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";

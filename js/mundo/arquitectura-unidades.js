@@ -28,7 +28,7 @@ AIN=null;
   ACH="";
   return b;
   }
-const AQ_IN=40,AQ_OUT=62;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
+const AQ_IN=CONFIG.mundo.radioArmar,AQ_OUT=AQ_IN+25;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
 function duDist(u,x,z){return Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.z0-z,0,z-u.z1));}
 function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}}
 function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];u.gen=duGen(u);}
@@ -60,7 +60,7 @@ for(const c of u.cols||[])gridDel(c);
   u.st=0;
   setHid();
   }
-// de lejos un interior no se dibuja: queda la fachada cerrada (la versión lejana); los edificios grandes además eligen el piso (cpVer, suVer…)
+// de lejos un interior no se dibuja: queda la misma fachada, con vidrio de interior simulado; los edificios grandes además eligen el piso (cpVer, suVer…)
 // edificio grande en que está el jugador: adentro, los interiores de los demás no se dibujan salvo pegados
 function duGrande(){const x=st.x,z=st.z;for(const g of [typeof PUMAY!=="undefined"&&PUMAY&&PUMAY.u,typeof CITYPOINT!=="undefined"&&CITYPOINT&&CITYPOINT.u,typeof PAJARITOS!=="undefined"&&PAJARITOS&&PAJARITOS.u])if(g&&x>g.x0+4&&x<g.x1-4&&z>g.z0+4&&z<g.z1-4)return g;return null;}
 function duVer(u,d,G){const c=d<(G&&(u.x0+u.x1)/2>G.x0&&(u.x0+u.x1)/2<G.x1&&(u.z0+u.z1)/2>G.z0&&(u.z0+u.z1)/2<G.z1||!G?CONFIG.mundo.radioInteriorVer:10)||typeof TORRE!=="undefined"&&u===TORRE.u,cambia=c!==u.cer;u.cer=c;const F=G?CONFIG.mundo.radioFinoMall:CONFIG.mundo.radioInterior;
@@ -68,7 +68,7 @@ function duVer(u,d,G){const c=d<(G&&(u.x0+u.x1)/2>G.x0&&(u.x0+u.x1)/2<G.x1&&(u.z
     else if(cambia)m.visible=true;}if(cambia)setHid();}
 // desde la calle, los fierros y plásticos de un edificio grande se ven solo de cerca
 const deCalle=(u,m)=>!m.userData.fino||duDist(u,camera.position.x,camera.position.z)<CONFIG.mundo.radioInterior*0.6;
-function setHid(){const a=HIDU.value;a.fill(-9);let i=0;for(const u of DUS)if(u.st===2&&u.cer&&i<24)a[i++]=u.id;}
+function setHid(){const a=HIDU.value;a.fill(-9);let i=0;for(const u of DUS)if(u.st===2&&u.cer&&i<HID_N)a[i++]=u.id;}
 let GFX=null,GFN=0;
 function updArq(dt,force){if(!GFX&&++GFN>3){
   GFX=new THREE.ShaderMaterial({uniforms:GFU,vertexShader:GFAKE.vertexShader,fragmentShader:GFAKE.fragmentShader});
@@ -84,26 +84,20 @@ aqT-=dt;
     for(const u of DUS){const d=duDist(u,x,z);if(u.st===2){if(d>AQ_OUT)freeDU(u);else{nb++;duVer(u,d,GR);}}
       else if(u.st===1&&d>AQ_OUT){u.st=0;u.gen=null;u.S=null;const i=AQQ.indexOf(u);if(i>=0)AQQ.splice(i,1);if(AQCUR===u)AQCUR=null;}
       else if(u.st===0&&d<AQ_IN){u.st=1;AQQ.push(u);}}
-    if(nb>=22){
+    if(nb>=HID_N-2){
       const B=DUS.filter(u=>u.st===2).sort((a,b)=>duDist(b,x,z)-duDist(a,x,z));
-      for(let i=0;i<nb-20;i++)if(duDist(B[i],x,z)>AQ_IN)freeDU(B[i]);
+      for(let i=0;i<nb-HID_N+4;i++)if(duDist(B[i],x,z)>AQ_IN)freeDU(B[i]);
     }
     AQQ.sort((a,b)=>duDist(a,x,z)-duDist(b,x,z));
     const cx=camera.position.x,cz=camera.position.z;
-    // no se dibuja lo que la niebla ya tapa entero (a 2,3/densidad queda el 0,5 %: unos 400 m de día y 300 m de noche)
-    const FR=2.05/Math.max(1e-4,scene.fog.density),LR=Math.min(FR,typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC,duGrande()?CONFIG.mundo.radioDesdeMall:1e9);
-    const DK=typeof distK==="function"?distK():1; // distancia de dibujo elegida en el panel
-    for(const m of ALODM){
-      const s=m.geometry.boundingSphere;
-      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(LR,m.userData.cerca?m.userData.cerca*DK:LR);
-    }
-    lejanasVer(cx,cz,LR,DK);
-    for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.cerca?m.userData.cerca*DK:Math.min(FR,LR+60));}}
+    // ningún edificio cambia ni se apaga a la vista: solo deja de dibujarse lo que una niebla muy espesa tapa entero, y las piezas menudas cuando ya miden menos de un punto
+    const FR=2.6/Math.max(1e-4,scene.fog.density);
+    for(const L of [ALODM,BATM])for(const m of L){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(FR,m.userData.cerca||FR);}}
   torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;
   while((AQCUR||AQQ.length)&&performance.now()-t0<budget){const u=AQCUR||AQQ[0];if(!AQCUR){AQCUR=u;AQQ.shift();}
-    if(DUS.reduce((n,q)=>n+(q.st===2),0)>=24){break;}
+    if(DUS.reduce((n,q)=>n+(q.st===2),0)>=HID_N){break;}
     if(stepDU(u,t0,budget))AQCUR=null;}}
 /* ---- lados del edificio ---- */
 const SDO={f:"-v",b:"+v",l:"-u",r:"+u"},SDI={f:"+v",b:"-v",l:"+u",r:"-u"};

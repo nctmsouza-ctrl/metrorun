@@ -603,9 +603,9 @@ const CONFIG = {
   pantalla: {
     barrasEnemigos: false,  // barra de vida sobre cada enemigo herido
     nombresEnemigos: false, // "Nv 3" o "★ NOMBRE" flotando sobre los enemigos
-    barraJefe: false,       // barra grande del jefe arriba, con su retrato y nombre
+    barraJefe: true,        // línea fina con la vida y el nombre del jefe, solo mientras pelea
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
-    marcasGolpe: false,     // salpicadura y "inflado" del enemigo al pegarle
+    marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
     aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
@@ -637,8 +637,8 @@ const CONFIG = {
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
-      nieblaDia: 0.0068,       // de noche se usa mundo.densidadNiebla
-      brumaAmanecer: 0.003     // niebla de más al amanecer
+      nieblaDia: 0.0013,       // de noche se usa mundo.densidadNiebla
+      brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
       nieblaDia: [0.36, 0.39, 0.33], nieblaTarde: [0.33, 0.19, 0.13],
@@ -648,11 +648,35 @@ const CONFIG = {
     }
   },
 
+  /* ---- Sangre de los golpes y balazos, y señal de tiro a la cabeza (js/juego/efectos-sangre.js). Solo dibujo ---- */
+  sangre: {
+    activa: true,
+    color: 0x6d0d10, oscura: 0x3a0a0c, // personas · infectados y jefes
+    gotas: 9, cabeza: 2.2, // gotas por balazo, y cuánto más en la cabeza
+    muro: 3.2,        // m detrás del herido a los que todavía mancha un muro
+    dura: 30,         // s que queda una mancha
+    lejos: 90,        // m: más lejos no se dibuja
+    marca: 0.28       // s que se ve la señal en la mira
+  },
+
+  /* ---- Cuerpo suelto al morir o caer (js/juego/personajes-ragdoll.js). Solo dibujo ---- */
+  ragdoll: {
+    activo: true,
+    gravedad: 12, aire: 0.5, // m/s² y freno del aire (1/s)
+    roce: 0.45,       // cuánto sigue resbalando un punto que toca el suelo (0 = se pega)
+    empuje: 1.5,      // m/s que recibe el tronco al caer estando parado
+    paso: 1/90,       // s de cada paso del cálculo
+    quieto: 0.09,     // m/s: más lento que esto durante 0,3 s, queda quieto del todo
+    maximo: 5,        // s: de todas formas se detiene aquí
+    correa: 1,        // m: cuánto se puede alejar el cuerpo de la posición del jugador
+    volver: 0.4       // s en pasar a arrastrarse o pararse
+  },
+
   /* ---- Tormenta de arena alrededor del Templo Votivo (js/mundo/tormenta.js) ---- */
   tormenta: {
     zona: { x0: -960, x1: -560, z0: -170, z1: 200 }, // m: rectángulo del recinto y sus calles
     borde: 90,          // m: afuera de la zona, la tormenta se va apagando en esta distancia
-    densidad: 0.030,    // niebla en el centro de la tormenta (afuera: mundo.densidadNiebla)
+    densidad: 0.011,    // niebla en el centro de la tormenta (afuera: mundo.densidadNiebla)
     colorDia: [0.62, 0.50, 0.33], colorNoche: [0.15, 0.11, 0.075],
     granos: 1400, velos: 46, // arena fina que vuela y velos grandes de polvo
     velGranos: 11, velVelos: 7, viento: [1, 0, 0.32] // m/s y dirección (sopla del poniente)
@@ -664,29 +688,32 @@ const CONFIG = {
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     colorNiebla: 0x0b1622,
-    densidadNiebla: 0.0085,  // más alto = niebla más espesa y se ve menos lejos
+    densidadNiebla: 0.0017,  // bruma de noche adentro del mapa: da profundidad y no tapa nada (a 300 m vela un 23 %)
+    // muro de niebla tóxica en los límites del mapa (js/core/niebla.js): afuera de estos rectángulos se espesa rápido
+    nieblaBorde: {
+      real:  { x0: -935, x1: 875, z0: -395, z1: 362 },
+      viejo: { x0: -1005, x1: 860, z0: -570, z1: 435 },
+      espesor: 0.045,                             // por metro: con 50 m de muro ya no se ve nada
+      lejos: 300,                                 // m: más afuera que esto (arena del duelo) no hay muro
+      tinte: [0.94, 1.1, 0.64], suma: [0.006, 0.012, 0] // verde-amarillo sobre el color de la niebla
+    },
     campoVision: 62,         // grados
     campoVisionInterior: 70, // grados en tercera persona dentro de edificios
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
-    distanciaMaxCamara: 900, // m
+    distanciaMaxCamara: 2400, // m: el mapa entero
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
-    radioDetallePC: 380,     // m: más allá, los edificios detallados se ocultan
-    radioCasas: 150,         // m: marcos, antejardines y cobertizos de las casas comunes del Maipú real
-    radioCerca: 120,         // m: marcos, tablas y rejas del Maipú lejano, y los fierros y plásticos de los edificios, solo se dibujan hasta aquí
-    radioMedio: 140,         // m: hormigones chicos, matas de la plaza y ramas finas
-    loteChico: [2000, 300],  // triángulos y m: lotes de edificio más chicos que esto se juntan con los del mismo material en ese cuadro
+    veredas: { ancho: 3.4, franja: 1.1, bandejon: 8, maleza: 5, matas: 0.35 }, // m de vereda, de pasto junto a la solera y medio ancho de un bandejón; cada cuántos m hay maleza; matas por celda (veredas-acabado.js)
+    radioMenudo: 420,        // m: fierros, marcos y piezas de menos de 30 cm; más lejos miden menos de un punto de pantalla. Lo demás de un edificio se dibuja siempre
+    radioTemplo: 220,        // m: el interior del Templo se dibuja hasta aquí; por fuera se ve entero desde cualquier parte
+    radioArmar: 85,          // m: a esta distancia se empieza a armar el interior de un edificio
+    loteChico: [6000, 800],  // triángulos y m: lotes de edificio más chicos que esto se juntan con los del mismo material en ese cuadro
     edificioPesado: 1500,    // triángulos: el lote de un edificio que pasa de esto aparta sus piezas menudas, que de lejos no se ven
     lotePesado: [9000, 300], // triángulos y m: un lote más pesado se parte en cuadros de ese lado
-    radioDesdeMall: 150,     // m: hasta dónde se dibuja la calle desde adentro de un mall
     radioFinoMall: 9,        // m: adentro de un mall, los fierros y plásticos de cada sector (miden unos 24 m) se dibujan hasta aquí
     radioOtroPiso: 12,       // m: en el mall chico, los muebles del piso en que no se está
-    radioTextura: 110,       // m: más lejos, los edificios se dibujan sin textura y de una sola vez por cuadro (arquitectura-lejana.js)
-    cuadroLejano: 150,       // m: lado de ese cuadro
-    piezaLejana: 0.04,       // m²: las piezas más chicas no entran en la versión lejana
-    radioInteriorVer: 30,    // m: más lejos, un interior no se dibuja y la puerta se ve cerrada u oscura
-    radioInterior: 20,       // m: los fierros y plásticos de un interior se dibujan hasta esta distancia del edificio
-    radioFierros: 180,       // m: barandas y fierros de la plaza (de lejos miden menos de un punto de pantalla)
+    radioInteriorVer: 70,    // m: más lejos, un interior no se dibuja y la ventana muestra uno simulado
+    radioInterior: 40,       // m: los fierros y plásticos de un interior se dibujan hasta esta distancia del edificio
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
@@ -694,18 +721,9 @@ const CONFIG = {
     detalleZombi: [14, 36],  // m: hasta dónde un zombi usa la malla fina y la media (más lejos, la simple)
     zombisFinos: 12,         // y como máximo cuántos a la vez usan la fina (los más cercanos): una horda encima tuyo es lo más pesado de dibujar
     calidades: {
-      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  radioDetalle: 440, lluvia: 700 },
-      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  radioDetalle: 380, lluvia: 520 },
-      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, radioDetalle: 240, lluvia: 260 }
-    },
-    // distancia de dibujo (panel T): multiplica los radios de detalle de casas, edificios, textura y fierros.
-    // Con "lejana" o más, la niebla ya tapa entero lo que se apaga: no se ve aparecer nada
-    distancia: "lejana",
-    distancias: {
-      corta:  { k: 0.8, nombre: "Corta (la más liviana)" },
-      normal: { k: 1.0, nombre: "Normal (la de antes)" },
-      lejana: { k: 1.8, nombre: "Lejana (casas con detalle hasta que las tapa la niebla)" },
-      maxima: { k: 2.6, nombre: "Máxima (todo con detalle, para PC potente)" }
+      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  lluvia: 700 },
+      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  lluvia: 520 },
+      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, lluvia: 260 }
     }
   },
 

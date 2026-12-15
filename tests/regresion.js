@@ -369,7 +369,7 @@ const PRUEBAS = {
       });
     }
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - 0.72) < 0.02 && r[1].niebla === 0.0085 && r[13].niebla < 0.0075 && r[19.5].sol < r[13].sol;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - 0.72) < 0.02 && r[1].niebla === 0.0017 && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
@@ -969,7 +969,7 @@ const PRUEBAS = {
       const campsTemplo = camps.filter(c => c.temple).length;
       s.invuln = 999; s.x = -802; s.y = 0; s.z = 16; s.vx = s.vz = s.vy = 0;
       for (let i = 0; i < 35; i++) updCombat(0.1);
-      CONFIG.pantalla.barraJefe = true; // apagada de fábrica; aquí se comprueba que se puede volver a encender
+      CONFIG.pantalla.barraJefe = true; // encendida de fábrica; solo se ve mientras el jefe pelea
       hud(0.05);
       const activos = __cv.enemies.length;
       const jefes = __cv.enemies.filter(e => e.isBoss).map(e => e.name);

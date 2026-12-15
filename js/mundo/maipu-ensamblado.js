@@ -102,7 +102,7 @@ if(zonaVa("feria"))buildFeria();
 if(zonaVa("torre"))torreRegistrar();
 vecinosUsar();
 estanqueConstruir();
-flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));lejanasArmar();
+flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));
 buildGrid();
 if(MAIPU_REAL_ON){comunidadesConstruir();flushBatches();} // puestos y parapetos de las comunidades humanas (necesita la grilla de choques)
 

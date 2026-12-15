@@ -126,21 +126,17 @@ function mrFranjas(P,paso){
 const mrEnPumay=(x,z)=>x>pyX(PY_W)&&x<pyX(PY_E)&&z>pyZ(PY_N)&&z<pyZ(PY_S);
 const mrEnPajaritos=(x,z)=>x>pyX(PJ_W)&&x<pyX(PJ_E)&&z>pyZ(PJ_N)&&z<pyZ(PJ_S);
 function maipuReal(){
-  const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,VER="r|"+hx(0x6e6a64),VER_C="r|"+hx(0x55524d),PLZ_="p|"+hx(0x8a8276),SEND="q|"+hx(0x9a9286);
+  const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,SEND="q|"+hx(0x9a9286);
+  vrMateriales();
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
-  const losa=(r0,key)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,key);}; // sin tapar la bajada de City Point
-  const losa1=(r,key)=>{
+  const losa=(r0,tipo)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,tipo);}; // sin tapar la bajada de City Point
+  const losa1=(r,tipo)=>{
     const [x0,x1,z0,z1]=r,w=x1-x0,d=z1-z0;
     addBox((x0+x1)/2,0,(z0+z1)/2,w,SOL,d,"f");
-    if(SIN_DIBUJO)return;
-    quad(key,[x0,SOL,z1],[x1,SOL,z1],[x1,SOL,z0],[x0,SOL,z0],0,1,0,w/2.4,d/2.4);
-    quad(VER_C,[x0,0,z1],[x1,0,z1],[x1,SOL,z1],[x0,SOL,z1],0,0,1,w/3,0.05);
-    quad(VER_C,[x1,0,z0],[x0,0,z0],[x0,SOL,z0],[x1,SOL,z0],0,0,-1,w/3,0.05);
-    quad(VER_C,[x1,0,z1],[x1,0,z0],[x1,SOL,z0],[x1,SOL,z1],1,0,0,d/3,0.05);
-    quad(VER_C,[x0,0,z0],[x0,0,z1],[x0,SOL,z1],[x0,SOL,z0],-1,0,0,d/3,0.05);
+    if(!SIN_DIBUJO)VR.losas.push([x0,x1,z0,z1,tipo]); // las dibuja veredas-acabado.js
   };
-  for(const r of M.veredas)losa(r,VER);
-  for(const r of M.plazas)losa(r,PLZ_);
+  for(const r of M.veredas)losa(r,1);
+  for(const r of M.plazas)losa(r,2);
   // senderos de la plaza: franjas de baldosa apenas sobre la losa
   if(!SIN_DIBUJO)for(const [w,P] of M.senderos){
     if(!w)continue;

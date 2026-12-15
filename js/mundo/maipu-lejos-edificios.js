@@ -18,7 +18,7 @@ function ljMateriales(){if(SIN_DIBUJO||MATB.LJ_EST)return;const R=aRand(4410),r=
     x.strokeStyle=pzGris(80,0.35);x.lineWidth=1;for(let i=0;i<3;i++){let a=R()*S,b=R()*S;x.beginPath();x.moveTo(a,b);for(let k=0;k<9;k++)x.lineTo(a+=r(-14,14),b+=r(4,20));x.stroke();}},{strength:1.5,ns:0.6,roMin:0.62,roMax:0.95});
   MATB.LJ_LAD=pzTex(512,(x,S)=>{x.fillStyle=pzGris(150);x.fillRect(0,0,S,S);const n=24,h=S/n,w=S/8;for(let j=0;j<n;j++)for(let i=-1;i<8;i++){x.fillStyle=pzGris(r(165,225)|0);x.fillRect(i*w+(j%2)*w/2+1.5,j*h+1.5,w-3,h-3);}for(let i=0;i<5000;i++){x.fillStyle=pzGris(R()<0.5?90:240,r(0.05,0.18));x.fillRect(R()*S,R()*S,2,2);}},{strength:2.4,ns:0.8,roMin:0.6,roMax:0.95});}
 const LJ_ESC={LJ_EST:5,LJ_LAD:2};
-// "d|color": detalle chico, en trozos de 125 m que se ocultan pasado CONFIG.mundo.radioCerca
+// "d|color": detalle chico, en trozos de 125 m que se ocultan pasado CONFIG.mundo.radioMenudo
 function ljQ(k,a,b,c,d,nx,ny,nz){if(SIN_DIBUJO)return;if(k[0]==="d"){const B=bat("R@c"+Math.floor((a[0]+1200)/125)+"."+Math.floor((a[2]+800)/125)),K=vcOf("r"+k.slice(1)),n=B.n,u=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/3,v=Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2])/3;
     [a,b,c,d].forEach((p,q)=>{B.pos.p3(p[0],p[1],p[2]);B.nor.p3(nx,ny,nz);B.col.p3(K[1],K[2],K[3]);B.uv.p2(q%3?u:0,q>1?v:0);});B.idx.p3(n,n+1,n+2);B.idx.p3(n,n+2,n+3);B.n+=4;return;}
   const i=k.indexOf("|");if(!LJ_ESC[k.slice(0,i)])return quad(k,a,b,c,d,nx,ny,nz);const m=k.slice(0,i),e=LJ_ESC[m],B=bat(m+"@"+Math.floor((a[0]+1200)/500)+"."+Math.floor((a[2]+800)/500)),K=pzCol(+k.slice(i+1)),L=Math.hypot(nx,nz)||1,n=B.n;

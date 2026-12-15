@@ -20,7 +20,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #start button:hover{background:var(--acero)}
 #start button:focus-visible,#start input:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
 #start [hidden]{display:none!important}
-#stage:has(>#start:not([style*=none]))>:is(#cross,#mm,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden}
+#stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden}
 #menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
 #menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
 #menuInicio p{margin:.2em 0;font-size:1.3em;color:var(--polvo)}

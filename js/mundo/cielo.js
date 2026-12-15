@@ -34,7 +34,7 @@ const skyDome = (function () {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
-    fragmentShader: `
+    fragmentShader: NIEBLA_GLSL + `
       varying vec3 vDir;
       uniform float uTime;
       uniform vec3 uMoon;
@@ -246,7 +246,7 @@ const skyDome = (function () {
 
         // 6. Acople exacto al color de niebla bajo y en el horizonte (cero corte visible detrás de edificios)
         float horizonBlend = 1.0 - smoothstep(-0.01, 0.17, d.y); // bruma alta en el horizonte: tapa el borde del mundo
-        col = mix(col, uFogColor, horizonBlend);
+        col = mix(col, nieToxica(uFogColor), horizonBlend); // es el muro de niebla tóxica de los bordes (niebla.js)
 
         // humo de incendios lejanos; de noche se ve el fuego en su base
         float h1 = humo(d, vec2(-0.906, -0.423), 0.24, 3.1), h2 = humo(d, vec2(0.174, 0.985), 0.17, 11.7),

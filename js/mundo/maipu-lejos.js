@@ -5,7 +5,7 @@
    el acceso del Templo hacia el poniente el terreno baja después, al final de la construcción (maipu-templo-relieve.js).
    Corre igual en el servidor (solo choques). Script clásico. */
 "use strict";
-const LJ={C:2,Y:0.15,G:null,H:new Map(),COL:{9:0x67763f,1:0x6e6a64,2:0x5c6a40,3:0x8a6244,4:0x3f4144,5:0x2c5560,6:0x77736a,7:0x7c4434,8:0x6d6350}};
+const LJ={C:2,Y:0.15,G:null,H:new Map()};
 const LJ_TIERRA=[[-275,-165,-220,-30],[-275,-170,135,262],[-170,160,215,262]];
 const ljEn=(q,x,z)=>x>q[0]&&x<q[1]&&z>q[2]&&z<q[3];
 const ljNuevo=(x,z)=>!ljEn(MAIPU_LEJOS.VIEJO,x,z)||ljEn(MAIPU_LEJOS.PARCHE,x,z);
@@ -16,7 +16,7 @@ const ljTocaHoyo=P=>{const h=CONFIG.piscinaReal.hoyo;let a=1e9,b=-1e9,c=1e9,d=-1
 function lejosSin(M){const q=MAIPU_LEJOS.PARCHE,corta=([a,b,c,d])=>{if(b<=q[0]||a>=q[1]||d<=q[2]||c>=q[3])return [[a,b,c,d]];
     const o=[],z0=Math.max(c,q[2]),z1=Math.min(d,q[3]);if(c<z0)o.push([a,b,c,z0]);if(d>z1)o.push([a,b,z1,d]);if(a<q[0])o.push([a,q[0],z0,z1]);if(b>q[1])o.push([q[1],b,z0,z1]);return o;};
   return Object.assign({},M,{veredas:M.veredas.flatMap(corta),plazas:M.plazas.flatMap(corta)});}
-function maipuLejos(){QFINO=2;ljGrilla();ljChoques();barriosConstruir();ljEdificios();barriosPlazas();if(!SIN_DIBUJO)ljDibujo();ljCalle();ljArboles();LJ.G=null;LJ.H.clear();QFINO=0;}
+function maipuLejos(){QFINO=2;ljGrilla();ljChoques();barriosConstruir();ljEdificios();barriosPlazas();if(!SIN_DIBUJO){ljDibujo();veredasAcabado();}ljCalle();ljArboles();LJ.G=null;LJ.H.clear();QFINO=0;}
 /* ---- la grilla: d = distancia de cada nudo al borde de la calzada más cercana (negativa adentro) ---- */
 function ljGrilla(){const [X0,X1,Z0,Z1]=MAIPU_LEJOS.R,C=LJ.C,nx=(X1-X0)/C,nz=(Z1-Z0)/C,W=nx+1,d=new Float32Array(W*(nz+1)).fill(9),T=new Uint8Array(nx*nz);
   for(const [w,,P] of MAIPU_LEJOS.calles){const r=w/20,m=r+7;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,u=bx-ax,v=bz-az,l=u*u+v*v||1;
@@ -45,27 +45,15 @@ function ljBarra(a,b,r,k){const u=b[0]-a[0],v=b[2]-a[2],E=Math.abs(b[1]-a[1])>Ma
 function ljCaja(x,y,z,w,h,d,g,k,top){const c=Math.cos(g),s=Math.sin(g),P=(a,q,b)=>[x+a*c+b*s,q,z-a*s+b*c],W=w/2,D=d/2,H=y+h;
   ljQ(k,P(-W,y,D),P(W,y,D),P(W,H,D),P(-W,H,D),s,0,c);ljQ(k,P(W,y,-D),P(-W,y,-D),P(-W,H,-D),P(W,H,-D),-s,0,-c);ljQ(k,P(W,y,D),P(W,y,-D),P(W,H,-D),P(W,H,D),c,0,-s);ljQ(k,P(-W,y,-D),P(-W,y,D),P(-W,H,D),P(-W,H,-D),-c,0,s);ljQ(top||k,P(-W,H,D),P(W,H,D),P(W,H,-D),P(-W,H,-D),0,1,0);}
 /* ---- dibujo del suelo ---- */
-function ljDibujo(){const {X0,Z0,nx,nz,W,d,T}=LJ.G,C=LJ.C,Y=LJ.Y,K=k=>(k===1||k===4||k===6||k===7?"r|":"g|")+hx(LJ.COL[k]),SOLERA="d|"+hx(0x8b877d),CARA="d|"+hx(0x55524d);
-  const lleno=(i,j)=>{const k=j*W+i;return d[k]>0&&d[k+1]>0&&d[k+W]>0&&d[k+W+1]>0;};
-  ljRects(nx,nz,(i,j)=>T[j*nx+i]&&lleno(i,j)?T[j*nx+i]:0,(a,b,c,e,k)=>{const x0=X0+a*C,x1=X0+b*C,z0=Z0+c*C,z1=Z0+e*C;quad(K(k),[x0,Y,z1],[x1,Y,z1],[x1,Y,z0],[x0,Y,z0],0,1,0);});
-  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){if(!T[j*nx+i])continue;const x=X0+i*C,z=Z0+j*C,k=j*W+i;
-    // borde con el sector viejo o con el fin del mapa: la cara de la losa
-    for(const [a,b,p,q,nX,nZ] of [[-1,0,[x,z],[x,z+C],-1,0],[1,0,[x+C,z+C],[x+C,z],1,0],[0,-1,[x+C,z],[x,z],0,-1],[0,1,[x,z+C],[x+C,z+C],0,1]]){const u=i+a,v=j+b;if((u<0||v<0||u>=nx||v>=nz||!T[v*nx+u])&&ljD(p[0]+(q[0]-p[0])/2-nX*0.3,p[1]+(q[1]-p[1])/2-nZ*0.3)>0)ljQ(CARA,[p[0],0,p[1]],[q[0],0,q[1]],[q[0],Y,q[1]],[p[0],Y,p[1]],nX,0,nZ);}
-    if(lleno(i,j))continue;
-    // celda cortada por la calle: el pedazo de vereda y su solera
-    const N=[[x,z+C,d[k+W]],[x+C,z+C,d[k+W+1]],[x+C,z,d[k+1]],[x,z,d[k]]];if(N.every(n=>n[2]<=0))continue;const P=[],B=[];
-    for(let q=0;q<4;q++){const a=N[q],b=N[(q+1)%4];if(a[2]>0)P.push([a[0],a[1]]);if((a[2]>0)!==(b[2]>0)){const t=a[2]/(a[2]-b[2]),c=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];P.push(c);B.push([c,a[2]>0]);}}
-    for(let q=1;q+1<P.length;q+=2){const a=P[0],b=P[q],c=P[q+1],e=P[q+2]||c;quad(K(1),[a[0],Y,a[1]],[b[0],Y,b[1]],[c[0],Y,c[1]],[e[0],Y,e[1]],0,1,0);}
-    if(B.length===2){const s=B.find(b=>b[1]),e=B.find(b=>!b[1]);if(!s||!e)continue;const p=s[0],q=e[0],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<0.02)continue;const nX=-(q[1]-p[1])/L,nZ=(q[0]-p[0])/L,g=0.16;
-      ljQ(CARA,[p[0],0,p[1]],[q[0],0,q[1]],[q[0],Y,q[1]],[p[0],Y,p[1]],nX,0,nZ);
-      ljQ(SOLERA,[p[0],Y+0.006,p[1]],[q[0],Y+0.006,q[1]],[q[0]-nX*g,Y+0.006,q[1]-nZ*g],[p[0]-nX*g,Y+0.006,p[1]-nZ*g],0,1,0);}}
+// las veredas, soleras, bandejones y sitios van en veredas-acabado.js; aquí, las áreas con forma propia y los senderos
+function ljDibujo(){const {X0,Z0,nx,nz,W,d,T}=LJ.G,C=LJ.C,Y=LJ.Y;
   LJ.FINAS.forEach(([k,P],o)=>{const V=[];for(let i=0;i<P.length;i+=2)V.push(new THREE.Vector2(P[i]/10,P[i+1]/10));let y=Y+0.012;for(let q=0;q<o;q++){const F=LJ.FINAS[q][1],U=[];for(let i=0;i<F.length;i+=2)U.push([F[i]/10,F[i+1]/10]);if(ljPol(V[0].x,V[0].y,U)||ljPol((V[0].x+V[V.length>>1].x)/2,(V[0].y+V[V.length>>1].y)/2,U))y+=0.014;}
-    for(const f of THREE.ShapeUtils.triangulateShape(V,[])){let [a,b,c]=f.map(i=>V[i]);if((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y)<0)[b,c]=[c,b];quad(K(k),[a.x,y,a.y],[b.x,y,b.y],[c.x,y,c.y],[c.x,y,c.y],0,1,0);}});
+    for(const f of THREE.ShapeUtils.triangulateShape(V,[])){let [a,b,c]=f.map(i=>V[i]);if((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y)<0)[b,c]=[c,b];vrPiso(VR_SUELO[k],[[a.x,a.y],[b.x,b.y],[c.x,c.y]],y);}});
   // sitios de tierra entre las casas del borde poniente y sur del sector de la plaza, que eran pura losa
-  ljRects(nx,nz,(i,j)=>{const x=X0+i*C+1,z=Z0+j*C+1;return !T[j*nx+i]&&LJ_TIERRA.some(q=>ljEn(q,x,z))&&Math.min(d[j*W+i],d[j*W+i+1],d[(j+1)*W+i],d[(j+1)*W+i+1])>3?8:0;},(a,b,c,e)=>{const x0=X0+a*C,x1=X0+b*C,z0=Z0+c*C,z1=Z0+e*C,y=Y+0.011;quad(K(8),[x0,y,z1],[x1,y,z1],[x1,y,z0],[x0,y,z0],0,1,0);});
+  ljRects(nx,nz,(i,j)=>{const x=X0+i*C+1,z=Z0+j*C+1;return !T[j*nx+i]&&LJ_TIERRA.some(q=>ljEn(q,x,z))&&Math.min(d[j*W+i],d[j*W+i+1],d[(j+1)*W+i],d[(j+1)*W+i+1])>3?8:0;},(a,b,c,e)=>{const x0=X0+a*C,x1=X0+b*C,z0=Z0+c*C,z1=Z0+e*C,y=Y+0.011;vrPiso(VR_SUELO[8],[[x0,z1],[x1,z1],[x1,z0],[x0,z0]],y);});
   // senderos de plazas y parques
   for(const [w,P] of MAIPU_LEJOS.sendas)for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,L=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(L/6));
-    for(let k=0;k<n;k++){const x=lerp(ax,bx,(k+0.5)/n),z=lerp(az,bz,(k+0.5)/n);if(!ljNuevo(x,z)||ljD(x,z)<0.6)continue;const u=(bx-ax)/L,v=(bz-az)/L,h=L/n/2,o=w/20,c=(a,b)=>[x+u*a-v*b,Y+0.055,z+v*a+u*b];quad("r|"+hx(0x8c8272),c(-h,o),c(h,o),c(h,-o),c(-h,-o),0,1,0);}}}
+    for(let k=0;k<n;k++){const x=lerp(ax,bx,(k+0.5)/n),z=lerp(az,bz,(k+0.5)/n);if(!ljNuevo(x,z)||ljD(x,z)<0.6)continue;const u=(bx-ax)/L,v=(bz-az)/L,h=L/n/2,o=w/20,c=(a,b)=>[x+u*a-v*b,z+v*a+u*b];pzPiso("PZ_PAR",[c(-h,o),c(h,o),c(h,-o),c(-h,-o)],Y+0.055,0x8c8272);}}}
 /* ---- árboles: en los parques y salteados en las veredas ---- */
 function ljArboles(){const R=aRand(4403),pone=(x,z,h)=>{if(!ljEn([-952,890,-431,391],x,z)||!ljNuevo(x,z)||ljD(x,z)<1.1||ljOcupa(x,z,2.2)||ljSin(x,z)||LJ.AR.some(a=>Math.abs(a[0]-x)<4.5&&Math.abs(a[1]-z)<4.5))return;LJ.AR.push([x,z]);pzArbol(x,z,h,R()<0.2?2:R()<0.5?1:0,LJ.Y+0.002,5000+LJ.AR.length);};LJ.AR=[];PZ_LEVE=true;
   for(const [k,P] of MAIPU_LEJOS.areas){if(k!==2)continue;const V=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<P.length;i+=2){const x=P[i]/10,z=P[i+1]/10;V.push([x,z]);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}

@@ -1,0 +1,56 @@
+/* Metrorunners · js/juego/efectos-sangre.js — la sangre de los balazos (gotas, rocío y manchas en el suelo y los muros) y la señal de tiro a la cabeza:
+   cuatro trazos en la mira y un golpe seco. Se carga después de js/juego/efectos-tiro.js. Solo dibuja: no toca el daño y usa Math.random,
+   nunca simRnd, para no alterar la simulación compartida en red. Medidas en CONFIG.sangre. Script clásico. */
+"use strict";
+// ¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura
+const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.jx?zona===(e.jx==="ahogado"?3:1):!!cabeza;
+const SANGRE=(function(){
+  if(SIN_DIBUJO)return {tiro(){},salpica(){},marca(){},upd(){}};
+  const S=CONFIG.sangre,al=(a,b)=>a+(b-a)*Math.random(),_m=new THREE.Matrix4(),_0=new THREE.Matrix4().makeScale(0,0,0),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_g=new THREE.Quaternion(),_s=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1),_c=new THREE.Color();
+  const malla=(g,m,n)=>{const M=new THREE.InstancedMesh(g,m,n);M.frustumCulled=false;M.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<n;i++){M.setMatrixAt(i,_0);M.setColorAt(i,_c.setHex(S.color));}scene.add(M);return M;};
+  // gotas: esferas chicas que se alargan hacia donde van
+  const NG=150,G=[],mG=malla(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.28,metalness:0}),NG);let ig=0,vivas=0;
+  for(let i=0;i<NG;i++)G.push({t:0,p:[0,0,0],v:[0,0,0],r:0,col:0,piso:0,deja:false});
+  // rocío: nube corta en el punto del impacto
+  const R=[];for(let i=0;i<12;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
+  // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas
+  const ND=40,D=[0,1,2].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
+    const gota=(a,d,q)=>{x.beginPath();x.ellipse(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+d/90),q,a,0,7);x.fill();};
+    x.beginPath();const B=26;for(let i=0;i<=B;i++){const a=i/B*6.2832,q=n*(0.13+0.07*r())*(1+(i%3?0:0.35*r()));x.lineTo(n/2+Math.cos(a)*q,n/2+Math.sin(a)*q);}x.fill();
+    for(let i=0;i<46;i++){const a=r()*6.2832,d=n*(0.14+0.32*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(2+r()*7)+0.8);}
+    const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
+  // techo de lo que hay bajo (x,z), sin pasar de y
+  function piso(x,z,y){let m=enHondo(x,z)?-99:0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
+  function mancha(x,y,z,nx,ny,nz,tam,col){const d=D[Math.random()*3|0],i=d.i++%ND,m=d.L[i];
+    m.p.set(x+nx*0.012,y+ny*0.012,z+nz*0.012);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
+  // detrás del herido, si hay un muro cerca, queda la salpicadura
+  function muro(x,y,z,d,col,k){const L=rayoMuro(x,y,z,d[0],d[1],d[2],S.muro);if(L>=S.muro)return;const X=x+d[0]*L,Y=y+d[1]*L,Z=z+d[2]*L;let mejor=0.06,n=null;
+    for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1)){if(X<b.x0-0.05||X>b.x1+0.05||Z<b.z0-0.05||Z>b.z1+0.05||Y<b.y0||Y>b.y1+0.05)continue;for(const [q,a] of [[Math.abs(X-b.x0),[-1,0,0]],[Math.abs(X-b.x1),[1,0,0]],[Math.abs(Z-b.z0),[0,0,-1]],[Math.abs(Z-b.z1),[0,0,1]],[Math.abs(Y-b.y1),[0,1,0]]])if(q<mejor&&a[0]*d[0]+a[1]*d[1]+a[2]*d[2]<0){mejor=q;n=a;}}
+    if(n)mancha(X,Y,Z,n[0],n[1],n[2],al(0.5,0.9)*k*(1-0.45*L/S.muro),col);}
+  // x,y,z: dónde entró la bala · dx,dy,dz: hacia dónde iba · k: cuánta (1 = cuerpo, más en la cabeza)
+  function salpica(x,y,z,dx,dy,dz,k,col=S.color){
+    if(efectosMudos||!S.activa||Math.hypot(x-camera.position.x,z-camera.position.z)>S.lejos)return;
+    const l=Math.hypot(dx,dy,dz)||1,d=[dx/l,dy/l,dz/l],n=Math.round(S.gotas*k),p0=piso(x+d[0]*0.6,z+d[2]*0.6,y);
+    for(let i=0;i<n;i++){const g=G[ig++%NG],atras=i%4===0?-0.45:1,f=al(0.8,4.2)*atras;g.t=al(0.6,1.5);g.r=al(0.006,0.019)*(i%5?1:1.5);g.col=col;g.deja=i%4===1;g.piso=p0;
+      g.p[0]=x+d[0]*0.1*atras;g.p[1]=y;g.p[2]=z+d[2]*0.1*atras;g.v[0]=d[0]*f+al(-1,1);g.v[1]=d[1]*f+al(0,2.1)*(0.7+k*0.3);g.v[2]=d[2]*f+al(-1,1);mG.setColorAt((ig-1)%NG,_c.setHex(col));}
+    mG.instanceColor.needsUpdate=true;vivas=1;
+    for(let i=0;i<(k>1.3?3:1);i++){const r=R[ir++%R.length];r.s.material.color.setHex(col);r.s.position.set(x+d[0]*0.12*i,y,z+d[2]*0.12*i);r.t=r.d=al(0.22,0.4);r.k=al(0.35,0.5)*Math.min(1.7,k);r.v=[d[0]*al(0.5,1.6),al(0,0.4),d[2]*al(0.5,1.6)];r.s.visible=true;}
+    muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
+  }
+  // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
+  function tiro(e,x,y,z,dx,dy,dz,cab,zona){if(e.ari&&!cab)return;salpica(x,y,z,dx,dy,dz,cab?S.cabeza:1,e.hu||e.jx==="humano"?S.color:S.oscura);}
+  // señal de tiro a la cabeza, solo para quien disparó
+  const mk=document.createElement("div");mk.id="pega";mk.innerHTML="<i></i><i></i><i></i><i></i>";$("cross").after(mk);let mT=0;
+  function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
+  function upd(dt){
+    if(mT>0){mT-=dt;mk.style.opacity=clamp(mT/(S.marca*0.6),0,1);mk.style.setProperty("--a",(0.45+0.55*clamp(1-(S.marca-mT)/0.07,0,1)).toFixed(2)+"em");}
+    for(const r of R)if(r.t>0){r.t-=dt;const f=1-r.t/r.d;if(r.t<=0){r.s.visible=false;continue;}for(let a=0;a<3;a++)r.s.position.setComponent(a,r.s.position.getComponent(a)+r.v[a]*dt);r.s.scale.setScalar(r.k*(0.45+f));r.s.material.opacity=0.75*(1-f);}
+    if(vivas){vivas=0;for(let i=0;i<NG;i++){const g=G[i];if(!(g.t>0))continue;g.t-=dt;g.v[1]-=9.8*dt;for(let a=0;a<3;a++)g.p[a]+=g.v[a]*dt;
+        if(g.p[1]<=g.piso+0.01){if(g.deja){const y=piso(g.p[0],g.p[2],g.piso+0.3);if(y>-50)mancha(g.p[0],y,g.p[2],0,1,0,al(0.14,0.5),g.col);}g.t=0;}
+        if(g.t<=0){mG.setMatrixAt(i,_0);continue;}
+        vivas=1;const v=Math.hypot(...g.v);_q.setFromUnitVectors(_Z,_n.set(g.v[0]/v,g.v[1]/v,g.v[2]/v));mG.setMatrixAt(i,_m.compose(_p.set(g.p[0],g.p[1],g.p[2]),_q,_s.set(g.r,g.r,g.r*(1+Math.min(3,v*0.6)))));}
+      mG.instanceMatrix.needsUpdate=true;}
+    for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*Math.min(1,0.55+(m.d-m.t)*5)*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
+  }
+  return {tiro,salpica,marca,upd,_:{G,D,mk}};
+})();

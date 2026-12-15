@@ -103,7 +103,7 @@ function tvDeambulatorio(){
   // camarín: sala detrás de la imagen; del norte solo quedan escombros
   tvPieza("gradas camarín",()=>{const a=par(0.985),P=[a[0],[14.2,5.2]],Q=[...TVO.tam.slice(0,-2).map(p=>[p[0]+0.35,p[1]*0.98]).filter(p=>p[1]<a[1][1]-0.3)];
     tvPrisma("LIS",[...P,[14.2,-5.2],[a[0][0],-a[0][1]],[a[1][0],-a[1][1]],...Q.slice(1).reverse().map(p=>[p[0],-p[1]]),...Q,a[1]],0,TV_CAM,TVC.CR2,{mt:"PIS",ct:TVC.PIS,tag:"f",paso:0.4});});
-  const R=aRand(88);TVS=1;tvEscombro(12.4,8.6,TV_CAM,2,3,R,22,true);tvEscombro(10.6,10.6,TV_CAM,1.8,3,R,18,true);TVS=1;
+  const R=aRand(88);TVS=1;tvEscombro(12.4,8.6,0,2.3,3.1,R,22,true);tvEscombro(10.6,10.6,0,2,2.9,R,18,true);TVS=1;
   tvLugar("camarín de la Virgen",12,0,TV_CAM);tvCofre("camarin","ALCANCÍA DEL CAMARÍN",10.6,-3.4,TV_CAM,"civic",{scrap:4,energy:1});
   tvPieza("vitrina camarín",()=>tvCaja("MAD",8.2,0,TV_CAM,2.6,0.6,1,Math.PI/2,TVC.MAD,{}));
 }

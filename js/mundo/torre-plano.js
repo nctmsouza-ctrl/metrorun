@@ -172,8 +172,8 @@ function torreArmarPiezas(){
 /* ---- qué pisos se dibujan: el interior del piso donde uno está, y de ese piso la mitad más cercana; en los demás, el vidrio con interior simulado ---- */
 function torreVer(){
   const u=TORRE.u,C=camera.position,dentro=Math.abs(C.x-TW.x)<22&&Math.abs(C.z-TW.z)<13,p=C.y<5.4?0:Math.round((C.y-2.2)/TW.FH),lejos=Math.hypot(C.x-TW.x,C.z-TW.z);
-  if(!TORRE.mallas&&lejos<160)torreArmarPiezas();
-  if(TORRE.mallas){TORRE.mallas.visible=lejos<160;for(const M of TORRE.mallas.children)M.visible=M.name==="clima"||M.name==="estanque"||lejos<30;}
+  if(!TORRE.mallas&&lejos<260)torreArmarPiezas();
+  if(TORRE.mallas){for(const M of TORRE.mallas.children)M.visible=M.name==="clima"||M.name==="estanque"||lejos<CONFIG.mundo.radioInteriorVer;}
   if(!u||u.st!==2||!u.meshes){TORRE.ve="";return;}
   const du=C.x-TW.x,ve=p+(dentro?"d":"a")+(du<8?"o":"")+(du>-8?"e":"");if(TORRE.ve===ve)return;TORRE.ve=ve;
   for(const M of u.meshes){const c=M.userData.ch;if(!c)continue;const k=parseInt(c.slice(2)),la=c[c.length-1],si=dentro?k===p&&(la!=="o"&&la!=="e"||ve.includes(la)):k===0;M.visible=c[1]==="p"?si:!si&&!dentro;}
