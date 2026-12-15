@@ -396,7 +396,7 @@ function humanoPiensa(e,dt){
   if(v>0.3&&!(g.est==="combate"&&T-h.veT<0.6))humMirarA(e,e.x+h.vx,e.z+h.vz,dt);
   e.g.position.set(e.x,e.y,e.z);
   e.h=h.agacha?1.2:1.8;
-  e.agacha=h.agacha;e.apunta=g.est==="combate";
+  e.agacha=h.agacha;e.apunta=g.est==="combate"&&(v<3.2||T-h.veT<0.6&&h.arma!=="cerrojo"&&h.arma!=="bombeo"); // corriendo sin ver a nadie, el arma baja
   if(e.zm)zAnimate(e,dt,v);
   const s=e.px.st;s.x=e.x;s.y=e.y;s.z=e.z;s.vx=e.vx;s.vz=e.vz;s.hp=e.hp;s.sigilo=h.agacha;
   if(!SIN_DIBUJO)dibujarEnemigo(e);

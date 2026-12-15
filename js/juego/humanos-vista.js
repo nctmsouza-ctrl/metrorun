@@ -77,9 +77,9 @@ const HUV=(function(){
     s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y; // misma convención que el jugador: mira hacia (-sen, -cos)
     const hv=Math.hypot(s.vx,s.vz);
     s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
-    // brazosArma (personajes-anim.js) levanta el arma solo si aimT>0: peleando siempre, salvo que corra sin haber disparado recién
+    // brazosArma (personajes-anim.js) levanta el arma solo si aimT>0: lo dice e.apunta (humanos.js) o un tiro recién hecho
     m.tiro=Math.max(0,(m.tiro||0)-dt);m.pat=(m.pat||0)*Math.exp(-14*dt);
-    s.aimT=m.tiro>0||e.apunta&&hv<3.2?0.3:0;
+    s.aimT=m.tiro>0||e.apunta?0.3:0;
     K.alza=(K.alza||0)+((s.aimT?clamp(m.alza||0,-0.7,0.7):0)-(K.alza||0))*k;K.patada=m.pat;
     if(e.flash>0)s.invuln=0.1;
     _inp.iz=hv>0.4?1:0;
