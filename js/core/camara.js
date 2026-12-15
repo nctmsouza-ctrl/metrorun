@@ -76,7 +76,7 @@ function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
   CUERPO.rea=reanimaA(red.id);animarCuerpo(s,CUERPO,dt,inp,IP,true);
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
-  if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;
+  if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;lucesSiguen();
   // perro
   dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
   if(charge&&!paused){const e=charge.e;
@@ -190,8 +190,8 @@ function updCamera(dt,inp){
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
   const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt);
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
-  if(typeof pglow!=="undefined"){pglow.intensity=lerp(0.12,0.26,luzInt);pglow.distance=lerp(8,8.5,luzInt);}
-  if(typeof pfill!=="undefined"){pfill.intensity=lerp(0.16,0.08,luzInt);}
+  if(typeof pglow!=="undefined"){pglow.intensity=player.visible?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
+  if(typeof pfill!=="undefined"){pfill.intensity=player.visible?lerp(0.16,0.08,luzInt):0;}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
   {const ex=cam.fx+dx*cam.dist,ez=cam.fz+dz*cam.dist,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,

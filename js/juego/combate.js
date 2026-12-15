@@ -247,7 +247,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
   const l=Math.hypot(kx,kz)||1,res=e.kbRes??1;
   e.kx=kx/l*(kb||4)*res;
   e.kz=kz/l*(kb||4)*res;
-  e.stun=Math.max(e.stun,(stun||0.14)*(e.pes&&stun>1?1:res)); // el dardo duerme entero también a las Pesadillas grandes
+  e.stun=Math.max(e.stun,(stun||0.14)*(e.pes&&stun>1&&!e.grande?1:res)); // el dardo duerme entero también a las Pesadillas grandes
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
   sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):e.sud&&!SIN_DIBUJO?sudarioImpacto(e,e.sud.parte,zona):e.jx&&!SIN_DIBUJO?JEFX[e.jx].impacto(e,zona):"hit",{boss:e.isBoss});
   if(e.hp<=0)killEnemy(e,j);

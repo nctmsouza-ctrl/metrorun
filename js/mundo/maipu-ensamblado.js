@@ -36,7 +36,7 @@ const ZCAMPS=[
   // Centro · Pajaritos (Lv 2–6: primeros contactos al salir de Plaza de Maipú)
   [0,86,46,{name:"Paradero de 5 de Abril",lvl:2,count:5,radius:10,pool:["atrasado","apretados","manoteo"]}],
   [0,-82,-32,{name:"Acceso Centro Comercial",lvl:4,count:6,radius:12,pool:["apretados","dearriba","manoteo","atrasado"]}],
-  [0,-82,48,{name:"Triaje de Urgencias 24H",lvl:5,count:7,radius:13,pool:["apretados","sirena","dearriba","polillas"]}],
+  [0,-82,48,{name:"Triaje de Urgencias 24H",lvl:5,count:7,radius:13,pool:["camilla","apretados","sirena","dearriba","polillas"]}],
   [0,-82,-195,{name:"Plazoleta Torre Maipú",lvl:3,count:5,mult:1,radius:12,pool:["atrasado","apretados","sirena"]}],
   // Barrio Cívico (Lv 5–8)
   [1,170,-248,{name:"Explanada Teatro y Consistorial",lvl:5,count:6,radius:12,pool:["sirena","apretados","atrasado","polillas"]}],
@@ -71,6 +71,7 @@ const ZCAMPS=[
   [4,-774,20,{name:"Explanada de los Héroes",lvl:16,count:10,radius:18,temple:true,pool:["apretados","sirena","balon","atrasado","polillas"]}],
   [4,-808,16,{name:"Atrio del Templo Votivo",lvl:18,count:10,radius:16,temple:true,pool:["apretados","dearriba","sirena","atrasado","balon"]}]
 ];
+if(MAIPU_REAL_ON)ZCAMPS.push([0,-58,-90,{name:"Urgencia de City Point",lvl:4,count:3,mult:1,radius:7,pool:["camilla","apretados","atrasado"]}],[0,-86,-135,{name:"Centro médico de Chacabuco",lvl:6,count:3,mult:1,radius:7,pool:["camilla","atrasado","apretados"]}]); // La Camilla, afuera de cada clínica
 // Maipú real: focos de más entre las comunidades humanas, para que sus patrullas se topen con Pesadillas
 if(MAIPU_REAL_ON)for(const C of CONFIG.humanos.comunidades)for(let i=0;i<3;i++){
   const a=(C.x*0.013+C.z*0.007+i*2.1)%6.2832,r=C.ronda[1]*(0.7+0.15*i),pool=[["apretados","atrasado","manoteo"],["jauria","balon","atrasado"],["sirena","apretados","dearriba","polillas"]][i];

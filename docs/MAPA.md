@@ -620,9 +620,9 @@ _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; la
 _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 `COMUNIDADES:38` `comLibre:40` `comLargo:45` `comSuelo:47` `comunidadesConstruir:48`
 
-## js/mundo/maipu-ensamblado.js — 9 KB, 139 líneas
+## js/mundo/maipu-ensamblado.js — 10 KB, 140 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
-`ZCAMPS:35` `RAIN:132`
+`ZCAMPS:35` `RAIN:133`
 
 ## js/mundo/duelo-arena.js — 7 KB, 104 líneas
 _desde aquí, coordenadas respecto del centro_
@@ -671,9 +671,9 @@ _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo s
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
 `TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:86` `_trajeAta:91` `_trajeLargo:107` `_trajeGira:108` `trajeOnda:116` `TRAJE_ONDA_GLSL:123`
 
-## js/juego/personajes.js — 3 KB, 41 líneas
+## js/juego/personajes.js — 3 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
-`crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `perroCuerpo:28`
+`crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
 ## js/juego/personajes-anim.js — 38 KB, 624 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
@@ -733,9 +733,9 @@ _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
 `AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
 
-## js/juego/armas.js — 24 KB, 423 líneas
+## js/juego/armas.js — 25 KB, 424 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:91` `MIRA:95` `apuntar:97` `dispersion:122` `desviar:129` `ESTELAS:137` `estela:143` `bocaArma:152` `VUELO:159` `lanzar:168` `CLAVADAS:186` `clavar:187` `updClavadas:194` `impacto:205` `AR_DUERME:217` `updVuelo:218` `encarar:266` `golpear:271` `tubazo:280` `dispararArma:303` `disparar:336` `K_ALZA:360` `armasEntrada:362` `updArmas:387` `sueltaMunicion:413`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:92` `MIRA:96` `apuntar:98` `dispersion:123` `desviar:130` `ESTELAS:138` `estela:144` `bocaArma:153` `VUELO:160` `lanzar:169` `CLAVADAS:187` `clavar:188` `updClavadas:195` `impacto:206` `AR_DUERME:218` `updVuelo:219` `encarar:267` `golpear:272` `tubazo:281` `dispararArma:304` `disparar:337` `K_ALZA:361` `armasEntrada:363` `updArmas:388` `sueltaMunicion:414`
 
 ## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -797,13 +797,17 @@ _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios
 _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él_
 `AHO:24` `AHO_ACC:25` `AHO_SOLO:26` `AHO_AGUA:27` `ahogadoAire:33` `ahogadoNoche:41` `ahogadoLlega:48` `ahoTapaPara:56` `ahogadoModelo:61` `ahogadoPrepara:62` `ahoPoner:66` `ahoAsoma:67` `AHO_PUNTOS:71` `ahogadoApunta:73` `ahoFrente:83` `ahogadoParte:84` `ahogadoGolpe:92` `ahoElige:143` `ahoEmpieza:153` `ahoAgarra:160` `ahoTapaCerca:165` `ahoLleva:166` `ahoSuelta:167` `ahogadoPiensa:172` `ahogadoVer:228` `ahogadoRecibe:234`
 
-## js/juego/pesadillas.js — 13 KB, 185 líneas
+## js/juego/pesadillas.js — 14 KB, 188 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:88` `pesQuieta:89` `pesCielo:91` `pesAlto:93` `pesPiensa:96` `pesSabe:105` `pesAnda:111` `pesElige:133` `pesPrepara:138` `pesGolpe:146` `pesBota:151` `pesLlama:153` `pesVer:156` `pesRecibe:162` `pesModelo:168` `PES_PR:174` `pesPrueba:175`
+`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:88` `pesQuieta:89` `pesCielo:91` `pesAlto:93` `pesPiensa:96` `pesSabe:106` `pesAnda:112` `pesElige:134` `pesPrepara:140` `pesGolpe:148` `pesBota:153` `pesLlama:155` `pesVer:158` `pesRecibe:164` `pesModelo:170` `PES_PR:177` `pesPrueba:178`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 283 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
 `pesRevienta:91` `pesSuelta:158` `pesMuerde:221` `pesVuela:229` `PES_ROBO:252` `PES_QUIERE:253` `pesDevuelve:261` `pesTrepaTodo:268`
+
+## js/juego/pesadillas-grandes.js — 17 KB, 190 líneas
+_caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
+`pesEstorba:27` `rayoCaja:34` `PES_REC:44` `REC_SOLO:47` `recMasCerca:49` `recorridoPaso:51` `recEscupe:70` `CAM_FELIZ:125` `camTurno:127` `camSuelta:128`
 
 ## js/juego/humanos.js — 27 KB, 439 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
@@ -901,7 +905,7 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
 
-## js/juego/pesadillas-poses.js — 16 KB, 174 líneas
+## js/juego/pesadillas-poses.js — 16 KB, 175 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
 `PESP:7` `PES_POSE:25` `pesNuevo:105` `pesAnima:109` `pesDesdeRaiz:153` `pesPie:155` `pesFormas:167`
 
@@ -909,9 +913,13 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polMalla:9` `polNube:27` `polAnima:30` `polDibuja:47` `polCae:56` `polFocos:61`
 
-## js/juego/pesadillas-vista.js — 16 KB, 196 líneas
+## js/juego/pesadillas-vista.js — 16 KB, 197 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesFila:49` `pesHuesoEn:54` `pesDibuja:56` `pesSombras:71` `pesApunta:83` `pesOye:94` `PES_SON:95` `pesSuena:105` `pesImpacto:108` `pesEstalla:114` `pesUniones:121` `pesBase:132` `pesCae:137` `pesPasoCaido:154` `pesHuesosCaidos:169` `pesCaidos:180` `pesProbar:191`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesFila:49` `pesHuesoEn:54` `pesDibuja:56` `pesSombras:71` `pesApunta:83` `pesOye:94` `PES_SON:95` `pesSuena:105` `pesImpacto:108` `pesEstalla:114` `pesUniones:121` `pesBase:132` `pesCae:137` `pesPasoCaido:154` `pesHuesosCaidos:170` `pesCaidos:181` `pesProbar:192`
+
+## js/juego/pesadillas-grandes-vista.js — 14 KB, 132 líneas
+_quien manda levanta la cabeza; los otros dos se dejan llevar_
+`camBlanco:62` `PES_FORMA:68` `camRevienta:79` `SURCO:82` `recSurco:84` `recHumo:90` `PES_SFX:94` `recMotor:115` `camVoz:116` `camMareo:123` `pesGrandeImpacto:127`
 
 ## js/juego/humanos-vista.js — 7 KB, 103 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
@@ -969,9 +977,9 @@ _opciones: una por vocación; la Artista además elige rama_
 _dónde caería lo que se lleva, o la casilla del cursor_
 `RAN:7` `icono:20` `caja:28` `pieza:29` `ranura:38` `dibujar:49` `marcar:71` `DATOS:87` `DATOS_CH:88` `comparar:89` `fichar:107` `ayuda:124` `avisar:131` `usar:132` `dejar:138` `ordenar:145` `tomar:146` `suelta:147` `girar:148` `poner:156` `arrastrar:180` `fabricar:227` `cursorEn:230` `mover:236` `aceptar:261` `FLECHAS:273` `mando:290`
 
-## js/core/bucle.js — 6 KB, 136 líneas
+## js/core/bucle.js — 6 KB, 134 líneas
 _deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
-`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:66` `frame:86`
+`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:66` `frame:84`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

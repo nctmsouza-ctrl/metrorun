@@ -27,7 +27,7 @@ function pesTrae(k){
         sh.fragmentShader="varying float pesTono;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1));");};mt.customProgramCacheKey=()=>"pes";
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
-      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos)});
+      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
       V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
@@ -73,7 +73,7 @@ function pesSombras(){
   if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,"rgba(0,0,0,.62)");d.addColorStop(0.55,"rgba(0,0,0,.3)");d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
     const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);S=PESV.som=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PESV.max);S.frustumCulled=false;S.renderOrder=1;scene.add(S);}
   let i=0;const pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
-  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,1.1);
+  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,PESP[e.pes.k].largoM||1.1);
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6);if(d>=0&&d<45&&!c.hunde)pon(c.x,c.piso?c.piso[0]:c.e,c.z,1.1,0,1);}
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
 }
@@ -158,9 +158,10 @@ function pesPasoCaido(c){
     Q[o]=x;Q[o+1]=y;Q[o+2]=z;P[o]=x+vx;P[o+1]=y+vy;P[o+2]=z+vz;
     if(!pointInBox(x,y+0.08,z,0)&&pointInBox(P[o],y+0.08,P[o+2],0.03)){P[o]=Q[o]=x;P[o+2]=Q[o+2]=z;}
   }
+  if(c.V.k==="camilla"&&c.t<2.4&&Math.random()<0.5)for(let i=0;i<c.V.n;i++)if(/^[tm]\d/.test(c.V.nom[i])&&Math.random()<0.3){const f=(1-c.t/2.4)*0.05;P[i*3]+=(Math.random()-0.5)*f;P[i*3+1]+=Math.random()*f;P[i*3+2]+=(Math.random()-0.5)*f;} // las patas siguen pataleando un momento
   for(let k=0;k<5;k++){
     for(let i=0;i<C.L.length;i++){const [a,b,w]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*0.75&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
-    for(let i=0;i<N;i++){const o=i*3,s=c.piso[i]+0.07;if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
+    for(let i=0;i<N;i++){const o=i*3,s=c.piso[i]+(c.V.gr[i]||0.07);if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
   }
   for(let i=0;i<N*3;i++)mov=Math.max(mov,Math.abs(P[i]-Q[i]));
   return mov;

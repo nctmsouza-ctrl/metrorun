@@ -42,7 +42,7 @@ buffer:0,airJumps:1,dashes:1,dashT:0,dashCd:0,sliding:false,camina:false,sigilo:
 wallTouch:false,rising:false,trepa:null,trF:0,trU:0,trH:0,trX:0,trY:0,trZ:0,trG:0,trA:0,huT:0,huD:0,huK:0,face:0,sq:1,sqv:0,shake:0,phase:0,bank:0,lean:0,aimT:0,flipT:0,
 lead:1,jt:0,jside:0,jlock:false,flipDur:0.55,flipAxis:0,flipDir:1,sta:100,exh:false,staDelay:0,
 sprinting:false,mom:0,skidT:0,skidDir:0,turnV:0,acc:0,pface:0,phv:0,
-  hp:100,en:100,invuln:0,peso:0,regen:1,inmovil:false,pm:false,viT:0,agT:0,tiZ:0,tiU:0,tiD:0,inT:0,cd:[0,0,0,0]});
+  hp:100,en:100,invuln:0,peso:0,regen:1,inmovil:false,pm:false,viT:0,agT:0,marT:0,tiZ:0,tiU:0,tiD:0,inT:0,cd:[0,0,0,0]});
 const st=nuevoEstado();
 const alturaTiro=s=>s.sliding?0.75:s.sigilo?CONFIG.sigilo.tiro:1.38; // m sobre los pies desde donde sale el disparo
 const cam={yaw:-0.55,pitch:0.3,fx:CJ_.inicio.x,fy:1.3,fz:CJ_.inicio.z,fov:CONFIG.mundo.campoVision,dist:6.5};

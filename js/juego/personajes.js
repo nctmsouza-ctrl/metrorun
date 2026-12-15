@@ -20,8 +20,12 @@ function crearCuerpo(voc){
     CJ:{},TJ:{},animT:0,hipY:H0,FL:{L:{lock:null,w:0},R:{lock:null,w:0}}},voc||PR.vocLocal());
 }
 const CUERPO=crearCuerpo(),{player,hips,legL,legR,CJ,TJ,FL}=CUERPO;scene.add(player);
-const pglow=new THREE.PointLight(0x9fe4ff,0.22,9,1.35);pglow.position.set(0,2.1,1.6);player.add(pglow);
-const pfill=new THREE.PointLight(0xffd6f0,0.16,6.5,1.45);pfill.position.set(0,1.75,-1.6);player.add(pfill);
+// van en un grupo aparte que sigue al personaje: si se apagaran con él (al recibir un golpe parpadea, al apuntar se esconde) cambiaría el número de luces
+// y la tarjeta rehace todos los materiales: el juego se congelaba varios segundos con el primer golpe
+const pluces=new THREE.Group();pluces.rotation.order=player.rotation.order;
+const pglow=new THREE.PointLight(0x9fe4ff,0.22,9,1.35);pglow.position.set(0,2.1,1.6);pluces.add(pglow);
+const pfill=new THREE.PointLight(0xffd6f0,0.16,6.5,1.45);pfill.position.set(0,1.75,-1.6);pluces.add(pfill);
+function lucesSiguen(){if(player.parent&&pluces.parent!==player.parent)player.parent.add(pluces);pluces.position.copy(player.position);pluces.rotation.copy(player.rotation);}lucesSiguen();
 /* ---- perro ---- */
 const dog=new THREE.Group();scene.add(dog);
 // cuerpo de perro sobre un grupo: lo usan el del Veterinario y los de la jauría (habilidades-vista.js)

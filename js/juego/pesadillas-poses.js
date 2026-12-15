@@ -124,7 +124,7 @@ function pesAnima(e,dt){
   const c=1-Math.exp(-m.rap*dt);m.gp*=Math.exp(-7*dt);
   for(const b in m.R){const r=m.R[b],w=m.T[b];r[0]+=(w[0]-r[0])*c;r[1]+=(w[1]-r[1])*c;r[2]+=(w[2]-r[2])*c;h[b].rotation.set(r[0]+(b===P.pecho?m.gp*0.22:0),r[1]+(b===P.pecho?m.gp*(m.gl||0)*0.2:0),r[2]);}
   for(let i=0;i<3;i++)m.oc[i]+=(m.o[i]-m.oc[i])*c;const R=h[P.raiz];R.position.copy(R.userData.p);R.position.x+=m.oc[0];R.position.y+=m.oc[1];R.position.z+=m.oc[2];
-  pesFormas(a,m,h,c);
+  pesFormas(a,m,h,c,e);
   // al cielo raso: patas arriba · trepando un muro: de frente a él
   m.tec+=((m.tecT||0)-m.tec)*(1-Math.exp(-m.rapTec*dt));m.trepc+=((m.trep||0)-m.trepc)*(1-Math.exp(-10*dt));
   K.raiz.rotation.set(m.trepc*1.15,0,m.tec*Math.PI);K.raiz.position.y=m.tec*e.h/sc;
@@ -164,7 +164,8 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno){
   if(f.s>=0){f.s+=dt/Math.max(0.05,du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
 // lo que cambia de tamaño: mitades, globo, cuello que se estira, cadena y maletín
-function pesFormas(a,m,h,c){
+function pesFormas(a,m,h,c,e){
+  if(PES_FORMA[a.k])return PES_FORMA[a.k](a,m,h,c,e); // las grandes
   const ve=(b,s)=>h[b].scale.setScalar(s?1:0.001);
   if(a.k==="apretados"){const x=a.x[0];ve("toL",x!==2);ve("toC",!x);ve("toR",x!==1);ve("barra",x!==2);}
   else if(a.k==="jauria")ve("cad",a.x[0]);

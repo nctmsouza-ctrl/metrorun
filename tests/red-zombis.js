@@ -91,6 +91,23 @@ async function abrir(b, url, boton, vocacion) {
     await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(700);
     const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', lejosZ && humos >= 1 && humos <= 5, { lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
 
+    // las grandes: El Recorrido llega solo por la avenida y La Camilla sale de su foco; los dos jugadores las ven en el mismo sitio, con el mismo gesto, y el mareo de la sonda llega al navegador
+    ja.st.invuln = jb.st.invuln = 1e9; poner(ja, 4, 150); poner(jb, 4, 154); w.enemigos.length = 0; w.camps.forEach(c => { c.active = false; c.slots.length = 0; });
+    const campsG = w.camps.splice(0), foco = { ...campsG[0], slots: [] }; w.camps.push(foco); Object.assign(foco, { x: 4, z: 138, pool: ['camilla'], baseCount: 1, targetCount: 1, radius: 3 }); w.rec = { espera: 0 };
+    const G = { recorrido: 0, camilla: 0 }, vistos = { A: new Set(), B: new Set() }; let lejosG = 0, marT = 0; const saltos = [];
+    for (let i = 0; i < 160; i++) {
+      await wait(125); ja.st.invuln = i > 60 ? 0 : 1e9; ja.st.hp = 150;
+      if (i % 24 === 12) for (const e of w.enemigos) if (e.grande) ja.golpes.push([e.id, 5, 0, 1, 0, 0]); // que sepan quién les disparó
+      for (const k in G) if (w.enemigos.some(e => e.jx === k)) G[k]++;
+      const [qa, qb] = await Promise.all([A, B].map(p => p.evaluate(() => [enemies.filter(e => e.grande && e.g.visible).map(e => [e.jx, e.x, e.z, e.pes && e.pes.acc, e.id]), st.marT || 0])));
+      for (const [n, q] of [['A', qa], ['B', qb]]) for (const [k, x, z, acc, id] of q[0]) { vistos[n].add(k + ':' + acc); const r = w.enemigos.find(e => e.id === id); if (!r) continue; const d = Math.hypot(r.x - x, r.z - z); if (d > 6) saltos.push([i, n, k, id, acc, +d.toFixed(1)]); lejosG = Math.max(lejosG, d); }
+      marT = Math.max(marT, qa[1]);
+    }
+    const va2 = [...vistos.A], vb2 = [...vistos.B], ven = L => ['recorrido', 'camilla'].every(k => L.some(q => q.startsWith(k)));
+    prueba('grandes', G.recorrido > 0 && G.camilla > 0 && ven(va2) && ven(vb2) && lejosG < 12 && va2.length > 4, { G, saltos: saltos.slice(0, 12), servidor: w.enemigos.filter(e => e.pes).map(e => [e.jx, +e.x.toFixed(1), +e.z.toFixed(1), e.pes.acc, e.pes.x, +(e.pes.enojo || 0).toFixed(1)]), jugador: [ja.st.x, ja.st.z, ja.st.hp], veA: va2, veB: vb2, lejosMax: +lejosG.toFixed(1), mareoEnA: +marT.toFixed(1) });
+    await A.screenshot({ path: path.join(OUT, 'zombis-grandes.png') });
+    w.enemigos.length = 0; w.camps.splice(0, 1, ...campsG); w.rec = { espera: 1e9 }; ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
+
     // los zombis pegan: baja la vida en el servidor y en la pantalla; al llegar a 0 queda caído, y lo dejan
     ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;
     for (let i = 0; i < 300 && !ja.caida; i++) { menor = Math.min(menor, await A.evaluate(() => st.hp)); await wait(100); }

@@ -96,6 +96,7 @@ function pesAlto(x,z,y){let m=groundYAt(x,z);for(const b of qBoxes(x-0.3,x+0.3,z
 function pesPiensa(e,dt){
   const a=e.pes,C=PES_T[a.k];a.t+=dt;a.pausa-=dt;e.cool-=dt;e.flash-=dt;e.prov-=dt;e.wt-=dt;e.alert-=dt;if(e.ciega>0)e.ciega-=dt;if(e.stun>0)e.stun-=dt;
   if(e.stun>0.9&&PES.corta.includes(a.acc))pesPoner(e,"anda"); // dormida o aturdida en pleno aviso: no alcanza a atacar
+  const S=PES_ES[a.k];if(S.paso)S.paso(e,C,a,dt);
   const f=PES_HACE[a.k][a.acc],mv=(f?f(e,a,dt,C):pesAnda(e,a,dt,C))||0;
   if(!enemies.includes(e))return;
   e.g.position.set(e.x,e.y+(e.air||0),e.z);
@@ -132,11 +133,12 @@ function pesAnda(e,a,dt,C){
 // cuál sale en el lugar "slot" de un campamento: de noche o de día, y sin pasarse del máximo de cada una
 function pesElige(c,slot){
   const P=c.pool,hay=k=>c.slots.reduce((n,s)=>n+(s&&s.jx===k&&!s.owner),0);
+  if(!slot&&PES_T[P[0]].grande&&!hay(P[0]))return P[0]; // el foco de una grande siempre la tiene
   for(let i=0,d=simRnd()*P.length|0;i<P.length;i++){const k=pesTurno(P[(slot+d+i)%P.length]);if(hay(k)<(PES.tope[k]||99))return k;}
   return"apretados";
 }
 function pesPrepara(e){
-  const k=e.zm.jx,C=PES_T[k];Object.assign(e,{jx:k,r:C.r,h:C.h,blanco:C.blanco,kbRes:C.kb,xpMul:C.xp,vision:C.ver,announced:true,prisa:simRR(0.93,1.07),alert:0});
+  const k=e.zm.jx,C=PES_T[k];Object.assign(e,{jx:k,r:C.r,h:C.h,blanco:C.blanco,kbRes:C.kb,xpMul:C.xp,vision:C.ver,announced:true,prisa:simRR(0.93,1.07),alert:0,caja:C.caja,grande:C.grande});
   e.hp=e.max=Math.round(e.max*C.vida);
   e.pes={k,acc:"anda",antes:"anda",t:0,n:1,pausa:simRR(0.4,1.6),v:0,ang:0,dir:0,lado:1,rodea:0,traba:0,parte:"cuerpo",x:[0,0],ya:null};
   if(!enRed&&PES_ES[k].nace)PES_ES[k].nace(e,e.pes,C); // en red, lo que sigue lo decide el servidor
@@ -166,8 +168,9 @@ function pesRecibe(L){
   }
 }
 function pesModelo(k){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:k,jx:k,atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)pesViste(zm,k);return zm;}
-for(const k in PES_T)JEFX[k]={comun:true,prepara:pesPrepara,piensa:pesPiensa,golpe:pesGolpe,apunta:()=>0,parte:e=>e.pes.parte,ver:(L,j)=>pesVer(k,L,j),recibe:pesRecibe,modelo:()=>pesModelo(k),oculto:()=>false,
+const pesEnchufa=k=>JEFX[k]={comun:true,prepara:pesPrepara,piensa:pesPiensa,golpe:pesGolpe,apunta:()=>0,parte:e=>e.pes.parte,ver:(L,j)=>pesVer(k,L,j),recibe:pesRecibe,modelo:()=>pesModelo(k),oculto:()=>false,
   pruebaEn:null,muere:(e,j)=>PES_ES[k].muere&&PES_ES[k].muere(e,e.pes,j),anima(){},impacto:()=>"hit",cae(){},caidos(){},borra(){},probar(){}};
+for(const k in PES_T)pesEnchufa(k); // las grandes, en pesadillas-grandes.js
 
 /* ---- probarlas: ?pesadilla=<nombre>. Salen frente al jugador y vuelven a salir a los 5 s de morir todas ---- */
 const pesPide=()=>{const k=new URLSearchParams(location.search).get("pesadilla");return PES_T[k]?k:null;};

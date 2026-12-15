@@ -30,7 +30,7 @@ function physics(dt,inp,j=players[0]){
   if(s.agT>0){s.agT-=dt;if(inp.jumpPressed||inp.slidePressed)s.zafa=true;s.vx=s.vy=s.vz=s.dashT=s.flipT=0;s.sliding=s.onGround=false;return;} // en el puño del Ariete: lo mueve él (jefe-ariete-ataques.js)
   if(inp.reset)respawn(j);
   if(s.inmovil)inp=s.arrastra&&s.onGround?{ix:inp.ix,iz:inp.iz}:INP_NADA; // caído: solo arrastrarse
-  const carga=efectoPeso(s.peso),trote=P.runSpeed*carga.vel;
+  if(s.marT>0)s.marT-=dt;const c0=efectoPeso(s.peso),carga=s.marT>0?{...c0,vel:c0.vel*0.6}:c0,trote=P.runSpeed*carga.vel;
   const jumpVelocity=P.jumpVel;
   const sp0=Math.hypot(s.vx,s.vz);
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);

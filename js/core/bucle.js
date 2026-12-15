@@ -65,11 +65,9 @@ pmInstalar(escenas);
 // deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){
   if(escenas.current!=="superficie")return;
-  const M=escenas.metroScene,L=[player,dog],antes=L.map(o=>o.parent),rt=renderer.getRenderTarget();
+  const M=escenas.metroScene,L=[player,pluces,dog],antes=L.map(o=>o.parent),rt=renderer.getRenderTarget();
   for(const o of L)M.add(o);
-  const ve=player.visible;renderer.setRenderTarget(rtS);
-  for(const v of [true,false]){player.visible=v;renderer.compile(M,camera);} // con y sin las luces que lleva encima: al llegar parpadea
-  player.visible=ve;renderer.setRenderTarget(rt);
+  renderer.setRenderTarget(rtS);renderer.compile(M,camera);renderer.setRenderTarget(rt);
   L.forEach((o,i)=>antes[i]&&antes[i].add(o));prepararRefugio.listo=true;
 }
 window.__cv={

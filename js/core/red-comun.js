@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=18; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=19; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
@@ -29,7 +29,7 @@ const _rinp={};
 const RED_FIS=["x","y","z","vx","vy","vz","face","coyote","buffer","airJumps","dashes","dashT","dashCd","slideT","wallT","wallNx","wallNz",
 "flipT","flipDur","flipAxis","flipDir","lead","jt","jside","sta","staDelay","mom","skidT","skidDir","cutA","plantT","plantDir","cutCool","aimT",
 "trF","trU","trH","trX","trY","trZ","trG","trA","huT","huD","huK", // trepar la Torre: torre-mover.js
-"peso","regen","viT","agT", // red-ciclo.js · agT: agarrado por el Ariete
+"peso","regen","viT","agT","marT", // red-ciclo.js · agT: agarrado por el Ariete · marT: mareado por La Camilla
 "tiZ","tiU","tiD","inT"]; // habilidades.js: tirolesa (cuál, avance, sentido) y segundo aire
 const RED_FIS_B=["onGround","sliding","wallTouch","rising","jlock","exh","sprinting","sigilo","inmovil","pm","camina","arrastra"]; // arrastra: caído, pero puede moverse por el suelo · pm: está en el refugio PM-01
 // lo que necesita el cuerpo de otro jugador para verse y animarse

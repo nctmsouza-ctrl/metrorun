@@ -133,7 +133,7 @@ def mv(bn, p): return tuple(float(c) for c in C.mueve(bn, np.array([p], float), 
 
 
 # ------------------------------------------------------------------ formas
-def box(loc, size, col, bn, rot=(0, 0, 0), bev=0.012, metal=0, mat=None, rough=None, curva=0.0, panel=False, prio=1.0, regla=None):
+def box(loc, size, col, bn, rot=(0, 0, 0), bev=0.012, metal=0, mat=None, rough=None, curva=0.0, panel=False, prio=1.0, regla=None, seg=None):
     """caja de cantos redondos · curva: la dobla hacia atrás en los costados (m por m²) · panel: marco con el centro hundido"""
     r = min(bev, min(size) * 0.45); t = bmesh.new(); bmesh.ops.create_cube(t, size=1); bmesh.ops.scale(t, vec=Vector(size), verts=t.verts)
     if panel:
@@ -142,7 +142,7 @@ def box(loc, size, col, bn, rot=(0, 0, 0), bev=0.012, metal=0, mat=None, rough=N
         bmesh.ops.inset_region(t, faces=[fr], thickness=min(0.007, min(size[0], size[2]) * 0.12), depth=0)   # anillo: la sombra del rincón no se corre a todo el paño
     if r > 0.0008:
         plano = lambda ed: sum(all(abs(v.co[k] - s * size[k] / 2) < 1e-6 for v in ed.verts) for k in range(3) for s in (-1, 1))
-        bmesh.ops.bevel(t, geom=[ed for ed in t.edges if plano(ed) == 2], offset=r, segments=2 if r > 0.0115 else 1, profile=0.5, affect="EDGES")
+        bmesh.ops.bevel(t, geom=[ed for ed in t.edges if plano(ed) == 2], offset=r, segments=seg or (2 if r > 0.0115 else 1), profile=0.5, affect="EDGES")
     if panel:   # un corte cerca de cada extremo: la sombra del ribete que lo tapa no se estira por toda la placa
         for z in (-0.34, 0.34): bmesh.ops.bisect_plane(t, geom=t.verts[:] + t.edges[:] + t.faces[:], plane_co=(0, 0, z * size[2]), plane_no=(0, 0, 1))
     if curva:
