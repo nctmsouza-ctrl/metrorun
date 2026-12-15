@@ -49,6 +49,11 @@ Object.assign(PES_POSE,{
       case"lanza":case"jala":{for(let i=0;i<4;i++){g("sa"+i,1.28+0.06*(i%2),0,V[0]+(i%2?-0.05:0.05));g("sb"+i,-0.23);g("sc"+i,-0.91);}m.lat=a.acc==="lanza"?_ps(u/(C.lanza*0.6))*(1-_ps((u-C.lanza-0.1)/0.3))*V[1]:V[1];m.o[2]-=a.acc==="lanza"?0.2:-0.2;m.rap=40;break;}
       case"pincha":{const w=_ps((u-C.pincha*0.4)/0.1);for(let i=0;i<4;i++){g("sa"+i,lerp(2.2,1.3,w),0,V[0]);g("sb"+i,-0.23);g("sc"+i,-0.91);}m.lat=w*Math.min(0.9,V[1]);m.rap=34;break;}
       case"brinca":{const w=_ps(u/0.35),b=Math.abs(Math.sin(u*11));m.o[1]=-0.34*w+0.16*b*w;g("caF",0.3*w,0,Math.sin(t*12)*0.15);R=[1,0.5+0.16*b,2.7+0.15*b,-0.3];L=[1,-0.5-0.16*b,2.7+0.15*b,-0.3];g("cuerpo",0.06*w,0,Math.sin(u*11)*0.07);m.rap=18;break;}
+      case"disputa":{ // cada uno tira para su lado; el que gana se levanta y los otros ceden
+        const w=_ps(u/0.2)*(1-_ps((u-C.disputa+0.3)/0.3)),n=Math.floor(u/0.36),l=n%2?1:-1,z=Math.sin(Math.min(1,(u/0.36%1)*1.6)*Math.PI);
+        m.o[2]+=l*0.34*z*w;m.o[0]+=Math.sin(n*2.3)*0.16*z*w;m.o[1]+=0.06*z*w;g("cuerpo",l*0.07*z*w,Math.sin(n*1.7)*0.17*z*w,l*0.06*z*w);
+        g("peF",0.1*w);g("pcF",-0.12*w,l*0.35*w);g("caF",-0.1*w,(l>0?0:2.2)*w*0.5+Math.sin(t*15)*0.16*w,Math.sin(t*9)*0.15);g("jaF",0.16*w);g("peV",-0.2*w);g("caV",-0.5*w,Math.sin(t*13+1)*0.35*w);g("peM",0.2*w);g("caM",0.35*w,Math.sin(t*14+2)*0.35*w);for(const [b,q2] of [["svL",-1],["svR",1]])g(b,-0.6*w-0.3*z*w,q2*0.3*w);
+        R=[w,0.55,2.0+0.35*z,l>0?-1.05:0.6];L=[w,-0.55,2.0+0.35*z,l>0?-1.05:0.6];m.rap=20;break;}
       case"estrena":{ // se mira una pierna, después la otra, se las toca, zapatea y pega un salto
         const v=_ps(u/0.35),w1=v*(1-_ps((u-1.25)/0.3)),w2=_ps((u-1.4)/0.3)*(1-_ps((u-2.6)/0.3)),z=_ps((u-2.8)/0.25)*(1-_ps((u-4.45)/0.15)),sa=clamp((u-4.65)/0.6,0,1),j=Math.sin(sa*Math.PI),mi2=Math.max(w1,w2);
         g("peF",-0.12*mi2);g("pcF",-0.22*mi2,(w2-w1)*0.35);g("caF",-0.42*mi2+0.3*(z+j),(w2-w1)*0.45,0.16*Math.sin(u*9)*z);
@@ -118,7 +123,7 @@ const PES_SFX={
 const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const C=PES_T[e.pes.k],g=C.seVe?170:C.grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)f(q);};
 Object.assign(PES_SON,{
   recorrido:{parada:[["frenazo",0.8],["puertas",1.3]],chirrido:[["chirrido",1.7]],embiste:[["bocina",1.7],["motor",2]],frenado:[["frenazo",2],["valvula",0.9]],aturdido:[["martillazo",1.6],["valvula",1.2]],cola:[["cadena",1.5]],barre:[["latigo",1.6]],abre:[["puertas",1.8]],traga:[["cruje",1.4]]},
-  camilla:{estrena:[["tararea",1]],tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}
+  camilla:{disputa:[["queja",1.4],["sollozo",1.4],["jadeo",1.2],["cadena",0.7]],estrena:[["tararea",1]],tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}
 });
 function recMotor(e,t,m){if(t-(m.son||0)>0.68){m.son=t;pesOye(e,"motor",0.9);}}
 function camVoz(e,a,m,k,t){

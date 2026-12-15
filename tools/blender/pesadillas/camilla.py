@@ -100,9 +100,9 @@ def arma():
     g.tubo([WM(0, -0.08, 0.06), WM(0, -0.17, -0.06), WM(0, -0.3, -0.12)], [0.1, 0.09, 0.07])
     L.blando("sabanaM", g, lambda p, n: blanco(p, n, 2.0), r_auto(["caM", "peM"], 0.05), tris=1000, voxel=0.009, suav=2, mat="lona", pliegue=L.pliegues(0.009, 22, 6), prio=1.2)
     for s in (1, -1): b = F(13); b.tubo([(s * 0.24, 1.42, 1.82), (s * 0.34, 1.72, 1.8), (s * 0.26, 2.0, 1.94), WM(s * 0.092, 0.06, -0.02)], [0.075, 0.055, 0.044, 0.032]); mano(b, WM(s * 0.09, 0.055, -0.01), (-s * 0.35, 0.25, 1), (s * 0.3, 1, 0), s, 1.45, 1.05, 0.7); L.blando("brazoM%d" % s, b, pC, r_auto(["peM", "caM"], 0.05), tris=560, voxel=0.0085, suav=2, mat="carne")
-    # pulseras de paciente: una cada uno
+    # pulseras de espera, un color por urgencia: rojo, amarillo y verde
     for p, d, bn, r in ((P_("wrR"), P_("wrR") - P_("elR"), "elR", 0.05), (P_("wvL"), P_("wvL") - P_("evL"), "evL", 0.045), (V((0.16, 1.99, 1.955)), V((-0.1, 0.04, 0.12)), "caM", 0.05)):
-        p = p - d.normalized() * 0.045; pieza(F().torno([(r, -0.014), (r + 0.004, -0.014), (r + 0.004, 0.014), (r, 0.014)], c=tuple(p), n=14, rot=hacia(d)), "#c7d3d6", bn, "plastico", liso=True, prio=1.2); box(tuple(p + V((0, 0, r))), (0.03, 0.03, 0.012), "#e1ddd0", bn, bev=0.003, mat="plastico")
+        p = p - d.normalized() * 0.045; pieza(F().torno([(r, -0.014), (r + 0.004, -0.014), (r + 0.004, 0.014), (r, 0.014)], c=tuple(p), n=14, rot=hacia(d)), {"elR": "#b3402c", "evL": "#c79a35", "caM": "#4f8a52"}[bn], bn, "plastico", liso=True, prio=1.2); box(tuple(p + V((0, 0, r))), (0.03, 0.03, 0.012), "#e1ddd0", bn, bev=0.003, mat="plastico")
     # sábana que cuelga a los lados, amarrada con correas
     def cuelga_sabana(nom, s, y0, y1, largo, sem):
         m = F(); bm = m.bm; nu, nv = 12, 5; random.seed(sem); B = [largo * random.uniform(0.62, 1.1) * (0.55 if i % 5 == 3 else 1) for i in range(nu + 1)]; C = []
@@ -128,6 +128,11 @@ def arma():
         a = k * math.tau / 9 + 0.2; R_ = 0.29 if k % 4 else 0.17; tubo([tuple(cr), tuple(cr + V((math.cos(a) * R_, -0.015 * (k % 3), math.sin(a) * R_ * 0.87)))], 0.005, tubo_metro, "cuerpo", mat="cromo", n=1, lados=4)
     tubo([(-0.28, -2.42, 1.5), (-0.34, -2.46, 1.1), (-0.3, -2.5, 0.8)], 0.016, tubo_metro, "cuerpo", mat="cromo", n=2, lados=6); box((-0.24, -2.54, 0.79), (0.16, 0.12, 0.018), "#26282a", "cuerpo", bev=0.005, mat="plastico")
     tubo([(0.0, -2.36, 1.53), (0.03, -2.43, 1.46), (0.04, -2.5, 1.39)], 0.02, "#3a2c20", "cuerpo", mat="cuero", n=2, lados=5)
+    # una cama para tres: las tres fichas colgadas a los pies y, debajo, las bolsas con lo de cada uno
+    for i in range(3):
+        x = (i - 1) * 0.29; z = 1.31 - 0.03 * (i % 2); g_ = (0.12, 0.1 * (i - 1), 0); box((x, 2.42, z), (0.23, 0.014, 0.31), ("#7a5a34", "#5b6468", "#6a4a2e")[i], "cuerpo", rot=g_, bev=0.004, mat="plastico"); box((x, 2.433, z - 0.015), (0.2, 0.012, 0.26), "#d9d3c0", "cuerpo", rot=g_, bev=0.002, mat="lona"); box((x, 2.442, z + 0.135), (0.1, 0.02, 0.035), tubo_metro, "cuerpo", rot=g_, bev=0.004, mat="cromo")
+        for k in range(4): box((x - 0.02 * (k % 2), 2.441, z + 0.07 - k * 0.045), (0.14 - 0.03 * (k % 3), 0.004, 0.008), "#4a4a50", "cuerpo", rot=g_, bev=0, mat="plastico")
+        g = F(12); y = -0.75 + i * 0.62; bx = 0.12 * (1 - 2 * (i % 2)); g.esf((bx, y, 1.1), (0.13, 0.17, 0.17)); g.esf((bx + 0.06, y + 0.08, 1.02), (0.13, 0.12, 0.1)); g.esf((bx - 0.07, y - 0.07, 1.05), (0.1, 0.13, 0.12)); g.tubo([(bx, y, 1.24), (bx, y, 1.36)], [0.06, 0.03]); L.blando("pert%d" % i, g, (lambda c1, c2: lambda p, n: mezcla(c1, c2, ss(-0.2, 0.4, nz(p * 9))))(*(("#8fa0a2", "#5c6a6c"), ("#a8a08a", "#6f6754"), ("#7c8a74", "#4c5646"))[i]), r_fijo("cuerpo"), tris=300, voxel=0.014, suav=1, mat="lona", pliegue=L.pliegues(0.02, 14, 7)); tubo([(bx, y, 1.34), (bx * 0.8, y, 1.48)], 0.012, "#3a352c", "cuerpo", mat="soga", n=1, lados=5)
     # sondas: cuatro látigos de goma con una aguja gruesa que brilla
     for i in range(4):
         a, b, c, d = P_("sa%d" % i), P_("sb%d" % i), P_("sc%d" % i), V(PU["sc%d" % i]); rg = r_auto(["sa%d" % i, "sb%d" % i, "sc%d" % i], 0.06); tubo([a, a.lerp(b, 0.5) + V((0.03, 0.03, 0)), b, b.lerp(c, 0.5), c, c.lerp(d, 0.75)], 0.021, lambda p, n: mezcla("#8c8a62", "#54382c", ss(-0.1, 0.5, nz(p * 12))), "sa%d" % i, mat="goma", n=2, lados=5, regla=rg)

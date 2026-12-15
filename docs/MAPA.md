@@ -620,6 +620,10 @@ _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; la
 _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 `COMUNIDADES:38` `comLibre:40` `comLargo:45` `comSuelo:47` `comunidadesConstruir:48`
 
+## js/mundo/maipu-colapso.js — 7 KB, 65 líneas
+_marco local: u a lo largo, v a lo ancho_
+`COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpSuero:12` `clpZapatos:13` `clpSuelo:15` `CLP:23` `clpCabe:47` `colapsoConstruir:53`
+
 ## js/mundo/maipu-ensamblado.js — 10 KB, 140 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
 `ZCAMPS:35` `RAIN:133`
@@ -805,7 +809,7 @@ _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s t
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
 `pesRevienta:91` `pesSuelta:158` `pesMuerde:221` `pesVuela:229` `PES_ROBO:252` `PES_QUIERE:253` `pesDevuelve:261` `pesTrepaTodo:268`
 
-## js/juego/pesadillas-grandes.js — 17 KB, 193 líneas
+## js/juego/pesadillas-grandes.js — 18 KB, 194 líneas
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
 
@@ -921,9 +925,9 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesFila:49` `pesHuesoEn:54` `pesDibuja:56` `pesSombras:71` `pesApunta:83` `pesOye:94` `PES_SON:95` `pesSuena:105` `pesImpacto:108` `pesEstalla:114` `pesUniones:121` `pesBase:132` `pesCae:137` `pesPasoCaido:154` `pesHuesosCaidos:170` `pesCaidos:181` `pesProbar:192`
 
-## js/juego/pesadillas-grandes-vista.js — 16 KB, 140 líneas
+## js/juego/pesadillas-grandes-vista.js — 16 KB, 145 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
-`camBlanco:69` `PES_FORMA:75` `camRevienta:86` `SURCO:89` `recSurco:91` `recHumo:97` `PES_SFX:101` `recMotor:123` `camVoz:124` `camMareo:131` `pesGrandeImpacto:135`
+`camBlanco:74` `PES_FORMA:80` `camRevienta:91` `SURCO:94` `recSurco:96` `recHumo:102` `PES_SFX:106` `recMotor:128` `camVoz:129` `camMareo:136` `pesGrandeImpacto:140`
 
 ## js/juego/pesadillas-horapunta-vista.js — 12 KB, 105 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
