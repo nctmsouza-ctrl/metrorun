@@ -11,7 +11,7 @@ PES_POSE.horapunta=(e,a,m,g,t,u,k,f)=>{
   const C=PES_T.horapunta,tr=["tr0","tr1","tr2","tr3"],dobla=(v,w=v)=>{for(const b of tr)g(b,v);g("cr1",w);g("cr2",w);},tiemble=v=>{m.o[0]+=Math.sin(t*47)*v;g("tr2",0,0,Math.sin(t*39)*v*0.5);};
   // en reposo: marea lenta, la gente que se asoma y braceos sueltos
   tr.forEach((b,i)=>g(b,Math.sin(t*0.9-i*0.7)*0.03,Math.sin(t*0.5-i*0.5)*0.04,Math.sin(t*0.7-i*0.8)*(0.03+0.02*k)));g("cr1",Math.sin(t*0.9-3)*0.06);g("cr2",Math.sin(t*0.9-3.8)*0.1,Math.sin(t*0.6)*0.08);g("lab",-0.06-0.05*Math.sin(t*1.1));
-  for(let i=0;i<10;i++){const q=t*(1.6+i*0.13)+i*2.1;g("g"+i,Math.sin(q)*0.22,Math.sin(q*0.7)*0.25,Math.sin(q*1.2)*0.18);}
+  for(let i=0;i<10;i++){const q=t*(1.6+i*0.13)+i*2.1;g("g"+i,Math.sin(q)*0.22,Math.sin(q*0.7)*0.25,Math.sin(q*1.2)*0.18);g("xa"+i,Math.sin(q*1.7)*0.35,Math.sin(q*1.1+1)*0.3,Math.sin(q*1.4)*0.25);g("xb"+i,Math.sin(q*1.5+2)*0.35,Math.sin(q*1.2)*0.3,Math.sin(q*1.6+1)*0.25);}
   for(let i=0;i<6;i++){const q=(k>0.05?f*1.2:t*0.8)+i*1.05;g("fa"+i,Math.sin(q)*(0.05+0.1*k),Math.cos(q)*(0.05+0.16*k));}
   m.o[1]=Math.sin(t*0.9)*0.06+Math.abs(Math.sin(f))*0.12*k;
   let L=[0.35*k,-3.6,2.4+0.8*Math.sin(f),-3.2-1.2*Math.cos(f)],R=[0.35*k,3.6,2.4-0.8*Math.sin(f),-3.2+1.2*Math.cos(f)];

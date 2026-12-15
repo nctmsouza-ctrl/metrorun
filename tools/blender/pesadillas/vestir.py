@@ -28,6 +28,25 @@ def r_zonas(P, Z, mapa, sig=0.045, funde=10):
     return f
 
 
+def traslada(i0, M, regla=None):
+    """mueve, gira y agranda todo lo armado desde la pieza i0: así una cabeza o un cuerpo se hacen a tamaño natural y después se ponen donde van"""
+    Mi = M.inverted(); Ri = Mi.to_3x3(); esc = M.to_scale()[0]
+    for p in L.PARTES[i0:]:
+        for b in {id(b): b for b in (p.bm, p.alta) if b is not None}.values(): bmesh.ops.transform(b, matrix=M, verts=b.verts); b.normal_update()
+        p.rayo = p.rayo * esc; r0 = p.regla; p.regla = regla or (lambda q, r0=r0: r0(Mi @ V(q)))
+        if callable(p.color): c0 = p.color; p.color = lambda q, n, c0=c0: c0(Mi @ V(q), (Ri @ V(n)).normalized())
+
+
+def garganta(nom, pts, rs, regla, sem=1, tris=700, n=8, voxel=0.005, **col):
+    """cuello suelto de verdad: tendones, tráquea y venas por fuera"""
+    f = F(16); Q = [V(p) for p in pts]; f.tubo([tuple(p) for p in Q], [r * 0.82 for r in rs])
+    for k in range(n):
+        a = k / n * 6.283; t = []
+        for i, p in enumerate(Q): d = (Q[min(i + 1, len(Q) - 1)] - Q[max(0, i - 1)]).normalized(); u = d.orthogonal().normalized(); w = d.cross(u); g = a + i * 0.3; t.append(tuple(p + (u * math.cos(g) + w * math.sin(g)) * rs[i] * 0.86))
+        f.tubo(t, [r * 0.24 for r in rs])
+    bm = funde(f, voxel, 6); Q, N = datos(bm); d, ve, g = piel_esculpe(Q, N, sem, venas=2.2, flaco=2); pon(bm, Q + N * d[:, None]); return parte(nom, bm, tris, np.clip(tinte(piel_color(Q, N, sem, ve, g, **col), "#4a2030", 0.4 * rampa(0.002, -0.003, d)), 0, 1), regla, "carne", 1.2, rayo=0.015)
+
+
 def solo(peso, pre):
     """los mismos pesos, pero solo de los huesos que empiezan por pre: para piezas que en reposo se tocan (mano y muslo)"""
     def f(p):
@@ -74,6 +93,33 @@ def bulto_tela(nom, f, tris, regla, col, mat="lona", voxel=0.005, post=None, pli
     bm = funde(f, voxel, suav); Q, N = datos(bm); d = pliegue * (cresta(Q, (12, 12, 26), (sem, 2, 2)) - 0.35) + pliegue * 0.5 * (cresta(Q, (40, 40, 40), (sem, 1, 1)) - 0.3)
     if post: d = d + post(Q, N)
     Q2 = Q + N * d[:, None]; pon(bm, Q2); Q3, N3 = datos(bm); h = np.clip(((Q3 - alisa(Q3, aristas(bm), 14)) * N3).sum(1) / 0.004, -1, 1); return parte(nom, bm, tris, np.clip(col(Q, N, h), 0, 1), regla, mat, prio)
+
+
+def carnaza(nom, f, tris, regla, k=2.5, sem=1, voxel=0.03, **col):
+    """carne de bicho enorme: se esculpe a tamaño de persona y se agranda k veces, así la fibra, las venas y los pliegues crecen con el cuerpo"""
+    n0 = len(L.PARTES); bmesh.ops.transform(f.bm, matrix=Matrix.Scale(1 / k, 4), verts=f.bm.verts); bulto_carne(nom, f, tris, None, sem, voxel / k, **col); traslada(n0, Matrix.Scale(k, 4), regla)
+
+
+def pasamano(p, n): return mezcla(mezcla("#8b8674", "#55524a", ss(-0.2, 0.4, nz(p * 6))), "#5a3018", 0.85 * ss(0.05, 0.22, nz(p * 9 + V((3, 1, 2)))))
+
+
+def placa(c, t, col, bn, rot=(0, 0, 0), regla=None, sem=0, tris=60, mat="pintura", abolla=1.0, r=0.025, oxido=0.5, paso=0.035, canal=0.0, prio=1.0):
+    """plancha de lata: cantos redondos, abolladuras, canales estampados y pintura que salta en los golpes. canal: cada cuántos metros un nervio"""
+    t = np.array(t, float) / 2; r = min(r, t.min() * 0.9); bm = bmesh.new()
+    for e_ in range(3):
+        a, b = [q for q in range(3) if q != e_]; na, nb = [max(2, min(44, int(2 * t[q] / paso))) for q in (a, b)]
+        for s in (-1, 1):
+            g = []
+            for i in range(na + 1):
+                for j in range(nb + 1): p = [0, 0, 0]; p[e_] = s * t[e_]; p[a] = (i / na * 2 - 1) * t[a]; p[b] = (j / nb * 2 - 1) * t[b]; g.append(bm.verts.new(p))
+            for i in range(na):
+                for j in range(nb): w = [g[i * (nb + 1) + j], g[(i + 1) * (nb + 1) + j], g[(i + 1) * (nb + 1) + j + 1], g[i * (nb + 1) + j + 1]]; bm.faces.new(w)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); Q, _ = datos(bm); ad = np.clip(Q, -(t - r), t - r); d = Q - ad; l = np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; Q = ad + d / l * np.minimum(l, r); pon(bm, Q); Q, N = datos(bm); e_ = int(np.argmin(t)); la = int(np.argmax(t)); o = (sem * 1.7, sem * 0.9, 3.1)
+    go = ruido(Q, 3.2, o); hon = abolla * (-0.03 * rampa(0.12, 0.5, go) + 0.012 * ruido(Q, 5.5, o) + 0.004 * ruido(Q, 14, o)); cr = np.abs(Q / t); bo = np.sort(cr, axis=1)[:, 1]
+    if canal: hon = hon + 0.014 * np.exp(-(((Q[:, la] / canal) % 1 - 0.5) / 0.13) ** 2) * rampa(0.95, 0.8, cr[:, la])
+    n_ = ruido(Q, 7, o) + 0.5 * ruido(Q, 22, o) + 0.25 * ruido(Q, 60, o); C = np.tile(rgb(col), (len(Q), 1)); C = tinte(C, mezcla(col, "#241f16", 0.5), 0.6 * rampa(-0.3, 0.5, ruido(Q, 2.2, o) + 0.2 * n_)); C = C * (1 + 0.12 * ruido(Q, 40, o))[:, None]
+    sal = n_ + 0.5 * rampa(0.8, 1.0, bo) + 0.5 * rampa(0.2, 0.5, go) + 0.5 * (oxido - 0.5); pe = rampa(0.42, 0.46, sal); hon = hon - 0.003 * pe; C = tinte(C, "#d8cfae", 0.5 * rampa(0.38, 0.42, sal) * (1 - pe)); C = tinte(C, "#6b3a20", pe); C = tinte(C, "#2b1d16", 0.8 * rampa(0.62, 0.85, sal)); C = tinte(C, "#3a3026", 0.6 * rampa(0.1, 0.5, ruido(Q, (9, 9, 1.4), o)) * (1 - pe))
+    Q = Q + N * hon[:, None]; pon(bm, Q); R = Euler(rot).to_matrix().to_4x4() if not isinstance(rot, Matrix) else rot.to_4x4(); n0 = len(L.PARTES); parte("placa", bm, tris, np.clip(C, 0, 1), r_fijo(bn), mat, prio, rayo=0.04); traslada(n0, Matrix.Translation(V(c)) @ R, regla or r_fijo(bn))
 
 
 def encima(bm, abajo, sep=0.007):

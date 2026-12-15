@@ -116,6 +116,24 @@ def feriante(i, o):
 
 
 CARAS = [viejo, oficinista, senora, joven, ahogada, maestro]
+# ---- La Camilla: los tres que esperan en la misma cama. El feliz, el viejo y el que no quiere mirar
+RISA = [((s * 0.036, 0.145, 0.757), (0.024, 0.03, 0.013), (s * 0.013, -0.006, 0.013)) for s in (-1, 1)]
+def feliz(i, o):
+    """el que volvió a caminar: sonrisa imposible, ojos brillantes muy abiertos"""
+    K = cabeza_real(i, dict(sem=81.2, edad=0.6, gordo=0.5, nariz_ancha=0.8, orejas=0.6, boca=0.12, labios=0.7, abre_ojo=2.1, ojera=0.9, cejas=0.9, pelo_c="#2c241e", ojo="#dcd3bd", iris="#4a3a26", mira=(0.0, 0.15), sangre=0.5, falta=0.1, diente="#c9ba92", piel=dict(a="#c09c86", b="#956a58", rojo="#a04a3e"), tira=RISA + [((s * 0.05, 0.13, 0.785), (0.022, 0.03, 0.018), (s * 0.004, 0.009, 0.006)) for s in (-1, 1)]), o)
+    pelo(K, "#2c241e", largo=0.04, n=120, ancho=0.009, peina=(0.4, -0.8, 0.5), cae=0.4, casco=280, desorden=0.45, grosor=0.0035, sem=8, mascara=lambda T: rampa(0.1, 0.045, T[:, 1] - 0.4 * np.abs(T[:, 0]) + 0.02 * ruido(T, 60)) ); return K
+
+
+def abuelo(i, o):
+    """flaquísimo, boca hundida sin dientes, cejas blancas"""
+    K = cabeza_real(i, dict(sem=86.6, edad=1.3, flaco=1.9, gordo=-0.6, nariz_larga=1.1, orejas=1.3, boca=0.75, labios=0.3, abre_ojo=0.9, ojera=1.6, cejas=1.0, pelo_c="#b5b0a5", ojo="#b9b5a6", iris="#8f9ba0", mira=(0.1, 0.3), sangre=0.2, falta=0.9, barba=0.5, piel=dict(a="#b9aa9e", b="#8b7670", frio="#6c6c78", rojo="#8f5450")), o)
+    pelo(K, "#b3aea3", largo=0.05, n=34, ancho=0.011, peina=(0.2, -0.8, 0.1), cae=0.9, casco=170, desorden=0.6, sem=9, vuela=0.01, mascara=lambda T: rampa(0.885, 0.865, T[:, 2]) * rampa(0.085, 0.06, T[:, 1])); return K
+
+
+def asustado(i, o): return cabeza_real(i, dict(sem=90.3, mujer=0.4, edad=0.2, boca=0.6, labios=0.8, abre_ojo=0.3, cejas=0.3, sangre=0.9, falta=0.05, diente="#cdbf9c", piel=dict(a="#bda9a0", b="#8d7278", frio="#656078", rojo="#8f4248"), tira=RISA), o)
+
+
+CAMILLA = [feliz, abuelo, asustado]
 # ---- El de Arriba: los que se quedaron en el entretecho. Boca desencajada hacia abajo, ojos de no haber visto luz
 def maestro(i, o):
     """barba de semanas con yeso, frente partida"""

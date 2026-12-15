@@ -28,12 +28,13 @@ Object.assign(PES_POSE,{
       case"abre":{const q=_ps(u/(C.abre*0.8)),l=a.x[1]===2?1:-1;g("cuerpo",0,0,-l*0.1*q);g("cu",0,-l*0.5*q);m["pu"+(l>0?"R":"L")]=1.5*q+Math.sin(t*36)*0.04*q;m.rap=12;break;}
       case"traga":{const l=a.x[1]===2?1:-1;g("cuerpo",0,0,l*0.06+Math.sin(t*9)*0.03);m["pu"+(l>0?"R":"L")]=0.35+0.25*Math.sin(t*9);m.rap=20;break;}
     }
+    recGente(g,t,f,k,m);
     if(k>0.2||a.acc==="anda")recMotor(e,t,m);
   },
   camilla(e,a,m,g,t,u,k,f){
     const C=PES_T.camilla,q=a.x[0],s=Math.sin(f),h=Math.abs(Math.sin(f)),caza=e.prov>0,fe=q===0?1:0,vi=q===1?1:0,mi=q===2?1:0;m.lat=0;
     // quien manda levanta la cabeza; los otros dos se dejan llevar
-    g("peF",fe?0.06:-0.2);g("pcF",fe?0.1:-0.32,fe?Math.sin(t*2.6)*0.22:0,fe?s*0.14:0.1);g("caF",fe?0.06:-0.35,Math.sin(t*1.7)*(fe?0.45:0.1),fe?Math.sin(t*2.6)*0.3:0.35);g("jaF",fe?Math.max(0,Math.sin(t*13))*0.06:0);
+    g("peF",fe?0.06:-0.2);g("pcF",fe?0.1:-0.32,fe?Math.sin(t*2.6)*0.22:0,fe?s*0.14:0.1);g("caF",fe?0.06:-0.35,Math.sin(t*1.7)*(fe?0.45:0.1),fe?Math.sin(t*2.6)*0.3:0.35);camBocas(g,t,a,fe,vi,mi);
     g("peV",vi?-0.24:0.03);g("caV",vi?-0.55+Math.sin(t*1.2)*0.1:0.16,vi?Math.sin(t*0.9)*0.4:0.2);for(const [b,l] of [["svL",-1],["svR",1]])if(vi)g(b,-0.5-0.12*Math.sin(t*1.6+l),l*0.4);
     g("peM",mi?0.24:-0.02);g("caM",mi?0.42:-0.2,mi?Math.sin(t*31)*0.07:0.15,mi?Math.sin(t*27)*0.05:0);
     for(let i=0;i<4;i++){g("sa"+i,0.12+Math.sin(t*1.9+i)*0.12+0.2*k,0,Math.sin(t*1.4+i*2)*0.1);g("sb"+i,Math.sin(t*2.1+i)*0.14);g("sc"+i,Math.sin(t*2.4+i*1.3)*0.18);}
@@ -52,7 +53,7 @@ Object.assign(PES_POSE,{
       case"disputa":{ // cada uno tira para su lado; el que gana se levanta y los otros ceden
         const w=_ps(u/0.2)*(1-_ps((u-C.disputa+0.3)/0.3)),n=Math.floor(u/0.36),l=n%2?1:-1,z=Math.sin(Math.min(1,(u/0.36%1)*1.6)*Math.PI);
         m.o[2]+=l*0.34*z*w;m.o[0]+=Math.sin(n*2.3)*0.16*z*w;m.o[1]+=0.06*z*w;g("cuerpo",l*0.07*z*w,Math.sin(n*1.7)*0.17*z*w,l*0.06*z*w);
-        g("peF",0.1*w);g("pcF",-0.12*w,l*0.35*w);g("caF",-0.1*w,(l>0?0:2.2)*w*0.5+Math.sin(t*15)*0.16*w,Math.sin(t*9)*0.15);g("jaF",0.16*w);g("peV",-0.2*w);g("caV",-0.5*w,Math.sin(t*13+1)*0.35*w);g("peM",0.2*w);g("caM",0.35*w,Math.sin(t*14+2)*0.35*w);for(const [b,q2] of [["svL",-1],["svR",1]])g(b,-0.6*w-0.3*z*w,q2*0.3*w);
+        g("peF",0.1*w);g("pcF",-0.12*w,l*0.35*w);g("caF",-0.1*w,(l>0?0:2.2)*w*0.5+Math.sin(t*15)*0.16*w,Math.sin(t*9)*0.15);g("peV",-0.2*w);g("caV",-0.5*w,Math.sin(t*13+1)*0.35*w);g("peM",0.2*w);g("caM",0.35*w,Math.sin(t*14+2)*0.35*w);for(const [b,q2] of [["svL",-1],["svR",1]])g(b,-0.6*w-0.3*z*w,q2*0.3*w);
         R=[w,0.55,2.0+0.35*z,l>0?-1.05:0.6];L=[w,-0.55,2.0+0.35*z,l>0?-1.05:0.6];m.rap=20;break;}
       case"estrena":{ // se mira una pierna, después la otra, se las toca, zapatea y pega un salto
         const v=_ps(u/0.35),w1=v*(1-_ps((u-1.25)/0.3)),w2=_ps((u-1.4)/0.3)*(1-_ps((u-2.6)/0.3)),z=_ps((u-2.8)/0.25)*(1-_ps((u-4.45)/0.15)),sa=clamp((u-4.65)/0.6,0,1),j=Math.sin(sa*Math.PI),mi2=Math.max(w1,w2);
@@ -125,6 +126,19 @@ Object.assign(PES_SON,{
   recorrido:{parada:[["frenazo",0.8],["puertas",1.3]],chirrido:[["chirrido",1.7]],embiste:[["bocina",1.7],["motor",2]],frenado:[["frenazo",2],["valvula",0.9]],aturdido:[["martillazo",1.6],["valvula",1.2]],cola:[["cadena",1.5]],barre:[["latigo",1.6]],abre:[["puertas",1.8]],traga:[["cruje",1.4]]},
   camilla:{disputa:[["queja",1.4],["sollozo",1.4],["jadeo",1.2],["cadena",0.7]],estrena:[["tararea",1]],tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}
 });
+// tres bocas y cuatro manos que no paran: el feliz tararea o se ríe, el viejo mastica el aire y el asustado castañetea
+function camBocas(g,t,a,fe,vi,mi){
+  const c=a.acc,ri=c==="brinca"||c==="gira"||c==="estrena"?1:0,to=c==="disputa"?1:0,ja=fe?0.05+0.1*Math.max(0,Math.sin(t*6.5))*Math.max(0,Math.sin(t*0.8))+ri*(0.16+0.14*Math.abs(Math.sin(t*11))):0.03;
+  g("x_m0",-(ja+to*0.3));g("x_m1",0.05+0.07*Math.sin(t*2.3)*Math.sin(t*0.7)+(vi?0.16:0)+to*0.3);g("x_m2",-(0.03+(mi?0.05*Math.abs(Math.sin(t*24)):0.02)+(c==="chilla"?0.45:0)+to*0.28));
+  g("x_c1",0.03*Math.sin(t*1.1),0.1*Math.sin(t*0.63));g("x_c2",0.04*Math.sin(t*1.5),(mi?0.02*Math.sin(t*33):0.08*Math.sin(t*0.5)));
+  for(const [l,q] of [["R",0],["L",1.9]]){const d=fe?0.15+0.16*Math.sin(t*5+q)-ri*0.2:0.35+0.08*Math.sin(t*1.3+q),v=(vi?0.35:0.1)+0.14*Math.sin(t*2.6+q);g("xd"+l,-d);g("xe"+l,-d*1.2);g("xp"+l,-d*0.4);g("xf"+l,v);g("xg"+l,v);g("xh"+l,v*0.3);}
+}
+// los que quedaron adentro miran, gritan y tantean la lata; las seis manos abren los dedos al pisar y los juntan en el aire
+function recGente(g,t,f,k,m){
+  for(let i=0;i<4;i++){const o=i*1.9,gr=Math.max(0,Math.sin(t*0.9+o));g("x_c"+i,0.1*Math.sin(t*0.8+o),0.35*Math.sin(t*0.55+o*2),0.12*Math.sin(t*1.1+o));g("x_m"+i,0,0,(i%2?-1:1)*(0.05+0.3*gr*gr));
+    g("x_b"+i,0.1*Math.sin(t*1.3+o),0.22*Math.sin(t*0.9+o),0.16*Math.sin(t*1.7+o));g("x_n"+i,0,0.2*Math.sin(t*2.1+o),0.3*Math.sin(t*2.6+o));}
+  for(let i=0;i<6;i++){const al=m.pies&&m.pies[i]&&m.pies[i].s>=0?Math.sin(clamp(m.pies[i].s,0,1)*Math.PI):0,d=0.5*al+0.04*Math.sin(t*2+i);g("xd"+i,-d);g("xe"+i,-d*1.3);g("xp"+i,-d*0.5);}
+}
 function recMotor(e,t,m){if(t-(m.son||0)>0.68){m.son=t;pesOye(e,"motor",0.9);}}
 function camVoz(e,a,m,k,t){
   if(k>0.15&&t-(m.son||0)>0.3){m.son=t;pesOye(e,"ruedas",0.8);}
