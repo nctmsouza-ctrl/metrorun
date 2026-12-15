@@ -1,5 +1,6 @@
 # LA CAMILLA — tres pacientes fundidos en una sola camilla, acostados uno encima de otro. Al centro, erguido, el que perdió las piernas: de los muñones vendados
-# le salen seis patas de fierro y sonríe. Atrás, el viejo que quiere acostarse. Adelante, el que se tapa la cara con la sábana. 5 m de largo, 3 m con el portasueros.
+# (diabetes: el sensor en el brazo, las lapiceras de insulina metidas en la venda) le salen seis patas de fierro, calzadas con cariño, y sonríe. La silla de
+# ruedas que ya no necesita cuelga rota atrás. Atrás, el viejo que quiere acostarse. Adelante, el que se tapa la cara con la sábana. 5 m de largo, 3 m con el portasueros.
 from comun import *
 HU = {"cuerpo": (None, (0, 0, 1.5)), "peF": ("cuerpo", (0, 0.0, 1.72)), "pcF": ("peF", (0, 0.04, 2.1)), "caF": ("pcF", (0, 0.1, 2.58)),
       "peV": ("cuerpo", (0, -0.75, 1.75)), "caV": ("peV", (0, -1.75, 1.9)), "peM": ("cuerpo", (0, 0.75, 1.75)), "caM": ("peM", (0, 1.75, 1.95)),
@@ -69,13 +70,21 @@ def arma():
         for j in (-1, 1): tubo([a + u * j * 0.035 - V((s * 0.1, 0, 0)), a.lerp(b, 0.5) + u * j * 0.045, b + u * j * 0.035], 0.022, fierro, "f%d" % k, mat="chapa", n=2, lados=6); tubo([b + u * j * 0.035, b.lerp(c, 0.5) + u * j * 0.05 + V((s * 0.05, 0, 0)), c + u * j * 0.025], 0.02, esmalte if k % 2 else tubo_metro, "t%d" % k, mat="cromo", n=2, lados=6)
         cy2(0.055, 0.14, tuple(b), fierro, "t%d" % k, rot=(R90, 0, 0), mat="chapa"); cy2(0.05, 0.13, tuple(a), fierro, "f%d" % k, rot=(R90, 0, 0), mat="chapa"); sph(tuple(a - V((s * 0.06, 0, 0))), (0.06, 0.06, 0.06), "#5a1715", "f%d" % k, mat="carne", seg=8)
         for q in (0.3, 0.62): p = b.lerp(c, q); box(tuple(p + V((s * 0.04, 0, 0))), (0.03, 0.13, 0.04), fierro, "t%d" % k, bev=0.006, mat="chapa")
-        box(tuple(c + V((0, 0, -0.02))), (0.07, 0.11, 0.1), fierro, "m%d" % k, bev=0.012, mat="chapa"); aro(0.07, 0.026, (c.x, c.y, 0.096), "#1a1918", "m%d" % k, rot=(0, R90, 0), mat="goma", n=10, m=4); cy2(0.045, 0.03, (c.x, c.y, 0.096), esmalte, "m%d" % k, rot=(0, R90, 0), mat="pintura")
+        # tres pares de zapatos distintos, bien amarrados: volvió a tener dónde ponérselos
+        zapato("m%d" % k, tuple(c), s, ("#c9c5b8", "#6b3d22", "#5f8a94")[k % 3], 1.5); cy2(0.07, 0.05, tuple(c + V((0, 0, 0.0))), ("#d8d4c6", "#3d4a5c", "#d8d4c6")[k % 3], "m%d" % k, mat="lona")
+        for q in range(3): y = c.y + 0.03 + q * 0.045; tubo([(c.x - 0.05, y, 0.085 - q * 0.004), (c.x, y + 0.01, 0.125 - q * 0.011), (c.x + 0.05, y, 0.085 - q * 0.004)], 0.007, "#e4e0d2", "m%d" % k, mat="soga", n=1, lados=4)
+        for j in (-1, 1): tubo([(c.x, c.y + 0.03, 0.13), (c.x + j * 0.055, c.y + 0.02, 0.15), (c.x + j * 0.05, c.y + 0.06, 0.115), (c.x, c.y + 0.035, 0.13)], 0.006, "#e4e0d2", "m%d" % k, mat="soga", n=2, lados=4)
     # 1 · el del centro: erguido, feliz, con los brazos abiertos
     N = F(12); N.tubo([(0, 0.05, 2.34), (0, 0.07, 2.48), (0, 0.11, 2.62)], [0.1, 0.075, 0.08]); L.blando("cuelloF", N, pA, r_auto(["pcF", "caF"], 0.03), tris=200, voxel=0.01, suav=2, mat="carne")
     W = cabeza("caraF", "caF", (0, 0.14, 2.74), (0.12, 0, 0.06), 1.68, pA, "#2c241e", boca=0.55, tris=1700, ojo="#d8ccb0", largo=1.05)
     for s in (1, -1): tubo([W(s * 0.028, 0.094, -0.066), W(s * 0.05, 0.08, -0.05), W(s * 0.064, 0.055, -0.026)], 0.0065, "#3c0f10", "caF", mat="carne", n=3, lados=5)   # la sonrisa que sigue más allá de la boca
     for s, n in ((1, "R"), (-1, "L")):
         S_, E_, W_ = P_("sh" + n), P_("el" + n), P_("wr" + n); b = F(13); b.tubo([S_ - V((s * 0.04, 0, 0)), S_.lerp(E_, 0.5), E_, E_.lerp(W_, 0.5), W_], [0.09, 0.068, 0.056, 0.053, 0.035]); mano(b, W_, (s * 0.2, 1, 0.1), (0, 0, 1), -s, 1.55, 1.25, 0.1); L.blando("brazoF" + n, b, pA, r_auto(["sh" + n, "el" + n, "wr" + n], 0.03), tris=720, voxel=0.0085, suav=2, mat="carne")
+    # el sensor de glucosa en el brazo y las lapiceras de insulina en la venda de cada muñón
+    q_ = P_("shL").lerp(P_("elL"), 0.45); d_ = V((-0.55, 0.1, 0.85)).normalized(); cy2(0.042, 0.022, tuple(q_ + d_ * 0.066), "#e6e6e0", "shL", rot=tuple(hacia(d_)), mat="plastico"); cy2(0.01, 0.028, tuple(q_ + d_ * 0.067), "#50565a", "shL", rot=tuple(hacia(d_)), mat="plastico")
+    for s, n in ((1, "R"), (-1, "L")):
+        for j, col in ((0, "#c2622c"), (1, "#3f6f8c")):
+            x = s * (0.52 + j * 0.09); a, b = V((x, 0.16, 1.79)), V((x + s * 0.03, 0.02, 1.99)); m_ = a.lerp(b, 0.62); tubo([tuple(a), tuple(m_)], 0.018, "#d5d6cf", "mu" + n, mat="plastico", n=1, lados=7); tubo([tuple(m_), tuple(b)], 0.02, col, "mu" + n, mat="plastico", n=1, lados=7)
     L.duro("bataF", F().torno([(0.215, -0.14), (0.235, -0.02), (0.225, 0.1), (0.2, 0.17), (0.19, 0.17), (0.21, 0.1), (0.22, -0.02), (0.2, -0.14)], c=(0, 0.05, 2.02), n=20, esc=(1.36, 1.16)), lambda p, n: mezcla(blanco(p, n, 7.0), "#6f8b8e", 0.55 * (math.sin(p.x * 70) > 0.75 or math.sin(p.z * 70) > 0.8)), r_auto(["peF", "pcF"], 0.08), liso=True, mat="lona"); jirones("bata", [(-0.25, 0.26, 1.9), (0, 0.31, 1.9), (0.25, 0.26, 1.9)], 0.22, lambda p, n: blanco(p, n, 7.0), "peF", ancho=0.07, n=5, sem=8)
     # 2 · el viejo de atrás: flaco, la boca hundida, se agarra a la baranda
     N = F(12); N.tubo([(0, -1.42, 1.9), (0, -1.64, 1.97), (0, -1.84, 2.03)], [0.09, 0.064, 0.07]); L.blando("cuelloV", N, pB, r_auto(["peV", "caV"], 0.03), tris=180, voxel=0.01, suav=2, mat="carne")
@@ -113,6 +122,12 @@ def arma():
     for i, x in enumerate((0.28, 0.72)):
         g = F(14); g.esf((x, -1.35, 2.72), (0.115, 0.06, 0.16)); g.esf((x, -1.35, 2.6), (0.12, 0.072, 0.09)); L.blando("bolsa%d" % i, g, suero, r_fijo("bo%d" % i), tris=260, voxel=0.012, suav=3, mat="vidrio", prio=1.3); box((x, -1.35, 2.9), (0.13, 0.02, 0.07), "#a9ae9c", "bo%d" % i, bev=0.006, mat="plastico"); tubo([(x, -1.35, 2.9), (x, -1.35, 3.02)], 0.008, tubo_metro, "bo%d" % i, mat="cromo", n=1, lados=5); cy2(0.018, 0.08, (x, -1.35, 2.49), "#b4b8a4", "bo%d" % i, mat="plastico")
         tubo([(x, -1.35, 2.46), (x * 0.9, -1.2, 2.1), (0.45 - 0.5 * i, -0.9, 1.95), (0.3 - 0.5 * i, -0.4, 1.95)], 0.011, "#8f9477", "por", mat="plastico", n=5, lados=5, regla=r_auto(["por", "cuerpo", "peV"], 0.12))
+    # atrás, colgada de una correa, la silla de ruedas que dejó: rueda doblada, rayos sueltos y el apoyapiés
+    cr = V((0.04, -2.5, 1.12)); ry = (R90, 0.12, 0.2); aro(0.3, 0.022, tuple(cr), "#1b1a19", "cuerpo", rot=ry, mat="goma", n=22, m=5, esc=(1, 0.86, 1)); aro(0.25, 0.01, tuple(cr + V((0, -0.035, 0))), tubo_metro, "cuerpo", rot=ry, mat="cromo", n=20, m=4, esc=(1, 0.86, 1)); cy2(0.035, 0.09, tuple(cr), fierro, "cuerpo", rot=(R90, 0, 0), mat="chapa")
+    for k in range(9):
+        a = k * math.tau / 9 + 0.2; R_ = 0.29 if k % 4 else 0.17; tubo([tuple(cr), tuple(cr + V((math.cos(a) * R_, -0.015 * (k % 3), math.sin(a) * R_ * 0.87)))], 0.005, tubo_metro, "cuerpo", mat="cromo", n=1, lados=4)
+    tubo([(-0.28, -2.42, 1.5), (-0.34, -2.46, 1.1), (-0.3, -2.5, 0.8)], 0.016, tubo_metro, "cuerpo", mat="cromo", n=2, lados=6); box((-0.24, -2.54, 0.79), (0.16, 0.12, 0.018), "#26282a", "cuerpo", bev=0.005, mat="plastico")
+    tubo([(0.0, -2.36, 1.53), (0.03, -2.43, 1.46), (0.04, -2.5, 1.39)], 0.02, "#3a2c20", "cuerpo", mat="cuero", n=2, lados=5)
     # sondas: cuatro látigos de goma con una aguja gruesa que brilla
     for i in range(4):
         a, b, c, d = P_("sa%d" % i), P_("sb%d" % i), P_("sc%d" % i), V(PU["sc%d" % i]); rg = r_auto(["sa%d" % i, "sb%d" % i, "sc%d" % i], 0.06); tubo([a, a.lerp(b, 0.5) + V((0.03, 0.03, 0)), b, b.lerp(c, 0.5), c, c.lerp(d, 0.75)], 0.021, lambda p, n: mezcla("#8c8a62", "#54382c", ss(-0.1, 0.5, nz(p * 12))), "sa%d" % i, mat="goma", n=2, lados=5, regla=rg)

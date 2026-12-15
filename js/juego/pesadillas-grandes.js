@@ -2,7 +2,8 @@
    recorrido  la micro que no para: anda siempre la misma ruta por Pajaritos y 5 de Abril, se detiene en los paraderos y suelta Apretados. Si te ve: chirrido de
               frenos y surcos en el asfalto → embestida en línea; coletazo al que está atrás; puertas que atrapan al que está al lado. Al frenar abre las tapas y
               deja a la vista el corazón-motor (×2,5): fuera de ese rato el motor no es punto débil
-   camilla    tres pacientes fundidos en una sola camilla. Se turnan el mando cada pocos segundos, y con eso cambia todo: el de las piernas nuevas persigue
+   camilla    tres pacientes fundidos en una sola camilla. Se turnan el mando cada pocos segundos, y con eso cambia todo: el de las piernas nuevas (se las cortaron
+              por la diabetes) está feliz de volver a andar: si nadie lo molesta se para a mirárselas, zapatea y salta; si te ve, persigue
               bailando y gira a patadas; el viejo frena, recula y se defiende con las sondas; el que tiene miedo chilla y huye en zigzag chocando con todo.
               Las sondas enganchan, tiran y pinchan: lento y borroso un rato. Puntos débiles: las tres cabezas y las dos bolsas de suero
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-mentes.js. */
@@ -16,7 +17,7 @@ Object.assign(PES_T,{
   camilla:{grande:true,vida:26,vel:4.5,anda:1.5,giro:2.8,r:0.95,h:2.7,blanco:1.3,caja:[1.05,2.6,0.3,3.1],xp:6,kb:0.05,debil:2,ver:28,pausa:[1.3,2.3],
     turno:[6,9.5],desmaya:0.09,suero:0.05,
     tensa:1.2,alcance:10,cono:0.75,lanza:0.3,jala:0.9,pincha:0.6,enganche:0.6,dano:1.5,mareo:4.5,
-    brinca:1,gira:1,giraVel:6.5,giraLlega:3.1,patada:1.8,chilla:1,espanto:3.4,espantoVel:7.8,atropella:1.8,choca:1.5}
+    estrena:5.6,estrenaOye:9,brinca:1,gira:1,giraVel:6.5,giraLlega:3.1,patada:1.8,chilla:1,espanto:3.4,espantoVel:7.8,atropella:1.8,choca:1.5}
 });
 Object.assign(PES.tope,{camilla:1,recorrido:1});Object.assign(PES.prueba,{camilla:1,recorrido:1});PES.corta.push("brinca","tensa");
 PES_ACC.push("parada","chirrido","embiste","frenado","cola","barre","abre","traga","tensa","lanza","jala","pincha","brinca","gira","chilla","espanto","choca");
@@ -124,11 +125,12 @@ PES_HACE.recorrido={
 /* ================= La Camilla ================= */
 const CAM_FELIZ=0,CAM_VIEJO=1,CAM_MIEDO=2; // quién manda: a.x[0] · a.x[1]: bolsas enteras (1 y 2) + 4 × (número del enganchado + 1)
 const camBolsas=a=>a.x[1]&3;
-function camTurno(e,a,C,k){a.x=[k??(a.x[0]+1+(simRnd()*2|0))%3,a.x[1]];a.turT=simRR(...C.turno);a.caeT=0;a.pausa=Math.min(a.pausa,1.1);}
+function camTurno(e,a,C,k){a.x=[k??(a.x[0]+1+(simRnd()*2|0))%3,a.x[1]];a.turT=simRR(...C.turno);a.caeT=0;a.estT=simRR(1.2,2.6);a.pausa=Math.min(a.pausa,1.1);}
 function camSuelta(e,a){const q=a.preso;a.preso=null;a.x=[a.x[0],camBolsas(a)];if(q&&!q.npc)pesAlarga(q);}
 PES_ES.camilla={
-  nace(e,a,C){a.x=[simRnd()*3|0,3];a.bol=[e.max*C.suero,e.max*C.suero];a.turT=simRR(...C.turno);a.caeT=0;a.fase=simRnd()*6;},
-  paso(e,C,a,dt){pesEstorba(e,C);a.fase+=dt;if((a.turT-=dt)<=0&&a.acc==="anda")camTurno(e,a,C);},
+  nace(e,a,C){a.x=[simRnd()*3|0,3];a.bol=[e.max*C.suero,e.max*C.suero];a.turT=simRR(...C.turno);a.caeT=0;a.estT=simRR(1,3);a.fase=simRnd()*6;},
+  paso(e,C,a,dt){pesEstorba(e,C);a.fase+=dt;if((a.turT-=dt)<=0&&a.acc==="anda")camTurno(e,a,C);
+    if(a.acc==="anda"&&a.x[0]===CAM_FELIZ&&!(e.prov>0)&&!(e.stun>0)&&(a.estT-=dt)<=0){a.estT=99;pesPoner(e,"estrena");}},
   ataca(e,a,j,d,C){
     if(a.x[0]===CAM_FELIZ)return d<5&&pesEmpieza(e,"brinca",j);
     if(a.x[0]===CAM_VIEJO)return d<C.alcance-1&&pesEmpieza(e,"tensa",j);
@@ -167,6 +169,7 @@ PES_HACE.camilla={
     else if(q)camSuelta(e,a);
     if(a.t>=C.pincha){pesListo(e);if(!camBolsas(a))a.pausa+=1;}return 0;
   },
+  estrena(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.estrena||e.prov>0||pesBlancos(e.x,e.z,C.estrenaOye).length)pesPoner(e,"anda");return 0;}, // tranquilo: se mira las piernas y zapatea
   brinca(e,a,dt,C){if(e.obj)a.dir=pesHacia(e,e.obj.st);pesQuieta(e,dt,a.dir,3);if(a.t>=C.brinca){pesPoner(e,"gira");a.ya=new Set();}return 0;},
   gira(e,a,dt,C){ // trompo de patadas, de pura alegría
     const st=e.obj&&e.obj.st;if(st)a.dir=pesHacia(e,st);pesMueve(e,Math.cos(a.dir)*C.giraVel*0.6,Math.sin(a.dir)*C.giraVel*0.6,dt);e.g.rotation.y+=Math.PI*4/C.gira*dt;

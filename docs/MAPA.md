@@ -805,9 +805,9 @@ _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s t
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
 `pesRevienta:91` `pesSuelta:158` `pesMuerde:221` `pesVuela:229` `PES_ROBO:252` `PES_QUIERE:253` `pesDevuelve:261` `pesTrepaTodo:268`
 
-## js/juego/pesadillas-grandes.js — 17 KB, 190 líneas
+## js/juego/pesadillas-grandes.js — 17 KB, 193 líneas
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
-`pesEstorba:27` `rayoCaja:34` `PES_REC:44` `REC_SOLO:47` `recMasCerca:49` `recorridoPaso:51` `recEscupe:70` `CAM_FELIZ:125` `camTurno:127` `camSuelta:128`
+`pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
 
 ## js/juego/pesadillas-horapunta.js — 10 KB, 132 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -921,9 +921,9 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesFila:49` `pesHuesoEn:54` `pesDibuja:56` `pesSombras:71` `pesApunta:83` `pesOye:94` `PES_SON:95` `pesSuena:105` `pesImpacto:108` `pesEstalla:114` `pesUniones:121` `pesBase:132` `pesCae:137` `pesPasoCaido:154` `pesHuesosCaidos:170` `pesCaidos:181` `pesProbar:192`
 
-## js/juego/pesadillas-grandes-vista.js — 14 KB, 132 líneas
+## js/juego/pesadillas-grandes-vista.js — 16 KB, 140 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
-`camBlanco:62` `PES_FORMA:68` `camRevienta:79` `SURCO:82` `recSurco:84` `recHumo:90` `PES_SFX:94` `recMotor:115` `camVoz:116` `camMareo:123` `pesGrandeImpacto:127`
+`camBlanco:69` `PES_FORMA:75` `camRevienta:86` `SURCO:89` `recSurco:91` `recHumo:97` `PES_SFX:101` `recMotor:123` `camVoz:124` `camMareo:131` `pesGrandeImpacto:135`
 
 ## js/juego/pesadillas-horapunta-vista.js — 12 KB, 105 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_

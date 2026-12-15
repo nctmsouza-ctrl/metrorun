@@ -18,7 +18,7 @@ Object.assign(PES_T,{
     boca:[20,-8],cerca:140,leash:85,horas:[[7,9],[18,20]]}
 });
 Object.assign(PES.tope,{horapunta:1});Object.assign(PES.prueba,{horapunta:1});
-PES_ACC.push("sale","hunde","trueno","ola","resaca","alza","manotazo","vomita","sacude");
+PES_ACC.push("sale","hunde","trueno","ola","resaca","alza","manotazo","vomita","sacude","estrena");
 
 /* ---- lugar del manotazo, en medios metros desde su cuerpo: [brazo, adelante, a su derecha, alto] en un solo número para la red ---- */
 const horPunto=(lado,p,q,h)=>lado+2*(clamp(Math.round((p+16)*2),0,63)+64*(clamp(Math.round((q+16)*2),0,63)+64*clamp(Math.round(h*2),0,31)));
