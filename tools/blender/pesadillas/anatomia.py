@@ -43,18 +43,22 @@ def postura(sexo="m", art=None, dedos=None, grueso=1.0, nudo=0.03, brazo=1.0, de
     P, J = base(sexo); J = {k: v.copy() for k, v in J.items()}; art = {k: np.array(v, float) for k, v in (art or {}).items()}
     if deforma is not None: P = deforma(P, J)
     T = []   # (a, b, M, t, radio de influencia)
-    tronco = art.get("tronco", np.zeros(3)); I = np.eye(3)
-    for a, b in (("pelvis", "spine-3"), ("spine-3", "spine-2"), ("spine-2", "spine-1"), ("spine-1", "neck"), ("neck", "head"), ("head", "head-2")): T.append((J[a], J[b], I, tronco, "t"))
+    tronco = art.get("tronco", np.zeros(3)); I = np.eye(3); qt = lambda n: art.get(n, J[n] + tronco); espina = any(k in art for k in ("pelvis", "spine-3", "spine-2", "spine-1", "neck", "head"))
+    for a, b in (("pelvis", "spine-3"), ("spine-3", "spine-2"), ("spine-2", "spine-1"), ("spine-1", "neck"), ("neck", "head"), ("head", "head-2")):
+        if espina: ga = qt(a); T.append((J[a], J[b], *((I, ga - J[a]) if a == "head" and b not in art else _tramo(J[a], J[b], ga, qt(b), 1)), "t"))
+        else: T.append((J[a], J[b], I, tronco, "t"))
+    Mp, tp_ = T[3][2], T[3][3]   # el pecho: de ahí salen las clavículas
     N = {}
     for s in "lr":
         g = lambda n: J[s + "-" + n]; q = lambda n: art.get(s + "-" + n, J[s + "-" + n] + tronco)
-        T.append((g("clavicle"), g("shoulder"), *_tramo(g("clavicle"), g("shoulder"), g("clavicle") + tronco, q("shoulder"), 1), "t"))
+        T.append((g("clavicle"), g("shoulder"), *_tramo(g("clavicle"), g("shoulder"), Mp @ g("clavicle") + tp_, q("shoulder"), 1), "t"))
         for a, b, w in (("shoulder", "elbow", brazo), ("elbow", "hand", brazo), ("upper-leg", "knee", grueso), ("knee", "ankle", grueso)): T.append((g(a), g(b), *_tramo(g(a), g(b), q(a), q(b), w), s + a[0]))
         # la mano sigue al antebrazo salvo que se pida hacia dónde apunta (hand-dir)
         Mo, to = _tramo(g("elbow"), g("hand"), q("elbow"), q("hand"), 1); R0 = _rot(g("hand") - g("elbow"), q("hand") - q("elbow")); d = art.get(s + "-hand-dir"); largo = g("finger-3-1") - g("hand")
         Rm = _rot(R0 @ largo, d) @ R0 if d is not None else R0; dorso = art.get(s + "-hand-dorso")
         pal = np.cross(g("finger-2-1") - g("hand"), g("finger-5-1") - g("hand")); pal /= np.linalg.norm(pal); medio = (g("finger-3-3") - g("finger-3-1")); pal *= np.sign(pal @ medio) or 1   # normal de la palma: los dedos ya vienen algo cerrados hacia ella
         if dorso is not None: Rm = _gira(Rm @ largo, Rm @ -pal, dorso) @ Rm
+        Rm = Rm * art.get(s + "-mano", 1.0)
         t0 = q("hand") - Rm @ g("hand"); T.append((g("hand"), g("finger-3-1"), Rm, t0, s + "m")); T.append((g("hand"), g("finger-5-1"), Rm, t0, s + "m")); T.append((g("hand"), g("finger-2-1"), Rm, t0, s + "m"))
         cierra, pulgar = (dedos or {}).get(s, (0.0, 0.0)); lat = np.cross(largo, pal); lat /= np.linalg.norm(lat); N[s] = (Rm, -(Rm @ pal))
         for dd, js in DEDOS.items():

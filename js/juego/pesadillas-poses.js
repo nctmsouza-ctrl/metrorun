@@ -8,9 +8,9 @@ const PESP={
   apretados:{mancha:1,raiz:"hips",pecho:"hips",zanc:1.25,apoya:0.6,sube:0.15,peso:0.5,L:[["th0","kn0","an0",0,[0,0,-1]],["th1","kn1","an1",0.5,[0,0,-1]],["th2","kn2","an2",0,[0,0,-1]],["th3","kn3","an3",0.5,[0,0,-1]],
     ["shL","elL","wrL",null,[-0.6,-0.4,0.8]],["shR","elR","wrR",null,[0.6,-0.4,0.8]]],radio:1.3,grosor:{h:0.1,t:0.1,a:0.07,p:0.1,c:0.09,abL:0.1,abC:0.1,abR:0.1},debil:[[1,"caL",[0,0.05,-0.03],0.18],[2,"caC",[0,0.05,-0.03],0.18],[3,"caR",[0,0.05,-0.03],0.18]]},
   atrasado:{mancha:1.1,raiz:"hips",pecho:"sp",zanc:2.5,apoya:0.42,sube:0.28,peso:0.3,L:[["thL","knL","anL",0,[0,0,1]],["thR","knR","anR",0.12,[0,0,1]],["shL","elL","wrL",0.5,[-0.4,0,0.9]],["shR","elR","wrR",0.62,[0.4,0,0.9]]],
-    debil:[[1,"ca",[0,0.02,-0.06],0.22]]},
+    radio:1.6,debil:[[1,"ca",[0,0.06,-0.05],0.2]]},
   balon:{mancha:1.15,raiz:"hips",pecho:"pan",zanc:0.95,apoya:0.62,sube:0.12,peso:0.9,L:[["thL","knL","anL",0,[-0.2,0,-1]],["thR","knR","anR",0.5,[0.2,0,-1]],["shL","elL","wrL",null,[-0.7,-0.5,0.5]],["shR","elR","wrR",null,[0.7,-0.5,0.5]]],
-    debil:[[1,"val",[0,0,-0.08],0.21]]},
+    radio:2,debil:[[1,"val",[0,0,-0.08],0.21]]},
   sirena:{mancha:0.6,raiz:"hips",pecho:"sp",zanc:1.5,apoya:0.6,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.5,[0,0,-1]],["shL","elL","wrL",null,[-0.5,0,0.8]],["shR","elR","wrR",null,[0.5,0,0.8]]],
     debil:[[1,"em",[0,0.03,-0.2],0.3]]},
   dearriba:{mancha:1.4,raiz:"cuerpo",pecho:"cuerpo",zanc:1.1,apoya:0.55,sube:0.2,peso:0,L:[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[0,1,0]]),debil:[[1,"ca",[0,0,-0.08],0.2]]},
@@ -46,27 +46,36 @@ const PES_POSE={
     m.man[4]=[br,-0.5,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,0.5,alt-re*0.05,lej+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
-    const C=PES_T.atrasado,s=Math.sin(f);g("sp",s*0.16*k);g("pe",-s*0.12*k);g("hips",-s*0.1*k);m.o[1]=Math.cos(f)*0.05*k;
+    const C=PES_T.atrasado,s=Math.sin(f),s2=Math.sin(f-0.7),re=Math.sin(t*2.1),x="x_m"+m.K.cab;let ja=0.05+re*0.05+k*(0.16+0.14*s);
+    // el lomo se arquea y se estira como látigo: cadera, cintura y pecho van uno detrás del otro
+    g("sp",s*0.19*k+re*0.015,s2*0.05*k);g("pe",-s2*0.17*k-re*0.02,-s2*0.06*k);g("hips",-s*0.12*k,0,Math.cos(f)*0.05*k);m.o[1]=Math.cos(f)*0.06*k+re*0.006;
+    const de=0.12+0.3*Math.max(0,Math.sin(f+3.1))*k+Math.sin(t*1.7)*0.06;g("xdL",-de);g("xeL",-de*1.2);g("xpL",-de*0.4);
+    // quieto, cada tanto mira la hora
+    const ho=e.prov>0||k>0.1||a.acc!=="anda"?0:Math.min(_ps(((t*0.13)%1-0.6)/0.06),1-_ps(((t*0.13)%1-0.85)/0.06));if(ho>0){m.man[2]=[ho,-0.1,1.12,-0.74];g("cu",-0.25*ho);g("ca",-0.2*ho,0.25*ho);m.rap=8;}
     g("cu",0.1+s*0.1*k);g("ca",0.1,Math.sin(t*0.9)*0.35*(1-k),Math.sin(t*1.3)*0.1);const vu=-0.75*Math.min(1,m.va/9);g("cor",vu+Math.sin(t*9)*0.1*k,0,Math.sin(t*2)*0.08);g("cre",vu*0.8,0,Math.sin(t*2.4)*0.15);
     switch(a.acc){
-      case"patea":{const q=_ps(u/0.2);m.o[1]=-0.2*q;g("hips",-0.16*q);g("cu",-0.15*q);g("ca",0.35*q);const w=u/C.patea;for(const [x,y] of [[0.22,0.45],[0.55,0.78]])if(w>x&&w<y){const z=(w-x)/(y-x);m.man[3]=[1,0.32,0.2+Math.sin(Math.min(1,z*1.15)*Math.PI)*0.62,-0.42];m.rap=30;}break;}
-      case"carga":m.o[1]-=0.1;g("cu",-0.1);g("ca",0.3);m.rap=20;break;
+      case"patea":{const q=_ps(u/0.2);ja=0.3*q;m.o[1]=-0.2*q;g("hips",-0.16*q);g("cu",-0.15*q);g("ca",0.35*q);const w=u/C.patea;for(const [x,y] of [[0.22,0.45],[0.55,0.78]])if(w>x&&w<y){const z=(w-x)/(y-x);m.man[3]=[1,0.32,0.2+Math.sin(Math.min(1,z*1.15)*Math.PI)*0.62,-0.42];m.rap=30;}break;}
+      case"carga":ja=0.6;m.o[1]-=0.1;g("cu",-0.1);g("ca",0.3);m.rap=20;break;
       case"derrapa":{const q=_ps((u-0.1)/0.35);m.man[3]=[1-_ps((u-0.6)/0.15),lerp(1.05,-0.75,q),0.62,lerp(-0.1,-1.05,q)];g("hips",0,0,-0.22);g("sp",0,lerp(-0.5,0.5,q));m.o[1]=-0.16;m.rap=26;break;}
-      case"maletin":{const v=C.maletin,q=_ps(u/(v*0.75)),w=_ps((u-v*0.86)/0.12);g("hips",0.35*q*(1-w));g("sp",0.45*q-0.75*w);g("ca",-0.2*q);m.man[3]=[1-_ps((u-v-0.2)/0.25),lerp(0.36,0.14,w),lerp(0.2+1.75*q,0.14,w),lerp(-0.35,-1.15,w)];m.man[2]=[0.8*q*(1-w),-0.4,1.1,-0.5];m.rap=w>0?34:14;break;}
-      case"aturdido":{m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);break;}
-      case"recupera":m.o[1]=-0.12;g("cu",-0.2);break;
+      case"maletin":{const v=C.maletin,q=_ps(u/(v*0.75)),w=_ps((u-v*0.86)/0.12);ja=0.15+0.55*w;g("hips",0.35*q*(1-w));g("sp",0.45*q-0.75*w);g("ca",-0.2*q);m.man[3]=[1-_ps((u-v-0.2)/0.25),lerp(0.36,0.14,w),lerp(0.2+1.75*q,0.14,w),lerp(-0.35,-1.15,w)];m.man[2]=[0.8*q*(1-w),-0.4,1.1,-0.5];m.rap=w>0?34:14;break;}
+      case"aturdido":{ja=0.35+0.1*Math.sin(t*2);m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);break;}
+      case"recupera":m.o[1]=-0.12;g("cu",-0.2);ja=0.3;break;
     }
+    g(x,-ja);
   },
   balon(e,a,m,g,t,u,k,f){
     const C=PES_T.balon,s=Math.sin(f),caza=e.prov>0;g("hips",0,-s*0.08*k,s*0.1*k);g("pan",0.06,0,-s*0.06*k);g("pe",Math.sin(t*1.4)*0.02);g("ca",0,Math.sin(t*0.7)*0.3);m.o[1]=-Math.abs(Math.cos(f))*0.03*k;m.infla=1+Math.sin(t*1.4)*0.012;
+    // la panza llega tarde a cada paso y el pecho la sigue; la cara mira y jadea
+    const s2=Math.sin(f-0.9);g("pan",s2*0.03*k,0,s2*0.05*k);g("bal",Math.cos(f*2)*0.03*k,0,-s2*0.05*k);let ja=0.1+0.08*Math.sin(t*1.4)+0.1*k,de=0.25+0.12*Math.sin(t*1.1);
     let L=[caza?0.6:0,-0.95,1.3,-0.65],R=[caza?0.6:0,0.95,1.3,-0.65];const tir=(q,h=55)=>{m.o[0]=Math.sin(t*h)*0.022*q;g("pe",Math.sin(t*h*0.8)*0.025*q,0,Math.sin(t*h*1.1)*0.03*q);g("val",Math.sin(t*70)*0.2*q);};
     switch(a.acc){
-      case"silba":{const q=_ps(u/0.3);tir(q);L=[q,-1.2,1.65,-0.55];R=[q,1.2,1.65,-0.55];g("pan",0.14*q);g("ca",0.3*q);m.infla=1+0.05*q*u/C.silba;break;}
-      case"abraza":L=[1,0.12,1.35,-1.12];R=[1,-0.12,1.2,-1.12];g("pan",-0.16);g("ca",-0.35);m.o[0]=Math.sin(t*9)*0.05;m.rap=24;break;
-      case"revienta":{const q=_ps(u/C.revienta);tir(1+q*2,70);m.infla=1+0.22*q;g("pan",0.22*q);g("ca",0.7*q);L=[1,-0.75,1.75,-0.6];R=[1,0.75,1.75,-0.6];m.rap=26;break;}
-      case"cohete":m.lib=1;tir(1.5,60);g("hips",Math.sin(t*7)*0.5,0,Math.sin(t*9)*0.5);L=[1,-1.1,1.9+Math.sin(t*14)*0.3,-0.2];R=[1,1.1,1.9+Math.cos(t*13)*0.3,-0.2];m.rap=18;break;
-      case"recupera":g("pan",-0.1);break;
+      case"silba":{const q=_ps(u/0.3);tir(q);L=[q,-1.2,1.65,-0.55];R=[q,1.2,1.65,-0.55];g("pan",0.14*q);g("ca",0.3*q);m.infla=1+0.05*q*u/C.silba;ja=0.02;de=-0.15*q;break;}
+      case"abraza":L=[1,0.12,1.35,-1.12];R=[1,-0.12,1.2,-1.12];g("pan",-0.16);g("ca",-0.35);m.o[0]=Math.sin(t*9)*0.05;m.rap=24;ja=0.35+0.2*Math.sin(t*9);de=0.8;break;
+      case"revienta":{const q=_ps(u/C.revienta);ja=0.2+0.6*q;de=-0.3*q;tir(1+q*2,70);m.infla=1+0.22*q;g("pan",0.22*q);g("ca",0.7*q);L=[1,-0.75,1.75,-0.6];R=[1,0.75,1.75,-0.6];m.rap=26;break;}
+      case"cohete":m.lib=1;tir(1.5,60);g("hips",Math.sin(t*7)*0.5,0,Math.sin(t*9)*0.5);L=[1,-1.1,1.9+Math.sin(t*14)*0.3,-0.2];R=[1,1.1,1.9+Math.cos(t*13)*0.3,-0.2];m.rap=18;ja=0.7;de=-0.3;break;
+      case"recupera":g("pan",-0.1);ja=0.4;break;
     }
+    g("x_m"+m.K.cab,-ja);for(const l of"LR"){g("xd"+l,-de);g("xe"+l,-de*1.2);g("xp"+l,-de*0.4);}
     m.man[2]=L;m.man[3]=R;
   },
   sirena(e,a,m,g,t,u,k,f){

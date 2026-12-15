@@ -7,7 +7,15 @@ const pesAzar=(s,i)=>{const q=Math.sin(s*12.9898+i*78.233+4.1)*43758.5453;return
 // tonos que multiplican la textura: ropa gastada y piel de gente distinta
 const PES_ROPA=[[1,1,1],[0.62,0.7,0.9],[1.15,0.78,0.66],[0.78,0.9,0.8],[1.12,1.02,0.78],[0.55,0.55,0.6],[0.9,0.76,0.86],[1.2,1.16,1.1]],
   PES_PIEL=[1,0.8,0.55,0.92,0.3,0.7],PES_PELO=[[1,1,1],[1.2,1.1,1],[0.8,0.8,0.85],[1.1,0.9,0.75]]; // PIEL: 1 la más clara, 0 la más morena
+// una sola cabeza, al cuello 'cuello'; devuelve el tono de piel que le tocó
+function pesCara(K,s,cuello,tinte){
+  const n=K.V.nom.filter(b=>b.startsWith("x_c")).length,i=pesAzar(s,1)*n|0,p=PES_PIEL[pesAzar(s,2)*PES_PIEL.length|0];
+  K.cab=i;pesCabeza(K,i,cuello);tinte(["x_c"+i,"x_m"+i],PES_PELO[pesAzar(s,3)*PES_PELO.length|0],p);return p;
+}
+const pesTono=(s,i)=>PES_ROPA[pesAzar(s,i)*PES_ROPA.length|0];
 const PES_PINTA={
+  balon(e,K,s,tinte){const p=pesCara(K,s,"ca",tinte);tinte(["hips","thL","knL","anL","thR","knR","anR"],pesTono(s,4),p);tinte(["pe","xt0","xt1","xt2"],pesTono(s,5),p);tinte(["pan","cu","ca","shL","elL","wrL","xdL","xeL","xpL","shR","elR","wrR","xdR","xeR","xpR"],[1,1,1],p);},
+  atrasado(e,K,s,tinte){const p=pesCara(K,s,"ca",tinte),r=pesTono(s,4);tinte(["hips","sp","pe","cu","ca","shL","elL","wrL","xdL","xeL","xpL","shR","elR","thL","knL","anL","thR","knR","anR","xtL","xtLb","xtR","xtRb"],r,p);tinte(["wrR"],[1,1,1],p);tinte(["cor"],pesTono(s,5),p);},
   apretados(e,K,s,tinte){
     const n=K.V.nom.filter(b=>b.startsWith("x_c")).length,q=[...Array(n).keys()].sort((a,b)=>pesAzar(s,a)-pesAzar(s,b));
     K.cab={L:q[0],C:q[1],R:q[2]};
