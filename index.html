@@ -41,6 +41,8 @@
       <select id="res"><option value="nativa">La de tu monitor (la más nítida)</option><option value="1080">1080 líneas (más liviana)</option><option value="720">720 líneas (la de antes)</option><option value="540">540 líneas</option><option value="270">270 líneas (pixelada)</option></select></div>
     <div class="row"><label>Calidad gráfica</label>
       <select id="qual"><option value="alto">Alta (sombras finas, brillo y suavizado)</option><option value="medio">Media (sombras simples, brillo y suavizado)</option><option value="bajo">Baja (sin sombras, brillo ni suavizado)</option></select></div>
+    <div class="row"><label>Distancia de dibujo</label>
+      <select id="dist"><option value="maxima">Máxima (todo con detalle, para PC potente)</option><option value="lejana">Lejana (detalle hasta que lo tapa la niebla)</option><option value="normal">Normal (la de antes)</option><option value="corta">Corta (la más liviana)</option></select></div>
     <button id="reset" type="button">Restablecer</button><button id="copy" type="button" hidden>Copiar ajustes</button>
     <div id="pruebas" hidden><h2 style="margin-top:14px">Pruebas</h2>
     <button id="lvlup" type="button">Subir de nivel</button><button id="pruebaJefe" type="button">Pelear con el jefe de la Torre</button> <button id="wipe" type="button">Borrar progreso</button></div>
@@ -126,6 +128,7 @@
 <script src="js/mundo/nivel.js"></script>
 <script src="js/mundo/ciclo-dia.js"></script>
 <script src="js/mundo/cielo.js"></script>
+<script src="js/mundo/tormenta.js"></script>
 <script src="js/core/postproceso.js"></script>
 <script src="js/mundo/ciudad-datos.js"></script>
 <script src="js/mundo/maipu-datos.js"></script>
@@ -272,6 +275,7 @@
 <script src="js/mundo/maipu-templo-solido.js"></script>
 <script src="js/mundo/maipu-templo-relieve.js"></script>
 <script src="js/mundo/maipu-templo.js"></script>
+<script src="js/mundo/maipu-comunidades.js"></script>
 <script src="js/mundo/maipu-ensamblado.js"></script>
 <script src="js/mundo/duelo-arena.js"></script>
 <script src="js/mundo/metro-base.js"></script>
@@ -317,6 +321,7 @@
 <script src="js/juego/jefe-sudario.js"></script>
 <script src="js/juego/jefe-tendido.js"></script>
 <script src="js/juego/jefe-ahogado.js"></script>
+<script src="js/juego/humanos.js"></script>
 <script src="js/juego/estanque.js"></script>
 <script src="js/juego/posta.js"></script>
 <script src="js/juego/torre-mover.js"></script>
@@ -340,6 +345,7 @@
 <script src="js/juego/jefe-sudario-anim.js"></script>
 <script src="js/juego/jefe-tendido-vista.js"></script>
 <script src="js/juego/jefe-ahogado-vista.js"></script>
+<script src="js/juego/humanos-vista.js"></script>
 <script src="js/juego/estanque-vista.js"></script>
 <script src="js/juego/posta-vista.js"></script>
 <script src="js/juego/ruben-vista.js"></script>

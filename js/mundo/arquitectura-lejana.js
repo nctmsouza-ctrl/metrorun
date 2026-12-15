@@ -18,4 +18,4 @@ function lejanasArmar(){if(SIN_DIBUJO||!CONFIG.mundo.radioTextura)return;const L
     g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));g.computeBoundingSphere();
     const m=new THREE.Mesh(g,amat("liso",false));m.matrixAutoUpdate=false;m.updateMatrix();m.visible=false;m.name="lejana";scene.add(m);LEJANAS.push({m,src:l.map(q=>q[0])});}}
 // después de decidir qué se ve: en los cuadros lejanos, la malla única reemplaza a las de cerca
-function lejanasVer(cx,cz,LR){const T=CONFIG.mundo.radioTextura;for(const q of LEJANAS){const s=q.m.geometry.boundingSphere,d=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius,on=d>T;q.m.visible=on&&d<LR;if(on)for(const m of q.src)m.visible=false;}}
+function lejanasVer(cx,cz,LR,DK){const T=CONFIG.mundo.radioTextura*(DK||1);for(const q of LEJANAS){const s=q.m.geometry.boundingSphere,d=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius,on=d>T;q.m.visible=on&&d<LR;if(on)for(const m of q.src)m.visible=false;}}

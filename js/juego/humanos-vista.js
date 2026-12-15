@@ -1,0 +1,94 @@
+/* Metrorunners · js/juego/humanos-vista.js — cómo se ve y se oye la gente de las comunidades (las reglas están en humanos.js).
+   Cuerpo: el mismo de los jugadores (crearCuerpo, piel de Blender, traje y arma), movido por animarCuerpo como un jugador más: camina, corre,
+   se agacha detrás de los sacos y levanta el arma al pelear. Al caer queda tendido unos segundos.
+   Tiros: llamarada en la boca, trazadora, el estampido del arma (más bajo de lejos), el chasquido de la bala que pasa cerca y el polvo donde pega.
+   Voces: cuando se avisan algo se oye la radio (clic y una frase entrecortada), sin letreros.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const HUV=(function(){
+  if(SIN_DIBUJO)return null;
+  const CAIDOS=[],_inp={ix:0,iz:1};
+  // trazadoras y llamaradas: pocas a la vez, de una reserva
+  const TR=[],FL=[];
+  const mT=new THREE.LineBasicMaterial({color:0xffd59a,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+  for(let i=0;i<20;i++){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,mT);l.frustumCulled=false;l.visible=false;scene.add(l);TR.push({l,t:0,T:0,a:[0,0,0],b:[0,0,0]});}
+  for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb060,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.visible=false;scene.add(s);FL.push({s,t:0});}
+  let it=0,iF=0;
+  function upd(dt){
+    for(const q of TR){if(!q.l.visible)continue;q.t+=dt;const u=q.t/q.T;if(u>=1){q.l.visible=false;continue;}
+      const P=q.l.geometry.attributes.position.array,u0=Math.max(0,u-0.35),u1=Math.min(1,u+0.05);
+      for(let k=0;k<3;k++){P[k]=q.a[k]+(q.b[k]-q.a[k])*u0;P[3+k]=q.a[k]+(q.b[k]-q.a[k])*u1;}
+      q.l.geometry.attributes.position.needsUpdate=true;}
+    for(const f of FL){if(!f.s.visible)continue;f.t-=dt;if(f.t<=0)f.s.visible=false;}
+    for(let i=CAIDOS.length-1;i>=0;i--){const c=CAIDOS[i];c.t+=dt;
+      if(c.t<1.2)animarCuerpo(c.s,c.K,dt,{ix:0,iz:0},c.pos,false);
+      if(c.t>9){c.pos.y-=dt*0.4;c.K.player.position.y=c.pos.y+0.16;}
+      if(c.t>11){scene.remove(c.K.player);CAIDOS.splice(i,1);}}
+  }
+  // boca del arma: un poco adelante y a la derecha del pecho
+  function boca(e){const r=e.g.rotation.y,fx=-Math.sin(r),fz=-Math.cos(r),y=e.y+(e.agacha?1.08:1.42);return [e.x+fx*0.62-fz*0.16,y,e.z+fz*0.62+fx*0.16];}
+  const oye=(x,z,alc)=>clamp(1.1-Math.hypot(x-camera.position.x,z-camera.position.z)/alc,0,1);
+  function disparo(e,x,y,z,arma,pega){
+    if(!e||!e.g)return;
+    const a=boca(e),v=oye(e.x,e.z,arma==="cerrojo"?260:180);
+    if(v>0.02)sfxArma(HUM_SFX[arma]||arma,"tiro",1,v*0.85);
+    if(!e.g.visible&&!(e.zm&&e.zm.K&&e.zm.K.player.visible))return;
+    const f=FL[iF++%FL.length];f.s.position.set(a[0],a[1],a[2]);f.s.scale.setScalar(arma==="bombeo"?0.9:0.6+Math.random()*0.25);f.t=0.045;f.s.visible=true;
+    const d=Math.hypot(x-a[0],y-a[1],z-a[2]);
+    if(arma!=="bombeo"||Math.random()<0.5){const q=TR[it++%TR.length];q.a=a;q.b=[x,y,z];q.t=0;q.T=Math.max(0.03,d/340);q.l.visible=true;}
+    if(!pega)puff(x,y,z,3,0x8a8070,1.3,0.9);
+    else if(CONFIG.pantalla.marcasGolpe)puff(x,y,z,2,0x6a2020,1.2,0.6);
+    // la bala pasa cerca: chasquido
+    if(!pega&&Math.hypot(e.x-st.x,e.z-st.z)>8){
+      const dx=x-a[0],dy=y-a[1],dz=z-a[2],L=d||1,px=st.x-a[0],py=st.y+1.4-a[1],pz=st.z-a[2],t=clamp((px*dx+py*dy+pz*dz)/(L*L),0,1);
+      const m=Math.hypot(px-dx*t,py-dy*t,pz-dz*t);
+      if(m<2.6){_noiseBurst(0.05,3600,"bandpass",2.2,0.06*(1-m/2.6),1800);tone(2600,800,0.07,"sine",0.018);}
+    }
+  }
+  // radio: clic, frase cortada en sílabas de ruido con forma de voz, y clic de soltar
+  function voz(e,tipo){
+    if(!e)return;const v=oye(e.x,e.z,70);if(v<0.05||typeof AC==="undefined"||!AC)return;
+    const silabas=tipo==="contacto"?5:tipo==="caido"?4:3,base=150+Math.random()*60;
+    tone(1900,1900,0.03,"square",0.012*v);
+    for(let i=0;i<silabas;i++)setTimeout(()=>{
+      const f=700+Math.random()*900;_noiseBurst(0.07+Math.random()*0.07,f,"bandpass",3.5,0.05*v,f*(0.8+Math.random()*0.4));
+      tone(base*(0.9+Math.random()*0.25),base*(0.85+Math.random()*0.2),0.09,"sawtooth",0.008*v);
+    },60+i*(95+Math.random()*50));
+    setTimeout(()=>{_noiseBurst(0.12,2400,"highpass",0.7,0.02*v,2400);tone(1500,1500,0.025,"square",0.01*v);},80+silabas*130);
+  }
+  // cuerpo: se arma la primera vez que se dibuja, cuando ya se sabe quién es
+  function anima(e,dt,speed){
+    const m=e.zm,h=e.hu;if(!h)return;
+    if(!m.K){
+      const K=m.K=iniciarPose(crearCuerpo(h.voc));
+      vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,h.traje);K.llevaT=1;
+      scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
+    }
+    const K=m.K,s=m.s,p=m.pos,d=Math.hypot(e.x-camera.position.x,e.z-camera.position.z);
+    K.player.visible=e.g.visible!==false;
+    const ivx=dt>0?(e.x-m.px)/dt:0,ivz=dt>0?(e.z-m.pz)/dt:0;m.px=e.x;m.pz=e.z;
+    const k=Math.min(1,10*dt);s.vx+=(clamp(ivx,-9,9)-s.vx)*k;s.vz+=(clamp(ivz,-9,9)-s.vz)*k;
+    if(d>95&&(m.n++&1))return; // lejos: se mueve uno de cada dos cuadros
+    s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y+Math.PI;
+    const hv=Math.hypot(s.vx,s.vz);
+    s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
+    K.apuntaT=e.apunta&&hv<3.2?1:0;
+    if(e.flash>0)s.invuln=0.1;
+    _inp.iz=hv>0.4?1:0;
+    animarCuerpo(s,K,(d>95?2:1)*dt,_inp,p,false);
+  }
+  function cae(e){
+    const m=e.zm;if(!m||!m.K)return;
+    m.s.inmovil=true;m.s.vx=m.s.vz=0;CAIDOS.push({K:m.K,s:m.s,pos:{...m.pos},t:0});m.K=null;
+    if(CAIDOS.length>16){const c=CAIDOS.shift();scene.remove(c.K.player);}
+  }
+  function borra(e){const m=e.zm;if(m&&m.K){scene.remove(m.K.player);m.K=null;}}
+  return {upd,disparo,voz,anima,cae,borra};
+})();
+// el modelo 3D y el sonido de cada arma de las comunidades
+const HUM_ARMA3D={fusil:"fusil",subfusil:"subfusil",bombeo:"bombeo",cerrojo:"cerrojo",pistol:"pistol"};
+const HUM_SFX={fusil:"fusil",subfusil:"subfusil",bombeo:"bombeo",cerrojo:"cerrojo",pistol:"pistol"};
+if(HUV){
+  Object.assign(JEFX.humano,{anima:HUV.anima,cae:HUV.cae,caidos:HUV.upd,borra:HUV.borra,impacto:()=>"hit"});
+  ZA.disparo=HUV.disparo;ZA.voz=HUV.voz;
+}

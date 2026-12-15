@@ -261,7 +261,7 @@ useCur=best;
   if(best)hintEl.textContent=conTeclas((best.aviso?"":"E · ")+best.txt);
   const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=conTeclas(caido);}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
-  rain.visible=hasWeather&&!inInt;
+  rain.visible=hasWeather&&!inInt&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6); // en la tormenta de arena del Templo no llueve
   }
 // humo de los incendios: un solo THREE.Points (antes: 1 Sprite + 1 SpriteMaterial por bocanada, hasta 150)
 let SMK=null;

@@ -51,6 +51,7 @@ escenas=createSceneManager({
     updLights(dt);
     updZone(dt);
     CICLO.aplicar(luzInt);
+    if(typeof TORMENTA!=="undefined")TORMENTA.aplicar(dt);
     sudarioNiebla(dt);
     dueloVista(dt);
     if(typeof skyDome!=="undefined")skyDome.update(dt);

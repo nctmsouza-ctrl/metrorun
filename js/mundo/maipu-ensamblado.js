@@ -71,8 +71,13 @@ const ZCAMPS=[
   [4,-774,20,{name:"Explanada de los Héroes",lvl:16,count:10,radius:18,temple:true,pool:["antimotin","cyborg","heavy","spitter","bloater","screamer","runner","quemado"],boss:"coro",bossName:"EL CORO DEL TEMPLO"}],
   [4,-808,16,{name:"Atrio del Templo Votivo",lvl:18,count:10,radius:16,temple:true,pool:["antimotin","cyborg","bombero","spitter","bloater","screamer","heavy","quemado"],boss:"boss",bossName:"LA AMALGAMA DEL TEMPLO",bossScale:3.0}]
 ];
+// Maipú real: focos de más entre las comunidades humanas, para que sus patrullas se topen con infectados
+if(MAIPU_REAL_ON)for(const C of CONFIG.humanos.comunidades)for(let i=0;i<3;i++){
+  const a=(C.x*0.013+C.z*0.007+i*2.1)%6.2832,r=C.ronda[1]*(0.7+0.15*i),pool=[["walker","runner","punk","delivery","abuela"],["antimotin","guardia","spitter","runner","heavy"],["quemado","bloater","screamer","cloaquero","runner"]][i];
+  ZCAMPS.push([0,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,{name:"Merodeadores",lvl:C.lvl-1+i,count:5+i,radius:14,pool,...(i===2?{boss:"desollado",bossName:"EL DESOLLADO"}:{})}]);
+}
 for(const [q,x,z,cfg] of ZCAMPS){
-  if(MAIPU_REAL_ON)break; // los campamentos son del mapa de siempre
+  if(MAIPU_REAL_ON){if(z>-455)addCamp(q,x,z,cfg);continue;} // Maipú real: los mismos focos en su lugar (sin la señal del cajón); el del estadio quedaba fuera del mapa
   addCamp(q,x,z,cfg);
   if(PRUEBA)continue;
   // señal diegética discreta del foco (cajón y brasero apagado/brasas; sin neón exagerado). El campamento puede estar
@@ -99,6 +104,7 @@ vecinosUsar();
 estanqueConstruir();
 flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));lejanasArmar();
 buildGrid();
+if(MAIPU_REAL_ON){comunidadesConstruir();flushBatches();} // puestos y parapetos de las comunidades humanas (necesita la grilla de choques)
 
 // respiraderos de vapor
 const vents=[[-8,-4],[10,-8],[-18,10],[20,2],[2,16]];

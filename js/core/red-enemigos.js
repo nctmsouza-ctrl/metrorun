@@ -7,11 +7,11 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const CR_=CONFIG.red;
-const ZF={ataca:1,enojado:2,quieto:4}; // banderas de cada enemigo
+const ZF={ataca:1,enojado:2,quieto:4,agacha:8,apunta:16}; // banderas de cada enemigo
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito"];
+const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito","disparo","voz"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   misionesServidor();
@@ -117,7 +117,7 @@ function redVer(w,j){
   for(const [,e] of L){
     ya.add(e.id);
     if(!V.has(e.id))n.push([e.id,e.bossKey||e.variant,e.lvl,Math.ceil(e.max),red2(e.sc),e.name]);
-    const f=(e.zm.atk>0.15?ZF.ataca:0)|(e.prov>0?ZF.enojado:0)|(e.stun>0?ZF.quieto:0);
+    const f=(e.zm.atk>0.15?ZF.ataca:0)|(e.prov>0?ZF.enojado:0)|(e.stun>0?ZF.quieto:0)|(e.agacha?ZF.agacha:0)|(e.apunta?ZF.apunta:0);
     const a=[e.id,Math.round(e.x*50),Math.round(e.z*50),Math.round(e.g.rotation.y*50),Math.ceil(e.hp),f,Math.round((e.air||0)*20)],k=a.join();
     if(V.get(e.id)!==k){V.set(e.id,k);m.push(...a);}
   }
@@ -187,7 +187,7 @@ function redEnemigosEstado(m){
       B.push(a);if(B.length>14)B.shift();
       e.hp=M[i+4];const f=M[i+5];
       if(f&ZF.ataca&&!e.atacaba)zAttack(e);
-      e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;
+      e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;e.agacha=!!(f&ZF.agacha);e.apunta=!!(f&ZF.apunta);if(e.hu)e.h=e.agacha?1.2:1.8;
     }
     if(m.z.j)arieteRecibe(m.z.j);
     if(m.z.s)sudarioRecibe(m.z.s);

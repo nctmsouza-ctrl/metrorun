@@ -637,7 +637,7 @@ const CONFIG = {
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
-      nieblaDia: 0.0058,       // de noche se usa mundo.densidadNiebla
+      nieblaDia: 0.0068,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.003     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
@@ -648,13 +648,23 @@ const CONFIG = {
     }
   },
 
+  /* ---- Tormenta de arena alrededor del Templo Votivo (js/mundo/tormenta.js) ---- */
+  tormenta: {
+    zona: { x0: -960, x1: -560, z0: -170, z1: 200 }, // m: rectángulo del recinto y sus calles
+    borde: 90,          // m: afuera de la zona, la tormenta se va apagando en esta distancia
+    densidad: 0.030,    // niebla en el centro de la tormenta (afuera: mundo.densidadNiebla)
+    colorDia: [0.62, 0.50, 0.33], colorNoche: [0.15, 0.11, 0.075],
+    granos: 1400, velos: 46, // arena fina que vuela y velos grandes de polvo
+    velGranos: 11, velVelos: 7, viento: [1, 0, 0.32] // m/s y dirección (sopla del poniente)
+  },
+
   mundo: {
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     colorNiebla: 0x0b1622,
-    densidadNiebla: 0.0075,  // más alto = niebla más espesa y se ve menos lejos
+    densidadNiebla: 0.0085,  // más alto = niebla más espesa y se ve menos lejos
     campoVision: 62,         // grados
     campoVisionInterior: 70, // grados en tercera persona dentro de edificios
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
@@ -687,6 +697,15 @@ const CONFIG = {
       alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  radioDetalle: 440, lluvia: 700 },
       medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  radioDetalle: 380, lluvia: 520 },
       bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, radioDetalle: 240, lluvia: 260 }
+    },
+    // distancia de dibujo (panel T): multiplica los radios de detalle de casas, edificios, textura y fierros.
+    // Con "lejana" o más, la niebla ya tapa entero lo que se apaga: no se ve aparecer nada
+    distancia: "lejana",
+    distancias: {
+      corta:  { k: 0.8, nombre: "Corta (la más liviana)" },
+      normal: { k: 1.0, nombre: "Normal (la de antes)" },
+      lejana: { k: 1.8, nombre: "Lejana (casas con detalle hasta que las tapa la niebla)" },
+      maxima: { k: 2.6, nombre: "Máxima (todo con detalle, para PC potente)" }
     }
   },
 

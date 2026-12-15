@@ -23,12 +23,14 @@ float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 void main(){vec2 uv=vUv;vec3 c=texture2D(tS,uv).rgb*exp;
   if(bloom>0.5)c+=(texture2D(tB1,uv).rgb*0.38+texture2D(tB2,uv).rgb*0.44)*bloomStr;
   float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,0.90);                                   // paleta contenida post-colapso (sin exceso neón)
-  c*=mix(vec3(0.90,0.94,1.00),vec3(1.06,1.00,0.92),smoothstep(0.12,0.82,l)); // sombras ceniza, luces de sodio
-  c=c/(1.+c*0.20)*1.10;                                    // tonemap suave
+  c=mix(vec3(l),c,0.82);                                   // color real y gastado, nada de neón limpio
+  c*=mix(vec3(0.88,0.95,0.93),vec3(1.08,1.00,0.86),smoothstep(0.10,0.80,l)); // sombras verde oliva, luces ámbar de película
+  c=c/(1.+c*0.22)*1.12;                                    // tonemap suave
+  c=c*c*(3.-2.*clamp(c,0.,1.))*0.30+c*0.70;                // curva en S de película: contraste sin quemar
+  c=c*0.95+vec3(0.022,0.019,0.014);                        // negros levantados con tinte sepia (película vieja)
   c=pow(c,vec3(0.97));
   vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*0.48;
-  if(grain>0.5)c+=(hh(floor(uv*res)+fract(time))-.5)*0.032;
+  if(grain>0.5)c+=(hh(floor(uv*res)+fract(time))-.5)*0.038;
   gl_FragColor=vec4(c,1.);}`});
 // FXAA 8 vecinos con suavizado subpíxel (mitiga el parpadeo de bordes en cubitos Vóxel HD) + grano suave al final
 const matFXAA=new THREE.ShaderMaterial({uniforms:{
@@ -69,7 +71,10 @@ let QUAL=(function(){
   }catch(e){}return CONFIG.mundo.calidad||"medio";
 })();
 function qCfg(){return CONFIG.mundo.calidades?.[QUAL]||CONFIG.mundo.calidades.medio;}
-function activeDetailRadius(){return qCfg().radioDetalle;}
+let DIST=(function(){try{const v=localStorage.getItem("cv_distancia");if(v&&CONFIG.mundo.distancias?.[v])return v;}catch(e){}return CONFIG.mundo.distancia||"normal";})();
+function distK(){return CONFIG.mundo.distancias?.[DIST]?.k||1;}
+function elegirDistancia(v){if(!CONFIG.mundo.distancias?.[v])v="normal";DIST=v;try{localStorage.setItem("cv_distancia",v);}catch(e){}if(typeof updArq==="function")try{updArq(0,true);}catch(e){}}
+function activeDetailRadius(){return qCfg().radioDetalle*Math.max(1,distK());}
 function activeRainCount(){return qCfg().lluvia||CONFIG.mundo.gotasLluvia;}
 function setQuality(lvl){if(!CONFIG.mundo.calidades?.[lvl])lvl="medio";QUAL=lvl;
   const q=qCfg();renderer.shadowMap.enabled=!!q.sombras;sunL.castShadow=!!q.sombras;

@@ -24,7 +24,8 @@ const skyDome = (function () {
       uTarde: { value: 0 },
       uNoche: { value: 1 },
       uToxico: { value: CONFIG.cielo.toxico },
-      uFogColor: { value: fogCol }
+      uFogColor: { value: fogCol },
+      uArena: { value: 0 }
     },
     vertexShader: `
       varying vec3 vDir;
@@ -43,6 +44,7 @@ const skyDome = (function () {
       uniform float uTarde;
       uniform float uNoche;
       uniform float uToxico;
+      uniform float uArena;
 
       float hash21(vec2 p) {
         p = fract(p * vec2(234.34, 435.345));
@@ -140,7 +142,7 @@ const skyDome = (function () {
         float veta = fbm(vec2(d.x * 2.6 + d.z * 1.7 + uTime * 0.006, d.y * 17.0 - d.z * 2.1));
         float velo = smoothstep(0.46, 0.80, veta) * smoothstep(0.02, 0.09, d.y) * (1.0 - smoothstep(0.10, 0.46, d.y));
         vec3 toxico = vec3(0.784, 1.0, 0.227);
-        col = mix(col, toxico * (0.10 + 0.50 * uDia + 0.28 * uTarde), velo * uToxico * (0.34 + 0.16 * uTarde));
+        col = mix(col, mix(toxico, vec3(0.62, 0.55, 0.38), 0.7) * (0.10 + 0.50 * uDia + 0.28 * uTarde), velo * uToxico * (0.22 + 0.12 * uTarde));
 
         // sol hundido en el smog: disco apagado, halo ancho y rayos cuando está bajo
         float solArriba = smoothstep(-0.07, 0.03, uSol.y);
@@ -190,7 +192,7 @@ const skyDome = (function () {
           vec2 uvLow = pBase * 1.45 + vec2(uTime * 0.011, -uTime * 0.005);
           float warp = fbm(uvLow * 0.85 + vec2(4.2, -2.7));
           float cLow = fbm(uvLow + vec2(warp * 0.45, -warp * 0.25));
-          float maskLow = smoothstep(0.43, 0.78, cLow) * smoothstep(0.03, 0.20, d.y);
+          float maskLow = smoothstep(0.36, 0.70, cLow) * smoothstep(0.02, 0.18, d.y); // cielo cubierto, como un invierno de Santiago
 
           cloudCover = clamp(maskLow * 0.85 + maskHigh * 0.45, 0.0, 1.0);
 
@@ -217,7 +219,9 @@ const skyDome = (function () {
           lowCol = mix(lowCol, mix(vec3(0.14, 0.09, 0.16), vec3(0.80, 0.30, 0.10), pow(ms, 3.0)), uTarde * 0.85);
 
           col = mix(col, highCol, maskHigh * 0.42);
-          col = mix(col, lowCol, maskLow * 0.72);
+          // vientre de las nubes bajas: más oscuro donde son gruesas (volumen), borde iluminado donde se adelgazan
+          lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, cLow));
+          col = mix(col, lowCol, maskLow * 0.86);
         }
 
         // 5. Silueta distante y atmosférica de la Cordillera de los Andes hacia el oriente (+X, continua en 360°)
@@ -241,7 +245,7 @@ const skyDome = (function () {
         col = mix(col, mtnCol, mtnMask * 0.82);
 
         // 6. Acople exacto al color de niebla bajo y en el horizonte (cero corte visible detrás de edificios)
-        float horizonBlend = 1.0 - smoothstep(-0.01, 0.085, d.y);
+        float horizonBlend = 1.0 - smoothstep(-0.01, 0.17, d.y); // bruma alta en el horizonte: tapa el borde del mundo
         col = mix(col, uFogColor, horizonBlend);
 
         // humo de incendios lejanos; de noche se ve el fuego en su base
@@ -250,6 +254,10 @@ const skyDome = (function () {
         float hm = max(h1, max(h2, h3));
         col = mix(col, mix(uFogColor * 0.45, vec3(0.07, 0.06, 0.06), 0.5), hm * 0.8);
         col += vec3(0.60, 0.20, 0.04) * hm * (1.0 - smoothstep(0.0, 0.055, d.y)) * (0.25 + 0.75 * uNoche) * (0.8 + 0.2 * sin(uTime * 3.0));
+
+        // tormenta de arena del Templo: el polvo tapa el cielo casi entero, con un sol pálido detrás
+        col = mix(col, uFogColor * (1.0 + 0.25 * h), uArena * (0.80 + 0.15 * (1.0 - h)));
+        col += vec3(1.0, 0.86, 0.6) * pow(ms, 40.0) * 0.18 * uArena * smoothstep(-0.07, 0.03, uSol.y);
 
         // 7. Dithering sutil para eliminar bandas de 8 bits en degradados oscuros
         float dither = (hash21(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) / 255.0;
@@ -279,6 +287,7 @@ const skyDome = (function () {
       U.uNoche.value = E.noche;
       if (scene.fog && scene.fog.color) {
         mat.uniforms.uFogColor.value.copy(scene.fog.color);
+        mat.uniforms.uArena.value = typeof TORMENTA !== "undefined" ? TORMENTA.k : 0;
       }
       mesh.position.copy(camera.position);
       mesh.visible = typeof escenas === "undefined" || !escenas?.active ? true : !!escenas.active.weather;

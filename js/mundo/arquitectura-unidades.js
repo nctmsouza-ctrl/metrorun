@@ -92,12 +92,13 @@ aqT-=dt;
     const cx=camera.position.x,cz=camera.position.z;
     // no se dibuja lo que la niebla ya tapa entero (a 2,3/densidad queda el 0,5 %: unos 400 m de día y 300 m de noche)
     const FR=2.05/Math.max(1e-4,scene.fog.density),LR=Math.min(FR,typeof activeDetailRadius==="function"?activeDetailRadius():CONFIG.mundo.radioDetallePC,duGrande()?CONFIG.mundo.radioDesdeMall:1e9);
+    const DK=typeof distK==="function"?distK():1; // distancia de dibujo elegida en el panel
     for(const m of ALODM){
       const s=m.geometry.boundingSphere;
-      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(LR,m.userData.cerca||LR);
+      m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(LR,m.userData.cerca?m.userData.cerca*DK:LR);
     }
-    lejanasVer(cx,cz,LR);
-    for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.cerca||Math.min(FR,LR+60));}}
+    lejanasVer(cx,cz,LR,DK);
+    for(const m of BATM){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<(m.userData.cerca?m.userData.cerca*DK:Math.min(FR,LR+60));}}
   torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;

@@ -424,6 +424,7 @@ lb.append(sn,sv);
   }
 $("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);e.target.blur();});
 $("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);e.target.blur();});
+if($("dist")){$("dist").value=DIST;$("dist").addEventListener("change",e=>{elegirDistancia(e.target.value);e.target.blur();});}
 $("reset").addEventListener("click",()=>{
   for(const k in P_DEF){
     if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor

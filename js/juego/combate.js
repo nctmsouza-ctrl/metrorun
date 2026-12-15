@@ -69,6 +69,14 @@ function elegirObjetivo(e){
     const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
+  // la gente de las comunidades también es presa (humanos.js): solo si la ve y está cerca
+  if(!e.hu&&typeof JEFX!=="undefined"&&JEFX.humano)for(const h of enemies){
+    if(!h.hu||h.hp<=0||Math.abs(h.x-e.x)>34||Math.abs(h.z-e.z)>34)continue;
+    const j=h.px,d=Math.max(0.001,Math.hypot(h.x-e.x,h.z-e.z));if(d>(e.vision||24)*1.1)continue;
+    const seen=d<3||veA(e,d,j.st);if(!seen&&j!==e.obj)continue;
+    const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)*1.05+(seen?0:1e6);
+    if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=false;OBJ.seen=seen;}
+  }
   e.obj=OBJ.j=best;
   return OBJ;
 }
@@ -116,7 +124,8 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
     if(a<best)best=a;}
   return best;}
 let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
-function hurt(n,j=players[0]){const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
+function hurt(n,j=players[0]){if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
+const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0)return;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
@@ -275,6 +284,7 @@ function killEnemy(e,j=players[0]){
     e.camp.slots[e.slot]={t:rt*scale+simRnd()*12};
   }
   if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
+  if(j&&j.npc){if(redMundo)redMundo.muertes.push([e.id,0,{}]);return;} // lo mató un infectado o alguien de una comunidad: nadie gana nada
   if(redMundo){redPremio(e,j);return;} // en el servidor
   premioEnemigo(e,xpEnemigo(e,prog),true);
 }
@@ -580,7 +590,7 @@ function tacticalTarget(e,tx,tz,seen){
 let enemyId=0;
 function spawnZombieAt(variant,x,z,opts){
   const o=opts||{},isMini=(variant==="mini"),modelV=isMini?"heavy":variant;
-  const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||variant==="ariete"||variant==="sudario"||!!JEFX[variant]||isMini);
+  const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||variant==="ariete"||variant==="sudario"||!!JEFX[variant]&&!JEFX[variant].comun||isMini);
   const lvl=o.lvl||1,sc=o.scale||(isMini?2.1:info.sc);
   const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z);
   if(!o.forzar&&eOverlap({r,h,y},x,z))return null;
@@ -620,7 +630,7 @@ function spawnZombieAt(variant,x,z,opts){
 }
 function spawnMob(c,slot){
   const isBossSlot=(slot===0&&!!c.boss);
-  if(!isBossSlot&&enemies.length>=directorBudget())return;
+  if(!isBossSlot&&enemies.reduce((n,o)=>n+!o.hu,0)>=directorBudget())return; // la gente de las comunidades no cuenta
   const variant=isBossSlot?c.boss:c.pool[(slot+((simRnd()*c.pool.length)|0))%c.pool.length];
   for(let k=0;k<18;k++){
     const a=simRR(0,6.283),r=isBossSlot?simRR(0,Math.min(4.5,c.radius*0.35)+k*0.6):simRR(1.5,c.radius*(c.targetCount>20?1.5:1)+k*0.4);
