@@ -107,7 +107,7 @@ const PES_SFX={
   sondas:v=>{tone(190,520,1,"triangle",0.03*v);_noiseBurst(1,900,"bandpass",5,0.05*v,2600);},
   latigo:v=>{_noiseBurst(0.22,1200,"bandpass",2,0.16*v,4200);tone(700,140,0.16,"triangle",0.04*v);}
 };
-const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const g=PES_T[e.pes.k].grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)f(q);};
+const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const C=PES_T[e.pes.k],g=C.seVe?170:C.grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)f(q);};
 Object.assign(PES_SON,{
   recorrido:{parada:[["frenazo",0.8],["puertas",1.3]],chirrido:[["chirrido",1.7]],embiste:[["bocina",1.7],["motor",2]],frenado:[["frenazo",2],["valvula",0.9]],aturdido:[["martillazo",1.6],["valvula",1.2]],cola:[["cadena",1.5]],barre:[["latigo",1.6]],abre:[["puertas",1.8]],traga:[["cruje",1.4]]},
   camilla:{tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}

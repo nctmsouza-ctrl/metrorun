@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 59 KB, 742 líneas
+## js/config.js — 59 KB, 743 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -809,6 +809,10 @@ _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objeti
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:27` `rayoCaja:34` `PES_REC:44` `REC_SOLO:47` `recMasCerca:49` `recorridoPaso:51` `recEscupe:70` `CAM_FELIZ:125` `camTurno:127` `camSuelta:128`
 
+## js/juego/pesadillas-horapunta.js — 10 KB, 132 líneas
+_cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
+`HOR_ABRE:27` `HOR_SUBE:32` `horDonde:33` `horSuelta:34` `horTrepa:38` `HOR_SOLO:121` `horaPuntaPaso:122`
+
 ## js/juego/humanos.js — 27 KB, 439 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
 `HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:109` `humAparece:118` `humanosNoche:130` `humSt:163` `humMira:168` `humContacto:184` `humDispara:196` `humVoz:228` `humCubre:235` `humIr:260` `humMirarA:279` `humanoPiensa:282` `humanoModeloDatos:406` `humanoPrepara:407` `humanoGolpe:416` `humanoApunta:428`
@@ -920,6 +924,10 @@ _la parte decimal de la fila es el tono propio de cada una: más clara u oscura,
 ## js/juego/pesadillas-grandes-vista.js — 14 KB, 132 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:62` `PES_FORMA:68` `camRevienta:79` `SURCO:82` `recSurco:84` `recHumo:90` `PES_SFX:94` `recMotor:115` `camVoz:116` `camMareo:123` `pesGrandeImpacto:127`
+
+## js/juego/pesadillas-horapunta-vista.js — 12 KB, 105 líneas
+_en reposo: marea lenta, la gente que se asoma y braceos sueltos_
+`horaRompe:38` `HOLA:41` `horaGente:42` `horaOlaArma:49` `horaOla:55` `horaCuadro:67` `HVI:81` `horaViento:82` `horaHojas:83` `horaApunta:102`
 
 ## js/juego/humanos-vista.js — 7 KB, 103 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_

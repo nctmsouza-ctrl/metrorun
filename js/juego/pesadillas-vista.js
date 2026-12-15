@@ -52,12 +52,12 @@ function pesFila(V,d,tono,escribe){
 }
 // matriz del hueso en el mundo, quitándole su lugar de reposo
 function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];D[o+15]=1;}
-const pesSeVe=(x,z,r)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);return d<PES.lejos&&(d<r||dx*PESV.dir.x+dz*PESV.dir.z>d*0.3)?d:-1;};
+const pesSeVe=(x,z,r,L=PES.lejos)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);return d<L&&(d<r||dx*PESV.dir.x+dz*PESV.dir.z>d*0.3)?d:-1;};
 function pesDibuja(){
   camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
-    const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18);if(d<0)continue;
+    const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
     e.g.updateMatrixWorld(true);pesFila(K.V,d,pesTonoDe(e.id||0),(D,o)=>{for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o));}

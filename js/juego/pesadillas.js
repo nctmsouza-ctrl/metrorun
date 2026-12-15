@@ -138,7 +138,7 @@ function pesElige(c,slot){
   return"apretados";
 }
 function pesPrepara(e){
-  const k=e.zm.jx,C=PES_T[k];Object.assign(e,{jx:k,r:C.r,h:C.h,blanco:C.blanco,kbRes:C.kb,xpMul:C.xp,vision:C.ver,announced:true,prisa:simRR(0.93,1.07),alert:0,caja:C.caja,grande:C.grande});
+  const k=e.zm.jx,C=PES_T[k];Object.assign(e,{jx:k,r:C.r,h:C.h,blanco:C.blanco,kbRes:C.kb,xpMul:C.xp,vision:C.ver,announced:true,prisa:simRR(0.93,1.07),alert:0,caja:C.caja,grande:C.grande});if(C.jefe){e.isBoss=true;e.name=C.jefe;} // con barra de vida
   e.hp=e.max=Math.round(e.max*C.vida);
   e.pes={k,acc:"anda",antes:"anda",t:0,n:1,pausa:simRR(0.4,1.6),v:0,ang:0,dir:0,lado:1,rodea:0,traba:0,parte:"cuerpo",x:[0,0],ya:null};
   if(!enRed&&PES_ES[k].nace)PES_ES[k].nace(e,e.pes,C); // en red, lo que sigue lo decide el servidor

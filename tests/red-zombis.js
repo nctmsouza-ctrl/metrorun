@@ -106,7 +106,21 @@ async function abrir(b, url, boton, vocacion) {
     const va2 = [...vistos.A], vb2 = [...vistos.B], ven = L => ['recorrido', 'camilla'].every(k => L.some(q => q.startsWith(k)));
     prueba('grandes', G.recorrido > 0 && G.camilla > 0 && ven(va2) && ven(vb2) && lejosG < 12 && va2.length > 4, { G, saltos: saltos.slice(0, 12), servidor: w.enemigos.filter(e => e.pes).map(e => [e.jx, +e.x.toFixed(1), +e.z.toFixed(1), e.pes.acc, e.pes.x, +(e.pes.enojo || 0).toFixed(1)]), jugador: [ja.st.x, ja.st.z, ja.st.hp], veA: va2, veB: vb2, lejosMax: +lejosG.toFixed(1), mareoEnA: +marT.toFixed(1) });
     await A.screenshot({ path: path.join(OUT, 'zombis-grandes.png') });
-    w.enemigos.length = 0; w.camps.splice(0, 1, ...campsG); w.rec = { espera: 1e9 }; ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
+    // La Hora Punta: sale sola a las 18:30 en el cruce, los dos la ven hacer lo mismo, y A se le trepa y le rompe una luz
+    const t0G = w.t0, hi = await A.evaluate(() => CICLO.horaEn(0)); w.t0 = performance.now() - ((18.5 - hi + 24) % 24) / 24 * await A.evaluate(() => 86400 / ((CICLO.horaEn(1) - CICLO.horaEn(0)) * 3600)) * 1000;
+    w.enemigos.length = 0; w.camps.length = 0; w.rec = { espera: 1e9 }; w.hor = { espera: 0, ya: false }; ja.caida = null; ja.st.hp = 150; ja.st.inmovil = false; poner(ja, 40, -8); poner(jb, 42, -6);
+    const HV = { A: new Set(), B: new Set() }; let sube = 0, altoA = 0, luz = 7, H = null;
+    for (let i = 0; i < 190; i++) {
+      await wait(100); ja.st.invuln = jb.st.invuln = 1e9; H = w.enemigos.find(e => e.jx === 'horapunta'); if (!H) continue;
+      if (i === 120) { H.pes.pausa = 99; if (H.pes.acc !== 'anda') { H.pes.acc = 'anda'; H.pes.t = 0; H.pes.n++; } const g = -H.g.rotation.y - Math.PI / 2; Object.assign(ja.st, { x: H.x - Math.cos(g) * 3.6, z: H.z - Math.sin(g) * 3.6, y: H.y + 1.4, vx: 0, vy: 0, vz: 0, onGround: false, agT: 0 }); }
+      if (i === 150) for (let k = 0; k < 8; k++) ja.golpes.push([H.id, H.max * 0.01, 0, 1, 0, 0, 1]);
+      if (H.pes.sube.has(ja)) sube++;
+      const [qa, qb] = await Promise.all([A, B].map(p => p.evaluate(() => { const e = enemies.find(e => e.jx === 'horapunta' && e.g.visible); return [e && e.pes.acc, e && e.pes.x[1], e && e.isBoss, st.y]; })));
+      if (qa[0]) { HV.A.add(qa[0]); luz = qa[1]; if (H.pes.sube.has(ja)) altoA = Math.max(altoA, qa[3]); } if (qb[0]) HV.B.add(qb[0]);
+    }
+    prueba('horaPunta', !!H && ['sale', 'anda', 'resaca'].every(k => HV.A.has(k) && HV.B.has(k)) && sube > 10 && altoA > 5 && H.pes.x[1] === 6 && luz === 6, { veA: [...HV.A], veB: [...HV.B], sube, altoEnA: +altoA.toFixed(1), luces: H && H.pes.x[1], lucesEnA: luz });
+    await A.screenshot({ path: path.join(OUT, 'zombis-horapunta.png') }); w.t0 = t0G; w.hor = { espera: 1e9, ya: true };
+    w.enemigos.length = 0; w.camps.length = 0; w.camps.push(...campsG); w.rec = { espera: 1e9 }; ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
 
     // los zombis pegan: baja la vida en el servidor y en la pantalla; al llegar a 0 queda caído, y lo dejan
     ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;

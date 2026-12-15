@@ -110,7 +110,7 @@ function pesAnima(e,dt){
   const m=e.zm,a=e.pes;if(enRed)a.t+=dt;
   if(a.k==="polillas"){polAnima(e,dt);return;}
   if(!m.K&&!pesMonta(m))return;
-  if(pesSeVe(e.x,e.z,18)<0){m.ini=0;return;}
+  if(pesSeVe(e.x,e.z,18,PES_T[a.k].seVe)<0){m.ini=0;return;}
   const K=m.K,h=K.h,V=K.V,ori=V.ori,P=PESP[a.k],t=performance.now()/1000+e.id*1.7,sc=e.sc||1;if(!m.ini)pesNuevo(m,K,P,e);
   // velocidad de verdad
   const dx=e.x-m.ax,dz=e.z-m.az,q=1-Math.exp(-12*dt);m.ax=e.x;m.az=e.z;if(Math.hypot(dx,dz)>3){m.ini=0;return;}

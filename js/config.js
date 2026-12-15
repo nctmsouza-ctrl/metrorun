@@ -228,6 +228,7 @@ const CONFIG = {
     retraso: 0.1,      // s: a los demás se los ve con este atraso para que se muevan suave aunque lleguen mensajes tarde
     cadaEnemigos: 3,   // el servidor piensa los enemigos 1 de cada tantos pasos (3 = 20 veces por segundo)
     enviosEnemigos: 10,// veces por segundo que se mandan las posiciones de los enemigos
+    verColoso: 240,    // m: La Hora Punta se ve desde más lejos
     verEnemigos: 100,  // m: a cada jugador solo le llegan los enemigos a esta distancia
     maxEnemigos: 140,  // y como máximo estos, los más cercanos
     alcanceGolpe: 135, // m: más lejos que esto el servidor no acepta un disparo

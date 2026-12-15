@@ -111,7 +111,7 @@ function redVer(w,j){
   const V=j.vistos,n=[],m=[],q=[],R=CR_.verEnemigos,ya=new Set(),L=[];
   for(const e of w.enemigos){
     const d=Math.hypot(e.x-j.st.x,e.z-j.st.z);
-    if(d<(V.has(e.id)?R+12:R))L.push([V.has(e.id)?d-6:d,e]);
+    const r=e.isBoss&&e.grande?CR_.verColoso:R;if(d<(V.has(e.id)?r+12:r))L.push([V.has(e.id)?d-6:d,e]);
   }
   if(L.length>CR_.maxEnemigos){L.sort((a,b)=>a[0]-b[0]);L.length=CR_.maxEnemigos;}
   for(const [,e] of L){
