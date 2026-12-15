@@ -1,5 +1,5 @@
-// Fotos de estudio para comparar el acabado visual: personajes, armas, zombis, abominaciones, mochila y HUD, siempre con el mismo encuadre.
-// Uso: node tests/acabado.js <carpeta de salida> [personajes armas zombis fp juego menu]   (sin lista: todas)
+// Fotos de estudio para comparar el acabado visual: personajes, armas, mochila y HUD, siempre con el mismo encuadre.
+// Uso: node tests/acabado.js <carpeta de salida> [personajes armas fp juego menu]   (sin lista: todas)
 // No mide fluidez: solo cuenta triángulos y llamadas de dibujo.
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
@@ -69,18 +69,6 @@ fs.mkdirSync(out, { recursive: true });
         g.scale.setScalar(k); g.rotation.set(0, Math.PI / 2 + 0.25, 0); g.position.set((i % 4 - 1.5) * -1.15 + (-ARMAS3D.INFO[id].boca * 0.35 + 0.1) * k, 1.55 - Math.floor(i / 4) * 0.72, 0); e.add(g); });
       return __est.foto(e, __est.cam(0, 0.9, -4.4, 0, 0.83, 0, 30)); }, parte);
     guarda('armas' + (parte ? 2 : ''), r.d); console.log('armas', JSON.stringify(r.i));
-  }
-  if (va('zombis')) {
-    for (const [n, ab] of [['zombis', 0], ['abominaciones', 1], ['zombis-cerca', 2]]) {
-      const r = await p.evaluate(ab => { const cerca = ab === 2; if (cerca) ab = 0; const e = __est.esc(), L = cerca ? ["walker", "runner", "spitter", "guardia", "enfermera"] : ab ? Z_ABOM : Z_TIPOS, antes = enemies.splice(0), cam = cerca ? __est.cam(0.3, 1.7, -4.4, 0.3, 1.25, 0, 30) : ab ? __est.cam(0, 4.5, -19, 0, 2.6, 0, 33) : __est.cam(0, 2.6, -9.5, 0, 1.15, 0, 31);
-        const por = ab ? 4 : 10, filas = Math.ceil(L.length / por);
-        L.forEach((v, i) => { const zm = zModel(v), q = { zm, g: zm.g, hp: 1 }, I = zInfo(v), f = Math.floor(i / por); zm.t = i * 1.3; for (let k = 0; k < 20; k++) zAnimate(q, 1 / 30, i % 2 ? I.speed : I.speed * 0.5);
-          zm.g.scale.setScalar(I.sc); zm.g.position.set((i % por - (cerca ? 2 : (por - 1) / 2)) * (ab ? 4.2 : cerca ? 0.8 : 1.05) + (f ? 0.5 : 0), ab ? 0 : 0, f * (ab ? 5 : 1.7)); zm.g.rotation.y = ab ? 0.35 : 0.4; enemies.push(q); });
-        const c0 = [camera.position.clone(), camera.quaternion.clone()]; camera.position.copy(cam.position); camera.quaternion.copy(cam.quaternion); camera.updateMatrixWorld(true); zDibujar();
-        const M = scene.children.filter(m => m.isInstancedMesh && m.userData.cabe); for (const m of M) e.add(m);
-        const r = __est.foto(e, cam); for (const m of M) scene.add(m); camera.position.copy(c0[0]); camera.quaternion.copy(c0[1]); enemies.length = 0; enemies.push(...antes); return r; }, ab);
-      guarda(n, r.d); console.log(n, JSON.stringify(r.i));
-    }
   }
   if (va('menu')) { await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(700); await p.screenshot({ path: path.join(out, 'menu-vocacion.jpg'), quality: 92, type: 'jpeg' }); await p.click('#eligeVolver'); }
   if (va('fp') || va('juego') || va('disparo') || va('distancia')) {

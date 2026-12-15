@@ -40,18 +40,18 @@ prueba('arieteAlCerrarLosTres', `const cierraYMira = n => { limpia(); const L = 
 prueba('alejarseCorta', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C.techo); avanzadaUsar(A, J, 'fusible', q.id); pasa(1); va(q.x + 5, q.z, C.techo); const L = pasa(5); return { ok: L.includes('corta') && !A.hechos[q.id] && A.fase === 0, L };`);
 
 prueba('barricadaFrenaZombiNoJugador', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q);
-  const e = spawnZombieAt('walker', q.x, q.z + 3, { lvl: 1, forzar: true }); for (let f = 0; f < 240; f++) { e.vx = 0; e.vz = -2; moveEnemy(e, 1 / 60); } const zombi = e.z > q.z; removeEnemy(e);
+  const e = spawnZombieAt('apretados', q.x, q.z + 3, { lvl: 1, forzar: true }); for (let f = 0; f < 240; f++) { e.vx = 0; e.vz = -2; moveEnemy(e, 1 / 60); } const zombi = e.z > q.z; removeEnemy(e);
   va(q.x, q.z - 3, 0.17); J.st.onGround = true; J.cam.yaw = Math.PI; for (let f = 0; f < 120; f++) physics(1 / 60, { ix: 0, iz: 1, jumpPressed: f === 12, jumpHeld: f > 11 });
   return { ok: zombi && Math.abs(J.st.z - (q.z - 3)) > 4 && J.st.z > q.z, zombi, jugador: +J.st.z.toFixed(1) };`);
 
 prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
-  const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('walker', q.x - 4 + i * 1.6, q.z + 9, { lvl: 3 }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
+  const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.x - 4 + i * 1.6, q.z + 9, { lvl: 3 }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
   A.ola = 999; let cede = 0, cae = 0, t = 0; for (; t < 90 && !cae; t += 0.05) { pensarEnemigos(0.05); for (const e of avanzadaPaso(A, 0.05)) { if (e.t === 'cede') cede = t; if (e.t === 'cae') cae = t; } }
   for (let k = 0; k < 200; k++) { pensarEnemigos(0.05); avanzadaPaso(A, 0.05); } const dentro = enemies.filter(e => e.z < q.z - 0.5).length;
   return { ok: cede > 0 && cae > cede && cae > 12 && cae < 60 && dentro > 0, cede: +cede.toFixed(1), cae: +cae.toFixed(1), dentro };`);
 
 prueba('soloArribaSePausa', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); A.ola = 999;
-  for (let i = 0; i < 4; i++) { const e = spawnZombieAt('walker', q.x - 3 + i * 2, q.z + 0.9, { lvl: 3, forzar: true }); if (e) e.prov = 1e4; }
+  for (let i = 0; i < 4; i++) { const e = spawnZombieAt('apretados', q.x - 3 + i * 2, q.z + 0.9, { lvl: 3, forzar: true }); if (e) e.prov = 1e4; }
   va(C.fusibles[0].x, C.fusibles[0].z, C.techo); pasa(10); const solo = A.accesos[0].vida; const o = addPlayer(); Object.assign(o.st, { x: C.fusibles[0].x, y: C.techo, z: C.fusibles[0].z, hp: 100 }); pasa(10); const dos = A.accesos[0].vida; removePlayer(o);
   return { ok: solo === C.accesoVida && dos < solo, solo, dos: Math.round(dos) };`);
 

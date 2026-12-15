@@ -436,7 +436,7 @@ const PRUEBAS = {
       for (const e of enemies.slice()) removeEnemy(e);
       // primer tramo de 4 × 16 m sin obstáculos en Av. Los Pajaritos (fuera de la zona segura)
       const X = 0; let Z = 25; while (Z < 300 && qBoxes(X - 2, X + 2, Z - 3, Z + 13).some(k => k.y1 > 0.1)) Z++;
-      const e = spawnEnemy('walker', X, Z, 1);
+      const e = spawnEnemy('apretados', X, Z, 1);
       if (!e) return { sinEnemigo: true };
       pon(a, X, Z + 10); pon(c, X, Z + 4);
       const cercano = elegirObjetivo(e).j === c;
@@ -444,11 +444,11 @@ const PRUEBAS = {
       pon(a, X, Z + 1.5); const cambia = elegirObjetivo(e).j === a;     // mucho más cerca: cambia
       pon(a, 200, -120); const ignoraSeguro = elegirObjetivo(e).j === c; // a está en zona segura
       // golpe cuerpo a cuerpo: solo al objetivo
-      pon(c, X, Z + 0.9); e.g.rotation.y = Math.PI; e.cool = 0; e.stun = 0;
-      const hpA = a.st.hp; updEnemy(e, 1 / 60);
+      pon(c, X, Z + 0.9); e.g.rotation.y = Math.PI; e.pes.pausa = 0; e.stun = 0;
+      const hpA = a.st.hp; for (let i = 0; i < 150; i++) pesPiensa(e, 1 / 60);
       const danaObjetivo = c.st.hp < 100 && a.st.hp === hpA;
       // ataque de área: golpea a los dos si los dos están dentro
-      pon(a, X, Z + 1); pon(c, X, Z - 1); bloaterBurst(e, 0xffffff, 3, 10);
+      pon(a, X, Z + 1); pon(c, X, Z - 1); ZA.estalla({ x: X, y: 1, z: Z, r: 3, dmg: 10 });
       const areaAmbos = a.st.hp < 100 && c.st.hp < 100;
       ZA.clear(); removeEnemy(e);
       // un campamento lejano despierta por el segundo jugador
@@ -694,7 +694,8 @@ const PRUEBAS = {
       for (const c of CAMPS) { c.active = false; c.slots = []; }
       const limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const q of VUELO) q.a = false; while (CLAVADAS.length) scene.remove(CLAVADAS.pop().m); while (ZONAS.length) zonaBorra(0); };
       const lugar = () => { Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6, onGround: true, sliding: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); };
-      const zombi = (d, hp = 1e5) => { limpia(); const e = spawnEnemy('walker', s.x, s.z - d, 1); e.hp = e.max = hp; e.speed = 0; return e; };
+      const zombi = (d, hp = 1e5) => { limpia(); const e = spawnEnemy('apretados', s.x, s.z - d, 1); e.hp = e.max = hp; e.speed = 0; return e; };
+      const simple = d => Object.assign(zombi(d), { jx: null, pes: null }); // blanco sin puntos débiles propios: la cabeza es la altura
       const mira = (e, alto = 0.5) => { const ox = s.x, oy = s.y + 1.38, oz = s.z, y = e.y + e.h * alto; camera.position.set(ox, oy, oz); camera.lookAt(e.x, y, e.z); camera.updateMatrixWorld(true); };
       const usa = (id, voc) => { prog.voc = voc || (ARMAS[id].voc || ['veterinario'])[0]; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99 ); } empunar(id, true);
         Object.assign(AR, { cd: 0, ap: 1, apunta: false, rec: null, autoRec: 0, subida: 0, apretado: false, pide: 0, tensando: false, tens: 0 }); };
@@ -703,12 +704,12 @@ const PRUEBAS = {
       const dano = {};
       for (const id of Object.keys(ARMAS)) { lugar(); usa(id); const e = zombi(ARMAS[id].ranura === 'cuerpo' ? 1.2 : 8); mira(e); AR.ap = 1; disparar(); pasa(0.8); dano[id] = Math.round(1e5 - e.hp); si('daño ' + id, e.hp < 1e5); si('finito ' + id, Number.isFinite(e.hp)); }
       // cabeza: el doble
-      lugar(); usa('cerrojo'); let e = zombi(10); mira(e, 0.5); disparar(); const cuerpo = 1e5 - e.hp; usa('cerrojo'); e = zombi(10); mira(e, 0.92); disparar(); si('cabeza', Math.abs((1e5 - e.hp) / cuerpo - 2) < 0.01);
-      for (const id of ['clavadora', 'arco']) { usa(id); e = zombi(6); mira(e, 0.92); disparar(); pasa(0.5); si('cabeza ' + id, Math.abs(1e5 - e.hp - 2 * ARMAS[id].dano) < 0.01); }
+      lugar(); usa('cerrojo'); let e = simple(10); mira(e, 0.5); disparar(); const cuerpo = 1e5 - e.hp; usa('cerrojo'); e = simple(10); mira(e, 0.92); disparar(); si('cabeza', Math.abs((1e5 - e.hp) / cuerpo - 2) < 0.01);
+      for (const id of ['clavadora', 'arco']) { usa(id); e = simple(6); mira(e, 0.92); disparar(); pasa(0.5); si('cabeza ' + id, Math.abs(1e5 - e.hp - 2 * ARMAS[id].dano) < 0.01); }
       // una pared de verdad del mapa cubre al enemigo, también del tubo
-      { const libre = (x, z) => { limpia(); const q = spawnEnemy('walker', x, z, 1); return !!q && Math.hypot(q.x - x, q.z - z) < 0.3; };
+      { const libre = (x, z) => { limpia(); const q = spawnEnemy('apretados', x, z, 1); return !!q && Math.hypot(q.x - x, q.z - z) < 0.3; };
         const m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 4 && b.z1 - b.z0 > 0.2 && b.z1 - b.z0 < 12 && Math.hypot(b.x0 + 716, b.z0 - 20) > 60 && libre((b.x0 + b.x1) / 2, b.z0 - 0.5)), x = (m.x0 + m.x1) / 2;
-        for (const id of ['fusil', 'clavadora', 'recortada', 'tubo']) { Object.assign(s, { x, z: m.z1 + 0.5, y: 0.01 }); usa(id); limpia(); e = spawnEnemy('walker', x, m.z0 - 0.5, 1); e.hp = e.max = 1e5; mira(e); disparar(); pasa(0.6); si('atraviesa pared ' + id, e.hp === 1e5); }
+        for (const id of ['fusil', 'clavadora', 'recortada', 'tubo']) { Object.assign(s, { x, z: m.z1 + 0.5, y: 0.01 }); usa(id); limpia(); e = spawnEnemy('apretados', x, m.z0 - 0.5, 1); e.hp = e.max = 1e5; mira(e); disparar(); pasa(0.6); si('atraviesa pared ' + id, e.hp === 1e5); }
         lugar(); }
       // cargador entero: pistola vacía, con 5 de reserva; sin reserva no recarga
       usa('pistol'); while (B.cargador('pistol')) B.gastar('pistol'); AR.cd = 0; e = zombi(10); mira(e); const r0 = B.quantity('b9'); si('vacía no dispara', disparar() === false && AR.rec); pasa(1.3); si('cargador', B.cargador('pistol') === 15 && B.quantity('b9') === r0 - 15 && !AR.rec);
@@ -824,7 +825,7 @@ const PRUEBAS = {
       for (const c of CAMPS) { c.active = false; c.slots = []; }
       const limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const q of VUELO) q.a = false; while (CLAVADAS.length) scene.remove(CLAVADAS.pop().m); while (ZONAS.length) zonaBorra(0); NOISES.length = 0; };
       const lugar = () => Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6, onGround: true, sliding: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false });
-      const pone = (x, z, hp = 1e5) => { const e = spawnEnemy('walker', x, z, 1); e.hp = e.max = hp; e.speed = 0; return e; }, zombi = (m, hp) => { limpia(); return pone(s.x, s.z - m, hp); };
+      const pone = (x, z, hp = 1e5) => { const e = spawnEnemy('manoteo', x, z, 1); e.hp = e.max = hp; e.speed = 0; return e; }, zombi = (m, hp) => { limpia(); return pone(s.x, s.z - m, hp); };
       const mira = (x, y, z) => { camera.position.set(s.x, s.y + 1.38, s.z); camera.lookAt(x, y, z); camera.updateMatrixWorld(true); }, a = e => mira(e.x, e.y + e.h * 0.5, e.z);
       const usa = (id, voc) => { lugar(); prog.voc = voc || 'medica'; B.begin(); if (!B.quantity(id)) B.add(id, ARMAS[id].lanza ? 2 : 1); const m = ARMAS[id].mun; if (m) { B.add(m, 60); B.cargar(id, 99); } empunar(id, true); Object.assign(AR, { cd: 0, ap: 1, rec: null, autoRec: 0, apretado: false, pide: 0, golpe: 0, golpeT: 0, vuelve: 0, prep: false }); };
       const pasa = t => { for (let f = 0; f < t * 60; f++) updArmas(1 / 60); };
@@ -941,23 +942,7 @@ const PRUEBAS = {
     await p.close();
     return Object.assign({ ok: !errs.length && r.patrol && r.alert && r.groupApi && r.slots, errores: errs }, r);
   },
-  // tácticas: los arquetipos reciben roles de combate diferenciados
-  async tacticas(b) {
-    const { p, errs } = await abrir(b);
-    const r = await p.evaluate(() => {
-      const f = __cv.groups.tacticRole;
-      return {
-        flanker: f('runner') === 'flanker',
-        blocker: f('heavy') === 'blocker' && f('bombero') === 'blocker',
-        zoner: f('spitter') === 'zoner',
-        commander: f('screamer') === 'commander',
-        denial: f('bloater') === 'denial'
-      };
-    });
-    await p.close();
-    return Object.assign({ ok: !errs.length && Object.values(r).every(Boolean), errores: errs }, r);
-  },
-  // campamentos MMORPG de zombis, abominaciones y asedio del Templo Votivo
+  // campamentos MMORPG de Pesadillas y asedio del Templo Votivo
   async campamentos(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(600);
@@ -974,12 +959,12 @@ const PRUEBAS = {
       const activos = __cv.enemies.length;
       const jefes = __cv.enemies.filter(e => e.isBoss).map(e => e.name);
       const bb = document.getElementById('bossbar');
-      const bossVisible = !bb.hidden && bbnEl.textContent.startsWith('LA AMALGAMA DEL TEMPLO');
+      const bossVisible = !bb.hidden;
       return { sinViejos, temploHostil, totalCamps: camps.length, campsTemplo, activos, jefes, bossVisible };
     });
     await p.screenshot({ path: path.join(OUT, 'templo-asedio.png') }); await p.close();
     return Object.assign({
-      ok: !errs.length && r.sinViejos && r.temploHostil && r.totalCamps >= 25 && r.campsTemplo >= 5 && r.activos >= 15 && r.bossVisible,
+      ok: !errs.length && r.sinViejos && r.temploHostil && r.totalCamps >= 25 && r.campsTemplo >= 5 && r.activos >= 8 && !r.jefes.length && !r.bossVisible,
       errores: errs
     }, r);
   },
@@ -989,7 +974,7 @@ const PRUEBAS = {
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started);
     const r = await p.evaluate(() => {
       const s = __cv.st; s.invuln = 999;
-      const e = spawnZombieAt('walker', s.x + 2, s.z, { forzar: true });
+      const e = spawnZombieAt('apretados', s.x + 2, s.z, { forzar: true });
       const golpe = () => { hitEnemy(e, 5, 1, 0); dibujarEnemigo(e); hud(0.05); };
       const textos = () => [...document.querySelectorAll('.dn')].filter(d => d.style.display !== 'none').length;
       golpe();

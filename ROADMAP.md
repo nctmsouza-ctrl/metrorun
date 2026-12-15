@@ -6,9 +6,12 @@ Reglas en `ESTANDAR.md`. Lo antiguo está en `docs/archivo/` (no hace falta leer
 Matías recorre el Maipú real (`?solo&prueba=real`): plaza, avenidas, los dos malls y la PM-01 nueva, y dice cómo se siente. Después, seguir el mapeo hacia el Templo.
 
 ## Estado
+- Pesadillas, fase 1 (por jugar, rama `claude/project-thread-2rs7c8`, hecho con Claude): reemplazan a todos los zombis y jefes de foco. Los Apretados, El Atrasado, El Balón, La Sirena, El de Arriba, La Jauría, Las Polillas del Apagón y El Manoteo; cada una avisa 1 a 1,5 s antes y tiene punto débil. `RED_VERSION` 18.
+  `pesadillas.js` (reglas comunes y números en `CONFIG.pesadillas`), `pesadillas-mentes.js` (qué hace cada una), `-vista`, `-poses`, `-polillas`; modelos en `tools/blender/pesadillas/`. Para probar: `?solo&prueba=real&pesadilla=apretados` (o atrasado, balon, sirena, dearriba, jauria, polillas, manoteo). Prueba: `node tests/pesadillas.js`.
+  Sigue: fase 2, El Recorrido y La Camilla (tres pacientes que se turnan); fase 3, La Hora Punta. Descartadas por Matías: La Tosedora, El Remezón y La Reja.
 - Paso 1 de lo visual (por jugar, en `main`, solo con `?prueba=real`, hecho con Claude): edificios siempre completos (por decisión de Matías, sin versión lejana) y niebla tóxica solo en los bordes (`niebla.js`); veredas, soleras, bandejones y calzadas (`veredas-acabado.js`); escombros del Templo.
   Muerte en ragdoll (`personajes-ragdoll.js`), sangre y señal de tiro a la cabeza (`efectos-sangre.js`), barra fina solo para jefes. Perillas: `CONFIG.mundo.veredas`, `ragdoll`, `sangre`. Prueba: `node tests/golpes.js`.
-  Sigue: paso 2, bocetos de abominaciones que reemplazan a los zombis.
+  Sigue: paso 2, las Pesadillas.
 - Maipú real, unión y alivianado (por jugar, rama `claude/union-final`, hecho con Claude): junta barrios, desniveles e interiores. los materiales lisos van juntos (`ALISO`); los interiores se dibujan hasta 30 m (`radioInteriorVer`). 134 de 135 puntos del mapa bajo 400 dibujos y 500.000 triángulos; dentro de los dos malls se pasa hasta 536.000.
 - Maipú real, barrios (por jugar, misma rama, hecho con Claude): unas 1.400 casas, talleres y colegios del mapa se abren solos con `maipu-barrios.js` (una de cada seis trae caja); trece plazas chicas amobladas; blocks y sitio eriazo de Hermanos Carrera, condominio y edificio blanco. Prueba: `node tests/oriente.js barrios|barriosn|barrios,X,Z`.
 - Maipú real, desniveles (por jugar, rama `claude/desniveles`, hecho con Claude): parque al sur de la Piscina 3 m más abajo (escalera, gradería), subterráneo del Mercado con sus dos rampas y escalera, y el terreno del Templo que baja hacia el poniente. Prueba: `node tests/desniveles.js`.

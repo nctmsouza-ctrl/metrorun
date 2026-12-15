@@ -28,7 +28,7 @@ const path = require("path"), { chromium } = require("playwright");
     ok("sangre", n1 > 4 && n2 > n1 && !m0 && m1 === 1 && !vivas() && manchas > 0 && !(+SANGRE._.mk.style.opacity), [n1, n2, manchas]);
     ok("cabeza", enCabeza({ ari: {} }, true, 1) && !enCabeza({ ari: {} }, true, 0) && enCabeza({}, true, 0) && !enCabeza({}, false, 0) && enCabeza({ jx: "tendido" }, false, 1) && !enCabeza({ jx: "tendido" }, true, 0));
     // barra: solo el jefe que pelea
-    const z = spawnZombieAt("boss", st.x + 6, st.z, { forzar: true }), bb = document.getElementById("bossbar"); z.prov = 0; hud(0.05); const antes = bb.hidden; z.prov = 8; hud(0.05); const en = !bb.hidden && bb.getBoundingClientRect().height < 40; const comun = spawnZombieAt("walker", st.x + 2, st.z, { forzar: true }); comun.prov = 8; z.hp = 0; hud(0.05); ok("barra", antes && en && bb.hidden && !comun.hb.visible, [antes, en, bb.hidden]);
+    const z = Object.assign(arieteLlega(), { x: st.x + 6, z: st.z, y: st.y }), bb = document.getElementById("bossbar"); z.prov = 0; hud(0.05); const antes = bb.hidden; z.prov = 8; hud(0.05); const en = !bb.hidden && bb.getBoundingClientRect().height < 40; const comun = spawnZombieAt("apretados", st.x + 2, st.z, { forzar: true }); comun.prov = 8; z.hp = 0; hud(0.05); ok("barra", antes && en && bb.hidden && !comun.hb.visible, [antes, en, bb.hidden]);
     renderPost(0.016); return R;
   });
   let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✓" : "✗", k, JSON.stringify(r[k][1] ?? "")); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));

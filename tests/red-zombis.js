@@ -48,6 +48,7 @@ async function abrir(b, url, boton, vocacion) {
 
     // A dispara de verdad (apunta con la cámara y aprieta el gatillo): mueren en el servidor y desaparecen de las dos pantallas
     await B.evaluate(() => { window._tiros = 0; const f = dispararArma; dispararArma = (j, ...a) => { if (!j.local) window._tiros++; return f(j, ...a); }; });
+    for (const e of w.enemigos.filter(e => !e.isBoss).sort((p, q) => Math.hypot(p.x - ja.st.x, p.z - ja.st.z) - Math.hypot(q.x - ja.st.x, q.z - ja.st.z)).slice(0, 4)) e.hp = Math.min(e.hp, 12); // la prueba es de la red, no de cuánto aguantan
     const antes = await A.evaluate(() => prog.kills), xpB = jb.prog.xp + jb.prog.lvl * 1e6; let muertos = new Set(); const orig = w.muertes.push; w.muertes.push = function (...d) { for (const q of d) if (q[1] === ja.id) muertos.add(q[0]); return orig.apply(this, d); };
     await A.evaluate(async () => {
       const fin = performance.now() + 9000;
@@ -98,7 +99,7 @@ async function abrir(b, url, boton, vocacion) {
 
     // trampas: un golpe enorme se recorta, uno a un enemigo que está a 600 m no vale, y la basura no bota al servidor
     poner(jb, -684, 22); await wait(800);
-    const jefe = w.enemigos.find(e => e.isBoss && Math.hypot(e.x - jb.st.x, e.z - jb.st.z) < 120); jefe.hp = jefe.max = 1e6;
+    const cerca = e => Math.hypot(e.x - jb.st.x, e.z - jb.st.z), jefe = w.enemigos.filter(e => !e.hu && !e.owner && e.jx !== 'balon' && e.jx !== 'polillas').sort((p, q) => cerca(p) - cerca(q))[0]; jefe.hp = jefe.max = 1e6;
     await B.evaluate(id => { ZR.golpes.push([id, 1e9, 0, 1, 0, 0]); }, jefe.id); await wait(400); const bajo = 1e6 - jefe.hp;
     poner(jb, 24, 12); await wait(400); const h1 = jefe.hp; await B.evaluate(id => { ZR.golpes.push([id, 50, 0, 1, 0, 0]); red.ws.send('{"t":"c","c":[],"g":[[1,null]],"s":[["__proto__",1,1,1,1,1]],"a":"constructor","r":"x","b":-5}'); }, jefe.id); await wait(400);
     prueba('trampas', bajo > 0 && bajo < 5000 && jefe.hp >= h1 && jb.arma !== 'constructor', { recortadoA: Math.round(bajo), lejosNoVale: jefe.hp >= h1 });

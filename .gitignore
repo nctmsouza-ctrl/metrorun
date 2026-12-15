@@ -11,3 +11,5 @@ prototipos/fotos/*.gif
 debug.log
 __pycache__/
 modelos/.cache/
+
+tmp-fotos-pesadillas/

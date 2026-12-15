@@ -8,16 +8,13 @@ function addCamp(q,x,z,cfg){
   CAMPS.push({
     id:CAMPS.length,q,x,z,
     radius:o.radius||11,
-    name:o.name||"Foco infectado",
+    name:o.name||"Foco",
     lvl:o.lvl||1,
     count:o.count||6,
     baseCount:o.count||6,
     targetCount:o.count||6,
     mult:o.mult||0, // reemplaza a CONFIG.combate.multiplicador en este campamento
-    pool:o.pool||["walker","runner"],
-    boss:o.boss||null,
-    bossName:o.bossName||null,
-    bossScale:o.bossScale||null,
+    pool:o.pool||["apretados","atrasado"],
     temple:!!o.temple,
     patrol:[0,1,2,3].map(i=>{const a=i*Math.PI*.5+.35;const r=(o.radius||11)*.68;return{x:x+Math.cos(a)*r,z:z+Math.sin(a)*r};}),
     patrolIndex:0,patrolWait:0,alertT:0,lastX:x,lastZ:z,

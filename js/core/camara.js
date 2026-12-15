@@ -203,7 +203,7 @@ function updCamera(dt,inp){
      if(hit){dist=Math.max(1.05,cam.dist*(t-0.06));break;}}}
   // evita que la cámara se meta dentro de jefes o abominaciones grandes
   if(!FP&&typeof enemies!=="undefined"){const vx=dx*dist,vz=dz*dist,a=vx*vx+vz*vz;
-    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||(!e.boss&&!e.mini&&!e.abom&&(e.r||0)<0.55))continue;
+    if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss)continue;
       const ex=e.x??e.g?.position.x,ez=e.z??e.g?.position.z;if(ex==null)continue;
       const R=(e.r||0.5)+0.35,ox=cam.fx-ex,oz=cam.fz-ez,b=2*(ox*vx+oz*vz),c=ox*ox+oz*oz-R*R,disc=b*b-4*a*c;
       if(disc<0)continue;const sd=Math.sqrt(disc),t1=(-b-sd)/(2*a),t2=(-b+sd)/(2*a);

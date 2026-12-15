@@ -21,7 +21,7 @@ Lee `ESTANDAR.md` (las reglas) y `ROADMAP.md` (estado y siguiente paso). Haz lo 
 
 ## Modelos (Blender, sin servicios pagados)
 `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos`.
-Guiones: `personajes.py` (cuarta carpeta `img/retratos`), `armas.py` + `armas2.py` (`-- todas <ruta completa a modelos>`, tercera carpeta `img/objetos`), `objetos.py`, `escombros_piloto.py`. `CV_TEXTURA=1024` para probar rápido. Los zombis no usan Blender.
+Guiones: `personajes.py` (cuarta carpeta `img/retratos`), `armas.py` + `armas2.py` (`-- todas <ruta completa a modelos>`, tercera carpeta `img/objetos`), `objetos.py`, `escombros_piloto.py`. `CV_TEXTURA=1024` para probar rápido. Las Pesadillas: `tools/blender/pesadillas/todas.sh` y luego `npm run trajes t_p_`.
 
 ## Al terminar
 Actualiza `ROADMAP.md`, haz commit diciendo qué IA fue ("Claude (25): …") y pregúntale a Matías cómo se siente el juego.

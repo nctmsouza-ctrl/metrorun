@@ -2,18 +2,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Combate ================= */
-const enemies=[];
-// proyectiles enemigos (los propios están en armas.js)
-const ebolts=[],_eb=[];
-const _eboltGeo=new THREE.BoxGeometry(0.2,0.2,0.2),_eboltMat=new THREE.MeshBasicMaterial({color:0xff3050});
-for(let i=0;i<20;i++){
-  const m=new THREE.Mesh(_eboltGeo,_eboltMat);
-  m.visible=false;
-  scene.add(m);
-  const g=glow(0xff2040,1.6,1.6,0.9);
-  m.add(g);
-  ebolts.push({m,a:false,vx:0,vy:0,vz:0,life:0});
-}
+const enemies=[],_eb=[];
 const nova=new THREE.Mesh(new THREE.RingGeometry(0.9,1,40),new THREE.MeshBasicMaterial({color:0xa77bd0,
 transparent:true,opacity:0.9,side:THREE.DoubleSide,depthWrite:false,fog:false}));
 nova.rotation.x=-Math.PI/2;
@@ -37,14 +26,14 @@ function golpeTapado(x,y,z,st){
   if(L<0.05)return false;
   return rayHit(qBoxes(Math.min(x,st.x)-.1,Math.max(x,st.x)+.1,Math.min(z,st.z)-.1,Math.max(z,st.z)+.1),x,y,z,dx/L,dy/L,dz/L,0,L)<L-0.01;
 }
-const pechoDe=e=>e.y+Math.min(e.h*0.75,1.4);
+const pechoDe=e=>e.y+(e.pes?e.air||0:0)+Math.min(e.h*0.75,1.4);
 function enemyCanSee(e,d,st=players[0].st){
   const max=e.vision||24;
   if(d>max||e.ciega>0||ZONAS.length&&zonaCiega(e,st,d))return false; // humo de por medio, o una bengala lo distrae
   const fx=-Math.sin(e.g.rotation.y),fz=-Math.cos(e.g.rotation.y);
   const dot=(st.x-e.x)*fx+(st.z-e.z)*fz;
   if(dot/d<Math.cos(e.fov||1.75))return false;
-  const ox=e.x,oy=e.y+e.h*.68,oz=e.z,tx=st.x,ty=st.y+(st.sigilo?CONFIG.sigilo.altura:1),tz=st.z;
+  const ox=e.x,oy=e.y+(e.pes?e.air||0:0)+e.h*.68,oz=e.z,tx=st.x,ty=st.y+(st.sigilo?CONFIG.sigilo.altura:1),tz=st.z;
   const dx=tx-ox,dy=ty-oy,dz=tz-oz,L=Math.hypot(dx,dy,dz)||1;
   const q=qBoxes(Math.min(ox,tx)-.2,Math.max(ox,tx)+.2,Math.min(oz,tz)-.2,Math.max(oz,tz)+.2);
   return rayHit(q,ox,oy,oz,dx/L,dy/L,dz/L,.25,Math.max(.3,L-.25))>=L-.3; // con más holgura veían a quien estaba pegado al otro lado de un muro
@@ -155,7 +144,7 @@ function addXP(n){
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
     if(trajeDeNivel(prog.lvl)>antes){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeMio()).toUpperCase()),2300);}}
   saveProg();}
-/* ---- enemigos: zombis Vóxel HD y abominaciones en campamentos MMORPG ---- */
+/* ---- enemigos: Pesadillas en campamentos (pesadillas.js), gente de las comunidades (humanos.js) y jefes ---- */
 const CC_=CONFIG.campamentos||{};
 const DG_=CC_.director||{};
 const THREAT={danger:0,active:0,target:0,nearby:0,pressure:0,pulse:0,lastZone:null};
@@ -194,7 +183,7 @@ function campTarget(c,d){
   if(c.temple)mult*=1.12;
   if(d<42)mult*=1.08;
   const base=c.baseCount||c.count||6;
-  return (c.mult||CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),Math.round(base*mult)));
+  return Math.round((c.mult||CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),base*mult)));
 }
 function directorBudget(){
   const max=DG_.maxActivos||CC_.maxActivos||44;
@@ -209,7 +198,7 @@ function directorBudget(){
   THREAT.pressure=clamp((THREAT.target/max)+(playerDanger*0.045),0,1.5);
   return max;
 }
-function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"walker",x,z,{lvl:lvl||1});}
+function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"apretados",x,z,{lvl:lvl||1});}
 function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo importa en la explanada hundida)
   if(enHondo(x,z))return pisoHondo(x,z,y0+0.6);
   let y=0;
@@ -255,19 +244,13 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
       }
     }
   }
-  const l=Math.hypot(kx,kz)||1,res=e.kbRes||1;
+  const l=Math.hypot(kx,kz)||1,res=e.kbRes??1;
   e.kx=kx/l*(kb||4)*res;
   e.kz=kz/l*(kb||4)*res;
-  e.stun=Math.max(e.stun,(stun||0.14)*res);
+  e.stun=Math.max(e.stun,(stun||0.14)*(e.pes&&stun>1?1:res)); // el dardo duerme entero también a las Pesadillas grandes
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
   sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):e.sud&&!SIN_DIBUJO?sudarioImpacto(e,e.sud.parte,zona):e.jx&&!SIN_DIBUJO?JEFX[e.jx].impacto(e,zona):"hit",{boss:e.isBoss});
   if(e.hp<=0)killEnemy(e,j);
-}
-function bloaterBurst(e,col,rad,dmg){
-  puff(e.x,e.y+0.9,e.z,28,col,6.5,4.5);
-  sfx("boom");
-  if(typeof ZA!=="undefined")ZA.charco(e.x,e.z,rad,col,6.5);
-  for(const j of players){const st=j.st;if(Math.hypot(st.x-e.x,st.z-e.z)<rad&&st.y<1.6&&st.dashT<=0&&!golpeTapado(e.x,pechoDe(e),e.z,st))hurt(dmg,j);}
 }
 const xpEnemigo=(e,pg)=>Math.max(2,Math.round((CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1)*(e.xpMul||1)*clamp(1+0.12*(e.lvl-pg.lvl),0.3,1.7)));
 function killEnemy(e,j=players[0]){
@@ -276,8 +259,7 @@ function killEnemy(e,j=players[0]){
   removeEnemy(e);
   if(e.zm)zCorpse(e);
   puertaLlave(e);
-  if(e.variant==="bloater")bloaterBurst(e,0x8aff3a,3.4,10+e.lvl*1.1);
-  else if(e.abom&&e.abom.revienta)bloaterBurst(e,0x5dff4a,5.4,16+e.lvl*1.3);
+  if(e.jx&&JEFX[e.jx].muere)JEFX[e.jx].muere(e,j);
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
     const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);
@@ -314,58 +296,6 @@ function wander(e,sp){
   const tx=e.tx-e.x,tz=e.tz-e.z,td=Math.hypot(tx,tz);
   if(td>0.85){_wm[0]=tx/td*sp;_wm[1]=tz/td*sp;}
 }
-function bossSummon(e,variant,n){
-  let aliveSum=0;
-  for(const o of enemies)if(o.owner===e)aliveSum++;
-  const maxSum=4;
-  for(let i=0;i<n&&aliveSum<maxSum&&enemies.length<directorBudget()+6;i++){
-    const a=simRR(0,6.283),r=simRR(2.5,5.5),sx=e.x+Math.cos(a)*r,sz=e.z+Math.sin(a)*r;
-    const m=spawnZombieAt(variant,sx,sz,{lvl:Math.max(1,e.lvl-2),camp:e.camp,slot:-1,owner:e});
-    if(m){m.prov=12;aliveSum++;}
-  }
-}
-function triggerBossAttack(e,d){
-  if(typeof ZA==="undefined"||ZA.busy(e))return false;
-  const st=objetivoSt(e),dmg=Math.round((CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl);
-  let pool=[];
-  if(e.bossKey==="boss")pool=["salto","ondas","lluvia","abanico"];
-  else if(e.bossKey==="mini")pool=["golpe","ondas"];
-  else if(e.abom){
-    pool=e.abom.ataques.slice();
-    if(e.abom.golpe)pool.push("golpe");
-  }
-  if(!pool.length)return false;
-  const pick=pool[(e.atkIdx++)%pool.length];
-  zAttack(e);
-  if(pick==="acido")ZA.lob(e,st.x+st.vx*0.35,st.z+st.vz*0.35,{col:0x7eff3a,dmg:dmg*1.1,r:2.0,charco:6.5});
-  else if(pick==="lluviaAcido")ZA.lluvia(e,{n:5,col:0x68ff3a,dmg:dmg,r:1.8,charco:5});
-  else if(pick==="abanicoAcido")ZA.fan(e,{n:5,spread:0.8,col:0x7eff3a,dmg:dmg});
-  else if(pick==="abanico")ZA.fan(e,{n:5,spread:0.75,col:0xff4a3a,dmg:dmg*1.1});
-  else if(pick==="salto"){if(d>4.5)ZA.salto(e,{dmg:dmg*1.5,r:3.4,col:0xff5a3a});else ZA.onda(e.x,e.z,{max:11,v:9.5,dmg:dmg,col:0xff5a3a});}
-  else if(pick==="telarana")ZA.lob(e,st.x+st.vx*0.25,st.z+st.vz*0.25,{col:0xd8dce4,dmg:dmg*0.6,r:1.9,web:true});
-  else if(pick==="ondas"){
-    ZA.onda(e.x,e.z,{max:13,v:9.5,dmg:dmg,col:0xff5238});
-    ZA.later(0.85,()=>{if(enemies.includes(e))ZA.onda(e.x,e.z,{max:14,v:10.5,dmg:dmg,col:0xff7a3a});});
-  }else if(pick==="golpe"){
-    const col=(e.abom&&e.abom.golpeCol)||0xff3a2a,maxR=11*((e.abom&&e.abom.golpeR)||1);
-    for(const j of players)j.st.shake=Math.max(j.st.shake||0,0.4);
-    puff(e.x,e.y+0.4,e.z,26,col,6,3);
-    sfx("boom");
-    ZA.onda(e.x,e.z,{max:maxR,v:9.5,dmg:dmg*1.2,col});
-  }else if(pick==="succion"){if(d<17)ZA.succion(e,{t:2.1,dmg:dmg*1.5,r:4.2});else ZA.fan(e,{n:4,col:0xff3a5a,dmg});}
-  else if(pick==="rayoBajo")ZA.rayo(e,{alto:false,col:0x30e8ff,dmg:dmg*1.15});
-  else if(pick==="rayoAlto")ZA.rayo(e,{alto:true,col:0x30e8ff,dmg:dmg*1.15});
-  else if(pick==="orbes")ZA.orbes(e,{n:3,col:0xc66eff,dmg:dmg});
-  else if(pick==="grito"){
-    ZA.onda(e.x,e.z,{max:14,v:10,dmg:dmg,col:0xc66eff});
-    for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<34)o.prov=Math.max(o.prov,10);
-  }else if(pick==="llamar"){bossSummon(e,"walker",2);ZA.onda(e.x,e.z,{max:9,v:8,dmg:dmg*0.7,col:0xc66eff});}
-  else if(pick==="larvas")ZA.lluvia(e,{n:6,col:0xd8ff3a,dmg:dmg,r:1.7,charco:4});
-  else if(pick==="crias")bossSummon(e,"reptante",2);
-  else if(pick==="puas")ZA.puas(e,{col:0xff6a3a,dmg:dmg*1.2});
-  else if(pick==="lluvia")ZA.lluvia(e,{n:6,col:0xff5a3a,dmg:dmg*1.15,r:2.0});
-  return true;
-}
 function separateEnemies(dt){
   const n=enemies.length;
   for(let i=0;i<n;i++){
@@ -383,95 +313,6 @@ function separateEnemies(dt){
       if(!eOverlap(b,b.x+ux*ov*wb,b.z+uz*ov*wb)){b.x+=ux*ov*wb;b.z+=uz*ov*wb;}
     }
   }
-}
-function updEnemy(e,dt){
-  const O=elegirObjetivo(e),j=O.j,st=j.st,seen=O.seen,safe=O.fuera,d=O.d,dx=st.x-e.x,dz=st.z-e.z;
-  e.cool-=dt;e.spCd-=dt;e.flash-=dt;e.ph+=dt;e.prov-=dt;e.wt-=dt;
-  const hx0=e.home.x-e.x,hz0=e.home.z-e.z,hd=Math.max(0.001,Math.hypot(hx0,hz0));
-  if(e.owner&&!enemies.includes(e.owner)&&d>48){removeEnemy(e);return;}
-  if(hd>e.leash)e.ret=true;
-  else if(e.ret&&hd<6){e.ret=false;e.hp=Math.min(e.max,e.hp+e.max*0.35);}
-  if(seen){
-    e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);
-  }else{
-    for(const n of NOISES){
-      const nd=Math.hypot(n.x-e.x,n.z-e.z);
-      if(nd<=n.r){e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,n.type==="shot"?3.8:2.4);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,n.type==="shot"?3.8:2.4);break;}
-    }
-  }
-  let tx=seen?st.x:e.lastX,tz=seen?st.z:e.lastZ;
-  const rawDx=tx-e.x,rawDz=tz-e.z,rawD=Math.max(.001,Math.hypot(rawDx,rawDz));
-  if(!seen&&e.camp&&e.camp.alertT>0){
-    const side=(e.slot%3)-1,spread=DG_.distanciaFlanqueo||3.2;
-    tx+=-rawDz/rawD*side*spread;tz+=rawDx/rawD*side*spread;
-  }
-  [tx,tz]=tacticalTarget(e,tx,tz,seen);
-  const tdx=tx-e.x,tdz=tz-e.z,td=Math.max(.001,Math.hypot(tdx,tdz));
-  const known=!e.ret&&!safe&&(e.prov>0||e.alert>0);
-  const agg=known;
-  e.state=seen?"chase":known?"investigate":e.ret?"return":"wander";
-  if(agg&&e.isBoss&&!e.announced&&d<38){
-    e.announced=true;
-    toast(e.name+(e.abom&&e.abom.aviso?" · "+e.abom.aviso:""),"#ff6a4a");
-  }
-  const locked=typeof ZA!=="undefined"&&ZA.busy(e);
-  let mx=0,mz=0;
-  if(e.stun>0){e.stun-=dt;}
-  else if(!locked){
-    if(agg){
-      const meleeR=e.r+0.88;
-      if(e.variant==="spitter"){
-        const rad=td>(DG_.spitterMax||14)?1:td<(DG_.spitterMin||8.5)?-0.7:0;
-        mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
-        if(seen&&d<22&&e.spCd<=0&&typeof ZA!=="undefined"){
-          e.spCd=simRR(3.4,4.8);
-          zAttack(e);
-          ZA.lob(e,st.x+st.vx*0.3,st.z+st.vz*0.3,{col:0x88ff3a,dmg:5+e.lvl*0.9,r:1.5,charco:5});
-        }
-      }else{
-        if(e.role==="commander"){
-          const min=DG_.screamerMin||13,max=DG_.screamerMax||20,rad=td>max?1:td<min?-1:0;
-          mx=tdx/td*rad*e.speed;mz=tdz/td*rad*e.speed;
-        }else if(td>meleeR*0.85){mx=tdx/td*e.speed;mz=tdz/td*e.speed;}
-        if(e.variant==="screamer"&&seen&&d<14&&e.spCd<=0&&typeof ZA!=="undefined"){
-          e.spCd=simRR(5.4,7.0);
-          zAttack(e);
-          ZA.onda(e.x,e.z,{max:11,v:9.5,dmg:4+e.lvl*0.8,col:0xc66eff});
-          for(const o of enemies)if(Math.hypot(o.x-e.x,o.z-e.z)<26){o.prov=Math.max(o.prov,9);o.alert=Math.max(o.alert||0,4);o.lastX=st.x;o.lastZ=st.z;}campAlert(e.camp,st.x,st.z,4);
-        }
-        if(e.isBoss&&seen&&d<24&&e.spCd<=0){
-          if(triggerBossAttack(e,d))e.spCd=(CC_.ataqueJefeCd||4.4)*(e.bossKey==="boss"?0.82:1)+simRR(0,1.4);
-        }
-      }
-      if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0&&golpeTapado(e.x,pechoDe(e),e.z,st))e.cool=0.2; // hay un muro: no alcanza
-      else if(seen&&d<meleeR&&Math.abs(st.y-e.y)<e.h+0.8&&e.cool<=0){
-        const mdmg=(CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl*(e.isBoss?1.45:1);
-        zAttack(e);
-        hurt(mdmg,j);
-        e.cool=e.isBoss?1.15:1.05;
-        if(e.variant==="bloater")hitEnemy(e,e.hp+1,-dx,-dz,0,0,j);
-      }
-    }else if(e.ret){
-      mx=hx0/hd*e.speed*1.15;mz=hz0/hd*e.speed*1.15;
-    }else{
-      patrolEnemy(e,e.speed*0.42);mx=_wm[0];mz=_wm[1];
-    }
-  }
-  if(e.ciega>0)e.ciega-=dt;
-  if(e.frena>0){e.frena-=dt;const k=HAB.grafitera.tactica.frena;mx*=k;mz*=k;} // pintura
-  e.vx=mx+e.kx;e.vz=mz+e.kz;
-  e.kx*=Math.max(0,1-7*dt);e.kz*=Math.max(0,1-7*dt);
-  if(!locked){
-    moveEnemy(e,dt);
-    e.g.position.set(e.x,e.y+(e.air||0),e.z);
-    const mv=Math.hypot(mx,mz);
-    const fx=agg?Math.atan2(-tdx,-tdz):mv<0.2?e.g.rotation.y:Math.atan2(-mx,-mz);
-    e.g.rotation.y=fx;
-    if(e.zm)zAnimate(e,dt,mv);
-  }else if(e.zm){
-    zAnimate(e,dt,0);
-  }
-  if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 // tamaño, letrero y barra de vida
 function dibujarEnemigo(e){
@@ -539,7 +380,7 @@ function updZone(dt){const dz=districtAt(st.x,st.z),D=DIS[dz],k=zInit?Math.min(1
     const lm=MAIPU_MAP.landmarkAt(st.x,st.z),lid=lm?lm.id:null;
     if(lid!==st.landmark)st.landmark=lid;
   }}
-/* ---- campamentos MMORPG de zombis y abominaciones ---- */
+/* ---- campamentos ---- */
 const lvCache={};
 const lvMat={};
 function lvSprite(text,col,wide){
@@ -565,51 +406,25 @@ function lvSprite(text,col,wide){
 function lvColor(lv){const d=lv-prog.lvl;return d<=-3?"#9aa4b0":d<=1?"#a6d9a0":d<=3?"#e8d27a":"#f07a66";}
 const HBMAT=new THREE.SpriteMaterial({color:0x000000,fog:false,depthTest:false}),HFMAT=new THREE.SpriteMaterial({color:0xff3050,
 fog:false,depthTest:false});
-function tacticRole(v){
-  if(v==="runner")return"flanker";
-  if(v==="heavy"||v==="antimotin"||v==="bombero")return"blocker";
-  if(v==="spitter")return"zoner";
-  if(v==="screamer")return"commander";
-  if(v==="bloater"||v==="boca"||v==="madre")return"denial";
-  return"line";
-}
-function tacticalTarget(e,tx,tz,seen){
-  const st=objetivoSt(e);
-  const dx=tx-e.x,dz=tz-e.z,d=Math.max(.001,Math.hypot(dx,dz));
-  if(e.role==="flanker"){
-    const side=e.slot%2?1:-1,spread=DG_.distanciaFlanqueo||3.2;
-    tx+=-dz/d*side*spread;tz+=dx/d*side*spread;
-  }else if(e.role==="blocker"){
-    const lead=DG_.anticipacionBloqueo||.8;
-    tx=st.x+st.vx*lead;tz=st.z+st.vz*lead;
-  }else if(e.role==="commander"&&seen&&d<=(DG_.screamerMin||13)){
-    tx=e.x-dx/d*7;tz=e.z-dz/d*7;
-  }
-  return[tx,tz];
-}
 let enemyId=0;
 function spawnZombieAt(variant,x,z,opts){
-  const o=opts||{},isMini=(variant==="mini"),modelV=isMini?"heavy":variant;
-  const info=zInfo(modelV),abom=info.abom,isBoss=!!(abom||variant==="boss"||variant==="ariete"||variant==="sudario"||!!JEFX[variant]&&!JEFX[variant].comun||isMini);
-  const lvl=o.lvl||1,sc=o.scale||(isMini?2.1:info.sc);
+  const o=opts||{},info=zInfo(variant),isBoss=variant==="ariete"||variant==="sudario"||!!JEFX[variant]&&!JEFX[variant].comun;
+  const lvl=o.lvl||1,sc=o.scale||info.sc;
   const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z);
   if(!o.forzar&&eOverlap({r,h,y},x,z))return null;
-  const zm=zModel(modelV);
+  const zm=zModel(variant);
   zm.g.scale.setScalar(sc);
   zm.g.position.set(x,y,z);
   const hb=new THREE.Sprite(HBMAT),hf=new THREE.Sprite(HFMAT);
   hb.visible=hf.visible=false;scene.add(hb);scene.add(hf);hb.renderOrder=hf.renderOrder=10;
-  const name=o.bossName||(abom?abom.nombre.toUpperCase():(variant==="boss"?"LA AMALGAMA":(isMini?"EL CAPATAZ":variant.toUpperCase())));
+  const name=o.bossName||variant.toUpperCase();
   const lb=isBoss?lvSprite("★ "+name+" · Nv "+lvl,"#ff9a4a",true):lvSprite("Nv "+lvl,lvColor(lvl),false);
   lb.visible=false;scene.add(lb);
   const lvMul=1+(CC_.vidaEscalaNivel||0.22)*(lvl-1);
-  let hp=(CC_.vidaBaseZombi||32)*info.hp*lvMul;
-  if(variant==="boss")hp=(CC_.vidaBaseZombi||32)*(CC_.vidaAmalgamaMult||8.5)*lvMul;
-  else if(abom)hp=(CC_.vidaBaseZombi||32)*(CC_.vidaJefeMult||5.4)*info.hp*lvMul;
-  else if(isMini)hp=(CC_.vidaBaseZombi||32)*3.8*lvMul;
+  const hp=(CC_.vidaBaseZombi||32)*lvMul;
   const c=o.camp||null;
   const e={
-    id:o.id||++enemyId,type:"zombie",variant,bossKey:isBoss?variant:null,name,isBoss,abom,
+    id:o.id||++enemyId,type:"zombie",variant,bossKey:isBoss?variant:null,name,isBoss,
     camp:c,slot:o.slot!==undefined?o.slot:-1,owner:o.owner||null,
     lvl,sc,home:{x:c?c.x:x,z:c?c.z:z},
     aggro:isBoss?(CC_.aggroJefe||30):(CC_.aggroBase||22)+(c&&c.temple?6:0),
@@ -617,11 +432,11 @@ function spawnZombieAt(variant,x,z,opts){
     wt:simRR(0,3),tx:x,tz:z,ret:false,prov:0,announced:false,
     zm,g:zm.g,hb,hf,lb,x,y,z,air:0,r,h,hp,max:hp,
     speed:info.speed*(isBoss?1:simRR(0.92,1.08)),
-    kbRes:isBoss?0.18:(info.gait==="heavy"?0.45:1),
-    cool:simRR(0.4,1.2),spCd:simRR(1.5,3.2),atkIdx:0,
+    kbRes:isBoss?0.18:1,
+    cool:simRR(0.4,1.2),
     kx:0,kz:0,stun:0,flash:0,ph:simRnd()*6,vx:0,vz:0,
-    vision:isBoss?(DG_.visionBoss||42):(variant==="screamer"?(DG_.visionScreamer||34):(DG_.visionNormal||24)),fov:isBoss?(DG_.fovBoss||2.4):(DG_.fovNormal||1.75),
-    alert:0,lastX:x,lastZ:z,state:"idle",role:tacticRole(variant)
+    vision:isBoss?(DG_.visionBoss||42):(DG_.visionNormal||24),fov:isBoss?(DG_.fovBoss||2.4):(DG_.fovNormal||1.75),
+    alert:0,lastX:x,lastZ:z,state:"idle"
   };
   if(zm.ari)arietePrepara(e);
   if(zm.sud)sudarioPrepara(e);
@@ -629,19 +444,14 @@ function spawnZombieAt(variant,x,z,opts){
   enemies.push(e);return e;
 }
 function spawnMob(c,slot){
-  const isBossSlot=(slot===0&&!!c.boss);
-  if(!isBossSlot&&enemies.reduce((n,o)=>n+!o.hu,0)>=directorBudget())return; // la gente de las comunidades no cuenta
-  const variant=isBossSlot?c.boss:c.pool[(slot+((simRnd()*c.pool.length)|0))%c.pool.length];
+  if(enemies.reduce((n,o)=>n+!o.hu,0)>=directorBudget())return; // la gente de las comunidades no cuenta
+  const variant=pesElige(c,slot);
   for(let k=0;k<18;k++){
-    const a=simRR(0,6.283),r=isBossSlot?simRR(0,Math.min(4.5,c.radius*0.35)+k*0.6):simRR(1.5,c.radius*(c.targetCount>20?1.5:1)+k*0.4);
+    const a=simRR(0,6.283),r=simRR(1.5,c.radius*(c.targetCount>20?1.5:1)+k*0.4);
     const x=c.x+Math.cos(a)*r,z=c.z+Math.sin(a)*r;
     if(inSafe(x,z))continue;
     const e=spawnZombieAt(variant,x,z,{
-      lvl:isBossSlot?c.lvl+1:c.lvl,
-      camp:c,slot,
-      bossName:isBossSlot?c.bossName:null,
-      scale:isBossSlot?c.bossScale:null
-    });
+      lvl:c.lvl,camp:c,slot});
     if(e){c.slots[slot]=e;return;}
   }
 }
@@ -696,7 +506,7 @@ function pensarEnemigos(dt){
     e.espera=(e.espera||0)+dt;
     if(dt<0.04&&!e.isBoss&&e.state==="wander"&&e.obj&&e.prov<=0&&Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>50&&(e.turno=(e.turno||0)+1)%3)continue;
     const t=e.espera;e.espera=0;
-    (e.ari?arietePiensa:e.sud?sudarioPiensa:e.jx?JEFX[e.jx].piensa:updEnemy)(e,t);
+    (e.ari?arietePiensa:e.sud?sudarioPiensa:e.jx?JEFX[e.jx].piensa:()=>{})(e,t);
   }
   _eb.length=0;
   separateEnemies(dt);
@@ -711,7 +521,7 @@ function updCombat(dt){updCorpses(dt);
 
   }
   if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
-  // aparición, zombis, abominaciones y ataques telegráficos solo en escenas con combate activo
+  // aparición, enemigos y ataques solo en escenas con combate activo
   // (en red los lleva el servidor: js/core/red-enemigos.js)
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
@@ -721,17 +531,6 @@ function updCombat(dt){updCorpses(dt);
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
   updArmas(dt);
-  // proyectiles enemigos (legados si algún poder los usa)
-  for(const b of ebolts){if(!b.a)continue;
-  b.life-=dt;
-  const px=b.m.position.x+b.vx*dt,py=b.m.position.y+b.vy*dt,pz=b.m.position.z+b.vz*dt;
-  let dead=b.life<=0;
-    if(!dead&&pointInBox(px,py,pz,0))dead=true;
-    if(!dead)for(const j of players){
-      const ex=j.st.x-px,ey=j.st.y+0.9-py,ez=j.st.z-pz;
-      if(ex*ex+ey*ey+ez*ez<0.8*0.8){hurt(b.dmg||8,j);dead=true;break;}
-    }
-    b.m.position.set(px,py,pz);if(dead){b.a=false;b.m.visible=false;}}
   // golpe de bajo
   if(novaT>0){
     novaT-=dt;

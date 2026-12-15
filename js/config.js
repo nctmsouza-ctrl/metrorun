@@ -254,7 +254,7 @@ const CONFIG = {
     espera: 3,         // s desde que entra el segundo hasta la primera ronda
     descanso: 6,       // s entre que termina un duelo y parte otro
     aire: { desde: 45, hasta: 90, alto: 24, dano: 9, cada: 0.5 }, // aire contaminado: s en que empieza a subir y en que llega a "alto" m. Quita "dano" cada tantos s
-    zombis: { count: 4, mult: 1, radius: 7, lvl: 2, pool: ["walker", "runner", "walker", "punk"] } // por foco; hay dos, en la calle
+    zombis: { count: 4, mult: 1, radius: 7, lvl: 2, pool: ["apretados", "atrasado", "manoteo"] } // por foco; hay dos, en la calle
   },
 
   /* ---- Habilidades: tres por vocación (js/juego/habilidades.js; lo que se ve, en habilidades-vista.js) ----
@@ -415,8 +415,7 @@ const CONFIG = {
     // además, algunos enemigos sueltan lo que llevaban: prob de que pase y, por tipo, qué puede ser (jefes: siempre, de "jefe")
     sueltaProb: 0.07,
     suelta: {
-      bombero: ["hacha", "barra", "pistBengala", "bengalaMano"], antimotin: ["baston", "humo"], guardia: ["revolver", "baston"],
-      feriante: ["machete", "fuegos"], punk: ["molotov", "fuegos"], metrero: ["bengalaMano"], otros: ["molotov", "bengalaMano", "humo", "fuegos"],
+      apretados: ["bengalaMano", "barra"], atrasado: ["revolver", "baston"], balon: ["molotov", "hacha"], manoteo: ["fuegos", "machete"], otros: ["molotov", "bengalaMano", "humo", "fuegos"],
       jefe: ["ballesta", "carabina", "almadena", "revolver", "hacha"]
     }
   },
@@ -455,32 +454,26 @@ const CONFIG = {
     derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },
 
-  /* Tipos de zombi: walker · runner · heavy · spitter · bloater · screamer · guardia · escolar · feriante · abuela · metrero · delivery · punk
-     antimotin · bombero · quemado · cloaquero · reptante · cyborg · enfermera. Abominaciones: coro · madre · tejedor · cosido · boca · cableado · colmena · desollado */
-
-  /* ---- Campamentos MMORPG de zombis y abominaciones en Maipú ---- */
+  /* ---- Campamentos: dónde salen las Pesadillas y cuántas (cada una, en js/juego/pesadillas.js) ---- */
   campamentos: {
-    multiplicador: 5,     // CUÁNTOS ZOMBIS SALEN: 1 = como antes, 5 = cinco veces más (los jefes siguen siendo uno por campamento)
+    multiplicador: 2.2,   // CUÁNTAS SALEN: 1 = unas 8 por campamento. Con los zombis era 5: estas son más grandes y cada una pega distinto
     radioActivar: 118,    // m: distancia para despertar un campamento
     radioDormir: 175,     // m: distancia para desactivar y liberar enemigos lejanos
     maxActivos: 44,       // límite legado por campamentos; el Director usa su propio presupuesto
     respawnNormal: 34,    // s: tiempo de reaparición de zombis comunes
     respawnJefe: 95,      // s: tiempo de reaparición de jefes y abominaciones
-    vidaBaseZombi: 32,    // vida base nivel 1 (escala por nivel y tipo en zInfo)
+    vidaBaseZombi: 32,    // vida base nivel 1; cada Pesadilla la multiplica por su "vida"
     vidaEscalaNivel: 0.22,// +22 % de vida por nivel del campamento
     danoBaseZombi: 5,     // daño cuerpo a cuerpo base nivel 1
     danoEscalaNivel: 0.95,// daño adicional por nivel
-    vidaJefeMult: 5.4,    // multiplicador de vida para abominaciones de campamento
-    vidaAmalgamaMult: 8.5,// multiplicador de vida para el jefe principal del Templo
     aggroBase: 22,        // m: radio de detección de zombis comunes
     aggroJefe: 30,        // m: radio de detección de jefes y abominaciones
     cambioObjetivo: 0.7,  // coop: un enemigo cambia de jugador solo si otro está a menos del 70 % de la distancia del actual
     leashExtra: 32,       // m extra fuera del campamento antes de regresar
-    ataqueJefeCd: 4.4,    // s base entre ataques especiales de abominaciones
     xpBaseZombi: 18,      // XP base al matar un zombi
     xpMultJefe: 4.5,       // multiplicador de XP al derrotar un jefe/abominación
     director: {
-      maxActivos: 360,      // tope de enemigos vivos a la vez (72 × 5); si no alcanza para todos, se llena primero el foco más cercano
+      maxActivos: 64,       // tope de enemigos vivos a la vez; si no alcanza para todos, se llena primero el foco más cercano
       radioActivar: 145,    // m: despierta focos cercanos para evitar calles vacías
       radioDormir: 220,     // m: libera focos lejanos
       multiplicadorCampamento: 1.34,
@@ -489,18 +482,11 @@ const CONFIG = {
       respawnPorPeligro: [1.15, 1.05, 0.96, 0.86, 0.76, 0.66],
       intervaloDirector: 0.8,
       visionNormal: 24,
-      visionScreamer: 34,
       visionBoss: 42,
       fovNormal: 1.75,
       fovBoss: 2.4,
       alertaGrupo: 4.5,
-      esperaPatrulla: 2.2,
-      distanciaFlanqueo: 3.2,
-      anticipacionBloqueo: 0.8,
-      screamerMin: 13,
-      screamerMax: 20,
-      spitterMin: 8.5,
-      spitterMax: 14
+      esperaPatrulla: 2.2
     }
   },
 
@@ -568,7 +554,7 @@ const CONFIG = {
       olaPrimera: 14, olaCada: 38, olaBase: 3, olaSuma: 1, olaMax: 6, olaVivos: 8,
       fallaOla: 8, fallaRuido: 35, // fallar un minijuego adelanta la oleada (s) y se oye a esa distancia (m)
       palanca: 8,                  // letras de la secuencia final
-      olaNivel: 3, olaTipos: ["walker", "guardia", "walker", "runner", "metrero"],
+      olaNivel: 3, olaTipos: ["apretados", "atrasado", "manoteo"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
       rotosMax: 1,
       premio: { x: -75, z: -229, tabla: "military", tiradas: 7, da: { cartucho: 1 }, armas: ["carabina", "revolver", "ballesta"] },
@@ -718,8 +704,6 @@ const CONFIG = {
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
     resolucionMenu: 1920*1080, // tope de puntos del menú
-    detalleZombi: [14, 36],  // m: hasta dónde un zombi usa la malla fina y la media (más lejos, la simple)
-    zombisFinos: 12,         // y como máximo cuántos a la vez usan la fina (los más cercanos): una horda encima tuyo es lo más pesado de dibujar
     calidades: {
       alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  lluvia: 700 },
       medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  lluvia: 520 },
@@ -738,7 +722,7 @@ const CONFIG = {
     rodetePeso: 14,             // kg
     huida: { agua: -1.0, vel: 0.14 }, // al partir la bomba revienta la cañería: el agua sube hasta ahí
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
-    horda: { n: 6, nivel: 7, tipos: ["cloaquero", "walker", "runner", "reptante", "spitter"] },
+    horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["escopeta", "arpon", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
     xp: 400
   },

@@ -133,6 +133,7 @@ function avzGuiar(a){
   const C=AVZ_[a.id];
   for(const e of enemies){
     if(e.ola!==a.id||e.hp<=0)continue;
+    e.r=Math.min(e.r,0.45); // en la horda se aprietan para caber por las puertas
     e.prov=Math.max(e.prov,2);e.alert=Math.max(e.alert,2);
     if(e.state==="chase"){e.avzR=undefined;continue;}
     const q=e.acceso.q,dentro=e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;

@@ -11,7 +11,7 @@ let ariListo=null;
 function ariCalienta(){
   if(ariListo||SIN_DIBUJO)return;
   const g=ariListo=new THREE.Group(),c=new THREE.BoxGeometry(0.1,0.1,0.1),pone=o=>{o.visible=false;g.add(o);};
-  for(const m of zMateriales()){const q=new THREE.InstancedMesh(c,m,1);q.receiveShadow=true;pone(q);}
+  for(const t of CONFIG.avanzadas?.torre?.olaTipos||[])pesTrae(t);
   for(const b of [THREE.NormalBlending,THREE.AdditiveBlending])pone(new THREE.Mesh(c,new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:b})));
   pone(new THREE.Sprite(ariGasMat()));pone(new THREE.Mesh(c,new THREE.MeshLambertMaterial({color:0x7a746a})));
   scene.add(g);

@@ -3,7 +3,7 @@
    nunca simRnd, para no alterar la simulación compartida en red. Medidas en CONFIG.sangre. Script clásico. */
 "use strict";
 // ¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura
-const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.jx?zona===(e.jx==="ahogado"?3:1):!!cabeza;
+const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.pes?zona>0&&(e.jx!=="sirena"||e.pes.acc==="alza"||e.pes.acc==="grita"):e.jx?zona===(e.jx==="ahogado"?3:1):!!cabeza;
 const SANGRE=(function(){
   if(SIN_DIBUJO)return {tiro(){},salpica(){},marca(){},upd(){}};
   const S=CONFIG.sangre,al=(a,b)=>a+(b-a)*Math.random(),_m=new THREE.Matrix4(),_0=new THREE.Matrix4().makeScale(0,0,0),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_g=new THREE.Quaternion(),_s=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1),_c=new THREE.Color();
@@ -38,7 +38,7 @@ const SANGRE=(function(){
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
   // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
-  function tiro(e,x,y,z,dx,dy,dz,cab,zona){if(e.ari&&!cab)return;salpica(x,y,z,dx,dy,dz,cab?S.cabeza:1,e.hu||e.jx==="humano"?S.color:S.oscura);}
+  function tiro(e,x,y,z,dx,dy,dz,cab,zona){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,cab?S.cabeza:1,e.hu||e.jx==="humano"?S.color:S.oscura);}
   // señal de tiro a la cabeza, solo para quien disparó
   const mk=document.createElement("div");mk.id="pega";mk.innerHTML="<i></i><i></i><i></i><i></i>";$("cross").after(mk);let mT=0;
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}

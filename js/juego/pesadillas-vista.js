@@ -1,0 +1,195 @@
+/* Metrorunners · js/juego/pesadillas-vista.js — las Pesadillas en pantalla: modelos, dibujo en lote, puntos débiles, sonido, golpes y caída sin fuerzas.
+   Cada tipo se dibuja con una sola malla repetida por nivel de detalle: los huesos de todas van en una textura (una fila por criatura) y la tarjeta
+   mueve la piel. Así 40 cuestan casi las mismas llamadas que una. El esqueleto viene dentro del modelo (tools/blender/pesadillas): extras.hu y extras.pu.
+   Las posturas y el paso están en pesadillas-poses.js; las polillas, en pesadillas-polillas.js; las reglas, en pesadillas.js. Solo navegador. Script clásico. */
+"use strict";
+const PESV={L:{},caidos:[],max:72,dir:new THREE.Vector3()};
+
+/* ---- modelo de cada tipo: se pide la primera vez que aparece uno ---- */
+const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono;uniform highp sampler2D pesTex;
+mat4 pesHueso(float i){int x=int(i+.5)*4,y=int(pesFila);return mat4(texelFetch(pesTex,ivec2(x,y),0),texelFetch(pesTex,ivec2(x+1,y),0),texelFetch(pesTex,ivec2(x+2,y),0),texelFetch(pesTex,ivec2(x+3,y),0));}
+`;
+function pesPiel(sh,tex){
+  sh.uniforms.pesTex={value:tex};
+  sh.vertexShader=PESV_GLSL+sh.vertexShader
+    .replace("#include <skinbase_vertex>","pesTono=fract(pesFila);mat4 pesM=skinWeight.x*pesHueso(skinIndex.x)+skinWeight.y*pesHueso(skinIndex.y)+skinWeight.z*pesHueso(skinIndex.z)+skinWeight.w*pesHueso(skinIndex.w);")
+    .replace("#include <skinnormal_vertex>","objectNormal=mat3(pesM)*objectNormal;")
+    .replace("#include <skinning_vertex>","transformed=(pesM*vec4(transformed,1.)).xyz;");
+}
+function pesTrae(k){
+  const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
+  return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
+    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=PESV.max;
+    return Promise.resolve(u.lista).then(()=>{
+      const tex=new THREE.DataTexture(new Float32Array(MAX*n*16),n*4,MAX,THREE.RGBAFormat,THREE.FloatType);
+      mt.skinning=false;mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
+        // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
+        sh.fragmentShader="varying float pesTono;\n"+sh.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1));");};mt.customProgramCacheKey=()=>"pes";
+      const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
+      const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
+      Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos)});
+      V.mallas=[g.index,...(u.lods||[]).map(l=>l.ix)].map((ix,i)=>{
+        const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
+        const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
+        const m=new THREE.Mesh(q,mt);m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=true;m.customDepthMaterial=so;m.visible=false;scene.add(m);m.userData.fila=f;return m;});
+      const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt); // prepara el programa antes de que aparezca
+      V.listo=true;});
+  }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
+}
+function pesViste(zm,k){if(k!=="polillas")pesTrae(k);}
+// al pelear conviene tenerlas todas listas: se piden de a una mientras se juega
+function pesPrecarga(){if(PESV.pre||!started)return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));}
+function pesMonta(zm){
+  const V=PESV.L[zm.v];if(!V||!V.listo)return false;
+  const {raiz,h}=jefxEsqueleto(V.HU,V.ori);zm.g.add(raiz);zm.K={raiz,h,V,B:V.nom.map(n=>h[n])};return true;
+}
+
+/* ---- dibujo: antes de cada cuadro, la fila de huesos de cada una que se ve ---- */
+const pesTonoDe=id=>0.05+(id*0.618034%1)*0.9;
+function pesFila(V,d,tono,escribe){
+  if(V.usa>=PESV.max)return;const L=CONFIG.mundo.lodPantalla,t=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<V.mallas.length-1&&t<L[k])k++;
+  const D=V.tex.image.data,o=V.usa*V.n*16;escribe(D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
+}
+// matriz del hueso en el mundo, quitándole su lugar de reposo
+function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];D[o+15]=1;}
+const pesSeVe=(x,z,r)=>{const dx=x-camera.position.x,dz=z-camera.position.z,d=Math.hypot(dx,dz);return d<PES.lejos&&(d<r||dx*PESV.dir.x+dz*PESV.dir.z>d*0.3)?d:-1;};
+function pesDibuja(){
+  camera.getWorldDirection(PESV.dir);const l=Math.hypot(PESV.dir.x,PESV.dir.z)||1;PESV.dir.x/=l;PESV.dir.z/=l;pesPrecarga();
+  for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
+  for(const e of enemies){
+    const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18);if(d<0)continue;
+    e.g.updateMatrixWorld(true);pesFila(K.V,d,pesTonoDe(e.id||0),(D,o)=>{for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
+  }
+  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o));}
+  for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
+    for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
+  pesSombras();
+}
+
+// sombra de contacto: una mancha suave bajo cada una para que no parezcan flotar (la del sol sola no alcanza a pegar los pies)
+const _psM=new THREE.Matrix4();
+function pesSombras(){
+  let S=PESV.som;
+  if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,"rgba(0,0,0,.62)");d.addColorStop(0.55,"rgba(0,0,0,.3)");d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
+    const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);S=PESV.som=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PESV.max);S.frustumCulled=false;S.renderOrder=1;scene.add(S);}
+  let i=0;const pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
+  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,1.1);
+  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6);if(d>=0&&d<45&&!c.hunde)pon(c.x,c.piso?c.piso[0]:c.e,c.z,1.1,0,1);}
+  S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
+}
+
+/* ---- puntos débiles: esfera en un hueso [zona, hueso, corrimiento, radio] (PESP.<tipo>.debil) ---- */
+const [_pvA,_pvB,_pvC,_pvD]=Array.from({length:4},()=>new THREE.Vector3());
+function pesApunta(e,ox,oy,oz,dx,dy,dz){
+  const K=e.zm.K,P=PESP[e.pes.k];if(!K||!P)return 0;let mejor=1e9,z=0;e.g.updateMatrixWorld(true);
+  for(const [n,b,c,r] of P.debil){
+    if(e.pes.k==="apretados"&&!(e.pes.x[1]&1<<n-1))continue;
+    _pvA.fromArray(c).applyMatrix4(K.h[b].matrixWorld);const x=_pvA.x-ox,y=_pvA.y-oy,w=_pvA.z-oz,t=x*dx+y*dy+w*dz;
+    if(t>0&&t<mejor&&x*x+y*y+w*w-t*t<r*r){mejor=t;z=n;}
+  }
+  return z;
+}
+
+/* ---- sonido ---- */
+function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,...o});}
+const PES_SON={
+  apretados:{frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
+  atrasado:{patea:[["grunido",0.8]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["grunido",0.6]]},
+  balon:{silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
+  sirena:{alza:[["inhalan",1]],grita:[["grito",2.2]]},
+  dearriba:{polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
+  jauria:{salta:[["grunido",1]],huye:[["grunido",0.4]]},
+  polillas:{forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
+  manoteo:{tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
+};
+function pesSuena(e){for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
+
+/* ---- golpes y efectos ---- */
+function pesImpacto(e,zona){
+  e.zm.gp=Math.min(1.4,(e.zm.gp||0)+(zona?0.9:0.45));e.zm.gl=Math.random()*2-1;
+  if(e.pes.k==="polillas"){puff(e.x+Math.random()-0.5,e.y+1.2+Math.random(),e.z+Math.random()-0.5,5,0x8a8478,2,1,-0.4,0.9);return"plaf";}
+  if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);return"clang";}
+  return"hit";
+}
+function pesEstalla(o){
+  puff(o.x,o.y,o.z,60,0xffb060,13,8,8,0.6);puff(o.x,o.y,o.z,44,0x5a5046,8,6,2,1.8);puff(o.x,o.y,o.z,26,SANGRE._?CONFIG.sangre.oscura:0x200808,9,8,14,1.2);
+  arieteOye("boom",o.x,o.z,2);arieteOye("martillazo",o.x,o.z,1.2);const d=Math.hypot(st.x-o.x,st.z-o.z);st.shake=Math.max(st.shake||0,0.9*clamp(1.2-d/30,0,1));
+  for(let i=0;i<8;i++){const g=i*0.785;SANGRE.salpica(o.x,o.y,o.z,Math.cos(g),0.2,Math.sin(g),1.2,CONFIG.sangre.oscura);}
+}
+
+/* ---- sin fuerzas: al morir, cada hueso es un punto que cae, unido a sus vecinos por distancias fijas ---- */
+function pesUniones(HU,PU,ori,nom){
+  const ix=Object.fromEntries(nom.map((n,i)=>[n,i])),pts=nom.map(n=>ori[n]),hijos=nom.map(()=>[]),tip=nom.map(()=>-1),L=[];
+  nom.forEach((n,i)=>{const p=HU[n][0];if(p){hijos[ix[p]].push(i);L.push([ix[p],i,1]);const a=HU[p][0];if(a)L.push([ix[a],i,0.35]);}});
+  for(const n in PU)if(n in ix){tip[ix[n]]=pts.length;L.push([ix[n],pts.length,1]);const p=HU[n][0];if(p)L.push([ix[p],pts.length,0.3]);pts.push(PU[n]);}
+  const d=(a,b)=>Math.hypot(pts[a][0]-pts[b][0],pts[a][1]-pts[b][1],pts[a][2]-pts[b][2]);
+  for(const H of hijos)for(let i=0;i<H.length;i++)for(let j=i+1;j<H.length;j++)L.push([H[i],H[j],1]);
+  // hacia dónde apunta cada hueso (su hijo más lejano o su punta) y, si tiene varios hijos, un segundo punto para saber cómo gira
+  const eje=nom.map((n,i)=>{const H=hijos[i].slice().sort((a,b)=>d(i,b)-d(i,a)),a=H.length?H[0]:tip[i];let b=-1,m=0.02;if(a>=0)for(const q of H)if(q!==a){const v=[0,1,2].map(k=>pts[q][k]-pts[a][k]),l=Math.hypot(...v);if(l>m){m=l;b=q;}}return[a,b];});
+  return{pts,L:L.filter(l=>d(l[0],l[1])>0.01),eje};
+}
+const [_pcQ,_pcR,_pcS]=Array.from({length:3},()=>new THREE.Quaternion()),_pcM=new THREE.Matrix4();
+function pesBase(q,P,i,a,b){ // giro del hueso i según hacia dónde quedaron sus puntos
+  _pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize();
+  _pvB.set(P[b*3]-P[a*3],P[b*3+1]-P[a*3+1],P[b*3+2]-P[a*3+2]);_pvB.addScaledVector(_pvA,-_pvB.dot(_pvA)).normalize();
+  return q.setFromRotationMatrix(_pcM.makeBasis(_pvB,_pvA,_pvC.crossVectors(_pvB,_pvA)));
+}
+function pesCae(e,fuerza=1){
+  if(e.pes.k==="polillas")return polCae(e);
+  const K=e.zm.K;if(!K||e.g.visible===false)return;const V=K.V,C=V.cae,n=V.n,N=C.pts.length;
+  e.g.updateMatrixWorld(true);
+  const c={V,tono:pesTonoDe(e.id||0),t:0,x:e.x,z:e.z,e:e.y,P:new Float64Array(N*3),Q:new Float64Array(N*3),D:new Float32Array(n*16),q0:[],s0:[],b0:[],d0:[],quieto:0,acum:0,hunde:0};
+  let hx=e.kx||0,hz=e.kz||0;if(Math.hypot(hx,hz)<0.5){const d=Math.hypot(e.x-st.x,e.z-st.z)||1;hx=(e.x-st.x)/d*3;hz=(e.z-st.z)/d*3;}
+  const l=Math.hypot(hx,hz),f=Math.min(l,7)/l*fuerza;hx*=f;hz*=f;const m=e.zm,wx=m.vx||0,wz=m.vz||0;
+  for(let i=0;i<n;i++){const M=K.B[i].matrixWorld,q=new THREE.Quaternion(),s=new THREE.Vector3();M.decompose(_pvA,q,s);c.P.set([_pvA.x,_pvA.y,_pvA.z],i*3);c.q0.push(q);c.s0.push(s);}
+  for(const h in V.PU){const i=V.idx[h];if(i===undefined)continue;const t=C.eje[i][0]>=n?C.eje[i][0]:C.L.find(L=>L[0]===i&&L[1]>=n)?.[1];if(t===undefined)continue;
+    const o=V.ori[h],p=V.PU[h];_pvA.set(p[0]-o[0],p[1]-o[1],p[2]-o[2]).applyMatrix4(K.B[i].matrixWorld);c.P.set([_pvA.x,_pvA.y,_pvA.z],t*3);}
+  for(let i=0;i<N;i++){const y=c.P[i*3+1]-e.y-(e.air||0),a=clamp(y/e.h,0,1.2),r=()=>(Math.random()-0.5)*1.4;
+    c.Q[i*3]=c.P[i*3]-(wx+hx*(0.4+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*1.2*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(0.4+a)+r())/60;}
+  c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
+  for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
+  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();pesHuesosCaidos(c);
+  SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
+}
+function pesPasoCaido(c){
+  const {P,Q}=c,C=c.V.cae,N=P.length/3,dt=1/60;let mov=0;
+  for(let i=0;i<N;i++){
+    const o=i*3,x=P[o],y=P[o+1],z=P[o+2],vx=(x-Q[o])*0.985,vy=(y-Q[o+1])*0.985-9.8*dt*dt,vz=(z-Q[o+2])*0.985;
+    Q[o]=x;Q[o+1]=y;Q[o+2]=z;P[o]=x+vx;P[o+1]=y+vy;P[o+2]=z+vz;
+    if(!pointInBox(x,y+0.08,z,0)&&pointInBox(P[o],y+0.08,P[o+2],0.03)){P[o]=Q[o]=x;P[o+2]=Q[o+2]=z;}
+  }
+  for(let k=0;k<5;k++){
+    for(let i=0;i<C.L.length;i++){const [a,b,w]=C.L[i],p=a*3,q=b*3,dx=P[q]-P[p],dy=P[q+1]-P[p+1],dz=P[q+2]-P[p+2],d=Math.hypot(dx,dy,dz)||1e-6,L=c.L[i];if(w<1&&d>L*0.75&&d<L*1.05)continue;const f=(d-L)/d*0.5*w;P[p]+=dx*f;P[p+1]+=dy*f;P[p+2]+=dz*f;P[q]-=dx*f;P[q+1]-=dy*f;P[q+2]-=dz*f;}
+    for(let i=0;i<N;i++){const o=i*3,s=c.piso[i]+0.07;if(P[o+1]<s){P[o+1]=s;Q[o+1]=s;Q[o]+=(P[o]-Q[o])*0.35;Q[o+2]+=(P[o+2]-Q[o+2])*0.35;}}
+  }
+  for(let i=0;i<N*3;i++)mov=Math.max(mov,Math.abs(P[i]-Q[i]));
+  return mov;
+}
+const pesSueloDe=(x,y,z)=>{let m=groundYAt(x,z,y);for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y1<=y+0.25&&b.y1>m)m=b.y1;return m;};
+function pesHuesosCaidos(c){
+  const {V,P}=c;
+  for(let i=0;i<V.n;i++){
+    const [a,b]=V.cae.eje[i];
+    if(c.b0[i])pesBase(_pcQ,P,i,a,b).multiply(c.b0[i]).multiply(c.q0[i]);
+    else if(c.d0[i])_pcQ.setFromUnitVectors(c.d0[i],_pvA.set(P[a*3]-P[i*3],P[a*3+1]-P[i*3+1],P[a*3+2]-P[i*3+2]).normalize()).multiply(c.q0[i]);
+    else _pcQ.copy(c.q0[i]);
+    pesHuesoEn(c.D,i*16,_pcM.compose(_pvA.set(P[i*3],P[i*3+1]-c.hunde,P[i*3+2]),_pcQ,c.s0[i]).elements,V.ori[V.nom[i]]);
+  }
+  c.x=P[0];c.z=P[2];
+}
+function pesCaidos(dt){
+  for(let i=PESV.caidos.length-1;i>=0;i--){
+    const c=PESV.caidos[i],N=c.P.length/3;c.t+=dt;
+    if(!c.quieto){
+      c.piso=c.piso||new Float64Array(N);if((c.pisoT=(c.pisoT||0)-dt)<=0){c.pisoT=0.08;for(let q=0;q<N;q++)c.piso[q]=pesSueloDe(c.P[q*3],c.P[q*3+1],c.P[q*3+2]);}
+      c.acum=Math.min(c.acum+dt,3/60);let m=1;while(c.acum>=1/60){c.acum-=1/60;m=pesPasoCaido(c);}
+      pesHuesosCaidos(c);if(c.t>4.5||c.t>1.2&&m<0.0022)c.quieto=1;
+    }else if(c.t>9){c.hunde=(c.t-9)*0.35;pesHuesosCaidos(c);if(c.t>12)PESV.caidos.splice(i,1);}
+  }
+}
+// sale frente a donde estés: ?pesadilla=<nombre>, jugando solo
+function pesProbar(){
+  const k=pesPide();if(!k||enRed)return;PES_PR.k=k;PES_PR.t=1.5;
+  if(PES.nocturnas.includes(k)&&!/[?&]hora=/.test(location.search))toast("De noche se ven mejor: agrega &hora=23 a la dirección","#e8dcc0");
+}
+for(const k in PES_T)Object.assign(JEFX[k],{anima:pesAnima,impacto:pesImpacto,apunta:pesApunta,cae:pesCae,caidos:k==="apretados"?pesCaidos:()=>{},probar:pesProbar});

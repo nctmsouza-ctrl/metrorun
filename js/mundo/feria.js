@@ -67,5 +67,5 @@ function buildFeria(){
   fire(-104,0,-155.4,0.55,true);caja(-104,0,-155.4,0.7,0.45,0.7,OXIDO); // brasero que alguien dejó
   for(const [x,z,rx,rz] of [[-120,-153,2.4,1.2],[-92,-154.5,3,1.6],[-78,-153.2,2,1.4],[-64,-154.8,3.2,1.4],[-41,-153,2.2,1.2]])puddleAt(x,0.02,z,rx,rz,0.4,0x1c2418);
   mmAdd(-133,-155.8,6,8.4);mmAdd(-30,-154,7,6);
-  addCamp(0,-82,-154,{name:"Feria de Pajaritos",lvl:4,count:5,mult:1,radius:11,pool:["feriante","feriante","abuela","runner","bloater"]});
+  addCamp(0,-82,-154,{name:"Feria de Pajaritos",lvl:4,count:5,mult:1,radius:11,pool:["balon","manoteo","apretados"]});
 }

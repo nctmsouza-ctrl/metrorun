@@ -238,6 +238,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       if (j) {
         if (m.t !== 'c' || !Array.isArray(m.c)) return;
         if (m.z !== undefined) j.pausa = !!m.z;
+        j.sinLuz = m.l === 0; // linterna apagada: las polillas no lo ven
         for (const c of m.c) {
           if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
           j.recibido = c[0]; j.cola.push(c);

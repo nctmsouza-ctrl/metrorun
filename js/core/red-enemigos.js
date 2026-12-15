@@ -11,7 +11,7 @@ const ZF={ataca:1,enojado:2,quieto:4,agacha:8,apunta:16}; // banderas de cada en
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["lob","charco","fan","onda","puas","lluvia","rayo","orbes","salto","succion","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito","disparo","voz"];
+const ZA_RED=["onda","rayo","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito","disparo","voz","estalla","robo"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   misionesServidor();
@@ -149,7 +149,7 @@ function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
   if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
   if(ZR.usos.length)m.u=ZR.usos.splice(0,24);
-  cicloAdjuntar(m);
+  cicloAdjuntar(m);if(!LINT.on)m.l=0; // sin linterna las polillas no me ven
   if(ZR.ruido){m.r=ZR.ruido;ZR.ruido=0;}
   if(ZR.tiros.length)m.s=ZR.tiros.splice(0,12);
   if(ZR.cura){m.b=ZR.cura;ZR.cura=0;}
@@ -201,6 +201,7 @@ function redEnemigosEstado(m){
       ZR.porId.delete(id);e.hp=0;
       if(charge&&charge.e===e)charge.ph=1;
       if(e.g.visible)zCorpse(e);
+      if(e.jx==="manoteo")pesDevuelve(e);
       removeEnemy(e);
       if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
       if(xp)premioEnemigo(e,xp,quien===red.id);
@@ -226,8 +227,7 @@ function redAtaque([k,azar,obj,args]){
   const a=args.map(v=>{if(!v||v.e===undefined)return v;e=ZR.porId.get(v.e);if(!e)falta=true;return e;});
   if(falta)return; // lanzado por uno que no veo
   if(e&&obj){
-    const vivo=obj[0]===red.id?st:otros.get(obj[0])?.s;
-    e.objSt=k==="orbes"&&vivo?vivo:{x:obj[1],y:obj[2],z:obj[3],vx:obj[4],vz:obj[5]};
+    e.objSt={x:obj[1],y:obj[2],z:obj[3],vx:obj[4],vz:obj[5]};
   }
   const s=simSeed;simSemilla(azar);
   const q=ZA[k](...a);
@@ -245,14 +245,14 @@ function updZombisRed(dt){
     const p=B[0],q=B[1]||p,u=q===p?1:clamp((t-p.t)/(q.t-p.t||1),0,1),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);
     const nuevo=!e.g.visible,mv=nuevo||dt<=0?0:Math.hypot(x-e.x,z-e.z)/dt;
     e.vmed=(e.vmed||0)+(mv-(e.vmed||0))*Math.min(1,10*dt);
-    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air?e.y:groundYAt(x,z,e.y);
+    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air&&!e.pes?e.y:groundYAt(x,z,e.y);
     let r=q.r-p.r;while(r>Math.PI)r-=6.2832;while(r<-Math.PI)r+=6.2832;
     e.g.rotation.y=p.r+r*u;
     e.flash-=dt;e.g.visible=true;
     e.g.position.set(x,e.y+e.air,z);
     zAnimate(e,dt,e.vmed);
     dibujarEnemigo(e);
-    if(e.isBoss&&!e.announced&&e.prov>0&&Math.hypot(st.x-x,st.z-z)<38){e.announced=true;toast(e.name+(e.abom&&e.abom.aviso?" · "+e.abom.aviso:""),"#ff6a4a");}
+    if(e.isBoss&&!e.announced&&e.prov>0&&Math.hypot(st.x-x,st.z-z)<38){e.announced=true;toast(e.name,"#ff6a4a");}
   }
   ZA.update(dt);
 }

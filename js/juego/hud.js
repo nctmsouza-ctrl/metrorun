@@ -172,10 +172,6 @@ bmCv.height=h;
     c.beginPath();
     c.arc(bmX(k.x),bmZ(k.z),Math.max(5,k.radius*S),0,6.283);
     c.stroke();
-    if(k.boss){
-      c.fillStyle=k.boss==="boss"?MAPA.oxido:MAPA.papel;
-      c.beginPath();c.arc(bmX(k.x),bmZ(k.z),k.boss==="boss"?5.5:3.5,0,6.283);c.fill();
-    }
   }
   c.lineWidth=1;
   c.fillStyle=MAPA.polvo;for(const a of ANX)c.fillRect(bmX(a.dx)-2,bmZ(a.dz)-2,4,4);
@@ -343,7 +339,7 @@ function hud(dt){const s=st;
         if(!e.isBoss||e.hp<=0||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&JEFX[e.jx].oculto(e))continue; // solo mientras pelea
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
         if(dist>70)continue;
-        const sc=dist-(e.prov>0?25:0)-(e.bossKey==="boss"?15:0);
+        const sc=dist-(e.prov>0?25:0);
         if(sc<bestScore){bestScore=sc;boss=e;}
       }
     }
@@ -479,7 +475,7 @@ function startGame(resume=false){
       backpack.begin();
     }
   }
-  if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
+  if(pesPide())pesProbar();else if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
 }
 {const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");
   if(sv&&btn){
