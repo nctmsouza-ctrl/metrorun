@@ -11,7 +11,7 @@ PES_POSE.horapunta=(e,a,m,g,t,u,k,f)=>{
   const C=PES_T.horapunta,tr=["tr0","tr1","tr2","tr3"],dobla=(v,w=v)=>{for(const b of tr)g(b,v);g("cr1",w);g("cr2",w);},tiemble=v=>{m.o[0]+=Math.sin(t*47)*v;g("tr2",0,0,Math.sin(t*39)*v*0.5);};
   // en reposo: marea lenta, la gente que se asoma y braceos sueltos
   tr.forEach((b,i)=>g(b,Math.sin(t*0.9-i*0.7)*0.03,Math.sin(t*0.5-i*0.5)*0.04,Math.sin(t*0.7-i*0.8)*(0.03+0.02*k)));g("cr1",Math.sin(t*0.9-3)*0.06);g("cr2",Math.sin(t*0.9-3.8)*0.1,Math.sin(t*0.6)*0.08);g("lab",-0.06-0.05*Math.sin(t*1.1));
-  for(let i=0;i<10;i++){const q=t*(1.6+i*0.13)+i*2.1;g("g"+i,Math.sin(q)*0.22,Math.sin(q*0.7)*0.25,Math.sin(q*1.2)*0.18);g("xa"+i,Math.sin(q*1.7)*0.35,Math.sin(q*1.1+1)*0.3,Math.sin(q*1.4)*0.25);g("xb"+i,Math.sin(q*1.5+2)*0.35,Math.sin(q*1.2)*0.3,Math.sin(q*1.6+1)*0.25);}
+  for(let i=0;i<10;i++){const q=t*(1.6+i*0.13)+i*2.1;g("g"+i,Math.sin(q)*0.22,Math.sin(q*0.7)*0.25,Math.sin(q*1.2)*0.18);}
   for(let i=0;i<6;i++){const q=(k>0.05?f*1.2:t*0.8)+i*1.05;g("fa"+i,Math.sin(q)*(0.05+0.1*k),Math.cos(q)*(0.05+0.16*k));}
   m.o[1]=Math.sin(t*0.9)*0.06+Math.abs(Math.sin(f))*0.12*k;
   let L=[0.35*k,-3.6,2.4+0.8*Math.sin(f),-3.2-1.2*Math.cos(f)],R=[0.35*k,3.6,2.4-0.8*Math.sin(f),-3.2+1.2*Math.cos(f)];
@@ -38,34 +38,26 @@ const _hoV=new THREE.Vector3();
 function horaRompe(e,o){o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
 
 /* ---- la ola: gente rodando una encima de otra ---- se calcula del tiempo de la acción, así todos la ven en el mismo lugar */
-const HOLA={n:104,m:null,e:null};
-function horaGente(){ // una persona de pocos triángulos: ropa clara (la tiñe cada copia) y piel
-  const P=[],N=[],K=[],pon=(g,x,y,z,rx,rz,c)=>{g.rotateX(rx);g.rotateZ(rz);g.translate(x,y,z);g=g.toNonIndexed();for(const v of g.attributes.position.array)P.push(v);for(const v of g.attributes.normal.array)N.push(v);for(let i=0;i<g.attributes.position.count;i++)K.push(...c);};
-  const ropa=[1,1,1],piel=[0.95,0.72,0.6],osc=[0.42,0.4,0.42];
-  pon(new THREE.CylinderGeometry(0.24,0.18,0.62,7),0,0.25,0,0,0,ropa);pon(new THREE.SphereGeometry(0.15,7,6),0,0.72,-0.03,0,0,piel);
-  for(const s of [-1,1]){pon(new THREE.CylinderGeometry(0.055,0.075,0.62,5),s*0.36,0.72,-0.12,-0.4,-s*0.55,ropa);pon(new THREE.CylinderGeometry(0.03,0.055,0.36,5),s*0.56,1.1,-0.28,-0.4,-s*0.35,piel);pon(new THREE.CylinderGeometry(0.08,0.11,0.75,6),s*0.13,-0.4,0.05,0.25*s,s*0.12,osc);}
-  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("color",new THREE.Float32BufferAttribute(K,3));return g;
-}
+const HOLA={n:104,L:null};
 function horaOlaArma(){
-  const M=HOLA.m=new THREE.InstancedMesh(horaGente(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,metalness:0}),HOLA.n),c=new THREE.Color(),T=[0x4c5a68,0x6e5230,0x44584c,0x66403a,0x7d7564,0x3a4160,0x5a5759,0x54415c];
-  for(let i=0;i<HOLA.n;i++)M.setColorAt(i,c.setHex(T[i%8]).multiplyScalar(0.2+Math.random()*0.16));M.castShadow=M.receiveShadow=true;M.frustumCulled=false;for(let i=0;i<HOLA.n;i++)M.setMatrixAt(i,_hoM.makeScale(0,0,0));scene.add(M); // el primer cuadro se dibuja vacía: queda compilada antes de pelear
+  HOLA.L=Array.from({length:HOLA.n},()=>new THREE.Matrix4());
   HVI.m=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.2,0.28),new THREE.MeshBasicMaterial({color:0x6e6656,side:THREE.DoubleSide}),HVI.n);HVI.m.frustumCulled=false;for(let i=0;i<HVI.n;i++)HVI.m.setMatrixAt(i,_hoM);scene.add(HVI.m);
 }
 const _hoM=new THREE.Matrix4(),_hoQ=new THREE.Quaternion(),_hoE=new THREE.Euler(0,0,0,"YXZ"),_hoS=new THREE.Vector3(),_hoA=i=>(Math.sin(i*127.1)*43758.5%1+1)%1;
 function horaOla(e,dt){
-  const a=e.pes,C=PES_T.horapunta,M=HOLA.m,[f,w]=horOla(C,a.t),r=e.g.rotation.y,fin=clamp((C.olaLargo+2-f)/5,0,1),na=Math.min(1,a.t/0.3)*fin,col=26,n4=HOLA.n/col;
+  const a=e.pes,C=PES_T.horapunta,[f,w]=horOla(C,a.t),r=e.g.rotation.y,fin=clamp((C.olaLargo+2-f)/5,0,1),na=Math.min(1,a.t/0.3)*fin,col=26,n4=HOLA.n/col;
   for(let i=0;i<HOLA.n;i++){
     const q=i%col,o=i/col|0,u=_hoA(i),lado=((q+0.5)/col*2-1)*w+(u-0.5)*0.5,atras=o*0.85+_hoA(i+50)*0.6,[x,z]=horMundo(e,f-0.3-atras,lado);
     const alto=[0.25,1,1.15,0.45][o%4]*(0.8+0.3*Math.sin(a.t*9+i))*(0.55+0.45*Math.sqrt(Math.max(0,1-(lado/w)**2)));
-    _hoE.set(-a.t*(5+u*4)-u*6,r+(u-0.5)*1.4,(_hoA(i+9)-0.5)*1.6);M.setMatrixAt(i,_hoM.compose(_hoV.set(x,groundYAt(x,z,e.y)+0.35+alto*na,z),_hoQ.setFromEuler(_hoE),_hoS.setScalar(1.25*na+0.001)));
+    _hoE.set(-a.t*(5+u*4)-u*6,r+(u-0.5)*1.4,(_hoA(i+9)-0.5)*1.6);HOLA.L[i].compose(_hoV.set(x,groundYAt(x,z,e.y)+0.35+alto*na,z),_hoQ.setFromEuler(_hoE),_hoS.setScalar(1.25*na+0.001));
   }
-  M.instanceMatrix.needsUpdate=true;M.visible=na>0.02;
+  GENTE.ola=na>0.02?HOLA.L:[];
   for(let i=0;i<3;i++){const [x,z]=horMundo(e,f+0.4,(Math.random()*2-1)*w);puff(x,groundYAt(x,z,e.y)+0.3,z,2,0x6a6056,3,2.4,1,1);}
   const [p,q]=pesRel(e,st.x,st.z),c=Math.max(Math.abs(p-f),Math.abs(q)-w,0);st.shake=Math.max(st.shake||0,0.5*clamp(1-c/16,0,1)*na);
 }
 // cada cuadro, aunque ella quede a la espalda: ola, viento que corre hacia su boca, temblor y murmullo
 function horaCuadro(dt){
-  if(!started)return;if(!HOLA.m){horaOlaArma();return;}let hay=false;
+  if(!started)return;if(!HOLA.L){horaOlaArma();return;}let hay=false;
   for(const e of enemies){
     if(e.jx!=="horapunta"||e.g.visible===false||!(dt>0))continue;const a=e.pes,d=Math.hypot(st.x-e.x,st.z-e.z),m=e.zm,t=performance.now()/1000;
     if(a.acc==="ola"){hay=true;horaOla(e,dt);}
@@ -75,7 +67,7 @@ function horaCuadro(dt){
     if(a.acc==="manotazo"&&a.t>=PES_T.horapunta.pega&&m.golpeN!==a.n){m.golpeN=a.n;const [,p,q,h]=horLugar(a.x[0]),[x,z]=horMundo(e,p,q);puff(x,e.y+h+0.3,z,50,0x6a6056,9,4,3,1.3);arieteOye("boom",x,z,1.6);st.shake=Math.max(st.shake||0,0.8*clamp(1.2-Math.hypot(st.x-x,st.z-z)/22,0,1));}
     if(t>(m.murT||0)){m.murT=t+1.7;pesOye(e,"multitud",m.va>0.4?1:0.75);}
   }
-  if(!hay)HOLA.m.visible=false;horaHojas(dt);
+  if(!hay)GENTE.ola=[];horaHojas(dt);
 }
 // papeles y polvo arrastrados por el viento del túnel
 const HVI={n:90,i:0,m:null,L:[]};

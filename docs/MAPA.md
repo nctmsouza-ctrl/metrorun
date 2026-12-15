@@ -913,29 +913,36 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
 
-## js/juego/pesadillas-poses.js — 17 KB, 183 líneas
+## js/juego/pesadillas-poses.js — 21 KB, 205 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_POSE:25` `pesNuevo:113` `pesAnima:117` `pesDesdeRaiz:161` `pesPie:163` `pesFormas:175`
+`PESP:7` `PES_POSE:25` `pesNuevo:135` `pesAnima:139` `pesDesdeRaiz:183` `pesPie:185` `pesFormas:197`
 
-## js/juego/pesadillas-polillas.js — 7 KB, 66 líneas
+## js/juego/pesadillas-polillas.js — 12 KB, 94 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
-`POL:5` `polMalla:9` `polNube:27` `polAnima:30` `polDibuja:47` `polCae:56` `polFocos:61`
+`POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:75` `polCae:84` `polFocos:89`
 
-## js/juego/pesadillas-vista.js — 18 KB, 203 líneas
+## js/juego/pesadillas-vista.js — 18 KB, 204 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:73` `pesApunta:85` `pesOye:96` `PES_SON:97` `pesSuena:107` `pesImpacto:110` `pesEstalla:116` `pesUniones:123` `pesBase:134` `pesCae:139` `pesPasoCaido:158` `pesHuesosCaidos:174` `pesCaidos:187` `pesProbar:198`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:74` `pesApunta:86` `pesOye:97` `PES_SON:98` `pesSuena:108` `pesImpacto:111` `pesEstalla:117` `pesUniones:124` `pesBase:135` `pesCae:140` `pesPasoCaido:159` `pesHuesosCaidos:175` `pesCaidos:188` `pesProbar:199`
 
-## js/juego/pesadillas-pinta.js — 4 KB, 42 líneas
+## js/juego/pesadillas-pinta.js — 6 KB, 55 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
-`PES_ROPA:8` `PES_PINTA:10` `pesPinta:24` `pesCabeza:30` `pesTelas:33`
+`PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:37` `pesCabeza:43` `pesTelas:46`
 
-## js/juego/pesadillas-grandes-vista.js — 16 KB, 145 líneas
+## js/juego/pesadillas-grandes-vista.js — 18 KB, 159 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
-`camBlanco:74` `PES_FORMA:80` `camRevienta:91` `SURCO:94` `recSurco:96` `recHumo:102` `PES_SFX:106` `recMotor:128` `camVoz:129` `camMareo:136` `pesGrandeImpacto:140`
+`camBlanco:75` `PES_FORMA:81` `camRevienta:92` `SURCO:95` `recSurco:97` `recHumo:103` `PES_SFX:107` `camBocas:130` `recGente:137` `recMotor:142` `camVoz:143` `camMareo:150` `pesGrandeImpacto:154`
 
-## js/juego/pesadillas-horapunta-vista.js — 12 KB, 105 líneas
+## js/juego/pesadillas-horapunta-gente.js — 30 KB, 353 líneas
+`HORA_GENTE:3`
+
+## js/juego/pesadillas-gente.js — 4 KB, 47 líneas
+_el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
+`GENTE:5` `genteTrae:9` `genteUna:24` `genteEnOla:35`
+
+## js/juego/pesadillas-horapunta-vista.js — 11 KB, 97 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:38` `HOLA:41` `horaGente:42` `horaOlaArma:49` `horaOla:55` `horaCuadro:67` `HVI:81` `horaViento:82` `horaHojas:83` `horaApunta:102`
+`horaRompe:38` `HOLA:41` `horaOlaArma:42` `horaOla:47` `horaCuadro:59` `HVI:73` `horaViento:74` `horaHojas:75` `horaApunta:94`
 
 ## js/juego/humanos-vista.js — 7 KB, 103 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_

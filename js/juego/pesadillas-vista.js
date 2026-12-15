@@ -19,7 +19,7 @@ function pesPiel(sh,tex){
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
-    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=PESV.max;
+    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max;
     return Promise.resolve(u.lista).then(()=>{
       const tex=new THREE.DataTexture(new Float32Array(MAX*n*16),n*4,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.skinning=false;mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
@@ -36,9 +36,9 @@ function pesTrae(k){
       V.listo=true;});
   }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
 }
-function pesViste(zm,k){if(k!=="polillas")pesTrae(k);}
+function pesViste(zm,k){if(k!=="polillas")pesTrae(k);if(k==="horapunta")genteTrae();}
 // al pelear conviene tenerlas todas listas: se piden de a una mientras se juega
-function pesPrecarga(){if(PESV.pre||!started)return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));}
+function pesPrecarga(){if(PESV.pre||!started)return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));p.then(genteTrae);}
 function pesMonta(zm){
   const V=PESV.L[zm.v];if(!V||!V.listo)return false;
   const {raiz,h}=jefxEsqueleto(V.HU,V.ori);zm.g.add(raiz);zm.K={raiz,h,V,B:V.nom.map(n=>h[n])};return true;
@@ -50,7 +50,7 @@ const pesTonoDe=id=>0.05+(id*0.618034%1)*0.9;
 function pesTinte(D,o,n,T){for(let i=0;i<n;i++)for(let j=0;j<4;j++)D[o+i*16+j*4+3]=T?T[i*4+j]:1;}
 function pesFila(V,d,tono,escribe){
   if(V.usa>=PESV.max)return;const L=CONFIG.mundo.lodPantalla,t=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<V.mallas.length-1&&t<L[k])k++;
-  const D=V.tex.image.data,o=V.usa*V.n*16;escribe(D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
+  const D=V.tex.image.data,o=V.usa*V.n*16;escribe(D,o);if(V.k==="horapunta")genteEnOla(V,D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
 }
 // matriz del hueso en el mundo, quitándole su lugar de reposo
 function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)if((c&3)<3)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];}
@@ -63,6 +63,7 @@ function pesDibuja(){
     e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
   }
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o));}
+  if(PESV.extra)PESV.extra();
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
     for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
   pesSombras();

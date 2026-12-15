@@ -1,0 +1,46 @@
+/* Metrorunners · js/juego/pesadillas-gente.js — la gente de La Hora Punta: diez pasajeros de cuerpo entero (modelo t_p_gente) repetidos por cientos.
+   Van pegados a los huesos de la ola (puestos en pesadillas-horapunta-gente.js) y cada uno mueve cuello, hombros y codos por su cuenta; también son los que
+   ruedan cuando rompe. Usa el dibujo en lote de pesadillas-vista.js: una fila de huesos por persona. Solo navegador. Script clásico. */
+"use strict";
+const GENTE={max:480,n:10,V:null,ola:[],puestos:null,
+  ropa:[[0.95,1,1.08],[1.1,0.96,0.8],[0.75,0.8,0.86],[0.9,0.72,0.68],[0.78,0.92,0.8],[1.15,1.1,1],[0.62,0.62,0.66]]};
+PESP.gente={max:GENTE.max,radio:1.25};
+// el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y huesos
+function genteTrae(){
+  return pesTrae("gente").then(()=>{
+    const V=PESV.L.gente;if(!V.listo||GENTE.V)return;const at=V.geo.attributes.skinIndex,M=[];
+    for(const m0 of V.mallas){
+      const ix=m0.geometry.index.array,T=Array.from({length:GENTE.n},()=>[]);for(let i=0;i<ix.length;i+=3)T[+V.nom[at.getX(ix[i])].slice(1)].push(ix[i],ix[i+1],ix[i+2]);
+      for(const t of T){const q=new THREE.InstancedBufferGeometry();for(const a in m0.geometry.attributes)if(a!=="pesFila")q.setAttribute(a,m0.geometry.attributes[a]);q.setIndex(t);
+        const f=new THREE.InstancedBufferAttribute(new Float32Array(GENTE.max),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
+        const m=new THREE.Mesh(q,V.mt);m.frustumCulled=false;m.castShadow=m0.castShadow;m.receiveShadow=true;m.customDepthMaterial=m0.customDepthMaterial;m.visible=false;m.userData.fila=f;scene.add(m);M.push(m);}
+      scene.remove(m0);
+    }
+    V.mallas=M;V.per=Array.from({length:GENTE.n},(_,p)=>["c","h","l","i","r","d"].map((b,j)=>{const o=V.ori[b+p],pa=j?V.ori[["c","c","c","l","c","r"][j]+p]:o;return{i:V.idx[b+p],o,v:new THREE.Vector3(o[0]-pa[0],o[1]-pa[1],o[2]-pa[2])};}));GENTE.V=V;
+  });
+}
+const [_geM,_geA,_geB,_geC,_geD]=Array.from({length:5},()=>new THREE.Matrix4()),_geE=new THREE.Euler(),_geV=new THREE.Vector3();
+// una persona: M es dónde va su cintura; f, su desfase; q, cuánta fuerza pone
+function genteUna(p,M,f,t,q,d){
+  const V=GENTE.V;if(V.usa>=GENTE.max)return;const L=CONFIG.mundo.lodPantalla,s=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<2&&s<L[k])k++;
+  const D=V.tex.image.data,o=V.usa*V.n*16,H=V.per[p],R=GENTE.ropa[(f*7.3|0)%GENTE.ropa.length],to=0.35+0.65*((f*3.17)%1);
+  const pon=(j,N)=>{const a=o+H[j].i*16;pesHuesoEn(D,a,N.elements,H[j].o);D[a+3]=R[0];D[a+7]=R[1];D[a+11]=R[2];D[a+15]=to;},gira=(N,pa,j,x,y,z)=>{N.makeRotationFromEuler(_geE.set(x*q,y*q,z*q)).setPosition(H[j].v);N.premultiply(pa);pon(j,N);};
+  const w=t*(1.3+(f*1.7)%1.1)+f*6.3,S=Math.sin;pon(0,M);
+  gira(_geB,M,1,S(w*0.8)*0.2,S(w*0.55+1)*0.45,S(w*0.7+2)*0.18);
+  gira(_geC,M,2,S(w*1.1)*0.42,S(w*0.9+1)*0.3,S(w*1.3+2)*0.28);gira(_geD,_geC,3,0.16+S(w*1.6)*0.36,S(w*1.2)*0.2,0);
+  gira(_geC,M,4,S(w*1.2+3)*0.42,S(w*0.8+2)*0.3,S(w*1.1)*0.28);gira(_geD,_geC,5,0.16+S(w*1.5+2)*0.36,S(w*1.3+1)*0.2,0);
+  const m=V.mallas[k*GENTE.n+p];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +0.1648;
+}
+// la ola ya escribió sus huesos en la fila (viva o cayendo): cada persona sigue a los dos que más la llevan
+function genteEnOla(Vo,D,o){
+  if(!GENTE.V)return;
+  const P=GENTE.puestos||(GENTE.puestos=HORA_GENTE.map(([p,a,w,b,x,y,z,qx,qy,qz,qw,k,nx,ny,nz],i)=>({p,w,a:Vo.idx[a]*16,b:Vo.idx[b]*16,f:(i*0.618034%1)*9+0.1,n:[nx,ny,nz],M:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(qx,qy,qz,qw),new THREE.Vector3(k,k,k))})));
+  const c=camera.position,t=performance.now()/1000,E=_geA.elements;
+  for(const s of P){
+    const a=o+s.a,b=o+s.b,w=s.w,u=1-w;for(let i=0;i<16;i++)E[i]=(i&3)===3?(i===15?1:0):D[a+i]*w+D[b+i]*u;
+    _geM.multiplyMatrices(_geA,s.M);const e=_geM.elements,x=c.x-e[12],y=c.y-e[13],z=c.z-e[14],d=Math.hypot(x,y,z),n=s.n;
+    if((E[0]*n[0]+E[4]*n[1]+E[8]*n[2])*x+(E[1]*n[0]+E[5]*n[1]+E[9]*n[2])*y+(E[2]*n[0]+E[6]*n[1]+E[10]*n[2])*z<-0.45*d)continue; // del otro lado de la ola no se ve
+    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d);
+  }
+}
+PESV.extra=()=>{if(!GENTE.V)return;const t=performance.now()/1000,c=camera.position;GENTE.ola.forEach((M,i)=>{const e=M.elements;genteUna(i%GENTE.n,M,(i*0.618034%1)*9+0.1,t*2.4,1.5,Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z));});};
