@@ -181,6 +181,19 @@ def faldon(nom, pts, largo, hs, col, sem, mat, tris, ondas=3, vuelo=0.05, fijo_z
     return prenda(nom, bm, tris, lambda R, N, h: tinte(col(R, N, h), "#0f0c0a", 0.4 * rampa(0.05, 0.0, -tira(R))), reg, mat, 0.85, n=0, sem=sem, rayo=0.008)
 
 
+def mechas(nom, raices, dir_, largo, ancho, col, regla, cae=0.5, abre_=0.35, sem=1, tramos=3, grosor=0.004, desorden=0.25, mat="pelaje"):
+    """mechones de pelo que salen de la piel: raices = [(punto, normal)], dir_(p) = hacia dónde crece"""
+    f = F(); bm = f.bm; random.seed(sem)
+    for p, nn in raices:
+        p, nn = Vector(p), Vector(nn); d = Vector(dir_(p)) + Vector([random.uniform(-1, 1) for _ in range(3)]) * desorden; d = (d - nn * d.dot(nn)).normalized() + nn * abre_; ln = (largo(p) if callable(largo) else largo) * random.uniform(0.6, 1.3); w0 = ancho * random.uniform(0.6, 1.2); q = p - nn * 0.004; R = []
+        for k in range(tramos + 1):
+            u = k / tramos; t = d.normalized(); lat = t.cross(nn); lat = lat.normalized() if lat.length > 1e-4 else t.orthogonal().normalized(); up = lat.cross(t).normalized(); w = w0 * (1 - u ** 1.6) + 0.0008
+            R.append((bm.verts.new(q - lat * w / 2), bm.verts.new(q + up * grosor * (1 - u * 0.8)), bm.verts.new(q + lat * w / 2))); d = t + Vector((0, 0, -1)) * cae * 0.4; q = q + t * ln / tramos
+        for a, b in zip(R, R[1:]):
+            for j in range(3): bm.faces.new((a[j], b[j], b[(j + 1) % 3], a[(j + 1) % 3]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return pieza(f, col, None, mat, liso=True, prio=0.8, regla=regla)
+
+
 def tiranta(pts, w, col, bn="peC"):
     Q = curva(pts, 4); f = F(); bm = f.bm; R = []
     for i, p in enumerate(Q): t = (Q[min(i + 1, len(Q) - 1)] - Q[max(0, i - 1)]).normalized(); l = Vector((1, 0, 0)); l = (l - t * l.dot(t)).normalized(); u = l.cross(t); R.append([bm.verts.new(p + l * w / 2 * a + u * b) for a, b in ((-1, -0.002), (1, -0.002), (1, 0.002), (0, 0.0035), (-1, 0.002))])
@@ -192,4 +205,5 @@ def tiranta(pts, w, col, bn="peC"):
 def _fx_parka(p, nh, base, k, rug, met, curv, ao): return mezcla(base, (0.62, 0.55, 0.43), 0.2 * ss(0.1, 0.5, curv)), k * (1 + 0.07 * nz(p * 45)), rug + 0.15 * max(0, nz(p * 20)), met, nh + L.noise.noise_vector(p * 420) * 0.03
 def _fx_lana(p, nh, base, k, rug, met, curv, ao): return base, k * (0.94 + 0.2 * abs(math.sin(p.z * 900)) * abs(math.sin((p.x + p.y) * 700)) + 0.08 * nz(p * 200)), rug, met, nh + L.noise.noise_vector(p * 330) * 0.16
 def _fx_mezclilla(p, nh, base, k, rug, met, curv, ao): return mezcla(base, (0.62, 0.66, 0.7), 0.3 * ss(0.1, 0.6, curv)), k * (1 + 0.08 * math.sin((p.x + p.z * 1.6) * 2400) + 0.07 * nz(p * 160)), rug, met, nh + L.noise.noise_vector(p * 380) * 0.07
+L.MATS["pelaje"] = (0.82, 0.0)
 L.MATS.update({"parka": (0.62, 0.0), "lana": (0.95, 0.0), "mezclilla": (0.85, 0.0)}); L.MAT_FX.update({"parka": _fx_parka, "lana": _fx_lana, "mezclilla": _fx_mezclilla})
