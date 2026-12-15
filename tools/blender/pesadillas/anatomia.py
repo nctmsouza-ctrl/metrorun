@@ -113,7 +113,7 @@ def ruido(P, f, o=(0, 0, 0)):
 def cresta(P, f, o=(0, 0, 0), k=2.2, e_=2.0): return np.clip(1 - np.abs(ruido(P, f, o)) * k, 0, 1) ** e_
 def rampa(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def rgb(c): return np.array(hexc(c)[:3]) if isinstance(c, str) else np.array(c)
-def tinte(C, c, k): return C + (rgb(c) - C) * np.clip(k, 0, 1)[:, None]
+def tinte(C, c, k): return C + (rgb(c) - C) * np.broadcast_to(np.clip(k, 0, 1), len(C))[:, None]
 
 
 def lejos(P, pts, n=8):

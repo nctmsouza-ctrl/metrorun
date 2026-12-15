@@ -16,7 +16,7 @@ const PESP={
   dearriba:{mancha:1.4,raiz:"cuerpo",pecho:"cuerpo",zanc:1.1,apoya:0.55,sube:0.2,peso:0,L:[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[0,1,0]]),debil:[[1,"ca",[0,0,-0.08],0.2]]},
   jauria:{mancha:0.75,raiz:"hips",pecho:"sp",zanc:1.7,apoya:0.42,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.12,[0,0,-1]],["shL","elL","wrL",0.5,[0,0,1]],["shR","elR","wrR",0.62,[0,0,1]]],radio:1.1,debil:[[1,"ca",[0,0,-0.1],0.17]]},
   manoteo:{mancha:0.8,raiz:"hips",pecho:"pe",zanc:1.3,apoya:0.45,sube:0.14,peso:0,L:[["thL","knL","anL",0,[-0.6,0.2,-1]],["thR","knR","anR",0.5,[0.6,0.2,-1]],["sbL","ebL","wbL",0.55,[-0.8,0.3,0.5]],["sbR","ebR","wbR",0.05,[0.8,0.3,0.5]],
-    ["shL","elL","wrL",null,[-1,0.2,0.4]],["shR","elR","wrR",null,[1,0.2,0.4]]],debil:[[1,"ca",[0,0.02,-0.06],0.2]]}
+    ["shL","elL","wrL",null,[-1,0.2,0.4]],["shR","elR","wrR",null,[1,0.2,0.4]]],radio:1.2,debil:[[1,"ca",[0,0.02,-0.06],0.2]]}
 };
 
 /* ---- posturas ---- g(hueso,x,y,z): giro · m.o: corre el cuerpo · m.man[i]=[cuánto,x,y,z]: la extremidad i va a ese punto · m.lib: 1 en el aire
@@ -110,13 +110,17 @@ const PES_POSE={
     ja(bo);
   },
   manoteo(e,a,m,g,t,u,k,f){
-    const C=PES_T.manoteo,s=Math.sin(f);g("pe",-0.06*k+Math.sin(t*2)*0.03,s*0.12*k);m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.sin(t*1.7)*0.2);g("bul",s*0.12*k,0,Math.cos(f)*0.1*k);m.trep=0;
+    const C=PES_T.manoteo,s=Math.sin(f),ca=m.K.cab,tic=Math.pow(Math.max(0,Math.sin(t*1.9+Math.sin(t*0.7)*3)),14);g("pe",-0.06*k+Math.sin(t*2)*0.03,s*0.12*k,Math.sin(t*0.9)*0.06*(1-k));g("hips",0,-s*0.1*k,Math.cos(f)*0.06*k);
+    // dedos que no paran: los de adelante se frotan como mosca, los de apoyo agarran el piso; la cabeza da tirones cortos
+    let ja=0.06+0.05*Math.sin(t*3)+0.25*tic,de=0.35;g("ca",0.15*tic,0.5*tic*Math.sin(t*0.8),0.35*tic);
+m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.sin(t*1.7)*0.2);g("bul",s*0.12*k,0,Math.cos(f)*0.1*k);m.trep=0;
     m.man[4]=[0.5,-0.26,0.62+Math.sin(t*6)*0.03,-0.42];m.man[5]=[0.5,0.26,0.62+Math.cos(t*6)*0.03,-0.42];
     switch(a.acc){
-      case"tintinea":{const q=_ps(u/0.25);m.o[1]+=0.12*q;g("pe",0.25*q);g("ca",0.1,0,0.3*Math.sin(t*12));m.man[5]=[q,0.3,1.12,-0.38+Math.sin(t*26)*0.05];m.man[4]=[q,-0.34,0.8,-0.5];m.rap=20;break;}
-      case"manotea":{const q=_ps(u/0.16);g("pe",-0.35);m.man[4]=[1,-0.08,0.85,lerp(-0.3,-1.25,q)];m.man[5]=[1,0.14,0.75,lerp(-0.2,-1.15,q)];m.rap=34;break;}
-      case"huye":if(a.x[1]){m.trep=1;}if(a.x[0])m.man[5]=[1,0.14,0.72,-0.4];m.rap=18;break;
+      case"tintinea":{const q=_ps(u/0.25);m.o[1]+=0.12*q;g("pe",0.25*q);g("ca",0.1,0,0.3*Math.sin(t*12));m.man[5]=[q,0.3,1.12,-0.38+Math.sin(t*26)*0.05];m.man[4]=[q,-0.34,0.8,-0.5];m.rap=20;ja=0.2+0.15*Math.sin(t*24);break;}
+      case"manotea":{const q=_ps(u/0.16);g("pe",-0.35);m.man[4]=[1,-0.08,0.85,lerp(-0.3,-1.25,q)];m.man[5]=[1,0.14,0.75,lerp(-0.2,-1.15,q)];m.rap=34;ja=0.7;de=q<0.9?-0.4:0.9;break;}
+      case"huye":if(a.x[1]){m.trep=1;}if(a.x[0])m.man[5]=[1,0.14,0.72,-0.4];m.rap=18;ja=0.25;break;
     }
+    g("x_m"+ca,ca===1?-ja*0.25:-ja,ca===1?ja*0.8:0);["L","R"].forEach((l,i)=>{const q=de+0.3*Math.sin(t*7+i*2)*(1-k);g("xd"+l,-q);g("xe"+l,-q*1.2);g("xp"+l,-0.2-0.25*Math.sin(t*9+i));const r=0.15+0.2*Math.max(0,Math.sin(f+i*3.1))*k;g("xf"+l,-r);g("xg"+l,-r);});
   }
 };
 

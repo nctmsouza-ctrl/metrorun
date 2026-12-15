@@ -1,38 +1,108 @@
-# EL MANOTEO — chico, encorvado, con cuatro brazos larguísimos y una capucha de piel sin cara: solo un tajo. Lleva un atado de cosas robadas en la espalda. 0,9 m.
-from comun import *
+# EL MANOTEO — chico, encorvado, con cuatro brazos larguísimos y la cara tapada por su propia piel: donde hubo boca, un tajo. Lleva un atado de cosas robadas en la espalda. 0,9 m.
+# Cuerpo humano a escala de niño con manos de adulto. Tres capuchas de piel que se sortean: tajo en diagonal, tajo de arriba abajo y la que grita debajo del pellejo.
+from vestir import *
+import anatomia as _A
 HU = {"hips": (None, (0, -0.1, 0.4)), "pe": ("hips", (0, 0.04, 0.62)), "cu": ("pe", (0, 0.17, 0.74)), "ca": ("cu", (0, 0.25, 0.78)), "bul": ("pe", (0, -0.16, 0.72))}
 for s, n in ((-1, "L"), (1, "R")):
     HU["sh" + n] = ("pe", (s * 0.16, 0.1, 0.7)); HU["el" + n] = ("sh" + n, (s * 0.42, 0.06, 0.62)); HU["wr" + n] = ("el" + n, (s * 0.4, 0.42, 0.3))
     HU["sb" + n] = ("pe", (s * 0.14, 0.02, 0.6)); HU["eb" + n] = ("sb" + n, (s * 0.4, -0.1, 0.46)); HU["wb" + n] = ("eb" + n, (s * 0.42, 0.2, 0.1))
     HU["th" + n] = ("hips", (s * 0.09, -0.1, 0.38)); HU["kn" + n] = ("th" + n, (s * 0.19, 0.1, 0.32)); HU["an" + n] = ("kn" + n, (s * 0.16, -0.1, 0.08))
+    for a, b in (("xd", "wr"), ("xf", "wb")): HU[a + n] = (b + n, HU[b + n][1]); HU[{"xd": "xe", "xf": "xg"}[a] + n] = (a + n, HU[b + n][1]); HU[{"xd": "xp", "xf": "xh"}[a] + n] = (b + n, HU[b + n][1])
+LUG = fila_caras([0, 1, 2], HU, y=0.6, z=1.2)
+HU.update({"xt0": ("hips", (0, 0.06, 0.42)), "xt1": ("hips", (0, -0.22, 0.42)), "xt2": ("bul", (0.16, -0.3, 0.72))})
 PU = {"ca": (0, 0.36, 0.84), "bul": (0, -0.3, 0.95), "wrL": (-0.38, 0.62, 0.24), "wrR": (0.38, 0.62, 0.24), "wbL": (-0.42, 0.36, 0.02), "wbR": (0.42, 0.36, 0.02), "anL": (-0.16, 0.06, 0.0), "anR": (0.16, 0.06, 0.0)}
+TEX = 1024
+PIEL = dict(a="#b09a8a", b="#836558", frio="#6a6470", rojo="#8a3d34", sucio=0.8)
+
+
+def chico(k):
+    def f(P, J):
+        for n in J: J[n] = J[n] * k
+        return P * k
+    return f
+
+
+def cuerpo(hom, cod, mun, d):
+    art = {"pelvis": (0, -0.13, 0.4), "spine-3": (0, -0.12, 0.5), "spine-2": (0, -0.06, 0.6), "spine-1": (0, 0.02, 0.68), "neck": (0, 0.13, 0.735), "head": (0, 0.25, 0.78)}
+    for s, l, n in ((-1, "l", "L"), (1, "r", "R")): art.update({l + "-shoulder": HU[hom + n][1], l + "-elbow": HU[cod + n][1], l + "-hand": HU[mun + n][1], l + "-hand-dir": d, l + "-hand-dorso": (s * 0.25, 0.3, 1), l + "-mano": 1.62, l + "-upper-leg": HU["th" + n][1], l + "-knee": HU["kn" + n][1], l + "-ankle": HU["an" + n][1]})
+    return postura("m", art, {"l": (0.3, 0.1), "r": (0.42, 0.2)}, grueso=0.95, brazo=0.92, nudo=0.02, deforma=chico(0.62))
 
 
 def arma():
-    pel = carne("#a3907f", "#6a5048", sem=14, suelo=0.1); T = tela("#5a4632", "#33271c", sem=3, suelo=0.2)
-    f = F(14); f.tubo([(0, -0.12, 0.38), (0, -0.06, 0.52), (0, 0.04, 0.64), (0, 0.1, 0.68)], [0.1, 0.095, 0.12, 0.1]); f.tubo([(-0.15, 0.09, 0.7), (0, 0.07, 0.73), (0.15, 0.09, 0.7)], 0.052)
-    for s in (1, -1):
-        for k in range(4): f.tubo([(s * 0.03, -0.06 + k * 0.01, 0.7 - k * 0.05), (s * 0.12, 0.05, 0.64 - k * 0.045), (s * 0.04, 0.14, 0.58 - k * 0.04)], 0.012)
-    L.blando("torso", f, pel, r_auto(["hips", "pe", "shL", "shR", "sbL", "sbR"], 0.04), tris=800, voxel=0.0075, suav=3, mat="carne")
-    # capucha de piel que cae sobre los hombros, sin cara: un tajo
-    g = F(14); g.esf((0, 0.26, 0.82), (0.098, 0.115, 0.108)); g.tubo([(0, 0.2, 0.86), (0, 0.12, 0.93), (0, 0.04, 0.95)], [0.075, 0.045, 0.012]); g.tubo([(0, 0.2, 0.76), (0, 0.1, 0.72)], [0.095, 0.1])
-    for s in (1, -1): g.tubo([(s * 0.08, 0.22, 0.8), (s * 0.12, 0.12, 0.74), (s * 0.15, 0.06, 0.68)], [0.04, 0.035, 0.014])
-    def tajo(p): d = abs((p.z - 0.81) - 0.55 * p.x); k = math.exp(-(d / 0.013) ** 2) * ss(0.085, 0.05, abs(p.x)) * (p.y > 0.28); return p - V((0, 0.05 * k, 0))
-    def capu(p, n): c = mezcla(pel(p, n), "#3d2a26", 0.6 * ss(0.0, 0.5, nz(p * 10 + V((1, 1, 1))))); d = abs((p.z - 0.81) - 0.55 * p.x); return mezcla(c, "#1a0507", ss(0.024, 0.012, d) * ss(0.1, 0.06, abs(p.x)) * (p.y > 0.28))
-    L.blando("capucha", g, capu, r_auto(["pe", "cu", "ca"], 0.04), tris=1000, voxel=0.0055, suav=2, post=tajo, pliegue=L.pliegues(0.006, 22, 14), mat="carne", prio=1.4)
-    for k in range(6): x = -0.055 + k * 0.022; z = 0.81 + 0.55 * x; pieza(F(4).cil((x, 0.35, z + 0.016), (x + 0.004, 0.36, z - 0.012), 0.006, 0.001), hueso, "ca", "hueso")
-    for s in (1, -1):
-        n = "LR"[s > 0]
-        for p_, w, d in (("", 0.036, (0, 1, -0.35)), ("b", 0.032, (0, 0.9, -0.6))):
-            a, b, c = P_(("sh" if not p_ else "sb") + n), P_(("el" if not p_ else "eb") + n), P_(("wr" if not p_ else "wb") + n); q = F(12); q.tubo([a + V((-s * 0.03, 0, 0)), a.lerp(b, 0.5), b, b.lerp(c, 0.4), c], [w * 1.25, w * 0.85, w * 0.9, w * 0.8, w * 0.55]); mano(q, c, d, (0, 0.3, 1), -s, 1.1, 1.75, 0.2, garra=True)
-            L.blando("brazo" + p_ + n, q, pel, r_auto([("sh" if not p_ else "sb") + n, ("el" if not p_ else "eb") + n, ("wr" if not p_ else "wb") + n], 0.025), tris=520, voxel=0.006, suav=2, mat="carne")
-        t, k_, an = P_("th" + n), P_("kn" + n), P_("an" + n); q = F(12); q.tubo([t, k_, k_.lerp(an, 0.5), an], [0.07, 0.048, 0.035, 0.028]); q.tubo([an, (an.x, an.y + 0.06, 0.025), (an.x, an.y + 0.13, 0.015)], [0.03, 0.026, 0.016]); L.blando("pierna" + n, q, pel, r_auto(["hips", "th" + n, "kn" + n, "an" + n], 0.03), tris=300, voxel=0.0065, suav=2, mat="carne")
-    v = F(); v.falda(0.24, 0.46, (0.17, 0.17), (0.115, 0.12), -math.pi, math.pi, grosor=0.012, ondas=(7, 0.004, 0.02), cy=-0.09, n=26, m=4, irreg=0.05); L.rigido("trapo", v, T, r_auto(["hips", "thL", "thR"], 0.05), tris=300, mat="lona")
-    # el atado: sábana anudada llena de cosas, monedas cosidas y lo que asoma
-    b = F(16); b.esf((0, -0.24, 0.78), (0.2, 0.17, 0.19)); b.esf((0.08, -0.3, 0.86), (0.12, 0.11, 0.12)); b.esf((-0.1, -0.22, 0.68), (0.12, 0.12, 0.11)); b.tubo([(0, -0.18, 0.96), (0.02, -0.14, 1.02)], [0.05, 0.03]); b.tubo([(0.02, -0.14, 1.0), (0.1, -0.12, 1.04)], [0.025, 0.012]); b.tubo([(0.02, -0.14, 1.0), (-0.07, -0.15, 1.05)], [0.025, 0.012])
-    raya = lambda p, n, c: mezcla(c, "#7a3b34", 0.75) if math.sin((p.x * 0.7 + p.z) * 85) > 0.55 else c
-    L.blando("atado", b, tela("#a39a86", "#6e6554", raya=raya, sem=8, suelo=0.1), r_fijo("bul"), tris=900, voxel=0.0075, suav=3, pliegue=L.pliegues(0.012, 15, 9), mat="lona", prio=1.2)
-    for s in (1, -1): tubo([(s * 0.1, -0.16, 0.9), (s * 0.13, 0.02, 0.8), (s * 0.1, 0.16, 0.66), (0, 0.15, 0.56)], 0.017, "#6b4a2c", "pe", mat="soga", n=3, lados=5)
-    cy2(0.035, 0.12, (-0.13, -0.28, 0.96), "#7d8a52", "bul", rot=(0.3, -0.4, 0), mat="pintura"); cy2(0.018, 0.14, (0.15, -0.2, 0.98), "#3a6a7a", "bul", rot=(0.2, 0.5, 0), mat="vidrio"); box((-0.02, -0.4, 0.83), (0.12, 0.05, 0.08), "#5b2b24", "bul", bev=0.012, mat="cuero", rot=(0.2, 0.2, 0)); aro(0.05, 0.007, (0.2, -0.27, 0.8), "#9a8a4a", "bul", rot=(0.4, R90, 0), mat="cromo", n=12)
-    random.seed(9)
-    for k in range(9): a = random.uniform(-1.4, 1.4); cy2(0.017, 0.005, (math.sin(a) * 0.15, 0.1 - abs(a) * 0.05, 0.5 + random.uniform(-0.03, 0.05)), "#b39a4e", "pe", rot=(R90, 0, -a), mat="cromo", bev=0)
+    lado = {"l": "L", "r": "R"}; A = cuerpo("sh", "el", "wr", (0, 1, -0.35)); B = cuerpo("sb", "eb", "wb", (0, 0.9, -0.6))
+    def pesa(P, Z, q): t = {"s": [q[0]], "e": [q[1]], "m": [q[2]], "d": [q[2]], "u": ["th"], "k": ["kn", "an"]}; return r_zonas(P, Z, lambda z: ["hips", "pe", "cu"] if z == "t" else [b + lado[z[0]] for b in t[z[1]]], 0.04, funde=10)
+    P, J = A; Z = J["zona"]; pa = pesa(P, Z, ("sh", "el", "wr")); Pb, Jb = B; Zb = Jb["zona"]; pb = pesa(Pb, Zb, ("sb", "eb", "wb")); T = T0
+    def flaco(Q, N):   # costillas, vértebras y pellejo pegado al hueso
+        lad = rampa(0.25, 0.7, np.abs(N[:, 0])); u = Q[:, 2] + 0.5 * Q[:, 1]; to = rampa(0.5, 0.55, u) * rampa(0.78, 0.72, u) * lad * (np.abs(Q[:, 0]) < 0.14); o = to * 0.006 * np.sin(u * 2 * math.pi / 0.032)
+        ve = np.exp(-(Q[:, 0] / 0.011) ** 2) * (N[:, 1] - N[:, 2] * 0.6 < 0.2) * (np.abs(Q[:, 0]) < 0.04) * (Q[:, 1] < 0.12); return o + 0.0055 * ve * np.sin((Q[:, 2] + Q[:, 1]) * 2 * math.pi / 0.042) + 0.003 * cresta(Q, (18, 18, 60), (3, 1, 1))
+    desnudo("torso", P, (np.isin(Z, ["t", "ls", "rs"]) & (T[:, 2] < 0.66) & (np.linalg.norm(P - J["head"], axis=1) > 0.04)) | np.isin(Z, ["le", "re"]), 3100, pa, sem=3, flaco=1.6, post=flaco, **PIEL)
+    for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
+        te = lambda Q, N: 0.0028 * (cresta(Q, (60, 14, 14), (s, 2, 1), 2, 2) - 0.3)
+        mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), pa, 1000, 5 + s, desde=0.05, **PIEL)
+        zb = np.isin(Zb, [l + "s", l + "e"]); desnudo("brazob" + n, Pb, zb, 620, pb, sem=8 + s, flaco=1.5, post=te, **PIEL); mano_piel("manob" + n, l, Pb, Jb, Zb, HU, "wb" + n, ("xf" + n, "xg" + n, "xh" + n), pb, 1000, 11 + s, desde=0.05, **PIEL)
+        f = F(14); a = V(HU["sb" + n][1]); eb = V(HU["eb" + n][1]); f.tubo([V((s * 0.05, 0.0, 0.6)), V((s * 0.1, 0.015, 0.612)), a, a.lerp(eb, 0.18), a.lerp(eb, 0.42)], [0.06, 0.052, 0.042, 0.031, 0.02]); random.seed(s + 4)
+        for k in range(7): an = k * 0.9; q = V((-s * random.uniform(0.03, 0.06), math.sin(an) * 0.06, math.cos(an) * 0.055)); f.tubo([a + q * 0.45, a + q], [0.015, 0.005])
+        bulto_carne("injerto" + n, f, 420, r_auto(["pe", "sb" + n], 0.03), sem=s, voxel=0.0036, a="#ab8c7c", b="#85594e", rojo="#7a3430")   # el segundo par de brazos brotó después: carne cicatrizada
+        desnudo("pierna" + n, P, np.isin(Z, [l + "u", l + "k"]), 900, pa, sem=14 + s, flaco=1.2, **PIEL)
+    for i, c in enumerate(LUG): capucha(i, np.array(c)); print("capucha", i)
+    # trapo de pañal amarrado, con dos caídas que se mecen
+    sab = tela_usada("#8f8266", "#5a4a34", 3.0, 0.7, gasta="#b5a888"); zt = np.isin(Z, ["t", "lu", "ru"]) & (P[:, 2] < 0.47) & (P[:, 2] > 0.3) & (np.abs(P[:, 0]) < 0.17); tr = cuelga_ropa(P, QUADS, zt, aire=0.013, holgura=0.12, rigidez=6, dobla=0.06, pasos=int(35 * CALIDAD), fijo=lambda Q: rampa(0.41, 0.45, Q[:, 2]))
+    co = lambda Q: 0.335 + 0.02 * ruido(Q, 22, (4, 1, 1)) - Q[:, 2]; rompe(tr, co); dobladillo(tr, 0.01); prenda("trapo", tr.copy(), 900, lambda Q, N, h: tinte(sab(Q, N, h), "#2a1d12", 0.4 * rampa(-0.04, 0, co(Q))), pa, "tela", 0.9, n=1, sem=3)
+    faldon("caida0", [(-0.06, 0.03, 0.43), (0, 0.045, 0.425), (0.06, 0.03, 0.43)], 0.2, ["hips", "xt0"], sab, 5, "tela", 240, vuelo=0.03); faldon("caida1", [(0.06, -0.235, 0.43), (0, -0.25, 0.425), (-0.06, -0.235, 0.43)], 0.17, ["hips", "xt1"], sab, 6, "tela", 240, vuelo=0.03)
+    atado()
+
+
+def capucha(i, c):
+    """la cara quedó debajo: cabeza humana forrada en su propio pellejo, con el tajo fruncido y dientes en los dos cantos"""
+    E = _A.ESC * 1.12; jh = D_["j_m"][D_["nombres"].index("head")].astype(float); M = lambda q: (np.array(q, float) - jh) * E + c; inv = lambda Q: (Q - c) / E + jh; bn, bm_ = "x_c%d" % i, "x_m%d" % i
+    G = T0.copy()
+    if i == 2: G, _ = __import__("caras").abre(T0, G, 0.55, 0.0)   # debajo del cuero, grita
+    G = alisa(G, ARISTAS, (16, 22, 5)[i]); us = usa_cabeza(); bm, ids = malla(M(G), QUADS, us); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); f = F(16); f.bm = bm
+    f.tubo([tuple(M((0, 0.03, 0.84))), tuple(M((0, -0.04, 0.875))), tuple(M((0.01, -0.12, 0.88 if i != 1 else 0.8)))], [0.085, 0.05, 0.012]); f.tubo([tuple(M((0, 0.05, 0.74))), tuple(M((0, 0.0, 0.69)))], [0.075, 0.095])
+    for s in (1, -1): f.tubo([tuple(M((s * 0.06, 0.05, 0.75))), tuple(M((s * 0.1, 0.0, 0.7))), tuple(M((s * 0.13, -0.02, 0.64 - 0.02 * s)))], [0.05, 0.04, 0.012])
+    bm = funde(f, 0.0046, 6); Q, N = datos(bm); T = inv(Q); x, y, z = T.T; fr = rampa(0.08, 0.11, y); o = (i * 3.0, 1, 2)
+    tajos = {0: [((-0.052, 0.742), (0.05, 0.80))], 1: [((0.004, 0.725), (-0.006, 0.862))], 2: [((-0.016, 0.742), (0.02, 0.738)), ((-0.021, 0.728), (0.012, 0.722)), ((-0.006, 0.708), (0.018, 0.71))]}[i]
+    d = 0.0045 * (cresta(T, (16, 16, 40), o, 2.2, 2.2) - 0.3) * (1 - 0.6 * fr) + 0.002 * (cresta(T, (40, 40, 90), o, 2, 2) - 0.3); pd, ve, gr = piel_esculpe(Q, N, 5 + i, venas=1.8, flaco=1.2); d = d + pd; C = piel_color(Q, N, 5 + i, ve, gr, **PIEL); C = tinte(C, "#4a2f2c", 0.5 * rampa(0.0, -0.0035, d)); lado_, lej, de = np.zeros(len(Q)), np.full(len(Q), 9.0), np.zeros(len(Q)); hondo = 0.026 if i < 2 else 0.012
+    for a, b in tajos:
+        a, b = np.array(a), np.array(b); ab = b - a; l = np.linalg.norm(ab); u_ = ab / l; pe_ = np.array((-u_[1], u_[0])); v = np.stack([x, z], 1) - a; u = v @ u_ / l; w = v @ pe_ + 0.0025 * np.sin(u * 9 + i); an = (0.0062 if i < 2 else 0.0038) * np.sqrt(np.clip(4 * u * (1 - u), 0, 1)); k = rampa(1.25, 0.6, np.abs(w) / an.clip(1e-5)) * (u > 0) * (u < 1) * fr; de = np.maximum(de, k)
+        r = np.where((u > 0) & (u < 1), np.abs(w), 9); m = r < lej; lej = np.where(m, r, lej); lado_ = np.where(m, np.sign(w), lado_); fru = np.exp(-(np.linalg.norm(np.stack([(np.clip(u, 0, 1) - u) * l, w], 1), axis=1) / 0.02) ** 2) * fr
+        d += 0.0032 * fru * (np.abs(np.sin(u * l * 380 + 2 * ruido(T, 30, o))) - 0.4) * (1 - k) + 0.0035 * np.exp(-((np.abs(w) - an * 1.5) / 0.0035) ** 2) * (u > -0.02) * (u < 1.02) * fr; C = tinte(C, "#7d3a36", 0.75 * fru)
+    d -= hondo * de; C = tinte(C, "#5c1418", rampa(0.1, 0.4, de)); C = tinte(C, "#0e0304", 0.95 * rampa(0.5, 0.95, de)); ba = rampa(0.0, 0.35, ruido(T, (95, 4, 5), o) + 0.2) * fr * rampa(0.0, 0.01, (0.77 if i == 0 else 0.735) - z) * rampa(0.06, 0.03, np.abs(x)) * rampa(0.67, 0.7, z); C = tinte(C, "#2b0b0a", 0.8 * ba)
+    for s in (-1, 1): C = tinte(C, "#4d3640", 0.55 * rampa(0.026, 0.01, np.hypot(x - s * 0.0305, (z - 0.819) * 1.2)) * fr)   # sombra de los ojos que ya no están
+    pon(bm, Q + N * d[:, None]); bmesh.ops.triangulate(bm, faces=bm.faces[:]); arb = BVHTree.FromBMesh(bm)
+    def aparte(p):
+        t = inv(np.array(p[:])); g = 0.0
+        for a, b in tajos[:1]:
+            a, b = np.array(a), np.array(b); ab = b - a; l = np.linalg.norm(ab); u_ = ab / l; v = np.array((t[0], t[2])) - a; u = float(v @ u_) / l; w = float(v @ np.array((-u_[1], u_[0]))); g = ss(0.003, -0.004, w) * ss(0.075, 0.03, abs(w)) * ss(-0.25, 0.12, u) * ss(1.25, 0.88, u) * ss(0.05, 0.11, t[1])
+        return g
+    def reg(p): g = aparte(p); return {bn: 1.0} if g < 0.02 else {bn: 1 - g, bm_: g}
+    parte("capucha%d" % i, bm, 1500, np.clip(C, 0, 1), reg, "carne", 1.5, rayo=0.012); random.seed(i)
+    for a, b in tajos:
+        a, b = np.array(a), np.array(b); ab = b - a; l = np.linalg.norm(ab); pe_ = np.array((-ab[1], ab[0])) / l; n = int(l / (0.0078 if i < 2 else 0.009))
+        for k in range(n):
+            for s in (1, -1):
+                u = (k + 0.5 + random.uniform(-0.2, 0.2)) / n; an = 0.0058 * math.sqrt(4 * u * (1 - u)) if i < 2 else 0.0034; p0 = a + ab * u + pe_ * s * (an + 0.0035); p1 = a + ab * u - pe_ * s * an * random.uniform(-0.2, 0.7); h = arb.ray_cast(Vector(M((p0[0], 0.3, p0[1]))), Vector((0, -1, 0)))
+                if h[0] is None: continue
+                yy = float(inv(np.array(h[0]))[1]); pieza(F(6).cil(tuple(M((p0[0], yy - 0.007, p0[1]))), tuple(M((p1[0], yy - 0.002, p1[1]))), 0.0046 if i < 2 else 0.003, 0.0012), lambda p, n: mezcla(mezcla("#cfc09a", "#8a6d45", ss(-0.2, 0.5, nz(p * 60))), "#3d120f", 0.5 * ss(0.1, 0.5, nz(p * 40))), bn if s > 0 or i == 2 and a[1] < 0.73 else bm_, "hueso")
+    if i == 1:   # puntadas de alguien que trató de cerrarlo
+        for k in range(4): zz = 0.745 + k * 0.03; tubo([tuple(M((sx * 0.018, float(inv(np.array(arb.ray_cast(Vector(M((sx * 0.018, 0.3, zz))), Vector((0, -1, 0)))[0]))[1]) + 0.001, zz + 0.004 * sx))) for sx in (-1, -0.5, 0.0, 0.5, 1)][:3], 0.0016, "#1a1512", bn, mat="soga", n=2, lados=5)
+
+
+def atado():
+    """sábana anudada, repleta: se marcan las cosas de adentro, y por arriba asoma lo robado"""
+    b = F(18); b.esf((0, -0.24, 0.78), (0.18, 0.15, 0.17)); b.esf((0.08, -0.3, 0.86), (0.115, 0.1, 0.11)); b.esf((-0.1, -0.22, 0.68), (0.11, 0.11, 0.1)); b.caja((-0.07, -0.33, 0.8), (0.13, 0.12, 0.15), 0.02, Euler((0.3, 0.4, 0.2))); b.caja((0.11, -0.26, 0.7), (0.1, 0.16, 0.08), 0.015, Euler((0.2, -0.5, 0.3))); b.cil((0.02, -0.36, 0.64), (0.06, -0.38, 0.8), 0.045); b.tubo([(0, -0.18, 0.93), (0.02, -0.14, 1.0)], [0.06, 0.028]); b.esf((0.02, -0.135, 1.015), (0.036, 0.032, 0.03))
+    for p, q, w in (((0.1, -0.1, 1.05), (0.15, -0.09, 0.98), 0.02), ((-0.07, -0.13, 1.06), (-0.12, -0.14, 1.0), 0.018), ((0.03, -0.2, 1.08), (0.05, -0.26, 1.07), 0.015)): b.tubo([(0.02, -0.135, 1.015), p, q], [0.022, w, 0.006])
+    sab = tela_usada("#b5aa92", "#8d826b", 8.0, 0.25, barro=0.1, gasta="#d2c9b4", dibujo=lambda Q, N, C: tinte(tinte(C, "#7a3b34", 0.6 * (np.sin((Q[:, 0] * 0.7 + Q[:, 2]) * 130) > 0.75)), "#3a4a5c", 0.5 * (np.sin((Q[:, 0] * 0.7 + Q[:, 2]) * 130 + 1.6) > 0.95)))
+    nu = np.array((0.02, -0.14, 0.97))
+    def jala(Q, N): v = Q - nu; r = np.linalg.norm(v, axis=1); an = np.arctan2(v[:, 0], v[:, 1]); return 0.008 * rampa(0.3, 0.04, r) * (np.abs(np.sin(an * 7 + 1.5 * ruido(Q, 9))) - 0.5)   # la tela tira hacia el nudo
+    bulto_tela("atado", b, 1900, r_fijo("bul"), sab, "tela", voxel=0.0055, post=jala, pliegue=0.009, prio=1.3, suav=10, sem=9)
+    for s in (1, -1): cinta("correa%d" % s, [(s * 0.1, -0.13, 0.86), (s * 0.12, -0.02, 0.765), (s * 0.12, 0.08, 0.745), (s * 0.1, 0.17, 0.66), (s * 0.03, 0.14, 0.55), (0, 0.13, 0.53)], (0.034,) * 6, lambda Q, N, h: np.tile(rgb("#7a6548"), (len(Q), 1)) * (1 + 0.5 * ruido(Q, 40))[:, None], r_fijo("pe"), tris=150, arriba=(s, 0.6, 0.2))
+    vid = lambda a, b: lambda p, n: mezcla(a, b, ss(-0.2, 0.4, nz(p * 30)))
+    pieza(F().torno([(0, 0), (0.034, 0.002), (0.036, 0.01), (0.036, 0.085), (0.026, 0.105), (0.013, 0.12), (0.013, 0.145), (0.016, 0.147), (0.016, 0.157), (0, 0.158)], c=(-0.13, -0.28, 0.9), n=16, rot=Euler((0.3, -0.4, 0))), vid("#4f6b3a", "#33452a"), "bul", "vidrio"); cy2(0.018, 0.14, (0.15, -0.2, 0.98), "#3a6a7a", "bul", rot=(0.2, 0.5, 0), mat="vidrio")
+    box((-0.02, -0.41, 0.83), (0.12, 0.04, 0.085), "#5b2b24", "bul", bev=0.012, mat="cuero", rot=(0.2, 0.2, 0)); box((-0.02, -0.432, 0.845), (0.03, 0.01, 0.02), "#b09a50", "bul", bev=0.003, mat="plastico", rot=(0.2, 0.2, 0)); aro(0.05, 0.007, (0.2, -0.27, 0.8), "#9a8a4a", "bul", rot=(0.4, R90, 0), mat="plastico", n=20, m=6)
+    box((0.07, -0.2, 1.0), (0.07, 0.012, 0.14), "#16181b", "bul", bev=0.006, mat="plastico", rot=(0.2, 0.35, 0.3)); box((0.07, -0.2075, 1.0), (0.06, 0.002, 0.12), "#2f4450", "bul", bev=0.001, mat="vidrio", rot=(0.2, 0.35, 0.3))   # un teléfono
+    cuentas = curva([(0.15, -0.32, 0.8), (0.2, -0.36, 0.7), (0.17, -0.37, 0.6), (0.12, -0.36, 0.63), (0.11, -0.36, 0.74)], 5)
+    for k, p in enumerate(cuentas): pieza(F(8).esf(tuple(p), 0.0095), lambda p, n: mezcla("#d8d0c0", "#8d8270", ss(0, 0.4, nz(p * 60))), "xt2", "plastico")
+    for (bn, l, qs) in (("elR", "R", (0.55, 0.66, 0.77)), ("ebL", "L", (0.7, 0.82))):   # relojes ajenos, uno tras otro
+        a, b_ = P_(bn), P_({"elR": "wrR", "ebL": "wbL"}[bn]); dr = b_ - a
+        for k, u in enumerate(qs): p = a.lerp(b_, u); e = tuple(hacia(dr)); aro(0.0235 - 0.002 * k, 0.0038, tuple(p), ("#8a8d90", "#3a2a1e", "#9a8444")[k], bn, rot=e, mat="plastico" if k != 1 else "cuero", n=16, m=5, esc=(1, 1, 2.2)); nn = V((0, 0.3, 1)); nn = (nn - dr.normalized() * nn.dot(dr.normalized())).normalized(); cy2(0.013, 0.008, tuple(p + nn * 0.025), "#b7b4a6", bn, rot=tuple(hacia(nn)), mat="plastico")
