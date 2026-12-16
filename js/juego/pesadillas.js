@@ -177,11 +177,11 @@ const pesPide=()=>{const k=new URLSearchParams(location.search).get("pesadilla")
 const PES_PR={k:null,t:0,x:0,z:0};
 function pesPrueba(dt){
   const k=PES_PR.k;if(!k)return;
-  if(enemies.some(e=>e.pes&&!e.owner)||(PES_PR.t-=dt)>0)return;PES_PR.t=5;
+  if(enemies.some(e=>e.prueba)||(PES_PR.t-=dt)>0)return;PES_PR.t=5; // cuenta solo las suyas: el mapa siempre tiene otras
   const st=players[0].st,yaw=st.face||0,n=PES.prueba[k],lvl=players[0].prog.lvl;
   for(let i=0;i<n;i++)for(let q=0;q<12;q++){
     const g=yaw+(i-(n-1)/2)*0.22+simRR(-0.1,0.1)*q,r=simRR(13,17)+q*0.4,e=spawnZombieAt(k,st.x-Math.sin(g)*r,st.z-Math.cos(g)*r,{lvl});
-    if(!e)continue;e.leash=300;e.prov=e.alert=6;e.lastX=st.x;e.lastZ=st.z;break;
+    if(!e)continue;e.prueba=true;e.leash=300;e.prov=e.alert=6;e.lastX=st.x;e.lastZ=st.z;break;
   }
 }
 JEFX.apretados.noche=dt=>pesPrueba(dt); // una sola vez por paso
