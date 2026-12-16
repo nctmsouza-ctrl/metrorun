@@ -1,0 +1,37 @@
+// Cómo caminan y varían sus ataques las Pesadillas (pesadillas-ruta.js y pesadillas-ataques.js). Uso: node tests/pesadillas-ia.js
+const { cargarMundo } = require('../sim/cargar-mundo');
+let fallas = 0;
+const { evaluar } = cargarMundo();
+const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3).join(' ') }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} ${nombre} ${JSON.stringify(r)}`); };
+evaluar(`
+  var J = players[0], E, X = -162, Z = 218;
+  var va = (x, z) => Object.assign(J.st, { x, y: 0, z, vx: 0, vy: 0, vz: 0, onGround: true, hp: 1e6, invuln: 0, inmovil: false, pm: false, dashT: 0, agT: 0 });
+  var limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const c of CAMPS) { c.active = false; c.slots = []; } simSemilla(7); NOISES.length = 0; J.prog.lvl = 1; };
+  var nace = (k, x, z) => { E = spawnZombieAt(k, x, z, { lvl: 1, forzar: true }); E.leash = 500; E.pes.pausa = 99; return E; };
+  var caza = () => { for (const e of enemies) { e.prov = e.alert = 9; e.lastX = J.st.x; e.lastZ = J.st.z; } };
+  var muros = [], muro = (x, z, w, d) => muros.push(addBox(x, 0, z, w, 3, d, 'p')), sinMuros = () => { for (const b of muros) { boxes.splice(boxes.indexOf(b), 1); for (const a of GRID.values()) { const i = a.indexOf(b); if (i >= 0) a.splice(i, 1); } } muros = []; RUT.cel.clear(); };
+  // camina s segundos cazando; devuelve cuánto tardó en llegar y cuánto tiempo estuvo empujando una pared
+  var llega = s => { RUT.cel.clear(); let t = 0, pega = 0; for (; t < s; t += 1 / 30) { caza(); E.pes.pausa = 99; const x = E.x, z = E.z; pensarEnemigos(1 / 30); J.st.hp = 1e6; if (E.pes.v > 0.8 && Math.hypot(E.x - x, E.z - z) < E.pes.v / 30 * 0.3) pega += 1 / 30; if (pesD(J.st, E) < (E.jx === 'jauria' ? 7 : 3)) break; } return { t: +t.toFixed(1), pega: +pega.toFixed(2), d: +pesD(J.st, E).toFixed(1) }; };`);
+const TIPOS = ['apretados', 'atrasado', 'balon', 'manoteo', 'jauria'];
+evaluar(`var busca0 = {}; for (const k of ['apretados', 'atrasado', 'manoteo']) { busca0[k] = PES_ES[k].busca; PES_ES[k].busca = null; }`); // aquí solo se mide cómo llegan, sin rondar
+prueba('muroLargo', `const R = {}; let ok = true; for (const k of ${JSON.stringify(TIPOS)}) { limpia(); muro(X, Z - 5, 14, 0.3); va(X, Z); nace(k, X, Z - 9); R[k] = llega(22); sinMuros(); ok = ok && R[k].d < (k === 'jauria' ? 7.1 : 3.1) && R[k].pega < 0.6; } return { ok, R };`);
+prueba('rinconEnU', `const R = {}; let ok = true; for (const k of ${JSON.stringify(TIPOS)}) { limpia(); muro(X, Z - 4, 8, 0.3); muro(X - 4, Z - 7, 0.3, 6); muro(X + 4, Z - 7, 0.3, 6); va(X, Z); nace(k, X, Z - 6.5); R[k] = llega(25); sinMuros(); ok = ok && R[k].d < (k === 'jauria' ? 7.1 : 3.1) && R[k].pega < 0.6; } return { ok, R };`);
+prueba('encerradoAcecha', `limpia(); for (const [x, z, w, d] of [[0, -3, 6.3, 0.3], [0, 3, 6.3, 0.3], [-3, 0, 0.3, 6], [3, 0, 0.3, 6]]) muro(X + x, Z + z, w, d); va(X, Z); nace('apretados', X, Z - 9); const r = llega(15); sinMuros(); return { ok: r.pega < 0.6 && r.d > 3, ...r };`);
+// en los campamentos de verdad: las que cazan desde lejos no pasan el rato empujando paredes
+prueba('mapaReal', `let n = 0, llegan = 0, pega = 0, peor = 0, ms = 0, pasos = 0, mal = []; for (const c of CAMPS.slice(0, 24)) { limpia(); va(c.x, c.z); if (eOverlap({ r: 0.4, h: 1.7, y: 0 }, c.x, c.z)) continue;
+  for (let q = 0; q < 3; q++) { const g = q * 2.1 + 0.4, e = spawnZombieAt(['apretados', 'atrasado', 'jauria'][q], c.x + Math.cos(g) * 22, c.z + Math.sin(g) * 22, { lvl: 1 }); if (!e) continue; limpia(); E = null; nace(['apretados', 'atrasado', 'jauria'][q], c.x + Math.cos(g) * 22, c.z + Math.sin(g) * 22); const t0 = performance.now(), r = llega(24); ms += performance.now() - t0; pasos += r.t * 30; n++; if (r.d < (q === 2 ? 7.1 : 3.1)) llegan++; else mal.push([Math.round(c.x), Math.round(c.z), q, r.d, r.pega, E.pes.R && E.pes.R.tope, E.state]); pega += r.pega; peor = Math.max(peor, r.pega); } }
+  return { ok: llegan / n > 0.8 && pega / n < 0.5, n, llegan, pegaMedia: +(pega / n).toFixed(2), peor, msPaso: +(ms / pasos).toFixed(3), mal: mal.slice(0, 20) };`);
+evaluar('Object.keys(busca0).forEach(k => { PES_ES[k].busca = busca0[k]; }); PES_T.sirena.techo = 0;');
+// ---- ataques: cada uno avisa 1 s o más antes de doler y apartándose no toca ----
+evaluar(`var fuerza = (k, acc, d) => { limpia(); va(X, Z); nace(k, X, Z - d); caza(); E.g.rotation.y = Math.PI; E.obj = J; J.sinLuz = false; E.pes.ult = null; E.pes.rep = 1; E.pes.dura = null; pesEmpieza(E, acc, J); E.pes.pausa = 99; };
+  var sigue = (s, huye) => { const v = []; let td = -1; for (let t = 0; t < s; t += 1 / 60) { if (v[v.length - 1] !== E.pes.acc) v.push(E.pes.acc); if (huye && Math.abs(t - huye) < 0.009) va(X + 7, Z + 5); pensarEnemigos(1 / 60); J.st.invuln = 0; J.st.x += J.st.vx / 60; J.st.z += J.st.vz / 60; J.st.vx *= 0.9; J.st.vz *= 0.9; if (J.st.hp < 1e6 && td < 0) td = t; if (E.pes.acc === 'anda') break; } return { v: v.join(' '), espera: +td.toFixed(2), air: E.air || 0 }; };`);
+for (const [k, acc, d] of [['apretados', 'jalon', 4.5], ['apretados', 'azote', 1.6], ['atrasado', 'amaga', 4], ['balon', 'panza', 2], ['balon', 'rebota', 6], ['sirena', 'toma', 14], ['dearriba', 'encoge', 5], ['dearriba', 'reves', 1.8], ['polillas', 'junta', 7], ['manoteo', 'encoge', 4]])
+  prueba(k + '.' + acc, `fuerza('${k}', '${acc}', ${d}); const r = sigue(5); fuerza('${k}', '${acc}', ${d}); const q = sigue(${acc === 'amaga' ? 1 : 1.9}, ${acc === 'reves' ? 0.65 : k === 'manoteo' ? 1.3 : 0.97}); return { ok: r.espera >= ${acc === 'reves' ? 0.7 : 0.97} && !r.air && q.espera < 0, ...r, seEsquiva: q.espera < 0 };`);
+prueba('sirena.muroTapaElLlanto', `fuerza('sirena', 'toma', 14); muro(X, Z - 3, 5, 0.3); const r = sigue(4); sinMuros(); return { ok: r.espera < 0, ...r };`);
+// peleando 60 s contra alguien que se mueve: usa varios ataques y no repite siempre el mismo
+prueba('variedad', `const R = {}; let ok = true; for (const k of ['apretados', 'atrasado', 'balon', 'sirena', 'dearriba', 'jauria', 'polillas']) { limpia(); const noche = PES_T.polillas.noche, te = PES_T.sirena.techo; PES_T.polillas.noche = -1; PES_T.sirena.techo = 0; va(X, Z); J.sinLuz = false; nace(k, X, Z - 9); E.pes.pausa = 0; const n = {}; let u = '', re = 0, tot = 0;
+  for (let t = 0; t < 60; t += 1 / 60) { caza(); if (!enemies.includes(E)) break; const g = t * 0.5; J.st.x = X + Math.cos(g) * 3; J.st.z = Z + Math.sin(g * 1.3) * 3; J.st.face = g; if (J.st.agT > 0) J.st.zafa = true; pensarEnemigos(1 / 60); J.st.hp = 1e6; J.st.invuln = 0; const a = E.pes, c = k === 'jauria' ? (a.finta ? 'finta' : a.acc) : a.acc; if (a.n !== u) { u = a.n; if (PES.corta.includes(a.acc)) { n[c] = (n[c] || 0) + 1; tot++; } } }
+  PES_T.polillas.noche = noche; PES_T.sirena.techo = te; R[k] = n; ok = ok && Object.keys(n).length >= 2 && Math.max(...Object.values(n)) / tot < 0.9; } return { ok, R };`);
+prueba('turnos', `limpia(); va(X, Z); for (let i = 0; i < 9; i++) nace('apretados', X + Math.cos(i * 0.7) * 5, Z + Math.sin(i * 0.7) * 5).pes.pausa = 0; let max = 0; for (let t = 0; t < 20; t += 1 / 60) { caza(); pensarEnemigos(1 / 60); J.st.hp = 1e6; max = Math.max(max, enemies.filter(e => !PES_CALMA.has(e.pes.acc)).length); } return { ok: max >= 2 && max <= PES.turnos + 1, max };`);
+console.log(fallas ? `✗ ${fallas} con problemas` : '✔ pesadillas-ia');
+process.exit(fallas ? 1 : 0);

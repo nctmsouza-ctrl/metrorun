@@ -75,13 +75,14 @@ function pesMueve(e,vx,vz,dt){
 function pesCamina(e,x,z,vel,dt,mira){
   const a=e.pes,C=PES_T[a.k],dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);
   if(e.frena>0){e.frena-=dt;vel*=HAB.grafitera.tactica.frena;}
-  if(d<0.25)vel=0;
-  let ang=d>0.01?Math.atan2(dz,dx):a.ang;
+  let rx=x,rz=z;if(d>0.6&&C.r<1.2)[rx,rz]=pesRumbo(e,x,z,dt); // las más grandes andan por la calle: van derecho
+  const dr=Math.hypot(rx-e.x,rz-e.z);if(dr<0.25)vel=0;
+  let ang=dr>0.01?Math.atan2(rz-e.z,rx-e.x):a.ang;
   if(a.rodea>0){a.rodea-=dt;ang+=a.lado*1.25;}
   const f=d>0.25||mira!=null?ariEncara(e,mira??ang,C.giro,dt):0;
   a.v+=clamp(vel*(mira!=null?1:Math.max(0.15,Math.cos(Math.min(f,1.4))))-a.v,-14*dt,(C.arranque||9)*dt);
   const k=pesMueve(e,Math.cos(ang)*a.v,Math.sin(ang)*a.v,dt);
-  if(a.v>0.8&&k<0.35){if((a.traba+=dt)>0.3){a.traba=0;if(eOverlap(e,e.x,e.z))pesLibra(e);a.rodea=simRR(0.5,1);a.lado=simRnd()<0.5?1:-1;}}else a.traba=Math.max(0,a.traba-dt);
+  if(a.v>0.8&&k<0.35){if((a.traba+=dt)>0.3){a.traba=0;if(eOverlap(e,e.x,e.z))pesLibra(e);if(a.R){a.R.L=null;a.R.t=0;}a.rodea=simRR(0.3,0.6);a.lado=pesRecta(e,e.x,e.z,e.x+Math.cos(ang+1.25),e.z+Math.sin(ang+1.25))?1:-1;}}else a.traba=Math.max(0,a.traba-dt);
   a.ang=ang;return a.v*Math.min(1,k);
 }
 // quedó metida en un muro (nació muy justa o la empujaron): al lugar libre más cercano
@@ -126,7 +127,8 @@ function pesAnda(e,a,dt,C){
   }
   if(e.ret)return pesCamina(e,e.home.x,e.home.z,C.vel,dt);
   patrolEnemy(e,1);if(!_wm[0]&&!_wm[1])return pesQuieta(e,dt);
-  return pesCamina(e,e.x+_wm[0]*3,e.z+_wm[1]*3,C.anda,dt);
+  if(a.R&&a.R.tope){a.R.tope=false;a.R.L=null;e.wt=0;if(e.slot===0&&e.camp&&e.camp.patrol&&e.camp.patrol.length)e.camp.patrolIndex=(e.camp.patrolIndex+1)%e.camp.patrol.length;} // a ese punto no se llega: al siguiente
+  return pesCamina(e,e.tx,e.tz,C.anda,dt);
 }
 
 /* ---- aparecer ---- */

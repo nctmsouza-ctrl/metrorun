@@ -59,11 +59,13 @@ function polAnima(e,dt){
   const m=e.zm,a=e.pes,t=performance.now()/1000,L=m.pol||(m.pol=polNube(e)),viva=clamp(e.hp/e.max,0.15,1),n=Math.ceil(POL.n*viva);m.polN=n;
   const acc=a.acc,c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),ha=acc==="forma"?ariSuave(a.t/0.6):0,j=e.obj&&!enRed?e.obj.st:null;
   const J=j||(acc==="envuelve"?[st,...[...otros.values()].map(o=>o.pos)].reduce((b,p)=>!b||Math.hypot(p.x-e.x,p.z-e.z)<Math.hypot(b.x-e.x,b.z-e.z)?p:b,null):null),cx=acc==="envuelve"&&J?lerp(e.x,J.x,0.6):e.x,cz=acc==="envuelve"&&J?lerp(e.z,J.z,0.6):e.z;
-  const vel=acc==="forma"?7:acc==="envuelve"?9:acc==="dispersa"?3:3.4;
+  const fl=acc==="flecha",ju=acc==="junta"?ariSuave(a.t/0.7):fl?1:0;
+  const vel=fl?16:ju?7:acc==="forma"?7:acc==="envuelve"?9:acc==="dispersa"?3:3.4;
   for(let i=0;i<n;i++){
     const p=L[i],g=p.g+t*p.f*(i%2?1:-1)*(acc==="envuelve"?2.6:1);let x,y,z;
     if(ha>0){const q=POL.gente[i%POL.gente.length],w=Math.sin(t*9+p.o)*0.03,k=1.12;x=(q[0]+w)*k;z=q[2]*k;y=q[1]*k+Math.sin(t*2)*0.04+0.1;const X=x*c+z*s,Z=-x*s+z*c;x=lerp(e.x+Math.cos(g)*p.r,e.x+X,ha);z=lerp(e.z+Math.sin(g)*p.r,e.z+Z,ha);y=e.y+y;}
     else if(acc==="envuelve"){const r=0.42+p.r*0.42;x=cx+Math.cos(g)*r;z=cz+Math.sin(g)*r;y=e.y+0.25+p.h*1.75+Math.sin(t*4+p.o)*0.12;}
+    else if(ju){const w=p.r*lerp(1,0.2,ju),lg=(p.h-0.5)*(fl?3.4:2.2)*ju,X=Math.cos(g*2)*w;x=e.x+X*c+lg*s;z=e.z-X*s+lg*c;y=e.y+1.3+Math.sin(g*2)*w+Math.sin(t*38+p.o)*0.04;} // se aprietan en una flecha
     else if(acc==="dispersa"){const r=p.r*3.4;x=e.x+Math.cos(g*0.4)*r;z=e.z+Math.sin(g*0.4)*r;y=e.y+1.2+p.h*3.4;}
     else{const r=p.r*(0.8+0.25*Math.sin(t*1.3+p.o));x=e.x+Math.cos(g)*r;z=e.z+Math.sin(g)*r;y=e.y+1.1+p.h*1.9+Math.sin(t*2.1+p.o)*0.25;}
     const dx=x-p.x,dy=y-p.y,dz=z-p.z,d=Math.hypot(dx,dy,dz);if(d>14){p.x=x;p.y=y;p.z=z;continue;}

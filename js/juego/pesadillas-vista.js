@@ -96,14 +96,14 @@ function pesApunta(e,ox,oy,oz,dx,dy,dz){
 /* ---- sonido ---- */
 function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,...o});}
 const PES_SON={
-  apretados:{frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
-  atrasado:{patea:[["grunido",0.8]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["grunido",0.6]]},
-  balon:{silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
-  sirena:{alza:[["inhalan",1]],grita:[["grito",2.2]]},
-  dearriba:{polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
+  apretados:{jalon:[["ruge",0.5],["plastico",0.8]],azote:[["ruge",0.8]],frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
+  atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.8]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["grunido",0.6]]},
+  balon:{panza:[["grunido",1.1]],rebota:[["valvula",0.7],["plastico",1.2]],bote:[["gas",0.8]],aplasta:[["martillazo",1.2],["pisada",1.6]],silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
+  sirena:{toma:[["inhalan",0.7]],llora:[["grito",1]],alza:[["inhalan",1]],grita:[["grito",2.2]]},
+  dearriba:{encoge:[["cruje",1]],brinca:[["grunido",1]],reves:[["cruje",1.1]],polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
   jauria:{salta:[["grunido",1]],huye:[["grunido",0.4]]},
-  polillas:{forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
-  manoteo:{tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
+  polillas:{junta:[["aleteo",2]],flecha:[["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
+  manoteo:{encoge:[["monedas",0.7],["cruje",0.4]],brinca:[["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
 };
 function pesSuena(e){for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
 

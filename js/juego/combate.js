@@ -167,7 +167,7 @@ function patrolEnemy(e,sp){
     if(e.slot===0){c.patrolIndex=(c.patrolIndex+1)%c.patrol.length;c.patrolWait=DG_.esperaPatrulla||2.2;}
     _wm[0]=_wm[1]=0;return;
   }
-  _wm[0]=dx/d*sp;_wm[1]=dz/d*sp;
+  e.tx=e.x+dx;e.tz=e.z+dz;_wm[0]=dx/d*sp;_wm[1]=dz/d*sp;
 }
 function updateCampGroups(dt){
   for(const c of CAMPS){
@@ -500,7 +500,7 @@ function updCamps(dt){
 }
 // un paso de todos los enemigos y sus ataques. Los que están lejos y tranquilos piensan 1 de cada 3 pasos
 function pensarEnemigos(dt){
-  _eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
+  pesRutaPaso(dt);_eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
   for(let i=0;i<_eb.length;i++){
     const e=_eb[i];
     e.espera=(e.espera||0)+dt;

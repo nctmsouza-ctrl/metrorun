@@ -806,13 +806,21 @@ _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios
 _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él_
 `AHO:24` `AHO_ACC:25` `AHO_SOLO:26` `AHO_AGUA:27` `ahogadoAire:33` `ahogadoNoche:41` `ahogadoLlega:48` `ahoTapaPara:56` `ahogadoModelo:61` `ahogadoPrepara:62` `ahoPoner:66` `ahoAsoma:67` `AHO_PUNTOS:71` `ahogadoApunta:73` `ahoFrente:83` `ahogadoParte:84` `ahogadoGolpe:92` `ahoElige:143` `ahoEmpieza:153` `ahoAgarra:160` `ahoTapaCerca:165` `ahoLleva:166` `ahoSuelta:167` `ahogadoPiensa:172` `ahogadoVer:228` `ahogadoRecibe:234`
 
-## js/juego/pesadillas.js — 14 KB, 188 líneas
+## js/juego/pesadillas.js — 14 KB, 190 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:88` `pesQuieta:89` `pesCielo:91` `pesAlto:93` `pesPiensa:96` `pesSabe:106` `pesAnda:112` `pesElige:134` `pesPrepara:140` `pesGolpe:148` `pesBota:153` `pesLlama:155` `pesVer:158` `pesRecibe:164` `pesModelo:170` `PES_PR:177` `pesPrueba:178`
+`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:89` `pesQuieta:90` `pesCielo:92` `pesAlto:94` `pesPiensa:97` `pesSabe:107` `pesAnda:113` `pesElige:136` `pesPrepara:142` `pesGolpe:150` `pesBota:155` `pesLlama:157` `pesVer:160` `pesRecibe:166` `pesModelo:172` `PES_PR:179` `pesPrueba:180`
 
-## js/juego/pesadillas-mentes.js — 22 KB, 283 líneas
+## js/juego/pesadillas-ruta.js — 6 KB, 83 líneas
+_0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado_
+`RUT:5` `RUT_V:7` `pesRutaPaso:8` `pesCelda:10` `pesRecta:18` `pesDerecho:30` `pesTraza:35` `pesRumbo:62`
+
+## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
-`pesRevienta:91` `pesSuelta:158` `pesMuerde:221` `pesVuela:229` `PES_ROBO:252` `PES_QUIERE:253` `pesDevuelve:261` `pesTrepaTodo:268`
+`pesRevienta:91` `pesSuelta:158` `pesMuerde:221` `pesVuela:229` `PES_ROBO:253` `PES_QUIERE:254` `pesDevuelve:262` `pesTrepaTodo:269`
+
+## js/juego/pesadillas-ataques.js — 13 KB, 144 líneas
+_ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado al recibir un golpe_
+`PES_MAS:8` `PES_PLAN:25` `PES_CALMA:33` `pesEscoge:35` `pesRonda:43`
 
 ## js/juego/pesadillas-grandes.js — 18 KB, 194 líneas
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
@@ -922,13 +930,13 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
 
-## js/juego/pesadillas-poses.js — 21 KB, 205 líneas
+## js/juego/pesadillas-poses.js — 23 KB, 220 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_POSE:25` `pesNuevo:135` `pesAnima:139` `pesDesdeRaiz:183` `pesPie:185` `pesFormas:197`
+`PESP:7` `PES_POSE:25` `pesNuevo:150` `pesAnima:154` `pesDesdeRaiz:198` `pesPie:200` `pesFormas:212`
 
-## js/juego/pesadillas-polillas.js — 12 KB, 94 líneas
+## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
-`POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:75` `polCae:84` `polFocos:89`
+`POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
 ## js/juego/pesadillas-vista.js — 18 KB, 205 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_

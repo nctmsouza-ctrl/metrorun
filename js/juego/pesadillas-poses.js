@@ -26,10 +26,12 @@ const PES_POSE={
   apretados(e,a,m,g,t,u,k,f){
     // tres personas, no un bloque: cada una respira, se tuerce y tironea por su cuenta; el peso pasa de un par de piernas al otro
     const s=Math.sin(f),C=PES_T.apretados,caza=e.prov>0,mi=a.x[0],re=Math.sin(t*1.9),cab=m.K.cab;
-    let to=-0.05-0.07*k,ca=0.02,br=caza?0.65:0,lej=-0.72,alt=1.3,ja=caza?0.1:-0.12,tir=caza?1:0.5,de=caza?0.1:0.35,jala=0;
+    let to=-0.05-0.07*k,ca=0.02,br=caza?0.65:0,lej=-0.72,alt=1.3,ja=caza?0.1:-0.12,tir=caza?1:0.5,de=caza?0.1:0.35,jala=0,ab=0.5;
     g("hips",0,s*0.07*k,s*0.07*k);m.o[0]=s*0.05*k;m.o[1]=-0.035*k-0.03*Math.abs(Math.cos(f))*k+re*0.004;
     if(a.acc==="frenada"){const q=_ps(u/0.16),v=_ps((u-C.frenada+0.25)/0.25);to=0.26*q-0.24*v;ca=0.75*q-0.55*v;br=1;lej=lerp(-0.2,-0.5,v);alt=1.8;m.o[2]=0.14*q-0.04*v;m.o[1]-=0.09*q;ja=0.5*q;tir=2.4;de=-0.35;jala=q;m.rap=22;}
     else if(a.acc==="empujon"){to=-0.48;ca=0.42;br=1;lej=-1.08;alt=1.4;m.o[2]=-0.18;m.o[1]-=0.1;ja=0.55;tir=1.6;de=0.75*_ps(u/0.2)-0.3;m.rap=28;}
+    else if(a.acc==="jalon"){const q=_ps(u/0.4),v=_ps((u-C.jala)/0.1),w=_ps((u-C.jala-0.12)/0.2);to=0.22*q-0.6*v+0.5*w;ca=0.3*q;br=1;lej=-0.35-0.2*q-0.95*v+0.9*w;alt=1.5-0.2*v;ja=0.2*q+0.4*v;tir=1.8;de=-0.3+0.9*w;m.o[2]=0.1*q-0.2*v;m.rap=v>0?34:14;}
+    else if(a.acc==="azote"){const q=_ps(u/0.5),v=_ps((u-C.azota*0.9)/0.15);to=0.15*q-0.3*v;ca=-0.35*q+0.5*v;br=1;lej=-0.3-0.2*v;alt=1.05+0.4*v;ab=0.35+0.65*v;ja=0.3*q;tir=2;de=0.6;m.o[1]-=0.16*q*(1-v);g("hips",0,0.55*q*(1-v));m.rap=v>0?30:12;}
     else if(a.acc==="recupera"){const q=1-_ps(u/C.recupera);to=-0.34*q;ca=-0.3*q;br=0.2;ja=0.2*q;m.o[1]-=0.08*q;}
     for(const [l,q,i] of [["L",-1,0],["C",0,1],["R",1,2]]){
       const viva=a.x[1]&1<<i,w=t*(1.5+i*0.23)+i*2.1,r=Math.sin(w),on=Math.sin(f-0.5-i*0.5)*k;
@@ -43,7 +45,7 @@ const PES_POSE={
     }
     for(const [l,q] of [["L",1],["R",-1]]){const w=Math.sin(t*2.3+q)*0.12,v=de+w;g("xd"+l,0,0,q*v);g("xe"+l,0,0,q*(v*1.3+0.1));g("xp"+l,-v*0.5,0,q*v*0.3);}
     if(mi){const l=mi===1?-1:1;m.o[0]=-l*0.32;g("hips",-0.12,0,l*(0.1+0.16*s));m.o[1]-=0.07*Math.abs(s);} // la mitad cojea
-    m.man[4]=[br,-0.5,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,0.5,alt-re*0.05,lej+Math.cos(t*2.7)*0.04];
+    m.man[4]=[br,-ab,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab,alt-re*0.05,lej+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
     const C=PES_T.atrasado,s=Math.sin(f),s2=Math.sin(f-0.7),re=Math.sin(t*2.1),x="x_m"+m.K.cab;let ja=0.05+re*0.05+k*(0.16+0.14*s);
@@ -58,6 +60,7 @@ const PES_POSE={
       case"carga":ja=0.6;m.o[1]-=0.1;g("cu",-0.1);g("ca",0.3);m.rap=20;break;
       case"derrapa":{const q=_ps((u-0.1)/0.35);m.man[3]=[1-_ps((u-0.6)/0.15),lerp(1.05,-0.75,q),0.62,lerp(-0.1,-1.05,q)];g("hips",0,0,-0.22);g("sp",0,lerp(-0.5,0.5,q));m.o[1]=-0.16;m.rap=26;break;}
       case"maletin":{const v=C.maletin,q=_ps(u/(v*0.75)),w=_ps((u-v*0.86)/0.12);ja=0.15+0.55*w;g("hips",0.35*q*(1-w));g("sp",0.45*q-0.75*w);g("ca",-0.2*q);m.man[3]=[1-_ps((u-v-0.2)/0.25),lerp(0.36,0.14,w),lerp(0.2+1.75*q,0.14,w),lerp(-0.35,-1.15,w)];m.man[2]=[0.8*q*(1-w),-0.4,1.1,-0.5];m.rap=w>0?34:14;break;}
+      case"amaga":{const l=(u<C.amaga*0.45?1:-1);ja=0.35;m.o[1]-=0.1;g("hips",0,0,0.2*l*Math.sin(t*5));g("sp",0,0.25*l);m.man[3]=[0.7,0.5,0.75,-0.35];m.rap=18;break;}
       case"aturdido":{ja=0.35+0.1*Math.sin(t*2);m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);break;}
       case"recupera":m.o[1]=-0.12;g("cu",-0.2);ja=0.3;break;
     }
@@ -73,6 +76,10 @@ const PES_POSE={
       case"abraza":L=[1,0.12,1.35,-1.12];R=[1,-0.12,1.2,-1.12];g("pan",-0.16);g("ca",-0.35);m.o[0]=Math.sin(t*9)*0.05;m.rap=24;ja=0.35+0.2*Math.sin(t*9);de=0.8;break;
       case"revienta":{const q=_ps(u/C.revienta);ja=0.2+0.6*q;de=-0.3*q;tir(1+q*2,70);m.infla=1+0.22*q;g("pan",0.22*q);g("ca",0.7*q);L=[1,-0.75,1.75,-0.6];R=[1,0.75,1.75,-0.6];m.rap=26;break;}
       case"cohete":m.lib=1;tir(1.5,60);g("hips",Math.sin(t*7)*0.5,0,Math.sin(t*9)*0.5);L=[1,-1.1,1.9+Math.sin(t*14)*0.3,-0.2];R=[1,1.1,1.9+Math.cos(t*13)*0.3,-0.2];m.rap=18;ja=0.7;de=-0.3;break;
+      case"panza":{const q=_ps(u/0.5),v=_ps((u-C.panza)/0.12);g("hips",0.16*q-0.1*v);g("pan",0.3*q-0.5*v);g("ca",0.25*q-0.4*v);m.o[2]=0.2*q-0.4*v;m.infla=1+0.1*q;L=[1,-1.1,1.2+0.3*q,0.1*q-0.2];R=[1,1.1,1.2+0.3*q,0.1*q-0.2];m.rap=v>0?32:12;ja=0.5*v;break;}
+      case"rebota":{const q=_ps(u/0.6);tir(q*0.6,38);m.o[1]=-0.34*q;g("pan",-0.12*q);g("ca",0.35*q);m.infla=1-0.06*q;L=[q,-0.9,0.6,0.35];R=[q,0.9,0.6,0.35];m.rap=14;ja=0.05;break;}
+      case"bote":m.lib=1;m.infla=1.08;g("pan",0.15);g("ca",-0.3);L=[1,-1.2,1.9,-0.2];R=[1,1.2,1.9,-0.2];m.rap=24;ja=0.6;de=0.8;break;
+      case"aplasta":{const q=1-_ps(u/0.6);m.o[1]=-0.36*q;m.infla=1+0.12*q*Math.cos(u*22);g("pan",-0.1*q);ja=0.4*q;m.rap=30;if(u<0.05)puff(e.x,e.y+0.2,e.z,26,0x6b6459,7,1.5,2,0.9);break;}
       case"recupera":g("pan",-0.1);ja=0.4;break;
     }
     g("x_m"+m.K.cab,-ja);for(const l of"LR"){g("xd"+l,-de);g("xe"+l,-de*1.2);g("xp"+l,-de*0.4);}
@@ -85,6 +92,9 @@ const PES_POSE={
     const ti=Math.pow(Math.max(0,Math.sin(t*0.9+e.id)),18);g("em",-0.1*ti,0.5*ti*Math.sin(t*0.37),0.25*ti);g("cu",Math.sin(f*2)*0.05*k,Math.sin(f-0.8)*0.1*k);g("sp",0,s*0.07*k,-Math.sin(f-0.5)*0.05*k);
     if(a.acc==="alza"){const q=_ps(u/(C.alza*0.8));m.est=q;co(q);g("pe",0.16*q);g("cu",0.25*q);g("em",0.45*q);L=[q,-0.5,2.1+1.25*q,-0.15];R=[q,0.5,2.1+1.25*q,-0.15];m.rap=14;de=-0.2*q;}
     else if(a.acc==="grita"){const q=1-_ps((u-C.grita+0.4)/0.4),v=Math.sin(t*46)*0.05;m.est=q;co(1.25*q);g("sp",-0.18*q);g("cu",-0.2*q+v);g("em",0.12*q+v,v);L=[q,-1.05,2.35,0.35];R=[q,1.05,2.35,0.35];m.rap=22;de=-0.35+Math.sin(t*50)*0.1;}
+    else if(a.acc==="toma"){const q=_ps(u/(C.toma*0.7));m.est=0.4*q;co(0.7*q);g("sp",0.25*q);g("cu",0.4*q);g("em",0.35*q);L=[q,-0.28,1.75,-0.35];R=[q,0.28,1.75,-0.35];m.rap=12;de=0.5*q;}
+    else if(a.acc==="llora"){const v=Math.sin(t*52)*0.04;m.est=0.5;co(1);g("sp",-0.4);g("cu",-0.3+v);g("em",-0.1+v);L=[1,-0.4,1.5,-0.75];R=[1,0.4,1.5,-0.75];m.rap=20;de=-0.3;
+      const c=-Math.sin(e.g.rotation.y),w=-Math.cos(e.g.rotation.y);for(let i=0;i<3;i++){const d=1+Math.random()*(C.lloraLargo-2);if(!tapado(e.x,e.y+1.6,e.z,e.x+c*d,e.y+1.3,e.z+w*d))puff(e.x+c*d,e.y+1.1+Math.random()*0.6,e.z+w*d,1,0xb9c4c8,1.6,0.3,0,0.45);}}
     for(const l of"LR"){g("xd"+l,-de);g("xe"+l,-de*1.2);g("xp"+l,-de*0.4);}
     m.man[2]=L;m.man[3]=R;
   },
@@ -99,6 +109,9 @@ const PES_POSE={
       case"aterriza":{const q=1-_ps(u/0.5);m.o[1]=-0.2*q;g("ca",0.3);m.rap=20;break;}
       case"arrastra":ja=0.25+0.3*Math.abs(Math.sin(t*11));de=0.8;m.o[1]=0.12;g("cuerpo",0.2);g("cu",-0.2);g("ca",-0.1+Math.sin(t*11)*0.25);m.man[0]=[1,0.22,0.55,-0.85];m.man[3]=[1,-0.22,0.55,-0.85];m.rap=18;break;
       case"zarpa":{const v=C.zarpa,q=_ps(u/(v*0.7)),w=_ps((u-v*0.86)/0.12),z=1-_ps((u-v-0.1)/0.25);m.o[1]=0.28*q*(1-w);g("cuerpo",0.5*q*(1-w)-0.15*w);for(const i of [0,3]){const l=i?-1:1;m.man[i]=[z,l*lerp(0.55,0.16,w),lerp(0.2+1.1*q,0.12,w),lerp(-0.8,-1.6,w)];}m.rap=w>0?34:14;ja=0.15+0.4*w*z;de=-0.4*q+1.1*w;break;}
+      case"encoge":{const q=_ps(u/0.4);m.o[1]=-0.16*q;m.o[2]=0.2*q;m.o[0]=Math.sin(t*40)*0.01*q;g("cuerpo",-0.12*q);g("cu",0.35*q);g("ca",0.3*q);ja=0.3*q;de=-0.3*q;m.rap=14;break;}
+      case"brinca":m.lib=1;ja=0.6;de=-0.5;g("cuerpo",0.25);g("ca",0.2);m.man[0]=[1,0.5,0.6,-1.2];m.man[3]=[1,-0.5,0.6,-1.2];m.rap=26;break;
+      case"reves":{const q=_ps(u/(C.reves*0.6)),w=_ps((u-C.reves*0.85)/0.14),z=1-_ps((u-C.reves-0.15)/0.25);g("cuerpo",0.15*q,(0.5*q-1.0*w)*z);m.man[0]=[z,lerp(1.25*q,-0.6,w),0.7,lerp(-0.5,-1.4,w)];m.rap=w>0?34:16;ja=0.45*q;de=-0.4*q+1.1*w;break;}
       case"trepa":m.tecT=_ps(u/0.6);m.lib=m.tec<0.9?1:0;break;
     }
     g("x_m"+m.K.cab,-ja);for(const i of[0,3]){const q=de+0.22*Math.sin(t*6+i);g("xd"+i,-q);g("xe"+i,-q);g("xp"+i,-q*0.4);}
@@ -123,6 +136,8 @@ m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.
     m.man[4]=[0.5,-0.26,0.62+Math.sin(t*6)*0.03,-0.42];m.man[5]=[0.5,0.26,0.62+Math.cos(t*6)*0.03,-0.42];
     switch(a.acc){
       case"tintinea":{const q=_ps(u/0.25);m.o[1]+=0.12*q;g("pe",0.25*q);g("ca",0.1,0,0.3*Math.sin(t*12));m.man[5]=[q,0.3,1.12,-0.38+Math.sin(t*26)*0.05];m.man[4]=[q,-0.34,0.8,-0.5];m.rap=20;ja=0.2+0.15*Math.sin(t*24);break;}
+      case"encoge":{const q=_ps(u/0.35);m.o[1]=-0.16*q;g("pe",-0.3*q);g("ca",0.3*q,0,0.25*Math.sin(t*16));m.man[4]=[q,-0.35,0.25,-0.3];m.man[5]=[q,0.35,0.25,-0.3];m.rap=18;ja=0.3*q;break;}
+      case"brinca":m.lib=1;g("pe",0.5);m.man[4]=[1,-0.5,1.0,-0.3];m.man[5]=[1,0.5,1.0,-0.3];m.rap=26;ja=0.6;de=-0.4;break;
       case"manotea":{const q=_ps(u/0.16);g("pe",-0.35);m.man[4]=[1,-0.08,0.85,lerp(-0.3,-1.25,q)];m.man[5]=[1,0.14,0.75,lerp(-0.2,-1.15,q)];m.rap=34;ja=0.7;de=q<0.9?-0.4:0.9;break;}
       case"huye":if(a.x[1]){m.trep=1;}if(a.x[0])m.man[5]=[1,0.14,0.72,-0.4];m.rap=18;ja=0.25;break;
     }

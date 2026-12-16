@@ -226,7 +226,7 @@ function pesMuerde(e,j,C){
 
 /* ================= Las Polillas del Apagón ================= */
 const pesLuz=j=>!j.npc&&!(SIN_DIBUJO||j!==players[0]?j.sinLuz:!LINT.on); // ¿lleva la linterna prendida?
-function pesVuela(e,x,z,vel,dt){const g=Math.atan2(z-e.z,x-e.x),d=Math.hypot(x-e.x,z-e.z),v=Math.min(vel,d/Math.max(dt,1e-3));
+function pesVuela(e,x,z,vel,dt){if(Math.hypot(x-e.x,z-e.z)>1)[x,z]=pesRumbo(e,x,z,dt);const g=Math.atan2(z-e.z,x-e.x),d=Math.hypot(x-e.x,z-e.z),v=Math.min(vel,d/Math.max(dt,1e-3));
   const nx=e.x+Math.cos(g)*v*dt,nz=e.z+Math.sin(g)*v*dt;if(!pointInBox(nx,e.y+1.6,e.z,0.15))e.x=nx;if(!pointInBox(e.x,e.y+1.6,nz,0.15))e.z=nz;e.y=groundYAt(e.x,e.z,e.y);if(d>0.5)ariEncara(e,g,5,dt);return v;}
 PES_ES.polillas={
   golpe(e,a,dmg,z,j,C,kb){ // una bala mata a pocas; algo que abarque las dispersa
@@ -237,7 +237,8 @@ PES_HACE.polillas={
     e.state="chase";if((a.luzT=(a.luzT??0)-dt)<=0){a.luzT=simRR(2,3.5);a.foco=null;let b=45;for(const l of LS){if(l.in||l.y>14)continue;const d=Math.hypot(l.x-e.x,l.z-e.z)+Math.hypot(l.x-e.home.x,l.z-e.home.z)*0.5;if(d<b){b=d;a.foco=l;}}}
     const osc=pesNoche()>C.noche||pesCielo(e.x,e.z,e.y)>0;let j=null,bd=C.ver;
     if(osc&&a.pausa<=0)for(const q of players){const d=pesD(q.st,e);if(d<bd&&pesSirve(q)&&(pesLuz(q)||d<2)&&!tapado(e.x,e.y+1.6,e.z,q.st.x,q.st.y+1.2,q.st.z)){bd=d;j=q;}}
-    if(j){e.obj=j;e.prov=3;if(bd<5)return pesEmpieza(e,"forma",j)?0:0;return pesVuela(e,j.st.x,j.st.z,C.vel,dt);}
+    if(j){e.obj=j;e.prov=3;const fl=a.ult==="forma"&&a.moneda;if(bd<(fl?10:5)){a.ult=fl?"junta":"forma";a.moneda=simRnd()<0.6;a.rep=0;pesEmpieza(e,a.ult,j);return 0;} // abrazo o flecha (pesadillas-ataques.js)
+      return pesVuela(e,j.st.x,j.st.z,C.vel,dt);}
     const f=a.foco||e.home,g=performance.now()/2300+e.id;return pesVuela(e,f.x+Math.cos(g)*1.2,f.z+Math.sin(g)*1.2,C.anda,dt);
   },
   forma(e,a,dt,C){if(e.obj)ariEncara(e,pesHacia(e,e.obj.st),6,dt);if(a.t>=C.forma){a.pica=0;a.sin=0;pesPoner(e,"envuelve");}return 0;},
