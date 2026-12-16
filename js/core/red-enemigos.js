@@ -117,7 +117,7 @@ function redVer(w,j){
   for(const [,e] of L){
     ya.add(e.id);
     if(!V.has(e.id))n.push([e.id,e.bossKey||e.variant,e.lvl,Math.ceil(e.max),red2(e.sc),e.name]);
-    const f=(e.zm.atk>0.15?ZF.ataca:0)|(e.prov>0?ZF.enojado:0)|(e.stun>0?ZF.quieto:0)|(e.agacha?ZF.agacha:0)|(e.apunta?ZF.apunta:0);
+    const f=(e.zm.atk>0.15?ZF.ataca:0)|(e.prov>0?ZF.enojado:0)|(e.stun>0?ZF.quieto:0)|(e.agacha?ZF.agacha:0)|(e.apunta?ZF.apunta:0)|(e.y>9?MT.piso(e.y)<<8:0); // desde el bit 8: el piso de la torre en que anda
     const a=[e.id,Math.round(e.x*50),Math.round(e.z*50),Math.round(e.g.rotation.y*50),Math.ceil(e.hp),f,Math.round((e.air||0)*20)],k=a.join();
     if(V.get(e.id)!==k){V.set(e.id,k);m.push(...a);}
   }
@@ -187,7 +187,7 @@ function redEnemigosEstado(m){
       B.push(a);if(B.length>14)B.shift();
       e.hp=M[i+4];const f=M[i+5];
       if(f&ZF.ataca&&!e.atacaba)zAttack(e);
-      e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;e.agacha=!!(f&ZF.agacha);e.apunta=!!(f&ZF.apunta);if(e.hu)e.h=e.agacha?1.2:1.8;
+      e.piso=f>>8;e.atacaba=!!(f&ZF.ataca);e.prov=f&ZF.enojado?1:0;e.stun=f&ZF.quieto?0.2:0;e.agacha=!!(f&ZF.agacha);e.apunta=!!(f&ZF.apunta);if(e.hu)e.h=e.agacha?1.2:1.8;
     }
     if(m.z.j)arieteRecibe(m.z.j);
     if(m.z.s)sudarioRecibe(m.z.s);
@@ -245,7 +245,7 @@ function updZombisRed(dt){
     const p=B[0],q=B[1]||p,u=q===p?1:clamp((t-p.t)/(q.t-p.t||1),0,1),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);
     const nuevo=!e.g.visible,mv=nuevo||dt<=0?0:Math.hypot(x-e.x,z-e.z)/dt;
     e.vmed=(e.vmed||0)+(mv-(e.vmed||0))*Math.min(1,10*dt);
-    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air&&!e.pes?e.y:groundYAt(x,z,e.y);
+    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air&&!e.pes?e.y:groundYAt(x,z,e.piso?MT.y(e.piso):Math.min(e.y,9));
     let r=q.r-p.r;while(r>Math.PI)r-=6.2832;while(r<-Math.PI)r+=6.2832;
     e.g.rotation.y=p.r+r*u;
     e.flash-=dt;e.g.visible=true;

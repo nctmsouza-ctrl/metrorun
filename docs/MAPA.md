@@ -220,9 +220,13 @@ _dens: piezas por m² de piso_
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 `PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:102` `pjTabiques:122` `pjFrente:130` `pjColumnas:157` `pjMacetero:161` `pjBasurero:163` `pjBanca:164` `pjDecoracion:165` `pjPatioComidas:179`
 
-## js/mundo/maipu-pajaritos-torre.js — 22 KB, 166 líneas
+## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
+_recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
+`PT_ESCENA_Z:8` `PT_SANGRE:9` `ptVolcada:11` `ptSacos:12` `ptColchon:13` `ptVela:14` `ptBalon:15` `PT_ESCENA:17` `ptEscena:59`
+
+## js/mundo/maipu-pajaritos-torre.js — 22 KB, 172 líneas
 _planta del piso (en L) sin el núcleo_
-`PT_CUARTOS:19` `PT_TIPOS:21` `ptMarco:22` `ptPunto:24` `ptFijo:27` `ptLuzDia:46` `ptPuertasAscensor:48` `ptNucleo:59` `ptGenerador:77` `ptVentanal:87` `ptTab:92` `ptPiso:94` `ptCamilla:110` `ptAmueblar:114` `PT_ARMA:127` `ptVer:159`
+`PT_CUARTOS:19` `PT_TIPOS:21` `ptMarco:22` `ptPunto:24` `ptSuelo:27` `ptFijo:33` `ptLuzDia:52` `ptPuertasAscensor:54` `ptNucleo:65` `ptGenerador:83` `ptVentanal:93` `ptTab:98` `ptPiso:100` `ptCamilla:116` `ptAmueblar:120` `PT_ARMA:133` `ptVer:165`
 
 ## js/mundo/maipu-pajaritos.js — 27 KB, 223 líneas
 _vacío del atrio, escalas fijas y mecánicas (las usan las losas, el interior y los muebles)_
@@ -730,9 +734,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/combate.js — 24 KB, 545 líneas
+## js/juego/combate.js — 24 KB, 546 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:74` `rayHit:81` `hurt:116` `sumarXP:137` `addXP:138` `CC_:148` `DG_:149` `THREAT:150` `threatDanger:151` `campAlert:154` `patrolEnemy:159` `updateCampGroups:172` `campTarget:179` `directorBudget:188` `spawnEnemy:201` `groundYAt:202` `eOverlap:210` `moveEnemy:217` `hitEnemy:227` `killEnemy:256` `premioEnemigo:274` `wander:287` `separateEnemies:299` `dibujarEnemigo:318` `updLights:336` `ss:369` `updZone:373` `lvSprite:386` `lvColor:406` `HBMAT:407` `spawnZombieAt:410` `spawnMob:446` `removeEnemy:458` `repartirHorda:460` `updCamps:473` `pensarEnemigos:502` `updCombat:516`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:74` `rayHit:81` `hurt:116` `sumarXP:137` `addXP:138` `CC_:148` `DG_:149` `THREAT:150` `threatDanger:151` `campAlert:154` `patrolEnemy:159` `updateCampGroups:172` `campTarget:179` `directorBudget:188` `spawnEnemy:201` `groundYAt:202` `eOverlap:211` `moveEnemy:218` `hitEnemy:228` `killEnemy:257` `premioEnemigo:275` `wander:288` `separateEnemies:300` `dibujarEnemigo:319` `updLights:337` `ss:370` `updZone:374` `lvSprite:387` `lvColor:407` `HBMAT:408` `spawnZombieAt:411` `spawnMob:447` `removeEnemy:459` `repartirHorda:461` `updCamps:474` `pensarEnemigos:503` `updCombat:517`
 
 ## js/juego/aire.js — 5 KB, 95 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -782,9 +786,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 12 KB, 221 líneas
+## js/juego/avanzadas.js — 12 KB, 222 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:146` `avzRuido:183` `avzLlama:193` `avzJefe:194` `avanzadaCalmar:200` `avanzadaEncender:209` `avanzadaSegura:216`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:184` `avzLlama:194` `avzJefe:195` `avanzadaCalmar:201` `avanzadaEncender:210` `avanzadaSegura:217`
 
 ## js/juego/jefe-ariete.js — 21 KB, 356 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
@@ -810,9 +814,9 @@ _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundi
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:89` `pesQuieta:90` `pesCielo:92` `pesAlto:94` `pesPiensa:97` `pesSabe:107` `pesAnda:113` `pesElige:136` `pesPrepara:142` `pesGolpe:150` `pesBota:155` `pesLlama:157` `pesVer:160` `pesRecibe:166` `pesModelo:172` `PES_PR:179` `pesPrueba:180`
 
-## js/juego/pesadillas-ruta.js — 6 KB, 83 líneas
+## js/juego/pesadillas-ruta.js — 6 KB, 84 líneas
 _0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado_
-`RUT:5` `RUT_V:7` `pesRutaPaso:8` `pesCelda:10` `pesRecta:18` `pesDerecho:30` `pesTraza:35` `pesRumbo:62`
+`RUT:5` `RUT_V:7` `pesRutaPaso:8` `pesCelda:10` `pesRecta:19` `pesDerecho:31` `pesTraza:36` `pesRumbo:63`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
@@ -829,6 +833,10 @@ _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan 
 ## js/juego/pesadillas-horapunta.js — 10 KB, 132 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:27` `HOR_SUBE:32` `horDonde:33` `horSuelta:34` `horTrepa:38` `HOR_SOLO:121` `horaPuntaPaso:122`
+
+## js/juego/torre-vecinos.js — 2 KB, 22 líneas
+_[piso, criatura, e, n] en ejes reales (e = este, n = norte). El piso 1 queda en calma, para respirar al subir_
+`PT_VECINOS:6` `TVE:8` `torreVecinosPaso:11`
 
 ## js/juego/humanos.js — 27 KB, 439 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
@@ -930,7 +938,7 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
 
-## js/juego/pesadillas-poses.js — 23 KB, 220 líneas
+## js/juego/pesadillas-poses.js — 24 KB, 220 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
 `PESP:7` `PES_POSE:25` `pesNuevo:150` `pesAnima:154` `pesDesdeRaiz:198` `pesPie:200` `pesFormas:212`
 
@@ -938,7 +946,7 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 18 KB, 205 líneas
+## js/juego/pesadillas-vista.js — 19 KB, 205 líneas
 _la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:74` `pesApunta:86` `pesOye:97` `PES_SON:98` `pesSuena:108` `pesImpacto:111` `pesEstalla:117` `pesUniones:124` `pesBase:136` `pesCae:141` `pesPasoCaido:160` `pesHuesosCaidos:176` `pesCaidos:189` `pesProbar:200`
 

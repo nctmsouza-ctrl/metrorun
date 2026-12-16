@@ -200,6 +200,7 @@ function directorBudget(){
 }
 function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"apretados",x,z,{lvl:lvl||1});}
 function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo importa en la explanada hundida)
+  if(y0>9&&MAIPU_REAL_ON){const p=ptSuelo(x,z,y0);if(p!==null)return p;} // los pisos de la torre médica
   if(enHondo(x,z))return pisoHondo(x,z,y0+0.6);
   let y=0;
   for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3)){
@@ -410,7 +411,7 @@ let enemyId=0;
 function spawnZombieAt(variant,x,z,opts){
   const o=opts||{},info=zInfo(variant),isBoss=variant==="ariete"||variant==="sudario"||!!JEFX[variant]&&!JEFX[variant].comun;
   const lvl=o.lvl||1,sc=o.scale||info.sc;
-  const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z);
+  const r=Math.max(0.36,0.34*sc),h=info.h*sc,y=groundYAt(x,z,o.y);
   if(!o.forzar&&eOverlap({r,h,y},x,z))return null;
   const zm=zModel(variant);
   zm.g.scale.setScalar(sc);

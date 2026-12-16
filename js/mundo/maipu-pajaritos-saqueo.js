@@ -57,7 +57,7 @@ function ptCajaEn(q){if(typeof q[2]==="number")return [pyX(q[2]),pyZ(q[3])];cons
 function ptQuemado(k){const y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1400+k),ho=PT_HOLLIN(),me=C3(0x3c3835);
   for(const r of ptPlanta()){pyPlano("conc",r[0],r[1],r[2],r[3],y+0.005,true,C3(0x3e3b37));pyPlano("conc",r[0],r[1],r[2],r[3],yc,false,C3(0x24221f));}
   let i=0;for(const f of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,-46,M],["e",E,S,-53],["s",S,W,E],["w",W,S,N]])ptVentanal(f[0],f[1],f[2],f[3],y,1310+k*10+i++,k===1&&f[0]==="w",true);
-  const ya=[[-60,-53.6,-52,-48.2]],cabe=(a,b,c,d)=>{for(const o of ya)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;ya.push([a,b,c,d]);return true;};
+  const ya=[[-60,-53.6,-52,-48.2],...(PT_ESCENA_Z[k]||[])],cabe=(a,b,c,d)=>{for(const o of ya)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;ya.push([a,b,c,d]);return true;};
   for(const q of PT_BOTIN)if(q[1]===k&&typeof q[2]==="number")ya.push([q[2]-0.8,q[3]-0.8,q[2]+0.8,q[3]+0.8]);
   if(k%3===0){const a=k===3?[-65.8,-65.4,-61.2,-60.2]:[-56.4,-28.6,-51.6,-33.6];cabe(Math.min(a[0],a[2]),Math.min(a[1],a[3])-0.6,Math.max(a[0],a[2])+0.3,Math.max(a[1],a[3])+0.6);pjLosaCaida(a[0],a[3],a[2],a[1],y,PT.CIELO-0.02,C3(0x55514b));}
   const Z=[[-65.6,-65.2,-57.4,-20.6],[-65.6,-65.2,-57.4,-20.6],[-57,-65.2,-47.2,-54.2],[-57,-45.2,-47.2,-28.8]],en=(w,d)=>{const z=Z[Math.floor(R()*4)%4];return [z[0]+R()*Math.max(0,z[2]-z[0]-w),z[1]+R()*Math.max(0,z[3]-z[1]-d)];};

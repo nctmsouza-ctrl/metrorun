@@ -23,6 +23,12 @@ function ptMarco(id){const q=PT_CUARTOS.find(c=>c[0]===id);return mlMarco({e0:q[
 // punto despejado junto a la puerta de un recinto, para la batería: [x, z] del juego
 function ptPunto(id){const m=ptMarco(id),o=PF;PF=m.pf;const p=pmap(0.9,m.D-1.5);PF=o;return p;}
 
+// a qué altura está el piso de la torre bajo quien anda a la altura y (null: ahí no hay torre). Con esto las criaturas caminan en los pisos de arriba (groundYAt)
+function ptSuelo(x,z,y){
+  const e=x-25,n=12-z;if(y<PJ_PAR-0.6||y>PJ_TT+2||e<PT.W||e>PJ_NUCLEO[2]||n<PT.S||n>PT.N||e>PT.E&&(n<PJ_NUCLEO[1]||n>PJ_NUCLEO[3])||e>PT.X&&n>PT.M)return null;
+  return ptY(Math.max(1,Math.min(PT.NF+1,Math.round((y-PJ_PAR)/PT.H)+1)));
+}
+
 /* ---- lo que está siempre: losas, muros que chocan, azotea y escala de servicio. Lo llama pjTorre con el acumulador fijo ---- */
 function ptFijo(){const C=PJC,T=PJ_TT,g=0.3,{W,X,E,S,N,M}=PT,[e0,n0,e1,n1]=PJ_NUCLEO;
   for(const r of ptPlanta()){pyCol(r[0],r[1],r[2],r[3],PJ_F[2],PJ_PAR);for(let k=2;k<=PT.NF+1;k++)pyCol(r[0],r[1],r[2],r[3],ptY(k)-0.3,ptY(k));pyPlano("memb",r[0],r[1],r[2],r[3],T,true,C.techo);}
@@ -50,7 +56,7 @@ function ptPuertasAscensor(y){const [a,b,c]=PT.shaft,m=(a+c)/2;pyB("met",m-0.85,
 
 /* ---- detalle de cerca ---- */
 function* ptDetalle(){pyFr();PY=0;ACH="@t0";ptNucleo();yield;
-  for(let k=1;k<=PT.NF;k++){ACH="@t"+k;pyFr();PY=0;const ab=PT_ABRE[k];if(!ab){ptQuemado(k);yield;continue;}ptPiso(k);yield;
+  for(let k=1;k<=PT.NF;k++){ACH="@t"+k;pyFr();PY=0;const ab=PT_ABRE[k];if(!ab){ptQuemado(k);ptEscena(k);yield;continue;}ptPiso(k);ptEscena(k);yield;
     for(let i=0;i<PT_CUARTOS.length;i++){pyFr();if(ab.includes(PT_CUARTOS[i][0]))ptAmueblar(PT_CUARTOS[i],PT_TIPOS[k][PT_CUARTOS[i][0]],k,i);else ptClausura(PT_CUARTOS[i],k);if(i%3===2)yield;}
     for(const q of [["SB",-58.8,-60.6,-53,-51.9,"w"],["NB",-58.8,-42,-52.15,-35.5,"w"],["NN",-66.2,-31,-57.3,-20.1,"s"]]){pyFr();ptAmueblar(q,"espera",k,20);}
     pyFr();PY=0;yield;}

@@ -27,7 +27,7 @@ PES_ES.apretados={
     if((a.cab[z-1]-=n)>0||n>=e.hp)return n;
     a.x[1]&=~(1<<z-1);
     if(!a.x[0]&&z===2&&(a.x[1]&7)===5){const pinta=a.x[1]&~7; // sin el del medio no queda nada que los una
-      const v=e.max*C.mitadVida,o=spawnZombieAt("apretados",e.x,e.z,{lvl:e.lvl,owner:e.camp?null:e,camp:e.camp,forzar:true}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y);
+      const v=e.max*C.mitadVida,o=spawnZombieAt("apretados",e.x,e.z,{lvl:e.lvl,owner:e.camp?null:e,camp:e.camp,y:e.y,forzar:true}),c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y);
       for(const [q,m,l] of [[e,1,-1],[o,2,1]]){Object.assign(q,{hp:v+(q===e?n:0),max:v,r:0.45,blanco:0.5,prov:12,stun:0.5,xpMul:C.xp/2});q.pes.x=[m,(m===1?1:4)|pinta];q.x+=c*l*0.5;q.z-=s*l*0.5;q.pes.cab=[v,v,v];q.pes.pausa=1.6;}
       o.g.rotation.y=e.g.rotation.y;o.obj=e.obj;o.lastX=e.lastX;o.lastZ=e.lastZ;pesPoner(e,"recupera");pesPoner(o,"recupera");
     }else if(!(a.x[1]&7))return e.hp+1;
@@ -124,7 +124,7 @@ PES_HACE.balon={
 /* ================= La Sirena ================= */
 PES_ES.sirena={
   nace(e,a,C){ // en la azotea más cercana, si hay
-    a.x=[0,0];if(simRnd()>C.techo)return;const L=[];
+    a.x=[0,0];if(e.y>9||simRnd()>C.techo)return;const L=[];
     for(const b of qBoxes(e.x-28,e.x+28,e.z-28,e.z+28)){const h=b.y1-e.y;if(b.tag==="f"||h<4.5||h>17||b.x1-b.x0<3||b.z1-b.z0<3)continue;
       const x=clamp(e.x,b.x0+1,b.x1-1),z=clamp(e.z,b.z0+1,b.z1-1);if(Math.hypot(x-e.x,z-e.z)<28&&pesAlto(x,z,99)<b.y1+0.1&&!pointInBox(x,b.y1+1.4,z,0.5))L.push([x,z,b.y1]);}
     if(!L.length)return;const q=L[simRnd()*L.length|0];e.x=q[0];e.z=q[1];e.y=groundYAt(e.x,e.z);e.air=q[2]-e.y;a.x[0]=1;e.home={x:e.x,z:e.z};pesPoner(e,"vigila");
@@ -191,7 +191,7 @@ PES_ES.jauria={
   nace(e,a,C){
     a.x=[e.owner?0:1,0];a.lug=simRnd()*6.283;if(e.owner)return; // el que manda trae a los demás
     e.max=e.hp=Math.round(e.max*1.9);const n=C.manada[0]+(simRnd()*(C.manada[1]-C.manada[0]+1)|0);
-    for(let i=0;i<n;i++)for(let k=0;k<5;k++){const g=i/n*6.283+simRR(-0.3,0.3),o=spawnZombieAt("jauria",e.x+Math.cos(g)*simRR(1.3,2.4+k),e.z+Math.sin(g)*simRR(1.3,2.4+k),{lvl:e.lvl,owner:e});
+    for(let i=0;i<n;i++)for(let k=0;k<5;k++){const g=i/n*6.283+simRR(-0.3,0.3),o=spawnZombieAt("jauria",e.x+Math.cos(g)*simRR(1.3,2.4+k),e.z+Math.sin(g)*simRR(1.3,2.4+k),{lvl:e.lvl,owner:e,y:e.y});
       if(o){o.leash=e.leash;o.pes.lug=(i+1)/(n+1)*6.283;o.slotM=i+1;break;}}
     a.lug=0;
   },

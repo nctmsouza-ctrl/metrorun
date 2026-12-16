@@ -11,6 +11,7 @@ function pesCelda(e,M,ix,iz){
   const k=(ix+8192)*16384+iz+8192;let v=M.get(k);if(v!==undefined)return v;
   const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.03,y=groundYAt(x,z,e.y);v=0;
   if(x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)v=2;
+  else if(e.y>9&&y<9)v=2; // no salirse del piso de la torre
   else for(const b of qBoxes(x-r,x+r,z-r,z+r)){if(b.tag==="f"||!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1&&y+e.h>b.y0+0.25&&y+0.3<b.y1))continue;if(b.pu)v=1;else{v=2;break;}}
   M.set(k,v);return v;
 }
@@ -33,7 +34,7 @@ function pesDerecho(e,x,z){
 }
 // camino a (x,z): quiebres [[x,z]...] y si llega. El borde de la ventana cuenta como salida cuando la meta queda más lejos
 function pesTraza(e,x,z){
-  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=e.jx+e.r;let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=new Map());
+  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=e.jx+e.r+(e.y>9?"@"+Math.round(e.y):"");let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=new Map());
   const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0;
   const cel=(i,j)=>{const v=pesCelda(e,M,ox+i,oz+j);return v===1&&!pu?2:v;},px=i=>(ox+i+0.5)*c,pz=j=>(oz+j+0.5)*c;
   const metaTapada=!fuera&&cel(gi,gj)===2,heur=(i,j)=>{const a=Math.abs(i-gi),b=Math.abs(j-gj);return Math.max(a,b)+0.414*Math.min(a,b);};
