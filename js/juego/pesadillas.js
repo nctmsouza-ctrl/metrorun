@@ -75,7 +75,7 @@ function pesMueve(e,vx,vz,dt){
 function pesCamina(e,x,z,vel,dt,mira){
   const a=e.pes,C=PES_T[a.k],dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);
   if(e.frena>0){e.frena-=dt;vel*=HAB.grafitera.tactica.frena;}
-  let rx=x,rz=z;if(d>0.6&&C.r<1.2)[rx,rz]=pesRumbo(e,x,z,dt); // las más grandes andan por la calle: van derecho
+  let rx=x,rz=z;if(d>0.6&&C.r<1.2&&!e.guia)[rx,rz]=pesRumbo(e,x,z,dt); // las más grandes andan por la calle: van derecho
   const dr=Math.hypot(rx-e.x,rz-e.z);if(dr<0.25)vel=0;
   let ang=dr>0.01?Math.atan2(rz-e.z,rx-e.x):a.ang;
   if(a.rodea>0){a.rodea-=dt;ang+=a.lado*1.25;}

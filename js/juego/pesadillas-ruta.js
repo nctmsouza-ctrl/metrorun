@@ -1,15 +1,15 @@
 /* Metrorunners · js/juego/pesadillas-ruta.js — por dónde caminan las Pesadillas: si la línea recta está libre van derecho; si no, buscan camino alrededor
-   de muros, rejas y esquinas (A* en celdas de 0,6 m, solo lo que haga falta mirar). Si no hay por dónde, acechan cerca en vez de empujar la pared.
+   de muros, rejas y esquinas (A* en celdas de 0,4 m, solo lo que haga falta mirar). Si no hay por dónde, acechan cerca en vez de empujar la pared.
    Cada paso se calculan pocas rutas (RUT.porPaso) para no cargar al servidor. Corre igual solo y en el servidor. Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.6,R:50,max:4500,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map()}; // R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+const RUT={c:0.4,R:70,max:9000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map()}; // R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
 RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function pesRutaPaso(dt){RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}}
 // 0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado
 function pesCelda(e,M,ix,iz){
   const k=(ix+8192)*16384+iz+8192;let v=M.get(k);if(v!==undefined)return v;
-  const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.1,y=groundYAt(x,z,e.y);v=0;
+  const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.03,y=groundYAt(x,z,e.y);v=0;
   if(x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)v=2;
   else for(const b of qBoxes(x-r,x+r,z-r,z+r)){if(b.tag==="f"||!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1&&y+e.h>b.y0+0.25&&y+0.3<b.y1))continue;if(b.pu)v=1;else{v=2;break;}}
   M.set(k,v);return v;
@@ -37,7 +37,7 @@ function pesTraza(e,x,z){
   const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0;
   const cel=(i,j)=>{const v=pesCelda(e,M,ox+i,oz+j);return v===1&&!pu?2:v;},px=i=>(ox+i+0.5)*c,pz=j=>(oz+j+0.5)*c;
   const metaTapada=!fuera&&cel(gi,gj)===2,heur=(i,j)=>{const a=Math.abs(i-gi),b=Math.abs(j-gj);return Math.max(a,b)+0.414*Math.min(a,b);};
-  const llega=(i,j)=>fuera?!i||!j||i===N-1||j===N-1:metaTapada?Math.abs(i-gi)<=3&&Math.abs(j-gj)<=3&&!tapado(px(i),e.y+0.9,pz(j),x,e.y+0.9,z):i===gi&&j===gj;
+  const llega=(i,j)=>fuera?!i||!j||i===N-1||j===N-1:metaTapada?Math.abs(i-gi)<=4&&Math.abs(j-gj)<=4&&!tapado(px(i),e.y+0.9,pz(j),x,e.y+0.9,z):i===gi&&j===gj;
   let si=R,sj=R;
   if(cel(R,R)===2){let m=9;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const d=Math.hypot(i,j);if(d<m&&cel(R+i,R+j)!==2&&pesRecta(e,e.x,e.z,px(R+i),pz(R+j))){m=d;si=R+i;sj=R+j;}}if(m===9)return null;}
   const st=++RUT.k*2,H=[],pone=(f,k)=>{H.push([f,k]);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}},
