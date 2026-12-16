@@ -24,9 +24,9 @@ const LOOT_TABLES = {
   ],
   medical: [
     { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 14 },
-    { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 42 },
-    { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 26 },
-    { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 14 },
+    { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 60 },
+    { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 12 },
+    { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 6 },
     { id: "dardos", name: "Dardos y CO2", kind: "material", qty: 5, w: 12 },
     { id: "scrap",   name: "Chatarra",           kind: "material", qty: 1, w: 10 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 5 }
@@ -49,6 +49,39 @@ const LOOT_TABLES = {
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 9 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 8 }
   ],
+  // comida y bebida: cocinas, almacenes, cafeterías
+  food: [
+    { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 2, w: 60 },
+    { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 14 },
+    { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 12 },
+    { id: "molotov", name: "Molotov",            kind: "lanzable", qty: 1, w: 14 }
+  ],
+  // ropa, zapatillas, deportes
+  clothes: [
+    { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 26 },
+    { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 24 },
+    { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 14 },
+    { id: "flechas", name: "Flechas",            kind: "material", qty: 5, w: 10 },
+    { id: "pintura", name: "Bolas de pintura",   kind: "material", qty: 70, w: 10 },
+    { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 16 }
+  ],
+  // joyerías, cajas, bóvedas: lo que guardaba el dueño
+  valuables: [
+    { id: "b38",     name: "Balas .38",          kind: "material", qty: 12, w: 26 },
+    { id: "b9",      name: "Balas 9 mm",         kind: "material", qty: 25, w: 26 },
+    { id: "circuit", name: "Circuitos",          kind: "material", qty: 2, w: 24 },
+    { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 14 },
+    { id: "bengalaMano", name: "Bengala",        kind: "lanzable", qty: 1, w: 10 }
+  ],
+  // salas de clases, bibliotecas, casilleros
+  school: [
+    { id: "energy",  name: "Bebida energética",  kind: "supply",   qty: 1, w: 34 },
+    { id: "circuit", name: "Circuitos",          kind: "material", qty: 1, w: 20 },
+    { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 18 },
+    { id: "pintura", name: "Bolas de pintura",   kind: "material", qty: 70, w: 10 },
+    { id: "fuegos",  name: "Fuegos artificiales", kind: "lanzable", qty: 1, w: 10 },
+    { id: "scrap",   name: "Chatarra",           kind: "material", qty: 2, w: 8 }
+  ],
   military: [
     { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 12 },
     { id: "b556", name: "Balas 5,56 mm", kind: "material", qty: 35, w: 26 },
@@ -70,6 +103,8 @@ const LOOT_TABLES = {
     { id: "plates",  name: "Chaleco con placas", kind: "armor",    qty: 1,  w: 8 }
   ]
 };
+
+LOOT_TABLES.workshop = LOOT_TABLES.industrial; // talleres y ferreterías
 
 const LOOT_BY_KIND = {
   hosp: "medical",

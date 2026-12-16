@@ -1144,6 +1144,12 @@ const PRUEBAS = {
       const li = [...document.querySelectorAll('#invFabrica li')].find(l => /9 mm/.test(l.textContent)), n0 = B.quantity('b9'), sc = B.quantity('scrap');
       const boton = li && li.querySelector('button'); if (boton) boton.click();
       si('fabrica', B.quantity('b9') > n0 && B.quantity('scrap') === sc - 2 && sc >= 7); closeBackpack();
+      // cada clase de lugar tiene su tabla y da lo suyo: salud siempre trae botiquín, lo militar es lo que más balas da
+      for (const k in CONFIG.botin.lugares) si('tabla de ' + k, LOOT_TABLES[CONFIG.botin.lugares[k].tabla]);
+      si('clases', lugarDe({ rotulo: 'FARMACIA', tabla: 'civic' }) === 'salud' && lugarDe({ rotulo: 'CASA', tabla: 'medical' }) === 'salud' && lugarDe({ rotulo: 'FERRETERÍA', tabla: 'workshop' }) === 'taller' && lugarDe({ rotulo: 'TEMPLO', tabla: 'military' }) === 'militar');
+      const saca = (rotulo, tabla, id) => { let n = 0; for (let i = 0; i < 20; i++) { mochilaCantidad(id, 0); abrirCaja({ rotulo, tabla, abre: 0 }); n += B.quantity(id) > 0; } return n; };
+      for (const [id] of B.exportState().stock) if (!ARMAS[id]) mochilaCantidad(id, 0);
+      si('salud da botiquín', saca('FARMACIA', 'medical', 'medkit') === 20);
       // enemigos: muchas muertes dejan material, y nunca armas
       for (const id of MAT) if (B.quantity(id)) mochilaCantidad(id, 0);
       const armas = () => B.exportState().stock.filter(([id]) => ARMAS[id]).length, a0 = armas(), c0 = B.quantity('circuit') + B.quantity('scrap') + B.quantity('energy') + B.quantity('medkit') + B.quantity('cartucho');

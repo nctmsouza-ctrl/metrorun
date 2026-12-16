@@ -11,17 +11,19 @@ function darBotin(b,cosas){
   for(const id in cosas){const n=b.add(id,cosas[id]);if(n)L.push(b.items[id].name+(n>1?" ×"+n:""));}
   return L;
 }
+const esDeCaja=i=>i.kind!=="weapon"; // los muebles de saqueo dan además chalecos y lanzables
 // n tiradas de la tabla, solo materiales y suministros (las armas salen de los armarios)
-function tirarBotin(tabla,n,rand){
+function tirarBotin(tabla,n,rand,filtro=esSuministro){
   const c={};
-  for(let i=0;i<n;i++){const x=rollLoot(tabla,rand,esSuministro);c[x.id]=(c[x.id]||0)+x.qty;}
+  for(let i=0;i<n;i++){const x=rollLoot(tabla,rand,filtro);c[x.id]=(c[x.id]||0)+x.qty;}
   return c;
 }
-// balas para un arma que lleves, la que tenga menos en proporción a lo que cabe, y a veces un filtro de aire
-function botinViaje(b,veces,filtro){
+// balas para un arma que lleves, la que tenga menos en proporción a lo que cabe, y a veces un filtro de aire y un botiquín
+function botinViaje(b,veces,filtro,botiquin=0){
   const c={},L=[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))].sort((p,q)=>b.quantity(p)/MUNI[p].limite-b.quantity(q)/MUNI[q].limite);
-  if(L.length)c[L[0]]=MUNI[L[0]].suelta*veces;
+  if(L.length&&veces)c[L[0]]=MUNI[L[0]].suelta*veces;
   if(simRnd()<filtro)c.cartucho=1;
+  if(simRnd()<botiquin)c.medkit=1;
   return c;
 }
 // azar fijo por enemigo: en red todos los navegadores sacan lo mismo del mismo enemigo
@@ -41,20 +43,40 @@ function abrirCaja(c){
   const b=enMano();if(!b)return;
   const s=abreEn(c);
   if(s){toast("YA LA REVISASTE · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
-  const L=[...darBotin(b,botinViaje(b,BOT.cajaMunicion,BOT.cajaFiltro)),...darBotin(b,c.da),...darBotin(b,tirarBotin(c.tabla,c.tiradas||BOT.cajaTiradas,simRnd))];
+  const q=BOT.lugares[c.lugar||lugarDe(c)],todo=botinViaje(b,q.balas,q.filtro,q.botiquin);
+  for(const L of [c.da||{},tirarBotin(q.tabla,c.tiradas||q.tiradas,simRnd,esDeCaja)])for(const id in L)todo[id]=(todo[id]||0)+L[id];
+  const L=darBotin(b,todo);
   if(!L.length){toast("NO TE CABE NADA · GUARDA EN EL ALIJO O DEJA ALGO (I)","#ffb347",true);return;}
   c.abre=performance.now()+BOT.reponer*1000;
   recogido(L);sfx("recoge");
   if(typeof saveSession==="function")saveSession();
 }
 for(const q of BOT.cajas){
-  const c={...q,abre:0,g:null};
+  const c={...q,abre:0,g:null,lugar:lugarDe(q)};
   CAJAS.push(c);
   USE.push({x:q.x,y:q.y||0,z:q.z,r:2.2,txt:"SAQUEAR · "+q.rotulo,propia:true,fn:()=>abrirCaja(c)});
   if(SIN_DIBUJO)continue;
-  c.g={position:new THREE.Vector3(q.x,q.y||0,q.z),visible:false}; // el cajón y su luz verde se dibujan junto con los demás (cajasMalla)
+  c.g={position:new THREE.Vector3(q.x,q.y||0,q.z),visible:false}; // el mueble y su luz verde se dibujan junto con los demás (updCajas)
 }
-// cajón de suministros sin choque (no estorba al correr). Son más de mil: todos salen en tres mallas repetidas: cuerpo, flejes y la luz de los que tienen algo
+/* Muebles de saqueo, sin choque (no estorban al correr). Son más de mil: cada tipo es una sola malla repetida, más la luz de los que tienen algo.
+   Cada uno busca su muro la primera vez que su edificio está armado (lugarContraMuro). Sin modelos (pruebas chicas), el cajón verde de siempre */
+const CAJA_VE=45,CAJA_PISO=7; // m a los que se dibuja el mueble, de lejos y de alto
+const cajasProp={}; // prop -> malla repetida, o null si no hay modelo
+function cajaProp(id){
+  if(id in cajasProp)return cajasProp[id];
+  if(typeof hasModel!=="function"||!hasModel("prop_"+id))return cajasProp[id]=null;
+  const g=glbGeometry("prop_"+id),n=CAJAS.filter(c=>BOT.lugares[c.lugar].prop===id).length,m=new THREE.InstancedMesh(g,matPiel(g,false,1.5),Math.max(1,n));
+  m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;m.name="saqueo_"+id;scene.add(conLOD(m));
+  return cajasProp[id]=m;
+}
+// listo cuando el edificio que lo contiene ya tiene sus muros
+function cajaUbica(c){
+  if(c.du===undefined)c.du=DUS.find(u=>c.x>u.x0&&c.x<u.x1&&c.z>u.z0&&c.z<u.z1)||null;
+  if(c.du&&c.du.st!==2)return false;
+  const q=BOT.lugares[c.lugar],p=lugarContraMuro(c.x,c.y||0,c.z,q.mide);
+  c.giro=p.giro;c.g.position.x=p.x;c.g.position.z=p.z;
+  return c.puesta=true;
+}
 let cajasMalla=null,cajasLuz=null,cajasVista="";
 // luz redonda que siempre mira a la cámara, como un sprite, pero todas en un solo dibujo
 function creaCajasLuz(){
@@ -73,12 +95,21 @@ function updCajas(){
   if(SIN_DIBUJO)return;
   const ver=[];let clave="";
   CAJAS.forEach((c,i)=>{if(!c.g)return;
-    c.g.visible=Math.hypot(c.x-st.x,c.z-st.z)<110;
-    if(c.g.visible){ver.push(c);c.llena=!abreEn(c);clave+=i+(c.llena?",":"x,");}
+    const d=Math.hypot(c.x-st.x,c.z-st.z);
+    c.g.visible=d<110;
+    if(c.g.visible){
+      c.cerca=d<CAJA_VE&&Math.abs((c.y||0)-st.y)<CAJA_PISO&&(c.puesta||cajaUbica(c));
+      ver.push(c);c.llena=!abreEn(c);clave+=i+(c.llena?",":"x,")+(c.cerca?"c":"");
+    }
   });
-  if(cajasMalla&&clave===cajasVista)return;
-  cajasMalla=cajasMalla||creaCajasMalla();cajasLuz=cajasLuz||creaCajasLuz();cajasVista=clave;
+  if(cajasLuz&&clave===cajasVista)return;
+  cajasLuz=cajasLuz||creaCajasLuz();cajasVista=clave;
   const M=new THREE.Matrix4(),luz=ver.filter(c=>c.llena);
-  luz.forEach((c,i)=>cajasLuz.setMatrixAt(i,M.makeTranslation(c.x,c.g.position.y+0.75,c.z)));cajasLuz.count=luz.length;cajasLuz.visible=luz.length>0;cajasLuz.instanceMatrix.needsUpdate=true;
-  for(const m of cajasMalla){ver.forEach((c,i)=>m.setMatrixAt(i,M.makeTranslation(c.g.position.x,c.g.position.y,c.g.position.z)));m.count=ver.length;m.visible=ver.length>0;m.instanceMatrix.needsUpdate=true;}
+  luz.forEach((c,i)=>cajasLuz.setMatrixAt(i,M.makeTranslation(c.g.position.x,c.g.position.y+0.75,c.g.position.z)));cajasLuz.count=luz.length;cajasLuz.visible=luz.length>0;cajasLuz.instanceMatrix.needsUpdate=true;
+  const por={},sin=[];
+  for(const c of ver)if(c.cerca){const id=BOT.lugares[c.lugar].prop;if(cajaProp(id))(por[id]||(por[id]=[])).push(c);else sin.push(c);}
+  const pon=(m,L)=>{L.forEach((c,i)=>m.setMatrixAt(i,M.makeRotationY(c.giro).setPosition(c.g.position.x,c.g.position.y,c.g.position.z)));m.count=L.length;m.visible=L.length>0;m.instanceMatrix.needsUpdate=true;};
+  for(const id in cajasProp)if(cajasProp[id])pon(cajasProp[id],por[id]||[]);
+  if(sin.length&&!cajasMalla)cajasMalla=creaCajasMalla();
+  if(cajasMalla)for(const m of cajasMalla)pon(m,sin);
 }

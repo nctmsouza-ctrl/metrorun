@@ -426,13 +426,24 @@ const CONFIG = {
     enemigoProb: 0.3,   // probabilidad de que un enemigo deje material (los jefes, siempre)
     jefeTiradas: 3,
     armarioTiradas: 2,  // lo que suma cada armario de armas
-    cajaTiradas: 1,
-    // además, cada caja y armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
-    cajaMunicion: 3,
+    // además, cada armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
     armarioMunicion: 5,
-    // y a veces un cartucho de filtro de más: probabilidad
-    cajaFiltro: 0.25,
-    armarioFiltro: 0.5,
+    armarioFiltro: 0.5, // y a veces un cartucho de filtro: probabilidad
+    /* Qué es cada punto de saqueo (la clase sale de su rótulo: js/juego/saqueo-lugares.js).
+       prop: mueble que se ve · mide: [izquierda, derecha, espalda] en m · tabla: de botin.js · tiradas: al azar de la tabla
+       botiquin y filtro: probabilidad de uno asegurado aparte (1 = siempre) · balas: veces lo que suelta un enemigo, para el arma que tenga menos */
+    lugares: {
+      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 1, botiquin: 1,    filtro: 0.4,  balas: 0 },
+      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 1, botiquin: 0.1,  filtro: 0.1,  balas: 2 },
+      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 1, botiquin: 0.35, filtro: 0.15, balas: 3 },
+      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 1, botiquin: 0.1,  filtro: 0.1,  balas: 2 },
+      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 1, botiquin: 0.2,  filtro: 0.1,  balas: 2 },
+      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 1, botiquin: 0,    filtro: 0,    balas: 5 },
+      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 2, botiquin: 0,    filtro: 0.2,  balas: 1 },
+      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 2, botiquin: 0.1,  filtro: 0.4,  balas: 3 },
+      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 1, botiquin: 0.25, filtro: 0.1,  balas: 1 },
+      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 1, botiquin: 0.5,  filtro: 0.5,  balas: 7 }
+    },
     reponer: 300,
     cajas: [
       // las tres primeras quedan a menos de 250 m de PM-01: con ellas una salida corta trae chatarra, circuitos y un cartucho
