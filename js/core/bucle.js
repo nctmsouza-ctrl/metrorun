@@ -16,14 +16,15 @@ function saveSession(){
     savedAt:Date.now()
   });
 }
-function openBackpack(atBench=false){
+// bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene
+function openBackpack(atBench=false,bandeja=null){
   if(st.inmovil||!started||paused||BM.on||!$("invita").hidden)return;
   paused=true;
   mouseL=false;
   for(const key in keys)keys[key]=false;
   for(const key in pressedK)delete pressedK[key];
   if(locked())document.exitPointerLock();
-  inventario.abrir(atBench);
+  inventario.abrir(atBench,bandeja);
 }
 function closeBackpack(){
   if(!inventario.abierto)return;
@@ -98,7 +99,8 @@ function frame(now){
     else if(started&&!paused&&!red.caida&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
     if(!red.pausa)updCombat(dt);
   }
-  else if(started&&!paused){
+  else if(started&&(!paused||inventario.sigue)){
+    if(paused)for(const k in inp)inp[k]=typeof inp[k]==="number"?0:false; // saqueando: quieto, con el mundo andando
     acc+=dt;let first=true,n=0;
     pendSalto=pendSalto||inp.jumpPressed;pendDesliza=pendDesliza||inp.slidePressed;
     while(acc>=FIX&&n<6){
@@ -116,8 +118,8 @@ function frame(now){
       n++;
     }
     if(n===6)acc=0;
-    if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;if(inp.s4)habCaida();} // en el suelo o trepando se suelta el arma
-    else if(!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
+    if(st.inmovil||torreOcupado(st)){AR.apunta=AR.tensando=AR.apretado=false;AR.pide=0;if(inp.s4&&!paused)habCaida();} // en el suelo o trepando se suelta el arma
+    else if(!paused&&!panel.classList.contains("on")){armasEntrada(inp);habEntrada(inp);}
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);

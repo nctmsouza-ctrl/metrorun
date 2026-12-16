@@ -51,7 +51,7 @@ async function abrir(b, url, boton, vocacion) {
     await poner(A, ja, 44, 0.1, -51.4); await usar(A, 'ESCOTILLA'); await hasta('A abajo', () => ja.st.pm);
     for (const j of [ja, jb]) { j.cola.length = 0; Object.assign(j.st, { x: M.x - 1, y: M.y + 0.2, z: M.z }); } await wait(500);
     await A.evaluate(() => { backpack.add('scrap', 9); backpack.add('cartucho', 1); }); await wait(200); await A.evaluate(() => { ciclo.aire.repuestos[0].seg = 77; });
-    const tenia = await A.evaluate(() => backpack.quantity('scrap')), xp0 = ja.prog.xp; await usar(A, 'ALIJO'); await hasta('guardado', () => w.alijo.stock.scrap === tenia); await wait(500);
+    const tenia = await A.evaluate(() => backpack.quantity('scrap')), xp0 = ja.prog.xp; await usar(A, 'ALIJO'); await A.evaluate(() => { closeBackpack(); alijoDescargar(); }); await hasta('guardado', () => w.alijo.stock.scrap === tenia); await wait(500);
     const b0 = await B.evaluate(() => [ciclo.alijo.stock.scrap, backpack.quantity('scrap')]); await B.evaluate(() => { alijoSacar('scrap', 5); alijoSacar('cartucho', 1); }); await hasta('sacado', () => !w.alijo.stock.cartucho); await wait(500);
     const b1 = await B.evaluate(() => [ciclo.alijo.stock.scrap, backpack.quantity('scrap'), ciclo.aire.repuestos.some(c => c.seg === 77)]), axp = await A.evaluate(() => [backpack.quantity('scrap'), prog.xp]);
     prueba('alijo', b0[0] === tenia && b1[0] === tenia - 5 && b1[1] === b0[1] + 5 && b1[2] && axp[0] === 0 && axp[1] === ja.prog.xp && ja.prog.xp > xp0, { tenia, b0, b1, axp });

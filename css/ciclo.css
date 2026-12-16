@@ -14,13 +14,6 @@
 #caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
 #caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}
 #caido p{margin:0;color:var(--polvo)}
-#alijo:not([hidden]){position:absolute;inset:0;z-index:35;display:grid;place-items:center;background:var(--velo);font-size:1.3em}
-#alijo section{width:52em;max-height:40em;overflow:auto;padding:1.8em 2.2em}
-#alijo header{display:flex;align-items:center;justify-content:space-between;gap:1em}
-#alijo h2{margin:0;font-size:1.3em}
-#alijo ul{padding:0;list-style:none}
-#alijo li{display:flex;align-items:center;gap:.8em;padding:.55em .1em;border-bottom:1px solid var(--linea)}
-#alijo li span{flex:1}
 #avanzada:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.15em;color:var(--papel)}
 #avanzada h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #avanzada p{display:flex;gap:.8em;margin:.25em 0}

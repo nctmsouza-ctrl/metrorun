@@ -1,96 +1,75 @@
-/* Metrorunners · js/juego/ciclo-base.js — alijo compartido de PM-01: descargar la mochila y sacar cosas (Fase C.3a).
-   Los datos viven en ciclo.alijo (ciclo-aire.js) y se guardan con la partida.
+/* Metrorunners · js/juego/ciclo-base.js — alijo compartido de PM-01: guardar, sacar y mejorar (Fase C.3a). Se ve al lado de la mochila (inventario-vista.js).
+   Los datos viven en ciclo.alijo (ciclo-aire.js) y se guardan con la partida; las reglas (kilos, XP, mejoras) son las de red-ciclo.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const alijoMax=()=>CONFIG.base.alijo[0];
-const pesoDe=id=>backpack.items[id]?.w||0;
-const alijoPeso=()=>Object.entries(ciclo.alijo.stock).reduce((n,[id,q])=>n+pesoDe(id)*q,0);
-// pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no cabe se queda en la mochila. Devuelve los kilos guardados
+const alijoMax=()=>alijoTope(ciclo.alijo),alijoPeso=()=>alijoKilos(ciclo.alijo);
+// guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas
+function alijoMeter(id,n){
+  const A=ciclo.alijo,w=backpack.items[id].w||0;
+  if(backpack.fija(id))return 0;
+  n=Math.min(n,backpack.quantity(id),w?Math.max(0,Math.floor((alijoMax()-alijoPeso()+1e-6)/w)):n);
+  if(!n||!backpack.soltar(id,n))return 0;
+  const cart=id==="cartucho"?ciclo.aire.repuestos.splice(0,n):[];
+  if(enRed)alijoPide("pon",id,n,cart.map(c=>c.seg)); // el servidor contesta con la XP, o devuelve lo que no cupo
+  A.stock[id]=(A.stock[id]||0)+n;
+  if(enRed)return n;
+  A.cart.push(...cart);
+  const xp=Math.round(alijoPaga(A,alijoXP(id,n)));if(xp)addXP(xp);
+  return n;
+}
+// Q: todo lo que no son armas, chalecos ni la munición de las armas que llevas en las ranuras, y sin tocar el bolsillo. Devuelve los kilos guardados
 function alijoDescargar(){
-  const A=ciclo.alijo,queda=[];
-  const mia=RANURAS.map(r=>ARMAS[backpack.ranura(r)]?.mun);
-  const va=[]; // en red, lo que se le pide guardar al servidor
-  let kg=0,sobra=false,libre=alijoMax()-alijoPeso();
+  const mia=RANURAS.map(r=>ARMAS[backpack.ranura(r)]?.mun),bol=new Map(backpack.bolsillo().cosas),kg0=backpack.weight();
+  let sobra=false;
   for(const [id,q] of backpack.exportState().stock){
-    const it=backpack.items[id],guarda=!mia.includes(id)&&(it.kind==="material"||it.kind==="supply");
-    const n=guarda?Math.min(q,it.w?Math.floor((libre+1e-6)/it.w):q):0;
-    if(n){
-      const cart=id==="cartucho"?ciclo.aire.repuestos.splice(0,n):[];
-      kg+=n*it.w;libre-=n*it.w;
-      if(enRed)va.push([id,n,cart.map(c=>c.seg)]);
-      else{A.stock[id]=(A.stock[id]||0)+n;A.cart.push(...cart);}
-    }
-    if(n<q){queda.push([id,q-n]);sobra=sobra||guarda;}
+    if(mia.includes(id)||!["material","supply","valor"].includes(backpack.items[id].kind))continue;
+    const n=q-(bol.get(id)||0);
+    if(n>0&&alijoMeter(id,n)<n)sobra=true;
   }
-  if(!kg){toast(sobra?"EL ALIJO ESTÁ LLENO":"NO TRAES NADA QUE GUARDAR","#ffb347",true);return 0;}
-  mochilaPoner(queda);
-  if(enRed){for(const [id,n,cart] of va)alijoPide("pon",id,n,cart);toast("ALIJO +"+kilos(kg)+(sobra?" · NO CUPO TODO":""),"#83ffd7");return kg;}
-  const nuevos=Math.max(0,kg-A.sacado),xp=Math.round(nuevos*CONFIG.base.xpPorKilo);
-  A.sacado=Math.max(0,A.sacado-kg);
-  if(xp)addXP(xp);
-  toast("ALIJO +"+kilos(kg)+(xp?" · +"+xp+" XP":"")+(sobra?" · NO CUPO TODO":""),"#83ffd7");
-  cicloGuardar();
+  const kg=kg0-backpack.weight();
+  if(kg<=0)toast(sobra?"EL ALIJO ESTÁ LLENO":"NO TRAES NADA QUE GUARDAR","#ffb347",true);
+  else{toast("ALIJO +"+kilos(kg)+(sobra?" · NO CUPO TODO":""),"#83ffd7",sobra);cicloGuardar();}
   return kg;
 }
 function alijoSacar(id,n){
-  if(enRed){alijoPide("saca",id,Math.min(n,ciclo.alijo.stock[id]||0));return 0;}
-  const A=ciclo.alijo,hay=A.stock[id]||0,k=backpack.add(id,Math.min(n,hay));
-  if(!k){toast("NO TE CABE MÁS","#ffb347",true);return 0;}
+  const A=ciclo.alijo,hay=A.stock[id]||0;n=Math.min(n,hay,backpack.room(id));
+  if(n<=0)return 0;
+  if(enRed){alijoPide("saca",id,n);return 0;}
+  const k=backpack.add(id,n);
+  if(!k)return 0;
   if(id==="cartucho")ciclo.aire.repuestos.push(...A.cart.splice(0,k));
   if(k<hay)A.stock[id]=hay-k;else delete A.stock[id];
-  A.sacado+=k*pesoDe(id);
+  A.sacado+=alijoXP(id,k);
   cicloGuardar();
   return k;
 }
-
-/* ---- ventana para sacar cosas ---- */
-const alijoEl=document.createElement("div");
-alijoEl.id="alijo";alijoEl.hidden=true;
-alijoEl.setAttribute("role","dialog");alijoEl.setAttribute("aria-modal","true");alijoEl.setAttribute("aria-label","Alijo");
-alijoEl.innerHTML='<section class="lona"><header><h2 class="cinta"></h2><button type="button">Cerrar</button></header><ul></ul></section>';
-stage.append(alijoEl);
-const alijoCerrarEl=alijoEl.querySelector("button");
-function alijoDibujar(){
-  alijoEl.querySelector("h2").textContent="Alijo · "+alijoPeso().toFixed(1)+"/"+alijoMax()+" kg · mochila "+backpack.weight().toFixed(1)+"/"+backpack.maxWeight().toFixed(0)+" kg";
-  const ul=alijoEl.querySelector("ul"),ids=Object.keys(ciclo.alijo.stock).filter(id=>backpack.items[id]);
-  ul.replaceChildren(...ids.map(id=>{
-    const li=document.createElement("li"),tx=document.createElement("span"),q=ciclo.alijo.stock[id];
-    tx.textContent=backpack.items[id].name+" · "+q;
-    li.append(tx);
-    for(const [texto,n] of [["Sacar 1",1],["Sacar todo",q]]){
-      const b=document.createElement("button");
-      b.type="button";b.textContent=texto;
-      b.addEventListener("click",()=>{alijoSacar(id,n);alijoDibujar();alijoCerrarEl.focus();});
-      li.append(b);
-    }
-    return li;
-  }));
-  if(!ids.length){const li=document.createElement("li");li.textContent="Está vacío. Con E guardas lo que traes en la mochila.";ul.append(li);}
+/* ---- mejoras: el alijo más grande (de toda la sala) y tu mochila, pagadas con lo guardado ---- */
+function alijoMejoras(){
+  const A=ciclo.alijo,M=CONFIG.inventario.mochilas;
+  return [["almacen",A.nivel||0,n=>"Alijo de "+CONFIG.base.alijo[n]+" kg"],["mochila",backpack.nivel,n=>"Mochila de "+CONFIG.inventario.ancho+"×"+M[n].alto+" y "+M[n].kg+" kg"]].map(([que,n,nombre])=>{
+    const cost=mejoraCuesta(que,n);
+    return cost&&{nombre:nombre(n+1),cost,hay:id=>A.stock[id]||0,puede:Object.entries(cost).every(([id,q])=>(A.stock[id]||0)>=q),
+      hacer(){if(enRed)misionPide("alijo","mejora",que+":"+n);else if(alijoMejora(A,que,n))alijoMejorado(que,n+1);}};
+  }).filter(Boolean);
 }
-function alijoAbrir(){
-  if(!started||paused)return;
-  paused=true;mouseL=false;
-  for(const k in keys)keys[k]=false;
-  if(locked())document.exitPointerLock();
-  alijoDibujar();alijoEl.hidden=false;alijoCerrarEl.focus();
+function alijoMejorado(que,n){
+  if(que==="mochila")backpack.mejorar(n);
+  sfx("recoge");inventario.refrescar();cicloGuardar();
 }
-function alijoCerrar(){
-  if(alijoEl.hidden)return;
-  alijoEl.hidden=true;paused=false;lockPtr();
-}
-alijoCerrarEl.addEventListener("click",alijoCerrar);
-// con la ventana abierta, ninguna otra tecla del juego responde
-addEventListener("keydown",e=>{
-  if(alijoEl.hidden)return;
-  e.stopImmediatePropagation();
-  if((e.code==="KeyQ"||e.code==="Escape")&&!e.repeat){e.preventDefault();alijoCerrar();}
-},true);
+const alijoCuad=crearCuadricula(CONFIG.inventario.bandeja,150,id=>CONFIG.inventario.piezas[id]);
+const alijoBandeja={
+  alijo:true,cuad:alijoCuad,verbo:"Guardar",
+  get titulo(){return"Alijo · "+alijoPeso().toFixed(1).replace(".",",")+" / "+alijoMax()+" kg";},
+  ajusta(){alijoCuad.ajustar(new Map(Object.entries(ciclo.alijo.stock).filter(([id])=>CONFIG.inventario.piezas[id])));},
+  sacar:(p,n)=>alijoSacar(p.id,n),meter(id,n){const k=alijoMeter(id,n);if(k)cicloGuardar();return k;},mejoras:alijoMejoras
+};
+function alijoAbrir(){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,alijoBandeja);}
 
 /* ---- el lugar en la base: junto a las cajas de la esclusa, al lado de la escotilla (lo llama bucle.js al crear las escenas) ---- */
 function alijoInstalar(){
   const M=escenas.metroBase,o=M.origin,y=M.levels.base-(M.real?0.28:0),ax=o.x+(M.real?3.2:20.8),az=o.z+(M.real?2.5:11); // en la estación real, entre la escotilla y los torniquetes, lejos del atrio
   escenas.get("metro-pm01").interactables.push({
-    x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO · GUARDAR TODO   ·   Q · SACAR COSAS",fn:alijoDescargar,alt:alijoAbrir
+    x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO   ·   Q · GUARDAR TODO",fn:alijoAbrir,alt:alijoDescargar
   });
   // marca gastada en el piso (un rectángulo pintado) donde se guarda y se saca
   const pintura=new THREE.MeshStandardMaterial({color:0x8a7446,roughness:0.95});

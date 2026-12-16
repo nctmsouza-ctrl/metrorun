@@ -16,20 +16,11 @@ function darUna(b,lista){
 }
 function abrirArmario(c){
   const b=enMano();if(!b)return;
-  const s=abreEn(c);
-  if(s){toast("ARMARIO VACÍO · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
-  const id=darUna(b,c.armas),L=[];
-  for(const k in c.da){const n=b.add(k,c.da[k]);if(n)L.push(b.items[k].name+(n>1?" ×"+n:""));}
-  L.push(...darBotin(b,botinViaje(b,BOT.armarioMunicion,BOT.armarioFiltro)));
-  L.push(...darBotin(b,tirarBotin(c.botin,CONFIG.botin.armarioTiradas,simRnd)));
-  if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
-  if(!L.length){toast(id==="lleno"?"NO TE CABE · DEJA ALGO EN LA MOCHILA (I)":"YA TIENES TODO LO DE ESTE ARMARIO","#ffb347",true);return;}
-  recogido(L);
-  if(id==="lleno")toast("UN ARMA NO TE CUPO","#ffb347",true);
-  if(id!=="lleno")c.abre=performance.now()+ARS.reponer*1000; // si un arma no cupo, se puede volver por ella
-  sfx("recoge");
-  if(id&&id!=="lleno"&&!ARMAS[id].lanza)sfxArma(id,"saca");
-  if(typeof saveSession==="function")saveSession();
+  abrirMueble(c,()=>{ // la primera arma que no tengas, lo fijo del lugar y balas
+    const id=c.armas.find(k=>ARMAS[k].lanza||!b.quantity(k)),todo={};
+    for(const L of [id?{[id]:1}:{},c.da||{},botinViaje(b,BOT.armarioMunicion,BOT.armarioFiltro),tirarBotin(c.botin,BOT.armarioTiradas,simRnd)])for(const k in L)todo[k]=(todo[k]||0)+L[k];
+    return todo;
+  },ARS.reponer);
 }
 // algo que llevaba el enemigo e, a veces
 function sueltaEquipo(e,b){

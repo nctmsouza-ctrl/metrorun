@@ -39,17 +39,16 @@ function sueltaBotin(e){
   if(!L.length)return;
   recogido(L);sfx("recoge");
 }
-function abrirCaja(c){
-  const b=enMano();if(!b)return;
-  const s=abreEn(c);
-  if(s){toast("YA LA REVISASTE · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
+// lo que trae un mueble: lo fijo de ese punto, lo de su clase de lugar, unas tiradas de la tabla y lo que solo sirve en PM-01
+function contenidoCaja(c,b){
   const q=BOT.lugares[c.lugar||lugarDe(c)],todo=botinViaje(b,q.balas,q.filtro,q.botiquin);
   for(const L of [c.da||{},tirarBotin(q.tabla,c.tiradas||q.tiradas,simRnd,esDeCaja)])for(const id in L)todo[id]=(todo[id]||0)+L[id];
-  const L=darBotin(b,todo);
-  if(!L.length){toast("NO TE CABE NADA · GUARDA EN EL ALIJO O DEJA ALGO (I)","#ffb347",true);return;}
-  c.abre=performance.now()+BOT.reponer*1000;
-  recogido(L);sfx("recoge");
-  if(typeof saveSession==="function")saveSession();
+  for(const id in q.valor)if(simRnd()<q.valor[id])todo[id]=(todo[id]||0)+1;
+  return todo;
+}
+function abrirCaja(c){
+  const b=enMano();if(!b)return;
+  abrirMueble(c,()=>contenidoCaja(c,b),BOT.reponer);
 }
 for(const q of BOT.cajas){
   const c={...q,abre:0,g:null,lugar:lugarDe(q)};

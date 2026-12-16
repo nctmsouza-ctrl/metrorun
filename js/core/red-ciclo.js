@@ -30,13 +30,29 @@ function caidoDist(s,x,z,p=s){
   const fx=-Math.sin(s.face),fz=-Math.cos(s.face),k=clamp((x-p.x)*fx+(z-p.z)*fz,0,1.7);
   return Math.hypot(x-p.x-fx*k,z-p.z-fz*k);
 }
+/* reglas del alijo, las mismas con y sin red. A: {stock, cart, sacado, nivel}; sacado: XP de lo retirado, que no se vuelve a pagar al guardarlo de nuevo */
+const alijoTope=A=>CONFIG.base.alijo[A.nivel||0];
+const alijoKilos=A=>Object.entries(A.stock).reduce((t,[k,q])=>t+Math.max(0,cicloKilos(k))*q,0);
+const alijoXP=(id,n)=>n*(Math.max(0,cicloKilos(id))*CONFIG.base.xpPorKilo+(CONFIG.inventario.valor[id]?.vale||0));
+function alijoPaga(A,xp){const p=Math.max(0,xp-A.sacado);A.sacado=Math.max(0,A.sacado-xp);return p;}
+// lo que cuesta la mejora que sigue ("almacen" o "mochila", desde el nivel n); null si ya es la última
+const mejoraCuesta=(que,n)=>(que==="almacen"?CONFIG.base.alijoCuesta[n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
+// la paga con lo que hay en el alijo; false si falta algo
+function alijoMejora(A,que,n){
+  const c=mejoraCuesta(que,n);
+  if(!c||Object.entries(c).some(([id,q])=>(A.stock[id]||0)<q))return false;
+  for(const id in c)if((A.stock[id]-=c[id])<=0)delete A.stock[id];
+  if(que==="almacen")A.nivel=n+1;
+  return true;
+}
 // g: el guardado en el navegador de quien crea la partida
 function alijoNuevo(g){
-  const A={stock:{},cart:[],sacado:0};
+  const A={stock:{},cart:[],sacado:0,nivel:0};
   if(!g||typeof g!=="object"||!g.stock)return A;
+  if(Number.isInteger(g.nivel))A.nivel=clamp(g.nivel,0,CONFIG.base.alijo.length-1);
   let kg=0;
   for(const [id,q] of Object.entries(g.stock)){
-    const k=cicloKilos(id),n=Number.isInteger(q)&&k>=0?Math.min(q,k?Math.floor((CONFIG.base.alijo[0]-kg+1e-6)/k):500):0;
+    const k=cicloKilos(id),n=Number.isInteger(q)&&k>=0?Math.min(q,k?Math.floor((alijoTope(A)-kg+1e-6)/k):500):0;
     if(n>0){A.stock[id]=n;kg+=n*k;}
   }
   for(let i=0;i<(A.stock.cartucho||0);i++)A.cart.push(clamp(Number.isFinite(g.cart?.[i])?g.cart[i]:AIRE_.cartuchos.basico,0,AIRE_.cartuchos.militar));
@@ -45,7 +61,7 @@ function alijoNuevo(g){
 }
 function cicloKilos(id){
   if(!CIR.kilos)CIR.kilos=createMetroBackpack(nuevoEstado(),hpMax,enMax,()=>{},{panel:{},title:{},items:{},workshop:{},recipes:{}}).items;
-  return Object.hasOwn(CIR.kilos,id)&&["material","supply"].includes(CIR.kilos[id].kind)?CIR.kilos[id].w||0:-1;
+  return Object.hasOwn(CIR.kilos,id)?CIR.kilos[id].w||0:-1;
 }
 // lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó]
 const cicloValido=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3;
@@ -82,21 +98,24 @@ function cicloUsar(w,j,[que,accion,dato],js){
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
+  if(accion==="mejora"){ // dato: "almacen" o "mochila:nivel que tiene"
+    const nv=id==="almacen"?A.nivel:n;
+    if(s.pm&&!s.inmovil&&(id==="almacen"||id==="mochila")&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
+    return true;
+  }
   if(!s.pm||s.inmovil||kg<0||!(n>0&&n<=500))return true;
   if(accion==="pon"){
-    const usado=Object.entries(A.stock).reduce((t,[k,q])=>t+cicloKilos(k)*q,0),cabe=kg?Math.min(n,Math.floor((CONFIG.base.alijo[0]-usado+1e-6)/kg)):n;
+    const cabe=kg?Math.min(n,Math.floor((alijoTope(A)-alijoKilos(A)+1e-6)/kg)):n;
     if(cabe<n)ev.push(["ciclo",{t:"sobra",j:j.id,id,n:n-Math.max(0,cabe),seg:+seg||0}]); // vuelve a su mochila
     if(cabe<=0)return true;
     A.stock[id]=(A.stock[id]||0)+cabe;
     if(id==="cartucho")for(let i=0;i<cabe;i++)A.cart.push(clamp(+seg||0,0,AIRE_.cartuchos.militar));
-    const total=cabe*kg,xp=Math.max(0,total-A.sacado)*CONFIG.base.xpPorKilo;
-    A.sacado=Math.max(0,A.sacado-total);
-    j.xpAlijo=(j.xpAlijo||0)+xp; // se paga junto al terminar el paso
+    j.xpAlijo=(j.xpAlijo||0)+alijoPaga(A,alijoXP(id,cabe)); // se paga junto al terminar el paso
   }else if(accion==="saca"){
     n=Math.min(n,A.stock[id]||0);
     if(!n)return true;
     if(n<A.stock[id])A.stock[id]-=n;else delete A.stock[id];
-    A.sacado+=n*kg;
+    A.sacado+=alijoXP(id,n);
     ev.push(["ciclo",{t:"saca",j:j.id,id,n,cart:id==="cartucho"?A.cart.splice(0,n):[]}]);
   }
   return true;

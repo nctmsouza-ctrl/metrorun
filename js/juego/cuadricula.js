@@ -3,7 +3,8 @@
    decide dónde va. Tamaños en CONFIG.inventario. Se carga también en Node. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 // medida(id) -> [ancho, alto, cuántas unidades caben en un montón]
-function crearCuadricula(ancho,alto,medida){
+// bolsillo [ancho, alto]: casillas de la esquina de abajo a la derecha que se guardan aparte (no se pierden al morir); ordenar() no las toca
+function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){
   let piezas=[]; // {id,n,x,y,r}: r=1 girada · x=-1 no encontró lugar (solo pasa con partidas viejas o al cambiar de vocación)
   const lados=(id,r)=>{const m=medida(id);return r?[m[1],m[0]]:[m[0],m[1]];};
   const toca=(p,x,y,w,h)=>{const [a,b]=lados(p.id,p.r);return p.x>=0&&p.x<x+w&&p.x+a>x&&p.y<y+h&&p.y+b>y;};
@@ -24,9 +25,19 @@ function crearCuadricula(ancho,alto,medida){
     return n;
   }
   const copia=L=>L.map(p=>({...p}));
+  const enBolsillo=p=>bolsillo[0]>0&&p.x>=ancho-bolsillo[0]&&p.y>=alto-bolsillo[1];
   return{
-    ancho,alto,lados,
+    ancho,lados,enBolsillo,
+    get alto(){return alto;},
+    // cambia el alto (mochila nueva): lo del bolsillo sigue en el bolsillo, y lo que ya no cabe se queda sin lugar hasta el próximo ajustar()
+    set alto(n){
+      const d=n-alto,B=piezas.filter(enBolsillo);if(!d)return;
+      alto=n;
+      for(const p of B)p.y+=d;
+      for(const p of piezas)if(p.x>=0&&!B.includes(p)){const [w,h]=lados(p.id,p.r);if(!dentro(p.x,p.y,w,h)||B.some(q=>toca(q,p.x,p.y,w,h)))p.x=p.y=-1;}
+    },
     get piezas(){return piezas;},
+    quitar(p){piezas=piezas.filter(q=>q!==p);},
     get fuera(){return piezas.reduce((n,p)=>n+(p.x<0?1:0),0);},
     cabe(id,n){return n-repartir(copia(piezas),id,n);},
     // deja en la cuadrícula justo esas cantidades (Map id -> n) sin mover lo que ya tenía lugar
@@ -72,9 +83,9 @@ function crearCuadricula(ancho,alto,medida){
     },
     // junta los montones y acomoda de la pieza más grande a la más chica. Si así cupiera menos que antes, no toca nada
     ordenar(){
-      const suma=new Map();
-      for(const p of piezas)suma.set(p.id,(suma.get(p.id)||0)+p.n);
-      const area=id=>medida(id)[0]*medida(id)[1],L=[];
+      const suma=new Map(),L=copia(piezas.filter(enBolsillo));
+      for(const p of piezas)if(!enBolsillo(p))suma.set(p.id,(suma.get(p.id)||0)+p.n);
+      const area=id=>medida(id)[0]*medida(id)[1];
       let resto=0;const fuera=[];
       for(const id of [...suma.keys()].sort((a,b)=>area(b)-area(a)||medida(b)[0]-medida(a)[0]||(a<b?-1:1))){
         const r=repartir(L,id,suma.get(id));

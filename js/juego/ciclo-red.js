@@ -81,8 +81,8 @@ function cicloSuceso(e){
     const n=backpack.add(e.id,e.n);
     if(e.id==="cartucho")a.repuestos.push(...e.cart.slice(0,n).map(s=>nuevoCartucho("basico",s)));
     if(n<e.n){alijoPide("pon",e.id,e.n-n,e.cart.slice(n));toast("NO TE CABE MÁS","#ffb347",true);}
-    if(!alijoEl.hidden)alijoDibujar();
-  }else if(e.t==="sobra"){
+  }else if(e.t==="mejora")alijoMejorado(e.que,e.n);
+  else if(e.t==="sobra"){
     const n=backpack.add(e.id,e.n);
     if(e.id==="cartucho")for(let i=0;i<n;i++)a.repuestos.push(nuevoCartucho("basico",e.seg));
     toast("EL ALIJO ESTÁ LLENO · NO CUPO TODO","#ffb347",true);
@@ -93,4 +93,4 @@ function alijoPide(que,id,n,cart=[]){
   if(que==="pon"&&id==="cartucho")for(let i=0;i<n;i++)misionPide("alijo","pon","cartucho:1:"+Math.round(cart[i]??AIRE_.cartuchos.basico));
   else misionPide("alijo",que,id+":"+n);
 }
-function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado};if(!alijoEl.hidden)alijoDibujar();}
+function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado,nivel:a.nivel||0};inventario.refrescar();}

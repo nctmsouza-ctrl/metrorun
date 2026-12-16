@@ -10,7 +10,7 @@ const r = JSON.parse(evaluar(`(() => {
     for (const p of C.piezas) {
       suma[p.id] = (suma[p.id] || 0) + p.n; si(n + ': montón ' + p.id, p.n > 0 && p.n <= I.piezas[p.id][2] || p.x < 0);
       if (p.x < 0) continue;
-      const [w, h] = C.lados(p.id, p.r); si(n + ': dentro ' + p.id, p.x + w <= I.ancho && p.y >= 0 && p.y + h <= I.alto);
+      const [w, h] = C.lados(p.id, p.r); si(n + ": dentro " + p.id, p.x + w <= I.ancho && p.y >= 0 && p.y + h <= C.alto);
       for (let x = p.x; x < p.x + w; x++) for (let y = p.y; y < p.y + h; y++) { si(n + ': encimada ' + p.id, !T.has(x + ',' + y)); T.add(x + ',' + y); }
     }
     for (const [id, q] of B.exportState().stock) si(n + ': cuenta ' + id, (suma[id] || 0) === (B.puesta(id) ? 0 : q));
@@ -18,14 +18,14 @@ const r = JSON.parse(evaluar(`(() => {
   const copia = B => JSON.parse(JSON.stringify(B.exportState())), foto = B => JSON.stringify([...B.exportState().stock].sort());
 
   let B = nueva(); si('todo tiene tamaño', Object.keys(B.items).every(id => I.piezas[id]));
-  si('todo cabe en una mochila vacía', Object.entries(I.piezas).every(([, m]) => m[0] <= I.ancho && m[1] <= I.alto));
+  si('todo cabe en una mochila vacía', Object.entries(I.piezas).every(([, m]) => m[0] <= I.ancho && m[1] <= I.mochilas[0].alto));
   for (const v of ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']) { prog.voc = v; B = nueva(); B.begin(); sana('inicio ' + v, B); si('sin lugar al empezar ' + v, !B.rejilla().fuera); si('armas ' + v, armasDe(v).every(id => B.quantity(id))); }
 
   // mover, girar, trueque y montones
-  prog.voc = 'veterinario'; B = nueva(); B.begin(); let C = B.rejilla();
+  prog.voc = 'veterinario'; B = nueva(); B.begin(); si('parte chica', B.rejilla().alto === 4 && B.maxWeight() >= 22); B.mejorar(2); let C = B.rejilla(); si('mochila grande', C.alto === 6); sana('mejorada', B);
   const de = id => C.piezas.findIndex(p => p.id === id), rifle = C.piezas[de('dardosLarga')];
   si('fuera del borde no', !C.mover(de('dardosLarga'), 7, 0, 0) && C.prueba(de('dardosLarga'), -1, 0, 0) === null);
-  si('gira', [...Array(I.ancho * I.alto).keys()].some(k => { const x = k % I.ancho, y = k / I.ancho | 0; return C.prueba(de('dardosLarga'), x, y, 1) === 'libre' && C.mover(de('dardosLarga'), x, y, 1) && rifle.x === x; }) && rifle.r === 1); sana('girada', B);
+  si('gira', [...Array(I.ancho * C.alto).keys()].some(k => { const x = k % I.ancho, y = k / I.ancho | 0; return C.prueba(de('dardosLarga'), x, y, 1) === 'libre' && C.mover(de('dardosLarga'), x, y, 1) && rifle.x === x; }) && rifle.r === 1); sana('girada', B);
   const bot = C.piezas[de('medkit')], en = C.piezas[de('energy')], a = [bot.x, bot.y], b = [en.x, en.y];
   si('trueque', C.mover(de('medkit'), b[0], b[1], 0) && bot.x === b[0] && bot.y === b[1] && en.x === a[0] && en.y === a[1]); sana('trueque', B);
 
@@ -46,7 +46,7 @@ const r = JSON.parse(evaluar(`(() => {
 
   // llena: no entra más de lo que cabe, y si no hay lugar para lo que te sacas, nada cambia
   B = nueva(); B.begin(); for (let k = 0; k < 4; k++) for (const id in I.piezas) B.add(id, 999); sana('llena', B); si('llena sin sobras', !B.rejilla().fuera && B.weight() <= B.maxWeight() + 1e-6);
-  const q0 = foto(B); for (let k = 0; k < 400; k++) { const L = B.rejilla().piezas; B.rejilla().mover(Math.floor(simRnd() * L.length), Math.floor(simRnd() * I.ancho), Math.floor(simRnd() * I.alto), simRnd() < 0.5 ? 1 : 0); }
+  const q0 = foto(B); for (let k = 0; k < 400; k++) { const L = B.rejilla().piezas; B.rejilla().mover(Math.floor(simRnd() * L.length), Math.floor(simRnd() * I.ancho), Math.floor(simRnd() * I.mochilas[0].alto), simRnd() < 0.5 ? 1 : 0); }
   sana('400 movimientos', B); si('nada se pierde al mover', foto(B) === q0); B.ordenar(); sana('ordenada', B); si('nada se pierde al ordenar', foto(B) === q0);
   for (const id in I.piezas) if (B.quantity(id) && B.items[id].kind === 'weapon') B.use(id); sana('equipar llena', B); si('nada se pierde al equipar', foto(B) === q0 && !B.rejilla().fuera);
 
@@ -55,6 +55,15 @@ const r = JSON.parse(evaluar(`(() => {
   const roto = copia(B); roto.piezas = [['nada', 1, 0, 0, 0], ['medkit', 99, 0, 0, 0], ['scrap', 1, -5, 0, 0], null, ['scrap', 1, 0, 0, 0], ['circuit', 1, 0, 0, 0]]; const z = nueva(); z.importState(roto); si('rota completa', foto(z) === q0); sana('rota', z);
   // dejar una parte y dejar todo
   B = nueva(); B.begin(); B.add('scrap', 20); const s0 = B.quantity('scrap'); si('deja un montón', B.soltar('scrap', 5) && B.quantity('scrap') === s0 - 5); sana('deja', B); si('propia no se deja', !B.soltar('cerrojo') && B.quantity('cerrojo') === 1);
+  // bolsillo seguro: ordenar no lo toca, sigue siendo bolsillo con una mochila más grande, y vuelve con lo guardado
+  B = nueva(); B.begin(); B.add('joyas', 1); C = B.rejilla(); si('al bolsillo', C.mover(C.piezas.findIndex(p => p.id === 'joyas'), 9, 3, 0) && B.bolsillo().cosas.join() === 'joyas,1');
+  B.ordenar(); si('ordenar respeta el bolsillo', B.bolsillo().cosas.join() === 'joyas,1'); sana('bolsillo', B); B.mejorar(1); si('bolsillo al agrandar', B.bolsillo().cosas.join() === 'joyas,1'); sana('agrandada', B);
+  const g = nueva(); g.importState(copia(B)); si('guarda la mochila', g.nivel === 1 && g.bolsillo().cosas.join() === 'joyas,1');
+  // alijo: paga una vez, respeta los kilos y las mejoras gastan lo guardado
+  const A = alijoNuevo({ stock: { herram: 1, conservas: 2, scrap: 25, oro: 9 }, nivel: 7 }); si('alijo leído', !A.stock.oro && A.nivel === 2); A.nivel = 0;
+  si('mejora', !alijoMejora(A, 'mochila', 0) && alijoMejora(A, 'almacen', 0) && alijoTope(A) === 120 && JSON.stringify(A.stock) === '{"scrap":5}' && !alijoMejora(A, 'almacen', 1));
+  const x = alijoXP('joyas', 1); si('paga una vez', x > 60 && alijoPaga(A, x) === x); A.sacado += x; si('no paga de nuevo', alijoPaga(A, x) === 0);
+  si('íconos y mejoras', Object.values(I.valor).length === 10 && [...I.mochilas.map(m => m.cuesta), ...CONFIG.base.alijoCuesta].every(c => !c || Object.keys(c).every(id => B.items[id])));
   return JSON.stringify({ mal: [...new Set(mal)] });
 })()`));
 console.log((r.mal.length ? '✗' : '✔') + ' inventario ' + JSON.stringify(r));

@@ -54,7 +54,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado},pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0},pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);
@@ -91,8 +91,8 @@ function redInfo(){
 function redCuadro(dt,inp){
   const jugando=started&&!paused,nuevos=[];
   if(red.caida)return;
-  // jugando solo, la pausa detiene la partida (con el alijo abierto no: lo lleva el servidor)
-  const pausa=paused&&red.jugadores.length===1&&alijoEl.hidden;
+  // jugando solo, la pausa detiene la partida (saqueando o en el alijo no: el mundo sigue)
+  const pausa=paused&&red.jugadores.length===1&&!inventario.sigue;
   if(pausa!==red.pausa&&red.ws&&red.ws.readyState===1){red.pausa=pausa;red.ws.send(JSON.stringify({t:"c",c:[],z:pausa?1:0}));ZR.reloj=null;}
   if(red.pausa){acc=0;pendSalto=pendDesliza=false;return;}
   acc+=dt;

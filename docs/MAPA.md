@@ -3,20 +3,21 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 59 KB, 743 líneas
+## js/config.js — 64 KB, 788 líneas
 _aún sin usar:_
 `CONFIG:7`
 
-## js/juego/botin.js — 6 KB, 119 líneas
-`LOOT_TABLES:5` `LOOT_BY_KIND:74` `lootTableFor:98` `rollLoot:104`
+## js/juego/botin.js — 8 KB, 154 líneas
+_comida y bebida: cocinas, almacenes, cafeterías_
+`LOOT_TABLES:5` `LOOT_BY_KIND:109` `lootTableFor:133` `rollLoot:139`
 
-## js/juego/cuadricula.js — 5 KB, 100 líneas
+## js/juego/cuadricula.js — 6 KB, 111 líneas
 _medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
-`crearCuadricula:6` `hueco:12` `repartir:20`
+`crearCuadricula:7` `hueco:13` `repartir:21`
 
-## js/backpack.js — 16 KB, 305 líneas
+## js/backpack.js — 17 KB, 320 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:15` `VIEJAS:25` `DEFAULT_ROLE:39` `rejilla:56` `add:72` `spend:81` `equipar:91` `darArma:97` `intentar:105` `tomarOtra:116` `ponerEnRanura:121` `sacarDeRanura:133` `soltar:141` `equipoInicial:156` `begin:172` `use:188` `craft:222` `recetas:233` `cargar:243` `exportState:255` `importState:259`
+`RAN:15` `VIEJAS:26` `DEFAULT_ROLE:40` `MOCH:50` `ponerNivel:57` `rejilla:59` `add:75` `spend:84` `equipar:94` `darArma:100` `intentar:108` `tomarOtra:119` `ponerEnRanura:124` `sacarDeRanura:136` `soltar:144` `equipoInicial:159` `begin:175` `use:193` `craft:227` `recetas:238` `cargar:248` `exportState:260` `importState:264`
 
 ## js/core/arranque.js — 4 KB, 69 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -721,9 +722,9 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 ## js/core/entrada.js — 6 KB, 104 líneas
 `GAMEKEYS:6` `doUse:60` `readInput:64`
 
-## js/juego/avisos.js — 2 KB, 59 líneas
+## js/juego/avisos.js — 3 KB, 76 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
-`tonoAviso:7` `toast:12` `popup:28` `updPopups:48`
+`tonoAviso:7` `toast:12` `recogido:22` `popup:45` `updPopups:65`
 
 ## js/juego/radio.js — 2 KB, 35 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
@@ -765,13 +766,17 @@ _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño d
 _un generador en la Torre o pegado a ella mueve el ascensor_
 `HAB:7` `HABZ:8` `habCorriente:19` `zonaPone:24` `habZona:33` `habHace:55` `habServidor:74` `cargaSalta:88` `cuerdaEmpezar:95` `cuerdaPaso:106` `habGolpe:127` `habMuerte:128` `habRegen:129` `habNo:132` `trySkill:134` `habGasta:142` `habEntrada:147` `habCaida:149` `habPide:154` `habDelante:162` `habMira:167` `habCae:172` `habPared:174` `habAmarra:183` `HACE:197` `habEmbiste:247` `habSuceso:260`
 
-## js/juego/arsenal.js — 4 KB, 66 líneas
+## js/juego/arsenal.js — 4 KB, 59 líneas
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
-`ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:33` `updArmarios:60`
+`ARS:6` `darUna:9` `abrirArmario:17` `sueltaEquipo:26` `updArmarios:53`
 
-## js/juego/saqueo.js — 5 KB, 78 líneas
+## js/juego/saqueo-lugares.js — 5 KB, 73 líneas
+_el rótulo manda sobre la tabla; se prueba en orden_
+`LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
+
+## js/juego/saqueo.js — 7 KB, 115 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:15` `azarDe:21` `sueltaBotin:25` `abrirCaja:33` `creaCajasLuz:53` `creaCajasMalla:58` `updCajas:65`
+`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:49` `CAJA_VE:62` `cajaProp:64` `cajaUbica:72` `creaCajasLuz:81` `creaCajasMalla:86` `updCajas:93`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -845,9 +850,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:93` `redPasoMisiones:99` `misionesFoto:119` `misionesVer:128`
 
-## js/core/red-ciclo.js — 9 KB, 150 líneas
+## js/core/red-ciclo.js — 10 KB, 169 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoNuevo:34` `cicloKilos:46` `redCae:54` `cicloUsar:71` `redPasoCiclo:105`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoPaga:37` `alijoMejora:41` `alijoNuevo:49` `cicloKilos:62` `redCae:70` `cicloUsar:87` `redPasoCiclo:124`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -869,17 +874,21 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:457` `startGame:458`
 
-## js/juego/ciclo-aire.js — 13 KB, 222 líneas
+## js/juego/ciclo-aire.js — 14 KB, 225 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:32` `mochilaCantidad:33` `RADIO_NIVEL:36` `radioAire:38` `cicloSalir:51` `cicloLlegar:57` `caerEnCombate:68` `segundoAliento:77` `soltarBolsa:87` `recogerBolsa:100` `reaparecer:114` `columnaLuz:124` `BALIZA:132` `updBaliza:135` `BOLSA:140` `ponerBolsa:149` `hudAire:165` `updCiclo:189`
+`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:34` `mochilaCantidad:35` `RADIO_NIVEL:38` `radioAire:40` `cicloSalir:53` `cicloLlegar:59` `caerEnCombate:70` `segundoAliento:79` `soltarBolsa:89` `recogerBolsa:103` `reaparecer:117` `columnaLuz:127` `BALIZA:135` `updBaliza:138` `BOLSA:143` `ponerBolsa:152` `hudAire:168` `updCiclo:192`
 
 ## js/juego/habilidades-vista.js — 19 KB, 269 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
 `HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:220` `ONDAS:228` `habOnda:231` `updHab:233` `HIC:250` `hudHab:255`
 
-## js/juego/ciclo-base.js — 5 KB, 102 líneas
-_pasa materiales y suministros al alijo, menos la munición de las armas que llevas en las ranuras; lo que no ca_
-`alijoDescargar:9` `alijoSacar:35` `alijoDibujar:53` `alijoAbrir:70` `alijoCerrar:77` `alijoInstalar:90`
+## js/juego/saqueo-bandeja.js — 3 KB, 65 líneas
+_cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
+`crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoCerca:44` `bultoQuitar:54` `bultoDejar:58`
+
+## js/juego/ciclo-base.js — 5 KB, 81 líneas
+_guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
+`alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:66` `alijoInstalar:69`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 93 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -948,7 +957,7 @@ _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
 `HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `voz:54` `anima:65` `cae:88` `borra:93` `HUM_ARMA3D:97` `HUM_SFX:98`
 
-## js/juego/estanque-vista.js — 17 KB, 216 líneas
+## js/juego/estanque-vista.js — 16 KB, 216 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evMalla:37` `GEO:48` `evUsar:106` `evBitacora:115` `evPremio:121` `estanqueEmpezar:141` `evContar:150` `evPanel:171` `updEstanque:183`
 
@@ -996,13 +1005,13 @@ _opciones: una por vocación; la Artista además elige rama_
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 
-## js/juego/inventario-vista.js — 19 KB, 328 líneas
-_dónde caería lo que se lleva, o la casilla del cursor_
-`RAN:7` `icono:20` `caja:28` `pieza:29` `ranura:38` `dibujar:49` `marcar:71` `DATOS:87` `DATOS_CH:88` `comparar:89` `fichar:107` `ayuda:124` `avisar:131` `usar:132` `dejar:138` `ordenar:145` `tomar:146` `suelta:147` `girar:148` `poner:156` `arrastrar:180` `fabricar:227` `cursorEn:230` `mover:236` `aceptar:261` `FLECHAS:273` `mando:290`
+## js/juego/inventario-vista.js — 25 KB, 420 líneas
+_las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
+`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:163` `avisar:172` `pasar:174` `tomarTodo:187` `usar:194` `dejar:201` `ordenar:208` `tomar:209` `suelta:210` `girar:211` `poner:219` `arrastrar:252` `fabricar:300` `cursorEn:303` `mover:310` `aceptar:342` `FLECHAS:355` `mando:374`
 
-## js/core/bucle.js — 6 KB, 134 líneas
-_deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin _
-`saveSession:8` `openBackpack:19` `closeBackpack:28` `prepararRefugio:66` `frame:84`
+## js/core/bucle.js — 6 KB, 136 líneas
+_bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
+`saveSession:8` `openBackpack:20` `closeBackpack:29` `prepararRefugio:67` `frame:85`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

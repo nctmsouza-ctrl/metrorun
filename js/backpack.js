@@ -20,6 +20,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       text: RAN[a.ranura] + " · " + dano + (a.mun ? " · carga " + a.cap + (a.mas1 ? "+1" : "") + " · " + CONFIG.municion[a.mun].nombre : "") + " · ruido " + a.ruido + " m · " + String(a.peso).replace(".", ",") + " kg"
     };
   }
+  for (const [id, v] of Object.entries(CONFIG.inventario.valor)) items[id] = { name: v.nombre, kind: "valor", limit: 12, w: v.peso, text: "Solo sirve en PM-01: guárdalo en el alijo" };
   for (const [id, m] of Object.entries(CONFIG.municion)) items[id] = { name: m.nombre, kind: "material", limit: m.limite, w: m.peso, text: "Munición" };
   // partidas guardadas antes de las armas reales
   const VIEJAS = { carbine: "fusil", nailer: "clavadora", coil: "cerrojo" };
@@ -45,13 +46,15 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   // dónde va el arma: los lanzables tienen dos lugares (2 tipos a la vez)
   const lugarDe = id => ranuraTiene(id) || (CONFIG.armas[id].lanza ? (!ranuras.lanzable ? "lanzable" : !ranuras.lanzable2 ? "lanzable2" : "lanzable") : CONFIG.armas[id].ranura);
   const colocar = id => { const r = lugarDe(id); if (!ranuras[r]) ranuras[r] = id; };
-  let role = { ...DEFAULT_ROLE }, equippedWeapon = null, equippedArmor = null, calibration = 0, workshop = false, cargando = false;
+  let role = { ...DEFAULT_ROLE }, equippedWeapon = null, equippedArmor = null, calibration = 0, workshop = false, cargando = false, nivel = 0;
+  const MOCH = CONFIG.inventario.mochilas;
   const quantity = id => stock.get(id) || 0;
   const limit = id => (items[id].limit || 1) + (role?.capacity && items[id].limit ? role.capacity : 0);
   const weight = () => { let w = 0; for (const [id, q] of stock) w += (items[id]?.w || 0) * q; return w; };
-  const maxWeight = () => 22 + (role?.capacity ? role.capacity * 2.5 : 0);
+  const maxWeight = () => MOCH[nivel].kg + (role?.capacity ? role.capacity * 2.5 : 0);
   // la cuadrícula: todo lo que no está en una ranura. Se pone al día cada vez que se consulta
-  const cuad = crearCuadricula(CONFIG.inventario.ancho, CONFIG.inventario.alto, id => CONFIG.inventario.piezas[id]);
+  const cuad = crearCuadricula(CONFIG.inventario.ancho, MOCH[0].alto, id => CONFIG.inventario.piezas[id], CONFIG.inventario.bolsillo);
+  function ponerNivel(n) { nivel = Math.max(0, Math.min(MOCH.length - 1, n | 0)); cuad.alto = MOCH[nivel].alto; }
   const puesta = id => !!ranuraTiene(id) || id === equippedArmor;
   function rejilla() {
     const va = new Map();
@@ -172,6 +175,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   function begin(profession) {
     role = { ...DEFAULT_ROLE, ...(profession || {}) };
     stock.clear();
+    cuad.cargar([]);
+    ponerNivel(0);
     equippedWeapon = null;
     equippedArmor = null;
     calibration = 0;
@@ -253,13 +258,14 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const ranura = r => ranuras[r];
 
   function exportState() {
-    return { armas: 1, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration, piezas: rejilla().exportar() };
+    return { armas: 1, nivel, voc: prog.voc, stock: [...stock.entries()], cargadas: [...cargadas.entries()], ranuras: { ...ranuras }, equippedWeapon, equippedArmor, calibration, piezas: rejilla().exportar() };
   }
 
   function importState(d) {
     if (!d) return false;
     cargando = true; // lo guardado entra completo, aunque por tamaño no cupiera
     equippedArmor = null;
+    ponerNivel(d.nivel);
     stock.clear();
     cargadas.clear();
     vaciarRanuras();
@@ -290,6 +296,15 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   return {
     items, begin, add, darArma, soltar, fija, use, puesta, rejilla, ponerEnRanura, sacarDeRanura, recetas, cargador, cargar, gastar, ranura, quantity, weight, maxWeight, exportState, importState,
     ordenar: () => rejilla().ordenar(),
+    room,
+    get nivel() { return nivel; },
+    mejorar(n) { if (n > nivel) { ponerNivel(n); rejilla(); view.cambio?.(); } },
+    // lo que va en el bolsillo: {cosas: [[id, cantidad]...], piezas}
+    bolsillo() {
+      const P = rejilla().piezas.filter(cuad.enBolsillo), m = new Map();
+      for (const p of P) m.set(p.id, (m.get(p.id) || 0) + p.n);
+      return { cosas: [...m], piezas: P.map(p => [p.id, p.n, p.x, p.y, p.r]) };
+    },
     banco(si) { workshop = !!si && !!role.engineer; return workshop; },
     get chaleco() { return equippedArmor; },
     get armed() { return !!equippedWeapon; },

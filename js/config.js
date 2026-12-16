@@ -161,7 +161,31 @@ const CONFIG = {
   /* ---- Cuadrícula de la mochila (js/juego/cuadricula.js) ----
      piezas: [casillas de ancho, de alto, cuántas unidades caben juntas en un montón]. Lo que va en las ranuras no ocupa casillas */
   inventario: {
-    ancho: 10, alto: 6,
+    ancho: 10,
+    // se parte con la primera; las otras se consiguen en el alijo de PM-01 con lo que pide "cuesta"
+    mochilas: [
+      { alto: 4, kg: 26 },
+      { alto: 5, kg: 30, cuesta: { abrigo: 2, scrap: 10 } },
+      { alto: 6, kg: 34, cuesta: { abrigo: 3, herram: 1, joyas: 2 } }
+    ],
+    bolsillo: [2, 1],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí no se pierde al morir
+    bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
+    // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
+    valor: {
+      conservas: { nombre: "Caja de conservas", peso: 5, vale: 45 },
+      abrigo:    { nombre: "Ropa de abrigo", peso: 2.2, vale: 30 },
+      libros:    { nombre: "Manuales técnicos", peso: 1.6, vale: 30 },
+      antibiot:  { nombre: "Antibióticos", peso: 0.2, vale: 70 },
+      joyas:     { nombre: "Joyas", peso: 0.3, vale: 60 },
+      disco:     { nombre: "Disco duro", peso: 0.5, vale: 55 },
+      portatil:  { nombre: "Computador portátil", peso: 2, vale: 80 },
+      herram:    { nombre: "Caja de herramientas", peso: 6, vale: 90 },
+      bencina:   { nombre: "Bidón de bencina", peso: 9, vale: 130 },
+      radiomil:  { nombre: "Radio militar", peso: 5.5, vale: 160 }
+    },
+    // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
+    rareza: { medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2 },
+    buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
       recortada: [4, 1, 1], marcadora: [3, 2, 1], carabina: [5, 1, 1], ballesta: [4, 3, 1],
@@ -170,7 +194,8 @@ const CONFIG = {
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
       b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
-      b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10]
+      b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10],
+      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1]
     }
   },
 
@@ -205,7 +230,8 @@ const CONFIG = {
   base: {
     xpPorKilo: 4,             // XP por kilo descargado en el alijo
     bonoRegreso: { aireMinimo: 0.2, xp: 0.15 }, // volver con 20 % de aire o más: +15 % de la XP de la salida
-    alijo: [60, 120, 240],    // kg por nivel del almacén (por ahora siempre nivel 1)
+    alijo: [60, 120, 240],    // kg por nivel del almacén
+    alijoCuesta: [null, { herram: 1, conservas: 2, scrap: 20 }, { bencina: 2, radiomil: 1, circuit: 12, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
     // aún sin usar (mejoras de la base):
     costoNivel: [
       { chatarra: 10, circuitos: 2,  propio: 6 },
@@ -431,18 +457,19 @@ const CONFIG = {
     armarioFiltro: 0.5, // y a veces un cartucho de filtro: probabilidad
     /* Qué es cada punto de saqueo (la clase sale de su rótulo: js/juego/saqueo-lugares.js).
        prop: mueble que se ve · mide: [izquierda, derecha, espalda] en m · tabla: de botin.js · tiradas: al azar de la tabla
-       botiquin y filtro: probabilidad de uno asegurado aparte (1 = siempre) · balas: veces lo que suelta un enemigo, para el arma que tenga menos */
+       botiquin y filtro: probabilidad de uno asegurado aparte (1 = siempre) · balas: veces lo que suelta un enemigo, para el arma que tenga menos
+       valor: probabilidad de cada cosa que solo sirve en PM-01 (inventario.valor) */
     lugares: {
-      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 1, botiquin: 1,    filtro: 0.4,  balas: 0 },
-      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 1, botiquin: 0.1,  filtro: 0.1,  balas: 2 },
-      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 1, botiquin: 0.35, filtro: 0.15, balas: 3 },
-      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 1, botiquin: 0.1,  filtro: 0.1,  balas: 2 },
-      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 1, botiquin: 0.2,  filtro: 0.1,  balas: 2 },
-      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 1, botiquin: 0,    filtro: 0,    balas: 5 },
-      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 2, botiquin: 0,    filtro: 0.2,  balas: 1 },
-      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 2, botiquin: 0.1,  filtro: 0.4,  balas: 3 },
-      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 1, botiquin: 0.25, filtro: 0.1,  balas: 1 },
-      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 1, botiquin: 0.5,  filtro: 0.5,  balas: 7 }
+      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3 } },
+      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { conservas: 0.4 } },
+      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 3, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
+      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { abrigo: 0.45 } },
+      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 2, botiquin: 0.2,  filtro: 0.1,  balas: 2, valor: { libros: 0.22, disco: 0.2, portatil: 0.1 } },
+      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 2, botiquin: 0,    filtro: 0,    balas: 5, valor: { joyas: 0.6, disco: 0.15 } },
+      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 1, valor: { disco: 0.35, portatil: 0.3 } },
+      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 3, valor: { herram: 0.35, bencina: 0.14 } },
+      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 1, valor: { libros: 0.45, portatil: 0.08 } },
+      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 7, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08 } }
     },
     reponer: 300,
     cajas: [

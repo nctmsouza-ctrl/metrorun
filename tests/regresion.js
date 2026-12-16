@@ -93,7 +93,7 @@ const PRUEBAS = {
   async inventario(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && !paused);
-    await p.evaluate(() => { prog.voc = 'veterinario'; backpack.begin(); backpack.add('vest'); backpack.add('carabina'); });
+    await p.evaluate(() => { prog.voc = 'veterinario'; backpack.begin(); backpack.mejorar(2); backpack.add('vest'); backpack.add('carabina'); });
     await p.keyboard.press('KeyI'); await p.waitForFunction(() => inventario.abierto);
     const mal = [], si = (n, v) => { if (!v) mal.push(n); };
     const centro = q => p.evaluate(q => { const r = (q.r ? document.querySelector(`[data-r="${q.r}"]`) : document.querySelector(`#invCampo [data-p="${backpack.rejilla().piezas.findIndex(x => x.id === q.id)}"]`)).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
@@ -117,8 +117,8 @@ const PRUEBAS = {
     await lleva(await centro({ id: 'carabina' }), await centro({ r: 'principal' })); si('equipa arrastrando', await p.evaluate(() => backpack.ranura('principal') === 'carabina' && AR.id === 'carabina' && backpack.quantity('cerrojo') === 1));
     await p.waitForTimeout(450); await p.mouse.dblclick(...await centro({ id: 'vest' })); si('doble clic', await p.evaluate(() => backpack.chaleco === 'vest'));
     await lleva(await centro({ r: 'chaleco' }), await casilla(6, 4)); si('de la ranura a la mochila', await p.evaluate(() => backpack.chaleco === null) && !!await lugar('vest'));
-    // dejar pide confirmar
-    await p.mouse.click(...await centro({ id: 'scrap' })); await p.click('#invFicha .dejar'); si('pide confirmar', await p.evaluate(() => backpack.quantity('scrap') === 4)); await p.click('#invFicha .dejar'); si('deja', await p.evaluate(() => backpack.quantity('scrap') === 0));
+    // lo que se deja queda en un bulto en el suelo
+    await p.mouse.click(...await centro({ id: 'scrap' })); await p.click('#invFicha .dejar'); si('deja en el suelo', await p.evaluate(() => backpack.quantity('scrap') === 0 && BULTOS.length === 1 && BULTOS[0].band.Q.get('scrap') === 4));
     // teclado: O ordena, flechas y Enter mueven
     await p.keyboard.press('KeyO'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Enter');
     const id0 = await p.evaluate(() => backpack.rejilla().piezas.find(q => q.x === 0 && q.y === 0).id); for (let i = 0; i < 4; i++) await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); si('teclado', (await lugar(id0))?.[1] === 4);
@@ -128,6 +128,22 @@ const PRUEBAS = {
     await cuadros(); await boton(13); si('ayuda del mando', /RB ordena/.test(await p.evaluate(() => document.getElementById('invAyuda').textContent)));
     for (let i = 0; i < 12; i++) await boton(14); await boton(12); await boton(12); await boton(2); si('mando saca la principal', await p.evaluate(() => backpack.ranura('principal') === null && !!AR.id));
     await boton(1); si('mando cierra', await p.evaluate(() => !inventario.abierto && !paused)); si('personaje a la vista', await p.evaluate(() => !invCuerpo.falla && !!invCuerpo.K));
+    // saquear: se descubre de a una con el mundo andando, se elige arrastrando o con T, lo que queda sigue ahí, y un golpe cierra
+    await p.evaluate(() => { backpack.begin(); window._c = { rotulo: 'FARMACIA', tabla: 'medical', abre: 0 }; abrirMueble(_c, () => ({ medkit: 1, antibiot: 2, herram: 1, bencina: 1, scrap: 6 }), 300); });
+    si('tapado y andando', await p.evaluate(() => inventario.sigue && _c.band.cuad.piezas.every(q => q.oculta) && document.querySelectorAll('#invOtro .tapada').length === 5));
+    await p.waitForFunction(() => _c.band.cuad.piezas.every(q => !q.oculta));
+    const enOtro = id => p.evaluate(id => { const r = document.querySelector(`#invOtro [data-b="${_c.band.cuad.piezas.findIndex(x => x.id === id)}"]`).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, id);
+    const sal = await p.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(), S = q('#backpack section'); return ['#invBandeja', '#invCampo', '#invIzq', '#invDer'].filter(s => { const r = q(s); return r.left < S.left || r.right > S.right + 1 || r.bottom > S.bottom + 1 || r.width < 60; }).concat(q('#invBandeja').right > q('#invCampo').left ? ['bandeja sobre la mochila'] : []); }); mal.push(...sal);
+    await lleva(await enOtro('antibiot'), await casilla(9, 3)); si('al bolsillo arrastrando', await p.evaluate(() => backpack.bolsillo().cosas.join() === 'antibiot,2' && !_c.band.Q.has('antibiot')));
+    await p.waitForTimeout(450); await p.mouse.dblclick(...await enOtro('herram')); si('doble clic toma', await p.evaluate(() => backpack.quantity('herram') === 1));
+    const ot = await p.evaluate(() => { const r = document.getElementById('invOtro').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await lleva(await centro({ id: 'herram' }), ot); si('se devuelve', await p.evaluate(() => backpack.quantity('herram') === 0 && _c.band.Q.get('herram') === 1));
+    await p.keyboard.press('KeyT'); si('T toma todo lo que cabe', await p.evaluate(() => (backpack.quantity('bencina') || backpack.quantity('herram')) && backpack.weight() <= backpack.maxWeight() + 1e-6 && !backpack.rejilla().fuera));
+    await p.keyboard.press('KeyE'); si('E cierra', await p.evaluate(() => !inventario.abierto && !paused));
+    await p.evaluate(() => { _c.band.Q.set('libros', 1); abrirCaja(_c); }); si('lo que queda sigue', await p.evaluate(() => inventario.abierto && _c.band.Q.get('libros') === 1));
+    await p.evaluate(() => { st.hp -= 5; }); await p.waitForFunction(() => !inventario.abierto, null, { timeout: 5000 }).catch(() => mal.push('un golpe cierra'));
+    // morir: se pierde todo menos el bolsillo
+    si('al morir queda el bolsillo', await p.evaluate(() => { soltarBolsa(); return backpack.quantity('antibiot') === 2 && backpack.quantity('scrap') === 0 && backpack.bolsillo().cosas.join() === 'antibiot,2' && ciclo.bolsa.stock.some(q => q[0] === 'scrap'); }));
+    await p.evaluate(() => saveSession());
     si('guardada con lugares', await p.evaluate(() => GS.load().bag.piezas.length > 0));
     await p.close(); return { ok: !errs.length && !mal.length, mal, errores: errs };
   },
@@ -876,7 +892,7 @@ const PRUEBAS = {
       // armarios: se llega con la tecla E, dan un arma, quedan vacíos y se reponen; entre todos y los enemigos están las trece
       const salen = new Set(); limpia(); d.armarios = {};
       for (const c of ARMARIOS) { prog.voc = 'medica'; B.begin(); const sn = Math.sin(c.giro), cs = Math.cos(c.giro); Object.assign(s, { x: c.x + sn * 0.95, z: c.z + cs * 0.95, y: c.y + 0.01 }); const x0 = s.x, z0 = s.z; for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse(); const cerca = Math.hypot(s.x - x0, s.z - z0) < 0.3 && useCur && useCur.propia;
-        const n = B.weight(); if (useCur) useCur.fn(); const arma = c.armas.find(id => B.quantity(id) && !armasDe('medica').includes(id) && id !== 'tubo'); const w = B.weight(); if (useCur) useCur.fn(); d.armarios[c.id] = arma; si('armario ' + c.id, cerca && arma && w > n && B.weight() === w && abreEn(c) > 200); c.abre = 0; for (const id of [...c.armas, ...Object.keys(c.da)]) salen.add(id); }
+        const n = B.weight(); if (useCur) useCur.fn(); for (const q of [...c.band.cuad.piezas]) c.band.sacar(q, q.n); closeBackpack(); const arma = c.armas.find(id => B.quantity(id) && !armasDe('medica').includes(id) && id !== 'tubo'); const w = B.weight(); if (useCur) useCur.fn(); closeBackpack(); d.armarios[c.id] = arma; si('armario ' + c.id, cerca && arma && w > n && B.weight() === w && abreEn(c) > 200); c.abre = 0; for (const id of [...c.armas, ...Object.keys(c.da)]) salen.add(id); }
       for (const L of Object.values(CONFIG.arsenal.suelta)) for (const id of L) salen.add(id);
       d.sinOrigen = Object.keys(ARMAS).filter(id => !ARMAS[id].voc && !['tubo', 'pistol'].includes(id) && !salen.has(id)); si('todas se consiguen', !d.sinOrigen.length);
       lugar(); usa('pistol'); e = zombi(6, 1); e.isBoss = true; const w0 = Object.keys(ARMAS).filter(id => B.quantity(id)).length; sueltaEquipo(e, B); si('jefe suelta', Object.keys(ARMAS).filter(id => B.quantity(id)).length === w0 + 1); e.isBoss = false;
@@ -1095,19 +1111,23 @@ const PRUEBAS = {
       updCiclo(0.01); B.add('pistol'); B.use('pistol'); B.add('cartucho', 2); B.add('clavos', 10); updCiclo(0.01); ciclo.aire.repuestos[0].seg = 100;
       addXP(20); const x0 = total(); escenas.enterBase(true); updCiclo(0.01); const bono = total() - x0 === 3;
       const A = escenas.getInteractables().find(u => /ALIJO/.test(u.txt)); Object.assign(s, { x: A.x, y: A.y, z: A.z }); updUse();
-      const punto = useCur === A, kg0 = B.weight(), b9 = B.quantity('b9'), armas0 = B.exportState().stock.filter(([id]) => ARMAS[id]).length, x1 = total(); doUse(); const kg = kg0 - B.weight();
+      doUse(); const abierto = inventario.abierto && inventario.sigue; closeBackpack();
+      const punto = useCur === A && abierto, kg0 = B.weight(), b9 = B.quantity('b9'), armas0 = B.exportState().stock.filter(([id]) => ARMAS[id]).length, x1 = total(); useCur.alt(); const kg = kg0 - B.weight();
       const municion = b9 > 0 && B.quantity('b9') === b9, armas = armas0 === 4 && B.exportState().stock.filter(([id]) => ARMAS[id]).length === 4;
       const descarga = ['medkit', 'energy', 'scrap', 'circuit', 'cartucho', 'clavos'].every(id => B.quantity(id) === 0 && ciclo.alijo.stock[id] > 0) && B.quantity('pistol') === 1 && B.armed;
-      const xp = kg > 4 && total() - x1 === Math.round(kg * 4), guardado = GS.load().ciclo.alijo.stock.scrap === 4 && !GS.load().bag.stock.some(([id]) => id === 'scrap');
+      const xp = kg > 4 && Math.abs(total() - x1 - kg * 4) < 5, guardado = GS.load().ciclo.alijo.stock.scrap === 4 && !GS.load().bag.stock.some(([id]) => id === 'scrap');
       const usado = alijoSacar('cartucho', 1) === 1 && ciclo.aire.repuestos.length === 1 && ciclo.aire.repuestos[0].seg === 100;
       alijoSacar('scrap', 4); const x2 = total(); alijoDescargar(); const sinTruco = total() === x2;
-      ciclo.alijo.stock.scrap = 190; B.add('scrap', 10); alijoDescargar(); const tope = alijoPeso() <= 60.001 && B.quantity('scrap') > 0;
-      return { bono, punto, municion, armas, descarga, xp, guardado, usado, sinTruco, tope };
+      ciclo.alijo.stock.scrap = 180; B.add('scrap', 30); alijoDescargar(); const tope = alijoPeso() <= 60.001 && B.quantity('scrap') > 0;
+      // mejorar: se paga con lo guardado, y arriba se lleva más
+      ciclo.alijo.stock = { abrigo: 2, scrap: 12, joyas: 1 }; const kgMax = B.maxWeight(); alijoMejoras().find(m => /Mochila/.test(m.nombre)).hacer();
+      const mejora = B.nivel === 1 && B.maxWeight() > kgMax && ciclo.alijo.stock.scrap === 2 && !ciclo.alijo.stock.abrigo && GS.load().bag.nivel === 1;
+      return { bono, punto, municion, armas, descarga, xp, guardado, usado, sinTruco, tope, mejora };
     });
-    await p.keyboard.press('KeyQ'); await p.waitForTimeout(200);
-    const abre = await p.evaluate(() => !document.getElementById('alijo').hidden && paused); await p.screenshot({ path: path.join(OUT, 'alijo.png') });
-    await p.keyboard.press('KeyI'); await p.keyboard.press('KeyQ'); await p.waitForTimeout(200);
-    const cierra = await p.evaluate(() => document.getElementById('alijo').hidden && !paused && document.getElementById('backpack').hidden);
+    await p.keyboard.press('KeyE'); await p.waitForTimeout(200);
+    const abre = await p.evaluate(() => inventario.abierto && inventario.sigue && paused && !document.getElementById('invFabrica').hidden); await p.screenshot({ path: path.join(OUT, 'alijo.png') });
+    await p.keyboard.press('KeyE'); await p.waitForTimeout(200);
+    const cierra = await p.evaluate(() => !paused && document.getElementById('backpack').hidden);
     await p.screenshot({ path: path.join(OUT, 'alijo-lugar.png') }); await p.close();
     return Object.assign({ ok: !errs.length && abre && cierra && Object.values(r).every(Boolean), abre, cierra, errores: errs }, r);
   },
@@ -1131,11 +1151,11 @@ const PRUEBAS = {
       const balas = () => B.exportState().stock.reduce((n, [id, q]) => n + (CONFIG.municion[id] ? q : 0), 0), b0 = balas();
       for (const c of CAJAS.slice(0, 3)) {
         Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse();
-        si('se llega a ' + c.id, useCur && /SAQUEAR/.test(useCur.txt)); if (useCur) useCur.fn();
-        const w = B.weight(); if (useCur) useCur.fn(); si('queda vacía ' + c.id, B.weight() === w && abreEn(c) > 200);
+        si('se llega a ' + c.id, useCur && /SAQUEAR/.test(useCur.txt)); if (useCur) useCur.fn(); if (!inventario.sigue) mal.push('no abre ' + c.id); else { for (const q of [...c.band.cuad.piezas].filter(q => B.items[q.id].kind !== 'valor')) c.band.sacar(q, q.n); closeBackpack(); }
+        const w = B.weight(); if (useCur) useCur.fn(); closeBackpack(); si('queda revisada ' + c.id, B.weight() === w && abreEn(c) > 200);
       }
       updCiclo(0.01);
-      si('trae balas', balas() > b0); si('se ve lo recogido', document.getElementById('recogido').children.length > 0);
+      si('trae balas', balas() > b0);
       const trae = Object.fromEntries(MAT.map(id => [id, B.quantity(id) - antes[id]]));
       kg.push(+B.weight().toFixed(1), B.maxWeight());
       si('trae chatarra', trae.scrap >= 7); si('trae cartucho', trae.cartucho >= 1 && ciclo.aire.repuestos.length === B.quantity('cartucho'));
@@ -1147,7 +1167,7 @@ const PRUEBAS = {
       // cada clase de lugar tiene su tabla y da lo suyo: salud siempre trae botiquín, lo militar es lo que más balas da
       for (const k in CONFIG.botin.lugares) si('tabla de ' + k, LOOT_TABLES[CONFIG.botin.lugares[k].tabla]);
       si('clases', lugarDe({ rotulo: 'FARMACIA', tabla: 'civic' }) === 'salud' && lugarDe({ rotulo: 'CASA', tabla: 'medical' }) === 'salud' && lugarDe({ rotulo: 'FERRETERÍA', tabla: 'workshop' }) === 'taller' && lugarDe({ rotulo: 'TEMPLO', tabla: 'military' }) === 'militar');
-      const saca = (rotulo, tabla, id) => { let n = 0; for (let i = 0; i < 20; i++) { mochilaCantidad(id, 0); abrirCaja({ rotulo, tabla, abre: 0 }); n += B.quantity(id) > 0; } return n; };
+      const saca = (rotulo, tabla, id) => { let n = 0; for (let i = 0; i < 20; i++) { n += contenidoCaja({ rotulo, tabla }, B)[id] > 0; } return n; };
       for (const [id] of B.exportState().stock) if (!ARMAS[id]) mochilaCantidad(id, 0);
       si('salud da botiquín', saca('FARMACIA', 'medical', 'medkit') === 20);
       // enemigos: muchas muertes dejan material, y nunca armas

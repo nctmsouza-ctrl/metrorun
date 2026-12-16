@@ -33,7 +33,7 @@ const tAbajo={}; // las apretadas, con lo que significaban: al soltarlas, lo mis
 function teclaTraduce(c){
   const l=teclaDuena(c),pasa=l||(TECLAS.some(q=>q[0]===c)?"":c);
   const ventana=paused||MJ.g||MJ.fin>0;
-  return !ventana||T_VENTANA.includes(l)||T_VENTANA.includes(c)||!alijoEl.hidden&&(l==="KeyQ"||c==="KeyQ")?pasa:c;
+  return !ventana||T_VENTANA.includes(l)||T_VENTANA.includes(c)?pasa:c;
 }
 addEventListener("keydown",e=>{
   if(tEspera){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)tEspera(e.code,teclaNombre(e.code,e.key));return;}

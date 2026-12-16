@@ -6,7 +6,7 @@
 const ciclo={
   on:false,fuera:null,         // fuera: true en la superficie, false en PM-01, null recién empezada la partida
   aire:nuevoAire(),bolsa:null,
-  alijo:{stock:{},cart:[],sacado:0},  // sacado: kilos retirados que ya dieron XP (volver a guardarlos no paga de nuevo)
+  alijo:{stock:{},cart:[],sacado:0,nivel:0},  // ver las reglas en red-ciclo.js
   salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
@@ -15,7 +15,7 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
   if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
@@ -27,9 +27,11 @@ function cicloGuardar(){
   GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida}});
   ciclo.tGuardar=10;
 }
+// al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)
+addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();}});
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
 // (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
-function mochilaPoner(stock){backpack.importState({...backpack.exportState(),equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
+function mochilaPoner(stock,piezas){const d=backpack.exportState();backpack.importState({...d,piezas:piezas||d.piezas,equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
 function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
 
 /* ---- radio (la ventanita está en radio.js) ---- */
@@ -85,16 +87,17 @@ function segundoAliento(){
   radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
 }
 function soltarBolsa(){
-  // no se pierden el chaleco puesto, las armas de las ranuras ni las de la vocación (la mochila siempre repone esas)
+  // no se pierden el chaleco puesto, las armas de las ranuras, las de la vocación (la mochila siempre repone esas) ni lo del bolsillo seguro
   const d=backpack.exportState(),puesto=[],suelto=[],mias=["tubo","pistol",...armasDe(prog.voc),...Object.values(d.ranuras)];
+  const B=backpack.bolsillo(),guarda=new Map(B.cosas),cart=ciclo.aire.repuestos.splice(0,guarda.get("cartucho")||0);
   for(const [id,q] of d.stock){
-    const p=mias.includes(id)||id===d.equippedArmor?1:0;
-    if(p)puesto.push([id,1]);
+    const p=Math.min(q,(mias.includes(id)||id===d.equippedArmor?1:0)+(guarda.get(id)||0));
+    if(p)puesto.push([id,p]);
     if(q>p)suelto.push([id,q-p]);
   }
   ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos}:null; // una sola: la anterior se pierde
-  ciclo.aire.repuestos=[];
-  mochilaPoner(puesto);
+  ciclo.aire.repuestos=cart;
+  mochilaPoner(puesto,B.piezas);
   ponerBolsa();
 }
 function recogerBolsa(){
@@ -191,7 +194,7 @@ function updCiclo(dt){
     updBaliza();
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
-  if(!started||paused&&(!enRed||red.pausa)||!ciclo.on)return; // con compañeros la partida no se detiene
+  if(!started||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}

@@ -11,7 +11,7 @@ addEventListener("keydown",e=>{
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}
-  if(paused&&Object.values(CONFIG.habilidades.teclas).includes(e.code))return; // Q también cierra el alijo
+  if(paused&&Object.values(CONFIG.habilidades.teclas).includes(e.code))return;
   if(e.code==="KeyQ"&&!e.repeat&&useCur&&useCur.alt){if(enRed)redUsarTecla(-1);else{useCur.alt();sfx("interact");}return;} // BAJAR en el ascensor; lejos de ahí, habilidad
   if(e.code==="KeyE"&&!e.repeat){keys.KeyE=true;doUse();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
