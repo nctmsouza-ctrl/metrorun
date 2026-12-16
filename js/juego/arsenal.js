@@ -20,10 +20,12 @@ function abrirArmario(c){
   if(s){toast("ARMARIO VACÍO · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
   const id=darUna(b,c.armas),L=[];
   for(const k in c.da){const n=b.add(k,c.da[k]);if(n)L.push(b.items[k].name+(n>1?" ×"+n:""));}
+  L.push(...darBotin(b,botinViaje(b,BOT.armarioMunicion,BOT.armarioFiltro)));
   L.push(...darBotin(b,tirarBotin(c.botin,CONFIG.botin.armarioTiradas,simRnd)));
   if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
   if(!L.length){toast(id==="lleno"?"NO TE CABE · DEJA ALGO EN LA MOCHILA (I)":"YA TIENES TODO LO DE ESTE ARMARIO","#ffb347",true);return;}
-  toast(L.join(" · ").toUpperCase()+(id==="lleno"?" · UN ARMA NO TE CUPO":""),"#e8dcc0");
+  recogido(L);
+  if(id==="lleno")toast("UN ARMA NO TE CUPO","#ffb347",true);
   if(id!=="lleno")c.abre=performance.now()+ARS.reponer*1000; // si un arma no cupo, se puede volver por ella
   sfx("recoge");
   if(id&&id!=="lleno"&&!ARMAS[id].lanza)sfxArma(id,"saca");
@@ -35,7 +37,7 @@ function sueltaEquipo(e,b){
   if(!e.isBoss&&azar>ARS.sueltaProb)return;
   const i=Math.floor(cual*L.length),id=darUna(b,[...L.slice(i),...L.slice(0,i)]);
   if(!id||id==="lleno")return;
-  popup("+ "+ARMAS[id].nombre.toUpperCase(),e.x,e.y+1.1,e.z,"#ffe2a8");sfx("recoge");
+  recogido([ARMAS[id].nombre]);sfx("recoge");
 }
 for(const q of ARS.cajas){
   const c={...q,abre:0,puerta:null,g:null},cs=Math.cos(q.giro),sn=Math.sin(q.giro),gira=Math.abs(sn)>0.7;

@@ -258,7 +258,7 @@ ZA.robo=(e,o)=>{
   const p=PES_ROBO.get(e.id);PES_ROBO.set(e.id,p&&p[0]===id?[id,p[1]+n]:[id,n]);toast("TE ROBÓ: "+b.items[id].name.toUpperCase()+(n>1?" ×"+n:""),"#ffad95");sfx("monedas",{v:1});return null;
 };
 // al morir devuelve lo robado y deja algo más
-function pesDevuelve(e){const q=PES_ROBO.get(e.id),b=enMano();if(!q||!b)return;PES_ROBO.delete(e.id);const L=darBotin(b,{[q[0]]:q[1]});darBotin(b,{scrap:3});popup("RECUPERASTE "+(L[0]||b.items[q[0]].name).toUpperCase(),e.x,e.y+1.2,e.z,"#9dffc9");sfx("recoge");}
+function pesDevuelve(e){const q=PES_ROBO.get(e.id),b=enMano();if(!q||!b)return;PES_ROBO.delete(e.id);recogido([...darBotin(b,{[q[0]]:q[1]}),...darBotin(b,{scrap:3})]);sfx("recoge");}
 PES_ES.manoteo={
   nace(e,a){a.x=[0,0];},
   ataca:(e,a,j,d)=>d<6&&pesEmpieza(e,"tintinea",j),

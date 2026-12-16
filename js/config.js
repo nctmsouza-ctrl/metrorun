@@ -427,6 +427,12 @@ const CONFIG = {
     jefeTiradas: 3,
     armarioTiradas: 2,  // lo que suma cada armario de armas
     cajaTiradas: 1,
+    // además, cada caja y armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
+    cajaMunicion: 3,
+    armarioMunicion: 5,
+    // y a veces un cartucho de filtro de más: probabilidad
+    cajaFiltro: 0.25,
+    armarioFiltro: 0.5,
     reponer: 300,
     cajas: [
       // las tres primeras quedan a menos de 250 m de PM-01: con ellas una salida corta trae chatarra, circuitos y un cartucho
@@ -594,6 +600,7 @@ const CONFIG = {
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
     aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
 

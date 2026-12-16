@@ -419,5 +419,5 @@ function sueltaMunicion(e){
   const L=[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))];
   if(!L.length)return;
   const id=L[Math.floor(cual*L.length)],n=b.add(id,MUNI[id].suelta*(e.isBoss?4:1));
-  if(n){popup("+"+n+" "+MUNI[id].nombre.toUpperCase(),e.x,e.y+0.6,e.z,"#e8dcc0");sfx("recoge");}
+  if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");}
 }

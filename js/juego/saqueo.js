@@ -17,6 +17,13 @@ function tirarBotin(tabla,n,rand){
   for(let i=0;i<n;i++){const x=rollLoot(tabla,rand,esSuministro);c[x.id]=(c[x.id]||0)+x.qty;}
   return c;
 }
+// balas para un arma que lleves, la que tenga menos en proporción a lo que cabe, y a veces un filtro de aire
+function botinViaje(b,veces,filtro){
+  const c={},L=[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))].sort((p,q)=>b.quantity(p)/MUNI[p].limite-b.quantity(q)/MUNI[q].limite);
+  if(L.length)c[L[0]]=MUNI[L[0]].suelta*veces;
+  if(simRnd()<filtro)c.cartucho=1;
+  return c;
+}
 // azar fijo por enemigo: en red todos los navegadores sacan lo mismo del mismo enemigo
 function azarDe(id){
   let n=0;
@@ -28,16 +35,16 @@ function sueltaBotin(e){
   if(!e.isBoss&&azar()>BOT.enemigoProb)return;
   const L=darBotin(b,tirarBotin(MAIPU_MAP.lootTableAt(e.x,e.z),e.isBoss?BOT.jefeTiradas:1,azar));
   if(!L.length)return;
-  popup("+ "+L.join(" · ").toUpperCase(),e.x,e.y+0.9,e.z,"#9dffc9");sfx("recoge");
+  recogido(L);sfx("recoge");
 }
 function abrirCaja(c){
   const b=enMano();if(!b)return;
   const s=abreEn(c);
   if(s){toast("YA LA REVISASTE · VUELVE EN "+(s>90?Math.ceil(s/60)+" MIN":s+" S"),"#ffad95",true);return;}
-  const L=[...darBotin(b,c.da),...darBotin(b,tirarBotin(c.tabla,c.tiradas||BOT.cajaTiradas,simRnd))];
+  const L=[...darBotin(b,botinViaje(b,BOT.cajaMunicion,BOT.cajaFiltro)),...darBotin(b,c.da),...darBotin(b,tirarBotin(c.tabla,c.tiradas||BOT.cajaTiradas,simRnd))];
   if(!L.length){toast("NO TE CABE NADA · GUARDA EN EL ALIJO O DEJA ALGO (I)","#ffb347",true);return;}
   c.abre=performance.now()+BOT.reponer*1000;
-  toast(L.join(" · ").toUpperCase()+" → MOCHILA","#9dffc9");sfx("recoge");
+  recogido(L);sfx("recoge");
   if(typeof saveSession==="function")saveSession();
 }
 for(const q of BOT.cajas){

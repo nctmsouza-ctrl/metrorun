@@ -1128,12 +1128,14 @@ const PRUEBAS = {
       const kg = [+B.weight().toFixed(1)];
       const antes = Object.fromEntries(MAT.map(id => [id, B.quantity(id)]));
       // las tres cajas cercanas, llegando a cada una y apretando E
+      const balas = () => B.exportState().stock.reduce((n, [id, q]) => n + (CONFIG.municion[id] ? q : 0), 0), b0 = balas();
       for (const c of CAJAS.slice(0, 3)) {
         Object.assign(s, { x: c.x + 1, y: 0.2, z: c.z }); for (let f = 0; f < 20; f++) physics(1 / 60, { ix: 0, iz: 0 }); updUse();
         si('se llega a ' + c.id, useCur && /SAQUEAR/.test(useCur.txt)); if (useCur) useCur.fn();
         const w = B.weight(); if (useCur) useCur.fn(); si('queda vacía ' + c.id, B.weight() === w && abreEn(c) > 200);
       }
       updCiclo(0.01);
+      si('trae balas', balas() > b0); si('se ve lo recogido', document.getElementById('recogido').children.length > 0);
       const trae = Object.fromEntries(MAT.map(id => [id, B.quantity(id) - antes[id]]));
       kg.push(+B.weight().toFixed(1), B.maxWeight());
       si('trae chatarra', trae.scrap >= 7); si('trae cartucho', trae.cartucho >= 1 && ciclo.aire.repuestos.length === B.quantity('cartucho'));

@@ -30,6 +30,11 @@
 #toast{--tono:var(--papel);position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;max-width:60%;padding:.4em 1.5em;background:var(--placa);clip-path:var(--corte);color:var(--tono);font:600 condensed 1.6em/1.25 var(--letrero);letter-spacing:.03em;text-align:center;opacity:0;pointer-events:none}
 #toast:empty{display:none}
 #toast[data-tono=peligro]{--tono:var(--oxido)}#toast[data-tono=ojo]{--tono:var(--ocre)}#toast[data-tono=bien]{--tono:var(--musgo)}
+/* lo que se acaba de recoger (recogido, en avisos.js): sin placa, sobre el arma */
+#recogido{position:absolute;right:1.4em;bottom:17em;text-align:right;color:var(--papel);font:600 condensed 1.35em/1.35 var(--letrero);text-shadow:0 0 4px #000,0 1px 2px #000;pointer-events:none}
+#recogido div{animation:recogido 4s both}
+@keyframes recogido{0%{opacity:0;transform:translateX(1em)}5%,80%{opacity:.92;transform:none}100%{opacity:0}}
+#stage.ayuda #recogido{bottom:24em}
 #help,#keys{position:absolute;right:1.4em;color:var(--polvo);text-align:right;pointer-events:none;opacity:0;transition:opacity .6s}
 #help{bottom:16em;max-width:34%;font-size:1.1em}#keys{bottom:13.8em;font-size:1.05em}
 :is(#help,#keys) b{color:var(--papel);font-weight:600}

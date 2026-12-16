@@ -16,6 +16,23 @@ function toast(t,col,imprescindible){
   toastEl.style.opacity=1;
   toastT=2.2;
 }
+// lo que se recoge: líneas chicas a la derecha, sobre el arma, que se van solas. L: nombres como los da darBotin ("Balas 9 mm ×36").
+// Si el mismo objeto todavía está a la vista, suma en su línea en vez de agregar otra
+const botinEl=$("recogido");
+function recogido(L){
+  for(const t of L){
+    const [,nom,n]=/^(.*?)(?: ×(\d+))?$/.exec(t);
+    let d=[...botinEl.children].find(q=>q.dataset.nom===nom);
+    const total=(d?+d.dataset.n:0)+(+n||1);
+    if(d)d.remove(); // al volver a ponerla, su tiempo parte de nuevo
+    d=document.createElement("div");
+    d.dataset.nom=nom;d.dataset.n=total;d.textContent="+"+total+" "+nom;
+    d.style.animationDuration=CONFIG.pantalla.botinDura+"s";
+    d.addEventListener("animationend",()=>d.remove());
+    botinEl.appendChild(d);
+    while(botinEl.children.length>6)botinEl.firstChild.remove();
+  }
+}
 const dnPool=[];
 for(let i=0;i<16;i++){
   const d=document.createElement("div");

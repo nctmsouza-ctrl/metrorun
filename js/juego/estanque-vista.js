@@ -123,7 +123,7 @@ function evPremio(){
   const id=darUna(b,P.armas),L=[...darBotin(b,P.da),...darBotin(b,tirarBotin(P.tabla,P.tiradas,simRnd))];
   if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
   if(!L.length){toast("NO TE CABE NADA · DEJA ALGO Y VUELVE","#ffb347");return;}
-  EV.e.premio=true;toast(L.join(" · ").toUpperCase(),"#9dffc9");sfx("recoge");estanqueGuardar();
+  EV.e.premio=true;recogido(L);sfx("recoge");estanqueGuardar();
 }
 {
   const e=()=>EV.e,uso=(id,fn,si,txt,r)=>{const u={...EV_P[id],r:r||1.7,height:1.2,propia:true,fn,si};if(typeof txt==="function")Object.defineProperty(u,"txt",{get:txt});else u.txt=txt;EV.usos.push(u);};
