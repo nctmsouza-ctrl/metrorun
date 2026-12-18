@@ -420,6 +420,17 @@ lb.append(sn,sv);
   }
 $("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);e.target.blur();});
 $("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);e.target.blur();});
+// imagen: tono de película, grano y brillo de luces (0–100; la oclusión va en su propio selector)
+$("aoSel").value=POSTFX.ao;$("aoSel").addEventListener("change",e=>{setPostFX("ao",e.target.value);e.target.blur();});
+for(const [k,label] of [["pelicula","Tono de película (color gastado)"],["grano","Grano"],["brillo","Brillo de las luces"]]){
+  const row=document.createElement("div");row.className="row";
+  const lb=document.createElement("label"),sn=document.createElement("span"),sv=document.createElement("span");
+  sn.textContent=label;sv.textContent=POSTFX[k]+"%";lb.append(sn,sv);
+  const inp=document.createElement("input");inp.type="range";inp.min=0;inp.max=100;inp.step=5;inp.value=POSTFX[k];
+  inp.addEventListener("input",()=>{setPostFX(k,+inp.value);sv.textContent=inp.value+"%";});
+  inp.addEventListener("pointerup",()=>inp.blur());
+  row.append(lb,inp);$("postSliders").append(row);
+}
 $("reset").addEventListener("click",()=>{
   for(const k in P_DEF){
     if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor

@@ -751,9 +751,9 @@ const CONFIG = {
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
     resolucionMenu: 1920*1080, // tope de puntos del menú
     calidades: {
-      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  lluvia: 700 },
-      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  lluvia: 520 },
-      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, lluvia: 260 }
+      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  lluvia: 700, ao: 2 },
+      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  lluvia: 520, ao: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, lluvia: 260, ao: 0 }
     }
   },
 
