@@ -17,7 +17,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 
 ## Después de la Alfa, en orden
 1. Three.js r187: hecho, jugado por Matías y en main (2026-12-19).
-   - Movimiento (en main 2026-12-19, por jugar): pies según el rumbo al apuntar, en todos; carrera propia de parkour, solo la Atleta. Sigue: ajustarla con Matías y hacer la de cada vocación (`docs/personajes.md`).
+   - Movimiento (en main 2026-12-19, por jugar): pies según el rumbo al apuntar, en todos; carrera propia de parkour, distinta en cada vocación. Sigue: ajustarla con Matías jugando (`docs/personajes.md`).
 2. Rehacer todos los jefes y mobs al estilo del Sudario.
 3. Texturas con fotos en todo el mapa.
 4. Lo definido y por hacer: salida escondida del refugio, salas con niveles, infección, tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).

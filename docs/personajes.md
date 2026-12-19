@@ -22,7 +22,7 @@ Cada vocación tiene un recurso propio, una táctica (Q), una comodidad que qued
 
 ## Dónde
 - **Pies según el rumbo (por jugar):** al apuntar y moverse de lado o hacia atrás, la cadera gira hasta `CONFIG.carrera.caderaLado`, las piernas cruzan el resto y hacia atrás el paso va al revés (`personajes-rumbo.js`). Prueba: `node tests/regresion.js rumbo`.
-- **Carrera propia de parkour (por jugar, solo la Atleta):** arranque agachado, pisada en la punta, giro con todo el cuerpo, frenada con peso y caída que sigue en carrera (`personajes-parkour.js`, `CONFIG.parkour` por vocación). Sin capturas públicas, por decisión de Matías. Prueba: `node tests/regresion.js parkour`.
+- **Carrera propia de parkour (por jugar, las seis vocaciones):** arranque agachado, pisada en la punta, giro con todo el cuerpo, frenada con peso y caída que sigue en carrera (`personajes-parkour.js`, `CONFIG.parkour` por vocación). Sin capturas públicas, por decisión de Matías. Prueba: `node tests/regresion.js parkour`.
 - Números: `CONFIG.habilidades`, `CONFIG.trajes`, `CONFIG.carrera`, `CONFIG.sigilo`.
 - Código en `js/juego/`: `habilidades*.js`, `personajes*.js`, `trajes*.js`, `ruben-vista.js`. Íconos en `img/habilidades/`.
 - Modelos: `tools/blender/personajes.py`, `tools/blender/trajes/`, `tools/blender/npc/ruben_detalle.py`.

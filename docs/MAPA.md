@@ -3,8 +3,8 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 66 KB, 812 líneas
-_aún sin usar:_
+## js/config.js — 67 KB, 822 líneas
+_pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
 ## js/juego/botin.js — 8 KB, 154 líneas
