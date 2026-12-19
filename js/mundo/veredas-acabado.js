@@ -68,6 +68,7 @@ function vrMateriales(){
   },{strength:3.4,ns:1,roMin:0.45,roMax:0.92,env:1}),{VR_M:"2."},VR_GL_SOL);PZ_ESC.VR_SOL=2;
   // la calzada es el suelo del nivel: mismo material, con su desgaste encima
   const m=floor.material;vrSombrea(m,{VR_M:"7."},VR_GL_ASF);m.needsUpdate=true;
+  if(typeof suelosFotos==="function")suelosFotos(); // js/mundo/suelos-fotos.js
 }
 /* ---------------- piezas ---------------- */
 // polígono [[x,z,v],...] recortado a v entre lo y hi; v se interpola en el borde, igual en las dos celdas vecinas

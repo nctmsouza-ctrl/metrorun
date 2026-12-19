@@ -32,6 +32,15 @@ const PRUEBAS = {
     const desgaste = await p.evaluate(() => Object.keys(EDF_TIPO).every(k => 'EDF_C' in amat(k, true).defines && !('EDF_C' in (amat(k, true, true).defines || {}))));
     await p.close(); return { ok: simples && desgaste && !errs.length, simples, desgaste, errores: errs };
   },
+  // calzada y pastelones con fotos: color y relieve puestos, y la escala de la calzada avisada al desgaste (VR_M)
+  async suelosFotos(b) {
+    const { p, errs } = await abrir(b);
+    await p.evaluate(() => { pzMateriales(); vrMateriales(); });
+    const listo = m => m.map.image.src && /suelos/.test(m.map.image.src) && m.normalMap.image.src;
+    await p.waitForFunction(`(${listo})(floor.material) && (${listo})(MATB.VR_BAL) && (${listo})(MATB.PZ_ASF)`, null, { timeout: 15000 });
+    const escala = await p.evaluate(() => Math.abs(+floor.material.defines.VR_M - SUELO_M.calzada) < 1e-3);
+    await p.close(); return { ok: escala && !errs.length, escala, errores: errs };
+  },
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
   async feria(b) {
     const { p, errs } = await abrir(b);

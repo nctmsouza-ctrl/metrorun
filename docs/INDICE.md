@@ -29,4 +29,4 @@ En los docs, **Hecho** está en el código, **Definido** lo dijo Matías y falta
 ## Después de la Alfa
 1. **Three.js r187**: hecho y en main (2026-12-19).
 2. Rehacer todos los jefes y mobs al estilo del Sudario (`enemigos.md`).
-3. Texturas con fotos: en los edificios desarrollados, por jugar; las casas simplificadas todavía no (`arte-y-sonido.md`).
+3. Texturas con fotos: en los edificios desarrollados, calles y veredas, por jugar; las casas simplificadas todavía no (`arte-y-sonido.md`).
