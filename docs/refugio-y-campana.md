@@ -18,6 +18,16 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial.
 2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.
 
+### «Deje bajar antes de subir» (hecha, por jugar)
+Solo o en red; la da Rubén en la guardia de PM-01. Detalle y números en `CONFIG.tren`; reglas en `js/juego/tren.js`, pantalla en `tren-vista.js`.
+1. **Andén:** prender tres tableros (dos en las puntas, uno en las vías). Cada 24 s la multitud pasa corriendo por el foso.
+2. **Apagón:** con el tercero se corta la luz y viene entera, por los andenes también: 17 s para llegar arriba.
+3. **Avenida:** tres parlantes con el timbre del metro para que salga; cada uno llama a otros.
+4. **Decisión, en la boca de Pajaritos:** despertarla entera (arma y más botín) o cortarle una luz (sale con 75 % de vida, botín normal).
+5. **Pelea:** Rubén canta cada ataque por radio. Si se van todos, se hunde y se repite desde la decisión. Se puede volver a pedir a los 15 min.
+
+Prueba: `node tests/tren.js`, `node tests/red-misiones.js horapunta`, `node tests/regresion.js tren`.
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

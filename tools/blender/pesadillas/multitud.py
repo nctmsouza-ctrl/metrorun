@@ -58,7 +58,7 @@ def molde(i):
     return MOLDE[i]
 
 
-def multitud(nom, bm, tris, regla, sep=0.8, k=1.3, salta=lambda p: False, sem=1, hunde=0.02):
+def multitud(nom, bm, tris, regla, sep=0.8, k=1.3, salta=lambda p: False, sem=1, hunde=0.02, tinta=None):
     """la masa: la malla del juego es lisa y liviana, pero en su relieve y su color van estampadas cientos de personas de verdad, una al lado de otra"""
     R = random.Random(sem); Q, N = datos(bm); t = BVHTree.FromBMesh(bm); li = liviana(bm, tris); orden = list(range(len(Q))); R.shuffle(orden); pts = np.zeros((0, 3)); VS, CS, FS, b = [Q - N * 0.05], [tinte(np.tile(rgb("#4a3a36"), (len(Q), 1)), "#1c1112", rampa(-0.2, 0.3, ruido(Q, 2.4))) * (1 + 0.5 * ruido(Q, 9))[:, None]], [tuple(v.index for v in f.verts) for f in bm.faces], len(Q)
     for j in orden:
@@ -69,7 +69,7 @@ def multitud(nom, bm, tris, regla, sep=0.8, k=1.3, salta=lambda p: False, sem=1,
         h = P @ np.array(n); S = p + P - h[:, None] * np.array(n); O = np.zeros_like(S)
         for a, s in enumerate(S): q = t.find_nearest(V(s)); O[a] = np.array(q[0]) + np.array(q[1]) * (h[a] * 0.8 + hunde)
         VS.append(O); CS.append(MC * (0.3 + 0.7 * rampa(-0.12, 0.14, h))[:, None]); FS += [tuple(b + c for c in f) for f in MF]; b += len(O)
-    me = bpy.data.meshes.new("mu"); me.from_pydata([tuple(v) for v in np.vstack(VS)], [], FS); al = bmesh.new(); al.from_mesh(me); bpy.data.meshes.remove(me); bmesh.ops.triangulate(al, faces=al.faces[:]); al.normal_update(); al.verts.index_update(); d = Datos(al, np.clip(np.vstack(CS), 0, 1)); p = L.Parte(nom, li, d.color, regla, True, "tela", al, 1.15); p.rayo = 0.32 * k; p.datos = d; L.PARTES.append(p); print(nom, len(pts), "personas")
+    me = bpy.data.meshes.new("mu"); me.from_pydata([tuple(v) for v in np.vstack(VS)], [], FS); al = bmesh.new(); al.from_mesh(me); bpy.data.meshes.remove(me); bmesh.ops.triangulate(al, faces=al.faces[:]); al.normal_update(); al.verts.index_update(); CS = np.vstack(CS); CS = tinta(CS, np.vstack(VS)) if tinta else CS; d = Datos(al, np.clip(CS, 0, 1)); p = L.Parte(nom, li, d.color, regla, True, "tela", al, 1.15); p.rayo = 0.32 * k; p.datos = d; L.PARTES.append(p); print(nom, len(pts), "personas")
 
 
 def amolda(f, voxel, suav=8, post=None):

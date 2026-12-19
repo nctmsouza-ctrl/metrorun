@@ -3,7 +3,8 @@
    ruedan cuando rompe. Usa el dibujo en lote de pesadillas-vista.js: una fila de huesos por persona. Solo navegador. Script clásico. */
 "use strict";
 const GENTE={max:480,n:10,V:null,ola:[],puestos:null,
-  ropa:[[0.95,1,1.08],[1.1,0.96,0.8],[0.75,0.8,0.86],[0.9,0.72,0.68],[0.78,0.92,0.8],[1.15,1.1,1],[0.62,0.62,0.66]]};
+  ropa:[[0.95,1,1.08],[1.1,0.96,0.8],[0.75,0.8,0.86],[0.9,0.72,0.68],[0.78,0.92,0.8],[1.15,1.1,1],[0.62,0.62,0.66]],
+  manto:[[0.3,0.3,0.36],[0.42,0.4,0.45],[0.24,0.24,0.3]],palida:[[1.15,1.08,1],[0.95,0.9,0.85]]}; // los del manto, casi negros; los de los brazos, pálidos
 PESP.gente={max:GENTE.max,radio:1.25};
 // el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y huesos
 function genteTrae(){
@@ -21,9 +22,9 @@ function genteTrae(){
 }
 const [_geM,_geA,_geB,_geC,_geD]=Array.from({length:5},()=>new THREE.Matrix4()),_geE=new THREE.Euler(),_geV=new THREE.Vector3();
 // una persona: M es dónde va su cintura; f, su desfase; q, cuánta fuerza pone
-function genteUna(p,M,f,t,q,d){
+function genteUna(p,M,f,t,q,d,T=GENTE.ropa){
   const V=GENTE.V;if(V.usa>=GENTE.max)return;const L=CONFIG.mundo.lodPantalla,s=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<2&&s<L[k])k++;
-  const D=V.tex.image.data,o=V.usa*V.n*16,H=V.per[p],R=GENTE.ropa[(f*7.3|0)%GENTE.ropa.length],to=0.35+0.65*((f*3.17)%1);
+  const D=V.tex.image.data,o=V.usa*V.n*16,H=V.per[p],R=T[(f*7.3|0)%T.length],to=0.35+0.65*((f*3.17)%1);
   const pon=(j,N)=>{const a=o+H[j].i*16;pesHuesoEn(D,a,N.elements,H[j].o);D[a+3]=R[0];D[a+7]=R[1];D[a+11]=R[2];D[a+15]=to;},gira=(N,pa,j,x,y,z)=>{N.makeRotationFromEuler(_geE.set(x*q,y*q,z*q)).setPosition(H[j].v);N.premultiply(pa);pon(j,N);};
   const w=t*(1.3+(f*1.7)%1.1)+f*6.3,S=Math.sin;pon(0,M);
   gira(_geB,M,1,S(w*0.8)*0.2,S(w*0.55+1)*0.45,S(w*0.7+2)*0.18);
@@ -34,13 +35,13 @@ function genteUna(p,M,f,t,q,d){
 // la ola ya escribió sus huesos en la fila (viva o cayendo): cada persona sigue a los dos que más la llevan
 function genteEnOla(Vo,D,o){
   if(!GENTE.V)return;
-  const P=GENTE.puestos||(GENTE.puestos=HORA_GENTE.map(([p,a,w,b,x,y,z,qx,qy,qz,qw,k,nx,ny,nz],i)=>({p,w,a:Vo.idx[a]*16,b:Vo.idx[b]*16,f:(i*0.618034%1)*9+0.1,n:[nx,ny,nz],M:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(qx,qy,qz,qw),new THREE.Vector3(k,k,k))})));
+  const P=GENTE.puestos||(GENTE.puestos=HORA_GENTE.map(([p,a,w,b,x,y,z,qx,qy,qz,qw,k,nx,ny,nz,pal],i)=>({p,w,T:pal?GENTE.palida:GENTE.manto,a:Vo.idx[a]*16,b:Vo.idx[b]*16,f:(i*0.618034%1)*9+0.1,n:[nx,ny,nz],M:new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion(qx,qy,qz,qw),new THREE.Vector3(k,k,k))})));
   const c=camera.position,t=performance.now()/1000,E=_geA.elements;
   for(const s of P){
     const a=o+s.a,b=o+s.b,w=s.w,u=1-w;for(let i=0;i<16;i++)E[i]=(i&3)===3?(i===15?1:0):D[a+i]*w+D[b+i]*u;
     _geM.multiplyMatrices(_geA,s.M);const e=_geM.elements,x=c.x-e[12],y=c.y-e[13],z=c.z-e[14],d=Math.hypot(x,y,z),n=s.n;
     if((E[0]*n[0]+E[4]*n[1]+E[8]*n[2])*x+(E[1]*n[0]+E[5]*n[1]+E[9]*n[2])*y+(E[2]*n[0]+E[6]*n[1]+E[10]*n[2])*z<-0.45*d)continue; // del otro lado de la ola no se ve
-    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d);
+    if(d>4&&-x*PESV.dir.x-z*PESV.dir.z<-2)continue;genteUna(s.p,_geM,s.f,t,1,d,s.T);
   }
 }
 PESV.extra=()=>{if(!GENTE.V)return;const t=performance.now()/1000,c=camera.position;GENTE.ola.forEach((M,i)=>{const e=M.elements;genteUna(i%GENTE.n,M,(i*0.618034%1)*9+0.1,t*2.4,1.5,Math.hypot(e[12]-c.x,e[13]-c.y,e[14]-c.z));});};

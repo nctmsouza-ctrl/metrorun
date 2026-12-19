@@ -1,5 +1,5 @@
 // Las misiones en red con dos navegadores en la misma sala y el servidor real: cada uno hace una parte, los dos ven lo mismo y los dos cobran.
-// Uso: node tests/red-misiones.js   (parte de npm run red). No saca fotos. Las reglas se prueban en tests/avanzadas.js, estanque.js y feria.js.
+// Uso: node tests/red-misiones.js [horapunta: solo esa]   (parte de npm run red). No saca fotos. Las reglas se prueban en tests/avanzadas.js, estanque.js y feria.js.
 const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos'); // con Maipú entero: en la escena chica fallaba a veces
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -7,7 +7,7 @@ let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} misred.${nombre} ${JSON.stringify(det)}`); };
 async function abrir(b, url, boton, vocacion) {
   const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
-  p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
+  p.errs = []; p.on('pageerror', e => p.errs.push((e.stack || e.message).split('\n').slice(0, 3).join(' '))); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
   await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); window._toasts = []; const f = toast; toast = (t, ...a) => { _toasts.push(t); return f(t, ...a); }; const g = radio; radio = (t, ...a) => { _toasts.push(t); return g(t, ...a); }; });
   await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
@@ -34,6 +34,7 @@ async function abrir(b, url, boton, vocacion) {
     };
     const avisos = (p, t) => p.evaluate(t => _toasts.some(x => String(x).includes(t)), t);
 
+    if (process.argv[2] !== 'horapunta') {
     // ---- Torre: sin ascensor; A sube por el hueco y por la fachada; el otro lo ve trepar
     await poner(A, ja, C.x, 0.17, C.z - 9.6); await usar(A, 'HUECO'); await hasta('hueco', () => Math.abs(ja.st.y - 6.1) < 0.3);
     await wait(900); const hueco = await A.evaluate(() => [st.y, avzNegro.hidden]);
@@ -84,6 +85,18 @@ async function abrir(b, url, boton, vocacion) {
     const espalda = await B.evaluate(() => POSTA.g.encima.visible), noPuede = await B.evaluate(() => !POSTA.usos.some(u => u.txt.startsWith('ENTREGAR') && u.si())), xp3 = jb.prog.xp + jb.prog.lvl * 1e6;
     await poner(A, ja, Q.entrega.x - 1, 0.1, Q.entrega.z); await usar(A, 'ENTREGAR'); await hasta('entrega', () => m.posta.fase === 2); await wait(400);
     prueba('feria', espalda && noPuede && jb.prog.xp + jb.prog.lvl * 1e6 > xp3 && await avisos(B, 'LLEGARON'), { espalda, noPuede });
+    }
+    // ---- La Hora Punta: B la pide abajo, entre los dos prenden todo, la jefa la ven ambos y los dos cobran
+    const R = await A.evaluate(() => CONFIG.tren), tr = m.tren, baja = async (p, j, v) => { j.st.pm = v; await (v ? poner(p, j, 49, -6.8, -54) : poner(p, j, 30, 0.1, 4)); await hasta('escena', () => p.evaluate(v => escenas.current === (v ? 'metro-pm01' : 'superficie'), v)); };
+    await baja(A, ja, true); await baja(B, jb, true); const en = (p, j, q) => poner(p, j, q.x, q.y + 0.05, q.z + 0.9);
+    await en(B, jb, R.ruben); await usar(B, 'HABLAR'); await hasta('pide', () => tr.fase === 1);
+    for (const [p, j, q] of [[A, ja, R.tableros[0]], [B, jb, R.tableros[1]], [A, ja, R.tableros[2]]]) { tr.pasa = 20; await en(p, j, q); await usar(p, 'PRENDER'); await hasta('tablero ' + q.id, () => tr.tab[q.id]); }
+    const oscuro = await Promise.all([A, B].map(p => p.waitForFunction(() => TREN.p.fase === 2 && TREN.apaga === 0, null, { timeout: 8000 }).then(() => true, () => false))); tr.pasa = 0.1; await hasta('barrida', () => tr.fase === 3);
+    await baja(A, ja, false); await baja(B, jb, false);
+    for (const q of R.parlantes) { await en(A, ja, q); await usar(A, 'PRENDER'); await hasta('parlante ' + q.id, () => tr.par[q.id]); }
+    await en(B, jb, R.bocas[0]); await usar(B, 'DESPERTARLA'); await hasta('jefa', () => tr.fase === 5); await wait(600);
+    const laVen = await Promise.all([A, B].map(p => p.evaluate(() => enemies.some(e => e.jx === 'horapunta')))), xp4 = jb.prog.xp + jb.prog.lvl * 1e6; tr.jefa.hp = 0; sala.mundo.enemigos.splice(sala.mundo.enemigos.indexOf(tr.jefa), 1); await hasta('vence', () => tr.fase === 6); await wait(500);
+    prueba('horaPunta', oscuro.every(Boolean) && laVen.every(Boolean) && jb.prog.xp + jb.prog.lvl * 1e6 > xp4 && await avisos(A, 'dejó bajar') && await avisos(B, 'dejó bajar'), { oscuro, laVen });
     // ---- trampas: pedir desde lejos, terminar un juego que no empezó y basura
     await A.evaluate(() => { ZR.usos.push(['torre', 'fin', 1], ['posta', 'entrega'], ['estanque', 'constructor'], ['torre', 'fusible', 'x']); red.ws.send('{"t":"c","c":[],"u":[["__proto__","x"],[1,2],null]}'); }); await wait(500);
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });

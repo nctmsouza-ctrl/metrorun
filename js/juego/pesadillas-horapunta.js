@@ -1,30 +1,36 @@
-/* Metrorunners · js/juego/pesadillas-horapunta.js — reglas de La Hora Punta, la Pesadilla coloso: una ola de 12 m hecha de cientos de pasajeros fundidos.
+/* Metrorunners · js/juego/pesadillas-horapunta.js — reglas de La Hora Punta, la Pesadilla coloso: una mujer de 13 m que creció con todos los que no alcanzaron a bajarse.
    Sale de la boca del metro a las horas punta (7 a 9 y 18 a 20) y se vuelve a hundir cuando terminan. Una sola por hora punta.
-     trueno → ola   ruido de tren y viento hacia ella; después una ola de gente barre la calle: hay que subirse a algo o ponerse detrás de un muro
-     alza → manotazo  aplasta un punto: a los que tiene cerca y a los que están arriba, hasta un segundo piso
+     trueno → ola   ruido de tren y viento hacia ella; después una ola de gente barre la calle: hay que subirse a algo o ponerse detrás de un muro.
+                    Remates: una sola · otra más, con aviso corto (trueno2) · pasillo: la gente se abre al medio y lo seguro es pararse frente a ella
+     alza → manotazo  aplasta un punto: a los que tiene cerca y a los que están arriba, hasta un segundo piso.
+                    Remates: nada más · barre (la misma mano vuelve a ras de suelo: se salta) · palmas (las dos manos y un anillo que se salta)
+     despierta      a media vida grita con las puertas abiertas; desde ahí descansa menos y encadena más (furia)
      vomita         suelta Apretados
      resaca         después de la ola queda rendida, con el hueco abierto
      sacude         se quita de encima a los que se le treparon
-   Punto débil: las tres luces de cabina, adentro. Se les puede dar cuando abre el hueco (trueno, resaca) o trepándole: se salta contra los fierros de la
+   Punto débil: las tres luces de cabina que tiene por corazón. Se les puede dar cuando abre las puertas del pecho (trueno, resaca) o trepándole: se salta contra los fierros de la
    espalda y uno queda colgado al lado de las luces; saltar de nuevo suelta. Cada luz rota le duele mucho y la deja rendida.
-   a.x[0]: brazo y lugar del manotazo (horPunto) · a.x[1]: luces enteras (1, 2 y 4). Corre igual jugando solo y en el servidor.
+   a.x[0]: brazo y lugar del manotazo (horPunto) · a.x[1]: luces enteras (1, 2 y 4), remate que viene (8 y 16) y furia (32). Corre igual jugando solo y en el servidor.
    Script clásico: va después de pesadillas-grandes.js; cuerpo y sonido, en pesadillas-horapunta-vista.js. */
 "use strict";
 Object.assign(PES_T,{
   horapunta:{grande:true,jefe:"La Hora Punta",vida:150,vel:2.6,anda:1.3,giro:0.75,arranque:2.5,r:1.7,h:3.6,blanco:2.7,caja:[2.6,2.9,0,11.4],xp:20,kb:0,debil:1.5,ver:60,pausa:[1.6,2.8],seVe:300,
     sale:4,hunde:4,trueno:1.8,olaVel:15,olaLargo:40,olaAncho:[3.6,6.8],olaAlto:2.1,ola:2.6,resaca:4.6,
     alza:1.3,manotazo:0.6,pega:0.18,palma:2.7,llega:8.5,aplasta:2.8,alto:9,vomita:1.5,bajan:2,bajanMax:6,cadaBaja:20,
+    trueno2:1,pasillo:1.9,barre:0.6,barreLargo:9,barreAlto:1.2,barreDano:1.7,palmas:1.1,anillo:11,anilloLargo:16,anilloAlto:0.7,anilloDano:1.6,despierta:2.8,furia:0.5,apura:0.7,
     coraza:0.6,luz:0.045,rompe:0.13,sube:1.7,cuelga:6.5,sacude:1.2,cae:1.4,
     boca:[20,-8],cerca:140,leash:85,horas:[[7,9],[18,20]]}
 });
 Object.assign(PES.tope,{horapunta:1});Object.assign(PES.prueba,{horapunta:1});
-PES_ACC.push("sale","hunde","trueno","ola","resaca","alza","manotazo","vomita","sacude","estrena","disputa");
+PES_ACC.push("sale","hunde","trueno","ola","resaca","alza","manotazo","vomita","sacude","estrena","disputa","trueno2","barre","palmas","despierta");
 
 /* ---- lugar del manotazo, en medios metros desde su cuerpo: [brazo, adelante, a su derecha, alto] en un solo número para la red ---- */
 const horPunto=(lado,p,q,h)=>lado+2*(clamp(Math.round((p+16)*2),0,63)+64*(clamp(Math.round((q+16)*2),0,63)+64*clamp(Math.round(h*2),0,31)));
 const horLugar=n=>{const v=n>>1;return[n&1,(v&63)/2-16,(v>>6&63)/2-16,(v>>12)/2];};
 const horMundo=(e,p,q)=>{const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g);return[e.x+c*p-s*q,e.z+s*p+c*q];};
-const HOR_ABRE=["trueno","ola","resaca","vomita"]; // con el hueco abierto, a las luces se les puede dar desde el suelo
+const horLuces=a=>a.x[1]&7,horVar=a=>a.x[1]>>3&3,horFuria=a=>!!(a.x[1]&32);
+const horRemata=(a,k,n)=>{a.rep=0;a.x=[a.x[0],a.x[1]&~24|ariVariante(a,k,n)<<3];}; // elige el remate: nunca el mismo dos veces seguidas
+const HOR_ABRE=["trueno","trueno2","ola","resaca","vomita","despierta"]; // con el hueco abierto, a las luces se les puede dar desde el suelo
 // cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí
 const horOla=(C,t)=>{const d=2.5+C.olaVel*t;return[d,lerp(C.olaAncho[0],C.olaAncho[1],Math.min(1,d/C.olaLargo))];};
 
@@ -53,12 +59,14 @@ function horTrepa(e,C,a,dt){
 }
 
 PES_ES.horapunta={
-  nace(e,a,C){a.x=[0,7];a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
-  paso(e,C,a,dt){a.baja-=dt;horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
+  nace(e,a,C){a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
+  paso(e,C,a,dt){
+    a.baja-=dt;if(horFuria(a))a.pausa-=dt*C.apura;else if(e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
+    horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
   golpe(e,a,dmg,z,j,C){
     if(j&&j.st&&!j.npc){e.lastX=j.st.x;e.lastZ=j.st.z;}
     if(a.acc==="sale"||a.acc==="hunde")return dmg*0.25;
-    const i=z-1;if(!z||!(a.x[1]&1<<i)||!(HOR_ABRE.includes(a.acc)||a.sube.has(j)))return dmg*(a.x[1]?C.coraza:1);
+    const i=z-1;if(!z||!(a.x[1]&1<<i)||!(HOR_ABRE.includes(a.acc)||a.sube.has(j)))return dmg*(horLuces(a)?C.coraza:1);
     if((a.luz[i]-=dmg)>0)return dmg*C.debil;
     a.x=[a.x[0],a.x[1]&~(1<<i)];pesPoner(e,"resaca");return dmg*C.debil+e.max*C.rompe; // una luz menos: se rinde un rato
   },zona:true,
@@ -68,6 +76,13 @@ const horPega=(e,j,m,emp,sube)=>{ // desde arriba: la mano cae, no la tapa el mu
   const s=j.st;if(!j.npc&&(s.dashT>0||s.invuln>0))return false;hurt(pesDano(e,m),j);
   if(!j.npc&&s.hp>0){const d=pesD(s,e)||1;s.vx+=(s.x-e.x)/d*emp;s.vz+=(s.z-e.z)/d*emp;s.vy=Math.max(s.vy,sube);}return true;
 };
+function horBaja(e,C){ // suelta Apretados al frente
+  const n=Math.min(C.bajan,C.bajanMax-enemies.filter(o=>o.owner===e).length);
+  for(let i=0;i<n;i++)for(const s of [4.6,5.6,6.8]){const [x,z]=horMundo(e,s,(i-(n-1)/2)*3.2),o=spawnZombieAt("apretados",x,z,{lvl:Math.max(1,e.lvl-1),owner:e});if(o){o.g.rotation.y=e.g.rotation.y;break;}}
+}
+// antes de cada ola: lo sigue con la mirada y después se planta
+function horAvisa(e,a,dt,dura){const st=e.obj&&e.obj.st,mira=st&&a.t<dura*0.75;if(mira)a.dir=pesHacia(e,st);pesQuieta(e,dt,mira?a.dir:null,1.3);if(a.t>=dura){pesPoner(e,"ola");a.ya=new Set();}return 0;}
+const HOR_PALMA=4.5,horAnillo=(C,t,i)=>(t-C.palmas-i*0.7)*C.anillo; // dónde caen las palmas (m adelante) y el radio del anillo i
 PES_HACE.horapunta={
   sale(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.sale){pesPoner(e,"anda");a.pausa=1.2;}return 0;},
   hunde(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.hunde)removeEnemy(e);return 0;},
@@ -81,20 +96,21 @@ PES_HACE.horapunta={
       e.state="chase";const d=O.d,g=pesHacia(e,st),f=Math.abs(ariGiro(-e.g.rotation.y-Math.PI/2,g)),y=st.y-groundYAt(st.x,st.z,e.y+0.5)>1?st.y-e.y:0;
       if(a.pausa<=0){
         if(a.baja<=0&&enemies.filter(o=>o.owner===e).length<=C.bajanMax-C.bajan)return pesEmpieza(e,"vomita",O.j)?0:0;
-        if(d<C.llega&&f<1.9&&y<C.alto)return pesEmpieza(e,"alza",O.j)?0:0;
-        if(y<C.olaAlto&&d<C.olaLargo-4&&f<0.9)return pesEmpieza(e,"trueno",O.j)?0:0;
+        if(d<C.llega&&f<1.9&&y<C.alto){horRemata(a,"mano",3);pesEmpieza(e,"alza",O.j);return 0;}
+        if(y<C.olaAlto&&d<C.olaLargo-4&&f<0.9){horRemata(a,"ola",3);pesEmpieza(e,"trueno",O.j);return 0;}
       }
       return d<(y>C.olaAlto?5.5:6.5)?pesQuieta(e,dt,g):pesCamina(e,st.x,st.z,C.vel,dt);
     }
     if(caza)return pesCamina(e,e.lastX,e.lastZ,C.vel*0.8,dt);
     e.state="wander";wander(e,1);if(!_wm[0]&&!_wm[1])return pesQuieta(e,dt);return pesCamina(e,e.x+_wm[0]*4,e.z+_wm[1]*4,C.anda,dt);
   },
-  trueno(e,a,dt,C){const st=e.obj&&e.obj.st;if(st&&a.t<C.trueno*0.75)a.dir=pesHacia(e,st);pesQuieta(e,dt,a.t<C.trueno*0.75?a.dir:null,1.3);if(a.t>=C.trueno){pesPoner(e,"ola");a.ya=new Set();}return 0;},
+  trueno(e,a,dt,C){return horAvisa(e,a,dt,C.trueno*(horFuria(a)?0.85:1));},
+  trueno2(e,a,dt,C){return horAvisa(e,a,dt,C.trueno2);},
   ola(e,a,dt,C){
-    pesQuieta(e,dt);const [f,w]=horOla(C,a.t);
+    pesQuieta(e,dt);const [f,w]=horOla(C,a.t),v=horVar(a),paso=v===2?C.pasillo:0;
     if(f<C.olaLargo+2)for(const j of pesBlancos(e.x,e.z,f+3)){const [p,q]=pesRel(e,j.st.x,j.st.z);
-      if(!a.ya.has(j)&&p>f-3&&p<f+0.5&&Math.abs(q)<w&&j.st.y<groundYAt(e.x,e.z)+C.olaAlto&&pesPega(e,j,C.ola,13,6)){a.ya.add(j);pesBota(j,0.8);}}
-    if(f>=C.olaLargo+2)pesPoner(e,"resaca");return 0;
+      if(!a.ya.has(j)&&p>f-3&&p<f+0.5&&Math.abs(q)<w&&Math.abs(q)>=paso&&j.st.y<groundYAt(e.x,e.z)+C.olaAlto&&pesPega(e,j,C.ola,13,6)){a.ya.add(j);pesBota(j,0.8);}}
+    if(f>=C.olaLargo+2){const otra=!a.rep&&(v===1||v===2&&horFuria(a));a.rep=1;pesPoner(e,otra?"trueno2":"resaca");}return 0;
   },
   resaca(e,a,dt,C){pesQuieta(e,dt);if(a.t>=C.resaca)pesListo(e);return 0;},
   alza(e,a,dt,C){
@@ -104,11 +120,25 @@ PES_HACE.horapunta={
   manotazo(e,a,dt,C){
     pesQuieta(e,dt);if(a.t>=C.pega&&!a.ya){a.ya=1;const [,p,q,h]=horLugar(a.x[0]),[x,z]=horMundo(e,p,q);
       for(const j of pesBlancos(x,z,C.palma))if(Math.abs(j.st.y-e.y-h)<2&&!a.sube.has(j)&&horPega(e,j,C.aplasta,9,4))pesBota(j,0.6);}
-    if(a.t>=C.manotazo+0.5)pesListo(e);return 0;
+    if(a.t>=C.manotazo+0.5){const v=horVar(a);if(v)pesPoner(e,v===1?"barre":"palmas");else pesListo(e);}return 0;
+  },
+  barre(e,a,dt,C){ // la misma mano vuelve a ras de suelo, por todo el frente
+    pesQuieta(e,dt);if(a.t>=C.barre&&a.t<C.barre+0.3){a.ya=a.ya||new Set();
+      for(const j of pesBlancos(e.x,e.z,C.barreLargo)){const s=j.st,[p]=pesRel(e,s.x,s.z);if(p>0&&!a.ya.has(j)&&!a.sube.has(j)&&s.y-groundYAt(s.x,s.z,s.y)<C.barreAlto&&s.y-e.y<2&&pesPega(e,j,C.barreDano,10,4)){a.ya.add(j);pesBota(j,0.6);}}}
+    if(a.t>=C.barre+0.9)pesListo(e);return 0;
+  },
+  palmas(e,a,dt,C){ // las dos manos: anillo por el suelo; en la furia, dos
+    pesQuieta(e,dt);const n=horFuria(a)?2:1,[x,z]=horMundo(e,HOR_PALMA,0);a.ya=a.ya||[new Set(),new Set()];
+    for(let i=0;i<n;i++){const r=horAnillo(C,a.t,i);if(r<0||r>C.anilloLargo)continue;
+      for(const j of pesBlancos(x,z,r+1)){const s=j.st,d=Math.hypot(s.x-x,s.z-z);if(Math.abs(d-r)<0.8&&!a.ya[i].has(j)&&!a.sube.has(j)&&s.y-groundYAt(s.x,s.z,s.y)<C.anilloAlto&&s.y-e.y<2.5&&pesPega(e,j,C.anilloDano,8,5)){a.ya[i].add(j);pesBota(j,0.5);}}}
+    if(a.t>=C.palmas+(n-1)*0.7+C.anilloLargo/C.anillo)pesListo(e);return 0;
+  },
+  despierta(e,a,dt,C){ // el grito: aparta a los que tiene encima y llama a los suyos
+    pesQuieta(e,dt);if(a.t>=C.despierta*0.5&&!a.ya){a.ya=1;for(const j of [...a.sube.keys()])horSuelta(e,a,j,11);for(const j of pesBlancos(e.x,e.z,9))if(!j.npc){const s=j.st,d=pesD(s,e)||1;s.vx+=(s.x-e.x)/d*12;s.vz+=(s.z-e.z)/d*12;s.vy=Math.max(s.vy,4);}horBaja(e,C);}
+    if(a.t>=C.despierta){pesListo(e);a.pausa=0.8;}return 0;
   },
   vomita(e,a,dt,C){
-    pesQuieta(e,dt);if(a.t>=C.vomita*0.7&&!a.ya){a.ya=1;a.baja=C.cadaBaja;
-      for(let i=0;i<C.bajan;i++)for(const s of [4.6,5.6,6.8]){const [x,z]=horMundo(e,s,(i-(C.bajan-1)/2)*3.2),o=spawnZombieAt("apretados",x,z,{lvl:Math.max(1,e.lvl-1),owner:e});if(o){o.g.rotation.y=e.g.rotation.y;break;}}}
+    pesQuieta(e,dt);if(a.t>=C.vomita*0.7&&!a.ya){a.ya=1;a.baja=C.cadaBaja;horBaja(e,C);}
     if(a.t>=C.vomita)pesListo(e);return 0;
   },
   sacude(e,a,dt,C){
@@ -123,6 +153,7 @@ function horaPuntaPaso(dt){
   const S=redMundo?(redMundo.hor||(redMundo.hor={})):HOR_SOLO,C=PES_T.horapunta;if(PES_PR.k||(redMundo?redMundo.prueba:typeof AVZ!=="undefined"&&AVZ.prueba))return;
   const e=enemies.find(o=>o.jx==="horapunta"&&o.hp>0),n=horPunta(),[x,z]=C.boca,hay=players.some(j=>!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<C.cerca);
   if(S.ya===undefined)S.ya=n>=0; // si la partida parte en plena hora punta, esa se la salta: nadie alcanza a estar listo
+  if(e&&e.mision){S.solo=0;return;} // la llamó la misión (tren.js): no mira la hora
   if(n<0){S.ya=false;if(e)e.pes.vete=true;return;}
   if(e){S.solo=hay?0:(S.solo||0)+dt;if(S.solo>40&&!(e.prov>0)){removeEnemy(e);S.ya=false;S.solo=0;}return;}
   if(S.ya||!hay||(S.espera=(S.espera??6)-dt)>0)return;S.espera=6;

@@ -20,7 +20,7 @@ async function abrir(b, url = URL) {
 // Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
 // ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
 const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
-const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
+const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas', 'tren']);
 const PRUEBAS = {
   // texturas de fotos: las llevan los edificios desarrollados, a su escala; las casas simplificadas (ASIMPLE) siguen con las hechas por código
   async edificiosFotos(b) {
@@ -52,6 +52,22 @@ const PRUEBAS = {
     await ir([-30.8, 0.05, -154]); await p.waitForFunction(() => document.body.textContent.includes('ENTREGAR LA CARGA'));
     await p.keyboard.press('KeyE'); await p.waitForFunction(() => POSTA.p.fase === 2 && !POSTA.g.encima.visible);
     await p.close(); return { ok: !errs.length, errores: errs };
+  },
+  // «Deje bajar antes de subir»: Rubén la da, la multitud se dibuja pasando por el andén, la luz se corta y vuelve, y la jefa sale por la boca
+  async tren(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => typeof TREN !== 'undefined' && TREN.g && started);
+    const usa = (q, txt) => p.evaluate(q => { ponerEn(__cv.st, q.x, q.y + 0.05, q.z, 0); __cv.st.hp = 1e4; }, q).then(() => p.waitForFunction(([t, x]) => useCur && useCur.txt.startsWith(t) && useCur.x === x, [txt, q.x], { timeout: 15000 })).then(() => p.keyboard.press('KeyE'));
+    const T = await p.evaluate(() => CONFIG.tren); await p.evaluate(() => escenas.go('metro-pm01', { zone: 'platform', instant: true })); await p.waitForFunction(() => escenas.current === 'metro-pm01');
+    await usa(T.ruben, 'HABLAR'); await p.waitForFunction(() => TREN.p.fase === 1);
+    await p.evaluate(() => { ponerEn(__cv.st, 3, -21.25, -60, 0); TREN.p.pasa = 0.3; }); await p.waitForFunction(() => GENTE.V && GENTE.V.mallas.some(m => m.visible && m.parent === escenas.metroScene && m.geometry.instanceCount > 0), null, { timeout: 30000 });
+    for (const q of T.tableros) { await p.evaluate(() => { TREN.p.pasa = 20; }); await usa(q, 'PRENDER'); await p.waitForFunction(id => TREN.p.tab[id], q.id); }
+    await p.waitForFunction(() => TREN.p.fase === 2 && TREN.apaga === 0); await p.evaluate(() => { ponerEn(__cv.st, 49, -6.8, -54, 0); TREN.p.pasa = 0.2; }); await p.waitForFunction(() => TREN.p.fase === 3 && TREN.apaga === 1, null, { timeout: 20000 });
+    await p.evaluate(() => escenas.go('superficie', { instant: true })); await p.waitForFunction(() => escenas.current === 'superficie');
+    for (const q of T.parlantes) { await usa(q, 'PRENDER EL PARLANTE'); await p.waitForFunction(id => TREN.p.par[id], q.id); }
+    await usa(T.bocas[1], 'CORTARLE'); await p.waitForFunction(() => TREN.p.fase === 5 && enemies.some(e => e.jx === 'horapunta' && e.zm.K), null, { timeout: 30000 });
+    const xp = await p.evaluate(() => { const v = prog.xp + prog.lvl * 1e6; TREN.p.jefa.hp = 0; removeEnemy(TREN.p.jefa); return v; }); await p.waitForFunction(v => TREN.p.fase === 6 && prog.xp + prog.lvl * 1e6 > v, xp);
+    await p.close(); return { ok: !errs.length, errores: errs.slice(0, 5) };
   },
   // abrir index.html con doble clic (file://), sin servidor
   async archivo(b) {

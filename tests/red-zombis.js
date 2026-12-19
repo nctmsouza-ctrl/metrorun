@@ -115,10 +115,10 @@ async function abrir(b, url, boton, vocacion) {
       if (i === 120) { H.pes.pausa = 99; if (H.pes.acc !== 'anda') { H.pes.acc = 'anda'; H.pes.t = 0; H.pes.n++; } const g = -H.g.rotation.y - Math.PI / 2; Object.assign(ja.st, { x: H.x - Math.cos(g) * 3.6, z: H.z - Math.sin(g) * 3.6, y: H.y + 1.4, vx: 0, vy: 0, vz: 0, onGround: false, agT: 0 }); }
       if (i === 150) for (let k = 0; k < 8; k++) ja.golpes.push([H.id, H.max * 0.01, 0, 1, 0, 0, 1]);
       if (H.pes.sube.has(ja)) sube++;
-      const [qa, qb] = await Promise.all([A, B].map(p => p.evaluate(() => { const e = enemies.find(e => e.jx === 'horapunta' && e.g.visible); return [e && e.pes.acc, e && e.pes.x[1], e && e.isBoss, st.y]; })));
+      const [qa, qb] = await Promise.all([A, B].map(p => p.evaluate(() => { const e = enemies.find(e => e.jx === 'horapunta' && e.g.visible); return [e && e.pes.acc, e && e.pes.x[1] & 7, e && e.isBoss, st.y]; })));
       if (qa[0]) { HV.A.add(qa[0]); luz = qa[1]; if (H.pes.sube.has(ja)) altoA = Math.max(altoA, qa[3]); } if (qb[0]) HV.B.add(qb[0]);
     }
-    prueba('horaPunta', !!H && ['sale', 'anda', 'resaca'].every(k => HV.A.has(k) && HV.B.has(k)) && sube > 10 && altoA > 5 && H.pes.x[1] === 6 && luz === 6, { veA: [...HV.A], veB: [...HV.B], sube, altoEnA: +altoA.toFixed(1), luces: H && H.pes.x[1], lucesEnA: luz });
+    prueba('horaPunta', !!H && ['sale', 'anda', 'resaca'].every(k => HV.A.has(k) && HV.B.has(k)) && sube > 10 && altoA > 5 && (H.pes.x[1] & 7) === 6 && luz === 6, { veA: [...HV.A], veB: [...HV.B], sube, altoEnA: +altoA.toFixed(1), luces: H && H.pes.x[1], lucesEnA: luz });
     await A.screenshot({ path: path.join(OUT, 'zombis-horapunta.png') }); w.t0 = t0G; w.hor = { espera: 1e9, ya: true };
     w.enemigos.length = 0; w.camps.length = 0; w.camps.push(...campsG); w.rec = { espera: 1e9 }; ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
 

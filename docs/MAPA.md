@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 68 KB, 826 líneas
+## js/config.js — 69 KB, 845 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -69,13 +69,13 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 486 líneas
+## js/mundo/arquitectura.js — 29 KB, 485 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `ASIMPLE:287` `aStore:289` `ALISO:291` `alisoDe:292` `alisar:294` `ALI:299` `abat:300` `aq:310` `abx:330` `FRM:339` `setFr:340` `WP:350` `lq:351` `alb:354` `fq:360` `hq:363` `lrb:368` `aseg:374` `acylL:381` `ivMinus:387` `rectMinus:397` `wallF:420` `floorF:421` `acolW:426` `acol:433` `alit:439` `gridDel:440` `ALODM:450` `aflush:451` `juntarChicos:478`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `ASIMPLE:286` `aStore:288` `ALISO:290` `alisoDe:291` `alisar:293` `ALI:298` `abat:299` `aq:309` `abx:329` `FRM:338` `setFr:339` `WP:349` `lq:350` `alb:353` `fq:359` `hq:362` `lrb:367` `aseg:373` `acylL:380` `ivMinus:386` `rectMinus:396` `wallF:419` `floorF:420` `acolW:425` `acol:432` `alit:438` `gridDel:439` `ALODM:449` `aflush:450` `juntarChicos:477`
 
-## js/mundo/edificios-fotos.js — 2 KB, 20 líneas
+## js/mundo/edificios-fotos.js — 5 KB, 44 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `edificioGrano:18`
+`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `EDF_GL:18` `edificioDesgaste:34` `edificioGrano:42`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -575,9 +575,13 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
 
-## js/mundo/veredas-acabado.js — 17 KB, 139 líneas
+## js/mundo/suelos-fotos.js — 2 KB, 15 líneas
+_la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
+`SUELO_M:5` `suelosFotos:6`
+
+## js/mundo/veredas-acabado.js — 17 KB, 140 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
-`VR_SUELO:8` `VR_RUIDO:12` `vrSombrea:13` `VR_GL_BAL:21` `VR_GL_PAS:28` `VR_GL_TIE:31` `VR_GL_SOL:35` `VR_GL_ASF:37` `vrMateriales:44` `vrCorta:74` `vrBorde:77` `vrAdentro:80` `vrPerfil:82` `VR_Y:84` `vrSolera:85` `vrBandejones:89` `vrBarrios:97` `BAL:103` `vrSector:114` `vrDesgaste:123` `veredasAcabado:138`
+`VR_SUELO:8` `VR_RUIDO:12` `vrSombrea:13` `VR_GL_BAL:21` `VR_GL_PAS:28` `VR_GL_TIE:31` `VR_GL_SOL:35` `VR_GL_ASF:37` `vrMateriales:44` `vrCorta:75` `vrBorde:78` `vrAdentro:81` `vrPerfil:83` `VR_Y:85` `vrSolera:86` `vrBandejones:90` `vrBarrios:98` `BAL:104` `vrSector:115` `vrDesgaste:124` `veredasAcabado:139`
 
 ## js/mundo/maipu-pajaritos-mision.js — 5 KB, 48 líneas
 _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta de peatones al estacionamiento_
@@ -854,9 +858,9 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
 
-## js/juego/pesadillas-horapunta.js — 10 KB, 132 líneas
+## js/juego/pesadillas-horapunta.js — 13 KB, 163 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
-`HOR_ABRE:27` `HOR_SUBE:32` `horDonde:33` `horSuelta:34` `horTrepa:38` `HOR_SOLO:121` `horaPuntaPaso:122`
+`HOR_ABRE:33` `HOR_SUBE:38` `horDonde:39` `horSuelta:40` `horTrepa:44` `horBaja:79` `horAvisa:84` `HOR_PALMA:85` `HOR_SOLO:151` `horaPuntaPaso:152`
 
 ## js/juego/torre-vecinos.js — 2 KB, 22 líneas
 _[piso, criatura, e, n] en ejes reales (e = este, n = norte). El piso 1 queda en calma, para respirar al subir_
@@ -874,6 +878,10 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
+## js/juego/tren.js — 5 KB, 84 líneas
+_pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
+`TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
+
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
@@ -886,9 +894,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:34` `RED_VER:36` `RED_VER_B:37` `redLeer:39` `redPoner:40` `redComandoValido:41` `redDestino:47` `redPaso:54` `redPasoYa:58` `redResorte:92` `redAparicion:94` `redHuella:103`
 
-## js/core/red-misiones.js — 8 KB, 133 líneas
+## js/core/red-misiones.js — 8 KB, 137 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:93` `redPasoMisiones:99` `misionesFoto:119` `misionesVer:128`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:94` `redPasoMisiones:100` `misionesFoto:122` `misionesVer:132`
 
 ## js/core/red-ciclo.js — 10 KB, 169 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -982,16 +990,16 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:75` `PES_FORMA:81` `camRevienta:92` `SURCO:95` `recSurco:97` `recHumo:103` `PES_SFX:107` `camBocas:130` `recGente:137` `recMotor:142` `camVoz:143` `camMareo:150` `pesGrandeImpacto:154`
 
-## js/juego/pesadillas-horapunta-gente.js — 30 KB, 353 líneas
+## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`
 
-## js/juego/pesadillas-gente.js — 4 KB, 47 líneas
+## js/juego/pesadillas-gente.js — 5 KB, 48 líneas
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
-`GENTE:5` `genteTrae:9` `genteUna:24` `genteEnOla:35`
+`GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 11 KB, 97 líneas
+## js/juego/pesadillas-horapunta-vista.js — 15 KB, 131 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:38` `HOLA:41` `horaOlaArma:42` `horaOla:47` `horaCuadro:59` `HVI:73` `horaViento:74` `horaHojas:75` `horaApunta:94`
+`horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
 
 ## js/juego/humanos-vista.js — 7 KB, 103 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
@@ -1005,6 +1013,10 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
 
+## js/juego/tren-vista.js — 12 KB, 135 líneas
+_lo que canta en la pelea: [frase, cuántas veces la dice]_
+`TREN:5` `TREN_CANTA:8` `trenMat:23` `trenTablero:24` `trenParlante:31` `trenInstalar:37` `trenHace:45` `trenRed:50` `trenSuceso:53` `trenPaga:72` `trenGente:81` `trenLuz:99` `updTren:110` `trenCanta:129`
+
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
@@ -1017,9 +1029,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 3 KB, 61 líneas
+## js/juego/misiones-red.js — 3 KB, 63 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:9` `misionSuceso:28` `misionJuego:47` `updMisionesRed:52`
+`misionPide:6` `redMisiones:9` `misionSuceso:29` `misionJuego:49` `updMisionesRed:54`
 
 ## js/core/escenas.js — 21 KB, 565 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
