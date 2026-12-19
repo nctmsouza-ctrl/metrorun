@@ -28,7 +28,9 @@ const PRUEBAS = {
     await p.evaluate(() => Object.keys(EDF).forEach(k => amat(k, true)));
     await p.waitForFunction(() => Object.keys(EDF).every(k => { const m = amat(k, true); return [m.map, m.normalMap, m.roughnessMap].every(t => t.image.src) && Math.abs(m.map.repeat.x * EDF[k][1] - ATS[k]) < 1e-6; }), null, { timeout: 15000 });
     const simples = await p.evaluate(() => Object.keys(EDF).every(k => amat(k, true, true).map === ATX[k].map));
-    await p.close(); return { ok: simples && !errs.length, simples, errores: errs };
+    // el desgaste pintado por posición también es solo de los desarrollados
+    const desgaste = await p.evaluate(() => Object.keys(EDF_TIPO).every(k => 'EDF_C' in amat(k, true).defines && !('EDF_C' in (amat(k, true, true).defines || {}))));
+    await p.close(); return { ok: simples && desgaste && !errs.length, simples, desgaste, errores: errs };
   },
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
   async feria(b) {
