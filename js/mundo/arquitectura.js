@@ -280,8 +280,7 @@ function amat(k,lod,simple){const key=k+(lod?"#":"")+(simple?"~":"");let m=AQM[k
       }
     }
     if(k==="reja"){m.alphaTest=0.5;m.roughness=0.5;}if(k==="hoja")m.alphaTest=0.5;}
-  if(!simple&&typeof edificioFoto==="function")edificioFoto(m,k);
-  if(lod)hideify(m);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
+  if(lod)hideify(m);if(!simple&&typeof edificioFoto==="function")edificioFoto(m,k);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
 
 /* ---- acumulador de geometría (lotes por material) ---- */
 let ASIMPLE=false; // se está dibujando un edificio simplificado (casas y talleres de barrio)

@@ -13,7 +13,31 @@ function edfTextura(n,k,f){const q=n+"|"+k;edfImagen(n,im=>{let t=EDF_T[q];if(!t
 function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,ns]=e,r=ATS[k]/metros;
   edfTextura(n,k,t=>{t.repeat.set(r,r);m.map=t;});
   edfTextura(n+"-relieve",k,t=>{m.normalMap=t;m.normalScale.set(ns,ns);});
-  edfTextura(n+"-rugosidad",k,t=>{m.roughnessMap=t;});}
+  edfTextura(n+"-rugosidad",k,t=>{m.roughnessMap=t;});edificioDesgaste(m,k);}
+// Desgaste pintado por posición en el mundo: no se repite con la foto. e: metros por el muro (x) y alto (y); EDF_V es 1 en los muros y 0 en lo horizontal
+const EDF_GL={
+  // mugre ancha y chorreos que bajan; donde se junta, cascarones que dejan ver el mortero
+  muro:`float g=vrN(e*.23)*.6+vrN(e*.9+7.)*.4,h=vrN(vec2(e.x*2.6,e.y*.22)+31.)*.65+vrN(vec2(e.x*7.,e.y*.5)+3.)*.35;
+diffuseColor.rgb*=mix(1.12,.7,smoothstep(.36,.78,g));diffuseColor.rgb*=1.-.34*EDF_V*smoothstep(.52,.8,h);
+float c=vrN(e*.42+60.)*.52+vrN(e*2.3+11.)*.25+vrN(e*8.+5.)*.14+vrN(e*23.)*.09,k=smoothstep(.695,.71,c)*EDF_V,b=smoothstep(.665,.695,c)*(1.-k)*EDF_V;
+diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.35+vec3(.15,.13,.11))*(.75+.5*vrN(e*14.)),k*EDF_C);diffuseColor.rgb*=1.-.3*b*EDF_C;edfR=.1*k;`,
+  // ladrillo: paños de distinto tono, hollín y algo de salitre
+  ladrillo:`float g=vrN(e*.25)*.45+vrN(e*1.1+7.)*.3+vrN(e*4.+3.)*.25,h=vrN(vec2(e.x*2.2,e.y*.2)+31.);
+diffuseColor.rgb*=mix(1.15,.76,smoothstep(.34,.8,g));diffuseColor.rgb*=1.-.15*EDF_V*smoothstep(.6,.9,h);
+float s=smoothstep(.62,.82,vrN(e*.4+80.)*.65+vrN(e*3.1+2.)*.35);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.36,.31),s*.4);`,
+  // zinc: óxido en manchas de todos los tamaños, que chorrea hacia abajo
+  zinc:`float g=vrN(e*.3)*.6+vrN(e*1.3+7.)*.4,z=vrN(e*.35+20.)*.5+vrN(e*1.5+9.)*.28+vrN(e*6.+4.)*.14+vrN(e*19.)*.08,h=vrN(vec2(e.x*5.,e.y*.35)+31.);
+diffuseColor.rgb*=mix(1.15,.74,smoothstep(.35,.75,g));float o=smoothstep(.62,.7,z),q=smoothstep(.5,.66,z)*smoothstep(.45,.85,h)*EDF_V;
+vec3 x=mix(vec3(.12,.055,.03),vec3(.2,.095,.05),vrN(e*5.+50.)*.5+vrN(e*21.)*.5)*(.35+dot(diffuseColor.rgb,vec3(1.6)));
+diffuseColor.rgb=mix(diffuseColor.rgb,x,max(o*.85,q*.5));edfR=.3*max(o,q*.5);`},
+  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0]};
+function edificioDesgaste(m,k){const T=EDF_TIPO[k];if(!T)return;const q=m.onBeforeCompile;
+  m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
+  m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);
+    s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;");
+    s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+float edfR=0.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
+${EDF_GL[T[0]]}}`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+edfR,.1,1.);");};}
 // suma el grano de una foto sobre una textura ya pintada que tiene su propio dibujo de juntas (los sillares del Templo); n: cuÃ¡ntas veces cabe
 function edificioGrano(t,n,veces,fuerza){if(EDF_NO)return;edfImagen(n,im=>{const c=t.image,x=c.getContext("2d"),s=c.width/veces;x.save();x.globalCompositeOperation="overlay";x.globalAlpha=fuerza;
   for(let i=0;i<veces;i++)for(let j=0;j<veces;j++)x.drawImage(im,i*s,j*s,s,s);x.restore();t.needsUpdate=true;});}
