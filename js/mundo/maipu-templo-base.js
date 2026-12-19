@@ -36,7 +36,8 @@ function tvMateriales(){
     for(let j=0;j+1<H.length;j++){let u=0;while(u<1){let w=[0.12,0.17,0.23,0.29][R()*4|0];if(u+w>0.9)w=1-u;x.fillStyle=g(r(188,222)|0,0.85);x.fillRect(u*S,H[j]*S,w*S,(H[j+1]-H[j])*S);x.fillStyle=g(92,0.8);x.fillRect(u*S,H[j]*S,2.5,(H[j+1]-H[j])*S);u+=w;}
       x.fillStyle=g(96,0.8);x.fillRect(0,H[j]*S,S,2.5);}
     manchas(x,S,110);for(let i=0;i<120;i++){x.fillStyle=g(58,r(0.02,0.08));x.fillRect(R()*S,R()*S*0.7,r(2,12),r(80,420));}grano(x,S,16000);},{strength:2,roMin:0.55,roMax:0.95,env:0.8,ns:0.8});
-  TVM.LIS=MATB.PZ_HOR.clone();
+  edificioGrano(TVM.SIL.map,"hormigon",3,0.7);
+  TVM.LIS=MATB.PZ_HOR.clone();if(window.TXSV)TXSV.mat(TVM.LIS,"PZ_HOR");
   // cobre: bandas verticales con junta alzada cada 53 cm y un traslape transversal (3,2 m por lado)
   TVM.COB=pzTex(512,(x,S)=>{x.fillStyle=g(188);x.fillRect(0,0,S,S);const n=6,t=S/n;for(let i=0;i<n;i++){x.fillStyle=g(r(168,212)|0);x.fillRect(i*t,0,t,S);const y=r(0.1,0.9)*S;x.fillStyle=g(90,0.7);x.fillRect(i*t,y,t,3);
       x.fillStyle=g(245,0.9);x.fillRect(i*t-1,0,4,S);x.fillStyle=g(60,0.8);x.fillRect(i*t+3,0,3,S);for(let k=0;k<16;k++){x.fillStyle=g(R()<0.5?110:232,r(0.05,0.2));x.fillRect(i*t+r(4,t-10),r(0,S*0.7),r(2,9),r(40,220));}}grano(x,S,6000);},

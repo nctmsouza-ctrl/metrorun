@@ -2,17 +2,6 @@
 # Uso: desde tools/texturas, con las fotos en tools/texturas/fotos/ (w04, w06: Gmagno 2 y 4; w07: Linea 5; w12 y w19: Barrios 2 y 9; ver img/tex/metro/CREDITOS.md).
 import sys;sys.path.insert(0,'.')
 from lib import *
-R=np.random.default_rng(117)
-arr=lambda im:np.asarray(im,np.float32)/255
-img=lambda a:Image.fromarray((np.clip(a,0,1)*255+.5).astype(np.uint8))
-def blur(a,s): # borroso con vuelta, por FFT
-    h,w=a.shape[:2];fy=np.fft.fftfreq(h)[:,None];fx=np.fft.fftfreq(w)[None];k=np.exp(-2*(np.pi*s)**2*(fx*fx+fy*fy))
-    if a.ndim==2:return np.fft.ifft2(np.fft.fft2(a)*k).real.astype(np.float32)
-    return np.stack([blur(a[...,c],s) for c in range(a.shape[2])],-1)
-def plano(a,s): # quita la luz de la foto y deja el detalle
-    m=a.mean((0,1));p=np.pad(a,((s*2,)*2,(s*2,)*2,(0,0)),'reflect');b=blur(p,s)[s*2:-s*2,s*2:-s*2];return np.clip(a/np.maximum(b,.02)*m,0,1.5)
-def ruido(h,w,s,e=1):
-    n=blur(R.standard_normal((h,w)).astype(np.float32),s);n=(n-n.mean())/n.std();return n*e
 def tejer(a,H,W,p,gira=False): # parches al azar con borde difuso y vuelta
     r=np.linspace(0,1,p,dtype=np.float32);v=np.minimum(1,np.minimum(r,1-r)*4);v=v*v*(3-2*v)+1e-3;v=np.outer(v,v)[...,None]
     m=a.mean((0,1));o=np.zeros((H,W,3),np.float32);g=np.zeros((H,W,1),np.float32);c=np.zeros((H,W,1),np.float32);q=p//2
@@ -24,17 +13,6 @@ def tejer(a,H,W,p,gira=False): # parches al azar con borde difuso y vuelta
             Y=(np.arange(p)+y)%H;X=(np.arange(p)+x)%W;ix=np.ix_(Y,X)
             o[ix]+=(b-m)*v;g[ix]+=v*v;c[ix]+=v
     return o/np.sqrt(g)+m
-def media(a,hexa,sat=1): # promedio = el del juego, para no mover la luz; sat = cuanto color de la foto queda
-    t=np.array([int(hexa[i:i+2],16)/255 for i in(0,2,4)]);l=a.mean(2,keepdims=True);a=l+(a-l)*sat
-    return np.clip(a*(t/a.mean((0,1))*(1-.5*sat)+t.mean()/a.mean()*.5*sat),0,1)
-def mugre(a,f=.18,s=40):
-    h,w=a.shape[:2];n=np.clip(ruido(h,w,s)*.6+ruido(h,w,s/4)*.4,0,3);return a*(1-np.clip(n*f,0,.6))[...,None]
-def chorreo(h,w,n,f):
-    o=np.zeros((h,w),np.float32)
-    for _ in range(n):
-        x=R.integers(0,w);b=R.integers(2,9);l=int(R.uniform(.2,.9)*h);y=R.integers(0,h);k=np.linspace(1,0,l)*R.uniform(.3,1)*f
-        for d in range(b):o[(y+np.arange(l))%h,(x+d)%w]=np.maximum(o[(y+np.arange(l))%h,(x+d)%w],k*np.sin((d+.5)/b*3.14))
-    return blur(o,1.2)
 T={}
 S=1024
 # piso de granito/baldosa de la estacion (w04: descanso del acceso, 2019)

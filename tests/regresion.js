@@ -22,6 +22,14 @@ async function abrir(b, url = URL) {
 const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
 const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
 const PRUEBAS = {
+  // texturas de fotos: las llevan los edificios desarrollados, a su escala; las casas simplificadas (ASIMPLE) siguen con las hechas por código
+  async edificiosFotos(b) {
+    const { p, errs } = await abrir(b);
+    await p.evaluate(() => Object.keys(EDF).forEach(k => amat(k, true)));
+    await p.waitForFunction(() => Object.keys(EDF).every(k => { const m = amat(k, true); return [m.map, m.normalMap, m.roughnessMap].every(t => t.image.src) && Math.abs(m.map.repeat.x * EDF[k][1] - ATS[k]) < 1e-6; }), null, { timeout: 15000 });
+    const simples = await p.evaluate(() => Object.keys(EDF).every(k => amat(k, true, true).map === ATX[k].map));
+    await p.close(); return { ok: simples && !errs.length, simples, errores: errs };
+  },
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
   async feria(b) {
     const { p, errs } = await abrir(b);

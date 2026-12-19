@@ -69,9 +69,13 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 483 líneas
+## js/mundo/arquitectura.js — 29 KB, 486 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:235` `aStore:286` `ALISO:288` `alisoDe:289` `alisar:291` `ALI:296` `abat:297` `aq:307` `abx:327` `FRM:336` `setFr:337` `WP:347` `lq:348` `alb:351` `fq:357` `hq:360` `lrb:365` `aseg:371` `acylL:378` `ivMinus:384` `rectMinus:394` `wallF:417` `floorF:418` `acolW:423` `acol:430` `alit:436` `gridDel:437` `ALODM:447` `aflush:448` `juntarChicos:475`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `ASIMPLE:287` `aStore:289` `ALISO:291` `alisoDe:292` `alisar:294` `ALI:299` `abat:300` `aq:310` `abx:330` `FRM:339` `setFr:340` `WP:350` `lq:351` `alb:354` `fq:360` `hq:363` `lrb:368` `aseg:374` `acylL:381` `ivMinus:387` `rectMinus:397` `wallF:420` `floorF:421` `acolW:426` `acol:433` `alit:439` `gridDel:440` `ALODM:450` `aflush:451` `juntarChicos:478`
+
+## js/mundo/edificios-fotos.js — 2 KB, 20 líneas
+_material: [imagen, metros que cubre la foto, fuerza del relieve]_
+`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `edificioGrano:18`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -583,9 +587,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 25 KB, 243 líneas
+## js/mundo/maipu-templo-base.js — 25 KB, 244 líneas
 _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:75` `TVAIRE:76` `tvAire:77` `tvBuf:78` `tvCara:80` `tvCaraW:81` `tvTapa:97` `tvChoque:99` `tvPrisma:104` `tvCaja:120` `tvCil:123` `tvSup:134` `tvBarra:147` `tvBarraW:148` `tvMuro:159` `tvCaracol:198` `TV_DENTRO:209` `tvMallas:210` `tvVer:222` `tvGradas:224` `tvChoqueF:237`
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:76` `TVAIRE:77` `tvAire:78` `tvBuf:79` `tvCara:81` `tvCaraW:82` `tvTapa:98` `tvChoque:100` `tvPrisma:105` `tvCaja:121` `tvCil:124` `tvSup:135` `tvBarra:148` `tvBarraW:149` `tvMuro:160` `tvCaracol:199` `TV_DENTRO:210` `tvMallas:211` `tvVer:223` `tvGradas:225` `tvChoqueF:238`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_

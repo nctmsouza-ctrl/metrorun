@@ -1,0 +1,13 @@
+# Créditos de las texturas de edificios
+
+Hechas a partir de texturas de [Poly Haven](https://polyhaven.com), todas **CC0** (uso libre, también comercial). El desgaste, el óxido y el color son propios. Se arman con `tools/texturas/edificios.py`.
+
+| Imagen | Original | Autor |
+|---|---|---|
+| `estuco` | [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel |
+| `hormigon` | [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Dario Barresi, Charlotte Baglioni |
+| `zinc` | [Corrugated Iron 03](https://polyhaven.com/a/corrugated_iron_03) | Charlotte Baglioni |
+| `membrana` | [Tarred Gravel](https://polyhaven.com/a/tarred_gravel) | Dimitrios Savva |
+| `ladrillo` | [Red Brick](https://polyhaven.com/a/red_brick) | Rob Tuytel |
+| `pintura` | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar |
+| `cortina` | [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) | Dario Barresi, Rico Cilliers, Charlotte Baglioni |

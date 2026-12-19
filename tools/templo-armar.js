@@ -4,7 +4,7 @@ module.exports = function armar(sinSolido) {
 const fs = require("fs"), vm = require("vm"), path = require("path"), W = path.join(__dirname, "..", "js", "mundo") + "/";
 const rd = f => fs.readFileSync(W + f, "utf8");
 const fn = (src, n) => { const i = src.indexOf("function " + n + "("); if (i < 0) throw Error("falta " + n); let d = 0, j = src.indexOf("{", src.indexOf(")", i)); for (;; j++) { if (src[j] === "{") d++; else if (src[j] === "}" && --d === 0) break; } return src.slice(i, j + 1); };
-const g = vm.createContext({ console, performance, setTimeout }); g.self = g.window = g;
+const g = vm.createContext({ console, performance, setTimeout, atob }); g.self = g.window = g;
 vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "vendor", "three.min.js"), "utf8"), g);
 vm.runInContext(`"use strict";var SIN_DIBUJO=false,boxes=[],INTR=[],ARB=[],CONFIG={botin:{cajas:[]}},MATB={},scene={add(){}},camera={position:{x:0,y:0,z:0}};
 const hx=c=>"0x"+c.toString(16).padStart(6,"0"),pzCol=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
