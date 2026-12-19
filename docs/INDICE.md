@@ -27,6 +27,6 @@ En los docs, **Hecho** está en el código, **Definido** lo dijo Matías y falta
 - Seguro al morir: qué se conserva.
 
 ## Después de la Alfa
-1. **Three.js r187**: hecho en la rama `claude/three-actual`, por jugar y aprobar.
+1. **Three.js r187**: hecho y en main (2026-12-19).
 2. Rehacer todos los jefes y mobs al estilo del Sudario (`enemigos.md`).
 3. Llevar la técnica de texturas del metro a todo el mapa (`arte-y-sonido.md`).
