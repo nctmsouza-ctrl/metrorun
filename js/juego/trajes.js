@@ -72,7 +72,6 @@ function _trajePeso(I,W,i,T,f,tot){ // lleva la fracción f del peso del vértic
   W[i*4+k0]+=f*tot;let s=0;for(let k=0;k<4;k++)s+=W[i*4+k];if(s>0){let r=tot;for(let k=0;k<4;k++)if(k!==k0){W[i*4+k]=tot===1?W[i*4+k]/s:Math.round(W[i*4+k]*tot/s);r-=W[i*4+k];}W[i*4+k0]=r;}
 }
 function _trajeReparte(g){
-  if(g.userData.extras.fijo)return g; // modelo hecho con sus pesos definitivos (el Ariete)
   const H=g.userData.huesos,P=g.attributes.position.array,I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1;
   const C=TRAJE_REPARTE,hu=n=>{let i=H.indexOf(n);if(i<0){i=H.length;H.push(n);}return i;},torso=new Set(C.torso.map(n=>H.indexOf(n)).filter(i=>i>=0));
   const domina=i=>{let m=0;for(let k=1;k<4;k++)if(W[i*4+k]>W[i*4+m])m=k;return I[i*4+m];},R=_trajePartes(g),pz=new Map();

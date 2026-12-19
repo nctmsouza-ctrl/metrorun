@@ -3,7 +3,7 @@
       lo que sobra de la pose anterior se desvanece solo, sin saltos.
    2. Pies: plantados en el mundo (ariPies). Andando los manda la distancia recorrida; quieto o girando, da un paso cuando el pie le quedó lejos.
       La cadera baja lo necesario y las piernas se resuelven hacia los pies (piernaIK, personajes-anim.js).
-   3. Peso: resortes que siguen a lo que pasa (arrancar, frenar, pisar, recibir tiros) y mueven cadera, cadena, manguera y pistón.
+   3. Peso: resortes que siguen a lo que pasa (arrancar, frenar, pisar, recibir tiros) y mueven cadera, melena y pistón.
    Poses en la medida del esqueleto (1 = 3,7 m del Ariete). Solo navegador. Script clásico: comparte el ámbito global con los demás js/. */
 "use strict";
 /* ---- poses ---- giros en radianes: miembro hacia adelante = x positivo; tronco hacia adelante = x negativo; girar a su izquierda = y positivo; el lado I es -x
@@ -74,6 +74,14 @@ const ARI_POSE={base:ariArma(ARI_BASE)};
   D("bArma2",{ca:[0.06,0.31,-0.03],cr:[-0.23,-0.31,0],pe:[-0.14,-0.45,0],hD:[0.09,0.04,0.34],cD:0.58,co:[-0.26,-0.16,0]},"bArma");
   D("bBarre",{ca:[0,0.3,0.06],cr:[-0.43,0.11,0],co:[-0.36,0.1,0],pe:[-0.25,0.11,0],cu:[0.65,-0.1,0],hI:[-0.5,0,-0.9],cI:0.5,hD:[1.95,-0.07,0.12],cD:0.28,pI:[0.27,0.14,0.2],pD:[0.28,-0.14,0.2],aD:[0.02,0.4],su:[1,1],pt:1});
   D("bPasa",{ca:[-0.05,0.27,0.03],cr:[-0.31,0.33,0],co:[-0.29,0.28,0],pe:[-0.2,0.46,0],cu:[0.45,-0.5,0],hD:[1.42,0,0],cD:0.38,aD:[0,0],su:[0,0],pt:0.8},"bBarre");
+  // remates nuevos: cuernos hacia arriba, los dos brazos clavados en el suelo y palmada que cierra las puertas
+  D("kBaja",{ca:[0,0.27,0.1],cr:[-0.5,0,0],co:[-0.46,0,0],pe:[-0.42,0,0],cu:[-0.35,0,0],hI:[-0.5,0,-0.5],cI:0.9,hD:[-0.5,0,0.5],cD:0.9,pI:[0.24,0.28,0.15],pD:[0.24,-0.26,0.35],aD:[0,0.3]});
+  D("kSube",{ca:[0,0.02,0.1],cr:[0.1,0,0],co:[0.2,0,0],pe:[0.34,0,0],cu:[0.7,0,0],hI:[-0.7,0,-0.95],cI:0.6,hD:[-0.7,0,0.95],cD:0.6,pI:[0.24,0.24,0.15],pD:[0.24,-0.24,0.35],aD:[0,0.45]});
+  D("rAlza",{ca:[0,0.06,-0.07],cr:[0.12,0,0],co:[0.18,0,0],pe:[0.3,0,0],cu:[0.2,0,0],hI:[2.35,0,-0.25],cI:0.6,hD:[2.45,0,0.25],cD:0.5,pI:[0.25,0.12,0.25],pD:[0.25,-0.12,0.25]});
+  D("rClava",{ca:[0,0.32,0.06],cr:[-0.44,0,0],co:[-0.4,0,0],pe:[-0.48,0,0],cu:[0.85,0,0],hI:[1.35,0,0.08],cI:0.35,hD:[1.5,0,-0.12],cD:0.15,pI:[0.28,0.16,0.3],pD:[0.28,-0.14,0.3]});
+  D("rHunde",{ca:[0,0.37,0.08],pe:[-0.54,0,0],cu:[0.6,0,0],hI:[1.42,0,-0.1],cI:0.2,hD:[1.5,0,0.08]},"rClava");
+  D("dAbre",{ca:[0,0.1,-0.06],cr:[0.06,0,0],co:[0.12,0,0],pe:[0.28,0,0],cu:[0.15,0,0],hI:[1.25,0,-1.15],cI:0.35,hD:[1.25,0,1.15],cD:0.35,pI:[0.25,0.1,0.25],pD:[0.25,-0.12,0.25]});
+  D("dCierra",{ca:[0,0.2,0.1],cr:[-0.28,0,0],co:[-0.24,0,0],pe:[-0.26,0,0],cu:[0.45,0,0],hI:[1.45,0,0.32],cI:0.3,hD:[1.45,0,-0.3],cD:0.3,pI:[0.25,0.18,0.2],pD:[0.25,-0.2,0.3]});
   // golpes que recibe
   D("choca",{ca:[0,0.1,0.14],cr:[-0.1,0,0],co:[-0.1,0,0],pe:[0.1,0,0],cu:[-0.5,0,0],hI:[1.3,0,-0.3],cI:1.8,hD:[0.6,0,0.6],cD:1.6,pI:[0.22,0.14,0.2],pD:[0.22,-0.2,0.3]});
   D("rebota",{ca:[0.05,0.15,-0.2],cr:[0.28,0.1,0.08],co:[0.22,0.1,0],pe:[0.28,0.05,0.1],cu:[0.45,0,0.2],hI:[0.7,0,-1],cI:0.7,hD:[0.5,0,1.1],cD:0.6,pI:[0.26,-0.16,0.4],pD:[0.26,0.06,0.4]});
@@ -103,6 +111,10 @@ const ARI_TRAS={
   sostiene:[[0,"eLanza"],[0.14,"eLanza2","f"],[0.35,"eLanza2"],[0.85,"base"]],
   vuela:[[0,"jPisa"],[0.1,"jPisa"],[0.6,"cCansa"],[1.25,"base"]],
   combo:[[0,"cEmpuja"],[0.16,"cEmpuja"],[0.45,"cCansa"],[1.1,"cCansa"],[1.5,"base"]],
+  cornea:[[0,"kSube"],[0.2,"kSube"],[0.55,"cCansa"],[1,"base"]],
+  remata:[[0,"mClava"],[0.07,"mClava2","f"],[0.5,"mClava2"],[0.82,"saca"],[1.15,"base"]],
+  rieles:[[0,"rHunde"],[0.2,"rHunde"],[0.8,"base"]],
+  puertas:[[0,"dCierra"],[0.2,"dCierra"],[0.5,"cCansa"],[1,"base"]],
   barrido:[[0,"bBarre"],[0.16,"bPasa","f"],[0.4,"bPasa"],[0.95,"base"]]
 };
 // qué guion toca: [poses con hora, segundos, s en que se funde con lo que venía haciendo]
@@ -114,7 +126,11 @@ function ariGuion(a){
     case"apunta":return[[[0,"base"],[0.5,"apunta","s"]],t*R,0.3];
     case"planta":return[ariCarrera(ARI.embestida.aviso/R,[[0,"apunta"],[0.18,"rasca1"],[0.36,"rasca2","g"],[0.52,"rasca1"],[0.68,"rasca2","g"],[0.9,"agazapa","f"],[1,"agazapa"]]),t,0.12];
     case"carga":return[[[0,"carga"]],t,0.16];
-    case"martinete":return[ariCarrera(ARI.martinete.aviso/R,[[0,"base"],[0.26,"mJunta","f"],[0.64,"mAlza","s"],[0.8,"mAlza2","f"],[0.97,"mClava","g"]]),t,0.15];
+    case"martinete":return[ariCarrera(ariCarga(a)/R,[[0,"base"],[0.26,"mJunta","f"],[0.64,"mAlza","s"],[0.8,"mAlza2","f"],[0.97,"mClava","g"]]),t,0.15];
+    case"remata":return[ariCarrera(ARI.remata.aviso/R,[[0,"mClava2"],[0.22,"saca","s"],[0.66,"mAlza2","f"],[0.97,"mClava","g"]]),t,0.06];
+    case"cornea":return[ariCarrera(ARI.cornada.aviso/R,[[0,"frena"],[0.55,"kBaja","f"],[0.76,"kBaja"],[0.98,"kSube","g"]]),t,0.12];
+    case"rieles":{const T=ARI.rieles.aviso/R,E=ARI.rieles.entre;return[[[0,"base"],[T*0.5,"rAlza","f"],[T*0.78,"rAlza"],[T-0.02,"rClava","g"],[T+E*0.35,"rClava"],[T+E*0.65,"saca","s"],[T+E-0.02,"rHunde","g"]],t,0.15];}
+    case"puertas":{const C=ARI.puertas,T=C.aviso/R;return[[[0,"base"],[T*0.6,"dAbre","f"],[T,"dAbre"],[T+C.cierra*0.9,"dCierra","g"]],t,0.15];}
     case"piston":return[ariCarrera(ARI.piston.aviso/R,[[0,"base"],[0.45,"pArma","f"],[0.74,"pArma2","s"],[0.97,"pGolpe","g"]]),t,0.12];
     case"arranca":return[ariCarrera(ARI.escombro.aviso/R,[[0,"base"],[0.28,"eBaja","f"],[0.42,"eTira","s"],[0.66,"eSube","s"],[0.78,"eSube2","f"],[0.97,"eLanza","g"]]),t,0.12];
     case"muro":return[[[0,"cJunta"],[0.14,"cJunta"],[0.3,"muro","f"]],t,0.14];
@@ -122,7 +138,7 @@ function ariGuion(a){
     case"sostiene":return[ariCarrera(ARI.agarre.sostiene,[[0,"gCierra"],[0.3,"sAlza","s"],[0.46,"sCara","s"],[0.68,"sCara","s"],[0.86,"sAtras","f"],[0.97,"eLanza","g"]]),t,0.1];
     case"salto":return[ariCarrera(ARI.salto.aviso/R,[[0,"base"],[0.5,"jBaja","f"],[0.78,"jBaja2","s"],[1,"jSale","g"]]),t,0.15];
     case"vuela":return[[[0,"jSale"],[0.12,"jSale"],[(a.vd||1)*0.45,"jVuela","s"],[(a.vd||1)*0.76,"jCae","s"],[(a.vd||1)-0.17,"jCae"],[(a.vd||1)-0.02,"jPisa","g"]],t,0.08];
-    case"combo":{const C=ARI.combo.avisos,[p,q,r]=C.map(v=>v/R);return[[[0,"base"],[p*0.58,"cArma","f"],[p-0.02,"cGancho","g"],[p+q*0.2,"cGancho"],[p+q*0.66,"cCruza","s"],[p+q-0.02,"cReves","g"],[p+q+r*0.2,"cReves"],[p+q+r*0.74,"cJunta","f"],[p+q+r-0.02,"cEmpuja","g"]],t,0.1];}
+    case"combo":{const C=ariCombo(a),[p,q,r]=C.map(v=>v/R);return[[[0,"base"],[p*0.58,"cArma","f"],[p-0.02,"cGancho","g"],[p+q*0.2,"cGancho"],[p+q*0.66,"cCruza","s"],[p+q-0.02,"cReves","g"],[p+q+r*0.2,"cReves"],[p+q+r*0.74,"cJunta","f"],[p+q+r-0.02,"cEmpuja","g"]],t,0.1];}
     case"barrido":{const T=ARI.barrido.aviso/R;return[[[0,"base"],[T*0.5,"bArma","f"],[T*0.86,"bArma2","s"],[T+0.1,"bBarre","g"]],t,0.14];}
     case"aturdido":return[[[0,"choca"],[0.06,"choca"],[0.26,"rebota","f"],[0.5,"rebota"],[0.85,"rodilla","g"],[1.6,"rodilla2","s"],[2.3,"rodilla","s"],[2.65,"cCansa","s"],[3.05,"base","s"]],t,0.04];
     case"tambalea":return[[[0,"base"],[0.1,"dolor","f"],[0.32,"dolor"],[0.62,"dolor2","s"],[0.95,"rodilla","g"],[1.45,"rodilla2","s"],[2,"base","s"]],t,0.05];
@@ -212,7 +228,7 @@ function ariPosar(e,P){
 const ariEmpuje=(m,k,v)=>{if(m.res)m.res[k].v+=v;}; // golpe seco a un resorte
 function ariMueve(e,dt){
   const a=e.ari,m=e.zm,I=ARI_I,t=performance.now()/1000,ry=e.g.rotation.y;
-  if(!m.pose){m.pose=new Float64Array(ARI_T);m.sob=new Float64Array(ARI_T);m.n=-1;m.res={};for(const k of ["inc","lad","peso","cab","cad","man","pec","gir"])m.res[k]={x:0,v:0};m.ax=e.x;m.az=e.z;m.ary=ry;m.va=m.vl=m.vg=0;m.mar=0;m.fase=0;}
+  if(!m.pose){m.pose=new Float64Array(ARI_T);m.sob=new Float64Array(ARI_T);m.n=-1;m.res={};for(const k of ["inc","lad","peso","cab","mel","pec","gir"])m.res[k]={x:0,v:0};m.ax=e.x;m.az=e.z;m.ary=ry;m.va=m.vl=m.vg=0;m.mar=0;m.fase=0;}
   // lo que de verdad se movió, adelante y al lado
   const dx=e.x-m.ax,dz=e.z-m.az,salta=Math.hypot(dx,dz)>4,h=Math.max(dt,1e-4);m.ax=e.x;m.az=e.z;
   const vx=salta?0:dx/h,vz=salta?0:dz/h,v=Math.hypot(vx,vz),f=-(vx*Math.sin(ry)+vz*Math.cos(ry)),l=vx*Math.cos(ry)-vz*Math.sin(ry),k1=1-Math.exp(-14*dt);
@@ -249,8 +265,7 @@ function ariMueve(e,dt){
   else m.mira=(m.mira||0)*Math.exp(-5*dt);
   if(a.acc!=="muro")P[I.cu+1]+=m.mira*0.7;P[I.pe+1]+=m.mira*0.12;
   ariPosar(e,P);
-  // lo que cuelga: la cadena gira sobre sus dos puntas; la manguera se queda atrás
-  m.cad=ariResorte(R.cad,clamp(acf*0.02+m.vg*0.15,-0.5,0.5)-peso*2,1.9,0.12,dt);m.man=ariResorte(R.man,clamp(-acf*0.0012-m.vg*0.02,-0.07,0.07)+peso*0.4,2.4,0.14,dt);
+  m.mel=ariResorte(R.mel,clamp(-acf*0.02-m.va*0.02,-0.5,0.5)-P[I.cu]*0.35+peso*1.5,1.7,0.16,dt); // la melena se queda atrás
   return P;
 }
 // un pie que llega al suelo: se oye, tiembla, levanta polvo ahí mismo y el cuerpo carga el peso

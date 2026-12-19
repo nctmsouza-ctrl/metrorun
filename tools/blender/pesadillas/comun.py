@@ -152,15 +152,15 @@ def jirones(nom, pts, largo, col, bn, ancho=0.05, n=8, mat="lona", sem=1, regla=
 # ------------------------------------------------ armado y foto
 def a_juego(p): return [round(p[0], 4), round(p[2], 4), round(-p[1], 4)]
 _BL = L.blando
-def hacer(nombre, arma, tex=1024, tris=1.0, sal=None, huesos=None, punta=None, foto=None, mugre=0.25, relieve=None):
-    """arma(): agrega las piezas. Escribe modelos/trajes/t_p_<nombre>.glb"""
+def hacer(nombre, arma, tex=1024, tris=1.0, sal=None, huesos=None, punta=None, foto=None, mugre=0.25, relieve=None, extras=None):
+    """arma(): agrega las piezas. Escribe modelos/trajes/t_p_<nombre>.glb (o sal). extras: lo que viaja en el glb si no son los huesos de una Pesadilla"""
     bpy.ops.wm.read_factory_settings(use_empty=True); H.clear(); H.update(huesos); PUNTA.clear(); PUNTA.update(punta or {}); tex = int(os.environ.get("TEX", tex))
     L.blando = lambda *a, **k: _BL(*a, **{**k, "tris": int(k.get("tris", 1500) * tris)})
     L.PARTES.clear(); L.HUESOS.clear(); L.HUESOS.update(H); L.ORDEN[:] = list(H); L.HUESOS_BASE = dict(H)
     e.cuelgan = []; e.voc, e.nivel = nombre, 4; e.P = np.zeros((3, 3)); e.T = np.array([[0, 1, 2]])
     L.TEXTURA = tex; L.LADOS = {"color": tex, "relieve": relieve or tex, "material": tex // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0; random.seed(5); arma()
     os.environ["CV_GUARDA_TEXTURAS"] = "1"; sal = sal or os.path.join(AQUI, "..", "..", "..", "modelos", "trajes", "t_p_%s.glb" % nombre)
-    d = L.terminar(sal, extras={"cuelgan": [], "hu": {h: [pa, *a_juego(p)] for h, (pa, p) in H.items()}, "pu": {h: a_juego(p) for h, p in PUNTA.items()}}, mugre=mugre)
+    d = L.terminar(sal, extras=extras or {"cuelgan": [], "hu": {h: [pa, *a_juego(p)] for h, (pa, p) in H.items()}, "pu": {h: a_juego(p) for h, p in PUNTA.items()}}, mugre=mugre)
     if foto: vista(d, foto)
     for r in d[5]: os.remove(r)
     return d

@@ -119,7 +119,7 @@ const ARI_HACE={
     const C=ARI.barrido,a=e.ari;a.o={x:e.x,z:e.z,a0:ang+Math.PI/2,giro:-Math.PI,r:C.radio,wind:C.aviso/R,dura:C.dura,salta:C.salta,push:C.empuje,dmg:ariDano(e,C.dano)};
     arietePoner(e,"barrido");ZA.barre(e,a.o);
   },
-  combo(e,j){e.ari.sub=-1;arietePoner(e,"combo");}
+  combo(e,j){e.ari.sub=-1;ariVaria(e,"combo",2);arietePoner(e,"combo");}
 };
 
 /* ---- seguir cada uno (arietePiensa) ---- devuelven los m/s a los que se mueve */
@@ -143,11 +143,11 @@ const ARI_SIGUE={
     else{e.g.rotation.y=-(o.a0+o.giro*ariSuave((a.t-o.wind)/o.dura))-Math.PI/2;if(a.t>=o.wind+o.dura)arietePoner(e,"recupera");}
   },
   combo(e,dt,j,R){
-    const a=e.ari,C=ARI.combo;let t=0,i=0;while(i<3&&a.t>=t+C.avisos[i]/R)t+=C.avisos[i++]/R;
+    const a=e.ari,C=ARI.combo,av=ariCombo(a);let t=0,i=0;while(i<3&&a.t>=t+av[i]/R)t+=av[i++]/R;
     if(i>2){arietePoner(e,"recupera");return;}
     if(i!==a.sub){ // apunta al comienzo de cada golpe y ya no corrige
       a.sub=i;const st=objetivoSt(e),d=C.llega[i];a.dir=Math.atan2(st.z-e.z,st.x-e.x);
-      ZA.puno(e,{x:e.x+Math.cos(a.dir)*d,z:e.z+Math.sin(a.dir)*d,r:C.radios[i],wind:C.avisos[i]/R,dmg:ariDano(e,C.danos[i]),a:a.dir,push:i>1?C.empuje:3});
+      ZA.puno(e,{x:e.x+Math.cos(a.dir)*d,z:e.z+Math.sin(a.dir)*d,r:C.radios[i],wind:av[i]/R,dmg:ariDano(e,C.danos[i]),a:a.dir,push:i>1?C.empuje:3});
     }
     ariEncara(e,a.dir,6.5,dt);
   },

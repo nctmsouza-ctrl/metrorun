@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 64 KB, 788 líneas
+## js/config.js — 65 KB, 792 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -35,7 +35,7 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 6 KB, 114 líneas
+## js/mundo/nivel.js — 6 KB, 115 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `HONDO:10` `RELIEVE:13` `pisoHondo:16` `sinHoyos:17` `addBox:27` `gridAdd:34` `buildGrid:45` `qBoxesSurface:46` `qBoxes:61` `solid:67` `sueloGeo:85`
 
@@ -50,9 +50,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 14 KB, 201 líneas
+## js/core/postproceso.js — 15 KB, 209 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POSTFX:6` `setPostFX:7` `aoNivel:9` `AO_GLSL:24` `QUAL:108` `qCfg:114` `activeRainCount:115` `setQuality:116` `elegirCalidad:126` `mkRT:128` `resizePost:137` `pass:158` `renderPost:160`
+`POSTFX:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:114` `qCfg:120` `activeRainCount:121` `setQuality:122` `elegirCalidad:132` `mkRT:134` `resizePost:143` `pass:165` `renderPost:167`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -676,9 +676,9 @@ _percentil 97: una correa o una manguera suelta no engorda el tronco_
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
 
-## js/juego/trajes.js — 15 KB, 173 líneas
+## js/juego/trajes.js — 15 KB, 172 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:69` `_trajeReparte:74` `_trajeConHueso:92` `TRAJE_PONCHO:97` `_trajePoncho:98` `_trajeCuerpo:115` `trajeOri:131` `trajeHuesos:136` `trajePiezas:141` `trajeEspalda:154` `trajePone:156` `_trajeViste:164` `trajeMira:172`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:69` `_trajeReparte:74` `_trajeConHueso:91` `TRAJE_PONCHO:96` `_trajePoncho:97` `_trajeCuerpo:114` `trajeOri:130` `trajeHuesos:135` `trajePiezas:140` `trajeEspalda:153` `trajePone:155` `_trajeViste:163` `trajeMira:171`
 
 ## js/juego/trajes-fisica.js — 12 KB, 129 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
@@ -794,13 +794,17 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:184` `avzLlama:194` `avzJefe:195` `avanzadaCalmar:201` `avanzadaEncender:210` `avanzadaSegura:217`
 
-## js/juego/jefe-ariete.js — 21 KB, 356 líneas
+## js/juego/jefe-ariete.js — 23 KB, 360 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:209` `arieteAire:211` `ariElige:213` `ariEmpieza:228` `ariLanza:240` `ariLlama:248` `ariArrolla:257` `arietePiensa:266` `arieteVer:339` `arieteRecibe:349`
+`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:209` `arieteAire:211` `ariElige:213` `ariEmpieza:228` `ariLanza:241` `ariLlama:249` `ariArrolla:258` `arietePiensa:267` `arieteVer:343` `arieteRecibe:353`
 
 ## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
 _agarre: solo la marca_
 `ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
+
+## js/juego/jefe-ariete-suelo.js — 9 KB, 129 líneas
+_cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
+`ariVaria:93` `ariPuertas:100` `ariRemata:120` `ariCornea:125`
 
 ## js/juego/jefe-sudario.js — 18 KB, 251 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
@@ -918,13 +922,13 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:262`
 
-## js/juego/jefe-ariete-vista.js — 16 KB, 204 líneas
+## js/juego/jefe-ariete-vista.js — 15 KB, 185 líneas
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_CLAVE:6` `ariCalienta:11` `ARI_CAD:23` `ARI_HUESOS:30` `arieteHuesos:38` `arieteViste:53` `arieteOye:65` `ariRetumba:66` `arieteSuena:68` `arieteImpacto:98` `ARI_MOMENTO:114` `arieteGuia:123` `arieteAnima:131` `ariNube:167` `arieteBorra:175` `arieteCae:178` `arieteCaidos:183` `arieteProbar:195`
+`ARI_CLAVE:6` `ariCalienta:11` `arieteViste:21` `arieteOye:33` `ariRetumba:34` `arieteSuena:36` `arieteImpacto:73` `ARI_MOMENTO:89` `arieteGuia:99` `ARI_ABRE:107` `arieteAnima:110` `ariNube:148` `arieteBorra:156` `arieteCae:159` `arieteCaidos:164` `arieteProbar:176`
 
-## js/juego/jefe-ariete-anim.js — 28 KB, 260 líneas
+## js/juego/jefe-ariete-anim.js — 30 KB, 275 líneas
 _embestida_
-`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:93` `ARI_TRAS:96` `ariGuion:109` `ariMuestra:135` `ariResorte:143` `ARI_MARCHA:149` `ariPies:150` `ariPosar:189` `ariMueve:213` `ariPisada:257`
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:121` `ariMuestra:151` `ariResorte:159` `ARI_MARCHA:165` `ariPies:166` `ariPosar:205` `ariMueve:229` `ariPisada:272`
 
 ## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Las telas y mangueras vienen e_

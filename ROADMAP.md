@@ -17,7 +17,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 
 ## Después de la Alfa, en orden
 1. Three.js r187: hecho, jugado por Matías y en main (2026-12-19).
-2. Rehacer todos los jefes y mobs al estilo del Sudario.
+2. Estilo del Sudario: El Ariete rehecho, por jugar (`?jefe=ariete`). Como mucho un enemigo más, a elección de Matías, y se pasa al movimiento.
 3. Texturas con fotos en todo el mapa.
 4. Lo definido y por hacer: salida escondida del refugio, salas con niveles, infección, tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 

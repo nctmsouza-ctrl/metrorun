@@ -1,5 +1,5 @@
 // Saca de un .glb los triángulos sin área (dos esquinas en el mismo punto una vez comprimido): el empaquetador de modelos no los acepta.
-// Uso: node tools/blender/jefes/limpiar.js modelos/trajes/t_ingeniero_ariete.glb   (después de ariete.py y antes de npm run trajes ariete)
+// Uso: node tools/blender/jefes/limpiar.js modelos/trajes/t_ariete.glb   (después de ariete.py y antes de npm run trajes t_ariete)
 const fs = require('fs'), f = process.argv[2], b = fs.readFileSync(f), l = b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, 20 + l)), o = 28 + l;
 const p = j.meshes[0].primitives[0], A = k => { const a = j.accessors[k], v = j.bufferViews[a.bufferView]; return { a, s: o + (v.byteOffset || 0) + (a.byteOffset || 0) }; };
 const P = A(p.attributes.POSITION), I = A(p.indices), T = I.a.componentType === 5125 ? 4 : 2, lee = i => T === 4 ? b.readUInt32LE(I.s + i * 4) : b.readUInt16LE(I.s + i * 2);

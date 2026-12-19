@@ -15,7 +15,8 @@ function reglas() {
     var pasa = (s, cada, dt = 0.05) => { const L = []; for (let t = 0; t < s; t += dt) { pensarEnemigos(dt); L.push(...avanzadaPaso(A, dt).map(q => q.t)); if (cada && cada(t) === false) break; } return L; };
     var listo = () => pasa(T.entra + 0.2, () => sano());
     // pone al jefe a punto de hacer un ataque, sin esperar a que lo elija
-    var ataca = (k, x, z) => { E.x = x; E.z = z; E.ari.pausa = 99; E.g.rotation.y = -Math.atan2(J.st.z - z, J.st.x - x) - Math.PI / 2; ariEmpieza(E, k, J); };
+    var FIJA = null, varia0 = ariVaria; ariVaria = (e, k, n) => FIJA === null ? varia0(e, k, n) : e.ari.vr = e.ari.vars[k] = FIJA; // FIJA: qué variante toca
+    var ataca = (k, x, z, v = 0) => { FIJA = v; E.x = x; E.z = z; E.ari.pausa = 99; E.g.rotation.y = -Math.atan2(J.st.z - z, J.st.x - x) - Math.PI / 2; ariEmpieza(E, k, J); FIJA = null; };
     var golpea = (dmg, x, z, zona) => { const h = E.hp; va(x, z); hitEnemy(E, dmg, E.x - x, E.z - z, 4, 0, J, zona); return +(h - E.hp).toFixed(1); };`);
   prueba('llegaYDuermeElFoco', `empieza(-96, -170); updCamps(0.05); const cerca = CAMPS.filter(c => Math.hypot(c.x - E.x, c.z - E.z) < T.despeja), otros = enemies.filter(e => cerca.includes(e.camp)).length;
     return { ok: !!E && E.hp >= T.vida && cerca.length > 0 && !otros && !ariTopa(E, E.x, E.z), vida: E.hp, focos: cerca.length, otros };`);
@@ -62,6 +63,18 @@ function reglas() {
     const a = junta(false), b = junta(true); return { ok: a.v.includes('sostiene') && a.top > 2 && a.vel > 12 && a.dano > 20 && a.ag > 10 && b.v.includes('agarre') && !b.v.includes('sostiene') && !b.dano, a, b };`);
   prueba('companeroLoSuelta', `empieza(-96, -176); listo(); const k = { id: 9, prog: { lvl: 1, voc: 'atleta', xp: 0 }, st: { ...J.st }, cam: { yaw: 0 } }; players.push(k); E.x = -96; E.z = -184; E.g.rotation.y = Math.PI; va(-96, -181); va(-96, -190, 0, k); sano(k); let r; try { arietePoner(E, 'sostiene'); E.ari.preso = J; E.ari.y0 = 0; const h = J.st.hp; pasa(0.4); const alto = J.st.y;
       hitEnemy(E, 20, 0, 1, 4, 0, J, 2); const solo = E.ari.acc; hitEnemy(E, 20, 0, 1, 4, 0, k, 2); r = { ok: solo === 'sostiene' && E.ari.acc === 'suelta' && !E.ari.preso && J.st.hp === h && alto > 1.5, alto: +alto.toFixed(1), solo, acc: E.ari.acc }; } finally { players.splice(players.indexOf(k), 1); } return r;`);
+  // cornada, amago, grietas, martinete doble, rieles y puertas: pegan a quien se queda quieto y se esquivan como dice su marca
+  prueba('remates', `${NUEVO.replace('ataca(k, -96, -184)', 'ataca(k.split(".")[0], -96, -184, +k.split(".")[1] || 0)')} const R = {}, lado = (v, x0 = -96) => t => { J.st.x = x0 + Math.min(9, t * v); };
+    R.cornada = [mide('embestida.1', null, 9), mide('embestida.1', lado(7), 9)]; R.amago = [mide('embestida.2', null, 12), mide('embestida.2', t => { J.st.x = -96 + (t < 1.5 ? 0 : Math.min(9, (t - 1.5) * 9)); }, 12)];
+    R.grietas = [mide('martinete.1', null, 9), mide('martinete.1', lado(5), 9)]; R.doble = [mide('martinete.2', null, 3), mide('martinete.2', t => { lado(9)(t); J.st.onGround = false; }, 3)]; J.st.onGround = true;
+    R.rieles = [mide('rieles', null, 8), mide('rieles', t => { J.st.x = -96 + (t < 0.95 ? 1.25 * Math.min(1, t * 2) : Math.max(0, 1.25 - (t - 1.2) * 5)); }, 8)];
+    R.puertas = [mide('puertas', null, 8), mide('puertas', t => { J.st.x = -96 + Math.min(4.4, t * 5); J.st.z = -176 + Math.min(4.4, t * 5); }, 8)];
+    return { ok: Object.values(R).every(q => q[0][0] > 10 && !q[1][0]), R };`);
+  // la misma seña no termina igual dos veces seguidas, y en 90 s de pelea aparecen al menos 8 ataques distintos
+  prueba('nuncaElMismoRemate', `empieza(-96, -172); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); const v = new Set(), rem = {}; let rep = 0, n = -1; E.ari.fase = 2;
+    pasa(90, t => { sano(); E.hp = E.max * 0.5; const b = t * 0.5, r = 6 + 7 * Math.sin(t * 0.3); va(clamp(E.x + Math.cos(b) * r, -125, -90), clamp(E.z + Math.sin(b) * r, -204, -164)); const a = E.ari; if (a.n === n) return; n = a.n; if (!['anda', 'recupera', 'apunta', 'planta', 'carga', 'furia', 'entra', 'aturdido', 'vuela'].includes(a.acc)) v.add(a.acc); if (a.acc === 'planta') v.add('embestida');
+      if (a.acc === 'martinete' || a.acc === 'combo') { if (rem[a.acc] === a.vr) rep++; rem[a.acc] = a.vr; } });
+    return { ok: v.size >= 8 && !rep, distintos: v.size, rep, v: [...v] };`);
   prueba('saltaALaAzoteaYBaja', `empieza(-96, -176); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); const C = CONFIG.avanzadas.torre, v = []; E.ari.fase = 2; E.hp = E.max * 0.5; let arriba = 0, dentro = 0, golpe = 0; J.st.hp = 1e6;
     pasa(30, t => { if (!arriba || E.air > 1) { E.ari.pausa = 0; if (!E.ari.saltoT || E.ari.acc === 'anda' && !arriba) E.ari.saltoT = 0; } J.st.invuln = 0; va(C.x + 6, C.z + 2, C.techo); if (v[v.length - 1] !== E.ari.acc) v.push(E.ari.acc); if (E.ari.acc === 'recupera' && Math.abs((E.air || 0) - C.techo) < 0.5) arriba = t; if (E.air > 1 && E.air < C.techo - 1 && Math.abs(E.x - C.x) < C.ancho / 2 - 1 && Math.abs(E.z - C.z) < C.fondo / 2 - 1) dentro++; golpe = 1e6 - J.st.hp; if (arriba && !E.air) return false; });
     return { ok: arriba > 0 && !E.air && golpe > 0 && !dentro && !ariTopa(E, E.x, E.z), arriba: +arriba.toFixed(1), golpe, dentro, v: v.slice(0, 14) };`);

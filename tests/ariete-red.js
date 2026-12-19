@@ -34,8 +34,8 @@ module.exports = async dice => {
     // posición: quieto, los tres coinciden
     const q = await hasta(async () => { if (!['recupera', 'anda', 'aturdido', 'furia'].includes(a.acc)) return 0; const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 1.6 && Math.hypot(n.x - E.x, n.z - E.z) < 1.6 && [m, n]; });
     dice('redMismoLugar', { ok: !!q });
-    // piezas con hueso propio: cada una encontró sus vértices en el modelo
-    const hu = await A.evaluate(() => TRAJE.piezas[ARI_CLAVE].userData.nHueso); dice('huesosPropios', { ok: ['tqL', 'tqR', 'tope', 'vast', 'cad', 'man'].every(k => hu[k] > 20), hu });
+    // lo que se mueve aparte (hojas de la frente, cara, sacos, tope…) llegó con su hueso y con vértices que pesan en él
+    const hu = await A.evaluate(() => { const g = TRAJE.piezas[ARI_CLAVE], H = g.userData.huesos, I = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array, n = {}; for (let i = 0; i < I.length; i++) if (W[i]) n[H[I[i]]] = (n[H[I[i]]] || 0) + 1; return n; }); dice('huesosPropios', { ok: ['tqL', 'tqR', 'tope', 'vast', 'ptaL', 'ptaR', 'x_c0', 'mel0', 'lonaL0'].every(k => hu[k] > 20), hu });
     // agarre: los dos ven a A en el puño, sin tirones en su propia pantalla, y después sale volando
     const quieta = () => hasta(() => ['anda', 'recupera'].includes(a.acc));
     await quieta(); a.pausa = 99; { const pone = setInterval(() => Object.assign(ja.st, { x: E.x - Math.sin(E.g.rotation.y) * 3.1, z: E.z - Math.cos(E.g.rotation.y) * 3.1, y: 0.05, vx: 0, vz: 0 }), 5); await new Promise(q => setTimeout(q, 700)); clearInterval(pone); await quieta(); } a.acc = 'sostiene'; a.antes = 'agarre'; a.t = 0; a.n++; a.preso = ja; a.y0 = 0; a.tira = undefined; ja.st.invuln = 1e9;
@@ -44,10 +44,10 @@ module.exports = async dice => {
     await new Promise(r => setTimeout(r, 1600)); const ag = await A.evaluate(() => _p), lejos2 = Math.hypot(ja.st.x - E.x, ja.st.z - E.z);
     dice('redAgarre', { ok: !!alto && Math.max(...ag.map(q => q[0])) > 2 && ag.some(q => q[2] === 'sostiene') && lejos2 > 5 && Math.max(...ag.map(q => q[1])) < 120, loVeB: alto, loVeA: +Math.max(...ag.map(q => q[0])).toFixed(2), cuadroMs: Math.max(...ag.map(q => q[3])), mayorVelocidad: +Math.max(...ag.map(q => q[1])).toFixed(2), cae_a: +lejos2.toFixed(1) });
     // salto: los dos lo ven subir y caer donde el servidor dice
-    await quieta(); a.fase = 2; E.hp = E.max * 0.55; a.pausa = 0; a.saltoT = 0; Object.assign(ja.st, { x: E.x + 18, z: E.z, y: 0.05, vx: 0, vz: 0, agT: 0 }); Object.assign(jb.st, { x: E.x + 18, z: E.z + 3, y: 0.05 });
+    await quieta(); a.fase = 2; E.hp = E.max * 0.55; a.pausa = 0; a.saltoT = 0; Object.assign(ja.st, { x: E.x + 21, z: E.z, y: 0.05, vx: 0, vz: 0, agT: 0 }); Object.assign(jb.st, { x: E.x + 21, z: E.z + 3, y: 0.05 });
     const vuelo = p => p.evaluate(() => new Promise(r => { let m = 0; const t = performance.now(), f = () => { const e = arieteVivo(); m = Math.max(m, e ? e.g.position.y : 0); if (m > 2.5 || performance.now() - t > 25000) r(+m.toFixed(1)); else requestAnimationFrame(f); }; f(); }));
     let giro = 0; // si a ese lado no hay dónde caer, se prueba otro
-    const fuerza = setInterval(() => { if (a.acc === 'anda') { a.saltoT = 0; a.ult = 'embestida'; } else if (a.acc === 'recupera' && a.t < 0.02) { giro += 0.8; for (const j of [ja, jb]) Object.assign(j.st, { x: E.x + Math.cos(giro) * 18, z: E.z + Math.sin(giro) * 18, y: 0.05 }); } }, 5), su = await Promise.all([vuelo(A), vuelo(B)]); clearInterval(fuerza);
+    const fuerza = setInterval(() => { if (a.acc === 'anda') { a.saltoT = 0; a.ult = 'embestida'; } else if (a.acc === 'recupera' && a.t < 0.02) { giro += 0.8; for (const j of [ja, jb]) Object.assign(j.st, { x: E.x + Math.cos(giro) * 21, z: E.z + Math.sin(giro) * 21, y: 0.05 }); } }, 5), su = await Promise.all([vuelo(A), vuelo(B)]); clearInterval(fuerza);
     await hasta(() => !E.air && a.acc !== 'vuela', 5000); const junto = await hasta(async () => { const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 2 && Math.hypot(n.x - E.x, n.z - E.z) < 2; }, 6000);
     dice('redSalto', { ok: su.every(v => v >= 2.5) && !!junto, su, junto });
     // A le rompe un tanque por la espalda; desde adelante el servidor no lo acepta
