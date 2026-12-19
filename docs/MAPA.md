@@ -802,9 +802,9 @@ _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste 
 _agarre: solo la marca_
 `ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
 
-## js/juego/jefe-ariete-suelo.js — 9 KB, 129 líneas
+## js/juego/jefe-ariete-suelo.js — 9 KB, 130 líneas
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
-`ariVaria:93` `ariPuertas:100` `ariRemata:120` `ariCornea:125`
+`ariVaria:93` `ariVariante:94` `ariPuertas:101` `ariRemata:121` `ariCornea:126`
 
 ## js/juego/jefe-sudario.js — 18 KB, 251 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
@@ -814,9 +814,13 @@ _cuántas veces más filtro se gasta en ese punto (aire.js)_
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
 `JEFX:13` `jefxAire:15` `jefxNoche:16` `jefxVer:17` `jefxRecibe:18` `TEN:38` `TEN_ACC:39` `TEN_SOLO:40` `TEN_CUERPO:43` `TEN_PEGADO:44` `TEN_T:47` `tenTechos:48` `TEN_N:64` `tenLado:67` `tenLadoLibre:69` `tenEnMuro:75` `tenCuerpo:80` `tenBase:87` `tenCabe:93` `tendidoNoche:97` `tendidoLlega:105` `tendidoModelo:122` `tendidoPrepara:123` `tenPoner:128` `tenTramo:130` `tenAvanzaTramo:131` `tenInclina:139` `TEN_PUNTOS:149` `tenArriba:152` `tendidoApunta:153` `tendidoParte:169` `tendidoGolpe:178` `tenDerriba:189` `tenCamino:223` `tenSaltoEntre:229` `tenRutaA:230` `tenTechoCerca:241` `tenTechoSalto:248` `tenSigue:254` `tenVe:293` `tenElige:294` `tenEmpieza:305` `tenAgarra:315` `tenBoca:322` `tenLleva:325` `tenSuelta:329` `tenBlanco:335` `tendidoPiensa:336` `tendidoVer:406` `tendidoRecibe:416`
 
-## js/juego/jefe-ahogado.js — 20 KB, 243 líneas
+## js/juego/jefe-ahogado.js — 21 KB, 252 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él_
-`AHO:24` `AHO_ACC:25` `AHO_SOLO:26` `AHO_AGUA:27` `ahogadoAire:33` `ahogadoNoche:41` `ahogadoLlega:48` `ahoTapaPara:56` `ahogadoModelo:61` `ahogadoPrepara:62` `ahoPoner:66` `ahoAsoma:67` `AHO_PUNTOS:71` `ahogadoApunta:73` `ahoFrente:83` `ahogadoParte:84` `ahogadoGolpe:92` `ahoElige:143` `ahoEmpieza:153` `ahoAgarra:160` `ahoTapaCerca:165` `ahoLleva:166` `ahoSuelta:167` `ahogadoPiensa:172` `ahogadoVer:228` `ahogadoRecibe:234`
+`AHO:29` `AHO_ACC:30` `AHO_SOLO:31` `AHO_AGUA:32` `ahogadoAire:38` `ahogadoNoche:46` `ahogadoLlega:53` `ahoTapaPara:61` `ahogadoModelo:66` `ahogadoPrepara:67` `ahoPoner:71` `ahoAsoma:73` `AHO_PUNTOS:77` `ahogadoApunta:79` `ahoFrente:89` `ahogadoParte:90` `ahogadoGolpe:97` `ahoElige:148` `ahoEmpieza:160` `ahoAgarra:169` `ahoTapaCerca:174` `ahoLleva:175` `ahoSuelta:176` `ahogadoPiensa:181` `ahogadoVer:237` `ahogadoRecibe:243`
+
+## js/juego/jefe-ahogado-agua.js — 6 KB, 87 líneas
+_tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
+`COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:52` `ahoRemata:78` `ahoEscupe:82`
 
 ## js/juego/pesadillas.js — 14 KB, 190 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
@@ -942,9 +946,9 @@ _m: las dos manos por igual_
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `TENV:8` `TEN_HUESOS:10` `TEN_PATAS:12` `TEN_PIE:14` `TEN_GRUPO:19` `TEN_LARGO:20` `tendidoTrae:22` `tendidoViste:32` `jefxEsqueleto:43` `tenLuces:48` `tenOye:56` `tendidoSuena:57` `tendidoImpacto:81` `tendidoRevienta:91` `TEN_RMAT:98` `tendidoRayo:99` `tenPega:111` `tenPies:127` `tenPisa:165` `tendidoAnima:174` `tendidoBorra:250` `tendidoCae:253` `tendidoCaidos:258` `tendidoProbar:270` `tendidoPrecarga:279`
 
-## js/juego/jefe-ahogado-vista.js — 17 KB, 215 líneas
+## js/juego/jefe-ahogado-vista.js — 21 KB, 242 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:16` `ahogadoTrae:18` `ahogadoViste:27` `ahoBoca2:36` `ahoOye:44` `ahogadoSuena:45` `ahogadoImpacto:65` `ahogadoRevienta:73` `AHO_LIBRE:81` `ahogadoAnima:82` `ahoApoyos:157` `ahoPisa:175` `ahogadoBorra:179` `ahogadoCae:182` `ahogadoCaidos:187` `AHO_TAPAS:197` `ahogadoTapas:198` `ahogadoProbar:206`
+`AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:17` `ahogadoTrae:19` `ahogadoViste:28` `ahoBoca2:37` `ahoOye:45` `ahogadoSuena:46` `ahoSalpica:71` `ahogadoImpacto:72` `ahogadoRevienta:80` `AHO_LIBRE:88` `ahoCuelga:90` `ahogadoAnima:91` `ahoApoyos:184` `ahoPisa:202` `ahogadoBorra:206` `ahogadoCae:209` `ahogadoCaidos:214` `AHO_TAPAS:224` `ahogadoTapas:225` `ahogadoProbar:233`
 
 ## js/juego/pesadillas-poses.js — 24 KB, 220 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_

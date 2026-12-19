@@ -1,12 +1,13 @@
-/* Metrorunners · js/juego/jefe-ahogado-vista.js — el Ahogado en pantalla: cuerpo, galope sobre los nudillos, tapa-boca, salir y hundirse por las alcantarillas, sonido y caída.
+/* Metrorunners · js/juego/jefe-ahogado-vista.js — el Ahogado en pantalla: cuerpo, galope sobre las manos, tapa que se vuelve aureola, pelo y velo mojados, salir y hundirse por las alcantarillas, sonido y caída.
    Las reglas están en jefe-ahogado.js; aquí solo se dibuja lo que dice e.aho (acción, tapa, bomba, a quién tiene).
-   El cuerpo es modelos/trajes/t_ahogado.js (tools/blender/jefes/ahogado), con esqueleto propio y 3 veces más grande.
+   El cuerpo es modelos/trajes/t_ahogado.js (tools/blender/jefes/ahogado.py), con esqueleto propio y 3 veces más grande.
    Manos y pies quedan clavados en el suelo donde pisaron (galope cruzado de cuatro apoyos) y brazos y piernas se resuelven con la IK del Sudario (sudLlega).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const AHOV={pide:null,geo:null,caidos:[]};
-// huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/jefes/ahogado/ahogado.py
-const AHO_HUESOS={hips:[null,0,0.78,0.25],spine:["hips",0,1.06,0.08],chest:["spine",0,1.26,-0.12],cuello1:["chest",0,1.42,-0.34],cuello2:["cuello1",0,1.4,-0.6],head:["cuello2",0,1.16,-0.8],tapa:["head",0,1.33,-0.96]},AHO_ORI={};
+// huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/jefes/ahogado.py
+const AHO_HUESOS={hips:[null,0,0.78,0.25],spine:["hips",0,1.06,0.08],chest:["spine",0,1.26,-0.12],cuello1:["chest",0,1.42,-0.34],cuello2:["cuello1",0,1.4,-0.6],head:["cuello2",0,1.16,-0.8],tapa:["head",0,1.31,-1.156],x_c0:["head",0,1.2,-0.77],x_m0:["x_c0",0,1.207,-0.807],
+  mel0:["head",0,1.28,-0.7],mel1:["mel0",0,0.98,-0.66],mel2:["mel1",0,0.66,-0.63],velo0:["spine",0,1.16,0.34],velo1:["velo0",0,0.86,0.56],velo2:["velo1",0,0.48,0.72]},AHO_ORI={};
 for(const [l,s] of [["R",1],["L",-1]]){
   AHO_HUESOS["sh"+l]=["chest",s*0.4,1.36,-0.18];AHO_HUESOS["el"+l]=["sh"+l,s*0.66,0.84,-0.36];AHO_HUESOS["wr"+l]=["el"+l,s*0.6,0.16,-0.62];
   AHO_HUESOS["th"+l]=["hips",s*0.22,0.7,0.26];AHO_HUESOS["kn"+l]=["th"+l,s*0.38,0.42,0.04];AHO_HUESOS["an"+l]=["kn"+l,s*0.34,0.09,0.34];
@@ -25,7 +26,7 @@ function ahogadoTrae(){
   }).catch(e=>{AHOV.pide=null;console.warn("ahogado: "+e.message);throw e;}));
 }
 function ahogadoViste(zm){
-  scene.add(zm.g);zm.res={};for(const k of ["cab","pec","peso"])zm.res[k]={x:0,v:0};
+  scene.add(zm.g);zm.res={};for(const k of ["cab","pec","peso","pel","vel"])zm.res[k]={x:0,v:0};
   ahogadoTrae().then(()=>{
     const g=AHOV.geo,u=g.userData,{raiz,h,o}=jefxEsqueleto(AHO_HUESOS,AHO_ORI);
     const m=new THREE.SkinnedMesh(g,matPiel(g));
@@ -36,7 +37,7 @@ function ahogadoViste(zm){
 function ahoBoca2(zm,raiz,h){
     // adentro de la boca: agua negra que brilla apenas cuando abre
     const B=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x7a9a5a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
-    B.position.set(0,1.1-AHO_ORI.head[1],-0.98-AHO_ORI.head[2]);B.scale.set(0.3,0.3,1);h.head.add(B);
+    B.position.set(0,1.04-AHO_ORI.head[1],-1.04-AHO_ORI.head[2]);B.scale.set(0.22,0.22,1);h.head.add(B);
     zm.g.add(raiz);zm.K={player:raiz,h,boca:B};
 }
 
@@ -50,6 +51,11 @@ function ahogadoSuena(e){
     case"zarpazo":ahoOye(e,"chapoteo",1);ahoOye(e,"pistonazo",0.4);break;
     case"apunta":ahoOye(e,"gorgoteo",1.2);break;
     case"embiste":ahoOye(e,"chapoteo",1.2);break;
+    case"reves":case"palma":ahoOye(e,"gorgoteo",0.9);break;
+    case"alza":ahoOye(e,"tapa",1.6);ahoOye(e,"inhalan",1);break;
+    case"geiser":ahoOye(e,"burbujas",2);ahoOye(e,"gorgoteo",1);break;
+    case"bucea":ahoOye(e,"chapoteo",1.6);ahoOye(e,"burbujas",2);break;
+    case"chorro":ahoOye(e,"gorgoteo",2);ahoOye(e,"gas",0.8);break;
     case"aturdido":ahoOye(e,"martillazo",1.2);ahoOye(e,"tapa",1.4);ariRetumba(e,0.4,30);break;
     case"abre":ahoOye(e,"tapa",1.6);ahoOye(e,"inhalan",1.2);break;
     case"vomita":ahoOye(e,"gorgoteo",2);ahoOye(e,"chapoteo",1.6);break;
@@ -62,6 +68,7 @@ function ahogadoSuena(e){
   }
 }
 const _aiV=new THREE.Vector3();
+function ahoSalpica(e,x,z){puff(x,0.4,z,40,0xb8c8be,7,6);ahoOye(e,"martillazo",0.9);ahoOye(e,"chapoteo",2);ariRetumba(e,0.5,30);}
 function ahogadoImpacto(e,zona){
   const p=e.aho.parte,K=e.zm.K;
   if(p==="tapa"){if(K)K.h.tapa.getWorldPosition(_aiV);else _aiV.set(e.x,3,e.z);puff(_aiV.x,_aiV.y,_aiV.z,5,0xd0c8b0,4,2,12,0.25);ariEmpuje(e.zm,"cab",1);return"clang";}
@@ -78,7 +85,9 @@ function ahogadoRevienta(e){
 
 /* ---- cada cuadro ---- */
 const [_aA,_aT,_aC,_aP,_aPo,_aW,_aL]=Array.from({length:7},()=>new THREE.Vector3()),[_aQh,_aQc,_aG]=Array.from({length:3},()=>new THREE.Quaternion()),_aM=new THREE.Matrix4();
-const AHO_LIBRE=new THREE.Quaternion();
+const AHO_LIBRE=new THREE.Quaternion(),_aE=new THREE.Euler(),_aQp=new THREE.Quaternion(),AHO_NUCA=new THREE.Vector3(0,0.2,0.14); // AHO_NUCA: adónde corre la bisagra de la tapa al abrirse
+// lo que cuelga (pelo, velo) no gira con el hueso que lo lleva: cae derecho, con un vaivén (x, z) de más
+function ahoCuelga(K,h,x,z){h.parent.getWorldQuaternion(_aQp).invert();h.quaternion.copy(_aQp).multiply(K.player.getWorldQuaternion(_aQh)).multiply(_aG.setFromEuler(_aE.set(x,0,z)));}
 function ahogadoAnima(e,dt){
   const a=e.aho,m=e.zm,K=m.K;if(enRed)a.t+=dt;
   if(!K)return;
@@ -89,30 +98,36 @@ function ahogadoAnima(e,dt){
   m.va+=((salta?0:dd/Math.max(dt,1e-4))-m.va)*(1-Math.exp(-10*dt));if(!salta&&dd>1e-4)m.al=Math.atan2(dz,dx);
   // hundido: 1 abajo del todo · 0 parado en la calle
   const u=a.t,H=AHO.hunde;let hund=0;
-  switch(a.acc){case"bajo":case"asoma":hund=1;break;case"sale":hund=1-ariSuave(u/(AHO.asoma.sale*0.7));break;case"hunde":hund=ariSuave(u/H);break;case"seva":hund=ariSuave(u/AHO.seva);break;case"ahoga":hund=0.42;break;case"muere":hund=a.t>10?Math.min(1,(a.t-10)/5):0;break;}
-  m.hund+=(hund-m.hund)*(a.acc==="sale"||a.acc==="hunde"?1:1-Math.exp(-6*dt));
+  switch(a.acc){case"bajo":case"asoma":hund=1;break;case"bucea":hund=ariSuave(u/H);break;case"sale":hund=1-ariSuave(u/(AHO.asoma.sale*0.7));break;case"hunde":hund=ariSuave(u/H);break;case"seva":hund=ariSuave(u/AHO.seva);break;case"ahoga":hund=0.42;break;case"muere":hund=a.t>10?Math.min(1,(a.t-10)/5):0;break;}
+  m.hund+=(hund-m.hund)*(a.acc==="sale"||a.acc==="hunde"||a.acc==="bucea"?1:1-Math.exp(-6*dt));
   raiz.visible=m.hund<0.98;
-  // pose: cuánto se para en dos patas, giro de cadera, pecho y cuello, tapa abierta, brazos sueltos [I, D]
-  let rear=0,cad=0,pec=0,cue=0,cab=0,tapa=0,baja=0,suelta=[0,0],man=null;
+  // pose: cuánto se para en dos patas; cadera, pecho, cuello y cabeza (+ agacha), tapa abierta, brazos sueltos [I, D]
+  let rear=0,cad=0,pec=0,cue=0,cab=0,tapa=0,baja=0,suelta=[0,0],man=null,gira=0,boca=0; // man: adónde van las manos sueltas [I, D]
   const ga=Math.sin(t*1.6);
   switch(a.acc){
     case"sale":rear=0.6*(1-ariSuave(u/AHO.asoma.sale));tapa=0.6;suelta=[1-ariSuave(u),1-ariSuave(u)];break;
-    case"zarpa":{const k=ariSuave(u/AHO.zarpazo.aviso);rear=0.35*k;pec=-0.2*k;suelta=[0,1];man=[1,[0.95,1.45,0.15],k];break;}
-    case"zarpazo":{const k=ariSuave(u/0.25);rear=0.35*(1-k);pec=0.25*k;suelta=[0,1-ariSuave((u-0.3)/0.25)];man=[1,[lerp(0.95,-0.35,k),lerp(1.45,0.35,k),lerp(0.15,-1.15,k)],1];break;}
+    case"zarpa":{const k=ariSuave(u/AHO.zarpazo.aviso);rear=0.35*k;pec=-0.2*k;suelta=[0,1];man=[null,[0.95,1.6,0.15]];gira=-0.25*k;break;}
+    case"zarpazo":{const k=ariSuave(u/0.25);rear=0.35*(1-k);pec=0.25*k;suelta=[0,1-ariSuave((u-0.3)/0.25)];man=[null,[lerp(0.95,-0.35,k),lerp(1.6,0.35,k),lerp(0.15,-1.15,k)]];gira=lerp(-0.25,0.3,k);break;}
+    case"reves":{const T=AHO.reves.aviso,k=ariSuave(u/(T*0.8)),q=ariSuave((u-T)/0.2);rear=0.35*k*(1-q);pec=0.25*q;suelta=[1-ariSuave((u-T-0.25)/0.15),0];man=[[lerp(lerp(-0.5,-0.95,k),0.35,q),lerp(lerp(0.9,1.6,k),0.35,q),lerp(lerp(-0.6,0.15,k),-1.15,q)],null];gira=lerp(0.25*k,-0.3,q);break;}
+    case"palma":{const T=AHO.palma.aviso,k=ariSuave(u/(T*0.75)),q=ariSuave((u-T+0.16)/0.16);rear=0.85*k*(1-q);baja=0.15*q;pec=0.35*q-0.2*k*(1-q);cab=0.2*q-0.2*k*(1-q);tapa=0.35*k;suelta=[k,k];man=[-1,1].map(l=>[l*lerp(0.6,0.42,q),lerp(lerp(0.6,2.05,k),0.14,q),lerp(lerp(-0.8,-0.25,k),-1.15,q)]);break;}
+    case"alza":{const T=AHO.marea.aviso,k=ariSuave(u/(T*0.6)),q=ariSuave((u-T)/0.35);rear=0.95*k;cue=0.1*k;cab=0.1*k;tapa=k;boca=0.5*k;suelta=[k,k];man=[-1,1].map(l=>[l*lerp(0.6+0.65*k,0.75,q),lerp(lerp(0.4,1.75,k),1.1,q),lerp(-0.25,-1.2,q)]);break;}
+    case"geiser":{const k=ariSuave(u/AHO.geiser.junta),g=Math.max(0,Math.sin((u-AHO.geiser.junta)/AHO.geiser.cada*6.283));baja=0.16*k+0.05*g*k;cad=0.18*k;pec=0.12*k;cue=0.45*k;cab=0.3*k+0.12*g*k;tapa=0.25*k;break;}
+    case"bucea":baja=0.3*ariSuave(u/0.4);cab=0.5;cue=0.3;break;
+    case"chorro":{const C=AHO.chorro,k=ariSuave(u/C.aviso);rear=lerp(0.75,0.2,k);cab=0.1*k+Math.sin(t*30)*0.04*k;tapa=1;boca=1;break;}
     case"apunta":{const k=ariSuave(u/AHO.embiste.aviso);baja=0.25*k;cad=0.2*k;cab=0.25*k;cue=0.2*k;break;}
     case"embiste":baja=0.15;cab=0.35;cue=0.25;break;
     case"aturdido":rear=0.25;cab=-0.3+Math.sin(t*4)*0.25;cue=Math.sin(t*3)*0.2;tapa=0.3;break;
-    case"abre":{const k=ariSuave(u/AHO.succion.aviso);rear=0.75*k;cue=-0.4*k;cab=-0.25*k;tapa=k;suelta=[k,k];man=[2,[[-0.85,1.05,-0.25],[0.85,1.05,-0.25]],k];break;}
-    case"succiona":rear=0.75;cue=-0.35;cab=-0.2+Math.sin(t*25)*0.04;tapa=1;suelta=[1,1];man=[2,[[-0.85,1.05,-0.25],[0.85,1.05,-0.25]],1];break;
-    case"vomita":{const k=ariSuave(u/AHO.vomito.aviso);rear=0.75*(1-k);cue=lerp(-0.35,0.45,k);cab=lerp(-0.2,0.55,k)+Math.sin(t*30)*0.06*k;tapa=1;pec=0.25*k;break;}
-    case"agarra":{const k=ariSuave(u/AHO.arrastre.aviso);rear=0.3*k;pec=0.2*k;cab=0.2*k;suelta=[k,k];man=[2,[[-0.45,0.55,-1.2],[0.45,0.55,-1.2]],k];break;}
+    case"abre":{const k=ariSuave(u/AHO.succion.aviso);rear=0.75*k;tapa=k;suelta=[k,k];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=0.6*k;break;}
+    case"succiona":rear=0.75;cab=Math.sin(t*25)*0.04;tapa=1;suelta=[1,1];man=[[-0.95,1.15,-0.25],[0.95,1.15,-0.25]];boca=1;break;
+    case"vomita":{const k=ariSuave(u/AHO.vomito.aviso);rear=0.75*(1-k);cue=0.3*k;cab=0.2*k+Math.sin(t*30)*0.06*k;tapa=1;boca=1;pec=0.25*k;break;}
+    case"agarra":{const k=ariSuave(u/AHO.arrastre.aviso);rear=0.3*k;pec=0.2*k;cab=0.2*k;suelta=[k,k];man=[[-0.45,0.55,-1.2],[0.45,0.55,-1.2]];break;}
     case"arrastra":suelta=[0,1];cab=0.2;break;
     case"ahoga":cue=-0.2;cab=0.1+Math.sin(t*6)*0.15;tapa=0.55+Math.sin(t*5)*0.3;suelta=[1,1];break;
     case"revienta":rear=0.4*Math.max(0,1-u);pec=0.4*Math.sin(u*9)*Math.max(0,1-u/2);cab=-0.4*Math.max(0,1-u);tapa=0.5;break;
     case"muere":{const k=ariSuave(u/1.4);baja=0.55*k;cad=0.1*k;cab=0.6*k;cue=0.4*k;tapa=0.4;break;}
   }
-  if(a.preso&&a.acc==="arrastra"){const q=a.preso===players[0]?st:a.preso.pos||a.preso.st;if(q)man=[3,q,1];}
-  m.tapa+=(tapa-m.tapa)*(1-Math.exp(-10*dt));m.rear=(m.rear||0)+(rear-(m.rear||0))*(1-Math.exp(-7*dt));m.baja=(m.baja||0)+(baja-(m.baja||0))*(1-Math.exp(-8*dt));
+  if(a.preso&&a.acc==="arrastra"){const q=a.preso===players[0]?st:a.preso.pos||a.preso.st;if(q){_aA.set(q.x,q.y+0.8,q.z);raiz.worldToLocal(_aA);man=[null,[_aA.x,_aA.y,_aA.z]];}}
+  m.tapa+=(tapa-m.tapa)*(1-Math.exp(-10*dt));m.boca=(m.boca||0)+(boca-(m.boca||0))*(1-Math.exp(-9*dt));m.gira=(m.gira||0)+(gira-(m.gira||0))*(1-Math.exp(-14*dt));m.rear=(m.rear||0)+(rear-(m.rear||0))*(1-Math.exp(-7*dt));m.baja=(m.baja||0)+(baja-(m.baja||0))*(1-Math.exp(-8*dt));
   // la raíz: baja al hundirse (en la medida del modelo: 1 = 3 m); se encoge un poco al pasar por la alcantarilla
   raiz.position.set(0,-m.hund*2.2,0);raiz.scale.setScalar(1-m.hund*0.18);
   // galope
@@ -121,20 +136,29 @@ function ahogadoAnima(e,dt){
   const peso=ariResorte(R.peso,0,2.4,0.35,dt),pecR=ariResorte(R.pec,0,2.6,0.3,dt),cabR=ariResorte(R.cab,0,3,0.25,dt);
   const hi=h.hips,h0=AHO_ORI.hips;
   hi.position.set(Math.sin(fa)*0.03*g,h0[1]-m.baja-0.1*m.rear+Math.abs(Math.sin(fa))*0.07*g+peso*0.05+ga*0.01,h0[2]+0.12*m.rear);
-  hi.rotation.set(-0.85*m.rear+cad+Math.sin(fa+0.6)*0.08*g,Math.sin(fa)*0.05*g,Math.sin(fa)*0.04*g);
-  h.spine.rotation.set(Math.sin(fa-0.6)*0.12*g+pec*0.5+pecR*0.3+ga*0.02,0,0);h.chest.rotation.set(Math.sin(fa-1.2)*0.12*g+pec*0.5+pecR*0.3+ga*0.015,Math.sin(fa)*0.05*g,0);
+  hi.rotation.set(0.85*m.rear-cad+Math.sin(fa+0.6)*0.08*g,Math.sin(fa)*0.05*g,Math.sin(fa)*0.04*g);
+  h.spine.rotation.set(Math.sin(fa-0.6)*0.12*g-pec*0.5-pecR*0.3+ga*0.02,0,0);h.chest.rotation.set(Math.sin(fa-1.2)*0.12*g-pec*0.5-pecR*0.3+ga*0.015,Math.sin(fa)*0.05*g+m.gira,0);
   // mira al jugador de este PC (o a su presa)
-  let mY=0,mX=0;if(vivo&&a.acc!=="aturdido"){h.cuello1.updateMatrixWorld(true);_aW.set(st.x,st.y+1.2,st.z);h.cuello1.worldToLocal(_aW);const yaw=Math.atan2(-_aW.x,-_aW.z);if(Math.abs(yaw)<2.2){mY=clamp(yaw,-1,1);mX=clamp(Math.atan2(_aW.y,Math.hypot(_aW.x,_aW.z)),-0.6,0.6);}}
+  let mY=0,mX=0;if(vivo&&!["aturdido","geiser"].includes(a.acc)){h.cuello1.updateMatrixWorld(true);_aW.set(st.x,st.y+1.2,st.z);h.cuello1.worldToLocal(_aW);const yaw=Math.atan2(-_aW.x,-_aW.z);if(Math.abs(yaw)<2.2){mY=clamp(yaw,-1,1);mX=clamp(Math.atan2(_aW.y,Math.hypot(_aW.x,_aW.z)),-0.6,0.6);}}
   m.mY+=(mY-m.mY)*(1-Math.exp(-4*dt));m.mX+=(mX-m.mX)*(1-Math.exp(-4*dt));
-  h.cuello1.rotation.set(cue*0.5-m.mX*0.3+Math.sin(fa-1.6)*0.1*g,m.mY*0.35,Math.sin(t*0.7)*0.05*vivo);h.cuello2.rotation.set(cue*0.5-m.mX*0.3,m.mY*0.3,0);
-  h.head.rotation.set(cab-m.mX*0.3+cabR*0.3,m.mY*0.35,cabR*0.15+Math.sin(t*0.9)*0.06*vivo);
-  h.tapa.rotation.x=-1.6*m.tapa+(m.tapa>0.4?Math.sin(t*21)*0.04:0)+(a.acc==="asoma"?0:0);
-  K.boca.material.opacity=m.tapa*(0.35+0.1*Math.sin(t*9));K.boca.visible=m.tapa>0.05;
+  h.cuello1.rotation.set(-cue*0.5+m.mX*0.3+Math.sin(fa-1.6)*0.1*g,m.mY*0.35,Math.sin(t*0.7)*0.05*vivo);h.cuello2.rotation.set(-cue*0.5+m.mX*0.3,m.mY*0.3,0);
+  h.head.rotation.set(-cab+m.mX*0.3+cabR*0.3,m.mY*0.35,cabR*0.15+Math.sin(t*0.9)*0.06*vivo);
+  h.x_m0.rotation.x=-0.45*m.boca;h.x_c0.rotation.z=Math.sin(t*0.5)*0.06*m.tapa;
+  K.boca.material.opacity=m.boca*(0.3+0.08*Math.sin(t*9));K.boca.visible=m.boca>0.05;
+  raiz.updateMatrixWorld(true);
+  // la tapa corre hasta la nuca y se para derecha detrás de la cabeza, esté como esté el cuello
+  raiz.getWorldQuaternion(_aQh);h.head.getWorldQuaternion(_aQp).invert().multiply(_aQh);_aW.set(0,1,0.12).applyQuaternion(_aQp);
+  const alza=Math.atan2(0.56,-0.83),meta=Math.atan2(_aW.z,_aW.y);let gt=(meta-alza)%6.2832;if(gt<1)gt+=6.2832;
+  h.tapa.rotation.x=clamp(gt,2.2,4.4)*ariSuave(m.tapa)+(m.tapa>0.4?Math.sin(t*21)*0.015:0);h.tapa.position.copy(h.tapa.userData.p).lerp(AHO_NUCA,ariSuave((m.tapa-0.35)/0.65));
+  // pelo y velo: caen derechos y se quedan atrás cuando corre
+  const pel=ariResorte(R.pel,clamp(-m.va*0.045,-0.7,0)-cabR*0.2,1.3,0.22,dt),vel=ariResorte(R.vel,clamp(-m.va*0.04,-0.55,0),1.1,0.2,dt);
+  for(let i=0;i<3;i++){ahoCuelga(K,h["mel"+i],pel*(0.6+0.3*i)+Math.sin(t*1.3-i*0.8)*0.04,Math.sin(t*0.9-i*0.7)*0.05+Math.sin(fa-i)*0.07*g);h["mel"+i].updateMatrixWorld(true);}
+  for(let i=0;i<3;i++){ahoCuelga(K,h["velo"+i],vel*(0.5+0.25*i)+Math.sin(t*1.1-i)*0.03-m.rear*0.15,Math.sin(t*0.8-i*0.9)*0.05+Math.sin(fa-1-i)*0.08*g);h["velo"+i].updateMatrixWorld(true);}
   // apoyos
-  raiz.updateMatrixWorld(true);ahoApoyos(e,dt,marcha,largo,K,suelta);
+ahoApoyos(e,dt,marcha,largo,K,suelta);
   // piernas
   const qh=_aQh.copy(hi.quaternion),P=hi.position,F=m.ap;
-  for(let i=0;i<2;i++){const l=i?"R":"L",lado=i?1:-1;_aT.copy(F[i].p);raiz.worldToLocal(_aT);_aT.y+=0.09;sudLlega(P,qh,h["th"+l],h["kn"+l],h["an"+l],_aT,_aPo.set(lado*0.3,0,-1),1.1,AHO_LIBRE,0);}
+  for(let i=0;i<2;i++){const l=i?"R":"L",lado=i?1:-1;_aT.copy(F[i].p);raiz.worldToLocal(_aT);_aT.y+=0.09;sudLlega(P,qh,h["th"+l],h["kn"+l],h["an"+l],_aT,_aPo.set(lado*0.3,0,-1),1.1,AHO_LIBRE,F[i].on?0.85:0.4);}
   // brazos: desde el pecho; la mano apoyada va a su punto en el suelo, la suelta a lo que diga la pose
   const C=_aC.copy(h.spine.position).applyQuaternion(qh).add(P),qc=_aQc.copy(qh).multiply(h.spine.quaternion);C.add(_aP.copy(h.chest.position).applyQuaternion(qc));qc.multiply(h.chest.quaternion);
   for(let i=0;i<2;i++){
@@ -142,13 +166,16 @@ function ahogadoAnima(e,dt){
     _aT.copy(F[2+i].p);raiz.worldToLocal(_aT);_aT.y+=0.16;
     // suelta: delante del pecho, o donde diga la pose
     _aA.set(lado*0.6,0.7,-0.8);
-    if(man){if(man[0]===2)_aA.fromArray(man[1][i]);else if(man[0]===1&&i===1)_aA.fromArray(man[1]);else if(man[0]===3&&i===1){_aA.set(man[1].x,man[1].y+0.8,man[1].z);raiz.worldToLocal(_aA);}}
+    if(man&&man[i])_aA.fromArray(man[i]);
     _aT.lerp(_aA,1-w);
-    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_aT,_aPo.set(lado*0.6,0,1),1.25,AHO_LIBRE,0);
+    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_aT,_aPo.set(lado*0.6,0,1),1.25,AHO_LIBRE,w);
   }
   // bomba reventada: chorro de vapor
   if(m.chorro>0){m.chorro-=dt;h.chest.getWorldPosition(_aW);if(Math.random()<0.5)puff(_aW.x,_aW.y+0.8,_aW.z,2,0xd8d8d0,3,4,8,0.6);}
   if(!a.bomba&&Math.random()<0.05){h.chest.getWorldPosition(_aW);puff(_aW.x,_aW.y+0.8,_aW.z,1,0xc8c8c0,1,2,6,0.5);}
+  // buceando: solo se ve el agua que empuja desde abajo
+  if((a.acc==="bucea"&&u>H*0.6||a.acc==="asoma")&&Math.random()<0.7)puff(e.x+simRR(-1,1),0.15,e.z+simRR(-1,1),2,0xb8c8be,2,2.4);
+  if(a.acc==="chorro"&&u>AHO.chorro.aviso&&Math.random()<0.6){K.boca.getWorldPosition(_aW);puff(_aW.x,_aW.y,_aW.z,3,0x9ab8ac,4,1,8,0.4);}
   // goteo y respiración
   if(vivo&&m.hund<0.5&&Math.random()<0.08)puff(e.x+simRR(-1.5,1.5),simRR(1,3.5),e.z+simRR(-1.5,1.5),1,0x2a3420,0.3,-1,4,0.4);
   if((m.res2=(m.res2??2)-dt)<0&&vivo&&m.hund<0.5){m.res2=2.2+Math.random();const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<40)sfx("burbujas",{v:clamp(1-d/40,0,1)*0.6});}

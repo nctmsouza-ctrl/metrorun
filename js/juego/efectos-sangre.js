@@ -3,7 +3,7 @@
    nunca simRnd, para no alterar la simulación compartida en red. Medidas en CONFIG.sangre. Script clásico. */
 "use strict";
 // ¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura
-const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.pes?zona>0&&(e.jx!=="sirena"||e.pes.acc==="alza"||e.pes.acc==="grita"):e.jx?zona===(e.jx==="ahogado"?3:1):!!cabeza;
+const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.pes?zona>0&&(e.jx!=="sirena"||e.pes.acc==="alza"||e.pes.acc==="grita"):e.jx?zona===1&&(!e.aho||ahoBoca(e.aho)):!!cabeza;
 const SANGRE=(function(){
   if(SIN_DIBUJO)return {tiro(){},salpica(){},marca(){},upd(){}};
   const S=CONFIG.sangre,al=(a,b)=>a+(b-a)*Math.random(),_m=new THREE.Matrix4(),_0=new THREE.Matrix4().makeScale(0,0,0),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_g=new THREE.Quaternion(),_s=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1),_c=new THREE.Color();

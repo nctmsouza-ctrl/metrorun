@@ -90,8 +90,9 @@
 }
 
 /* ---- variantes ---- la misma seña no siempre termina igual: nunca dos veces seguidas el mismo remate del mismo ataque ---- */
-function ariVaria(e,k,n){
-  const a=e.ari,u=a.vars[k],L=[];for(let i=0;i<n;i++)if(i!==u)L.push(i);
+function ariVaria(e,k,n){return ariVariante(e.ari,k,n);}
+function ariVariante(a,k,n){
+  const u=a.vars[k],L=[];for(let i=0;i<n;i++)if(i!==u)L.push(i);
   return a.vr=a.vars[k]=L[Math.floor(simRnd()*L.length)];
 }
 // lo que dura cada aviso del combo: a veces el tercero se hace esperar
