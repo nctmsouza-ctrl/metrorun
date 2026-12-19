@@ -38,7 +38,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
   const lento=(s.sigilo||s.camina)&&hv<3.4;
   if(hv>(lento?0.25:0.8)&&!s.sliding){
-    const om=lento?ritmoSigilo(hv,K):ritmoPaso(hv,s.acc);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
+    const om=lento?ritmoSigilo(hv,K):parkourRitmo(ritmoPaso(hv,s.acc),hv,K);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
     const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
     if(paso!==s.pasoN&&s.pasoN!==undefined&&!lento&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
       const vv=clamp(hv/9,0.3,1);
@@ -70,7 +70,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -165,14 +165,15 @@ function inInterior(){
 }
 /* Lo que la carrera le hace a la cámara, siempre al compás de los pies (s.phase). pisa: pisada pendiente (la deja animarCuerpo) · cae, gira: resortes de
    la pisada (m, rad) · w: cuánto se corre · y, x, rz: lo que se suma a la vista este cuadro · fov: grados de más · ladeo: inclinación al girar */
-const CARR={pisa:0,lado:1,w:0,y:0,x:0,rz:0,fov:0,ladeo:0,cae:muelle(17,0.6),gira:muelle(13,0.6)};
+const CARR={pisa:0,lado:1,w:0,y:0,x:0,rz:0,fov:0,ladeo:0,tira:0,cae:muelle(17,0.6),gira:muelle(13,0.6)};
 function carreraCamara(dt,hv){
   const s=st,C=CONFIG.carrera,corre=s.onGround&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.trepa==null,m=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed));
   CARR.w+=((corre?clamp(hv/9,0,1.15):0)-CARR.w)*(1-Math.exp(-9*dt));
   const primera=FP||!!AR.mira,k=(primera?C.camara1P:C.camara3P*0.4)*(1-0.8*AR.ap),f=s.phase-PASO0-0.5; // f=0: a mitad del apoyo, lo más abajo
   if(CARR.pisa){muelleGolpe(CARR.cae,-0.026*CARR.pisa*(0.5+0.5*m));muelleGolpe(CARR.gira,0.0035*CARR.pisa*CARR.lado);CARR.pisa=0;}
   muelleAnda(CARR.cae,dt);muelleAnda(CARR.gira,dt);
-  CARR.y=(-Math.cos(2*f)*0.024*CARR.w+CARR.cae.x)*k;CARR.x=Math.sin(f)*0.014*CARR.w*k;CARR.rz=(Math.sin(f)*0.0035*CARR.w+CARR.gira.x)*k;
+  const pk=CUERPO.pk;CARR.y=(-Math.cos(2*f)*0.024*CARR.w+CARR.cae.x)*k-(pk&&!primera?pk.cae.x*C.camaraCaida*(1-AR.ap):0);
+  CARR.tira+=((pk&&corre?clamp(s.acc/14,-0.5,1)*C.camaraTira:0)-CARR.tira)*(1-Math.exp(-5*dt));CARR.x=Math.sin(f)*0.014*CARR.w*k;CARR.rz=(Math.sin(f)*0.0035*CARR.w+CARR.gira.x)*k;
   const tf=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed*1.09-P.runSpeed))*(FP?C.fov1P:C.fov3P)+(s.sprinting&&hv>P.runSpeed*0.8?clamp(s.acc/7,0,1)*C.fovImpulso:0);
   CARR.fov=tf;
   CARR.ladeo+=((corre?clamp(-s.bank,-0.5,0.5)*clamp((hv-4)/4,0,1)*C.ladeo:0)-CARR.ladeo)*(1-Math.exp(-6*dt));
@@ -188,7 +189,7 @@ function updCamera(dt,inp){
   const kx=1-Math.exp(-14*dt),ky=1-Math.exp(-7*dt);cam.fx+=(s.x-cam.fx)*kx;cam.fz+=(s.z-cam.fz)*kx;
   cam.fy+=((s.y+lerp(1.18,1.08,camInt)-(s.sigilo?CONFIG.sigilo.camara:0))-cam.fy)*ky;
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
-  const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt);
+  const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
   if(typeof pfill!=="undefined"){pfill.intensity=player.visible?lerp(0.16,0.08,luzInt):0;}

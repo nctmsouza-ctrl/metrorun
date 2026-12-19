@@ -19,7 +19,7 @@ async function abrir(b, url = URL) {
 
 // Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
 // ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
-const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
+const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
 const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
 const PRUEBAS = {
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
@@ -234,6 +234,74 @@ const PRUEBAS = {
     });
     await p.close();
     return { ok: !errs.length && r.patina < 0.03 && r.hunde < 0.03 && r.pasos < 4.8 && r.muslo > 1 && r.rodilla > 1.9 && r.medio < 0.8 && r.cadera > 0.73 && r.sigilo < 0.55 && r.sigRebote < 0.03 && r.sigRodilla > 1.57 && r.camina > 0.7, ...r, errores: errs };
+  },
+  // rumbo (solo dibujo): apuntando al frente y moviéndose hacia los ocho lados, la punta del pie apoyado no patina, el paso avanza hacia donde va el cuerpo
+  // (un pie en el aire adelanta al apoyado en ese rumbo), el pecho sigue al frente, las piernas no se atraviesan y al cambiar de lado nada da un salto
+  async rumbo(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const d = { tabla: [], patina: 0, cual: '', hunde: 0, zancada: 9, pecho: 0, cerca: 9, salto: 0, cualSalto: '', nan: 0 }, w = new THREE.Vector3(), u = new THREE.Vector3(), esc = new THREE.Scene(), dt = 1 / 60;
+      const nuevo = (voc, vel) => { const K = iniciarPose(crearCuerpo(voc)), s = nuevoEstado(); vestirArma(K, 'carabina'); esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, phv: vel, sprinting: vel > 7, sigilo: vel < 2, camina: vel === 2.5 }); return [K, s]; };
+      const anda = (K, s, vel, g) => { s.aimT = 1; s.vx = -Math.sin(g) * vel; s.vz = -Math.cos(g) * vel; s.x += s.vx * dt; s.z += s.vz * dt; animarCuerpo(s, K, dt, { ix: 0, iz: 1 }, { x: s.x, y: 0, z: s.z }, false); K.player.updateMatrixWorld(true); };
+      for (const voc of ['medica', 'ingeniero']) for (const vel of [1.8, 2.5, 4.5, 6.5, 10.5]) for (const gr of [0, 45, 90, 135, 180, -135, -90, -45]) {
+        const [K, s] = nuevo(voc, vel), g = gr * Math.PI / 180, F = {}, m = { patina: 0, hunde: 0, min: 9, max: -9, pecho: 0, cerca: 9 };
+        for (let k = 0; k < 200; k++) {
+          anda(K, s, vel, g); if (k < 120) continue;
+          const S = vel < 3 ? K.sigPaso : K.paso, P2 = {};
+          for (const l of ['L', 'R']) { K['leg' + l].to.getWorldPosition(w); P2[l] = [w.x, w.y, w.z]; m.hunde = Math.max(m.hunde, 3 * V - w.y); if (!(w.x === w.x)) d.nan++;
+            const f = S['f' + l] / S.dur, q = S.at > 0.5 ? 1 - f : f, ap = f < 1 && q > (vel < 3 ? S.talon : -1), av = -(w.x - s.x) * Math.sin(g) - (w.z - s.z) * Math.cos(g); m.min = Math.min(m.min, av); m.max = Math.max(m.max, av);
+            if (ap) { if (!F[l]) F[l] = w.clone(); else m.patina = Math.max(m.patina, Math.hypot(w.x - F[l].x, w.z - F[l].z)); } else F[l] = null; }
+          K.legL.an.getWorldPosition(w); K.legR.an.getWorldPosition(u); m.cerca = Math.min(m.cerca, w.distanceTo(u));
+          K.chest.getWorldDirection(w); m.pecho += Math.atan2(w.x, w.z) / 80;
+        }
+        const c = x => +(x * 100).toFixed(1); esc.remove(K.player);
+        if (voc === 'medica') d.tabla.push([vel, gr, 'patina ' + c(m.patina), 'hunde ' + c(m.hunde), 'pies ' + c(m.min) + ' a ' + c(m.max), 'pecho ' + m.pecho.toFixed(2), 'tobillos ' + c(m.cerca)].join(' · '));
+        if (m.patina > d.patina) { d.patina = m.patina; d.cual = voc + ' ' + vel + ' ' + gr; } d.hunde = Math.max(d.hunde, m.hunde); d.cerca = Math.min(d.cerca, m.cerca); if (vel > 3) d.zancada = Math.min(d.zancada, m.max, -m.min); if (gr) d.pecho = Math.max(d.pecho, Math.abs(m.pecho - (d['p' + voc + vel] || 0))); else d['p' + voc + vel] = m.pecho;
+      }
+      // cambios de lado: cuánto se mueve un pie respecto del cuerpo en un cuadro, comparado con la velocidad
+      for (const [de, a] of [[90, -90], [0, 90], [90, 135], [0, 180], [135, -135]]) { const [K, s] = nuevo('medica', 6.5); let ant = null;
+        for (let k = 0; k < 150; k++) { const t = Math.min(1, Math.max(0, (k - 90) / 14)), A = de * Math.PI / 180, B = a * Math.PI / 180, vx = lerp(Math.sin(A), Math.sin(B), t), vz = lerp(Math.cos(A), Math.cos(B), t); anda(K, s, 6.5 * Math.hypot(vx, vz), Math.atan2(vx, vz));
+          const f = ['L', 'R'].map(l => { K['leg' + l].to.getWorldPosition(w); return [w.x - s.x, w.y, w.z - s.z]; }); if (ant && k > 60) for (const i of [0, 1]) { const v = Math.hypot(...f[i].map((x, j) => x - ant[i][j])); if (v > d.salto) { d.salto = v; d.cualSalto = de + '>' + a + ' ' + k; } } ant = f; } esc.remove(K.player); }
+      for (const k in d) if (k.startsWith('pm') || k.startsWith('pi')) delete d[k]; return d;
+    });
+    await p.close();
+    return { ok: !errs.length && !r.nan && r.patina < 0.04 && r.hunde < 0.03 && r.zancada > 0.15 && r.pecho < 0.15 && r.cerca > 0.07 && r.salto < 0.4, ...r, errores: errs };
+  },
+  // carrera propia de la Atleta (solo dibujo), con la física de verdad: arranca, dobla, frena, salta y cae corriendo. El pie apoyado no patina ni se hunde, ninguna parte salta
+  // de un cuadro a otro (tope 8 m/s: al caer, el cuerpo venía bajando a 9 y sigue bajando con los pies ya en el suelo), al arrancar y al caer la cadera baja y vuelve, al caer el paso sigue de inmediato, y con 30 o 144 cuadros se mueve igual
+  async parkour(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const w = new THREE.Vector3(), esc = new THREE.Scene(), sale = {};
+      for (const [voc, hz] of [['atleta', 60], ['atleta', 30], ['atleta', 144], ['medica', 60]]) {
+        const K = iniciarPose(crearCuerpo(voc)), s = nuevoEstado(), dt = 1 / hz, F = {}, A = {}, m = { patina: 0, cuando: '', hunde: 0, hundeEn: '', salto: 0, saltoEn: '', nan: 0, arranque: 9, inclina: 0, sprint: 0, caida: 9, despues: 0, enPaso: 0, ladea: 0, frena: -9, vuelo: 0 };
+        esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, phv: 0, lead: 1 });
+        // 0-0,5 quieto · 0,5 arranca con Shift · 2,5 a 3,1 dobla · 4 salta · cae cerca de 4,7 · 6 suelta todo
+        let aire = false, tCae = 0;
+        for (let k = 0; k < 7 * hz; k++) {
+          const t = k * dt, anda = t > 0.5 && t < 6, j = { st: s, cam: { yaw: 0 }, fp: false };
+          if (t > 4 && !aire && !tCae) { aire = true; s.onGround = false; s.vy = 9; }
+          const hv0 = Math.hypot(s.vx, s.vz), hv = anda ? Math.min(10.5, hv0 + (hv0 < 6.5 ? 24 : 4) * dt) : t >= 6 ? Math.max(0, hv0 - 20 * dt) : 0, giro = t > 2.5 && t < 3.1 ? 2.4 : 0;
+          s.face += giro * dt; s.sprinting = anda && hv > 6.5; s.vx = -Math.sin(s.face) * hv; s.vz = -Math.cos(s.face) * hv; s.x += s.vx * dt; s.z += s.vz * dt;
+          if (aire) { s.y += s.vy * dt; s.vy -= 32 * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.onGround = true; aire = false; tCae = t; s.sq = 0.74; } }
+          if (!aire) { s.sqv += (1 - s.sq) * 180 * dt; s.sqv *= Math.max(0, 1 - 14 * dt); s.sq += s.sqv * dt; }
+          animarCuerpo(s, K, dt, { ix: 0, iz: anda ? 1 : 0 }, { x: s.x, y: s.y, z: s.z }, false); K.player.updateMatrixWorld(true);
+          const R = K.paso, yc = K.hips.position.y, tr = -(K.spine.rotation.x + K.chest.rotation.x), en = t.toFixed(2);
+          for (const l of ['L', 'R']) { const g = K['leg' + l]; g.to.getWorldPosition(w); if (w.x !== w.x) m.nan++; if (s.onGround && 3 * V - w.y > m.hunde) { m.hunde = 3 * V - w.y; m.hundeEn = en; }
+            if (s.onGround && R.on && R.g > 0.9 && R['f' + l] < R.dur && t - tCae > 0.1) { if (!F[l]) F[l] = w.clone(); else { const q = Math.hypot(w.x - F[l].x, w.z - F[l].z); if (q > m.patina) { m.patina = q; m.cuando = en; } } } else F[l] = null; }
+          for (const n of ['head', 'chest', 'hips']) { K[n].getWorldPosition(w); const q = [w.x - s.x, w.y - s.y, w.z - s.z]; if (A[n]) { const v = Math.hypot(...q.map((x, i) => x - A[n][i])) / dt; if (v > m.salto) { m.salto = v; m.saltoEn = n + ' ' + en; } } A[n] = q; }
+          if (t > 0.5 && t < 0.9) { m.arranque = Math.min(m.arranque, yc); m.inclina = Math.max(m.inclina, tr); } if (t > 2 && t < 2.5) { m.sprint += yc / (0.5 * hz); m.vuelo = Math.max(m.vuelo, (Math.PI - R.dur) / s.omS); }
+          if (t > 2.8 && t < 3.1) m.ladea = Math.max(m.ladea, Math.abs(K.hips.rotation.z)); if (t > 6) m.frena = Math.max(m.frena, -tr);
+          if (tCae && t - tCae < 0.35) m.caida = Math.min(m.caida, yc); if (tCae && !m.enPaso && R.on) m.enPaso = t - tCae + dt; if (tCae && t - tCae > 0.8 && t < 6) m.despues = Math.max(m.despues, yc);
+        }
+        esc.remove(K.player); for (const k in m) if (typeof m[k] === 'number') m[k] = +m[k].toFixed(3); sale[voc + hz] = m;
+      }
+      return sale;
+    });
+    await p.close(); const a = r.atleta60, o = r.medica60;
+    const ok = [a, r.atleta30, r.atleta144].every(m => !m.nan && m.patina < 0.05 && m.hunde < 0.04 && Math.abs(m.arranque - a.arranque) < 0.03 && Math.abs(m.caida - a.caida) < 0.03)
+      && a.salto < 8 && a.arranque < a.sprint - 0.05 && a.inclina > 0.55 && a.inclina < 0.9 && a.caida < a.sprint - 0.07 && a.despues > a.sprint - 0.03 && a.enPaso < 0.06 && a.vuelo > o.vuelo && a.ladea > o.ladea + 0.08;
+    return { ok: !errs.length && ok, ...r, errores: errs };
   },
   // agarre de armas (solo dibujo): para TODAS las armas × 6 vocaciones, en reposo, caminando, apuntando y corriendo: ningún vértice de antebrazo o mano
   // dentro del tronco, la palma izquierda en su apoyo (salvo lo que el arma le deja correrse), muñecas sin torcer (menos de 1,5 rad), corriendo

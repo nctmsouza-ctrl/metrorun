@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 65 KB, 792 líneas
+## js/config.js — 66 KB, 816 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -690,7 +690,15 @@ _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada comp
 
 ## js/juego/personajes-anim.js — 38 KB, 624 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:404` `actitud:412` `SOSTEN:435` `correBrazos:437` `brazosArma:438` `poseArma:479` `_ikFK:520` `manoIzqIK:525` `piernaIK:567` `pieReposo:575` `footIK:600`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:412` `SOSTEN:435` `correBrazos:437` `brazosArma:438` `poseArma:479` `_ikFK:520` `manoIzqIK:525` `piernaIK:567` `pieReposo:575` `footIK:600`
+
+## js/juego/personajes-rumbo.js — 4 KB, 48 líneas
+_K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
+`rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
+
+## js/juego/personajes-parkour.js — 4 KB, 50 líneas
+_K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
+`parkourAnda:7` `parkourRitmo:27` `parkourPose:29` `parkourSuelo:41`
 
 ## js/juego/personajes-sigilo.js — 4 KB, 45 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
@@ -890,9 +898,9 @@ _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el úl
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:148` `redVida:160` `redEnemigosEstado:170` `redQuitar:222` `redAtaque:224` `updZombisRed:238`
 
-## js/core/camara.js — 28 KB, 429 líneas
+## js/core/camara.js — 29 KB, 430 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:183` `updUse:248` `SMK:268` `mkSmoke:269` `STM:279` `mkSteam:280` `SPL:290` `mkSplash:291` `MST:305` `mkMist:306` `updFX:320` `updAmbient:365`
+`dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:184` `updUse:249` `SMK:269` `mkSmoke:270` `STM:280` `mkSteam:281` `SPL:291` `mkSplash:292` `MST:306` `mkMist:307` `updFX:321` `updAmbient:366`
 
 ## js/juego/puertas-vista.js — 22 KB, 349 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

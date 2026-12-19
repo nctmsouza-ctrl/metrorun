@@ -35,7 +35,7 @@ function poseSigilo(s,hv,dt,K,air){
   S.punta=mz(0.32,0.05);S.talon=mz(0.2,0.1);S.empuja=mz(0.95,0.7);S.despega=mz(0.52,0.6);S.levanta=mz(CAM_.levanta,SIG_.levanta);
   S.fL=vuelta(s.phase-PASO0);S.fR=vuelta(s.phase-PASO0+Math.PI);
   S.y=mz(CAM_.cadera,lerp(SIG_.cadera,SIG_.caderaAnda,S.anda))-mz(0.016,0.008)*S.anda*Math.cos(2*S.fL-0.2)+0.004*k*Math.sin(K.animT*1.9);
-  const L=piernaSigilo(S.fL,S),D=piernaSigilo(S.fR,S),c=Math.cos(S.fL-0.15)*S.anda,l=Math.sin(S.fL)*S.anda; // c: pierna izquierda adelante · l: peso en la izquierda
+  const at=S.at=K.rumbo?K.rumbo.atW:0,paso=f=>piernaSigilo(f,S),L=pasoIdaVuelta(paso,S.fL,S.dur,at),D=pasoIdaVuelta(paso,S.fR,S.dur,at),c=Math.cos(S.fL-0.15)*S.anda,l=Math.sin(S.fL)*S.anda; // c: pierna izquierda adelante · l: peso en la izquierda
   const T=mz(0.07,SIG_.tronco*(s.aimT>0?0.7:1)),cad=-0.3*T,br=CAM_.brazos*c;
   const P_={hipsRX:cad,spRX:-0.35*T,chRX:-0.35*T,hdRX:0.8*T,hdRY:TJ.hdRY*0.5,hipsRY:-mz(0.09,0.06)*c,chRY:mz(0.17,0.1)*c,hipsRZ:mz(0.03,0.015)*l,hipsX:-mz(0.016,0.022)*l,bob:0,
     thLX:L.th-cad,knL:L.kn,anL:L.an,toL:L.to,thRX:D.th-cad,knR:D.kn,anR:D.an,toR:D.to,thLZ:mz(0.02,-0.09),thRZ:mz(-0.02,0.09),
