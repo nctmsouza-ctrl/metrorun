@@ -91,7 +91,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     if(o.em){p.emissive=new THREE.Color(color);p.emissiveIntensity=o.em;}
     if(o.op!=null&&o.op<1){p.transparent=true;p.opacity=o.op;p.depthWrite=false;}
     if(o.side)p.side=THREE.DoubleSide;
-    const m=new THREE.MeshStandardMaterial(p);M.set(k,m);return m;
+    const m=new THREE.MeshStandardMaterial(p);if(typeof TXSV!=="undefined")TXSV.mat(m,kind);M.set(k,m);return m;
   }
   const add=(geo,kind,color,o={})=>{const m=new THREE.Mesh(geo,material(kind,color,o));if(o.order)m.renderOrder=o.order;
     m.userData.une=geo.index!=null&&!o.op&&!o.vivo;group.add(m);return m;};
@@ -141,7 +141,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       g.fillStyle="#e6c22c";g.fillRect(0,0,w,th*.7);g.fillStyle="#3f9a5a";g.fillRect(0,th*.7,w,th*.45);
       g.fillStyle="rgba(10,12,14,.18)";for(let i=0;i<14;i++){const x=rnd(0,w);g.fillRect(x,rnd(0,h*.3),rnd(2,6),rnd(20,90));} // chorreo de hollín
     });
-    const m=new THREE.MeshStandardMaterial({map:t,roughness:.38,metalness:.05});M.set("mosaico",m);return m;
+    const m=new THREE.MeshStandardMaterial({map:t,roughness:.38,metalness:.05});if(typeof TXSV!=="undefined")TXSV.mat(m,"mosaico");M.set("mosaico",m);return m;
   }
   // friso con el nombre original, chico y gastado (el único texto: es de la estación, no un cartel nuevo)
   function matNombre(v="azul"){

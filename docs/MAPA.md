@@ -50,9 +50,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 9 KB, 138 líneas
-_FXAA 8 vecinos con suavizado subpíxel (mitiga el parpadeo de bordes en cubitos Vóxel HD) + grano suave al fina_
-`QUAL:67` `qCfg:73` `activeRainCount:74` `setQuality:75` `elegirCalidad:85` `mkRT:87` `resizePost:92` `pass:106` `renderPost:108`
+## js/core/postproceso.js — 14 KB, 201 líneas
+_lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
+`POSTFX:6` `setPostFX:7` `aoNivel:9` `AO_GLSL:24` `QUAL:108` `qCfg:114` `activeRainCount:115` `setQuality:116` `elegirCalidad:126` `mkRT:128` `resizePost:137` `pass:158` `renderPost:160`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -539,6 +539,10 @@ _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de
 _textura repetible pintada a mano, con su relieve y rugosidad_
 `PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:139` `pzDentro:142` `pzCaja:144` `pzBarra:154` `PZ_UV:163` `pzMancha:164` `pzHoja:169` `pzMata:171` `pzBaranda:174`
 
+## js/mundo/metro-fotos.js — 3 KB, 28 líneas
+_relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
+`juego:12` `poner:21`
+
 ## js/mundo/maipu-plaza-metro.js — 27 KB, 278 líneas
 _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
 `PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzFilas:82` `pzChoques:91` `PZC:113` `pzMuro:115` `pzDibujaEscala:122` `pzRelleno:140` `pzZonas:147` `pzMalla:157` `pzDibuja:163` `pzPuente:242` `maipuPlazaMetro:274`
@@ -886,9 +890,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 20 KB, 489 líneas
+## js/juego/hud.js — 21 KB, 500 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:457` `startGame:458`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:468` `startGame:469`
 
 ## js/juego/ciclo-aire.js — 14 KB, 225 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -981,8 +985,9 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
 
-## js/juego/ruben-vista.js — 3 KB, 37 líneas
-`RUBEN:6`
+## js/juego/ruben-vista.js — 23 KB, 246 líneas
+_esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
+`RUBEN:10`
 
 ## js/juego/ciclo-red.js — 5 KB, 97 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
@@ -1031,3 +1036,6 @@ _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no s
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`
+
+## js/juego/medidor.js — 2 KB, 35 líneas
+`CLAVE:6` `cuadro:8` `poner:19`
