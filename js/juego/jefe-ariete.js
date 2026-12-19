@@ -183,10 +183,12 @@ function ariEncara(e,ang,vel,dt){
   const ry=-ang-Math.PI/2,f=ariGiro(e.g.rotation.y,ry);
   e.g.rotation.y+=clamp(f,-vel*dt,vel*dt);return Math.abs(f);
 }
-// camina hacia (x,z) rodeando lo que tenga al frente
+// camina hacia (x,z): busca camino alrededor de los edificios (pesadillas-ruta.js) y esquiva lo que tenga al frente
 function ariCamina(e,x,z,vel,dt){
+  if(Math.hypot(x-e.x,z-e.z)>0.6)[x,z]=pesRumbo(e,x,z,dt);
+  const dp=Math.hypot(x-e.x,z-e.z),l1=Math.min(1.2,dp),l2=Math.min(2.6,dp); // no mira más allá del quiebre que sigue: la ruta pasa pegada a las esquinas
   const a=e.ari||e.sud||e.ten||e.aho||e.pes,ang=Math.atan2(z-e.z,x-e.x);let va=ang;
-  const libre=q=>!ariTopa(e,e.x+Math.cos(q)*1.2,e.z+Math.sin(q)*1.2)&&!ariTopa(e,e.x+Math.cos(q)*2.6,e.z+Math.sin(q)*2.6);
+  const libre=q=>!ariTopa(e,e.x+Math.cos(q)*l1,e.z+Math.sin(q)*l1)&&!ariTopa(e,e.x+Math.cos(q)*l2,e.z+Math.sin(q)*l2);
   if(!libre(ang)){
     if(!a.lado)a.lado=simRnd()<0.5?1:-1;
     busca:for(const g of [0.6,1.2,1.8,2.4])for(const l of [a.lado,-a.lado])if(libre(ang+g*l)){va=ang+g*l;a.lado=l;break busca;}

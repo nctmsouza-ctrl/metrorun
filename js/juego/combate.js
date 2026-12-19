@@ -220,7 +220,7 @@ function moveEnemy(e,dt){
   let b=eOverlap(e,nx,e.z),pu=b&&b.pu;if(!b)e.x=nx;
   let nz=e.z+e.vz*dt;
   b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
-  if((pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
+  if(e.puerta=!!(pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
   if(!ARENA.ya||!arenaDentro(e.x,e.z,20)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
   if(!e.air)e.y=groundYAt(e.x,e.z,e.y);
 }

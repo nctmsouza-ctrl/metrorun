@@ -806,9 +806,9 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:184` `avzLlama:194` `avzJefe:195` `avanzadaCalmar:201` `avanzadaEncender:210` `avanzadaSegura:217`
 
-## js/juego/jefe-ariete.js — 23 KB, 360 líneas
+## js/juego/jefe-ariete.js — 23 KB, 362 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:209` `arieteAire:211` `ariElige:213` `ariEmpieza:228` `ariLanza:241` `ariLlama:249` `ariArrolla:258` `arietePiensa:267` `arieteVer:343` `arieteRecibe:353`
+`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:211` `arieteAire:213` `ariElige:215` `ariEmpieza:230` `ariLanza:243` `ariLlama:251` `ariArrolla:260` `arietePiensa:269` `arieteVer:345` `arieteRecibe:355`
 
 ## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
 _agarre: solo la marca_
@@ -838,9 +838,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:89` `pesQuieta:90` `pesCielo:92` `pesAlto:94` `pesPiensa:97` `pesSabe:107` `pesAnda:113` `pesElige:136` `pesPrepara:142` `pesGolpe:150` `pesBota:155` `pesLlama:157` `pesVer:160` `pesRecibe:166` `pesModelo:172` `PES_PR:179` `pesPrueba:180`
 
-## js/juego/pesadillas-ruta.js — 6 KB, 84 líneas
-_0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado_
-`RUT:5` `RUT_V:7` `pesRutaPaso:8` `pesCelda:10` `pesRecta:19` `pesDerecho:31` `pesTraza:36` `pesRumbo:63`
+## js/juego/pesadillas-ruta.js — 8 KB, 109 líneas
+_avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente_
+`RUT:5` `RUT_V:7` `pesRutaPaso:8` `rutSigue:11` `rutCajas:20` `pesCelda:27` `pesRecta:40` `pesDerecho:53` `pesTraza:58` `pesRumbo:88`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_

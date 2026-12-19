@@ -1,23 +1,45 @@
 /* Metrorunners · js/juego/pesadillas-ruta.js — por dónde caminan las Pesadillas: si la línea recta está libre van derecho; si no, buscan camino alrededor
    de muros, rejas y esquinas (A* en celdas de 0,4 m, solo lo que haga falta mirar). Si no hay por dónde, acechan cerca en vez de empujar la pared.
-   Cada paso se calculan pocas rutas (RUT.porPaso) para no cargar al servidor. Corre igual solo y en el servidor. Script clásico: va después de pesadillas.js. */
+   Cada paso se calculan pocas rutas (RUT.porPaso) y una búsqueda larga sigue en el paso siguiente, para no cargar al servidor. También la usan los jefes (ariCamina). Corre igual solo y en el servidor. Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.4,R:70,max:9000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map()}; // R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
-RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;
+const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;RUT.hf=new Float32Array(RUT.max*8+9);RUT.hk=new Int32Array(RUT.max*8+9);
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-function pesRutaPaso(dt){RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}}
+function pesRutaPaso(dt){RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
+  const q=RUT.en;if(q){if(q.w===redMundo)rutSigue(q);else if(++q.n>120)RUT.en=null;}} // la sala que la pidió ya no corre: se suelta
+// avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
+function rutSigue(q){
+  const t0=performance.now();RUT.fin=t0+RUT.ms-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
+  if(!r.done){RUT.en=q;return;}
+  RUT.en=null;const {e,R}=q,v=r.value;if(e.hp<=0)return;
+  if(v){R.L=v.L;R.tope=!v.llega;R.vence=v.llega?2.5:5;}else{R.L=null;if(!rutJefe(e))pesLibra(e);}
+}
+const rutJefe=e=>!e.pes;
+// los jefes chocan con su propia regla, redonda (ariTopa); los demás, con eOverlap
+// cajas que pueden tapar un trozo de 4 × 4 m: se buscan una vez y sirven para sus 100 celdas
+function rutCajas(e,M,ix,iz){
+  const cx=Math.floor(ix/10),cz=Math.floor(iz/10),k=-1-((cx+2048)*4096+cz+2048);let L=M.get(k);if(L)return L;
+  const r=e.r+0.06,x0=cx*10*RUT.c-r,x1=(cx+1)*10*RUT.c+r,z0=cz*10*RUT.c-r,z1=(cz+1)*10*RUT.c+r,pisa=e.pisa??ARI.pisa;L=[];
+  for(const b of qBoxes(x0,x1,z0,z1))if(b.tag!=="f"&&b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1&&(!rutJefe(e)||b.y1>pisa&&b.y0<e.h))L.push(b);
+  M.set(k,L);return L;
+}
 // 0 libre · 1 puerta cerrada (la echa abajo si está cazando) · 2 tapado
 function pesCelda(e,M,ix,iz){
   const k=(ix+8192)*16384+iz+8192;let v=M.get(k);if(v!==undefined)return v;
-  const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.03,y=groundYAt(x,z,e.y);v=0;
+  const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.03;let y=null;v=0;
   if(x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)v=2;
-  else if(e.y>9&&y<9)v=2; // no salirse del piso de la torre
-  else for(const b of qBoxes(x-r,x+r,z-r,z+r)){if(b.tag==="f"||!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1&&y+e.h>b.y0+0.25&&y+0.3<b.y1))continue;if(b.pu)v=1;else{v=2;break;}}
+  else if(rutJefe(e)){
+    if(x<WX0+7||x>WX1-7||z<WZ0+7||z>WZ1-7)v=2;
+    else{const q=(e.r+0.05)**2;for(const b of rutCajas(e,M,ix,iz)){const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);if(dx*dx+dz*dz<q){v=2;break;}}}
+  }
+  else if(e.y>9&&(y=groundYAt(x,z,e.y))<9)v=2; // no salirse del piso de la torre
+  else for(const b of rutCajas(e,M,ix,iz)){if(!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1))continue;if(y===null)y=groundYAt(x,z,e.y);if(!(y+e.h>b.y0+0.25&&y+0.3<b.y1))continue;if(b.pu)v=1;else{v=2;break;}}
   M.set(k,v);return v;
 }
 // ¿cabe caminando derecho de (x0,z0) a (x1,z1)? Exacto: el tramo contra cada caja agrandada por su radio
 function pesRecta(e,x0,z0,x1,z1){
   const dx=x1-x0,dz=z1-z0,r=e.r-0.01;
+  if(rutJefe(e)){const n=Math.ceil(Math.hypot(dx,dz)/0.3);for(let i=1;i<=n;i++)if(ariTopa(e,x0+dx*i/n,z0+dz*i/n))return false;return true;}
   for(const b of qBoxes(Math.min(x0,x1)-r,Math.max(x0,x1)+r,Math.min(z0,z1)-r,Math.max(z0,z1)+r)){
     if(b.tag==="f"||e.y+e.h<=b.y0+0.25||e.y+0.3>=b.y1||b.pu&&e.prov>0)continue;
     let a=0,c=1;
@@ -33,18 +55,21 @@ function pesDerecho(e,x,z){
   return pesRecta(e,e.x,e.z,e.x+dx*k,e.z+dz*k)&&(d>30||!tapado(e.x+dx*k,e.y+0.9,e.z+dz*k,x,e.y+0.9,z));
 }
 // camino a (x,z): quiebres [[x,z]...] y si llega. El borde de la ventana cuenta como salida cuando la meta queda más lejos
-function pesTraza(e,x,z){
-  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=e.jx+e.r+(e.y>9?"@"+Math.round(e.y):"");let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=new Map());
-  const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0;
+function pesTraza(e,x,z){RUT.fin=Infinity;return rutTraza(e,x,z).next().value;}
+function* rutTraza(e,x,z){
+  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=(e.jx||e.variant)+e.r+(e.y>9?"@"+Math.round(e.y):"");let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=new Map());
+  const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0,al=Math.max(4,Math.ceil((e.r+1.2)/c)); // al: a cuántas celdas de una presa arrimada al muro se da por llegado
   const cel=(i,j)=>{const v=pesCelda(e,M,ox+i,oz+j);return v===1&&!pu?2:v;},px=i=>(ox+i+0.5)*c,pz=j=>(oz+j+0.5)*c;
   const metaTapada=!fuera&&cel(gi,gj)===2,heur=(i,j)=>{const a=Math.abs(i-gi),b=Math.abs(j-gj);return Math.max(a,b)+0.414*Math.min(a,b);};
-  const llega=(i,j)=>fuera?!i||!j||i===N-1||j===N-1:metaTapada?Math.abs(i-gi)<=4&&Math.abs(j-gj)<=4&&!tapado(px(i),e.y+0.9,pz(j),x,e.y+0.9,z):i===gi&&j===gj;
+  const llega=(i,j)=>fuera?!i||!j||i===N-1||j===N-1:metaTapada?Math.abs(i-gi)<=al&&Math.abs(j-gj)<=al&&!tapado(px(i),e.y+0.9,pz(j),x,e.y+0.9,z):i===gi&&j===gj;
   let si=R,sj=R;
   if(cel(R,R)===2){let m=9;for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){const d=Math.hypot(i,j);if(d<m&&cel(R+i,R+j)!==2&&pesRecta(e,e.x,e.z,px(R+i),pz(R+j))){m=d;si=R+i;sj=R+j;}}if(m===9)return null;}
-  const st=++RUT.k*2,H=[],pone=(f,k)=>{H.push([f,k]);let i=H.length-1;while(i){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}},
-    saca=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(a+1<H.length&&H[a+1][0]<H[m][0])m=a+1;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m;}}return t[1];};
+  const st=++RUT.k*2,A=RUT.hf,K=RUT.hk;let hn=0; // montón: A costo · K celda
+  const pone=(f,k)=>{let i=hn++;while(i){const p=(i-1)>>1;if(A[p]<=f)break;A[i]=A[p];K[i]=K[p];i=p;}A[i]=f;K[i]=k;},
+    saca=()=>{const r=K[0],f=A[--hn],k=K[hn];let i=0;for(;;){let a=2*i+1;if(a>=hn)break;if(a+1<hn&&A[a+1]<A[a])a++;if(A[a]>=f)break;A[i]=A[a];K[i]=K[a];i=a;}A[i]=f;K[i]=k;return r;};
   const a0=sj*N+si;G[a0]=0;F[a0]=-1;S[a0]=st;pone(heur(si,sj),a0);let fin=-1,mej=a0,mh=heur(si,sj),n=0;
-  while(H.length&&n++<RUT.max){
+  while(hn&&n++<RUT.max){
+    if(!(n&127)&&performance.now()>RUT.fin)yield;
     const k=saca();if(S[k]===st+1)continue;S[k]=st+1;const i=k%N,j=k/N|0,h=heur(i,j);
     if(llega(i,j)){fin=k;break;}if(h<mh){mh=h;mej=k;}
     for(const [di,dj,w] of RUT_V){
@@ -61,20 +86,20 @@ function pesTraza(e,x,z){
 const _rum=[0,0];
 // a qué punto caminar ahora para terminar en (x,z). Deja en a.R.tope si no hay por dónde llegar
 function pesRumbo(e,x,z,dt){
-  const a=e.pes,R=a.R||(a.R={t:0,L:null,x,z,vence:0,tope:false,ace:0});_rum[0]=x;_rum[1]=z;R.t-=dt;R.vence-=dt;
+  const a=e.pes||e.ari||e.sud||e.ten||e.aho,R=a.R||(a.R={t:0,L:null,x,z,vence:0,tope:false,ace:0});_rum[0]=x;_rum[1]=z;R.t-=dt;R.vence-=dt;
   if(R.t<=0){
     R.t=0.18+(e.id%5)*0.02;
     if(pesDerecho(e,x,z)){R.L=null;R.tope=false;}
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
-      if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&RUT.fichas>0&&RUT.gasto<RUT.ms){
-        RUT.fichas--;const t0=performance.now(),q=pesTraza(e,x,z);RUT.gasto+=performance.now()-t0;
-        R.x=x;R.z=z;if(q){R.L=q.L;R.tope=!q.llega;R.vence=q.llega?2.5:4;}else{R.L=null;pesLibra(e);}
+      if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.ms){
+        RUT.fichas--;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutTraza(e,x,z)});
       }else if(R.L&&R.L.length>1&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
     }
   }
   if(!R.L)return _rum;
   while(R.L.length&&Math.hypot(R.L[0][0]-e.x,R.L[0][1]-e.z)<0.3){R.L.shift();if(!R.L.length&&!R.tope){R.L=null;R.t=0;return _rum;}}
+  if(!R.L.length&&!e.pes)return _rum; // un jefe sin paso empuja hacia la presa: su propia IA decide saltar, golpear o volver
   if(!R.L.length){ // hasta aquí se puede: ronda buscando la pasada, no se queda contra el muro
     if((R.ace-=dt)<=0){R.ace=simRR(0.6,1.8);for(let i=0;i<6;i++){const g=simRnd()*6.283,r=simRR(2,5),q=[e.x+Math.cos(g)*r,e.z+Math.sin(g)*r];if(pesRecta(e,e.x,e.z,q[0],q[1])){R.L.push(q);break;}}}
     if(!R.L.length){_rum[0]=e.x;_rum[1]=e.z;return _rum;}
