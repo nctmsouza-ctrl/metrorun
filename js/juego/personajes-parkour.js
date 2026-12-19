@@ -29,7 +29,7 @@ function parkourRitmo(om,hv,K){const p=K.pk;if(!p)return om;
 function parkourPose(s,hv,K){
   const p=K.pk,R=K.paso,TJ=K.TJ;if(!p||p.w<0.01)return;
   const E=p.E,g=p.corre*p.w,m=(R.on?R.m:0)*p.w,in_=E.inclina*g*(1-(K.rumbo?K.rumbo.atW:0))+0.3*p.arr*p.w+p.tr.x*p.w+1.3*Math.max(0,p.cae.x)*p.w;
-  const ya=-TJ.spRX-TJ.chRX,q=(ya+in_)*p.entra,mas=(q>0?E.tronco*Math.tanh(q/E.tronco):q)*g+ya*p.entra*(1-g)-ya; // con tope suave: ni el arranque más fuerte lo dobla en dos
+  const ya=-TJ.spRX-TJ.chRX,q=(ya+in_)*p.entra*(1-0.55*(R.lado||0)),mas=(q>0?E.tronco*Math.tanh(q/E.tronco):q)*g+ya*p.entra*(1-g)-ya; // con tope suave: ni el arranque más fuerte lo dobla en dos. De lado, más erguido: apunta
   TJ.spRX-=mas*0.5;TJ.chRX-=mas*0.5;TJ.hdRX+=mas*0.85; // la vista queda en el horizonte
   const k=1+(E.brazos*(0.6+0.4*m)+0.35*p.arr)*g;for(const n of ["shLX","shRX"])TJ[n]=-0.1+(TJ[n]+0.1)*k; // los brazos impulsan
   TJ.chRY*=1+E.hombros*g;TJ.hdRY-=TJ.chRY*E.hombros*0.4*g;
