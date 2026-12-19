@@ -12,7 +12,7 @@ Doble clic en `index.html`, o `npm start` y abrir http://127.0.0.1:3000. Con ami
 ## Trabajar en el código
 Reglas: `ESTANDAR.md`. Qué leer: `docs/INDICE.md`. Estado: `ROADMAP.md`.
 
-Entrada `index.html`; juego en `js/core`, `js/mundo` y `js/juego` (scripts clásicos, el orden de carga importa); Three.js r128 en `vendor/`.
+Entrada `index.html`; juego en `js/core`, `js/mundo` y `js/juego` (scripts clásicos, el orden de carga importa); Three.js r187 en `vendor/`.
 
 ## Créditos
 Texturas del metro a partir de fotos de Wikimedia Commons: autores y licencias en `img/tex/metro/CREDITOS.md`.

@@ -172,10 +172,10 @@ vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(
 `};
 function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: piezas de los trajes, que no tapan la mira (trajeMira) · piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
   const I=g&&g.userData.img;
-  if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
+  if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
   // modelo con textura horneada (color, relieve y material): parte con el color por vértice y cambia a la textura cuando las tres imágenes cargan
-  const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,skinning:piel!==false,roughness:0.86,metalness:0,envMapIntensity:0.6});
+  const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0,envMapIntensity:0.6});
   // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
   // y un borde de luz fría separa la silueta del fondo oscuro. En las manos de la primera persona, tan cerca de la cámara, todo va más apagado.
   if(piel===false&&brillo==null)m.color.setScalar(0.8);
@@ -186,10 +186,10 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
     sh.fragmentShader="uniform float cvBrillo,cvBorde,cvRopa,cvTope,cvSat,cvCinta;\n"+ROPA.glsl+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo*cvCinta;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;")
-      .replace("vec3 outgoingLight =",`if(cvRopa>0.){
- reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseColor,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
+      .replace("vec3 totalDiffuse =",`if(cvRopa>0.){
+ reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseContribution,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
-vec3 outgoingLight =`)
+vec3 totalDiffuse =`)
       .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=max(cvRopaLuz(gl_FragColor.rgb,1.-cvSat),0.);\n#include <tonemapping_fragment>");
     if(calado)sh.fragmentShader="uniform float cvHueco,cvRadio;uniform vec2 cvMedio;\n"+sh.fragmentShader.replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
  if(vViewPosition.z<cvHueco){float q=smoothstep(cvRadio*1.3,cvRadio*.7,distance(gl_FragCoord.xy,cvMedio))*.9;vec2 p=mod(floor(gl_FragCoord.xy),2.);if(q>(p.x+2.*mod(p.x+p.y,2.)+.5)/4.)discard;}`);};
@@ -205,7 +205,7 @@ vec3 outgoingLight =`)
 // el interior oscuro de las gafas y refleja el entorno de verdad (transmisión delgada de MeshPhysicalMaterial: el reflejo no se apaga con la transparencia)
 function matCristal(g){
   if(g.userData.matC)return g.userData.matC;
-  const c=g.userData.matC=new THREE.MeshPhysicalMaterial({vertexColors:true,skinning:true,roughness:PGLB.cristal.rug,metalness:PGLB.cristal.metal,transmission:PGLB.cristal.paso,transparent:true,
+  const c=g.userData.matC=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:PGLB.cristal.rug,metalness:PGLB.cristal.metal,transmission:PGLB.cristal.paso,transparent:true,
     envMapIntensity:PGLB.cristal.entorno,clearcoat:1,clearcoatRoughness:0.04,depthWrite:false});
   const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}
   return c;}

@@ -10,7 +10,7 @@ catch(e){
   throw new Error("WebGL no disponible");
 }
 renderer.setPixelRatio(1);
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
 // brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al mostrarse se calculan ese mismo cuadro

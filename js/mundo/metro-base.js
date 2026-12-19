@@ -171,7 +171,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
   };
   const wall=(x,y,z,w,h,d,kind="concrete",color=0xffffff,solid=false)=>block(group,x,y,z,w,h,d,color,solid);
   const light=(x,y,z,color=0xf3e4bd,intensity=.75,distance=18)=>{
-    const l=new THREE.PointLight(color,intensity*.21,distance);
+    const l=new THREE.PointLight(color,intensity*.21,distance,1);
     l.position.set(x,y,z);
     group.add(l);
     return l;

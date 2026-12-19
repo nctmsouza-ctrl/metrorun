@@ -16,7 +16,7 @@ const _trajeArchivo=()=>Promise.resolve();
 const tex=(c0,c1)=>{const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d"),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);};
 const glowTex=tex("rgba(255,255,255,1)","rgba(255,255,255,0)"),smokeTex=tex("rgba(255,255,255,0.8)","rgba(255,255,255,0)");
 function matPiel(g){const m=new THREE.MeshStandardMaterial({vertexColors:true,skinning:true,roughness:0.8});const I=g.userData.img;
-  if(I&&I.length>2){const T=I.map((im,j)=>{const t=new THREE.Texture(new Image());t.flipY=false;if(!j)t.encoding=THREE.sRGBEncoding;t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));return t;});
+  if(I&&I.length>2){const T=I.map((im,j)=>{const t=new THREE.Texture(new Image());t.flipY=false;if(!j)t.colorSpace=THREE.SRGBColorSpace;t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));return t;});
     g.userData.lista=Promise.all(T.map(t=>t.image.decode().then(()=>{t.needsUpdate=true;}))).then(()=>{m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;});}
   return m;}
 function matCristal(){return new THREE.MeshPhysicalMaterial({color:0x223330,roughness:0.05,metalness:0.3,skinning:true,transparent:true,opacity:0.8});}
@@ -26,7 +26,7 @@ function matCristal(){return new THREE.MeshPhysicalMaterial({color:0x223330,roug
 <script src="../js/juego/ruben-vista.js"></script>
 <script>
 const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(1);r.setSize(innerWidth,innerHeight);
-r.outputEncoding=THREE.sRGBEncoding;r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
+r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.shadowMap.enabled=true;document.body.appendChild(r.domElement);
 const sc=new THREE.Scene();sc.background=new THREE.Color(Q.get("fondo")==="claro"?0x8a9099:0x1a1d22);
 const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.01,50);
 sc.add(new THREE.HemisphereLight(0xbcd0ff,0x2a2420,0.45));const k=new THREE.DirectionalLight(0xffe2c0,1.6);k.position.set(-1.5,3,-2.5);sc.add(k);

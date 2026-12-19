@@ -100,8 +100,9 @@ const floor=new THREE.Mesh(
     map:asphalt,
     normalMap:PBR_ASPH.normalMap,
     normalScale:new THREE.Vector2(1.05,1.05),
-    roughnessMap:PBR_ASPH.roughnessMap,
-    roughness:1,
+    // asfalto mojado, casi espejo, como en la Alfa: ahí la foto img/tex/asfalto-rough.webp nunca llegaba a la tarjeta de video.
+    // Para un asfalto más seco y con charcos: roughnessMap:PBR_ASPH.roughnessMap y roughness:1
+    roughness:0,
     metalness:0.08,
     envMapIntensity:1.35
   })

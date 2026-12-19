@@ -49,7 +49,7 @@ const vistaPrevia={
   /* ---- escenario: vestíbulo de la estación, escalera a la superficie y la bruma de afuera ---- */
   armar(){
     const T=THREE,e=this.esc=new T.Scene(),r=this.r;
-    r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+    r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;
     e.background=new T.Color(0x060706);e.fog=new T.FogExp2(0x12140f,0.034);
     this.cam=new T.PerspectiveCamera(34,16/9,0.1,80);
     this.cp=new T.Vector3(0.3,0.62,-7.7);this.ct=new T.Vector3(0.3,1.6,2);

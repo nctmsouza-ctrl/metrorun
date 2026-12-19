@@ -1,8 +1,8 @@
 # Técnico
 
-Juego web en **Three.js r128** (`vendor/three.min.js`). Scripts clásicos que comparten el ámbito global: **el orden en `index.html` importa**. Entrada `index.html`, estilos en `css/`, lógica en `js/core/`, `js/mundo/` y `js/juego/`, números en `js/config.js`. Contratos entre archivos: `INTERFACES.md`.
+Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico con el global `THREE`). Scripts clásicos que comparten el ámbito global: **el orden en `index.html` importa**. Entrada `index.html`, estilos en `css/`, lógica en `js/core/`, `js/mundo/` y `js/juego/`, números en `js/config.js`. Contratos entre archivos: `INTERFACES.md`.
 
-**Pendiente:** migrar Three.js r128 a la versión actual es el primer hilo grande después de la Alfa. Hasta entonces no se actualiza.
+**Three.js:** `npm run three` arma `vendor/three.min.js` desde `node_modules/three`. `tools/three/entrada.js` guarda lo que mantiene la imagen de la Alfa (colores sin sRGB, fuerza y caída de las luces, una sola UV por material) y `tools/empaquetar-three.js` los dos parches al código de Three. Si una versión nueva mueve algo de eso, el armado falla y dice qué línea. En `onBeforeCompile`: `vUv` sigue valiendo en el fragmento; el color difuso es `material.diffuseContribution` y la salida, `#include <opaque_fragment>`.
 
 ## Comandos
 - `npm i` y `npx playwright install chromium`, una vez.

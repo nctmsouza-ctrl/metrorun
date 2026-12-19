@@ -27,6 +27,6 @@ En los docs, **Hecho** está en el código, **Definido** lo dijo Matías y falta
 - Seguro al morir: qué se conserva.
 
 ## Después de la Alfa
-1. **Migrar Three.js r128 a la versión actual**: primer hilo grande, solo y sin otras tareas en paralelo.
+1. **Three.js r187**: hecho en la rama `claude/three-actual`, por jugar y aprobar.
 2. Rehacer todos los jefes y mobs al estilo del Sudario (`enemigos.md`).
 3. Llevar la técnica de texturas del metro a todo el mapa (`arte-y-sonido.md`).

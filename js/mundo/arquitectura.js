@@ -292,7 +292,7 @@ function alisar(m){const q=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,
     s.vertexShader="varying vec2 vLiso;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vLiso=uv;");
     s.fragmentShader="varying vec2 vLiso;\n"+s.fragmentShader;R("#include <envmap_common_pars_fragment>","#include <envmap_common_pars_fragment>\n#define envMapIntensity (floor(vLiso.y+.01)*.01)");
     R("#include <roughnessmap_fragment>","float roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
-    R("gl_FragColor = vec4( outgoingLight, diffuseColor.a );","gl_FragColor = vec4( vLiso.y<-1. ? diffuseColor.rgb : outgoingLight, diffuseColor.a );");};return m;}
+    R("#include <opaque_fragment>","#include <opaque_fragment>\nif(vLiso.y<-1.)gl_FragColor.rgb=diffuseColor.rgb;");};return m;}
 let ALI=null; // aspereza y brillo del material que se está agregando
 function abat(k,ext){const li=alisoDe(k);ALI=li&&li.m;if(li)k=li.k;
   const key=k+ACH;

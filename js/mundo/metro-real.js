@@ -126,7 +126,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     g.rotateY(-Math.atan2(z1-z0,x1-x0));g.translate((x0+x1)/2,y0+h/2,(z0+z1)/2);
     mat.side=THREE.DoubleSide;const m=new THREE.Mesh(g,mat);m.userData.une=true;group.add(m);return m;
   }
-  function luz(x,y,z,col=0xf3e4bd,i=1,dist=24){const l=new THREE.PointLight(col,i*.21,dist);l.position.set(x,y,z);group.add(l);return l;}
+  function luz(x,y,z,col=0xf3e4bd,i=1,dist=24){const l=new THREE.PointLight(col,i*.21,dist,1);l.position.set(x,y,z);group.add(l);return l;}
 
   // ---- mosaico del andén: franjas de azulejo azul (marino abajo, celeste y blanco arriba) + línea amarilla y verde ----
   function matMosaico(){

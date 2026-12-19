@@ -304,7 +304,7 @@ function agarreMide(K){
     const g=m.geometry,L=_AGV[K.clave]||(_AGV[K.clave]=(()=>{const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,o=[],es=new Set(["elL","wrL","elR","wrR"].map(h=>H.indexOf(h)));
       for(let i=0;i<g.attributes.position.count;i++){let w=0,t=1e-9;for(let k=0;k<4;k++){const x=sw.array[i*4+k];t+=x;if(es.has(si.array[i*4+k]))w+=x;}if(w/t>0.8)o.push(i);}return o;})());
     const inv=new THREE.Matrix4().copy(K.chest.matrixWorld).invert();m.skeleton.update();
-    for(const i of L){m.boneTransform(i,p.fromBufferAttribute(g.attributes.position,i));p.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+    for(const i of L){m.applyBoneTransform(i,p.fromBufferAttribute(g.attributes.position,i));p.applyMatrix4(m.matrixWorld).applyMatrix4(inv);
       const d=_dentro(K.torso,p.x,p.y,p.z,0);r.n++;if(d>0.004){r.dentro++;if(d>r.hondo)r.hondo=d;}}
   }
   return r;

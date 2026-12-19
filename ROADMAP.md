@@ -16,7 +16,7 @@ Matías juega la Alfa en el 3001 (plaza, metro, malls y torre médica) y dice c�
 Casi todo está **por jugar**: falta que Matías lo apruebe.
 
 ## Después de la Alfa, en orden
-1. Migrar Three.js r128 a la versión actual (primer hilo grande).
+1. Three.js r187: hecho en la rama `claude/three-actual`, por jugar y aprobar antes de unir a main.
 2. Rehacer todos los jefes y mobs al estilo del Sudario.
 3. Texturas con fotos en todo el mapa.
 4. Lo definido y por hacer: salida escondida del refugio, salas con niveles, infección, tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
