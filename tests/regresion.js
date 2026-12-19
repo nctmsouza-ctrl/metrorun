@@ -19,7 +19,7 @@ async function abrir(b, url = URL) {
 
 // Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
 // ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
-const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
+const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
 const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
 const PRUEBAS = {
   // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
@@ -266,6 +266,42 @@ const PRUEBAS = {
     });
     await p.close();
     return { ok: !errs.length && !r.nan && r.patina < 0.04 && r.hunde < 0.03 && r.zancada > 0.15 && r.pecho < 0.15 && r.cerca > 0.07 && r.salto < 0.4, ...r, errores: errs };
+  },
+  // carrera propia de la Atleta (solo dibujo), con la física de verdad: arranca, dobla, frena, salta y cae corriendo. El pie apoyado no patina ni se hunde, ninguna parte salta
+  // de un cuadro a otro, al arrancar y al caer la cadera baja y vuelve, al caer el paso sigue de inmediato, y con 30 o 144 cuadros se mueve igual
+  async parkour(b) {
+    const { p, errs } = await abrir(b);
+    const r = await p.evaluate(() => {
+      const w = new THREE.Vector3(), esc = new THREE.Scene(), sale = {};
+      for (const [voc, hz] of [['atleta', 60], ['atleta', 30], ['atleta', 144], ['medica', 60]]) {
+        const K = iniciarPose(crearCuerpo(voc)), s = nuevoEstado(), dt = 1 / hz, F = {}, A = {}, m = { patina: 0, cuando: '', hunde: 0, hundeEn: '', salto: 0, saltoEn: '', nan: 0, arranque: 9, inclina: 0, sprint: 0, caida: 9, despues: 0, enPaso: 0, ladea: 0, frena: -9, vuelo: 0 };
+        esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, phv: 0, lead: 1 });
+        // 0-0,5 quieto · 0,5 arranca con Shift · 2,5 a 3,1 dobla · 4 salta · cae cerca de 4,7 · 6 suelta todo
+        let aire = false, tCae = 0;
+        for (let k = 0; k < 7 * hz; k++) {
+          const t = k * dt, anda = t > 0.5 && t < 6, j = { st: s, cam: { yaw: 0 }, fp: false };
+          if (t > 4 && !aire && !tCae) { aire = true; s.onGround = false; s.vy = 9; }
+          const hv0 = Math.hypot(s.vx, s.vz), hv = anda ? Math.min(10.5, hv0 + (hv0 < 6.5 ? 24 : 4) * dt) : t >= 6 ? Math.max(0, hv0 - 20 * dt) : 0, giro = t > 2.5 && t < 3.1 ? 2.4 : 0;
+          s.face += giro * dt; s.sprinting = anda && hv > 6.5; s.vx = -Math.sin(s.face) * hv; s.vz = -Math.cos(s.face) * hv; s.x += s.vx * dt; s.z += s.vz * dt;
+          if (aire) { s.y += s.vy * dt; s.vy -= 32 * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.onGround = true; aire = false; tCae = t; s.sq = 0.74; } }
+          if (!aire) { s.sqv += (1 - s.sq) * 180 * dt; s.sqv *= Math.max(0, 1 - 14 * dt); s.sq += s.sqv * dt; }
+          animarCuerpo(s, K, dt, { ix: 0, iz: anda ? 1 : 0 }, { x: s.x, y: s.y, z: s.z }, false); K.player.updateMatrixWorld(true);
+          const R = K.paso, yc = K.hips.position.y, tr = -(K.spine.rotation.x + K.chest.rotation.x), en = t.toFixed(2);
+          for (const l of ['L', 'R']) { const g = K['leg' + l]; g.to.getWorldPosition(w); if (w.x !== w.x) m.nan++; if (s.onGround && 3 * V - w.y > m.hunde) { m.hunde = 3 * V - w.y; m.hundeEn = en; }
+            if (s.onGround && R.on && R.g > 0.9 && R['f' + l] < R.dur && t - tCae > 0.1) { if (!F[l]) F[l] = w.clone(); else { const q = Math.hypot(w.x - F[l].x, w.z - F[l].z); if (q > m.patina) { m.patina = q; m.cuando = en; } } } else F[l] = null; }
+          for (const n of ['head', 'chest', 'hips']) { K[n].getWorldPosition(w); const q = [w.x - s.x, w.y - s.y, w.z - s.z]; if (A[n]) { const v = Math.hypot(...q.map((x, i) => x - A[n][i])) / dt; if (v > m.salto) { m.salto = v; m.saltoEn = n + ' ' + en; } } A[n] = q; }
+          if (t > 0.5 && t < 0.9) { m.arranque = Math.min(m.arranque, yc); m.inclina = Math.max(m.inclina, tr); } if (t > 2 && t < 2.5) { m.sprint += yc / (0.5 * hz); m.vuelo = Math.max(m.vuelo, (Math.PI - R.dur) / s.omS); }
+          if (t > 2.8 && t < 3.1) m.ladea = Math.max(m.ladea, Math.abs(K.hips.rotation.z)); if (t > 6) m.frena = Math.max(m.frena, -tr);
+          if (tCae && t - tCae < 0.35) m.caida = Math.min(m.caida, yc); if (tCae && !m.enPaso && R.on) m.enPaso = t - tCae + dt; if (tCae && t - tCae > 0.8 && t < 6) m.despues = Math.max(m.despues, yc);
+        }
+        esc.remove(K.player); for (const k in m) if (typeof m[k] === 'number') m[k] = +m[k].toFixed(3); sale[voc + hz] = m;
+      }
+      return sale;
+    });
+    await p.close(); const a = r.atleta60, o = r.medica60;
+    const ok = [a, r.atleta30, r.atleta144].every(m => !m.nan && m.patina < 0.05 && m.hunde < 0.04 && Math.abs(m.arranque - a.arranque) < 0.03 && Math.abs(m.caida - a.caida) < 0.03)
+      && a.salto < 5.5 && a.arranque < a.sprint - 0.05 && a.inclina > 0.55 && a.inclina < 0.9 && a.caida < a.sprint - 0.07 && a.despues > a.sprint - 0.03 && a.enPaso < 0.06 && a.vuelo > o.vuelo && a.ladea > o.ladea + 0.08;
+    return { ok: !errs.length && ok, ...r, errores: errs };
   },
   // agarre de armas (solo dibujo): para TODAS las armas × 6 vocaciones, en reposo, caminando, apuntando y corriendo: ningún vértice de antebrazo o mano
   // dentro del tronco, la palma izquierda en su apoyo (salvo lo que el arma le deja correrse), muñecas sin torcer (menos de 1,5 rad), corriendo

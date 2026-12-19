@@ -56,6 +56,8 @@ const CONFIG = {
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
+    camaraCaida: 0.6,      // cuánto acompaña la cámara al cuerpo al caer corriendo (tercera persona)
+    camaraTira: 0.45,      // m que se queda atrás la cámara al arrancar fuerte
     camara1P: 1,           // cuánto se mece la vista con los pasos en primera persona (0: nada)
     camara3P: 1,           // lo mismo en tercera persona, mucho más suave
     ladeo: 0.07,           // cuánto se ladea la cámara al girar corriendo en tercera persona
@@ -63,6 +65,27 @@ const CONFIG = {
     fovImpulso: 2.5,       // grados de más mientras se acelera a fondo
     viento: 0.05,          // volumen del viento en los oídos a velocidad tope (0: sin viento)
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
+  },
+
+  /* ---- La carrera propia, por vocación (solo dibujo). La que no está aquí corre como siempre ---- */
+  parkour: {
+    atleta: {
+      tronco: 0.85,        // rad: lo más que se echa adelante el tronco, en el arranque más fuerte
+      inclina: 0.1,        // rad: cuánto más echado adelante va el tronco al correr
+      punta: 0.2,          // rad: cuánto levanta el talón al pisar (cae en la punta del pie)
+      zancada: 0.09,       // en sprint, cuánto menos seguidos son los pasos: más largos y con más vuelo
+      brazos: 0.2,         // cuánto más bracea
+      hombros: 0.3,        // cuánto más giran los hombros contra la cadera
+      arranque: 0.4,       // s que dura el arranque
+      pasosArranque: 0.22, // cuánto más seguidos son los pasos al arrancar
+      bajaArranque: 0.07,  // m que baja la cadera al arrancar
+      bajaGiro: 0.06,      // m que baja al doblar fuerte
+      bajaFreno: 0.08,     // m que baja al frenar
+      ladea: 0.22,         // rad: cuánto más se ladea entero al doblar fuerte
+      frena: 0.22,         // rad: cuánto se echa atrás el tronco al frenar
+      resorte: 13,         // qué tan rápido se asienta el tronco (más bajo: más suelto)
+      caida: 0.14          // m que se hunde al caer corriendo desde un salto normal
+    }
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */

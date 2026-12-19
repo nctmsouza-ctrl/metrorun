@@ -44,7 +44,8 @@ function medidaPaso(s,hv,R){
   R.del=lerp(lerp(0.28,0.36,x),0.27,R.m);R.largo=lerp(lerp(0.5,0.73,x),0.6,R.m); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo. En sprint pisa más debajo del cuerpo: así la cadera va alta y la rodilla casi recta
   R.dur=clamp(R.largo*om/Math.max(hv,0.5),0.5,2.9);R.largo=R.dur*hv/om;
   const vuelo=(Math.PI-R.dur)/om;
-  R.alto=lerp(lerp(0.75,0.73,x),CONFIG.carrera.cadera,R.m);R.hunde=lerp(0.03,0.012,R.m)*CONFIG.carrera.peso*R.g;R.arco=Math.min(0.05,9.8*vuelo*vuelo/8);
+  R.alto=lerp(lerp(0.75,0.73,x),CONFIG.carrera.cadera,R.m);R.hunde=lerp(0.03,0.012,R.m)*CONFIG.carrera.peso*R.g;R.arco=Math.min(R.pk?0.075:0.05,9.8*vuelo*vuelo/8);R.punta=0;
+  if(R.pk){R.alto-=R.pk.baja;R.punta=R.pk.E.punta*R.pk.corre;}
   R.fL=vuelta(s.phase-PASO0);R.fR=vuelta(s.phase-PASO0+Math.PI);
   return R;
 }
@@ -54,7 +55,7 @@ function altoPaso(f,R){const u=f%Math.PI;
   const v=(u-R.dur)/(Math.PI-R.dur);return R.alto+R.arco*4*v*(1-v);}
 // pierna de apoyo, q: 0 al tocar, 1 al despegar. El talón se levanta girando sobre la punta
 function piernaApoyo(q,R){
-  const p=0.06*(1-R.m)*(1-suave(q/0.2))-1.1*suave((q-0.4)/0.6)*lerp(0.7,1,R.g),cp=Math.cos(p),sp=Math.sin(p);
+  const p=(R.punta?0:0.06*(1-R.m))*(1-suave(q/0.2))-R.punta*(1-suave(q/0.4))-1.1*suave((q-0.4)/0.6)*lerp(0.7,1,R.g),cp=Math.cos(p),sp=Math.sin(p);
   const ad=R.del-R.largo*q-V*(sp+5*cp),dy=3*V+V*cp-5*V*sp-altoPaso(q*R.dur*0.9999,R),al=31*V*0.998,d=Math.min(al,Math.hypot(ad,dy));
   const {X,kn}=piernaIK(0,dy,-ad,d,0);
   return {th:X,kn,fp:p,to:clamp(-p,0,0.95)};
@@ -80,8 +81,8 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   const {CJ,TJ,flipG,rig,hips,kitM,legL,legR,spine,coatG,chest,packG,antG,neck,head,hairG,armL,armR}=K;
   const a=clamp(hv/9,0,1.4),t=K.animT,dashing=s.dashT>0,air=!s.onGround,lead=s.lead>0;
   for(const k of JN)TJ[k]=0;
-  const R=K.paso||(K.paso={}),ru=K.rumbo||{atW:0,e:0,w:0},at=ru.atW;R.at=at;R.lado=Math.abs(Math.sin(ru.e))*ru.w;R.on=false; // el paso de carrera de este cuadro (medidaPaso); on: manda sobre la cadera y los pies
-  const crouch=clamp((1-s.sq)*2.6,0,1);
+  const R=K.paso||(K.paso={}),ru=K.rumbo||{atW:0,e:0,w:0},at=ru.atW;R.at=at;R.pk=K.pk;R.lado=Math.abs(Math.sin(ru.e))*ru.w;R.on=false; // el paso de carrera de este cuadro (medidaPaso); on: manda sobre la cadera y los pies
+  const crouch=clamp((1-s.sq)*2.6,0,1)*(1-(K.pk?0.85*K.pk.corre:0)); // corriendo, la caída la recibe parkourAnda
   if(s.trepa!=null){ // trepando: mano de un lado y pierna del otro suben juntas
     const i=0.5+0.5*Math.sin(s.trepa),d=1-i;
     TJ.shLX=lerp(1.9,2.8,i);TJ.elL=lerp(1.5,0.2,i);TJ.shRX=lerp(1.9,2.8,d);TJ.elR=lerp(1.5,0.2,d);TJ.shLZ=-0.12;TJ.shRZ=0.12;
@@ -193,7 +194,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     medidaPaso(s,hv,R);const anda=f=>runLeg(f+PASO0,hv,w),trota=f=>piernaCarrera(f,hv,R),l=pasoIdaVuelta(anda,R.fL,R.dur,at),r=pasoIdaVuelta(anda,R.fR,R.dur,at),g=R.g,m=R.m,cm=k=>lerp(cr(MC[k],u),cr(MC_SPRINT[k],u),m);
     if(g>0){R.on=true;R.L=pasoIdaVuelta(trota,R.fL,R.dur,at);R.R=pasoIdaVuelta(trota,R.fR,R.dur,at);
       for(const k of ["th","kn","an","to"]){l[k]=lerp(l[k],R.L[k],g);r[k]=lerp(r[k],R.R[k],g);}}
-    const D=Math.max(Math.exp(-(s.runT||0)/(s.sprinting?4.4:3.2)),clamp(s.acc/18,0,1)*0.9);s.driveD=D;
+    const D=Math.max(Math.exp(-(s.runT||0)/(s.sprinting?4.4:3.2)),clamp(s.acc/18,0,1)*0.9)*clamp(1+s.acc/10,0,1);s.driveD=D; // al frenar no hay empuje: sin esto, el tronco se iba adelante de golpe justo antes de parar
     const Ls=(lerp(0.14,0.12,m)+0.62*lerp(D,D*D*D*D,m)+0.03*aa)*(1-0.55*w)*(1-0.85*at)+CONFIG.carrera.inclina*m; /* en sprint, la inclinación del arranque se va en un segundo */TJ.hipsRX=-0.3*Ls+0.09*aa*(1-0.5*w)*Math.sin(2*fL+0.6)*(1-0.5*g);TJ.spRX=-0.35*Ls;TJ.chRX=-0.35*Ls;TJ.hdRX=(Ls-0.1)/0.7;
     TJ.thLX=l.th-TJ.hipsRX;TJ.knL=l.kn;TJ.anL=l.an;TJ.toL=l.to;TJ.thRX=r.th-TJ.hipsRX;TJ.knR=r.kn;TJ.anR=r.an;TJ.toR=r.to;
     TJ.thLZ=lerp(-0.02,0.04,g);TJ.thRZ=-TJ.thLZ; // corriendo, los pies caen casi en una línea
@@ -326,7 +327,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.hdRX+=0.3*crouch;
   }
   poseSigilo(s,hv,dt,K,air);
-  actitud(s,hv,K);
+  actitud(s,hv,K);parkourPose(s,hv,K);
   brazosArma(s,hv,K);
   TJ.spRZ+=-s.bank*0.8-TJ.hipsRZ*0.6;TJ.chRZ+=-s.bank*0.4-TJ.hipsRZ*0.3;TJ.hdRZ=s.bank*0.5;
   TJ.wrL=-0.2*TJ.elL;TJ.wrR=TJ.wrR||-0.2*TJ.elR;TJ.nkRX=-TJ.hdRX*0.3;
