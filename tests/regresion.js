@@ -220,7 +220,7 @@ const PRUEBAS = {
           animarCuerpo(s, K, dt, { ix: 0, iz: 1 }, { x: s.x, y: 0, z: s.z }, false); K.player.updateMatrixWorld(true);
           if (k === 180) f0 = s.phase; if (k < 180) continue;
           for (const l of ['L', 'R']) { const leg = K['leg' + l]; leg.to.getWorldPosition(w); m.hunde = Math.max(m.hunde, 3 * V - w.y);
-            const S = vel < 3 ? K.sigPaso : K.paso, q = S['f' + l] / S.dur; if (voc === 'medica' && vel === 10.5 && q > 0.4 && q < 0.6) d.medio = Math.max(d.medio, -leg.kn.rotation.x);
+            const S = vel < 3 ? K.sigPaso : K.paso, q = S['f' + l] / S.dur; if (voc === 'medica' && vel === 10.5 && !giro && q > 0.4 && q < 0.6) d.medio = Math.max(d.medio, -leg.kn.rotation.x);
             if (q < 1 && q > (vel < 3 ? S.talon : -1)) { if (!F[l]) F[l] = w.clone(); else m.patina = Math.max(m.patina, Math.hypot(w.x - F[l].x, w.z - F[l].z)); } else F[l] = null;
             m.muslo = Math.max(m.muslo, leg.th.rotation.x + K.hips.rotation.x); m.rodilla = Math.max(m.rodilla, -leg.kn.rotation.x); }
           m.cad = Math.min(m.cad, K.hips.position.y); m.caM = Math.max(m.caM, K.hips.position.y);
@@ -267,13 +267,13 @@ const PRUEBAS = {
     await p.close();
     return { ok: !errs.length && !r.nan && r.patina < 0.04 && r.hunde < 0.03 && r.zancada > 0.15 && r.pecho < 0.15 && r.cerca > 0.07 && r.salto < 0.4, ...r, errores: errs };
   },
-  // carrera propia de la Atleta (solo dibujo), con la física de verdad: arranca, dobla, frena, salta y cae corriendo. El pie apoyado no patina ni se hunde, ninguna parte salta
+  // carrera propia de cada vocación (solo dibujo), con la física de verdad: arranca, dobla, frena, salta y cae corriendo. El pie apoyado no patina ni se hunde, ninguna parte salta
   // de un cuadro a otro (tope 8 m/s: al caer, el cuerpo venía bajando a 9 y sigue bajando con los pies ya en el suelo), al arrancar y al caer la cadera baja y vuelve, al caer el paso sigue de inmediato, y con 30 o 144 cuadros se mueve igual
   async parkour(b) {
     const { p, errs } = await abrir(b);
     const r = await p.evaluate(() => {
       const w = new THREE.Vector3(), esc = new THREE.Scene(), sale = {};
-      for (const [voc, hz] of [['atleta', 60], ['atleta', 30], ['atleta', 144], ['medica', 60]]) {
+      for (const [voc, hz] of [['atleta', 60], ['atleta', 30], ['atleta', 144], ['ingeniero', 60], ['medica', 60], ['veterinario', 60], ['grafitera', 60], ['cantante', 60]]) {
         const K = iniciarPose(crearCuerpo(voc)), s = nuevoEstado(), dt = 1 / hz, F = {}, A = {}, m = { patina: 0, cuando: '', hunde: 0, hundeEn: '', salto: 0, saltoEn: '', nan: 0, arranque: 9, inclina: 0, sprint: 0, caida: 9, despues: 0, enPaso: 0, ladea: 0, frena: -9, vuelo: 0 };
         esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0, phv: 0, lead: 1 });
         // 0-0,5 quieto · 0,5 arranca con Shift · 2,5 a 3,1 dobla · 4 salta · cae cerca de 4,7 · 6 suelta todo
@@ -298,9 +298,10 @@ const PRUEBAS = {
       }
       return sale;
     });
-    await p.close(); const a = r.atleta60, o = r.medica60;
-    const ok = [a, r.atleta30, r.atleta144].every(m => !m.nan && m.patina < 0.05 && m.hunde < 0.04 && Math.abs(m.arranque - a.arranque) < 0.03 && Math.abs(m.caida - a.caida) < 0.03)
-      && a.salto < 8 && a.arranque < a.sprint - 0.05 && a.inclina > 0.55 && a.inclina < 0.9 && a.caida < a.sprint - 0.07 && a.despues > a.sprint - 0.03 && a.enPaso < 0.06 && a.vuelo > o.vuelo && a.ladea > o.ladea + 0.08;
+    await p.close(); const a = r.atleta60, L = Object.values(r), i = r.ingeniero60;
+    const ok = L.every(m => !m.nan && m.patina < 0.05 && m.hunde < 0.04 && m.salto < 8 && m.arranque < m.sprint - 0.03 && m.inclina > 0.45 && m.inclina < 0.95 && m.caida < m.sprint - 0.05 && m.despues > m.sprint - 0.03 && m.enPaso < 0.06)
+      && [r.atleta30, r.atleta144].every(m => Math.abs(m.arranque - a.arranque) < 0.03 && Math.abs(m.caida - a.caida) < 0.03)
+      && i.caida < a.caida - 0.015 && r.grafitera60.ladea > i.ladea + 0.08 && a.vuelo > i.vuelo; // y se distinguen: el ingeniero cae más hondo, la grafitera dobla más ladeada, la atleta vuela más
     return { ok: !errs.length && ok, ...r, errores: errs };
   },
   // agarre de armas (solo dibujo): para TODAS las armas × 6 vocaciones, en reposo, caminando, apuntando y corriendo: ningún vértice de antebrazo o mano

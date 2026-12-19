@@ -67,7 +67,7 @@ const CONFIG = {
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
   },
 
-  /* ---- La carrera propia, por vocación (solo dibujo). La que no está aquí corre como siempre ---- */
+  /* ---- La carrera propia, por vocación (solo dibujo). Qué es cada número, en la atleta ---- */
   parkour: {
     atleta: {
       tronco: 0.85,        // rad: lo más que se echa adelante el tronco, en el arranque más fuerte
@@ -85,7 +85,17 @@ const CONFIG = {
       frena: 0.22,         // rad: cuánto se echa atrás el tronco al frenar
       resorte: 13,         // qué tan rápido se asienta el tronco (más bajo: más suelto)
       caida: 0.14          // m que se hunde al caer corriendo desde un salto normal
-    }
+    },
+    // pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose
+    ingeniero: { tronco: 0.8, inclina: 0.03, punta: 0, zancada: 0.02, brazos: 0.05, hombros: 0.4, arranque: 0.6, pasosArranque: 0.08, bajaArranque: 0.09, bajaGiro: 0.07, bajaFreno: 0.12, ladea: 0.12, frena: 0.3, resorte: 9, caida: 0.18 },
+    // precisa: poco gasto, tronco firme y pasos seguidos
+    medica: { tronco: 0.75, inclina: 0.05, punta: 0.12, zancada: 0.03, brazos: 0.05, hombros: 0.1, arranque: 0.35, pasosArranque: 0.2, bajaArranque: 0.05, bajaGiro: 0.05, bajaFreno: 0.06, ladea: 0.15, frena: 0.16, resorte: 15, caida: 0.11 },
+    // de campo: zancada pareja y larga, sin apuro al arrancar
+    veterinario: { tronco: 0.75, inclina: 0.06, punta: 0.06, zancada: 0.07, brazos: 0.1, hombros: 0.2, arranque: 0.5, pasosArranque: 0.12, bajaArranque: 0.06, bajaGiro: 0.06, bajaFreno: 0.09, ladea: 0.16, frena: 0.2, resorte: 11, caida: 0.14 },
+    // suelta y baja, como escapando: brazos grandes y dobla muy ladeada
+    grafitera: { tronco: 0.85, inclina: 0.08, punta: 0.18, zancada: 0.05, brazos: 0.28, hombros: 0.35, arranque: 0.38, pasosArranque: 0.24, bajaArranque: 0.09, bajaGiro: 0.09, bajaFreno: 0.07, ladea: 0.26, frena: 0.2, resorte: 10, caida: 0.15 },
+    // con ritmo: hombros que giran, talón liviano y tronco que rebota
+    cantante: { tronco: 0.78, inclina: 0.04, punta: 0.15, zancada: 0.06, brazos: 0.22, hombros: 0.45, arranque: 0.45, pasosArranque: 0.15, bajaArranque: 0.05, bajaGiro: 0.05, bajaFreno: 0.07, ladea: 0.18, frena: 0.18, resorte: 9.5, caida: 0.13 }
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */

@@ -33,17 +33,17 @@ function parkourPose(s,hv,K){
   TJ.spRX-=mas*0.5;TJ.chRX-=mas*0.5;TJ.hdRX+=mas*0.85; // la vista queda en el horizonte
   const k=1+(E.brazos*(0.6+0.4*m)+0.35*p.arr)*g;for(const n of ["shLX","shRX"])TJ[n]=-0.1+(TJ[n]+0.1)*k; // los brazos impulsan
   TJ.chRY*=1+E.hombros*g;TJ.hdRY-=TJ.chRY*E.hombros*0.4*g;
-  const d=p.dobla*p.w;TJ.hipsRZ+=d*E.ladea;TJ.chRY+=d*0.22;TJ.hdRY+=d*0.2; // dobla con todo el cuerpo: los pies quedan por fuera y el hombro entra primero
+  const d=p.dobla*p.w;TJ.hipsRZ+=d*E.ladea+s.bank*0.45*((ACTITUD[K.voc]?.cad??1)-1)*p.w;TJ.chRY+=d*0.22;TJ.hdRY+=d*0.2; // dobla con todo el cuerpo: los pies quedan por fuera y el hombro entra primero
   const c=Math.max(0,p.cae.x)*p.w*6;TJ.shLZ-=0.35*c;TJ.shRZ+=0.35*c;
 }
 // entre la carrera y quedarse quieto no hay pie clavado: si la punta queda bajo el suelo, el tobillo la levanta, y lo que falte lo sube el cuerpo
 const _pkV=new THREE.Vector3();
 function parkourSuelo(s,K){
   const p=K.pk,R=K.paso;if(!p||p.w<0.01||!s.onGround||K.sigW>0.5)return;
-  const w=p.w*(1-(R.on?suave((R.g-0.5)*2):0)),piso=K.player.position.y+3*V;if(w<0.01)return;
+  const w=p.w*(1-(R.on?suave((R.g-0.5)*2):0)),piso=K.player.position.y+3*V;
   K.player.updateMatrixWorld(true);let falta=0;
-  for(const l of [K.legL,K.legR]){
-    const f=piso-l.to.getWorldPosition(_pkV).y;if(f<=0)continue;
-    const alza=Math.min(0.6,f/(5*V));l.an.rotation.x+=alza*w;falta=Math.max(falta,f-5*V*Math.sin(alza));}
+  for(const [n,l] of [["L",K.legL],["R",K.legR]]){
+    const f=piso-l.to.getWorldPosition(_pkV).y,aire=R.on&&R["f"+n]>R.dur?p.w:w;if(f<=0)continue; // corriendo, el pie apoyado ya lo clava footIK; el que va por el aire con la cadera baja, no
+    const alza=Math.min(0.9,f/(5*V));l.an.rotation.x+=alza*aire;falta=Math.max(falta,f-5*V*Math.sin(alza));}
   K.hips.position.y+=falta*w;
 }
