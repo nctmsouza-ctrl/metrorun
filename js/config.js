@@ -55,6 +55,7 @@ const CONFIG = {
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
+    caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
     camara1P: 1,           // cuánto se mece la vista con los pasos en primera persona (0: nada)
     camara3P: 1,           // lo mismo en tercera persona, mucho más suave
     ladeo: 0.07,           // cuánto se ladea la cámara al girar corriendo en tercera persona

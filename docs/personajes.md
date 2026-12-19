@@ -21,6 +21,7 @@ Cada vocación tiene un recurso propio, una táctica (Q), una comodidad que qued
 - **Radio de Rubén (en pausa):** voces y holograma de la misión 1, guardados en la rama `claude/ruben-radio` del PC de Matías. No borrar.
 
 ## Dónde
+- **Pies según el rumbo (por jugar):** al apuntar y moverse de lado o hacia atrás, la cadera gira hasta `CONFIG.carrera.caderaLado`, las piernas cruzan el resto y hacia atrás el paso va al revés (`personajes-rumbo.js`). Prueba: `node tests/regresion.js rumbo`.
 - Números: `CONFIG.habilidades`, `CONFIG.trajes`, `CONFIG.carrera`, `CONFIG.sigilo`.
 - Código en `js/juego/`: `habilidades*.js`, `personajes*.js`, `trajes*.js`, `ruben-vista.js`. Íconos en `img/habilidades/`.
 - Modelos: `tools/blender/personajes.py`, `tools/blender/trajes/`, `tools/blender/npc/ruben_detalle.py`.

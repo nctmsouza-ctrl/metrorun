@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 64 KB, 788 líneas
+## js/config.js — 64 KB, 789 líneas
 _aún sin usar:_
 `CONFIG:7`
 
@@ -35,7 +35,7 @@ _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
 
-## js/mundo/nivel.js — 6 KB, 114 líneas
+## js/mundo/nivel.js — 6 KB, 115 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `HONDO:10` `RELIEVE:13` `pisoHondo:16` `sinHoyos:17` `addBox:27` `gridAdd:34` `buildGrid:45` `qBoxesSurface:46` `qBoxes:61` `solid:67` `sueloGeo:85`
 
@@ -50,9 +50,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 14 KB, 201 líneas
+## js/core/postproceso.js — 15 KB, 209 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POSTFX:6` `setPostFX:7` `aoNivel:9` `AO_GLSL:24` `QUAL:108` `qCfg:114` `activeRainCount:115` `setQuality:116` `elegirCalidad:126` `mkRT:128` `resizePost:137` `pass:158` `renderPost:160`
+`POSTFX:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:114` `qCfg:120` `activeRainCount:121` `setQuality:122` `elegirCalidad:132` `mkRT:134` `resizePost:143` `pass:165` `renderPost:167`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -615,7 +615,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -688,9 +688,13 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 624 líneas
+## js/juego/personajes-anim.js — 38 KB, 623 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:404` `actitud:412` `SOSTEN:435` `correBrazos:437` `brazosArma:438` `poseArma:479` `_ikFK:520` `manoIzqIK:525` `piernaIK:567` `pieReposo:575` `footIK:600`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:52` `piernaApoyo:56` `curvaPaso:62` `piernaCarrera:66` `poseCharacter:79` `ACTITUD:403` `actitud:411` `SOSTEN:434` `correBrazos:436` `brazosArma:437` `poseArma:478` `_ikFK:519` `manoIzqIK:524` `piernaIK:566` `pieReposo:574` `footIK:599`
+
+## js/juego/personajes-rumbo.js — 4 KB, 48 líneas
+_K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
+`rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
 ## js/juego/personajes-sigilo.js — 4 KB, 45 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
@@ -962,7 +966,7 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:75` `PES_FORMA:81` `camRevienta:92` `SURCO:95` `recSurco:97` `recHumo:103` `PES_SFX:107` `camBocas:130` `recGente:137` `recMotor:142` `camVoz:143` `camMareo:150` `pesGrandeImpacto:154`
 
-## js/juego/pesadillas-horapunta-gente.js — 30 KB, 353 líneas
+## js/juego/pesadillas-horapunta-gente.js — 31 KB, 353 líneas
 `HORA_GENTE:3`
 
 ## js/juego/pesadillas-gente.js — 4 KB, 47 líneas
