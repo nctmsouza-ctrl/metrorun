@@ -10,6 +10,9 @@ Doble clic en `index.html`, o `npm start` y abrir http://127.0.0.1:3000. Con ami
 - **Clic** disparar · **clic derecho** apuntar · **R** recargar · **X** cambiar arma · **G** lanzables · **2** pulso · **3** perro · **4** vínculo
 
 ## Trabajar en el código
-Reglas: `ESTANDAR.md`. Estado: `ROADMAP.md`. Contexto técnico: `CLAUDE.md`. Dónde está cada cosa: `docs/MAPA.md`.
+Reglas: `ESTANDAR.md`. Qué leer: `docs/INDICE.md`. Estado: `ROADMAP.md`.
 
 Entrada `index.html`; juego en `js/core`, `js/mundo` y `js/juego` (scripts clásicos, el orden de carga importa); Three.js r128 en `vendor/`.
+
+## Créditos
+Texturas del metro a partir de fotos de Wikimedia Commons: autores y licencias en `img/tex/metro/CREDITOS.md`.

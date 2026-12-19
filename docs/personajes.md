@@ -1,0 +1,31 @@
+# Personajes y vocaciones
+
+## Definido
+- Las vocaciones se quedan como están, con sus habilidades por nivel. **No rehacerlas** en clases nuevas.
+- Cada una tiene un oficio que sirve al grupo: trueque, estaciones del refugio y habilidades.
+
+## Hecho
+Cada vocación tiene un recurso propio, una táctica (Q), una comodidad que queda en el mundo para todos (2) y una definitiva que se carga peleando (3). El libro y las teclas se abren con K.
+
+| Vocación | Recurso | Táctica | Comodidad | Definitiva |
+|---|---|---|---|---|
+| Atleta | Impulso | Carga de hombro | Tirolesa | Segundo aire |
+| Ingeniero | Chatarra | Torreta de clavos | Generador | Sobrecarga |
+| Médica | Dosis | Dardo curativo | Purificador | Adrenalina |
+| Veterinario (con su perro) | Confianza | Marcar y atacar | Rastro | Jauría |
+| Grafitera | Pintura | Bomba de pintura | Flecha pintada | Mural |
+| Cantante | Volumen | Golpe de bajo | Parlante señuelo | Canción de guerra |
+
+- **Trajes:** 4 por personaje, en los niveles 1, 30, 50 y 80. Hoy las tres habilidades se tienen desde el nivel 1: falta repartirlas.
+- **Rubén Balacera:** guía del refugio. Fuma junto a la radio con la máscara puesta.
+- **Radio de Rubén (en pausa):** voces y holograma de la misión 1, guardados en la rama `claude/ruben-radio` del PC de Matías. No borrar.
+
+## Dónde
+- Números: `CONFIG.habilidades`, `CONFIG.trajes`, `CONFIG.carrera`, `CONFIG.sigilo`.
+- Código en `js/juego/`: `habilidades*.js`, `personajes*.js`, `trajes*.js`, `ruben-vista.js`. Íconos en `img/habilidades/`.
+- Modelos: `tools/blender/personajes.py`, `tools/blender/trajes/`, `tools/blender/npc/ruben_detalle.py`.
+- Pruebas: `node tests/habilidades.js`, `node tests/trajes.js`. Rubén se mira sin abrir el juego en `tools/visor-ruben.html`.
+
+## Cuidado
+- Rubén se **perfecciona, no se rehace**.
+- En animación, mezclar giros con cuaterniones, nunca con ángulos sueltos, y revisar que ningún hueso salte más de 6° por cuadro.

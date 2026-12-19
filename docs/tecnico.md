@@ -1,0 +1,29 @@
+# Técnico
+
+Juego web en **Three.js r128** (`vendor/three.min.js`). Scripts clásicos que comparten el ámbito global: **el orden en `index.html` importa**. Entrada `index.html`, estilos en `css/`, lógica en `js/core/`, `js/mundo/` y `js/juego/`, números en `js/config.js`. Contratos entre archivos: `INTERFACES.md`.
+
+**Pendiente:** migrar Three.js r128 a la versión actual es el primer hilo grande después de la Alfa. Hasta entonces no se actualiza.
+
+## Comandos
+- `npm i` y `npx playwright install chromium`, una vez.
+- `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
+- `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
+- `npm run mapa` regenera `docs/MAPA.md`. `npm run check` revisa sintaxis y nombres repetidos.
+- Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
+
+## Pruebas nuevas
+Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: suelo plano, sin Maipú ni modelos). Lo que falte se pide en `ZONAS` (`modelos`, `torre`, `plaza`, `feria`, `centro`, `barrios`). En red: `escenaChica('torre,plaza')` (`tests/puertos.js`) antes de cargar el servidor.
+
+## Cómo está armado
+- **Imagen:** resolución interna `RW,RH` (tope 2560×1440, `ajustarRes`), postproceso propio y reflejo plano (`renderReflection`, `wetMat`).
+- **Geometría en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH`; `flushBatches()` crea una malla por material y trozo de 500 m. Claves: `r|` hormigón, `p|` baldosa, `q|` teja, `g|` pasto, `e|` emisivo, `x|col|op` brillo, `w|estilo` fachada, `t|LETRA|#col` letra chica.
+- **Choques:** `addBox` → `boxes` más una grilla de 8 m (`qBoxes`). Física en `physics()`.
+- **Efectos:** `fire`, humo, focos (`beam`) y parpadeos se animan en `updFX`. `updLights` reparte 6 luces cercanas.
+- **Interiores:** `annex`, `room`; interacción con E en `USE`; sin lluvia adentro en `INTR`.
+- **Puertas:** `js/mundo/puertas.js` (número fijo, estado en `PUE.sala.est`, también en el servidor) y `js/juego/puertas-vista.js`.
+- **Personajes:** huesos movidos por código (`poseCharacter`, `footIK`) y malla con pesos hecha en Blender. Armas: `ARMAS3D`.
+- **Modelos en el juego:** `npm run modelos` los comprime dentro de `modelos/modelos.js`; los `.glb` no se achican a mano. Los `.glb` del juego traen posiciones comprimidas: importados tal cual en Blender salen aplastados.
+- **Depurar:** `window.__cv` expone `st, cam, P, boxes, USE, renderer…`.
+
+## Medidas
+1 unidad = 1 m. Norte = −z. Origen = cruce de Pajaritos con 5 de Abril. Un piso = 3 m.

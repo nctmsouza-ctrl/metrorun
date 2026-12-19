@@ -55,7 +55,8 @@ prueba('pared', pared.separacion > 0.2 && pared.separacion < 0.35 && pared.y < 0
 const pelea = evaluar(`(() => { const otro = addPlayer();
   const correr = semilla => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e);
     for (const c of CAMPS) Object.assign(c, { active: false, slots: [], alertT: 0, patrolIndex: 0, patrolWait: 0, targetCount: c.baseCount || c.count });
-    NOISES.length = 0; THREAT.pulse = 0; simSemilla(semilla); Object.assign(prog, { lvl: 1, xp: 0, kills: 0 });
+    NOISES.length = 0; THREAT.pulse = 0; enemyId = 0; RUT.cel.clear(); RUT.viejo = 0; RUT.ms = Infinity; // rutas: mismo turno y sin el tope de reloj, que depende del PC
+    simSemilla(semilla); Object.assign(prog, { lvl: 1, xp: 0, kills: 0 });
     for (const [j, x] of [[players[0], -716], [otro, -722]]) Object.assign(j.st, { x, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
     for (let f = 0; f < 600; f++) updCombat(1 / 60);
     return JSON.stringify([players.map(j => j.st.hp), enemies.map(e => [e.variant, e.x, e.z])]); };

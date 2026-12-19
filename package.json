@@ -1,6 +1,6 @@
 {
   "name": "metrorunners",
-  "version": "0.28.0",
+  "version": "1.0.0-alfa",
   "private": true,
   "description": "RPG cyberpunk apocalíptico en Three.js (r128) ambientado en Maipú. Página en index.html, estilos en css/ (base en estilo.css), lógica en js/core, js/mundo y js/juego (scripts clásicos), Three.js en vendor/.",
   "scripts": {

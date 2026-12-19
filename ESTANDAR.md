@@ -6,9 +6,9 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 - Cada encargo trae **meta medible**, **alcance** y **qué no tocar**. Si falta la meta, se propone una antes de empezar.
 - **Un hilo a la vez.** Nada de ramas paralelas sobre el mismo código.
 - Informe en tres líneas: **qué cambió · qué falta · cómo probarlo**. Siempre en español y sin jerga.
-- El estado vive en `ROADMAP.md` (máximo 60 líneas). No se lee `docs/archivo/`.
+- Se lee solo `docs/INDICE.md` y el doc de la tarea. El estado vive en `ROADMAP.md` (máximo 60 líneas). No se lee `docs/archivo/`.
 - Si algo choca con un límite técnico, se para y se avisa. No se sigue puliendo sin meta.
-- No se hace push sin que Matías lo pida. Fotos solo si las pide: él juzga jugando.
+- Se trabaja en `main` y se sube a GitHub al terminar. Fotos solo si las pide: él juzga jugando.
 
 ## 2. Código
 - Un archivo, un propósito. Archivo nuevo: máximo **600 líneas** y 40 KB. Los que ya pasan no crecen.
@@ -52,4 +52,4 @@ Manda sobre cualquier otro documento del repo. Lo que Matías diga en el chat ma
 2. Pasa `test:rapido` y la prueba de lo tocado, sin errores de consola.
 3. Si es visual: se ve bien en 2K, respeta los topes de la sección 3 y colisiona como se ve.
 4. No deja restos (código, archivos, cabeceras o ramas sin uso).
-5. `ROADMAP.md` actualizado en tres líneas y commit que diga qué IA lo hizo.
+5. Doc del tema y `ROADMAP.md` al día, y commit que diga qué IA lo hizo.

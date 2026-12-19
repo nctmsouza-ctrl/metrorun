@@ -1,0 +1,24 @@
+# Red y coop
+
+## Reglas
+- **El coop es el estándar:** toda partida la crea el servidor, también la de una sola persona. Todo lo nuevo debe funcionar en red.
+- El servidor decide enemigos, daño, puertas y misiones; el navegador dibuja.
+- Hasta 4 jugadores. Guarda y continúa quien creó la partida; al invitado hoy no se le guarda nada.
+
+## Definido
+- Botín compartido.
+- Revive un compañero; si nadie llega, vuelves caminando desde el refugio.
+
+## Hecho
+Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, habilidades, trajes y duelo. Falta validar en el servidor la munición y los tiros a través de paredes.
+
+## Dónde
+- Servidor: `server.js`, `sim/` (`partidas.js`, `cargar-mundo.js`, `tunel.js`).
+- Compartido: `js/core/red-comun.js`, `red-enemigos.js`, `red-ciclo.js`, `red-misiones.js`. Navegador: `js/core/red.js`, `js/juego/red-otros.js`, `ciclo-red.js`.
+- Si cambia el formato de los mensajes, **subir `RED_VERSION`** (`red-comun.js`).
+- El movimiento va en `physics` o `redPaso`: corren igual en los dos lados.
+- El código que también carga el servidor no puede dibujar: revisar `SIN_DIBUJO`.
+- Pruebas: `node tests/red-<tema>.js`, solo la de lo tocado. `npm run red` corre todas.
+
+## El servidor de Matías
+Juega en http://127.0.0.1:3001, con `PORT=3001` y `MAPA_PRUEBA=real`. Los cambios de dibujo llegan con F5; los de reglas, choques o enemigos piden reiniciarlo. Antes, revisar que no haya nadie conectado.
