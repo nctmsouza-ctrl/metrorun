@@ -13,6 +13,11 @@ const PARCHES = {
 const hechos = new Set();
 const parches = { name: 'parches', setup(b) {
   b.onResolve({ filter: /^three$/ }, () => ({ path: path.join(SRC, 'Three.js') }));
+  b.onResolve({ filter: /^three\/examples\// }, a => ({ path: path.join(ROOT, 'node_modules', a.path) }));
+  // N8AO desde su código fuente; su versión para la biblioteca postprocessing no se usa y queda fuera
+  b.onResolve({ filter: /^n8ao-fuente$/ }, () => ({ path: path.join(ROOT, 'node_modules/n8ao/src/N8AOPass.js') }));
+  b.onResolve({ filter: /N8AOPostPass\.js$/ }, () => ({ path: 'nada', namespace: 'nada' }));
+  b.onLoad({ filter: /.*/, namespace: 'nada' }, () => ({ contents: 'export class N8AOPostPass {}' }));
   b.onLoad({ filter: /WebGL(Renderer|Programs)\.js$/ }, a => {
     const k = path.relative(SRC, a.path).replace(/\\/g, '/'); let t = fs.readFileSync(a.path, 'utf8').replace(/\r\n/g, '\n');
     for (const [x, y, n] of PARCHES[k] || []) {
@@ -26,7 +31,7 @@ const v = JSON.parse(fs.readFileSync(path.join(SRC, '../package.json'), 'utf8'))
 esbuild.build({
   entryPoints: [path.join(__dirname, 'three/entrada.js')], outfile: path.join(ROOT, 'vendor/three.min.js'),
   bundle: true, minify: true, format: 'iife', footer: { js: 'if(typeof module==="object"&&module.exports)module.exports=globalThis.THREE;' }, target: 'es2022', legalComments: 'none', plugins: [parches],
-  banner: { js: `/* Three.js ${v} · MIT · Copyright 2010-2026 Three.js Authors · armado con npm run three */` }
+  banner: { js: `/* Three.js ${v} · MIT · Copyright 2010-2026 Three.js Authors · incluye N8AO (CC0) · armado con npm run three */` }
 }).then(() => {
   for (const k in PARCHES) if (!hechos.has(k)) throw new Error('parche sin aplicar: ' + k);
   console.log(`vendor/three.min.js · Three ${v} · ${(fs.statSync(path.join(ROOT, 'vendor/three.min.js')).size / 1024).toFixed(0)} KB`);

@@ -5,14 +5,20 @@
 // lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador
 const POSTFX=Object.assign({pelicula:100,grano:50,brillo:50,ao:"auto"},(function(){try{return JSON.parse(localStorage.getItem("cv_post")||"{}");}catch(e){return {};}})());
 function setPostFX(k,v){POSTFX[k]=v;try{localStorage.setItem("cv_post",JSON.stringify(POSTFX));}catch(e){}if(k==="ao")resizePost();}
-// 0 apagada, 1 media (8 muestras), 2 alta (12); "auto" sigue la calidad gráfica
-function aoNivel(){const a=POSTFX.ao;return a==="alta"?2:a==="media"?1:a==="apagada"?0:(qCfg().ao|0);}
+// 0 apagada, 1 media (8 muestras), 2 alta (12), 3 N8AO; "auto" sigue la calidad gráfica
+function aoNivel(){const a=POSTFX.ao;return a==="n8"?3:a==="alta"?2:a==="media"?1:a==="apagada"?0:(qCfg().ao|0);}
 const qScene=new THREE.Scene(),qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),qMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,
 2));
 qScene.add(qMesh);
 const PV="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
 let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2;
+// N8AO (viene dentro de vendor/three.min.js): aquí solo calcula la sombra de contacto; la mezcla con la imagen la sigue haciendo matFinal
+let n8=null;
+function n8Prepara(){
+  if(!n8){n8=new THREE.N8AOPass(scene,camera,RW,RH);n8.autoDetectTransparency=false;n8.beautyRenderTarget.dispose();
+    Object.assign(n8.configuration,{autoRenderBeauty:false,gammaCorrection:false,renderMode:1,halfRes:true,aoRadius:1.4,distanceFalloff:1,intensity:2.2});}
+  n8.beautyRenderTarget=rtS;n8.setSize(RW,RH);}
 const matBright=new THREE.ShaderMaterial({
   uniforms:{t:{value:null},thr:{value:0.74},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform float thr;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=(texture2D(t,vUv+d).rgb+texture2D(t,vUv-d).rgb+texture2D(t,vUv+vec2(d.x,-d.y)).rgb+texture2D(t,vUv+vec2(-d.x,d.y)).rgb)*.25;float l=max(max(c.r,c.g),c.b);float k=smoothstep(thr,thr+0.5,l);gl_FragColor=vec4(c*k,1.);}"
 });
@@ -139,7 +145,8 @@ function resizePost(){
   const aoN=SIN_DIBUJO?0:aoNivel();
   rtS=mkRT(RW,RH,true,aoN>0);
   rtO1=rtO2=null;
-  if(aoN>0){rtO1=mkRT(RW/2,RH/2);rtO2=mkRT(RW/2,RH/2);
+  if(aoN===3){rtO1=mkRT(RW,RH);n8Prepara();}
+  else if(aoN>0){rtO1=mkRT(RW/2,RH/2);rtO2=mkRT(RW/2,RH/2);
     if(matAO.defines.N!==(aoN>1?12:8)){matAO.defines.N=aoN>1?12:8;matAO.needsUpdate=true;}
     matAO.uniforms.px.value.set(2/RW,2/RH);}
   const gpx=Math.max(1,RH/1080); // grano del mismo tamaño en 1080 que en 2K
@@ -170,7 +177,8 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   const conAO=!!(rtO1&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?1:0;
-  if(conAO){
+  if(conAO&&!rtO2){n8.scene=activeScene;n8.render(renderer,rtO1);matFinal.uniforms.tAO.value=rtO1.texture;}
+  else if(conAO){
     matAO.uniforms.tD.value=matAOBlur.uniforms.tD.value=rtS.depthTexture;
     matAO.uniforms.pInv.value.copy(camera.projectionMatrixInverse);matAOBlur.uniforms.pInv.value.copy(camera.projectionMatrixInverse);
     matAO.uniforms.py.value=camera.projectionMatrix.elements[5];

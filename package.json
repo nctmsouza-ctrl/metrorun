@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "n8ao": "^2.1.2",
     "playwright": "^1.48.0",
     "three": "^0.187.0"
   },

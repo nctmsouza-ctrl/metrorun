@@ -4,6 +4,8 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 
 **Three.js:** `npm run three` arma `vendor/three.min.js` desde `node_modules/three`. `tools/three/entrada.js` guarda lo que mantiene la imagen de la Alfa (colores sin sRGB, fuerza y caída de las luces, una sola UV por material) y `tools/empaquetar-three.js` los dos parches al código de Three. Si una versión nueva mueve algo de eso, el armado falla y dice qué línea. En `onBeforeCompile`: `vUv` sigue valiendo en el fragmento; el color difuso es `material.diffuseContribution` y la salida, `#include <opaque_fragment>`.
 
+**Herramientas libres:** N8AO (CC0) va dentro de `vendor/three.min.js` y es una opción de la oclusión en el panel (T); la de fábrica sigue siendo la propia. No se sumaron: three-mesh-bvh (el juego no usa `Raycaster`; los choques van por cajas y grilla), KTX2 (pesa más que AVIF y `modelos.js` ya está en su tope de 20 MB) ni gltf-transform (`npm run modelos` ya comprime y arma versiones livianas). recast-navigation cambia cómo caminan los enemigos: va en su propio hilo.
+
 ## Comandos
 - `npm i` y `npx playwright install chromium`, una vez.
 - `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).

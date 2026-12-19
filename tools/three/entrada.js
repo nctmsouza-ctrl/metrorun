@@ -2,9 +2,10 @@
 // Los scripts del juego siguen siendo clásicos. Aquí va todo lo que mantiene la imagen de la Alfa, hecha con r128:
 // colores sin gestión sRGB, fuerza de las luces, caída con la distancia y una sola transformación de UV por material.
 import * as T from 'three';
+import { N8AOPass } from 'n8ao-fuente'; // oclusión ambiental (CC0), la usa js/core/postproceso.js
 
 T.ColorManagement.enabled = false;
-const THREE = { ...T };
+const THREE = { ...T, N8AOPass };
 
 // r128 escribía el color tal cual, sin convertirlo a sRGB: el postproceso del juego está calibrado así
 THREE.WebGLRenderer = class WebGLRenderer extends T.WebGLRenderer {
