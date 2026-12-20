@@ -232,8 +232,8 @@ void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-
  if(cu>.82&&vW.y>.6)c=lit>.5?vec3(.8,.66,.48):vec3(.1);
  float fr=.05+.6*pow(1.-clamp(-dot(V,n),0.,1.),5.);c=mix(c,fogC*1.7+vec3(.02,.025,.035),fr);
  float dist=length(vWp-camPos);c=mix(mix(c,fogC,1.-exp(-fogD*fogD*dist*dist)),nieToxica(fogC),nieBorde(vec4(vWp.xz,camPos.xz)));gl_FragColor=vec4(c,1.);}`});
-// simple: casa o taller de barrio (ASIMPLE); se queda con la textura hecha por código. Los demás edificios llevan las de fotos (edificios-fotos.js)
-function amat(k,lod,simple){const key=k+(lod?"#":"")+(simple?"~":"");let m=AQM[key];if(m)return m;
+// todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
+function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
   if(k==="gfake")return GFX||GFAKE;
   if(k==="lamp")m=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
   else if(k==="glass")
@@ -280,10 +280,9 @@ function amat(k,lod,simple){const key=k+(lod?"#":"")+(simple?"~":"");let m=AQM[k
       }
     }
     if(k==="reja"){m.alphaTest=0.5;m.roughness=0.5;}if(k==="hoja")m.alphaTest=0.5;}
-  if(lod)hideify(m);if(!simple&&typeof edificioFoto==="function")edificioFoto(m,k);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
+  if(lod)hideify(m);if(typeof edificioFoto==="function")edificioFoto(m,k);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
 
 /* ---- acumulador de geometría (lotes por material) ---- */
-let ASIMPLE=false; // se está dibujando un edificio simplificado (casas y talleres de barrio)
 let AS=null,ACELL=-1,ACH="",ACM=[1,1,1],AGR=0,AY0=0,AIN=null,AU0=0,AV0=0,ACOL=null,ALIT=null;
 function aStore(){return {B:{}};}
 // los materiales sin textura se dibujan juntos: su aspereza, brillo y metal van en el UV, que no usan. "lisof": los que de lejos no se dibujan. La luz ("lamp"), solo en interiores
@@ -297,11 +296,11 @@ function alisar(m){const q=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,
     R("#include <opaque_fragment>","#include <opaque_fragment>\nif(vLiso.y<-1.)gl_FragColor.rgb=diffuseColor.rgb;");};return m;}
 let ALI=null; // aspereza y brillo del material que se está agregando
 function abat(k,ext){const li=alisoDe(k);ALI=li&&li.m;if(li)k=li.k;
-  const key=k+ACH+(ASIMPLE?"~":"");
+  const key=k+ACH;
   let B=AS.B[key];
   if(!B)
     B=AS.B[key]={
-    k,ch:ACH,s:ASIMPLE,p:new GA(Float32Array),n:new GA(Float32Array),uv:new GA(Float32Array),c:new GA(Float32Array),
+    k,ch:ACH,p:new GA(Float32Array),n:new GA(Float32Array),uv:new GA(Float32Array),c:new GA(Float32Array),
     ce:new GA(Float32Array),x:ext?[]:null,i:new GA(Uint32Array),nv:0
   };
   return B;
@@ -466,7 +465,7 @@ function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B
       g.setAttribute("aW",new THREE.BufferAttribute(w,2));
       }
     g.setIndex(B.i.idx(B.nv));g.computeBoundingSphere();
-    const m=new THREE.Mesh(g,amat(B.k,lod,B.s));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
+    const m=new THREE.Mesh(g,amat(B.k,lod));m.userData.ch=B.ch;m.userData.fino=A_FINO.has(B.k);if(lod&&A_FINO.has(B.k))m.userData.cerca=CONFIG.mundo.radioMenudo;if(B.k==="glass"||B.k==="prop2s")m.renderOrder=2;if(B.k==="mugre")m.renderOrder=1;
     if(B.k!=="gfake"&&B.k!=="lamp"&&B.k!=="glass"&&B.k!=="propem"&&B.k!=="prop2em"){
       m.receiveShadow=true;
       m.castShadow=!!lod&&B.k!=="prop"&&B.k!=="prop2"&&B.k!=="prop2s"&&B.k!=="mugre"&&B.k!=="hoja";

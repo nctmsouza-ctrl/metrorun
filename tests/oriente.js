@@ -5,7 +5,7 @@ const fs=require("fs"),vm=require("vm"),W=require("path").join(__dirname,"..","j
 const rd=f=>fs.readFileSync(W+f,"utf8"),arq=rd("arquitectura.js"),piz=rd("muebles-piezas.js");
 const fn=(src,n)=>{const i=src.indexOf("function "+n+"(");if(i<0)throw Error("falta "+n);let j=src.indexOf("{",src.indexOf(")",i)),d=0;for(;;j++){if(src[j]==="{")d++;else if(src[j]==="}"&&--d===0)break;}return src.slice(i,j+1);};
 const g=vm.createContext({console,Math});
-vm.runInContext(`"use strict";var FO=[0,0],FE=[1,0],FF=[0,1],FY=0,AY0=0,AU0=0,AV0=0,PF={ou:0,ov:0,k:0},PY=0,ASTAT={},ASIMPLE=false,AS,ACH,ACM,AIN,AGR,ACELL,AWHT=[1,1,1],DUS=[],INTR=[],LUZ=0,CONFIG={botin:{cajas:[]},piscinaReal:{hoyo:{x0:165,x1:191,z0:-294,z1:-244}},mercadoSub:{piso:-4.25}};
+vm.runInContext(`"use strict";var FO=[0,0],FE=[1,0],FF=[0,1],FY=0,AY0=0,AU0=0,AV0=0,PF={ou:0,ov:0,k:0},PY=0,ASTAT={},AS,ACH,ACM,AIN,AGR,ACELL,AWHT=[1,1,1],DUS=[],INTR=[],LUZ=0,CONFIG={botin:{cajas:[]},piscinaReal:{hoyo:{x0:165,x1:191,z0:-294,z1:-244}},mercadoSub:{piso:-4.25}};
 var TRI=0,POR={},malo=[],INV=[],COLS=[];function mas(k,n,P){TRI+=n;POR[k]=(POR[k]||0)+n;for(const p of P)for(const v of p)if(!Number.isFinite(v)&&malo.length<5)malo.push(new Error("NaN "+k).stack);}
 function C3(h){return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}function cmul(c,f){return [c[0]*f,c[1]*f,c[2]*f];}function mmAdd(){}function alit(){LUZ++;}
 function abx(k,a,b,c,d,e,f,col,s){albGir(k,a,b,c,d,e,f,col,s);}function pyFr(){FE=[1,0];FF=[0,1];FO=[0,0];FY=0;PF={ou:0,ov:0,k:0};PY=0;}

@@ -1,5 +1,5 @@
-/* Metrorunners · js/mundo/edificios-fotos.js — texturas de fotos para los edificios desarrollados (Poly Haven, CC0; ver img/tex/edificios/CREDITOS.md).
-   amat() (arquitectura.js) llama a edificioFoto() con cada material, menos los de las casas simplificadas (ASIMPLE). Mientras la foto abre se ve la
+/* Metrorunners · js/mundo/edificios-fotos.js — texturas de fotos para todos los edificios (Poly Haven, CC0; ver img/tex/edificios/CREDITOS.md).
+   amat() (arquitectura.js) llama a edificioFoto() con cada material; las construcciones cerradas (maipu-lejos-edificios.js) usan los mismos. Mientras la foto abre se ve la
    textura hecha por código. Las arma tools/texturas/edificios.py. ?sinfotos=1 muestra el acabado anterior. Script clásico. */
 "use strict";
 // material: [imagen, metros que cubre la foto, fuerza del relieve]
