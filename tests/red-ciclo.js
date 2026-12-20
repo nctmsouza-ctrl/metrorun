@@ -77,6 +77,13 @@ async function abrir(b, url, boton, vocacion) {
     await B.evaluate(() => { HB.ult = 100; st.cd[3] = 0; trySkill(3); }); const ven = p => p.evaluate(() => ZONAS.some(z => z.tipo === 'jauria' && z.v && z.v.perros.length === 3));
     await hasta('jauría', async () => await ven(A) && await ven(B), 5000); prueba('jauria', await B.evaluate(() => HB.ult < 100 && st.cd[3] > 0), {});
 
+    // ---- un compresor de la calle: con E, +40 % del filtro para B una sola vez; A todavía tiene el suyo
+    const cq = await B.evaluate(() => AIRE_.compresores.puntos[0]); await poner(B, jb, cq.x + Math.sin(cq.giro) * 1.2, 0.2, cq.z + Math.cos(cq.giro) * 1.2); await wait(400);
+    await B.evaluate(() => { ciclo.aire.cartucho.seg = 100; }); await usar(B, 'COMPRESOR'); await hasta('carga', () => B.evaluate(() => ciclo.aire.cartucho.seg > 300), 5000);
+    const co = await B.evaluate(() => { const s = ciclo.aire.cartucho.seg; misionPide('aire', 'compresor', AIRE_.compresores.puntos[0].id); return [Math.round(s)]; }); await wait(600);
+    co.push(await B.evaluate(() => [Math.round(ciclo.aire.cartucho.seg), !!useCur && useCur.txt.startsWith('COMPRESOR')]), await A.evaluate(() => ciclo.comp.size));
+    prueba('compresor', co[0] > 330 && co[0] <= 340 && co[1][0] <= co[0] && !co[1][1] && co[2] === 0, co);
+
     // ---- B se queda sin aire, nadie lo ayuda, muere y vuelve en PM-01; su bolsa queda arriba
     await poner(B, jb, -700, 0.1, 20); await wait(400);
     await B.evaluate(() => { backpack.add('scrap', 3); ciclo.aire.repuestos.length = 0; mochilaCantidad('cartucho', 0); ciclo.aire.cartucho.seg = 0; ciclo.aire.ahogo = 0.2; });

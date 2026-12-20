@@ -6,6 +6,7 @@
 const ciclo={
   on:false,fuera:null,         // fuera: true en la superficie, false en PM-01, null recién empezada la partida
   aire:nuevoAire(),bolsa:null,
+  comp:new Set(),              // compresores gastados en esta salida
   alijo:{stock:{},cart:[],sacado:0,nivel:0},  // ver las reglas en red-ciclo.js
   salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
   aviso:0,nivel:0,calla:0,tGuardar:10
@@ -15,8 +16,8 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),salida:null,aviso:0,nivel:0});
-  if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;}
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
 }
@@ -24,7 +25,7 @@ function cicloGuardar(){
   if(!ciclo.on||redAjena())return;
   saveSession();
   const {aire,bolsa,alijo,salida}=ciclo;
-  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida}});
+  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,comp:[...ciclo.comp]}});
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)
@@ -43,7 +44,8 @@ function radioAire(dt,total,costo){
   if(nivel>ciclo.nivel&&ciclo.calla<=0){radio(...RADIO_NIVEL[nivel]);ciclo.calla=12;}
   else if(aviso>ciclo.aviso){
     const p=Math.round(AIRE_.avisos[aviso-1]*100);
-    radio("AIRE AL "+p+" %","Te queda "+p+" por ciento de aire.",p>25?"#7ae8ff":"#ffb347");
+    if(p===25)radio("AIRE AL 25 %","Te queda un cuarto del aire. Vuelve al refugio.","#ffcf8a","RUBÉN");
+    else radio("AIRE AL "+p+" %","Te queda "+p+" por ciento de aire.",p>25?"#7ae8ff":"#ffb347");
   }
   ciclo.aviso=aviso;
   if(ciclo.calla<=0||nivel<ciclo.nivel)ciclo.nivel=nivel; // en silencio no se da por avisado
@@ -52,7 +54,7 @@ function radioAire(dt,total,costo){
 /* ---- salir y volver ---- */
 function cicloSalir(){
   const a=ciclo.aire;
-  a.aliento=false;a.medio=0;
+  a.aliento=false;a.medio=0;ciclo.comp.clear();
   ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;
   cicloGuardar();
 }
@@ -191,14 +193,13 @@ function hudAire(total,costo,enBase){
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updCiclo(dt){
   if(escenas.current==="superficie"){
-    updBaliza();
+    updBaliza();updCompresores();
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
   if(!started||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}
-  if(enBase&&!aireTirado(ciclo.aire)&&ciclo.aire.cartucho.seg<AIRE_.cartuchos.basico)ciclo.aire.cartucho=nuevoCartucho(); // la base rellena el filtro puesto, aunque haya repuestos
   const R=ciclo.aire.repuestos,q=backpack.quantity("cartucho");
   while(R.length<q)R.push(nuevoCartucho()); // recién encontrado: viene lleno
   while(R.length>q)R.pop();

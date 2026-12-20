@@ -6,14 +6,25 @@
 const AIRE_=CONFIG.aire,PESO_=CONFIG.peso,CAIDA_=CONFIG.caida;
 const nuevoCartucho=(tipo="basico",seg=AIRE_.cartuchos[tipo])=>({tipo,seg});
 // aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)
+const filtroLleno=()=>AIRE_.filtro.minutos[AIRE_.filtro.nivel-1]*60; // s con que se sale de PM-01
 const nuevoAire=()=>({
-  cartucho:nuevoCartucho(),repuestos:[],
+  cartucho:nuevoCartucho("base",filtroLleno()),repuestos:[],
   ahogo:0,desmayo:0,caido:0,muerto:0,
   tos:0,cambio:0,levantar:0,aliento:false, // aliento: ya gastó el segundo aliento de esta salida
   gasto:1,medio:0,                         // gasto de este instante y promedio reciente (para el costo de volver)
   dash:false,saltos:1                      // para contar los impulsos y dobles saltos una sola vez
 });
 const aireTotal=a=>a.cartucho.seg+a.repuestos.reduce((n,c)=>n+c.seg,0);
+/* compresores de la calle. usados: los que ese jugador ya gastó en esta salida (en red lo lleva el servidor) */
+function compresorToma(usados,id,s){
+  const c=AIRE_.compresores.puntos.find(q=>q.id===id);
+  if(!c||usados.has(id)||Math.hypot(s.x-c.x,s.z-c.z)>AIRE_.compresores.r+1||Math.abs(s.y-c.y)>3)return false;
+  usados.add(id);return true;
+}
+function compresorCarga(a){
+  const L=filtroLleno(),c=a.cartucho;
+  c.seg=Math.max(c.seg,Math.min(L,c.seg+L*AIRE_.compresores.da));a.ahogo=0;
+}
 const aireTirado=a=>a.desmayo>0||a.caido>0||a.muerto>0;
 
 /* ---- peso: carga = kilos ÷ capacidad (0 a 1). La física lo lee de st.peso ---- */
@@ -71,7 +82,8 @@ function airePaso(a,s,e,dt,o){
   if(dash&&!a.dash)fijo+=AIRE_.esfuerzo.dash;
   if(!s.onGround&&s.airJumps<a.saltos)fijo+=AIRE_.esfuerzo.dobleSalto;
   a.dash=dash;a.saltos=s.airJumps;
-  const c=a.cartucho;
+  const c=a.cartucho,L=filtroLleno();
+  if(e.base&&c.seg<L)c.seg=Math.min(L,c.seg+L/AIRE_.filtro.recarga*dt); // PM-01 rellena el filtro puesto, aunque haya repuestos
   if(a.gasto>0)c.seg=Math.max(0,c.seg-a.gasto*dt-fijo);
   // cambiar de cartucho: quieto y con uno más lleno a mano. El que se saca vuelve a la mochila si aún le queda aire
   const i=a.repuestos.reduce((m,r,n)=>m<0||r.seg>a.repuestos[m].seg?n:m,-1),quieto=s.onGround&&Math.hypot(s.vx,s.vz)<0.5;

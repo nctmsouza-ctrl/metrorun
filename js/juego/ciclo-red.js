@@ -76,6 +76,7 @@ function cicloSuceso(e){
     ciclo.fuera=false;
     toast(ciclo.bolsa?"TU MOCHILA QUEDÓ ARRIBA · BUSCA LA LUZ ROJA":"DE VUELTA EN PM-01","#ffb347",!!ciclo.bolsa);
   }
+  else if(e.t==="compresor")compresorListo(e.id);
   else if(e.t==="guarda")addXP(e.xp);
   else if(e.t==="saca"){
     const n=backpack.add(e.id,e.n);

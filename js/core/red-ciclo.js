@@ -95,6 +95,10 @@ function cicloUsar(w,j,[que,accion,dato],js){
     return true;
   }
   if(que==="hab"){habServidor(w,j,accion,dato,js);return true;}
+  if(que==="aire"){ // el compresor de la calle: una vez por jugador y por salida
+    if(accion==="compresor"&&!w.duelo&&!s.pm&&!s.inmovil&&compresorToma(j.comp||(j.comp=new Set()),dato,s))ev.push(["ciclo",{t:"compresor",j:j.id,id:dato}]);
+    return true;
+  }
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
@@ -127,6 +131,7 @@ function redPasoCiclo(w,js,dt){
     for(const j of js){
       const s=j.st,[peso,ahogo,,desmayo]=j.ciclo;
       s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
+      if(s.pm&&j.comp)j.comp.clear(); // volvió al refugio: la próxima salida los tiene todos
       j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);
       if(j.habT)for(const k in j.habT)j.habT[k]-=dt;
       j.usos=j.usos.filter(u=>!cicloUsar(w,j,u,js));

@@ -169,6 +169,15 @@ const CONFIG = {
   /* ---- Aire y contaminación de la superficie (Fase C.2; reglas en js/juego/aire.js) ----
      El gasto por zona (filterDrain) está en js/mundo/maipu-datos.js */
   aire: {
+    // filtro de oxígeno de PM-01: con cuánto aire se sale, en minutos a gasto 1,0 (caminar por el centro), según su nivel
+    filtro: { nivel: 1, minutos: [10, 15, 20], recarga: 8 }, // nivel fijo por ahora · recarga: s que tarda PM-01 en llenarlo desde cero
+    // compresores en la calle: cada jugador usa cada uno una vez por salida. da: fracción del filtro lleno · r: m para usarlo · giro: hacia dónde mira, con el muro detrás
+    compresores: { da: 0.4, r: 2.2, puntos: [
+      { id: "norte", x: 194, y: 0.15, z: -304.39, giro: 3.14 },     // a 290 m de la escotilla
+      { id: "sur", x: 97.98, y: 0.15, z: 320.13, giro: 3.12 },      // 375 m
+      { id: "oeste", x: -428.25, y: 0.15, z: 40.27, giro: 2.94 },   // 480 m, camino al Templo
+      { id: "oriente", x: 559.76, y: 0.15, z: -5, giro: 4.71 }      // 520 m
+    ] },
     cartuchos: { basico: 240, reforzado: 330, militar: 420 }, // segundos a gasto 1,0 (solo se saquean)
     teclaCartucho: "KeyF",    // tecla que se mantiene para cambiar el cartucho y para el segundo aliento (código: "KeyF", "KeyG", "Digit5"…)
     tiempoCambio: 2.5,        // s quieto, manteniendo esa tecla, para cambiar el propio cartucho

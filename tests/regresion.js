@@ -1142,7 +1142,7 @@ const PRUEBAS = {
       const j = addPlayer(), corre = peso => { Object.assign(j.st, { x: 24, y: 0.01, z: 12, vx: 0, vy: 0, vz: 0, peso }); let v = 0; for (let f = 0; f < 60; f++) { physics(1 / 60, { ix: 0, iz: 1 }, j); v = Math.max(v, Math.hypot(j.st.vx, j.st.vz)); } return v; };
       const v0 = corre(0), v1 = corre(1), sinDoble = j.st.airJumps === 0; corre(0.5); const conDoble = j.st.airJumps === 1; removePlayer(j);
       return {
-        plaza: r2(plaza), templo: r2(templo), enBase: en(44, -52, trota, -12, true), base, plaza60: r2(240 - a.cartucho.seg),
+        plaza: r2(plaza), templo: r2(templo), enBase: en(44, -52, trota, -12, true), base, plaza60: r2(600 - a.cartucho.seg),
         esfuerzo: [r2(g(quieto)), r2(g({ ...trota, sprinting: true })), r2(g(lleno))],
         interior: !!casa && dentro(casa).interior, templo04: nave ? r2(aireGasto(trota, dentro(nave)) / aireGasto(trota, { ...dentro(nave), templo: false, interior: false })) : 'sin interior',
         techo: r2(en(0, 25, trota, 9) / en(0, 25)), costo: r2(aireVolver({ medio: 1 }, 100)), nivel: [aireNivel(100, 50), aireNivel(70, 50), aireNivel(40, 50)].join(''),
@@ -1152,7 +1152,7 @@ const PRUEBAS = {
     });
     await p.close();
     return Object.assign({
-      ok: !errs.length && r.templo > r.plaza * 2.5 && r.enBase === 0 && r.base === 240 && r.plaza60 === 30 && r.esfuerzo.join() === '0.8,1.25,1.2' && r.interior
+      ok: !errs.length && r.templo > r.plaza * 2.5 && r.enBase === 0 && r.base === 600 && r.plaza60 === 30 && r.esfuerzo.join() === '0.8,1.25,1.2' && r.interior
         && (r.templo04 === 0.4 || r.templo04 === 'sin interior') && r.techo === 0.85 && r.costo === 24 && r.nivel === '012' && r.cambio && Math.abs(r.frena - 0.8) < 0.02 && r.sinDoble && r.conDoble, errores: errs
     }, r);
   },
@@ -1175,7 +1175,7 @@ const PRUEBAS = {
       corre(60.5); const muerte = ciclo.aire.muerto > 25 && s.hp === 0, bolsa = !!ciclo.bolsa && ciclo.bolsa.stock.some(([id, q]) => id === 'scrap' && q === 14) && Math.abs(ciclo.bolsa.z - zCae) < 0.1;
       const puesto = B.armed && B.quantity('pistol') === 1 && B.quantity('scrap') === 0, guardada = !!GS.load().ciclo.bolsa;
       const sinRegalo = kit.every(id => B.quantity(id) === 1) && B.cargador('pistol') === 3 && B.quantity('b9') === 0 && B.quantity('recortada') === 0 && AR.id === mano && mano !== 'pistol';
-      corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === 240;
+      corre(30.5); const reaparece = escenas.current === 'metro-pm01' && s.hp > 0 && !s.inmovil && ciclo.aire.cartucho.seg === filtroLleno();
       escenas.go('superficie', { instant: true }); updCiclo(0.1);
       Object.assign(s, { x: ciclo.bolsa.x, y: ciclo.bolsa.y, z: ciclo.bolsa.z }); updUse(); const punto = !!useCur && /MOCHILA/.test(useCur.txt); doUse();
       const recogida = !ciclo.bolsa && B.quantity('recortada') === 1 && B.quantity('b9') === b90 && B.quantity('scrap') === 14 && B.quantity('medkit') === 2 && !USE.some(u => /TU MOCHILA/.test(u.txt));

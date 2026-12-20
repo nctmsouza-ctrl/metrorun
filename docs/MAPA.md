@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 69 KB, 845 líneas
+## js/config.js — 69 KB, 854 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -758,9 +758,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
 `NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:74` `rayHit:81` `hurt:116` `sumarXP:137` `addXP:138` `CC_:148` `DG_:149` `THREAT:150` `threatDanger:151` `campAlert:154` `patrolEnemy:159` `updateCampGroups:172` `campTarget:179` `directorBudget:188` `spawnEnemy:201` `groundYAt:202` `eOverlap:211` `moveEnemy:218` `hitEnemy:228` `killEnemy:257` `premioEnemigo:275` `wander:288` `separateEnemies:300` `dibujarEnemigo:319` `updLights:337` `ss:370` `updZone:374` `lvSprite:387` `lvColor:407` `HBMAT:408` `spawnZombieAt:411` `spawnMob:447` `removeEnemy:459` `repartirHorda:461` `updCamps:474` `pensarEnemigos:503` `updCombat:517`
 
-## js/juego/aire.js — 5 KB, 95 líneas
+## js/juego/aire.js — 6 KB, 107 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
-`AIRE_:6` `efectoPeso:20` `aireEntorno:27` `aireGasto:35` `airePaso:52`
+`AIRE_:6` `compresorToma:19` `compresorCarga:24` `efectoPeso:31` `aireEntorno:38` `aireGasto:46` `airePaso:63`
 
 ## js/juego/armas.js — 25 KB, 424 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
@@ -898,9 +898,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:94` `redPasoMisiones:100` `misionesFoto:122` `misionesVer:132`
 
-## js/core/red-ciclo.js — 10 KB, 169 líneas
+## js/core/red-ciclo.js — 10 KB, 174 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoPaga:37` `alijoMejora:41` `alijoNuevo:49` `cicloKilos:62` `redCae:70` `cicloUsar:87` `redPasoCiclo:124`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoPaga:37` `alijoMejora:41` `alijoNuevo:49` `cicloKilos:62` `redCae:70` `cicloUsar:87` `redPasoCiclo:128`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -922,9 +922,13 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:468` `startGame:469`
 
-## js/juego/ciclo-aire.js — 14 KB, 225 líneas
+## js/juego/ciclo-aire.js — 14 KB, 226 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:14` `cicloEmpezar:16` `cicloGuardar:23` `mochilaPoner:34` `mochilaCantidad:35` `RADIO_NIVEL:38` `radioAire:40` `cicloSalir:53` `cicloLlegar:59` `caerEnCombate:70` `segundoAliento:79` `soltarBolsa:89` `recogerBolsa:103` `reaparecer:117` `columnaLuz:127` `BALIZA:135` `updBaliza:138` `BOLSA:143` `ponerBolsa:152` `hudAire:168` `updCiclo:192`
+`xpTotal:15` `cicloEmpezar:17` `cicloGuardar:24` `mochilaPoner:35` `mochilaCantidad:36` `RADIO_NIVEL:39` `radioAire:41` `cicloSalir:55` `cicloLlegar:61` `caerEnCombate:72` `segundoAliento:81` `soltarBolsa:91` `recogerBolsa:105` `reaparecer:119` `columnaLuz:129` `BALIZA:137` `updBaliza:140` `BOLSA:145` `ponerBolsa:154` `hudAire:170` `updCiclo:194`
+
+## js/juego/compresores.js — 2 KB, 31 líneas
+_un cuadro, en la superficie (lo llama updCiclo)_
+`COMPRESORES:5` `compresorUsar:6` `compresorListo:11` `updCompresores:25`
 
 ## js/juego/habilidades-vista.js — 19 KB, 269 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
@@ -1021,9 +1025,9 @@ _lo que canta en la pelea: [frase, cuántas veces la dice]_
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 5 KB, 97 líneas
+## js/juego/ciclo-red.js — 5 KB, 98 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `cicloSuceso:57` `alijoPide:92` `alijoRed:96`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `cicloSuceso:57` `alijoPide:93` `alijoRed:97`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
