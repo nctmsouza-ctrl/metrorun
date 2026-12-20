@@ -1014,7 +1014,7 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:262`
 
-## js/juego/jefes-piel.js — 5 KB, 61 líneas
+## js/juego/jefes-piel.js — 6 KB, 61 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:10` `JPI_GLSL:17` `jefePiel:21`
 
@@ -1069,7 +1069,7 @@ _quien manda levanta la cabeza; los otros dos se dejan llevar_
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 15 KB, 131 líneas
+## js/juego/pesadillas-horapunta-vista.js — 16 KB, 131 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 `horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
 
