@@ -90,7 +90,7 @@ function readInput(){
       const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),edge=i=>b(i)&&!gpPrev[i];
       if(b(0))inp.jumpHeld=true;if(edge(0))inp.jumpPressed=true;
       if(b(1))inp.slideHeld=true;if(edge(1)){if(Math.hypot(st.vx,st.vz)>4)inp.slidePressed=true;else toque=true;} // corriendo desliza; quieto o a paso lento, cambia la postura
-      if(b(2)||b(5)||b(10))inp.sprintHeld=true;
+      if(b(2)||b(10))inp.sprintHeld=true;if(edge(5)&&started&&!paused)setFP(!FP); // RB: primera o tercera persona, como la V
       if(edge(12))inp.usePressed=true;if(edge(13))inp.backpackPressed=true;
       if(edge(8))inp.mapPressed=true;if(edge(9))inp.panelPressed=true;
       if(b(7))inp.s1=true;if(b(6))inp.ap=true;if(edge(4))inp.s2=true;if(edge(15))inp.cambia=2; /* 2: pasa también por los lanzables */ if(edge(11))inp.recarga=true;if(edge(14))inp.s3=true;if(edge(3))inp.s4=true;
