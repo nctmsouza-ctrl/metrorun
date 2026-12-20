@@ -3,7 +3,7 @@
    - La mira (cam.pitch, cam.yaw) sube de verdad y vuelve sola. RT.sube y RT.lado llevan la cuenta de lo que el arma movió y aún no vuelve: lo que el jugador corrige con
      la mano se descuenta de ahí, así la vuelta nunca pelea con él, y cuando la cuenta llega a cero no queda deriva.
    - Lo demás (arma, hombro, cabeceo, respiración) son resortes que solo se dibujan. Se resuelven con la fórmula exacta, no por pasos: dan lo mismo a 30, 60 o 144 cuadros por segundo.
-   Es local: no viaja por la red ni cambia lo que revisa el servidor. Los movimientos de corredera, bombeo y cerrojo están en armas-piezas.js.
+   Es local: no viaja por la red ni cambia lo que revisa el servidor. Los movimientos de corredera, bombeo y cerrojo están en armas-piezas.js; los de la recarga, en armas-recarga.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa (va después de armas.js). */
 "use strict";
 const RCFG=CONFIG.retroceso;
@@ -49,19 +49,20 @@ function retroLimpia(){
 const retroMano=(id,a)=>{const k=RCFG.afin[id];return k&&esAfin(a)?k:1;};
 
 /* ---- un disparo ---- */
+const _SINP=[0];
 function retroTiro(id,a,fuerza=1){
   if(SIN_DIBUJO)return;
   const d=RDATO[id];if(!d)return;
-  const mano=retroMano(id,a),firme=1-RCFG.alApuntar*AR.ap,azar=()=>Math.random()-0.5;
+  const mano=retroMano(id,a),firme=(1-RCFG.alApuntar*AR.ap)*(st.sigilo?1-RCFG.agachado:1),azar=()=>Math.random()-0.5;
   RT.racha=RT.desde<a.cad+0.22?RT.racha+1:0;RT.desde=0;RT.id=id;
   RT.espera=d.espera;RT.vuelve=d.vuelve*(AR.mira?0.75:1);
-  // la mira: sube recto los primeros tiros; en ráfaga larga sube menos por disparo y empieza a irse a los lados
-  const n=RT.racha,golpe=d.mira*mano*firme*RCFG.camara*(d.cuerda?fuerza:1),lado=Math.min(1,0.25+n*0.12);
+  // la mira: en ráfaga larga sube menos por disparo; hacia los lados sigue el patrón del arma (CONFIG.retroceso.patron), con un poco de azar
+  const n=RT.racha,golpe=d.mira*mano*firme*RCFG.camara*(d.cuerda?fuerza:1),Q=RCFG.patron[id]||_SINP,m=Q.length>>1,va=Q[n<Q.length?n:m+(n-m)%(Q.length-m)];
   RT.faltaP+=golpe/(1+n*RCFG.rafaga);
-  RT.faltaY+=golpe*RCFG.lado*(lado*Math.sin(n*0.83+0.4)+0.5*azar()-0.12);
+  RT.faltaY+=golpe*RCFG.lado*(va+0.35*azar());
   RT.flor=Math.min(RCFG.abre.tope,RT.flor+d.flor*mano);
   // el arma: golpe seco contra el hombro, la boca sube y todo vuelve con el resorte de su peso
-  const M=RCFG.modelo,k=mano*(1-0.35*AR.ap);
+  const M=RCFG.modelo,k=mano*(1-0.35*AR.ap)*(st.sigilo?1-RCFG.agachado:1);
   for(const q of [RT.z,RT.rx,RT.tp])q.w=d.w;RT.ry.w=d.w*0.9;RT.rz.w=d.w*0.8;
   if(d.cuerda){ // sin pólvora: el arma se va un poco hacia adelante y la cuerda la deja vibrando
     muelleGolpe(RT.z,-0.016*fuerza*M);muelleGolpe(RT.rx,-0.03*fuerza*M);muelleGolpe(RT.zumba,0.005*fuerza*M);muelleGolpe(RT.tp,0.22*fuerza*M);muelleGolpe(RT.cx,0.0022*fuerza*RCFG.camara);return;

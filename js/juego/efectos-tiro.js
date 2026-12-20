@@ -3,7 +3,7 @@
    (nunca simRnd) para no alterar la simulación compartida en red. */
 "use strict";
 const FXT = (function () {
-  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, upd() {} };
+  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {} };
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
   const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -27,21 +27,22 @@ const FXT = (function () {
   }
   const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22], b22: [0.5, 0xc9a24a], b38: [0, 0], beng12: [0, 0] }; // 0: la vaina queda dentro del arma
   // a: datos del arma (CONFIG.armas) · b: punta del cañón · d: dirección del tiro
-  function tiro(a, bx, by, bz, d) {
+  // id: arma · mio: la disparó el jugador de este PC
+  function tiro(a, bx, by, bz, d, id = AR.id, mio = true) {
     if (efectosMudos) return;
     const c = CAL[a.mun]; if (!c) return;
-    const k = a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75;
+    const k = (a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75) * (a.sordo ? 0.3 : 1);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
     llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
-    if (!c[0] || AR.id === "recortada") return; // la de dos cañones guarda los cartuchos hasta que se abre
-    const tarda = VAINA_TARDA[AR.id]; if (tarda) { espera = { a, id: AR.id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
-    vaina(c, bx, by, bz, d);
+    if (!c[0] || id === "recortada") return; // la de dos cañones guarda los cartuchos hasta que se abre
+    const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
+    vaina(c, bx, by, bz, d, id);
   }
   let espera = null; const _vd = new THREE.Vector3();
-  function vaina(c, bx, by, bz, d) {
+  function vaina(c, bx, by, bz, d, id) {
     // la vaina sale por la derecha del arma, un poco atrás de la boca
-    const h = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / h, rz = d[0] / h, L = Math.min(0.55, (ARMAS3D.INFO[AR.id]?.boca || 0.4) * 0.75), i0 = iv++ % NV, v = vainas[i0];
+    const h = Math.hypot(d[0], d[2]) || 1, rx = -d[2] / h, rz = d[0] / h, L = Math.min(0.55, (ARMAS3D.INFO[id]?.boca || 0.4) * 0.75), i0 = iv++ % NV, v = vainas[i0];
     v.on = true; v.t = 1.6; v.k = c[0]; v.p[0] = bx - d[0] * L + rx * 0.03; v.p[1] = by - d[1] * L + 0.02; v.p[2] = bz - d[2] * L + rz * 0.03;
     const s = 1.6 + Math.random() * 1.2; v.v[0] = rx * s - d[0] * 0.5; v.v[1] = 1.6 + Math.random() * 0.9; v.v[2] = rz * s - d[2] * 0.5;
     for (let i = 0; i < 3; i++) { v.r[i] = Math.random() * 6.28; v.w[i] = (Math.random() - 0.5) * 30; }
@@ -54,7 +55,7 @@ const FXT = (function () {
     if (!pocas || Math.random() < 0.3) humo(x, y + 0.05, z, [0, 0, 0], 0.6);
   }
   function upd(dt) {
-    if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z]); } }
+    if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z], e.id); } }
     if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; }
     for (const h of humos) if (h.t > 0) {
       h.t -= dt; const f = 1 - h.t / h.d, s = h.s;
@@ -74,5 +75,5 @@ const FXT = (function () {
     }
     vM.instanceMatrix.needsUpdate = true;
   }
-  return { tiro, chispa, upd };
+  return { tiro, chispa, humo, upd };
 })();

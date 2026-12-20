@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 87 KB, 1021 líneas
+## js/config.js — 88 KB, 1031 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -676,13 +676,13 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 17 KB, 183 líneas
+## js/juego/personajes-armas.js — 18 KB, 184 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
-`ARMAS3D:6` `INFO:51` `AG_DEF:78` `AG_TIPO:86` `agarre:88` `GEO:95` `MATG:97` `geo:98` `geoFlecha:108` `malla:115` `tensar:126` `PIEL:133` `IZQ:134` `MFP:137` `manosGLB:138` `manos:146` `vestirArma:175`
+`ARMAS3D:6` `INFO:52` `AG_DEF:79` `AG_TIPO:87` `agarre:89` `GEO:96` `MATG:98` `geo:99` `geoFlecha:109` `malla:116` `tensar:127` `PIEL:134` `IZQ:135` `MFP:138` `manosGLB:139` `manos:147` `vestirArma:176`
 
-## js/juego/personajes-armas2.js — 7 KB, 73 líneas
+## js/juego/personajes-armas2.js — 7 KB, 75 líneas
 _lanzables: se toman del cuerpo y asoman del puño_
-`PALA:57`
+`PALA:59`
 
 ## js/juego/personajes-agarre.js — 30 KB, 347 líneas
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
@@ -739,9 +739,13 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 27 KB, 403 líneas
+## js/core/audio.js — 17 KB, 319 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:284` `SFX_COMUN:339` `sfxArma:341` `updAudio:365`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `updAudio:281`
+
+## js/core/audio-armas.js — 16 KB, 169 líneas
+_pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
+`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:150` `SFX_PEGA:155` `sfxPegaBala:162`
 
 ## js/juego/estado.js — 6 KB, 106 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js)_
@@ -786,21 +790,29 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _un tiro o golpe más; false si es de fuego y está rota: no dispara_
 `TAL_:8` `ARMI:14` `armUsa:18` `armaCon:25` `armGuarda:36` `armSaca:41` `armGuardado:50` `tallerGuardado:56` `armVer:66` `armTiro:68` `armTope:74` `tallerUsar:85` `platoRegen:108` `sobrevivienteRescata:114`
 
-## js/juego/armas.js — 25 KB, 426 líneas
+## js/juego/armas.js — 25 KB, 429 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:92` `MIRA:96` `apuntar:98` `dispersion:123` `desviar:130` `ESTELAS:138` `estela:144` `bocaArma:153` `VUELO:160` `lanzar:169` `CLAVADAS:187` `clavar:188` `updClavadas:195` `impacto:206` `AR_DUERME:218` `updVuelo:219` `encarar:267` `golpear:272` `tubazo:281` `dispararArma:304` `disparar:338` `K_ALZA:363` `armasEntrada:365` `updArmas:390` `sueltaMunicion:416`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `recPaso:47` `updRecarga:48` `RAYO:63` `rayoEnemigos:64` `tapado:94` `MIRA:98` `apuntar:100` `dispersion:125` `desviar:132` `ESTELAS:140` `estela:146` `bocaArma:155` `VUELO:162` `lanzar:171` `CLAVADAS:189` `clavar:190` `updClavadas:197` `impacto:208` `AR_DUERME:220` `updVuelo:221` `encarar:269` `golpear:274` `tubazo:283` `dispararArma:306` `disparar:340` `K_ALZA:366` `armasEntrada:368` `updArmas:393` `sueltaMunicion:419`
 
-## js/juego/retroceso.js — 12 KB, 167 líneas
+## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
-`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:52` `retroGolpe:77` `retroPega:78` `retroAnda:89` `retroVaiven:116` `retroRespira:137` `retroCamara:143` `retroVista:149` `retroCuerpo:162`
+`RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:78` `retroPega:79` `retroAnda:90` `retroVaiven:117` `retroRespira:138` `retroCamara:144` `retroVista:150` `retroCuerpo:163`
 
 ## js/juego/armas-piezas.js — 9 KB, 105 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:47` `_giraX:48` `cerrojoEn:51` `VAINA_TARDA:55` `piezasMueve:59` `updPiezas:80` `conBombeo:89` `cargaVista:91` `manoCerrojo:97`
 
-## js/juego/efectos-tiro.js — 6 KB, 79 líneas
+## js/juego/armas-recarga.js — 6 KB, 84 líneas
+_piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
+`REC_Q:9` `REC_PIEZA:11` `recGolpe:20` `recVista:27` `REC_CART:50` `_cartucho:52` `_cargadorPistola:61` `recPiezas:68`
+
+## js/juego/efectos-tiro.js — 6 KB, 80 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:24` `CAL:28` `tiro:30` `vaina:42` `chispa:51` `upd:56`
+`FXT:5` `humo:24` `CAL:28` `tiro:31` `vaina:43` `chispa:52` `upd:57`
+
+## js/juego/efectos-impacto.js — 3 KB, 46 líneas
+_borde picado y claro, hoyo oscuro_
+`IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:39`
 
 ## js/juego/efectos-sangre.js — 7 KB, 57 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
@@ -946,11 +958,11 @@ _m: el gestor de escenas. Los choques y los lugares salen de la misma construcci
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
 `RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloMundo:94` `dueloPone:101` `rondaNueva:111` `redPasoRonda:125` `dueloMira:157` `DUS_:162` `dueloSuceso:163`
 
-## js/core/red-enemigos.js — 14 KB, 259 líneas
+## js/core/red-enemigos.js — 14 KB, 262 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
-`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:148` `redVida:160` `redEnemigosEstado:170` `redQuitar:222` `redAtaque:224` `updZombisRed:238`
+`CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:148` `redVida:160` `redEnemigosEstado:170` `redQuitar:225` `redAtaque:227` `updZombisRed:241`
 
-## js/core/camara.js — 29 KB, 430 líneas
+## js/core/camara.js — 28 KB, 430 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:184` `updUse:249` `SMK:269` `mkSmoke:270` `STM:280` `mkSteam:281` `SPL:291` `mkSplash:292` `MST:306` `mkMist:307` `updFX:321` `updAmbient:366`
 

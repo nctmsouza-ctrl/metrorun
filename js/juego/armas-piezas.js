@@ -61,7 +61,7 @@ function piezasMueve(g){
   const id=g.userData.id,t=RT.id===id?RT.desde:9;
   if(id==="pistol"){
     // vacía, la corredera queda atrás hasta que se recarga
-    const abierta=armaCargada()<=0&&AR.id===id&&(!AR.rec||AR.rec.t/AR.rec.dur<0.86),v=Math.max(abierta?0.92:0,_vaiven(t,0.085));
+    const abierta=armaCargada()<=0&&AR.id===id&&(!AR.rec||AR.rec.t<ARMAS.pistol.pasos[2]),v=Math.max(abierta?0.92:0,_vaiven(t,0.085));
     if(p.corredera)p.corredera.position.z=0.036*v;if(p.martillo)_giraX(p.martillo,0.75*Math.max(abierta?1:0,t<9?1-_suave((t-0.4)/0.1):0),0.045,0.045);
   }else if(id==="revolver"){
     if(p.tambor)_giraZ(p.tambor,-(Math.PI/3)*(_suave((t-0.1)/0.16)),0,0.047);
@@ -69,7 +69,7 @@ function piezasMueve(g){
   }else if(id==="bombeo"){
     if(p.guardamano)p.guardamano.position.z=PZ.bombeo;if(p.perno)p.perno.position.z=PZ.bombeo*0.75;
   }else if(id==="cerrojo"){
-    const c=cerrojoEn(t);
+    const c=cerrojoEn(t);if(AR.id===id){c.gira=Math.max(c.gira,Math.min(1,RV.abre*2));c.atras=Math.max(c.atras,_suave(RV.abre*2-1));} // abierto mientras entran las balas
     if(p.manija){_giraZ(p.manija,1.08*c.gira,0,0.052);p.manija.position.z=PZ.CERROJO*c.atras;}
     if(p.cuerpo){p.cuerpo.visible=c.atras>0.02;p.cuerpo.position.z=PZ.CERROJO*c.atras;}
   }else if(id==="fusil"||id==="subfusil"||id==="carabina"){
@@ -80,9 +80,9 @@ function piezasMueve(g){
 function updPiezas(){
   if(SIN_DIBUJO)return;
   const t=RT.id==="bombeo"&&AR.id==="bombeo"?RT.desde:9;
-  PZ.bombeo=PZ.BOMBEO*_suave((t-0.33)/0.12)*(1-_suave((t-0.5)/0.12));
+  PZ.bombeo=PZ.BOMBEO*Math.max(RV.bomba,_suave((t-0.33)/0.12)*(1-_suave((t-0.5)/0.12)));
   CUERPO.carga=RT.id===AR.id&&(AR.id==="bombeo"&&t<0.72||AR.id==="cerrojo"&&RT.desde<1.0); // sigue al hombro hasta terminar de cargar
-  piezasMueve(CUERPO.armaG);piezasMueve(fpArma.g);
+  for(const g of [CUERPO.armaG,fpArma.g]){piezasMueve(g);recPiezas(g);} // y las de la recarga (armas-recarga.js)
 }
 /* la mano izquierda acompaña al guardamano: el punto de apoyo se corre solo mientras se acomoda el cuerpo de este PC */
 const _apoyoZ=()=>ARMAS3D.AG&&ARMAS3D.AG.bombeo;

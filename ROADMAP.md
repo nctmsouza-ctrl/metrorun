@@ -25,6 +25,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 6. Misión 3 «Último turno», rescate del conductor: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
+9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
 
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.

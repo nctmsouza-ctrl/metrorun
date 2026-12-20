@@ -19,7 +19,7 @@ async function abrir(b, url = URL) {
 
 // Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
 // ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
-const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos' };
+const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos', armasPulidas: 'modelos' };
 const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas', 'tren']);
 const PRUEBAS = {
   // texturas de fotos: las llevan todos los edificios, a su escala, con el desgaste pintado por posición; lo cerrado (LJ_MAT) usa esos mismos materiales
@@ -921,14 +921,70 @@ const PRUEBAS = {
       const C0 = { ...CONFIG.retroceso }; Object.assign(CONFIG.retroceso, { camara: 0, modelo: 0, dispersion: 0 }); const cero = uno('recortada'); si('perillas en cero', cero.sube === 0 && cero.atras === 0 && retroAbre() === 0); Object.assign(CONFIG.retroceso, C0);
       // piezas: la corredera, el guardamano, la manija, el tambor y las palancas se separan del modelo y vuelven a su lugar; las manos siguen firmes
       vestirCuerpo(CUERPO, 'medica'); await trajePone(CUERPO, 1); // como al elegir personaje: los brazos en primera persona esperan al traje del cuerpo
-      const piezas = {}; for (const id of Object.keys(PIEZAS)) { usa(id, 'medica'); setFP(true); for (let i = 0; i < 20; i++) { animate(1 / 60, { ix: 0, iz: 0 }); updArmas(1 / 60); updCamera(1 / 60, { cx: 0, cy: 0 }); }
-        const q = fpArma.g.userData.piezas || {}, pos = () => Object.values(q).map(m => [m.position.x, m.position.y, m.position.z]), p0 = pos(), mueve = Object.keys(q).map(() => 0); AR.cd = 0; disparar(); let palma = 0;
+      const piezas = {}; for (const id of Object.keys(PIEZAS).filter(id => PIEZAS[id].some(q => !REC_PIEZA.has(q[0])))) { usa(id, 'medica'); setFP(true); for (let i = 0; i < 20; i++) { animate(1 / 60, { ix: 0, iz: 0 }); updArmas(1 / 60); updCamera(1 / 60, { cx: 0, cy: 0 }); }
+        const q = Object.fromEntries(Object.entries(fpArma.g.userData.piezas || {}).filter(([k]) => !REC_PIEZA.has(k))), pos = () => Object.values(q).map(m => [m.position.x, m.position.y, m.position.z]), p0 = pos(), mueve = Object.keys(q).map(() => 0); AR.cd = 0; disparar(); let palma = 0;
         for (let i = 0; i < 110; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); pos().forEach((v, k) => { mueve[k] = Math.max(mueve[k], Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2])); }); const E = fpBrazos.K; if (i === 0) si('brazos a la vista ' + id, E && E.player.visible && !Array.isArray(E.piel[0].material) && E.piel[0].geometry.index.count > 300); palma = Math.max(palma, E ? E.ikErr : 0); if (![fpArma.g.position.x, fpArma.g.rotation.x, camera.position.x, camera.quaternion.w].every(Number.isFinite)) mal.push('número ' + id); }
         const fin = pos(); piezas[id] = Object.keys(q).map((k, i) => k + ' ' + (mueve[i] * 100).toFixed(1)).join(', ') + ' · palma ' + (palma * 100).toFixed(1);
-        si('piezas ' + id, Object.keys(q).length >= PIEZAS[id].length && mueve.every(v => v > 0.005)); si('piezas vuelven ' + id, id === 'revolver' || fin.every((v, k) => Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2]) < 1e-3)); setFP(false); }
+        si('piezas ' + id, Object.keys(q).length >= PIEZAS[id].filter(q => !REC_PIEZA.has(q[0])).length && mueve.every(v => v > 0.005)); si('piezas vuelven ' + id, id === 'revolver' || fin.every((v, k) => Math.hypot(v[0] - p0[k][0], v[1] - p0[k][1], v[2] - p0[k][2]) < 1e-3)); setFP(false); }
       // red: el tiro viaja igual que antes, sin datos nuevos
       const red0 = JSON.stringify([RED_VERSION, RED_FIS, RED_VER]); si('nada en la red', !/flor|sube|racha/.test(red0));
       return { mal, tabla, hz: +hz.toExponential(1), rafagaGrados: [g(fA.m), g(fM.m), g(sA.m)].map(r2), piezas };
+    });
+    await p.close();
+    return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);
+  },
+  // datos coherentes, patrón de retroceso, miras alineadas, recarga visible en las manos, marcas de bala y sonido de cada tiro (medido, no escuchado)
+  async armasPulidas(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; await new Promise(r => setTimeout(r, 300));
+      const mal = [], si = (n, v) => { if (!v) mal.push(n); }, B = backpack, r2 = x => +x.toFixed(2), fuego = Object.keys(ARMAS).filter(id => ARMAS[id].mun), d = { dps: {}, mira: {}, recarga: {}, son: {} };
+      started = true; paused = false; for (const c of CAMPS) { c.active = false; c.slots = []; } for (const e of enemies.slice()) removeEnemy(e);
+      vestirCuerpo(CUERPO, 'medica'); await trajePone(CUERPO, 1);
+      const usa = id => { prog.voc = 'medica'; B.begin(); if (!B.quantity(id)) B.add(id); if (ARMAS[id].mun) { B.add(ARMAS[id].mun, 60); B.cargar(id, 99); } empunar(id, true);
+        Object.assign(AR, { cd: 0, ap: 0, apunta: false, rec: null, autoRec: 0, apretado: false, pide: 0, tensando: false, tens: 0, mira: false, golpeT: 0 });
+        Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e6, onGround: true, sliding: false, sigilo: false, dashT: 0, flipT: 0, aimT: 0, sprinting: false }); cam.pitch = 0; cam.yaw = 1; retroLimpia(); };
+      const paso = (n, f) => { for (let i = 0; i < n; i++) { updArmas(1 / 60); animate(1 / 60, { ix: 0, iz: 0 }); updCamera(1 / 60, { cx: 0, cy: 0 }); if (f) f(i); } };
+      // tabla: con la recarga incluida, ninguna de fuego queda fuera de la franja; dos armas con la misma bala pegan parecido
+      const grupo = {};
+      for (const id of fuego) { const a = ARMAS[id], bala = a.dano * (a.perdigones || 1), carga = a.modo === 'uno' ? a.recarga * a.cap : a.recarga; d.dps[id] = Math.round(bala * a.cap / (a.cad * (a.cap - 1) + carga + (a.tensar || 0)));
+        if (a.ruido >= 50) si('dps ' + id, d.dps[id] >= 35 && d.dps[id] <= 130); (grupo[a.mun] = grupo[a.mun] || []).push(a.dano);
+        si('pasos ' + id, a.pasos && a.pasos.every((t, i) => t < a.recarga && (!i || t > a.pasos[i - 1])) && a.pasos.every((t, i) => a.modo === 'uno' && !i || SFX_ARMA[id].recarga[i]?.length)); si('patrón ' + id, CONFIG.retroceso.patron[id] || RDATO[id].cuerda || a.duerme); }
+      for (const m in grupo) si('misma bala ' + m, Math.max(...grupo[m]) <= 1.3 * Math.min(...grupo[m]));
+      // patrón: dos ráfagas iguales se van al mismo lado; agachado patea menos
+      const rafaga = (id, sig) => { usa(id); st.sigilo = !!sig; let m = 0; const L = []; for (let k = 0; k < 12; k++) { retroTiro(id, ARMAS[id]); for (let i = 0; i < 6; i++) { retroAnda(1 / 60); m = Math.max(m, -cam.pitch); } L.push(cam.yaw - 1); } return { m, L }; };
+      for (const id of ['fusil', 'subfusil']) { const a = rafaga(id).L, c = rafaga(id).L, alto = Math.max(...a.map(Math.abs)); si('patrón se repite ' + id, a.every((v, i) => Math.abs(v - c[i]) < 0.6 * alto)); }
+      si('agachado', rafaga('fusil', true).m < 0.85 * rafaga('fusil').m);
+      // miras: el alto del arma en la línea del cañón queda justo bajo el centro de la pantalla, sin taparlo
+      setFP(true); const v = new THREE.Vector3();
+      for (const id of fuego) { if (ARMAS[id].mira || ARMAS3D.INFO[id].tipo === 'arco' || id === 'marcadora') continue; // cerrojo: mira telescópica; arco y marcadora no tienen miras
+        usa(id); AR.ap = 1; AR.apunta = true; paso(60, () => { AR.apunta = true; }); camera.updateMatrixWorld(true); let alto = -9;
+        fpArma.g.traverse(m => { if (!m.isMesh || !m.visible || m.parent === fpArma.manos || m === fpArma.manos) return; const P = m.geometry.attributes.position, I = m.geometry.index; for (let i = 0; i < (I ? I.count : P.count); i++) { v.fromBufferAttribute(P, I ? I.getX(i) : i); if (Math.abs(v.x) > 0.007) continue; m.localToWorld(v); camera.worldToLocal(v); if (v.z < -0.2) alto = Math.max(alto, Math.atan2(v.y, -v.z) * 57.3); } });
+        d.mira[id] = r2(alto); si('mira ' + id, alto < 0.05 && alto > -1.6); }
+      // recarga en las manos: el cargador sale con la mano izquierda y vuelve a su lugar; la recortada, el tambor y el cerrojo se abren
+      const pieza = { pistol: 'cargador', subfusil: 'cargador', fusil: 'cargador', carabina: 'cargador', clavadora: 'cargador', recortada: 'canones', revolver: 'tambor', cerrojo: 'manija' };
+      for (const id of fuego) { usa(id); while (armaCargada() > 0) B.gastar(id); B.add(ARMAS[id].mun, 30); paso(90); const q = pieza[id] && fpArma.g.userData.piezas?.[pieza[id]]; if (pieza[id]) si('pieza ' + id, q);
+        const p0 = q ? q.position.clone() : null, r0 = q ? q.rotation.x : 0; let sale = 0, gira = 0, mano = 0, salto = 0, ant = null, n = 0; recargar(); const total = ARMAS[id].recarga * (ARMAS[id].modo === 'uno' ? 2.5 : 1);
+        paso(Math.ceil(total * 60) - 2, () => { n++; if (q) { sale = Math.max(sale, q.position.distanceTo(p0)); gira = Math.max(gira, Math.abs(q.rotation.x - r0)); } const K = fpBrazos.K; if (K && ARMAS3D.agarre(id).c) { mano = Math.max(mano, RV.mano); const h = K.armL.wr.getWorldPosition(new THREE.Vector3()); camera.worldToLocal(h); if (ant) salto = Math.max(salto, h.distanceTo(ant)); ant = h; } });
+        AR.rec = null; paso(60); const vuelve = q && id !== 'revolver' ? q.position.distanceTo(p0) : 0; d.recarga[id] = [r2(sale * 100), r2(gira), r2(mano), r2(salto * 100)];
+        if (q) si('sale ' + id, sale > 0.03 || gira > 0.3); if (id !== 'pistol') si('vuelve ' + id, vuelve < 2e-3); if (ARMAS3D.agarre(id).car) si('mano ' + id, mano > 0.9); if (id !== 'arco') si('mano salta ' + id, salto < 0.1); si('números ' + id, [fpArma.g.position.y, fpArma.g.rotation.x, camera.position.y].every(Number.isFinite)); }
+      setFP(false);
+      // marcas: una pared grande y el suelo las reciben; a lo más las que caben
+      const uno = boxes.find(q => q.y1 - q.y0 > 2 && q.x1 - q.x0 > 2 && q.z1 - q.z0 > 0.1); usa('fusil'); camera.position.set(0, 1.5, 0); const cuenta = () => IMPACTO._.L.filter(Boolean).length, n0 = cuenta();
+      IMPACTO.bala(1, 0, 1, [0.6, -0.8, 0], ARMAS.fusil, 0); si('marca en el suelo', cuenta() === n0 + 1);
+      if (uno) { const c = IMPACTO._.cara((uno.x0 + uno.x1) / 2, (uno.y0 + uno.y1) / 2, uno.z1, [0, 0, -1]); si('normal de la pared', c && c.n[2] === 1 && c.grande); } else d.sinPared = true;
+      for (let i = 0; i < 200; i++) IMPACTO.bala(1, 0, 1, [0.6, -0.8, 0], ARMAS.bombeo, 0); si('tope de marcas', cuenta() === 64); IMPACTO.upd(50); si('se borran', cuenta() === 0);
+      // sonido: cada tiro se calcula sin parlante y se mide su fuerza; con silenciador baja a menos de la mitad
+      const real = [AC, AUD_MASTER, AUD_ARM, AUD_MUTED], mide = async f => { AUD_ARM = null; AC = new OfflineAudioContext(2, 48000 * 1.2, 48000); AUD_MASTER = AC.createGain(); AUD_MASTER.connect(AC.destination); f(); const X = (await AC.startRendering()).getChannelData(0); let pico = 0, e = 0, cola = 0; for (let i = 0; i < X.length; i++) { pico = Math.max(pico, Math.abs(X[i])); if (i < 14400) e += X[i] * X[i]; else cola += X[i] * X[i]; } return [pico, Math.sqrt(e / 14400), Math.sqrt(cola / (X.length - 14400))]; };
+      AUD_MUTED = false; AUD_NOISE = AUD_NOISE || _mkNoiseBuffer(new OfflineAudioContext(1, 1, 48000));
+      for (const id of fuego) { const q = await mide(() => sfxArma(id, 'tiro', 1)); d.son[id] = q.map(x => +x.toFixed(3)); si('suena ' + id, q[0] > 0.04 && q[0] < 1.8 && Number.isFinite(q[1])); }
+      for (const id of CONFIG.taller.mods.silenciador.en) { if (id === 'carabina') continue; const q = await mide(() => sfxArma(id, 'tiro', 1, 1, 0.35)); d.son[id + ' sil'] = q.map(x => +x.toFixed(3)); si('silenciador ' + id, q[1] < 0.55 * d.son[id][1]); }
+      si('más fuerte', d.son.cerrojo[1] > d.son.pistol[1] && d.son.pistol[1] > d.son.carabina[1]);
+      const lejos = await mide(() => sfxArma('fusil', 'tiro', 1, 0.2)); si('de lejos', lejos[1] < 0.4 * d.son.fusil[1]);
+      for (const t of ['carne', 'muro', 'suelo']) { _pegaT.fill(0); const q = await mide(() => { _pegaT.fill(-1); sfxPegaBala(t, camera.position.x + 3, 1, camera.position.z); }); si('pega ' + t, q[0] > 0.02); }
+      [AC, AUD_MASTER, AUD_ARM, AUD_MUTED] = real;
+      return { mal, ...d };
     });
     await p.close();
     return Object.assign({ ok: !errs.length && !r.mal.length, errores: errs }, r);

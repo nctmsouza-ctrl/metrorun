@@ -213,9 +213,12 @@ function redEnemigosEstado(m){
   for(const a of m.x||[])redAtaque(a);
   for(const [quien,id,x,y,z,fuerza,dist] of m.s||[]){
     const o=otros.get(quien);
-    if(!o||!o.K.player.visible||Math.hypot(o.pos.x-camera.position.x,o.pos.z-camera.position.z)>70)continue;
+    if(!o||!o.K.player.visible)continue;
+    const lejos=Math.hypot(o.pos.x-camera.position.x,o.pos.z-camera.position.z),a=Object.hasOwn(ARMAS,id)&&ARMAS[id];
+    if(a&&lejos<a.ruido*2+12)sfxArma(id,"tiro",fuerza,0.8*Math.pow(1-lejos/(a.ruido*2+12),1.5)); // de lejos llega más bajo y apagado
+    if(lejos>70)continue;
     ZR.ajeno=true; // se ve y se oye, pero no daña: de eso ya avisó el PC de quien disparó
-    try{dispararArma({local:false,id:quien,st:{...o.s,x:o.pos.x,y:o.pos.y,z:o.pos.z,hp:1},prog:{lvl:1,voc:o.vocacion}},id,[x,y,z],{fuerza,dist});sfxArma(id,"tiro",0.15);}
+    try{dispararArma({local:false,id:quien,st:{...o.s,x:o.pos.x,y:o.pos.y,z:o.pos.z,hp:1},prog:{lvl:1,voc:o.vocacion}},id,[x,y,z],{fuerza,dist});}
     finally{ZR.ajeno=false;}
   }
 }

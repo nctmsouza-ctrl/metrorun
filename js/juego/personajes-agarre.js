@@ -179,17 +179,17 @@ function agarreManos(K,G,Qt,o){
   _dedos(K,A,o.wR,o.c?o.wL:0,o.gat);
   return Q.G;
 }
-// por dónde anda la mano izquierda al recargar (r: 0 a 1): del apoyo a la boca de carga, baja a buscar munición, vuelve y regresa al apoyo
-function _recargaMano(A,c,r,o){
-  const a=clamp(Math.min(r/0.18,(1-r)/0.18),0,1),b=Math.sin(Math.PI*clamp((r-0.24)/0.5,0,1)),m=A.car||[0,-0.1,-0.1],u=a*a*(3-2*a);
-  return o.set(lerp(c[0],m[0]-0.02*b,u),lerp(c[1],m[1]-0.11*b,u),lerp(c[2],m[2]+0.04*b,u));
+// por dónde anda la mano izquierda al recargar (armas-recarga.js): u la lleva del apoyo a la boca de carga; baja con lo vacío (RV.baja) y vuelve con lo nuevo
+function _recargaMano(A,c,u,o){
+  const m=A.car,b=RV.baja,q=RV.q;
+  return o.set(lerp(c[0],m[0]+q[0]*b,u),lerp(c[1],m[1]+q[1]*b,u),lerp(c[2],m[2]+q[2]*b+RV.z,u));
 }
 // centro de la barra que toma la mano izquierda, en el arma: apoyo fijo, cuerda del arco (se mueve al tensar) o recorrido de la recarga
 const _cI=new THREE.Vector3();
-function _apoyoIzq(A,tens,r){
+function _apoyoIzq(A,tens,u){ // u: 0 en el apoyo · 1 en la recarga
   if(!A.c)return null;
   const c=A.tomas==="cuerda"?[A.c[0],A.c[1]+0.02*tens,A.c[2]+0.4*tens]:A.c;
-  return r>0&&A.car?_recargaMano(A,c,r,_cI):_cI.set(c[0],c[1],c[2]);
+  return u>0&&A.car?_recargaMano(A,c,u,_cI):_cI.set(c[0],c[1],c[2]);
 }
 
 /* ---- tercera persona ---- */
@@ -228,7 +228,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   // si la muñeca izquierda queda forzada (cuerpos anchos), el arma se aleja de a poco del pecho hasta que la mano descansa; con histéresis para que no tiemble
   if(K.adel){W.G.z-=K.adel*(1-w);}
   const arco=A.tomas==="cuerda",pesoL=A.c?pesoR*(A.porte==="golpe"?1:1)*(P.rep?1:Math.max(w,K.recW)):0;
-  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.tens||0,K.recW>0.5?r:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
+  agarreManos(K,W.G,W.q,{A,wR:pesoR,wL:pesoL,c:_apoyoIzq(A,K.tens||0,K===CUERPO?RV.mano:0),k,wS:pesoR,gat:A.dedG?0:0.32*w,
     poloR:w>0.5?AGARRE.POLO.apR:AGARRE.POLO.R,poloL:arco?AGARRE.POLO.arcoL:w>0.5?AGARRE.POLO.apL:AGARRE.POLO.L});
   if(K.adelA!==K.arma){K.adelA=K.arma;K.adel=0;}
   if(A.c&&pesoL>0.5&&w<0.5)K.adel=clamp((K.adel||0)+(K.munL>1.05?0.004:K.munL<0.86?-0.004:0),0,0.14);
@@ -279,10 +279,10 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto
         v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,F.sigue).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
     else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
-  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0);
+  const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0||RV.mano>0.02);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   if(K.fpL<0.99){K.armL.sh.quaternion.setFromEuler(_aq.eu.set(0.9,0,-0.5));} // la mano que suelta baja fuera de cuadro
-  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,r),k,fp:true,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.fpL});
+  agarreManos(K,_pg.G,g.quaternion,{A,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,RV.mano),k,fp:true,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.fpL});
   return true;
 }
 

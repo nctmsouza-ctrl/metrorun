@@ -128,8 +128,8 @@ function updFpArma(dt,hv){
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
   g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto,hv,dt);return;}
-  const a=AR.ap,r=AR.rec?Math.sin(Math.PI*clamp(AR.rec.t/AR.rec.dur,0,1)):0;
-  g.position.set(lerp(F[0],I.mira?I.mira[0]:0,a),lerp(F[1],I.mira?I.mira[1]:-0.125,a)-r*0.015,F[2]-0.04*a);
+  const a=AR.ap,r=RV.v,mi=I.mira||F;
+  g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*0.015,F[2]-0.04*a);
   g.rotation.set(r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
     const u=avanceGolpe(),s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;

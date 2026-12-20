@@ -2,6 +2,7 @@
 
 ## Hecho
 - Armas de fuego, de cuerpo a cuerpo y lanzables, con retroceso calculado según cartucho y peso. Cada una usa su propia munición.
+- **Sensación de armas (por jugar, 2026-12-20):** daño parejo por cartucho (`CONFIG.armas`), patrón de retroceso propio y fijo por arma (`CONFIG.retroceso.patron`; agachado patea 25 % menos), recarga en pasos que suenan y se ven a la vez (`pasos`), miras alineadas al apuntar en primera persona y marcas de bala que se borran a los 45 s. Los demás jugadores todavía no ven tu recarga ni oyen tu silenciador.
 - Aire: el filtro se gasta afuera y se rellena en PM-01.
 - Al caer se queda en el suelo y un compañero lo levanta (F, E o mando); caído se arrastra.
 - Muerte en ragdoll, sangre y señal de tiro a la cabeza. Barra de vida solo en jefes.
@@ -21,6 +22,6 @@
 ## Dónde
 - Infección: `js/juego/infeccion.js`, `infeccion-vista.js`; números en `CONFIG.infeccion`.
 - Números: `CONFIG.armas`, `retroceso`, `municion`, `efectos`, `arsenal`, `caida`, `ragdoll`, `sangre`, `duelo`.
-- Código en `js/juego/`: `armas.js`, `combate.js`, `retroceso.js`, `lanzables.js`, `arsenal.js`, `personajes-caido.js`, `ciclo-aire.js`, `duelo-vista.js`; en `js/core/`, `red-duelo.js`.
+- Código en `js/juego/`: `armas.js`, `combate.js`, `retroceso.js`, `armas-piezas.js`, `armas-recarga.js`, `efectos-tiro.js`, `efectos-impacto.js`, `lanzables.js`, `arsenal.js`, `personajes-caido.js`, `ciclo-aire.js`, `duelo-vista.js`; en `js/core/`, `red-duelo.js`.
 - Modelos: `tools/blender/armas.py` y `armas2.py`.
-- Pruebas: `node tests/infeccion.js`, `node tests/red-infeccion.js`, `node tests/golpes.js`, `node tests/regresion.js <nombre>`, `node tests/red-duelo.js`.
+- Pruebas: `node tests/infeccion.js`, `node tests/red-infeccion.js`, `node tests/golpes.js`, `node tests/regresion.js armas armasReglas armasNuevas armasPulidas retroceso`, `node tests/red-duelo.js`.

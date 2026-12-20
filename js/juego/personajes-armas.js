@@ -47,12 +47,13 @@ const ARMAS3D=(()=>{
       .c([0,0.07,-0.06],[0,0.1,-0.06],0.018,0.022,F3).c([0,-0.03,0.06],[0,0.0,0.25],0.032,0.032,N.metal).s(0,0.002,0.255,0.032,0.032,0.02,N.metal2).b(0,0.01,-0.14,0.026,0.08,0.03,"#2b2e33",0.01)
       .s(0.035,0.15,-0.08,0.018,0.018,0.018,"#3aa6a0").s(-0.034,0.15,-0.05,0.018,0.018,0.018,"#e0b23a");}
   };
-  /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona */
+  /* cómo se lleva cada arma: dos = con las dos manos · boca: punta del cañón · fp: lugar en la vista en primera persona ·
+     mira: [x, y] del arma al apuntar en primera persona: y = alto de sus miras con signo menos, así el punto de mira queda justo encima de ellas */
   const INFO={
-    tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42]},dardosCorta:{tipo:"una",boca:0.27,fp:[0.15,-0.15,-0.42]},
-    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36]},
-    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.165]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36]},
-    dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
+    tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42],mira:[0,-0.083]},dardosCorta:{tipo:"una",boca:0.27,fp:[0.15,-0.15,-0.42],mira:[0,-0.078]},
+    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4],mira:[0,-0.119]},arco:{tipo:"arco",boca:0.2,fp:[0.2,-0.12,-0.62],mira:[0.13,-0.1]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36],mira:[0,-0.086]},
+    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.121]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36],mira:[0,-0.126]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36],mira:[0,-0.14]},
+    dardosLarga:{tipo:"dos",boca:0.69,fp:[0.16,-0.17,-0.36],mira:[0,-0.117]},recortada:{tipo:"dos",boca:0.4,fp:[0.16,-0.17,-0.4],mira:[0,-0.077]},marcadora:{tipo:"dos",boca:0.42,fp:[0.16,-0.21,-0.42],mira:[0.05,-0.25]}
   };
   /* Puntos de agarre de cada arma (en el arma: x derecha, y arriba, z hacia la culata; la empuñadura de la mano derecha es el origen).
      porte: cómo se lleva (AGARRE.PORTE, personajes-agarre.js) · c: centro de la barra que toma la mano izquierda (guardamano, corredera, tubo, cuerda, puño) ·

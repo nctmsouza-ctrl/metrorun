@@ -29,8 +29,8 @@
   Object.assign(INFO,{
     machete:{tipo:"golpe",boca:0.52,fp:[0.26,-0.26,-0.42]},baston:{tipo:"golpe",boca:0.45,fp:[0.26,-0.26,-0.42]},hacha:{tipo:"golpe",boca:0.56,fp:[0.27,-0.3,-0.46]},
     barra:{tipo:"golpe",boca:0.65,fp:[0.27,-0.3,-0.46]},almadena:{tipo:"golpe",boca:0.58,fp:[0.27,-0.32,-0.46]},
-    revolver:{tipo:"una",boca:0.2,fp:[0.15,-0.15,-0.42]},pistBengala:{tipo:"una",boca:0.17,fp:[0.15,-0.15,-0.42]},
-    carabina:{tipo:"dos",boca:0.62,fp:[0.16,-0.17,-0.36]},ballesta:{tipo:"dos",boca:0.44,fp:[0.16,-0.19,-0.4],mira:[0,-0.16]},
+    revolver:{tipo:"una",boca:0.2,fp:[0.15,-0.15,-0.42],mira:[0,-0.088]},pistBengala:{tipo:"una",boca:0.17,fp:[0.15,-0.15,-0.42],mira:[0,-0.084]},
+    carabina:{tipo:"dos",boca:0.62,fp:[0.16,-0.17,-0.36],mira:[0,-0.114]},ballesta:{tipo:"dos",boca:0.44,fp:[0.16,-0.19,-0.4],mira:[0,-0.125]},
     molotov:{tipo:"golpe",lanzable:true,boca:0.2,fp:[0.25,-0.2,-0.46]},bengalaMano:{tipo:"golpe",lanzable:true,boca:0.18,fp:[0.25,-0.24,-0.46]},
     fuegos:{tipo:"golpe",lanzable:true,boca:0.18,fp:[0.25,-0.24,-0.46]},humo:{tipo:"golpe",lanzable:true,boca:0.1,fp:[0.25,-0.22,-0.44]}
   });
@@ -39,6 +39,8 @@
   if(ARMAS3D.AG){
     const D=ARMAS3D.AG_DEF&&ARMAS3D.AG_DEF.mano2;
     if(D)for(const id of ["hacha","barra","almadena"])ARMAS3D.AG[id]={...D};
+    const una=ARMAS3D.AG_DEF&&ARMAS3D.AG_DEF.pistola;
+    if(una){ARMAS3D.AG.revolver={...una,car:[-0.035,0.04,0.03]};ARMAS3D.AG.pistBengala={...una,car:[0,0.03,0.05]};} // el tambor abierto y la recámara, no la empuñadura
     Object.assign(ARMAS3D.AG,{
       carabina:{porte:"largo",c:[0,0.022,-0.27],atras:0.1,cul:[-0.012,0.315],car:[0,-0.04,-0.1],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
       ballesta:{porte:"largo",c:[0,0.028,-0.24],atras:0.08,cul:[0.0,0.31],car:[0,0.055,-0.1],fp:[0.19,-0.2,-0.42,0.06,-0.04]}
@@ -65,8 +67,8 @@
   };
   ARMAS3D.tensar=(g,tension,cargada)=>{
     const c=g&&g.userData.ballesta;if(!c)return tensar(g,tension,cargada);
-    const z=cargada?NUEZ:SUELTA,P=c.geometry.attributes.position;
-    g.userData.virote.visible=cargada;
+    const mia=g.userData.id===RV.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,RV.cuerda):SUELTA,P=c.geometry.attributes.position;
+    g.userData.virote.visible=cargada||mia&&RV.virote;
     if(P.getZ(1)!==z){P.setZ(1,z);P.needsUpdate=true;}
   };
 })();
