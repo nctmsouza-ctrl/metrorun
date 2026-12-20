@@ -131,6 +131,30 @@ def pelos():
     for k in range(52): a = (k - 25.5) / 25.5 * 1.1; h = cr.find_nearest(V((math.sin(a) * 0.08, 0.03 + math.cos(a) * 0.1, random.uniform(0.155, 0.2)))); ra.append((M_ @ h[0], RM @ h[1]))   # el nacimiento del pelo, partido al medio
     def regla(p): t = max(0.0, min(2.999, (1.28 - p.z) / 0.32)); i = int(t); u = ss(0.5, 1.0, t - i); o = {"mel%d" % i: 1 - u}; o["mel%d" % min(2, i + 1)] = o.get("mel%d" % min(2, i + 1), 0) + u; k = ss(1.2, 1.32, p.z); o = {b: w * (1 - k) for b, w in o.items()}; o["head"] = k; return _lim({b: w for b, w in o.items() if w > 0.003})
     mechas("melena", ra, lambda p: (p.x * 1.1 + (0.75 if p.x > 0 else -0.75) * ss(0.78, 0.9, p.y), -0.3, -0.8 + 0.4 * ss(0.78, 0.9, p.y)), lambda p: 0.98, 0.034, col, regla, cae=1.5, abre_=0.16, sem=4, tramos=7, grosor=0.011, desorden=0.19, mat="pelo")
+    despeja(L.PARTES[-1])
+
+
+def despeja(p):
+    """corre a los lados los mechones que pasan por delante de la tapa: cada mechón entero se va para su lado, como cortina que se abre"""
+    for bm in {id(b): b for b in (p.bm, p.alta) if b is not None}.values():
+        visto = set(); bm.verts.index_update()
+        for v in bm.verts:
+            if v in visto: continue
+            pila, gr = [v], []; visto.add(v)
+            while pila:
+                a = pila.pop(); gr.append(a)
+                for e_ in a.link_edges:
+                    b = e_.other_vert(a)
+                    if b not in visto: visto.add(b); pila.append(b)
+            gr.sort(key=lambda q: q.index); R = [gr[i:i + 3] for i in range(0, len(gr), 3)]; s = 1 if sum(q.co.x for q in gr) >= 0 else -1; j = 0.05 * (0.5 + nz(gr[0].co * 40)); D = []
+            for r in R:   # cuánto se corre cada tramo, entero: punto por punto el mechón se estiraba como una lámina
+                c = sum((q.co for q in r), V()) / len(r); w = MT.transposed() @ (c - CT); y = w.y / RT_; an = 1.2 * math.sqrt(max(0.0, 1 - min(1.0, y / 1.35) ** 2)) if y > 0 else 1.2 - 0.3 * ss(-1.2, -4.0, y)
+                D.append(max(0.0, an * RT_ + j - s * c.x) * ss(-0.12, -0.04, w.z) if y < 1.35 else 0.0)
+            for i in range(1, len(D)): D[i] = max(D[i], D[i - 1] * 0.85)   # de ahí a la punta sigue corrido
+            for i in range(len(D) - 2, 0, -1): D[i] = max(D[i], D[i + 1] * 0.6)   # y hacia la raíz se va doblando
+            for r, d in zip(R, D):
+                for q in r: q.co.x += s * d
+        bm.normal_update()
 
 
 def velo():
