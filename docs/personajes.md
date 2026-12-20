@@ -18,7 +18,7 @@ Cada vocación tiene un recurso propio, una táctica (Q), una comodidad que qued
 
 - **Trajes:** 4 por personaje, en los niveles 1, 30, 50 y 80. Hoy las tres habilidades se tienen desde el nivel 1: falta repartirlas.
 - **Rubén Balacera:** guía del refugio. Fuma junto a la radio con la máscara puesta.
-- **Radio de Rubén (por jugar):** solo retrato y texto; la voz está apagada por decisión de Matías (`CONFIG.radio.vozRuben`). Holograma verde chico sobre la ventanita de radio, una vez por evento y por partida. Guion y lo que falta grabar (frases sin `voz`): `RUBEN_GUION` en `js/juego/ruben-radio.js`. Los videos con voz van en `modelos/radio/`, fuera de git porque el repo es público: copia en la rama local `claude/ruben-radio` (no borrar). Prueba: `node tests/regresion.js radioRuben`.
+- **Radio de Rubén (por jugar):** se ve a Rubén y el texto se escribe de a poco; la voz está apagada por decisión de Matías (`CONFIG.radio.vozRuben`) y se usan copias sin audio (`modelos/radio/mudo/`). Holograma verde chico sobre la ventanita de radio, una vez por evento y por partida. Guion y lo que falta grabar (frases sin `voz`): `RUBEN_GUION` en `js/juego/ruben-radio.js`. Los videos con voz van en `modelos/radio/`, fuera de git porque el repo es público: copia en la rama local `claude/ruben-radio` (no borrar). Prueba: `node tests/regresion.js radioRuben`.
 
 ## Dónde
 - **Pies según el rumbo (por jugar):** al apuntar y moverse de lado o hacia atrás, la cadera gira hasta `CONFIG.carrera.caderaLado`, las piernas cruzan el resto y hacia atrás el paso va al revés (`personajes-rumbo.js`). Prueba: `node tests/regresion.js rumbo`.

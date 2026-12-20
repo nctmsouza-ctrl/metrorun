@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/ruben-radio.js — Rubén Balacera por radio: lo que dice, cuándo lo dice y su holograma verde, justo arriba de la ventanita de radio.
    Única entrada: rubenDice(evento). La frase sale en la ventanita (radio.js), que pone el turno y los subtítulos; aquí va solo la imagen y la voz.
-   Voz grabada: modelos/radio/ruben-<evento>.webm. Esos videos NO van al repositorio, que es público: viven en el PC de Matías. Hoy está apagada (CONFIG.radio.vozRuben): solo retrato y texto.
+   Voz grabada: modelos/radio/ruben-<evento>.webm. Esos videos NO van al repositorio, que es público: viven en el PC de Matías. Hoy la voz está apagada (CONFIG.radio.vozRuben): se usan las copias sin pista
+   de audio de modelos/radio/mudo/ (ffmpeg -i X.webm -an -c:v copy mudo/X.webm), que se repiten mientras está el texto. Donde no hay video, su retrato.
    Solo del lado del cliente: en red cada uno lo ve en su PC, con los sucesos que ya manda el servidor. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 // voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por grabar
@@ -71,23 +72,24 @@ function rubenHolo(m){
   R.el.style.bottom=$("stage").clientHeight-RADIO.el.offsetTop+6+"px"; // pegado arriba de la ventanita, mida lo que mida
   R.el.hidden=false;void R.el.offsetWidth;R.el.classList.add("on");
   if(!v)return;
-  if(v.currentTime)v.currentTime=0;v.muted=typeof AUD_MUTED!=="undefined"&&AUD_MUTED;v.volume=1;
+  if(v.currentTime)v.currentTime=0;v.muted=!CONFIG.radio.vozRuben||typeof AUD_MUTED!=="undefined"&&AUD_MUTED;v.volume=1;
   v.play().catch(()=>{if(R.va===va){v.muted=true;v.play().catch(()=>{});}});
 }
 // el video de ese evento, si está y ya se puede ver
 function rubenVoz(ev){const v=RUBEN_RADIO.vids[ev];return v&&!v.falla&&v.readyState>=2?v:null;}
-const rubenDura=ev=>{const v=RUBEN_RADIO.vids[ev];return v&&!v.falla&&isFinite(v.duration)?v.duration+0.4:0;}; // s que la ventanita tiene que esperar a la voz
+const rubenDura=ev=>{const v=RUBEN_RADIO.vids[ev];return CONFIG.radio.vozRuben&&v&&!v.falla&&isFinite(v.duration)?v.duration+0.4:0;}; // s que la ventanita tiene que esperar a la voz
 
 // partida nueva (startGame): puede volver a decir todo. Los videos se piden aquí, para que cada transmisión parta al instante
 function rubenRadioNueva(){
   const R=RUBEN_RADIO;R.dichas.clear();R.inicio=5;
   RADIO.cola=RADIO.cola.filter(m=>!m.voz);if(RADIO.va?.voz)radioAbrir(RADIO.cola.shift()||null);
-  if(CONFIG.radio.vozRuben)for(const ev in RUBEN_GUION){
+  const voz=CONFIG.radio.vozRuben;
+  for(const ev in RUBEN_GUION){
     if(!RUBEN_GUION[ev].voz||R.vids[ev])continue;
     const v=R.vids[ev]=document.createElement("video");
     v.playsInline=true;v.preload="auto";v.style.display="none";
     v.addEventListener("error",()=>{v.falla=true;});
-    v.src="modelos/radio/ruben-"+ev+".webm";v.load();R.el.insertBefore(v,R.el.lastChild);
+    v.muted=v.loop=!voz;v.src="modelos/radio/"+(voz?"":"mudo/")+"ruben-"+ev+".webm";v.load();R.el.insertBefore(v,R.el.lastChild);
   }
 }
 

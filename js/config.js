@@ -815,11 +815,11 @@ const CONFIG = {
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
-    letras: 45,            // letras por segundo al escribirse
+    letras: 40,            // letras por segundo al escribirse
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito
     minimo: 3.5,           // s que queda a la vista como mínimo
     maximo: 11,            // s como máximo (bitácoras largas)
-    vozRuben: false,       // voz grabada de Rubén. Apagada por decisión de Matías (2026-12-20): solo retrato y texto, y no se pide ningún video. true la reactiva
+    vozRuben: false,       // voz grabada de Rubén. Apagada por decisión de Matías (2026-12-20): se ve el holograma y el texto, sin sonido. true la reactiva
     cola: 4                // cuántos avisos esperan su turno
   },
   pantalla: {
