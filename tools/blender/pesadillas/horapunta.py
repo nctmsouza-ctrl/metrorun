@@ -12,6 +12,7 @@ for s, n in ((-1, "L"), (1, "R")):
     HU["sh" + n] = ("tr2", (s * 1.9, -0.5, 7.7)); HU["el" + n] = ("sh" + n, (s * 4.0, 0.2, 5.6)); HU["wr" + n] = ("el" + n, (s * 4.1, 2.2, 3.4)); HU["de" + n] = ("wr" + n, (s * 4.0, 2.9, 2.2)); PU["de" + n] = (s * 3.9, 3.6, 0.8)
     HU["pu" + n] = ("cab", (s * 1.14, 0.42, 6.75)); PU["pu" + n] = (0, 0.42, 6.75)   # las hojas del pecho, con la bisagra afuera
     HU["pe" + n] = ("cr2", (s * 0.95, 0.95, 10.9)); HU["pa" + n] = ("pe" + n, (s * 1.5, 1.2, 8.7)); HU["pi" + n] = ("pa" + n, (s * 1.75, 1.0, 6.6)); PU["pi" + n] = (s * 1.9, 1.2, 4.3)   # el pelo, en tres tramos por lado
+L.MATS.update({"cara": (0.44, 0.225), "pintura": (0.5, 0.225), "plastico": (0.36, 0.225), "goma": (0.6, 0.225)})   # 0,225: cera, pintura y fierro lisos, sin el grano de piel de jefes-piel.js
 CARA_M = Matrix.Translation(V(HU["cr2"][1])) @ Euler((R_(-17), R_(5), R_(4))).to_matrix().to_4x4() @ Matrix.Scale(11.0, 4); J_CAB = V([float(x) for x in D_["j_m"][D_["nombres"].index("head")]])
 HU["man"] = ("cr2", tuple(CARA_M @ ((V([float(x) for x in CA.GOZNE]) - J_CAB) * ESC))); PU["man"] = (0, 2.4, 9.9)
 LUZ = ((-0.6, 6.25, 0.3), (0.6, 6.25, 0.3), (0.0, 7.25, 0.34))   # las tres luces, cada una con su hueso: al romperse, el juego la achica y queda el hoyo
@@ -67,7 +68,7 @@ def cara():
     n0 = len(L.PARTES); K = CA.cabeza_real(0, dict(sem=21.7, mujer=0.95, edad=0.12, flaco=0.75, pomulo=0.8, boca=0.05, labios=1.2, abre_ojo=-1.3, sin_ojo=(-1, 1), ojera=1.3, cejas=0.35, torcida=0.5, pelo_c="#15100f", labio="#5a2a34", sangre=0.0, falta=0.0, prio=1.9,
                           piel=dict(a="#e0d3c6", b="#bfa698", frio="#8d8a9a", rojo="#a2685f", mancha="#75627c", sucio=0.1)), (0, 0, 0), tris=4200)
     T = K["T"]; x, z = np.abs(T[:, 0]), T[:, 2]; on = 0.0012 * ruido(T, (3, 3, 60), (2, 1, 1)); ll = np.exp(-((x - 0.031 - 0.07 * (0.812 - z) - on) / 0.0017) ** 2) * rampa(0.815, 0.809, z) * rampa(0.70, 0.75, z) * (T[:, 1] > 0.09); ll = np.maximum(ll, 0.7 * np.exp(-((x - 0.024 - on) / 0.0011) ** 2) * rampa(0.812, 0.807, z) * rampa(0.755, 0.78, z) * (T[:, 1] > 0.09)); K["piel"].C[:] = tinte(K["piel"].C, "#150c10", 0.92 * ll)
-    CA.pelo(K, "#14100f", largo=0.11, n=70, ancho=0.026, peina=lambda p, n: (p.x * 9, -0.35, -0.5), cae=1.0, riza=0.02, casco=520, desorden=0.12, sem=4, grosor=0.007)
+    CA.pelo(K, "#14100f", largo=0.115, n=104, ancho=0.0165, peina=lambda p, n: (p.x * 9, -0.35, -0.5), cae=1.0, riza=0.02, casco=520, desorden=0.12, sem=4, grosor=0.007)
     traslada(n0, CARA_M); cam = {"x_c0": "cr2", "x_m0": "man"}
     for p in L.PARTES[n0:]: p.regla = (lambda q, r0=p.regla: {cam[h]: w for h, w in r0(q).items()})
 
@@ -77,10 +78,12 @@ def cabellera():
     col = lambda p, n: mezcla("#1d1718", "#060506", 0.5 + 0.9 * nz(V((p.x * 11, p.y * 11, p.z * 0.7)))); random.seed(9)
     for s, n in ((-1, "L"), (1, "R")):
         rg = r_auto(["pe" + n, "pa" + n, "pi" + n], 0.5)
-        for k in range(44):
-            u = (k + 0.5) / 44; j = lambda a: random.uniform(-a, a); fin = random.uniform(3.4, 6.4) + 1.4 * abs(u - 0.4); P = [(s * (0.12 + 0.25 * u), 0.95 - 0.9 * u, 11.78 - 0.1 * u), (s * (0.82 + 0.12 * u) + j(0.05), 1.2 - 1.3 * u, 11.15 + j(0.1)), (s * (1.0 + 0.22 * u) + j(0.1), 1.3 - 1.35 * u, 10.1)]
-            P += [(s * (1.25 + 0.75 * u) + j(0.16), 1.4 - 1.0 * u + j(0.12), 8.5), (s * (1.4 + 0.8 * u) + j(0.2), 1.15 - 0.55 * u + j(0.14), 6.9), (s * (1.5 + 0.8 * u) + j(0.35), 1.2 - 0.6 * u + j(0.2), fin)]; w = random.uniform(0.06, 0.15)
-            pieza(F().loft([V(p) for p in P], [(w * 0.7, 0.05), (w, 0.07), (w * 1.1, 0.08), (w * 1.1, 0.08), (w * 0.9, 0.06), (0.02, 0.012)], 0.01, arriba=(s * 0.5, 0.8, 0)), col, "pa" + n, "pelo", liso=True, regla=rg, prio=0.7)
+        HB = []
+        for k in range(70):
+            u = (k + 0.5) / 70; j = lambda a: random.uniform(-a, a); fin = random.uniform(3.4, 6.4) + 1.4 * abs(u - 0.4); P = [(s * (0.12 + 0.25 * u), 0.95 - 0.9 * u, 11.78 - 0.1 * u), (s * (0.82 + 0.12 * u) + j(0.05), 1.2 - 1.3 * u, 11.15 + j(0.1)), (s * (1.0 + 0.22 * u) + j(0.1), 1.3 - 1.35 * u, 10.1)]
+            P += [(s * (1.25 + 0.75 * u) + j(0.16), 1.4 - 1.0 * u + j(0.12), 8.5), (s * (1.4 + 0.8 * u) + j(0.2), 1.15 - 0.55 * u + j(0.14), 6.9), (s * (1.5 + 0.8 * u) + j(0.35), 1.2 - 0.6 * u + j(0.2), fin)]; w = random.uniform(0.025, 0.07)
+            HB.append((P, w, 0.022 + 0.25 * w, 2, (s * 0.5, 0.8, 0)))
+        hebras(HB, col, rg, "pelo", m=4, punta=4.0, prio=1.0)   # muchas hebras finas: los mechones anchos se leían como tablones
     random.seed(9); [random.random() for _ in range(528)]   # deja el azar como estaba: la gente sigue en su puesto
 
 

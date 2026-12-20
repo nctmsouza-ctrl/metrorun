@@ -10,7 +10,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import comun, caras as CA
 from vestir import *
 from piezas import _lim
-L.MATS.update({"madera": (0.8, 0.0), "loza": (0.16, 0.0), "cobre": (0.38, 0.75), "cable": (0.42, 0.0), "manta": (0.7, 0.0), "trafo": (0.55, 0.15)})
+L.MATS.update({"madera": (0.8, 0.0), "loza": (0.12, 0.225), "pintura": (0.42, 0.225), "cobre": (0.38, 0.75), "cable": (0.36, 0.225), "manta": (0.62, 0.225), "trafo": (0.5, 0.225)})
 t3 = lambda q: tuple(float(c) for c in q)
 CEN = V((0, -0.02, 1.75)); B_ = 1.3
 HU = {"cuerpo": (None, (0, -0.02, 1.75)), "cintura": ("cuerpo", (0, 0.22, 1.8)), "pecho": ("cintura", (0, 0.31, 2.06)), "cuello": ("pecho", (0, 0.36, 2.4)), "cabeza": ("cuello", (0, 0.43, 2.52))}
@@ -38,7 +38,7 @@ PIEL = dict(a="#c4b7a6", b="#927a6c", frio="#75778a", rojo="#94584f", mancha="#5
 
 
 # ------------------------------------------------ colores
-def loza(p, n): return mezcla(mezcla(mezcla("#e9e3d3", "#b3a890", 0.5 * ss(0.1, 0.6, nz(p * 16))), "#4e3a2a", 0.6 * ss(0.3, 0.6, nz(p * 9 + V((1, 1, 6))))), "#1a1512", 0.8 * ss(0.03, 0.0, abs(nz(p * 13 + V((4, 2, 2))))))
+def loza(p, n): return mezcla(mezcla(mezcla("#e9e3d3", "#b3a890", 0.5 * ss(0.1, 0.6, nz(p * 16))), "#4e3a2a", 0.6 * ss(0.3, 0.6, nz(p * 9 + V((1, 1, 6))))), "#1a1512", 0.4 * ss(0.014, 0.0, abs(nz(p * 13 + V((4, 2, 2))))))
 def cobre(p, n): return mezcla(mezcla("#c07a42", "#6e3d1f", ss(-0.2, 0.4, nz(p * 10))), "#2a1a14", 0.6 * ss(0.15, 0.5, nz(p * 17 + V((3, 3, 1)))))
 def cable(p, n): return mezcla("#201d20", "#0b0a0c", 0.5 + 0.7 * nz(p * 14))
 def lata(p, n):   # pintura verde gris del transformador, con chorreos de óxido y hollín
@@ -108,7 +108,7 @@ def torso():
         return 0.0085 * to * rampa(0.02, 0.07, x) * c - 0.02 * np.exp(-((z - 1.88) / 0.07) ** 2 - (x / 0.09) ** 2) * (N[:, 1] > 0.2) + 0.006 * to * np.exp(-(x / 0.018) ** 2) * (N[:, 1] > 0.3)
     pellejo("torso", f, 2200, solo(p0, ("cuerpo", "cintura", "pecho", "cuello", "sh")), 0.0052, P, vivo & ~br("l") & ~br("r"), lambda Q: rampa(1.86, 1.64, Q[:, 2]), cos, hele=True)
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
-        f = F(14); f.esf((s * 0.26, 0.32, 2.315), (0.062, 0.06, 0.064)); e0, w0 = V(HU["el" + n][1]), V(HU["wr" + n][1])
+        f = F(14); f.esf((s * 0.26, 0.32, 2.315), (0.062, 0.06, 0.064)); f.tubo([(s * 0.19, 0.31, 2.335), (s * 0.28, 0.322, 2.318), (s * 0.4, 0.337, 2.318)], [0.05, 0.06, 0.042]); e0, w0 = V(HU["el" + n][1]), V(HU["wr" + n][1])
         for k in range(4): a = k * 1.57 + 0.4; o = V((0, math.cos(a), math.sin(a))) * 0.026; f.tubo([t3(e0 + o), t3(e0.lerp(w0, 0.45) + o * 1.1), t3(w0 + o * 0.6)], [0.011, 0.013, 0.008])
         pellejo("brazo" + n, f, 1000, solo(p0, ("sh" + n, "el" + n, "wr" + n)), 0.0042, P, br(l), lambda Q: rampa(0.68, 1.05, np.abs(Q[:, 0])))
 
@@ -125,14 +125,14 @@ def cruceta():
         for x in (0.5, 0.86):   # amarras
             aro(0.075, 0.007, (s * x, 0.3, 2.375), cobre, "pecho", rot=(0, R_(90), 0), mat="cobre", n=12, m=4, esc=(1, 1.3, 1)); aro(0.077, 0.006, (s * (x + 0.02), 0.3, 2.375), cobre, "pecho", rot=(0.1, R_(84), 0), mat="cobre", n=12, m=4, esc=(1, 1.3, 1))
         q = V((s * 1.12, 0.235, 2.35)); tubo([t3(q + V((0, 0, 0.04))), t3(q + V((0, 0, -0.36)))], 0.007, fierro, "pecho", n=1, lados=4)
-        for i in range(5): L.rigido("disco", F(14).torno([(0.012, 0.012), (0.04, 0.004), (0.05, -0.006), (0.02, -0.008), (0.01, -0.014)], c=t3(q + V((0, 0, -0.03 - 0.045 * i))), n=14), loza, r_fijo("pecho"), tris=44, mat="loza", prio=1.2)
+        for i in range(5): pieza(F(12).torno([(0.0, -0.014), (0.02, -0.008), (0.05, -0.006), (0.04, 0.004), (0.0, 0.014)], c=t3(q + V((0, 0, -0.03 - 0.045 * i))), n=12), loza, "pecho", "loza", liso=True, prio=1.2)
         tubo([t3(q + V((0, 0, -0.3))), t3(q + V((s * 0.02, -0.02, -0.6))), t3(q + V((s * 0.05, 0.03, -0.95)))], 0.0085, cable, "pecho", mat="cable", n=3, lados=5)
         tubo([(s * 0.03, 0.22, 2.1), (s * 0.3, 0.22, 2.25), (s * 0.62, 0.225, 2.37)], 0.014, fierro, "pecho", n=3, lados=5)   # riostra
 
 
 def aislador(c, up, s, bn):
-    q = up.to_track_quat("Z", "Y").to_euler(); pr = [(0.008, 0), (0.03, 0.004), (0.035, 0.012), (0.016, 0.018), (0.027, 0.026), (0.029, 0.034), (0.013, 0.04), (0.02, 0.048), (0.02, 0.056), (0.0, 0.066)]
-    L.rigido("aisl", F(18).torno([(r * s, z * s) for r, z in pr], c=t3(c), n=18, rot=q), loza, r_fijo(bn), tris=72, mat="loza", prio=1.3)
+    q = up.to_track_quat("Z", "Y").to_euler(); pr = [(0.008, 0), (0.034, 0.003), (0.035, 0.011), (0.014, 0.019), (0.027, 0.027), (0.027, 0.035), (0.012, 0.042), (0.019, 0.049), (0.017, 0.058), (0.0, 0.062)]
+    pieza(F(12).torno([(r * s, z * s) for r, z in pr], c=t3(c), n=12, rot=q), loza, bn, "loza", liso=True, prio=1.3)   # torneado directo: al reducirlo desde una malla fina quedaba como plato quebrado
 
 
 def cuernos():
@@ -200,11 +200,13 @@ def pelo():
         C = [V(p) for p in next(c[2] for c in CADENAS if c[1] == "mel" + n)]
         def regla(p, n=n, C=C):
             t = max(0.0, min(2.999, (C[0].z - p.z) / 0.31)); i = int(t); u = ss(0.5, 1, t - i); o = {"mel%s%d" % (n, i): 1 - u}; b = "mel%s%d" % (n, min(2, i + 1)); o[b] = o.get(b, 0) + u; k = ss(2.72, 2.8, p.z); o = {b: w * (1 - k) for b, w in o.items()}; o["cabeza"] = k; return _lim({b: w for b, w in o.items() if w > 0.003})
-        for k in range(19):
-            u = k / 18; a = 0.06 + u * 1.75; h = V((s * math.sin(a * 0.5) * 0.05, 0.05 - 0.05 * u, 0.2)); h = cr.find_nearest(h)[0] if cr else h; p0 = M_ @ h; l = random.uniform(0.5, 0.8) * (1.0 - 0.15 * u); x = s * (0.018 + 0.155 * u + random.uniform(-0.01, 0.01)); y = 0.665 - 0.2 * u ** 2 + random.uniform(-0.02, 0.02)
-            P = [p0, p0 + V((s * 0.02, 0.03 - 0.03 * u, 0.035)), V((x * 0.95, y, 2.66)), V((x, y + 0.012, 2.46)), V((x * 1.05 + random.uniform(-0.02, 0.02), y + 0.01, 2.72 - l * 0.6)), V((x * 1.1 + random.uniform(-0.04, 0.04), y, 2.72 - l))]
-            tubo([t3(q) for q in P], random.choice((0.0065, 0.0085, 0.011)), cable, None, mat="cable", n=3, lados=5, regla=regla)
-            if k % 3 == 0: cy2(0.005, 0.05, t3(P[-1] - V((0, 0, 0.02))), cobre, None, mat="cobre", regla=regla)
+        HB = []
+        for k in range(26):
+            u = k / 25; a = 0.06 + u * 1.75; h = V((s * math.sin(a * 0.5) * 0.05, 0.05 - 0.05 * u, 0.2)); h = cr.find_nearest(h)[0] if cr else h; p0 = M_ @ h; l = random.uniform(0.34, 1.0) ** 0.8 * 0.95 * (1.0 - 0.2 * u); x = s * (0.018 + 0.155 * u + random.uniform(-0.01, 0.01)); y = 0.665 - 0.2 * u ** 2 + random.uniform(-0.02, 0.02)
+            P = [p0, p0 + V((s * 0.02, 0.03 - 0.03 * u, 0.035)), V((x * 0.95, y, 2.66)), V((x, y + 0.012, 2.64 - l * 0.28)), V((x * 1.06 + random.uniform(-0.035, 0.035), y + random.uniform(-0.02, 0.035), 2.64 - l * 0.62)), V((x * 1.14 + random.uniform(-0.06, 0.06), y + random.uniform(-0.03, 0.04), 2.64 - l))]
+            r = random.choice((0.0045, 0.0055, 0.007, 0.0095)); HB.append(([t3(q) for q in P], r, r, 3, (0, 1, 0)))
+            if k % 3 == 0: cy2(0.0045, 0.034, t3(P[-1] - V((0, 0, 0.02))), cobre, None, mat="cobre", regla=regla)
+        hebras(HB, cable, regla, "cable", m=3, punta=5.0)
         for k in range(7):
             a = 2.0 + k * 0.17; h = V((s * math.sin(a) * 0.08, 0.02 + math.cos(a) * 0.09, 0.175)); h = cr.find_nearest(h)[0] if cr else h; p0 = M_ @ h
             tubo([t3(p0), t3(p0 + V((s * 0.03, -0.06, 0.0))), (s * (0.05 + 0.02 * k), 0.24 - 0.01 * k, 2.4), (s * (0.04 + 0.03 * k), 0.17, 2.12 - 0.03 * k)], 0.011, cable, None, mat="cable", n=2, lados=4, regla=r_auto(["cabeza", "cuello", "pecho"], 0.05))

@@ -8,7 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import comun, caras as CA
 from vestir import *
 from piezas import _lim
-L.MATS.update({"mojada": (0.4, 0.0), "agua": (0.16, 0.0), "bronce": (0.5, 0.25)})
+L.MATS.update({"mojada": (0.4, 0.0), "agua": (0.12, 0.225), "pintura": (0.42, 0.225), "bronce": (0.44, 0.52)})
 HU = {"hips": (None, (0, -0.25, 0.78)), "spine": ("hips", (0, -0.08, 1.06)), "chest": ("spine", (0, 0.12, 1.26)), "cuello1": ("chest", (0, 0.34, 1.42)), "cuello2": ("cuello1", (0, 0.6, 1.4)), "head": ("cuello2", (0, 0.8, 1.16))}
 for s, n in ((1, "R"), (-1, "L")):
     HU["sh" + n] = ("chest", (s * 0.4, 0.18, 1.36)); HU["el" + n] = ("sh" + n, (s * 0.66, 0.36, 0.84)); HU["wr" + n] = ("el" + n, (s * 0.6, 0.62, 0.16))
@@ -61,6 +61,8 @@ def cuerpo():
     pellejo("cuerpo", P, vivo & ~br("l") & ~br("r"), f, 6000, solo(peso, ("hips", "spine", "chest", "cuello", "head", "sh", "th", "kn", "an")), 0.0052)
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
         f = F(16); f.esf((s * 0.395, 0.175, 1.33), (0.08, 0.085, 0.09)); sh, el, wr = (V(HU[b + n][1]) for b in ("sh", "el", "wr"))
+        f.tubo([(s * 0.29, 0.15, 1.385), (s * 0.4, 0.178, 1.335), t3(sh.lerp(el, 0.2)), t3(sh.lerp(el, 0.42)), t3(sh.lerp(el, 0.64))], [0.06, 0.086, 0.072, 0.056, 0.044])   # deltoides: une la bola del hombro con el brazo, que eran dos trozos sueltos
+        for k in range(5): a = k * 1.257; o = V((math.cos(a), math.sin(a), 0)); f.tubo([t3(V((s * 0.34, 0.16, 1.37)) + o * 0.05), t3(sh.lerp(el, 0.18) + o * 0.064), t3(sh.lerp(el, 0.52) + o * 0.032)], [0.016, 0.024, 0.01])   # sus fibras
         for k in range(4): a = k * 1.57 + 0.4; o = V((math.cos(a), math.sin(a), 0)) * 0.034; f.tubo([t3(el + o * 1.2), t3(el.lerp(wr, 0.4) + o * 1.15), t3(wr + o * 0.7 + V((0, -0.02, 0.05)))], [0.014, 0.017, 0.01])   # cuerdas del antebrazo
         for k in range(2, 5):   # membrana entre los dedos
             a, b = (V([float(q) for q in J["%s-finger-%d-1*" % (l, i)]]) for i in (k, k + 1)); c, d = (V([float(q) for q in J["%s-finger-%d-2*" % (l, i)]]) for i in (k, k + 1)); f.tubo([t3(a.lerp(b, 0.5)), t3(c.lerp(d, 0.5))], [0.013, 0.006])
@@ -94,6 +96,9 @@ def tapa():
     for k in range(16):   # afuera: dibujo de fierro fundido
         a = k * math.pi / 8 + 0.1; tubo([t3(W(math.cos(a) * r, math.sin(a) * r, 0.031)) for r in (RT_ * 0.36, RT_ * 0.63)], 0.007, bronce, tq, mat="bronce", n=1, lados=4)
         b = a + 0.2; tubo([t3(W(math.cos(b) * r, math.sin(b) * r, 0.028)) for r in (RT_ * 0.7, RT_ * 0.92)], 0.008, bronce, tq, mat="bronce", n=1, lados=4)
+    for k in range(24):   # botones de la fundición, en dos vueltas
+        a = k * math.pi / 6 + (0.13 if k < 12 else 0.4); r = RT_ * (0.2 if k < 8 else 0.5 if k < 12 else 0.81); a = a if k >= 12 else k * math.pi / 4 if k < 8 else (k - 8) * math.pi / 2 + 0.3
+        pieza(F(6).cil(V(W(math.cos(a) * r, math.sin(a) * r, 0.026)), V(W(math.cos(a) * r, math.sin(a) * r, 0.04)), 0.0125, 0.008), bronce, tq, "bronce", liso=True)
     for k in range(32):   # adentro y hacia afuera del borde: los rayos, uno largo y uno corto
         a = k * math.pi / 16; lar = RT_ * (1.42 if k % 4 == 0 else 1.24 if k % 2 == 0 else 1.12); d = lambda r, z: t3(W(math.cos(a) * r, math.sin(a) * r, z)); pieza(F(5).cil(V(d(RT_ * 0.45, -0.004)), V(d(RT_ * 0.97, -0.014)), 0.004, 0.0085), oro, tq, "bronce", liso=True); pieza(F(5).cil(V(d(RT_ * 0.97, -0.014)), V(d(lar, -0.006)), 0.0085, 0.002), oro, tq, "bronce", liso=True)
     aro(RT_ * 0.45, 0.007, t3(W(0, 0, -0.004)), oro, tq, rot=E_, mat="bronce", n=28, m=5)
@@ -126,18 +131,18 @@ def vientre():
 def pelos():
     """el pelo: cae de la cabeza hasta casi tocar el suelo, en mechones pesados de agua"""
     col = lambda p, n: mezcla("#23262a", "#08090b", 0.5 + 0.9 * nz(V((p.x * 150, p.y * 150, p.z * 7)))); random.seed(8); cr = next(p for p in L.PARTES if p.nombre == "cara0").datos.t; ra = []
-    for k in range(215):
+    for k in range(250):
         a = random.uniform(0.95, 2 * math.pi - 0.95); z = random.uniform(0.07, 0.2); h = cr.find_nearest(V((math.sin(a) * 0.09, 0.03 + math.cos(a) * 0.1, z))); ra.append((M_ @ h[0], RM @ h[1]))
     for k in range(52): a = (k - 25.5) / 25.5 * 1.1; h = cr.find_nearest(V((math.sin(a) * 0.08, 0.03 + math.cos(a) * 0.1, random.uniform(0.155, 0.2)))); ra.append((M_ @ h[0], RM @ h[1]))   # el nacimiento del pelo, partido al medio
     def regla(p): t = max(0.0, min(2.999, (1.28 - p.z) / 0.32)); i = int(t); u = ss(0.5, 1.0, t - i); o = {"mel%d" % i: 1 - u}; o["mel%d" % min(2, i + 1)] = o.get("mel%d" % min(2, i + 1), 0) + u; k = ss(1.2, 1.32, p.z); o = {b: w * (1 - k) for b, w in o.items()}; o["head"] = k; return _lim({b: w for b, w in o.items() if w > 0.003})
-    mechas("melena", ra, lambda p: (p.x * 1.1 + (0.75 if p.x > 0 else -0.75) * ss(0.78, 0.9, p.y), -0.3, -0.8 + 0.4 * ss(0.78, 0.9, p.y)), lambda p: 0.98, 0.034, col, regla, cae=1.5, abre_=0.16, sem=4, tramos=7, grosor=0.011, desorden=0.19, mat="pelo")
+    mechas("melena", ra, lambda p: (p.x * 1.1 + (0.75 if p.x > 0 else -0.75) * ss(0.78, 0.9, p.y), -0.3, -0.8 + 0.4 * ss(0.78, 0.9, p.y)), lambda p: 0.98, 0.023, col, regla, cae=1.5, abre_=0.16, sem=4, tramos=7, grosor=0.009, desorden=0.19, mat="pelo")
     despeja(L.PARTES[-1])
 
 
 def despeja(p):
     """corre a los lados los mechones que pasan por delante de la tapa: cada mechón entero se va para su lado, como cortina que se abre"""
     for bm in {id(b): b for b in (p.bm, p.alta) if b is not None}.values():
-        visto = set(); bm.verts.index_update()
+        visto = set(); fuera = []; bm.verts.index_update()
         for v in bm.verts:
             if v in visto: continue
             pila, gr = [v], []; visto.add(v)
@@ -152,9 +157,11 @@ def despeja(p):
                 D.append(max(0.0, an * RT_ + j - s * c.x) * ss(-0.12, -0.04, w.z) if y < 1.35 else 0.0)
             for i in range(1, len(D)): D[i] = max(D[i], D[i - 1] * 0.85)   # de ahí a la punta sigue corrido
             for i in range(len(D) - 2, 0, -1): D[i] = max(D[i], D[i + 1] * 0.6)   # y hacia la raíz se va doblando
+            if max(D) > 0.09: fuera += gr; continue   # los que nacen justo al centro quedaban doblados en codo: se sacan
+            for _ in range(3): D = [D[0]] + [max(D[i], (D[i - 1] + 2 * D[i] + D[i + 1]) / 4) if i < len(D) - 1 else D[i] for i in range(1, len(D))]   # sin codos: el mechón se abre en curva
             for r, d in zip(R, D):
                 for q in r: q.co.x += s * d
-        bm.normal_update()
+        print("== mechones fuera", len(fuera) // 24); bmesh.ops.delete(bm, geom=fuera, context="VERTS"); bm.normal_update()
 
 
 def velo():

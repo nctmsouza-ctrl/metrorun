@@ -24,23 +24,23 @@ function jefePiel(m,o){
     jSangre:{value:new THREE.Color(O.sangre)},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
   m.onBeforeCompile=sh=>{antes.call(m,sh);Object.assign(sh.uniforms,U);
     sh.vertexShader="uniform vec4 jB,jPecho;varying vec3 vJP,vJN;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
- vJP=position;vJN=normal;{vec3 q=(position-jPecho.xyz)/jPecho.w;transformed+=normal*jB.y*exp(-dot(q,q));}`);
+ vJP=position;vJN=normal;{vec3 q=(position-jPecho.xyz)/jPecho.w;transformed+=q*2.3*jB.y*exp(-dot(q,q));}`) // se abre desde el centro del pecho: por la normal, al botar el aire las piezas delgadas (puertas, tiradores, pelo) se encogían;
     sh.fragmentShader=JPI_GLSL+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
  vec3 jW=pow(abs(normalize(vJN)),vec3(4.));jW/=jW.x+jW.y+jW.z;
  vec3 jF=jTri(vJP*jA.x,jW),jG=jTri(vJP*jA.x*.23+.37,jW);
- float jMet=smoothstep(.2,.35,metalnessFactor),jPla=smoothstep(.05,.09,metalnessFactor)*(1.-smoothstep(.15,.2,metalnessFactor)),jTel=smoothstep(.72,.86,roughnessFactor)*(1.-jMet);
+ float jMet=smoothstep(.36,.5,metalnessFactor),jDur=smoothstep(.165,.195,metalnessFactor)*(1.-smoothstep(.28,.34,metalnessFactor)),jPla=smoothstep(.05,.09,metalnessFactor)*(1.-smoothstep(.15,.175,metalnessFactor)),jTel=smoothstep(.72,.86,roughnessFactor)*(1.-jMet)*(1.-jDur); // marcas de metal del modelo: 0,12 plástico · 0,225 duro y liso (goma, loza, vidrio, hueso, pintura): sin grano de piel
  float jCe=1.-smoothstep(.006,.03,max(length(dFdx(vJP)),length(dFdy(vJP)))*jA.x); // de lejos el grano se apaga: si no, titila
  jF=mix(vec3(.5),jF,.35+.65*jCe);
- float jPie=(1.-jMet)*(1.-jPla)*(1.-jTel)*smoothstep(.004,.05,dot(diffuseColor.rgb,vec3(.33))); // el pelo negro queda liso
- vec3 jQ=vec3(jPie,1.5*jPla+.35*jTel,.5*jTel+.5*jMet);float jC0=dot(jTri(vJP*jA.x,jW),jQ); // el relieve se mide un píxel al lado, como el bumpMap de three: con dFdx salía a cuadritos
+ float jPie=(1.-jMet)*(1.-jDur)*(1.-jPla)*(1.-jTel)*smoothstep(.004,.05,dot(diffuseColor.rgb,vec3(.33))); // el pelo negro queda liso
+ vec3 jQ=vec3(jPie,1.5*jPla+.35*jTel,.5*jTel+.4*jMet+.1*jDur);float jC0=dot(jTri(vJP*jA.x,jW),jQ); // el relieve se mide un píxel al lado, como el bumpMap de three: con dFdx salía a cuadritos
  vec2 jD=vec2(dot(jTri((vJP+dFdx(vJP))*jA.x,jW),jQ),dot(jTri((vJP+dFdy(vJP))*jA.x,jW),jQ))-jC0;
- metalnessFactor*=1.-jPla; // era solo la marca del plástico
- diffuseColor.rgb*=mix(1.,.72+.5*jF.r,jPie*.6)*mix(1.,.72+.5*jF.b,(jMet+jTel)*.7)*mix(1.,.86+.3*jG.g,jPla);
+ metalnessFactor*=(1.-jPla)*(1.-jDur); // eran solo marcas
+ diffuseColor.rgb*=mix(1.,.72+.5*jF.r,jPie*.6)*mix(1.,.72+.5*jF.b,(jMet+jTel)*.7)*mix(1.,.86+.3*jG.g,jPla)*mix(1.,.88+.24*jG.b,jDur);
  float jHu=smoothstep(.45,.7,jG.r+.25*(jG.b-.5))*(jPie+.5*jMet);
- roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu,.2,1.);
+ roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu+jDur*.3*(jG.b-.5),.12+.08*(1.-jDur),1.);
  float jHe=0.;
- if(jB.x>0.){float q=jG.g*.55+jG.b*.45+.18*(jF.r-.5),u=mix(.95,.5,jB.x);jHe=smoothstep(u,u+.07,q)*(jPie+.7*jTel+.5*jPla);float b=smoothstep(u-.09,u,q)*(jPie+.5*jPla);
+ if(jB.x>0.){float q=jG.g*.55+jG.b*.45+.18*(jF.r-.5),u=mix(.95,.5,jB.x);jHe=smoothstep(u,u+.07,q)*(jPie+.7*jTel+.5*jPla+.45*jDur);float b=smoothstep(u-.09,u,q)*(jPie+.5*jPla);
   diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(.62,.42,.42),b),jSangre*(.7+.9*jF.r),jHe);roughnessFactor=mix(roughnessFactor,.26,jHe);}`)
       .replace("#include <clearcoat_normal_fragment_begin>",`{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,normal),r2=cross(normal,a);float d=dot(a,r1);vec2 g=(jD-1.4*vec2(dFdx(jHe),dFdy(jHe)))*jA.y*jB.w*jCe;
  vec3 n=abs(d)*normal+sign(d)*(g.x*r1+g.y*r2);float l=length(n);if(l>1e-9)normal=normalize(mix(normal,n/l,.9));
@@ -52,6 +52,7 @@ function jefePiel(m,o){
   totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.98,.86)*min(q,1.6)*jA.w*jPla*(.5+.8*jG.g);}
 #endif
 vec3 totalDiffuse =`)
+      .replace("*cvBorde;","*cvBorde*smoothstep(.01,.06,dot(diffuseColor.rgb,vec3(.33)));") // el borde de luz fría pintaba de azul el pelo negro
       .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");};
   m.customProgramCacheKey=()=>"jefe:"+clave;m.needsUpdate=true;
   return m.userData.jefe={U,O,

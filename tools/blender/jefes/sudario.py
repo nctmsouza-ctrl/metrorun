@@ -8,7 +8,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import comun
 from vestir import *
 from piezas import _lim, cuelga, r_cadena
-L.MATS.update({"mojada": (0.46, 0.0), "lamina": (0.27, 0.12), "hule": (0.5, 0.0), "vidrio": (0.14, 0.0), "fierro": (0.66, 0.55)}); L.BRILLO["vidrio"] = 0.3   # lamina: la marca de metal 0.12 le dice a jefes-piel.js que es plástico
+L.MATS.update({"mojada": (0.46, 0.0), "lamina": (0.27, 0.12), "hule": (0.44, 0.225), "vidrio": (0.08, 0.225), "filtro": (0.4, 0.225), "hueso": (0.55, 0.225), "aro": (0.4, 0.7), "pintura": (0.42, 0.225), "fierro": (0.66, 0.6)}); L.BRILLO["vidrio"] = 0.45   # lamina: la marca de metal 0.12 le dice a jefes-piel.js que es plástico
 HU = {"hips": (None, (0, -0.02, 0.98)), "spine": ("hips", (0, 0.0, 1.18)), "chest": ("spine", (0, 0.07, 1.46)), "neck": ("chest", (0, 0.2, 1.70)), "head": ("neck", (0, 0.30, 1.80))}
 for s, n in ((1, "R"), (-1, "L")):
     HU["th" + n] = ("hips", (s * 0.13, -0.02, 0.95)); HU["kn" + n] = ("th" + n, (s * 0.17, 0.14, 0.52)); HU["an" + n] = ("kn" + n, (s * 0.16, -0.06, 0.12)); HU["to" + n] = ("an" + n, (s * 0.16, 0.06, 0.03))
@@ -52,7 +52,9 @@ def cuerpo():
         return _lim({b: w for b, w in o.items() if w > 0.004})
     pellejo("cuerpo", P, vivo & ~br("l") & ~br("r"), f, 6600, solo(peso, ("hips", "spine", "chest", "neck", "head", "sh", "th", "kn", "an", "to")), 0.005)
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
-        f = F(16); f.esf((s * 0.255, 0.06, 1.575), (0.062, 0.062, 0.07)); el, wr = V(HU["el" + n][1]), V(HU["wr" + n][1])
+        f = F(16); f.esf((s * 0.255, 0.06, 1.575), (0.062, 0.062, 0.07)); sh, el, wr = (V(HU[b + n][1]) for b in ("sh", "el", "wr"))
+        f.tubo([(s * 0.185, 0.04, 1.6), (s * 0.255, 0.058, 1.578), t3(sh.lerp(el, 0.2)), t3(sh.lerp(el, 0.42)), t3(sh.lerp(el, 0.62))], [0.05, 0.066, 0.058, 0.046, 0.036])   # deltoides: sin él la bola del hombro y el brazo eran dos trozos sueltos y al estirarse se veía el hueco
+        for k in range(5): a = k * 1.257; o = V((math.cos(a), math.sin(a), 0)); f.tubo([t3(V((s * 0.215, 0.05, 1.6)) + o * 0.04), t3(sh.lerp(el, 0.16) + o * 0.05), t3(sh.lerp(el, 0.5) + o * 0.026)], [0.014, 0.02, 0.008])   # sus fibras
         for k in range(4): a = k * 1.57 + 0.4; o = V((math.cos(a), math.sin(a), 0)) * 0.027; f.tubo([t3(el + o * 1.2), t3(el.lerp(wr, 0.4) + o * 1.2), t3(wr + o * 0.8 + V((0, 0, 0.03)))], [0.011, 0.014, 0.008])
         pellejo("brazo" + n, P, br(l), f, 2300, solo(peso, ("sh" + n, "el" + n, "wr" + n)), 0.004)
         g = F(14); B = [V(HU[b + n][1]) for b in ("bs", "be", "bw")]; g.tubo([t3(B[0] - V((0, 0.05, -0.02))), t3(B[0]), t3(B[1]), t3(B[2])], [0.03, 0.027, 0.02, 0.0165]); g.esf(t3(B[1]), 0.023)   # bracitos, la mano cerrada sobre la tela
@@ -82,23 +84,25 @@ def fauces():
         for s in (1, -1):
             w = 0.052 * max(0.1, 1 - ((z - 1.385) / 0.185) ** 2) ** 0.6; h = t.ray_cast(V((s * (w + 0.014), 0.6, z)), V((0, -1, 0))); y = max(0.168, (h[0].y if h[0] else 0.18) - 0.004); j = 0.5 + 0.5 * nz(V((k * 3.1, s * 2.0, 1)))
             A = [V((s * (w + 0.016), y, z)), V((s * (w + 0.006), y + 0.03 + 0.01 * j, z - 0.006)), V((s * (w * 0.45), y + 0.04 + 0.008 * j, z - 0.016)), V((s * w * 0.06, y + 0.026, z - 0.026 - 0.012 * j))]
-            f = F(10); f.tubo([t3(q) for q in A], [0.0115, 0.0095, 0.006, 0.0016]); L.rigido("diente", f, lambda p, n, a=A[0]: mezcla(hueso(p, n), "#4a1512", 0.85 * ss(0.03, 0.008, (p - a).length)), r_fijo("chest"), tris=64, mat="hueso")
+            hebras([([t3(q) for q in A], 0.0115, 0.0095, 2, (0, 0, 1))], lambda p, n, a=A[0]: mezcla(hueso(p, n), "#4a1512", 0.85 * ss(0.03, 0.008, (p - a).length)), r_fijo("chest"), "hueso", m=7, punta=1.6, prio=1.3)   # directo: al reducirlo desde una malla fina quedaba astillado
 
 
 def mascaras():
     for k, (yaw, pit) in enumerate(MIRA):
         d = V((math.sin(yaw) * math.cos(pit), math.cos(yaw) * math.cos(pit), math.sin(pit))); u = (V((0, 0, 1)) - d * d.z).normalized(); gi = 0.35 * nz(V((k * 2.3, 1.5, 0.2))); la = d.cross(u); u, la = u * math.cos(gi) + la * math.sin(gi), la * math.cos(gi) - u * math.sin(gi)
-        M = Matrix((la, d, u)).transposed(); M = M if M.determinant() > 0 else Matrix((-la, d, u)).transposed(); c = CAB + d * 0.128; W = lambda x, y, z: t3(c + M @ V((x, y, z))); E = M.to_euler(); col = ("#34383c", "#4c5540", "#63563f", "#3b3b3a", "#6d6e62")[k % 5]; e_ = 0.94 + 0.1 * nz(V((k, 7.7, 1.1)))
+        M = Matrix((la, d, u)).transposed(); M = M if M.determinant() > 0 else Matrix((-la, d, u)).transposed(); c = CAB + d * 0.128; W = lambda x, y, z: t3(c + M @ V((x, y, z))); E = M.to_euler(); col = ("#2f3337", "#4c5a3c", "#7a6642", "#2b2b2c", "#85867a")[k % 5]; e_ = 0.94 + 0.1 * nz(V((k, 7.7, 1.1)))
         f = F(16); f.esf(W(0, -0.012, 0.004), (0.05 * e_, 0.036, 0.06 * e_), E); f.esf(W(0, 0.008, -0.026), (0.034, 0.032, 0.03), E); f.tubo([W(0, 0.01, -0.026), W(0, 0.045, -0.034)], [0.026, 0.021])   # cara de goma y boquilla
         for s in (1, -1): f.toro(W(s * 0.0245, 0.019, 0.016), 0.0185, 0.0062, (M @ Matrix.Rotation(R_(90), 3, "X") @ Matrix.Rotation(R_(s * 16), 3, "Y")).to_euler(), (1, 1, 1), n=24, m=10); f.tubo([W(s * 0.03, 0.012, -0.03), W(s * 0.048, 0.0, -0.034)], [0.014, 0.012])
         f.tubo([W(0, 0.024, 0.06), W(0, 0.027, 0.03), W(0, 0.034, 0.0)], [0.005, 0.0055, 0.007])
         bm = funde(f, 0.0026, 3); Q, N = datos(bm); q = (Q - np.array(c)) @ np.array(M); R = np.stack([np.hypot(np.abs(q[:, 0]) - 0.0245, q[:, 2] - 0.016)], 1)[:, 0]; oj = (R < 0.0145) * rampa(0.0, 0.012, q[:, 1])
-        rib = np.sin(q[:, 2] * 620) * rampa(0.03, 0.04, np.abs(q[:, 0])); pon(bm, Q + N * (0.0011 * rib + 0.0012 * ruido(Q, 70) + 0.0012 * (cresta(Q, (60, 60, 90), (k, 1, 1)) - 0.3) - 0.006 * oj)[:, None]); C = np.tile(rgb(col), (len(Q), 1)); C = tinte(C, "#8f8a78", 0.5 * rampa(0.0, 0.4, ruido(Q, 30, (k, 0, 2)))); C = tinte(C, "#12100f", 0.75 * rampa(0.0, 0.4, ruido(Q, 19, (k, 4, 2))))
-        C = tinte(C, "#5b2a1c", 0.6 * rampa(0.2, 0.5, ruido(Q, (36, 36, 9), (k, 1, 7)))); C = tinte(C, "#080808", 0.95 * oj); parte("masc%d" % k, bm, 400, np.clip(C, 0, 1), r_fijo("head"), "hule", 1.6, rayo=0.01)
-        for s in (1, -1): pieza(F(12).esf(W(s * 0.0245, 0.0165, 0.016), (0.0165, 0.0075, 0.0165), E), lambda p, n, k=k: mezcla(mezcla("#a3b04a", "#566130", ss(-0.2, 0.4, nz(p * 45 + V((k, 0, 0))))), "#17180f", 0.85 * ss(0.05, 0.3, nz(p * 26 + V((1, k, 0))))), "head", "vidrio", liso=True, prio=1.2)
+        rib = np.sin(q[:, 2] * 620) * rampa(0.03, 0.04, np.abs(q[:, 0])); pon(bm, Q + N * (0.0011 * rib + 0.0005 * ruido(Q, 70) + 0.0004 * (cresta(Q, (60, 60, 90), (k, 1, 1)) - 0.3) - 0.006 * oj)[:, None]); C = np.tile(rgb(col), (len(Q), 1)); C = tinte(C, "#a39d8a", 0.28 * rampa(0.0, 0.4, ruido(Q, 30, (k, 0, 2)))); C = tinte(C, "#12100f", 0.45 * rampa(0.0, 0.4, ruido(Q, 19, (k, 4, 2))))
+        C = tinte(C, "#5b2a1c", 0.35 * rampa(0.2, 0.5, ruido(Q, (36, 36, 9), (k, 1, 7)))); C = tinte(C, "#080808", 0.95 * oj); parte("masc%d" % k, bm, 540, np.clip(C, 0, 1), r_fijo("head"), "hule", 1.6, rayo=0.01)
+        for s in (1, -1):
+            ce = V(W(s * 0.0245, 0.0165, 0.016)); pieza(F(10).esf(t3(ce), (0.0165, 0.0095, 0.0165), E), lambda p, n, k=k, ce=ce: mezcla(mezcla("#d3e070", "#4d5c26", ss(0.002, 0.0155, (p - ce).length)), "#17180f", 0.5 * ss(0.12, 0.35, nz(p * 26 + V((1, k, 0))))), "head", "vidrio", liso=True, prio=1.2)   # la luz nace al centro del ojo y se apaga hacia el aro
+            aro(0.0172, 0.0032, W(s * 0.0245, 0.0215, 0.016), lambda p, n: mezcla("#8d8a7e", "#4a2c1a", ss(0.0, 0.35, nz(p * 60))), "head", rot=(M @ Matrix.Rotation(R_(90), 3, "X") @ Matrix.Rotation(R_(s * 16), 3, "Y")).to_euler(), mat="aro", n=14, m=3)
         a, b = V(W(0, 0.036, -0.032)), V(W(0, 0.084, -0.046)); ej = (b - a).normalized(); Rq = ej.to_track_quat("Z", "Y").to_euler(); fc = ("#6f6a35", "#5d6256", "#7b7a70")[k % 3]
         L.rigido("filtro", F(18).torno([(0, 0), (0.021, 0), (0.0225, 0.004), (0.0225, 0.01), (0.027, 0.012), (0.0285, 0.016), (0.0275, 0.02), (0.0285, 0.024), (0.0275, 0.028), (0.0285, 0.032), (0.0275, 0.038), (0.025, 0.042), (0.021, 0.042), (0.02, 0.038), (0, 0.038)], c=t3(a), n=18, rot=Rq),
-                 lambda p, n, fc=fc, ej=ej: mezcla(mezcla(fc, "#2c2a22", ss(-0.1, 0.4, nz(p * 35))), "#6b3a1e", 0.9 * ss(0.1, 0.3, nz(p * 28 + V((4, 1, 2))))) if n.dot(ej) < 0.8 else (0.02, 0.02, 0.02), r_fijo("head"), tris=150, mat="pintura")
+                 lambda p, n, fc=fc, ej=ej: mezcla(mezcla(fc, "#2c2a22", ss(-0.1, 0.4, nz(p * 35))), "#6b3a1e", 0.9 * ss(0.1, 0.3, nz(p * 28 + V((4, 1, 2))))) if n.dot(ej) < 0.8 else (0.02, 0.02, 0.02), r_fijo("head"), tris=150, mat="filtro")
         if k in (1, 2, 5, 6, 8, 9):   # mangueras que cuelgan como trenzas
             o = V(W(0, 0.074, -0.046)); P = [o, o + V((d.x * 0.06, 0.05 + d.y * 0.02, -0.05)), o + V((d.x * 0.1, 0.05, -0.2)), o + V((d.x * 0.12, 0.02, -0.42)), o + V((d.x * 0.1, 0.0, -0.66))]; Q_ = [V(q) for q in curva([t3(p) for p in P], 6)]; n = 5; ld = len(Q_) - 1; Pn = [Q_[round(i * ld / n)] for i in range(n + 1)]
             hs = cuelga("pelo%d" % k, "head", [t3(p) for p in Pn], rig=0.12, am=0.85, g=0.8, tope=2.2); tubo([t3(p) for p in P], 0.0125 if k < 5 else 0.0095, lambda p, n: mezcla(mezcla(mezcla("#3a3b38", "#191919", 0.5 + 0.8 * nz(p * 16)), "#080808", 0.8 * ss(0.2, 0.8, math.sin(p.z * 420))), "#75643f", 0.5 * ss(0.15, 0.4, nz(p * 23 + V((3, 3, 1))))), None, mat="hule", n=5, lados=7, regla=r_cadena(hs, Pn))

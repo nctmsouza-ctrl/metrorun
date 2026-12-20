@@ -14,7 +14,8 @@ def celdas(n, w=0.0):  # Worley sobre una grilla que se repite: devuelve F1 y F2
     D = np.sort(np.array(D), 0); return D[0], D[1] - D[0]
 s = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 n01 = lambda h: np.clip((h - np.percentile(h, .5)) / (np.percentile(h, 99.5) - np.percentile(h, .5)), 0, 1)
-g, c = celdas(22, .25); p, q = celdas(58, .12); piel = .55 * s(0, .22, c) + .35 * s(0, .3, q) - .45 * s(.2, .05, p) * (ruido(20) > .2) + .12 * ruido(16)
+g, c = celdas(22, .25); p, q = celdas(58, .12); por = s(.24, .06, p) * (ruido(20) > -.1); ruido(16)
 cre = lambda f, k, **o: np.clip(1 - np.abs(ruido(f, **o)) * k, 0, 1); arr = cre(5, 1.3) ** 2 + .6 * cre(11, 1.4) ** 2 + .35 * cre(26, 1.5) ** 2 + .05 * ruido(90)
 d, _ = celdas(34, .2); ray = sum(s(1.9, 2.6, ruido(60, ex=e, ey=1 / e)) for e in (.06, 14)); hue = .5 * s(.12, .4, d) + .16 * ruido(30) + .1 * ruido(110) - .5 * ray
+piel = .3 * ruido(9) + .26 * ruido(24, ex=1.5, ey=.8) + .16 * ruido(55) + .3 * s(0, .55, c) + .12 * s(0, .4, q) - .55 * por   # bultos blandos, arrugas finas y poros: con las celdas marcadas todo parecía cuero partido
 Image.fromarray((np.stack([n01(piel), n01(arr), n01(hue)], 2) * 255).astype('uint8')).save(os.path.join(O, 'detalle.webp'), quality=88, method=6)

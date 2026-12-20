@@ -252,6 +252,19 @@ def mechas(nom, raices, dir_, largo, ancho, col, regla, cae=0.5, abre_=0.35, sem
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return pieza(f, col, None, mat, liso=True, prio=0.8, regla=regla)
 
 
+def hebras(H_, col, regla, mat="pelo", m=4, punta=3.0, prio=0.8):
+    """pelo o cables que siguen una curva y terminan en punta. H_ = [(puntos, ancho, grosor, tramos por punto, hacia afuera)]"""
+    f = F(); bm = f.bm
+    for pts, w, g, n, af in H_:
+        Q = curva(pts, n); R = []; af = Vector(af); fin = len(Q) - 1
+        for i, p in enumerate(Q):
+            t = (Q[min(i + 1, fin)] - Q[max(0, i - 1)]).normalized(); la = t.cross(af); la = la.normalized() if la.length > 1e-4 else t.orthogonal().normalized(); up = la.cross(t).normalized(); k = max(0.06, 1 - (i / fin) ** punta)
+            R.append([bm.verts.new(p + la * math.cos(a) * w * k + up * math.sin(a) * g * k) for a in (q * 2 * math.pi / m for q in range(m))])
+        for a, b in zip(R, R[1:]):
+            for q in range(m): bm.faces.new((a[q], a[(q + 1) % m], b[(q + 1) % m], b[q]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return pieza(f, col, None, mat, liso=True, prio=prio, regla=regla)
+
+
 def tiranta(pts, w, col, bn="peC"):
     Q = curva(pts, 4); f = F(); bm = f.bm; R = []
     for i, p in enumerate(Q): t = (Q[min(i + 1, len(Q) - 1)] - Q[max(0, i - 1)]).normalized(); l = Vector((1, 0, 0)); l = (l - t * l.dot(t)).normalized(); u = l.cross(t); R.append([bm.verts.new(p + l * w / 2 * a + u * b) for a, b in ((-1, -0.002), (1, -0.002), (1, 0.002), (0, 0.0035), (-1, 0.002))])

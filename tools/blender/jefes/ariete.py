@@ -7,6 +7,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import comun, caras as CA
 from vestir import *
 from piezas import _lim
+L.MATS.update({"hueso": (0.48, 0.225), "ambar": (0.14, 0.225), "pintura": (0.5, 0.225), "goma": (0.6, 0.225), "pelo": (0.6, 0.0)}); L.BRILLO["ambar"] = 0.2   # 0,225: le dice a jefes-piel.js que es duro y liso, no piel
 SH, LG, HX, LX = 0.17, 0.085, 0.3545, 0.16375
 HU = {"hips": (None, (0, 0, 0.7875)), "spine": ("hips", (0, 0, 0.855)), "chest": ("spine", (0, 0, 1.0125)), "neck": ("chest", (0, 0, 1.26))}
 for s, n in ((-1, "L"), (1, "R")):
@@ -165,7 +166,7 @@ def sacos():
     for s, n in ((-1, "L"), (1, "R")):
         c = V((s * 0.14, -0.3, 1.13)); f = F(18); f.esf(tuple(c), (0.092, 0.095, 0.15)); f.esf(tuple(c + V((s * 0.02, -0.015, -0.07))), (0.08, 0.085, 0.08)); f.esf(tuple(c + V((-s * 0.01, 0.0, 0.1))), (0.06, 0.065, 0.06)); bm = funde(f, 0.005, 8); Q, N = datos(bm); S = Q * K_
         ve = cresta(S + 0.02 * ruido(S, 8)[:, None], (7, 7, 5), (s, 3, 1), 4.5, 1.2); lu = rampa(-0.3, 0.4, ruido(S, 4, (s, 1, 1)) - 1.6 * (Q[:, 2] - 1.13)); pon(bm, Q + N * (0.005 * ve + 0.004 * ruido(S, 6))[:, None])
-        C = np.tile(rgb("#8f4a14"), (len(Q), 1)); C = tinte(C, "#dd9433", lu); C = tinte(C, "#f3c26a", 0.7 * rampa(0.6, 1, lu) * rampa(0.4, 0.9, -N[:, 1])); C = tinte(C, "#5a1a16", 0.9 * ve); parte("saco" + n, bm, 460, np.clip(C, 0, 1), r_fijo("tq" + n), "negra", 1.1, rayo=0.015)
+        fi = cresta(S + 0.01 * ruido(S, 14)[:, None], (34, 34, 9), (s, 5, 2), 2.2, 1); C = np.tile(rgb("#8f4a14"), (len(Q), 1)); C = tinte(C, "#dd9433", lu); C = tinte(C, "#7a2f12", 0.35 * fi); C = tinte(C, "#f3c26a", 0.7 * rampa(0.6, 1, lu) * rampa(0.4, 0.9, -N[:, 1])); C = tinte(C, "#5a1a16", 0.9 * ve); parte("saco" + n, bm, 760, np.clip(C, 0, 1), r_fijo("tq" + n), "ambar", 1.1, rayo=0.015)
         for k in range(5):   # costillas que los enjaulan sin taparlos
             z = 1.255 - k * 0.062; w = 0.245 - 0.012 * abs(k - 1.5); tubo([(s * 0.035, -0.25, z + 0.02), (s * 0.09, -0.40 + 0.008 * k, z + 0.012), (s * 0.19, -0.385 + 0.012 * k, z - 0.01), (s * w, -0.27, z - 0.03), (s * (w + 0.03), -0.15, z - 0.02)], 0.0125, hueso, "chest", n=2, lados=6)
     f = F(12)
@@ -183,12 +184,13 @@ def fierros():
 
 def pelos():
     col = lambda p, n: mezcla("#2a1c17", "#0a0707", 0.5 + 0.9 * nz(V((p.x * 170, p.y * 170, p.z * 9)))); random.seed(4); ra = []; t = next(p for p in L.PARTES if p.nombre == "cuerpo").datos.t
-    for k in range(230):
+    for k in range(370):
         a = random.uniform(-2.5, 2.5); q = V((math.sin(a) * 0.2, -0.06 - math.cos(a) * 0.19, random.uniform(1.3, 1.5))); h = t.find_nearest(q)
         if h[0].y < 0.09 and not (h[0].z < 1.3 and abs(h[0].x) < 0.25 and h[0].y < -0.2): ra.append((h[0], h[1]))
-    mechas("melena", ra, lambda p: (p.x * 2.2, -0.5 if p.y < 0 else 0.5, -0.9), lambda p: 0.2 if p.y < -0.15 else 0.27, 0.019, col, r_auto(["chest", "neck"], 0.05), cae=0.9, abre_=0.42, sem=3, tramos=3, grosor=0.006, desorden=0.34, mat="pelo")
-    ba = [(V((math.sin(a) * 0.13, 0.1 + math.cos(a) * 0.07, 1.25 + 0.015 * math.sin(k * 2.1))), V((math.sin(a) * 0.6, math.cos(a), -0.1)).normalized()) for k in range(64) for a in [-1.5 + 3.0 * k / 63]]
-    mechas("barba", ba, lambda p: (p.x * 0.6, 0.12, -1), lambda p: 0.3 - 0.6 * abs(p.x), 0.019, col, lambda p: _lim({"neck": ss(1.18, 1.25, p.z) + 1e-4, "mel0": ss(1.25, 1.18, p.z) * ss(1.03, 1.12, p.z), "mel1": ss(1.12, 1.03, p.z)}), cae=1.0, abre_=0.12, sem=9, tramos=5, grosor=0.007, desorden=0.2, mat="pelo")
+    mechas("melena", ra, lambda p: (p.x * 2.2, -0.5 if p.y < 0 else 0.5, -0.9), lambda p: 0.2 if p.y < -0.15 else 0.28, 0.0115, col, r_auto(["chest", "neck"], 0.05), cae=0.9, abre_=0.42, sem=3, tramos=4, grosor=0.005, desorden=0.42, mat="pelo")
+    ba = []   # la barba nace en todo el mentón y sube por la quijada: en una sola línea parecía una escoba
+    for k in range(130): a = random.uniform(-1.6, 1.6); q = random.random(); ba.append((V((math.sin(a) * 0.13 * (0.7 + 0.3 * q), 0.1 + math.cos(a) * 0.07 * (0.45 + 0.55 * q), 1.222 + 0.034 * q + 0.06 * math.sin(a) ** 2)), V((math.sin(a) * 0.6, math.cos(a), -0.35)).normalized()))
+    mechas("barba", ba, lambda p: (p.x * 0.6, 0.12, -1), lambda p: (0.33 - 1.15 * abs(p.x)) * (0.75 + 0.5 * abs(nz(p * 60))), 0.0105, col, lambda p: _lim({"neck": ss(1.18, 1.25, p.z) + 1e-4, "mel0": ss(1.25, 1.18, p.z) * ss(1.03, 1.12, p.z), "mel1": ss(1.12, 1.03, p.z)}), cae=1.0, abre_=0.12, sem=9, tramos=6, grosor=0.005, desorden=0.34, mat="pelo")
 
 
 def faldon():
