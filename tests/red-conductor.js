@@ -1,0 +1,54 @@
+// «Último turno» en la partida en red: un navegador con ?mision=conductor y el servidor real, del túnel al andén. No saca fotos.
+// Uso: node tests/red-conductor.js   (parte de npm run test:lento). Las reglas se prueban en tests/conductor.js.
+const { chromium } = require('playwright');
+const { puertosLibres } = require('./puertos');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let fallas = 0;
+const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redcon.${nombre} ${JSON.stringify(det)}`); };
+(async () => {
+  const [PORT] = await puertosLibres(1, 31); process.env.PORT = String(PORT);
+  const { partidas } = require('../server'); let b, p, paso = 'abrir'; const errs = [];
+  try {
+    await wait(300);
+    b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await p.goto(`http://127.0.0.1:${PORT}/?mision=conductor`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    await p.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); setQuality('bajo'); setRes(480, 270); });
+    await p.click('#redCrear'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); await p.click('#invitaCerrar');
+    const sala = [...partidas.salas.values()][0], j = sala.jugadores[0], w = sala.mundo, c = () => w.mis.conductor, X = 1500, Z = 560;
+    const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t; while (!await f()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(40); } };
+    const pag = (n, f, a) => { paso = n; return p.waitForFunction(f, a, { timeout: 20000 }); };
+    const poner = async (x, y, z) => { j.cola.length = 0; Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, hp: 5000, invuln: 1e6 }); await pag('llega', ([x, z]) => Math.hypot(st.x - x, st.z - z) < 1.5, [x, z]); };
+    const tun = (l, d) => poner(X + l, 0.05, Z - d);
+    const usar = async t => { paso = 'E ' + t; await p.waitForFunction(t => useCur && useCur.txt.includes(t), t, { timeout: 20000 }); await p.keyboard.press('KeyE'); };
+    const mata = () => { for (const e of [...c().topos, ...c().malos]) e.hp = 0; w.enemigos.splice(0, w.enemigos.length, ...w.enemigos.filter(e => e.hp > 0)); };
+
+    await hasta('entra', () => c().fase === 1); const ini = await p.evaluate(() => [escenas.current, conDentro(st), CON.g.derr.map(o => o.visible), MISR.conductor === CON.p]);
+    prueba('empiezaEnElTunel', ini[0] === 'superficie' && ini[1] && ini[2].every(Boolean) && ini[3], ini);
+    await p.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 });
+    await usar('VOLVER AL ANDÉN'); await hasta('sube', () => j.st.pm); await pag('anden', () => escenas.current === 'metro-pm01' && st.pm); await wait(800);
+    await usar('ENTRAR AL TÚNEL'); await hasta('baja', () => !j.st.pm); await pag('tunel', () => escenas.current === 'superficie' && conDentro(st)); await wait(800);
+    prueba('vaYVuelve', Math.abs(j.st.y) < 0.2, [j.st.x, j.st.y, j.st.z].map(v => +v.toFixed(1)));
+    await p.evaluate(() => { red.med.maxima = 0; }); await p.keyboard.down('KeyW'); await wait(1500); await p.keyboard.up('KeyW'); await wait(400);
+    const anda = await p.evaluate(() => [+red.med.maxima.toFixed(3), +st.z.toFixed(1)]); prueba('caminaSinCorrecciones', anda[0] < 0.1 && anda[1] < 552, anda);
+    await tun(3.4, 90); await hasta('sitio', () => c().fase === 2); await pag('se ven', () => enemies.filter(e => e.hu).length >= 4); await wait(1500);
+    mata(); await wait(300); mata(); await hasta('limpio', () => c().fase === 3);
+    await tun(0.6, 150); await usar('ABRIR LA CABINA'); await hasta('abre', () => c().fase === 4);
+    await pag('donSeVe', () => CON.g.don && CON.g.don.K.player.visible && CON.g.don.K.player.parent === scene); const z0 = c().don.st.z; await wait(1500);
+    prueba('donCamina', c().don.st.z > z0 + 1, +(c().don.st.z - z0).toFixed(1));
+    c().don.humano.hp = 0; await hasta('cae', () => c().don.cae > 0); await poner(c().don.st.x + 1, 0.05, c().don.st.z);
+    paso = 'levantar'; await p.waitForFunction(() => useCur && useCur.txt.includes('LEVANTAR A DON')); await p.keyboard.down('KeyE'); await hasta('dePie', () => c().don.cae === 0 && c().don.humano.hp > 0, 9000); await p.keyboard.up('KeyE');
+    c().don.i = 4; c().don.st.x = X + 3.4; c().don.st.z = Z - 6; await tun(2, 5); await hasta('refugio', () => c().fase === 5);
+    await tun(2.3, 40); paso = 'palanca'; await p.waitForFunction(() => useCur && useCur.txt.includes('PALANQUEAR')); await p.keyboard.down('KeyE'); await wait(2500); const ayuda = await p.evaluate(() => CON.g.ayuda1.K.player.visible && CON.g.ayuda2.K.player.visible); await p.keyboard.up('KeyE'); await wait(400);
+    const v = c().derr[0]; await wait(600); prueba('palanquea', v > 0.04 && c().derr[0] === v && !c().manos.size && ayuda, { v, ayuda });
+    c().derr = [1, 1, 1]; await pag('despejado', () => CON.g.derr.every(o => !o.visible) && TUNEL.cajas.every(b => b.y0 < -50)); await tun(-3, 40); prueba('pasaPorElDerrumbe', Math.abs(j.st.x - (X - 3)) < 0.1 && j.st.y < 0.3, +j.st.y.toFixed(2));
+    await tun(2, 175); await hasta('campo', () => c().topos.length === 7); mata(); await tun(9, 263); await usar('LLEVAR LA ZAPATA'); await hasta('toma', () => c().lleva === j.id); await pag('encima', () => CON.p.lleva === 0 && (players[0].fp || CON.g.zap[0].visible));
+    await tun(3.4, 2); await usar('VOLVER AL ANDÉN'); await hasta('sube2', () => j.st.pm); await pag('anden2', () => escenas.current === 'metro-pm01'); await poner(3.6, -21.25, -98.8);
+    await pag('donEnCasa', () => CON.g.don.K.player.visible && CON.g.don.K.player.parent === escenas.metroScene);
+    await usar('ENTREGARLE'); await hasta('puesta', () => c().puesta); const xp = await p.evaluate(() => xpTotal()); await usar('PROBAR EL TREN'); await pag('tren', () => CON.g.tren.visible); await hasta('lista', () => c().fase === 7, 25000); await wait(500);
+    const fin = await p.evaluate(xp => [CON.p.fase, xpTotal() - xp, localStorage.getItem('cv_gs_v1')], xp); prueba('cierra', fin[0] === 7 && fin[1] === 420 && fin[2].includes('"marca":1') && !fin[2].includes('conductor'), fin.slice(0, 2));
+  } catch (e) { fallas++; console.log('✗ redcon', paso, e.message.split('\n')[0]); try { console.log(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, useCur && useCur.txt, CON.p.fase])); } catch (_) {} }
+  prueba('sinErrores', !errs.length, errs.slice(0, 5));
+  if (b) await b.close(); process.exit(fallas ? 1 : 0);
+})();

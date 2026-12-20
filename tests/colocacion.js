@@ -72,8 +72,8 @@ function prueba(nombre, malas, det) {
   for (const m of LISTA ? malas : malas.slice(0, 8)) console.log('    ' + m);
   if (!LISTA && malas.length > 8) console.log(`    … y ${malas.length - 8} más (node tests/colocacion.js --lista)`);
 }
-// piezas que apoyan en el suelo: base a menos de 0,6 m, con cuerpo (no láminas) y de tamaño de objeto (no muros ni losas)
-const apoyadas = PIEZAS.filter(p => p.y0 <= 0.6 && p.y1 - p.y0 >= 0.3 && Math.max(p.x1 - p.x0, p.z1 - p.z0) <= 8 && !/(^|>)(slab|lotSlab)$/.test(p.de));
+// piezas que apoyan en el suelo: base a menos de 0,6 m, con cuerpo (no láminas) y de tamaño de objeto (no muros ni losas). Pasados los 1400 m está el túnel de la misión, que no tiene calles
+const apoyadas = PIEZAS.filter(p => p.x0 < 1400 && p.y0 <= 0.6 && p.y1 - p.y0 >= 0.3 && Math.max(p.x1 - p.x0, p.z1 - p.z0) <= 8 && !/(^|>)(slab|lotSlab)$/.test(p.de));
 
 // 1. nada en la calzada: el centro de cada pieza apoyada pisa vereda o suelo vestido (salvo barricadas y escombros)
 {

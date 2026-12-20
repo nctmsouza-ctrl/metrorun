@@ -16,7 +16,7 @@ prueba('pesadillas', `const f=h=>{const w=sala(h);va(w,-378,-120);pasa(w,2);retu
 
 // de noche sale uno por comunidad, veterano y más lejos que las patrullas; de día no está; al amanecer se recoge
 prueba('escuadron', `const R=[];
-  for(let ci=0;ci<COMUNIDADES.length;ci++){const C=COMUNIDADES[ci].cfg;
+  for(let ci=0;ci<COMUNIDADES.length;ci++){const C=COMUNIDADES[ci].cfg;if(C.mision)continue; // Los Topos no salen de ronda: los maneja su misión
     const w=sala(12),n=navDe(ci);while(!n.listo)navConstruir(n,1e9);va(w,C.x,C.z-30);w.js[0].st.pm=true;
     const cuenta=()=>en(w,()=>{const c=humW().c[ci],g=c.gr.find(g=>g.noche),V=enemies.filter(e=>e.hu&&e.hu.g===g),o=enemies.find(e=>e.hu&&e.hu.g&&!e.hu.g.noche);return {n:V.length,r:g.ruta&&!g.casa?Math.round(Math.min(...g.ruta.map(p=>Math.hypot(p.x-C.x,p.z-C.z)))):0,vida:V[0]?+(V[0].max/(HU.vida*(1+HU.vidaPorNivel*(V[0].lvl-1)))).toFixed(2):0,lvl:V[0]?V[0].lvl-C.lvl:0,otros:enemies.filter(e=>e.hu&&!e.hu.g.noche).length};});
     pasa(w,2);const dia=cuenta();w.hora=23.5;pasa(w,6);const noche=cuenta();w.hora=12;pasa(w,40);R.push({id:C.id,dia,noche,despues:cuenta().n});}

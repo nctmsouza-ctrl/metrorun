@@ -47,6 +47,7 @@ function pesListo(e){const C=PES_T[e.pes.k];e.pes.pausa=simRR(...C.pausa);pesPon
 const pesSirve=j=>j.npc?j.humano.hp>0:!jugadorFuera(j)&&!j.st.inmovil;
 function pesBlancos(x,z,r){
   const L=players.filter(j=>pesSirve(j)&&Math.hypot(j.st.x-x,j.st.z-z)<r);
+  for(const j of aliados())if(Math.hypot(j.st.x-x,j.st.z-z)<r)L.push(j);
   for(const h of enemies)if(h.hu&&h.px&&h.hp>0&&Math.hypot(h.x-x,h.z-z)<r)L.push(h.px);
   return L;
 }

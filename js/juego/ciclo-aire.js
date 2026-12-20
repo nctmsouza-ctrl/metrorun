@@ -31,7 +31,7 @@ function cicloGuardar(){
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)
-addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();}});
+addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();}conductorGuardar();});
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
 // (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
 function mochilaPoner(stock,piezas){const d=backpack.exportState();backpack.importState({...d,piezas:piezas||d.piezas,equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
@@ -224,5 +224,5 @@ function updCiclo(dt){
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
   if(ciclo.fuera&&!tirado&&!a.ahogo)radioAire(dt,total,costo);
   hudAire(total,costo,!ciclo.fuera);
-  if((ciclo.tGuardar-=dt)<=0){cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();ciclo.tGuardar=10;}}
+  if((ciclo.tGuardar-=dt)<=0){cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();ciclo.tGuardar=10;}conductorGuardar();}
 }

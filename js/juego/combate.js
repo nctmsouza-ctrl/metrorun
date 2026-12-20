@@ -58,6 +58,11 @@ function elegirObjetivo(e){
     const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
+  for(const j of aliados()){ // a quien los jugadores escoltan (conductor.js)
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z));if(d>(e.vision||24))continue;
+    const seen=veA(e,d,j.st),k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(seen?0:1e6);
+    if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=false;OBJ.seen=seen;}
+  }
   // la gente de las comunidades también es presa (humanos.js): solo si la ve y está cerca
   if(!e.hu&&typeof JEFX!=="undefined"&&JEFX.humano)for(const h of enemies){
     if(!h.hu||h.hp<=0||Math.abs(h.x-e.x)>34||Math.abs(h.z-e.z)>34)continue;
@@ -113,7 +118,7 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
     if(a<best)best=a;}
   return best;}
 let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
-function hurt(n,j=players[0]){if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
+function hurt(n,j=players[0]){if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
 const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0)return;
 const dmg=Math.max(1,n-armaduraDe(j));
@@ -221,7 +226,7 @@ function moveEnemy(e,dt){
   let nz=e.z+e.vz*dt;
   b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
   if(e.puerta=!!(pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
-  if(!ARENA.ya||!arenaDentro(e.x,e.z,20)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
+  if((!ARENA.ya||!arenaDentro(e.x,e.z,20))&&!enTunel(e.x,e.z)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
   if(!e.air)e.y=groundYAt(e.x,e.z,e.y);
 }
 // j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.

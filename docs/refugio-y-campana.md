@@ -41,6 +41,15 @@ Solo o en red; la da Rubén en la guardia de PM-01. Detalle y números en `CONFI
 
 Prueba: `node tests/tren.js`, `node tests/red-misiones.js horapunta`, `node tests/regresion.js tren`.
 
+### «Último turno» (en bruto, hecha, por jugar)
+Se abre al vencer a La Hora Punta; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01. Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
+1. **Túnel y sitio:** 150 m hasta el tren varado, cercado por Los Topos (6); con la mitad abajo llegan Pesadillas. Después se abre la cabina.
+2. **Escolta:** don Washington camina a PM-01 si hay alguien cerca. Si cae, se levanta con E; si muere, se repite desde la cabina.
+3. **En el refugio pide:** despejar tres derrumbes (mantener E; cada uno llama una ola; jugando solo ayuda una cuadrilla del refugio) y traer la zapata colectora del campamento de Los Topos (7), al fondo.
+4. **Cierre:** prueba el tren y queda en PM-01. Se guarda `conductor.fase = 7`, que es lo que mirará el viaje rápido.
+
+Probar directo: `?mision=conductor` (boca del túnel) o `?mision=conductor-refugio` (con él ya a salvo); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

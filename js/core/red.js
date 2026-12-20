@@ -30,14 +30,14 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa de la partida, unos segundos…");
     else if(m.t==="error"){red.ws=null;redMensaje(m.texto);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinicia npm start para jugar el duelo.");ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!red.duelo;if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!red.duelo;if(red.mia&&!continuar)partidaNueva();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);}
   };
@@ -54,7 +54,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);
@@ -76,7 +76,7 @@ function redComenzar(m,continuar=false){
   $("invitar").hidden=false;
   startGame(continuar);
   estanqueEmpezar();
-  MISR.torre=AVZ.a;MISR.estanque=EV.e;
+  MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;
   if(m.noc)nocheVe(m.noc,true);
   redInfo();
 }

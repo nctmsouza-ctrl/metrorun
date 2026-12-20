@@ -868,6 +868,29 @@ const CONFIG = {
     entera: { tabla: "military", tiradas: 6, armas: ["fusil", "cerrojo", "bombeo"] }, normal: { tabla: "military", tiradas: 3 }
   },
 
+  /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
+  conductor: {
+    x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01
+    camara: { medio: 13, largo: 34, alto: 7 },                  // la subestación del fondo: el campamento de Los Topos
+    anden: { x: 4.2, y: -21.3, z: -120.5, r: 2.4 },             // por dónde se entra, en el andén poniente
+    tren: { lado: -2.9, d: 150, ancho: 2.6, coche: 17, coches: 2, alto: 3.5 },
+    cabina: { lado: -0.6, d: 151.5, r: 2.2 },
+    ve: 78, abandona: 40, espera: 25,   // m antes del tren en que aparecen los del sitio · s sin nadie en el túnel para que se deshaga · s que se esperan las últimas Pesadillas
+    quienes: ["apretados", "atrasado"], olaSitio: 4, porJugador: 0.6, // Pesadillas de más por cada compañero
+    topos: { r: 20, nivel: [3, 14], armas: ["subfusil", "pistol", "bombeo", "subfusil", "fusil"], vocs: ["ingeniero", "veterinario", "artista"], trajes: [1, 2] },
+    // puestos: [lado, d, 1 si tiene sacos]. Miran hacia la boca
+    sitio: [[4.9, 141, 1], [0.2, 144, 1], [-4.6, 141, 1], [5, 158, 0], [1, 166, 0], [4.6, 175, 1]],
+    campo: { ve: 168, puestos: [[-8, 241, 1], [8, 241, 1], [0, 246, 1], [-5, 252, 1], [6, 253, 1], [-10, 261, 0], [3, 262, 0]] },
+    don: { vida: 110, vel: 1.9, sigue: 15, aguanta: 45, levanta: 3, revive: 0.5, pausa: 0.45, // s caído antes de morir · s para levantarlo · parte de la vida con que vuelve · s entre dos golpes
+      ruta: [[0.2, 148], [2.6, 146], [2.6, 138], [3.4, 126], [3.4, 2.5]], olas: [[112, 4], [58, 5]],          // olas: [al pasar por d, cuántas]
+      casa: { x: 3.6, y: -21.3, z: -100, r: 2.4, giro: 3.14 } },                                 // dónde queda en el andén
+    derrumbes: [40, 78, 116],
+    derrumbe: { lado: [-6, 1.4], fondo: 4, alto: 2.3, seg: 45, ayuda: 0.6, cerca: 7, cuadrilla: 1.6, r: 4.2, olas: [4, 5, 6] }, // seg: uno solo · ayuda: por cada compañero cerca · cuadrilla: jugando solo
+    zapata: { lado: 9, d: 263, r: 2.2 },
+    prueba: 18,                         // s que dura la prueba del tren
+    xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
+  },
+
   /* ---- Mundo y gráficos ---- */
   cielo: {
     horaInicio: 18.6,   // hora a la que parte cada juego (0 a 24). En la dirección, ?hora=12 la deja fija

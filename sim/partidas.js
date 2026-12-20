@@ -53,7 +53,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,CON_PRUEBAS,CON_ENTRA,CN_,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -126,6 +126,10 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     if (sala.mundo.duelo) M.dueloPone(j, lugar);
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a); // la dejó en el refugio
+    if (m.t === 'crear' && !sala.mundo.duelo && M.CON_PRUEBAS.includes(m.mision)) { // ?mision=: directo a «Último turno»
+      sala.mundo.mis.conductor = M.conPrueba(m.mision);
+      M.pmPoner(j.st, m.mision === 'conductor' ? M.CON_ENTRA : [M.CN_.anden.x, M.CN_.anden.y + 0.05, M.CN_.anden.z + 2, Math.PI]);
+    }
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado) { j.inf = M.infeccionGuardada(m.guardado.inf); j.arm = M.armGuardado(m.guardado.arm); }
     sala.jugadores.push(j);
     if (sala.mundo.duelo) medir(ws);

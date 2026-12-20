@@ -67,7 +67,7 @@ function trenSuceso(e){
       rubenDice(["","hp_parlante1","hp_parlante2","hp_decision"][e.n],true);break;
     case"boca":sfx("clang");rubenDice("hp_"+e.como,true);break;
     case"vuelve":rubenDice("hp_vuelve",true);break;
-    case"vence":if(enRed?e.xp:true)trenPaga(e.como,e.xp||TR_.xp);break;
+    case"vence":if(enRed?e.xp:true)trenPaga(e.como,e.xp||TR_.xp);if(!enRed)CON.p.abierta=true;CON.llama=12;break;
     case"lista":rubenDice("hp_lista",true);break;
   }
 }

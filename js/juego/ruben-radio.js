@@ -30,7 +30,20 @@ const RUBEN_GUION={
   hp_vuelve:{txt:"Se volvió a hundir. Las palancas siguen ahí, cuando quieran."},
   hp_vence:{txt:"Se están bajando. Uno por uno... Al fin alguien los dejó bajar."},
   hp_botin:{txt:"Lo que traían es de ustedes. Vuelvan enteros."},
-  hp_lista:{txt:"Se siente movimiento en la línea otra vez. Cuando quieran, conversamos."}
+  hp_lista:{txt:"Se siente movimiento en la línea otra vez. Cuando quieran, conversamos."},
+  // «Último turno»: el conductor (conductor-vista.js). Solo escritas
+  asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Entren por el final del andén."},
+  co_entra:{txt:"Ese golpeteo viene del tren varado, bien adentro. Vayan con la linterna y sin hacer ruido."},
+  co_sitio:{urge:1,txt:"Los Topos. Viven de lo que le sacan a los trenes, y tienen cercada la cabina. Cúbranse."},
+  co_ola:{urge:1,txt:"Con ese ruido despertaron al túnel. ¡Vienen por los dos lados!"},
+  co_limpio:{txt:"No se mueve nadie más. Abran la cabina, con cariño."},
+  co_escolta:{txt:"Tráiganlo a PM-01. Camina a paso de domingo y no se mueve si lo dejan solo, así que péguensele."},
+  co_muere:{urge:1,txt:"Lo perdimos... No, esperen: sigue golpeando. Se volvió a encerrar en la cabina."},
+  co_pide:{txt:"Dice que el tren anda. Le faltan dos cosas: sacar los tres derrumbes de la vía y una zapata colectora, que tienen Los Topos en la subestación del fondo."},
+  co_campo:{urge:1,txt:"Ese es el campamento. Están todos en casa. La zapata tiene que estar en el mesón."},
+  co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
+  co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
+  co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."}
 };
 const RUBEN_RADIO={el:null,foto:null,vids:{},va:null,dichas:new Set(),inicio:0};
 // cada evento sale con holograma una vez por partida. repite: si la misión se hace de nuevo, la instrucción vuelve, pero solo escrita
@@ -79,12 +92,13 @@ function rubenRadioNueva(){
 }
 
 /* ---- las primeras misiones las da él, por radio ---- */
-const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
+const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
 function rubenSalida(){if(rubenCampana()){rubenDice("salida_base");rubenAsigna();}}
 function rubenAsigna(){ // la que toca ahora
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){rubenDice("asigna_torre");rubenDice("rumbo_torre");}
+  else if(CON.p.abierta){if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");}
   else if(TREN.p.fase===TREN_FASE.lista)rubenDice("asigna_metro");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");rubenAsigna();}}

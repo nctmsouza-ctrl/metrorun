@@ -97,6 +97,7 @@ const HUM_FORM=[[0,0],[-2.6,-2.8],[2.6,-2.8],[-3.6,-6],[3.6,-6],[0,-8.5]]; // pa
 function humComunidad(W,ci){
   let c=W.c[ci];if(c)return c;
   const K=COMUNIDADES[ci],C=K.cfg,R=aRand(7100+ci*131),gr=[],sl=[];
+  if(C.mision)return W.c[ci]={ci,act:false,gr,sl}; // Los Topos: los pone y los saca la misión (conductor.js)
   gr.push({tipo:"guardia",est:"calma",obj:null,ult:null,ultT:-99,vozT:0,n:K.puestos.length,ruta:null});
   K.puestos.forEach((p,i)=>sl.push({g:0,i,puesto:p,e:null,t:0}));
   C.patrullas.forEach((m,pi)=>{
@@ -142,6 +143,10 @@ function humanosNoche(dt){
     if(!n.listo){if(d<HU.dormir+150)navConstruir(n,redMundo?2:3);continue;}
     const c=humComunidad(W,ci);
     for(const g of c.gr)if(g.tipo==="patrulla"&&!g.ruta)g.ruta=humRonda(n,C,g);
+    if(C.mision){ // sin ronda ni reemplazos: solo se anota quién queda
+      for(const s of c.sl)if(s.e&&(!enemies.includes(s.e)||s.e.hp<=0)){const g=c.gr[s.g];humVoz(humVivoDe(g),"caido",T);g.perdidos=(g.perdidos||0)+1;s.e=null;}
+      humGrupos(c,T);continue;
+    }
     if(!c.act&&d<HU.activar){c.act=true;for(const s of c.sl){s.e=null;s.t=c.gr[s.g].unica?Infinity:0;}}
     else if(c.act&&d>HU.dormir){c.act=false;for(const s of c.sl){if(s.e&&enemies.includes(s.e))removeEnemy(s.e);s.e=null;}for(const g of c.gr){g.est="calma";g.obj=null;}continue;}
     if(!c.act)continue;
@@ -156,13 +161,17 @@ function humanosNoche(dt){
         if(s.t===0&&!c.gr[s.g].noche||distJugadores(p.x,p.z)>70)humAparece(c,s,T); // al despertar aparecen todos; después, nadie aparece a la vista
       }
     }
+    humGrupos(c,T);
+  }
+}
+// cómo está cada grupo: quiénes quedan, cuántos se mueven y si sigue en combate
+function humGrupos(c,T){
     for(const g of c.gr){
       const gi=c.gr.indexOf(g);g.vivos=c.sl.filter(s=>s.g===gi&&s.e).map(s=>s.e);
       g.mueven=g.vivos.filter(q=>q.hu.mo==="ir").length;
       if(g.est!=="calma"&&T-g.ultT>(g.est==="combate"?22:18)){g.est="calma";g.obj=null;g.perdidos=0;}
       else if(g.est==="combate"&&T-g.ultT>6)g.est="busca";
     }
-  }
 }
 const humVivoDe=g=>g&&g.vivos&&g.vivos.find(e=>e.hp>0)||null;
 

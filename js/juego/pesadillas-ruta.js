@@ -27,7 +27,7 @@ function rutCajas(e,M,ix,iz){
 function pesCelda(e,M,ix,iz){
   const k=(ix+8192)*16384+iz+8192;let v=M.get(k);if(v!==undefined)return v;
   const x=(ix+0.5)*RUT.c,z=(iz+0.5)*RUT.c,r=e.r+0.03;let y=null;v=0;
-  if(x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)v=2;
+  if((x<WX0+4||x>WX1-4||z<WZ0+4||z>WZ1-4)&&!enTunel(x,z))v=2;
   else if(rutJefe(e)){
     if(x<WX0+7||x>WX1-7||z<WZ0+7||z>WZ1-7)v=2;
     else{const q=(e.r+0.05)**2;for(const b of rutCajas(e,M,ix,iz)){const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);if(dx*dx+dz*dz<q){v=2;break;}}}

@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=28; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=29; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
@@ -102,6 +102,6 @@ function redAparicion(n,p=CJ_.inicio){
 // resumen de las cajas de colisión: si el mapa del navegador y el del servidor difieren, no se puede jugar juntos
 function redHuella(){
   let h=2166136261;
-  for(const L of [boxes,PMR.cajas||[]])for(const b of L)for(const v of [b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]){h^=Math.round(v*1000);h=Math.imul(h,16777619);}
+  for(const L of [boxes,PMR.cajas||[]])for(const b of L)if(!b.movil)for(const v of [b.x0,b.x1,b.y0,b.y1,b.z0,b.z1]){h^=Math.round(v*1000);h=Math.imul(h,16777619);}
   return boxes.length+":"+(PMR.cajas||[]).length+":"+(h>>>0);
 }
