@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 91 KB, 1059 líneas
+## js/config.js — 93 KB, 1063 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -720,9 +720,9 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `piernaSigilo:12` `poseSigilo:23`
 
-## js/juego/personajes-caido.js — 4 KB, 52 líneas
+## js/juego/personajes-caido.js — 4 KB, 54 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:7` `caidoCuerpo:9` `poseCaido:28`
+`CAI_:8` `caidoCuerpo:10` `poseCaido:29`
 
 ## js/juego/personajes-ragdoll.js — 9 KB, 90 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
@@ -938,13 +938,17 @@ _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
 `CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:30` `aliados:31` `aliadoDuele:36` `conCajas:38` `conLugar:46` `conUsar:58` `conEscolta:67` `conManos:69` `conLimpia:81` `conTopos:84` `conOla:94` `conPaso:105` `conDonPaso:124` `conTareas:142` `CON_PRUEBAS:160` `CON_ENTRA:162`
 
-## js/juego/intro.js — 7 KB, 88 líneas
+## js/juego/intro.js — 8 KB, 101 líneas
 _g: lo guardado_
-`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCae:35` `introUsar:42` `introLimpia:47` `introTermina:48` `introCerco:50` `introPaso:61` `introPiensa:81`
+`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introElias:34` `introCae:40` `introUsar:47` `introLimpia:52` `introTermina:53` `introCerco:55` `introPaso:66` `INT_COME:85` `introPiensa:87`
 
-## js/juego/intro-jefes.js — 8 KB, 107 líneas
+## js/juego/intro-jefes.js — 11 KB, 146 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:11` `introJefes:12` `introRetrocede:22` `introJefe:27` `INT_ATACA:57` `C_HOR:83` `introDirige:85` `introGrupos:94`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTecho:30` `introTrepa:32` `introAzotea:40` `introJefe:55` `INT_ATACA:88` `C_HOR:116` `introDirige:118` `introGrupos:127`
+
+## js/juego/intro-lanza.js — 9 KB, 83 líneas
+_para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
+`LANZA:6` `lanzaArma:7` `LANZA_HACE:16` `lanzaPrepara:23` `lanzaMano:26` `lanzaTramo:31` `LANZA_VUELA:32` `LANZA_CAE:40` `LANZA_QUEDA:53`
 
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1109,9 +1113,13 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
-## js/juego/intro-vista.js — 18 KB, 231 líneas
+## js/juego/intro-vista.js — 14 KB, 191 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `INT_CINE:101` `introPantalla:103` `introOjos:105` `introMira:106` `INT_RADIO:140` `introRadio:148` `introCorre:149` `introAire:156` `introHuye:168` `INT_LLEGA:189` `INT_CHARLA:190` `introCharla:192` `introFamilia:193` `updIntro:208`
+`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:149` `INT_CHARLA:150` `introCharla:152` `introFamilia:153` `updIntro:168`
+
+## js/juego/intro-cine.js — 10 KB, 99 líneas
+_los gestos de él, según la hora: {P: articulaciones, w: cuánto}_
+`INT_CINE:8` `INT_PARA:9` `introJeringa:11` `introGesto:17` `introMira:33`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_

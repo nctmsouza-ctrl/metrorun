@@ -910,17 +910,21 @@ const CONFIG = {
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [42, -53, 1]],
     bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
-    cine: 26,                    // s de la cinemática
-    aire: { de: 22, da: 5.6, tope: 28, vuelta: 20, gracia: 4 }, // s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
+    cine: 36,                    // s de la cinemática
+    elias: [[22, -0.6, 1], [23.4, -1.6, 1], [26, -1.6, 1], [28.2, -7, 0.8], [31.4, -7, 0.8], [33.8, -9.6, 0.4]], // por dónde anda él desde que se para: [s, m hacia la ruta, m al lado]
+    comen: { de: 28.4, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
+    aire: { de: 22, da: 4.3, tope: 26, vuelta: 20, gracia: 4 }, // s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
-    jefes: { horapunta: { ang: 0, atras: 19, lado: 0, desde: 0.55 }, ariete: { ang: -0.38, atras: 10, lado: -0.6, desde: 0 }, ahogado: { ang: 0.38, atras: 9, lado: 0.7, desde: 0.12 },
-      tendido: { ang: 0.74, atras: 14, lado: 1, desde: 0.3 }, sudario: { ang: -0.74, atras: 13, lado: -1, desde: 0.2 } },
-    caza: { de: 27, a: 15, max: 11, quieto: 0.1, pisa: 3.4, dano: 24, cada: 1 }, // m del arco de los jefes al partir y al terminar la escena · m/s de tope · quieto: cuánto se acortan sus distancias si uno se para · pisotón: m, daño, s
+    // m: metros al costado · lejos: m de más en la escena · techo: entre qué metros de la ruta va por las azoteas, a cuántos del eje (- norte, + sur) y cuántos atrás (negativo: adelante)
+    jefes: { horapunta: { ang: 0, lejos: 8, atras: 27, m: 0, desde: 0.55 }, ariete: { ang: -0.42, lejos: 1, atras: 11, m: -8, desde: 0, techo: { de: 232, a: 650, m: 27, atras: -9 } }, ahogado: { ang: 0.42, lejos: 0, atras: 10, m: 9, desde: 0.12 },
+      tendido: { ang: 0.84, lejos: 5, atras: 20, m: -10, desde: 0.3 }, sudario: { ang: -0.84, lejos: 4, atras: 15, m: -4, desde: 0.2, techo: { de: 250, a: 738, m: -25, atras: -3 } } },
+    azotea: { sube: 20, cae: 26, mira: 8, alto: 18, salta: 1.05, cerca: 17 }, // m/s al trepar · m/s² al bajar · m que miran adelante · m: más alto que esto no · s y m del salto de las Pesadillas a la calle
+    caza: { de: 27, a: 15, max: 15, quieto: 0.1, pisa: 3.4, dano: 24, cada: 1 }, // m del arco de los jefes al partir y al terminar la escena · m/s de tope · quieto: cuánto se acortan sus distancias si uno se para · pisotón: m, daño, s
     ataques: { espera: 3.5, cada: [2.5, 1.55], respiro: 3 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
-    onda: { delante: 15, aviso: 1.1, radio: 3, dano: 20, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 22 },
-    rayos: { n: 3, cada: 0.45, aviso: 1.05, radio: 2.9, dano: 20 }, fila: { aviso: 1.35, radio: 2.5, paso: 4.4, lados: 3, dano: 22 }, manotazo: { aviso: 1.45, radio: 5.6, dano: 34 },
-    grupos: { n: 4, porJugador: 1, delante: 46, atras: 40, tope: 16, quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
+    onda: { delante: 15, aviso: 1.45, radio: 3, dano: 20, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 22 },
+    rayos: { n: 3, cada: 0.45, aviso: 1.05, radio: 2.9, dano: 20 }, fila: { aviso: 1.5, radio: 2.5, paso: 4.4, lados: 3, dano: 22 }, manotazo: { aviso: 1.7, radio: 5.6, dano: 34 },
+    grupos: { n: 4, porJugador: 1, delante: 56, atras: 40, tope: 16, separa: 5, techo: ["manoteo", "atrasado", "apretados"], quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
     ayuda: 3,                    // caídas desde las que se puede saltar la huida
     tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal
     familia: { marta: { x: 50.2, y: -6.85, z: -58.6, giro: 2.65 }, emilia: { x: 51.2, y: -6.85, z: -58, giro: 2.3, alto: 0.76 } }

@@ -28,14 +28,14 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 Cada uno pide dos encargos. Rubén nombra al que falta a los 25 s de salir y todos salen en el mapa (M). Usan cuerpos de las vocaciones: faltan modelos propios. Números en `CONFIG.rescates` y `CONFIG.oficios`; reglas en `js/juego/rescates.js`, pantalla en `rescates-vista.js`. Pruebas: `node tests/rescates.js`, `node tests/red-rescates.js`.
 
 ## Intro «El filtro» (hecha, por jugar)
-Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `js/juego/intro.js`, los jefes en `intro-jefes.js`, pantalla en `intro-vista.js`.
-1. **Cinemática (26 s):** despiertas en la explanada del Templo; un runner te reanima, te pone su filtro y te da su credencial (Elías Cárcamo), con los cinco jefes y diez Pesadillas cerrando el cerco. E salta la escena; mantenida, salta todo. En coop se salta cuando lo piden todos.
-2. **Huida:** 780 m hasta PM-01 con 22 s de aire; cada bengala (39 m) da 5,6 s más. Los cinco jefes persiguen y atacan por turnos, con marca: onda (saltar), grito alto (deslizarse), rayos, fila de agua con un hueco y manotazo. Salen grupos de Pesadillas al paso. El que cae o se queda sin aire vuelve a la última bengala; desde la tercera caída se puede saltar manteniendo E.
+Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `js/juego/intro.js`, los jefes en `intro-jefes.js`, lo que tiran en `intro-lanza.js`, las tomas en `intro-cine.js` y el resto de la pantalla en `intro-vista.js`.
+1. **Cinemática (36 s):** despiertas en la explanada del Templo; un runner te reanima, te pone su filtro, te inyecta adrenalina y te da su credencial (Elías Cárcamo). Corre hacia los cinco jefes para distraerlos: las Pesadillas lo botan, lo devoran y lo arrastran. E salta la escena; mantenida, salta todo. En coop se salta cuando lo piden todos.
+2. **Huida:** 780 m hasta PM-01 con 22 s de aire y estamina sin límite; cada bengala (39 m) da 4,3 s más. Su voz es una grabación. Los cinco jefes van repartidos (el Ariete y el Sudario, por las azoteas de 5 de Abril), persiguen y atacan por turnos, con marca: onda (saltar), grito alto (deslizarse), rayos, fila de agua con un hueco y puertas de tren. Salen grupos de Pesadillas al paso y otras saltan desde los techos. El que cae o se queda sin aire vuelve a la última bengala; desde la tercera caída se puede saltar manteniendo E.
 3. **Llegada:** Marta y Emilia preguntan por él. Nadie explica nada, y se quedan en el refugio.
 
 Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quien entra después aparece en PM-01. Probar: `?intro` (no guarda nada); `?intro=no` la quita. Pruebas: `node tests/intro.js`, `node tests/red-intro.js`.
 
-**Gancho, sin hacer:** en una misión tardía Elías aparece como Pesadilla, con su chaleco remendado en el hombro. El jugador decide si se lo cuenta a Marta y Emilia.
+**Gancho, sin hacer:** en una misión tardía Elías (se lo llevaron arrastrando) aparece como Pesadilla, con su chaleco remendado en el hombro. El jugador decide si se lo cuenta a Marta y Emilia.
 
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».

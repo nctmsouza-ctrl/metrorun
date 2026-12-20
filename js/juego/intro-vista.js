@@ -79,7 +79,7 @@ function introInstalar(){ // una vez, al crear las escenas
 }
 function introArma(){
   if(INT.g)return INT.g;
-  const G=INT.g={bengalas:new THREE.Group(),filtro:new THREE.Group()},m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.2});
+  const G=INT.g={bengalas:new THREE.Group(),filtro:new THREE.Group(),jeringa:introJeringa()},m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.2});
   const vara=new THREE.CylinderGeometry(0.025,0.025,0.3,8),rojo=m(0x9c2f22);
   INT_BENG.forEach(u=>{const {x,z}=introEn(u);
     const g=new THREE.Group(),v=new THREE.Mesh(vara,rojo),l=glow(0xff6a3a,1.8,1.8,0.95);v.rotation.z=1.2;v.position.y=0.06;l.position.set(0.12,0.16,0);
@@ -88,67 +88,32 @@ function introArma(){
   const cil=(r,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,22),m(c));o.rotation.x=Math.PI/2;o.position.z=y;G.filtro.add(o);};
   cil(0.062,0.05,0x2a2d2c,0);cil(0.054,0.02,0xc9a24a,0.032);cil(0.04,0.03,0x15181a,-0.036);
   const cara=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,0.006),m(0xd86a8a));cara.position.set(0,0.0,0.046);G.filtro.add(cara); // la calcomanía de su hija
-  G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro);
+  G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
   return G;
 }
-function introFuera3D(){const G=INT.g;if(!G)return;G.bengalas.visible=G.filtro.visible=false;if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){const G=INT.g;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 function introCuerpo(k,voc,traje){
   const G=introArma();if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
   return G[k];
 }
 
-/* ---- la cinemática ---- [segundo, qué dice el desconocido] */
-const INT_CINE=[[3.4,"Eh. Eh, mírame. Respira."],[7,"Tu filtro está muerto. Quédate quieto."],[12.2,"Toma el mío. A mí me queda aire para un rato."],[16.6,"Cuando te suelte, corres. No mires para atrás."],[21,"Y llévate esto a PM-01. Ahí van a saber de quién es."],[25.4,""]];
-const _ic=new THREE.Vector3(),_im=new THREE.Vector3();
+/* ---- pantalla de la escena (las tomas, en intro-cine.js) ---- */
 function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";introCred.hidden=true;}}
 // los párpados. a: 0 cerrados, 1 abiertos
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
-function introMira(dt){
-  const t=INT.t,fx=-Math.sin(st.face),fz=-Math.cos(st.face),lx=Math.cos(st.face),lz=-Math.sin(st.face),G=introArma();
-  const en=(v,f,l,y)=>v.set(IP.x+fx*f+lx*l,IP.y+y,IP.z+fz*f+lz*l),respira=Math.sin(t*1.7)*0.02;
-  const suyo=t<9||t>=15&&t<20,E=introCuerpo("el","atleta",2),parado=t>=20,at=Math.atan2(fz,fx)+Math.PI;
-  // él: arrodillado al costado, y al final de pie, de espaldas, mirando lo que viene
-  E.K.rea=parado?null:{p:{x:st.x,z:st.z},face:st.face};
-  const ex=parado?-2.6:1.05,el=parado?1.1:0.65,pf=parado?introYaw(at):Math.atan2(lx,lz);
-  if(parado!==INT.parado){INT.parado=parado;E.s.face=pf;}
-  conPon(E,scene,st.x+fx*ex+lx*el,groundYAt(st.x+fx*ex+lx*el,st.z+fz*ex+lz*el,st.y+0.5),st.z+fz*ex+lz*el,pf,dt);
-  if(suyo){ // desde mis ojos, tendido
-    en(_ic,1.62,-0.08,0.32+respira);en(_im,1.05,0.62,1.02+respira);player.visible=false;
-  }else if(!parado){ // de lejos: los dos en el suelo y lo que se acerca atrás
-    const k=suave((t-9)/6);en(_ic,4.1-k*0.5,-2.3-k*0.5,0.8+k*0.35);en(_im,-0.6,0.5,1.15+k*0.35);player.visible=true;
-  }else{const k=suave((t-20)/6);en(_ic,1.5,-0.3,0.5+k*0.75);en(_im,-6,0.2,2.6+k*0.6);player.visible=false;} // me siento: él de pie entre ellos y yo, y detrás los cinco
-  camera.position.copy(_ic);camera.lookAt(_im);if(suyo)camera.rotateZ(0.16+Math.sin(t*0.8)*0.03);
-  if(fpArma.g)fpArma.g.visible=false;
-  // el filtro: de su mano a mi cara
-  const F=G.filtro,k=clamp((t-15.4)/2.6,0,1);F.visible=k>0&&t<18.2;
-  if(F.visible){F.position.copy(_ic).addScaledVector(_im.clone().sub(_ic).normalize(),lerp(0.75,0.17,suave(k)));F.position.y-=lerp(0.16,0.07,k);F.quaternion.copy(camera.quaternion);F.rotateZ(1.2*(1-k));}
-  intMascara.style.opacity=clamp((t-17.8)/0.5,0,1);
-  // abrir los ojos: negro, dos parpadeos y la vista que se aclara
-  const ojos=t<1.6?0:t<2.3?0.35*suave((t-1.6)/0.7):t<3?0.35*(1-suave((t-2.3)/0.7)):t<4.2?suave((t-3)/1.2):t>=5.6&&t<6?1-Math.sin((t-5.6)/0.4*Math.PI):t>25.4?1-suave((t-25.4)/0.6):1;
-  introOjos(ojos);
-  const b=t<14?9*Math.pow(1-clamp((t-1.6)/10,0,1),1.4):0;canvas.style.filter=b>0.3?"blur("+b.toFixed(1)+"px)":"";
-  introSordo(t<18?1-0.25*clamp(t/18,0,1):Math.max(0.01,0.75*(1-(t-18)/3)));
-  let f="";for(const [s,q] of INT_CINE)if(t>=s)f=q;if(intDice.textContent!==f)intDice.textContent=f;
-  introCred.hidden=!(t>21.6&&t<25.4);
-  if((INT.late-=dt)<=0){INT.late=t<15?1.05:0.75;tone(58,38,0.16,"sine",0.3);setTimeout(()=>tone(52,34,0.14,"sine",0.2),210);}
-  if(t>9&&INT.t-dt<=9)sfx("grunido",{v:0.8});if(t>18&&INT.t-dt<=18){sfx("clava",{v:0.7});_noiseBurst(1.1,900,"bandpass",0.8,0.1,400);}if(t>20.4&&INT.t-dt<=20.4)sfx("ruge",{v:0.6});
-  const n=red.jugadores.length,v=INT.pidieron||0;
-  const s=INT.voto?enRed&&n>1?"SALTANDO · "+v+" DE "+n:"":t>1?teclaVe("KeyE")+" · SALTAR LA ESCENA    MANTENER "+teclaVe("KeyE")+" · SALTAR TODO":"";if(intSalta.textContent!==s)intSalta.textContent=s;
-}
-
 /* ---- la huida ---- [parte de la ruta, evento, qué dice]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
-  [0,"corre",()=>"¡Corre! Mantén "+teclaVe("ShiftLeft")+" y no aflojes. Sigue mis bengalas."],
+  [0,"corre",()=>"Si escuchas esto, vas por mi ruta. "+teclaVe("ShiftLeft")+" y no aflojes. Sigue mis bengalas."],
   [0.06,"salta",()=>"¡Las ondas se saltan, "+teclaVe("Space")+"! Y pasa por mis bengalas: te dejé aire en cada una."],
   [0.17,"desliza",()=>"Si grita y viene un rayo alto, "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ahí abajo hay gente. Diles que yo..."],
+  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ahí abajo están las mías. Si llegas antes que yo, diles que..."],
   [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. La escotilla está abierta: "+teclaVe("KeyE")+" y adentro."]];
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
   introPantalla(false);introSordo(0);CUERPO.tiende=false;
-  INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.filtro.visible=false;
+  INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
 }
@@ -170,16 +135,11 @@ function introHuye(dt){
   for(const [k,ev,f] of INT_RADIO)if(av>=k&&!D.has(ev)){
     if(ev!=="corre"&&INT.t<2.5)break;
     for(const q of INT_RADIO)if(q[0]<=k)D.add(q[1]);
-    introRadio(f(),ev==="ruben"?"#ffcf8a":ev==="corre"?"#ff5060":"#ffe2a8",ev==="ruben"?"RUBÉN":"DESCONOCIDO");if(ev==="corte")INT.corte=3.4;
+    introRadio(f(),ev==="ruben"?"#ffcf8a":ev==="corre"?"#ff5060":"#ffe2a8",ev==="ruben"?"RUBÉN":"GRABACIÓN");if(ev==="corte")INT.corte=3.4;
   }
-  if(INT.corte>0&&(INT.corte-=dt)<=0){introRadio("· · ·","#8a8f88","SIN SEÑAL");_noiseBurst(1.3,2600,"bandpass",0.5,0.12,700);} // se corta, y no se sabe más
-  const sigue=!D.has("corte")||INT.corte>0,d=Math.hypot(C.x-st.x,C.z-st.z);
-  // él se queda disparando. Después del corte ya no está donde mirar
-  if(sigue||d<45){
-    const m=enemies.reduce((a,e)=>!a||Math.hypot(e.x-C.x,e.z-C.z)<Math.hypot(a.x-C.x,a.z-C.z)?e:a,null),a=m?Math.atan2(-(m.x-C.x),-(m.z-C.z)):C.giro+Math.PI;E.K.rea=null;
-    const x=C.x+Math.sin(C.giro)*2.5,z=C.z+Math.cos(C.giro)*2.5;E.s.aimT=0.2;conPon(E,scene,x,groundYAt(x,z,0.5),z,a,dt);
-  }else E.K.player.visible=false;
-  if(sigue&&(INT.tiro-=dt)<=0){INT.tiro=0.35+Math.random()*(av>0.45?1.6:0.8);sfxArma("pistol","tiro",1,0.75*Math.max(0.12,1-d/190));}
+  if(INT.corte>0&&(INT.corte-=dt)<=0){introRadio("· · ·","#8a8f88","FIN DE LA CINTA");_noiseBurst(1.3,2600,"bandpass",0.5,0.12,700);} // se corta, y no se sabe más
+  // él queda donde lo alcanzaron, debajo de ellas
+  if(Math.hypot(C.x-st.x,C.z-st.z)<70){const q=introElias(INT_.cine);E.K.rea=null;E.K.tiende=true;E.K.gesto=null;conPon(E,scene,q.x,groundYAt(q.x,q.z,0.5),q.z,E.s.face,dt);}else E.K.player.visible=false;
   G.bengalas.children.forEach((g,i)=>{const l=g.children[1],k=0.85+0.15*Math.sin(performance.now()/60+i*9);l.scale.set(1.8*k,1.8*k,1);});
   introAire(dt);
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
@@ -215,7 +175,7 @@ function updIntro(dt){
     else if(p.fase===F.hecha&&antes)introCierra();
   }
   // el que llegó a la sala con la intro andando está en el refugio: no ve la escena
-  const cine=introCine()&&!metro;CUERPO.tiende=cine;for(const o of otros.values())o.K.tiende=cine&&!o.s.pm;
+  const cine=introCine()&&!metro,tiende=cine&&INT.t<INT_PARA;CUERPO.tiende=tiende;for(const o of otros.values())o.K.tiende=tiende&&!o.s.pm;
   if(cine){
     if(introEl.hidden)introPantalla(true);
     ciclo.aire.cartucho.seg=INT_.aire.de;

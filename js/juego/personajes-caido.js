@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/personajes-caido.js — en el suelo y levantando a otro: tenderse, arrastrarse con los antebrazos (s.arrastra)
    y la rodilla en tierra de quien reanima. Solo dibujo: quién cae y quién levanta lo dicen red-ciclo.js y ciclo-aire.js.
    K.tiende: lo tiende de espaldas (la intro); si no, cae boca abajo.
+   K.gesto: {P, w}: postura suelta que se suma a la que tenga, para las escenas.
    K.rea: a quién está levantando {p: dónde está, face}; lo pone quien llama a animarCuerpo.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -27,7 +28,7 @@ function caidoCuerpo(s,hv,dt,K){
 // la llama poseCharacter al final, cuando ya decidió la postura de siempre: la reemplaza en la medida de caeW y reW
 function poseCaido(s,hv,dt,K){
   const TJ=K.TJ,c=K.caeW,r=K.reW;
-  if(!c&&!r)return;
+  const G=K.gesto;if(!c&&!r&&!G)return;
   if(c>0.3||r>0.3){K.paso.on=false;if(K.sigPaso)K.sigPaso.on=false;}
   const pon=(P,w)=>{for(const n of JN)TJ[n]=lerp(TJ[n],P[n]||0,w);};
   if(c>0&&K.boca){ // de espaldas, inconsciente: brazos caídos a los lados y una pierna algo doblada
@@ -48,4 +49,5 @@ function poseCaido(s,hv,dt,K){
     pon({spRX:-T,chRX:-T,hdRX:0.25,thLX:0,knL:1.45,anL:-0.5,toL:0.6,thRX:1.5,knR:1.5,anR:0,thRZ:0.22,thLZ:-0.04,
       shLX:1.18-0.05*e,shRX:1.18-0.05*e,elL:0.22-0.16*e,elR:0.22-0.16*e,shLZ:0.16,shRZ:-0.16},r);
   }
+  if(G)for(const n in G.P)TJ[n]=lerp(TJ[n],G.P[n],G.w);
 }

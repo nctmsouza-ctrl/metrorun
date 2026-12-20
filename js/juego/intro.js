@@ -26,10 +26,15 @@ function introVa_m(x,z){
 // el punto a u metros, corrido "lado" veces el ancho: {x, z, a: hacia dónde sigue la ruta (atan2)}
 function introEn(u,lado=0){
   const R=INT_.ruta;let i=1;while(i<R.length-1&&u>INT_LARGO[i])i++;
-  const p=R[i-1],q=R[i],k=clamp((u-INT_LARGO[i-1])/(INT_LARGO[i]-INT_LARGO[i-1]),0,1),a=Math.atan2(q[1]-p[1],q[0]-p[0]),w=lerp(p[2],q[2],k)*lado;
-  return{x:lerp(p[0],q[0],k)-Math.sin(a)*w,z:lerp(p[1],q[1],k)+Math.cos(a)*w,a};
+  const p=R[i-1],q=R[i],k=clamp((u-INT_LARGO[i-1])/(INT_LARGO[i]-INT_LARGO[i-1]),0,1),a=Math.atan2(q[1]-p[1],q[0]-p[0]),w0=lerp(p[2],q[2],k),w=w0*lado;
+  return{x:lerp(p[0],q[0],k)-Math.sin(a)*w,z:lerp(p[1],q[1],k)+Math.cos(a)*w,a,w:w0};
 }
 const INT_BENG=Array.from({length:Math.floor((INT_TOTAL-12)/INT_.bengalas)},(_,i)=>(i+1)*INT_.bengalas); // a cuántos metros está cada bengala
+// dónde está el desconocido a los t segundos de la escena, desde que se para; al final lo arrastran
+function introElias(t){
+  const R=INT_.elias,C=INT_.despierta,i=clamp(R.findIndex(q=>q[0]>t),1,R.length-1),p=R[i-1],q=R[t>=R[R.length-1][0]?R.length-1:i],u=clamp((t-p[0])/(q[0]-p[0]||1),0,1),k=u*u*(3-2*u),f=lerp(p[1],q[1],k),l=lerp(p[2],q[2],k);
+  return{x:C.x-Math.sin(C.giro)*f+Math.cos(C.giro)*l,z:C.z-Math.cos(C.giro)*f-Math.sin(C.giro)*l};
+}
 const introYaw=a=>-a-Math.PI/2; // de atan2 a cómo gira un personaje
 // cayó en la huida (la llama hurt, y el que se queda sin aire): vuelve entero a la última bengala que pasó
 function introCae(j){
@@ -71,17 +76,25 @@ function introPaso(p,dt,js){
     if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;for(const e of p.malos)e.pisaT=6;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
-  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3)n++;p.punto.set(j.id,n);}
+  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3)n++;p.punto.set(j.id,n);}
   p.tras=F.reduce((a,j)=>!a||j.intU<a.intU?j:a,null); // los jefes van por el último
   if(!F.length||p.t>INT_.tope){introTermina(p);return"";}
   introGrupos(p,F);introDirige(p,F,dt);
   return"";
 }
+const INT_COME={apretados:"azote",atrasado:"maletin",manoteo:"manotea",balon:"panza",sirena:"toma"}; // con qué gesto muerde cada una
 /* ---- lo que hacen las Pesadillas y los jefes de la intro (los llama pensarEnemigos en vez de su cabeza de siempre) ---- */
 function introPiensa(e,dt){
   const p=MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;
   if(e.intro==="jefe"){introJefe(e,p,dt);return;}
+  if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
+  const M=INT_.comen,s=p.fase===INT_F.cine?p.t:INT_.cine;
+  if(s>=M.de){ // se le tiran encima al desconocido y ya no lo sueltan
+    const q=introElias(s),i=p.malos.indexOf(e),d=M.junto*(i%2?1:1.9),x=q.x+Math.cos(e.ang)*d,z=q.z+Math.sin(e.ang)*d,v=pesCamina(e,x,z,M.vel,dt,Math.atan2(q.z-e.z,q.x-e.x))||0;
+    if(Math.hypot(x-e.x,z-e.z)<1.6&&e.pes.t>M.cada+(i%3)*0.15)pesPoner(e,INT_COME[e.pes.k]||"anda");
+    e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);return;
+  }
   const v=pesCamina(e,C.x+Math.cos(e.ang)*r,C.z+Math.sin(e.ang)*r,INT_.cerco.vel,dt,Math.atan2(C.z-e.z,C.x-e.x))||0;
   e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
