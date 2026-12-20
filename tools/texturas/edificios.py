@@ -1,8 +1,8 @@
 # Texturas de Poly Haven (CC0) -> color, relieve y aspereza con desgaste propio -> img/tex/edificios/, que lee js/mundo/edificios-fotos.js
 # El desgaste ancho (mugre, chorreos, oxido) no va aqui: lo pinta edificios-fotos.js por posicion, para que no se repita.
-# Uso: desde tools/texturas. Baja lo que falte a tools/texturas/fotos/ph (fuera de git).
+# Uso: desde tools/texturas: edificios.py [nombre...] (sin nombres, todas). Baja lo que falte a tools/texturas/fotos/ph (fuera de git).
 from lib import *
-import os,urllib.request
+import os,sys,urllib.request
 D='fotos/ph';O='../../img/tex/edificios';os.makedirs(D,exist_ok=True);os.makedirs(O,exist_ok=True)
 def baja(n,m):
     f=f'{D}/{n}_{m}.jpg'
@@ -14,8 +14,10 @@ def baja(n,m):
 #         contraste, mugre, chorreos, oxido
 L=dict(estuco=('plastered_wall_03','cdc9c2',.91,.35,1.1,.03,0,0),hormigon=('concrete_wall_008','8c8a86',.92,.4,1.5,.03,0,0),
   zinc=('corrugated_iron_03','7c7a7a',.58,.3,1.2,.02,0,0),membrana=('tarred_gravel','3a3938',.95,.5,1.1,.07,0,0),
-  ladrillo=('red_brick','99563e',.88,.8,1.35,0,0,0),pintura=('painted_plaster_wall','e4e2dd',.9,.3,.7,.04,0,0),cortina=('painted_metal_shutter','d0d0d0',.5,.3,1.1,.05,.12,0))
+  ladrillo=('red_brick','99563e',.88,.8,1.35,0,0,0),pintura=('painted_plaster_wall','e4e2dd',.9,.3,.7,.04,0,0),cortina=('painted_metal_shutter','d0d0d0',.5,.3,1.1,.05,.12,0),
+  fierro=('green_metal_rust','d0d2d4',.55,.25,1.2,.02,0,0))
 for k,(n,hx,ro,sat,con,mu,ch,ox) in L.items():
+    if sys.argv[1:] and k not in sys.argv[1:]:continue
     a=arr(baja(n,'diff'));S=a.shape[0];g=a.mean((0,1));a=np.clip((a-g)*con+g,0,1)
     if k=='ladrillo':a=plano(a,120) # sin manchas anchas: se notaban repetidas
     if mu:a=mugre(a,mu,60)

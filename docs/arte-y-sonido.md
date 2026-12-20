@@ -21,8 +21,13 @@ Por mejorar: el piso claro se ve manchado de cerca; los paneles a rayas y los pi
 ### En los edificios
 Todos los edificios llevan fotos en estuco, hormigón, zinc, membrana de techo, ladrillo, pintura interior y cortinas: `js/mundo/edificios-fotos.js`, imágenes de Poly Haven (CC0) en `img/tex/edificios/`, armadas con `tools/texturas/edificios.py`. El desgaste ancho (mugre, chorreos, cascarones, óxido) no va en la imagen: `edificioDesgaste()` lo pinta por posición en el mundo para que no se repita. Las casas, talleres y construcciones cerradas (`maipu-lejos-edificios.js`, `LJ_MAT`) usan esos mismos materiales desde el 2026-12-20; por jugar. Calzada, soleras y pastelones de vereda sí, en todo el mapa (comparten material): `js/mundo/suelos-fotos.js`, `img/tex/suelos/`, `tools/texturas/suelos.py`. En el Templo: muro exterior y hormigón liso; faltan ladrillo, cobre y pisos.
 
+## Cielo, luz y niebla
+Números en `CONFIG.cielo` y `CONFIG.mundo.nieblaBorde`. Cielo: `js/mundo/cielo.js` (smog gris de día, nubes con volumen hacia el sol o la luna). Hora, luna y bruma: `ciclo-dia.js`. Niebla: `js/core/niebla.js`; la bruma común vela el muro tóxico (`velo`), así que lo verde-amarillo solo se nota cerca del límite, y el horizonte del cielo usa la misma cuenta (`nieVelada`) para que no se vea el borde. Sombras: `updShadow` en `render.js`, corridas 18 m hacia donde se mira y apagadas de a poco en la orilla.
+
+Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `edificios-fotos.js`; las barandas y marcos de los edificios siguen en `met`.
+
 ## Imagen
-`js/core/postproceso.js`: oclusión ambiental, grano, bloom y ajustes en el panel (T). **F3** muestra FPS y ms por cuadro.
+`js/core/postproceso.js`: oclusión ambiental, grano, viñeta, bloom y ajustes en el panel (T): «Tono de película» en 0 % apaga el color gastado y la viñeta. La escena se guarda en 16 bits por canal y una curva ACES suave dobla lo muy claro; los colores siguen en gamma como en la Alfa (pasar todo a sRGB lineal obligaría a rehacer los materiales). **F3** muestra FPS y ms por cuadro.
 
 ## Sonido
 Hecho por código, sin archivos (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.

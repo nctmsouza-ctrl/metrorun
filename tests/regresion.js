@@ -487,8 +487,9 @@ const PRUEBAS = {
         return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4) };
       });
     }
+    Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - 0.72) < 0.02 && r[1].niebla === 0.0017 && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas

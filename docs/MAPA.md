@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 88 KB, 1031 líneas
+## js/config.js — 89 KB, 1035 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -23,13 +23,13 @@ _armas y munición: los números están en CONFIG (js/config.js)_
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
 `SIN_DIBUJO:7` `PRUEBA:9` `P_DEF:18` `SLIDERS:19` `saveP:38` `lerp:43` `clamp:44` `rng:46` `simSemilla:59` `simRnd:60`
 
-## js/core/niebla.js — 3 KB, 23 líneas
-_cuánto tapa el muro entre el ojo (cx,cz) y un punto (x,z): la misma cuenta del shader, para las pruebas_
-`NIEBLA_GLSL:5` `nieblaBorde:13`
+## js/core/niebla.js — 3 KB, 27 líneas
+_x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
+`NIEBLA_GLSL:5` `nieblaBorde:17`
 
-## js/core/render.js — 5 KB, 100 líneas
-_brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
-`ajustarRes:21` `elegirRes:27` `setRes:28` `LUZ_DIR:47` `updShadow:48` `ENV_CITY:52`
+## js/core/render.js — 7 KB, 110 líneas
+_las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
+`ajustarRes:24` `elegirRes:30` `setRes:31` `LUZ_DIR:50` `SOM_A:52` `updShadow:53` `ENV_CITY:62`
 
 ## js/core/sombras.js — 2 KB, 38 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
@@ -43,20 +43,20 @@ _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes latera
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:8` `HONDO:10` `RELIEVE:13` `pisoHondo:16` `sinHoyos:17` `addBox:27` `gridAdd:34` `buildGrid:45` `qBoxesSurface:46` `qBoxes:61` `solid:67` `sueloGeo:85`
 
-## js/mundo/ciclo-dia.js — 5 KB, 83 líneas
+## js/mundo/ciclo-dia.js — 6 KB, 84 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
-`CICLO:5` `en:12` `sincroniza:37` `NIEBLA_DIA:41` `luzDeDia:49` `aplicar:55`
+`CICLO:5` `en:12` `sincroniza:37` `NIEBLA_NOCHE:41` `luzDeDia:49` `aplicar:55`
 
-## js/mundo/cielo.js — 15 KB, 297 líneas
+## js/mundo/cielo.js — 16 KB, 309 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
 
 ## js/mundo/tormenta.js — 4 KB, 63 líneas
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 15 KB, 214 líneas
+## js/core/postproceso.js — 16 KB, 218 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POSTFX:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:119` `qCfg:125` `activeRainCount:126` `setQuality:127` `elegirCalidad:137` `mkRT:139` `resizePost:148` `pass:170` `renderPost:172`
+`POSTFX:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:151` `pass:173` `renderPost:175`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -73,13 +73,13 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 484 líneas
+## js/mundo/arquitectura.js — 29 KB, 486 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `aStore:287` `ALISO:289` `alisoDe:290` `alisar:292` `ALI:297` `abat:298` `aq:308` `abx:328` `FRM:337` `setFr:338` `WP:348` `lq:349` `alb:352` `fq:358` `hq:361` `lrb:366` `aseg:372` `acylL:379` `ivMinus:385` `rectMinus:395` `wallF:418` `floorF:419` `acolW:424` `acol:431` `alit:437` `gridDel:438` `ALODM:448` `aflush:449` `juntarChicos:476`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:205` `GFAKE:207` `amat:238` `aStore:289` `ALISO:291` `alisoDe:292` `alisar:294` `ALI:299` `abat:300` `aq:310` `abx:330` `FRM:339` `setFr:340` `WP:350` `lq:351` `alb:354` `fq:360` `hq:363` `lrb:368` `aseg:374` `acylL:381` `ivMinus:387` `rectMinus:397` `wallF:420` `floorF:421` `acolW:426` `acol:433` `alit:439` `gridDel:440` `ALODM:450` `aflush:451` `juntarChicos:478`
 
-## js/mundo/edificios-fotos.js — 5 KB, 44 líneas
+## js/mundo/edificios-fotos.js — 6 KB, 53 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `EDF_GL:18` `edificioDesgaste:34` `edificioGrano:42`
+`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `EDF_GL:18` `edificioDesgaste:43` `edificioGrano:51`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -460,7 +460,7 @@ _edificio blanco de tres pisos, revestido en planchas_
 _centro aproximado de cada área; quedan fuera la plaza, la ex Medialuna, el Templo y los bandejones_
 `LB_PLAZAS:5` `barriosPlazas:6` `lbJuegos:23`
 
-## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
+## js/mundo/maipu-rejas.js — 5 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
 

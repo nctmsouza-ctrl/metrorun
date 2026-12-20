@@ -910,16 +910,19 @@ const CONFIG = {
     atardece: 19.75,
     toxico: 1,          // cuánto se ve la contaminación verde-amarilla del cielo (0 = nada)
     luz: {
-      ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72
+      ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
+      lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
+      farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
       nieblaDia: 0.0013,       // de noche se usa mundo.densidadNiebla
       brumaAmanecer: 0.001     // niebla de más al amanecer
     },
     color: { // rojo, verde, azul (0 a 1)
-      nieblaDia: [0.36, 0.39, 0.33], nieblaTarde: [0.33, 0.19, 0.13],
-      ambienteDia: [0.62, 0.64, 0.56], ambienteTarde: [0.52, 0.38, 0.40],
-      hemiCieloDia: [0.72, 0.76, 0.70], hemiSueloDia: [0.26, 0.23, 0.18],
-      solDia: [1.0, 0.91, 0.72], solTarde: [1.0, 0.52, 0.22], luna: [0.68, 0.78, 1.0]
+      nieblaDia: [0.41, 0.385, 0.335], nieblaTarde: [0.33, 0.20, 0.14], nieblaNoche: [0.062, 0.094, 0.146],
+      ambienteDia: [0.645, 0.625, 0.57], ambienteTarde: [0.52, 0.38, 0.40], ambienteNoche: [0.36, 0.45, 0.57],
+      hemiCieloDia: [0.74, 0.75, 0.73], hemiSueloDia: [0.26, 0.23, 0.18],
+      solDia: [1.0, 0.91, 0.72], solTarde: [1.0, 0.52, 0.22], luna: [0.60, 0.75, 1.0]
     }
   },
 
@@ -963,12 +966,13 @@ const CONFIG = {
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     colorNiebla: 0x0b1622,
-    densidadNiebla: 0.0017,  // bruma de noche adentro del mapa: da profundidad y no tapa nada (a 300 m vela un 23 %)
+    densidadNiebla: 0.0025,  // bruma azul de noche adentro del mapa: da profundidad (a 100 m vela un 6 %; a 300 m, un 43 %)
     // muro de niebla tóxica en los límites del mapa (js/core/niebla.js): afuera de estos rectángulos se espesa rápido
     nieblaBorde: {
       real:  { x0: -935, x1: 875, z0: -395, z1: 362 },
       viejo: { x0: -1005, x1: 860, z0: -570, z1: 435 },
       espesor: 0.045,                             // por metro: con 50 m de muro ya no se ve nada
+      velo: 1.8,                                  // cuántas veces más rápido tapa la bruma al muro que a lo demás: a 300 m del borde ya casi no se ve verde
       lejos: 300,                                 // m: más afuera que esto (arena del duelo) no hay muro
       tinte: [0.94, 1.1, 0.64], suma: [0.006, 0.012, 0] // verde-amarillo sobre el color de la niebla
     },

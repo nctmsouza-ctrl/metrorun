@@ -19,9 +19,9 @@ function rnTenis(){const R=aRand(2201),Y=RN.Y,M=C3(0x5d6763),L=(x0,z0,x1,z1)=>or
       orCol(x0-0.9,q-0.04,x0-0.9+w*15,q+0.04,Y,1.1);orCol(x0-0.9+w*18,q-0.04,x1+0.9,q+0.04,Y,1.1);}
     else for(let i=0;i<14;i++){const a=x0-0.6+i*0.85,b=q+Math.sin(i*1.3)*0.5+0.5;aseg("goma",[a,Y+0.03,b],[a+0.85,Y+0.03,q+Math.sin((i+1)*1.3)*0.5+0.5],0.1,BC.negro);lq("lino",[a,Y+0.04,b+0.1],[a+0.8,Y+0.04,b+0.14],[a+0.8,Y+0.05,b],[a,Y+0.05,b],BC.blanco);}}
   // reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó abierto, y por un paño caído al oriente
-  const reja=(x0,z0,x1,z1,n,hueco)=>{for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;acylL("met",x,Y,z,0.04,3.1,6,M,true);orCol(x-0.05,z-0.05,x+0.05,z+0.05,Y,3.2);if(i===n||(hueco||[]).includes(i))continue;
-      const u=x0+(x1-x0)*(i+1)/n,v=z0+(z1-z0)*(i+1)/n;for(const y of [0.2,1.65,3.2])aseg("met",[x,y,z],[u,y,v],0.035,M);orCol(Math.min(x,u)-0.03,Math.min(z,v)-0.03,Math.max(x,u)+0.03,Math.max(z,v)+0.03,Y,3.2);
-      const p=R();if(p<0.16){for(let k=1;k<9;k++){const s=k/9;aseg("met",[x+(u-x)*s,0.2,z+(v-z)*s],[x+(u-x)*s,3.2,z+(v-z)*s],0.012,M);}continue;}
+  const reja=(x0,z0,x1,z1,n,hueco)=>{for(let i=0;i<=n;i++){const t=i/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;acylL("fierro",x,Y,z,0.04,3.1,6,M,true);orCol(x-0.05,z-0.05,x+0.05,z+0.05,Y,3.2);if(i===n||(hueco||[]).includes(i))continue;
+      const u=x0+(x1-x0)*(i+1)/n,v=z0+(z1-z0)*(i+1)/n;for(const y of [0.2,1.65,3.2])aseg("fierro",[x,y,z],[u,y,v],0.035,M);orCol(Math.min(x,u)-0.03,Math.min(z,v)-0.03,Math.max(x,u)+0.03,Math.max(z,v)+0.03,Y,3.2);
+      const p=R();if(p<0.16){for(let k=1;k<9;k++){const s=k/9;aseg("fierro",[x+(u-x)*s,0.2,z+(v-z)*s],[x+(u-x)*s,3.2,z+(v-z)*s],0.012,M);}continue;}
       const k=cmul(RN.lona,0.8+R()*0.35),b=p<0.4?1.1+R():0.25;lq("fab",[x,0.25,z],[u,b,v],[u,3.1,v],[x,3.1,z],k);}};
   reja(82.9,-209.1,114.1,-209.1,10);reja(114.1,-209.1,114.1,-172.4,12,[7]);reja(80.5,-172.4,96.5,-172.4,5);reja(99.4,-172.4,114.1,-172.4,5);reja(80.5,-186.2,80.5,-172.4,5);
   orEn(99.4,-172.5,-1.9,0,()=>{for(const y of [0.3,1.7,2.9])aseg("met",[0,y,0],[-2.7,y,0],0.045,M);for(let i=0;i<=9;i++)aseg("met",[-i*0.3,0.3,0],[-i*0.3,2.9,0],i%9?0.014:0.045,M);orCol(-2.7,-0.04,0,0.04,0.2,2.9);});

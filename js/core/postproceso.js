@@ -1,4 +1,4 @@
-/* Metrorunners · js/core/postproceso.js — bloom de neón, grading, viñeta y grano.
+/* Metrorunners · js/core/postproceso.js — oclusión, brillo leve, tono de película, viñeta y grano.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ===== Post-proceso: oclusión ambiental, bloom suave, tono de película, viñeta y grano ===== */
@@ -20,7 +20,7 @@ function n8Prepara(){
     Object.assign(n8.configuration,{autoRenderBeauty:false,gammaCorrection:false,renderMode:1,halfRes:true,aoRadius:1.4,distanceFalloff:1,intensity:2.2});}
   n8.beautyRenderTarget=rtS;n8.setSize(RW,RH);}
 const matBright=new THREE.ShaderMaterial({
-  uniforms:{t:{value:null},thr:{value:0.74},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform float thr;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=(texture2D(t,vUv+d).rgb+texture2D(t,vUv-d).rgb+texture2D(t,vUv+vec2(d.x,-d.y)).rgb+texture2D(t,vUv+vec2(-d.x,d.y)).rgb)*.25;float l=max(max(c.r,c.g),c.b);float k=smoothstep(thr,thr+0.5,l);gl_FragColor=vec4(c*k,1.);}"
+  uniforms:{t:{value:null},thr:{value:0.74},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform float thr;uniform vec2 d;varying vec2 vUv;void main(){vec3 c=(texture2D(t,vUv+d).rgb+texture2D(t,vUv-d).rgb+texture2D(t,vUv+vec2(d.x,-d.y)).rgb+texture2D(t,vUv+vec2(-d.x,d.y)).rgb)*.25;c=clamp(c,0.,8.);float l=max(max(c.r,c.g),c.b);float k=smoothstep(thr,thr+0.5,l);gl_FragColor=vec4(c*k,1.);}"
 });
 const matBlur=new THREE.ShaderMaterial({
   uniforms:{t:{value:null},d:{value:new THREE.Vector2()}},vertexShader:PV,fragmentShader:"uniform sampler2D t;uniform vec2 d;varying vec2 vUv;void main(){vec3 a=texture2D(t,vUv).rgb*.227;a+=(texture2D(t,vUv+d*1.38).rgb+texture2D(t,vUv-d*1.38).rgb)*.316;a+=(texture2D(t,vUv+d*3.23).rgb+texture2D(t,vUv-d*3.23).rgb)*.07;gl_FragColor=vec4(a,1.);}"
@@ -57,28 +57,31 @@ void main(){float z=-vpos(vUv).z,s=0.,w=0.;
   gl_FragColor=vec4(vec3(w>0.?s/w:1.),1.);}`});
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},
+  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+// curva de cine (ACES de Narkowicz) sobre la luz en lineal; el resto del juego trabaja en gamma, como la Alfa
+vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
 void main(){vec2 uv=vUv;vec3 c;
   if(inf>0.){vec2 d=uv-.5;float k=inf*smoothstep(.02,.6,length(d));  // infección: ondula y separa colores hacia los bordes; el centro, donde se apunta, casi no
     uv+=vec2(sin(uv.y*7.+time*1.1),cos(uv.x*6.+time*.9))*.007*k;vec2 a=d*.014*k;
     c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b)*exp;}
   else c=texture2D(tS,uv).rgb*exp;
+  c=clamp(c,0.,8.);
   if(ao>0.5){float o=texture2D(tAO,uv).r;float lb=max(max(c.r,c.g),c.b);c*=mix(o,1.,smoothstep(0.75,1.5,lb));} // neón y focos no se ensucian
   if(bloom>0.5)c+=(texture2D(tB1,uv).rgb*0.38+texture2D(tB2,uv).rgb*0.44)*bloomStr;
   vec3 c0=c/(1.+c*0.22)*1.12;                              // versión neutra (tono de película al 0%)
   float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,0.82);                                   // color real y gastado, nada de neón limpio
-  c*=mix(vec3(0.88,0.95,0.93),vec3(1.08,1.00,0.86),smoothstep(0.10,0.80,l)); // sombras verde oliva, luces ámbar de película
-  c=c/(1.+c*0.22)*1.12;                                    // tonemap suave
+  c=mix(vec3(l),c,0.76);                                   // color real y gastado, nada limpio
+  c*=mix(mix(vec3(0.97,0.95,0.91),vec3(0.87,0.95,1.06),noche),vec3(1.07,1.00,0.89),smoothstep(0.10,0.80,l)); // sombras de polvo (frías de noche), luces ámbar
+  c=mix(c/(1.+c*0.22)*1.12,cine(c),0.45);                  // lo muy claro se dobla como en película, sin cortarse
   c=c*c*(3.-2.*clamp(c,0.,1.))*0.30+c*0.70;                // curva en S de película: contraste sin quemar
-  c=c*0.95+vec3(0.022,0.019,0.014);                        // negros levantados con tinte sepia (película vieja)
+  c=c*0.94+mix(vec3(0.030,0.026,0.020),vec3(0.022,0.027,0.034),noche); // negros levantados: polvo de día, azul de noche
   c=pow(c,vec3(0.97));
   c=mix(c0,c,film);
-  vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*0.48;
+  vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*0.36*film;
   if(inf>0.)c*=1.-inf*.5*smoothstep(.25,.8,length(q))*(.88+.12*sin(time*2.));
   if(grain>0.5){float gl=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);   // grano de película: más en los medios tonos, 24 cambios por segundo
     c+=(hh(floor(uv*res/grainPx)+fract(floor(time*24.)*0.137))-.5)*grainAmt*(0.45+2.2*gl*(1.-gl));}
@@ -139,7 +142,7 @@ let BW=640,BH=360; // resplandor: tamaño propio, para que brille igual de ancho
 function mkRT(w,h,f,prof){
   const pix=f&&w<640;
   const rt=new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),f?Object.assign({},rtOpt,
-  {minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:true}):rtOpt); // con stencil, three pide 24 bits de profundidad; sin él son 16 y de lejos parpadean las marcas del suelo
+  {type:THREE.HalfFloatType,minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:true}):rtOpt); // con stencil, three pide 24 bits de profundidad; sin él son 16 y de lejos parpadean las marcas del suelo
   if(prof&&THREE.DepthTexture){ // la profundidad queda legible para la oclusión ambiental (24 bits + stencil, igual que antes)
     const dt=new THREE.DepthTexture(rt.width,rt.height);dt.format=THREE.DepthStencilFormat;dt.type=THREE.UnsignedInt248Type;
     dt.minFilter=dt.magFilter=THREE.NearestFilter;rt.depthTexture=dt;}
@@ -175,10 +178,11 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   const isMetro=typeof escenas!=="undefined"&&!!escenas?.active?.indoor;
   const cd=isMetro?0:CICLO.estado.dia*(1-ci); // de día el cielo es claro: que no florezca entero
   matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
-  matFinal.uniforms.bloomStr.value=(0.62-0.36*ci)*(1-0.3*cd)*POSTFX.brillo/50;
+  matFinal.uniforms.bloomStr.value=(0.42-0.22*ci)*(1-0.3*cd)*POSTFX.brillo/50; // menos que antes: ahora la escena guarda lo que pasa de blanco y los focos rinden más
+  matFinal.uniforms.noche.value=isMetro?0:CICLO.estado.noche*(1-ci);
   matFinal.uniforms.film.value=POSTFX.pelicula/100;
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;
-  matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci+0.06*cd);
+  matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci-0.05*cd);
   if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   const conAO=!!(rtO1&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?1:0;

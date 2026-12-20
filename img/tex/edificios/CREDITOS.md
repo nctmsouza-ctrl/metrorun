@@ -10,4 +10,5 @@ Hechas a partir de texturas de [Poly Haven](https://polyhaven.com), todas **CC0*
 | `membrana` | [Tarred Gravel](https://polyhaven.com/a/tarred_gravel) | Dimitrios Savva |
 | `ladrillo` | [Red Brick](https://polyhaven.com/a/red_brick) | Rob Tuytel |
 | `pintura` | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar |
+| `fierro` | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel |
 | `cortina` | [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) | Dario Barresi, Rico Cilliers, Charlotte Baglioni |

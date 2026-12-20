@@ -26,6 +26,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
+10. Ambiente (2026-12-20, por jugar): cielo cubierto de smog, noche azul con luna fría, sombras suaves que siguen al jugador, lo verde solo cerca del límite, tono polvoriento, y panderetas y rejas con fotos (`docs/arte-y-sonido.md`).
 
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.

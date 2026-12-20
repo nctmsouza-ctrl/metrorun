@@ -12,7 +12,7 @@ function ljAnota(P){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const p of P){x0=Math.
 const ljPol=(x,z,P)=>{let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r;}return r;};
 function ljOcupa(x,z,r){const a=LJ.H.get((Math.floor(x/8)+512)*1024+Math.floor(z/8)+512);if(!a)return false;for(const P of a){if(ljPol(x,z,P))return true;for(let i=0,j=P.length-1;i<P.length;j=i++)if(segDist(x,z,P[j][0],P[j][1],P[i][0],P[i][1])<r)return true;}return false;}
 // muros y techos de lo cerrado: los mismos materiales con fotos y desgaste de los demás edificios (amat), guardados por trozos de 500 m
-const LJ_MAT={LJ_EST:"stuc",LJ_LAD:"brick",LJ_ZIN:"zinc",LJ_MEM:"memb"},LJ_LADC=[0xb89890,0xc8ac98,0xa08c88],LJ_MEMC=[0xb0aca6,0xbcb0a0,0xa09c98]; // ladrillo y membrana ya traen su color: estos solo lo tiñen
+const LJ_MAT={LJ_EST:"stuc",LJ_LAD:"brick",LJ_ZIN:"zinc",LJ_MEM:"memb",LJ_PAN:"pand",LJ_FIE:"fierro"},LJ_LADC=[0xb89890,0xc8ac98,0xa08c88],LJ_MEMC=[0xb0aca6,0xbcb0a0,0xa09c98],LJ_PANC=[0xf0e6d6,0xfaf0de,0xe0d8ca]; // ladrillo, membrana y pandereta ya traen su color: estos solo lo tiñen
 function ljMateriales(){if(SIN_DIBUJO||MATB.LJ_EST)return;for(const k in LJ_MAT)MATB[k]=amat(LJ_MAT[k]);}
 const ljTrozo=(m,p)=>bat(m+"@"+Math.floor((p[0]+1200)/500)+"."+Math.floor((p[2]+800)/500));
 // techo: las ondas del zinc corren por la pendiente (a-b es el borde de abajo, a-d la subida); plano, por posición
@@ -21,15 +21,15 @@ function ljTecho(m,col,a,b,c,d,nx,ny,nz){if(SIN_DIBUJO)return;const B=ljTrozo(m,
 // "d|color": detalle chico, en trozos de 125 m que se ocultan pasado CONFIG.mundo.radioMenudo
 function ljQ(k,a,b,c,d,nx,ny,nz){if(SIN_DIBUJO)return;if(k[0]==="d"){const B=bat("R@c"+Math.floor((a[0]+1200)/125)+"."+Math.floor((a[2]+800)/125)),K=vcOf("r"+k.slice(1)),n=B.n,u=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])/3,v=Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2])/3;
     [a,b,c,d].forEach((p,q)=>{B.pos.p3(p[0],p[1],p[2]);B.nor.p3(nx,ny,nz);B.col.p3(K[1],K[2],K[3]);B.uv.p2(q%3?u:0,q>1?v:0);});B.idx.p3(n,n+1,n+2);B.idx.p3(n,n+2,n+3);B.n+=4;return;}
-  const i=k.indexOf("|");if(!LJ_MAT[k.slice(0,i)])return quad(k,a,b,c,d,nx,ny,nz);const m=k.slice(0,i),e=ATS[LJ_MAT[m]],B=ljTrozo(m,a),K=pzCol(+k.slice(i+1)),L=Math.hypot(nx,nz)||1,n=B.n;
+  const i=k.indexOf("|");if(!LJ_MAT[k.slice(0,i)])return quad(k,a,b,c,d,nx,ny,nz);const m=k.slice(0,i),e=ATS[LJ_MAT[m]],B=m==="LJ_FIE"?bat(m+"@c"+Math.floor((a[0]+1200)/125)+"."+Math.floor((a[2]+800)/125)):ljTrozo(m,a),K=pzCol(+k.slice(i+1)),L=Math.hypot(nx,nz)||1,n=B.n;
   for(const p of [a,b,c,d])pzV(B,p,[nx,ny,nz],(p[0]*nz-p[2]*nx)/L/e,p[1]/e,K);B.idx.p3(n,n+1,n+2);B.idx.p3(n,n+2,n+3);B.n+=4;}
 const ljSin=(x,z)=>LJ_SIN.some(q=>ljEn(q,x,z));
 function ljChoque(P,h){for(const f of mrFranjas(P.flat(),1))for(const [a,b] of f.tr)if(b-a>0.05)addBox((a+b)/2,0,(f.z0+f.z1)/2,b-a,h,f.z1-f.z0,"b");}
 function ljEdificios(){ljMateriales();
   for(const [X,Z,w,d,g,t,n] of MAIPU_LEJOS.casas)if(!ljSin(X/10,Z/10))ljCasa(X/10,Z/10,w/10,d/10,g*Math.PI/1800,t,n);
   for(const [t,n,Q] of MAIPU_LEJOS.vol){const P=[];let x=0,z=0;for(let i=0;i<Q.length;i+=2){P.push([Q[i]/10,Q[i+1]/10]);x+=Q[i]/10;z+=Q[i+1]/10;}if(!ljSin(x/P.length,z/P.length))ljVolumen(P,t,n);}
-  const K=[0x9a9285,0xa39a86,0x8c857a];for(const [a,b,c,d] of MAIPU_LEJOS.muros){const ax=a/10,az=b/10,bx=c/10,bz=d/10,x=(ax+bx)/2,z=(az+bz)/2;if(ljSin(x,z))continue;const L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/3)),R=ljAzar(x,z),g=Math.atan2(-(bz-az),bx-ax);
-    for(let i=0;i<m;i++){if(R()<0.07)continue;const X=lerp(ax,bx,(i+0.5)/m),Z=lerp(az,bz,(i+0.5)/m);if(ljD(X,Z)<0.4||ljOcupa(X,Z,0))continue;addBox(X,0,Z,Math.abs(bx-ax)/m+0.14,2.1,Math.abs(bz-az)/m+0.14,"b");if(!SIN_DIBUJO)ljCaja(X,0,Z,L/m,2.05+(i%3)*0.04,0.14,g,"r|"+hx(K[i%3]));}}}
+  for(const [a,b,c,d] of MAIPU_LEJOS.muros){const ax=a/10,az=b/10,bx=c/10,bz=d/10,x=(ax+bx)/2,z=(az+bz)/2;if(ljSin(x,z))continue;const L=Math.hypot(bx-ax,bz-az),m=Math.max(1,Math.ceil(L/3)),R=ljAzar(x,z),g=Math.atan2(-(bz-az),bx-ax);
+    for(let i=0;i<m;i++){if(R()<0.07)continue;const X=lerp(ax,bx,(i+0.5)/m),Z=lerp(az,bz,(i+0.5)/m);if(ljD(X,Z)<0.4||ljOcupa(X,Z,0))continue;addBox(X,0,Z,Math.abs(bx-ax)/m+0.14,2.1,Math.abs(bz-az)/m+0.14,"b");if(!SIN_DIBUJO)ljCaja(X,0,Z,L/m,2.05+(i%3)*0.04,0.1,g,"LJ_PAN|"+LJ_PANC[i%3]);if(!SIN_DIBUJO)ljCaja(lerp(ax,bx,i/m),0,lerp(az,bz,i/m),0.14,2.16,0.16,g,"LJ_PAN|"+LJ_PANC[2]);}}}
 /* una construcción de planta rectangular: (x,z) centro, w a lo largo de su eje, d de fondo, g giro; t: 0 cobertizo, 1 casa, 2 local, 3 colegio, 4 block, 5 galpón */
 function ljCasa(x,z,w,d,g,t,n){
   if(d>w){const q=w;w=d;d=q;g+=Math.PI/2;} // w siempre es el lado largo: la cumbrera corre por ahí
@@ -66,9 +66,9 @@ function ljCasa(x,z,w,d,g,t,n){
     if(t){const A=hx(0x7c776c);for(let l=0;l<4;l++){const L=len[l];cara("r|"+A,l,-0.06,L+0.06,H-0.22,H+0.04,0.06);const i=l===0?u=>[u,D]:l===1?u=>[-u,-D]:l===2?u=>[W,-u]:u=>[-W,u],a=i(-L/2),b=i(L/2),k=0.22,nx=l<2?0:(l===2?-k:k),nz=l<2?(l===0?-k:k):0;ljQ("d|"+A,P(a[0],H+0.04,a[1]),P(b[0],H+0.04,b[1]),P(b[0]+nx,H+0.04,b[1]+nz),P(a[0]+nx,H+0.04,a[1]+nz),0,1,0);ljQ("d|"+A,P(b[0]+nx,H-0.35,b[1]+nz),P(a[0]+nx,H-0.35,a[1]+nz),P(a[0]+nx,H+0.04,a[1]+nz),P(b[0]+nx,H+0.04,b[1]+nz),-NOR[l][0],0,-NOR[l][1]);}}}}
 // antejardín: reja o pandereta baja entre la casa y la vereda. Choca, con huecos donde se cayó; la pandereta baja se salta
 function ljReja(R,fr,len,NOR,x,z,W,D,P){const tipo=R();if(tipo<0.35)return;const o=fr<2?D:W,n=NOR[fr];let f=0;for(let q=o+1;q<o+9;q+=0.5)if(ljD(x+n[0]*q,z+n[1]*q)<3.7){f=q;break;}if(f<o+1.4)return;
-  const L=len[fr]/2+0.6,T=u=>{const a=fr===0?[u,f]:fr===1?[-u,-f]:fr===2?[f,-u]:[-f,u];return P(a[0],0,a[1]);},K="d|"+hx([0x2c3a34,0x3a3d40,0x5a3a2e,0x77746a][Math.floor(R()*4)]),N=Math.max(2,Math.round(L));
+  const L=len[fr]/2+0.6,T=u=>{const a=fr===0?[u,f]:fr===1?[-u,-f]:fr===2?[f,-u]:[-f,u];return P(a[0],0,a[1]);},K="LJ_FIE|"+[0x36463f,0x474a4e,0x6c4638,0x908c80][Math.floor(R()*4)],N=Math.max(2,Math.round(L));
   if([-L,0,L].some(u=>{const p=T(u);return !ljNuevo(p[0],p[2])||ljOcupa(p[0],p[2],0.2);}))return;const Y=LJ.Y,up=(p,h)=>[p[0],Y+h,p[2]];
-  for(let i=0;i<N;i++){const a=T(-L+2*L*i/N),b=T(-L+2*L*(i+1)/N);if(R()<0.22)continue;const g=Math.atan2(-(b[2]-a[2]),b[0]-a[0]),l=Math.hypot(b[0]-a[0],b[2]-a[2]);addBox((a[0]+b[0])/2,0,(a[2]+b[2])/2,Math.abs(b[0]-a[0])+0.1,Y+(tipo<0.6?1:1.5),Math.abs(b[2]-a[2])+0.1,"b");if(SIN_DIBUJO)continue;ljCaja((a[0]+b[0])/2,Y,(a[2]+b[2])/2,l,tipo<0.6?1:0.35,0.12,g,"r|"+hx(0x8f877a));if(tipo<0.6)continue;
+  for(let i=0;i<N;i++){const a=T(-L+2*L*i/N),b=T(-L+2*L*(i+1)/N);if(R()<0.22)continue;const g=Math.atan2(-(b[2]-a[2]),b[0]-a[0]),l=Math.hypot(b[0]-a[0],b[2]-a[2]);addBox((a[0]+b[0])/2,0,(a[2]+b[2])/2,Math.abs(b[0]-a[0])+0.1,Y+(tipo<0.6?1:1.5),Math.abs(b[2]-a[2])+0.1,"b");if(SIN_DIBUJO)continue;ljCaja((a[0]+b[0])/2,Y,(a[2]+b[2])/2,l,tipo<0.6?1:0.35,0.12,g,"LJ_PAN|"+LJ_PANC[0]);if(tipo<0.6)continue;
     for(const h of [0.55,1.35])ljBarra(up(a,h),up(b,h),0.02,K);for(let j=0;j<6;j++){const t=(j+0.5)/6,p=[lerp(a[0],b[0],t),0,lerp(a[2],b[2],t)];ljBarra(up(p,0.35),up(p,1.5),0.013,K);}}}
 /* planta irregular: muros con ventanas y techo plano con antepecho */
 function ljVolumen(P,t,n){const H=t===5?5.5:t===1?2.6*n+0.25:3*n+0.5;let A=0,x=0,z=0;for(let i=0,j=P.length-1;i<P.length;j=i++){A+=P[j][0]*P[i][1]-P[i][0]*P[j][1];x+=P[i][0]/P.length;z+=P[i][1]/P.length;}

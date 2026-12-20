@@ -11,6 +11,9 @@ catch(e){
 }
 renderer.setPixelRatio(1);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+// las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea
+if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,v="return mix( 1.0, shadow, shadowIntensity );",k="shadowmap_pars_fragment",i=C[k].indexOf(v);
+  if(i<0)console.warn("render: cambió el shader de sombras");else C[k]=C[k].slice(0,i)+"vec2 bordeS=abs(shadowCoord.xy-.5)*2.;shadow=mix(shadow,1.,smoothstep(.84,1.,max(bordeS.x,bordeS.y)));"+C[k].slice(i);}
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
 // brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al mostrarse se calculan ese mismo cuadro
@@ -43,10 +46,17 @@ const sunL=new THREE.DirectionalLight(0xaec8ff,0.72),sunTarget=new THREE.Object3
 scene.add(sunTarget);sunL.target=sunTarget;sunL.castShadow=true;
 sunL.shadow.mapSize.set(1024,1024);sunL.shadow.camera.left=-58;sunL.shadow.camera.right=58;
 sunL.shadow.camera.top=58;sunL.shadow.camera.bottom=-58;sunL.shadow.camera.near=1;sunL.shadow.camera.far=180;
-sunL.shadow.bias=-0.0005;sunL.shadow.normalBias=0.025;scene.add(sunL);
+sunL.shadow.bias=-0.0005;sunL.shadow.normalBias=0.06;sunL.shadow.radius=1.8;scene.add(sunL);
 const LUZ_DIR=new THREE.Vector3(32,68,26); // desde dónde viene la luz con sombras; la mueve js/mundo/ciclo-dia.js
-function updShadow(px,pz){if(!sunL.castShadow)return;const sx=Math.round(px/2)*2,sz=Math.round(pz/2)*2;
-  sunL.position.set(sx+LUZ_DIR.x,LUZ_DIR.y,sz+LUZ_DIR.z);sunTarget.position.set(sx,0,sz);sunTarget.updateMatrixWorld();}
+// el recuadro de sombras sigue al jugador, corrido 18 m hacia donde mira, y avanza de a 6 m justos en puntos del mapa de sombras: los bordes no hierven y la sombra de lo quieto se sigue guardando (sombras.js)
+const SOM_A=new THREE.Vector3(),SOM_B=new THREE.Vector3(),SOM_C=new THREE.Vector3(),SOM_D=new THREE.Vector3();
+function updShadow(px,pz){if(!sunL.castShadow)return;
+  camera.getWorldDirection(SOM_C);const l=Math.hypot(SOM_C.x,SOM_C.z)||1;SOM_C.set(px+SOM_C.x/l*18,0,pz+SOM_C.z/l*18);
+  SOM_D.copy(LUZ_DIR).normalize();SOM_A.set(SOM_D.z,0,-SOM_D.x).normalize();SOM_B.crossVectors(SOM_D,SOM_A);
+  const p=(sunL.shadow.camera.right-sunL.shadow.camera.left)/sunL.shadow.mapSize.x,a=SOM_C.dot(SOM_A),b=SOM_C.dot(SOM_B);
+  const n=Math.round(6/p)*p,u=Math.round(a/n)*n,v=Math.round(b/n)*n;
+  SOM_C.set(0,0,0).addScaledVector(SOM_A,u).addScaledVector(SOM_B,v).addScaledVector(SOM_D,-SOM_B.y*v/SOM_D.y); // a ras de suelo: el mismo cuadro da siempre el mismo lugar
+  sunL.position.copy(SOM_C).add(LUZ_DIR);sunTarget.position.copy(SOM_C);sunTarget.updateMatrixWorld();}
 
 /* ---- mapa de entorno PBR procedural (reflejos de cielo nocturno, faroles y neón sin pases extra) ---- */
 let ENV_CITY=null,ENV_METRO=null;

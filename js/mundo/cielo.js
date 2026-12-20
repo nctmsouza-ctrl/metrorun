@@ -25,7 +25,8 @@ const skyDome = (function () {
       uNoche: { value: 1 },
       uToxico: { value: CONFIG.cielo.toxico },
       uFogColor: { value: fogCol },
-      uArena: { value: 0 }
+      uArena: { value: 0 },
+      uDens: { value: CONFIG.mundo.densidadNiebla }
     },
     vertexShader: `
       varying vec3 vDir;
@@ -45,6 +46,7 @@ const skyDome = (function () {
       uniform float uNoche;
       uniform float uToxico;
       uniform float uArena;
+      uniform float uDens;
 
       float hash21(vec2 p) {
         p = fract(p * vec2(234.34, 435.345));
@@ -114,12 +116,16 @@ const skyDome = (function () {
         vec3 d = normalize(vDir);
         float h = clamp(d.y, 0.0, 1.0);
         float az = atan(d.z, d.x);
+        // el muro tóxico del límite, velado por los metros de bruma que hay hasta él en esta dirección
+        vec2 muro = nieMuro(vec4(cameraPosition.xz + normalize(d.xz + 1e-4) * 6000.0, cameraPosition.xz));
+        vec3 horizonte = mix(uFogColor, nieVelada(uFogColor, muro.y, uDens), muro.x);
+        float cercaBorde = muro.x * exp(-muro.y * muro.y * uDens * uDens * 3.2);
 
         // 1. Gradiente acoplado al color de niebla en la base: noche profunda, día turbio y atardecer sucio
         float ms = max(dot(d, uSol), 0.0);
-        vec3 zenith = mix(vec3(0.014, 0.028, 0.068), vec3(0.19, 0.29, 0.40), uDia);
-        vec3 midSky = mix(vec3(0.036, 0.072, 0.135), vec3(0.40, 0.48, 0.49), uDia);
-        vec3 lowSky = mix(mix(uFogColor, vec3(0.062, 0.115, 0.185), 0.55), vec3(0.62, 0.62, 0.47), uDia);
+        vec3 zenith = mix(vec3(0.014, 0.028, 0.068), vec3(0.30, 0.35, 0.405), uDia); // día de smog: gris azulado apagado
+        vec3 midSky = mix(vec3(0.036, 0.072, 0.135), vec3(0.49, 0.50, 0.485), uDia);
+        vec3 lowSky = mix(mix(uFogColor, vec3(0.062, 0.115, 0.185), 0.55), vec3(0.64, 0.60, 0.52), uDia);
         // hacia el sol arde naranjo; al otro lado queda violeta
         float haciaSol = 0.5 + 0.5 * dot(normalize(d.xz + 1e-4), normalize(uSol.xz + 1e-4));
         zenith = mix(zenith, vec3(0.075, 0.075, 0.17), uTarde * 0.8);
@@ -138,11 +144,11 @@ const skyDome = (function () {
         vec3 urbanGlow = mix(citySlate, mix(cityWarm, cityAsh, 0.5 + 0.5 * cos(az * 3.0 + 1.1)), azWave);
         col += urbanGlow * domeBand * 0.36 * uNoche;
 
-        // velos de contaminación: vetas verde-amarillas (#c8ff3a) que derivan sobre el horizonte
+        // velos de contaminación: vetas verde-amarillas (#c8ff3a) sobre el horizonte, solo hacia el límite del mapa
         float veta = fbm(vec2(d.x * 2.6 + d.z * 1.7 + uTime * 0.006, d.y * 17.0 - d.z * 2.1));
         float velo = smoothstep(0.46, 0.80, veta) * smoothstep(0.02, 0.09, d.y) * (1.0 - smoothstep(0.10, 0.46, d.y));
         vec3 toxico = vec3(0.784, 1.0, 0.227);
-        col = mix(col, mix(toxico, vec3(0.62, 0.55, 0.38), 0.7) * (0.10 + 0.50 * uDia + 0.28 * uTarde), velo * uToxico * (0.22 + 0.12 * uTarde));
+        col = mix(col, mix(toxico, vec3(0.62, 0.55, 0.38), 0.7) * (0.10 + 0.50 * uDia + 0.28 * uTarde), velo * uToxico * cercaBorde * (0.22 + 0.12 * uTarde));
 
         // sol hundido en el smog: disco apagado, halo ancho y rayos cuando está bajo
         float solArriba = smoothstep(-0.07, 0.03, uSol.y);
@@ -192,7 +198,12 @@ const skyDome = (function () {
           vec2 uvLow = pBase * 1.45 + vec2(uTime * 0.011, -uTime * 0.005);
           float warp = fbm(uvLow * 0.85 + vec2(4.2, -2.7));
           float cLow = fbm(uvLow + vec2(warp * 0.45, -warp * 0.25));
-          float maskLow = smoothstep(0.36, 0.70, cLow) * smoothstep(0.02, 0.18, d.y); // cielo cubierto, como un invierno de Santiago
+          float maskLow = smoothstep(mix(0.36, 0.26, uDia), mix(0.70, 0.60, uDia), cLow) * smoothstep(0.02, 0.18, d.y); // cielo cubierto, como un invierno de Santiago
+
+          // volumen: se compara con la nube un poco más hacia el sol o la luna; lo que tiene menos por delante queda alumbrado
+          vec3 haciaLuz = mix(uMoon, uSol, step(0.5, uDia + uTarde));
+          float cLuz = fbm(uvLow + vec2(warp * 0.45, -warp * 0.25) + normalize(haciaLuz.xz + 1e-4) * 0.22);
+          float relieve = clamp(0.5 + (cLow - cLuz) * 2.6, 0.0, 1.0);
 
           cloudCover = clamp(maskLow * 0.85 + maskHigh * 0.45, 0.0, 1.0);
 
@@ -213,14 +224,14 @@ const skyDome = (function () {
           vec3 highCol = mix(vec3(0.04, 0.075, 0.135), vec3(0.16, 0.24, 0.36), pow(md, 4.0) * 0.7);
 
           // de día: estratos sucios, más claros donde les da el sol · al atardecer: vientre encendido
-          highCol = mix(highCol, vec3(0.66, 0.66, 0.58), uDia);
-          lowCol = mix(lowCol, mix(vec3(0.30, 0.34, 0.35), vec3(0.62, 0.62, 0.52), smoothstep(0.45, 0.8, cLow)) + solCol * pow(ms, 6.0) * 0.25, uDia);
+          highCol = mix(highCol, vec3(0.67, 0.655, 0.61), uDia);
+          lowCol = mix(lowCol, mix(vec3(0.36, 0.37, 0.38), vec3(0.64, 0.62, 0.57), relieve) + solCol * pow(ms, 6.0) * 0.25, uDia);
           highCol = mix(highCol, mix(vec3(0.30, 0.17, 0.26), vec3(1.0, 0.56, 0.26), pow(ms, 2.0)), uTarde);
           lowCol = mix(lowCol, mix(vec3(0.14, 0.09, 0.16), vec3(0.80, 0.30, 0.10), pow(ms, 3.0)), uTarde * 0.85);
 
           col = mix(col, highCol, maskHigh * 0.42);
           // vientre de las nubes bajas: más oscuro donde son gruesas (volumen), borde iluminado donde se adelgazan
-          lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, cLow));
+          lowCol *= mix(1.08, 0.62, smoothstep(0.55, 0.95, cLow)) * mix(0.84, 1.16, relieve);
           col = mix(col, lowCol, maskLow * 0.86);
         }
 
@@ -246,7 +257,7 @@ const skyDome = (function () {
 
         // 6. Acople exacto al color de niebla bajo y en el horizonte (cero corte visible detrás de edificios)
         float horizonBlend = 1.0 - smoothstep(-0.01, 0.17, d.y); // bruma alta en el horizonte: tapa el borde del mundo
-        col = mix(col, nieToxica(uFogColor), horizonBlend); // es el muro de niebla tóxica de los bordes (niebla.js)
+        col = mix(col, horizonte, horizonBlend); // mismo color con que la niebla tapa lo último que se ve (niebla.js)
 
         // humo de incendios lejanos; de noche se ve el fuego en su base
         float h1 = humo(d, vec2(-0.906, -0.423), 0.24, 3.1), h2 = humo(d, vec2(0.174, 0.985), 0.17, 11.7),
@@ -287,6 +298,7 @@ const skyDome = (function () {
       U.uNoche.value = E.noche;
       if (scene.fog && scene.fog.color) {
         mat.uniforms.uFogColor.value.copy(scene.fog.color);
+        mat.uniforms.uDens.value = scene.fog.density;
         mat.uniforms.uArena.value = typeof TORMENTA !== "undefined" ? TORMENTA.k : 0;
       }
       mesh.position.copy(camera.position);

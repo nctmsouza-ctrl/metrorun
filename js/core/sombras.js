@@ -1,5 +1,5 @@
 /* Metrorunners · js/core/sombras.js — la sombra de la ciudad quieta se guarda y se reusa; en cada cuadro solo se dibuja la de lo que se mueve.
-   Se rehace cuando el sol avanza un paso (1°) o la zona con sombra se corre (2 m). La imagen es la misma que dibujando todo siempre.
+   Se rehace cuando el sol avanza un paso (1°) o la zona con sombra se corre (6 m). La imagen es la misma que dibujando todo siempre.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const SOMBRAS={activa:true,fijas:[],nb:-1,na:-1,clave:"",mapa:null};

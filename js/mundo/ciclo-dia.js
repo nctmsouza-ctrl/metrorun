@@ -38,7 +38,7 @@ const CICLO=(function(){
 
   const col=a=>new THREE.Color(a[0],a[1],a[2]);
   const tmp=new THREE.Color();
-  const NIEBLA_DIA=col(C.color.nieblaDia),NIEBLA_TARDE=col(C.color.nieblaTarde),
+  const NIEBLA_NOCHE=col(C.color.nieblaNoche),AMB_NOCHE=col(C.color.ambienteNoche),NIEBLA_DIA=col(C.color.nieblaDia),NIEBLA_TARDE=col(C.color.nieblaTarde),
     AMB_DIA=col(C.color.ambienteDia),AMB_TARDE=col(C.color.ambienteTarde),
     CIELO_DIA=col(C.color.hemiCieloDia),SUELO_DIA=col(C.color.hemiSueloDia),
     SOL_DIA=col(C.color.solDia),SOL_TARDE=col(C.color.solTarde),LUNA=col(C.color.luna);
@@ -53,7 +53,8 @@ const CICLO=(function(){
   }
   // corre después de updLights y updZone: ellos dejan los valores de noche del barrio y aquí se mueven según la hora
   function aplicar(ci){
-    const E=estado=en(ahora()),adentro=ci*luzDeDia(ci),fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,L=C.luz;
+    const E=estado=en(ahora()),adentro=ci*luzDeDia(ci),fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,n=E.noche*fuera,L=C.luz;
+    scene.fog.color.lerp(NIEBLA_NOCHE,0.7*n);ambL.color.lerp(AMB_NOCHE,0.6*n);ambL.intensity+=L.ambienteNoche*n;sunL.intensity*=1+L.lunaExtra*n; // noche: bruma azul y luna fría, con algo del color del barrio
     scene.fog.color.lerp(NIEBLA_DIA,0.9*d).lerp(NIEBLA_TARDE,0.75*t);
     scene.background.copy(scene.fog.color);
     const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+L.brumaAmanecer*E.amanecer*fuera;
@@ -67,7 +68,7 @@ const CICLO=(function(){
     const paso=Math.PI/180,az=Math.round(Math.atan2(E.sombra[2],E.sombra[0])/paso)*paso,el=Math.round(Math.asin(E.sombra[1])/paso)*paso;
     LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);
     // de día los faroles, sus haces y charcos de luz casi no se notan
-    if(typeof LP!=="undefined")for(const p of LP)if(!(p.src&&p.src.in))p.l.intensity*=1-0.65*d;
+    if(typeof LP!=="undefined")for(const p of LP)if(!(p.src&&p.src.in))p.l.intensity*=(1-0.65*d)*lerp(1,L.farolNoche,n);
     const brillo=Math.round((1-0.75*d)*50)/50;
     if(brillo!==brilloAntes&&typeof MATB!=="undefined"){
       brilloAntes=brillo;

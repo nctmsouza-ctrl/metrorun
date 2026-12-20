@@ -188,6 +188,8 @@ const ATX={},ATS={};
       ro[i]=0.5;
     }
   });
+  // panderetas y rejas de la calle: parten del hormigón y del metal, y edificios-fotos.js les pone su foto y su desgaste
+  ATS.pand=ATS.conc;ATX.pand=ATX.conc;ATS.fierro=ATS.met;ATX.fierro=ATX.met;
 })();
 /* ---- materiales ---- */
 const HID_N=48,HIDU={value:new Float32Array(HID_N).fill(-9)};   // unidades de detalle construidas → su LOD se oculta
@@ -231,7 +233,7 @@ void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-
  float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.);if(e<cw)c=(lit>.5?vec3(.85,.55,.32):vec3(.09,.08,.08))*(.75+.25*sin(vW.x*90.));}
  if(cu>.82&&vW.y>.6)c=lit>.5?vec3(.8,.66,.48):vec3(.1);
  float fr=.05+.6*pow(1.-clamp(-dot(V,n),0.,1.),5.);c=mix(c,fogC*1.7+vec3(.02,.025,.035),fr);
- float dist=length(vWp-camPos);c=mix(mix(c,fogC,1.-exp(-fogD*fogD*dist*dist)),nieToxica(fogC),nieBorde(vec4(vWp.xz,camPos.xz)));gl_FragColor=vec4(c,1.);}`});
+ float dist=length(vWp-camPos);c=nieMundo(c,fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
 // todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
   if(k==="gfake")return GFX||GFAKE;
@@ -445,7 +447,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[],A_FINO=new Set(["met","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
+const ALODM=[],A_FINO=new Set(["met","fierro","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));

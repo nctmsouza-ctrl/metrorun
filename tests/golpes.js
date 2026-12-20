@@ -5,7 +5,7 @@ const path = require("path"), { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--allow-file-access-from-files"] }), p = await b.newPage({ viewport: { width: 960, height: 540 } }), errs = [];
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error" || /WebGLProgram/.test(m.text())) errs.push(m.text().slice(0, 600)); });
-  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=real", { waitUntil: "commit" });
+  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=real", { waitUntil: "commit", timeout: 90000 });
   await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
   const r = await p.evaluate(() => {
     const R = {}, ok = (n, v, d) => R[n] = [!!v, d];
@@ -16,6 +16,10 @@ const path = require("path"), { chromium } = require("playwright");
     st.x = 224; st.z = -125; camera.position.set(224, 6, -125); CICLO.aplicar && CICLO.aplicar(0); scene.fog.density = CONFIG.mundo.densidadNiebla; updArq(0.3, true);
     const tapados = ALODM.filter(m => !m.visible && !m.userData.cerca && !/^@tv/.test(m.userData.ch || "")).length; ok("edificios", !tapados && typeof LEJANAS === "undefined", tapados);
     renderPost(0.016);
+    // sombras: el recuadro sigue al jugador (hasta 18 m adelante) y avanza de a puntos enteros; panderetas y rejas con su material propio
+    const eje = () => { const d = LUZ_DIR.clone().normalize(), a = new THREE.Vector3(d.z, 0, -d.x).normalize(); return sunTarget.position.dot(a) / ((sunL.shadow.camera.right - sunL.shadow.camera.left) / sunL.shadow.mapSize.x); };
+    updShadow(224, -125); const s0 = eje(), lejosS = Math.hypot(sunTarget.position.x - 224, sunTarget.position.z + 125); updShadow(224.37, -124.2); const s1 = eje(), q0 = sunL.position.toArray().join(); updShadow(224.38, -124.21); ok("sombras", sunL.parent === scene && sunL.shadow.map && lejosS < 26 && q0 === sunL.position.toArray().join() && Math.abs(s1 - s0 - Math.round(s1 - s0)) < 1e-2, [+lejosS.toFixed(2), +(s1 - s0).toFixed(3)]);
+    const hay = k => BATM.some(m => m.name === k); ok("panderetas y rejas", hay("LJ_PAN") && hay("LJ_FIE") && ["fierro", "pand"].every(k => ALODM.some(m => m.material === AQM[k] || m.material === AQM[k + "#"])), [hay("LJ_PAN"), hay("LJ_FIE"), Object.keys(AQM).filter(k => /^(fierro|pand)/.test(k))]);
     // cuerpo suelto: cae, se queda quieto del todo, sobre el piso, y vuelve a pararse
     const K = CUERPO, w = new THREE.Vector3(), y = g => g.getWorldPosition(w).y, pos = { x: -300, y: 0.15, z: -9 }, s = Object.assign({}, st, pos, { vx: 4, vz: 0, vy: 0, inmovil: false, arrastra: false, onGround: true, sliding: false, flipT: 0, skidT: 0, dashT: 0, trepa: null, face: 0.6 }), an = n => { for (let i = 0; i < n; i++) animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, pos, false); K.player.updateMatrixWorld(true); };
     an(20); s.inmovil = true; s.vx = 0; an(320); const a = [...K.rag.p], h = [y(K.head), y(K.hips), y(K.legL.kn), y(K.legR.an)]; an(60); const quieto = K.rag.fin && a.every((v, i) => v === K.rag.p[i]);

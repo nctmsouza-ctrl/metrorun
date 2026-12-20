@@ -4,14 +4,14 @@
 const RJC={blanco:C3(0xb9bbb4),ladrillo:C3(0x7c4636),azul:C3(0x274a8c)};
 // reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado
 function rejaCalle(x0,z0,x1,z1,h,R,pil){const Y=0.15,l=Math.hypot(x1-x0,z1-z0),u=(x1-x0)/l,v=(z1-z0)/l,n=Math.max(1,Math.round(l/2.6)),p=l/n,K=RJC.blanco,P=(t,y)=>[x0+u*t,y,z0+v*t];
-  for(let i=0;i<n;i++){const a=i*p,b=a+p,cae=!pil&&R()<0.05;if(i||!pil)aseg("met",P(a,Y),P(a,Y+h+0.05),0.07,K);if(cae){const w=0.5;for(let t=a+0.15;t<b;t+=0.24){const A=P(t,Y+0.04);aseg("met",A,[A[0]+v*h*0.9,Y+0.08+w*0.1,A[2]-u*h*0.9],0.03,K);}continue;}
-    for(const y of [0.22,h-0.22])aseg("met",P(a,Y+y),P(b,Y+y),0.045,K);for(let t=a+0.16;t<b-0.04;t+=0.2)if(R()>0.04){const s=0.022,A=P(t-s,Y+0.06),B=P(t+s,Y+0.06),C=P(t+s,Y+h),D=P(t-s,Y+h);lq("met",A,B,C,D,K);lq("met",B,A,D,C,K);}
+  for(let i=0;i<n;i++){const a=i*p,b=a+p,cae=!pil&&R()<0.05;if(i||!pil)aseg("fierro",P(a,Y),P(a,Y+h+0.05),0.07,K);if(cae){const w=0.5;for(let t=a+0.15;t<b;t+=0.24){const A=P(t,Y+0.04);aseg("fierro",A,[A[0]+v*h*0.9,Y+0.08+w*0.1,A[2]-u*h*0.9],0.03,K);}continue;}
+    for(const y of [0.22,h-0.22])aseg("fierro",P(a,Y+y),P(b,Y+y),0.045,K);for(let t=a+0.16;t<b-0.04;t+=0.2)if(R()>0.04){const s=0.022,A=P(t-s,Y+0.06),B=P(t+s,Y+0.06),C=P(t+s,Y+h),D=P(t-s,Y+h);lq("fierro",A,B,C,D,K);lq("fierro",B,A,D,C,K);}
     const A=P(a,0),B=P(b,0);orCol(Math.min(A[0],B[0])-0.04,Math.min(A[2],B[2])-0.04,Math.max(A[0],B[0])+0.04,Math.max(A[2],B[2])+0.04,Y,Y+h);}
-  if(!pil)aseg("met",P(l,Y),P(l,Y+h+0.05),0.07,K);}
+  if(!pil)aseg("fierro",P(l,Y),P(l,Y+h+0.05),0.07,K);}
 // hoja de portón con aspa, girada g desde su gozne
-function hojaAspa(x,z,g,w,h,col){orEn(x,z,g,0,()=>{const K=col||RJC.blanco,Y=0.22;for(const [a,b] of [[[0,Y,0],[0,Y+h,0]],[[w,Y,0],[w,Y+h,0]],[[0,Y,0],[w,Y,0]],[[0,Y+h,0],[w,Y+h,0]],[[0,Y,0],[w,Y+h,0]],[[0,Y+h,0],[w,Y,0]]])aseg("met",a,b,0.06,K);for(let t=0.22;t<w;t+=0.22)aseg("met",[t,Y,0],[t,Y+h,0],0.02,K);orCol(0,-0.04,w,0.04,0.15,Y+h);});}
+function hojaAspa(x,z,g,w,h,col){orEn(x,z,g,0,()=>{const K=col||RJC.blanco,Y=0.22;for(const [a,b] of [[[0,Y,0],[0,Y+h,0]],[[w,Y,0],[w,Y+h,0]],[[0,Y,0],[w,Y,0]],[[0,Y+h,0],[w,Y+h,0]],[[0,Y,0],[w,Y+h,0]],[[0,Y+h,0],[w,Y,0]]])aseg("fierro",a,b,0.06,K);for(let t=0.22;t<w;t+=0.22)aseg("fierro",[t,Y,0],[t,Y+h,0],0.02,K);orCol(0,-0.04,w,0.04,0.15,Y+h);});}
 // hoja de barrotes verticales, en el marco local (desde el gozne, a lo largo de a)
-function hojaRecta(w,h,K){const Y=0.22;for(let t=0;t<=w+0.01;t+=w/Math.round(w/0.14))aseg("met",[t,Y,0],[t,Y+h,0],t<0.01||t>w-0.02?0.05:0.022,K);for(const y of [0,h*0.5,h])aseg("met",[0,Y+y,0],[w,Y+y,0],0.04,K);orCol(0,-0.04,w,0.04,0.15,Y+h);}
+function hojaRecta(w,h,K){const Y=0.22;for(let t=0;t<=w+0.01;t+=w/Math.round(w/0.14))aseg("fierro",[t,Y,0],[t,Y+h,0],t<0.01||t>w-0.02?0.05:0.022,K);for(const y of [0,h*0.5,h])aseg("fierro",[0,Y+y,0],[w,Y+y,0],0.04,K);orCol(0,-0.04,w,0.04,0.15,Y+h);}
 // jardinera redonda de ladrillo
 function jardinera(x,z,r){acylL("brick",x,0.15,z,r,0.6,14,RJC.ladrillo,false);acylL("conc",x,0.75,z,r+0.04,0.06,14,BC.gris,true);orPlano("conc",x-r*0.6,z-r*0.6,x+r*0.6,z+r*0.6,0.82,true,C3(0x3c3022));orCol(x-r*0.85,z-r*0.85,x+r*0.85,z+r*0.85,0.15,0.8);for(let i=0;i<4;i++)pzMata(x+Math.cos(i*1.6)*r*0.4,0.8,z+Math.sin(i*1.6)*r*0.4,0.7,0.5,0x7c8f5c);}
 function rejasConstruir(){orFr(0,0,0);AS=ASTAT;ACM=[1,1,1];AIN=null;AGR=0;ACELL=-1;const R=aRand(350),Z=-25.2,X=391.4,Y=0.15;

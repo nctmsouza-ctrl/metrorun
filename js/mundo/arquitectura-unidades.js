@@ -91,7 +91,7 @@ aqT-=dt;
     AQQ.sort((a,b)=>duDist(a,x,z)-duDist(b,x,z));
     const cx=camera.position.x,cz=camera.position.z;
     // ningún edificio cambia ni se apaga a la vista: solo deja de dibujarse lo que una niebla muy espesa tapa entero, y las piezas menudas cuando ya miden menos de un punto
-    const FR=2.6/Math.max(1e-4,scene.fog.density);
+    const FR=(scene.fog.density>CONFIG.mundo.densidadNiebla*1.5?2.6:3.9)/Math.max(1e-4,scene.fog.density); // con la bruma normal, siempre más allá del mapa
     for(const L of [ALODM,BATM])for(const m of L){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(FR,m.userData.cerca||FR);}}
   torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
