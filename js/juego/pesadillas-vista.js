@@ -32,7 +32,7 @@ function pesTrae(k){
         const q=new THREE.InstancedBufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(ix);
         const f=new THREE.InstancedBufferAttribute(new Float32Array(MAX),1);f.setUsage(THREE.DynamicDrawUsage);q.setAttribute("pesFila",f);q.instanceCount=0;
         const m=new THREE.Mesh(q,mt);m.frustumCulled=false;m.castShadow=i<2;m.receiveShadow=true;m.customDepthMaterial=so;m.visible=false;scene.add(m);m.userData.fila=f;return m;});
-      const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt); // prepara el programa antes de que aparezca
+      compilarEn(scene); // prepara el programa antes de que aparezca
       V.listo=true;});
   }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
 }

@@ -85,8 +85,8 @@ function pesCamina(e,x,z,vel,dt,mira){
   if(a.v>0.8&&k<0.35&&!e.puerta){if((a.traba+=dt)>0.3){a.traba=0;if(eOverlap(e,e.x,e.z))pesLibra(e);if(a.R){a.R.L=null;a.R.t=0;}a.rodea=simRR(0.3,0.6);a.lado=pesRecta(e,e.x,e.z,e.x+Math.cos(ang+1.25),e.z+Math.sin(ang+1.25))?1:-1;}}else a.traba=Math.max(0,a.traba-dt);
   a.ang=ang;return a.v*Math.min(1,k);
 }
-// quedó metida en un muro (nació muy justa o la empujaron): al lugar libre más cercano
-function pesLibra(e){for(let r=0.4;r<4;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)){e.x=x;e.z=z;return;}}}
+// quedó metida en un muro (nació muy justa o la empujaron): al lugar libre más cercano de su mismo piso (sin eso, desde la torre salía a la calle)
+function pesLibra(e){for(let r=0.4;r<4;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)&&Math.abs(groundYAt(x,z,e.y)-e.y)<1){e.x=x;e.z=z;return;}}}
 function pesQuieta(e,dt,ang,giro){if(ang!=null)ariEncara(e,ang,giro??PES_T[e.pes.k].giro,dt);e.pes.v=0;pesMueve(e,0,0,dt);return 0;}
 // cielo raso sobre (x,z) para quien está a la altura y; 0 si no hay
 function pesCielo(x,z,y){let m=1e9;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y0>y+2.1&&b.y0<y+PES_T.dearriba.pisoMax)m=Math.min(m,b.y0);return m<1e8?m:0;}

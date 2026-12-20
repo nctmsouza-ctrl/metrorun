@@ -37,6 +37,7 @@ function trenParlante(){ // poste con dos bocinas de andén
 }
 function trenInstalar(){ // una vez, al crear las escenas
   const M=escenas.metroScene,A=escenas.get("metro-pm01").interactables,F=TREN_FASE,p=()=>TREN.p,G=TREN.g={tab:{},par:{},boca:{}};
+  TREN.faro=new THREE.PointLight(0xffc98a,0,46,1.2);M.add(TREN.faro); // apagado, pero desde el principio: sumar una luz después obliga a compilar de nuevo todo el refugio (8 s pegado)
   const uso=(L,q,que,txt)=>L.push({x:q.x,y:q.y+0.3,z:q.z,r:q.r,height:2.2,propia:true,txt,si:()=>!!trenLugar(p(),que,q.id),fn:()=>trenHace(que,q.id)});
   uso(A,TR_.ruben,"pide","HABLAR CON RUBÉN");
   for(const q of TR_.tableros){const t=G.tab[q.id]=trenTablero();t.g.position.set(q.x,q.y,q.z);t.g.rotation.y=q.id==="norte"?Math.PI/2:q.id==="sur"?-Math.PI/2:0;M.add(t.g);uso(A,q,"tablero","PRENDER EL TABLERO");}
@@ -83,7 +84,6 @@ function trenGente(p){
   if(!TREN.ola){
     TREN.ola=Array.from({length:260},()=>new THREE.Matrix4());
     TREN.ojos=[0,1,2].map(i=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:horaHalo(),color:0xffd394,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(i===2?3.4:2.8);escenas.metroScene.add(s);return s;});
-    TREN.faro=new THREE.PointLight(0xffc98a,0,46,1.2);escenas.metroScene.add(TREN.faro);
   }
   const va=p.pasa<=0&&(p.fase===TREN_FASE.tableros||p.fase===TREN_FASE.barrida)&&-p.pasa<trenDura()+0.4,toda=p.fase===TREN_FASE.barrida;
   for(const s of TREN.ojos)s.visible=va;TREN.faro.intensity=va?(toda?60:26):0;if(!va)return[];

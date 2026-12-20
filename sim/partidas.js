@@ -116,7 +116,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
-    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: M.armGuardado(), curo: 0, usos: [], du: M.dueloNuevo() });
+    Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, llegaron: 0, volvio: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: M.armGuardado(), curo: 0, usos: [], du: M.dueloNuevo() });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
     // nivel guardado en su PC: decide su vida máxima y la XP que recibe
     if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
@@ -151,14 +151,16 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     j.credito = Math.min(60, j.credito + 1.02); // nadie avanza más rápido que el reloj del servidor (2 % de holgura entre relojes)
     if (!j.cola.length) {
       // sin noticias: al principio se espera; si sigue mudo se le sueltan las teclas (cae, frena) y esos pasos se le descuentan al volver
-      if (++j.callado > lim) { M.redPaso(j, [0, 0, 0, 0, j.cam.yaw, 0], FIX); M.redResorte(j.st, FIX); j.deuda = Math.min(MAX_COLA, j.deuda + 1); j.vuelta = 0; }
+      if (++j.callado > lim) { M.redPaso(j, [0, 0, 0, 0, j.cam.yaw, 0], FIX); M.redResorte(j.st, FIX); j.deuda = Math.min(MAX_COLA, j.deuda + 1); j.vuelta = j.llegaron = 0; }
       return;
     }
     j.callado = 0;
     // los atrasados pueden llegar de a uno: la deuda se guarda hasta 1 s después de la vuelta. Si se olvidara con el primero, los demás
     // quedarían en cola sin crédito para alcanzarlos, y el jugador seguiría atrasado mucho después del corte
     // (un comando que usa un ascensor nunca se descarta)
-    while (j.deuda > 0 && j.cola.length > 1 && !j.cola[0][5]) { j.ack = j.cola.shift()[0]; j.deuda--; }
+    // Solo se descartan los que llegaron de más respecto del reloj desde que volvió: si lo que se pegó fue su PC (cargando un lugar nuevo) no hay atrasados,
+    // y botarle los comandos recién apretados lo hacía saltar hasta 0,6 m al caminar
+    while (j.deuda > 0 && j.llegaron - (performance.now() - j.volvio) / 1000 / FIX > 8 && j.cola.length > 1 && !j.cola[0][5]) { j.ack = j.cola.shift()[0]; j.deuda--; j.llegaron--; }
     if (j.deuda > 0 && ++j.vuelta > 60) j.deuda = 0;
     for (let n = j.cola.length > 4 ? 2 : 1; n > 0 && j.cola.length && j.credito >= 1; n--) {
       const c = j.cola.shift();
@@ -244,7 +246,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         j.sinLuz = m.l === 0; // linterna apagada: las polillas no lo ven
         for (const c of m.c) {
           if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
-          j.recibido = c[0]; j.cola.push(c);
+          j.recibido = c[0]; j.cola.push(c); if (!j.llegaron++) j.volvio = performance.now();
         }
         if (mundo.redGolpesValidos(m.g) && j.golpes.length < 256) j.golpes.push(...m.g);
         if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q);

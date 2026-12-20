@@ -858,7 +858,7 @@ _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundi
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:52` `ahoRemata:78` `ahoEscupe:82`
 
-## js/juego/pesadillas.js — 14 KB, 190 líneas
+## js/juego/pesadillas.js — 15 KB, 190 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:54` `pesAlFrente:63` `pesMueve:70` `pesCamina:75` `pesLibra:89` `pesQuieta:90` `pesCielo:92` `pesAlto:94` `pesPiensa:97` `pesSabe:107` `pesAnda:113` `pesElige:136` `pesPrepara:142` `pesGolpe:150` `pesBota:155` `pesLlama:157` `pesVer:160` `pesRecibe:166` `pesModelo:172` `PES_PR:179` `pesPrueba:180`
 
@@ -1055,7 +1055,7 @@ _un cuadro (lo llama el bucle)_
 
 ## js/juego/tren-vista.js — 12 KB, 137 líneas
 _lo que dice en cada momento está en RUBEN_GUION (ruben-radio.js); aquí, solo lo que grita en el apuro: escrito_
-`TREN:5` `TREN_CANTA:9` `trenMat:24` `trenTablero:25` `trenParlante:32` `trenInstalar:38` `trenHace:46` `trenRed:51` `trenSuceso:54` `trenPaga:73` `trenGente:82` `trenLuz:100` `updTren:111` `trenCanta:131`
+`TREN:5` `TREN_CANTA:9` `trenMat:24` `trenTablero:25` `trenParlante:32` `trenInstalar:38` `trenHace:47` `trenRed:52` `trenSuceso:55` `trenPaga:74` `trenGente:83` `trenLuz:100` `updTren:111` `trenCanta:131`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
@@ -1102,9 +1102,9 @@ _opciones: una por vocación; la Artista además elige rama_
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:164` `avisar:173` `pasar:175` `tomarTodo:188` `usar:195` `dejar:202` `ordenar:209` `tomar:210` `suelta:211` `girar:212` `poner:220` `arrastrar:253` `fabricar:301` `cursorEn:304` `mover:311` `aceptar:343` `FLECHAS:356` `mando:375`
 
-## js/core/bucle.js — 7 KB, 136 líneas
+## js/core/bucle.js — 7 KB, 141 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:20` `closeBackpack:29` `prepararRefugio:67` `frame:85`
+`saveSession:8` `openBackpack:20` `closeBackpack:29` `compilarEn:68` `prepararRefugio:75` `frame:90`
 
 ## js/juego/probador.js — 2 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

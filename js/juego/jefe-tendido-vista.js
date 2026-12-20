@@ -32,7 +32,7 @@ function tendidoTrae(){
     return Promise.resolve(g.userData.lista).then(()=>{
       TENV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
-      const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt);});
+      compilarEn(scene);});
   }).catch(e=>{TENV.pide=null;console.warn("tendido: "+e.message);throw e;}));
 }
 const tenBrillo=(col,op)=>new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));

@@ -27,7 +27,6 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.
 - Los bultos que deja un jugador no los ven los demás.
-- Torre médica: una criatura del piso 3 a veces cae de la torre (`torre-vecinos.js`, cazanSinCaerse).
 - En el duelo, habilidades, fuego y granadas no dañan al rival.
 - Torre Maipú: faltan pisos. Puertas: barricadas y guardarlas.
 - El mapa viejo de grilla sigue siendo el que abre `npm start` sin `MAPA_PRUEBA=real`.

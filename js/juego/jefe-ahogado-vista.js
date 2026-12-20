@@ -22,7 +22,7 @@ function ahogadoTrae(){
     return Promise.resolve(g.userData.lista).then(()=>{
       AHOV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
-      const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);renderer.compile(scene,camera);renderer.setRenderTarget(rt);});
+      compilarEn(scene);});
   }).catch(e=>{AHOV.pide=null;console.warn("ahogado: "+e.message);throw e;}));
 }
 function ahogadoViste(zm){
