@@ -17,4 +17,4 @@
 /* botón de acero, igual en todas las ventanas */
 :is(#panel,#invita,#redCaida,#probador,#backpack,#libro) button{border:1px solid var(--linea);border-radius:0;background:var(--acero);color:var(--papel);font:inherit;font-stretch:condensed;padding:.4em 1em;cursor:pointer}
 :is(#panel,#invita,#redCaida,#probador,#backpack,#libro) button:hover:not(:disabled){background:#343933;border-color:var(--polvo)}
-:is(#panel,#invita,#redCaida,#probador,#backpack,#libro) :focus-visible{outline:2px solid var(--ocre);outline-offset:1px}
+:is(#panel,#invita,#redCaida,#probador,#backpack,#libro) :is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:1px}

@@ -12,6 +12,8 @@
 ## Hecho
 Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, habilidades, trajes y duelo. Falta validar en el servidor la munición y los tiros a través de paredes.
 
+- **Pantalla dividida** (`/dividida`, botón en el menú): dos marcos del juego, cada uno un jugador de la misma sala. Izquierda teclado y mouse (crea la partida), derecha mando (entra sola, sin sonido ni guardado). `js/core/dividida.js`, `dividida.html`, prueba `node tests/red-dividida.js`.
+
 ## Dónde
 - Servidor: `server.js`, `sim/` (`partidas.js`, `cargar-mundo.js`, `tunel.js`).
 - Compartido: `js/core/red-comun.js`, `red-enemigos.js`, `red-ciclo.js`, `red-misiones.js`. Navegador: `js/core/red.js`, `js/juego/red-otros.js`, `ciclo-red.js`.

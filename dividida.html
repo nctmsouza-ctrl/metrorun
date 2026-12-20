@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Metrorunners · pantalla dividida</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden}
+  #mitades{display:flex;height:100%}
+  .mitad{position:relative;flex:1;min-width:0}
+  .mitad+.mitad{border-left:2px solid #111}
+  iframe{display:block;width:100%;height:100%;border:0}
+  #tapa{position:absolute;inset:0} /* el mouse no entra a la mitad del mando */
+  #espera{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;
+    font:600 15px/1.5 system-ui,sans-serif;letter-spacing:.06em;color:#bba98a;text-transform:uppercase;padding:2em}
+</style>
+</head>
+<body>
+<div id="mitades">
+  <div class="mitad"><iframe id="izq" src="/?dividida=teclado" allow="fullscreen; pointer-lock; gamepad; autoplay"></iframe></div>
+  <div class="mitad">
+    <p id="espera">Mando<br><small>Crea la partida en la mitad izquierda.<br>Esta mitad entra sola a la misma sala.</small></p>
+    <iframe id="der" hidden allow="gamepad; autoplay"></iframe>
+    <div id="tapa"></div>
+  </div>
+</div>
+<script>
+"use strict";
+/* Pantalla dividida para coop local: la izquierda juega con teclado y mouse y crea la partida; la derecha juega con el mando
+   y entra sola a esa sala como otro jugador de verdad (js/core/dividida.js). El teclado queda siempre en la izquierda. */
+const izq=document.getElementById("izq"),der=document.getElementById("der");
+const alTeclado=()=>{try{if(document.activeElement!==izq||!izq.contentDocument.hasFocus())izq.contentWindow.focus();}catch(e){}};
+setInterval(()=>{if(document.hasFocus())alTeclado();},300); // si la derecha se roba el foco (sus menús enfocan botones), vuelve a la izquierda
+izq.addEventListener("load",()=>izq.focus());
+let pedida=""; // sala a la que se mandó la derecha
+der.addEventListener("load",()=>{
+  try{der.contentWindow.addEventListener("focus",()=>setTimeout(alTeclado));
+    if(new URLSearchParams(der.contentWindow.location.search).get("sala")!==pedida)pedida="";}catch(e){} // volvió al menú: se la manda de nuevo
+  alTeclado();});
+document.addEventListener("pointerdown",alTeclado);
+setInterval(()=>{
+  let c="";try{c=izq.contentWindow.divCodigo?.()||"";}catch(e){}
+  if(!c||c===pedida)return;
+  pedida=c;der.hidden=false;document.getElementById("espera").hidden=true;
+  der.src="/?dividida=mando&sala="+c;
+},1000);
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ try{
   if(sv!==null){const v=parseFloat(sv);if(Number.isFinite(v))AUD_VOL=Math.max(0,Math.min(1,v));}
   AUD_MUTED=localStorage.getItem("cv_mute")==="1";
 }catch(e){}
+if(DIVIDIDA==="mando")AUD_MUTED=true; // en pantalla dividida suena la mitad del teclado; las dos juntas sonarían doble
 
 function _applyAudioGain(){
   if(!AC||!AUD_MASTER)return;

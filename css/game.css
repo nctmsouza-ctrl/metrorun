@@ -18,7 +18,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #start{--voc:var(--ocre);position:absolute;inset:0;z-index:20;background:linear-gradient(90deg,rgba(14,15,16,.94),rgba(14,15,16,.72));color:var(--papel)}
 #start button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--linea);background:var(--acero)}
 #start button:hover{background:var(--acero)}
-#start button:focus-visible,#start input:focus-visible{outline:2px solid var(--ocre);outline-offset:2px}
+#start button:is(:focus-visible,.div-foco),#start input:is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:2px}
 #start [hidden]{display:none!important}
 #stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden}
 #menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
@@ -40,7 +40,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #eligeLista label:hover,#eligeRamas label:hover{background:var(--acero)}
 #elige input[type=radio]{position:absolute;opacity:0}
 #elige label:has(input:checked){border-color:var(--voc);background:var(--acero)}
-#elige fieldset label:has(input:focus-visible){outline:2px solid var(--ocre);outline-offset:2px}
+#elige fieldset label:has(input:is(:focus-visible,.div-foco)){outline:2px solid var(--ocre);outline-offset:2px}
 #elige label img{width:3.2em;height:3.2em;object-fit:cover}
 #vista{width:100%;height:100%;min-height:0;cursor:grab;touch-action:none}
 #vista:active{cursor:grabbing}

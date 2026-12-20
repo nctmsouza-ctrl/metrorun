@@ -74,6 +74,7 @@
   // un solo modo: todo se juega en una sala a la que pueden entrar amigos. Sin servidor (archivo abierto directo, o ?solo en las pruebas) queda el juego local
   const sinServidor=archivo||new URLSearchParams(location.search).has("solo");
   $("irSolo").hidden=!sinServidor;$("redCrear").hidden=$("redDuelo").hidden=sinServidor;
+  $("irDividida").hidden=sinServidor||window.parent!==window;$("irDividida").addEventListener("click",()=>{location.href="/dividida";}); // dividida.html: dos jugadores de la sala, uno por mitad
   panel.querySelector('[data-sec="movimiento"]').hidden=!sinServidor;
   $("continueBtn").addEventListener("click",()=>{if(sinServidor)startGame(true);else redConectar("crear",redDireccion(location.origin),"",prog.voc,true);});
   $("eligeVolver").addEventListener("click",volver);
@@ -139,7 +140,7 @@
   addEventListener("keydown",e=>{if(e.code==="Escape"&&!$("invita").hidden){e.stopImmediatePropagation();cerrarInvita();}},true);
   $("invitar").addEventListener("click",()=>{panel.classList.remove("on");abrirInvita();});
   document.addEventListener("pointerlockchange",()=>{if(!$("invita").hidden&&document.pointerLockElement)document.exitPointerLock();});
-  $("redRecargar").addEventListener("click",()=>{location.href=location.pathname;});
+  $("redRecargar").addEventListener("click",()=>{location.href=location.pathname+(DIVIDIDA?"?dividida="+DIVIDIDA:"");});
 
   vistaPrevia.modo("portada");vistaPrevia.abrir();
 

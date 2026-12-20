@@ -35,6 +35,9 @@ app.get(['/', '/index.html'], (req, res) => {
   res.type('html').send(req.query.prueba === undefined || /modelos|real/.test(req.query.prueba) ? html : html.replace('<script src="modelos/modelos.js">', '<script>window.MODELOS_GLB={}')); // ?prueba: escena chica de las pruebas, sin los modelos (PRUEBA en js/core/arranque.js)
 });
 
+// pantalla dividida: dos mitades del juego, cada una un jugador de la misma sala
+app.get('/dividida', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile(path.join(ROOT, 'dividida.html')); });
+
 app.get('/js/all.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.type('application/javascript; charset=utf-8').send(buildServePayload().bundle);

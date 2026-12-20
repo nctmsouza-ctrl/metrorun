@@ -31,9 +31,9 @@
   border:1px solid #14150f;border-radius:0;background:var(--tela);box-shadow:inset 0 0 0 .3em #0000,0 .3em .8em #0007;transition:transform .16s}
 #menuInicio nav b{padding:.16em .5em .12em;font:700 condensed 1.6em/1.1 var(--letrero);letter-spacing:.04em;color:var(--papel)}
 #menuInicio nav small{font-size:1.05em;color:var(--polvo)}
-#start #menuInicio nav button:is(:hover,:focus-visible){transform:translateX(.6em);outline:0}
-#menuInicio nav button:is(:hover,:focus-visible) b{background:var(--tira),#cfc5a8;color:#1c1d19;transform:rotate(-.7deg)}
-#start #menuInicio nav button:focus-visible{box-shadow:inset .3em 0 0 var(--ocre)}
+#start #menuInicio nav button:is(:hover,:focus-visible,.div-foco){transform:translateX(.6em);outline:0}
+#menuInicio nav button:is(:hover,:focus-visible,.div-foco) b{background:var(--tira),#cfc5a8;color:#1c1d19;transform:rotate(-.7deg)}
+#start #menuInicio nav button:is(:focus-visible,.div-foco){box-shadow:inset .3em 0 0 var(--ocre)}
 
 /* ---- elección de vocación: lista a la izquierda, ficha a la derecha y la elegida, de cuerpo entero, al medio ---- */
 #elige{pointer-events:none;padding:3% 4.5%;grid-template:auto 1fr/19em 1fr 26em}
