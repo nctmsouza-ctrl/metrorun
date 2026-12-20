@@ -819,6 +819,7 @@ const CONFIG = {
     lectura: 22,           // letras por segundo que se dan para leer, ya escrito
     minimo: 3.5,           // s que queda a la vista como mínimo
     maximo: 11,            // s como máximo (bitácoras largas)
+    vozRuben: false,       // voz grabada de Rubén. Apagada por decisión de Matías (2026-12-20): solo retrato y texto, y no se pide ningún video. true la reactiva
     cola: 4                // cuántos avisos esperan su turno
   },
   pantalla: {

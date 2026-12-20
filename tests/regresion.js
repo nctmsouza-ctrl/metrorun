@@ -1088,15 +1088,14 @@ const PRUEBAS = {
       errores: errs
     }, r);
   },
-  // Rubén por radio: da la misión al partir y al ganar la torre, un holograma por frase y por partida, pegado a la ventanita y sin tapar nada; con o sin los videos (no van en el repositorio)
+  // Rubén por radio: da la misión al partir y al ganar la torre, un holograma por frase y por partida, pegado a la ventanita y sin tapar nada; solo retrato y texto: la voz está apagada y no se pide ningún video
   async radioRuben(b) {
     const { p, errs } = await abrir(b);
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && AVZ.on);
-    await p.waitForFunction(() => Object.values(RUBEN_RADIO.vids).length === 4 && Object.values(RUBEN_RADIO.vids).every(v => v.falla || v.readyState >= 2), null, { timeout: 30000 });
     const r = await p.evaluate(() => {
       const R = RUBEN_RADIO, voces = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.voz).join(), vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, a = AVZ.a;
       AVZ.C.guarda = 'torreMedica'; AVZ.prueba = false; let piso = null; rubenPiso = () => piso; // la escena chica no trae la torre médica: se hace como si estuviera
-      const videos = Object.values(R.vids).filter(v => !v.falla).length;
+      const videos = document.querySelectorAll('#rubenHolo video').length, muda = !CONFIG.radio.vozRuben;
       vacia(); rubenRadioNueva(); const antes = voces() === ''; rubenPaso(5.1); const parte = voces() === 'salida_base,asigna_torre,rumbo_torre';
       const holo = document.getElementById('rubenHolo'), rad = document.getElementById('radio');
       holo.style.transition = 'none'; const q = holo.getBoundingClientRect(), w = rad.getBoundingClientRect(), S = document.getElementById('stage').getBoundingClientRect();
@@ -1111,10 +1110,10 @@ const PRUEBAS = {
       trenSuceso({ t: 'tablero', n: 3 }); const clave = voces() === 'hp_apagon' && RADIO.va.urge; vacia();
       trenSuceso({ t: 'boca', como: 'corta' }); trenPaga('corta', 1); const fin = voces() === 'hp_corta,hp_vence,hp_botin'; vacia();
       const textos = Object.values(RUBEN_GUION).every(g => g.txt);
-      return { videos, tapa, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, pide, repite, clave, fin, textos } };
+      return { videos, tapa, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, pide, repite, clave, fin, textos } };
     });
-    const foto = await p.evaluate(() => RUBEN_RADIO.foto.naturalWidth > 0);
-    await p.close(); return Object.assign({ ok: foto && !errs.length && Object.values(r.pruebas).every(Boolean), foto, errores: errs }, r);
+    const foto = await p.evaluate(() => RUBEN_RADIO.foto.naturalWidth > 0), pedidos = await p.evaluate(() => performance.getEntriesByType('resource').filter(q => /modelos\/radio/.test(q.name)).length);
+    await p.close(); return Object.assign({ ok: foto && !pedidos && !r.videos && !errs.length && Object.values(r.pruebas).every(Boolean), foto, pedidos, errores: errs }, r);
   },
   // pantalla limpia: al pegar no salen números, barra ni nombre, y solo pasan los avisos imprescindibles
   async pantallaLimpia(b) {

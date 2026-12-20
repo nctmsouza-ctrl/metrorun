@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/ruben-radio.js — Rubén Balacera por radio: lo que dice, cuándo lo dice y su holograma verde, justo arriba de la ventanita de radio.
    Única entrada: rubenDice(evento). La frase sale en la ventanita (radio.js), que pone el turno y los subtítulos; aquí va solo la imagen y la voz.
-   Voz grabada: modelos/radio/ruben-<evento>.webm. Esos videos NO van al repositorio, que es público: viven en el PC de Matías. Sin el video se ve su retrato, sin voz.
+   Voz grabada: modelos/radio/ruben-<evento>.webm. Esos videos NO van al repositorio, que es público: viven en el PC de Matías. Hoy está apagada (CONFIG.radio.vozRuben): solo retrato y texto.
    Solo del lado del cliente: en red cada uno lo ve en su PC, con los sucesos que ya manda el servidor. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 // voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por grabar
@@ -82,7 +82,7 @@ const rubenDura=ev=>{const v=RUBEN_RADIO.vids[ev];return v&&!v.falla&&isFinite(v
 function rubenRadioNueva(){
   const R=RUBEN_RADIO;R.dichas.clear();R.inicio=5;
   RADIO.cola=RADIO.cola.filter(m=>!m.voz);if(RADIO.va?.voz)radioAbrir(RADIO.cola.shift()||null);
-  for(const ev in RUBEN_GUION){
+  if(CONFIG.radio.vozRuben)for(const ev in RUBEN_GUION){
     if(!RUBEN_GUION[ev].voz||R.vids[ev])continue;
     const v=R.vids[ev]=document.createElement("video");
     v.playsInline=true;v.preload="auto";v.style.display="none";
