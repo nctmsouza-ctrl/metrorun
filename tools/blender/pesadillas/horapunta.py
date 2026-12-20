@@ -37,7 +37,7 @@ def manto(C, P):
     g = gris(C); a = np.clip(0.26 + g * 0.8, 0, 1) ** 1.5 * np.array((0.40, 0.39, 0.47)) + np.array((0.018, 0.016, 0.024)); return a + (g * np.array((0.50, 0.45, 0.39)) - a) * (0.7 * rampa(2.3, 0.2, P[:, 2] + 0.5 * ruido(P, 1.3)))[:, None]
 def palido(C, P):
     """los brazos: piel de cera que sale del manto oscuro"""
-    g = gris(C); a = np.clip(0.44 + g * 0.6, 0, 1) * np.array((0.86, 0.77, 0.70)); return a + (manto(C, P) - a) * rampa(6.6, 7.7, P[:, 2] + 0.5 * ruido(P, 1.6))[:, None]
+    g = gris(C); a = np.clip(0.5 + g * 0.42, 0, 1) * (0.9 + 0.1 * rampa(-0.3, 0.3, ruido(P, 2.2)))[:, None] * np.array((0.80, 0.71, 0.64)); return a + (manto(C, P) - a) * rampa(6.6, 7.7, P[:, 2] + 0.5 * ruido(P, 1.6))[:, None]
 
 
 PUESTOS = []   # dónde va cada persona del modelo aparte: [cuál, huesos y pesos, lugar, giro, tamaño, hacia dónde da, 1 si es pálida]
@@ -77,10 +77,11 @@ def cabellera():
     col = lambda p, n: mezcla("#1d1718", "#060506", 0.5 + 0.9 * nz(V((p.x * 11, p.y * 11, p.z * 0.7)))); random.seed(9)
     for s, n in ((-1, "L"), (1, "R")):
         rg = r_auto(["pe" + n, "pa" + n, "pi" + n], 0.5)
-        for k in range(24):
-            u = (k + 0.5) / 24; j = lambda a: random.uniform(-a, a); fin = random.uniform(3.4, 6.4) + 1.4 * abs(u - 0.4); P = [(s * (0.12 + 0.25 * u), 0.95 - 0.9 * u, 11.78 - 0.1 * u), (s * (0.82 + 0.12 * u) + j(0.05), 1.2 - 1.3 * u, 11.15 + j(0.1)), (s * (1.0 + 0.22 * u) + j(0.1), 1.3 - 1.35 * u, 10.1)]
-            P += [(s * (1.25 + 0.75 * u) + j(0.16), 1.4 - 1.0 * u + j(0.12), 8.5), (s * (1.4 + 0.8 * u) + j(0.2), 1.15 - 0.55 * u + j(0.14), 6.9), (s * (1.5 + 0.8 * u) + j(0.35), 1.2 - 0.6 * u + j(0.2), fin)]; w = random.uniform(0.1, 0.24)
+        for k in range(44):
+            u = (k + 0.5) / 44; j = lambda a: random.uniform(-a, a); fin = random.uniform(3.4, 6.4) + 1.4 * abs(u - 0.4); P = [(s * (0.12 + 0.25 * u), 0.95 - 0.9 * u, 11.78 - 0.1 * u), (s * (0.82 + 0.12 * u) + j(0.05), 1.2 - 1.3 * u, 11.15 + j(0.1)), (s * (1.0 + 0.22 * u) + j(0.1), 1.3 - 1.35 * u, 10.1)]
+            P += [(s * (1.25 + 0.75 * u) + j(0.16), 1.4 - 1.0 * u + j(0.12), 8.5), (s * (1.4 + 0.8 * u) + j(0.2), 1.15 - 0.55 * u + j(0.14), 6.9), (s * (1.5 + 0.8 * u) + j(0.35), 1.2 - 0.6 * u + j(0.2), fin)]; w = random.uniform(0.06, 0.15)
             pieza(F().loft([V(p) for p in P], [(w * 0.7, 0.05), (w, 0.07), (w * 1.1, 0.08), (w * 1.1, 0.08), (w * 0.9, 0.06), (0.02, 0.012)], 0.01, arriba=(s * 0.5, 0.8, 0)), col, "pa" + n, "pelo", liso=True, regla=rg, prio=0.7)
+    random.seed(9); [random.random() for _ in range(528)]   # deja el azar como estaba: la gente sigue en su puesto
 
 
 def halo():
@@ -96,7 +97,9 @@ def halo():
 
 def hojas():
     """las puertas del pecho: pintura crema saltada, ventana con luz sucia detrás, goma negra al medio"""
-    vid = lambda p, n: mezcla(mezcla("#b07a34", "#4a2c12", ss(-0.25, 0.35, nz(p * 2.6))), "#140c08", 0.85 * ss(0.1, 0.3, nz(p * 5 + V((4, 1, 7)))))
+    def vid(p, n):   # vidrio empañado: luz al centro, mugre en los cantos y chorreos que bajan
+        x = abs(abs(p.x) - 0.6) / 0.36; z = abs(p.z - 7.15) / 0.93; bo = ss(0.45, 1.0, max(x, z) + 0.12 * nz(p * 4)); ch = ss(0.05, 0.4, nz(V((p.x * 13, 3.0, p.z * 0.8)))); c = mezcla("#c08a42", "#7a4a1e", ss(-0.4, 0.5, nz(p * 1.4) + 0.4 * (7.15 - p.z)))
+        return mezcla(mezcla(c, "#3a2210", 0.65 * ch), "#120a07", 0.92 * bo)
     for s, n in ((-1, "L"), (1, "R")):
         b = "pu" + n; x0 = s * 0.6; q = dict(sem=7 + s, r=0.04); y = 0.42
         placa((x0, y, 5.72), (1.08, 0.16, 1.05), "#b7ac90", b, tris=110, canal=0.26, **q); placa((x0, y, 8.2), (1.08, 0.16, 0.3), "#b7ac90", b, tris=70, **q)
