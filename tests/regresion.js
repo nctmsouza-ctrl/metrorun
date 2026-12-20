@@ -22,6 +22,19 @@ async function abrir(b, url = URL) {
 const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos', armasPulidas: 'modelos' };
 const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas', 'tren']);
 const PRUEBAS = {
+  // F4: vista de depuración de la física. Con una criatura cerca dibuja cajas, cuerpos y la grilla pisable, escribe lo que piensa y al apagarla no deja nada
+  async depurarFisica(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started);
+    await p.evaluate(() => { const s = __cv.st; spawnZombieAt(Object.keys(PES_T)[0], s.x + 6, s.z + 3, { lvl: 1, forzar: true }); addBox(s.x + 3, 0, s.z - 3, 2, 2, 2); });
+    await p.keyboard.press('F4'); await p.waitForTimeout(600);
+    const r = await p.evaluate(() => { const g = scene.getObjectByName('depurarFisica'), n = g ? g.children.map(o => o.geometry.attributes.position ? o.geometry.attributes.position.count : 0) : []; return { n, texto: (document.getElementById('depurarFisica') || {}).textContent || '' }; });
+    await p.keyboard.press('F4'); await p.waitForTimeout(100);
+    const quedo = await p.evaluate(() => !!scene.getObjectByName('depurarFisica') || !!document.getElementById('depurarFisica'));
+    await p.close();
+    const ok = r.n.length === 4 && r.n[0] > 0 && r.n[1] > 0 && r.n[3] > 0 && /criaturas/.test(r.texto) && !quedo && !errs.length;
+    return { ok, vertices: r.n, quedo, errores: errs };
+  },
   // texturas de fotos: las llevan todos los edificios, a su escala, con el desgaste pintado por posición; lo cerrado (LJ_MAT) usa esos mismos materiales
   async edificiosFotos(b) {
     const { p, errs } = await abrir(b);

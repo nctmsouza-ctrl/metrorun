@@ -28,7 +28,7 @@ Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: 
 - **Puertas:** `js/mundo/puertas.js` (número fijo, estado en `PUE.sala.est`, también en el servidor) y `js/juego/puertas-vista.js`.
 - **Personajes:** huesos movidos por código (`poseCharacter`, `footIK`) y malla con pesos hecha en Blender. Armas: `ARMAS3D`.
 - **Modelos en el juego:** `npm run modelos` los comprime dentro de `modelos/modelos.js`; los `.glb` no se achican a mano. Los `.glb` del juego traen posiciones comprimidas: importados tal cual en Blender salen aplastados.
-- **Depurar:** `window.__cv` expone `st, cam, P, boxes, USE, renderer…`.
+- **Depurar:** `window.__cv` expone `st, cam, P, boxes, USE, renderer…`. **F4** dibuja cajas de choque, cuerpos, rutas y la grilla pisable de la criatura más cercana (`js/juego/depurar-fisica.js`).
 
 ## Medidas
 1 unidad = 1 m. Norte = −z. Origen = cruce de Pajaritos con 5 de Abril. Un piso = 3 m.
