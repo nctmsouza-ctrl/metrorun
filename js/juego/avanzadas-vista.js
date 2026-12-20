@@ -252,7 +252,7 @@ function avzContar(L){
     else if(e.t==="vencido"){
       const q=AVZ.a.autores,n=k=>q[k]&&vocInfo(q[k])?.nombre||"—";
       radio(C.nombre+" GANADA","La Torre es de ustedes. Arriba hay una caja. La ganaron, arriba: "+n("arriba")+"; adentro: "+n("adentro")+"; afuera: "+n("afuera")+".","#83ffd7");
-      addXP(enRed?e.xp[red.id]||0:C.xp);guarda=true;
+      addXP(enRed?e.xp[red.id]||0:C.xp);guarda=true;rubenTorreLista();
     }
   }
   if(guarda)avanzadasGuardar();
@@ -264,6 +264,7 @@ function updAvanzadas(dt){
   avzHueco();
   if(st.trF===1||st.trF===4)cam.yaw+=torreGiro(cam.yaw,trepaDe(AVZ.C.trepa).g)*Math.min(1,8*dt); // la cámara queda a la espalda
   if(!paused&&escenas.current==="superficie"){
+    rubenPaso(dt);
     if(!enRed){const L=avanzadaPaso(AVZ.a,dt);avzRuido(L);avzContar(L);
       if(MJ.g&&MJ.dueno==="torre"&&!AVZ.a.trabajos.has(0))minijuegoCerrar();}
     AVZ.oido=avzZumbido();

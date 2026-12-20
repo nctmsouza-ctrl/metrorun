@@ -17,7 +17,7 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 **Hecho (2026-12-19), por jugar:** se sale con 10 min de aire (nivel 1 fijo; los minutos de los tres niveles están en `CONFIG.aire.filtro`). PM-01 lo rellena en 8 s. Hay cuatro compresores en la calle (`CONFIG.aire.compresores`): +40 % cada uno, una vez por jugador y por salida. Al 25 % Rubén pide volver. Falta la mejora a nivel 2 y 3. Prueba: `node tests/aire.js`.
 
 ## Misiones
-1. Las primeras las asigna **Rubén por radio** y sirven de tutorial.
+1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».
 2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.
 
 ### «Deje bajar antes de subir» (hecha, por jugar)

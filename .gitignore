@@ -15,3 +15,6 @@ modelos/.cache/
 tmp-fotos-pesadillas/
 tmp-texturas-streetview/
 tools/texturas/fotos/
+
+# voces de Rubén: el repositorio es público y la grabación no se publica; viven en el PC de Matías (js/juego/ruben-radio.js)
+modelos/radio/

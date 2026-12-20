@@ -46,6 +46,8 @@ for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, 
     res.setHeader('Cache-Control', /\.(png|webp|jpg|jpeg)$/i.test(filePath) ? 'public, max-age=300' : 'no-store');
   }
 }));
+// las voces de Rubén no van en el repositorio: si faltan, respuesta vacía y el juego muestra su retrato (js/juego/ruben-radio.js)
+app.get(/^\/modelos\/radio\//, (req, res) => res.status(204).end());
 
 const servidor = app.listen(PORT, '0.0.0.0', err => {
   if (err) { console.error(err.code === 'EADDRINUSE' ? `El puerto ${PORT} ya está en uso: ¿hay otra ventana con npm start?` : err.message); process.exit(1); }

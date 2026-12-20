@@ -25,7 +25,7 @@ Los edificios desarrollados (interior o detalle propio) llevan fotos en estuco, 
 `js/core/postproceso.js`: oclusión ambiental, grano, bloom y ajustes en el panel (T). **F3** muestra FPS y ms por cuadro.
 
 ## Sonido
-Hecho por código, sin archivos (`js/core/audio.js`). Las voces de Rubén por radio están en pausa (`personajes.md`). Falta decidir la música del inicio.
+Hecho por código, sin archivos (`js/core/audio.js`). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.
 
 ## Cuidado
 Fotos y capturas, solo si Matías las pide. Él juzga jugando.

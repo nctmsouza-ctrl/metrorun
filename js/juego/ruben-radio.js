@@ -1,0 +1,105 @@
+/* Metrorunners · js/juego/ruben-radio.js — Rubén Balacera por radio: lo que dice, cuándo lo dice y su holograma verde, justo arriba de la ventanita de radio.
+   Única entrada: rubenDice(evento). La frase sale en la ventanita (radio.js), que pone el turno y los subtítulos; aquí va solo la imagen y la voz.
+   Voz grabada: modelos/radio/ruben-<evento>.webm. Esos videos NO van al repositorio, que es público: viven en el PC de Matías. Sin el video se ve su retrato, sin voz.
+   Solo del lado del cliente: en red cada uno lo ve en su PC, con los sucesos que ya manda el servidor. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+// voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por grabar
+const RUBEN_GUION={
+  salida_base:{voz:1,txt:"Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?"},
+  // misión 1: la torre médica
+  asigna_torre:{txt:"Primera pega: la torre médica del mall grande. Está sin corriente. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
+  rumbo_torre:{voz:1,txt:"Búsquense un cafecito, sí, pero del bueno. Si no es de tarro, se los puedo pagar bien."},
+  entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
+  piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querís fiesta."},
+  torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Buena pega."},
+  // misión 2: «Deje bajar antes de subir» (los sucesos, en tren-vista.js)
+  asigna_metro:{txt:"Ahora hay algo moviéndose por la línea. Bajen a PM-01 y hablen conmigo, en la guardia."},
+  hp_pide:{txt:"¿Los sienten? Son los que nunca alcanzaron a bajarse. Andan todos juntos, por la línea."},
+  hp_tableros:{txt:"Bajen al andén y prendan tres tableros: uno en cada punta y otro abajo, en las vías. Cuando tiemble, fuera del foso."},
+  hp_entra:{txt:"Ya están en el andén. El tablero de las vías, justo después de que pase. No antes."},
+  hp_tablero1:{txt:"Uno. Cada vez que prenden algo, se apura."},
+  hp_tablero2:{txt:"Dos. Falta uno. Ojo con las vías."},
+  hp_apagon:{urge:1,txt:"Se cortó la luz. Viene entera, por los andenes también. ¡A las escaleras, arriba!"},
+  hp_sale:{txt:"Pasó. Va a salir por la boca de Pajaritos."},
+  hp_avenida:{txt:"Suban a la avenida y prendan los tres parlantes. Que crea que llega el tren."},
+  hp_parlante1:{txt:"Suena. Los de la calle también lo escuchan: cúbranse."},
+  hp_parlante2:{txt:"Otro más y sale."},
+  hp_decision:{txt:"Está debajo de ustedes. En la boca hay dos palancas: la despiertan entera, o le cortan una luz y sale herida. Ustedes eligen."},
+  hp_entera:{urge:1,txt:"Entera, entonces. Que Dios los pille arriba de algo."},
+  hp_corta:{urge:1,txt:"Le cortaron una. Va a salir con menos, y enojada."},
+  hp_vuelve:{txt:"Se volvió a hundir. Las palancas siguen ahí, cuando quieran."},
+  hp_vence:{txt:"Se están bajando. Uno por uno... Al fin alguien los dejó bajar."},
+  hp_botin:{txt:"Lo que traían es de ustedes. Vuelvan enteros."},
+  hp_lista:{txt:"Se siente movimiento en la línea otra vez. Cuando quieran, conversamos."}
+};
+const RUBEN_RADIO={el:null,foto:null,vids:{},va:null,dichas:new Set(),inicio:0};
+// cada evento sale con holograma una vez por partida. repite: si la misión se hace de nuevo, la instrucción vuelve, pero solo escrita
+function rubenDice(ev,repite){
+  const R=RUBEN_RADIO,g=RUBEN_GUION[ev],ya=R.dichas.has(ev);
+  if(!g||ya&&!repite)return;
+  R.dichas.add(ev);radio(g.txt,g.txt,g.urge?"#ff5060":"#ffcf8a","RUBÉN",ya?"":ev);
+}
+/* ---- el holograma: lo abre y lo cierra la ventanita (radioAbrir) ---- */
+function rubenRadioArmar(){
+  const R=RUBEN_RADIO;
+  R.el=document.createElement("div");R.el.id="rubenHolo";R.el.hidden=true;
+  R.foto=document.createElement("img");R.foto.src="img/radio/ruben.webp";R.foto.alt="";
+  R.el.append(R.foto,document.createElement("i"));$("stage").appendChild(R.el);
+}
+// m: el mensaje que se abre, o null si la ventanita se cierra
+function rubenHolo(m){
+  const R=RUBEN_RADIO,va=m&&m.voz||null;if(!R.el)return;
+  if(R.va&&R.vids[R.va])R.vids[R.va].pause();
+  R.va=va;clearTimeout(R.cierra);
+  if(!va){R.el.classList.remove("on");R.cierra=setTimeout(()=>R.el.hidden=true,400);return;}
+  const v=rubenVoz(va);
+  for(const k in R.vids)R.vids[k].style.display=R.vids[k]===v?"":"none";
+  R.foto.style.display=v?"none":"";
+  R.el.style.bottom=$("stage").clientHeight-RADIO.el.offsetTop+6+"px"; // pegado arriba de la ventanita, mida lo que mida
+  R.el.hidden=false;void R.el.offsetWidth;R.el.classList.add("on");
+  if(!v)return;
+  if(v.currentTime)v.currentTime=0;v.muted=typeof AUD_MUTED!=="undefined"&&AUD_MUTED;v.volume=1;
+  v.play().catch(()=>{if(R.va===va){v.muted=true;v.play().catch(()=>{});}});
+}
+// el video de ese evento, si está y ya se puede ver
+function rubenVoz(ev){const v=RUBEN_RADIO.vids[ev];return v&&!v.falla&&v.readyState>=2?v:null;}
+const rubenDura=ev=>{const v=RUBEN_RADIO.vids[ev];return v&&!v.falla&&isFinite(v.duration)?v.duration+0.4:0;}; // s que la ventanita tiene que esperar a la voz
+
+// partida nueva (startGame): puede volver a decir todo. Los videos se piden aquí, para que cada transmisión parta al instante
+function rubenRadioNueva(){
+  const R=RUBEN_RADIO;R.dichas.clear();R.inicio=5;
+  RADIO.cola=RADIO.cola.filter(m=>!m.voz);if(RADIO.va?.voz)radioAbrir(RADIO.cola.shift()||null);
+  for(const ev in RUBEN_GUION){
+    if(!RUBEN_GUION[ev].voz||R.vids[ev])continue;
+    const v=R.vids[ev]=document.createElement("video");
+    v.playsInline=true;v.preload="auto";v.style.display="none";
+    v.addEventListener("error",()=>{v.falla=true;});
+    v.src="modelos/radio/ruben-"+ev+".webm";v.load();R.el.insertBefore(v,R.el.lastChild);
+  }
+}
+
+/* ---- las primeras misiones las da él, por radio ---- */
+const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
+const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
+function rubenSalida(){if(rubenCampana()){rubenDice("salida_base");rubenAsigna();}}
+function rubenAsigna(){ // la que toca ahora
+  if(!rubenCampana())return;
+  if(!rubenTorreGanada()){rubenDice("asigna_torre");rubenDice("rumbo_torre");}
+  else if(TREN.p.fase===TREN_FASE.lista)rubenDice("asigna_metro");
+}
+function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");rubenAsigna();}}
+// en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea
+function rubenPiso(s){
+  const y=ptSuelo(s.x,s.z,s.y),e=s.x-25,n=12-s.z,[e0,n0,e1,n1]=PJ_NUCLEO;
+  if(y!==null){const k=Math.round((y-PJ_PAR)/PT.H)+1;return k>PT.NF?null:k;}
+  return s.y<PJ_PAR&&e>e0&&e<e1&&n>n0&&n<n1?0:null;
+}
+function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
+  const R=RUBEN_RADIO;
+  if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
+  if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
+  const k=rubenPiso(st);if(k===null)return;
+  rubenDice("entra_torre");
+  if(k===6)rubenDice("piso6");
+}
+rubenRadioArmar();

@@ -46,6 +46,12 @@
 #radio[data-tono=peligro] b{background-color:var(--oxido)}
 #radio p{margin:.45em 0 0;font-size:1.2em;line-height:1.35}
 #radioFalta{visibility:hidden}
+/* Rubén por radio: holograma verde pegado arriba de la ventanita (ruben-radio.js le da la altura) */
+#rubenHolo{position:absolute;left:1.4em;bottom:19.5em;z-index:4;width:11em;height:11em;overflow:hidden;background:#010703;box-shadow:0 0 0 1px #3dff7a55,0 0 1.4em #2bff6a33;pointer-events:none;opacity:0;transform:scaleY(.03);transition:opacity .15s,transform .15s}
+#rubenHolo.on{opacity:.93;transform:none}
+#rubenHolo :is(video,img){display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen}
+#rubenHolo i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 2px,#3dff7a12 2px 3px);animation:rubenParpadeo 3.1s steps(1) infinite}
+@keyframes rubenParpadeo{0%,90%,100%{opacity:1}91%{opacity:.25}93%{opacity:.8}95%{opacity:.4}}
 /* jefe: una línea fina con su nombre, solo mientras pelea (CONFIG.pantalla.barraJefe) */
 #bossbar:not([hidden]){position:absolute;left:50%;top:2.2em;transform:translateX(-50%);width:20em;color:var(--papel);z-index:1;pointer-events:none;opacity:.85}
 #bbn{display:block;margin-bottom:.35em;font:600 condensed 1.05em/1 var(--letrero);letter-spacing:.14em;text-align:center;text-shadow:0 0 4px #000,0 1px 2px #000}

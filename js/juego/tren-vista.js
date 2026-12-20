@@ -3,6 +3,7 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const TREN={p:nuevoTren(),g:null,luces:null,apaga:0,ola:null,dicho:{},callo:0,acc:"",aviso:0,fase:-1};
+// lo que dice en cada momento está en RUBEN_GUION (ruben-radio.js); aquí, solo lo que grita en el apuro: escrito y sin holograma
 const ruben=(frase,urge)=>radio(frase,frase,urge?"#ff5060":"#ffcf8a","RUBÉN");
 // lo que canta en la pelea: [frase, cuántas veces la dice]
 const TREN_CANTA={
@@ -54,25 +55,25 @@ function trenSuceso(e){
   const p=TREN.p,abajo=trenAbajo(players[0]);
   switch(e.t){
     case"pide":TREN.dicho={};if(enRed)p.pasa=TR_.primera;sfx("radio");
-      ruben("¿Los sienten? Son los que nunca alcanzaron a bajarse. Andan todos juntos, por la línea.");
-      ruben("Bajen al andén y prendan tres tableros: uno en cada punta y otro abajo, en las vías. Cuando tiemble, fuera del foso.");break;
+      rubenDice("hp_pide",true);
+      rubenDice("hp_tableros",true);break;
     case"tablero":sfx("recoge");if(abajo)tone(60,90,1.2,"sawtooth",0.05);
-      ruben(e.n===1?"Uno. Cada vez que prenden algo, se apura.":e.n===2?"Dos. Falta uno. Ojo con las vías.":"Se cortó la luz. Viene entera, por los andenes también. ¡A las escaleras, arriba!",e.n===3);break;
+      rubenDice(["","hp_tablero1","hp_tablero2","hp_apagon"][e.n],true);break;
     case"aviso":if(enRed)p.pasa=TR_.aviso;if(abajo){sfx("tren",{v:0.9});sfx("viento",{v:0.8});if((TREN.aviso++)<3&&p.fase===TREN_FASE.tableros)ruben("Tiembla. ¡Salgan de las vías!",true);}break;
     case"pasa":if(enRed)p.pasa=0;if(abajo){sfx("tren",{v:e.toda?2.6:1.7});sfx("rompe",{v:e.toda?2.4:1.5});sfx("clamor",{v:e.toda?1.8:1});}break;
-    case"sale":ruben("Pasó. Va a salir por la boca de Pajaritos.");ruben("Suban a la avenida y prendan los tres parlantes. Que crea que llega el tren.");break;
+    case"sale":rubenDice("hp_sale",true);rubenDice("hp_avenida",true);break;
     case"parlante":sfx("recoge");[523,659,784].forEach((h,i)=>setTimeout(()=>tone(h,h,0.5,"sine",0.06),i*260));
-      ruben(e.n<3?["","Suena. Los de la calle también lo escuchan: cúbranse.","Otro más y sale."][e.n]:"Está debajo de ustedes. En la boca hay dos palancas: la despiertan entera, o le cortan una luz y sale herida. Ustedes eligen.");break;
-    case"boca":sfx("clang");ruben(e.como==="entera"?"Entera, entonces. Que Dios los pille arriba de algo.":"Le cortaron una. Va a salir con menos, y enojada.",true);break;
-    case"vuelve":ruben("Se volvió a hundir. Las palancas siguen ahí, cuando quieran.");break;
+      rubenDice(["","hp_parlante1","hp_parlante2","hp_decision"][e.n],true);break;
+    case"boca":sfx("clang");rubenDice("hp_"+e.como,true);break;
+    case"vuelve":rubenDice("hp_vuelve",true);break;
     case"vence":if(enRed?e.xp:true)trenPaga(e.como,e.xp||TR_.xp);break;
-    case"lista":ruben("Se siente movimiento en la línea otra vez. Cuando quieran, conversamos.");break;
+    case"lista":rubenDice("hp_lista",true);break;
   }
 }
 function trenPaga(como,xp){
   const b=enMano(),Q=como==="entera"?TR_.entera:TR_.normal;if(!b)return;
   const id=Q.armas&&darUna(b,Q.armas),L=[...darBotin(b,TR_.da),...darBotin(b,tirarBotin(Q.tabla,Q.tiradas,simRnd))];if(id&&id!=="lleno")L.unshift(ARMAS[id].nombre);
-  ruben("Se están bajando. Uno por uno... Al fin alguien los dejó bajar.");ruben("Lo que traían es de ustedes. Vuelvan enteros.");
+  rubenDice("hp_vence",true);rubenDice("hp_botin",true);
   recogido(L);addXP(xp);sfx("recoge");
 }
 
@@ -114,6 +115,7 @@ function updTren(dt){
   for(const q of TR_.tableros){const o=TREN.g.tab[q.id],si=!!p.tab[q.id],ac=p.fase===F.tableros;o.si+=((si?1:0)-o.si)*Math.min(1,dt*8);o.pal.rotation.x=-2.6*o.si;o.luz.material.emissive.setHex(si?0xffb040:0xd83a20);o.foco.color.setHex(si?0xffb050:0xff4a28);o.foco.intensity=si&&p.fase!==F.barrida?5:ac&&!si?2.2+1.4*Math.sin(t*4):0;}
   for(const q of TR_.parlantes){const o=TREN.g.par[q.id],si=!!p.par[q.id];o.luz.material.emissive.setHex(si?0xffb040:p.fase===F.parlantes&&t%1<0.5?0xff4020:0x200804);if(si&&p.fase<=F.boca&&p.fase>=F.parlantes&&(o.n=(o.n||0)-dt)<0){o.n=4.5;const v=clamp(1-Math.hypot(st.x-q.x,st.z-q.z)/60,0,1);if(v>0.05&&!metro)[392,330].forEach((h,i)=>setTimeout(()=>tone(h,h,0.6,"sine",0.04*v),i*420));}}
   for(const q of TR_.bocas){const o=TREN.g.boca[q.id],ac=p.fase===F.boca;o.foco.intensity=ac?3+Math.sin(t*4):0;o.luz.material.emissive.setHex(ac?q.id==="entera"?0xff3818:0xffb040:0x180804);o.pal.rotation.x=p.fase>=F.jefa&&p.como===q.id?-2.6:0;}
+  if(abajo&&p.fase===F.tableros)rubenDice("hp_entra");
   // apagón: titila cuando viene una pasada y se corta entero antes de la barrida
   if(metro){
     const corto=p.fase===F.barrida?(p.pasa>TR_.barrida-0.9?(Math.sin(t*50)>0?0.7:0.1):0):p.fase===F.tableros&&p.pasa<TR_.aviso&&p.pasa>-trenDura()?0.45+0.4*Math.sin(t*31)*Math.sin(t*7.3):1;

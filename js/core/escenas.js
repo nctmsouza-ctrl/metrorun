@@ -303,6 +303,7 @@ window.createSceneManager = function createSceneManager({
       } else if (prev && prev.id === "metro-pm01" && metroBase && typeof respawnAt === "function") {
         respawnAt(...metroBase.llegadas.calle);
         if (st) st.invuln = 2;
+        if (typeof rubenSalida === "function") rubenSalida(); // Rubén saluda por radio al salir del refugio y manda a la torre médica
       }
     },
     onRespawn() {
