@@ -72,7 +72,7 @@ const ARMAS3D=(()=>{
     cerrojo:{porte:"largo",c:[0,0.024,-0.3],atras:0.15,cul:[-0.014,0.335],car:[0.02,0.02,-0.03],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
     dardosLarga:{porte:"largo",c:[0,0.029,-0.21],atras:0.08,cul:[-0.004,0.315],car:[0,0.03,-0.02],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
     recortada:{porte:"corto",c:[0,0.034,-0.2],car:[0,0.075,-0.06],fp:[0.17,-0.19,-0.44,0.05,-0.03]},
-    marcadora:{porte:"largo",dedI:[0.3,0.55],c:[0,-0.006,-0.14],cul:[0,0.25],car:[0,0.19,-0.06],fp:[0.18,-0.22,-0.44,0.06,-0.03]}
+    marcadora:{porte:"largo",dedI:[0.3,0.55],c:[0,0.035,-0.25],cul:[0,0.25],car:[0,0.19,-0.06],fp:[0.18,-0.22,-0.44,0.06,-0.03]}
   };
   /* Agarre por defecto para un arma que no declara el suyo (se asume el origen del modelo en la empuñadura, cañón o punta hacia -z, arriba +y).
      Se elige con CONFIG.armas[id].agarre (nombre de esta tabla, o un objeto con los mismos campos de AG), si no con INFO[id].tipo, si no con la ranura. */

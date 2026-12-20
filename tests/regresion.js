@@ -347,8 +347,9 @@ const PRUEBAS = {
       const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { casos: 0, armas: 0, dentro: 0, peorDentro: '', peorPalma: 0, cualPalma: '', peorMuneca: 0, cualMuneca: '', quieto: true, dosManosCorre: 1, suelta: 1, braceo: 9, retoma: 0, tex: true, defecto: true };
       const ids = ARMAS3D.ids.filter(id => ARMAS3D.INFO[id]); d.armas = ids.length;
       for (const id of ids) ARMAS3D.malla(id);
-      await new Promise(r => setTimeout(r, 1500));
-      for (const id of ids) { const m = ARMAS3D.malla(id).children[0].material; if (!(m.map && m.normalMap && m.roughnessMap)) d.tex = false; }
+      const conTex = () => ids.every(id => { const m = ARMAS3D.malla(id).children[0].material; return m.map && m.normalMap && m.roughnessMap; });   // espera la carga real (tope 15 s), no un tiempo fijo
+      for (let k = 0; k < 150 && !conTex(); k++) await new Promise(r => setTimeout(r, 100));
+      d.tex = conTex();
       const esc = new THREE.Scene();
       for (const v of V) for (const id of ids) for (const modo of ['reposo', 'camina', 'apunta', 'corre']) {
         const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(), A = ARMAS3D.agarre(id); vestirArma(K, id); esc.add(K.player); Object.assign(s, { onGround: true, face: 0, pface: 0, x: 0, y: 0, z: 0 });
