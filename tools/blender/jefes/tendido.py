@@ -34,7 +34,7 @@ for pa, k, pts in CADENAS:
 CAPULLOS = [(0.16, -0.1, 1.4, 0.4), (-0.17, 0.03, 1.36, 0.36), (0.0, -0.27, 1.42, 0.46)]
 for i, (x, y, z, h) in enumerate(CAPULLOS): HU["cap%d" % i] = ("cuerpo", (x, y, z)); PU["cap%d" % i] = (x, y, z - h - 0.12)
 BORNES = [(-0.19, -0.12, 2.36), (0.0, -0.2, 2.4), (0.19, -0.12, 2.36)]   # puntas de los tres bornes: TEN_BORNES en jefe-tendido.js
-PIEL = dict(a="#e2dccf", b="#c2b4a8", frio="#a3a4ae", rojo="#b58c84", mancha="#95828c", sucio=0.06)
+PIEL = dict(a="#c4b7a6", b="#927a6c", frio="#75778a", rojo="#94584f", mancha="#5f4a5a", sucio=0.22)
 
 
 # ------------------------------------------------ colores
@@ -75,7 +75,7 @@ def marcas(Q, N):
 
 
 # ------------------------------------------------ piel
-def pellejo(nom, f, tris, peso, vox=0.006, P=None, usa=None, quema=None, post=None, suav=4, rayo=0.025, hele=False):
+def pellejo(nom, f, tris, peso, vox=0.006, P=None, usa=None, quema=None, post=None, suav=4, rayo=0.025, hele=False, tinta=None):
     """bultos de f (y, si viene, un trozo de la malla humana), fundidos, esculpidos y pintados. quema(Q) 0..1: cuánto se carbonizó"""
     if P is not None:
         bm, _ = malla(P, QUADS, usa); bmesh.ops.holes_fill(bm, edges=[q for q in bm.edges if q.is_boundary], sides=0); bm = afina(bm, 1); me = bpy.data.meshes.new("u"); bm.to_mesh(me); f.bm.from_mesh(me); bpy.data.meshes.remove(me)
@@ -85,6 +85,7 @@ def pellejo(nom, f, tris, peso, vox=0.006, P=None, usa=None, quema=None, post=No
     C = piel_color(Q * 1.1, N, 3.0, ve, g, **PIEL); C = tinte(C, "#f2ece0", 0.35 * rampa(0.5, 0.95, fi)); C = tinte(C, "#7d4a4c", 0.35 * rampa(0.3, 0.0, fi)); C = tinte(C, "#8a3f30", 0.8 * rampa(0.0, 0.5, he)); C = tinte(C, "#f7c98a", rampa(0.75, 1.1, he))
     if quema is not None:   # carbón con grietas donde todavía arde cobrizo
         q = np.clip(quema(Q) + 0.22 * ruido(Q, 10) + 0.1 * ruido(Q, 30), 0, 1); C = tinte(C, "#6d4436", 0.8 * rampa(0.15, 0.4, q)); C = tinte(C, "#17120f", 0.95 * rampa(0.35, 0.65, q)); C = tinte(C, "#b5592c", 0.75 * rampa(0.6, 0.9, q) * rampa(0.8, 0.97, cresta(Q, (17, 17, 9), (7, 1, 3), 3.0, 1)))
+    if tinta: C = tinta(C, Q, ve, fi)
     return parte(nom, bm, tris, np.clip(C, 0, 1), peso, "carne", 1.2, rayo=rayo)
 
 
@@ -181,7 +182,9 @@ def pata(k, hip, kn, an, ft, d):
         g = (-0.75, -0.28, 0.2, 0.68, 2.7)[j]; u = (d * math.cos(g) + side2 * math.sin(g)).normalized(); l = (0.2, 0.25, 0.25, 0.2, 0.15)[j]; z0 = base_.z; g0 = base_ + u * 0.02
         f.tubo([t3(g0), t3(g0 + u * l * 0.42 + V((0, 0, -z0 * 0.12 + 0.02))), t3(g0 + u * l * 0.8 + V((0, 0, -z0 * 0.55))), t3(g0 + u * l + V((0, 0, -z0 + 0.012)))], [0.021, 0.0165, 0.014, 0.006]); f.esf(t3(g0 + u * l * 0.42 + V((0, 0, -z0 * 0.12 + 0.02))), 0.02)
     regla = r_auto([f_, t_, m_], 0.018)
-    pellejo("canilla%d" % k, f, 600, lambda p: regla(p) if p.z > an.z * 0.95 else {m_: 1.0}, 0.0058, quema=lambda Q: rampa(0.95, 0.35, Q[:, 2]), suav=3, post=lambda Q, N: 0.004 * cresta(Q, (40, 40, 6), (k, 1, 1), 2.0, 1.5))
+    def pierna(C, Q, ve, fi):   # rodilla amoratada, venas que bajan y la quemadura que sube desde la mano
+        u = (Q - np.array(kn)) @ np.array(sh) / L1; m = rampa(0.16, 0.0, np.abs(u)) + 0.5 * rampa(0.1, 0.45, ruido(Q, (10, 10, 4), (k, 2, 2))); C = tinte(C, "#5c3e52", 0.6 * np.clip(m, 0, 1)); C = tinte(C, "#352a44", 0.7 * rampa(0.3, 0.9, ve)); return tinte(C, "#3a2019", 0.6 * rampa(0.35, 0.95, u + 0.25 * ruido(Q, 9)) * rampa(0.5, 0.1, fi))
+    pellejo("canilla%d" % k, f, 600, lambda p: regla(p) if p.z > an.z * 0.95 else {m_: 1.0}, 0.0058, quema=lambda Q: rampa(1.2, 0.35, Q[:, 2]), suav=3, tinta=pierna, post=lambda Q, N: 0.004 * cresta(Q, (40, 40, 6), (k, 1, 1), 2.0, 1.5))
     s = math.copysign(1, d.x); tubo([t3(CEN + V((s * 0.1, 0.0, 0.3))), t3(hip.lerp(cr, 0.35) + V((0, 0, -0.02)) + side * 0.1), t3(hip.lerp(cr, 0.75) + V((0, 0, 0.0)) + side * 0.14), t3(cr + side * 0.12 + zz * 0.1)], 0.011, cable, f_, mat="cable", n=4, lados=5, regla=r_auto(["cuerpo", f_, t_], 0.05))
     random.seed(k + 20); q = cr - side * 0.15 - zz * 0.02; l = random.uniform(0.35, 0.65); tubo([t3(q), t3(q + V((0.02, 0.02, -l * 0.5))), t3(q + V((0.05, -0.01, -l)))], 0.007, cable, t_, mat="cable", n=2, lados=4)
 
@@ -200,7 +203,7 @@ def pelo():
         for k in range(19):
             u = k / 18; a = 0.06 + u * 1.75; h = V((s * math.sin(a * 0.5) * 0.05, 0.05 - 0.05 * u, 0.2)); h = cr.find_nearest(h)[0] if cr else h; p0 = M_ @ h; l = random.uniform(0.5, 0.8) * (1.0 - 0.15 * u); x = s * (0.018 + 0.155 * u + random.uniform(-0.01, 0.01)); y = 0.665 - 0.2 * u ** 2 + random.uniform(-0.02, 0.02)
             P = [p0, p0 + V((s * 0.02, 0.03 - 0.03 * u, 0.035)), V((x * 0.95, y, 2.66)), V((x, y + 0.012, 2.46)), V((x * 1.05 + random.uniform(-0.02, 0.02), y + 0.01, 2.72 - l * 0.6)), V((x * 1.1 + random.uniform(-0.04, 0.04), y, 2.72 - l))]
-            tubo([t3(q) for q in P], random.choice((0.0085, 0.0105, 0.0125)), cable, None, mat="cable", n=2, lados=3, regla=regla)
+            tubo([t3(q) for q in P], random.choice((0.0065, 0.0085, 0.011)), cable, None, mat="cable", n=3, lados=5, regla=regla)
             if k % 3 == 0: cy2(0.005, 0.05, t3(P[-1] - V((0, 0, 0.02))), cobre, None, mat="cobre", regla=regla)
         for k in range(7):
             a = 2.0 + k * 0.17; h = V((s * math.sin(a) * 0.08, 0.02 + math.cos(a) * 0.09, 0.175)); h = cr.find_nearest(h)[0] if cr else h; p0 = M_ @ h

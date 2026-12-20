@@ -72,7 +72,7 @@ function sudPoner(e,acc){const a=e.sud;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;i
 
 /* ---- dónde le duele ---- zona: 0 plástico · 1 pecho · 2 cuerpo · 3 bracitos · 10 a 19 máscaras ---- */
 const sudBoca=a=>a.acc==="inhala"&&a.t>0.25||a.acc==="grita"||a.acc==="recupera"&&a.antes==="grita"&&a.t<0.35; // 0,35: lo que demora en cerrarse, y en llegar el aviso por la red
-// centro de cada máscara en el modelo (1 = 5 m), el mismo racimo de tools/blender/jefes/sudario/sudario.py
+// centro de cada máscara en el modelo (1 = 5 m), el mismo racimo de tools/blender/jefes/sudario.py
 const SUD_CARA=[[0,0.25],[0.6,0.15],[-0.6,0.15],[1.2,0.05],[-1.2,0.05],[0.35,-0.25],[-0.35,-0.25],[0,0.62],[0.9,-0.35],[-0.9,-0.35]].map(([g,p])=>[Math.sin(g)*Math.cos(p)*0.13,1.86+Math.sin(p)*0.13,-0.34-Math.cos(g)*Math.cos(p)*0.13]);
 const SUD_PUNTOS=[[1,"chest",0,1.36,-0.2,0.13,0.21],[3,"chest",0.2,1.22,-0.24,0.075,0.14],[3,"chest",-0.2,1.22,-0.24,0.075,0.14],...SUD_CARA.map((p,i)=>[10+i,"head",...p,0.085,0.085])]; // [zona, hueso, x, y, z, ancho, alto]
 const _sp=new THREE.Vector3();

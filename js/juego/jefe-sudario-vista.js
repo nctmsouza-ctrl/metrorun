@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/jefe-sudario-vista.js — el Sudario en pantalla: cuerpo, fauces y máscaras, niebla, sonido, caída y el modo de prueba (?jefe=sudario).
    Las reglas están en jefe-sudario.js; aquí solo se dibuja lo que dice e.sud (acción, tiempo, máscaras y a quién tiene). Las poses: jefe-sudario-anim.js.
-   El cuerpo es modelos/trajes/t_sudario.js (tools/blender/jefes/sudario), con su propio esqueleto y 5 veces más grande. Las telas usan la física de los trajes.
+   El cuerpo es modelos/trajes/t_sudario.js (tools/blender/jefes/sudario.py), con su propio esqueleto y 5 veces más grande. Las telas usan la física de los trajes.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 Object.assign(CONFIG.trajes.telas,{ // sus telas (los demás trajes, en config.js)
@@ -8,6 +8,8 @@ Object.assign(CONFIG.trajes.telas,{ // sus telas (los demás trajes, en config.j
   lonai:{aire:0.6,roce:0.06,forma:0.02,tope:1.2,onda:0.006}, // la lona de adentro
   capucha:{aire:0.7,roce:0.06,forma:0.04,tope:0.9,onda:0.004}
 });
+// acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar
+const SUD_PIEL={grano:4.2,hondo:0.0028,mojado:0.3,luz:0.55,sangre:0x2a0a08,pecho:[0,1.45,-0.02,0.26,0.02]};
 const SUDV={k:0,geo:null,pide:null,caidos:[]}; // k: cuánto de su niebla tiene encima el jugador de este PC (0 a 1)
 // huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Las telas y mangueras vienen en el modelo (extras.cuelgan)
 const SUD_HUESOS={hips:[null,0,0.98,0.02],spine:["hips",0,1.18,0],chest:["spine",0,1.46,-0.07],neck:["chest",0,1.7,-0.2],head:["neck",0,1.8,-0.3]},SUD_ORI={};
@@ -20,7 +22,7 @@ for(const h in SUD_HUESOS)SUD_ORI[h]=SUD_HUESOS[h].slice(1);
 // se pide al caer la tarde, para que aparezca entero y sin pegar el juego
 function sudarioTrae(){
   return SUDV.pide||(SUDV.pide=_trajeArchivo("t_sudario").then(()=>{
-    const g=trajeOnda(glbGeometry("t_sudario"));sudReparte(g);const mt=matPiel(g,undefined,undefined,undefined,true);
+    const g=trajeOnda(glbGeometry("t_sudario"));sudReparte(g);const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,SUD_PIEL);
     return Promise.resolve(g.userData.lista).then(()=>{
       SUDV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false; // escondido en la escena: deja compilado el material y Three no lo bota
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m,new THREE.Sprite(sudNieblaMat()));scene.add(q);
@@ -55,7 +57,7 @@ function sudarioViste(zm){
     m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));raiz.rotation.order="YXZ";
     const K={player:raiz,h,cuelga:trajeCadenas(cad,n=>o[n]),mano:u.mano};K.cuelga.gr=h;
     const B=K.boca=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xc8ff7a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));B.position.set(0,-0.08,-0.14);B.scale.set(0.34,0.6,1);h.chest.add(B);
-    zm.g.add(raiz);zm.K=K;
+    zm.g.add(raiz);zm.K=K;zm.piel=jefePiel(m.material);
   }).catch(()=>{}); // sin el archivo quedan la niebla, las marcas y el sonido
 }
 
@@ -103,7 +105,7 @@ function sudarioAnima(e,dt){
   m.soplo=(m.soplo??1)-dt;if(m.soplo<0&&e.hp>0&&a.acc!=="inhala"&&a.acc!=="grita"){m.sale=!m.sale;m.soplo=1.7+Math.random()*0.5;const v=clamp(1.1-Math.hypot(st.x-e.x,st.z-e.z)/45,0,1);if(v>0.05)sfx("mascaras",{v:v*(a.acc==="traga"?2:1),sale:m.sale});}
   sudNube(e,dt);
   if(!K)return;
-  sudMueve(e,dt);
+  sudMueve(e,dt);m.aire=(m.aire||0)+((a.acc==="muere"?-1:a.acc==="inhala"?1.8:a.acc==="grita"?-1:m.sale?-1:1)-(m.aire||0))*(1-Math.exp(-2.2*dt));if(m.piel)m.piel.mueve(e,m.aire,a.acc==="muere"?Math.max(0,1-a.t/1.5):0.75+0.45*m.aire);
   const h=K.h;for(let i=0;i<SUD_MASC;i++){const v=a.masc&1<<i?1:0.001;h["m"+i].scale.setScalar(v);h["pelo"+i+"0"]?.scale.setScalar(v);}
   // telas: la física de los trajes está hecha para un cuerpo de 2 m; se calcula en chico y más lenta, que es como se mueve algo grande
   const g=e.g,q=g.scale.x;_svP.copy(g.position);g.scale.setScalar(1);g.position.divideScalar(q);K.piso=m.cae?(m.piso||0)/q:undefined;trajeFisica(K,dt*0.5);g.position.copy(_svP);g.scale.setScalar(q);

@@ -7,6 +7,7 @@
    encienden los helechos de la piel y la chispa trepa por los cuernos.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+const TEN_PIEL={grano:4,hondo:0.0028,mojado:0.3,sangre:0x2c0c06,pecho:[0,2.08,-0.34,0.24,0.014]}; // acabado (jefes-piel.js)
 const TENV={pide:null,geo:null,caidos:[],fx:[]};
 // huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/jefes/tendido.py
 const TEN_HUESOS={cuerpo:[null,0,1.75,0.02],cintura:["cuerpo",0,1.8,-0.22],pecho:["cintura",0,2.06,-0.31],cuello:["pecho",0,2.4,-0.36],cabeza:["cuello",0,2.52,-0.43],
@@ -28,7 +29,7 @@ const TEN_LARGO=TEN_PATAS.map(q=>Math.hypot(q[3]-q[0],q[4]-q[1],q[5]-q[2])+Math.
 
 function tendidoTrae(){
   return TENV.pide||(TENV.pide=_trajeArchivo("t_tendido").then(()=>{
-    const g=glbGeometry("t_tendido"),mt=matPiel(g,undefined,undefined,undefined,true);
+    const g=glbGeometry("t_tendido"),mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,TEN_PIEL);
     return Promise.resolve(g.userData.lista).then(()=>{
       TENV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
@@ -42,7 +43,7 @@ function tendidoViste(zm){
     const g=TENV.geo,u=g.userData,{raiz,h,o}=jefxEsqueleto(TEN_HUESOS,TEN_ORI);
     const m=new THREE.SkinnedMesh(g,matPiel(g));
     m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));
+    zm.piel=jefePiel(m.material);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));
     tenLuces(zm,raiz,h);
   }).catch(()=>{}); // sin el archivo quedan las marcas y el sonido
 }
@@ -212,6 +213,7 @@ function tendidoAnima(e,dt){
   // apoyo y velocidad de verdad
   const B=tenBase(e);
   if(m.B0){_tW.set(B.x-m.B0.x,B.y-m.B0.y,B.z-m.B0.z);if(_tW.length()>8)_tW.set(0,0,0);m.vel.lerp(_tW.divideScalar(Math.max(dt,1e-4)),1-Math.exp(-8*dt));}else m.B0={};
+  if(m.piel)m.piel.mueve(e,vivo?Math.sin(t*2.1):-0.5,1+3*tenCarga(a)*(0.7+0.3*Math.sin(t*37)));
   Object.assign(m.B0,B);const v=Math.hypot(m.vel.x,m.vel.y,m.vel.z);
   // la raíz: sobre el apoyo, inclinada según la superficie (en la fachada mira hacia arriba o hacia abajo)
   const p=tenInclina(a);e.g.updateMatrixWorld(true);_tM.copy(e.g.matrixWorld).invert();_tL.set(B.x,B.y,B.z).applyMatrix4(_tM);

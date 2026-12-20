@@ -27,7 +27,7 @@ CADENAS = [("head", "mel", [(0, 0.7, 1.28), (0, 0.66, 0.98), (0, 0.63, 0.66), (0
 for pa, k, pts in CADENAS:
     for i in range(3): HU["%s%d" % (k, i)] = (pa, pts[i]); pa = "%s%d" % (k, i)
     PU[pa] = pts[3]
-PIEL = dict(a="#cfd3c8", b="#93a6a2", frio="#66798a", rojo="#7d6478", mancha="#4a5670", sucio=0.12)
+PIEL = dict(a="#bfc5b7", b="#83958f", frio="#50667a", rojo="#75536a", mancha="#3b465f", sucio=0.28)
 
 
 def bronce(p, n):
@@ -58,13 +58,13 @@ def cuerpo():
         f.tubo([(s * 0.05, 0.2, 1.42), (s * 0.2, 0.15, 1.41), (s * 0.37, 0.15, 1.37)], [0.06, 0.05, 0.065]); f.tubo([(s * 0.07, 0.31, 1.34), (s * 0.2, 0.28, 1.33), (s * 0.36, 0.2, 1.36)], [0.022, 0.02, 0.03])   # trapecio y clavícula
         f.tubo([(s * 0.15, -0.02, 1.4), (s * 0.24, -0.03, 1.31), (s * 0.2, -0.12, 1.18)], [0.028, 0.034, 0.018]); f.esf((s * 0.385, 0.17, 1.345), (0.085, 0.085, 0.09))   # paleta y hombro
     vivo = T0[:, 2] < 0.665; br = lambda l: np.isin(Z, [l + q for q in "sem"] + [l + "d%d" % q for q in range(1, 6)])
-    pellejo("cuerpo", P, vivo & ~br("l") & ~br("r"), f, 4400, solo(peso, ("hips", "spine", "chest", "cuello", "head", "sh", "th", "kn", "an")), 0.0052)
+    pellejo("cuerpo", P, vivo & ~br("l") & ~br("r"), f, 6000, solo(peso, ("hips", "spine", "chest", "cuello", "head", "sh", "th", "kn", "an")), 0.0052)
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
         f = F(16); f.esf((s * 0.395, 0.175, 1.33), (0.08, 0.085, 0.09)); sh, el, wr = (V(HU[b + n][1]) for b in ("sh", "el", "wr"))
         for k in range(4): a = k * 1.57 + 0.4; o = V((math.cos(a), math.sin(a), 0)) * 0.034; f.tubo([t3(el + o * 1.2), t3(el.lerp(wr, 0.4) + o * 1.15), t3(wr + o * 0.7 + V((0, -0.02, 0.05)))], [0.014, 0.017, 0.01])   # cuerdas del antebrazo
         for k in range(2, 5):   # membrana entre los dedos
             a, b = (V([float(q) for q in J["%s-finger-%d-1*" % (l, i)]]) for i in (k, k + 1)); c, d = (V([float(q) for q in J["%s-finger-%d-2*" % (l, i)]]) for i in (k, k + 1)); f.tubo([t3(a.lerp(b, 0.5)), t3(c.lerp(d, 0.5))], [0.013, 0.006])
-        pellejo("brazo" + n, P, br(l), f, 1600, solo(peso, ("sh" + n, "el" + n, "wr" + n)), 0.0044)
+        pellejo("brazo" + n, P, br(l), f, 2300, solo(peso, ("sh" + n, "el" + n, "wr" + n)), 0.0044)
 
 
 def pellejo(nom, P, usa, f, tris, peso, vox):
@@ -82,15 +82,15 @@ def pellejo(nom, P, usa, f, tris, peso, vox):
 
 def rostro():
     i0 = len(L.PARTES)
-    CA.cabeza_real(0, dict(sem=51.3, mujer=0.55, edad=0.05, flaco=0.75, boca=0.07, labios=1.2, abre_ojo=-1.25, sin_ojo=(-1, 1), ojera=1.1, cejas=0.35, pelo_c="#1c1a1c", labio="#5a5878", sangre=0.0, piel=dict(a="#dde0d6", b="#aab8b4", frio="#71849a", rojo="#82708a", mancha="#5a6682", sucio=0.05)), (0, 0, 0), tris=1900)
+    CA.cabeza_real(0, dict(sem=51.3, mujer=0.55, edad=0.05, flaco=0.75, boca=0.07, labios=1.2, abre_ojo=-1.25, sin_ojo=(-1, 1), ojera=1.1, cejas=0.35, pelo_c="#1c1a1c", labio="#5a5878", sangre=0.0, piel=dict(a="#dde0d6", b="#aab8b4", frio="#71849a", rojo="#82708a", mancha="#5a6682", sucio=0.05)), (0, 0, 0), tris=2400)
     traslada(i0, M_)
 
 
 def tapa():
     """por fuera, tapa de alcantarilla; por dentro, aureola: rayos dorados y cuentas. Es lo que se ve cuando la abre"""
     tq = "tapa"; E_ = MT.to_euler(); n = 40; bm = F(n).torno([(0.0, 0.006), (RT_ * 0.94, -0.004), (RT_, -0.012), (RT_ + 0.006, 0.008), (RT_ * 0.97, 0.024), (0.0, 0.03)], c=t3(CT), n=n, rot=E_)
-    L.rigido("tapa", bm, lambda p, nn: bronce(p, nn) if nn.dot(NT) > -0.2 else oro(p, nn), r_fijo(tq), tris=330, mat="bronce")
-    for r, g, z in ((RT_ * 0.98, 0.013, 0.006), (RT_ * 0.66, 0.0065, 0.032), (RT_ * 0.33, 0.0065, 0.032)): aro(r, g, t3(W(0, 0, z)), bronce, tq, rot=E_, mat="bronce", n=36 if r > 0.1 else 18, m=5)
+    L.rigido("tapa", bm, lambda p, nn: bronce(p, nn) if nn.dot(NT) > -0.2 else oro(p, nn), r_fijo(tq), tris=560, mat="bronce")
+    for r, g, z in ((RT_ * 0.98, 0.013, 0.006), (RT_ * 0.66, 0.0065, 0.032), (RT_ * 0.33, 0.0065, 0.032)): aro(r, g, t3(W(0, 0, z)), bronce, tq, rot=E_, mat="bronce", n=48 if r > 0.1 else 24, m=6)
     for k in range(16):   # afuera: dibujo de fierro fundido
         a = k * math.pi / 8 + 0.1; tubo([t3(W(math.cos(a) * r, math.sin(a) * r, 0.031)) for r in (RT_ * 0.36, RT_ * 0.63)], 0.007, bronce, tq, mat="bronce", n=1, lados=4)
         b = a + 0.2; tubo([t3(W(math.cos(b) * r, math.sin(b) * r, 0.028)) for r in (RT_ * 0.7, RT_ * 0.92)], 0.008, bronce, tq, mat="bronce", n=1, lados=4)
@@ -104,7 +104,7 @@ def bomba():
     """corazón de bronce y vidrio atornillado a la espalda: voluta de caracol, ampolla de agua y cañerías como arterias"""
     c, n = V((0, -0.2, 1.4)), V((0, -0.62, 0.78)).normalized(); R = n.to_track_quat("Z", "Y"); RE = R.to_euler(); Q_ = lambda x, y, z: c + R @ V((x, y, z)); P = []; m = 30
     for i in range(m + 1): u = i / m; a = u * 6.9; r = 0.175 - 0.065 * u; P.append((t3(Q_(math.cos(a) * r, math.sin(a) * r, 0.01 + 0.03 * u)), 0.058 * (1 - 0.6 * u) + 0.012))
-    f = F(16); f.tubo([p for p, _ in P], [r for _, r in P]); L.rigido("voluta", f, bronce, r_fijo("chest"), tris=760, mat="bronce")
+    f = F(16); f.tubo([p for p, _ in P], [r for _, r in P]); fo = F(); fo.bm.free(); fo.bm = funde(f, 0.006, 6); L.rigido("voluta", fo, bronce, r_fijo("chest"), tris=1000, mat="bronce")
     pieza(F(20).esf(t3(Q_(0, 0, 0.035)), (0.095, 0.095, 0.08), rot=RE), lambda p, nn: mezcla(mezcla("#1b4a48", "#6fae9a", ss(-0.2, 0.5, nz(p * 11) + 0.5 * nn.dot(n) - 0.3)), "#cfe0c8", 0.5 * ss(0.4, 0.7, nz(p * 30))), "chest", "agua", liso=True)
     for k in range(6): a = k * 1.047; tubo([t3(Q_(math.cos(a) * 0.105, math.sin(a) * 0.105, 0.02)), t3(Q_(math.cos(a) * 0.08, math.sin(a) * 0.08, 0.1)), t3(Q_(0, 0, 0.128))], 0.008, bronce, "chest", mat="bronce", n=2, lados=5)   # jaula del vidrio
     for s in (1, -1):   # cañerías en arco, de la bomba a los hombros y a los costados: se leen como alas cortadas
@@ -120,17 +120,17 @@ def vientre():
         p = V((math.sin(a) * 0.15, 0.05 + math.cos(a) * 0.15, z)); nn = V((math.sin(a), math.cos(a), -0.25)).normalized(); up = (V((0, 0, 1)) - nn * nn.z).normalized(); la = nn.cross(up); up, la = up * math.cos(gi) + la * math.sin(gi), la * math.cos(gi) - up * math.sin(gi); g.esf(t3(p), (0.03,) * 3)
         for j in range(5): w = (j - 2) * 0.36; d = up * math.cos(w) + la * math.sin(w); g.tubo([t3(p + d * 0.02), t3(p + d * (0.075 if 0 < j < 4 else 0.055))], [0.0105, 0.0075])
     dedos_ = BVHTree.FromBMesh(g.bm); Q, N = datos(bm); D = np.array([dedos_.find_nearest(V(q))[3] for q in Q]); ma = rampa(0.02, 0.0, D); ve = cresta(Q + 0.015 * ruido(Q, 8)[:, None], (9, 5, 9), (1, 3, 1), 4.5, 1.2); pon(bm, Q + N * (0.016 * ma + 0.003 * ve)[:, None])
-    C = np.tile(rgb("#16363a"), (len(Q), 1)); C = tinte(C, "#4f8a7c", rampa(-0.2, 0.5, ruido(Q, 5) + 2.2 * (0.86 - Q[:, 2]))); C = tinte(C, "#7fa596", 0.4 * ma); C = tinte(C, "#2b2740", 0.75 * ve * (1 - ma)); parte("vientre", bm, 900, np.clip(C, 0, 1), r_auto(["hips", "spine", "chest"], 0.12), "agua", 1.1, rayo=0.015)
+    C = np.tile(rgb("#16363a"), (len(Q), 1)); C = tinte(C, "#4f8a7c", rampa(-0.2, 0.5, ruido(Q, 5) + 2.2 * (0.86 - Q[:, 2]))); C = tinte(C, "#7fa596", 0.4 * ma); C = tinte(C, "#2b2740", 0.75 * ve * (1 - ma)); parte("vientre", bm, 1300, np.clip(C, 0, 1), r_auto(["hips", "spine", "chest"], 0.12), "agua", 1.1, rayo=0.015)
 
 
 def pelos():
     """el pelo: cae de la cabeza hasta casi tocar el suelo, en mechones pesados de agua"""
     col = lambda p, n: mezcla("#23262a", "#08090b", 0.5 + 0.9 * nz(V((p.x * 150, p.y * 150, p.z * 7)))); random.seed(8); cr = next(p for p in L.PARTES if p.nombre == "cara0").datos.t; ra = []
-    for k in range(115):
+    for k in range(215):
         a = random.uniform(0.95, 2 * math.pi - 0.95); z = random.uniform(0.07, 0.2); h = cr.find_nearest(V((math.sin(a) * 0.09, 0.03 + math.cos(a) * 0.1, z))); ra.append((M_ @ h[0], RM @ h[1]))
-    for k in range(30): a = (k - 14.5) / 14.5 * 1.1; h = cr.find_nearest(V((math.sin(a) * 0.08, 0.03 + math.cos(a) * 0.1, random.uniform(0.155, 0.2)))); ra.append((M_ @ h[0], RM @ h[1]))   # el nacimiento del pelo, partido al medio
+    for k in range(52): a = (k - 25.5) / 25.5 * 1.1; h = cr.find_nearest(V((math.sin(a) * 0.08, 0.03 + math.cos(a) * 0.1, random.uniform(0.155, 0.2)))); ra.append((M_ @ h[0], RM @ h[1]))   # el nacimiento del pelo, partido al medio
     def regla(p): t = max(0.0, min(2.999, (1.28 - p.z) / 0.32)); i = int(t); u = ss(0.5, 1.0, t - i); o = {"mel%d" % i: 1 - u}; o["mel%d" % min(2, i + 1)] = o.get("mel%d" % min(2, i + 1), 0) + u; k = ss(1.2, 1.32, p.z); o = {b: w * (1 - k) for b, w in o.items()}; o["head"] = k; return _lim({b: w for b, w in o.items() if w > 0.003})
-    mechas("melena", ra, lambda p: (p.x * 1.1 + (0.75 if p.x > 0 else -0.75) * ss(0.78, 0.9, p.y), -0.3, -0.8 + 0.4 * ss(0.78, 0.9, p.y)), lambda p: 0.98, 0.058, col, regla, cae=1.5, abre_=0.16, sem=4, tramos=6, grosor=0.013, desorden=0.16, mat="pelo")
+    mechas("melena", ra, lambda p: (p.x * 1.1 + (0.75 if p.x > 0 else -0.75) * ss(0.78, 0.9, p.y), -0.3, -0.8 + 0.4 * ss(0.78, 0.9, p.y)), lambda p: 0.98, 0.034, col, regla, cae=1.5, abre_=0.16, sem=4, tramos=7, grosor=0.011, desorden=0.19, mat="pelo")
 
 
 def velo():
@@ -146,7 +146,7 @@ def velo():
     def roto(Q): x = Q[:, 0]; c = np.stack([x, 0 * x, 0 * x], 1); la = 0.1 + 0.3 * ruido(c, 8, (3, 1, 1)) + 0.1 * ruido(c, 33, (1, 2, 1)) + 0.55 * np.abs(x) ** 1.4; ra = cresta(c + 0.02 * ruido(Q, 7)[:, None], (12, 1, 1), (6, 2, 1), 6, 1) - 0.4 - rampa(0.45, 0.8, Q[:, 2] + 0.14 * ruido(c, 10)); return np.max([la - Q[:, 2], ra * 0.2, 0.16 * ruido(Q, 7, (3, 1, 8)) - 0.075], 0)
     rompe(bm, roto); dobladillo(bm, 0.007); pesos = r_auto(["hips", "velo0", "velo1", "velo2"], 0.07); base_ = tela_usada("#b4c0b4", "#54696a", 8.0, 0.0, barro=0.35, gasta="#e2e6da")
     def color(P, N, h): C = base_(P, N, h); C = tinte(C, "#26382c", 0.85 * rampa(0.42, 0.05, P[:, 2] + 0.12 * ruido(P, 7))); return tinte(C, "#6f8f7c", 0.5 * rampa(0.05, 0.35, ruido(P, (13, 13, 3), (1, 1, 4))))
-    prenda("velo", bm, 1500, color, pesos, "mojada", 1.0, n=1, sem=9, trama=0.8)
+    prenda("velo", bm, 2600, color, pesos, "mojada", 1.0, n=1, sem=9, trama=0.8)
     al = lambda p, n: mezcla("#33452a", "#141c12", 0.5 + 0.8 * nz(p * 30)); random.seed(3); ra = []
     for s in (1, -1):
         for k in range(13): q = V(HU["sh" + ("R" if s > 0 else "L")][1]).lerp(V(HU["el" + ("R" if s > 0 else "L")][1]), random.random()); ra.append((q + V((0, -0.035, -0.02)), V((0, -0.6, -0.4)).normalized()))

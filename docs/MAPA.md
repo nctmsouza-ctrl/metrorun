@@ -1014,29 +1014,33 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:262`
 
-## js/juego/jefe-ariete-vista.js — 15 KB, 185 líneas
+## js/juego/jefes-piel.js — 5 KB, 61 líneas
+_grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
+`JPI:6` `jefeDetalle:10` `JPI_GLSL:17` `jefePiel:21`
+
+## js/juego/jefe-ariete-vista.js — 15 KB, 187 líneas
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
-`ARI_CLAVE:6` `ariCalienta:11` `arieteViste:21` `arieteOye:33` `ariRetumba:34` `arieteSuena:36` `arieteImpacto:73` `ARI_MOMENTO:89` `arieteGuia:99` `ARI_ABRE:107` `arieteAnima:110` `ariNube:148` `arieteBorra:156` `arieteCae:159` `arieteCaidos:164` `arieteProbar:176`
+`ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:12` `arieteViste:22` `arieteOye:34` `ariRetumba:35` `arieteSuena:37` `arieteImpacto:74` `ARI_MOMENTO:90` `arieteGuia:100` `ARI_ABRE:108` `arieteAnima:111` `ariNube:150` `arieteBorra:158` `arieteCae:161` `arieteCaidos:166` `arieteProbar:178`
 
 ## js/juego/jefe-ariete-anim.js — 30 KB, 275 líneas
 _embestida_
 `ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:121` `ariMuestra:151` `ariResorte:159` `ARI_MARCHA:165` `ariPies:166` `ariPosar:205` `ariMueve:229` `ariPisada:272`
 
-## js/juego/jefe-sudario-vista.js — 13 KB, 158 líneas
-_huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Las telas y mangueras vienen e_
-`SUDV:11` `SUD_HUESOS:13` `sudarioTrae:21` `sudReparte:32` `sudarioViste:46` `sudarioSuena:63` `sudarioImpacto:83` `sudarioPierde:93` `sudarioAnima:101` `sudNube:112` `SUD_COLOR:123` `sudarioNiebla:124` `sudarioBorra:130` `sudarioCae:133` `sudarioCaidos:138` `sudarioProbar:150`
+## js/juego/jefe-sudario-vista.js — 13 KB, 160 líneas
+_acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
+`SUD_PIEL:12` `SUDV:13` `SUD_HUESOS:15` `sudarioTrae:23` `sudReparte:34` `sudarioViste:48` `sudarioSuena:65` `sudarioImpacto:85` `sudarioPierde:95` `sudarioAnima:103` `sudNube:114` `SUD_COLOR:125` `sudarioNiebla:126` `sudarioBorra:132` `sudarioCae:135` `sudarioCaidos:140` `sudarioProbar:152`
 
 ## js/juego/jefe-sudario-anim.js — 17 KB, 181 líneas
 _m: las dos manos por igual_
 `SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:45` `sudGuion:51` `sudMuestra:72` `SUD_PASO:80` `sudApoyos:81` `sudPisa:109` `sudLlega:117` `sudMueve:130`
 
-## js/juego/jefe-tendido-vista.js — 30 KB, 357 líneas
+## js/juego/jefe-tendido-vista.js — 30 KB, 359 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`TENV:10` `TEN_HUESOS:12` `TEN_PATAS:15` `TEN_PIE:17` `TEN_GRUPO:25` `TEN_CUERNO:26` `TEN_LARGO:27` `tendidoTrae:29` `tendidoViste:39` `jefxEsqueleto:50` `tenLuces:55` `tenHilo:62` `tenOye:73` `tendidoSuena:74` `tendidoImpacto:102` `tendidoRevienta:112` `tendidoRayo:119` `tenPega:131` `tenPies:147` `tenPisa:198` `tendidoAnima:207` `tenCuelga:310` `tenLatigo:313` `tendidoBorra:326` `tendidoCae:329` `tendidoCaidos:334` `tendidoProbar:346` `tendidoPrecarga:355`
+`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:148` `tenPisa:199` `tendidoAnima:208` `tenCuelga:312` `tenLatigo:315` `tendidoBorra:328` `tendidoCae:331` `tendidoCaidos:336` `tendidoProbar:348` `tendidoPrecarga:357`
 
-## js/juego/jefe-ahogado-vista.js — 21 KB, 242 líneas
+## js/juego/jefe-ahogado-vista.js — 21 KB, 244 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`AHOV:7` `AHO_HUESOS:9` `AHO_APOYO:17` `ahogadoTrae:19` `ahogadoViste:28` `ahoBoca2:37` `ahoOye:45` `ahogadoSuena:46` `ahoSalpica:71` `ahogadoImpacto:72` `ahogadoRevienta:80` `AHO_LIBRE:88` `ahoCuelga:90` `ahogadoAnima:91` `ahoApoyos:184` `ahoPisa:202` `ahogadoBorra:206` `ahogadoCae:209` `ahogadoCaidos:214` `AHO_TAPAS:224` `ahogadoTapas:225` `ahogadoProbar:233`
+`AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:72` `ahogadoImpacto:73` `ahogadoRevienta:81` `AHO_LIBRE:89` `ahoCuelga:91` `ahogadoAnima:92` `ahoApoyos:186` `ahoPisa:204` `ahogadoBorra:208` `ahogadoCae:211` `ahogadoCaidos:216` `AHO_TAPAS:226` `ahogadoTapas:227` `ahogadoProbar:235`
 
 ## js/juego/pesadillas-poses.js — 24 KB, 220 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_

@@ -2,7 +2,7 @@
    Además de la postura: la ola de gente que barre la calle, el viento que corre hacia ella, el brillo de sus tres luces y el temblor del suelo.
    Usa el dibujo en lote de pesadillas-vista.js. Solo navegador. Script clásico. */
 "use strict";
-PESP.horapunta={mancha:4.6,largoM:1,raiz:"base",pecho:"tr2",zanc:4,apoya:0.6,sube:0,peso:0,L:[["shL","elL","wrL",null,[-1,0.5,0.7]],["shR","elR","wrR",null,[1,0.5,0.7]]],
+PESP.horapunta={piel:{doble:false,grano:0.75,hondo:0.014,mojado:0.2,herida:0.7,sangre:0x24090a,pecho:[0,6.4,1.2,2.6,0.07]},mancha:4.6,largoM:1,raiz:"base",pecho:"tr2",zanc:4,apoya:0.6,sube:0,peso:0,L:[["shL","elL","wrL",null,[-1,0.5,0.7]],["shR","elR","wrR",null,[1,0.5,0.7]]],
   debil:[[1,"lu0",[0,0,-0.05],0.42],[2,"lu1",[0,0,-0.05],0.42],[3,"lu2",[0,0,-0.05],0.46]],
   grosor:{base:0.9,tr0:1.5,tr1:1.4,tr2:1.3,tr3:1.1,cr1:0.7,cr2:1,cab:0.7,hal:0.1,man:0.4,pu:0.4,pe:0.3,pa:0.3,pi:0.2,lu0:0.3,lu1:0.3,lu2:0.3,sh:0.7,el:0.55,wr:0.45,de:0.25,f:0.5,g:0.5}};
 for(const b of ["sh","el","wr","de","pu","pe","pa","pi"])for(const l of ["L","R"])PESP.horapunta.grosor[b+l]=PESP.horapunta.grosor[b];
@@ -36,7 +36,7 @@ PES_POSE.horapunta=(e,a,m,g,t,u,k,f)=>{
     case"despierta":{const q=_ps(u/0.9),w=_ps((u-C.despierta*0.45)/0.2),z=1-_ps((u-C.despierta+0.5)/0.5);dobla((0.14*q-0.2*w)*z,0.15*q*z);cab((0.6*q-0.35*w)*z,0,Math.sin(t*31)*0.04*w*z);bo((0.2*q+0.55*w)*z);tiemble(0.07*w*z);g("hal",0,0,Math.sin(t*23)*0.05*w*z);L=[z,-5.8,4+5*q-2*w,-1.5*w];R=[z,5.8,4+5*q-2*w,-1.5*w];for(let i=0;i<10;i++)g("g"+i,Math.sin(t*27+i)*0.4*w);m.rap=16;break;}
     case"sacude":{const q=_ps(u/C.sacude),w=1-_ps((u-C.sacude-0.1)/0.4);tr.forEach((b,i)=>g(b,0,Math.sin(t*(9+q*12)-i)*0.1*q*w,Math.sin(t*(11+q*12)-i*0.8)*0.08*q*w));for(let i=0;i<10;i++)g("g"+i,Math.sin(t*30+i)*0.4*q);L=[q,-5,6,-1];R=[q,5,6,-1];m.rap=24;break;}
   }
-  m.man[0]=L;m.man[1]=R;
+  m.man[0]=L;m.man[1]=R;PESV.L.horapunta?.piel?.mueve(e,Math.sin(t*0.9));
 };
 PES_FORMA.horapunta=(a,m,h,c,e)=>{
   if(!m.bri)m.bri=[0,1,2].map(i=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:horaHalo(),color:0xffd394,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.3}));s.position.z=-0.25;h["lu"+i].add(s);return s;});

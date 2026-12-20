@@ -1,0 +1,60 @@
+/* Metrorunners · js/juego/jefes-piel.js — acabado de cerca de los jefes: son tan grandes que su textura sola se ve borrosa al lado del jugador.
+   Sobre el material de matPiel agrega grano fino (surcos de piel, arrugas de plástico y tela, picaduras de hueso y fierro) según de qué está hecho cada punto,
+   partes húmedas, plástico que deja pasar la luz, heridas que aparecen a medida que pierde vida y el pecho que respira. Todo en el lugar de reposo del modelo: no resbala al moverse.
+   Solo se ve: no toca reglas ni daño. La imagen sale de tools/texturas/jefes.py. Solo navegador. Script clásico. */
+"use strict";
+const JPI={tex:null,
+  // grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto baja la aspereza en las zonas húmedas · luz: cuánta luz cruza el plástico
+  // doble: se dibuja también el revés (telas que cuelgan) · sangre: color de las heridas · pecho: [x, y, z, radio, cuánto se hincha]
+  base:{grano:5,hondo:0.0022,mojado:0.35,luz:0,doble:true,herida:1,sangre:0x3a0508,pecho:[0,1.3,0,0.3,0.012]}};
+function jefeDetalle(){
+  if(JPI.tex)return JPI.tex;
+  const t=JPI.tex=new THREE.Texture();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.flipY=false;
+  const c=mkCanvas(4,4),x=c.getContext("2d");x.fillStyle="#808080";x.fillRect(0,0,4,4);t.image=c;t.needsUpdate=true; // gris: sin grano hasta que llegue (o abriendo el juego sin servidor)
+  if(_isHttp){const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/jefes/detalle.webp";}
+  return t;
+}
+const JPI_GLSL=`uniform sampler2D jTex;uniform vec4 jA,jB;uniform vec3 jSangre;varying vec3 vJP,vJN;
+vec3 jTri(vec3 p,vec3 w){return texture2D(jTex,p.zy).rgb*w.x+texture2D(jTex,p.xz).rgb*w.y+texture2D(jTex,p.xy).rgb*w.z;}
+`;
+// le suma el acabado al material m (el de matPiel). o: lo que cambia de JPI.base. Devuelve lo que se mueve cada cuadro
+function jefePiel(m,o){
+  if(m.userData.jefe)return m.userData.jefe;
+  const O={...JPI.base,...o},P=O.pecho,U={jTex:{value:jefeDetalle()},jA:{value:new THREE.Vector4(O.grano,O.hondo,O.mojado,O.luz)},jB:{value:new THREE.Vector4(0,0,1,0)}, // jB: herida, hinchado, brillo propio, escala del mundo
+    jSangre:{value:new THREE.Color(O.sangre)},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
+  m.onBeforeCompile=sh=>{antes.call(m,sh);Object.assign(sh.uniforms,U);
+    sh.vertexShader="uniform vec4 jB,jPecho;varying vec3 vJP,vJN;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+ vJP=position;vJN=normal;{vec3 q=(position-jPecho.xyz)/jPecho.w;transformed+=normal*jB.y*exp(-dot(q,q));}`);
+    sh.fragmentShader=JPI_GLSL+sh.fragmentShader
+      .replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+ vec3 jW=pow(abs(normalize(vJN)),vec3(4.));jW/=jW.x+jW.y+jW.z;
+ vec3 jF=jTri(vJP*jA.x,jW),jG=jTri(vJP*jA.x*.23+.37,jW);
+ float jMet=smoothstep(.2,.35,metalnessFactor),jPla=smoothstep(.05,.09,metalnessFactor)*(1.-smoothstep(.15,.2,metalnessFactor)),jTel=smoothstep(.72,.86,roughnessFactor)*(1.-jMet);
+ float jCe=1.-smoothstep(.006,.03,max(length(dFdx(vJP)),length(dFdy(vJP)))*jA.x); // de lejos el grano se apaga: si no, titila
+ jF=mix(vec3(.5),jF,.35+.65*jCe);
+ float jPie=(1.-jMet)*(1.-jPla)*(1.-jTel)*smoothstep(.004,.05,dot(diffuseColor.rgb,vec3(.33))); // el pelo negro queda liso
+ vec3 jQ=vec3(jPie,1.5*jPla+.35*jTel,.5*jTel+.5*jMet);float jC0=dot(jTri(vJP*jA.x,jW),jQ); // el relieve se mide un píxel al lado, como el bumpMap de three: con dFdx salía a cuadritos
+ vec2 jD=vec2(dot(jTri((vJP+dFdx(vJP))*jA.x,jW),jQ),dot(jTri((vJP+dFdy(vJP))*jA.x,jW),jQ))-jC0;
+ metalnessFactor*=1.-jPla; // era solo la marca del plástico
+ diffuseColor.rgb*=mix(1.,.72+.5*jF.r,jPie*.6)*mix(1.,.72+.5*jF.b,(jMet+jTel)*.7)*mix(1.,.86+.3*jG.g,jPla);
+ float jHu=smoothstep(.45,.7,jG.r+.25*(jG.b-.5))*(jPie+.5*jMet);
+ roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu,.2,1.);
+ float jHe=0.;
+ if(jB.x>0.){float q=jG.g*.55+jG.b*.45+.18*(jF.r-.5),u=mix(.95,.5,jB.x);jHe=smoothstep(u,u+.07,q)*(jPie+.7*jTel+.5*jPla);float b=smoothstep(u-.09,u,q)*(jPie+.5*jPla);
+  diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(.62,.42,.42),b),jSangre*(.7+.9*jF.r),jHe);roughnessFactor=mix(roughnessFactor,.26,jHe);}`)
+      .replace("#include <clearcoat_normal_fragment_begin>",`{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,normal),r2=cross(normal,a);float d=dot(a,r1);vec2 g=(jD-1.4*vec2(dFdx(jHe),dFdy(jHe)))*jA.y*jB.w*jCe;
+ vec3 n=abs(d)*normal+sign(d)*(g.x*r1+g.y*r2);float l=length(n);if(l>1e-9)normal=normalize(mix(normal,n/l,.9));
+ vec3 v=fwidth(normal);roughnessFactor=sqrt(min(1.,roughnessFactor*roughnessFactor+min(.45,dot(v,v)*.9)));}
+#include <clearcoat_normal_fragment_begin>`)
+      .replace("vec3 totalDiffuse =",`
+#if NUM_DIR_LIGHTS > 0
+ if(jA.w>0.&&jPla>.01){float q=0.;for(int i=0;i<NUM_DIR_LIGHTS;i++){q+=max(0.,dot(-normal,directionalLights[i].direction))*dot(directionalLights[i].color,vec3(.33));}
+  totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.98,.86)*min(q,1.6)*jA.w*jPla*(.5+.8*jG.g);}
+#endif
+vec3 totalDiffuse =`)
+      .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");};
+  m.customProgramCacheKey=()=>"jefe:"+clave;m.needsUpdate=true;
+  return m.userData.jefe={U,O,
+    // res: -1 a 1, adentro o afuera el aire · brillo: cuánto alumbra lo que tiene luz propia
+    mueve(e,res=0,brillo=1){const q=U.jB.value,he=O.herida*clamp((0.92-e.hp/e.max)/0.85,0,1);q.x+=(he-q.x)*0.06;q.y=P[4]*res;q.z=brillo;q.w=e.sc||e.g.scale.x;}};
+}

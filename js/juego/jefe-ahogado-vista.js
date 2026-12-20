@@ -4,6 +4,7 @@
    Manos y pies quedan clavados en el suelo donde pisaron (galope cruzado de cuatro apoyos) y brazos y piernas se resuelven con la IK del Sudario (sudLlega).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+const AHO_PIEL={grano:4.5,hondo:0.0026,mojado:0.5,sangre:0x1c1014,pecho:[0,0.98,-0.04,0.26,0.016]}; // acabado (jefes-piel.js): empapado, y la bolsa de agua que se mueve
 const AHOV={pide:null,geo:null,caidos:[]};
 // huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/jefes/ahogado.py
 const AHO_HUESOS={hips:[null,0,0.78,0.25],spine:["hips",0,1.06,0.08],chest:["spine",0,1.26,-0.12],cuello1:["chest",0,1.42,-0.34],cuello2:["cuello1",0,1.4,-0.6],head:["cuello2",0,1.16,-0.8],tapa:["head",0,1.31,-1.156],x_c0:["head",0,1.2,-0.77],x_m0:["x_c0",0,1.207,-0.807],
@@ -18,7 +19,7 @@ const AHO_APOYO=[[-0.34,0,0.3],[0.34,0,0.3],[-0.62,0,-0.66],[0.62,0,-0.66]],AHO_
 
 function ahogadoTrae(){
   return AHOV.pide||(AHOV.pide=_trajeArchivo("t_ahogado").then(()=>{
-    const g=glbGeometry("t_ahogado"),mt=matPiel(g,undefined,undefined,undefined,true);
+    const g=glbGeometry("t_ahogado"),mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);
     return Promise.resolve(g.userData.lista).then(()=>{
       AHOV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
@@ -31,7 +32,7 @@ function ahogadoViste(zm){
     const g=AHOV.geo,u=g.userData,{raiz,h,o}=jefxEsqueleto(AHO_HUESOS,AHO_ORI);
     const m=new THREE.SkinnedMesh(g,matPiel(g));
     m.bind(new THREE.Skeleton(u.huesos.map(n=>h[n]),u.huesos.map(n=>new THREE.Matrix4().makeTranslation(-o[n][0],-o[n][1],-o[n][2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));ahoBoca2(zm,raiz,h);
+    zm.piel=jefePiel(m.material);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));ahoBoca2(zm,raiz,h);
   }).catch(()=>{});
 }
 function ahoBoca2(zm,raiz,h){
@@ -91,6 +92,7 @@ function ahoCuelga(K,h,x,z){h.parent.getWorldQuaternion(_aQp).invert();h.quatern
 function ahogadoAnima(e,dt){
   const a=e.aho,m=e.zm,K=m.K;if(enRed)a.t+=dt;
   if(!K)return;
+  if(m.piel)m.piel.mueve(e,a.acc==="muere"?-1:Math.sin(performance.now()/1000*1.6)+(a.acc==="abre"||a.acc==="succiona"?0.8:0));
   const h=K.h,raiz=K.player,s=e.sc,t=performance.now()/1000,R=m.res,vivo=a.acc!=="muere";
   if(!m.ini){Object.assign(m,{ini:1,ax:e.x,az:e.z,va:0,fase:0,mar:0,hund:1,tapa:0,mY:0,mX:0,pw:[1,1,1,1],chorro:0});}
   // velocidad de verdad

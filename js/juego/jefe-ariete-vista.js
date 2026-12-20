@@ -3,8 +3,9 @@
    Usa el esqueleto de los personajes (crearCuerpo) con otro cuerpo encima: modelos/trajes/t_ariete, de tools/blender/jefes/ariete.py. Los huesos extra vienen en el archivo (extras.cuelgan).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+const ARI_PIEL={grano:7,hondo:0.0022,mojado:0.4,sangre:0x420608,pecho:[0,1.16,-0.02,0.26,0.012]}; // acabado (jefes-piel.js)
 const ARI_CLAVE=trajeClave("ingeniero","ariete"),ARI_CAIDOS=[];let ariPedido=null;
-const arieteTrae=()=>ariPedido||(ariPedido=_trajeArchivo("t_ariete").then(()=>{const g=trajeOnda(glbGeometry("t_ariete"));matPiel(g);return g.userData.lista.then(()=>{TRAJE.piezas[ARI_CLAVE]=g;ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
+const arieteTrae=()=>ariPedido||(ariPedido=_trajeArchivo("t_ariete").then(()=>{const g=trajeOnda(glbGeometry("t_ariete"));jefePiel(matPiel(g),ARI_PIEL);return g.userData.lista.then(()=>{TRAJE.piezas[ARI_CLAVE]=g;ariCalienta();});}).catch(e=>{ariPedido=null;console.warn("Ariete: "+e.message);})); // se pide antes de que llegue, para que entre entero
 // deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque del suelo): sin esto el juego se pega al rugir.
 // Queda escondido en la escena para que Three no bote los programas cuando se apaga el último efecto que los usa
 let ariListo=null;
@@ -25,7 +26,7 @@ function arieteViste(zm){
     const g=TRAJE.piezas[ARI_CLAVE];if(!g)return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
     for(const p of K.piel)p.parent.remove(p);K.piel=[];trajeHuesos(K,g.userData.extras.cuerpo);trajePiezas(K,"ingeniero","ariete");
     K.trozo=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,0.34),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
-    const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;
+    const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(g));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
 }
 
@@ -114,6 +115,7 @@ function arieteAnima(e,dt){
   for(const [s,f] of ARI_MOMENTO[a.acc]||[]){const h=s/(a.acc==="aturdido"||a.acc==="tambalea"||a.acc==="muere"?1:ariRitmo(a));if(m.mt<h&&a.t>=h&&m.res)f(e);}
   m.mt=a.t;
   const P=ariMueve(e,dt),t=performance.now()/1000,G=m.G,ry=e.g.rotation.y,cr=Math.cos(ry),sr=Math.sin(ry),y0=e.g.position.y,mv=Math.abs(m.va);
+  if(m.piel)m.piel.mueve(e,m.resp||0);
   if(G){
     for(const l of ["L","R"])for(let i=0;i<3;i++)G["lona"+l+i]?.rotation.set(Math.sin(t*2.1+i*0.8+(l==="L"?1:0))*0.07-clamp(m.va*0.02,-0.3,0.35)+m.res.inc.x*0.8,0,m.res.gir.x*0.3); // faldón: al ser 3,7 veces más grande, el péndulo de los trajes no sirve
     // pistón: vibra siempre un poco (más al cargarlo) y sale con el golpe
