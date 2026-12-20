@@ -1,5 +1,5 @@
-/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3, la posta de la feria y La Hora Punta.
-   Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, posta.js, tren.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
+/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3, la posta de la feria, La Hora Punta y los rescates.
+   Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, posta.js, tren.js, rescates.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
    usa ([misión, acción, dato]...), revisa que esté al lado y reparte cómo quedó todo y lo que pasó. El minijuego corre en el PC de quien lo juega, sin
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
@@ -30,7 +30,7 @@ function misionesGuardadas(g){
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},tren:nuevoTren(),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},tren:nuevoTren(),resc:nuevoRescate(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }
@@ -62,7 +62,7 @@ const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.is
 // una acción de j. Lo que pase queda en "ev"
 function misionUsar(m,j,[mis,que,dato],js,ev){
   const t=m.torre,e=m.estanque,p=m.posta,hay=mis==="torre"?t:mis==="estanque"?e:null;
-  if(mis!=="posta"&&mis!=="tren"&&!hay)return;
+  if(mis!=="posta"&&mis!=="tren"&&mis!=="resc"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
   if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
@@ -71,9 +71,10 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
     return;
   }
   if(mis==="torre"&&que==="deja"){if(avanzadaSuelta(t,j))ev.push({t:"deja",j});return;}
-  const q=mis==="tren"?trenLugar(m.tren,que,dato):misionLugar(mis,que,dato);
+  const q=mis==="tren"?trenLugar(m.tren,que,dato):mis==="resc"?!j.st.pm&&rescLugar(m.resc,que,dato):misionLugar(mis,que,dato);
   if(!q||Math.hypot(q.x-j.st.x,q.z-j.st.z)>q.r+MIS_.cerca||Math.abs(q.y-j.st.y)>MIS_.alto)return;
   if(mis==="tren"){const r=(q.y<-1)===trenAbajo(j)&&trenUsar(m.tren,j,que,dato);if(r)ev.push(r);return;}
+  if(mis==="resc"){const r=rescUsar(m.resc,j,que,dato);if(r)ev.push(r);return;}
   if(que==="bitacora"){hay.leida=true;return;}
   if(mis==="posta"){
     if(que==="camara"){if(postaTomar(p,j)){p.de=j.id;ev.push({t:"toma",j});}}
@@ -99,7 +100,7 @@ function misionXP(c,n,js){
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
 function redPasoMisiones(w,js,dt){
   redEnMundo(w,js,()=>{
-    const m=w.mis,ev={torre:[],estanque:[],posta:[],tren:[]},p=m.posta;
+    const m=w.mis,ev={torre:[],estanque:[],posta:[],tren:[],resc:[]},p=m.posta;if(w.duelo)m.resc.on=false;
     for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
@@ -108,6 +109,8 @@ function redPasoMisiones(w,js,dt){
     else if(p.fase)for(const t of postaPaso(p,lleva||js[0],dt)){ev.posta.push({t,j:lleva});if(t==="pisa")emitNoise(lleva.st.x,lleva.st.z,POS_.ruido,"world");}
     ev.tren.push(...trenPaso(m.tren,dt,js));
     for(const e of ev.tren)if(e.t==="vence"){const [x,z]=PES_T.horapunta.boca;e.xp=misionXP({x,z},TR_.xp,js);}
+    ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
+    for(const e of ev.resc)if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.xp=misionXP(RESC_PM,RSC_.xp,js);}
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
     const h=EQ_.hoyo;
     for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
@@ -126,7 +129,8 @@ function misionesFoto(m,alijo){
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla}),
     estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
     posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo}),
-    tren:JSON.stringify({fase:r.fase,tab:r.tab,par:r.par,n:r.n,como:r.como})
+    tren:JSON.stringify({fase:r.fase,tab:r.tab,par:r.par,n:r.n,como:r.como}),
+    resc:JSON.stringify(rescFoto(m.resc))
   };
 }
 function misionesVer(m,j){

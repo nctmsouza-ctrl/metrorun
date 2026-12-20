@@ -60,7 +60,7 @@ function enfermeriaSuceso(e,mio){
   if(e.n>0||e.cura)sfx("recoge");
   if(e.cura)toast("INFECCIÓN CURADA","#83ffd7",true);
   else if(e.espera)toast("LA CAMILLA ESTARÁ LISTA EN "+e.espera+" s","#ffb347",true);
-  else if(st.inf)toast("LA INFECCIÓN SE CURA CON LA ENFERMERÍA EN NIVEL "+ENF_.curaInfeccion,"#ffb347",true);
+  else if(st.inf)toast("LA INFECCIÓN SE CURA CON LA ENFERMERÍA EN NIVEL "+enfInfeccion(ciclo.alijo),"#ffb347",true);
   else if(!e.n)toast(st.hp<hpMax()-1?"AQUÍ NO PUEDEN CURARTE MÁS":"ESTÁS BIEN","#83ffd7",true);
   return true;
 }

@@ -1,0 +1,94 @@
+/* Metrorunners · js/juego/rescates.js — reglas de los rescates: la médica, el mecánico y la cocinera esperan escondidos en el Maipú real.
+     espera  hablarle despierta a las Pesadillas del lugar
+     ola     hay que botarlas; si todos se van, se esconde de nuevo
+     sigue   camina sobre las pisadas de quien lo guía, así pasa por donde pasó su guía. Con una Pesadilla encima se agacha y no avanza
+     casa    al llegar a la escotilla entra a PM-01 y abre su tienda (taller.js). Queda para toda la sala y se guarda con el alijo
+   Nadie lo puede matar. Aquí no hay pantalla ni sonido: corre igual jugando solo y en el servidor (red-misiones.js). Lo que se ve, en
+   rescates-vista.js; números y lugares, en CONFIG.rescates. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+const RSC_=CONFIG.rescates,RESC_FASE={espera:0,ola:1,sigue:2,casa:3},RESC_PM=MAIPU_MAP.metroEntrance();
+const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],t:0,solo:0,miedo:0,calma:0,agacha:false};};
+// on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
+const nuevoRescate=()=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)]))});
+const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
+// dónde hay que estar para hablarle; null si ahora no se puede
+function rescLugar(p,que,o){
+  const q=que==="habla"&&p.on&&typeof o==="string"&&Object.hasOwn(p.q,o)?p.q[o]:null;
+  return q&&(q.f===RESC_FASE.espera||q.f===RESC_FASE.sigue)?{x:q.x,y:q.y,z:q.z,r:2.4}:null;
+}
+function rescGuia(q,j){q.de=j.id;q.rastro=[[j.st.x,j.st.y,j.st.z]];}
+// j ya está al lado (lo revisa quien llama). Devuelve lo que pasó, o null
+function rescUsar(p,j,que,o){
+  if(!rescLugar(p,que,o))return null;
+  const q=p.q[o],C=RSC_.quienes[o];
+  if(q.f===RESC_FASE.sigue){
+    if(q.de===j.id){q.de=null;q.rastro=[];return{t:"queda",j,o,pide:true};}
+    rescGuia(q,j);return{t:"sigue",j,o};
+  }
+  const n=C.n+RSC_.porJugador*(players.length-1),lvl=Math.max(...players.map(k=>k.prog.lvl));
+  q.f=RESC_FASE.ola;q.t=q.solo=0;q.ola=[];
+  for(let i=0;i<n;i++)for(let k=0;k<12;k++){
+    const [x,z]=C.sale[i%C.sale.length],e=spawnZombieAt(C.tipos[i%C.tipos.length],x+simRR(-3,3),z+simRR(-3,3),{lvl});
+    if(e){e.leash=RSC_.oyen;q.ola.push(e);break;}
+  }
+  rescLlama(q);
+  return{t:"encuentra",j,o};
+}
+// las de la oleada saben dónde está
+function rescLlama(q){for(const e of q.ola){e.prov=Math.max(e.prov,4);e.alert=Math.max(e.alert,4);if(!e.obj||!rescVale(e.obj)){e.lastX=q.x;e.lastZ=q.z;}}}
+function rescOla(q,o,dt,js,ev){
+  const antes=Math.floor(q.t);q.t+=dt;
+  q.ola=q.ola.filter(e=>e.hp>0&&enemies.includes(e));
+  const cerca=js.filter(j=>rescVale(j)&&Math.hypot(j.st.x-q.x,j.st.z-q.z)<RSC_.oyen);
+  q.solo=cerca.length?0:q.solo+dt;
+  if(q.solo>RSC_.solo){for(const e of q.ola)removeEnemy(e);Object.assign(q,rescNuevo(o));ev.push({t:"vuelve",o});return;}
+  if(!cerca.length)return;
+  if(!q.ola.length||q.t>RSC_.topeOla){ // el tope es por si alguna quedó atascada
+    const d=j=>Math.hypot(j.st.x-q.x,j.st.z-q.z);
+    q.f=RESC_FASE.sigue;q.ola=[];
+    const j=cerca.sort((a,b)=>d(a)-d(b))[0];
+    if(d(j)<6&&Math.abs(j.st.y-q.y)<2)rescGuia(q,j);
+    ev.push({t:"libre",o,j:q.de===null?undefined:j});
+  }else if(Math.floor(q.t)!==antes)rescLlama(q);
+}
+const rescLejos=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function rescSigue(q,o,dt,js,ev){
+  const casa=Math.abs(q.y)<3?Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z):Infinity,j=js.find(k=>k.id===q.de);
+  const queda=()=>{q.de=null;q.rastro=[];ev.push({t:"queda",o,j});};
+  q.agacha=false;
+  if(casa<RSC_.llega||casa<RSC_.cerca&&j&&j.st.pm){q.f=RESC_FASE.casa;q.de=null;q.rastro=[];ev.push({t:"llega",o,j});return;}
+  if(q.de===null)return;
+  if(!j||j.st.pm){queda();return;}
+  const s=j.st,yo=[q.x,q.y,q.z],el=[s.x,s.y,s.z],u=q.rastro.at(-1)||yo,d=rescLejos(el,u);
+  if(d>RSC_.salto||q.rastro.length>RSC_.rastro){queda();return;}
+  if(d>0.7&&s.onGround&&!s.inmovil)q.rastro.push(el);
+  // con una Pesadilla encima se queda agachado; si dura mucho, se anima y corre
+  q.calma=Math.max(0,q.calma-dt);
+  if(!q.calma&&enemies.some(e=>e.hp>0&&Math.abs(e.y-q.y)<3&&Math.hypot(e.x-q.x,e.z-q.z)<RSC_.miedo)){
+    if((q.miedo+=dt)<RSC_.miedoDura){q.agacha=true;return;}
+    q.calma=RSC_.calma;
+  }
+  q.miedo=0;
+  let falta=0,a=yo;for(const b of q.rastro){falta+=rescLejos(a,b);a=b;}
+  falta+=rescLejos(a,el)-RSC_.sep;
+  let paso=Math.min(falta,clamp(falta*1.1,...RSC_.vel)*dt);
+  while(paso>1e-4&&q.rastro.length){
+    const b=q.rastro[0],dx=b[0]-q.x,dy=b[1]-q.y,dz=b[2]-q.z,l=Math.hypot(dx,dy,dz);
+    if(Math.hypot(dx,dz)>0.05)q.g=Math.atan2(-dx,-dz);
+    if(l<=paso){[q.x,q.y,q.z]=b;q.rastro.shift();paso-=l;}
+    else{const k=paso/l;q.x+=dx*k;q.y+=dy*k;q.z+=dz*k;paso=0;}
+  }
+}
+// un paso; gente: los que ya viven en PM-01. Devuelve lo que pasó: libre, vuelve, queda, llega
+function rescPaso(p,dt,js,gente){
+  const ev=[];if(!p.on)return ev;
+  for(const o in p.q){
+    const q=p.q[o];
+    if(gente.includes(o))q.f=RESC_FASE.casa;
+    else if(q.f===RESC_FASE.ola)rescOla(q,o,dt,js,ev);
+    else if(q.f===RESC_FASE.sigue)rescSigue(q,o,dt,js,ev);
+  }
+  return ev;
+}
+// lo que viaja por la red: {oficio: [fase, x, y, z, giro, quién lo guía (0: nadie), agachado]}
+const rescFoto=p=>p.on?Object.fromEntries(Object.entries(p.q).map(([o,q])=>[o,[q.f,...[q.x,q.y,q.z,q.g].map(v=>Math.round(v*100)/100),q.de||0,q.agacha?1:0]])):{};

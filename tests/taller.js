@@ -14,7 +14,7 @@ evaluar(`redServidor();var w,js,sala=(n=1)=>{w=redMundoNuevo();js=Array.from({le
 const A = evaluar(`(()=>{const mal=[],I=CONFIG.inventario.piezas,hay=(d,c)=>{for(const [id,n] of Object.entries(c))if(cicloKilos(id)<0||!I[id]||!(n>0))mal.push(d+":"+id);};
   TAL_.cuesta.forEach((c,i)=>c&&hay("nivel"+i,c));for(const m in TAL_.mods){hay(m,TAL_.mods[m].cuesta);for(const id of TAL_.mods[m].en)if(!ARMAS[id]?.mun||!TAL_.dura[id])mal.push(m+":"+id);}
   for(const r of TAL_.hace){hay("hace",{[r.id]:r.n});hay("hace "+r.id,r.cuesta);if(r.cuesta[r.id])mal.push(r.id);}for(const id in TAL_.dura)if(!ARMAS[id])mal.push(id);
-  const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}hay(o,q.encargo.pide);hay(o,q.encargo.da);}
+  const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}for(const e of q.encargos){hay(o,e.pide);hay(o,e.da);}}
   for(const t of ["scrap","polvora","rota"])if(!Object.values(LOOT_TABLES).some(L=>L.some(x=>x.id===t)))mal.push("sin botín "+t);return{mal,n};})()`);
 prueba('tablas', !A.mal.length && Object.keys(A.n).length >= 2 && Object.values(A.n).every(n => n >= 3 && n <= 5), A);
 
@@ -46,10 +46,10 @@ prueba('ruido', D.dia.join() === 'true,false,true,false' && D.noche.join() === '
 // (e) trueque: solo con quien está en el refugio y al lado; el encargo, una vez y con XP para todos; el rescate abre la tienda
 const E = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={gente:A.gente.join()},ar=OFI_.armero,xp=j=>j.prog.lvl*1e6+j.prog.xp;A.stock={...ar.cambia[0].por};r.lejos=0;a.st.x=20;r.lejos=da(usa(a,"cambia","armero:0"));
   en(a,ar);r.trato=da(usa(a,"cambia","armero:0"));r.pago=Object.keys(A.stock).length;r.sin=da(usa(a,"cambia","armero:0"));
-  const x=[xp(a),xp(b)];A.stock={...ar.encargo.pide};r.encargo=da(usa(a,"encargo","armero"));usa(a,"nada","");r.xp=[xp(a)>x[0],xp(b)>x[1]];A.stock={...ar.encargo.pide};r.otra=da(usa(a,"encargo","armero"));
+  const x=[xp(a),xp(b)];A.stock={...ar.encargos[0].pide};r.encargo=da(usa(a,"encargo","armero"));usa(a,"nada","");r.xp=[xp(a)>x[0],xp(b)>x[1]];A.stock={...ar.encargos[0].pide};r.otra=da(usa(a,"encargo","armero"));
   const m=OFI_.medica;en(a,m);A.stock={...m.cambia[0].por};r.noEsta=da(usa(a,"cambia","medica:0"));r.rescata=[sobrevivienteRescata(w,"medica"),sobrevivienteRescata(w,"medica"),sobrevivienteRescata(w,"__proto__")];w.mis.ev.length=0;r.esta=da(usa(a,"cambia","medica:0"));return r;})()`);
 const daDe = q => Object.entries(evaluar(q)).map(([i, n]) => i + n).join();
-prueba('trueque', E.gente === 'armero' && E.lejos === '' && E.trato === daDe('OFI_.armero.cambia[0].da') && E.pago === 0 && E.sin === '' && E.encargo === daDe('OFI_.armero.encargo.da') && E.xp.join() === 'true,true' && E.otra === '' && E.noEsta === '' && E.rescata.join() === 'true,false,false' && E.esta === daDe('OFI_.medica.cambia[0].da'), E);
+prueba('trueque', E.gente === 'armero' && E.lejos === '' && E.trato === daDe('OFI_.armero.cambia[0].da') && E.pago === 0 && E.sin === '' && E.encargo === daDe('OFI_.armero.encargos[0].da') && E.xp.join() === 'true,true' && E.otra === '' && E.noEsta === '' && E.rescata.join() === 'true,false,false' && E.esta === daDe('OFI_.medica.cambia[0].da'), E);
 
 // (f) el arma lleva su desgaste al alijo y a quien la saca; lo guardado vuelve igual (también sobre sí mismo) y la basura no entra
 const F = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={};a.arm={g:{fusil:50},m:{fusil:["mira"]}};usa(a,"pon","fusil:1","alijo");r.queda=JSON.stringify(a.arm);r.va=JSON.stringify(A.armas);

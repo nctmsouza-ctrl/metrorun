@@ -19,7 +19,7 @@ const yaLaTengo=c=>Object.keys(c).some(id=>ARMAS[id]&&!ARMAS[id].lanza&&backpack
 // primero lo gastado, después la mejora de la sala, las modificaciones y lo que se fabrica
 function tallerLista(){
   const A=ciclo.alijo,mias=Object.keys(TAL_.dura).filter(id=>backpack.quantity(id)),L=[];
-  for(const id of mias)if(armGasto(ARMI,id)>=0.05)L.push(hechura(reparaCuesta(ARMI,id),"repara",id,{id,nombre:"Reparar · "+ARMAS[id].nombre}));
+  for(const id of mias)if(armGasto(ARMI,id)>=0.05)L.push(hechura(reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:"Reparar · "+ARMAS[id].nombre}));
   L.push(...alijoMejoras().filter(m=>m.que==="taller"));
   for(const id of mias)for(const m in TAL_.mods)if(modSirve(A,ARMI,id,m))L.push(hechura(TAL_.mods[m].cuesta,"mod",id+":"+m,{id,nombre:TAL_.mods[m].nombre+" · "+ARMAS[id].nombre}));
   TAL_.hace.forEach((r,i)=>{if(tallerHaceYa(A,r)&&!yaLaTengo({[r.id]:1}))L.push(hechura(r.cuesta,"hace",String(i),{id:r.id,qty:r.n>1?r.n:0}));});
@@ -27,17 +27,19 @@ function tallerLista(){
 }
 function oficioLista(o){
   const q=OFI_[o],L=q.cambia.map((c,i)=>yaLaTengo(c.da)?null:hechura(c.por,"cambia",o+":"+i,{id:Object.keys(c.da)[0],nombre:nombreDe(c.da)})).filter(Boolean);
-  if(!ciclo.alijo.enc[o])L.unshift(hechura(q.encargo.pide,"encargo",o,{id:Object.keys(q.encargo.pide)[0],nombre:"Encargo · da "+nombreDe(q.encargo.da)+" y "+q.encargo.xp+" XP"}));
+  if(q.plato)L.unshift(hechura(q.plato.por,"come",o,{id:Object.keys(q.plato.por)[0],nombre:"Plato caliente para todos · más aguante por "+q.plato.dura/60+" min"}));
+  const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){const q=OFI_[o];if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);radio(q.saluda,q.saluda,"#d8cfae",q.nombre.toUpperCase());}bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
-  else if(e.t==="encargo"){sfx("recoge");toast("ENCARGO CUMPLIDO · "+OFI_[e.o].nombre.toUpperCase()+" · +"+OFI_[e.o].encargo.xp+" XP","#83ffd7",true);}
+  else if(e.t==="encargo"){sfx("recoge");toast("ENCARGO CUMPLIDO · "+OFI_[e.o].nombre.toUpperCase()+" · +"+OFI_[e.o].encargos[e.n].xp+" XP","#83ffd7",true);}
+  else if(e.t==="plato"){sfx("recoge");toast("PLATO CALIENTE · MÁS AGUANTE AFUERA","#83ffd7",true);}
   else if(e.t==="rescate")toast(OFI_[e.o].nombre.toUpperCase()+", "+OFI_[e.o].oficio.toUpperCase()+", YA ESTÁ EN PM-01","#83ffd7",true);
   else return false;
   return true;
@@ -60,7 +62,7 @@ function armaEstado(id){
 }
 
 /* ---- los sobrevivientes ---- */
-const OFIV={}; // oficio -> {K, s}: el cuerpo se arma la primera vez que alguien está en la base
+const OFIV={dicho:new Set()}; // dicho: quiénes ya me saludaron · oficio -> {K, s}: el cuerpo se arma la primera vez que alguien está en la base
 const oficioEsta=o=>!!ciclo.alijo.gente?.includes(o);
 function oficiosInstalar(){ // una vez, al crear las escenas
   if(!escenas.metroBase.real)return;

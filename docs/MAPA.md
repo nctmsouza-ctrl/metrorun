@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 80 KB, 966 líneas
+## js/config.js — 83 KB, 997 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -770,13 +770,13 @@ _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 =
 _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servidor_
 `INF_:6` `infecta:9` `muerde:14` `infeccionPaso:19` `infeccionFrena:28`
 
-## js/juego/enfermeria.js — 2 KB, 28 líneas
-_sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo (ciclo-red.js)_
-`ENF_:6` `enfermeriaUsar:9` `enfermeriaTrae:23`
+## js/juego/enfermeria.js — 2 KB, 31 líneas
+_con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
+`ENF_:6` `enfermeriaUsar:12` `enfermeriaTrae:26`
 
-## js/juego/taller.js — 6 KB, 107 líneas
+## js/juego/taller.js — 7 KB, 118 líneas
 _un tiro o golpe más; false si es de fuego y está rota: no dispara_
-`TAL_:8` `ARMI:14` `armUsa:18` `armaCon:25` `armGuarda:36` `armSaca:41` `armGuardado:50` `tallerGuardado:56` `armVer:66` `armTiro:68` `armTope:74` `tallerUsar:83` `sobrevivienteRescata:103`
+`TAL_:8` `ARMI:14` `armUsa:18` `armaCon:25` `armGuarda:36` `armSaca:41` `armGuardado:50` `tallerGuardado:56` `armVer:66` `armTiro:68` `armTope:74` `tallerUsar:85` `platoRegen:108` `sobrevivienteRescata:114`
 
 ## js/juego/armas.js — 25 KB, 426 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
@@ -906,6 +906,10 @@ _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mi
 _pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
 `TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
 
+## js/juego/rescates.js — 5 KB, 95 líneas
+_on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
+`RSC_:9` `rescLugar:15` `rescGuia:19` `rescUsar:21` `rescLlama:38` `rescOla:39` `rescSigue:55` `rescPaso:83`
+
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
@@ -918,9 +922,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:34` `RED_VER:36` `RED_VER_B:37` `redLeer:39` `redPoner:40` `redComandoValido:41` `redDestino:47` `redPaso:54` `redPasoYa:58` `redResorte:92` `redAparicion:94` `redHuella:103`
 
-## js/core/red-misiones.js — 9 KB, 137 líneas
+## js/core/red-misiones.js — 9 KB, 141 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:94` `redPasoMisiones:100` `misionesFoto:122` `misionesVer:132`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:95` `redPasoMisiones:101` `misionesFoto:125` `misionesVer:136`
 
 ## js/core/red-ciclo.js — 11 KB, 183 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -974,9 +978,9 @@ _callado: se entró con el evento ya andando_
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:66` `alijoInstalar:69`
 
-## js/juego/taller-vista.js — 5 KB, 81 líneas
+## js/juego/taller-vista.js — 6 KB, 83 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:20` `oficioLista:28` `bandejaAbre:34` `tallerAbrir:35` `oficioAbrir:36` `tallerSuceso:38` `armRecibe:47` `armaGasta:49` `armaEstado:56` `OFIV:63` `oficiosInstalar:65` `oficiosMueve:69`
+`tallerPide:5` `tallerLista:20` `oficioLista:28` `bandejaAbre:35` `tallerAbrir:36` `oficioAbrir:37` `tallerSuceso:39` `armRecibe:49` `armaGasta:51` `armaEstado:58` `OFIV:65` `oficiosInstalar:67` `oficiosMueve:71`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 93 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1057,6 +1061,10 @@ _un cuadro (lo llama el bucle)_
 _lo que dice en cada momento está en RUBEN_GUION (ruben-radio.js); aquí, solo lo que grita en el apuro: escrito_
 `TREN:5` `TREN_CANTA:9` `trenMat:24` `trenTablero:25` `trenParlante:32` `trenInstalar:38` `trenHace:47` `trenRed:52` `trenSuceso:55` `trenPaga:74` `trenGente:83` `trenLuz:100` `updTren:111` `trenCanta:131`
 
+## js/juego/rescates-vista.js — 5 KB, 79 líneas
+_llegó del servidor: la posición se alcanza de a poco (updRescates)_
+`RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:38` `updRescates:46` `rescMapa:69`
+
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
@@ -1069,9 +1077,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 3 KB, 63 líneas
+## js/juego/misiones-red.js — 3 KB, 65 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:9` `misionSuceso:29` `misionJuego:49` `updMisionesRed:54`
+`misionPide:6` `redMisiones:9` `misionSuceso:30` `misionJuego:51` `updMisionesRed:56`
 
 ## js/core/escenas.js — 21 KB, 566 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

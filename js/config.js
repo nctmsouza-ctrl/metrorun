@@ -332,22 +332,53 @@ const CONFIG = {
       { id: "carabina", n: 1, nivel: 3, cuesta: { rota: 3, scrap: 12 } }
     ]
   },
-  /* ---- Sobrevivientes de PM-01: cada uno abre su tienda por trueque (sin dinero) y pide un encargo. inicial: está desde el principio; los demás
-     llegan cuando los rescatan (sobrevivienteRescata). da y por salen y entran del alijo; el encargo es una vez por partida y su XP es para todos.
+  /* ---- Sobrevivientes de PM-01: cada uno abre su tienda por trueque (sin dinero) y pide encargos, de a uno. inicial: está desde el principio; los demás
+     llegan cuando los rescatan (rescates.js). da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
     armero: { nombre: "Lalo", oficio: "armero", inicial: true, x: 56.4, y: -6.85, z: -48, giro: 1.57, cuerpo: "ingeniero", traje: 2,
       cambia: [{ da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 30 }, por: { rota: 1 } }, { da: { c12: 10 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
-      encargo: { pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 } },
-    medica: { nombre: "Inés", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
+      encargos: [{ txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
+    // Mirlande Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
+    medica: { nombre: "Mirlande", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
+      saluda: "Siéntate. Primero te miro y después me cuentas.",
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
-      encargo: { pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 } },
-    mecanico: { nombre: "Pinto", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "ingeniero", traje: 3,
-      cambia: [{ da: { circuit: 6 }, por: { disco: 1 } }, { da: { circuit: 12 }, por: { portatil: 1 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { scrap: 25 }, por: { bencina: 1 } }],
-      encargo: { pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 } },
+      encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
+        { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
+    // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
+    mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "ingeniero", traje: 3, repara: 0.5,
+      saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
+      cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } }],
+      encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
+        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 }] },
+    // Rosa Cifuentes, 68: cuarenta años de cocinería, primero en la feria y después en el Mercado. Manda sin gritar. Con ella hay plato caliente para toda la sala
     cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "cantante", traje: 2,
+      saluda: "Con hambre no se pelea, mijito. Traiga un tarro y comen todos.",
+      plato: { por: { conservas: 1 }, dura: 600, regen: 1.4 }, // s que dura, contados afuera del refugio · cuánto más rápido vuelve el aguante
       cambia: [{ da: { energy: 3 }, por: { conservas: 1 } }, { da: { medkit: 1 }, por: { conservas: 2 } }, { da: { abrigo: 1 }, por: { joyas: 1 } }],
-      encargo: { pide: { conservas: 4 }, da: { energy: 4, medkit: 1 }, xp: 180 } }
+      encargos: [{ txt: "Conservas de las casas del centro", pide: { conservas: 4 }, da: { energy: 4, medkit: 1 }, xp: 180 },
+        { txt: "Bencina para la cocina y abrigo, de El Carmen", pide: { bencina: 1, abrigo: 2 }, da: { energy: 4, medkit: 3 }, xp: 220 }] }
+  },
+  /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
+  rescates: {
+    porJugador: 2, topeOla: 90, solo: 20, oyen: 60, // Pesadillas de más por compañero · s máximos de la oleada · s sin nadie a menos de "oyen" m para que se esconda de nuevo
+    sep: 2.6, vel: [2.5, 9.5],       // m a los que sigue al que lo guía · m/s, más lento o más rápido según cuánto se atrase
+    miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
+    rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
+    llega: 7, cerca: 30,             // m de la escotilla en que entra solo · a cuántos entra si su guía ya bajó
+    aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
+    // sale: por dónde llegan las Pesadillas
+    quienes: {
+      medica: { x: -13.5, y: 0.15, z: -160.5, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-4, -150], [-4, -169], [2, -159]],
+        pide: "Hay una enfermera encerrada en la farmacia del centro médico, en Chacabuco con Pajaritos. Se llama Mirlande. Tráiganla.",
+        ve: "Cierren esa puerta. Los atraje con la sirena del oxígeno. ¡Ya vienen!", va: "Estoy bien, caminen ustedes adelante. Yo los sigo." },
+      mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
+        pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
+        ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." },
+      cocinera: { x: 337, y: 0.2, z: -231.5, giro: 0, n: 8, tipos: ["apretados", "atrasado", "balon"], sale: [[322, -238], [356, -238], [348, -248]],
+        pide: "La señora Rosa sigue en su cocinería del Mercado, al oriente. Es lejos: carguen filtro en el compresor del camino.",
+        ve: "Bajen la voz, que los tengo contados. ¡Cuidado, se despertaron!", va: "Vamos, pero a mi paso. Y si paran, yo paro." }
+    }
   },
 
   /* ---- Base PM-01: regreso y alijo (Fase C.3; js/juego/ciclo-base.js) ---- */

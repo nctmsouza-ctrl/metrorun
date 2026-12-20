@@ -218,7 +218,7 @@ function updCiclo(dt){
     else if(k==="reaparece"){reaparecer();cicloGuardar();}
   }
   const a=ciclo.aire,tirado=aireTirado(a);
-  if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
+  if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=platoRegen(players[0],dt);if(a.ahogo>0)st.regen=AIRE_.ahogo.estamina;}
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);

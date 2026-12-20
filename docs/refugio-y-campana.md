@@ -12,13 +12,20 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 | Filtro de oxígeno | 10 min afuera | 15 min | 20 min |
 | Taller (armas, chalecos y herramientas, una sola sala) | reparar | munición con chatarra y pólvora | mira, cargador, silenciador |
 | Enfermería | curar | vendas y botiquines | revivir a un compañero con poca vida y curar la infección |
-| Cocina | por detallar | | |
+| Cocina | plato caliente (con Rosa) | por detallar | |
 
 **Hecho (2026-12-19), por jugar:** se sale con 10 min de aire (nivel 1 fijo; los minutos de los tres niveles están en `CONFIG.aire.filtro`). PM-01 lo rellena en 8 s. Hay cuatro compresores en la calle (`CONFIG.aire.compresores`): +40 % cada uno, una vez por jugador y por salida. Al 25 % Rubén pide volver. Falta la mejora a nivel 2 y 3. Prueba: `node tests/aire.js`.
 
 **Enfermería, hecha (2026-12-19), por jugar:** la camilla con biombo y cruz verde, al sur de la radio de Rubén. E atiende y Q fabrica. Su nivel es de la sala y se mejora en el alijo, como el almacén (`CONFIG.enfermeria.cuesta`). Nivel 1: cura hasta el 70 % de la vida; 2: cura toda y fabrica un botiquín y dos vendas con chatarra y un circuito del alijo; 3: cura la infección y trae de vuelta a un compañero caído con 20 % de vida, cada 5 min. Reglas en `js/juego/enfermeria.js`. Prueba: `node tests/infeccion.js`.
 
-**Taller y trueque, hechos (2026-12-19), por jugar:** el banco de trabajo es el taller; E lo abre al lado de la mochila y todo se paga con el alijo de la sala. Nivel 1: reparar, chalecos, cuerpo a cuerpo y herramientas; 2: munición con chatarra y pólvora; 3: mira, cargador ampliado y silenciador. Lalo, el armero, cambia cosas sin dinero y pide un encargo; médica, mecánico y cocinera ya tienen tienda, pero llegan cuando una misión de rescate llame a `sobrevivienteRescata(w, oficio)`. Todo en `CONFIG.taller` y `CONFIG.oficios`.
+**Taller y trueque, hechos (2026-12-19), por jugar:** el banco de trabajo es el taller; E lo abre al lado de la mochila y todo se paga con el alijo de la sala. Nivel 1: reparar, chalecos, cuerpo a cuerpo y herramientas; 2: munición con chatarra y pólvora; 3: mira, cargador ampliado y silenciador. Lalo, el armero, cambia cosas sin dinero y pide un encargo; los otros tres llegan al rescatarlos. Todo en `CONFIG.taller` y `CONFIG.oficios`.
+
+**Rescates, hechos (2026-12-19), por jugar:** hablarle trae una oleada; después camina sobre las pisadas de su guía hasta la escotilla (E le pide esperar o seguir). No muere: con una Pesadilla encima se agacha. Es de toda la sala y se guarda con el alijo; lo que pase en la calle no se guarda.
+- **Mirlande**, médica, 46, haitiana: farmacia del centro médico de Chacabuco (120 m). La enfermería rinde un nivel más.
+- **Nacho** Painemal, mecánico, 24, mapuche de El Carmen: talleres al sur de la plaza (150 m). Reparar cuesta la mitad.
+- **Rosa**, cocinera, 68: su cocinería del Mercado (345 m). Un tarro de conservas da más aguante a toda la sala por 10 min afuera.
+
+Cada uno pide dos encargos. Rubén nombra al que falta a los 25 s de salir y todos salen en el mapa (M). Usan cuerpos de las vocaciones: faltan modelos propios. Números en `CONFIG.rescates` y `CONFIG.oficios`; reglas en `js/juego/rescates.js`, pantalla en `rescates-vista.js`. Pruebas: `node tests/rescates.js`, `node tests/red-rescates.js`.
 
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».

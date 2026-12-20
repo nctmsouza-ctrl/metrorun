@@ -138,7 +138,7 @@ function redPasoCiclo(w,js,dt){
     for(const j of js){
       const s=j.st,[peso,ahogo,,desmayo,chaleco]=j.ciclo;
       j.armadura=chaleco||0;if(!j.arm)j.arm=armNueva();
-      s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
+      s.peso=Math.min(1,peso);s.regen=platoRegen(j,dt);if(ahogo)s.regen=AIRE_.ahogo.estamina;
       if(s.pm&&j.comp)j.comp.clear(); // volvió al refugio: la próxima salida los tiene todos
       infeccionPaso(j,dt);
       j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);

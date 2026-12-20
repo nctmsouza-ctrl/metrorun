@@ -59,7 +59,7 @@ function tallerGuardado(A,g){
   A.armas={};A.enc={};
   for(const id in TAL_.dura){const L=armas?.[id];if(Array.isArray(L)&&L.length&&A.stock[id])A.armas[id]=L.slice(0,A.stock[id]).map(q=>[_armTiros(id,q?.[0]),_armMods(id,q?.[1])]);}
   A.gente=Object.keys(OFI_).filter(o=>OFI_[o].inicial||Array.isArray(gente)&&gente.includes(o));
-  for(const o of A.gente)if(enc?.[o])A.enc[o]=1;
+  for(const o of A.gente)if(Number.isInteger(enc?.[o])&&enc[o]>0)A.enc[o]=Math.min(enc[o],OFI_[o].encargos.length); // cuántos lleva cumplidos
   return A;
 }
 // lo que cambió de mis armas desde el último envío; null si nada
@@ -77,7 +77,9 @@ function armTope(j,dt){
 }
 
 /* ---- el banco y los sobrevivientes. A: alijo · js: los de la sala · avisa(e): lo que pasó ---- */
-const reparaCuesta=(M,id)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)))});
+const hayOficio=(A,o)=>!!A.gente&&A.gente.includes(o);
+const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)*(A&&hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)))});
+const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
 const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods[m].nivel&&TAL_.mods[m].en.includes(id)&&!(M.m[id]||[]).includes(m);
 function tallerUsar(A,j,accion,dato,js,avisa){
@@ -86,18 +88,27 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo. Un arma entregada viene nueva
   const entrega=c=>{for(const [id,n] of Object.entries(c)){A.sacado+=alijoXP(id,n);delete M.g[id];delete M.m[id];avisa({t:"saca",j:j.id,id,n,cart:[]});}};
   if(accion==="repara"){
-    if(banco&&Object.hasOwn(TAL_.dura,p)&&M.g[p]&&alijoGasta(A,reparaCuesta(M,p))){delete M.g[p];avisa({t:"repara",j:j.id});}
+    if(banco&&Object.hasOwn(TAL_.dura,p)&&M.g[p]&&alijoGasta(A,reparaCuesta(M,p,A))){delete M.g[p];avisa({t:"repara",j:j.id});}
   }else if(accion==="mod"){
     if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&alijoGasta(A,TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
   }else if(accion==="hace"){
     const r=TAL_.hace[p];if(banco&&tallerHaceYa(A,r)&&alijoGasta(A,r.cuesta))entrega({[r.id]:r.n});
   }else if(accion==="cambia"){
     const c=o&&o.cambia[q];if(c&&alijoGasta(A,c.por))entrega(c.da);
-  }else if(accion==="encargo"&&o&&!A.enc[p]&&alijoGasta(A,o.encargo.pide)){
-    A.enc[p]=1;entrega(o.encargo.da);
-    for(const k of js)k.xpAlijo=(k.xpAlijo||0)+o.encargo.xp;
-    avisa({t:"encargo",j:j.id,o:p});
+  }else if(accion==="come"&&o&&o.plato&&alijoGasta(A,o.plato.por)){
+    for(const k of js)k.plato=o.plato.dura; // come toda la sala
+    avisa({t:"plato",j:j.id});
+  }else if(accion==="encargo"&&o&&encargoDe(A,p)&&alijoGasta(A,encargoDe(A,p).pide)){
+    const q=encargoDe(A,p),n=A.enc[p]||0;A.enc[p]=n+1;entrega(q.da);
+    for(const k of js)k.xpAlijo=(k.xpAlijo||0)+q.xp;
+    avisa({t:"encargo",j:j.id,o:p,n});
   }
+}
+// con el plato caliente el aguante vuelve más rápido; se gasta solo afuera
+function platoRegen(j,dt){
+  if(!(j.plato>0))return 1;
+  if(!j.st.pm)j.plato-=dt;
+  return OFI_.cocinera.plato.regen;
 }
 // lo llaman las misiones de rescate: desde ahí vive en PM-01 y abre su tienda. false si no existe o ya estaba
 function sobrevivienteRescata(w,o){

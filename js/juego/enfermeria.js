@@ -5,12 +5,15 @@
 "use strict";
 const ENF_=CONFIG.enfermeria;
 const enfermeriaNivel=A=>(A.enf||0)+1;
+// con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2
+const enfCura=A=>ENF_.cura[Math.min(ENF_.cura.length,enfermeriaNivel(A)+(hayOficio(A,"medica")?1:0))-1];
+const enfInfeccion=A=>ENF_.curaInfeccion-(hayOficio(A,"medica")?1:0);
 const enfermeriaCerca=s=>!!s.pm&&Math.hypot(s.x-ENF_.x,s.z-ENF_.z)<ENF_.r+1.5&&Math.abs(s.y-ENF_.y)<3;
 function enfermeriaUsar(w,j,accion,js){
   const s=j.st,A=w.alijo,n=enfermeriaNivel(A),avisa=e=>w.mis.ev.push(["ciclo",e]);
   if(w.duelo||s.inmovil||!enfermeriaCerca(s))return;
   if(accion==="atiende"){
-    const sana=Math.max(0,hpMax(j.prog)*ENF_.cura[n-1]-s.hp),cura=!!j.inf&&n>=ENF_.curaInfeccion,caido=n>=ENF_.revive.nivel&&js.find(k=>k!==j&&k.caida);
+    const sana=Math.max(0,hpMax(j.prog)*enfCura(A)-s.hp),cura=!!j.inf&&n>=enfInfeccion(A),caido=n>=ENF_.revive.nivel&&js.find(k=>k!==j&&k.caida);
     s.hp+=sana;if(cura){j.inf=null;s.inf=0;}
     if(caido&&!(w.enfEspera>0)){w.enfEspera=ENF_.revive.espera;enfermeriaTrae(caido);avisa({t:"camilla",j:caido.id,q:j.id});}
     avisa({t:"atiende",j:j.id,n:Math.round(sana),cura,espera:caido&&caido.caida?Math.ceil(w.enfEspera):0});
