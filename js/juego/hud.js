@@ -515,6 +515,7 @@ function startGame(resume=false){
       backpack.begin();
     }
   }
+  introEmpezar(resume);
   if(pesPide())pesProbar();else if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
 }
 {const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");

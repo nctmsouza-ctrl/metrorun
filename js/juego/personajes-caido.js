@@ -6,7 +6,7 @@
 const CAI_={tender:0.45,pararse:0.6,rodilla:0.3,paso:0.75,lado:0.72,corre:2.2}; // s, s, s · m por brazada · m entre el cuerpo y quien lo levanta · m que se puede acomodar el dibujo
 // tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 a 1)
 function caidoCuerpo(s,hv,dt,K){
-  K.caeU=clamp((K.caeU||0)+(s.inmovil?dt/CAI_.tender:-dt/CAI_.pararse),0,1);K.caeW=suave(K.caeU);
+  K.caeU=clamp((K.caeU||0)+(s.inmovil||K.tiende?dt/CAI_.tender:-dt/CAI_.pararse),0,1);K.caeW=suave(K.caeU);
   K.reU=clamp((K.reU||0)+(K.rea&&!s.inmovil&&hv<1.2?dt:-dt)/CAI_.rodilla,0,1);K.reW=suave(K.reU);
   K.caeF=(K.caeF||0)+hv*dt*Math.PI/CAI_.paso;K.reT=K.reW>0?(K.reT||0)+dt:0;
   const p=K.player;

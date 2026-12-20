@@ -27,6 +27,16 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 
 Cada uno pide dos encargos. Rubén nombra al que falta a los 25 s de salir y todos salen en el mapa (M). Usan cuerpos de las vocaciones: faltan modelos propios. Números en `CONFIG.rescates` y `CONFIG.oficios`; reglas en `js/juego/rescates.js`, pantalla en `rescates-vista.js`. Pruebas: `node tests/rescates.js`, `node tests/red-rescates.js`.
 
+## Intro «El filtro» (hecha, por jugar)
+Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `js/juego/intro.js`, pantalla en `intro-vista.js`.
+1. **Cinemática (26 s):** despiertas en la Plaza; un runner te reanima, te pone su filtro y te da su credencial (Elías Cárcamo), con las Pesadillas cerrando el cerco. E salta la escena; mantenida, salta todo. En coop se salta cuando lo piden todos.
+2. **Huida:** unos 185 m con 80 s de aire, siguiendo sus bengalas. Su radio enseña a correr, deslizarse y saltar, y se corta. Una Pesadilla persigue sin alcanzar; nadie pierde vida.
+3. **Llegada:** Marta y Emilia preguntan por él. Nadie explica nada, y se quedan en el refugio.
+
+Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quien entra después aparece en PM-01. Probar: `?intro` (no guarda nada); `?intro=no` la quita. Pruebas: `node tests/intro.js`, `node tests/red-intro.js`.
+
+**Gancho, sin hacer:** en una misión tardía Elías aparece como Pesadilla, con su chaleco remendado en el hombro. El jugador decide si se lo cuenta a Marta y Emilia.
+
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».
 2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.

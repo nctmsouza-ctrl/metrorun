@@ -18,7 +18,7 @@ function saveSession(){
 }
 // bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene
 function openBackpack(atBench=false,bandeja=null){
-  if(st.inmovil||!started||paused||BM.on||!$("invita").hidden)return;
+  if(st.inmovil||!started||paused||BM.on||introCine()||!$("invita").hidden)return;
   paused=true;
   mouseL=false;
   for(const key in keys)keys[key]=false;
@@ -61,7 +61,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();trenInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();
+alijoInstalar();trenInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();introInstalar();
 pmInstalar(escenas);
 // deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
 // compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)
@@ -93,7 +93,7 @@ function frame(now){
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
   if(!started&&!enRed&&vistaPrevia.mundoDescansa())return; // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
-  minijuegoEntrada(inp);
+  minijuegoEntrada(inp);introEntrada(inp,dt);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
@@ -132,7 +132,7 @@ function frame(now){
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
-  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updLinterna();updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
+  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updIntro(dt);updLinterna();updParts(dt);updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   pesDibuja();polDibuja(dt);
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);

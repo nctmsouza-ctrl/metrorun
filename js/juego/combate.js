@@ -120,7 +120,7 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
 let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
 function hurt(n,j=players[0]){if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
 const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
-if(st.invuln>0||st.hp<=0)return;
+if(st.invuln>0||st.hp<=0||introActiva(MISR.intro))return; // en la intro no se muere
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
@@ -514,7 +514,7 @@ function pensarEnemigos(dt){
     e.espera=(e.espera||0)+dt;
     if(dt<0.04&&!e.isBoss&&e.state==="wander"&&e.obj&&e.prov<=0&&Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>50&&(e.turno=(e.turno||0)+1)%3)continue;
     const t=e.espera;e.espera=0;
-    (e.ari?arietePiensa:e.sud?sudarioPiensa:e.jx?JEFX[e.jx].piensa:()=>{})(e,t);
+    (e.intro?introPiensa:e.ari?arietePiensa:e.sud?sudarioPiensa:e.jx?JEFX[e.jx].piensa:()=>{})(e,t);
   }
   _eb.length=0;
   separateEnemies(dt);
@@ -534,8 +534,7 @@ function updCombat(dt){updCorpses(dt);
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
     updateNoises(dt);
-    updCamps(dt);
-    sudarioNoche(dt);jefxNoche(dt);
+    if(!introActiva(MISR.intro)){updCamps(dt);sudarioNoche(dt);jefxNoche(dt);}
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
   updArmas(dt);

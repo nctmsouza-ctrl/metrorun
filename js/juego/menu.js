@@ -83,7 +83,7 @@
   });
   form.addEventListener("submit",e=>{
     e.preventDefault();
-    if(modo==="solo"){partidaNueva();startGame(false);return;}
+    if(modo==="solo"){if(introPide()!=="prueba")partidaNueva();startGame(false);return;}
     if(modo!=="unirse"){redConectar("crear",redDireccion(aqui),"",prog.voc,false,modo==="duelo"||dueloPide());return;}
     // un código solo se busca en el servidor de esta página; en la copia propia del juego, en el último al que se entró
     const base=local&&previo.ip||aqui,texto=ip.value.trim(),inv=texto||local?redInvitacion(texto,base):{dir:redDireccion(base),codigo:""};

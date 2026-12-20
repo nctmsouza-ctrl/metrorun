@@ -61,6 +61,7 @@ function cicloSalir(){
   cicloGuardar();
 }
 function cicloLlegar(){
+  if(INT.corrio&&INT.lleg<0)return; // la primera vez, en la intro: lo reciben otros
   const s=ciclo.salida,B=CONFIG.base.bonoRegreso,kg=Math.max(0,backpack.weight()-s.peso);
   const bono=aireTotal(ciclo.aire)/s.ref>=B.aireMinimo?Math.round(Math.max(0,xpTotal()-s.xp)*B.xp):0;
   if(bono)addXP(bono);
@@ -222,7 +223,7 @@ function updCiclo(dt){
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
-  if(ciclo.fuera&&!tirado&&!a.ahogo)radioAire(dt,total,costo);
+  if(ciclo.fuera&&!tirado&&!a.ahogo&&!introActiva(INT.p))radioAire(dt,total,costo);
   hudAire(total,costo,!ciclo.fuera);
   if((ciclo.tGuardar-=dt)<=0){cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();ciclo.tGuardar=10;}conductorGuardar();}
 }

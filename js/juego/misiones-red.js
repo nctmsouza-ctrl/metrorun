@@ -26,6 +26,7 @@ function redMisiones(mi,me){
   if(mi.tren)trenRed(mi.tren);
   if(mi.resc)rescRed(mi.resc);
   if(mi.conductor)conRed(mi.conductor);
+  if(mi.intro)introRed(mi.intro);
   for(const [m,q] of me)misionSuceso(m,q);
 }
 function misionSuceso(m,e){

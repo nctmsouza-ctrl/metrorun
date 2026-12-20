@@ -904,6 +904,18 @@ const CONFIG = {
     xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
   },
 
+  /* «El filtro»: la intro de una partida nueva (intro.js, intro-vista.js). Despiertan al nororiente de la Plaza y huyen hasta la escotilla de PM-01 */
+  intro: {
+    despierta: { x: 176, y: 0.15, z: -158, giro: 2.637, paso: 2.4 }, // giro: hacia dónde miran (el primer punto de la ruta) · paso: m entre compañeros
+    ruta: [[176, -158], [144, -100], [126, -74], [108, -72], [70, -50], [60, -51], [46, -52.4]], // donde dejó sus bengalas; entre la tercera y la cuarta está la baranda del puente
+    cine: 26,                    // s de la cinemática
+    filtro: 80, minimo: 4,       // s de aire con que se parte a correr · en la intro nunca baja de ahí: nadie se ahoga
+    cerco: { de: 32, a: 9, fin: 5.5, vel: 2.2, quienes: ["apretados", "balon", "apretados", "atrasado", "sirena", "apretados", "atrasado"] }, // m de las Pesadillas al partir, al terminar la cinemática y después
+    tras: { cerca: 5, max: 13 }, // la que persigue: m a los que se queda · m/s de tope
+    tope: 240,                   // s: si nadie llega, la ciudad vuelve a lo normal
+    familia: { marta: { x: 50.2, y: -6.85, z: -58.6, giro: 2.65 }, emilia: { x: 51.2, y: -6.85, z: -58, giro: 2.3, alto: 0.76 } }
+  },
+
   /* ---- Mundo y gráficos ---- */
   cielo: {
     horaInicio: 18.6,   // hora a la que parte cada juego (0 a 24). En la dirección, ?hora=12 la deja fija

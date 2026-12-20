@@ -27,7 +27,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
   try {
     await wait(300);
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
-    const url = `http://127.0.0.1:${PORT}/`, [A, B, C] = await Promise.all(['?prueba=real', '?prueba=real', '?solo&prueba=real'].map(q => pagina(b, url + q))); // cargan a la vez
+    const url = `http://127.0.0.1:${PORT}/`, [A, B, C] = await Promise.all(['?prueba=real&intro=no', '?prueba=real&intro=no', '?solo&prueba=real&intro=no'].map(q => pagina(b, url + q))); // cargan a la vez
     await entra(A, url, '#redCrear'); await entra(B, url, '#redUnirse');
     const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo, q = w.mis.resc.q.medica;
     const va = (j, x, y, z, pm = false) => { j.cola.length = 0; Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, pm, hp: 1e5 }); };

@@ -29,7 +29,7 @@ function compara() {
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   try {
-    await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?solo&prueba=real', { waitUntil: 'commit' });
+    await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?solo&prueba=real&intro=no', { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__cv, null, { timeout: 75000, polling: 250 }); paso('código cargado');
     await p.evaluate(() => { $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: 10000, polling: 250 });
     await p.evaluate(() => {

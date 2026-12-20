@@ -2,7 +2,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Sonido ================= */
-let AC=null,AUD_MASTER=null,AUD_NOISE=null,AUD_AMB=null;
+let AC=null,AUD_MASTER=null,AUD_SALE=null,AUD_NOISE=null,AUD_AMB=null;
 let AUD_VOL=0.75,AUD_MUTED=false,AUD_T=0,AUD_EV_T=9;
 try{
   const sv=localStorage.getItem("cv_vol");
@@ -98,7 +98,7 @@ function initAudio(){
       if(typeof AC.createDynamicsCompressor==="function"){
         const comp=AC.createDynamicsCompressor();
         comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=6;
-        AUD_MASTER.connect(comp);comp.connect(AC.destination);
+        AUD_MASTER.connect(AUD_SALE=comp);comp.connect(AC.destination);
       }else{
         AUD_MASTER.connect(AC.destination);
       }

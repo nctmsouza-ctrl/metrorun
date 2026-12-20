@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 89 KB, 1037 líneas
+## js/config.js — 89 KB, 1049 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -583,7 +583,7 @@ _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centr
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 18 KB, 140 líneas
+## js/mundo/veredas-acabado.js — 17 KB, 140 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
 `VR_SUELO:8` `VR_RUIDO:12` `vrSombrea:13` `VR_GL_BAL:21` `VR_GL_PAS:28` `VR_GL_TIE:31` `VR_GL_SOL:35` `VR_GL_ASF:37` `vrMateriales:44` `vrCorta:75` `vrBorde:78` `vrAdentro:81` `vrPerfil:83` `VR_Y:85` `vrSolera:86` `vrBandejones:90` `vrBarrios:98` `BAL:104` `vrSector:115` `vrDesgaste:124` `veredasAcabado:139`
 
@@ -627,7 +627,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -770,7 +770,7 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:138`
 
-## js/juego/combate.js — 25 KB, 553 líneas
+## js/juego/combate.js — 25 KB, 552 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
 `NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:142` `addXP:143` `CC_:153` `DG_:154` `THREAT:155` `threatDanger:156` `campAlert:159` `patrolEnemy:164` `updateCampGroups:177` `campTarget:184` `directorBudget:193` `spawnEnemy:206` `groundYAt:207` `eOverlap:216` `moveEnemy:223` `hitEnemy:233` `killEnemy:262` `premioEnemigo:281` `wander:294` `separateEnemies:306` `dibujarEnemigo:325` `updLights:343` `ss:376` `updZone:380` `lvSprite:393` `lvColor:413` `HBMAT:414` `spawnZombieAt:417` `spawnMob:453` `removeEnemy:465` `repartirHorda:467` `updCamps:480` `pensarEnemigos:510` `updCombat:524`
 
@@ -926,7 +926,7 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/juego/tren.js — 6 KB, 84 líneas
+## js/juego/tren.js — 5 KB, 84 líneas
 _pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
 `TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
 
@@ -937,6 +937,10 @@ _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 ## js/juego/conductor.js — 11 KB, 163 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
 `CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:30` `aliados:31` `aliadoDuele:36` `conCajas:38` `conLugar:46` `conUsar:58` `conEscolta:67` `conManos:69` `conLimpia:81` `conTopos:84` `conOla:94` `conPaso:105` `conDonPaso:124` `conTareas:142` `CON_PRUEBAS:160` `CON_ENTRA:162`
+
+## js/juego/intro.js — 6 KB, 80 líneas
+_g: lo guardado_
+`INT_:9` `introAbre:13` `introLugar:15` `introUsar:18` `introLimpia:22` `introTermina:23` `introCerco:25` `introPaso:36` `introPiensa:58` `introSigue:65`
 
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -950,9 +954,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:34` `RED_VER:36` `RED_VER_B:37` `redLeer:39` `redPoner:40` `redComandoValido:41` `redDestino:47` `redPaso:54` `redPasoYa:58` `redResorte:92` `redAparicion:94` `redHuella:103`
 
-## js/core/red-misiones.js — 10 KB, 146 líneas
+## js/core/red-misiones.js — 10 KB, 152 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:97` `redPasoMisiones:103` `misionesFoto:129` `misionesVer:141`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:98` `redPasoMisiones:104` `misionesFoto:134` `misionesVer:147`
 
 ## js/core/red-ciclo.js — 13 KB, 204 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -974,13 +978,13 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 23 KB, 529 líneas
+## js/juego/hud.js — 24 KB, 530 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:435` `ponerDist:436` `elegirDist:437` `POST_INP:442` `ajusteFabrica:451` `AJUSTE_FABRICA:460` `lockPtr:497` `startGame:498`
 
-## js/juego/ciclo-aire.js — 14 KB, 229 líneas
+## js/juego/ciclo-aire.js — 14 KB, 230 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:26` `mochilaPoner:37` `mochilaCantidad:38` `RADIO_NIVEL:41` `radioAire:43` `cicloSalir:57` `cicloLlegar:63` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:107` `reaparecer:121` `columnaLuz:131` `BALIZA:139` `updBaliza:142` `BOLSA:147` `ponerBolsa:156` `hudAire:172` `updCiclo:196`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:26` `mochilaPoner:37` `mochilaCantidad:38` `RADIO_NIVEL:41` `radioAire:43` `cicloSalir:57` `cicloLlegar:63` `caerEnCombate:75` `segundoAliento:84` `soltarBolsa:94` `recogerBolsa:108` `reaparecer:122` `columnaLuz:132` `BALIZA:140` `updBaliza:143` `BOLSA:148` `ponerBolsa:157` `hudAire:173` `updCiclo:197`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1101,6 +1105,10 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
+## js/juego/intro-vista.js — 16 KB, 217 líneas
+_"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
+`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introSalta:67` `introInstalar:70` `introArma:75` `introFuera3D:89` `introCuerpo:90` `INT_CINE:96` `introPantalla:98` `introOjos:100` `introMira:101` `INT_RADIO:135` `INT_LARGO:141` `introAvance:143` `introRadio:148` `introCorre:149` `introHuye:154` `INT_LLEGA:175` `INT_CHARLA:176` `introCharla:178` `introFamilia:179` `updIntro:194`
+
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
@@ -1113,15 +1121,15 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 3 KB, 67 líneas
+## js/juego/misiones-red.js — 3 KB, 68 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:9` `misionSuceso:31` `misionJuego:53` `updMisionesRed:58`
+`misionPide:6` `redMisiones:9` `misionSuceso:32` `misionJuego:54` `updMisionesRed:59`
 
 ## js/core/escenas.js — 21 KB, 566 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:342` `buildMetroOnce:368`
 
-## js/core/red.js — 11 KB, 191 líneas
+## js/core/red.js — 12 KB, 191 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
 `RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:70` `redComenzar:74` `redInfo:98` `redCuadro:107` `redEstado:146` `redPuertas:174` `redUsarTecla:181`
 
