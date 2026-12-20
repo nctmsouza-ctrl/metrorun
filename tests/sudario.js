@@ -7,6 +7,7 @@ function reglas() {
   const { evaluar } = cargarMundo();
   const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n')[1] }; } dice(nombre, r); };
   evaluar(`
+    var CAD = JEF.cadena; JEF.cadena = [0, 0, 0]; // cada ataque se prueba suelto; encadenados, en las peleas largas y en tests/jefes-fases.js
     var J = players[0], E, T = CONFIG.jefeSudario;
     var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true });
     var sano = (j = J) => { j.st.hp = 1e6; j.st.invuln = 0; j.st.inmovil = false; j.st.pm = false; j.st.dashT = 0; j.st.agT = 0; j.st.zafa = false; };
@@ -23,7 +24,7 @@ function reglas() {
     return { ok: !r[0] && r[1] && dentro && uno === 1 && seva === 'seva' && !r[2] && !r[3], r, dentro, uno, seva };`);
   prueba('apareceLejos', `const L = []; for (let i = 0; i < 20; i++) { empieza(200, -120); removeEnemy(E); const e = sudarioLlega(); if (e) { L.push(Math.round(Math.hypot(e.x - 200, e.z + 120))); removeEnemy(e); } } return { ok: L.length > 15 && L.every(d => d >= T.lejos), min: Math.min(...L), n: L.length };`);
   prueba('partesDelCuerpo', `empieza(168, -74); mira(); const golpe = z => { const h = E.hp; hitEnemy(E, 100, 0, 1, 4, 0, J, z); return Math.round(h - E.hp); }; const r = [golpe(0), golpe(1), golpe(2)]; E.sud.acc = 'grita'; r.push(golpe(1)); E.g.rotation.y += Math.PI; r.push(golpe(1));
-    E.sud.acc = 'oculto'; r.push(golpe(0)); return { ok: r.join() === '60,100,100,300,60,0', r };`);
+    E.sud.acc = 'oculto'; r.push(golpe(0)); return { ok: r.join() === [T.dano.plastico, T.dano.pecho, T.dano.cuerpo, T.dano.fauces, T.dano.plastico, 0].map(v => Math.round(v * 100)).join(), r };`);
   prueba('apuntaAlPecho', `empieza(168, -70); mira(); const tiro = (X, Y, Z) => { const x = 168, y = 1.5, z = -70, l = Math.hypot(X - x, Y - y, Z - z); return sudarioApunta(E, x, y, z, (X - x) / l, (Y - y) / l, (Z - z) / l); };
     const r = [tiro(168, 1.36 * 5, -84 + 1), tiro(168, SUD_CARA[0][1] * 5, -84 - SUD_CARA[0][2] * 5), tiro(168 + 1, 1.22 * 5, -84 + 1.2), tiro(168, 3, -84)]; return { ok: r[0] === 1 && r[1] >= 10 && r[2] === 3 && r[3] === 2, r };`);
   prueba('mascarasAchicanLaNiebla', `empieza(168, -74); mira(); const R0 = sudRadio(E.sud), a0 = sudarioAire(168, 0, -84 + R0 - 0.5); for (let i = 0; i < 4; i++) hitEnemy(E, E.max * T.mascaraVida + 1, 0, 1, 4, 0, J, 10 + i); const R1 = sudRadio(E.sud), a1 = sudarioAire(168, 0, -84 + R0 - 0.5);
@@ -39,7 +40,7 @@ function reglas() {
   prueba('saltaAlAislado', `empieza(168, -74); const k = compa('medica'), q = compa('medica'); q.id = 10; va(166, -72, 0, q); va(300, -150, 0, k); E.sud.salta = 0; const v = []; let d = 0; pasa(8, () => { for (const j of players) sano(j); if (v[v.length - 1] !== E.sud.acc) v.push(E.sud.acc); if (E.sud.acc === 'surge') { d = Math.hypot(E.x - k.st.x, E.z - k.st.z); return false; } });
     return { ok: v.includes('disuelve') && v.includes('oculto') && d > 4 && d < 14 && !ariTopa(E, E.x, E.z), v, d: +d.toFixed(1) };`);
   prueba('noSigueFuera', `empieza(168, -74); va(700, 200); E.sud.salta = 0; let mal = 0, n = 0; const v = new Set(); pasa(60, () => { sano(); v.add(E.sud.acc); if (ariTopa(E, E.x, E.z)) mal++; const p = T.plaza; if (E.x < p.x0 - 3 || E.x > p.x1 + 3 || E.z < p.z0 - 3 || E.z > p.z1 + 3) n++; }); return { ok: v.size === 1 && !mal && !n, v: [...v], mal, n, en: [Math.round(E.x), Math.round(E.z)] };`);
-  prueba('peleaVariada', `empieza(168, -74); E.sud.pausa = 1; E.sud.salta = 20; const v = {}; let ant = ''; pasa(90, t => { const ag = J.st.agT > 0; J.st.hp = 1e6; J.st.invuln = 0; if (!ag) va(clamp(E.x + Math.cos(t * 0.4) * (7 + 5 * Math.sin(t * 0.3)), 40, 410), clamp(E.z + Math.sin(t * 0.4) * (7 + 5 * Math.sin(t * 0.3)), -210, -40)); if (E.sud.acc !== ant) v[ant = E.sud.acc] = (v[ant] || 0) + 1; });
+  prueba('peleaVariada', `JEF.cadena = CAD; empieza(168, -74); E.sud.pausa = 1; E.sud.salta = 20; const v = {}; let ant = ''; pasa(90, t => { const ag = J.st.agT > 0; J.st.hp = 1e6; J.st.invuln = 0; if (!ag) va(clamp(E.x + Math.cos(t * 0.4) * (7 + 5 * Math.sin(t * 0.3)), 40, 410), clamp(E.z + Math.sin(t * 0.4) * (7 + 5 * Math.sin(t * 0.3)), -210, -40)); if (E.sud.acc !== ant) v[ant = E.sud.acc] = (v[ant] || 0) + 1; });
     return { ok: ['recoge', 'grita', 'gira'].every(k => v[k]), v };`);
   prueba('cooperativoYRed', `empieza(168, -74); const v1 = E.max; compa('medica'); removeEnemy(E); E = sudarioLlega(true); const r = E.max / v1 - 1, q = {}, a = sudarioVer(enemies, q), b = sudarioVer(enemies, q); sudPoner(E, 'inhala'); const c = sudarioVer(enemies, q); players.length = 1;
     return { ok: Math.abs(r - T.vidaPorJugador) < 0.01 && E.max > CONFIG.jefeAriete.vida && a.length === 1 && b === undefined && SUD_ACC[c[0][2]] === 'inhala', r, vida: v1 };`);

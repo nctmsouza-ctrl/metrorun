@@ -44,7 +44,23 @@ const RUBEN_GUION={
   co_campo:{urge:1,txt:"Ese es el campamento. Están todos en casa. La zapata tiene que estar en el mesón."},
   co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
-  co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."}
+  co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
+  // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
+  jefe_ariete1:{txt:"Ese es el Ariete. De frente es puro hueso: esperen a que abra la cara, o búsquenle los sacos de la espalda."},
+  jefe_ariete2:{urge:1,txt:"Ahora electrifica el suelo. Cuando se marque, salgan o súbanse a algo. Y no peleen pegados."},
+  jefe_ariete3:{urge:1,txt:"Está furioso: pega dos o tres veces seguidas. Guarden el impulso para el último golpe."},
+  jefe_sudario1:{txt:"El Sudario. Cuando inhala se le abre el pecho: ahí. Grito alto, deslícense; grito bajo, salten."},
+  jefe_sudario2:{urge:1,txt:"Va a hundirse y salir al lado de uno. Donde sale, el suelo quema. Y si llora sobre ustedes, sepárense."},
+  jefe_sudario3:{urge:1,txt:"Ahora grita dos veces: una alta y una baja. No se confíen con la primera."},
+  jefe_ahogado1:{txt:"El Ahogado. La tapa lo protege; cuando la abre, denle en la cara. Y la bomba de la espalda se rompe."},
+  jefe_ahogado2:{urge:1,txt:"Está subiendo el agua. Cuando se marque el suelo, arriba de algo. Y cada uno por su lado."},
+  jefe_ahogado3:{urge:1,txt:"No los va a dejar respirar. Columna tras columna: no paren de moverse."},
+  jefe_tendido1:{txt:"El Tendido. Cuando junta corriente se le levanta el pelo: en la cara, ahí mismo, y pierde el ataque."},
+  jefe_tendido2:{urge:1,txt:"Se recargó. Electrifica lo que pisa: salgan o súbanse. Y si se juntan, los rayos les pegan a todos."},
+  jefe_tendido3:{urge:1,txt:"Viene rabioso y cambia de blanco. Al que no está mirando, que le apunte a la cara."},
+  jefe_horapunta1:{txt:"La Hora Punta. Las tres luces del pecho son lo que duele. Si suena el tren, arriba de algo."},
+  jefe_horapunta2:{urge:1,txt:"Despertó. Después de la mano viene la ola. Y bota gente encima: sepárense."},
+  jefe_horapunta3:{urge:1,txt:"Le queda poco y lo sabe. Encadena todo. Aguanten hasta que se rinda y denle a las luces."}
 };
 const RUBEN_RADIO={el:null,foto:null,vids:{},va:null,dichas:new Set(),inicio:0};
 // cada evento sale con holograma una vez por partida. repite: si la misión se hace de nuevo, la instrucción vuelve, pero solo escrita
@@ -110,8 +126,17 @@ function rubenPiso(s){
   if(y!==null){const k=Math.round((y-PJ_PAR)/PT.H)+1;return k>PT.NF?null:k;}
   return s.y<PJ_PAR&&e>e0&&e<e1&&n>n0&&n<n1?0:null;
 }
+// jefes: al acercarse y en cada cambio de fase. La vida ya viaja por la red, así que cada PC lo nota solo
+const rubenJefe=e=>e.ari?"ariete":e.sud?"sudario":["ahogado","tendido","horapunta"].includes(e.jx)?e.jx:"";
+function rubenJefes(){
+  for(const e of enemies){
+    if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca)continue;
+    const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f)continue;
+    e.avisada=f;rubenDice("jefe_"+k+f,true);
+  }
+}
 function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
-  const R=RUBEN_RADIO;
+  const R=RUBEN_RADIO;rubenJefes();
   if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
   if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
   const k=rubenPiso(st);if(k===null)return;

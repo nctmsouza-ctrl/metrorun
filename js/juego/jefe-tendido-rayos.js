@@ -12,11 +12,11 @@
 Object.assign(TEN,{
   vivo:{dura:3.6,ancho:0.6,cada:0.7,dano:16,pica:8,max:2},
   caida:{max:13,vel:9,dano:16,alto:0.7},
-  rebote:{aviso:0.75,vuela:0.6,espera:0.55,radio:4.6,dano:24,alcance:26},
-  rueda:{n:8,lejos:5,radio:1.9,medio:3.4,aviso:1.4,entre:1.1},
-  sigue:{n:3,masFuria:1,cada:0.55},
-  postes:{n:3,lejos:6.4,junta:0.7,cae:1.0,radio:1.4,danoPoste:18,carga:0.9,cierra:1.7,dano:20,alto:0.75,alcance:28,furia:4},
-  estaca:{alcance:9.5,radio:1.9,aviso:0.8,cada:0.6,n:3,dano:16,empuje:6,doble:{radio:3.3,aviso:1.1,dano:26},max:10,vel:9}
+  rebote:{aviso:0.68,vuela:0.6,espera:0.55,radio:4.6,dano:24,alcance:26},
+  rueda:{n:8,lejos:5,radio:1.9,medio:3.4,aviso:1.2,entre:1.1},
+  sigue:{n:3,masFuria:1,cada:0.5},
+  postes:{n:3,lejos:6.4,junta:0.7,cae:1.0,radio:1.4,danoPoste:18,carga:0.8,cierra:1.5,dano:20,alto:0.75,alcance:28,furia:4},
+  estaca:{alcance:9.5,radio:2,aviso:0.76,cada:0.54,n:3,dano:16,empuje:6,doble:{radio:3.5,aviso:0.95,dano:26},max:10,vel:9}
 });
 // qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la cara) y la vista
 function tenCarga(a){
@@ -123,6 +123,7 @@ const TEN_EMPIEZA={
     ZA.postes(e,{x,z,y:tenPiso(st),a:g,n,R:C.lejos,r:C.radio,wind:C.junta+C.cae,carga:C.carga,cierra:C.cierra,vuelve:ariVariante(a,"postes",2)===1,alto:C.alto,poste:ariDano(e,C.danoPoste),dmg:ariDano(e,C.dano)});
     a.dir=Math.atan2(z-a.B.z,x-a.B.x);tenPoner(e,"postes");
   },
+  piso(e,j){const a=e.ten,B=a.B;a.dir=Math.atan2(j.st.z-B.z,j.st.x-B.x);a.piso=true;a.sueloT=JEF.suelo.espera;jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa",JEF.suelo.aviso,B.y);tenPoner(e,"pisa");},
   estaca(e,j){const a=e.ten;a.dir=Math.atan2(j.st.z-a.B.z,j.st.x-a.B.x);a.dos=0;ariVariante(a,"estaca",2);tenPoner(e,"estaca");}
 };
 
@@ -130,9 +131,9 @@ const TEN_EMPIEZA={
 const TEN_SIGUE={
   // rayos donde está cada uno, uno tras otro
   carga(e,dt,j){
-    const a=e.ten,C=TEN.arco,S=TEN.sigue,n=S.n+(a.furia?S.masFuria:0),o=tenOjo(e);
+    const a=e.ten,C=TEN.arco,S=TEN.sigue,n=S.n+(a.furia?S.masFuria:0)+(a.fase>2?1:0),o=tenOjo(e);
     if(a.dos<n&&a.t>=a.dos*S.cada){const k=a.dos%2?0.45:0.1;a.dos++;const donde=players.filter(q=>tenSirve(q)&&Math.hypot(q.st.x-o.x,q.st.z-o.z)<C.alcance+6).map(q=>({x:q.st.x+q.st.vx*k,y:tenPiso(q.st),z:q.st.z+q.st.vz*k}));
-      if(donde.length)ZA.arcos(e,{donde,r:C.radio,wind:C.aviso,entre:0.12,dmg:ariDano(e,C.dano)});}
+      if(donde.length)ZA.arcos(e,{donde,r:C.radio,wind:C.aviso,entre:0.12,junta:JEF.racimo.junta,dmg:ariDano(e,C.dano)});}
     if(a.t>=C.aviso+(n-1)*S.cada)tenPoner(e,"arco");
   },
   rueda(e){if(e.ten.t>=TEN.rueda.aviso+TEN.rueda.entre)tenPoner(e,"arco");},
@@ -161,7 +162,7 @@ const TEN_SIGUE={
     if(a.vr===2&&a.t>=C.espera){a.vr=0;if(j&&Math.hypot(j.st.x-a.B.x,j.st.z-a.B.z)<C.alcance&&j.st.y<a.B.y+4&&ariCielo(j.st)){tenSobre(e,j.st,C,"rebota",0.35);return;}}
     if(a.t>=1.1)tenPoner(e,"anda");
   },
-  pisa(e){const a=e.ten;if(a.t>=TEN.descarga.aviso){a.dos=0;tenOnda(e);tenPoner(e,"descarga");}},
+  pisa(e){const a=e.ten;if(a.t>=TEN.descarga.aviso){a.dos=0;if(a.piso)a.dos=1;else tenOnda(e);tenPoner(e,"descarga");}},
   descarga(e){const a=e.ten;if(a.furia&&!a.dos&&a.t>=0.75){a.dos=1;tenOnda(e);}if(a.t>=(a.furia?1.5:0.9))tenPoner(e,"recupera");}
 };
 function tenOnda(e){const C=TEN.descarga,B=e.ten.B;ZA.onda(B.x,B.z,{col:0x9ad8ff,max:C.radio,v:C.vel,dmg:ariDano(e,C.dano),h:0.5,y:B.y});}

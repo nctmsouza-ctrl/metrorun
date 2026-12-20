@@ -7,6 +7,7 @@ function reglas() {
   const { evaluar } = cargarMundo();
   const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n')[1] }; } dice(nombre, r); };
   evaluar(`
+    var CAD = JEF.cadena; JEF.cadena = [0, 0, 0]; // cada ataque se prueba suelto; encadenados, en las peleas largas y en tests/jefes-fases.js
     var J = players[0], A, E, T = CONFIG.jefeAriete;
     var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true });
     var sano = (j = J) => { j.st.hp = 1e6; j.st.invuln = 0; j.st.inmovil = false; j.st.dashT = 0; };
@@ -22,13 +23,13 @@ function reglas() {
     return { ok: !!E && E.hp >= T.vida && cerca.length > 0 && !otros && !ariTopa(E, E.x, E.z), vida: E.hp, focos: cerca.length, otros };`);
   prueba('blindadoDeFrente', `empieza(-96, -176); E.ari.acc = 'anda'; E.g.rotation.y = Math.PI; // mira al sur
     const f = golpea(100, E.x, E.z + 8, 0), v = golpea(100, E.x, E.z + 8, 1), l = golpea(100, E.x + 8, E.z, 0), t = golpea(100, E.x, E.z - 8, 2), m = golpea(100, E.x, E.z + 8, 2), q = E.ari.tq;
-    return { ok: f === 15 && v === 200 && l === 100 && t === 250 && m === 15 && q[0] === E.ari.tqMax - 100 && q[1] === E.ari.tqMax, frente: f, visor: v, lado: l, tanque: t, mentira: m };`);
+    return { ok: f === 15 && v === 100 * T.dano.visor && l === 100 * T.dano.cuerpo && t === 100 * T.dano.tanque && m === 15 && v > 2 * l && q[0] === E.ari.tqMax - 100 && q[1] === E.ari.tqMax, frente: f, visor: v, lado: l, tanque: t, mentira: m };`);
   prueba('apuntaAlPuntoDebil', `empieza(-96, -176); E.g.rotation.y = Math.PI; const tiro = (x, y, z, X, Y, Z) => { const l = Math.hypot(X - x, Y - y, Z - z); return arieteApunta(E, x, y, z, (X - x) / l, (Y - y) / l, (Z - z) / l); }, s = E.sc, z = E.z, x = E.x;
     const r = [tiro(x, 1.5, z + 10, x, 1.395 * s, z + 0.19 * s), tiro(x, 1.5, z - 10, x + 0.13 * s, 1.1 * s, z - 0.36 * s), tiro(x, 1.5, z - 10, x - 0.13 * s, 1.1 * s, z - 0.36 * s), tiro(x, 1.5, z + 10, x, 2, z), tiro(x, 1.5, z - 10, x, 0.8, z)];
     return { ok: r[0] === 1 && r[1] === 2 && r[2] === 3 && !r[3] && !r[4], r };`);
   prueba('rompeTanques', `empieza(-96, -176); listo(); E.ari.fase = 2; const n2 = arieteNube(E), a = E.ari; E.g.rotation.y = Math.PI;
     golpea(a.tqMax + 1, E.x, E.z - 8, 2); const acc = a.acc, n1 = arieteNube(E); a.acc = 'anda'; golpea(a.tqMax + 1, E.x, E.z - 8, 3);
-    return { ok: acc === 'tambalea' && n2 > 0 && n1 > 0 && !arieteNube(E) && ariVel(a) === T.sinTanques && golpea(100, E.x, E.z - 8, 2) === 150, acc, n2, n1 };`);
+    return { ok: acc === 'tambalea' && n2 > 0 && n1 > 0 && !arieteNube(E) && ariVel(a) === ariRitmo(a) * T.sinTanques && golpea(100, E.x, E.z - 8, 2) === 150, acc, n2, n1 };`);
   prueba('fases', `empieza(-96, -170); listo(); E.ari.acc = 'anda'; E.hp = E.max * 0.59; const v = new Set(); pasa(1, () => { sano(); v.add(E.ari.acc); }); const f2 = E.ari.fase, ola = enemies.filter(e => e.owner === E).length; E.ari.acc = 'anda'; E.hp = E.max * 0.2; pasa(0.2, () => sano());
     return { ok: f2 === 2 && ola >= T.ola.base && v.has('furia') && E.ari.fase === 3 && ariRitmo(E.ari) > 1, f2, ola };`);
   prueba('embestidaPegaUnaVez', `empieza(-96, -172); listo(); va(-96, -170); ataca('embestida', -110, -172); let n = 0, h = J.st.hp = 1e6, acc = ''; pasa(4, () => { if (J.st.hp < h) { n++; h = J.st.hp; } J.st.invuln = 0; if (E.ari.acc === 'recupera') { acc = 'recupera'; return false; } });
@@ -40,9 +41,9 @@ function reglas() {
     for (const k of ['martinete', 'piston', 'arranca', 'muro']) R[k] = [mide(k), mide(k, t => k === 'martinete' ? (va(-96, -172 + Math.min(4, t * 4)), J.st.onGround = !(t > 1 && t < 2.6)) : va(-96 + (k === 'muro' ? Math.min(8, t * 8) : k === 'arranca' ? t * 5 : Math.min(5, t * 8)), k === 'muro' ? -184 : J.st.z))];
     return { ok: Object.values(R).every(q => q[0] > 10 && q[1] === 0), R };`);
   prueba('escombroSubeALaAzotea', `empieza(-82, -214); listo(); const C = CONFIG.avanzadas.torre; va(C.x + 6, C.z + 8, C.techo); let h = 0; pasa(16, () => { J.st.invuln = 0; va(C.x + 6, C.z + 8, C.techo); h = 1e6 - J.st.hp; return h === 0; }); return { ok: h > 0, dano: h };`);
-  prueba('eligeVariado', `empieza(-96, -172); listo(); const v = {}; let ant = ''; E.ari.fase = 2; let k = 0; pasa(90, t => { sano(); const b = t * 0.5, r = 5 + 6 * Math.sin(t * 0.3); va(clamp(E.x + Math.cos(b) * r, -125, -90), clamp(E.z + Math.sin(b) * r, -204, -164)); if (E.ari.ult !== ant) { ant = E.ari.ult; v[ant] = (v[ant] || 0) + 1; } E.hp = E.max * 0.5; });
+  prueba('eligeVariado', `JEF.cadena = CAD; empieza(-96, -172); listo(); const v = {}; let ant = ''; E.ari.fase = 2; let k = 0; pasa(90, t => { sano(); const b = t * 0.5, r = 5 + 6 * Math.sin(t * 0.3); va(clamp(E.x + Math.cos(b) * r, -125, -90), clamp(E.z + Math.sin(b) * r, -204, -164)); if (E.ari.ult !== ant) { ant = E.ari.ult; v[ant] = (v[ant] || 0) + 1; } E.hp = E.max * 0.5; });
     return { ok: ['embestida', 'martinete', 'piston', 'muro'].every(q => v[q]) && !ariTopa(E, E.x, E.z), v };`);
-  prueba('vencerloGanaLaTorre', `empieza(-96, -172); listo(); const antes = inSafe(-81.5, -229), xp = xpEnemigo(E, J.prog); E.hp = 1; va(E.x + 8, E.z); hitEnemy(E, 50, 1, 0, 1, 0, J); const L = pasa(0.1); const g = avanzadaGuardada(A);
+  prueba('vencerloGanaLaTorre', `JEF.cadena = [0, 0, 0]; empieza(-96, -172); listo(); const antes = inSafe(-81.5, -229), xp = xpEnemigo(E, J.prog); E.hp = 1; va(E.x + 8, E.z); hitEnemy(E, 50, 1, 0, 1, 0, J); const L = pasa(0.1); const g = avanzadaGuardada(A);
     return { ok: !antes && L.includes('vencido') && g.vencido && inSafe(-81.5, -229) && xp > 150 && avanzadaUsar(A, J, 'tablero') === 'ya', xp, L };`);
   prueba('siSeVanSeRetira', `empieza(-96, -172); va(300, 300); const L = pasa(T.olvido + 1), solo = !enemies.some(e => e.ari); const r = avanzadaUsar(A, J, 'tablero');
     return { ok: L.includes('retira') && solo && !A.vencido && Array.isArray(r) && r[0].t === 'jefe' && !!A.jefe && nuevaAvanzada('torre', { fase: 2, premio: true }).vencido && !nuevaAvanzada('torre', { fase: 2 }).vencido, L };`);
@@ -78,7 +79,7 @@ function reglas() {
   prueba('saltaALaAzoteaYBaja', `empieza(-96, -176); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); const C = CONFIG.avanzadas.torre, v = []; E.ari.fase = 2; E.hp = E.max * 0.5; let arriba = 0, dentro = 0, golpe = 0; J.st.hp = 1e6;
     pasa(30, t => { if (!arriba || E.air > 1) { E.ari.pausa = 0; if (!E.ari.saltoT || E.ari.acc === 'anda' && !arriba) E.ari.saltoT = 0; } J.st.invuln = 0; va(C.x + 6, C.z + 2, C.techo); if (v[v.length - 1] !== E.ari.acc) v.push(E.ari.acc); if (E.ari.acc === 'recupera' && Math.abs((E.air || 0) - C.techo) < 0.5) arriba = t; if (E.air > 1 && E.air < C.techo - 1 && Math.abs(E.x - C.x) < C.ancho / 2 - 1 && Math.abs(E.z - C.z) < C.fondo / 2 - 1) dentro++; golpe = 1e6 - J.st.hp; if (arriba && !E.air) return false; });
     return { ok: arriba > 0 && !E.air && golpe > 0 && !dentro && !ariTopa(E, E.x, E.z), arriba: +arriba.toFixed(1), golpe, dentro, v: v.slice(0, 14) };`);
-  prueba('saltoSeEsquiva', `${NUEVO} E && 0; const r = [null, t => va(-96, -171 + Math.min(9, t * 6))].map(h => { empieza(-96, -176); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); E.ari.fase = 2; va(-96, -171); E.x = -96; E.z = -184; E.ari.sitio = ariLugar(-96, 0, -171); ariEmpieza(E, 'salto', J); J.st.hp = 1e6; pasa(3.6, t => { J.st.invuln = 0; if (h) { h(t); J.st.onGround = false; } }); return Math.round(1e6 - J.st.hp); });
+  prueba('saltoSeEsquiva', `${NUEVO} E && 0; const r = [null, t => va(-96, -171 + Math.min(9, t * 6))].map(h => { empieza(-96, -176); listo(); for (const e of enemies.slice()) if (e !== E) removeEnemy(e); E.ari.fase = 2; va(-96, -171); E.x = -96; E.z = -184; E.ari.sitio = ariLugar(-96, 0, -171); ariEmpieza(E, 'salto', J); J.st.hp = 1e6; pasa(3.6, t => { J.st.invuln = 0; if (h) { h(t); J.st.onGround = false; } if (E.ari.acc === "anda") return false; }); return Math.round(1e6 - J.st.hp); });
     return { ok: r[0] > 20 && r[1] === 0, r };`);
   require('./ariete-anim')(evaluar, prueba);
 }

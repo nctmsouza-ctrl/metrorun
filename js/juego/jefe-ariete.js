@@ -2,6 +2,7 @@
    Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Lo llama avanzadas.js al volver la corriente; los números están en CONFIG.jefeAriete.
    Blindado de frente; débil en la cara, detrás de las hojas de hueso ("visor"), y en los dos sacos de la espalda ("tanque"). Si su embestida topa con un muro queda aturdido.
    Todos los ataques se marcan en el suelo antes de pegar y son funciones de ZA: en red el servidor los anota y cada navegador los repite.
+   Las fases, las cadenas y los dos ataques comunes (racimo y suelo) están en jefe-fases.js.
    Agarre, salto, combo y barrido están en jefe-ariete-ataques.js; cornada, grietas, rieles, puertas y las variantes, en jefe-ariete-suelo.js; el cuerpo y el sonido en jefe-ariete-vista.js; las poses en jefe-ariete-anim.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -22,7 +23,7 @@ function arieteModelo(){
 }
 function arietePrepara(e){ // la llama spawnZombieAt, también en el navegador que lo recibe por la red
   Object.assign(e,{r:ARI.radio,h:ARI.alto,kbRes:1e-6,xpMul:ARI.xpMul});
-  e.ari={acc:"entra",antes:"",t:0,n:1,fase:1,tq:[1,1],tqMax:1,pausa:1,ult:"",dir:0,rec:0,len:0,choca:false,cadena:0,olvido:0,lado:0,terco:0,gas:0,v:0,pega:0,saltoT:0,preso:null,guia:null,vr:0,vars:{},corta:false,dados:new Map(),son:"hit"};
+  e.ari={acc:"entra",antes:"",t:0,n:1,fase:1,tq:[1,1],tqMax:1,pausa:1,ult:"",dir:0,rec:0,len:0,choca:false,cadena:0,olvido:0,lado:0,terco:0,gas:0,v:0,pega:0,saltoT:0,preso:null,guia:null,sueloT:6,vr:0,vars:{},corta:false,dados:new Map(),son:"hit"};
 }
 function arieteLlega(){
   const p=ARI.aparece,lvl=Math.max(ARI.nivelMin,...players.map(j=>j.prog.lvl)),n=Math.max(1,ariCerca(p.x,p.z,ARI.zona).length);
@@ -200,10 +201,10 @@ function ariCamina(e,x,z,vel,dt){
 
 /* ---- pensar ---- */
 // s que dura lo que está haciendo cuando solo espera: aturdido, tambaleando, rugiendo, o recuperándose del ataque anterior (a.antes)
-const ariTras=a=>a.acc==="aturdido"?ARI.embestida.aturde:a.acc==="tambalea"?ARI.tambalea:a.acc==="furia"?ARI.ruge:a.acc==="suelta"?ARI.agarre.suelta:a.antes==="combo"?ARI.combo.abierto:(ARI.tras[a.antes]||ARI.recupera)/ariRitmo(a);
+const ariTras=a=>a.acc==="aturdido"?ARI.embestida.aturde:a.acc==="tambalea"?ARI.tambalea:a.acc==="furia"?ARI.ruge:a.acc==="suelta"?ARI.agarre.suelta:a.antes==="combo"?ARI.combo.abierto:(ARI.tras[a.antes]||ARI.recupera)/ariRitmo(a)*jefDescanso(a);
 // hacia dónde pegar: no donde está, sino donde va a estar en s segundos si sigue igual (correr en círculo no basta: hay que cambiar de dirección)
 const ariAdelanta=(e,st,s)=>Math.atan2(st.z+st.vz*s-e.z,st.x+st.vx*s-e.x);
-const ariRitmo=a=>a.fase>2?ARI.furia:1;
+const ariRitmo=a=>a.fase>2?ARI.furia:a.fase>1?ARI.media:1;
 const ariVel=a=>ariRitmo(a)*(a.tq[0]<=0&&a.tq[1]<=0?ARI.sinTanques:1);
 const ariDano=(e,n)=>Math.round(n*(1+CJ_.vidaPorNivel/CJ_.vidaBase*(e.lvl-1)));
 const ariCielo=s=>rayHit(qBoxes(s.x-0.3,s.x+0.3,s.z-0.3,s.z+0.3),s.x,s.y+1.7,s.z,0,1,0,0,70)>=69; // sin techo encima
@@ -218,7 +219,7 @@ function ariElige(e,j,d,dt){
   if(!alto&&ve){
     mete("embestida",d>6?3:d>4?1:0);mete("martinete",d<11?3:0);mete("piston",d<ARI.piston.largo?3:0);
     mete("muro",a.fase>1&&d<13?2.5:0);mete("rieles",d>3.5&&d<ARI.rieles.largo?2:0);mete("puertas",d>4&&d<20?a.fase>1?2.5:1.5:0);
-    const pegados=ariCerca(e.x,e.z,ARI.barrido.radio).length;mete("barrido",pegados?1.5+pegados:0);mete("combo",d<ARI.combo.cerca?1:0);
+    const pegados=ariCerca(e.x,e.z,ARI.barrido.radio).length;mete("barrido",pegados?1.5+pegados:0);mete("tercer",a.fase>1&&a.sueloT<=0&&d<JEF.suelo.radio+1?3:0);mete("temblor",a.fase>1&&d<JEF.racimo.alcance?1+0.5*jefCerca(e,JEF.racimo.alcance).length:0);mete("combo",d<ARI.combo.cerca?1:0);
   }
   if(a.fase>1&&a.saltoT<=0&&(alto||d>8)){const s=ariDonde(e,j);if(s){a.sitio=s;mete("salto",s.y>2?8:1.5);}}
   if(lejos&&(lejos!==j||alto||d>7))mete("arranca",alto||!ve?5:2);
@@ -227,10 +228,11 @@ function ariElige(e,j,d,dt){
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return[k,k==="arranca"?lejos:j];
   return[L[0][0],j];
 }
+const ariSigueCon=(e,q,d)=>{const r=ariElige(e,q,d,0);return r&&r[0];}; // para encadenar (jefe-fases.js)
 function ariEmpieza(e,k,j,seco){
   const a=e.ari,st=j.st,R=ariRitmo(a),ang=ariAdelanta(e,st,k==="piston"?ARI.adelanta*ARI.piston.aviso:0);
   a.ult=k;e.obj=j;a.dir=ang;
-  if(k==="embestida"){ariVaria(e,k,3);a.corta=false;a.cadena=a.fase>2?ARI.embestida.cadena:1;arietePoner(e,"apunta");}
+  if(k==="embestida"){ariVaria(e,k,3);a.corta=false;a.cadena=a.fase>2?ARI.embestida.cadena:a.fase;arietePoner(e,"apunta");}
   else if(k==="martinete"){
     const M=ARI.martinete;a.gx=e.x+Math.cos(ang)*2.7;a.gz=e.z+Math.sin(ang)*2.7;
     if(seco)a.vr=a.vars[k]=0;else ariVaria(e,k,3);const wind=ariCarga(a)/R,C=ARI.grietas;arietePoner(e,"martinete");ZA.mazo(e,{x:a.gx,z:a.gz,r:M.radio,wind,dmg:ariDano(e,M.dano)});
@@ -277,13 +279,13 @@ function arietePiensa(e,dt){
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
     a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),col:0xff6a3a,h:0.8,y:e.air||undefined});
-    if(a.fase===2)ariLlama(e);
+    if(a.fase===2)ariLlama(e);else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
   }
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0,ang=j?Math.atan2(st.z-e.z,st.x-e.x):0,E=ARI.embestida;
-  a.saltoT-=dt;ariPegados(e,vivos,libre,dt);
+  a.saltoT-=dt;a.sueloT-=dt;ariPegados(e,vivos,libre,dt);
   if(a.acc==="anda"&&e.air>1)ariBaja(e,j); // en una azotea no se queda: termina y se tira abajo
   else if(a.acc==="anda"){
-    a.pausa-=dt*R;
+    a.pausa-=dt*jefRitmo(e,a.fase);
     if(a.encima){const q=a.encima;a.encima=null;ariEmpieza(e,"combo",q);}
     else if(j){
       e.obj=j;
@@ -317,7 +319,7 @@ function arietePiensa(e,dt){
     if(a.t>=ariCarga(a)/R){
       const O=ARI.onda,o={max:O.max,v:O.v,dmg:ariDano(e,O.dano),col:0xff7a3a,h:0.7},x=a.gx,z=a.gz;
       if(a.vr!==1)ZA.onda(x,z,o); // cargado: en vez de onda, la fila de grietas
-      if(a.vr===0&&a.fase>2)ZA.later(O.segunda,()=>{if(enemies.includes(e))ZA.onda(x,z,o);});
+      if(a.vr===0&&a.fase>1)ZA.later(O.segunda,()=>{if(enemies.includes(e))ZA.onda(x,z,o);});
       if(a.vr===2)ariRemata(e);else arietePoner(e,"recupera");
     }
   }else if(a.acc==="piston"){ariEncara(e,a.dir,6,dt);if(a.t>=ARI.piston.aviso/R+dt)arietePoner(e,"recupera");}
@@ -330,7 +332,9 @@ function arietePiensa(e,dt){
     ariArrolla(e,0,e.r+1.5,2.4,ariDano(e,M.dano),M.empuje,0.8);
     if(a.t>=M.dura&&!ariAgarra(e,vivos,R))arietePoner(e,"recupera");
   }else if(ARI_SIGUE[a.acc])mv=ARI_SIGUE[a.acc](e,dt,j,R)||0;
+  else if(a.acc==="recupera"&&!(e.air>1)&&jefCadena(e,a,a.fase,j,ariSigueCon,ariEmpieza)){/* encadenó otro */}
   else if(a.t>=ariTras(a)){
+    if(a.acc==="recupera")a.seg=0;
     a.pausa=simRR(...ARI.pausa);arietePoner(e,"anda");
   }
   // en red no hay filtro de aire todavía: ahí la nube quita vida, pero nunca la última

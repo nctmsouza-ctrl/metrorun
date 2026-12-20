@@ -5,7 +5,8 @@
      alza → manotazo  aplasta un punto: a los que tiene cerca y a los que están arriba, hasta un segundo piso.
                     Remates: nada más · barre (la misma mano vuelve a ras de suelo: se salta) · palmas (las dos manos y un anillo que se salta)
      despierta      a media vida grita con las puertas abiertas; desde ahí descansa menos y encadena más (furia)
-     vomita         suelta Apretados
+     vomita         suelta Apretados; desde la fase 2, a veces bota gente encima de cada jugador (racimo): separarse
+     cadena         al terminar una mano puede seguir con la ola, y al revés, contra otro jugador (jefe-fases.js). A 33 % grita de nuevo
      resaca         después de la ola queda rendida, con el hueco abierto
      sacude         se quita de encima a los que se le treparon
    Punto débil: las tres luces de cabina que tiene por corazón. Se les puede dar cuando abre las puertas del pecho (trueno, resaca) o trepándole: se salta contra los fierros de la
@@ -14,11 +15,11 @@
    Script clásico: va después de pesadillas-grandes.js; cuerpo y sonido, en pesadillas-horapunta-vista.js. */
 "use strict";
 Object.assign(PES_T,{
-  horapunta:{grande:true,jefe:"La Hora Punta",vida:150,vel:2.6,anda:1.3,giro:0.75,arranque:2.5,r:1.7,h:3.6,blanco:2.7,caja:[2.6,2.9,0,11.4],xp:20,kb:0,debil:1.5,ver:60,pausa:[1.6,2.8],seVe:300,
-    sale:4,hunde:4,trueno:1.8,olaVel:15,olaLargo:40,olaAncho:[3.6,6.8],olaAlto:2.1,ola:2.6,resaca:4.6,
-    alza:1.3,manotazo:0.6,pega:0.18,palma:2.7,llega:8.5,aplasta:2.8,alto:9,vomita:1.5,bajan:2,bajanMax:6,cadaBaja:20,
-    trueno2:1,pasillo:1.9,barre:0.6,barreLargo:9,barreAlto:1.2,barreDano:1.7,palmas:1.1,anillo:11,anilloLargo:16,anilloAlto:0.7,anilloDano:1.6,despierta:2.8,furia:0.5,apura:0.7,
-    coraza:0.6,luz:0.045,rompe:0.13,sube:1.7,cuelga:6.5,sacude:1.2,cae:1.4,
+  horapunta:{grande:true,jefe:"La Hora Punta",vida:140,porJugador:0.7,vel:2.9,anda:1.3,giro:0.75,arranque:2.5,r:1.7,h:3.6,blanco:2.7,caja:[2.6,2.9,0,11.4],xp:20,kb:0,debil:2,ver:60,pausa:[1.1,2],seVe:300,
+    sale:4,hunde:4,trueno:1.6,olaVel:16.5,olaLargo:40,olaAncho:[4,7.6],olaAlto:2.1,ola:2.6,resaca:4,
+    alza:1.12,manotazo:0.6,pega:0.18,palma:3,llega:8.5,aplasta:2.8,alto:9,vomita:1.5,bajan:2,bajanMax:6,cadaBaja:20,
+    trueno2:0.95,pasillo:1.7,barre:0.55,barreLargo:9,barreAlto:1.2,barreDano:1.7,palmas:1,anillo:11,anilloLargo:16,anilloAlto:0.7,anilloDano:1.6,despierta:2.8,furia:0.66,caen:1.5,cadaCaen:13,
+    coraza:0.5,luz:0.045,rompe:0.13,sube:1.7,cuelga:6.5,sacude:1.2,cae:1.4,
     boca:[20,-8],cerca:140,leash:85,horas:[[7,9],[18,20]]}
 });
 Object.assign(PES.tope,{horapunta:1});Object.assign(PES.prueba,{horapunta:1});
@@ -59,9 +60,11 @@ function horTrepa(e,C,a,dt){
 }
 
 PES_ES.horapunta={
-  nace(e,a,C){a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
+  nace(e,a,C){e.hp=e.max=Math.round(e.max*(1+C.porJugador*(jefGente()-1)));Object.assign(a,{fase:1,seg:0,caen:false,caenT:4,grito:false});a.x=[0,7];a.vars={};a.luz=[0,0,0].map(()=>e.max*C.luz);a.sube=new Map();a.noSube=new Map();a.baja=8;a.vete=false;e.leash=C.leash;a.pausa=1;pesPoner(e,"sale");},
   paso(e,C,a,dt){
-    a.baja-=dt;if(horFuria(a))a.pausa-=dt*C.apura;else if(e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
+    a.fase=Math.max(a.fase,jefFase(e));a.baja-=dt;a.caenT-=dt;a.pausa-=dt*(jefRitmo(e,a.fase)-1); // pesPiensa ya descontó dt
+    if(a.fase>2&&!a.grito&&horFuria(a)&&(a.acc==="anda"||a.acc==="resaca")){a.grito=true;pesPoner(e,"despierta");}
+    else if(!horFuria(a)&&e.hp<e.max*C.furia&&(a.acc==="anda"||a.acc==="resaca")){a.x=[a.x[0],a.x[1]|32];pesPoner(e,"despierta");}
     horTrepa(e,C,a,dt);if(a.acc!=="sale"&&a.acc!=="hunde")pesEstorba(e,C);},
   golpe(e,a,dmg,z,j,C){
     if(j&&j.st&&!j.npc){e.lastX=j.st.x;e.lastZ=j.st.z;}
@@ -76,6 +79,22 @@ const horPega=(e,j,m,emp,sube)=>{ // desde arriba: la mano cae, no la tapa el mu
   const s=j.st;if(!j.npc&&(s.dashT>0||s.invuln>0))return false;muerde(pesDano(e,m),j,"golpe");
   if(!j.npc&&s.hp>0){const d=pesD(s,e)||1;s.vx+=(s.x-e.x)/d*emp;s.vz+=(s.z-e.z)/d*emp;s.vy=Math.max(s.vy,sube);}return true;
 };
+// termina un ataque: a veces sigue con otro, de preferencia contra otro jugador; si venía encadenando, descansa más
+function horTermina(e,a,C){
+  const j=e.obj&&players.includes(e.obj)?e.obj:null;
+  if(j&&jefSigue(a,a.fase)){
+    for(const q of new Set([jefOtro(e,j,C.olaLargo),j]))if(pesSirve(q)&&!a.sube.has(q)&&horElige(e,a,C,q))return;
+    a.seg--;
+  }
+  const k=jefDescanso(a);a.seg=0;pesListo(e);a.pausa*=k;
+}
+// la mano si lo tiene cerca; si no, la ola. true si empezó
+function horElige(e,a,C,j){
+  const st=j.st,d=pesD(st,e),f=Math.abs(ariGiro(-e.g.rotation.y-Math.PI/2,pesHacia(e,st))),y=st.y-groundYAt(st.x,st.z,e.y+0.5)>1?st.y-e.y:0;
+  if(d<C.llega&&f<1.9&&y<C.alto&&a.antes!=="alza"){horRemata(a,"mano",3);return pesEmpieza(e,"alza",j);}
+  if(y<C.olaAlto&&d<C.olaLargo-4&&f<0.9){horRemata(a,"ola",3);return pesEmpieza(e,"trueno",j);}
+  return false;
+}
 function horBaja(e,C){ // suelta Apretados al frente
   const n=Math.min(C.bajan,C.bajanMax-enemies.filter(o=>o.owner===e).length);
   for(let i=0;i<n;i++)for(const s of [4.6,5.6,6.8]){const [x,z]=horMundo(e,s,(i-(n-1)/2)*3.2),o=spawnZombieAt("apretados",x,z,{lvl:Math.max(1,e.lvl-1),owner:e});if(o){o.g.rotation.y=e.g.rotation.y;break;}}
@@ -95,7 +114,8 @@ PES_HACE.horapunta={
     if(caza&&O.seen&&st){
       e.state="chase";const d=O.d,g=pesHacia(e,st),f=Math.abs(ariGiro(-e.g.rotation.y-Math.PI/2,g)),y=st.y-groundYAt(st.x,st.z,e.y+0.5)>1?st.y-e.y:0;
       if(a.pausa<=0){
-        if(a.baja<=0&&enemies.filter(o=>o.owner===e).length<=C.bajanMax-C.bajan)return pesEmpieza(e,"vomita",O.j)?0:0;
+        if(a.fase>1&&a.caenT<=0&&d<JEF.racimo.alcance){a.caenT=C.cadaCaen;a.caen=true;a.dos=0;pesEmpieza(e,"vomita",O.j);return 0;}
+        if(a.baja<=0&&enemies.filter(o=>o.owner===e).length<=C.bajanMax-C.bajan){a.caen=false;pesEmpieza(e,"vomita",O.j);return 0;}
         if(d<C.llega&&f<1.9&&y<C.alto){horRemata(a,"mano",3);pesEmpieza(e,"alza",O.j);return 0;}
         if(y<C.olaAlto&&d<C.olaLargo-4&&f<0.9){horRemata(a,"ola",3);pesEmpieza(e,"trueno",O.j);return 0;}
       }
@@ -120,25 +140,27 @@ PES_HACE.horapunta={
   manotazo(e,a,dt,C){
     pesQuieta(e,dt);if(a.t>=C.pega&&!a.ya){a.ya=1;const [,p,q,h]=horLugar(a.x[0]),[x,z]=horMundo(e,p,q);
       for(const j of pesBlancos(x,z,C.palma))if(Math.abs(j.st.y-e.y-h)<2&&!a.sube.has(j)&&horPega(e,j,C.aplasta,9,4))pesBota(j,0.6);}
-    if(a.t>=C.manotazo+0.5){const v=horVar(a);if(v)pesPoner(e,v===1?"barre":"palmas");else pesListo(e);}return 0;
+    if(a.t>=C.manotazo+0.5){const v=horVar(a);if(v)pesPoner(e,v===1?"barre":"palmas");else horTermina(e,a,C);}return 0;
   },
   barre(e,a,dt,C){ // la misma mano vuelve a ras de suelo, por todo el frente
     pesQuieta(e,dt);if(a.t>=C.barre&&a.t<C.barre+0.3){a.ya=a.ya||new Set();
       for(const j of pesBlancos(e.x,e.z,C.barreLargo)){const s=j.st,[p]=pesRel(e,s.x,s.z);if(p>0&&!a.ya.has(j)&&!a.sube.has(j)&&s.y-groundYAt(s.x,s.z,s.y)<C.barreAlto&&s.y-e.y<2&&pesPega(e,j,C.barreDano,10,4)){a.ya.add(j);pesBota(j,0.6);}}}
-    if(a.t>=C.barre+0.9)pesListo(e);return 0;
+    if(a.t>=C.barre+0.9)horTermina(e,a,C);return 0;
   },
   palmas(e,a,dt,C){ // las dos manos: anillo por el suelo; en la furia, dos
     pesQuieta(e,dt);const n=horFuria(a)?2:1,[x,z]=horMundo(e,HOR_PALMA,0);a.ya=a.ya||[new Set(),new Set()];
     for(let i=0;i<n;i++){const r=horAnillo(C,a.t,i);if(r<0||r>C.anilloLargo)continue;
       for(const j of pesBlancos(x,z,r+1)){const s=j.st,d=Math.hypot(s.x-x,s.z-z);if(Math.abs(d-r)<0.8&&!a.ya[i].has(j)&&!a.sube.has(j)&&s.y-groundYAt(s.x,s.z,s.y)<C.anilloAlto&&s.y-e.y<2.5&&pesPega(e,j,C.anilloDano,8,5)){a.ya[i].add(j);pesBota(j,0.5);}}}
-    if(a.t>=C.palmas+(n-1)*0.7+C.anilloLargo/C.anillo)pesListo(e);return 0;
+    if(a.t>=C.palmas+(n-1)*0.7+C.anilloLargo/C.anillo)horTermina(e,a,C);return 0;
   },
   despierta(e,a,dt,C){ // el grito: aparta a los que tiene encima y llama a los suyos
     pesQuieta(e,dt);if(a.t>=C.despierta*0.5&&!a.ya){a.ya=1;for(const j of [...a.sube.keys()])horSuelta(e,a,j,11);for(const j of pesBlancos(e.x,e.z,9))if(!j.npc){const s=j.st,d=pesD(s,e)||1;s.vx+=(s.x-e.x)/d*12;s.vz+=(s.z-e.z)/d*12;s.vy=Math.max(s.vy,4);}horBaja(e,C);}
     if(a.t>=C.despierta){pesListo(e);a.pausa=0.8;}return 0;
   },
   vomita(e,a,dt,C){
-    pesQuieta(e,dt);if(a.t>=C.vomita*0.7&&!a.ya){a.ya=1;a.baja=C.cadaBaja;horBaja(e,C);}
+    pesQuieta(e,dt);
+    if(a.caen){if(a.dos<a.fase&&a.t>=C.vomita*0.4+a.dos*JEF.racimo.cada){a.dos++;jefRacimo(e,pesDano(e,C.caen),0xffb45c,"escombro");}if(a.t>=C.vomita*0.4+a.fase*JEF.racimo.cada)horTermina(e,a,C);return 0;}
+    if(a.t>=C.vomita*0.7&&!a.ya){a.ya=1;a.baja=C.cadaBaja;horBaja(e,C);}
     if(a.t>=C.vomita)pesListo(e);return 0;
   },
   sacude(e,a,dt,C){

@@ -6,25 +6,26 @@
    succión   abre la tapa (la cara: daño ×3) y traga aire: arrastra hacia él. Después vomita agua negra que gasta el filtro ×2,5 al pisarla
    arrastre  agarra al que tenga encima, corre a la alcantarilla más cercana y se hunde con él. Se le suelta pegándole a la boca, que es lo único que asoma
    bomba     la de la espalda se rompe a balazos: lo aturde y ya no puede tragar ni vomitar
+   Desde la fase 2 encadena, brotan columnas bajo cada jugador (racimo) e inunda el suelo: hay que subirse a algo (jefe-fases.js).
    Los ataques de agua y los remates que cambian están en jefe-ahogado-agua.js.
    Se mete por una alcantarilla y sale por otra cerca del más solo. Números en CONFIG.jefeAhogado; cuerpo y sonido en jefe-ahogado-vista.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta: 105, suelta: 150, zona: { x0: -180, x1: 20, z0: 85, z1: 275 },
     tapas: [[-114, 171], [-6, 155], [-58, 247], [-70, 103], [-98, 247], [-34, 131], [-30, 183], [-142, 171]], // alcantarillas: lugares abiertos alrededor del pozo
-    vida: 5200, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.2,
+    vida: 4800, vidaPorJugador: 0.75, nivelMin: 3, xpMul: 2.5, esc: 3, radio: 1.8, blanco: 2.4, alto: 5.2,
     vel: { galope: 6.6, furia: 1.25 }, giro: 2.8, arranque: 7,
-    dano: { tapa: 0.35, boca: 3, bomba: 2, cuerpo: 1, fuego: 1 }, bombaVida: 0.08, sueltaVida: 0.012, furia: 0.5,
-    asoma: { aviso: 1.6, radio: 3.6, dano: 18, sale: 1.1 }, hunde: 1.1, abajo: 2.2, cambia: [18, 28], pausa: [0.6, 1.3], recupera: 0.9, revienta: 2.2, seva: 1.4,
-    zarpazo: { alcance: 6, aviso: 0.65, abre: 1.4, dano: 20, empuje: 9 },
-    embiste: { min: 9, max: 26, aviso: 0.9, vel: 18, ancho: 2.2, dano: 25, aturde: 1.7 },
-    succion: { radio: 17, aviso: 1.2, dura: 2.2, fuerza: 6.5, boca: 3, dano: 16 },
+    dano: { tapa: 0.3, boca: 3.5, bomba: 2.5, cuerpo: 0.8, fuego: 1 }, bombaVida: 0.08, sueltaVida: 0.012, furia: 0.66,
+    asoma: { aviso: 1.4, radio: 3.6, dano: 18, sale: 1.1 }, hunde: 1.1, abajo: 2.2, cambia: [18, 28], pausa: [0.6, 1.3], recupera: 0.9, revienta: 2.2, seva: 1.4,
+    zarpazo: { alcance: 6.4, aviso: 0.57, abre: 1.6, dano: 20, empuje: 9 },
+    embiste: { min: 9, max: 26, aviso: 0.78, vel: 19, ancho: 2.3, dano: 25, aturde: 1.7 },
+    succion: { radio: 17, aviso: 1.05, dura: 2.2, fuerza: 6.5, boca: 3, dano: 16 },
     vomito: { largo: 13, abre: 0.9, aviso: 0.45, dura: 1.1, charco: 9, radio: 3.2, aire: 2.5, dano: 4 },
-    arrastre: { alcance: 4.2, aviso: 0.75, lleva: 1.1, tapaLejos: 40, ahoga: 4, dano: 6, aire: 6 },
-    marea: { min: 6, max: 24, aviso: 1.15, largo: 22, ancho: 3.4, vel: 13, alto: 1.3, dano: 22 },
-    geiser: { max: 26, junta: 0.5, n: 4, masFuria: 2, cada: 0.5, aviso: 0.8, adelanta: 0.3, radio: 1.7, alto: 6, sube: 9, dano: 16 },
-    reves: { alcance: 6.4, aviso: 0.5, abre: 1.6, dano: 18, empuje: 9 }, palma: { aviso: 0.85, llega: 3, max: 13, vel: 9, alto: 0.7, dano: 18 },
-    bucea: { vel: 11, dura: 2.5, aviso: 1 }, chorro: { aviso: 0.6, dura: 1.3, largo: 16, barre: 2, dano: 20 },
+    arrastre: { alcance: 4.2, aviso: 0.67, lleva: 1.1, tapaLejos: 40, ahoga: 4, dano: 6, aire: 6 },
+    marea: { min: 6, max: 24, aviso: 1, largo: 22, ancho: 4, vel: 13, alto: 1.3, dano: 22 },
+    geiser: { max: 26, junta: 0.5, n: 4, masFuria: 2, cada: 0.45, aviso: 0.72, adelanta: 0.25, radio: 1.75, alto: 6, sube: 9, dano: 16 },
+    reves: { alcance: 6.6, aviso: 0.45, abre: 1.6, dano: 18, empuje: 9 }, palma: { aviso: 0.75, llega: 3, max: 13, vel: 9, alto: 0.7, dano: 18 },
+    bucea: { vel: 11, dura: 2.5, aviso: 0.85 }, chorro: { aviso: 0.55, dura: 1.3, largo: 16, barre: 2, dano: 20 },
     pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado
 const AHO=CONFIG.jefeAhogado;
 const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro"];
@@ -51,7 +52,7 @@ function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando h
   if(ahogadoLlega())S.espera=prueba?15:240; // muerto, vuelve a los 4 minutos
 }
 function ahogadoLlega(){
-  const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=Math.max(1,players.length),i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),p=ahoTapa(i);
+  const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente(),i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),p=ahoTapa(i);
   const e=spawnZombieAt("ahogado",p.x,p.z,{lvl,forzar:true,bossName:AHO.nombre});
   e.hp=e.max=Math.round(AHO.vida*(1+AHO.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1)));
   e.aho.bv=e.max*AHO.bombaVida;e.prov=1e9;ahoAsoma(e,i);
@@ -66,7 +67,7 @@ function ahoTapaPara(e,L){
 function ahogadoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"ahogado",jx:"ahogado",atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)ahogadoViste(zm);return zm;}
 function ahogadoPrepara(e){
   Object.assign(e,{r:AHO.radio,blanco:AHO.blanco,h:AHO.alto,pisa:1,giro:AHO.giro,arranque:AHO.arranque,kbRes:1e-6,xpMul:AHO.xpMul,announced:true,jx:"ahogado"});
-  e.aho={acc:"bajo",antes:"",t:0,n:1,tapa:0,bomba:true,bv:1,pausa:1.2,cambia:simRR(...AHO.cambia),ult:"",v:0,lado:0,preso:null,presoId:0,boca:0,dir:0,dos:0,vr:0,vars:{},sube:AHO.asoma.aviso,furia:false,parte:"cuerpo",meta:null};
+  e.aho={acc:"bajo",antes:"",t:0,n:1,tapa:0,bomba:true,bv:1,pausa:1.2,cambia:simRR(...AHO.cambia),ult:"",v:0,lado:0,preso:null,presoId:0,boca:0,dir:0,dos:0,vr:0,vars:{},sube:AHO.asoma.aviso,furia:false,parte:"cuerpo",meta:null,fase:1,sueloT:4,brota:false,inunda:false};
 }
 function ahoPoner(e,acc){const a=e.aho;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="arrastra"&&acc!=="ahoga")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)ahogadoSuena(e);}
 // i: alcantarilla por la que sale; -1, donde esté (viene buceando)
@@ -153,12 +154,14 @@ function ahoElige(e,j,d){
   mete("abre",a.bomba&&d<AHO.succion.radio-3&&d>4?2:0);
   mete("alza",ve&&d>AHO.marea.min&&d<AHO.marea.max?2:0);
   mete("geiser",d>4&&d<AHO.geiser.max?1.8:0);
+  mete("brota",a.fase>1&&d<JEF.racimo.alcance?1+0.5*jefCerca(e,JEF.racimo.alcance).length:0);
+  mete("inunda",a.fase>1&&a.sueloT<=0&&d<JEF.suelo.radio+1?3:0);
   if(!L.length)return null;
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
   return L[0][0];
 }
 function ahoEmpieza(e,k,j){
-  const a=e.aho,st=j.st;a.ult=k;e.obj=j;a.pausa=simRR(...AHO.pausa)/(a.furia?1.3:1);
+  const a=e.aho,st=j.st;a.ult=k;e.obj=j;a.pausa=simRR(...AHO.pausa);
   if(AHO_EMPIEZA[k])AHO_EMPIEZA[k](e,j);
   else if(k==="zarpa"){ariVariante(a,k,3);ahoZarpa(e,"zarpa",st,AHO.zarpazo);}
   else if(k==="embiste"&&ariVariante(a,k,2))ahoPoner(e,"bucea");
@@ -180,7 +183,7 @@ function ahoSuelta(e,acc){
 }
 function ahogadoPiensa(e,dt){
   const a=e.aho,Z=AHO.zona;a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
-  if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
+  a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
   const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1);
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
@@ -192,7 +195,7 @@ function ahogadoPiensa(e,dt){
     case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
     case"anda":{
       if(!j){a.v=0;break;}
-      e.obj=j;a.pausa-=dt;
+      e.obj=j;a.pausa-=dt*jefRitmo(e,a.fase);
       if(a.cambia<=0){const i=ahoTapaCerca(e);a.cambia=99;if(i>=0){a.tapa=i;a.meta=ahoTapa(i);a.tm=0;}else{ahoPoner(e,"hunde");break;}} // se va por la alcantarilla más cercana
       if(a.meta){const t=a.meta;a.tm+=dt;if(Math.hypot(t.x-e.x,t.z-e.z)<1.5||a.tm>8){if(a.tm<=8){e.x=t.x;e.z=t.z;}a.meta=null;ahoPoner(e,"hunde");break;}mv=ariCamina(e,t.x,t.z,ahoVel(a)*1.1,dt);break;}
       const k=a.pausa<=0&&ahoElige(e,j,d);if(k){ahoEmpieza(e,k,j);break;}
@@ -227,7 +230,7 @@ function ahogadoPiensa(e,dt){
     case"revienta":if(a.t>=AHO.revienta)ahoPoner(e,"anda");break;
     case"aturdido":if(a.t>=AHO.embiste.aturde)ahoPoner(e,"recupera");break;
     case"seva":if(a.t>=AHO.seva){removeEnemy(e);return;}break;
-    default:if(AHO_SIGUE[a.acc])mv=AHO_SIGUE[a.acc](e,dt,j)||0;else if(a.t>=AHO.recupera)ahoPoner(e,"anda"); // recupera
+    default:if(AHO_SIGUE[a.acc])mv=AHO_SIGUE[a.acc](e,dt,j)||0;else if(!jefCadena(e,a,a.fase,j,ahoElige,ahoEmpieza)&&a.t>=AHO.recupera*jefDescanso(a)){a.seg=0;ahoPoner(e,"anda");} // recupera
   }
   e.y=0;e.air=0;e.g.position.set(e.x,0,e.z);a.v=["anda","arrastra","bucea"].includes(a.acc)?a.v:0;
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);

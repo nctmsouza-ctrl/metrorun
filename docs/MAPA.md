@@ -766,9 +766,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/ruben-radio.js — 9 KB, 122 líneas
+## js/juego/ruben-radio.js — 12 KB, 147 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:49` `rubenDice:51` `rubenRadioArmar:57` `rubenHolo:64` `rubenVoz:79` `rubenRadioNueva:83` `rubenSalida:99` `rubenAsigna:100` `rubenTorreLista:106` `rubenPiso:108` `rubenPaso:113`
+`RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:138`
 
 ## js/juego/combate.js — 25 KB, 553 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -846,37 +846,41 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:184` `avzLlama:194` `avzJefe:195` `avanzadaCalmar:201` `avanzadaEncender:210` `avanzadaSegura:217`
 
-## js/juego/jefe-ariete.js — 23 KB, 362 líneas
+## js/juego/jefe-fases.js — 7 KB, 94 líneas
+_en qué fase va según su vida: 1, 2 o 3_
+`JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
+
+## js/juego/jefe-ariete.js — 23 KB, 366 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:8` `ARI_ACC:9` `arieteModelo:17` `arietePrepara:23` `arieteLlega:27` `arietePoner:41` `arieteApunta:46` `arieteParte:59` `ARI_SON:71` `arieteGolpe:73` `ariAvance:86` `ariTopa:161` `ariPaso:169` `ariBarre:176` `ariEncara:182` `ariCamina:187` `arieteNube:211` `arieteAire:213` `ariElige:215` `ariEmpieza:230` `ariLanza:243` `ariLlama:251` `ariArrolla:260` `arietePiensa:269` `arieteVer:345` `arieteRecibe:355`
+`ARI:9` `ARI_ACC:10` `arieteModelo:18` `arietePrepara:24` `arieteLlega:28` `arietePoner:42` `arieteApunta:47` `arieteParte:60` `ARI_SON:72` `arieteGolpe:74` `ariAvance:87` `ariTopa:162` `ariPaso:170` `ariBarre:177` `ariEncara:183` `ariCamina:188` `arieteNube:212` `arieteAire:214` `ariElige:216` `ariEmpieza:232` `ariLanza:245` `ariLlama:253` `ariArrolla:262` `arietePiensa:271` `arieteVer:349` `arieteRecibe:359`
 
 ## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
 _agarre: solo la marca_
 `ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
 
-## js/juego/jefe-ariete-suelo.js — 9 KB, 130 líneas
+## js/juego/jefe-ariete-suelo.js — 10 KB, 134 líneas
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
-`ariVaria:93` `ariVariante:94` `ariPuertas:101` `ariRemata:121` `ariCornea:126`
+`ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 18 KB, 251 líneas
+## js/juego/jefe-sudario.js — 19 KB, 262 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:20` `SUD_ACC:21` `SUD_SOLO:22` `sudarioAire:28` `sudarioNoche:41` `AVZ_PRUEBA_SUD:50` `sudCabe:51` `sudLugar:53` `sudarioLlega:59` `sudarioModelo:66` `sudarioPrepara:67` `sudPoner:71` `SUD_CARA:76` `SUD_PUNTOS:77` `sudFrente:79` `sudarioApunta:80` `sudarioParte:93` `sudarioGolpe:101` `sudAislado:139` `sudElige:140` `sudEmpieza:149` `sudAgarra:156` `sudLleva:163` `sudSuelta:167` `sudReaparece:176` `sudarioPiensa:181` `sudarioVer:233` `sudarioRecibe:243`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:52` `sudCabe:53` `sudLugar:55` `sudarioLlega:61` `sudarioModelo:68` `sudarioPrepara:69` `sudPoner:73` `SUD_CARA:78` `SUD_PUNTOS:79` `sudFrente:81` `sudarioApunta:82` `sudarioParte:95` `sudarioGolpe:103` `sudAislado:141` `sudElige:142` `sudEmpieza:152` `sudCoro:160` `sudAgarra:161` `sudLleva:168` `sudSuelta:172` `sudReaparece:181` `sudarioPiensa:186` `sudarioVer:244` `sudarioRecibe:254`
 
-## js/juego/jefe-tendido.js — 33 KB, 436 líneas
+## js/juego/jefe-tendido.js — 34 KB, 439 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
-`JEFX:14` `jefxAire:16` `jefxNoche:17` `jefxVer:18` `jefxRecibe:19` `TEN:41` `TEN_ACC:42` `TEN_SOLO:43` `TEN_CUERPO:46` `TEN_PEGADO:47` `TEN_T:50` `tenTechos:51` `TEN_N:67` `tenLado:70` `tenLadoLibre:72` `tenEnMuro:78` `tenCuerpo:83` `tenBase:90` `tenCabe:96` `tendidoNoche:100` `tendidoLlega:108` `tendidoModelo:125` `tendidoPrepara:126` `tenPoner:131` `tenTramo:133` `tenAvanzaTramo:134` `tenInclina:142` `TEN_PUNTOS:152` `tenArriba:155` `tendidoApunta:156` `tendidoParte:172` `tendidoGolpe:181` `tenDerriba:193` `tenCamino:228` `tenSaltoEntre:234` `tenRutaA:235` `tenTechoCerca:246` `tenTechoSalto:253` `tenSigue:259` `tenVe:298` `tenElige:299` `tenEmpieza:313` `tenAgarra:320` `tenBoca:327` `tenLleva:330` `tenSuelta:334` `tenBlanco:340` `tenVeDesde:342` `tenDePared:344` `tendidoPiensa:348` `tendidoVer:416` `tendidoRecibe:426`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tenCabe:97` `tendidoNoche:101` `tendidoLlega:109` `tendidoModelo:126` `tendidoPrepara:127` `tenPoner:132` `tenTramo:134` `tenAvanzaTramo:135` `tenInclina:143` `TEN_PUNTOS:153` `tenArriba:156` `tendidoApunta:157` `tendidoParte:173` `tendidoGolpe:182` `tenDerriba:194` `tenCamino:229` `tenSaltoEntre:235` `tenRutaA:236` `tenTechoCerca:247` `tenTechoSalto:254` `tenSigue:260` `tenVe:299` `tenElige:300` `tenEmpieza:315` `tenAgarra:322` `tenBoca:329` `tenLleva:332` `tenSuelta:336` `tenBlanco:342` `tenVeDesde:344` `tenDePared:346` `tendidoPiensa:350` `tendidoVer:419` `tendidoRecibe:429`
 
-## js/juego/jefe-tendido-rayos.js — 14 KB, 174 líneas
+## js/juego/jefe-tendido-rayos.js — 14 KB, 175 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
-`tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:130` `tenOnda:167` `tenVivo:169`
+`tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
 
-## js/juego/jefe-ahogado.js — 21 KB, 252 líneas
+## js/juego/jefe-ahogado.js — 21 KB, 255 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él_
-`AHO:29` `AHO_ACC:30` `AHO_SOLO:31` `AHO_AGUA:32` `ahogadoAire:38` `ahogadoNoche:46` `ahogadoLlega:53` `ahoTapaPara:61` `ahogadoModelo:66` `ahogadoPrepara:67` `ahoPoner:71` `ahoAsoma:73` `AHO_PUNTOS:77` `ahogadoApunta:79` `ahoFrente:89` `ahogadoParte:90` `ahogadoGolpe:97` `ahoElige:148` `ahoEmpieza:160` `ahoAgarra:169` `ahoTapaCerca:174` `ahoLleva:175` `ahoSuelta:176` `ahogadoPiensa:181` `ahogadoVer:237` `ahogadoRecibe:243`
+`AHO:30` `AHO_ACC:31` `AHO_SOLO:32` `AHO_AGUA:33` `ahogadoAire:39` `ahogadoNoche:47` `ahogadoLlega:54` `ahoTapaPara:62` `ahogadoModelo:67` `ahogadoPrepara:68` `ahoPoner:72` `ahoAsoma:74` `AHO_PUNTOS:78` `ahogadoApunta:80` `ahoFrente:90` `ahogadoParte:91` `ahogadoGolpe:98` `ahoElige:149` `ahoEmpieza:163` `ahoAgarra:172` `ahoTapaCerca:177` `ahoLleva:178` `ahoSuelta:179` `ahogadoPiensa:184` `ahogadoVer:240` `ahogadoRecibe:246`
 
-## js/juego/jefe-ahogado-agua.js — 6 KB, 87 líneas
+## js/juego/jefe-ahogado-agua.js — 7 KB, 90 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
-`COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:52` `ahoRemata:78` `ahoEscupe:82`
+`COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
 ## js/juego/pesadillas.js — 15 KB, 191 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
@@ -898,9 +902,9 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
 
-## js/juego/pesadillas-horapunta.js — 13 KB, 163 líneas
+## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
-`HOR_ABRE:33` `HOR_SUBE:38` `horDonde:39` `horSuelta:40` `horTrepa:44` `horBaja:79` `horAvisa:84` `HOR_PALMA:85` `HOR_SOLO:151` `horaPuntaPaso:152`
+`HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
 
 ## js/juego/torre-vecinos.js — 2 KB, 22 líneas
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_

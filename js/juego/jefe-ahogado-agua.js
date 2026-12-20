@@ -46,17 +46,20 @@ function ahoZarpa(e,acc,st,C){
 }
 function ahoMarea(e,a){const C=AHO.marea;ZA.marea(e,{x:e.x+Math.cos(a)*1.5,z:e.z+Math.sin(a)*1.5,a,len:C.largo,w:C.ancho,wind:C.aviso,v:C.vel,h:C.alto,dmg:ariDano(e,C.dano)});}
 const AHO_EMPIEZA={
-  alza(e,j){const a=e.aho;a.dir=ahoHacia(e,j.st);a.dos=0;ahoMarea(e,a.dir);ahoPoner(e,"alza");},
-  geiser(e,j){const a=e.aho;a.dir=ahoHacia(e,j.st);a.dos=0;ahoPoner(e,"geiser");}
+  alza(e,j){const a=e.aho;a.dir=ahoHacia(e,j.st);a.dos=0;a.inunda=false;ahoMarea(e,a.dir);ahoPoner(e,"alza");},
+  geiser(e,j){const a=e.aho;a.dir=ahoHacia(e,j.st);a.dos=0;a.brota=false;ahoPoner(e,"geiser");},
+  brota(e,j){AHO_EMPIEZA.geiser(e,j);e.aho.brota=true;}, // misma pose: columnas bajo cada jugador a la vez
+  inunda(e,j){const a=e.aho;a.dir=ahoHacia(e,j.st);a.inunda=true;a.sueloT=JEF.suelo.espera;ahoPoner(e,"alza");jefSuelo(e,ariDano(e,JEF.suelo.dano),0x5f8a80,"chapoteo");}
 };
 const AHO_SIGUE={
   alza(e,dt,j){
-    const a=e.aho,C=AHO.marea;ariEncara(e,a.dir,4,dt);
+    const a=e.aho,C=AHO.marea;ariEncara(e,a.dir,4,dt);if(a.inunda){if(a.t>=JEF.suelo.aviso+0.2)ahoPoner(e,"recupera");return;}
     if(a.furia&&!a.dos&&a.t>=C.aviso*0.9){a.dos=1;if(j)a.dir=ahoHacia(e,j.st);ahoMarea(e,a.dir);}
     if(a.t>=C.aviso*(a.furia?1.9:1)+0.35)ahoPoner(e,"recupera");
   },
   geiser(e,dt,j){
     const a=e.aho,C=AHO.geiser,n=C.n+(a.furia?C.masFuria:0);ariEncara(e,a.dir,2,dt);
+    if(a.brota){if(a.dos<a.fase&&a.t>=C.junta+a.dos*JEF.racimo.cada){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),0x5f8a80,"chapoteo");}if(a.t>=C.junta+a.fase*JEF.racimo.cada)ahoPoner(e,"recupera");return;}
     if(a.dos<n&&a.t>=C.junta+a.dos*C.cada){a.dos++;if(j){const st=j.st,k=a.dos%2?0:C.adelanta;ZA.geiser(e,{x:st.x+st.vx*k,z:st.z+st.vz*k,r:C.radio,alto:C.alto,sube:C.sube,wind:C.aviso,dmg:ariDano(e,C.dano)});}}
     if(a.t>=C.junta+n*C.cada+C.aviso*0.6)ahoPoner(e,"recupera");
   },

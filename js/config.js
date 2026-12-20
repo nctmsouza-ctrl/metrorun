@@ -807,20 +807,20 @@ const CONFIG = {
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
   jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
-    vida: 5000, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
-    frente: 0.61, dano: { frente: 0.15, visor: 2, tanque: 2.5, rota: 1.5, fuego: 0.5, cuerpo: 1 }, // mitad del cono blindado · cuánto entra según dónde le den
-    fases: [0.6, 0.25], furia: 1.25, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
+    vida: 4600, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
+    frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, // mitad del cono blindado · cuánto entra según dónde le den
+    fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
     tras: { martinete: 1, piston: 0.8, carga: 0.9, barrido: 0.9, vuela: 1.2, sostiene: 0.8, agarre: 0.75, cornea: 1, remata: 1.1, rieles: 0.8, puertas: 1 }, // s que queda expuesto después de cada ataque (el resto: recupera)
     adelanta: 0.75, pausa: [0.25, 0.75],
-    embestida: { largo: 22, ancho: 1.7, vel: 19, apunta: 0.65, aviso: 0.6, dano: 34, empuje: 17, aturde: 3, cadena: 3, frena: 4.5 }, martinete: { radio: 3.4, aviso: 0.95, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 }, piston: { largo: 7, ancho: 1.25, aviso: 0.7, dano: 28 }, escombro: { alcance: 62, aviso: 0.8, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 }, muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 }, nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 },
-    agarre: { llega: 4.6, ancho: 1.25, aviso: 0.8, sostiene: 1.2, dano: 26, lanza: 17, sube: 8, suelta: 1.1 }, // tras el muro de escudos, a quien quede delante
-    salto: { aviso: 0.95, alto: 4.5, gravedad: 45, radio: 3.6, dano: 28, cada: 14, trozos: 5, danoTrozo: 14, onda: { max: 18, v: 11, dano: 16 } }, // desde la fase 2
-    combo: { cerca: 4.6, pegado: 0.6, avisos: [0.55, 0.5, 0.6], llega: [2.9, 3, 3.4], radios: [1.9, 1.9, 2.4], danos: [14, 14, 20], empuje: 15, abierto: 1.5, espera: 0.45 }, // espera: lo que a veces se demora de más el tercer golpe
-    barrido: { radio: 5.4, aviso: 0.85, dura: 0.45, dano: 24, salta: 0.9, empuje: 11 }, // salta: con los pies más arriba que esto, pasa por debajo
-    cornada: { llega: 2.6, radio: 2.7, aviso: 0.5, dano: 24, sube: 11, pasa: 1 }, // remate de la embestida: frena "pasa" m antes y levanta los cuernos
+    embestida: { largo: 22, ancho: 1.9, vel: 20, apunta: 0.55, aviso: 0.54, dano: 34, empuje: 17, aturde: 3, cadena: 3, frena: 4.5 }, martinete: { radio: 3.8, aviso: 0.84, dano: 30 }, onda: { max: 15, v: 10, dano: 16, segunda: 0.75 }, piston: { largo: 8, ancho: 1.35, aviso: 0.62, dano: 28 }, escombro: { alcance: 62, aviso: 0.7, vuelo: 1.15, radio: 2.6, adelanta: 0.85, abre: 4.6, dano: 24 }, muro: { dura: 4, vel: 4.2, giro: 0.75, cubre: 1.15, dano: 14, empuje: 14 }, nube: { radio: 6, crece: 9, aire: 2, danoRed: 3 }, ola: { base: 3, porJugador: 2 },
+    agarre: { llega: 4.6, ancho: 1.25, aviso: 0.7, sostiene: 1.2, dano: 26, lanza: 17, sube: 8, suelta: 1.1 }, // tras el muro de escudos, a quien quede delante
+    salto: { aviso: 0.85, alto: 4.5, gravedad: 45, radio: 3.6, dano: 28, cada: 14, trozos: 5, danoTrozo: 14, onda: { max: 18, v: 11, dano: 16 } }, // desde la fase 2
+    combo: { cerca: 4.6, pegado: 0.6, avisos: [0.52, 0.44, 0.55], llega: [2.9, 3, 3.4], radios: [1.9, 1.9, 2.4], danos: [14, 14, 20], empuje: 15, abierto: 1.5, espera: 0.45 }, // espera: lo que a veces se demora de más el tercer golpe
+    barrido: { radio: 6, aviso: 0.75, dura: 0.45, dano: 24, salta: 0.9, empuje: 11 }, // salta: con los pies más arriba que esto, pasa por debajo
+    cornada: { llega: 2.6, radio: 3, aviso: 0.46, dano: 24, sube: 11, pasa: 1 }, // remate de la embestida: frena "pasa" m antes y levanta los cuernos
     amago: { largo: 5.5, apunta: 0.45 }, // embestida falsa: m que corre antes de plantarse, y qué parte del tiempo de apuntar usa para la de verdad
-    grietas: { carga: 1.3, n: 6, desde: 2.6, paso: 2.5, cada: 0.13, radio: 1.7, dano: 24 }, remata: { aviso: 0.65 }, // martinete cargado (cuánto más demora) y doble
-    rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.05, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.95, cierra: 0.45, adelanta: 0.35, dano: 28 },
+    grietas: { carga: 1.3, n: 6, desde: 2.6, paso: 2.5, cada: 0.13, radio: 1.7, dano: 24 }, remata: { aviso: 0.58 }, // martinete cargado (cuánto más demora) y doble
+    rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
 
   linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)

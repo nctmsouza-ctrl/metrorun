@@ -5,17 +5,19 @@
    mano     recoge el brazo 1 s, agarra a 12 m y arrastra bajo el sudario. Lo suelta un compañero pegándole a los bracitos del pecho, o el atleta saltando
    coro     las máscaras inhalan (el pecho se abre: ahí el daño es ×3) y gritan en abanico: alto, se pasa deslizándose; bajo, saltando
    dedos    los dos brazos barren todo a su alrededor: se salta
+   lágrimas desde la fase 2, el coro llora sobre cada jugador (racimo): separarse. En la fase 3 el coro grita dos veces, una alta y una baja
+   Al volver a salir, desde la fase 2, su niebla quema el suelo (jefe-fases.js).
    Todo se anuncia antes. Las marcas son funciones de ZA: en red cada navegador las repite.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ---- El Sudario, abominación que ronda la Plaza de noche (js/juego/jefe-sudario.js). Segundos, metros y radianes; los daños son a nivel 1 ---- */
 CONFIG.jefeSudario={ nombre: "EL SUDARIO", noche: 0.75, plaza: { x0: 34, x1: 414, z0: -214, z1: -36 }, margen: 40, lejos: 70, // noche: de 0 (día) a 1; lejos: a cuánto de los jugadores aparece
-    vida: 8000, vidaPorJugador: 0.75, nivelMin: 4, xpMul: 3, radio: 1.5, blanco: 2.5, alto: 9.8, pisa: 2.2, vel: 2.7, giro: 0.9, arranque: 2.2, // blanco: radio al que le llegan los tiros
-    dano: { plastico: 0.6, pecho: 1, fauces: 3, cuerpo: 1, bracitos: 1, mascara: 1, fuego: 1 }, mascaraVida: 0.016, sueltaVida: 0.012, // partes de su vida: lo que aguanta una máscara y lo que hay que pegarle a los bracitos
+    vida: 7400, vidaPorJugador: 0.75, nivelMin: 4, xpMul: 3, radio: 1.5, blanco: 2.5, alto: 9.8, pisa: 2.2, vel: 2.7, giro: 0.9, arranque: 2.2, // blanco: radio al que le llegan los tiros
+    dano: { plastico: 0.5, pecho: 1, fauces: 3.5, cuerpo: 0.85, bracitos: 1, mascara: 1, fuego: 1 }, mascaraVida: 0.016, sueltaVida: 0.012, // partes de su vida: lo que aguanta una máscara y lo que hay que pegarle a los bracitos
     niebla: { base: 3.5, porMascara: 0.65, aire: 3, aireTraga: 14, densidad: 0.05, linterna: 0.08 },
-    salta: { cada: 20, lejos: 24, disuelve: 1.5, oculto: 2.4, surge: 1.5, cerca: 9 }, nace: 3.4, seva: 2.8, pausa: [0.6, 1.4], recupera: 1, tras: { mano: 1.3, grita: 1.2, gira: 1.1, traga: 1.2 }, duele: 1.1, terco: 3,
-    mano: { llega: 12, minimo: 3.5, ancho: 1.3, aviso: 1, dano: 10, arrastra: 0.9, traga: 3.6, danoTraga: 5, lanza: 13, sube: 6 },
-    coro: { alcance: 26, aviso: 1.5, dura: 1.6, abre: 2.4, dano: 26 }, dedos: { radio: 8, aviso: 0.95, dura: 1, salta: 0.9, dano: 22, empuje: 10 },
+    salta: { cada: 15, lejos: 24, disuelve: 1.5, oculto: 1.9, surge: 1.5, cerca: 9 }, nace: 3.4, seva: 2.8, pausa: [0.6, 1.4], recupera: 1, tras: { mano: 1.3, grita: 1.2, gira: 1.1, traga: 1.2 }, duele: 1.1, terco: 3,
+    mano: { llega: 12, minimo: 3.5, ancho: 1.5, aviso: 0.86, dano: 10, arrastra: 0.9, traga: 3.6, danoTraga: 5, lanza: 13, sube: 6 },
+    coro: { alcance: 26, aviso: 1.28, dura: 1.6, abre: 2.4, dano: 26 }, dedos: { radio: 9, aviso: 0.82, dura: 1, salta: 0.9, dano: 22, empuje: 10 },
     pruebaEn: { x: 150, y: 0.05, z: -70 }, pruebaSale: { x: 168, z: -84 } }; // ?jefe=sudario
 const SUD=CONFIG.jefeSudario,SUD_MASC=10;
 const SUD_ACC=["anda","nace","disuelve","oculto","surge","recoge","arrastra","traga","inhala","grita","barre","gira","recupera","duele","seva"]; // por la red viaja el número
@@ -58,7 +60,7 @@ function sudLugar(e,bueno){
 const _sudCuerpo={r:SUD.radio,h:SUD.alto,pisa:SUD.pisa};
 function sudarioLlega(prueba){
   const q=prueba?SUD.pruebaSale:sudLugar(_sudCuerpo,(x,z)=>distJugadores(x,z)>SUD.lejos);if(!q)return null;
-  const lvl=Math.max(SUD.nivelMin,...players.map(j=>j.prog.lvl)),n=Math.max(1,players.length),e=spawnZombieAt("sudario",q.x,q.z,{lvl,forzar:true,bossName:SUD.nombre});
+  const lvl=Math.max(SUD.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente(),e=spawnZombieAt("sudario",q.x,q.z,{lvl,forzar:true,bossName:SUD.nombre});
   e.hp=e.max=Math.round(SUD.vida*(1+SUD.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1)));
   e.sud.mv.fill(e.max*SUD.mascaraVida);e.prov=1e9;sudPoner(e,"nace");
   return e;
@@ -66,7 +68,7 @@ function sudarioLlega(prueba){
 function sudarioModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"sudario",sud:true,atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)sudarioViste(zm);return zm;}
 function sudarioPrepara(e){ // la llama spawnZombieAt, también en el navegador que lo recibe por la red
   Object.assign(e,{r:SUD.radio,blanco:SUD.blanco,h:SUD.alto,pisa:SUD.pisa,giro:SUD.giro,arranque:SUD.arranque,kbRes:1e-6,xpMul:SUD.xpMul,announced:true});
-  e.sud={acc:"nace",antes:"",t:0,n:1,masc:(1<<SUD_MASC)-1,mv:new Array(SUD_MASC).fill(1),pausa:1.5,salta:SUD.salta.cada*0.6,ult:"",v:0,lado:0,terco:0,preso:null,presoId:0,brazo:0,duele:0,alto:false,parte:"plastico",meta:null};
+  e.sud={acc:"nace",antes:"",t:0,n:1,masc:(1<<SUD_MASC)-1,mv:new Array(SUD_MASC).fill(1),pausa:1.5,salta:SUD.salta.cada*0.6,ult:"",v:0,lado:0,terco:0,preso:null,presoId:0,brazo:0,duele:0,alto:false,parte:"plastico",meta:null,fase:1,llora:false,dos:0,rep:0};
 }
 function sudPoner(e,acc){const a=e.sud;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="arrastra"&&acc!=="traga")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)sudarioSuena(e);}
 
@@ -142,6 +144,7 @@ function sudElige(e,j,d){
   mete("dedos",st.y<2&&d<SUD.dedos.radio?(d<5?5:2):0);
   mete("mano",ve&&st.y<2.4&&d>SUD.mano.minimo&&d<SUD.mano.llega-0.5?3:0);
   mete("coro",d<SUD.coro.alcance-3?(ve?2.5:0.5):0);
+  mete("llora",a.fase>1&&d<JEF.racimo.alcance-6?1.2+0.5*jefCerca(e,JEF.racimo.alcance).length:0);
   if(!L.length)return null;
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
   return L[0][0];
@@ -150,9 +153,11 @@ function sudEmpieza(e,k,j){
   const a=e.sud,st=j.st,ang=ariAdelanta(e,st,k==="mano"?SUD.mano.aviso*0.7:0);
   a.ult=k;e.obj=j;a.dir=ang;a.pausa=simRR(...SUD.pausa);
   if(k==="mano"){const C=SUD.mano;a.desde={x:e.x+Math.cos(ang)*1.2,z:e.z+Math.sin(ang)*1.2};ZA.garfio(e,{x:e.x,z:e.z,a:ang,len:C.llega,w:C.ancho,wind:C.aviso});sudPoner(e,"recoge");}
-  else if(k==="coro"){const C=SUD.coro;a.alto=simRnd()<0.5;ZA.rayo(e,{alto:a.alto,wind:C.aviso,dur:C.dura,sweep:C.abre,len:C.alcance,dmg:ariDano(e,C.dano),col:a.alto?0xc8d84a:0x7ab8c8,mudo:true});sudPoner(e,"inhala");}
+  else if(k==="coro"){a.rep=0;sudCoro(e,simRnd()<0.5);}
+  else if(k==="llora"){a.llora=true;a.dos=0;sudPoner(e,"inhala");}
   else{const C=SUD.dedos;ZA.dedos(e,{x:e.x,z:e.z,a0:ang+Math.PI/2,r:C.radio,wind:C.aviso,dura:C.dura,salta:C.salta,push:C.empuje,dmg:ariDano(e,C.dano)});sudPoner(e,"barre");}
 }
+function sudCoro(e,alto){const a=e.sud,C=SUD.coro;a.alto=alto;a.llora=false;ZA.rayo(e,{alto,wind:C.aviso,dur:C.dura,sweep:C.abre,len:C.alcance,dmg:ariDano(e,C.dano),col:alto?0xc8d84a:0x7ab8c8,mudo:true});sudPoner(e,"inhala");}
 function sudAgarra(e){
   const a=e.sud,C=SUD.mano,c=Math.cos(a.dir),s=Math.sin(a.dir);
   return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;
@@ -186,10 +191,11 @@ function sudarioPiensa(e,dt){
   switch(a.acc){
     case"nace":if(a.t>=SUD.nace)sudPoner(e,"anda");break;
     case"anda":{
+      const f=jefFase(e);if(f>a.fase){a.fase=f;a.duele=0;sudPoner(e,"disuelve");break;} // cambia de fase: se hunde y vuelve quemando el suelo
       if(a.duele>=3||a.duele&&!a.masc){a.duele=0;sudPoner(e,"duele");break;}
       const cerca=j&&d<60;
       if(cerca){
-        e.obj=j;a.pausa-=dt;const k=a.pausa<=0&&sudElige(e,j,d);
+        e.obj=j;a.pausa-=dt*jefRitmo(e,a.fase);const k=a.pausa<=0&&sudElige(e,j,d);
         if(k){sudEmpieza(e,k,j);break;}
         if(a.salta<=0&&(d>SUD.salta.lejos||a.terco>SUD.terco||L.length>1&&sudAislado(L)!==j)){sudPoner(e,"disuelve");break;}
       }else if(!a.meta||Math.hypot(a.meta.x-e.x,a.meta.z-e.z)<4)a.meta=sudLugar(e,(x,z)=>Math.hypot(x-e.x,z-e.z)<90);
@@ -199,8 +205,8 @@ function sudarioPiensa(e,dt){
       break;
     }
     case"disuelve":if(a.t>=SUD.salta.disuelve){const q=sudReaparece(e,L);e.x=q.x;e.z=q.z;if(q.j)e.g.rotation.y=-Math.atan2(q.j.st.z-q.z,q.j.st.x-q.x)-Math.PI/2;sudPoner(e,"oculto");}break;
-    case"oculto":if(a.t>=SUD.salta.oculto)sudPoner(e,"surge");break;
-    case"surge":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),SUD.giro,dt);if(a.t>=SUD.salta.surge){a.salta=SUD.salta.cada;a.terco=0;a.pausa=0.5;sudPoner(e,"anda");}break;
+    case"oculto":if(a.t>=SUD.salta.oculto){sudPoner(e,"surge");if(a.fase>1)jefSuelo(e,ariDano(e,JEF.suelo.dano),0xb9c48a,"gas",SUD.salta.surge);}break;
+    case"surge":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),SUD.giro,dt);if(a.t>=SUD.salta.surge){a.salta=SUD.salta.cada/jefRitmo(e,a.fase);a.terco=0;a.pausa=0.5;sudPoner(e,"anda");}break;
     case"recoge":{
       ariEncara(e,a.dir,3,dt);if(a.t<SUD.mano.aviso)break;
       const q=sudAgarra(e);if(!q){sudPoner(e,"recupera");a.antes="mano";break;}
@@ -219,11 +225,16 @@ function sudarioPiensa(e,dt){
       break;
     }
     case"inhala":ariEncara(e,a.dir,2,dt);if(a.t>=SUD.coro.aviso)sudPoner(e,"grita");break;
-    case"grita":if(a.t>=SUD.coro.dura)sudPoner(e,"recupera");break;
+    case"grita":{
+      if(a.llora&&a.dos<a.fase&&a.t>=a.dos*JEF.racimo.cada*0.8){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),0xd8e0b0,"chapoteo");}
+      if(a.t<SUD.coro.dura)break;
+      if(!a.llora&&a.fase>2&&!a.rep&&j){a.rep=1;a.dir=Math.atan2(st.z-e.z,st.x-e.x);sudCoro(e,!a.alto);break;} // el segundo grito va a la otra altura
+      sudPoner(e,"recupera");break;
+    }
     case"barre":if(a.t>=SUD.dedos.aviso)sudPoner(e,"gira");break;
     case"gira":if(a.t>=SUD.dedos.dura)sudPoner(e,"recupera");break;
     case"seva":if(a.t>=SUD.seva){removeEnemy(e);return;}break;
-    default:if(a.t>=sudTras(a))sudPoner(e,"anda"); // recupera, duele
+    default:if(a.acc==="recupera"&&jefCadena(e,a,a.fase,j,sudElige,sudEmpieza))break;if(a.t>=sudTras(a)*(a.acc==="recupera"?jefDescanso(a):1)){if(a.acc==="recupera")a.seg=0;sudPoner(e,"anda");} // recupera, duele
   }
   e.y=0;e.g.position.set(e.x,0,e.z);
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);

@@ -4,6 +4,8 @@
    remata   martinete doble: saca el tope, vuelve a apuntar y golpea otra vez, más rápido
    rieles   abanico de franjas: primero brotan unas y después las que estaban entre medio. Se esquiva cambiando de franja
    puertas  dos hojas salen a los lados del jugador y se cierran: se arranca a lo largo, no hacia una hoja. En la fase 3 viene otro par cruzado
+   tercer   hunde los puños y el tercer riel electrifica el suelo a su alrededor: salir o subirse a algo (desde la fase 2)
+   temblor  un círculo bajo cada jugador: separarse (desde la fase 2)
    Corre igual jugando solo y en el servidor: cada ataque es una función de ZA, que en red repite cada navegador (ZA_RED, red-enemigos.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -101,6 +103,8 @@ const ariCarga=a=>ARI.martinete.aviso*(a.vr===1?ARI.grietas.carga:1); // aviso d
 function ariPuertas(e,st,a,wind){const C=ARI.puertas;ZA.puertas(e,{x:st.x+st.vx*C.adelanta,z:st.z+st.vz*C.adelanta,a,len:C.largo,sep:C.sep,wind,cierra:C.cierra,dmg:ariDano(e,C.dano)});}
 
 Object.assign(ARI_HACE,{
+  tercer(e,j,ang,R){const C=ARI.rieles;e.ari.sueloT=JEF.suelo.espera;arietePoner(e,"rieles");jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa",C.aviso/R+C.entre);},
+  temblor(e,j,ang,R){const C=ARI.puertas;e.ari.dos=1;arietePoner(e,"puertas");jefRacimo(e,ariDano(e,JEF.racimo.dano),0xff7a3a,"martillazo",C.aviso/R+C.cierra*0.9);},
   rieles(e,j,ang,R){const C=ARI.rieles;arietePoner(e,"rieles");ZA.rieles(e,{x:e.x,z:e.z,a:ang,n:e.ari.fase>1?7:5,abre:C.abre,len:C.largo,w:C.ancho,wind:C.aviso/R,entre:C.entre,dmg:ariDano(e,C.dano)});},
   puertas(e,j,ang,R){e.ari.dos=0;arietePoner(e,"puertas");ariPuertas(e,j.st,ang+(simRnd()<0.5?0:Math.PI/2),ARI.puertas.aviso/R);}
 });
