@@ -32,7 +32,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 
 11. Munición y botín (2026-12-20): cerca del doble por salida, más cabida, taller más barato y pasar balas con Y; por jugar (`docs/combate.md`).
 12. Jefes más difíciles (2026-12-20): tres fases, ataques encadenados, suelo peligroso, castigo por juntarse y punto débil que premia la puntería; por jugar (`docs/enemigos.md`).
-13. Intro de partida nueva «El filtro» (2026-12-20): cinemática, huida a PM-01 y la familia que espera; por jugar (`?intro`; `docs/refugio-y-campana.md`).
+13. Intro de partida nueva «El filtro» (2026-12-20): cinemática con los cinco jefes, huida difícil del Templo a PM-01 y la familia que espera; por jugar (`?intro`; `docs/refugio-y-campana.md`).
 
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.

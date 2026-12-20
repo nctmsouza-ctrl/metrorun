@@ -8,7 +8,7 @@ const voxMat=new THREE.MeshLambertMaterial({vertexColors:true,color:0xe4e4e4});
 // CJ/TJ: ángulos actuales y buscados · FL: pies apoyados · los usa personajes-anim.js (antes de animarlo hay que pasar por iniciarPose)
 function crearCuerpo(voc){
   const G=(p,x,y,z)=>{const g=new THREE.Group();g.position.set(x||0,y||0,z||0);p.add(g);return g;};
-  const player=new THREE.Group();
+  const player=new THREE.Group();player.rotation.order="YXZ"; // primero se inclina y después gira: tendido, queda hacia donde miraba
   const flipG=G(player,0,0.86,0),rig=G(flipG,0,-0.86,0),hips=G(rig,0,H0,0),kitM=G(hips,-8.4*V,-1.5*V,0);
   function mkLeg(sx){const th=G(hips,sx*3.5*V,0,0),kn=G(th,0,-16*V,0),an=G(kn,0,-15*V,0),to=G(an,0,-1*V,-5*V);return {th,kn,an,to};}
   const legL=mkLeg(-1),legR=mkLeg(1);

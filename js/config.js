@@ -904,15 +904,25 @@ const CONFIG = {
     xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
   },
 
-  /* «El filtro»: la intro de una partida nueva (intro.js, intro-vista.js). Despiertan al nororiente de la Plaza y huyen hasta la escotilla de PM-01 */
+  /* «El filtro»: la intro de una partida nueva (intro.js, intro-jefes.js, intro-vista.js). Despiertan en la explanada del Templo y huyen 780 m hasta PM-01 */
   intro: {
-    despierta: { x: 176, y: 0.15, z: -158, giro: 2.637, paso: 2.4 }, // giro: hacia dónde miran (el primer punto de la ruta) · paso: m entre compañeros
-    ruta: [[176, -158], [144, -100], [126, -74], [108, -72], [70, -50], [60, -51], [46, -52.4]], // donde dejó sus bengalas; entre la tercera y la cuarta está la baranda del puente
+    despierta: { x: -715, y: -0.75, z: 30, giro: -1.735, paso: 2.4 }, // giro: hacia dónde miran (el primer punto de la ruta) · paso: m entre compañeros
+    // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
+    ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [42, -53, 1]],
+    bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
     cine: 26,                    // s de la cinemática
-    filtro: 80, minimo: 4,       // s de aire con que se parte a correr · en la intro nunca baja de ahí: nadie se ahoga
-    cerco: { de: 32, a: 9, fin: 5.5, vel: 2.2, quienes: ["apretados", "balon", "apretados", "atrasado", "sirena", "apretados", "atrasado"] }, // m de las Pesadillas al partir, al terminar la cinemática y después
-    tras: { cerca: 5, max: 13 }, // la que persigue: m a los que se queda · m/s de tope
-    tope: 240,                   // s: si nadie llega, la ciudad vuelve a lo normal
+    aire: { de: 22, da: 5.6, tope: 28, vuelta: 20, gracia: 4 }, // s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
+    cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
+    // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
+    jefes: { horapunta: { ang: 0, atras: 19, lado: 0, desde: 0.55 }, ariete: { ang: -0.38, atras: 10, lado: -0.6, desde: 0 }, ahogado: { ang: 0.38, atras: 9, lado: 0.7, desde: 0.12 },
+      tendido: { ang: 0.74, atras: 14, lado: 1, desde: 0.3 }, sudario: { ang: -0.74, atras: 13, lado: -1, desde: 0.2 } },
+    caza: { de: 27, a: 15, max: 11, quieto: 0.1, pisa: 3.4, dano: 24, cada: 1 }, // m del arco de los jefes al partir y al terminar la escena · m/s de tope · quieto: cuánto se acortan sus distancias si uno se para · pisotón: m, daño, s
+    ataques: { espera: 3.5, cada: [2.5, 1.55], respiro: 3 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
+    onda: { delante: 15, aviso: 1.1, radio: 3, dano: 20, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 22 },
+    rayos: { n: 3, cada: 0.45, aviso: 1.05, radio: 2.9, dano: 20 }, fila: { aviso: 1.35, radio: 2.5, paso: 4.4, lados: 3, dano: 22 }, manotazo: { aviso: 1.45, radio: 5.6, dano: 34 },
+    grupos: { n: 4, porJugador: 1, delante: 46, atras: 40, tope: 16, quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
+    ayuda: 3,                    // caídas desde las que se puede saltar la huida
+    tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal
     familia: { marta: { x: 50.2, y: -6.85, z: -58.6, giro: 2.65 }, emilia: { x: 51.2, y: -6.85, z: -58, giro: 2.3, alto: 0.76 } }
   },
 

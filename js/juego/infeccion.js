@@ -7,7 +7,7 @@ const INF_=CONFIG.infeccion;
 const infeccionEtapa=v=>v?1+INF_.etapas.filter(s=>v.t>=s).length:0;
 // un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servidor
 function infecta(j,como){
-  if(!redMundo||redMundo.duelo||j.npc||j.inf||j.caida||!(simRnd()<INF_.prob[como]))return false;
+  if(!redMundo||redMundo.duelo||introActiva(redMundo.mis.intro)||j.npc||j.inf||j.caida||!(simRnd()<INF_.prob[como]))return false;
   j.inf={t:0,fr:0,pulso:0};return true;
 }
 // hurt() de una abominación: si el golpe entró, puede infectar

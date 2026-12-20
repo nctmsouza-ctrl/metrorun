@@ -133,7 +133,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     }
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado) { j.inf = M.infeccionGuardada(m.guardado.inf); j.arm = M.armGuardado(m.guardado.arm); }
     const I = sala.mundo.mis.intro; // partida nueva: despiertan en la plaza. El que llega con la huida andando, o después, aparece en el refugio
-    if (m.t === 'crear' && m.intro && !sala.mundo.duelo && !sala.mundo.prueba && !m.mision) M.introAbre(I);
+    if (m.t === 'crear' && m.intro && !process.env.SIN_INTRO && !sala.mundo.duelo && !sala.mundo.prueba && !m.mision) M.introAbre(I);
     if (I.fase === M.INT_F.espera) { const q = M.introLugar(lugar); Object.assign(j.st, { x: q.x, y: q.y, z: q.z, face: q.giro, pm: false }); j.cam.yaw = q.giro; }
     else if (I.fue) M.pmPoner(j.st, M.PMR.pasos[0].a);
     sala.jugadores.push(j);

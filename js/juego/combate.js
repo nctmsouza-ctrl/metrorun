@@ -120,7 +120,7 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
 let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
 function hurt(n,j=players[0]){if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
 const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
-if(st.invuln>0||st.hp<=0||introActiva(MISR.intro))return; // en la intro no se muere
+if(st.invuln>0||st.hp<=0||introActiva(MISR.intro)&&MISR.intro.fase!==INT_F.huida)return; // en la cinemática nadie pierde vida
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
@@ -129,6 +129,7 @@ if(j.local)flashK=1;
 sfx("hurt");
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
+    if(introCae(j))return; // en la huida se vuelve a la última bengala
     if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
     if(redCae(j))return;
     if(j.local)toast("FUERA DE COMBATE","#ff5060",true);

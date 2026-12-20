@@ -129,6 +129,7 @@ function rubenPiso(s){
 // jefes: al acercarse y en cada cambio de fase. La vida ya viaja por la red, así que cada PC lo nota solo
 const rubenJefe=e=>e.ari?"ariete":e.sud?"sudario":["ahogado","tendido","horapunta"].includes(e.jx)?e.jx:"";
 function rubenJefes(){
+  if(introActiva(INT.p))return;
   for(const e of enemies){
     if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca)continue;
     const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f)continue;

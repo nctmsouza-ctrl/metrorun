@@ -1,79 +1,87 @@
 /* Metrorunners · js/juego/intro.js — reglas de «El filtro», la intro de una partida nueva:
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
      cine     un desconocido los reanima y les da su filtro, con las Pesadillas cerrando el cerco
-     huida    a correr hasta la escotilla de PM-01. Una los persigue y se queda siempre a unos metros; el desconocido no viene
+     huida    a correr del Templo a la escotilla de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; el desconocido no viene.
+              El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
      hecha    todos adentro, o se la saltaron: la ciudad despierta y su familia se queda viviendo en el refugio
-   Mientras dura nadie pierde vida y no sale nada más a la calle. Corre igual jugando solo y en el servidor (red-misiones.js); lo que se ve, en
+   En la cinemática nadie pierde vida. Mientras dura no sale nada más a la calle. Corre igual jugando solo y en el servidor (red-misiones.js); lo que se ve, en
    intro-vista.js; números, en CONFIG.intro. Solo se guarda p.familia. Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const INT_=CONFIG.intro,INT_F={no:0,espera:1,cine:2,huida:3,hecha:4},INT_HP=1e6; // INT_HP: a estas no se las mata, se les escapa
+const INT_=CONFIG.intro,INT_F={no:0,espera:1,cine:2,huida:3,hecha:4},INT_HP=1e6; // INT_HP: a los jefes no se los mata, se les escapa
 // g: lo guardado
-const nuevaIntro=g=>({fase:0,fue:false,t:0,familia:!!(g&&typeof g==="object"&&g.familia),votos:new Map(),malos:[],tras:null,huella:new Map()});
+const nuevaIntro=g=>({fase:0,fue:false,t:0,familia:!!(g&&typeof g==="object"&&g.familia),votos:new Map(),malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:0});
 const introActiva=p=>!!p&&p.fase>0&&p.fase<INT_F.hecha;
 function introAbre(p){if(!TUNEL.on)return;p.fase=INT_F.espera;p.fue=true;p.t=0;} // TUNEL.on: es el mapa real
 // dónde despierta el número n: uno al lado del otro
-function introLugar(n){const C=INT_.despierta,l=(n%2?1:-1)*Math.ceil(n/2)*C.paso;return{x:C.x+Math.cos(C.giro)*l,y:C.y,z:C.z-Math.sin(C.giro)*l,giro:C.giro};}
-const introFoto=p=>({fase:p.fase,t:p.fase===INT_F.cine?Math.floor(p.t):0,familia:p.familia,votos:p.votos.size});
+function introLugar(n){const C=INT_.despierta,l=(n%2?1:-1)*Math.ceil(n/2)*C.paso;const x=C.x+Math.cos(C.giro)*l,z=C.z-Math.sin(C.giro)*l;return{x,y:groundYAt(x,z,0.5),z,giro:C.giro};}
+const introFoto=p=>({fase:p.fase,t:p.fase===INT_F.cine?Math.floor(p.t):0,familia:p.familia,votos:p.votos.size,caidas:[...p.caidas]});
+/* ---- la ruta ---- en metros desde donde despiertan */
+const INT_LARGO=INT_.ruta.reduce((L,q,i,R)=>{L.push(i?L[i-1]+Math.hypot(q[0]-R[i-1][0],q[1]-R[i-1][1]):0);return L;},[]),INT_TOTAL=INT_LARGO[INT_LARGO.length-1];
+// cuántos metros lleva: el punto de la ruta más cercano, vaya por donde vaya
+function introVa_m(x,z){
+  let m=1e9,r=0;const R=INT_.ruta;
+  for(let i=1;i<R.length;i++){const [ax,az]=R[i-1],bx=R[i][0]-ax,bz=R[i][1]-az,k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1),d=Math.hypot(ax+bx*k-x,az+bz*k-z);if(d<m){m=d;r=INT_LARGO[i-1]+k*(INT_LARGO[i]-INT_LARGO[i-1]);}}
+  return r;
+}
+// el punto a u metros, corrido "lado" veces el ancho: {x, z, a: hacia dónde sigue la ruta (atan2)}
+function introEn(u,lado=0){
+  const R=INT_.ruta;let i=1;while(i<R.length-1&&u>INT_LARGO[i])i++;
+  const p=R[i-1],q=R[i],k=clamp((u-INT_LARGO[i-1])/(INT_LARGO[i]-INT_LARGO[i-1]),0,1),a=Math.atan2(q[1]-p[1],q[0]-p[0]),w=lerp(p[2],q[2],k)*lado;
+  return{x:lerp(p[0],q[0],k)-Math.sin(a)*w,z:lerp(p[1],q[1],k)+Math.cos(a)*w,a};
+}
+const INT_BENG=Array.from({length:Math.floor((INT_TOTAL-12)/INT_.bengalas)},(_,i)=>(i+1)*INT_.bengalas); // a cuántos metros está cada bengala
+const introYaw=a=>-a-Math.PI/2; // de atan2 a cómo gira un personaje
+// cayó en la huida (la llama hurt, y el que se queda sin aire): vuelve entero a la última bengala que pasó
+function introCae(j){
+  const p=MISR.intro;if(!p||p.fase!==INT_F.huida||!j||j.npc||!j.st||trenAbajo(j))return false;
+  const u=INT_BENG[p.punto.get(j.id)-1]||0,q=u?introEn(u):introLugar(0),s=j.st;
+  ponerEn(s,q.x,groundYAt(q.x,q.z,0.5)+0.02,q.z,u?introYaw(q.a):q.giro);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=2.5;s.agT=0;
+  p.caidas.set(j.id,(p.caidas.get(j.id)||0)+1);introRetrocede(p,u);return true;
+}
 // "parte": quien creó la sala apretó Jugar · "salta": "escena" o "todo". Se salta cuando lo piden todos
 function introUsar(p,j,que,dato,js){
   if(que==="parte"){if(p.fase===INT_F.espera&&j===js[0]){p.fase=INT_F.cine;p.t=0;}}
-  else if(que==="salta"&&p.fase===INT_F.cine&&(dato==="escena"||dato==="todo"))p.votos.set(j.id,dato);
+  else if(que==="salta"&&(p.fase===INT_F.cine&&(dato==="escena"||dato==="todo")||p.fase===INT_F.huida&&dato==="todo"&&(p.caidas.get(j.id)||0)>=INT_.ayuda))p.votos.set(j.id,dato);
+  else if(que==="aire"&&j.ahoga!==(p.caidas.get(j.id)||0)){j.ahoga=p.caidas.get(j.id)||0;introCae(j);} // se le acabó (el aire lo lleva su PC)
 }
-function introLimpia(p){for(const e of p.malos)if(enemies.includes(e))removeEnemy(e);p.malos=[];p.huella.clear();p.tras=null;}
-function introTermina(p){introLimpia(p);p.votos.clear();p.fase=INT_F.hecha;p.familia=true;p.t=0;}
-// las que cierran el cerco. La última es la que después sale a perseguir
+function introLimpia(p){for(const e of p.malos)if(enemies.includes(e))removeEnemy(e);p.malos=[];p.tras=null;}
+function introTermina(p){introLimpia(p);p.votos.clear();p.fase=INT_F.hecha;p.familia=true;p.t=0;for(const j of players)if(j.st.hp>0)j.st.hp=hpMax(j.prog);}
+// las que cierran el cerco, por todos lados menos por donde se huye
 function introCerco(p){
   const C=INT_.despierta,Q=INT_.cerco.quienes;p.r=INT_.cerco.de;
   Q.forEach((k,i)=>{for(let n=0;n<10;n++){
-    const a=(i+0.5+n*0.06)/Q.length*6.283,r=p.r+(i%3)*3-n*1.5,e=spawnZombieAt(k,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,{lvl:1});
+    const a=introEn(0).a+0.75+(i+0.5+n*0.06)/Q.length*4.78,r=p.r+(i%3)*3-n*1.5,e=spawnZombieAt(k,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,{lvl:1});
     if(!e)continue;
-    Object.assign(e,{intro:"cerco",ang:a,lejos:(i%3)*1.2,hp:INT_HP,max:INT_HP});p.malos.push(e);break;
+    Object.assign(e,{intro:"cerco",ang:a,lejos:(i%3)*1.6});p.malos.push(e);break;
   }});
+  introJefes(p);
 }
 const introFuera=js=>js.filter(j=>!trenAbajo(j));
-const introFalta=s=>{const L=INT_.ruta,f=L[L.length-1];return Math.hypot(f[0]-s.x,f[1]-s.z);};
 // un paso. Devuelve "todo" si se la saltaron entera: hay que llevarlos al refugio
 function introPaso(p,dt,js){
   if(p.fase===INT_F.espera)return"";
   p.t+=dt;
-  for(const e of p.malos)e.hp=e.max;
+  for(const e of p.malos)if(e.intro)e.hp=e.max;
+  for(const k of p.votos.keys())if(!js.some(j=>j.id===k))p.votos.delete(k);
+  const F=introFuera(js),pide=p.votos.size>0&&p.votos.size>=(p.fase===INT_F.cine?js:F).length;
+  if(pide&&[...p.votos.values()].every(v=>v==="todo")){introTermina(p);return"todo";}
   if(p.fase===INT_F.cine){
     if(!p.malos.length)introCerco(p);
     p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(p.t/INT_.cine,0,1));
-    for(const k of p.votos.keys())if(!js.some(j=>j.id===k))p.votos.delete(k);
-    const pide=p.votos.size>0&&p.votos.size>=js.length;
-    if(pide&&[...p.votos.values()].every(v=>v==="todo")){introTermina(p);return"todo";}
-    if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();const e=p.malos[p.malos.length-1];if(e){e.intro="tras";e.i=0;}}
+    if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;for(const e of p.malos)e.pisaT=6;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
-  p.r=Math.max(INT_.cerco.fin,INT_.cerco.a-p.t*0.2);
-  // por dónde pasó cada uno: la que persigue corre sobre esas huellas, así salta y baja por donde ellos
-  const F=introFuera(js);
-  for(const j of F){const s=j.st,H=p.huella.get(j.id)||p.huella.set(j.id,[]).get(j.id),u=H[H.length-1];if(!u||Math.hypot(s.x-u[0],s.y-u[1],s.z-u[2])>0.8)H.push([s.x,s.y,s.z]);}
-  p.tras=F.reduce((a,j)=>!a||introFalta(j.st)>introFalta(a.st)?j:a,null); // va por el último
-  if(!F.length||p.t>INT_.tope)introTermina(p);
+  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3)n++;p.punto.set(j.id,n);}
+  p.tras=F.reduce((a,j)=>!a||j.intU<a.intU?j:a,null); // los jefes van por el último
+  if(!F.length||p.t>INT_.tope){introTermina(p);return"";}
+  introGrupos(p,F);introDirige(p,F,dt);
   return"";
 }
-/* ---- lo que hacen las Pesadillas de la intro (las llama pensarEnemigos en vez de su cabeza de siempre) ---- */
+/* ---- lo que hacen las Pesadillas y los jefes de la intro (los llama pensarEnemigos en vez de su cabeza de siempre) ---- */
 function introPiensa(e,dt){
-  const p=MISR.intro;e.pes.t+=dt;e.prov=e.alert=5;let v=0;
-  if(p&&e.intro==="tras"&&p.tras)v=introSigue(e,p,dt);
-  else if(p){const C=INT_.despierta,r=p.r+e.lejos;v=pesCamina(e,C.x+Math.cos(e.ang)*r,C.z+Math.sin(e.ang)*r,INT_.cerco.vel,dt,Math.atan2(C.z-e.z,C.x-e.x))||0;}
+  const p=MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;
+  if(e.intro==="jefe"){introJefe(e,p,dt);return;}
+  const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
+  const v=pesCamina(e,C.x+Math.cos(e.ang)*r,C.z+Math.sin(e.ang)*r,INT_.cerco.vel,dt,Math.atan2(C.z-e.z,C.x-e.x))||0;
   e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);
-}
-// sobre las huellas de p.tras: más rápida mientras más lejos, quieta a INT_.tras.cerca m, y retrocede si se le van encima
-function introSigue(e,p,dt){
-  const T=INT_.tras,j=p.tras,s=j.st,H=p.huella.get(j.id);if(!H||!H.length)return 0;
-  if(e.de!==j.id){e.de=j.id;e.i=H.reduce((m,q,i)=>Math.hypot(q[0]-e.x,q[2]-e.z)<Math.hypot(H[m][0]-e.x,H[m][2]-e.z)?i:m,0);}
-  const d=Math.hypot(s.x-e.x,s.z-e.z),atras=d<T.cerca*0.8,largo=(H.length-1-e.i)*0.8+Math.hypot(H[e.i][0]-e.x,H[e.i][2]-e.z);
-  const v=atras?5:clamp((Math.max(d,largo*0.8)-T.cerca)*1.1,0,T.max);let q=v*dt;
-  while(q>0){
-    const i=atras?Math.max(0,e.i-1):e.i,c=H[i],dx=c[0]-e.x,dz=c[2]-e.z,n=Math.hypot(dx,dz);
-    if(n>q){e.x+=dx/n*q;e.z+=dz/n*q;e.alto=lerp(e.alto??c[1],c[1],q/n);break;}
-    e.x=c[0];e.z=c[2];e.alto=c[1];q-=n;e.i=atras?i:i+1;
-    if(atras&&!i||e.i>=H.length){e.i=Math.min(e.i,H.length-1);break;}
-  }
-  e.y=groundYAt(e.x,e.z,e.alto??e.y);e.air=Math.max(0,(e.alto??e.y)-e.y);if(e.air<0.25)e.air=0;
-  e.vx=e.vz=0;ariEncara(e,Math.atan2(s.z-e.z,s.x-e.x),9,dt);
-  return v;
 }

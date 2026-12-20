@@ -2,7 +2,7 @@
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,lleg:-1,g:null,sordo:null,charla:{}};
+const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,charla:{}};
 const INT_NOMBRE="ELÍAS CÁRCAMO";
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
@@ -37,32 +37,37 @@ function introEmpezar(resume){ // la llama startGame
   introFuera3D();introSordo(0);
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
-  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,lleg:-1,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
+  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
   if(!enRed){INT.p.fase=INT_F.cine;const q=introLugar(0);respawnAt(q.x,q.y,q.z,q.giro);cam.fx=q.x;cam.fy=q.y+1.3;cam.fz=q.z;}
 }
 function introRed(r){
-  const p=INT.p;p.fase=r.fase;p.familia=r.familia;INT.pidieron=r.votos;
+  const p=INT.p;p.fase=r.fase;p.familia=r.familia;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
   if(r.fase===INT_F.cine&&Math.abs(r.t-INT.t)>1.6)INT.t=r.t;
   if(introActiva(p))RUBEN_RADIO.inicio=0;
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
   introFuera3D();introPantalla(false);introSordo(0);
   RUBEN_RADIO.inicio=3;
-  if(!enRed&&!INT.corrio)escenas.go("metro-pm01",{zone:"base",instant:true});
+  if(!enRed&&escenas.current==="superficie")escenas.go("metro-pm01",{zone:"base",instant:true});
   if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{familia:true}});}
 }
 
 /* ---- teclas: en la cinemática no se juega ---- E: salta la escena · mantenida: salta todo ---- */
 function introEntrada(inp,dt){
-  if(!introCine())return;
+  if(!introCine()){introAyuda(dt);return;}
   const E=!!keys.KeyE||!!gpPrev[12];
   for(const k in inp)if(k!=="panelPressed")inp[k]=typeof inp[k]==="number"?0:false;
   if(paused||INT.p.fase!==INT_F.cine||INT.voto){INT.tecla=0;return;}
   if(E){INT.tecla+=dt;if(INT.tecla>1.1)introSalta("todo");}
   else{if(INT.tecla>0)introSalta("escena");INT.tecla=0;}
+}
+// en la huida, desde la tercera caída: mantener E la salta
+function introAyuda(dt){
+  if(INT.p.fase!==INT_F.huida||INT.caidas<INT_.ayuda||INT.voto||paused||trenAbajo(players[0])||!(keys.KeyE||gpPrev[12])){INT.tecla=0;return;}
+  if((INT.tecla+=dt)>1.4){introSalta("todo");if(enRed&&red.jugadores.length>1)toast("SE SALTA CUANDO TODOS LO PIDAN","#ffe2a8");}
 }
 function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","salta",que);else introUsar(INT.p,players[0],"salta",que,players);}
 
@@ -76,7 +81,7 @@ function introArma(){
   if(INT.g)return INT.g;
   const G=INT.g={bengalas:new THREE.Group(),filtro:new THREE.Group()},m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.2});
   const vara=new THREE.CylinderGeometry(0.025,0.025,0.3,8),rojo=m(0x9c2f22);
-  INT_.ruta.slice(1).forEach(([x,z])=>{
+  INT_BENG.forEach(u=>{const {x,z}=introEn(u);
     const g=new THREE.Group(),v=new THREE.Mesh(vara,rojo),l=glow(0xff6a3a,1.8,1.8,0.95);v.rotation.z=1.2;v.position.y=0.06;l.position.set(0.12,0.16,0);
     g.add(v,l,columnaLuz(0xff6a3a,0.16,9,0.4));g.position.set(x,groundYAt(x,z,0.5),z);G.bengalas.add(g);
   });
@@ -101,17 +106,17 @@ function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style
 function introMira(dt){
   const t=INT.t,fx=-Math.sin(st.face),fz=-Math.cos(st.face),lx=Math.cos(st.face),lz=-Math.sin(st.face),G=introArma();
   const en=(v,f,l,y)=>v.set(IP.x+fx*f+lx*l,IP.y+y,IP.z+fz*f+lz*l),respira=Math.sin(t*1.7)*0.02;
-  const suyo=t<9||t>=15&&t<20,E=introCuerpo("el","atleta",2),parado=t>=20;
+  const suyo=t<9||t>=15&&t<20,E=introCuerpo("el","atleta",2),parado=t>=20,at=Math.atan2(fz,fx)+Math.PI;
   // él: arrodillado al costado, y al final de pie, de espaldas, mirando lo que viene
   E.K.rea=parado?null:{p:{x:st.x,z:st.z},face:st.face};
-  const ex=parado?2.6:1.05,el=parado?0.5:0.9,pf=parado?st.face:Math.atan2(lx,lz);
+  const ex=parado?-2.6:1.05,el=parado?1.1:0.65,pf=parado?introYaw(at):Math.atan2(lx,lz);
   if(parado!==INT.parado){INT.parado=parado;E.s.face=pf;}
   conPon(E,scene,st.x+fx*ex+lx*el,groundYAt(st.x+fx*ex+lx*el,st.z+fz*ex+lz*el,st.y+0.5),st.z+fz*ex+lz*el,pf,dt);
   if(suyo){ // desde mis ojos, tendido
-    en(_ic,1.75,-0.1,0.3+respira);en(_im,1.05,0.62,1.02+respira);player.visible=false;
+    en(_ic,1.62,-0.08,0.32+respira);en(_im,1.05,0.62,1.02+respira);player.visible=false;
   }else if(!parado){ // de lejos: los dos en el suelo y lo que se acerca atrás
-    const k=suave((t-9)/6);en(_ic,-3.6+k*0.8,-3.2+k*0.5,0.75+k*0.25);en(_im,1.6,0.6,0.75);player.visible=true;
-  }else{const k=suave((t-20)/6);en(_ic,0.2+k*0.5,-0.7,0.5+k*0.5);en(_im,4,0.6,1.15);player.visible=false;}
+    const k=suave((t-9)/6);en(_ic,4.1-k*0.5,-2.3-k*0.5,0.8+k*0.35);en(_im,-0.6,0.5,1.15+k*0.35);player.visible=true;
+  }else{const k=suave((t-20)/6);en(_ic,1.5,-0.3,0.5+k*0.75);en(_im,-6,0.2,2.6+k*0.6);player.visible=false;} // me siento: él de pie entre ellos y yo, y detrás los cinco
   camera.position.copy(_ic);camera.lookAt(_im);if(suyo)camera.rotateZ(0.16+Math.sin(t*0.8)*0.03);
   if(fpArma.g)fpArma.g.visible=false;
   // el filtro: de su mano a mi cara
@@ -134,22 +139,31 @@ function introMira(dt){
 /* ---- la huida ---- [parte de la ruta, evento, qué dice]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
   [0,"corre",()=>"¡Corre! Mantén "+teclaVe("ShiftLeft")+" y no aflojes. Sigue mis bengalas."],
-  [0.2,"desliza",()=>"¡Abajo! Corriendo, aprieta "+teclaVe("KeyC")+" y te deslizas. Así no te agarran."],
-  [0.45,"salta",()=>"La baranda del puente se salta: "+teclaVe("Space")+", sin frenar."],
-  [0.66,"corte",()=>"Bien. ¿Ves la luz celeste? Ahí abajo hay gente. Diles que yo..."],
-  [0.82,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. La escotilla está abierta: "+teclaVe("KeyE")+" y adentro."]];
-const INT_LARGO=INT_.ruta.reduce((L,q,i,R)=>{L.push(i?L[i-1]+Math.hypot(q[0]-R[i-1][0],q[1]-R[i-1][1]):0);return L;},[]);
-// qué parte de la ruta lleva (0 a 1): el punto más cercano, vaya por donde vaya
-function introAvance(x,z){
-  let m=1e9,r=0;const R=INT_.ruta,T=INT_LARGO[R.length-1];
-  for(let i=1;i<R.length;i++){const [ax,az]=R[i-1],bx=R[i][0]-ax,bz=R[i][1]-az,k=clamp(((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz),0,1),d=Math.hypot(ax+bx*k-x,az+bz*k-z);if(d<m){m=d;r=(INT_LARGO[i-1]+k*(INT_LARGO[i]-INT_LARGO[i-1]))/T;}}
-  return r;
-}
+  [0.06,"salta",()=>"¡Las ondas se saltan, "+teclaVe("Space")+"! Y pasa por mis bengalas: te dejé aire en cada una."],
+  [0.17,"desliza",()=>"Si grita y viene un rayo alto, "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
+  [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
+  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ahí abajo hay gente. Diles que yo..."],
+  [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. La escotilla está abierta: "+teclaVe("KeyE")+" y adentro."]];
+const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
   introPantalla(false);introSordo(0);CUERPO.tiende=false;
   INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.filtro.visible=false;
-  cam.yaw=INT_.despierta.giro;cam.pitch=0.22;ciclo.aire.cartucho.seg=INT_.filtro;
+  cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
+  Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
+}
+// el filtro roto gasta un segundo por segundo, esté donde esté; cada bengala nueva da un poco más. En cero se aguantan unos segundos y se cae
+function introAire(dt){
+  const A=INT_.aire,n=INT.p.caidas.get(enRed?red.id:players[0].id)||0,u=introVa_m(st.x,st.z);
+  if(n>INT.caidas){ // caí y volví a la última bengala
+    INT.caidas=n;INT.aire=A.vuelta;INT.ahoga=0;ciclo.aire.ahogo=0;cam.yaw=introYaw(introEn(u).a);flashK=1;
+    toast(n>=INT_.ayuda?"OTRA VEZ DESDE LA BENGALA · MANTÉN "+teclaVe("KeyE")+" PARA SALTAR LA HUIDA":"OTRA VEZ DESDE LA ÚLTIMA BENGALA","#ffb347",true);
+  }
+  INT.aire=Math.max(0,INT.aire-dt);
+  while(INT.beng<INT_BENG.length&&u>INT_BENG[INT.beng]-3){INT.beng++;INT.aire=Math.min(A.tope,INT.aire+A.da);sfx("interact");popup("+ AIRE",st.x,st.y+2,st.z,"#7ae8ff");}
+  ciclo.aire.cartucho.seg=INT.aire;if(ciclo.aire.ahogo>0)ciclo.aire.ahogo=Math.max(5,ciclo.aire.ahogo); // aquí nadie se desmaya: vuelve a la bengala
+  if(INT.aire>0)INT.ahoga=0;
+  else if((INT.ahoga+=dt)>A.gracia){INT.ahoga=-1;if(enRed)misionPide("intro","aire");else introCae(players[0]);}
 }
 function introHuye(dt){
   const G=introArma(),E=introCuerpo("el","atleta",2),C=INT_.despierta,av=introAvance(st.x,st.z),D=INT.dichas;
@@ -167,7 +181,7 @@ function introHuye(dt){
   }else E.K.player.visible=false;
   if(sigue&&(INT.tiro-=dt)<=0){INT.tiro=0.35+Math.random()*(av>0.45?1.6:0.8);sfxArma("pistol","tiro",1,0.75*Math.max(0.12,1-d/190));}
   G.bengalas.children.forEach((g,i)=>{const l=g.children[1],k=0.85+0.15*Math.sin(performance.now()/60+i*9);l.scale.set(1.8*k,1.8*k,1);});
-  ciclo.aire.cartucho.seg=Math.max(INT_.minimo,ciclo.aire.cartucho.seg);
+  introAire(dt);
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
 }
 
@@ -204,7 +218,7 @@ function updIntro(dt){
   const cine=introCine()&&!metro;CUERPO.tiende=cine;for(const o of otros.values())o.K.tiende=cine&&!o.s.pm;
   if(cine){
     if(introEl.hidden)introPantalla(true);
-    ciclo.aire.cartucho.seg=INT_.filtro;
+    ciclo.aire.cartucho.seg=INT_.aire.de;
     if(p.fase===F.espera){
       introOjos(0);intDice.textContent="";intSalta.textContent=$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
       if(!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}

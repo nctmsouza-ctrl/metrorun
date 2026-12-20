@@ -209,7 +209,7 @@ function updCiclo(dt){
   while(R.length>q)R.pop();
   if(enRed)cicloAvisa();else st.peso=(backpack.weight()+avanzadaKilos())/backpack.maxWeight();
   const e=aireEntorno(st.x,st.y,st.z,enBase);
-  if(!enRed||!aireTirado(ciclo.aire))for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho]&&!cicloCerca(),puedeLevantarse:puedeLevantarse()})){
+  if(!enRed||!aireTirado(ciclo.aire))for(const k of airePaso(ciclo.aire,st,e,dt,{mantiene:!!keys[CONFIG.aire.teclaCartucho]&&!cicloCerca()&&!introActiva(INT.p),puedeLevantarse:puedeLevantarse()})){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
     else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
     else if(k==="desmayo"){if(enRed)CIC.pide=true;radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}

@@ -3,7 +3,7 @@
 // Uso: node tests/red-intro.js   (parte de npm run test:lento). Las reglas se prueban en tests/intro.js.
 process.env.MAPA_PRUEBA = 'real';
 const { chromium } = require('playwright');
-const { puertosLibres } = require('./puertos');
+const { puertosLibres } = require('./puertos'); delete process.env.SIN_INTRO;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redintro.${nombre} ${JSON.stringify(det)}`); };
@@ -20,18 +20,24 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     const A = await abre(''); await entra(A, '#redCrear', 'medica');
     const sala = [...partidas.salas.values()][0], I = sala.mundo.mis.intro, [a] = sala.jugadores;
-    prueba('abreEnEspera', I.fase === 1 && a.st.x > 170 && !(await A.evaluate(() => $('invita').hidden)), [I.fase, a.st.x]);
+    prueba('abreEnEspera', I.fase === 1 && a.st.x < -700 && !(await A.evaluate(() => $('invita').hidden)), [I.fase, a.st.x]);
     const B = await abre('?sala=' + sala.codigo); await entra(B, '', 'ingeniero'); const jb = sala.jugadores[1];
     await pag(B, 'B espera', () => introCine() && !introEl.hidden); prueba('elAmigoDespiertaAlLado', Math.hypot(jb.st.x - a.st.x, jb.st.z - a.st.z) < 3 && I.fase === 1, [jb.st.x, jb.st.z]);
     await A.click('#invitaCerrar'); await hasta('cine', () => I.fase === 2); await pag(A, 'cine A', () => INT.t > 4 && CUERPO.tiende && INT.g.el.K.player.visible); await pag(B, 'cine B', () => INT.t > 3);
     const x0 = a.st.x; await A.keyboard.down('KeyW'); await wait(500); await A.keyboard.up('KeyW'); prueba('enLaEscenaNoSeMueve', a.st.x === x0, a.st.x - x0);
-    await pag(A, 'todas las tomas', () => INT.t > 22.5 && !introCred.hidden);
+    await pag(A, 'todas las tomas', () => INT.t > 12 && INT.t < 15);
+    // el cuerpo y quien lo reanima: las manos sobre el pecho, de espaldas, y los jefes a la vista
+    const M = () => A.evaluate(() => { const w = o => { o.updateWorldMatrix(true, false); return new THREE.Vector3().setFromMatrixPosition(o.matrixWorld); }, p = w(CUERPO.chest), E = INT.g.el.K, m = [w(E.armL.wr), w(E.armR.wr)], caja = new THREE.Box3().setFromObject(player, true), ve = v => { v.project(camera); return Math.abs(v.x) < 1 && Math.abs(v.y) < 1.2 && v.z < 1; }; camera.updateMatrixWorld(); return { manos: m.map(q => +Math.hypot(q.x - p.x, q.z - p.z).toFixed(2)), alto: [p.y, ...m.map(q => q.y)].map(v => +(v - st.y).toFixed(2)), cabeza: +((w(CUERPO.head).x - st.x) * -Math.sin(st.face) + (w(CUERPO.head).z - st.z) * -Math.cos(st.face)).toFixed(2), piso: +(caja.min.y - groundYAt(st.x, st.z, st.y + 0.5)).toFixed(2), cuerpos: [p.clone(), w(E.head)].map(ve), jefes: enemies.filter(e => e.isBoss).length, veo: enemies.filter(e => e.isBoss && ve(new THREE.Vector3(e.x, e.y + (e.air || 0) + 2, e.z))).length, anda: enemies.length }; });
+    const m1 = await M(); prueba('tomaDeAfuera', m1.manos.every(d => d < 0.35) && m1.cabeza > 1.1 && m1.cuerpos.every(Boolean) && m1.jefes === 5 && m1.veo >= 3 && Math.abs(m1.piso) < 0.08, m1);
+    await pag(A, 'todas las tomas', () => INT.t > 23 && !introCred.hidden); const m2 = await M(); prueba('seVenLosCinco', m2.veo >= 4, m2.veo);
     await A.keyboard.press('KeyE', { delay: 120 }); await pag(A, 'voto', () => INT.voto && INT.pidieron === 1 && /1 DE 2/.test(intSalta.textContent)); prueba('unoSoloNoSalta', I.fase === 2, I.fase);
     await B.keyboard.press('KeyE', { delay: 120 }); await hasta('huida', () => I.fase === 3); await pag(A, 'corre', () => INT.corrio && introEl.hidden && INT.dichas.has('corre') && RADIO.va && /SHIFT/.test(RADIO.va.texto));
-    const h = await A.evaluate(() => [INT.g.bengalas.visible, ciclo.aire.cartucho.seg, canvas.style.filter, !CUERPO.tiende, enemies.length]); prueba('empiezaLaHuida', h[0] && h[1] <= 80 && h[1] > 70 && !h[2] && h[3] && h[4] >= 6, h);
-    const z0 = a.st.z; await A.keyboard.down('ShiftLeft'); await A.keyboard.down('KeyW'); await wait(1500); await A.keyboard.up('KeyW'); await A.keyboard.up('ShiftLeft'); prueba('laCamaraMiraLaRuta', a.st.z > z0 + 4 && a.st.x < x0 - 1, [a.st.x - x0, a.st.z - z0]);
+    const h = await A.evaluate(() => [INT.g.bengalas.visible, ciclo.aire.cartucho.seg, canvas.style.filter, !CUERPO.tiende, enemies.length]); prueba('empiezaLaHuida', h[0] && h[1] <= 22 && h[1] > 15 && !h[2] && h[3] && h[4] >= 6, h);
+    const z0 = a.st.z; await A.keyboard.down('ShiftLeft'); await A.keyboard.down('KeyW'); await wait(1500); await A.keyboard.up('KeyW'); await A.keyboard.up('ShiftLeft'); prueba('laCamaraMiraLaRuta', a.st.x > x0 + 4, [a.st.x - x0, a.st.z - z0]);
     const lleva = async (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, y: 0.2, z, vx: 0, vy: 0, vz: 0 }); };
-    for (const [x, z, ev] of [[150, -110, 'desliza'], [130, -80, 'salta'], [66, -51, 'ruben']]) { if (ev === 'ruben') { await lleva(a, 92, -62); await pag(A, 'corte', () => INT.dichas.has('corte')); await pag(A, 'se corta', () => INT.corte <= 0 && RADIO.va && RADIO.va.quien === 'SIN SEÑAL'); } await lleva(a, x, z); await pag(A, ev, ev => INT.dichas.has(ev), ev); }
+    a.st.invuln = jb.st.invuln = 1e4;
+    for (const [x, z, ev] of [[-660, 39, 'salta'], [-560, 33, 'desliza'], [-340, 8, 'marcas'], [-50, 0, 'ruben']]) { if (ev === 'ruben') { await lleva(a, -180, 7); await pag(A, 'corte', () => INT.dichas.has('corte')); await pag(A, 'se corta', () => INT.corte <= 0 && RADIO.va && RADIO.va.quien === 'SIN SEÑAL'); } await lleva(a, x, z); await pag(A, ev, ev => INT.dichas.has(ev), ev); }
+    { await A.evaluate(() => { INT.aire = 0; }); await pag(A, 'sin aire', () => INT.caidas === 1 && INT.aire > 10 && !ciclo.aire.ahogo); a.st.invuln = 1e4; const f = await A.evaluate(() => [st.x, introVa_m(st.x, st.z)]); prueba('sinAireVuelveALaBengala', Math.abs(a.st.x - f[0]) < 3 && a.st.hp > 90 && !a.caida && !a.st.inmovil, [a.st.x, ...f]); }
     prueba('laRadioEnsena', true, 'desliza, salta, corte, ruben');
     const baja = async (p, j) => { await lleva(j, 46, -51); paso = 'escotilla'; await p.waitForFunction(() => useCur && useCur.pm === 0, null, { timeout: 30000 }); await p.keyboard.press('KeyE'); await hasta('en PM-01', () => j.st.pm); };
     await A.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 }); await baja(A, a); await wait(500); const sigue = I.fase; await B.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 }); await baja(B, jb); await hasta('hecha', () => I.fase === 4); prueba('terminaConTodosAdentro', sigue === 3, sigue);

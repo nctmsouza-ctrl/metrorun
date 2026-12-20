@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 89 KB, 1049 líneas
+## js/config.js — 91 KB, 1059 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -700,7 +700,7 @@ _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo s
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
 `TRAJE_CAPS:11` `TELA_BRAZOS:13` `TELA_ALIAS:14` `telaDe:16` `_capDist:23` `trajeCadenas:27` `_trajeEn:45` `trajeViento:48` `trajeFisica:53` `_trajeAire:70` `_trajeUne:86` `_trajeAta:91` `_trajeLargo:107` `_trajeGira:108` `trajeOnda:116` `TRAJE_ONDA_GLSL:123`
 
-## js/juego/personajes.js — 3 KB, 45 líneas
+## js/juego/personajes.js — 4 KB, 45 líneas
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
@@ -720,9 +720,9 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `piernaSigilo:12` `poseSigilo:23`
 
-## js/juego/personajes-caido.js — 3 KB, 46 líneas
+## js/juego/personajes-caido.js — 4 KB, 52 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:6` `caidoCuerpo:8` `poseCaido:25`
+`CAI_:7` `caidoCuerpo:9` `poseCaido:28`
 
 ## js/juego/personajes-ragdoll.js — 9 KB, 90 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
@@ -766,13 +766,13 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/ruben-radio.js — 12 KB, 147 líneas
+## js/juego/ruben-radio.js — 12 KB, 148 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:138`
+`RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:139`
 
-## js/juego/combate.js — 25 KB, 552 líneas
+## js/juego/combate.js — 25 KB, 553 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:142` `addXP:143` `CC_:153` `DG_:154` `THREAT:155` `threatDanger:156` `campAlert:159` `patrolEnemy:164` `updateCampGroups:177` `campTarget:184` `directorBudget:193` `spawnEnemy:206` `groundYAt:207` `eOverlap:216` `moveEnemy:223` `hitEnemy:233` `killEnemy:262` `premioEnemigo:281` `wander:294` `separateEnemies:306` `dibujarEnemigo:325` `updLights:343` `ss:376` `updZone:380` `lvSprite:393` `lvColor:413` `HBMAT:414` `spawnZombieAt:417` `spawnMob:453` `removeEnemy:465` `repartirHorda:467` `updCamps:480` `pensarEnemigos:510` `updCombat:524`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:234` `killEnemy:263` `premioEnemigo:282` `wander:295` `separateEnemies:307` `dibujarEnemigo:326` `updLights:344` `ss:377` `updZone:381` `lvSprite:394` `lvColor:414` `HBMAT:415` `spawnZombieAt:418` `spawnMob:454` `removeEnemy:466` `repartirHorda:468` `updCamps:481` `pensarEnemigos:511` `updCombat:525`
 
 ## js/juego/aire.js — 6 KB, 107 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -938,9 +938,13 @@ _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
 `CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:30` `aliados:31` `aliadoDuele:36` `conCajas:38` `conLugar:46` `conUsar:58` `conEscolta:67` `conManos:69` `conLimpia:81` `conTopos:84` `conOla:94` `conPaso:105` `conDonPaso:124` `conTareas:142` `CON_PRUEBAS:160` `CON_ENTRA:162`
 
-## js/juego/intro.js — 6 KB, 80 líneas
+## js/juego/intro.js — 7 KB, 88 líneas
 _g: lo guardado_
-`INT_:9` `introAbre:13` `introLugar:15` `introUsar:18` `introLimpia:22` `introTermina:23` `introCerco:25` `introPaso:36` `introPiensa:58` `introSigue:65`
+`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCae:35` `introUsar:42` `introLimpia:47` `introTermina:48` `introCerco:50` `introPaso:61` `introPiensa:81`
+
+## js/juego/intro-jefes.js — 8 KB, 107 líneas
+_alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
+`INT_JEFES:11` `introJefes:12` `introRetrocede:22` `introJefe:27` `INT_ATACA:57` `C_HOR:83` `introDirige:85` `introGrupos:94`
 
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
@@ -1105,9 +1109,9 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
-## js/juego/intro-vista.js — 16 KB, 217 líneas
+## js/juego/intro-vista.js — 18 KB, 231 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introSalta:67` `introInstalar:70` `introArma:75` `introFuera3D:89` `introCuerpo:90` `INT_CINE:96` `introPantalla:98` `introOjos:100` `introMira:101` `INT_RADIO:135` `INT_LARGO:141` `introAvance:143` `introRadio:148` `introCorre:149` `introHuye:154` `INT_LLEGA:175` `INT_CHARLA:176` `introCharla:178` `introFamilia:179` `updIntro:194`
+`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `INT_CINE:101` `introPantalla:103` `introOjos:105` `introMira:106` `INT_RADIO:140` `introRadio:148` `introCorre:149` `introAire:156` `introHuye:168` `INT_LLEGA:189` `INT_CHARLA:190` `introCharla:192` `introFamilia:193` `updIntro:208`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
