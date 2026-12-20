@@ -54,10 +54,48 @@ function reanimaA(id){
   if(q[0]===red.id)return {p:IP,face:st.face};
   const o=otros.get(q[0]);return o?{p:o.pos,face:o.s.face}:null;
 }
+// el compañero de pie más cercano al que le puedo pasar munición
+function pasaA(){
+  if(!enRed||red.duelo||st.inmovil)return null;
+  let a=null,m=CONFIG.pasar.alcance;
+  for(const o of otros.values()){
+    const d=Math.hypot(o.pos.x-st.x,o.pos.z-st.z);
+    if(d<=m&&!!o.s.pm===!!st.pm&&Math.abs(o.pos.y-st.y)<2&&!CIC.caidos.some(q=>q[0]===o.id)){a=o;m=d;}
+  }
+  return a;
+}
+const pasaCuanta=id=>Math.min(backpack.quantity(id),MUNI[id].suelta*CONFIG.pasar.veces);
+// con la tecla (Y) va la del arma que él tiene en la mano; desde la mochila, la que elijas. Sale de la mía al tiro; si el servidor no la acepta, vuelve
+function munPasa(id){
+  const o=pasaA();
+  if(!o){toast("NO HAY UN COMPAÑERO AL LADO","#ffb347",true);return;}
+  id=id||ARMAS[o.K.arma]?.mun;
+  if(!id){toast("EL "+misNombre(o.id)+" NO TIENE UN ARMA CON MUNICIÓN EN LA MANO","#ffb347",true);return;}
+  const n=pasaCuanta(id);
+  if(!n){toast("NO TIENES "+MUNI[id].nombre.toUpperCase(),"#ffb347",true);return;}
+  backpack.soltar(id,n);misionPide("pasa",id,o.id+":"+n);
+}
+// true si era de esto
+function pasaSuceso(e){
+  if(e.t==="pasaNo"){
+    if(e.j===red.id){backpack.add(e.id,e.n);toast(e.lleno?"NO LE CABE TODO · VUELVEN "+e.n:"NO SE PUDO PASAR","#ffb347",true);inventario.refrescar();cicloGuardar();}
+    return true;
+  }
+  if(e.t!=="pasa")return false;
+  const que=MUNI[e.id].nombre+" ×"+e.n;
+  if(e.j===red.id){toast("LE PASASTE "+que.toUpperCase()+" AL "+misNombre(e.q),"#83ffd7");sfx("interact");cicloGuardar();}
+  else if(e.q===red.id){
+    const n=backpack.add(e.id,e.n);
+    if(n){recogido([MUNI[e.id].nombre+" ×"+n+" · "+misNombre(e.j)]);sfx("recoge");}
+    if(n<e.n)misionPide("pasa","sobra",e.j+":"+e.id+":"+(e.n-n));
+    inventario.refrescar();cicloGuardar();
+  }
+  return true;
+}
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
-  if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio))return;
+  if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio)||pasaSuceso(e))return;
   if(e.t==="noche"){nocheVe(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;

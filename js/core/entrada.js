@@ -15,6 +15,7 @@ addEventListener("keydown",e=>{
   if(paused&&Object.values(CONFIG.habilidades.teclas).includes(e.code))return;
   if(e.code==="KeyQ"&&!e.repeat&&useCur&&useCur.alt){if(enRed)redUsarTecla(-1);else{useCur.alt();sfx("interact");}return;} // BAJAR en el ascensor; lejos de ahí, habilidad
   if(e.code==="KeyE"&&!e.repeat){keys.KeyE=true;doUse();return;}
+  if(e.code==="KeyY"&&!e.repeat&&!paused){munPasa();return;}
   if(!keys[e.code])pressedK[e.code]=true;keys[e.code]=true;});
 addEventListener("keyup",e=>{keys[e.code]=false;});
 addEventListener("blur",()=>{for(const k in keys)keys[k]=false;mouseL=mouseR=false;mouseDrag=false;});

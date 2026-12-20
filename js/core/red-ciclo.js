@@ -90,6 +90,24 @@ function redCae(j,k="caido",de=null){
   redMundo.mis.ev.push(["ciclo",{t:"cae",j:j.id,k}]);
   return true;
 }
+/* pasar munición: ["pasa", munición, "a quién:cuánta"]. La mochila vive en el PC de cada uno, así que quien da ya la descontó de la suya; aquí se ve que
+   los dos estén de pie y a menos de CONFIG.pasar.alcance, y si no, se le devuelve. ["pasa", "sobra", "de quién:munición:cuánta"]: lo que no le cupo a quien recibió;
+   j.pasado recuerda cuánto le dieron, para que nadie devuelva más que eso */
+const pasaCerca=(s,q)=>!s.inmovil&&!q.inmovil&&s.hp>0&&q.hp>0&&!!s.pm===!!q.pm&&Math.abs(s.y-q.y)<2&&Math.hypot(s.x-q.x,s.z-q.z)<=CONFIG.pasar.alcance+CIR.margen;
+function municionPasa(w,j,id,dato,js){
+  const ev=w.mis.ev,P=String(dato).split(":"),vale=(k,n)=>Object.hasOwn(CONFIG.municion,k)&&Number.isInteger(n)&&n>0&&n<=CONFIG.municion[k].limite;
+  if(id==="sobra"){
+    const [de,k]=P,n=+P[2],c=de+":"+k,q=js.find(o=>o.id===+de);
+    if(!vale(k,n)||!((j.pasado?.get(c)||0)>=n))return;
+    j.pasado.set(c,j.pasado.get(c)-n);if(q)ev.push(["ciclo",{t:"pasaNo",j:q.id,id:k,n,lleno:1}]);
+    return;
+  }
+  const n=+P[1],q=js.find(o=>o.id===+P[0]);
+  if(!vale(id,n))return;
+  if(w.duelo||!q||q===j||!pasaCerca(j.st,q.st)){ev.push(["ciclo",{t:"pasaNo",j:j.id,id,n}]);return;}
+  const M=q.pasado||(q.pasado=new Map()),c=j.id+":"+id;M.set(c,(M.get(c)||0)+n);
+  ev.push(["ciclo",{t:"pasa",j:j.id,q:q.id,id,n}]);
+}
 // [cosa, acción, dato] que no son de una misión. true si era de aquí
 function cicloUsar(w,j,[que,accion,dato],js){
   const ev=w.mis.ev,s=j.st;
@@ -101,6 +119,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
     }
     return true;
   }
+  if(que==="pasa"){municionPasa(w,j,accion,dato,js);return true;}
   if(que==="hab"){habServidor(w,j,accion,dato,js);return true;}
   if(que==="aire"){ // el compresor de la calle: una vez por jugador y por salida
     if(accion==="compresor"&&!w.duelo&&!s.pm&&!s.inmovil&&compresorToma(j.comp||(j.comp=new Set()),dato,s))ev.push(["ciclo",{t:"compresor",j:j.id,id:dato}]);

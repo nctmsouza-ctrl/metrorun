@@ -237,8 +237,8 @@ const CONFIG = {
       tubo: [3, 1, 1], machete: [3, 1, 1], baston: [2, 1, 1], hacha: [4, 2, 1], barra: [4, 1, 1], almadena: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
-      b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
-      b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10],
+      b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], flechas: [1, 2, 18], clavos: [1, 1, 150], dardos: [1, 1, 18], pintura: [1, 1, 200],
+      b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14], beng12: [1, 1, 10],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1]
     }
   },
@@ -319,13 +319,13 @@ const CONFIG = {
       { id: "clavos", n: 40, nivel: 1, cuesta: { scrap: 1 } },
       { id: "flechas", n: 4, nivel: 1, cuesta: { scrap: 1 } },
       { id: "virotes", n: 3, nivel: 1, cuesta: { scrap: 1 } },
-      { id: "b9", n: 30, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
-      { id: "b38", n: 18, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
-      { id: "b22", n: 50, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
-      { id: "b556", n: 30, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
-      { id: "b308", n: 10, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
-      { id: "c12", n: 12, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
-      { id: "beng12", n: 3, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
+      { id: "b9", n: 50, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
+      { id: "b38", n: 30, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
+      { id: "b22", n: 85, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
+      { id: "b556", n: 50, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
+      { id: "b308", n: 16, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
+      { id: "c12", n: 20, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
+      { id: "beng12", n: 5, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
       { id: "plates", n: 1, nivel: 2, cuesta: { vest: 1, scrap: 12, circuit: 2 } },
       { id: "clavadora", n: 1, nivel: 2, cuesta: { scrap: 10, circuit: 3 } },
       { id: "revolver", n: 1, nivel: 2, cuesta: { rota: 2, scrap: 8 } },
@@ -337,7 +337,7 @@ const CONFIG = {
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
     armero: { nombre: "Lalo", oficio: "armero", inicial: true, x: 56.4, y: -6.85, z: -48, giro: 1.57, cuerpo: "ingeniero", traje: 2,
-      cambia: [{ da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 30 }, por: { rota: 1 } }, { da: { c12: 10 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
+      cambia: [{ da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
     // Mirlande Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
     medica: { nombre: "Mirlande", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
@@ -564,20 +564,22 @@ const CONFIG = {
     respira: { fuerza: 1, sinMira: 0.001, conMira: 0.0021, cansado: 1.3, andando: 1.5 }, // radianes; cansado: recién esprintado
     vaiven: { giro: 0.011, caer: 0.0062, cansa: 6, descansa: 4.5 }
   },
+  // pasar munición a un compañero: a cuántos m · cuánta por vez (veces lo que suelta un enemigo)
+  pasar: { alcance: 3, veces: 2 },
   // inicio: con cuánta partes si tienes un arma que la usa · suelta: cuánta deja un enemigo · limite: cuánta cabe · peso: kg por unidad
   municion: {
-    b9:      { nombre: "Balas 9 mm", inicio: 90, suelta: 12, limite: 180, peso: 0.012 },
-    c12:     { nombre: "Cartuchos cal. 12", inicio: 24, suelta: 4, limite: 48, peso: 0.045 },
-    b556:    { nombre: "Balas 5,56 mm", inicio: 90, suelta: 10, limite: 150, peso: 0.012 },
-    b308:    { nombre: "Balas .308", inicio: 20, suelta: 3, limite: 40, peso: 0.025 },
-    flechas: { nombre: "Flechas", inicio: 16, suelta: 2, limite: 24, peso: 0.03 },
-    clavos:  { nombre: "Clavos", inicio: 120, suelta: 16, limite: 240, peso: 0.006 },
-    dardos:  { nombre: "Dardos y CO2", inicio: 14, suelta: 2, limite: 24, peso: 0.03 },
-    pintura: { nombre: "Bolas de pintura", inicio: 200, suelta: 30, limite: 400, peso: 0.003 },
-    b38:     { nombre: "Balas .38", inicio: 30, suelta: 6, limite: 60, peso: 0.015 },
-    b22:     { nombre: "Balas .22", inicio: 60, suelta: 15, limite: 200, peso: 0.0035 },
-    virotes: { nombre: "Virotes", inicio: 10, suelta: 2, limite: 18, peso: 0.03 },
-    beng12:  { nombre: "Bengalas cal. 12", inicio: 4, suelta: 1, limite: 10, peso: 0.05 }
+    b9:      { nombre: "Balas 9 mm", inicio: 120, suelta: 16, limite: 450, peso: 0.008 },
+    c12:     { nombre: "Cartuchos cal. 12", inicio: 32, suelta: 5, limite: 120, peso: 0.03 },
+    b556:    { nombre: "Balas 5,56 mm", inicio: 120, suelta: 14, limite: 360, peso: 0.008 },
+    b308:    { nombre: "Balas .308", inicio: 28, suelta: 4, limite: 80, peso: 0.018 },
+    flechas: { nombre: "Flechas", inicio: 20, suelta: 3, limite: 36, peso: 0.03 },
+    clavos:  { nombre: "Clavos", inicio: 160, suelta: 20, limite: 400, peso: 0.005 },
+    dardos:  { nombre: "Dardos y CO2", inicio: 18, suelta: 3, limite: 36, peso: 0.025 },
+    pintura: { nombre: "Bolas de pintura", inicio: 300, suelta: 40, limite: 600, peso: 0.003 },
+    b38:     { nombre: "Balas .38", inicio: 42, suelta: 8, limite: 100, peso: 0.011 },
+    b22:     { nombre: "Balas .22", inicio: 80, suelta: 20, limite: 300, peso: 0.0035 },
+    virotes: { nombre: "Virotes", inicio: 14, suelta: 3, limite: 27, peso: 0.03 },
+    beng12:  { nombre: "Bengalas cal. 12", inicio: 5, suelta: 1, limite: 14, peso: 0.05 }
   },
   /* ---- Lo que dejan los lanzables y la pistola de bengalas donde caen (js/juego/lanzables.js; en red lo lleva el servidor) ----
      dura: s | espera: s antes de empezar | radio: m | dano: por segundo | quema: s que sigue ardiendo quien sale del fuego
@@ -617,7 +619,7 @@ const CONFIG = {
     jefeTiradas: 3,
     armarioTiradas: 2,  // lo que suma cada armario de armas
     // además, cada armario trae balas para un arma que lleves (la que tenga menos): veces lo que suelta un enemigo (municion.suelta)
-    armarioMunicion: 5,
+    armarioMunicion: 7,
     armarioFiltro: 0.5, // y a veces un cartucho de filtro: probabilidad
     /* Qué es cada punto de saqueo (la clase sale de su rótulo: js/juego/saqueo-lugares.js).
        prop: mueble que se ve · mide: [izquierda, derecha, espalda] en m · tabla: de botin.js · tiradas: al azar de la tabla
@@ -625,15 +627,15 @@ const CONFIG = {
        valor: probabilidad de cada cosa que solo sirve en PM-01 (inventario.valor) y del antídoto */
     lugares: {
       salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3, antidoto: 0.06 } },
-      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { conservas: 0.4 } },
-      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 3, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
-      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { abrigo: 0.45 } },
-      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 2, botiquin: 0.2,  filtro: 0.1,  balas: 2, valor: { libros: 0.22, disco: 0.2, portatil: 0.1 } },
-      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 2, botiquin: 0,    filtro: 0,    balas: 5, valor: { joyas: 0.6, disco: 0.15 } },
-      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 1, valor: { disco: 0.35, portatil: 0.3 } },
-      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 3, valor: { herram: 0.35, bencina: 0.14 } },
-      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 1, valor: { libros: 0.45, portatil: 0.08 } },
-      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 7, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
+      viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { conservas: 0.4 } },
+      casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 4, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
+      ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 3, valor: { abrigo: 0.45 } },
+      oficina: { prop: "archivador",  mide: [0.46, 0.47, 0.25], tabla: "civic",      tiradas: 2, botiquin: 0.2,  filtro: 0.1,  balas: 3, valor: { libros: 0.22, disco: 0.2, portatil: 0.1 } },
+      valores: { prop: "cajafuerte",  mide: [0.36, 0.64, 0.28], tabla: "valuables",  tiradas: 2, botiquin: 0,    filtro: 0,    balas: 6, valor: { joyas: 0.6, disco: 0.15 } },
+      electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 2, valor: { disco: 0.35, portatil: 0.3 } },
+      taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 4, valor: { herram: 0.35, bencina: 0.14 } },
+      escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 2, valor: { libros: 0.45, portatil: 0.08 } },
+      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 9, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
     },
     reponer: { prob: 0.5, maxDias: 4 }, // muebles y armarios: cada día del juego que pasa, probabilidad de que vuelva a tener cosas; a los maxDias, seguro
     cajas: [
@@ -658,7 +660,7 @@ const CONFIG = {
   combate: {
     cabeza: 2,          // multiplicador de daño en la cabeza
     pinturaDano: 1.1,   // daño que recibe un enemigo marcado con pintura
-    sueltaProb: 0.45,   // probabilidad de que un enemigo deje munición (los jefes, siempre)
+    sueltaProb: 0.6,    // probabilidad de que un enemigo deje munición (los jefes, siempre)
     ayudaPunteria: 0.1, // radianes: disparando sin apuntar, cuánto ayuda a acertar al enemigo más cercano a la mira
     derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },

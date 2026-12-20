@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 89 KB, 1035 líneas
+## js/config.js — 89 KB, 1037 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -755,8 +755,8 @@ _voc: vocación elegida en el menú (js/juego/menu.js)_
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
 `TECLAS_GRUPOS:6` `TECLAS:13` `T_VENTANA:14` `T_NOMBRE:15` `T_MIAS:16` `teclaPone:23` `teclasGuarda:30` `teclasRestaura:31` `teclasRotula:33` `teclaTraduce:36`
 
-## js/core/entrada.js — 6 KB, 105 líneas
-`GAMEKEYS:6` `doUse:61` `readInput:65`
+## js/core/entrada.js — 7 KB, 106 líneas
+`GAMEKEYS:6` `doUse:62` `readInput:66`
 
 ## js/juego/avisos.js — 3 KB, 76 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
@@ -792,7 +792,7 @@ _un tiro o golpe más; false si es de fuego y está rota: no dispara_
 
 ## js/juego/armas.js — 25 KB, 429 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `recPaso:47` `updRecarga:48` `RAYO:63` `rayoEnemigos:64` `tapado:94` `MIRA:98` `apuntar:100` `dispersion:125` `desviar:132` `ESTELAS:140` `estela:146` `bocaArma:155` `VUELO:162` `lanzar:171` `CLAVADAS:189` `clavar:190` `updClavadas:197` `impacto:208` `AR_DUERME:220` `updVuelo:221` `encarar:269` `golpear:274` `tubazo:283` `dispararArma:306` `disparar:340` `K_ALZA:366` `armasEntrada:368` `updArmas:393` `sueltaMunicion:419`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `recargar:38` `recPaso:49` `updRecarga:50` `RAYO:65` `rayoEnemigos:66` `tapado:96` `MIRA:100` `apuntar:102` `dispersion:127` `desviar:134` `ESTELAS:142` `estela:148` `bocaArma:157` `VUELO:164` `lanzar:173` `CLAVADAS:191` `clavar:192` `updClavadas:199` `impacto:210` `AR_DUERME:222` `updVuelo:223` `encarar:271` `golpear:276` `tubazo:285` `dispararArma:308` `disparar:342` `K_ALZA:368` `armasEntrada:370` `updArmas:395` `sueltaMunicion:421`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -950,9 +950,9 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:97` `redPasoMisiones:103` `misionesFoto:129` `misionesVer:141`
 
-## js/core/red-ciclo.js — 11 KB, 185 líneas
+## js/core/red-ciclo.js — 13 KB, 204 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:21` `pmDestino:23` `CIR:29` `caidoDist:31` `alijoPaga:39` `SALAS:41` `alijoGasta:44` `alijoMejora:49` `alijoNuevo:55` `cicloKilos:69` `redCae:77` `cicloUsar:94` `redPasoCiclo:137`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:21` `pmDestino:23` `CIR:29` `caidoDist:31` `alijoPaga:39` `SALAS:41` `alijoGasta:44` `alijoMejora:49` `alijoNuevo:55` `cicloKilos:69` `redCae:77` `municionPasa:97` `cicloUsar:112` `redPasoCiclo:156`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1097,9 +1097,9 @@ _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 6 KB, 100 líneas
+## js/juego/ciclo-red.js — 7 KB, 138 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `cicloSuceso:57` `alijoPide:95` `alijoRed:99`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:58` `munPasa:69` `pasaSuceso:79` `cicloSuceso:95` `alijoPide:133` `alijoRed:137`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
@@ -1138,9 +1138,9 @@ _la ventana que está encima de todo; null: se está jugando_
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 
-## js/juego/inventario-vista.js — 25 KB, 421 líneas
+## js/juego/inventario-vista.js — 26 KB, 422 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
-`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:164` `avisar:173` `pasar:175` `tomarTodo:188` `usar:195` `dejar:202` `ordenar:209` `tomar:210` `suelta:211` `girar:212` `poner:220` `arrastrar:253` `fabricar:301` `cursorEn:304` `mover:311` `aceptar:343` `FLECHAS:356` `mando:375`
+`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
 
 ## js/core/bucle.js — 7 KB, 141 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_

@@ -38,15 +38,22 @@ async function abrir(b, url, boton) {
     await hasta('panel', () => A.evaluate(() => inventario.abierto)); const l1 = await lista(A);
     for (const n of [1, 2]) { pone({ rota: 4, herram: 1, pieza: 1, circuit: 20, scrap: 45 }); await hasta('materiales ' + n, () => aprieta('Taller de nivel ' + (n + 1))); await hasta('nivel en los dos ' + n, async () => await A.evaluate(n => ciclo.alijo.taller === n, n) && await B.evaluate(n => ciclo.alijo.taller === n, n)); }
     const l3 = await lista(A);
-    prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /Chaleco liviano/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×30/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
+    prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /Chaleco liviano/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×50/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
 
     // ---- fabricar balas y poner un silenciador: se gasta el alijo compartido y el arma cambia
     pone({ scrap: 60, polvora: 10, circuit: 20, rota: 1 }); const b0 = await A.evaluate(() => backpack.quantity('b9')), ruido = await A.evaluate(() => armaMia('pistol').ruido);
-    await hasta('fabrica', () => aprieta('Balas 9 mm ×30')); await hasta('balas', () => A.evaluate(n => backpack.quantity('b9') === n + 30, b0));
+    await hasta('fabrica', () => aprieta('Balas 9 mm ×50')); await hasta('balas', () => A.evaluate(n => backpack.quantity('b9') === n + 50, b0));
     await hasta('silenciador', () => aprieta('Silenciador · Pistola 9 mm')); await hasta('arma con silenciador', () => A.evaluate(r => armaMia('pistol').ruido < r, ruido));
     await hasta('cargador', () => aprieta('Cargador ampliado · Pistola 9 mm')); await hasta('arma con cargador', () => A.evaluate(() => armaMia('pistol').cap > ARMAS.pistol.cap));
     const m = await A.evaluate(() => ({ estado: armaEstado('pistol'), cabe: (backpack.cargar('pistol', 99), backpack.cargador('pistol')) })), otro = await B.evaluate(() => [armaMia('pistol') === ARMAS.pistol, ciclo.alijo.stock.polvora]);
     prueba('fabricar', /Silenciador/.test(m.estado) && m.cabe > 16 && otro[0] && otro[1] === 8 && w.alijo.stock.polvora === 8 && ja.arm.m.pistol.length === 2, { m, otro });
+
+    // ---- pasar munición: con Y va la del arma que el otro tiene en la mano; lo que no le cabe vuelve
+    await A.evaluate(() => closeBackpack()); await B.evaluate(() => empunar('pistol', true)); await hasta('A ve su pistola', () => A.evaluate(() => [...otros.values()][0].K.arma === 'pistol' && !!pasaA()));
+    const cuenta = p => p.evaluate(() => backpack.quantity('b9')), pa = await cuenta(A), pb = await cuenta(B); await A.keyboard.press('KeyY');
+    await hasta('llega', async () => await cuenta(B) > pb); const pa1 = await cuenta(A), pb1 = await cuenta(B);
+    await B.evaluate(() => backpack.add('b9', backpack.room('b9') - 5)); const pb2 = await cuenta(B); await A.evaluate(() => munPasa('b9')); await hasta('vuelve lo que no cabe', async () => await cuenta(A) === pa1 - 5);
+    prueba('pasar', pa - pa1 === pb1 - pb && pb1 - pb === 32 && await cuenta(B) === pb2 + 5, { pa, pa1, pb, pb1 });
 
     // ---- arma rota: el aviso llega a su PC, no dispara y el servidor no acepta sus tiros; se repara con chatarra
     ja.arm.g.pistol = await A.evaluate(() => TAL_.dura.pistol); await hasta('rota', () => A.evaluate(() => armRota(ARMI, 'pistol')));
@@ -82,7 +89,7 @@ async function abrir(b, url, boton) {
       A.stock = { scrap: 12, polvora: 2 }; const n = backpack.quantity('b9'); tallerPide('hace', String(TAL_.hace.findIndex(q => q.id === 'b9'))); r.b9 = backpack.quantity('b9') - n + (A.stock.b9 || 0);
       ARMI.g.pistol = TAL_.dura.pistol; tallerPide('repara', 'pistol'); r.arregla = armGasto(ARMI, 'pistol') === 0 && A.stock.scrap === 2; ARMI.g.pistol = 40; cicloGuardar(); return r;
     });
-    prueba('sinServidor', solo.gente === 'armero' && solo.nivel === 2 && solo.b9 === 30 && solo.arregla && !C.errs.length, { solo, errs: C.errs.slice(0, 4) });
+    prueba('sinServidor', solo.gente === 'armero' && solo.nivel === 2 && solo.b9 === 50 && solo.arregla && !C.errs.length, { solo, errs: C.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, abierto: inventario.abierto, lista: [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent).slice(0, 12) }))), p.errs.slice(0, 4)); console.log('✗ redtal en "' + paso + '":', e.stack); }
   if (b) await b.close();
   console.log(fallas ? `${fallas} prueba(s) del taller en red fallaron` : 'taller en red OK'); process.exit(fallas ? 1 : 0);

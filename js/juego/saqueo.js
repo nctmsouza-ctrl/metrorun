@@ -20,7 +20,7 @@ function tirarBotin(tabla,n,rand,filtro=esSuministro){
 }
 // balas para un arma que lleves, la que tenga menos en proporción a lo que cabe, y a veces un filtro de aire y un botiquín
 function botinViaje(b,veces,filtro,botiquin=0){
-  const c={},L=[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))].sort((p,q)=>b.quantity(p)/MUNI[p].limite-b.quantity(q)/MUNI[q].limite);
+  const c={},L=munFalta(b);
   if(L.length&&veces)c[L[0]]=MUNI[L[0]].suelta*veces;
   if(simRnd()<filtro)c.cartucho=1;
   if(simRnd()<botiquin)c.medkit=1;

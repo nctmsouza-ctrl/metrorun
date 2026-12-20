@@ -3,6 +3,7 @@
 ## Hecho
 - Armas de fuego, de cuerpo a cuerpo y lanzables, con retroceso calculado según cartucho y peso. Cada una usa su propia munición.
 - **Sensación de armas (por jugar, 2026-12-20):** daño parejo por cartucho (`CONFIG.armas`), patrón de retroceso propio y fijo por arma (`CONFIG.retroceso.patron`; agachado patea 25 % menos), recarga en pasos que suenan y se ven a la vez (`pasos`), miras alineadas al apuntar en primera persona y marcas de bala que se borran a los 45 s. Los demás jugadores todavía no ven tu recarga ni oyen tu silenciador.
+- **Munición (por jugar, 2026-12-20):** una salida rinde cerca del doble, la mochila carga más del doble y pesa menos por bala, el taller saca dos tercios más por el mismo costo, y los enemigos sueltan del calibre que más te falta. En red, **Y** le pasa munición del arma que tiene en la mano el compañero a menos de 3 m (`CONFIG.pasar`); desde la mochila se elige cuál. El servidor revisa distancia y estado, pero no que quien da la tenga: la mochila vive en cada PC. Cuentas: `node tests/municion.js`.
 - Aire: el filtro se gasta afuera y se rellena en PM-01.
 - Al caer se queda en el suelo y un compañero lo levanta (F, E o mando); caído se arrastra.
 - Muerte en ragdoll, sangre y señal de tiro a la cabeza. Barra de vida solo en jefes.

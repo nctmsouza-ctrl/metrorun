@@ -34,7 +34,7 @@ const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.i
   const pon=(id,m)=>{paga(M[m].cuesta);usa(j,"mod",id+":"+m);};pon("pistol","silenciador");pon("pistol","silenciador");r.unaVez=Object.keys(A.stock).length>0;pon("pistol","cargador");pon("pistol","mira");pon("arco","silenciador");
   const a=armaCon("pistol",j.arm),o=ARMAS.pistol;r.mods=j.arm.m.pistol;r.arco=j.arm.m.arco;r.arma=[a.cap,a.ruido,a.apunta<o.apunta,a.dano===o.dano,o.cap,o.ruido];j.ruido=0;armTiro(w,j,"pistol");r.ruido=j.ruido;
   paga({scrap:99});r.raro=["__proto__","constructor","length","-1","99"].map(d=>usa(j,"hace",d).length+usa(j,"cambia","armero:"+d).length+usa(j,"cambia",d).length+usa(j,"mod","pistol:"+d).length+usa(j,"repara",d).length).join("");return r;})()`);
-prueba('niveles', C.gratis === 1 && C.n1 === '' && C.vest === 'vest1' && C.dos === 2 && C.b9 === 'b930' && C.gasto === 0 && C.antes === undefined && C.tres === 3 && C.tope === 3 && C.unaVez && C.mods.length === 3 && C.arco === undefined
+prueba('niveles', C.gratis === 1 && C.n1 === '' && C.vest === 'vest1' && C.dos === 2 && C.b9 === 'b950' && C.gasto === 0 && C.antes === undefined && C.tres === 3 && C.tope === 3 && C.unaVez && C.mods.length === 3 && C.arco === undefined
   && C.arma.join() === `${Math.round(C.arma[4] * 1.5)},${Math.round(C.arma[5] * 0.35)},true,true,${C.arma[4]},${C.arma[5]}` && C.ruido === C.arma[1] && C.raro === '00000', C);
 
 // (d) el silenciador cambia quién oye el tiro, y de noche se oye de más lejos

@@ -14,6 +14,8 @@ const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a
 const esAfin=a=>vocDe(a).includes(vocMia());
 const armaInfo=()=>armaMia(AR.id);
 const enMano=()=>typeof backpack!=="undefined"&&backpack?backpack:null;
+// munición de las armas que lleva puestas, primero la que más le falta en proporción a lo que cabe
+const munFalta=b=>[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))].sort((p,q)=>b.quantity(p)/MUNI[p].limite-b.quantity(q)/MUNI[q].limite);
 const armaCargada=()=>{const b=enMano();return b?b.cargador(AR.id):0;};
 const armaReserva=()=>{const b=enMano(),m=armaInfo().mun;return b&&m?b.quantity(m):0;};
 // donde se puede pelear: en la superficie; en el refugio las armas van guardadas
@@ -415,14 +417,12 @@ function updArmas(dt){
   const C=CUERPO;
   C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();recVista(dt);updPiezas();
 }
-// munición que deja un enemigo al morir: de un calibre que uses, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
+// munición que deja un enemigo al morir: del calibre que más te falte, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
 function sueltaMunicion(e){
   const b=enMano();if(!b)return;
   sueltaEquipo(e,b);
-  const azar=simRnd(),cual=simRnd();
-  if(!e.isBoss&&azar>CMB.sueltaProb)return;
-  const L=[...new Set(RANURAS.map(r=>ARMAS[b.ranura(r)]?.mun).filter(Boolean))];
-  if(!L.length)return;
-  const id=L[Math.floor(cual*L.length)],n=b.add(id,MUNI[id].suelta*(e.isBoss?4:1));
+  if(!e.isBoss&&simRnd()>CMB.sueltaProb)return;
+  const id=munFalta(b)[0];if(!id)return;
+  const n=b.add(id,MUNI[id].suelta*(e.isBoss?4:1));
   if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");}
 }
