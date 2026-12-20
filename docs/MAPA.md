@@ -3,6 +3,10 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
+## js/core/dividida.js — 2 KB, 22 líneas
+_el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
+`DIVIDIDA:6`
+
 ## js/config.js — 93 KB, 1065 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
@@ -54,9 +58,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 16 KB, 218 líneas
+## js/core/postproceso.js — 19 KB, 240 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:151` `pass:173` `renderPost:175`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:138` `qCfg:144` `activeRainCount:145` `setQuality:146` `elegirCalidad:156` `mkRT:158` `resizePost:167` `pass:190` `renderPost:192`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -739,9 +743,9 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 17 KB, 319 líneas
+## js/core/audio.js — 17 KB, 320 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `updAudio:281`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `_mkNoiseBuffer:35` `_startAmbient:48` `initAudio:91` `tone:113` `_noiseBurst:129` `sfx:145` `updAudio:282`
 
 ## js/core/audio-armas.js — 16 KB, 169 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
@@ -770,9 +774,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:139`
 
-## js/juego/combate.js — 25 KB, 553 líneas
+## js/juego/combate.js — 25 KB, 554 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:234` `killEnemy:263` `premioEnemigo:282` `wander:295` `separateEnemies:307` `dibujarEnemigo:326` `updLights:344` `ss:377` `updZone:381` `lvSprite:394` `lvColor:414` `HBMAT:415` `spawnZombieAt:418` `spawnMob:454` `removeEnemy:466` `repartirHorda:468` `updCamps:481` `pensarEnemigos:511` `updCombat:525`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:234` `killEnemy:263` `premioEnemigo:282` `wander:295` `separateEnemies:307` `dibujarEnemigo:326` `updLights:344` `ss:378` `updZone:382` `lvSprite:395` `lvColor:415` `HBMAT:416` `spawnZombieAt:419` `spawnMob:455` `removeEnemy:467` `repartirHorda:469` `updCamps:482` `pensarEnemigos:512` `updCombat:526`
 
 ## js/juego/aire.js — 6 KB, 107 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -1117,9 +1121,9 @@ _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
 `INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:149` `INT_CHARLA:150` `introCharla:152` `introFamilia:153` `updIntro:168`
 
-## js/juego/intro-cine.js — 10 KB, 99 líneas
-_los gestos de él, según la hora: {P: articulaciones, w: cuánto}_
-`INT_CINE:8` `INT_PARA:9` `introJeringa:11` `introGesto:17` `introMira:33`
+## js/juego/intro-cine.js — 13 KB, 132 líneas
+_la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_
+`INT_CINE:8` `INT_PARA:9` `introBengala:12` `introCeniza:17` `introCenizaMueve:23` `INT_LUZ:29` `introLuz:30` `INT_FOCO:32` `introJeringa:33` `introGesto:39` `introMira:55`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
@@ -1156,9 +1160,9 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/menu.js — 10 KB, 150 líneas
+## js/juego/menu.js — 10 KB, 151 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:9` `BOTON:10` `mostrar:23` `abrir:56` `volver:65` `copiar:102` `copiaEn:111`
+`TITULO:9` `BOTON:10` `mostrar:23` `abrir:56` `volver:65` `copiar:103` `copiaEn:112`
 
 ## js/juego/menu-mando.js — 3 KB, 54 líneas
 _la ventana que está encima de todo; null: se está jugando_

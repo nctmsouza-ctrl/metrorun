@@ -3,11 +3,33 @@
      13  su filtro en mi cara y la inyección      22  se para, deja su credencial y mira a los cinco
      26  corre hacia ellos para que lo sigan      29,6  lo botan, lo devoran y lo arrastran        33,6  de pie: la cámara llega a donde se juega
    Dónde está él desde que se para lo dice introElias (intro.js): ellas van al mismo punto en todos los PC. Lo que se siente en pantalla (párpados, sordera) está en
-   intro-vista.js. Solo navegador. Script clásico. */
+   intro-vista.js. Lo de cine: foco por toma (CINE_FX, postproceso.js), su bengala roja que alumbra (introLuz) y ceniza en el aire. Solo navegador. Script clásico. */
 "use strict";
 const INT_CINE=[[3.2,"Eh. Eh, mírame. Respira."],[6.2,"Eso. Quédate conmigo."],[9.2,"Tu filtro está muerto. Y ya nos olieron."],[13.2,"Toma el mío. A mí me queda aire para un rato."],[16.8,"Adrenalina. Esto va a doler."],[19.5,""],[20.1,"Por un rato no te vas a cansar. Úsalo."],[22.8,"Llévale esto a PM-01. Ahí saben de quién es."],[26.1,"¡Acá! ¡Mírenme a mí!"],[28.9,""],[30.4,"¡No mires! ¡CORRE!"],[32.8,""]];
 const INT_PARA=32.9,INT_PINCHA=19.2,INT_CAE=29.4; // me paro · entra la aguja · lo botan
 const _ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3();
+// la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan
+function introBengala(){
+  const g=new THREE.Group(),v=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.26,8),new THREE.MeshStandardMaterial({color:0x9c2f22,roughness:0.6})),l=glow(0xff4a2a,1.4,1.4,0.95),n=glow(0xffd0a0,0.35,0.35,1);
+  v.rotation.x=Math.PI/2;l.position.z=n.position.z=0.15;g.add(v,l,n);g.userData.luz=l;g.visible=false;return g;
+}
+// ceniza y brasas que flotan alrededor de la cámara
+function introCeniza(){
+  const n=220,p=new Float32Array(n*3),c=new Float32Array(n*3),G=new THREE.BufferGeometry();
+  for(let i=0;i<n;i++){p.set([(Math.random()-0.5)*24,Math.random()*9,(Math.random()-0.5)*24],i*3);const b=Math.random()<0.22;c.set(b?[1,0.45,0.15]:[0.55,0.52,0.48],i*3);}
+  G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("color",new THREE.BufferAttribute(c,3));
+  const m=new THREE.Points(G,new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));m.frustumCulled=false;m.visible=false;return m;
+}
+function introCenizaMueve(C,dt,t){
+  const P=C.geometry.attributes.position,a=P.array;C.position.set(Math.floor(camera.position.x/24)*24,camera.position.y-3,Math.floor(camera.position.z/24)*24);
+  for(let i=0;i<a.length;i+=3){a[i]+=(1.1+Math.sin(t*0.7+i))*dt;a[i+1]+=(Math.sin(t*1.3+i*0.37)*0.35-0.25)*dt;a[i+2]+=Math.cos(t*0.5+i)*0.4*dt;if(a[i]>12)a[i]-=24;if(a[i+1]<0)a[i+1]+=9;}
+  P.needsUpdate=true;
+}
+// la luz roja de la bengala: se queda con una de las luces que se mueven (combate.js), para no cambiar cuántas hay
+const INT_LUZ={on:false,x:0,y:0,z:0,k:0};
+function introLuz(l){if(!INT_LUZ.on)return;l.position.set(INT_LUZ.x,INT_LUZ.y,INT_LUZ.z);l.color.setHex(0xff3d22);l.distance=24;l.decay=1.3;l.intensity=INT_LUZ.k*(2.6+0.9*Math.sin(tAmb*31)*Math.sin(tAmb*17.3));}
+// el foco de cada toma: [desde s, foco (m, o "el" = la cara de él), abre]
+const INT_FOCO=[[0,"el",9],[8,"el",4],[13,"el",9],[16.6,0.35,7],[INT_PINCHA,"el",10],[22,"el",6],[24.6,20,5],[26,"el",4],[INT_CAE+0.2,"el",6],[33.4,"yo",3],[34.6,"yo",0]];
 function introJeringa(){
   const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.1,...o}),cil=(r,h,y,M)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),M);o.position.y=y;g.add(o);return o;};
   cil(0.016,0.1,0,m(0xcfe0dc,{transparent:true,opacity:0.45}));g.userData.liq=cil(0.013,0.08,-0.008,m(0xd8a23a,{emissive:0x6a4208}));g.userData.emb=cil(0.006,0.09,0.085,m(0xd8d8d2));cil(0.022,0.006,0.05,m(0xd8d8d2));cil(0.002,0.06,-0.08,m(0xe8eef0,{metalness:0.9}));cil(0.019,0.014,-0.048,m(0xa8322a));
@@ -43,6 +65,13 @@ function introMira(dt){
     if(t>27&&!cae)E.s.aimT=0.2;
   }
   const y=groundYAt(x,z,st.y+0.5);conPon(E,scene,x,y,z,mira,dt,vel);
+  // la bengala: la prende al pararse, la lleva en alto y queda en el suelo
+  const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>25.4;
+  if(B.visible){if(!cae){E.K.armL.wr.updateWorldMatrix(true,false);B.position.setFromMatrixPosition(E.K.armL.wr.matrixWorld);B.rotation.set(-1.2,mira,0);}else if(!B.cae){B.cae=1;B.position.set(x-fx*1.1+lx*0.7,y+0.05,z-fz*1.1+lz*0.7);B.rotation.set(0,mira+1,0);}
+    const k=0.85+0.25*Math.sin(t*37)*Math.sin(t*23);B.userData.luz.scale.setScalar(1.4*k);Object.assign(INT_LUZ,{on:true,x:B.position.x,y:B.position.y+0.3,z:B.position.z,k:clamp((t-25.4)/0.3,0,1)});
+    if(Math.random()<0.5)puff(B.position.x,B.position.y+0.1,B.position.z,1,Math.random()<0.5?0xff8a5a:0x6a5a55,0.5,1.4,-1.5,1.1);if(pasa(25.5))sfx("chispa",{v:0.8});}
+  else{INT_LUZ.on=false;B.cae=0;}
+  const Ce=G.ceniza||(G.ceniza=introCeniza());if(Ce.parent!==scene)scene.add(Ce);Ce.visible=true;introCenizaMueve(Ce,dt,t);
   // la cámara
   let fov=cam.fov;player.visible=tm===2||tm>=6;
   if(tm===1||tm===3){ // desde mis ojos, tendido. Con cada empujón en el pecho se sacude; con la aguja, más
@@ -60,6 +89,10 @@ function introMira(dt){
   camera.position.copy(_ic);camera.lookAt(_im);if(tm===1||tm===3)camera.rotateZ(0.16+Math.sin(t*0.8)*0.03);
   if(Math.abs(camera.fov-fov)>0.01){camera.fov=fov;camera.updateProjectionMatrix();}
   camera.updateMatrixWorld();
+  // el foco de la toma
+  let fo=INT_FOCO[0];for(const q of INT_FOCO)if(t>=q[0])fo=q;
+  const cara=fo[1]==="el"?E.K.head:fo[1]==="yo"?CUERPO.head:null;if(cara){cara.getWorldPosition(_iv);CINE_FX.foco=lerp(CINE_FX.foco,camera.position.distanceTo(_iv),Math.min(1,8*dt));}else CINE_FX.foco=lerp(CINE_FX.foco,fo[1],Math.min(1,3*dt));
+  CINE_FX.abre=lerp(CINE_FX.abre,fo[2],Math.min(1,4*dt));CINE_FX.on=Math.min(1,CINE_FX.on+dt*2)*(t>35?clamp((36-t)/1,0,1):1);
   if(fpArma.g)fpArma.g.visible=false;
   // el filtro: de su mano a mi cara, con un giro para calzarlo
   const F=G.filtro,k=clamp((t-13.4)/2.1,0,1);F.visible=k>0&&t<15.7;

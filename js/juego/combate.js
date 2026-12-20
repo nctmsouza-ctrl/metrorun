@@ -371,6 +371,7 @@ function updLights(dt){lpT-=dt;
     const baseMul=p.src&&p.src.in?0.52:(1.5*lerp(1,0.52,ci));
     p.l.intensity=baseMul*p.k*(p.src?p.src.k:1)*(p.src&&p.src.fire?0.7+0.45*Math.sin(tAmb*13+p.src.x)*Math.sin(tAmb*7.3+p.src.z):1);
   }
+  if(typeof introLuz==="function")introLuz(LP[LP.length-1].l); // la bengala de la intro se lleva la última
   }
 /* ---- ambiente por barrio ---- */
 const _z2=new THREE.Color();

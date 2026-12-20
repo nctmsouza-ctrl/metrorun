@@ -1,4 +1,5 @@
-/* Metrorunners · js/core/postproceso.js — oclusión, brillo leve, tono de película, viñeta y grano.
+/* Metrorunners · js/core/postproceso.js — oclusión, brillo leve, tono de película, viñeta y grano. En las escenas (CINE_FX): foco con profundidad de campo,
+   destellos alargados de lente, separación de color en los bordes y un tono más de cine.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ===== Post-proceso: oclusión ambiental, bloom suave, tono de película, viñeta y grano ===== */
@@ -12,7 +13,9 @@ const qScene=new THREE.Scene(),qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),
 qScene.add(qMesh);
 const PV="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}";
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2;
+let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD;
+// lo que pide una escena: on 0 a 1 · foco en m · abre: cuánto se desenfoca lo que no está en foco (px a 1080)
+const CINE_FX={on:0,foco:5,abre:0};
 // N8AO (viene dentro de vendor/three.min.js): aquí solo calcula la sombra de contacto; la mezcla con la imagen la sigue haciendo matFinal
 let n8=null;
 function n8Prepara(){
@@ -55,12 +58,22 @@ void main(){float z=-vpos(vUv).z,s=0.,w=0.;
   for(int i=-3;i<=3;i++){vec2 u=vUv+d*float(i);float zi=-vpos(u).z;
     float k=(1.-abs(float(i))*0.12)*clamp(1.-abs(zi-z)/(0.04*z+0.05),0.,1.);s+=texture2D(t,u).r*k;w+=k;}
   gl_FragColor=vec4(vec3(w>0.?s/w:1.),1.);}`});
+// profundidad de campo para las escenas: 32 muestras en espiral; cada una cuenta según su propio desenfoque, así lo enfocado no se mancha con el fondo
+const matDOF=new THREE.ShaderMaterial({uniforms:{t:{value:null},tD:{value:null},pInv:{value:new THREE.Matrix4()},foco:{value:5},abre:{value:0},px:{value:new THREE.Vector2()}},
+  vertexShader:PV,fragmentShader:`uniform sampler2D tD;uniform mat4 pInv;varying vec2 vUv;
+vec3 vpos(vec2 uv){float z=textureLod(tD,uv,0.).x;vec4 v=pInv*vec4(uv*2.-1.,z*2.-1.,1.);return v.xyz/v.w;}
+uniform sampler2D t;uniform float foco,abre;uniform vec2 px;
+float coc(vec2 uv){float z=-vpos(uv).z;return min(abre*abs(z-foco)/max(z,0.1),14.);}
+void main(){float c0=coc(vUv);vec3 s=texture2D(t,vUv).rgb;float w=1.;
+  if(c0>0.6){for(int i=0;i<32;i++){float f=(float(i)+0.5)/32.;float a=float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*sqrt(f)*c0;vec2 u=vUv+o*px;
+    float cs=coc(u),k=smoothstep(0.,1.,cs-length(o)+1.);vec3 c=textureLod(t,u,0.).rgb;k*=1.+2.*smoothstep(1.,3.,dot(c,vec3(.3,.59,.11)));s+=c*k;w+=k;}} // las luces pesan más: discos de lente
+  gl_FragColor=vec4(s/w,1.);}`});
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},
+  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // curva de cine (ACES de Narkowicz) sobre la luz en lineal; el resto del juego trabaja en gamma, como la Alfa
 vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
@@ -68,10 +81,12 @@ void main(){vec2 uv=vUv;vec3 c;
   if(inf>0.){vec2 d=uv-.5;float k=inf*smoothstep(.02,.6,length(d));  // infección: ondula y separa colores hacia los bordes; el centro, donde se apunta, casi no
     uv+=vec2(sin(uv.y*7.+time*1.1),cos(uv.x*6.+time*.9))*.007*k;vec2 a=d*.014*k;
     c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b)*exp;}
+  else if(cin>0.){vec2 a=(uv-.5)*.006*cin*length(uv-.5);c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b)*exp;} // escena: el color se separa hacia los bordes, como en un lente
   else c=texture2D(tS,uv).rgb*exp;
   c=clamp(c,0.,8.);
   if(ao>0.5){float o=texture2D(tAO,uv).r;float lb=max(max(c.r,c.g),c.b);c*=mix(o,1.,smoothstep(0.75,1.5,lb));} // neón y focos no se ensucian
   if(bloom>0.5)c+=(texture2D(tB1,uv).rgb*0.38+texture2D(tB2,uv).rgb*0.44)*bloomStr;
+  if(cin>0.){vec3 r=vec3(0.);for(int i=1;i<=6;i++){float o=float(i)*.035;r+=(texture2D(tB1,uv+vec2(o,0.)).rgb+texture2D(tB1,uv-vec2(o,0.)).rgb)*(1.-float(i)/7.);}c+=r*vec3(.55,.75,1.25)*.16*cin;} // destello alargado de lente anamórfico
   vec3 c0=c/(1.+c*0.22)*1.12;                              // versión neutra (tono de película al 0%)
   float l=dot(c,vec3(.299,.587,.114));
   c=mix(vec3(l),c,0.76);                                   // color real y gastado, nada limpio
@@ -81,7 +96,8 @@ void main(){vec2 uv=vUv;vec3 c;
   c=c*0.94+mix(vec3(0.030,0.026,0.020),vec3(0.022,0.027,0.034),noche); // negros levantados: polvo de día, azul de noche
   c=pow(c,vec3(0.97));
   c=mix(c0,c,film);
-  vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*0.36*film;
+  if(cin>0.){float k=dot(c,vec3(.3,.59,.11));c=mix(c,c*mix(vec3(.84,.98,1.08),vec3(1.12,.98,.82),smoothstep(.15,.7,k)),.6*cin);c=mix(c,smoothstep(0.,1.,c),.3*cin);} // escena: sombras frías, luces de fuego
+  vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*(0.36+0.3*cin)*film;
   if(inf>0.)c*=1.-inf*.5*smoothstep(.25,.8,length(q))*(.88+.12*sin(time*2.));
   if(grain>0.5){float gl=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);   // grano de película: más en los medios tonos, 24 cambios por segundo
     c+=(hh(floor(uv*res/grainPx)+fract(floor(time*24.)*0.137))-.5)*grainAmt*(0.45+2.2*gl*(1.-gl));}
@@ -149,9 +165,10 @@ function mkRT(w,h,f,prof){
   return rt;
 }
 function resizePost(){
-  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
+  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
   const aoN=SIN_DIBUJO?0:aoNivel();
-  rtS=mkRT(RW,RH,true,aoN>0);
+  rtS=mkRT(RW,RH,true,!SIN_DIBUJO); // la profundidad legible sirve a la oclusión y al foco de las escenas
+  rtD=null;
   rtO1=rtO2=null;
   if(aoN===3){rtO1=mkRT(RW,RH);n8Prepara();}
   else if(aoN>0){rtO1=mkRT(RW/2,RH/2);rtO2=mkRT(RW/2,RH/2);
@@ -186,6 +203,11 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   const conAO=!!(rtO1&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?1:0;
+  let fuente=rtS;
+  if(CINE_FX.on>0.01&&CINE_FX.abre>0.3&&rtS.depthTexture){ // foco de escena, a media resolución si la pantalla es grande
+    if(!rtD)rtD=mkRT(RW,RH,true);matDOF.uniforms.t.value=rtS.texture;matDOF.uniforms.tD.value=rtS.depthTexture;matDOF.uniforms.pInv.value.copy(camera.projectionMatrixInverse);
+    matDOF.uniforms.foco.value=CINE_FX.foco;matDOF.uniforms.abre.value=CINE_FX.abre*CINE_FX.on*RH/1080;matDOF.uniforms.px.value.set(1/RW,1/RH);pass(matDOF,rtD);fuente=rtD;}
+  matFinal.uniforms.cin.value=CINE_FX.on;
   if(conAO&&!rtO2){n8.scene=activeScene;n8.render(renderer,rtO1);matFinal.uniforms.tAO.value=rtO1.texture;}
   else if(conAO){
     matAO.uniforms.tD.value=matAOBlur.uniforms.tD.value=rtS.depthTexture;
@@ -196,14 +218,14 @@ function renderPost(dt){postT+=dt;const q=qCfg();
     matAOBlur.uniforms.t.value=rtO2.texture;matAOBlur.uniforms.d.value.set(0,2/RH);pass(matAOBlur,rtO1);
     matFinal.uniforms.tAO.value=rtO1.texture;}
   if(q.bloom){
-    matBright.uniforms.t.value=rtS.texture;pass(matBright,rtA1);
+    matBright.uniforms.t.value=fuente.texture;pass(matBright,rtA1);
     matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.4/BW,0);pass(matBlur,rtA2);
     matBlur.uniforms.t.value=rtA2.texture;matBlur.uniforms.d.value.set(0,1.4/BH);pass(matBlur,rtA1);
     matBlur.uniforms.t.value=rtA1.texture;matBlur.uniforms.d.value.set(1.8/(BW/2),0);pass(matBlur,rtB1);
     matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(BH/2));pass(matBlur,rtB2);
     matBlur.uniforms.t.value=rtB2.texture;matBlur.uniforms.d.value.set(1.8/(BW/2),0);pass(matBlur,rtB1);
     matBlur.uniforms.t.value=rtB1.texture;matBlur.uniforms.d.value.set(0,1.8/(BH/2));pass(matBlur,rtB2);}
-  matFinal.uniforms.tS.value=rtS.texture;
+  matFinal.uniforms.tS.value=fuente.texture;
   matFinal.uniforms.tB1.value=rtA1.texture;
   matFinal.uniforms.tB2.value=rtB2.texture;
   matFinal.uniforms.time.value=postT;
