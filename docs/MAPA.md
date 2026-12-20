@@ -731,9 +731,9 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 27 KB, 401 líneas
+## js/core/audio.js — 27 KB, 403 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:282` `SFX_COMUN:337` `sfxArma:339` `updAudio:363`
+`AUD_VOL:6` `_applyAudioGain:13` `getAudioVol:19` `isAudioMuted:20` `setAudioVol:21` `toggleMute:27` `_mkNoiseBuffer:34` `_startAmbient:47` `initAudio:90` `tone:112` `_noiseBurst:128` `sfx:144` `SFX_ARMA:284` `SFX_COMUN:339` `sfxArma:341` `updAudio:365`
 
 ## js/juego/estado.js — 6 KB, 106 líneas
 _voc: vocación elegida en el menú (js/juego/menu.js)_
@@ -842,9 +842,13 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:20` `SUD_ACC:21` `SUD_SOLO:22` `sudarioAire:28` `sudarioNoche:41` `AVZ_PRUEBA_SUD:50` `sudCabe:51` `sudLugar:53` `sudarioLlega:59` `sudarioModelo:66` `sudarioPrepara:67` `sudPoner:71` `SUD_CARA:76` `SUD_PUNTOS:77` `sudFrente:79` `sudarioApunta:80` `sudarioParte:93` `sudarioGolpe:101` `sudAislado:139` `sudElige:140` `sudEmpieza:149` `sudAgarra:156` `sudLleva:163` `sudSuelta:167` `sudReaparece:176` `sudarioPiensa:181` `sudarioVer:233` `sudarioRecibe:243`
 
-## js/juego/jefe-tendido.js — 32 KB, 426 líneas
+## js/juego/jefe-tendido.js — 33 KB, 436 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
-`JEFX:13` `jefxAire:15` `jefxNoche:16` `jefxVer:17` `jefxRecibe:18` `TEN:38` `TEN_ACC:39` `TEN_SOLO:40` `TEN_CUERPO:43` `TEN_PEGADO:44` `TEN_T:47` `tenTechos:48` `TEN_N:64` `tenLado:67` `tenLadoLibre:69` `tenEnMuro:75` `tenCuerpo:80` `tenBase:87` `tenCabe:93` `tendidoNoche:97` `tendidoLlega:105` `tendidoModelo:122` `tendidoPrepara:123` `tenPoner:128` `tenTramo:130` `tenAvanzaTramo:131` `tenInclina:139` `TEN_PUNTOS:149` `tenArriba:152` `tendidoApunta:153` `tendidoParte:169` `tendidoGolpe:178` `tenDerriba:189` `tenCamino:223` `tenSaltoEntre:229` `tenRutaA:230` `tenTechoCerca:241` `tenTechoSalto:248` `tenSigue:254` `tenVe:293` `tenElige:294` `tenEmpieza:305` `tenAgarra:315` `tenBoca:322` `tenLleva:325` `tenSuelta:329` `tenBlanco:335` `tendidoPiensa:336` `tendidoVer:406` `tendidoRecibe:416`
+`JEFX:14` `jefxAire:16` `jefxNoche:17` `jefxVer:18` `jefxRecibe:19` `TEN:41` `TEN_ACC:42` `TEN_SOLO:43` `TEN_CUERPO:46` `TEN_PEGADO:47` `TEN_T:50` `tenTechos:51` `TEN_N:67` `tenLado:70` `tenLadoLibre:72` `tenEnMuro:78` `tenCuerpo:83` `tenBase:90` `tenCabe:96` `tendidoNoche:100` `tendidoLlega:108` `tendidoModelo:125` `tendidoPrepara:126` `tenPoner:131` `tenTramo:133` `tenAvanzaTramo:134` `tenInclina:142` `TEN_PUNTOS:152` `tenArriba:155` `tendidoApunta:156` `tendidoParte:172` `tendidoGolpe:181` `tenDerriba:193` `tenCamino:228` `tenSaltoEntre:234` `tenRutaA:235` `tenTechoCerca:246` `tenTechoSalto:253` `tenSigue:259` `tenVe:298` `tenElige:299` `tenEmpieza:313` `tenAgarra:320` `tenBoca:327` `tenLleva:330` `tenSuelta:334` `tenBlanco:340` `tenVeDesde:342` `tenDePared:344` `tendidoPiensa:348` `tendidoVer:416` `tendidoRecibe:426`
+
+## js/juego/jefe-tendido-rayos.js — 14 KB, 174 líneas
+_qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
+`tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:130` `tenOnda:167` `tenVivo:169`
 
 ## js/juego/jefe-ahogado.js — 21 KB, 252 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él_
@@ -998,9 +1002,9 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _m: las dos manos por igual_
 `SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:45` `sudGuion:51` `sudMuestra:72` `SUD_PASO:80` `sudApoyos:81` `sudPisa:109` `sudLlega:117` `sudMueve:130`
 
-## js/juego/jefe-tendido-vista.js — 21 KB, 281 líneas
+## js/juego/jefe-tendido-vista.js — 30 KB, 357 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`TENV:8` `TEN_HUESOS:10` `TEN_PATAS:12` `TEN_PIE:14` `TEN_GRUPO:19` `TEN_LARGO:20` `tendidoTrae:22` `tendidoViste:32` `jefxEsqueleto:43` `tenLuces:48` `tenOye:56` `tendidoSuena:57` `tendidoImpacto:81` `tendidoRevienta:91` `TEN_RMAT:98` `tendidoRayo:99` `tenPega:111` `tenPies:127` `tenPisa:165` `tendidoAnima:174` `tendidoBorra:250` `tendidoCae:253` `tendidoCaidos:258` `tendidoProbar:270` `tendidoPrecarga:279`
+`TENV:10` `TEN_HUESOS:12` `TEN_PATAS:15` `TEN_PIE:17` `TEN_GRUPO:25` `TEN_CUERNO:26` `TEN_LARGO:27` `tendidoTrae:29` `tendidoViste:39` `jefxEsqueleto:50` `tenLuces:55` `tenHilo:62` `tenOye:73` `tendidoSuena:74` `tendidoImpacto:102` `tendidoRevienta:112` `tendidoRayo:119` `tenPega:131` `tenPies:147` `tenPisa:198` `tendidoAnima:207` `tenCuelga:310` `tenLatigo:313` `tendidoBorra:326` `tendidoCae:329` `tendidoCaidos:334` `tendidoProbar:346` `tendidoPrecarga:355`
 
 ## js/juego/jefe-ahogado-vista.js — 21 KB, 242 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_

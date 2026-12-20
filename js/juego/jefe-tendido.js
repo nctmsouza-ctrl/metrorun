@@ -1,12 +1,13 @@
-/* Metrorunners · js/juego/jefe-tendido.js — reglas del TENDIDO, abominación de 9 m que ronda de noche por las azoteas de los blocks del poniente.
-   Un transformador de poste fundido con los liniero que murieron arreglándolo, sobre ocho patas de poste. Vive arriba: salta de techo en techo,
-   baja y sube por las fachadas, y solo pisa la calle para cazar. Corre igual jugando solo y en el servidor (allá dentro de redEnMundo).
-   latigazo  lanza un cable (la franja avisa 1 s): al que toca lo iza hasta su techo y lo muerde. Lo suelta un compañero pegándole en la cabeza, o la atleta zafándose
-   desplome  marca un círculo bajo el que está en la calle y se deja caer encima. Después caza un rato abajo, con la panza a la vista (×2,5)
-   arco      los tres bornes de loza se cargan y caen rayos donde está cada uno: hay que moverse
-   descarga  en la calle, pisa fuerte y la corriente corre por el agua: se salta
+/* Metrorunners · js/juego/jefe-tendido.js — reglas del TENDIDO, abominación de 9 m que ronda de noche por las azoteas.
+   Los linieros que subieron a devolver la luz, fundidos en uno: un transformador por vientre, ocho patas de poste que terminan en manos y un torso
+   blanco amarrado a la cruceta. Vive arriba: salta de techo en techo, baja y sube por las fachadas (y ataca colgado de ellas), y pisa la calle para cazar.
+   Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Cada ataque avisa con su pose y su sonido, y no siempre termina igual (ariVariante):
+   latigazo  lanza un cable (la franja avisa 1 s): iza al que toca y lo muerde, o el cable queda vivo en el suelo. Al izado lo suelta un compañero pegándole en la cara, o la atleta zafándose
+   desplome  marca un círculo y se deja caer encima: solo, con una onda, o rebotando otra vez. Después caza un rato abajo, con la panza a la vista (×2,5)
+   tormenta, postes, estaca y descarga: en jefe-tendido-rayos.js
+   Cara      tapada por el pelo aguanta; cuando se carga la estática se lo levanta y ahí recibe ×3. Si le pegan harto mientras carga, pierde el ataque
    Bornes    los tres aisladores de arriba se rompen a balazos (se ven desde arriba o cuando trepa): cada uno lo aturde y al tercero se viene abajo
-   Números en CONFIG.jefeTendido, aquí abajo; cuerpo, patas y sonido en jefe-tendido-vista.js.
+   Números en CONFIG.jefeTendido, aquí abajo y en jefe-tendido-rayos.js; cuerpo, patas y sonido en jefe-tendido-vista.js.
    JEFX: los jefes con modelo propio nuevos se enchufan al motor por esta tabla (zombis-motor, combate, armas, red) en vez de un if cada uno.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -24,7 +25,9 @@ CONFIG.jefeTendido={ nombre: "EL TENDIDO", noche: 0.5, zona: { x0: -520, x1: -32
     vel: { techo: 5.2, piso: 6.4, muro: 4.2, furia: 1.25 }, giro: 2.4, arranque: 7,
     salto: { max: 30, sube: 14, agacha: 0.55, vuela: [0.85, 1.6], aterriza: 0.5, cada: [3, 7] }, // max: metros de borde a borde · sube: lo más alto que salta hacia arriba
     trepa: 0.75, corona: 0.9, desciende: 0.85, pie: 0.7,
-    dano: { carcasa: 0.5, pata: 0.7, cabeza: 2, vientre: 2.5, borne: 1, fuego: 1 }, borneVida: 0.035, sueltaVida: 0.014, derribadoMul: 1.6,
+    dano: { carcasa: 0.5, pata: 0.7, cabeza: 1.3, cara: 3, vientre: 2.5, borne: 1, fuego: 1 }, borneVida: 0.035, sueltaVida: 0.014, cortaVida: 0.022, // cortaVida: daño a la cara, mientras carga, que le hace perder el ataque
+    ciego: 2.5, // s sin ver a nadie antes de cambiarse de techo
+     derribadoMul: 1.6,
     acecha: [1.1, 2.2], pausa: [0.7, 1.5], recupera: 0.9, chispazo: 1.7, derribado: 6.5, seva: 2.2, furia: 0.5,
     latigazo: { llega: 30, ancho: 1.3, aviso: 1.0, iza: 0.9, dano: 12, muerde: 2.6, danoMuerde: 7, lanza: 12, sube: 7 },
     desplome: { alcance: 30, aviso: 1.4, vuela: 0.95, radio: 6, dano: 30, empuje: 12 },
@@ -36,11 +39,11 @@ CONFIG.jefeTendido={ nombre: "EL TENDIDO", noche: 0.5, zona: { x0: -520, x1: -32
 CONFIG.jefeTendido.zonaReal={ x0: -180, x1: 10, z0: -260, z1: -40 };
 if(typeof MAIPU_REAL_ON!=="undefined"&&MAIPU_REAL_ON)Object.assign(CONFIG.jefeTendido,{zona:CONFIG.jefeTendido.zonaReal,pruebaEn:{x:-40,y:0.05,z:-180}});
 const TEN=CONFIG.jefeTendido;
-const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","acecha","latigo","iza","muerde","salta","cae","golpe","carga","arco","pisa","descarga","chispazo","derriba","derribado","recupera","seva"];
+const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","acecha","latigo","iza","muerde","salta","cae","golpe","carga","arco","pisa","descarga","chispazo","derriba","derribado","recupera","seva","vivo","rebota","rueda","postes","estaca"];
 const TEN_SOLO={}; // lo que en red guarda cada sala (w.ten)
 const tendidoVivo=()=>enemies.find(e=>e.ten&&e.hp>0)||null;
 // cuerpo en reposo (1 = 3,6 m): alto del cuerpo, de la panza y bornes de arriba; los usan las reglas para saber qué se ve
-const TEN_CUERPO=1.75,TEN_BORNES=[[-0.117,2.2,-0.086],[0,2.2,-0.086],[0.117,2.2,-0.086]];
+const TEN_CUERPO=1.75,TEN_BORNES=[[-0.19,2.36,0.12],[0,2.4,0.2],[0.19,2.36,0.12]];
 const TEN_PEGADO=0.75; // en la pared baja el cuerpo: queda a 1 de la fachada
 
 /* ---- azoteas ---- techos libres de la zona (losas sin nada encima), con los saltos posibles entre ellos ---- */
@@ -123,9 +126,9 @@ function tendidoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const 
 function tendidoPrepara(e){
   Object.assign(e,{r:TEN.radio,blanco:TEN.blanco,h:2.45*TEN.esc,pisa:1.2,giro:TEN.giro,arranque:TEN.arranque,kbRes:1e-6,xpMul:TEN.xpMul,announced:true,jx:"tendido"});
   e.ten={acc:"anda",antes:"",t:0,n:1,sup:1,k:0,lado:0,arriba:1,B:{x:e.x,y:0,z:e.z},tr:null,T:1,ruta:[],meta:null,pausa:1.5,salto:simRR(...TEN.salto.cada),ult:"",v:0,lado2:0,
-    bornes:7,bv:[1,1,1],duele:0,preso:null,presoId:0,cabeza:0,calle:0,furia:false,obj:null,dir:0,parte:"carcasa",tiros:0};
+    bornes:7,bv:[1,1,1],cara:0,ciego:0,vars:{},vr:0,dos:0,largo:0,sobre:null,preso:null,presoId:0,cabeza:0,calle:0,furia:false,obj:null,dir:0,parte:"carcasa",tiros:0};
 }
-function tenPoner(e,acc){const a=e.ten;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="iza"&&acc!=="muerde")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)tendidoSuena(e);}
+function tenPoner(e,acc){const a=e.ten;a.antes=a.acc;a.acc=acc;a.t=a.v=a.cara=0;a.n++;if(acc!=="iza"&&acc!=="muerde")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)tendidoSuena(e);}
 // tramo de movimiento con hora: de dónde, a dónde, cuánto dura y en qué superficie queda. La vista lo usa para girar el cuerpo (tenInclina)
 function tenTramo(e,tipo,o){const a=e.ten;a.tr={tipo,de:{...a.B},a:o.a,T:o.T,sup:o.sup,alto:o.alto||0,lado:o.lado??a.lado,k:o.k??a.k};a.T=o.T;if(o.sup===3||tipo==="vuela"||tipo==="cae"||tipo==="derriba")a.sup=3;}
 function tenAvanzaTramo(e){
@@ -145,8 +148,8 @@ function tenInclina(a){
   return a.sup===2?ar:0;
 }
 
-/* ---- dónde le duele ---- zona: 0 carcasa · 1 cabeza (el liniero) · 2 panza · 3 patas · 10 a 12 bornes ---- */
-const TEN_PUNTOS=[[1,"liniero",0,1.5,-0.74,0.13,0.17],[2,"cuerpo",0,1.42,0.05,0.3,0.12],...TEN_BORNES.map((p,i)=>[10+i,"cuerpo",p[0],p[1],p[2],0.05,0.06])];
+/* ---- dónde le duele ---- zona: 0 carcasa · 1 cara · 2 panza · 3 patas · 10 a 12 bornes ---- */
+const TEN_PUNTOS=[[1,"cabeza",0,2.55,-0.5,0.15,0.2],[2,"cuerpo",0,1.42,0.05,0.32,0.2],...TEN_BORNES.map((p,i)=>[10+i,"cuerpo",p[0],p[1],p[2],0.05,0.06])];
 const _tenP=new THREE.Vector3();
 // arriba del cuerpo, en el mundo
 function tenArriba(a){const p=tenInclina(a),n=a.sup===2||a.tr&&a.tr.sup===2?TEN_N[a.lado]:[0,0];return Math.abs(p)<0.01?[0,1,0]:[n[0]*Math.sin(Math.abs(p)),Math.cos(p),n[1]*Math.sin(Math.abs(p))];}
@@ -182,8 +185,9 @@ function tendidoGolpe(e,dmg,kb,zona,j){
     a.bornes&=~(1<<zona-10);if(!SIN_DIBUJO)tendidoRevienta(e,zona-10);
     if(!a.bornes)tenDerriba(e);else if(!["derriba","derribado","vuela","cae"].includes(a.acc)){tenSuelta(e,"chispazo");}
   }
+  if(p==="cabeza"&&["carga","rueda","postes","pisa"].includes(a.acc)&&(a.cara+=dmg)>=e.max*TEN.cortaVida){const k=TEN.dano.cara;tenPoner(e,"chispazo");return dmg*k;}
   if(p==="cabeza"&&a.preso&&a.preso!==j&&(a.cabeza+=dmg)>=e.max*TEN.sueltaVida)tenSuelta(e,"chispazo");
-  return dmg*TEN.dano[p]*(a.acc==="derribado"?TEN.derribadoMul:1);
+  return dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1);
 }
 // sin bornes se viene abajo: cae a la calle junto al edificio y queda temblando
 function tenDerriba(e){
@@ -197,25 +201,26 @@ function tenDerriba(e){
 /* ---- marcas (ZA) ---- */
 {
   const {add,mesh,marker,kill,hit,pd,G,Y,banda}=ZA._;
-  ZA.cable=(e,o)=>{const B=banda(o,0x9ad8ff);return add({step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
+  ZA.cable=(e,o)=>{const B=banda(o,0x9ad8ff);for(const m of B.M)m.position.y+=o.y||0;return add({cable:e,o,step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));B.M[1].position.y=Y+(o.y||0);return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
   // círculo donde va a caer: el que siga ahí al final recibe el golpe y sale volando
   ZA.desplome=(e,o)=>{const M=marker(o.x,o.z,o.r,0x9ad8ff);for(const m of M)m.position.y=(o.y||0)+Y;
     return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.08+0.3*k;M[1].scale.setScalar(o.r*(1.25-0.25*k));
       if(this.t<o.wind)return true;
       for(const j of players){const st=j.st;if(pd(j,o.x,o.z)>o.r||Math.abs(st.y-(o.y||0))>3||!hit(o.dmg,j,o.x,o.z,o.y||0))continue;const d=pd(j,o.x,o.z)||1;st.vx+=(st.x-o.x)/d*o.push;st.vz+=(st.z-o.z)/d*o.push;if(st.hp>0)st.vy=Math.max(st.vy,6);}
       return false;},end(){for(const m of M)kill(m);}});};
-  // rayos: un círculo por jugador, cada uno un poco después del anterior
-  ZA.arcos=(e,o)=>{const L=o.donde.map((p,i)=>({...p,t0:i*o.entre}));
+  // rayos: un círculo por punto, cada uno un poco después del anterior; si le cortan la carga, los que faltan no caen
+  ZA.arcos=(e,o)=>{ // cada punto puede traer su radio (r) y cuándo empieza (t0)
+    const L=o.donde.map((p,i)=>({r:o.r,t0:i*o.entre,...p}));
     return add({step(){
       let vivo=false;
       for(const p of L){if(p.ya)continue;vivo=true;const t=this.t-p.t0;if(t<0)continue;
-        if(!p.M){p.M=marker(p.x,p.z,o.r,0xb8e8ff);for(const m of p.M)m.position.y=p.y+Y;}
-        const k=Math.min(1,t/o.wind);p.M[0].material.opacity=0.08+0.32*k;p.M[1].scale.setScalar(o.r*(1.3-0.3*k));
+        if(!p.M){p.M=marker(p.x,p.z,p.r,0xb8e8ff);for(const m of p.M)m.position.y=p.y+Y;}
+        const k=Math.min(1,t/o.wind);p.M[0].material.opacity=0.08+0.32*k;p.M[1].scale.setScalar(p.r*(1.3-0.3*k));
         if(t<o.wind)continue;
         p.ya=true;for(const m of p.M)kill(m);p.M=null;if(!SIN_DIBUJO)tendidoRayo(e,p);
-        for(const j of players)if(pd(j,p.x,p.z)<o.r&&Math.abs(j.st.y-p.y)<2.5)hit(o.dmg,j);
+        for(const j of players)if(pd(j,p.x,p.z)<p.r&&Math.abs(j.st.y-p.y)<2.5)hit(o.dmg,j);
       }
-      return vivo&&enemies.includes(e);
+      return vivo&&!tenCorta(e);
     },end(){for(const p of L)if(p.M)for(const m of p.M)kill(m);}});};
 }
 
@@ -234,7 +239,7 @@ function tenRutaA(e,k,x,z){ // al techo k (y si dice x,z, a ese punto de él)
     if(c){for(let i=1;i<c.length;i++){const [p]=tenSaltoEntre(T[c[i-1]],T[c[i]]);R.push({ir:p},{salta:c[i]});}}
     else{const u=T[k],l=tenLadoLibre(e,T[a.k],(u.x0+u.x1)/2,(u.z0+u.z1)/2),m=tenEnMuro(T[a.k],l,(u.x0+u.x1)/2,(u.z0+u.z1)/2,0);R.push({ir:tenDentro(T[a.k],m.x,m.z,2.6)},{baja:l},{sube:k});}
   }else R.push({sube:k});
-  if(x!==undefined)R.push({ir:tenDentro(T[k],x,z,2.5)});
+  if(x!==undefined)R.push({ir:tenDentro(T[k],x,z,1.8)});
   a.ruta=R;
 }
 // el techo más cercano al que se puede subir desde la calle en línea recta
@@ -292,24 +297,24 @@ const tenSirve=j=>j.st.hp>0&&!j.st.inmovil&&!j.st.pm;
 const tenOjo=e=>{const a=e.ten,B=a.B,s=TEN.esc;return a.sup===2?{x:e.x,y:B.y,z:e.z}:{x:B.x,y:B.y+TEN_CUERPO*s,z:B.z};};
 function tenVe(e,st){const o=tenOjo(e);return!tapado(o.x,o.y,o.z,st.x,st.y+1.2,st.z);}
 function tenElige(e,j,d){
-  const a=e.ten,st=j.st,ve=tenVe(e,st),L=[],mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.3:n]);},o=tenOjo(e),dv=Math.hypot(d,st.y-o.y);
+  const a=e.ten,st=j.st,ve=tenVe(e,st),L=[],mete=(k,n)=>{if(n>0)L.push([k,k===a.ult?n*0.15:n]);},o=tenOjo(e),dv=Math.hypot(d,st.y-o.y);
   const abajo=st.y<a.B.y-4;
-  mete("latigo",ve&&dv<TEN.latigazo.llega-1&&dv>6&&!st.agT?2.5:0);
-  mete("desplome",a.sup!==0&&abajo&&d<TEN.desplome.alcance&&st.onGround!==false?3:0);
-  mete("arco",dv<TEN.arco.alcance&&(ve||d<16)?2:0);
-  mete("descarga",a.sup===0&&d<TEN.descarga.radio-2?(d<8?4:2):0);
+  const C=TEN,junto=Math.abs(st.y-a.B.y)<2.2; // junto: los dos en la calle o en el mismo techo
+  mete("latigo",ve&&dv<C.latigazo.llega-1&&dv>6&&!st.agT?2.5:0);
+  mete("desplome",a.sup!==0&&abajo&&d<C.desplome.alcance&&st.onGround!==false&&ariCielo(st)?(a.sup===2?1.5:3):0);
+  mete("arco",dv<C.arco.alcance&&(ve||d<16)&&ariCielo(st)?2:0);
+  mete("postes",d<C.postes.alcance&&(ve||d<16)&&st.y<1.6&&ariCielo(st)&&!ZA.lista.some(q=>q.postes===e)?2:0);
+  mete("estaca",a.sup!==2&&junto&&d<C.estaca.alcance?4:0);
+  mete("descarga",a.sup!==2&&junto&&d<C.descarga.radio-2?(d<8?2.5:1.5):0);
   if(!L.length)return null;
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
   return L[0][0];
 }
 function tenEmpieza(e,k,j){
   const a=e.ten,st=j.st,o=tenOjo(e);a.ult=k;e.obj=j;a.pausa=simRR(...TEN.pausa)/(a.furia?1.3:1);
-  if(k==="latigo"){const C=TEN.latigazo,ang=ariAdelanta(e,st,C.aviso*0.6);a.dir=ang;ZA.cable(e,{x:o.x,z:o.z,a:ang,len:Math.min(C.llega,Math.hypot(st.x-o.x,st.z-o.z)+3),w:C.ancho,wind:C.aviso,y:st.y});tenPoner(e,"latigo");}
-  else if(k==="desplome"){const C=TEN.desplome;let x=st.x+st.vx*0.5,z=st.z+st.vz*0.5;if(ariTopa(e,x,z)){x=st.x;z=st.z;}a.sig={x,y:groundYAt(x,z),z};a.dir=Math.atan2(z-a.B.z,x-a.B.x);
-    ZA.desplome(e,{x,z,y:a.sig.y,r:C.radio,wind:C.aviso+C.vuela,dmg:ariDano(e,C.dano),push:C.empuje});tenPoner(e,"salta");}
-  else if(k==="arco"){const C=TEN.arco,donde=players.filter(q=>tenSirve(q)&&Math.hypot(q.st.x-o.x,q.st.z-o.z)<C.alcance).map(q=>({x:q.st.x+q.st.vx*0.3,y:q.st.onGround?q.st.y:groundYAt(q.st.x,q.st.z),z:q.st.z+q.st.vz*0.3}));
-    if(a.furia)donde.push(...donde.map(p=>({x:p.x+simRR(-4,4),y:p.y,z:p.z+simRR(-4,4)})));
-    ZA.arcos(e,{donde,r:C.radio,wind:C.aviso,entre:C.entre,dmg:ariDano(e,C.dano)});tenPoner(e,"carga");}
+  if(k==="latigo"){const C=TEN.latigazo,ang=ariAdelanta(e,st,C.aviso*0.6);a.dir=ang;ariVariante(a,"latigo",2);ZA.cable(e,{x:o.x,z:o.z,a:ang,len:a.largo=Math.min(C.llega,Math.hypot(st.x-o.x,st.z-o.z)+3),w:C.ancho,wind:C.aviso,y:st.y});tenPoner(e,"latigo");}
+  else if(k==="desplome"){ariVariante(a,"desplome",3);tenSobre(e,st,TEN.desplome,"salta");}
+  else if(TEN_EMPIEZA[k])TEN_EMPIEZA[k](e,j);
   else{tenPoner(e,"pisa");}
 }
 function tenAgarra(e){
@@ -318,33 +323,42 @@ function tenAgarra(e){
     return tenSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.25&&!tapado(o.x,o.y,o.z,st.x,st.y+1,st.z);
   }).sort((p,q)=>Math.hypot(p.st.x-o.x,p.st.z-o.z)-Math.hypot(q.st.x-o.x,q.st.z-o.z))[0]||null;
 }
-// la presa va de donde la tomó hasta la boca del liniero
+// la presa va de donde la tomó hasta la cara
 function tenBoca(e){const a=e.ten,s=TEN.esc,ry=e.g.rotation.y,fx=-Math.sin(ry),fz=-Math.cos(ry),B=a.B;
   if(a.sup===2){const n=TEN_N[a.lado];return{x:B.x+n[0]*2.4*s,y:B.y+(a.arriba>0?0.4:-0.6)*s,z:B.z+n[1]*2.4*s};}
-  return{x:B.x+fx*0.85*s,y:B.y+1.2*s,z:B.z+fz*0.85*s};}
+  return{x:B.x+fx*0.85*s,y:B.y+1.75*s,z:B.z+fz*0.85*s};}
 function tenLleva(e,u){
   const a=e.ten,st=a.preso.st,k=ariSuave(u),b=tenBoca(e);
   st.x=lerp(a.ax,b.x,k);st.z=lerp(a.az,b.z,k);st.y=lerp(a.ay,b.y,k)+Math.sin(Math.PI*k)*2;st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;
 }
 function tenSuelta(e,acc){
   const a=e.ten,q=a.preso,C=TEN.latigazo;
-  if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,ry=e.g.rotation.y,fx=-Math.sin(ry),fz=-Math.cos(ry);Object.assign(st,{agT:0,vx:fx*C.lanza,vz:fz*C.lanza,vy:C.sube,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.6);}
+  if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,ry=e.g.rotation.y,pared=a.sup===2&&TEN_N[a.lado],fx=pared?pared[0]:-Math.sin(ry),fz=pared?pared[1]:-Math.cos(ry);Object.assign(st,{agT:0,vx:fx*C.lanza,vz:fz*C.lanza,vy:C.sube,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.6);}
   a.preso=null;a.presoId=0;if(acc)tenPoner(e,acc);
 }
 // con quién se queda: el más cercano, y prefiere al que ya tenía
 function tenBlanco(e,L){const o=tenOjo(e);let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-o.x,q.st.z-o.z,(q.st.y-o.y)*0.5)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}return j;}
+// ¿desde ese techo, asomado al borde, se lo ve?
+function tenVeDesde(t,st){const p=tenDentro(t,st.x,st.z,2.4);return!tapado(p.x,t.y+TEN_CUERPO*TEN.esc,p.z,st.x,st.y+1.2,st.z);}
+// colgado de la fachada también ataca, si está bien agarrado (lejos del borde y del suelo)
+function tenDePared(e,dt,j,d){
+  const a=e.ten,t=tenTechos()[a.k];if(!j||d>TEN.latigazo.llega||(a.pausa-=dt)>0||a.t<0.4||a.B.y<5||a.B.y>t.y-3)return false;
+  const k=tenElige(e,j,d);if(!k)return false;tenEmpieza(e,k,j);return true;
+}
 function tendidoPiensa(e,dt){
   const a=e.ten,Z=TEN.zona,m=40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;
   if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;a.bornes=7;a.bv.fill(e.max*TEN.borneVida);} // a media vida se recarga entero
   const L=players.filter(j=>tenSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0-m&&j.st.z<Z.z1+m);
   const j=tenBlanco(e,L),st=j&&j.st,d=j?Math.hypot(st.x-a.B.x,st.z-a.B.z):0,cerca=j&&d<TEN.aggro;
-  switch(a.acc){
+  if(TEN_SIGUE[a.acc])TEN_SIGUE[a.acc](e,dt,j);
+  else switch(a.acc){
     case"nace":tenAvanzaTramo(e);if(a.t>=a.T){a.arriba=1;tenPoner(e,"anda");}break;
     case"anda":{
       if(a.sup===0){a.calle-=dt;}
       if(cerca){
         e.obj=j;a.pausa-=dt;
         const k=a.pausa<=0&&tenElige(e,j,d);if(k){tenEmpieza(e,k,j);break;}
+        if(a.sup===1)a.ciego=tenVe(e,st)?0:a.ciego+dt;if(a.ciego>TEN.ciego&&a.salto>0.1&&!a.ruta.length)a.salto=0; // no lo ve: se cambia de techo ya
         // abajo un rato y vuelve a las alturas
         if(a.sup===0&&a.calle<=0&&!a.ruta.length){const t=tenTechoCerca(e,st.x,st.z);if(t)a.ruta=[{sube:t.i}];a.calle=4;}
         if(a.sup===0&&!a.ruta.length){if(d>9){a.ruta=[{ir:{x:st.x,z:st.z}}];}else ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);}
@@ -352,7 +366,9 @@ function tendidoPiensa(e,dt){
         if(a.sup===1&&!a.ruta.length&&(a.salto-=dt)<=0){
           a.salto=simRR(...TEN.salto.cada);const t=T[a.k];
           const c=t.v.map(i=>T[i]).filter(u=>{const cx=(u.x0+u.x1)/2,cz=(u.z0+u.z1)/2;return Math.hypot(cx-st.x,cz-st.z)<TEN.aggro*0.7;}).sort((p,q)=>Math.abs(Math.hypot((p.x0+p.x1)/2-st.x,(p.z0+p.z1)/2-st.z)-18)-Math.abs(Math.hypot((q.x0+q.x1)/2-st.x,(q.z0+q.z1)/2-st.z)-18));
-          if(c.length&&simRnd()<0.75)tenRutaA(e,c[(simRnd()*Math.min(2,c.length))|0].i);
+          const ven=c.filter(u=>tenVeDesde(u,st)),ciego=a.ciego>TEN.ciego;a.ciego=0; // primero los techos desde donde se lo ve
+          if(ciego&&!ven.length&&st.y<3){const l=tenLadoLibre(e,t,st.x,st.z),w=tenEnMuro(t,l,st.x,st.z,0);a.ruta=[{ir:tenDentro(t,w.x,w.z,2.6)},{baja:l}];} // desde ningún techo: baja por la fachada a buscarlo
+          else if(c.length&&(ciego||simRnd()<0.75)){const q=ven.length?ven:c;tenRutaA(e,q[(simRnd()*Math.min(2,q.length))|0].i,st.x,st.z);}
           else{const p=tenDentro(t,st.x,st.z,1.8);a.ruta=[{ir:p}];} // al borde que da hacia él
         }
         if(a.sup===1&&!a.ruta.length)ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);
@@ -369,12 +385,12 @@ function tendidoPiensa(e,dt){
     case"vuela":if(tenAvanzaTramo(e)){tenPoner(e,"aterriza");}else ariEncara(e,a.dir,4,dt);break;
     case"aterriza":if(a.t>=TEN.salto.aterriza)tenPoner(e,"anda");break;
     case"desciende":if(tenAvanzaTramo(e))tenPoner(e,"baja");break;
-    case"baja":{a.B.y-=TEN.vel.muro*(a.furia?TEN.vel.furia:1)*dt;if(a.B.y<=2.2){a.B.y=2.2;const n=TEN_N[a.lado];tenTramo(e,"pie",{a:{x:a.B.x+n[0]*(TEN.radio+1.2),y:0,z:a.B.z+n[1]*(TEN.radio+1.2)},T:TEN.pie,sup:0});tenPoner(e,"pie");a.calle=simRR(...TEN.calle);}break;}
+    case"baja":{if(tenDePared(e,dt,j,d))break;a.B.y-=TEN.vel.muro*(a.furia?TEN.vel.furia:1)*dt;if(a.B.y<=2.2){a.B.y=2.2;const n=TEN_N[a.lado];tenTramo(e,"pie",{a:{x:a.B.x+n[0]*(TEN.radio+1.2),y:0,z:a.B.z+n[1]*(TEN.radio+1.2)},T:TEN.pie,sup:0});tenPoner(e,"pie");a.calle=simRR(...TEN.calle);}break;}
     case"pie":if(tenAvanzaTramo(e)){a.arriba=1;tenPoner(e,"anda");}break;
     case"trepa":if(tenAvanzaTramo(e))tenPoner(e,"sube");break;
-    case"sube":{const t=T[a.k];a.B.y+=TEN.vel.muro*(a.furia?TEN.vel.furia:1)*dt;if(a.B.y>=t.y-2.2){a.B.y=t.y-2.2;tenTramo(e,"corona",{a:{...tenDentro(t,a.B.x,a.B.z,2.6),y:t.y},T:TEN.corona,sup:1});tenPoner(e,"corona");}break;}
+    case"sube":{if(tenDePared(e,dt,j,d))break;const t=T[a.k];a.B.y+=TEN.vel.muro*(a.furia?TEN.vel.furia:1)*dt;if(a.B.y>=t.y-2.2){a.B.y=t.y-2.2;tenTramo(e,"corona",{a:{...tenDentro(t,a.B.x,a.B.z,2.6),y:t.y},T:TEN.corona,sup:1});tenPoner(e,"corona");}break;}
     case"corona":if(tenAvanzaTramo(e)){a.arriba=1;a.salto=Math.min(a.salto,1.5);tenPoner(e,"anda");}break;
-    case"latigo":ariEncara(e,a.dir,3,dt);if(a.t>=TEN.latigazo.aviso){const q=tenAgarra(e);if(!q){tenPoner(e,"recupera");break;}
+    case"latigo":if(a.sup!==2)ariEncara(e,a.dir,3,dt);if(a.t>=TEN.latigazo.aviso){const q=a.vr===1?null:tenAgarra(e);if(!q){if(a.vr===1)tenVivo(e,st);else tenPoner(e,"recupera");break;}
       a.preso=q;a.cabeza=0;a.ax=q.st.x;a.ay=q.st.y;a.az=q.st.z;a.pica=0;q.st.zafa=false;tenPoner(e,"iza");hurt(ariDano(e,TEN.latigazo.dano),q);if(q.st.hp>0&&!q.st.inmovil)tenLleva(e,0);}break;
     case"iza":case"muerde":{
       const q=a.preso,s=q&&q.st,C=TEN.latigazo;
@@ -385,17 +401,11 @@ function tendidoPiensa(e,dt){
       if(a.t>=C.muerde)tenSuelta(e,"recupera");
       break;
     }
-    case"salta":{ariEncara(e,a.dir,3,dt);if(a.t>=TEN.desplome.aviso){const q=a.sig;tenTramo(e,"cae",{a:{x:q.x,y:q.y,z:q.z},T:TEN.desplome.vuela,sup:0,alto:a.sup===2?2:3});tenPoner(e,"cae");}break;}
-    case"cae":if(tenAvanzaTramo(e)){a.calle=simRR(...TEN.calle);a.arriba=1;tenPoner(e,"golpe");}break;
-    case"golpe":if(a.t>=1.1)tenPoner(e,"anda");break;
-    case"carga":if(a.t>=TEN.arco.aviso)tenPoner(e,"arco");break;
-    case"arco":if(a.t>=0.6+TEN.arco.entre*players.length)tenPoner(e,"recupera");break;
-    case"pisa":if(a.t>=TEN.descarga.aviso){const C=TEN.descarga;ZA.onda(a.B.x,a.B.z,{col:0x9ad8ff,max:C.radio,v:C.vel,dmg:ariDano(e,C.dano),h:0.5});tenPoner(e,"descarga");}break;
-    case"descarga":if(a.t>=0.9)tenPoner(e,"recupera");break;
+    case"arco":if(a.t>=0.6)tenPoner(e,"recupera");break;
     case"derriba":if(tenAvanzaTramo(e)){a.arriba=1;a.calle=TEN.derribado+4;tenPoner(e,"derribado");}break;
     case"derribado":if(a.t>=TEN.derribado){a.bornes=7;a.bv.fill(e.max*TEN.borneVida);tenPoner(e,"recupera");}break;
     case"seva":if(a.t>=TEN.seva){removeEnemy(e);return;}break;
-    default:if(a.t>=(a.acc==="chispazo"?TEN.chispazo:TEN.recupera))tenPoner(e,"anda"); // recupera, chispazo
+    default:if(a.t>=(a.acc==="chispazo"?TEN.chispazo:TEN.recupera))tenPoner(e,a.sup===2?(a.arriba>0?"sube":"baja"):"anda"); // recupera, chispazo: en la fachada sigue por donde iba
   }
   if(a.acc!=="anda"&&a.ruta.length&&!["agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona"].includes(a.acc))a.ruta.length=0; // un ataque corta la ruta
   tenCuerpo(e);

@@ -238,6 +238,8 @@ function sfx(kind,opts){
     // el Tendido: zumbido de transformador, arcos eléctricos y postes que crujen
     case"zumbido":{const v=o.v??1,d=o.d||1.2;tone(100,100,d,"sawtooth",0.022*v);tone(50,50,d,"square",0.018*v);tone(150*j,150*j,d,"sine",0.012*v);break;}
     case"chispa":{const v=o.v??1;for(let i=0;i<4;i++)setTimeout(()=>_noiseBurst(0.03+Math.random()*0.06,6000,"highpass",0.5,0.07*v,2500),i*40+Math.random()*50);tone(1800*j,300,0.12,"square",0.03*v);break;}
+    case"trepachispa":{const v=o.v??1,d=o.d||1.3;tone(90,620,d,"sawtooth",0.02*v);tone(95*j,1240,d,"square",0.008*v);for(let i=0;i<9;i++)setTimeout(()=>_noiseBurst(0.04,3000+i*500,"highpass",0.6,(0.02+0.006*i)*v,2500),i*d*105);break;} // la chispa sube por los cuernos
+    case"arrullo":{const v=o.v??1;[330,294,247].forEach((f,i)=>setTimeout(()=>{tone(f,f*0.99,0.9,"sine",0.028*v);tone(f*1.006,f,0.9,"sine",0.018*v);},i*620));break;} // tararea dormido
     case"madera":{const v=o.v??1;tone(130*j,60,0.18,"triangle",0.08*v);_noiseBurst(0.1,900,"bandpass",1.4,0.05*v,300);break;}
     // el Ahogado: agua negra, burbujas y la tapa de fierro
     case"burbujas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>tone(180+Math.random()*260,400+Math.random()*400,0.06,"sine",0.03*v),i*70+Math.random()*60);_noiseBurst(0.6,500,"lowpass",0.7,0.05*v,200);break;}

@@ -179,7 +179,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
   // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
   // y un borde de luz fría separa la silueta del fondo oscuro. En las manos de la primera persona, tan cerca de la cámara, todo va más apagado.
   if(piel===false&&brillo==null)m.color.setScalar(0.8);
-  m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
+  m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};m.userData.br=sh.uniforms.cvBrillo;sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
     sh.uniforms.cvRopa={value:ropa?ROPA.neutra:0};sh.uniforms.cvTope=ROPA.tope;sh.uniforms.cvSat=ROPA.sat;sh.uniforms.cvCinta=ropa?ROPA.cinta:{value:1};
     if(calado&&g.attributes.cvTela){sh.uniforms.cvOnda=TRAJE.onda;sh.vertexShader=TRAJE_ONDA_GLSL(sh.vertexShader);}
     if(calado){sh.uniforms.cvHueco=TRAJE.hueco;sh.uniforms.cvRadio=TRAJE.radio;sh.uniforms.cvMedio=TRAJE.medio;}
