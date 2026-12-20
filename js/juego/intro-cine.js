@@ -38,10 +38,10 @@ function introJeringa(){
 // los gestos de él, según la hora: {P: articulaciones, w: cuánto}
 function introGesto(t){
   const s=suave;
-  if(t>=13&&t<16.4)return{w:s((t-13)/0.5)*(1-s((t-15.9)/0.5)),P:{shLX:1.15,elL:0.55,shRX:1.2,elR:0.75,hdRX:0.4}}; // me pone el filtro con las dos manos
+  if(t>=12.6&&t<16.6)return{para:true,w:s((t-12.6)/0.6)*(1-s((t-16.1)/0.5)),P:{shLX:1.15,elL:0.55,shRX:1.2,elR:0.75,hdRX:0.4,spRX:-0.32,chRX:-0.28}}; // deja de empujar y me pone el filtro con las dos manos
   if(t>=16.6&&t<22){ // saca la jeringa, la levanta y la clava
     const sube=s((t-17)/0.8),clava=clamp((t-INT_PINCHA+0.14)/0.14,0,1),q=clava*(1-s((t-20.6)/0.6));
-    return{w:s((t-16.6)/0.4)*(1-s((t-21.5)/0.5)),P:{shRX:lerp(lerp(0.5,2.35,sube),0.95,q),elR:lerp(lerp(1.6,1.1,sube),0.15,q),shLX:1.0,elL:0.3,spRX:-0.3-0.25*q,chRX:-0.25-0.2*q,hdRX:0.35}};
+    return{para:true,w:s((t-16.6)/0.4)*(1-s((t-21.5)/0.5)),P:{shRX:lerp(lerp(0.5,2.35,sube),0.95,q),elR:lerp(lerp(1.6,1.1,sube),0.15,q),shLX:1.0,elL:0.3,spRX:-0.3-0.25*q,chRX:-0.25-0.2*q,hdRX:0.35}};
   }
   if(t>=22.4&&t<25.4)return{w:s((t-22.4)/0.5)*(1-s((t-24.8)/0.6)),P:{shRX:1.25,elR:0.35,hdRX:0.2,spRX:-0.12}}; // me tiende la credencial
   if(t>=26.1&&t<INT_CAE)return{w:s((t-26.1)/0.3)*0.9,P:{shLX:2.75+0.35*Math.sin(t*11),elL:0.25,shLZ:-0.35}}; // brazo en alto: que lo sigan a él
@@ -49,7 +49,16 @@ function introGesto(t){
     const k=1-s((t-32.2)/1.2),a=Math.sin(t*13),b=Math.sin(t*10.3+1);
     return{w:s((t-INT_CAE)/0.3)*k,P:{shLX:1.5+0.6*a,elL:0.8-0.5*b,shRX:1.4-0.6*b,elR:0.8+0.5*a,shLZ:-0.3+0.3*b,shRZ:0.3+0.3*a,thLX:0.7+0.5*b,knL:0.9+0.5*a,thRX:0.6-0.5*a,knR:0.9-0.5*b,hdRY:0.6*a,chRZ:0.15*b}};
   }
+  if(t>=16.4&&t<22)return{para:true,w:1,P:{}}; // entre una cosa y otra no vuelve a empujar
   return null;
+}
+// yo en el suelo: el pecho cede con cada empujón, la cabeza y los brazos se mecen sueltos; con la aguja, una bocanada y el cuerpo se arquea; después, despierto
+function introYoGesto(t,E){
+  const s=suave,r=E.K.reW>0.5?Math.max(0,Math.sin((E.K.reT||0)*7.5))*(E.K.reP??1):0,ag=t>INT_PINCHA?Math.exp(-(t-INT_PINCHA)*2.2):0,vivo=s((t-INT_PINCHA)/2),q=Math.sin(t*1.3),b=Math.sin(t*0.7+1);
+  const br=0.035*Math.sin(t*(t>INT_PINCHA?3.2:1.6));
+  return{w:1,P:{spRX:0.12*r-0.38*ag+br,chRX:0.15*r-0.3*ag+br,hdRX:0.08-0.22*r*(1-vivo)-0.35*ag+0.2*vivo,hdRY:lerp(0.32+0.08*r,0.12*q,vivo),hdRZ:0.05*b,
+    shLX:0.04+0.06*r+0.35*ag+0.12*vivo,shRX:-0.03+0.05*r+0.4*ag+0.25*vivo*s((t-23)/0.6),shLZ:-0.42+0.06*r-0.12*ag,shRZ:0.36-0.05*r+0.15*ag,elL:0.14+0.1*r+0.5*ag+0.2*vivo,elR:0.25+0.08*r+0.6*ag+0.5*vivo*s((t-23)/0.6),
+    thLX:0.04+0.1*vivo*(1+b),thRX:0.16+0.25*ag+0.15*vivo,thLZ:-0.13,thRZ:0.16,knL:0.06+0.25*vivo*(1+b),knR:0.3+0.35*ag+0.2*vivo,anL:-0.35,anR:-0.3}};
 }
 const introToma=t=>t<8?1:t<13?2:t<22?3:t<26?4:t<INT_CAE+0.2?5:t<33.4?6:7;
 function introMira(dt){
@@ -59,6 +68,7 @@ function introMira(dt){
   // él
   const parado=t>=22,cae=t>=INT_CAE;let x=st.x+fx*1.05+lx*0.65,z=st.z+fz*1.05+lz*0.65,mira=Math.atan2(lx,lz),vel=0;
   E.K.rea=parado?null:{p:{x:st.x,z:st.z},face:st.face};E.K.tiende=cae;E.K.gesto=introGesto(t);
+  const yo=t<INT_PARA?introYoGesto(t,E):null;CUERPO.gesto=yo;for(const o of otros.values())o.K.gesto=yo&&{w:0.7,P:yo.P};
   if(parado){
     const q=introElias(t),q2=introElias(t+0.12),k=suave((t-22)/1.1);x=lerp(x,q.x,k);z=lerp(z,q.z,k);vel=cae?0:Math.hypot(q2.x-q.x,q2.z-q.z)/0.12;
     const haciaMi=Math.atan2(x-st.x,z-st.z),haciaEllos=Math.atan2(fx,fz);mira=t<25.2?haciaMi:haciaEllos;if(cae)mira=E.s.face;
@@ -91,8 +101,10 @@ function introMira(dt){
   camera.updateMatrixWorld();
   // el foco de la toma
   let fo=INT_FOCO[0];for(const q of INT_FOCO)if(t>=q[0])fo=q;
-  const cara=fo[1]==="el"?E.K.head:fo[1]==="yo"?CUERPO.head:null;if(cara){cara.getWorldPosition(_iv);CINE_FX.foco=lerp(CINE_FX.foco,camera.position.distanceTo(_iv),Math.min(1,8*dt));}else CINE_FX.foco=lerp(CINE_FX.foco,fo[1],Math.min(1,3*dt));
-  CINE_FX.abre=lerp(CINE_FX.abre,fo[2],Math.min(1,4*dt));CINE_FX.on=Math.min(1,CINE_FX.on+dt*2)*(t>35?clamp((36-t)/1,0,1):1);
+  const corte=G.foco!==fo;G.foco=fo; // en un corte de toma el foco salta de una, como en cine; dentro de la toma se mueve suave
+  const cara=fo[1]==="el"?E.K.head:fo[1]==="yo"?CUERPO.head:null,fd=cara?camera.position.distanceTo(cara.getWorldPosition(_iv)):fo[1];
+  const despierta=t<13?2*Math.pow(1-clamp((t-1.6)/9,0,1),1.4):1; // al despertar todo cuesta enfocar, y se aclara de a poco
+  CINE_FX.foco=corte?fd:lerp(CINE_FX.foco,fd,Math.min(1,(cara?8:3)*dt));CINE_FX.abre=corte?fo[2]*despierta:lerp(CINE_FX.abre,fo[2]*despierta,Math.min(1,4*dt));CINE_FX.on=Math.min(1,CINE_FX.on+dt*2)*(t>35?clamp((36-t)/1,0,1):1);
   if(fpArma.g)fpArma.g.visible=false;
   // el filtro: de su mano a mi cara, con un giro para calzarlo
   const F=G.filtro,k=clamp((t-13.4)/2.1,0,1);F.visible=k>0&&t<15.7;
@@ -109,8 +121,7 @@ function introMira(dt){
   let ojos=t<1.6?0:t<2.3?0.35*suave((t-1.6)/0.7):t<3?0.35*(1-suave((t-2.3)/0.7)):t<4.2?suave((t-3)/1.2):t>=5.6&&t<6?1-Math.sin((t-5.6)/0.4*Math.PI):1;
   for(const s of [8,13,22,33.4])ojos=Math.min(ojos,clamp(Math.abs(t-s)/0.22,0,1));
   introOjos(ojos);
-  const b=t<13?9*Math.pow(1-clamp((t-1.6)/9,0,1),1.4):0,adr=t>INT_PINCHA&&t<22?1-(t-INT_PINCHA)/2.8:0;
-  canvas.style.filter=(b>0.3?"blur("+b.toFixed(1)+"px) ":"")+(adr>0.02?"saturate("+(1+1.1*adr).toFixed(2)+") contrast("+(1+0.25*adr).toFixed(2)+")":"");
+  canvas.style.filter=""; // sin filtros encima: lo borroso al despertar lo hace el foco de la escena, parejo entre tomas
   introSordo(t<INT_PINCHA?1-0.25*clamp(t/INT_PINCHA,0,1):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.7))); // la adrenalina devuelve el oído de golpe
   let f="";for(const [s,q] of INT_CINE)if(t>=s)f=q;if(intDice.textContent!==f)intDice.textContent=f;
   introCred.hidden=!(t>23.2&&t<25.9);

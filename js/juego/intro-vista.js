@@ -91,7 +91,7 @@ function introArma(){
   G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
   return G;
 }
-function introFuera3D(){CINE_FX.on=0;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){CINE_FX.on=0;CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 function introCuerpo(k,voc,traje){
   const G=introArma();if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
   return G[k];
@@ -112,7 +112,7 @@ const INT_RADIO=[
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
-  introPantalla(false);CINE_FX.on=0;INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
+  introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
   INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;

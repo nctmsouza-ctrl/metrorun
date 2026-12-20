@@ -1,10 +1,10 @@
 /* Metrorunners · js/juego/intro-jefes.js — la huida de «El filtro»: los cinco jefes juntos detrás de los jugadores, sus ataques por turnos y los que salen al paso.
    No usan su cabeza de siempre (están hechos para pelear cada uno en su lugar): aquí corren por la ruta a unos metros del último y atacan de a uno, siempre
    donde el jugador va a estar, con marca y tiempo para esquivar. Quien corre y esquiva, se salva; a quien se para, o ya llegó a la escotilla, lo rodean sin encimarse (J.r, J.para) y le pegan de cerca.
-     Ariete       tira un bloque desde la azotea: al caer, una onda que se salta          Sudario    aparece adelante y grita alto: se pasa deslizándose
+     Ariete       tira un bloque: al caer, una onda que se salta          Sudario    aparece adelante y grita alto: se pasa deslizándose
      Tendido      tres rayos seguidos donde uno pisa: hay que cambiar de rumbo     Ahogado    una fila de columnas de agua que cruza la calle, con un hueco
      Hora Punta   arranca puertas de tren y las tira: frenar o abrirse
-   El Ariete y el Sudario van por las azoteas de 5 de Abril (J.techo) y los demás, repartidos por la calle. Lo que vuela se dibuja en intro-lanza.js.
+   El Tendido y el Sudario van por las azoteas de 5 de Abril (J.techo) y los demás, repartidos por la calle. Lo que vuela se dibuja en intro-lanza.js.
    Los ataques son funciones de ZA: en red los repite cada navegador. Corre igual jugando solo y en el servidor; números en CONFIG.intro. Script clásico: va después de intro.js. */
 "use strict";
 const introPone=(e,acc)=>(e.ari?arietePoner:e.sud?sudPoner:e.ten?tenPoner:e.aho?ahoPoner:pesPoner)(e,acc);
