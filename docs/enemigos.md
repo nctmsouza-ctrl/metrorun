@@ -14,6 +14,7 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
 - Cada criatura avisa antes de pegar, tiene punto débil, rodea los muros y elige entre varios ataques. A lo más tres atacan a la vez a un jugador.
 - **Comunidades humanas:** Bomberos, Instituto y Estadio, con patrullas e IA táctica. También pelean contra las Pesadillas.
 - Descartadas por Matías: La Tosedora, El Remezón y La Reja.
+- **La noche** (por jugar): más Pesadillas, más rápidas en salir y con mejor vista; un escuadrón veterano por comunidad; hasta 3 eventos (alarma con horda, bulto, heridos). Cinco zonas peligrosas dan mejor botín y, solo de noche, la pieza de refuerzo para ampliar el alijo. Los lugares limpiados se rellenan de a poco, en días.
 
 ## Definido
 - **Otros grupos de sobrevivientes** son un peligro en túneles y calles. Cada grupo es independiente y tiene un líder con quien se habla. Lo máximo es una alianza, que es una **tregua**: no se atacan.
@@ -29,3 +30,4 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
 - Modelos: `tools/blender/pesadillas/` y `tools/blender/jefes/`.
 - Para verlos: `?solo&prueba=real&pesadilla=<nombre>` (apretados, atrasado, balon, sirena, dearriba, jauria, polillas, manoteo, recorrido, camilla, horapunta) o `?jefe=<ariete|sudario|tendido|ahogado>`.
 - Pruebas: `node tests/pesadillas.js`, `pesadillas-ia.js`, `ariete.js`, `sudario.js`, `abominaciones.js`, `torre-vecinos.js`.
+- Noche: `CONFIG.noche` y `CONFIG.vaciado`, `noche.js` (reglas) y `noche-vista.js`. Para verla: `?solo&prueba=real&hora=noche`. Prueba: `node tests/noche.js`.

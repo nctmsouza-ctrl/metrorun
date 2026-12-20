@@ -24,7 +24,8 @@ const CICLO=(function(){
   }
 
   let fija=null;
-  if(typeof location!=="undefined"){const m=/[?&]hora=([\d.]+)/.exec(location.search||"");if(m)fija=+m[1];}
+  if(typeof location!=="undefined"){const m=/[?&]hora=(noche|dia|[\d.]+)/.exec(location.search||"");if(m)fija=m[1]==="noche"?23.5:m[1]==="dia"?12:+m[1];}
+  const pedida=fija; // la de la dirección: si ese PC crea una partida en red, vale para toda la sala
   let t0=null;
   const ahora=()=>{
     if(fija!=null)return fija;
@@ -77,5 +78,5 @@ const CICLO=(function(){
       }
     }
   }
-  return {en,aplicar,ahora,horaEn,sincroniza,get estado(){return estado;},ponerHora(h){fija=h;}};
+  return {en,aplicar,ahora,horaEn,sincroniza,pedida,get estado(){return estado;},ponerHora(h){fija=h;}};
 })();

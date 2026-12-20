@@ -224,10 +224,11 @@ const CONFIG = {
       portatil:  { nombre: "Computador portátil", peso: 2, vale: 80 },
       herram:    { nombre: "Caja de herramientas", peso: 6, vale: 90 },
       bencina:   { nombre: "Bidón de bencina", peso: 9, vale: 130 },
-      radiomil:  { nombre: "Radio militar", peso: 5.5, vale: 160 }
+      radiomil:  { nombre: "Radio militar", peso: 5.5, vale: 160 },
+      pieza:     { nombre: "Pieza de refuerzo", peso: 4, vale: 120 } // solo de noche, en las zonas peligrosas y los eventos (CONFIG.noche)
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
@@ -238,7 +239,7 @@ const CONFIG = {
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
       b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
       b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10],
-      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1]
+      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1]
     }
   },
 
@@ -294,8 +295,8 @@ const CONFIG = {
   base: {
     xpPorKilo: 4,             // XP por kilo descargado en el alijo
     bonoRegreso: { aireMinimo: 0.2, xp: 0.15 }, // volver con 20 % de aire o más: +15 % de la XP de la salida
-    alijo: [60, 120, 240],    // kg por nivel del almacén
-    alijoCuesta: [null, { herram: 1, conservas: 2, scrap: 20 }, { bencina: 2, radiomil: 1, circuit: 12, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
+    alijo: [60, 120, 240, 360], // kg por nivel del almacén
+    alijoCuesta: [null, { herram: 1, conservas: 2, scrap: 20 }, { bencina: 2, radiomil: 1, circuit: 12, scrap: 30 }, { pieza: 3, herram: 1, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
     // aún sin usar (mejoras de la base):
     costoNivel: [
       { chatarra: 10, circuitos: 2,  propio: 6 },
@@ -491,9 +492,8 @@ const CONFIG = {
     maximo: 10       // a la vez, por partida
   },
   /* ---- De dónde salen las armas que no son iniciales (js/juego/arsenal.js) ----
-     cajas: un armario por lugar; al abrirlo da la primera arma de la lista que no tengas y te quepa, más lo de "da". reponer: s hasta que se vuelve a abrir */
+     cajas: un armario por lugar; al abrirlo da la primera arma de la lista que no tengas y te quepa, más lo de "da". Vuelven a llenarse como los muebles (botin.reponer) */
   arsenal: {
-    reponer: 300,
     cajas: [
       { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: 404.3, y: 0.15, z: -299, giro: 1.5708, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
       { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 157, y: 0.15, z: -336.7, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
@@ -511,7 +511,7 @@ const CONFIG = {
     }
   },
   /* ---- De dónde salen chatarra, circuitos, cartuchos y energía (js/juego/saqueo.js; tablas en js/juego/botin.js) ----
-     da: fijo en cada apertura | tiradas: además, al azar de la tabla del lugar. Las cajas vuelven a llenarse a los "reponer" s */
+     da: fijo en cada apertura | tiradas: además, al azar de la tabla del lugar. Cuándo vuelve a tener cosas lo revisado: "reponer" */
   botin: {
     enemigoProb: 0.3,   // probabilidad de que un enemigo deje material (los jefes, siempre)
     jefeTiradas: 3,
@@ -535,7 +535,7 @@ const CONFIG = {
       escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 1, valor: { libros: 0.45, portatil: 0.08 } },
       militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 7, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
     },
-    reponer: 300,
+    reponer: { prob: 0.5, maxDias: 4 }, // muebles y armarios: cada día del juego que pasa, probabilidad de que vuelva a tener cosas; a los maxDias, seguro
     cajas: [
       // las tres primeras quedan a menos de 250 m de PM-01: con ellas una salida corta trae chatarra, circuitos y un cartucho
       { id: "posta", rotulo: "PUESTO CAÍDO", x: 66, z: -66, tabla: "civic", da: { scrap: 4 } },
@@ -598,6 +598,37 @@ const CONFIG = {
       esperaPatrulla: 2.2
     }
   },
+
+  /* ---- La noche vuelve todo más difícil (js/juego/noche.js) ----
+     Los multiplicadores valen de noche cerrada; al anochecer y al amanecer suben y bajan de a poco. ?hora=noche la deja fija */
+  noche: {
+    cantidad: 1.6,        // Pesadillas por foco
+    tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
+    ritmo: 1.6,           // qué tan rápido reaparecen
+    vision: 1.25,         // a cuántos metros ven
+    // un escuadrón veterano por comunidad, más lejos del refugio que las patrullas. ronda: m más allá de la patrulla normal, sin pasar de maxRonda (hasta ahí llega su mapa de caminos)
+    escuadron: { gente: [4, 6], nivel: 3, vida: 1.5, punteria: 1.3, xp: 1.5, ronda: 12, maxRonda: 186, armas: ["fusil", "fusil", "cerrojo", "bombeo", "subfusil"] },
+    // zonas peligrosas: mejor botín (no más) y más guardia. y: desde qué altura · guardia: los que salen donde no hay un foco de Pesadillas
+    zonas: [
+      { id: "templo", nombre: "el Templo", x: -774, z: 20, r: 85 },
+      { id: "bombeo", nombre: "la Cámara de Bombeo", x: -78, z: 175, r: 34, guardia: { n: 5, nivel: 8, tipos: ["apretados", "atrasado", "balon"] } },
+      { id: "torreMedica", nombre: "la torre médica", x: -32, z: 52, r: 45, y: 9 }, // sus vecinos de más están en torre-vecinos.js
+      { id: "estadio", nombre: "el Estadio", x: 490, z: -360, r: 70 },
+      { id: "maestranza", nombre: "la Maestranza", x: -760, z: 220, r: 60 }
+    ],
+    guardiaZona: 1.25,    // además de "cantidad", en los focos de esas zonas
+    tiradasExtra: 2,      // por cada cosa que sale, cuántas veces más se prueba suerte: queda la más rara
+    pieza: 0.35,          // probabilidad de una pieza de refuerzo por mueble de esas zonas; ocupa el lugar de otra cosa
+    eventos: {
+      max: 3, primero: [60, 150], cada: [150, 260], dura: 240, // por noche · s
+      horda: { n: 8, tipos: ["apretados", "atrasado", "balon"], a: [45, 70], sale: [24, 38], suena: 25, oye: 90 }, // a: m del jugador · sale: m de la alarma
+      suministro: { n: 5, tipos: ["apretados", "atrasado", "sirena"], lejos: 380 },
+      herido: { gente: 3, vida: 0.45 },
+      caja: { tabla: "military", tiradas: 4, da: { pieza: 1, medkit: 1 } } // lo que trae el bulto, para cada jugador
+    }
+  },
+  /* ---- Focos que se vacían: cada muerte deja menos Pesadillas en ese lugar y se repone lento ---- */
+  vaciado: { porMuerte: 0.04, max: 0.7, demora: 2, dias: 1 }, // max: cuánto baja · demora: reaparición más lenta (+200 % vacío) · dias: del juego hasta reponerse entero
 
   /* ---- Puertas (js/mundo/puertas.js) ---- */
   puertas: {

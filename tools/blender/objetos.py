@@ -265,7 +265,15 @@ def radiomil(A):
     A[NEGRO].cil((-0.11, 0.02, 0.32), (-0.11, 0.02, 0.5), 0.006, 0.004).tubo([(0.1, -0.02, 0.32), (0.17, -0.06, 0.28), (0.18, -0.06, 0.14), (0.15, -0.06, 0.07)], 0.007)
 
 
-OBJETOS = {"conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
+def pieza(A): # escuadra de refuerzo: dos planchas en ángulo con cartabones y pernos
+    ox = ("ox", oxido(ACERO2, 0.5))
+    A[ox].caja((0, 0, 0.012), (0.26, 0.2, 0.024), 0.004).caja((0, 0.09, 0.11), (0.26, 0.024, 0.2), 0.004)
+    for x in (-0.08, 0.08): A[ox].caja((x, 0.045, 0.055), (0.018, 0.09, 0.09), 0.003)
+    A["#c8962f"].caja((0, 0.076, 0.185), (0.2, 0.005, 0.03), 0.001)
+    for x in (-0.1, 0, 0.1): A[ACERO].cil((x, -0.06, 0.024), (x, -0.06, 0.042), 0.017).cil((x, 0.078, 0.13), (x, 0.062, 0.13), 0.015)
+
+
+OBJETOS = {"pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
            "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
            "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}

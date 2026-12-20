@@ -183,10 +183,10 @@ function campTarget(c,d){
   if(c.temple)mult*=1.12;
   if(d<42)mult*=1.08;
   const base=c.baseCount||c.count||6;
-  return Math.round((c.mult||CC_.multiplicador||1)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),base*mult)));
+  return Math.round((c.mult||CC_.multiplicador||1)*nocheFoco(c)*Math.max(base,Math.min(base+(DG_.maxExtraCampamento||8),base*mult)));
 }
 function directorBudget(){
-  const max=DG_.maxActivos||CC_.maxActivos||44;
+  const max=nocheTope();
   THREAT.active=enemies.length;
   THREAT.target=0;THREAT.nearby=0;
   for(const c of CAMPS){
@@ -264,7 +264,8 @@ function killEnemy(e,j=players[0]){
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
     const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);
-    e.camp.slots[e.slot]={t:rt*scale+simRnd()*12};
+    vaciaFoco(e.camp);
+    e.camp.slots[e.slot]={t:rt*scale*(1+VAC.demora*e.camp.vacia)+simRnd()*12};
   }
   if(CONFIG.pantalla.marcasGolpe)puff(e.x,e.y+0.5*e.sc,e.z,e.isBoss?34:14,e.isBoss?0xff4a3a:0x8a2428,e.isBoss?7:4.5,e.isBoss?5:3.5);
   if(j&&j.npc){if(redMundo)redMundo.muertes.push([e.id,0,{}]);return;} // lo mató un infectado o alguien de una comunidad: nadie gana nada
@@ -459,7 +460,7 @@ function spawnMob(c,slot){
 function removeEnemy(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(e.hb)scene.remove(e.hb,e.hf,e.lb);if(e.ari&&!e.zm.cae&&!SIN_DIBUJO)arieteBorra(e);if(e.sud&&!SIN_DIBUJO&&e.hp>0)sudarioBorra(e);if(e.jx&&!SIN_DIBUJO&&e.hp>0)JEFX[e.jx].borra(e);}
 // cuántos le tocan a cada foco despierto: el tope global se gasta primero en el más cercano a algún jugador
 function repartirHorda(rOn){
-  let libre=DG_.maxActivos||CC_.maxActivos||44;
+  let libre=nocheTope();
   const L=CAMPS.map(c=>({c,d:distJugadores(c.x,c.z)})).filter(q=>q.c.active||q.d<rOn).sort((a,b)=>a.d-b.d);
   for(const {c,d} of L){
     c.targetCount=Math.max(1,Math.min(libre,campTarget(c,d)));libre=Math.max(0,libre-c.targetCount);
@@ -473,6 +474,7 @@ function repartirHorda(rOn){
 }
 function updCamps(dt){
   if(PROBADOR.on)return;
+  nocheMide();reponeFocos(dt);
   const rOn=DG_.radioActivar||CC_.radioActivar||118,rOff=DG_.radioDormir||CC_.radioDormir||175;
   updateCampGroups(dt);
   THREAT.pulse-=dt;
@@ -493,7 +495,7 @@ function updCamps(dt){
       for(let i=0;i<target;i++){
         const s=c.slots[i];
         if(!s){if(d>24||i===0)spawnMob(c,i);}
-        else if(s.t!==undefined&&(s.t-=dt)<=0&&d>24)spawnMob(c,i);
+        else if(s.t!==undefined&&(s.t-=dt*nocheMul(NOC.ritmo))<=0&&d>24)spawnMob(c,i);
       }
     }
   }

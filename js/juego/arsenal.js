@@ -20,7 +20,7 @@ function abrirArmario(c){
     const id=c.armas.find(k=>ARMAS[k].lanza||!b.quantity(k)),todo={};
     for(const L of [id?{[id]:1}:{},c.da||{},botinViaje(b,BOT.armarioMunicion,BOT.armarioFiltro),tirarBotin(c.botin,BOT.armarioTiradas,simRnd)])for(const k in L)todo[k]=(todo[k]||0)+L[k];
     return todo;
-  },ARS.reponer);
+  },reponeEn());
 }
 // algo que llevaba el enemigo e, a veces
 function sueltaEquipo(e,b){

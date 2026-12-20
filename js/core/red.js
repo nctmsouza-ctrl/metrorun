@@ -30,7 +30,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no es válida.");return;}
   red.ws=ws;red.vocacion=vocacion;
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,traje:trajeMio(),codigo,huella:redHuella(),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
@@ -77,6 +77,7 @@ function redComenzar(m,continuar=false){
   startGame(continuar);
   estanqueEmpezar();
   MISR.torre=AVZ.a;MISR.estanque=EV.e;
+  if(m.noc)nocheVe(m.noc,true);
   redInfo();
 }
 function redInfo(){

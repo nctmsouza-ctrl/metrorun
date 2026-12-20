@@ -93,7 +93,7 @@ function tenBase(e){
 function tenCabe(e,x,z){const Z=TEN.zona;return x>Z.x0-30&&x<Z.x1+30&&z>Z.z0-30&&z<Z.z1+30&&!ariTopa(e,x,z);}
 
 /* ---- la noche ---- */
-const tenHora=w=>w.prueba==="tendido"?[0,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
+const tenHora=w=>w.prueba==="tendido"?[0,1]:w.hora!=null?[w.hora,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
 function tendidoNoche(dt){
   const S=redMundo?(redMundo.ten||(redMundo.ten={})):TEN_SOLO,h=redMundo?tenHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="tendido":typeof AVZ!=="undefined"&&AVZ.prueba==="tendido",e=tendidoVivo();
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}

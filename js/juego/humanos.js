@@ -103,26 +103,33 @@ function humComunidad(W,ci){
     const g={tipo:"patrulla",est:"calma",obj:null,ult:null,ultT:-99,vozT:0,n:m,ruta:null,wp:0,pausa:0,sentido:pi%2?-1:1,a0:R()*6.283};
     gr.push(g);for(let i=0;i<m;i++)sl.push({g:gr.length-1,i,puesto:null,e:null,t:0});
   });
+  // de noche: el escuadrón veterano, que hace la ronda más lejos, y los heridos del evento (noche.js), que salen una sola vez
+  const E=NOC.escuadron,m=E.gente[0]+((R()*(E.gente[1]-E.gente[0]+1))|0),r0=Math.min(C.ronda[1]+E.ronda,E.maxRonda-12);
+  gr.push({tipo:"patrulla",noche:true,est:"calma",obj:null,ult:null,ultT:-99,vozT:0,n:m,ruta:null,wp:0,pausa:0,sentido:1,a0:R()*6.283,ronda:[r0,E.maxRonda]});
+  for(let i=0;i<m;i++)sl.push({g:gr.length-1,i,puesto:null,e:null,t:0});
+  gr.push({tipo:"guardia",unica:true,est:"calma",obj:null,ult:null,ultT:-99,vozT:0,n:NOC.eventos.herido.gente,ruta:null});
+  for(let i=0;i<NOC.eventos.herido.gente;i++)sl.push({g:gr.length-1,i,puesto:{x:C.x,z:C.z,f:i*2.1},e:null,t:Infinity});
   return W.c[ci]={ci,act:false,gr,sl};
 }
 // ronda de una patrulla: seis puntos libres alrededor del refugio, en el anillo de C.ronda
 function humRonda(n,C,g){
-  const P=[];
+  const P=[],A=g.ronda||C.ronda;
   for(let k=0;k<6;k++){
-    const a=g.a0+g.sentido*k*1.047,r=C.ronda[0]+(C.ronda[1]-C.ronda[0])*(0.5+0.5*Math.sin(g.a0*3+k*1.7));
-    const c=navCerca(n,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,8);if(c>=0)P.push(navP(n,c));
+    const a=g.a0+g.sentido*k*1.047,r=A[0]+(A[1]-A[0])*(0.5+0.5*Math.sin(g.a0*3+k*1.7));
+    const c=navCerca(n,clamp(C.x+Math.cos(a)*r,WX0+12,WX1-12),clamp(C.z+Math.sin(a)*r,WZ0+12,WZ1-12),8);if(c>=0)P.push(navP(n,c));
   }
   return P.length>=3?P:null;
 }
-const humCodigo=(ci,arma,voc,traje)=>ci+"|"+arma+"|"+voc+"|"+traje;
+const humCodigo=(ci,arma,voc,traje,vet)=>ci+"|"+arma+"|"+voc+"|"+traje+(vet?"|v":"");
 function humAparece(c,s,T){
   const K=COMUNIDADES[c.ci],C=K.cfg,g=c.gr[s.g],n=navDe(c.ci);
   let x,z;
   if(s.puesto){x=s.puesto.x;z=s.puesto.z;}
   else{const p=g.ruta[g.wp%g.ruta.length],o=HUM_FORM[s.i%HUM_FORM.length];const q=navCerca(n,p.x+o[0],p.z+o[1],5);if(q<0)return;const pp=navP(n,q);x=pp.x;z=pp.z;}
-  const arma=s.puesto&&s.i%3===1&&C.armas.includes("cerrojo")?"cerrojo":humPick(C.armas),voc=humPick(C.vocs),traje=C.trajes[0]+((simRnd()*(C.trajes[1]-C.trajes[0]+1))|0);
-  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1,bossName:humCodigo(c.ci,arma,voc,traje)});
+  const arma=s.puesto&&s.i%3===1&&C.armas.includes("cerrojo")?"cerrojo":humPick(g.noche?NOC.escuadron.armas:C.armas),voc=humPick(C.vocs),traje=g.noche?C.trajes[1]:C.trajes[0]+((simRnd()*(C.trajes[1]-C.trajes[0]+1))|0);
+  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1+(g.noche?NOC.escuadron.nivel:0),bossName:humCodigo(c.ci,arma,voc,traje,g.noche)});
   if(!e)return;
+  if(g.unica){e.hp=Math.round(e.max*NOC.eventos.herido.vida);s.t=Infinity;}
   const h=e.hu;h.c=c;h.s=s;h.g=g;h.rol=s.puesto?(arma==="cerrojo"?"tirador":"guardia"):s.i===0?"lider":s.i%2?"flanco":"fuego";
   if(s.puesto)e.g.rotation.y=humAfuera(s.puesto.f); // mira hacia afuera
   s.e=e;
@@ -135,17 +142,18 @@ function humanosNoche(dt){
     if(!n.listo){if(d<HU.dormir+150)navConstruir(n,redMundo?2:3);continue;}
     const c=humComunidad(W,ci);
     for(const g of c.gr)if(g.tipo==="patrulla"&&!g.ruta)g.ruta=humRonda(n,C,g);
-    if(!c.act&&d<HU.activar){c.act=true;for(const s of c.sl){s.e=null;s.t=0;}}
+    if(!c.act&&d<HU.activar){c.act=true;for(const s of c.sl){s.e=null;s.t=c.gr[s.g].unica?Infinity:0;}}
     else if(c.act&&d>HU.dormir){c.act=false;for(const s of c.sl){if(s.e&&enemies.includes(s.e))removeEnemy(s.e);s.e=null;}for(const g of c.gr){g.est="calma";g.obj=null;}continue;}
     if(!c.act)continue;
+    nocheRecoge(c,n,C);
     for(const s of c.sl){
       if(s.e&&(!enemies.includes(s.e)||s.e.hp<=0)){ // cayó: los suyos lo notan
         const g=c.gr[s.g];humVoz(humVivoDe(g),"caido",T);g.perdidos=(g.perdidos||0)+1;
-        s.e=null;s.t=T+humRR(...HU.respawn);continue;
+        s.e=null;s.t=g.noche||g.unica?Infinity:T+humRR(...HU.respawn);continue;
       }
-      if(!s.e&&T>=s.t&&(c.gr[s.g].ruta||s.puesto)){
+      if(!s.e&&T>=s.t&&(c.gr[s.g].ruta||s.puesto)&&!(c.gr[s.g].noche&&NOC.k<0.5)){
         const p=s.puesto||c.gr[s.g].ruta[c.gr[s.g].wp%c.gr[s.g].ruta.length];
-        if(s.t===0||distJugadores(p.x,p.z)>70)humAparece(c,s,T); // al despertar aparecen todos; después, nadie aparece a la vista
+        if(s.t===0&&!c.gr[s.g].noche||distJugadores(p.x,p.z)>70)humAparece(c,s,T); // al despertar aparecen todos; después, nadie aparece a la vista
       }
     }
     for(const g of c.gr){
@@ -207,7 +215,7 @@ function humDispara(e,h,o,T,mov){
   h.raf--;h.balas--;h.sig=T+A.cad*humRR(0.9,1.2);if(h.raf<=0)h.pausa=T+(A.cad>0.5?humRR(0.2,0.6):humRR(0.4,1.2));
   const rango=d<A.ideal[0]?1.1:d<=A.ideal[1]?1:clamp(1-(d-A.ideal[1])/(A.alcance-A.ideal[1]),0.12,1);
   const vel=clamp(1.15-Math.hypot(st.vx||0,st.vz||0)/11,0.28,1.1);
-  const p=HU.acierto*rango*vel*(h.supr>T?0.45:1)*(mov?0.5:1)*(st.sigilo?0.8:1)*(h.raf<A.rafaga[0]-1?0.85:1)*(1+0.03*(e.lvl-8));
+  const p=HU.acierto*rango*vel*(h.vet?NOC.escuadron.punteria:1)*(h.supr>T?0.45:1)*(mov?0.5:1)*(st.sigilo?0.8:1)*(h.raf<A.rafaga[0]-1?0.85:1)*(1+0.03*(e.lvl-8));
   const dano=A.dano*(1+HU.danoPorNivel*(e.lvl-1));
   let total=0;for(let k=0;k<(A.perd||1);k++)if(!tap&&simRnd()<p*(A.perd?0.75:1))total+=dano;
   const pega=total>0;
@@ -405,10 +413,10 @@ function humanoPiensa(e,dt){
 /* ================= Tabla JEFX ================= */
 function humanoModeloDatos(){const g=new THREE.Group();g.rotation.order="YXZ";return {g,v:"humano",jx:"humano",atk:0,J:{},legs:[],arms:[]};}
 function humanoPrepara(e){
-  const [ci,arma,voc,traje]=String(e.name||"0|fusil|ingeniero|2").split("|"),lvMul=1+HU.vidaPorNivel*(e.lvl-1);
-  Object.assign(e,{jx:"humano",r:0.38,h:1.8,blanco:0.42,kbRes:0.35,xpMul:2.2,announced:true,vision:HU.vision,fov:HU.fov,speed:HU.vel.corre,name:e.name});
-  e.hp=e.max=Math.round(HU.vida*lvMul);
-  e.hu={ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",voc:voc||"ingeniero",traje:+traje||2,c:null,s:null,g:null,rol:"fuego",
+  const [ci,arma,voc,traje,vet]=String(e.name||"0|fusil|ingeniero|2").split("|"),lvMul=1+HU.vidaPorNivel*(e.lvl-1);
+  Object.assign(e,{jx:"humano",r:0.38,h:1.8,blanco:0.42,kbRes:0.35,xpMul:2.2*(vet?NOC.escuadron.xp:1),announced:true,vision:HU.vision,fov:HU.fov,speed:HU.vel.corre,name:e.name});
+  e.hp=e.max=Math.round(HU.vida*lvMul*(vet?NOC.escuadron.vida:1));
+  e.hu={vet:!!vet,ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",voc:voc||"ingeniero",traje:+traje||2,c:null,s:null,g:null,rol:"fuego",
     mo:null,cub:null,ruta:null,meta:null,rutaT:0,trabaT:0,tx:e.x,tz:e.z,vx:0,vz:0,mirT:0,veT:-99,visto:null,reac:0,sig:0,raf:0,pausa:0,
     balas:(HU.armas[arma]||HU.armas.fusil).cargador,recT:0,supr:0,agacha:false,fT:0,ciclos:0,maxC:3,tiroT:-9};
   e.px={id:-(1e6+e.id),npc:true,humano:e,st:{x:e.x,y:e.y,z:e.z,vx:0,vz:0,vy:0,hp:e.hp,invuln:0,dashT:0,sigilo:false,pm:false}};

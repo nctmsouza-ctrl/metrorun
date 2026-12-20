@@ -37,7 +37,7 @@ function sudarioAire(x,y,z){
 
 /* ---- la noche: cuándo sale y cuándo se va ---- */
 // hora de la partida: [hora, fija]. w: mundo de la sala
-const sudarioHora=w=>w.prueba==="sudario"||w.prueba==="tendido"?[0,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
+const sudarioHora=w=>w.prueba==="sudario"||w.prueba==="tendido"?[0,1]:w.hora!=null?[w.hora,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
 function sudarioNoche(dt){
   if(PROBADOR.on)return;
   const S=redMundo?redMundo.sud:SUD_SOLO,h=redMundo?sudarioHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="sudario":AVZ_PRUEBA_SUD(),e=sudarioVivo();
