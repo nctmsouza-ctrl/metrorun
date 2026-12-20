@@ -7,7 +7,7 @@
 // con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros para que los vean los demás, a arma en la mano, b cura de botiquín, u lo que usó de una misión, del alijo o un dardo que cura, v [carga, ahogo, tecla, desmayo].
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
-// c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
+// c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí, y si estoy infectado: etapa, avance, freno], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
 // mi misiones que cambiaron {torre, estanque, posta}, me lo que pasó en ellas [[misión, suceso]...]}. Reglas en js/core/red-misiones.js.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
@@ -53,7 +53,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer})`),
+      ...evaluar(`({CONFIG,P,vocInfo,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -125,6 +125,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
     if (sala.mundo.duelo) M.dueloPone(j, lugar);
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a); // la dejó en el refugio
+    if (m.t === 'crear' && !sala.mundo.duelo && m.guardado) j.inf = M.infeccionGuardada(m.guardado.inf);
     sala.jugadores.push(j);
     if (sala.mundo.duelo) medir(ws);
     salas.set(sala.codigo, sala);
@@ -186,7 +187,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo);
         const caidos = M.caidasVer(sala.jugadores);
         for (const j of sala.jugadores) {
-          const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas] };
+          const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
           if (w.muertes.length) { // quien lo mató y mi XP
             e.d = w.muertes.filter(d => j.vistos.has(d[0]) || d[2][j.id]).map(d => [d[0], d[1], d[2][j.id] || 0]);
             for (const d of e.d) j.vistos.delete(d[0]);

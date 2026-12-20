@@ -57,12 +57,16 @@ void main(){float z=-vpos(vUv).z,s=0.,w=0.;
   gl_FragColor=vec4(vec3(w>0.?s/w:1.),1.);}`});
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},
+  inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tS,tB1,tB2,tAO;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-void main(){vec2 uv=vUv;vec3 c=texture2D(tS,uv).rgb*exp;
+void main(){vec2 uv=vUv;vec3 c;
+  if(inf>0.){vec2 d=uv-.5;float k=inf*smoothstep(.02,.6,length(d));  // infección: ondula y separa colores hacia los bordes; el centro, donde se apunta, casi no
+    uv+=vec2(sin(uv.y*7.+time*1.1),cos(uv.x*6.+time*.9))*.007*k;vec2 a=d*.014*k;
+    c=vec3(texture2D(tS,uv+a).r,texture2D(tS,uv).g,texture2D(tS,uv-a).b)*exp;}
+  else c=texture2D(tS,uv).rgb*exp;
   if(ao>0.5){float o=texture2D(tAO,uv).r;float lb=max(max(c.r,c.g),c.b);c*=mix(o,1.,smoothstep(0.75,1.5,lb));} // neón y focos no se ensucian
   if(bloom>0.5)c+=(texture2D(tB1,uv).rgb*0.38+texture2D(tB2,uv).rgb*0.44)*bloomStr;
   vec3 c0=c/(1.+c*0.22)*1.12;                              // versión neutra (tono de película al 0%)
@@ -75,6 +79,7 @@ void main(){vec2 uv=vUv;vec3 c=texture2D(tS,uv).rgb*exp;
   c=pow(c,vec3(0.97));
   c=mix(c0,c,film);
   vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*0.48;
+  if(inf>0.)c*=1.-inf*.5*smoothstep(.25,.8,length(q))*(.88+.12*sin(time*2.));
   if(grain>0.5){float gl=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);   // grano de película: más en los medios tonos, 24 cambios por segundo
     c+=(hh(floor(uv*res/grainPx)+fract(floor(time*24.)*0.137))-.5)*grainAmt*(0.45+2.2*gl*(1.-gl));}
   gl_FragColor=vec4(c,1.);}`});

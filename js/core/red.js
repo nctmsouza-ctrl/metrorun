@@ -54,7 +54,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0},pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf},inf:g.ciclo?.inf,pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);

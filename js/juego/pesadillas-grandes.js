@@ -116,7 +116,7 @@ PES_HACE.recorrido={
     const q=a.preso;if(!q||!players.includes(q)||!pesSirve(q)){if(q)pesAlarga(q);a.preso=null;pesPoner(e,"recupera");return 0;}
     const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),l=a.x[1]===2?1:-1,v=pesMueve(e,c*1.6,s*1.6,dt)*1.6;Object.assign(q.st,{x:e.x+c*0.9-s*l*1.35,z:e.z+s*0.9+c*l*1.35,y:e.y+1.1,vx:0,vy:0,vz:0,agT:0.12});
     if(q.st.zafa){q.st.zafa=false;a.forc+=(q.vocacion||q.prog.voc)==="atleta"?3:1;}
-    if((a.pica-=dt)<=0){a.pica=C.muerde;pesAbre(q.st);hurt(pesDano(e,C.mordida),q);}
+    if((a.pica-=dt)<=0){a.pica=C.muerde;pesAbre(q.st);muerde(pesDano(e,C.mordida),q,"mordida");}
     if(a.forc>=C.forcejeo||a.t>=C.traga)recEscupe(e,a);return v;
   },
   recupera(e,a,dt){pesQuieta(e,dt);if(a.t>=0.9)pesListo(e);return 0;}
@@ -165,7 +165,7 @@ PES_HACE.camilla={
   },
   pincha(e,a,dt,C){
     const q=a.preso;pesQuieta(e,dt);if(q&&players.includes(q)&&pesSirve(q)){if(!a.ya){q.st.agT=0.12;q.st.vx=q.st.vy=q.st.vz=0;}
-      if(a.t>=C.pincha*0.55&&!a.ya){a.ya=1;pesAbre(q.st);hurt(pesDano(e,C.dano),q);if(camBolsas(a))q.st.marT=C.mareo;camSuelta(e,a);pesPega(e,q,0,6,3);const g=pesHacia(e,q.st);q.st.vx+=Math.cos(g)*6;q.st.vz+=Math.sin(g)*6;}}
+      if(a.t>=C.pincha*0.55&&!a.ya){a.ya=1;pesAbre(q.st);muerde(pesDano(e,C.dano),q,"mordida");if(camBolsas(a))q.st.marT=C.mareo;camSuelta(e,a);pesPega(e,q,0,6,3);const g=pesHacia(e,q.st);q.st.vx+=Math.cos(g)*6;q.st.vz+=Math.sin(g)*6;}}
     else if(q)camSuelta(e,a);
     if(a.t>=C.pincha){pesListo(e);if(!camBolsas(a))a.pausa+=1;}return 0;
   },

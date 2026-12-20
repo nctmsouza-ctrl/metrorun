@@ -214,7 +214,7 @@ function sudarioPiensa(e,dt){
       if(s.zafa){s.zafa=false;if((q.vocacion||q.prog.voc)==="atleta"){sudSuelta(e,"duele");break;}} // la atleta se zafa con su impulso
       if(a.acc==="arrastra"){sudLleva(e,a.t/C.arrastra);if(a.t>=C.arrastra)sudPoner(e,"traga");break;}
       sudLleva(e,1);
-      if((a.pica+=dt)>=1){a.pica=0;hurt(ariDano(e,C.danoTraga),q);if(!sudSirve(q))break;}
+      if((a.pica+=dt)>=1){a.pica=0;muerde(ariDano(e,C.danoTraga),q,"jefe");if(!sudSirve(q))break;}
       if(a.t>=C.traga)sudSuelta(e,"recupera");
       break;
     }

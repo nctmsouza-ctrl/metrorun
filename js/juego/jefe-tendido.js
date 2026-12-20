@@ -381,7 +381,7 @@ function tendidoPiensa(e,dt){
       if(!s||!players.includes(q)||!tenSirve(q)){if(s)s.agT=0;a.preso=null;tenPoner(e,"recupera");break;}
       if(s.zafa){s.zafa=false;if((q.vocacion||q.prog.voc)==="atleta"){tenSuelta(e,"chispazo");break;}}
       if(a.acc==="iza"){tenLleva(e,a.t/C.iza);if(a.t>=C.iza)tenPoner(e,"muerde");break;}
-      tenLleva(e,1);if((a.pica+=dt)>=0.5){a.pica=0;hurt(ariDano(e,C.danoMuerde/2),q);if(!tenSirve(q))break;}
+      tenLleva(e,1);if((a.pica+=dt)>=0.5){a.pica=0;muerde(ariDano(e,C.danoMuerde/2),q,"jefe");if(!tenSirve(q))break;}
       if(a.t>=C.muerde)tenSuelta(e,"recupera");
       break;
     }

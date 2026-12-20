@@ -16,6 +16,8 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 
 **Hecho (2026-12-19), por jugar:** se sale con 10 min de aire (nivel 1 fijo; los minutos de los tres niveles están en `CONFIG.aire.filtro`). PM-01 lo rellena en 8 s. Hay cuatro compresores en la calle (`CONFIG.aire.compresores`): +40 % cada uno, una vez por jugador y por salida. Al 25 % Rubén pide volver. Falta la mejora a nivel 2 y 3. Prueba: `node tests/aire.js`.
 
+**Enfermería, hecha (2026-12-19), por jugar:** la camilla con biombo y cruz verde, al sur de la radio de Rubén. E atiende y Q fabrica. Su nivel es de la sala y se mejora en el alijo, como el almacén (`CONFIG.enfermeria.cuesta`). Nivel 1: cura hasta el 70 % de la vida; 2: cura toda y fabrica un botiquín y dos vendas con chatarra y un circuito del alijo; 3: cura la infección y trae de vuelta a un compañero caído con 20 % de vida, cada 5 min. Reglas en `js/juego/enfermeria.js`. Prueba: `node tests/infeccion.js`.
+
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».
 2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.

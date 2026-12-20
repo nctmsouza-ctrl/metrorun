@@ -6,6 +6,7 @@
 const ciclo={
   on:false,fuera:null,         // fuera: true en la superficie, false en PM-01, null recién empezada la partida
   aire:nuevoAire(),bolsa:null,
+  inf:null,                    // mi infección [avance, freno], como la manda el servidor (infeccion-vista.js)
   comp:new Set(),              // compresores gastados en esta salida
   alijo:{stock:{},cart:[],sacado:0,nivel:0},  // ver las reglas en red-ciclo.js
   salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
@@ -16,7 +17,7 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,inf:continuar&&d.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
   if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
@@ -24,8 +25,8 @@ function cicloEmpezar(continuar){
 function cicloGuardar(){
   if(!ciclo.on||redAjena())return;
   saveSession();
-  const {aire,bolsa,alijo,salida}=ciclo;
-  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,comp:[...ciclo.comp]}});
+  const {aire,bolsa,alijo,salida,inf}=ciclo;
+  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,comp:[...ciclo.comp]}});
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)
@@ -197,6 +198,7 @@ function updCiclo(dt){
     BOLSA.visible=ciclo.on&&!!ciclo.bolsa&&Math.hypot(BOLSA.position.x-st.x,BOLSA.position.z-st.z)<CAIDA_.bolsaVisible;
   }
   if(!started||paused&&(enRed?red.pausa:!inventario.sigue)||!ciclo.on)return; // con compañeros la partida no se detiene
+  updInfeccion(dt);
   const enBase=escenas.current!=="superficie";
   if(ciclo.fuera===null){ciclo.fuera=!enBase;if(!ciclo.salida)ciclo.salida=nuevaSalida();}
   else if(ciclo.fuera===enBase){ciclo.fuera=!enBase;if(enBase)cicloLlegar();else cicloSalir();}

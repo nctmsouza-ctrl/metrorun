@@ -495,6 +495,11 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     pieza("banco",56,F,-44.6,-Math.PI/2,[.9,.9,2]);pieza("herramientas",56.1,F,-42.6,-Math.PI/2,[.6,1,.8]);pieza("sacos",55.6,F,-50.6,0,[1.4,.6,.6]);
     pieza("lampara",53.6,F,-51.4,.4);pieza("litera",48.2,F,-69.6,0,[1,1.8,2.05]);pieza("maletas",48.2,F,-67.4,.7,[.9,.6,.7]);
     pieza("banca",52.4,F,-70,Math.PI/2,[.6,.8,1.9]);pieza("banca",52.4,F,-60.5,Math.PI/2,[.6,.8,1.9]);pieza("carro",54.8,F,-84.5,.9,[1,1,1]);
+    // enfermería: camilla, suero y un biombo con la cruz verde. Se usa desde CONFIG.enfermeria
+    {const x=CONFIG.enfermeria.x,z=CONFIG.enfermeria.z-1.1;pieza("camilla",x,F,z,0,[2.3,.75,1]);pieza("suero",x+1.35,F,z-.5,.5);
+      caja2(x-1.2,F+.12,z-1.15,x+1.2,F+1.8,z-1.08,"liso",0xc9cdc4,{solido:true,rough:.9});
+      for(const [w,h,y] of[[.62,.2,1.11],[.2,.62,.9]])box(x,F+y,z-1.07,w,h,.02,"liso",0x2f8f63,{rough:.8});
+      for(const u of[-1.2,1.2])box(x+u,F,z-1.115,.06,1.85,.3,"acero",0x7c848a,{metal:.5});}
     papeles(46.5,-88,57,-41,F,170);basura(47,-87,57,-74,F,14);basura(47,-50,54.5,-41,F,7);
     for(const [x,z] of[[46.5,-72.4],[57.6,-81.5]])box(x,F,z,.55,.9,.55,"acero",0x4f565b,{metal:.4,rough:.6,solido:true,rotY:.1});   // basureros
   }

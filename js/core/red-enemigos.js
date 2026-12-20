@@ -168,7 +168,7 @@ function redVida(hp,caidas){
 }
 // parte del estado del servidor que habla de enemigos: z posiciones · x ataques · d muertes · s tiros de otros · h mi vida
 function redEnemigosEstado(m){
-  if(m.h)redVida(m.h[0],m.h[1]);
+  if(m.h){redVida(m.h[0],m.h[1]);infeccionRecibe(m.h);}
   const ahora=performance.now()/1000,t=m.k*FIX;
   if(m.z){
     const d=t-ahora;

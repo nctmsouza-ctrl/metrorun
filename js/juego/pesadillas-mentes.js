@@ -177,7 +177,7 @@ PES_HACE.dearriba={
     const s=q.st,c=Math.cos(a.dir),w=Math.sin(a.dir),k=pesMueve(e,c*C.lleva,w*C.lleva,dt);if(k<0.4)a.dir+=2.2*dt*(e.id%2?1:-1); // de espaldas hacia lo oscuro
     ariEncara(e,a.dir+Math.PI,4,dt);s.x=e.x-c*0.75;s.z=e.z-w*0.75;s.y=e.y;s.vx=s.vy=s.vz=0;s.agT=0.12;
     if(s.zafa){s.zafa=false;a.forc+=(q.vocacion||q.prog.voc)==="atleta"?3:1;}
-    if((a.pica-=dt)<=0){a.pica=C.muerde;pesAbre(s);hurt(pesDano(e,C.dano),q);}
+    if((a.pica-=dt)<=0){a.pica=C.muerde;pesAbre(s);muerde(pesDano(e,C.dano),q,"mordida");}
     if(a.forc>=C.forcejeo||a.t>=C.dura)pesSuelta(e,a);return C.lleva*k;
   },
   aterriza(e,a,dt,C){pesQuieta(e,dt);a.enPiso=0;if(a.t>=C.aterriza)pesListo(e);return 0;},
@@ -244,7 +244,7 @@ PES_HACE.polillas={
   forma(e,a,dt,C){if(e.obj)ariEncara(e,pesHacia(e,e.obj.st),6,dt);if(a.t>=C.forma){a.pica=0;a.sin=0;pesPoner(e,"envuelve");}return 0;},
   envuelve(e,a,dt,C){
     const j=e.obj,st=j&&j.st;if(!st||!pesSirve(j)||a.t>C.envuelve||(a.sin=pesLuz(j)?0:(a.sin||0)+dt)>C.olvida){pesListo(e);return 0;}
-    const v=pesVuela(e,st.x,st.z,C.vel*1.1,dt);if(pesD(st,e)<C.cerca&&Math.abs(st.y-e.y)<2.2&&(a.pica-=dt)<=0){a.pica=C.cada;const i=st.invuln;if(st.dashT<=0){pesAbre(st);hurt(pesDano(e,C.dano),j);st.invuln=Math.max(0,i);}}return v;
+    const v=pesVuela(e,st.x,st.z,C.vel*1.1,dt);if(pesD(st,e)<C.cerca&&Math.abs(st.y-e.y)<2.2&&(a.pica-=dt)<=0){a.pica=C.cada;const i=st.invuln;if(st.dashT<=0){pesAbre(st);muerde(pesDano(e,C.dano),j,"enjambre");st.invuln=Math.max(0,i);}}return v;
   },
   dispersa(e,a,dt,C){if(a.t>=C.suelta)pesListo(e);return 0;}
 };

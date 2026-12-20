@@ -57,6 +57,7 @@ function reanimaA(id){
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
+  if(enfermeriaSuceso(e,mio))return;
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");
@@ -94,4 +95,4 @@ function alijoPide(que,id,n,cart=[]){
   if(que==="pon"&&id==="cartucho")for(let i=0;i<n;i++)misionPide("alijo","pon","cartucho:1:"+Math.round(cart[i]??AIRE_.cartuchos.basico));
   else misionPide("alijo",que,id+":"+n);
 }
-function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado,nivel:a.nivel||0};inventario.refrescar();}
+function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado,nivel:a.nivel||0,enf:a.enf||0};inventario.refrescar();}

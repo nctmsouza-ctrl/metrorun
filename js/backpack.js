@@ -5,6 +5,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     vest: { name: "Chaleco liviano", kind: "armor", rating: 4, w: 2.2, text: "Reduce 4 puntos del daño recibido" },
     plates: { name: "Chaleco con placas", kind: "armor", rating: 8, w: 4.2, text: "Reduce 8 puntos del daño recibido" },
     medkit: { name: "Botiquín", kind: "supply", limit: 5, w: 0.6, text: "Recupera vida · acceso rápido con H" },
+    venda: { name: "Venda", kind: "supply", limit: 6, w: 0.1, text: "Recupera un poco de vida" },
+    antidoto: { name: "Antídoto", kind: "supply", limit: 2, w: 0.2, text: "Frena la infección un rato · no la cura" },
     energy: { name: "Bebida energética", kind: "supply", limit: 4, w: 0.4, text: "Recupera aguante y energía de habilidades" },
     scrap: { name: "Chatarra", kind: "material", limit: 45, w: 0.3, text: "Material de fabricación" },
     circuit: { name: "Circuitos", kind: "material", limit: 22, w: 0.2, text: "Material de fabricación" },
@@ -200,10 +202,14 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
       const r = item.kind === "armor" ? "chaleco" : lugarDe(id);
       if (!ponerEnRanura(id, r)) { toast("NO HAY LUGAR PARA LO QUE TE SACAS", "#ffb347", true); return false; }
       if (item.kind === "weapon") equipar(id);
-    } else if (id === "medkit") {
+    } else if (id === "antidoto") {
+      if (!antidotoUsar()) return false; // infeccion-vista.js
+      spend(id, 1);
+    } else if (id === "medkit" || id === "venda") {
+      const cura = id === "venda" ? CONFIG.enfermeria.venda : role.healing || 40;
       if (st.hp >= hpMax()) { toast("YA TIENES LA VIDA LLENA"); return false; }
-      if (enRed) ZR.cura += role.healing || 40; // la vida la lleva el servidor
-      else st.hp = Math.min(hpMax(), st.hp + (role.healing || 40));
+      if (enRed) ZR.cura += cura; // la vida la lleva el servidor
+      else st.hp = Math.min(hpMax(), st.hp + cura);
       spend(id, 1);
     } else if (id === "energy") {
       if (st.sta >= 99 && st.en >= enMax() - 1) { toast("YA TIENES ENERGÍA SUFICIENTE"); return false; }

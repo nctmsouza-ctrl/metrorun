@@ -126,7 +126,7 @@ function ahogadoGolpe(e,dmg,kb,zona,j){
     return add({owner:e,step(dt){if(!enemies.includes(e)||e.aho.acc!=="succiona"&&e.aho.acc!=="abre")return false;
       if(this.t>o.wind){for(const j of players){const st=j.st,d=pd(j,e.x,e.z);if(d>o.r||d<0.5||st.dashT>0||st.agT>0)continue;const ux=(e.x-st.x)/d,uz=(e.z-st.z)/d,v=o.f*(1-d/o.r*0.5)*dt,nx=st.x+ux*v,nz=st.z+uz*v;
           if(!pointInBox(nx,st.y+0.9,nz,0.35)){st.x=nx;st.z=nz;}
-          if(d<o.boca&&!ya.has(j)&&hit(o.dmg,j,e.x,e.z)){ya.add(j);st.vx-=ux*6;st.vz-=uz*6;}}}
+          if(d<o.boca&&!ya.has(j)&&hit(o.dmg,j,e.x,e.z)){ya.add(j);infecta(j,"jefe");st.vx-=ux*6;st.vz-=uz*6;}}}
       if(Math.floor(this.t/0.3)!==Math.floor((this.t-dt)/0.3)){const r=mesh(G.ring,0x6a8a5a,0.5,true);r.position.set(e.x,Y,e.z);r.userData.t=0;R.push(r);}
       for(const r of R){r.userData.t+=dt;const s=Math.max(0.3,o.r*(1-r.userData.t/1));r.scale.setScalar(s);r.material.opacity=0.5*(s>0.3?1:0);}
       return this.t<o.wind+o.dura;},end(){for(const r of R)kill(r);}});};

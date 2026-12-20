@@ -73,7 +73,7 @@ PES_ES.horapunta={
   muere(e,a){for(const j of [...a.sube.keys()])horSuelta(e,a,j,6);}
 };
 const horPega=(e,j,m,emp,sube)=>{ // desde arriba: la mano cae, no la tapa el muro donde uno está parado
-  const s=j.st;if(!j.npc&&(s.dashT>0||s.invuln>0))return false;hurt(pesDano(e,m),j);
+  const s=j.st;if(!j.npc&&(s.dashT>0||s.invuln>0))return false;muerde(pesDano(e,m),j,"golpe");
   if(!j.npc&&s.hp>0){const d=pesD(s,e)||1;s.vx+=(s.x-e.x)/d*emp;s.vz+=(s.z-e.z)/d*emp;s.vy=Math.max(s.vy,sube);}return true;
 };
 function horBaja(e,C){ // suelta Apretados al frente

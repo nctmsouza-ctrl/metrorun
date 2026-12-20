@@ -227,7 +227,7 @@ const CONFIG = {
       radiomil:  { nombre: "Radio militar", peso: 5.5, vale: 160 }
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
@@ -235,7 +235,7 @@ const CONFIG = {
       pistol: [2, 1, 1], revolver: [2, 1, 1], dardosCorta: [2, 1, 1], pistBengala: [2, 1, 1],
       tubo: [3, 1, 1], machete: [3, 1, 1], baston: [2, 1, 1], hacha: [4, 2, 1], barra: [4, 1, 1], almadena: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
-      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
+      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
       b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
       b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1]
@@ -267,6 +267,27 @@ const CONFIG = {
     // aún sin usar:
     desmayoClinica3: 75, revivirClinica2: 3,
     perroTraeBolsa: { alcance: 150, fraccion: 0.5 }
+  },
+
+  /* ---- Infección por mordida (js/juego/infeccion.js) y enfermería de PM-01 (js/juego/enfermeria.js) ---- */
+  infeccion: {
+    // probabilidad de que un golpe que entró infecte: golpe de una Pesadilla, mordida (te tiene agarrado), enjambre (polillas, pican seguido) y mordida de jefe
+    prob: { golpe: 0.05, mordida: 0.15, enjambre: 0.02, jefe: 0.2 },
+    etapas: [180, 420],       // s de avance para pasar a la etapa 2 y a la 3 (en PM-01 no avanza)
+    aire: 1.35,               // desde la etapa 2: multiplicador del gasto de aire
+    quita: 2, cada: 6,        // etapa 3: vida que se pierde y cada cuántos s
+    frena: 240,               // s que el antídoto detiene el avance
+    vista: [0, 0.45, 0.7, 1], vistaFrenada: 0.6 // distorsión de la vista por etapa (0 a 1) y cuánto queda de ella con el antídoto
+  },
+  enfermeria: {
+    nivel: 1,                 // con el que parte una partida nueva; se mejora desde el alijo
+    x: 52.4, y: -6.85, z: -64.1, r: 2.4, // desde dónde se usa, al lado de la camilla (metro-real.js)
+    cura: [0.7, 1, 1],        // hasta qué fracción de la vida cura cada nivel
+    cuesta: [null, { antibiot: 2, herram: 1, scrap: 15 }, { antibiot: 4, portatil: 1, circuit: 10, scrap: 25 }], // qué se gasta del alijo para llegar a cada nivel
+    fabrica: { nivel: 2, cuesta: { scrap: 5, circuit: 1 }, da: { medkit: 1, venda: 2 } },
+    curaInfeccion: 3,         // nivel que cura la infección
+    revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo
+    venda: 15                 // vida que da una venda
   },
 
   /* ---- Base PM-01: regreso y alijo (Fase C.3; js/juego/ciclo-base.js) ---- */
@@ -501,9 +522,9 @@ const CONFIG = {
     /* Qué es cada punto de saqueo (la clase sale de su rótulo: js/juego/saqueo-lugares.js).
        prop: mueble que se ve · mide: [izquierda, derecha, espalda] en m · tabla: de botin.js · tiradas: al azar de la tabla
        botiquin y filtro: probabilidad de uno asegurado aparte (1 = siempre) · balas: veces lo que suelta un enemigo, para el arma que tenga menos
-       valor: probabilidad de cada cosa que solo sirve en PM-01 (inventario.valor) */
+       valor: probabilidad de cada cosa que solo sirve en PM-01 (inventario.valor) y del antídoto */
     lugares: {
-      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3 } },
+      salud:   { prop: "remedios",    mide: [0.4, 0.5, 0.2],    tabla: "medical",    tiradas: 2, botiquin: 1,    filtro: 0.4,  balas: 0, valor: { antibiot: 0.3, antidoto: 0.06 } },
       viveres: { prop: "viveres",     mide: [0.4, 0.9, 0.3],    tabla: "food",       tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { conservas: 0.4 } },
       casa:    { prop: "comoda",      mide: [0.5, 0.5, 0.23],   tabla: "civilian",   tiradas: 2, botiquin: 0.35, filtro: 0.15, balas: 3, valor: { abrigo: 0.22, joyas: 0.08, portatil: 0.06 } },
       ropa:    { prop: "bolso",       mide: [0.68, 0.85, 0.23], tabla: "clothes",    tiradas: 2, botiquin: 0.1,  filtro: 0.1,  balas: 2, valor: { abrigo: 0.45 } },
@@ -512,7 +533,7 @@ const CONFIG = {
       electro: { prop: "electronica", mide: [0.5, 0.52, 0.28],  tabla: "lab",        tiradas: 3, botiquin: 0,    filtro: 0.2,  balas: 1, valor: { disco: 0.35, portatil: 0.3 } },
       taller:  { prop: "taller",      mide: [0.38, 0.46, 0.24], tabla: "industrial", tiradas: 3, botiquin: 0.1,  filtro: 0.4,  balas: 3, valor: { herram: 0.35, bencina: 0.14 } },
       escuela: { prop: "casillero",   mide: [0.48, 0.4, 0.22],  tabla: "school",     tiradas: 2, botiquin: 0.25, filtro: 0.1,  balas: 1, valor: { libros: 0.45, portatil: 0.08 } },
-      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 7, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08 } }
+      militar: { prop: "municiones",  mide: [0.85, 0.54, 0.3],  tabla: "military",   tiradas: 2, botiquin: 0.5,  filtro: 0.5,  balas: 7, valor: { radiomil: 0.16, conservas: 0.25, bencina: 0.08, antidoto: 0.04 } }
     },
     reponer: 300,
     cajas: [

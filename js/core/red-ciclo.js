@@ -35,21 +35,25 @@ const alijoTope=A=>CONFIG.base.alijo[A.nivel||0];
 const alijoKilos=A=>Object.entries(A.stock).reduce((t,[k,q])=>t+Math.max(0,cicloKilos(k))*q,0);
 const alijoXP=(id,n)=>n*(Math.max(0,cicloKilos(id))*CONFIG.base.xpPorKilo+(CONFIG.inventario.valor[id]?.vale||0));
 function alijoPaga(A,xp){const p=Math.max(0,xp-A.sacado);A.sacado=Math.max(0,A.sacado-xp);return p;}
-// lo que cuesta la mejora que sigue ("almacen" o "mochila", desde el nivel n); null si ya es la última
-const mejoraCuesta=(que,n)=>(que==="almacen"?CONFIG.base.alijoCuesta[n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
-// la paga con lo que hay en el alijo; false si falta algo
-function alijoMejora(A,que,n){
-  const c=mejoraCuesta(que,n);
+// lo que cuesta la mejora que sigue ("almacen", "enfermeria" o "mochila", desde el nivel n); null si ya es la última
+const mejoraCuesta=(que,n)=>(que==="almacen"?CONFIG.base.alijoCuesta[n+1]:que==="enfermeria"?ENF_.cuesta[n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
+// paga c = {id: cantidad} con lo que hay en el alijo; false si falta algo
+function alijoGasta(A,c){
   if(!c||Object.entries(c).some(([id,q])=>(A.stock[id]||0)<q))return false;
   for(const id in c)if((A.stock[id]-=c[id])<=0)delete A.stock[id];
-  if(que==="almacen")A.nivel=n+1;
+  return true;
+}
+function alijoMejora(A,que,n){
+  if(!alijoGasta(A,mejoraCuesta(que,n)))return false;
+  if(que==="almacen")A.nivel=n+1;else if(que==="enfermeria")A.enf=n+1;
   return true;
 }
 // g: el guardado en el navegador de quien crea la partida
 function alijoNuevo(g){
-  const A={stock:{},cart:[],sacado:0,nivel:0};
+  const A={stock:{},cart:[],sacado:0,nivel:0,enf:ENF_.nivel-1};
   if(!g||typeof g!=="object"||!g.stock)return A;
   if(Number.isInteger(g.nivel))A.nivel=clamp(g.nivel,0,CONFIG.base.alijo.length-1);
+  if(Number.isInteger(g.enf))A.enf=clamp(g.enf,A.enf,ENF_.cuesta.length-1);
   let kg=0;
   for(const [id,q] of Object.entries(g.stock)){
     const k=cicloKilos(id),n=Number.isInteger(q)&&k>=0?Math.min(q,k?Math.floor((alijoTope(A)-kg+1e-6)/k):500):0;
@@ -99,12 +103,13 @@ function cicloUsar(w,j,[que,accion,dato],js){
     if(accion==="compresor"&&!w.duelo&&!s.pm&&!s.inmovil&&compresorToma(j.comp||(j.comp=new Set()),dato,s))ev.push(["ciclo",{t:"compresor",j:j.id,id:dato}]);
     return true;
   }
+  if(que==="enfermeria"){if(accion==="antidoto")infeccionFrena(j);else enfermeriaUsar(w,j,accion,js);return true;}
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
-  if(accion==="mejora"){ // dato: "almacen" o "mochila:nivel que tiene"
-    const nv=id==="almacen"?A.nivel:n;
-    if(s.pm&&!s.inmovil&&(id==="almacen"||id==="mochila")&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
+  if(accion==="mejora"){ // dato: "almacen", "enfermeria" o "mochila:nivel que tiene"
+    const nv=id==="almacen"?A.nivel:id==="enfermeria"?A.enf:n;
+    if(s.pm&&!s.inmovil&&["almacen","mochila","enfermeria"].includes(id)&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
     return true;
   }
   if(!s.pm||s.inmovil||kg<0||!(n>0&&n<=500))return true;
@@ -127,11 +132,12 @@ function cicloUsar(w,j,[que,accion,dato],js){
 // un paso de dt segundos. Va antes que las misiones: deja en j.usos solo lo de ellas
 function redPasoCiclo(w,js,dt){
   redEnMundo(w,js,()=>{
-    const ev=w.mis.ev;
+    const ev=w.mis.ev;w.enfEspera=Math.max(0,(w.enfEspera||0)-dt);
     for(const j of js){
       const s=j.st,[peso,ahogo,,desmayo]=j.ciclo;
       s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
       if(s.pm&&j.comp)j.comp.clear(); // volvió al refugio: la próxima salida los tiene todos
+      infeccionPaso(j,dt);
       j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);
       if(j.habT)for(const k in j.habT)j.habT[k]-=dt;
       j.usos=j.usos.filter(u=>!cicloUsar(w,j,u,js));
@@ -161,7 +167,7 @@ function redPasoCiclo(w,js,dt){
       if(c.k==="muerto"){
         if(w.duelo&&w.ronda&&w.ronda.f!=="espera")continue; // lo levanta la ronda siguiente
         j.caida=null;j.caidas++;s.inmovil=false;s.hp=hpMax(j.prog);s.invuln=2;s.sta=100;s.exh=false;
-        torreSuelta(s);
+        torreSuelta(s);if(j.inf)j.inf.t=j.inf.fr=0; // sigue infectado, pero desde la primera etapa
         if(w.duelo)dueloVuelve(j);
         else if(w.prueba){const p=jefxPrueba(w)||(w.prueba==="sudario"?SUD:ARI).pruebaEn;ponerEn(s,p.x,p.y,p.z,null);}else pmPoner(s,PMR.pasos[0].a); // practicando con el Ariete: de vuelta frente a él
         ev.push(["ciclo",{t:"vuelve",j:j.id}]);

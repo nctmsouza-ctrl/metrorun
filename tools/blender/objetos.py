@@ -30,6 +30,19 @@ def medkit(A):
     for s in (-1, 1): A[ACERO].caja((s * 0.08, -0.053, 0.1), (0.022, 0.008, 0.03), 0.003)
 
 
+def venda(A):
+    for (x, y, z, r) in ((-0.035, 0, 0.034, 0.034), (0.04, 0.012, 0.03, 0.03)):
+        A["#e6dfcb"].cil((x, y - 0.035, z), (x, y + 0.035, z), r); A["#b9b09a"].cil((x, y - 0.0365, z), (x, y - 0.034, z), r * 0.62); A["#e6dfcb"].cil((x, y - 0.0385, z), (x, y - 0.036, z), r * 0.4)
+    A["#e6dfcb"].caja((0.085, 0.012, 0.004), (0.09, 0.066, 0.004), 0.001)
+
+
+def antidoto(A):
+    A["#4fae80"].cil((0, 0, 0.004), (0, 0, 0.052), 0.024); A["#cfd9d6"].cil((0, 0, 0.052), (0, 0, 0.07), 0.024, 0.013).cil((0, 0, 0.07), (0, 0, 0.08), 0.013)
+    A[ACERO].cil((0, 0, 0.08), (0, 0, 0.096), 0.0165); A[BLANCO].cil((0, 0, 0.016), (0, 0, 0.042), 0.0246)
+    A[VERDE].caja((0, -0.0245, 0.029), (0.018, 0.003, 0.006), 0.001).caja((0, -0.0245, 0.029), (0.006, 0.003, 0.018), 0.001)
+    A["#cfd9d6"].cil((-0.05, -0.045, 0.01), (0.04, -0.045, 0.01), 0.009); A[ACERO].cil((0.04, -0.045, 0.01), (0.085, -0.045, 0.01), 0.0016); A[NEGRO].cil((-0.072, -0.045, 0.01), (-0.05, -0.045, 0.01), 0.004).cil((-0.076, -0.045, 0.01), (-0.072, -0.045, 0.01), 0.011)
+
+
 def energy(A):
     A["#3a3f45"].cil((0, 0, 0.004), (0, 0, 0.118), 0.031)
     A[ACERO].cil((0, 0, 0), (0, 0, 0.006), 0.029, 0.031).cil((0, 0, 0.118), (0, 0, 0.126), 0.031, 0.026).toro((0, 0, 0.127), 0.025, 0.003, n=16, m=4)
@@ -253,7 +266,7 @@ def radiomil(A):
 
 
 OBJETOS = {"conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
-           "medkit": medkit, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
+           "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
            "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}
 

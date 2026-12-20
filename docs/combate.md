@@ -6,10 +6,10 @@
 - Al caer se queda en el suelo y un compañero lo levanta (F, E o mando); caído se arrastra.
 - Muerte en ragdoll, sangre y señal de tiro a la cabeza. Barra de vida solo en jefes.
 - Sigilo por toques con Z. Las pisadas no las oyen los enemigos.
+- **Infección por mordida (por jugar):** los golpes de las Pesadillas y las mordidas de jefes pueden infectar. Etapa 1, vista distorsionada; 2 (a los 3 min), 35 % más gasto de aire; 3 (a los 7 min), pierdes vida de a poco. En PM-01 no avanza. El antídoto (raro, en farmacias y cajas militares) la detiene 4 min; **solo la enfermería en nivel 3 la cura**. Al morir vuelve a la etapa 1. La decide el servidor; se guarda con la partida.
 - Duelo 1 contra 1 en bruto; las habilidades, el fuego y las granadas todavía no dañan al rival.
 
 ## Definido
-- **Infección por mordida, en 3 etapas:** visión distorsionada, más gasto de oxígeno y pérdida de vida. El antídoto, escaso, la frena; **solo la enfermería la cura**.
 - **Revivir:** lo hace un compañero. Si nadie te rescata, vuelves caminando desde el refugio.
 - **Taller:** nivel 1 repara, nivel 2 hace munición con chatarra y pólvora, nivel 3 pone mejoras (mira, cargador, silenciador).
 - Mochila con peso.
@@ -18,7 +18,8 @@
 - Seguro al morir: qué se conserva.
 
 ## Dónde
+- Infección: `js/juego/infeccion.js`, `infeccion-vista.js`; números en `CONFIG.infeccion`.
 - Números: `CONFIG.armas`, `retroceso`, `municion`, `efectos`, `arsenal`, `caida`, `ragdoll`, `sangre`, `duelo`.
 - Código en `js/juego/`: `armas.js`, `combate.js`, `retroceso.js`, `lanzables.js`, `arsenal.js`, `personajes-caido.js`, `ciclo-aire.js`, `duelo-vista.js`; en `js/core/`, `red-duelo.js`.
 - Modelos: `tools/blender/armas.py` y `armas2.py`.
-- Pruebas: `node tests/golpes.js`, `node tests/regresion.js <nombre>`, `node tests/red-duelo.js`.
+- Pruebas: `node tests/infeccion.js`, `node tests/red-infeccion.js`, `node tests/golpes.js`, `node tests/regresion.js <nombre>`, `node tests/red-duelo.js`.

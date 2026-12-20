@@ -50,7 +50,7 @@ function aireGasto(s,e){
   const esfuerzo=s.sprinting?E.sprint:hv<0.5?E.quieto:E.trote;
   const altura=e.y>H.techoDesde?H.techo:e.y<H.calle?H.bajoCalle:1;
   const refugio=e.templo?AIRE_.templo:e.interior?AIRE_.interior:1;
-  return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire;
+  return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1);
 }
 // aire que cuesta volver caminando a la escotilla desde donde está
 const aireVolver=(a,dist)=>dist*AIRE_.factorRuta/AIRE_.velocidadRetorno*a.medio*AIRE_.margenRetorno;

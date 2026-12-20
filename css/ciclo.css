@@ -10,6 +10,12 @@
 #aire[data-nivel="1"] .dato{color:var(--ocre)}#aire[data-nivel="1"] .bar i{background:var(--ocre)}
 #aire[data-nivel="2"]{color:var(--oxido)}#aire[data-nivel="2"] .bar i{background:var(--oxido)}
 #ahogo{position:absolute;inset:0;display:none;pointer-events:none;background:radial-gradient(transparent 30%,rgba(2,8,10,.85));backdrop-filter:blur(7px);-webkit-mask-image:radial-gradient(transparent 22%,#000 62%);mask-image:radial-gradient(transparent 22%,#000 62%)}
+/* infección (infeccion-vista.js): al lado del aire, un punto por etapa */
+#infec:not([hidden]){position:absolute;left:21em;bottom:1.7em;display:flex;align-items:center;gap:.3em;color:var(--ocre);opacity:.9;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+#infec svg{width:2.3em;height:2.3em;fill:none;stroke:currentColor;stroke-width:1.6}#infec circle{fill:#14100c}
+#infec i{width:.5em;height:.5em;border:.1em solid currentColor}
+#infec:is([data-e="1"],[data-e="2"],[data-e="3"]) i:nth-of-type(1),#infec:is([data-e="2"],[data-e="3"]) i:nth-of-type(2),#infec[data-e="3"] i:nth-of-type(3){background:currentColor}
+#infec[data-e="3"]{color:var(--oxido)}#infec.frenada{opacity:.5}
 #caido:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);width:34em;padding:1.2em 1em;text-align:center;pointer-events:none;background:var(--placa);clip-path:var(--corte);font-size:1.2em}
 #caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
 #caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}

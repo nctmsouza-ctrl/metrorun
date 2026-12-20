@@ -21,7 +21,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 2. Estilo del Sudario: El Ariete (visto en fotos por Matías) y El Ahogado rehechos, por jugar (`?jefe=ariete`, `?jefe=ahogado`). Con esto cierra la ronda; sigue el movimiento. Retoques para después: la cara del Ariete queda oscura al rugir, y sus rieles y puertas se ven muy lisos.
 3. Texturas con fotos: puestas en los edificios desarrollados (2026-12-19), por jugar. También calles y veredas. Las casas simplificadas, todavía no.
 4. Misión vitrina «Deje bajar antes de subir», con La Hora Punta rehecha de jefa: hecha, por jugar (hablar con Rubén en PM-01; `docs/refugio-y-campana.md`).
-5. Lo definido y por hacer: salida escondida del refugio, salas con niveles, infección, tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
+5. Lo definido y por hacer: salida escondida del refugio, salas con niveles (la enfermería y la infección ya están, por jugar), tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.
