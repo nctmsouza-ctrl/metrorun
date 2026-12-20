@@ -17,7 +17,8 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:d.alijo||ciclo.alijo,inf:continuar&&d.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:continuar&&d.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  Object.assign(ARMI,armGuardado(continuar?d.arm:null));
   if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
@@ -26,7 +27,7 @@ function cicloGuardar(){
   if(!ciclo.on||redAjena())return;
   saveSession();
   const {aire,bolsa,alijo,salida,inf}=ciclo;
-  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,comp:[...ciclo.comp]}});
+  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,arm:ARMI,comp:[...ciclo.comp]}});
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)

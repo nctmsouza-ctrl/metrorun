@@ -54,7 +54,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf},inf:g.ciclo?.inf,pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);
@@ -140,6 +140,7 @@ function redEstado(m){
   if(m.p)redPuertas(m.p);
   if(m.du)dueloEstado(m.du);
   redCaidas(m.c||[]);
+  if(m.ar)armRecibe(m.ar);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st,preso=st.agT>0;

@@ -107,7 +107,7 @@ function pesPiensa(e,dt){
 function pesSabe(e){
   const O=elegirObjetivo(e),st=O.j.st;
   if(O.seen){e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);}
-  else for(const n of NOISES)if(Math.hypot(n.x-e.x,n.z-e.z)<=n.r){const t=n.type==="shot"?3.8:2.4;e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,t);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,t);break;}
+  else for(const n of NOISES)if(Math.hypot(n.x-e.x,n.z-e.z)<=n.r*(n.type==="shot"?nocheMul(NOC.oido):1)){const t=n.type==="shot"?3.8:2.4;e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,t);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,t);break;}
   return !e.ret&&!O.fuera&&(e.prov>0||e.alert>0);
 }
 function pesAnda(e,a,dt,C){

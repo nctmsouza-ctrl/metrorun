@@ -10,6 +10,8 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     energy: { name: "Bebida energética", kind: "supply", limit: 4, w: 0.4, text: "Recupera aguante y energía de habilidades" },
     scrap: { name: "Chatarra", kind: "material", limit: 45, w: 0.3, text: "Material de fabricación" },
     circuit: { name: "Circuitos", kind: "material", limit: 22, w: 0.2, text: "Material de fabricación" },
+    polvora: { name: "Pólvora", kind: "material", limit: 30, w: 0.1, text: "Con chatarra, el taller hace munición" },
+    rota: { name: "Arma inservible", kind: "material", limit: 6, w: 1.8, text: "No dispara: el taller y el armero la aprovechan" },
     kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "+8 % de daño con todas tus armas" },
     cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", quieto, para cambiarlo" }
   };
@@ -252,7 +254,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const cargador = id => CONFIG.armas[id]?.lanza ? quantity(id) : cargadas.get(id) || 0;
   // pasa n balas de la reserva al cargador, sin pasarse de lo que cabe
   function cargar(id, n) {
-    const { mun, cap, mas1 } = CONFIG.armas[id];
+    const { mun, cap, mas1 } = armaMia(id); // con sus modificaciones (taller.js)
     if (!mun) return 0;
     const k = Math.max(0, Math.min(n, quantity(mun), cap + (mas1 ? 1 : 0) - cargador(id)));
     if (!k) return 0;
@@ -279,7 +281,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     // primero armas y equipo, para que el límite de peso no las deje fuera
     for (const [id, qty] of L) if (items[id] && qty > 0 && CONFIG.armas[id]) d.armas ? add(id, CONFIG.armas[id].lanza ? qty | 0 : 1) : darArma(id);
     for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) add(id, qty | 0);
-    for (const [id, n] of d.cargadas || []) if (quantity(id) && CONFIG.armas[id].mun) cargadas.set(id, Math.max(0, Math.min(n | 0, CONFIG.armas[id].cap + 1)));
+    for (const [id, n] of d.cargadas || []) if (quantity(id) && CONFIG.armas[id].mun) cargadas.set(id, Math.max(0, Math.min(n | 0, armaMia(id).cap + 1)));
     equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
     const R = d.voc === prog.voc && d.ranuras || {}; // con otra vocación parte con las armas de ella en la mano
     const exactas = d.voc === prog.voc && d.ranuras && d.piezas; // guardada con cuadrícula: una ranura vacía se queda vacía

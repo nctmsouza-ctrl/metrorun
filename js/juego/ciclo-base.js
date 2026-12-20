@@ -13,7 +13,7 @@ function alijoMeter(id,n){
   if(enRed)alijoPide("pon",id,n,cart.map(c=>c.seg)); // el servidor contesta con la XP, o devuelve lo que no cupo
   A.stock[id]=(A.stock[id]||0)+n;
   if(enRed)return n;
-  A.cart.push(...cart);
+  A.cart.push(...cart);armGuarda(A,ARMI,id);
   const xp=Math.round(alijoPaga(A,alijoXP(id,n)));if(xp)addXP(xp);
   return n;
 }
@@ -39,16 +39,16 @@ function alijoSacar(id,n){
   if(!k)return 0;
   if(id==="cartucho")ciclo.aire.repuestos.push(...A.cart.splice(0,k));
   if(k<hay)A.stock[id]=hay-k;else delete A.stock[id];
-  A.sacado+=alijoXP(id,k);
+  A.sacado+=alijoXP(id,k);armSaca(A,ARMI,id);
   cicloGuardar();
   return k;
 }
-/* ---- mejoras: el alijo más grande (de toda la sala) y tu mochila y la enfermería, pagadas con lo guardado ---- */
+/* ---- mejoras: el alijo más grande (de toda la sala) y tu mochila, el taller y la enfermería, pagadas con lo guardado ---- */
 function alijoMejoras(){
   const A=ciclo.alijo,M=CONFIG.inventario.mochilas;
-  return [["almacen",A.nivel||0,n=>"Alijo de "+CONFIG.base.alijo[n]+" kg"],["mochila",backpack.nivel,n=>"Mochila de "+CONFIG.inventario.ancho+"×"+M[n].alto+" y "+M[n].kg+" kg"],...(enRed?[["enfermeria",A.enf||0,n=>"Enfermería de nivel "+(n+1)]]:[])].map(([que,n,nombre])=>{
+  return [["almacen",A.nivel||0,n=>"Alijo de "+CONFIG.base.alijo[n]+" kg"],["mochila",backpack.nivel,n=>"Mochila de "+CONFIG.inventario.ancho+"×"+M[n].alto+" y "+M[n].kg+" kg"],["taller",A.taller||0,n=>"Taller de nivel "+(n+1)],...(enRed?[["enfermeria",A.enf||0,n=>"Enfermería de nivel "+(n+1)]]:[])].map(([que,n,nombre])=>{
     const cost=mejoraCuesta(que,n);
-    return cost&&{nombre:nombre(n+1),cost,hay:id=>A.stock[id]||0,puede:Object.entries(cost).every(([id,q])=>(A.stock[id]||0)>=q),
+    return cost&&{que,nombre:nombre(n+1),cost,hay:id=>A.stock[id]||0,puede:Object.entries(cost).every(([id,q])=>(A.stock[id]||0)>=q),
       hacer(){if(enRed)misionPide("alijo","mejora",que+":"+n);else if(alijoMejora(A,que,n))alijoMejorado(que,n+1);}};
   }).filter(Boolean);
 }

@@ -61,7 +61,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();trenInstalar();enfermeriaInstalar();
+alijoInstalar();trenInstalar();enfermeriaInstalar();oficiosInstalar();
 pmInstalar(escenas);
 // deja compilando los materiales del refugio, con el personaje adentro porque allá lo alumbran otras luces. Sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){

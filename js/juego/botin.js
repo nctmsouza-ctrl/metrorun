@@ -38,7 +38,9 @@ const LOOT_TABLES = {
     { id: "medkit",  name: "Botiquín",           kind: "supply",   qty: 1, w: 18 },
     { id: "c12", name: "Cartuchos cal. 12", kind: "material", qty: 10, w: 14 },
     { id: "pistol",  name: "Pistola 9 mm", kind: "weapon",   qty: 1, w: 6 },
-    { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 6 }
+    { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 6 },
+    { id: "polvora", name: "Pólvora",            kind: "material", qty: 2, w: 6 },
+    { id: "rota",    name: "Arma inservible",    kind: "material", qty: 1, w: 8 }
   ],
   industrial: [
     { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 9 },
@@ -47,7 +49,9 @@ const LOOT_TABLES = {
     { id: "clavos", name: "Clavos", kind: "material", qty: 50, w: 18 },
     { id: "clavadora", name: "Clavadora a gas", kind: "weapon",   qty: 1, w: 9 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1, w: 9 },
-    { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 8 }
+    { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1, w: 8 },
+    { id: "polvora", name: "Pólvora",            kind: "material", qty: 2, w: 10 },
+    { id: "rota",    name: "Arma inservible",    kind: "material", qty: 1, w: 8 }
   ],
   // comida y bebida: cocinas, almacenes, cafeterías
   food: [
@@ -90,7 +94,9 @@ const LOOT_TABLES = {
     { id: "plates",  name: "Chaleco con placas", kind: "armor",    qty: 1,  w: 12 },
     { id: "vest",    name: "Chaleco liviano",    kind: "armor",    qty: 1,  w: 10 },
     { id: "kit",     name: "Kit de calibración", kind: "supply",   qty: 1,  w: 12 },
-    { id: "scrap",   name: "Chatarra",           kind: "material", qty: 3,  w: 10 }
+    { id: "scrap",   name: "Chatarra",           kind: "material", qty: 3,  w: 10 },
+    { id: "polvora", name: "Pólvora",            kind: "material", qty: 4, w: 18 },
+    { id: "rota",    name: "Arma inservible",    kind: "material", qty: 1, w: 12 }
   ],
   lab: [
     { id: "cartucho", name: "Cartucho de filtro", kind: "supply",   qty: 1, w: 12 },

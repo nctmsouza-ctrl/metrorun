@@ -228,7 +228,7 @@ const CONFIG = {
       pieza:     { nombre: "Pieza de refuerzo", peso: 4, vale: 120 } // solo de noche, en las zonas peligrosas y los eventos (CONFIG.noche)
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
@@ -236,7 +236,7 @@ const CONFIG = {
       pistol: [2, 1, 1], revolver: [2, 1, 1], dardosCorta: [2, 1, 1], pistBengala: [2, 1, 1],
       tubo: [3, 1, 1], machete: [3, 1, 1], baston: [2, 1, 1], hacha: [4, 2, 1], barra: [4, 1, 1], almadena: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5], fuegos: [1, 1, 2], humo: [1, 1, 2],
-      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11],
+      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
       b9: [1, 1, 60], c12: [1, 1, 24], b556: [1, 1, 50], b308: [1, 1, 20], flechas: [1, 2, 12], clavos: [1, 1, 120], dardos: [1, 1, 12], pintura: [1, 1, 200],
       b38: [1, 1, 30], b22: [1, 1, 100], virotes: [1, 2, 9], beng12: [1, 1, 10],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1]
@@ -289,6 +289,65 @@ const CONFIG = {
     curaInfeccion: 3,         // nivel que cura la infección
     revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo
     venda: 15                 // vida que da una venda
+  },
+
+  /* ---- Taller de PM-01 (js/juego/taller.js): repara, fabrica y modifica armas con lo del alijo. Recetas y trueques: {id: cantidad} ---- */
+  taller: {
+    x: 55, y: -6.45, z: -44.6, r: 2.4, // el banco de trabajo (metro-real.js)
+    cuesta: [null, { rota: 2, herram: 1, scrap: 20 }, { pieza: 1, herram: 1, circuit: 10, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
+    // tiros o golpes que aguanta cada arma antes de quedar inservible. La que no está (el tubo, los lanzables) no se gasta
+    dura: { pistol: 400, subfusil: 800, arco: 200, bombeo: 180, clavadora: 800, fusil: 700, dardosCorta: 250, cerrojo: 150, dardosLarga: 200, recortada: 160, marcadora: 2000,
+      machete: 400, baston: 500, hacha: 300, barra: 500, almadena: 300, revolver: 250, pistBengala: 60, carabina: 500, ballesta: 160 },
+    avisa: 0.8,               // con esta fracción gastada avisa una vez
+    repara: 8,                // chatarra que cuesta reparar una rota; si está menos gastada, en proporción
+    rotaDano: 0.5,            // un arma cuerpo a cuerpo rota pega esto; una de fuego no dispara
+    rotaTope: 0.25,           // en red, cuánto del daño máximo creíble acepta el servidor de quien tiene un arma rota en la mano
+    // modificaciones, desde el nivel que dice: multiplican el dato del arma. sordo: volumen del tiro
+    mods: {
+      mira:        { nombre: "Mira", nivel: 3, cambia: { disp: 0.8, apunta: 0.5 }, cuesta: { circuit: 4, scrap: 4 }, en: ["pistol", "subfusil", "bombeo", "fusil", "revolver", "carabina", "clavadora", "ballesta"] },
+      cargador:    { nombre: "Cargador ampliado", nivel: 3, cambia: { cap: 1.5 }, cuesta: { scrap: 10, rota: 1 }, en: ["pistol", "subfusil", "bombeo", "fusil", "cerrojo", "carabina", "clavadora"] },
+      silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] }
+    },
+    // recetas: n unidades de id desde ese nivel del taller
+    hace: [
+      { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },
+      { id: "machete", n: 1, nivel: 1, cuesta: { scrap: 6 } },
+      { id: "hacha", n: 1, nivel: 1, cuesta: { scrap: 10 } },
+      { id: "barra", n: 1, nivel: 1, cuesta: { scrap: 12 } },
+      { id: "herram", n: 1, nivel: 1, cuesta: { scrap: 18, circuit: 2 } },
+      { id: "molotov", n: 1, nivel: 1, cuesta: { scrap: 2 } },
+      { id: "clavos", n: 40, nivel: 1, cuesta: { scrap: 1 } },
+      { id: "flechas", n: 4, nivel: 1, cuesta: { scrap: 1 } },
+      { id: "virotes", n: 3, nivel: 1, cuesta: { scrap: 1 } },
+      { id: "b9", n: 30, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
+      { id: "b38", n: 18, nivel: 2, cuesta: { scrap: 2, polvora: 2 } },
+      { id: "b22", n: 50, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
+      { id: "b556", n: 30, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
+      { id: "b308", n: 10, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
+      { id: "c12", n: 12, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
+      { id: "beng12", n: 3, nivel: 2, cuesta: { scrap: 1, polvora: 1 } },
+      { id: "plates", n: 1, nivel: 2, cuesta: { vest: 1, scrap: 12, circuit: 2 } },
+      { id: "clavadora", n: 1, nivel: 2, cuesta: { scrap: 10, circuit: 3 } },
+      { id: "revolver", n: 1, nivel: 2, cuesta: { rota: 2, scrap: 8 } },
+      { id: "carabina", n: 1, nivel: 3, cuesta: { rota: 3, scrap: 12 } }
+    ]
+  },
+  /* ---- Sobrevivientes de PM-01: cada uno abre su tienda por trueque (sin dinero) y pide un encargo. inicial: está desde el principio; los demás
+     llegan cuando los rescatan (sobrevivienteRescata). da y por salen y entran del alijo; el encargo es una vez por partida y su XP es para todos.
+     Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
+  oficios: {
+    armero: { nombre: "Lalo", oficio: "armero", inicial: true, x: 56.4, y: -6.85, z: -48, giro: 1.57, cuerpo: "ingeniero", traje: 2,
+      cambia: [{ da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 30 }, por: { rota: 1 } }, { da: { c12: 10 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
+      encargo: { pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 } },
+    medica: { nombre: "Inés", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
+      cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
+      encargo: { pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 } },
+    mecanico: { nombre: "Pinto", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "ingeniero", traje: 3,
+      cambia: [{ da: { circuit: 6 }, por: { disco: 1 } }, { da: { circuit: 12 }, por: { portatil: 1 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { scrap: 25 }, por: { bencina: 1 } }],
+      encargo: { pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 } },
+    cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "cantante", traje: 2,
+      cambia: [{ da: { energy: 3 }, por: { conservas: 1 } }, { da: { medkit: 1 }, por: { conservas: 2 } }, { da: { abrigo: 1 }, por: { joyas: 1 } }],
+      encargo: { pide: { conservas: 4 }, da: { energy: 4, medkit: 1 }, xp: 180 } }
   },
 
   /* ---- Base PM-01: regreso y alijo (Fase C.3; js/juego/ciclo-base.js) ---- */
@@ -497,8 +556,8 @@ const CONFIG = {
     cajas: [
       { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: 404.3, y: 0.15, z: -299, giro: 1.5708, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
       { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 157, y: 0.15, z: -336.7, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
-      { id: "reten", botin: "military", rotulo: "RETÉN", x: 94.5, y: 0.15, z: -263.7, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20 } },
-      { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 574, y: 0, z: -379.45, giro: 3.1416, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4 } },
+      { id: "reten", botin: "military", rotulo: "RETÉN", x: 94.5, y: 0.15, z: -263.7, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20, polvora: 3 } },
+      { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 574, y: 0, z: -379.45, giro: 3.1416, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4, polvora: 4 } },
       { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 161, y: 0.15, z: -458.7, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
       { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -84.5, y: 0.15, z: 62.7, giro: 3.1416, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
       { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -849.7, y: 0, z: 277.5, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
@@ -606,6 +665,7 @@ const CONFIG = {
     tope: 1.4,            // enemigos vivos a la vez (director.maxActivos)
     ritmo: 1.6,           // qué tan rápido reaparecen
     vision: 1.25,         // a cuántos metros ven
+    oido: 1.4,            // desde cuánto más lejos oyen un tiro
     // un escuadrón veterano por comunidad, más lejos del refugio que las patrullas. ronda: m más allá de la patrulla normal, sin pasar de maxRonda (hasta ahí llega su mapa de caminos)
     escuadron: { gente: [4, 6], nivel: 3, vida: 1.5, punteria: 1.3, xp: 1.5, ronda: 12, maxRonda: 186, armas: ["fusil", "fusil", "cerrojo", "bombeo", "subfusil"] },
     // zonas peligrosas: mejor botín (no más) y más guardia. y: desde qué altura · guardia: los que salen donde no hay un foco de Pesadillas

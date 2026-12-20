@@ -388,7 +388,7 @@ window.createSceneManager = function createSceneManager({
       // "caja": botín de la estación, mismo saqueo que en la calle (saqueo.js)
       for (const p of metroBase.puntos()) if (p.id === "caja") { const c = { tabla: p.tabla, da: {}, abre: 0 }; metroPoints.push({ ...p, fn: () => abrirCaja(c) }); }
       else metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : undefined,
-        fn: p.id === "salir" ? () => go("superficie") : () => { if (typeof openBackpack === "function") openBackpack(true); } });
+        fn: p.id === "salir" ? () => go("superficie") : () => tallerAbrir() });
       return;
     }
 

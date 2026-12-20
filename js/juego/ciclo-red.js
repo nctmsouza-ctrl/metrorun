@@ -8,7 +8,7 @@ const cicloTecla=()=>started&&!paused&&(!!keys[CONFIG.aire.teclaCartucho]||CIC.c
 // lo que el servidor necesita saber de mí; viaja con los comandos (redAdjuntar) solo cuando cambia
 function cicloAvisa(){CIC.carga=Math.ceil((backpack.weight()+avanzadaKilos()+estanqueKilos())/backpack.maxWeight()*100)/100;}
 function cicloAdjuntar(m){
-  const solo=red.jugadores.length<2,v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0],k=v.join();
+  const solo=red.jugadores.length<2,v=[CIC.carga,ciclo.aire.ahogo>0?1:0,cicloTecla()&&(solo?puedeLevantarse():!st.inmovil)?1:0,CIC.pide?1:0,clamp(backpack.armor,0,12)],k=v.join();
   if(k!==CIC.mandado){CIC.mandado=k;m.v=v;}
 }
 // la escena que se dibuja sigue a donde dice la física que estoy
@@ -57,7 +57,7 @@ function reanimaA(id){
 function cicloSuceso(e){
   const mio=e.j===red.id,a=ciclo.aire;
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
-  if(enfermeriaSuceso(e,mio))return;
+  if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio))return;
   if(e.t==="noche"){nocheVe(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
@@ -96,4 +96,4 @@ function alijoPide(que,id,n,cart=[]){
   if(que==="pon"&&id==="cartucho")for(let i=0;i<n;i++)misionPide("alijo","pon","cartucho:1:"+Math.round(cart[i]??AIRE_.cartuchos.basico));
   else misionPide("alijo",que,id+":"+n);
 }
-function alijoRed(a){ciclo.alijo={stock:a.stock,cart:a.cart.map(s=>nuevoCartucho("basico",s)),sacado:a.sacado,nivel:a.nivel||0,enf:a.enf||0};inventario.refrescar();}
+function alijoRed(a){ciclo.alijo={...a,cart:a.cart.map(s=>nuevoCartucho("basico",s))};inventario.refrescar();}

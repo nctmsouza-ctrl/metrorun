@@ -12,7 +12,7 @@ const vocMia=()=>prog.voc||"veterinario";
 const vocDe=a=>a.voc||a.afin||[];
 const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
 const esAfin=a=>vocDe(a).includes(vocMia());
-const armaInfo=()=>ARMAS[AR.id];
+const armaInfo=()=>armaMia(AR.id);
 const enMano=()=>typeof backpack!=="undefined"&&backpack?backpack:null;
 const armaCargada=()=>{const b=enMano();return b?b.cargador(AR.id):0;};
 const armaReserva=()=>{const b=enMano(),m=armaInfo().mun;return b&&m?b.quantity(m):0;};
@@ -295,16 +295,17 @@ function tubazo(j,id,a,dir,op){
   emitNoise(st.x,st.z,a.ruido,"golpe");
   return n;
 }
-const danoArma=()=>dmgMul()*(enMano()?.ajuste||1);
+const danoArma=()=>dmgMul()*(enMano()?.ajuste||1)*(armRota(ARMI,AR.id)?TAL_.rotaDano:1);
 /* ---- EL TIRO: único camino por el que un arma afecta al mundo (balas, perdigones, proyectiles y el golpe del tubo) ----
    No mira teclado, cámara, cargador ni cadencia: eso lo revisa antes quien llama (disparar, o el servidor en la etapa 2 de red).
    j: jugador que dispara (players) · id: clave de CONFIG.armas · dir: [x,y,z] unitario, sale desde el pecho de j
    op: mul multiplicador de daño · fuerza 0 a 1 (arco) · abanico en radianes · dist: m hasta lo que está en la mira · derriba (tubo)
    Devuelve false si el jugador o el arma no valen. */
 function dispararArma(j,id,dir,op={}){
-  const a=ARMAS[id];
+  const a=j?.local&&ARMAS[id]?armaMia(id):ARMAS[id];
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
   if(enRed)redTiro(id,dir,op);
+  if(j.local)armaGasta(id);
   if(!a.mun&&!a.lanza){tubazo(j,id,a,dir,op);return true;}
   const ox=j.st.x,oy=j.st.y+alturaTiro(j.st),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
   const boca=j.local&&!SIN_DIBUJO?bocaArma():_bp.set(ox+dir[0]*0.5,oy+dir[1]*0.5,oz+dir[2]*0.5),bx=boca.x,by=boca.y,bz=boca.z;
@@ -340,6 +341,7 @@ function disparar(fuerza=1){
   if(a.lanza)return arrojar(a);
   if(!a.mun)return golpear(a);
   if(AR.cd>0)return false;
+  if(armRota(ARMI,AR.id)){AR.cd=0.35;sfxArma(AR.id,"seco");toast("ARMA ROTA · REPÁRALA EN EL TALLER","#ffb347",true);return false;}
   const hay=b.cargador(AR.id);
   if(AR.rec){if(a.modo==="uno"&&hay>0)AR.rec=null;else return false;}
   if(hay<=0){
@@ -352,7 +354,7 @@ function disparar(fuerza=1){
   const m=apuntar(ox,oy,oz,a.alcance,AR.ap>0.5?0:CMB.ayudaPunteria),k=dispersion(a);
   encarar(Math.atan2(-m.d[0],-m.d[2]),0.45);K_ALZA=Math.asin(clamp(m.d[1],-1,1));
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
-  retroTiro(AR.id,a,fuerza);sfxArma(AR.id,"tiro",fuerza);
+  retroTiro(AR.id,a,fuerza);sfxArma(AR.id,"tiro",fuerza,a.sordo);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
   return true;
 }

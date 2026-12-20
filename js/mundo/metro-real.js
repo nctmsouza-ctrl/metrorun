@@ -476,7 +476,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     // radio de la guardia contra el mesón, y Rubén al lado, de cara a la bajada B y la escotilla (ruben-vista.js; el servidor solo conoce sus choques)
     const rx=57,rz=-55.2;pieza("radio",rx,F,rz,-Math.PI/2,[.72,.82,1.8]);pieza("bitacora",rx-.1,F+.7425,rz+.62,-Math.PI/2-.2,null,.75);pieza("silla",rx-.85,F,rz-.1,Math.PI/2);
     const ux=rx-.26,uz=rz+1.45;if(typeof RUBEN!=="undefined")RUBEN.pone(group,ux,F,uz,Math.atan2(ux-49,uz+54));
-    if(addCollider)addCollider(ux,F,uz,.5,1.6,.5);
+    if(addCollider)for(const [x,z] of[[ux,uz],...Object.values(CONFIG.oficios).filter(o=>o.inicial).map(o=>[o.x,o.z])])addCollider(x,F,z,.5,1.6,.5);
   }
   function hallLibre(){
     const F=MEZ,x0=MZ.x0;
@@ -675,7 +675,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function update(dt){
     if(!built)return;animT+=dt;
     if(st&&typeof st.y==="number")zone=st.y>MEZ-1.5?"base":st.y>DES-1.2?"mezz":"platform";
-    if(zone==="base"&&typeof RUBEN!=="undefined")RUBEN.mueve(dt);
+    if(zone==="base"&&typeof RUBEN!=="undefined"){RUBEN.mueve(dt);oficiosMueve(dt);}
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
   // cajas con algo que todavía sirve: cada jugador abre las suyas (escenas.js las engancha al saqueo de la calle)
@@ -695,7 +695,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     get zone(){return zone;},
     puntos(){return [
       {id:"salir",x:origin.x,y:MEZ+.3,z:origin.z,r:2.6,height:2.5,color:0xe8be74,txt:"Subir por la escotilla · Superficie"},
-      {id:"banco",x:55,y:MEZ+.4,z:-44.6,r:2.4,txt:"Banco de trabajo · Crafteo",propia:true},
+      {id:"banco",x:55,y:MEZ+.4,z:-44.6,r:2.4,txt:"TALLER",propia:true},
       ...BOTIN.map(([x,y,z])=>({id:"caja",x,y:y+.2,z,r:1.9,height:1.5,txt:"SAQUEAR · CAJA",propia:true,tabla:"civic"}))
     ];},
     planta:[[MZ.x0,MZ.z0,MZ.x1,MZ.z1,"base"],[62.2,-90.3,68.4,-71,"base"],[MZ.x0,Z(-1,15.7),XF,Z(1,15.7),"mezz"],[MZ.x0,Z(-1,kF),XF,Z(1,kF),"mezz"],

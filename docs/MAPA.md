@@ -3,21 +3,21 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 75 KB, 906 líneas
+## js/config.js — 80 KB, 966 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
-## js/juego/botin.js — 8 KB, 154 líneas
+## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
-`LOOT_TABLES:5` `LOOT_BY_KIND:109` `lootTableFor:133` `rollLoot:139`
+`LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
 
 ## js/juego/cuadricula.js — 6 KB, 111 líneas
 _medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
 `crearCuadricula:7` `hueco:13` `repartir:21`
 
-## js/backpack.js — 17 KB, 326 líneas
+## js/backpack.js — 18 KB, 328 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:17` `VIEJAS:28` `DEFAULT_ROLE:42` `MOCH:52` `ponerNivel:59` `rejilla:61` `add:77` `spend:86` `equipar:96` `darArma:102` `intentar:110` `tomarOtra:121` `ponerEnRanura:126` `sacarDeRanura:138` `soltar:146` `equipoInicial:161` `begin:177` `use:195` `craft:233` `recetas:244` `cargar:254` `exportState:266` `importState:270`
+`RAN:19` `VIEJAS:30` `DEFAULT_ROLE:44` `MOCH:54` `ponerNivel:61` `rejilla:63` `add:79` `spend:88` `equipar:98` `darArma:104` `intentar:112` `tomarOtra:123` `ponerEnRanura:128` `sacarDeRanura:140` `soltar:148` `equipoInicial:163` `begin:179` `use:197` `craft:235` `recetas:246` `cargar:256` `exportState:268` `importState:272`
 
 ## js/core/arranque.js — 4 KB, 69 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -774,9 +774,13 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo (ciclo-red.js)_
 `ENF_:6` `enfermeriaUsar:9` `enfermeriaTrae:23`
 
-## js/juego/armas.js — 25 KB, 424 líneas
+## js/juego/taller.js — 6 KB, 107 líneas
+_un tiro o golpe más; false si es de fuego y está rota: no dispara_
+`TAL_:8` `ARMI:14` `armUsa:18` `armaCon:25` `armGuarda:36` `armSaca:41` `armGuardado:50` `tallerGuardado:56` `armVer:66` `armTiro:68` `armTope:74` `tallerUsar:83` `sobrevivienteRescata:103`
+
+## js/juego/armas.js — 25 KB, 426 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:92` `MIRA:96` `apuntar:98` `dispersion:123` `desviar:130` `ESTELAS:138` `estela:144` `bocaArma:153` `VUELO:160` `lanzar:169` `CLAVADAS:187` `clavar:188` `updClavadas:195` `impacto:206` `AR_DUERME:218` `updVuelo:219` `encarar:267` `golpear:272` `tubazo:281` `dispararArma:304` `disparar:337` `K_ALZA:361` `armasEntrada:363` `updArmas:388` `sueltaMunicion:414`
+`ARMAS:7` `empunar:23` `cambiarArma:31` `recargar:36` `updRecarga:46` `RAYO:61` `rayoEnemigos:62` `tapado:92` `MIRA:96` `apuntar:98` `dispersion:123` `desviar:130` `ESTELAS:138` `estela:144` `bocaArma:153` `VUELO:160` `lanzar:169` `CLAVADAS:187` `clavar:188` `updClavadas:195` `impacto:206` `AR_DUERME:218` `updVuelo:219` `encarar:267` `golpear:272` `tubazo:281` `dispararArma:304` `disparar:338` `K_ALZA:363` `armasEntrada:365` `updArmas:390` `sueltaMunicion:416`
 
 ## js/juego/retroceso.js — 12 KB, 167 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -914,9 +918,9 @@ _vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guar
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:31` `misionesPoner:38` `misionLugar:46` `misionUsar:63` `misionXP:94` `redPasoMisiones:100` `misionesFoto:122` `misionesVer:132`
 
-## js/core/red-ciclo.js — 11 KB, 180 líneas
+## js/core/red-ciclo.js — 11 KB, 183 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoPaga:37` `alijoGasta:41` `alijoMejora:46` `alijoNuevo:52` `cicloKilos:66` `redCae:74` `cicloUsar:91` `redPasoCiclo:133`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:19` `pmDestino:21` `CIR:27` `caidoDist:29` `alijoPaga:37` `SALAS:39` `alijoGasta:42` `alijoMejora:47` `alijoNuevo:53` `cicloKilos:67` `redCae:75` `cicloUsar:92` `redPasoCiclo:135`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -938,9 +942,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:468` `startGame:469`
 
-## js/juego/ciclo-aire.js — 14 KB, 228 líneas
+## js/juego/ciclo-aire.js — 14 KB, 229 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:25` `mochilaPoner:36` `mochilaCantidad:37` `RADIO_NIVEL:40` `radioAire:42` `cicloSalir:56` `cicloLlegar:62` `caerEnCombate:73` `segundoAliento:82` `soltarBolsa:92` `recogerBolsa:106` `reaparecer:120` `columnaLuz:130` `BALIZA:138` `updBaliza:141` `BOLSA:146` `ponerBolsa:155` `hudAire:171` `updCiclo:195`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:26` `mochilaPoner:37` `mochilaCantidad:38` `RADIO_NIVEL:41` `radioAire:43` `cicloSalir:57` `cicloLlegar:63` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:107` `reaparecer:121` `columnaLuz:131` `BALIZA:139` `updBaliza:142` `BOLSA:147` `ponerBolsa:156` `hudAire:172` `updCiclo:196`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -965,6 +969,10 @@ _callado: se entró con el evento ya andando_
 ## js/juego/ciclo-base.js — 5 KB, 81 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:55` `alijoAbrir:66` `alijoInstalar:69`
+
+## js/juego/taller-vista.js — 5 KB, 81 líneas
+_una línea de la lista: qué cuesta (del alijo) y qué hace_
+`tallerPide:5` `tallerLista:20` `oficioLista:28` `bandejaAbre:34` `tallerAbrir:35` `oficioAbrir:36` `tallerSuceso:38` `armRecibe:47` `armaGasta:49` `armaEstado:56` `OFIV:63` `oficiosInstalar:65` `oficiosMueve:69`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 93 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1065,9 +1073,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:342` `buildMetroOnce:368`
 
-## js/core/red.js — 10 KB, 175 líneas
+## js/core/red.js — 10 KB, 176 líneas
 _de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:83` `redCuadro:92` `redEstado:131` `redPuertas:158` `redUsarTecla:165`
+`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:83` `redCuadro:92` `redEstado:131` `redPuertas:159` `redUsarTecla:166`
 
 ## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
@@ -1086,11 +1094,11 @@ _opciones: una por vocación; la Artista además elige rama_
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 
-## js/juego/inventario-vista.js — 25 KB, 420 líneas
+## js/juego/inventario-vista.js — 25 KB, 421 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
-`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:163` `avisar:172` `pasar:174` `tomarTodo:187` `usar:194` `dejar:201` `ordenar:208` `tomar:209` `suelta:210` `girar:211` `poner:219` `arrastrar:252` `fabricar:300` `cursorEn:303` `mover:310` `aceptar:342` `FLECHAS:355` `mando:374`
+`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:164` `avisar:173` `pasar:175` `tomarTodo:188` `usar:195` `dejar:202` `ordenar:209` `tomar:210` `suelta:211` `girar:212` `poner:220` `arrastrar:253` `fabricar:301` `cursorEn:304` `mover:311` `aceptar:343` `FLECHAS:356` `mando:375`
 
-## js/core/bucle.js — 6 KB, 136 líneas
+## js/core/bucle.js — 7 KB, 136 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
 `saveSession:8` `openBackpack:20` `closeBackpack:29` `prepararRefugio:67` `frame:85`
 

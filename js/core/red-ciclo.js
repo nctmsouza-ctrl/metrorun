@@ -35,8 +35,9 @@ const alijoTope=A=>CONFIG.base.alijo[A.nivel||0];
 const alijoKilos=A=>Object.entries(A.stock).reduce((t,[k,q])=>t+Math.max(0,cicloKilos(k))*q,0);
 const alijoXP=(id,n)=>n*(Math.max(0,cicloKilos(id))*CONFIG.base.xpPorKilo+(CONFIG.inventario.valor[id]?.vale||0));
 function alijoPaga(A,xp){const p=Math.max(0,xp-A.sacado);A.sacado=Math.max(0,A.sacado-xp);return p;}
-// lo que cuesta la mejora que sigue ("almacen", "enfermeria" o "mochila", desde el nivel n); null si ya es la última
-const mejoraCuesta=(que,n)=>(que==="almacen"?CONFIG.base.alijoCuesta[n+1]:que==="enfermeria"?ENF_.cuesta[n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
+// lo que cuesta la mejora que sigue ("almacen", "enfermeria", "taller" o "mochila", desde el nivel n); null si ya es la última
+const SALAS={almacen:["nivel",CONFIG.base.alijoCuesta],enfermeria:["enf",ENF_.cuesta],taller:["taller",TAL_.cuesta]}; // sala: dónde va su nivel en el alijo y qué pide cada uno
+const mejoraCuesta=(que,n)=>(SALAS[que]?SALAS[que][1][n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
 // paga c = {id: cantidad} con lo que hay en el alijo; false si falta algo
 function alijoGasta(A,c){
   if(!c||Object.entries(c).some(([id,q])=>(A.stock[id]||0)<q))return false;
@@ -45,13 +46,13 @@ function alijoGasta(A,c){
 }
 function alijoMejora(A,que,n){
   if(!alijoGasta(A,mejoraCuesta(que,n)))return false;
-  if(que==="almacen")A.nivel=n+1;else if(que==="enfermeria")A.enf=n+1;
+  if(SALAS[que])A[SALAS[que][0]]=n+1;
   return true;
 }
 // g: el guardado en el navegador de quien crea la partida
 function alijoNuevo(g){
   const A={stock:{},cart:[],sacado:0,nivel:0,enf:ENF_.nivel-1};
-  if(!g||typeof g!=="object"||!g.stock)return A;
+  if(!g||typeof g!=="object"||!g.stock)return tallerGuardado(A);
   if(Number.isInteger(g.nivel))A.nivel=clamp(g.nivel,0,CONFIG.base.alijo.length-1);
   if(Number.isInteger(g.enf))A.enf=clamp(g.enf,A.enf,ENF_.cuesta.length-1);
   let kg=0;
@@ -61,14 +62,14 @@ function alijoNuevo(g){
   }
   for(let i=0;i<(A.stock.cartucho||0);i++)A.cart.push(clamp(Number.isFinite(g.cart?.[i])?g.cart[i]:AIRE_.cartuchos.basico,0,AIRE_.cartuchos.militar));
   A.sacado=Number.isFinite(g.sacado)?clamp(g.sacado,0,1e4):0;
-  return A;
+  return tallerGuardado(A,g);
 }
 function cicloKilos(id){
   if(!CIR.kilos)CIR.kilos=createMetroBackpack(nuevoEstado(),hpMax,enMax,()=>{},{panel:{},title:{},items:{},workshop:{},recipes:{}}).items;
   return Object.hasOwn(CIR.kilos,id)?CIR.kilos[id].w||0:-1;
 }
-// lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó]
-const cicloValido=v=>Array.isArray(v)&&v.length===4&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3;
+// lo que avisa cada PC: [carga 0 a 1, se ahoga, tecla de levantar apretada, se desmayó, protección del chaleco]
+const cicloValido=v=>Array.isArray(v)&&v.length===5&&v.every(Number.isFinite)&&v[0]>=0&&v[0]<=3&&v[4]>=0&&v[4]<=12;
 // vida 0 en el servidor: queda caído y los demás pueden levantarlo (la llama hurt)
 // de: quién lo mató, en un duelo
 function redCae(j,k="caido",de=null){
@@ -104,12 +105,13 @@ function cicloUsar(w,j,[que,accion,dato],js){
     return true;
   }
   if(que==="enfermeria"){if(accion==="antidoto")infeccionFrena(j);else enfermeriaUsar(w,j,accion,js);return true;}
+  if(que==="taller"){if(!w.duelo)tallerUsar(w.alijo,j,accion,dato,js,e=>ev.push(["ciclo",e]));return true;}
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
   let n=Math.floor(+cuantos);
-  if(accion==="mejora"){ // dato: "almacen", "enfermeria" o "mochila:nivel que tiene"
-    const nv=id==="almacen"?A.nivel:id==="enfermeria"?A.enf:n;
-    if(s.pm&&!s.inmovil&&["almacen","mochila","enfermeria"].includes(id)&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
+  if(accion==="mejora"){ // dato: "almacen", "enfermeria", "taller" o "mochila:nivel que tiene"
+    const sala=Object.hasOwn(SALAS,id),nv=sala?A[SALAS[id][0]]:n;
+    if(s.pm&&!s.inmovil&&(sala||id==="mochila")&&Number.isInteger(nv)&&nv>=0&&alijoMejora(A,id,nv))ev.push(["ciclo",{t:"mejora",j:j.id,que:id,n:nv+1}]);
     return true;
   }
   if(!s.pm||s.inmovil||kg<0||!(n>0&&n<=500))return true;
@@ -117,14 +119,14 @@ function cicloUsar(w,j,[que,accion,dato],js){
     const cabe=kg?Math.min(n,Math.floor((alijoTope(A)-alijoKilos(A)+1e-6)/kg)):n;
     if(cabe<n)ev.push(["ciclo",{t:"sobra",j:j.id,id,n:n-Math.max(0,cabe),seg:+seg||0}]); // vuelve a su mochila
     if(cabe<=0)return true;
-    A.stock[id]=(A.stock[id]||0)+cabe;
+    A.stock[id]=(A.stock[id]||0)+cabe;armGuarda(A,j.arm,id);
     if(id==="cartucho")for(let i=0;i<cabe;i++)A.cart.push(clamp(+seg||0,0,AIRE_.cartuchos.militar));
     j.xpAlijo=(j.xpAlijo||0)+alijoPaga(A,alijoXP(id,cabe)); // se paga junto al terminar el paso
   }else if(accion==="saca"){
     n=Math.min(n,A.stock[id]||0);
     if(!n)return true;
     if(n<A.stock[id])A.stock[id]-=n;else delete A.stock[id];
-    A.sacado+=alijoXP(id,n);
+    A.sacado+=alijoXP(id,n);armSaca(A,j.arm,id);
     ev.push(["ciclo",{t:"saca",j:j.id,id,n,cart:id==="cartucho"?A.cart.splice(0,n):[]}]);
   }
   return true;
@@ -134,7 +136,8 @@ function redPasoCiclo(w,js,dt){
   redEnMundo(w,js,()=>{
     const ev=w.mis.ev;w.enfEspera=Math.max(0,(w.enfEspera||0)-dt);
     for(const j of js){
-      const s=j.st,[peso,ahogo,,desmayo]=j.ciclo;
+      const s=j.st,[peso,ahogo,,desmayo,chaleco]=j.ciclo;
+      j.armadura=chaleco||0;if(!j.arm)j.arm=armNueva();
       s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
       if(s.pm&&j.comp)j.comp.clear(); // volvió al refugio: la próxima salida los tiene todos
       infeccionPaso(j,dt);

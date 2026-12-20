@@ -69,7 +69,7 @@ function redPasoEnemigos(w,js,dt){
       j.st.invuln-=dt;
       j.cupo=Math.min(CR_.golpesPorSegundo,(j.cupo??CR_.golpesPorSegundo)+CR_.golpesPorSegundo*dt);
       if(j.ruido){emitNoise(j.st.x,j.st.z,j.ruido,"shot");j.ruido=0;}
-      const tope=redDanoTope(j.prog);
+      const tope=redDanoTope(j.prog)*armTope(j,dt);
       for(const [id,d,kx,kz,kb,stun,zona] of j.golpes.splice(0)){
         if(j.st.inmovil||j.st.pm)continue;
         const e=porId.get(id);

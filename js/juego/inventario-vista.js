@@ -27,7 +27,7 @@ const inventario=(()=>{
     if(r)i.classList.add("gira");
     return i;
   }
-  const cuenta=(id,n)=>armaDe(id)&&!armaDe(id).lanza?armaDe(id).mun?backpack.cargador(id)+"/"+armaDe(id).cap:"":n>1||G.piezas[id][2]>1?"×"+n:"";
+  const cuenta=(id,n)=>armaDe(id)&&!armaDe(id).lanza?armaDe(id).mun?backpack.cargador(id)+"/"+armaMia(id).cap:"":n>1||G.piezas[id][2]>1?"×"+n:"";
   function caja(n,x,y,id,r){const [w,h]=cu().lados(id,r);n.style.cssText=`left:calc(var(--c)*${x});top:calc(var(--c)*${y});width:calc(var(--c)*${w});height:calc(var(--c)*${h})`;}
   function pieza(p){
     const n=nodo("div","pz "+backpack.items[p.id].kind);
@@ -89,7 +89,7 @@ const inventario=(()=>{
     const F=C.piezas.filter(p=>p.x<0);
     fueraEl.hidden=!F.length;fueraEl.replaceChildren(nodo("span","","Sin lugar:"),...F.map(pieza));
     const L=hechuras();
-    fabrica.hidden=!L.length;fabrica.querySelector("h3").textContent=band?"Mejoras":"Fabricación";
+    fabrica.hidden=!L.length;fabrica.querySelector("h3").textContent=band?band.rotulo||"Mejoras":"Fabricación";
     fabrica.querySelector("ul").replaceChildren(...L.map((q,i)=>{
       const li=nodo("li"),b=nodo("button");b.type="button";b.disabled=!q.puede;b.dataset.f=i;
       if(cur&&cur.z==="fab"&&cur.i===i)b.className="cur";
@@ -123,7 +123,7 @@ const inventario=(()=>{
   function comparar(id){
     const a=armaDe(id),it=backpack.items[id];
     if(!a&&it.kind!=="armor")return null;
-    const otro=a?a.lanza?null:backpack.ranura(a.ranura):backpack.chaleco,de=q=>a?armaDe(q):backpack.items[q];
+    const otro=a?a.lanza?null:backpack.ranura(a.ranura):backpack.chaleco,de=q=>a?backpack.quantity(q)?armaMia(q):armaDe(q):backpack.items[q];
     const grupo=Object.keys(backpack.items).filter(q=>a?armaDe(q)?.ranura===a.ranura:backpack.items[q].kind==="armor").map(de),contra=otro&&otro!==id?otro:null;
     const t=nodo("div","datos");
     if(contra)t.append(nodo("p","","Comparado con "+backpack.items[contra].name));
@@ -148,6 +148,7 @@ const inventario=(()=>{
     if(q.b)izq.append(nodo("p","chico",(q.b.n>1?"Hay "+q.b.n+" · ":"")+num(q.b.n*it.w)+" kg"+(it.limit&&n?" · llevas "+n:"")));
     else if(it.limit)izq.append(nodo("p","chico","Llevas "+n+" · "+num(n*it.w)+" kg"));
     if(it.kind==="valor")izq.append(nodo("p","chico","Al guardarlo: +"+Math.round(alijoXP(q.id,1))+" XP"));
+    const estado=!q.b&&n&&armaEstado(q.id);if(estado)izq.append(nodo("p","chico",estado));
     const boton=(t,f,clase)=>{const b=nodo("button",clase,t);b.type="button";b.addEventListener("click",f);bot.append(b);};
     if(!lleva&&q.b){
       boton("Tomar",()=>pasar(q));
@@ -395,7 +396,7 @@ const inventario=(()=>{
     // con algo abierto al lado el mundo sigue andando
     get sigue(){return!!band;},
     abrir(banco,otra=null){
-      $("backpackTitle").textContent=backpack.banco(banco)?"Banco de trabajo":"Mochila";
+      $("backpackTitle").textContent=backpack.banco(banco)?"Banco de trabajo":otra?.nombre||"Mochila";
       band=otra;buscaT=0;hp0=st.hp;otro.scrollTop=0;
       sel=mira=cur=previo=aprieta=null;suelta();nota="";conMando=false;
       el.hidden=false;ayuda();dibujar();campo.focus({preventScroll:true});

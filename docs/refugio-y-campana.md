@@ -18,6 +18,8 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 
 **Enfermería, hecha (2026-12-19), por jugar:** la camilla con biombo y cruz verde, al sur de la radio de Rubén. E atiende y Q fabrica. Su nivel es de la sala y se mejora en el alijo, como el almacén (`CONFIG.enfermeria.cuesta`). Nivel 1: cura hasta el 70 % de la vida; 2: cura toda y fabrica un botiquín y dos vendas con chatarra y un circuito del alijo; 3: cura la infección y trae de vuelta a un compañero caído con 20 % de vida, cada 5 min. Reglas en `js/juego/enfermeria.js`. Prueba: `node tests/infeccion.js`.
 
+**Taller y trueque, hechos (2026-12-19), por jugar:** el banco de trabajo es el taller; E lo abre al lado de la mochila y todo se paga con el alijo de la sala. Nivel 1: reparar, chalecos, cuerpo a cuerpo y herramientas; 2: munición con chatarra y pólvora; 3: mira, cargador ampliado y silenciador. Lalo, el armero, cambia cosas sin dinero y pide un encargo; médica, mecánico y cocinera ya tienen tienda, pero llegan cuando una misión de rescate llame a `sobrevivienteRescata(w, oficio)`. Todo en `CONFIG.taller` y `CONFIG.oficios`.
+
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Deje bajar antes de subir».
 2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.
