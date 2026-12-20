@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=33; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=34; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},

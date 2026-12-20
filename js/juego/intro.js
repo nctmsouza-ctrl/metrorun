@@ -73,7 +73,7 @@ function introPaso(p,dt,js){
   if(p.fase===INT_F.cine){
     if(!p.malos.length)introCerco(p);
     p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(p.t/INT_.cine,0,1));
-    if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;for(const e of p.malos)e.pisaT=6;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
+    if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
   for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3)n++;p.punto.set(j.id,n);}

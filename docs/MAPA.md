@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 93 KB, 1063 líneas
+## js/config.js — 93 KB, 1065 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -942,9 +942,9 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _g: lo guardado_
 `INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introElias:34` `introCae:40` `introUsar:47` `introLimpia:52` `introTermina:53` `introCerco:55` `introPaso:66` `INT_COME:85` `introPiensa:87`
 
-## js/juego/intro-jefes.js — 11 KB, 146 líneas
+## js/juego/intro-jefes.js — 14 KB, 182 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTecho:30` `introTrepa:32` `introAzotea:40` `introJefe:55` `INT_ATACA:88` `C_HOR:116` `introDirige:118` `introGrupos:127`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTecho:30` `introTrepa:32` `introAzotea:40` `INT_GIRA:58` `introPuesto:59` `introAparta:68` `INT_GRITA:76` `introJefe:77` `INT_ATACA:115` `C_HOR:143` `INT_ZARPA:145` `introZarpa:146` `introDirige:155` `introGrupos:163`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_

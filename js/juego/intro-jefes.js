@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/intro-jefes.js — la huida de «El filtro»: los cinco jefes juntos detrás de los jugadores, sus ataques por turnos y los que salen al paso.
    No usan su cabeza de siempre (están hechos para pelear cada uno en su lugar): aquí corren por la ruta a unos metros del último y atacan de a uno, siempre
-   donde el jugador va a estar, con marca y tiempo para esquivar. Quien corre y esquiva, se salva; quien se para, los tiene encima.
+   donde el jugador va a estar, con marca y tiempo para esquivar. Quien corre y esquiva, se salva; a quien se para, o ya llegó a la escotilla, lo rodean sin encimarse (J.r, J.para) y le pegan de cerca.
      Ariete       tira un bloque desde la azotea: al caer, una onda que se salta          Sudario    aparece adelante y grita alto: se pasa deslizándose
      Tendido      tres rayos seguidos donde uno pisa: hay que cambiar de rumbo     Ahogado    una fila de columnas de agua que cruza la calle, con un hueco
      Hora Punta   arranca puertas de tren y las tira: frenar o abrirse
@@ -14,7 +14,7 @@ function introJefes(p){ // en un arco detrás de los jugadores, mirándolos
   const a0=introEn(0).a+Math.PI,C=INT_.despierta;
   for(const k of INT_JEFES){
     const J=INT_.jefes[k],a=a0+J.ang,r=INT_.caza.de+J.lejos,e=spawnZombieAt(k,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,{lvl:1,forzar:true,bossName:INT_ROT[k]?INT_ROT[k]():undefined});
-    Object.assign(e,{intro:"jefe",ang:a,jk:k,u:-r,announced:true,hp:INT_HP,max:INT_HP,pisaT:0,sig:[]});
+    Object.assign(e,{intro:"jefe",ang:a,jk:k,u:-r,announced:true,hp:INT_HP,max:INT_HP,sig:[],pq:0});
     if(e.ten)Object.assign(e.ten,{sup:0,tr:null});
     e.g.rotation.y=introYaw(a+Math.PI);introPone(e,"anda");p.malos.push(e);
   }
@@ -22,7 +22,7 @@ function introJefes(p){ // en un arco detrás de los jugadores, mirándolos
 // alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va
 function introRetrocede(p,u){
   const q=introEn(u);p.espera=Math.max(p.espera,INT_.ataques.respiro);
-  for(const e of p.malos.slice())if(e.intro==="jefe"){e.u=Math.min(e.u,u-24);e.sig=[];e.pisaT=2;}
+  for(const e of p.malos.slice())if(e.intro==="jefe"){e.u=Math.min(e.u,u-24);e.sig=[];p.zarpa=2;}
     else if(!e.intro&&Math.hypot(e.x-q.x,e.z-q.z)<14){if(enemies.includes(e))removeEnemy(e);p.malos.splice(p.malos.indexOf(e),1);}
 }
 /* ---- azoteas ---- */
@@ -52,25 +52,52 @@ function introAzotea(e,p,dt){
   }
   e.y=groundYAt(e.x,e.z,1);e.g.position.set(e.x,e.y+e.air,e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
+/* ---- que no se encimen ---- */
+const introOtros=(e,p)=>p.malos.filter(o=>o!==e&&o.intro==="jefe");
+// su lugar alrededor de quien se detuvo: del lado de donde vienen, sin paredes ni otro jefe en ese espacio
+const INT_GIRA=[0,0.35,-0.35,0.7,-0.7,1.05,-1.05,1.4,-1.4,1.8,-1.8,2.3,-2.3];
+function introPuesto(e,p,s){
+  const J=INT_.jefes[e.jk],a0=introEn(p.tras.intU).a+Math.PI,O=introOtros(e,p).filter(o=>o.pu),sitio=(g,d)=>({x:s.x+Math.cos(a0+J.ang*1.3+g)*d,z:s.z+Math.sin(a0+J.ang*1.3+g)*d,g,d});
+  const cabe=q=>O.every(o=>Math.hypot(o.pu.x-q.x,o.pu.z-q.z)>J.r+INT_.jefes[o.jk].r+0.4),libre=q=>{const r=J.r*0.6;return!qBoxes(q.x-r,q.x+r,q.z-r,q.z+r).some(b=>b.tag!=="f"&&b.y1>2&&b.y0<6);};
+  if(e.pu){const q=sitio(e.pu.g,e.pu.d);if(cabe(q)&&libre(q))return q;} // si el que tenía sirve, no se mueve de ahí
+  let plan=null;
+  for(const m of [0,4,8,13])for(const g of INT_GIRA){const q=sitio(g,J.para+m);if(!cabe(q))continue;if(libre(q))return q;plan=plan||q;}
+  return plan||sitio(0,J.para+16);
+}
+// si igual se tocan, se apartan: el más chico cede más
+function introAparta(e,p,x,z,y){
+  const r=INT_.jefes[e.jk].r;
+  for(const o of introOtros(e,p)){
+    const R=INT_.jefes[o.jk].r,m=r+R,dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d>=m||Math.abs(y-(o.air||0))>6)continue;
+    const k=(m-d)*R/m,c=d>0.01?dx/d:Math.cos(e.ang),s=d>0.01?dz/d:Math.sin(e.ang);x+=c*k;z+=s*k;
+  }
+  return[x,z];
+}
+const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[26.4,"grita"],tendido:[28,"corona"],horapunta:[30.4,"despierta"]}; // en la escena, cada uno se hace notar
 function introJefe(e,p,dt){
   const J=INT_.jefes[e.jk],Z=INT_.caza,a=introEstado(e),C=INT_.despierta;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;let v=0,x=e.x,z=e.z,mira;
   while(e.sig.length&&a.t>=e.sig[0][0]){const [,acc,f]=e.sig.shift();introPone(e,acc);if(f)f();}
   const lejos=e.sal&&e.sal.t>0;
   if(p.fase===INT_F.cine){
-    const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;e.u=-r*Math.cos(J.ang);mira=e.ang+Math.PI;
+    const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;{const [g,q]=INT_GRITA[e.jk];if(p.t>=g&&!e.grito){e.grito=true;introPone(e,q);e.sig=[[1.8,"anda"]];}}e.u=-r*Math.cos(J.ang);mira=e.ang+Math.PI;
   }else if(lejos){e.sal.t-=dt;x=e.sal.x;z=e.sal.z;e.u=introVa_m(x,z);e.lat=0;const s=p.tras?p.tras.st:C;mira=Math.atan2(s.z-z,s.x-x);} // el Sudario, adelante
   else if(p.tras){
-    const s=p.tras.st,corre=clamp(Math.hypot(s.vx,s.vz)/6,Z.quieto,1),T=J.techo&&e.u>J.techo.de&&e.u<J.techo.a&&corre>0.5?J.techo:null,falta=p.tras.intU-(T||J).atras*corre-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);
-    e.u+=vel*dt;const q=introEn(Math.max(0,e.u)),lado=T?T.m:J.m*corre*clamp(q.w/6,0,1);
+    const s=p.tras.st,T=J.techo&&e.u>J.techo.de&&e.u<J.techo.a?J.techo:null,falta=p.tras.intU-(T||J).atras-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);
+    e.pq=Math.hypot(s.vx,s.vz)<2?e.pq+dt:0;
+    if(e.pq>0.5||p.tras.intU>INT_TOTAL-Z.fin){ // lo rodean
+      if(!e.pu||(e.puT-=dt)<=0){e.puT=0.5;e.pu=introPuesto(e,p,s);}
+      const dx=e.pu.x-e.x,dz=e.pu.z-e.z,d=Math.hypot(dx,dz),w=Math.min(d,(d>14?Z.max:Z.rodea)*dt*(a.acc==="anda"?1:0.4));if(d>0.05){x+=dx/d*w;z+=dz/d*w;}
+      const u=introVa_m(x,z),b=introEn(u);e.u=u;e.lat=(z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a);
+    }else{
+    e.pu=null;e.u+=vel*dt;const q=introEn(Math.max(0,e.u)),lado=T?T.m:J.m*clamp(q.w/6,0,1);
     e.lat=(e.lat||0)+clamp(lado-(e.lat||0),-11*dt,11*dt);q.x-=Math.sin(q.a)*e.lat;q.z+=Math.cos(q.a)*e.lat;
     if(e.u<0){const b=introEn(0).a;q.x+=Math.cos(b)*e.u;q.z+=Math.sin(b)*e.u;}
     const k=Math.min(1,4*dt);x=lerp(e.x,q.x,k)+Math.cos(q.a)*vel*dt*(1-k);z=lerp(e.z,q.z,k)+Math.sin(q.a)*vel*dt*(1-k);
     if(Math.hypot(q.x-e.x,q.z-e.z)>40){x=q.x;z=q.z;}
+    }
     mira=Math.atan2(s.z-z,s.x-x);
-    // si lo alcanzan, lo pisan
-    if((e.pisaT-=dt)<=0)for(const j of players)if(!trenAbajo(j)&&Math.hypot(j.st.x-x,j.st.z-z)<Z.pisa+(e.r||1)*0.4&&j.st.y<groundYAt(x,z)+3){
-      const d=Math.hypot(j.st.x-x,j.st.z-z)||1;hurt(Z.dano,j);j.st.vx+=(j.st.x-x)/d*9;j.st.vz+=(j.st.z-z)/d*9;e.pisaT=Z.cada;}
   }
+  if(!lejos)[x,z]=introAparta(e,p,x,z,e.air||0);
   v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(mira!==undefined)ariEncara(e,mira,4,dt);
   let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos)y=introTrepa(e,x,z,y,dt);else e.yo=y;
   if(e.ten){Object.assign(e.ten.B,{x,y,z});e.ten.sup=0;tenCuerpo(e);}
@@ -87,13 +114,13 @@ const introLanza=(e,L,A,tipo,suelta,arco)=>ZA.lanza(e,{L,t:A.aviso,tipo,suelta,a
 const introCae_=(e,donde,A,col,son)=>ZA.racimo(e,{donde,r:A.radio,wind:A.aviso,dmg:A.dano,junta:0,tope:1,col,son});
 const INT_ATACA={
   ariete(e,j){
-    const A=INT_.onda,q=introEn(j.intU+Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante),c=introCirculo(q.x,q.z);
+    const A=INT_.onda,v=Math.hypot(j.st.vx,j.st.vz),q=v<2?j.st:introEn(j.intU+v*A.aviso+A.delante),c=introCirculo(q.x,q.z);
     introPone(e,"arranca");e.sig=[[ARI.escombro.aviso,"anda"]];introCae_(e,[c],A,0xff7a3a,"martillazo");introLanza(e,[c],A,"roca",ARI.escombro.aviso*0.97,3);
     ZA.later(A.aviso,()=>{if(enemies.includes(e))ZA.onda(c.x,c.z,{max:A.max,v:A.v,dmg:A.dano,col:0xff7a3a,h:0.7});});
   },
   sudario(e,j){
     const A=INT_.rayo,q=introEn(Math.min(INT_TOTAL-20,j.intU+Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante*0.55),0.5);
-    e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.obj=j;e.g.rotation.y=introYaw(q.a+Math.PI);
+    e.obj=j;if(j.intU<INT_TOTAL-INT_.caza.fin){e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.g.rotation.y=introYaw(q.a+Math.PI);} // cerca de la escotilla grita desde donde está
     e.sud.alto=true;introPone(e,"inhala");e.sig=[[A.aviso,"grita"],[A.dura+0.3,"anda"]];
     ZA.rayo(e,{alto:true,wind:A.aviso,dur:A.dura,sweep:A.abre,len:A.largo,dmg:A.dano,col:0xd8e0b0});
   },
@@ -114,13 +141,22 @@ const INT_ATACA={
   }
 };
 const C_HOR=8; // m adelante de ella donde baja la mano (solo la pose)
+// el que tiene a alguien al alcance le pega ahí mismo, con marca: quedarse parado sale caro
+const INT_ZARPA={ariete:"martinete",ahogado:"palma",tendido:"pisa",sudario:"barre",horapunta:"alza"};
+function introZarpa(p,F,dt){
+  if((p.zarpa-=dt)>0)return;const A=INT_.zarpa;
+  for(const j of F)for(const e of p.malos){
+    if(e.intro!=="jefe"||introEstado(e).acc!=="anda"||e.jk===p.zult||(e.air||0)>3||Math.hypot(e.x-j.st.x,e.z-j.st.z)>INT_.jefes[e.jk].r+A.llega)continue;
+    const q=introVa_a(j.st,0.3);p.zarpa=A.cada;p.zult=e.jk;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[0.6,"manotazo"],[0.8,"anda"]]:[[A.aviso+0.35,"anda"]];introCae_(e,[introCirculo(q.x,q.z)],A,0xff4a2a,"martillazo");return;
+  }
+  p.zult=null;
+}
 // de a uno, en ronda: primero los que ya están en juego a esta altura, y cada vez más seguido
 function introDirige(p,F,dt){
-  if((p.espera-=dt)>0)return;
+  introZarpa(p,F,dt);if((p.espera-=dt)>0)return;
   const A=INT_.ataques,j=F[p.turno%F.length],k=j.intU/INT_TOTAL;p.espera=lerp(A.cada[0],A.cada[1],k);
-  if(j.intU>INT_TOTAL-34)return; // ya llegó a la escotilla
-  const L=p.malos.filter(e=>e.intro==="jefe"&&k>=INT_.jefes[e.jk].desde&&introEstado(e).acc==="anda"&&e.jk!==p.ult);
-  if(!L.length){p.ult=null;return;}
+  let L=p.malos.filter(e=>e.intro==="jefe"&&k>=INT_.jefes[e.jk].desde&&introEstado(e).acc==="anda");
+  if(L.length>1)L=L.filter(e=>e.jk!==p.ult);if(!L.length)return;
   const e=L[(simRnd()*L.length)|0];p.ult=e.jk;p.turno++;INT_ATACA[e.jk](e,j);
 }
 // Pesadillas de siempre que esperan en cada bengala desde la segunda; las que quedan atrás se van
