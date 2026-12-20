@@ -30,9 +30,10 @@ const INT_LUZ={on:false,x:0,y:0,z:0,k:0};
 function introLuz(l){if(!INT_LUZ.on)return;l.position.set(INT_LUZ.x,INT_LUZ.y,INT_LUZ.z);l.color.setHex(0xff3d22);l.distance=24;l.decay=1.3;l.intensity=INT_LUZ.k*(2.6+0.9*Math.sin(tAmb*31)*Math.sin(tAmb*17.3));}
 // el foco de cada toma: [desde s, foco (m, o "el" = la cara de él), abre]
 const INT_FOCO=[[0,"el",9],[8,"el",4],[13,"el",9],[16.6,0.35,7],[INT_PINCHA,"el",10],[22,"el",6],[24.6,20,5],[26,"el",4],[INT_CAE+0.2,"el",6],[33.4,"yo",3],[34.6,"yo",0]];
+const _jH=new THREE.Vector3(),_jC=new THREE.Vector3(),_jD=new THREE.Vector3(),_jD2=new THREE.Vector3(),_jU=new THREE.Vector3(),_jN=new THREE.Vector3(),_jP=new THREE.Vector3(),_jY=new THREE.Vector3(0,1,0);
 function introJeringa(){
   const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.1,...o}),cil=(r,h,y,M)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),M);o.position.y=y;g.add(o);return o;};
-  cil(0.016,0.1,0,m(0xcfe0dc,{transparent:true,opacity:0.45}));g.userData.liq=cil(0.013,0.08,-0.008,m(0xd8a23a,{emissive:0x6a4208}));g.userData.emb=cil(0.006,0.09,0.085,m(0xd8d8d2));cil(0.022,0.006,0.05,m(0xd8d8d2));cil(0.002,0.06,-0.08,m(0xe8eef0,{metalness:0.9}));cil(0.019,0.014,-0.048,m(0xa8322a));
+  cil(0.016,0.1,0,m(0xcfe0dc,{transparent:true,opacity:0.45}));g.userData.liq=cil(0.013,0.08,-0.008,m(0xd8a23a,{emissive:0x6a4208}));g.userData.emb=cil(0.006,0.09,0.085,m(0xd8d8d2));cil(0.022,0.006,0.05,m(0xd8d8d2));cil(0.002,0.06,-0.08,m(0xe8eef0,{metalness:0.9}));cil(0.019,0.014,-0.048,m(0xa8322a));g.userData.tapa=cil(0.006,0.07,-0.085,m(0xe8a23a));
   g.visible=false;return g;
 }
 // los gestos de él, según la hora: {P: articulaciones, w: cuánto}
@@ -41,7 +42,7 @@ function introGesto(t){
   if(t>=12.6&&t<16.6)return{para:true,w:s((t-12.6)/0.6)*(1-s((t-16.1)/0.5)),P:{shLX:1.15,elL:0.55,shRX:1.2,elR:0.75,hdRX:0.4,spRX:-0.32,chRX:-0.28}}; // deja de empujar y me pone el filtro con las dos manos
   if(t>=16.6&&t<22){ // saca la jeringa, la levanta y la clava
     const sube=s((t-17)/0.8),clava=clamp((t-INT_PINCHA+0.14)/0.14,0,1),q=clava*(1-s((t-20.6)/0.6));
-    return{para:true,w:s((t-16.6)/0.4)*(1-s((t-21.5)/0.5)),P:{shRX:lerp(lerp(0.5,2.35,sube),0.95,q),elR:lerp(lerp(1.6,1.1,sube),0.15,q),shLX:1.0,elL:0.3,spRX:-0.3-0.25*q,chRX:-0.25-0.2*q,hdRX:0.35}};
+    return{para:true,w:s((t-16.6)/0.4)*(1-s((t-21.5)/0.5))*(1-q),P:{shRX:lerp(0.5,2.35,sube),elR:lerp(1.6,1.1,sube),shLX:1.0,elL:0.3,spRX:-0.3-0.25*q,chRX:-0.25-0.2*q,hdRX:0.35}};
   }
   if(t>=22.4&&t<25.4)return{w:s((t-22.4)/0.5)*(1-s((t-24.8)/0.6)),P:{shRX:1.25,elR:0.35,hdRX:0.2,spRX:-0.12}}; // me tiende la credencial
   if(t>=26.1&&t<INT_CAE)return{w:s((t-26.1)/0.3)*0.9,P:{shLX:2.75+0.35*Math.sin(t*11),elL:0.25,shLZ:-0.35}}; // brazo en alto: que lo sigan a él
@@ -111,11 +112,19 @@ function introMira(dt){
   if(F.visible){F.position.copy(camera.localToWorld(_iv.set(0.1*(1-k),lerp(-0.2,-0.06,k),-lerp(0.8,0.17,suave(k)))));F.quaternion.copy(camera.quaternion);F.rotateZ(1.4*(1-suave((t-14.6)/0.8)));}
   intMascara.style.opacity=clamp((t-15.3)/0.4,0,1)*(tm===3||tm===4?1:0);
   // la jeringa: la muestra, la destapa el pulgar y la clava en el pecho
-  const J=G.jeringa;J.visible=tm===3&&t>17.1&&t<21.2;
-  if(J.visible){
-    const a=suave((t-17.1)/0.8),b=clamp((t-INT_PINCHA+0.14)/0.14,0,1),c=suave((t-INT_PINCHA)/0.8),s=suave((t-20.6)/0.5);
-    J.position.copy(camera.localToWorld(_iv.set(lerp(lerp(0.36,0.13,a),0.04,b),lerp(lerp(-0.3,0.07,a),-0.17,b)-0.25*s,lerp(-0.42,-0.4,b))));J.quaternion.copy(camera.quaternion);J.rotateZ(lerp(0.5,0.12,a)+0.04*Math.sin(t*9)*(1-b));J.rotateX(lerp(0.3,-0.35,b));
-    J.userData.emb.position.y=lerp(0.085,0.03,c);J.userData.liq.scale.y=Math.max(0.02,1-c);J.userData.liq.position.y=-0.008-0.04*c;
+  const J=G.jeringa;J.visible=t>17.1&&t<21.4;
+  if(J.visible){ // en su mano de verdad: la muestra con la aguja arriba, el pulgar bota la tapa, la alza y la baja de un golpe a mi pecho, empuja el émbolo y la saca
+    E.K.armR.wr.updateWorldMatrix(true,false);const H=_jH.setFromMatrixPosition(E.K.armR.wr.matrixWorld);CUERPO.chest.updateWorldMatrix(true,false);const C=_jC.setFromMatrixPosition(CUERPO.chest.matrixWorld);C.y+=0.06;
+    const b=clamp((t-INT_PINCHA+0.14)/0.14,0,1)*(1-suave((t-20.7)/0.4)),c=suave((t-INT_PINCHA-0.15)/1.1),tapa=t>18.25;
+    const d=_jD.subVectors(C,H).normalize(),arriba=_jU.set(0,1,0).lerp(_jD2.subVectors(camera.position,H).normalize(),0.35).normalize();
+    const nd=_jN.copy(arriba).multiplyScalar(-1).lerp(d,clamp((t-18.6)/0.4,0,1)).normalize(); // -y es la aguja: primero apunta al cielo, después a mí
+    J.quaternion.setFromUnitVectors(_jY.set(0,-1,0),nd);_jY.set(0,1,0);
+    J.position.copy(H).addScaledVector(nd,0.05+0.03*b); // siempre en su puño: al clavar baja las dos manos a mi pecho (postura de la RCP) y la aguja entra
+    if(t<18.25)J.position.addScaledVector(nd,0.006*Math.sin(t*40)*clamp((t-17.9)/0.3,0,1)); // golpecitos para sacar el aire
+    J.userData.tapa.visible=!tapa;J.userData.emb.position.y=lerp(0.085,0.03,c);J.userData.liq.scale.y=Math.max(0.02,1-c);J.userData.liq.position.y=-0.008-0.04*c;
+    if(pasa(18.25)){const p=J.localToWorld(_jP.set(0,-0.1,0));puff(p.x,p.y,p.z,6,0xd8a23a,0.15,1.2,-3,0.4);sfx("interact",{v:0.4});}
+    if(pasa(18.5)){const p=J.localToWorld(_jP.set(0,-0.12,0));puff(p.x,p.y,p.z,4,0xe0b050,0.1,0.9,-4,0.3);} // un chorrito por la punta
+    if(pasa(INT_PINCHA)){puff(C.x,C.y,C.z,5,0x5a0c0c,0.12,0.8,-3,0.4);st.shake=Math.max(st.shake||0,0.35);}
   }
   // abrir los ojos: negro, dos parpadeos y la vista que se aclara; un golpe de negro entre tomas
   let ojos=t<1.6?0:t<2.3?0.35*suave((t-1.6)/0.7):t<3?0.35*(1-suave((t-2.3)/0.7)):t<4.2?suave((t-3)/1.2):t>=5.6&&t<6?1-Math.sin((t-5.6)/0.4*Math.PI):1;
