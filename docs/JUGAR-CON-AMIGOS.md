@@ -12,8 +12,8 @@ Solo el anfitrión instala algo, una única vez. No hace falta cuenta ni tocar e
 1. Instala el programa del túnel: `winget install --id Cloudflare.cloudflared`
 2. Si hay una ventana vieja con `npm start`, ciérrala.
 3. En la carpeta del juego ejecuta `npm run tunel` y espera a que diga **Túnel listo**. Deja la ventana abierta.
-4. Abre http://127.0.0.1:3000, elige **Crear partida** y tu vocación.
-5. Copia la dirección que dice **Cloudflare (internet)** y mándasela a tu amigo. Él la abre, elige vocación y entra.
+4. Abre http://127.0.0.1:3000, elige **Nueva partida**, tu vocación y **Empezar**.
+5. Aprieta **Copiar invitación · Cloudflare (internet)** y mándasela a tu amigo. Él abre el enlace, elige vocación y entra.
 
 Ten en cuenta:
 - Los datos dan una vuelta por Cloudflare, así que puede sentirse más atraso que con Hamachi o Tailscale. Si molesta, usen una de esas.
@@ -48,14 +48,14 @@ Los pasos que siguen son para jugar en la misma casa o con una red privada.
 
 1. Si hay una ventana vieja con `npm start`, ciérrala.
 2. En la carpeta del juego ejecuta `npm start` y deja esa ventana abierta.
-3. Abre http://127.0.0.1:3000, elige **Crear partida** y tu vocación.
-4. Aparece la lista de direcciones. Aprieta **Copiar** en la de la red que comparten (Hamachi, Tailscale o Red local) y mándasela a tu amigo. Para volver a verla: Ajustes (T) → **Invitar amigos**.
+3. Abre http://127.0.0.1:3000, elige **Nueva partida**, tu vocación y **Empezar**.
+4. Aparece el código de la sala. **Copiar invitación** copia el código y el enlace de la mejor red (Hamachi antes que la de la casa); si comparten otra, usa el **Copiar** de esa fila. Mándasela a tu amigo. Para volver a verla: Ajustes (T) → **Invitar amigos**.
 
 Enciende Hamachi o Tailscale **antes** de crear la partida; si no, su dirección no sale en la lista.
 
 ## 3. Entrar (amigos)
 
-Abre el enlace que te mandaron, elige tu vocación y aprieta **Entrar**. La primera vez puede demorar un poco, porque baja el juego.
+Abre el enlace que te mandaron, elige tu vocación y aprieta **Entrar** (o Enter). Si ya tienes el juego abierto: **Unirse**, pega la invitación completa o solo el código, y Enter. La primera vez puede demorar un poco, porque baja el juego.
 
 ## Si el amigo no logra entrar
 

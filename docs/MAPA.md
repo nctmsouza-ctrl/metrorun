@@ -56,7 +56,7 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 
 ## js/core/postproceso.js — 16 KB, 218 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POSTFX:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:151` `pass:173` `renderPost:175`
+`POST_FABRICA:6` `setPostFX:7` `aoNivel:9` `n8Prepara:18` `AO_GLSL:30` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:151` `pass:173` `renderPost:175`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -751,12 +751,12 @@ _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del go
 _voc: vocación elegida en el menú (js/juego/menu.js)_
 `PROBADOR:7` `saveProg:19` `progNuevo:21` `progVolver:22` `partidaNueva:24` `CJ_:32` `crearJugador:63` `addPlayer:68` `removePlayer:74` `distJugadores:77` `overlaps:78` `toward:79` `respawnAt:84` `respawn:102`
 
-## js/core/teclas.js — 5 KB, 54 líneas
+## js/core/teclas.js — 5 KB, 57 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
-`TECLAS:6` `T_VENTANA:11` `T_NOMBRE:12` `T_MIAS:13` `teclaPone:20` `teclasGuarda:27` `teclasRestaura:28` `teclasRotula:30` `teclaTraduce:33`
+`TECLAS_GRUPOS:6` `TECLAS:13` `T_VENTANA:14` `T_NOMBRE:15` `T_MIAS:16` `teclaPone:23` `teclasGuarda:30` `teclasRestaura:31` `teclasRotula:33` `teclaTraduce:36`
 
-## js/core/entrada.js — 6 KB, 104 líneas
-`GAMEKEYS:6` `doUse:60` `readInput:64`
+## js/core/entrada.js — 6 KB, 105 líneas
+`GAMEKEYS:6` `doUse:61` `readInput:65`
 
 ## js/juego/avisos.js — 3 KB, 76 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
@@ -943,7 +943,7 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:232`
 
 ## js/core/red-comun.js — 8 KB, 108 líneas
-_vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id d_
+_vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:34` `RED_VER:36` `RED_VER_B:37` `redLeer:39` `redPoner:40` `redComandoValido:41` `redDestino:47` `redPaso:54` `redPasoYa:58` `redResorte:92` `redAparicion:94` `redHuella:103`
 
 ## js/core/red-misiones.js — 10 KB, 146 líneas
@@ -970,9 +970,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 21 KB, 500 líneas
+## js/juego/hud.js — 23 KB, 529 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `syncAudioUI:375` `lockPtr:468` `startGame:469`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:435` `ponerDist:436` `elegirDist:437` `POST_INP:442` `ajusteFabrica:451` `AJUSTE_FABRICA:460` `lockPtr:497` `startGame:498`
 
 ## js/juego/ciclo-aire.js — 14 KB, 229 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1113,9 +1113,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:342` `buildMetroOnce:368`
 
-## js/core/red.js — 10 KB, 176 líneas
-_de lo que se escribe o pega (IP, IP:puerto o enlace completo) a la dirección del WebSocket; null si no sirve._
-`RED_LIBRES:13` `redMensaje:14` `redDireccion:19` `redConectar:26` `redGuardado:55` `redComenzar:59` `redInfo:83` `redCuadro:92` `redEstado:131` `redPuertas:159` `redUsarTecla:166`
+## js/core/red.js — 11 KB, 191 líneas
+_mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
+`RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:70` `redComenzar:74` `redInfo:98` `redCuadro:107` `redEstado:146` `redPuertas:174` `redUsarTecla:181`
 
 ## js/juego/red-otros.js — 6 KB, 101 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
@@ -1124,13 +1124,17 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 ## js/juego/inicio-escena.js — 19 KB, 215 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
-## js/juego/habilidades-libro.js — 8 KB, 97 líneas
+## js/juego/habilidades-libro.js — 8 KB, 98 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
-`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:83`
+`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/menu.js — 8 KB, 130 líneas
+## js/juego/menu.js — 10 KB, 150 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:8` `BOTON:9` `mostrar:21` `abrir:52` `copiar:90`
+`TITULO:9` `BOTON:10` `mostrar:23` `abrir:56` `volver:65` `copiar:102` `copiaEn:111`
+
+## js/juego/menu-mando.js — 3 KB, 54 líneas
+_la ventana que está encima de todo; null: se está jugando_
+`MENU_NAV:5` `capa:7` `mueve:16` `mando:39`
 
 ## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
 
@@ -1142,7 +1146,7 @@ _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
 `saveSession:8` `openBackpack:20` `closeBackpack:29` `compilarEn:68` `prepararRefugio:75` `frame:90`
 
-## js/juego/probador.js — 2 KB, 38 líneas
+## js/juego/probador.js — 3 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`
 
 ## js/juego/medidor.js — 2 KB, 35 líneas

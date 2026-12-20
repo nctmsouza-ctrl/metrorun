@@ -3,15 +3,15 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const RED_VERSION=29; // subirlo si cambia el formato de los mensajes
-// vocaciones del menú. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
+// vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
-  {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",desc:"Liviana y rápida, con arco y cuerda a la espalda."},
-  {id:"ingeniero",nombre:"Ingeniero",color:"#d6a83c",icono:"img/retratos/engineer.jpg",desc:"Casco con foco, antena y un cajón lleno de herramientas."},
-  {id:"medica",nombre:"Médica",color:"#4fae80",icono:"img/retratos/medic.jpg",desc:"Capa clara, camilla y oxígeno: se la reconoce de lejos."},
-  {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/retratos/vet.jpg",desc:"Abrigo largo, manga de mordida y un perro de confianza."},
-  {id:"artista",nombre:"Artista",color:"#cf4f9f",ramas:[
-    {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/retratos/artist.jpg",desc:"Abrigo manchado, respirador y un tanque de pintura."},
-    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/retratos/singer.jpg",desc:"Audífonos y un parlante a la espalda que se escucha en toda la cuadra."}
+  {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
+  {id:"ingeniero",nombre:"Ingeniero",color:"#d6a83c",icono:"img/retratos/engineer.jpg",rol:"Defensa",desc:"Pone torretas, electrifica el suelo y devuelve la luz."},
+  {id:"medica",nombre:"Médica",color:"#4fae80",icono:"img/retratos/medic.jpg",rol:"Curación",desc:"Cura a distancia, limpia el aire y levanta a los caídos."},
+  {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/retratos/vet.jpg",rol:"Rastreo",desc:"Su perro muerde al que marca y huele el botín cercano."},
+  {id:"artista",nombre:"Artista",rol:"Distracción",color:"#cf4f9f",ramas:[
+    {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/retratos/artist.jpg",rol:"Cegar",desc:"Ciega con pintura, marca el camino y pinta refugios."},
+    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/retratos/singer.jpg",rol:"Atraer",desc:"Empuja con sonido, atrae a la horda y apura las recargas."}
   ],icono:"img/retratos/artist.jpg"}
 ];
 for(const v of VOCACIONES)for(const r of v.ramas||[])r.padre=v;

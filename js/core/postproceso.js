@@ -3,7 +3,7 @@
 "use strict";
 /* ===== Post-proceso: oclusión ambiental, bloom suave, tono de película, viñeta y grano ===== */
 // lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador
-const POSTFX=Object.assign({pelicula:100,grano:50,brillo:50,ao:"auto"},(function(){try{return JSON.parse(localStorage.getItem("cv_post")||"{}");}catch(e){return {};}})());
+const POST_FABRICA={pelicula:100,grano:50,brillo:50,ao:"auto"},POSTFX=Object.assign({...POST_FABRICA},(function(){try{return JSON.parse(localStorage.getItem("cv_post")||"{}");}catch(e){return {};}})());
 function setPostFX(k,v){POSTFX[k]=v;try{localStorage.setItem("cv_post",JSON.stringify(POSTFX));}catch(e){}if(k==="ao")resizePost();}
 // 0 apagada, 1 media (8 muestras), 2 alta (12), 3 N8AO; "auto" sigue la calidad gráfica
 function aoNivel(){const a=POSTFX.ao;return a==="n8"?3:a==="alta"?2:a==="media"?1:a==="apagada"?0:(qCfg().ao|0);}

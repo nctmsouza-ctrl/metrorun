@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>Metrorunners · Plaza de Maipú</title>
+<link rel="icon" href="data:,"><title>Metrorunners</title>
 <link rel="stylesheet" href="css/estilo.css">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/hud.css">
@@ -31,24 +31,29 @@
   <div id="radio" hidden><b id="radioQuien" class="cinta"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
   <div id="flash"></div>
   <div id="sceneFade"></div>
-  <div id="panel">
-    <button id="invitar" type="button" hidden>Invitar amigos</button>
-    <h2>Sonido</h2>
-    <div class="row"><label><span>Volumen general</span><span id="volv">75%</span></label><input id="vol" type="range" min="0" max="100" step="5" value="75"></div>
-    <button id="muteBtn" type="button">Silenciar</button><button id="unstuck" type="button">Destrabar jugador</button><button id="verLibro" type="button">Habilidades y teclas</button>
-    <h2 style="margin-top:14px">Ajustes de movimiento</h2>
-    <div id="sliders"></div>
-    <div class="row"><label>Resolución de la imagen</label>
-      <select id="res"><option value="nativa">La de tu monitor (la más nítida)</option><option value="1080">1080 líneas (más liviana)</option><option value="720">720 líneas (la de antes)</option><option value="540">540 líneas</option><option value="270">270 líneas (pixelada)</option></select></div>
-    <div class="row"><label>Calidad gráfica</label>
-      <select id="qual"><option value="alto">Alta (sombras finas, brillo y suavizado)</option><option value="medio">Media (sombras simples, brillo y suavizado)</option><option value="bajo">Baja (sin sombras, brillo ni suavizado)</option></select></div>
-    <div class="row"><label>Oclusión ambiental (sombra en rincones y bajo los objetos)</label>
-      <select id="aoSel"><option value="auto">Según la calidad gráfica</option><option value="alta">Alta</option><option value="media">Media (más liviana)</option><option value="n8">N8AO (nueva, a prueba)</option><option value="apagada">Apagada</option></select></div>
-    <div id="postSliders"></div>
-    <button id="reset" type="button">Restablecer</button><button id="copy" type="button" hidden>Copiar ajustes</button>
-    <div id="pruebas" hidden><h2 style="margin-top:14px">Pruebas</h2>
+  <div id="panel" class="lona" role="dialog" aria-labelledby="panelTitulo">
+    <header><h2 id="panelTitulo" class="cinta">Ajustes</h2><button id="panelCerrar" type="button">Cerrar</button></header>
+    <nav aria-label="Secciones"><button type="button" data-sec="imagen">Imagen</button><button type="button" data-sec="sonido">Sonido</button><button type="button" data-sec="camara">Cámara</button><button type="button" data-sec="movimiento" hidden>Movimiento</button><button type="button" id="verLibro">Teclas</button></nav>
+    <section id="sec-imagen">
+      <div class="row"><label for="qual">Calidad gráfica</label>
+        <select id="qual"><option value="alto">Alta</option><option value="medio">Media</option><option value="bajo">Baja (sin sombras ni suavizado)</option></select></div>
+      <div class="row"><label for="res">Resolución</label>
+        <select id="res"><option value="nativa">La del monitor</option><option value="1080">1080 líneas</option><option value="720">720 líneas</option><option value="540">540 líneas</option><option value="270">270 líneas (pixelada)</option></select></div>
+      <div class="row"><label for="distSel">Distancia de dibujo de interiores y detalles</label>
+        <select id="distSel"><option value="corta">Corta</option><option value="normal">Normal</option><option value="larga">Larga</option></select></div>
+      <div class="row"><label for="aoSel">Sombra en rincones</label>
+        <select id="aoSel"><option value="auto">Según la calidad</option><option value="alta">Alta</option><option value="media">Media</option><option value="n8">N8AO (a prueba)</option><option value="apagada">Apagada</option></select></div>
+      <div id="postSliders"></div>
+    </section>
+    <section id="sec-sonido" hidden>
+      <div class="row"><label for="vol"><span>Volumen general</span><span id="volv">75%</span></label><input id="vol" type="range" min="0" max="100" step="5" value="75"></div>
+      <button id="muteBtn" type="button">Silenciar</button>
+    </section>
+    <section id="sec-camara" hidden><div id="slCamara"></div></section>
+    <section id="sec-movimiento" hidden><div id="sliders"></div><button id="copy" type="button" hidden>Copiar ajustes</button><textarea id="json" readonly></textarea></section>
+    <div id="pruebas" hidden><h3>Pruebas</h3>
     <button id="lvlup" type="button">Subir de nivel</button><button id="pruebaJefe" type="button">Pelear con el jefe de la Torre</button> <button id="wipe" type="button">Borrar progreso</button></div>
-    <textarea id="json" readonly></textarea>
+    <footer><button id="reset" type="button">Restablecer</button><span><button id="unstuck" type="button" hidden>Destrabar jugador</button><button id="invitar" type="button" hidden>Invitar amigos</button></span></footer>
   </div>
   <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
   <div id="start">
@@ -56,31 +61,29 @@
     <div id="inicioVelo"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inicioGasto" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 6.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
     <div id="menuInicio">
-      <p class="linea"><i>PM<br>01</i>Estación Plaza de Maipú · Refugio</p>
+      <p class="linea"><i>PM<br>01</i>Plaza de Maipú</p>
       <h1>METRORUNNERS</h1>
-      <p class="lema">Bajo tierra se vive. Cada salida es una apuesta.</p>
-      <nav>
+      <nav aria-label="Menú">
         <button type="button" id="continueBtn" hidden><b>Continuar</b><small id="continueDonde"></small></button>
-        <button type="button" id="irSolo"><b>Jugar solo</b><small>Sin servidor</small></button>
-        <button type="button" id="redCrear"><b>Nueva partida</b><small>Solo o con amigos: pueden entrar cuando quieran</small></button>
-        <button type="button" id="redDuelo"><b>Duelo</b><small>Uno contra uno</small></button>
-        <button type="button" id="redUnirse"><b>Unirse</b><small>A la partida o al duelo de un amigo</small></button>
-        <button type="button" id="irProbador"><b>Probador</b><small>Mira y mueve los trajes de cada nivel</small></button>
+        <button type="button" id="irSolo"><b>Nueva partida</b></button>
+        <button type="button" id="redCrear"><b>Nueva partida</b></button>
+        <button type="button" id="redUnirse"><b>Unirse</b></button>
+        <button type="button" id="redDuelo"><b>Duelo</b></button>
+        <button type="button" id="irAjustes"><b>Ajustes</b></button>
       </nav>
-      <p class="sub">WASD o mando Xbox para moverte · E interactuar · I mochila · M mapa · T ajustes</p>
     </div>
     <form id="elige" hidden>
       <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2></header>
-      <fieldset id="eligeLista"><legend>Elige tu vocación</legend></fieldset>
+      <fieldset id="eligeLista"><legend>Vocación</legend></fieldset>
       <div id="eligeFicha">
         <h3 id="eligeNombre"></h3>
         <fieldset id="eligeRamas" aria-label="Rama" hidden></fieldset>
         <p id="eligeDesc"></p>
-        <fieldset id="eligeTraje" aria-label="Traje" hidden></fieldset>
         <p id="eligeHab" class="sub"></p>
+        <fieldset id="eligeTraje" aria-label="Traje"></fieldset>
+        <button type="button" id="irProbador">Probar los trajes</button>
         <div id="redDatos" hidden>
-          <label>Dirección de tu amigo <input id="redIp" type="text" placeholder="25.10.20.30" autocomplete="off" spellcheck="false" maxlength="120"></label>
-          <label>Código de la partida (si te lo dieron) <input id="redCod" type="text" maxlength="4" autocomplete="off" spellcheck="false"></label>
+          <label>Código o invitación <input id="redIp" type="text" placeholder="ABCD" autocomplete="off" spellcheck="false" maxlength="400"></label>
         </div>
         <button type="submit" id="eligeEntrar"></button>
         <p id="redMsg" role="status"></p>
@@ -88,12 +91,13 @@
     </form>
   </div>
   <div id="invita" role="dialog" aria-modal="true" aria-labelledby="invitaTitulo" hidden>
-    <section>
-      <h2 id="invitaTitulo">Invita a tus amigos</h2>
-      <p>Copia la dirección de la red que comparten y mándasela. La abre en su navegador, sin instalar el juego. Código: <b id="invitaCodigo"></b></p>
+    <section class="lona">
+      <h2 id="invitaTitulo" class="cinta">Invitar</h2>
+      <p class="sala">Sala <b id="invitaCodigo"></b></p>
+      <button type="button" id="invitaCopiar">Copiar invitación</button>
       <ul id="invitaLista"></ul>
-      <p class="sub">No cierres la ventana de npm: ahí corre la partida. Para invitar por internet sin Hamachi, ábrela con npm run tunel. Puedes volver aquí desde Ajustes (T).</p>
-      <button type="button" id="invitaCerrar">A jugar</button>
+      <p class="sub" id="invitaNota">Este PC es el servidor: no cierres su ventana mientras jueguen.</p>
+      <button type="button" id="invitaCerrar">Jugar</button>
     </section>
   </div>
   <div id="probador" class="t" hidden>
@@ -102,7 +106,7 @@
     <button type="button" id="probSalir">Salir</button>
   </div>
   <div id="redInfo" class="t"></div>
-  <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">VOLVER AL MENÚ</button></div>
+  <div id="redCaida" hidden><p>Se perdió la conexión con la partida.</p><button type="button" id="redRecargar">Volver al menú</button></div>
   <div id="backpack" role="dialog" aria-modal="true" aria-labelledby="backpackTitle" hidden>
     <section class="lona">
       <header><h2 id="backpackTitle" class="cinta">Mochila</h2><div id="yo"><div id="pwrap"></div><div><p><span id="lvl"></span> · nivel <b id="lvb">1</b></p><div id="xp"><i id="xpi"></i></div></div></div><div id="invPeso"><i></i><span></span></div><button id="invOrdenar" type="button">Ordenar (O)</button><button id="backpackClose" type="button">Cerrar (I)</button></header>
@@ -409,6 +413,7 @@
 <script src="js/juego/inicio-escena.js"></script>
 <script src="js/juego/habilidades-libro.js"></script>
 <script src="js/juego/menu.js"></script>
+<script src="js/juego/menu-mando.js"></script>
 <script src="js/juego/inventario-cuerpo.js"></script>
 <script src="js/juego/inventario-vista.js"></script>
 <script src="js/core/bucle.js"></script>

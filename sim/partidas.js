@@ -14,6 +14,7 @@ const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');
 
 const FIX = 1 / 60, MAX_COLA = 90, MAX_CONEXIONES = 64;
+const SIN_SALAS = 'Ese servidor no tiene ninguna sala abierta.';
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin las que se confunden (I, L, O, 0, 1)
 
 // direcciones de este equipo con las que otro puede entrar, rotuladas según la red: primero las que sirven por internet.
@@ -95,11 +96,11 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   function entrar(ws, m) {
     const codigo = String(m.codigo || '').toUpperCase();
     // el enlace del túnel es público: solo sirve para entrar a una partida ya creada y con su código
-    if (ws.porTunel && m.t === 'crear') return 'Por este enlace solo puedes unirte. La partida la crea el anfitrión en su PC.';
-    if (ws.porTunel && !codigo) return 'Falta el código de la partida: pídeselo a quien te invitó.';
-    if (ws.porTunel && !salas.has(codigo)) return 'No existe una partida con ese código.';
+    if (ws.porTunel && m.t === 'crear') return 'Por este enlace solo puedes unirte a una sala.';
+    if (ws.porTunel && !codigo) return 'Falta el código de la sala.';
+    if (ws.porTunel && !salas.has(codigo)) return `No existe la sala ${codigo.slice(0, 8)}. Revisa el código.`;
     const M = cargar();
-    if (m.v !== M.RED_VERSION || m.huella !== M.huella) return 'Tu versión del juego es distinta a la del anfitrión. Abre el juego desde la dirección del anfitrión en el navegador.';
+    if (m.v !== M.RED_VERSION || m.huella !== M.huella) return m.t === 'crear' ? 'El servidor tiene otra versión del juego: reinícialo.' : 'Tu versión es distinta: abre el enlace del anfitrión en el navegador.';
     if (!M.vocInfo(m.vocacion)) return 'Elige una vocación.';
     let sala; const cupo = s => s.mundo.duelo ? M.CONFIG.duelo.jugadores : M.CONFIG.jugador.maxJugadores;
     if (m.t === 'crear') {
@@ -109,10 +110,10 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       else if (m.duelo !== true && m.hora >= 0 && m.hora < 24) sala.mundo.hora = m.hora; // ?hora= de quien la crea
       else if (m.duelo === true) M.dueloMundo(sala.mundo); // los jugadores se dañan entre ellos: js/core/red-duelo.js
     } else {
-      if (!codigo && salas.size > 1) return 'Hay varias partidas abiertas: escribe el código de la tuya.';
+      if (!codigo && salas.size > 1) return 'Hay varias salas abiertas: escribe el código.';
       sala = codigo ? salas.get(codigo) : [...salas.values()][0];
-      if (!sala) return codigo ? 'No existe una partida con ese código.' : 'Todavía no hay ninguna partida creada en ese equipo.';
-      if (sala.jugadores.length >= cupo(sala)) return `La partida está llena (${cupo(sala)} jugadores).`;
+      if (!sala) return codigo ? `No existe la sala ${codigo.slice(0, 8)}. Revisa el código.` : SIN_SALAS;
+      if (sala.jugadores.length >= cupo(sala)) return `La sala ${sala.codigo} está llena (${cupo(sala)} de ${cupo(sala)}).`;
     }
     let lugar = 0; while (sala.jugadores.some(j => j.lugar === lugar)) lugar++;
     const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
@@ -270,7 +271,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         return;
       }
       if ((m.t !== 'crear' && m.t !== 'unirse') || esperando) return;
-      if (m.t === 'unirse' && !salas.size) return enviar(ws, { t: 'error', texto: 'Todavía no hay ninguna partida creada en ese equipo.' });
+      if (m.t === 'unirse' && !salas.size) return enviar(ws, { t: 'error', texto: SIN_SALAS });
       esperando = true;
       if (!mundo && !ws.porTunel) enviar(ws, { t: 'preparando' });
       setTimeout(() => { // deja salir el aviso antes de ponerse a cargar el mapa

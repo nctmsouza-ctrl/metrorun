@@ -434,7 +434,7 @@ const PRUEBAS = {
     const { p, errs } = await abrir(b); await p.waitForTimeout(1200);
     const portada = await p.evaluate(() => [vistaPrevia.viva, vistaPrevia.cubre, vistaPrevia.fase, Object.keys(vistaPrevia.cuerpos).length, !!vistaPrevia.perro, $('start').dataset.fase].join());
     await p.screenshot({ path: path.join(OUT, 'inicio-portada.png') });
-    await p.click('#redCrear'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
+    await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
     const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.L[1] - C.s.z).toFixed(2), +(V.L[1] - V.s.z).toFixed(2)].join(); });
     // de cerca queda solo la elegida; el perro, solo con el veterinario; y de pie los pies no se arrastran
     const solos = () => p.evaluate(() => Object.values(vistaPrevia.cuerpos).filter(C => C.K.player.visible).map(C => C.id).join('+') + (vistaPrevia.perro.visible ? '+perro' : ''));

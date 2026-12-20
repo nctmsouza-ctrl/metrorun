@@ -24,7 +24,7 @@ const LIBRO=(()=>{
   el.innerHTML='<section class="lona"><header><h2 class="cinta">Habilidades</h2><nav><button type="button" data-hoja="ver">Habilidades</button><button type="button" data-hoja="teclas">Todas las teclas</button></nav><button type="button" data-cerrar>Cerrar</button></header><main></main><footer aria-live="polite"><p></p><span></span></footer></section>';
   stage.append(el);
   const cuerpo=el.querySelector("main"),aviso=el.querySelector("footer p"),botones=el.querySelector("footer span");
-  let hoja="ver",voc=null,elige=null; // elige: la acción que espera su tecla nueva
+  let hoja="ver",voc=null,elige=null,volver=false; // volver: se abrió desde Ajustes, también en la pantalla de inicio, y al cerrar se vuelve ahí · elige: la acción que espera su tecla nueva
   const nodo=(t,c,txt)=>{const n=document.createElement(t);if(c)n.className=c;if(txt!=null)n.textContent=txt;return n;};
   const boton=(txt,f,c)=>{const b=nodo("button",c,txt);b.type="button";b.addEventListener("click",f);return b;};
   const di=(t,...b)=>{aviso.textContent=t;botones.replaceChildren(...b);};
@@ -62,10 +62,10 @@ const LIBRO=(()=>{
     cuerpo.replaceChildren(fila,R,L);
   }
   function verTeclas(){
-    const L=nodo("div","lista");
-    for(const [l,que] of TECLAS){const p=nodo("div");p.append(nodo("span",null,que),tecla(l));L.append(p);}
-    const pie=nodo("div","pie");pie.append(nodo("p",null,"En el mando, las habilidades van en LB, cruceta izquierda e Y."),boton("Restaurar todas",()=>{deja();teclasRestaura();di("Todas las teclas volvieron a ser las de fábrica.");dibuja();}));
-    cuerpo.replaceChildren(L,pie);
+    const G=nodo("div","grupos");
+    for(const g in TECLAS_GRUPOS){const L=nodo("div","lista");for(const [l,que] of TECLAS_GRUPOS[g]){const p=nodo("div");p.append(nodo("span",null,que),tecla(l));L.append(p);}G.append(nodo("h3",null,g),L);}
+    const pie=nodo("div","pie");pie.append(nodo("p",null,"En el mando, las habilidades van en LB, cruceta izquierda e Y."),boton("Restablecer teclas",()=>{deja();teclasRestaura();di("Todas las teclas volvieron a ser las de fábrica.");dibuja();}));
+    cuerpo.replaceChildren(G,pie);
   }
   function dibuja(){
     const foco=document.activeElement?.dataset?.accion;
@@ -73,14 +73,15 @@ const LIBRO=(()=>{
     (hoja==="ver"?verHabilidades:verTeclas)();
     if(foco)el.querySelector('[data-accion="'+foco+'"]')?.focus();
   }
-  function abrir(){
-    if(!started||paused||st.inmovil||MJ.g)return;
+  function abrir(h,deAjustes=false){
+    if(!deAjustes&&(!started||paused||st.inmovil||MJ.g))return;
+    volver=deAjustes;if(h)hoja=h;panel.classList.remove("on");
     paused=true;mouseL=false;
     for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
-    voc=prog.voc;di("Haz clic en una tecla para cambiarla.");dibuja();el.hidden=false;
+    voc=prog.voc;di("Haz clic en una tecla para cambiarla.");dibuja();el.hidden=false;el.querySelector("nav .cur").focus();
   }
-  function cerrar(){if(el.hidden)return;deja();el.hidden=true;paused=false;lockPtr();}
+  function cerrar(){if(el.hidden)return;deja();el.hidden=true;paused=false;if(volver)togglePanel();else lockPtr();}
   for(const b of el.querySelectorAll("[data-hoja]"))b.addEventListener("click",()=>{hoja=b.dataset.hoja;deja();di("Haz clic en una tecla para cambiarla.");dibuja();});
   el.querySelector("[data-cerrar]").addEventListener("click",cerrar);
   // con el libro abierto, ninguna otra tecla del juego responde
@@ -90,7 +91,7 @@ const LIBRO=(()=>{
     if((e.code==="KeyK"||e.code==="Escape")&&!e.repeat){e.preventDefault();cerrar();}
   },true);
   addEventListener("keydown",e=>{if(e.code==="KeyK"&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&$("invita").hidden)abrir();});
-  $("verLibro").addEventListener("click",()=>{panel.classList.remove("on");paused=false;abrir();});
+  $("verLibro").addEventListener("click",()=>abrir("teclas",true));
   return {abrir,cerrar,get abierto(){return!el.hidden;}};
 })();
 teclasRotula();

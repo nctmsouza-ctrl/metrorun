@@ -3,11 +3,14 @@
    Con una ventana abierta solo se traducen las que abren y cierran ventanas. Se eligen en el libro (habilidades-libro.js) y quedan en este PC ("cv_teclas").
    Se carga antes que los demás que escuchan el teclado. Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const TECLAS=[ // [tecla de fábrica, qué hace]
-  [CONFIG.habilidades.teclas.tactica,"Habilidad táctica"],[CONFIG.habilidades.teclas.comodidad,"Habilidad de comodidad"],[CONFIG.habilidades.teclas.definitiva,"Habilidad definitiva"],
-  ["KeyW","Avanzar"],["KeyS","Retroceder"],["KeyA","Ir a la izquierda"],["KeyD","Ir a la derecha"],["Space","Saltar"],["ShiftLeft","Correr a fondo"],["KeyC","Deslizarse"],[CONFIG.sigilo.tecla,"Caminar y agacharse"],["KeyV","Primera o tercera persona"],
-  ["Digit1","Disparar, además del clic"],["KeyR","Recargar"],["KeyX","Cambiar de arma"],["KeyG","Sacar un lanzable"],["KeyE","Usar lo que está cerca"],["KeyH","Botiquín"],[CONFIG.aire.teclaCartucho,"Cambiar el filtro"],["KeyL","Linterna"],
-  ["KeyI","Mochila"],["KeyM","Mapa"],["KeyT","Ajustes"],["KeyK","Habilidades y teclas"]];
+const TECLAS_GRUPOS={ // grupo del libro: [tecla de fábrica, qué hace]
+  Moverse:[["KeyW","Avanzar"],["KeyS","Retroceder"],["KeyA","Ir a la izquierda"],["KeyD","Ir a la derecha"],["Space","Saltar"],["ShiftLeft","Correr a fondo"],["KeyC","Deslizarse"],[CONFIG.sigilo.tecla,"Caminar y agacharse"],["KeyV","Primera o tercera persona"]],
+  Combate:[["Digit1","Disparar, además del clic"],["KeyR","Recargar"],["KeyX","Cambiar de arma"],["KeyG","Sacar un lanzable"]],
+  Habilidades:[[CONFIG.habilidades.teclas.tactica,"Habilidad táctica"],[CONFIG.habilidades.teclas.comodidad,"Habilidad de comodidad"],[CONFIG.habilidades.teclas.definitiva,"Habilidad definitiva"]],
+  Sobrevivir:[["KeyE","Usar lo que está cerca"],["KeyH","Botiquín"],[CONFIG.aire.teclaCartucho,"Cambiar el filtro"],["KeyL","Linterna"]],
+  Ventanas:[["KeyI","Mochila"],["KeyM","Mapa"],["KeyT","Ajustes"],["KeyK","Habilidades y teclas"]]
+};
+const TECLAS=Object.values(TECLAS_GRUPOS).flat();
 const T_VENTANA=["KeyI","KeyM","KeyT","KeyK"],T_NO=/^(Escape|Tab|Enter|NumpadEnter|F\d+|Meta.*|Control.*|Alt.*|Arrow.*|ContextMenu|PrintScreen|CapsLock|)$/; // T_NO: del navegador o de las ventanas
 const T_NOMBRE={Space:"ESPACIO",ShiftLeft:"SHIFT",ShiftRight:"SHIFT DER.",Backspace:"BORRAR",Delete:"SUPR",Insert:"INS",Home:"INICIO",End:"FIN",PageUp:"RE PÁG",PageDown:"AV PÁG",Mouse3:"MOUSE 3",Mouse4:"MOUSE 4",Mouse5:"MOUSE 5"};
 let T_MIAS={},tEspera=null; // T_MIAS: tecla de fábrica -> [tecla elegida, cómo se llama]; "" es sin tecla · tEspera: la próxima tecla es para el libro

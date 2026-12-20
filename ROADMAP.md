@@ -28,6 +28,8 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
 10. Ambiente (2026-12-20, por jugar): cielo cubierto de smog, noche azul con luna fría, sombras suaves que siguen al jugador, lo verde solo cerca del límite, tono polvoriento, y panderetas y rejas con fotos (`docs/arte-y-sonido.md`).
 
+8. Menús pulidos e invitación en una línea (enlace `?sala=CÓDIGO`): hecho, por jugar (`docs/arte-y-sonido.md`, `docs/JUGAR-CON-AMIGOS.md`).
+
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.
 - Los bultos que deja un jugador no los ven los demás.

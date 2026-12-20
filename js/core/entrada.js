@@ -8,6 +8,7 @@ const GAMEKEYS=["Space","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","KeyW","K
 addEventListener("keydown",e=>{
   if(!started||!$("invita").hidden||e.target?.tagName==="TEXTAREA"||e.target?.type==="text"||!$("backpack").hidden)return;
   if(e.code==="Escape"&&!e.repeat&&typeof panel!=="undefined"&&panel.classList.contains("on")){e.preventDefault();togglePanel();return;}
+  if(e.code!=="KeyT"&&panel.classList.contains("on"))return; // flechas, espacio y Enter mueven la ventana de Ajustes
   if(GAMEKEYS.includes(e.code))e.preventDefault();
   if(e.code==="KeyT"&&!e.repeat){togglePanel();return;}
   if(e.code==="KeyV"&&!e.repeat){setFP(!FP);return;}

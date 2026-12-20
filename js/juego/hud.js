@@ -358,9 +358,11 @@ function hud(dt){const s=st;
 /* ---- panel, profesión ---- */
 const panel=$("panel");let paused=false,started=false;
 function togglePanel(){
-  if(!$("backpack").hidden||BM.on||!$("invita").hidden)return;
+  if(!$("backpack").hidden||BM.on||!$("invita").hidden||LIBRO.abierto)return;
   const on=panel.classList.toggle("on");
+  $("start").inert=on&&!started; // en la pantalla de inicio, el menú de atrás no recibe el foco
   if(on){
+    $("unstuck").hidden=!started;panel.querySelector("nav .cur").focus();
     paused=true;
     mouseL=false;mouseDrag=false;
     for(const k in keys)keys[k]=false;
@@ -368,9 +370,19 @@ function togglePanel(){
     if(document.pointerLockElement)document.exitPointerLock();
   }else{
     paused=false;
-    if(started)lockPtr();
+    if(started)lockPtr();else $("irAjustes").focus();
   }
 }
+/* secciones de Ajustes: una a la vez; "Restablecer" vuelve a fábrica solo la que se ve */
+let secAjustes="imagen";
+function ajustesVer(s){
+  secAjustes=s;
+  for(const b of panel.querySelectorAll("[data-sec]")){const c=b.dataset.sec===s;b.classList.toggle("cur",c);b.setAttribute("aria-pressed",c);$("sec-"+b.dataset.sec).hidden=!c;}
+  $("reset").textContent="Restablecer "+{imagen:"imagen",sonido:"sonido",camara:"cámara",movimiento:"movimiento"}[s];
+}
+for(const b of panel.querySelectorAll("[data-sec]"))b.addEventListener("click",()=>ajustesVer(b.dataset.sec));
+ajustesVer("imagen");
+$("panelCerrar").addEventListener("click",()=>togglePanel());
 const volEl=$("vol"),volvEl=$("volv"),muteEl=$("muteBtn");
 function syncAudioUI(){
   const pctVol=Math.round((typeof getAudioVol==="function"?getAudioVol():0.75)*100);
@@ -382,10 +394,9 @@ function syncAudioUI(){
 syncAudioUI();
 if(volEl){
   volEl.addEventListener("input",()=>{initAudio();setAudioVol(parseInt(volEl.value,10)/100);syncAudioUI();});
-  volEl.addEventListener("pointerup",()=>volEl.blur());
 }
 if(muteEl){
-  muteEl.addEventListener("click",()=>{initAudio();toggleMute();syncAudioUI();muteEl.blur();});
+  muteEl.addEventListener("click",()=>{initAudio();toggleMute();syncAudioUI();});
 }
 const unstuckEl=$("unstuck");
 if(unstuckEl){
@@ -413,34 +424,52 @@ lb.append(sn,sv);
     sv.textContent=P[k];
     saveP();
   });
-  inp.addEventListener("pointerup",()=>inp.blur());
   row.append(lb,inp);
-  slWrap.append(row);
+  (k==="camDist"||k==="sens"?$("slCamara"):slWrap).append(row); // lo de movimiento solo se toca sin servidor: en una partida lo fija él
   inputs[k]=[inp,sv];
   }
-$("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);e.target.blur();});
-$("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);e.target.blur();});
+$("res").value=RES;$("res").addEventListener("change",e=>{elegirRes(e.target.value);});
+$("qual").value=QUAL;$("qual").addEventListener("change",e=>{elegirCalidad(e.target.value);});
+// distancia de dibujo: hasta dónde se ven los interiores y sus detalles. Los edificios se ven siempre enteros. Solo cambia lo que dibuja este PC
+// (updArq lo lee en cada pasada), y "larga" no pasa de radioArmar, que es hasta donde hay interior armado
+const DIST={corta:0.6,normal:1,larga:1.2},DIST_M=["radioInteriorVer","radioInterior","radioFinoMall","radioOtroPiso"].map(k=>[k,CONFIG.mundo[k]]);
+function ponerDist(v){for(const [k,m] of DIST_M)CONFIG.mundo[k]=m*DIST[v];$("distSel").value=v;}
+function elegirDist(v){ponerDist(v);try{localStorage.setItem("cv_dist",v);}catch(e){}}
+{let v=null;try{v=localStorage.getItem("cv_dist");}catch(e){}ponerDist(Object.hasOwn(DIST,v)?v:"normal");}
+$("distSel").addEventListener("change",e=>elegirDist(e.target.value));
 // imagen: tono de película, grano y brillo de luces (0–100; la oclusión va en su propio selector)
-$("aoSel").value=POSTFX.ao;$("aoSel").addEventListener("change",e=>{setPostFX("ao",e.target.value);e.target.blur();});
+$("aoSel").value=POSTFX.ao;$("aoSel").addEventListener("change",e=>{setPostFX("ao",e.target.value);});
+const POST_INP={};
 for(const [k,label] of [["pelicula","Tono de película (color gastado)"],["grano","Grano"],["brillo","Brillo de las luces"]]){
   const row=document.createElement("div");row.className="row";
   const lb=document.createElement("label"),sn=document.createElement("span"),sv=document.createElement("span");
   sn.textContent=label;sv.textContent=POSTFX[k]+"%";lb.append(sn,sv);
   const inp=document.createElement("input");inp.type="range";inp.min=0;inp.max=100;inp.step=5;inp.value=POSTFX[k];
   inp.addEventListener("input",()=>{setPostFX(k,+inp.value);sv.textContent=inp.value+"%";});
-  inp.addEventListener("pointerup",()=>inp.blur());
-  row.append(lb,inp);$("postSliders").append(row);
+  row.append(lb,inp);$("postSliders").append(row);POST_INP[k]=[inp,sv];
 }
-$("reset").addEventListener("click",()=>{
-  for(const k in P_DEF){
-    if(enRed&&!RED_LIBRES.includes(k))continue; // en red, la física la fija el servidor
+function ajusteFabrica(L){ // perillas de P (cámara y movimiento)
+  for(const k of L){
     P[k]=P_DEF[k];
     if(!inputs[k])continue; // dashSpeed no tiene perilla en el panel
     inputs[k][0].value=P[k];
     inputs[k][1].textContent=P[k];
   }
   saveP();
-});
+}
+const AJUSTE_FABRICA={
+  imagen(){
+    elegirRes(String(CONFIG.mundo.resolucion||"nativa"));elegirCalidad(CONFIG.mundo.calidad||"medio");elegirDist("normal");
+    try{for(const k of ["cv_res","cv_calidad","cv_dist"])localStorage.removeItem(k);}catch(e){} // el valor de fábrica no se guarda
+    for(const k in POST_FABRICA)setPostFX(k,POST_FABRICA[k]);
+    $("res").value=RES;$("qual").value=QUAL;$("aoSel").value=POSTFX.ao;
+    for(const k in POST_INP){POST_INP[k][0].value=POSTFX[k];POST_INP[k][1].textContent=POSTFX[k]+"%";}
+  },
+  sonido(){setAudioVol(0.75);if(isAudioMuted())toggleMute();syncAudioUI();},
+  camara(){ajusteFabrica(RED_LIBRES);},
+  movimiento(){if(!enRed)ajusteFabrica(Object.keys(P_DEF).filter(k=>!RED_LIBRES.includes(k)));} // en red, la física la fija el servidor
+};
+$("reset").addEventListener("click",()=>AJUSTE_FABRICA[secAjustes]());
 $("copy").addEventListener("click",()=>{
   const txt=JSON.stringify(P);
   const ta=$("json");

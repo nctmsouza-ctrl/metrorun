@@ -90,7 +90,7 @@ const PRUEBAS = {
   },
   // el probador: se entra con el botón, se cambia con N y B, sin enemigos, y no toca lo guardado
   async probador(b) {
-    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 5, xp: 3, kills: 0, voc: 'medica' }) }), lee = () => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort())), antes = await lee();
+    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 5, xp: 3, kills: 0, voc: 'medica' }) }); await p.click('#irSolo'); const lee = () => p.evaluate(() => JSON.stringify(Object.entries(localStorage).sort())), antes = await lee();
     await p.click('#irProbador'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); const t1 = await p.textContent('#probTraje');
     await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'veterinario' && CUERPO.traje === 4 && dog.visible, null, { timeout: 30000 }); await p.keyboard.press('KeyB'); await p.waitForFunction(() => CUERPO.traje === 1, null, { timeout: 30000 });
     await p.keyboard.press('Shift+KeyB'); await p.waitForFunction(() => CUERPO.traje === 4, null, { timeout: 30000 }); await p.keyboard.press('KeyN'); await p.waitForFunction(() => CUERPO.voc === 'grafitera' && !dog.visible, null, { timeout: 30000 });

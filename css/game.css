@@ -50,38 +50,48 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #eligeRamas{display:flex;gap:.7em}
 #eligeRamas label{flex:1;margin:0;padding:.3em .6em}
 #eligeRamas label img{width:2.2em;height:2.2em}
-#redDatos{margin-top:1.4em;display:grid;gap:.9em}
+#redDatos{margin-top:1em}
 #redDatos label{font-size:1.15em;color:var(--polvo)}
+#redDatos input::placeholder{color:var(--linea)}
 #redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid var(--linea);background:var(--tunel);color:var(--papel);font:inherit;font-size:1.15em;user-select:text}
 #start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:var(--tunel);font-size:1.45em;font-weight:700}
 #start #eligeEntrar:hover{background:var(--voc);filter:brightness(1.12)}
-#start #redMsg{min-height:3em;color:var(--ocre);font-size:1.15em}
+#start #redMsg{min-height:2.8em;margin:.7em 0 0;color:var(--ocre);font-size:1.15em}#start #redMsg.mal{color:var(--oxido)}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--tunel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ===== Ventanas de acero: ajustes (T), invitación, conexión perdida y probador ===== */
-#panel{position:absolute;right:1.4em;top:14.4em;bottom:1.4em;width:30em;padding:1em 1.3em;background:rgb(20 22 21/.95);clip-path:var(--corte);overflow:auto;display:none;user-select:auto;font-size:1.1em}
-#panel.on{display:block}
-#panel h2{margin:0 0 .5em;font:700 condensed 1.5em/1.1 var(--letrero)}
-.row{margin:.6em 0}.row label{display:flex;justify-content:space-between}
+/* ===== Ventanas de lona: ajustes (T) e invitación; y conexión perdida ===== */
+#panel{position:absolute;right:1.4em;top:1.4em;bottom:1.4em;z-index:30;width:34em;padding:1.7em 2em;display:none;flex-direction:column;gap:1em;user-select:auto;font-size:1.1em}
+#panel.on{display:flex}
+#panel h2,#invita h2{margin:0;font-size:1.6em;align-self:flex-start}
+#panel :is(header,footer,footer span),#panel>nav{display:flex;align-items:center;gap:.5em}
+#panel :is(header,footer){justify-content:space-between}
+#panel>nav button{flex:1;padding:.5em .2em}
+#panel>nav button.cur{border-color:var(--ocre);color:var(--ocre)}
+#panel>section{flex:1;min-height:0;overflow:auto;padding:.2em 1em;background:var(--placa)}
+#panel [hidden]{display:none}
+.row{margin:.9em 0}.row label{display:flex;justify-content:space-between;margin-bottom:.25em}
 .row input[type=range]{width:100%;accent-color:var(--ocre)}
 .row select{width:100%;background:var(--acero);color:var(--papel);border:1px solid var(--linea);padding:.35em;font:inherit}
-#panel button{margin:.5em .5em 0 0}
 #panel textarea{width:100%;height:6em;margin-top:.6em;background:var(--tunel);color:var(--papel);border:1px solid var(--linea);font:inherit;display:none}
 #invita:not([hidden]),#redCaida:not([hidden]){position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;background:var(--velo);font-size:1.25em}
-#invita section{width:44em;max-width:92%;max-height:92%;overflow:auto;padding:1.6em 2em;background:var(--tunel);clip-path:var(--corte)}
-#invita h2{margin:0;font:700 condensed 2em/1.1 var(--letrero)}
-#invita p{line-height:1.5}
+#invita section{width:38em;max-width:92%;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:.9em;padding:1.8em 2.2em}
+#invita p{margin:0}
+/* el código, para dictarlo: letrero de estación */
+#invita .sala{display:flex;align-items:center;justify-content:center;gap:.7em;padding:.5em;background:var(--tunel);border-bottom:.2em solid var(--ocre);color:var(--polvo);font:700 condensed 1.4em/1 var(--letrero)}
+#invita .sala b{color:var(--papel);font-size:3.2em;letter-spacing:.16em;user-select:text}
 #invita p.sub,#invita li small{color:var(--polvo)}
-#invita ul{margin:1em 0;padding:0;list-style:none}
-#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.7em 0;border-top:1px solid var(--linea)}
+#invita ul{margin:0;padding:0;list-style:none}
+#invita li{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:.45em 0;border-top:1px solid var(--linea)}
 #invita li small{margin-left:.8em}
-#invita code{display:block;margin-top:.25em;color:var(--ocre);font:inherit;overflow-wrap:anywhere;user-select:text}
+#invita code{display:block;margin-top:.15em;color:var(--polvo);font:inherit;overflow-wrap:anywhere;user-select:text}
 #invita li button{flex:none}
-#invita #invitaCerrar{background:var(--ocre);border-color:var(--ocre);color:var(--tunel);font-weight:700}
+#invita :is(#invitaCopiar,#invitaCerrar){padding:.6em 1em;font-weight:700}
+#invita #invitaCopiar{border:0;background:var(--tira),#cfc5a8;color:#1c1d19;font-size:1.15em}
+#invita #invitaCopiar:hover{background:var(--tira),#e4dbc0}
+#invita #invitaCerrar{background:var(--ocre);border-color:var(--ocre);color:var(--tunel)}
 /* probador de trajes: solo personaje, traje y nivel, abajo al centro */
 .probando>:is(#uf,#skills,#keys,#help,#mm,#redInfo){display:none!important}
-#eligeTraje{display:flex;flex-wrap:wrap;gap:.5em}#eligeTraje label{position:relative;padding:.35em .8em;border:1px solid var(--linea);background:var(--acero);cursor:pointer;font-size:1.1em}
 
 #probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.35em;pointer-events:none}
 #probador span{display:flex;align-items:center;gap:.5em}#probador b{min-width:7em;text-align:center;font-weight:600}#probTraje{min-width:15em!important}

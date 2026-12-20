@@ -31,6 +31,7 @@
 #libro button.tecla{flex:none;min-width:6.2em;padding:.35em .9em .3em;border:0;background:var(--tira),#cfc5a8;color:#1c1d19;font:700 condensed 1.2em/1.2 var(--letrero)}
 #libro button.tecla:hover{background:var(--tira),#e4dbc0}
 #libro button.tecla.espera{background:var(--tira),var(--ocre)}
+#libro .grupos{display:grid;gap:.5em}#libro .grupos h3{margin-top:.3em;font-size:1.3em}
 #libro .lista{display:grid;grid-template-columns:repeat(3,1fr);gap:.4em 1em}
 #libro .lista div{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.45em .7em;background:var(--placa)}
 #libro .pie{justify-content:space-between;margin-top:1em;color:var(--polvo)}
