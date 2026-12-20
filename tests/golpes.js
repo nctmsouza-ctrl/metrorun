@@ -5,7 +5,7 @@ const path = require("path"), { chromium } = require("playwright");
 (async () => {
   const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--allow-file-access-from-files"] }), p = await b.newPage({ viewport: { width: 960, height: 540 } }), errs = [];
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error" || /WebGLProgram/.test(m.text())) errs.push(m.text().slice(0, 600)); });
-  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=real");
+  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=real", { waitUntil: "commit" });
   await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
   const r = await p.evaluate(() => {
     const R = {}, ok = (n, v, d) => R[n] = [!!v, d];

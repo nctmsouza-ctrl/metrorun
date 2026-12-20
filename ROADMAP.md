@@ -24,6 +24,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 5. Lo definido y por hacer: salida escondida del refugio, salas con niveles (enfermería, infección, taller, trueque y los tres rescates ya están, por jugar; faltan modelos propios para Mirlande, Nacho y Rosa), tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Misión 3 «Último turno», rescate del conductor: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
+8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 
 ## Pendientes chicos
 - El servidor no valida munición ni tiros a través de paredes.

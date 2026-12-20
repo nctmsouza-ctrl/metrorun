@@ -10,6 +10,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 - `npm i` y `npx playwright install chromium`, una vez.
 - `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
+- `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
 - `npm run mapa` regenera `docs/MAPA.md`. `npm run check` revisa sintaxis y nombres repetidos.
 - Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
 
@@ -18,6 +19,8 @@ Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: 
 
 ## Cómo está armado
 - **Imagen:** resolución interna `RW,RH` (tope 2560×1440, `ajustarRes`), postproceso propio y reflejo plano (`renderReflection`, `wetMat`).
+- **Sombra del sol:** `js/core/sombras.js` guarda la de la ciudad quieta y en cada cuadro solo dibuja la de lo que se mueve; se rehace cada 1° de sol o 2 m. Un lote de `BATM`/`ALODM` que se mueva o se apague de cerca debe quedar fuera de `sombrasFijas`.
+- **Nunca `transmission` en un material:** Three dibuja toda la ciudad otra vez por cada cuadro. El vidrio de las gafas (`matCristal`) hace la misma cuenta con mezcla normal.
 - **Geometría en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH`; `flushBatches()` crea una malla por material y trozo de 500 m. Claves: `r|` hormigón, `p|` baldosa, `q|` teja, `g|` pasto, `e|` emisivo, `x|col|op` brillo, `w|estilo` fachada, `t|LETRA|#col` letra chica.
 - **Choques:** `addBox` → `boxes` más una grilla de 8 m (`qBoxes`). Física en `physics()`.
 - **Efectos:** `fire`, humo, focos (`beam`) y parpadeos se animan en `updFX`. `updLights` reparte 6 luces cercanas.

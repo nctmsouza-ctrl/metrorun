@@ -202,11 +202,16 @@ vec3 totalDiffuse =`)
       g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}},e=>console.warn("textura de modelo: "+e.message));
   return m;}
 // lentes de gafas y visores (piezas "cristal" del modelo: van al final de los índices, desde extras.cristal): vidrio con tinte que deja ver
-// el interior oscuro de las gafas y refleja el entorno de verdad (transmisión delgada de MeshPhysicalMaterial: el reflejo no se apaga con la transparencia)
+// el interior oscuro de las gafas y refleja el entorno de verdad: el reflejo no se apaga con la transparencia. Hace la misma cuenta que "transmission" de Three
+// para un vidrio delgado, pero mezclando sobre lo ya dibujado: "transmission" obliga a dibujar toda la ciudad dos veces por cuadro
 function matCristal(g){
   if(g.userData.matC)return g.userData.matC;
-  const c=g.userData.matC=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:PGLB.cristal.rug,metalness:PGLB.cristal.metal,transmission:PGLB.cristal.paso,transparent:true,
+  const c=g.userData.matC=new THREE.MeshPhysicalMaterial({vertexColors:true,roughness:PGLB.cristal.rug,metalness:PGLB.cristal.metal,transparent:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     envMapIntensity:PGLB.cristal.entorno,clearcoat:1,clearcoatRoughness:0.04,depthWrite:false});
+  c.onBeforeCompile=s=>{const p=PGLB.cristal.paso.toFixed(3);
+    s.fragmentShader=s.fragmentShader.replace("#include <transmission_fragment>",`vec3 cvPaso=${p}*material.diffuseContribution*(1.-EnvironmentBRDF(normal,normalize(vViewPosition),material.specularColorBlended,material.specularF90,material.roughness));totalDiffuse*=1.-${p};`)
+      .replace("#include <opaque_fragment>","cvPaso*=1.-material.clearcoat*Fcc;diffuseColor.a=1.-dot(cvPaso,vec3(.299,.587,.114));\n#include <opaque_fragment>");};
+  c.customProgramCacheKey=()=>"cristal";
   const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}
   return c;}
 const geoPiel=voc=>PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry("p_"+voc)));

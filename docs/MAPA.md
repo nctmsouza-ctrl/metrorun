@@ -3,7 +3,7 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/config.js — 87 KB, 1020 líneas
+## js/config.js — 87 KB, 1021 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -30,6 +30,10 @@ _cuánto tapa el muro entre el ojo (cx,cz) y un punto (x,z): la misma cuenta del
 ## js/core/render.js — 5 KB, 100 líneas
 _brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al m_
 `ajustarRes:21` `elegirRes:27` `setRes:28` `LUZ_DIR:47` `updShadow:48` `ENV_CITY:52`
+
+## js/core/sombras.js — 2 KB, 38 líneas
+_fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
+`SOMBRAS:5` `sombrasFijas:7`
 
 ## js/mundo/texturas.js — 15 KB, 329 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
@@ -69,9 +73,9 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 485 líneas
+## js/mundo/arquitectura.js — 29 KB, 484 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `ASIMPLE:286` `aStore:288` `ALISO:290` `alisoDe:291` `alisar:293` `ALI:298` `abat:299` `aq:309` `abx:329` `FRM:338` `setFr:339` `WP:349` `lq:350` `alb:353` `fq:359` `hq:362` `lrb:367` `aseg:373` `acylL:380` `ivMinus:386` `rectMinus:396` `wallF:419` `floorF:420` `acolW:425` `acol:432` `alit:438` `gridDel:439` `ALODM:449` `aflush:450` `juntarChicos:477`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:193` `AQM:194` `hideify:195` `GFU:203` `GFAKE:205` `amat:236` `aStore:287` `ALISO:289` `alisoDe:290` `alisar:292` `ALI:297` `abat:298` `aq:308` `abx:328` `FRM:337` `setFr:338` `WP:348` `lq:349` `alb:352` `fq:358` `hq:361` `lrb:366` `aseg:372` `acylL:379` `ivMinus:385` `rectMinus:395` `wallF:418` `floorF:419` `acolW:424` `acol:431` `alit:437` `gridDel:438` `ALODM:448` `aflush:449` `juntarChicos:476`
 
 ## js/mundo/edificios-fotos.js — 5 KB, 44 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
@@ -327,7 +331,7 @@ _el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que
 
 ## js/mundo/maipu-lejos-edificios.js — 13 KB, 80 líneas
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
-`LJ_SIN:6` `LJ_MURO:7` `ljAnota:10` `ljOcupa:13` `ljMateriales:15` `LJ_ESC:20` `ljQ:22` `ljChoque:27` `ljEdificios:28` `ljCasa:34` `VID:48` `ljReja:68` `ljVolumen:74`
+`LJ_SIN:6` `LJ_MURO:7` `ljAnota:10` `ljOcupa:13` `LJ_MAT:15` `ljMateriales:16` `ljTecho:19` `ljQ:22` `ljChoque:27` `ljEdificios:28` `ljCasa:34` `VID:48` `ljReja:68` `ljVolumen:74`
 
 ## js/mundo/maipu-municipalidad.js — 14 KB, 98 líneas
 _ventanas de un muro: vidrio (o tablas) con marco y palillos; t = cuáles van tapiadas_
@@ -664,9 +668,9 @@ _---- cotas (y = cara superior del piso) ----_
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
 
-## js/juego/personajes-redondos.js — 20 KB, 259 líneas
+## js/juego/personajes-redondos.js — 21 KB, 264 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:206` `pielGLB:213` `vestirCuerpo:234`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:207` `pielGLB:218` `vestirCuerpo:239`
 
 ## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -758,9 +762,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/ruben-radio.js — 9 KB, 120 líneas
+## js/juego/ruben-radio.js — 9 KB, 122 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:7` `RUBEN_RADIO:48` `rubenDice:50` `rubenRadioArmar:56` `rubenHolo:63` `rubenVoz:78` `rubenRadioNueva:82` `rubenSalida:97` `rubenAsigna:98` `rubenTorreLista:104` `rubenPiso:106` `rubenPaso:111`
+`RUBEN_GUION:8` `RUBEN_RADIO:49` `rubenDice:51` `rubenRadioArmar:57` `rubenHolo:64` `rubenVoz:79` `rubenRadioNueva:83` `rubenSalida:99` `rubenAsigna:100` `rubenTorreLista:106` `rubenPiso:108` `rubenPaso:113`
 
 ## js/juego/combate.js — 25 KB, 553 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
