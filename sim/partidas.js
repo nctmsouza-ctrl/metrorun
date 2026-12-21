@@ -4,7 +4,7 @@
 // Los enemigos de cada sala también los lleva el servidor (js/core/red-enemigos.js).
 //
 // Mensajes (JSON). Del navegador: {t:'crear'|'unirse', v:versión, vocacion, nombre?, huella, codigo?, duelo?, hora?} y luego {t:'c', c:[comandos]}
-// con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros para que los vean los demás, a arma en la mano, b cura de botiquín, u lo que usó de una misión, del alijo o un dardo que cura, v [carga, ahogo, tecla, desmayo, chaleco], o la vocación elegida con Rubén.
+// con, si hubo: g golpes a enemigos, r ruido (m), q dónde cayó un lanzable, s tiros, n munición que me queda si cambió sin disparar, a arma en la mano, b cura de botiquín, u lo que usó de una misión, del alijo o un dardo que cura, v [carga, ahogo, tecla, desmayo, chaleco], o la vocación elegida con Rubén.
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
 // c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí, y si estoy infectado: etapa, avance, freno], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
@@ -54,7 +54,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,CON_PRUEBAS,CON_ENTRA,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,CON_PRUEBAS,CON_ENTRA,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -190,7 +190,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       for (const j of sala.jugadores) pasoJugador(M, j);
       for (const j of sala.jugadores) for (; j.golpeados < j.tiros.length; j.golpeados++) { const t = j.tiros[j.golpeados]; M.puertaTiro(j, t[0], t[1], t[3], sala.paso); }
       const R = M.CONFIG.red, w = sala.mundo;
-      if (w.duelo) M.redPasoDuelo(w, sala.jugadores, sala.paso);
+      if (w.duelo) M.redPasoDuelo(w, sala.jugadores, sala.paso); else M.redPasoTiros(w, sala.jugadores, sala.paso, sala.paso % R.cadaEnemigos === 0);
       if (enemigos && sala.paso % R.cadaEnemigos === 0) M.redPasoEnemigos(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (sala.paso % R.cadaEnemigos === 0) M.redPasoCiclo(w, sala.jugadores, FIX * R.cadaEnemigos);
       if (w.duelo && sala.paso % R.cadaEnemigos === 0) M.redPasoRonda(w, sala.jugadores, FIX * R.cadaEnemigos);
@@ -199,7 +199,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
         const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
         const sucesos = w.mis.ev.splice(0);
-        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo);
+        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos);
         const caidos = M.caidasVer(sala.jugadores);
         for (const j of sala.jugadores) {
           const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };
@@ -256,21 +256,27 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         if (m.t !== 'c' || !Array.isArray(m.c)) return;
         if (m.z !== undefined) j.pausa = !!m.z;
         j.sinLuz = m.l === 0; // linterna apagada: las polillas no lo ven
+        let nuevos = 0;
         for (const c of m.c) {
           if (!mundo.redComandoValido(c) || c[0] <= j.recibido) continue;
+          nuevos++;
           j.recibido = c[0]; j.cola.push(c); if (!j.llegaron++) j.volvio = performance.now();
         }
-        if (mundo.redGolpesValidos(m.g) && j.golpes.length < 256) j.golpes.push(...m.g);
-        if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q);
+        mundo.tirosReloj(j, nuevos);
         if (mundo.misionValida(m.u) && j.usos.length < 48) j.usos.push(...m.u);
         if (mundo.cicloValido(m.v)) j.ciclo = m.v;
         if (m.r > 0 && m.r <= 200) j.ruido = Math.max(j.ruido, m.r);
-        const du = j.sala.mundo.duelo; // en un duelo cada tiro trae además su abanico
-        if (Array.isArray(m.s) && j.tiros.length < 24) {
-          const L = m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === (du ? 7 : 6) && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)).filter(s => mundo.armTiro(j.sala.mundo, j, s[0])); // con un arma rota no sale el tiro
+        const w = j.sala.mundo, du = w.duelo, n = m.n !== undefined && mundo.municionValida(m.n) ? m.n : null; // en un duelo cada tiro trae además su abanico
+        const T = Array.isArray(m.s) ? m.s.slice(0, 12).filter(s => Array.isArray(s) && s.length === (du ? 7 : 6) && Object.hasOwn(mundo.ARMAS, s[0]) && s.slice(1).every(Number.isFinite)) : [];
+        if (n) mundo.municionAvisa(j, n, T);
+        if (T.length && j.tiros.length < 24) {
+          const L = T.filter(s => mundo.tiroVale(w, j, s, j.sala.paso) && mundo.armTiro(w, j, s[0])); // sin balas o con un arma rota no sale el tiro
           if (du) mundo.dueloRecibe(j, L, j.sala.paso);
           j.tiros.push(...L.map(s => s.slice(0, 6)));
         }
+        // después de los tiros: un golpe o un lanzable que cayó tiene que venir de uno que valió (js/core/red-tiros.js)
+        if (mundo.redGolpesValidos(m.g)) { if (du) { if (j.golpes.length < 256) j.golpes.push(...m.g.map(g => g.slice(0, 7))); } else mundo.golpesLlegan(j, m.g, j.sala.paso); }
+        if (mundo.redZonasValidas(m.q) && j.zonas.length < 8) j.zonas.push(...m.q.filter(z => du || mundo.tiroZona(j, z)));
         if (typeof m.a === 'string' && m.a !== j.arma && Object.hasOwn(mundo.ARMAS, m.a)) { j.arma = m.a; lista(j.sala); }
         if (Number.isInteger(m.w) && trajeDe(mundo, j, m.w) !== j.traje) { j.traje = trajeDe(mundo, j, m.w); lista(j.sala); }
         if (typeof m.o === 'string' && mundo.esSobreviviente(j.vocacion) && j.st.pm && !du && mundo.vocInfo(m.o) && !mundo.esSobreviviente(m.o)) { j.vocacion = j.prog.voc = mundo.vocInfo(m.o).id; lista(j.sala); } // eligió vocación con Rubén: una sola vez, y en el refugio

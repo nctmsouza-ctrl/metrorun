@@ -86,7 +86,7 @@ c.fillRect(0,0,140,140);
       c.fillStyle=MAPA.oxido;c.fillRect(X(e.x)-1.5,Z(e.z)-1.5,3,3);
     }
   }
-  avanzadasMinimapa(c,X,Z);rescMapa(c,X,Z);
+  avanzadasMinimapa(c,X,Z);rescMapa(c,X,Z);tableroMapa(c,X,Z);
   if(enRed)for(const o of otros.values()){ // compañeros: punto blanco, pegado al borde si están lejos
     c.fillStyle=MAPA.papel;
     c.fillRect(clamp(X(o.pos.x),8,132)-2.5,clamp(Z(o.pos.z),8,132)-2.5,5,5);
@@ -186,7 +186,7 @@ bmCv.height=h;
     c.fillStyle=MAPA.papel;c.beginPath();c.arc(bmX(TW.x),bmZ(TW.z),6,0,6.283);c.fill();
   }
   c.font="600 condensed "+Math.round(13*dpr)+"px Bahnschrift,'Arial Narrow',sans-serif";c.textAlign="center";c.fillStyle=MAPA.papel;c.strokeStyle="#000";c.lineWidth=3;
-  for(const [t,x,z] of MAPLBL){c.strokeText(t,bmX(x),bmZ(z));c.fillText(t,bmX(x),bmZ(z));}rescMapa(c,bmX,bmZ,true);c.lineWidth=1;
+  for(const [t,x,z] of MAPLBL){c.strokeText(t,bmX(x),bmZ(z));c.fillText(t,bmX(x),bmZ(z));}rescMapa(c,bmX,bmZ,true);tableroMapa(c,bmX,bmZ,true);c.lineWidth=1;
   c.save();
   c.translate(bmX(st.x),bmZ(st.z));
   c.rotate(-st.face+Math.PI);
@@ -202,7 +202,7 @@ bmCv.height=h;
   c.restore();
   }
 function toggleBigMap(){
-  if(!$("backpack").hidden||panel.classList.contains("on"))return;
+  if(!$("backpack").hidden||panel.classList.contains("on")||OFICIO.abierto||TABLERO.abierto)return;
   BM.on=!BM.on;
   document.body.classList.toggle("bmo",BM.on);
   bmEl.style.display=BM.on?"block":"none";
@@ -358,7 +358,7 @@ function hud(dt){const s=st;
 /* ---- panel, profesión ---- */
 const panel=$("panel");let paused=false,started=false;
 function togglePanel(){
-  if(!$("backpack").hidden||BM.on||!$("invita").hidden||LIBRO.abierto)return;
+  if(!$("backpack").hidden||BM.on||!$("invita").hidden||LIBRO.abierto||OFICIO.abierto||TABLERO.abierto)return;
   const on=panel.classList.toggle("on");
   $("start").inert=on&&!started; // en la pantalla de inicio, el menú de atrás no recibe el foco
   if(on){

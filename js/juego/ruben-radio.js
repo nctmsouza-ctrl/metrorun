@@ -12,6 +12,7 @@ const RUBEN_GUION={
   oficio_ven:{txt:"Tú, con el filtro de Elías. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
   oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
   oficio_afuera:{txt:"Oye, sin oficio ahí afuera no duras. Baja a PM-01 y habla conmigo: te paso un traje."},
+  tablero:{txt:"Y ahora qué, me vas a decir. Al otro lado de la mesa está el tablero, con todo lo que falta por hacer. Elige una y te la marco en el mapa."},
   // misión 1: la torre médica
   asigna_torre:{txt:"Primera pega: la torre médica del mall grande. Está sin corriente. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
   rumbo_torre:{voz:1,txt:"Búsquense un cafecito, sí, pero del bueno. Si no es de tarro, se los puedo pagar bien."},

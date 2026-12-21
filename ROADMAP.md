@@ -22,7 +22,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 2. Estilo del Sudario: El Ariete (visto en fotos por Matías), El Ahogado y El Tendido rehechos, por jugar (`?jefe=ariete`, `?jefe=ahogado`, `?jefe=tendido`). Con esto cierra la ronda; sigue el movimiento. Retoques para después: la cara del Ariete queda oscura al rugir, y sus rieles y puertas se ven muy lisos.
 3. Texturas con fotos: puestas en todos los edificios (2026-12-20), calles y veredas, por jugar.
 4. La Hora Punta: solo jefa, sale a las 7-9 y 18-20 en la boca de Pajaritos (su misión se sacó el 2026-12-21); por jugar.
-5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
+5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
@@ -38,8 +38,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 15. Reacción a los disparos (2026-12-21): criaturas y jefes se doblan, quedan heridos donde pega la bala, tropiezan y pierden partes; por jugar (`docs/enemigos.md`).
 
 ## Pendientes chicos
-- El servidor no valida munición ni tiros a través de paredes.
-- Los bultos que deja un jugador no los ven los demás.
+- Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).
 - En el duelo, habilidades, fuego y granadas no dañan al rival.
 - Torre Maipú: faltan pisos. Puertas: barricadas y guardarlas.
 - El mapa viejo de grilla sigue siendo el que abre `npm start` sin `MAPA_PRUEBA=real`.

@@ -178,7 +178,7 @@ const inventario=(()=>{
     if(q.b){
       if(q.b.oculta)return;
       k=band.sacar(q.b,n||q.b.n);
-      if(!k&&!(enRed&&band.alijo&&backpack.room(q.id))){avisar(backpack.weight()+backpack.items[q.id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[q.id]&&!ARMAS[q.id].lanza&&backpack.quantity(q.id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.");return;}
+      if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){avisar(backpack.weight()+backpack.items[q.id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[q.id]&&!ARMAS[q.id].lanza&&backpack.quantity(q.id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.");return;}
     }else{
       if(backpack.fija(q.id)){avisar("Es de tu vocación: siempre la llevas.");return;}
       k=band.meter(q.id,n||(q.p?q.p.n:backpack.quantity(q.id)));

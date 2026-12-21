@@ -44,7 +44,7 @@ function zonaSigue(p){p.paso++;p.h={};p.on=false;p.t=p.ola=p.solo=0;}
 // j pide algo. Devuelve lo que pasó, o null
 function zonaUsar(p,A,j,que,id){
   const q=zonaLugar(p,A,que,id);if(!q||j.st.hp<=0||j.st.inmovil||!zonaCerca(j,q))return null;
-  if(que==="acepta"){Object.assign(p,nuevaZona(),{m:zonaPide(A,id)});return{t:"acepta",j,m:p.m};}
+  if(que==="acepta"){Object.assign(p,nuevaZona(),{m:zonaPide(A,id)});A.sigue="z:"+p.m.split(":")[0];return{t:"acepta",j,m:p.m};}
   if(que==="manda")return trenManda(A,j);
   const m=p.m,M=zonaMis(m),s=zonaPasoDe(p);
   if(que==="toma"){

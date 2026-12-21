@@ -87,9 +87,10 @@ async function abrir(b, url, boton, vocacion) {
     prueba('molotov', !!fuego && fuego.j === ja && igual(fa) && igual(fb) && quemados > 0 && gasto === 1, { fuego: fuego && [fuego.x, fuego.z, fuego.dura], veA: fa, veB: fb, quemados, gasto });
     // quien lanza recibe lo mismo que pide, no más: uno a 600 m, uno que no es lanzable y una lluvia de veinte no valen
     await wait(1500); const z0 = w.zonas.length;
-    await B.evaluate(() => { ZR.zonas.push(['molotov', st.x + 600, 0, st.z, 0]); }); await wait(250); const lejosZ = w.zonas.length === z0;
-    await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(700);
-    const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', lejosZ && humos >= 1 && humos <= 5, { lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
+    await B.evaluate(() => { backpack.add('humo', 4); backpack.add('molotov', 1); ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); }); await wait(250); const sinTirar = w.zonas.length === z0;
+    await B.evaluate(() => { redTiro('molotov', [0, 0, -1], {}); ZR.zonas.push(['molotov', st.x + 600, 0, st.z, 0]); }); await wait(250); const lejosZ = w.zonas.length === z0;
+    await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) { redTiro('humo', [0, 0, -1], {}); ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); } }); await wait(700);
+    const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', sinTirar && lejosZ && humos >= 1 && humos <= 5, { sinTirar, lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
 
     // las grandes: El Recorrido llega solo por la avenida y La Camilla sale de su foco; los dos jugadores las ven en el mismo sitio, con el mismo gesto, y el mareo de la sonda llega al navegador
     ja.st.invuln = jb.st.invuln = 1e9; poner(ja, 4, 150); poner(jb, 4, 154); w.enemigos.length = 0; w.camps.forEach(c => { c.active = false; c.slots.length = 0; });
@@ -131,9 +132,10 @@ async function abrir(b, url, boton, vocacion) {
     // trampas: un golpe enorme se recorta, uno a un enemigo que está a 600 m no vale, y la basura no bota al servidor
     poner(jb, -684, 22); await wait(800);
     const cerca = e => Math.hypot(e.x - jb.st.x, e.z - jb.st.z), jefe = w.enemigos.filter(e => !e.hu && !e.owner && e.jx !== 'balon' && e.jx !== 'polillas').sort((p, q) => cerca(p) - cerca(q))[0]; jefe.hp = jefe.max = 1e6;
-    await B.evaluate(id => { ZR.golpes.push([id, 1e9, 0, 1, 0, 0]); }, jefe.id); await wait(400); const bajo = 1e6 - jefe.hp;
-    poner(jb, 24, 12); await wait(400); const h1 = jefe.hp; await B.evaluate(id => { ZR.golpes.push([id, 50, 0, 1, 0, 0]); red.ws.send('{"t":"c","c":[],"g":[[1,null]],"s":[["__proto__",1,1,1,1,1]],"a":"constructor","r":"x","b":-5}'); }, jefe.id); await wait(400);
-    prueba('trampas', bajo > 0 && bajo < 5000 && jefe.hp >= h1 && jb.arma !== 'constructor', { recortadoA: Math.round(bajo), lejosNoVale: jefe.hp >= h1 });
+    const pega = (id, d, tira) => B.evaluate(([id, d, tira]) => { const e = ZR.porId.get(id), p = e ? [e.x, e.y + 1, e.z] : [st.x, st.y + 1, st.z]; if (tira) redTiro('pistol', [0, 0, -1], {}); ZR.golpes.push([id, d, 0, 1, 0, 0, 0, ...p, 'pistol']); }, [id, d, tira]);
+    poner(jb, jefe.x + 2.5, jefe.z); jb.st.y = jefe.y + 0.1; await wait(500); await pega(jefe.id, 50, false); await wait(300); const gratis = jefe.hp; await pega(jefe.id, 1e9, true); await wait(400); const bajo = 1e6 - jefe.hp;
+    poner(jb, 24, 12); await wait(400); const h1 = jefe.hp; await pega(jefe.id, 50, true); await B.evaluate(id => { red.ws.send('{"t":"c","c":[],"g":[[1,null]],"s":[["__proto__",1,1,1,1,1]],"a":"constructor","r":"x","b":-5}'); }, jefe.id); await wait(400);
+    prueba('trampas', gratis === 1e6 && bajo > 0 && bajo < 5000 && jefe.hp >= h1 && jb.arma !== 'constructor', { sinTiroNoVale: gratis === 1e6, recortadoA: Math.round(bajo), lejosNoVale: jefe.hp >= h1 });
     prueba('sinErrores', !A.errs.length && !B.errs.length, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; console.log('✗ zred:', e.stack); }
   if (b) await b.close();

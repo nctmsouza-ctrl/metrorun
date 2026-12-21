@@ -1,0 +1,80 @@
+/* Metrorunners · js/juego/tablero.js — reglas del tablero de misiones de PM-01: junta las misiones que ya existen, dice en qué va cada una y cuál toca ahora.
+     hay     se puede hacer ya · va: en curso · falta: todavía no, y dice qué hacer antes · hecha: cumplida
+   La que se sigue es de toda la sala: va con el alijo (A.sigue) y así se guarda y viaja sola. Sin elegir, o si la elegida ya no se puede, toca la primera de la lista.
+   No inventa estado propio: todo sale de las misiones (m) y del alijo (A). Los textos son funciones porque solo los pide el navegador.
+   Corre igual jugando solo y en el servidor (red-ciclo.js). Lo que se ve, en tablero-vista.js; el lugar, en CONFIG.tablero. Script clásico: el orden de carga importa. */
+"use strict";
+const TAB_=CONFIG.tablero,TAB_EV={x:(EQ_.hoyo.x0+EQ_.hoyo.x1)/2,z:(EQ_.hoyo.z0+EQ_.hoyo.z1)/2};
+const tabFaltan=(c,A)=>Object.fromEntries(Object.entries(c).map(([id,n])=>[id,n-(A.stock[id]||0)]).filter(([,n])=>n>0));
+const tabPm=()=>({x:RESC_PM.x,z:RESC_PM.z}); // lo que se hace en el refugio se marca en su entrada
+function tabTorre(A,m){
+  const a=m.torre,C=AVZ_.torre,f=C.fusibles.length-avzHechos(a,C.fusibles),b=C.baterias.length-avzHechos(a,C.baterias),n=f+b;
+  return{id:"torre",de:"Rubén",nombre:"La torre médica",donde:{x:C.x,z:C.z},
+    pide:"La torre médica del mall grande está sin corriente. Con luz, esa torre es nuestra.",
+    estado:a.fase===2&&a.vencido?"hecha":a.fase||n<C.fusibles.length+C.baterias.length?"va":"hay",
+    ahora:()=>a.fase===2?"Volvió la luz, pero queda el Ariete. Vénzanlo.":n?"Busquen "+[f&&f+(f>1?" fusibles":" fusible"),b&&b+(b>1?" baterías":" batería")].filter(Boolean).join(" y ")+" dentro de la torre.":"Está todo puesto. Tiren la palanca del estacionamiento y aguanten.",
+    paga:()=>"+"+C.xp+" XP y una zona segura"};
+}
+function tabConductor(A,m){
+  const p=m.conductor,F=CON_FASE,D=p.derr.filter(v=>v>=1).length;
+  return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:tabPm(),
+    pide:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
+    estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, la torre médica.",
+    ahora:()=>p.fase<=F.tunel?"Entren al túnel por el final del andén de PM-01 y lleguen al tren varado.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
+      :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
+      :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&"traigan la zapata colectora"].filter(Boolean).join(" y ")+".",
+    paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};
+}
+function tabRescate(A,m,o){
+  const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE;
+  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
+    estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue?"va":"hay",
+    ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":"Vayan a buscar a "+N+". Está en el mapa.",
+    paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
+}
+const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren"};
+function tabZona(A,m,z){
+  const L=ZON_.misiones[z],n=zonaNivel(A,z),M=zonaFalta(A,z,n),o=L[0].de,p=m.zona,va=p.m===z+":"+n,s=va?zonaPasoDe(p):null,N=OFI_[o].nombre,c=mejoraCuesta(z,n);
+  return{id:"z:"+z,de:N,nombre:M?M.nombre:"Mejorar "+TAB_ZONA[z],pide:M?M.pide:L[Math.min(n,L.length)-1]?.fin||L[0].fin,
+    estado:n>=L.length?"hecha":!hayOficio(A,o)?"falta":va||!M?"va":"hay",antes:o==="maquinista"?"Primero, «Último turno».":"Primero, rescatar a "+N+".",
+    acepta:M&&!va?z+":"+n:"",donde:s?null:tabPm(), // con un paso en curso, sus puntos ya salen en el mapa (zonaMapa)
+    ahora:()=>{
+      if(!M){const f=tabFaltan(c,A);return Object.keys(f).length?"Para mejorar "+TAB_ZONA[z]+" falta juntar en el alijo: "+nombreDe(f)+".":"Está todo en el alijo. Paguen ahí la mejora.";}
+      if(!va)return"Acepten la misión y miren el mapa.";
+      return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":(p.on?"No lo dejen solo: ":"Falta ")+s.nombre.toLowerCase()+".";
+    },
+    paga:()=>(M?"+"+ZON_.xp+" XP y ":"")+TAB_ZONA[z]+" de nivel "+(n+2)+(M?": "+nombreDe(M.da):"")};
+}
+function tabEncargo(A,m,o){
+  const N=OFI_[o].nombre,hay=hayOficio(A,o),q=hay?encargoDe(A,o):OFI_[o].encargos[0],f=q?tabFaltan(q.pide,A):{},listo=!Object.keys(f).length;
+  return{id:"e:"+o,de:N,nombre:q?q.txt:"Encargos de "+N,pide:"",donde:q&&listo?tabPm():null,estado:!hay?"falta":!q?"hecha":listo?"va":"hay",antes:"Primero, rescatar a "+N+".",
+    ahora:()=>listo?"Ya está todo en el alijo. Hablen con "+N+" para entregarlo.":"Falta juntar en el alijo: "+nombreDe(f)+".",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
+}
+function tabEstanque(A,m){
+  const e=m.estanque;
+  return{id:"estanque",de:"La bitácora de Marisol",nombre:"Cámara de Bombeo",donde:TAB_EV,pide:"El agua no se bota, se cambia de lado.",
+    estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
+    ahora:()=>e.fase===2?"¡Se reventó! Suban antes que el agua.":e.fase===1?"La bomba está armada. Tiren la palanca.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    paga:()=>"+"+EQ_.xp+" XP y agua para el refugio"};
+}
+function tabPosta(A,m){
+  const p=m.posta;
+  return{id:"posta",de:"La posta",nombre:"Cadena de frío en la feria",donde:p.fase===1?POS_.entrega:POS_.camara,pide:"Hay vacunas en la cámara de la feria. Se pueden llevar cada vez que la cámara junta otra carga.",
+    estado:p.fase===2?"falta":p.fase===1?"va":"hay",antes:"La cámara está juntando otra carga. Vuelvan en unos minutos.",
+    ahora:()=>p.fase===1?"Lleven las vacunas a la posta sin pisar el suelo.":"Saquen la conservadora de la cámara y crucen por los toldos.",paga:()=>"+"+POS_.xp+" XP y "+nombreDe(POS_.da)};
+}
+// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js)
+const tableroLista=(A,m)=>[tabTorre(A,m),tabConductor(A,m),...Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),tabEstanque(A,m),tabPosta(A,m)];
+const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
+// la que toca: la elegida, o la primera que se pueda
+const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabSePuede(q))||L.find(tabSePuede);
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","posta"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+// j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
+function tableroUsar(A,m,j,id){
+  if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;
+  const q=tableroLista(A,m).find(q=>q.id===id);if(!q||!tabSePuede(q))return null;
+  A.sigue=id;
+  if(q.acepta)Object.assign(m.zona,nuevaZona(),{m:q.acepta});
+  return{t:"sigue",j,id,zona:q.acepta||undefined};
+}

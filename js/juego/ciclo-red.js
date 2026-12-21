@@ -97,6 +97,7 @@ function cicloSuceso(e){
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
   if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio)||pasaSuceso(e))return;
   if(e.t==="noche"){nocheVe(e);return;}
+  if(e.t==="sigue"){tableroSuceso(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");
@@ -123,6 +124,7 @@ function cicloSuceso(e){
     if(e.id==="cartucho")a.repuestos.push(...e.cart.slice(0,n).map(s=>nuevoCartucho("basico",s)));
     if(n<e.n){alijoPide("pon",e.id,e.n-n,e.cart.slice(n));toast("NO TE CABE MÁS","#ffb347",true);}
   }else if(e.t==="mejora")alijoMejorado(e.que,e.n);
+  else if(e.t==="bultoDa"||e.t==="bultoNo")bultoLlega(e);
   else if(e.t==="sobra"){
     const n=backpack.add(e.id,e.n);
     if(e.id==="cartucho")for(let i=0;i<n;i++)a.repuestos.push(nuevoCartucho("basico",e.seg));
