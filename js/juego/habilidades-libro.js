@@ -79,7 +79,7 @@ const LIBRO=(()=>{
     paused=true;mouseL=false;
     for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
-    voc=prog.voc;di("Haz clic en una tecla para cambiarla.");dibuja();el.hidden=false;el.querySelector("nav .cur").focus();
+    voc=HAB[prog.voc]?prog.voc:"atleta";di("Haz clic en una tecla para cambiarla.");dibuja();el.hidden=false;el.querySelector("nav .cur").focus();
   }
   function cerrar(){if(el.hidden)return;deja();el.hidden=true;paused=false;if(volver)togglePanel();else lockPtr();}
   for(const b of el.querySelectorAll("[data-hoja]"))b.addEventListener("click",()=>{hoja=b.dataset.hoja;deja();di("Haz clic en una tecla para cambiarla.");dibuja();});

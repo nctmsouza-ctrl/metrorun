@@ -13,7 +13,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await p.goto(`http://127.0.0.1:${PORT}/?mision=conductor`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    await p.goto(`http://127.0.0.1:${PORT}/?vocacion&mision=conductor`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
     await p.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); setQuality('bajo'); setRes(480, 270); });
     await p.click('#redCrear'); await p.click('#elige .medica'); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); await p.click('#invitaCerrar');
     const sala = [...partidas.salas.values()][0], j = sala.jugadores[0], w = sala.mundo, c = () => w.mis.conductor, X = 1500, Z = 560;

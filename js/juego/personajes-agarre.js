@@ -259,7 +259,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
     if(F.K)camera.remove(F.K.player);
     F.voc=clave;F.K=null;
     const K=crearCuerpo(voc);_trajeViste(K,tr);const [m,pz]=K.piel;
-    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(tr){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
+    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(pz){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}
   }

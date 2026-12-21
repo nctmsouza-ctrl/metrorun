@@ -154,7 +154,7 @@ const PR=(()=>{
   // vocación con la que parte el jugador de este PC: la última que eligió en el menú; si no hay, veterinario
   function vocLocal(){
     for(const [clave,campo] of [["cv_prog","voc"],["cv_red","vocacion"]]) // cv_red: donde se guardaba antes
-      try{const v=JSON.parse(localStorage.getItem(clave)||"null")?.[campo];if(v==="artista")return "grafitera";if(v!=="perro"&&VOC[v])return v;}catch(e){}
+      try{const v=JSON.parse(localStorage.getItem(clave)||"null")?.[campo];if(v==="artista")return "grafitera";if(v!=="perro"&&VOC[v]||esSobreviviente(v))return v;}catch(e){}
     return "veterinario";
   }
   return {N,ORI,Obra,H,cuerpo,pelo,VOC,MANO,mallas,geos,grupos,mat,vocLocal,vestirPerro,LX};
@@ -239,7 +239,7 @@ function pielGLB(K,voc,traje){
 function vestirCuerpo(K,voc,traje=0){
   if(SIN_DIBUJO)return K;
   if(voc==="artista")voc="grafitera";
-  if(!PR.VOC[voc])voc="veterinario";
+  if(!PR.VOC[voc]&&!esSobreviviente(voc))voc="veterinario";
   if(K.voc===voc)return K;
   for(const m of [...K.piel||[],...K.sueltos||[]])m.parent.remove(m);
   K.piel=[];K.sueltos=[];K.cuelga=K.espalda=K.M=null;K.voc=voc;K.traje=K.trajeQ=traje;K.clave=trajeClave(voc,traje);
@@ -258,6 +258,6 @@ function vestirCuerpo(K,voc,traje=0){
     K.gunM.position.set(...PR.MANO[voc]);
   }
   K.gunBv=voc;K.gunB=K.gunM.position.clone();
-  if(sk&&traje)trajePiezas(K,voc,traje);
+  if(sk&&traje&&!esSobreviviente(voc))trajePiezas(K,voc,traje);
   return vestirArma(K,armasDe(voc)[0]||"pistol");
 }

@@ -10,6 +10,7 @@ const vistaPrevia={
   cuerpos:{},mouse:{x:0,y:0},lado:0.085,
   // lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)
   LUGAR:{cantante:[2.0,1.15,0.34],grafitera:[1.1,0.4,0.2],veterinario:[0.1,-0.85,0.04],ingeniero:[-1.25,0.1,-0.1],medica:[-2.1,0.75,-0.22],atleta:[-3.1,1.25,-0.36]}, // en pantalla, de izquierda a derecha (la cámara mira hacia +z)
+  APARTE:{vecina:[0.1,-0.85,0.04],trabajador:[0.1,-0.85,0.04]}, // quien eres antes de la vocación: no está en la cuadrilla, solo aparece al elegirlo
   PASO:1.15, // metros que avanza la vocación elegida
 
   abrir(){
@@ -31,10 +32,10 @@ const vistaPrevia={
   // cuerpo de una vocación (o rama): se crea la primera vez que se pide
   cuerpo(id){
     if(id==="artista")id="grafitera";
-    if(!this.LUGAR[id])id="veterinario";
+    if(!this.LUGAR[id]&&!this.APARTE[id])id="veterinario";
     let C=this.cuerpos[id];
     if(C||!this.esc)return C||null;
-    const L=this.LUGAR[id],K=iniciarPose(crearCuerpo(id)),s=nuevoEstado();
+    const L=this.LUGAR[id]||this.APARTE[id],K=iniciarPose(crearCuerpo(id)),s=nuevoEstado();
     Object.assign(s,{onGround:true,x:L[0],y:0,z:L[1],face:L[2],pface:L[2]});
     K.animT=L[0]*3.7+5; // cada uno respira a su tiempo
     this.esc.add(K.player);
@@ -183,7 +184,7 @@ const vistaPrevia={
         foco=C;
         if(s.z===tz&&this.arrastre===null&&!calmo&&(this.quieto-=dt)<=0)s.face+=dt*0.5;
       }else{let d=L[2]-s.face;d-=Math.round(d/6.2832)*6.2832;s.face+=d*k(5);}
-      if(C.K.player.visible=sel||!cerca)animarCuerpo(s,C.K,dt,{ix:0,iz:0},s,false);
+      if(C.K.player.visible=sel||!cerca&&!this.APARTE[id])animarCuerpo(s,C.K,dt,{ix:0,iz:0},s,false);
     }
     // perro: sentado, mueve la cola y mira; acompaña al veterinario cuando lo eligen
     if(this.perroP&&(this.perro.visible=!elige||this.elegida==="veterinario")){const P=this.perroP,V=this.cuerpos.veterinario,tz=-1.45-(V?V.L[1]-V.s.z:0);

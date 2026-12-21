@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('modelos,torre,plaza,feria');
 module.exports = async dice => {
   const [PORT] = await puertosLibres(1, 21); process.env.PORT = String(PORT); delete process.env.SIN_ENEMIGOS;
-  const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?jefe=ariete`;
+  const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?vocacion&jefe=ariete`;
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
   const hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await f(); if (v) return v; await new Promise(r => setTimeout(r, 40)); } return null; };
   const abrir = async (boton, voc) => {

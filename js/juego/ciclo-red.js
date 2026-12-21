@@ -37,7 +37,7 @@ function cicloCerca(){
     if(!o||!!o.s.pm!==!!st.pm||Math.abs(o.pos.y-st.y)>2||caidoDist(o.s,st.x,st.z,o.pos)>CAIDA_.alcanza)continue;
     if(k==="muerto"){if(!red.duelo)murio="MURIÓ · VUELVE A PM-01 EN "+Math.ceil(t)+" s";continue;}
     CIC.cerca=true;
-    return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN E · LEVANTAR AL "+misNombre(id);
+    return de===red.id?"LEVANTANDO · "+Math.round(lev*100)+" %":"MANTÉN E · LEVANTAR "+misAl(id);
   }
   return murio;
 }
@@ -70,7 +70,7 @@ function munPasa(id){
   const o=pasaA();
   if(!o){toast("NO HAY UN COMPAÑERO AL LADO","#ffb347",true);return;}
   id=id||ARMAS[o.K.arma]?.mun;
-  if(!id){toast("EL "+misNombre(o.id)+" NO TIENE UN ARMA CON MUNICIÓN EN LA MANO","#ffb347",true);return;}
+  if(!id){toast(misEl(o.id)+" NO TIENE UN ARMA CON MUNICIÓN EN LA MANO","#ffb347",true);return;}
   const n=pasaCuanta(id);
   if(!n){toast("NO TIENES "+MUNI[id].nombre.toUpperCase(),"#ffb347",true);return;}
   backpack.soltar(id,n);misionPide("pasa",id,o.id+":"+n);
@@ -83,7 +83,7 @@ function pasaSuceso(e){
   }
   if(e.t!=="pasa")return false;
   const que=MUNI[e.id].nombre+" ×"+e.n;
-  if(e.j===red.id){toast("LE PASASTE "+que.toUpperCase()+" AL "+misNombre(e.q),"#83ffd7");sfx("interact");cicloGuardar();}
+  if(e.j===red.id){toast("LE PASASTE "+que.toUpperCase()+" "+misAl(e.q),"#83ffd7");sfx("interact");cicloGuardar();}
   else if(e.q===red.id){
     const n=backpack.add(e.id,e.n);
     if(n){recogido([MUNI[e.id].nombre+" ×"+n+" · "+misNombre(e.j)]);sfx("recoge");}
@@ -106,7 +106,7 @@ function cicloSuceso(e){
     else if(e.k==="caido")radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   }else if(e.t==="arriba"){
     if(mio&&e.q===red.id)segundoAliento();
-    else if(mio){a.cartucho.seg=Math.max(a.cartucho.seg,CAIDA_.aireCompartido);a.ahogo=0;toast("TE LEVANTÓ EL "+misNombre(e.q),"#83ffd7",true);}
+    else if(mio){a.cartucho.seg=Math.max(a.cartucho.seg,CAIDA_.aireCompartido);a.ahogo=0;toast("TE LEVANTÓ "+misEl(e.q),"#83ffd7",true);}
     else if(e.q===red.id)toast(misNombre(e.j)+" ESTÁ DE PIE","#83ffd7");
   }else if(!mio)return;
   else if(e.t==="muere"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");}

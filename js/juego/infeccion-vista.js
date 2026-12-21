@@ -39,7 +39,7 @@ function enfermeriaInstalar(){ // una vez, al crear las escenas
     x:ENF_.x,y:ENF_.y+0.3,z:ENF_.z,r:ENF_.r,height:2.5,propia:true,si:()=>enRed&&!red.duelo,
     get txt(){
       const q=n()>=ENF_.revive.nivel&&CIC.caidos.find(c=>c[0]!==red.id);
-      return "ENFERMERÍA"+(q?" · TRAER AL "+misNombre(q[0]):"")+(n()>=ENF_.fabrica.nivel?"   ·   Q · FABRICAR BOTIQUÍN Y VENDAS":"");
+      return "ENFERMERÍA"+(q?" · TRAER "+misAl(q[0]):"")+(n()>=ENF_.fabrica.nivel?"   ·   Q · FABRICAR BOTIQUÍN Y VENDAS":"");
     },
     fn:()=>misionPide("enfermeria","atiende"),
     get alt(){return n()>=ENF_.fabrica.nivel?enfermeriaFabrica:undefined;}

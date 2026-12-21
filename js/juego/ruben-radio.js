@@ -7,6 +7,10 @@
 // voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por grabar
 const RUBEN_GUION={
   salida_base:{voz:1,txt:"Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?"},
+  // la vocación, en PM-01 (vocacion-ruben.js). Solo escritas
+  oficio_ven:{txt:"Tú, con el filtro de Elías. Ven a la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
+  oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
+  oficio_afuera:{txt:"Oye, sin oficio ahí afuera no duras. Baja a PM-01 y habla conmigo: te paso un traje."},
   // misión 1: la torre médica
   asigna_torre:{txt:"Primera pega: la torre médica del mall grande. Está sin corriente. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
   rumbo_torre:{voz:1,txt:"Búsquense un cafecito, sí, pero del bueno. Si no es de tarro, se los puedo pagar bien."},
@@ -112,7 +116,7 @@ function rubenRadioNueva(){
 /* ---- las primeras misiones las da él, por radio ---- */
 const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
-function rubenSalida(){if(rubenCampana()){rubenDice("salida_base");rubenAsigna();}}
+function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
 function rubenAsigna(){ // la que toca ahora
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){rubenDice("asigna_torre");rubenDice("rumbo_torre");}

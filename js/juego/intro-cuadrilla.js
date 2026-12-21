@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elías y otros cuatro, de las vocaciones que nadie juega.
+/* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elías (atleta) y otros cuatro, cada uno de una vocación.
    Sostienen la línea a tiros mientras él lo reanima, y cada jefe mata a uno: quién, dónde y cuándo está en CONFIG.intro.caen (introCaeEn, intro.js), igual para
    todos los PC; el jefe llega hasta ahí en introJefe. Al que le pegan vuela, y al caer su cuerpo queda suelto (personajes-ragdoll.js).
    También van aquí las manos que alcanzan un punto exacto (introAlcanza) y el tablero con sus credenciales en PM-01. Solo navegador. Script clásico. */
@@ -13,13 +13,8 @@ const INT_RUNNER={
   cantante:["ALEX","ALEX FUENTES","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía."],
   veterinario:["NIBALDO","NIBALDO REYES","Les tenía nombre a todas las ratas del túnel."],
   atleta:["RAI","RAI MUÑOZ","Nunca llegó segundo a la escotilla."]};
-// quiénes vienen: las vocaciones que no eligió nadie. {lider, cuatro}. Se decide al partir la escena y no cambia
-function introElenco(){
-  if(INT.elenco)return INT.elenco;
-  const hay=new Set(enRed?red.jugadores.map(j=>j.vocacion):[CUERPO.voc]),todas=Object.keys(INT_RUNNER),L=todas.filter(v=>!hay.has(v)),lider=!L.length||L.includes("atleta")?"atleta":L[0],R=L.filter(v=>v!==lider);
-  for(const v of todas)if(R.length<4&&v!==lider&&!R.includes(v))R.push(v); // con muchos jugadores, se repite oficio
-  return INT.elenco={lider,cuatro:R.slice(0,4)};
-}
+// quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
+const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
 
 /* ---- una mano que llega a un punto del mundo ---- brazo de dos huesos, con el codo afuera y abajo. w: cuánto manda. Devuelve los m que le faltaron */
 const _alV=Array.from({length:6},()=>new THREE.Vector3()),_alQ=Array.from({length:4},()=>new THREE.Quaternion()),_alX=new THREE.Vector3(1,0,0);
@@ -49,7 +44,6 @@ function introCuaUno(i){
 // antes de partir, en negro: arma los cuerpos de a uno y espera a que el juego deje de trabarse. true: ya se puede empezar (a los 12 s, igual)
 function introListos(){
   const L=INT.listo||(INT.listo={i:0,ok:0,de:performance.now(),a:0}),t=performance.now(),d=t-L.a;L.a=t;
-  if(!enRed||red.jugadores.length!==L.n){L.n=enRed?red.jugadores.length:0;if(L.n){INT.elenco=null;L.i=0;}} // entró otro: puede cambiar quién viene
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
   const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);L.ok=van&&d<120?L.ok+1:0;
   return L.ok>8||t-L.de>12000;

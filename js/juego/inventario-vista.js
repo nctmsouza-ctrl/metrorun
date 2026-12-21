@@ -156,7 +156,7 @@ const inventario=(()=>{
     }else if(!lleva){
       if(q.r){if(q.r!=="cuerpo")boton("Guardar",()=>usar(q));}
       else if(it.kind!=="material"&&it.kind!=="valor"&&q.id!=="cartucho")boton(it.kind==="supply"?"Usar":"Equipar",()=>usar(q));
-      const amigo=!q.r&&CONFIG.municion[q.id]&&pasaA();if(amigo)boton("Pasar "+pasaCuanta(q.id)+" al "+misNombre(amigo.id).toLowerCase(),()=>munPasa(q.id));
+      const amigo=!q.r&&CONFIG.municion[q.id]&&pasaA();if(amigo)boton("Pasar "+pasaCuanta(q.id)+(amigo.nombre?" a "+amigo.nombre:" al jugador "+amigo.id),()=>munPasa(q.id));
       if(!backpack.fija(q.id)&&(band||escenas.current==="superficie"))boton(band?band.verbo:"Dejar en el suelo",()=>dejar(q),"dejar");
     }
     izq.append(bot);ficha.append(izq);

@@ -2,7 +2,7 @@
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,elenco:null,mano:{}};
+const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,mano:{}};
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
@@ -36,7 +36,7 @@ function introEmpezar(resume){ // la llama startGame
   introFuera3D();introSordo(0);
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
-  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,elenco:null,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
+  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine

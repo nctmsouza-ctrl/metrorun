@@ -254,8 +254,8 @@ const HIC=[1,2,3].map(i=>{
 });
 function hudHab(){
   if(HIC.voc!==prog.voc){
-    HIC.voc=prog.voc;$("ayudaHab").textContent=habTexto(prog.voc);
-    HIC.forEach((h,i)=>{h.im.src=habIcono(prog.voc,HRAN[i+1]);h.lista=null;});
+    HIC.voc=prog.voc;$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
+    if(HAB[prog.voc])HIC.forEach((h,i)=>{h.im.src=habIcono(prog.voc,HRAN[i+1]);h.lista=null;});
   }
   HIC.forEach((h,i)=>{
     const l=habLista(i+1),k=Math.round(habAvance(i+1)*20)/20;

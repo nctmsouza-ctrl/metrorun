@@ -9,6 +9,7 @@
 #pwrap{width:3.6em;height:3.6em;flex:none;border:.2em solid var(--papel);background:center/cover}
 #pwrap[data-role=vet]{background-image:url(../img/retratos/vet.jpg)}#pwrap[data-role=artist]{background-image:url(../img/retratos/artist.jpg)}
 #pwrap[data-role=medic]{background-image:url(../img/retratos/medic.jpg)}#pwrap[data-role=singer]{background-image:url(../img/retratos/singer.jpg)}
+#pwrap[data-role=vecina]{background-image:url(../img/retratos/vecina.jpg)}#pwrap[data-role=trabajador]{background-image:url(../img/retratos/trabajador.jpg)}
 #pwrap[data-role=athlete]{background-image:url(../img/retratos/athlete.jpg)}#pwrap[data-role=engineer]{background-image:url(../img/retratos/engineer.jpg)}
 #yo p{font:600 condensed 1.35em/1.2 var(--letrero)}
 #xp{width:13em;height:.4em;margin-top:.4em;background:var(--riel)}#xp i{display:block;height:100%;width:0;background:var(--ocre)}

@@ -4,7 +4,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const PROB_VOC=["atleta","ingeniero","medica","veterinario","grafitera","cantante"];
-function probadorEntrar(voc=prog.voc,n=4){
+function probadorEntrar(voc=esSobreviviente(prog.voc)?"atleta":prog.voc,n=4){
   if(started||enRed)return Promise.resolve();
   PROBADOR.on=true; // desde aquí nada se guarda (estado.js) ni aparecen enemigos (combate.js)
   CICLO.ponerHora(CONFIG.trajes.horaProbador);

@@ -2,8 +2,8 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Progreso (se guarda) ================= */
-// voc: vocación elegida en el menú (js/juego/menu.js)
-const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),traje:null}; // traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado
+// voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ruben.js)
+const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),nombre:"",traje:null}; // traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado
 const PROBADOR={on:false,n:0}; // js/juego/probador.js: mientras está encendido no se guarda nada
 try{
   const s=JSON.parse(localStorage.getItem("cv_prog")||"null");
@@ -11,15 +11,16 @@ try{
     prog.lvl=Math.min(CONFIG.jugador.nivelMax,s.lvl|0);
     prog.xp=s.xp|0;
     prog.kills=s.kills|0;
+    prog.nombre=nombreLimpio(s.nombre);
     if(Number.isInteger(s.traje)&&s.traje>=1&&s.traje<=4)prog.traje=s.traje;
   }
 }catch(e){}
 // progAparte: el nivel guardado jugando solo, mientras se arma una partida nueva o se juega en red (no se pisa)
 let progAparte=null;
-function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte?{...progAparte,voc:prog.voc}:prog));}catch(e){}}
+function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte||prog));}catch(e){}}
 // toda partida nueva parte en nivel 1; progVolver: se arrepintió y volvió al menú
 function progNuevo(){if(!progAparte)progAparte={...prog};Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});st.hp=hpMax();st.en=enMax();}
-function progVolver(){if(!progAparte)return;const {lvl,xp,kills,traje}=progAparte;Object.assign(prog,{lvl,xp,kills,traje});progAparte=null;st.hp=hpMax();st.en=enMax();}
+function progVolver(){if(!progAparte)return;Object.assign(prog,progAparte);progAparte=null;st.hp=hpMax();st.en=enMax();}
 // partida nueva jugando solo: reemplaza a la guardada, que queda copiada en cv_prog_antes y cv_gs_antes
 function partidaNueva(){
   try{const g=localStorage.getItem(GS.key);if(g){localStorage.setItem("cv_gs_antes",g);localStorage.setItem("cv_prog_antes",JSON.stringify(progAparte||prog));}}catch(e){}

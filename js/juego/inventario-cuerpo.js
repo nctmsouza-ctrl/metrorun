@@ -18,15 +18,17 @@ const invCuerpo={
     c.addEventListener("pointermove",e=>{if(x0===null)return;this.s.face+=(e.clientX-x0)*0.012;x0=e.clientX;});
     for(const ev of ["pointerup","pointercancel"])c.addEventListener(ev,()=>{x0=null;});
   },
-  abrir(){
-    if(this.vivo||this.falla)return;
+  // sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)
+  abrir(voc=CUERPO.voc,traje=trajeMio(),arma=""){
+    if(this.falla||this.vivo&&this.K?.voc===voc)return;
+    this.arma=arma;
     try{
       if(!this.r)this.armar();
-      if(this.K&&this.K.voc!==CUERPO.voc){this.esc.remove(this.K.player);this.K=null;}
-      if(!this.K){this.K=iniciarPose(crearCuerpo(CUERPO.voc));this.esc.add(this.K.player);}
-      if(this.K.trajeQ!==trajeMio())trajePone(this.K,trajeMio());
+      if(this.K&&this.K.voc!==voc){this.esc.remove(this.K.player);this.K=null;}
+      if(!this.K){this.K=iniciarPose(crearCuerpo(voc));this.esc.add(this.K.player);}
+      if(this.K.trajeQ!==traje)trajePone(this.K,traje);
     }catch(e){console.warn("personaje de la mochila no disponible: "+e.message);this.falla=true;$("invCuerpo").hidden=true;return;}
-    this.vivo=true;this.antes=performance.now();
+    this.antes=performance.now();if(this.vivo)return;this.vivo=true;
     requestAnimationFrame(()=>this.cuadro());
   },
   cerrar(){this.vivo=false;},
@@ -37,7 +39,7 @@ const invCuerpo={
     if(!w||!h)return;
     const p=Math.min(1.5,devicePixelRatio||1);
     if(c.width!==Math.floor(w*p)||c.height!==Math.floor(h*p)){this.r.setPixelRatio(p);this.r.setSize(w,h,false);this.cam.aspect=w/h;this.cam.updateProjectionMatrix();}
-    vestirArma(this.K,AR.id);
+    vestirArma(this.K,this.arma||AR.id);
     animarCuerpo(this.s,this.K,dt,{ix:0,iz:0},this.s,false);
     ROPA.en(true);this.r.render(this.esc,this.cam);ROPA.en(false);
   }

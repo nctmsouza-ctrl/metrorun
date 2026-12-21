@@ -2,7 +2,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= HUD ================= */
-const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer"};
+const ROL_RETRATO={atleta:"athlete",ingeniero:"engineer",medica:"medic",veterinario:"vet",grafitera:"artist",cantante:"singer",vecina:"vecina",trabajador:"trabajador"};
 // cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian.
 function elegirVocacion(id){
   prog.voc=id;
@@ -320,7 +320,7 @@ function hud(dt){const s=st;
     staEl.parentNode.classList.toggle("exh",s.exh);
   }
   hudArma();
-  wT(lvlEl,vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));
+  wT(lvlEl,(prog.nombre?prog.nombre+" · ":"")+vocInfo(prog.voc).nombre);wT(lvbEl,String(prog.lvl));
   wS(xpiEl,"width",pct(prog.xp/need(prog.lvl)*100));
   hudHab();
   if(started&&helpEnd===0&&!helpOn&&!stageEl._ayInit){stageEl._ayInit=1;
@@ -524,7 +524,7 @@ function startGame(resume=false){
   if(sv&&btn){
     const scLabel=(typeof escenas!=="undefined"&&escenas?.get?.(sv.scene)?.label)||((sv.scene==="metro"||sv.scene==="metro-pm01")?"REFUGIO PM-01":"PLAZA DE MAIPÚ");
     btn.hidden=false;
-    $("continueDonde").textContent=scLabel+" · nivel "+prog.lvl;
+    $("continueDonde").textContent=(prog.nombre?prog.nombre+" · ":"")+scLabel+" · nivel "+prog.lvl;
   }
 }
 canvas.addEventListener("click",()=>{initAudio();if(started&&!paused&&!panel.classList.contains("on")&&!locked())lockPtr();});

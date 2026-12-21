@@ -36,7 +36,7 @@ app.get(['/', '/index.html'], (req, res) => {
 });
 
 // pantalla dividida: dos mitades del juego, cada una un jugador de la misma sala
-app.get('/dividida', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile(path.join(ROOT, 'dividida.html')); });
+app.get('/dividida', (req, res) => { res.setHeader('Cache-Control', 'no-store'); res.sendFile('dividida.html', { root: ROOT }); });
 
 app.get('/js/all.js', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
