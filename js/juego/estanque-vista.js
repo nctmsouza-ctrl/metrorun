@@ -91,7 +91,7 @@ function evMalla(){
   // palanca de partida
   {const o=grupo(EV_P.palanca);modelo(o,"tablero",[2,2.05,0.4],1.1,0,0,-Math.PI/2);const l=grupo(null,o);l.position.set(0.82,1.4,0.5);modelo(l,"palanca",[0.2,0.34,0.05],0,0,0,-Math.PI/2);EV.p.palanca=l;
     EV.p.luzNo=brillo(o,0xffb050,0.8,2.2,0,0.8);EV.p.luzSi=brillo(o,0x8fe0a0,0.8,2.2,0,0.8);}
-  // lo de Elba: su bitácora sobre un cajón, botiquín y repuestos
+  // lo de Marisol: su bitácora sobre un cajón, botiquín y repuestos
   {const o=grupo(EV_P.bitacora);modelo(o,"cajon",[1.3,0.6,0.75],0,0,-0.5,0.15);modelo(o,"bitacora",[0.42,0.05,0.3],0,0.62,-0.4,0.3);EV.p.bit=brillo(o,0xffe2a0,0,0.85,-0.4,0.8);}
   {const o=grupo(evDe(41.2,0.62,EQ_.pasillo));modelo(o,"botiquin",[0.8,0.62,0.2],0,1.1,0,0);}
   {const o=grupo(evDe(2.4,1.2,EQ_.pasillo));modelo(o,"cajon",[1.3,0.6,0.75],0,0,0,0.3);modelo(o,"cajon",[1.3,0.6,0.75],1.5,0,0.1,-0.1);modelo(o,"cajon",[1.3,0.6,0.75],0.6,0.62,0.05,0.5);}
@@ -114,8 +114,8 @@ function evUsar(que){
 }
 function evBitacora(){
   EV.e.leida=true;if(enRed)misionPide("estanque","bitacora");
-  radio("BITÁCORA DE ELBA · «EL AGUA NO SE BOTA, SE CAMBIA DE LADO»",
-    "Soy Elba, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0","ELBA · BITÁCORA");
+  radio("BITÁCORA DE MARISOL · «EL AGUA NO SE BOTA, SE CAMBIA DE LADO»",
+    "Soy Marisol, operadora de la cámara tres. Queda agua para dos piscinas a la mitad. Saqué el rodete para que nadie bombeara sin saber, y se me cayó en la piscina B. El sello quedó en el pilar de la A, seco. La bomba está en el fondo de la A.","#ffe2a0","MARISOL · BITÁCORA");
   estanqueGuardar();
 }
 function evPremio(){
@@ -133,7 +133,7 @@ function evPremio(){
   uso("rodete",()=>evUsar("rodete"),()=>estanqueRodete(e())&&estanqueVacia(e(),1),"LEVANTAR EL RODETE · CON LAS DOS MANOS");
   uso("bomba",()=>evUsar("bomba"),()=>!e().fase&&estanqueVacia(e(),0),()=>e().lleva.has(0)?"ARMAR LA BOMBA":"LA BOMBA · ESTÁ ABIERTA",2.2);
   uso("palanca",()=>evUsar("palanca"),()=>e().fase<2,"PALANCA · PARTIR LA BOMBA");
-  uso("bitacora",evBitacora,()=>true,"LEER LA BITÁCORA DE ELBA");
+  uso("bitacora",evBitacora,()=>true,"LEER LA BITÁCORA DE MARISOL");
   uso("premio",evPremio,()=>e().fase===3&&!e().premio,"ABRIR · LO QUE MANDÓ EL REFUGIO");
 }
 
@@ -158,7 +158,7 @@ function evContar(L){
     else if(ev.t==="revienta"){radio("¡REVENTÓ LA CAÑERÍA! · SAL A LA CALLE","La bomba partió, pero reventó la cañería. Sal de ahí, ahora.","#ff5060");sfx("boom");}
     else if(ev.t==="ahogo"){hurt(EQ_.ahogo.dano);toast("TE AHOGAS · SUBE","#ff5060");}
     else if(ev.t==="apagada")toast("LA BOMBA SE CORTÓ · PUEDES PARTIRLA DE NUEVO","#e8dcc0");
-    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Elba tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();}
+    else if(ev.t==="andando"){radio("EL AGUA VA CAMINO AL REFUGIO","PM-01: está llegando agua. Marisol tenía razón. Te dejamos algo junto a la escalera.","#83ffd7");addXP(enRed?ev.xp[red.id]||0:EQ_.xp);sfx("boom");estanqueGuardar();}
   }
 }
 

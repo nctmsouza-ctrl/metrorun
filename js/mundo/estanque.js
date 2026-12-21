@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/estanque.js — Cámara de Bombeo 3: un pozo de 9 m bajo la plaza de La Colonia, con dos piscinas de agua,
-   la sala central, pasillos, escaleras y lo que dejó Elba, la operadora que la mantuvo andando. Aquí va lo que no cambia (lo que
+   la sala central, pasillos, escaleras y lo que dejó Marisol, la operadora que la mantuvo andando. Aquí va lo que no cambia (lo que
    choca y lo que se ve quieto) y las dos balsas, que también chocan. El agua y lo que se mueve: js/juego/estanque-vista.js.
    No usa rng(): su azar es propio. También corre en el servidor. Script clásico: el orden de carga de index.html importa. */
 "use strict";
@@ -98,7 +98,7 @@ function estanqueConstruir(){
     esqTubo([u,y,v],[u,y+0.5,v],0.012,NEG,4);esqB(u-0.16,u+0.16,y-0.08,y,v-0.16,v+0.16,"e|"+hx(col),null,false);esqB(u-0.2,u+0.2,y,y+0.14,v-0.2,v+0.2,FE,FE,false);
     lightAt(col,esqX(u),y-0.3,esqZ(v),0.6);glowAt(col,esqX(u),y-0.1,esqZ(v),1.3,1.3,0.2);
   }
-  /* ---- el rincón de Elba, al final del pasillo: dormía al lado de las compuertas para que nadie las tocara ---- */
+  /* ---- el rincón de Marisol, al final del pasillo: dormía al lado de las compuertas para que nadie las tocara ---- */
   esqB(39.3,41.4,P,P+0.16,0.8,1.8,LONA);esqB(39.3,39.75,P+0.16,P+0.3,0.95,1.65,BORDE,BORDE,false);esqB(40.3,41.4,P+0.16,P+0.21,0.85,1.75,roofKey(0x6a3a2c),null,false);
   for(const [u,v] of [[42.4,1.2],[42.9,1.9],[42.5,2.7]]){esqTubo([u,P,v],[u,P+0.62,v],0.27,roofKey(0x2e4a66),12);esqTubo([u,P+0.62,v],[u,P+0.68,v],0.1,NEG,8);esqC(u-0.27,u+0.27,P,P+0.65,v-0.27,v+0.27);}
   for(const [u,v] of [[37.2,0.8],[37.45,1.05],[36.95,1.1]]){esqTubo([u,P,v],[u,P+0.11,v],0.05,roofKey(0xa89a7a),8);} // velas apagadas
