@@ -43,7 +43,7 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: al partir da la torre médica; al ganarla, manda a PM-01 por «Último turno». La misión de La Hora Punta se sacó (Matías, 2026-12-21): ella queda solo como jefa que sale a la hora punta.
-2. Después, un **tablero en el refugio**: elige el equipo. Algunas las piden sobrevivientes.
+2. Después, un **tablero en el refugio**: elige el equipo. Hecho el 2026-12-21, por jugar: está en el mando de PM-01, dice cuál toca, en qué va cada una y qué falta para las demás; la elegida la sigue toda la sala y sale en el mapa (`js/juego/tablero.js`). Algunas las piden sobrevivientes.
 
 ### «Último turno» (en bruto, hecha, por jugar)
 Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01. Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).

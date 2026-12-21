@@ -11,7 +11,7 @@ module.exports = async dice => {
     const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(); p.errs = [];
     p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
     await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => { setQuality('bajo'); setRes(640, 360); });
-    await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`);
+    await p.evaluate(() => { window.tiroPega = (e, ...r) => { if (!e) return; redTiro('pistol', [0, 0, -1], {}); ZR.con = 'pistol'; ZR.punto = [e.x, e.y + 1.4, e.z]; hitEnemy(e, ...r); ZR.punto = null; }; }); /* el servidor solo acepta golpes que salen de un tiro */ await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`);
     await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar'); return p;
   };
   try {
@@ -51,7 +51,7 @@ module.exports = async dice => {
     await hasta(() => !E.air && a.acc !== 'vuela', 5000); const junto = await hasta(async () => { const [m, n] = [await ver(A), await ver(B)]; return m && n && Math.hypot(m.x - E.x, m.z - E.z) < 2 && Math.hypot(n.x - E.x, n.z - E.z) < 2; }, 6000);
     dice('redSalto', { ok: su.every(v => v >= 2.5) && !!junto, su, junto });
     // A le rompe un tanque por la espalda; desde adelante el servidor no lo acepta
-    const detras = k => { const s = Math.sin(E.g.rotation.y), c = Math.cos(E.g.rotation.y); Object.assign(ja.st, { x: E.x + s * 4 * k, z: E.z + c * 4 * k, y: 0.05, vx: 0, vz: 0 }); }, pega = () => A.evaluate(() => hitEnemy(arieteVivo(), 30, 0, 1, 4, 0.1, players[0], 2));
+    const detras = k => { const s = Math.sin(E.g.rotation.y), c = Math.cos(E.g.rotation.y); Object.assign(ja.st, { x: E.x + s * 4 * k, z: E.z + c * 4 * k, y: 0.05, vx: 0, vz: 0 }); }, pega = () => A.evaluate(() => tiroPega(arieteVivo(), 30, 0, 1, 4, 0.1, players[0], 2));
     a.tq[0] = 20; let mentira = true;
     for (let i = 0; i < 5; i++) { await hasta(() => a.acc === 'anda'); const fijo = setInterval(() => { detras(-1); }, 5); await pega(); await new Promise(r => setTimeout(r, 250)); clearInterval(fijo); if (a.tq[0] <= 0) mentira = false; }
     await hasta(async () => { const fijo = setInterval(() => detras(1), 5); await pega(); await new Promise(r => setTimeout(r, 250)); clearInterval(fijo); return a.tq[0] <= 0; });
