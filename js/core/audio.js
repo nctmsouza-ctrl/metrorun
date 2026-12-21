@@ -280,9 +280,10 @@ function sfx(kind,opts){
     case"grunido":{const v=o.v??1;tone(92*j,58,0.55,"sawtooth",0.06*v);tone(61*j,44,0.6,"square",0.03*v);_noiseBurst(0.5,480,"bandpass",2.2,0.08*v,230);break;}
     case"aleteo":{const v=o.v??1;for(let i=0;i<14;i++)setTimeout(()=>_noiseBurst(0.025,2400+Math.random()*2600,"bandpass",1.2,0.03*v),i*38+Math.random()*22);break;}
     case"monedas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>{const f=3200+Math.random()*2600;tone(f,f*0.97,0.09,"triangle",0.022*v);},i*85+Math.random()*55);break;}
-    // El Atrasado: su reloj y el maletín que se cierra de golpe
+    // El Atrasado: su reloj, la mordida y el cierre de la mochila
     case"tictac":{const v=o.v??1;_noiseBurst(0.014,o.tac?3300:4700,"bandpass",5,0.11*v);tone(o.tac?1500:2150,o.tac?1100:1700,0.022,"square",0.022*v);tone(o.tac?410:560,300,0.035,"triangle",0.03*v);break;}
-    case"broche":{const v=o.v??1;tone(190*j,70,0.09,"triangle",0.09*v);_noiseBurst(0.06,1300,"bandpass",1.2,0.09*v,400);setTimeout(()=>{tone(2700*j,2300,0.05,"square",0.02*v);_noiseBurst(0.03,5200,"highpass",1,0.07*v);},38);break;}
+    case"mordisco":{const v=o.v??1;tone(170*j,62,0.1,"triangle",0.09*v);for(let i=0;i<4;i++)setTimeout(()=>{tone(900+Math.random()*700,520,0.02,"square",0.026*v);_noiseBurst(0.02,2600,"bandpass",2,0.06*v,1200);},i*11);break;}
+    case"cierre":{const v=o.v??1;_noiseBurst(0.3,1700*j,"bandpass",2.4,0.05*v,4600);for(let i=0;i<20;i++)setTimeout(()=>_noiseBurst(0.009,2200+i*150,"bandpass",4,0.055*v),i*14);break;}
     case"hurt":
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);
