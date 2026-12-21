@@ -80,7 +80,8 @@ def torso(n, PANT):
     def huesos(Q, N):
         X = np.abs(Q[:, 0] - x); t_ = rampa(ch + 0.14, ch + 0.06, Q[:, 2]) * rampa(ch - 0.2, ch - 0.12, Q[:, 2]) * rampa(0.035, 0.07, X) * (X < 0.24)
         d = 0.009 * t_ * (np.abs(np.sin((Q[:, 2] + 0.4 * X) * math.pi / 0.04)) - 0.55) - 0.022 * np.exp(-((Q[:, 2] - ch + 0.2) / 0.07) ** 2) * rampa(0.17, 0.05, X) * (N[:, 1] > 0.2)
-        j = rampa(0.12, 0.0, np.abs(np.abs(Q[:, 0]) - 0.235)) * (Q[:, 2] < 1.7); return d + 0.006 * j * (cresta(Q + 0.02 * ruido(Q, 7)[:, None], (9, 9, 34), (2, 1, 3), 2.2, 2) - 0.3)   # tirantez hacia el vecino
+        j = rampa(0.12, 0.0, np.abs(np.abs(Q[:, 0]) - 0.235)) * (Q[:, 2] < 1.7); d = d - (0.045 * rampa(1.27, 1.15, Q[:, 2]) if n == "C" else 0)   # el borde de abajo se hunde dentro del muñón
+        return d + 0.006 * j * (cresta(Q + 0.02 * ruido(Q, 7)[:, None], (9, 9, 34), (2, 1, 3), 2.2, 2) - 0.3)   # tirantez hacia el vecino
     desnudo("ropa" + n, P, zona, {"L": 2700, "C": 2900, "R": 2700}[n], rt, sem=ord(n) % 7, post=huesos, flaco=1.3, prio=1.25, **PIEL[n])
     for l, q in (("l", -1), ("r", 1)):
         if (n == "L" and l == "r") or (n == "R" and l == "l"): continue
@@ -167,6 +168,6 @@ CARAS = [lambda i, o: cara(i, o, corto("#8f897e", 2), sem=61.3, edad=1.2, flaco=
 def arma():
     PANT = {"L": tela_usada("#39485c", "#222c3a", 4.0, 0.35, gasta="#8b98a8"), "R": tela_usada("#4b463d", "#2c2823", 6.0, 0.35)}
     for n in "LCR": torso(n, PANT); print("torso", n)
-    f = F(14); f.esf((0, -0.045, 1.1), (0.152, 0.105, 0.15)); f.tubo([(-0.24, -0.01, 1.02), (-0.1, -0.04, 1.0), (0.1, -0.04, 0.99), (0.24, 0.0, 1.03)], [0.06, 0.075, 0.075, 0.06])   # el del medio no tiene piernas: termina en un muñón que se pega a las caderas de los otros
-    bm = funde(f, 0.006); Q, N = datos(bm); d, ve, gr = piel_esculpe(Q, N, 5, venas=1.2, flaco=1.2); C = piel_color(Q, N, 5, ve, gr, **PIEL["C"]); pon(bm, Q + N * d[:, None]); parte("munon", bm, 800, np.clip(C, 0, 1), r_fijo("toC"), "carne", 1.1); union(); cosas()
+    f = F(14); f.esf((0, -0.045, 1.12), (0.155, 0.112, 0.2)); f.tubo([(-0.24, -0.01, 1.02), (-0.1, -0.04, 1.0), (0.1, -0.04, 0.99), (0.24, 0.0, 1.03)], [0.06, 0.075, 0.075, 0.06])   # el del medio no tiene piernas: termina en un muñón que se pega a las caderas de los otros
+    bm = funde(f, 0.006); Q, N = datos(bm); d, ve, gr = piel_esculpe(Q, N, ord("C") % 7, venas=1.2, flaco=1.2); C = piel_color(Q, N, ord("C") % 7, ve, gr, **PIEL["C"]); pon(bm, Q + N * d[:, None]); parte("munon", bm, 800, np.clip(C, 0, 1), r_fijo("toC"), "carne", 1.1); union(); cosas()
     for i, c in enumerate(LUG): CARAS[i](i, c); print("cara", i)
