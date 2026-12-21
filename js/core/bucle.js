@@ -82,7 +82,7 @@ window.__cv={
   DUS,ALODM,updArq,setQuality,dog,st,prog,enemies,P,addXP,trySkill,AR,boxes,
   cam,players,simSemilla,addPlayer,removePlayer,spawnEnemy,scene,camera,legL,legR,FL,player,CJ,TJ,renderer,CAMPS,INTR,USE,ANX,FIRES,
   BEAMS,MR,THREAT,perception:{emitNoise,enemyCanSee,NOISES},groups:{campAlert,updateCampGroups},
-  red,otros,audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,sfx,updAudio}
+  red,otros,audio:{getAudioVol,isAudioMuted,setAudioVol,toggleMute,getMusicaVol,setMusicaVol,sfx,updAudio}
 };
 // salto y deslizamiento apretados que aún no vio la física: en monitores de más de 60 Hz hay cuadros sin paso de física,
 // y la pulsación se guarda hasta el siguiente (antes se perdía)

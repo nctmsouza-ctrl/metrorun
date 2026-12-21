@@ -34,5 +34,7 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 ## Sonido
 Hecho por código, sin archivos (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.
 
+Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
+
 ## Cuidado
 Fotos y capturas, solo si Matías las pide. Él juzga jugando.

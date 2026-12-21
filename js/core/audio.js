@@ -32,6 +32,28 @@ function toggleMute(){
   return AUD_MUTED;
 }
 
+/* música de fondo en loop: el primer modelos/radio/musica.* que exista (fuera del repositorio, como las voces de Rubén). Sin archivo, el juego sigue sin música */
+const MUS_ARCHIVOS=["mp3","m4a","ogg","webm","wav"].map(e=>"modelos/radio/musica."+e);
+let MUS_VOL=0.35,MUS_G=null,MUS_EL=null;
+try{const v=parseFloat(localStorage.getItem("cv_musica"));if(Number.isFinite(v))MUS_VOL=Math.max(0,Math.min(1,v));}catch(e){}
+function getMusicaVol(){return MUS_VOL;}
+function setMusicaVol(v){
+  MUS_VOL=Math.max(0,Math.min(1,Number(v)||0));
+  try{localStorage.setItem("cv_musica",MUS_VOL.toFixed(2));}catch(e){}
+  _applyMusica();
+}
+function _applyMusica(){if(MUS_G)MUS_G.gain.setTargetAtTime(MUS_VOL*(paused?0.4:1),AC.currentTime,0.25);} // en pausa baja, no se corta
+function _startMusica(){
+  if(MUS_EL||DIVIDIDA==="mando")return;
+  let i=0;
+  MUS_EL=new Audio();MUS_EL.loop=true;
+  MUS_G=AC.createGain();MUS_G.gain.value=0;
+  AC.createMediaElementSource(MUS_EL).connect(MUS_G);MUS_G.connect(AUD_MASTER);
+  const pon=()=>{MUS_EL.src=MUS_ARCHIVOS[i];MUS_EL.play().catch(()=>{});};
+  MUS_EL.addEventListener("error",()=>{if(++i<MUS_ARCHIVOS.length)pon();});
+  pon();
+}
+
 function _mkNoiseBuffer(ctx){
   const len=Math.floor(ctx.sampleRate*2),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
   let b0=0,b1=0,b2=0;
@@ -281,6 +303,7 @@ function sfx(kind,opts){
 
 function updAudio(dt){
   if(!AC||!AUD_AMB)return;
+  if(started)try{_startMusica();_applyMusica();}catch(e){}
   AUD_T+=dt;
   const active=(typeof started!=="undefined"&&started)&&!(typeof paused!=="undefined"&&paused);
   const underground=typeof escenas!=="undefined"&&escenas?.current==="metro-pm01";

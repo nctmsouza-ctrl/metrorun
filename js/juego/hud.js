@@ -390,11 +390,13 @@ function syncAudioUI(){
   if(volEl)volEl.value=String(pctVol);
   if(volvEl)volvEl.textContent=muted?"MUTE":pctVol+"%";
   if(muteEl)muteEl.textContent=muted?"Activar sonido":"Silenciar";
+  const mus=Math.round(getMusicaVol()*100);$("volMus").value=String(mus);$("volMusV").textContent=mus+"%";
 }
 syncAudioUI();
 if(volEl){
   volEl.addEventListener("input",()=>{initAudio();setAudioVol(parseInt(volEl.value,10)/100);syncAudioUI();});
 }
+$("volMus").addEventListener("input",e=>{initAudio();setMusicaVol(e.target.value/100);syncAudioUI();});
 if(muteEl){
   muteEl.addEventListener("click",()=>{initAudio();toggleMute();syncAudioUI();});
 }
@@ -465,7 +467,7 @@ const AJUSTE_FABRICA={
     $("res").value=RES;$("qual").value=QUAL;$("aoSel").value=POSTFX.ao;
     for(const k in POST_INP){POST_INP[k][0].value=POSTFX[k];POST_INP[k][1].textContent=POSTFX[k]+"%";}
   },
-  sonido(){setAudioVol(0.75);if(isAudioMuted())toggleMute();syncAudioUI();},
+  sonido(){setAudioVol(0.75);setMusicaVol(0.35);if(isAudioMuted())toggleMute();syncAudioUI();},
   camara(){ajusteFabrica(RED_LIBRES);},
   movimiento(){if(!enRed)ajusteFabrica(Object.keys(P_DEF).filter(k=>!RED_LIBRES.includes(k)));} // en red, la física la fija el servidor
 };
