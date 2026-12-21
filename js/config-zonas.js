@@ -91,6 +91,8 @@ CONFIG.zonas={
     ]
   }
 };
+// el tablero de misiones, al borde del mando y mirando a la mesa del mapa (tablero.js): dónde se usa y dónde está parado
+CONFIG.tablero={x:51.6,y:-6.85,z:-54.1,r:1.8,pie:{x:51.6,z:-53.05,giro:Math.PI}};
 /* Don Washington llega al terminar «Último turno» (conductor.js) y su cuerpo lo pone conductor-vista.js */
 Object.assign(CONFIG.oficios,{
   maquinista:{nombre:"Don Washington",oficio:"maquinista",...CONFIG.conductor.don.casa,cuerpo:"washington",traje:1,propio:true,

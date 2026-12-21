@@ -97,6 +97,7 @@ function cicloSuceso(e){
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
   if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio)||pasaSuceso(e))return;
   if(e.t==="noche"){nocheVe(e);return;}
+  if(e.t==="sigue"){tableroSuceso(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");

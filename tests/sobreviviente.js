@@ -16,7 +16,7 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     const url = `http://127.0.0.1:${PORT}/`, foto = async (p, n) => { if (FOTO) await p.screenshot({ path: path.join(FOTO, n + '.png') }); };
     const pagina = async () => {
       const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); p.errs = [];
-      p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
+      p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text() + ' ' + m.location().url); });
       await p.goto(url + '?prueba=modelos'); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 }); return p;
     };
     const [A, B] = await Promise.all([pagina(), pagina()]);
@@ -45,7 +45,7 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     await A.evaluate(() => red.ws.send(JSON.stringify({ t: 'c', c: [], o: 'cantante' }))); await wait(400); const calle = ja.vocacion;
     const C = await A.evaluate(() => [CONFIG.ruben.x + 0.6, CONFIG.ruben.y + 0.3, CONFIG.ruben.z + 0.9]);
     ja.cola.length = 0; Object.assign(ja.st, { x: C[0], y: C[1], z: C[2], vx: 0, vy: 0, vz: 0, pm: true });
-    await hasta('punto de Rubén', () => A.evaluate(() => escenas.current === 'metro-pm01' && /ELEGIR VOCACIÓN/.test(useCur?.txt || ''))); await hasta('Rubén llama', () => A.evaluate(() => RUBEN_RADIO.dichas.has('oficio_ven')));
+    await hasta('punto de Rubén', () => A.evaluate(() => escenas.current === 'metro-pm01' && /ELEGIR VOCACIÓN/.test(useCur?.txt || ''))); await hasta('Rubén llama', () => A.evaluate(() => ['oficio_ven', 'oficio_aqui'].some(k => RUBEN_RADIO.dichas.has(k))));
     await A.keyboard.press('KeyE'); await hasta('ventana', () => A.evaluate(() => OFICIO.abierto));
     await A.click('#oficio label:has([value=grafitera])'); await wait(1500); await foto(A, 'oficio');
     const cabe = []; for (const [w, h] of [[2560, 1440], [800, 450]]) { await A.setViewportSize({ width: w, height: h }); await wait(200); cabe.push(await A.evaluate(() => { const r = document.querySelector('#oficio section'); return r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1; })); } await A.setViewportSize({ width: 1280, height: 720 });
@@ -57,9 +57,19 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     prueba('conOficio', con.armas && con.kit === 5 && con.iconos === '' && con.nombre === 'bTatiana Ñ' && !/VOCACIÓN/.test(con.ruben) && ja.vocacion === 'grafitera' && ja.prog.voc === 'grafitera', con); await wait(900); await foto(A, 'traje');
     await A.evaluate(() => red.ws.send(JSON.stringify({ t: 'c', c: [], o: 'medica' }))); await wait(400); prueba('unaSolaVez', ja.vocacion === 'grafitera' && jb.vocacion === 'trabajador', ja.vocacion);
 
+    // ---- con el oficio puesto, el tablero de misiones: A elige una, le llega a B, y la marca del mapa se dibuja
+    const T = await A.evaluate(() => [TAB_.x, TAB_.y + 0.05, TAB_.z]); ja.cola.length = 0; Object.assign(ja.st, { x: T[0], y: T[1], z: T[2], vx: 0, vy: 0, vz: 0 });
+    await hasta('punto del tablero', () => A.evaluate(() => /TABLERO/.test(useCur?.txt || ''))); await A.keyboard.press('KeyE'); await hasta('tablero abierto', () => A.evaluate(() => TABLERO.abierto && !!TABV.pinto)); await foto(A, 'tablero');
+    const primera = await A.evaluate(() => [document.querySelectorAll('#tablero label').length, document.querySelector('#tablero input:checked').value, document.querySelector('#tablero [type=submit]').disabled].join());
+    const cabeT = []; for (const [w, h] of [[2560, 1440], [800, 450]]) { await A.setViewportSize({ width: w, height: h }); await wait(200); cabeT.push(await A.evaluate(() => { const r = document.querySelector('#tablero section'); return r.scrollHeight <= r.clientHeight + 1 && r.scrollWidth <= r.clientWidth + 1; })); } await A.setViewportSize({ width: 1280, height: 720 });
+    await A.keyboard.press('KeyE'); await A.click('#tablero label:has([value="estanque"])'); await A.click('#tablero [type=submit]');
+    await hasta('le llega a B', () => B.evaluate(() => ciclo.alijo.sigue === 'estanque')); await A.keyboard.press('KeyM'); await wait(400); await foto(A, 'tablero-mapa');
+    const mapa = await A.evaluate(() => [BM.on, tableroSigue(ciclo.alijo, tabVer()).id, TABLERO.abierto].join()); await A.keyboard.press('KeyM');
+    prueba('tablero', /^11,torre,false$/.test(primera) && cabeT.every(Boolean) && mapa === 'true,estanque,false' && sala.mundo.alijo.sigue === 'estanque', { primera, cabeT, mapa });
+
     // ---- al continuar siguen: ella con vocación y nombre
     const antes = A.errs.concat(B.errs); await A.evaluate(() => { cicloGuardar(); saveProg(); }); await A.reload(); await A.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await A.click('#continueBtn'); await A.waitForFunction(() => enRed && started, null, { timeout: 60000 });
-    prueba('continuar', await A.evaluate(() => [prog.voc, prog.nombre].join()) === 'grafitera,bTatiana Ñ', await A.evaluate(() => [prog.voc, prog.nombre].join()));
+    await hasta('alijo de vuelta', () => A.evaluate(() => ciclo.alijo.sigue === 'estanque')); prueba('continuar', await A.evaluate(() => [prog.voc, prog.nombre].join()) === 'grafitera,bTatiana Ñ', await A.evaluate(() => [prog.voc, prog.nombre].join()));
 
     // ---- a un duelo se llega con vocación: el que lo crea la elige de entrada, y al que entra con el código se la piden
     await Promise.all([A, B].map(async p => { await p.goto(url + '?prueba=modelos'); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 }); }));
