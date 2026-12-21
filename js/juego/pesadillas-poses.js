@@ -16,7 +16,7 @@ const PESP={
   dearriba:{mancha:1.4,raiz:"cuerpo",pecho:"cuerpo",zanc:1.1,apoya:0.55,sube:0.2,peso:0,L:[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[0,1,0]]),radio:1.9,debil:[[1,"ca",[0,0.04,-0.08],0.2]]},
   jauria:{mancha:0.75,raiz:"hips",pecho:"sp",zanc:1.7,apoya:0.42,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.12,[0,0,-1]],["shL","elL","wrL",0.5,[0,0,1]],["shR","elR","wrR",0.62,[0,0,1]]],radio:1.1,debil:[[1,"ca",[0,0,-0.1],0.17]]},
   manoteo:{mancha:0.8,raiz:"hips",pecho:"pe",zanc:1.3,apoya:0.45,sube:0.14,peso:0,L:[["thL","knL","anL",0,[-0.6,0.2,-1]],["thR","knR","anR",0.5,[0.6,0.2,-1]],["sbL","ebL","wbL",0.55,[-0.8,0.3,0.5]],["sbR","ebR","wbR",0.05,[0.8,0.3,0.5]],
-    ["shL","elL","wrL",null,[-1,0.2,0.4]],["shR","elR","wrR",null,[1,0.2,0.4]]],radio:1.2,debil:[[1,"ca",[0,0.02,-0.06],0.2]]}
+    ["shL","elL","wrL",null,[-1,0.2,0.4]],["shR","elR","wrR",null,[1,0.2,0.4]]],radio:1.2,debil:[[1,"ca",[0,0.02,-0.06],0.2]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.35,herida:0,pecho:[0,1.6,0,0.3,0]}}
 };
 
 /* ---- posturas ---- g(hueso,x,y,z): giro · m.o: corre el cuerpo · m.man[i]=[cuánto,x,y,z]: la extremidad i va a ese punto · m.lib: 1 en el aire
@@ -149,7 +149,7 @@ m.o[1]=Math.abs(s)*0.05*k;g("cu",0.12);g("ca",0,Math.sin(t*2.3)*0.45*(1-k),Math.
       case"manotea":{const q=_ps(u/0.16);g("pe",-0.35);m.man[4]=[1,-0.08,0.85,lerp(-0.3,-1.25,q)];m.man[5]=[1,0.14,0.75,lerp(-0.2,-1.15,q)];m.rap=34;ja=0.7;de=q<0.9?-0.4:0.9;break;}
       case"huye":if(a.x[1]){m.trep=1;}if(a.x[0])m.man[5]=[1,0.14,0.72,-0.4];m.rap=18;ja=0.25;break;
     }
-    g("x_m"+ca,ca===1?-ja*0.25:-ja,ca===1?ja*0.8:0);["L","R"].forEach((l,i)=>{const q=de+0.3*Math.sin(t*7+i*2)*(1-k);g("xd"+l,-q);g("xe"+l,-q*1.2);g("xp"+l,-0.2-0.25*Math.sin(t*9+i));const r=0.15+0.2*Math.max(0,Math.sin(f+i*3.1))*k;g("xf"+l,-r);g("xg"+l,-r);});
+    g("x_m"+ca,-ja);["L","R"].forEach((l,i)=>{const q=de+0.3*Math.sin(t*7+i*2)*(1-k);g("xd"+l,-q);g("xe"+l,-q*1.2);g("xp"+l,-0.2-0.25*Math.sin(t*9+i));const r=0.15+0.2*Math.max(0,Math.sin(f+i*3.1))*k;g("xf"+l,-r);g("xg"+l,-r);});
   }
 };
 

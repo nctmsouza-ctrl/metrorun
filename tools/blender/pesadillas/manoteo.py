@@ -1,5 +1,6 @@
-# EL MANOTEO — chico, encorvado, con cuatro brazos larguísimos y la cara tapada por su propia piel: donde hubo boca, un tajo. Lleva un atado de cosas robadas en la espalda. 0,9 m.
-# Cuerpo humano a escala de niño con manos de adulto. Tres capuchas de piel que se sortean: tajo en diagonal, tajo de arriba abajo y la que grita debajo del pellejo.
+# EL MANOTEO — cogotero chico y encorvado, con cuatro brazos larguísimos y manos de adulto; carga en la espalda un atado de cosas robadas. 0,9 m.
+# Cuerpo humano reducido (anatomia.py), pálido y en los huesos, con la cara a la vista: nada de objetos por cabeza. Tres caras de adulto, chicas, que se sortean:
+# el viejo que se ríe sin dientes, la flaca que mira de reojo y el que ya ni pestañea.
 from vestir import *
 import anatomia as _A
 HU = {"hips": (None, (0, -0.1, 0.4)), "pe": ("hips", (0, 0.04, 0.62)), "cu": ("pe", (0, 0.17, 0.74)), "ca": ("cu", (0, 0.25, 0.78)), "bul": ("pe", (0, -0.16, 0.72))}
@@ -11,8 +12,9 @@ for s, n in ((-1, "L"), (1, "R")):
 LUG = fila_caras([0, 1, 2], HU, y=0.6, z=1.2)
 HU.update({"xt0": ("hips", (0, 0.06, 0.42)), "xt1": ("hips", (0, -0.22, 0.42)), "xt2": ("bul", (0.16, -0.3, 0.72))})
 PU = {"ca": (0, 0.36, 0.84), "bul": (0, -0.3, 0.95), "wrL": (-0.38, 0.62, 0.24), "wrR": (0.38, 0.62, 0.24), "wbL": (-0.42, 0.36, 0.02), "wbR": (0.42, 0.36, 0.02), "anL": (-0.16, 0.06, 0.0), "anR": (0.16, 0.06, 0.0)}
-TEX = 1024
-PIEL = dict(a="#b09a8a", b="#836558", frio="#6a6470", rojo="#8a3d34", sucio=0.8)
+TEX = 2048
+PIEL = dict(a="#cbbcae", b="#a08a80", frio="#7d8094", rojo="#8f4a48", mancha="#5a4654", sucio=0.35)
+CARA = dict(a="#d3c4b6", b="#b09a90", frio="#8b8c9c", rojo="#94544f", mancha="#8a7078", sucio=0.12)
 
 
 def chico(k):
@@ -35,21 +37,45 @@ def arma():
     def flaco(Q, N):   # costillas, vértebras y pellejo pegado al hueso
         lad = rampa(0.25, 0.7, np.abs(N[:, 0])); u = Q[:, 2] + 0.5 * Q[:, 1]; to = rampa(0.5, 0.55, u) * rampa(0.78, 0.72, u) * lad * (np.abs(Q[:, 0]) < 0.14); o = to * 0.006 * np.sin(u * 2 * math.pi / 0.032)
         ve = np.exp(-(Q[:, 0] / 0.011) ** 2) * (N[:, 1] - N[:, 2] * 0.6 < 0.2) * (np.abs(Q[:, 0]) < 0.04) * (Q[:, 1] < 0.12); return o + 0.0055 * ve * np.sin((Q[:, 2] + Q[:, 1]) * 2 * math.pi / 0.042) + 0.003 * cresta(Q, (18, 18, 60), (3, 1, 1))
-    desnudo("torso", P, (np.isin(Z, ["t", "ls", "rs"]) & (T[:, 2] < 0.66) & (np.linalg.norm(P - J["head"], axis=1) > 0.04)) | np.isin(Z, ["le", "re"]), 3100, pa, sem=3, flaco=1.6, post=flaco, **PIEL)
+    desnudo("torso", P, (np.isin(Z, ["t", "ls", "rs"]) & (T[:, 2] < 0.66) & (np.linalg.norm(P - J["head"], axis=1) > 0.04)) | np.isin(Z, ["le", "re"]), 2700, pa, sem=3, flaco=1.6, post=flaco, **PIEL)
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
         te = lambda Q, N: 0.0028 * (cresta(Q, (60, 14, 14), (s, 2, 1), 2, 2) - 0.3)
-        mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), pa, 1000, 5 + s, desde=0.05, **PIEL)
-        zb = np.isin(Zb, [l + "s", l + "e"]); desnudo("brazob" + n, Pb, zb, 620, pb, sem=8 + s, flaco=1.5, post=te, **PIEL); mano_piel("manob" + n, l, Pb, Jb, Zb, HU, "wb" + n, ("xf" + n, "xg" + n, "xh" + n), pb, 1000, 11 + s, desde=0.05, **PIEL)
+        mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), pa, 850, 5 + s, desde=0.05, **PIEL)
+        zb = np.isin(Zb, [l + "s", l + "e"]); desnudo("brazob" + n, Pb, zb, 620, pb, sem=8 + s, flaco=1.5, post=te, **PIEL); mano_piel("manob" + n, l, Pb, Jb, Zb, HU, "wb" + n, ("xf" + n, "xg" + n, "xh" + n), pb, 850, 11 + s, desde=0.05, **PIEL)
         f = F(14); a = V(HU["sb" + n][1]); eb = V(HU["eb" + n][1]); f.tubo([V((s * 0.05, 0.0, 0.6)), V((s * 0.1, 0.015, 0.612)), a, a.lerp(eb, 0.18), a.lerp(eb, 0.42)], [0.06, 0.052, 0.042, 0.031, 0.02]); random.seed(s + 4)
         for k in range(7): an = k * 0.9; q = V((-s * random.uniform(0.03, 0.06), math.sin(an) * 0.06, math.cos(an) * 0.055)); f.tubo([a + q * 0.45, a + q], [0.015, 0.005])
         bulto_carne("injerto" + n, f, 420, r_auto(["pe", "sb" + n], 0.03), sem=s, voxel=0.0036, a="#ab8c7c", b="#85594e", rojo="#7a3430")   # el segundo par de brazos brotó después: carne cicatrizada
         desnudo("pierna" + n, P, np.isin(Z, [l + "u", l + "k"]), 900, pa, sem=14 + s, flaco=1.2, **PIEL)
-    for i, c in enumerate(LUG): capucha(i, np.array(c)); print("capucha", i)
+    import caras as _C
+    e0 = _C.ESC; _C.ESC = e0 * 0.7   # cabeza de adulto chico, a la escala del cuerpo
+    try:
+        for i, c in enumerate(LUG): (risa, reojo, quieto)[i](i, c); print("cara", i)
+    finally: _C.ESC = e0
+    desnudo("cuello", P, usa_cuello() & (np.abs(P[:, 0]) < 0.1), 420, r_auto(["pe", "cu", "ca"], 0.03), sem=4, prio=1.15, flaco=1.6, **PIEL)
     # trapo de pañal amarrado, con dos caídas que se mecen
     sab = tela_usada("#8f8266", "#5a4a34", 3.0, 0.7, gasta="#b5a888"); zt = np.isin(Z, ["t", "lu", "ru"]) & (P[:, 2] < 0.47) & (P[:, 2] > 0.3) & (np.abs(P[:, 0]) < 0.17); tr = cuelga_ropa(P, QUADS, zt, aire=0.013, holgura=0.12, rigidez=6, dobla=0.06, pasos=int(35 * CALIDAD), fijo=lambda Q: rampa(0.41, 0.45, Q[:, 2]))
     co = lambda Q: 0.335 + 0.02 * ruido(Q, 22, (4, 1, 1)) - Q[:, 2]; rompe(tr, co); dobladillo(tr, 0.01); prenda("trapo", tr.copy(), 900, lambda Q, N, h: tinte(sab(Q, N, h), "#2a1d12", 0.4 * rampa(-0.04, 0, co(Q))), pa, "tela", 0.9, n=1, sem=3)
     faldon("caida0", [(-0.06, 0.03, 0.43), (0, 0.045, 0.425), (0.06, 0.03, 0.43)], 0.2, ["hips", "xt0"], sab, 5, "tela", 240, vuelo=0.03); faldon("caida1", [(0.06, -0.235, 0.43), (0, -0.25, 0.425), (-0.06, -0.235, 0.43)], 0.17, ["hips", "xt1"], sab, 6, "tela", 240, vuelo=0.03)
     atado()
+
+
+def risa(i, o):
+    """viejo flaco que se ríe sin dientes, con la boca estirada de oreja a oreja"""
+    ti = [((s * 0.03, 0.146, 0.75), (0.016, 0.022, 0.012), (s * 0.01, -0.01, 0.008)) for s in (-1, 1)]
+    K = cabeza_real(i, dict(sem=81.4, edad=1.25, flaco=1.0, nariz_larga=1.0, nariz_cae=0.8, orejas=1.2, pomulo=0.8, cuenca=1.0, cuelga=0.9, boca=0.3, falta=0.6, abre_ojo=0.6, ojera=1.0, cejas=1.0, corta=0.022, sangre=0.2, pelo_c="#a39c90", piel=CARA, iris="#8d9290", pupila=0.5, tira=ti), o, 1500)
+    pelo(K, "#8f897e", largo=0.03, n=24, ancho=0.016, peina=lambda p, n: (0, -1, -0.5), mascara=lambda T: rampa(0.868, 0.856, T[:, 2]) * rampa(0.098, 0.09, T[:, 1]), casco=150, sem=2, tramos=3); return K
+
+
+def reojo(i, o):
+    """mujer flaca de pelo tomado, que mira de reojo y aprieta los dientes"""
+    K = cabeza_real(i, dict(sem=84.7, mujer=1.0, edad=0.5, flaco=1.1, pomulo=1.0, boca=0.12, **{"gruñe": 1.8}, abre_ojo=1.0, ojera=1.2, cejas=0.6, corta=0.022, falta=0.1, sangre=0.15, labio="#5a3640", pelo_c="#17100e", piel=CARA, iris="#5d5a4c", pupila=0.9, mira=(0.55, -0.05)), o, 1500)
+    pelo(K, "#17100e", largo=0.01, n=1, casco=280, sem=11, alto=-0.004); return K
+
+
+def quieto(i, o):
+    """hombre rapado de ojos muy abiertos que ya ni pestañea, con la boca entreabierta"""
+    K = cabeza_real(i, dict(sem=88.1, edad=0.7, flaco=0.8, mandibula=0.8, nariz_ancha=0.8, boca=0.22, abre_ojo=1.8, ojera=1.4, cejas=0.4, corta=0.022, falta=0.15, sangre=0.2, barba=0.45, pelo_c="#1b1512", piel=CARA, iris="#a9aaa2", pupila=0.3, ojo="#c9c4b2"), o, 1500)
+    pelo(K, "#1b1512", largo=0.01, n=1, casco=280, sem=7, alto=0.004); return K
 
 
 def capucha(i, c):
@@ -95,7 +121,7 @@ def atado():
     sab = tela_usada("#b5aa92", "#8d826b", 8.0, 0.25, barro=0.1, gasta="#d2c9b4", dibujo=lambda Q, N, C: tinte(tinte(C, "#7a3b34", 0.6 * (np.sin((Q[:, 0] * 0.7 + Q[:, 2]) * 130) > 0.75)), "#3a4a5c", 0.5 * (np.sin((Q[:, 0] * 0.7 + Q[:, 2]) * 130 + 1.6) > 0.95)))
     nu = np.array((0.02, -0.14, 0.97))
     def jala(Q, N): v = Q - nu; r = np.linalg.norm(v, axis=1); an = np.arctan2(v[:, 0], v[:, 1]); return 0.008 * rampa(0.3, 0.04, r) * (np.abs(np.sin(an * 7 + 1.5 * ruido(Q, 9))) - 0.5)   # la tela tira hacia el nudo
-    bulto_tela("atado", b, 1900, r_fijo("bul"), sab, "tela", voxel=0.0055, post=jala, pliegue=0.009, prio=1.3, suav=10, sem=9)
+    bulto_tela("atado", b, 1300, r_fijo("bul"), sab, "tela", voxel=0.0055, post=jala, pliegue=0.009, prio=1.3, suav=10, sem=9)
     for s in (1, -1): cinta("correa%d" % s, [(s * 0.1, -0.13, 0.86), (s * 0.12, -0.02, 0.765), (s * 0.12, 0.08, 0.745), (s * 0.1, 0.17, 0.66), (s * 0.03, 0.14, 0.55), (0, 0.13, 0.53)], (0.034,) * 6, lambda Q, N, h: np.tile(rgb("#7a6548"), (len(Q), 1)) * (1 + 0.5 * ruido(Q, 40))[:, None], r_fijo("pe"), tris=150, arriba=(s, 0.6, 0.2))
     vid = lambda a, b: lambda p, n: mezcla(a, b, ss(-0.2, 0.4, nz(p * 30)))
     pieza(F().torno([(0, 0), (0.034, 0.002), (0.036, 0.01), (0.036, 0.085), (0.026, 0.105), (0.013, 0.12), (0.013, 0.145), (0.016, 0.147), (0.016, 0.157), (0, 0.158)], c=(-0.13, -0.28, 0.9), n=16, rot=Euler((0.3, -0.4, 0))), vid("#4f6b3a", "#33452a"), "bul", "vidrio"); cy2(0.018, 0.14, (0.15, -0.2, 0.98), "#3a6a7a", "bul", rot=(0.2, 0.5, 0), mat="vidrio")
