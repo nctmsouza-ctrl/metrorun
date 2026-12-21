@@ -1,9 +1,8 @@
-/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la cinemática, el desconocido, sus bengalas y su radio, la llegada y su familia en PM-01
+/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la huida con las bengalas y la voz de Elías, la llegada a PM-01 y lo que se arma una vez
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,charla:{}};
-const INT_NOMBRE="ELÍAS CÁRCAMO";
+const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,elenco:null,mano:{}};
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
@@ -18,7 +17,7 @@ const introNoGuarda=()=>introActiva(INT.p)||!enRed&&INT.prueba; // a medias no s
 const introEl=document.createElement("div");introEl.id="intro";introEl.hidden=true;
 introEl.innerHTML='<i class="parpado"></i><i class="parpado abajo"></i><i class="mascara"></i><p class="dice"></p><p class="salta"></p>';
 const introCred=document.createElement("div");introCred.id="introCred";introCred.hidden=true;
-introCred.innerHTML='<b>METRO · RUNNER</b><svg viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#b9a888"/><rect y="31" width="60" height="13" fill="#7d7460"/><g fill="#3b332a"><circle cx="18" cy="14" r="5.4"/><path d="M8 44V28q0-7 10-7t10 7v16z"/><circle cx="43" cy="16" r="5"/><path d="M34 44V30q0-7 9-7t9 7v14z"/></g><g fill="#5a4632"><circle cx="31" cy="26" r="4"/><path d="M24 44v-7q0-6 7-6t7 6v7z"/></g><path d="M0 9L60 5" stroke="#fff5" stroke-width=".8"/></svg><span>'+INT_NOMBRE+'</span><small>PM-01 · foto al reverso: «Vuelve temprano»</small>';
+introCred.innerHTML='<b>METRO · RUNNER</b><svg viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#b9a888"/><rect y="31" width="60" height="13" fill="#7d7460"/><g fill="#3b332a"><circle cx="9" cy="17" r="4.2"/><path d="M2 44V30q0-7 7-7t7 7v14z"/><circle cx="20" cy="13" r="4.2"/><path d="M13 44V26q0-7 7-7t7 7v18z"/><circle cx="31" cy="15" r="4.2"/><path d="M24 44V28q0-7 7-7t7 7v16z"/><circle cx="42" cy="12" r="4.2"/><path d="M35 44V25q0-7 7-7t7 7v19z"/><circle cx="52" cy="16" r="4.2"/><path d="M45 44V29q0-7 7-7t7 7v15z"/></g><path d="M0 9L60 5" stroke="#fff5" stroke-width=".8"/></svg><span>ELÍAS CÁRCAMO</span><small>PM-01 · foto al reverso: «Volvemos todos»</small>';
 $("stage").append(introEl,introCred);
 const [intArriba,intAbajo,intMascara,intDice,intSalta]=introEl.children;
 // todo sordo, como bajo el agua: un filtro entre el juego y los parlantes. k: 1 sordo, 0 normal
@@ -37,22 +36,22 @@ function introEmpezar(resume){ // la llama startGame
   introFuera3D();introSordo(0);
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
-  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
+  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,elenco:null,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
-  if(!enRed){INT.p.fase=INT_F.cine;const q=introLugar(0);respawnAt(q.x,q.y,q.z,q.giro);cam.fx=q.x;cam.fy=q.y+1.3;cam.fz=q.z;}
+  if(!enRed){const q=introLugar(0);respawnAt(q.x,q.y,q.z,q.giro);cam.fx=q.x;cam.fy=q.y+1.3;cam.fz=q.z;}
 }
 function introRed(r){
-  const p=INT.p;p.fase=r.fase;p.familia=r.familia;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
+  const p=INT.p;p.fase=r.fase;p.unico=r.unico;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
   if(r.fase===INT_F.cine&&Math.abs(r.t-INT.t)>1.6)INT.t=r.t;
   if(introActiva(p))RUBEN_RADIO.inicio=0;
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
   introFuera3D();introPantalla(false);introSordo(0);
-  RUBEN_RADIO.inicio=3;
+  RUBEN_RADIO.inicio=INT.corrio?INT_LLEGA_FIN+3:3; // primero pregunta por los demás; después, la misión
   if(!enRed&&escenas.current==="superficie")escenas.go("metro-pm01",{zone:"base",instant:true});
-  if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{familia:true}});}
+  if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{unico:true}});}
 }
 
 /* ---- teclas: en la cinemática no se juega ---- E: salta la escena · mantenida: salta todo ---- */
@@ -75,7 +74,7 @@ function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","s
 function introInstalar(){ // una vez, al crear las escenas
   if(!TUNEL.on||!escenas.metroBase.real)return;
   const A=escenas.get("metro-pm01").interactables;
-  for(const k in INT_.familia){const q=INT_.familia[k];A.push({x:q.x,y:q.y+0.3,z:q.z,r:1.7,height:2.5,propia:true,txt:"HABLAR CON "+k.toUpperCase(),si:()=>INT.p.familia&&INT.lleg<0&&!introActiva(INT.p)||INT.lleg>=INT_LLEGA_FIN,fn:()=>introCharla(k)});}
+  const q=INT_.tablero;A.push({x:q.x,y:q.y+0.3,z:q.z,r:1.9,height:2.5,propia:true,txt:"VER LAS CREDENCIALES",si:()=>INT.p.unico&&!introActiva(INT.p)&&!(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN),fn:introCredencial});
 }
 function introArma(){
   if(INT.g)return INT.g;
@@ -85,15 +84,16 @@ function introArma(){
     const g=new THREE.Group(),v=new THREE.Mesh(vara,rojo),l=glow(0xff6a3a,1.8,1.8,0.95);v.rotation.z=1.2;v.position.y=0.06;l.position.set(0.12,0.16,0);
     g.add(v,l,columnaLuz(0xff6a3a,0.16,9,0.4));g.position.set(x,groundYAt(x,z,0.5),z);G.bengalas.add(g);
   });
-  const cil=(r,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,22),m(c));o.rotation.x=Math.PI/2;o.position.z=y;G.filtro.add(o);};
-  cil(0.062,0.05,0x2a2d2c,0);cil(0.054,0.02,0xc9a24a,0.032);cil(0.04,0.03,0x15181a,-0.036);
-  const cara=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.02,0.006),m(0xd86a8a));cara.position.set(0,0.0,0.046);G.filtro.add(cara); // la calcomanía de su hija
+  // el de Elías, y el mío, muerto: lo saca antes de ponerme el suyo
+  const filtro=(g,a,b,c)=>{const cil=(r,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,22),m(c));o.rotation.x=Math.PI/2;o.position.z=y;g.add(o);};cil(0.062,0.05,a,0);cil(0.054,0.02,b,0.032);cil(0.04,0.03,c,-0.036);for(let i=0;i<8;i++){const o=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.05),m(a));o.position.set(Math.cos(i*0.785)*0.063,Math.sin(i*0.785)*0.063,0);o.rotation.z=i*0.785;g.add(o);}};
+  filtro(G.filtro,0x2a2d2c,0xc9a24a,0x15181a);filtro(G.viejo=new THREE.Group(),0x3b2b22,0x6b2a20,0x120d0b);G.viejo.visible=false;scene.add(G.viejo);
   G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
   return G;
 }
-function introFuera3D(){CINE_FX.on=0;CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){CINE_FX.on=0;CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 function introCuerpo(k,voc,traje){
-  const G=introArma();if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
+  const G=introArma();if(G[k]&&G[k].K.voc!==voc){G[k].K.player.removeFromParent();G[k]=null;} // otra partida, con otras vocaciones
+  if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
   return G[k];
 }
 
@@ -107,13 +107,13 @@ const INT_RADIO=[
   [0.06,"salta",()=>"¡Las ondas se saltan, "+teclaVe("Space")+"! Y pasa por mis bengalas: te dejé aire en cada una."],
   [0.17,"desliza",()=>"Si grita y viene un rayo alto, "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ahí abajo están las mías. Si llegas antes que yo, diles que..."],
+  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Esa es la escotilla. Si llegas antes que nosotros, dile a Rubén que..."],
   [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. La escotilla está abierta: "+teclaVe("KeyE")+" y adentro."]];
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
   introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
-  INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.filtro.visible=G.jeringa.visible=false;
+  INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
 }
@@ -131,7 +131,7 @@ function introAire(dt){
   else if((INT.ahoga+=dt)>A.gracia){INT.ahoga=-1;if(enRed)misionPide("intro","aire");else introCae(players[0]);}
 }
 function introHuye(dt){
-  const G=introArma(),E=introCuerpo("el","atleta",2),C=INT_.despierta,av=introAvance(st.x,st.z),D=INT.dichas;
+  const G=introArma(),E=introCuerpo("el",introElenco().lider,2),C=INT_.despierta,av=introAvance(st.x,st.z),D=INT.dichas;
   for(const [k,ev,f] of INT_RADIO)if(av>=k&&!D.has(ev)){
     if(ev!=="corre"&&INT.t<2.5)break;
     for(const q of INT_RADIO)if(q[0]<=k)D.add(q[1]);
@@ -139,29 +139,23 @@ function introHuye(dt){
   }
   if(INT.corte>0&&(INT.corte-=dt)<=0){introRadio("· · ·","#8a8f88","FIN DE LA CINTA");_noiseBurst(1.3,2600,"bandpass",0.5,0.12,700);} // se corta, y no se sabe más
   // él queda donde lo alcanzaron, debajo de ellas
-  if(Math.hypot(C.x-st.x,C.z-st.z)<70){const q=introElias(INT_.cine);E.K.rea=null;E.K.tiende=true;E.K.gesto=null;conPon(E,scene,q.x,groundYAt(q.x,q.z,0.5),q.z,E.s.face,dt);}else E.K.player.visible=false;
+  if(Math.hypot(C.x-st.x,C.z-st.z)<70){const q=introElias(INT_.cine);E.K.rea=null;E.K.tiende=true;E.K.gesto=null;introSuelta(E.K);conPon(E,scene,q.x,groundYAt(q.x,q.z,0.5),q.z,E.s.face,dt);}else E.K.player.visible=false;
+  introCuadrilla(INT_.cine,dt); // los otros cuatro, tirados donde cayeron
   G.bengalas.children.forEach((g,i)=>{const l=g.children[1],k=0.85+0.15*Math.sin(performance.now()/60+i*9);l.scale.set(1.8*k,1.8*k,1);});
   introAire(dt);
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
 }
 
-/* ---- la llegada ---- [segundo, quién, qué dice]. Nadie explica nada: ellas preguntan y él no está */
-const INT_LLEGA=[[1.2,"MARTA","¡Elías! ... Perdona. Escuché la escotilla y pensé que era él."],[7.2,"EMILIA","Ese filtro es de mi papá. Tiene mi calcomanía."],[12.6,"MARTA","Esa credencial... ¿Dónde te la pasó? ¿Viene más atrás?"],[20.4,"EMILIA","Siempre llega un poco después. Le guardo su plato."],[26.4,"MARTA","Gracias por traerla. Siéntate. Aquí hay aire."]],INT_LLEGA_FIN=32;
-const INT_CHARLA={marta:["Si sales, fíjate en los runners que veas. El suyo es un chaleco remendado en el hombro; lo cosí yo.","Rubén dice que deje la radio prendida. La dejo.","No me debes nada. Come algo antes de salir."],emilia:["Dejé prendida la luz de la escotilla. Por si llega de noche.","¿Corre rápido mi papá? Yo corro más rápido.","Le puse otra calcomanía al filtro. Esa es para ti."]};
-const introFamDice=(quien,frase)=>radio(frase,frase,quien==="MARTA"?"#ffe2a8":"#ffc0d4",quien);
-function introCharla(k){const L=INT_CHARLA[k],n=INT.charla[k]=((INT.charla[k]??-1)+1)%L.length;introFamDice(k.toUpperCase(),L[n]);}
-function introFamilia(dt){
-  const t=INT.lleg,F=INT_.familia;
+/* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la escotilla */
+const INT_LLEGA=[[1.2,()=>"¿Elías? ¿Ya vienen de vuelta? ... No eres Elías."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la escotilla."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
+function introLlegada(dt){
+  const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}
   if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN&&!paused){
-    const a=INT.lleg,b=INT.lleg+=dt;for(const [s,q,f] of INT_LLEGA)if(a<s&&b>=s)introFamDice(q,f);
-    introCred.hidden=!(b>11&&b<19.4);
+    const a=INT.lleg,b=INT.lleg+=dt;for(const [s,f] of INT_LLEGA)if(a<s&&b>=s)introRadio(f(),"#ffcf8a","RUBÉN");
+    introCred.hidden=!(b>6.6&&b<14);
   }
-  if(!INT.p.familia&&!INT.corrio)return;
-  [["marta","medica",1],["emilia","grafitera",1]].forEach(([k,voc,tr])=>{
-    const q=F[k],v=introCuerpo(k,voc,tr),cerca=Math.hypot(st.x-q.x,st.z-q.z)<7&&Math.abs(st.y-q.y)<2;
-    conPon(v,escenas.metroScene,q.x,q.y,q.z,cerca?Math.atan2(-(st.x-q.x),-(st.z-q.z)):q.giro,dt);if(q.alto)v.K.player.scale.setScalar(q.alto);
-  });
+  const G=INT.g;if(INT.p.unico||INT.corrio)introTablero().visible=true;else if(G&&G.tablero)G.tablero.visible=false;
 }
 
 /* ---- un cuadro (lo llama el bucle, después de la cámara) ---- */
@@ -180,11 +174,12 @@ function updIntro(dt){
     if(introEl.hidden)introPantalla(true);
     ciclo.aire.cartucho.seg=INT_.aire.de;
     if(p.fase===F.espera){
-      introOjos(0);intDice.textContent="";intSalta.textContent=$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
-      if(!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}
+      introOjos(0);intDice.textContent="";intSalta.textContent=enRed&&$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
+      const ya=introListos();if(!enRed){if(ya&&!paused)INT.p.fase=INT_F.cine;}
+      else if(ya&&!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}
     }else{if(!red.pausa&&!(paused&&!enRed))INT.t+=dt;introMira(dt);}
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);
-  if(metro)introFamilia(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminaran de hablar
+  if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar
 }
 const introPrimero=()=>red.jugadores.reduce((m,j)=>Math.min(m,j.id),Infinity);

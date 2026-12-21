@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 94 KB, 1079 líneas
+## js/config.js — 95 KB, 1081 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -743,9 +743,9 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 17 KB, 320 líneas
+## js/core/audio.js — 18 KB, 343 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `_mkNoiseBuffer:35` `_startAmbient:48` `initAudio:91` `tone:113` `_noiseBurst:129` `sfx:145` `updAudio:282`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:304`
 
 ## js/core/audio-armas.js — 16 KB, 169 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
@@ -946,13 +946,13 @@ _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
 `CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:30` `aliados:31` `aliadoDuele:36` `conCajas:38` `conLugar:46` `conUsar:58` `conEscolta:67` `conManos:69` `conLimpia:81` `conTopos:84` `conOla:94` `conPaso:105` `conDonPaso:124` `conTareas:142` `CON_PRUEBAS:160` `CON_ENTRA:162`
 
-## js/juego/intro.js — 8 KB, 101 líneas
+## js/juego/intro.js — 8 KB, 106 líneas
 _g: lo guardado_
-`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introElias:34` `introCae:40` `introUsar:47` `introLimpia:52` `introTermina:53` `introCerco:55` `introPaso:66` `INT_COME:85` `introPiensa:87`
+`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCaeEn:34` `introElias:39` `introCae:45` `introUsar:52` `introLimpia:57` `introTermina:58` `introCerco:60` `introPaso:71` `INT_COME:90` `introPiensa:92`
 
-## js/juego/intro-jefes.js — 17 KB, 213 líneas
+## js/juego/intro-jefes.js — 18 KB, 219 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `introJefe:96` `INT_ATACA:146` `C_HOR:174` `INT_ZARPA:176` `introZarpa:177` `introDirige:186` `introGrupos:194`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `INT_ALZA:96` `introJefe:97` `INT_ATACA:152` `C_HOR:180` `INT_ZARPA:182` `introZarpa:183` `introDirige:192` `introGrupos:200`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
@@ -994,9 +994,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 24 KB, 530 líneas
+## js/juego/hud.js — 24 KB, 532 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:435` `ponerDist:436` `elegirDist:437` `POST_INP:442` `ajusteFabrica:451` `AJUSTE_FABRICA:460` `lockPtr:497` `startGame:498`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500`
 
 ## js/juego/ciclo-aire.js — 14 KB, 230 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1121,13 +1121,17 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
-## js/juego/intro-vista.js — 15 KB, 191 líneas
+## js/juego/intro-vista.js — 15 KB, 185 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:149` `INT_CHARLA:150` `introCharla:152` `introFamilia:153` `updIntro:168`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:50` `introEntrada:58` `introAyuda:67` `introSalta:71` `introInstalar:74` `introArma:79` `introFuera3D:93` `introCuerpo:94` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:150` `introLlegada:151` `updIntro:162`
 
-## js/juego/intro-cine.js — 16 KB, 152 líneas
+## js/juego/intro-cuadrilla.js — 11 KB, 118 líneas
+_quiénes vienen: las vocaciones que no eligió nadie. {lider, cuatro}. Se decide al partir la escena y no cambia_
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:9` `introElenco:17` `introAlcanza:26` `INT_FLAIL:41` `INT_MUERE:43` `introCuaUno:44` `introCuaPon:49` `introCuaDonde:56` `introCuadrilla:57` `introCuaGolpe:85` `introTablero:96` `introCredencial:117`
+
+## js/juego/intro-cine.js — 22 KB, 203 líneas
 _la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_
-`INT_CINE:8` `INT_PARA:9` `introBengala:12` `introCeniza:17` `introCenizaMueve:23` `INT_LUZ:29` `introLuz:30` `INT_FOCO:32` `introJeringa:34` `introGesto:40` `introYoGesto:57` `introMira:65`
+`INT_PARA:10` `INT_CINE:12` `INT_TOMAS:13` `introBengala:16` `introCeniza:21` `introCenizaMueve:27` `INT_LUZ:33` `introLuz:34` `INT_FOCO:36` `introJeringa:38` `introGesto:44` `introYoGesto:61` `introManos:73` `introMira:113`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_

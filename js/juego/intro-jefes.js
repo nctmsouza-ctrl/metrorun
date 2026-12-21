@@ -92,13 +92,19 @@ function introAparta(e,p,x,z,y,dt){
   }
   const l=Math.hypot(x-x0,z-z0),t=24*dt;return l>t?[x0+(x-x0)/l*t,z0+(z-z0)/l*t]:[x,z]; // de a poco: sin tirones
 }
-const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[26.4,"grita"],tendido:[28,"corona"],horapunta:[30.4,"despierta"]}; // en la escena, cada uno se hace notar
+const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[20.6,"grita"],tendido:[23.6,"corona"],horapunta:[33.4,"despierta"]}; // en la escena, cada uno se hace notar
+const INT_ALZA={horapunta:0.6}; // s que demora en caer el golpe con que mata al suyo (los demás, zarpa.aviso)
 function introJefe(e,p,dt){
   const J=INT_.jefes[e.jk],Z=INT_.caza,a=introEstado(e),C=INT_.despierta;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;let v=0,x=e.x,z=e.z,mira;
   while(e.sig.length&&a.t>=e.sig[0][0]){const [,acc,f]=e.sig.shift();introPone(e,acc);if(f)f();}
   const lejos=e.sal&&e.sal.t>0;
   if(p.fase===INT_F.cine){
-    const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;{const [g,q]=INT_GRITA[e.jk];if(p.t>=g&&!e.grito){e.grito=true;introPone(e,q);e.sig=[[1.8,"anda"]];}}e.u=-r*Math.cos(J.ang);mira=e.ang+Math.PI;
+    const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;
+    { // llega hasta su runner, lo mata y vuelve al arco
+      const Q=introCaeEn(e.jk),d=p.t-Q.t,k=d<0?suave((d+1.6)/1.4):1-suave((d-1.1)/1.7),m=J.r*0.75+1.4;if(k>0){x=lerp(x,Q.x+Math.cos(Q.a)*m,k);z=lerp(z,Q.z+Math.sin(Q.a)*m,k);}
+      if(d>=-(INT_ALZA[e.jk]||INT_.zarpa.aviso)&&!e.mata){e.mata=true;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[INT_ALZA[e.jk],"manotazo"],[0.9,"anda"]]:[[1.2,"anda"]];}
+    }
+    {const [g,q]=INT_GRITA[e.jk];if(p.t>=g&&!e.grito){e.grito=true;introPone(e,q);e.sig=[[1.8,"anda"]];}}e.u=-r*Math.cos(J.ang);{const q=introCaeEn(e.jk);mira=Math.atan2(q.z-z,q.x-x);if(p.t>q.t+1.5)mira=e.ang+Math.PI;}
   }else if(lejos){e.sal.t-=dt;x=e.sal.x;z=e.sal.z;e.u=introVa_m(x,z);e.lat=0;const s=p.tras?p.tras.st:C;mira=Math.atan2(s.z-z,s.x-x);} // el Sudario, adelante
   else if(p.tras){
     const s=p.tras.st,R=J.techo&&introCarril(e.jk),P=R&&(R.find(q=>e.u<=q.u1)||R[R.length-1]),T=P&&P.h?J.techo:null,falta=p.tras.intU-(T||J).atras-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);

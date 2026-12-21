@@ -1,20 +1,20 @@
 /* Metrorunners · js/juego/intro.js — reglas de «El filtro», la intro de una partida nueva:
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
-     cine     un desconocido los reanima y les da su filtro, con las Pesadillas cerrando el cerco
-     huida    a correr del Templo a la escotilla de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; el desconocido no viene.
+     cine     cinco runners salieron a buscarlos: Elías les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
+     huida    a correr del Templo a la escotilla de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
               El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
-     hecha    todos adentro, o se la saltaron: la ciudad despierta y su familia se queda viviendo en el refugio
+     hecha    todos adentro, o se la saltaron: la ciudad despierta y los jugadores son los únicos runners que quedan (p.unico): habrá que reclutar más
    En la cinemática nadie pierde vida. Mientras dura no sale nada más a la calle. Corre igual jugando solo y en el servidor (red-misiones.js); lo que se ve, en
-   intro-vista.js; números, en CONFIG.intro. Solo se guarda p.familia. Script clásico: el orden de carga de index.html importa. */
+   intro-vista.js; números, en CONFIG.intro. Solo se guarda p.unico. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const INT_=CONFIG.intro,INT_F={no:0,espera:1,cine:2,huida:3,hecha:4},INT_HP=1e6; // INT_HP: a los jefes no se los mata, se les escapa
 // g: lo guardado
-const nuevaIntro=g=>({fase:0,fue:false,t:0,familia:!!(g&&typeof g==="object"&&g.familia),votos:new Map(),malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:0});
+const nuevaIntro=g=>({fase:0,fue:false,t:0,unico:!!(g&&typeof g==="object"&&(g.unico||g.familia)),votos:new Map(),malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:0});
 const introActiva=p=>!!p&&p.fase>0&&p.fase<INT_F.hecha;
 function introAbre(p){if(!TUNEL.on)return;p.fase=INT_F.espera;p.fue=true;p.t=0;} // TUNEL.on: es el mapa real
 // dónde despierta el número n: uno al lado del otro
 function introLugar(n){const C=INT_.despierta,l=(n%2?1:-1)*Math.ceil(n/2)*C.paso;const x=C.x+Math.cos(C.giro)*l,z=C.z-Math.sin(C.giro)*l;return{x,y:groundYAt(x,z,0.5),z,giro:C.giro};}
-const introFoto=p=>({fase:p.fase,t:p.fase===INT_F.cine?Math.floor(p.t):0,familia:p.familia,votos:p.votos.size,caidas:[...p.caidas]});
+const introFoto=p=>({fase:p.fase,t:p.fase===INT_F.cine?Math.floor(p.t):0,unico:p.unico,votos:p.votos.size,caidas:[...p.caidas]});
 /* ---- la ruta ---- en metros desde donde despiertan */
 const INT_LARGO=INT_.ruta.reduce((L,q,i,R)=>{L.push(i?L[i-1]+Math.hypot(q[0]-R[i-1][0],q[1]-R[i-1][1]):0);return L;},[]),INT_TOTAL=INT_LARGO[INT_LARGO.length-1];
 // cuántos metros lleva: el punto de la ruta más cercano, vaya por donde vaya
@@ -30,7 +30,12 @@ function introEn(u,lado=0){
   return{x:lerp(p[0],q[0],k)-Math.sin(a)*w,z:lerp(p[1],q[1],k)+Math.cos(a)*w,a,w:w0};
 }
 const INT_BENG=Array.from({length:Math.floor((INT_TOTAL-12)/INT_.bengalas)},(_,i)=>(i+1)*INT_.bengalas); // a cuántos metros está cada bengala
-// dónde está el desconocido a los t segundos de la escena, desde que se para; al final lo arrastran
+// dónde está parado el runner que mata ese jefe: {x, z, t: s del golpe, a: hacia dónde queda, desde los jugadores}
+function introCaeEn(k){
+  const Q=INT_.caen[k],C=INT_.despierta;if(Q.ang===undefined){const e=introElias(Q.t);return{x:e.x,z:e.z,t:Q.t,a:Math.atan2(e.z-C.z,e.x-C.x)};}
+  const a=introEn(0).a+Math.PI+Q.ang;return{x:C.x+Math.cos(a)*Q.r,z:C.z+Math.sin(a)*Q.r,t:Q.t,a};
+}
+// dónde está Elías a los t segundos de la escena, desde que se para; al final lo arrastran
 function introElias(t){
   const R=INT_.elias,C=INT_.despierta,i=clamp(R.findIndex(q=>q[0]>t),1,R.length-1),p=R[i-1],q=R[t>=R[R.length-1][0]?R.length-1:i],u=clamp((t-p[0])/(q[0]-p[0]||1),0,1),k=u*u*(3-2*u),f=lerp(p[1],q[1],k),l=lerp(p[2],q[2],k);
   return{x:C.x-Math.sin(C.giro)*f+Math.cos(C.giro)*l,z:C.z-Math.cos(C.giro)*f-Math.sin(C.giro)*l};
@@ -50,7 +55,7 @@ function introUsar(p,j,que,dato,js){
   else if(que==="aire"&&j.ahoga!==(p.caidas.get(j.id)||0)){j.ahoga=p.caidas.get(j.id)||0;introCae(j);} // se le acabó (el aire lo lleva su PC)
 }
 function introLimpia(p){for(const e of p.malos)if(enemies.includes(e))removeEnemy(e);p.malos=[];p.tras=null;}
-function introTermina(p){introLimpia(p);p.votos.clear();p.fase=INT_F.hecha;p.familia=true;p.t=0;for(const j of players)if(j.st.hp>0)j.st.hp=hpMax(j.prog);}
+function introTermina(p){introLimpia(p);p.votos.clear();p.fase=INT_F.hecha;p.unico=true;p.t=0;for(const j of players)if(j.st.hp>0)j.st.hp=hpMax(j.prog);}
 // las que cierran el cerco, por todos lados menos por donde se huye
 function introCerco(p){
   const C=INT_.despierta,Q=INT_.cerco.quienes;p.r=INT_.cerco.de;
@@ -90,7 +95,7 @@ function introPiensa(e,dt){
   if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
   const M=INT_.comen,s=p.fase===INT_F.cine?p.t:INT_.cine;
-  if(s>=M.de){ // se le tiran encima al desconocido y ya no lo sueltan
+  if(s>=M.de){ // se le tiran encima a Elías y ya no lo sueltan
     const q=introElias(s),i=p.malos.indexOf(e),d=M.junto*(i%2?1:1.9),x=q.x+Math.cos(e.ang)*d,z=q.z+Math.sin(e.ang)*d,v=pesCamina(e,x,z,M.vel,dt,Math.atan2(q.z-e.z,q.x-e.x))||0;
     if(Math.hypot(x-e.x,z-e.z)<1.6&&e.pes.t>M.cada+(i%3)*0.15)pesPoner(e,INT_COME[e.pes.k]||"anda");
     e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);return;

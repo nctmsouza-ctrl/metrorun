@@ -910,9 +910,11 @@ const CONFIG = {
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [42, -53, 1]],
     bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
-    cine: 36,                    // s de la cinemática
-    elias: [[22, -0.6, 1], [23.4, -1.6, 1], [26, -1.6, 1], [28.2, -7, 0.8], [31.4, -7, 0.8], [33.8, -9.6, 0.4]], // por dónde anda él desde que se para: [s, m hacia la ruta, m al lado]
-    comen: { de: 28.4, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
+    cine: 43,                    // s de la cinemática
+    elias: [[22, -0.6, 1], [23.4, -1.6, 1], [33, -1.6, 1], [35.2, -7, 0.8], [38.4, -7, 0.8], [40.8, -9.6, 0.4]], // por dónde anda él desde que se para: [s, m hacia la ruta, m al lado]
+    // a quién mata cada jefe: s del golpe · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elías, La Hora Punta (sin ang)
+    caen: { ariete: { t: 27.2, ang: -0.5, r: 7 }, tendido: { t: 28.9, ang: 0.95, r: 8 }, ahogado: { t: 30.8, ang: 0.4, r: 7.5 }, sudario: { t: 32.3, ang: -0.98, r: 7.5 }, horapunta: { t: 36.4 } },
+    comen: { de: 35.4, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
     aire: { de: 22, da: 4.3, tope: 26, vuelta: 20, gracia: 4 }, // s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
@@ -929,7 +931,7 @@ const CONFIG = {
     grupos: { n: 4, porJugador: 1, delante: 56, atras: 40, tope: 16, separa: 5, techo: ["manoteo", "atrasado", "apretados"], quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
     ayuda: 3,                    // caídas desde las que se puede saltar la huida
     tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal
-    familia: { marta: { x: 50.2, y: -6.85, z: -58.6, giro: 2.65 }, emilia: { x: 51.2, y: -6.85, z: -58, giro: 2.3, alto: 0.76 } }
+    tablero: { x: 50.6, y: -6.85, z: -58.6, giro: -0.4 } // el de las credenciales de los runners que murieron, en PM-01
   },
 
   /* Cómo se mueve el cuerpo de cada criatura (cuerpos.js): por tamaño. paso: m de escalón que sube caminando · baja: m de caída que se tira sin dudar ·
