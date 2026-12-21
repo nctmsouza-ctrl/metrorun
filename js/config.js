@@ -937,12 +937,13 @@ const CONFIG = {
   cuerpos: {
     gravedad: 24, sube: 7, esquiva: 1.1, // m/s² · m/s con que sube un escalón · m antes de tocar a otra en que empieza a rodearla
     clases: {
-      chica:  { paso: 0.45, baja: 4,  salta: 3.2, pesa: 0.2 },  // perros, manos, lo que anda a ras del suelo
-      humana: { paso: 0.5,  baja: 3.5, salta: 2.6, pesa: 0.5 },
-      grande: { paso: 0.9,  baja: 6.5, salta: 4.5, pesa: 0.85 },
+      chica:  { paso: 0.45, baja: 4,  salta: 3.2, pesa: 0.2, trepa: 11, sube: 3.6 },  // perros, manos, lo que anda a ras del suelo
+      humana: { paso: 0.5,  baja: 3.5, salta: 2.6, pesa: 0.5, trepa: 14, sube: 2.4 },
+      grande: { paso: 0.9,  baja: 6.5, salta: 4.5, pesa: 0.85, trepa: 3.2, sube: 1.8 }, // trepa: m de muro que suben tras alguien · sube: a qué m/s
       jefe:   { paso: 1.2,  baja: 9,  salta: 7, pesa: 1 }
     },
-    bajan: ["dearriba", "manoteo"], descuelga: 7 // estas, además, se descuelgan por la fachada desde cualquier altura, a esos m/s
+    bajan: ["dearriba", "manoteo"], descuelga: 7, // estas, además, se descuelgan por la fachada desde cualquier altura, a esos m/s
+    trepan: { espera: 1.8, aLaVez: 4, noSaben: ["sirena", "polillas", "horapunta"], bota: 6.5, aturde: 0.45 } // s que miran para arriba antes de trepar · cuántas a la vez · empujón o aturdimiento que las bota del muro
   },
 
   /* ---- Mundo y gráficos ---- */

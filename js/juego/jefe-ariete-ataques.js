@@ -112,7 +112,7 @@ function ariVuelo(o,u){
 /* ---- empezar cada uno (ariEmpieza) ---- */
 const ARI_HACE={
   salto(e,j,ang,R){
-    const C=ARI.salto,a=e.ari,s=a.sitio,y0=e.air||0,H=Math.max(y0,s.y)+C.alto,o={x0:e.x,y0,z0:e.z,x:s.x,y:s.y,z:s.z,alto:H,wind:C.aviso/R,dura:(Math.sqrt(H-y0)+Math.sqrt(H-s.y))*Math.sqrt(2/C.gravedad),r:C.radio,dmg:ariDano(e,C.dano),ry:0};
+    const C=ARI.salto,a=e.ari,s=a.sitio,y0=e.y+(e.air||0),H=Math.max(y0,s.y)+C.alto,o={x0:e.x,y0,z0:e.z,x:s.x,y:s.y,z:s.z,alto:H,wind:C.aviso/R,dura:(Math.sqrt(H-y0)+Math.sqrt(H-s.y))*Math.sqrt(2/C.gravedad),r:C.radio,dmg:ariDano(e,C.dano),ry:0};
     a.dir=Math.atan2(s.z-e.z,s.x-e.x);o.ry=-a.dir-Math.PI/2;a.o=o;a.saltoT=C.cada;arietePoner(e,"salto");ZA.demole(e,o);
   },
   barrido(e,j,ang,R){
@@ -174,7 +174,7 @@ function ariPuno(u){
   const p=ARI_PUNO[i-1],q=ARI_PUNO[i],k=clamp((u-p[0])/(q[0]-p[0]),0,1);return[1,2,3].map(n=>lerp(p[n],q[n],k));
 }
 function ariSostiene(e,t){
-  const st=e.ari.preso.st,ry=e.g.rotation.y,[f,y,l]=ariPuno(clamp(t/ARI.agarre.sostiene,0,1)),Yp=Math.max(y,e.ari.y0||0);
+  const st=e.ari.preso.st,ry=e.g.rotation.y,[f,y,l]=ariPuno(clamp(t/ARI.agarre.sostiene,0,1)),Yp=Math.max(y+e.y,e.ari.y0||0);
   for(const k of [f,f*0.75,f*0.5]){ // si hay un muro, más cerca del cuerpo
     const x=e.x-Math.sin(ry)*k+Math.cos(ry)*l,z=e.z-Math.cos(ry)*k-Math.sin(ry)*l;
     if(k>f*0.5&&pointInBox(x,Yp+0.9,z,0.4))continue;

@@ -13,7 +13,7 @@ function rutSigue(q){
   const t0=performance.now();RUT.fin=t0+RUT.ms-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
   if(!r.done){RUT.en=q;return;}
   RUT.en=null;const {e,R}=q,v=r.value;if(e.hp<=0)return;
-  if(v){R.L=v.L;R.tope=!v.llega;R.vence=v.llega?2.5:5;}else{R.L=null;if(!rutJefe(e))pesLibra(e);}
+  if(v){R.L=v.L;R.tope=!v.llega;R.vence=v.llega?2.5:5;}else{R.L=null;if(!rutJefe(e))pesLibra(e,eOverlap(e,e.x,e.z)?4:0.6);}
 }
 const rutJefe=e=>!e.pes;
 // los jefes chocan con su propia regla, redonda (ariTopa); los demás, con eOverlap

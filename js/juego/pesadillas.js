@@ -33,7 +33,7 @@ CONFIG.pesadillas={
 };
 const PES=CONFIG.pesadillas,PES_T=PES.tipos,PES_HACE={},PES_ES={}; // PES_HACE[tipo][acción](e,a,dt) · PES_ES[tipo]: nace, busca, ataca, golpe
 const PES_ACC=["anda","recupera","frenada","empujon","patea","carga","derrapa","aturdido","maletin","silba","abraza","revienta","cohete","vigila","alza","grita","techo","polvo","cae","aterriza","arrastra","trepa","zarpa",
-  "agacha","salta","huye","forma","envuelve","dispersa","tintinea","manotea"];
+  "agacha","salta","huye","forma","envuelve","dispersa","tintinea","manotea","sube"];
 const pesDano=(e,m)=>Math.max(1,Math.round(((CC_.danoBaseZombi||5)+(CC_.danoEscalaNivel||0.95)*e.lvl)*m));
 const pesD=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const pesHora=()=>redMundo?sudarioHora(redMundo)[0]:CICLO.ahora();
@@ -87,7 +87,7 @@ function pesCamina(e,x,z,vel,dt,mira){
   a.ang=ang;return a.v*Math.min(1,k);
 }
 // quedó metida en un muro (nació muy justa o la empujaron): al lugar libre más cercano de su mismo piso (sin eso, desde la torre salía a la calle)
-function pesLibra(e){for(let r=0.4;r<4;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),cuerpoClase(e).paso)-e.y)<1){e.x=x;e.z=z;return;}}}
+function pesLibra(e,max=4){for(let r=0.4;r<max;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),cuerpoClase(e).paso)-e.y)<1){if(r<0.5){e.x=x;e.z=z;}else e.sale=[x,z,0.8];return;}}} // lejos: se desliza hasta ahí (moveEnemy), no aparece de golpe
 function pesQuieta(e,dt,ang,giro){if(ang!=null)ariEncara(e,ang,giro??PES_T[e.pes.k].giro,dt);e.pes.v=0;pesMueve(e,0,0,dt);return 0;}
 // cielo raso sobre (x,z) para quien está a la altura y; 0 si no hay
 function pesCielo(x,z,y){let m=1e9;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y0>y+2.1&&b.y0<y+PES_T.dearriba.pisoMax)m=Math.min(m,b.y0);return m<1e8?m:0;}
@@ -99,7 +99,7 @@ function pesPiensa(e,dt){
   const a=e.pes,C=PES_T[a.k];e.vision=C.ver*nocheMul(NOC.vision);a.t+=dt;a.pausa-=dt;e.cool-=dt;e.flash-=dt;e.prov-=dt;e.wt-=dt;e.alert-=dt;if(e.ciega>0)e.ciega-=dt;if(e.stun>0)e.stun-=dt;
   if(e.stun>0.9&&PES.corta.includes(a.acc))pesPoner(e,"anda"); // dormida o aturdida en pleno aviso: no alcanza a atacar
   const S=PES_ES[a.k];if(S.paso)S.paso(e,C,a,dt);
-  const f=PES_HACE[a.k][a.acc],mv=(f?f(e,a,dt,C):pesAnda(e,a,dt,C))||0;
+  const f=a.acc==="sube"?cuerpoSube:PES_HACE[a.k][a.acc],mv=(f?f(e,a,dt,C):pesAnda(e,a,dt,C))||0;
   if(!enemies.includes(e))return;
   e.g.position.set(e.x,e.y+(e.air||0),e.z);
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
@@ -107,7 +107,7 @@ function pesPiensa(e,dt){
 // lo que sabe: ve a alguien, oyó algo o le avisó su grupo. Deja en OBJ el objetivo y devuelve si está cazando
 function pesSabe(e){
   const O=elegirObjetivo(e),st=O.j.st;
-  if(O.seen){e.lastX=st.x;e.lastZ=st.z;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);}
+  if(O.seen){e.lastX=st.x;e.lastZ=st.z;e.lastY=st.y;e.alert=Math.max(e.alert,2.8);e.prov=Math.max(e.prov,2.8);campAlert(e.camp,st.x,st.z);}
   else for(const n of NOISES)if(Math.hypot(n.x-e.x,n.z-e.z)<=n.r*(n.type==="shot"?nocheMul(NOC.oido):1)){const t=n.type==="shot"?3.8:2.4;e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,t);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,t);break;}
   return !e.ret&&!O.fuera&&(e.prov>0||e.alert>0);
 }
@@ -120,6 +120,7 @@ function pesAnda(e,a,dt,C){
   if(caza){
     if(seen&&a.pausa<=0&&Math.abs(st.y-e.y-(e.air||0))<e.h+1.2&&S.ataca&&S.ataca(e,a,j,d,C))return 0;
     if(seen&&S.lejos&&a.pausa<=0&&S.lejos(e,a,j,d,C))return 0;
+    const up=cuerpoArriba(e,seen?st.x:e.lastX,seen?st.z:e.lastZ,seen?st.y:e.lastY,seen&&st.onGround===false,C.vel*e.prisa,dt);if(up!==null)return up;
     const q=seen&&S.busca?S.busca(e,a,j,d,C,dt):null;
     if(q)return pesCamina(e,q[0],q[1],C.vel*(q[2]??1)*e.prisa,dt,q[3]);
     const x=seen?st.x:e.lastX,z=seen?st.z:e.lastZ;

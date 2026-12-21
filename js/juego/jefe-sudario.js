@@ -167,13 +167,13 @@ function sudAgarra(e){
 // tiene a alguien: lo lleva de donde lo agarró hasta debajo del sudario
 function sudLleva(e,u){
   const a=e.sud,st=a.preso.st,k=ariSuave(u),c=Math.cos(a.dir),s=Math.sin(a.dir);
-  st.x=lerp(a.ax,e.x+c*0.7,k);st.z=lerp(a.az,e.z+s*0.7,k);st.y=lerp(a.ay,0,k)+Math.sin(Math.PI*k)*0.5;st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;st.face=Math.atan2(c,s);
+  st.x=lerp(a.ax,e.x+c*0.7,k);st.z=lerp(a.az,e.z+s*0.7,k);st.y=lerp(a.ay,e.y,k)+Math.sin(Math.PI*k)*0.5;st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;st.face=Math.atan2(c,s);
 }
 function sudSuelta(e,acc){
   const a=e.sud,q=a.preso,C=SUD.mano;
   if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){
     const st=q.st;let m=a.dir,bd=-1;for(const g of [0,0.6,-0.6,1.2,-1.2]){const b=a.dir+g,d=rayoMuro(e.x,1.2,e.z,Math.cos(b),0,Math.sin(b),12)-Math.abs(g);if(d>bd){bd=d;m=b;}}
-    Object.assign(st,{agT:0,x:e.x+Math.cos(m)*2,z:e.z+Math.sin(m)*2,y:0.2,vx:Math.cos(m)*C.lanza,vz:Math.sin(m)*C.lanza,vy:C.sube,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.6);
+    Object.assign(st,{agT:0,x:e.x+Math.cos(m)*2,z:e.z+Math.sin(m)*2,y:e.y+0.2,vx:Math.cos(m)*C.lanza,vz:Math.sin(m)*C.lanza,vy:C.sube,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.6);
   }
   a.salta=Math.max(a.salta,4);sudPoner(e,acc);
 }
@@ -236,7 +236,7 @@ function sudarioPiensa(e,dt){
     case"seva":if(a.t>=SUD.seva){removeEnemy(e);return;}break;
     default:if(a.acc==="recupera"&&jefCadena(e,a,a.fase,j,sudElige,sudEmpieza))break;if(a.t>=sudTras(a)*(a.acc==="recupera"?jefDescanso(a):1)){if(a.acc==="recupera")a.seg=0;sudPoner(e,"anda");} // recupera, duele
   }
-  e.y=0;e.g.position.set(e.x,0,e.z);
+  cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 

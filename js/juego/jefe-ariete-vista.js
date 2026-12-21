@@ -72,7 +72,7 @@ function arieteSuena(e){
 /* ---- tiros que le llegan ---- chispas donde está blindado y un respingo chico; devuelve qué suena. La llaman hitEnemy y, en red, redGolpe ---- */
 const _aiD=new THREE.Vector3();
 function arieteImpacto(e,parte,j){
-  const m=e.zm,dx=j.st.x-e.x,dz=j.st.z-e.z,d=Math.hypot(dx,dz)||1,y0=e.air||0;let y=y0+2.6;
+  const m=e.zm,dx=j.st.x-e.x,dz=j.st.z-e.z,d=Math.hypot(dx,dz)||1,y0=e.y+(e.air||0);let y=y0+2.6;
   if(j===players[0]){camera.getWorldDirection(_aiD);const h=Math.hypot(_aiD.x,_aiD.z)||1;y=clamp(camera.position.y+_aiD.y/h*(Math.hypot(camera.position.x-e.x,camera.position.z-e.z)-1.2),y0+0.6,y0+5);}
   const x=e.x+dx/d*1.35,z=e.z+dz/d*1.35;
   if(parte==="frente"){puff(x,y,z,7,0xffc46a,4.5,2.5,14,0.22);puff(x,y,z,2,0xfff0c8,6,1.5,14,0.12);}
@@ -161,13 +161,13 @@ function arieteBorra(e){const m=e.zm;scene.remove(e.g);if(m.nube){scene.remove(m
 function arieteCae(e){
   if(e.zm.cae)return;e.zm.cae=true;e.g.visible=true;if(e.zm.nube)arieteBorra(e);scene.add(e.g);
   const a=e.ari;a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.guia=null;e.hp=0;
-  arieteOye("ruge",e.x,e.z,1.2);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,y:e.air||0,vy:0,piso:ariPisoBajo(e.x,e.air||0,e.z)});
+  arieteOye("ruge",e.x,e.z,1.2);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,y:e.y+(e.air||0),vy:0,piso:ariPisoBajo(e.x,e.air||0,e.z)});
 }
 function arieteCaidos(dt){
   for(const c of ARI_CAIDOS.slice()){
     const e=c.e,a=e.ari;c.t+=dt;if(c.t>15){ARI_CAIDOS.splice(ARI_CAIDOS.indexOf(c),1);arieteBorra(e);continue;}
     if(c.y>c.piso){c.vy-=45*dt;c.y=Math.max(c.piso,c.y+c.vy*dt);if(c.y===c.piso)ariHinca(e,1.5);} // lo mataron en el aire
-    e.air=c.y;e.g.position.y=c.y-(c.t>11?(c.t-11)*0.6:0);
+    e.y=0;e.air=c.y;e.g.position.y=c.y-(c.t>11?(c.t-11)*0.6:0);
     if(c.t>4)continue; // ya está quieto en el suelo
     a.t=c.t-(enRed?dt:0);arieteAnima(e,dt);
   }

@@ -165,6 +165,7 @@ function pesAnima(e,dt){
   for(const b in m.T){const r=m.T[b];r[0]=r[1]=r[2]=0;}
   m.o[0]=m.o[1]=m.o[2]=0;m.man=[];m.lib=0;m.rap=11;m.rapTec=7;
   PES_POSE[a.k](e,a,m,(b,x=0,y=0,z=0)=>{const r=m.T[b];r[0]+=x;r[1]+=y;r[2]+=z;},t,a.t,k,m.fase*6.283);
+  if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
   if(e.stun>0.2&&a.acc==="anda"){m.T[P.pecho][0]-=0.12;m.o[1]-=0.05;}
   const c=1-Math.exp(-m.rap*dt);m.gp*=Math.exp(-7*dt);
   for(const b in m.R){const r=m.R[b],w=m.T[b];r[0]+=(w[0]-r[0])*c;r[1]+=(w[1]-r[1])*c;r[2]+=(w[2]-r[2])*c;h[b].rotation.set(r[0]+(b===P.pecho?m.gp*0.22:0),r[1]+(b===P.pecho?m.gp*(m.gl||0)*0.2:0),r[2]);}
@@ -186,13 +187,18 @@ function pesAnima(e,dt){
     }else{
       pesPie(e,m,P,f,J,fa,fr,dt,alguno);if(f.s>=0)alguno=true;
       _paT.copy(f.w).applyMatrix4(_paI);const al=f.s>=0?Math.sin(f.s*Math.PI):0;_paT.y+=J[1]+al*P.sube*(0.5+0.5*k);pit=f.s>=0?-0.5*Math.sin(f.s*6.283)*k:0;
-      if(m.libc>0.01){const w=m.trepc>0.4?Math.sin(m.fase*6.283+t*9+i*2.4)*0.16:0;_paT.lerp(_paN.set(J[0]+m.oc[0],J[1]+m.oc[1]+w,J[2]+m.oc[2]),m.libc);}
+      if(m.libc>0.01){const w=m.trepc>0.4||a.acc==="sube"?Math.sin(m.fase*6.283+t*9+i*2.4)*0.16:0;_paT.lerp(_paN.set(J[0]+m.oc[0],J[1]+m.oc[1]+w,J[2]+m.oc[2]),m.libc);}
     }
     for(let j=0;j<4;j++){const w=mt?mt[j]:j?mc[j]:0;mc[j]=mc[0]<0.02&&j&&mt?mt[j]:mc[j]+(w-mc[j])*c;}
     if(mc[0]>0.01)_paT.lerp(_paN.set(mc[1],mc[2],mc[3]),Math.min(1,mc[0]));
     const pie=fa!==null?1-Math.min(1,mc[0]):0;
     sudLlega(_paP,_paQ,h[b1],h[b2],h[b3],_paT,_paV.fromArray(polo),1.22,_paG.setFromAxisAngle(_paX,pit),pie);
   }
+}
+// trepando tras alguien: las de cuatro patas se pegan al muro; las de dos, brazo a brazo con las piernas empujando
+function pesPosaSube(k,m,P,ori,t){
+  const br=P.L.map((l,i)=>l[3]===null?i:-1).filter(i=>i>=0);m.trep=["atrasado","jauria","dearriba","manoteo"].includes(k)?1:0.12;m.lib=1;m.rap=16;
+  for(const i of br){const l=P.L[i],s=ori[l[0]],q=Math.sin(t*7+(s[0]>0?Math.PI:0));m.man[i]=[1,s[0]*1.1,s[1]+0.3+0.28*q,-0.42];}
 }
 // matriz de un hueso respecto del cuerpo: queda en _paM
 function pesDesdeRaiz(b,raiz){_paM.identity();while(b&&b!==raiz){b.updateMatrix();_paM.premultiply(b.matrix);b=b.parent;}}
