@@ -26,16 +26,19 @@ const SLIDERS=[["runSpeed","Velocidad al correr (trote)",3,12,0.5],["sprintSpeed
 2],["airAccel","Control en el aire",5,80,1],["gravity","Gravedad",15,60,1],["jumpVel","Fuerza de salto",
 6,18,0.5],["jumpCut","Salto corto al soltar",0.1,1,0.05],["coyote","Margen tras cornisa (s)",
 0,0.3,0.01],["buffer","Memoria del salto (s)",0,0.3,0.01],["slideBoost","Impulso al deslizar",
-1,2,0.05],["slideFric","Fricción al deslizar",1,20,0.5],["wallSlide","Caída por la pared",
+1,2,0.05],["slideFric","Fricción al deslizar",1,20,0.5],["airBrake","Frenado en el aire hacia atrás",0,40,1],["fallGravity","Peso al caer",1,2,0.05],["wallSlide","Caída por la pared",
 1,10,0.5],["camDist","Distancia de cámara",3,12,0.5],["sens","Sensibilidad de cámara",0.3,
 2.5,0.1]];
 const P=Object.assign({},P_DEF);
 try{
-  const sv=JSON.parse(localStorage.getItem("cv_P3")||"null");
+  let sv=JSON.parse(localStorage.getItem("cv_P4")||"null");
+  if(!sv){const v=JSON.parse(localStorage.getItem("cv_P3")||"null");if(v)sv={camDist:v.camDist,sens:v.sens};} // lo viejo guardaba todo y tapaba config.js: de ahí solo se conserva la cámara
   if(sv)for(const k in P_DEF)if(typeof sv[k]==="number")P[k]=sv[k];
 }catch(e){}
 // en red la física la fija el servidor: de lo que se guarda, solo cambian la cámara y la sensibilidad
-function saveP(){if(PROBADOR.on)return;try{localStorage.setItem("cv_P3",JSON.stringify(enRed?{...red.Pmia,camDist:P.camDist,sens:P.sens}:P));}catch(e){}}
+function saveP(){ // solo lo que el jugador cambió: lo demás sigue a config.js
+  if(PROBADOR.on)return;const v=enRed?{...red.Pmia,camDist:P.camDist,sens:P.sens}:P,o={};for(const k in P_DEF)if(v[k]!==P_DEF[k])o[k]=v[k];
+  try{localStorage.setItem("cv_P4",JSON.stringify(o));}catch(e){}}
 // partida en red: enRed lo prende js/core/red.js; efectosMudos calla partículas y sonidos al repetir pasos ya vistos
 let enRed=false,efectosMudos=false,enPaso=false; // enPaso: dentro de redPaso
 // la partida que creó este PC es la guardada: se guarda y se continúa. En la de otro no se toca lo guardado aquí

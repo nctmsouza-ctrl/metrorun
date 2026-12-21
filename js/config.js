@@ -23,19 +23,25 @@ const CONFIG = {
     sprintSpeed: 10.5, // velocidad con Shift (m/s)
     staDrain: 16,      // stamina que gasta el sprint por segundo
     staRegen: 22,      // stamina que se recupera por segundo
-    accel: 26,         // aceleración en el suelo
-    friction: 34,      // frenado en el suelo
-    accelSprint: 6.5,  // con Shift, empuje al pasar del trote (m/s²): baja a un cuarto al acercarse al tope. Más alto: llega antes
-    frenoSprint: 20,   // frenado mientras va más rápido que el trote (m/s²)
+    accel: 32,         // aceleración en el suelo
+    friction: 40,      // frenado en el suelo
+    accelSprint: 9,    // con Shift, empuje al pasar del trote (m/s²): baja a un cuarto al acercarse al tope. Más alto: llega antes
+    frenoSprint: 24,   // frenado mientras va más rápido que el trote (m/s²)
     turnSlow: 11,      // giro a baja velocidad
-    turnFast: 2.6,     // giro a máxima velocidad
-    turnLoss: 0.45,    // velocidad que se pierde al girar (0 a 1)
+    turnFast: 3.4,     // giro a máxima velocidad
+    turnFP: 9,         // en primera persona, giro sobre el trote (rad/s): dobla sin perder la carrera
+    turnLoss: 0.35,    // velocidad que se pierde al girar (0 a 1)
     sprint: 0.3,       // bono de sprint por impulso
     skidMin: 7.5,      // velocidad mínima para derrapar
-    skidDecel: 30,     // fuerza del derrape
+    skidDecel: 38,     // fuerza del derrape
     airAccel: 28,      // control en el aire
+    airDrag: 0.8,      // velocidad que se pierde en el aire sobre el trote (m/s²)
+    airBrake: 14,      // frenado en el aire al apretar hacia atrás (m/s²)
+    airStop: 10,       // frenado en el aire al soltar todo (m/s²). Más bajo: el salto sigue de largo
     gravity: 32,       // gravedad
+    fallGravity: 1.15, // cuánto más pesa al caer que al subir (1: igual)
     jumpVel: 11.5,     // fuerza del salto
+    jumpPush: 0.8,     // empujón hacia donde se corre al saltar (m/s)
     jumpCut: 0.45,     // cuánto se corta el salto al soltar la tecla
     coyote: 0.12,      // segundos para saltar después de dejar el borde
     buffer: 0.12,      // segundos que se recuerda un salto apretado antes de aterrizar
@@ -56,13 +62,15 @@ const CONFIG = {
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
+    camaraGolpe: 1,        // golpe de la cámara al caer de un salto o de altura (0: nada)
     camaraCaida: 0.6,      // cuánto acompaña la cámara al cuerpo al caer corriendo (tercera persona)
-    camaraTira: 0.45,      // m que se queda atrás la cámara al arrancar fuerte
+    camaraTira: 0.6,       // m que se queda atrás la cámara al arrancar fuerte
     camara1P: 1,           // cuánto se mece la vista con los pasos en primera persona (0: nada)
-    camara3P: 1,           // lo mismo en tercera persona, mucho más suave
-    ladeo: 0.07,           // cuánto se ladea la cámara al girar corriendo en tercera persona
-    fov3P: 9, fov1P: 6,    // grados que se abre la vista a velocidad tope
-    fovImpulso: 2.5,       // grados de más mientras se acelera a fondo
+    camara3P: 1,           // lo mismo en tercera persona, más suave; crece en sprint
+    ladeo: 0.12,           // cuánto se ladea la cámara al girar corriendo en tercera persona
+    ladeo1P: 0.05,         // lo mismo en primera persona
+    fov3P: 13, fov1P: 9,   // grados que se abre la vista a velocidad tope
+    fovImpulso: 4,         // grados de más mientras se acelera a fondo
     viento: 0.05,          // volumen del viento en los oídos a velocidad tope (0: sin viento)
     pisada: 1              // cuánto más fuerte y grave suena la pisada en sprint (0: igual que al trotar)
   },

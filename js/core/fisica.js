@@ -81,6 +81,7 @@ function physics(dt,inp,j=players[0]){
       s.coyote=0;
       s.buffer=0;
       s.rising=true;
+      if(K.t===0&&wm>0.3){const n0=Math.hypot(s.vx,s.vz),nx=s.vx+wx*P.jumpPush,nz=s.vz+wz*P.jumpPush,k=Math.min(1,Math.max(n0,trote+P.jumpPush)/Math.max(0.01,Math.hypot(nx,nz)));s.vx=nx*k;s.vz=nz*k;} // el salto sale hacia donde se pide
       s.sq=1.22;
       s.sqv=0;
       s.sliding=false;
@@ -163,7 +164,7 @@ function physics(dt,inp,j=players[0]){
       if(Math.random()<0.6)puff(s.x,s.y+0.05,s.z,1,0xffb347,1.5,0.8);
       if(nv<1.5)s.skidT=0;
     }
-    else if(FP||sp<2.2||wm<0.05){
+    else if(FP&&!(s.sprinting&&sp>trote&&Math.abs(dA)<1.9)||sp<2.2||wm<0.05){
       const rate=wm>0.05?P.accel*(FP?1.5:0.85+0.4*clamp(sp/2.2,0,1)):(sp>trote?P.frenoSprint:P.friction*(FP?1:0.72));
       const t=toward(s.vx,s.vz,wx*tope,wz*tope,rate*dt);
       s.vx=t[0];
@@ -174,7 +175,7 @@ function physics(dt,inp,j=players[0]){
       }
     }
     else{
-      const cutB=(1+1.5*clamp((Math.abs(dA)-0.7)/0.8,0,1))*(s.plantT>0?1.7:1),tr=lerp(P.turnSlow,
+      const cutB=(1+1.5*clamp((Math.abs(dA)-0.7)/0.8,0,1))*(s.plantT>0?1.7:1),tr=FP?P.turnFP:lerp(P.turnSlow,
       P.turnFast,clamp((sp-2)/(P.sprintSpeed-2),0,1))*cutB;
       s.cutA=dA;
       const dt2=clamp(dA,-tr*dt,tr*dt);let nh=h+dt2;
@@ -186,15 +187,15 @@ function physics(dt,inp,j=players[0]){
       else s.mom=Math.max(0,s.mom-dt*(0.2+Math.abs(dt2)/Math.max(dt,0.001)*0.35));
       }
   }
-  else{if(sp<=trote*1.02){const va=lento?lento*carga.vel:trote,t=toward(s.vx,s.vz,wx*va,wz*va,P.airAccel*dt);s.vx=t[0];s.vz=t[1];}
+  else{if(sp<=trote*1.02){const va=lento?lento*carga.vel:trote,t=toward(s.vx,s.vz,wx*va,wz*va,(wm>0.05?P.airAccel:P.airStop)*dt);s.vx=t[0];s.vz=t[1];}
     else{
       const nx=s.vx+wx*P.airAccel*0.6*dt,nz=s.vz+wz*P.airAccel*0.6*dt;
-      const nl=Math.hypot(nx,nz)||1,keep=Math.max(trote,sp-2.5*dt);
+      const nl=Math.hypot(nx,nz)||1,contra=Math.max(0,-(s.vx*wx+s.vz*wz)/sp),keep=Math.max(trote,sp-(wm>0.05?P.airDrag+P.airBrake*contra:P.airStop)*dt); // hacia atrás o suelto, frena
       s.vx=nx/nl*keep;
       s.vz=nz/nl*keep;
     }
     }
-  if(dashing)s.vy=0;else s.vy-=P.gravity*dt;
+  if(dashing)s.vy=0;else s.vy-=P.gravity*(s.vy<0?P.fallGravity:1)*dt;
   if(s.rising&&!inp.jumpHeld&&s.vy>0){s.vy*=P.jumpCut;s.rising=false;}if(s.vy<=0)s.rising=false;
   const hv=Math.hypot(s.vx,s.vz);if(hv<3)s.mom=0;
   if(hv>0.8&&!dashing&&s.aimT<=0){
@@ -314,7 +315,7 @@ function physics(dt,inp,j=players[0]){
   s.onGround=landedGround;
   if(s.wallTouch&&!s.onGround&&s.vy<-P.wallSlide){s.vy=-P.wallSlide;if(Math.random()<0.3)puff(s.x,s.y+0.9,s.z,1,0xff2bd6,0.6,0.5);}
   if(!wasGround&&s.onGround){const hvL=Math.hypot(s.vx,s.vz);s.jlock=false;
-    if(s.flipT<=0&&hvL>4.5&&(-vyb>11.5||(s.jt===1&&-vyb>7))){
+    if(s.flipT<=0&&hvL>4.5&&(-vyb>11.5*Math.sqrt(P.fallGravity)||(s.jt===1&&-vyb>7))){
       s.flipT=s.flipDur=0.5;
       s.flipAxis=0;
       s.flipDir=1;
