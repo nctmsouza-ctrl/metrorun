@@ -69,7 +69,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre,habitaciones:c.habitaciones,anden:c.anden,huerto:c.huerto,viaje:c.viaje,crece:c.crece},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);

@@ -11,7 +11,7 @@ _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón lle
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
-## js/config-zonas.js — 3 KB, 40 líneas
+## js/config-zonas.js — 15 KB, 157 líneas
 _índice 0: la que abre el nivel 2; 1: la que abre el 3_
 
 ## js/juego/botin.js — 8 KB, 160 líneas
@@ -672,7 +672,8 @@ _muros, techo y cierres_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-niveles.js — 3 KB, 31 líneas
+## js/mundo/metro-niveles.js — 8 KB, 80 líneas
+_guirnalda de ampolletas entre dos puntos, con su comba_
 
 ## js/mundo/metro-zonas.js — 9 KB, 103 líneas
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
@@ -955,9 +956,13 @@ _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mi
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:9` `rescLugar:15` `rescGuia:19` `rescUsar:21` `rescLlama:38` `rescOla:39` `rescSigue:55` `rescPaso:83`
 
-## js/juego/zonas.js — 5 KB, 76 líneas
+## js/juego/zonas.js — 5 KB, 79 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
-`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:35` `zonaSigue:42` `zonaUsar:44` `zonaPaso:61` `zonasGuardadas:75`
+`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:37` `zonaSigue:44` `zonaUsar:46` `zonaPaso:64` `zonasGuardadas:78`
+
+## js/juego/zonas-uso.js — 3 KB, 48 líneas
+_lo guardado con el alijo, sin nada que no valga_
+`ZUSO:8` `zonasUsoGuardado:11` `alijoEntra:17` `zonaUso:28` `zonasReloj:34` `zonaDon:42` `descansa:45` `descansoPaso:47`
 
 ## js/juego/conductor.js — 11 KB, 167 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
@@ -987,9 +992,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 10 KB, 153 líneas
+## js/core/red-misiones.js — 10 KB, 154 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:98` `redPasoMisiones:104` `misionesFoto:135` `misionesVer:148`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:98` `redPasoMisiones:104` `misionesFoto:136` `misionesVer:149`
 
 ## js/core/red-ciclo.js — 13 KB, 204 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -1043,7 +1048,7 @@ _callado: se entró con el evento ya andando_
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:56` `alijoAbrir:67` `alijoInstalar:70`
 
-## js/juego/taller-vista.js — 6 KB, 84 líneas
+## js/juego/taller-vista.js — 6 KB, 85 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
 `tallerPide:5` `tallerLista:20` `oficioLista:28` `bandejaAbre:36` `tallerAbrir:37` `oficioAbrir:38` `tallerSuceso:40` `armRecibe:50` `armaGasta:52` `armaEstado:59` `OFIV:66` `oficiosInstalar:68` `oficiosMueve:72`
 
@@ -1134,9 +1139,9 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conMat:11` `conductorEmpezar:14` `conductorGuardar:22` `conViaja:24` `conductorInstalar:30` `conHace:67` `conRed:72` `conSuceso:79` `conPaga:99` `conCuerpo:106` `conPon:110` `conGente:116` `updConductor:136` `conTren:161`
 
-## js/juego/zonas-vista.js — 5 KB, 76 líneas
+## js/juego/zonas-vista.js — 7 KB, 104 líneas
 _al hablarle a alguien: true si era para entregarle la misión_
-`ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaSuceso:26` `zonaEntrega:41` `zonaLinea:43` `zonaFaltan:49` `zonaMapa:53` `updZonasPM:61`
+`ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:30` `zonaSuceso:35` `zonaEntrega:57` `zonaLinea:59` `zonaLineas:65` `zonaFaltan:76` `zonaMapa:80` `updZonasPM:88`
 
 ## js/juego/intro-vista.js — 15 KB, 186 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_

@@ -38,7 +38,7 @@ const alijoKilos=A=>Object.entries(A.stock).reduce((t,[k,q])=>t+Math.max(0,ciclo
 const alijoXP=(id,n)=>n*(Math.max(0,cicloKilos(id))*CONFIG.base.xpPorKilo+(CONFIG.inventario.valor[id]?.vale||0));
 function alijoPaga(A,xp){const p=Math.max(0,xp-A.sacado);A.sacado=Math.max(0,A.sacado-xp);return p;}
 // lo que cuesta la mejora que sigue ("almacen", "enfermeria", "taller" o "mochila", desde el nivel n); null si ya es la última
-const SALAS={almacen:["nivel",CONFIG.base.alijoCuesta],enfermeria:["enf",ENF_.cuesta],taller:["taller",TAL_.cuesta]}; // sala: dónde va su nivel en el alijo y qué pide cada uno
+const SALAS={almacen:["nivel",CONFIG.base.alijoCuesta],enfermeria:["enf",ENF_.cuesta],taller:["taller",TAL_.cuesta],...Object.fromEntries(["habitaciones","anden","huerto"].map(z=>[z,[z,CONFIG.zonas[z].cuesta]]))}; // sala: dónde va su nivel en el alijo y qué pide cada uno
 const mejoraCuesta=(que,n)=>(SALAS[que]?SALAS[que][1][n+1]:CONFIG.inventario.mochilas[n+1]?.cuesta)||null;
 // paga c = {id: cantidad} con lo que hay en el alijo; false si falta algo
 function alijoGasta(A,c){

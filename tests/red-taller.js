@@ -36,6 +36,7 @@ async function abrir(b, url, boton) {
     // ---- el banco abre el taller; subir de nivel cambia la lista para los dos
     va(ja, banco); va(jb, banco); await usa('TALLER'); await A.evaluate(() => doUse());
     await hasta('panel', () => A.evaluate(() => inventario.abierto)); const l1 = await lista(A);
+    w.alijo.abre = { taller: 2 }; // sus misiones ya hechas (tests/zonas.js)
     for (const n of [1, 2]) { pone({ rota: 4, herram: 1, pieza: 1, circuit: 20, scrap: 45 }); await hasta('materiales ' + n, () => aprieta('Taller de nivel ' + (n + 1))); await hasta('nivel en los dos ' + n, async () => await A.evaluate(n => ciclo.alijo.taller === n, n) && await B.evaluate(n => ciclo.alijo.taller === n, n)); }
     const l3 = await lista(A);
     prueba('niveles', l1.titulo === 'Taller · nivel 1' && l1.h3 === 'Reparar y fabricar' && l1.L.some(t => /Chaleco liviano/.test(t)) && !l1.L.some(t => /Balas/.test(t)) && l3.L.some(t => /Balas 9 mm ×50/.test(t)) && l3.L.some(t => /Silenciador/.test(t)), { l1, n3: l3.L.length });
@@ -83,7 +84,7 @@ async function abrir(b, url, boton) {
     // ---- sin servidor: las mismas reglas con el alijo propio, y lo que no cabe queda en él
     const C = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(); C.errs = []; C.on('pageerror', e => C.errs.push(e.message));
     await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
-    const solo = await C.evaluate(() => {
+    const solo = await C.evaluate(() => { ciclo.alijo.abre = { taller: 2 };
       const A = ciclo.alijo, r = { gente: A.gente.join() }; Object.assign(st, { x: TAL_.x - 0.5, y: -6.85, z: TAL_.z, pm: true });
       A.stock = { ...TAL_.cuesta[1] }; alijoMejoras().find(m => m.que === 'taller').hacer(); r.nivel = tallerNivel(A);
       A.stock = { scrap: 12, polvora: 2 }; const n = backpack.quantity('b9'); tallerPide('hace', String(TAL_.hace.findIndex(q => q.id === 'b9'))); r.b9 = backpack.quantity('b9') - n + (A.stock.b9 || 0);

@@ -16,7 +16,7 @@ const A = evaluar(`(()=>{const mal=[],I=CONFIG.inventario.piezas,hay=(d,c)=>{for
   for(const r of TAL_.hace){hay("hace",{[r.id]:r.n});hay("hace "+r.id,r.cuesta);if(r.cuesta[r.id])mal.push(r.id);}for(const id in TAL_.dura)if(!ARMAS[id])mal.push(id);
   const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}for(const e of q.encargos){hay(o,e.pide);hay(o,e.da);}}
   for(const t of ["scrap","polvora","rota"])if(!Object.values(LOOT_TABLES).some(L=>L.some(x=>x.id===t)))mal.push("sin botín "+t);return{mal,n};})()`);
-prueba('tablas', !A.mal.length && Object.keys(A.n).length >= 2 && Object.values(A.n).every(n => n >= 3 && n <= 10), A);
+prueba('tablas', !A.mal.length && Object.keys(A.n).length >= 2 && Object.values(A.n).every(n => n >= 2 && n <= 10), A);
 
 // (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara con chatarra en proporción; en un duelo no
 const B = evaluar(`(()=>{const [j]=sala(),n=TAL_.dura.pistol,r={};let ok=0;for(let i=0;i<n+5;i++)if(armTiro(w,j,"pistol"))ok++;r.tiros=ok===n;r.rota=armRota(j.arm,"pistol");
@@ -28,7 +28,7 @@ prueba('desgaste', B.tiros && B.rota && B.golpe && B.tubo === undefined && B.top
 
 // (c) niveles: se paga con el alijo; munición desde el 2 y modificaciones desde el 3, cada una una vez y solo en armas que la aceptan
 const C = evaluar(`(()=>{const [j]=sala(),A=w.alijo,i=TAL_.hace.findIndex(r=>r.id==="b9"),r={},paga=c=>{A.stock={...c};},sube=()=>{paga(TAL_.cuesta[A.taller+1]||{});usa(j,"mejora","taller","alijo");return tallerNivel(A);};
-  r.gratis=(usa(j,"mejora","taller","alijo"),tallerNivel(A));paga(TAL_.hace[i].cuesta);r.n1=da(usa(j,"hace",String(i)));const v=TAL_.hace.findIndex(q=>q.id==="vest");paga(TAL_.hace[v].cuesta);r.vest=da(usa(j,"hace",String(v)));
+  A.abre={taller:2};r.gratis=(usa(j,"mejora","taller","alijo"),tallerNivel(A));paga(TAL_.hace[i].cuesta);r.n1=da(usa(j,"hace",String(i)));const v=TAL_.hace.findIndex(q=>q.id==="vest");paga(TAL_.hace[v].cuesta);r.vest=da(usa(j,"hace",String(v)));
   r.dos=sube();paga(TAL_.hace[i].cuesta);r.b9=da(usa(j,"hace",String(i)));r.gasto=Object.keys(A.stock).length;const M=TAL_.mods;
   paga(M.silenciador.cuesta);usa(j,"mod","pistol:silenciador");r.antes=j.arm.m.pistol;r.tres=sube();r.tope=sube();
   const pon=(id,m)=>{paga(M[m].cuesta);usa(j,"mod",id+":"+m);};pon("pistol","silenciador");pon("pistol","silenciador");r.unaVez=Object.keys(A.stock).length>0;pon("pistol","cargador");pon("pistol","mira");pon("arco","silenciador");

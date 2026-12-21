@@ -29,7 +29,7 @@ function oficioLista(o){
   const q=OFI_[o],L=q.cambia.map((c,i)=>yaLaTengo(c.da)?null:hechura(c.por,"cambia",o+":"+i,{id:Object.keys(c.da)[0],nombre:nombreDe(c.da)})).filter(Boolean);
   if(q.plato)L.unshift(hechura(q.plato.por,"come",o,{id:Object.keys(q.plato.por)[0],nombre:"Plato caliente para todos · más aguante por "+q.plato.dura/60+" min"}));
   const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
-  const z=zonaLinea(o);if(z)L.unshift(z);
+  L.unshift(...zonaLineas(o));
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
@@ -74,6 +74,7 @@ function oficiosMueve(dt){
     const q=OFI_[o],v=OFIV[o],esta=oficioEsta(o);
     if(v)v.K.player.visible=esta;
     if(!esta)continue;
+    if(q.propio)continue; // su cuerpo lo pone otro archivo
     if(!v){
       const K=iniciarPose(crearCuerpo(q.cuerpo)),s=nuevoEstado();
       Object.assign(s,{onGround:true,x:q.x,y:q.y,z:q.z,face:q.giro,pface:q.giro});K.animT=q.x+q.z;

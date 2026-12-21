@@ -24,6 +24,8 @@ const zonaVuelve=p=>{const q=zonaMis(p.m);return q&&p.paso>=q.pasos.length?q:nul
 // dónde hay que estar para cada acción; null si ahora no se puede
 function zonaLugar(p,A,que,id){
   const s=zonaPasoDe(p);
+  if(que==="manda")return trenPuede(A)?{...OFI_.maquinista,r:2,pm:true}:null;
+  if(que==="cosecha")return huertoListo(A)?{...ZON_.huerto,pm:true}:null;
   if(que==="acepta"){const m=typeof id==="string"&&Object.hasOwn(OFI_,id)?zonaPide(A,id):"";return m&&m!==p.m?{...OFI_[id],r:2,pm:true}:null;}
   if(que==="entrega"){const q=zonaVuelve(p);return q&&{...OFI_[q.de],r:2,pm:true};}
   if(que==="toma"){const q=s&&s.t==="junta"&&s.que.find(k=>k.id===id);return q&&!p.h[id]?{x:q.x,y:q.y,z:q.z,r:2}:null;}
@@ -44,6 +46,7 @@ function zonaSigue(p){p.paso++;p.h={};p.on=false;p.t=p.ola=p.solo=0;}
 function zonaUsar(p,A,j,que,id){
   const q=zonaLugar(p,A,que,id);if(!q||j.st.hp<=0||j.st.inmovil||!zonaCerca(j,q))return null;
   if(que==="acepta"){Object.assign(p,nuevaZona(),{m:zonaPide(A,id)});return{t:"acepta",j,m:p.m};}
+  if(que==="manda"||que==="cosecha")return zonaUso(A,j,que);
   const m=p.m,M=zonaMis(m),s=zonaPasoDe(p);
   if(que==="toma"){
     const c=s.que.find(k=>k.id===id);p.h[id]=1;const n=Object.keys(p.h).length,todo=n>=s.que.length;
