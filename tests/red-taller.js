@@ -70,8 +70,8 @@ async function abrir(b, url, boton) {
     await hasta('el encargo siguiente', async () => (await lista(A)).L.some(t => /Encargo.*Maestranza/.test(t)));
     const cuerpo = await A.evaluate(() => !!OFIV.mecanico && OFIV.mecanico.K.player.visible && !OFIV.medica);
     prueba('trueque', t1.titulo === 'Nacho, mecánico' && t1.h3 === 'Trueque' && /Encargo/.test(t1.L[0]) && cuerpo, { t1, cuerpo });
-    await A.evaluate(() => closeBackpack()); va(ja, medica); await wait(400); const antes = await A.evaluate(() => !!useCur && /MIRLANDE/.test(useCur.txt));
-    w.alijo.gente.push('medica'); await usa('HABLAR CON MIRLANDE'); await hasta('cuerpo de la médica', () => A.evaluate(() => !!OFIV.medica && OFIV.medica.K.player.visible));
+    await A.evaluate(() => closeBackpack()); va(ja, medica); await wait(400); const antes = await A.evaluate(() => !!useCur && /CATALINA/.test(useCur.txt));
+    w.alijo.gente.push('medica'); await usa('HABLAR CON CATALINA'); await hasta('cuerpo de la médica', () => A.evaluate(() => !!OFIV.medica && OFIV.medica.K.player.visible));
     prueba('rescate', !antes, { antes });
 
     // ---- se guarda con la partida del que la creó; el chaleco llega al servidor; lo raro no rompe la sala

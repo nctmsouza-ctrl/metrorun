@@ -21,7 +21,7 @@ const rutJefe=e=>!e.pes;
 function rutCajas(e,M,ix,iz){
   const cx=Math.floor(ix/10),cz=Math.floor(iz/10),k=-1-((cx+2048)*4096+cz+2048);let L=M.get(k);if(L)return L;
   const r=e.r+0.06,x0=cx*10*RUT.c-r,x1=(cx+1)*10*RUT.c+r,z0=cz*10*RUT.c-r,z1=(cz+1)*10*RUT.c+r,pisa=e.pisa??ARI.pisa;L=[];
-  for(const b of qBoxes(x0,x1,z0,z1))if(b.tag!=="f"&&b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1&&(!rutJefe(e)||b.y1>pisa&&b.y0<e.h))L.push(b);
+  for(const b of qMob(x0,x1,z0,z1))if(b.tag!=="f"&&b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1&&(!rutJefe(e)||b.y1>pisa&&b.y0<e.h))L.push(b);
   M.set(k,L);return L;
 }
 // ¿anda arriba de algo? (los pisos de la torre médica no: tienen su propia regla)
@@ -45,7 +45,7 @@ function pesCelda(e,M,ix,iz){
 function pesRecta(e,x0,z0,x1,z1){
   const dx=x1-x0,dz=z1-z0,r=e.r-0.01,paso=cuerpoClase(e).paso-0.08; // la ruta no cuenta con escalones justos
   if(rutJefe(e)){const n=Math.ceil(Math.hypot(dx,dz)/0.3);for(let i=1;i<=n;i++)if(ariTopa(e,x0+dx*i/n,z0+dz*i/n))return false;return true;}
-  for(const b of qBoxes(Math.min(x0,x1)-r,Math.max(x0,x1)+r,Math.min(z0,z1)-r,Math.max(z0,z1)+r)){
+  for(const b of qMob(Math.min(x0,x1)-r,Math.max(x0,x1)+r,Math.min(z0,z1)-r,Math.max(z0,z1)+r)){
     if(b.tag==="f"||e.y+e.h<=b.y0+0.25||e.y+paso>=b.y1||b.pu&&e.prov>0)continue;
     let a=0,c=1;
     if(Math.abs(dx)<1e-6){if(x0<=b.x0-r||x0>=b.x1+r)continue;}else{let p=(b.x0-r-x0)/dx,q=(b.x1+r-x0)/dx;if(p>q)[p,q]=[q,p];a=Math.max(a,p);c=Math.min(c,q);}

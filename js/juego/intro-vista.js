@@ -107,8 +107,8 @@ const INT_RADIO=[
   [0.06,"salta",()=>"¡Las ondas se saltan, "+teclaVe("Space")+"! Y pasa por mis bengalas: te dejé aire en cada una."],
   [0.17,"desliza",()=>"Si grita y viene un rayo alto, "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Esa es la escotilla. Si llegas antes que nosotros, dile a Rubén que..."],
-  [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. La escotilla está abierta: "+teclaVe("KeyE")+" y adentro."]];
+  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ese es el portón. Si llegas antes que nosotros, dile a Rubén que..."],
+  [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. El portón se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
@@ -146,8 +146,8 @@ function introHuye(dt){
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
 }
 
-/* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la escotilla */
-const INT_LLEGA=[[1.2,()=>"¿Elías? ¿Ya vienen de vuelta? ... No eres Elías."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la escotilla."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
+/* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la compuerta */
+const INT_LLEGA=[[1.2,()=>"¿Elías? ¿Ya vienen de vuelta? ... No eres Elías."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
 function introLlegada(dt){
   const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}

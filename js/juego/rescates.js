@@ -2,7 +2,7 @@
      espera  hablarle despierta a las Pesadillas del lugar
      ola     hay que botarlas; si todos se van, se esconde de nuevo
      sigue   camina sobre las pisadas de quien lo guía, así pasa por donde pasó su guía. Con una Pesadilla encima se agacha y no avanza
-     casa    al llegar a la escotilla entra a PM-01 y abre su tienda (taller.js). Queda para toda la sala y se guarda con el alijo
+     casa    al llegar al portón entra a PM-01 y abre su tienda (taller.js). Queda para toda la sala y se guarda con el alijo
    Nadie lo puede matar. Aquí no hay pantalla ni sonido: corre igual jugando solo y en el servidor (red-misiones.js). Lo que se ve, en
    rescates-vista.js; números y lugares, en CONFIG.rescates. Script clásico: el orden de carga de index.html importa. */
 "use strict";

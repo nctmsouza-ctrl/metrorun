@@ -48,7 +48,7 @@ escenas=createSceneManager({
   THREE,scene,player,dog,camera,st,respawnAt,toast,openBackpack,
   surfaceQueryBoxes:qBoxesSurface,
   surfaceUpdate(dt){
-    updFX(dt);
+    updFX(dt);cierreMueve(dt);
     updLights(dt);
     updZone(dt);
     CICLO.aplicar(luzInt);

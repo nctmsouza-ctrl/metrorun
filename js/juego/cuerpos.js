@@ -112,6 +112,7 @@ function cuerpoSube(e,a,dt){
 }
 /* ---- los jefes ---- en la calle siguen el piso (vereda, plaza hundida) con gravedad; saltando o en una azotea manda e.air, que es altura desde y=0 */
 function cuerpoJefe(e,dt,vuela){
+  if(CIERRE.on)cierreEcha(e);
   if(vuela||e.air>0.5){e.y=0;e.vy=0;return;}
   e.air=0;const s=groundYAt(e.x,e.z);
   if(e.y-s<=1.2){e.y+=clamp(s-e.y,-CUE.sube*dt,CUE.sube*dt);e.vy=0;return;}

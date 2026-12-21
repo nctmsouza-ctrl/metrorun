@@ -215,7 +215,7 @@ function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo imp
   return y;
 }
 function eOverlap(e,x,z){
-  for(const b of qBoxes(x-e.r-0.12,x+e.r+0.12,z-e.r-0.12,z+e.r+0.12)){
+  for(const b of qMob(x-e.r-0.12,x+e.r+0.12,z-e.r-0.12,z+e.r+0.12)){
     if(b.tag==="f")continue;
     if(x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&e.y+e.h>b.y0+0.25&&e.y+(e.paso??0.3)<b.y1)return b; // sube escalones según su tamaño (cuerpos.js)
   }
@@ -232,6 +232,7 @@ function moveEnemy(e,dt){
   b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
   if(e.puerta=!!(pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
   if((!ARENA.ya||!arenaDentro(e.x,e.z,20))&&!enTunel(e.x,e.z)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
+  if(CIERRE.on&&cierreEcha(e))return;
   if(!e.air)cuerpoCae(e,dt);
 }
 // j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.

@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/intro-jefes.js — la huida de «El filtro»: los cinco jefes juntos detrás de los jugadores, sus ataques por turnos y los que salen al paso.
    No usan su cabeza de siempre (están hechos para pelear cada uno en su lugar): aquí corren por la ruta a unos metros del último y atacan de a uno, siempre
-   donde el jugador va a estar, con marca y tiempo para esquivar. Quien corre y esquiva, se salva; a quien se para, o ya llegó a la escotilla, lo rodean sin encimarse (J.r, J.para) y le pegan de cerca.
+   donde el jugador va a estar, con marca y tiempo para esquivar. Quien corre y esquiva, se salva; a quien se para, o ya llegó al portón, lo rodean sin encimarse (J.r, J.para) y le pegan de cerca.
      Ariete       tira un bloque: al caer, una onda que se salta          Sudario    aparece adelante y grita alto: se pasa deslizándose
      Tendido      tres rayos seguidos donde uno pisa: hay que cambiar de rumbo     Ahogado    una fila de columnas de agua que cruza la calle, con un hueco
      Hora Punta   arranca puertas de tren y las tira: frenar o abrirse
@@ -77,7 +77,7 @@ const introOtros=(e,p)=>p.malos.filter(o=>o!==e&&o.intro==="jefe");
 const INT_GIRA=[0,0.35,-0.35,0.7,-0.7,1.05,-1.05,1.4,-1.4,1.8,-1.8,2.3,-2.3];
 function introPuesto(e,p,s){
   const J=INT_.jefes[e.jk],a0=introEn(p.tras.intU).a+Math.PI,O=introOtros(e,p).filter(o=>o.pu),sitio=(g,d)=>({x:s.x+Math.cos(a0+J.ang*1.3+g)*d,z:s.z+Math.sin(a0+J.ang*1.3+g)*d,g,d});
-  const cabe=q=>O.every(o=>Math.hypot(o.pu.x-q.x,o.pu.z-q.z)>J.r+INT_.jefes[o.jk].r+0.4),libre=q=>{const r=J.r*0.6;return!qBoxes(q.x-r,q.x+r,q.z-r,q.z+r).some(b=>b.tag!=="f"&&b.y1>2&&b.y0<6);};
+  const cabe=q=>O.every(o=>Math.hypot(o.pu.x-q.x,o.pu.z-q.z)>J.r+INT_.jefes[o.jk].r+0.4),libre=q=>{const r=J.r*0.6;return!qMob(q.x-r,q.x+r,q.z-r,q.z+r).some(b=>b.tag!=="f"&&b.y1>2&&b.y0<6);};
   if(e.pu){const q=sitio(e.pu.g,e.pu.d);if(cabe(q)&&libre(q))return q;} // si el que tenía sirve, no se mueve de ahí
   let plan=null;
   for(const m of [0,4,8,13])for(const g of INT_GIRA){const q=sitio(g,J.para+m);if(!cabe(q))continue;if(libre(q))return q;plan=plan||q;}
@@ -133,7 +133,7 @@ function introJefe(e,p,dt){
     mira=Math.atan2(s.z-z,s.x-x);
   }
   if(!lejos&&!e.vu&&!(e.yo>3))[x,z]=introAparta(e,p,x,z,e.air||0,dt);
-  v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(mira!==undefined)ariEncara(e,mira,4,dt);
+  v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(cierreEcha(e)){x=e.x;z=e.z;} if(mira!==undefined)ariEncara(e,mira,4,dt);
   if(lejos||p.fase!==INT_F.huida)e.vu=null;
   let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos&&(e.vu||e.yo-y>1))y=e.yo;else e.yo=y;
   e.enSuelo=!e.vu;
@@ -157,7 +157,7 @@ const INT_ATACA={
   },
   sudario(e,j){
     const A=INT_.rayo,q=introEn(Math.min(INT_TOTAL-20,j.intU+Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante*0.55),0.5);
-    e.obj=j;if(j.intU<INT_TOTAL-INT_.caza.fin){e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.g.rotation.y=introYaw(q.a+Math.PI);} // cerca de la escotilla grita desde donde está
+    e.obj=j;if(j.intU<INT_TOTAL-INT_.caza.fin){e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.g.rotation.y=introYaw(q.a+Math.PI);} // cerca del portón grita desde donde está
     e.sud.alto=true;introPone(e,"inhala");e.sig=[[A.aviso,"grita"],[A.dura+0.3,"anda"]];
     ZA.rayo(e,{alto:true,wind:A.aviso,dur:A.dura,sweep:A.abre,len:A.largo,dmg:A.dano,col:0xd8e0b0});
   },
@@ -190,6 +190,7 @@ function introZarpa(p,F,dt){
 }
 // de a uno, en ronda: primero los que ya están en juego a esta altura, y cada vez más seguido
 function introDirige(p,F,dt){
+  F=F.filter(j=>!cierreDentro(j.st.x,j.st.z));if(!F.length)return; // detrás del portón ya no los alcanzan
   introZarpa(p,F,dt);if((p.espera-=dt)>0)return;
   const A=INT_.ataques,j=F[p.turno%F.length],k=j.intU/INT_TOTAL;p.espera=lerp(A.cada[0],A.cada[1],k);
   let L=p.malos.filter(e=>e.intro==="jefe"&&k>=INT_.jefes[e.jk].desde&&introEstado(e).acc==="anda");

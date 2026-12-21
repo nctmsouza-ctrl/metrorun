@@ -61,7 +61,8 @@ const MAIPU_DATA = {
       center: { x: 44, z: -46 },
       bounds: { x0: 34, x1: 54, z0: -58, z1: -32, yMax: 6.2 },
       doors: [
-        { x: 44, y: 0, z: -52.4, face: "s", label: "Escotilla · Refugio de sobrevivientes" }
+        PRUEBA && PRUEBA.includes("real") ? { x: 67.9, y: -2.35, z: -57.6, face: "s", label: "Portón · Refugio de sobrevivientes" } // CIERRE.porton (cierre-pm01.js)
+          : { x: 44, y: 0, z: -52.4, face: "s", label: "Escotilla · Refugio de sobrevivientes" }
       ]
     },
     {

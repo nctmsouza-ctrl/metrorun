@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/intro.js — reglas de «El filtro», la intro de una partida nueva:
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
      cine     cinco runners salieron a buscarlos: Elías les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
-     huida    a correr del Templo a la escotilla de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
+     huida    a correr del Templo al portón de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
               El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
      hecha    todos adentro, o se la saltaron: la ciudad despierta y los jugadores son los únicos runners que quedan (p.unico): habrá que reclutar más
    En la cinemática nadie pierde vida. Mientras dura no sale nada más a la calle. Corre igual jugando solo y en el servidor (red-misiones.js); lo que se ve, en

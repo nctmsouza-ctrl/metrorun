@@ -1,7 +1,7 @@
 /* Metrorunners · mundo/metro-real.js — PM-01 dentro de la estación real Plaza de Maipú (Línea 5), a escala y saqueada.
    Fuentes: esquema oficial de Metro (niveles y qué va dónde), cortes AA' y CC' de Mobil Arquitectos (medidas) y fotos 2010–2020.
-   Recorrido: escotilla → mezanina -6,85 (hall libre con la boletería al oriente, una línea de torniquetes al norte y otra al sur; las bajadas
-   de la calle A y B se miran y están tapadas arriba, igual que el acceso C) → en cada zona pagada, bajada al -2 bajo la escalera de la calle →
+   Recorrido: compuerta del acceso C (por fuera, cierre-pm01.js) → mezanina -6,85 (hall libre con la boletería al oriente, una línea de torniquetes al norte y otra al sur; las bajadas
+   de la calle A y B se miran y están tapadas arriba; las zonas de la base, en metro-zonas.js) → en cada zona pagada, bajada al -2 bajo la escalera de la calle →
    intermedio -12 con dos escaleras de espaldas → cambio de andén -17,3 → dos brazos sobre las vías → cuatro escaleras a los andenes -21,3.
    Lo que no tiene datos (fondos de la mezanina, puntas de los brazos, bocas de vía) está derrumbado. Misma interfaz que createMetroBase (?pm01=viejo vuelve). */
 "use strict";
@@ -9,7 +9,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   // ---- cotas (y = cara superior del piso) ----
   const MEZ=-6.85,INT=-12,DES=-17.3,AND=-21.3,VIA=AND-1.1;
   const levels={base:MEZ,mezz:DES,platform:AND};
-  const origin={x:46.1,z:-53.1,floor:MEZ};                 // escotilla: justo bajo la de la superficie (maipu-plaza-metro-accesos.js)
+  const origin={x:46.1,z:-53.1,floor:MEZ};                 // de aquí se mide dónde va el alijo (ciclo-base.js)
   // ---- planta (x este, z sur), en metros del juego ----
   const ZC=-64.5,AN=60;                                     // centro de la estación y medio largo de los andenes
   const MZ={x0:34.6,x1:62.2,z0:-107,z1:-25,h:6};            // mezanina
@@ -18,8 +18,8 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   const AW={x0:1.8,x1:FO.x0},AE={x0:FO.x1,x1:19.3};         // andenes poniente y oriente
   const OV={cx:10.55,yc:AND+3.4,rx:13,ry:4.6};              // túnel oval de andenes
   const TU={x0:6.2,x1:14.4,largo:14};                       // bocas de vía en los extremos
-  const llegadas={base:[48.6,MEZ+.46,-55.6,-.5],mezz:[37,INT+.46,ZC,0],
-    platform:[16.5,AND+.46,ZC,0],calle:[44,.02,-52.4,Math.PI]}; // calle: donde está la escotilla en la superficie
+  const llegadas={base:[59.9,MEZ+.46,-77.2,2.2],mezz:[37,INT+.46,ZC,0],
+    platform:[16.5,AND+.46,ZC,0],calle:CIERRE.sale}; // calle: al pie de la escalera, frente a la compuerta
   let built=false,zone="surface",animT=0;
   const M=new Map(),Y=new THREE.Vector3(0,1,0),parpadeo=[];
   // ---- texturas pintadas a escala (cada una cubre PASO metros) ----
@@ -379,18 +379,18 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   // ======================= NIVEL -1: MEZANINA Y BOLETERÍA =======================
   const XF=45.3,PAV=[12.1,26.9],HUECO=[13.5,25.5];                       // borde de la franja de escaleras, pabellón sobre la losa, hueco al -2
   function mezanina(){
-    const F=MEZ,T=MEZ+MZ.h,{x0,x1,z0,z1}=MZ,hx=[45.98,47.06],hz=[origin.z-.9,origin.z+.9];
+    const F=MEZ,T=MEZ+MZ.h,{x0,x1,z0,z1}=MZ;
     // pisos: el hall corrido y la franja con los dos huecos que bajan al -2
     losa(XF,z0,x1,z1,F);losa(x0,z0,XF,Z(-1,HUECO[1]),F);losa(x0,Z(-1,HUECO[0]),XF,Z(1,HUECO[0]),F);losa(x0,Z(1,HUECO[1]),XF,z1,F);
-    // losa de cielo, abierta bajo los dos pabellones y en la escotilla
+    // losa de cielo, abierta bajo los dos pabellones
     const cielo=(a,b,c,d)=>{caja2(a,T,b,c,T+.5,d,"hormigon",0xb9bab6);choque(a,T,b,c,T+.5,d);};
-    cielo(hx[1],z0,x1,z1);cielo(43.6,z0,hx[0],z1);cielo(hx[0],z0,hx[1],hz[0]);cielo(hx[0],hz[1],hx[1],z1);
+    cielo(43.6,z0,x1,z1);
     cielo(x0,z0,43.6,Z(-1,PAV[1]));cielo(x0,Z(-1,PAV[0]),43.6,Z(1,PAV[0]));cielo(x0,Z(1,PAV[1]),43.6,z1);
     // vigas blancas paralelas de oeste a este y las dos vigas maestras sobre los pilares
     const enPav=z=>{const k=Math.abs(z-ZC);return k>PAV[0]-.3&&k< PAV[1]+.3;};
     for(let z=z0+.8,i=0;z< z1;z+=1.6,i++){
       const V=(a,b)=>caja2(a,T-1,z-.17,b,T,z+.17,"hormigon",0xe2e1da,{rough:.8});
-      if(z>hz[0]-.2&&z< hz[1]+.2)V(47.1,58.25);else V(45.95,58.25);V(58.95,x1);if(!enPav(z))V(x0,45.25);
+      V(45.95,58.25);V(58.95,x1);if(!enPav(z))V(x0,45.25);
       if(i%2||z+.8>z1)continue;
       for(const x of[48.6,52.3,56,60.6]){const mala=i%10===6||x>60;
         if(i%6===4&&x===52.3){bar([x-.4,T-.1,z+.8],[x-.35,T-1.2,z+.8],.012,"liso",0x22262a);const g=new THREE.BoxGeometry(1.1,.05,.4);g.rotateZ(-.8);g.translate(x,T-1.6,z+.8);add(g,"liso",0x777a78);continue;} // luminaria colgando
@@ -399,7 +399,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       for(let z=PIL0+PILP;z< z1-1;z+=PILP){box(x,F,z,.66,MZ.h-2.15,.66,"liso",0xc6c9c8,{rough:.45});choque(x-.33,F,z-.33,x+.33,T,z+.33);
         for(const y of[1.28,2.56])box(x,F+y,z,.675,.012,.675,"liso",0x85898a);box(x,F,z,.69,.18,.69,"liso",0x26282a,{rough:.3});}}
     // muros
-    const op=[-80,-72.9],pm=material("panel",0xffffff,{rough:.55});                // op: abertura al acceso C
+    const op=[-80,-72.9],pm=material("panel",0xffffff,{rough:.55});                // op: abertura al acceso C, donde va la compuerta
     pared(x0,z1,x0,z0,F,T);pared(x1,z0,x1,op[0],F,T);pared(x1,op[1],x1,z1,F,T);pared(x0,z0,x1,z0,F,T);pared(x1,z1,x0,z1,F,T);
     muro(x1,op[0],x1,op[1],F+2.9,T-F-2.9,pm,4.8,4.8);caja2(x1-.14,F+2.9,op[0],x1+.14,F+3.15,op[1],"hormigon",0xc9c8c2);
     for(const z of op)caja2(x1-.14,F,z-.1,x1+.44,F+2.9,z+.1,"hormigon",0xc9c8c2,{solido:true});
@@ -422,14 +422,8 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
       torniquetes(s);
     }
     ascensorPuerta(x0+.02,ZC,F);ascensorPuerta(x0+.02,Z(1,27.4),F);                  // el de la calle, al medio del muro poniente, y el que baja al -3
-    // escotilla: pozo con escala que sube a la plaza, pegado a la viga maestra
-    const Y1=2.4;caja2(hx[0]-.06,T,hz[0]-.1,hx[1]+.1,Y1,hz[0],"hormigon",0x6c7074);caja2(hx[0]-.06,T,hz[1],hx[1]+.1,Y1,hz[1]+.1,"hormigon",0x6c7074);
-    caja2(hx[1],T,hz[0],hx[1]+.1,Y1,hz[1],"hormigon",0x6c7074);caja2(hx[0]-.06,T,hz[0],hx[0],Y1,hz[1],"hormigon",0x6c7074);caja2(hx[0],Y1,hz[0],hx[1],Y1+.1,hz[1],"acero",0x5a4632);
-    choque(hx[0],T+.2,hz[0],hx[1],T+.7,hz[1]);
-    for(const dx of[.16,.64])bar([origin.x+dx,F,hz[0]+.1],[origin.x+dx,Y1,hz[0]+.1],.028,"acero",0x6f7377,{metal:.7});
-    for(let y=F+.3;y< Y1;y+=.3)bar([origin.x+.16,y,hz[0]+.1],[origin.x+.64,y,hz[0]+.1],.018,"acero",0x6f7377,{metal:.7});
-    boleteria();hallLibre();pagadas();accesoC();
-    luz(52,F+3.6,-97,0xfff0d0,1,24);luz(52,F+3.6,-80,0xfff0d0,1.1,24);luz(53,F+3.6,-62,0xfff0d0,1.2,24);luz(52,F+3.6,-45,0xfff0d0,1.1,24);luz(52,F+3.6,-32,0xffe2b8,.8,20);luz(39,F+3.6,ZC,0xfff0d0,1,18);
+    boleteria();hallLibre();pagadas();metroZonas({THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,F,X1:x1});
+    luz(39,F+3.6,ZC,0xfff0d0,1,18);
   }
   // puerta de ascensor en un muro x constante que mira al oriente
   function ascensorPuerta(x,z,y){
@@ -473,7 +467,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const z of[-70,-66.5,-60.5,-56.2])pieza(z===-66.5?"lockers":"estante",61.75,F,z,-Math.PI/2,[.6,2,1.2]);
     papeles(59,za+.5,61.2,zb-.3,F,90);basura(59.2,za+.6,61,zb-.6,F,10);
     {const g=new THREE.PlaneGeometry(4,.36);g.rotateY(-Math.PI/2);g.translate(xs(-62.4)-.05,F+2.76,-62.4);group.add(new THREE.Mesh(g,matNombre("blanco")));}
-    // radio de la guardia contra el mesón, y Rubén al lado, de cara a la bajada B y la escotilla (ruben-vista.js; el servidor solo conoce sus choques)
+    // radio de la guardia contra el mesón, y Rubén al lado, de cara a la bajada B (ruben-vista.js; el servidor solo conoce sus choques)
     const rx=57,rz=-55.2;pieza("radio",rx,F,rz,-Math.PI/2,[.72,.82,1.8]);pieza("bitacora",rx-.1,F+.7425,rz+.62,-Math.PI/2-.2,null,.75);pieza("silla",rx-.85,F,rz-.1,Math.PI/2);
     const ux=rx-.26,uz=rz+1.45;if(typeof RUBEN!=="undefined")RUBEN.pone(group,ux,F,uz,Math.atan2(ux-49,uz+54));
     if(addCollider)addCollider(ux,F,uz,.5,1.6,.5);
@@ -491,16 +485,8 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const z of[a,b-.1])caja2(x0+.02,F+.85,z,x0+1,F+2.3,z+.1,"negro",0xffffff,{rough:.3});caja2(x0+.03,F+.85,a+.1,x0+.06,F+2.3,b-.1,"liso",0x7fa6c4,{rough:.9});
     for(let i=0;i<14;i++)piedra(x0+rnd(.3,.65),F+.87,rnd(a+.5,b-.5),rnd(.2,.45),rnd(.1,.3),rnd(.3,.6),[0x7d7448,0x6b6a3c,0x8c7a52][i%3]);
     for(const [z,h] of[[a+.3,1.1],[a+.75,.5],[b-.5,.8],[b-.9,.3]])caja2(x0+.96,F+.85,z-.2,x0+.975,F+.85+h,z+.2,"liso",0xa8cfd6,{op:.3,rough:.05,order:3});
-    // banco de trabajo de la guardia y restos del campamento
-    pieza("banco",56,F,-44.6,-Math.PI/2,[.9,.9,2]);pieza("herramientas",56.1,F,-42.6,-Math.PI/2,[.6,1,.8]);pieza("sacos",55.6,F,-50.6,0,[1.4,.6,.6]);
-    pieza("lampara",53.6,F,-51.4,.4);pieza("litera",48.2,F,-69.6,0,[1,1.8,2.05]);pieza("maletas",48.2,F,-67.4,.7,[.9,.6,.7]);
-    pieza("banca",52.4,F,-70,Math.PI/2,[.6,.8,1.9]);pieza("banca",52.4,F,-60.5,Math.PI/2,[.6,.8,1.9]);pieza("carro",54.8,F,-84.5,.9,[1,1,1]);
-    // enfermería: camilla, suero y un biombo con la cruz verde. Se usa desde CONFIG.enfermeria
-    {const x=CONFIG.enfermeria.x,z=CONFIG.enfermeria.z-1.1;pieza("camilla",x,F,z,0,[2.3,.75,1]);pieza("suero",x+1.35,F,z-.5,.5);
-      caja2(x-1.2,F+.12,z-1.15,x+1.2,F+1.8,z-1.08,"liso",0xc9cdc4,{solido:true,rough:.9});
-      for(const [w,h,y] of[[.62,.2,1.11],[.2,.62,.9]])box(x,F+y,z-1.07,w,h,.02,"liso",0x2f8f63,{rough:.8});
-      for(const u of[-1.2,1.2])box(x+u,F,z-1.115,.06,1.85,.3,"acero",0x7c848a,{metal:.5});}
-    papeles(46.5,-88,57,-41,F,170);basura(47,-87,57,-74,F,14);basura(47,-50,54.5,-41,F,7);
+    pieza("lampara",53.6,F,-51.4,.4);pieza("carro",54.8,F,-84.5,.9,[1,1,1]);
+    papeles(46.5,-88,57,-71,F,70);basura(47,-87,57,-74,F,9);
     for(const [x,z] of[[46.5,-72.4],[57.6,-81.5]])box(x,F,z,.55,.9,.55,"acero",0x4f565b,{metal:.4,rough:.6,solido:true,rotY:.1});   // basureros
   }
   function pagadas(){
@@ -521,26 +507,9 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     caja2(35,F+2.6,-103.08,45.2,F+3.2,-102.92,"liso",0xe3b62a,{rough:.55});caja2(35,F,-103.06,45.2,F+.9,-102.94,"negro",0xffffff,{rough:.3});choque(34.6,F,-103.1,45.3,F+3.2,-102.9);
     for(const [x,h] of[[36.1,1.7],[38.3,.5],[42.7,1.2]])caja2(x-1,F+.9,-103.01,x+1,F+.9+h,-102.99,"liso",0xa8cfd6,{op:.26,rough:.05,order:3});
     pieza("silla",40.4,F,-101.3,2.2,[.5,.8,.5]);pieza("mesa",37.4,F,-101.6,0,[1.4,.8,.9]);pieza("estante",35.1,F,-98.6,Math.PI/2,[.6,2,1.2]);
-    papeles(35,-102.6,58,-91.5,F,90);papeles(35,-38,61,-29.5,F,80);basura(47,-101.5,58,-92,F,9);basura(47,-37,61,-30,F,9);
+    papeles(35,-102.6,45,-91.5,F,50);papeles(35,-38,47,-29.5,F,40);
     // sin datos: fondos norte y sur
     derrumbe(x0,45.2,z0,-103.2,F,5,"z+",[],false);derrumbe(46,x1,z0,-102.6,F,5.4,"z+",[],false);choque(45.2,F,z0,46,MEZ+MZ.h,-103);derrumbe(x0,x1,-29.6,z1,F,5.4,"z-");
-    pieza("barricada",50,F,-32,.1,[2,1,.7]);
-  }
-  // acceso C: vestíbulo y tres tramos fijos hacia la explanada hundida, tapados arriba
-  function accesoC(){
-    const F=MEZ,x0=MZ.x1+.3,xe=65.4,x1=68.4,z0=-90.3,z1=-71,H=F+4.2,zt=-58.5,nm=material("hormigon",0xb3b5b4,{rough:.85}),yt=-2.35,Y=.9;
-    losa(MZ.x1,z0,x1,z1,F);caja2(x0,H,z0,x1,H+.3,z1,"hormigon",0x8e9294);choque(x0,H,z0,x1,H+.3,z1);
-    pared(x0,z0,x0,-80,F,H);pared(x0,-72.9,x0,z1,F,H);muro(x0,-80,x0,-72.9,F+2.9,H-F-2.9,nm,3,3);pared(x1,z1,x1,z0,F,H);pared(x0,z0,x1,z0,F,H);pared(x0,z1,xe,z1,F,H);
-    caja2(MZ.x1,F+2.9,-80,x0,F+3.1,-72.9,"hormigon",0xc9c8c2);
-    choque(x0-.3,F,z0,x0,H,-80);choque(x0-.3,F,-72.9,x0,H,z1);choque(x1,F,z0,x1+.4,Y,zt+2);choque(x0,F,z0-.4,x1,H,z0);choque(x0,F,z1,xe,H,z1+.3);
-    const r=[[zt,yt],[zt-2.3,yt-1.5],[zt-5.1,yt-1.5],[zt-7.4,yt-3],[zt-10.2,yt-3],[z1,F]];                                     // tres tramos de 1,5 m con descansos de 2,8
-    escalera("z",zt,yt,z1,F,[{c0:xe,c1:x1,tipo:"fija",ruta:r,muros:[xe+.09,x1-.09]}],{cierra:true});
-    for(const x of[xe,x1])muro(x,z1,x,zt+2,F,Y-F,nm,3,3);choque(xe-.3,F,z1,xe,Y,zt+2);muro(xe,zt+2,x1,zt+2,yt-.4,Y-yt+.4,nm,3,3);choque(xe,yt-.4,zt+2,x1,Y,zt+2.4);muro(xe,z1,x1,z1,H,Y-H,nm,3,3);
-    losa(xe,zt,x1,zt+2,yt);caja2(xe,Y,z1,x1,Y+.3,zt+2,"hormigon",0x55585a);choque(xe,Y,z1,x1,Y+.3,zt+2);
-    const base=(x,z)=>{for(let i=0;i< r.length-1;i++)if(z<=r[i][0]&&z>=r[i+1][0])return r[i+1][1]+(r[i][1]-r[i+1][1])*(z-r[i+1][0])/((r[i][0]-r[i+1][0])||1);return yt;};
-    derrumbe(xe+.05,x1-.05,-64.6,zt+1.9,base,2.9,"z-",[],false);
-    local(x0+.05,z0+.05,x1-.05,-85,F,"z+");pieza("maletas",64,F,-83.4,.5,[.9,.6,.7]);papeles(63,-84,68,-72,F,45);basura(63.2,-84,67.8,-73,F,8);
-    luz(65.4,F+3.2,-78,0xffe8c4,.9,14);
   }
   // ======================= NIVEL -2: INTERMEDIO =======================
   const OJO=[2.2,12.4];                                                              // hueco de cada escalera al -3, desde el centro
@@ -679,7 +648,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
   // cajas con algo que todavía sirve: cada jugador abre las suyas (escenas.js las engancha al saqueo de la calle)
-  const BOTIN=[[61,MEZ,-64],[60.2,MEZ,-45.2],[60.4,MEZ,-93.8],[36.6,MEZ,-95.5],[67,MEZ,-87.2],[36,INT,-56.5],[42.2,DES,ZC],[42.6,DES,Z(1,27.6)],[42.6,DES,Z(-1,27.6)],[3.2,AND,ZC-1],[17.6,AND,Z(1,44)]];
+  const BOTIN=[[61,MEZ,-64],[60.2,MEZ,-45.2],[60.4,MEZ,-93.8],[36.6,MEZ,-95.5],[61.3,MEZ,-87.6],[36,INT,-56.5],[42.2,DES,ZC],[42.6,DES,Z(1,27.6)],[42.6,DES,Z(-1,27.6)],[3.2,AND,ZC-1],[17.6,AND,Z(1,44)]];
   function build(){
     if(built)return;built=true;
     mezanina();intermedio();cambioAnden();brazo(-1);brazo(1);andenes();
@@ -694,11 +663,11 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     setSurfaceZone(){zone="surface";},dispose(){for(const v of M.values())v&&v.dispose&&v.dispose();M.clear();built=false;},
     get zone(){return zone;},
     puntos(){return [
-      {id:"salir",x:origin.x,y:MEZ+.3,z:origin.z,r:2.6,height:2.5,color:0xe8be74,txt:"Subir por la escotilla · Superficie"},
+      {id:"salir",x:61.2,y:MEZ+.3,z:-77.2,r:2.2,height:2.5,color:0xe8be74,txt:"COMPUERTA · Salir a la escalera"},
       {id:"banco",x:55,y:MEZ+.4,z:-44.6,r:2.4,txt:"TALLER",propia:true},
       ...BOTIN.map(([x,y,z])=>({id:"caja",x,y:y+.2,z,r:1.9,height:1.5,txt:"SAQUEAR · CAJA",propia:true,tabla:"civic"}))
     ];},
-    planta:[[MZ.x0,MZ.z0,MZ.x1,MZ.z1,"base"],[62.2,-90.3,68.4,-71,"base"],[MZ.x0,Z(-1,15.7),XF,Z(1,15.7),"mezz"],[MZ.x0,Z(-1,kF),XF,Z(1,kF),"mezz"],
+    planta:[[MZ.x0,MZ.z0,MZ.x1,MZ.z1,"base"],[MZ.x0,Z(-1,15.7),XF,Z(1,15.7),"mezz"],[MZ.x0,Z(-1,kF),XF,Z(1,kF),"mezz"],
       ...[-1,1].map(s=>[BR.x0,Math.min(Z(s,BR.k0),Z(s,BR.k1)),BR.x1,Math.max(Z(s,BR.k0),Z(s,BR.k1)),"mezz"]),
       [AW.x0,Z(-1,AN),AW.x1,Z(1,AN),"platform"],[AE.x0,Z(-1,AN),AE.x1,Z(1,AN),"platform"]]
   };

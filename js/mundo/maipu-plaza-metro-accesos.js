@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/maipu-plaza-metro-accesos.js — accesos del metro de la Plaza Mayor real: los dos pabellones de vidrio en U con sus
-   escaleras, el cubo de servicio, la reja del tercer acceso, el poste de la estación y la escotilla de PM-01. Script clásico. */
+   escaleras, el cubo de servicio, el hueco del tercer acceso y el poste de la estación. El tercer acceso es la entrada de PM-01: cierre-pm01.js. Script clásico. */
 "use strict";
 const PZN={GRA:0x202226,GRA2:0x15171a,ACE:0x646c70,ACE2:0x484f53,LIS:0x4c3c2e,OSC:0x060708};
 const pzChoca=(x,y,z,w,h,d,t)=>addBox(x,y,z,w,h,d,t||"b");
@@ -89,31 +89,15 @@ function plazaAccesos(){
       for(let i=0;i<n;i++){const e=R()*3|0,p=i/n,q=(i+1)/n,a=[ax+(bx-ax)*p,az+(bz-az)*p],b=[ax+(bx-ax)*q,az+(bz-az)*q];pzQ("PZ_VID",[a[0],Y+0.5,a[1]],[b[0],Y+0.5,b[1]],[b[0],Y+3,b[1]],[a[0],Y+3,a[1]],0x8c9c96,[[e*0.25+0.002,0],[e*0.25+0.248,0],[e*0.25+0.248,1],[e*0.25+0.002,1]]);
         pzCaja("PZ_MET",a[0],Y,a[1],0.09,3.2,0.09,0,N.ACE2);}}
     pzCaja("PZ_MET",cx,Y,cz,1.9,2.5,1.9,0,0x4d5457);pzCaja("PZ_MET",cx,Y+0.1,cz+0.96,0.95,2.1,0.03,0,0x71797d);pzCaja("PZ_HOR",cx,Y+3.4,cz,3.9,0.12,5.4,0,0x46484a);pzChoca(cx,Y,cz,3.6,3.5,5.1);mmAdd(cx,cz,3.6,5.1);}
-  // tercer acceso, en el foso: la boca entra hacia el poniente, bajo la terraza (corte CC' de Mobil), con la reja doblada. Al norte, el muro del bloque rojo
+  // tercer acceso, en el foso: la boca entra hacia el poniente, bajo la terraza (corte CC' de Mobil). Lo cierra la compuerta de PM-01. Al norte, el muro del bloque rojo
   {const a=[62.75,-74.35],b=[62.72,-80.05],L=Math.hypot(b[0]-a[0],b[1]-a[1]),yaw=Math.atan2(-(b[1]-a[1]),b[0]-a[0]),n=[(b[1]-a[1])/-L,(b[0]-a[0])/L],Q=(t,d)=>[a[0]+(b[0]-a[0])*t+n[0]*d,a[1]+(b[1]-a[1])*t+n[1]*d],YM=PZM.YM,ref=[Q(0.5,9)[0],Q(0.5,9)[1]],A=(t,d,y)=>{const p=Q(t,d);return [p[0],y,p[1]];};
     pzMuro("PZ_HOR",[[62.75,YM,-83.23],[69.15,YM,-80.01]],[[62.75,-0.25,-83.23],[69.15,-0.25,-80.01]],[66,-74],0x7e2c24,0x4a1c17);pzMuro("PZ_HOR",[A(0,0.02,YM),A(1,0.02,YM)],[A(0,0.02,YM+2.9),A(1,0.02,YM+2.9)],ref,N.OSC);
     const R=aRand(83);for(const t of [0.01,0.25,0.5,0.75,0.99]){const p=Q(t,0.12);pzCaja("PZ_HOR",p[0],YM,p[1],0.28,2.95,0.28,yaw,0x6e6b63);}
     {const p=Q(0.5,0.14);pzCaja("PZ_HOR",p[0],YM+2.85,p[1],L,0.4,0.36,yaw,PZC.HOR);}
-    for(let m=0;m<4;m++){if(m===2)continue;const p=Q(0.13+m*0.245,0.14);for(let y=0.1;y<2.8;y+=0.13)pzCaja("PZ_MET",p[0],YM+y,p[1],L*0.22,0.024,0.03,yaw,0x656c70,{rol:m===1&&y>0.5&&y<2?(R()-0.5)*0.2:0,sinBase:true});}
-    {const p=Q(0.6,0.95);for(let i=0;i<18;i++)pzCaja("PZ_MET",p[0]+n[0]*(i*0.1-0.9),YM+0.05+i*0.012,p[1]+n[1]*(i*0.1-0.9),1.5,0.024,0.03,yaw+0.15,0x656c70,{sinBase:true});} // la hoja caída
-    for(let i=0;i<5;i++){const t=0.1+i*0.2,d=0.3;const p=Q(t,d-0.15);pzChoca(p[0],YM,p[1],1.4,2.9,0.9);}
-    lightAt(0xb05a3a,Q(0.62,1.2)[0],YM+2.2,Q(0.62,1.2)[1],0.3);}
+    for(let i=0;i<5;i++){const t=0.1+i*0.2,d=0.3;const p=Q(t,d-0.15);pzChoca(p[0],YM,p[1],1.4,2.9,0.9);}}
   // poste de la estación: aro y letra chica
   {const x=44.9,z=-35.6,h=5.4;pzBarra("PZ_MET",[x,Y,z],[x,Y+h-1,z],0.09,0x1e2022,12);pzCaja("PZ_HOR",x,Y,z,0.5,0.12,0.5,0,PZC.HO2);pzChoca(x,Y,z,0.24,4.6,0.24);
     const P=(a,r)=>[x+Math.cos(a)*r,Y+h-0.4+Math.sin(a)*r*0.8,z];for(let i=0;i<24;i++)pzBarra("PZ_MET",P(i/24*6.2832,0.72),P((i+1)/24*6.2832,0.72),0.055,0xa4abae,6);
     const M=[[-0.34,-0.3],[-0.34,0.3],[0,-0.08],[0.34,0.3],[0.34,-0.3]],y=Y+h-0.4;for(let i=0;i<4;i++)pzBarra("PZ_MET",[x+M[i][0],y+M[i][1],z],[x+M[i+1][0],y+M[i+1][1],z],0.055,0x9c2a24,4);}
-  pzEscotilla();
-}
-/* ---- la escotilla de PM-01: pegada a la esquina nororiente del pabellón B; el punto de llegada (44, -52,4) queda libre ---- */
-function pzEscotilla(){
-  const Y=PZM.Y,x=46.1,z=-53.1,O=0x5a4632,H=0x4d5254;
-  for(const [a,b,w,d] of [[0,-0.85,2.3,0.14],[0,0.85,2.3,0.14],[-1.08,0,0.14,1.56],[1.08,0,0.14,1.56]]){pzCaja("PZ_HOR",x+a,Y,z+b,w,0.34,d,0,0x7a766c);}
-  pzCaja("PZ_HOR",x,Y+0.01,z,2,0.02,1.56,0,PZN.OSC);
-  for(const s of [-1,1]){const c=x+s*1.34;pzCaja("PZ_MET",c,Y+0.3,z,0.05,1.05,1.6,0,O,{rol:-s*0.42});for(const k of [-0.5,0.5])pzCaja("PZ_MET",c-s*0.04,Y+0.36,z+k,0.06,0.9,0.07,0,H,{rol:-s*0.42});}
-  for(const k of [-0.24,0.24])pzBarra("PZ_MET",[x+k,Y,z-0.72],[x+k,Y+1.15,z-0.72],0.028,H,6);for(let i=0;i<4;i++)pzBarra("PZ_MET",[x-0.24,Y+0.2+i*0.29,z-0.72],[x+0.24,Y+0.2+i*0.29,z-0.72],0.018,H,6);
-  // farol a pilas y sacos alrededor
-  pzCaja("PZ_MET",x+1.6,Y,z+0.75,0.16,0.24,0.16,0.4,0x3c3a30);pzCaja("E",x+1.6,Y+0.07,z+0.75,0.17,0.1,0.17,0.4,0xd9a860);lightAt(0xffb868,x+1.2,Y+0.9,z+0.5,0.42);
-  for(let i=0;i<7;i++)pzCaja("PZ_LON",x-1.1+i*0.42,Y+(i%2)*0.02,z-1.25,0.5,0.2,0.28,0.1*(i%3-1),dimc(0x6e6450,0.8+(i%3)*0.12));for(let i=0;i<5;i++)pzCaja("PZ_LON",x-0.8+i*0.42,Y+0.19,z-1.24,0.5,0.2,0.28,-0.08*(i%3-1),dimc(0x6e6450,0.75+(i%3)*0.12));
-  pzChoca(x,Y,z,2.3,0.34,1.84);pzChoca(x-1.34,Y,z,0.3,1.2,1.6);pzChoca(x+1.34,Y,z,0.3,1.2,1.6);pzChoca(x+0.1,Y,z-1.25,3,0.4,0.3);
-  USE.push({x:44,z:-52.4,y:0,r:3.4,txt:"ESCOTILLA · BAJAR AL REFUGIO",pm:0,fn:()=>typeof escenas!=="undefined"&&escenas?escenas.go("metro-pm01",{zone:"base"}):toast("REFUGIO PM-01","#d8b474")});
+  cierrePM01();
 }

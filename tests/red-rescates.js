@@ -36,7 +36,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     // ---- hablarle trae la oleada; los dos ven su cuerpo
     va(ja, q.x + 1, 0.3, q.z); va(jb, q.x + 8, 0.3, q.z);
     for (const p of [A, B]) await hasta('cuerpo', () => p.evaluate(() => !!RESCV.c.medica && RESCV.c.medica.K.player.visible));
-    await hasta('hablar', () => A.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON MIRLANDE')); await A.evaluate(() => doUse());
+    await hasta('hablar', () => A.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await A.evaluate(() => doUse());
     await hasta('oleada', () => q.f === 1 && w.enemigos.length >= 7); await hasta('los dos la oyen', async () => await dijo(A, 'sirena del oxígeno') && await dijo(B, 'sirena del oxígeno'));
     prueba('oleada', await A.evaluate(() => enemies.length > 0), { n: w.enemigos.length });
 
@@ -47,11 +47,11 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     const txt = await A.evaluate(() => rescMio(RESCV.p.q.medica)), otro = await B.evaluate(() => rescMio(RESCV.p.q.medica));
     prueba('sigue', txt && !otro, { x: q.x, de: q.de });
 
-    // ---- al lado de la escotilla y con su guía abajo, entra: los dos cobran y los dos la ven en su puesto
+    // ---- cerca del portón y con su guía abajo, entra: los dos cobran y los dos la ven en su puesto
     va(ja, 48.6, -6.39, -55.6, true); va(jb, 48.6, -6.39, -55.6, true); Object.assign(q, { x: 50, y: 0, z: -52, de: ja.id });
-    for (const p of [A, B]) { await hasta('ya está', () => dijo(p, 'MIRLANDE, MÉDICA, YA ESTÁ EN PM-01')); await hasta('en su puesto', () => p.evaluate(() => escenas.current === 'metro-pm01' && !!OFIV.medica && OFIV.medica.K.player.visible && !RESCV.c.medica.K.player.visible), 40000); }
+    for (const p of [A, B]) { await hasta('ya está', () => dijo(p, 'CATALINA, MÉDICA, YA ESTÁ EN PM-01')); await hasta('en su puesto', () => p.evaluate(() => escenas.current === 'metro-pm01' && !!OFIV.medica && OFIV.medica.K.player.visible && !RESCV.c.medica.K.player.visible), 40000); }
     const m = await A.evaluate(() => [OFI_.medica.x, OFI_.medica.y, OFI_.medica.z]); va(jb, m[0] - 0.9, m[1] + 0.2, m[2], true);
-    await hasta('tienda', () => B.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON MIRLANDE')); await B.evaluate(() => doUse());
+    await hasta('tienda', () => B.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await B.evaluate(() => doUse());
     const L = await B.evaluate(() => [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent));
     const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().alijo.gente; });
     prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && /Encargo · Antibióticos/.test(L[0]) && await dijo(B, 'Siéntate') && g.includes('medica'), { L, g });
@@ -64,7 +64,7 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await hasta('solo: hablar', () => C.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON NACHO')); await C.evaluate(() => doUse());
     await hasta('solo: oleada', () => C.evaluate(() => RESCV.p.q.mecanico.f === 1)); await C.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); });
     await hasta('solo: libre', () => C.evaluate(() => RESCV.p.q.mecanico.f === 2));
-    await C.evaluate(() => { const q = RESCV.p.q.mecanico; Object.assign(q, { x: 47, y: 0, z: -50 }); });
+    await C.evaluate(() => { const q = RESCV.p.q.mecanico; Object.assign(q, { x: 67.9, y: 0, z: -52 }); });
     await hasta('solo: en casa', () => C.evaluate(() => ciclo.alijo.gente.includes('mecanico') && GS.load().ciclo.alijo.gente.includes('mecanico')));
     await C.evaluate(() => toggleBigMap()); await wait(300); await C.evaluate(() => toggleBigMap());
     prueba('sinServidor', !C.errs.length, { errs: C.errs.slice(0, 4) });

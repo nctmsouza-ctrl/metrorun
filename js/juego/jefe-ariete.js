@@ -160,7 +160,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
 /* ---- moverse ---- */
 // muro o columna que lo frena parado en (x,z); lo que le llega a la rodilla lo pisa
 function ariTopa(e,x,z){
-  for(const b of qBoxes(x-e.r,x+e.r,z-e.r,z+e.r)){
+  for(const b of qMob(x-e.r,x+e.r,z-e.r,z+e.r)){
     if(b.tag==="f"||b.y1<=(e.pisa??ARI.pisa)||b.y0>=e.h)continue;
     const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);
     if(dx*dx+dz*dz<e.r*e.r)return b;

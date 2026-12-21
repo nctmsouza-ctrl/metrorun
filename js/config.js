@@ -182,7 +182,7 @@ const CONFIG = {
     filtro: { nivel: 1, minutos: [10, 15, 20], recarga: 8 }, // nivel fijo por ahora · recarga: s que tarda PM-01 en llenarlo desde cero
     // compresores en la calle: cada jugador usa cada uno una vez por salida. da: fracción del filtro lleno · r: m para usarlo · giro: hacia dónde mira, con el muro detrás
     compresores: { da: 0.4, r: 2.2, puntos: [
-      { id: "norte", x: 194, y: 0.15, z: -304.39, giro: 3.14 },     // a 290 m de la escotilla
+      { id: "norte", x: 194, y: 0.15, z: -304.39, giro: 3.14 },     // a 290 m del refugio
       { id: "sur", x: 97.98, y: 0.15, z: 320.13, giro: 3.12 },      // 375 m
       { id: "oeste", x: -428.25, y: 0.15, z: 40.27, giro: 2.94 },   // 480 m, camino al Templo
       { id: "oriente", x: 559.76, y: 0.15, z: -5, giro: 4.71 }      // 520 m
@@ -190,7 +190,7 @@ const CONFIG = {
     cartuchos: { basico: 240, reforzado: 330, militar: 420 }, // segundos a gasto 1,0 (solo se saquean)
     teclaCartucho: "KeyF",    // tecla que se mantiene para cambiar el cartucho y para el segundo aliento (código: "KeyF", "KeyG", "Digit5"…)
     tiempoCambio: 2.5,        // s quieto, manteniendo esa tecla, para cambiar el propio cartucho
-    radioLimpio: 150,         // m alrededor de la escotilla sin gasto por distancia
+    radioLimpio: 150,         // m alrededor del portón de PM-01 sin gasto por distancia
     distanciaPor100m: 0.08,   // +8 % de gasto por cada 100 m fuera del radio limpio
     distanciaTope: 1.4,
     esfuerzo: { quieto: 0.8, trote: 1.0, sprint: 1.25, dash: 1, dobleSalto: 0.5 }, // dash y doble salto: s fijos
@@ -345,8 +345,8 @@ const CONFIG = {
      cuando los rescatan (rescates.js): al principio en PM-01 solo está Rubén. da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
-    // Mirlande Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
-    medica: { nombre: "Mirlande", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
+    // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
+    medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
@@ -373,12 +373,12 @@ const CONFIG = {
     sep: 2.6, vel: [2.5, 9.5],       // m a los que sigue al que lo guía · m/s, más lento o más rápido según cuánto se atrase
     miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
-    llega: 7, cerca: 30,             // m de la escotilla en que entra solo · a cuántos entra si su guía ya bajó
+    llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó
     aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
     // sale: por dónde llegan las Pesadillas
     quienes: {
       medica: { x: -13.5, y: 0.15, z: -160.5, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-4, -150], [-4, -169], [2, -159]],
-        pide: "Hay una enfermera encerrada en la farmacia del centro médico, en Chacabuco con Pajaritos. Se llama Mirlande. Tráiganla.",
+        pide: "Hay una enfermera encerrada en la farmacia del centro médico, en Chacabuco con Pajaritos. Se llama Catalina. Tráiganla.",
         ve: "Cierren esa puerta. Los atraje con la sirena del oxígeno. ¡Ya vienen!", va: "Estoy bien, caminen ustedes adelante. Yo los sigo." },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
@@ -916,7 +916,7 @@ const CONFIG = {
   intro: {
     despierta: { x: -715, y: -0.75, z: 30, giro: -1.735, paso: 2.4 }, // giro: hacia dónde miran (el primer punto de la ruta) · paso: m entre compañeros
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
-    ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [42, -53, 1]],
+    ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [48, -53.5, 1], [61, -51.2, 1], [68.4, -51.2, 1], [67.9, -57.4, 1]],
     bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
     cine: 43,                    // s de la cinemática
     elias: [[22, -0.6, 1], [23.4, -1.6, 1], [33, -1.6, 1], [35.2, -7, 0.8], [38.4, -7, 0.8], [40.8, -9.6, 0.4]], // por dónde anda él desde que se para: [s, m hacia la ruta, m al lado]
@@ -927,7 +927,7 @@ const CONFIG = {
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
     // m: metros al costado · lejos: m de más en la escena · techo: entre qué metros de la ruta va por las azoteas, a cuántos del eje (- norte, + sur) y cuántos atrás (negativo: adelante)
-    // r: m que ocupa de verdad, para que no se metan uno dentro de otro · para: a cuántos m rodea a quien se detiene o ya llegó a la escotilla
+    // r: m que ocupa de verdad, para que no se metan uno dentro de otro · para: a cuántos m rodea a quien se detiene o ya llegó al portón
     jefes: { horapunta: { ang: 0, r: 6, para: 17, lejos: 8, atras: 30, m: 0, desde: 0.3 }, tendido: { ang: 0.84, r: 5.5, para: 11, lejos: 5, atras: 19, m: -9, desde: 0.14, techo: { de: 224, a: 670, m: 33, atras: -7 } }, ariete: { ang: -0.42, r: 2.5, para: 4.5, lejos: 1, atras: 8, m: -8, desde: 0 }, ahogado: { ang: 0.42, r: 3, para: 5, lejos: 0, atras: 10, m: 8, desde: 0.04 },
       sudario: { ang: -0.84, r: 3.2, para: 8, lejos: 4, atras: 13, m: -2, desde: 0.08, techo: { de: 249, a: 738, m: -29, atras: -3 } } },
     azotea: { alto: 18, largo: 9, junta: 22, vuela: 3.6, salta: 1.05, rapido: 21, cerca: 17 }, // m: más alto que esto no · largo de techo que vale la pena pisar · hueco que cruzan de un salto (si es más largo, bajan a la calle) · vuela: más alto, saltos más cortos en el tiempo · s (mínimo), m/s y m del salto de las Pesadillas a la calle

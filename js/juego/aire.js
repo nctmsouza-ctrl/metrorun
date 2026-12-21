@@ -52,7 +52,7 @@ function aireGasto(s,e){
   const refugio=e.templo?AIRE_.templo:e.interior?AIRE_.interior:1;
   return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1);
 }
-// aire que cuesta volver caminando a la escotilla desde donde está
+// aire que cuesta volver caminando al portón desde donde está
 const aireVolver=(a,dist)=>dist*AIRE_.factorRuta/AIRE_.velocidadRetorno*a.medio*AIRE_.margenRetorno;
 // 0 normal · 1 ámbar · 2 rojo
 const aireNivel=(total,costo)=>total<costo?2:total<costo*AIRE_.ambar?1:0;

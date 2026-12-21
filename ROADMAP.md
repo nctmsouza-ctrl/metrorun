@@ -21,7 +21,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 2. Estilo del Sudario: El Ariete (visto en fotos por Matías), El Ahogado y El Tendido rehechos, por jugar (`?jefe=ariete`, `?jefe=ahogado`, `?jefe=tendido`). Con esto cierra la ronda; sigue el movimiento. Retoques para después: la cara del Ariete queda oscura al rugir, y sus rieles y puertas se ven muy lisos.
 3. Texturas con fotos: puestas en todos los edificios (2026-12-20), calles y veredas, por jugar.
 4. Misión vitrina «Deje bajar antes de subir», con La Hora Punta rehecha de jefa: hecha, por jugar (hablar con Rubén en PM-01; `docs/refugio-y-campana.md`).
-5. Lo definido y por hacer: salida escondida del refugio, salas con niveles (enfermería, infección, taller, trueque y los tres rescates ya están, por jugar; faltan modelos propios para Mirlande, Nacho y Rosa), tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
+5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los tres rescates ya están, por jugar; faltan modelos propios para Catalina, Nacho y Rosa), base PM-01 por zonas (paso 1 de 5 hecho el 2026-12-21, por jugar), tablero de misiones, campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Misión 3 «Último turno», rescate del conductor: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).

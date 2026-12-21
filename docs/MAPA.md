@@ -66,8 +66,8 @@ _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este nav
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
 `DIS:4` `districtAt:14` `SEGURAS:24` `inSafe:25` `WSTY:27` `SHOP:47`
 
-## js/mundo/maipu-datos.js — 16 KB, 410 líneas
-`MAIPU_DATA:6` `_inRect:271` `MAIPU_MAP:276`
+## js/mundo/maipu-datos.js — 16 KB, 411 líneas
+`MAIPU_DATA:6` `_inRect:272` `MAIPU_MAP:277`
 
 ## js/mundo/ciudad.js — 18 KB, 351 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
@@ -559,9 +559,13 @@ _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxi
 _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
 `PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzFilas:82` `pzChoques:91` `PZC:113` `pzMuro:115` `pzDibujaEscala:122` `pzRelleno:140` `pzZonas:147` `pzMalla:157` `pzDibuja:163` `pzPuente:242` `maipuPlazaMetro:274`
 
-## js/mundo/maipu-plaza-metro-accesos.js — 13 KB, 120 líneas
+## js/mundo/maipu-plaza-metro-accesos.js — 11 KB, 104 líneas
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
-`PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82` `pzEscotilla:108`
+`PZN:4` `pzPabellon:7` `pzQuiebre:52` `pzBajada:57` `plazaAccesos:82`
+
+## js/mundo/cierre-pm01.js — 11 KB, 114 líneas
+_lo que choca a una Pesadilla: lo de todos, más el recinto entero_
+`CIERRE:6` `qMob:16` `cierreEcha:22` `CIE:30` `cierreTramo:32` `cierreSacos:49` `cierreCompuerta:54` `cierreTecho:73` `cierreHoja:80` `cierreMueve:89` `cierrePM01:95`
 
 ## js/mundo/maipu-plaza-metro-mobiliario.js — 15 KB, 125 líneas
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
@@ -665,9 +669,13 @@ _muros, techo y cierres_
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-real.js — 64 KB, 706 líneas
+## js/mundo/metro-zonas.js — 9 KB, 103 líneas
+_piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
+`piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:53` `enfermeria:60` `taller:73` `habitaciones:82` `huerto:95`
+
+## js/mundo/metro-real.js — 60 KB, 675 líneas
 _---- cotas (y = cara superior del piso) ----_
-`MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:435` `torniquetes:440` `boleteria:457` `hallLibre:481` `pagadas:506` `accesoC:530` `OJO:546` `intermedio:547` `ARCO:560` `cambioAnden:561` `brazo:588` `bordesAnden:629` `andenes:638` `tunel:644` `update:675` `BOTIN:682` `build:683`
+`MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:429` `torniquetes:434` `boleteria:451` `hallLibre:475` `pagadas:492` `OJO:515` `intermedio:516` `ARCO:529` `cambioAnden:530` `brazo:557` `bordesAnden:598` `andenes:607` `tunel:613` `update:644` `BOTIN:651` `build:652`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
@@ -778,11 +786,11 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:69` `rubenDice:71` `rubenRadioArmar:77` `rubenHolo:84` `rubenVoz:99` `rubenRadioNueva:103` `rubenSalida:119` `rubenAsigna:120` `rubenTorreLista:126` `rubenPiso:128` `rubenJefes:135` `rubenPaso:143`
 
-## js/juego/combate.js — 26 KB, 558 líneas
+## js/juego/combate.js — 26 KB, 559 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:238` `killEnemy:267` `premioEnemigo:286` `wander:299` `separateEnemies:311` `dibujarEnemigo:330` `updLights:348` `ss:382` `updZone:386` `lvSprite:399` `lvColor:419` `HBMAT:420` `spawnZombieAt:423` `spawnMob:459` `removeEnemy:471` `repartirHorda:473` `updCamps:486` `pensarEnemigos:516` `updCombat:530`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:268` `premioEnemigo:287` `wander:300` `separateEnemies:312` `dibujarEnemigo:331` `updLights:349` `ss:383` `updZone:387` `lvSprite:400` `lvColor:420` `HBMAT:421` `spawnZombieAt:424` `spawnMob:460` `removeEnemy:472` `repartirHorda:474` `updCamps:487` `pensarEnemigos:517` `updCombat:531`
 
-## js/juego/cuerpos.js — 8 KB, 120 líneas
+## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
 `CUE:6` `cuerpoClase:8` `cuerpoSuelo:15` `cuerpoCae:21` `cuerpoSale:35` `cuerpoSalta:42` `cuerpoEsquiva:47` `CUE_VIAS:60` `cuerpoVias:62` `cuerpoArriba:89` `cuerpoSube:105` `cuerpoJefe:114`
 
@@ -954,9 +962,9 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _g: lo guardado_
 `INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCaeEn:34` `introElias:39` `introCae:45` `introUsar:52` `introLimpia:57` `introTermina:58` `introCerco:60` `introPaso:71` `INT_COME:90` `introPiensa:92`
 
-## js/juego/intro-jefes.js — 18 KB, 219 líneas
+## js/juego/intro-jefes.js — 18 KB, 220 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `INT_ALZA:96` `introJefe:97` `INT_ATACA:152` `C_HOR:180` `INT_ZARPA:182` `introZarpa:183` `introDirige:192` `introGrupos:200`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `INT_ALZA:96` `introJefe:97` `INT_ATACA:152` `C_HOR:180` `INT_ZARPA:182` `introZarpa:183` `introDirige:192` `introGrupos:201`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_

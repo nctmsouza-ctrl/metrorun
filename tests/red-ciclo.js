@@ -40,8 +40,8 @@ async function abrir(b, url, boton, vocacion) {
     const anda = await A.evaluate(() => ({ corr: +red.med.maxima.toFixed(3), n: red.med.correcciones - window._n, dif: 0, x: st.x, z: st.z })); anda.dif = +Math.hypot(anda.x - ja.st.x, anda.z - ja.st.z).toFixed(3);
     const ve = await B.evaluate(() => { const o = [...otros.values()][0]; return o.K.player.parent === escenas.metroScene && Math.abs(o.pos.y - st.y) < 1; });
     const pasos = [];
-    for (const [i, t] of [[1, 'Subir']]) {
-      const d = await A.evaluate(i => PMR.pasos[i].de, i); ja.cola.length = 0; Object.assign(ja.st, { x: d.x, y: d.y + 0.2, z: d.z + (i === 2 ? 1.6 : 0), vx: 0, vy: 0, vz: 0 }); await wait(400); await usar(A, t); await wait(700); pasos.push(await en(A));
+    for (const [i, t] of [[1, 'COMPUERTA · Salir']]) {
+      const d = await A.evaluate(i => PMR.pasos[i].de, i); ja.cola.length = 0; Object.assign(ja.st, { x: d.x - 0.6, y: d.y + 0.2, z: d.z, vx: 0, vy: 0, vz: 0 }); await wait(400); await usar(A, t); await wait(700); pasos.push(await en(A));
     }
     prueba('refugio', abajo.every(q => q.startsWith('metro-pm01,base,true')) && suelo[2] && anda.corr < 0.1 && anda.dif < 0.05 && ve && pasos.map(q => q.split(',')[1]).join() === 'surface' && pasos[0].startsWith('superficie'), { abajo, suelo, anda, ve, pasos });
 

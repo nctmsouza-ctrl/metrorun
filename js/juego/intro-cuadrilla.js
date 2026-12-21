@@ -10,7 +10,7 @@ const INT_LIDER="ELÍAS CATALÁN";
 const INT_RUNNER={
   ingeniero:["MANUEL","MANUEL MOLINA","Dejó andando el compresor antes de salir. Sigue andando."],
   medica:["MARÍN","RUBÉN MARÍN","Siempre salía al final, por si alguien se quedaba atrás."],
-  grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha de la escotilla la pintó él. Decía que alguien la iba a necesitar."],
+  grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha del portón la pintó él. Decía que alguien la iba a necesitar."],
   cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía."]};
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
