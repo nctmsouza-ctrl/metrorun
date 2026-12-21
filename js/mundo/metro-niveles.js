@@ -30,8 +30,6 @@ window.metroNiveles=function(K,L){
   const ampolla=(x,y,z,c=0xffe0a8)=>box(x,y,z,.07,.09,.07,"liso",c,{em:1});
   // guirnalda de ampolletas entre dos puntos, con su comba
   const guirnalda=(a,b,n,baja=.35)=>{let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n)ampolla(q[0],q[1]-.1,q[2]);p=q;}};
-  // mata: hojas inclinadas alrededor de un centro
-  const mata=(x,y,z,s,c)=>{for(let i=0;i<6;i++){const g=new THREE.BoxGeometry(.05*s,.24*s,.015);g.translate(0,.12*s,0);g.rotateX(.35+.12*(i%3));g.rotateY(i*1.05+x*7);g.translate(x,y,z);const m=new THREE.Mesh(g,K.material("liso",c,{rough:.9}));m.userData.une=true;group.add(m);}};
   /* taller · 2: prensa de munición, tablero de herramientas y tubos · 3: torno fino, lupa y armas en el muro */
   zona("taller",()=>{
     box(56.52,F+.95,-44.6,.04,.95,2.5,"liso",0x5b4a36,{rough:.95});
@@ -54,17 +52,6 @@ window.metroNiveles=function(K,L){
     guirnalda([46.9,F+3,-94],[57.3,F+3,-98],14,.5);guirnalda([46.9,F+3,-98],[57.3,F+3,-94],14,.5);
     box(51.5,F+.82,-95.6,.34,.2,.14,"liso",0x5b3a28,{rough:.6});box(51.5,F+.88,-95.52,.2,.08,.01,"liso",0xffd9a0,{em:.6});
     for(const [a,b] of[[52.2,-95.9],[52.5,-95.5]])box(a,F+.82,b,.08,.09,.08,"liso",0xc9cdc4,{rough:.5});
-  });
-  /* huerto · 2: riego por goteo y matas crecidas · 3: lámparas de cultivo blancas y hierbas colgadas. En nivel 1, matas chicas y secas */
-  const fila=(s,c,d=0)=>{for(const a of[50.6,55.2])for(let i=0;i<8;i++)for(const u of[-.2,.2])mata(a-1.55+i*.44+d,F+.98,-34.4+u,s,c[(i+(u>0))%c.length]);};
-  fila(.55,[0x7a7040,0x8a7a4a,0x6f7440]);
-  zona("huerto",()=>{
-    fila(1.05,[0x567a36,0x6b8a3e,0x4c6b34],.2);for(const a of[50.6,55.2])bar([a-1.8,F+1.32,-34.4],[a+1.8,F+1.32,-34.4],.014,"liso",0x23282c);
-    bar([48.8,F+1.32,-34.4],[48.8,F+.6,-36.4],.014,"liso",0x23282c);for(let i=0;i<7;i++)mata(49.2+i*.46,F+.05,-33.2,.7,0x5f7d3a);
-  },()=>{
-    for(const a of[50.6,55.2]){tubo(a,F+2.15,-34.4,3);for(const u of[-1.3,1.3])bar([a+u,F+2.18,-34.4],[a+u,F+5,-34.4],.008,"liso",0x1b1d1e);}
-    bar([49,F+2.5,-37.6],[57,F+2.5,-37.6],.012,"liso",0x8a7446);for(let i=0;i<11;i++){const g=new THREE.ConeGeometry(.09,.36,6);g.translate(49.6+i*.68,F+2.3,-37.6);const m=new THREE.Mesh(g,K.material("liso",[0x6f7f45,0x8a7a4a,0x5b6b3c][i%3],{rough:1}));m.userData.une=true;group.add(m);}
-    for(let i=0;i<7;i++)mata(53.8+i*.46,F+.05,-33.2,.8,0x4c6b34);
   });
   /* andén de don Washington, contra el muro y sobre su banca · 2: tablero de la línea y ampolletas · 3: radio larga y su antena */
   const P=CONFIG.oficios.maquinista.y;

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/rescates.js — reglas de los rescates: la médica, el mecánico y la cocinera esperan escondidos en el Maipú real.
+/* Metrorunners · js/juego/rescates.js — reglas de los rescates: la médica y el mecánico esperan escondidos en el Maipú real.
      espera  hablarle despierta a las Pesadillas del lugar
      ola     hay que botarlas; si todos se van, se esconde de nuevo
      sigue   camina sobre las pisadas de quien lo guía, así pasa por donde pasó su guía. Con una Pesadilla encima se agacha y no avanza

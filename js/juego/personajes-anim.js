@@ -410,11 +410,9 @@ const ACTITUD={
   cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,0.7]},
   vecina:{inc:-0.04,incC:-0.06,cab:-0.04,ancho:0,rod:0.05,bote:1,cad:1.1,peso:0.024,mira:0.18,ritmo:[0.8,0.6]},
   trabajador:{inc:0.01,incC:0,cab:-0.03,ancho:0.04,rod:0.02,bote:0.9,cad:1.2,peso:-0.026,mira:-0.12,ritmo:[0.6,0.45]},
-  // gente de PM-01: Catalina derecha y firme, Nacho suelto, Rosa y don Washington algo encorvados y de paso corto, Elba plantada
+  // gente de PM-01: Catalina derecha y firme, Nacho suelto, don Washington algo encorvado y de paso corto
   catalina:{inc:-0.02,incC:-0.03,cab:0.02,ancho:0,rod:0.03,bote:0.8,cad:1,peso:0.024,mira:0.14,ritmo:[0.6,0.5]},
   nacho:{inc:-0.03,incC:-0.04,cab:-0.05,ancho:0.02,rod:0.04,bote:1.15,cad:1.1,peso:-0.028,mira:0.2,ritmo:[0.9,0.7]},
-  rosa:{inc:-0.09,incC:-0.06,cab:0.05,ancho:0.01,rod:0.07,bote:0.6,cad:1.3,peso:0.018,mira:0.1,ritmo:[0.45,0.35]},
-  elba:{inc:0,incC:-0.02,cab:-0.02,ancho:0.05,rod:0.03,bote:0.8,cad:1.25,peso:-0.022,mira:-0.14,ritmo:[0.55,0.45]},
   washington:{inc:-0.06,incC:-0.04,cab:0.04,ancho:0.03,rod:0.05,bote:0.6,cad:1.1,peso:-0.018,mira:-0.1,ritmo:[0.45,0.35]}
 };
 function actitud(s,hv,K){

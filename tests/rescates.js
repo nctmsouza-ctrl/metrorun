@@ -1,4 +1,4 @@
-// Rescates de la médica, el mecánico y la cocinera, con las reglas del servidor en el Maipú real (sin navegador).
+// Rescates de la médica y el mecánico, con las reglas del servidor en el Maipú real (sin navegador).
 // Uso: node tests/rescates.js   (parte de npm run test:rapido). Con dos navegadores: node tests/red-rescates.js
 process.env.MAPA_PRUEBA = 'real';
 const { evaluar } = require('../sim/cargar-mundo').cargarMundo();
@@ -28,7 +28,7 @@ prueba('enteroYCompartido', `const R={};let ok=true;sala(2);const [a,b]=js;en(b,
     L.push(...paso(6));R[o]={e1,n,e2,L,max:+max.toFixed(1)};ok=ok&&e1.join()==="resc:encuentra:"+o&&n===RSC_.quienes[o].n+RSC_.porJugador&&!antes&&!no&&e2.join()==="resc:libre:"+o&&L.includes("ciclo:rescate:"+o)&&L.filter(t=>/llega/.test(t)).length===1&&w.alijo.gente.includes(o)&&max<12;}
   const xp=[a,b].map(j=>j.prog.lvl*1e6+j.prog.xp);alLado(a,"medica");const otra=habla(a,"medica").length;return{ok:ok&&xp.every(x=>x>1e6)&&!otra,R,xp,otra};`);
 // (c) se asusta con una Pesadilla encima, espera si se lo piden, cambia de guía y queda atrás si su guía se va lejos o baja sin él
-prueba('escolta', `sala(2);const [a,b]=js,o="cocinera",q=w.mis.resc.q[o],r={};alLado(a,o);habla(a,o);mata();paso();r.guia=q.de===a.id;
+prueba('escolta', `sala(2);const [a,b]=js,o="mecanico",q=w.mis.resc.q[o],r={};alLado(a,o);habla(a,o);mata();paso();r.guia=q.de===a.id;
   en(a,q.x-15,0.2,q.z);const z=redEnMundo(w,js,()=>spawnZombieAt("apretados",q.x+3,q.z,{lvl:1,forzar:true}));const x0=q.x;paso(2);r.miedo=q.agacha&&q.x===x0;mata();paso(4);r.sigue=Math.hypot(q.x-a.st.x,q.z-a.st.z)<4;
   alLado(a,o);r.espera=habla(a,o).join();const x1=q.x;en(a,q.x-9,0.2,q.z);paso(2);r.quieto=q.x===x1;alLado(b,o);r.otro=habla(b,o).join()+q.de;en(b,q.x+80,0,q.z);r.lejos=paso().join();r.suelto=q.de===null;
   alLado(a,o);habla(a,o);en(a,48,-6.4,-55,true);r.baja=paso().join();r.f=q.f;return{ok:r.guia&&r.miedo&&r.sigue&&r.espera==="resc:queda:"+o&&r.quieto&&r.otro==="resc:sigue:"+o+b.id&&r.lejos==="resc:queda:"+o&&r.suelto&&r.baja==="resc:queda:"+o&&r.f===2,r};`);
@@ -39,11 +39,11 @@ prueba('bordes', `sala();const [a]=js,q=w.mis.resc.q.mecanico,C=RSC_.quienes.mec
   sala();w.duelo=true;alLado(js[0],"medica");paso();r.duelo=habla(js[0],"medica").length;
   return{ok:r.vuelve==="resc:vuelve:mecanico"&&r.limpio.join()==="0,0,true"&&r.tope==="resc:libre:mecanico"&&/llega:mecanico/.test(r.entra)&&!r.raro&&!r.deLejos&&!r.duelo,r};`);
 // (e) se guarda con el alijo: al continuar ya están en casa, y lo de la calle viaja en la foto
-prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,mecanico:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.cocinera.length===7&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.mecanico===undefined,f,enc:A.enc};`);
-// (f) lo que mejora cada uno: enfermería un nivel más, reparar a mitad de precio y el plato caliente, que se gasta solo afuera
-prueba('mejoras', `sala(2);const [a,b]=js,A=w.alijo,r={},M={g:{pistol:TAL_.dura.pistol},m:{}},usa=(que,d)=>{a.usos.push(["taller",que,d]);redPasoCiclo(w,js,0.05);return w.mis.ev.splice(0).map(e=>e[1].t).join();};
-  r.enf=[enfCura(A),enfInfeccion(A)];r.rep=reparaCuesta(M,"pistol",A).scrap;const C=OFI_.cocinera;en(a,C.x,C.y,C.z,true);en(b,50,-6.8,-50,true);A.stock={conservas:2};r.sin=usa("come","cocinera");A.gente.push("medica","mecanico","cocinera");
-  r.enf2=[enfCura(A),enfInfeccion(A)];r.rep2=reparaCuesta(M,"pistol",A).scrap;r.come=usa("come","cocinera");r.queda=A.stock.conservas;redPasoCiclo(w,js,1);r.regen=[a.st.regen,b.st.regen,b.plato];b.st.pm=false;redPasoCiclo(w,js,C.plato.dura+1);redPasoCiclo(w,js,0.05);r.fin=[a.st.regen,b.st.regen];
-  A.stock={...C.encargos[0].pide};const e1=usa("encargo","cocinera");A.stock={...C.encargos[1].pide};const e2=usa("encargo","cocinera");A.stock={conservas:9,bencina:9,abrigo:9};const e3=usa("encargo","cocinera");r.enc=[/encargo/.test(e1),/encargo/.test(e2),/encargo/.test(e3)];
-  return{ok:r.enf.join()==="0.7,3"&&r.enf2.join()==="1,2"&&r.rep2*2===r.rep&&r.sin===""&&r.come==="plato"&&r.queda===1&&r.regen.join()===[1.4,1.4,C.plato.dura].join()&&r.fin.join()==="1.4,1"&&r.enc.join()==="true,true,false",r};`);
+prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,mecanico:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.mecanico.length===7&&Object.keys(f).join()==="medica,mecanico"&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.mecanico===undefined,f,enc:A.enc};`);
+// (f) lo que mejora cada uno: enfermería un nivel más, reparar a mitad de precio y los encargos, de a uno
+prueba('mejoras', `sala(2);const [a]=js,A=w.alijo,r={},M={g:{pistol:TAL_.dura.pistol},m:{}},usa=(que,d)=>{a.usos.push(["taller",que,d]);redPasoCiclo(w,js,0.05);return w.mis.ev.splice(0).map(e=>e[1].t).join();};
+  r.enf=[enfCura(A),enfInfeccion(A)];r.rep=reparaCuesta(M,"pistol",A).scrap;const C=OFI_.medica;en(a,C.x,C.y,C.z,true);A.gente.push("medica","mecanico");
+  r.enf2=[enfCura(A),enfInfeccion(A)];r.rep2=reparaCuesta(M,"pistol",A).scrap;
+  A.stock={...C.encargos[0].pide};const e1=usa("encargo","medica");A.stock={...C.encargos[1].pide};const e2=usa("encargo","medica");A.stock={antibiot:9,portatil:9,venda:9};const e3=usa("encargo","medica");r.enc=[e1,e2,e3].map(e=>/encargo/.test(e));
+  return{ok:r.enf.join()==="0.7,3"&&r.enf2.join()==="1,2"&&r.rep2*2===r.rep&&r.enc.join()==="true,true,false",r};`);
 console.log(fallas ? `${fallas} prueba(s) de rescates fallaron` : 'rescates OK'); process.exit(fallas ? 1 : 0);

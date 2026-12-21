@@ -305,6 +305,7 @@ const CONFIG = {
     fabrica: { nivel: 2, cuesta: { scrap: 5, circuit: 1 }, da: { medkit: 1, venda: 2 } },
     curaInfeccion: 3,         // nivel que cura la infección
     revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo
+    filtro: [1, 0.95, 0.9],   // cuánto se gasta el filtro afuera con cada nivel (1: normal)
     venda: 15                 // vida que da una venda
   },
 
@@ -353,9 +354,10 @@ const CONFIG = {
      cuando los rescatan (rescates.js): al principio en PM-01 solo está Rubén. da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
-    // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
+    // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más, y se encarga del aire
     medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "catalina", traje: 1,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
+      limpia: { por: { venda: 1 }, da: 120 }, // cartucho gastado del alijo: qué cuesta limpiarlo y con cuántos s vuelve. Solo recibe los que traen menos que eso
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
         { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
@@ -366,14 +368,7 @@ const CONFIG = {
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
         { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 },
-        { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
-    // Rosa Cifuentes, 68: cuarenta años de cocinería, primero en la feria y después en el Mercado. Manda sin gritar. Con ella hay plato caliente para toda la sala
-    cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "rosa", traje: 1,
-      saluda: "Con hambre no se pelea, mijito. Traiga un tarro y comen todos.",
-      plato: { por: { conservas: 1 }, dura: 600, regen: 1.4 }, // s que dura, contados afuera del refugio · cuánto más rápido vuelve el aguante
-      cambia: [{ da: { energy: 3 }, por: { conservas: 1 } }, { da: { medkit: 1 }, por: { conservas: 2 } }, { da: { abrigo: 1 }, por: { joyas: 1 } }],
-      encargos: [{ txt: "Conservas de las casas del centro", pide: { conservas: 4 }, da: { energy: 4, medkit: 1 }, xp: 180 },
-        { txt: "Bencina para la cocina y abrigo, de El Carmen", pide: { bencina: 1, abrigo: 2 }, da: { energy: 4, medkit: 3 }, xp: 220 }] }
+        { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] }
   },
   /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
   rescates: {
@@ -390,10 +385,7 @@ const CONFIG = {
         ve: "Cierren esa puerta. Los atraje con la sirena del oxígeno. ¡Ya vienen!", va: "Estoy bien, caminen ustedes adelante. Yo los sigo." },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
-        ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." },
-      cocinera: { x: 337, y: 0.2, z: -231.5, giro: 0, n: 8, tipos: ["apretados", "atrasado", "balon"], sale: [[322, -238], [356, -238], [348, -248]],
-        pide: "La señora Rosa sigue en su cocinería del Mercado, al oriente. Es lejos: carguen filtro en el compresor del camino.",
-        ve: "Bajen la voz, que los tengo contados. ¡Cuidado, se despertaron!", va: "Vamos, pero a mi paso. Y si paran, yo paro." }
+        ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
     }
   },
 

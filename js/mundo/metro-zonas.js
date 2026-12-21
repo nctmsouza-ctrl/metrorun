@@ -1,5 +1,5 @@
 /* Metrorunners · js/mundo/metro-zonas.js — PM-01 por zonas, en nivel 1, dentro de la mezanina de metro-real.js: la esclusa de la entrada, el mando de Rubén,
-   la enfermería, el taller, las habitaciones y el lugar del huerto. Cada una tiene su piso marcado, su letrero colgado y su propia luz.
+   la enfermería, el taller y las habitaciones. Cada una tiene su piso marcado, su letrero colgado y su propia luz.
    K: las herramientas de construir de metro-real.js. Los puestos de cada persona y desde dónde se usa cada cosa están en CONFIG (oficios, enfermeria, taller).
    Corre también en el servidor, por los choques. Script clásico: va antes de metro-real.js. */
 "use strict";
@@ -91,12 +91,5 @@ window.metroZonas=function(K){
     pieza("sillon",47.6,F,-95.2,Q,[1,.9,2.4]);pieza("comoda",57.1,F,-97.6,-Q,[.6,1.2,1]);pieza("maletas",57,F,-93.2,.7,[.9,.6,.7]);pieza("lampara",52,F,-95.8,1.2);
     L.habitaciones=luz(52,F+2.8,-96.6,0xffb877,1.75,18);
   }
-  /* ---- huerto: por ahora, el lugar. Bandejas secas y las luces de cultivo apagadas ---- */
-  function huerto(){
-    piso(47,-37.9,57.8,-31.2,0x3f4238,0x5f7440);letrero("HUERTO",54,-38.4,"#5f7d3a",1.6);
-    for(const x of[50.6,55.2]){pieza("hidroponia",x,F,-34.4,0,[3.8,1,.9]);caja2(x-1.7,F+.01,-33.5,x+1.7,F+.05,-32.9,"liso",0x4a3d2e,{rough:1});}
-    pieza("bidones",48,F,-36.6,.3,[.8,.5,.8]);pieza("sacos",57,F,-36.9,.1,[1.7,.6,.7]);pieza("carretilla",48.1,F,-33.6,.5,[.8,.9,1.6]);
-    L.huerto=luz(53,F+3.2,-35,0xd9dcc0,1.05,15);
-  }
-  esclusa();mando();enfermeria();taller();habitaciones();huerto();metroNiveles(K,L);
+  esclusa();mando();enfermeria();taller();habitaciones();metroNiveles(K,L);
 };

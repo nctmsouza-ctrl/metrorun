@@ -25,7 +25,7 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
       if (new Set(Object.values(CONFIG.oficios).map(q => q.cuerpo)).size !== Object.keys(CONFIG.oficios).length) d.malos.push('dos comparten cuerpo');
       return d;
     });
-    ok = !errs.length && !r.malos.length && Object.keys(r.gente).length === 5 && r.menu === 'vecina,trabajador';
+    ok = !errs.length && !r.malos.length && Object.keys(r.gente).length === 3 && r.menu === 'vecina,trabajador';
     console.log((ok ? '✔' : '✗') + ' cuerpos-pm ' + JSON.stringify({ ...r, errores: errs }));
   } catch (e) { console.log('✗ cuerpos-pm ' + e.message); } finally { await b.close(); }
   process.exit(ok ? 0 : 1);

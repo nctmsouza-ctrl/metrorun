@@ -2,7 +2,7 @@
    y cómo cambia cada zona de PM-01 al subir de nivel (las piezas las arma metro-niveles.js). Las reglas están en zonas.js: en red las aplica el servidor.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),nombres:{habitaciones:"Habitaciones",anden:"Tren",huerto:"Huerto"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
+const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),nombres:{habitaciones:"Habitaciones",anden:"Tren"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
 const zonaDice=(M,frase,urge)=>radio(frase,frase,urge?"#ff5060":"#d8cfae",OFI_[M.de].nombre.toUpperCase());
 function zonaHace(que,id){
   if(enRed){misionPide("zona",que,id);return;}
@@ -22,10 +22,9 @@ function zonasInstalar(){ // una vez, al crear las escenas
     if(s.t==="junta")for(const q of s.que)pon(m+":"+q.id,q,m,n,"toma",q.id,"TOMAR · "+q.nombre);
     else pon(m+":"+n,s,m,n,"prende",undefined,s.nombre);
   }));
-  const D=escenas.get("metro-pm01").interactables,H=ZON_.habitaciones,U=ZON_.huerto,A=()=>ciclo.alijo;
+  const D=escenas.get("metro-pm01").interactables,H=ZON_.habitaciones,A=()=>ciclo.alijo;
   for(const [x,z] of H.camas)D.push({x,y:H.y+0.3,z,r:H.r,height:2.5,propia:true,si:()=>ciclo.on&&!red.duelo,fn:zonaDuerme,
     get txt(){return "DESCANSAR · EL FILTRO DURA MÁS POR "+zonaDe(A(),"habitaciones","dura")/60+" MIN";}});
-  D.push({x:U.x,y:U.y+0.3,z:U.z,r:U.r,height:2.5,propia:true,txt:"COSECHAR",si:()=>huertoListo(A()),fn:()=>zonaHace("cosecha")});
 }
 function zonaDuerme(){
   descansa(ZONV.d,ciclo.alijo);sfx("interact");
@@ -33,10 +32,10 @@ function zonaDuerme(){
 }
 const zonaLlega=da=>Object.keys(da).length?nombreDe(da).toUpperCase():"EL ALIJO ESTÁ LLENO";
 function zonaSuceso(e){
-  if(e.t==="manda"||e.t==="tren"||e.t==="cosecha"||e.t==="maduro"){
+  if(e.t==="manda"||e.t==="tren"){
     sfx(e.t==="manda"?"clang":"recoge");
     if(e.t==="manda"){const t="Vuelvo en "+Math.round(zonaDe(ciclo.alijo,"anden","espera")/60)+" minutos. No me esperen parados.";radio(t,t,"#d8cfae",OFI_.maquinista.nombre.toUpperCase());}
-    else toast(e.t==="maduro"?"EL HUERTO ESTÁ LISTO PARA COSECHAR":(e.t==="tren"?"VOLVIÓ EL TREN · ":"COSECHA · ")+zonaLlega(e.da),"#83ffd7",true);
+    else toast("VOLVIÓ EL TREN · "+zonaLlega(e.da),"#83ffd7",true);
     if(!enRed){inventario.refrescar();cicloGuardar();}
     return;
   }
@@ -57,13 +56,13 @@ function zonaSuceso(e){
 function zonaEntrega(o){const M=zonaVuelve(ZONV.p);if(!M||M.de!==o)return false;zonaHace("entrega");return true;}
 // la línea de su misión en la lista de esa persona; null si no pide nada
 function zonaLinea(o){
-  const m=zonaPide(ciclo.alijo,o),M=m&&zonaMis(m);if(!M||!enRed&&m.startsWith("enfermeria"))return null; // la enfermería solo funciona en red
+  const m=zonaPide(ciclo.alijo,o),M=m&&zonaMis(m);if(!M)return null;
   const va=ZONV.p.m===m;
   return{cost:{},puede:!va,nombre:"Misión · "+M.nombre,nota:va?"En curso: mira el mapa":"Abre el nivel que sigue de su zona",hacer(){closeBackpack();zonaHace("acepta",o);}};
 }
 // lo que se agrega arriba en la lista de esa persona: su misión, la mejora de su zona y lo que se le puede pedir
 function zonaLineas(o){
-  const A=ciclo.alijo,L=[zonaLinea(o)],z=Object.keys(ZONV.nombres).find(k=>ZON_.misiones[k][0].de===o);
+  const A=ciclo.alijo,L=[zonaLinea(o)],z=Object.keys(ZONV.nombres).find(k=>ZON_.misiones[k]?.[0].de===o);
   if(o==="maquinista"){
     const c=ZON_.anden.pide,va=A.viaje>0;
     L.push({cost:va?{}:c,hay:id=>A.stock[id]||0,puede:!va&&Object.entries(c).every(([id,q])=>(A.stock[id]||0)>=q),nombre:va?"El tren anda afuera":"Mandar el tren",
@@ -88,7 +87,7 @@ function zonaMapa(c,X,Z,grande){
 function updZonasPM(dt){
   if(!started)return;const p=ZONV.p,t=performance.now()/1000;
   if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);for(const e of [...zonaPaso(p,dt,players),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
-  st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);
+  st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);st.filtro=enfFiltro(ciclo.alijo);
   for(const k in ZONV.g){
     const o=ZONV.g[k],ve=o.m===p.m&&o.paso===p.paso&&!(o.id&&p.h[o.id]);o.g.visible=ve;
     if(ve)o.luz.visible=p.on?t%0.4<0.2:t%1.2<0.7;

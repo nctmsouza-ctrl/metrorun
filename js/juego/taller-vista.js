@@ -7,7 +7,8 @@ function tallerPide(accion,dato){
   const j=players[0],A=ciclo.alijo;j.arm=ARMI;
   tallerUsar(A,j,accion,dato,[j],e=>{
     if(e.t!=="saca"){tallerSuceso(e,true);return;}
-    const n=backpack.add(e.id,e.n);if(n<e.n){A.stock[e.id]=(A.stock[e.id]||0)+e.n-n;toast("NO TE CABE MÁS · QUEDÓ EN EL ALIJO","#ffb347",true);}
+    const n=backpack.add(e.id,e.n),cart=e.cart.map(s=>nuevoCartucho("basico",s));ciclo.aire.repuestos.push(...cart.splice(0,n));
+    if(n<e.n){A.stock[e.id]=(A.stock[e.id]||0)+e.n-n;A.cart.push(...cart);toast("NO TE CABE MÁS · QUEDÓ EN EL ALIJO","#ffb347",true);}
   });
   if(j.xpAlijo){addXP(Math.round(j.xpAlijo));j.xpAlijo=0;}
   inventario.refrescar();cicloGuardar();
@@ -27,7 +28,10 @@ function tallerLista(){
 }
 function oficioLista(o){
   const q=OFI_[o],L=q.cambia.map((c,i)=>yaLaTengo(c.da)?null:hechura(c.por,"cambia",o+":"+i,{id:Object.keys(c.da)[0],nombre:nombreDe(c.da)})).filter(Boolean);
-  if(q.plato)L.unshift(hechura(q.plato.por,"come",o,{id:Object.keys(q.plato.por)[0],nombre:"Plato caliente para todos · más aguante por "+q.plato.dura/60+" min"}));
+  if(q.limpia){
+    const {por,da}=q.limpia,A=ciclo.alijo,n=A.cart.filter(c=>cartSeg(c)<da).length,h=hechura({cartucho:1,...por},"limpia",o,{id:"cartucho",nombre:"Limpiar un cartucho gastado · vuelve con "+da/60+" min de aire"});
+    L.unshift({...h,hay:id=>id==="cartucho"?n:A.stock[id]||0,puede:h.puede&&n>0,nota:n?"":"Guarda en el alijo uno con menos de "+da/60+" min"});
+  }
   const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
   L.unshift(...zonaLineas(o));
   return L;
@@ -40,7 +44,6 @@ function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];if(q.saluda&&!O
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
   else if(e.t==="encargo"){sfx("recoge");toast("ENCARGO CUMPLIDO · "+OFI_[e.o].nombre.toUpperCase()+" · +"+OFI_[e.o].encargos[e.n].xp+" XP","#83ffd7",true);}
-  else if(e.t==="plato"){sfx("recoge");toast("PLATO CALIENTE · MÁS AGUANTE AFUERA","#83ffd7",true);}
   else if(e.t==="rescate")toast(OFI_[e.o].nombre.toUpperCase()+", "+OFI_[e.o].oficio.toUpperCase()+", YA ESTÁ EN PM-01","#83ffd7",true);
   else return false;
   return true;

@@ -12,7 +12,7 @@ CONFIG.zonas={
   porJugador:1,                            // más por compañero en cada oleada
   cadaOla:14, solo:12, correa:70,          // s entre oleadas · s sin nadie cerca para que se apague · m que persiguen
   /* qué hace cada zona nueva, un valor por nivel (js/juego/zonas-uso.js). cuesta: lo que se gasta del alijo para llegar a ese nivel */
-  habitaciones:{                           // descansar en una litera: el filtro se gasta más lento afuera
+  habitaciones:{                           // descansar en una litera: el filtro se gasta más lento afuera. Sin nadie a cargo: sube pagando, como el almacén
     camas:[[48.3,-100.7],[50.9,-100.7],[53.5,-100.7],[56.1,-100.7]],y:-6.85,r:1.3,
     aire:[0.9,0.8,0.7], dura:[600,900,1200], // cuánto se gasta (1: normal) · s que dura, contados afuera
     cuesta:[null,{abrigo:2,scrap:15},{abrigo:3,herram:1,scrap:25}]},
@@ -20,11 +20,7 @@ CONFIG.zonas={
     pide:{bencina:1}, espera:[360,300,240], // s que se demora
     trae:[{scrap:14,conservas:1,b9:30},{scrap:22,circuit:4,conservas:2,venda:2,c12:12},{scrap:30,circuit:8,conservas:3,antibiot:2,herram:1,polvora:6}],
     cuesta:[null,{herram:1,circuit:4,scrap:20},{portatil:1,circuit:10,scrap:30}]},
-  huerto:{                                 // crece solo mientras se juega, y se cosecha con E
-    x:52.9,y:-6.85,z:-33.2,r:2, madura:[600,540,480],
-    trae:[{conservas:2},{conservas:3,venda:2},{conservas:4,venda:3,antibiot:1}],
-    cuesta:[null,{circuit:4,scrap:15},{herram:1,circuit:8,scrap:25}]},
-  tic:20,                                  // s entre dos cuentas del tren y del huerto
+  tic:20,                                  // s entre dos cuentas del tren
   // índice 0: la que abre el nivel 2; 1: la que abre el 3
   misiones:{
     enfermeria:[
@@ -71,28 +67,6 @@ CONFIG.zonas={
             dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen todo y vuelvan calladitos."}],
         fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,plates:1}}
     ],
-    habitaciones:[
-      {de:"cocinera",nombre:"Ropa de cama",
-        pide:"Aquí duermen con los zapatos puestos, como perros. Tráiganme género, frazadas y una cocina para temperar. Lo demás lo pongo yo.",
-        pasos:[
-          {t:"junta",dice:"Qué lindas frazadas. Ahora la cocina de mi local, en el Mercado. Pruébenla antes de cargarla.",que:[
-            {id:"telon",nombre:"GÉNERO DEL TEATRO",prop:"bolso",x:62.6,y:0.2,z:-186.3,giro:0,ola:2},
-            {id:"frazadas",nombre:"FRAZADAS",prop:"maletas",x:234.85,y:0.2,z:-281.3,giro:0,ola:2},
-            {id:"toallas",nombre:"TOALLAS DE LA PISCINA",prop:"baul",x:247.9,y:0.2,z:-242,giro:0,ola:3}]},
-          {t:"aguanta",nombre:"PRENDER LA COCINA DE ROSA",prop:"estufa",x:319.11,y:0.2,z:-228.09,giro:0,r:14,dura:45,n:5,sale:[[304,-221],[303,-233]],
-            dice:"Se demora en agarrar. Ténganle paciencia, y ojo con la puerta.",listo:"Ahí está, tira parejo. Vuelvan con ella, que hace frío."}],
-        fin:"Ahora sí parece casa. Denme los materiales y hago las camas.",da:{conservas:2,energy:2}},
-      {de:"cocinera",nombre:"Una cama para cada uno",
-        pide:"El que no duerme se equivoca, y aquí equivocarse es morirse. Quiero colchones de verdad, y el calefactor de la biblioteca.",
-        pasos:[
-          {t:"junta",dice:"Falta el calefactor, en la biblioteca. Déjenlo andar un rato, que esos aparatos engañan.",que:[
-            {id:"abrigos",nombre:"ROPA GRUESA",prop:"bolso",x:-12.7,y:0.15,z:-143.4,giro:0,ola:3},
-            {id:"colchones",nombre:"COLCHONES",prop:"camaperro",x:-51.42,y:0.15,z:-67.12,giro:0,ola:3},
-            {id:"cortinas",nombre:"CORTINAS",prop:"maletas",x:182.56,y:0.15,z:-145.16,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"PROBAR EL CALEFACTOR",prop:"clima",x:194.37,y:0.15,z:-174.73,giro:0,r:14,dura:55,n:6,sale:[[202,-160],[190,-158],[176,-164]],
-            dice:"Suena feo, pero calienta. No se me vayan.",listo:"Calentito. Vengan, que les tengo un plato servido."}],
-        fin:"Yo crié a cuatro en una pieza. Esto es un palacio. Denme los materiales.",da:{conservas:3,medkit:1}}
-    ],
     anden:[
       {de:"maquinista",nombre:"Vía libre",
         pide:"El tren anda, pero anda a ciegas. Necesito aceite, los planos de la línea y un cambio de vía. Y bencina: cerca de la Plaza hay un estanque con bomba.",
@@ -114,43 +88,12 @@ CONFIG.zonas={
           {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",prop:"electronica",x:332.77,y:0.2,z:-271.66,giro:0,r:14,dura:60,n:6,sale:[[344,-288],[353,-280],[332,-289]],
             dice:"Aquí Plaza de Maipú. Aquí Plaza de Maipú. Sigan llamando.",listo:"Contestaron. Contestaron, jóvenes. Bajen a contarme."}],
         fin:"Creí que éramos los únicos. Denme los materiales y salgo con el carro grande.",da:{bencina:2,circuit:6}}
-    ],
-    huerto:[
-      {de:"hortelana",nombre:"Tierra buena",
-        pide:"Estas bandejas están muertas de sed. Tráiganme tierra, abono y una manguera. Y el agua: la bomba de la piscina todavía sirve.",
-        pasos:[
-          {t:"junta",dice:"Huele bien esa tierra. Ahora la bomba, en la piscina. Ceba lento, no la apuren.",que:[
-            {id:"tierra",nombre:"TIERRA DE HOJA",prop:"sacos",x:231.4,y:0.2,z:-241,giro:0,ola:3},
-            {id:"abono",nombre:"ABONO",prop:"cajon",x:-91.82,y:0.15,z:-54.98,giro:0,ola:2},
-            {id:"manguera",nombre:"MANGUERA",prop:"redhumeda",x:-12.81,y:0.15,z:-52.18,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"CEBAR LA BOMBA",prop:"estanque",x:248.3,y:0.2,z:-250.7,giro:0,r:14,dura:50,n:5,sale:[[246,-231],[231,-256],[257,-236]],
-            dice:"Ya viene el agua. Cuídenla como a una guagua.",listo:"¡Salió clarita! Llenen lo que puedan y vuelvan."}],
-        fin:"Mañana ya van a ver verde. Denme los materiales y pongo el riego.",da:{conservas:2,venda:2}},
-      {de:"hortelana",nombre:"Semilla vieja",
-        pide:"La semilla de sobre da una vez y se muere. Yo quiero de la antigua, y hierbas de remedio. En el Mercado y en Chacabuco había. Y luz, que aquí abajo no hay sol.",
-        pasos:[
-          {t:"junta",dice:"Eso vale más que el oro. Faltan las lámparas. Prueben que aguanten encendidas.",que:[
-            {id:"semillas",nombre:"SEMILLA ANTIGUA",prop:"viveres",x:341.91,y:0.2,z:-227.52,giro:0,ola:3},
-            {id:"hierbas",nombre:"HIERBAS DE REMEDIO",prop:"despensa",x:-12.7,y:0.15,z:-163.9,giro:0,ola:3},
-            {id:"libro",nombre:"LIBRO DE CULTIVOS",prop:"bitacora",x:210.83,y:0.15,z:-173.61,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"PROBAR LAS LÁMPARAS",prop:"foco",x:257.58,y:0.2,z:-95.98,giro:0,r:14,dura:60,n:6,sale:[[256,-79],[256,-113],[243,-104]],
-            dice:"Con esa luz crece hasta la pena. No las dejen solas.",listo:"Aguantaron. Traíganlas envueltas."}],
-        fin:"Mi mamá sembraba en tarros de leche. Esto le habría gustado. Denme los materiales.",da:{antibiot:2,conservas:3}}
     ]
   }
 };
-/* las dos personas que faltaban. Don Washington llega al terminar «Último turno» (conductor.js) y su cuerpo lo pone conductor-vista.js */
+/* Don Washington llega al terminar «Último turno» (conductor.js) y su cuerpo lo pone conductor-vista.js */
 Object.assign(CONFIG.oficios,{
   maquinista:{nombre:"Don Washington",oficio:"maquinista",...CONFIG.conductor.don.casa,cuerpo:"washington",traje:1,propio:true,
     saluda:"Buenas. Próxima estación, donde haga falta.",
-    cambia:[{da:{scrap:20},por:{joyas:1}},{da:{conservas:2},por:{b9:40}}],encargos:[]},
-  // Elba Tapia, 59: tenía una parcela en Rinconada y vendía verdura en la feria. Le habla a las matas más que a la gente
-  hortelana:{nombre:"Elba",oficio:"hortelana",x:54.6,y:-6.85,z:-36.2,giro:1.57,cuerpo:"elba",traje:1,
-    saluda:"No pisen ahí, que está sembrado. Bueno, casi.",
-    cambia:[{da:{venda:2},por:{conservas:1}},{da:{antibiot:1},por:{conservas:3}},{da:{conservas:2},por:{bencina:1}}],
-    encargos:[{txt:"Libros y circuitos para el riego",pide:{libros:2,circuit:4},da:{conservas:3,antibiot:1},xp:180},
-      {txt:"Abrigo para las noches abajo",pide:{abrigo:2,scrap:10},da:{antidoto:1,conservas:3},xp:200}]}
+    cambia:[{da:{scrap:20},por:{joyas:1}},{da:{conservas:2},por:{b9:40}}],encargos:[]}
 });
-CONFIG.rescates.quienes.hortelana={x:45.85,y:0.3,z:-354.1,giro:0,n:6,tipos:["apretados","atrasado","balon"],sale:[[30,-348],[65,-365],[29,-360]],
-  pide:"Al norte, pasado el teatro, alguien riega un patio todas las mañanas. Se llama Elba y sabe hacer crecer cosas. La necesitamos.",
-  ve:"Shhh. Las matas se asustan. ¡Uy, y ellos también!", va:"Déjenme llevar la semilla. Ya, los sigo."};

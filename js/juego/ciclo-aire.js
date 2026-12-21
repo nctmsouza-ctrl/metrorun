@@ -80,13 +80,13 @@ function caerEnCombate(){
   radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   return true;
 }
-const puedeLevantarse=()=>(enRed?red.jugadores.length<2:players.length===1)&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.length>0||backpack.quantity("medkit")>0);
+const puedeLevantarse=()=>(enRed?red.jugadores.length<2:players.length===1)&&!ciclo.aire.aliento&&(ciclo.aire.repuestos.some(c=>c.seg>0)||backpack.quantity("medkit")>0);
 function segundoAliento(){
   const a=ciclo.aire,sinAire=a.cartucho.seg<=0,botiquin=backpack.quantity("medkit");
   a.repuestos.sort((x,y)=>y.seg-x.seg);
-  if(sinAire&&a.repuestos.length)a.cartucho=a.repuestos.shift();
+  if(sinAire&&a.repuestos[0]?.seg>0)a.cartucho=a.repuestos.shift();
   else if(botiquin){mochilaCantidad("medkit",botiquin-1);if(sinAire)a.cartucho.seg=CAIDA_.aireCompartido;}
-  else a.repuestos.pop();
+  else{const i=a.repuestos.findLastIndex(c=>c.seg>0);if(i>=0)a.repuestos.splice(i,1);} // el que menos tiene, sin contar los vacíos
   mochilaCantidad("cartucho",a.repuestos.length);
   st.hp=hpMax()*CAIDA_.vidaAlRevivir;st.invuln=2;
   radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
@@ -171,7 +171,7 @@ stage.append(aireEl,caidoEl);
 const [aireTx,aireBar,aireMarca,aireNota]=["span","i","u","small"].map(q=>aireEl.querySelector(q));
 const [caidoTit,caidoSeg,caidoTx]=["h2","b","p"].map(q=>caidoEl.querySelector(q));
 function hudAire(total,costo,enBase){
-  const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.length,tirado=aireTirado(a),t=Math.ceil(total);
+  const a=ciclo.aire,ref=Math.max(ciclo.salida.ref,total),n=a.repuestos.filter(c=>c.seg>0).length,tirado=aireTirado(a),t=Math.ceil(total);
   aireEl.hidden=tirado;
   const nivel=enBase?0:aireNivel(total,costo); // el reloj y la barra cuentan lo mismo: todo el aire que llevas
   if(aireEl._nivel!==nivel){aireEl._nivel=nivel;aireEl.dataset.nivel=nivel;}
@@ -219,7 +219,7 @@ function updCiclo(dt){
     else if(k==="reaparece"){reaparecer();cicloGuardar();}
   }
   const a=ciclo.aire,tirado=aireTirado(a);
-  if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=platoRegen(players[0],dt);if(a.ahogo>0)st.regen=AIRE_.ahogo.estamina;}
+  if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);

@@ -13,7 +13,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     polvora: { name: "Pólvora", kind: "material", limit: 30, w: 0.1, text: "Con chatarra, el taller hace munición" },
     rota: { name: "Arma inservible", kind: "material", limit: 6, w: 1.8, text: "No dispara: el taller y Nacho la aprovechan" },
     kit: { name: "Kit de calibración", kind: "supply", limit: 5, w: 0.5, text: "+8 % de daño con todas tus armas" },
-    cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", quieto, para cambiarlo" }
+    cartucho: { name: "Cartucho de filtro", kind: "supply", limit: 4, w: 0.5, text: "Filtro de aire de repuesto · mantén " + CONFIG.aire.teclaCartucho.replace(/^(Key|Digit)/, "") + ", quieto, para cambiarlo · gastado, Catalina lo limpia" }
   };
   // armas y munición: los números están en CONFIG (js/config.js)
   const RAN = { principal: "Principal", secundaria: "Secundaria", cuerpo: "Cuerpo a cuerpo", lanzable: "Lanzable" };

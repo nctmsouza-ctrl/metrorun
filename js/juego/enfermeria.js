@@ -8,6 +8,7 @@ const enfermeriaNivel=A=>(A.enf||0)+1;
 // con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2
 const enfCura=A=>ENF_.cura[Math.min(ENF_.cura.length,enfermeriaNivel(A)+(hayOficio(A,"medica")?1:0))-1];
 const enfInfeccion=A=>ENF_.curaInfeccion-(hayOficio(A,"medica")?1:0);
+const enfFiltro=A=>ENF_.filtro[A.enf||0]||1; // cuánto se gasta el filtro afuera: lo multiplica aireGasto (aire.js)
 const enfermeriaCerca=s=>!!s.pm&&Math.hypot(s.x-ENF_.x,s.z-ENF_.z)<ENF_.r+1.5&&Math.abs(s.y-ENF_.y)<3;
 function enfermeriaUsar(w,j,accion,js){
   const s=j.st,A=w.alijo,n=enfermeriaNivel(A),avisa=e=>w.mis.ev.push(["ciclo",e]);

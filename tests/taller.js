@@ -51,6 +51,11 @@ const E = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={gente:A.gente.join()},
 const daDe = q => Object.entries(evaluar(q)).map(([i, n]) => i + n).join();
 prueba('trueque', E.gente === '' && E.lejos === '' && E.trato === daDe('OFI_.mecanico.cambia[0].da') && E.pago === 0 && E.sin === '' && E.encargo === daDe('OFI_.mecanico.encargos[0].da') && E.xp.join() === 'true,true' && E.otra === '' && E.noEsta === '' && E.rescata.join() === 'true,false,false' && E.esta === daDe('OFI_.medica.cambia[0].da'), E);
 
+// (e2) Catalina limpia el cartucho más gastado del alijo por una venda; uno con más aire no, y sin venda tampoco
+const H = evaluar(`(()=>{const [a]=sala(),A=w.alijo,m=OFI_.medica,r={},va=()=>usa(a,"limpia","medica").filter(e=>e.t==="saca").map(e=>[e.id,e.n,e.cart].join()).join("|");en(a,m);A.stock={cartucho:3,venda:2};A.cart=[200,0,90];r.sinElla=va();A.gente.push("medica");
+  r.uno=va();r.queda=A.cart.join();r.dos=va();r.lleno=(A.stock.venda=1,va());A.cart=[0];r.sinVenda=(delete A.stock.venda,va());r.stock=JSON.stringify(A.stock);r.navegador=cartGastado({cart:[{seg:240},{seg:30},{seg:0}]},120);return r;})()`);
+prueba('limpiaCartucho', H.sinElla === '' && H.uno === 'cartucho,1,120' && H.queda === '200,90' && H.dos === 'cartucho,1,120' && H.lleno === '' && H.sinVenda === '' && H.stock === '{"cartucho":1}' && H.navegador === 2, H);
+
 // (f) el arma lleva su desgaste al alijo y a quien la saca; lo guardado vuelve igual (también sobre sí mismo) y la basura no entra
 const F = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={};a.arm={g:{fusil:50},m:{fusil:["mira"]}};usa(a,"pon","fusil:1","alijo");r.queda=JSON.stringify(a.arm);r.va=JSON.stringify(A.armas);
   A.taller=2;A.gente.push("medica","mecanico");A.enc.mecanico=1;const g=JSON.parse(JSON.stringify(A)),n=alijoNuevo(g);r.igual=["taller","armas","gente","enc"].every(k=>JSON.stringify(n[k])===JSON.stringify(A[k]));tallerGuardado(n,n);r.mismo=JSON.stringify(n.armas)===JSON.stringify(A.armas)&&n.taller===2&&n.enc.mecanico===1;

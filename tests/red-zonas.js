@@ -68,15 +68,18 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await usa(C, 'TOMAR · ' + P[0].nombre); await hasta('solo: tomado', () => C.evaluate(() => zonaFaltan().length === 2 && enemies.length > 0));
     await C.evaluate(() => toggleBigMap()); await wait(300); await C.evaluate(() => toggleBigMap());
     await C.evaluate(() => { zonaSigue(ZONV.p); zonaSigue(ZONV.p); ZONV.p.m = ''; ciclo.alijo.abre = { enfermeria: 1 }; cicloGuardar(); });
-    // cada zona nueva por su tecla: dormir, mandar el tren y cosechar; y todo lo que cambia de nivel aparece
-    await C.evaluate(() => { const A = ciclo.alijo; A.gente.push('hortelana', 'maquinista', 'cocinera'); A.crece = 1e4; A.stock.bencina = 1; escenas.go('metro-pm01', { zone: 'base', instant: true }); ponerEn(st, ZON_.huerto.x, -6.8, ZON_.huerto.z, 0); });
-    await usa(C, 'COSECHAR'); await hasta('solo: cosecha', () => C.evaluate(() => ciclo.alijo.stock.conservas >= 2 && !ciclo.alijo.crece));
+    // cada zona nueva por su tecla: dormir y mandar el tren; y todo lo que cambia de nivel aparece
+    await C.evaluate(() => { const A = ciclo.alijo; A.gente.push('maquinista'); A.stock.bencina = 1; escenas.go('metro-pm01', { zone: 'base', instant: true }); });
+    // sin servidor: Catalina limpia un cartucho vacío, las habitaciones suben pagando y el nivel de la enfermería alarga el filtro
+    const K = await C.evaluate(() => { const A = ciclo.alijo, m = OFI_.medica; ponerEn(st, m.x - 0.9, m.y + 0.1, m.z, 0); st.pm = true; A.stock.cartucho = 1; A.cart = [nuevoCartucho('basico', 0)]; A.stock.venda = 1; const n = ciclo.aire.repuestos.length, l = oficioLista('medica').find(q => /^Limpiar/.test(q.nombre)), puede = l.puede; l.hacer();
+      const h = () => alijoMejoras().find(q => q.que === 'habitaciones'); Object.assign(A.stock, h().cost); const hab = [h().puede, h().nota]; h().hacer(); const enf = alijoMejoras().find(q => q.que === 'enfermeria'); Object.assign(A.stock, enf.cost); alijoMejoras().find(q => q.que === 'enfermeria').hacer(); const r = [puede, ciclo.aire.repuestos.length - n, ciclo.aire.repuestos.at(-1)?.seg, A.stock.cartucho || 0, A.cart.length, ...hab, A.habitaciones, A.enf]; A.habitaciones = 0; return r; });
+    await hasta('solo: filtro', () => C.evaluate(() => st.filtro === 0.95)); prueba('catalinaYHabitaciones', K.join() === 'true,1,120,0,0,true,,1,1', K);
     await C.evaluate(() => { const q = ZON_.habitaciones.camas[1]; ponerEn(st, q[0], -6.8, q[1], 0); }); await hasta('solo: litera', () => C.evaluate(() => !!useCur && /^DESCANSAR/.test(useCur.txt))); await C.evaluate(() => doUse());
     await hasta('solo: descanso', () => C.evaluate(() => st.descanso === ZON_.habitaciones.aire[0]));
     await C.evaluate(() => { const q = OFI_.maquinista; ponerEn(st, q.x + 1, q.y + 0.1, q.z, 0); }); await usa(C, 'HABLAR CON DON WASHINGTON');
     const T = await C.evaluate(() => oficioLista('maquinista').map(q => q.nombre)); await C.evaluate(() => { oficioLista('maquinista').find(q => q.nombre === 'Mandar el tren').hacer(); });
     await hasta('solo: tren', () => C.evaluate(() => ciclo.alijo.viaje > 0 && oficioLista('maquinista').some(q => q.nombre === 'El tren anda afuera')));
-    await C.evaluate(() => { for (const z of ['enf', 'taller', 'habitaciones', 'anden', 'huerto']) ciclo.alijo[z] = 2; }); await hasta('solo: nivel 3 a la vista', () => C.evaluate(() => Object.values(ZONAS_NIVEL).length === 5 && Object.values(ZONAS_NIVEL).every(z => z.g.length === 2 && z.g.every(g => g.visible && g.children.length > 0))));
+    await C.evaluate(() => { for (const z of ['enf', 'taller', 'habitaciones', 'anden']) ciclo.alijo[z] = 2; }); await hasta('solo: nivel 3 a la vista', () => C.evaluate(() => Object.values(ZONAS_NIVEL).length === 4 && Object.values(ZONAS_NIVEL).every(z => z.g.length === 2 && z.g.every(g => g.visible && g.children.length > 0))));
     prueba('zonasNuevas', T.some(t => /^Misión · Vía libre/.test(t)) && T.some(t => /Tren de nivel 2/.test(t)), T);
     prueba('sinServidor', !C.errs.length && await C.evaluate(() => GS.load().ciclo.alijo.abre.enfermeria === 1), { errs: C.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, zona: zonaFoto(ZONV.p) }))), p.errs.slice(0, 4)); console.log('✗ redzonas en "' + paso + '":', e.stack); }

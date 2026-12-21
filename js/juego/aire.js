@@ -50,7 +50,7 @@ function aireGasto(s,e){
   const esfuerzo=s.sprinting?E.sprint:hv<0.5?E.quieto:E.trote;
   const altura=e.y>H.techoDesde?H.techo:e.y<H.calle?H.bajoCalle:1;
   const refugio=e.templo?AIRE_.templo:e.interior?AIRE_.interior:1;
-  return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1)*(s.descanso||1); // descanso: durmió en PM-01 (zonas-uso.js)
+  return e.zona*lejos*esfuerzo*altura*refugio*efectoPeso(s.peso).aire*(s.inf>1?CONFIG.infeccion.aire:1)*(s.descanso||1)*(s.filtro||1); // descanso: durmió en PM-01 (zonas-uso.js) · filtro: nivel de la enfermería
 }
 // aire que cuesta volver caminando al portón desde donde está
 const aireVolver=(a,dist)=>dist*AIRE_.factorRuta/AIRE_.velocidadRetorno*a.medio*AIRE_.margenRetorno;
@@ -85,17 +85,17 @@ function airePaso(a,s,e,dt,o){
   const c=a.cartucho,L=filtroLleno();
   if(e.base&&c.seg<L)c.seg=Math.min(L,c.seg+L/AIRE_.filtro.recarga*dt); // PM-01 rellena el filtro puesto, aunque haya repuestos
   if(a.gasto>0)c.seg=Math.max(0,c.seg-a.gasto*dt-fijo);
-  // cambiar de cartucho: quieto y con uno más lleno a mano. El que se saca vuelve a la mochila si aún le queda aire
+  // cambiar de cartucho: quieto y con uno más lleno a mano. El que se saca vuelve a la mochila, también vacío: Catalina lo limpia (taller.js)
   const i=a.repuestos.reduce((m,r,n)=>m<0||r.seg>a.repuestos[m].seg?n:m,-1),quieto=s.onGround&&Math.hypot(s.vx,s.vz)<0.5;
   a.cambio=o.mantiene&&quieto&&i>=0&&a.repuestos[i].seg>c.seg?a.cambio+dt:0;
   if(a.cambio>=AIRE_.tiempoCambio){
     a.cambio=0;
     a.cartucho=a.repuestos.splice(i,1)[0];
-    if(c.seg>0)a.repuestos.push(c);
+    a.repuestos.push(c);
     ev.push("cambio");
   }
   // se acabó y queda otro en la mochila: entra solo. Nadie se ahoga con aire encima
-  if(a.cartucho.seg<=0&&i>=0&&a.repuestos[i]?.seg>0){a.cambio=0;a.cartucho=a.repuestos.splice(i,1)[0];ev.push("cambio");}
+  if(a.cartucho.seg<=0&&i>=0&&a.repuestos[i]?.seg>0){a.cambio=0;a.cartucho=a.repuestos.splice(i,1)[0];a.repuestos.push(c);ev.push("cambio");}
   if(a.cartucho.seg>0||e.base||e.limpio){a.ahogo=0;return ev;}
   if(!a.ahogo){a.ahogo=AIRE_.ahogo.duracion;a.tos=0;ev.push("ahogo");}
   a.tos-=dt;

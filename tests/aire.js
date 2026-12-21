@@ -26,6 +26,10 @@ const C = evaluar(`(()=>{const w=redMundoNuevo(),js=[1,2].map(id=>Object.assign(
   const f=nuevoAire(),L=filtroLleno();f.cartucho.seg=L*0.2;compresorCarga(f);r.de20=+(f.cartucho.seg/L).toFixed(2);f.cartucho.seg=L*0.9;compresorCarga(f);r.de90=+(f.cartucho.seg/L).toFixed(2);return r;})()`);
 prueba('compresor', [C.primera, C.segunda, C.otro, C.lejos, C.raro, C.adentro, C.otraSalida].join() === '1,0,1,0,0,0,1' && C.de20 === 0.6 && C.de90 === 1, C);
 
+// (d) el cartucho que se acaba sale solo y queda vacío en la mochila; con puros vacíos no hay cambio: se ahoga
+const V = evaluar(`(()=>{const a=nuevoAire(),e=aireEntorno(44,0.2,-40),ev=[];a.cartucho.seg=0.05;a.repuestos.push(nuevoCartucho('basico',1));for(let i=0;i<60;i++)ev.push(...airePaso(a,anda,e,0.1,{mantiene:true}).filter(k=>k!=='tos'));return{ev:ev.join(),vacios:a.repuestos.map(c=>c.seg).join(),puesto:a.cartucho.seg};})()`);
+prueba('vacios', V.ev === 'cambio,ahogo' && V.vacios === '0' && V.puesto === 0, V);
+
 // los compresores están en la calle, sobre el suelo y con sitio delante para usarlos
 const P = evaluar(`AIRE_.compresores.puntos.map(q=>{const x=q.x+Math.sin(q.giro)*1.2,z=q.z+Math.cos(q.giro)*1.2;
   return{id:q.id,suelo:Math.abs(groundYAt(q.x,q.z,0.5)-q.y)<0.06,afuera:!MAIPU_MAP.interiorAt(q.x,0.5,q.z),libre:!qBoxes(x-0.35,x+0.35,z-0.35,z+0.35).some(b=>b.y1>q.y+0.5&&b.y0<q.y+1.7)};})`);

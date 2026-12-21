@@ -82,6 +82,9 @@ const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M
 const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
 const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods[m].nivel&&TAL_.mods[m].en.includes(id)&&!(M.m[id]||[]).includes(m);
+// el cartucho del alijo con menos aire, si trae menos de "tope" s; -1 si no hay. En el servidor A.cart son segundos; en el navegador, cartuchos
+const cartSeg=c=>c.seg??c;
+function cartGastado(A,tope){let m=-1;A.cart.forEach((c,i)=>{if(cartSeg(c)<(m<0?tope:cartSeg(A.cart[m])))m=i;});return m;}
 function tallerUsar(A,j,accion,dato,js,avisa){
   const s=j.st,[p,q]=String(dato).split(":"),M=j.arm,banco=puntoCerca(s,TAL_),o=Object.hasOwn(OFI_,p)&&A.gente.includes(p)&&puntoCerca(s,OFI_[p])?OFI_[p]:null;
   if(s.inmovil)return;
@@ -95,20 +98,17 @@ function tallerUsar(A,j,accion,dato,js,avisa){
     const r=TAL_.hace[p];if(banco&&tallerHaceYa(A,r)&&alijoGasta(A,r.cuesta))entrega({[r.id]:r.n});
   }else if(accion==="cambia"){
     const c=o&&o.cambia[q];if(c&&alijoGasta(A,c.por))entrega(c.da);
-  }else if(accion==="come"&&o&&o.plato&&alijoGasta(A,o.plato.por)){
-    for(const k of js)k.plato=o.plato.dura; // come toda la sala
-    avisa({t:"plato",j:j.id});
+  }else if(accion==="limpia"&&o&&o.limpia){ // el cartucho más gastado del alijo, por uno a medias
+    const i=cartGastado(A,o.limpia.da);
+    if(i>=0&&alijoGasta(A,o.limpia.por)){
+      A.cart.splice(i,1);alijoGasta(A,{cartucho:1});A.sacado+=alijoXP("cartucho",1);
+      avisa({t:"saca",j:j.id,id:"cartucho",n:1,cart:[o.limpia.da]});
+    }
   }else if(accion==="encargo"&&o&&encargoDe(A,p)&&alijoGasta(A,encargoDe(A,p).pide)){
     const q=encargoDe(A,p),n=A.enc[p]||0;A.enc[p]=n+1;entrega(q.da);
     for(const k of js)k.xpAlijo=(k.xpAlijo||0)+q.xp;
     avisa({t:"encargo",j:j.id,o:p,n});
   }
-}
-// con el plato caliente el aguante vuelve más rápido; se gasta solo afuera
-function platoRegen(j,dt){
-  if(!(j.plato>0))return 1;
-  if(!j.st.pm)j.plato-=dt;
-  return OFI_.cocinera.plato.regen;
 }
 // lo llaman las misiones de rescate: desde ahí vive en PM-01 y abre su tienda. false si no existe o ya estaba
 function sobrevivienteRescata(w,o){
