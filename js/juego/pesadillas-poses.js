@@ -6,9 +6,9 @@
 // L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por ciclo · sube: cuánto levanta el pie
 const PESP={
   apretados:{mancha:1,raiz:"hips",pecho:"hips",zanc:1.25,apoya:0.6,sube:0.15,peso:0.5,L:[["th0","kn0","an0",0,[0,0,-1]],["th1","kn1","an1",0.5,[0,0,-1]],["th2","kn2","an2",0,[0,0,-1]],["th3","kn3","an3",0.5,[0,0,-1]],
-    ["shL","elL","wrL",null,[-0.6,-0.4,0.8]],["shR","elR","wrR",null,[0.6,-0.4,0.8]]],radio:1.3,grosor:{h:0.1,t:0.1,a:0.07,p:0.1,c:0.09,abL:0.1,abC:0.1,abR:0.1},debil:[[1,"caL",[0,0.05,-0.03],0.18],[2,"caC",[0,0.05,-0.03],0.18],[3,"caR",[0,0.05,-0.03],0.18]]},
+    ["shL","elL","wrL",null,[-0.6,-0.4,0.8]],["shR","elR","wrR",null,[0.6,-0.4,0.8]]],radio:1.3,grosor:{h:0.1,t:0.1,a:0.07,p:0.1,c:0.09,abL:0.1,abC:0.1,abR:0.1},debil:[[1,"caL",[0,0.05,-0.03],0.18],[2,"caC",[0,0.05,-0.03],0.18],[3,"caR",[0,0.05,-0.03],0.18]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.35,herida:0,pecho:[0,1.4,0,0.3,0]}},
   atrasado:{mancha:1.1,raiz:"hips",pecho:"sp",zanc:2.5,apoya:0.42,sube:0.28,peso:0.3,L:[["thL","knL","anL",0,[0,0,1]],["thR","knR","anR",0.12,[0,0,1]],["shL","elL","wrL",0.5,[-0.4,0,0.9]],["shR","elR","wrR",0.62,[0.4,0,0.9]]],
-    radio:1.6,debil:[[1,"ca",[0,0.15,-0.17],0.27]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.4,herida:0,pecho:[0,1.2,0,0.3,0]}},
+    radio:1.6,debil:[[1,"ca",[0,0.05,-0.04],0.2]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.4,herida:0,pecho:[0,1.2,0,0.3,0]}},
   balon:{mancha:1.15,raiz:"hips",pecho:"pan",zanc:0.95,apoya:0.62,sube:0.12,peso:0.9,L:[["thL","knL","anL",0,[-0.2,0,-1]],["thR","knR","anR",0.5,[0.2,0,-1]],["shL","elL","wrL",null,[-0.7,-0.5,0.5]],["shR","elR","wrR",null,[0.7,-0.5,0.5]]],
     radio:2,debil:[[1,"val",[0,0,-0.08],0.21]]},
   sirena:{mancha:0.6,raiz:"hips",pecho:"sp",zanc:1.5,apoya:0.6,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.5,[0,0,-1]],["shL","elL","wrL",null,[-0.5,0,0.8]],["shR","elR","wrR",null,[0.5,0,0.8]]],
@@ -22,6 +22,7 @@ const PESP={
 /* ---- posturas ---- g(hueso,x,y,z): giro · m.o: corre el cuerpo · m.man[i]=[cuánto,x,y,z]: la extremidad i va a ese punto · m.lib: 1 en el aire
    m.rap: qué tan rápido llega · k: cuánto camina (0 a 1) · f: fase del paso en radianes · u: segundos en la acción */
 const _ps=ariSuave;
+const PES_BOCA=[[0.08,0.55],[0.4,0.55],[0.03,0.85]]; // El Atrasado, por cara (atrasado.py): cuánto se cierra en reposo y cuánto alcanza a abrir
 const PES_POSE={
   apretados(e,a,m,g,t,u,k,f){
     // tres personas, no un bloque: cada una respira, se tuerce y tironea por su cuenta; el peso pasa de un par de piernas al otro
@@ -48,7 +49,7 @@ const PES_POSE={
     m.man[4]=[br,-ab,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab,alt-re*0.05,lej+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
-    // apurado y a tirones: el paso sale de golpe, la cabeza salta de un lado a otro y jadea hasta quieto. ja: cuánto abre la mochila (0 cerrada, 1 de par en par)
+    // apurado y a tirones: el paso sale de golpe, la cabeza salta de un lado a otro y jadea hasta quieto. ja: cuánto abre la boca (0 cerrada, 1 desencajada)
     const C=PES_T.atrasado,s0=Math.sin(f),s=Math.sign(s0)*Math.sqrt(Math.abs(s0)),s2=Math.sin(f-0.7),caza=e.prov>0,x="x_m"+m.K.cab,h=m.K.h,ai=Math.sin(t*(caza?11:6.5));
     let ja=0.16+0.09*ai+k*0.4*Math.max(0,s0);const cierra=(w,c)=>1-_ps(1-Math.abs(w-c)/0.09); // la boca se cierra en el instante c y vuelve a abrirse
     h.sp.scale.set(1-0.03*ai,1,1-0.03*ai);h.pe.scale.set(1+0.065*ai,1+0.03*ai,1+0.05*ai); // el pecho se infla y la guata se hunde
@@ -61,7 +62,7 @@ const PES_POSE={
     const n=Math.floor(t*(caza?2.6:1.3)),q0=(1-0.75*k)*(1-ho)*(caza?0.5:1);g("ca",(pesAzar(n,3)-0.5)*0.3*q0,(pesAzar(n,1)-0.5)*1.3*q0,(pesAzar(n,2)-0.5)*0.7*q0);g("cu",0.1+s*0.13*k);if(!ho)m.rap=16;
     let tic=caza?0.3:0.62;
     switch(a.acc){
-      // aviso: se agazapa con el lomo arriba y golpea dos veces el suelo; con cada golpe, la mochila se cierra de un mordisco
+      // aviso: se agazapa con el lomo arriba y golpea dos veces el suelo; con cada golpe, la boca se cierra de un mordisco
       case"patea":{const q=_ps(u/0.2),w=u/C.patea,G=[[0.22,0.45],[0.55,0.78]];ja=0.95*q;m.o[1]=-0.24*q;g("hips",-0.26*q);g("sp",0.12*q);g("cu",-0.1*q);g("ca",0.05*q);m.rap=30;tic=0.14;
         G.forEach(([x,y],i)=>{ja*=cierra(w,y);if(w>x&&w<y){const z=(w-x)/(y-x);m.man[3]=[1,0.32,0.2+Math.sin(Math.min(1,z*1.15)*Math.PI)*0.7,-0.42];}if(w>=y&&w<y+0.15&&m.mordio!==a.n*2+i){m.mordio=a.n*2+i;pesOye(e,"mordisco",1.3);pesOye(e,"pisada",0.8);}});break;}
       case"carga":ja=0.85+0.15*Math.sin(t*22);m.o[1]-=0.1;g("cu",-0.1);g("ca",0,0,Math.sin(t*17)*0.12);m.rap=24;tic=0.1;break;
@@ -71,7 +72,7 @@ const PES_POSE={
       case"aturdido":{ja=0.7+0.1*Math.sin(t*2);m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);m.rap=9;tic=0.9;break;}
       case"recupera":m.o[1]=-0.12;g("cu",-0.2);ja=0.4;break;
     }
-    ja=clamp(ja,0,1.05);g(x,0.56-ja);g("ca",0.32+ja*0.2);pesTic(e,m,tic); // el modelo viene abierto 0,56; va parada sobre el cuello, con el bolsillo al frente, que cae como mandíbula
+    ja=clamp(ja,0,1.05);const b=PES_BOCA[m.K.cab];g(x,b[0]-ja*b[1]);g("ca",0.1+ja*0.15);pesTic(e,m,tic); // cada cara viene del modelo con su propia abertura
   },
   balon(e,a,m,g,t,u,k,f){
     const C=PES_T.balon,s=Math.sin(f),caza=e.prov>0;g("hips",0,-s*0.08*k,s*0.1*k);g("pan",0.06,0,-s*0.06*k);g("pe",Math.sin(t*1.4)*0.02);g("ca",0,Math.sin(t*0.7)*0.3);m.o[1]=-Math.abs(Math.cos(f))*0.03*k;m.infla=1+Math.sin(t*1.4)*0.012;
