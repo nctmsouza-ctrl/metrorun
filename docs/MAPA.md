@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 94 KB, 1080 líneas
+## js/config.js — 95 KB, 1095 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -796,9 +796,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:51` `rubenDice:55` `rubenRadioArmar:61` `rubenHolo:68` `rubenVoz:83` `rubenRadioNueva:87` `rubenSalida:103` `rubenAsigna:104` `rubenTorreLista:109` `rubenPiso:111` `rubenJefes:118` `rubenPaso:126`
 
-## js/juego/combate.js — 26 KB, 559 líneas
+## js/juego/combate.js — 26 KB, 562 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:268` `premioEnemigo:287` `wander:300` `separateEnemies:312` `dibujarEnemigo:331` `updLights:349` `ss:383` `updZone:387` `lvSprite:400` `lvColor:420` `HBMAT:421` `spawnZombieAt:424` `spawnMob:460` `removeEnemy:472` `repartirHorda:474` `updCamps:487` `pensarEnemigos:517` `updCombat:531`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:290` `wander:303` `separateEnemies:315` `dibujarEnemigo:334` `updLights:352` `ss:386` `updZone:390` `lvSprite:403` `lvColor:423` `HBMAT:424` `spawnZombieAt:427` `spawnMob:463` `removeEnemy:475` `repartirHorda:477` `updCamps:490` `pensarEnemigos:520` `updCombat:534`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -844,9 +844,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:39`
 
-## js/juego/efectos-sangre.js — 7 KB, 57 líneas
+## js/juego/efectos-sangre.js — 7 KB, 60 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `piso:23` `mancha:24` `muro:27` `salpica:31` `tiro:41` `marca:44` `upd:45`
+`SANGRE:7` `piso:23` `mancha:24` `muro:27` `salpica:31` `gotea:41` `tiro:44` `marca:47` `upd:48`
 
 ## js/juego/lanzables.js — 14 KB, 256 líneas
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
@@ -1064,7 +1064,11 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:263`
 
-## js/juego/jefes-piel.js — 6 KB, 62 líneas
+## js/juego/golpes-vista.js — 17 KB, 181 líneas
+_herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
+`GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:76` `dobla:79` `pose:91` `jefeDobla:98` `corteDe:107` `vivo:108` `suelta:114` `mocho:130` `trozoHuesos:131` `muere:137` `mochoCaido:144` `pedazos:151` `trozoPaso:159` `upd:167`
+
+## js/juego/jefes-piel.js — 6 KB, 63 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:10` `JPI_GLSL:17` `jefePiel:21`
 
@@ -1100,9 +1104,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 19 KB, 205 líneas
-_la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesTrae:19` `pesViste:39` `pesPrecarga:41` `pesMonta:42` `pesTinte:50` `pesFila:51` `pesHuesoEn:56` `pesDibuja:58` `pesSombras:74` `pesApunta:86` `pesOye:97` `PES_SON:98` `pesSuena:108` `pesImpacto:111` `pesEstalla:117` `pesUniones:124` `pesBase:136` `pesCae:141` `pesPasoCaido:160` `pesHuesosCaidos:176` `pesCaidos:189` `pesProbar:200`
+## js/juego/pesadillas-vista.js — 20 KB, 215 líneas
+_balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesImpacto:121` `pesEstalla:127` `pesUniones:134` `pesBase:146` `pesCae:151` `pesPasoCaido:170` `pesHuesosCaidos:186` `pesCaidos:199` `pesProbar:210`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 55 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_

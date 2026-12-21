@@ -24,7 +24,7 @@ const [_geM,_geA,_geB,_geC,_geD]=Array.from({length:5},()=>new THREE.Matrix4()),
 // una persona: M es dónde va su cintura; f, su desfase; q, cuánta fuerza pone
 function genteUna(p,M,f,t,q,d,T=GENTE.ropa){
   const V=GENTE.V;if(V.usa>=GENTE.max)return;const L=CONFIG.mundo.lodPantalla,s=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<2&&s<L[k])k++;
-  const D=V.tex.image.data,o=V.usa*V.n*16,H=V.per[p],R=T[(f*7.3|0)%T.length],to=0.35+0.65*((f*3.17)%1);
+  const D=V.tex.image.data,o=V.usa*(V.n*16+GOLPE_N*4),H=V.per[p],R=T[(f*7.3|0)%T.length],to=0.35+0.65*((f*3.17)%1);
   const pon=(j,N)=>{const a=o+H[j].i*16;pesHuesoEn(D,a,N.elements,H[j].o);D[a+3]=R[0];D[a+7]=R[1];D[a+11]=R[2];D[a+15]=to;},gira=(N,pa,j,x,y,z)=>{N.makeRotationFromEuler(_geE.set(x*q,y*q,z*q)).setPosition(H[j].v);N.premultiply(pa);pon(j,N);};
   const w=t*(1.3+(f*1.7)%1.1)+f*6.3,S=Math.sin;pon(0,M);
   gira(_geB,M,1,S(w*0.8)*0.2,S(w*0.55+1)*0.45,S(w*0.7+2)*0.18);

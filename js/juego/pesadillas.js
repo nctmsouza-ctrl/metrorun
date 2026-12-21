@@ -96,7 +96,7 @@ function pesAlto(x,z,y){let m=groundYAt(x,z);for(const b of qBoxes(x-0.3,x+0.3,z
 
 /* ---- pensar ---- */
 function pesPiensa(e,dt){
-  const a=e.pes,C=PES_T[a.k];e.vision=C.ver*nocheMul(NOC.vision);a.t+=dt;a.pausa-=dt;e.cool-=dt;e.flash-=dt;e.prov-=dt;e.wt-=dt;e.alert-=dt;if(e.ciega>0)e.ciega-=dt;if(e.stun>0)e.stun-=dt;
+  const a=e.pes,C=PES_T[a.k];e.vision=C.ver*nocheMul(NOC.vision);a.t+=dt;a.pausa-=dt;e.cool-=dt;e.flash-=dt;e.prov-=dt;e.wt-=dt;e.alert-=dt;if(e.ciega>0)e.ciega-=dt;if(e.stun>0)e.stun-=dt;if(e.tamS>0)e.tamS-=dt;if(e.tamA>0)e.tamA-=dt*CONFIG.golpes.tropieza.baja;
   if(e.stun>0.9&&PES.corta.includes(a.acc))pesPoner(e,"anda"); // dormida o aturdida en pleno aviso: no alcanza a atacar
   const S=PES_ES[a.k];if(S.paso)S.paso(e,C,a,dt);
   const f=a.acc==="sube"?cuerpoSube:PES_HACE[a.k][a.acc],mv=(f?f(e,a,dt,C):pesAnda(e,a,dt,C))||0;

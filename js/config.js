@@ -982,6 +982,21 @@ const CONFIG = {
     marca: 0.28       // s que se ve la señal en la mira
   },
 
+  /* ---- Cómo acusan los golpes las Pesadillas y los jefes (js/juego/golpes-vista.js). Solo dibujo, menos "tropieza", que también detiene ---- */
+  golpes: {
+    activo: true,
+    lejos: 80,        // m: más lejos no se dibuja
+    tropieza: { vida: 0.3, baja: 0.25, para: 0.5, cada: 2.5 }, // parte de su vida que hay que quitarle de una vez · cuánto se olvida por s · s detenida · s hasta que pueda volver a tropezar
+    jefe: 0.04,       // parte de la vida del jefe, seguida, para que se le vaya el cuerpo y suelte pedazos
+    corta: 45,        // daño del golpe mortal desde el que se suelta la parte que lo recibió
+    cabeza: 40,       // lo mismo, en la cabeza
+    suerte: 0.85,     // probabilidad de que se suelte (0 = nunca se despedazan)
+    brazo: 0.25,      // parte de su vida que aguanta un brazo antes de soltarse, estando viva
+    filo: ["machete", "hacha"], // cortan aunque peguen menos
+    trozos: 10,       // cuántos quedan a la vez
+    dura: 14          // s que quedan en el suelo
+  },
+
   /* ---- Cuerpo suelto al morir o caer (js/juego/personajes-ragdoll.js). Solo dibujo ---- */
   ragdoll: {
     activo: true,

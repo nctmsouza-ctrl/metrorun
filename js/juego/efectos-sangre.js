@@ -5,7 +5,7 @@
 // ¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura
 const enCabeza=(e,cabeza,zona)=>e.ari?zona===1:e.sud?zona>=10:e.pes?zona>0&&(e.jx!=="sirena"||e.pes.acc==="alza"||e.pes.acc==="grita"):e.jx?zona===1&&(!e.aho||ahoBoca(e.aho)):!!cabeza;
 const SANGRE=(function(){
-  if(SIN_DIBUJO)return {tiro(){},salpica(){},marca(){},upd(){}};
+  if(SIN_DIBUJO)return {tiro(){},salpica(){},gotea(){},marca(){},upd(){}};
   const S=CONFIG.sangre,al=(a,b)=>a+(b-a)*Math.random(),_m=new THREE.Matrix4(),_0=new THREE.Matrix4().makeScale(0,0,0),_p=new THREE.Vector3(),_q=new THREE.Quaternion(),_g=new THREE.Quaternion(),_s=new THREE.Vector3(),_n=new THREE.Vector3(),_Z=new THREE.Vector3(0,0,1),_c=new THREE.Color();
   const malla=(g,m,n)=>{const M=new THREE.InstancedMesh(g,m,n);M.frustumCulled=false;M.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<n;i++){M.setMatrixAt(i,_0);M.setColorAt(i,_c.setHex(S.color));}scene.add(M);return M;};
   // gotas: esferas chicas que se alargan hacia donde van
@@ -37,8 +37,11 @@ const SANGRE=(function(){
     for(let i=0;i<(k>1.3?3:1);i++){const r=R[ir++%R.length];r.s.material.color.setHex(col);r.s.position.set(x+d[0]*0.12*i,y,z+d[2]*0.12*i);r.t=r.d=al(0.22,0.4);r.k=al(0.35,0.5)*Math.min(1.7,k);r.v=[d[0]*al(0.5,1.6),al(0,0.4),d[2]*al(0.5,1.6)];r.s.visible=true;}
     muro(x+d[0]*0.3,y,z+d[2]*0.3,d,col,Math.min(1.5,k));
   }
+  // una gota sola en el suelo que hay bajo (x,y,z)
+  function gotea(x,y,z,tam,col){const p=piso(x,z,y);if(p>-50&&y-p<1.5)mancha(x,p,z,0,1,0,tam,col);}
+  // k: más sangre según la fuerza del arma
   // un tiro que dio en el enemigo e. La plancha no sangra; lo del Sudario y las abominaciones es casi negro
-  function tiro(e,x,y,z,dx,dy,dz,cab,zona){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,cab?S.cabeza:1,e.hu||e.jx==="humano"?S.color:S.oscura);}
+  function tiro(e,x,y,z,dx,dy,dz,cab,zona,k=1){if(e.ari&&!cab||e.jx==="polillas"||e.jx==="balon"&&zona)return;salpica(x,y,z,dx,dy,dz,(cab?S.cabeza:1)*k,e.hu||e.jx==="humano"?S.color:S.oscura);}
   // señal de tiro a la cabeza, solo para quien disparó
   const mk=document.createElement("div");mk.id="pega";mk.innerHTML="<i></i><i></i><i></i><i></i>";$("cross").after(mk);let mT=0;
   function marca(){mT=S.marca;mk.style.opacity=1;if(typeof _noiseBurst==="function"){_noiseBurst(0.05,2600,"bandpass",2.4,0.07,900);tone(1480,620,0.07,"triangle",0.05);}}
@@ -52,5 +55,5 @@ const SANGRE=(function(){
       mG.instanceMatrix.needsUpdate=true;}
     for(const d of D){let c=false;for(let i=0;i<ND;i++){const m=d.L[i];if(!(m.t>0))continue;m.t-=dt;const e=m.t<=0?0:m.e*Math.min(1,0.55+(m.d-m.t)*5)*Math.min(1,m.t/1.5);if(Math.abs(e-m.T)<1e-4&&m.t>0)continue;m.T=e;c=true;d.M.setMatrixAt(i,e?_m.compose(m.p,m.q,_s.set(e,e,1)):_0);}if(c)d.M.instanceMatrix.needsUpdate=true;}
   }
-  return {tiro,salpica,marca,upd,_:{G,D,mk}};
+  return {tiro,salpica,gotea,marca,upd,_:{G,D,mk}};
 })();

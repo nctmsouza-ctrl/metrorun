@@ -6,25 +6,34 @@
 const PESV={L:{},caidos:[],max:72,dir:new THREE.Vector3()};
 
 /* ---- modelo de cada tipo: se pide la primera vez que aparece uno ---- */
-const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono;varying vec4 pesTinte;uniform highp sampler2D pesTex;
+const PESV_GLSL=`attribute vec4 skinIndex;attribute vec4 skinWeight;attribute float pesFila;varying float pesTono,golF;varying vec4 pesTinte;varying vec3 golP;uniform highp sampler2D pesTex;
 mat4 pesHueso(float i){int x=int(i+.5)*4,y=int(pesFila);return mat4(texelFetch(pesTex,ivec2(x,y),0),texelFetch(pesTex,ivec2(x+1,y),0),texelFetch(pesTex,ivec2(x+2,y),0),texelFetch(pesTex,ivec2(x+3,y),0));}
 `;
 function pesPiel(sh,tex){
   sh.uniforms.pesTex={value:tex};
   sh.vertexShader=PESV_GLSL+sh.vertexShader
-    .replace("#include <skinbase_vertex>","pesTono=fract(pesFila);mat4 pesM=skinWeight.x*pesHueso(skinIndex.x)+skinWeight.y*pesHueso(skinIndex.y)+skinWeight.z*pesHueso(skinIndex.z)+skinWeight.w*pesHueso(skinIndex.w);pesTinte=vec4(pesM[0].w,pesM[1].w,pesM[2].w,pesM[3].w);")
+    .replace("#include <skinbase_vertex>","pesTono=fract(pesFila);golF=pesFila;golP=position;mat4 pesM=skinWeight.x*pesHueso(skinIndex.x)+skinWeight.y*pesHueso(skinIndex.y)+skinWeight.z*pesHueso(skinIndex.z)+skinWeight.w*pesHueso(skinIndex.w);pesTinte=vec4(pesM[0].w,pesM[1].w,pesM[2].w,pesM[3].w);")
     .replace("#include <skinnormal_vertex>","objectNormal=mat3(pesM)*objectNormal;")
     .replace("#include <skinning_vertex>","transformed=(pesM*vec4(transformed,1.)).xyz;");
 }
+// balazos: las heridas de cada una van al final de su fila (golpes-vista.js)
+function pesHeridas(sh){
+  sh.fragmentShader="uniform highp sampler2D pesTex;varying float golF;varying vec3 golP;\n"+GOLPE_GLSL+sh.fragmentShader
+    .replace("#include <roughnessmap_fragment>",`vec2 golH=vec2(0.);{int f=int(golF),n=textureSize(pesTex,0).x-${GOLPE_N};if(texelFetch(pesTex,ivec2(n,f),0).w>0.)for(int i=0;i<${GOLPE_N};i++)golH=max(golH,golUna(golP,texelFetch(pesTex,ivec2(n+i,f),0)));}
+${golpeMancha("golH")}
+#include <roughnessmap_fragment>`)
+    .replace("#include <lights_physical_fragment>","roughnessFactor=mix(roughnessFactor,.24,golH.x);metalnessFactor*=1.-golH.x;\n#include <lights_physical_fragment>");
+}
+const PES_SANA=new Float32Array(GOLPE_N*4);
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
     const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max;
     return Promise.resolve(u.lista).then(()=>{
-      const tex=new THREE.DataTexture(new Float32Array(MAX*n*16),n*4,MAX,THREE.RGBAFormat,THREE.FloatType);
+      const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
-        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*.74;\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");};mt.customProgramCacheKey=()=>"pes";if(PESP[k]?.piel)V.piel=jefePiel(mt,PESP[k].piel);
+        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*.74;\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PESP[k]?.piel)pesHeridas(sh);};mt.customProgramCacheKey=()=>"pes";if(PESP[k]?.piel)V.piel=jefePiel(mt,PESP[k].piel);
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
       Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos,(PESP[k]||{}).firmes),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
@@ -48,9 +57,9 @@ function pesMonta(zm){
 const pesTonoDe=id=>0.05+(id*0.618034%1)*0.9;
 // el color propio de cada hueso (pesadillas-pinta.js) va en la cuarta fila de su matriz, que no se usa
 function pesTinte(D,o,n,T){for(let i=0;i<n;i++)for(let j=0;j<4;j++)D[o+i*16+j*4+3]=T?T[i*4+j]:1;}
-function pesFila(V,d,tono,escribe){
+function pesFila(V,d,tono,escribe,her){
   if(V.usa>=PESV.max)return;const L=CONFIG.mundo.lodPantalla,t=V.radio*camera.projectionMatrix.elements[5]/Math.max(d,0.01);let k=0;while(k<V.mallas.length-1&&t<L[k])k++;
-  const D=V.tex.image.data,o=V.usa*V.n*16;escribe(D,o);if(V.k==="horapunta")genteEnOla(V,D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
+  const D=V.tex.image.data,o=V.usa*(V.n*16+GOLPE_N*4);escribe(D,o);D.set(her||PES_SANA,o+V.n*16);if(V.k==="horapunta")genteEnOla(V,D,o);const m=V.mallas[k];m.userData.fila.array[m.geometry.instanceCount++]=V.usa++ +tono;
 }
 // matriz del hueso en el mundo, quitándole su lugar de reposo
 function pesHuesoEn(D,o,M,p){for(let c=0;c<12;c++)if((c&3)<3)D[o+c]=M[c];for(let r=0;r<3;r++)D[o+12+r]=M[12+r]-M[r]*p[0]-M[4+r]*p[1]-M[8+r]*p[2];}
@@ -60,9 +69,10 @@ function pesDibuja(){
   for(const k in PESV.L){const V=PESV.L[k];if(V.listo){V.usa=0;for(const m of V.mallas)m.geometry.instanceCount=0;}}
   for(const e of enemies){
     const K=e.pes&&e.zm.K;if(!K||!K.V||!e.g.visible)continue;const d=pesSeVe(e.x,e.z,18,PES_T[e.pes.k].seVe);if(d<0)continue;
-    e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);});
+    e.g.updateMatrixWorld(true);pesFila(K.V,d,K.tinte?0.1648:pesTonoDe(e.id||0),(D,o)=>{pesTinte(D,o,K.B.length,K.tinte);for(let i=0;i<K.B.length;i++)pesHuesoEn(D,o+i*16,K.B[i].matrixWorld.elements,K.V.ori[K.V.nom[i]]);if(K.sin)GOLPE.mocho(D,o,K);},e.zm.her);
   }
-  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o));}
+  for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,12);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
+  for(const c of GOLPE.trozos){const d=pesSeVe(c.A.x,c.A.z,5);if(d>=0)pesFila(c.V,d,c.tono,(D,o)=>D.set(c.D,o),c.her);}
   if(PESV.extra)PESV.extra();
   for(const k in PESV.L){const V=PESV.L[k];if(!V.listo)continue;if(V.usa)V.tex.needsUpdate=true;
     for(const m of V.mallas)if(m.visible=m.geometry.instanceCount>0){m.userData.fila.needsUpdate=true;}}
@@ -109,7 +119,7 @@ function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);for(const [
 
 /* ---- golpes y efectos ---- */
 function pesImpacto(e,zona){
-  e.zm.gp=Math.min(1.4,(e.zm.gp||0)+(zona?0.9:0.45));e.zm.gl=Math.random()*2-1;
+  e.zm.gp=Math.min(1.4,(e.zm.gp||0)+(zona?0.5:0.2));e.zm.gl=Math.random()*2-1;
   if(e.pes.k==="polillas"){puff(e.x+Math.random()-0.5,e.y+1.2+Math.random(),e.z+Math.random()-0.5,5,0x8a8478,2,1,-0.4,0.9);return"plaf";}
   if(e.pes.k==="balon"&&zona){pesOye(e,"valvula",0.5);return"clang";}
   return"hit";
@@ -154,7 +164,7 @@ function pesCae(e,fuerza=1){
     c.Q[i*3]=c.P[i*3]-(wx+hx*(0.4+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*1.2*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(0.4+a)+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
-  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();pesHuesosCaidos(c);
+  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();GOLPE.muere(e,c);pesHuesosCaidos(c);
   SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
 }
 function pesPasoCaido(c){
@@ -184,7 +194,7 @@ function pesHuesosCaidos(c){
     _pcM.compose(_pvA.set(P[i*3],P[i*3+1]-c.hunde,P[i*3+2]),_pcQ,c.s0[i]);pesHuesoEn(c.D,i*16,_pcM.elements,V.ori[V.nom[i]]);
     for(const s of c.sig)if(s[1]===i)pesHuesoEn(c.D,s[0]*16,_pcN.multiplyMatrices(_pcM,s[2]).elements,V.ori[V.nom[s[0]]]);
   }
-  c.x=P[0];c.z=P[2];
+  if(c.sin)GOLPE.mochoCaido(c);c.x=P[0];c.z=P[2];
 }
 function pesCaidos(dt){
   for(let i=PESV.caidos.length-1;i>=0;i--){
