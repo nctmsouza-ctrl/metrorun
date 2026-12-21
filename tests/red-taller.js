@@ -83,7 +83,7 @@ async function abrir(b, url, boton) {
 
     // ---- sin servidor: las mismas reglas con el alijo propio, y lo que no cabe queda en él
     const C = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(); C.errs = []; C.on('pageerror', e => C.errs.push(e.message));
-    await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); // quietos en su puesto: aquí se prueba el trato, no la ronda (tests/cuerpos-pm.js) await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
+    await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
     const solo = await C.evaluate(() => { ciclo.alijo.abre = { taller: 2 };
       const A = ciclo.alijo, r = { gente: A.gente.join() }; Object.assign(st, { x: TAL_.x - 0.5, y: -6.85, z: TAL_.z, pm: true });
       A.stock = { ...TAL_.cuesta[1] }; alijoMejoras().find(m => m.que === 'taller').hacer(); r.nivel = tallerNivel(A);
