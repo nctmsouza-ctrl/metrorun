@@ -59,7 +59,7 @@ function introVuela(e,dt){const q=e.vu,k=Math.min(1,(q.t+=dt)/q.T);e.yo=lerp(q.y
 function introAzotea(e,p,dt){
   const A=INT_.azotea,a=e.pes;a.t+=dt;e.hp=e.max;let v=0;
   if(!e.cae){
-    const j=players.reduce((m,q)=>trenAbajo(q)||!(q.intU<e.u)?m:!m||q.intU>m.intU?q:m,null),u=e.u+5*dt,q=introEn(u),x=q.x-Math.sin(q.a)*e.lat,z=q.z+Math.cos(q.a)*e.lat,h=introTecho(x,z);
+    const j=players.reduce((m,q)=>enMetro(q)||!(q.intU<e.u)?m:!m||q.intU>m.intU?q:m,null),u=e.u+5*dt,q=introEn(u),x=q.x-Math.sin(q.a)*e.lat,z=q.z+Math.cos(q.a)*e.lat,h=introTecho(x,z);
     if(j&&e.u-j.intU<A.cerca||!h||h>e.air+2.5){ // le toca, se acabó el techo o el de al lado es mucho más alto
       const s=j?j.st:null,T=Math.max(A.salta,Math.hypot((s||q).x-e.x,(s||q).z-e.z)/A.rapido),f=s?introVa_a(s,T):introEn(e.u),r=simRR(-3,3);
       e.cae={t:0,T,x:e.x,y:e.air,z:e.z,fx:f.x-Math.sin(q.a)*r,fz:f.z+Math.cos(q.a)*r};pesPoner(e,a.k==="manoteo"?"brinca":"anda");
@@ -163,7 +163,7 @@ const INT_ATACA={
   },
   tendido(e,j){
     const A=INT_.rayos;introPone(e,"pisa");e.sig=[[TEN.descarga.aviso,"descarga"],[0.9,"anda"]];
-    for(let i=0;i<A.n;i++)ZA.later(i*A.cada+0.01,()=>{if(!enemies.includes(e)||!players.includes(j)||trenAbajo(j))return;const q=introVa_a(j.st,A.aviso);const L=[introCirculo(q.x,q.z)];introCae_(e,L,A,0x9ad8ff,"chispa");introLanza(e,L,A,"chispa",0.3,2);});
+    for(let i=0;i<A.n;i++)ZA.later(i*A.cada+0.01,()=>{if(!enemies.includes(e)||!players.includes(j)||enMetro(j))return;const q=introVa_a(j.st,A.aviso);const L=[introCirculo(q.x,q.z)];introCae_(e,L,A,0x9ad8ff,"chispa");introLanza(e,L,A,"chispa",0.3,2);});
   },
   ahogado(e,j){ // cruza la calle; el hueco nunca queda donde uno ya va
     const A=INT_.fila,q=introVa_a(j.st,A.aviso),b=introEn(introVa_m(q.x,q.z)).a,n=A.lados,hueco=(simRnd()<0.5?-1:1)*(1+(simRnd()*(n-1)|0)),L=[];

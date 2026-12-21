@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/conductor.js — reglas de «Último turno», la misión del conductor del tren. Se abre al vencer a La Hora Punta:
+/* Metrorunners · js/juego/conductor.js — reglas de «Último turno», la misión del conductor del tren. Se abre al ganar la torre médica:
      tunel     entrar por el andén de PM-01 y caminar hasta el tren varado
      sitio     Los Topos tienen cercada la cabina; con la mitad abajo, el ruido trae Pesadillas
      cabina    limpio: abrirla con E
@@ -23,6 +23,10 @@ function nuevoConductor(g){
   return p;
 }
 const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta});
+// se abre con la torre médica ganada: corriente dada y Ariete vencido
+const conAbre=(p,torre)=>{if(torre.fase===2&&torre.vencido)p.abierta=true;};
+// en el metro: en red lo dice st.pm; jugando solo, la escena
+const enMetro=j=>!!j.st.pm||!redMundo&&!enRed&&typeof escenas!=="undefined"&&escenas.current==="metro-pm01";
 const conAbierta=()=>!!MISR.conductor&&MISR.conductor.abierta;
 const conListo=p=>p.puesta&&p.derr.every(v=>v>=1);
 const conPieza=p=>p.pieza||{x:conX(CN_.zapata.lado),z:conZ(CN_.zapata.d)};
@@ -53,8 +57,8 @@ function conLugar(p,j,que,id){
   if(que==="prueba")return p.fase===F.refugio&&conListo(p)?{...CN_.don.casa,pm:true}:null;
   return null;
 }
-// en el metro o en el túnel: en red lo dice st.pm; jugando solo, la escena (trenAbajo, tren.js)
-const conCerca=(j,q,m=0)=>trenAbajo(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+m&&Math.abs(q.y-j.st.y)<2.6;
+// en el metro o en el túnel: en red lo dice st.pm; jugando solo, la escena (enMetro)
+const conCerca=(j,q,m=0)=>enMetro(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+m&&Math.abs(q.y-j.st.y)<2.6;
 function conUsar(p,j,que,id){
   if(que==="suelta"){p.manos.delete(j.id);return null;}
   const q=conLugar(p,j,que,id);if(!q||!conCerca(j,q,MIS_.cerca))return null;

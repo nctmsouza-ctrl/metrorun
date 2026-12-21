@@ -24,7 +24,6 @@ function redMisiones(mi,me){
     balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
   }
   if(mi.posta)Object.assign(p,mi.posta);
-  if(mi.tren)trenRed(mi.tren);
   if(mi.resc)rescRed(mi.resc);
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
@@ -33,7 +32,6 @@ function redMisiones(mi,me){
 function misionSuceso(m,e){
   if(m==="ciclo"){cicloSuceso(e);return;}
   if(m==="hab"){habSuceso(e);return;}
-  if(m==="tren"){trenSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);

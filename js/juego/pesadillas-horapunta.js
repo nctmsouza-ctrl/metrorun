@@ -175,7 +175,6 @@ function horaPuntaPaso(dt){
   const S=redMundo?(redMundo.hor||(redMundo.hor={})):HOR_SOLO,C=PES_T.horapunta;if(PES_PR.k||(redMundo?redMundo.prueba:typeof AVZ!=="undefined"&&AVZ.prueba))return;
   const e=enemies.find(o=>o.jx==="horapunta"&&o.hp>0),n=horPunta(),[x,z]=C.boca,hay=players.some(j=>!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<C.cerca);
   if(S.ya===undefined)S.ya=n>=0; // si la partida parte en plena hora punta, esa se la salta: nadie alcanza a estar listo
-  if(e&&e.mision){S.solo=0;return;} // la llamó la misión (tren.js): no mira la hora
   if(n<0){S.ya=false;if(e)e.pes.vete=true;return;}
   if(e){S.solo=hay?0:(S.solo||0)+dt;if(S.solo>40&&!(e.prov>0)){removeEnemy(e);S.ya=false;S.solo=0;}return;}
   if(S.ya||!hay||(S.espera=(S.espera??6)-dt)>0)return;S.espera=6;

@@ -3,17 +3,19 @@
    Con ?mision=conductor se parte en la boca del túnel, y con ?mision=conductor-refugio, con él ya a salvo en PM-01: no guarda nada.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CON={p:nuevoConductor(),g:null,mano:null,quedan:0,tr:0,llama:0,golpe:4,puso:0};
+const CON={p:nuevoConductor(),g:null,mano:null,quedan:0,tr:0,golpe:4,puso:0};
 const conPide=()=>{const q=new URLSearchParams(location.search).get("mision");return TUNEL.on&&CON_PRUEBAS.includes(q)?q:null;};
 const donDice=(frase,urge)=>radio(frase,frase,urge?"#ff5060":"#ffe2a8","DON WASHINGTON");
 const conMio=id=>id==null?null:misMio(id);
+
+function conMat(c,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.35,emissive:e,emissiveIntensity:1});}
 
 /* ---- empezar y guardar ---- */
 function conductorEmpezar(){ // la llama startGame
   conLimpia(CON.p);
   const q=conPide();
   CON.p=q?conPrueba(q):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
-  Object.assign(CON,{mano:null,quedan:0,tr:0,llama:0});
+  Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
   if(q&&!enRed)conViaja(q==="conductor");
 }
@@ -49,15 +51,15 @@ function conductorInstalar(){ // una vez, al crear las escenas
     o.computeBoundingSphere();o.castShadow=o.receiveShadow=true;scene.add(o);G.derr.push(o);
   }
   // zapata colectora: un patín de fierro con su brazo aislado. Una para el suelo o la espalda, en la calle y otra en el metro
-  const fierro=trenMat(0x8a5a34),aisla=trenMat(0xc8a030,0x3a2a04);
+  const fierro=conMat(0x8a5a34),aisla=conMat(0xc8a030,0x3a2a04);
   G.zap=[scene,M].map(S=>{const g=new THREE.Group();caja(g,0.85,0.1,0.2,fierro,0,0,0);caja(g,0.3,0.22,0.14,aisla,0,0.14,0);caja(g,0.1,0.34,0.1,fierro,0.1,0.28,0);g.visible=false;S.add(g);return g;});
   // faros y ventanas del tren varado: apagados hasta que se prueba
-  G.luz=trenMat(0x20221f,0xffe0a8);G.luz.emissiveIntensity=0;
+  G.luz=conMat(0x20221f,0xffe0a8);G.luz.emissiveIntensity=0;
   const T=CN_.tren;for(const s of [-0.8,0.8])caja(scene,0.3,0.2,0.05,G.luz,conX(T.lado+s),0.85,conZ(T.d-0.06));
   for(const s of [-1,1])for(let i=0;i<T.coches;i++)caja(scene,0.02,0.18,T.coche-1,G.luz,conX(T.lado+s*(T.ancho/2+0.05)),2.75,conZ(T.d+T.coche/2+i*(T.coche+0.7)));
   // el mismo tren, para cuando llega al andén
-  const g=G.tren=new THREE.Group(),blanco=trenMat(0xb4b6b0),azul=trenMat(0x2d5b88),negro=trenMat(0x14171a);
-  G.luzTren=trenMat(0x20221f,0xffe0a8);
+  const g=G.tren=new THREE.Group(),blanco=conMat(0xb4b6b0),azul=conMat(0x2d5b88),negro=conMat(0x14171a);
+  G.luzTren=conMat(0x20221f,0xffe0a8);
   for(let i=0;i<T.coches;i++){const z=-i*(T.coche+0.7);caja(g,T.ancho,T.alto-0.4,T.coche,blanco,0,T.alto/2+0.2,z);for(const s of [-1,1]){const x=s*(T.ancho/2+0.02);caja(g,0.04,0.6,T.coche-0.1,azul,x,0.9,z);caja(g,0.05,0.8,T.coche-1,G.luzTren,x,2.2,z);}}
   caja(g,T.ancho-0.3,1.2,0.05,negro,0,2.3,T.coche/2+0.03);for(const s of [-0.8,0.8])caja(g,0.35,0.22,0.06,G.luzTren,s,0.95,T.coche/2+0.04);
   g.visible=false;M.add(g);
@@ -133,10 +135,9 @@ function conGente(p,dt,metro){
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updConductor(dt){
   const G=CON.g;if(!started||!G)return;
-  const p=CON.p,F=CON_FASE,metro=trenAbajo(players[0]),aca=conDentro(st),t=performance.now()/1000;
-  if(!enRed&&!paused)for(const e of conPaso(p,dt,players))conSuceso(e);
+  const p=CON.p,F=CON_FASE,metro=enMetro(players[0]),aca=conDentro(st),t=performance.now()/1000;
+  if(!enRed&&!paused){if(rubenCampana())conAbre(p,AVZ.a);for(const e of conPaso(p,dt,players))conSuceso(e);}
   if(!enRed)conCajas(p);
-  if(CON.llama>0&&(CON.llama-=dt)<=0)rubenAsigna(); // después de vencer a La Hora Punta
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   const M=CON.mano;if(M&&(paused||useCur!==M.u||!(keys.KeyE||gpPrev[12]))){CON.mano=null;conHace("suelta");}
   if(M&&(CON.puso-=dt)<=0){CON.puso=0.7;if(M.id!=="don")sfx("clava",{v:0.6});}

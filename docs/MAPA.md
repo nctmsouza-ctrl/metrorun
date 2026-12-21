@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 96 KB, 1089 líneas
+## js/config.js — 95 KB, 1072 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -782,9 +782,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/ruben-radio.js — 12 KB, 152 líneas
+## js/juego/ruben-radio.js — 10 KB, 132 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:69` `rubenDice:71` `rubenRadioArmar:77` `rubenHolo:84` `rubenVoz:99` `rubenRadioNueva:103` `rubenSalida:119` `rubenAsigna:120` `rubenTorreLista:126` `rubenPiso:128` `rubenJefes:135` `rubenPaso:143`
+`RUBEN_GUION:8` `RUBEN_RADIO:50` `rubenDice:52` `rubenRadioArmar:58` `rubenHolo:65` `rubenVoz:80` `rubenRadioNueva:84` `rubenSalida:100` `rubenAsigna:101` `rubenTorreLista:106` `rubenPiso:108` `rubenJefes:115` `rubenPaso:123`
 
 ## js/juego/combate.js — 26 KB, 559 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -922,7 +922,7 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
 
-## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
+## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
 
@@ -946,17 +946,13 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/juego/tren.js — 5 KB, 84 líneas
-_pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
-`TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
-
 ## js/juego/rescates.js — 5 KB, 95 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:9` `rescLugar:15` `rescGuia:19` `rescUsar:21` `rescLlama:38` `rescOla:39` `rescSigue:55` `rescPaso:83`
 
-## js/juego/conductor.js — 11 KB, 163 líneas
+## js/juego/conductor.js — 11 KB, 167 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:30` `aliados:31` `aliadoDuele:36` `conCajas:38` `conLugar:46` `conUsar:58` `conEscolta:67` `conManos:69` `conLimpia:81` `conTopos:84` `conOla:94` `conPaso:105` `conDonPaso:124` `conTareas:142` `CON_PRUEBAS:160` `CON_ENTRA:162`
+`CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:34` `aliados:35` `aliadoDuele:40` `conCajas:42` `conLugar:50` `conUsar:62` `conEscolta:71` `conManos:73` `conLimpia:85` `conTopos:88` `conOla:98` `conPaso:109` `conDonPaso:128` `conTareas:146` `CON_PRUEBAS:164` `CON_ENTRA:166`
 
 ## js/juego/intro.js — 8 KB, 106 líneas
 _g: lo guardado_
@@ -982,9 +978,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 10 KB, 152 líneas
+## js/core/red-misiones.js — 10 KB, 149 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:98` `redPasoMisiones:104` `misionesFoto:134` `misionesVer:147`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:19` `misionesNuevas:32` `misionesPoner:39` `misionLugar:47` `misionUsar:64` `misionXP:97` `redPasoMisiones:103` `misionesFoto:132` `misionesVer:144`
 
 ## js/core/red-ciclo.js — 13 KB, 204 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -1121,17 +1117,13 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _un cuadro (lo llama el bucle)_
 `POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
 
-## js/juego/tren-vista.js — 12 KB, 137 líneas
-_lo que dice en cada momento está en RUBEN_GUION (ruben-radio.js); aquí, solo lo que grita en el apuro: escrito_
-`TREN:5` `TREN_CANTA:9` `trenMat:24` `trenTablero:25` `trenParlante:32` `trenInstalar:38` `trenHace:47` `trenRed:52` `trenSuceso:55` `trenPaga:74` `trenGente:83` `trenLuz:100` `updTren:111` `trenCanta:131`
-
 ## js/juego/rescates-vista.js — 5 KB, 79 líneas
 _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 `RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:38` `updRescates:46` `rescMapa:69`
 
-## js/juego/conductor-vista.js — 12 KB, 169 líneas
+## js/juego/conductor-vista.js — 12 KB, 170 líneas
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
-`CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
+`CON:6` `conMat:11` `conductorEmpezar:14` `conductorGuardar:22` `conViaja:24` `conductorInstalar:30` `conHace:67` `conRed:72` `conSuceso:79` `conPaga:99` `conCuerpo:106` `conPon:110` `conGente:116` `updConductor:136` `conTren:161`
 
 ## js/juego/intro-vista.js — 15 KB, 186 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
@@ -1157,9 +1149,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 69 líneas
+## js/juego/misiones-red.js — 4 KB, 67 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:33` `misionJuego:55` `updMisionesRed:60`
+`misionPide:6` `redMisiones:10` `misionSuceso:32` `misionJuego:53` `updMisionesRed:58`
 
 ## js/core/escenas.js — 21 KB, 566 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

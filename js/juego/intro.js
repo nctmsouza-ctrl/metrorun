@@ -43,7 +43,7 @@ function introElias(t){
 const introYaw=a=>-a-Math.PI/2; // de atan2 a cómo gira un personaje
 // cayó en la huida (la llama hurt, y el que se queda sin aire): vuelve entero a la última bengala que pasó
 function introCae(j){
-  const p=MISR.intro;if(!p||p.fase!==INT_F.huida||!j||j.npc||!j.st||trenAbajo(j))return false;
+  const p=MISR.intro;if(!p||p.fase!==INT_F.huida||!j||j.npc||!j.st||enMetro(j))return false;
   const u=INT_BENG[p.punto.get(j.id)-1]||0,q=u?introEn(u):introLugar(0),s=j.st;
   ponerEn(s,q.x,groundYAt(q.x,q.z,0.5)+0.02,q.z,u?introYaw(q.a):q.giro);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=2.5;s.agT=0;
   p.caidas.set(j.id,(p.caidas.get(j.id)||0)+1);introRetrocede(p,u);return true;
@@ -66,7 +66,7 @@ function introCerco(p){
   }});
   introJefes(p);
 }
-const introFuera=js=>js.filter(j=>!trenAbajo(j));
+const introFuera=js=>js.filter(j=>!enMetro(j));
 // un paso. Devuelve "todo" si se la saltaron entera: hay que llevarlos al refugio
 function introPaso(p,dt,js){
   if(p.fase===INT_F.espera)return"";

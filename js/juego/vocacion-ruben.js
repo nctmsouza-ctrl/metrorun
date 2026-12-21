@@ -59,7 +59,7 @@ const OFICIO=(()=>{
 })();
 // junto a Rubén, y solo mientras no tengas vocación
 function oficioInstalar(L){
-  const q=TR_.ruben;L.push({x:q.x,y:q.y+0.3,z:q.z,r:q.r,height:2.2,propia:true,txt:"HABLAR CON RUBÉN · ELEGIR VOCACIÓN",si:()=>esSobreviviente(prog.voc)&&!introActiva(INT.p),fn:()=>OFICIO.abrir()});
+  const q=CONFIG.ruben;L.push({x:q.x,y:q.y+0.3,z:q.z,r:q.r,height:2.2,propia:true,txt:"HABLAR CON RUBÉN · ELEGIR VOCACIÓN",si:()=>esSobreviviente(prog.voc)&&!introActiva(INT.p),fn:()=>OFICIO.abrir()});
 }
 // recién llegado al refugio, y cuando terminó de preguntar por la cuadrilla, Rubén te llama
 let oficioT=0;

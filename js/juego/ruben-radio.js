@@ -17,27 +17,8 @@ const RUBEN_GUION={
   entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
   piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querís fiesta."},
   torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Buena pega."},
-  // misión 2: «Deje bajar antes de subir» (los sucesos, en tren-vista.js)
-  asigna_metro:{txt:"Ahora hay algo moviéndose por la línea. Bajen a PM-01 y hablen conmigo, en la guardia."},
-  hp_pide:{txt:"¿Los sienten? Son los que nunca alcanzaron a bajarse. Andan todos juntos, por la línea."},
-  hp_tableros:{txt:"Bajen al andén y prendan tres tableros: uno en cada punta y otro abajo, en las vías. Cuando tiemble, fuera del foso."},
-  hp_entra:{txt:"Ya están en el andén. El tablero de las vías, justo después de que pase. No antes."},
-  hp_tablero1:{txt:"Uno. Cada vez que prenden algo, se apura."},
-  hp_tablero2:{txt:"Dos. Falta uno. Ojo con las vías."},
-  hp_apagon:{urge:1,txt:"Se cortó la luz. Viene entera, por los andenes también. ¡A las escaleras, arriba!"},
-  hp_sale:{txt:"Pasó. Va a salir por la boca de Pajaritos."},
-  hp_avenida:{txt:"Suban a la avenida y prendan los tres parlantes. Que crea que llega el tren."},
-  hp_parlante1:{txt:"Suena. Los de la calle también lo escuchan: cúbranse."},
-  hp_parlante2:{txt:"Otro más y sale."},
-  hp_decision:{txt:"Está debajo de ustedes. En la boca hay dos palancas: la despiertan entera, o le cortan una luz y sale herida. Ustedes eligen."},
-  hp_entera:{urge:1,txt:"Entera, entonces. Que Dios los pille arriba de algo."},
-  hp_corta:{urge:1,txt:"Le cortaron una. Va a salir con menos, y enojada."},
-  hp_vuelve:{txt:"Se volvió a hundir. Las palancas siguen ahí, cuando quieran."},
-  hp_vence:{txt:"Se están bajando. Uno por uno... Al fin alguien los dejó bajar."},
-  hp_botin:{txt:"Lo que traían es de ustedes. Vuelvan enteros."},
-  hp_lista:{txt:"Se siente movimiento en la línea otra vez. Cuando quieran, conversamos."},
-  // «Último turno»: el conductor (conductor-vista.js). Solo escritas
-  asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Entren por el final del andén."},
+  // misión 2, «Último turno»: el conductor (conductor-vista.js). Solo escritas
+  asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren por el final del andén."},
   co_entra:{txt:"Ese golpeteo viene del tren varado, bien adentro. Vayan con la linterna y sin hacer ruido."},
   co_sitio:{urge:1,txt:"Los Topos. Viven de lo que le sacan a los trenes, y tienen cercada la cabina. Cúbranse."},
   co_ola:{urge:1,txt:"Con ese ruido despertaron al túnel. ¡Vienen por los dos lados!"},
@@ -120,8 +101,7 @@ function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDic
 function rubenAsigna(){ // la que toca ahora
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){rubenDice("asigna_torre");rubenDice("rumbo_torre");}
-  else if(CON.p.abierta){if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");}
-  else if(TREN.p.fase===TREN_FASE.lista)rubenDice("asigna_metro");
+  else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea

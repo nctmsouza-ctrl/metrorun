@@ -870,24 +870,7 @@ const CONFIG = {
     tabla: "medical"
   },
 
-  /* ---- «Deje bajar antes de subir»: la misión de La Hora Punta (reglas en js/juego/tren.js; metros del refugio, andén a -21,3) ---- */
-  tren: {
-    primera: 16, cada: 24, aviso: 4.5,  // s hasta la primera pasada, entre pasadas, y cuánto antes se siente venir
-    barrida: 17,                        // s entre que se corta la luz y pasa entera
-    vel: 24, z0: -134, z1: 5,           // m/s de la multitud y de dónde a dónde corre
-    grosor: 4, anden: -21.3, foso: [6.6, 14], borde: 0.9, alto: 1.5, lados: [1.8, 19.3], altoToda: 1.9, // m: a quién alcanza
-    dano: 0.35, danoToda: 0.6,          // parte de la vida que quita
-    ruido: 70, vienen: 2, quienes: ["apretados", "atrasado"], // cada parlante
-    corta: 0.75,                        // vida con que sale si se le corta una luz
-    abandona: 60, espera: 900,          // s sin nadie cerca para que se hunda; s hasta que Rubén la vuelve a pedir
-    ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4 },
-    tableros: [{ id: "norte", x: 2.35, y: -21.3, z: -112, r: 2 }, { id: "sur", x: 18.75, y: -21.3, z: -18, r: 2 }, { id: "foso", x: 10.3, y: -22.4, z: -64.5, r: 2 }],
-    parlantes: [{ id: "poniente", x: -20, y: 0, z: -13, r: 2.2 }, { id: "sur", x: 14, y: 0, z: 16, r: 2.2 }, { id: "oriente", x: 56, y: 0, z: -13, r: 2.2 }],
-    bocas: [{ id: "entera", x: 34, y: 0, z: -13, r: 2 }, { id: "corta", x: 34, y: 0, z: -4, r: 2 }],
-    xp: 260,
-    da: { cartucho: 2, medkit: 2 },
-    entera: { tabla: "military", tiradas: 6, armas: ["fusil", "cerrojo", "bombeo"] }, normal: { tabla: "military", tiradas: 3 }
-  },
+  ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4 }, // dónde se le habla a Rubén en PM-01 (metros del refugio)
 
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {

@@ -80,5 +80,6 @@ prueba('escondites', `const P1 = new Set(), P2 = new Set(); let junto = 0; for (
 
 prueba('plazoletaTranquila', `const c = CAMPS.find(c => c.name === 'Plazoleta Torre Maipú'), n = campTarget(c, 10); return { ok: n <= 10, n };`);
 
+prueba('armasDeLosPremios', `const mal = [CONFIG.avanzadas.torre.premio.armas, EQ_.premio.armas].flat().filter(k => !ARMAS[k]); return { ok: !mal.length, mal };`);
 console.log(fallas ? `${fallas} prueba(s) de avanzadas fallaron` : 'avanzadas OK');
 process.exit(fallas ? 1 : 0);

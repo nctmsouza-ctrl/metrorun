@@ -65,7 +65,7 @@ function introEntrada(inp,dt){
 }
 // en la huida, desde la tercera caída: mantener E la salta
 function introAyuda(dt){
-  if(INT.p.fase!==INT_F.huida||INT.caidas<INT_.ayuda||INT.voto||paused||trenAbajo(players[0])||!(keys.KeyE||gpPrev[12])){INT.tecla=0;return;}
+  if(INT.p.fase!==INT_F.huida||INT.caidas<INT_.ayuda||INT.voto||paused||enMetro(players[0])||!(keys.KeyE||gpPrev[12])){INT.tecla=0;return;}
   if((INT.tecla+=dt)>1.4){introSalta("todo");if(enRed&&red.jugadores.length>1)toast("SE SALTA CUANDO TODOS LO PIDAN","#ffe2a8");}
 }
 function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","salta",que);else introUsar(INT.p,players[0],"salta",que,players);}
@@ -161,7 +161,7 @@ function introLlegada(dt){
 /* ---- un cuadro (lo llama el bucle, después de la cámara) ---- */
 function updIntro(dt){
   if(!started||!TUNEL.on)return;
-  const p=INT.p,F=INT_F,metro=trenAbajo(players[0])||escenas.current!=="superficie";
+  const p=INT.p,F=INT_F,metro=enMetro(players[0])||escenas.current!=="superficie";
   if(!enRed&&!paused&&introActiva(p))introPaso(p,dt,players);
   if(p.fase!==INT.fase){
     const antes=INT.fase;INT.fase=p.fase;INT.t=0;INT.late=0;
