@@ -4,6 +4,9 @@
 "use strict";
 const SOBREV=new Map(CONFIG.sobrevivientes.map(s=>[s.id,s]));
 const esSobreviviente=id=>SOBREV.has(id);
+// la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se eligen en el menú
+const CUERPOS_PM=new Set(Object.values(CONFIG.oficios).map(q=>q.cuerpo)),esDePM=id=>CUERPOS_PM.has(id);
+const cuerpoEntero=id=>esSobreviviente(id)||esDePM(id); // la ropa viene en el mismo archivo del cuerpo (p_<id>), sin trajes por nivel
 // el nombre que escribe la persona, limpio: lo revisa el navegador y otra vez el servidor
 const NOMBRE_MAX=16;
 const nombreLimpio=t=>typeof t==="string"?t.normalize("NFC").replace(/[^\p{L}\p{N} '._-]/gu,"").replace(/\s+/g," ").trim().slice(0,NOMBRE_MAX).trim():"";

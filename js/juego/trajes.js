@@ -22,11 +22,11 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 // pide el traje y avisa cuando está entero, con sus texturas ya abiertas (así el cambio no muestra un personaje a medio pintar)
 function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
-  if(esSobreviviente(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("p_"+voc).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
+  if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("p_"+voc).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc),M=g.userData.extras.cuerpo;
     g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(g,M),3));g.userData.cuerpo=M;g.computeBoundingSphere();matPiel(g);
     return g.userData.lista.then(()=>{g.userData.ok=true;});
-  }).catch(e=>{delete TRAJE.pedido[c];console.warn("sobreviviente "+voc+": "+e.message);throw e;}));
+  }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
     const p=TRAJE.piezas[c]=_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n)));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p);matPiel(g);matPiel(p,undefined,undefined,undefined,true);
@@ -159,7 +159,7 @@ function trajeEspalda(K){if(K.espalda)K.espalda.g.visible=K.arma!==K.espalda.id;
 // pone el traje n (1 a 4) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
 function trajePone(K,n){
   if(SIN_DIBUJO||!K)return Promise.resolve();
-  const voc=K.voc,sob=esSobreviviente(voc);n=sob?1:clamp(n|0,1,4);if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();K.trajeQ=n;
+  const voc=K.voc,sob=cuerpoEntero(voc);n=sob?1:clamp(n|0,1,4);if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();K.trajeQ=n;
   if(trajeListo(voc,n)){_trajeViste(K,n);return Promise.resolve();}
   if(!sob&&!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
   const ve=v=>{for(const m of K.piel)m.visible=v;};if(!K.traje)ve(false);

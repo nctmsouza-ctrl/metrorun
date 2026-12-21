@@ -346,13 +346,13 @@ const CONFIG = {
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
     // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
-    medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
+    medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "catalina", traje: 1,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
         { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
     // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
-    mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "ingeniero", traje: 3, repara: 0.5,
+    mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "nacho", traje: 1, repara: 0.5,
       saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
@@ -360,7 +360,7 @@ const CONFIG = {
         { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 },
         { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
     // Rosa Cifuentes, 68: cuarenta años de cocinería, primero en la feria y después en el Mercado. Manda sin gritar. Con ella hay plato caliente para toda la sala
-    cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "cantante", traje: 2,
+    cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "rosa", traje: 1,
       saluda: "Con hambre no se pelea, mijito. Traiga un tarro y comen todos.",
       plato: { por: { conservas: 1 }, dura: 600, regen: 1.4 }, // s que dura, contados afuera del refugio · cuánto más rápido vuelve el aguante
       cambia: [{ da: { energy: 3 }, por: { conservas: 1 } }, { da: { medkit: 1 }, por: { conservas: 2 } }, { da: { abrigo: 1 }, por: { joyas: 1 } }],

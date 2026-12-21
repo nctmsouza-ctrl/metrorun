@@ -141,11 +141,11 @@ CONFIG.zonas={
 };
 /* las dos personas que faltaban. Don Washington llega al terminar «Último turno» (conductor.js) y su cuerpo lo pone conductor-vista.js */
 Object.assign(CONFIG.oficios,{
-  maquinista:{nombre:"Don Washington",oficio:"maquinista",...CONFIG.conductor.don.casa,cuerpo:"ingeniero",traje:1,propio:true,
+  maquinista:{nombre:"Don Washington",oficio:"maquinista",...CONFIG.conductor.don.casa,cuerpo:"washington",traje:1,propio:true,
     saluda:"Buenas. Próxima estación, donde haga falta.",
     cambia:[{da:{scrap:20},por:{joyas:1}},{da:{conservas:2},por:{b9:40}}],encargos:[]},
   // Elba Tapia, 59: tenía una parcela en Rinconada y vendía verdura en la feria. Le habla a las matas más que a la gente
-  hortelana:{nombre:"Elba",oficio:"hortelana",x:54.6,y:-6.85,z:-36.2,giro:1.57,cuerpo:"medica",traje:1,
+  hortelana:{nombre:"Elba",oficio:"hortelana",x:54.6,y:-6.85,z:-36.2,giro:1.57,cuerpo:"elba",traje:1,
     saluda:"No pisen ahí, que está sembrado. Bueno, casi.",
     cambia:[{da:{venda:2},por:{conservas:1}},{da:{antibiot:1},por:{conservas:3}},{da:{conservas:2},por:{bencina:1}}],
     encargos:[{txt:"Libros y circuitos para el riego",pide:{libros:2,circuit:4},da:{conservas:3,antibiot:1},xp:180},

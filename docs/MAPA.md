@@ -686,9 +686,9 @@ _---- cotas (y = cara superior del piso) ----_
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
 
-## js/juego/sobrevivientes.js — 1 KB, 10 líneas
-_el nombre que escribe la persona, limpio: lo revisa el navegador y otra vez el servidor_
-`SOBREV:5` `NOMBRE_MAX:8`
+## js/juego/sobrevivientes.js — 1 KB, 13 líneas
+_la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se el_
+`SOBREV:5` `CUERPOS_PM:8` `NOMBRE_MAX:11`
 
 ## js/juego/personajes-redondos.js — 21 KB, 264 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
@@ -698,7 +698,7 @@ _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le rest
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
-## js/juego/personajes-armas.js — 18 KB, 184 líneas
+## js/juego/personajes-armas.js — 18 KB, 185 líneas
 _empuñadura inclinada y guardamonte, comunes a casi todas_
 `ARMAS3D:6` `INFO:52` `AG_DEF:79` `AG_TIPO:87` `agarre:89` `GEO:96` `MATG:98` `geo:99` `geoFlecha:109` `malla:116` `tensar:127` `PIEL:134` `IZQ:135` `MFP:138` `manosGLB:139` `manos:147` `vestirArma:176`
 
@@ -726,9 +726,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 626 líneas
+## js/juego/personajes-anim.js — 39 KB, 632 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:414` `SOSTEN:437` `correBrazos:439` `brazosArma:440` `poseArma:481` `_ikFK:522` `manoIzqIK:527` `piernaIK:569` `pieReposo:577` `footIK:602`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:420` `SOSTEN:443` `correBrazos:445` `brazosArma:446` `poseArma:487` `_ikFK:528` `manoIzqIK:533` `piernaIK:575` `pieReposo:583` `footIK:608`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 48 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_

@@ -174,6 +174,7 @@ const ARMAS3D=(()=>{
 const armasDe=voc=>Object.keys(CONFIG.armas).filter(id=>(CONFIG.armas[id].voc||[]).includes(voc));
 // pone un arma en la mano derecha del cuerpo K
 function vestirArma(K,id){
+  if(esDePM(K.voc)){if(K.armaG)K.gunM.remove(K.armaG);K.arma=K.armaG=null;return K;} // la gente de PM-01 no anda armada
   if(SIN_DIBUJO||K.arma===id)return K;
   if(K.armaG)K.gunM.remove(K.armaG);
   K.arma=id;K.armaG=ARMAS3D.malla(id);K.gunM.add(K.armaG);

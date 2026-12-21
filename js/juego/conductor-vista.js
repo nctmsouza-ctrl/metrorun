@@ -117,7 +117,7 @@ function conGente(p,dt,metro){
   const G=CON.g,F=CON_FASE,C=CN_.don,casa=p.fase>=F.refugio;
   const don=p.fase>=F.escolta&&(casa?metro:!metro);
   if(don){
-    const v=conCuerpo("don","ingeniero",1);
+    const v=conCuerpo("don",CONFIG.oficios.maquinista.cuerpo,1);
     if(casa){v.s.inmovil=false;conPon(v,escenas.metroScene,C.casa.x,C.casa.y,C.casa.z,C.casa.giro,dt);}
     else{ // entre dos mensajes se desliza hacia donde va
       const q=p.don.st,k=enRed&&Math.hypot(q.x-v.s.x,q.z-v.s.z)<4?Math.min(1,7*dt):1;v.s.inmovil=p.don.cae>0;

@@ -239,7 +239,7 @@ function pielGLB(K,voc,traje){
 function vestirCuerpo(K,voc,traje=0){
   if(SIN_DIBUJO)return K;
   if(voc==="artista")voc="grafitera";
-  if(!PR.VOC[voc]&&!esSobreviviente(voc))voc="veterinario";
+  if(!PR.VOC[voc]&&!cuerpoEntero(voc))voc="veterinario";
   if(K.voc===voc)return K;
   for(const m of [...K.piel||[],...K.sueltos||[]])m.parent.remove(m);
   K.piel=[];K.sueltos=[];K.cuelga=K.espalda=K.M=null;K.voc=voc;K.traje=K.trajeQ=traje;K.clave=trajeClave(voc,traje);
@@ -258,6 +258,6 @@ function vestirCuerpo(K,voc,traje=0){
     K.gunM.position.set(...PR.MANO[voc]);
   }
   K.gunBv=voc;K.gunB=K.gunM.position.clone();
-  if(sk&&traje&&!esSobreviviente(voc))trajePiezas(K,voc,traje);
+  if(sk&&traje&&!cuerpoEntero(voc))trajePiezas(K,voc,traje);
   return vestirArma(K,armasDe(voc)[0]||"pistol");
 }

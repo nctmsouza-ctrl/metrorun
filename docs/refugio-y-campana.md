@@ -31,7 +31,7 @@ Casi todo lo de esta página está **definido y por hacer**. Hecho: PM-01 en la 
 - **Nacho** Painemal, mecánico, 24, mapuche de El Carmen: talleres al sur de la plaza (150 m). Reparar cuesta la mitad.
 - **Rosa**, cocinera, 68: su cocinería del Mercado (345 m). Un tarro de conservas da más aguante a toda la sala por 10 min afuera.
 
-Cada uno pide dos encargos. Rubén nombra al que falta a los 25 s de salir y todos salen en el mapa (M). Usan cuerpos de las vocaciones: faltan modelos propios. Números en `CONFIG.rescates` y `CONFIG.oficios`; reglas en `js/juego/rescates.js`, pantalla en `rescates-vista.js`. Pruebas: `node tests/rescates.js`, `node tests/red-rescates.js`.
+Cada uno pide dos encargos. Rubén nombra al que falta a los 25 s de salir y todos salen en el mapa (M). Catalina, Nacho, Rosa, Elba y don Washington tienen cuerpo propio, sin arma (`tools/blender/npc/refugio.py`; prueba `node tests/cuerpos-pm.js`). Números en `CONFIG.rescates` y `CONFIG.oficios`; reglas en `js/juego/rescates.js`, pantalla en `rescates-vista.js`. Pruebas: `node tests/rescates.js`, `node tests/red-rescates.js`.
 
 ## Intro «El filtro» (hecha, por jugar)
 Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `js/juego/intro.js`, los jefes en `intro-jefes.js`, lo que tiran en `intro-lanza.js`, las tomas en `intro-cine.js` y el resto de la pantalla en `intro-vista.js`.
