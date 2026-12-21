@@ -357,6 +357,12 @@ const CONFIG = {
     // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más, y se encarga del aire
     medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "catalina", traje: 1,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
+      ronda: [[55.2, -63.2, 1.57], [55.2, -65.9, -1.57], [54.6, -64.6, 1.57], [55.1, -67.6, 1.57]], // [x, z, giro]: su puesto (el primero) y adónde va de su zona
+      dichos: ["Si te duele, me dices. Si no te duele, igual te miro.", "En Chacabuco atendía cuarenta por turno. Aquí son pocos y se portan peor.",
+        "El filtro no se lava con saliva. Me lo traes a mí.", "No me traigas héroes. Tráeme vendas.", "De noche me río sola. No es nada, es el cansancio.",
+        "Respira por la nariz. El aire de aquí abajo está limpio, aprovéchalo.", "Mi mamá decía que el miedo se cura comiendo. No hay comida, así que cuídense."],
+      pasa: ["¿Volvieron todos? Cuéntamelos.", "No corran en mi enfermería.", "Lávate las manos antes de tocar algo."],
+      herido: "Siéntate. Esa herida no se cierra mirándola.", infectado: "Tienes los ojos amarillos. Antídoto, ahora, no mañana.", sinAire: "Ese cartucho ya no da más. Cámbialo antes de subir.",
       limpia: { por: { venda: 1 }, da: 120 }, // cartucho gastado del alijo: qué cuesta limpiarlo y con cuántos s vuelve. Solo recibe los que traen menos que eso
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }, { da: { dardos: 8 }, por: { antibiot: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
@@ -364,6 +370,12 @@ const CONFIG = {
     // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
     mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "nacho", traje: 1, repara: 0.5,
       saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
+      ronda: [[55.6, -41, 1.57], [54.9, -44, -1.57], [55.2, -48.3, 0], [52.6, -41.3, 1.57]],
+      dichos: ["Mi tío arreglaba micros con alambre y fe. Yo tengo alambre.", "No boten nada. Ni el tornillo chueco, ese también sirve.",
+        "En El Carmen la micro pasaba cuando quería. Igual que ahora las Pesadillas.", "Tráiganme chatarra y les devuelvo milagros. Chicos, eso sí.",
+        "Un día armo una moto con todo esto. Una moto, compadre.", "Esa arma suena raro. ¿No la escuchas? Yo sí."],
+      pasa: ["¡Ojo con el cable!", "Déjenlo en el banco, después lo ordeno.", "¿Escucharon eso? Era el compresor. Creo."],
+      gastada: "Pásame eso. Con ese cañón vas a matar a alguien, y no al que quieres.",
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
@@ -371,6 +383,9 @@ const CONFIG = {
         { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] }
   },
   /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
+  // cómo se mueven por su zona (taller-vista.js): sale de la hora, así se ven igual en todas las pantallas. Los pares van a su puesto y los impares a otro punto
+  oficiosRonda: { para: 16, anda: 6, vel: 1.1, mira: 2.5, // s quieto en cada punto · s del tramo caminando · m/s · m a los que se da vuelta a mirarte
+    calla: 25, pasaCada: 90, pasaR: 3.5 },                  // s entre dos frases al hablarle · s entre dos frases al pasar · a cuántos m
   rescates: {
     porJugador: 2, topeOla: 90, solo: 20, oyen: 60, // Pesadillas de más por compañero · s máximos de la oleada · s sin nadie a menos de "oyen" m para que se esconda de nuevo
     sep: 2.6, vel: [2.5, 9.5],       // m a los que sigue al que lo guía · m/s, más lento o más rápido según cuánto se atrase

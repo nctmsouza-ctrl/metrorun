@@ -97,5 +97,10 @@ CONFIG.tablero={x:51.6,y:-6.85,z:-54.1,r:1.8,pie:{x:51.6,z:-53.05,giro:Math.PI}}
 Object.assign(CONFIG.oficios,{
   maquinista:{nombre:"Don Washington",oficio:"maquinista",...CONFIG.conductor.don.casa,cuerpo:"washington",traje:1,propio:true,
     saluda:"Buenas. Próxima estación, donde haga falta.",
+    ronda:[[3.6,-100,3.14],[2.8,-101.8,1.57],[5.6,-97,-1.57],[4,-95.5,0]],
+    dichos:["Treinta y un años manejando la Cinco. Nunca un atraso que fuera mío.","Antes contaba estaciones. Ahora cuento a los que vuelven.",
+      "Este tren no corre rápido, pero llega. Como yo.","Mi señora decía que yo hablaba más con el tren que con ella. Tenía razón.",
+      "Si oyen la bocina dos veces, apártense de la vía. Una vez, es que llegué."],
+    pasa:["Cuidado con la línea amarilla, joven.","Buenas. ¿Todo en orden allá arriba?","Ojo, que el andén está mojado."],
     cambia:[{da:{scrap:20},por:{joyas:1}},{da:{conservas:2},por:{b9:40}}],encargos:[]}
 });

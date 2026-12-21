@@ -39,7 +39,7 @@ function oficioLista(o){
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);radio(q.saluda,q.saluda,"#d8cfae",q.nombre.toUpperCase());}bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.saluda);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
@@ -66,22 +66,67 @@ function armaEstado(id){
 }
 
 /* ---- los sobrevivientes ---- */
-const OFIV={dicho:new Set()}; // dicho: quiénes ya me saludaron · oficio -> {K, s}: el cuerpo se arma la primera vez que alguien está en la base
+// dicho: quiénes ya me saludaron · oficio -> {K, s}: el cuerpo se arma la primera vez que alguien está en la base
+// ia: su "HABLAR CON" (sigue al cuerpo) · pos: dónde va cada uno ahora · calla/pasa: hasta cuándo no vuelve a hablar · habla: con quién tengo la mochila abierta · n: qué dicho toca
+const OFIV={dicho:new Set(),ia:{},pos:{},calla:{},pasa:{},n:{},habla:null};
+const ORON_=CONFIG.oficiosRonda;
 const oficioEsta=o=>!!ciclo.alijo.gente?.includes(o);
 function oficiosInstalar(){ // una vez, al crear las escenas
   if(!escenas.metroBase.real)return;
-  for(const o in OFI_){const q=OFI_[o];escenas.get("metro-pm01").interactables.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.5,propia:true,txt:"HABLAR CON "+q.nombre.toUpperCase(),si:()=>oficioEsta(o),fn:()=>oficioAbrir(o)});}
+  for(const o in OFI_){const q=OFI_[o],ia={x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.5,propia:true,txt:"HABLAR CON "+q.nombre.toUpperCase(),si:()=>oficioEsta(o),fn:()=>oficioAbrir(o)};OFIV.ia[o]=ia;escenas.get("metro-pm01").interactables.push(ia);}
+}
+// dónde anda ahora por su zona: sale de la hora (t, en s), así todas las pantallas lo ven en el mismo lado sin mandar nada por la red.
+// Los tramos pares vuelve a su puesto (ronda[0]) y los impares va a otro punto; camina los primeros segundos y después se queda
+function oficioRonda(q,t,sem=0){
+  const R=q.ronda;if(!R||R.length<2)return{x:q.x,z:q.z,face:q.giro,vel:0};
+  const T=ORON_.para+ORON_.anda,u=t+sem*7.3,k=Math.floor(u/T),f=u-k*T;
+  const punto=n=>n%2===0?R[0]:R[1+(((n*2654435761)>>>0)+sem*13)%(R.length-1)];
+  const a=punto(k-1),b=punto(k),d=Math.hypot(b[0]-a[0],b[1]-a[1]),p=d>0.01?Math.min(1,f*ORON_.vel/d):1;
+  if(p>=1)return{x:b[0],z:b[1],face:b[2],vel:0};
+  return{x:a[0]+(b[0]-a[0])*p,z:a[1]+(b[1]-a[1])*p,face:Math.atan2(a[0]-b[0],a[1]-b[1]),vel:ORON_.vel};
+}
+// la ronda, más dos cosas que ve solo cada uno: si le estoy hablando se queda donde está, y si estoy cerca se da vuelta a mirarme
+function oficioDonde(o,t){
+  const q=OFI_[o],v=OFIV.pos[o],r=oficioRonda(q,t,Object.keys(OFI_).indexOf(o));
+  const cerca=Math.abs(st.y-q.y)<2&&v&&Math.hypot(st.x-v.x,st.z-v.z)<ORON_.mira;
+  if(v&&OFIV.habla===o&&inventario.abierto)return Object.assign(v,{vel:0,face:Math.atan2(v.x-st.x,v.z-st.z)});
+  if(cerca&&r.vel===0)r.face=Math.atan2(r.x-st.x,r.z-st.z);
+  return OFIV.pos[o]=r;
+}
+// sus frases, en la ventanita de abajo: en la base habla en persona, sin el ruido de la radio (radio.js)
+function oficioDice(o,txt){const q=OFI_[o];OFIV.calla[o]=performance.now()/1000+ORON_.calla;radio(txt,txt,"#d8cfae",q.nombre.toUpperCase());}
+const oficioEnPersona=quien=>Object.keys(OFI_).some(o=>OFI_[o].nombre.toUpperCase()===quien&&oficioEsta(o));
+// al hablarle: primero lo que ve en ti (herido, infectado, sin filtro, el arma gastada) y si no, uno de sus dichos, sin repetir hasta dar la vuelta
+function oficioCharla(o){
+  const q=OFI_[o];if(performance.now()/1000<(OFIV.calla[o]||0))return;
+  const A=ciclo.aire,ojo=q.infectado&&st.inf>0?q.infectado:q.herido&&st.hp<hpMax()*0.5?q.herido:q.sinAire&&A&&A.cartucho.seg<filtroLleno()*0.3?q.sinAire
+    :q.gastada&&Object.keys(TAL_.dura).some(id=>backpack.quantity(id)&&armGasto(ARMI,id)>=TAL_.avisa)?q.gastada:null;
+  if(ojo)return oficioDice(o,ojo);
+  const L=q.dichos;if(!L?.length)return;
+  const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n]);
 }
 function oficiosMueve(dt){
+  const t=Date.now()/1000,ahora=performance.now()/1000;
+  if(!inventario.abierto)OFIV.habla=null;
   for(const o in OFI_){
     const q=OFI_[o],v=OFIV[o],esta=oficioEsta(o);
     if(v)v.K.player.visible=esta;
     if(!esta)continue;
-    if(q.propio)continue; // su cuerpo lo pone otro archivo
+    const p=oficioDonde(o,t),ia=OFIV.ia[o];if(ia){ia.x=p.x;ia.z=p.z;}
+    // al pasar cerca, de vez en cuando dice algo corto
+    if(q.pasa&&Math.abs(st.y-q.y)<2&&Math.hypot(st.x-p.x,st.z-p.z)<ORON_.pasaR&&ahora>(OFIV.pasa[o]||0)&&ahora>(OFIV.calla[o]||0)&&OFIV.dicho.has(o)){
+      OFIV.pasa[o]=ahora+ORON_.pasaCada;if(Math.random()<0.4)oficioDice(o,q.pasa[Math.floor(Math.random()*q.pasa.length)]);}
+    if(q.propio)continue; // su cuerpo lo pone otro archivo (con OFIV.pos)
     if(!v){
       const K=iniciarPose(crearCuerpo(q.cuerpo)),s=nuevoEstado();
-      Object.assign(s,{onGround:true,x:q.x,y:q.y,z:q.z,face:q.giro,pface:q.giro});K.animT=q.x+q.z;
+      Object.assign(s,{onGround:true,x:p.x,y:q.y,z:p.z,face:p.face,pface:p.face});K.animT=q.x+q.z;
       trajePone(K,q.traje);escenas.metroScene.add(K.player);OFIV[o]={K,s};
-    }else animarCuerpo(v.s,v.K,Math.min(dt,0.1),{ix:0,iz:0},v.s,false);
+    }else oficioPon(OFIV[o],p,q.y,dt);
   }
+}
+// pone el cuerpo donde dice la ronda: gira de a poco y camina si va de un punto a otro
+function oficioPon(v,p,y,dt){
+  const {K,s}=v;let d=p.face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,6*dt);s.pface=s.face;
+  s.x=p.x;s.y=y;s.z=p.z;s.vx=-Math.sin(p.face)*p.vel;s.vz=-Math.cos(p.face)*p.vel;s.camina=p.vel>0;
+  animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
 }

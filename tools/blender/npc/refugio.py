@@ -1,4 +1,5 @@
-# Metrorunners · tools/blender/npc/refugio.py — la gente que vive en PM-01: Catalina, Nacho, Rosa, Elba y don Washington, con las mismas piezas de personajes.py.
+# Metrorunners · tools/blender/npc/refugio.py — la gente que vive en PM-01: Catalina, Nacho y don Washington (Rosa y Elba quedan solo de archivo), con las piezas de personajes.py.
+# El mismo filtro que los runners: estilizados, un solo traje, telas de verdad (algodón, lana, mezclilla, gabardina) y nada de disfraz ni cliché.
 # Adentro el aire es limpio: van a cara descubierta y con la mascarilla colgada al cuello. Colores mate y gastados, sin neón; la cruz es verde.
 # Uso (desde la raíz del repo): blender -b -P tools/blender/npc/refugio.py -- <catalina|nacho|rosa|elba|washington> <carpeta .glb> [- lamina.png]
 #   deja p_<cuál>.glb en modelos/trajes; luego: npm run trajes p_<cuál>. En el juego: "cuerpo" en CONFIG.oficios (js/juego/sobrevivientes.js: CUERPOS_PM)
@@ -65,61 +66,61 @@ def cuadros(a, b, c, paso=0.034):
 
 
 def catalina():
-    PIEL, B, B2, T = "#6b4531", "#cfccc0", "#aeab9f", "#4c7a72"
-    cabeza(PIEL, None, ceno=0.25, cejas="#17100d", fem=True, iris="#2c1a12", labios="#7a3f3a", corte=lambda p: ss(1.515, 1.535, p.z - 0.2 * abs(p.x)))
-    edad(0.35); panuelo(lambda p, n: mezcla(T, "#2f4f4a", 0.5 * (math.sin(p.z * 260 + p.x * 60) > 0.6)))
-    # pañuelo amarrado a la cabeza, con el nudo arriba y al costado
-    f = F(); f.esf((0, -0.02, 1.53), (0.096, 0.108, 0.088)).toro((0, -0.012, 1.522), 0.089, 0.013, RX(0.2), (1, 1.16, 1.7)).toro((0, -0.02, 1.548), 0.083, 0.014, RX(0.3), (1, 1.12, 1.5))
-    f.esf((0.03, 0.045, 1.6), (0.034, 0.03, 0.03)).esf((-0.02, 0.03, 1.612), (0.036, 0.026, 0.026)).esf((0.006, 0.05, 1.59), (0.018, 0.018, 0.02))
-    blando("turbante", f, lambda p, n: mezcla("#a8752f", "#6e3f2a", 0.85 * (math.sin(p.z * 210 + p.x * 90) > 0.55)), r_fijo("head"), tris=1500, voxel=0.004, suav=3, pliegue=pliegues(0.0045, 40, 12, 4, giro=0.5))
-    for s in (-1, 1): duro("aro", F(8).toro((s * 0.087, 0.0, 1.425), 0.009, 0.0016, RY(PI / 2), n=14, m=5), "#b08a3c", r_fijo("head"), liso=True, mat="metal")
+    # enfermera, no disfraz de doctora: ambo de algodón, chaleco de lana abierto encima y el pelo corto natural con canas en las sienes.
+    # Lo que la distingue de lejos: el fonendo, la cruz verde chica y un cartucho de filtro en el bolsillo (ella ve el aire)
+    PIEL, T, T2, LN, LN2 = "#6b4531", "#4a706b", "#39595a", "#8c867a", "#6f6a60"
+    pelo = lambda p, n: mezcla("#0f0b09", "#7d7872", 0.3 * ss(0.055, 0.085, abs(p.x)) * ss(1.52, 1.46, p.z))
+    cabeza(PIEL, pelo, ceno=0.25, cejas="#17100d", fem=True, iris="#2c1a12", labios="#7a3f3a", melena_kw=dict(n=64, vol=0.55, grosor=0.0105, frente=0.78, lados=0.02, nuca=-0.28, sem=2.0))
+    edad(0.35)
+    for s in (-1, 1): duro("aro", F(10).esf((s * 0.084, 0.006, 1.432), 0.0035), "#b08a3c", r_fijo("head"), liso=True, mat="metal")
     manos(PIEL, estilo="fino")
-    pan = pantalon(uso(T, suciedad((-LX, 0.045, 0.4), 0.08, "#2d3d38", 0.5, 1.0)), r=1.0, sem=2.0, cadera=1.06); botas("#d6d3c8", "#8f8d84", cana=0.1, cordones=True, mat="tela")
-    ancho = lambda z: 0.045 + 0.035 * ss(1.12, 0.9, z)
-    esc = lambda p, n: PIEL if p.z > 1.235 and abs(p.x) < (p.z - 1.225) * 0.75 else T
-    ch = torso(uso(abierta(B, B2, esc, ancho, 0.0), suciedad((0.1, 0.09, 0.98), 0.06, "#8a6a58", 0.5, 6.0), suciedad((-0.08, 0.1, 1.05), 0.05, "#8d8a7c", 0.5, 4.0)), 0.162, 0.108, 0.88, cuello=0.018, tris=3200, sem=5.0, busto=0.85, cintura=0.95, cadera=1.04)
-    # faldón del delantal médico, abierto adelante
-    f = F(); f.falda(0.56, 0.92, (0.215, 0.18), (0.158, 0.118), 0.42, 2 * PI - 0.42, 0.012, (8, 0.002, 0.014), cy=-0.004, perfil=0.8)
-    blando("faldon", f, uso(lambda p, n: costura(B, n, p.z - 0.585, (0, 0, 1), math.atan2(p.x, p.y) * 0.2, lados=(1,)), suciedad((0.16, 0.1, 0.66), 0.09, "#8d8a7c", 0.6, 3.0), suciedad((-0.1, -0.16, 0.62), 0.1, "#77756c", 0.5, 5.0)), r_abrigo, tris=2000, voxel=0.0048, suav=3, pliegue=pliegues(0.004, 14, 10, 3))
-    mangas(uso(lambda p, n: B2 if p.z < 0.79 else B, suciedad((AX, 0.03, 0.82), 0.05, "#8a6a58", 0.5, 8.0)), r=(0.054, 0.05, 0.044), hombro=0.056, sem=4.0, puno=0.008)
-    t = arbol([ch]); orillas(t, ancho, B2, (0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.25))
-    # solapas, bolsillo con lápices, cruz verde y fonendoscopio
-    for s in (-1, 1): duro("solapa", parche(t, (s * 0.066, 0, 1.2), (s * 0.15, 1, 0), 0.042, 0.115, 0.005, 0.003, giro=s * 0.28), B, r_torso)
-
-    emblema(t, (-0.1, 0, 1.13), (-0.2, 1, 0.1), 0.05, B, ("#2f8f63", CRUZ), r_torso, "rect")
+    pantalon(uso(T, suciedad((-LX, 0.045, 0.4), 0.08, "#2d3d38", 0.5, 1.0)), r=1.04, sem=2.0, cadera=1.06, mat="algodon"); botas("#3f4448", "#d2cfc4", cana=0.06, cordones=True, mat="tela")
+    ancho = lambda z: 0.022 + 0.026 * ss(1.16, 0.92, z)
+    esc = lambda p, n: (*hexc(PIEL), "piel") if p.z > 1.232 and abs(p.x) < (p.z - 1.222) * 0.8 else (*hexc(T), "algodon")
+    ch = torso(uso(abierta(LN, LN2, esc, ancho, 0.905), suciedad((0.1, 0.09, 0.98), 0.06, "#6a5a4e", 0.5, 6.0), suciedad((-0.08, 0.1, 1.05), 0.05, "#5d594f", 0.5, 4.0)), 0.162, 0.11, 0.86, cuello=0.018, tris=3300, sem=5.0, busto=0.85, cintura=0.97, cadera=1.06, mat="lana")
+    mangas(uso(lambda p, n: LN2 if p.z < 0.8 else LN, suciedad((AX, 0.03, 0.82), 0.05, "#6a5a4e", 0.5, 8.0)), r=(0.055, 0.051, 0.045), hombro=0.056, sem=4.0, puno=0.012, mat="lana")
+    t = arbol([ch]); orillas(t, ancho, LN2, (0.9, 0.96, 1.02, 1.08, 1.14, 1.2, 1.25), r=0.0075)
+    # bolsillos del chaleco: en uno el cartucho de filtro que está limpiando, en el otro dos lápices
+    for s in (-1, 1): RO.bolsillo(t, (s * 0.1, 0, 0.94), (s * 0.2, 1, 0), r_torso, 0.075, 0.08, 0.012, LN2, LN2, nombre="bolsilloC", solapa=0.0, fuelle=False, hilo="#5a564e", mat="lana", pega=0.6)
+    q = toca(t, (-0.1, 0, 0.975), (-0.2, 1, 0)) + Vector((0, 0.012, 0)); duro("cartuchoC", F(16).cil(tuple(q + Vector((0, 0, -0.02))), tuple(q + Vector((0, 0, 0.03))), 0.024), lambda p, n: "#c9a24a" if p.z > q.z + 0.022 else "#33383a", r_torso, liso=True, mat="plastico")
     for k, c in ((0.0, "#2f5a7a"), (0.014, "#8a3a30")):
-        q = toca(t, (0.092 + k, 0, 1.15), (0.2, 1, 0)); duro("lapiz", F(8).cil(tuple(q + Vector((0, 0.004, -0.03))), tuple(q + Vector((0, 0.004, 0.028))), 0.004), c, r_torso, liso=True, mat="plastico")
+        q = toca(t, (0.092 + k, 0, 0.96), (0.2, 1, 0)); duro("lapiz", F(8).cil(tuple(q + Vector((0, 0.01, -0.02))), tuple(q + Vector((0, 0.01, 0.045))), 0.004), c, r_torso, liso=True, mat="plastico")
+    emblema(t, (-0.11, 0, 1.17), (-0.25, 1, 0.1), 0.04, "#d8d4c6", ("#2f8f63", CRUZ), r_torso, "rect")
+    # credencial del centro médico con su cinta, y el fonendo al cuello
     y = lambda x, z: toca(t, (x, 0, z), (0, 1, 0)).y + 0.009
-    pts = [(-0.05, y(-0.05, 1.12), 1.12), (-0.066, y(-0.066, 1.2), 1.2), (-0.07, 0.03, 1.3), (-0.045, -0.055, 1.325), (0.045, -0.055, 1.325), (0.07, 0.03, 1.3), (0.062, y(0.062, 1.2), 1.2), (0.045, y(0.045, 1.08), 1.08), (0.05, y(0.05, 1.03), 1.03)]
+    duro("cinta", F(6).tubo([(-0.06, 0.02, 1.312), (-0.05, y(-0.05, 1.22), 1.22), (-0.03, y(-0.03, 1.15), 1.15), (0.0, y(0.0, 1.1), 1.1), (0.03, y(0.03, 1.15), 1.15), (0.05, y(0.05, 1.22), 1.22), (0.06, 0.02, 1.312)], 0.0034), "#2f6f5a", r_torso, liso=True)
+    q = Vector((0, y(0, 1.08) + 0.002, 1.075)); duro("tarjeta", F().caja(tuple(q), (0.036, 0.003, 0.05), 0.003), lambda p, n: "#e6e2d6" if p.z < q.z + 0.012 else "#2f6f5a", r_torso, mat="plastico")
+    pts = [(-0.05, y(-0.05, 1.13), 1.13), (-0.066, y(-0.066, 1.2), 1.2), (-0.07, 0.03, 1.3), (-0.045, -0.055, 1.325), (0.045, -0.055, 1.325), (0.07, 0.03, 1.3), (0.062, y(0.062, 1.2), 1.2), (0.052, y(0.052, 1.12), 1.12), (0.056, y(0.056, 1.06), 1.06)]
     duro("fonendo", F(8).tubo(pts, 0.0048), "#2b2f33", r_torso, liso=True, mat="plastico"); q = Vector(pts[-1]); duro("campana", F(16).cil(tuple(q + Vector((0, -0.003, -0.012))), tuple(q + Vector((0, 0.009, -0.012))), 0.017), "#aab0b3", r_torso, liso=True, mat="metal")
+    # la mascarilla no va al cuello: con el fonendo no cabe, y ella la deja en la vitrina
 
 
 def nacho():
-    PIEL, M, M2 = "#a9724d", "#4b5a66", "#3a4650"
-    cabeza(PIEL, "#15110f", ceno=0.0, barba=0.25, cejas="#15110f", iris="#2f1d14", melena_kw=dict(vol=1.25, grosor=0.012, nuca=-0.4, lados=-0.02, frente=0.7, sem=3.0))
-    panuelo(lambda p, n: "#7a3a30" if int((p.z + 0.35 * p.y) * 210) % 5 else "#b9a58a")
-    # antiparras de soldar subidas en la frente
-    f = F(18); [f.cil((s * 0.034, 0.076, 1.553), (s * 0.036, 0.112, 1.562), 0.026) for s in (-1, 1)]; f.cil((-0.014, 0.094, 1.557), (0.014, 0.094, 1.557), 0.006); duro("antiparras", f, "#5b4a30", r_fijo("head"), mat="cuero")
-    f = F(18); [f.cil((s * 0.036, 0.111, 1.5618), (s * 0.0361, 0.1145, 1.5628), 0.02) for s in (-1, 1)]; duro("vidrios", f, "#1f2a24", r_fijo("head"), liso=True, mat="plastico")
-    duro("correaA", F().toro((0, -0.01, 1.545), 0.099, 0.004, RX(0.12), (1, 1.13, 3.0), n=30, m=6), "#23262a", r_fijo("head"), liso=True)
+    # mecánico joven: overol de mezclilla abierto hasta el pecho sobre una polera, mangas arremangadas y gorro de lana.
+    # Sin antiparras en la frente ni martillo al cinto: lo dicen las manos con grasa, el huaipe en el bolsillo y la mugre del overol
+    PIEL, M, M2 = "#a9724d", "#465663", "#35424d"
+    cabeza(PIEL, "#15110f", ceno=0.0, barba=0.25, cejas="#15110f", iris="#2f1d14", melena_kw=dict(vol=0.6, grosor=0.011, nuca=-0.45, lados=-0.08, frente=0.55, sem=3.0))
+    # gorro de lana con la vuelta doblada, echado para atrás: deja ver el pelo de la frente
+    f = F().torno([(0, -0.004), (0.094, -0.004), (0.097, 0.012), (0.098, 0.03), (0.093, 0.032), (0.09, 0.06), (0.072, 0.092), (0.04, 0.108), (0, 0.112)], (0, -0.035, 1.532), 40, (1, 1.12), RX(-0.5))
+    blando("gorro", f, lambda p, n: "#6f5626" if p.z < 1.566 - 0.45 * p.y else "#87692f", r_fijo("head"), tris=1300, voxel=0.0036, suav=2, mat="lana")
+    panuelo(lambda p, n: (*hexc("#3a3d40"), "algodon"))
     manos("#8a6a45", "#6b4f33", estilo="obra")
     gr = lambda x, z, r, k: suciedad((x, 0.1, z), r, "#1e1c1a", 0.75, k)
-    pan = pantalon(uso(M, suciedad((LX, 0.05, 0.5), 0.09, "#1f1e1c", 0.75, 1.0), suciedad((-LX, 0.045, 0.62), 0.06, "#1f1e1c", 0.7, 5.0), remiendo("f", -LX, 0.45, 0.045, 0.055, "#6a5a48", 0.05)), r=1.06, sem=3.0, doble=True)
+    pan = pantalon(uso(M, suciedad((LX, 0.05, 0.5), 0.09, "#1f1e1c", 0.75, 1.0), suciedad((-LX, 0.045, 0.62), 0.06, "#1f1e1c", 0.7, 5.0), remiendo("f", -LX, 0.45, 0.045, 0.055, "#6a5a48", 0.05)), r=1.06, sem=3.0, doble=True, mat="mezclilla")
     botas("#4a382a", "#1c1815", cana=0.2, puntera="#6d7378"); tp = arbol([pan])
-    for s in (-1, 1): RO.bolsillo(tp, (s * (LX + 0.02), -0.004, 0.6), (s, 0, 0), r_piernas, 0.088, 0.115, 0.016, M, nombre="bolsilloC", broche="#8f959a", pega=0.5)
-    P1 = "#b9b2a0"
-    # mono con la parte de arriba abierta hasta el pecho sobre una polera clara
+    for s in (-1, 1): RO.bolsillo(tp, (s * (LX + 0.02), -0.004, 0.6), (s, 0, 0), r_piernas, 0.088, 0.115, 0.016, M, nombre="bolsilloC", broche="#8f959a", pega=0.5, mat="mezclilla")
+    # el huaipe colgando del bolsillo de atrás
+    f = F(); f.caja((0.075, -0.115, 0.79), (0.05, 0.012, 0.11), 0.01, Euler((0, 0, 0.25))); blando("huaipe", f, lambda p, n: "#8a3a30" if int(p.z * 160) % 3 else "#b9a58a", r_fijo("hips"), tris=300, voxel=0.004, suav=2, pliegue=pliegues(0.004, 60, 14, 2), mat="algodon")
+    P1 = "#9c968a"
     ancho = lambda z: 0.012 + 0.075 * ss(1.02, 1.27, z)
-    ch = torso(uso(abierta(M, M2, lambda p, n: PIEL if p.z > 1.262 else P1, ancho, 0.0), gr(0.07, 1.02, 0.06, 6.0), gr(-0.09, 1.1, 0.05, 7.0), remiendo("b", 0.05, 1.05, 0.05, 0.04, "#6a5a48", 0.1)), 0.166, 0.108, 0.86, cuello=0.022, tris=3200, sem=6.0, pecho=0.7)
-    # mangas arremangadas: antebrazo a la vista
-    mangas(uso(lambda p, n: (*hexc(PIEL), "piel") if p.z < 0.9 else M2 if p.z < 0.945 else M, suciedad((AX, 0.03, 0.84), 0.05, "#2a2320", 0.6, 8.0)), r=(0.054, 0.05, 0.041), hombro=0.058, sem=4.0)
-    for s in (-1, 1): blando("vuelta", F().toro((s * AX, 0.002, 0.925), 0.049, 0.014, None, (1, 1, 1.7), n=20, m=8), M2, r_brazo, tris=260, voxel=0.004, suav=2, pliegue=pliegues(0.003, 50, 14, s))
+    ch = torso(uso(abierta(M, M2, lambda p, n: (*hexc(PIEL), "piel") if p.z > 1.262 else (*hexc(P1), "algodon"), ancho, 0.0), gr(0.07, 1.02, 0.06, 6.0), gr(-0.09, 1.1, 0.05, 7.0), remiendo("b", 0.05, 1.05, 0.05, 0.04, "#6a5a48", 0.1)), 0.166, 0.108, 0.86, cuello=0.022, tris=3200, sem=6.0, pecho=0.7, mat="mezclilla")
+    mangas(uso(lambda p, n: (*hexc(PIEL), "piel") if p.z < 0.9 else M2 if p.z < 0.945 else M, suciedad((AX, 0.03, 0.84), 0.05, "#2a2320", 0.6, 8.0)), r=(0.054, 0.05, 0.041), hombro=0.058, sem=4.0, mat="mezclilla")
+    for s in (-1, 1): blando("vuelta", F().toro((s * AX, 0.002, 0.925), 0.049, 0.014, None, (1, 1, 1.7), n=20, m=8), M2, r_brazo, tris=260, voxel=0.004, suav=2, pliegue=pliegues(0.003, 50, 14, s), mat="mezclilla")
     t = arbol([ch]); RO.cremallera(t, 0.0, 0.88, 1.03, r_torso, cinta="#23282c", diente="#a8a698"); cinturon(t, 0.89, "#4f3524", 0.044)
-    for s in (-1, 1): RO.bolsillo(t, (s * 0.105, 0, 1.12), (s * 0.25, 1, 0), r_torso, 0.07, 0.075, 0.011, M, M2, nombre="bolsilloP", broche="#8f959a", pega=0.6)
-    # cinto de herramientas: bolsa, martillo y llave
-    f = F(); f.caja((0.165, 0.035, 0.83), (0.07, 0.115, 0.13), 0.018); duro("bolsaH", f, "#5b4028", r_fijo("hips"), mat="cuero")
-    f = F(8); f.cil((0.17, 0.02, 0.84), (0.175, 0.015, 0.945), 0.009).caja((0.175, 0.015, 0.955), (0.024, 0.085, 0.026), 0.006); duro("martillo", f, lambda p, n: "#8b9197" if p.z > 0.94 else "#7a5a38", r_fijo("hips"), mat="metal")
-    f = F(8); f.cil((0.17, 0.068, 0.84), (0.176, 0.07, 0.94), 0.006).toro((0.176, 0.07, 0.953), 0.012, 0.0045, RY(PI / 2), n=12, m=6); duro("llave", f, "#aab0b3", r_fijo("hips"), mat="metal")
+    for s in (-1, 1): RO.bolsillo(t, (s * 0.105, 0, 1.12), (s * 0.25, 1, 0), r_torso, 0.07, 0.075, 0.011, M, M2, nombre="bolsilloP", broche="#8f959a", pega=0.6, mat="mezclilla")
+    # un lápiz de carpintero y un destornillador en el bolsillo del pecho
+    q = toca(t, (0.105, 0, 1.15), (0.25, 1, 0)); duro("lapiz", F(6).cil(tuple(q + Vector((0, 0.008, -0.02))), tuple(q + Vector((0, 0.008, 0.04))), 0.0045), "#c9a24a", r_torso, liso=True, mat="plastico")
+    q = toca(t, (0.085, 0, 1.15), (0.25, 1, 0)); duro("mango", F(8).cil(tuple(q + Vector((0, 0.008, 0.0))), tuple(q + Vector((0, 0.008, 0.045))), 0.007), "#b5452f", r_torso, liso=True, mat="plastico")
     colgada(t, "#33383a", "#c9a24a", z=1.185)
 
 
@@ -180,28 +181,41 @@ def elba():
 
 
 def washington():
+    # maquinista jubilado de la Línea 5: chaqueta de trabajo azul con la franja reflectante atrás, chaleco de lana gris y camisa celeste.
+    # Sin gorra de conductor ni reloj de cadena: lo dicen el llavero al cinto, la espalda encorvada y el bigote cano
     PIEL, A, A2 = "#b98a68", "#2f3b52", "#242e41"
-    cabeza(PIEL, "#8f8c88", ceno=0.3, cejas="#77736e", iris="#3a2a1c", barba=0.12, melena_kw=dict(vol=0.25, grosor=0.0085, nuca=-0.4, lados=-0.05, frente=0.95))
+    cabeza(PIEL, "#8f8c88", ceno=0.3, cejas="#77736e", iris="#3a2a1c", barba=0.12, melena_kw=dict(vol=0.25, grosor=0.0085, nuca=-0.4, lados=-0.05, frente=0.95, n=40))
     edad(0.85)
-    # bigote cano y gorra de conductor con visera
     f = F(10); [f.tubo([(s * 0.002, 0.099, 1.4305), (s * 0.013, 0.097, 1.429), (s * 0.025, 0.087, 1.4235), (s * 0.031, 0.077, 1.416)], [0.0048, 0.006, 0.0052, 0.003]) for s in (-1, 1)]; blando("bigote", f, "#a19d97", r_fijo("head"), tris=340, voxel=0.0022, suav=1, mat="pelo", prio=1.5)
-    f = F().torno([(0, -0.008), (0.09, -0.008), (0.0925, 0.0), (0.0935, 0.034), (0.112, 0.056), (0.114, 0.066), (0.1, 0.077), (0.05, 0.084), (0, 0.085)], (0, -0.012, 1.538), 40, (1, 1.14), RX(0.1))
-    blando("gorra", f, lambda p, n: A2 if p.z < 1.568 + 0.1 * p.y else A, r_fijo("head"), tris=1300, voxel=0.0038, suav=2)
-    f = F(); f.falda(1.524, 1.546, (0.096, 0.158), (0.09, 0.098), -1.05, 1.05, 0.005, (3, 0, 0), cy=-0.008, irreg=0.0); duro("visera", f, "#17191c", r_fijo("head"), mat="plastico")
-    duro("escudo", F().caja((0, 0.099, 1.571), (0.034, 0.006, 0.024), 0.005, RX(0.1)), lambda p, n: "#b5452f" if abs(p.z - 1.571) < 0.004 else "#d8d4c6", r_fijo("head"), mat="plastico")
     manos(PIEL, estilo="fino")
-    pan = pantalon(uso("#2b3240", suciedad((LX, 0.045, 0.42), 0.08, "#4a4640", 0.5, 1.0)), r=1.02, sem=3.0, cadera=1.04); botas("#231f1d", "#141210", cana=0.1)
-    ancho = lambda z: 0.012 + 0.05 * ss(1.06, 1.26, z)
-    def camisa(p, n): return "#7a2f2a" if abs(p.x) < 0.013 + 0.012 * ss(1.25, 1.08, p.z) and p.z < 1.262 else "#c9c7bb"
-    ch = torso(uso(abierta(A, A2, camisa, ancho, 0.0), suciedad((0.09, 0.1, 0.98), 0.06, "#55524a", 0.5, 6.0), remiendo("f", -0.115, 0.99, 0.035, 0.035, "#4a566c", 0.1)), 0.176, 0.12, 0.85, cuello=0.02, tris=3300, sem=6.0, pecho=0.7, cintura=1.08, cadera=1.05)
-    mangas(uso(lambda p, n: "#c2a24e" if abs(p.z - 0.812) < 0.004 or abs(p.z - 0.826) < 0.004 else A2 if p.z < 0.785 else A, suciedad((-AX, 0.04, 0.9), 0.05, "#55524a", 0.5, 8.0)), r=(0.058, 0.054, 0.047), hombro=0.06, sem=4.0, puno=0.008)
+    pan = pantalon(uso("#3a3934", suciedad((LX, 0.045, 0.42), 0.08, "#4a4640", 0.5, 1.0)), r=1.02, sem=3.0, cadera=1.04, mat="gabardina"); botas("#231f1d", "#141210", cana=0.1)
+    ancho = lambda z: 0.012 + 0.055 * ss(1.04, 1.26, z)
+    def camisa(p, n):
+        if p.z > 1.235 and abs(p.x) < 0.028 + (p.z - 1.235) * 1.2: return (*hexc("#a9b8c4"), "algodon")   # cuello de la camisa
+        return (*hexc("#6e6a62"), "lana") if p.z > 0.9 else (*hexc("#5e5a53"), "lana")
+    ch = torso(uso(abierta(A, A2, camisa, ancho, 0.0), suciedad((0.09, 0.1, 0.98), 0.06, "#55524a", 0.5, 6.0), remiendo("f", -0.115, 0.99, 0.035, 0.035, "#4a566c", 0.1)), 0.176, 0.12, 0.85, cuello=0.02, tris=3300, sem=6.0, pecho=0.7, cintura=1.08, cadera=1.05, mat="gabardina")
+    mangas(uso(lambda p, n: A2 if p.z < 0.785 else A, suciedad((-AX, 0.04, 0.9), 0.05, "#55524a", 0.5, 8.0)), r=(0.058, 0.054, 0.047), hombro=0.06, sem=4.0, puno=0.008, mat="gabardina")
     t = arbol([ch]); orillas(t, ancho, A2, (1.02, 1.08, 1.13, 1.18, 1.23, 1.26))
-    for s in (-1, 1): duro("solapa", parche(t, (s * 0.075, 0, 1.17), (s * 0.15, 1, 0), 0.044, 0.13, 0.005, 0.003, giro=s * 0.3), A2, r_torso)
-    RO.botones(t, [(0.012, 0, z) for z in (1.03, 0.97, 0.91)], r_torso, r=0.009, color="#b0934a", mat="metal", nombre="botonU"); reflejo_espalda(t, 1.12, 0.036, 70)
-    # reloj de bolsillo con su cadena, llaves al cinto y la mascarilla
-    q = [tuple(toca(t, (x, 0, z), (0, 1, 0)) + Vector((0, 0.006, 0))) for x, z in ((0.02, 1.0), (0.045, 0.975), (0.075, 0.98), (0.1, 0.995))]; duro("cadena", F(6).tubo(q, 0.0022), "#b0934a", r_torso, liso=True, mat="metal")
+    for s in (-1, 1): duro("solapa", parche(t, (s * 0.075, 0, 1.17), (s * 0.15, 1, 0), 0.044, 0.13, 0.005, 0.003, giro=s * 0.3), A2, r_torso, mat="gabardina")
+    RO.botones(t, [(0.067, 0, z) for z in (1.03, 0.97, 0.91)], r_torso, r=0.008, color="#1c1e22", mat="plastico", nombre="botonU"); reflejo_espalda(t, 1.12, 0.036, 70)
+    for s in (-1, 1): RO.bolsillo(t, (s * 0.11, 0, 0.93), (s * 0.2, 1, 0), r_torso, 0.08, 0.085, 0.013, A, A2, nombre="bolsilloW", broche="#1c1e22", pega=0.6, mat="gabardina")
+    # el llavero de las cabinas al cinto, y la mascarilla
     f = F(8); f.toro((-0.18, 0.05, 0.835), 0.02, 0.0024, RY(PI / 2), n=18, m=5); [f.caja((-0.182, 0.035 + 0.013 * i, 0.795 + 0.004 * (i % 2)), (0.003, 0.009, 0.045), 0.001) for i in range(3)]; duro("llaves", f, "#a9a28c", r_fijo("hips"), mat="metal")
     colgada(t, "#33383a", "#8d9399", z=1.2)
+
+
+# telas reales: el detalle fino de cada una al hornear (rugosidad, metal y su trama)
+def _fx_algodon(p, nh, base, k, rug, met, curv, ao):   # tejido plano fino: trama y urdimbre, y canto algo blanqueado
+    return mezcla(base, (0.8, 0.8, 0.78), 0.18 * ss(0.12, 0.6, curv)), k * (1 + 0.05 * math.sin(p.z * 2300) * math.sin((p.x + p.y) * 2300) + 0.05 * nz(p * 140)), rug, met, nh + nvec(p * 520) * 0.04
+def _fx_lana(p, nh, base, k, rug, met, curv, ao):      # punto de lana: columnas de puntos y pelusa
+    return base, k * (0.94 + 0.2 * abs(math.sin(p.z * 900)) * abs(math.sin((p.x + p.y) * 700)) + 0.08 * nz(p * 200)), rug, met, nh + nvec(p * 330) * 0.16
+def _fx_mezclilla(p, nh, base, k, rug, met, curv, ao): # sarga en diagonal, desteñida en los cantos
+    return mezcla(base, (0.62, 0.66, 0.7), 0.3 * ss(0.1, 0.6, curv)), k * (1 + 0.08 * math.sin((p.x + p.z * 1.6) * 2400) + 0.07 * nz(p * 160)), rug, met, nh + nvec(p * 380) * 0.07
+def _fx_gabardina(p, nh, base, k, rug, met, curv, ao): # sarga apretada de uniforme: brilla un poco donde se roza
+    return base, k * (1 + 0.04 * math.sin((p.x - p.z * 1.4) * 3200) + 0.05 * nz(p * 90)), rug - 0.12 * ss(0.1, 0.5, curv), met, nh + nvec(p * 600) * 0.03
+nz, nvec = noise.noise, noise.noise_vector
+L.MATS.update({"algodon": (0.9, 0.0), "lana": (0.95, 0.0), "mezclilla": (0.85, 0.0), "gabardina": (0.72, 0.0)})
+L.MAT_FX.update({"algodon": _fx_algodon, "lana": _fx_lana, "mezclilla": _fx_mezclilla, "gabardina": _fx_gabardina})
 
 
 from personajes import CRUZ

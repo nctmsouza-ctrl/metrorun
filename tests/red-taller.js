@@ -10,7 +10,7 @@ const hasta = async (n, f, t = 15000) => { paso = n; const fin = Date.now() + t;
 async function abrir(b, url, boton) {
   const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
-  await p.goto(url + '?vocacion&prueba'); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 });
+  await p.goto(url + '?vocacion&prueba'); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await p.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); // quietos en su puesto: aquí se prueba el trato, no la ronda (tests/cuerpos-pm.js)
   await p.evaluate(() => { window._toasts = []; const f = toast; toast = (t, ...a) => { _toasts.push(t); return f(t, ...a); }; });
   await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
   await p.click('#elige .medica'); await p.click('#eligeEntrar');
@@ -83,7 +83,7 @@ async function abrir(b, url, boton) {
 
     // ---- sin servidor: las mismas reglas con el alijo propio, y lo que no cabe queda en él
     const C = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(); C.errs = []; C.on('pageerror', e => C.errs.push(e.message));
-    await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
+    await C.goto(url + '?solo&prueba'); await C.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await C.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); // quietos en su puesto: aquí se prueba el trato, no la ronda (tests/cuerpos-pm.js) await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
     const solo = await C.evaluate(() => { ciclo.alijo.abre = { taller: 2 };
       const A = ciclo.alijo, r = { gente: A.gente.join() }; Object.assign(st, { x: TAL_.x - 0.5, y: -6.85, z: TAL_.z, pm: true });
       A.stock = { ...TAL_.cuesta[1] }; alijoMejoras().find(m => m.que === 'taller').hacer(); r.nivel = tallerNivel(A);

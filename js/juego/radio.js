@@ -17,7 +17,7 @@ function radioAbrir(m){
   RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;
   if(!m){rubenHolo(null);return;}
   RADIO.quien.textContent=m.quien;RADIO.el.dataset.tono=m.urge?"peligro":"";
-  const aqui=m.quien==="RUBÉN"?rubenAqui():0;RADIO.el.dataset.modo=aqui?"persona":""; // en PM-01 habla en persona: ni radio ni holograma
+  const aqui=m.quien==="RUBÉN"?rubenAqui():typeof oficioEnPersona==="function"&&oficioEnPersona(m.quien)?1:0;RADIO.el.dataset.modo=aqui?"persona":""; // en PM-01 hablan en persona: ni radio ni holograma
   if(aqui===2)RADIO.quien.textContent="RUBÉN · DESDE LA GUARDIA";
   radioLetras(0);if(!aqui)sfx("radio");rubenHolo(aqui?null:m);
 }

@@ -23,6 +23,19 @@ const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g,
         if (!(t.y > 1.45 && t.y < 2.1 && t.x < 1.2 && t.z < 1.5)) d.malos.push(o + ' deforme');
       }
       if (new Set(Object.values(CONFIG.oficios).map(q => q.cuerpo)).size !== Object.keys(CONFIG.oficios).length) d.malos.push('dos comparten cuerpo');
+      // la ronda por su zona: se mueve, la mayor parte del tiempo está quieta y nunca se sale de la línea entre dos de sus puntos
+      d.ronda = {};
+      for (const o in CONFIG.oficios) {
+        const q = CONFIG.oficios[o], R = q.ronda, vistos = new Set(); let anda = 0, n = 0, fuera = 0;
+        if (!R) { d.malos.push(o + ' sin ronda'); continue; }
+        for (let t = 0; t < 3000; t += 0.5, n++) {
+          const w = oficioRonda(q, t, 1); vistos.add(w.x.toFixed(1) + ',' + w.z.toFixed(1)); if (w.vel) anda++;
+          const cerca = Math.min(...R.flatMap(a => R.map(b => { const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz || 1, k = Math.max(0, Math.min(1, ((w.x - a[0]) * dx + (w.z - a[1]) * dz) / L)); return Math.hypot(w.x - a[0] - k * dx, w.z - a[1] - k * dz); })));
+          fuera = Math.max(fuera, cerca);
+        }
+        d.ronda[o] = [vistos.size, +(anda / n).toFixed(2)];
+        if (vistos.size < R.length || anda / n > 0.35 || fuera > 0.01) d.malos.push(o + ' ronda rara');
+      }
       return d;
     });
     ok = !errs.length && !r.malos.length && Object.keys(r.gente).length === 3 && r.menu === 'vecina,trabajador';
