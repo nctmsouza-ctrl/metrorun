@@ -8,7 +8,7 @@ const PESP={
   apretados:{mancha:1,raiz:"hips",pecho:"hips",zanc:1.25,apoya:0.6,sube:0.15,peso:0.5,L:[["th0","kn0","an0",0,[0,0,-1]],["th1","kn1","an1",0.5,[0,0,-1]],["th2","kn2","an2",0,[0,0,-1]],["th3","kn3","an3",0.5,[0,0,-1]],
     ["shL","elL","wrL",null,[-0.6,-0.4,0.8]],["shR","elR","wrR",null,[0.6,-0.4,0.8]]],radio:1.3,grosor:{h:0.1,t:0.1,a:0.07,p:0.1,c:0.09,abL:0.1,abC:0.1,abR:0.1},debil:[[1,"caL",[0,0.05,-0.03],0.18],[2,"caC",[0,0.05,-0.03],0.18],[3,"caR",[0,0.05,-0.03],0.18]]},
   atrasado:{mancha:1.1,raiz:"hips",pecho:"sp",zanc:2.5,apoya:0.42,sube:0.28,peso:0.3,L:[["thL","knL","anL",0,[0,0,1]],["thR","knR","anR",0.12,[0,0,1]],["shL","elL","wrL",0.5,[-0.4,0,0.9]],["shR","elR","wrR",0.62,[0.4,0,0.9]]],
-    radio:1.6,debil:[[1,"ca",[0,0.06,-0.05],0.2]]},
+    radio:1.6,debil:[[1,"ca",[0,0.03,-0.16],0.24]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.4,herida:0,pecho:[0,1.2,0,0.3,0]}},
   balon:{mancha:1.15,raiz:"hips",pecho:"pan",zanc:0.95,apoya:0.62,sube:0.12,peso:0.9,L:[["thL","knL","anL",0,[-0.2,0,-1]],["thR","knR","anR",0.5,[0.2,0,-1]],["shL","elL","wrL",null,[-0.7,-0.5,0.5]],["shR","elR","wrR",null,[0.7,-0.5,0.5]]],
     radio:2,debil:[[1,"val",[0,0,-0.08],0.21]]},
   sirena:{mancha:0.6,raiz:"hips",pecho:"sp",zanc:1.5,apoya:0.6,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.5,[0,0,-1]],["shL","elL","wrL",null,[-0.5,0,0.8]],["shR","elR","wrR",null,[0.5,0,0.8]]],
@@ -48,23 +48,30 @@ const PES_POSE={
     m.man[4]=[br,-ab,alt+re*0.05,lej+Math.sin(t*3.1)*0.04];m.man[5]=[br,ab,alt-re*0.05,lej+Math.cos(t*2.7)*0.04];
   },
   atrasado(e,a,m,g,t,u,k,f){
-    const C=PES_T.atrasado,s=Math.sin(f),s2=Math.sin(f-0.7),re=Math.sin(t*2.1),x="x_m"+m.K.cab;let ja=0.05+re*0.05+k*(0.16+0.14*s);
+    // apurado y a tirones: el paso sale de golpe, la cabeza salta de un lado a otro y jadea hasta quieto. ja: cuánto abre el maletín (0 cerrado, 1 de par en par)
+    const C=PES_T.atrasado,s0=Math.sin(f),s=Math.sign(s0)*Math.sqrt(Math.abs(s0)),s2=Math.sin(f-0.7),caza=e.prov>0,x="x_m"+m.K.cab,h=m.K.h,ai=Math.sin(t*(caza?11:6.5));
+    let ja=0.16+0.09*ai+k*0.4*Math.max(0,s0);const cierra=(w,c)=>1-_ps(1-Math.abs(w-c)/0.09); // la tapa cae en el instante c y vuelve a abrirse
+    h.sp.scale.set(1-0.03*ai,1,1-0.03*ai);h.pe.scale.set(1+0.065*ai,1+0.03*ai,1+0.05*ai); // el pecho se infla y la guata se hunde
     // el lomo se arquea y se estira como látigo: cadera, cintura y pecho van uno detrás del otro
-    g("sp",s*0.19*k+re*0.015,s2*0.05*k);g("pe",-s2*0.17*k-re*0.02,-s2*0.06*k);g("hips",-s*0.12*k,0,Math.cos(f)*0.05*k);m.o[1]=Math.cos(f)*0.06*k+re*0.006;
+    g("sp",s*0.25*k+ai*0.02,s2*0.08*k);g("pe",-s2*0.24*k-ai*0.03,-s2*0.09*k);g("hips",-s*0.17*k,0,Math.cos(f)*0.09*k);m.o[1]=Math.cos(f)*0.085*k+ai*0.006;
     const de=0.12+0.3*Math.max(0,Math.sin(f+3.1))*k+Math.sin(t*1.7)*0.06;g("xdL",-de);g("xeL",-de*1.2);g("xpL",-de*0.4);
-    // quieto, cada tanto mira la hora
-    const ho=e.prov>0||k>0.1||a.acc!=="anda"?0:Math.min(_ps(((t*0.13)%1-0.6)/0.06),1-_ps(((t*0.13)%1-0.85)/0.06));if(ho>0){m.man[2]=[ho,-0.1,1.12,-0.74];g("cu",-0.25*ho);g("ca",-0.2*ho,0.25*ho);m.rap=8;}
-    g("cu",0.1+s*0.1*k);g("ca",0.1,Math.sin(t*0.9)*0.35*(1-k),Math.sin(t*1.3)*0.1);const vu=-0.75*Math.min(1,m.va/9);g("cor",vu+Math.sin(t*9)*0.1*k,0,Math.sin(t*2)*0.08);g("cre",vu*0.8,0,Math.sin(t*2.4)*0.15);
+    // quieto, a cada rato mira la hora y golpea el piso con el mazo, impaciente
+    const ho=caza||k>0.1||a.acc!=="anda"?0:Math.min(_ps(((t*0.17)%1-0.5)/0.05),1-_ps(((t*0.17)%1-0.85)/0.05));if(ho>0){m.man[2]=[ho,-0.1,1.12,-0.74];m.man[3]=[ho,0.32,0.2+0.11*Math.abs(Math.sin(t*8)),-0.42];g("cu",-0.25*ho);g("ca",-0.2*ho,0.25*ho);m.rap=14;}
+    // la cabeza cambia de rumbo de golpe y se queda ahí un momento
+    const n=Math.floor(t*(caza?2.6:1.3)),q0=(1-0.75*k)*(1-ho)*(caza?0.5:1);g("ca",(pesAzar(n,3)-0.5)*0.3*q0,(pesAzar(n,1)-0.5)*1.3*q0,(pesAzar(n,2)-0.5)*0.7*q0);g("cu",0.1+s*0.13*k);if(!ho)m.rap=16;
+    let tic=caza?0.3:0.62;
     switch(a.acc){
-      case"patea":{const q=_ps(u/0.2);ja=0.3*q;m.o[1]=-0.2*q;g("hips",-0.16*q);g("cu",-0.15*q);g("ca",0.35*q);const w=u/C.patea;for(const [x,y] of [[0.22,0.45],[0.55,0.78]])if(w>x&&w<y){const z=(w-x)/(y-x);m.man[3]=[1,0.32,0.2+Math.sin(Math.min(1,z*1.15)*Math.PI)*0.62,-0.42];m.rap=30;}break;}
-      case"carga":ja=0.6;m.o[1]-=0.1;g("cu",-0.1);g("ca",0.3);m.rap=20;break;
-      case"derrapa":{const q=_ps((u-0.1)/0.35);m.man[3]=[1-_ps((u-0.6)/0.15),lerp(1.05,-0.75,q),0.62,lerp(-0.1,-1.05,q)];g("hips",0,0,-0.22);g("sp",0,lerp(-0.5,0.5,q));m.o[1]=-0.16;m.rap=26;break;}
-      case"maletin":{const v=C.maletin,q=_ps(u/(v*0.75)),w=_ps((u-v*0.86)/0.12);ja=0.15+0.55*w;g("hips",0.35*q*(1-w));g("sp",0.45*q-0.75*w);g("ca",-0.2*q);m.man[3]=[1-_ps((u-v-0.2)/0.25),lerp(0.36,0.14,w),lerp(0.2+1.75*q,0.14,w),lerp(-0.35,-1.15,w)];m.man[2]=[0.8*q*(1-w),-0.4,1.1,-0.5];m.rap=w>0?34:14;break;}
-      case"amaga":{const l=(u<C.amaga*0.45?1:-1);ja=0.35;m.o[1]-=0.1;g("hips",0,0,0.2*l*Math.sin(t*5));g("sp",0,0.25*l);m.man[3]=[0.7,0.5,0.75,-0.35];m.rap=18;break;}
-      case"aturdido":{ja=0.35+0.1*Math.sin(t*2);m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);break;}
-      case"recupera":m.o[1]=-0.12;g("cu",-0.2);ja=0.3;break;
+      // aviso: se agazapa con el lomo arriba y golpea dos veces el suelo; con cada golpe, el maletín se cierra de un mordisco
+      case"patea":{const q=_ps(u/0.2),w=u/C.patea,G=[[0.22,0.45],[0.55,0.78]];ja=0.95*q;m.o[1]=-0.24*q;g("hips",-0.26*q);g("sp",0.12*q);g("cu",-0.1*q);g("ca",0.3*q);m.rap=30;tic=0.14;
+        G.forEach(([x,y],i)=>{ja*=cierra(w,y);if(w>x&&w<y){const z=(w-x)/(y-x);m.man[3]=[1,0.32,0.2+Math.sin(Math.min(1,z*1.15)*Math.PI)*0.7,-0.42];}if(w>=y&&w<y+0.15&&m.mordio!==a.n*2+i){m.mordio=a.n*2+i;pesOye(e,"broche",1.3);pesOye(e,"pisada",0.8);}});break;}
+      case"carga":ja=0.85+0.15*Math.sin(t*22);m.o[1]-=0.1;g("cu",-0.1);g("ca",0.25,0,Math.sin(t*17)*0.12);m.rap=24;tic=0.1;break;
+      case"derrapa":{const q=_ps((u-0.1)/0.35);ja=0.7;m.man[3]=[1-_ps((u-0.6)/0.15),lerp(1.05,-0.75,q),0.62,lerp(-0.1,-1.05,q)];g("hips",0,0,-0.22);g("sp",0,lerp(-0.5,0.5,q));m.o[1]=-0.16;m.rap=26;break;}
+      case"maletin":{const v=C.maletin,q=_ps(u/(v*0.75)),w=_ps((u-v*0.86)/0.12);ja=0.15+0.85*q*(1-w);g("hips",0.35*q*(1-w));g("sp",0.45*q-0.75*w);g("ca",-0.1*q);m.man[3]=[1-_ps((u-v-0.2)/0.25),lerp(0.36,0.14,w),lerp(0.2+1.75*q,0.14,w),lerp(-0.35,-1.15,w)];m.man[2]=[0.8*q*(1-w),-0.4,1.1,-0.5];m.rap=w>0?34:14;break;}
+      case"amaga":{const l=(u<C.amaga*0.45?1:-1);ja=0.35+0.3*Math.sin(t*20);m.o[1]-=0.1;g("hips",0,0,0.2*l*Math.sin(t*5));g("sp",0,0.25*l);m.man[3]=[0.7,0.5,0.75,-0.35];m.rap=20;break;}
+      case"aturdido":{ja=0.7+0.1*Math.sin(t*2);m.o[1]=-0.24;g("hips",0.1,0,Math.sin(t*2.6)*0.08);g("cu",-0.35+Math.sin(t*3.1)*0.2,0,Math.sin(t*2.2)*0.3);g("ca",0,Math.sin(t*2.7)*0.4);m.rap=9;tic=0.9;break;}
+      case"recupera":m.o[1]=-0.12;g("cu",-0.2);ja=0.4;break;
     }
-    g(x,-ja);
+    ja=clamp(ja,0,1.05);g(x,0.56-ja);g("ca",-0.2+ja*0.5);pesTic(e,m,tic); // el modelo viene abierto 0,56; al abrir, sube también la tapa de arriba
   },
   balon(e,a,m,g,t,u,k,f){
     const C=PES_T.balon,s=Math.sin(f),caza=e.prov>0;g("hips",0,-s*0.08*k,s*0.1*k);g("pan",0.06,0,-s*0.06*k);g("pe",Math.sin(t*1.4)*0.02);g("ca",0,Math.sin(t*0.7)*0.3);m.o[1]=-Math.abs(Math.cos(f))*0.03*k;m.infla=1+Math.sin(t*1.4)*0.012;

@@ -28,12 +28,12 @@ const PES_SANA=new Float32Array(GOLPE_N*4);
 function pesTrae(k){
   const V=PESV.L[k]||(PESV.L[k]={k,listo:false});
   return V.pide||(V.pide=_trajeArchivo("t_p_"+k).then(()=>{
-    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max;
+    const g=glbGeometry("t_p_"+k),u=g.userData,mt=matPiel(g,true,undefined,false),antes=mt.onBeforeCompile,HU=u.extras.hu,PU=u.extras.pu,n=u.huesos.length,MAX=(PESP[k]||{}).max||PESV.max,PI=PESP[k]?.piel,PIC=PI?.comun; // piel de jefe; comun: con las heridas de cada una
     return Promise.resolve(u.lista).then(()=>{
       const tex=new THREE.DataTexture(new Float32Array(MAX*(n*16+GOLPE_N*4)),n*4+GOLPE_N,MAX,THREE.RGBAFormat,THREE.FloatType);
       mt.onBeforeCompile=sh=>{antes(sh);pesPiel(sh,tex);
         // la parte decimal de la fila es el tono propio de cada una: más clara u oscura, más fría o cálida
-        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*.74;\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PESP[k]?.piel)pesHeridas(sh);};mt.customProgramCacheKey=()=>"pes";if(PESP[k]?.piel)V.piel=jefePiel(mt,PESP[k].piel);
+        sh.fragmentShader="varying float pesTono;varying vec4 pesTinte;\n"+sh.fragmentShader.replace("totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r","totalEmissiveRadiance+=diffuseColor.rgb*max(0.,texture2D(roughnessMap,vUv).r-.25)*1.33").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=mix(vec3(.62,.7,.84),vec3(1.22,1.08,.9),fract(pesTono*3.7))*(.82+.36*fract(pesTono*9.1))*"+(PIC?".98":".74")+";\n#ifdef USE_ROUGHNESSMAP\nfloat pesPiel_=texture2D(roughnessMap,vUv).r;pesPiel_=smoothstep(.05,.1,pesPiel_)*(1.-smoothstep(.2,.3,pesPiel_));diffuseColor.rgb*=mix(pesTinte.rgb,mix(vec3(.56,.44,.36),vec3(1.),pesTinte.a),pesPiel_);\ndiffuseColor.rgb=mix(mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,pesTinte.a<1.5&&pesTinte.r+pesTinte.g+pesTinte.b!=3.?.6:1.),diffuseColor.rgb,pesPiel_);\n#endif");if(!PI||PIC)pesHeridas(sh);};mt.customProgramCacheKey=()=>"pes";if(PIC)jefePiel(mt,PI);else if(PI)V.piel=jefePiel(mt,PI);
       const so=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});so.onBeforeCompile=sh=>pesPiel(sh,tex);so.customProgramCacheKey=()=>"pes";
       const ori={};for(const h in HU)ori[h]=HU[h].slice(1);
       Object.assign(V,{geo:g,mt,tex,n,HU,ori,nom:u.huesos,idx:Object.fromEntries(u.huesos.map((h,i)=>[h,i])),PU,radio:(PESP[k]||{}).radio||g.boundingSphere.radius,alto:g.boundingSphere.center.y,cae:pesUniones(HU,PU,ori,u.huesos,(PESP[k]||{}).firmes),gr:u.huesos.map(h=>{const G=(PESP[k]||{}).grosor;return G?G[h]??G[h[0]]??0.07:0.07;})});
@@ -107,7 +107,7 @@ function pesApunta(e,ox,oy,oz,dx,dy,dz){
 function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,...o});}
 const PES_SON={
   apretados:{jalon:[["ruge",0.5],["plastico",0.8]],azote:[["ruge",0.8]],frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
-  atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.8]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["grunido",0.6]]},
+  atrasado:{amaga:[["skid",0.5],["broche",0.9]],patea:[["grunido",0.7]],carga:[["broche",1.2],["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["cruje",0.8]]},
   balon:{panza:[["grunido",1.1]],rebota:[["valvula",0.7],["plastico",1.2]],bote:[["gas",0.8]],aplasta:[["martillazo",1.2],["pisada",1.6]],silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
   sirena:{toma:[["inhalan",0.7]],llora:[["grito",1]],alza:[["inhalan",1]],grita:[["grito",2.2]]},
   dearriba:{encoge:[["cruje",1]],brinca:[["grunido",1]],reves:[["cruje",1.1]],polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
@@ -116,6 +116,9 @@ const PES_SON={
   manoteo:{encoge:[["monedas",0.7],["cruje",0.4]],brinca:[["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
 };
 function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
+
+// El Atrasado se oye antes de verlo: el reloj que lleva en la muñeca. cada: segundos entre un golpe y otro
+function pesTic(e,m,cada){const t=performance.now()/1000;if(t<(m.ticT||0))return;m.ticT=t+cada;m.tic=!m.tic;pesOye(e,"tictac",0.8,{tac:m.tic});}
 
 /* ---- golpes y efectos ---- */
 function pesImpacto(e,zona){

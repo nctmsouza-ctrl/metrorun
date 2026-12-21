@@ -5,6 +5,7 @@
 "use strict";
 const JPI={tex:null,
   // grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto baja la aspereza en las zonas húmedas · luz: cuánta luz cruza el plástico
+  // comun: true en las Pesadillas chicas, que se dibujan en lote: las heridas de bala las pone pesHeridas, una por criatura, y no esta (pesadillas-vista.js)
   // doble: se dibuja también el revés (telas que cuelgan) · sangre: color de las heridas · pecho: [x, y, z, radio, cuánto se hincha]
   base:{grano:5,hondo:0.0022,mojado:0.35,luz:0,doble:true,herida:1,sangre:0x3a0508,pecho:[0,1.3,0,0.3,0.012]}};
 function jefeDetalle(){
@@ -21,11 +22,11 @@ ${GOLPE_GLSL}vec3 jTri(vec3 p,vec3 w){return texture2D(jTex,p.zy).rgb*w.x+textur
 function jefePiel(m,o){
   if(m.userData.jefe)return m.userData.jefe;
   const O={...JPI.base,...o},P=O.pecho,U={jTex:{value:jefeDetalle()},jA:{value:new THREE.Vector4(O.grano,O.hondo,O.mojado,O.luz)},jB:{value:new THREE.Vector4(0,0,1,0)}, // jB: herida, hinchado, brillo propio, escala del mundo
-    jSangre:{value:new THREE.Color(O.sangre)},jGol:{value:Array.from({length:GOLPE_NJ},()=>new THREE.Vector4())},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
+    jSangre:{value:new THREE.Color(O.sangre)},jGol:{value:Array.from({length:GOLPE_NJ},()=>new THREE.Vector4(0,0,0,0))},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
   m.onBeforeCompile=sh=>{antes.call(m,sh);Object.assign(sh.uniforms,U);
     sh.vertexShader="uniform vec4 jB,jPecho;varying vec3 vJP,vJN;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  vJP=position;vJN=normal;{vec3 q=(position-jPecho.xyz)/jPecho.w;transformed+=q*2.3*jB.y*exp(-dot(q,q));}`) // se abre desde el centro del pecho: por la normal, al botar el aire las piezas delgadas (puertas, tiradores, pelo) se encogían;
-    sh.fragmentShader=JPI_GLSL+sh.fragmentShader
+    sh.fragmentShader=(O.comun?JPI_GLSL.replace(GOLPE_GLSL,""):JPI_GLSL)+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
  vec3 jW=pow(abs(normalize(vJN)),vec3(4.));jW/=jW.x+jW.y+jW.z;
  vec3 jF=jTri(vJP*jA.x,jW),jG=jTri(vJP*jA.x*.23+.37,jW);
@@ -42,7 +43,7 @@ function jefePiel(m,o){
  float jHe=0.;
  if(jB.x>0.){float q=jG.g*.55+jG.b*.45+.18*(jF.r-.5),u=mix(.95,.5,jB.x);jHe=smoothstep(u,u+.07,q)*(jPie+.7*jTel+.5*jPla+.45*jDur);float b=smoothstep(u-.09,u,q)*(jPie+.5*jPla);
   diffuseColor.rgb=mix(diffuseColor.rgb*mix(vec3(1.),vec3(.62,.42,.42),b),jSangre*(.7+.9*jF.r),jHe);roughnessFactor=mix(roughnessFactor,.26,jHe);}
- {vec2 h=vec2(0.);for(int i=0;i<${GOLPE_NJ};i++)h=max(h,golUna(vJP,jGol[i]));${golpeMancha("h")}roughnessFactor=mix(roughnessFactor,.24,h.x);metalnessFactor*=1.-h.x;}`)
+ ${O.comun?"":`{vec2 h=vec2(0.);for(int i=0;i<${GOLPE_NJ};i++)h=max(h,golUna(vJP,jGol[i]));${golpeMancha("h")}roughnessFactor=mix(roughnessFactor,.24,h.x);metalnessFactor*=1.-h.x;}`}`)
       .replace("#include <clearcoat_normal_fragment_begin>",`{vec3 a=dFdx(vViewPosition),b=dFdy(vViewPosition);vec3 r1=cross(b,normal),r2=cross(normal,a);float d=dot(a,r1);vec2 g=(jD-1.4*vec2(dFdx(jHe),dFdy(jHe)))*jA.y*jB.w*jCe;
  vec3 n=abs(d)*normal+sign(d)*(g.x*r1+g.y*r2);float l=length(n);if(l>1e-9)normal=normalize(mix(normal,n/l,.9));
  vec3 v=fwidth(normal);roughnessFactor=sqrt(min(1.,roughnessFactor*roughnessFactor+min(.45,dot(v,v)*.9)));}
@@ -55,7 +56,7 @@ function jefePiel(m,o){
 vec3 totalDiffuse =`)
       .replace("*cvBorde;","*cvBorde*smoothstep(.01,.06,dot(diffuseColor.rgb,vec3(.33)));") // el borde de luz fría pintaba de azul el pelo negro
       .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");};
-  m.customProgramCacheKey=()=>"jefe:"+clave;m.needsUpdate=true;
+  m.customProgramCacheKey=()=>(O.comun?"jefecomun:":"jefe:")+clave;m.needsUpdate=true;
   return m.userData.jefe={U,O,
     // res: -1 a 1, adentro o afuera el aire · brillo: cuánto alumbra lo que tiene luz propia
     mueve(e,res=0,brillo=1){const q=U.jB.value,he=O.herida*clamp((0.92-e.hp/e.max)/0.85,0,1);q.x+=(he-q.x)*0.06;q.y=P[4]*res;q.z=brillo;q.w=e.sc||e.g.scale.x;}};
