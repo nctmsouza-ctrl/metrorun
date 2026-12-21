@@ -1,0 +1,1 @@
+{"name":"metrorunners-tester","private":true,"description":"Claude que juega y anota bugs. Aparte del juego: node tools/tester/tester.js","dependencies":{"@anthropic-ai/sdk":"^1.23.0"}}
