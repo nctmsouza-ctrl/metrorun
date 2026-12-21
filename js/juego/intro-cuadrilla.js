@@ -34,7 +34,24 @@ const introSuelta=K=>{for(const A of [K.armL,K.armR]){A.el.rotation.set(0,0,0);A
 /* ---- los cuatro ---- */
 const INT_FLAIL=(t,k)=>({shLX:1.6+0.9*Math.sin(t*17),shRX:1.4-0.9*Math.sin(t*15+1),shLZ:-0.9,shRZ:0.9,elL:0.5,elR:0.6,thLX:0.7*Math.sin(t*14),thRX:-0.6*Math.sin(t*13),knL:0.8,knR:1,spRX:0.35*k,chRX:0.3*k,hdRX:0.4*k});
 // cómo muere cada uno: v: m/s hacia los jugadores, de costado y hacia arriba · tiembla: s que lo sostiene la corriente
-const INT_MUERE={ariete:{v:[2.4,2.6,4.6]},tendido:{v:[0,0,0],tiembla:0.95},ahogado:{v:[2.2,-5,2.2]},sudario:{v:[1.5,7,3.4]}};
+const INT_MUERE={ariete:{v:[2.4,2.6,4.6]},tendido:{v:[0,0,0],tiembla:0.6},ahogado:{v:[2.2,-5,2.2]},sudario:{v:[1.5,7,3.4]}};
+// qué hace cada uno hasta que lo alcanzan: [s de la escena, m hacia los jefes, m al costado, cómo]. Entre un punto y el que sigue va corriendo o caminando, según lo que alcance.
+// tira: de pie · baja: rodilla al suelo, disparando · recarga: cambia el cargador, agachado · corre: sin disparar. Los últimos segundos son respecto del golpe ("g")
+const INT_HACE=[
+  [[0,1.6,-0.6,"tira"],[4,1.6,-0.6,"baja"],[7,1.6,-0.6,"tira"],[8.4,2.6,0.9,"tira"],[11,2.6,0.9,"recarga"],[13,1.2,0.4,"tira"],[17,1.2,-1,"baja"],[20.5,1.2,-1,"tira"],[22.2,2.8,0.6,"tira"],[24,1.9,-0.4,"recarga"],["g",-1.7,1.9,-0.4,"tira"],["g",-0.25,0,0,"tira"]],
+  [[0,0.4,0.8,"baja"],[5,0.4,0.8,"tira"],[8.2,2.2,-0.7,"tira"],[10,2.2,-0.7,"baja"],[13,0.6,-1.2,"recarga"],[15.5,1.8,0.6,"tira"],[19,1.8,0.6,"baja"],[22.5,0.8,1.3,"tira"],[25,2.4,1.3,"baja"],["g",-1.5,2.4,1.3,"tira"],["g",-0.7,0,0,"corre"]],
+  [[0,1.4,0.5,"tira"],[3.4,1.4,0.5,"recarga"],[5.4,2.4,-0.5,"tira"],[9,0.7,0.9,"baja"],[12,2.1,0.9,"tira"],[16,2.1,-0.7,"baja"],[19.5,0.6,-0.7,"tira"],[22.4,1.6,0.8,"baja"],[24.6,2.6,-0.4,"tira"],["g",-3,2.6,-0.4,"recarga"],["g",-1.6,1.2,1.4,"tira"],["g",-0.3,0,0,"tira"]],
+  [[0,0.8,-1,"tira"],[4.6,2.2,0.3,"tira"],[7.6,2.2,0.3,"baja"],[10.4,0.9,-1.1,"tira"],[14,0.9,-1.1,"recarga"],[16.4,2.4,0.7,"tira"],[21,1.2,0.7,"baja"],[23.4,2.6,-0.6,"tira"],["g",-4,2.6,-1.6,"baja"],["g",-2,2.6,-1.6,"corre"],["g",-0.6,0,0,"tira"]]
+].map((L,i)=>L.map(q=>q[0]==="g"?[INT_.caen[INT_JEFE_DE[i]].t+q[1],q[2],q[3],q[4]]:q));
+const INT_PASO_T=1.25; // s que se toma, como mucho, en llegar al punto que sigue
+// dónde está el número i a los t segundos, respecto de su puesto: {f: m hacia los jefes, l: al costado, como}
+function introCuaVa(i,t){
+  const L=INT_HACE[i];let n=0;while(n<L.length-1&&t>=L[n+1][0])n++;
+  const p=L[n],q=L[n+1],d=q?Math.min(INT_PASO_T,q[0]-p[0]):1,k=q?suave((t-q[0]+d)/d):0,va=q&&k>0;
+  return{f:va?lerp(p[1],q[1],k):p[1],l:va?lerp(p[2],q[2],k):p[2],como:va&&k<0.9&&(p[3]!=="tira"&&p[3]!=="corre")?"tira":p[3],desde:t-p[0]};
+}
+// las manos al cambiar el cargador: baja el arma, la izquierda va al chaleco y vuelve
+const introCuaCarga=u=>{const k=clamp(u/0.25,0,1)*(1-clamp((u-1.75)/0.25,0,1)),m=Math.sin(clamp((u-0.3)/1.2,0,1)*Math.PI);return{w:0.9*k,P:{shRX:0.75,elR:1.35,shRZ:0.12,shLX:0.95-0.75*m,elL:1.25+0.35*m,shLZ:-0.1-0.2*m,hdRX:0.38,chRX:0.14}};};
 function introCuaUno(i){
   const voc=introElenco().cuatro[i],c=introCuerpo("cua"+i,voc,2);
   if(!c.listo){const a=armasDe(voc);c.arma=a.find(k=>CONFIG.armas[k].ranura==="principal")||a[0]||"pistol";vestirArma(c.K,c.arma);c.K.llevaT=1;c.listo=true;}
@@ -50,7 +67,7 @@ function introListos(){
 function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   const {K,s}=c;if(K.player.parent!==scene)scene.add(K.player);K.player.visible=true;
   let d=face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,9*dt);s.pface=s.face;
-  Object.assign(s,{x,y,z,vx,vz,vy,onGround:!vy,camina:!vy&&Math.hypot(vx,vz)>0});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
+  Object.assign(s,{x,y,z,vx,vz,vy,onGround:!vy,camina:!vy&&Math.hypot(vx,vz)>0&&Math.hypot(vx,vz)<2.6});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
 }
 const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.pega=false;c.dir=null;}}};
 // dónde está el cuerpo del número i: para la cámara
@@ -59,17 +76,20 @@ function introCuadrilla(t,dt){
   for(let i=0;i<4;i++){
     const k=INT_JEFE_DE[i],c=introCuaUno(i),Q=introCaeEn(k),M=INT_MUERE[k],y0=groundYAt(Q.x,Q.z,0.5),u=t-Q.t,ax=-Math.cos(Q.a),az=-Math.sin(Q.a),e=enemies.find(INT_ES[k]),tb=M.tiembla||0;
     const mx=e?e.x:Q.x-ax*8,mz=e?e.z:Q.z-az*8,cara=Math.atan2(-(mx-Q.x),-(mz-Q.z)),K=c.K;
-    if(u<0){ // sostiene la línea; al final retrocede un par de pasos sin dejar de tirar
-      const r=0.9*(1-suave((u+3)/2.6)),vr=u>-3&&u<-0.4?0.35:0;K.gesto=null;c.s.inmovil=false;c.pega=false;
-      introCuaPon(c,Q.x-ax*r,y0,Q.z-az*r,cara,dt,ax*vr,az*vr);c.s.aimT=0.3;K.alza=0.12;K.patada=(K.patada||0)*Math.exp(-14*dt);
-      if(t>1.4&&(c.tiro=(c.tiro??0.3*i)-dt)<=0){ // ráfagas cortas, a lo que tenga más cerca
+    if(u<0){ // sostiene la línea sin quedarse quieto (INT_HACE)
+      const a=introCuaVa(i,t),b=introCuaVa(i,t+0.05),w=m=>({x:Q.x-ax*m.f-az*m.l,z:Q.z-az*m.f+ax*m.l}),A=w(a),B=w(b),vx=(B.x-A.x)/0.05,vz=(B.z-A.z)/0.05,hv=Math.hypot(vx,vz),corre=a.como==="corre"&&hv>1.5,carga=a.como==="recarga"&&a.desde<2;
+      const duele=INT_JEFE_DE.findIndex((q,n)=>n!==i&&t>INT_.caen[q].t+0.12&&t<INT_.caen[q].t+0.75),D=duele>=0&&introCaeEn(INT_JEFE_DE[duele]); // cae un compañero: lo mira un instante
+      const yA=groundYAt(A.x,A.z,y0+0.5),mira=corre?Math.atan2(-vx,-vz):D?Math.atan2(-(D.x-A.x),-(D.z-A.z)):Math.atan2(-(mx-A.x),-(mz-A.z));
+      c.s.inmovil=false;c.pega=false;K.gesto=carga?introCuaCarga(a.desde):null;c.s.sigilo=(a.como==="baja"||a.como==="recarga")&&hv<3;
+      introCuaPon(c,A.x,yA,A.z,mira,dt,vx,vz);c.s.aimT=corre||carga?0:0.3;K.alza=0.12;K.patada=(K.patada||0)*Math.exp(-14*dt);
+      if(!corre&&!carga&&!D&&t>1.4&&(c.tiro=(c.tiro??0.3*i)-dt)<=0){ // ráfagas cortas, a lo que tenga más cerca
         c.n=(c.n||0)+1;c.tiro=c.n%4?0.17+0.05*i:0.7+Math.random()*0.6;
         const o=u<-4?enemies.reduce((m,q)=>q.isBoss||Math.abs(Math.atan2(Math.sin(Math.atan2(q.z-Q.z,q.x-Q.x)-Q.a),Math.cos(Math.atan2(q.z-Q.z,q.x-Q.x)-Q.a)))>0.7?m:!m||Math.hypot(q.x-Q.x,q.z-Q.z)<Math.hypot(m.x-Q.x,m.z-Q.z)?q:m,null)||e:e;
-        if(o)HUV.disparo({x:c.s.x,y:y0,z:c.s.z,g:{visible:true,rotation:{y:c.s.face}},zm:{K}},o.x+(Math.random()-0.5),(o.y||0)+(o.air||0)+(o.isBoss?2.6:1.1),o.z+(Math.random()-0.5),c.arma,false);K.patada=1;
+        if(o)HUV.disparo({x:c.s.x,y:yA,agacha:c.s.sigilo,z:c.s.z,g:{visible:true,rotation:{y:c.s.face}},zm:{K}},o.x+(Math.random()-0.5),(o.y||0)+(o.air||0)+(o.isBoss?2.6:1.1),o.z+(Math.random()-0.5),c.arma,false);K.patada=1;
       }
       continue;
     }
-    if(!c.pega&&INT.fase===INT_F.cine){c.pega=true;introCuaGolpe(k,Q.x,y0,Q.z,ax,az);}
+    c.s.sigilo=false;if(!c.pega&&INT.fase===INT_F.cine){c.pega=true;introCuaGolpe(k,Q.x,y0,Q.z,ax,az);}
     const w=u-tb,vx=ax*M.v[0]-az*M.v[1],vz=az*M.v[0]+ax*M.v[1],vuela=M.v[2]>0?0.36:0,fin=vuela?0.62:0,X=Q.x+vx*fin,Z=Q.z+vz*fin,piso=groundYAt(X,Z,y0+0.5);
     if(w<0&&INT.fase===INT_F.cine){ // la corriente lo levanta y lo sacude
       const h=0.55*Math.sin(Math.PI*clamp(u/tb,0,1));K.gesto={w:1,P:{...INT_FLAIL(t*2.4,1),shLZ:-1.3,shRZ:1.3,spRX:0.45}};c.s.aimT=0;introCuaPon(c,Q.x+0.05*Math.sin(t*61),y0+h,Q.z+0.05*Math.sin(t*53),c.s.face,dt,0,0,0.01);

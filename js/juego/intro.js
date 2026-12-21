@@ -81,7 +81,7 @@ function introPaso(p,dt,js){
     if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
-  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3)n++;p.punto.set(j.id,n);}
+  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3){n++;if(j.st.hp>0)j.st.hp=Math.min(hpMax(j.prog),j.st.hp+INT_.cura);}p.punto.set(j.id,n);}
   p.tras=F.reduce((a,j)=>!a||j.intU<a.intU?j:a,null); // los jefes van por el último
   if(!F.length||p.t>INT_.tope){introTermina(p);return"";}
   introGrupos(p,F);introDirige(p,F,dt);

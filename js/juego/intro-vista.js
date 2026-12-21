@@ -36,7 +36,7 @@ function introEmpezar(resume){ // la llama startGame
   introFuera3D();introSordo(0);
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
-  Object.assign(INT,{fase:0,t:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
+  Object.assign(INT,{fase:0,t:0,seg:-1,corre:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
@@ -44,7 +44,8 @@ function introEmpezar(resume){ // la llama startGame
 }
 function introRed(r){
   const p=INT.p;p.fase=r.fase;p.unico=r.unico;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
-  if(r.fase===INT_F.cine&&Math.abs(r.t-INT.t)>1.6)INT.t=r.t;
+  if(r.fase!==INT_F.cine)INT.seg=-1;
+  else if(r.t!==INT.seg){INT.seg=r.t;INT.corre=r.t-CONFIG.red.retraso-(INT.fase===INT_F.cine?INT.t:0);} // recién cambió de segundo: a esa hora van los jefes que se ven aquí
   if(introActiva(p))RUBEN_RADIO.inicio=0;
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
@@ -177,7 +178,11 @@ function updIntro(dt){
       introOjos(0);intDice.textContent="";intSalta.textContent=enRed&&$("invita").hidden&&red.id!==introPrimero()?"ESPERANDO A QUE PARTA LA PARTIDA":"";
       const ya=introListos();if(!enRed){if(ya&&!paused)INT.p.fase=INT_F.cine;}
       else if(ya&&!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}
-    }else{if(!red.pausa&&!(paused&&!enRed))INT.t+=dt;introMira(dt);}
+    }else{
+      const antes=INT.t;if(!red.pausa&&!(paused&&!enRed))INT.t+=dt;
+      if(enRed&&INT.corre){const c=Math.abs(INT.corre)>0.6?INT.corre:clamp(INT.corre,-0.3*dt,0.3*dt);INT.t=Math.max(0,INT.t+c);INT.corre-=c;} // el mismo reloj del servidor: el golpe del jefe y la caída, juntos
+      introMira(dt,Math.min(antes,INT.t));
+    }
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);
   if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar

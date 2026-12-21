@@ -17,7 +17,9 @@ function radioAbrir(m){
   RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;
   if(!m){rubenHolo(null);return;}
   RADIO.quien.textContent=m.quien;RADIO.el.dataset.tono=m.urge?"peligro":"";
-  radioLetras(0);sfx("radio");rubenHolo(m);
+  const aqui=m.quien==="RUBÉN"?rubenAqui():0;RADIO.el.dataset.modo=aqui?"persona":""; // en PM-01 habla en persona: ni radio ni holograma
+  if(aqui===2)RADIO.quien.textContent="RUBÉN · DESDE LA GUARDIA";
+  radioLetras(0);if(!aqui)sfx("radio");rubenHolo(aqui?null:m);
 }
 // lo que falta por decir ocupa su lugar sin verse: la ventanita no cambia de tamaño al escribir
 function radioLetras(n){

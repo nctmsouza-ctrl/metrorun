@@ -65,5 +65,5 @@ function oficioInstalar(L){
 let oficioT=0;
 function updOficio(dt){
   if(!started||paused||!esSobreviviente(prog.voc)||escenas.current==="superficie"||introActiva(INT.p)||INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){oficioT=0;return;}
-  if((oficioT+=dt)>2)rubenDice("oficio_ven");
+  if((oficioT+=dt)>2&&!["oficio_ven","oficio_aqui"].some(k=>RUBEN_RADIO.dichas.has(k)))rubenDice(rubenAqui()===1?"oficio_aqui":"oficio_ven"); // si ya estás con él, no te llama
 }

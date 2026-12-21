@@ -8,7 +8,8 @@
 const RUBEN_GUION={
   salida_base:{voz:1,txt:"Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?"},
   // la vocación, en PM-01 (vocacion-ruben.js). Solo escritas
-  oficio_ven:{txt:"Tú, con el filtro de Elías. Ven a la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
+  oficio_aqui:{txt:"Y tú traes puesto el filtro de Elías. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
+  oficio_ven:{txt:"Tú, con el filtro de Elías. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
   oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
   oficio_afuera:{txt:"Oye, sin oficio ahí afuera no duras. Baja a PM-01 y habla conmigo: te paso un traje."},
   // misión 1: la torre médica
@@ -48,6 +49,8 @@ const RUBEN_GUION={
   jefe_horapunta3:{urge:1,txt:"Le queda poco y lo sabe. Encadena todo. Aguanten hasta que se rinda y denle a las luces."}
 };
 const RUBEN_RADIO={el:null,foto:null,vids:{},va:null,dichas:new Set(),inicio:0};
+// dónde está Rubén para mí. 0: lejos, habla por radio · 1: a su lado · 2: en PM-01, pero no junto a él
+const rubenAqui=()=>!started||!enMetro(players[0])?0:Math.hypot(st.x-CONFIG.ruben.x,st.z-CONFIG.ruben.z)<CONFIG.ruben.cerca?1:2;
 // cada evento sale con holograma una vez por partida. repite: si la misión se hace de nuevo, la instrucción vuelve, pero solo escrita
 function rubenDice(ev,repite){
   const R=RUBEN_RADIO,g=RUBEN_GUION[ev],ya=R.dichas.has(ev);

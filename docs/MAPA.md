@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 95 KB, 1072 líneas
+## js/config.js — 94 KB, 1080 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -26,9 +26,9 @@ _medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
 _armas y munición: los números están en CONFIG (js/config.js)_
 `RAN:19` `VIEJAS:30` `DEFAULT_ROLE:44` `MOCH:54` `ponerNivel:61` `rejilla:63` `add:79` `spend:88` `equipar:98` `darArma:104` `intentar:112` `tomarOtra:123` `ponerEnRanura:128` `sacarDeRanura:140` `soltar:148` `equipoInicial:163` `begin:179` `use:197` `craft:235` `recetas:246` `cargar:256` `exportState:268` `importState:272`
 
-## js/core/arranque.js — 4 KB, 69 líneas
+## js/core/arranque.js — 4 KB, 72 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
-`SIN_DIBUJO:7` `PRUEBA:9` `P_DEF:18` `SLIDERS:19` `saveP:38` `lerp:43` `clamp:44` `rng:46` `simSemilla:59` `simRnd:60`
+`SIN_DIBUJO:7` `PRUEBA:9` `P_DEF:18` `SLIDERS:19` `saveP:39` `lerp:46` `clamp:47` `rng:49` `simSemilla:62` `simRnd:63`
 
 ## js/core/niebla.js — 3 KB, 27 líneas
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
@@ -788,13 +788,13 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/radio.js — 2 KB, 35 líneas
+## js/juego/radio.js — 2 KB, 37 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
+`RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:25` `updRadio:29`
 
-## js/juego/ruben-radio.js — 10 KB, 132 líneas
+## js/juego/ruben-radio.js — 11 KB, 135 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:50` `rubenDice:52` `rubenRadioArmar:58` `rubenHolo:65` `rubenVoz:80` `rubenRadioNueva:84` `rubenSalida:100` `rubenAsigna:101` `rubenTorreLista:106` `rubenPiso:108` `rubenJefes:115` `rubenPaso:123`
+`RUBEN_GUION:8` `RUBEN_RADIO:51` `rubenDice:55` `rubenRadioArmar:61` `rubenHolo:68` `rubenVoz:83` `rubenRadioNueva:87` `rubenSalida:103` `rubenAsigna:104` `rubenTorreLista:109` `rubenPiso:111` `rubenJefes:118` `rubenPaso:126`
 
 ## js/juego/combate.js — 26 KB, 559 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -872,9 +872,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 12 KB, 222 líneas
+## js/juego/avanzadas.js — 13 KB, 226 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:184` `avzLlama:194` `avzJefe:195` `avanzadaCalmar:201` `avanzadaEncender:210` `avanzadaSegura:217`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:77` `avzTermina:84` `avzOla:107` `avzRuta:123` `avzGuiar:132` `avanzadaPaso:147` `avzRuido:185` `avzLlama:196` `avzJefe:197` `avanzadaCalmar:205` `avanzadaEncender:214` `avanzadaSegura:221`
 
 ## js/juego/jefe-fases.js — 7 KB, 94 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -976,9 +976,9 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _g: lo guardado_
 `INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCaeEn:34` `introElias:39` `introCae:45` `introUsar:52` `introLimpia:57` `introTermina:58` `introCerco:60` `introPaso:71` `INT_COME:90` `introPiensa:92`
 
-## js/juego/intro-jefes.js — 18 KB, 220 líneas
+## js/juego/intro-jefes.js — 19 KB, 224 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `INT_ALZA:96` `introJefe:97` `INT_ATACA:152` `C_HOR:180` `INT_ZARPA:182` `introZarpa:183` `introDirige:192` `introGrupos:201`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_ALZA:98` `introJefe:99` `INT_ATACA:156` `C_HOR:184` `INT_ZARPA:186` `introZarpa:187` `introDirige:196` `introGrupos:205`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
@@ -988,9 +988,9 @@ _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
 
-## js/core/fisica.js — 14 KB, 329 líneas
+## js/core/fisica.js — 15 KB, 330 líneas
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
-`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:232`
+`jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:233`
 
 ## js/core/red-comun.js — 8 KB, 109 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
@@ -1012,9 +1012,9 @@ _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el úl
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:110` `ZR_PASO:130` `redGolpe:132` `redRuido:140` `redTiro:142` `redAdjuntar:148` `redVida:160` `redEnemigosEstado:170` `redQuitar:225` `redAtaque:227` `updZombisRed:241`
 
-## js/core/camara.js — 28 KB, 430 líneas
+## js/core/camara.js — 29 KB, 436 líneas
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:184` `updUse:249` `SMK:269` `mkSmoke:270` `STM:280` `mkSteam:281` `SPL:291` `mkSplash:292` `MST:306` `mkMist:307` `updFX:321` `updAmbient:366`
+`dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:255` `SMK:275` `mkSmoke:276` `STM:286` `mkSteam:287` `SPL:297` `mkSplash:298` `MST:312` `mkMist:313` `updFX:327` `updAmbient:372`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1060,9 +1060,9 @@ _una línea de la lista: qué cuesta (del alijo) y qué hace_
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:82` `updLinterna:84`
 
-## js/juego/avanzadas-vista.js — 21 KB, 276 líneas
+## js/juego/avanzadas-vista.js — 21 KB, 277 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:262`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:173` `avzZumbido:203` `avzPanel:209` `avanzadasMinimapa:221` `avzContar:232` `updAvanzadas:263`
 
 ## js/juego/jefes-piel.js — 6 KB, 62 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
@@ -1147,13 +1147,13 @@ _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 _al hablarle a alguien: true si era para entregarle la misión_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:30` `zonaSuceso:35` `zonaEntrega:57` `zonaLinea:59` `zonaLineas:65` `zonaFaltan:76` `zonaMapa:80` `updZonasPM:88`
 
-## js/juego/intro-vista.js — 15 KB, 186 líneas
+## js/juego/intro-vista.js — 15 KB, 191 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:50` `introEntrada:58` `introAyuda:67` `introSalta:71` `introInstalar:74` `introArma:79` `introFuera3D:93` `introCuerpo:94` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:150` `introLlegada:151` `updIntro:162`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:102` `introOjos:104` `INT_RADIO:106` `introRadio:114` `introCorre:115` `introAire:122` `introHuye:134` `INT_LLEGA:151` `introLlegada:152` `updIntro:163`
 
-## js/juego/intro-cuadrilla.js — 12 KB, 120 líneas
+## js/juego/intro-cuadrilla.js — 14 KB, 140 líneas
 _cómo se le dice, nombre completo y lo que se cuenta. A Marín, por el apellido: Rubén es el de la radio_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:10` `introAlcanza:20` `INT_FLAIL:35` `INT_MUERE:37` `introCuaUno:38` `introListos:44` `introCuaPon:50` `introCuaDonde:57` `introCuadrilla:58` `introCuaGolpe:86` `INT_OFICIO:96` `introTablero:98` `introCredencial:119`
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:10` `introAlcanza:20` `INT_FLAIL:35` `INT_MUERE:37` `INT_HACE:40` `INT_PASO_T:46` `introCuaVa:48` `introCuaUno:55` `introListos:61` `introCuaPon:67` `introCuaDonde:74` `introCuadrilla:75` `introCuaGolpe:106` `INT_OFICIO:116` `introTablero:118` `introCredencial:139`
 
 ## js/juego/intro-cine.js — 22 KB, 203 líneas
 _la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_

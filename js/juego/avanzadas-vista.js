@@ -247,7 +247,8 @@ function avzContar(L){
     else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0",true);
     else if(e.t==="encendida"){sfx("boom");AVZ.luz=0;guarda=true;}
     else if(e.t==="jefe")radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");
-    else if(e.t==="retira")toast(AVZ.a.fase===2?"SE FUE · LA PALANCA LO LLAMA DE NUEVO":"SE FUE · VOLVERÁ CON LA CORRIENTE","#e8dcc0",true);
+    else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
+    else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
     else if(e.t==="derrota"){radio("CAYÓ EL ARIETE","Cayó. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}
     else if(e.t==="vencido"){
       const q=AVZ.a.autores,n=k=>q[k]&&vocInfo(q[k])?.nombre||"—";

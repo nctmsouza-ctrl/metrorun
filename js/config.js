@@ -822,7 +822,7 @@ const CONFIG = {
   },
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
-  jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
+  jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
     vida: 4600, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, // mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
@@ -878,7 +878,7 @@ const CONFIG = {
     tabla: "medical"
   },
 
-  ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4 }, // dónde se le habla a Rubén en PM-01 (metros del refugio)
+  ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4, cerca: 12 }, // cerca: m a los que habla en persona · dónde se le habla a Rubén en PM-01 (metros del refugio)
 
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
@@ -914,7 +914,7 @@ const CONFIG = {
     // a quién mata cada jefe: s del golpe · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elías, La Hora Punta (sin ang)
     caen: { ariete: { t: 27.2, ang: -0.5, r: 7 }, tendido: { t: 28.9, ang: 0.95, r: 8 }, ahogado: { t: 30.8, ang: 0.4, r: 7.5 }, sudario: { t: 32.3, ang: -0.98, r: 7.5 }, horapunta: { t: 36.4 } },
     comen: { de: 35.4, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
-    aire: { de: 22, da: 4.3, tope: 26, vuelta: 20, gracia: 4 }, // s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
+    aire: { de: 26, da: 6, tope: 32, vuelta: 26, gracia: 4 }, cura: 22, // cura: vida que devuelve cada bengala · aire: s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
     // m: metros al costado · lejos: m de más en la escena · techo: entre qué metros de la ruta va por las azoteas, a cuántos del eje (- norte, + sur) y cuántos atrás (negativo: adelante)
@@ -923,10 +923,10 @@ const CONFIG = {
       sudario: { ang: -0.84, r: 3.2, para: 8, lejos: 4, atras: 13, m: -2, desde: 0.08, techo: { de: 249, a: 738, m: -29, atras: -3 } } },
     azotea: { alto: 18, largo: 9, junta: 22, vuela: 3.6, salta: 1.05, rapido: 21, cerca: 17 }, // m: más alto que esto no · largo de techo que vale la pena pisar · hueco que cruzan de un salto (si es más largo, bajan a la calle) · vuela: más alto, saltos más cortos en el tiempo · s (mínimo), m/s y m del salto de las Pesadillas a la calle
     caza: { de: 27, a: 15, max: 15, rodea: 9, fin: 55 }, // m del arco de los jefes al partir y al terminar la escena · m/s de tope · m/s al rodear · fin: en estos últimos m, rodean en vez de seguir la ruta
-    zarpa: { llega: 3.4, aviso: 0.8, radio: 2.6, dano: 24, cada: 1.2 }, // el que lo tiene al alcance pega: m más allá de su cuerpo · s · m · daño · s entre uno y otro
-    ataques: { espera: 3.5, cada: [2.1, 1.4], respiro: 3 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
-    onda: { delante: 15, aviso: 1.45, radio: 3, dano: 20, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 22 },
-    rayos: { n: 3, cada: 0.45, aviso: 1.05, radio: 2.9, dano: 20 }, fila: { aviso: 1.5, radio: 2.5, paso: 4.4, lados: 3, dano: 22 }, manotazo: { aviso: 1.7, radio: 5.6, dano: 34 },
+    zarpa: { llega: 3.4, aviso: 0.8, radio: 2.6, dano: 19, cada: 1.6 }, // el que lo tiene al alcance pega: m más allá de su cuerpo · s · m · daño · s entre uno y otro
+    ataques: { espera: 5, cada: [2.5, 1.7], respiro: 4 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
+    onda: { delante: 15, aviso: 1.6, radio: 2.8, dano: 17, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 19 },
+    rayos: { n: 3, cada: 0.45, aviso: 1.2, radio: 2.6, dano: 15 }, fila: { aviso: 1.5, radio: 2.5, paso: 4.4, lados: 3, dano: 19 }, manotazo: { aviso: 1.7, radio: 5, dano: 28 },
     grupos: { n: 4, porJugador: 1, delante: 56, atras: 40, tope: 16, separa: 5, techo: ["manoteo", "atrasado", "apretados"], quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
     ayuda: 3,                    // caídas desde las que se puede saltar la huida
     tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal

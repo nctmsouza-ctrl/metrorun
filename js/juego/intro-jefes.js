@@ -71,6 +71,8 @@ function introAzotea(e,p,dt){
   }
   e.y=groundYAt(e.x,e.z,1);e.g.position.set(e.x,e.y+e.air,e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
+// a cuántos m/s avanza por la ruta; negativo: va de vuelta hacia el Templo
+const introRumbo=s=>{const a=introEn(introVa_m(s.x,s.z)).a;return s.vx*Math.cos(a)+s.vz*Math.sin(a);};
 /* ---- que no se encimen ---- */
 const introOtros=(e,p)=>p.malos.filter(o=>o!==e&&o.intro==="jefe");
 // su lugar alrededor de quien se detuvo: del lado de donde vienen, sin paredes ni otro jefe en ese espacio
@@ -93,7 +95,7 @@ function introAparta(e,p,x,z,y,dt){
   const l=Math.hypot(x-x0,z-z0),t=24*dt;return l>t?[x0+(x-x0)/l*t,z0+(z-z0)/l*t]:[x,z]; // de a poco: sin tirones
 }
 const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[20.6,"grita"],tendido:[23.6,"corona"],horapunta:[33.4,"despierta"]}; // en la escena, cada uno se hace notar
-const INT_ALZA={horapunta:0.6}; // s que demora en caer el golpe con que mata al suyo (los demás, zarpa.aviso)
+const INT_ALZA={ariete:0.87,tendido:0.87,ahogado:0.72,sudario:0.92,horapunta:0.7}; // s que demora en caer el golpe con que mata al suyo
 function introJefe(e,p,dt){
   const J=INT_.jefes[e.jk],Z=INT_.caza,a=introEstado(e),C=INT_.despierta;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;let v=0,x=e.x,z=e.z,mira;
   while(e.sig.length&&a.t>=e.sig[0][0]){const [,acc,f]=e.sig.shift();introPone(e,acc);if(f)f();}
@@ -102,18 +104,19 @@ function introJefe(e,p,dt){
     const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;
     { // llega hasta su runner, lo mata y vuelve al arco
       const Q=introCaeEn(e.jk),d=p.t-Q.t,k=d<0?suave((d+1.6)/1.4):1-suave((d-1.1)/1.7),m=J.r*0.75+1.4;if(k>0){x=lerp(x,Q.x+Math.cos(Q.a)*m,k);z=lerp(z,Q.z+Math.sin(Q.a)*m,k);}
-      if(d>=-(INT_ALZA[e.jk]||INT_.zarpa.aviso)&&!e.mata){e.mata=true;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[INT_ALZA[e.jk],"manotazo"],[0.9,"anda"]]:[[1.2,"anda"]];}
+      if(d>=-INT_ALZA[e.jk]&&!e.mata){e.mata=true;introPone(e,INT_ZARPA[e.jk]);e.sig=e.jk==="horapunta"?[[INT_ALZA[e.jk],"manotazo"],[0.9,"anda"]]:[[1.2,"anda"]];}
     }
     {const [g,q]=INT_GRITA[e.jk];if(p.t>=g&&!e.grito){e.grito=true;introPone(e,q);e.sig=[[1.8,"anda"]];}}e.u=-r*Math.cos(J.ang);{const q=introCaeEn(e.jk);mira=Math.atan2(q.z-z,q.x-x);if(p.t>q.t+1.5)mira=e.ang+Math.PI;}
   }else if(lejos){e.sal.t-=dt;x=e.sal.x;z=e.sal.z;e.u=introVa_m(x,z);e.lat=0;const s=p.tras?p.tras.st:C;mira=Math.atan2(s.z-z,s.x-x);} // el Sudario, adelante
   else if(p.tras){
     const s=p.tras.st,R=J.techo&&introCarril(e.jk),P=R&&(R.find(q=>e.u<=q.u1)||R[R.length-1]),T=P&&P.h?J.techo:null,falta=p.tras.intU-(T||J).atras-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);
-    e.pq=Math.hypot(s.vx,s.vz)<2?e.pq+dt:0;
+    const contra=introRumbo(s)<-2||falta<-9; // corre en contra, o ya los dejó atrás
+    e.pq=Math.hypot(s.vx,s.vz)<2||contra?e.pq+dt:Math.max(0,Math.min(e.pq,0.8)-dt);
     if(e.vu){[x,z]=introVuela(e,dt);e.pu=null;}
     else if(e.pq>0.5||p.tras.intU>INT_TOTAL-Z.fin){ // lo rodean
       if(!e.pu||(e.puT-=dt)<=0){e.puT=0.5;e.pu=introPuesto(e,p,s);}
       if(e.yo-groundYAt(e.x,e.z,1)>1.5){const o=introOrilla(e),b=[0,-7,7,-14,14].map(d=>introAl(e.u+d,o)).find((q,i)=>i===4||introOtros(e,p).every(k=>Math.hypot((k.vu||k).x-q.x,(k.vu||k).z-q.z)>J.r+INT_.jefes[k.jk].r+1));introArco(e,b.x,groundYAt(b.x,b.z,1),b.z);} // estaba arriba: baja de un salto
-      const dx=e.pu.x-e.x,dz=e.pu.z-e.z,d=Math.hypot(dx,dz),w=Math.min(d,(d>14?Z.max:Z.rodea)*dt*(a.acc==="anda"?1:0.4));if(d>0.05){x+=dx/d*w;z+=dz/d*w;}
+      const dx=e.pu.x-e.x,dz=e.pu.z-e.z,d=Math.hypot(dx,dz),w=Math.min(d,(d>14||contra&&d>3?Z.max:Z.rodea)*dt*(a.acc==="anda"?1:0.4));if(d>0.05){x+=dx/d*w;z+=dz/d*w;}
       const u=introVa_m(x,z),b=introEn(u);e.u=u;e.lat=(z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a);
     }else{
     e.pu=null;e.u+=vel*dt;const q=introEn(Math.max(0,e.u)),lado=T?T.m:J.m*clamp(q.w/6,0,1);
@@ -135,8 +138,9 @@ function introJefe(e,p,dt){
   if(!lejos&&!e.vu&&!(e.yo>3))[x,z]=introAparta(e,p,x,z,e.air||0,dt);
   v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(cierreEcha(e)){x=e.x;z=e.z;} if(mira!==undefined)ariEncara(e,mira,4,dt);
   if(lejos||p.fase!==INT_F.huida)e.vu=null;
-  let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos&&(e.vu||e.yo-y>1))y=e.yo;else e.yo=y;
-  e.enSuelo=!e.vu;
+  let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos&&(e.vu||e.yo-y>1))y=e.yo;
+  else{if(p.fase===INT_F.huida&&!lejos&&Math.abs(y-(e.yo??y))>0.9)y=e.yo+clamp(y-e.yo,-16*dt,16*dt);e.yo=y;} // un desnivel (la boca de la escalera) se baja cayendo, no de golpe
+  e.enSuelo=!e.vu&&Math.abs(y-groundYAt(x,z,1))<0.3||!!J.techo&&!e.vu;
   if(e.ten){Object.assign(e.ten.B,{x,y,z});Object.assign(e.ten,{sup:e.vu?3:y>3?1:0,k:-1,tr:null});tenCuerpo(e);e.air=y;e.g.position.y=y;}
   else if(e.pes){e.y=y;e.air=0;e.g.position.set(x,y,z);}
   else{e.y=0;e.air=y;e.g.position.set(x,y,z);} // bajo cero también: el Templo está hundido
@@ -151,13 +155,13 @@ const introLanza=(e,L,A,tipo,suelta,arco)=>ZA.lanza(e,{L,t:A.aviso,tipo,suelta,a
 const introCae_=(e,donde,A,col,son)=>ZA.racimo(e,{donde,r:A.radio,wind:A.aviso,dmg:A.dano,junta:0,tope:1,col,son});
 const INT_ATACA={
   ariete(e,j){
-    const A=INT_.onda,v=Math.hypot(j.st.vx,j.st.vz),q=v<2?j.st:introEn(j.intU+v*A.aviso+A.delante),c=introCirculo(q.x,q.z);
+    const A=INT_.onda,v=Math.hypot(j.st.vx,j.st.vz),q=v<2?j.st:introRumbo(j.st)<0?introVa_a(j.st,A.aviso):introEn(j.intU+v*A.aviso+A.delante),c=introCirculo(q.x,q.z);
     introPone(e,"arranca");e.sig=[[ARI.escombro.aviso,"anda"]];introCae_(e,[c],A,0xff7a3a,"martillazo");introLanza(e,[c],A,"roca",ARI.escombro.aviso*0.97,3);
     ZA.later(A.aviso,()=>{if(enemies.includes(e))ZA.onda(c.x,c.z,{max:A.max,v:A.v,dmg:A.dano,col:0xff7a3a,h:0.7});});
   },
   sudario(e,j){
-    const A=INT_.rayo,q=introEn(Math.min(INT_TOTAL-20,j.intU+Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante*0.55),0.5);
-    e.obj=j;if(j.intU<INT_TOTAL-INT_.caza.fin){e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.g.rotation.y=introYaw(q.a+Math.PI);} // cerca del portón grita desde donde está
+    const A=INT_.rayo,r=introRumbo(j.st)<-2?-1:1,q=introEn(clamp(j.intU+r*(Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante*0.55),0,INT_TOTAL-20),0.5);
+    e.obj=j;if(j.intU<INT_TOTAL-INT_.caza.fin){e.sal={x:q.x,z:q.z,t:A.aviso+A.dura+0.5};e.x=q.x;e.z=q.z;e.g.rotation.y=introYaw(q.a+(r>0?Math.PI:0));} // cerca del portón grita desde donde está
     e.sud.alto=true;introPone(e,"inhala");e.sig=[[A.aviso,"grita"],[A.dura+0.3,"anda"]];
     ZA.rayo(e,{alto:true,wind:A.aviso,dur:A.dura,sweep:A.abre,len:A.largo,dmg:A.dano,col:0xd8e0b0});
   },

@@ -110,8 +110,8 @@ function introManos(t,dt,E,tm,corte){
   const sale=1-s((t-21.4)/0.6);M.faltaR=introAlcanza(K,false,M.R,sale);M.faltaL=introAlcanza(K,true,M.L,sale);
 }
 const introToma=t=>t<8?1:t<13?2:t<22?3:t<26?4:t<33?8:t<INT_CAE+0.2?5:t<40.4?6:7; // 8: las muertes de los cuatro
-function introMira(dt){
-  const t=INT.t,antes=t-dt,pasa=s=>t>=s&&antes<s,fx=-Math.sin(st.face),fz=-Math.cos(st.face),lx=Math.cos(st.face),lz=-Math.sin(st.face),G=introArma(),C=INT_.despierta,tm=introToma(t);
+function introMira(dt,antes=INT.t-dt){
+  const t=INT.t,pasa=s=>t>=s&&antes<s,fx=-Math.sin(st.face),fz=-Math.cos(st.face),lx=Math.cos(st.face),lz=-Math.sin(st.face),G=introArma(),C=INT_.despierta,tm=introToma(t);
   const en=(v,f,l,y)=>v.set(IP.x+fx*f+lx*l,IP.y+y,IP.z+fz*f+lz*l),respira=Math.sin(t*1.7)*0.02,E=introCuerpo("el",introElenco().lider,2);
   const tiembla=k=>{_ic.x+=k*(Math.sin(t*7.3)+0.6*Math.sin(t*17.1));_ic.y+=k*(Math.sin(t*9.1)+0.6*Math.sin(t*21.7));_ic.z+=k*Math.sin(t*8.2+2);}; // cámara en mano
   // él

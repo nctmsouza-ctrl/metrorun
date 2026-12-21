@@ -58,6 +58,7 @@ prueba('soloArribaSePausa', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5
 prueba('olas', `limpia(); va(C.x, C.z); A.fase = 1; A.ola = 0.01; pasa(0.1); const una = avzOleada(A).length; for (let k = 0; k < 12; k++) { A.ola = 0.01; pasa(0.1); } const tope = avzOleada(A).length;
   return { ok: una === C.olaBase && tope > una && tope <= C.olaVivos, una, tope };`);
 
+prueba('enElMetroEspera', `limpia(); arma(); avzOla(A); const n = avzOleada(A).length; va(C.x + 400, C.z); J.st.pm = true; const L = pasa(C.olvido * 3); const r = { ok: !L.includes('calma') && A.fase === 1 && avzOleada(A).length === n, L, n }; J.st.pm = false; return r;`);
 prueba('irseCalmaYGuarda', `limpia(); arma(); avzOla(A); va(C.x + 400, C.z); const L = pasa(C.olvido + 1); const g = JSON.parse(JSON.stringify(avanzadaGuardada(A))), B = nuevaAvanzada('torre', g);
   return { ok: L.includes('calma') && A.fase === 0 && !avzOleada(A).length && avzLista(B) && B.fase === 0 && B.accesos.length === 3, L, hechos: Object.keys(B.hechos).length };`);
 

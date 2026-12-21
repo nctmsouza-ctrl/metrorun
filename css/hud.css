@@ -44,6 +44,7 @@
 #radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;background:var(--placa);clip-path:polygon(0 .5em,100% .5em,100% 100%,0 100%,0 0,12em 0,12em .5em);color:var(--papel);pointer-events:none}
 #radio b{position:absolute;left:.6em;top:0;font-size:1.05em;line-height:1.1}
 #radio[data-tono=peligro] b{background-color:var(--oxido)}
+#radio[data-modo=persona]{left:50%;bottom:7em;transform:translateX(-50%)} /* en persona: al centro, como un subtítulo */
 #radio p{margin:.45em 0 0;font-size:1.2em;line-height:1.35}
 #radioFalta{visibility:hidden}
 /* Rubén por radio: holograma verde pegado arriba de la ventanita (ruben-radio.js le da la altura) */

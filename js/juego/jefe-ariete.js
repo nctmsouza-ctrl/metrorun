@@ -11,7 +11,7 @@ const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","ar
   "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas"]; // por la red viaja el número
 const arieteVivo=()=>enemies.find(e=>e.ari&&e.hp>0)||null;
 const ariGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&Math.hypot(j.st.x-x,j.st.z-z)<r);
+const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<r);
 
 /* ---- aparecer e irse ---- */
 // cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)
@@ -269,7 +269,7 @@ function ariArrolla(e,atras,largo,ancho,dmg,empuje,cada){
   }
 }
 function arietePiensa(e,dt){
-  const a=e.ari,R=ariRitmo(a),cerca=ariCerca(e.home.x,e.home.z,ARI.zona),vivos=cerca.filter(j=>!j.st.inmovil); // a los caídos no los persigue
+  const a=e.ari,R=ariRitmo(a),cerca=players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.min(Math.hypot(j.st.x-e.home.x,j.st.z-e.home.z),Math.hypot(j.st.x-e.x,j.st.z-e.z)*2)<ARI.zona),vivos=cerca.filter(j=>!j.st.inmovil); // a los caídos no los persigue
   a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;let mv=0;
   for(const [j,t] of a.dados)a.dados.set(j,t-dt);
   if(cerca.length)a.olvido=0;
