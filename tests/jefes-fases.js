@@ -39,5 +39,6 @@ for (const k of ['ariete', 'sudario', 'ahogado', 'tendido', 'horapunta']) {
   prueba(k + '.debilPremia', `limpia(); const D = { ariete: () => [ARI.dano.visor, ARI.dano.cuerpo], sudario: () => [SUD.dano.fauces, SUD.dano.cuerpo], ahogado: () => [AHO.dano.boca, AHO.dano.cuerpo], tendido: () => [TEN.dano.cara, TEN.dano.pata], horapunta: () => [PES_T.horapunta.debil, PES_T.horapunta.coraza] }.${k}(); return { ok: D[0] / D[1] >= 3.7 && D[1] < 1, D };`);
 }
 // la cadena se corta: nunca más seguidos que el tope, y después descansa más
+prueba('cadenaSinNadie', `limpia(); J.st.pm = true; const a = { n: 1, visto: 1, enc: true, t: 99, seg: 1 }; try { return { ok: jefCadena({ x: 0, z: 0 }, a, 1, null, () => 'x', () => {}) === false && a.seg === 0 }; } finally { J.st.pm = false; }`); // cayó el último mientras el jefe se recuperaba: botaba el servidor
 prueba('cadenaTieneTope', `const L = []; for (const f of [1, 2, 3]) { limpia(); JEF.cadena = [1, 1, 1]; const a = {}; let n = 0; while (jefSigue(a, f)) n++; L.push([n, jefDescanso(a)]); } JEF.cadena = CAD; return { ok: L.every((q, i) => q[0] === JEF.seguidos[i] && q[1] === JEF.expuesto), L };`);
 console.log(fallas ? `${fallas} prueba(s) fallaron` : 'jefes-fases: todo bien'); process.exit(fallas ? 1 : 0);

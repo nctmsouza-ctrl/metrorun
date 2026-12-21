@@ -222,6 +222,9 @@ function eOverlap(e,x,z){
   return null;
 }
 function moveEnemy(e,dt){
+  if(e.sale){ // la están sacando de un muro (pesLibra)
+    const q=e.sale,dx=q[0]-e.x,dz=q[1]-e.z,d=Math.hypot(dx,dz),k=Math.min(1,9*dt/(d||1));e.x+=dx*k;e.z+=dz*k;if(k>=1||(q[2]-=dt)<=0)e.sale=null;return;
+  }
   cuerpoClase(e);if(e.vuelo&&e.enSuelo===false)[e.vx,e.vz]=e.vuelo;
   let nx=e.x+e.vx*dt;
   let b=eOverlap(e,nx,e.z),pu=b&&b.pu;if(!b)e.x=nx;
@@ -309,10 +312,10 @@ function separateEnemies(dt){
   const n=enemies.length;
   for(let i=0;i<n;i++){
     const a=enemies[i];
-    if(a.air)continue;
+    if(a.air||a.esc)continue;
     for(let j=i+1;j<n;j++){
       const b=enemies[j];
-      if(b.air)continue;
+      if(b.air||b.esc)continue;
       const dx=b.x-a.x,dz=b.z-a.z,minD=(a.r+b.r)*0.95;
       const d2=dx*dx+dz*dz;
       if(d2>=minD*minD||d2<1e-6||a.y>b.y+b.h||b.y>a.y+a.h)continue; // una arriba y otra abajo no se tocan

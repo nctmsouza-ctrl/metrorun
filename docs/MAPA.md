@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 94 KB, 1078 líneas
+## js/config.js — 94 KB, 1079 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -587,7 +587,7 @@ _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centr
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 17 KB, 140 líneas
+## js/mundo/veredas-acabado.js — 18 KB, 140 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
 `VR_SUELO:8` `VR_RUIDO:12` `vrSombrea:13` `VR_GL_BAL:21` `VR_GL_PAS:28` `VR_GL_TIE:31` `VR_GL_SOL:35` `VR_GL_ASF:37` `vrMateriales:44` `vrCorta:75` `vrBorde:78` `vrAdentro:81` `vrPerfil:83` `VR_Y:85` `vrSolera:86` `vrBandejones:90` `vrBarrios:98` `BAL:104` `vrSector:115` `vrDesgaste:124` `veredasAcabado:139`
 
@@ -631,7 +631,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -774,13 +774,13 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:139`
 
-## js/juego/combate.js — 25 KB, 555 líneas
+## js/juego/combate.js — 26 KB, 558 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:235` `killEnemy:264` `premioEnemigo:283` `wander:296` `separateEnemies:308` `dibujarEnemigo:327` `updLights:345` `ss:379` `updZone:383` `lvSprite:396` `lvColor:416` `HBMAT:417` `spawnZombieAt:420` `spawnMob:456` `removeEnemy:468` `repartirHorda:470` `updCamps:483` `pensarEnemigos:513` `updCombat:527`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:238` `killEnemy:267` `premioEnemigo:286` `wander:299` `separateEnemies:311` `dibujarEnemigo:330` `updLights:348` `ss:382` `updZone:386` `lvSprite:399` `lvColor:419` `HBMAT:420` `spawnZombieAt:423` `spawnMob:459` `removeEnemy:471` `repartirHorda:473` `updCamps:486` `pensarEnemigos:516` `updCombat:530`
 
-## js/juego/cuerpos.js — 4 KB, 58 líneas
+## js/juego/cuerpos.js — 8 KB, 120 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
-`CUE:6` `cuerpoClase:8` `cuerpoSuelo:15` `cuerpoCae:21` `cuerpoSale:35` `cuerpoSalta:42` `cuerpoEsquiva:47`
+`CUE:6` `cuerpoClase:8` `cuerpoSuelo:15` `cuerpoCae:21` `cuerpoSale:35` `cuerpoSalta:42` `cuerpoEsquiva:47` `CUE_VIAS:60` `cuerpoVias:62` `cuerpoArriba:89` `cuerpoSube:105` `cuerpoJefe:114`
 
 ## js/juego/aire.js — 6 KB, 107 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -858,7 +858,7 @@ _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 23 KB, 366 líneas
+## js/juego/jefe-ariete.js — 24 KB, 366 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
 `ARI:9` `ARI_ACC:10` `arieteModelo:18` `arietePrepara:24` `arieteLlega:28` `arietePoner:42` `arieteApunta:47` `arieteParte:60` `ARI_SON:72` `arieteGolpe:74` `ariAvance:87` `ariTopa:162` `ariPaso:170` `ariBarre:177` `ariEncara:183` `ariCamina:188` `arieteNube:212` `arieteAire:214` `ariElige:216` `ariEmpieza:232` `ariLanza:245` `ariLlama:253` `ariArrolla:262` `arietePiensa:271` `arieteVer:349` `arieteRecibe:359`
 
@@ -890,9 +890,9 @@ _cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundi
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 15 KB, 191 líneas
+## js/juego/pesadillas.js — 15 KB, 192 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:137` `pesPrepara:143` `pesGolpe:151` `pesBota:156` `pesLlama:158` `pesVer:161` `pesRecibe:167` `pesModelo:173` `PES_PR:180` `pesPrueba:181`
+`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:138` `pesPrepara:144` `pesGolpe:152` `pesBota:157` `pesLlama:159` `pesVer:162` `pesRecibe:168` `pesModelo:174` `PES_PR:181` `pesPrueba:182`
 
 ## js/juego/pesadillas-ruta.js — 12 KB, 145 líneas
 _avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente_
@@ -934,7 +934,7 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/juego/tren.js — 5 KB, 84 líneas
+## js/juego/tren.js — 6 KB, 84 líneas
 _pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
 `TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
 
@@ -1066,9 +1066,9 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:72` `ahogadoImpacto:73` `ahogadoRevienta:81` `AHO_LIBRE:89` `ahoCuelga:91` `ahogadoAnima:92` `ahoApoyos:186` `ahoPisa:204` `ahogadoBorra:208` `ahogadoCae:211` `ahogadoCaidos:216` `AHO_TAPAS:226` `ahogadoTapas:227` `ahogadoProbar:235`
 
-## js/juego/pesadillas-poses.js — 24 KB, 220 líneas
+## js/juego/pesadillas-poses.js — 24 KB, 226 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_
-`PESP:7` `PES_POSE:25` `pesNuevo:150` `pesAnima:154` `pesDesdeRaiz:198` `pesPie:200` `pesFormas:212`
+`PESP:7` `PES_POSE:25` `pesNuevo:150` `pesAnima:154` `pesPosaSube:199` `pesDesdeRaiz:204` `pesPie:206` `pesFormas:218`
 
 ## js/juego/pesadillas-polillas.js — 13 KB, 96 líneas
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
@@ -1121,7 +1121,7 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
-## js/juego/intro-vista.js — 14 KB, 191 líneas
+## js/juego/intro-vista.js — 15 KB, 191 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
 `INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:149` `INT_CHARLA:150` `introCharla:152` `introFamilia:153` `updIntro:168`
 
@@ -1164,7 +1164,7 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/menu.js — 10 KB, 151 líneas
+## js/juego/menu.js — 11 KB, 151 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:9` `BOTON:10` `mostrar:23` `abrir:56` `volver:65` `copiar:103` `copiaEn:112`
 

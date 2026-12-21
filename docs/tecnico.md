@@ -11,7 +11,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 - `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
 - `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
-- `node tests/bots.js [calle|grupos|techos|intro]`: criaturas que recorren el mapa real; falla si alguna queda trabada, flotando, metida en un muro, encima de otra o da un tirón (5 s, en `test:rapido`).
+- `node tests/bots.js [calle|grupos|techos|intro|trepan|jefes|jugador]`: criaturas, jefes y un jugador a lo loco que recorren el mapa real; falla si alguna queda trabada, flotando, metida en un muro, encima de otra o da un tirón (10 s, en `test:rapido`).
 - `npm run mapa` regenera `docs/MAPA.md`. `npm run check` revisa sintaxis y nombres repetidos.
 - Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
 

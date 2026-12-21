@@ -76,7 +76,7 @@ function pesSombras(){
   if(!S){const c=mkCanvas(64,64),x=c.getContext("2d"),d=x.createRadialGradient(32,32,2,32,32,31);d.addColorStop(0,"rgba(0,0,0,.62)");d.addColorStop(0.55,"rgba(0,0,0,.3)");d.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=d;x.fillRect(0,0,64,64);
     const g=new THREE.PlaneGeometry(2,2);g.rotateX(-Math.PI/2);S=PESV.som=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),PESV.max);S.frustumCulled=false;S.renderOrder=1;scene.add(S);}
   let i=0;const pon=(x,y,z,r,g,k)=>{if(i<PESV.max)S.setMatrixAt(i++,_psM.makeRotationY(g).scale(_pvA.set(r*0.8,1,r*k)).setPosition(x,y+0.03,z));};
-  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,PESP[e.pes.k].largoM||1.1);
+  for(const e of enemies)if(e.pes&&e.g.visible&&e.zm.K&&!(e.air>2)&&e.pes.acc!=="sube"&&pesSeVe(e.x,e.z,6)>=0&&pesSeVe(e.x,e.z,6)<45)pon(e.x,e.y,e.z,PESP[e.pes.k].mancha||0.8,e.g.rotation.y,PESP[e.pes.k].largoM||1.1);
   for(const c of PESV.caidos){const d=pesSeVe(c.x,c.z,6);if(d>=0&&d<45&&!c.hunde)pon(c.x,c.piso?c.piso[0]:c.e,c.z,1.1,0,1);}
   S.count=i;S.visible=i>0;if(i)S.instanceMatrix.needsUpdate=true;
 }

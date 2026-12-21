@@ -39,7 +39,7 @@ function jefCadena(e,a,fase,j,elige,empieza,x=e.x,z=e.z){
   if(a.visto!==a.n){a.visto=a.n;a.enc=!!j&&!JEF.corta.includes(a.antes)&&jefSigue(a,fase);}
   if(!a.enc||a.t<JEF.entre)return false;
   a.enc=false;
-  for(const q of new Set([jefOtro(e,j),j])){const k=elige(e,q,Math.hypot(q.st.x-x,q.st.z-z));if(k){empieza(e,k,q);return true;}}
+  for(const q of new Set([jefOtro(e,j),j])){if(!q)continue;const k=elige(e,q,Math.hypot(q.st.x-x,q.st.z-z));if(k){empieza(e,k,q);return true;}}
   a.seg--;return false;
 }
 // en equipo, la cadena sigue contra otro: el más cercano que no sea j

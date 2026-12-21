@@ -175,10 +175,10 @@ function ahoAgarra(e){const C=AHO.arrastre,c=Math.cos(a_dir(e)),s=Math.sin(a_dir
 const a_dir=e=>e.aho.dir;
 // la tapa más cercana a la que puede correr con la presa
 function ahoTapaCerca(e){let b=-1,bd=AHO.arrastre.tapaLejos;AHO.tapas.forEach((t,i)=>{const d=Math.hypot(t[0]-e.x,t[1]-e.z);if(d<bd){bd=d;b=i;}});return b;}
-function ahoLleva(e){const a=e.aho,st=a.preso.st,c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),hu=a.acc==="ahoga";st.x=e.x-s*(hu?0.6:1.8);st.z=e.z-c*(hu?0.6:1.8);st.y=hu?-0.6:1.2;st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;}
+function ahoLleva(e){const a=e.aho,st=a.preso.st,c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),hu=a.acc==="ahoga";st.x=e.x-s*(hu?0.6:1.8);st.z=e.z-c*(hu?0.6:1.8);st.y=e.y+(hu?-0.6:1.2);st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;}
 function ahoSuelta(e,acc){
   const a=e.aho,q=a.preso;
-  if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,b=simRnd()*6.283;Object.assign(st,{agT:0,x:e.x+Math.cos(b)*2.4,z:e.z+Math.sin(b)*2.4,y:0.5,vx:Math.cos(b)*7,vz:Math.sin(b)*7,vy:9,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.8);}
+  if(q&&players.includes(q)&&q.st.hp>0&&!q.st.inmovil){const st=q.st,b=simRnd()*6.283;Object.assign(st,{agT:0,x:e.x+Math.cos(b)*2.4,z:e.z+Math.sin(b)*2.4,y:e.y+0.5,vx:Math.cos(b)*7,vz:Math.sin(b)*7,vy:9,rising:false,zafa:false});st.invuln=Math.max(st.invuln,0.8);}
   a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
 }
 function ahogadoPiensa(e,dt){
@@ -232,7 +232,7 @@ function ahogadoPiensa(e,dt){
     case"seva":if(a.t>=AHO.seva){removeEnemy(e);return;}break;
     default:if(AHO_SIGUE[a.acc])mv=AHO_SIGUE[a.acc](e,dt,j)||0;else if(!jefCadena(e,a,a.fase,j,ahoElige,ahoEmpieza)&&a.t>=AHO.recupera*jefDescanso(a)){a.seg=0;ahoPoner(e,"anda");} // recupera
   }
-  e.y=0;e.air=0;e.g.position.set(e.x,0,e.z);a.v=["anda","arrastra","bucea"].includes(a.acc)?a.v:0;
+  cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);a.v=["anda","arrastra","bucea"].includes(a.acc)?a.v:0;
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 

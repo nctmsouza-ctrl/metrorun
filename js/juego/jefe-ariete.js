@@ -341,7 +341,7 @@ function arietePiensa(e,dt){
   const nube=redMundo?arieteNube(e):0;
   if(nube&&(a.gas+=dt)>=1){a.gas=0;for(const q of ariCerca(e.x,e.z,nube))if(Math.abs(q.st.y-(e.air||0))<e.h)q.st.hp=Math.max(1,q.st.hp-ARI.nube.danoRed);}
   if(!enemies.includes(e))return;
-  e.y=0;e.g.position.set(e.x,e.air||0,e.z);
+  cuerpoJefe(e,dt,a.acc==="vuela");e.g.position.set(e.x,e.y+(e.air||0),e.z);
   zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 

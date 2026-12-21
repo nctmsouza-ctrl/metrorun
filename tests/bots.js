@@ -1,6 +1,6 @@
 // Bots que recorren el Maipú real y avisan si una criatura queda trabada, flotando, metida en un muro o da un tirón. No dibujan nada.
-// Uso: node tests/bots.js [calle|grupos|techos|intro] [casos]   (sin nombre corre los cuatro a la vez). Falla si se pasa de LIMITE.
-const PARTES = ['calle', 'grupos', 'techos', 'intro'], cual = process.argv[2], N = +(process.argv[3] || 0);
+// Uso: node tests/bots.js [calle|grupos|techos|intro|trepan|jefes|jugador] [casos]   (sin nombre corre todas a la vez). Falla si se pasa de LIMITE.
+const PARTES = ['calle', 'grupos', 'techos', 'intro', 'trepan', 'jefes', 'jugador'], cual = process.argv[2], N = +(process.argv[3] || 0);
 if (!PARTES.includes(cual)) {
   const { spawn } = require('child_process'); let mal = 0, faltan = PARTES.length;
   for (const p of PARTES) { let t = ''; const h = spawn(process.execPath, [__filename, p]); h.stdout.on('data', d => t += d); h.stderr.on('data', d => t += d); h.on('close', c => { process.stdout.write(t); if (c) mal++; if (!--faltan) { console.log(mal ? `✗ bots: ${mal} recorrido(s) con problemas` : '✔ bots'); process.exit(mal ? 1 : 0); } }); }
@@ -54,6 +54,31 @@ if (!PARTES.includes(cual)) {
         for (let t = 0; t < 14; t += DT) { pesRutaPaso(DT); e.prov = e.alert = 9; e.state = 'x'; e.air = 0; pesCamina(e, tx, tz, PES_T[k].vel, DT); if (e.vuelo && !voló) saltos++; voló = !!e.vuelo; vigila(C, e, e.enSuelo === false, 34); if (Math.hypot(e.x - tx, e.z - tz) < e.r + 1.2) break; }
         if (e.y < y0 - 3) { bajan++; VE[k] = (VE[k] || 0) + 1; } }
       Object.assign(C, { casos: n, saltos, bajan, porTipo: VE }); return C;`,
+    // alguien parado en un techo y seis abajo que lo persiguen con su propia cabeza: ¿suben?, ¿por dónde?
+    trepan: `const C = CTA(), T = techos().filter(b => b.y1 < 13 && Math.abs(b.x0) < 420 && Math.abs(b.z0) < 160); let n = 0, llega = 0, suben = 0, sinVia = 0; const VE = {}, ts = []; Object.assign(J.st, { hp: 1e9, invuln: 1e9 });
+      for (let q = 0; n < ${N || 24} && q < 900; q++) { const b = T[rnd() * T.length | 0], x = (b.x0 + b.x1) / 2, z = (b.z0 + b.z1) / 2; vacia(); if (inSafe(x, z) || pisa(x, z, b.y1, 0.3) < b.y1 - 0.01 || eOverlap({ r: 0.4, h: 1.8, y: b.y1 }, x, z)) continue;
+        Object.assign(J.st, { x, y: b.y1, z, vx: 0, vy: 0, vz: 0, onGround: true, inmovil: false }); const G = [];
+        for (let i = 0, w = 0; i < 6 && w < 90; w++) { const g = rnd() * 6.283, r = 10 + rnd() * 16, k = ['apretados', 'atrasado', 'jauria', 'dearriba', 'manoteo', 'balon'][i], X = x + Math.cos(g) * r, Z = z + Math.sin(g) * r, e = spawnZombieAt(k, X, Z, { lvl: 1 }); if (!e) continue; if (eOverlap(e, e.x, e.z) || Math.abs(e.y) > 1) { removeEnemy(e); continue; } pesListo(e); e.air = 0; e.leash = 999; e.home = { x: e.x, z: e.z }; G.push(e); i++; }
+        if (G.length < 4) continue; n++; let ya = false;
+        for (let t = 0; t < 30; t += DT) { for (const e of G) if (enemies.includes(e)) { e.prov = e.alert = 9; e.lastX = x; e.lastZ = z; e.lastY = b.y1; } pensarEnemigos(DT);
+          for (const e of G) if (enemies.includes(e)) { vigila(C, e, !!e.esc || !!e.air || e.enSuelo === false, 34); if (!e.subio && !e.esc && e.y > b.y1 - 1.2) { e.subio = 1; suben++; VE[e.jx] = (VE[e.jx] || 0) + 1; if (!ya) { ya = true; llega++; ts.push(t); } } } }
+        if (!ya && [...CUE_VIAS.values()].every(v => !v.L.length)) sinVia++; }
+      ts.sort((a, b) => a - b); Object.assign(C, { casos: n, conAlguno: llega, suben, sinVia, porTipo: VE, seg: +(ts[ts.length >> 1] || 0).toFixed(1) }); return C;`,
+    // los jefes en la calle, fuera de la intro: siguen el piso y no se meten en muros
+    jefes: `const C = CTA(), por = {}; let n = 0; for (const [k, Z] of [['ariete', { x0: -45, x1: 55, z0: 10, z1: 110 }], ['sudario', SUD.plaza], ['ahogado', { x0: -120, x1: -30, z0: 130, z1: 220 }]]) { const A = { t: 0, hunde: 0 };
+      for (let c = 0, q = 0; c < ${N || 10} && q < 300; q++) { vacia(); const x = lerp(Z.x0, Z.x1, rnd()), z = lerp(Z.z0, Z.z1, rnd()), e = spawnZombieAt(k, x, z, { lvl: 5, forzar: true }); if (!e || ariTopa(e, e.x, e.z)) continue; c++; n++; const tx = lerp(Z.x0, Z.x1, rnd()), tz = lerp(Z.z0, Z.z1, rnd()); e.y = groundYAt(e.x, e.z);
+        for (let t = 0; t < 15; t += DT) { pesRutaPaso(DT); ariCamina(e, tx, tz, 6, DT); cuerpoJefe(e, DT); const s = groundYAt(e.x, e.z); vigila(C, e, e.vy < 0, 34); A.t += DT; if (e.y < s - 0.3) A.hunde += DT; if (Math.hypot(e.x - tx, e.z - tz) < 3) break; } }
+      por[k] = +(A.hunde / A.t * 100).toFixed(1); } C.bajoElPiso = por; C.casos = n; return C;`,
+    // el jugador a lo loco: corre, salta, se desliza y se agacha por calles y techos. metida: el cuerpo dentro de algo
+    jugador: `const C = CTA(), s = J.st, L = techos(), DP = 1 / 60; const mete = m => qBoxes(s.x - R, s.x + R, s.z - R, s.z + R).some(b => s.x + R - m > b.x0 && s.x - R + m < b.x1 && s.z + R - m > b.z0 && s.z - R + m < b.z1 && s.y + (s.sigilo ? CONFIG.sigilo.alto : H) - m > b.y0 && s.y + m < b.y1); vacia(); let caen = 0;
+      const an = q => { if (C.donde.length < 6) C.donde.push([q, +s.x.toFixed(1), +s.y.toFixed(1), +s.z.toFixed(1)]); };
+      for (let c = 0; c < ${N || 90}; c++) { let x, z, y; if (c % 2) { const b = L[rnd() * L.length | 0]; x = lerp(b.x0 + 0.5, b.x1 - 0.5, rnd()); z = lerp(b.z0 + 0.5, b.z1 - 0.5, rnd()); y = b.y1 + 0.02; } else { const k = CAMPS[rnd() * CAMPS.length | 0]; x = k.x + rnd() * 40 - 20; z = k.z + rnd() * 40 - 20; y = groundYAt(x, z) + 0.02; }
+        Object.assign(s, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true, sliding: false, sigilo: false, hp: 100, inmovil: false, dashT: 0, flipT: 0, agT: 0, wallT: 0 }); if (mete(0.02)) continue; let g = rnd() * 6.28, q = 0, inp = {}, quieto = 0; J.cam.yaw = 0;
+        for (let t = 0; t < 20; t += DP) { if ((q -= DP) < 0) { q = 0.4 + rnd() * 1.6; if (rnd() < 0.6) g += rnd() * 3 - 1.5; inp = { ix: Math.cos(g), iz: -Math.sin(g), sprintHeld: rnd() < 0.6, jumpHeld: rnd() < 0.5, jumpPressed: rnd() < 0.5, slidePressed: rnd() < 0.1, sigilo: rnd() < 0.12 }; }
+          const px = s.x, py = s.y, pz = s.z, v = Math.hypot(s.vx, s.vy, s.vz); s.sta = 100; physics(DP, inp, J); inp.jumpPressed = inp.slidePressed = false; C.t += DP; const d = Math.hypot(s.x - px, s.z - pz);
+          if (mete(0.02)) { C.metida += DP; an('metida'); } if (d > Math.max(v, Math.hypot(s.vx, s.vy, s.vz)) * DP + 0.27 || s.y - py > 0.9) { C.tirones++; an('tiron'); } if (s.y < -12 && !enHondo(s.x, s.z)) { caen++; an('cae'); break; }
+          quieto = !s.onGround && d < 1e-4 && Math.abs(s.y - py) < 1e-4 ? quieto + DP : 0; if (quieto > 0.5) { C.trabada += DP; an('trabada'); } } }
+      C.caen = caen; if (caen) C.tirones += caen; return C;`,
     // la huida entera: los cinco jefes y las que esperan en las azoteas
     intro: `redServidor(); simSemilla(7); const C = CTA(), F = INT_F, W = redMundoNuevo(); introAbre(W.mis.intro); const j = crearJugador(1), q0 = introLugar(0); Object.assign(j, { sala: { mundo: W, jugadores: [j] }, vocacion: 'ingeniero', usos: [], golpes: [], cola: [], tiros: [], zonas: [], zonasVistas: new Set(), vistos: new Map(), ruido: 0, caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: armGuardado() }); ponerEn(j.st, q0.x, q0.y + 0.02, q0.z, q0.giro);
       const paso = () => { misionesPoner(W, DT); redPasoEnemigos(W, [j], DT); redPasoCiclo(W, [j], DT); redPasoMisiones(W, [j], DT); }, I = W.mis.intro; j.usos.push(['intro', 'parte']); paso(); j.usos.push(['intro', 'salta', 'escena']); paso();
