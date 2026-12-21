@@ -20,6 +20,7 @@ function toast(t,col,imprescindible){
 // Si el mismo objeto todavía está a la vista, suma en su línea en vez de agregar otra
 const botinEl=$("recogido");
 function recogido(L){
+  mueBotin(L);
   for(const t of L){
     const [,nom,n]=/^(.*?)(?: ×(\d+))?$/.exec(t);
     let d=[...botinEl.children].find(q=>q.dataset.nom===nom);

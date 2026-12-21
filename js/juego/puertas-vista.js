@@ -285,6 +285,7 @@ function puSonido(que,r){
     if(persiana||metal){tone(210*j,90,0.3,"triangle",0.08*v);_noiseBurst(0.28,1300*j,"bandpass",2.2,0.12*v,600);}
     else{tone(120*j,42,0.14,"sine",0.16*v);_noiseBurst(0.07,1500*j,"bandpass",1.2,0.12*v,420);}
   }else if(que==="rompe"){
+    sfx("forzada",{v});
     tone(95*j,34,0.3,"sine",0.18*v);
     for(let i=0;i<5;i++)setTimeout(()=>_noiseBurst(0.07+Math.random()*0.06,(metal?3800:1500)+Math.random()*1200,"bandpass",1.5,0.13*v*(1-i*0.15),metal?2600:450),i*38);
   }else if(que==="sube"){

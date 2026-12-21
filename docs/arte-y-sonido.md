@@ -32,7 +32,9 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 `js/core/postproceso.js`: oclusión ambiental, grano, viñeta, bloom y ajustes en el panel (T): «Tono de película» en 0 % apaga el color gastado y la viñeta. La escena se guarda en 16 bits por canal y una curva ACES suave dobla lo muy claro; los colores siguen en gamma como en la Alfa (pasar todo a sRGB lineal obligaría a rehacer los materiales). **F3** muestra FPS y ms por cuadro.
 
 ## Sonido
-Hecho por código, sin archivos (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.
+La base está hecha por código (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.
+
+Audios grabados (ElevenLabs, 2026-12-21, por escuchar): `sonidos mobs/` son los originales de Matías; `python tools/sonidos.py` los recorta, empareja y deja en `modelos/sonidos/` (ambas carpetas fuera del repositorio, solo en su PC). `js/core/audio-muestras.js` los toca: volúmenes y qué sonido usa cuál en `MUE_SFX`; ambientes en `mueLugar`. Sin la carpeta, suena lo hecho por código. Prueba: `node tests/audios.js`. Para sumar uno: déjalo en `sonidos mobs/` y agrégalo en la tabla `FX` del script.
 
 Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
 

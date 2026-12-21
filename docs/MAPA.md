@@ -761,13 +761,17 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 18 KB, 343 líneas
+## js/core/audio.js — 18 KB, 345 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:304`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:306`
 
-## js/core/audio-armas.js — 16 KB, 169 líneas
+## js/core/audio-armas.js — 17 KB, 170 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
-`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:150` `SFX_PEGA:155` `sfxPegaBala:162`
+`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
+
+## js/core/audio-muestras.js — 7 KB, 107 líneas
+_criaturas_
+`MUE_SFX:6` `MUE_SIN:16` `MUE_SOLO:17` `MUE:18` `mueCarga:20` `mueBaja:25` `mueToca:31` `muestra:39` `muePaso:52` `mueBotin:58` `mueArma:60` `mueLugar:68` `mueAmbiente:77` `mueCuerpo:89` `updMuestras:103`
 
 ## js/juego/estado.js — 6 KB, 107 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -780,9 +784,9 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 ## js/core/entrada.js — 7 KB, 106 líneas
 `GAMEKEYS:6` `doUse:62` `readInput:66`
 
-## js/juego/avisos.js — 3 KB, 76 líneas
+## js/juego/avisos.js — 3 KB, 77 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
-`tonoAviso:7` `toast:12` `recogido:22` `popup:45` `updPopups:65`
+`tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
 ## js/juego/radio.js — 2 KB, 35 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
@@ -1012,9 +1016,9 @@ _cada ataque que lanza el servidor queda anotado para que los navegadores lo rep
 _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
 `dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:168` `carreraCamara:169` `updCamera:184` `updUse:249` `SMK:269` `mkSmoke:270` `STM:280` `mkSteam:281` `SPL:291` `mkSplash:292` `MST:306` `mkMist:307` `updFX:321` `updAmbient:366`
 
-## js/juego/puertas-vista.js — 22 KB, 349 líneas
+## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
-`puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
+`puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:328`
 
 ## js/juego/hud.js — 24 KB, 532 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
@@ -1209,9 +1213,9 @@ _se apaga la luz un momento, y sales con el traje puesto_
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
 
-## js/core/bucle.js — 7 KB, 141 líneas
+## js/core/bucle.js — 7 KB, 142 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:20` `closeBackpack:29` `compilarEn:68` `prepararRefugio:75` `frame:90`
+`saveSession:8` `openBackpack:20` `closeBackpack:30` `compilarEn:69` `prepararRefugio:76` `frame:91`
 
 ## js/juego/probador.js — 3 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

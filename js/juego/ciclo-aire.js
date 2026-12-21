@@ -213,7 +213,7 @@ function updCiclo(dt){
     if(k==="ahogo")radio("SIN AIRE","¡Te quedaste sin aire!","#ff5060");
     else if(k==="tos"){emitNoise(st.x,st.z,AIRE_.ahogo.radioTos,"tos");_noiseBurst(0.16,620,"bandpass",1.1,0.09,260);st.shake=Math.max(st.shake,0.08);}
     else if(k==="desmayo"){if(enRed)CIC.pide=true;radio("DESMAYADO SIN AIRE","Desmayado sin aire. Te queda un minuto.","#ff5060");cicloGuardar();}
-    else if(k==="cambio"){mochilaCantidad("cartucho",ciclo.aire.repuestos.length);sfx("interact");toast("CARTUCHO CAMBIADO","#83ffd7");cicloGuardar();}
+    else if(k==="cambio"){mochilaCantidad("cartucho",ciclo.aire.repuestos.length);sfx("filtro");toast("CARTUCHO CAMBIADO","#83ffd7");cicloGuardar();}
     else if(k==="aliento"){segundoAliento();cicloGuardar();}
     else if(k==="muerte"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");cicloGuardar();}
     else if(k==="reaparece"){reaparecer();cicloGuardar();}

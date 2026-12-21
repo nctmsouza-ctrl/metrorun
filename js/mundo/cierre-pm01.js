@@ -89,7 +89,7 @@ function cierreHoja(){
 function cierreMueve(dt){
   const m=CIERRE.hoja;if(!m)return;const C=CIERRE.porton,cerca=p=>Math.abs(p.y-C.y)<4&&Math.hypot(p.x-C.x,p.z-C.z)<5.5;
   const va=cerca(st)||[...otros.values()].some(o=>!o.s.pm&&cerca(o.pos))?1:0,a=CIERRE.abre;
-  if(va!==CIERRE.va){CIERRE.va=va;const d=Math.hypot(st.x-C.x,st.z-C.z);if(d<25&&started)sfx("tapa",{v:0.7*(1-d/25)});}
+  if(va!==CIERRE.va){CIERRE.va=va;const d=Math.hypot(st.x-C.x,st.z-C.z);if(d<25&&started)sfx("compuerta",{v:0.7*(1-d/25)});}
   CIERRE.abre=clamp(a+(va?3.2:-1.6)*dt,0,1);if(a!==CIERRE.abre)m.position.x=67.9+2.15*suave(CIERRE.abre);
 }
 function cierrePM01(){

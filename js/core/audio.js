@@ -126,7 +126,7 @@ function initAudio(){
         AUD_MASTER.connect(AC.destination);
       }
       if(typeof AC.createBuffer==="function")AUD_NOISE=_mkNoiseBuffer(AC);
-      _startAmbient(AC);
+      _startAmbient(AC);mueCarga();
     }
     if(AC.state==="suspended"&&typeof AC.resume==="function")AC.resume();
   }catch(e){}
@@ -167,6 +167,8 @@ function _noiseBurst(dur,fFreq,fType,q,vol,fEnd){
 function sfx(kind,opts){
   if(!AC||AUD_MUTED||efectosMudos)return;
   const o=opts||{},j=0.9+Math.random()*0.2;
+  if(muestra(kind,o))return; // hay audio grabado (audio-muestras.js)
+  kind=MUE_SIN[kind]||kind;
   switch(kind){
     case"step":{
       const z=clamp((o.sprint||0)*CONFIG.carrera.pisada,0,2),v=Math.max(0.25,Math.min(1,o.v||0.6))*(1+0.35*z)*(o.suave??1);
@@ -310,7 +312,7 @@ function updAudio(dt){
   const indoor=typeof inInt!=="undefined"&&!!inInt;
   const zone=underground&&escenas?.metroBase?escenas.metroBase.zone:"surface";
   const t=AC.currentTime;
-  const fade=active?1:0.25;
+  const fade=(active?1:0.25)*(updMuestras(dt)?0.0001:1); // con ambientes grabados, los de código callan
   const rainVol=underground?0.0001:(indoor?0.022:0.068)*fade;
   const rainCut=indoor?520:2350;
   const windVol=underground?0.0001:(indoor?0.006:(0.024+0.014*Math.sin(AUD_T*0.27)))*fade;

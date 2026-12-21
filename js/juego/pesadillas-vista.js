@@ -105,7 +105,7 @@ const PES_SON={
   polillas:{junta:[["aleteo",2]],flecha:[["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
   manoteo:{encoge:[["monedas",0.7],["cruje",0.4]],brinca:[["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
 };
-function pesSuena(e){for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
+function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
 
 /* ---- golpes y efectos ---- */
 function pesImpacto(e,zona){

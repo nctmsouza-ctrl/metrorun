@@ -202,7 +202,7 @@ function tenPies(e,dt,v,K){
 }
 function tenPisa(e,f,k,v=1){
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z,st.y-f.p.y);if(d>70)return;
-  const q=v*clamp(1.2-d/70,0,1);if(k%2===0)sfx("madera",{v:q*0.8});if(k===3||k===4)sfx("pisada",{v:q*0.6});
+  const q=v*clamp(1.2-d/70,0,1);if(k%2===0)sfx("madera",{v:q*0.8});if(k===3||k===4)sfx("pisada",{v:q*0.6,jefe:1});
   if(f.n.y>0.7&&Math.random()<0.5)puff(f.p.x,f.p.y+0.15,f.p.z,3,0x6a6a62,1.5,0.6);
   if(k===1&&d<20)ariRetumba(e,0.12*v,20);
 }
@@ -335,7 +335,7 @@ function tendidoBorra(e){scene.remove(e.g);const K=e.zm.K;if(K){scene.remove(K.l
 function tendidoCae(e){
   const a=e.ten,m=e.zm;if(m.cae)return;m.cae=true;e.g.visible=true;scene.add(e.g);
   a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;if(a.sup===3)a.sup=a.tr?a.tr.sup:0;a.tr=null;
-  for(const [k,v] of [["chispa",2.4],["martillazo",1.6],["escombro",1.6]])arieteOye(k,e.x,e.z,v);TENV.caidos.push({e,t:0});
+  for(const [k,v] of [["muereGigante",1.3],["chispa",2.4],["martillazo",1.6],["escombro",1.6]])arieteOye(k,e.x,e.z,v);TENV.caidos.push({e,t:0});
 }
 function tendidoCaidos(dt){
   for(const q of TENV.fx.slice()){q.t+=dt;q.L.material.opacity=Math.max(0,1-q.t/q.T)*(Math.random()<0.3?0.4:1);if(q.t>q.T){scene.remove(q.L);q.L.geometry.dispose();q.L.material.dispose();TENV.fx.splice(TENV.fx.indexOf(q),1);}}

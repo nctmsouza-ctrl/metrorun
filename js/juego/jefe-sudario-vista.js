@@ -135,7 +135,7 @@ function sudarioBorra(e){const m=e.zm;scene.remove(e.g);if(m.nube){scene.remove(
 function sudarioCae(e){
   const a=e.sud,m=e.zm;if(m.cae)return;m.cae=true;e.g.visible=true;scene.add(e.g);m.piso=e.g.position.y;
   a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;
-  for(const [k,v] of [["coro",1.8],["plastico",2],["gas",1.2]])arieteOye(k,e.x,e.z,v);SUDV.caidos.push({e,t:0});
+  for(const [k,v] of [["muereGigante",1.3],["coro",1],["plastico",2],["gas",1.2]])arieteOye(k,e.x,e.z,v);SUDV.caidos.push({e,t:0});
 }
 function sudarioCaidos(dt){
   for(const c of SUDV.caidos.slice()){

@@ -19,6 +19,7 @@ function saveSession(){
 // bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene
 function openBackpack(atBench=false,bandeja=null){
   if(st.inmovil||!started||paused||BM.on||introCine()||!$("invita").hidden)return;
+  if(!inventario.abierto)sfx("mochila");
   paused=true;
   mouseL=false;
   for(const key in keys)keys[key]=false;

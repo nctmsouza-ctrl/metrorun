@@ -198,7 +198,7 @@ const HACE={
   atleta:[H=>{
     if(enRed){if(red.usar||st.viT>0||torreOcupado(st))return false;red.usar=EMBESTIDA;}
     else if(!cargaSalta(st,cam.yaw))return false;
-    HB.embiste={t:H.dura+0.12,ya:new Set()};sfx("slide");tone(190,60,0.25,"sawtooth",0.05);st.shake=Math.max(st.shake,0.1);
+    HB.embiste={t:H.dura+0.12,ya:new Set()};sfx("dash");tone(190,60,0.25,"sawtooth",0.05);st.shake=Math.max(st.shake,0.1);
     return true;
   },H=>{
     const b=st.onGround&&habAmarra(H);

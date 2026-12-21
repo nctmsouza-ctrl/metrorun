@@ -135,6 +135,7 @@ function sfxArma(id,accion,fuerza,vol=1,sordo=0){ // vol: 0 a 1, lo que se oye d
   const tiro=accion==="tiro"&&!!SFX_ARMA[id]?.tiro,capas=accion==="recarga"?SFX_COMUN.toma:tiro?armTiroCapas(id,sordo):SFX_ARMA[id]?.[accion]||SFX_COMUN[accion];
   if(!capas)return;
   try{
+    if(mueArma(id,accion,vol,sordo))return;
     const v=vol*(tiro?0.4+0.6*Math.min(1,fuerza??1):1),j=0.95+Math.random()*0.1;
     if(!tiro||!ARMAS[id].mun){_armCapas(capas,v,j,AUD_MASTER);return;}
     const A=_armSalida(),L=armLugar(),eco=sordo?0.15:SFX_CAL[ARMAS[id].mun]?.eco??0.12;
@@ -142,7 +143,7 @@ function sfxArma(id,accion,fuerza,vol=1,sordo=0){ // vol: 0 a 1, lo que se oye d
     const sal=AC.createBiquadFilter(),manda=AC.createGain();
     sal.type="lowpass";sal.frequency.value=vol>=1?18000:500+9000*vol*vol;manda.gain.value=eco*ECO_VOL[L]*(1.6-0.6*Math.min(1,vol));
     sal.connect(A.en);sal.connect(manda);manda.connect(A.eco[L]);
-    _armCapas(capas,v,j,sal);
+    if(!mueArma(id,accion,v,sordo,sal))_armCapas(capas,v,j,sal);
     setTimeout(()=>{try{sal.disconnect();manda.disconnect();}catch(e){}},2500);
   }catch(e){}
 }

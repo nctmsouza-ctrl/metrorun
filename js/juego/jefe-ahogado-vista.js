@@ -203,7 +203,7 @@ function ahoApoyos(e,dt,marcha,largo,K,suelta){
 }
 function ahoPisa(e,f,i,k=1){
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z);if(d>60)return;const v=k*clamp(1.2-d/60,0,1);
-  sfx(i>1?"chapoteo":"pisada",{v:v*(i>1?0.5:0.7)});if(Math.random()<0.6)puff(f.p.x,f.p.y+0.1,f.p.z,3,0x2a3420,1.2,0.6);if(i>1&&d<16)ariRetumba(e,0.08*k,16);
+  sfx(i>1?"chapoteo":"pisada",{v:v*(i>1?0.5:0.7),jefe:1});if(i>1)sfx("arrastra",{v});if(Math.random()<0.6)puff(f.p.x,f.p.y+0.1,f.p.z,3,0x2a3420,1.2,0.6);if(i>1&&d<16)ariRetumba(e,0.08*k,16);
 }
 function ahogadoBorra(e){scene.remove(e.g);}
 
@@ -211,7 +211,7 @@ function ahogadoBorra(e){scene.remove(e.g);}
 function ahogadoCae(e){
   const a=e.aho,m=e.zm;if(m.cae)return;m.cae=true;e.g.visible=true;scene.add(e.g);
   a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.preso=null;a.presoId=0;e.hp=0;
-  for(const [k,v] of [["gorgoteo",2],["chapoteo",2],["tapa",1.4]])arieteOye(k,e.x,e.z,v);AHOV.caidos.push({e,t:0});
+  for(const [k,v] of [["muereGigante",1.3],["gorgoteo",2],["chapoteo",2],["tapa",1.4]])arieteOye(k,e.x,e.z,v);AHOV.caidos.push({e,t:0});
 }
 function ahogadoCaidos(dt){
   for(const c of AHOV.caidos.slice()){

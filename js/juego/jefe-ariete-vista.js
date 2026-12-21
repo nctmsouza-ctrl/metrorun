@@ -31,14 +31,14 @@ function arieteViste(zm){
 }
 
 /* ---- sonido ---- */
-function arieteOye(k,x,z,vol=1){const v=vol*clamp(1.2-Math.hypot(st.x-x,st.z-z)/90,0,1);if(v>0.03)sfx(k,{v});}
+function arieteOye(k,x,z,vol=1){const v=vol*clamp(1.2-Math.hypot(st.x-x,st.z-z)/90,0,1);if(v>0.03)sfx(k,{v,jefe:1});}
 function ariRetumba(e,k,alc){const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<alc)st.shake=Math.max(st.shake||0,k*(1-d/alc));}
 // empezó otra acción: lo que se oye y el polvo (lo mismo solo y en red)
 function arieteSuena(e){
   const a=e.ari,x=e.x,z=e.z,oye=(k,v)=>arieteOye(k,x,z,v),c=-Math.sin(e.g.rotation.y),s=-Math.cos(e.g.rotation.y);
   if(a.acc==="entra"){oye("martillazo");oye("ruge");ariRetumba(e,0.8,80);puff(x,1.5,z,60,0x8d867a,9,5);const q=AVZ_.torre.accesos[0];puff(q.x,1.6,q.z+2,50,0x8d867a,8,4);if(AVZ.luz>=0)AVZ.luz=0;} // revienta el acceso sur y las luces de la Torre pestañean
   else if(a.acc==="apunta")oye("silbato");
-  else if(a.acc==="carga"){oye("pisada",1.4);oye("pistonazo",0.7);puff(x,0.4,z,18,0x8d867a,4,2);}
+  else if(a.acc==="carga"){oye("embiste",1.2);oye("pisada",1.4);oye("pistonazo",0.7);puff(x,0.4,z,18,0x8d867a,4,2);}
   else if(a.acc==="martinete")oye("silbato",0.6);
   else if(a.acc==="piston")oye("silbato",0.8);
   else if(a.acc==="arranca"){oye("escombro");puff(x+c*2,0.4,z+s*2,16,0x8d867a,3,3);}
@@ -161,7 +161,7 @@ function arieteBorra(e){const m=e.zm;scene.remove(e.g);if(m.nube){scene.remove(m
 function arieteCae(e){
   if(e.zm.cae)return;e.zm.cae=true;e.g.visible=true;if(e.zm.nube)arieteBorra(e);scene.add(e.g);
   const a=e.ari;a.antes=a.acc;a.acc="muere";a.t=0;a.n=-9;a.guia=null;e.hp=0;
-  arieteOye("ruge",e.x,e.z,1.2);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,y:e.y+(e.air||0),vy:0,piso:ariPisoBajo(e.x,e.air||0,e.z)});
+  arieteOye("muereGigante",e.x,e.z,1.3);arieteOye("ruge",e.x,e.z,0.7);arieteOye("gas",e.x,e.z,1.2);ARI_CAIDOS.push({e,t:0,y:e.y+(e.air||0),vy:0,piso:ariPisoBajo(e.x,e.air||0,e.z)});
 }
 function arieteCaidos(dt){
   for(const c of ARI_CAIDOS.slice()){
