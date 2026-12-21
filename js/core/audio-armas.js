@@ -150,7 +150,7 @@ function sfxArma(id,accion,fuerza,vol=1,sordo=0){ // vol: 0 a 1, lo que se oye d
 // un paso de la recarga: 0 saca · 1 mete · 2 cierra
 function sfxPaso(id,k){
   const c=SFX_ARMA[id]?.recarga?.[k];
-  if(c&&AC&&AUD_MASTER&&!AUD_MUTED&&!efectosMudos)try{_armCapas(c,1,0.96+Math.random()*0.08,AUD_MASTER);}catch(e){}
+  if(c&&AC&&AUD_MASTER&&!AUD_MUTED&&!efectosMudos)try{if(muePasoArma(id,k))return;_armCapas(c,1,0.96+Math.random()*0.08,AUD_MASTER);}catch(e){}
 }
 /* ---- dónde pegó: carne · muro · suelo. Los perdigones llegan juntos: suenan a lo más tres por instante ---- */
 const SFX_PEGA={
@@ -165,5 +165,5 @@ function sfxPegaBala(tipo,x,y,z,vol=1){
   const v=vol*clamp(1.1-Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z)/48,0,1),t=AC.currentTime;
   if(v<0.04||t-_pegaT[0]<0.045&&t>=_pegaT[0])return;
   _pegaT.shift();_pegaT.push(t);
-  try{const j=0.88+Math.random()*0.24;_armCapas(SFX_PEGA[tipo],v,j,AUD_MASTER);if(tipo!=="carne"&&Math.random()<0.12)_armCapas(SFX_PEGA.rebote,v,j,AUD_MASTER);}catch(e){}
+  try{const j=0.88+Math.random()*0.24,r=Math.random()<0.12;if(muePegaBala(tipo,v,r))return;_armCapas(SFX_PEGA[tipo],v,j,AUD_MASTER);if(tipo!=="carne"&&r)_armCapas(SFX_PEGA.rebote,v,j,AUD_MASTER);}catch(e){}
 }

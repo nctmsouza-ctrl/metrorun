@@ -11,6 +11,7 @@ const MUE_SFX={
   grunido:["gutural",0.5,0.35,0.16],pisada:["pisaMob",0.42,0.07,0.14],trepaMuro:["trepaMuro",0.5,1,0.08],
   // jefes
   pisaGigante:["pisaGigante",0.7,0.1,0.08],ruge:["rugido",0.75,0.6,0.06],embiste:["embiste",0.7,1.5,0.03],muereGigante:["muereGigante",0.85,1,0.03],
+  balaMetal:["balaMetal",0.3,0.05,0.1],
   coro:["gritoCoro",0.7,0.8,0.03],arrastra:["arrastra",0.5,1.3,0.06],gorgoteo:["gorgoteo",0.65,0.25,0.08],chispa:["electrico",0.5,0.12,0.1]
 };
 const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
@@ -28,17 +29,19 @@ function mueBaja(k,i){
     .catch(e=>console.warn("audio "+n+": "+e.message)));
 }
 // toca una variante al azar, nunca dos veces seguidas la misma. Devuelve si sonó
-function mueToca(k,vol,tono=0,destino=AUD_MASTER){
+function mueToca(k,vol,tono=0,destino=AUD_MASTER,rate=1,largo=0,espera=0){ // rate: tono base · largo: se apaga a los s · espera: parte después
   const L=MUE.B[k];if(!L||!L.length||!AC)return false;
   if(vol<0.004||MUE.n>40)return true; // demasiado lejos, o ya suena de todo
   let i=Math.random()*L.length|0;if(L.length>1&&i===MUE.ult[k])i=(i+1)%L.length;MUE.ult[k]=i;
-  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=L[i];s.playbackRate.value=1+(Math.random()*2-1)*tono;g.gain.value=vol;
-  s.connect(g);g.connect(destino);MUE.n++;s.onended=()=>{MUE.n--;g.disconnect();};s.start();return true;
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=L[i];s.playbackRate.value=rate*(1+(Math.random()*2-1)*tono);g.gain.value=vol;const t=AC.currentTime+espera;
+  if(largo){g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+largo*0.45);g.gain.exponentialRampToValueAtTime(vol*0.001,t+largo);}
+  s.connect(g);g.connect(destino);MUE.n++;s.onended=()=>{MUE.n--;g.disconnect();};s.start(t);if(largo)s.stop(t+largo+0.02);return true;
 }
 // el sonido de sfx(): true si ya quedó resuelto
 function muestra(k,o){
   try{
     if(k==="step")return muePaso(o);
+    if(k==="clang"&&"boss" in o)k="balaMetal"; // bala en lo blindado
     if(k==="pisada"&&(o.v??1)>=0.55&&o.jefe)k="pisaGigante";
     if(k==="recoge"&&MUE.medico>AC.currentTime){k="botiquin";MUE.medico=0;}
     const M=MUE_SFX[k];if(!M)return MUE_SOLO.has(k);
@@ -56,9 +59,34 @@ function muePaso(o){
 }
 // lo llama recogido() (avisos.js) antes de que suene «recoge»
 function mueBotin(L){if(AC&&L.some(t=>/botiqu|venda|medic/i.test(t)))MUE.medico=AC.currentTime+0.3;}
-// el tiro de 9 mm, por la misma salida de las armas (eco del lugar y distancia); bengala prendida. true: ya sonó
+/* disparos: [grabación, volumen, tono (más bajo: más grave), largo en s, retardo del bombeo, retardo de la vaina]. De menos a más fuerte: .22, 9 mm, .38, 5,56, calibre 12, .308.
+   Las que no tienen grabación propia usan la más parecida, con otro tono */
+const MUE_TIRO={
+  carabina:["pistola",0.09,1.5,0.35,0,0.5],subfusil:["pistola",0.14,1.12,0.45,0,0.5],pistol:["pistola",0.155,1,0.9,0,0.5],revolver:["pistola",0.225,0.84,1],
+  fusil:["fusil",0.37,1,0.8,0,0.5],bombeo:["escopeta",0.42,1,1.3,0.38,0.8],recortada:["escopeta",0.44,0.9,1.4],cerrojo:["fusil",0.85,0.68,1.5,0,1]
+};
+const MUE_CARGA={pistol:1,subfusil:0.94,fusil:0.86,carabina:1.12}; // recargas de cargador: tono
+const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6]}; // golpes: tono y volumen
+function muePasoArma(id,k){const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,AUD_MASTER,t);}
+function muePegaBala(tipo,v,rebota){
+  if(tipo==="carne")return false;
+  if(rebota)mueToca("balaMetal",0.12*v,0.12);
+  return mueToca("balaMuro",(tipo==="muro"?0.24:0.16)*v,0.12,AUD_MASTER,tipo==="muro"?1:0.86);
+}
+// el tiro, por la misma salida de las armas (eco del lugar y distancia); bengala prendida. true: ya sonó
 function mueArma(id,accion,vol,sordo,destino){
-  if(id==="pistol"&&accion==="tiro"&&!sordo&&destino)return mueToca("pistola",0.5*vol,0.05,destino);
+  const T=accion==="tiro"&&!sordo&&destino&&MUE_TIRO[id];
+  if(T){
+    const tunel=T[0]==="pistola"&&armLugar()==="tunel"&&MUE.B.pistolaTunel; // el eco del túnel ya viene grabado
+    if(!mueToca(tunel?"pistolaTunel":T[0],T[1]*vol,0.03,tunel?AUD_ARM.en:destino,T[2],T[3]))return false;
+    if(T[4])mueToca("bombea",0.22*vol,0.03,destino,1,0,T[4]);
+    else if(id==="cerrojo")_armCapas(SFX_ARMA.cerrojo.tiro.filter(c=>c[1]>=0.5),vol,1,destino); // el cerrojo que vuelve
+    if(vol>=1&&T[5]&&AC.currentTime>(MUE.sig.vainas||0)){MUE.sig.vainas=AC.currentTime+0.35;mueToca("vainas",0.05,0.1,AUD_MASTER,1,0,T[5]);}
+    return true;
+  }
+  const G=accion==="pega"&&MUE_FIERRO[id];
+  if(G)return mueToca(MUE.duro?"fierroMetal":"fierroCarne",G[1]*vol,0.06,AUD_MASTER,G[0]);
+  if(accion==="cierra"&&id==="bombeo")return mueToca("bombea",0.2*vol,0.03);
   if((id==="bengalaMano"||id==="pistBengala")&&accion==="cae")return mueToca("bengalaPrende",0.4*vol,0.04);
   if(id==="bengalaMano"&&accion==="arde")return mueToca("bengalaArde",0.32*vol,0.04);
   return false;

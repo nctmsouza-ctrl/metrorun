@@ -9,7 +9,11 @@ EN, SAL = os.path.join(RAIZ, "sonidos mobs"), os.path.join(RAIZ, "modelos", "son
 # nombre en el juego: (principio del archivo, modo, opciones)
 #   uno: entero o de a a b segundos · golpes: hasta n golpes sueltos de largo d · trozos: n pedazos de d s con fundido · loop: ambiente en estéreo
 FX = {
-    "pistola": ("9mm pistol", "uno", dict(b=1.9)), "trepaMuro": ("Creature climbing", "uno", dict(a=1.4)), "arrastra": ("Enormous body", "trozos", dict(n=4, d=1.8, a=0.6, b=7.2)),
+    "pistola": ("9mm pistol gunshot out", "uno", dict(b=1.9)), "pistolaTunel": ("9mm pistol gunshot ins", "uno", dict(a=1.2, b=2.8)),
+    "fusil": ("Assault rifle", "uno", dict(a=0.13, b=1.2)), "escopeta": ("Pump action", "uno", dict(a=2.56, b=3.9)), "bombea": ("Pump action", "uno", dict(a=1.2, b=1.95)),  # de la ráfaga, el último tiro
+    "cargaSaca": ("Gun reload", "uno", dict(a=1.48, b=2.1)), "cargaMete": ("Gun reload", "uno", dict(a=2.94, b=3.19)), "cargaCierra": ("Gun reload", "uno", dict(a=3.19, b=3.8)),
+    "vainas": ("Brass shell", "uno", dict(a=0.38, b=2.2)), "balaMuro": ("Bullet impacts on concrete", "uno", dict(b=1.3)), "balaMetal": ("Bullet impacts on metal", "uno", dict(b=1.2)),
+    "fierroCarne": ("Iron pipe hitting flesh", "uno", dict(b=0.9)), "fierroMetal": ("Iron pipe hitting metal", "uno", dict(b=1.2)), "trepaMuro": ("Creature climbing", "uno", dict(a=1.4)), "arrastra": ("Enormous body", "trozos", dict(n=4, d=1.8, a=0.6, b=7.2)),
     "pisaGigante": ("Giant creature footsteps", "golpes", dict(n=4, d=1.15)), "muereGigante": ("Giant monster death", "uno", {}), "rugido": ("Huge monster roar", "uno", {}),
     "embiste": ("Huge creature charging", "uno", dict(b=6.5)), "gutural": ("MOB GUTURAL", "uno", {}), "pisaMob": ("MOB STEP", "uno", dict(b=1.3)), "forzada": ("Metal door", "uno", dict(a=1.2, b=4.0)),
     "compuerta": ("Heavy steel hatch", "uno", {}), "radio": ("Old radio", "uno", dict(a=3.3, b=4.9)), "mochila": ("Opening a canvas", "uno", dict(b=3.7)), "electrico": ("Organic electric", "trozos", dict(n=4, d=1.1, a=0.7, b=5.2)),

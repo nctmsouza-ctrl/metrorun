@@ -19,15 +19,20 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '�
       const lista = JSON.parse(fs.readFileSync(path.join(dir, 'lista.json'))), fx = Object.keys(lista).filter(k => !k.startsWith('amb_')), total = fx.reduce((a, k) => a + lista[k], 0);
       await p.waitForFunction(n => Object.entries(MUE.B).filter(([k]) => !k.startsWith('amb_')).reduce((a, [, L]) => a + L.length, 0) >= n, total, { timeout: 30000 });
       const r = await p.evaluate(async () => {
-        const an = AC.createAnalyser(); an.fftSize = 2048; AUD_SALE.connect(an); const d = new Float32Array(2048), v = { mudos: [], pico: 0, cual: '' };
+        const AUD_ARMAS_ORDEN = ['carabina', 'pistol', 'revolver', 'fusil', 'bombeo', 'cerrojo'];
+        const an = AC.createAnalyser(); an.fftSize = 8192; AUD_SALE.connect(an); const d = new Float32Array(8192), v = { mudos: [], pico: 0, cual: '' };
         const mide = async (n, f) => { MUE.sig = {}; f(); let m = 0; const fin = performance.now() + 260; while (performance.now() < fin) { an.getFloatTimeDomainData(d); for (const x of d) m = Math.max(m, Math.abs(x)); await new Promise(r => setTimeout(r, 25)); } if (m > v.pico) { v.pico = +m.toFixed(2); v.cual = n; } return m; };
+        const cuadro = updMuestras; updMuestras = () => true; for (const k in MUE.amb) MUE.amb[k].g.disconnect(); await new Promise(r => setTimeout(r, 600)); sfxArma('pistol', 'tiro', 1); await new Promise(r => setTimeout(r, 1500)); // en silencio, solo el tiro (el primero arma los ecos: no se mide)
+        for (const a of AUD_ARMAS_ORDEN) { let e = 0; for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 900)); sfxArma(a, 'tiro', 1); const fin = performance.now() + 220; while (performance.now() < fin) { an.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; e = Math.max(e, Math.sqrt(q / d.length)); await new Promise(r => setTimeout(r, 8)); } } (v.armas ||= []).push(a + ' ' + (20 * Math.log10(e)).toFixed(1)); }
+        for (const k in MUE.amb) MUE.amb[k].g.connect(AUD_MASTER); updMuestras = cuadro;
         for (const k in MUE_SFX) if (!muestra(k, { v: 1 }) || !await mide(k, () => sfx(k, { v: 1 }))) v.mudos.push(k);
         for (const [n, o] of [['calle', {}], ['interior', { indoor: true }], ['metro', { metal: true }], ['corre', { sprint: 1, v: 1 }]]) if (!muePaso(o)) v.mudos.push('paso ' + n);
-        await mide('pistola', () => sfxArma('pistol', 'tiro', 1)); return v;
+        return v;
       });
       prueba('efectos', !r.mudos.length && r.pico > 0.02 && r.pico < 1, { archivos: total, ...r });
+      const dB = r.armas.map(a => +a.split(' ')[1]); prueba('calibres', dB.every((x, i) => x > -60 && (!i || x > dB[i - 1])), r.armas); // cada calibre más fuerte que el anterior
       const usados = await p.evaluate(() => Object.values(MUE_SFX).map(m => m[0]));
-      const directo = ['pistola', 'bengalaPrende', 'bengalaArde', 'respira', 'agitado', 'filtroAgotado', 'corazon'];
+      const directo = ['pistola', 'pistolaTunel', 'fusil', 'escopeta', 'bombea', 'cargaSaca', 'cargaMete', 'cargaCierra', 'vainas', 'balaMuro', 'fierroCarne', 'fierroMetal', 'bengalaPrende', 'bengalaArde', 'respira', 'agitado', 'filtroAgotado', 'corazon'];
       prueba('todosConUso', true, { sinUsar: fx.filter(k => !usados.includes(k) && !directo.includes(k) && !k.startsWith('paso_')) });
       const L = await p.evaluate(() => { const g = {}, pon = (n, f) => { f(); const V = mueLugar(); g[n] = Object.entries(V).filter(([, x]) => x > 0.05).map(([k]) => k).sort().join(); };
         pon('calle', () => { st.x = 0; st.z = 30; inInt = false; }); pon('dentro', () => { inInt = true; }); inInt = false; return g; });

@@ -769,9 +769,9 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
 
-## js/core/audio-muestras.js — 7 KB, 107 líneas
+## js/core/audio-muestras.js — 9 KB, 135 líneas
 _criaturas_
-`MUE_SFX:6` `MUE_SIN:16` `MUE_SOLO:17` `MUE:18` `mueCarga:20` `mueBaja:25` `mueToca:31` `muestra:39` `muePaso:52` `mueBotin:58` `mueArma:60` `mueLugar:68` `mueAmbiente:77` `mueCuerpo:89` `updMuestras:103`
+`MUE_SFX:6` `MUE_SIN:17` `MUE_SOLO:18` `MUE:19` `mueCarga:21` `mueBaja:26` `mueToca:32` `muestra:41` `muePaso:55` `mueBotin:61` `MUE_TIRO:64` `MUE_CARGA:68` `MUE_FIERRO:69` `muePasoArma:70` `muePegaBala:71` `mueArma:77` `mueLugar:96` `mueAmbiente:105` `mueCuerpo:117` `updMuestras:131`
 
 ## js/juego/estado.js — 6 KB, 107 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
