@@ -12,7 +12,7 @@ for k in (0, 3):
 LUG = fila_caras(elenco.TECHO, HU, y=1.2, z=1.3, raiz="cuerpo")
 HU.update({"xt0": ("col", (0, -0.78, 0.47)), "xt0b": ("xt0", (0, -1.05, 0.42)), "xt1": ("cuerpo", (0.2, -0.1, 0.5)), "xt2": ("cuerpo", (-0.2, 0.1, 0.5))})
 TEX = 2048
-PIEL = dict(a="#ab9d90", b="#716058", frio="#5f5c68", rojo="#7d3c36", mancha="#473840", sucio=0.75)
+PIEL = dict(a="#cbbcae", b="#a08a80", frio="#7d8094", rojo="#8f4a48", mancha="#5a4654", sucio=0.35)   # pálida, como los jefes
 alto = lambda x, y: 0.545 - 1.35 * x * x - 0.035 * np.abs(y) - 0.012 * np.cos(y * 7)   # la curva de la espalda
 
 
@@ -33,7 +33,7 @@ def arma():
     cerca = lambda P, J: np.minimum(*[np.linalg.norm(P - J[l + "-hand"], axis=1) for l in "lr"]); desnudo("torso", P, (ti(P, Z) | np.isin(Z, ["le", "re"])) & (T[:, 2] < 0.67) & (cerca(P, J) > 0.025), 4600, W[0], sem=11, flaco=1.8, post=plano, **PIEL)
     f = F(16); f.esf((0, -0.68, 0.465), (0.15, 0.17, 0.068))   # donde iban las piernas: muñones que se secaron contra el yeso
     for s in (1, -1): f.tubo([(s * 0.09, -0.66, 0.46), (s * 0.12, -0.82, 0.455), (s * 0.115, -0.9, 0.46)], [0.07, 0.05, 0.02]); f.tubo([(s * 0.04, -0.74, 0.45), (s * 0.03, -0.9, 0.44)], [0.04, 0.008])
-    bulto_carne("cola", f, 600, r_auto(["cuerpo", "col"], 0.08), sem=5, voxel=0.006, a="#9a8276", b="#6b4c46")
+    bulto_carne("cola", f, 600, r_auto(["cuerpo", "col"], 0.08), sem=5, voxel=0.006, a="#c4b0a2", b="#9a7e74")
     for i, (Pk, Jk) in enumerate(R):
         Zk = Jk["zona"]
         for l in "lr":
@@ -43,10 +43,10 @@ def arma():
             if i:   # el hombro de más: nació atravesando las costillas
                 a, b = V(HU["f%d" % k][1]), V(HU["t%d" % k][1]); f = F(14); f.tubo([V((s * 0.1, a.y, 0.46)), a, a.lerp(b, 0.2), a.lerp(b, 0.42)], [0.085, 0.068, 0.05, 0.028]); random.seed(k)
                 for q in range(8): an = q * 0.785; v = V((-s * 0.02, math.cos(an) * 0.1, math.sin(an) * 0.05)); f.tubo([a + v * 0.5, a + v * 1.15 + V((-s * 0.05, 0, 0))], [0.022, 0.006])
-                bulto_carne("hombro%d" % k, f, 480, r_auto(["cuerpo", "f%d" % k], 0.05), sem=k, voxel=0.005, a="#a08478", b="#745048", rojo="#7a2f2b")
+                bulto_carne("hombro%d" % k, f, 480, r_auto(["cuerpo", "f%d" % k], 0.05), sem=k, voxel=0.005, a="#c4b0a2", b="#9a7e74", rojo="#8a3f3b")
     f = F(12)
     for k in range(6): x = (k - 2.5) * 0.026; f.tubo([(x * 2.2, 0.44, 0.44), (x * 1.3, 0.56, 0.425), (x, 0.69, 0.425)], [0.014, 0.0095, 0.011])
-    f.tubo([(0, 0.4, 0.475), (0, 0.55, 0.46), (0, 0.69, 0.45)], [0.07, 0.044, 0.05]); bulto_carne("cuello", f, 700, r_auto(["pe", "cu", "ca"], 0.035), sem=3, voxel=0.0045, a="#a79587", b="#715a53", rojo="#75342f")
+    f.tubo([(0, 0.4, 0.475), (0, 0.55, 0.46), (0, 0.69, 0.45)], [0.07, 0.044, 0.05]); bulto_carne("cuello", f, 700, r_auto(["pe", "cu", "ca"], 0.035), sem=3, voxel=0.0045, a="#c8b6a8", b="#9c847a", rojo="#8a3f3b")
     techo(); colgajos()
     for i, c in enumerate(LUG): elenco.TECHO[i](i, c); print("cara", i)
 

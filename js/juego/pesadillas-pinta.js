@@ -15,8 +15,8 @@ function pesCara(K,s,cuello,tinte){
 const pesTono=(s,i)=>PES_ROPA[pesAzar(s,i)*PES_ROPA.length|0];
 const PES_PERRO=[[1.05,0.96,0.88],[0.6,0.58,0.57],[1.6,1.25,0.88],[1.6,1.55,1.48],[1.3,0.92,0.66],[0.92,0.95,1.02]]; // pelajes: café, negro, canela, blanco sucio, rojizo, plomo
 const PES_PINTA={
-  dearriba(e,K,s,tinte){const p=pesCara(K,s,"ca",tinte);tinte(K.V.nom.filter(b=>!b.startsWith("x_")),[0.8,0.78,0.74],p);},
-  sirena(e,K,s,tinte){const p=[1,0.85,0.6][pesAzar(s,2)*3|0],r=[[1,1,1],[0.6,0.75,1.1],[0.8,1.05,0.75],[0.55,0.5,0.55],[1.5,1.35,1.1]][pesAzar(s,4)*5|0];pesCabeza(K,0,"em");tinte(K.V.nom.filter(b=>/^(sh|el|wr|an|cu|em|x)/.test(b)&&!b.startsWith("xt")),[1,1,1],p);tinte(["hips","sp","pe","thL","thR","knL","knR","xt1","xt2"],r,p);},
+  dearriba(e,K,s,tinte){pesCara(K,s,"ca",tinte);const p=[1,0.92,0.84,0.76][pesAzar(s,2)*4|0];tinte(["x_c"+K.cab,"x_m"+K.cab],[1,1,1],p);tinte(K.V.nom.filter(b=>!b.startsWith("x_")),[0.8,0.78,0.74],p);},
+  sirena(e,K,s,tinte){const p=[1,0.92,0.84][pesAzar(s,2)*3|0],r=[[1,1,1],[0.6,0.75,1.1],[0.8,1.05,0.75],[0.55,0.5,0.55],[1.5,1.35,1.1]][pesAzar(s,4)*5|0];pesCabeza(K,0,"em");tinte(K.V.nom.filter(b=>/^(sh|el|wr|an|cu|em|x)/.test(b)&&!b.startsWith("xt")),[1,1,1],p);tinte(["hips","sp","pe","thL","thR","knL","knR","xt1","xt2"],r,p);},
   manoteo(e,K,s,tinte){pesCara(K,s,"ca",tinte);const p=[1,0.92,0.84,0.76][pesAzar(s,2)*4|0];tinte(["x_c"+K.cab,"x_m"+K.cab],[1,1,1],p);tinte(K.V.nom.filter(b=>b!=="bul"&&!b.startsWith("xt")),[1,1,1],p);tinte(["xt0","xt1"],pesTono(s,4),p);tinte(["bul"],[[1,1,1],[1.1,0.85,0.75],[0.8,0.92,1.05],[0.85,0.95,0.8]][pesAzar(s,5)*4|0],p);},
   jauria(e,K,s,tinte){const c=PES_PERRO[pesAzar(s,4)*PES_PERRO.length|0];pesCara(K,s,"ca",tinte);const i=K.cab;tinte(K.V.nom.filter(b=>b!=="cad"),c,0.8);tinte(["x_m"+i,"x_n"+i],c,0.8);},
   balon(e,K,s,tinte){const p=pesCara(K,s,"ca",tinte);tinte(["hips","thL","knL","anL","thR","knR","anR"],pesTono(s,4),p);tinte(["pe","xt0","xt1","xt2"],pesTono(s,5),p);tinte(["pan","cu","ca","shL","elL","wrL","xdL","xeL","xpL","shR","elR","wrR","xdR","xeR","xpR"],[1,1,1],p);},

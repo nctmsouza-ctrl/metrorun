@@ -1,4 +1,5 @@
-# LA SIRENA — altísima, en punta de pies; de la boca desencajada le sale un embudo de hueso como megáfono, y el pecho se abre en dos puertas de costillas con un parlante de carne adentro. 2,6 m.
+# LA SIRENA — altísima, en punta de pies, con la mandíbula desencajada de tanto gritar; el pecho se abre en dos puertas de costillas con un parlante de carne adentro. 2,6 m.
+# Al estilo de los jefes: la cara va a la vista, pálida, sin objetos por cabeza (el embudo de hueso salió el 2026-12-21).
 import caras as _C
 from piezas import _lim
 from vestir import *
@@ -10,7 +11,8 @@ for s, n in ((-1, "L"), (1, "R")):
 HU.update({"x_c0": ("em", HU["em"][1]), "x_m0": ("x_c0", HU["em"][1]), "xt0": ("em", (0, 0.0, 2.44)), "xt0b": ("xt0", (0, -0.1, 2.2)), "xt1": ("hips", (0, 0.1, 1.2)), "xt2": ("hips", (0, -0.16, 1.2)), "xt3": ("sp", (0, -0.15, 1.5))})
 PU = {"em": (0, 0.5, 2.46), "wrL": (-0.25, 0.1, 0.68), "wrR": (0.25, 0.1, 0.68), "anL": (-0.11, 0.05, 0.0), "anR": (0.11, 0.05, 0.0), "coL": (-0.05, 0.14, 1.75), "coR": (0.05, 0.14, 1.75)}
 TEX = 2048
-PIEL = dict(a="#bfb0a8", b="#8a7378", frio="#5f5c74", rojo="#83404a", mancha="#4a3a55", sucio=0.4)
+PIEL = dict(a="#cbbcae", b="#a08a80", frio="#7d8094", rojo="#8f4a48", mancha="#5a4654", sucio=0.3)
+CARA = dict(a="#d3c4b6", b="#b09a90", frio="#8b8c9c", rojo="#94544f", mancha="#8a7078", sucio=0.12)
 PECHO = np.array((0, 0.06, 1.84))
 
 
@@ -36,8 +38,8 @@ def arma():
         Q, N = datos(bm); d, ve, g = piel_esculpe(Q, N, sem, venas=2.0); C = piel_color(Q, N, sem, ve, g, **PIEL)
         if abre_: h = np.where(Q[:, 1] > -0.01, hueco(Q), -1); C = tinte(C, "#7a2226", rampa(-0.3, -0.06, h)); C = tinte(C, "#2c0709", 0.9 * rampa(-0.09, 0.0, h)); go = rampa(0.0, 0.3, ruido(Q, (60, 60, 4), (1, 4, 2))) * rampa(1.35, 1.7, Q[:, 2]) * rampa(1.72, 1.66, Q[:, 2]) * rampa(0.1, 0.05, np.abs(Q[:, 0])) * (Q[:, 1] > 0); C = tinte(C, "#3a0c0e", 0.85 * go)
         return parte(nom, bm, tris, np.clip(C, 0, 1), solo(peso, pre) if pre else peso, "carne", prio)
-    piel("torso", np.isin(Z, ["t", "ls", "rs", "le", "re"]) & (P[:, 2] < 2.1 + 0.2 * 1) & (T[:, 2] < 0.67) & (np.minimum(*[np.linalg.norm(P - J[l + "-hand"], axis=1) for l in "lr"]) > 0.045), 4300, 6, flaco, True); desnudo("cuello", P, usa_cuello() & (np.abs(P[:, 0]) < 0.13), 700, peso, sem=7, flaco=2.0, post=lambda Q, N: 0.004 * (np.abs(np.sin(np.arctan2(Q[:, 0], Q[:, 1] - 0.03) * 4)) - 0.4) * rampa(2.08, 2.14, Q[:, 2]) + 0.0035 * np.sin(Q[:, 2] * 2 * math.pi / 0.022) * rampa(0.03, 0.0, np.abs(Q[:, 0])) * (N[:, 1] > 0), **PIEL)
-    for s, l, n in ((-1, "l", "L"), (1, "r", "R")): mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), solo(peso, ("sh" + n, "el" + n, "wr" + n)), 1300, 3 + s, desde=0.07, **PIEL); piel("pierna" + n, np.isin(Z, [l + "u", l + "k"]), 1500, 10 + s, lambda Q, N: 0.003 * cresta(Q, (26, 26, 7), (s, 1, 1)), pre=("hips", "th" + n, "kn" + n, "an" + n))
+    piel("torso", np.isin(Z, ["t", "ls", "rs", "le", "re"]) & (P[:, 2] < 2.1 + 0.2 * 1) & (T[:, 2] < 0.67) & (np.minimum(*[np.linalg.norm(P - J[l + "-hand"], axis=1) for l in "lr"]) > 0.045), 3300, 6, flaco, True); desnudo("cuello", P, usa_cuello() & (np.abs(P[:, 0]) < 0.13), 700, peso, sem=7, flaco=2.0, post=lambda Q, N: 0.004 * (np.abs(np.sin(np.arctan2(Q[:, 0], Q[:, 1] - 0.03) * 4)) - 0.4) * rampa(2.08, 2.14, Q[:, 2]) + 0.0035 * np.sin(Q[:, 2] * 2 * math.pi / 0.022) * rampa(0.03, 0.0, np.abs(Q[:, 0])) * (N[:, 1] > 0), **PIEL)
+    for s, l, n in ((-1, "l", "L"), (1, "r", "R")): mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), solo(peso, ("sh" + n, "el" + n, "wr" + n)), 1000, 3 + s, desde=0.07, **PIEL); piel("pierna" + n, np.isin(Z, [l + "u", l + "k"]), 1150, 10 + s, lambda Q, N: 0.003 * cresta(Q, (26, 26, 7), (s, 1, 1)), pre=("hips", "th" + n, "kn" + n, "an" + n))
     # ---- adentro del pecho: cavidad, cono de parlante hecho de músculo estriado y las costillas, que son las puertas
     f = F(16); f.esf((0, -0.015, 1.83), (0.142, 0.062, 0.25)); f.esf((0, -0.035, 1.6), (0.1, 0.048, 0.16)); bm = funde(f, 0.006, 4); Q, N = datos(bm); d, C = carne_viva(Q, N, 3, np.ones(len(Q)), a="#6b1f22", b="#3b0d10", rojo="#1d0506"); d = np.where(N[:, 1] > 0.2, -0.0, 0) + d * 0.6; pon(bm, Q + N * d[:, None] + np.stack([0 * d, -0.045 * rampa(0.2, 0.7, N[:, 1]), 0 * d], 1)); parte("cavidad", bm, 620, np.clip(C, 0, 1), r_fijo("pe"), "carne", 0.9)
     M = Euler((-R90, 0, 0)); pf = [(0.0, -0.05), (0.018, -0.046), (0.03, -0.036), (0.034, -0.03)] + [(0.036 + 0.052 * t / 9, -0.03 + 0.055 * t / 9 + 0.0022 * (t % 2)) for t in range(10)] + [(0.092, 0.032), (0.098, 0.034), (0.1, 0.028), (0.097, 0.018), (0.04, -0.05), (0, -0.06)]
@@ -56,32 +58,23 @@ def arma():
     f = F(16); f.tubo([(0, -0.02, 2.04), (0, 0.005, 2.16), (0, 0.05, 2.28), (0, 0.085, 2.37), (0, 0.1, 2.41)], [0.058, 0.04, 0.037, 0.045, 0.05])   # cuello estirado: tráquea y tendones
     for k in range(8): a = k * 0.785; f.tubo([(math.sin(a) * 0.075, -0.02 + math.cos(a) * 0.055, 2.05), (math.sin(a + 0.25) * 0.04, 0.005 + math.cos(a + 0.25) * 0.038, 2.17), (math.sin(a + 0.5) * 0.038, 0.05 + math.cos(a + 0.5) * 0.036, 2.28), (math.sin(a + 0.6) * 0.056, 0.085 + math.cos(a + 0.6) * 0.045, 2.39)], [0.013, 0.0095, 0.0095, 0.012])
     for k in range(9): f.toro((0, 0.036 + 0.0125 * k * 0.5 + 0.012 * (k / 8) ** 2, 2.14 + k * 0.022), 0.017, 0.0065, rot=Euler((0.3, 0, 0)))
-    bm = funde(f, 0.004, 6); Q, N = datos(bm); d, ve, g = piel_esculpe(Q, N, 7, venas=2.2, flaco=2); pon(bm, Q + N * d[:, None]); parte("garganta", bm, 1100, np.clip(tinte(piel_color(Q, N, 7, ve, g, **PIEL), "#4a2030", 0.45 * rampa(0.002, -0.003, d)), 0, 1), r_auto(["pe", "cu", "cu2", "em"], 0.04), "carne", 1.2, rayo=0.015)
+    bm = funde(f, 0.004, 6); Q, N = datos(bm); d, ve, g = piel_esculpe(Q, N, 7, venas=2.2, flaco=2); pon(bm, Q + N * d[:, None]); parte("garganta", bm, 800, np.clip(tinte(piel_color(Q, N, 7, ve, g, **PIEL), "#4a2030", 0.45 * rampa(0.002, -0.003, d)), 0, 1), r_auto(["pe", "cu", "cu2", "em"], 0.04), "carne", 1.2, rayo=0.015)
     f = F(12); f.esf((0, -0.115, 1.95), (0.03, 0.02, 0.035)); f.toro((0, -0.122, 1.95), 0.024, 0.012, rot=Euler((R90, 0, 0))); bulto_carne("enchufe", f, 160, r_fijo("pe"), sem=8, voxel=0.004); cy2(0.02, 0.03, (0.1, -0.2, 0.48), "#26262a", "xt3", mat="plastico")
 
 
 def cabeza_embudo():
-    o = HU["em"][1]; K = _C.cabeza_real(0, dict(sem=71.3, mujer=1.0, edad=0.35, flaco=1.5, gordo=-0.5, boca=1.05, labios=1.3, abre_ojo=1.7, ojera=1.6, cejas=0.35, pelo_c="#17120f", labio="#6a1626", iris="#8f9aa0", ojo="#cfc3b4", mira=(0.0, 0.8), sangre=1.4, piel=PIEL, tira=[((s * 0.04, 0.14, 0.75), (0.03, 0.04, 0.03), (s * 0.006, 0.01, -0.004)) for s in (-1, 1)]), o, tris=2200)
-    M = K["M"]; a, b = M((0, 0.135, 0.765)), K["J"]((0, 0.13, 0.748)); c = (a + b) / 2 + Vector((0, -0.045, 0)); R = Euler((-R90 + 0.1, 0, 0)); Rm = R.to_matrix(); Ri = Rm.inverted()
-    per = [(0.0, 0.0), (0.02, 0.0), (0.026, 0.02), (0.029, 0.06), (0.036, 0.11), (0.05, 0.165), (0.073, 0.22), (0.11, 0.275), (0.16, 0.325), (0.215, 0.365), (0.256, 0.392), (0.266, 0.402), (0.259, 0.408), (0.212, 0.377), (0.155, 0.338), (0.103, 0.287), (0.066, 0.23), (0.043, 0.17), (0.029, 0.11), (0.02, 0.06), (0.0, 0.055)]
-    g = F().torno(per, n=64, esc=(1, 1.04)); bm = g.bm; bm = afina(bm, 1); Q, N = datos(bm); an = np.arctan2(Q[:, 1], Q[:, 0]); r = np.hypot(Q[:, 0], Q[:, 1]); k = rampa(0.3, 0.41, Q[:, 2]); ci = np.stack([np.cos(an) * 1.6, np.sin(an) * 1.6, 0 * an], 1); afu = (N[:, 2] < 0.15)
-    Q[:, 2] += k * (0.05 * ruido(ci, 2.3, (1, 1, 1)) + 0.03 * np.abs(ruido(ci, 7, (2, 4, 1))) - 0.045 * rampa(0.35, 0.6, cresta(ci, 4.2, (5, 1, 1), 4, 1)))   # canto quebrado, con rajaduras
-    es = np.stack([np.cos(an) * 1.0, np.sin(an) * 1.0, Q[:, 2] * 1.5], 1); ve = cresta(es, (9, 9, 3), (1, 2, 3), 2.6, 2); po = rampa(0.3, 0.5, ruido(Q, 60, (2, 2, 2))); d = 0.003 * (ve - 0.3) - 0.0035 * po + 0.0025 * np.sin(Q[:, 2] * 2 * math.pi / 0.05) * afu * rampa(0.35, 0.2, Q[:, 2]) + 0.003 * ruido(Q, 18); pon(bm, Q + N * d[:, None])
-    C = np.tile(rgb("#c9b995"), (len(Q), 1)); C = tinte(C, "#8f7a56", 0.8 * rampa(-0.2, 0.4, ruido(Q, 12, (1, 5, 1)))); C = tinte(C, "#4b3322", 0.6 * rampa(0.4, 0.0, ve) * rampa(0, 0.2, ruido(Q, 9, (3, 3, 3)) + 0.1)); C = tinte(C, "#3a2016", 0.8 * po); ra = rampa(0.2, 0.02, np.where(afu, r * 1.6 + 0.03, r) + 0.05 * ruido(es, 8, (4, 1, 1))); C = tinte(C, "#7a2326", 0.95 * ra); C = tinte(C, "#1f0507", np.where(afu, 0, rampa(0.07, 0.03, r))); go = rampa(0.15, 0.4, ruido(es, (14, 14, 1.2), (8, 1, 1))); C = tinte(C, "#4a1013", 0.7 * go * rampa(0.36, 0.2, Q[:, 2]))
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(c) @ Rm.to_4x4(), verts=bm.verts); bm.normal_update(); parte("embudo", bm, 1900, np.clip(C, 0, 1), r_fijo("em"), "hueso", 1.5, rayo=0.03); W = lambda x, y, z: tuple(c + Rm @ V((x, y, z)))
-    sph(W(0, 0, 0.1), (0.03, 0.03, 0.03), "#b03a2a", "em", mat="carne", seg=14); f = F(14); random.seed(5)   # encías y labios que se estiraron por el hueso
-    for k in range(15): a = k / 15 * 6.283 + 0.1; l = random.uniform(0.1, 0.2); f.tubo([W(math.cos(a) * 0.034, math.sin(a) * 0.036, 0.035), W(math.cos(a) * 0.033, math.sin(a) * 0.033, 0.07), W(math.cos(a + 0.1) * 0.043, math.sin(a + 0.1) * 0.043, l * 0.75), W(math.cos(a + 0.2) * (0.034 + 0.25 * max(0, l - 0.1)), math.sin(a + 0.2) * (0.034 + 0.25 * max(0, l - 0.1)), l)], [0.013, 0.009, 0.005, 0.002])
-    f.toro(W(0, 0, 0.045), 0.03, 0.0125, rot=R, esc=(1.1, 1.15, 1)); bulto_carne("encia", f, 900, r_fijo("em"), sem=4, voxel=0.003, a="#8a3c3e", b="#5c1d22", rojo="#3a0b10")
-    _C.pelo(K, "#15100e", largo=0.17, n=70, ancho=0.018, peina=lambda p, n: (n.x * 0.5, -1, -0.5), cae=1.8, casco=420, desorden=0.2, sem=4, tramos=6, vuela=0.004)
+    o = HU["em"][1]; K = _C.cabeza_real(0, dict(sem=71.3, mujer=1.0, edad=0.35, flaco=1.5, gordo=-0.5, boca=1.05, labios=1.3, abre_ojo=1.7, ojera=1.6, cejas=0.35, pelo_c="#17120f", labio="#6a1626", iris="#8f9aa0", ojo="#cfc3b4", mira=(0.0, 0.8), sangre=0.8, lengua=1.0, piel=CARA, tira=[((s * 0.04, 0.14, 0.75), (0.03, 0.04, 0.03), (s * 0.006, 0.01, -0.004)) for s in (-1, 1)]), o, tris=2200)
+    M = K["M"]
+    _C.pelo(K, "#15100e", largo=0.17, n=40, ancho=0.02, peina=lambda p, n: (n.x * 0.5, -1, -0.5), cae=1.8, casco=300, desorden=0.2, sem=4, tramos=6, vuela=0.004)
     ra = []; random.seed(8); t = K["arb"]
-    for k in range(46): a = random.uniform(-1.75, 1.75); h = t.find_nearest(M((math.sin(a) * 0.08, 0.02 - math.cos(a) * 0.07, random.uniform(0.79, 0.9)))); ra.append((h[0], h[1]))
+    for k in range(28): a = random.uniform(-1.75, 1.75); h = t.find_nearest(M((math.sin(a) * 0.08, 0.02 - math.cos(a) * 0.07, random.uniform(0.79, 0.9)))); ra.append((h[0], h[1]))
     mechas("melena", ra, lambda p: (p.x * 1.5, -0.6, -1), lambda p: 0.46, 0.022, lambda p, n: mezcla("#1b1512", "#080605", 0.5 + 0.9 * nz(V((p.x * 240, p.y * 240, p.z * 12)))), lambda p: _lim({"em": ss(2.3, 2.42, p.z), "xt0": ss(2.42, 2.3, p.z) * ss(2.08, 2.22, p.z), "xt0b": ss(2.22, 2.08, p.z) + 1e-4}), cae=1.1, abre_=0.25, sem=3, tramos=7, grosor=0.005, mat="pelo")
 
 
 def vestido(P, Z, J, peso):
     """vestido de fiesta: corpiño reventado y falda larga que se deja caer de verdad y después se hace tiras"""
     raso = tela_usada("#6b2238", "#2c0f1c", 5.0, 0.5, barro=0.5, gasta="#a8687a"); zt = (Z == "t") & (P[:, 2] > 1.3) & (P[:, 2] < 1.99) & (np.abs(P[:, 0]) < 0.17); co = cuelga_ropa(P, QUADS, zt, aire=0.007, holgura=0.03, rigidez=14, dobla=0.05, pasos=int(22 * CALIDAD), fijo=lambda Q: np.maximum(rampa(1.9, 1.96, Q[:, 2]), rampa(1.45, 1.36, Q[:, 2])))
-    ho = lambda Q: np.max([np.where(Q[:, 1] > 0, hueco(Q) + 0.22, -1), Q[:, 2] - 1.9 - 0.05 * np.cos(Q[:, 0] * 30) + 0.04 * ruido(Q, 14), 0.06 - np.linalg.norm(Q - (0.08, -0.12, 1.72), axis=1) + 0.05 * ruido(Q, 16), 0.05 - np.linalg.norm(Q - (-0.1, 0.02, 1.56), axis=1) + 0.04 * ruido(Q, 20)], 0); rompe(co, ho); dobladillo(co, 0.008); prenda("corpino", co, 1100, lambda Q, N, h: tinte(raso(Q, N, h), "#2a0a12", 0.7 * rampa(-0.12, 0.0, ho(Q))), peso, "nailon", 1.0, n=1, sem=2, trama=0.8)
+    ho = lambda Q: np.max([np.where(Q[:, 1] > 0, hueco(Q) + 0.22, -1), Q[:, 2] - 1.9 - 0.05 * np.cos(Q[:, 0] * 30) + 0.04 * ruido(Q, 14), 0.06 - np.linalg.norm(Q - (0.08, -0.12, 1.72), axis=1) + 0.05 * ruido(Q, 16), 0.05 - np.linalg.norm(Q - (-0.1, 0.02, 1.56), axis=1) + 0.04 * ruido(Q, 20)], 0); rompe(co, ho); dobladillo(co, 0.008); prenda("corpino", co, 900, lambda Q, N, h: tinte(raso(Q, N, h), "#2a0a12", 0.7 * rampa(-0.12, 0.0, ho(Q))), peso, "nailon", 1.0, n=1, sem=2, trama=0.8)
     nu, nv = 72, 26; G, FA = [], []
     for j in range(nv + 1):
         v = j / nv; z = 1.47 - 0.98 * v
@@ -93,4 +86,4 @@ def vestido(P, Z, J, peso):
     rompe(fa, tira); dobladillo(fa, 0.008)
     def pf(p):
         w = ss(1.28, 0.75, p.z) * 0.75; t = {"hips": ss(1.15, 1.35, p.z) + 0.08, "thL": ss(0.07, -0.07, p.x) * ss(1.4, 1.1, p.z), "thR": ss(-0.07, 0.07, p.x) * ss(1.4, 1.1, p.z)}; s_ = sum(t.values()); o = {h: q / s_ * (1 - w) for h, q in t.items()}; fr = ss(-0.08, 0.06, p.y); o["xt1"] = w * fr; o["xt2"] = w * (1 - fr); return _lim({h: q for h, q in o.items() if q > 0.01})
-    prenda("falda", fa, 2600, lambda Q, N, h: tinte(raso(Q, N, h), "#1c0a10", 0.6 * rampa(-0.05, 0.0, tira(Q))), pf, "nailon", 1.0, n=1, sem=6, trama=0.9)
+    prenda("falda", fa, 2000, lambda Q, N, h: tinte(raso(Q, N, h), "#1c0a10", 0.6 * rampa(-0.05, 0.0, tira(Q))), pf, "nailon", 1.0, n=1, sem=6, trama=0.9)
