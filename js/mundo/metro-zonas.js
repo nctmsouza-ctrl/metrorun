@@ -4,7 +4,7 @@
    Corre también en el servidor, por los choques. Script clásico: va antes de metro-real.js. */
 "use strict";
 window.metroZonas=function(K){
-  const {THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,F,X1}=K,Q=Math.PI/2;
+  const {THREE,group,box,caja2,choque,luz,pieza,bar,lienzo,material,papeles,basura,rnd,F,X1}=K,Q=Math.PI/2,L={}; // L: la luz de cada zona, que sube con el nivel (metro-niveles.js)
   // piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado
   function piso(x0,z0,x1,z1,color,borde,kind="liso"){
     caja2(x0,F,z0,x1,F+.012,z1,kind,color,{rough:.92});
@@ -54,7 +54,7 @@ window.metroZonas=function(K){
     piso(49.4,-60.4,57,-52.7,0x4a4437,0xa38a4a);letrero("MANDO",48.5,-60.4,"#c79a3c",1.6);
     pieza("tactica",53.6,F,-57.4,0,[2.6,.9,1.36]);pieza("archivador",56.4,F,-59.7,-Q,[.8,1.5,.9]);pieza("silla",53.5,F,-55.9,Math.PI-.3,[.42,.8,.5]);
     pieza("lampara",53.6,F,-57.4,.4);papeles(52.4,-59,55,-55.4,F+.01,14);
-    luz(54,F+2.9,-56.4,0xffcf86,1.6,15);
+    L.mando=luz(54,F+2.9,-56.4,0xffcf86,1.6,15);
   }
   /* ---- enfermería: dos camillas, biombo con la cruz verde y los remedios que quedan. Se usa desde CONFIG.enfermeria ---- */
   function enfermeria(){
@@ -67,7 +67,7 @@ window.metroZonas=function(K){
     pieza("camilla",53.2,F,-68.1,0,[2.3,.75,1]);pieza("remedios",56.5,F,-68,-Q,[.8,1.4,.9]);pieza("vitrina",56.6,F,-65.9,-Q,[.55,2.1,1.3]);pieza("botiquin",56.1,F,-61.9,Math.PI,[.8,.6,.7]);
     cortina(50,-69.3,56.8,-69.3,0xb9c4bb);cortina(49.9,-69.2,49.9,-66.6,0xb9c4bb);
     pieza("banca",48.7,F,-64.2,Q,[.45,.5,2]);
-    luz(53.4,F+3.2,-65.4,0xe6f2ec,1.75,15);
+    L.enfermeria=luz(53.4,F+3.2,-65.4,0xe6f2ec,1.75,15);
   }
   /* ---- taller y armería: el banco, los fierros y las municiones ---- */
   function taller(){
@@ -76,7 +76,7 @@ window.metroZonas=function(K){
     pieza("municiones",52.2,F,-49.2,0,[1.4,1.05,.55]);pieza("estante",55.2,F,-49.3,0,[2.4,2.4,.6]);
     pieza("compresor",51.6,F,-41.2,Q,[.7,.95,1.3]);pieza("carrete",51.3,F,-43.4,.4,[1,.6,1]);pieza("foco",52.2,F,-46.9,-.9,[.7,1.6,.7]);pieza("bidones",57.2,F,-40.4,-Q,[.6,.5,.7]);
     basura(51,-47.5,54.5,-41,F,8);
-    luz(54.2,F+3.1,-44.8,0xffdc9a,1.65,15);
+    L.taller=luz(54.2,F+3.1,-44.8,0xffdc9a,1.65,15);
   }
   /* ---- habitaciones: cuatro piezas con cortina en la zona pagada norte, y un rincón para sentarse ---- */
   function habitaciones(){
@@ -89,14 +89,14 @@ window.metroZonas=function(K){
     caja2(49.6,F+.012,-97.6,54.4,F+.024,-94,"liso",0x5f3a30,{rough:1});caja2(49.8,F+.024,-97.4,54.2,F+.028,-94.2,"liso",0x6d4a3a,{rough:1});
     pieza("mesa",52,F,-95.8,0,[2.2,.82,1.2]);for(const [x,z,g] of[[51.4,-96.9,.2],[52.7,-94.7,Math.PI-.3],[53.6,-95.9,-Q]])pieza("silla",x,F,z,g,[.42,.8,.5]);
     pieza("sillon",47.6,F,-95.2,Q,[1,.9,2.4]);pieza("comoda",57.1,F,-97.6,-Q,[.6,1.2,1]);pieza("maletas",57,F,-93.2,.7,[.9,.6,.7]);pieza("lampara",52,F,-95.8,1.2);
-    luz(52,F+2.8,-96.6,0xffb877,1.75,18);
+    L.habitaciones=luz(52,F+2.8,-96.6,0xffb877,1.75,18);
   }
   /* ---- huerto: por ahora, el lugar. Bandejas secas y las luces de cultivo apagadas ---- */
   function huerto(){
     piso(47,-37.9,57.8,-31.2,0x3f4238,0x5f7440);letrero("HUERTO",54,-38.4,"#5f7d3a",1.6);
     for(const x of[50.6,55.2]){pieza("hidroponia",x,F,-34.4,0,[3.8,1,.9]);caja2(x-1.7,F+.01,-33.5,x+1.7,F+.05,-32.9,"liso",0x4a3d2e,{rough:1});}
     pieza("bidones",48,F,-36.6,.3,[.8,.5,.8]);pieza("sacos",57,F,-36.9,.1,[1.7,.6,.7]);pieza("carretilla",48.1,F,-33.6,.5,[.8,.9,1.6]);
-    luz(53,F+3.2,-35,0xd9dcc0,1.05,15);
+    L.huerto=luz(53,F+3.2,-35,0xd9dcc0,1.05,15);
   }
-  esclusa();mando();enfermeria();taller();habitaciones();huerto();
+  esclusa();mando();enfermeria();taller();habitaciones();huerto();metroNiveles(K,L);
 };

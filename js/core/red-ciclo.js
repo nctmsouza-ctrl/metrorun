@@ -47,7 +47,7 @@ function alijoGasta(A,c){
   return true;
 }
 function alijoMejora(A,que,n){
-  if(!alijoGasta(A,mejoraCuesta(que,n)))return false;
+  if(zonaFalta(A,que,n)||!alijoGasta(A,mejoraCuesta(que,n)))return false; // primero, la misión de quien está a cargo (zonas.js)
   if(SALAS[que])A[SALAS[que][0]]=n+1;
   return true;
 }

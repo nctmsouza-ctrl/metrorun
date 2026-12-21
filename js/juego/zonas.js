@@ -1,0 +1,75 @@
+/* Metrorunners · js/juego/zonas.js — reglas de los niveles de las zonas de PM-01 y de las misiones que los abren (datos en js/config-zonas.js).
+     acepta   se le habla en PM-01 a la persona a cargo. Hay una misión a la vez en la sala: pedir otra deja la anterior
+     pasos    junta (recoger) y aguanta (prender y defender)
+     entrega  de vuelta con ella: queda cumplida, se guarda con el alijo (A.abre) y desde ahí la mejora se puede pagar
+   Lo que se lleva a medias no se guarda. Aquí no hay pantalla ni sonido: corre igual jugando solo y en el servidor (red-misiones.js).
+   Lo que se ve, en zonas-vista.js. Script clásico: el orden de carga de index.html importa. */
+"use strict";
+const ZON_=CONFIG.zonas;
+const nuevaZona=()=>({m:"",paso:0,h:{},on:false,t:0,ola:0,solo:0,L:[]}); // m: "zona:índice" de la que está en curso
+const zonaMis=m=>{const [z,i]=String(m).split(":");return Object.hasOwn(ZON_.misiones,z)&&ZON_.misiones[z][i]||null;};
+const zonaNivel=(A,z)=>A[SALAS[z][0]]||0; // desde 0
+// cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también
+const zonaCumple=(A,z)=>Math.max(A.abre?.[z]||0,zonaNivel(A,z));
+// la misión que falta para subir la zona desde el nivel n; null si se puede pagar altiro
+const zonaFalta=(A,z,n)=>Object.hasOwn(ZON_.misiones,z)&&zonaCumple(A,z)<=n&&ZON_.misiones[z][n]||null;
+// la que pide ahora esa persona: "zona:índice", o "" si no le falta nada o primero hay que mejorar la zona
+function zonaPide(A,o){
+  if(!A.gente?.includes(o))return"";
+  for(const z in ZON_.misiones){const n=zonaNivel(A,z),q=zonaFalta(A,z,n);if(q&&q.de===o)return z+":"+n;}
+  return"";
+}
+const zonaPasoDe=p=>zonaMis(p.m)?.pasos[p.paso]||null;
+const zonaVuelve=p=>{const q=zonaMis(p.m);return q&&p.paso>=q.pasos.length?q:null;};
+// dónde hay que estar para cada acción; null si ahora no se puede
+function zonaLugar(p,A,que,id){
+  const s=zonaPasoDe(p);
+  if(que==="acepta"){const m=typeof id==="string"&&Object.hasOwn(OFI_,id)?zonaPide(A,id):"";return m&&m!==p.m?{...OFI_[id],r:2,pm:true}:null;}
+  if(que==="entrega"){const q=zonaVuelve(p);return q&&{...OFI_[q.de],r:2,pm:true};}
+  if(que==="toma"){const q=s&&s.t==="junta"&&s.que.find(k=>k.id===id);return q&&!p.h[id]?{x:q.x,y:q.y,z:q.z,r:2}:null;}
+  if(que==="prende")return s&&s.t==="aguanta"&&!p.on?{x:s.x,y:s.y,z:s.z,r:2}:null;
+  return null;
+}
+const zonaCerca=(j,q)=>enMetro(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+1.5&&Math.abs(q.y-j.st.y)<2.6;
+// n Pesadillas que ya saben dónde está (x,z)
+function zonaOla(p,n,x,z,sale){
+  n+=ZON_.porJugador*(players.length-1);const lvl=Math.max(...players.map(k=>k.prog.lvl));
+  for(let i=0;i<n;i++)for(let k=0;k<12;k++){
+    const g=simRR(0,6.28),[a,b]=sale?sale[i%sale.length]:[x+Math.cos(g)*12,z+Math.sin(g)*12],e=spawnZombieAt(ZON_.tipos[i%ZON_.tipos.length],a+simRR(-2,2),b+simRR(-2,2),{lvl});
+    if(e){e.leash=ZON_.correa;e.prov=e.alert=12;e.lastX=x;e.lastZ=z;p.L.push(e);break;}
+  }
+}
+function zonaSigue(p){p.paso++;p.h={};p.on=false;p.t=p.ola=p.solo=0;}
+// j pide algo. Devuelve lo que pasó, o null
+function zonaUsar(p,A,j,que,id){
+  const q=zonaLugar(p,A,que,id);if(!q||j.st.hp<=0||j.st.inmovil||!zonaCerca(j,q))return null;
+  if(que==="acepta"){Object.assign(p,nuevaZona(),{m:zonaPide(A,id)});return{t:"acepta",j,m:p.m};}
+  const m=p.m,M=zonaMis(m),s=zonaPasoDe(p);
+  if(que==="toma"){
+    const c=s.que.find(k=>k.id===id);p.h[id]=1;const n=Object.keys(p.h).length,todo=n>=s.que.length;
+    if(c.ola)zonaOla(p,c.ola,c.x,c.z,c.sale);
+    if(todo)zonaSigue(p);
+    return{t:"toma",j,m,id,n,de:s.que.length,todo};
+  }
+  if(que==="prende"){p.on=true;p.t=0;p.solo=0;p.ola=2;return{t:"prende",j,m};}
+  const [z,i]=m.split(":");(A.abre||(A.abre={}))[z]=+i+1;
+  for(const k in M.da){A.stock[k]=(A.stock[k]||0)+M.da[k];A.sacado+=alijoXP(k,M.da[k]);} // va directo al alijo; sacarlo y guardarlo no paga de nuevo
+  Object.assign(p,nuevaZona());
+  return{t:"cumple",j,m};
+}
+// un paso; devuelve lo que pasó: apaga, listo
+function zonaPaso(p,dt,js){
+  const s=zonaPasoDe(p),ev=[];if(!s||s.t!=="aguanta"||!p.on)return ev;
+  p.L=p.L.filter(e=>e.hp>0&&enemies.includes(e));
+  if(!js.some(j=>!enMetro(j)&&j.st.hp>0&&!j.st.inmovil&&Math.hypot(j.st.x-s.x,j.st.z-s.z)<s.r)){
+    if((p.solo+=dt)>ZON_.solo){p.on=false;p.t=0;ev.push({t:"apaga",m:p.m});}
+    return ev;
+  }
+  p.solo=0;p.t+=dt;
+  if((p.ola-=dt)<=0&&p.t<s.dura-6){p.ola=ZON_.cadaOla;zonaOla(p,s.n,s.x,s.z,s.sale);}
+  if(p.t>=s.dura){const m=p.m;zonaSigue(p);ev.push({t:"listo",m});}
+  return ev;
+}
+const zonaFoto=p=>({m:p.m,paso:p.paso,h:p.h,on:p.on,t:Math.floor(p.t)});
+// lo guardado con el alijo: {zona: misiones cumplidas}
+function zonasGuardadas(g){const r={};for(const z in ZON_.misiones)if(Number.isInteger(g?.[z])&&g[z]>0)r[z]=Math.min(g[z],ZON_.misiones[z].length);return r;}

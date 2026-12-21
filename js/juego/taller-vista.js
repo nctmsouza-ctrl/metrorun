@@ -29,12 +29,13 @@ function oficioLista(o){
   const q=OFI_[o],L=q.cambia.map((c,i)=>yaLaTengo(c.da)?null:hechura(c.por,"cambia",o+":"+i,{id:Object.keys(c.da)[0],nombre:nombreDe(c.da)})).filter(Boolean);
   if(q.plato)L.unshift(hechura(q.plato.por,"come",o,{id:Object.keys(q.plato.por)[0],nombre:"Plato caliente para todos · más aguante por "+q.plato.dura/60+" min"}));
   const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
+  const z=zonaLinea(o);if(z)L.unshift(z);
   return L;
 }
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){const q=OFI_[o];if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);radio(q.saluda,q.saluda,"#d8cfae",q.nombre.toUpperCase());}bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);radio(q.saluda,q.saluda,"#d8cfae",q.nombre.toUpperCase());}bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}

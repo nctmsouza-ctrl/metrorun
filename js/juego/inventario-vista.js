@@ -93,7 +93,7 @@ const inventario=(()=>{
     fabrica.querySelector("ul").replaceChildren(...L.map((q,i)=>{
       const li=nodo("li"),b=nodo("button");b.type="button";b.disabled=!q.puede;b.dataset.f=i;
       if(cur&&cur.z==="fab"&&cur.i===i)b.className="cur";
-      b.append(q.id?icono(q.id,0):nodo("i","obj"),nodo("strong","",q.nombre||backpack.items[q.id].name+(q.qty?" ×"+q.qty:"")),nodo("small","",Object.entries(q.cost).map(([id,n])=>backpack.items[id].name+" "+(q.hay||backpack.quantity)(id)+"/"+n).join(" · ")));
+      b.append(q.id?icono(q.id,0):nodo("i","obj"),nodo("strong","",q.nombre||backpack.items[q.id].name+(q.qty?" ×"+q.qty:"")),nodo("small","",[q.nota,...Object.entries(q.cost).map(([id,n])=>backpack.items[id].name+" "+(q.hay||backpack.quantity)(id)+"/"+n)].filter(Boolean).join(" · ")));
       li.append(b);return li;}));
     firma=huella();
     marcar();fichar();

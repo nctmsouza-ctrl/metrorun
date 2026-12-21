@@ -48,7 +48,8 @@ function alijoMejoras(){
   const A=ciclo.alijo,M=CONFIG.inventario.mochilas;
   return [["almacen",A.nivel||0,n=>"Alijo de "+CONFIG.base.alijo[n]+" kg"],["mochila",backpack.nivel,n=>"Mochila de "+CONFIG.inventario.ancho+"×"+M[n].alto+" y "+M[n].kg+" kg"],["taller",A.taller||0,n=>"Taller de nivel "+(n+1)],...(enRed?[["enfermeria",A.enf||0,n=>"Enfermería de nivel "+(n+1)]]:[])].map(([que,n,nombre])=>{
     const cost=mejoraCuesta(que,n);
-    return cost&&{que,nombre:nombre(n+1),cost,hay:id=>A.stock[id]||0,puede:Object.entries(cost).every(([id,q])=>(A.stock[id]||0)>=q),
+    const M=zonaFalta(A,que,n);
+    return cost&&{que,nombre:nombre(n+1),cost,nota:M?"Primero, la misión de "+OFI_[M.de].nombre+": "+M.nombre:"",hay:id=>A.stock[id]||0,puede:!M&&Object.entries(cost).every(([id,q])=>(A.stock[id]||0)>=q),
       hacer(){if(enRed)misionPide("alijo","mejora",que+":"+n);else if(alijoMejora(A,que,n))alijoMejorado(que,n+1);}};
   }).filter(Boolean);
 }

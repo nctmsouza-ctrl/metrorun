@@ -31,7 +31,7 @@ const C = evaluar(`(()=>{const [j]=sala();usa(j,"antidoto");const sano=j.inf;j.i
 prueba('antidoto', C.sano == null && Math.abs(C.fr - 100) < 0.1 && Math.abs(C.sigue - 110) <= 1 && C.ver[0] === 1, C);
 
 // (d) enfermería: mejora pagada con el alijo; nivel 1 cura una parte; 2 fabrica; 3 cura la infección y trae al caído, con espera
-const D = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={parte:A.enf},mejora=()=>{a.usos.push(["alijo","mejora","enfermeria:"+A.enf]);redPasoCiclo(w,js,0.05);w.mis.ev.length=0;return A.enf;},paga=()=>{for(const [id,n] of Object.entries(ENF_.cuesta[A.enf+1]||{}))A.stock[id]=n;};
+const D = evaluar(`(()=>{const [a,b]=sala(2),A=w.alijo,r={parte:A.enf,abre:Object.keys(A.abre={enfermeria:2}).length},mejora=()=>{a.usos.push(["alijo","mejora","enfermeria:"+A.enf]);redPasoCiclo(w,js,0.05);w.mis.ev.length=0;return A.enf;},paga=()=>{for(const [id,n] of Object.entries(ENF_.cuesta[A.enf+1]||{}))A.stock[id]=n;};
   const max=hpMax(a.prog);a.inf={t:200,fr:0,pulso:0};
   a.st.hp=10;usa(a,"atiende");r.lejos=a.st.hp;abajo(a);r.falta=mejora();usa(a,"atiende");r.n1=[a.st.hp/max,!!a.inf];A.stock={scrap:50,circuit:50};r.sinNivel=usa(a,"fabrica").length;
   paga();r.sube=mejora();A.stock={...ENF_.fabrica.cuesta};a.st.hp=10;usa(a,"atiende");r.n2=[a.st.hp/max,!!a.inf];

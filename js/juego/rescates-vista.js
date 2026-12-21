@@ -67,6 +67,7 @@ function updRescates(dt){
 }
 // marca en el minimapa y en el mapa grande (ahí, con su nombre)
 function rescMapa(c,X,Z,grande){
+  zonaMapa(c,X,Z,grande);
   if(!RESCV.p.on||red.duelo)return;
   for(const o in RESCV.p.q){
     const q=RESCV.p.q[o];if(q.f===RESC_FASE.casa)continue;

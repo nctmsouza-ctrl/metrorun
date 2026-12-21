@@ -45,6 +45,7 @@ async function abrir(b, url, boton) {
     bajar(ja); ja.st.hp = 20; await hasta('punto de uso', () => A.evaluate(() => escenas.current === 'metro-pm01' && !!useCur && useCur.txt === 'ENFERMERÍA' && !useCur.alt));
     const E = () => A.evaluate(() => doUse());
     await E(); await hasta('cura algo', () => ja.st.hp > 60); await wait(200); const n1 = [Math.round(ja.st.hp), !!ja.inf, await A.evaluate(() => _toasts.at(-1))];
+    w.alijo.abre = { enfermeria: 2 }; // sus misiones ya hechas (tests/zonas.js)
     w.alijo.stock = { antibiot: 6, herram: 1, portatil: 1, circuit: 12, scrap: 50 }; await hasta('alijo', () => A.evaluate(() => ciclo.alijo.stock.antibiot === 6));
     for (const n of [1, 2]) { await A.evaluate(() => alijoMejoras().find(m => /Enfermería/.test(m.nombre)).hacer()); await hasta('nivel ' + (n + 1), () => A.evaluate(n => ciclo.alijo.enf === n, n)); }
     const k0 = await A.evaluate(() => [backpack.quantity('medkit'), backpack.quantity('venda')]);
