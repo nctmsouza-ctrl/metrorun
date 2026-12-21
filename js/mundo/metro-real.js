@@ -476,7 +476,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     // radio de la guardia contra el mesón, y Rubén al lado, de cara a la bajada B y la escotilla (ruben-vista.js; el servidor solo conoce sus choques)
     const rx=57,rz=-55.2;pieza("radio",rx,F,rz,-Math.PI/2,[.72,.82,1.8]);pieza("bitacora",rx-.1,F+.7425,rz+.62,-Math.PI/2-.2,null,.75);pieza("silla",rx-.85,F,rz-.1,Math.PI/2);
     const ux=rx-.26,uz=rz+1.45;if(typeof RUBEN!=="undefined")RUBEN.pone(group,ux,F,uz,Math.atan2(ux-49,uz+54));
-    if(addCollider)for(const [x,z] of[[ux,uz],...Object.values(CONFIG.oficios).filter(o=>o.inicial).map(o=>[o.x,o.z])])addCollider(x,F,z,.5,1.6,.5);
+    if(addCollider)addCollider(ux,F,uz,.5,1.6,.5);
   }
   function hallLibre(){
     const F=MEZ,x0=MZ.x0;

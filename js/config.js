@@ -341,13 +341,10 @@ const CONFIG = {
       { id: "carabina", n: 1, nivel: 3, cuesta: { rota: 3, scrap: 12 } }
     ]
   },
-  /* ---- Sobrevivientes de PM-01: cada uno abre su tienda por trueque (sin dinero) y pide encargos, de a uno. inicial: está desde el principio; los demás
-     llegan cuando los rescatan (rescates.js). da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
+  /* ---- Sobrevivientes de PM-01: cada uno abre su tienda por trueque (sin dinero) y pide encargos, de a uno. Llegan
+     cuando los rescatan (rescates.js): al principio en PM-01 solo está Rubén. da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
-    armero: { nombre: "Lalo", oficio: "armero", inicial: true, x: 56.4, y: -6.85, z: -48, giro: 1.57, cuerpo: "ingeniero", traje: 2,
-      cambia: [{ da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
-      encargos: [{ txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
     // Mirlande Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más
     medica: { nombre: "Mirlande", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "medica", traje: 2,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
@@ -357,9 +354,11 @@ const CONFIG = {
     // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
     mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "ingeniero", traje: 3, repara: 0.5,
       saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
-      cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } }],
+      cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
+        { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
-        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 }] },
+        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 },
+        { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] },
     // Rosa Cifuentes, 68: cuarenta años de cocinería, primero en la feria y después en el Mercado. Manda sin gritar. Con ella hay plato caliente para toda la sala
     cocinera: { nombre: "Rosa", oficio: "cocinera", x: 47, y: -6.85, z: -53, giro: -1.57, cuerpo: "cantante", traje: 2,
       saluda: "Con hambre no se pelea, mijito. Traiga un tarro y comen todos.",

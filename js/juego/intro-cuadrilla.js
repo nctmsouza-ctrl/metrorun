@@ -5,14 +5,13 @@
 "use strict";
 const INT_JEFE_DE=["ariete","tendido","ahogado","sudario"]; // al primero lo mata el Ariete, y así. A Elías, La Hora Punta
 const INT_ES={ariete:e=>e.ari,tendido:e=>e.ten,ahogado:e=>e.aho,sudario:e=>e.sud};
-const INT_LIDER="ELÍAS CÁRCAMO";
+const INT_LIDER="ELÍAS CATALÁN";
+// cómo se le dice, nombre completo y lo que se cuenta. A Marín, por el apellido: Rubén es el de la radio
 const INT_RUNNER={
-  ingeniero:["TITO","TITO VERA","Dejó andando el compresor antes de salir. Sigue andando."],
-  medica:["PAZ","PAZ LONCÓN","Siempre salía al final, por si alguien se quedaba atrás."],
-  grafitera:["KIARA","KIARA SOTO","La flecha de la escotilla la pintó ella. Decía que alguien la iba a necesitar."],
-  cantante:["ALEX","ALEX FUENTES","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía."],
-  veterinario:["NIBALDO","NIBALDO REYES","Les tenía nombre a todas las ratas del túnel."],
-  atleta:["RAI","RAI MUÑOZ","Nunca llegó segundo a la escotilla."]};
+  ingeniero:["MANUEL","MANUEL MOLINA","Dejó andando el compresor antes de salir. Sigue andando."],
+  medica:["MARÍN","RUBÉN MARÍN","Siempre salía al final, por si alguien se quedaba atrás."],
+  grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha de la escotilla la pintó él. Decía que alguien la iba a necesitar."],
+  cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía."]};
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
 
@@ -94,6 +93,7 @@ function introCuaGolpe(k,x,y,z,ax,az){
 }
 
 /* ---- en PM-01: el tablero con las credenciales de los que no volvieron ---- */
+const INT_OFICIO={medica:"MÉDICO",grafitera:"GRAFITERO"}; // los cinco eran hombres
 const introCaidos=()=>{const E=introElenco();return[[E.lider,INT_LIDER,"Salía a buscar gente aunque no le tocara. Con ustedes fueron once."],...E.cuatro.map(v=>[v,INT_RUNNER[v][1],INT_RUNNER[v][2]])];};
 function introTablero(){
   const G=introArma(),T=INT_.tablero,cu=introElenco();if(G.tablero&&G.tableroDe===cu)return G.tablero;
@@ -104,9 +104,9 @@ function introTablero(){
     C.fillStyle="#d9c9a0";C.font="700 54px sans-serif";C.textAlign="center";C.fillText("RUNNERS · PM-01",512,86);
     introCaidos().forEach(([voc,nom],i)=>{
       const x=40+i*159,y=150+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
-      C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(vocInfo(voc).nombre.toUpperCase(),0,24);
+      C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(INT_OFICIO[voc]||vocInfo(voc).nombre.toUpperCase(),0,24);
       const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
-      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText("NO VOLVIÓ",0,278);C.restore();
+      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText("NO VOLVIÓ",0,278);C.restore();
     });
     C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,150,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";C.fillText("TÚ",916,312);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,548);tex.needsUpdate=true;};
   for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src=vocInfo(voc).icono;}

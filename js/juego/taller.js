@@ -58,7 +58,7 @@ function tallerGuardado(A,g){
   A.taller=Number.isInteger(taller)?clamp(taller,0,TAL_.cuesta.length-1):0;
   A.armas={};A.enc={};
   for(const id in TAL_.dura){const L=armas?.[id];if(Array.isArray(L)&&L.length&&A.stock[id])A.armas[id]=L.slice(0,A.stock[id]).map(q=>[_armTiros(id,q?.[0]),_armMods(id,q?.[1])]);}
-  A.gente=Object.keys(OFI_).filter(o=>OFI_[o].inicial||Array.isArray(gente)&&gente.includes(o));
+  A.gente=Object.keys(OFI_).filter(o=>Array.isArray(gente)&&gente.includes(o));
   for(const o of A.gente)if(Number.isInteger(enc?.[o])&&enc[o]>0)A.enc[o]=Math.min(enc[o],OFI_[o].encargos.length); // cuántos lleva cumplidos
   return A;
 }

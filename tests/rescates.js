@@ -39,7 +39,7 @@ prueba('bordes', `sala();const [a]=js,q=w.mis.resc.q.mecanico,C=RSC_.quienes.mec
   sala();w.duelo=true;alLado(js[0],"medica");paso();r.duelo=habla(js[0],"medica").length;
   return{ok:r.vuelve==="resc:vuelve:mecanico"&&r.limpio.join()==="0,0,true"&&r.tope==="resc:libre:mecanico"&&/llega:mecanico/.test(r.entra)&&!r.raro&&!r.deLejos&&!r.duelo,r};`);
 // (e) se guarda con el alijo: al continuar ya están en casa, y lo de la calle viaja en la foto
-prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,armero:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.cocinera.length===7&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.armero===1,f,enc:A.enc};`);
+prueba('guardado', `sala(1,{alijo:{stock:{},gente:["medica"],enc:{medica:9,mecanico:1}}});paso();misionesFoto(w.mis,w.alijo);const f=JSON.parse(w.mis.texto.resc),A=w.alijo;return{ok:f.medica[0]===3&&f.mecanico[0]===0&&f.cocinera.length===7&&A.enc.medica===OFI_.medica.encargos.length&&A.enc.mecanico===undefined,f,enc:A.enc};`);
 // (f) lo que mejora cada uno: enfermería un nivel más, reparar a mitad de precio y el plato caliente, que se gasta solo afuera
 prueba('mejoras', `sala(2);const [a,b]=js,A=w.alijo,r={},M={g:{pistol:TAL_.dura.pistol},m:{}},usa=(que,d)=>{a.usos.push(["taller",que,d]);redPasoCiclo(w,js,0.05);return w.mis.ev.splice(0).map(e=>e[1].t).join();};
   r.enf=[enfCura(A),enfInfeccion(A)];r.rep=reparaCuesta(M,"pistol",A).scrap;const C=OFI_.cocinera;en(a,C.x,C.y,C.z,true);en(b,50,-6.8,-50,true);A.stock={conservas:2};r.sin=usa("come","cocinera");A.gente.push("medica","mecanico","cocinera");

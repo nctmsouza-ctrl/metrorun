@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 96 KB, 1090 líneas
+## js/config.js — 96 KB, 1089 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -587,7 +587,7 @@ _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centr
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
-## js/mundo/veredas-acabado.js — 18 KB, 140 líneas
+## js/mundo/veredas-acabado.js — 17 KB, 140 líneas
 _qué acabado lleva cada tipo de suelo de la grilla: [material, color]_
 `VR_SUELO:8` `VR_RUIDO:12` `vrSombrea:13` `VR_GL_BAL:21` `VR_GL_PAS:28` `VR_GL_TIE:31` `VR_GL_SOL:35` `VR_GL_ASF:37` `vrMateriales:44` `vrCorta:75` `vrBorde:78` `vrAdentro:81` `vrPerfil:83` `VR_Y:85` `vrSolera:86` `vrBandejones:90` `vrBarrios:98` `BAL:104` `vrSector:115` `vrDesgaste:124` `veredasAcabado:139`
 
@@ -631,7 +631,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -938,7 +938,7 @@ _dónde está cada punto de uso_
 _devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
 `POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
 
-## js/juego/tren.js — 6 KB, 84 líneas
+## js/juego/tren.js — 5 KB, 84 líneas
 _pasa: s que faltan para la próxima pasada (negativo: va pasando) · n: cuántas van, y con eso el sentido · como_
 `TR_:10` `trenLugar:19` `trenUsar:28` `trenPega:51` `trenPaso:61`
 
@@ -1125,13 +1125,13 @@ _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 `CON:6` `conductorEmpezar:12` `conductorGuardar:20` `conViaja:22` `conductorInstalar:28` `conHace:65` `conRed:70` `conSuceso:77` `conPaga:97` `conCuerpo:104` `conPon:108` `conGente:114` `updConductor:134` `conTren:160`
 
-## js/juego/intro-vista.js — 14 KB, 186 líneas
+## js/juego/intro-vista.js — 15 KB, 186 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
 `INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:50` `introEntrada:58` `introAyuda:67` `introSalta:71` `introInstalar:74` `introArma:79` `introFuera3D:93` `introCuerpo:94` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:150` `introLlegada:151` `updIntro:162`
 
-## js/juego/intro-cuadrilla.js — 11 KB, 120 líneas
-_quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:9` `introAlcanza:21` `INT_FLAIL:36` `INT_MUERE:38` `introCuaUno:39` `introListos:45` `introCuaPon:51` `introCuaDonde:58` `introCuadrilla:59` `introCuaGolpe:87` `introTablero:98` `introCredencial:119`
+## js/juego/intro-cuadrilla.js — 12 KB, 120 líneas
+_cómo se le dice, nombre completo y lo que se cuenta. A Marín, por el apellido: Rubén es el de la radio_
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:10` `introAlcanza:20` `INT_FLAIL:35` `INT_MUERE:37` `introCuaUno:38` `introListos:44` `introCuaPon:50` `introCuaDonde:57` `introCuadrilla:58` `introCuaGolpe:86` `INT_OFICIO:96` `introTablero:98` `introCredencial:119`
 
 ## js/juego/intro-cine.js — 22 KB, 203 líneas
 _la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_

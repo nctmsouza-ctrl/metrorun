@@ -1,4 +1,4 @@
-// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, mejora, fabricar, reparar, silenciador, arma rota, tienda del armero, encargo y rescate.
+// Taller y trueque en red, en la escena chica: dos navegadores y el servidor real. Panel del banco, mejora, fabricar, reparar, silenciador, arma rota, tienda de Nacho, encargo y rescate.
 // Uso: node tests/red-taller.js   (parte de npm run red). No saca fotos.
 const { chromium } = require('playwright');
 const { puertosLibres, escenaChica } = require('./puertos');
@@ -27,7 +27,7 @@ async function abrir(b, url, boton) {
     const url = `http://127.0.0.1:${PORT}/`, A = await abrir(b, url, '#redCrear'), B = await abrir(b, url, '#redUnirse');
     const sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo;
     const va = (j, q) => { j.cola.length = 0; Object.assign(j.st, { x: q[0], y: q[1] + 0.2, z: q[2], vx: 0, vy: 0, vz: 0, pm: true }); };
-    const [banco, armero, medica] = await A.evaluate(() => [[TAL_.x, -6.85, TAL_.z], [OFI_.armero.x - 0.9, OFI_.armero.y, OFI_.armero.z], [OFI_.medica.x - 0.9, OFI_.medica.y, OFI_.medica.z]]);
+    const [banco, armero, medica] = await A.evaluate(() => [[TAL_.x, -6.85, TAL_.z], [OFI_.mecanico.x - 0.9, OFI_.mecanico.y, OFI_.mecanico.z], [OFI_.medica.x - 0.9, OFI_.medica.y, OFI_.medica.z]]);
     const usa = t => hasta('punto ' + t, () => A.evaluate(t => escenas.current === 'metro-pm01' && !!useCur && useCur.txt.startsWith(t), t));
     const lista = p => p.evaluate(() => ({ titulo: $('backpackTitle').textContent, h3: document.querySelector('#invFabrica h3').textContent, L: [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent) }));
     const aprieta = t => A.evaluate(t => { const q = [...document.querySelectorAll('#invFabrica li button')].find(q => q.textContent.includes(t)); if (!q || q.disabled) return false; q.click(); return true; }, t);
@@ -62,14 +62,14 @@ async function abrir(b, url, boton) {
     await usa('TALLER'); await A.evaluate(() => doUse()); await hasta('repara', () => aprieta('Reparar · Pistola 9 mm')); await hasta('reparada', () => A.evaluate(() => !armRota(ARMI, 'pistol') && armGasto(ARMI, 'pistol') === 0));
     prueba('rota', rota[0] === false && rota[1] && /ROTA/.test(rota[2]) && sinRuido === 0 && !ja.arm.g.pistol, { rota, sinRuido });
 
-    // ---- el armero: trueque y encargo con XP para los dos; la médica aparece al rescatarla
-    await A.evaluate(() => closeBackpack()); va(ja, armero); await usa('HABLAR CON LALO'); await A.evaluate(() => doUse()); const t1 = await lista(A);
-    pone({ scrap: 8, rota: 3 }); const p0 = await A.evaluate(() => backpack.quantity('polvora')), x0 = [ja.prog.xp + ja.prog.lvl * 1e6, jb.prog.xp + jb.prog.lvl * 1e6];
+    // ---- Nacho: trueque y encargo con XP para los dos; la médica aparece al rescatarla
+    await A.evaluate(() => closeBackpack()); w.alijo.gente.push('mecanico'); va(ja, armero); await usa('HABLAR CON NACHO'); await A.evaluate(() => doUse()); const t1 = await lista(A);
+    pone({ scrap: 8, bencina: 1, libros: 1 }); const p0 = await A.evaluate(() => backpack.quantity('polvora')), x0 = [ja.prog.xp + ja.prog.lvl * 1e6, jb.prog.xp + jb.prog.lvl * 1e6];
     await hasta('trueque', () => aprieta('Pólvora ×4Chatarra')); await hasta('pólvora', () => A.evaluate(n => backpack.quantity('polvora') === n + 4, p0));
     await hasta('encargo', () => aprieta('Encargo')); await hasta('cumplido', async () => await B.evaluate(() => _toasts.some(t => /ENCARGO CUMPLIDO/.test(t))) && ja.prog.xp + ja.prog.lvl * 1e6 > x0[0] && jb.prog.xp + jb.prog.lvl * 1e6 > x0[1]);
-    await hasta('sin encargo', async () => !(await lista(A)).L.some(t => /Encargo/.test(t)));
-    const cuerpo = await A.evaluate(() => !!OFIV.armero && OFIV.armero.K.player.visible && !OFIV.medica);
-    prueba('trueque', t1.titulo === 'Lalo, armero' && t1.h3 === 'Trueque' && /Encargo/.test(t1.L[0]) && cuerpo, { t1, cuerpo });
+    await hasta('el encargo siguiente', async () => (await lista(A)).L.some(t => /Encargo.*Maestranza/.test(t)));
+    const cuerpo = await A.evaluate(() => !!OFIV.mecanico && OFIV.mecanico.K.player.visible && !OFIV.medica);
+    prueba('trueque', t1.titulo === 'Nacho, mecánico' && t1.h3 === 'Trueque' && /Encargo/.test(t1.L[0]) && cuerpo, { t1, cuerpo });
     await A.evaluate(() => closeBackpack()); va(ja, medica); await wait(400); const antes = await A.evaluate(() => !!useCur && /MIRLANDE/.test(useCur.txt));
     w.alijo.gente.push('medica'); await usa('HABLAR CON MIRLANDE'); await hasta('cuerpo de la médica', () => A.evaluate(() => !!OFIV.medica && OFIV.medica.K.player.visible));
     prueba('rescate', !antes, { antes });
@@ -77,7 +77,7 @@ async function abrir(b, url, boton) {
     // ---- se guarda con la partida del que la creó; el chaleco llega al servidor; lo raro no rompe la sala
     const g = await A.evaluate(() => { backpack.add('vest', 1); backpack.ponerEnRanura('vest', 'chaleco'); cicloGuardar(); return redGuardado(); }); await hasta('chaleco', () => ja.armadura === 4);
     await A.evaluate(() => red.ws.send('{"t":"c","c":[],"u":[["taller","__proto__","x"],["taller","hace",1e9],["taller","mod","pistol:__proto__"],["taller","cambia","__proto__:0"],["taller","repara"],["alijo","mejora","taller"],["alijo","mejora","__proto__:0"]]}')); await wait(300);
-    prueba('guardado', g.alijo.taller === 2 && g.alijo.enc.armero === 1 && g.alijo.gente.includes('medica') && g.arm.m.pistol.length === 2, { taller: g.alijo.taller, gente: g.alijo.gente, arm: g.arm });
+    prueba('guardado', g.alijo.taller === 2 && g.alijo.enc.mecanico === 1 && g.alijo.gente.includes('medica') && g.arm.m.pistol.length === 2, { taller: g.alijo.taller, gente: g.alijo.gente, arm: g.arm });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && w.alijo.taller === 2, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
 
     // ---- sin servidor: las mismas reglas con el alijo propio, y lo que no cabe queda en él
@@ -89,7 +89,7 @@ async function abrir(b, url, boton) {
       A.stock = { scrap: 12, polvora: 2 }; const n = backpack.quantity('b9'); tallerPide('hace', String(TAL_.hace.findIndex(q => q.id === 'b9'))); r.b9 = backpack.quantity('b9') - n + (A.stock.b9 || 0);
       ARMI.g.pistol = TAL_.dura.pistol; tallerPide('repara', 'pistol'); r.arregla = armGasto(ARMI, 'pistol') === 0 && A.stock.scrap === 2; ARMI.g.pistol = 40; cicloGuardar(); return r;
     });
-    prueba('sinServidor', solo.gente === 'armero' && solo.nivel === 2 && solo.b9 === 50 && solo.arregla && !C.errs.length, { solo, errs: C.errs.slice(0, 4) });
+    prueba('sinServidor', solo.gente === '' && solo.nivel === 2 && solo.b9 === 50 && solo.arregla && !C.errs.length, { solo, errs: C.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, abierto: inventario.abierto, lista: [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent).slice(0, 12) }))), p.errs.slice(0, 4)); console.log('✗ redtal en "' + paso + '":', e.stack); }
   if (b) await b.close();
   console.log(fallas ? `${fallas} prueba(s) del taller en red fallaron` : 'taller en red OK'); process.exit(fallas ? 1 : 0);
