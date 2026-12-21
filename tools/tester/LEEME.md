@@ -1,0 +1,3 @@
+# Tester con Claude
+
+`node tools/tester/tester.js` juega 20 minutos y deja el informe en `tests/out/tester/<fecha>/` (fuera de git). Una vez: `npm i` en esta carpeta y la clave en `METRO_TESTER_KEY` (variable de Windows; nunca en el repo). Con `--seco` recorre sin gastar. Opciones, al inicio de `tester.js`.
