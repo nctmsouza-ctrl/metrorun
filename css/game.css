@@ -50,10 +50,10 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #eligeRamas{display:flex;gap:.7em}
 #eligeRamas label{flex:1;margin:0;padding:.3em .6em}
 #eligeRamas label img{width:2.2em;height:2.2em}
-#redDatos{margin-top:1em}
-#redDatos label{font-size:1.15em;color:var(--polvo)}
-#redDatos input::placeholder{color:var(--linea)}
-#redDatos input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid var(--linea);background:var(--tunel);color:var(--papel);font:inherit;font-size:1.15em;user-select:text}
+#eligeComo{display:block;margin:.2em 0 .8em}#redDatos{margin-top:1em}
+:is(#redDatos label,#eligeComo){font-size:1.15em;color:var(--polvo)}
+:is(#redDatos,#eligeComo) input::placeholder{color:var(--linea)}
+:is(#redDatos,#eligeComo) input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid var(--linea);background:var(--tunel);color:var(--papel);font:inherit;font-size:1.15em;user-select:text}
 #start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:var(--tunel);font-size:1.45em;font-weight:700}
 #start #eligeEntrar:hover{background:var(--voc);filter:brightness(1.12)}
 #start #redMsg{min-height:2.8em;margin:.7em 0 0;color:var(--ocre);font-size:1.15em}#start #redMsg.mal{color:var(--oxido)}

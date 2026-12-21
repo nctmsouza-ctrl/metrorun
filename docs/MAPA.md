@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 94 KB, 1079 líneas
+## js/config.js — 96 KB, 1088 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -672,6 +672,10 @@ _---- cotas (y = cara superior del piso) ----_
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
 
+## js/juego/sobrevivientes.js — 1 KB, 10 líneas
+_el nombre que escribe la persona, limpio: lo revisa el navegador y otra vez el servidor_
+`SOBREV:5` `NOMBRE_MAX:8`
+
 ## js/juego/personajes-redondos.js — 21 KB, 264 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
 `ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:207` `pielGLB:218` `vestirCuerpo:239`
@@ -696,9 +700,9 @@ _percentil 97: una correa o una manguera suelta no engorda el tronco_
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
 
-## js/juego/trajes.js — 15 KB, 172 líneas
+## js/juego/trajes.js — 16 KB, 177 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:33` `_trajePartes:48` `_trajeSobra:54` `TRAJE_REPARTE:67` `_trajePeso:69` `_trajeReparte:74` `_trajeConHueso:91` `TRAJE_PONCHO:96` `_trajePoncho:97` `_trajeCuerpo:114` `trajeOri:130` `trajeHuesos:135` `trajePiezas:140` `trajeEspalda:153` `trajePone:155` `_trajeViste:163` `trajeMira:171`
+`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:38` `_trajePartes:53` `_trajeSobra:59` `TRAJE_REPARTE:72` `_trajePeso:74` `_trajeReparte:79` `_trajeConHueso:96` `TRAJE_PONCHO:101` `_trajePoncho:102` `_trajeCuerpo:119` `trajeOri:135` `trajeHuesos:140` `trajePiezas:145` `trajeEspalda:158` `trajePone:160` `_trajeViste:168` `trajeMira:176`
 
 ## js/juego/trajes-fisica.js — 12 KB, 129 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
@@ -708,9 +712,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 624 líneas
+## js/juego/personajes-anim.js — 38 KB, 626 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:412` `SOSTEN:435` `correBrazos:437` `brazosArma:438` `poseArma:479` `_ikFK:520` `manoIzqIK:525` `piernaIK:567` `pieReposo:575` `footIK:600`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:414` `SOSTEN:437` `correBrazos:439` `brazosArma:440` `poseArma:481` `_ikFK:522` `manoIzqIK:527` `piernaIK:569` `pieReposo:577` `footIK:602`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 48 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -743,17 +747,17 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
 `puff:18` `updParts:37`
 
-## js/core/audio.js — 17 KB, 320 líneas
+## js/core/audio.js — 18 KB, 343 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `_mkNoiseBuffer:35` `_startAmbient:48` `initAudio:91` `tone:113` `_noiseBurst:129` `sfx:145` `updAudio:282`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:304`
 
 ## js/core/audio-armas.js — 16 KB, 169 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:150` `SFX_PEGA:155` `sfxPegaBala:162`
 
-## js/juego/estado.js — 6 KB, 106 líneas
-_voc: vocación elegida en el menú (js/juego/menu.js)_
-`PROBADOR:7` `saveProg:19` `progNuevo:21` `progVolver:22` `partidaNueva:24` `CJ_:32` `crearJugador:63` `addPlayer:68` `removePlayer:74` `distJugadores:77` `overlaps:78` `toward:79` `respawnAt:84` `respawn:102`
+## js/juego/estado.js — 6 KB, 107 líneas
+_voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
+`PROBADOR:7` `saveProg:20` `progNuevo:22` `progVolver:23` `partidaNueva:25` `CJ_:33` `crearJugador:64` `addPlayer:69` `removePlayer:75` `distJugadores:78` `overlaps:79` `toward:80` `respawnAt:85` `respawn:103`
 
 ## js/core/teclas.js — 5 KB, 57 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
@@ -770,9 +774,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:23` `updRadio:27`
 
-## js/juego/ruben-radio.js — 12 KB, 148 líneas
+## js/juego/ruben-radio.js — 12 KB, 152 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:139`
+`RUBEN_GUION:8` `RUBEN_RADIO:69` `rubenDice:71` `rubenRadioArmar:77` `rubenHolo:84` `rubenVoz:99` `rubenRadioNueva:103` `rubenSalida:119` `rubenAsigna:120` `rubenTorreLista:126` `rubenPiso:128` `rubenJefes:135` `rubenPaso:143`
 
 ## js/juego/combate.js — 26 KB, 558 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -966,9 +970,9 @@ _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el
 _Tipo de salto según la dirección pedida respecto a hacia dónde mira el personaje_
 `jumpKind:7` `redirect:13` `land:14` `INP_NADA:26` `physics:28` `NUDGES:232`
 
-## js/core/red-comun.js — 8 KB, 108 líneas
+## js/core/red-comun.js — 8 KB, 109 líneas
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
-`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:26` `RED_FIS:29` `RED_FIS_B:34` `RED_VER:36` `RED_VER_B:37` `redLeer:39` `redPoner:40` `redComandoValido:41` `redDestino:47` `redPaso:54` `redPasoYa:58` `redResorte:92` `redAparicion:94` `redHuella:103`
+`RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
 ## js/core/red-misiones.js — 10 KB, 152 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
@@ -994,9 +998,9 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:327`
 
-## js/juego/hud.js — 24 KB, 530 líneas
+## js/juego/hud.js — 24 KB, 532 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:435` `ponerDist:436` `elegirDist:437` `POST_INP:442` `ajusteFabrica:451` `AJUSTE_FABRICA:460` `lockPtr:497` `startGame:498`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500`
 
 ## js/juego/ciclo-aire.js — 14 KB, 230 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1141,9 +1145,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 3 KB, 68 líneas
+## js/juego/misiones-red.js — 4 KB, 69 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:9` `misionSuceso:32` `misionJuego:54` `updMisionesRed:59`
+`misionPide:6` `redMisiones:10` `misionSuceso:33` `misionJuego:55` `updMisionesRed:60`
 
 ## js/core/escenas.js — 21 KB, 566 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
@@ -1153,26 +1157,31 @@ _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
 `RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:70` `redComenzar:74` `redInfo:98` `redCuadro:107` `redEstado:146` `redPuertas:174` `redUsarTecla:181`
 
-## js/juego/red-otros.js — 6 KB, 101 líneas
+## js/juego/red-otros.js — 6 KB, 105 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
-`OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:43` `otroMuestra:58` `updOtros:80`
+`OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:47` `otroMuestra:62` `updOtros:84`
 
-## js/juego/inicio-escena.js — 19 KB, 215 líneas
+## js/juego/inicio-escena.js — 19 KB, 216 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
 ## js/juego/habilidades-libro.js — 8 KB, 98 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/menu.js — 11 KB, 151 líneas
+## js/juego/menu.js — 12 KB, 164 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:9` `BOTON:10` `mostrar:23` `abrir:56` `volver:65` `copiar:103` `copiaEn:112`
+`TITULO:9` `BOTON:10` `listar:25` `mostrar:32` `abrir:66` `volver:75` `copiar:116` `copiaEn:125`
 
-## js/juego/menu-mando.js — 3 KB, 54 líneas
+## js/juego/menu-mando.js — 3 KB, 55 líneas
 _la ventana que está encima de todo; null: se está jugando_
-`MENU_NAV:5` `capa:7` `mueve:16` `mando:39`
+`MENU_NAV:5` `capa:7` `mueve:17` `mando:40`
 
-## js/juego/inventario-cuerpo.js — 3 KB, 45 líneas
+## js/juego/inventario-cuerpo.js — 3 KB, 47 líneas
+_sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)_
+
+## js/juego/vocacion-ruben.js — 5 KB, 70 líneas
+_se apaga la luz un momento, y sales con el traje puesto_
+`OFICIO:5` `muestra:16` `abrir:24` `cerrar:31` `pone:36` `oficioInstalar:61` `updOficio:66`
 
 ## js/juego/inventario-vista.js — 26 KB, 422 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_

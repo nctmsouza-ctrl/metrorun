@@ -92,6 +92,9 @@ const CONFIG = {
     medica: { tronco: 0.75, inclina: 0.05, punta: 0.12, zancada: 0.03, brazos: 0.05, hombros: 0.1, arranque: 0.35, pasosArranque: 0.2, bajaArranque: 0.05, bajaGiro: 0.05, bajaFreno: 0.06, ladea: 0.15, frena: 0.16, resorte: 15, caida: 0.11 },
     // de campo: zancada pareja y larga, sin apuro al arrancar
     veterinario: { tronco: 0.75, inclina: 0.06, punta: 0.06, zancada: 0.07, brazos: 0.1, hombros: 0.2, arranque: 0.5, pasosArranque: 0.12, bajaArranque: 0.06, bajaGiro: 0.06, bajaFreno: 0.09, ladea: 0.16, frena: 0.2, resorte: 11, caida: 0.14 },
+    // todavía sin oficio: corren como cualquiera que arranca, gastando de más
+    vecina: { tronco: 0.75, inclina: 0.06, punta: 0.08, zancada: 0.03, brazos: 0.16, hombros: 0.25, arranque: 0.42, pasosArranque: 0.18, bajaArranque: 0.06, bajaGiro: 0.06, bajaFreno: 0.08, ladea: 0.16, frena: 0.2, resorte: 11, caida: 0.14 },
+    trabajador: { tronco: 0.78, inclina: 0.05, punta: 0.03, zancada: 0.05, brazos: 0.12, hombros: 0.32, arranque: 0.5, pasosArranque: 0.12, bajaArranque: 0.07, bajaGiro: 0.06, bajaFreno: 0.1, ladea: 0.14, frena: 0.24, resorte: 10, caida: 0.16 },
     // suelta y baja, como escapando: brazos grandes y dobla muy ladeada
     grafitera: { tronco: 0.85, inclina: 0.08, punta: 0.18, zancada: 0.05, brazos: 0.28, hombros: 0.35, arranque: 0.38, pasosArranque: 0.24, bajaArranque: 0.09, bajaGiro: 0.09, bajaFreno: 0.07, ladea: 0.26, frena: 0.2, resorte: 10, caida: 0.15 },
     // con ritmo: hombros que giran, talón liviano y tronco que rebota
@@ -133,6 +136,12 @@ const CONFIG = {
     energiaBase: 100, energiaPorNivel: 3,
     danoPorNivel: 0.07             // +7 % de daño por cada nivel
   },
+
+  /* ---- Quién eres antes de elegir vocación con Rubén en PM-01 (js/juego/sobrevivientes.js) ---- */
+  sobrevivientes: [
+    { id: "vecina", opcion: "Mujer", nombre: "Sobreviviente", color: "#9db0c9", icono: "img/retratos/vecina.jpg", rol: "Vecina de Maipú", desc: "Salió con lo puesto: polerón, chaqueta de mezclilla y la mochila del liceo." },
+    { id: "trabajador", opcion: "Hombre", nombre: "Sobreviviente", color: "#a9a878", icono: "img/retratos/trabajador.jpg", rol: "Trabajador de turno", desc: "Lo pilló volviendo del turno: gorro de lana, chaqueta de trabajo y bototos." }
+  ],
 
   /* ---- Trajes: cada personaje cambia de ropa al llegar a estos niveles; el primero es con el que se empieza ---- */
   trajes: {

@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/menu.js — pantalla de inicio (Continuar, Nueva partida, Unirse, Duelo, Ajustes), elección de vocación sobre la escena 3D
    de la cuadrilla (inicio-escena.js) e invitación a la sala. Con mando y flechas se mueve en menu-mando.js. Esc siempre vuelve atrás.
-   La vocación elegida es una sola para todos los modos: queda en prog.voc (js/juego/estado.js), se recuerda y viste el cuerpo del jugador.
+   Lo elegido queda en prog.voc y prog.nombre (js/juego/estado.js) y viste el cuerpo del jugador; para la próxima vez se recuerda en cv_red.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* la escena 3D de fondo y la vista de la vocación elegida están en js/juego/inicio-escena.js (vistaPrevia) */
@@ -9,6 +9,7 @@
   const TITULO={solo:"Nueva partida",crear:"Nueva partida",duelo:"Duelo",unirse:"Unirse"};
   const BOTON={solo:"Empezar",crear:"Empezar",duelo:"Crear duelo",unirse:"Entrar"};
   let modo="solo",previo={};
+  const recordar=()=>{try{localStorage.setItem("cv_red",JSON.stringify(previo));}catch(e){}};
   try{previo=JSON.parse(localStorage.getItem("cv_red")||"null")||{};}catch(e){}
 
   // opciones: una por vocación; la Artista además elige rama
@@ -19,7 +20,15 @@
     l.className=v.id;l.append(r,i,s);padre.append(l);
     return r;
   };
-  for(const v of VOCACIONES)opcion(v,"vocacion",lista);
+  // normal: mujer u hombre, y el nombre; la vocación se elige después, con Rubén en PM-01. En el duelo (y con ?vocacion o ?solo, para probar) se va directo a la vocación
+  const q0=new URLSearchParams(location.search),directo=q0.has("vocacion")||q0.has("solo"),como=$("eligeTuNombre");let oficio=null;
+  function listar(o){
+    if(oficio===o)return;oficio=o;
+    lista.querySelectorAll("label").forEach(l=>l.remove());lista.querySelector("legend").textContent=o?"Vocación":"Quién eres";
+    for(const v of o?VOCACIONES:CONFIG.sobrevivientes)opcion(o?v:{...v,nombre:v.opcion},"vocacion",lista);
+    $("eligeComo").hidden=o;$("eligeTraje").hidden=!o;
+  }
+  const mia=()=>oficio?previo.voc||(esSobreviviente(prog.voc)?"veterinario":prog.voc):SOBREV.has(previo.quien)?previo.quien:"vecina";
   function mostrar(id){ // id: vocación o rama
     const v=vocInfo(id),base=v.padre||v;
     elegirVocacion(v.id);
@@ -28,6 +37,8 @@
     $("eligeNombre").textContent=base.nombre;
     $("eligeDesc").textContent=v.desc;
     $("eligeHab").textContent="Armas propias: "+armasDe(v.id).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+habTexto(v.id);
+    if(!oficio){$("eligeNombre").textContent=v.opcion;$("eligeHab").textContent="Llevas el filtro y la credencial de Elías. Tu vocación, el traje y las armas los eliges con Rubén, en el metro.";$("eligeRamas").hidden=true;vistaPrevia.elegir(v.id);previo.quien=v.id;recordar();return;}
+    previo.voc=v.id;recordar();
     const R=$("eligeRamas");
     R.replaceChildren();R.hidden=!base.ramas;
     if(base.ramas)for(const r of base.ramas)opcion(r,"rama",R).checked=r.id===v.id;
@@ -48,7 +59,6 @@
     // al rearmar las ramas el foco se pierde: se devuelve a la elegida
     if(e.target.name==="rama")$("eligeRamas").querySelector("input:checked")?.focus();
   });
-  const recordar=()=>{try{localStorage.setItem("cv_red",JSON.stringify(previo));}catch(e){}};
 
   const archivo=location.protocol==="file:",local=archivo||/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const aqui=archivo?"127.0.0.1":location.origin;
@@ -58,13 +68,13 @@
     $("eligeTitulo").textContent=sala?"Sala "+sala:TITULO[m];$("eligeEntrar").textContent=BOTON[m];
     $("redDatos").hidden=m!=="unirse"||!!sala;ip.value=sala;
     menu.hidden=true;form.hidden=false;redMensaje("");
-    progNuevo();mostrar(prog.voc);vistaPrevia.modo("elige");
-    if(m==="unirse"&&!sala)ip.focus();else lista.querySelector("input:checked").focus();
+    progNuevo();listar(m==="duelo"||directo||dueloPide());como.value=prog.nombre=nombreLimpio(DIVIDIDA==="mando"?"":previo.nombre||"");mostrar(mia());vistaPrevia.modo("elige");
+    if(!oficio)como.focus();else if(m==="unirse"&&!sala)ip.focus();else lista.querySelector("input:checked").focus();
   }
   const primero=()=>[...menu.querySelectorAll("nav button")].find(b=>!b.hidden).focus({preventScroll:true});
   function volver(){
     if(red.ws){red.ws.onclose=null;red.ws.close();red.ws=null;}
-    progVolver();trajePone(CUERPO,trajeMio());form.hidden=true;menu.hidden=false;vistaPrevia.cerrar();primero();
+    progVolver();elegirVocacion(prog.voc);form.hidden=true;menu.hidden=false;vistaPrevia.cerrar();primero();
   }
   $("irSolo").addEventListener("click",()=>abrir("solo"));
   $("redCrear").addEventListener("click",()=>abrir("crear"));
@@ -84,6 +94,8 @@
   });
   form.addEventListener("submit",e=>{
     e.preventDefault();
+    prog.nombre=nombreLimpio(como.value);if(prog.nombre){previo.nombre=prog.nombre;recordar();}
+    else if(!oficio)prog.nombre=DIVIDIDA==="mando"?"Invitado":"Sobreviviente"; // el que juega con mando no tiene cómo escribir
     if(modo==="solo"){if(introPide()!=="prueba")partidaNueva();startGame(false);return;}
     if(modo!=="unirse"){redConectar("crear",redDireccion(aqui),"",prog.voc,false,modo==="duelo"||dueloPide());return;}
     // un código solo se busca en el servidor de esta página; en la copia propia del juego, en el último al que se entró
@@ -92,6 +104,7 @@
     redConectar("unirse",inv.dir,inv.codigo,prog.voc);
   });
 
+  window.menuOficio=()=>{listar(true);mostrar(mia());lista.querySelector("input:checked").focus();}; // la sala era un duelo: ahí sí hay que llegar con vocación
   window.redEntro=dir=>{previo.ip=dir.replace(/^ws/,"http").replace(/\/red$/,"");recordar();}; // solo se recuerda el servidor al que se logró entrar
 
   // arrastrar para girar al personaje

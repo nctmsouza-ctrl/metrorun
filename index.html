@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="css/ciclo.css">
 <link rel="stylesheet" href="css/inicio.css">
 <link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/oficio.css">
 </head>
 <body>
 <div id="stage">
@@ -77,9 +78,10 @@
     </div>
     <form id="elige" hidden>
       <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2></header>
-      <fieldset id="eligeLista"><legend>Vocación</legend></fieldset>
+      <fieldset id="eligeLista"><legend></legend></fieldset>
       <div id="eligeFicha">
         <h3 id="eligeNombre"></h3>
+        <label id="eligeComo" hidden>Tu nombre <input id="eligeTuNombre" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Escríbelo aquí"></label>
         <fieldset id="eligeRamas" aria-label="Rama" hidden></fieldset>
         <p id="eligeDesc"></p>
         <p id="eligeHab" class="sub"></p>
@@ -300,6 +302,7 @@
 <script src="js/mundo/metro-base.js"></script>
 <script src="js/mundo/metro-real.js"></script>
 <script src="js/juego/personajes-datos.js"></script>
+<script src="js/juego/sobrevivientes.js"></script>
 <script src="js/juego/personajes-redondos.js"></script>
 <script src="js/juego/personajes-vocaciones.js"></script>
 <script src="js/juego/personajes-armas.js"></script>
@@ -427,6 +430,7 @@
 <script src="js/juego/menu.js"></script>
 <script src="js/juego/menu-mando.js"></script>
 <script src="js/juego/inventario-cuerpo.js"></script>
+<script src="js/juego/vocacion-ruben.js"></script>
 <script src="js/juego/inventario-vista.js"></script>
 <script src="js/core/bucle.js"></script>
 <script src="js/juego/probador.js"></script>

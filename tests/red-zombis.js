@@ -11,7 +11,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
 async function abrir(b, url, boton, vocacion) {
   const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
-  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+  await p.goto(url + '?vocacion'); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   await p.evaluate(() => { setQuality('bajo'); setRes(640, 360); });
   await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));
   await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');

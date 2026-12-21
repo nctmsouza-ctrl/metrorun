@@ -116,7 +116,7 @@ async function navegadores(partidas) {
     const abrir = async (boton, vocacion) => {
       const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(), url = `http://127.0.0.1:${PORT}/`;
       p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-      await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+      await p.goto(url + '?vocacion'); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
       await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
       if (boton === '#redDuelo') for (const [w, h] of [[1280, 720], [2560, 1440], [800, 450]]) { await p.setViewportSize({ width: w, height: h }); await wait(150); const c = await p.evaluate(() => { document.getElementById('continueBtn').hidden = false; const L = [...document.querySelectorAll('#menuInicio>*:not([hidden]), #menuInicio nav button:not([hidden])')].map(e => e.getBoundingClientRect()), n = document.querySelector('#menuInicio nav').getBoundingClientRect(), l = document.querySelector('#menuInicio h1').getBoundingClientRect(); document.getElementById('continueBtn').hidden = true; return [Math.round(Math.max(...L.map(r => r.bottom))), innerHeight, Math.round(n.top - l.bottom)]; }); prueba('menuCabe', c[0] <= c[1] && c[2] >= 0, { pantalla: w + 'x' + h, abajo: c[0], espacio: c[2] }); }
       await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', url.replace('http://', '').replace('/', ''));

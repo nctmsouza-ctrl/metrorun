@@ -39,7 +39,7 @@ function trenInstalar(){ // una vez, al crear las escenas
   const M=escenas.metroScene,A=escenas.get("metro-pm01").interactables,F=TREN_FASE,p=()=>TREN.p,G=TREN.g={tab:{},par:{},boca:{}};
   TREN.faro=new THREE.PointLight(0xffc98a,0,46,1.2);M.add(TREN.faro); // apagado, pero desde el principio: sumar una luz después obliga a compilar de nuevo todo el refugio (8 s pegado)
   const uso=(L,q,que,txt)=>L.push({x:q.x,y:q.y+0.3,z:q.z,r:q.r,height:2.2,propia:true,txt,si:()=>!!trenLugar(p(),que,q.id),fn:()=>trenHace(que,q.id)});
-  uso(A,TR_.ruben,"pide","HABLAR CON RUBÉN");
+  uso(A,TR_.ruben,"pide","HABLAR CON RUBÉN");{const u=A[A.length-1],si=u.si;u.si=()=>!esSobreviviente(prog.voc)&&si();}oficioInstalar(A); // primero, la vocación
   for(const q of TR_.tableros){const t=G.tab[q.id]=trenTablero();t.g.position.set(q.x,q.y,q.z);t.g.rotation.y=q.id==="norte"?Math.PI/2:q.id==="sur"?-Math.PI/2:0;M.add(t.g);uso(A,q,"tablero","PRENDER EL TABLERO");}
   for(const q of TR_.parlantes){const t=G.par[q.id]=trenParlante();t.g.position.set(q.x,groundYAt(q.x,q.z),q.z);scene.add(t.g);uso(USE,q,"parlante","PRENDER EL PARLANTE");}
   for(const q of TR_.bocas){const t=G.boca[q.id]=trenTablero();t.g.position.set(q.x,groundYAt(q.x,q.z),q.z);t.g.rotation.y=Math.PI/2;scene.add(t.g);uso(USE,q,"boca",q.id==="entera"?"DESPERTARLA ENTERA · MEJOR BOTÍN":"CORTARLE UNA LUZ · LLEGA HERIDA");}

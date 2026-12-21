@@ -119,21 +119,21 @@ function cuerdaPaso(s,dt,inp){
 
 /* ================= El jugador de este PC ================= */
 const HB={ult:0,embiste:null,guia:null,no:0,prueba:/[?&]habilidades\b/.test(location.search)};
-const habMia=i=>HAB[prog.voc][HRAN[i]];
-const habTexto=v=>"Habilidades: "+HRAN.slice(1).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
+const habMia=i=>HAB[prog.voc]?.[HRAN[i]]; // sin vocación todavía, no hay
+const habTexto=v=>!HAB[v]?"Sin habilidades todavía: elige tu vocación con Rubén, en PM-01.":"Habilidades: "+HRAN.slice(1).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
 // cuánto lleva la ranura i para estar lista, de 0 a 1
-const habAvance=i=>{const H=habMia(i),r=1-st.cd[i]/H.recarga;return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
+const habAvance=i=>{const H=habMia(i);if(!H)return 0;const r=1-st.cd[i]/H.recarga;return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
 const habGana=n=>{if(n)st.en=Math.min(enMax(),st.en+n);};
-function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc].recurso.golpe);}
-function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc].recurso.muerte);}
-function habRegen(j){const R=HAB[habVoc(j)].recurso;return R.regen+(j.st.sprinting&&R.sprint||0);}
+function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc]?.recurso.golpe);}
+function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc]?.recurso.muerte);}
+function habRegen(j){const R=HAB[habVoc(j)]?.recurso;return !R?0:R.regen+(j.st.sprinting&&R.sprint||0);}
 const habRecarga=()=>habEn("cancion",st.x,st.y,st.z)?HABZ.cancion.recargaArma:1;
-const habLista=i=>prog.lvl>=HAB.nivel[HRAN[i]]&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
+const habLista=i=>!!habMia(i)&&prog.lvl>=HAB.nivel[HRAN[i]]&&st.cd[i]<=0&&(HB.prueba||(i===1?st.en>=habMia(1).costo:i===3?HB.ult>=100:true));
 function habNo(t){if(HB.no<=0){HB.no=0.4;tone(150,105,0.08,"triangle",0.035);if(t)toast(t,"#ffb347",true);}return false;}
 // i: 1 táctica · 2 comodidad · 3 definitiva
 function trySkill(i){
   if(st.hp<=0||st.inmovil||st.pm||!zonaCombate()||CUERPO.bulto)return false;
-  if(!habLista(i))return habNo();
+  if(!habLista(i))return habNo(habMia(i)?"":"SIN VOCACIÓN TODAVÍA · HABLA CON RUBÉN EN PM-01");
   const H=habMia(i);
   if(!HACE[prog.voc][i-1](H))return false;
   habGasta(i,H);encarar(cam.yaw,0.35);

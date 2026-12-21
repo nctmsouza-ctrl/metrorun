@@ -7,13 +7,13 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
 (async () => {
   const [PORT] = await puertosLibres(1, 12);
-  const servidor = http.createServer((q, r) => { const f = path.join(ROOT, q.url === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TIPO[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); });
+  const servidor = http.createServer((q, r) => { const f = path.join(ROOT, q.url.split('?')[0] === '/' ? 'index.html' : decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'content-type': TIPO[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); }); });
   await new Promise(r => servidor.listen(PORT, '127.0.0.1', r));
   const S = crearPartidas({ servidor, puerto: PORT, log: () => {}, enemigos: false });
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
   const abrir = async boton => {
     const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(`http://127.0.0.1:${PORT}/`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => setQuality('bajo'));
+    await p.goto(`http://127.0.0.1:${PORT}/?vocacion`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => setQuality('bajo'));
     await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`); await p.click('#elige .atleta'); await p.evaluate(() => document.getElementById('eligeEntrar').click());
     await p.waitForFunction(() => enRed, null, { timeout: 30000 }).catch(async e => { throw new Error('no entró: ' + await p.textContent('#redMsg') + ' ' + p.errs.join()); }); if (boton === '#redCrear') await p.click('#invitaCerrar'); return p;
   };

@@ -9,7 +9,7 @@ fs.mkdirSync(out, { recursive: true });
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] });
   const p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + (process.env.ACABADO_QUERY || '')); // ACABADO_QUERY=?procedural: personajes y armas armados por código (el antes)
+  await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/') + (process.env.ACABADO_QUERY || '?vocacion')); // ACABADO_QUERY=?procedural: personajes y armas armados por código (el antes)
   await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.waitForTimeout(1500);
   const guarda = (n, d) => fs.writeFileSync(path.join(out, n + '.jpg'), Buffer.from(d.split(',')[1], 'base64'));
   await p.evaluate(() => {

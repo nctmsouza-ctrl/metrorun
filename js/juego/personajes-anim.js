@@ -407,7 +407,9 @@ const ACTITUD={
   medica:{inc:-0.03,incC:-0.05,cab:0.02,ancho:0,rod:0.07,bote:0.8,cad:0.75,peso:0.022,mira:0.16,ritmo:[0.6,0.55]},
   veterinario:{inc:0.03,incC:0,cab:0,ancho:0.035,rod:0,bote:1,cad:1.15,peso:0.03,mira:-0.1,ritmo:[0.7,0.48]},
   grafitera:{inc:-0.1,incC:-0.08,cab:-0.08,ancho:0.02,rod:0.04,bote:1.1,cad:1.25,peso:-0.03,mira:0.2,ritmo:[0.8,0.62]},
-  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,0.7]}
+  cantante:{inc:0.03,incC:0.02,cab:0.04,ancho:0,rod:0.02,bote:1.2,cad:1.7,peso:0.026,mira:-0.16,ritmo:[1,0.7]},
+  vecina:{inc:-0.04,incC:-0.06,cab:-0.04,ancho:0,rod:0.05,bote:1,cad:1.1,peso:0.024,mira:0.18,ritmo:[0.8,0.6]},
+  trabajador:{inc:0.01,incC:0,cab:-0.03,ancho:0.04,rod:0.02,bote:0.9,cad:1.2,peso:-0.026,mira:-0.12,ritmo:[0.6,0.45]}
 };
 function actitud(s,hv,K){
   const A=ACTITUD[K.voc];

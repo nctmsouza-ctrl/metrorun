@@ -131,7 +131,7 @@ const ARMAS3D=(()=>{
     g.userData.flecha.visible=cargada;g.userData.flecha.position.z=z-0.02;
   }
   // manos para la primera persona: guante y manga con los colores de la vocación; la izquierda solo en las armas largas
-  const PIEL={atleta:["#2c2f34","#d9a27c"],ingeniero:["#6b4a30","#c99a2e"],medica:["#6f9fc4","#2f8f63"],veterinario:["#5d4330","#2c8a96"],grafitera:["#2b2e33","#3a3d44"],cantante:["#2b2e33","#5a3550"]},MANOS={};
+  const PIEL={atleta:["#2c2f34","#d9a27c"],ingeniero:["#6b4a30","#c99a2e"],medica:["#6f9fc4","#2f8f63"],veterinario:["#5d4330","#2c8a96"],grafitera:["#2b2e33","#3a3d44"],cantante:["#2b2e33","#5a3550"],vecina:["#4a4642","#566173"],trabajador:["#8a6a45","#6a6a4e"]},MANOS={};
   const IZQ={subfusil:[-0.03,-0.02,-0.2],bombeo:[0,0.012,-0.36],clavadora:[-0.035,0.02,-0.15],fusil:[0,0.03,-0.33],cerrojo:[0,0.0,-0.3],dardosLarga:[0,0.005,-0.21],recortada:[0,0.01,-0.2],marcadora:[0,-0.03,-0.14]};
   /* manos y mangas modeladas en Blender (modelos/m_<vocación>.glb, tools/blender/personajes.py -- manos): los mismos antebrazos y guantes
      del personaje, con su textura horneada. Un solo modelo trae las dos manos; la izquierda parte en el índice extras.izq y viene 0,3 m a la izquierda. */

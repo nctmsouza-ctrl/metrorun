@@ -18,10 +18,10 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
   try {
     await wait(300);
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
-    const A = await abre(''); await entra(A, '#redCrear', 'medica');
+    const A = await abre(''); await entra(A, '#redCrear', 'vecina');
     const sala = [...partidas.salas.values()][0], I = sala.mundo.mis.intro, [a] = sala.jugadores;
     prueba('abreEnEspera', I.fase === 1 && a.st.x < -700 && !(await A.evaluate(() => $('invita').hidden)), [I.fase, a.st.x]);
-    const B = await abre('?sala=' + sala.codigo); await entra(B, '', 'ingeniero'); const jb = sala.jugadores[1];
+    const B = await abre('?sala=' + sala.codigo); await entra(B, '', 'trabajador'); const jb = sala.jugadores[1];
     await pag(B, 'B espera', () => introCine() && !introEl.hidden); prueba('elAmigoDespiertaAlLado', Math.hypot(jb.st.x - a.st.x, jb.st.z - a.st.z) < 3 && I.fase === 1, [jb.st.x, jb.st.z]);
     await A.click('#invitaCerrar'); await hasta('cine', () => I.fase === 2); await pag(A, 'cine A', () => INT.t > 4 && CUERPO.tiende && INT.g.el.K.player.visible); await pag(B, 'cine B', () => INT.t > 3);
     const x0 = a.st.x; await A.keyboard.down('KeyW'); await wait(500); await A.keyboard.up('KeyW'); prueba('enLaEscenaNoSeMueve', a.st.x === x0, a.st.x - x0);
@@ -46,10 +46,10 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await pag(A, 'familia', () => INT.lleg > 2 && INT.g.marta.K.player.visible && INT.g.marta.K.player.parent === escenas.metroScene && INT.g.emilia.K.player.scale.y < 0.8 && RADIO.va && RADIO.va.quien === 'MARTA');
     await pag(A, 'guarda', () => GS.load()?.intro?.familia === true && redGuardado().intro.familia);
     await pag(A, 'conversa', () => { INT.lleg = Math.max(INT.lleg, 31.5); return INT.lleg >= INT_LLEGA_FIN; }); await lleva(a, 49.8, -57.4); a.st.y = -6.8; await pag(A, 'hablar', () => useCur && useCur.txt.includes('HABLAR CON MARTA')); const n = await A.evaluate(() => { RADIO.cola.length = 0; radioAbrir(null); return 1; }); await A.keyboard.press('KeyE'); await pag(A, 'charla', () => RADIO.va && RADIO.va.quien === 'MARTA'); prueba('laFamiliaSeQueda', true, n);
-    const C = await abre('?sala=' + sala.codigo); await entra(C, '', 'atleta'); await pag(C, 'C en el refugio', () => st.pm && escenas.current === 'metro-pm01' && INT.p.familia && INT.g?.marta?.K.player.visible); prueba('elQueLlegaDespues', sala.jugadores[2].st.pm, 1);
+    const C = await abre('?sala=' + sala.codigo); await entra(C, '', 'vecina'); await pag(C, 'C en el refugio', () => st.pm && escenas.current === 'metro-pm01' && INT.p.familia && INT.g?.marta?.K.player.visible); prueba('elQueLlegaDespues', sala.jugadores[2].st.pm, 1);
     for (const p of P.splice(0)) await p.context().close(); await hasta('sala cerrada', () => !partidas.salas.size);
     // ?intro: con una partida guardada, no la toca. Saltarla entera deja en el refugio
-    const D = await abre('?intro'); await D.evaluate(() => localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}')); await entra(D, '#redCrear', 'medica'); await D.click('#invitaCerrar'); await pag(D, 'cine D', () => INT.t > 1); await D.keyboard.down('KeyE'); await pag(D, 'salta todo', () => INT.p.fase === 4); await D.keyboard.up('KeyE');
+    const D = await abre('?intro'); await D.evaluate(() => localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}')); await entra(D, '#redCrear', 'vecina'); await D.click('#invitaCerrar'); await pag(D, 'cine D', () => INT.t > 1); await D.keyboard.down('KeyE'); await pag(D, 'salta todo', () => INT.p.fase === 4); await D.keyboard.up('KeyE');
     await pag(D, 'D en el refugio', () => st.pm && escenas.current === 'metro-pm01' && introEl.hidden && INT.g.marta.K.player.visible); await D.evaluate(() => cicloGuardar()); const g = await D.evaluate(() => localStorage.getItem('cv_gs_v1')); prueba('conIntroNoGuarda', g === '{"v":1,"marca":1}', g.slice(0, 60));
   } catch (e) { fallas++; console.log('âœ— redintro', paso, e.message.split('\n')[0]); for (const p of P) try { console.log(JSON.stringify(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, INT.p.fase, INT.t, INT.lleg, [...INT.dichas].join(), useCur && useCur.txt, RADIO.va && RADIO.va.texto]))); } catch (_) {} }
   prueba('sinErrores', !errs.length, errs.slice(0, 5));

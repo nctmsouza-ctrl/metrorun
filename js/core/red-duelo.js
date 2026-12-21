@@ -166,7 +166,7 @@ function dueloSuceso(e){
   else if(e.t==="ronda")dueloRonda(e);
   else if(e.t==="toma"){if(e.j===red.id)dueloToma(ARENA.armas[e.i]);}
   else if(e.t==="punto"){if(yo)toast("GANASTE LA RONDA","#83ffd7",true);}
-  else if(e.t==="final")toast(yo?"GANASTE EL DUELO":"GANÓ EL "+misNombre(e.q),yo?"#83ffd7":"#ff5060",true);
-  else if(e.j===red.id)toast(e.q?"TE MATÓ EL "+misNombre(e.q):"MORISTE","#ff5060",true);
-  else if(e.q===red.id)toast("MATASTE AL "+misNombre(e.j),"#83ffd7",true);
+  else if(e.t==="final")toast(yo?"GANASTE EL DUELO":"GANÓ "+misEl(e.q),yo?"#83ffd7":"#ff5060",true);
+  else if(e.j===red.id)toast(e.q?"TE MATÓ "+misEl(e.q):"MORISTE","#ff5060",true);
+  else if(e.q===red.id)toast("MATASTE "+misAl(e.j),"#83ffd7",true);
 }

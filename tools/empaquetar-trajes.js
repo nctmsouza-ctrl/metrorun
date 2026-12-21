@@ -1,5 +1,6 @@
 // Empaqueta los trajes por nivel (modelos/trajes/) en un archivo .js por traje, que el juego pide solo cuando alguien lo lleva puesto (js/juego/trajes.js).
 // t_<vocación>_<nivel>.glb: piezas del traje (malla con huesos y sus texturas) · c_<vocación>_<12|3|4>.webp: color del cuerpo con ese traje.
+// p_vecina, p_trabajador: el cuerpo entero de quien todavía no tiene vocación (tools/blender/sobrevivientes.py).
 // Va como .js y no como .avif/.glb para que funcione igual abriendo index.html con doble clic. Los originales quedan intactos.
 // Uso: npm run trajes [vocación]   (después de tools/blender/trajes/hacer.py)
 const fs = require('fs'), path = require('path'), { empaca, avif } = require('./empaquetar-modelos');

@@ -29,7 +29,7 @@ function intermediario() {
 async function abrir(b, boton, vocacion) {
   const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
-  await p.goto(`http://127.0.0.1:${MALA}/`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+  await p.goto(`http://127.0.0.1:${MALA}/?vocacion`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   await p.selectOption('#qual', 'bajo').catch(() => {}); await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
   await p.click(boton); if (boton === '#redUnirse') { await p.fill('#redIp', ''); await p.type('#redIp', `127.0.0.1:${MALA}`); }
   if (vocacion === 'cantante') await p.click('#eligeLista .artista'); await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');

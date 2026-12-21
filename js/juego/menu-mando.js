@@ -7,6 +7,7 @@ const MENU_NAV=(()=>{
   function capa(){
     if(!$("redCaida").hidden)return $("redCaida");
     if(LIBRO.abierto)return $("libro");
+    if(OFICIO.abierto)return $("oficio");
     if(!$("invita").hidden)return $("invita");
     if(panel.classList.contains("on"))return panel;
     return started?null:$("elige").hidden?$("menuInicio"):$("elige");

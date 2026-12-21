@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos'); // con Maipú entero: en la escena chica fallaba a veces
 module.exports = async dice => {
   const [PORT] = await puertosLibres(1, 22); process.env.PORT = String(PORT); delete process.env.SIN_ENEMIGOS;
-  const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?jefe=sudario`;
+  const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?vocacion&jefe=sudario`;
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
   const espera = ms => new Promise(r => setTimeout(r, ms)), hasta = async (f, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { const v = await f(); if (v) return v; await espera(40); } return null; };
   const abrir = async (boton, voc, dir = url) => {
@@ -15,7 +15,7 @@ module.exports = async dice => {
     await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar'); return p;
   };
   try {
-    const A = await abrir('#redCrear', 'ingeniero'), B = await abrir('#redUnirse', 'medica', `http://127.0.0.1:${PORT}/`), sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo;
+    const A = await abrir('#redCrear', 'ingeniero'), B = await abrir('#redUnirse', 'medica', `http://127.0.0.1:${PORT}/?vocacion`), sala = [...partidas.salas.values()][0], [ja, jb] = sala.jugadores, w = sala.mundo;
     for (const j of [ja, jb]) { j.caida = null; Object.assign(j.st, { inmovil: false, hp: 100, invuln: 1e9 }); }
     const E = await hasta(() => w.enemigos.find(e => e.sud)), a = E.sud;
     const ver = p => p.evaluate(() => { const e = sudarioVivo(); if (!e || !e.zm.K) return null; return { id: e.id, acc: e.sud.acc, masc: e.sud.masc, preso: e.sud.presoId, x: e.x, z: e.z, m0: e.zm.K.h.m0.scale.x, hora: CICLO.ahora(), noche: CICLO.en(CICLO.ahora()).noche }; });

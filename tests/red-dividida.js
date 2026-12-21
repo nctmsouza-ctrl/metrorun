@@ -25,7 +25,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     await L.waitForFunction(() => window.__cv, null, { timeout: 120000 });
     await L.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
     prueba('izquierda sin mando', await L.evaluate(() => DIVIDIDA === 'teclado' && navigator.getGamepads().length === 0), {});
-    await L.click('#redCrear'); await L.click('#elige .atleta'); await L.click('#eligeEntrar');
+    await L.click('#redCrear'); await L.click('#elige .vecina'); await L.click('#eligeEntrar');
     await L.waitForFunction(() => enRed, null, { timeout: 30000 }); await L.click('#invitaCerrar');
     const codigo = await L.evaluate(() => red.codigo);
     let R = null; for (let i = 0; i < 40 && !R; i++) { R = p.frames().find(f => /dividida=mando/.test(f.url())); if (!R) await wait(250); }

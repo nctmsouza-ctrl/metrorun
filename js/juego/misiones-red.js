@@ -5,7 +5,8 @@
 "use strict";
 function misionPide(m,que,dato){ZR.usos.push(dato===undefined?[m,que]:[m,que,dato]);}
 const misMio=id=>id===red.id?0:id; // en las reglas, el jugador de este PC es el 0
-const misNombre=id=>"JUGADOR "+id;
+const misNombre=id=>(red.jugadores.find(j=>j.id===id)?.nombre||"JUGADOR "+id).toUpperCase(),misCon=(id,a,b)=>(red.jugadores.find(j=>j.id===id)?.nombre?b:a)+misNombre(id),
+  misEl=id=>misCon(id,"EL ",""),misAl=id=>misCon(id,"AL ","A "); // con nombre propio va sin artículo
 function redMisiones(mi,me){
   const a=AVZ.a,e=EV.e,p=POSTA.p;
   if(mi.alijo)alijoRed(mi.alijo);

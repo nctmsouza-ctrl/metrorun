@@ -60,6 +60,6 @@
 #eligeFicha p{font-size:1.3em}#start #eligeFicha p.sub{font-size:1.05em}
 #start #eligeEntrar{border-radius:0;background:var(--tira),var(--ocre);color:#1c1d19;font:700 condensed 1.7em/1 var(--letrero);letter-spacing:.04em}
 #start #eligeEntrar:hover{background:var(--tira),var(--ocre);filter:brightness(1.12)}
-#redDatos input{border-radius:0}
+:is(#redDatos,#eligeComo) input{border-radius:0}
 #elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font-size:.95em;letter-spacing:.08em;text-transform:uppercase;color:var(--polvo);text-shadow:0 0 .5em #000,0 0 .2em #000}
 @media (prefers-reduced-motion:reduce){#start::after,#menuInicio>*{animation:none}#start::after{opacity:0}}

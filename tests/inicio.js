@@ -8,7 +8,7 @@ const path = require('path'), fs = require('fs');
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: W, height: H } });
   const logs = []; p.on('pageerror', e => logs.push('ERR ' + e.message)); p.on('console', m => { if (m.type() === 'error') logs.push('CON ' + m.text()); });
-  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '?vocacion');
   await p.waitForFunction(() => window.__cv, null, { timeout: 30000 }); await p.waitForTimeout(3500);
   const foto = n => p.screenshot({ path: path.join(out, n + '.jpg'), quality: 90, type: 'jpeg' });
   await foto('portada');
