@@ -4,7 +4,7 @@
      Ariete       tira un bloque: al caer, una onda que se salta          Sudario    aparece adelante y grita alto: se pasa deslizándose
      Tendido      tres rayos seguidos donde uno pisa: hay que cambiar de rumbo     Ahogado    una fila de columnas de agua que cruza la calle, con un hueco
      Hora Punta   arranca puertas de tren y las tira: frenar o abrirse
-   El Tendido y el Sudario van por las azoteas de 5 de Abril (J.techo) y los demás, repartidos por la calle. Lo que vuela se dibuja en intro-lanza.js.
+   El Tendido y el Sudario van por las azoteas de 5 de Abril (J.techo): corren pisando los techos y saltan de uno a otro o a la calle (introCarril) y los demás, repartidos por la calle. Lo que vuela se dibuja en intro-lanza.js.
    Los ataques son funciones de ZA: en red los repite cada navegador. Corre igual jugando solo y en el servidor; números en CONFIG.intro. Script clásico: va después de intro.js. */
 "use strict";
 const introPone=(e,acc)=>(e.ari?arietePoner:e.sud?sudPoner:e.ten?tenPoner:e.aho?ahoPoner:pesPoner)(e,acc);
@@ -27,28 +27,47 @@ function introRetrocede(p,u){
 }
 /* ---- azoteas ---- */
 // qué tan alto está el techo en ese punto (0: calle, patio o un edificio demasiado alto)
-function introTecho(x,z){let y=0;for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3))if(b.y1>y&&b.x1-b.x0>2&&b.z1-b.z0>2&&b.y0<b.y1-0.1&&b.y1<60)y=b.y1;return y>INT_.azotea.alto||y<2.2?0:y;}
-// trepa antes de llegar al muro, cruza de un salto los huecos cortos y cae con peso
-function introTrepa(e,x,z,suelo,dt){
-  const A=INT_.azotea,a=introEn(Math.max(0,e.u)).a,c=Math.cos(a),s=Math.sin(a);let t=suelo;
-  for(let d=-4;d<=A.mira;d+=3)t=Math.max(t,introTecho(x+c*d,z+s*d));
-  const y=e.yo??suelo;
-  if(y<t){e.vyo=0;e.yo=Math.min(t,y+A.sube*dt);}else if(y>t){e.vyo=(e.vyo||0)-A.cae*dt;e.yo=Math.max(t,y+e.vyo*dt);}
-  return e.yo;
+function introTope(x,z){let y=0;for(const b of qBoxes(x-0.3,x+0.3,z-0.3,z+0.3))if(b.y1>y&&b.x1-b.x0>2&&b.z1-b.z0>2&&b.y0<b.y1-0.1&&b.y1<60&&b.x1>x-0.3&&b.x0<x+0.3&&b.z1>z-0.3&&b.z0<z+0.3)y=b.y1;return y;}
+function introTecho(x,z){const y=introTope(x,z);return y>INT_.azotea.alto||y<2.2?0:y;}
+// por dónde va un jefe: tramos seguidos de techo parejo ({u0,u1,h: alto en cada metro}) y, donde falta techo, tramos de calle (h: null). Entre uno y otro, un salto
+const INT_CARRIL={};
+// el punto a u metros y m al costado, con las esquinas de la ruta redondeadas (lejos del eje, una esquina seca es un tirón)
+function introAl(u,m){const q=introEn(Math.max(0,u)),p=introEn(Math.max(0,u-12)),r=introEn(Math.max(0,u)+12),a=Math.atan2(r.z-p.z,r.x-p.x);return{x:q.x-Math.sin(a)*m,z:q.z+Math.cos(a)*m,a,w:q.w};}
+function introCarril(k){
+  if(INT_CARRIL[k])return INT_CARRIL[k];
+  const T=INT_.jefes[k].techo,A=INT_.azotea,L=[];let t=null;
+  const alto=u=>{let y=0;for(const d of [-1.5,0,1.5])for(const m of [-1.5,0,1.5]){const q=introAl(u+d,T.m+m);y=Math.max(y,introTope(q.x,q.z));}return y>=4&&y<=A.alto?y:0;};
+  for(let u=T.de;u<=T.a;u++){
+    const y=alto(u);
+    if(t&&y&&Math.abs(y-t.h[t.h.length-1])<=1.2)t.h.push(y);
+    else t=y?(L.push({u0:u,h:[y]}),L[L.length-1]):null;
+  }
+  const P=L.filter(q=>q.h.length>=A.largo).map(q=>({u0:q.u0+1,u1:q.u0+q.h.length-2,h:q.h.slice(1),m:T.m})),R=[];let u=-1e4;
+  const calle=(a,b)=>R.push({u0:a,u1:b,h:null});
+  for(const q of P){if(q.u0-u>A.junta)calle(R.length?u+9:u,q.u0-9);R.push(q);u=q.u1;}
+  calle(u+9,1e4);return INT_CARRIL[k]=R;
 }
+const introOrilla=e=>Math.sign(e.lat)*Math.min(5,introEn(Math.max(0,e.u)).w*0.8); // al bajar de un techo cae en la orilla de la calle de ese lado
+// un salto de donde está a (x,y,z): arco con la gravedad de todos, sin atravesar el borde
+function introArco(e,x,y,z){
+  const y0=e.yo,d=Math.hypot(x-e.x,z-e.z),dy=Math.abs(y-y0),T=Math.max(0.55,Math.sqrt(d)/INT_.azotea.vuela,Math.sqrt(2*dy/CUE.gravedad));
+  e.vu={x0:e.x,y0,z0:e.z,x,y,z,t:0,T,A:Math.max(CUE.gravedad*T*T/8,1+dy*0.35)};
+}
+// dónde va este paso si está saltando
+function introVuela(e,dt){const q=e.vu,k=Math.min(1,(q.t+=dt)/q.T);e.yo=lerp(q.y0,q.y,k)+4*q.A*k*(1-k);const r=[lerp(q.x0,q.x,k),lerp(q.z0,q.z,k)];if(k>=1)e.vu=null;return r;}
 // las que esperan arriba: corren por la azotea y se tiran a la calle cuando uno va a pasar
 function introAzotea(e,p,dt){
   const A=INT_.azotea,a=e.pes;a.t+=dt;e.hp=e.max;let v=0;
   if(!e.cae){
     const j=players.reduce((m,q)=>trenAbajo(q)||!(q.intU<e.u)?m:!m||q.intU>m.intU?q:m,null),u=e.u+5*dt,q=introEn(u),x=q.x-Math.sin(q.a)*e.lat,z=q.z+Math.cos(q.a)*e.lat,h=introTecho(x,z);
-    if(j&&e.u-j.intU<A.cerca||!h){
-      const s=j?j.st:null,f=s?introVa_a(s,A.salta):introEn(e.u),r=simRR(-3,3);
-      e.cae={t:0,x:e.x,y:e.air,z:e.z,fx:f.x-Math.sin(q.a)*r,fz:f.z+Math.cos(q.a)*r};pesPoner(e,a.k==="manoteo"?"brinca":"anda");
-    }else{e.u=u;e.x=x;e.z=z;e.air=lerp(e.air,h,Math.min(1,10*dt));v=5;ariEncara(e,q.a,6,dt);}
+    if(j&&e.u-j.intU<A.cerca||!h||h>e.air+2.5){ // le toca, se acabó el techo o el de al lado es mucho más alto
+      const s=j?j.st:null,T=Math.max(A.salta,Math.hypot((s||q).x-e.x,(s||q).z-e.z)/A.rapido),f=s?introVa_a(s,T):introEn(e.u),r=simRR(-3,3);
+      e.cae={t:0,T,x:e.x,y:e.air,z:e.z,fx:f.x-Math.sin(q.a)*r,fz:f.z+Math.cos(q.a)*r};pesPoner(e,a.k==="manoteo"?"brinca":"anda");
+    }else{e.u=u;e.x=x;e.z=z;if(h>e.air){e.vy=0;e.air=Math.min(h,e.air+9*dt);}else if(h<e.air){e.vy=(e.vy||0)-CUE.gravedad*dt;e.air=Math.max(h,e.air+e.vy*dt);if(e.air===h)e.vy=0;}e.enSuelo=e.air===h;v=5;ariEncara(e,q.a,6,dt);}
   }
   if(e.cae){
-    const c=e.cae,k=Math.min(1,(c.t+=dt)/A.salta);e.x=lerp(c.x,c.fx,k);e.z=lerp(c.z,c.fz,k);e.air=c.y*(1-k*k)+3*4*k*(1-k)*0.5;ariEncara(e,Math.atan2(c.fz-c.z,c.fx-c.x),9,dt);
-    if(k>=1){e.cae=null;e.intro=undefined;e.air=0;e.home={x:e.x,z:e.z};pesListo(e);}
+    const c=e.cae,k=Math.min(1,(c.t+=dt)/c.T);e.x=lerp(c.x,c.fx,k);e.z=lerp(c.z,c.fz,k);e.air=c.y*(1-k*k)+3*4*k*(1-k)*0.5;ariEncara(e,Math.atan2(c.fz-c.z,c.fx-c.x),9,dt);
+    if(k>=1){e.cae=null;e.intro=undefined;e.air=0;e.vy=0;e.enSuelo=true;e.home={x:e.x,z:e.z};pesListo(e);}
   }
   e.y=groundYAt(e.x,e.z,1);e.g.position.set(e.x,e.y+e.air,e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
@@ -65,13 +84,13 @@ function introPuesto(e,p,s){
   return plan||sitio(0,J.para+16);
 }
 // si igual se tocan, se apartan: el más chico cede más
-function introAparta(e,p,x,z,y){
-  const r=INT_.jefes[e.jk].r;
+function introAparta(e,p,x,z,y,dt){
+  const x0=x,z0=z,r=INT_.jefes[e.jk].r;
   for(const o of introOtros(e,p)){
     const R=INT_.jefes[o.jk].r,m=r+R,dx=x-o.x,dz=z-o.z,d=Math.hypot(dx,dz);if(d>=m||Math.abs(y-(o.air||0))>6)continue;
     const k=(m-d)*R/m,c=d>0.01?dx/d:Math.cos(e.ang),s=d>0.01?dz/d:Math.sin(e.ang);x+=c*k;z+=s*k;
   }
-  return[x,z];
+  const l=Math.hypot(x-x0,z-z0),t=24*dt;return l>t?[x0+(x-x0)/l*t,z0+(z-z0)/l*t]:[x,z]; // de a poco: sin tirones
 }
 const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[26.4,"grita"],tendido:[28,"corona"],horapunta:[30.4,"despierta"]}; // en la escena, cada uno se hace notar
 function introJefe(e,p,dt){
@@ -82,27 +101,39 @@ function introJefe(e,p,dt){
     const r=lerp(Z.de,Z.a,clamp(p.t/INT_.cine,0,1))+J.lejos;x=C.x+Math.cos(e.ang)*r;z=C.z+Math.sin(e.ang)*r;{const [g,q]=INT_GRITA[e.jk];if(p.t>=g&&!e.grito){e.grito=true;introPone(e,q);e.sig=[[1.8,"anda"]];}}e.u=-r*Math.cos(J.ang);mira=e.ang+Math.PI;
   }else if(lejos){e.sal.t-=dt;x=e.sal.x;z=e.sal.z;e.u=introVa_m(x,z);e.lat=0;const s=p.tras?p.tras.st:C;mira=Math.atan2(s.z-z,s.x-x);} // el Sudario, adelante
   else if(p.tras){
-    const s=p.tras.st,T=J.techo&&e.u>J.techo.de&&e.u<J.techo.a?J.techo:null,falta=p.tras.intU-(T||J).atras-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);
+    const s=p.tras.st,R=J.techo&&introCarril(e.jk),P=R&&(R.find(q=>e.u<=q.u1)||R[R.length-1]),T=P&&P.h?J.techo:null,falta=p.tras.intU-(T||J).atras-e.u,vel=clamp(falta*2.5,0,Z.max)*(a.acc==="anda"?1:0.55);
     e.pq=Math.hypot(s.vx,s.vz)<2?e.pq+dt:0;
-    if(e.pq>0.5||p.tras.intU>INT_TOTAL-Z.fin){ // lo rodean
+    if(e.vu){[x,z]=introVuela(e,dt);e.pu=null;}
+    else if(e.pq>0.5||p.tras.intU>INT_TOTAL-Z.fin){ // lo rodean
       if(!e.pu||(e.puT-=dt)<=0){e.puT=0.5;e.pu=introPuesto(e,p,s);}
+      if(e.yo-groundYAt(e.x,e.z,1)>1.5){const o=introOrilla(e),b=[0,-7,7,-14,14].map(d=>introAl(e.u+d,o)).find((q,i)=>i===4||introOtros(e,p).every(k=>Math.hypot((k.vu||k).x-q.x,(k.vu||k).z-q.z)>J.r+INT_.jefes[k.jk].r+1));introArco(e,b.x,groundYAt(b.x,b.z,1),b.z);} // estaba arriba: baja de un salto
       const dx=e.pu.x-e.x,dz=e.pu.z-e.z,d=Math.hypot(dx,dz),w=Math.min(d,(d>14?Z.max:Z.rodea)*dt*(a.acc==="anda"?1:0.4));if(d>0.05){x+=dx/d*w;z+=dz/d*w;}
       const u=introVa_m(x,z),b=introEn(u);e.u=u;e.lat=(z-b.z)*Math.cos(b.a)-(x-b.x)*Math.sin(b.a);
     }else{
     e.pu=null;e.u+=vel*dt;const q=introEn(Math.max(0,e.u)),lado=T?T.m:J.m*clamp(q.w/6,0,1);
-    e.lat=(e.lat||0)+clamp(lado-(e.lat||0),-11*dt,11*dt);q.x-=Math.sin(q.a)*e.lat;q.z+=Math.cos(q.a)*e.lat;
+    e.lat=(e.lat||0)+clamp(lado-(e.lat||0),-11*dt,11*dt);{const b=introAl(e.u,e.lat);q.x=b.x;q.z=b.z;}
     if(e.u<0){const b=introEn(0).a;q.x+=Math.cos(b)*e.u;q.z+=Math.sin(b)*e.u;}
     const k=Math.min(1,4*dt);x=lerp(e.x,q.x,k)+Math.cos(q.a)*vel*dt*(1-k);z=lerp(e.z,q.z,k)+Math.sin(q.a)*vel*dt*(1-k);
     if(Math.hypot(q.x-e.x,q.z-e.z)>40){x=q.x;z=q.z;}
+    if(R){ // de tramo en tramo: donde se acaba este, o si hay que subir o bajar, salta al que sigue
+      const i=R.indexOf(P),W=e.u<P.u0||e.u>=P.u1-0.2&&R[i+1]&&!(e.u<P.u0)?(e.u<P.u0?P:R[i+1]):null,y=P.h?P.h[clamp(Math.round(e.u-P.u0),0,P.h.length-1)]:groundYAt(x,z,1);
+      const va=(q,u)=>{const m=q.h?q.m:e.yo>3?introOrilla(e):J.m*clamp(introEn(Math.max(0,u)).w/6,0,1),b=introAl(u,m),X=b.x,O=b.z;introArco(e,X,q.h?q.h[clamp(Math.round(u-q.u0),0,q.h.length-1)]:groundYAt(X,O,1),O);e.u=u;e.lat=m;};
+      if(W&&e.u>-50)va(W,Math.max(e.u,W.u0+0.5));
+      else if(Math.abs(y-(e.yo??y))>1.5||P.h&&Math.abs(e.lat-P.m)>2.5)va(P,Math.min(P.u1-0.5,e.u+vel*0.6));
+      else e.yo=y;
+      if(e.vu){x=e.x;z=e.z;}
+    }
     }
     mira=Math.atan2(s.z-z,s.x-x);
   }
-  if(!lejos)[x,z]=introAparta(e,p,x,z,e.air||0);
+  if(!lejos&&!e.vu&&!(e.yo>3))[x,z]=introAparta(e,p,x,z,e.air||0,dt);
   v=Math.hypot(x-e.x,z-e.z)/Math.max(dt,1e-3);a.v=Math.min(v,12);e.x=x;e.z=z;if(mira!==undefined)ariEncara(e,mira,4,dt);
-  let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos)y=introTrepa(e,x,z,y,dt);else e.yo=y;
-  if(e.ten){Object.assign(e.ten.B,{x,y,z});e.ten.sup=0;tenCuerpo(e);}
+  if(lejos||p.fase!==INT_F.huida)e.vu=null;
+  let y=groundYAt(x,z,1);if(J.techo&&p.fase===INT_F.huida&&!lejos&&(e.vu||e.yo-y>1))y=e.yo;else e.yo=y;
+  e.enSuelo=!e.vu;
+  if(e.ten){Object.assign(e.ten.B,{x,y,z});Object.assign(e.ten,{sup:e.vu?3:y>3?1:0,k:-1,tr:null});tenCuerpo(e);e.air=y;e.g.position.y=y;}
   else if(e.pes){e.y=y;e.air=0;e.g.position.set(x,y,z);}
-  else{e.y=0;e.air=y>0.3?y:0;e.g.position.set(x,y,z);}
+  else{e.y=0;e.air=y;e.g.position.set(x,y,z);} // bajo cero también: el Templo está hundido
   zAnimate(e,dt,Math.min(v,12));if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 

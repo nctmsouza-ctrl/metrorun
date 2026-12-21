@@ -4,13 +4,14 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 
 **Three.js:** `npm run three` arma `vendor/three.min.js` desde `node_modules/three`. `tools/three/entrada.js` guarda lo que mantiene la imagen de la Alfa (colores sin sRGB, fuerza y caída de las luces, una sola UV por material) y `tools/empaquetar-three.js` los dos parches al código de Three. Si una versión nueva mueve algo de eso, el armado falla y dice qué línea. En `onBeforeCompile`: `vUv` sigue valiendo en el fragmento; el color difuso es `material.diffuseContribution` y la salida, `#include <opaque_fragment>`.
 
-**Herramientas libres:** N8AO (CC0) va dentro de `vendor/three.min.js` y es una opción de la oclusión en el panel (T); la de fábrica sigue siendo la propia. No se sumaron: three-mesh-bvh (el juego no usa `Raycaster`; los choques van por cajas y grilla), KTX2 (pesa más que AVIF y `modelos.js` ya está en su tope de 20 MB) ni gltf-transform (`npm run modelos` ya comprime y arma versiones livianas). recast-navigation tampoco: se midió (dic. 2026) y el buscador propio (`pesadillas-ruta.js`) llega casi igual en los mobs chicos (2 a 3 puntos menos) y mejor en los grandes y jefes, sin los ~2 s de armado por cada ancho de cuerpo en solo un sector de 460 m. Para volver a medir: `node tests/navegacion.js 40 centro`.
+**Herramientas libres:** N8AO (CC0) va dentro de `vendor/three.min.js` y es una opción de la oclusión en el panel (T); la de fábrica sigue siendo la propia. No se sumaron: three-mesh-bvh (el juego no usa `Raycaster`; los choques van por cajas y grilla), KTX2 (pesa más que AVIF y `modelos.js` ya está en su tope de 20 MB), Rapier (medido en dic. 2026: las 310 mil cajas del mapa real pesan unos 430 MB, 2 s de armado y 40 ms por cuadro) ni gltf-transform (`npm run modelos` ya comprime y arma versiones livianas). recast-navigation tampoco: se midió (dic. 2026) y el buscador propio (`pesadillas-ruta.js`) llega casi igual en los mobs chicos (2 a 3 puntos menos) y mejor en los grandes y jefes, sin los ~2 s de armado por cada ancho de cuerpo en solo un sector de 460 m. Para volver a medir: `node tests/navegacion.js 40 centro`.
 
 ## Comandos
 - `npm i` y `npx playwright install chromium`, una vez.
 - `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
 - `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
+- `node tests/bots.js [calle|grupos|techos|intro]`: criaturas que recorren el mapa real; falla si alguna queda trabada, flotando, metida en un muro, encima de otra o da un tirón (5 s, en `test:rapido`).
 - `npm run mapa` regenera `docs/MAPA.md`. `npm run check` revisa sintaxis y nombres repetidos.
 - Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
 
@@ -22,7 +23,7 @@ Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: 
 - **Sombra del sol:** `js/core/sombras.js` guarda la de la ciudad quieta y en cada cuadro solo dibuja la de lo que se mueve; se rehace cada 1° de sol o 2 m. Un lote de `BATM`/`ALODM` que se mueva o se apague de cerca debe quedar fuera de `sombrasFijas`.
 - **Nunca `transmission` en un material:** Three dibuja toda la ciudad otra vez por cada cuadro. El vidrio de las gafas (`matCristal`) hace la misma cuenta con mezcla normal.
 - **Geometría en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH`; `flushBatches()` crea una malla por material y trozo de 500 m. Claves: `r|` hormigón, `p|` baldosa, `q|` teja, `g|` pasto, `e|` emisivo, `x|col|op` brillo, `w|estilo` fachada, `t|LETRA|#col` letra chica.
-- **Choques:** `addBox` → `boxes` más una grilla de 8 m (`qBoxes`). Física en `physics()`.
+- **Choques:** `addBox` → `boxes` más una grilla de 8 m (`qBoxes`). Física del jugador en `physics()`. Las criaturas: `js/juego/cuerpos.js` (gravedad, techos, escalones, saltos y esquive; números por tamaño en `CONFIG.cuerpos`), llamado desde `moveEnemy`. Los cuatro jefes de `jefe-*.js` siguen con `ariTopa`.
 - **Efectos:** `fire`, humo, focos (`beam`) y parpadeos se animan en `updFX`. `updLights` reparte 6 luces cercanas.
 - **Interiores:** `annex`, `room`; interacción con E en `USE`; sin lluvia adentro en `INTR`.
 - **Puertas:** `js/mundo/puertas.js` (número fijo, estado en `PUE.sala.est`, también en el servidor) y `js/juego/puertas-vista.js`.

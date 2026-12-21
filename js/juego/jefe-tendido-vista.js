@@ -131,6 +131,10 @@ function tendidoRayo(e,p){
 const _tN=new THREE.Vector3();
 function tenPega(a,P,n){
   const T=tenTechos(),t=a.tr?T[a.tr.k]:a.sup!==0?T[a.k]:null;
+  if(!t&&a.sup===1){ // un techo cualquiera (la intro): pisa lo que haya y, si la pata queda afuera, se agarra del borde
+    for(let i=0;i<6;i++){const s=cuerpoSuelo(P.x,P.z,a.yb,0.2,1.5);if(s>a.yb-2){P.y=s;break;}P.x=lerp(P.x,a.xb,0.25);P.z=lerp(P.z,a.zb,0.25);P.y=a.yb;}
+    n.set(0,1,0);return P;
+  }
   if(!t){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
   const dentro=P.x>t.x0&&P.x<t.x1&&P.z>t.z0&&P.z<t.z1;
   if(!dentro&&P.y<0.6){P.y=groundYAt(P.x,P.z);n.set(0,1,0);return P;}
@@ -211,7 +215,7 @@ function tendidoAnima(e,dt){
   const h=K.h,raiz=K.player,s=TEN.esc,R=m.res,t=performance.now()/1000,vivo=a.acc!=="muere";
   if(!m.vel){m.vel=new THREE.Vector3();m.B0=null;m.lev=0;m.trem=0;}
   // apoyo y velocidad de verdad
-  const B=tenBase(e);
+  const B=tenBase(e);a.xb=B.x;a.yb=B.y;a.zb=B.z;
   if(m.B0){_tW.set(B.x-m.B0.x,B.y-m.B0.y,B.z-m.B0.z);if(_tW.length()>8)_tW.set(0,0,0);m.vel.lerp(_tW.divideScalar(Math.max(dt,1e-4)),1-Math.exp(-8*dt));}else m.B0={};
   if(m.piel)m.piel.mueve(e,vivo?Math.sin(t*2.1):-0.5,1+3*tenCarga(a)*(0.7+0.3*Math.sin(t*37)));
   Object.assign(m.B0,B);const v=Math.hypot(m.vel.x,m.vel.y,m.vel.z);

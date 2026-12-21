@@ -918,9 +918,9 @@ const CONFIG = {
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
     // m: metros al costado · lejos: m de más en la escena · techo: entre qué metros de la ruta va por las azoteas, a cuántos del eje (- norte, + sur) y cuántos atrás (negativo: adelante)
     // r: m que ocupa de verdad, para que no se metan uno dentro de otro · para: a cuántos m rodea a quien se detiene o ya llegó a la escotilla
-    jefes: { horapunta: { ang: 0, r: 6, para: 17, lejos: 8, atras: 30, m: 0, desde: 0.3 }, tendido: { ang: 0.84, r: 5.5, para: 11, lejos: 5, atras: 19, m: -9, desde: 0.14, techo: { de: 232, a: 650, m: 27, atras: -7 } }, ariete: { ang: -0.42, r: 2.5, para: 4.5, lejos: 1, atras: 8, m: -8, desde: 0 }, ahogado: { ang: 0.42, r: 3, para: 5, lejos: 0, atras: 10, m: 8, desde: 0.04 },
-      sudario: { ang: -0.84, r: 3.2, para: 8, lejos: 4, atras: 13, m: -2, desde: 0.08, techo: { de: 250, a: 738, m: -25, atras: -3 } } },
-    azotea: { sube: 20, cae: 26, mira: 8, alto: 18, salta: 1.05, cerca: 17 }, // m/s al trepar · m/s² al bajar · m que miran adelante · m: más alto que esto no · s y m del salto de las Pesadillas a la calle
+    jefes: { horapunta: { ang: 0, r: 6, para: 17, lejos: 8, atras: 30, m: 0, desde: 0.3 }, tendido: { ang: 0.84, r: 5.5, para: 11, lejos: 5, atras: 19, m: -9, desde: 0.14, techo: { de: 224, a: 670, m: 33, atras: -7 } }, ariete: { ang: -0.42, r: 2.5, para: 4.5, lejos: 1, atras: 8, m: -8, desde: 0 }, ahogado: { ang: 0.42, r: 3, para: 5, lejos: 0, atras: 10, m: 8, desde: 0.04 },
+      sudario: { ang: -0.84, r: 3.2, para: 8, lejos: 4, atras: 13, m: -2, desde: 0.08, techo: { de: 249, a: 738, m: -29, atras: -3 } } },
+    azotea: { alto: 18, largo: 9, junta: 22, vuela: 3.6, salta: 1.05, rapido: 21, cerca: 17 }, // m: más alto que esto no · largo de techo que vale la pena pisar · hueco que cruzan de un salto (si es más largo, bajan a la calle) · vuela: más alto, saltos más cortos en el tiempo · s (mínimo), m/s y m del salto de las Pesadillas a la calle
     caza: { de: 27, a: 15, max: 15, rodea: 9, fin: 55 }, // m del arco de los jefes al partir y al terminar la escena · m/s de tope · m/s al rodear · fin: en estos últimos m, rodean en vez de seguir la ruta
     zarpa: { llega: 3.4, aviso: 0.8, radio: 2.6, dano: 24, cada: 1.2 }, // el que lo tiene al alcance pega: m más allá de su cuerpo · s · m · daño · s entre uno y otro
     ataques: { espera: 3.5, cada: [2.1, 1.4], respiro: 3 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
@@ -930,6 +930,19 @@ const CONFIG = {
     ayuda: 3,                    // caídas desde las que se puede saltar la huida
     tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal
     familia: { marta: { x: 50.2, y: -6.85, z: -58.6, giro: 2.65 }, emilia: { x: 51.2, y: -6.85, z: -58, giro: 2.3, alto: 0.76 } }
+  },
+
+  /* Cómo se mueve el cuerpo de cada criatura (cuerpos.js): por tamaño. paso: m de escalón que sube caminando · baja: m de caída que se tira sin dudar ·
+     salta: m de hueco que cruza de un salto entre techos · pesa: cuánto resiste que las demás la empujen al apretarse (0 a 1) */
+  cuerpos: {
+    gravedad: 24, sube: 7, esquiva: 1.1, // m/s² · m/s con que sube un escalón · m antes de tocar a otra en que empieza a rodearla
+    clases: {
+      chica:  { paso: 0.45, baja: 4,  salta: 3.2, pesa: 0.2 },  // perros, manos, lo que anda a ras del suelo
+      humana: { paso: 0.5,  baja: 3.5, salta: 2.6, pesa: 0.5 },
+      grande: { paso: 0.9,  baja: 6.5, salta: 4.5, pesa: 0.85 },
+      jefe:   { paso: 1.2,  baja: 9,  salta: 7, pesa: 1 }
+    },
+    bajan: ["dearriba", "manoteo"], descuelga: 7 // estas, además, se descuelgan por la fachada desde cualquier altura, a esos m/s
   },
 
   /* ---- Mundo y gráficos ---- */

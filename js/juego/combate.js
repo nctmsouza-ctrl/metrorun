@@ -217,18 +217,19 @@ function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo imp
 function eOverlap(e,x,z){
   for(const b of qBoxes(x-e.r-0.12,x+e.r+0.12,z-e.r-0.12,z+e.r+0.12)){
     if(b.tag==="f")continue;
-    if(x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&e.y+e.h>b.y0+0.25&&e.y+0.3<b.y1)return b; // sube escalones y losas de hasta 30 cm
+    if(x+e.r>b.x0&&x-e.r<b.x1&&z+e.r>b.z0&&z-e.r<b.z1&&e.y+e.h>b.y0+0.25&&e.y+(e.paso??0.3)<b.y1)return b; // sube escalones según su tamaño (cuerpos.js)
   }
   return null;
 }
 function moveEnemy(e,dt){
+  cuerpoClase(e);if(e.vuelo&&e.enSuelo===false)[e.vx,e.vz]=e.vuelo;
   let nx=e.x+e.vx*dt;
   let b=eOverlap(e,nx,e.z),pu=b&&b.pu;if(!b)e.x=nx;
   let nz=e.z+e.vz*dt;
   b=eOverlap(e,e.x,nz);if(!b)e.z=nz;
   if(e.puerta=!!(pu=pu||b&&b.pu)&&e.prov>0&&!enRed)puertaEmpujar(pu,dt);
   if((!ARENA.ya||!arenaDentro(e.x,e.z,20))&&!enTunel(e.x,e.z)){e.x=clamp(e.x,WX0+4,WX1-4);e.z=clamp(e.z,WZ0+4,WZ1-4);}
-  if(!e.air)e.y=groundYAt(e.x,e.z,e.y);
+  if(!e.air)cuerpoCae(e,dt);
 }
 // j: jugador que golpeó (la manada va hacia él). La XP sigue siendo del jugador local hasta que el servidor la reparta.
 function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débil del jefe (Ariete o Sudario)
@@ -314,9 +315,9 @@ function separateEnemies(dt){
       if(b.air)continue;
       const dx=b.x-a.x,dz=b.z-a.z,minD=(a.r+b.r)*0.95;
       const d2=dx*dx+dz*dz;
-      if(d2>=minD*minD||d2<1e-6)continue;
-      const d=Math.sqrt(d2),ov=(minD-d)*Math.min(1,dt*7);
-      const ux=dx/d,uz=dz/d,wa=a.ari||a.sud?0:a.isBoss?0.15:0.5,wb=b.ari||b.sud?0:b.isBoss?0.15:0.5;
+      if(d2>=minD*minD||d2<1e-6||a.y>b.y+b.h||b.y>a.y+a.h)continue; // una arriba y otra abajo no se tocan
+      const d=Math.sqrt(d2),ov=(minD-d)*Math.min(1,dt*14);
+      const ux=dx/d,uz=dz/d,pa=cuerpoClase(a).pesa,pb=cuerpoClase(b).pesa,wa=pa>=1?0:pb/(pa+pb),wb=pb>=1?0:pa/(pa+pb); // la más pesada cede menos
       if(!eOverlap(a,a.x-ux*ov*wa,a.z-uz*ov*wa)){a.x-=ux*ov*wa;a.z-=uz*ov*wa;}
       if(!eOverlap(b,b.x+ux*ov*wb,b.z+uz*ov*wb)){b.x+=ux*ov*wb;b.z+=uz*ov*wb;}
     }

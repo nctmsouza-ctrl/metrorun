@@ -118,7 +118,7 @@ function redVer(w,j){
     ya.add(e.id);
     if(!V.has(e.id))n.push([e.id,e.bossKey||e.variant,e.lvl,Math.ceil(e.max),red2(e.sc),e.name]);
     const f=(e.zm.atk>0.15?ZF.ataca:0)|(e.prov>0?ZF.enojado:0)|(e.stun>0?ZF.quieto:0)|(e.agacha?ZF.agacha:0)|(e.apunta?ZF.apunta:0)|(e.y>9?MT.piso(e.y)<<8:0); // desde el bit 8: el piso de la torre en que anda
-    const a=[e.id,Math.round(e.x*50),Math.round(e.z*50),Math.round(e.g.rotation.y*50),Math.ceil(e.hp),f,Math.round((e.air||0)*20)],k=a.join();
+    const a=[e.id,Math.round(e.x*50),Math.round(e.z*50),Math.round(e.g.rotation.y*50),Math.ceil(e.hp),f,Math.round((e.air||0)*20),Math.round(e.y*50)],k=a.join();
     if(V.get(e.id)!==k){V.set(e.id,k);m.push(...a);}
   }
   for(const id of V.keys())if(!ya.has(id)){V.delete(id);q.push(id);}
@@ -127,7 +127,7 @@ function redVer(w,j){
 
 /* ================= Navegador ================= */
 const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],usos:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
-const ZR_PASO=7; // números por enemigo en "m"
+const ZR_PASO=8; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
 function redGolpe(e,dmg,kx,kz,kb,stun,zona){
   if(ZR.ajeno||!e.id||e.sud&&e.sud.acc==="oculto"||e.jx&&JEFX[e.jx].oculto(e))return;
@@ -182,7 +182,7 @@ function redEnemigosEstado(m){
     const M=m.z.m;
     for(let i=0;i<M.length;i+=ZR_PASO){
       const e=ZR.porId.get(M[i]);if(!e)continue;
-      const B=e.buf,u=B[B.length-1],a={t,x:M[i+1]/50,z:M[i+2]/50,r:M[i+3]/50,air:M[i+6]/20};
+      const B=e.buf,u=B[B.length-1],a={t,x:M[i+1]/50,z:M[i+2]/50,r:M[i+3]/50,air:M[i+6]/20,y:M[i+7]/50};
       if(u&&t-u.t>0.15)B.push({...u,t:ZR.previo}); // estuvo quieto: no mandó nada mientras tanto
       B.push(a);if(B.length>14)B.shift();
       e.hp=M[i+4];const f=M[i+5];
@@ -248,7 +248,7 @@ function updZombisRed(dt){
     const p=B[0],q=B[1]||p,u=q===p?1:clamp((t-p.t)/(q.t-p.t||1),0,1),x=lerp(p.x,q.x,u),z=lerp(p.z,q.z,u);
     const nuevo=!e.g.visible,mv=nuevo||dt<=0?0:Math.hypot(x-e.x,z-e.z)/dt;
     e.vmed=(e.vmed||0)+(mv-(e.vmed||0))*Math.min(1,10*dt);
-    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=e.air&&!e.pes?e.y:groundYAt(x,z,e.piso?MT.y(e.piso):Math.min(e.y,9));
+    e.x=x;e.z=z;e.air=lerp(p.air,q.air,u);e.y=lerp(p.y,q.y,u);
     let r=q.r-p.r;while(r>Math.PI)r-=6.2832;while(r<-Math.PI)r+=6.2832;
     e.g.rotation.y=p.r+r*u;
     e.flash-=dt;e.g.visible=true;

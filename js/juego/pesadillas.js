@@ -79,7 +79,7 @@ function pesCamina(e,x,z,vel,dt,mira){
   let rx=x,rz=z;if(d>0.6&&!e.guia)[rx,rz]=pesRumbo(e,x,z,dt);
   const dr=Math.hypot(rx-e.x,rz-e.z);if(dr<0.25)vel=0;
   let ang=dr>0.01?Math.atan2(rz-e.z,rx-e.x):a.ang;
-  if(a.rodea>0){a.rodea-=dt;ang+=a.lado*1.25;}
+  if(a.rodea>0){a.rodea-=dt;ang+=a.lado*1.25;}else if(vel>0&&!e.guia)ang+=cuerpoEsquiva(e,ang,x,z);
   const f=d>0.25||mira!=null?ariEncara(e,mira??ang,C.giro,dt):0;
   a.v+=clamp(vel*(mira!=null?1:Math.max(0.15,Math.cos(Math.min(f,1.4))))-a.v,-14*dt,(C.arranque||9)*dt);
   const k=pesMueve(e,Math.cos(ang)*a.v,Math.sin(ang)*a.v,dt);
@@ -87,7 +87,7 @@ function pesCamina(e,x,z,vel,dt,mira){
   a.ang=ang;return a.v*Math.min(1,k);
 }
 // quedó metida en un muro (nació muy justa o la empujaron): al lugar libre más cercano de su mismo piso (sin eso, desde la torre salía a la calle)
-function pesLibra(e){for(let r=0.4;r<4;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)&&Math.abs(groundYAt(x,z,e.y)-e.y)<1){e.x=x;e.z=z;return;}}}
+function pesLibra(e){for(let r=0.4;r<4;r+=0.4)for(let g=0;g<6.28;g+=0.52){const x=e.x+Math.cos(g)*r,z=e.z+Math.sin(g)*r;if(!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),cuerpoClase(e).paso)-e.y)<1){e.x=x;e.z=z;return;}}}
 function pesQuieta(e,dt,ang,giro){if(ang!=null)ariEncara(e,ang,giro??PES_T[e.pes.k].giro,dt);e.pes.v=0;pesMueve(e,0,0,dt);return 0;}
 // cielo raso sobre (x,z) para quien está a la altura y; 0 si no hay
 function pesCielo(x,z,y){let m=1e9;for(const b of qBoxes(x-0.05,x+0.05,z-0.05,z+0.05))if(x>=b.x0&&x<=b.x1&&z>=b.z0&&z<=b.z1&&b.y0>y+2.1&&b.y0<y+PES_T.dearriba.pisoMax)m=Math.min(m,b.y0);return m<1e8?m:0;}

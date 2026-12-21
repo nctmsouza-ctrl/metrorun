@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 93 KB, 1065 líneas
+## js/config.js — 94 KB, 1078 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -774,9 +774,13 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:65` `rubenDice:67` `rubenRadioArmar:73` `rubenHolo:80` `rubenVoz:95` `rubenRadioNueva:99` `rubenSalida:115` `rubenAsigna:116` `rubenTorreLista:122` `rubenPiso:124` `rubenJefes:131` `rubenPaso:139`
 
-## js/juego/combate.js — 25 KB, 554 líneas
+## js/juego/combate.js — 25 KB, 555 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:234` `killEnemy:263` `premioEnemigo:282` `wander:295` `separateEnemies:307` `dibujarEnemigo:326` `updLights:344` `ss:378` `updZone:382` `lvSprite:395` `lvColor:415` `HBMAT:416` `spawnZombieAt:419` `spawnMob:455` `removeEnemy:467` `repartirHorda:469` `updCamps:482` `pensarEnemigos:512` `updCombat:526`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:235` `killEnemy:264` `premioEnemigo:283` `wander:296` `separateEnemies:308` `dibujarEnemigo:327` `updLights:345` `ss:379` `updZone:383` `lvSprite:396` `lvColor:416` `HBMAT:417` `spawnZombieAt:420` `spawnMob:456` `removeEnemy:468` `repartirHorda:470` `updCamps:483` `pensarEnemigos:513` `updCombat:527`
+
+## js/juego/cuerpos.js — 4 KB, 58 líneas
+_tamaño de la criatura y sus medidas; se saca una vez_
+`CUE:6` `cuerpoClase:8` `cuerpoSuelo:15` `cuerpoCae:21` `cuerpoSale:35` `cuerpoSalta:42` `cuerpoEsquiva:47`
 
 ## js/juego/aire.js — 6 KB, 107 líneas
 _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 = no está así)_
@@ -890,9 +894,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:137` `pesPrepara:143` `pesGolpe:151` `pesBota:156` `pesLlama:158` `pesVer:161` `pesRecibe:167` `pesModelo:173` `PES_PR:180` `pesPrueba:181`
 
-## js/juego/pesadillas-ruta.js — 8 KB, 109 líneas
+## js/juego/pesadillas-ruta.js — 12 KB, 145 líneas
 _avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente_
-`RUT:5` `RUT_V:7` `pesRutaPaso:8` `rutSigue:11` `rutCajas:20` `pesCelda:27` `pesRecta:40` `pesDerecho:53` `pesTraza:58` `pesRumbo:88`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutSigue:12` `rutCajas:21` `pesCelda:31` `pesRecta:45` `pesDerecho:62` `pesTraza:67` `rutMapa:106` `rutBorde:108` `pesRumbo:119`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
@@ -946,9 +950,9 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _g: lo guardado_
 `INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introElias:34` `introCae:40` `introUsar:47` `introLimpia:52` `introTermina:53` `introCerco:55` `introPaso:66` `INT_COME:85` `introPiensa:87`
 
-## js/juego/intro-jefes.js — 14 KB, 182 líneas
+## js/juego/intro-jefes.js — 17 KB, 213 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTecho:30` `introTrepa:32` `introAzotea:40` `INT_GIRA:58` `introPuesto:59` `introAparta:68` `INT_GRITA:76` `introJefe:77` `INT_ATACA:115` `C_HOR:143` `INT_ZARPA:145` `introZarpa:146` `introDirige:155` `introGrupos:163`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:77` `introPuesto:78` `introAparta:87` `INT_GRITA:95` `introJefe:96` `INT_ATACA:146` `C_HOR:174` `INT_ZARPA:176` `introZarpa:177` `introDirige:186` `introGrupos:194`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
@@ -1054,9 +1058,9 @@ _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se
 _m: las dos manos por igual_
 `SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:45` `sudGuion:51` `sudMuestra:72` `SUD_PASO:80` `sudApoyos:81` `sudPisa:109` `sudLlega:117` `sudMueve:130`
 
-## js/juego/jefe-tendido-vista.js — 30 KB, 359 líneas
+## js/juego/jefe-tendido-vista.js — 30 KB, 363 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:148` `tenPisa:199` `tendidoAnima:208` `tenCuelga:312` `tenLatigo:315` `tendidoBorra:328` `tendidoCae:331` `tendidoCaidos:336` `tendidoProbar:348` `tendidoPrecarga:357`
+`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:152` `tenPisa:203` `tendidoAnima:212` `tenCuelga:316` `tenLatigo:319` `tendidoBorra:332` `tendidoCae:335` `tendidoCaidos:340` `tendidoProbar:352` `tendidoPrecarga:361`
 
 ## js/juego/jefe-ahogado-vista.js — 21 KB, 244 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
@@ -1121,9 +1125,9 @@ _jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
 `INT:5` `INT_NOMBRE:6` `introPide:8` `introSordo:25` `introEmpezar:36` `introRed:46` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:101` `introOjos:103` `INT_RADIO:105` `introRadio:113` `introCorre:114` `introAire:121` `introHuye:133` `INT_LLEGA:149` `INT_CHARLA:150` `introCharla:152` `introFamilia:153` `updIntro:168`
 
-## js/juego/intro-cine.js — 13 KB, 132 líneas
+## js/juego/intro-cine.js — 16 KB, 152 líneas
 _la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_
-`INT_CINE:8` `INT_PARA:9` `introBengala:12` `introCeniza:17` `introCenizaMueve:23` `INT_LUZ:29` `introLuz:30` `INT_FOCO:32` `introJeringa:33` `introGesto:39` `introMira:55`
+`INT_CINE:8` `INT_PARA:9` `introBengala:12` `introCeniza:17` `introCenizaMueve:23` `INT_LUZ:29` `introLuz:30` `INT_FOCO:32` `introJeringa:34` `introGesto:40` `introYoGesto:57` `introMira:65`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
@@ -1183,3 +1187,7 @@ _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no s
 
 ## js/juego/medidor.js — 2 KB, 35 líneas
 `CLAVE:6` `cuadro:8` `poner:19`
+
+## js/juego/depurar-fisica.js — 7 KB, 98 líneas
+_aristas de una caja en el arreglo P (12 segmentos)_
+`LEJOS:11` `arista:15` `COL:19` `lineas:22` `cambia:23` `nuevo:24` `verCajas:26` `cilindro:37` `verCuerpos:42` `verPisa:57` `texto:67` `cuadro:77` `poner:84`

@@ -2,7 +2,7 @@
      cajas de choque   naranja: muro o mueble · verde: suelo que se pisa · azul: puerta cerrada (las abiertas no chocan y no salen)
      criaturas         un cilindro con su radio y alto: blanco anda, rojo caza, magenta trabada (no avanza aunque quiere), amarillo en el aire
      rutas             línea amarilla con los quiebres que va a seguir; punteada roja si no llega (tope)
-     pisable           puntos de la grilla de la criatura más cercana: verde libre, rojo tapado, azul puerta
+     pisable           puntos de la grilla de la criatura más cercana: verde libre, rojo tapado, azul puerta, amarillo hueco (caída larga)
    Arriba a la izquierda, lo que piensa la más cercana. Jugando solo se ve todo; en red, las rutas las piensa el servidor y solo se ven cajas y cuerpos.
    Solo dibujo: no cambia nada del juego. Script clásico: va después de bucle.js. */
 "use strict";
@@ -56,11 +56,11 @@
   // la grilla con la que la más cercana busca camino (la misma que usa pesadillas-ruta.js)
   function verPisa(e){
     if(!e||enRed||typeof pesCelda!=="function"){cambia(pisa,new THREE.BufferGeometry());return;}
-    const tipo=(e.jx||e.variant)+e.r+(e.y>9?"@"+Math.round(e.y):"");let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=new Map());
+    const tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));
     const P=[],C=[],i0=Math.floor(e.x/CEL),j0=Math.floor(e.z/CEL),n=Math.round(VE/CEL),y=e.y+0.06;
     for(let i=-n;i<=n;i+=1)for(let j=-n;j<=n;j+=1){
-      const v=pesCelda(e,M,i0+i,j0+j),c=v===0?COL.libre:v===1?COL.puerta:COL.tapado;
-      P.push((i0+i+0.5)*CEL,v===0?groundYAt((i0+i+0.5)*CEL,(j0+j+0.5)*CEL,e.y)+0.06:y,(j0+j+0.5)*CEL);C.push(c.r,c.g,c.b);
+      const v=pesCelda(e,M,i0+i,j0+j),c=v===0?COL.libre:v===1?COL.puerta:v===3?COL.aire:COL.tapado;
+      P.push((i0+i+0.5)*CEL,v===0?cuerpoSuelo((i0+i+0.5)*CEL,(j0+j+0.5)*CEL,e.y,cuerpoPie(e),cuerpoClase(e).paso)+0.06:y,(j0+j+0.5)*CEL);C.push(c.r,c.g,c.b);
     }
     cambia(pisa,lineas(P,C));
   }
@@ -69,7 +69,7 @@
     const a=estado(e)||{},Rr=a.R||{},f=n=>(+n||0).toFixed(2);
     caja.textContent=["F4 · física · "+enemies.length+" criaturas"+(enRed?" (en red: rutas en el servidor)":""),
       (e.jx||e.variant)+" #"+e.id+" · "+(e.state||"")+" · "+(a.acc||""),
-      "pos "+f(e.x)+" "+f(e.y)+" "+f(e.z)+" · aire "+f(e.air)+" · suelo "+f(groundYAt(e.x,e.z,e.y)),
+      "pos "+f(e.x)+" "+f(e.y)+" "+f(e.z)+" · aire "+f(e.air)+" · pisa "+f(cuerpoSuelo(e.x,e.z,e.y,cuerpoPie(e),cuerpoClase(e).paso))+(e.enSuelo===false?" · EN EL AIRE":"")+" · "+cuerpoClase(e).n,
       "radio "+f(e.r)+" · alto "+f(e.h)+" · vel "+f(a.v)+" · trabada "+f(a.traba),
       "ruta "+(Rr.L?Rr.L.length+" quiebres":"derecho")+(Rr.tope?" · NO LLEGA":"")+" · a "+f(Math.hypot(e.x-s.x,e.z-s.z))+" m de ti",
       "choca con: "+((typeof eOverlap==="function"&&e.r&&eOverlap(e,e.x,e.z))?"¡METIDA EN UNA CAJA!":"nada")].join("\n");
