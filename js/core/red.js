@@ -72,7 +72,7 @@ function redGuardado(){
   return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre,sigue:c.sigue,habitaciones:c.habitaciones,anden:c.anden,viaje:c.viaje},inf:g.ciclo?.inf,arm:g.ciclo?.arm,pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
-  enRed=true;if(m.hora)CICLO.sincroniza(...m.hora);
+  enRed=true;ZR.mun=null;if(m.hora)CICLO.sincroniza(...m.hora);
   Object.assign(red,{id:m.id,codigo:m.codigo,max:m.max,ips:m.ips,puerto:m.puerto,base:m.yo});
   red.Pmia=Object.assign({},P);
   for(const k in P_DEF)if(!RED_LIBRES.includes(k)&&Number.isFinite(m.P[k])){

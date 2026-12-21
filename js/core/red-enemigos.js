@@ -47,9 +47,9 @@ function redDanoTope(pg){
   if(!_danoTope)for(const a of Object.values(CONFIG.armas))_danoTope=Math.max(_danoTope,a.dano*(a.perdigones||1)*CONFIG.combate.cabeza*CONFIG.combate.pinturaDano);
   return _danoTope*(1+CJ_.danoPorNivel*(pg.lvl-1))*1.6; // 1,6: margen para la mejora del taller
 }
-// lo que mandó un jugador: g=[[id,daño,kx,kz,empuje,aturde,punto débil del Ariete?]...]. Queda en cola hasta el próximo paso de enemigos
+// lo que mandó un jugador: g=[[id,daño,kx,kz,empuje,aturde,punto débil del jefe o 0,x,y,z,arma o ""]...]. red-tiros.js ve cuáles valen, y quedan en j.golpes hasta el próximo paso de enemigos
 function redGolpesValidos(g){
-  return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&(q.length===6||q.length===7)&&q.every(Number.isFinite)&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
+  return Array.isArray(g)&&g.length<=64&&g.every(q=>Array.isArray(q)&&q.length===11&&q.slice(0,10).every(Number.isFinite)&&(q[10]===""||typeof q[10]==="string"&&Object.hasOwn(ARMAS,q[10]))&&q[1]>0&&q[4]>=0&&q[4]<=30&&q[5]>=0&&q[5]<=12);
 }
 // dónde cayó un lanzable o una bengala: q=[[arma,x,y,z,1 si le dio a un enemigo]...]. El fuego, el humo y la atracción los lleva el servidor
 function redZonasValidas(q){
@@ -126,13 +126,13 @@ function redVer(w,j){
 }
 
 /* ================= Navegador ================= */
-const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],usos:[],ajeno:false,mira:0,hp:0,cura:0,caidas:0};
+const ZR={porId:new Map(),reloj:null,tarde:0,atraso:0.15,previo:0,golpes:[],ruido:0,tiros:[],zonas:[],usos:[],ajeno:false,punto:null,con:"",mun:null, /* punto y con: dónde pegó y con qué arma el golpe que se está contando · mun: lo que el servidor cree que me queda */mira:0,hp:0,cura:0,caidas:0};
 const ZR_PASO=8; // números por enemigo en "m"
 // acierto de este PC sobre el enemigo e: el número y el sonido salen al tiro; la vida la baja el servidor
 function redGolpe(e,dmg,kx,kz,kb,stun,zona){
   if(ZR.ajeno||!e.id||e.sud&&e.sud.acc==="oculto"||e.jx&&JEFX[e.jx].oculto(e))return;
   const l=Math.hypot(kx,kz)||1;
-  ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),...(zona?[zona]:[])]);
+  ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),zona||0,...(ZR.punto||[e.x,e.y+(e.air||0)+Math.min(1.2,e.h*0.55),e.z]).map(red2),ZR.punto?ZR.con:""]);
   e.flash=0.11;
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
   sfx(e.ari?arieteImpacto(e,arieteParte(e,kb,zona,players[0])[0],players[0]):e.sud?sudarioImpacto(e,sudarioParte(e,kb,zona,players[0]),zona):e.jx?JEFX[e.jx].impacto(e,zona):"hit",{boss:e.isBoss});
@@ -141,12 +141,14 @@ function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen
 function redTiro(id,dir,op){
   if(ZR.ajeno)return;
+  municionTiro(id);
   if(red.duelo){const r=v=>Math.round(v*1e4)/1e4;ZR.tiros.push([id,...dir.map(r),red2(op.fuerza??1),Math.round(op.dist||0),r(op.abanico||0)]);return;} // aquí el servidor repite el tiro: va más fino
   ZR.tiros.push([id,red2(dir[0]),red2(dir[1]),red2(dir[2]),red2(op.fuerza??1),Math.round(op.dist||0)]);
 }
 // agrega al mensaje de comandos lo que pasó con las armas desde el último envío
 function redAdjuntar(m){
   if(ZR.golpes.length)m.g=ZR.golpes.splice(0,64);
+  const mu=ZR.tiros.length>12?null:municionAdjunta();if(mu)m.n=mu;
   if(ZR.zonas.length)m.q=ZR.zonas.splice(0,4);
   if(ZR.usos.length)m.u=ZR.usos.splice(0,24);
   cicloAdjuntar(m);if(!LINT.on)m.l=0; // sin linterna las polillas no me ven

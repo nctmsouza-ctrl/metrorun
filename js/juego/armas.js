@@ -216,7 +216,7 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab,ky=0){
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
   if(!SIN_DIBUJO&&!a.marca&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
-  hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j,zona);
+  ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j,zona);ZR.punto=null;
 }
 // el tranquilizante del Veterinario dura el doble
 const AR_DUERME=(j,a)=>a.duerme*(a===ARMAS.dardosLarga&&afinDe(j,a)?2:1);
@@ -243,7 +243,7 @@ function updVuelo(dt){
     if(h.e&&h.e.rival){s.a=false;s.m.visible=false;continue;} // duelo: el daño lo pone el servidor
     if(h.e){
       const x=p[0]+d[0]*h.t,y=p[1]+d[1]*h.t,z=p[2]+d[2]*h.t,e=h.e;
-      impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col,h.zona,false,s.v[1]);
+      ZR.con=s.id;impacto(s.j,e,a,s.dmg,h.cabeza,s.v[0],s.v[2],x,y,z,s.col,h.zona,false,s.v[1]);
       if(a.zona)zonaCae(s,a,x,y,z,d,e);
       if(a.recupera&&simRnd()<a.recupera&&!ZR.ajeno)clavar(e.x,e.y+0.12,e.z,[d[0],-1.4,d[2]],a.mun);
       s.a=false;s.m.visible=false;continue;
@@ -290,7 +290,7 @@ function tubazo(j,id,a,dir,op){
     if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
     if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
     n++;if(!SIN_DIBUJO){const q=Math.max(0,d-e.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),dm=a.dano*(op.mul||1),p=GOLPE.da(e,st.x+dx/d*q,y,st.z+dz/d*q,dx,0,dz,dm,false,CONFIG.golpes.filo.includes(id))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,dx,0,dz,false,0,clamp(0.7+dm/70,0.8,1.7));}
-    hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);
+    ZR.punto=[e.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),e.z];hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);ZR.punto=null;
     if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
   }
   if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){MUE.duro=true;sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
@@ -308,7 +308,7 @@ const danoArma=()=>dmgMul()*(enMano()?.ajuste||1)*(armRota(ARMI,AR.id)?TAL_.rota
 function dispararArma(j,id,dir,op={}){
   const a=j?.local&&ARMAS[id]?armaMia(id):ARMAS[id];
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
-  if(enRed)redTiro(id,dir,op);
+  ZR.con=id;if(enRed)redTiro(id,dir,op);
   if(j.local)armaGasta(id);
   if(!a.mun&&!a.lanza){tubazo(j,id,a,dir,op);return true;}
   const ox=j.st.x,oy=j.st.y+alturaTiro(j.st),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
