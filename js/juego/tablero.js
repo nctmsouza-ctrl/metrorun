@@ -57,22 +57,30 @@ function tabEstanque(A,m){
     ahora:()=>e.fase===4?e.destino?"Uno en la llave, junto a la escalera, y el resto que no deje acercarse a nada.":"La bomba anda. Decidan en la llave adónde va el agua.":e.fase===2?"¡Se reventó! Suban antes que el agua.":e.fase===1?"La bomba está armada. Tiren la palanca.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y la vía seca"};
 }
+function tabFiltro(m){
+  const p=m.filtro,F=FIL_F;
+  return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.fase===F.rastro&&p.vista?null:p.fase===F.rastro?{x:FIL_RASTRO[0][0],z:FIL_RASTRO[0][1]}:filBoca(),
+    pide:"La llave de la reja la andaba trayendo Elisa. Se la llevaron frente al Templo, y en la calle hay bengalas que nadie de acá prendió. Si la encuentran, tráiganla.",
+    estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":"hay",
+    ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.vista?"Sigan las bengalas.":"Vayan donde se la llevaron, frente al Templo, y busquen las bengalas.",
+    paga:()=>"+"+FIL_.xp+" XP y la llave de la reja"};
+}
 // queda anotada, pero todavía no se puede hacer
-const tabLlave=()=>({id:"llave",de:"Don Washington",nombre:"La llave de la reja",donde:null,pide:"La vía está pasable hasta una reja. Tiene candado.",estado:"falta",antes:"La llave la andaba trayendo Elisa. Hay que encontrarla.",ahora:()=>"",paga:()=>""});
+const tabAntena=()=>({id:"antena",de:"La nota de Ariel",nombre:"La antena del Templo",donde:null,pide:"Subir a la antena del Templo.",estado:"falta",antes:"La reja está abierta. Falta saber a dónde ir, y desde allá arriba se ve todo.",ahora:()=>"",paga:()=>""});
 function tabPosta(A,m){
   const p=m.posta;
   return{id:"posta",de:"La posta",nombre:"Cadena de frío en la feria",donde:p.fase===1?POS_.entrega:POS_.camara,pide:"Hay vacunas en la cámara de la feria. Se pueden llevar cada vez que la cámara junta otra carga.",
     estado:p.fase===2?"falta":p.fase===1?"va":"hay",antes:"La cámara está juntando otra carga. Vuelvan en unos minutos.",
     ahora:()=>p.fase===1?"Lleven las vacunas a la posta sin pisar el suelo.":"Saquen la conservadora de la cámara y crucen por los toldos.",paga:()=>"+"+POS_.xp+" XP y "+nombreDe(POS_.da)};
 }
-// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo
-const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabLlave()]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
+// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»
+const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabAntena()]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
   ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),tabPosta(A,m)];};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabSePuede(q))||L.find(tabSePuede);
-const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","posta"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","posta"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
 // j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
 function tableroUsar(A,m,j,id){
   if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;

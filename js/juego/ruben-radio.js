@@ -40,6 +40,16 @@ const RUBEN_GUION={
   asigna_bombeo:{txt:"Esa agua se saca desde la Cámara 3, en La Colonia. Marín andaba en eso: su nota está en el tablero, la bomba a medio armar. Vayan cuando quieran."},
   bo_fin:{txt:"Cuando llegaron no se movió. Me quedé pensando en eso."},
   via_bengalas:{txt:"Esas bengalas... ¿cuántas hay?"},
+  // misión 4, «El filtro prestado»: Elisa (filtro-vista.js). Solo escritas
+  asigna_filtro:{txt:"Falta la llave de la reja, y esa la andaba trayendo Elisa. Salió con otros cuatro a buscar gente frente al Templo, y se la llevaron. En la calle hay bengalas que nadie de acá prendió. Síganlas. Y si la encuentran, tráiganmela."},
+  el_rastro:{txt:"Así las ponía ella, una cada media cuadra. Pasó por la puerta y no golpeó. Sigan."},
+  el_baja:{txt:"Eso es el estacionamiento del Mercado. Hay varias ahí abajo, y casi no ven: van donde hay ruido. Caminen."},
+  el_ve:{txt:"¿La encontraron?... Contesten. ¿Está bien?"},
+  el_llegan:{urge:1,txt:"Van más para allá. Frénenlas lejos de ella, y sin armar escándalo."},
+  el_pregunta:{txt:"Volvieron. ¿Qué encontraron?"},
+  el_verdad:{txt:"Gracias por decírmelo de frente. Sacó a once de la calle. Esta vez alguien fue por ella."},
+  el_no:{txt:"No la hallaron. Ya. Entonces la dejo anotada en la lista de salida, como si volviera."},
+  el_nada:{txt:"Traen la llave y no traen a Elisa. No hace falta que digan nada."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
@@ -113,7 +123,7 @@ const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesP
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
 function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
-function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno» y la Cámara de Bombeo
+function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno», la Cámara de Bombeo y Elisa
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera)rubenDice("asigna_catalina");return;}
@@ -121,6 +131,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
   else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
+  else if(FIL.p.abierta&&FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea

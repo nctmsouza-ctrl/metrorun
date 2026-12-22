@@ -903,6 +903,24 @@ const CONFIG = {
 
   ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4, cerca: 12 }, // cerca: m a los que habla en persona · dónde se le habla a Rubén en PM-01 (metros del refugio)
 
+  /* «El filtro prestado»: la llave de la reja la tiene Elisa, en el subterráneo del Mercado (filtro.js, filtro-vista.js). Solo en el mapa real.
+     Los lugares de abajo van en metros del mercado (msMer: a hacia el oriente, b hacia el sur) */
+  filtro: {
+    cada: 40, desde: 14,        // rastro en la calle: m entre bengalas por la ruta de la intro · a cuántos m de donde cayó parte
+    calle: [[52, -67], [49, -86], [50, -106], [45, -124], [47, -139], [64, -147], [84, -148], [99, -163], [118, -168], [138, -169], [156, -174], [175, -177], [195, -177], [213, -182], [226, -196], [239, -210], [249, -226], [264, -241], [279, -256], [294, -271], [297, -290], [302, -301]], // de la puerta de PM-01 a la rampa
+    pisa: 7,                    // m: a esta distancia de cualquiera, la sala ya encontró el rastro
+    salida: [[74.3, 5.2], [70.8, 6.1], [66.5, 3.4], [61, 3.4], [57, 1.6], [54, -3.5], [48, -6], [42, -5.8], [36, -6], [30, -8.2], [24, -9.2], [18, -9.4]], ronda: 6, // sus bengalas, del rincón a la rampa · cuántas repasa
+    malos: [["apretados", 44, -13], ["apretados", 27, 7], ["manoteo", 62, 13], ["atrasado", 50, 11], ["atrasado", 33, 20], ["apretados", 66, 24]],
+    llegan: [["atrasado", 9, 31], ["apretados", 31, 45], ["manoteo", 58, 45], ["apretados", 18, 20]], olas: [[0.3, 2], [0.65, 3]], lejos: 18, // en grupo: [parte de la calma, cuántas llegan] · a cuántos m de cualquiera, al menos
+    miope: { trote: 0.5, camina: 0.3, agachado: 0.2, caza: 0.75 }, // cuánto ven ahí abajo, según cómo ande el más cercano
+    pasos: { cada: 0.45, trota: [3.2, 11], corre: [7.6, 20] },     // s entre pisadas · [desde qué m/s, m a los que se oye]. Caminando (Z) no se oye
+    calma: { seg: 18, r: 3.6, quieto: 3, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s manteniendo la tecla · m · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
+    susto: { oye: 0.35, baja: 0.3, tope: 3, olvida: 9, rafaga: 0.5 }, // parte del ruido del tiro a la que lo siente cerca · cuánta calma quita · tiros seguidos que aguanta · s en que olvida uno · s que una ráfaga cuenta como un tiro
+    furia: { aviso: 1.3, dura: 10 }, mira: 7,                      // s · m a los que se queda mirando a alguien
+    elisa: { vida: 7, anda: 0.75, vel: 3.7, giro: 4, llega: 1.8, dano: 1.4, zarpa: 0.75, pausa: 1.5, prende: 3.4 },
+    voto: 45, para: 4.5, abandona: 20, xp: 450,                    // s para votar desde el primero · s hasta que se deja caer · s sin nadie abajo
+    lejana: { min: 60, max: 190, noches: 0.45 }                    // si la dejaron ir: m a los que se ve su bengala · en qué parte de las horas de la noche
+  },
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
     x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01
