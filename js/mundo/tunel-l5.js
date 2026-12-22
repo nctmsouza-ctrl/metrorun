@@ -83,10 +83,8 @@ function tunelVia(caja,ve,fin,K){
   for(const l of [a+0.03,b-0.03]){ve(l,0,m,0.06,V.agua,V.largo-1,roofKey(0x2e3a30));ve(l,V.agua,m,0.05,0.07,V.largo-1,roofKey(0x6a6a58));} // hasta dónde llegaba el agua
   for(let d=fin+8;d<fin+V.largo-V.reja;d+=10)for(const l of [a+0.12,b-0.12])ve(l,0,d,0.24,V.alto,0.6,K.SUCIO);
   for(const [d,k] of [[4,0.55],[20,0.6],[V.largo-V.reja-3,0.8]]){ve(b-0.1,3.3,fin+d,0.14,0.16,0.7,"e|"+hx(0xe8b878));lightAt(0xe8b878,conX(b-0.8),3.1,conZ(fin+d),k);}
-  // la reja: barrotes, marco, cadena y candado
-  const R=fin+V.largo-V.reja;addBox(conX(V.lado),0,conZ(R),2*V.medio,V.alto,0.16,"b");
-  for(let l=a+0.15;l<b;l+=0.3)ve(l,0,R,0.05,V.alto,0.05,K.FIERRO);for(const y of [0.12,1.5,2.9,V.alto-0.14])ve(V.lado,y,R,2*V.medio,0.09,0.08,K.FIERRO);
-  ve(V.lado,0,R,0.16,V.alto,0.12,K.FIERRO);ve(V.lado,1.16,R-0.09,0.5,0.06,0.07,K.RIEL);ve(V.lado+0.02,0.96,R-0.13,0.15,0.19,0.08,roofKey(0x9a7c2c));
+  // la reja
+  const R=fin+V.largo-V.reja;TUNEL.reja=Object.assign(addBox(conX(V.lado),0,conZ(R),2*V.medio,V.alto,0.16,"b"),{movil:true}); // se abre con la llave de Elisa: la dibuja filtro-vista.js y la pone filReja (filtro.js)
   TUNEL.dique=Object.assign(addBox(conX(V.lado),0,conZ(fin+0.9),2*V.medio,4,0.4,"b"),{movil:true}); // movil: no cuenta en redHuella. Lo pone viaPoner (estanque.js)
   mmAdd(conX(V.lado),conZ(m),2*V.medio,V.largo);
 }

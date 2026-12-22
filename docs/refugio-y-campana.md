@@ -39,7 +39,7 @@ Solo en una partida nueva del mapa real. Números en `CONFIG.intro`; reglas en `
 
 Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quien entra después aparece en PM-01. Probar: `?intro` (no guarda nada); `?intro=no` la quita. Pruebas: `node tests/intro.js`, `node tests/red-intro.js`.
 
-**Ganchos, sin hacer:** reclutar runners de a poco, porque no queda ninguno más. Y en una misión tardía Elisa (se la llevaron arrastrando) aparece como Pesadilla.
+**Ganchos, sin hacer:** reclutar runners de a poco, porque no queda ninguno más.
 
 ## Misiones
 1. Las primeras las asigna **Rubén por radio** y sirven de tutorial. Hecho, por jugar: primero pide a Catalina y, cuando ella llega, la torre médica; quien va directo a la torre no se devuelve. Al ganarla, manda a ver la enfermería con luz y después «Último turno». La misión de La Hora Punta se sacó (Matías, 2026-12-21): ella queda solo como jefa que sale a la hora punta.
@@ -66,11 +66,17 @@ Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con 
 
 ### «Vía», la Cámara de Bombeo (2026-12-22, por jugar)
 
-Pasado el campamento el túnel está inundado. El Ahogado tapa una grieta con el cuerpo, quieto; si lo atacan o parte la bomba, la suelta y sale por una tapa de la calle. Arriba alguien sostiene la llave de salida y los demás lo mantienen lejos; con uno solo cerca, la llave aguanta. La sala vota: **E La Colonia** (25 s, y él queda suelto: vuelve antes y sale desde más lejos) o **Q refugio** (70 s con dos oleadas; Catalina limpia los cartuchos con 240 s en vez de 120). Se guarda en `estanque.destino`; las partidas que ya la tenían hecha no deciden. Con la vía seca se camina el tramo de las bengalas hasta la reja; la llave la andaba trayendo Elisa (misión 4, sin hacer). Números en `CONFIG.estanque` (`grieta`, `llave`, `destino`) y `CONFIG.conductor.via`.
+Pasado el campamento el túnel está inundado. El Ahogado tapa una grieta con el cuerpo, quieto; si lo atacan o parte la bomba, la suelta y sale por una tapa de la calle. Arriba alguien sostiene la llave de salida y los demás lo mantienen lejos; con uno solo cerca, la llave aguanta. La sala vota: **E La Colonia** (25 s, y él queda suelto: vuelve antes y sale desde más lejos) o **Q refugio** (70 s con dos oleadas; Catalina limpia los cartuchos con 240 s en vez de 120). Se guarda en `estanque.destino`; las partidas que ya la tenían hecha no deciden. Con la vía seca se camina el tramo de las bengalas hasta la reja; la llave la andaba trayendo Elisa («El filtro prestado»). Números en `CONFIG.estanque` (`grieta`, `llave`, `destino`) y `CONFIG.conductor.via`.
 
 **Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, zona y tapas del Ahogado); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 
 Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave`, `bombeo-colonia`, `bombeo-refugio`.
+
+### «El filtro prestado», Elisa (2026-12-22, por jugar)
+
+Se abre con el tren andando y la vía seca. Un rastro de bengalas va del Templo a la puerta de PM-01 y de ahí a la rampa poniente del subterráneo del Mercado; se puede tomar en cualquier punto. Abajo las Pesadillas ven poco y van donde hay ruido: trotar se oye, caminar (Z) no. Elisa ronda sus bengalas y no ataca primero. Uno se le acerca y **mantiene E** (18 s) sin correr; con otra Pesadilla despierta cerca no avanza, y en grupo llegan dos tandas. Tres tiros cerca, o herirla, y se defiende un rato; si muere así, cuenta como detenerla y no da XP. Con la llave, la sala vota: **E dejarla ir** (algunas noches se ve lejos una bengala camino a PM-01) o **Q detenerla**. Rubén pregunta y se le contesta con E (Q cambia la respuesta: la verdad, que no la hallaron, nada). La reja queda abierta y en el tablero queda la nota de Ariel, sin marcador.
+
+Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
 
 **Pendiente:** la feria («Cadena de frío») no se puede jugar en el Maipú real: la cámara y los toldos no están donde dice `CONFIG.posta`.
 
