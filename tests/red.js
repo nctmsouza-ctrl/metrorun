@@ -38,10 +38,10 @@ let huella, VERSION;
     await wait(100); const l = b.msgs.filter(m => m.t === 'lista').pop();
     prueba('vocaciones', JSON.stringify(l.jugadores.map(j => j.vocacion)) === '["atleta","medica"]', l.jugadores);
 
-    // trajes: cada uno ve el del otro, y nadie lleva uno que su nivel no le da
+    // trajes y su color: cada uno ve el del otro, y nadie lleva uno que su nivel no le da
     { const c = cliente(), dc = await c.entra({ t: 'unirse', codigo: da.codigo, lvl: 35, traje: 4 }), ve = () => b.msgs.filter(m => m.t === 'lista').pop().jugadores.find(j => j.id === dc.id).traje; await wait(100); const v = [ve()];
-      for (const w of [1, 9, 'x', 0]) { c.di({ t: 'c', c: [], w }); await wait(60); v.push(ve()); } c.ws.close(); await wait(100);
-      prueba('trajes', v.join() === '2,1,2,2,1', v); }
+      for (const w of [1, 9, 'x', 0, 54, 12, 992]) { c.di({ t: 'c', c: [], w }); await wait(60); v.push(ve()); } c.ws.close(); await wait(100);
+      prueba('trajes', v.join() === '2,1,2,2,1,52,2,2', v); } // 54: azul, con el traje que su nivel deja; la médica no va de óxido (12) y el color 99 no existe
 
     // los dos quedan separados, el servidor mueve a "a" y "b" lo ve
     const z0 = a.e.y[2], sep = Math.hypot(a.e.y[0] - b.e.y[0], a.e.y[2] - b.e.y[2]);
