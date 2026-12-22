@@ -47,15 +47,22 @@ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.15,.08),smoothstep(.6,.8,vrN(e*.
   // barandas, marcos y planchas: polvo en manchas y puntos de óxido donde saltó la pintura
   metal:`float g=vrN(e*.5)*.6+vrN(e*2.2+7.)*.4,z=vrN(e*.8+20.)*.45+vrN(e*4.+9.)*.3+vrN(e*14.)*.25,o=smoothstep(.64,.75,z);
 diffuseColor.rgb*=mix(1.06,.78,smoothstep(.35,.78,g));vec3 x=mix(vec3(.15,.07,.035),vec3(.25,.12,.06),vrN(e*9.+50.))*(.6+dot(diffuseColor.rgb,vec3(.5)));
-diffuseColor.rgb=mix(diffuseColor.rgb,x,o*.6);edfR=.12*g+.3*o;`},
+diffuseColor.rgb=mix(diffuseColor.rgb,x,o*.6);edfR=.12*g+.3*o;`,
+  // barandas, postes, rejas y paraderos de la calle: años a la intemperie. Pintura descolorida, óxido con borde en costra y más cerca del suelo, que chorrea
+  baranda:`float g=vrN(e*.7)*.6+vrN(e*3.1+7.)*.4,z=vrN(e*1.1+20.)*.4+vrN(e*4.7+9.)*.3+vrN(e*15.)*.18+vrN(e*41.)*.12,h=vrN(vec2(e.x*9.,e.y*.8)+31.);
+float o=smoothstep(.55,.62,z),k=smoothstep(.5,.56,z)*(1.-o),q=smoothstep(.42,.6,z)*smoothstep(.55,.85,h)*EDF_V;diffuseColor.rgb*=mix(1.12,.76,smoothstep(.32,.76,g));
+diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.8+vec3(.045,.043,.04),k*.8);vec3 x=mix(vec3(.13,.058,.03),vec3(.25,.115,.055),vrN(e*9.+50.)*.55+vrN(e*33.)*.45)*(.75+dot(diffuseColor.rgb,vec3(.4)));
+diffuseColor.rgb=mix(diffuseColor.rgb,x,max(o*.88,q*.45));edfM=1.-.85*max(o,q*.5);edfR=.08*g+.38*max(o,q*.5);`},
   EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
-function edificioDesgaste(m,k){const T=EDF_TIPO[k];if(!T)return;const q=m.onBeforeCompile;
+// metal de calle: foto de fierro pintado más el óxido de arriba. veces: cuántos metros vale una unidad de su textura. La foto oscurece un 35 %: el color lo compensa
+function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);for(const [s,p] of [["","map"],["-relieve","normalMap"],["-rugosidad","roughnessMap"]])edfTextura("fierro"+s,"calle"+veces,t=>{t.repeat.set(veces,veces);m[p]=t;if(p==="normalMap")m.normalScale.set(0.8,0.8);if(p==="roughnessMap")m.roughness=0.9;m.needsUpdate=true;});m.txsv=1;edificioDesgaste(m,"",["baranda",0]);return m;}
+function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeCompile;
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
   m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);
     s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;");
     s.fragmentShader="varying vec3 vEdP;varying vec3 vEdN;\n"+VR_RUIDO+s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-float edfR=0.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
-${EDF_GL[T[0]]}}`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+edfR,.1,1.);");};}
+float edfR=0.,edfM=1.;{vec3 w=abs(vEdN);float EDF_V=step(w.y,.6);vec2 e=EDF_V<.5?vEdP.xz:w.x>w.z?vEdP.zy:vEdP.xy;e+=300.;
+${EDF_GL[T[0]]}}`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+edfR,.1,1.);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor*=edfM;");};}
 // suma el grano de una foto sobre una textura ya pintada que tiene su propio dibujo de juntas (los sillares del Templo); n: cuántas veces cabe
 function edificioGrano(t,n,veces,fuerza){if(EDF_NO)return;edfImagen(n,im=>{const c=t.image,x=c.getContext("2d"),s=c.width/veces;x.save();x.globalCompositeOperation="overlay";x.globalAlpha=fuerza;
   for(let i=0;i<veces;i++)for(let j=0;j<veces;j++)x.drawImage(im,i*s,j*s,s,s);x.restore();t.needsUpdate=true;});}

@@ -202,6 +202,7 @@ def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35
 
 
 PARTES = []
+CLASE = {}   # material -> marca en el canal de metal, para el juego (solo la gente del lore: npc/gente.py)
 SEM, LADO = (3.0, 1.0, 7.0), 0.0   # suciedad de cada personaje: semilla de los manchones y lado que va más embarrado (-1 izquierda, 1 derecha)
 BISEL = 0.0028   # ancho (m) del bisel pintado en el relieve de las piezas rígidas y de su canto gastado
 LADOS = None     # lado final de cada imagen {"color", "relieve", "material"}; None = los de los personajes
@@ -804,7 +805,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 else: x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N))
                 q = 0.5 / math.sqrt(x * x + y * y + z * z)
                 NM[j, i, 0] = x * q + 0.5; NM[j, i, 1] = y * q + 0.5; NM[j, i, 2] = z * q + 0.5
-                OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = met; OK[j, i] = True
+                OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = CLASE.get(m, met); OK[j, i] = True
         if alta: alta.free(); p.alta = None
     # los bordes de cada isla se extienden hacia afuera (sin esto, el filtrado de la textura deja rayas en las costuras)
     for _ in range(8):

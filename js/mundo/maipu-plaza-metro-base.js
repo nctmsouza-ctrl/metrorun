@@ -59,7 +59,7 @@ function pzMateriales(){
   },{strength:1.5,roMin:0.45,roMax:0.94,env:0.9,ns:0.7});
   // lona: trama fina con pliegues sucios
   const lona=(()=>{const c=mkCanvas(256,256),x=c.getContext("2d");x.fillStyle=pzGris(205);x.fillRect(0,0,256,256);for(let i=0;i<128;i++){x.fillStyle=pzGris(120,0.16);x.fillRect(0,i*2,256,1);x.fillRect(i*2,0,1,256);}for(let i=0;i<40;i++){x.fillStyle=pzGris(50,r(0.03,0.12));x.fillRect(R()*256,0,r(2,22),256);}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;return t;})();
-  MATB.PZ_MET=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.5,metalness:0.55,envMapIntensity:1.1});
+  MATB.PZ_MET=metalViejo(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.5,metalness:0.55,envMapIntensity:1.1}));
   MATB.PZ_LON=new THREE.MeshStandardMaterial({vertexColors:true,map:lona,side:THREE.DoubleSide,roughness:0.62,metalness:0,envMapIntensity:0.7});
   // vidrio en U: 6 paños por vano. La textura trae 4 estados en fila: entero, trizado, roto en punta, casi sin nada
   {const S=1024,c=mkCanvas(S,512),x=c.getContext("2d");
@@ -118,7 +118,7 @@ function pzV(B,p,n,u,v,c){B.pos.p3(p[0],p[1],p[2]);B.nor.p3(n[0],n[1],n[2]);B.uv
 function pzP(mat,P,col,uv,cols){
   if(SIN_DIBUJO||P.length<3)return;
   let nx=0,ny=0,nz=0;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[j],b=P[i];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
-  const l=Math.hypot(nx,ny,nz);if(l<1e-7)return;const n=[nx/l,ny/l,nz/l],B=bat(mat+(/^VR_/.test(mat)?"@v"+Math.floor((P[0][0]+1200)/250)+"."+Math.floor((P[0][2]+800)/250):/^PZ_(MET|HOR|HOJ|DEC|ASF)$/.test(mat)?"@f"+Math.floor((P[0][0]+1200)/125)+"."+Math.floor((P[0][2]+800)/125):"@2.1")),b0=B.n,c=typeof col==="number"?pzCol(col):col,s=PZ_ESC[mat]||1;
+  const l=Math.hypot(nx,ny,nz);if(l<1e-7)return;const n=[nx/l,ny/l,nz/l],B=bat(mat+(/^VR_/.test(mat)?"@v"+Math.floor((P[0][0]+1200)/250)+"."+Math.floor((P[0][2]+800)/250):/^PZ_(MET|HOR|HOJ|DEC|ASF|AGU)$/.test(mat)?"@f"+Math.floor((P[0][0]+1200)/125)+"."+Math.floor((P[0][2]+800)/125):"@2.1")),b0=B.n,c=typeof col==="number"?pzCol(col):col,s=PZ_ESC[mat]||1;
   const piso=Math.abs(n[1])>0.75,hl=Math.hypot(n[0],n[2])||1,tx=-n[2]/hl,tz=n[0]/hl;
   for(let i=0;i<P.length;i++){const p=P[i];let u,v;
     if(uv){u=uv[i][0];v=uv[i][1];}else if(piso){u=p[0]/s;v=-p[2]/s;}else{u=(p[0]*tx+p[2]*tz)/s;v=p[1]/(s*Math.max(0.5,hl));}

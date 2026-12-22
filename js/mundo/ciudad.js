@@ -210,7 +210,7 @@ for(const k in BATCH){const B=BATCH[k];if(!B.n)continue;const g=new THREE.Buffer
   const m=new THREE.Mesh(g,MATB[base]||(MATB[base]=mkMat(base)));
   if(!/^(E|X|e\||x\||s\||t\||PROPEM|PROP2EM)/.test(base)){
     m.receiveShadow=true;
-    m.castShadow=!/^(VR_|(P|G|D|PROP|PROP2)(\||$))/.test(base);
+    m.castShadow=!/^(VR_|PZ_AGU|(P|G|D|PROP|PROP2)(\||$))/.test(base);
   }
   if(base==="F"||base.startsWith("F|")){
     if(!LEAF_DEPTH_MAT)LEAF_DEPTH_MAT=new THREE.MeshDepthMaterial({

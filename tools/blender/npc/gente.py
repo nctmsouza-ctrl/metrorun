@@ -22,6 +22,48 @@ def sucio(base, sem, color="#2c2822", k=0.6, *mas):
     return uso(base, suciedad((0.1 * s(1), 0.1, 1.0 + 0.09 * s(2)), 0.06, color, k, sem), suciedad((0.09 * s(3), -0.1, 1.08 + 0.08 * s(4)), 0.08, color, k * 0.8, sem + 3), *mas)
 
 
+# ------------------------------------------------------------------ acabado: que se lea tela, cuero y metal usados, no plasticina
+def pliegues(amp=0.005, fz=24, fxy=6, sem=0.0, giro=0.0, mascara=None, fino=0.35):
+    """arrugas de tela de verdad: quiebres angostos en diagonal que nacen, se cruzan y mueren, con paños lisos entre medio (los de personaje_lib son rollos parejos)"""
+    def f(p):
+        v = Vector((p.x * 5 + sem, p.y * 5 - sem, p.z * 5)); a = giro + 1.1 * nz(v); x = p.x * math.cos(a) + p.z * math.sin(a); z = p.z * math.cos(a) - p.x * math.sin(a)
+        q = Vector((x * fxy * 1.3 + sem, p.y * fxy * 1.3 + sem * 0.7, z * fz * 0.8)) + nvec(p * 9.0) * 0.35
+        r = max(0.0, 1 - abs(nz(q)) * 3.0) ** 1.6; r2 = max(0.0, 1 - abs(nz(q * 1.9 + Vector((7.1, 3.3, 1.7)))) * 3.4) ** 2
+        k = mascara(p) if mascara else 1.0; hay = ss(-0.22, 0.3, nz(v * 1.7 + Vector((2, 8, 4))) + 0.45 * (k - 0.75))   # dónde hay arrugas: siempre en los dobleces, a ratos en lo demás
+        return amp * (0.5 * nz(v * 2.1) + hay * (1.0 * r + (0.3 + fino) * r2 - 0.35)) * min(1.25, 0.35 + 0.65 * k)
+    return f
+
+
+# material -> clase de trama que le pone el juego (js/juego/gente-trama.js), en el canal azul de la textura de material; lo que no está y no es metal va liso (5)
+CLASE = {**dict.fromkeys(("tela", "pano", "tejido", "algodon", "lona", "nailon", "velcro", "elastico"), 0), **dict.fromkeys(("mezclilla", "gabardina"), 1), "lana": 2, "fieltro": 2, "cuero": 3, "piel": 4, "pelo": 6}
+# rugosidad de lo usado: nada recién encerado
+USADO = {"cuero": 0.68, "plastico": 0.6, "nailon": 0.82, "goma": 0.84, "metal": 0.42, "gabardina": 0.88, "nitrilo": 0.62, "silicona": 0.66, "pelo": 0.72, "piel": 0.78, "acetato": 0.42, "caucho": 0.84, "acero": 0.42, "laton": 0.45, "bronce": 0.48, "niquel": 0.42, "aluminio": 0.48}
+
+
+def _usado(m, antes):
+    tela = CLASE.get(m, 5) < 3
+    def f(p, nh, base, k, rug, met, curv, ao):
+        if antes: base, k, rug, met, nh = antes(p, nh, base, k, rug, met, curv, ao)
+        g = nz(p * 13.0); h = nz(p * 55.0 + Vector((3, 1, 7))); w = ss(0.12, 0.5, curv) * (0.6 + 0.5 * h); hondo = ss(0.05, 0.45, -curv) + 0.6 * ss(0.75, 0.35, ao)
+        if m == "piel": return mezcla(base, (0.55, 0.2, 0.15), 0.1 * max(0.0, g)), k * (1 + 0.05 * g + 0.05 * h), rug + 0.08 * h, met, nh + nvec(p * 420) * 0.03
+        k *= 1 + 0.09 * g + 0.07 * h
+        if tela: base = mezcla(base, (0.74, 0.72, 0.68), 0.26 * w)   # el roce destiñe los cantos y las crestas
+        base = mezcla(base, (0.13, 0.115, 0.1), min(0.55, 0.4 * hondo)); rug = min(1.0, rug + 0.12 * hondo + 0.1 * abs(g))   # la mugre se junta en costuras y dobleces
+        return base, k, rug, met, nh
+    return f
+
+
+def acabado():
+    """se pone justo antes de hornear a una persona: no toca a las vocaciones ni a la gente de PM-01"""
+    for m, r in USADO.items():
+        if m in L.MATS: L.MATS[m] = (r, L.MATS[m][1])
+    for m in L.MATS:
+        if m not in ("luz", "lente", "vidrio", "ojo", "cristal", "reflejo"): L.MAT_FX[m] = _usado(m, L.MAT_FX.get(m))
+    L.CLASE = {m: CLASE.get(m, 5) * 0.08 for m, v in L.MATS.items() if v[1] < 0.5}
+    an = P.anillos; P.pliegues = pliegues
+    P.anillos = lambda p, z, ancho, amp, fr=150.0, sem=0.0: 0.45 * an(p + nvec(p * 11.0) * 0.012, z, ancho, amp, fr * 0.8, sem)   # la tela apilada no va en rollos parejos
+
+
 # ------------------------------------------------------------------ cabeza
 RAPA = lambda p: 0.85 * ss(1.445, 1.462, p.z) * ss(0.045, 0.028, p.y) * ss(0.0835, 0.078, abs(p.x)) if p.y > -0.01 else 0.85 * ss(1.4, 1.425, p.z)   # pelo corto pintado: lo que asoma bajo un casco o un gorro
 
@@ -137,6 +179,10 @@ def acolchado(paso=26.0, amp=0.0085):
     return lambda p: (amp * (abs(math.sin((p.z - 0.9) * paso)) ** 0.6 - 0.5) + 0.002 * noise.noise(Vector((p.x * 40, p.y * 40, p.z * 12)))) * ss(0.885, 0.915, p.z) * ss(1.28, 1.24, p.z)
 
 
+def piel_(c):   # el brazo va desnudo
+    q = c(Vector((AX, 0.03, 0.85)), Vector((0, 1, 0))) if callable(c) else c; return isinstance(q, tuple) and q[-1] == "piel"
+
+
 def chaqueta(c, c2=None, sem=1.0, w=0.168, fondo=0.112, cierre="cierre", mat=None, fem=False, puffer=False, cuello=0.024, mangas_=None, largo=0.0, capuchon=False, panza=1.0, mug="#2c2822", pinta=None, brazo=1.0, puno=0.009, abre=None, camisa=None, corta=0.0):
     """prenda de arriba completa. largo: m bajo la cadera (abrigo) · abre: ancho de la abertura al frente, con 'camisa' debajo · corta: altura hasta donde el brazo va desnudo o de otra tela (mangas_ = (tela, bajo))"""
     c2 = c2 or mezcla(c, "#000000", 0.22); kw = dict(mat=mat) if mat else {}; reg = r_torso
@@ -155,7 +201,8 @@ def chaqueta(c, c2=None, sem=1.0, w=0.168, fondo=0.112, cierre="cierre", mat=Non
     ch = torso(sucio(base, sem, mug), w, fondo, 0.87, cuello=cuello, capucha=capuchon or None, tris=4000 if largo else 3000, sem=sem, cadera=1.04, **kw)
     m = mangas_ or ((lambda p, n: mezcla(c, "#000000", 0.45 * ss(0.4, 0.05, abs(math.sin((p.z - 0.9) * 26))))) if puffer else c); r = tuple(x * brazo * (1.08 if puffer else 1) for x in ((0.051, 0.048, 0.042) if fem else (0.057, 0.054, 0.047)))
     mc = (lambda p, n: (m[0] if p.z < m[1] else c) if not callable(m[0]) else (m[0](p, n) if p.z < m[1] else c)) if isinstance(m, tuple) else (lambda p, n: (m(p, n) if callable(m) else m) if p.z > 0.785 or not puno else mezcla(m, "#000000", 0.25) if not callable(m) else m(p, n))
-    mangas(uso(mc, suciedad((AX, 0.03, 0.84), 0.055, mug, 0.6, sem + 8)), r=r, hombro=(0.054 if fem else 0.06) * brazo, sem=sem + 2, puno=0.0 if isinstance(m, tuple) else puno, **(dict(mat=mat) if mat else {}), **(dict(plg=acolchado()) if puffer else {}))
+    desnudo = isinstance(m, tuple) and piel_(m[0])
+    mangas(mc if desnudo else uso(mc, suciedad((AX, 0.03, 0.84), 0.055, mug, 0.6, sem + 8)), r=r, hombro=(0.054 if fem else 0.06) * brazo, sem=sem + 2, puno=0.0 if isinstance(m, tuple) else puno, liso=m[1] if desnudo else 0, **(dict(mat=mat) if mat else {}), **(dict(plg=acolchado()) if puffer else {}))
     if isinstance(m, tuple):   # vuelta de la manga arremangada
         for s in (-1, 1): blando("vuelta", F().toro((s * AX, 0.002, m[1]), r[1] * 0.98, 0.013, None, (1, 1, 1.7), n=20, m=8), c2, r_brazo, tris=240, voxel=0.004, suav=2, pliegue=pliegues(0.003, 50, 14, s))
     t = arbol([ch])
@@ -300,7 +347,7 @@ def asienta():
 def hace(nombre, sal, lam="", ret=""):
     import runners, topos, comunidades, comunidades2   # cada una se anota en GENTE
     import gente as G
-    fn, fuerza, tex = G.GENTE[nombre]; os.environ.setdefault("CV_TEXTURA", str(tex)); P.CUE += 0.006; n = sum(map(ord, nombre))
+    fn, fuerza, tex = G.GENTE[nombre]; G.acabado(); os.environ.setdefault("CV_TEXTURA", str(tex)); P.CUE += 0.006; n = sum(map(ord, nombre))
     k = fuerza; S.CUERPO.update({"f": k, "sh": round(0.03 * k, 4), "lg": round(0.014 * k, 4), "pie": round(0.08 * k, 4), "t": {h: [round(1 + (a - 1) * k, 4), round(1 + (b - 1) * k, 4)] for h, (a, b) in C.TRONCO.items()}, "m": {h: round(1 + (v - 1) * k * 0.7, 4) for h, v in C.MIEMBRO.items()}})
     S.SOBREVIVIENTES[nombre] = (lambda: (fn(), asienta()), ((7 + n % 3 * 2, 1, 7 + n % 2 * 2), 0.5))
     if lam or ret: os.environ["CV_GUARDA_TEXTURAS"] = "1"
