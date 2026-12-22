@@ -281,7 +281,7 @@ function mkSmoke(){const n=SMOKE.length*5,g=new THREE.BufferGeometry();
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},color:{value:new THREE.Color(0x18161c)},
     uScale:{value:600}}]),
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
-    fragmentShader:"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(color,texture2D(map,gl_PointCoord).a*vA);\n#include <fog_fragment>\n}"});
+    fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   m.uniforms.map.value=smokeTex;SMK=new THREE.Points(g,m);SMK.frustumCulled=false;scene.add(SMK);}
 let STM=null;
 function mkSteam(){const n=STEAM.length*5,g=new THREE.BufferGeometry();
@@ -292,7 +292,7 @@ function mkSteam(){const n=STEAM.length*5,g=new THREE.BufferGeometry();
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},color:{value:new THREE.Color(0xc2d6e8)},
     uScale:{value:600}}]),
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
-    fragmentShader:"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(color,texture2D(map,gl_PointCoord).a*vA);\n#include <fog_fragment>\n}"});
+    fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   m.uniforms.map.value=smokeTex;STM=new THREE.Points(g,m);STM.frustumCulled=false;scene.add(STM);}
 let SPL=null,SPL_S=[];
 function mkSplash(){
@@ -306,7 +306,7 @@ function mkSplash(){
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:typeof TX_SPLASH!=="undefined"?TX_SPLASH:smokeTex},
       color:{value:new THREE.Color(0xc4d4e0)},uScale:{value:600}}]),
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
-    fragmentShader:"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.004)discard;vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(color,t.a*vA);\n#include <fog_fragment>\n}"});
+    fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.004)discard;vec4 t=texture2D(map,gl_PointCoord);gl_FragColor=vec4(cvLin(color),cvAlfa(t.a*vA,color));\n#include <fog_fragment>\n}"});
   SPL=new THREE.Points(g,m);SPL.frustumCulled=false;scene.add(SPL);
 }
 let MST=null,MST_S=[];
@@ -321,7 +321,7 @@ function mkMist(){
     uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:smokeTex},
       color:{value:new THREE.Color(0x8c9ca8)},uScale:{value:600}}]),
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
-    fragmentShader:"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(color,texture2D(map,gl_PointCoord).a*vA);\n#include <fog_fragment>\n}"});
+    fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   MST=new THREE.Points(g,m);MST.frustumCulled=false;scene.add(MST);
 }
 function updFX(dt){const t=tAmb;

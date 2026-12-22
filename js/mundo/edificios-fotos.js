@@ -3,7 +3,8 @@
    textura hecha por código. Las arma tools/texturas/edificios.py. ?sinfotos=1 muestra el acabado anterior. Script clásico. */
 "use strict";
 // material: [imagen, metros que cubre la foto, fuerza del relieve]
-const EDF={stuc:["estuco",4,1.6],conc:["hormigon",2.7,1.5],zinc:["zinc",2,1],memb:["membrana",2.2,1],brick:["ladrillo",1.4,1.1],pint:["pintura",2,0.8],pycor:["cortina",2,1],pytab:["cortina",3,0.9],pand:["hormigon",2.7,1.7],fierro:["fierro",1,0.8]},
+const EDF={stuc:["estuco",4,1.6],conc:["hormigon",2.7,1.5],zinc:["zinc",2,1],memb:["membrana",2.2,1],brick:["ladrillo",1.4,1.1],pint:["pintura",2,0.8],pycor:["cortina",2,1],pytab:["cortina",3,0.9],pand:["hormigon",2.7,1.7],fierro:["fierro",1,0.8],
+  teja:["teja",2.6,1.2],met:["metal",2,0.6],wood:["madera",1.2,0.7],parq:["parquet",1.2,0.8],cer:["ceramica",1.6,0.8]},
   EDF_IM={},EDF_NO=SIN_DIBUJO||!_isHttp||/[?&]sinfotos/.test(location.search);
 function edfImagen(n,f){const j=EDF_IM[n]||(EDF_IM[n]={al:[],im:null});if(j.im)return f(j.im);j.al.push(f);if(j.al.length>1)return;
   const im=new Image();im.onload=()=>{j.im=im;j.al.splice(0).forEach(g=>g(im));};im.onerror=()=>console.warn("edificios-fotos: falta "+n);im.src="img/tex/edificios/"+n+".jpg";}
@@ -38,8 +39,16 @@ float b=EDF_V*step(-.2,y)*(1.-smoothstep(0.,.7,y))*smoothstep(.2,.7,vrN(e*2.));d
   // reja: pintura que se salta y óxido en manchas chicas
   fierro:`float z=vrN(e*.6+20.)*.45+vrN(e*3.+9.)*.3+vrN(e*11.)*.25,o=smoothstep(.5,.66,z);
 vec3 x=mix(vec3(.15,.07,.035),vec3(.25,.12,.06),vrN(e*7.+50.))*(.6+dot(diffuseColor.rgb,vec3(.5)));
-diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.05,.78,vrN(e*1.7)),x,o*.8);edfR=.3*o;`},
-  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0]};
+diffuseColor.rgb=mix(diffuseColor.rgb*mix(1.05,.78,vrN(e*1.7)),x,o*.8);edfR=.3*o;`,
+  // teja: hollín ancho, hongos grises y musgo en las partes que guardan agua
+  teja:`float g=vrN(e*.35)*.6+vrN(e*1.6+7.)*.4,h=vrN(e*.7+40.)*.5+vrN(e*4.+3.)*.3+vrN(e*15.)*.2;
+diffuseColor.rgb*=mix(1.15,.66,smoothstep(.34,.78,g));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.33,.32,.28),smoothstep(.6,.74,h)*.4);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.15,.08),smoothstep(.6,.8,vrN(e*.5+80.)*.6+vrN(e*3.+2.)*.4)*.5);`,
+  // barandas, marcos y planchas: polvo en manchas y puntos de óxido donde saltó la pintura
+  metal:`float g=vrN(e*.5)*.6+vrN(e*2.2+7.)*.4,z=vrN(e*.8+20.)*.45+vrN(e*4.+9.)*.3+vrN(e*14.)*.25,o=smoothstep(.64,.75,z);
+diffuseColor.rgb*=mix(1.06,.78,smoothstep(.35,.78,g));vec3 x=mix(vec3(.15,.07,.035),vec3(.25,.12,.06),vrN(e*9.+50.))*(.6+dot(diffuseColor.rgb,vec3(.5)));
+diffuseColor.rgb=mix(diffuseColor.rgb,x,o*.6);edfR=.12*g+.3*o;`},
+  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
 function edificioDesgaste(m,k){const T=EDF_TIPO[k];if(!T)return;const q=m.onBeforeCompile;
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
   m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);

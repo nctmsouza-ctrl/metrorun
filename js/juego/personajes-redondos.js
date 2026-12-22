@@ -168,7 +168,7 @@ const PGLB={geo:{},mat:null,falla:{},brillo:1.2,borde:0.3,cristal:{rug:0.07,meta
 const ROPA={neutra:0.85,tope:{value:0.8},sat:{value:1.3},cinta:{value:1},
   en(menu){this.sat.value=menu?1.25:1.3;this.cinta.value=menu?0.3:1;},
   glsl:`vec3 cvRopaLuz(vec3 c,float n){return mix(c,vec3(dot(c,vec3(.299,.587,.114))),n);}
-vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/tope;return tela*i/pow(1.+l*l*l,1./3.);}
+vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/pow(tope,2.2);return tela*i/pow(1.+l*l*l,1./3.);}
 `};
 function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: piezas de los trajes, que no tapan la mira (trajeMira) · piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
   const I=g&&g.userData.img;
@@ -190,7 +190,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
  reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseContribution,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
 vec3 totalDiffuse =`)
-      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=max(cvRopaLuz(gl_FragColor.rgb,1.-cvSat),0.);\n#include <tonemapping_fragment>");
+      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=cvLin(cvRopaLuz(cvGam(gl_FragColor.rgb),1.-cvSat));\n#include <tonemapping_fragment>");
     if(calado)sh.fragmentShader="uniform float cvHueco,cvRadio;uniform vec2 cvMedio;\n"+sh.fragmentShader.replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
  if(vViewPosition.z<cvHueco){float q=smoothstep(cvRadio*1.3,cvRadio*.7,distance(gl_FragCoord.xy,cvMedio))*.9;vec2 p=mod(floor(gl_FragCoord.xy),2.);if(q>(p.x+2.*mod(p.x+p.y,2.)+.5)/4.)discard;}`);};
   if(calado)m.customProgramCacheKey=()=>"calado";
