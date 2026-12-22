@@ -21,7 +21,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     // mando de mentira: como el de verdad, el navegador se lo entrega a la página de afuera y también a cada mitad
     const pad = () => { window.__pad = window.parent !== window ? window.parent.__pad : { index: 0, id: 'prueba', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
       Navigator.prototype.getGamepads = () => [window.__pad, null, null, null];
-      setInterval(() => { const e = new Event('gamepadconnected'); e.gamepad = window.__pad; dispatchEvent(e); }, 1500); };
+      addEventListener('load', () => { const e = new Event('gamepadconnected'); e.gamepad = window.__pad; dispatchEvent(e); }); }; // una sola vez, como el de verdad: repetido con un botón apretado, el juego cuenta dos toques
     await p.addInitScript(pad);
     await p.goto(`http://127.0.0.1:${PORT}/dividida`);
     const L = p.frame({ url: /dividida=teclado/ });
