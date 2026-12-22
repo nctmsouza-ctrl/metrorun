@@ -1168,6 +1168,40 @@ const PRUEBAS = {
     const foto = await p.evaluate(() => RUBEN_RADIO.foto.naturalWidth > 0), pedidos = await p.evaluate(() => performance.getEntriesByType('resource').filter(q => /modelos\/radio\/ruben/.test(q.name)).length);
     await p.close(); return Object.assign({ ok: foto && !pedidos && !errs.length && Object.values(r.pruebas).every(Boolean), foto, pedidos, errores: errs }, r);
   },
+  // Rubén atento (ruben-atento.js): jefe que se acerca, reto por el filtro, compañero caído y comentarios contados
+  async radioAtenta(b) {
+    const { p, errs } = await abrir(b);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && AVZ.on);
+    const r = await p.evaluate(() => {
+      paused = true; // el juego quieto: los pasos los da la prueba
+      const A = RUBEN_AT, s = st, vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, dice = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.texto).join(' | '), pruebas = {}, dicho = [];
+      const toma = () => { const t = dice(); vacia(); if (t) dicho.push(t); return t; };
+      AVZ.C.guarda = 'torreMedica'; AVZ.prueba = false; prog.voc = 'medica'; INT.p = null; enemies.length = 0; NOC.k = 0; RUBEN_RADIO.inicio = 0; for (const k in RUBEN_GUION) RUBEN_RADIO.dichas.add(k);
+      s.hp = hpMax(); s.inmovil = false; s.x = 700; s.z = 300; ciclo.nivel = 0; ciclo.aire.ahogo = 0; vacia(); rubenAtentoNuevo();
+      // un jefe a 90 m: avisa una vez, con rumbo y urgente; al verlo de cerca espera la tregua y recién ahí da la otra pista
+      const jefe = { isBoss: true, sud: { acc: 'anda' }, hp: 10, max: 10, x: s.x, z: s.z - 90, prov: 0 }; enemies.push(jefe);
+      rubenPaso(0.1); pruebas.viene = RADIO.va?.urge && /Sudario.*|.*Sudario/.test(dice()) && dice().includes('al norte, a 90 metros') && !RUBEN_RADIO.va; toma(); rubenPaso(0.1); pruebas.unaVez = !toma();
+      jefe.z = s.z - 40; rubenPaso(0.1); pruebas.tregua = !toma(); rubenPaso(A.tregua + 1); rubenPaso(0.1); pruebas.deCerca = toma() === RUBEN_GUION.jefe_sudario1.txt;
+      jefe.avisada = 0; jefe.z = s.z - 90; jefe.sud.acc = 'oculto'; RUBAT.vino = {}; rubenPaso(0.1); pruebas.oculto = !toma(); enemies.length = 0;
+      pruebas.rumbos = [[90, 0], [0, 90], [-90, 0], [70, -70], [3, 3]].map(([x, z]) => rubenDonde(s.x + x, s.z + z).split(',')[0]).join() === 'al oriente,al sur,al poniente,al nororiente,al lado tuyo';
+      // filtro: el 25 % lo dice él; si no vuelve, reta hasta tres veces; si vuelve, se calla
+      ciclo.salida.ref = 100; ciclo.aviso = 1; ciclo.calla = 0; radioAire(0.1, 24, 0, 500); pruebas.cuarto = RUBEN_DICE.aire.includes(toma());
+      const retos = d => { let n = 0; for (let i = 0; i < 6; i++) { radioAire(A.aireCada + 1, 24, 0, d(i)); if (toma()) n++; } return n; };
+      pruebas.vuelve = retos(i => 500 - (i + 1) * (A.aireAvance + 5)) === 0; pruebas.reta = retos(() => 500) === 3; RUBAT.aire = null; pruebas.casa = retos(() => 20) === 0;
+      radioAire(0.1, 90, 0, 500); ciclo.nivel = 0;
+      // compañero caído: quién y dónde; sin repetir al mismo; con quien no se ve, basta el aviso corto
+      otros.set(77, { id: 77, s: { pm: false }, pos: { x: 350, y: 0, z: -252 } }); red.jugadores.push({ id: 77, nombre: 'Dana' }); s.x = 350; s.z = -172;
+      pruebas.cae = rubenCaido(77, 'caido') && /Dana.*en el Mercado, al norte, a 80 metros/.test(dice()) && RADIO.va.urge; toma(); pruebas.caeUnaVez = !rubenCaido(77, 'caido') && !rubenCaido(78, 'caido') && !toma(); otros.delete(77); red.jugadores.pop();
+      // ambiente: en 20 min parado en el Mercado de noche habla poco y no repite; con una criatura cerca, nada
+      const rato = n => { let k = []; for (let i = 0; i < n; i++) { rubenPaso(1); const t = toma(); if (t) k.push(t); } return k; };
+      rubenAtentoNuevo(); s.x = 350; s.z = -252; NOC.k = 1; const L = rato(1200); pruebas.ambiente = L.length === 4 && new Set(L).size === 4 && RUBEN_LUGARES.find(q => q.id === 'mercado').txt.includes(L[0]) && L.slice(1).every(t => RUBEN_DICE.noche.includes(t));
+      rubenAtentoNuevo(); enemies.push({ hp: 5, x: s.x + 5, z: s.z, prov: 0 }); pruebas.conMiedo = !rato(400).length; enemies.length = 0;
+      rubenAtentoNuevo(); s.x = -800; s.z = 20; NOC.k = 0; pruebas.tormenta = RUBEN_DICE.tormenta.includes(rato(A.primero + 10)[0]);
+      const todas = [...Object.values(RUBEN_DICE).flat(), ...RUBEN_LUGARES.flatMap(q => q.txt)]; pruebas.cortas = todas.every(t => t.length <= 125) && !dicho.some(t => /[{}]|undefined|NaN/.test(t));
+      return { ok: Object.values(pruebas).every(Boolean), pruebas, largas: todas.filter(t => t.length > 125), dicho };
+    });
+    await p.close(); return Object.assign(r, { ok: r.ok && !errs.length, errores: errs });
+  },
   // pantalla limpia: al pegar no salen números, barra ni nombre, y solo pasan los avisos imprescindibles
   async pantallaLimpia(b) {
     const { p, errs } = await abrir(b);

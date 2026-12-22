@@ -86,7 +86,7 @@ const rubenDura=ev=>{const v=RUBEN_RADIO.vids[ev];return CONFIG.radio.vozRuben&&
 
 // partida nueva (startGame): puede volver a decir todo. Los videos se piden aquí, para que cada transmisión parta al instante
 function rubenRadioNueva(){
-  const R=RUBEN_RADIO;R.dichas.clear();R.inicio=5;
+  const R=RUBEN_RADIO;R.dichas.clear();R.inicio=5;rubenAtentoNuevo();
   RADIO.cola=RADIO.cola.filter(m=>!m.voz);if(RADIO.va?.voz)radioAbrir(RADIO.cola.shift()||null);
   const voz=CONFIG.radio.vozRuben;
   for(const ev in RUBEN_GUION){
@@ -120,12 +120,12 @@ function rubenJefes(){
   if(introActiva(INT.p))return;
   for(const e of enemies){
     if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca)continue;
-    const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f)continue;
+    const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f||f===1&&rubenVino(k)<RUBEN_AT.tregua)continue; // si recién avisó que venía, espera
     e.avisada=f;rubenDice("jefe_"+k+f,true);
   }
 }
 function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
-  const R=RUBEN_RADIO;rubenJefes();
+  const R=RUBEN_RADIO;rubenJefes();rubenAtento(dt);
   if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
   if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
   const k=rubenPiso(st);if(k===null)return;

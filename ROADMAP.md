@@ -36,6 +36,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 13. Intro de partida nueva «El filtro» (2026-12-20): cinemática con los cinco jefes, huida difícil del Templo a PM-01 y la familia que espera; por jugar (`?intro`; `docs/refugio-y-campana.md`).
 14. Antes de la vocación (2026-12-21): eliges mujer u hombre y nombre, y Rubén te da la vocación y el traje en PM-01; por jugar (`docs/personajes.md`).
 15. Reacción a los disparos (2026-12-21): criaturas y jefes se doblan, quedan heridos donde pega la bala, tropiezan y pierden partes; por jugar (`docs/enemigos.md`).
+16. Radio de Rubén que reacciona (2026-12-21): jefe cerca, poco filtro, compañero caído y comentarios contados; por jugar (`docs/personajes.md`).
 
 ## Pendientes chicos
 - Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).

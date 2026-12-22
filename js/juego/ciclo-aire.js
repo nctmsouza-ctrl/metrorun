@@ -40,15 +40,16 @@ function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.fil
 /* ---- radio (la ventanita está en radio.js) ---- */
 const RADIO_NIVEL=[null,["ESTÁS EN EL LÍMITE · VUELVE","Estás en el límite. Vuelve ya.","#ffb347"],
 ["YA NO ALCANZAS A VOLVER SIN REPUESTO","Ya no alcanzas a volver sin un repuesto.","#ff5060"]];
-function radioAire(dt,total,costo){
+function radioAire(dt,total,costo,dist){
   const frac=total/ciclo.salida.ref,aviso=AIRE_.avisos.filter(f=>frac<=f).length,nivel=aireNivel(total,costo);
-  ciclo.calla-=dt;
+  let dijo=true;ciclo.calla-=dt;
   if(nivel>ciclo.nivel&&ciclo.calla<=0){radio(...RADIO_NIVEL[nivel]);ciclo.calla=12;}
   else if(aviso>ciclo.aviso){
     const p=Math.round(AIRE_.avisos[aviso-1]*100);
-    if(p===25)radio("AIRE AL 25 %","Te queda un cuarto del aire. Vuelve al refugio.","#ffcf8a","RUBÉN");
+    if(p===25)rubenComenta(rubenElige(RUBEN_DICE.aire));
     else radio("AIRE AL "+p+" %","Te queda "+p+" por ciento de aire.",p>25?"#7ae8ff":"#ffb347");
-  }
+  }else dijo=false;
+  rubenReta(dt,frac<=0.25||nivel>0,dist,dijo);
   ciclo.aviso=aviso;
   if(ciclo.calla<=0||nivel<ciclo.nivel)ciclo.nivel=nivel; // en silencio no se da por avisado
 }
@@ -57,7 +58,7 @@ function radioAire(dt,total,costo){
 function cicloSalir(){
   const a=ciclo.aire;
   a.aliento=false;a.medio=0;ciclo.comp.clear();
-  ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;
+  ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;RUBAT.aire=null; // salida nueva: Rubén puede volver a retar
   cicloGuardar();
 }
 function cicloLlegar(){
@@ -223,7 +224,7 @@ function updCiclo(dt){
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
   const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
-  if(ciclo.fuera&&!tirado&&!a.ahogo&&!introActiva(INT.p))radioAire(dt,total,costo);
+  if(ciclo.fuera&&!tirado&&!a.ahogo&&!introActiva(INT.p))radioAire(dt,total,costo,e.dist);
   hudAire(total,costo,!ciclo.fuera);
   if((ciclo.tGuardar-=dt)<=0){cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();ciclo.tGuardar=10;}conductorGuardar();}
 }

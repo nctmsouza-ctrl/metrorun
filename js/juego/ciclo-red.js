@@ -103,7 +103,7 @@ function cicloSuceso(e){
     if(p)popup("+"+e.n,p.x,p.y+2,p.z,"#7fdca8");
     if(e.q===red.id)sfx("recoge");
   }else if(e.t==="cae"){
-    if(!mio)toast(misNombre(e.j)+" CAYÓ · LEVÁNTALO","#ff8a6a",true);
+    if(!mio){if(!rubenCaido(e.j,e.k))toast(misNombre(e.j)+" CAYÓ · LEVÁNTALO","#ff8a6a",true);}
     else if(e.k==="caido")radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   }else if(e.t==="arriba"){
     if(mio&&e.q===red.id)segundoAliento();

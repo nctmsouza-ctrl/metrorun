@@ -855,7 +855,14 @@ const CONFIG = {
     minimo: 3.5,           // s que queda a la vista como mínimo
     maximo: 11,            // s como máximo (bitácoras largas)
     vozRuben: false,       // voz grabada de Rubén. Apagada por decisión de Matías (2026-12-20): se ve el holograma y el texto, sin sonido. true la reactiva
-    cola: 4                // cuántos avisos esperan su turno
+    cola: 4,               // cuántos avisos esperan su turno
+    atento: {              // lo que Rubén dice por lo que pasa (js/juego/ruben-atento.js)
+      viene: 130, vieneCada: 600, tregua: 10,    // m a los que avisa de un jefe (más cerca que jefes.cerca habla la otra pista) · s hasta volver a avisar del mismo · s entre ese aviso y la pista de cerca
+      aireCada: 50, aireCasa: 60, aireAvance: 40, // con poco filtro: s entre retos · m del refugio en que ya no reta · m que hay que acercarse entre uno y otro para que se calle
+      caidoCada: 20, alLado: 12,                 // s sin repetir al mismo caído · m
+      ambiente: 270, primero: 90, calla: 40, quieto: 6, // comentarios: s entre uno y otro · s del primero · s de radio callada antes · s en el lugar
+      susto: 15, pelea: 40                       // m: con una criatura así de cerca, o peleando así de cerca, no comenta
+    }
   },
   pantalla: {
     barrasEnemigos: false,  // barra de vida sobre cada enemigo herido
