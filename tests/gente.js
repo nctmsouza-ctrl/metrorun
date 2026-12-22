@@ -16,11 +16,11 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         const K = iniciarPose(crearCuerpo(id)), s = nuevoEstado(); try { await trajePone(K, 1); } catch (e) { d.malos.push(id + ' no carga'); continue; } vestirArma(K, 'fusil');
         const m = K.piel[0], g = m && m.geometry; if (K.voc !== id || K.traje !== 1 || K.piel.length !== 1 || !m.isSkinnedMesh) { d.malos.push(id + ' no carga'); continue; }
         const mt = [].concat(m.material)[0], tri = (g.index ? g.index.count : g.attributes.position.count) / 3; d.cuerpos++; d.tri = Math.max(d.tri, tri);
-        if (!mt.map || !mt.normalMap) d.malos.push(id + ' sin textura'); if (K.arma !== 'fusil' || !ACTITUD[id]) d.malos.push(id + ' sin arma o postura'); if (tri > 25000) d.malos.push(id + ' ' + tri + ' triángulos');
+        if (!mt.map || !mt.normalMap) d.malos.push(id + ' sin textura'); if (!mt.userData.trama || !TRAMA.tex.value) d.malos.push(id + ' sin trama de tela'); if (K.arma !== 'fusil' || !ACTITUD[id]) d.malos.push(id + ' sin arma o postura'); if (tri > 25000) d.malos.push(id + ' ' + tri + ' triángulos');
         Object.assign(s, { onGround: true, vz: -2, phv: 2 }); scene.add(K.player);
         for (let k = 0; k < 60; k++) animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 1 }, s, false);
         K.player.updateMatrixWorld(true); m.skeleton.update(); const v = new THREE.Vector3(), B = new THREE.Box3(), P = g.attributes.position;
-        for (let i = 0; i < P.count; i += 7) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); B.expandByPoint(m.localToWorld(v)); }
+        for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); B.expandByPoint(m.localToWorld(v)); }
         const C = CONFIG.contextura[id]; if (!C || Math.abs(K.player.scale.y - C.alto) > 1e-6) d.malos.push(id + ' sin su contextura');
         for (let i = 0; i < P.array.length; i++) if (!Number.isFinite(P.array[i])) { d.malos.push(id + ' puntos inválidos'); break; }
         const S = _TORSO[K.clave]; formas[id] = [C.alto * 10, S.ax[8] * 60, S.zf[4] * 60, K.armR.sh0.x * 60, K.lx * 60];
