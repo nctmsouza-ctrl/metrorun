@@ -1,5 +1,5 @@
 # Metrorunners · tools/blender/sobrevivientes.py — quien eres antes de elegir vocación: la vecina y el trabajador, hechos con las mismas piezas de personajes.py.
-# Llevan puesto lo que Elías les dejó en la intro: su filtro (aro dorado y la calcomanía de su hija) y la credencial de runner. Sin neón.
+# Llevan puesto lo que Elisa les dejó en la intro: su filtro (aro dorado y la calcomanía de su hija) y la credencial de runner. Sin neón.
 # Uso (desde la raíz del repo): blender -b -P tools/blender/sobrevivientes.py -- <vecina|trabajador> <carpeta .glb> [carpeta retratos] [lamina.jpg]
 #   deja p_<cuál>.glb en modelos/trajes; luego: npm run trajes <cuál>. La primera persona usa estos mismos brazos
 # extras.cuerpo: cuánto se ensancha en el juego, la misma cuenta de los trajes (js/juego/trajes.js).
@@ -23,7 +23,7 @@ def filtro_elias():
 
 
 def credencial(t, x=0.0, z=1.095, cuello=0.0):
-    """la credencial de runner de Elías, colgada al cuello"""
+    """la credencial de runner de Elisa, colgada al cuello"""
     y = toca(t, (x, 0, z), (0, 1, 0)).y + 0.01
     for s in (-1, 1):
         pts = [(s * (0.062 + cuello), 0.02, 1.312)] + [tuple(toca(t, (s * k + x * (1 - k / 0.06), 0, zz), (0, 1, 0)) + Vector((0, 0.005, 0))) for k, zz in ((0.052, 1.262), (0.038, 1.215), (0.02, 1.165))] + [(x, y, z + 0.043)]

@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la huida con las bengalas y la voz de Elías, la llegada a PM-01 y lo que se arma una vez
+/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la huida con las bengalas y la voz de Elisa, la llegada a PM-01 y lo que se arma una vez
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -17,7 +17,7 @@ const introNoGuarda=()=>introActiva(INT.p)||!enRed&&INT.prueba; // a medias no s
 const introEl=document.createElement("div");introEl.id="intro";introEl.hidden=true;
 introEl.innerHTML='<i class="parpado"></i><i class="parpado abajo"></i><i class="mascara"></i><p class="dice"></p><p class="salta"></p>';
 const introCred=document.createElement("div");introCred.id="introCred";introCred.hidden=true;
-introCred.innerHTML='<b>METRO · RUNNER</b><svg viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#b9a888"/><rect y="31" width="60" height="13" fill="#7d7460"/><g fill="#3b332a"><circle cx="9" cy="17" r="4.2"/><path d="M2 44V30q0-7 7-7t7 7v14z"/><circle cx="20" cy="13" r="4.2"/><path d="M13 44V26q0-7 7-7t7 7v18z"/><circle cx="31" cy="15" r="4.2"/><path d="M24 44V28q0-7 7-7t7 7v16z"/><circle cx="42" cy="12" r="4.2"/><path d="M35 44V25q0-7 7-7t7 7v19z"/><circle cx="52" cy="16" r="4.2"/><path d="M45 44V29q0-7 7-7t7 7v15z"/></g><path d="M0 9L60 5" stroke="#fff5" stroke-width=".8"/></svg><span>ELÍAS CÁRCAMO</span><small>PM-01 · foto al reverso: «Volvemos todos»</small>';
+introCred.innerHTML='<b>METRO · RUNNER</b><svg viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#b9a888"/><rect y="31" width="60" height="13" fill="#7d7460"/><g fill="#3b332a"><circle cx="9" cy="17" r="4.2"/><path d="M2 44V30q0-7 7-7t7 7v14z"/><circle cx="20" cy="13" r="4.2"/><path d="M13 44V26q0-7 7-7t7 7v18z"/><circle cx="31" cy="15" r="4.2"/><path d="M24 44V28q0-7 7-7t7 7v16z"/><circle cx="42" cy="12" r="4.2"/><path d="M35 44V25q0-7 7-7t7 7v19z"/><circle cx="52" cy="16" r="4.2"/><path d="M45 44V29q0-7 7-7t7 7v15z"/></g><path d="M0 9L60 5" stroke="#fff5" stroke-width=".8"/></svg><span>ELISA CATALÁN</span><small>PM-01 · foto al reverso: «Volvemos todos»</small>';
 $("stage").append(introEl,introCred);
 const [intArriba,intAbajo,intMascara,intDice,intSalta]=introEl.children;
 // todo sordo, como bajo el agua: un filtro entre el juego y los parlantes. k: 1 sordo, 0 normal
@@ -85,7 +85,7 @@ function introArma(){
     const g=new THREE.Group(),v=new THREE.Mesh(vara,rojo),l=glow(0xff6a3a,1.8,1.8,0.95);v.rotation.z=1.2;v.position.y=0.06;l.position.set(0.12,0.16,0);
     g.add(v,l,columnaLuz(0xff6a3a,0.16,9,0.4));g.position.set(x,groundYAt(x,z,0.5),z);G.bengalas.add(g);
   });
-  // el de Elías, y el mío, muerto: lo saca antes de ponerme el suyo
+  // el de Elisa, y el mío, muerto: lo saca antes de ponerme el suyo
   const filtro=(g,a,b,c)=>{const cil=(r,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,22),m(c));o.rotation.x=Math.PI/2;o.position.z=y;g.add(o);};cil(0.062,0.05,a,0);cil(0.054,0.02,b,0.032);cil(0.04,0.03,c,-0.036);for(let i=0;i<8;i++){const o=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.05),m(a));o.position.set(Math.cos(i*0.785)*0.063,Math.sin(i*0.785)*0.063,0);o.rotation.z=i*0.785;g.add(o);}};
   filtro(G.filtro,0x2a2d2c,0xc9a24a,0x15181a);filtro(G.viejo=new THREE.Group(),0x3b2b22,0x6b2a20,0x120d0b);G.viejo.visible=false;scene.add(G.viejo);
   G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
@@ -148,7 +148,7 @@ function introHuye(dt){
 }
 
 /* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la compuerta */
-const INT_LLEGA=[[1.2,()=>"¿Elías? ¿Ya vienen de vuelta? ... No eres Elías."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
+const INT_LLEGA=[[1.2,()=>"¿Elisa? ¿Ya vienen de vuelta? ... No eres Elisa."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
 function introLlegada(dt){
   const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}

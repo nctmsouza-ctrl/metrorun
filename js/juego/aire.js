@@ -38,7 +38,8 @@ function efectoPeso(carga){
 function aireEntorno(x,y,z,base=false){
   const e=MAIPU_MAP.metroEntrance(),r=base?null:MAIPU_MAP.interiorAt(x,y,z);
   return {
-    base,limpio:!base&&habLimpio(x,y,z),zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:enTunel(x,z)?Math.max(0,conZ(0)-z):Math.hypot(x-e.x,z-e.z),y, // en el túnel se vuelve por el andén
+    base,limpio:!base&&(habLimpio(x,y,z)||torreAire(x,y,z)),llena:!base&&torreAire(x,y,z), // llena: la torre médica con luz rellena el filtro como PM-01
+    zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:enTunel(x,z)?Math.max(0,conZ(0)-z):Math.hypot(x-e.x,z-e.z),y, // en el túnel se vuelve por el andén
     interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };
 }
@@ -83,7 +84,7 @@ function airePaso(a,s,e,dt,o){
   if(!s.onGround&&s.airJumps<a.saltos)fijo+=AIRE_.esfuerzo.dobleSalto;
   a.dash=dash;a.saltos=s.airJumps;
   const c=a.cartucho,L=filtroLleno();
-  if(e.base&&c.seg<L)c.seg=Math.min(L,c.seg+L/AIRE_.filtro.recarga*dt); // PM-01 rellena el filtro puesto, aunque haya repuestos
+  if((e.base||e.llena)&&c.seg<L)c.seg=Math.min(L,c.seg+L/AIRE_.filtro.recarga*dt); // PM-01 rellena el filtro puesto, aunque haya repuestos
   if(a.gasto>0)c.seg=Math.max(0,c.seg-a.gasto*dt-fijo);
   // cambiar de cartucho: quieto y con uno más lleno a mano. El que se saca vuelve a la mochila, también vacío: Catalina lo limpia (taller.js)
   const i=a.repuestos.reduce((m,r,n)=>m<0||r.seg>a.repuestos[m].seg?n:m,-1),quieto=s.onGround&&Math.hypot(s.vx,s.vz)<0.5;

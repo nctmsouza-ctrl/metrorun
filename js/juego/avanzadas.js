@@ -14,12 +14,12 @@ function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de
 // vencido: cayó el Ariete, el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
 // hechos: fusibles puestos y baterías instaladas ({f1:"atleta", b1:"medica"}: guarda quién) · trabajos y cargas: por id de jugador
 function nuevaAvanzada(id,g){
-  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
-    trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
+  const C=AVZ_[id],a={id,fase:0,hechos:{},autores:{},premio:false,botiquin:false,leida:false,luz:"",enf:false,...g,vencido:!!(g?.vencido??(g?.fase===2&&g.premio)),jefe:null,herido:g?.fase===2&&!(g.vencido??g.premio)?1:0,escondites:g?.escondites&&C.baterias.every(q=>g.escondites[q.id]?.pista)?g.escondites:avzEsconde(C),
+    votos:new Map(),votoT:0,trabajos:new Map(),cargas:new Map(),sueltas:{},arranque:0,ola:C.olaPrimera,nOla:0,solo:0,acum:0};
   a.accesos=C.accesos.map(q=>({q,vida:0,caja:null,avisado:false}));
   return a;
 }
-const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites,vencido:a.vencido});
+const avanzadaGuardada=a=>({fase:a.fase===2?2:0,hechos:a.hechos,autores:a.autores,premio:a.premio,botiquin:a.botiquin,leida:a.leida,escondites:a.escondites,vencido:a.vencido,luz:a.luz,enf:a.enf});
 const avzHechos=(a,L)=>L.filter(q=>a.hechos[q.id]).length;
 const avzLista=a=>{const C=AVZ_[a.id];return avzHechos(a,C.fusibles)===C.fusibles.length&&avzHechos(a,C.baterias)===C.baterias.length;};
 const avzRotos=a=>a.accesos.filter(c=>c.vida<=0).length;
@@ -46,6 +46,7 @@ function avzDespertar(a,ev){if(a.fase)return;a.fase=1;a.ola=AVZ_[a.id].olaPrimer
 /* ---- empezar un trabajo: {tipo, id}. Devuelve null si empezó (cada trabajo es un minijuego), la lista de lo que pasó, o el motivo por el que no se puede ---- */
 function avanzadaUsar(a,j,tipo,id,js=players){
   const C=AVZ_[a.id],carga=a.cargas.get(j.id);
+  if(tipo==="voto")return avzVoto(a,j,id,js);
   if(a.fase===2){const L=[];if(tipo==="tablero"&&!a.vencido&&!a.jefe)avzLlama(a,L);return L.length?L:"ya";} // se había retirado: la palanca lo llama otra vez
   if(a.trabajos.has(j.id))return"ocupado";
   let juego=null;
@@ -146,7 +147,7 @@ function avzGuiar(a){
 /* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
 function avanzadaPaso(a,dt,js=players){
   const C=AVZ_[a.id],ev=[];
-  if(a.fase===2){avzJefe(a,ev);return ev;}
+  if(a.fase===2){avzJefe(a,ev);avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
@@ -181,6 +182,35 @@ function avanzadaPaso(a,dt,js=players){
   if(a.arranque>0&&avzRotos(a)<=C.rotosMax&&(a.arranque+=dt)>=C.arranque){avanzadaEncender(a);ev.push({t:"encendida"});if(a.vencido)ev.push({t:"vencido"});else if(!a.jefe)avzLlama(a,ev);}
   return ev;
 }
+/* ---- ganada: la corriente alcanza para un solo lado y la sala vota una vez, en el tablero de la torre ----
+   a.luz: "" (por votar), "torre" (con luz y aire limpio) o "avenida" (Pajaritos iluminada de noche y con menos Pesadillas) · a.votos: id -> opción · a.votoT: s que quedan desde el primer voto
+   Una partida que ganó la torre antes de que esto existiera también puede votar. js[0] es el anfitrión: el que lleva más tiempo en la sala */
+const LUZ_=AVZ_.luz,LUZ_LADOS=["torre","avenida"];
+const avzGanada=a=>a.fase===2&&a.vencido;
+const avzVota=a=>avzGanada(a)&&!a.luz&&!!AVZ_[a.id].mall;
+function avzVoto(a,j,id,js){
+  if(!avzVota(a)||!LUZ_LADOS.includes(id))return"ya";
+  const primero=!a.votos.size,ev=[];if(primero)a.votoT=LUZ_.seg;
+  if(a.votos.get(j.id)!==id){a.votos.set(j.id,id);ev.push({t:"voto",j,id,primero});}
+  avzCuenta(a,js,false,ev);return ev;
+}
+// más de la mitad decide al tiro (jugando solo, el primero). Con todos los votos, la mayoría. En empate, o si se acaba el tiempo, lo que votó el anfitrión
+function avzCuenta(a,js,fin,ev){
+  for(const id of [...a.votos.keys()])if(!js.some(j=>j.id===id))a.votos.delete(id);
+  const V=[...a.votos.values()],[t,v]=LUZ_LADOS.map(k=>V.filter(q=>q===k).length),mas=t>v?"torre":v>t?"avenida":"",dueno=a.votos.get(js[0]?.id);
+  if(!V.length)return;
+  const g=Math.max(t,v)>js.length/2?mas:fin?dueno||mas||V[0]:V.length>=js.length?mas||dueno||V[0]:"";
+  if(g){a.luz=g;a.votos.clear();a.votoT=0;ev.push({t:"luz",id:g});}
+}
+function avzVotoPaso(a,dt,js,ev){if(avzVota(a)&&a.votos.size)avzCuenta(a,js,(a.votoT-=dt)<=0,ev);}
+// la primera vez que alguien vuelve a PM-01 con la torre ganada, la enfermería se enciende y queda así
+function avzCasa(a,js,ev){
+  const E=CONFIG.enfermeria;if(a.enf||!avzGanada(a)||!AVZ_[a.id].mall)return;
+  if(js.some(j=>avzVivo(j)&&enMetro(j)&&Math.hypot(j.st.x-E.x,j.st.z-E.z)<LUZ_.vuelve)){a.enf=true;ev.push({t:"enfermeria"});}
+}
+// lo que cambia: adentro de la torre con luz el aire es limpio; cerca de la avenida iluminada, de noche, hay menos Pesadillas
+const torreAire=(x,y,z)=>{const C=AVZ_.torre;return torreLuz()==="torre"&&y<C.techo-0.5&&Math.abs(x-C.x)<C.ancho/2&&Math.abs(z-C.z)<C.fondo/2;};
+const avenidaClara=(x,z,r)=>torreLuz()==="avenida"&&Math.hypot(x-LUZ_.avenida.x,z-LUZ_.avenida.z)<r;
 // lo que se oyó de cada cosa que pasó (atrae zombis)
 function avzRuido(L){
   const C=AVZ_.torre;

@@ -95,9 +95,9 @@ function tableroMapa(c,X,Z,grande){
 function updTablero(dt){
   if(!started||!TABV.cv||!ciclo.on)return;
   const calle=escenas.current==="superficie";
-  if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle)tableroPinta();if(TABLERO.abierto)TABLERO.dibuja();}
+  if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle){tableroPinta();introNotas();}if(TABLERO.abierto)TABLERO.dibuja();}
   if(calle)return;
   // ya con su vocación y sin haber elegido nunca, Rubén lo muestra
   if(paused||red.duelo||ciclo.alijo.sigue||esSobreviviente(prog.voc)||introActiva(INT.p)||RUBEN_RADIO.dichas.has("tablero")||!rubenCampana()){TABV.llama=0;return;}
-  if((TABV.llama+=dt)>4)rubenDice("tablero");
+  if((TABV.llama+=dt)>4){rubenDice("tablero");rubenAsigna();} // y de una vez, la primera
 }

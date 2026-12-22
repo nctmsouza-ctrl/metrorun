@@ -37,7 +37,7 @@
     $("eligeNombre").textContent=base.nombre;
     $("eligeDesc").textContent=v.desc;
     $("eligeHab").textContent="Armas propias: "+armasDe(v.id).map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+". "+habTexto(v.id);
-    if(!oficio){$("eligeNombre").textContent=v.opcion;$("eligeHab").textContent="Llevas el filtro y la credencial de Elías. Tu vocación, el traje y las armas los eliges con Rubén, en el metro.";$("eligeRamas").hidden=true;vistaPrevia.elegir(v.id);previo.quien=v.id;recordar();return;}
+    if(!oficio){$("eligeNombre").textContent=v.opcion;$("eligeHab").textContent="Llevas el filtro y la credencial de Elisa. Tu vocación, el traje y las armas los eliges con Rubén, en el metro.";$("eligeRamas").hidden=true;vistaPrevia.elegir(v.id);previo.quien=v.id;recordar();return;}
     previo.voc=v.id;recordar();
     const R=$("eligeRamas");
     R.replaceChildren();R.hidden=!base.ramas;

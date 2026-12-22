@@ -53,7 +53,7 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   pjAscensor();yield;pyFr();
   pjTerminaciones();yield;pyFr();pjExhibidores();yield;pyFr();
   pjNucleo();yield;pyFr();
-  pjEstacionamiento();pjEstacCaido();yield;pyFr();pjPasillosSucios();yield;pyFr();
+  pjEstacionamiento();pjEstacCaido();yield;pyFr();pjPasillosSucios();yield;pyFr();pjTrancados();yield;pyFr();
   // ===== tabiques y frentes =====
   const YA=new Set();for(let p=0;p<3;p++){for(const L of PJ_LOCALES[p])pjTabiques(L,p,YA);yield;pyFr();}
   // remates que no pertenecen a un local: costado oriente del pasillo norte hacia el hall y muro de la torre en el patio de comidas

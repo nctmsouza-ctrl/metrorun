@@ -354,10 +354,13 @@ const CONFIG = {
      cuando los rescatan (rescates.js): al principio en PM-01 solo está Rubén. da y por salen y entran del alijo; cada encargo es una vez por partida y su XP es para todos.
      Para agregar uno basta sumarlo aquí: lugar, giro (hacia dónde mira, radianes), cuerpo (vocación) y traje ---- */
   oficios: {
-    // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la enfermera de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más, y se encarga del aire
+    // Catalina Desrosiers, 46: llegó de Haití hace diez años y era la doctora de turno en Chacabuco. Seca para hablar, se ríe de noche. Con ella la enfermería rinde un nivel más, y se encarga del aire
     medica: { nombre: "Catalina", oficio: "médica", x: 55.2, y: -6.85, z: -63.2, giro: 1.57, cuerpo: "catalina", traje: 1,
       saluda: "Siéntate. Primero te miro y después me cuentas.",
       ronda: [[55.2, -63.2, 1.57], [55.2, -65.9, -1.57], [54.6, -64.6, 1.57], [55.1, -67.6, 1.57]], // [x, z, giro]: su puesto (el primero) y adónde va de su zona
+      // la enfermería todavía sin corriente (AVZ.a.enf) y lo que dice cuando se enciende
+      sinLuz: ["Con esta linterna coso a ciegas. Tráiganme luz.", "Acércate a la linterna. Más. Ahí.", "Hay una torre médica en Pajaritos con un generador. Con eso yo veo lo que corto."],
+      conLuz: "Ah. Ahora veo la cara que traen. Siéntense todos.",
       dichos: ["Si te duele, me dices. Si no te duele, igual te miro.", "En Chacabuco atendía cuarenta por turno. Aquí son pocos y se portan peor.",
         "El filtro no se lava con saliva. Me lo traes a mí.", "No me traigas héroes. Tráeme vendas.", "De noche me río sola. No es nada, es el cansancio.",
         "Respira por la nariz. El aire de aquí abajo está limpio, aprovéchalo.", "Mi mamá decía que el miedo se cura comiendo. No hay comida, así que cuídense."],
@@ -396,8 +399,9 @@ const CONFIG = {
     // sale: por dónde llegan las Pesadillas
     quienes: {
       medica: { x: -13.5, y: 0.15, z: -160.5, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-4, -150], [-4, -169], [2, -159]],
-        pide: "Hay una enfermera encerrada en la farmacia del centro médico, en Chacabuco con Pajaritos. Se llama Catalina. Tráiganla.",
-        ve: "Cierren esa puerta. Los atraje con la sirena del oxígeno. ¡Ya vienen!", va: "Estoy bien, caminen ustedes adelante. Yo los sigo." },
+        paciente: { x: -12.65, z: -160.5 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
+        pide: "Hay una doctora en la farmacia de Chacabuco. Lleva días de turno. Ni la muerte le firma la salida.",
+        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cierren esa puerta, que vienen por la sirena del oxígeno.", va: "Hora de muerte, la que diga su reloj. Ya. Caminen ustedes adelante, yo los sigo." },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
         ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
@@ -778,6 +782,9 @@ const CONFIG = {
      Cada una tiene tres puestos abiertos a la vez: arriba (fusibles), adentro (baterías) y afuera (accesos).
      Posiciones en metros del mapa; seg: lo que dura el trabajo, parado cerca (no hay que mantener la tecla) */
   avanzadas: {
+    // al ganar la torre médica la sala vota a dónde va la luz. seg: s para votar desde el primer voto · vuelve: m de la enfermería a los que se enciende
+    // avenida: r: m en que los focos de Pesadillas tienen de noche solo "quedan" de lo normal · calma: m sin hordas ni bultos de la noche · faroles: z de cada uno, en los pilares del mall
+    luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)
@@ -924,8 +931,8 @@ const CONFIG = {
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [48, -53.5, 1], [61, -51.2, 1], [68.4, -51.2, 1], [67.9, -57.4, 1]],
     bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
     cine: 43,                    // s de la cinemática
-    elias: [[22, -0.6, 1], [23.4, -1.6, 1], [33, -1.6, 1], [35.2, -7, 0.8], [38.4, -7, 0.8], [40.8, -9.6, 0.4]], // por dónde anda él desde que se para: [s, m hacia la ruta, m al lado]
-    // a quién mata cada jefe: s del golpe · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elías, La Hora Punta (sin ang)
+    elias: [[22, -0.6, 1], [23.4, -1.6, 1], [33, -1.6, 1], [35.2, -7, 0.8], [38.4, -7, 0.8], [40.8, -9.6, 0.4]], // por dónde anda Elisa desde que se para: [s, m hacia la ruta, m al lado]
+    // a quién mata cada jefe: s del golpe · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elisa, La Hora Punta (sin ang)
     caen: { ariete: { t: 27.2, ang: -0.5, r: 7 }, tendido: { t: 28.9, ang: 0.95, r: 8 }, ahogado: { t: 30.8, ang: 0.4, r: 7.5 }, sudario: { t: 32.3, ang: -0.98, r: 7.5 }, horapunta: { t: 36.4 } },
     comen: { de: 35.4, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
     aire: { de: 26, da: 6, tope: 32, vuelta: 26, gracia: 4 }, cura: 22, // cura: vida que devuelve cada bengala · aire: s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero

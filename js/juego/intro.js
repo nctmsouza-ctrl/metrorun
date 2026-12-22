@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/intro.js — reglas de «El filtro», la intro de una partida nueva:
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
-     cine     cinco runners salieron a buscarlos: Elías les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
+     cine     cinco runners salieron a buscarlos: Elisa les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
      huida    a correr del Templo al portón de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
               El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
      hecha    todos adentro, o se la saltaron: la ciudad despierta y los jugadores son los únicos runners que quedan (p.unico): habrá que reclutar más
@@ -35,7 +35,7 @@ function introCaeEn(k){
   const Q=INT_.caen[k],C=INT_.despierta;if(Q.ang===undefined){const e=introElias(Q.t);return{x:e.x,z:e.z,t:Q.t,a:Math.atan2(e.z-C.z,e.x-C.x)};}
   const a=introEn(0).a+Math.PI+Q.ang;return{x:C.x+Math.cos(a)*Q.r,z:C.z+Math.sin(a)*Q.r,t:Q.t,a};
 }
-// dónde está Elías a los t segundos de la escena, desde que se para; al final lo arrastran
+// dónde está Elisa a los t segundos de la escena, desde que se para; al final la arrastran
 function introElias(t){
   const R=INT_.elias,C=INT_.despierta,i=clamp(R.findIndex(q=>q[0]>t),1,R.length-1),p=R[i-1],q=R[t>=R[R.length-1][0]?R.length-1:i],u=clamp((t-p[0])/(q[0]-p[0]||1),0,1),k=u*u*(3-2*u),f=lerp(p[1],q[1],k),l=lerp(p[2],q[2],k);
   return{x:C.x-Math.sin(C.giro)*f+Math.cos(C.giro)*l,z:C.z-Math.cos(C.giro)*f-Math.sin(C.giro)*l};
@@ -95,7 +95,7 @@ function introPiensa(e,dt){
   if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
   const M=INT_.comen,s=p.fase===INT_F.cine?p.t:INT_.cine;
-  if(s>=M.de){ // se le tiran encima a Elías y ya no lo sueltan
+  if(s>=M.de){ // se le tiran encima a Elisa y ya no la sueltan
     const q=introElias(s),i=p.malos.indexOf(e),d=M.junto*(i%2?1:1.9),x=q.x+Math.cos(e.ang)*d,z=q.z+Math.sin(e.ang)*d,v=pesCamina(e,x,z,M.vel,dt,Math.atan2(q.z-e.z,q.x-e.x))||0;
     if(Math.hypot(x-e.x,z-e.z)<1.6&&e.pes.t>M.cada+(i%3)*0.15)pesPoner(e,INT_COME[e.pes.k]||"anda");
     e.g.position.set(e.x,e.y+(e.air||0),e.z);zAnimate(e,dt,v);if(!SIN_DIBUJO)dibujarEnemigo(e);return;

@@ -27,7 +27,7 @@ function avanzadasEmpezar(){
   AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
   avanzadaSegura(AVZ.a);
   if(AVZ.on&&AVZ.a.fase===2&&!AVZ.a.vencido)arieteTrae();
-  AVZ.luz=torreSinLuz()?-1:9999;avzLuzHasta(AVZ.luz);
+  AVZ.luz=torreSinLuz()?-1:9999;avzLuzHasta(AVZ.luz);LUZV.osc=false;LUZV.prende=0;
   for(const u of AVZ.usos){const i=USE.indexOf(u);if(i>=0)USE.splice(i,1);}
   if(AVZ.on)USE.push(...AVZ.usos);
   avzMalla().visible=AVZ.on;avzEl.hidden=true;
@@ -168,6 +168,7 @@ function avzMalla(){
     M.frustumCulled=false;e.add(M);
     foco(e,0xffb050,2.6,1.1).position.z=z-0.2;
   }
+  if(C.mall)g.add(pjMarcas()); // manos y hombros, por dentro de los accesos
   scene.add(g);return g;
 }
 function avzPintar(){
@@ -187,8 +188,8 @@ function avzPintar(){
   }
   for(const c of a.accesos){const p=P.c[c.q.id];p.visible=c.vida>0;if(p.visible){const k=1-c.vida/C.accesoVida;p.rotation.z=k*0.05*Math.sin(performance.now()/90);p.position.y=-k*0.18;}}
   P.palanca.rotation.x=a.arranque>0||a.fase===2?2.5:0.35;
-  if(P.tubos)P.tubos.count=torreSinLuz()?0:AVZ.luz>60||a.fase!==2?C.tubos.length:C.tubos.filter(p=>p[1]<AVZ.luz).length;
-  P.bit.visible=!a.leida&&a.fase<2;P.emer.visible=a.fase<2;
+  if(P.tubos)P.tubos.count=torreSinLuz()||a.luz==="avenida"?0:AVZ.luz>60||a.fase!==2?C.tubos.length:C.tubos.filter(p=>p[1]<AVZ.luz).length;
+  P.bit.visible=!a.leida&&a.fase<2;P.emer.visible=a.fase<2||a.luz==="avenida";
   Object.assign(AVZ_LUZ.t,{x:C.tablero.x,y:2.4,z:C.tablero.z,off:a.fase===2});
   P.tab.visible=a.fase<2;P.bot.visible=!a.botiquin;P.premio.visible=a.fase===2&&a.vencido&&!a.premio;
 }
@@ -247,6 +248,7 @@ function avzContar(L){
     else if(e.t==="calma")toast("LA TORRE SE CALMÓ · LO INSTALADO SIGUE AHÍ","#e8dcc0",true);
     else if(e.t==="encendida"){sfx("boom");AVZ.luz=0;guarda=true;}
     else if(e.t==="jefe")radio("ALGO ENORME VIENE "+(C.jefeViene||"POR EL SUR"),(AVZ.a.fase===2?"Volvió la luz. Y":"Todo ese ruido lo despertó:")+" algo enorme viene "+(C.jefeViene||"por el sur").toLowerCase()+". No le disparen al escudo.","#ff5060");
+    else if(e.t==="voto"||e.t==="luz"||e.t==="enfermeria"){if(luzSuceso(e))guarda=true;}
     else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
     else if(e.t==="derrota"){radio("CAYÓ EL ARIETE","Cayó. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}
@@ -271,6 +273,7 @@ function updAvanzadas(dt){
     AVZ.oido=avzZumbido();
     if(AVZ.oido>0&&(AVZ.zumba-=dt)<=0){AVZ.zumba=0.9;const v=0.012+0.07*AVZ.oido*AVZ.oido;tone(98,94,0.8,"sawtooth",v);tone(196,200,0.6,"triangle",v*0.8);}
   }else if(!enRed&&escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
+  else if(!enRed&&!paused&&escenas.current==="metro-pm01"){const L=[];avzCasa(AVZ.a,players,L);avzContar(L);} // con la torre ganada: se enciende la enfermería
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
-  avzPintar();avzPanel();
+  updLuz(dt);avzPintar();avzPanel();
 }
