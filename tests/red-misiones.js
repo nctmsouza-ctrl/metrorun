@@ -81,9 +81,9 @@ async function abrir(b, url, boton, vocacion) {
     await poner(B, jb, E.llave.x + 30, 0.2, E.llave.z - 9); await B.evaluate(() => { ZR.usos.push(['estanque', 'llave', 'colonia']); }); await wait(300); const lejos = m.estanque.votos.size;
     await poner(A, ja, E.llave.x, 0.2, E.llave.z - 1.2); await usar(A, 'MANDAR EL AGUA'); await hasta('voto', () => m.estanque.votos.size === 1); await wait(300); const vio = await B.evaluate(() => EV.e.votos.size);
     await poner(B, jb, E.llave.x + 1, 0.2, E.llave.z - 1.2); await hasta('B en la llave', () => B.evaluate(() => !!(useCur && useCur.alt && useCur.txt.startsWith('MANDAR')))); await B.keyboard.press('q'); await hasta('voto de B', () => m.estanque.votos.size === 2 || m.estanque.destino);
-    await hasta('destino', () => m.estanque.destino === 'colonia' || m.estanque.destino === 'refugio'); m.estanque.av = 0.9; await wait(500); const llave = await B.evaluate(() => [EV.e.destino, EV.e.av >= 0.9, EV.e.hay].join()), va = m.estanque.destino;
+    await hasta('destino', () => m.estanque.destino === 'colonia' || m.estanque.destino === 'refugio'); m.estanque.av = 0.9; await wait(500); const llave = await B.evaluate(() => [EV.e.destino, EV.e.av >= 0.9, EV.e.hay].join()), gana = m.estanque.destino;
     m.estanque.av = 0.99; await hasta('andando', () => m.estanque.fase === 3); await wait(500);
-    prueba('llaveYVoto', lejos === 0 && vio === 1 && llave === va + ',true,true' && await B.evaluate(() => EV.e.destino) === va && await B.evaluate(() => TUNEL.dique ? TUNEL.dique.y0 : -60) === -60 && !!partidas.salas.values().next().value.mundo.alijo.agua === (va === 'refugio'), { lejos, vio, llave, va });
+    prueba('llaveYVoto', lejos === 0 && vio === 1 && llave === gana + ',true,true' && await B.evaluate(() => EV.e.destino) === gana && await B.evaluate(() => TUNEL.dique ? TUNEL.dique.y0 : -60) === -60 && !!partidas.salas.values().next().value.mundo.alijo.agua === (gana === "refugio"), { lejos, vio, llave, gana });
     prueba('estanque', agua[0] === agua[1] && huye === 2 && jb.prog.xp + jb.prog.lvl * 1e6 > xp2 && await B.evaluate(() => EV.e.fase) === 3, { agua, huye });
 
     // ---- Feria: A lleva, B lo ve y cobra igual

@@ -25,6 +25,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Primera hora (2026-12-22, por jugar): Catalina antes que la torre, notas de los runners, puertas trancadas por dentro, voto de la luz (`?mision=voto`) y la enfermería que se enciende. Sigue: las misiones de la campaña, una a la vez.
    Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en main con la decisión de Los Topos (quitarles la zapata o cambiarla), por jugar (`?mision=conductor-topos`; `docs/refugio-y-campana.md`).
+   Misión 3 «Vía», la Cámara de Bombeo, con la grieta del Ahogado y el voto del agua: en main, por jugar (`?mision=bombeo`; `docs/refugio-y-campana.md`). Sigue la 4, la llave de Elisa. La feria no se puede jugar en el mapa real.
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
