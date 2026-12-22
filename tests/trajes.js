@@ -21,8 +21,8 @@ const PRUEBAS = {
       return d;
     }, VOC); await p.close();
     const dir = path.join(RAIZ, 'modelos', 'trajes'), T = fs.readdirSync(dir), L = T.filter(f => f.endsWith('.js')), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb)), base = f => f.replace(/\.\w+$/, '');
-    // cada vocación con sus 4 trajes y sus 3 colores de cuerpo, y cada modelo con su empaquetado (y al revés): también los de la gente y las criaturas
-    const faltan = [...VOC.flatMap(v => [1, 2, 3, 4].map(n => `t_${v}_${n}.js`).concat([12, 3, 4].map(n => `c_${v}_${n}.js`))).filter(f => !L.includes(f)), ...T.filter(f => /\.(glb|webp)$/.test(f) && !L.includes(base(f) + '.js')), ...L.filter(f => !T.includes(base(f) + '.glb') && !T.includes(base(f) + '.webp'))];
+    // cada vocación con sus 4 trajes y sus 3 colores de cuerpo, y cada modelo con su empaquetado (y al revés): también los de la gente y las criaturas. trama.js son las fotos de tela de la gente (tools/texturas/gente.py), sin modelo propio
+    const faltan = [...VOC.flatMap(v => [1, 2, 3, 4].map(n => `t_${v}_${n}.js`).concat([12, 3, 4].map(n => `c_${v}_${n}.js`))).filter(f => !L.includes(f)), ...T.filter(f => /\.(glb|webp)$/.test(f) && !L.includes(base(f) + '.js')), ...L.filter(f => f !== 'trama.js' && !T.includes(base(f) + '.glb') && !T.includes(base(f) + '.webp'))];
     return { ok: !errs.length && r.puestos === 24 && !r.malos.length && !faltan.length && peor < 3072, ...r, faltan, archivos: L.length, totalMB: +(L.reduce((a, f) => a + kb(f), 0) / 1024).toFixed(1), peorKB: peor, errores: errs };
   },
   // el agarre de las armas con cada traje: mismas exigencias que manoEnElArma (tests/regresion.js), con las armas propias, la pistola y el tubo
