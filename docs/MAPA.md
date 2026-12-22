@@ -17,6 +17,9 @@ _índice 0: la que abre el nivel 2; 1: la que abre el 3_
 ## js/config-gente.js — 4 KB, 63 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
+## js/config-contextura.js — 3 KB, 54 líneas
+_runners_
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -743,6 +746,10 @@ _percentil 97: una correa o una manguera suelta no engorda el tronco_
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
 `CARGA:6` `cargarBulto:10` `_cargaPlomo:18` `_cargaMano:25` `_cargaPose:38` `poseBulto:47` `poseBultoFP:55` `cargaMide:67`
+
+## js/juego/contextura.js — 3 KB, 35 líneas
+_ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
+`_ctxPerfil:8` `contexturaPone:13`
 
 ## js/juego/trajes.js — 16 KB, 177 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
