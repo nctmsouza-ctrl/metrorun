@@ -27,7 +27,7 @@ function partidaNueva(){
   progAparte=null;GS.clear();saveProg();
 }
 const GS={version:1,key:"cv_gs_v1",
-  save(d){if(PROBADOR.on||introNoGuarda())return false;try{localStorage.setItem(this.key,JSON.stringify(Object.assign({v:this.version},d)));return true;}catch(e){return false;}},
+  save(d){if(PROBADOR.on||introNoGuarda()||luzPide())return false;try{localStorage.setItem(this.key,JSON.stringify(Object.assign({v:this.version},d)));return true;}catch(e){return false;}},
   load(){try{const d=JSON.parse(localStorage.getItem(this.key)||"null");return d&&d.v===this.version?d:null;}catch(e){return null;}},
   clear(){try{localStorage.removeItem(this.key);}catch(e){}}};
 const CJ_=CONFIG.jugador;

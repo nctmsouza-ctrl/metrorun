@@ -64,6 +64,11 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     await C.evaluate(() => escenas.go('metro-pm01', { zone: 'base', instant: true })); await C.evaluate(E => ponerEn(st, E.x + 1, st.y, E.z - 1, 0), E);
     await hasta('solo: enciende', () => C.evaluate(() => AVZ.a.enf === true)); await hasta('solo: frase', () => dijo(C, 'toda la mugre'));  await hasta('solo: sigue Último turno', () => C.evaluate(() => RUBEN_RADIO.dichas.has('asigna_conductor')));
     prueba('soloLaPrimeraHora', R.primero === 'asigna_catalina' && !R.noRepite && R.directo === 'asigna_torre,rumbo_torre' && R.conElla === 'asigna_torre,rumbo_torre' && R.gana === 'torre_lista,voto_luz,luz_vuelve' && R.notas !== R.tachada && /reja la ando trayendo yo/.test(R.lee) && noche.join() === 'true,true,true,true,0', { R, noche });
+    // ---- ?mision=voto: parte en el tablero con la torre ganada y no toca lo guardado
+    await C.evaluate(() => localStorage.setItem('cv_gs_v1', '{"v":1,"marca":7}')); await C.goto(url + '?solo&prueba=real&mision=voto', { waitUntil: 'commit', timeout: 120000 }); await C.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    await C.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":7}'); setQuality('bajo'); setRes(480, 270); }); await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });
+    await hasta('prueba: cajita', async () => !!(await cajita(C)) && await C.evaluate(() => !!useCur && !!useCur.alt)); await C.evaluate(() => doUse()); await hasta('prueba: luz', () => C.evaluate(() => AVZ.a.luz === 'torre'));
+    prueba('directo', await C.evaluate(() => localStorage.getItem('cv_gs_v1') === '{"v":1,"marca":7}'), {});
     prueba('sinServidor', !C.errs.length, { errs: C.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: window._toasts?.slice(-5), pos: [st.x, st.y, st.z], pm: st.pm, escena: escenas.current, usa: useCur && useCur.txt, luz: AVZ.a.luz, enf: AVZ.a.enf }))), p.errs.slice(0, 4)); console.log('✗ redluz en "' + paso + '":', e.stack); }
   if (b) await b.close();

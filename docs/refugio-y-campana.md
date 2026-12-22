@@ -51,7 +51,7 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 - **Voto de la luz:** al ganarla, la sala vota una vez en el tablero de la torre, E torre (con luz, aire limpio y recarga del filtro) o Q avenida Pajaritos (focos de noche y 40 % de las Pesadillas cerca; la torre queda a media luz). Mayoría; en empate o a los 90 s decide el anfitrión. Se guarda. Las partidas con la torre ya ganada también votan.
 - **Enfermería:** se enciende la primera vez que alguien vuelve a PM-01 con la torre ganada, y queda así.
 
-Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla en `js/juego/luz-vista.js`. Prueba: `node tests/primera-hora.js`.
+Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla en `js/juego/luz-vista.js`. Probar directo, solo: `?mision=voto` (parte en el tablero con la torre ganada; no toca la partida guardada). Pruebas: `node tests/primera-hora.js`, `node tests/red-primera-hora.js`.
 
 ### «Último turno» (en bruto, hecha, por jugar)
 Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01. Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).

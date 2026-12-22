@@ -4,7 +4,7 @@
 "use strict";
 torreLuz=()=>AVZ.on?AVZ.a.luz:"";
 const pmLuz=()=>!AVZ.on||!AVZ.C.mall||!!AVZ.a.enf; // la enfermería ya tiene corriente
-const LUZV={osc:false,foco:null,prende:0,va:null,enf:null}; // osc: la torre está a media luz · foco: los de la avenida · prende: s que le quedan al parpadeo · enf: cómo es la luz de la enfermería con corriente
+const ENF_PRENDE=2.6,LUZV={osc:false,foco:null,prende:0,va:null,enf:null}; // osc: la torre está a media luz · foco: los de la avenida · prende: s que le quedan al parpadeo · enf: cómo es la luz de la enfermería con corriente
 
 /* ---- el voto: E y Q en el tablero de la torre, y una cajita que dice qué da cada lado ---- */
 const LUZ_DA={torre:["TORRE","Queda con luz y aire limpio. Adentro, el filtro se llena."],avenida:["AVENIDA","Pajaritos iluminada de noche y con menos Pesadillas. La torre queda a media luz."]};
@@ -33,9 +33,7 @@ function luzSuceso(e){
     return false;
   }
   if(e.t==="luz"){sfx("boom");toast("LUZ A LA "+LUZ_DA[e.id][0]+(e.id==="torre"?" · ADENTRO EL AIRE ES LIMPIO":" · DE NOCHE VAN A VENIR MENOS"),"#83ffd7",true);}
-  else{ // enfermeria
-    if(enMetro(players[0])){LUZV.prende=2.6;sfx("clang");}else rubenAsigna();
-  }
+  else LUZV.prende=ENF_PRENDE; // enfermeria: quien esté en la calle la ve encenderse cuando baje
   return true;
 }
 
@@ -69,6 +67,7 @@ function enfLuz(dt){
   const E=LUZV.enf||(LUZV.enf={p:l.position.clone(),d:l.distance,col:l.color.clone(),lin:enfLinterna(l)});
   let con=pmLuz();
   if(LUZV.prende>0){
+    if(LUZV.prende===ENF_PRENDE)sfx("clang");
     LUZV.prende-=dt;const t=LUZV.prende;con=t<0.5||Math.sin(t*41)+Math.sin(t*17)>0.7;
     if(con!==LUZV.va&&t>0.5)sfx("chispa",{v:0.35});
     if(t<=0){
@@ -79,6 +78,15 @@ function enfLuz(dt){
   if(con!==LUZV.va){LUZV.va=con;E.lin.visible=!con;l.distance=con?E.d:9;
     if(con){l.position.copy(E.p);l.color.copy(E.col);}else{l.position.set(54,E.p.y-2.4,-66.6);l.color.setHex(0xffc27a);}}
   l.intensity=G.base*(con?1+0.3*Math.max(0,G.va||0):0.5);
+}
+
+/* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada ---- */
+const luzPide=()=>!!AVZ.C.mall&&new URLSearchParams(location.search).get("mision")==="voto";
+function luzProbar(){
+  if(enRed||!started)return;
+  const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);
+  for(const e of enemies.slice())if(e.ari)removeEnemy(e);
+  AVZ.luz=9999;avzLuzHasta(9999);respawnAt(C.tablero.x,0.17,C.tablero.z,st.face);
 }
 
 /* ---- un cuadro (lo llama updAvanzadas) ---- */
