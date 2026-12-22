@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 109 KB, 1167 líneas
+## js/config.js — 109 KB, 1170 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -829,9 +829,9 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
 
-## js/core/audio-muestras.js — 10 KB, 136 líneas
+## js/core/audio-muestras.js — 11 KB, 149 líneas
 _criaturas_
-`MUE_SFX:6` `MUE_SIN:17` `MUE_SOLO:18` `MUE:20` `mueCarga:22` `mueBaja:27` `mueToca:33` `muestra:42` `muePaso:56` `mueBotin:62` `MUE_TIRO:65` `MUE_CARGA:69` `MUE_FIERRO:70` `muePasoArma:71` `muePegaBala:72` `mueArma:78` `mueLugar:97` `mueAmbiente:106` `mueCuerpo:118` `updMuestras:132`
+`MUE_SFX:7` `MUE_SIN:18` `MUE_SOLO:19` `MUE:21` `mueCarga:23` `mueBaja:31` `mueToca:37` `muestra:46` `MUE_VOZ_M:61` `mueQuejido:62` `muePaso:67` `mueBotin:73` `MUE_TIRO:76` `MUE_CARGA:80` `MUE_FIERRO:81` `MUE_FILO:82` `muePasoArma:83` `muePegaBala:84` `mueArma:90` `mueLugar:110` `mueAmbiente:119` `mueCuerpo:131` `updMuestras:145`
 
 ## js/juego/estado.js — 6 KB, 108 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -876,9 +876,9 @@ _aire de un jugador. ahogo, desmayo, caido y muerto son segundos que faltan (0 =
 _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servidor_
 `INF_:6` `infecta:9` `muerde:14` `infeccionPaso:19` `infeccionFrena:28`
 
-## js/juego/enfermeria.js — 2 KB, 32 líneas
+## js/juego/enfermeria.js — 3 KB, 35 líneas
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
-`ENF_:6` `enfermeriaUsar:13` `enfermeriaTrae:27`
+`ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
 ## js/juego/taller.js — 8 KB, 128 líneas
 _un tiro o golpe más; false si es de fuego y está rota: no dispara_
@@ -1056,9 +1056,9 @@ _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo
 _g: lo guardado. Quien estaba abajo al cerrar el juego vuelve a encontrarla_
 `FIL_:8` `nuevoFiltro:10` `filReja:21` `FIL_RASTRO:24` `filUsar:32` `filLimpia:47` `filNace:48` `filPuebla:49` `filLlegan:55` `filDecide:60` `filFuria:61` `filPaso:64` `filCalma:89` `FIL_HACE:113` `filPiensa:138` `filPrepara:144`
 
-## js/juego/senal.js — 17 KB, 194 líneas
+## js/juego/senal.js — 17 KB, 196 líneas
 _g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, con la conexión adelantada_
-`SEN_:10` `nuevaSenal:14` `senCalle:36` `senUsar:42` `senCae:63` `senLimpia:77` `senNace:78` `senOla:80` `senDespierta:82` `senDuerme:89` `senPaso:92` `senTemplo:103` `senCarrera:133` `senGrupos:158` `senAgua:172` `conPruebaSenal:192`
+`SEN_:10` `nuevaSenal:14` `senCalle:38` `senUsar:44` `senCae:65` `senLimpia:79` `senNace:80` `senOla:82` `senDespierta:84` `senDuerme:91` `senPaso:94` `senTemplo:105` `senCarrera:135` `senGrupos:160` `senAgua:174` `conPruebaSenal:194`
 
 ## js/juego/caceria.js — 11 KB, 147 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
@@ -1238,7 +1238,7 @@ _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, pre
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `updConductor:183` `conTren:210`
 
-## js/juego/zonas-vista.js — 7 KB, 103 líneas
+## js/juego/zonas-vista.js — 6 KB, 103 líneas
 _al hablarle a alguien: true si era para entregarle la misión_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:29` `zonaSuceso:34` `zonaEntrega:56` `zonaLinea:58` `zonaLineas:64` `zonaFaltan:75` `zonaMapa:79` `updZonasPM:87`
 

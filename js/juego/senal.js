@@ -30,6 +30,8 @@ const senVivo=j=>j.st.hp>0&&!j.st.inmovil;
 const senArriba=s=>senZona(s)&&s.y>SEN_.antena.y-2.5&&Math.hypot(s.x-SEN_.antena.x,s.z-SEN_.antena.z)<16;
 const senJunto=(j,r=SEN_.antena.r)=>senVivo(j)&&Math.hypot(j.st.x-SEN_.antena.x,j.st.z-SEN_.antena.z)<=r&&Math.abs(j.st.y-SEN_.antena.y)<2;
 const senCerca=(j,q,m=0)=>senVivo(j)&&enMetro(j)&&Math.hypot(j.st.x-q.x,j.st.z-q.z)<=q.r+m&&Math.abs(j.st.y-q.y)<2.6;
+// lo que la sala subió al tren mejora la enfermería (enfermeria.js) o el taller (taller.js). Sale de la misión en cada paso, así vale también para quien ya había votado
+const senalDon=(A,p)=>{A.lleva=p.lleva;};
 const senListo=p=>SEN_.jefes.every(q=>!q.quien||p.venc.includes(q.id)); // sin jefes pendientes
 // lo que cambia en la calle con lo que la sala decidió en las otras misiones. Sin dato, valor neutro: "" o false
 let senMis=()=>MISR; // en el navegador, las de esta partida (senal-vista.js)

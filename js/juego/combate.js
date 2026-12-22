@@ -126,7 +126,7 @@ st.hp-=dmg;
 st.invuln=0.55;
 st.shake=Math.max(st.shake,0.25);
 if(j.local)flashK=1;
-sfx("hurt");
+sfx("hurt",{dano:dmg});
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
     if(introCae(j)||senCae(j))return; // en la huida se vuelve a la última bengala

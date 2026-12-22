@@ -112,7 +112,7 @@ function redPasoMisiones(w,js,dt){
     senAbre(m.senal,m.filtro);ev.senal.push(...senPaso(m.senal,dt,js));
     for(const e of ev.senal)if(e.t==="hecha"){e.xp={};for(const j of js){e.xp[j.id]=SEN_.xp;if(sumarXP(j.prog,SEN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     ev.caceria.push(...cazPaso(m.caceria,dt,js,w.alijo));
-    zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);
+    zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);senalDon(w.alijo,m.senal);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
