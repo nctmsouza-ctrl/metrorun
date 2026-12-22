@@ -1,5 +1,5 @@
 # Metrorunners · tools/blender/npc/gente.py — taller de la gente del lore: prendas, tocados, máscaras y equipo que se combinan por persona, con las piezas de personajes.py.
-# Las personas (quién es cada una y qué lleva) están en runners.py, topos.py y comunidades.py. Afuera el aire está contaminado: todos llevan la cara tapada, sin neón y sin cliché.
+# Las personas (quién es cada una y qué lleva) están en runners.py, topos.py, comunidades.py y comunidades2.py. Afuera el aire está contaminado: todos llevan la cara tapada, sin neón y sin cliché.
 # Uso (desde la raíz del repo): blender -b -P tools/blender/npc/gente.py -- <persona> <carpeta .glb> [lamina.png] [retrato.jpg]
 #   deja p_<persona>.glb en modelos/trajes; luego: npm run trajes p_<persona>. En el juego: CONFIG.gente (js/config-gente.js)
 import sys, os, math
@@ -51,7 +51,7 @@ def antiparra(marco="#2a2d30", lente="#8a7a52", alto=0.0245, correa="#33373a", a
 
 
 def lentes(c="#3a332c", r=0.0205):
-    f = F(8); [f.toro((s * 0.034, 0.101, 1.472), r, 0.0021, RX(PI / 2), n=22, m=5) for s in (-1, 1)]; f.tubo([(-0.013, 0.102, 1.475), (0, 0.106, 1.479), (0.013, 0.102, 1.475)], 0.002)
+    f = F(5); [f.toro((s * 0.034, 0.101, 1.472), r, 0.0021, RX(PI / 2), n=18, m=4) for s in (-1, 1)]; f.tubo([(-0.013, 0.102, 1.475), (0, 0.106, 1.479), (0.013, 0.102, 1.475)], 0.002)
     for s in (-1, 1): f.tubo([(s * 0.055, 0.1, 1.474), (s * 0.08, 0.075, 1.477), (s * 0.0875, 0.005, 1.475)], 0.0019)
     duro("lentes", f, c, r_fijo("head"), liso=True, mat="plastico")
 
@@ -100,7 +100,7 @@ def casco(c, c2=None, foco=True, barbiquejo=True, vivo=None):
     duro("casco", f, col, r_fijo("head"), mat="plastico")
     if foco: frontal((0, 0.133, 1.543), 0.1105, 1.538)
     if barbiquejo:
-        for s in (-1, 1): duro("barbiq", F(6).tubo([(s * 0.102, 0.01, 1.49), (s * 0.095, 0.02, 1.44), (s * 0.07, 0.035, 1.385), (s * 0.03, 0.05, 1.352)], 0.0034), "#23262a", r_fijo("head"), liso=True)
+        for s in (-1, 1): duro("barbiq", F(5).tubo([(s * 0.102, 0.01, 1.49), (s * 0.095, 0.02, 1.44), (s * 0.07, 0.035, 1.385), (s * 0.03, 0.05, 1.352)], 0.0034), "#23262a", r_fijo("head"), liso=True)
 
 
 def frontal(c=(0, 0.108, 1.535), r=0.1, z=1.53, color="#2b2e31"):
@@ -269,13 +269,13 @@ def codera(c, lados=(-1, 1), z=0.85, alto=0.13):
 
 def canillera(tp, c, lados=(-1, 1)):
     for s in lados:
-        duro("canillera", banda(tp, (s * LX, 0, 0.3), (0, 0, 1), (0, 1, 0), -1.0, 1.0, 0.145, 0.008, sep=0.005, n=14, rmax=0.076), c, r_piernas, mat="plastico")
+        duro("canillera", banda(tp, (s * LX, 0, 0.3), (0, 0, 1), (0, 1, 0), -0.78, 0.78, 0.145, 0.008, sep=0.005, n=14, rmax=0.076), c, r_piernas, mat="plastico")
         for z in (0.25, 0.355): duro("amarraP", banda(tp, (s * LX, 0, z), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.018, 0.003, sep=0.0145, n=18, rmax=0.076), "#26292c", r_piernas, mat="nailon")
 
 
 # ------------------------------------------------------------------ salida
 def hace(nombre, sal, lam="", ret=""):
-    import runners, topos, comunidades   # cada una se anota en GENTE
+    import runners, topos, comunidades, comunidades2   # cada una se anota en GENTE
     import gente as G
     fn, fuerza, tex = G.GENTE[nombre]; os.environ.setdefault("CV_TEXTURA", str(tex)); P.CUE += 0.006; n = sum(map(ord, nombre))
     k = fuerza; S.CUERPO.update({"f": k, "sh": round(0.03 * k, 4), "lg": round(0.014 * k, 4), "pie": round(0.08 * k, 4), "t": {h: [round(1 + (a - 1) * k, 4), round(1 + (b - 1) * k, 4)] for h, (a, b) in C.TRONCO.items()}, "m": {h: round(1 + (v - 1) * k * 0.7, 4) for h, v in C.MIEMBRO.items()}})

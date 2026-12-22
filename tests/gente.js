@@ -23,13 +23,13 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         for (let i = 0; i < P.count; i += 7) { v.fromBufferAttribute(P, i); m.applyBoneTransform(i, v); B.expandByPoint(m.localToWorld(v)); }
         B.getSize(v); scene.remove(K.player); if (!(v.y > 1.45 && v.y < 2.35 && v.x < 1.3 && v.z < 1.5)) d.malos.push(id + ' deforme ' + [v.x, v.y, v.z].map(n => n.toFixed(2)));
       }
-      // en cada grupo, los seis primeros son personas distintas; en Los Topos caben los siete del campamento
-      for (const c of COMUNIDADES) { const n = c.cfg.id === 'topos' ? 7 : 6; for (let g = 0; g < 4; g++) if (new Set(Array.from({ length: n }, (_, i) => humCuerpo(c.cfg.id, g, i))).size !== n) d.malos.push(c.cfg.id + ' se repite'); }
+      // en cada grupo, los ocho de una guardia son personas distintas; en Los Topos caben los siete del campamento
+      for (const c of COMUNIDADES) { const n = c.cfg.id === 'topos' ? 7 : 8; for (let g = 0; g < 4; g++) if (new Set(Array.from({ length: n }, (_, i) => humCuerpo(c.cfg.id, g, i))).size !== n) d.malos.push(c.cfg.id + ' se repite'); }
       const E = introElenco(), I = [introCuerpo('el', E.lider, 2), ...[0, 1, 2, 3].map(introCuaUno)].map(c => c.K.voc); d.intro = I.join(); if (d.intro !== Object.keys(CONFIG.gente.runners).join()) d.malos.push('intro');
       return d;
     });
     for (const id of r.intro.split(',')) if (!fs.existsSync(path.join(RAIZ, 'img/retratos/runner-' + id + '.jpg'))) r.malos.push('sin retrato ' + id);
-    ok = !errs.length && !r.malos.length && r.cuerpos === 30; console.log((ok ? '✔' : '✗') + ' gente ' + JSON.stringify({ ...r, errores: errs }));
+    ok = !errs.length && !r.malos.length && r.cuerpos === 42; console.log((ok ? '✔' : '✗') + ' gente ' + JSON.stringify({ ...r, errores: errs }));
   } catch (e) { console.log('✗ gente ' + e.message); } finally { await b.close(); }
   process.exit(ok ? 0 : 1);
 })();

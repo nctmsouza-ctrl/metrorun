@@ -1,6 +1,6 @@
 /* Metrorunners · js/config-gente.js — la gente del lore con cuerpo propio, por grupo: los runners que no volvieron, Los Topos y las tres comunidades armadas.
-   id: [nombre, edad, quién es]. El id es el del cuerpo (modelos/trajes/p_<id>.js, lo hace tools/blender/npc/gente.py). En una patrulla nadie se repite: el que va en
-   el puesto i lleva el cuerpo i del grupo, así que cada grupo necesita al menos seis (js/juego/humanos.js). Los de PM-01 están en CONFIG.oficios.
+   id: [nombre, edad, quién es]. El id es el del cuerpo (modelos/trajes/p_<id>.js, lo hace tools/blender/npc/gente.py). En una patrulla o una guardia nadie se repite: cada
+   puesto lleva el cuerpo que sigue en la lista del grupo, así que cada comunidad necesita al menos ocho (js/juego/humanos.js). Los de PM-01 están en CONFIG.oficios.
    Script clásico: va después de config.js. Se carga también en Node. */
 "use strict";
 CONFIG.gente={
@@ -24,27 +24,39 @@ CONFIG.gente={
     benjamin:["Benjamín Toro",22,"Voluntario"],
     gladys:["Gladys Huenchumán",49,"Vecina que organiza las guardias"],
     wilner:["Wilner Joseph",35,"Mecánico de los carros"],
-    tito:["Tito Lagos",66,"Bombero honorario"]},
+    tito:["Tito Lagos",66,"Bombero honorario"],
+    soledad:["Soledad Paillal",44,"La de la ambulancia"],
+    rodrigo:["Rodrigo Tapia",40,"Rescate en altura"],
+    mireya:["Mireya Vargas",57,"La cocina del cuartel"],
+    kevin:["Kevin Muñoz",24,"Aspirante"]},
   instituto:{
     marcela:["Marcela Fuentes",53,"Inspectora general"],
     cristobal:["Cristóbal Araya",38,"Profesor de educación física"],
     hernan:["Hernán Cayul",61,"Auxiliar"],
     antonia:["Antonia Vera",21,"Exalumna, volvió por su hermano"],
     bastian:["Bastián Vera",20,"El hermano de Antonia"],
-    daniela:["Daniela Rossel",42,"Profesora de química"]},
+    daniela:["Daniela Rossel",42,"Profesora de química"],
+    patricio:["Patricio Lillo",45,"Profesor de música"],
+    rosalba:["Rosalba Quilodrán",36,"La del comedor"],
+    yulimar:["Yulimar Rondón",30,"Profesora de biología"],
+    oscar:["Óscar Nilo",67,"Portero"]},
   estadio:{
     ximena:["Ximena Bravo",45,"La que manda en las graderías"],
     maicol:["Maicol Retamal",27,"De la barra"],
     lucho:["Lucho Pizarro",62,"Canchero"],
     yerko:["Yerko Salinas",33,"Guardia, arquero suplente"],
     camila:["Camila Ñanco",29,"Arquera"],
-    quispe:["Efraín Quispe",36,"Vendía en la puerta"]}
+    quispe:["Efraín Quispe",36,"Vendía en la puerta"],
+    nelson:["Nelson Pavez",50,"Utilero"],
+    deyanira:["Deyanira Cuesta",34,"Kinesióloga del club"],
+    franco:["Franco Ibacache",23,"De la juvenil"],
+    ruth:["Ruth Alarcón",55,"Boletera del estadio"]}
 };
 // cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre
 for(const [voc,ids] of Object.entries({
-  atleta:["elisa","benjamin","antonia","camila","cristobal","nahuel"],
-  ingeniero:["manuel","boris","wilner","yerko","osvaldo","rene"],
-  medica:["marin","yasna","daniela","ivonne","marcela"],
-  grafitera:["ariel","bastian","maicol","jacqueline"],
-  cantante:["giuliano","ximena","quispe"]
+  atleta:["elisa","benjamin","antonia","camila","cristobal","nahuel","rodrigo","franco"],
+  ingeniero:["manuel","boris","wilner","yerko","osvaldo","rene","nelson","kevin"],
+  medica:["marin","yasna","daniela","ivonne","marcela","soledad","deyanira"],
+  grafitera:["ariel","bastian","maicol","jacqueline","yulimar"],
+  cantante:["giuliano","ximena","quispe","patricio"]
 }))for(const id of ids)if(CONFIG.parkour[voc])CONFIG.parkour[id]=CONFIG.parkour[voc];

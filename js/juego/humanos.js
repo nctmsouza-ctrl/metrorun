@@ -122,8 +122,8 @@ function humRonda(n,C,g){
   return P.length>=3?P:null;
 }
 const humCodigo=(ci,arma,cuerpo,vet)=>ci+"|"+arma+"|"+cuerpo+(vet?"|v":"");
-// quién va en cada puesto: el i del grupo lleva el cuerpo i, así nadie se repite en una patrulla (CONFIG.gente)
-const humCuerpo=(id,g,i)=>{const L=Object.keys(CONFIG.gente[id]);return L[(i+g*2)%L.length];};
+// quién va en cada puesto: el que sigue en la lista de su comunidad, así nadie se repite en una patrulla ni en la guardia (CONFIG.gente)
+const humCuerpo=(id,g,i)=>{const L=Object.keys(CONFIG.gente[id]);return L[(i+g*6)%L.length];};
 function humAparece(c,s,T){
   const K=COMUNIDADES[c.ci],C=K.cfg,g=c.gr[s.g],n=navDe(c.ci);
   let x,z;

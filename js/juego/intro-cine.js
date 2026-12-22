@@ -75,7 +75,7 @@ function introManos(t,dt,E,tm,corte){
   const s=suave,K=E.K,w=(o,v)=>{o.updateWorldMatrix(true,false);return v.setFromMatrixPosition(o.matrixWorld);},de=(o,x,y,z,v)=>{o.updateWorldMatrix(true,false);return o.localToWorld(v.set(x,y,z));};
   const pecho=w(CUERPO.chest,_manC).clone(),hE=w(K.head,_manH).clone(),hombro=[CUERPO.armL.sh,CUERPO.armR.sh].map(o=>w(o,new THREE.Vector3())).sort((a,b)=>a.distanceTo(hE)-b.distanceTo(hE))[0];pecho.y+=0.13;hombro.y+=0.1;
   const yo=w(CUERPO.head,_manP).clone(),pov=tm===1||tm===3,cam3=(x,y,z,v)=>pov?camera.localToWorld(v.set(x,y,z)):v.copy(yo).add(_manU.set(0,0.13,0)); // mi cara: desde mis ojos, justo delante de la cámara
-  const suCara=de(K.head,0,0.06,-0.17,_manE).clone(),chaleco=de(K.chest,0.09,0.02,-0.17,new THREE.Vector3()),r=introRemece(t);
+  const suCara=de(K.head,0,0.09,-0.178,_manE).clone(),chaleco=de(K.chest,0.09,0.02,-0.17,new THREE.Vector3()),r=introRemece(t);
   // la muñeca queda más atrás que los dedos, hacia su hombro: así toma las cosas con la mano y no con el antebrazo
   const atras=(izq,v,m)=>v.addScaledVector(_manU.subVectors(w(izq?K.armL.sh:K.armR.sh,_manH),v).normalize(),m);
   let kR=9,kL=9;const R=_manR,L=_manL;

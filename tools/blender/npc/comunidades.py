@@ -1,4 +1,4 @@
-# Metrorunners · tools/blender/npc/comunidades.py — las tres comunidades armadas, seis personas cada una. Cada grupo se reconoce de lejos por lo que tenía a mano en su refugio:
+# Metrorunners · tools/blender/npc/comunidades.py — las tres comunidades armadas, diez personas cada una (las otras cuatro, en comunidades2.py). Cada grupo se reconoce de lejos por lo que tenía a mano en su refugio:
 #   Bomberos (cuartel de 5 de Abril): chaquetas de incendio color arena o negro con huincha · Instituto (Esquina Blanca): azul marino de uniforme, buzo y cotonas ·
 #   Estadio (municipal): burdeo y crema de camarín, protecciones de cancha en los brazos. Sin logos ni marcas.
 from gente import *
@@ -115,7 +115,7 @@ def maicol():   # Maicol Retamal, 27, de la barra: chaqueta deportiva burdeo y c
 @persona("lucho", 0.88)
 def lucho():   # Luis «Lucho» Pizarro, 62, canchero: sombrero de ala, botas de agua y cortaviento verde pasto
     V, V2 = "#5a6a4a", "#434f37"; cabeza("#b17a56", "#a8a298", ceno=0.35, cejas="#9a938a", barba=0.75, iris="#3a2a1c", melena_kw=dict(n=50, vol=0.3, grosor=0.01, frente=0.8, lados=-0.1, nuca=-0.5, sem=2.0)); edad(1.0); pescador("#8a8262", "#756d50"); respira("tubo", "#3a3a35", "#6e2a33", CRE); manos("#8c7a56", "#6f6044", estilo="obra")
-    pierna("#4f4a42", 12, r=1.04, bota="#3f4a3a", suela="#23281f", cana=0.3, cordones=False, mat_bota="plastico", mug="#4f3c28"); t = chaqueta(V, V2, 12, 0.178, 0.124, mat="nailon", panza=1.1, cuello=0.03, mug="#4f3c28", largo=0.08); bolsillos(t, V, V2, 0.97, 0.11, 0.09, 0.09); canana(t, CUERO2, BUR); colgado("cuerda", -0.215, 0.0); colgado("cantimplora", 0.21, 0.03)
+    pierna("#4f4a42", 12, r=1.04, bota="#3f4a3a", suela="#23281f", cana=0.3, cordones=False, mat_bota="plastico", mug="#4f3c28"); t = chaqueta(V, V2, 12, 0.178, 0.124, mat="gabardina", panza=1.1, cuello=0.03, mug="#4f3c28", largo=0.08); bolsillos(t, V, V2, 0.97, 0.11, 0.09, 0.09); canana(t, CUERO2, BUR); colgado("cuerda", -0.215, 0.0); colgado("cantimplora", 0.21, 0.03)
 
 
 @persona("yerko", 1.2)

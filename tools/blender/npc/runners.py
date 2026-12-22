@@ -10,10 +10,10 @@ def elisa():
     PIEL, PELO, N, N2 = "#b57f5e", "#2b1c15", "#b5592b", "#83401f"
     cabeza(PIEL, PELO, ceno=0.45, cejas="#20150f", fem=True, iris="#4b3220", melena_kw=dict(n=64, vol=0.55, grosor=0.0125, frente=0.78, lados=-0.12, nuca=-0.5, sem=1.0))
     edad(0.4); trenza(PELO, atras=True); respira("boca", "#2b2e30")
-    duro("cintillo", F().toro((0, -0.02, 1.54), 0.0955, 0.005, RX(0.12), (1, 1.12, 2.8), n=34, m=6), "#7d2f25", r_fijo("head"), liso=True, mat="tela")
+    duro("cintillo", F().toro((0, -0.02, 1.54), 0.0955, 0.004, RX(0.12), (1, 1.12, 2.6), n=30, m=5), "#7d2f25", r_fijo("head"), liso=True, mat="tela")
     manos("#33363a", "#25282b", estilo="tecnico")
     tp = pierna("#2f3439", 3, r=0.95, bota="#8d877a", suela="#b5592b", cana=0.135, puntera="#5c574d", mat_bota="tela", fem=True, rod=None, parche_="#4a4038")
-    franja(tp, "#8d9399", 0.24, 0.72, 0.016); canillera(tp, "#6d675c", (-1,))
+    franja(tp, "#8d9399", 0.24, 0.72, 0.016);
     pin = lambda p, n: N2 if p.y < -0.02 and p.z > 1.2 else (REFLE if p.y < -0.03 and abs(p.z - 1.14) < 0.012 else None)
     t = chaqueta(N, N2, 4, 0.158, 0.104, fem=True, abre=0.045, camisa=lambda p, n: (*hexc("#54585a" if p.z > 1.0 else "#4a4e50"), "algodon"), pinta=pin, cuello=0.027, mat="gabardina", mug="#3a2a20")
     bengalas(t, (0.082, 0.102, 0.122), 1.1); radio_pecho(t, -0.1, 1.14); S.credencial(t, 0.0, 1.05); cinturon(t, 0.885, "#33363a", 0.034, METAL2)
@@ -33,7 +33,7 @@ def manuel():
     colgado("llave", -0.215, 0.0); tirantes(t, "#2b2622", 0.1, 0.034)
     # a la espalda: caja de fierro con el generador chico y un rollo de cable
     duro("cajaG", F().caja((0, -0.215, 1.05), (0.3, 0.15, 0.32), 0.02), sucio(lambda p, n: "#26292c" if p.y < -0.285 and abs(p.x) < 0.1 and 0.97 < p.z < 1.1 and int(p.z * 130) % 2 else "#7a4a2c", 2, "#1d1a17"), r_fijo("pack"), mat="metal")
-    f = F(); [f.toro((0, -0.302, 1.06), 0.082 - 0.012 * i, 0.0085, RX(PI / 2), n=26, m=6) for i in range(3)]; duro("cableG", f, "#1c1e20", r_fijo("pack"), liso=True, mat="goma"); duro("asaG", F(8).tubo([(-0.09, -0.215, 1.2), (-0.085, -0.215, 1.245), (0.085, -0.215, 1.245), (0.09, -0.215, 1.2)], 0.0095), "#8d9399", r_fijo("pack"), liso=True, mat="metal")
+    f = F(); [f.toro((0, -0.302, 1.06), 0.082 - 0.012 * i, 0.0085, RX(PI / 2), n=18, m=5) for i in range(3)]; duro("cableG", f, "#1c1e20", r_fijo("pack"), liso=True, mat="goma"); duro("asaG", F(6).tubo([(-0.09, -0.215, 1.2), (-0.085, -0.215, 1.245), (0.085, -0.215, 1.245), (0.09, -0.215, 1.2)], 0.0095), "#8d9399", r_fijo("pack"), liso=True, mat="metal")
 
 
 @persona("marin", 0.85, 2048)
@@ -51,7 +51,7 @@ def marin():
     tm = arbol(partes("manga")); duro("brazal", banda(tm, (-AX, 0, 1.03), (0, 0, 1), (-1, 0, 0), 0, 2 * PI, 0.07, 0.004, sep=0.003, n=20, rmax=0.13), lambda p, n: "#4f9a74" if p.x < -AX and max(abs(p.y), abs(p.z - 1.03)) < 0.022 and min(abs(p.y), abs(p.z - 1.03)) < 0.0075 else B, r_brazo, mat="algodon")
     correa_cruzada(t, (-0.115, 0, 1.262), (0.165, 0, 0.95), "#2f3a37", 0.036); colgado("bolso", 0.2, 0.05, "#c4bfae")
     tirantes(t, "#26302d", 0.09, 0.028); mochila_("#3a4a46", "#2a3633", 0.24, 0.27, z=1.04); f = F(14); f.cil((-0.24, -0.18, 1.225), (0.24, -0.18, 1.225), 0.052); blando("camillaL", f, LONA, r_fijo("pack"), tris=520, voxel=0.005, suav=2, pliegue=pliegues(0.004, 12, 30, 1))
-    f = F(8); [f.cil((-0.3, -0.18 + d, 1.225 + d), (0.3, -0.18 + d, 1.225 + d), 0.0105) for d in (-0.012, 0.018)]; duro("camillaPalo", f, "#a8a698", r_fijo("pack"), mat="metal"); duro("amarrasC", F().toro((-0.12, -0.18, 1.225), 0.055, 0.006, RY(PI / 2), n=22, m=5).toro((0.12, -0.18, 1.225), 0.055, 0.006, RY(PI / 2), n=22, m=5), CUERO2, r_fijo("pack"), liso=True)
+    f = F(8); [f.cil((-0.3, -0.18 + d, 1.225 + d), (0.3, -0.18 + d, 1.225 + d), 0.0105) for d in (-0.012, 0.018)]; duro("camillaPalo", f, "#a8a698", r_fijo("pack"), mat="metal"); duro("amarrasC", F().toro((-0.12, -0.18, 1.225), 0.055, 0.006, RY(PI / 2), n=18, m=5).toro((0.12, -0.18, 1.225), 0.055, 0.006, RY(PI / 2), n=18, m=5), CUERO2, r_fijo("pack"), liso=True)
 
 
 @persona("ariel", 0.74, 2048)
@@ -85,7 +85,7 @@ def giuliano():
     t = chaqueta(K, K2, 8, 0.174, 0.116, abre=0.036, camisa=cuadros("#7a7468", "#8a3f3a", "#2c2a2a", 0.03), mat="cuero", cuello=0.02, mug="#1f1813")
     f = F(); f.toro((0, -0.012, 1.305), 0.085, 0.029, RX(-0.24), (1.05, 1.08, 1.35), n=36, m=10)
     for s in (-1, 1): f.tubo([(s * 0.075, 0.05, 1.3), (s * 0.072, 0.098, 1.25), (s * 0.06, 0.125, 1.19)], [0.027, 0.023, 0.011])
-    blando("chiporro", f, L_, r_torso, tris=1200, voxel=0.0045, suav=1, pliegue=pliegues(0.005, 120, 120, 2), mat="lana")
+    blando("chiporro", f, L_, r_torso, tris=950, voxel=0.0045, suav=1, pliegue=pliegues(0.005, 120, 120, 2), mat="lana")
     bolsillos(t, K, K2, 0.96, 0.115, 0.08, 0.075, broche="#b08a3c"); cinturon(t, 0.883, "#231a15", 0.036); S.credencial(t, 0.0, 1.08); tirantes(t, "#231a15", 0.095, 0.03)
     # radio de campaña con antena y audífonos al cuello
     def rad(p, n):

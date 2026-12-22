@@ -27,7 +27,7 @@ def credencial(t, x=0.0, z=1.095, cuello=0.0):
     y = toca(t, (x, 0, z), (0, 1, 0)).y + 0.01
     for s in (-1, 1):
         pts = [(s * (0.062 + cuello), 0.02, 1.312)] + [tuple(toca(t, (s * k + x * (1 - k / 0.06), 0, zz), (0, 1, 0)) + Vector((0, 0.005, 0))) for k, zz in ((0.052, 1.262), (0.038, 1.215), (0.02, 1.165))] + [(x, y, z + 0.043)]
-        duro("cinta", F(6).tubo(pts, 0.0035), "#a33a2c", r_torso, liso=True)
+        duro("cinta", F(4).tubo(pts, 0.0035), "#a33a2c", r_torso, liso=True)
     def col(p, n):
         u, v = p.x - x, p.z - z
         if v > 0.02: return "#a33a2c"

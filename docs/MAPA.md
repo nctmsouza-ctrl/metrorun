@@ -14,7 +14,7 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 10 KB, 107 líneas
 _índice 0: la que abre el nivel 2; 1: la que abre el 3_
 
-## js/config-gente.js — 3 KB, 51 líneas
+## js/config-gente.js — 4 KB, 63 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
 ## js/juego/botin.js — 8 KB, 160 líneas
