@@ -78,7 +78,7 @@ function prepararRefugio(){
   if(escenas.current!=="superficie")return;
   compilarEn(escenas.metroScene);prepararRefugio.listo=true;
 }
-if(!SIN_DIBUJO){acabadoCapas();acabadoBordes(scene);acabadoBordes(escenas.metroScene);}
+if(!SIN_DIBUJO){acabadoCapas();acabadoPasos(AQM);acabadoPasos(TVM);acabadoBordes(scene);acabadoBordes(escenas.metroScene);}
 window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,

@@ -10,7 +10,7 @@ const ACAB_COLOR=`float acL=1.-smoothstep(6.,22.,length(vViewPosition));float ac
 float acS=smoothstep(.6,.72,acN(vAcab*5.+20.)*.62+acN(vAcab*21.+4.)*.38);
 diffuseColor.rgb*=mix(1.1,.74,smoothstep(.3,.78,acG))*(1.+(acF-.5)*.16*acL);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.05,.036,.024),acS*.45);`,
   ACAB_RUGO=`roughnessFactor=clamp(roughnessFactor+(acG-.45)*.34+acS*.22+(acF-.5)*.1*acL,.08,1.);`;
-function acabadoSombrea(s,mundo){
+function acabadoSombrea(s,mundo){if(s.vertexShader.includes("vAcab"))return; // ya lo lleva
   s.vertexShader="varying vec3 vAcab;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
 {mat4 acM=modelMatrix;
 #ifdef USE_INSTANCING
@@ -24,10 +24,12 @@ if(!SIN_DIBUJO&&THREE.MeshStandardMaterial)for(const p of [THREE.MeshStandardMat
 // hojas, mallas y rejas recortadas: con muestras múltiples el borde sale fino en vez de aserrado, y de lejos no se deshacen
 function acabadoBordes(raiz){const v=new Set();raiz.traverse(o=>{for(const m of [].concat(o.material||[]))if(m.alphaTest>0&&!m.transparent&&!m.alphaToCoverage&&!v.has(m)){v.add(m);m.alphaToCoverage=true;m.needsUpdate=true;}});return v.size;}
 // lo que queda justo a la misma altura parpadea: cada suelo se empuja un poco hacia atrás según qué va debajo de qué
-// dos piezas del mismo material y distinto color también se separan: el color decide cuál queda delante (a 50 m equivale a menos de 1 cm)
-if(!SIN_DIBUJO&&THREE.ShaderChunk)THREE.ShaderChunk.project_vertex+="\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )\ngl_Position.z-=gl_Position.w*fract(dot(color.rgb,vec3(12.99,78.23,37.72)))*8e-7;\n#endif\n";
+// dos piezas del mismo material y distinto color también se separan: el color decide cuál queda delante (a 50 m equivale a menos de 2 cm)
+if(!SIN_DIBUJO&&THREE.ShaderChunk)THREE.ShaderChunk.project_vertex+="\n#if defined( USE_COLOR ) || defined( USE_COLOR_ALPHA )\ngl_Position.z-=gl_Position.w*fract(dot(color.rgb,vec3(70.9,4.4,81.29)))*1.6e-6;\n#endif\n";
 const ACAB_CAPA={VR_TIE:4,VR_PAS:3.5,VR_BAL:3,LJ_MEM:3,G:2.5,PZ_ASF:2,PZ_PAR:1.5,PZ_HOR:1,R:0.5,Q:0.5};
 function acabadoCapas(){for(const k in ACAB_CAPA)for(const q in MATB)if(q===k||q.startsWith(k+"|"))acabadoCapa(MATB[q],ACAB_CAPA[k]);acabadoCapa(floor.material,5);}
+// materiales distintos con el mismo color: cada uno queda un pasito más atrás (a 50 m, 1,5 mm por paso)
+function acabadoPasos(M){let n=1;for(const k in M){const m=M[k];if(m&&m.isMaterial&&!m.polygonOffset&&!m.transparent){m.polygonOffset=true;m.polygonOffsetFactor=0;m.polygonOffsetUnits=n++;m.needsUpdate=true;}}}
 function acabadoCapa(m,n){if(!m||m.polygonOffset)return;m.polygonOffset=true;m.polygonOffsetFactor=n*0.5;m.polygonOffsetUnits=n*2;m.needsUpdate=true;}
 // caja con los cantos matados (hasta 2 cm): la luz corre por el filo y deja de verse como un cubo. Mismas medidas que BoxGeometry
 function cajaBisel(w,h,d,b=Math.min(0.02,Math.min(w,h,d)*0.16)){if(SIN_DIBUJO)return new THREE.BoxGeometry(w,h,d);

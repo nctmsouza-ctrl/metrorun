@@ -15,18 +15,18 @@ const dir = path.resolve(process.argv[2] || path.join(__dirname, '..')), TOPE = 
     await p.waitForFunction(() => window.__cv, null, { timeout: 240000, polling: 250 });
     await p.evaluate(() => { $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started && ENTORNO.paso >= 0, null, { timeout: 60000, polling: 250 });
     const r = await p.evaluate(() => {
-      const R = {}, V = [0, 1, 2].map(() => new THREE.Vector3()), S = 0.25, G = new Map(), A = {}, EJE = ['x', 'y', 'z']; let mal = 0; scene.updateMatrixWorld(true);
-      // dos caras a menos de 4 mm, del mismo lado, con la misma capa y casi el mismo color de desempate
-      scene.traverse(o => { const m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !g || !g.attributes.position || Array.isArray(m) || m.transparent || m.blending !== 1) return;
+      const R = {}, V = [0, 1, 2].map(() => new THREE.Vector3()), S = 0.25, EJE = ['x', 'y', 'z']; let mal = 0; scene.updateMatrixWorld(true);
+      // dos caras a menos de 4 mm, del mismo lado, con la misma capa y a menos de 1 paso de profundidad (24 bits) tras el desempate por color y material. Una pasada por eje y mapas repartidos: juntos no caben en un solo Map
+      for (let eje = 0; eje < 3; eje++) { const G = Array.from({ length: 16 }, () => new Map()); scene.traverse(o => { const m = o.material, g = o.geometry; if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || !g || !g.attributes.position || Array.isArray(m) || m.transparent || m.blending !== 1) return;
         const P = g.attributes.position, I = g.index, C = g.attributes.color, n = I ? I.count : P.count, capa = m.polygonOffset ? m.polygonOffsetFactor : 0, ix = i => I ? I.getX(i) : i;
-        for (let i = 0; i + 2 < n; i += 3) { V.forEach((v, q) => v.fromBufferAttribute(P, ix(i + q)).applyMatrix4(o.matrixWorld)); const [a, b, c] = V, e = EJE.findIndex(w => Math.abs(a[w] - b[w]) < 1e-4 && Math.abs(a[w] - c[w]) < 1e-4); if (e < 0) continue;
+        for (let i = 0; i + 2 < n; i += 3) { V.forEach((v, q) => v.fromBufferAttribute(P, ix(i + q)).applyMatrix4(o.matrixWorld)); const [a, b, c] = V, e = EJE.findIndex(w => Math.abs(a[w] - b[w]) < 1e-4 && Math.abs(a[w] - c[w]) < 1e-4); if (e !== eje) continue;
           const W = EJE[e], U = EJE[e ? 0 : 1], Z = EJE[e === 2 ? 1 : 2], cr = (b[U] - a[U]) * (c[Z] - a[Z]) - (b[Z] - a[Z]) * (c[U] - a[U]); if (Math.abs(cr) < 0.02) continue;
           const u0 = Math.min(a[U], b[U], c[U]), u1 = Math.max(a[U], b[U], c[U]), z0 = Math.min(a[Z], b[Z], c[Z]), z1 = Math.max(a[Z], b[Z], c[Z]); if ((u1 - u0) * (z1 - z0) > 4000) continue;
-          const j = ix(i), tono = C ? (C.getX(j) * 12.99 + C.getY(j) * 78.23 + C.getZ(j) * 37.72) % 1 : 0, id = { m, capa, tono }, d = Math.round(a[W] / 0.004), lado = (q, w, x, y) => (w[U] - q[U]) * (y - q[Z]) - (w[Z] - q[Z]) * (x - q[U]);
+          const j = ix(i), paso = (m.polygonOffset ? m.polygonOffsetUnits : 0), tono = C ? (C.getX(j) * 70.9 + C.getY(j) * 4.4 + C.getZ(j) * 81.29) % 1 : 0, id = { m, capa, tono, paso }, d = Math.round(a[W] / 0.004), lado = (q, w, x, y) => (w[U] - q[U]) * (y - q[Z]) - (w[Z] - q[Z]) * (x - q[U]);
           for (let iu = Math.ceil(u0 / S - .37); (iu + .37) * S < u1; iu++) for (let iz = Math.ceil(z0 / S - .37); (iz + .37) * S < z1; iz++) { const x = (iu + .37) * S, y = (iz + .37) * S, q = lado(a, b, x, y), w = lado(b, c, x, y), t = lado(c, a, x, y);
-            if (!(q > 0 && w > 0 && t > 0 || q < 0 && w < 0 && t < 0)) continue; const k = (e * 2 + (cr > 0 ? 1 : 0)) * 7e15 + (iu + 20000) * 4e10 + (iz + 20000) * 1e6 + ((d % 1e6) + 1e6) % 1e6, v = G.get(k);
-            if (!v) G.set(k, id); else if ((v.m !== m || v.tono !== tono) && v.capa === capa && Math.abs(v.tono - tono) < 0.05) mal += S * S; } } });
-      R.parpadeo = +mal.toFixed(1); G.clear();
+            if (!(q > 0 && w > 0 && t > 0 || q < 0 && w < 0 && t < 0)) continue; const H = G[(iu & 7) * 2 + (cr > 0 ? 1 : 0)], k = (iu + 20000) * 4e10 + (iz + 20000) * 1e6 + ((d % 1e6) + 1e6) % 1e6, v = H.get(k);
+            if (!v) H.set(k, id); else if ((v.m !== m || v.tono !== tono) && v.capa === capa && Math.abs((v.tono - tono) * 13.3 - v.paso + paso) < 1) mal += S * S; } } }); }
+      R.parpadeo = +mal.toFixed(1);
       const vistos = new Set(); for (const e of [scene, escenas.metroScene]) e.traverse(o => { for (const m of [].concat(o.material || [])) if ((m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !m.map && !m.normalMap && !m.transparent) vistos.add(m); });
       R.lisos = [...vistos].filter(m => Object.hasOwn(m, 'onBeforeCompile') && !/acab|vLiso/i.test(String(m.onBeforeCompile))).length;
       R.sombraLejos = !!sunF.shadow.map; R.reflejo = scene.environment === ENTORNO.rt.texture; R.muestras = rtS.samples;

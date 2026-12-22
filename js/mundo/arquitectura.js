@@ -199,6 +199,7 @@ function hideify(m){m.defines=Object.assign({},m.defines||{},{AQLOD:""});
     s.uniforms.uHid=HIDU;
     s.vertexShader="attribute float aCell;\nuniform float uHid["+HID_N+"];\n"+s.vertexShader.replace("#include <project_vertex>",
     "#include <project_vertex>\n for(int i=0;i<"+HID_N+";i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}");
+    if(acabadoVa(m))acabadoSombrea(s,true);
   };
   return m;
   }
