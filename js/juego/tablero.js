@@ -73,20 +73,14 @@ function tabSenal(m){
     ahora:()=>p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"¡Vuelvan a PM-01! Sigan las flechas de Ariel.":p.fase===F.conecta?"Uno sostiene la conexión. El resto, que no lleguen a la antena.":"Suban al mirador del Templo. Sigan el cable de Ariel.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
-function tabPosta(A,m){
-  const p=m.posta;
-  return{id:"posta",de:"La posta",nombre:"Cadena de frío en la feria",donde:p.fase===1?POS_.entrega:POS_.camara,pide:"Hay vacunas en la cámara de la feria. Se pueden llevar cada vez que la cámara junta otra carga.",
-    estado:p.fase===2?"falta":p.fase===1?"va":"hay",antes:"La cámara está juntando otra carga. Vuelvan en unos minutos.",
-    ahora:()=>p.fase===1?"Lleven las vacunas a la posta sin pisar el suelo.":"Saquen la conservadora de la cámara y crucen por los toldos.",paga:()=>"+"+POS_.xp+" XP y "+nombreDe(POS_.da)};
-}
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabSenal(m)]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
-  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),tabPosta(A,m)];};
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)])];};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabSePuede(q))||L.find(tabSePuede);
-const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal","posta"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
 // j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
 function tableroUsar(A,m,j,id){
   if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;

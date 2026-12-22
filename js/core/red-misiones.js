@@ -1,5 +1,5 @@
-/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3, la posta de la feria, La Hora Punta, los rescates y el conductor.
-   Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, posta.js, rescates.js, conductor.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
+/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3, La Hora Punta, los rescates y el conductor.
+   Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, rescates.js, conductor.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
    usa ([misión, acción, dato]...), revisa que esté al lado y reparte cómo quedó todo y lo que pasó. El minijuego corre en el PC de quien lo juega, sin
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
@@ -33,7 +33,7 @@ function misionesGuardadas(g){
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},resc:nuevoRescate(),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }
@@ -54,19 +54,14 @@ function misionLugar(m,que,id){
     if(que==="acceso"){const q=C.accesos.find(f=>f.id===id);return q&&{x:q.x,y:0.17,z:q.z,r:q.r};}
     if(que==="tablero"||que==="bitacora"||que==="voto")return{...C[que==="voto"?"tablero":que],y:0.17,r:2.4};
   }else if(m==="estanque"){const p=Object.hasOwn(EV_P,que)&&EV_P[que];return p&&{...p,r:2.2};}
-  else if(m==="posta"){
-    if(que==="camara")return{...POS_.camara,r:2};
-    if(que==="entrega")return{...POS_.entrega,r:2.4};
-    if(que==="hielo"){const h=POS_.hieleras.find(q=>q.id===id);return h&&{...h,r:1.8};}
-  }
   return null;
 }
 const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.isArray(q)&&q.length<=3&&typeof q[0]==="string"&&typeof q[1]==="string"&&(q[2]===undefined||typeof q[2]==="string"||Number.isFinite(q[2])));
 // una acción de j. Lo que pase queda en "ev"
 function misionUsar(m,j,[mis,que,dato],js,ev){
-  const t=m.torre,e=m.estanque,p=m.posta,hay=mis==="torre"?t:mis==="estanque"?e:null;
+  const t=m.torre,e=m.estanque,hay=mis==="torre"?t:mis==="estanque"?e:null;
   if(mis==="intro"){introUsar(m.intro,j,que,dato,js);return;}
-  if(mis!=="posta"&&mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="filtro"&&mis!=="senal"&&!hay)return;
+  if(mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="filtro"&&mis!=="senal"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(mis==="zona"){const r=zonaUsar(m.zona,redMundo.alijo,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato,redMundo.alijo);if(r)ev.push(r);return;}
@@ -83,13 +78,6 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
   if(!q||Math.hypot(q.x-j.st.x,q.z-j.st.z)>q.r+MIS_.cerca||Math.abs(q.y-j.st.y)>MIS_.alto)return;
   if(mis==="resc"){const r=rescUsar(m.resc,j,que,dato);if(r)ev.push(r);return;}
   if(que==="bitacora"){hay.leida=true;return;}
-  if(mis==="posta"){
-    if(que==="camara"){if(postaTomar(p,j)){p.de=j.id;ev.push({t:"toma",j});}}
-    else if(p.de!==j.id)return;
-    else if(que==="hielo"){if(postaHielo(p,dato))ev.push({t:"hielo",j});}
-    else{const r=postaEntregar(p);if(r)ev.push({t:"entrega",j,entera:r.entera,xp:misionXP(POS_.entrega,POS_.xp,js)});}
-    return;
-  }
   const r=mis==="torre"?avanzadaUsar(t,j,que,dato,js):estanqueUsar(e,j,que,dato);
   if(r===null){
     const w=hay.trabajos.get(j.id),g=w.juego;
@@ -107,7 +95,7 @@ function misionXP(c,n,js){
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
 function redPasoMisiones(w,js,dt){
   redEnMundo(w,js,()=>{
-    const m=w.mis,ev={torre:[],estanque:[],posta:[],resc:[],zona:[],conductor:[],intro:[],filtro:[],senal:[]},p=m.posta;if(w.duelo)m.resc.on=false;
+    const m=w.mis,ev={torre:[],estanque:[],resc:[],zona:[],conductor:[],intro:[],filtro:[],senal:[]};if(w.duelo)m.resc.on=false;
     for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
     if(introActiva(m.intro)){ // mientras dura, la ciudad espera: solo corre ella
       if(introPaso(m.intro,dt,js)==="todo")for(const j of js)if(!j.st.pm)pmPoner(j.st,PMR.pasos[0].a); // se la saltaron: directo al refugio
@@ -115,9 +103,6 @@ function redPasoMisiones(w,js,dt){
     }
     ev.torre.push(...avanzadaPaso(m.torre,dt,js));
     ev.estanque.push(...estanquePaso(m.estanque,dt,js,false));
-    const lleva=js.find(j=>j.id===p.de);
-    if(p.fase===1&&!lleva){p.fase=0;p.frio=0;ev.posta.push({t:"perdida"});}
-    else if(p.fase)for(const t of postaPaso(p,lleva||js[0],dt)){ev.posta.push({t,j:lleva});if(t==="pisa")emitNoise(lleva.st.x,lleva.st.z,POS_.ruido,"world");}
     conAbre(m.conductor,m.torre);
     ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
@@ -142,12 +127,11 @@ function redPasoMisiones(w,js,dt){
 }
 // cómo están: una línea por misión. Solo viaja la que cambió (misionesVer)
 function misionesFoto(m,alijo,bultos){
-  const t=m.torre,e=m.estanque,p=m.posta;
+  const t=m.torre,e=m.estanque;
   m.texto={
     alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
-    posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo}),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),
     conductor:JSON.stringify(conFoto(m.conductor)),

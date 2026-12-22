@@ -86,8 +86,6 @@ Se abre al cerrar la de Elisa. El cable naranjo de Ariel lleva de la explanada a
 
 Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
 
-**Pendiente:** la feria («Cadena de frío») no se puede jugar en el Maipú real: la cámara y los toldos no están donde dice `CONFIG.posta`.
-
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.
