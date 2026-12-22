@@ -115,7 +115,7 @@ const PES_SFX={
   taco:v=>{tone(165+Math.random()*50,90,0.05,"square",0.03*v);_noiseBurst(0.04,1900,"bandpass",2,0.07*v,900);},
   jadeo:v=>{for(let i=0;i<4;i++)_pgT(i*210,()=>_noiseBurst(0.13,i%2?1500:900,"bandpass",1.6,0.05*v,i%2?900:1400));},
   queja:v=>{tone(168,122,0.9,"sawtooth",0.024*v);tone(340,240,0.85,"triangle",0.016*v);_noiseBurst(0.9,700,"bandpass",2,0.03*v,420);_pgT(1000,()=>tone(150,104,0.6,"sawtooth",0.02*v));},
-  alarido:v=>{tone(620,1180,0.35,"sawtooth",0.035*v);_pgT(320,()=>{tone(1180,760,0.75,"sawtooth",0.034*v);tone(1790,1140,0.7,"triangle",0.016*v);_noiseBurst(0.7,2400,"bandpass",3,0.05*v,1500);});},
+  alarido:v=>{tone(240,150,0.9,"sawtooth",0.03*v);tone(122,92,1,"sawtooth",0.026*v);_noiseBurst(0.9,520,"bandpass",2,0.05*v,320);}, // antes era un chillido agudo de mujer; Matías lo pidió fuera (2026-12-22): ahora es un quejido ronco
   sollozo:v=>{for(let i=0;i<3;i++)_pgT(i*190,()=>{tone(510,430,0.12,"triangle",0.022*v);_noiseBurst(0.1,1900,"bandpass",2,0.02*v,1300);});},
   ruedas:v=>{tone(1250+Math.random()*350,900,0.13,"triangle",0.012*v);tone(310+Math.random()*80,180,0.05,"square",0.016*v);_noiseBurst(0.07,2600,"bandpass",3,0.03*v,1500);},
   sondas:v=>{tone(190,520,1,"triangle",0.03*v);_noiseBurst(1,900,"bandpass",5,0.05*v,2600);},
