@@ -222,7 +222,7 @@ def manos(color, puno=None, mat=None, estilo="cuero"):
 BRAZO_REAL = None   # True/False (femenino/masculino): mangas() usa el brazo de la malla humana real en vez del armado por fórmulas
 
 
-def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, sem=0.0, plg=None, puno=0.0, mat=None, musculo=1.0, muneca=0.8, costura=True):
+def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, sem=0.0, plg=None, puno=0.0, mat=None, musculo=1.0, muneca=0.8, costura=True, liso=0):   # liso: bajo esa altura el brazo va sin arrugas (piel)
     for n, s in LADOS:
         f = F(); x = s * AX
         f.esf((s * 0.186, -0.004, 1.188), (hombro * 0.9, hombro * 1.0, hombro * 1.08))                        # deltoides: más alto que ancho, cae sobre el brazo
@@ -242,6 +242,7 @@ def mangas(color, r=(0.049, 0.047, 0.041), hombro=0.052, amp=0.007, tris=920, se
             a = math.atan2(p.y, p.x - s * AX)
             return amp * 0.5 * math.sin(a * 2 + (p.z - 0.96) * 46 * (1 if p.z > 0.96 else -1) + s) * (math.exp(-((p.z - 1.05) / 0.07) ** 2) + 0.8 * math.exp(-((p.z - 0.86) / 0.06) ** 2))
         pl = (lambda p, b=base, s=s: b(p) + espiral(p) + anillos(p, 0.955, 0.045, amp * 0.6, 170, s) * ss(-0.03, 0.02, p.y) + anillos(p, 0.79, 0.035, amp * 0.7, 210, s + 2)) if amp > 0.003 else base
+        if liso: pl = lambda p, q=pl: q(p) * ss(liso - 0.02, liso + 0.01, p.z)
         def colm(p, nn, s=s):
             c = color(p, nn) if callable(color) else color; mt = None
             if isinstance(c, tuple) and len(c) == 4: mt = c[3]; c = c[:3]

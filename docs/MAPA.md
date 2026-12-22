@@ -751,6 +751,10 @@ _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pec
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
 `_ctxPerfil:8` `contexturaPone:13`
 
+## js/juego/gente-trama.js — 5 KB, 45 líneas
+_paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
+`TRAMA:9` `tramaPide:10` `TRAMA_V:16` `tramaPone:33`
+
 ## js/juego/trajes.js — 16 KB, 177 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
 `TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:38` `_trajePartes:53` `_trajeSobra:59` `TRAJE_REPARTE:72` `_trajePeso:74` `_trajeReparte:79` `_trajeConHueso:96` `TRAJE_PONCHO:101` `_trajePoncho:102` `_trajeCuerpo:119` `trajeOri:135` `trajeHuesos:140` `trajePiezas:145` `trajeEspalda:158` `trajePone:160` `_trajeViste:168` `trajeMira:176`
