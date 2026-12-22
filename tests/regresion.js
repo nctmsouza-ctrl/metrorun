@@ -1159,10 +1159,10 @@ const PRUEBAS = {
   // Rubén atento (ruben-atento.js): jefe que se acerca, reto por el filtro, compañero caído y comentarios contados
   async radioAtenta(b) {
     const { p, errs } = await abrir(b);
-    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && AVZ.on);
+    await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started && AVZ.on && ciclo.salida); // la salida se anota en el primer cuadro jugado
     const r = await p.evaluate(() => {
       paused = true; // el juego quieto: los pasos los da la prueba
-      const A = RUBEN_AT, s = st, vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, dice = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.texto).join(' | '), pruebas = {}, dicho = [];
+      const A = RUBEN_AT, s = st, vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, dice = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.texto).join(' | '), pruebas = {}, dicho = [], intro = INT.p;
       const toma = () => { const t = dice(); vacia(); if (t) dicho.push(t); return t; };
       AVZ.C.guarda = 'torreMedica'; AVZ.prueba = false; prog.voc = 'medica'; INT.p = null; enemies.length = 0; NOC.k = 0; RUBEN_RADIO.inicio = 0; for (const k in RUBEN_GUION) RUBEN_RADIO.dichas.add(k);
       s.hp = hpMax(); s.inmovil = false; s.x = 700; s.z = 300; ciclo.nivel = 0; ciclo.aire.ahogo = 0; vacia(); rubenAtentoNuevo();
@@ -1186,6 +1186,7 @@ const PRUEBAS = {
       rubenAtentoNuevo(); enemies.push({ hp: 5, x: s.x + 5, z: s.z, prov: 0 }); pruebas.conMiedo = !rato(400).length; enemies.length = 0;
       rubenAtentoNuevo(); s.x = -800; s.z = 20; NOC.k = 0; pruebas.tormenta = RUBEN_DICE.tormenta.includes(rato(A.primero + 10)[0]);
       const todas = [...Object.values(RUBEN_DICE).flat(), ...RUBEN_LUGARES.flatMap(q => q.txt)]; pruebas.cortas = todas.every(t => t.length <= 125) && !dicho.some(t => /[{}]|undefined|NaN/.test(t));
+      INT.p = intro; // el juego sigue dibujando y la lee
       return { ok: Object.values(pruebas).every(Boolean), pruebas, largas: todas.filter(t => t.length > 125), dicho };
     });
     await p.close(); return Object.assign(r, { ok: r.ok && !errs.length, errores: errs });
