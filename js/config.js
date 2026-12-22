@@ -1039,8 +1039,8 @@ const CONFIG = {
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
-    // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · aire: más alto, lo lejano se lava menos
-    luzLineal: { aire: 1.5, luces: { relleno: 0.58, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
+    // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
+    luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8, inicio: { relleno: 1.8, sol: 1, punto: 2.2, foco: 0.75 } },
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0025,  // bruma azul de noche adentro del mapa: da profundidad (a 100 m vela un 6 %; a 300 m, un 43 %)
     // muro de niebla tóxica en los límites del mapa (js/core/niebla.js): afuera de estos rectángulos se espesa rápido

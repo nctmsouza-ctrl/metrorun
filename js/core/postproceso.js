@@ -193,7 +193,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   const activeScene=(typeof escenas!=="undefined"&&escenas?.renderScene)||scene;
   const ci=typeof luzInt==="number"?luzInt:0;
   const isMetro=typeof escenas!=="undefined"&&!!escenas?.active?.indoor;
-  if(THREE.LUZ)THREE.LUZ.punto=isMetro?CONFIG.mundo.luzLineal.puntoMetro:CONFIG.mundo.luzLineal.luces.punto;
+  if(THREE.LUZ){const L=CONFIG.mundo.luzLineal;Object.assign(THREE.LUZ,L.luces);if(isMetro)THREE.LUZ.punto=L.puntoMetro;}
   const cd=isMetro?0:CICLO.estado.dia*(1-ci); // de día el cielo es claro: que no florezca entero
   matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
   matFinal.uniforms.bloomStr.value=(0.42-0.22*ci)*(1-0.3*cd)*POSTFX.brillo/50; // menos que antes: ahora la escena guarda lo que pasa de blanco y los focos rinden más

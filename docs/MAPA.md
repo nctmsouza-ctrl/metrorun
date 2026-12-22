@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 97 KB, 1109 líneas
+## js/config.js — 98 KB, 1111 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -30,9 +30,9 @@ _armas y munición: los números están en CONFIG (js/config.js)_
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
 `SIN_DIBUJO:7` `PRUEBA:9` `P_DEF:18` `SLIDERS:19` `saveP:39` `lerp:46` `clamp:47` `rng:49` `simSemilla:62` `simRnd:63`
 
-## js/core/niebla.js — 3 KB, 27 líneas
+## js/core/niebla.js — 3 KB, 29 líneas
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
-`NIEBLA_GLSL:5` `nieblaBorde:17`
+`NIEBLA_GLSL:5` `nieblaBorde:18`
 
 ## js/core/render.js — 7 KB, 110 líneas
 _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
@@ -42,9 +42,9 @@ _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de co
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `SOMBRAS:5` `sombrasFijas:7`
 
-## js/mundo/texturas.js — 15 KB, 329 líneas
+## js/mundo/texturas.js — 15 KB, 330 líneas
 _haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
-`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:258` `TX_SPLASH:286` `TX_PROPS:297` `TX_PROPS2:306` `TX_WIN_HD:315`
+`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:259` `TX_SPLASH:287` `TX_PROPS:298` `TX_PROPS2:307` `TX_WIN_HD:316`
 
 ## js/mundo/nivel.js — 6 KB, 115 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
@@ -61,7 +61,7 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 18 KB, 240 líneas
+## js/core/postproceso.js — 19 KB, 241 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
 `POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:138` `qCfg:144` `activeRainCount:145` `setQuality:146` `elegirCalidad:156` `mkRT:158` `resizePost:167` `pass:190` `renderPost:192`
 
@@ -84,9 +84,9 @@ _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmera
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:205` `GFAKE:207` `amat:238` `aStore:289` `ALISO:291` `alisoDe:292` `alisar:294` `ALI:299` `abat:300` `aq:310` `abx:330` `FRM:339` `setFr:340` `WP:350` `lq:351` `alb:354` `fq:360` `hq:363` `lrb:368` `aseg:374` `acylL:381` `ivMinus:387` `rectMinus:397` `wallF:420` `floorF:421` `acolW:426` `acol:433` `alit:439` `gridDel:440` `ALODM:450` `aflush:451` `juntarChicos:478`
 
-## js/mundo/edificios-fotos.js — 6 KB, 53 líneas
+## js/mundo/edificios-fotos.js — 7 KB, 62 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:8` `EDF_T:10` `edfTextura:11` `edificioFoto:13` `EDF_GL:18` `edificioDesgaste:43` `edificioGrano:51`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:19` `edificioDesgaste:52` `edificioGrano:60`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -590,7 +590,7 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
 
-## js/mundo/suelos-fotos.js — 2 KB, 15 líneas
+## js/mundo/suelos-fotos.js — 2 KB, 19 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
@@ -606,9 +606,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 25 KB, 244 líneas
+## js/mundo/maipu-templo-base.js — 26 KB, 248 líneas
 _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:76` `TVAIRE:77` `tvAire:78` `tvBuf:79` `tvCara:81` `tvCaraW:82` `tvTapa:98` `tvChoque:100` `tvPrisma:105` `tvCaja:121` `tvCil:124` `tvSup:135` `tvBarra:148` `tvBarraW:149` `tvMuro:160` `tvCaracol:199` `TV_DENTRO:210` `tvMallas:211` `tvVer:223` `tvGradas:225` `tvChoqueF:238`
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:80` `TVAIRE:81` `tvAire:82` `tvBuf:83` `tvCara:85` `tvCaraW:86` `tvTapa:102` `tvChoque:104` `tvPrisma:109` `tvCaja:125` `tvCil:128` `tvSup:139` `tvBarra:152` `tvBarraW:153` `tvMuro:164` `tvCaracol:203` `TV_DENTRO:214` `tvMallas:215` `tvVer:227` `tvGradas:229` `tvChoqueF:242`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_

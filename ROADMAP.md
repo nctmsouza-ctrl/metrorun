@@ -20,7 +20,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
    - Movimiento (en main 2026-12-19, por jugar): pies según el rumbo al apuntar, en todos; carrera propia de parkour, distinta en cada vocación. Sigue: ajustarla con Matías jugando (`docs/personajes.md`).
    - Control y cámara al correr (2026-12-21, por jugar): responde antes, dobla sin perder la carrera, frena en el aire; la cámara se mece, se ladea y golpea al caer. Perillas en `CONFIG.movimiento` (pide reiniciar el servidor) y `CONFIG.carrera` (basta recargar).
 2. Estilo del Sudario: El Ariete (visto en fotos por Matías), El Ahogado y El Tendido rehechos, por jugar (`?jefe=ariete`, `?jefe=ahogado`, `?jefe=tendido`). Con esto cierra la ronda; sigue el movimiento. Retoques para después: la cara del Ariete queda oscura al rugir, y sus rieles y puertas se ven muy lisos.
-3. Texturas con fotos: puestas en todos los edificios (2026-12-20), calles y veredas, por jugar.
+3. Texturas con fotos: en todos los edificios, calles, veredas, bandejones, techos, barandas y Templo, y luz en espacio lineal (2026-12-22), por jugar (`docs/arte-y-sonido.md`).
 4. La Hora Punta: solo jefa, sale a las 7-9 y 18-20 en la boca de Pajaritos (su misión se sacó el 2026-12-21); por jugar.
 5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
