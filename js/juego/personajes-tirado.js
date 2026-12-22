@@ -1,0 +1,94 @@
+/* Metrorunners · js/juego/personajes-tirado.js — brazos, piernas y manos de quien está en el suelo o arrodillado sobre otro (solo dibujo).
+   personajes-caido.js decide el tronco; aquí cada mano y cada pie toca de verdad algo:
+   - arrastrándose: la mano se planta en el suelo, se queda ahí mientras el cuerpo avanza y después busca el siguiente apoyo; la pierna contraria se recoge
+     de lado, como rana, y empuja. Una pierna (K.herida) casi no ayuda: va a la rastra.
+   - reanimando: una mano sobre la otra en el pecho del caído, con los brazos estirados.
+   - sin fuerzas (personajes-ragdoll.js): la muñeca cuelga o se aplana contra el suelo, la cabeza se va de lado y cada pie cae distinto.
+   Script clásico: comparte el ámbito global; va después de personajes-ragdoll.js (usa ragMarco) y de personajes-agarre.js (_brazoIK). */
+"use strict";
+const TIR_={apoyo:0.54,        // parte del ciclo en que la mano está plantada
+  alcance:0.34,ancho:0.13,sube:0.08, // m: adelante del hombro, hacia afuera y alto del brazo al buscar el siguiente apoyo
+  muneca:0.05,                 // m: alto de la muñeca con la mano plana
+  pecho:0.32,hunde:0.04,       // m: alto del pecho de quien está de espaldas y cuánto baja en cada compresión
+  giro:720};                   // grados por segundo: lo más rápido que gira un brazo o una pierna al cambiar de postura; cuello y cabeza, la mitad
+const _tirV=Array.from({length:9},()=>new THREE.Vector3()),_tirQ=Array.from({length:7},()=>new THREE.Quaternion()),TIR_Y=new THREE.Vector3(0,1,0);
+const tirRitmo=()=>{const e=0.5+0.5*Math.sin(performance.now()/1000*10.5);return e*e*(3-2*e);}; // compresiones: el mismo reloj para quien empuja y quien las recibe
+// dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo), -1 pierna (rodilla)
+function tirMiembro(a,b,ux,uy,uz,lx,ly,lz,sg,w){
+  const u=_tirV[0].set(-ux,-uy,-uz).normalize(),l=_tirV[1].set(-lx,-ly,-lz).normalize(),d=_tirV[2].crossVectors(u,l).multiplyScalar(sg);d.x+=0.02;
+  const A=ragMarco(_tirQ[0],u,d),B=ragMarco(_tirQ[1],l,d);a.quaternion.slerp(A,w);b.quaternion.slerp(A.invert().multiply(B),w);
+}
+// giro (en el mundo) de una mano con los dedos hacia f y la palma mirando al suelo (abajo = 1) o al cielo (-1). s: 1 derecha, -1 izquierda
+const tirPlana=(q,f,s,abajo=1)=>ragMarco(q,_tirV[3].copy(f).negate(),_tirV[4].set(0,s*abajo,0));
+// lleva la mano s con la muñeca a W (en el mundo) y giro Qh (en el mundo). codo: hacia dónde queda, en el marco del pecho
+const _tirC=new THREE.Vector3();
+function tirAlcanza(K,s,W,Qh,codo,w){
+  const A=s>0?K.armR:K.armL,k=s>0?"fiR":"fiL";
+  K.chest.getWorldQuaternion(_tirQ[2]);const q=_tirQ[3].copy(_tirQ[2]).invert().multiply(Qh);K.chest.worldToLocal(W);
+  {const d=_tirV[3].copy(W).sub(A.sh.position),l=d.length(),m=20.6*V;if(l>m*0.9)W.copy(A.sh.position).addScaledVector(d,m*(1-0.1*Math.exp(-(l/m-0.9)/0.1))/l);} // nunca del todo estirado: cerca del tope el codo da latigazos
+  const r=_brazoIK(null,A.sh.position,W,q,_tirC.set(s*codo[0],codo[1],codo[2]).normalize(),K[k]);K[k]=r[0];_brazoPone(A,w,0);
+}
+// muñeca y dedos sin fuerza. qF: giro del antebrazo en el mundo · alto: cuánto queda la muñeca sobre el suelo (m)
+function tirFloja(K,A,s,qF,alto){
+  const f=_tirV[5].set(0,-1,0).applyQuaternion(qF),x=_tirV[6].set(1,0,0).applyQuaternion(qF),cae=_tirV[7].copy(f);cae.y-=0.8;
+  const cuelga=ragMarco(_tirQ[4],cae.negate(),x),cerca=1-suave((alto-0.07)/0.12);
+  if(cerca>0){const h=_tirV[8].set(f.x,Math.min(0,f.y*0.15)-0.06,f.z);if(h.x*h.x+h.z*h.z<0.02)h.set(x.x,-0.06,x.z);
+    A.palma=Math.abs(x.y)<0.12&&A.palma||(x.y*s>0?1:-1);cuelga.slerp(tirPlana(_tirQ[5],h,s,A.palma),cerca);} // descansa sobre la cara que tenga más a mano
+  const q=_tirQ[6].copy(qF).invert().multiply(cuelga),g=2*Math.acos(Math.min(1,Math.abs(q.w)));if(g>1.25)q.slerp(RAG_NADA,1-1.25/g);
+  A.wr.quaternion.copy(q);
+}
+// arrastrarse: brazos que se plantan y piernas que empujan. w: cuánto manda
+function tirArrastre(K,s,hv,dt,w){
+  const F=s.face,fx=-Math.sin(F),fz=-Math.cos(F),rx=Math.cos(F),rz=-Math.sin(F),mov=clamp(hv/0.4,0,1),H=K.caeH||(K.caeH={}),piso=K.caeY;
+  if(K.herida===undefined)K.herida=Math.random()<0.5?1:-1;
+  for(const l of [1,-1]){
+    const A=l>0?K.armR:K.armL,S=A.sh.getWorldPosition(_tirV[0]),c=((K.caeF/(2*Math.PI)+(l>0?0.5:0))%1+1)%1,t=c>TIR_.apoyo?(c-TIR_.apoyo)/(1-TIR_.apoyo):0,al=TIR_.alcance*(0.72+0.28*mov);
+    const dx=S.x+fx*al+rx*l*TIR_.ancho,dz=S.z+fz*al+rz*l*TIR_.ancho;let h=H[l];
+    if(!h||Math.hypot(h.x-S.x,h.z-S.z)>1.2)h=H[l]={x:dx,z:dz,ax:dx,az:dz,y:0};
+    if(mov>0.05&&t>0){const u=suave(t);h.x=lerp(h.ax,dx,u);h.z=lerp(h.az,dz,u);h.y=TIR_.sube*Math.sin(Math.PI*t);}
+    else{ // plantada; si el cuerpo gira o se queda y el brazo ya no da, se acomoda
+      const ex=h.x-S.x,ez=h.z-S.z,ad=ex*fx+ez*fz,la=(ex*rx+ez*rz)*l,mal=ad<(mov>0.05?-0.16:0.12)||ad>0.5||la<-0.05||la>0.36,k=mal?1-Math.exp(-7*dt):0;
+      h.x+=(dx-h.x)*k;h.z+=(dz-h.z)*k;h.y+=((mal?0.03:0)-h.y)*Math.min(1,12*dt);h.ax=h.x;h.az=h.z;}
+    const f=_tirV[1].set(fx-rx*l*0.22,-h.y*4,fz-rz*l*0.22).normalize(),q=tirPlana(_tirQ[5],f,l),W=_tirV[2].set(h.x,piso+TIR_.muneca+h.y,h.z);
+    tirAlcanza(K,l,W,q,[0.8,-0.35,0.35],w);
+    MANOS.pide(K,l,h.y>0.03?"abierta":"garra",h.y>0.03?1:0.55+0.45*mov);
+  }
+  for(const l of [1,-1]){
+    const L=l>0?K.legR:K.legL,c=((K.caeF/(2*Math.PI)+(l>0?0:0.5))%1+1)%1,sano=K.herida!==l,r=c<TIR_.apoyo?1-suave(c/TIR_.apoyo):suave((c-TIR_.apoyo)/(1-TIR_.apoyo));
+    const e=lerp(sano?0.42:0.05,sano?r:0.16*r,mov),a=0.12+0.95*e,k=a-(0.1+1.55*e); // quieto, la sana queda a medio recoger
+    tirMiembro(L.th,L.kn,l*Math.sin(a),-Math.cos(a),-0.08,l*Math.sin(k),-Math.cos(k),-0.05,-1,w);tirPie(L,l,sano?0.75:1,w);
+  }
+}
+const _tirP=new THREE.Quaternion(),_tirE=new THREE.Euler();
+// pie sin fuerza: punta estirada y vencida hacia afuera
+function tirPie(L,l,n,w){L.an.quaternion.slerp(_tirP.setFromEuler(_tirE.set(-0.45-0.4*n,0,l*0.28*n)),w);L.to.quaternion.slerp(RAG_NADA,w);}
+// de espaldas: brazos y piernas vencidos por su peso, distintos a cada lado
+function tirEspalda(K,w){
+  tirMiembro(K.armL.sh,K.armL.el,-0.45,-0.87,0.2,-0.24,-0.96,0.06,1,w);tirMiembro(K.armR.sh,K.armR.el,0.66,-0.72,0.2,0.3,-0.94,0.04,1,w);
+  tirMiembro(K.legL.th,K.legL.kn,-0.12,-0.99,0.03,-0.14,-0.99,0.05,-1,w);tirMiembro(K.legR.th,K.legR.kn,0.36,-0.92,-0.02,0,-0.99,0.1,-1,w);
+  tirPie(K.legL,-1,0.9,w);tirPie(K.legR,1,1.3,w);
+  if(w>0.6)for(const [A,l] of [[K.armL,-1],[K.armR,1]]){A.el.getWorldQuaternion(_tirQ[3]);const y=A.wr.getWorldPosition(_tirV[0]).y-K.caeY;const q=_tirP.copy(A.wr.quaternion);tirFloja(K,A,l,_tirQ[3],y);A.wr.quaternion.slerp(q,1-(w-0.6)/0.4);}
+  MANOS.pide(K,0,"floja",w);
+}
+// las dos manos, una sobre otra, en el pecho de quien está tendido
+function tirReanima(K,w){
+  const {p,face}=K.rea||K.reaU||{};if(!p)return;K.reaU={p,face};
+  const a=K.player.rotation.y,e=TIR_.hunde*tirRitmo()*(K.reP??1),x=p.x-Math.sin(face)*1.1,z=p.z-Math.cos(face)*1.1;
+  for(const l of [-1,1]){const g=a+l*0.2,f=_tirV[1].set(-Math.sin(g),-0.12,-Math.cos(g)).normalize(),q=tirPlana(_tirQ[5],f,l),y=K.caeY+TIR_.pecho-e+(l>0?0.03:0);
+    tirAlcanza(K,l,_tirV[2].set(x-f.x*0.08,y+0.045,z-f.z*0.08),q,[0.75,-0.5,0.3],w);MANOS.pide(K,l,l>0?"entre":"palma",w);}
+}
+// la llama poseArma cuando el cuerpo está en el suelo o arrodillado, ya con el tronco puesto
+function tirMiembros(s,hv,dt,K){
+  const G=K.gesto,libre=G&&(G.P.shRX!==undefined||G.P.shLX!==undefined)?1-G.w:1; // una escena que mueve los brazos manda
+  if(libre<=0)return;
+  K.player.updateWorldMatrix(true,false);K.chest.updateWorldMatrix(true,true);
+  const c=suave((K.caeW-0.2)/0.4)*libre,g=K.boca?1:K.giraW||0;
+  if(c>0){if(g<1)tirArrastre(K,s,hv,dt,c*(1-suave((g-0.1)/0.5)));else K.caeH=null;if(g>0.3)tirEspalda(K,c*suave((g-0.3)/0.6));}else K.caeH=null;
+  if(K.reW>0.2&&K.caeW<0.2)tirReanima(K,suave((K.reW-0.2)/0.6)*libre);
+  if(!K.ragSal)tirFrena(K,dt);
+}
+// nada da latigazos: cada hueso parte de donde quedó en el cuadro anterior. Al salir de la caída suelta la llama ragVuelve, ya con la mezcla hecha
+function tirFrena(K,dt){
+  const L=ragGrupos(K),A=K.tirA||(K.tirA=L.map(g=>g.quaternion.clone())),ya=performance.now(),seguido=ya-(K.tirT||0)<120,m=TIR_.giro*Math.PI/180*dt;K.tirT=ya;
+  for(let i=3;i<L.length;i++){const q=L[i].quaternion,t=i<5?m/2:m;if(seguido){const d=A[i].angleTo(q);if(d>t)q.copy(_tirQ[0].copy(A[i]).slerp(q,t/d));}A[i].copy(q);}
+}

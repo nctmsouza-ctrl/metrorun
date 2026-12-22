@@ -20,6 +20,8 @@ _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que 
 ## js/config-contextura.js — 3 KB, 54 líneas
 _runners_
 
+## js/config-manos.js — 2 KB, 20 líneas
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -723,9 +725,9 @@ _---- cotas (y = cara superior del piso) ----_
 _la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se el_
 `SOBREV:5` `CUERPOS_PM:8` `CUERPOS_GENTE:10` `NOMBRE_MAX:13`
 
-## js/juego/personajes-redondos.js — 21 KB, 264 líneas
+## js/juego/personajes-redondos.js — 21 KB, 266 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:207` `pielGLB:218` `vestirCuerpo:239`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:207` `pielGLB:218` `vestirCuerpo:240`
 
 ## js/juego/personajes-vocaciones.js — 16 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -739,9 +741,16 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 29 KB, 347 líneas
+## js/juego/personajes-agarre.js — 30 KB, 349 líneas
 _percentil 97: una correa o una manguera suelta no engorda el tronco_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:183` `_apoyoIzq:189` `_porte:197` `poseArmaIK:198` `_brazosGeo:242` `agarreFP:255` `agarreMide:293` `dedosPrepara:317` `_dedos:341`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:184` `_apoyoIzq:190` `_porte:198` `poseArmaIK:199` `_brazosGeo:243` `agarreFP:256` `agarreMide:294` `dedosPrepara:318` `_dedos:342`
+
+## js/juego/manos-tabla.js — 23 KB, 350 líneas
+`MANOS_TABLA:5`
+
+## js/juego/manos.js — 10 KB, 113 líneas
+_las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
+`MANOS:11` `geo:25` `mat:41` `quita:47` `saca:57` `viste:59` `calza:76` `calzaI:77` `arma:79` `pide:81` `mueve:85` `pone:109`
 
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
@@ -783,13 +792,17 @@ _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `piernaSigilo:12` `poseSigilo:23`
 
-## js/juego/personajes-caido.js — 4 KB, 54 líneas
+## js/juego/personajes-caido.js — 5 KB, 57 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
-`CAI_:8` `caidoCuerpo:10` `poseCaido:29`
+`CAI_:8` `caidoCuerpo:11` `poseCaido:32`
 
-## js/juego/personajes-ragdoll.js — 9 KB, 90 líneas
+## js/juego/personajes-ragdoll.js — 10 KB, 96 líneas
 _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9 caderas · 10,11 rodillas · 12,13 tob_
-`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_PIE:14` `ragLimpia:18` `ragEmpieza:19` `ragChoca:31` `ragUne:39` `ragPaso:40` `ragMarco:55` `ragHuesos:57` `ragCuerpo:72` `ragVuelve:89`
+`RAG_:6` `RAG_R:8` `RAG_U:10` `RAG_M:12` `RAG_NADA:14` `ragLimpia:18` `ragEmpieza:19` `ragChoca:31` `ragUne:39` `ragPaso:40` `ragMarco:55` `ragHuesos:57` `ragCuerpo:77` `ragVuelve:95`
+
+## js/juego/personajes-tirado.js — 8 KB, 95 líneas
+_dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo), -1 pierna (rodilla)_
+`TIR_:9` `tirMiembro:17` `tirAlcanza:25` `tirFloja:32` `tirArrastre:41` `tirPie:64` `tirEspalda:66` `tirReanima:74` `tirMiembros:81` `tirFrena:91`
 
 ## js/juego/enemigos-motor.js — 1 KB, 20 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:15` `updCorpses:19`
@@ -1243,9 +1256,9 @@ _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos car
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 7 KB, 140 líneas
+## js/juego/ciclo-red.js — 8 KB, 142 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:58` `munPasa:69` `pasaSuceso:79` `cicloSuceso:95` `alijoPide:135` `alijoRed:139`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:137` `alijoRed:141`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
