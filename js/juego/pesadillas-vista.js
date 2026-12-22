@@ -109,7 +109,7 @@ const PES_SON={
   apretados:{jalon:[["ruge",0.5],["plastico",0.8]],azote:[["ruge",0.8]],frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
   atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.7]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["cruje",0.8]]},
   balon:{panza:[["grunido",1.1]],rebota:[["valvula",0.7],["plastico",1.2]],bote:[["gas",0.8]],aplasta:[["martillazo",1.2],["pisada",1.6]],silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
-  sirena:{toma:[["inhalan",0.7]],llora:[["grito",1]],alza:[["inhalan",1]],grita:[["grito",2.2]]},
+  sirena:{toma:[["inhalan",0.7]],llora:[["inhalan",0.6]],alza:[["inhalan",1]],grita:[["ruge",1.6],["grunido",1.2]]}, // sin el grito agudo (Matías, 2026-12-22): un bramido grave
   dearriba:{encoge:[["cruje",1]],brinca:[["grunido",1]],reves:[["cruje",1.1]],polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
   jauria:{salta:[["grunido",1]],huye:[["grunido",0.4]]},
   polillas:{junta:[["aleteo",2]],flecha:[["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
