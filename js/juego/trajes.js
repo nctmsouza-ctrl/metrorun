@@ -98,25 +98,6 @@ function _trajeConHueso(g,nombres){
   const H=g.userData.huesos,ids=new Set(nombres.map(n=>H.indexOf(n)).filter(i=>i>=0)),si=g.attributes.skinIndex.array,sw=g.attributes.skinWeight.array;
   return i=>{for(let k=0;k<4;k++)if(sw[i*4+k]>0&&ids.has(si[i*4+k]))return true;return false;};
 }
-// el poncho de la médica pesaba solo en el pecho: al subir el brazo, la manga lo atravesaba. Ahora sus costados siguen al hombro
-const TRAJE_PONCHO={medica:[[-0.31,-0.235,0.96],[0.31,0.225,1.33]]};
-function _trajePoncho(b,g,voc,M){
-  const B=TRAJE_PONCHO[voc];if(!B)return;
-  const P=b.attributes.position.array,H=b.userData.huesos,es=_trajeSobra(b,B),I=b.attributes.skinIndex.clone(),W=b.attributes.skinWeight.clone(),w=W.array,tot=w instanceof Uint8Array?255:1,A=g.attributes.position.array;
-  for(const i of new Set(b.index.array)){
-    const x=P[i*3],u=clamp((Math.abs(x)-0.1)/0.1,0,1),f=u*u*(3-2*u);if(!f||!es(i))continue;
-    let m=0,r=0;for(let k=1;k<4;k++)if(w[i*4+k]<w[i*4+m])m=k;
-    for(let k=0;k<4;k++)if(k!==m){const q=w[i*4+k]*(1-f);w[i*4+k]=tot===1?q:Math.round(q);r+=w[i*4+k];}
-    I.array[i*4+m]=H.indexOf(x<0?"shL":"shR");w[i*4+m]=tot-r;
-    A[i*3]+=Math.sign(x)*f*0.025;A[i*3+2]*=1+f*0.12;} // la manga del traje es más ancha que la del modelo base
-  // y la parte de la manga que queda debajo se angosta hacia el eje del brazo
-  const bi=b.attributes.skinIndex.array,bw=b.attributes.skinWeight.array,sL=H.indexOf("shL"),sR=H.indexOf("shR"),eje=Math.abs(PR.ORI.shL[0])+M.sh;
-  for(const i of new Set(b.index.array)){
-    let q=0;for(let k=0;k<4;k++)if(bi[i*4+k]===sL||bi[i*4+k]===sR)q+=bw[i*4+k]/tot;
-    const t=clamp((P[i*3+1]-1.06)/0.08,0,1);if(!q||!t||es(i))continue;
-    const e=1-0.42*t*q,cx=Math.sign(P[i*3])*eje;A[i*3]=cx+(A[i*3]-cx)*e;A[i*3+2]*=e;if(P[i*3+1]>1.26)A[i*3+1]-=0.045*q;}
-  g.setAttribute("skinIndex",I);g.setAttribute("skinWeight",W);
-}
 // lo que el traje tapa siempre (lo mide tools/trajes-tapado.py en 21 posturas): 4 bits por vértice. El más alto: tapado, y el triángulo con sus tres puntas así no se dibuja.
 // Los otros tres: cuánto se hunde (por 4 mm) lo que asomaba por una orilla. Así el cuerpo no atraviesa la ropa al moverse. Devuelve i => tapado
 function _trajeTapado(b,g,tapa){
@@ -131,7 +112,6 @@ function _trajeCuerpo(voc,pz){
   const b=geoPiel(voc),u=b.userData,x=pz.userData.extras,g=new THREE.BufferGeometry();matPiel(b);
   for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);
   g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(b,x.cuerpo),3));
-  _trajePoncho(b,g,voc,x.cuerpo);
   const [mime,datos,tapa]=window.MODELOS_GLB[x.color].split(","),tap=tapa&&!TRAJE.crudo?_trajeTapado(b,g,tapa):null;
   const e=Object.assign({},u.extras),caja=x.borra?_trajeSobra(b,x.borra):null,con=x.sinHueso?_trajeConHueso(b,x.sinHueso):null;let lods=u.lods;
   const sobra=caja||con||tap?(p,q,r)=>(caja&&caja(p))||(con&&con(p)&&con(q)&&con(r))||(tap&&tap(p)&&tap(q)&&tap(r)):null;

@@ -190,7 +190,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,tela=false){ // tela: piezas co
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
 vec3 totalDiffuse =`)
       .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=cvLin(cvRopaLuz(cvGam(gl_FragColor.rgb),1.-cvSat));\n#include <tonemapping_fragment>");};
-  if(tela)m.customProgramCacheKey=()=>"tela";
+  if(tela){m.customProgramCacheKey=()=>"tela";m.side=THREE.DoubleSide;m.shadowSide=THREE.BackSide;} // por las dos caras: hombreras y paños son cáscaras, y por dentro se veía a través de ellas. La sombra, como en las de una cara
   const abre=[g.userData.antes];
   const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
     t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));abre.push(t.image.decode().then(()=>{t.needsUpdate=true;})); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla

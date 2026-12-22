@@ -22,13 +22,41 @@ def escena(P): s = rtcs.EmbreeScene(); TriangleMesh(s, f32(P)); return s
 
 PUNTOS = np.array([[1, 1, 1], [8, 1, 1], [1, 8, 1], [1, 1, 8]], float); PUNTOS /= PUNTOS.sum(1, keepdims=True)   # dónde se mira cada triángulo: el centro y cerca de cada punta
 
-def mide(J):
-    """vis, asoma y hondo (cuánto asoma, m) por postura y triángulo del cuerpo; area en reposo; cubre: una pieza lo tapa entero en reposo"""
-    ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); it = lee(J["it"], np.uint32).reshape(-1, 3).astype(int); nc = len(ic)
-    dt = lee(J["dt"], np.uint8); fija = ~np.array([J["ht"][k].startswith(TELAS) for k in dt[it[:, 0]]]); vis, asoma, hondo = [], [], []
+def sueltas(J):
+    """a qué pieza suelta del cuerpo pertenece cada triángulo (unidos por puntos en común)"""
+    ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); C = lee(J["out"][0], np.float32).reshape(-1, 3); _, pt = np.unique(np.round(C * 1e5).astype(int), axis=0, return_inverse=True); t = pt.ravel()[ic]; r = np.arange(t.max() + 1)
+    while True:
+        o = r.copy(); m = r[t].min(1)
+        for c in range(3): np.minimum.at(r, t[:, c], m)
+        r = r[r]
+        if (o == r).all(): return ic, C, r[t[:, 0]]
+
+def prenda(J):
+    """la túnica de la médica es parte del cuerpo, pero tapa como una pieza: sus triángulos (la tela que cruza el pecho de lado a lado), y los de lo chico que lleva encima (cruz, botones). None si no hay"""
+    ic, C, k = sueltas(J); m = k == np.bincount(k[(np.abs(C[ic].mean(1) - (0, 1.1, -.17)) < (.08, .05, .06)).all(1)]).argmax(); q = C[ic[m]].reshape(-1, 3)
+    return (m, np.bincount(k)[k] < 300) if np.ptp(q[:, 0]) > .45 and q[:, 1].min() > .9 and q[:, 1].max() < 1.45 else None
+
+def encima(J, ic, m, chico):
+    """vértices de la chaqueta que en reposo están justo debajo de la túnica o asoman apenas por encima (junto al cuello): se quitan, la túnica cubre ese lugar"""
+    C = lee(J["out"][0], np.float32).reshape(-1, 3); P = C[ic]; n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]; s = escena(P[m]); H = np.array(J["hc"])[lee(J["dc"], np.uint8)]
+    q = ~m & ~chico & np.isin(H[ic], ("chest", "spine", "shL", "shR", "neck")).all(1) & np.isin(H[ic], ("chest", "spine", "neck")).any(1) & (P[:, :, 1].min(1) > 1.08)
+    for w in PUNTOS:
+        o = np.einsum("a,iab->ib", w, P); d = np.zeros(len(ic), bool)
+        for sg in (1, -1):
+            r = s.run(f32(o + n * sg * 2e-4), f32(n * sg), dists=np.full(len(ic), .045 if sg > 0 else .03, np.float32), query="INTERSECT", output=1); a = r["primID"] >= 0; a[a] = (n[m][r["primID"][a]] * n[a]).sum(1) > .3; d |= a
+        q &= d
+    return np.unique(ic[q])
+
+def mide(J, tela=None):
+    """tela: triángulos del cuerpo que cuentan como pieza. Devuelve vis, asoma y hondo (cuánto asoma, m) por postura y triángulo del cuerpo; area en reposo; cubre: una pieza lo tapa entero en reposo"""
+    ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); it = lee(J["it"], np.uint32).reshape(-1, 3).astype(int)
+    if tela is not None: ic, manto = ic[~tela], ic[tela]
+    nc = len(ic); dt = lee(J["dt"], np.uint8); fija = ~np.array([J["ht"][k].startswith(TELAS) for k in dt[it[:, 0]]])
+    if tela is not None: fija = np.r_[fija, np.ones(len(manto), bool)]
+    vis, asoma, hondo = [], [], []
     for k in range(len(J["nom"])):
         C = lee(J["out"][2 * k], np.float32).reshape(-1, 3); T = lee(J["out"][2 * k + 1], np.float32).reshape(-1, 3)
-        P = np.concatenate([C[ic], T[it]]); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ar = np.linalg.norm(n, axis=1) / 2; n /= np.maximum(ar * 2, 1e-12)[:, None]
+        P = np.concatenate([C[ic], T[it]] + ([C[manto]] if tela is not None else [])); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); ar = np.linalg.norm(n, axis=1) / 2; n /= np.maximum(ar * 2, 1e-12)[:, None]
         nn = n[:nc]; tapa = escena(np.concatenate([P[:nc], P[nc:][fija]])); piezas = escena(P[nc:]); v = np.zeros(nc, bool); ve_, fu = [], []
         for w in PUNTOS:
             m = np.einsum("a,iab->ib", w, P[:nc]); u = np.zeros(nc, bool)
@@ -45,8 +73,8 @@ def mide(J):
 
 def peor(asoma, area): return max((a * area).sum() for a in asoma[1:]) * 1e4
 
-def tapado(J, antes=None):
-    ic, vis, asoma, hondo, area, cubre = mide(J); C = lee(J["out"][0], np.float32).reshape(-1, 3); nv = len(C)
+def tapado(J, antes=None, tela=None):
+    ic, vis, asoma, hondo, area, cubre = mide(J, tela); C = lee(J["out"][0], np.float32).reshape(-1, 3); nv = len(C)
     alguna = (vis & ~asoma)[1:].any(0) | ~cubre; esc = np.zeros(nv, bool); esc[ic[~alguna]] = True   # se ve sin asomar en alguna postura, o no lo tapa una pieza: se queda
     peso = np.bincount(ic.ravel(), np.repeat((asoma * area).sum(0), 3), nv)
     for t in np.nonzero(alguna)[0]:
@@ -70,9 +98,13 @@ if __name__ == "__main__":
     for f in F:
         J = json.load(open(os.path.join(D, f + ".json"))); ruta = os.path.join(SAL, f"c_{f[:-1]}_{f[-1]}.tapa")
         if solo:
-            ic, vis, asoma, hondo, area, cubre = mide(J); k = 1 + int(np.argmax([(a * area).sum() for a in asoma[1:]])); H = np.array(J["hc"])[lee(J["dc"], np.uint8)[ic[:, 0]]]
+            ic, vis, asoma, hondo, area, cubre = mide(J, (prenda(J) or [None])[0] if f.startswith("medica") else None); k = 1 + int(np.argmax([(a * area).sum() for a in asoma[1:]])); H = np.array(J["hc"])[lee(J["dc"], np.uint8)[ic[:, 0]]]
             print(f"{f}: asoman {peor(asoma, area):.0f} cm² en la peor postura ({J['nom'][k]}):", " ".join(f"{h} {(area * asoma[k] * (H == h)).sum() * 1e4:.0f}" for h in np.unique(H[asoma[k]])))
             continue
         nv = len(lee(J["dc"], np.uint8)); b = np.fromfile(ruta, np.uint8) if suma else None
-        c, p, n, t = tapado(J, np.c_[b & 15, b >> 4].ravel()[:nv] if suma else None); c = np.r_[c, np.zeros(nv % 2, np.uint8)]
+        b = np.c_[b & 15, b >> 4].ravel()[:nv] if suma else None; c, p, n, t = tapado(J, b); m = prenda(J) if f.startswith("medica") else None
+        if m is not None:   # otra pasada con la túnica como tapa: la chaqueta de abajo no asoma por ella. A la túnica no se le quita ni se le hunde nada: al levantar el brazo quedaría rota
+            m, chico = m; c2, p2, _, _ = tapado(J, b, m); ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); q = np.ones(nv, bool); q[ic[m | chico].ravel()] = False; c[q] = (c[q] | c2[q]) & 8 | np.maximum(c[q] & 7, c2[q] & 7); c[ic[m].ravel()] = 0; p = max(p, p2)
+            c[encima(J, ic, m, chico)] |= 8
+        c = np.r_[c, np.zeros(nv % 2, np.uint8)]
         (c[::2] | c[1::2] << 4).astype(np.uint8).tofile(ruta); print(f"{f}: asomaban {p:.0f} cm² · se quitan {n} de {t} triángulos")

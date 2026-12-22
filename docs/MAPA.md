@@ -766,9 +766,9 @@ _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
 `TRAMA:9` `tramaPide:10` `TRAMA_V:16` `TRAMA_CLASE:33` `tramaPone:36`
 
-## js/juego/trajes.js — 17 KB, 186 líneas
+## js/juego/trajes.js — 15 KB, 166 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:18` `trajeCarga:24` `_trajeEnsancha:39` `_trajePartes:54` `_trajeSobra:60` `TRAJE_REPARTE:73` `_trajePeso:75` `_trajeReparte:80` `_trajeConHueso:97` `TRAJE_PONCHO:102` `_trajePoncho:103` `_trajeTapado:122` `_trajeCuerpo:130` `trajeOri:147` `trajeHuesos:152` `trajePiezas:157` `trajeEspalda:170` `trajePone:172` `_trajeViste:180`
+`TRAJE:8` `_trajeArchivo:18` `trajeCarga:24` `_trajeEnsancha:39` `_trajePartes:54` `_trajeSobra:60` `TRAJE_REPARTE:73` `_trajePeso:75` `_trajeReparte:80` `_trajeConHueso:97` `_trajeTapado:103` `_trajeCuerpo:111` `trajeOri:127` `trajeHuesos:132` `trajePiezas:137` `trajeEspalda:150` `trajePone:152` `_trajeViste:160`
 
 ## js/juego/trajes-color.js — 6 KB, 65 líneas
 _¿existe ese color para esa vocación? También lo usa el servidor (sim/partidas.js)_

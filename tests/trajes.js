@@ -16,7 +16,7 @@ const PRUEBAS = {
       const d = { puestos: 0, malos: [], tri: {}, huesosMax: 0 };
       for (const v of V) { const K = iniciarPose(crearCuerpo(v)), hijos = () => { let n = 0; K.player.traverse(() => n++); return n; }, n0 = hijos();
         for (let n = 1; n <= 4; n++) { await trajePone(K, n); const [c, t] = K.piel; d.tri[v] = (d.tri[v] || []).concat(t ? t.geometry.userData.lods ? t.geometry.index.count / 3 : t.geometry.index.count / 3 : 0); d.huesosMax = Math.max(d.huesosMax, t ? t.skeleton.bones.length : 0);
-          if (K.traje === n && K.piel.length === 2 && c.material && [].concat(c.material)[0].map && t.material.map && t.material.normalMap && t.material.roughnessMap && c.geometry.attributes.position.array.every(Number.isFinite)) d.puestos++; else d.malos.push(v + n); }
+          if (K.traje === n && K.piel.length === 2 && c.material && [].concat(c.material)[0].map && t.material.side === THREE.DoubleSide && t.material.map && t.material.normalMap && t.material.roughnessMap && c.geometry.attributes.position.array.every(Number.isFinite)) d.puestos++; else d.malos.push(v + n); }
         _trajeViste(K, 0); if (hijos() !== n0 || K.piel.length !== 1) d.malos.push(v + ' sucio'); }
       return d;
     }, VOC); await p.close();

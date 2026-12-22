@@ -10,6 +10,7 @@ from taller import _miembro
 LADOS = (1, -1)
 PI = math.pi
 CINTA = None   # color de las correas del traje que se arma (None: grafito)
+TUNICA = {1: "#aba89d", 2: "#a8a598", 3: "#a4a194", 4: "#a4a194"}   # el mismo tono que la túnica del cuerpo en cada nivel
 W, G, GD, GR, OR_, AL, CU = "#eceee6", "#3fa76c", "#1f6b45", "#2a2c30", "#d6652a", "#b9bcc0", "#2a211b"
 
 # ------------------------------------------------------------------ materiales limpios (estilo heroico: superficies parejas, canto definido)
@@ -157,6 +158,35 @@ def hombrera(side, col=W, vivo=G, s=1.0, mat="esmalte", luz=False, cruz=False, l
     if luz: lightbar((side * (xr + 0.004), y - 0.04, 1.178), (side * (xr + 0.004), y + 0.04, 1.178), bn, 0.0045)
 
 
+def manga_tunica(sd, n):
+    """manga corta y ancha de la túnica: gira entera con el hombro, así la tela no se estira ni se cruza al mover el brazo. Arriba cierra como un domo
+    alrededor de la articulación (al girar queda en su sitio) y por dentro se pierde bajo la túnica del cuerpo, que ya no se deforma"""
+    bn = "sh" + lado(sd); T = R.arbol_de((bn, "el" + bn[-1])); cx, cy, ra = eje(bn, 1.1, 0.04); zc, z0, NA, gr = 1.178, 1.04, 28, 0.0035
+    ang = [PI2 * i / NA for i in range(NA)]; filas = [("t", v) for v in (0.0, 0.07, 0.2, 0.36, 0.52, 0.68, 0.84, 1.0)] + [("d", b) for b in (0.22, 0.45, 0.68, 0.92, 1.18)]
+    def base(a, k, t):
+        ca, sa = math.cos(a), math.sin(a)
+        if k == "t": o, d = Vector((cx, cy, z0 + (zc - z0) * t)), Vector((sa, ca, 0)); r = ra + 0.012 + (0.016 if n == 1 else 0.011) * (1 - t) ** 1.4
+        else: o, d = Vector((cx, cy, zc)), Vector((sa * math.cos(t), ca * math.cos(t), math.sin(t))); r = (ra + 0.012) * (1 + 0.14 * math.sin(t))
+        h = T.ray_cast(o + d * 0.2, -d, 0.2); q = 0.2 - h[3] + 0.007 if h[0] is not None else 0.0; return o, d, max(r, min(q, r + 0.014))
+    def pliegue(a, z): w = ss(zc + 0.03, z0, z); return w * (0.006 * math.sin(a * 5 + sd * 0.7 + 9 * (z - z0)) + 0.0035 * math.sin(a * 8 + 2.0 - 14 * z)) + 0.0035 * nz(Vector((a * 1.5, z * 30, sd * 4)))
+    RR = np.array([[base(a, k, t)[2] for a in ang] for k, t in filas])
+    for _ in range(2): RR = np.maximum(RR, (np.roll(RR, 1, 1) + np.roll(RR, -1, 1) + RR) / 3)
+    f = F(); bm = f.bm
+    def anillo(i, dentro=0.0): k, t = filas[i]; o = []; [o.append(bm.verts.new(base(a, k, t)[0] + base(a, k, t)[1] * (RR[i][m] + pliegue(a, base(a, k, t)[0].z + base(a, k, t)[1].z * RR[i][m]) - dentro))) for m, a in enumerate(ang)]; return o
+    G_ = [anillo(3, gr), anillo(1, gr)] + [anillo(i) for i in range(len(filas))]   # el ruedo da la vuelta hacia adentro: tiene grosor y no se ve hueco
+    for A, B in zip(G_, G_[1:]):
+        for m in range(NA): m2 = (m + 1) % NA; bm.faces.new((A[m], A[m2], B[m2], B[m]))
+    p = Vector((cx, cy, zc + (ra + 0.012) * 1.14)); h = T.ray_cast(p + Vector((0, 0, 0.1)), Vector((0, 0, -1)), 0.2); c = bm.verts.new((p.x, p.y, max(p.z, (h[0].z if h[0] is not None else 0) + 0.007)))
+    for m in range(NA): bm.faces.new((G_[-1][m], G_[-1][(m + 1) % NA], c))
+    def col(q, nn):
+        k = hexc(TUNICA[n]); a = math.atan2(q.x - cx, q.y - cy)
+        if abs(q.z - z0 - 0.017) < 0.0011: return mezcla(k, "#4d4a42", 0.5)
+        if abs(q.z - z0 - 0.021) < 0.0009 and int((a + 4) * 34) % 2: return mezcla(k, "#4d4a42", 0.35)   # dobladillo y pespunte, como los de la túnica
+        k = mezcla(k, "#8c897c", 0.30 * ss(0.05, 0.5, nz(q * 13 + Vector((3, sd, 7)))))
+        return mezcla(k, "#77756c", 0.35 * ss(0.03, 0.0, q.z - z0) * ss(-0.1, 0.4, nz(q * 30))) if n < 4 else k
+    m = pieza(f, col, bn, "tela", liso=True, prio=1.2); e.miembros[bn] = R.arbol_de((bn, "el" + bn[-1]), [m]); return m
+
+
 def antebrazo(side, col=W, vivo=G, mat="esmalte", luz=False, barras=False):
     """protección de antebrazo: cáscara por fuera, abierta por dentro, con dos correas; deja libre la muñeca"""
     bn = "el" + lado(side); z0, z1 = 0.762, 0.925; rf = (min(eje(bn, z0, 0.025)[2], 0.054), min(eje(bn, z1, 0.025)[2], 0.058))   # regla común: radio total de 6,5 cm como máximo, 4 cm libres antes de la muñeca, sin reborde en la punta
@@ -301,6 +331,7 @@ def pouch_suero_v2(sd):
 def medica(n):
     global CINTA
     CINTA = "#aeb3ab" if n == 4 else None; tanque(n)
+    for sd in LADOS: manga_tunica(sd, n)
     if n == 1:   # Paramédica (traje inicial): liviana, todo a mano
         estetoscopio(); brazal(2); bolsillos(); tijeras(); botiquin_muslo(1)
         for sd in LADOS: rodillera(sd, GR, GR, blanda=True)

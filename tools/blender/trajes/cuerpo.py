@@ -183,7 +183,7 @@ def pinta(G, v, nivel, ruta, R=2048, salpica=False):
         c = hx(col) * ((1 - d) + d * bw * 0.3 / L)[..., None]; out += (c - out) * w[..., None]; print("   zona", col, int(z.sum()))
     if nivel == 1:   # el primer traje es ropa usada: desteñida
         g = out @ np.array([0.2126, 0.7152, 0.0722], np.float32); out += (g[..., None] * np.array([1.12, 1.08, 1.0], np.float32) - out) * 0.24
-    if v == "medica":   # la sombra horneada de la manga contra el poncho: ahora el poncho cubre la manga (_trajePoncho en js/juego/trajes.js) y esa mancha quedaría a la vista
+    if v == "medica":   # la sombra horneada de la manga contra el poncho: con el brazo levantado esa mancha queda a la vista
         _, pon = raster(dict(G, T=G["T"][sobra(G["P"], G["T"], [[-0.31, -0.235, 0.96], [0.31, 0.225, 1.33]])]), R); lu = out.mean(-1); cb = np.maximum(_caja(pon.astype(np.float32), 10), 1e-3); lb = _caja(lu * pon, 10) / cb
         meta = np.percentile(lu[pon], 65); tono = np.median(out[pon & (lu > meta * 0.85) & (lu < meta * 1.2)], axis=0); w = _ss(0.85, 0.55, lb / meta) * _ss(0.085, 0.12, np.abs(X)) * pon
         det = np.clip(lu / np.maximum(lb, 1e-3), 0.6, 1.3); out += (tono * (0.55 + 0.45 * det)[..., None] - out) * w[..., None]; print("   poncho", int((w > 0.5).sum()), "de", int(pon.sum()))
