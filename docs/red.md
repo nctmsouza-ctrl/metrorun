@@ -3,13 +3,19 @@
 ## Reglas
 - **El coop es el estándar:** toda partida la crea el servidor, también la de una sola persona. Todo lo nuevo debe funcionar en red.
 - El servidor decide enemigos, daño, puertas y misiones; el navegador dibuja.
-- Hasta 4 jugadores. Guarda y continúa quien creó la partida; al invitado hoy no se le guarda nada.
+- Hasta 4 jugadores. La partida la guarda y continúa quien la creó; el personaje es de cada uno y se le guarda siempre.
 
 ## Definido
 - Botín compartido.
 - Revive un compañero; si nadie llega, vuelves caminando desde el refugio.
 
 ## Hecho
+**Personaje propio (`js/juego/personajes-guardados.js`, 2026-12-22, elegido por Matías):** cada persona guarda hasta 6 personajes en su navegador (`cv_pjs`) y entra con cualquiera a su partida o a la de otro.
+- Van con él: nombre, vocación, nivel, traje, mochila, desgaste y mejoras de armas, repuestos de aire e infección. Se quedan con la partida (`cv_gs_v1`): refugio, alijo, misiones y mochila perdida.
+- `PJ.en` es con quién se juega; vacío (duelo, `?jefe`, `?mision`, `?intro`, mitad del mando) no se guarda nada. En el duelo todos van en nivel 1.
+- El navegador guarda por dirección (`localhost:3001` y la IP de Hamachi son distintas): para pasar de una a otra, Personajes → Guardar en un archivo.
+- Editar el archivo permite trampas: el servidor solo limita lo imposible (nivel, trajes, mejoras, munición).
+
 Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, habilidades, trajes y duelo.
 
 **Tiros y munición (`js/core/red-tiros.js`):** un golpe a un enemigo vale si salió de un tiro aceptado, si el enemigo pasó por ese punto hace poco y si no hay muro en medio. Un tiro vale si hay balas, cargador y cadencia. Cada PC avisa cuánta munición lleva cuando cambia sin disparar; el servidor descuenta los tiros y limita cuánta puede aparecer por minuto. Lo que se recoge lo sigue diciendo el PC. Los golpes de habilidad (perro, pulso, embestida) van con tope y cupo propios. En el duelo manda `red-duelo.js`. Perillas en `TIR`.

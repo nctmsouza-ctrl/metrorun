@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/ciclo-aire.js — la salida a la superficie: barra de aire, radio, baliza, desmayo y mochila perdida (Fase C.2 y C.4).
    Las cuentas están en aire.js; aquí se juntan con la mochila, el HUD, el sonido y la partida guardada.
-   En red el aire corre aquí igual, pero caer, levantarse y reaparecer lo manda el servidor (red-ciclo.js, ciclo-red.js) y nada se guarda.
+   En red el aire corre aquí igual, pero caer, levantarse y reaparecer lo manda el servidor (red-ciclo.js, ciclo-red.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const ciclo={
@@ -16,18 +16,20 @@ const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.
 function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
-  const d=GS.load()?.ciclo||{};
-  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:continuar&&d.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
-  Object.assign(ARMI,armGuardado(continuar?d.arm:null));
-  if(continuar&&d.aire){ciclo.aire=Object.assign(nuevoAire(),d.aire);ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
+  const d=GS.load()?.ciclo||{},q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
+  Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:yo.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
+  Object.assign(ARMI,armGuardado(yo.arm));
+  if(yo.aire)ciclo.aire=Object.assign(nuevoAire(),sigue?yo.aire:{repuestos:yo.aire.repuestos}); // de otra partida llega con el filtro lleno
+  if(sigue&&d.aire){ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
 }
 function cicloGuardar(){
-  if(!ciclo.on||redAjena())return;
+  if(!ciclo.on)return;
   saveSession();
+  if(redAjena())return;
   const {aire,bolsa,alijo,salida,inf}=ciclo;
-  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,arm:ARMI,comp:[...ciclo.comp]}});
+  GS.save({...(GS.load()||{}),ciclo:{aire,bolsa,alijo,salida,inf,arm:ARMI,comp:[...ciclo.comp],pj:PJ.en?.id}});
   ciclo.tGuardar=10;
 }
 // al cerrar o recargar la página se guarda todo en el momento: si no, se perdía lo hecho desde el último guardado (hasta 10 s)

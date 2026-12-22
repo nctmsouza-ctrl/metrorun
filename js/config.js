@@ -139,6 +139,7 @@ const CONFIG = {
     maxJugadores: 6,               // personas por partida como máximo (lista players[] en js/juego/estado.js)
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
     nivelMax: 80,                  // el último traje se gana aquí
+    maxPersonajes: 6,              // cuántos guarda cada persona en su navegador (personajes-guardados.js)
     xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
     vidaBase: 100, vidaPorNivel: 8,
     energiaBase: 100, energiaPorNivel: 3,
