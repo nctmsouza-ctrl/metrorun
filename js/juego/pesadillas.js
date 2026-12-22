@@ -76,12 +76,12 @@ function pesMueve(e,vx,vz,dt){
 function pesCamina(e,x,z,vel,dt,mira){
   const a=e.pes,C=PES_T[a.k],dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz);
   if(e.frena>0){e.frena-=dt;vel*=HAB.grafitera.tactica.frena;}
-  let rx=x,rz=z;if(d>0.6&&!e.guia)[rx,rz]=pesRumbo(e,x,z,dt);
-  const dr=Math.hypot(rx-e.x,rz-e.z);if(dr<0.25)vel=0;
+  let rx=x,rz=z,justo=0;if(d>0.6&&!e.guia)[rx,rz,justo]=pesRumbo(e,x,z,dt);
+  const dr=Math.hypot(rx-e.x,rz-e.z);if(dr<0.25&&!justo)vel=0;
   let ang=dr>0.01?Math.atan2(rz-e.z,rx-e.x):a.ang;
   if(a.rodea>0){a.rodea-=dt;ang+=a.lado*1.25;}else if(vel>0&&!e.guia)ang+=cuerpoEsquiva(e,ang,x,z);
   const f=d>0.25||mira!=null?ariEncara(e,mira??ang,C.giro,dt):0;
-  a.v+=clamp(vel*(mira!=null?1:Math.max(0.15,Math.cos(Math.min(f,1.4))))-a.v,-14*dt,(C.arranque||9)*dt);
+  a.v+=clamp(vel*(mira!=null?1:Math.max(0.15,Math.cos(Math.min(f,1.4))))-a.v,-14*dt,(C.arranque||9)*dt);if(justo)a.v=Math.min(a.v,dr/dt);
   const k=pesMueve(e,Math.cos(ang)*a.v,Math.sin(ang)*a.v,dt);
   if(a.v>0.8&&k<0.35&&!e.puerta){if((a.traba+=dt)>0.3){a.traba=0;if(eOverlap(e,e.x,e.z))pesLibra(e);if(a.R){a.R.L=null;a.R.t=0;}a.rodea=simRR(0.3,0.6);a.lado=pesRecta(e,e.x,e.z,e.x+Math.cos(ang+1.25),e.z+Math.sin(ang+1.25))?1:-1;}}else a.traba=Math.max(0,a.traba-dt);
   a.ang=ang;return a.v*Math.min(1,k);

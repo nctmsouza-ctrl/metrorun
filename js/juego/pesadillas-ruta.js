@@ -114,10 +114,10 @@ function rutBorde(e,x,z){
   }
   return null;
 }
-const _rum=[0,0];
+const _rum=[0,0,0]; // x, z y si hay que llegar justo a ese punto
 // a qué punto caminar ahora para terminar en (x,z). Deja en a.R.tope si no hay por dónde llegar
 function pesRumbo(e,x,z,dt){
-  const a=e.pes||e.ari||e.sud||e.ten||e.aho,R=a.R||(a.R={t:0,L:null,x,z,vence:0,tope:false,ace:0});_rum[0]=x;_rum[1]=z;R.t-=dt;R.vence-=dt;
+  const a=e.pes||e.ari||e.sud||e.ten||e.aho,R=a.R||(a.R={t:0,L:null,x,z,vence:0,tope:false,ace:0});_rum[0]=x;_rum[1]=z;_rum[2]=0;R.t-=dt;R.vence-=dt;
   if(e.pes&&e.enSuelo===false&&!e.air){R.vuela=true;if(R.sale){_rum[0]=R.sale[0];_rum[1]=R.sale[1];}return _rum;} // en el aire no piensa
   if(R.vuela){R.vuela=false;R.sale=null;R.L=null;R.t=0;R.tope=false;}
   if(R.sale){if((R.salT-=dt)>0){_rum[0]=R.sale[0];_rum[1]=R.sale[1];return _rum;}R.sale=null;}
@@ -132,7 +132,9 @@ function pesRumbo(e,x,z,dt){
     }
   }
   if(!R.L)return _rum;
-  while(R.L.length&&Math.hypot(R.L[0][0]-e.x,R.L[0][1]-e.z)<0.3){R.L.shift();if(!R.L.length&&!R.tope){R.L=null;R.t=0;return _rum;}}
+  for(let d;R.L.length&&(d=Math.hypot(R.L[0][0]-e.x,R.L[0][1]-e.z))<0.3;){
+    const q=R.L[1];if(e.pes&&d>0.05&&q&&q.length<3&&!pesRecta(e,e.x,e.z,q[0],q[1])){_rum[0]=R.L[0][0];_rum[1]=R.L[0][1];_rum[2]=1;return _rum;} // la esquina todavía estorba: hay que pisar el quiebre justo
+    R.L.shift();if(!R.L.length&&!R.tope){R.L=null;R.t=0;return _rum;}}
   if(R.L.length&&R.L[0].length>2){const q=R.L[0];cuerpoSalta(e,q[0],q[1],q[2],PES_T[e.pes.k].vel);R.sale=q;R.vuela=true;_rum[0]=q[0];_rum[1]=q[1];return _rum;}
   if(!R.L.length&&e.pes&&cuerpoClase(e).baja_&&rutArriba(e)&&e.prov>0){const q=rutBorde(e,x,z);if(q){R.sale=q;R.salT=2.5;e.descuelga=true;_rum[0]=q[0];_rum[1]=q[1];return _rum;}}
   if(!R.L.length&&!e.pes)return _rum; // un jefe sin paso empuja hacia la presa: su propia IA decide saltar, golpear o volver
