@@ -35,7 +35,7 @@ const AGARRE=(()=>{
     corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
-    golpe:{rep:{p:[0,-0.14,-0.215],r:[0.9,0.6,0]}},
+    golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}},
     arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
   return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,
