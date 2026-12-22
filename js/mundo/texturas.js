@@ -254,6 +254,7 @@ loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>derivePBR(im,Object.assign({},P
 loadImgTex("img/tex/asfalto-rough.webp",PBR_ASPH.roughnessMap,(t,im)=>{t.image=im;t.needsUpdate=true;});
 loadImgTex("img/tex/hormigon.jpg",TX_CONC,(_,im)=>derivePBR(im,Object.assign({},PBR_CONC.opts,{size:512}),PBR_CONC));
 loadImgTex("img/tex/plaza-pavimento.jpg",TX_PAVE,(_,im)=>derivePBR(im,Object.assign({},PBR_PAVE.opts,{size:512}),PBR_PAVE));
+loadImgTex("img/tex/edificios/teja-gris.jpg",TX_TILE,(_,im)=>derivePBR(im,PBR_TILE.opts,PBR_TILE));
 loadImgTex("img/tex/corteza.jpg",TX_BARK,(_,im)=>derivePBR(im,Object.assign({},PBR_BARK.opts,{size:512}),PBR_BARK));
 const TX_LEAF=(()=>{
   // fallback procedural con alfa transparente (racimo real de hojas, nunca un cuadrado verde)

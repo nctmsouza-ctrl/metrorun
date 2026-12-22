@@ -11,6 +11,9 @@ def baja(n,m):
     return arr(Image.open(f).convert('RGB'))
 def guarda(k,a,n):
     img(a).save(f'{O}/{k}.jpg',quality=86);img(n*.5+.5).save(f'{O}/{k}-relieve.jpg',quality=90);print(k,(a.mean((0,1))*255).round(),'desv',round(float(a.std()*255)))
+# pasto, tierra y maicillo: también en gris, con el promedio de la textura que reemplazan; el color lo da cada pieza y los manchones, veredas-acabado.js
+for k,n,c,m in (('pasto','sparse_grass',1.5,'7d7d7d'),('tierra','brown_mud_dry',.7,'989898'),('maicillo','gravel_floor_02',.8,'b8b8b8')):
+    a=plano(baja(n,'diff'),70);g=a.mean((0,1));guarda(k,media(np.clip((a-g)*c+g,0,1),m,.22 if k!='maicillo' else 0),baja(n,'nor_gl')*2-1)
 # calzada: gris medio (el tono oscuro lo da el material, así la misma imagen sirve para los parches claros)
 a=plano(baja('worn_asphalt','diff'),90);g=a.mean((0,1));guarda('calzada',media(np.clip((a-g)*1.3+g,0,1),'959595',.2),baja('worn_asphalt','nor_gl')*2-1)
 # pastelones: 4 x 4 de 50 cm en la misma grilla que pinta veredas-acabado.js; cada uno es otro recorte de hormigón

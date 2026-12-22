@@ -11,4 +11,8 @@ Hechas a partir de texturas de [Poly Haven](https://polyhaven.com), todas **CC0*
 | `ladrillo` | [Red Brick](https://polyhaven.com/a/red_brick) | Rob Tuytel |
 | `pintura` | [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar |
 | `fierro` | [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel |
+| `teja` | [Clay Roof Tiles 03](https://polyhaven.com/a/clay_roof_tiles_03) | Amal Kumar |
+| `metal` | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Rob Tuytel |
+| `madera`, `parquet` | [Oak Wood Planks](https://polyhaven.com/a/oak_wood_planks) | Dimitrios Savva |
+| `ceramica` | [Floor Tiles 06](https://polyhaven.com/a/floor_tiles_06) | Rob Tuytel |
 | `cortina` | [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) | Dario Barresi, Rico Cilliers, Charlotte Baglioni |

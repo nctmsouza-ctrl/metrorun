@@ -69,6 +69,10 @@ function tvMateriales(){
     TVM.VIT=new THREE.MeshStandardMaterial({vertexColors:true,map:t,emissiveMap:te,emissive:0xffffff,emissiveIntensity:0.34,roughness:0.3,metalness:0,side:THREE.DoubleSide,envMapIntensity:1});
   }
   TVM.VID=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.12,metalness:0.1,transparent:true,opacity:0.34,depthWrite:false,side:THREE.DoubleSide,envMapIntensity:1.6});
+  // fotos (Poly Haven): ladrillo, tablas y maicillo enteros; cobre, pisos y artesonado conservan su dibujo de juntas y reciben el grano
+  for(const [k,n,re,m,ns] of [["LAD","ladrillo-gris","ladrillo-relieve",1.4,1.1],["MAD","parquet-gris","parquet-relieve",1.2,0.8],["MAI","../suelos/maicillo","../suelos/maicillo-relieve",2,0.9]])if(!EDF_NO)edfImagen(n,c=>edfImagen(re,r=>{
+    const e=1/TV_ESC[k]/m,p=TVM[k],[a,b]=[c,r].map(im=>{const t=smoothT(new THREE.Texture(im));t.repeat.set(e,e);t.needsUpdate=true;return t;});p.map=a;p.normalMap=b;p.normalScale.set(ns,ns);}));
+  edificioGrano(TVM.COB.map,"metal",2,0.75);edificioGrano(TVM.PIS.map,"hormigon",1,0.6);edificioGrano(TVM.ART.map,"hormigon",2,0.7);
   for(const k in TVM)tvNiebla(TVM[k],TV_NIEBLA);
   TVM.PAS=tvNiebla(mkMat("G"),TV_NIEBLA);
 }
