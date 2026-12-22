@@ -274,12 +274,35 @@ def canillera(tp, c, lados=(-1, 1)):
 
 
 # ------------------------------------------------------------------ salida
+def _corre(pt, d):
+    for bm in (pt.bm, pt.alta):
+        if bm is not None:
+            for v in bm.verts: v.co += d
+
+
+def asienta():
+    """lo que va a la espalda queda apoyado en ella, y lo que rodea una pierna sigue solo a esa pierna"""
+    es = [p for p in L.PARTES if p.nombre == "tubo" or set(p.regla(Vector((0, -0.2, 1.1)))) <= {"pack", "ant"}]
+    if es:
+        t = arbol(es); g = []   # desde la ropa hacia atrás: el primer bulto que se toca
+        for p in partes("abrigo") + partes("tirante"):
+            for v in p.bm.verts:
+                if v.co.y > -0.02 or v.co.z > 1.27: continue
+                h = t.ray_cast(v.co + Vector((0, 0.05, 0)), Vector((0, -1, 0)), 0.5)
+                if h[0] is not None: g.append(v.co.y - h[0].y)
+        d = sorted(g)[len(g) // 100] + 0.006 if g else 0; print("espalda", round(d, 4))
+        if d > 0.008: [_corre(p, Vector((0, d, 0))) for p in es]
+    for p in L.PARTES:
+        x = sum(v.co.x for v in p.bm.verts) / max(1, len(p.bm.verts))
+        if p.regla is r_piernas and abs(x) > 0.03: p.regla = lambda q, s=(1 if x > 0 else -1): r_piernas(Vector((s * max(0.001, s * q.x), q.y, q.z)))
+
+
 def hace(nombre, sal, lam="", ret=""):
     import runners, topos, comunidades, comunidades2   # cada una se anota en GENTE
     import gente as G
     fn, fuerza, tex = G.GENTE[nombre]; os.environ.setdefault("CV_TEXTURA", str(tex)); P.CUE += 0.006; n = sum(map(ord, nombre))
     k = fuerza; S.CUERPO.update({"f": k, "sh": round(0.03 * k, 4), "lg": round(0.014 * k, 4), "pie": round(0.08 * k, 4), "t": {h: [round(1 + (a - 1) * k, 4), round(1 + (b - 1) * k, 4)] for h, (a, b) in C.TRONCO.items()}, "m": {h: round(1 + (v - 1) * k * 0.7, 4) for h, v in C.MIEMBRO.items()}})
-    S.SOBREVIVIENTES[nombre] = (fn, ((7 + n % 3 * 2, 1, 7 + n % 2 * 2), 0.5))
+    S.SOBREVIVIENTES[nombre] = (lambda: (fn(), asienta()), ((7 + n % 3 * 2, 1, 7 + n % 2 * 2), 0.5))
     if lam or ret: os.environ["CV_GUARDA_TEXTURAS"] = "1"
     datos = S.cuerpo_glb(nombre, sal)
     if lam or ret:

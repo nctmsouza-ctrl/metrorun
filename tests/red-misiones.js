@@ -1,5 +1,5 @@
 // Las misiones en red con dos navegadores en la misma sala y el servidor real: cada uno hace una parte, los dos ven lo mismo y los dos cobran.
-// Uso: node tests/red-misiones.js   (parte de npm run red). No saca fotos. Las reglas se prueban en tests/avanzadas.js, estanque.js y feria.js.
+// Uso: node tests/red-misiones.js   (parte de npm run red). No saca fotos. Las reglas se prueban en tests/avanzadas.js, estanque.js.
 const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos'); // con Maipú entero: en la escena chica fallaba a veces
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -86,13 +86,8 @@ async function abrir(b, url, boton, vocacion) {
     prueba('llaveYVoto', lejos === 0 && vio === 1 && llave === gana + ',true,true' && await B.evaluate(() => EV.e.destino) === gana && await B.evaluate(() => TUNEL.dique ? TUNEL.dique.y0 : -60) === -60 && !!partidas.salas.values().next().value.mundo.alijo.agua === (gana === "refugio"), { lejos, vio, llave, gana });
     prueba('estanque', agua[0] === agua[1] && huye === 2 && jb.prog.xp + jb.prog.lvl * 1e6 > xp2 && await B.evaluate(() => EV.e.fase) === 3, { agua, huye });
 
-    // ---- Feria: A lleva, B lo ve y cobra igual
-    const Q = await A.evaluate(() => CONFIG.posta); await poner(B, jb, Q.entrega.x - 4, 0.1, Q.entrega.z); await poner(A, ja, Q.camara.x, Q.camara.y + 0.05, Q.camara.z + 0.8); await usar(A, 'SACAR'); await hasta('toma', () => m.posta.fase === 1); await wait(400);
-    const espalda = await B.evaluate(() => POSTA.g.encima.visible), noPuede = await B.evaluate(() => !POSTA.usos.some(u => u.txt.startsWith('ENTREGAR') && u.si())), xp3 = jb.prog.xp + jb.prog.lvl * 1e6;
-    await poner(A, ja, Q.entrega.x - 1, 0.1, Q.entrega.z); await usar(A, 'ENTREGAR'); await hasta('entrega', () => m.posta.fase === 2); await wait(400);
-    prueba('feria', espalda && noPuede && jb.prog.xp + jb.prog.lvl * 1e6 > xp3 && await avisos(B, 'LLEGARON'), { espalda, noPuede });
     // ---- trampas: pedir desde lejos, terminar un juego que no empezó y basura
-    await A.evaluate(() => { ZR.usos.push(['torre', 'fin', 1], ['posta', 'entrega'], ['estanque', 'constructor'], ['torre', 'fusible', 'x']); red.ws.send('{"t":"c","c":[],"u":[["__proto__","x"],[1,2],null]}'); }); await wait(500);
+    await A.evaluate(() => { ZR.usos.push(['torre', 'fin', 1], ['estanque', 'constructor'], ['torre', 'fusible', 'x']); red.ws.send('{"t":"c","c":[],"u":[["__proto__","x"],[1,2],null]}'); }); await wait(500);
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
   } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: _toasts.slice(-6), pos: [st.x, st.y, st.z].map(v => +v.toFixed(1)), usa: useCur && useCur.txt, mj: !!MJ.g, fase: AVZ.a.fase }))), p.errs.slice(0, 4)); console.log('✗ misred en "' + paso + '":', e.stack); }
   if (b) await b.close();

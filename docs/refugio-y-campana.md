@@ -62,7 +62,7 @@ Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entr
 
 **Los Topos (2026-12-22, por jugar):** la zapata es la luz de su campamento. Antes de decidir no atacan hasta que alguien pasa la entrada. Ahí la sala vota: E cambiarla (`CONFIG.conductor.trato.pide`, sale del alijo; el túnel queda con luz y no atacan) o Q quitársela (campamento y túnel a oscuras, y hostiles al volver). Tomarla a escondidas o dispararles cuenta como quitársela; dispararles después rompe el trato. Se guarda con la partida (`conductor.trato`); las partidas que ya tenían la zapata no deciden. Es solo de esta misión, no una alianza. La pista del runner con bengalas la dice un Topo si hay trato, y está dibujada en el muro. Al terminar, el tren queda prendido en el andén, y el tablero y Rubén apuntan a la Cámara de Bombeo. Reglas en `js/juego/topos.js`, pantalla en `topos-vista.js`. Pendiente: al llegar, el tren atraviesa el muro del fondo del andén.
 
-Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
+Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-tren` (en el andén, todo listo para probar el tren y verlo llegar), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
 ### «Vía», la Cámara de Bombeo (2026-12-22, por jugar)
 
@@ -85,8 +85,6 @@ Se abre al cerrar la de Elisa. El cable naranjo de Ariel lleva de la explanada a
 **Jefes del Templo, pendientes:** los elige Matías. En `CONFIG.senal.jefes` hay tres lugares en orden, explanada, nave y torre, con `quien: ""`. Con el nombre de un jefe sale al acercarse, y la antena no se conecta hasta vencerlos.
 
 Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
-
-**Pendiente:** la feria («Cadena de frío») no se puede jugar en el Maipú real: la cámara y los toldos no están donde dice `CONFIG.posta`.
 
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).

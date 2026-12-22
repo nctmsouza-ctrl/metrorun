@@ -1,0 +1,34 @@
+/* Metrorunners · js/juego/contextura.js — le da su silueta a cada persona de CONFIG.contextura: al cargar el cuerpo corre los puntos de la malla y los huesos de hombros y piernas.
+   El alto va como escala del personaje entero (K.alto), así las piernas, los pasos y el arma siguen calzando; la cabeza se compensa para que un bajo no parezca un alto de lejos.
+   Las manos no engordan: el agarre de las armas es el de siempre. Coordenadas del juego: y arriba, -z adelante.
+   Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
+"use strict";
+const _ctxS=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+// ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra
+function _ctxPerfil(C){
+  const L=[[0.55,Math.max(C.cad,1+(C.pier-1)*0.6)],[0.86,C.cad],[0.99,C.cint],[1.16,C.pecho],[1.27,1+C.hom/0.17],[1.335,1+(C.bra-1)*0.5]];
+  return y=>{if(y<=L[0][0])return L[0][1];for(let i=1;i<L.length;i++)if(y<L[i][0])return lerp(L[i-1][1],L[i][1],_ctxS(L[i-1][0],L[i][0],y));return L[L.length-1][1];};
+}
+// P: puntos ya ensanchados con M (trajes.js). Deja puntos y normales en g y devuelve las medidas nuevas de los huesos
+function contexturaPone(g,P,M,C){
+  const H=g.userData.huesos,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,N=g.attributes.normal,n=P.length/3,o=new Float32Array(n*3),q=new Float32Array(n*3),f=_ctxPerfil(C);
+  const lg=(C.cad-1)*0.07+Math.max(0,C.pier-1)*0.05,AX=8.2*V+M.sh,LX=PR.LX+M.lg;
+  const tipo=H.map(h=>/^(sh|el|wr)[LR]$|^d[LR]/.test(h)?1:/^(th|kn|an|to)[LR]$/.test(h)?2:h==="head"||h==="hair"?3:0);
+  for(let i=0;i<n;i++){
+    const x=P[i*3],y=P[i*3+1],z=P[i*3+2],w=[0,0,0,0],l=[0,0,0,0];let T=0;
+    for(let k=0;k<4;k++){const p=sw.getComponent(i,k),b=si.getComponent(i,k);if(!p)continue;w[tipo[b]]+=p;T+=p;if(H[b].endsWith("L")||/^dL/.test(H[b]))l[tipo[b]]+=p;}
+    T=T||1;const alto=_ctxS(0.7,0.87,y),mu=w[2]*alto;w[0]+=mu;w[2]-=mu; // arriba del muslo manda la cadera: sin escalón entre las dos
+    let X=0,Y=0,Z=0,ex=0,ez=0,gx=0,gy=0;
+    if(w[0]){const a=f(y),b=1+(a-1)*0.75;let d=0;
+      if(C.panza){ // la guata: sale adelante, más abajo del ombligo que arriba, y se pierde hacia los costados
+        const u=y-0.985,s=u>0?0.115:0.11,B=Math.exp(-u*u/(2*s*s)),c=Math.exp(-x*x/0.0242),ad=_ctxS(0.03,-0.07,z);d=C.panza*B*c*ad;gy=-d*u/(s*s);gx=-d*x/0.0121;}
+      X+=x*a*w[0];Y+=y*w[0];Z+=(z*b-d)*w[0];ex+=a*w[0];ez+=b*w[0];gx*=w[0];gy*=w[0];}
+    if(w[1]){const s=l[1]*2>w[1]?-1:1,e=1+(C.bra-1)*(0.45*_ctxS(0.69,0.78,y)+0.55*_ctxS(0.95,1.1,y));X+=(s*(AX+C.hom)+(x-s*AX)*e)*w[1];Y+=y*w[1];Z+=z*e*w[1];ex+=e*w[1];ez+=e*w[1];}
+    if(w[2]){const s=x<0?-1:1,e=1+(C.pier-1)*_ctxS(0.06,0.3,y);X+=(s*(LX+lg)+(x-s*LX)*e)*w[2];Y+=y*w[2];Z+=z*e*w[2];ex+=e*w[2];ez+=e*w[2];}
+    if(w[3]){const c=C.cab;X+=x*c*w[3];Y+=(1.335+(y-1.335)*c)*w[3];Z+=z*c*w[3];ex+=c*w[3];ez+=c*w[3];}
+    o[i*3]=X/T;o[i*3+1]=Y/T;o[i*3+2]=Z/T;
+    const nz=N.getZ(i),a=(N.getX(i)+gx*nz)/(ex/T),b=N.getY(i)+gy*nz,c=nz/(ez/T),m=Math.hypot(a,b,c)||1;q[i*3]=a/m;q[i*3+1]=b/m;q[i*3+2]=c/m;
+  }
+  g.setAttribute("position",new THREE.BufferAttribute(o,3));g.setAttribute("normal",new THREE.BufferAttribute(q,3));
+  return {...M,sh:M.sh+C.hom,lg:M.lg+lg,alto:C.alto,panza:C.panza,hom:Math.max(0,C.hom)+C.panza*0.3};
+}

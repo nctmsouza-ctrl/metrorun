@@ -56,9 +56,9 @@ function ragMarco(q,up,der){const y=_rv[5].copy(up).normalize(),x=_rv[6].copy(de
 // de los puntos al esqueleto
 function ragHuesos(K,s,pos){
   const R=K.rag,p=R.p,P=K.player,v=(o,a,b)=>o.set(p[b*3]-p[a*3],p[b*3+1]-p[a*3+1],p[b*3+2]-p[a*3+2]),[up,der,u,w,e]=_rv,[qP,qT,qM,qH,qA,qB,qZ]=_rq;
-  P.position.set(pos.x,pos.y,pos.z);P.rotation.set(0,R.giro,0);P.scale.set(1,1,1);K.flipG.rotation.set(0,0,0);qZ.copy(P.quaternion);
+  P.position.set(pos.x,pos.y,pos.z);P.rotation.set(0,R.giro,0);P.scale.setScalar(K.alto||1);K.flipG.rotation.set(0,0,0);qZ.copy(P.quaternion);
   const loc=(g,padre,mundo)=>g.quaternion.copy(_rp.copy(padre).invert().multiply(mundo));
-  e.set((p[24]+p[27])/2-pos.x,(p[25]+p[28])/2-pos.y,(p[26]+p[29])/2-pos.z).applyQuaternion(_rp.copy(qZ).invert());
+  e.set((p[24]+p[27])/2-pos.x,(p[25]+p[28])/2-pos.y,(p[26]+p[29])/2-pos.z).applyQuaternion(_rp.copy(qZ).invert()).divideScalar(K.alto||1);
   K.hips.position.set(e.x,e.y-K.flipG.position.y-K.rig.position.y,e.z);
   up.set(p[42]-(p[24]+p[27])/2,p[43]-(p[25]+p[28])/2,p[44]-(p[26]+p[29])/2);ragMarco(qP,up,v(der,8,9));loc(K.hips,qZ,qP);
   ragMarco(qT,v(up,14,0),v(der,2,3));qM.copy(qP).slerp(qT,0.5);loc(K.spine,qP,qM);loc(K.chest,qM,qT);

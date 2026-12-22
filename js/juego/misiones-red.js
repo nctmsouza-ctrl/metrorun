@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/misiones-red.js — las misiones en la partida en red, lado del navegador: pide al servidor cada acción, copia el estado que
-   manda y cuenta lo que pasó con los mismos avisos de jugar solo (avanzadas-vista.js, estanque-vista.js, posta-vista.js).
+   manda y cuenta lo que pasó con los mismos avisos de jugar solo (avanzadas-vista.js, estanque-vista.js).
    El servidor está en js/core/red-misiones.js. Los premios y el botiquín son de cada uno: nadie le quita el suyo a otro.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -8,7 +8,7 @@ const misMio=id=>id===red.id?0:id; // en las reglas, el jugador de este PC es el
 const misNombre=id=>(red.jugadores.find(j=>j.id===id)?.nombre||"JUGADOR "+id).toUpperCase(),misCon=(id,a,b)=>(red.jugadores.find(j=>j.id===id)?.nombre?b:a)+misNombre(id),
   misEl=id=>misCon(id,"EL ",""),misAl=id=>misCon(id,"AL ","A "); // con nombre propio va sin artículo
 function redMisiones(mi,me){
-  const a=AVZ.a,e=EV.e,p=POSTA.p;
+  const a=AVZ.a,e=EV.e;
   if(mi.alijo)alijoRed(mi.alijo);
   if(mi.bultos)bultosRed(mi.bultos);
   if(mi.torre){
@@ -25,7 +25,6 @@ function redMisiones(mi,me){
     e.lleva=new Set(lleva.map(misMio));e.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));viaPoner(e);
     balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
   }
-  if(mi.posta)Object.assign(p,mi.posta);
   if(mi.resc)rescRed(mi.resc);
   if(mi.zona)Object.assign(ZONV.p,mi.zona);
   if(mi.conductor)conRed(mi.conductor);
@@ -46,13 +45,6 @@ function misionSuceso(m,e){
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}
   if(e.t==="corta"&&mio&&MJ.g&&MJ.dueno===m)minijuegoCerrar();
-  if(m==="posta"){
-    if(e.t==="toma"){if(mio){sfx("recoge");postaAvisaToma();}else toast(misNombre(e.j)+" LLEVA LAS VACUNAS · CÚBRELO","#9fe6ff");}
-    else if(e.t==="hielo"){if(mio)postaSuenaHielo();}
-    else if(e.t==="entrega"){const b=enMano(),xp=e.xp[red.id];if(b&&xp)postaPaga(b,e,xp);}
-    else if(e.t==="perdida"||mio)postaContar([e.t]);
-    return;
-  }
   if(!mio&&["carga","falla","vano","corta","ahogo","deja"].includes(e.t))return; // esto solo le importa a quien le pasó
   if(e.t==="deja"){toast("BATERÍA EN EL SUELO","#e8dcc0",true);sfx("clava");return;}
   (m==="torre"?avzContar:evContar)([{...e,q}]);
