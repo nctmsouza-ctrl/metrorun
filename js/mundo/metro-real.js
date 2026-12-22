@@ -17,7 +17,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   const FO={x0:6.6,x1:14};                                  // foso de vías (ejes 8,5 y 12,1)
   const AW={x0:1.8,x1:FO.x0},AE={x0:FO.x1,x1:19.3};         // andenes poniente y oriente
   const OV={cx:10.55,yc:AND+3.4,rx:13,ry:4.6};              // túnel oval de andenes
-  const TU={x0:6.2,x1:14.4,largo:14};                       // bocas de vía en los extremos
+  const TU={x0:6.2,x1:14.4,largo:14,norte:70};              // bocas de vía en los extremos · la del norte, por donde llega el tren de don Washington: cabe entero antes de salir
   const llegadas={base:[59.9,MEZ+.46,-77.2,2.2],mezz:[37,INT+.46,ZC,0],
     platform:[16.5,AND+.46,ZC,0],calle:CIERRE.sale}; // calle: al pie de la escalera, frente a la compuerta
   let built=false,zone="surface",animT=0;
@@ -607,7 +607,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   function andenes(){
     const a=Z(-1,AN),b=Z(1,AN);
     for(const [p,q] of[[AW.x0,AW.x1],[AE.x0,AE.x1]]){caja2(p,VIA,a,q,AND,b,"granito",0xffffff,{rough:.5});choque(p,VIA,a,q,AND,b);}
-    bordesAnden(a,b);tunel(Z(-1,BR.k0),Z(1,BR.k0));tunel(Z(1,BR.k1),b,1);tunel(a,Z(-1,BR.k1),-1);
+    bordesAnden(a,b);trenAnden(choque);tunel(Z(-1,BR.k0),Z(1,BR.k0));tunel(Z(1,BR.k1),b,1);tunel(a,Z(-1,BR.k1),-1);
   }
   // túnel oval entre z0 y z1; fin: extremo tapado (+1 sur, -1 norte)
   function tunel(z0,z1,fin=0){
@@ -632,7 +632,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     muroVano(zf,ext,pt,"lamas",0xffffff);marco(zf,pt.slice(1).concat([pt[0]]),.9,-fin);tapa(AW.x0,TU.x0);tapa(TU.x1,AE.x1);tapa(TU.x0,TU.x1,5.4);
     for(const [p,q] of[[AW.x0,AW.x1-.7],[AE.x0+.7,AE.x1]])baranda(p,zf-fin*.6,q,zf-fin*.6,AND,0xe2b62a);
     // boca de vía y derrumbe que la cierra
-    const a=fin>0?zf:zf-TU.largo,b=fin>0?zf+TU.largo:zf,hm=material("hormigon",0x5d6164,{rough:.92}),zt=fin>0?b:a;
+    const a=fin>0?zf:zf-TU.norte,b=fin>0?zf+TU.largo:zf,hm=material("hormigon",0x5d6164,{rough:.92}),zt=fin>0?b:a;
     caja2(TU.x0,VIA-.4,a,TU.x1,VIA,b,"riel",0xffffff,{rough:.95});choque(TU.x0,VIA-.4,a,TU.x1,VIA,b);
     for(const xc of[8.5,12.1])for(const dx of[-.72,.72])caja2(xc+dx-.04,VIA,a,xc+dx+.04,VIA+.17,b,"acero",0x5b5650,{metal:.85,rough:.35});
     muro(TU.x0,b,TU.x0,a,VIA,3.2,hm,3,3);muro(TU.x1,a,TU.x1,b,VIA,3.2,hm,3,3);

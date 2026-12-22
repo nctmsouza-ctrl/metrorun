@@ -42,6 +42,27 @@ function aliadoDuele(o,n){if(o.inv>0||o.humano.hp<=0)return;o.inv=CN_.don.pausa;
 // las cajas de los derrumbes son las mismas para todas las salas: antes de simular una se ponen como ella las tiene
 function conCajas(p){TUNEL.cajas.forEach((b,i)=>{const y=p.derr[i]>=1?-60:0;b.y0=y;b.y1=y+CN_.derrumbe.alto;});const y=p.fase>=CON_FASE.prueba?-60:0;for(const b of TUNEL.tren){b.y0=b.y00+y;b.y1=b.y11+y;}}
 
+/* ---- el tren en el andén ---- llega durante la prueba y ahí queda, salvo mientras don Washington anda afuera (A.viaje). z: el centro del primer coche */
+const TREN_AN={x:8.5,y:-22.4,z0:-158,z1:-84,sale:3,dura:8,cajas:[]};
+const trenZ=t=>lerp(TREN_AN.z0,TREN_AN.z1,suave(clamp((t-TREN_AN.sale)/TREN_AN.dura,0,1)));
+// t: s de la prueba. null si no hay tren
+const trenEsta=(p,A,t=p.t)=>p.fase===CON_FASE.prueba?t<TREN_AN.sale?null:trenZ(t):p.fase===CON_FASE.hecha&&!(A?.viaje>0)?TREN_AN.z1:null;
+const trenLargo=()=>[CN_.tren.coche/2+0.7,CN_.tren.coches*(CN_.tren.coche+0.7)-0.7-CN_.tren.coche/2]; // m hacia el frente y hacia la cola
+// su choque, uno solo y hasta el borde del andén, para que nadie quede apretado en la ranura. Va en la lista del refugio, y se corre lejos cuando no hay tren
+function trenAnden(choque){const [f,c]=trenLargo(),T=TREN_AN,b=choque(6.62,T.y,T.z1-c,T.x+CN_.tren.ancho/2+0.05,T.y+CN_.tren.alto+0.05,T.z1+f);if(b){Object.assign(b,{movil:true,y00:b.y0,y11:b.y1});T.cajas.push(b);}}
+function trenCajas(p,A,t){const y=trenEsta(p,A,t)===TREN_AN.z1?0:-60;for(const b of TREN_AN.cajas){b.y0=b.y00+y;b.y1=b.y11+y;}}
+// a quien está en la vía cuando el tren llega (o ya está encima de él) lo sube al andén poniente, en el lugar libre más cercano
+function trenEmpuja(p,js,A,t){
+  const z=trenEsta(p,A,t);if(z===null)return;
+  const T=TREN_AN,[f,c]=trenLargo(),va=z!==T.z1,L=PMR.cajas||[];
+  for(const j of js){const s=j.st;
+    if(!enMetro(j)||s.x+R<=6.62||s.x-R>=T.x+CN_.tren.ancho/2+0.05||s.z-R>=z+f+(va?1.2:0)||s.z+R<=z-c||s.y>=T.y+CN_.tren.alto+0.04||s.y<T.y-1)continue;
+    const an=CN_.anden.y+0.05,libre=(x,q)=>!L.some(b=>overlaps(b,x,an,q));let a=null;
+    const z0=clamp(s.z,-122,-7);for(let d=0;d<30&&!a;d+=0.5)for(const q of [z0+d,z0-d])for(const x of [5.6,4.6,3.6])if(!a&&q>-123&&q<-6&&libre(x,q))a=[x,q];
+    if(a){const y=s.face;ponerEn(s,a[0],an,a[1],y);s.onGround=false;}
+  }
+}
+
 // lo que ve cada jugador
 const conFoto=p=>({fase:p.fase,abierta:p.abierta,derr:p.derr.map(v=>Math.floor(v*50)/50),lleva:p.lleva,pieza:p.pieza,puesta:p.puesta,quedan:p.topos.length,...topoFoto(p),
   don:p.fase===CON_FASE.escolta?[red2(p.don.st.x),red2(p.don.st.z),red2(p.don.st.face),p.don.anda?1:0,p.don.cae>0?Math.ceil(p.don.cae):0,red2(p.don.lev/CN_.don.levanta)]:null});
@@ -110,7 +131,7 @@ function conOla(p,d,n,js){
 
 /* ---- un paso ---- devuelve lo que pasó */
 function conPaso(p,dt,js,A){
-  const F=CON_FASE,ev=[];
+  const F=CON_FASE,ev=[];trenEmpuja(p,js,A);
   if(p.fase===F.cerrada&&!p.abierta||p.fase===F.hecha&&!p.trato)return ev;
   const D=js.filter(j=>conDentro(j.st)),V=D.filter(j=>j.st.hp>0&&!j.st.inmovil),lejos=V.reduce((m,j)=>Math.max(m,conD(j.st)),0);
   p.solo=D.length?0:p.solo+dt;p.malos=conVivos(p.malos);p.topos=conVivos(p.topos);
@@ -170,7 +191,7 @@ function conTareas(p,dt,js,V,lejos,ev){
 const _enPozo=(u,v,y,a)=>{const p=evDe(u,v,y);return[p.x,p.y,p.z,a];},_conSeca=()=>[conX(CN_.via.lado),0.05,conZ(CN_.largo+CN_.camara.largo-7),0];
 const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0],_conAnden=[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI];
 const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
-  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],
+  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],"conductor-tren":[{fase:5,derr:[1,1,1],puesta:true},[CN_.anden.x,CN_.anden.y+0.05,-97,0]],
   // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, en la llave, y en el túnel ya seco con cada decisión
   bombeo:[{fase:7,trato:"cambio"},()=>_enPozo(10.2,-4,0.2,Math.PI),{}],"bombeo-palanca":[{fase:7,trato:"cambio"},()=>_enPozo(35.2,13,EQ_.pasillo+0.6,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true}],
   "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,sello:true,leida:true,rota:true}],
