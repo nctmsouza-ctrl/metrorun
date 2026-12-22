@@ -29,14 +29,13 @@ function tunelArma(){
   for(const v of [-2.9,2.9]){for(const r of [-0.72,0.72])ve(v+r,0,L/2+4,0.08,0.16,L-8,RIEL);for(let d=1;d<L;d+=1.5)ve(v,0,d,2.3,0.07,0.28,DUR);}
   // luces de emergencia: una de cada tres está muerta
   for(let d=14,i=0;d<L;d+=16,i++){const s=i%2?1:-1,viva=i%3!==2,rojo=d>130&&d<185,c=rojo?0xff5a38:0xe8b878;ve(s*(M-0.15),3.5,d,0.14,0.16,0.9,viva?"e|"+hx(c):GRIS);if(viva)lightAt(c,conX(s*(M-0.9)),3.3,conZ(d),0.75);}
-  // el tren varado, en la vía poniente. Las luces que se prenden al final las pone conductor-vista.js
-  const R=T.tren,AZUL=k(0x2d5b88),BLANCO=k(0xb4b6b0),NEGRO=k(0x14171a);
+  // el tren varado, en la vía poniente: aquí solo su choque y las luces que lo dejan ver. El cuerpo lo arma conductor-vista.js
+  const R=T.tren;
   for(let i=0;i<R.coches;i++){
-    const d=R.d+R.coche/2+i*(R.coche+0.7);caja(R.lado,0,d,R.ancho,R.alto,R.coche,BLANCO,GRIS);
-    for(const s of [-1,1]){const l=R.lado+s*(R.ancho/2+0.015);ve(l,0.5,d,0.03,0.7,R.coche-0.1,AZUL);for(let n=0;n<4;n++){const q=d-R.coche/2+2.4+n*4.1;ve(l,0.35,q,0.05,2.4,1.5,GRIS);ve(l,1.5,q+2.05,0.04,0.95,1.7,NEGRO);}}
-    if(i)caja(R.lado,0.4,R.d+i*(R.coche+0.7)-0.35,1.4,2.4,0.7,NEGRO);
+    addBox(conX(R.lado),0,conZ(R.d+R.coche/2+i*(R.coche+0.7)),R.ancho,R.alto,R.coche,"b");
+    if(i)addBox(conX(R.lado),0.4,conZ(R.d+i*(R.coche+0.7)-0.35),1.4,2.4,0.7,"b");
   }
-  ve(R.lado,1.5,R.d-0.02,R.ancho-0.4,1.2,0.04,NEGRO);ve(R.lado,0.6,R.d-0.02,R.ancho,0.5,0.04,AZUL);
+  for(const [l,y,d,k] of [[R.lado,2.6,R.d-3,1.1],[0.2,3,R.d+7,0.8],[0.2,3,R.d+25,0.7]])lightAt(0xffcf96,conX(l),y,conZ(d),k);
   // con qué cubrirse: carros de vía, tambores de cable y cajones. El lado por donde camina el conductor (3,4) queda libre
   for(const [l,d,w,h,f] of [[-3.4,22,2,1.1,3],[-1,60,1.4,1.2,1.4],[-4.6,64,1.6,1.4,1.8],[0.2,97,1.6,1.1,1.6],[-3.8,101,1.8,1.3,2.4],[0.4,128,1.8,1.15,1],[-3.6,131,2.2,1.2,1.2],[5.3,118,1,1.3,1.6],[5.2,188,1.3,1.2,1.6],[1.6,196,1.8,1.2,1.4],[-3,206,2.2,1.3,3],[4.4,214,1.6,1.2,1.6],[-1.6,224,1.8,1.1,1.2]])caja(l,0,d,w,h,f,(d|0)%2?FIERRO:k(0x54402c));
   // subestación: transformadores, tableros y el campamento

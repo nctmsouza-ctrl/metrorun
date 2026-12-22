@@ -10,6 +10,52 @@ const conMio=id=>id==null?null:misMio(id);
 
 function conMat(c,e=0){return new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.35,emissive:e,emissiveIntensity:1});}
 
+/* ---- el tren ---- */
+// dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sola malla de cajas.
+// luz: ventanas y letrero · faro: focos · baliza: la ámbar del techo
+function conTrenArma(){
+  const T=CN_.tren,A=T.ancho/2,L=T.coche,g=new THREE.Group(),m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),e4=new THREE.Euler(),P=new Map();
+  const pon=(m,x,y,z,w,h,d,rx=0)=>{if(!P.has(m))P.set(m,[]);P.get(m).push([x,y,z,w,h,d,rx]);};
+  const mate=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.75,metalness:0.05,...o}),luz=c=>mate(0x20221f,{emissive:c,emissiveIntensity:0});
+  // mugre: chorreras que bajan del techo y hollín abajo
+  const C=document.createElement("canvas"),k=C.getContext("2d"),R=aRand(515);C.width=C.height=256;k.fillStyle="#fff";k.fillRect(0,0,256,256);
+  for(let i=0;i<90;i++){const x=R()*256,h=30+R()*200,q=k.createLinearGradient(0,0,0,h);q.addColorStop(0,"rgba(70,52,36,"+(0.1+R()*0.25)+")");q.addColorStop(1,"rgba(70,52,36,0)");k.fillStyle=q;k.fillRect(x,0,1+R()*5,h);}
+  const q=k.createLinearGradient(0,150,0,256);q.addColorStop(0,"rgba(40,36,32,0)");q.addColorStop(1,"rgba(40,36,32,.6)");k.fillStyle=q;k.fillRect(0,150,256,106);
+  const mugre=new THREE.CanvasTexture(C);mugre.colorSpace=THREE.SRGBColorSpace;
+  const blanco=mate(0xd6d8d2,{map:mugre}),azul=mate(0x1f5fa8,{map:mugre}),gris=mate(0x8d9396,{map:mugre,metalness:0.3,roughness:0.5}),negro=mate(0x16181b),rojo=mate(0x7a1512),vidrio=mate(0x0c1216,{roughness:0.15,metalness:0.4}),F={luz:luz(0xffdca0),faro:luz(0xfff0c8),baliza:luz(0xff9a20)};
+  F.baliza.fog=false;
+  for(let i=0;i<T.coches;i++){
+    const z=-i*(L+0.7);
+    pon(negro,0,0.68,z,T.ancho-0.2,0.35,L-0.1);pon(blanco,0,1.25,z,T.ancho,0.8,L);pon(vidrio,0,2.2,z,T.ancho-0.08,1.1,L-0.06);pon(blanco,0,2.95,z,T.ancho,0.4,L);pon(gris,0,3.27,z,T.ancho-0.25,0.26,L-0.1);
+    for(const b of [-5.6,5.6]){pon(negro,0,0.42,z+b,2,0.36,2.9);for(const s of [-0.78,0.78])for(const r of [-0.95,0.95])pon(gris,s,0.4,z+b+r,0.14,0.5,0.5);pon(gris,0,3.48,z+b*0.6,1.5,0.18,2.6);} // bogies, ruedas y equipos del techo
+    for(const s of [-1,1]){
+      const x=s*A;pon(azul,x,1.42,z,0.05,0.34,L-0.04);
+      for(let n=0;n<4;n++){ // puertas dobles, y entre ellas ventanas con su marco
+        const c=z-L/2+2.4+n*4.07;
+        for(const h of [-0.39,0.39]){pon(gris,x,1.82,c+h,0.09,1.95,0.75);pon(vidrio,x+s*0.03,2.15,c+h,0.06,0.95,0.48);}
+        pon(negro,x+s*0.03,1.82,c,0.05,1.95,0.03);pon(F.luz,x,2.88,c,0.07,0.07,0.5);
+        for(const h of [-0.86,0.86])pon(blanco,x,2.2,c+h,0.03,1.12,0.16);
+        if(n<3)pon(F.luz,x-s*0.01,2.2,c+2.035,0.04,0.86,1.9);
+      }
+    }
+    if(i)pon(negro,0,1.75,z+L/2+0.35,1.5,2.1,0.72);
+  }
+  // el frente: parabrisas inclinado, letrero, focos, luces rojas, enganche
+  const f=L/2;
+  pon(blanco,0,1.18,f+0.12,T.ancho-0.1,0.9,0.3);pon(azul,0,1.52,f+0.2,T.ancho-0.12,0.26,0.2);pon(vidrio,0,2.2,f+0.1,T.ancho-0.4,1.05,0.12,-0.12);pon(blanco,0,2.98,f+0.04,T.ancho-0.06,0.5,0.16);
+  for(const s of [-1,1]){pon(blanco,s*(A-0.1),2.2,f+0.08,0.2,1.15,0.2);pon(negro,s*0.86,1.12,f+0.27,0.56,0.32,0.06);pon(F.faro,s*0.95,1.12,f+0.31,0.26,0.2,0.05);pon(rojo,s*0.68,1.12,f+0.31,0.14,0.14,0.04);pon(negro,s*0.4,1.95,f+0.2,0.03,0.6,0.03);}
+  pon(negro,0,2.2,f+0.17,0.06,1.05,0.06,-0.12);pon(negro,0,0.62,f+0.4,0.3,0.24,0.7);pon(negro,0,0.38,f+0.16,2.1,0.4,0.1);
+  pon(negro,A-0.25,3.5,f-0.3,0.26,0.12,0.26);pon(F.baliza,A-0.25,3.66,f-0.3,0.2,0.2,0.2);
+  const geo=new THREE.BoxGeometry(1,1,1);
+  for(const [m,L_] of P){const o=new THREE.InstancedMesh(geo,m,L_.length);L_.forEach(([x,y,z,w,h,d,rx],i)=>o.setMatrixAt(i,m4.compose(new THREE.Vector3(x,y,z),q4.setFromEuler(e4.set(rx,0,0)),new THREE.Vector3(w,h,d))));o.computeBoundingSphere();o.castShadow=o.receiveShadow=true;g.add(o);}
+  // letrero de destino
+  const D=document.createElement("canvas"),t=D.getContext("2d");D.width=512;D.height=64;t.fillStyle="#0c0d0e";t.fillRect(0,0,512,64);t.fillStyle="#ffb040";t.font="bold 44px monospace";t.textAlign="center";t.textBaseline="middle";t.fillText("PLAZA DE MAIPÚ",256,34);
+  const tx=new THREE.CanvasTexture(D);tx.colorSpace=THREE.SRGBColorSpace;const l=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.21),new THREE.MeshBasicMaterial({map:tx}));l.position.set(0,2.98,f+0.13);g.add(l);
+  return{g,...F,letrero:l.material};
+}
+// n: cuánta corriente tiene, de 0 a 1 · b: baliza
+function conTrenLuz(v,n,faro,b){v.luz.emissiveIntensity=n;v.faro.emissiveIntensity=faro;v.baliza.emissiveIntensity=b;v.letrero.color.setScalar(clamp(faro,0.12,1));}
+
 /* ---- empezar y guardar ---- */
 function conductorEmpezar(){ // la llama startGame
   conLimpia(CON.p);
@@ -53,15 +99,9 @@ function conductorInstalar(){ // una vez, al crear las escenas
   // zapata colectora: un patín de fierro con su brazo aislado. Una para el suelo o la espalda, en la calle y otra en el metro
   const fierro=conMat(0x8a5a34),aisla=conMat(0xc8a030,0x3a2a04);
   G.zap=[scene,M].map(S=>{const g=new THREE.Group();caja(g,0.85,0.1,0.2,fierro,0,0,0);caja(g,0.3,0.22,0.14,aisla,0,0.14,0);caja(g,0.1,0.34,0.1,fierro,0.1,0.28,0);g.visible=false;S.add(g);return g;});
-  // faros y ventanas del tren varado: apagados hasta que se prueba
-  G.luz=conMat(0x20221f,0xffe0a8);G.luz.emissiveIntensity=0;
-  const T=CN_.tren;for(const s of [-0.8,0.8])caja(scene,0.3,0.2,0.05,G.luz,conX(T.lado+s),0.85,conZ(T.d-0.06));
-  for(const s of [-1,1])for(let i=0;i<T.coches;i++)caja(scene,0.02,0.18,T.coche-1,G.luz,conX(T.lado+s*(T.ancho/2+0.05)),2.75,conZ(T.d+T.coche/2+i*(T.coche+0.7)));
-  // el mismo tren, para cuando llega al andén
-  const g=G.tren=new THREE.Group(),blanco=conMat(0xb4b6b0),azul=conMat(0x2d5b88),negro=conMat(0x14171a);
-  G.luzTren=conMat(0x20221f,0xffe0a8);
-  for(let i=0;i<T.coches;i++){const z=-i*(T.coche+0.7);caja(g,T.ancho,T.alto-0.4,T.coche,blanco,0,T.alto/2+0.2,z);for(const s of [-1,1]){const x=s*(T.ancho/2+0.02);caja(g,0.04,0.6,T.coche-0.1,azul,x,0.9,z);caja(g,0.05,0.8,T.coche-1,G.luzTren,x,2.2,z);}}
-  caja(g,T.ancho-0.3,1.2,0.05,negro,0,2.3,T.coche/2+0.03);for(const s of [-0.8,0.8])caja(g,0.35,0.22,0.06,G.luzTren,s,0.95,T.coche/2+0.04);
+  // el tren varado, con batería para una baliza y la luz de la cabina; y el mismo tren, para cuando llega al andén
+  const T=CN_.tren,V=G.varado=conTrenArma();V.g.position.set(conX(T.lado),0,conZ(T.d+T.coche/2));scene.add(V.g);
+  G.anden=conTrenArma();const g=G.tren=G.anden.g;
   g.visible=false;M.add(g);
 }
 function conHace(que,id){
@@ -154,7 +194,9 @@ function updConductor(dt){
   });
   // mientras está encerrado, golpea los rieles
   if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);[0,180,360,900,1080].forEach(ms=>setTimeout(()=>tone(880,610,0.12,"triangle",0.05*v),ms));}
-  G.luz.emissiveIntensity=p.fase===F.hecha?1.4:p.fase===F.prueba?(Math.sin(t*37)>-0.3?1.2:0.1):0;
+  // varado: baliza que parpadea y la última batería en ventanas y focos; al probarlo, prende entero
+  const llena=p.fase===F.hecha?1.4:p.fase===F.prueba?(Math.sin(t*37)>-0.3?1.2:0.1):0,poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
+  G.varado.g.visible=aca;if(aca)conTrenLuz(G.varado,llena||poca,llena||poca*1.6,llena?0:t%1.3<0.35?3:0.15);
   conTren(dt,metro);
 }
 // la prueba: llega al andén, espera y se devuelve al túnel
@@ -163,7 +205,7 @@ function conTren(dt,metro){
   const a=CON.tr,b=CON.tr+=dt,z0=-185,z1=-84,pasa=k=>a<k&&b>=k;
   if(metro){if(pasa(3))sfx("tren",{v:1.2});if(pasa(11.5))sfx("clang");if(pasa(19))sfx("tren",{v:0.9});}
   g.visible=b>3&&b<27;g.position.set(8.5,-22.4,b<11?lerp(z0,z1,suave(clamp((b-3)/8,0,1))):lerp(z1,z0,suave(clamp((b-19)/8,0,1))));
-  CON.g.luzTren.emissiveIntensity=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;
+  const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
   if(metro&&(b>3&&b<11||b>19&&b<24))st.shake=Math.max(st.shake||0,0.08);
   if(b>27)CON.tr=0;
 }

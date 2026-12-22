@@ -192,8 +192,8 @@ function avzRuido(L){
   }
 }
 /* ---- el jefe ---- */
-// a.herido: la parte de vida con que se fue. Vuelve con esa misma
-function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();if(a.herido<1&&a.jefe&&a.jefe.max)a.jefe.hp=Math.max(1,a.jefe.max*a.herido);a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
+// a.herido: la parte de vida con que se fue. Vuelve con esa misma. 0: no se ha ido nunca, llega entero
+function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();if(a.herido>0&&a.herido<1&&a.jefe&&a.jefe.max)a.jefe.hp=Math.max(1,a.jefe.max*a.herido);a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
 function avzJefe(a,ev){
   const e=a.jefe;
   if(!e&&a.herido&&!a.vencido&&players.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-ARI.aparece.x,j.st.z-ARI.aparece.z)<ARI.vuelve)){avzLlama(a,ev,true);return;} // se había ido y alguien se acerca: sale solo, sin tirar la palanca

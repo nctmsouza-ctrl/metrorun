@@ -664,7 +664,7 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 6 KB, 63 líneas
+## js/mundo/tunel-l5.js — 6 KB, 62 líneas
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10`
 
@@ -1158,9 +1158,9 @@ _un cuadro (lo llama el bucle)_
 _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 `RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:38` `updRescates:46` `rescMapa:69`
 
-## js/juego/conductor-vista.js — 12 KB, 170 líneas
-_jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)_
-`CON:6` `conMat:11` `conductorEmpezar:14` `conductorGuardar:22` `conViaja:24` `conductorInstalar:30` `conHace:67` `conRed:72` `conSuceso:79` `conPaga:99` `conCuerpo:106` `conPon:110` `conGente:116` `updConductor:136` `conTren:161`
+## js/juego/conductor-vista.js — 16 KB, 212 líneas
+_dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
+`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:68` `conViaja:70` `conductorInstalar:76` `conHace:107` `conRed:112` `conSuceso:119` `conPaga:139` `conCuerpo:146` `conPon:150` `conGente:156` `updConductor:176` `conTren:203`
 
 ## js/juego/zonas-vista.js — 6 KB, 103 líneas
 _al hablarle a alguien: true si era para entregarle la misión_

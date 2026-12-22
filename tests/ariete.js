@@ -47,6 +47,8 @@ function reglas() {
     return { ok: !antes && L.includes('vencido') && g.vencido && inSafe(-81.5, -229) && xp > 150 && avanzadaUsar(A, J, 'tablero') === 'ya', xp, L };`);
   prueba('siSeVanSeRetira', `empieza(-96, -172); va(300, 300); const L = pasa(T.olvido + 1), solo = !enemies.some(e => e.ari); const r = avanzadaUsar(A, J, 'tablero');
     return { ok: L.includes('retira') && solo && !A.vencido && Array.isArray(r) && r[0].t === 'jefe' && !!A.jefe && nuevaAvanzada('torre', { fase: 2, premio: true }).vencido && !nuevaAvanzada('torre', { fase: 2 }).vencido, L };`);
+  // la primera vez que llega (accesos cerrados o palanca) trae toda la vida
+  prueba('llegaEntero', `empieza(-96, -172); removeEnemy(E); const R = [1, 2].map(f => { const a = nuevaAvanzada('torre'); a.fase = f; avzLlama(a, []); const k = a.jefe.hp / a.jefe.max; removeEnemy(a.jefe); return k; }); return { ok: R.every(k => k === 1), R };`);
   // todos bajan a PM-01 a media pelea: se va, vuelve solo al acercarse con la vida que tenía, y al caer se gana la torre
   prueba('todosAlMetro', `empieza(-96, -172); listo(); E.hp = E.max * 0.4; J.st.pm = true; const L = pasa(T.olvido + 2, () => sano()), ido = !enemies.some(e => e.ari); J.st.pm = false; va(300, 300); const L2 = pasa(1), nada = !A.jefe; sano(); va(-96, -172); const L3 = pasa(0.2), e = A.jefe, k = e && e.hp / e.max; if (e) { e.hp = 1; hitEnemy(e, 50, 1, 0, 1, 0, J); } const L4 = pasa(0.2);
     return { ok: L.includes('retira') && ido && nada && !L2.length && L3.includes('vuelve') && Math.abs(k - 0.4) < 0.01 && L4.includes('vencido') && A.vencido && nuevaAvanzada('torre', { fase: 2 }).herido === 1 && !nuevaAvanzada('torre', { fase: 2, vencido: true }).herido, k, L, L3, L4 };`);

@@ -24,8 +24,8 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     const usar = async t => { paso = 'E ' + t; await p.waitForFunction(t => useCur && useCur.txt.includes(t), t, { timeout: 20000 }); await p.keyboard.press('KeyE'); };
     const mata = () => { for (const e of [...c().topos, ...c().malos]) e.hp = 0; w.enemigos.splice(0, w.enemigos.length, ...w.enemigos.filter(e => e.hp > 0)); };
 
-    await hasta('entra', () => c().fase === 1); const ini = await p.evaluate(() => [escenas.current, conDentro(st), CON.g.derr.map(o => o.visible), MISR.conductor === CON.p]);
-    prueba('empiezaEnElTunel', ini[0] === 'superficie' && ini[1] && ini[2].every(Boolean) && ini[3], ini);
+    await hasta('entra', () => c().fase === 1); const ini = await p.evaluate(() => [escenas.current, conDentro(st), CON.g.derr.map(o => o.visible), MISR.conductor === CON.p, CON.g.varado.g.visible && Math.abs(conD(CON.g.varado.g.position) - CN_.tren.d - CN_.tren.coche / 2) < 0.1]);
+    prueba('empiezaEnElTunel', ini[0] === 'superficie' && ini[1] && ini[2].every(Boolean) && ini[3] && ini[4], ini);
     await p.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 });
     await usar('VOLVER AL ANDÉN'); await hasta('sube', () => j.st.pm); await pag('anden', () => escenas.current === 'metro-pm01' && st.pm); await wait(800);
     await usar('ENTRAR AL TÚNEL'); await hasta('baja', () => !j.st.pm); await pag('tunel', () => escenas.current === 'superficie' && conDentro(st)); await wait(800);
