@@ -2,7 +2,19 @@
    todas en una sola malla repetida. Revolotean en torno a la luz, forman una persona antes de atacar, envuelven, se dispersan y, al morir, caen como ceniza.
    También apagan los focos de la calle que tengan cerca (solo en este PC). Reglas en pesadillas-mentes.js. Solo navegador. Script clásico. */
 "use strict";
-const POL={n:230,nubes:6,m:null,caen:[],apaga:new Map(),t:0,u:{value:0}};
+const POL={n:230,nubes:6,m:null,caen:[],apaga:new Map(),t:0,u:{value:0},caras:null,conCara:new Set()};
+// la cara que arma la nube al tomar forma: gente pálida que se quedó dormida en el apagón (tools/blender/pesadillas/polillas.py, tres en fila)
+function polCaras(){
+  if(POL.caras)return;POL.caras=[];_trajeArchivo("t_p_polillas").then(()=>{
+    const g=glbGeometry("t_p_polillas"),mt=matPiel(g,false),P=g.attributes.position,I=g.index.array,B=[[],[],[]];
+    for(let t=0;t<I.length;t+=3){const x=(P.getX(I[t])+P.getX(I[t+1])+P.getX(I[t+2]))/3;B[x<-0.21?0:x>0.21?2:1].push(I[t],I[t+1],I[t+2]);}
+    for(const L of B){const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(L);const lo=new THREE.Vector3(1e9,1e9,1e9),hi=lo.clone().multiplyScalar(-1),v=new THREE.Vector3();for(const i of L){v.fromBufferAttribute(P,i);lo.min(v);hi.max(v);}
+      q.boundingSphere=new THREE.Sphere(lo.clone().add(hi).multiplyScalar(0.5),hi.distanceTo(lo)/2);POL.caras.push({q,mt,c:lo.add(hi).multiplyScalar(0.5)});}
+  }).catch(()=>{});
+}
+function polCara(e){const m=e.zm;if(m.polCara)return m.polCara;const C=POL.caras&&POL.caras[(m.polK??=(Math.random()*3|0))];if(!C)return null;
+  const o=new THREE.Group(),me=new THREE.Mesh(C.q,C.mt);me.position.copy(C.c).negate();me.castShadow=false;o.add(me);o.visible=false;scene.add(o);POL.conCara.add(e);m.polV=0;return m.polCara=o;}
+function polSinCara(e){const o=e.zm&&e.zm.polCara;if(o){scene.remove(o);e.zm.polCara=null;}POL.conCara.delete(e);}
 // silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos
 POL.gente=(()=>{const r=aRand(4177),L=[],C=[[0,1.72,0,0.14,0.17,0.14,12],[0,1.25,0,0.24,0.32,0.15,34],[0,0.88,0,0.2,0.14,0.14,12],[-0.14,0.42,0,0.1,0.44,0.1,16],[0.14,0.42,0,0.1,0.44,0.1,16],[-0.48,1.36,-0.12,0.3,0.1,0.09,15],[0.48,1.36,-0.12,0.3,0.1,0.09,15]];
   for(const [x,y,z,a,b,c,n] of C)for(let i=0;i<n;i++){const g=r()*6.283,q=Math.acos(2*r()-1),k=Math.cbrt(r());L.push([x+a*k*Math.sin(q)*Math.cos(g),y+b*k*Math.cos(q),z+c*k*Math.sin(q)*Math.sin(g)]);}return L;})();
@@ -72,11 +84,14 @@ function polAnima(e,dt){
     const k=1-Math.exp(-vel*dt);p.x+=dx*k;p.y+=dy*k;p.z+=dz*k;if(d>0.05)p.ry=Math.atan2(-dx,-dz);
   }
   if(acc==="envuelve"&&J===st&&Math.random()<dt*3)sfx("aleteo",{v:0.6});
+  const o=polCara(e);if(o){ // la cara aparece cuando se juntan en una persona y cuando te envuelven
+    const qu=ha>0?ha:acc==="envuelve"?1:0;m.polV+=(qu-m.polV)*(1-Math.exp(-(qu>m.polV?5:3)*dt));o.visible=m.polV>0.04&&e.g.visible;
+    if(o.visible){const k=PES_T.polillas.cara||1.25;o.scale.setScalar(k*(0.55+0.45*m.polV));if(acc==="envuelve"&&J){o.position.set(cx,e.y+1.55+Math.sin(t*1.7)*0.06,cz);o.rotation.set(0,Math.atan2(J.x-cx,J.z-cz),0);}else{o.position.set(e.x,e.y+1.72*1.12+0.12+Math.sin(t*2)*0.04,e.z);o.rotation.set(Math.sin(t*1.3)*0.06,e.g.rotation.y,Math.sin(t*0.9)*0.05);}}}
 }
 const _polPone=(p,i,inc)=>{POL.pin.array[i]=p.o;_poE.set(inc+Math.sin(p.o+POL.u.value*3)*0.5,p.ry,Math.sin(p.o*2+POL.u.value*4)*0.5);POL.m.setMatrixAt(i,_poM.compose(_poP.set(p.x,p.y,p.z),_poQ.setFromEuler(_poE),_poS.setScalar(p.s)));};
 function polDibuja(dt){
   const L=enemies.filter(e=>e.pes&&e.pes.k==="polillas");if(!L.length&&!POL.caen.length){if(POL.m)POL.m.visible=false;polFocos(L,dt);return;}
-  if(!POL.m)polMalla();POL.u.value+=dt;let i=0;const max=POL.n*POL.nubes;
+  if(!POL.m)polMalla();polCaras();for(const e of POL.conCara)if(!L.includes(e))polSinCara(e);POL.u.value+=dt;let i=0;const max=POL.n*POL.nubes;
   for(const e of L){if(!e.zm.pol||!e.g.visible||pesSeVe(e.x,e.z,8)<0)continue;for(let q=0;q<e.zm.polN&&i<max;q++)_polPone(e.zm.pol[q],i++,0.5);}
   for(let q=POL.caen.length-1;q>=0;q--){const p=POL.caen[q];p.vida-=dt;if(p.vida<=0){POL.caen.splice(q,1);continue;}
     if(p.y>p.piso+0.02){p.vy=Math.max(-1.5,p.vy-3*dt);p.y=Math.max(p.piso+0.02,p.y+p.vy*dt);p.x+=Math.sin(p.o+p.vida*5)*0.5*dt;p.z+=Math.cos(p.o+p.vida*4)*0.5*dt;}else p.vy=0;
@@ -84,7 +99,7 @@ function polDibuja(dt){
   POL.m.count=i;POL.m.visible=i>0;POL.m.instanceMatrix.needsUpdate=POL.pin.needsUpdate=true;polFocos(L,dt);
 }
 function polCae(e){
-  const L=e.zm.pol;if(!L)return;const piso=groundYAt(e.x,e.z,e.y);puff(e.x,e.y+1.4,e.z,30,0x6e675c,3,1.5,-0.2,1.8);pesOye(e,"aleteo",1.2);
+  polSinCara(e);const L=e.zm.pol;if(!L)return;const piso=groundYAt(e.x,e.z,e.y);puff(e.x,e.y+1.4,e.z,30,0x6e675c,3,1.5,-0.2,1.8);pesOye(e,"aleteo",1.2);
   for(let i=0;i<e.zm.polN;i+=2)POL.caen.push({...L[i],vy:0.6,piso,vida:3+Math.random()*3});if(POL.caen.length>400)POL.caen.splice(0,POL.caen.length-400);
 }
 // los focos que tengan cerca se apagan y vuelven cuando se van
