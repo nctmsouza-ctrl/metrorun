@@ -41,7 +41,7 @@ def patricio():   # Patricio Lillo, 45, profesor de música: chaqueta de cotelé
 def rosalba():   # Rosalba Quilodrán, 36, la del comedor: blusa clara, cofia tejida, delantal azul y bolsa de pan
     cabeza("#b67d5a", "#1f1512", ceno=0.25, cejas="#1f1512", fem=True, iris="#2f1f15", melena_kw=dict(n=48, vol=0.4, grosor=0.012, frente=0.5, lados=-0.3, nuca=-0.6, largo=1.2, sem=14.0)); gorro("#c9c5b8", "#aaa698", 9); panuelo_cara("#6f7f93", 10); manos("#a8a27a", estilo="nitrilo")
     pierna("#4d525c", 26, r=1.05, bota="#c4bfae", suela="#8a8578", cana=0.14, mat_bota="caucho", cordones=False, fem=True); t = chaqueta("#b9b7ad", "#96948a", 26, 0.172, 0.118, fem=True, cierre="", mangas_=(lambda p, n: (*hexc("#b67d5a"), "piel"), 0.97), mat="algodon", cuello=0.018, panza=1.06)
-    f = F(); f.falda(0.58, 1.17, (0.21, 0.155), (0.166, 0.136), math.radians(-63), math.radians(63), 0.007, (4, 0.002, 0.01), cy=0.0, n=30); blando("delantal", f, sucio(AZUL, 26, "#5a4a3a"), r_abrigo, tris=900, voxel=0.0045, suav=3, pliegue=pliegues(0.003, 20, 9, 26), mat="lona"); tirantes(t, AZUL2, 0.085, 0.026); cinturon(t, 0.93, AZUL2, 0.034); colgado("bolso", 0.21, 0.05, "#a3946d")
+    f = F(); f.falda(0.58, 1.17, (0.21, 0.162), (0.172, 0.146), math.radians(-63), math.radians(63), 0.007, (4, 0.002, 0.01), cy=0.0, n=30); blando("delantal", f, sucio(AZUL, 26, "#5a4a3a"), r_abrigo, tris=900, voxel=0.0045, suav=3, pliegue=pliegues(0.003, 20, 9, 26), mat="lona"); tirantes(t, AZUL2, 0.085, 0.026); cinturon(t, 0.93, AZUL2, 0.034); colgado("bolso", 0.21, 0.05, "#a3946d")
 
 
 @persona("yulimar", 0.7)
