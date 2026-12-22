@@ -122,8 +122,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const p = M.redAparicion(lugar, sala.mundo.prueba ? (M.CONFIG[{ sudario: 'jefeSudario', tendido: 'jefeTendido', ahogado: 'jefeAhogado' }[sala.mundo.prueba] || 'jefeAriete']).pruebaEn : undefined), j = M.crearJugador(sala.ids++);
     Object.assign(j, { ws, sala, lugar, vocacion: M.vocInfo(m.vocacion).id, nombre: M.nombreLimpio(m.nombre), cola: [], ack: 0, recibido: 0, credito: 0, callado: 0, deuda: 0, vuelta: 0, llegaron: 0, volvio: 0, golpes: [], ruido: 0, tiros: [], golpeados: 0, zonas: [], zonasVistas: new Set(), arma: null, vistos: new Map(), caidas: 0, caida: null, ciclo: [0, 0, 0, 0, 0], arm: M.armGuardado(), curo: 0, usos: [], du: M.dueloNuevo() });
     j.prog.voc = j.vocacion; // a cada vocación se le da mejor un minijuego
-    // nivel guardado en su PC: decide su vida máxima y la XP que recibe
-    if (Number.isInteger(m.lvl) && m.lvl >= 1) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
+    // nivel de su personaje: decide su vida máxima y la XP que recibe. En el duelo todos van en nivel 1
+    if (Number.isInteger(m.lvl) && m.lvl >= 1 && !sala.mundo.duelo) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
     if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
     j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
@@ -134,7 +134,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       sala.mundo.mis.conductor = M.conPrueba(m.mision);
       M.pmPoner(j.st, m.mision === 'conductor' ? M.CON_ENTRA : [M.CN_.anden.x, M.CN_.anden.y + 0.05, M.CN_.anden.z + 2, Math.PI]);
     }
-    if (m.t === 'crear' && !sala.mundo.duelo && m.guardado) { j.inf = M.infeccionGuardada(m.guardado.inf); j.arm = M.armGuardado(m.guardado.arm); }
+    if (!sala.mundo.duelo) { j.inf = M.infeccionGuardada(m.inf); j.arm = M.armGuardado(m.arm); } // lo que trae su personaje, entre a la partida que entre
     const I = sala.mundo.mis.intro; // partida nueva: despiertan en la plaza. El que llega con la huida andando, o después, aparece en el refugio
     if (m.t === 'crear' && m.intro && !process.env.SIN_INTRO && !sala.mundo.duelo && !sala.mundo.prueba && !m.mision) M.introAbre(I);
     if (I.fase === M.INT_F.espera) { const q = M.introLugar(lugar); Object.assign(j.st, { x: q.x, y: q.y, z: q.z, face: q.giro, pm: false }); j.cam.yaw = q.giro; }
@@ -143,7 +143,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (sala.mundo.duelo) medir(ws);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
-    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: sala.mundo.duelo ? j.st.face : j.cam.yaw, hora: M.sudarioHora(sala.mundo), noc: M.nocheVer(sala.mundo) });
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, prueba: !!sala.mundo.prueba, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: sala.mundo.duelo ? j.st.face : j.cam.yaw, hora: M.sudarioHora(sala.mundo), noc: M.nocheVer(sala.mundo) });
     lista(sala);
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;

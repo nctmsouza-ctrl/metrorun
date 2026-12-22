@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 97 KB, 1109 líneas
+## js/config.js — 97 KB, 1110 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1035,13 +1035,13 @@ _mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizad
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:328`
 
-## js/juego/hud.js — 24 KB, 532 líneas
+## js/juego/hud.js — 24 KB, 531 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500` `continuaTexto:524`
 
-## js/juego/ciclo-aire.js — 14 KB, 231 líneas
+## js/juego/ciclo-aire.js — 15 KB, 233 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:26` `mochilaPoner:37` `mochilaCantidad:38` `RADIO_NIVEL:41` `radioAire:43` `cicloSalir:58` `cicloLlegar:64` `caerEnCombate:76` `segundoAliento:85` `soltarBolsa:95` `recogerBolsa:109` `reaparecer:123` `columnaLuz:133` `BALIZA:141` `updBaliza:144` `BOLSA:149` `ponerBolsa:158` `hudAire:174` `updCiclo:198`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:111` `reaparecer:125` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:200`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1213,9 +1213,13 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/menu.js — 12 KB, 164 líneas
+## js/juego/personajes-guardados.js — 5 KB, 66 líneas
+_lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
+`pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjBorra:29` `pjEntra:31` `pjGuarda:38` `pjBaja:45` `pjSube:51`
+
+## js/juego/menu.js — 16 KB, 207 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:9` `BOTON:10` `listar:25` `mostrar:32` `abrir:66` `volver:75` `copiar:116` `copiaEn:125`
+`TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:68` `abrir:88` `volver:97` `copiar:159` `copiaEn:168`
 
 ## js/juego/menu-mando.js — 3 KB, 56 líneas
 _la ventana que está encima de todo; null: se está jugando_
@@ -1236,9 +1240,9 @@ _parte un texto en renglones de hasta w px_
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
 
-## js/core/bucle.js — 7 KB, 142 líneas
+## js/core/bucle.js — 7 KB, 143 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:20` `closeBackpack:30` `compilarEn:69` `prepararRefugio:76` `frame:91`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:70` `prepararRefugio:77` `frame:92`
 
 ## js/juego/probador.js — 3 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

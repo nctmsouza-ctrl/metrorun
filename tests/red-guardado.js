@@ -30,19 +30,19 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); m = s.mundo.mis; await wait(800);
     const ve = await A.evaluate(() => ({ lvl: prog.lvl, xp: prog.xp, kit: backpack.quantity('medkit'), aire: ciclo.aire.cartucho.seg, hechos: Object.keys(AVZ.a.hechos).length, sello: EV.e.sello, nivel: EV.e.nivel, alijo: ciclo.alijo.stock.cartucho, cart: ciclo.alijo.cart.map(c => c.seg) }));
     prueba('continuar', ve.lvl === antes.lvl && ve.xp === antes.xp && ve.kit === antes.kit && ve.aire < 78 && ve.aire > 60 && ve.hechos === 1 && ve.sello && ve.nivel === 2 && ve.alijo === 2 && ve.cart.join() === '50,70' && JSON.stringify(m.torre.escondites) === esc && s.jugadores[0].prog.lvl === antes.lvl, { antes, ve });
-    // un amigo entra: lo suyo guardado no cambia, y con dos la pausa ya no detiene
+    // un amigo entra con su personaje: su partida guardada no cambia, él sí avanza (tests/red-personajes.js), y con dos la pausa ya no detiene
     const B = await pagina(); await B.evaluate(() => { localStorage.setItem('cv_gs_v1', '{"v":1,"marca":1}'); localStorage.setItem('cv_prog', '{"lvl":9,"xp":3}'); }); await cargar(B); await entra(B, '#redUnirse');
     await B.evaluate(() => { addXP(9999); cicloGuardar(); avanzadasGuardar(); estanqueGuardar(); saveSession(); }); await A.evaluate(() => togglePanel()); await wait(400); const k2 = s.paso; await wait(500);
     const lB = await B.evaluate(() => [localStorage.getItem('cv_gs_v1'), JSON.parse(localStorage.getItem('cv_prog')).lvl]);
-    prueba('amigo', lB[0] === '{"v":1,"marca":1}' && lB[1] === 9 && s.paso > k2 + 15, { lB, anda: s.paso - k2 }); await A.evaluate(() => togglePanel()); await B.close();
+    prueba('amigo', lB[0] === '{"v":1,"marca":1}' && lB[1] > 9 && s.paso > k2 + 15, { lB, anda: s.paso - k2 }); await A.evaluate(() => togglePanel()); await B.close();
     // desde el refugio, y basura en lo guardado
     await hasta('solo', () => s.jugadores.length === 1); await A.evaluate(() => { const g = GS.load(); g.scene = 'metro-pm01'; g.avanzadas.torre.hechos.zzz = 'x'; g.avanzadas.torre.fase = 99; g.ciclo.alijo.stock.oro = 1e9; localStorage.setItem('cv_gs_v1', JSON.stringify(g)); started = false; ciclo.on = false; });
     await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); await wait(800);
     prueba('refugio', s.jugadores[0].st.pm && await A.evaluate(() => escenas.current === 'metro-pm01' && st.pm) && s.mundo.mis.torre.fase === 0 && !s.mundo.mis.torre.hechos.zzz && !s.mundo.alijo.stock.oro, { fase: s.mundo.mis.torre.fase });
-    // partida nueva otra vez: parte de cero y deja copia de la anterior
-    await cargar(A); await cierra(); await entra(A, '#redCrear'); await wait(500);
-    const n = await A.evaluate(() => ({ lvl: prog.lvl, kit: backpack.quantity('medkit'), hechos: Object.keys(AVZ.a.hechos).length, copia: !!localStorage.getItem('cv_gs_antes') }));
-    prueba('nueva', n.lvl === 1 && n.kit < antes.kit && n.hechos === 0 && n.copia, n);
+    // partida nueva otra vez, con otro personaje: parte de cero y deja copia de la anterior
+    await cargar(A); await cierra(); await A.click('#redCrear'); await A.click('#elige .vecina'); await A.click('#eligeEntrar'); await A.waitForFunction(() => enRed && started, null, { timeout: 60000 }); await A.click('#invitaCerrar'); await wait(500);
+    const n = await A.evaluate(() => ({ lvl: prog.lvl, kit: backpack.quantity('medkit'), hechos: Object.keys(AVZ.a.hechos).length, copia: !!localStorage.getItem('cv_gs_antes'), pjs: pjLee().lista.map(q => q.lvl).join() }));
+    prueba('nueva', n.lvl === 1 && n.kit < antes.kit && n.hechos === 0 && n.copia && n.pjs === antes.lvl + ',1', n);
     prueba('sinErrores', !errs.length, errs.slice(0, 4));
   } catch (e) { prueba('en "' + paso + '"', false, e.message.split('\n')[0]); }
   if (b) await b.close(); console.log(fallas ? fallas + ' fallaron' : 'guardado OK'); process.exit(fallas ? 1 : 0);

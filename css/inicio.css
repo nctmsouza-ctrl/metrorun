@@ -63,3 +63,7 @@
 :is(#redDatos,#eligeComo) input{border-radius:0}
 #elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font-size:.95em;letter-spacing:.08em;text-transform:uppercase;color:var(--polvo);text-shadow:0 0 .5em #000,0 0 .2em #000}
 @media (prefers-reduced-motion:reduce){#start::after,#menuInicio>*{animation:none}#start::after{opacity:0}}
+#eligeLista{max-height:100%;overflow:auto;padding-right:.8em!important}#elige{grid-template-rows:auto minmax(0,1fr)}
+#eligePj{display:flex;gap:.5em;margin-top:.5em}
+#start :is(#eligePj button,#pjCargar){padding:.3em .8em;font-size:1em;border-radius:0}#start #pjCargar{margin-left:auto}
+#start :is(#eligePj button,#pjCargar):hover{border-color:var(--polvo)}

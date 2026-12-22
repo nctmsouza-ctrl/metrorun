@@ -72,13 +72,14 @@
         <button type="button" id="irSolo"><b>Nueva partida</b></button>
         <button type="button" id="redCrear"><b>Nueva partida</b></button>
         <button type="button" id="redUnirse"><b>Unirse</b></button>
+        <button type="button" id="irPersonajes"><b>Personajes</b></button>
         <button type="button" id="redDuelo"><b>Duelo</b></button>
         <button type="button" id="irDividida"><b>Pantalla dividida</b><small>Teclado y mando en este PC</small></button>
         <button type="button" id="irAjustes"><b>Ajustes</b></button>
       </nav>
     </div>
     <form id="elige" hidden>
-      <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2></header>
+      <header><button type="button" id="eligeVolver">Volver</button><h2 id="eligeTitulo"></h2><button type="button" id="pjCargar">Cargar personaje de un archivo</button><input type="file" id="pjArchivo" accept=".json,application/json" hidden></header>
       <fieldset id="eligeLista"><legend></legend></fieldset>
       <div id="eligeFicha">
         <h3 id="eligeNombre"></h3>
@@ -87,6 +88,7 @@
         <p id="eligeDesc"></p>
         <p id="eligeHab" class="sub"></p>
         <fieldset id="eligeTraje" aria-label="Traje"></fieldset>
+        <div id="eligePj" hidden><button type="button" id="pjGuardar">Guardar en un archivo</button><button type="button" id="pjBorrar">Borrar</button></div>
         <button type="button" id="irProbador">Probar los trajes</button>
         <div id="redDatos" hidden>
           <label>Código o invitación <input id="redIp" type="text" placeholder="ABCD" autocomplete="off" spellcheck="false" maxlength="400"></label>
@@ -440,6 +442,7 @@
 <script src="js/juego/red-otros.js"></script>
 <script src="js/juego/inicio-escena.js"></script>
 <script src="js/juego/habilidades-libro.js"></script>
+<script src="js/juego/personajes-guardados.js"></script>
 <script src="js/juego/menu.js"></script>
 <script src="js/juego/menu-mando.js"></script>
 <script src="js/juego/inventario-cuerpo.js"></script>
