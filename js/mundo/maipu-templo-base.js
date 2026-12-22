@@ -52,8 +52,7 @@ function tvMateriales(){
   // artesonado: cuadrícula de 1 m con el fondo hundido (4 m por lado)
   TVM.ART=pzTex(512,(x,S)=>{x.fillStyle=g(206);x.fillRect(0,0,S,S);const n=4,t=S/n;for(let i=0;i<n;i++)for(let j=0;j<n;j++){x.fillStyle=g(120);x.fillRect(i*t+13,j*t+13,t-26,t-26);x.fillStyle=g(r(160,190)|0);x.fillRect(i*t+20,j*t+20,t-34,t-34);}manchas(x,S,40);grano(x,S,5000);},
     {strength:3,roMin:0.6,roMax:0.95,env:0.6,ns:1.1});
-  TVM.MET=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,metalness:0.5,envMapIntensity:1});
-  TVM.REJ=TVM.MET.clone();TVM.REJ.side=THREE.DoubleSide;
+  [TVM.MET,TVM.REJ]=[THREE.FrontSide,THREE.DoubleSide].map(side=>metalViejo(new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.55,metalness:0.5,envMapIntensity:1,side}),1/TV_ESC.MET));
   TVM.OSC=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.25,metalness:0.2,envMapIntensity:1.3});
   // vitral de dalle de verre: trozos gruesos de vidrio en una red de cemento; brilla apenas, como si entrara luz de afuera
   {const S=1024,c=mkCanvas(S,S),x=c.getContext("2d"),e=mkCanvas(S,S),y=e.getContext("2d");x.fillStyle="#4a463e";x.fillRect(0,0,S,S);y.fillStyle="#000";y.fillRect(0,0,S,S);

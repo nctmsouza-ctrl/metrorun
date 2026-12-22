@@ -44,7 +44,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 17. Personaje propio (2026-12-22): cada uno guarda los suyos y entra con ellos a cualquier partida, también como invitado; por jugar (`docs/red.md`).
 18. Gente del lore con cuerpo propio (2026-12-22): runners caídos, Los Topos y las tres comunidades, 42 personas sin repetir modelo; por jugar (`docs/personajes.md`).
 
-17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, y polvo, chispas, humo y fuego nuevos; por jugar (`docs/arte-y-sonido.md`).
+17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, polvo, chispas, humo y fuego nuevos; metal oxidado, basura y charcos en las calles y cosas botadas en los interiores; por jugar (`docs/arte-y-sonido.md`).
 
 ## Pendientes chicos
 - Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).
