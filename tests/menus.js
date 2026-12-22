@@ -44,7 +44,7 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     await en(() => { window._b = Array(17).fill(false); const g = { index: 0, id: 'x', axes: [0, 0, 0, 0], get buttons() { return _b.map(q => ({ pressed: q })); } }; navigator.getGamepads = () => [g]; }); await wait(150);
     const bot = async i => { await p.evaluate(i => { _b[i] = true; }, i); await wait(120); await p.evaluate(i => { _b[i] = false; }, i); await wait(120); };
     const m = [await foco()]; await bot(12); m.push(await foco()); await bot(13); await bot(0); m.push(await en(() => panel.classList.contains('on'))); await bot(13); await bot(13); await bot(1); m.push(await en(() => panel.classList.contains('on')));
-    prueba('mando', m.join() === 'irAjustes,redDuelo,true,false', m); await p.context().close();
+    prueba('mando', m.join() === 'irAjustes,irDividida,true,false', m); await p.context().close();
 
     // anfitrión: Nueva partida (1), Empezar (2), Copiar invitación (3), Jugar (4), todo con Enter
     const A = await abre(); await A.keyboard.press('Enter'); await A.keyboard.press('Enter'); await A.waitForFunction(() => enRed && !$('invita').hidden, null, { timeout: 60000 });
