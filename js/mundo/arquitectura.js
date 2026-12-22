@@ -244,6 +244,7 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
     color:0xa8c0cc,roughness:0.06,metalness:0.2,transparent:true,opacity:0.2,depthWrite:false,
     side:THREE.DoubleSide
   });
+  else if(k==="bas")return mndMaterial();
   else if(k==="mugre")m=matMuro();
   else if(k==="prop")m=new THREE.MeshStandardMaterial({map:TX_PROPS,alphaTest:0.4,roughness:0.65,
   metalness:0.15,side:THREE.DoubleSide});
@@ -448,7 +449,7 @@ function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Ma
   }
   }
 /* ---- volcado a mallas ---- */
-const ALODM=[],A_FINO=new Set(["met","fierro","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
+const ALODM=[],A_FINO=new Set(["bas","met","fierro","lisof","fab","azu","caj"]); // detalle fino de los edificios: no se dibuja pasado CONFIG.mundo.radioMenudo
 function aflush(S,lod){const out=[];for(const key in S.B){const B=S.B[key];if(!B.nv)continue;const g=new THREE.BufferGeometry();
     g.setAttribute("position",new THREE.BufferAttribute(B.p.f32(),3));
     g.setAttribute("normal",new THREE.BufferAttribute(B.n.f32(),3));
