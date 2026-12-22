@@ -12,10 +12,11 @@ const MUE_SFX={
   // jefes
   pisaGigante:["pisaGigante",0.7,0.1,0.08],ruge:["rugido",0.75,0.6,0.06],embiste:["embiste",0.7,1.5,0.03],muereGigante:["muereGigante",0.85,1,0.03],
   balaMetal:["balaMetal",0.3,0.05,0.1],
-  coro:["gritoCoro",0.7,0.8,0.03],arrastra:["arrastra",0.5,1.3,0.06],gorgoteo:["gorgoteo",0.65,0.25,0.08],chispa:["electrico",0.5,0.12,0.1]
+  arrastra:["arrastra",0.5,1.3,0.06],gorgoteo:["gorgoteo",0.65,0.25,0.08],chispa:["electrico",0.5,0.12,0.1]
 };
 const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
 const MUE_SOLO=new Set(["forzada","trepaMuro","embiste","muereGigante","arrastra"]);                                       // estos existen solo grabados
+// fuera: "gritoCoro", el grito agudo grabado del coro del Sudario y de La Hora Punta (Matías, 2026-12-22: molesto); el coro suena con el hecho por código, más grave
 const MUE={lista:null,B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{gut:4,res:2,cor:0,fil:0},esf:0};
 
 function mueCarga(){ // la llama initAudio: baja la lista y los efectos (unos 2 MB); los ambientes van aparte
