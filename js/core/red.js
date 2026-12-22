@@ -69,7 +69,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
 }
 function redGuardado(){
   const g=GS.load()||{},c=g.ciclo?.alijo;
-  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,filtro:g.filtro,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre,sigue:c.sigue,habitaciones:c.habitaciones,anden:c.anden,viaje:c.viaje},pm:!!g.scene&&g.scene!=="superficie"};
+  return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,filtro:g.filtro,senal:g.senal,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre,sigue:c.sigue,habitaciones:c.habitaciones,anden:c.anden,viaje:c.viaje},pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
   enRed=true;ZR.mun=null;if(m.hora)CICLO.sincroniza(...m.hora);
@@ -91,7 +91,7 @@ function redComenzar(m,continuar=false){
   $("invitar").hidden=false;
   startGame(continuar);
   estanqueEmpezar();
-  MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;MISR.filtro=FIL.p;
+  MISR.torre=AVZ.a;MISR.estanque=EV.e;MISR.conductor=CON.p;MISR.filtro=FIL.p;MISR.senal=SEN.p;
   if(m.noc)nocheVe(m.noc,true);
   redInfo();
 }

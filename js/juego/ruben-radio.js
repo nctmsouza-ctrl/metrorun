@@ -50,6 +50,18 @@ const RUBEN_GUION={
   el_verdad:{txt:"Gracias por decírmelo de frente. Sacó a once de la calle. Esta vez alguien fue por ella."},
   el_no:{txt:"No la hallaron. Ya. Entonces la dejo anotada en la lista de salida, como si volviera."},
   el_nada:{txt:"Traen la llave y no traen a Elisa. No hace falta que digan nada."},
+  // misión 5, «Señal»: la antena de Ariel (senal-vista.js). Solo escritas
+  asigna_senal:{txt:"Hay tren, hay vía y la reja está abierta. Lo que no hay es a dónde ir. Ariel andaba terminando una antena en lo alto del Templo. Terminémosla."},
+  se_cable:{txt:"Ese cable naranjo es de Ariel. Llegó más arriba de lo que nos contó. Síganlo."},
+  se_enciende:{txt:"¡Está andando! No la suelten... Esperen. Algo se está moviendo en la plaza."},
+  se_suben:{urge:1,txt:"Van subiendo por los torreones. Que no lleguen a la antena."},
+  se_corran:{urge:1,txt:"Hay alguien. ¡Hay alguien! Y eso de abajo también lo oyó. Bajen y corran: Ariel pintó flechas hasta la puerta."},
+  se_alguien:{urge:1,txt:"Hay alguien parado en medio de la calle. No sé quién es. Cuidado."},
+  se_marca:{txt:"Es ella. Les está marcando el lado libre. Pasen por su bengala."},
+  se_agua:{urge:1,txt:"Esa es el agua que mandamos para La Colonia. Y no viene sola. ¡No paren!"},
+  se_llegan:{txt:"Cierren. ¿Están todos?... Don Washington dice que el tren tiene poco espacio. Vayan al andén y decidan qué se sube."},
+  se_cuelga:{txt:"Queda un gancho vacío en el tablero de los runners. Vengan a colgar la suya."},
+  se_fin:{txt:"Lo de Ariel está terminado. Ese gancho lo guardé harto tiempo. Cuídenlo."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
@@ -132,6 +144,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
   else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
   else if(FIL.p.abierta&&FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");
+  else if(SEN.p.abierta&&SEN.p.fase===SEN_F.sube&&!SEN.p.vista)rubenDice("asigna_senal");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea
@@ -143,7 +156,7 @@ function rubenPiso(s){
 // jefes: al acercarse y en cada cambio de fase. La vida ya viaja por la red, así que cada PC lo nota solo
 const rubenJefe=e=>e.ari?"ariete":e.sud?"sudario":["ahogado","tendido","horapunta"].includes(e.jx)?e.jx:"";
 function rubenJefes(){
-  if(introActiva(INT.p))return;
+  if(introActiva(INT.p)||senViva())return;
   for(const e of enemies){
     if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca||JEFX[e.jx]?.quieto?.(e))continue;
     const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f||f===1&&rubenVino(k)<RUBEN_AT.tregua)continue; // si recién avisó que venía, espera

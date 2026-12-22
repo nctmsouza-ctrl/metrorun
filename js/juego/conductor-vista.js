@@ -63,10 +63,10 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  filtroEmpezar();
+  filtroEmpezar();senalEmpezar();
   if(q&&!enRed){const a=conPruebaEn(q);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
 }
-function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p)});} // y lo de Elisa, que va después
+function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p)});} // y lo de Elisa, que va después
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
 function conViaja(entra,a){
   a=a||(entra?CON_ENTRA:[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI]);
@@ -216,5 +216,5 @@ function conTren(dt,metro){
     const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
     if(b>12&&p.fase!==CON_FASE.prueba)CON.tr=0;return;
   }
-  if(g.visible=queda&&metro){g.position.set(8.5,-22.4,z1);conTrenLuz(CON.g.anden,1.1,0.8,0);}
+  if(g.visible=queda&&metro){g.position.set(8.5,-22.4,z1);const listo=SEN.p.fase>=SEN_F.cuelga;conTrenLuz(CON.g.anden,listo?1.4:1.1,listo?1.6:0.8,listo&&performance.now()%1600<500?2.6:0);}
 }

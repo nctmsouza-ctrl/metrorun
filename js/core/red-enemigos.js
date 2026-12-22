@@ -90,8 +90,8 @@ function redPasoEnemigos(w,js,dt){
     if(w.prueba==="ariete"&&!arieteVivo()&&(w.espera=(w.espera??3)-dt)<=0){w.espera=15;arieteLlega();} // partida creada con ?jefe=ariete: vuelve a los 15 s
     updateNoises(dt);
     updZonas(dt);
-    if(!introActiva(w.mis.intro))updCamps(dt);
-    if(!w.duelo&&!introActiva(w.mis.intro)){sudarioNoche(dt);jefxNoche(dt);}
+    if(!introActiva(w.mis.intro)&&!senCorre())updCamps(dt);
+    if(!w.duelo&&!introActiva(w.mis.intro)&&!senViva()){sudarioNoche(dt);jefxNoche(dt);}
     pensarEnemigos(dt);
   });
 }

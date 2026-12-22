@@ -31,6 +31,7 @@ function redMisiones(mi,me){
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
   if(mi.filtro)filRed(mi.filtro);
+  if(mi.senal)senRed(mi.senal);
   for(const [m,q] of me)misionSuceso(m,q);
 }
 function misionSuceso(m,e){
@@ -39,6 +40,7 @@ function misionSuceso(m,e){
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="zona"){zonaSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
+  if(m==="senal"){senSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="filtro"){filSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}

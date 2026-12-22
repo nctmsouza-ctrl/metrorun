@@ -921,6 +921,26 @@ const CONFIG = {
     voto: 45, para: 4.5, abandona: 20, xp: 450,                    // s para votar desde el primero · s hasta que se deja caer · s sin nadie abajo
     lejana: { min: 60, max: 190, noches: 0.45 }                    // si la dejaron ir: m a los que se ve su bengala · en qué parte de las horas de la noche
   },
+  /* «Señal»: la antena de Ariel en lo alto del Templo y la carrera de vuelta (senal.js, senal-vista.js). u: m de la ruta de la intro; lado: de -1 (norte) a 1 (sur) del ancho de la calle */
+  senal: {
+    // los jefes del Templo, en orden. quien: "" = todavía no hay; con el nombre de un jefe (como en spawnZombieAt) sale al acercarse a r m y hay que vencerlo para conectar la antena
+    jefes: [{ id: "explanada", quien: "", x: -738, y: -0.9, z: 30, r: 24 }, { id: "nave", quien: "", x: -806, y: 3.5, z: 30, r: 18 }, { id: "torre", quien: "", x: -788, y: 59.4, z: 30, r: 12 }],
+    zona: { x0: -838, x1: -704, z0: -8, z1: 68 }, abandona: 40, // el Templo y su explanada · s sin nadie ahí para que se deshaga
+    antena: { x: -783.2, y: 59.35, z: 31.5, r: 2.4, seg: 45, baja: 0.4, traba: 6 }, // s sosteniendo la conexión · qué tan rápido se pierde al soltarla en grupo · m a los que una Pesadilla la corta
+    portal: { x: -777, y: 2.8, z: 30, giro: -1.571 }, vuelve: { x: -782, y: 13.75, z: 30, giro: 0 }, // dónde sigue el que cae al bajar · y el que cae sosteniendo la antena: el coro
+    pierde: 0.12, guarda: 0.6,   // parte de la conexión que se pierde al caer · con cuánta se parte si hay que volver a subir
+    malos: [["apretados", -800, 3.7, 35], ["atrasado", -789, 3.7, 35], ["atrasado", -781.5, 13.8, 35], ["manoteo", -782, 13.8, 25], ["atrasado", -785, 59.4, 18]],
+    suben: [[-784, 59.4, 18.5], [-785, 59.4, 41.5], [-785, 59.4, 18], [-788, 59.4, 42]], arriba: ["atrasado", "manoteo", "atrasado"], // por los dos torreones: solo las que caben por las puertas
+    quienes: ["apretados", "atrasado", "manoteo", "apretados"],  // en la calle
+    olas: [[0.12, 2], [0.45, 3], [0.78, 3]], porJugador: 1, pierden: 14, // [parte de la conexión, cuántas] · s de una que no encuentra por dónde llegar
+    sudario: { x: -738, z: 8 }, plaza: [["apretados", -728, 56], ["atrasado", -736, 60], ["apretados", -722, 62], ["atrasado", -748, 4], ["apretados", -728, 2]], // las que se juntan abajo
+    ataca: { espera: 6, cada: [5.5, 4] }, tope: 900, cura: 10,   // s antes del primer ataque · s entre uno y otro, al partir y al llegar · s para llegar · vida que devuelve cada flecha
+    grupos: { delante: 60, porJugador: 0.7, conLuz: 1, lista: [[95, 3], [185, 4, "elisa"], [275, 3], [365, 3], [475, 3, "agua"], [600, 3], [690, 3, "avenida"]] }, // [m de la ruta, cuántas, tramo]
+    elisa: { u: 185, ve: 45, marca: 24, lado: 0.8 },              // m antes en que se la ve · en que se corre a marcar el paso
+    topos: { entra: 332, sale: 408, lado: 0.85, r: 2.6, cura: 35, respiro: 6 }, // la salida de Los Topos: baja en una y sale en la otra
+    agua: { de: 428, a: 522 }, aire: { u: 560, lado: 0.85, r: 3.2 }, luz: { de: 625, a: 735, cada: 22 }, // por dónde corre el agua · el compresor que prende la torre médica · el tramo con luz
+    tren: { x: 6.2, y: -21.3, z: -88, r: 3 }, voto: 45, credenciales: 4, xp: 700
+  },
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
     x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01

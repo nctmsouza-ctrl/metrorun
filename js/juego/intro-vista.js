@@ -156,7 +156,7 @@ function introLlegada(dt){
     const a=INT.lleg,b=INT.lleg+=dt;for(const [s,f] of INT_LLEGA)if(a<s&&b>=s)introRadio(f(),"#ffcf8a","RUBÉN");
     introCred.hidden=!(b>6.6&&b<14);
   }
-  const G=INT.g;if(INT.p.unico||INT.corrio)introTablero().visible=true;else if(G&&G.tablero)G.tablero.visible=false;
+  const G=INT.g;if(INT.p.unico||INT.corrio||SEN.p.fase>=SEN_F.cuelga)introTablero().visible=true;else if(G&&G.tablero)G.tablero.visible=false;
 }
 
 /* ---- un cuadro (lo llama el bucle, después de la cámara) ---- */

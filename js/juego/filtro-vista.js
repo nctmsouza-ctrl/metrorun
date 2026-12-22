@@ -116,7 +116,7 @@ function filAnima(e,dt){
   const m=e.zm;if(!m)return;
   if(!m.K){const K=m.K=iniciarPose(crearCuerpo(introElenco().lider));scene.add(K.player);m.s=Object.assign(nuevoEstado(),{onGround:true});m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.P={};K.gunM.scale.setScalar(1e-4);
     trajePone(K,2).then(()=>filDeslava(K));m.beng=introBengala();scene.add(m.beng);}
-  const K=m.K,s=m.s,p=m.pos,acc=FIL.p.acc,vx=dt>0?(e.x-m.px)/dt:0,vz=dt>0?(e.z-m.pz)/dt:0,k=Math.min(1,8*dt);m.px=e.x;m.pz=e.z;
+  const K=m.K,s=m.s,p=m.pos,acc=e.acc||FIL.p.acc,vx=dt>0?(e.x-m.px)/dt:0,vz=dt>0?(e.z-m.pz)/dt:0,k=Math.min(1,8*dt);m.px=e.x;m.pz=e.z;
   K.player.visible=e.g.visible!==false;K.gunM.scale.setScalar(1e-4);
   s.vx+=(clamp(vx,-5,5)-s.vx)*k;s.vz+=(clamp(vz,-5,5)-s.vz)*k;s.x=p.x=e.x;s.y=p.y=e.y;s.z=p.z=e.z;s.face=e.g.rotation.y;const hv=Math.hypot(s.vx,s.vz);s.camina=hv<2.4;_filIn.iz=hv>0.3?1:0;
   // de rodillas: al prender una y cuando la detienen. K.rea la acomoda junto a alguien tendido; con este punto queda donde está

@@ -90,7 +90,7 @@ function introPaso(p,dt,js){
 const INT_COME={apretados:"azote",atrasado:"maletin",manoteo:"manotea",balon:"panza",sirena:"toma"}; // con qué gesto muerde cada una
 /* ---- lo que hacen las Pesadillas y los jefes de la intro (los llama pensarEnemigos en vez de su cabeza de siempre) ---- */
 function introPiensa(e,dt){
-  const p=MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;
+  const p=e.sen?MISR.senal?.hui:MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;
   if(e.intro==="jefe"){introJefe(e,p,dt);return;}
   if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;

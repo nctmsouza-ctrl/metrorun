@@ -212,12 +212,14 @@ function physics(dt,inp,j=players[0]){
   const sub=Math.max(1,Math.min(8,Math.ceil(maxD/0.16)));
   const dtSub=dt/sub;
   const canStand=(px,py,pz)=>{for(const o of NB)if(overlaps(o,px,py,pz,alto))return false;return true;};
+  // hasta dónde sube el pie: lo más alto que quede al alcance del paso. Dos losas montadas (la explanada del Templo) no son un muro
+  const pisa=()=>{let y=-1e9;for(const o of NB)if(o.y1-s.y<=STEP&&o.y1>y&&overlaps(o,s.x,s.y,s.z,alto))y=o.y1;return y;};
   // desatasco suave si una geometría recién cargada o una esquina deja al jugador solapado
   for(let pass=0;pass<2;pass++){
     let fixed=false;
     for(const b of NB){
       if(!overlaps(b,s.x,s.y,s.z,alto))continue;
-      if(b.y1-s.y<=STEP&&b.y1-s.y>EPS&&canStand(s.x,b.y1,s.z)){s.y=b.y1;fixed=true;continue;}
+      if(b.y1-s.y<=STEP&&b.y1-s.y>EPS){const y=pisa();if(canStand(s.x,y,s.z)){s.y=y;fixed=true;continue;}}
       const dx0=(s.x+R)-b.x0,dx1=b.x1-(s.x-R),dz0=(s.z+R)-b.z0,dz1=b.z1-(s.z-R);
       const m=Math.min(dx0,dx1,dz0,dz1);
       if(m>0&&m<=0.48){
@@ -237,7 +239,7 @@ function physics(dt,inp,j=players[0]){
     s[axis]+=delta;
     for(const b of NB){
       if(!overlaps(b,s.x,s.y,s.z,alto))continue;
-      if(s.onGround&&b.y1-s.y<=STEP&&b.y1-s.y>EPS&&canStand(s.x,b.y1,s.z)){s.y=b.y1;continue;}
+      if(s.onGround&&b.y1-s.y<=STEP&&b.y1-s.y>EPS){const y=pisa();if(canStand(s.x,y,s.z)){s.y=y;continue;}}
       // deslizamiento suave alrededor de marcos de puerta y esquinas angostas
       if(s.onGround&&b.y1>s.y+STEP){
         let nudged=false;

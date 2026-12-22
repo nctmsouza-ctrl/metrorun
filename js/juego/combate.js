@@ -129,7 +129,7 @@ if(j.local)flashK=1;
 sfx("hurt");
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
-    if(introCae(j))return; // en la huida se vuelve a la última bengala
+    if(introCae(j)||senCae(j))return; // en la huida se vuelve a la última bengala
     if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
     if(redCae(j))return;
     if(j.local)toast("FUERA DE COMBATE","#ff5060",true);
@@ -545,7 +545,7 @@ function updCombat(dt){updCorpses(dt);
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
     updateNoises(dt);
-    if(!introActiva(MISR.intro)){updCamps(dt);sudarioNoche(dt);jefxNoche(dt);}
+    if(!introActiva(MISR.intro)){if(!senCorre())updCamps(dt);if(!senViva()){sudarioNoche(dt);jefxNoche(dt);}}
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
   updArmas(dt);

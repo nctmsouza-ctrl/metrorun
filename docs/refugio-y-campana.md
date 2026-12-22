@@ -78,6 +78,14 @@ Se abre con el tren andando y la vía seca. Un rastro de bengalas va del Templo 
 
 Reglas en `filtro.js`, lo que se ve en `filtro-vista.js`, números en `CONFIG.filtro`. Se guarda `filtro: {fase, vista, destino, dijo}`; la misión 5 puede leer `destino`. Su cuerpo es el de la intro, apagado y encorvado: el aspecto lo decide Matías. Atajos, no guardan: `?mision=elisa` (la rampa), `elisa-rastro`, `elisa-calma`, `elisa-voto`, `elisa-ruben`. Pruebas: `tests/filtro.js` y `tests/red-filtro.js`.
 
+### «Señal», la antena de Ariel (2026-12-22, por jugar)
+
+Se abre al cerrar la de Elisa. El cable naranjo de Ariel lleva de la explanada al mirador del Templo. Arriba se **mantiene E** (45 s, no se pierde lo hecho): se despierta la plaza con El Sudario y suben tandas; en grupo uno sostiene y los demás cubren, solo va por turnos. Se oye una voz cortada, **sin lugar**. Después se huye hasta PM-01 por la ruta de la intro; al caer o quedarse sin aire se vuelve a la última flecha. En el camino se nota lo decidido: luz (focos en Pajaritos o compresor), Topos (salida abierta o encadenada), agua (El Ahogado o seco) y Elisa (marca el lado libre o quedan sus bengalas gastadas). En el andén la sala vota qué se sube al tren, **E los remedios** o **Q las herramientas**; solo se ve, no quita nada del alijo. Cada uno cuelga su credencial (hasta 4) en el gancho vacío. El tren queda listo y **no parte**.
+
+**Jefes del Templo, pendientes:** los elige Matías. En `CONFIG.senal.jefes` hay tres lugares en orden, explanada, nave y torre, con `quien: ""`. Con el nombre de un jefe sale al acercarse, y la antena no se conecta hasta vencerlos.
+
+Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
+
 **Pendiente:** la feria («Cadena de frío») no se puede jugar en el Maipú real: la cámara y los toldos no están donde dice `CONFIG.posta`.
 
 ## Campaña

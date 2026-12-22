@@ -4,7 +4,7 @@
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const MISR={torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
+const MISR={torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null,senal:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
 const MIS_={cerca:1.8,alto:2.6,margen:6,cola:24,premio:130}; // m de holgura · m de altura · s de más para el minijuego · acciones en cola · m para recibir el premio
 const misId=j=>j.id<0?0:j.id; // en el navegador el jugador propio se llama 0 en las reglas
 const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
@@ -28,19 +28,19 @@ function misionesGuardadas(g){
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
   }
   if(e&&[0,1,2,3,4].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:EQ_LADOS.includes(e.destino)?e.destino:""};
-  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro; // nuevoConductor y nuevoFiltro solo toman de ahí lo que tiene sentido
+  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.senal=g&&g.senal; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
   return r;
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},resc:nuevoRescate(),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),posta:{...nuevaPosta(),de:0},resc:nuevoRescate(),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;conCajas(m.conductor);viaPoner(m.estanque);filReja(m.filtro);
+  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.senal=m.senal;conCajas(m.conductor);viaPoner(m.estanque);filReja(m.filtro);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avanzadaSegura(m.torre);
   estanqueFlota(m.estanque,dt);
@@ -66,11 +66,12 @@ const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.is
 function misionUsar(m,j,[mis,que,dato],js,ev){
   const t=m.torre,e=m.estanque,p=m.posta,hay=mis==="torre"?t:mis==="estanque"?e:null;
   if(mis==="intro"){introUsar(m.intro,j,que,dato,js);return;}
-  if(mis!=="posta"&&mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="filtro"&&!hay)return;
+  if(mis!=="posta"&&mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="filtro"&&mis!=="senal"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(mis==="zona"){const r=zonaUsar(m.zona,redMundo.alijo,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato,redMundo.alijo);if(r)ev.push(r);return;}
   if(mis==="filtro"){const r=filUsar(m.filtro,j,que,dato);if(r)ev.push(r);return;}
+  if(mis==="senal"){const r=senUsar(m.senal,j,que,dato);if(r)ev.push(r);return;}
   if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
   if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
     const w=hay&&hay.trabajos.get(j.id);
@@ -106,7 +107,7 @@ function misionXP(c,n,js){
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
 function redPasoMisiones(w,js,dt){
   redEnMundo(w,js,()=>{
-    const m=w.mis,ev={torre:[],estanque:[],posta:[],resc:[],zona:[],conductor:[],intro:[],filtro:[]},p=m.posta;if(w.duelo)m.resc.on=false;
+    const m=w.mis,ev={torre:[],estanque:[],posta:[],resc:[],zona:[],conductor:[],intro:[],filtro:[],senal:[]},p=m.posta;if(w.duelo)m.resc.on=false;
     for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
     if(introActiva(m.intro)){ // mientras dura, la ciudad espera: solo corre ella
       if(introPaso(m.intro,dt,js)==="todo")for(const j of js)if(!j.st.pm)pmPoner(j.st,PMR.pasos[0].a); // se la saltaron: directo al refugio
@@ -122,6 +123,8 @@ function redPasoMisiones(w,js,dt){
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     filAbre(m.filtro,m.conductor,m.estanque);ev.filtro.push(...filPaso(m.filtro,dt,js));
     for(const e of ev.filtro)if(e.t==="dice"){e.xp={};for(const j of js){e.xp[j.id]=FIL_.xp;if(sumarXP(j.prog,FIL_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
+    senAbre(m.senal,m.filtro);ev.senal.push(...senPaso(m.senal,dt,js));
+    for(const e of ev.senal)if(e.t==="hecha"){e.xp={};for(const j of js){e.xp[j.id]=SEN_.xp;if(sumarXP(j.prog,SEN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
@@ -149,7 +152,8 @@ function misionesFoto(m,alijo,bultos){
     zona:JSON.stringify(zonaFoto(m.zona)),
     conductor:JSON.stringify(conFoto(m.conductor)),
     intro:JSON.stringify(introFoto(m.intro)),
-    filtro:JSON.stringify(filFoto(m.filtro))
+    filtro:JSON.stringify(filFoto(m.filtro)),
+    senal:JSON.stringify(senFoto(m.senal))
   };
 }
 function misionesVer(m,j){
