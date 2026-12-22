@@ -28,11 +28,11 @@ CONFIG.humanos={
   },
   comunidades: [
     { id: "bomberos", x: -314, z: 59, r: 26, lvl: 8, guardias: 6, patrullas: [5, 4], ronda: [45, 130],
-      armas: ["fusil", "bombeo", "subfusil", "fusil", "pistol"], vocs: ["ingeniero", "medico"], trajes: [2, 3] },
+      armas: ["fusil", "bombeo", "subfusil", "fusil", "pistol"] },
     { id: "instituto", x: 462, z: 77, r: 44, lvl: 10, guardias: 8, patrullas: [6, 4], ronda: [60, 150],
-      armas: ["fusil", "cerrojo", "subfusil", "fusil", "bombeo"], vocs: ["artista", "ingeniero", "veterinario"], trajes: [2, 4] },
+      armas: ["fusil", "cerrojo", "subfusil", "fusil", "bombeo"] },
     { id: "estadio", x: 775, z: -352, r: 52, lvl: 12, guardias: 8, patrullas: [6, 5], ronda: [65, 160],
-      armas: ["fusil", "fusil", "cerrojo", "subfusil", "bombeo"], vocs: ["medico", "ingeniero", "veterinario", "artista"], trajes: [3, 5] }
+      armas: ["fusil", "fusil", "cerrojo", "subfusil", "bombeo"] }
   ]
 };
 const COMUNIDADES=[]; // lo que se calcula al armar el mundo: puestos de guardia con su parapeto

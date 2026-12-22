@@ -92,7 +92,7 @@ function senalInstalar(){ // una vez, al crear las escenas
 const senMiNombre=()=>String((enRed?red.jugadores.find(j=>j.id===red.id)?.nombre:prog.nombre)||"RUNNER").slice(0,20);
 
 /* ---- lo que dejó Ariel ---- */
-const SEN_MOCHILA=[-786.6,27.4],senCaja=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;g.add(o);return o;},senTubo=(g,r,h,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o;};
+const SEN_MOCHILA=[-786.6,27.4],senCaja=(g,w,h,d,m,x,y,z,ry=0)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),m);o.position.set(x,y,z);o.rotation.y=ry;o.castShadow=true;g.add(o);return o;},senTubo=(g,r,h,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o;};
 function senArma(){ // la primera vez que alguien anda cerca
   const G=SEN.g,g=G.templo=new THREE.Group(),A=SEN_.antena,nar=conMat(0xc8641e),fi=conMat(0x6b7072),neg=conMat(0x1c1e20),tela=conMat(0x4a4f3a);
   // el cable, tramo a tramo por el suelo y las escaleras

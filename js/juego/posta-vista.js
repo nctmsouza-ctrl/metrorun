@@ -6,7 +6,7 @@
 const POSTA={p:nuevaPosta(),on:false,g:null,usos:[],pip:0,luces:[]};
 function postaCaja(){
   const mat=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:0.75,metalness:0.1,emissive:e});
-  const g=new THREE.Group(),pieza=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
+  const g=new THREE.Group(),pieza=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
   pieza(0.44,0.34,0.24,mat(0xb8c4c4),0,0,0);pieza(0.46,0.07,0.26,mat(0x2e6a52),0,0.2,0);pieza(0.3,0.035,0.01,mat(0xc9cdb4,0x50523c),0,-0.1,0.124);
   const luces=[0,1,2,3,4].map(i=>pieza(0.05,0.05,0.012,mat(0x101416),-0.14+i*0.07,0.04,0.124));
   return{g,luces};

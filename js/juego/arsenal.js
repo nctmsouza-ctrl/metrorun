@@ -39,7 +39,7 @@ for(const q of ARS.cajas){
   if(SIN_DIBUJO)continue;
   // mueble de metal con puerta, rejilla y rótulo: giro 0 mira hacia +z
   const g=new THREE.Group(),met=new THREE.MeshStandardMaterial({color:0x4a5a56,roughness:0.6,metalness:0.45}),osc=new THREE.MeshStandardMaterial({color:0x23282a,roughness:0.8,metalness:0.2}),lat=new THREE.MeshStandardMaterial({color:0xc9a24a,roughness:0.45,metalness:0.6});
-  const pieza=(w,h,d,m,x,y,z,p=g)=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);r.position.set(x,y,z);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
+  const pieza=(w,h,d,m,x,y,z,p=g)=>{const r=new THREE.Mesh(cajaBisel(w,h,d),m);r.position.set(x,y,z);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
   pieza(1.1,1.9,0.06,met,0,0.95,-0.24);pieza(0.05,1.9,0.5,met,-0.525,0.95,0);pieza(0.05,1.9,0.5,met,0.525,0.95,0);
   pieza(1.1,0.05,0.5,met,0,1.875,0);pieza(1.1,0.1,0.5,met,0,0.05,0);pieza(1,0.03,0.44,osc,0,0.62,-0.01);pieza(1,0.03,0.44,osc,0,1.3,-0.01);pieza(1,1.75,0.01,osc,0,0.95,-0.2);
   const pu=new THREE.Group();pu.position.set(-0.5,0,0.24);g.add(pu);c.puerta=pu;

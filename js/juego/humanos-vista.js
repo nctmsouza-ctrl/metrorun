@@ -65,8 +65,8 @@ const HUV=(function(){
   function anima(e,dt,speed){
     const m=e.zm,h=e.hu;if(!h)return;
     if(!m.K){
-      const K=m.K=iniciarPose(crearCuerpo(h.voc));
-      vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,h.traje);K.llevaT=1;
+      const K=m.K=iniciarPose(crearCuerpo(h.cuerpo));
+      vestirArma(K,HUM_ARMA3D[h.arma]||h.arma);trajePone(K,1);K.llevaT=1;
       scene.add(K.player);m.s=nuevoEstado();m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.n=0;
     }
     const K=m.K,s=m.s,p=m.pos,d=Math.hypot(e.x-camera.position.x,e.z-camera.position.z);

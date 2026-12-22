@@ -15,6 +15,15 @@ const glowTex=(function(){
   x.fillRect(0,0,64,64);
   return new THREE.CanvasTexture(c);
 })();
+// nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)
+const TX_HUMO=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),id=x.createImageData(S,S),d=id.data;
+  for(let y=0;y<S;y++)for(let i=0;i<S;i++){const u=i/S,v=y/S,n=_pbrNoise(u,v,4,7)*0.5+_pbrNoise(u,v,9,21)*0.3+_pbrNoise(u,v,19,5)*0.2,r=Math.hypot(u-0.5,v-0.5)*2;
+    const b=clamp((1-r-(n-0.5)*0.9)*1.7,0,1),q=(y*S+i)*4;d[q]=d[q+1]=d[q+2]=255;d[q+3]=255*b*b*(3-2*b)*(0.45+0.55*n)*clamp((1-r)*5,0,1);}
+  x.putImageData(id,0,0);return new THREE.CanvasTexture(c);})();
+// fogonazo visto de frente: centro blanco y puntas desparejas
+const TX_FOGON=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,30);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.4,"rgba(255,235,200,.7)");g.addColorStop(1,"rgba(255,190,110,0)");
+  x.fillStyle=g;x.fillRect(0,0,S,S);[[0,60,7],[0.9,40,6],[1.75,56,7],[2.6,36,5],[3.4,62,7],[4.15,38,6],[4.95,52,7],[5.7,42,5]].forEach(([a,l,w])=>{x.save();x.translate(64,64);x.rotate(a);const q=x.createLinearGradient(0,0,l,0);q.addColorStop(0,"rgba(255,240,205,.95)");q.addColorStop(1,"rgba(255,150,60,0)");x.fillStyle=q;x.beginPath();x.moveTo(0,-w);x.quadraticCurveTo(l*0.5,-w*0.5,l,0);x.quadraticCurveTo(l*0.5,w*0.5,0,w);x.fill();x.restore();});
+  return new THREE.CanvasTexture(c);})();
 // haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia el suelo
 const TX_CONE=(function(){
   const w=64,h=128,c=mkCanvas(w,h),x=c.getContext("2d"),id=x.createImageData(w,h),d=id.data;
@@ -239,6 +248,7 @@ function loadImgTex(url,target,onLoad){
 const PBR_ASPH=mkPBRPair(TX_ASPH,{size:256,strength:2.6,roMin:0.52,roMax:0.86,invertRough:true,puddles:0.46,seed:41});
 const PBR_CONC=mkPBRPair(TX_CONC,{size:256,strength:2.8,roMin:0.74,roMax:0.95,invertRough:true,seed:19});
 const PBR_PAVE=mkPBRPair(TX_PAVE,{size:256,strength:3.2,roMin:0.34,roMax:0.88,invertRough:true,puddles:0.28,seed:73});
+const PBR_GRND=mkPBRPair(TX_GRND,{size:256,strength:3,seed:61}).normalMap;
 const PBR_TILE=mkPBRPair(TX_TILE,{size:512,strength:3.4,roMin:0.54,roMax:0.84,invertRough:true,seed:29});
 const TX_BARK=smoothT(new THREE.CanvasTexture(TX_CONC.image));
 const PBR_BARK=mkPBRPair(TX_BARK,{size:256,strength:3.8,roMin:0.84,roMax:0.98,invertRough:true,seed:53});

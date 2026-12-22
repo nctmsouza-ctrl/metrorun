@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/filtro-vista.js — «El filtro prestado» en pantalla: el rastro de bengalas, lo que dejó en el subterráneo del Mercado, Elisa, la reja del túnel,
    lo que se le dice a Rubén y, si la dejaron ir, la bengala que algunas noches se ve de lejos. Reglas en filtro.js.
-   Elisa es el cuerpo de la intro (atleta, traje 2) con el color apagado, encorvada y con una bengala en la mano: sin modelo nuevo. Atajos: CON_PRUEBA (filtro.js).
+   Elisa es el mismo cuerpo de la intro (CONFIG.gente) con el color apagado, encorvada, con la rosca de la máscara vacía y una bengala en la mano. Atajos: CON_PRUEBA (filtro.js).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const FIL={p:nuevoFiltro(),g:null,mano:null,manda:0,dice:0,abrio:false,e:null,ac:"",acT:0,resp:0,cuerpo:null,luz:false};
@@ -114,7 +114,7 @@ const FIL_POSE={
 const FIL_ACC={ronda:"anda",va:"anda",prende:"suelo",mira:"mira",quieta:"mira",aviso:"aviso",defiende:"pelea",zarpa:"golpe",parar:"fin"},_filIn={ix:0,iz:0};
 function filAnima(e,dt){
   const m=e.zm;if(!m)return;
-  if(!m.K){const K=m.K=iniciarPose(crearCuerpo(introElenco().lider));scene.add(K.player);m.s=Object.assign(nuevoEstado(),{onGround:true});m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.P={};K.gunM.scale.setScalar(1e-4);
+  if(!m.K){const K=m.K=iniciarPose(crearCuerpo(INT_CUERPO[introElenco().lider]));scene.add(K.player);m.s=Object.assign(nuevoEstado(),{onGround:true});m.pos={x:e.x,y:e.y,z:e.z};m.px=e.x;m.pz=e.z;m.P={};K.gunM.scale.setScalar(1e-4);
     trajePone(K,2).then(()=>filDeslava(K));m.beng=introBengala();scene.add(m.beng);}
   const K=m.K,s=m.s,p=m.pos,acc=e.acc||FIL.p.acc,vx=dt>0?(e.x-m.px)/dt:0,vz=dt>0?(e.z-m.pz)/dt:0,k=Math.min(1,8*dt);m.px=e.x;m.pz=e.z;
   K.player.visible=e.g.visible!==false;K.gunM.scale.setScalar(1e-4);

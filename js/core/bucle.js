@@ -53,7 +53,7 @@ escenas=createSceneManager({
     updFX(dt);cierreMueve(dt);
     updLights(dt);
     updZone(dt);
-    CICLO.aplicar(luzInt);
+    CICLO.aplicar(luzInt);updEntorno();
     if(typeof TORMENTA!=="undefined")TORMENTA.aplicar(dt);
     sudarioNiebla(dt);
     dueloVista(dt);
@@ -78,6 +78,7 @@ function prepararRefugio(){
   if(escenas.current!=="superficie")return;
   compilarEn(escenas.metroScene);prepararRefugio.listo=true;
 }
+if(!SIN_DIBUJO){acabadoCapas();acabadoPasos(AQM);acabadoPasos(TVM);acabadoBordes(scene);acabadoBordes(escenas.metroScene);}
 window.__cv={
   escenas,backpack,metroBase:escenas.metroBase,saveSession,
   MAIPU_DATA,MAIPU_MAP,

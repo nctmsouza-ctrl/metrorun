@@ -93,7 +93,7 @@ function introArma(){
 }
 function introFuera3D(){CINE_FX.on=0;CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 function introCuerpo(k,voc,traje){
-  const G=introArma();if(G[k]&&G[k].K.voc!==voc){G[k].K.player.removeFromParent();G[k]=null;} // otra partida, con otras vocaciones
+  voc=INT_CUERPO[voc]||voc;const G=introArma();if(G[k]&&G[k].K.voc!==voc){G[k].K.player.removeFromParent();G[k]=null;} // otra partida, con otras vocaciones
   if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
   return G[k];
 }

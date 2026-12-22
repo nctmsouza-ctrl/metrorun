@@ -121,14 +121,16 @@ function humRonda(n,C,g){
   }
   return P.length>=3?P:null;
 }
-const humCodigo=(ci,arma,voc,traje,vet)=>ci+"|"+arma+"|"+voc+"|"+traje+(vet?"|v":"");
+const humCodigo=(ci,arma,cuerpo,vet)=>ci+"|"+arma+"|"+cuerpo+(vet?"|v":"");
+// quién va en cada puesto: el que sigue en la lista de su comunidad, así nadie se repite en una patrulla ni en la guardia (CONFIG.gente)
+const humCuerpo=(id,g,i)=>{const L=Object.keys(CONFIG.gente[id]);return L[(i+g*6)%L.length];};
 function humAparece(c,s,T){
   const K=COMUNIDADES[c.ci],C=K.cfg,g=c.gr[s.g],n=navDe(c.ci);
   let x,z;
   if(s.puesto){x=s.puesto.x;z=s.puesto.z;}
   else{const p=g.ruta[g.wp%g.ruta.length],o=HUM_FORM[s.i%HUM_FORM.length];const q=navCerca(n,p.x+o[0],p.z+o[1],5);if(q<0)return;const pp=navP(n,q);x=pp.x;z=pp.z;}
-  const arma=s.puesto&&s.i%3===1&&C.armas.includes("cerrojo")?"cerrojo":humPick(g.noche?NOC.escuadron.armas:C.armas),voc=humPick(C.vocs),traje=g.noche?C.trajes[1]:C.trajes[0]+((simRnd()*(C.trajes[1]-C.trajes[0]+1))|0);
-  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1+(g.noche?NOC.escuadron.nivel:0),bossName:humCodigo(c.ci,arma,voc,traje,g.noche)});
+  const arma=s.puesto&&s.i%3===1&&C.armas.includes("cerrojo")?"cerrojo":humPick(g.noche?NOC.escuadron.armas:C.armas);
+  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1+(g.noche?NOC.escuadron.nivel:0),bossName:humCodigo(c.ci,arma,humCuerpo(C.id,s.g,s.i),g.noche)});
   if(!e)return;
   if(g.unica){e.hp=Math.round(e.max*NOC.eventos.herido.vida);s.t=Infinity;}
   const h=e.hu;h.c=c;h.s=s;h.g=g;h.rol=s.puesto?(arma==="cerrojo"?"tirador":"guardia"):s.i===0?"lider":s.i%2?"flanco":"fuego";
@@ -422,10 +424,10 @@ function humanoPiensa(e,dt){
 /* ================= Tabla JEFX ================= */
 function humanoModeloDatos(){const g=new THREE.Group();g.rotation.order="YXZ";return {g,v:"humano",jx:"humano",atk:0,J:{},legs:[],arms:[]};}
 function humanoPrepara(e){
-  const [ci,arma,voc,traje,vet]=String(e.name||"0|fusil|ingeniero|2").split("|"),lvMul=1+HU.vidaPorNivel*(e.lvl-1);
+  const [ci,arma,cuerpo,vet]=String(e.name||"0|fusil|osvaldo").split("|"),lvMul=1+HU.vidaPorNivel*(e.lvl-1);
   Object.assign(e,{jx:"humano",r:0.38,h:1.8,blanco:0.42,kbRes:0.35,xpMul:2.2*(vet?NOC.escuadron.xp:1),announced:true,vision:HU.vision,fov:HU.fov,speed:HU.vel.corre,name:e.name});
   e.hp=e.max=Math.round(HU.vida*lvMul*(vet?NOC.escuadron.vida:1));
-  e.hu={vet:!!vet,ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",voc:voc||"ingeniero",traje:+traje||2,c:null,s:null,g:null,rol:"fuego",
+  e.hu={vet:!!vet,ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",cuerpo:esGente(cuerpo)?cuerpo:"osvaldo",c:null,s:null,g:null,rol:"fuego",
     mo:null,cub:null,ruta:null,meta:null,rutaT:0,trabaT:0,tx:e.x,tz:e.z,vx:0,vz:0,mirT:0,veT:-99,visto:null,reac:0,sig:0,raf:0,pausa:0,
     balas:(HU.armas[arma]||HU.armas.fusil).cargador,recT:0,supr:0,agacha:false,fT:0,ciclos:0,maxC:3,tiroT:-9};
   e.px={id:-(1e6+e.id),npc:true,humano:e,st:{x:e.x,y:e.y,z:e.z,vx:0,vz:0,vy:0,hp:e.hp,invuln:0,dashT:0,sigilo:false,pm:false}};

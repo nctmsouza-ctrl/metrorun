@@ -17,7 +17,7 @@ function land(imp,j=players[0]){
     st.sq=1-Math.min(0.38,imp*0.028);
     st.sqv=0;
     st.shake=Math.max(st.shake,Math.min(0.3,imp*0.014));
-    puff(st.x,st.y+0.05,st.z,Math.min(14,Math.round(imp)),0x8f7ad8,Math.min(5,imp*0.35),2);
+    puff(st.x,st.y+0.05,st.z,Math.min(14,Math.round(imp)),0xa39b8c,Math.min(5,imp*0.35),2);
     sfx("land",{imp,indoor:typeof inInt!=="undefined"&&inInt});
   }
 }
@@ -43,7 +43,7 @@ function physics(dt,inp,j=players[0]){
     const sp=Math.min(sp0*P.slideBoost,trote*1.8),k=sp/sp0;
     s.vx*=k;
     s.vz*=k;
-    puff(s.x,s.y+0.05,s.z,8,0x8f7ad8,2.5,1.2);
+    puff(s.x,s.y+0.05,s.z,8,0xa39b8c,2.5,1.2);
     sfx("slide");
   }
   if(s.sliding&&(!inp.slideHeld||!s.onGround||Math.hypot(s.vx,s.vz)<2.5||s.slideT<=0))s.sliding=false;
@@ -87,7 +87,7 @@ function physics(dt,inp,j=players[0]){
       s.sliding=false;
       didJump=true;
       sfx("jump");
-      puff(s.x,s.y+0.05,s.z,5,0x8f7ad8,2,1);
+      puff(s.x,s.y+0.05,s.z,5,0xa39b8c,2,1);
       }
     else if(s.wallT>0){
       const k=trote*1.4;
@@ -105,7 +105,7 @@ function physics(dt,inp,j=players[0]){
       s.sq=1.2;
       didJump=true;
       sfx("wallJump");
-      puff(s.x,s.y+1,s.z,8,0xff2bd6,2.5,1.5);
+      puff(s.x,s.y+1,s.z,8,0xa39b8c,2.5,1.5);
     }
     else if(s.airJumps>0){const K=jumpKind(s,wx,wz,wm,sp0);s.vy=jumpVelocity*0.88;s.flipT=s.flipDur=0.55;s.flipDir=1;s.flipAxis=0;
       if(K.t===4){
@@ -121,7 +121,7 @@ function physics(dt,inp,j=players[0]){
         s.jlock=true;
         redirect(s,wx,wz,wm,0.9);
       }
-      s.airJumps--;s.buffer=0;s.rising=true;s.sq=1.18;didJump=true;sfx("doubleJump");puff(s.x,s.y+0.1,s.z,10,0x22e8ff,3,0.4);}}
+      s.airJumps--;s.buffer=0;s.rising=true;s.sq=1.18;didJump=true;sfx("doubleJump");puff(s.x,s.y+0.1,s.z,10,0xa39b8c,3,0.4);}}
   const sp=Math.hypot(s.vx,s.vz);
   if(dashing){}
   else if(s.sliding){
@@ -131,7 +131,7 @@ function physics(dt,inp,j=players[0]){
     s.vz=s.vz/n*nv;
     s.vx+=wx*6*dt;
     s.vz+=wz*6*dt;
-    if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0x8f7ad8,1,1);
+    if(Math.random()<0.4)puff(s.x,s.y+0.05,s.z,1,0xa39b8c,1,1);
   }
   else if(s.onGround){
     const top=(lento?lento:s.sprinting?P.sprintSpeed*(1+P.sprint*0.3*s.mom):P.runSpeed)*carga.vel,meta=wm*top;
@@ -145,7 +145,7 @@ function physics(dt,inp,j=players[0]){
       s.cutCool=0.42;
       s.vx*=0.9;
       s.vz*=0.9;
-      puff(s.x,s.y+0.05,s.z,7,0xb9a6ff,3.2,1.2);
+      puff(s.x,s.y+0.05,s.z,7,0xa39b8c,3.2,1.2);
       sfx("cut");
       s.shake=Math.max(s.shake,0.07);
     }
@@ -315,14 +315,14 @@ function physics(dt,inp,j=players[0]){
     if(bestY>-1e8){s.y=bestY;s.vy=0;landedGround=true;}
   }
   s.onGround=landedGround;
-  if(s.wallTouch&&!s.onGround&&s.vy<-P.wallSlide){s.vy=-P.wallSlide;if(Math.random()<0.3)puff(s.x,s.y+0.9,s.z,1,0xff2bd6,0.6,0.5);}
+  if(s.wallTouch&&!s.onGround&&s.vy<-P.wallSlide){s.vy=-P.wallSlide;if(Math.random()<0.3)puff(s.x,s.y+0.9,s.z,1,0xa39b8c,0.6,0.5);}
   if(!wasGround&&s.onGround){const hvL=Math.hypot(s.vx,s.vz);s.jlock=false;
     if(s.flipT<=0&&hvL>4.5&&(-vyb>11.5*Math.sqrt(P.fallGravity)||(s.jt===1&&-vyb>7))){
       s.flipT=s.flipDur=0.5;
       s.flipAxis=0;
       s.flipDir=1;
       land(-vyb*0.35,j);
-      puff(s.x,s.y+0.1,s.z,10,0x8f7ad8,3,1.2);
+      puff(s.x,s.y+0.1,s.z,10,0xa39b8c,3,1.2);
     }
     else{if(s.flipT>0&&s.flipAxis===0&&s.flipDur>0.5)s.flipT=0;land(-vyb,j);}
     s.jt=0;}

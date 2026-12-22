@@ -16,6 +16,8 @@ const INT_RUNNER={
 const INT_NOTA_LIDER="La llave de la reja la ando trayendo yo";
 const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,cantante:()=>CON.p.fase===CON_FASE.hecha,atleta:()=>FIL.p.fase===FIL_F.hecha,grafitera:()=>SEN.p.fase===SEN_F.hecha}; // cuándo se cumple lo de cada uno
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
+// cada uno tiene su cuerpo (CONFIG.gente.runners); la vocación dice su oficio, su arma y el color de su credencial
+const INT_CUERPO={atleta:"elisa",ingeniero:"manuel",medica:"marin",grafitera:"ariel",cantante:"giuliano"};
 const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
 
 /* ---- una mano que llega a un punto del mundo ---- brazo de dos huesos, con el codo afuera y abajo. w: cuánto manda. Devuelve los m que le faltaron */
@@ -137,9 +139,9 @@ function introTablero(){
     });
     C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";if(!SEN.p.cred.length)C.fillText("TÚ",916,274);introTabMias(C);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
   G.tabPinta=pinta;
-  for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src=vocInfo(voc).icono;}
+  for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src="img/retratos/runner-"+INT_CUERPO[voc]+".jpg";}
   pinta();
-  const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85}),caja=(w,h,d,x,y,z,M)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;},fi=m(0x4b4a45);
+  const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85}),caja=(w,h,d,x,y,z,M)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),M);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;},fi=m(0x4b4a45);
   for(const x of [-0.82,0.82]){caja(0.05,1.95,0.05,x,0.975,0,fi);caja(0.05,0.04,0.55,x,0.02,0,fi);}
   caja(1.72,1.02,0.035,0,1.36,0,m(0x2a251e));const f=new THREE.Mesh(new THREE.PlaneGeometry(1.66,0.97),new THREE.MeshStandardMaterial({map:tex,roughness:0.9,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.18}));f.position.set(0,1.36,0.02);g.add(f);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);return g;
@@ -150,7 +152,7 @@ function introTabMias(C){
   L.forEach(([nom,voc],i)=>{
     C.save();C.translate(n<2?916:n<3?882+i*68:882+(i%2)*68,n<3?(n<2?118:150+i*40):118+(i/2|0)*152);C.scale(k*(n<2?1:0.8),k);C.rotate((i%2?1:-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
     C.fillStyle="#efe8d4";C.fillRect(-64,0,128,230);const v=vocInfo(voc);C.fillStyle=v.color;C.fillRect(-64,0,128,34);C.fillStyle="#1b1814";C.textAlign="center";C.font="700 19px sans-serif";C.fillText(v.nombre.toUpperCase(),0,24,120);
-    const G=INT.g,im=G["ret_"+voc]||(G["ret_"+voc]=Object.assign(new Image(),{onload:()=>G.tabPinta(),src:v.icono}));if(im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-54,44,108,108);}else{C.fillStyle="#9a917c";C.fillRect(-54,44,108,108);}
+    const G=INT.g,im=G["mia_"+voc]||(G["mia_"+voc]=Object.assign(new Image(),{onload:()=>G.tabPinta(),src:v.icono}));if(im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-54,44,108,108);}else{C.fillStyle="#9a917c";C.fillRect(-54,44,108,108);}
     C.fillStyle="#1b1814";C.font="700 24px sans-serif";C.fillText(nom.toUpperCase(),0,192,118);C.restore();
   });
   C.textAlign="center";
