@@ -1,16 +1,14 @@
 // Three.js actual empaquetado como el global THREE de siempre (lo arma tools/empaquetar-three.js → vendor/three.min.js).
 // Los scripts del juego siguen siendo clásicos. Aquí va todo lo que mantiene la imagen de la Alfa, hecha con r128:
-// colores sin gestión sRGB, fuerza de las luces, caída con la distancia y una sola transformación de UV por material.
+// fuerza de las luces, caída con la distancia y una sola transformación de UV por material; y la luz en espacio lineal (luz.js).
 import * as T from 'three';
+import { LUZ, GLSL } from 'cv-luz';
 import { N8AOPass } from 'n8ao-fuente'; // oclusión ambiental (CC0), la usa js/core/postproceso.js
 
+// Three no toca los colores al crearlos ni al leer las fotos: los convierten los sombreados de más abajo, justo antes de alumbrar. Así todo lo que
+// pinta el desgaste (edificios-fotos.js, veredas-acabado.js, jefes-piel.js…) trabaja con colores de pantalla. Al dibujar directo en un lienzo, Three convierte solo.
 T.ColorManagement.enabled = false;
-const THREE = { ...T, N8AOPass };
-
-// r128 escribía el color tal cual, sin convertirlo a sRGB: el postproceso del juego está calibrado así
-THREE.WebGLRenderer = class WebGLRenderer extends T.WebGLRenderer {
-  constructor(p) { super(p); this.outputColorSpace = T.LinearSRGBColorSpace; }
-};
+const THREE = { ...T, N8AOPass, LUZ, LUZ_GLSL: GLSL };
 
 // las texturas parten procedurales y después reciben una foto: ahora la memoria de video se reserva con un tamaño fijo, así que
 // al cambiar de medida hay que pedirla de nuevo; y una textura de datos que recibe una foto pasa a ser una textura normal
@@ -27,15 +25,39 @@ function cambia(trozo, a, b) {
   if (!C[trozo].includes(a)) throw new Error(`Three cambió el trozo ${trozo}: no está «${a}» (tools/three/entrada.js)`);
   C[trozo] = C[trozo].replaceAll(a, b);
 }
+// ---- luz en espacio lineal ----
+C.common += '\n' + GLSL;
+for (const k of ['physical', 'lambert', 'phong']) C[`lights_${k}_fragment`] = 'diffuseColor.rgb = cvLin( diffuseColor.rgb );\ntotalEmissiveRadiance = cvLin( totalEmissiveRadiance );\n' + C[`lights_${k}_fragment`];
+for (const v of ['return PI * envMapColor.rgb * envMapIntensity;', 'return envMapColor.rgb * envMapIntensity;']) cambia('envmap_physical_pars_fragment', v, v.replace('envMapColor.rgb * envMapIntensity', 'cvLin( envMapColor.rgb * envMapIntensity )'));
+// lo que no recibe luz (letreros, brillos, partículas) pasa a lineal al final; CV_MEZCLA: 1 transparente, 2 se suma (lo pone tools/empaquetar-three.js)
+cambia('opaque_fragment', 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `#if CV_MEZCLA == 1
+diffuseColor.a = cvAlfa( diffuseColor.a, cvPinta );
+#elif CV_MEZCLA == 2
+diffuseColor.a = pow( clamp( diffuseColor.a, 0.0, 1.0 ), 2.2 );
+#endif
+gl_FragColor = vec4( outgoingLight, diffuseColor.a );`);
+C.opaque_fragment = `#if defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG ) || defined( TOON ) || defined( MATCAP )
+#define CV_CON_LUZ
+#endif
+#ifdef CV_CON_LUZ
+vec3 cvPinta = cvGam( outgoingLight );
+#else
+vec3 cvPinta = outgoingLight;outgoingLight = cvLin( outgoingLight );
+#endif
+` + C.opaque_fragment;
+// la niebla se mezcla antes de convertir a pantalla, no después
+for (const k in T.ShaderLib) { const q = T.ShaderLib[k], a = '#include <colorspace_fragment>', b = '#include <fog_fragment>', t = q.fragmentShader;
+  if (t && t.includes(a) && t.includes(b)) q.fragmentShader = t.replace(a, '').replace(b, b + '\n\t' + a); }
+
 // luces "antiguas": r128 multiplicaba por PI y apagaba la luz hasta cero justo en su alcance
 const L = 'lights_pars_begin';
 cambia(L, 'vec3 irradiance = ambientLightColor;', 'vec3 irradiance = ambientLightColor * PI;');
 cambia(L, 'light.color = directionalLight.color;', 'light.color = directionalLight.color * PI;');
 cambia(L, 'light.color = pointLight.color;', 'light.color = pointLight.color * PI;');
-cambia(L, 'light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * PI;');
+cambia(L, 'light.color = spotLight.color * spotAttenuation;', 'light.color = spotLight.color * spotAttenuation * spotAttenuation * PI;');
 cambia(L, 'vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );', 'vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight ) * PI;');
 cambia(L, 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );',
-  'if ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( 1.0 - lightDistance / cutoffDistance ), decayExponent );\n\treturn 1.0;\n\tfloat distanceFalloff = 1.0;');
+  'if ( cutoffDistance > 0.0 && decayExponent > 0.0 ) return pow( saturate( 1.0 - lightDistance / cutoffDistance ), decayExponent * 1.9 );\n\treturn 1.0;\n\tfloat distanceFalloff = 1.0;');
 
 // la tela, el suelo y los muros no pierden luz por el brillo de su superficie (los Three nuevos descuentan 4 a 5 %: todo salía más oscuro)
 const F = 'lights_physical_pars_fragment';

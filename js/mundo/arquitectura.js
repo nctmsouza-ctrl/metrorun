@@ -210,7 +210,7 @@ varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW
 void main(){vec4 w=modelMatrix*vec4(position,1.);vWp=w.xyz;vN=normal;vR=aR;vS=aS;vW=aW;gl_Position=projectionMatrix*viewMatrix*w;
 for(int i=0;i<${HID_N};i++){if(abs(uHid[i]-aCell)<0.5)gl_Position=vec4(0.,0.,2.,1.);}}`,
  fragmentShader:`uniform vec3 camPos;uniform vec3 fogC;uniform float fogD;
-${NIEBLA_GLSL}
+${THREE.LUZ_GLSL+NIEBLA_GLSL}
 varying vec3 vWp;varying vec3 vN;varying vec4 vR;varying vec3 vS;varying vec2 vW;
 float h1(float n){return fract(sin(n*12.9898)*43758.5453);}
 void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-n;vec3 t=vec3(n.z,0.,-n.x);
@@ -233,7 +233,7 @@ void main(){vec3 V=normalize(vWp-camPos);vec3 n=normalize(vN);if(dot(V,n)>0.)n=-
  float cu=h1(sd*13.);if(cu>.3){float e=min(vW.x,1.-vW.x),cw=.1+.25*h1(sd*17.);if(e<cw)c=(lit>.5?vec3(.85,.55,.32):vec3(.09,.08,.08))*(.75+.25*sin(vW.x*90.));}
  if(cu>.82&&vW.y>.6)c=lit>.5?vec3(.8,.66,.48):vec3(.1);
  float fr=.05+.6*pow(1.-clamp(-dot(V,n),0.,1.),5.);c=mix(c,fogC*1.7+vec3(.02,.025,.035),fr);
- float dist=length(vWp-camPos);c=nieMundo(c,fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
+ float dist=length(vWp-camPos);c=nieMundo(cvLin(c),fogC,1.-exp(-fogD*fogD*dist*dist),fogD,vec4(vWp.xz,camPos.xz));gl_FragColor=vec4(c,1.);}`});
 // todos los edificios llevan texturas de fotos y desgaste (edificios-fotos.js)
 function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
   if(k==="gfake")return GFX||GFAKE;
