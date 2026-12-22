@@ -42,8 +42,8 @@
     const una=ARMAS3D.AG_DEF&&ARMAS3D.AG_DEF.pistola;
     if(una){ARMAS3D.AG.revolver={...una,car:[-0.035,0.04,0.03]};ARMAS3D.AG.pistBengala={...una,car:[0,0.03,0.05]};} // el tambor abierto y la recámara, no la empuñadura
     Object.assign(ARMAS3D.AG,{
-      carabina:{porte:"largo",c:[0,0.022,-0.27],atras:0.1,cul:[-0.012,0.315],car:[0,-0.04,-0.1],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
-      ballesta:{porte:"largo",c:[0,0.028,-0.24],atras:0.08,cul:[0.0,0.31],car:[0,0.055,-0.1],fp:[0.19,-0.2,-0.42,0.06,-0.04]}
+      carabina:{porte:"largo",giro:-0.2,gat:[-0.028,-0.066],c:[0,0.022,-0.27],atras:0.1,cul:[-0.012,0.315],car:[0,-0.04,-0.1],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+      ballesta:{porte:"largo",giro:-0.2,c:[0,0.028,-0.24],atras:0.08,cul:[0.0,0.31],car:[0,0.055,-0.1],fp:[0.19,-0.2,-0.42,0.06,-0.04]}
     });
   }
   // virote: corto y grueso, con tres plumas; sirve para el que está puesto, el que vuela y el que queda clavado
