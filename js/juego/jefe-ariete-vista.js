@@ -18,14 +18,14 @@ function ariCalienta(){
   scene.add(g);
   compilarEn(scene);
 }
-const ariGasMat=()=>new THREE.SpriteMaterial({map:glowTex,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
+const ariGasMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x7d9a2e,transparent:true,opacity:0.2,depthWrite:false,fog:true});
 function arieteViste(zm){
   const K=zm.K=crearCuerpo("ingeniero");K.player.visible=false;zm.g.add(K.player);scene.add(zm.g);
   Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae().then(()=>{
     const g=TRAJE.piezas[ARI_CLAVE];if(!g)return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
     for(const p of K.piel)p.parent.remove(p);K.piel=[];trajeHuesos(K,g.userData.extras.cuerpo);trajePiezas(K,"ingeniero","ariete");
-    K.trozo=new THREE.Mesh(new THREE.BoxGeometry(0.4,0.3,0.34),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
+    K.trozo=new THREE.Mesh(rocaGeo(0.44,0.34,0.38),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
     const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(g));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
 }

@@ -24,7 +24,7 @@ const TVC={SIL:0xd2c6aa,SI2:0xbdb095,CRE:0xdccfb2,CR2:0xc9bb9c,GRI:0x8f9496,ZOC:
 const TVM={},TV_ESC={SIL:1/7.2,LIS:1/3,COB:1/3.2,LAD:1/1.6,MAI:1/4,MAD:1/1.6,PIS:1/3.2,ART:1/4,MET:1/2,VID:1/2,PAS:1/4,OSC:1,HOJ:1/2};
 const TV_NIEBLA=0.8; // la mole del templo nunca se pierde del todo en la niebla: se adivina desde la plaza
 function tvNiebla(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace("#include <fog_fragment>",
-  "#ifdef USE_FOG\n float fF=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);fF=min(fF,"+k.toFixed(2)+");\n gl_FragColor.rgb=nieMundo(gl_FragColor.rgb,fogColor,fF,fogDensity,vNieB);\n#endif");};m.customProgramCacheKey=()=>"tvn"+k;return m;}
+  "#ifdef USE_FOG\n float fF=1.0-exp(-fogDensity*fogDensity*fogDepth*fogDepth);fF=min(fF,"+k.toFixed(2)+");\n gl_FragColor.rgb=nieMundo(gl_FragColor.rgb,fogColor,fF,fogDensity,vNieB);\n#endif");if(acabadoVa(m))acabadoSombrea(s,true);};m.customProgramCacheKey=()=>"tvn"+k+(acabadoVa(m)?"|acabado":"");return m;}
 function tvMateriales(){
   if(SIN_DIBUJO||TVM.SIL)return;pzMateriales();
   const R=aRand(9041),r=(a,b)=>a+(b-a)*R(),g=pzGris;

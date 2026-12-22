@@ -78,7 +78,7 @@ function conViaja(entra,a){
 function conductorInstalar(){ // una vez, al crear las escenas
   if(!TUNEL.on||!escenas.metroBase.real)return;
   const M=escenas.metroScene,A=escenas.get("metro-pm01").interactables,G=CON.g={derr:[]},D=CN_.derrumbe,p=()=>CON.p,yo=()=>players[0];
-  const caja=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
+  const caja=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
   // los pasos: del andén a la boca y de vuelta. pm: número del paso en PMR.pasos (red-ciclo.js)
   A.push({x:CN_.anden.x,y:CN_.anden.y+0.3,z:CN_.anden.z,r:CN_.anden.r,height:2.2,pm:2,txt:"ENTRAR AL TÚNEL PONIENTE",si:conAbierta,fn:()=>conViaja(true)});
   USE.push({x:conX(3.4),y:0.3,z:conZ(1.5),r:2.6,height:2.2,pm:3,txt:"VOLVER AL ANDÉN DE PM-01",fn:()=>conViaja(false)});

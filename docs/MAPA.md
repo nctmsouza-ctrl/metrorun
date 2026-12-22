@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 104 KB, 1155 líneas
+## js/config.js — 104 KB, 1157 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -37,17 +37,21 @@ _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pe
 _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 `NIEBLA_GLSL:5` `nieblaBorde:18`
 
-## js/core/render.js — 7 KB, 110 líneas
+## js/core/render.js — 8 KB, 122 líneas
 _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
-`ajustarRes:24` `elegirRes:30` `setRes:31` `LUZ_DIR:50` `SOM_A:52` `updShadow:53` `ENV_CITY:62`
+`ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
 
-## js/core/sombras.js — 2 KB, 38 líneas
+## js/core/acabado.js — 6 KB, 48 líneas
+_e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
+`ACAB_RUIDO:5` `ACAB_COLOR:9` `acabadoSombrea:13` `acabadoBordes:25` `ACAB_CAPA:29` `acabadoCapas:30` `acabadoPasos:32` `acabadoCapa:33` `cajaBisel:35` `rocaGeo:45`
+
+## js/core/sombras.js — 4 KB, 47 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
-`SOMBRAS:5` `sombrasFijas:7`
+`SOMBRAS:5` `sombrasFijas:7` `LEJOS:14` `sombraLejosCalidad:15` `sombraLejosToca:16`
 
-## js/mundo/texturas.js — 15 KB, 330 líneas
-_haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia e_
-`mkCanvas:5` `nearest:6` `repeat:7` `TX_CONE:19` `TX_PUDDLE:36` `glow:51` `ANISO:60` `smoothT:61` `blobs:69` `speck:81` `crack:88` `TX_CONC:96` `TX_PAVE:113` `TX_TILE:123` `TX_GRND:137` `TX_ASPH:150` `_pbrHash:159` `_pbrNoise:163` `derivePBR:169` `mkPBRPair:220` `loadImgTex:227` `PBR_ASPH:239` `PBR_CONC:240` `PBR_PAVE:241` `PBR_TILE:242` `TX_BARK:243` `PBR_BARK:244` `PBR_METRO_OPTS:245` `TX_LEAF:259` `TX_SPLASH:287` `TX_PROPS:298` `TX_PROPS2:307` `TX_WIN_HD:316`
+## js/mundo/texturas.js — 17 KB, 340 líneas
+_nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
+`mkCanvas:5` `nearest:6` `repeat:7` `TX_HUMO:19` `TX_FOGON:24` `TX_CONE:28` `TX_PUDDLE:45` `glow:60` `ANISO:69` `smoothT:70` `blobs:78` `speck:90` `crack:97` `TX_CONC:105` `TX_PAVE:122` `TX_TILE:132` `TX_GRND:146` `TX_ASPH:159` `_pbrHash:168` `_pbrNoise:172` `derivePBR:178` `mkPBRPair:229` `loadImgTex:236` `PBR_ASPH:248` `PBR_CONC:249` `PBR_PAVE:250` `PBR_GRND:251` `PBR_TILE:252` `TX_BARK:253` `PBR_BARK:254` `PBR_METRO_OPTS:255` `TX_LEAF:269` `TX_SPLASH:297` `TX_PROPS:308` `TX_PROPS2:317` `TX_WIN_HD:326`
 
 ## js/mundo/nivel.js — 6 KB, 116 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
@@ -57,6 +61,10 @@ _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoy
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
 `CICLO:5` `en:12` `sincroniza:37` `NIEBLA_NOCHE:41` `luzDeDia:49` `aplicar:55`
 
+## js/core/entorno.js — 3 KB, 20 líneas
+_colores de pantalla de la franja a la altura y (1 arriba, -1 abajo): los mismos tramos que pinta cielo.js_
+`ENTORNO:4` `entornoColor:6` `updEntorno:10`
+
 ## js/mundo/cielo.js — 16 KB, 309 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
 
@@ -64,9 +72,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 19 KB, 241 líneas
+## js/core/postproceso.js — 19 KB, 242 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:138` `qCfg:144` `activeRainCount:145` `setQuality:146` `elegirCalidad:156` `mkRT:158` `resizePost:167` `pass:190` `renderPost:192`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:138` `qCfg:144` `activeRainCount:145` `setQuality:146` `elegirCalidad:156` `mkRT:158` `resizePost:168` `pass:191` `renderPost:193`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -83,9 +91,9 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 486 líneas
+## js/mundo/arquitectura.js — 29 KB, 487 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:205` `GFAKE:207` `amat:238` `aStore:289` `ALISO:291` `alisoDe:292` `alisar:294` `ALI:299` `abat:300` `aq:310` `abx:330` `FRM:339` `setFr:340` `WP:350` `lq:351` `alb:354` `fq:360` `hq:363` `lrb:368` `aseg:374` `acylL:381` `ivMinus:387` `rectMinus:397` `wallF:420` `floorF:421` `acolW:426` `acol:433` `alit:439` `gridDel:440` `ALODM:450` `aflush:451` `juntarChicos:478`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:290` `ALISO:292` `alisoDe:293` `alisar:295` `ALI:300` `abat:301` `aq:311` `abx:331` `FRM:340` `setFr:341` `WP:351` `lq:352` `alb:355` `fq:361` `hq:364` `lrb:369` `aseg:375` `acylL:382` `ivMinus:388` `rectMinus:398` `wallF:421` `floorF:422` `acolW:427` `acol:434` `alit:440` `gridDel:441` `ALODM:451` `aflush:452` `juntarChicos:479`
 
 ## js/mundo/edificios-fotos.js — 7 KB, 62 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
@@ -150,9 +158,12 @@ _normal ↔ octaedro de 2 enteros (0..m)_
 _0: mancha difusa de humedad / hollín_
 `_prng:9` `_seed:11` `_cellKey:12` `_rgb:13` `triV:16` `_shade:26` `_loft:29` `debrisChunk:39` `rn2:50` `rebarRod:53` `brokenSlab:63` `TX_GRIME:81` `grime:108` `grimeField:114` `_pick:120` `rubbleBurn:123` `MODEL_INST:129` `placeModel:131` `flushModels:132` `modelPile:141` `rubblePile:146` `PAL:150` `sandbagRow:177` `spoilHeap:191`
 
-## js/mundo/maipu.js — 26 KB, 468 líneas
+## js/mundo/maipu.js — 26 KB, 459 líneas
 _caja rotada (eje Y) — para escombros, anillos, techos inclinados y diagonales_
-`CAMPS:5` `addCamp:6` `dimc:25` `CONC:26` `MAPLOTS:27` `accOf:28` `slab:29` `stack:35` `curbLine:36` `lotSlab:44` `rbox:50` `gable:60` `TXT:76` `txtTex:77` `tsign:95` `bladeCross:104` `storeBay:126` `SANDK:185` `sandbags:187` `jersey:188` `wire:193` `rubble:200` `dirt:201` `FIRES:203` `fire:213` `beam:222` `blinker:234` `watchtower:240` `sandbagsRing:247` `tent:251` `HSTY:258` `house:260` `room:285` `woodSeg:298` `leafCard3D:319` `tree:336` `PAL:375` `shrub:435` `weedClump:451` `grass:461` `pathQuad:462` `segDist:464`
+`CAMPS:5` `addCamp:6` `dimc:25` `CONC:26` `MAPLOTS:27` `accOf:28` `slab:29` `stack:35` `curbLine:36` `lotSlab:44` `rbox:50` `gable:60` `TXT:76` `txtTex:77` `tsign:95` `bladeCross:104` `storeBay:126` `SANDK:185` `sandbags:187` `jersey:188` `wire:193` `rubble:200` `dirt:201` `FIRES:203` `fire:205` `beam:213` `blinker:225` `watchtower:231` `sandbagsRing:238` `tent:242` `HSTY:249` `house:251` `room:276` `woodSeg:289` `leafCard3D:310` `tree:327` `PAL:366` `shrub:426` `weedClump:442` `grass:452` `pathQuad:453` `segDist:455`
+
+## js/mundo/fuego.js — 2 KB, 20 líneas
+`FUEGO:4` `fuegoCrea:5` `updFuego:19`
 
 ## js/mundo/maipu-torre.js — 6 KB, 76 líneas
 _pisos de la torre donde se juega la misión: alturas, piso de una altura y a dónde deja el ascensor [x, y, z, g_
@@ -597,7 +608,7 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
 
-## js/mundo/suelos-fotos.js — 2 KB, 19 líneas
+## js/mundo/suelos-fotos.js — 2 KB, 20 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
@@ -764,9 +775,9 @@ _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
 `mesh:21` `kill:22` `marker:23` `hit:35` `SEEN:36` `hint:37` `add:38` `onda:41` `rayo:61` `later:98` `update:101` `clear:103` `busy:104`
 
-## js/juego/particulas.js — 2 KB, 49 líneas
-_una sola malla instanciada (antes: 150 mallas con 150 materiales propios = 150 draw calls)_
-`puff:18` `updParts:37`
+## js/juego/particulas.js — 5 KB, 63 líneas
+_qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
+`PARTN:5` `pTipo:10` `puff:39` `updParts:53`
 
 ## js/core/audio.js — 18 KB, 348 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
@@ -807,9 +818,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:39` `rubenAtentoNuevo:40` `rubenElige:42` `rubenComenta:47` `RUBEN_RUMBOS:50` `rubenDonde:51` `rubenViene:60` `rubenReta:69` `rubenCaido:79` `rubenAmbiente:91` `rubenAtento:101`
 
-## js/juego/combate.js — 26 KB, 563 líneas
+## js/juego/combate.js — 26 KB, 564 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:290` `wander:304` `separateEnemies:316` `dibujarEnemigo:335` `updLights:353` `ss:387` `updZone:391` `lvSprite:404` `lvColor:424` `HBMAT:425` `spawnZombieAt:428` `spawnMob:464` `removeEnemy:476` `repartirHorda:478` `updCamps:491` `pensarEnemigos:521` `updCombat:535`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:290` `wander:304` `separateEnemies:316` `dibujarEnemigo:335` `updLights:353` `ss:388` `updZone:392` `lvSprite:405` `lvColor:425` `HBMAT:426` `spawnZombieAt:429` `spawnMob:465` `removeEnemy:477` `repartirHorda:479` `updCamps:492` `pensarEnemigos:522` `updCombat:536`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -847,9 +858,9 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:9` `REC_PIEZA:11` `recGolpe:20` `recVista:27` `REC_CART:50` `_cartucho:52` `_cargadorPistola:61` `recPiezas:68`
 
-## js/juego/efectos-tiro.js — 6 KB, 80 líneas
+## js/juego/efectos-tiro.js — 7 KB, 90 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
-`FXT:5` `humo:24` `CAL:28` `tiro:31` `vaina:43` `chispa:52` `upd:57`
+`FXT:5` `humo:24` `CAL:28` `tiro:31` `vaina:43` `chispa:52` `alumbra:59` `upd:66`
 
 ## js/juego/efectos-impacto.js — 3 KB, 46 líneas
 _borde picado y claro, hoyo oscuro_
@@ -891,9 +902,9 @@ _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 23 KB, 366 líneas
+## js/juego/jefe-ariete.js — 23 KB, 367 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ARI:9` `ARI_ACC:10` `arieteModelo:18` `arietePrepara:24` `arieteLlega:28` `arietePoner:42` `arieteApunta:47` `arieteParte:60` `ARI_SON:72` `arieteGolpe:74` `ariAvance:87` `ariTopa:162` `ariPaso:170` `ariBarre:177` `ariEncara:183` `ariCamina:188` `arieteNube:212` `arieteAire:214` `ariElige:216` `ariEmpieza:232` `ariLanza:245` `ariLlama:253` `ariArrolla:262` `arietePiensa:271` `arieteVer:349` `arieteRecibe:359`
+`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arietePoner:43` `arieteApunta:48` `arieteParte:61` `ARI_SON:73` `arieteGolpe:75` `ariAvance:88` `ariTopa:163` `ariPaso:171` `ariBarre:178` `ariEncara:184` `ariCamina:189` `arieteNube:213` `arieteAire:215` `ariElige:217` `ariEmpieza:233` `ariLanza:246` `ariLlama:254` `ariArrolla:263` `arietePiensa:272` `arieteVer:350` `arieteRecibe:360`
 
 ## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
 _agarre: solo la marca_
@@ -1267,9 +1278,9 @@ _parte un texto en renglones de hasta w px_
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
 
-## js/core/bucle.js — 7 KB, 143 líneas
+## js/core/bucle.js — 7 KB, 144 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:70` `prepararRefugio:77` `frame:92`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:70` `prepararRefugio:77` `frame:93`
 
 ## js/juego/probador.js — 3 KB, 38 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

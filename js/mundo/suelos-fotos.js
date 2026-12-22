@@ -14,5 +14,6 @@ function suelosFotos(){if(EDF_NO)return;
   for(const [k,n,ns] of [["VR_PAS","pasto",1.3],["VR_TIE","tierra",1.2]])pone(n,V(PZ_ESC[k]/SUELO_M[n]),(c,r)=>{const p=MATB[k];p.map=c;p.normalMap=r;p.normalScale.set(ns,ns);p.defines.VR_M=SUELO_M[n].toFixed(5);p.needsUpdate=true;});
   // el pasto suelto de plazas y patios comparte una sola textura, más clara
   edfImagen("../suelos/pasto",im=>{const c=mkCanvas(im.width,im.height),x=c.getContext("2d");x.filter="brightness(1.35)";x.drawImage(im,0,0);TX_GRND.image=c;TX_GRND.repeat.set(2,2);TX_GRND.needsUpdate=true;});
+  edfImagen("../suelos/pasto-relieve",im=>{PBR_GRND.image=im;PBR_GRND.repeat.set(2,2);PBR_GRND.needsUpdate=true;});
   edificioGrano(MATB.VR_SOL.map,"hormigon",1,0.7);
 }

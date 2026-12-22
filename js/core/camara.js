@@ -30,7 +30,7 @@ function dogPose(dt,hv){
   dHeadG.rotation.y+=((sp<0.6?0.45*Math.sin(dg.t*0.7):0)-dHeadG.rotation.y)*Math.min(1,5*dt);
   dTailG.rotation.x+=((-0.7+0.45*a-0.2*sit)-dTailG.rotation.x)*Math.min(1,8*dt);
   dTailG.rotation.y=Math.sin(dg.t*(sp<0.6?8:5+sp*0.4))*(sp<0.6?0.6:0.25);
-  if(!charge&&dg.grounded&&sp>7&&Math.random()<0.1)puff(dog.position.x,dog.position.y+0.03,dog.position.z,1,0x6a5aa8,0.6,0.7);
+  if(!charge&&dg.grounded&&sp>7&&Math.random()<0.1)puff(dog.position.x,dog.position.y+0.03,dog.position.z,1,0xa39b8c,0.6,0.7);
 }
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
 function animarCuerpo(s,K,dt,inp,pos,propio){
@@ -44,7 +44,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
       const vv=clamp(hv/9,0.3,1);
       if(propio){CARR.pisa=vv;CARR.lado=paso&1?1:-1;}
       if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
-      puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xb9a6ff:0x6fd0ff,
+      puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xa39b8c:0xa39b8c,
       1.1+vv,0.5);
     }
     else if(propio&&lento&&s.onGround&&paso!==s.pasoN&&s.pasoN!==undefined&&hv>0.8)sfx("step",{v:0.3,suave:(s.sigilo?CONFIG.sigilo:CONFIG.sigilo.camina).sonido,indoor:inInt}); // sin polvo
@@ -110,12 +110,12 @@ function animate(dt,inp){
         dog.position.y=dg.gY;
         dg.vy=0;
         dg.grounded=true;
-        puff(dog.position.x,dog.position.y+0.05,dog.position.z,3,0x8f7ad8,1.2,0.6);
+        puff(dog.position.x,dog.position.y+0.05,dog.position.z,3,0xa39b8c,1.2,0.6);
       }
     }
   }
   dogPose(dt,hv);
-  if(s.onGround&&!s.sliding&&hv>7&&Math.random()<0.12)puff(s.x,s.y+0.03,s.z,1,0x6a5aa8,0.8,0.8);
+  if(s.onGround&&!s.sliding&&hv>7&&Math.random()<0.12)puff(s.x,s.y+0.03,s.z,1,0xa39b8c,0.8,0.8);
 }
 let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>FP?-1.45:-0.3,PMAX=()=>FP?1.45:1.25;
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
@@ -324,7 +324,7 @@ function mkMist(){
     fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   MST=new THREE.Points(g,m);MST.frustumCulled=false;scene.add(MST);
 }
-function updFX(dt){const t=tAmb;
+function updFX(dt){const t=tAmb;updFuego(t);
   if(typeof WIND_U!=="undefined")WIND_U.uTime.value=t;
   for(const b of BEAMS){b.pv.rotation.y=b.yaw+Math.sin(t*b.speed+b.ph)*b.sweep;b.pv.rotation.x=b.tilt+Math.sin(t*0.37+b.ph)*0.07;}
   if(SMOKE.length){if(!SMK)mkSmoke();
@@ -431,5 +431,5 @@ updUse();
     f.g.rotation.y=-a-(f.sp>0?0:Math.PI)+(f.sp>0?Math.PI/2:-Math.PI/2)*0;
     f.g.rotation.y=Math.atan2(-Math.cos(a)*Math.sign(f.sp),Math.sin(a)*Math.sign(f.sp));
   }
-  ventT-=dt;if(ventT<=0){ventT=0.16;for(const [x,z] of vents)puff(x,0.1,z,1,0x8a8aa8,0.25,2.4,-0.6,0.9);}
+  ventT-=dt;if(ventT<=0){ventT=0.16;for(const [x,z] of vents)puff(x,0.1,z,1,0xa8a8a4,0.25,2.4,-0.6,0.9);}
 }

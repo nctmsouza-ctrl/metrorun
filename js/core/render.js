@@ -14,6 +14,14 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
 // las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea
 if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,v="return mix( 1.0, shadow, shadowIntensity );",k="shadowmap_pars_fragment",i=C[k].indexOf(v);
   if(i<0)console.warn("render: cambió el shader de sombras");else C[k]=C[k].slice(0,i)+"vec2 bordeS=abs(shadowCoord.xy-.5)*2.;shadow=mix(shadow,1.,smoothstep(.84,1.,max(bordeS.x,bordeS.y)));"+C[k].slice(i);}
+// lo que la sombra fina ya no cubre lo toma la de lejos, que viene en la segunda luz (sunF, negra: no alumbra nada; sombras.js). El cielo reflejado casi no suma luz pareja
+if(!SIN_DIBUJO&&THREE.ShaderChunk){const C=THREE.ShaderChunk,k="lights_fragment_begin",v="directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ]",i=C[k].indexOf(v),fin=i<0?0:C[k].indexOf(";",i)+1;
+  if(i<0)console.warn("render: cambió el shader de las luces");else C[k]=C[k].slice(0,fin)+`
+#if ( UNROLLED_LOOP_INDEX == 0 ) && ( NUM_DIR_LIGHT_SHADOWS == 2 )
+{vec3 cvQ=vDirectionalShadowCoord[ 0 ].xyz/vDirectionalShadowCoord[ 0 ].w;vec2 cvB=abs(cvQ.xy-.5)*2.;float cvK=smoothstep(.84,1.,max(cvB.x,cvB.y));
+if(receiveShadow&&cvK>0.)directLight.color*=mix(1.,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, directionalLightShadows[ 1 ].shadowIntensity, directionalLightShadows[ 1 ].shadowBias, directionalLightShadows[ 1 ].shadowRadius, vDirectionalShadowCoord[ 1 ] ),cvK);}
+#endif`+C[k].slice(fin);
+  const e="envmap_physical_pars_fragment",a="return PI * cvLin( envMapColor.rgb * envMapIntensity );";if(!C[e].includes(a))console.warn("render: cambió el shader del reflejo");C[e]=C[e].replace(a,a.replace("PI *","PI * "+CONFIG.mundo.reflejoDifuso.toFixed(3)+" *"));}
 const scene=new THREE.Scene();const FOG=CONFIG.mundo.colorNiebla;
 scene.background=new THREE.Color(FOG);scene.fog=new THREE.FogExp2(FOG,CONFIG.mundo.densidadNiebla);
 // brillos, letreros y mallas sueltas que están ocultos no recalculan su lugar en cada cuadro (son cientos); al mostrarse se calculan ese mismo cuadro
@@ -47,6 +55,10 @@ scene.add(sunTarget);sunL.target=sunTarget;sunL.castShadow=true;
 sunL.shadow.mapSize.set(1024,1024);sunL.shadow.camera.left=-58;sunL.shadow.camera.right=58;
 sunL.shadow.camera.top=58;sunL.shadow.camera.bottom=-58;sunL.shadow.camera.near=1;sunL.shadow.camera.far=180;
 sunL.shadow.bias=-0.0005;sunL.shadow.normalBias=0.06;sunL.shadow.radius=1.8;scene.add(sunL);
+// sombra de lejos: solo la ciudad quieta. Va en una luz negra para que Three la lleve a todos los materiales
+const sunF=new THREE.DirectionalLight(0x000000,1);
+{const L=CONFIG.mundo.sombraLejos.lado,c=sunF.shadow.camera;Object.assign(c,{left:-L,right:L,top:L,bottom:-L,near:1,far:1400});sunF.castShadow=true;sunF.shadow.mapSize.set(2048,2048);
+  sunF.shadow.bias=-0.0009;sunF.shadow.normalBias=0.4;sunF.shadow.radius=1.6;scene.add(sunF,sunF.target);}
 const LUZ_DIR=new THREE.Vector3(32,68,26); // desde dónde viene la luz con sombras; la mueve js/mundo/ciclo-dia.js
 // el recuadro de sombras sigue al jugador, corrido 18 m hacia donde mira, y avanza de a 6 m justos en puntos del mapa de sombras: los bordes no hierven y la sombra de lo quieto se sigue guardando (sombras.js)
 const SOM_A=new THREE.Vector3(),SOM_B=new THREE.Vector3(),SOM_C=new THREE.Vector3(),SOM_D=new THREE.Vector3();

@@ -206,7 +206,7 @@ const ZV=SIN_DIBUJO?null:(()=>{
   function explota(z){ // un fuego artificial: estallido de color arriba y trueno
     const v=z.v,a=R(0,6.283),r=R(0,2.2),y=R(6,10),c=COL[Math.floor(Math.random()*COL.length)];
     const x=z.x+Math.cos(a)*r,q=z.z+Math.sin(a)*r;
-    puff(x,z.y+y,q,20,c,7,5,5,0.9);puff(x,z.y+y,q,6,0xffffff,3,2,5,0.5);
+    puff(x,z.y+y,q,46,c,7,5,5,0.9,CHISPA);puff(x,z.y+y,q,12,0xffffff,3,2,5,0.5,CHISPA);
     v.des.position.set(x-z.x,y,q-z.z);v.des.material.color.setHex(c);v.desT=0.28;
     v.luz.x=x;v.luz.y=z.y+y;v.luz.z=q;v.luz.col=c;v.luz.k=2;
     suena("fuegos","estalla",z,170);

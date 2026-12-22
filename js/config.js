@@ -1105,10 +1105,12 @@ const CONFIG = {
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
     resolucionMenu: 1920*1080, // tope de puntos del menú
-    calidades: {
-      alto:  { sombras: true,  mapaSombras: 2048, suavizado: true,  bloom: true,  lluvia: 700, ao: 2 },
-      medio: { sombras: true,  mapaSombras: 1024, suavizado: true,  bloom: true,  lluvia: 520, ao: 1 },
-      bajo:  { sombras: false, mapaSombras: 512,  suavizado: false, bloom: false, lluvia: 260, ao: 0 }
+    sombraLejos: { lado: 340, cada: 50 }, // m: hasta dónde llega la sombra de la ciudad (la fina, con personas y objetos, llega a unos 60) · cada cuántos m de camino se rehace
+    reflejoDifuso: 0.3, // cuánto del cielo reflejado cuenta como luz pareja (la mayor parte ya la ponen cielo.luz y el relleno)
+    calidades: { // muestras: suavizado de bordes por hardware
+      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2 },
+      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0 }
     }
   },
 

@@ -28,6 +28,15 @@ Números en `CONFIG.cielo` y `CONFIG.mundo.nieblaBorde`. Cielo: `js/mundo/cielo.
 
 Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `edificios-fotos.js`.
 
+## Acabado general (2026-12-22, por jugar)
+- **Sin foto no es liso:** todo material sin textura lleva grano, manchas y aspereza dispareja solo (`js/core/acabado.js`); `m.userData.liso=true` lo evita. Cajas hechas por código: `cajaBisel(w,h,d)`, no `BoxGeometry`; hormigón roto: `rocaGeo`.
+- **Suelos encimados:** `ACAB_CAPA` dice cuál queda debajo; un suelo nuevo se agrega ahí.
+- **Sombras:** la fina (personas y objetos) llega a unos 60 m; la de la ciudad sigue hasta 340 m (`CONFIG.mundo.sombraLejos`, luz negra `sunF`, `sombras.js`).
+- **Reflejos:** `js/core/entorno.js` rehace el cielo reflejado cada cuarto de hora del juego.
+- **Bordes:** 4 muestras por punto en calidad alta (`calidades.muestras`).
+- **Partículas:** `puff()` elige polvo, chispa o gota según el color, o con su último dato. Llamas en `js/mundo/fuego.js`; humo con `TX_HUMO`.
+- `node tests/visual.js` audita todo esto con números, sin fotos (1 min).
+
 ## Imagen
 `js/core/postproceso.js`: oclusión ambiental, grano, viñeta, bloom y ajustes en el panel (T): «Tono de película» en 0 % apaga el color gastado y la viñeta. La escena se guarda en 16 bits por canal y una curva ACES suave dobla lo muy claro; de ahí en adelante trabaja con colores de pantalla, así que el tono gastado es el de siempre. **F3** muestra FPS y ms por cuadro.
 

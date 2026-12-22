@@ -144,7 +144,7 @@ let QUAL=(function(){
 function qCfg(){return CONFIG.mundo.calidades?.[QUAL]||CONFIG.mundo.calidades.medio;}
 function activeRainCount(){return qCfg().lluvia||CONFIG.mundo.gotasLluvia;}
 function setQuality(lvl){if(!CONFIG.mundo.calidades?.[lvl])lvl="medio";QUAL=lvl;
-  const q=qCfg();renderer.shadowMap.enabled=!!q.sombras;sunL.castShadow=!!q.sombras;
+  const q=qCfg();renderer.shadowMap.enabled=!!q.sombras;sunL.castShadow=!!q.sombras;sombraLejosCalidad(q);
   if(q.sombras&&sunL.shadow.mapSize.x!==q.mapaSombras){
     sunL.shadow.mapSize.set(q.mapaSombras,q.mapaSombras);
     sunL.shadow.map?.dispose();
@@ -159,6 +159,7 @@ function mkRT(w,h,f,prof){
   const pix=f&&w<640;
   const rt=new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),f?Object.assign({},rtOpt,
   {type:THREE.HalfFloatType,minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:true}):rtOpt); // con stencil, three pide 24 bits de profundidad; sin él son 16 y de lejos parpadean las marcas del suelo
+  if(prof)rt.samples=Math.min(qCfg().muestras||0,renderer.capabilities.maxSamples||0); // bordes de rejas, cables y barandas
   if(prof&&THREE.DepthTexture){ // la profundidad queda legible para la oclusión ambiental (24 bits + stencil, igual que antes)
     const dt=new THREE.DepthTexture(rt.width,rt.height);dt.format=THREE.DepthStencilFormat;dt.type=THREE.UnsignedInt248Type;
     dt.minFilter=dt.magFilter=THREE.NearestFilter;rt.depthTexture=dt;}

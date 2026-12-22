@@ -201,24 +201,15 @@ function rubble(x,z,r,n,y0){rubblePile(x,z,r,n,y0);}
 function dirt(x,z,w,d){for(const [a,b,c,e] of sinHoyos(x-w/2,x+w/2,z-d/2,z+d/2))topq((a+b)/2,0.035,(c+e)/2,b-a,e-c,DIRTK);}
 /* ---- fuego, humo, focos y parpadeos (se animan en updFX) ---- */
 const FIRES=[],SMOKE=[],BEAMS=[],BLINK=[];let nSmoke=0;
-const smokeTex=(function(){
-  const c=mkCanvas(64,64),x=c.getContext("2d"),g=x.createRadialGradient(32,32,2,32,32,31);
-  g.addColorStop(0,"rgba(255,255,255,.9)");
-  g.addColorStop(.5,"rgba(255,255,255,.45)");
-  g.addColorStop(1,"rgba(255,255,255,0)");
-  x.fillStyle=g;
-  x.fillRect(0,0,64,64);
-  return new THREE.CanvasTexture(c);
-})();
+const smokeTex=TX_HUMO;
 function fire(x,y,z,s,smoke){s=s||1;
 for(let i=0;i<3;i++)
-  strip(x+rn(-0.6,0.6)*s,y,z+rn(-0.6,0.6)*s,rn(0.4,0.8)*s,rn(0.6,1.5)*s,rn(0.4,0.8)*s,pk([0xff5a10,
-0xff9a20,0xffd040]));
+  {rn(0,1);rn(0,1);rn(0,1);rn(0,1);rn(0,1);pk([0,1,2]);} // el azar que gastaban las llamas de antes: sin él cambia el mapa. Las de ahora, en fuego.js
   glowAt(0xff6a10,x,y+1.2*s,z,5*s,5*s,0.55);lightAt(0xff6a20,x,y+1.6*s,z,0.9);LS[LS.length-1].fire=true;
   if(smoke!==false&&nSmoke<30){nSmoke++;const f={x,y:y+1.5*s,z,s,sp:[]};
     for(let i=0;i<5;i++)f.sp.push({ph:i/5,dx:rn(-1,1)});
     SMOKE.push(f);}
-  FIRES.push({x,y,z});}
+  FIRES.push({x,y,z,s});}
 function beam(x,y,z,yaw,tilt,sweep,speed,col){const L=150,g=new THREE.CylinderGeometry(10,0.35,L,14,1,true);g.translate(0,L/2,0);
   const cols=[],p=g.attributes.position;
   for(let i=0;i<p.count;i++){const k=Math.pow(1-p.getY(i)/L,1.6);

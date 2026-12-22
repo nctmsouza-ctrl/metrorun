@@ -29,7 +29,7 @@ function sudarioTrae(){
       compilarEn(scene);ariCalienta();});
   }).catch(e=>{SUDV.pide=null;console.warn("sudario: "+e.message);throw e;}));
 }
-const sudNieblaMat=()=>new THREE.SpriteMaterial({map:glowTex,color:0x8f9a90,transparent:true,opacity:0.13,depthWrite:false,fog:false});
+const sudNieblaMat=()=>new THREE.SpriteMaterial({map:TX_HUMO,color:0x8f9a90,transparent:true,opacity:0.13,depthWrite:false,fog:false});
 // cada máscara y cada fila de dientes pasa a tener hueso propio. Son piezas sueltas del modelo: se reconocen por tamaño, hueso y lugar
 function sudReparte(g){
   const u=g.userData,P=g.attributes.position.array,R=_trajePartes(g),I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array,tot=W instanceof Uint8Array?255:W instanceof Uint16Array?65535:1,C=new Map(),n={};
