@@ -39,7 +39,8 @@ const AGARRE=(()=>{
     arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
   return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,
-    manga:new THREE.Vector3(-0.05,0,-0.09), // el protector del brazo izquierdo del Veterinario (9 cm de grueso) no cabe pegado al pecho con el traje puesto: en reposo lleva el arma más afuera
+    // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso
+    afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
     bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
@@ -214,7 +215,7 @@ function poseArmaIK(s,hv,dt,K,I,k){
   Q.c.copy(K.hips.quaternion).multiply(K.spine.quaternion).multiply(K.chest.quaternion);
   // porte: reposo -> corriendo -> recargando -> apuntando
   const P0=P.rep||P.rec||null;
-  if(P0){_porte(P0,W.q,W.G);if(P.rep&&K.clave&&K.clave.startsWith("veterinario"))W.G.add(AGARRE.manga);}
+  if(P0){_porte(P0,W.q,W.G);const f=P.rep&&K.clave&&AGARRE.afuera[K.clave.split("@")[0]];if(f){W.G.x+=f[0];W.G.y+=f[1];W.G.z+=f[2];}}
   if(P.sig&&K.agaW>0.01){_porte(P.sig,W.qa,W.v);W.q.slerp(W.qa,K.agaW);W.G.lerp(W.v,K.agaW);} // agachado: el arma lista al frente
   if(P.cor&&K.corW>0.01){_porte(P.cor,W.qa,W.v);W.G.y+=0.012*Math.sin(2*(s.phase||0));W.q.slerp(W.qa,K.corW);W.G.lerp(W.v,K.corW);}
   if(P.rec&&K.recW>0.01&&P.rec!==P0){_porte(P.rec,W.qa,W.v);W.q.slerp(W.qa,K.recW);W.G.lerp(W.v,K.recW);}
