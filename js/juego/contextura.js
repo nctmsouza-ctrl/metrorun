@@ -30,5 +30,5 @@ function contexturaPone(g,P,M,C){
     const nz=N.getZ(i),a=(N.getX(i)+gx*nz)/(ex/T),b=N.getY(i)+gy*nz,c=nz/(ez/T),m=Math.hypot(a,b,c)||1;q[i*3]=a/m;q[i*3+1]=b/m;q[i*3+2]=c/m;
   }
   g.setAttribute("position",new THREE.BufferAttribute(o,3));g.setAttribute("normal",new THREE.BufferAttribute(q,3));
-  return {...M,sh:M.sh+C.hom,lg:M.lg+lg,alto:C.alto,panza:C.panza};
+  return {...M,sh:M.sh+C.hom,lg:M.lg+lg,alto:C.alto,panza:C.panza,hom:Math.max(0,C.hom)+C.panza*0.3};
 }

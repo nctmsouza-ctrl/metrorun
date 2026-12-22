@@ -24,7 +24,7 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
         const C = CONFIG.contextura[id]; if (!C || Math.abs(K.player.scale.y - C.alto) > 1e-6) d.malos.push(id + ' sin su contextura');
         for (let i = 0; i < P.array.length; i++) if (!Number.isFinite(P.array[i])) { d.malos.push(id + ' puntos inválidos'); break; }
         const S = _TORSO[K.clave]; formas[id] = [C.alto * 10, S.ax[8] * 60, S.zf[4] * 60, K.armR.sh0.x * 60, K.lx * 60];
-        B.getSize(v); scene.remove(K.player); if (!(v.y > 1.45 && v.y < 2.35 && v.x < 1.3 && v.z < 1.5)) d.malos.push(id + ' deforme ' + [v.x, v.y, v.z].map(n => n.toFixed(2)));
+        B.getSize(v); scene.remove(K.player); if (!(v.y > 1.45 * C.alto && v.y < 2.35 && v.x < 1.3 && v.z < 1.5)) d.malos.push(id + ' deforme ' + [v.x, v.y, v.z].map(n => n.toFixed(2)));
       }
       // en cada grupo no hay dos siluetas iguales: alto, ancho, guata, hombros y piernas
       for (const G of Object.values(CONFIG.gente)) { const L = Object.keys(G).filter(k => formas[k]); L.forEach((a, i) => L.slice(i + 1).forEach(b => { const q = Math.hypot(...formas[a].map((n, k) => n - formas[b][k])); d.parecidos = Math.min(d.parecidos, +q.toFixed(2)); if (q < 0.4) d.malos.push(a + ' y ' + b + ' tienen la misma silueta'); })); }

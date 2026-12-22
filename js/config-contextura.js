@@ -1,5 +1,5 @@
 /* Metrorunners · js/config-contextura.js — la contextura de cada persona de CONFIG.gente: su silueta. Se aplica al cargar el cuerpo (js/juego/contextura.js), sin volver a hornear el modelo.
-   Orden: alto (1 = 1,72 m con botas y casco aparte) · hombros (cm que sale cada uno) · pecho · cintura · cadera (veces el ancho) · panza (cm hacia adelante) · brazos · piernas (veces el grosor) · encorva (rad).
+   Orden: alto (1 = el mismo de los jugadores) · hombros (cm que sale cada uno) · pecho · cintura · cadera (veces el ancho) · panza (cm hacia adelante) · brazos · piernas (veces el grosor) · encorva (rad).
    Script clásico: va después de config-gente.js. Se carga también en Node: el alto mueve la zona de la cabeza al disparar (js/juego/humanos.js). */
 "use strict";
 CONFIG.contextura=Object.fromEntries(Object.entries({
