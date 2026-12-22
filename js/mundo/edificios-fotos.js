@@ -53,10 +53,10 @@ diffuseColor.rgb=mix(diffuseColor.rgb,x,o*.6);edfR=.12*g+.3*o;`,
 float o=smoothstep(.55,.62,z),k=smoothstep(.5,.56,z)*(1.-o),q=smoothstep(.42,.6,z)*smoothstep(.55,.85,h)*EDF_V;diffuseColor.rgb*=mix(1.12,.76,smoothstep(.32,.76,g));
 diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.8+vec3(.045,.043,.04),k*.8);vec3 x=mix(vec3(.13,.058,.03),vec3(.25,.115,.055),vrN(e*9.+50.)*.55+vrN(e*33.)*.45)*(.75+dot(diffuseColor.rgb,vec3(.4)));
 diffuseColor.rgb=mix(diffuseColor.rgb,x,max(o*.88,q*.45));edfM=1.-.85*max(o,q*.5);edfR=.08*g+.38*max(o,q*.5);`},
-  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0],baranda:["baranda",0]};
+  EDF_TIPO={stuc:["muro",1],pint:["muro",.8],conc:["muro",.35],brick:["ladrillo",0],zinc:["zinc",0],pand:["pandereta",0],fierro:["fierro",0],teja:["teja",0],met:["metal",0]};
 // metal de calle: foto de fierro pintado más el óxido de arriba. veces: cuántos metros vale una unidad de su textura. La foto oscurece un 35 %: el color lo compensa
-function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);for(const [s,p] of [["","map"],["-relieve","normalMap"],["-rugosidad","roughnessMap"]])edfTextura("fierro"+s,"calle"+veces,t=>{t.repeat.set(veces,veces);m[p]=t;if(p==="normalMap")m.normalScale.set(0.8,0.8);if(p==="roughnessMap")m.roughness=0.9;m.needsUpdate=true;});m.txsv=1;edificioDesgaste(m,"baranda");return m;}
-function edificioDesgaste(m,k){const T=EDF_TIPO[k];if(!T)return;const q=m.onBeforeCompile;
+function metalViejo(m,veces=1){if(EDF_NO)return m;m.color.multiplyScalar(1.5);for(const [s,p] of [["","map"],["-relieve","normalMap"],["-rugosidad","roughnessMap"]])edfTextura("fierro"+s,"calle"+veces,t=>{t.repeat.set(veces,veces);m[p]=t;if(p==="normalMap")m.normalScale.set(0.8,0.8);if(p==="roughnessMap")m.roughness=0.9;m.needsUpdate=true;});m.txsv=1;edificioDesgaste(m,"",["baranda",0]);return m;}
+function edificioDesgaste(m,k,T=EDF_TIPO[k]){if(!T)return;const q=m.onBeforeCompile;
   m.defines=Object.assign({},m.defines||{},{["EDF_"+T[0].toUpperCase()]:"",EDF_C:T[1].toFixed(2)}); // los defines separan los programas: la función es la misma para todos
   m.onBeforeCompile=(s,r)=>{if(q)q.call(m,s,r);
     s.vertexShader="varying vec3 vEdP;varying vec3 vEdN;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvEdP=(modelMatrix*vec4(position,1.)).xyz;vEdN=mat3(modelMatrix)*normal;");
