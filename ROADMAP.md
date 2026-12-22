@@ -10,7 +10,7 @@ Matías juega la Alfa en el 3001 (plaza, metro, malls y torre médica) y dice c�
 - **Personajes:** seis vocaciones con habilidades en red, 4 trajes cada una y Rubén nuevo en el refugio.
 - **Enemigos:** diez Pesadillas, cinco jefes y tres comunidades armadas; buscan camino y varían sus ataques.
 - **Juego:** mochila en cuadrícula, saqueo con elección, alijo, aire, desmayo, sigilo, puertas, Torre Maipú por puestos y misión de la torre médica.
-- **Red:** hasta 4 jugadores, guardado de quien crea la partida y duelo 1 contra 1 en bruto.
+- **Red:** hasta 4 jugadores, la partida la guarda quien la crea y el personaje, cada uno y duelo 1 contra 1 en bruto.
 - **Acabado:** texturas del metro con fotos, postproceso y medidor F3.
 
 Casi todo está **por jugar**: falta que Matías lo apruebe.
@@ -25,6 +25,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Primera hora (2026-12-22, por jugar): Catalina antes que la torre, notas de los runners, puertas trancadas por dentro, voto de la luz (`?mision=voto`) y la enfermería que se enciende. Sigue: las misiones de la campaña, una a la vez.
    Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en main con la decisión de Los Topos (quitarles la zapata o cambiarla), por jugar (`?mision=conductor-topos`; `docs/refugio-y-campana.md`).
+   Misión 3 «Vía», la Cámara de Bombeo, con la grieta del Ahogado y el voto del agua: en main, por jugar (`?mision=bombeo`; `docs/refugio-y-campana.md`). Sigue la 4, la llave de Elisa. La feria no se puede jugar en el mapa real.
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
@@ -38,6 +39,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 14. Antes de la vocación (2026-12-21): eliges mujer u hombre y nombre, y Rubén te da la vocación y el traje en PM-01; por jugar (`docs/personajes.md`).
 15. Reacción a los disparos (2026-12-21): criaturas y jefes se doblan, quedan heridos donde pega la bala, tropiezan y pierden partes; por jugar (`docs/enemigos.md`).
 16. Radio de Rubén que reacciona (2026-12-21): jefe cerca, poco filtro, compañero caído y comentarios contados; por jugar (`docs/personajes.md`).
+17. Personaje propio (2026-12-22): cada uno guarda los suyos y entra con ellos a cualquier partida, también como invitado; por jugar (`docs/red.md`).
 
 17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, y polvo, chispas, humo y fuego nuevos; por jugar (`docs/arte-y-sonido.md`).
 

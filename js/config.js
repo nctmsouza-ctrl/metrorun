@@ -139,6 +139,7 @@ const CONFIG = {
     maxJugadores: 6,               // personas por partida como máximo (lista players[] en js/juego/estado.js)
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
     nivelMax: 80,                  // el último traje se gana aquí
+    maxPersonajes: 6,              // cuántos guarda cada persona en su navegador (personajes-guardados.js)
     xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
     vidaBase: 100, vidaPorNivel: 8,
     energiaBase: 100, energiaPorNivel: 3,
@@ -361,6 +362,7 @@ const CONFIG = {
       // la enfermería todavía sin corriente (AVZ.a.enf) y lo que dice cuando se enciende
       sinLuz: ["Con esta linterna coso a ciegas. Tráiganme luz.", "Acércate a la linterna. Más. Ahí.", "Hay una torre médica en Pajaritos con un generador. Con eso yo veo lo que corto."],
       conLuz: "Ah. Ahora veo la cara que traen. Siéntense todos.",
+      agua: "Hay agua en la llave. Los filtros los lavaba con un vaso; ahora sí quedan limpios.", // si la mandaron al refugio
       dichos: ["Si te duele, me dices. Si no te duele, igual te miro.", "En Chacabuco atendía cuarenta por turno. Aquí son pocos y se portan peor.",
         "El filtro no se lava con saliva. Me lo traes a mí.", "No me traigas héroes. Tráeme vendas.", "De noche me río sola. No es nada, es el cansancio.",
         "Respira por la nariz. El aire de aquí abajo está limpio, aprovéchalo.", "Mi mamá decía que el miedo se cura comiendo. No hay comida, así que cuídense."],
@@ -924,6 +926,8 @@ const CONFIG = {
     // calma: s sin tiros cerca para que conversen · oye: m a los que un tiro cuenta · seg: s para votar desde el primer voto · pide: lo que sale del alijo
     trato: { d: 232.5, r: 3, linea: 237, alto: 214, calma: 6, oye: 40, seg: 90, pide: { conservas: 3, abrigo: 2, circuit: 8 } },
     prueba: 18,                         // s que dura la prueba del tren
+    // el tramo que sigue: inundado y cerrado hasta que la Cámara de Bombeo saca el agua; al fondo, la reja. reja: m antes del final · bengalas: [lado, m desde la entrada], todas mirando igual
+    via: { lado: 0.4, medio: 2.4, alto: 4.2, largo: 46, agua: 1.25, reja: 5, avisa: 9, bengalas: [[1.5, 8.5], [-0.9, 13], [1.1, 18.4], [1.7, 22.1], [-1.2, 28], [0.7, 33.2], [1.3, 38.4]] },
     xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
   },
 
@@ -1096,12 +1100,24 @@ const CONFIG = {
      El agua alcanza para dos piscinas a la mitad: se pasa de una a otra con las compuertas. Metros y segundos ---- */
   estanque: {
     hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
+    // dónde va en el Maipú real (nivel.js lo pone): la explanada despejada de La Colonia. Para moverlo basta cambiar esto: necesita 44 × 24 m libres y 4 m al norte para la salida.
+    // jefe: por dónde anda El Ahogado ahí. tapas: alcantarillas, en lugares abiertos alrededor del pozo
+    real: { hoyo: { x0: 36, x1: 80, z0: 190, z1: 214 },
+      jefe: { centro: { x: 58, z: 202 }, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]], pruebaEn: { x: 22, y: 0.2, z: 214 } } },
     balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
     nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
     velAgua: 0.55,              // m/s al abrir una compuerta
     ruido: 42,                  // m: hasta dónde se oye girar una compuerta
     rodetePeso: 14,             // kg
-    huida: { agua: -1.0, vel: 0.14 }, // al partir la bomba revienta la cañería: el agua sube hasta ahí
+    huida: { agua: -1.0, vel: 0.17 }, // al partir la bomba revienta la cañería y El Ahogado suelta la grieta: el agua sube hasta ahí
+    // El Ahogado tapa la grieta con el cuerpo hasta que lo atacan o parte la bomba. u, v: dónde está parado (v 23,5 es el muro) · suelta: s que tarda en meterse por ella
+    grieta: { u: 38, v: 21.2, suelta: 1.3 },
+    // arriba, alguien sostiene la llave de salida. r: m · cerca: m a los que cuentan los demás · traba: con El Ahogado más cerca que esto no avanza · baja: qué tan rápido se pierde sin nadie · abandona: s
+    // Con uno solo cerca la llave aguanta: ni baja ni se traba. voto: s desde el primero
+    llave: { r: 2.8, cerca: 55, traba: 6, baja: 0.5, abandona: 25, voto: 45 },
+    // adónde se manda el agua. seg: s de llave · olas: [parte del avance, cuántas Pesadillas]
+    // colonia: El Ahogado vuelve cada tantos s y sale desde más lejos (m) · refugio: s de aire con que Catalina devuelve un cartucho limpio
+    destino: { colonia: { seg: 25, olas: [], vuelve: 110, despierta: 140 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
     horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["bombeo", "dardosLarga", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },

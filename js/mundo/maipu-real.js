@@ -129,7 +129,7 @@ function maipuReal(){
   const M=plazaMetroSin(MAIPU_REAL),SOL=0.15,SEND="q|"+hx(0x9a9286);
   vrMateriales();
   // veredas y plaza: losa "f" (la usan losaEn, los árboles y el mobiliario) con su solera
-  const losa=(r0,tipo)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,tipo);}; // sin tapar la bajada de City Point
+  const losa=(r0,tipo)=>{for(const r of rectMinus(r0[0],r0[1],r0[2],r0[3],[CONFIG.cityPoint.hoyo,CONFIG.estanque.hoyo].map(h=>({a0:h.x0,a1:h.x1,y0:h.z0,y1:h.z1}))))losa1(r,tipo);}; // sin tapar la bajada de City Point ni el pozo de la Cámara de Bombeo
   const losa1=(r,tipo)=>{
     const [x0,x1,z0,z1]=r,w=x1-x0,d=z1-z0;
     addBox((x0+x1)/2,0,(z0+z1)/2,w,SOL,d,"f");

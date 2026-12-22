@@ -37,7 +37,9 @@ const RUBEN_GUION={
   co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
   co_trato:{txt:"Toda la vida diciéndoles ladrones y era una casa. Me lo trago yo solo, no se preocupen."},
   co_quita:{txt:"La tienen. Y se les apagó todo, ¿cierto? Yo les decía ladrones a ellos... Ya. Tráiganla."},
-  asigna_bombeo:{txt:"Lo que sigue en el tablero es la nota de Marín: la bomba de la Cámara 3, a medio armar. Vayan cuando quieran, que el agua todavía alcanza."},
+  asigna_bombeo:{txt:"Esa agua se saca desde la Cámara 3, en La Colonia. Marín andaba en eso: su nota está en el tablero, la bomba a medio armar. Vayan cuando quieran."},
+  bo_fin:{txt:"Cuando llegaron no se movió. Me quedé pensando en eso."},
+  via_bengalas:{txt:"Esas bengalas... ¿cuántas hay?"},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
@@ -132,7 +134,7 @@ const rubenJefe=e=>e.ari?"ariete":e.sud?"sudario":["ahogado","tendido","horapunt
 function rubenJefes(){
   if(introActiva(INT.p))return;
   for(const e of enemies){
-    if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca)continue;
+    if(!e.isBoss||!(e.hp>0)||Math.hypot(e.x-st.x,e.z-st.z)>JEF.cerca||JEFX[e.jx]?.quieto?.(e))continue;
     const k=rubenJefe(e),f=jefFase(e);if(!k||(e.avisada||0)>=f||f===1&&rubenVino(k)<RUBEN_AT.tregua)continue; // si recién avisó que venía, espera
     e.avisada=f;rubenDice("jefe_"+k+f,true);
   }

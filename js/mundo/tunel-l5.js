@@ -5,14 +5,14 @@
 "use strict";
 const CN_=CONFIG.conductor,TUNEL={on:false,ci:-1,cajas:[],tren:[],focos:[]}; // tren: el choque del varado · focos: las luces que se apagan o se prenden según lo que pase con Los Topos (topos-vista.js)
 const conX=l=>CN_.x+l,conZ=d=>CN_.z0-d,conD=s=>CN_.z0-s.z; // de (lado, d) a metros del juego y vuelta
-const enTunel=(x,z)=>x>CN_.x-CN_.camara.medio-1&&x<CN_.x+CN_.camara.medio+1&&z<CN_.z0+1&&z>CN_.z0-CN_.largo-CN_.camara.largo-1;
+const enTunel=(x,z)=>x>CN_.x-CN_.camara.medio-1&&x<CN_.x+CN_.camara.medio+1&&z<CN_.z0+1&&z>CN_.z0-CN_.largo-CN_.camara.largo-CN_.via.largo-1;
 const conDentro=s=>!s.pm&&enTunel(s.x,s.z);
 function tunelArma(){
   const T=CN_,C=T.camara,k=roofKey,M=T.medio,L=T.largo,fin=L+C.largo,MURO=k(0x55585a),SUCIO=k(0x45474a),PISO=k(0x2c2d2e),RIEL=k(0x6a645c),DUR=k(0x4a4742),FIERRO=k(0x5a3a28),GRIS=k(0x6a6e72);
   const caja=(l,y,d,w,h,f,key,techo)=>stack(conX(l),y,conZ(d),w,h,f,key,techo||key); // se ve y choca
   const ve=(l,y,d,w,h,f,key)=>flat(conX(l),y,conZ(d),w,h,f,key);                       // solo se ve
   TUNEL.on=true;
-  addBox(T.x,-1,conZ(fin/2),2*C.medio+4,1,fin+4,"f");
+  addBox(T.x,-1,conZ((fin+T.via.largo)/2),2*C.medio+4,1,fin+T.via.largo+4,"f");
   topq(T.x,0,conZ(L/2),2*M,L,PISO);topq(T.x,0,conZ(L+C.largo/2),2*C.medio,C.largo,PISO);
   // muros, techo y cierres
   for(const s of [-1,1]){
@@ -22,7 +22,7 @@ function tunelArma(){
   }
   caja(0,T.alto,L/2,2*M+1.2,0.6,L,SUCIO);caja(0,C.alto,L+C.largo/2,2*C.medio+1.2,0.6,C.largo,SUCIO);
   ve(0,T.alto,L+0.3,2*M,C.alto-T.alto,0.6,SUCIO);
-  caja(0,0,-0.3,2*M+1.2,T.alto,0.6,SUCIO);caja(0,0,fin+0.3,2*C.medio+1.2,C.alto,0.6,SUCIO);
+  caja(0,0,-0.3,2*M+1.2,T.alto,0.6,SUCIO);tunelVia(caja,ve,fin,{MURO,SUCIO,PISO,RIEL,DUR,FIERRO});
   ve(3.4,0,0.06,1.8,2.5,0.12,k(0x6a5a2c));ve(3.4,2.55,0.1,2.1,0.12,0.16,"e|"+hx(0x9dffc9));lightAt(0x9fe0c0,conX(3.4),2.4,conZ(2),0.7); // la puerta de vuelta al andén
   for(let d=6;d<L;d+=12){for(const s of [-1,1])ve(s*(M-0.2),0,d,0.4,T.alto,0.7,SUCIO);ve(0,T.alto-0.4,d,2*M,0.4,0.7,SUCIO);} // costillas
   // dos vías
@@ -42,7 +42,7 @@ function tunelArma(){
   for(const [l,d,w,h,f] of [[-3.4,22,2,1.1,3],[-1,60,1.4,1.2,1.4],[-4.6,64,1.6,1.4,1.8],[0.2,97,1.6,1.1,1.6],[-3.8,101,1.8,1.3,2.4],[0.4,128,1.8,1.15,1],[-3.6,131,2.2,1.2,1.2],[5.3,118,1,1.3,1.6],[5.2,188,1.3,1.2,1.6],[1.6,196,1.8,1.2,1.4],[-3,206,2.2,1.3,3],[4.4,214,1.6,1.2,1.6],[-1.6,224,1.8,1.1,1.2]])caja(l,0,d,w,h,f,(d|0)%2?FIERRO:k(0x54402c));
   // subestación: transformadores, tableros y el campamento
   for(const [l,d] of [[-9.5,248],[10,247],[-3,257]]){caja(l,0,d,2.6,2.3,2,k(0x4c5a50));for(const a of [-0.8,0,0.8])ve(l+a,2.3,d,0.18,0.5,0.18,GRIS);}
-  for(let l=-11;l<=11;l+=2.2)ve(l,0,fin-0.35,1.9,2.4,0.6,k(Math.abs(l)>6?0x5d6a5c:0x525c52));
+  for(let l=-11;l<=11;l+=2.2)if(Math.abs(l-T.via.lado)>T.via.medio+0.9)ve(l,0,fin-0.35,1.9,2.4,0.6,k(Math.abs(l)>6?0x5d6a5c:0x525c52));
   caja(CN_.zapata.lado+1.2,0,CN_.zapata.d+1.2,2.4,0.85,0.9,k(0x54402c));
   for(const [l,d] of [[-11,256],[11.2,257]])caja(l,0,d,1.6,0.5,2.2,k(0x3c4438)); // camastros
   fire(conX(-6),0,conZ(263),0.6,false);fire(conX(5.2),0,conZ(170),0.45,false);
@@ -62,7 +62,7 @@ function tunelArma(){
   const D=T.derrumbe;
   TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true})); // movil: no cuenta en redHuella
   // adentro no llueve ni entra el día
-  for(const [m,d0,d1,y] of [[M,-0.5,L,T.alto],[C.medio,L,fin+0.5,C.alto]]){const r={x0:T.x-m,x1:T.x+m,z0:conZ(d1),z1:conZ(d0),y0:-1,y1:y-0.1,kind:"tunel",name:"TÚNEL PONIENTE"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(r);else INTR.push(r);}
+  for(const [m,d0,d1,y,l=0] of [[M,-0.5,L,T.alto],[C.medio,L,fin+0.5,C.alto],[T.via.medio,fin+0.5,fin+T.via.largo,T.via.alto,T.via.lado]]){const r={x0:T.x+l-m,x1:T.x+l+m,z0:conZ(d1),z1:conZ(d0),y0:-1,y1:y-0.1,kind:"tunel",name:"TÚNEL PONIENTE"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(r);else INTR.push(r);}
   mmAdd(T.x,conZ(L/2),2*M,L);mmAdd(T.x,conZ(L+C.largo/2),2*C.medio,C.largo);
   // Los Topos: una comunidad más (humanos.js), que solo aparece cuando la misión la llama. mision: sin rondas, refuerzos ni eventos de la noche
   const pone=P=>P.map(([l,d,saco])=>{if(saco)sandbagRow(conX(l)-1.1,conZ(d)+1.2,conX(l)+1.1,conZ(d)+1.2,3);return{x:conX(l),z:conZ(d),f:Math.PI/2,saco:!!saco};});
@@ -71,5 +71,23 @@ function tunelArma(){
   TUNEL.ci=COMUNIDADES.length;
   COMUNIDADES.push({cfg:{id:"topos",mision:true,x:T.x,z:conZ(fin/2),lvl:T.topos.nivel[0],guardias:0,patrullas:[],ronda:[10,20],paz:j=>conPaz(j),golpeado:(e,j)=>conRompe(e,j),...T.topos},puestos:TUNEL.campo});
   flushBatches();
+}
+// el tramo que sigue a la subestación: una sola vía hasta la reja. El agua, el tablado que la contiene y las bengalas los pone estanque-vista.js
+function tunelVia(caja,ve,fin,K){
+  const T=CN_,C=T.camara,V=T.via,a=V.lado-V.medio,b=V.lado+V.medio,B=C.medio+0.6,m=fin+V.largo/2;
+  caja((a-B)/2,0,fin+0.3,a+B,C.alto,0.6,K.SUCIO);caja((b+B)/2,0,fin+0.3,B-b,C.alto,0.6,K.SUCIO);caja(V.lado,V.alto,fin+0.3,2*V.medio,C.alto-V.alto,0.6,K.SUCIO);
+  for(const l of [a-0.3,b+0.3])caja(l,0,m+0.3,0.6,V.alto,V.largo-0.6,K.MURO);
+  caja(V.lado,V.alto,m+0.3,2*V.medio+1.2,0.6,V.largo-0.6,K.SUCIO);caja(V.lado,0,fin+V.largo+0.3,2*V.medio+1.2,V.alto,0.6,roofKey(0x0a0b0c));
+  topq(conX(V.lado),0,conZ(m),2*V.medio,V.largo,K.PISO);
+  for(const r of [-0.72,0.72])ve(V.lado+r,0,m-4,0.08,0.16,V.largo+4,K.RIEL);for(let d=fin-7;d<fin+V.largo-0.5;d+=1.5)ve(V.lado,0,d,2.3,0.07,0.28,K.DUR);
+  for(const l of [a+0.03,b-0.03]){ve(l,0,m,0.06,V.agua,V.largo-1,roofKey(0x2e3a30));ve(l,V.agua,m,0.05,0.07,V.largo-1,roofKey(0x6a6a58));} // hasta dónde llegaba el agua
+  for(let d=fin+8;d<fin+V.largo-V.reja;d+=10)for(const l of [a+0.12,b-0.12])ve(l,0,d,0.24,V.alto,0.6,K.SUCIO);
+  for(const [d,k] of [[4,0.55],[20,0.6],[V.largo-V.reja-3,0.8]]){ve(b-0.1,3.3,fin+d,0.14,0.16,0.7,"e|"+hx(0xe8b878));lightAt(0xe8b878,conX(b-0.8),3.1,conZ(fin+d),k);}
+  // la reja: barrotes, marco, cadena y candado
+  const R=fin+V.largo-V.reja;addBox(conX(V.lado),0,conZ(R),2*V.medio,V.alto,0.16,"b");
+  for(let l=a+0.15;l<b;l+=0.3)ve(l,0,R,0.05,V.alto,0.05,K.FIERRO);for(const y of [0.12,1.5,2.9,V.alto-0.14])ve(V.lado,y,R,2*V.medio,0.09,0.08,K.FIERRO);
+  ve(V.lado,0,R,0.16,V.alto,0.12,K.FIERRO);ve(V.lado,1.16,R-0.09,0.5,0.06,0.07,K.RIEL);ve(V.lado+0.02,0.96,R-0.13,0.15,0.19,0.08,roofKey(0x9a7c2c));
+  TUNEL.dique=Object.assign(addBox(conX(V.lado),0,conZ(fin+0.9),2*V.medio,4,0.4,"b"),{movil:true}); // movil: no cuenta en redHuella. Lo pone viaPoner (estanque.js)
+  mmAdd(conX(V.lado),conZ(m),2*V.medio,V.largo);
 }
 if(!PRUEBA||PRUEBA.includes("real")||PRUEBA.includes("tunel"))tunelArma();

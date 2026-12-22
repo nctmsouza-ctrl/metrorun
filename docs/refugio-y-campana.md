@@ -64,6 +64,16 @@ Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entr
 
 Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
+### «Vía», la Cámara de Bombeo (2026-12-22, por jugar)
+
+Pasado el campamento el túnel está inundado. El Ahogado tapa una grieta con el cuerpo, quieto; si lo atacan o parte la bomba, la suelta y sale por una tapa de la calle. Arriba alguien sostiene la llave de salida y los demás lo mantienen lejos; con uno solo cerca, la llave aguanta. La sala vota: **E La Colonia** (25 s, y él queda suelto: vuelve antes y sale desde más lejos) o **Q refugio** (70 s con dos oleadas; Catalina limpia los cartuchos con 240 s en vez de 120). Se guarda en `estanque.destino`; las partidas que ya la tenían hecha no deciden. Con la vía seca se camina el tramo de las bengalas hasta la reja; la llave la andaba trayendo Elisa (misión 4, sin hacer). Números en `CONFIG.estanque` (`grieta`, `llave`, `destino`) y `CONFIG.conductor.via`.
+
+**Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, zona y tapas del Ahogado); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
+
+Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave`, `bombeo-colonia`, `bombeo-refugio`.
+
+**Pendiente:** la feria («Cadena de frío») no se puede jugar en el Maipú real: la cámara y los toldos no están donde dice `CONFIG.posta`.
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

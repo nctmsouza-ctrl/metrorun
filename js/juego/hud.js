@@ -336,7 +336,7 @@ function hud(dt){const s=st;
     let boss=null,bestScore=1e9;
     if(combatOn&&CONFIG.pantalla.barraJefe){
       for(const e of enemies){
-        if(!e.isBoss||e.hp<=0||introActiva(INT.p)||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&JEFX[e.jx].oculto(e))continue; // solo mientras pelea
+        if(!e.isBoss||e.hp<=0||introActiva(INT.p)||!(e.prov>0||e.hp<e.max)||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto(e)||JEFX[e.jx].quieto?.(e)))continue; // solo mientras pelea
         const dist=Math.hypot(e.x-st.x,e.z-st.z);
         if(dist>70)continue;
         const sc=dist-(e.prov>0?25:0);
@@ -506,26 +506,25 @@ function startGame(resume=false){
   avanzadasEmpezar();conductorEmpezar();ZONV.p=nuevaZona();ZONV.d=nuevoDescanso();rubenRadioNueva();
   if(typeof backpack!=="undefined"&&backpack){
     const sv=resume&&typeof GS!=="undefined"?GS.load():null;
-    if(sv&&sv.bag){
-      backpack.begin();
-      backpack.importState(sv.bag);
+    const bolsa=PJ.en?PJ.en.bag:sv?.bag; // la mochila es del personaje: entra con ella a cualquier partida
+    backpack.begin();
+    if(bolsa)try{backpack.importState(bolsa);}catch(e){backpack.begin();}
+    PJ.listo=!!PJ.en;
+    if(sv){
       if(!enRed&&sv.scene&&sv.scene!=="superficie"&&typeof escenas!=="undefined"&&escenas){
         escenas.go(sv.scene,{zone:sv.metroZone||"base",instant:true});
       }
       toast("PARTIDA CARGADA","#83ffd7");
-    }else{
-      backpack.begin();
     }
   }
   introEmpezar(resume);
   if(luzPide())luzProbar();else if(pesPide())pesProbar();else if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
 }
-{const sv=typeof GS!=="undefined"&&GS.load(),btn=$("continueBtn");
-  if(sv&&btn){
-    const scLabel=(typeof escenas!=="undefined"&&escenas?.get?.(sv.scene)?.label)||((sv.scene==="metro"||sv.scene==="metro-pm01")?"REFUGIO PM-01":"PLAZA DE MAIPÚ");
-    btn.hidden=false;
-    $("continueDonde").textContent=(prog.nombre?prog.nombre+" · ":"")+scLabel+" · nivel "+prog.lvl;
-  }
+// qué dice "Continuar": con quién y dónde (también lo rehace menu.js al cambiar de personaje)
+function continuaTexto(){
+  const sv=GS.load()||{},lugar=escenas?.get?.(sv.scene)?.label||(/^metro/.test(sv.scene)?"REFUGIO PM-01":"PLAZA DE MAIPÚ");
+  return (prog.nombre?prog.nombre+" · ":"")+lugar+" · nivel "+prog.lvl;
 }
+if(GS.load()){$("continueBtn").hidden=false;$("continueDonde").textContent=continuaTexto();}
 canvas.addEventListener("click",()=>{initAudio();if(started&&!paused&&!panel.classList.contains("on")&&!locked())lockPtr();});
 

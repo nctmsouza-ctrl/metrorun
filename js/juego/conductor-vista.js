@@ -138,8 +138,11 @@ function conSuceso(e){
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;
   }
 }
+// con la vía seca y el tren andando, lo que sigue es la reja
+const viaPasable=()=>donDice("La vía está pasable. Más allá hay una reja con candado. La llave la andaba trayendo la Elisa.");
 function conPaga(xp){
-  rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");rubenAsigna();
+  rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");
+  if(EV.e.fase===3)viaPasable();else donDice("Llegué hasta el agua, no más. Pasado el campamento el túnel está inundado, y este tren no nada.");rubenAsigna();
   const b=enMano();if(b)recogido([...darBotin(b,CN_.da),...darBotin(b,tirarBotin(CN_.tabla,CN_.tiradas,simRnd))]);
   addXP(xp);sfx("recoge");conductorGuardar();
 }

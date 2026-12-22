@@ -33,7 +33,7 @@ const RUBEN_LUGARES=[
   {id:"bomberos",x:-314,z:59,r:45,en:"en los Bomberos",txt:["El cuartel de Bomberos. Los de antes salvaban gratis. Los de ahora disparan, y también gratis."]},
   {id:"instituto",x:462,z:77,r:60,en:"en el Instituto",txt:["El Instituto. Siguen pasando lista, pero con fusil. Digan presente desde lejos."]},
   {id:"estadio",x:775,z:-352,r:100,en:"en el Estadio",txt:["El Estadio. Hay barra, está armada y no hay árbitro. Crucen callados."]},
-  {id:"colonia",x:-160,z:224,r:45,en:"en la plaza de La Colonia",txt:["La plaza de La Colonia. Bonita para traer a los niños. No pisen las tapas."]},
+  {id:"colonia",x:58,z:202,r:50,en:"en la explanada de La Colonia",txt:["La explanada de La Colonia. Bonita para traer a los niños. No pisen las tapas."]},
   {id:"templo",x:-845,z:20,r:140,en:"en el Templo",txt:[]} // ahí habla la tormenta
 ];
 const RUBEN_AT=CONFIG.radio.atento,RUBAT={t:0,dichas:new Set(),vino:{},cayo:{},aire:null,poco:false,amb:0,calla:0,lugar:"",ahi:0};
@@ -60,7 +60,7 @@ const rubenVino=k=>RUBAT.t-(RUBAT.vino[k]??-1e9); // s desde que avisó de ese j
 function rubenViene(){
   for(const e of enemies){
     const k=e.isBoss&&e.hp>0&&!e.avisada?rubenJefe(e):"";if(!RUBEN_DICE[k]||rubenVino(k)<RUBEN_AT.vieneCada)continue;
-    const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<=JEF.cerca||d>RUBEN_AT.viene||e.sud?.acc==="oculto"||e.jx&&JEFX[e.jx].oculto?.(e))continue;
+    const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<=JEF.cerca||d>RUBEN_AT.viene||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto?.(e)||JEFX[e.jx].quieto?.(e)))continue;
     RUBAT.vino[k]=RUBAT.t;rubenComenta(rubenElige(RUBEN_DICE[k]),true,{donde:rubenDonde(e.x,e.z)});
   }
 }

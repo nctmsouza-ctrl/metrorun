@@ -86,6 +86,8 @@ const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods
 // el cartucho del alijo con menos aire, si trae menos de "tope" s; -1 si no hay. En el servidor A.cart son segundos; en el navegador, cartuchos
 const cartSeg=c=>c.seg??c;
 function cartGastado(A,tope){let m=-1;A.cart.forEach((c,i)=>{if(cartSeg(c)<(m<0?tope:cartSeg(A.cart[m])))m=i;});return m;}
+// con agua en PM-01 (Cámara de Bombeo) el cartucho limpio vuelve con más aire
+const limpiaDa=(A,o)=>A.agua?EQ_.destino.refugio.limpia:o.limpia.da;
 function tallerUsar(A,j,accion,dato,js,avisa){
   const s=j.st,[p,q]=String(dato).split(":"),M=j.arm,banco=puntoCerca(s,TAL_),o=Object.hasOwn(OFI_,p)&&A.gente.includes(p)&&puntoCerca(s,OFI_[p])?OFI_[p]:null;
   if(s.inmovil)return;
@@ -100,10 +102,10 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   }else if(accion==="cambia"){
     const c=o&&o.cambia[q];if(c&&alijoGasta(A,c.por))entrega(c.da);
   }else if(accion==="limpia"&&o&&o.limpia){ // el cartucho más gastado del alijo, por uno a medias
-    const i=cartGastado(A,o.limpia.da);
+    const da=limpiaDa(A,o),i=cartGastado(A,da);
     if(i>=0&&alijoGasta(A,o.limpia.por)){
       A.cart.splice(i,1);alijoGasta(A,{cartucho:1});A.sacado+=alijoXP("cartucho",1);
-      avisa({t:"saca",j:j.id,id:"cartucho",n:1,cart:[o.limpia.da]});
+      avisa({t:"saca",j:j.id,id:"cartucho",n:1,cart:[da]});
     }
   }else if(accion==="encargo"&&o&&encargoDe(A,p)&&alijoGasta(A,encargoDe(A,p).pide)){
     const q=encargoDe(A,p),n=A.enc[p]||0;A.enc[p]=n+1;entrega(q.da);

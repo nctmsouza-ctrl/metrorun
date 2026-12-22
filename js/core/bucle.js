@@ -6,7 +6,8 @@ let last=performance.now(),acc=0;const FIX=1/60;const PS={x:0,y:0,z:0},IP={x:0,y
 backpack=createMetroBackpack(st,hpMax,enMax,toast,{cambio:()=>inventario.refrescar()});
 backpack.begin();
 function saveSession(){
-  if(typeof GS==="undefined"||!GS||redAjena()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la mochila de la partida en red no pisa la guardada jugando solo
+  pjGuarda();
+  if(typeof GS==="undefined"||!GS||redAjena()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la partida de otro no toca la guardada aquí
   const prev=GS.load()||{};
   GS.save({
     ...prev,

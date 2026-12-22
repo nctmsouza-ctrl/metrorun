@@ -27,7 +27,7 @@ function misionesGuardadas(g){
     const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
   }
-  if(e&&[0,1,2,3].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida};
+  if(e&&[0,1,2,3,4].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:EQ_LADOS.includes(e.destino)?e.destino:""};
   r.intro=g&&g.intro;r.conductor=g&&g.conductor; // nuevoConductor solo toma de ahí lo que tiene sentido
   return r;
 }
@@ -40,7 +40,7 @@ function misionesNuevas(g){
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;conCajas(m.conductor);
+  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;conCajas(m.conductor);viaPoner(m.estanque);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avanzadaSegura(m.torre);
   estanqueFlota(m.estanque,dt);
@@ -88,7 +88,7 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
     else{const r=postaEntregar(p);if(r)ev.push({t:"entrega",j,entera:r.entera,xp:misionXP(POS_.entrega,POS_.xp,js)});}
     return;
   }
-  const r=mis==="torre"?avanzadaUsar(t,j,que,dato,js):estanqueUsar(e,j,que);
+  const r=mis==="torre"?avanzadaUsar(t,j,que,dato,js):estanqueUsar(e,j,que,dato);
   if(r===null){
     const w=hay.trabajos.get(j.id),g=w.juego;
     g.seg+=MIS_.margen; // el reloj que vale es el del navegador; este solo evita que quede pegado
@@ -119,7 +119,7 @@ function redPasoMisiones(w,js,dt){
     conAbre(m.conductor,m.torre);
     ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    zonaDon(w.alijo,m.conductor.fase);
+    zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
@@ -140,7 +140,7 @@ function misionesFoto(m,alijo,bultos){
   m.texto={
     alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
-    estanque:JSON.stringify({fase:e.fase,nivel:e.nivel,sello:e.sello,leida:e.leida,lleva:[...e.lleva],balsa:e.balsa.map(red2)}),
+    estanque:JSON.stringify(eqFoto(e)),
     posta:JSON.stringify({fase:p.fase,de:p.de,frio:Math.round(p.frio*5)/5,usadas:p.usadas,suelo:p.suelo}),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),
