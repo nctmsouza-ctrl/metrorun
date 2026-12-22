@@ -10,22 +10,31 @@ function sombrasFijas(){
   SOMBRAS.nb=BATM.length;SOMBRAS.na=ALODM.length;SOMBRAS.clave="";
   SOMBRAS.fijas=[...BATM,...ALODM].filter(m=>m.castShadow&&!/^@tv/.test(m.userData.ch||""));
 }
+// la de lejos: cubre CONFIG.mundo.sombraLejos.lado m a cada lado; se rehace al andar o cuando avanza el sol, nunca en el mismo cuadro que la fina
+const LEJOS={clave:"",mapa:null};
+function sombraLejosCalidad(q){const s=sunF.shadow;sunF.castShadow=!!q.sombras;LEJOS.clave="";if(s.mapSize.x!==q.sombraLejos){s.mapSize.set(q.sombraLejos,q.sombraLejos);s.map?.depthTexture?.dispose();s.map?.dispose();s.map=null;}}
+function sombraLejosToca(){const c=CONFIG.mundo.sombraLejos.cada,x=Math.round(sunTarget.position.x/c)*c,z=Math.round(sunTarget.position.z/c)*c;
+  return [x,z,LUZ_DIR.x.toFixed(2),LUZ_DIR.y.toFixed(2),LUZ_DIR.z.toFixed(2),SOMBRAS.nb,SOMBRAS.na].join();}
 if(!SIN_DIBUJO){
   const dibuja=renderer.shadowMap.render,pon=si=>{for(const m of SOMBRAS.fijas)m.castShadow=si;};
   renderer.shadowMap.render=function(luces,esc,cam){
     if(esc!==scene||!this.enabled||!luces.length)return dibuja.call(this,luces,esc,cam);
-    sombrasFijas();
-    if(!SOMBRAS.activa||luces.length!==1||luces[0]!==sunL){pon(true);dibuja.call(this,luces,esc,cam);return;}
+    luces=luces.filter(l=>l!==sunF);sombrasFijas();let rehizo=false;
+    const lejos=()=>{const k=sombraLejosToca();if(!sunF.castShadow||k===LEJOS.clave||rehizo&&sunF.shadow.map)return;LEJOS.clave=k;const [x,z]=k.split(",").map(Number),mueve=[],L=CONFIG.mundo.sombraLejos.lado,F=new Set(SOMBRAS.fijas);
+      sunF.target.position.set(x,0,z);sunF.target.updateMatrixWorld();sunF.position.copy(LUZ_DIR).normalize().multiplyScalar(700).add(sunF.target.position);sunF.updateMatrixWorld();
+      esc.traverse(o=>{if(o.castShadow&&!o.isLight&&!F.has(o)&&!/^templo/.test(o.name)){mueve.push(o);o.castShadow=false;}});pon(true);
+      try{dibuja.call(this,[sunF],esc,cam);}finally{for(const o of mueve)o.castShadow=true;pon(false);}};
+    if(!SOMBRAS.activa||luces.length!==1||luces[0]!==sunL){lejos();pon(true);dibuja.call(this,luces,esc,cam);return;}
     const s=sunL.shadow,p=sunL.position,q=sunTarget.position,lado=s.mapSize.x,clave=[p.x,p.y,p.z,q.x,q.z,lado].join();
     if(SOMBRAS.mapa&&SOMBRAS.mapa.width!==lado){SOMBRAS.mapa.depthTexture?.dispose();SOMBRAS.mapa.dispose();SOMBRAS.mapa=null;}
     if(clave!==SOMBRAS.clave||!SOMBRAS.mapa){
       const mueve=[],real=s.map;pon(false);
       esc.traverse(o=>{if(o.castShadow&&!o.isLight){mueve.push(o);o.castShadow=false;}});
       pon(true);s.map=SOMBRAS.mapa; // Three dibuja en s.map (y lo crea si falta): aquí recibe solo lo quieto
-      try{dibuja.call(this,luces,esc,cam);SOMBRAS.mapa=s.map;SOMBRAS.clave=clave;}
+      try{dibuja.call(this,luces,esc,cam);SOMBRAS.mapa=s.map;SOMBRAS.clave=clave;rehizo=true;}
       finally{s.map=real;for(const o of mueve)o.castShadow=true;}
     }
-    pon(false);
+    lejos();pon(false);
     // en vez de partir de un mapa vacío, parte de una copia del guardado
     const limpia=renderer.clear;
     renderer.clear=()=>{const gl=renderer.getContext(),de=k=>renderer.properties.get(k).__webglFramebuffer;

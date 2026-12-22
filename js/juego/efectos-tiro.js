@@ -3,7 +3,7 @@
    (nunca simRnd) para no alterar la simulación compartida en red. */
 "use strict";
 const FXT = (function () {
-  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {} };
+  if (SIN_DIBUJO) return { tiro() {}, chispa() {}, humo() {}, upd() {}, alumbra() {} };
   // llamarada: dos planos cruzados a lo largo del cañón
   const gl = new THREE.PlaneGeometry(0.34, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.42), gl2 = gl.clone().rotateZ(Math.PI / 2);
   const mLl = new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffd9a0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -17,13 +17,13 @@ const FXT = (function () {
   // humo: unas pocas nubes suaves que suben y se abren
   const humos = [];
   for (let i = 0; i < 10; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xc9c9c4, transparent: true, depthWrite: false, opacity: 0 }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX_HUMO, color: 0xc9c9c4, transparent: true, depthWrite: false, opacity: 0 }));
     s.visible = false; scene.add(s); humos.push({ s, t: 0, d: 1, v: [0, 0, 0], k: 1 });
   }
   let ih = 0;
   function humo(x, y, z, d, k) {
     const h = humos[ih++ % humos.length]; h.s.position.set(x, y, z); h.t = h.d = 0.55 + Math.random() * 0.35; h.k = k;
-    h.v[0] = d[0] * 0.7 + (Math.random() - 0.5) * 0.3; h.v[1] = 0.35 + Math.random() * 0.25; h.v[2] = d[2] * 0.7 + (Math.random() - 0.5) * 0.3; h.s.visible = true;
+    h.v[0] = d[0] * 0.7 + (Math.random() - 0.5) * 0.3; h.v[1] = 0.35 + Math.random() * 0.25; h.v[2] = d[2] * 0.7 + (Math.random() - 0.5) * 0.3; h.s.visible = true; h.s.material.rotation = Math.random() * 6.283;
   }
   const CAL = { b9: [0.75, 0xc9a24a], b556: [1.1, 0xc9a24a], b308: [1.5, 0xc9a24a], c12: [2.2, 0x9a2a22], b22: [0.5, 0xc9a24a], b38: [0, 0], beng12: [0, 0] }; // 0: la vaina queda dentro del arma
   // a: datos del arma (CONFIG.armas) · b: punta del cañón · d: dirección del tiro
@@ -33,7 +33,7 @@ const FXT = (function () {
     const c = CAL[a.mun]; if (!c) return;
     const k = (a.perdigones ? 1.5 : a.retro > 0.03 ? 1.25 : 0.75) * (a.sordo ? 0.3 : 1);
     llama.position.set(bx, by, bz); llama.lookAt(bx + d[0], by + d[1], bz + d[2]); llama.rotateZ(Math.random() * 3.1416);
-    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05;
+    llama.scale.set(k * (0.8 + Math.random() * 0.5), k * (0.8 + Math.random() * 0.5), k * (0.75 + Math.random() * 0.6)); llama.visible = true; llamaT = 0.05; fuerzaL = k; pDirty = true;
     humo(bx + d[0] * 0.15, by + d[1] * 0.15, bz + d[2] * 0.15, d, k); if (a.perdigones || a.retro > 0.03) humo(bx + d[0] * 0.3, by + 0.03, bz + d[2] * 0.3, d, k * 0.8);
     if (!c[0] || id === "recortada") return; // la de dos cañones guarda los cartuchos hasta que se abre
     const tarda = VAINA_TARDA[id]; if (tarda) { if (mio) espera = { a, id, t: tarda() }; return; } // bombeo y cerrojo: sale cuando se abre el arma
@@ -54,7 +54,17 @@ const FXT = (function () {
     puff(x, y, z, pocas ? 1 : 3, 0xffcf8a, 3.4, 2.2, 10, 0.16);
     if (!pocas || Math.random() < 0.3) humo(x, y + 0.05, z, [0, 0, 0], 0.6);
   }
+  // la llamarada alumbra alrededor por un instante: toma prestada la luz cercana que menos se nota y la devuelve
+  let presta = null;
+  function alumbra() {
+    if (presta) { const { l, a } = presta; l.position.copy(a.p); l.color.copy(a.c); l.distance = a.d; l.decay = a.y; presta = null; }
+    if (llamaT <= 0) return;
+    const l = LP.slice(0, -1).reduce((a, b) => b.l.intensity < a.l.intensity ? b : a).l; presta = { l, a: { p: l.position.clone(), c: l.color.clone(), d: l.distance, y: l.decay } };
+    l.position.copy(llama.position); l.position.y += 0.1; l.color.setHex(0xffb867); l.distance = 11; l.decay = 1.6; l.intensity = 1.7 * fuerzaL * llamaT / 0.05;
+  }
+  let fuerzaL = 1;
   function upd(dt) {
+    for (const h of humos) if (h.t > 0) h.s.material.color.copy(pLuz.value).multiplyScalar(0.86);
     if (espera && (espera.t -= dt) <= 0) { const e = espera; espera = null; if (AR.id === e.id && !efectosMudos) { const q = bocaArma(); const m = camera.getWorldDirection(_vd); vaina(CAL[e.a.mun], q.x, q.y, q.z, [m.x, m.y, m.z], e.id); } }
     if (llamaT > 0) { llamaT -= dt; if (llamaT <= 0) llama.visible = false; }
     for (const h of humos) if (h.t > 0) {
@@ -75,5 +85,5 @@ const FXT = (function () {
     }
     vM.instanceMatrix.needsUpdate = true;
   }
-  return { tiro, chispa, humo, upd };
+  return { tiro, chispa, humo, upd, alumbra };
 })();

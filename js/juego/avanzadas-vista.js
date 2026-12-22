@@ -126,7 +126,7 @@ function avzMalla(){
   if(AVZ.g)return AVZ.g;
   const C=AVZ.C,T=C.techo,g=AVZ.g=new THREE.Group(),mat=(c,r=0.7,m=0.35)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   const fierro=mat(0x4a5054);
-  const pieza=(p,w,h,d,m,x,y,z)=>{const r=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);r.position.set(x,y,z);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
+  const pieza=(p,w,h,d,m,x,y,z)=>{const r=new THREE.Mesh(cajaBisel(w,h,d),m);r.position.set(x,y,z);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
   const grupo=(x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);g.add(q);return q;};
   const foco=(p,col,y,t=1)=>{const l=glow(col,t,t,0.6);l.position.y=y;p.add(l);return l;};
   // piezas de tools/blender/torre.py; si falta el modelo queda una caja del mismo porte

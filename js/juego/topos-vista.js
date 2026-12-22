@@ -44,7 +44,7 @@ function topoDibujo(){
 }
 // con qué se alumbran después del trato: dos baterías sobre un cajón
 function topoBaterias(){
-  const g=new THREE.Group(),pon=(w,h,d,c,x,y,e=0)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),conMat(c,e));o.position.set(x,y,0);g.add(o);};
+  const g=new THREE.Group(),pon=(w,h,d,c,x,y,e=0)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),conMat(c,e));o.position.set(x,y,0);g.add(o);};
   pon(1.2,0.4,0.6,0x54402c,0,0.2);pon(0.42,0.32,0.3,0x202326,-0.28,0.56);pon(0.42,0.32,0.3,0x202326,0.28,0.56);pon(0.05,0.05,0.32,0x203020,0.28,0.68,0x6fe08a);
   g.position.set(conX(7),0,conZ(265.6));scene.add(g);return g;
 }

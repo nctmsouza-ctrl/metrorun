@@ -28,7 +28,7 @@ function mkMat(key){const [t,a,b]=key.split("|");
     vertexColors:true,map:TX_TILE,normalMap:PBR_TILE.normalMap,normalScale:new THREE.Vector2(0.9,0.9),
     roughnessMap:PBR_TILE.roughnessMap,roughness:1,metalness:0.04,envMapIntensity:0.8
   });
-  if(t==="G")return new THREE.MeshLambertMaterial({vertexColors:true,map:TX_GRND});
+  if(t==="G")return new THREE.MeshStandardMaterial({vertexColors:true,map:TX_GRND,normalMap:PBR_GRND,normalScale:new THREE.Vector2(1.2,1.2),roughness:0.96,metalness:0,envMapIntensity:0.3});
   if(t==="B")return new THREE.MeshStandardMaterial({
     color:a==="1"?0x5c524a:0xc2b6a8,map:TX_BARK,normalMap:PBR_BARK.normalMap,normalScale:new THREE.Vector2(1.15,1.15),
     roughnessMap:PBR_BARK.roughnessMap,roughness:1,metalness:0,envMapIntensity:0.42

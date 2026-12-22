@@ -151,7 +151,7 @@ function estela(x,y,z,d,L){
   e.m.position.set(x+d[0]*c,y+d[1]*c,z+d[2]*c);e.m.lookAt(x+d[0]*(c+9),y+d[1]*(c+9),z+d[2]*(c+9));
   e.m.scale.set(1,1,l);e.m.visible=true;e.t=0.06;
 }
-const fogon=glow(0xffc27a,0.8,0.8,0.9);fogon.visible=false;scene.add(fogon);let fogonT=0;
+const fogon=glow(0xffd9a4,0.8,0.8,1);fogon.material.map=TX_FOGON;fogon.visible=false;scene.add(fogon);let fogonT=0;
 const _bp=new THREE.Vector3();
 // punta del cañón en el mundo (solo para dibujar)
 function bocaArma(){
@@ -332,7 +332,7 @@ function dispararArma(j,id,dir,op={}){
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
-  if(a.mun&&!a.vel||a.mun==="beng12"){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?1.3:a.retro>0.03?1.2:0.7)*(a.sordo?0.35:1));fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
+  if(a.mun&&!a.vel||a.mun==="beng12"){fogon.position.set(bx,by,bz);fogon.scale.setScalar((a.perdigones?1.3:a.retro>0.03?1.2:0.7)*(a.sordo?0.35:1));fogon.material.rotation=Math.random()*6.283;fogon.visible=true;fogonT=0.045;if(typeof FXT!=="undefined")FXT.tiro(a,bx,by,bz,dir,id,!!j.local);}
   else if(!a.recupera&&!a.lanza)puff(bx,by,bz,2,0xd5d9d6,0.8,0.5,2,0.2);
   emitNoise(ox,oz,a.ruido,"shot");
   return true;

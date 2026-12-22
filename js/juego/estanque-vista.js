@@ -39,7 +39,7 @@ function evMalla(){
   const g=EV.g=new THREE.Group(),C=EQ_,mat=(c,r=0.75,m=0.3)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
   const fierro=mat(0x4a5054),oxido=mat(0x6a4a34,0.85),tambor=mat(0x2e4a66,0.6),tabla=mat(0x5a4632,0.9,0),ama=mat(0x9a7c2c,0.6),rojo=mat(0x7a3a2a,0.7),goma=mat(0x17191c,0.9,0),bronce=mat(0x8a6c3a,0.4,0.7);
   const pon=(p,geo,m,x,y,z,rx,ry,rz)=>{const r=new THREE.Mesh(geo,m);r.position.set(x,y,z);r.rotation.set(rx||0,ry||0,rz||0);r.castShadow=r.receiveShadow=true;p.add(r);return r;};
-  const caja=(p,w,h,d,m,x,y,z,ry)=>pon(p,new THREE.BoxGeometry(w,h,d),m,x,y,z,0,ry,0);
+  const caja=(p,w,h,d,m,x,y,z,ry)=>pon(p,cajaBisel(w,h,d),m,x,y,z,0,ry,0);
   const cil=(p,r0,r1,h,m,x,y,z,rx,rz,n)=>pon(p,new THREE.CylinderGeometry(r0,r1,h,n||12),m,x,y,z,rx,0,rz);
   const aro=(p,r,t,m,x,y,z,rx)=>pon(p,new THREE.TorusGeometry(r,t,8,24),m,x,y,z,rx||0);
   const grupo=(q,p)=>{const o=new THREE.Group();if(q)o.position.set(q.x,q.y,q.z);(p||g).add(o);return o;};

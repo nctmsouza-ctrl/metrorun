@@ -282,7 +282,7 @@ function amat(k,lod){const key=k+(lod?"#":"");let m=AQM[key];if(m)return m;
       }
     }
     if(k==="reja"){m.alphaTest=0.5;m.roughness=0.5;}if(k==="hoja")m.alphaTest=0.5;}
-  if(lod)hideify(m);if(typeof edificioFoto==="function")edificioFoto(m,k);if(k==="liso"||k==="lisof")alisar(m);return AQM[key]=m;}
+  if(lod)hideify(m);if(typeof edificioFoto==="function")edificioFoto(m,k);if(k==="liso"||k==="lisof")alisar(m);if(m.alphaTest>0)m.alphaToCoverage=true;return AQM[key]=m;}
 
 /* ---- acumulador de geometría (lotes por material) ---- */
 let AS=null,ACELL=-1,ACH="",ACM=[1,1,1],AGR=0,AY0=0,AIN=null,AU0=0,AV0=0,ACOL=null,ALIT=null;
@@ -291,10 +291,10 @@ function aStore(){return {B:{}};}
 const ALISO={lac:0,dark:0,espejo:0,porc:0,lamp:0,plas:1,goma:1,cromo:1};
 function alisoDe(k){if(!(k in ALISO)||ATX[k])return null;const fijo=AS===ASTAT;if(k==="lamp"&&fijo)return null;
   return {k:ALISO[k]||k==="porc"&&!fijo?"lisof":"liso",m:k==="lamp"?[1,-2]:[AROUGH[k]||0.6,(k==="porc"||k==="cromo"||k==="espejo"?42:k==="lac"?28:16)+(k==="cromo"?0.55:0)]};}
-function alisar(m){const q=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,r);const R=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn("alisar: falta "+a);s.fragmentShader=s.fragmentShader.replace(a,b);};
+function alisar(m){const q=Object.hasOwn(m,"onBeforeCompile")&&m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{if(q)q(s,r);const R=(a,b)=>{if(!s.fragmentShader.includes(a))console.warn("alisar: falta "+a);s.fragmentShader=s.fragmentShader.replace(a,b);};
     s.vertexShader="varying vec2 vLiso;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n vLiso=uv;");
     s.fragmentShader="varying vec2 vLiso;\n"+s.fragmentShader;R("#include <envmap_common_pars_fragment>","#include <envmap_common_pars_fragment>\n#define envMapIntensity (floor(vLiso.y+.01)*.01)");
-    R("#include <roughnessmap_fragment>","float roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
+    acabadoSombrea(s,true);R("#include <roughnessmap_fragment>","float roughnessFactor=vLiso.x;");R("#include <metalnessmap_fragment>","float metalnessFactor=max(0.,fract(vLiso.y+.01)-.01);");
     R("#include <opaque_fragment>","#include <opaque_fragment>\nif(vLiso.y<-1.)gl_FragColor.rgb=diffuseColor.rgb;");};return m;}
 let ALI=null; // aspereza y brillo del material que se está agregando
 function abat(k,ext){const li=alisoDe(k);ALI=li&&li.m;if(li)k=li.k;

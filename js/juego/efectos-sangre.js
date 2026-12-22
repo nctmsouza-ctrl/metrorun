@@ -12,7 +12,7 @@ const SANGRE=(function(){
   const NG=150,G=[],mG=malla(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.28,metalness:0}),NG);let ig=0,vivas=0;
   for(let i=0;i<NG;i++)G.push({t:0,p:[0,0,0],v:[0,0,0],r:0,col:0,piso:0,deja:false});
   // rocío: nube corta en el punto del impacto
-  const R=[];for(let i=0;i<12;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
+  const R=[];for(let i=0;i<12;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TX_HUMO,color:S.color,transparent:true,depthWrite:false,opacity:0}));s.visible=false;scene.add(s);R.push({s,t:0,d:1,v:[0,0,0],k:1});}let ir=0;
   // manchas: tres dibujos de salpicadura, con sus chorreones y gotas sueltas
   const ND=40,D=[0,1,2].map(k=>{const r=aRand(7301+k),n=256,c=mkCanvas(n,n),x=c.getContext("2d");x.fillStyle="#fff";
     const gota=(a,d,q)=>{x.beginPath();x.ellipse(n/2+Math.cos(a)*d,n/2+Math.sin(a)*d,q*(1+d/90),q,a,0,7);x.fill();};

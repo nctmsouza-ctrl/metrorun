@@ -6,6 +6,7 @@
    Agarre, salto, combo y barrido están en jefe-ariete-ataques.js; cornada, grietas, rieles, puertas y las variantes, en jefe-ariete-suelo.js; el cuerpo y el sonido en jefe-ariete-vista.js; las poses en jefe-ariete-anim.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+let ZA_ROCA=null;
 const ARI=CONFIG.jefeAriete;
 const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","arranca","muro","aturdido","tambalea","furia","recupera",
   "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas"]; // por la red viaja el número
@@ -142,7 +143,7 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
   // bloque de hormigón en arco hasta (tx,ty,tz): llega también a techos y azoteas
   ZA.trozo=(e,tx,ty,tz,o)=>{
     const M=marker(tx,tz,o.r,0xff7a3a),b=mesh(G.box,0x6a655d,1);let cayo=false;
-    if(!SIN_DIBUJO){b.material.dispose();b.material=new THREE.MeshLambertMaterial({color:0x7a746a});b.castShadow=true;}
+    if(!SIN_DIBUJO){b.material.dispose();b.material=new THREE.MeshLambertMaterial({color:0x7a746a});b.geometry=ZA_ROCA||(ZA_ROCA=rocaGeo(1,1,1));b.castShadow=true;}
     for(const m of M)m.position.y=ty+Y;b.scale.set(1.5,1.1,1.25);
     return add({step(){
       const k=Math.min(1,this.t/o.t);

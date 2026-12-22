@@ -10,7 +10,7 @@ const habSt=jid=>!enRed||jid===red.id?st:otros.get(jid)?.pos; // dónde está el
 const HV=(()=>{
   const ME={};
   const mat=(c,luz)=>ME[c+"|"+!!luz]||(ME[c+"|"+!!luz]=luz?new THREE.MeshBasicMaterial({color:c}):new THREE.MeshLambertMaterial({color:c}));
-  const caja=(g,w,h,d,c,x,y,z,luz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,luz));m.position.set(x,y,z);m.castShadow=!luz;g.add(m);return m;};
+  const caja=(g,w,h,d,c,x,y,z,luz)=>{const m=new THREE.Mesh(cajaBisel(w,h,d),mat(c,luz));m.position.set(x,y,z);m.castShadow=!luz;g.add(m);return m;};
   const tubo=(g,r0,r1,h,c,x,y,z,luz)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,12),mat(c,luz));m.position.set(x,y,z);m.castShadow=!luz;g.add(m);return m;};
   const luz=(z,col,k,alto)=>{z.v.luz={x:z.x,y:z.y+alto,z:z.z,col,k};LS.push(z.v.luz);};
   const uso=(z,x,y,q,txt,fn)=>{const u={x,y,z:q,r:2.4,height:2,propia:true,txt,fn};z.v.usos.push(u);USE.push(u);};
