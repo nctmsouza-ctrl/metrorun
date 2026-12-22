@@ -11,7 +11,7 @@ const introNom=i=>{const q=INT_RUNNER[introElenco().cuatro[i]][0];return q[0]+q.
 // lo que se oye por la radio va con el nombre delante
 const INT_CINE=[[3.3,"¡Eh! ¡Eh, mírame! ¡Respira!"],[6.3,""],[7.4,"¡Está vivo! ¡Aguanten la línea!"],[10.2,"Tu filtro está muerto."],[12.6,"Toma el mío. A mí me queda aire para un rato."],[15.9,""],[16.8,"Adrenalina. Esto va a doler."],[19.1,""],[20.3,"Eso. Eso es. Quédate conmigo."],[22.5,()=>"RUBÉN: «Elisa, contesta. ¿Lo encontraste?»"],[24.3,"Toma mi radio. Rubén te va a guiar hasta el metro."],[26.3,"Hazle caso en todo."],[27.4,""],[28.6,"¡No los dejen pasar!"],[30.4,()=>"¡"+introNom(0)+", encima!"],[31.8,()=>"¡"+introNom(0)+"!"],[32.9,()=>"¡"+introNom(1)+"! ¡No!"],[34.3,()=>"¡"+introNom(2)+", atrás! ¡Atrás!"],[36,()=>"¡"+introNom(3)+"!"],[37.5,""],[38.5,"¡ACÁ! ¡Mírenme a mí!"],[40.7,""],[41.6,"¡No mires! ¡CORRE!"],[43.4,""],[45.4,()=>"RUBÉN: «¿Elisa? ¿Quién tiene esa radio?»"],[47.4,()=>"RUBÉN: «Da lo mismo. Corre. Yo te traigo.»"]];
 const INT_TOMAS=[30.3,32.5,34.4,36.05]; // cuándo parte la toma de cada uno de los cuatro
-const _ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3(),_iw=new THREE.Vector3();
+const introPitch=()=>FP?0:0.22,_iq=new THREE.Quaternion(),_ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3(),_iw=new THREE.Vector3();
 /* ---- las tomas ---- {de: s en que parte, foco: "el" su cara, "yo", "mano", un número: ese de los cuatro, o m · abre: cuánto se desenfoca lo demás · negro: corte con un golpe de negro
    cam(t,k,E): pone _ic (dónde) y _im (a qué mira) en el escenario O y devuelve [campo, giro, temblor]. k: 0 a 1 en la toma */
 const _cS=(v,f,l,y)=>cineS(INT.O,f,l,y,v),INT_OJOS=(f,l,y)=>{cineDe(CUERPO.head,0,0.13,-0.09,_ic);_cS(_im,f,l,y);};
@@ -114,8 +114,8 @@ function introMira(dt,antes=INT.t-dt){
   G.cara=cineDe(E.K.head,0,0.1,-0.1,G.cara);
   const wy=1-suave((t-CT.suelto)/0.75);cinePosa(CUERPO,cineYo(CUERPO,O,t),wy);cinePosa(CUERPO,cineYo(CUERPO,O,t),wy);
   let n=0;for(const o of otros.values()){n++;if(o.s.pm||!o.K.player.visible)continue;introSuelta(o.K);cinePosa(o.K,cineYo(o.K,cineEsc(o.s.x,o.s.z,INT_.despierta.giro),t,n),wy);}
-  // dos pasadas: las manos van a puntos de su propio pecho y de su cara, que recién quedan en su lugar con la primera
-  if(t<CT.para+1.1){const w=1-suave((t-CT.para)/1.05),h=Math.min(t,CT.para+0.4);cinePosa(E.K,cineElisa(E.K,O,h),w);cinePosa(E.K,cineElisa(E.K,O,h),w);}
+  // tres pasadas: las manos van a puntos de su propio pecho (listo tras la primera) y la izquierda sigue a la derecha (lista tras la segunda)
+  if(t<CT.para+1.1){const w=1-suave((t-CT.para)/1.05),h=Math.min(t,CT.para+0.4);for(let i=0;i<3;i++)cinePosa(E.K,cineElisa(E.K,O,h),w);}
   if(t>37.65&&!cae){ // la prende contra el pecho y la alza con todo el brazo
     E.K.player.updateMatrixWorld(true);const u=suave((t-38.15)/0.35),v=suave((t-38.5)/0.3),Q=E.K.chest.getWorldQuaternion(new THREE.Quaternion()),en=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(Q);
     const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
@@ -134,7 +134,10 @@ function introMira(dt,antes=INT.t-dt){
   const sig=INT_PLANO[i+1]?INT_PLANO[i+1].de:INT_.cine,[fov,gira,tiembla]=Pl.cam(t,clamp((t-Pl.de)/(sig-Pl.de),0,1),E);player.visible=true;
   _ic.x+=tiembla*(Math.sin(t*7.3)+0.6*Math.sin(t*17.1));_ic.y+=tiembla*(Math.sin(t*9.1)+0.6*Math.sin(t*21.7));_ic.z+=tiembla*Math.sin(t*8.2+2); // cámara en mano
   _ic.y=Math.max(_ic.y,groundYAt(_ic.x,_ic.z,O.y+0.6)+0.12);
-  camera.position.copy(_ic);camera.lookAt(_im);camera.rotateZ(gira);introLente(fov,Pl.pov?0.3:INT_CERCA);camera.updateMatrixWorld();
+  // al final la toma se funde con la cámara de juego, que updCamera ya dejó puesta: por detrás, o entrando a mis ojos si se juega en primera persona
+  const fin=suave((t-48.2)/1.15);if(t>46){cam.yaw=INT_.despierta.giro;cam.pitch=introPitch();}if(fin>0){_iv.copy(camera.position);_iq.copy(camera.quaternion);}
+  camera.position.copy(_ic);camera.lookAt(_im);camera.rotateZ(gira);const lente=lerp(fov,FP?78:fov,fin);
+  if(fin>0){camera.position.lerp(_iv,fin);camera.quaternion.slerp(_iq,fin);if(FP&&fin>0.72){player.visible=false;for(const k of ["filtro","radio"])if(INT.g[k])INT.g[k].visible=false;}}introLente(lente,Pl.pov?(t>15?0.04:0.3):INT_CERCA);camera.updateMatrixWorld();
   if(Pl.pov)CUERPO.head.scale.setScalar(1e-3); // desde mis ojos no se ve mi propia cabeza
   introLuces(t,i);
   /* el foco: en un corte salta de una; dentro de la toma se mueve suave */

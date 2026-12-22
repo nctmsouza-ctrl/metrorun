@@ -129,7 +129,7 @@ function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,t
 function introCorre(){
   introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;CINE_FX.rayo=0;introCosasFuera();INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
   INT.corrio=true;INT.guia=null;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
-  cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
+  cam.yaw=INT_.despierta.giro;cam.pitch=introPitch();
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
 }
 // el filtro roto gasta un segundo por segundo, esté donde esté; cada bengala nueva da un poco más. En cero se aguantan unos segundos y se cae
