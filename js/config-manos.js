@@ -5,7 +5,6 @@ CONFIG.manos={
   agD:[0.175,0.615,-0.035],  // dónde queda la empuñadura del arma en la mano derecha (m, en la postura de reposo del modelo)
   agI:[0.161,0.612,-0.012],  // y la barra que toma la izquierda (en espejo)
   cerca:0.6,                 // tamaño (m) con que se decide pasar a la mano liviana: más grande, aguanta detallada desde más lejos
-  suelta:900,                // ms que tarda una mano en quedar floja al desmayarse
   de:{
     veterinario:["cuero","#6b4a30"],atleta:["tecnico","#3a3f45"],ingeniero:["obra","#8a6540"],medica:["nitrilo","#8fb7d6"],grafitera:["pintor","#3c4046"],cantante:["fino","#2c2e33"],
     vecina:["fino","#4a4642"],trabajador:["obra","#8a6a45"],

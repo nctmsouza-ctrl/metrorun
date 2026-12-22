@@ -11,7 +11,7 @@ const RAG_U=[[0,2,1],[0,3,1],[2,3,1],[8,9,1],[2,4,1],[4,6,1],[3,5,1],[5,7,1],[8,
 // distancias mínimas, para que nada se doble al revés ni se meta en el cuerpo
 const RAG_M=[[2,6,0.2],[3,7,0.2],[8,12,0.3],[9,13,0.3],[10,11,0.14],[12,13,0.12],[4,14,0.2],[5,14,0.2],[6,14,0.17],[7,14,0.17],[1,14,0.4],[10,0,0.36],[11,0,0.36],[6,7,0.1]];
 const _rv=Array.from({length:8},()=>new THREE.Vector3()),_rm=new THREE.Matrix4(),_rq=Array.from({length:8},()=>new THREE.Quaternion()),_rp=new THREE.Quaternion();
-const RAG_PIE=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-0.55),RAG_NADA=new THREE.Quaternion();
+const RAG_NADA=new THREE.Quaternion();
 const ragGrupos=K=>K.ragG||(K.ragG=[K.hips,K.spine,K.chest,K.neck,K.head,K.armL.sh,K.armL.el,K.armL.wr,K.armR.sh,K.armR.el,K.armR.wr,K.legL.th,K.legL.kn,K.legL.an,K.legL.to,K.legR.th,K.legR.kn,K.legR.an,K.legR.to]);
 const ragFoto=K=>ragGrupos(K).map(g=>g.quaternion.clone());
 // la postura normal solo mueve algunos ejes de cada hueso: hay que dejar los demás en cero
@@ -25,7 +25,7 @@ function ragEmpieza(s,K,pos){
   for(let i=0;i<15;i++){const alto=i<8?1:i===14?0.5:0,ro=(i===10||i===11)&&em>0.5?0.9+Math.random()*0.5:0;
     q[i*3]-=(V[0]+bx*alto+fx*ro)*h;q[i*3+1]-=Math.min(2,V[1])*h;q[i*3+2]-=(V[2]+bz*alto+fz*ro)*h;}
   const L=RAG_U.map(([i,j])=>Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1],p[i*3+2]-p[j*3+2]));
-  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face};K.ragSal=null;
+  K.rag={p,q,L,t:0,acc:0,calma:0,fin:false,de:ragFoto(K),pos:{x:pos.x,y:pos.y,z:pos.z},giro:s.face,lado:Math.random()<0.5?1:-1,pie:[0.6+Math.random()*0.8,0.6+Math.random()*0.8]};K.armL.palma=K.armR.palma=0;K.ragSal=null;
 }
 // un punto contra el suelo y las cajas: sube lo que es piso, vereda o peldaño; de lo demás sale por el lado más corto
 function ragChoca(R,i,B,base){
@@ -62,15 +62,21 @@ function ragHuesos(K,s,pos){
   K.hips.position.set(e.x,e.y-K.flipG.position.y-K.rig.position.y,e.z);
   up.set(p[42]-(p[24]+p[27])/2,p[43]-(p[25]+p[28])/2,p[44]-(p[26]+p[29])/2);ragMarco(qP,up,v(der,8,9));loc(K.hips,qZ,qP);
   ragMarco(qT,v(up,14,0),v(der,2,3));qM.copy(qP).slerp(qT,0.5);loc(K.spine,qP,qM);loc(K.chest,qM,qT);
-  ragMarco(qH,v(up,0,1),der);qM.copy(qT).slerp(qH,0.5);loc(K.neck,qT,qM);loc(K.head,qM,qH);
+  ragMarco(qH,v(up,0,1),der);{ // tendido, la cabeza rueda hacia un lado: nadie queda mirando derecho al techo ni con la nariz en el suelo
+    e.set(0,0,1).applyQuaternion(qH);const a=R.lado*0.95*suave((Math.abs(e.y)-0.35)/0.5)*suave(R.t/0.8);qH.multiply(_rp.setFromAxisAngle(TIR_Y,a));}
+  qM.copy(qT).slerp(qH,0.5);loc(K.neck,qT,qM);loc(K.head,qM,qH);
   for(const [A,a,b,c,q,sg,x,y,z] of [[K.armL,2,4,6,qT,1,"sh","el","wr"],[K.armR,3,5,7,qT,1,"sh","el","wr"],[K.legL,8,10,12,qP,-1,"th","kn","an"],[K.legR,9,11,13,qP,-1,"th","kn","an"]]){
     v(u,b,a);v(w,c,b);e.set(1,0,0).applyQuaternion(q).multiplyScalar(0.02);der.crossVectors(u,w).multiplyScalar(sg).add(e); // eje de la bisagra: el doblez del codo o de la rodilla
-    ragMarco(qA,u,der);ragMarco(qB,w,der);loc(A[x],q,qA);loc(A[y],qA,qB);A[z].quaternion.copy(sg<0?RAG_PIE:RAG_NADA);if(A.to)A.to.quaternion.copy(RAG_NADA);}
+    ragMarco(qA,u,der);ragMarco(qB,w,der);loc(A[x],q,qA);loc(A[y],qA,qB);
+    const l=A===K.armL||A===K.legL?-1:1;if(sg<0)tirPie(A,l,R.pie[l<0?0:1],1);else tirFloja(K,A,l,qB,p[c*3+1]-R.piso);}
+  MANOS.pide(K,0,"floja",suave(R.t/0.5));
+  if(s.arrastra){const b=0.022*Math.sin(K.animT*1.7);K.spine.rotateX(b);K.neck.rotateX(-b);} // sigue vivo: respira
   const m=suave(clamp(R.t/0.14,0,1));if(m<1)ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(R.de[i]).slerp(t,m);});
 }
 // la llama animarCuerpo antes de las posturas. Devuelve true mientras el cuerpo cae o yace suelto: entonces nadie más lo mueve
 function ragCuerpo(s,hv,dt,K,pos){
-  if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
+  if(s.inmovil&&K.ayuda)K.ragArr=true; // lo dan vuelta para levantarlo (personajes-caido.js)
+  else if(!s.inmovil){K.ragArr=false;K.ragV=[s.vx,s.onGround?0:s.vy,s.vz];}
   else if(s.arrastra&&hv>0.2)K.ragArr=true; // empezó a arrastrarse: ya no está suelto hasta que muera o lo levanten
   else if(!s.arrastra&&K.ragArr){K.ragArr=false;K.ragV=null;}
   const R=K.rag,va=!!s.inmovil&&!K.ragArr&&RAG_.activo,lejos=R&&Math.hypot(pos.x-R.pos.x,pos.y-R.pos.y,pos.z-R.pos.z)>3;
@@ -79,11 +85,11 @@ function ragCuerpo(s,hv,dt,K,pos){
   if(!K.rag)ragEmpieza(s,K,pos);
   const r=K.rag;r.pos.x=pos.x;r.pos.y=pos.y;r.pos.z=pos.z;K.caeU=K.caeW=1;if(K.gunM)K.gunM.visible=false;K.sinArma=true;
   if(!r.fin){r.t+=dt;r.acc=Math.min(r.acc+dt,0.06);const p=r.p,cx=p[42],cz=p[44],h=RAG_.paso;
-    const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;
+    const B=s.pm?[]:[...qBoxes(cx-1.6,cx+1.6,cz-1.6,cz+1.6)],base=s.pm?pos.y:enHondo(cx,cz)?-60:0;r.piso=Math.min(p[19],p[22],p[31],p[34],p[43])-0.05;
     while(r.acc>=h){r.acc-=h;ragPaso(r,h,B,base);let m=0;for(let k=0;k<45;k++)m=Math.max(m,Math.abs(p[k]-r.q[k]));r.calma=m<RAG_.quieto*h?r.calma+h:0;}
     const dx=pos.x-p[42],dz=pos.z-p[44],d=Math.hypot(dx,dz);if(d>RAG_.correa){const k=(d-RAG_.correa)/d*Math.min(1,6*dt);for(let i=0;i<15;i++)for(const Q of [p,r.q]){Q[i*3]+=dx*k;Q[i*3+2]+=dz*k;}} // no se aleja de donde el juego dice que está
     if(r.calma>0.3||r.t>RAG_.maximo)r.fin=true;}
   ragHuesos(K,s,pos);return true;
 }
 // al volver a la postura normal, de a poco desde como quedó tirado
-function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);const m=1-suave(S.u);ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(S.q[i]).slerp(t,m);});if(!S.u){K.ragSal=null;}}
+function ragVuelve(K,dt){const S=K.ragSal;if(!S)return;S.u=Math.max(0,S.u-dt/RAG_.volver);const m=1-suave(S.u);ragGrupos(K).forEach((g,i)=>{const t=_rp.copy(g.quaternion);g.quaternion.copy(S.q[i]).slerp(t,m);});tirFrena(K,dt);if(!S.u)K.ragSal=null;}

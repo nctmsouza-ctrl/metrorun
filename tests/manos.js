@@ -1,0 +1,47 @@
+// Manos con dedos (js/juego/manos.js) y gente en el suelo (personajes-tirado.js): cada quien tiene su mano, los dedos toman el arma, nada salta entre cuadros,
+// quien se arrastra planta las manos y quien reanima las pone en el pecho del caído, que queda de espaldas.
+// Uso: node tests/manos.js   Abre el juego como archivo, sin servidor ni fotos.
+const { chromium } = require('playwright'), path = require('path'), RAIZ = path.join(__dirname, '..');
+const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
+(async () => {
+  const b = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let fallas = 0;
+  try {
+    const p = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0; let reloj = 1e6; performance.now = () => reloj;
+      const R = {}, ok = (n, v, d) => R[n] = [!!v, d], G = 180 / Math.PI, w = new THREE.Vector3(), pos = { x: 0, y: 0, z: 0 };
+      const nuevo = async (voc, tr = 1) => { const K = iniciarPose(crearCuerpo(voc)), s = Object.assign(nuevoEstado(), { onGround: true }); await trajePone(K, tr); scene.add(K.player); return { K, s, pos: { ...pos } }; };
+      const paso = ({ K, s, pos }, n, cada) => { for (let i = 0; i < n; i++) { reloj += 1000 / 60; pos.x += s.vx / 60; pos.z += s.vz / 60; animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, pos, false); if (K.mano) MANOS.mueve(K, 1 / 60); K.player.updateMatrixWorld(true); cada && cada(); } };
+      const en = o => o.getWorldPosition(new THREE.Vector3());
+      // todos tienen mano: jugadores, gente de PM-01 y del lore
+      const malos = [], gente = Object.values(CONFIG.gente).flatMap(g => Object.keys(g)); for (const v of [...VOCACIONES_T(), ...CUERPOS_PM, ...SOBREV.keys(), ...gente]) if (!MANOS.estilo(v)) malos.push(v);
+      ok('todos', !malos.length, malos);
+      // al cambiar de traje no queda nada colgado, y la mano vieja del modelo ya no está
+      { const q = await nuevo('medica', 0), n = () => { let k = 0; q.K.armR.wr.traverse(() => k++); return k; }, n0 = n(); await trajePone(q.K, 2); _trajeViste(q.K, 0); const g = q.K.piel[0].geometry, H = g.userData.huesos, wr = H.indexOf('wrR'); let vieja = 0;
+        for (const i of new Set(g.index.array)) if (g.attributes.position.getY(i) < 0.65 && g.attributes.skinIndex.getX(i) === wr && g.attributes.skinWeight.getX(i) > 0.6) vieja++;
+        ok('limpio', n() === n0 && !vieja && q.K.mano.m.skeleton.bones.length === 34, [n0, n(), vieja]); scene.remove(q.K.player); }
+      // cada arma tiene su postura, con tantas izquierdas como formas de tomarla, y las yemas quedan cerca de la empuñadura
+      { const mal = []; for (const id of Object.keys(CONFIG.armas)) { const t = MANOS_TABLA[id], A = ARMAS3D.agarre(id); if (!t || t.d.length !== 21 || (A.c && (!t.i || t.i.length !== AGARRE.TOMAS[A.tomas || 'guardamano'].length)) || (!A.dedG && !t.g)) mal.push(id); }
+        const q = await nuevo('atleta'), L = {}; for (const id of ['pistol', 'fusil', 'tubo']) { vestirArma(q.K, id); q.s.aimT = 1; paso(q, 90, () => { q.s.aimT = 1; }); const h = en(q.K.gunM); L[id] = Math.max(...[2, 3, 4].map(f => en(q.K.mano.R.b[f * 3 + 2]).distanceTo(h) * 100)).toFixed(1); if (L[id] > 9) mal.push(id + ' suelta'); }
+        ok('armas', !mal.length, [mal, L]); scene.remove(q.K.player); }
+      // del suelo a la reanimación y de pie: giro máximo por cuadro de dedos y cuerpo, sin contar la caída suelta
+      { const q = await nuevo('ingeniero'), m = await nuevo('medica'), { K, s } = q, D = K.mano.R.b.concat(K.mano.L.b), C = ragGrupos(K).filter(g => ![K.hips].includes(g)), salto = (L, F) => { let a = 0, c = -1; L.forEach((g, i) => { if (F[i]) { const x = F[i].angleTo(g.quaternion) * G; if (x > a) { a = x; c = i; } F[i].copy(g.quaternion); } else F[i] = g.quaternion.clone(); }); return [a, c]; };
+        const Fd = [], Fc = []; let alto = 0, dedo = 0, cuerpo = 0, cual = '', fase = '', desliza = 0, planta = 0, ant = null; const mide = () => { dedo = Math.max(dedo, salto(D, Fd)[0]); const [a, c] = salto(C, Fc); if (a > cuerpo) { cuerpo = a; cual = fase + ' ' + c; } };
+        vestirArma(K, 'pistol'); paso(q, 60, mide); alto = en(K.head).y; fase = 'cae'; s.inmovil = true; paso(q, 200, () => { dedo = Math.max(dedo, salto(D, Fd)[0]); }); salto(C, Fc);
+        fase = 'arrastra'; s.arrastra = true; s.vz = -1.1; paso(q, 60, mide);
+        paso(q, 240, () => { mide(); const y = en(K.armR.wr), c = (K.caeF / (2 * Math.PI) + 0.5) % 1; if (c < TIR_.apoyo - 0.08 && c > 0.06) { if (ant) desliza = Math.max(desliza, Math.hypot(y.x - ant.x, y.z - ant.z) * 100); planta = Math.max(planta, Math.abs(y.y - TIR_.muneca) * 100); ant = y; } else ant = null; });
+        ok('arrastre', desliza < 2 && planta < 4, { desliza: +desliza.toFixed(2), alto: +planta.toFixed(1) });
+        fase = 'reanima'; s.vz = 0; paso(q, 30, mide); Object.assign(m.pos, { x: 0.7, z: q.pos.z - 1 }); m.K.rea = { p: q.pos, face: s.face }; K.ayuda = true; let lejos = 0, juntas = 0;
+        paso(q, 150, () => { mide(); paso(m, 1); reloj -= 1000 / 60; });
+        paso(q, 60, () => { mide(); paso(m, 1); reloj -= 1000 / 60; const c = en(K.chest), a = en(m.K.armR.wr), b = en(m.K.armL.wr); lejos = Math.max(lejos, Math.hypot(a.x - c.x, a.z - c.z)); juntas = Math.max(juntas, a.distanceTo(b)); });
+        const cielo = w.set(0, 0, -1).transformDirection(K.chest.matrixWorld).y; ok('reanima', lejos < 0.32 && juntas < 0.12 && cielo > 0.8, { lejos: +lejos.toFixed(2), juntas: +juntas.toFixed(3), cielo: +cielo.toFixed(2) });
+        fase = 'se para'; s.inmovil = s.arrastra = K.ayuda = false; paso(q, 120, mide); const y = en(K.head).y; ok('se para', y > alto - 0.06 && Math.abs(K.player.rotation.z) < 1e-6 && Math.abs(K.player.rotation.x) < 1e-6, [+alto.toFixed(2), +y.toFixed(2)]);
+        ok('saltos', dedo <= 6.01 && cuerpo < 13, { dedo: +dedo.toFixed(1), cuerpo: +cuerpo.toFixed(1), cual }); }
+      return R;
+      function VOCACIONES_T() { return ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante']; }
+    });
+    for (const k in r) { if (!r[k][0]) fallas++; console.log((r[k][0] ? '✔' : '✗') + ' manos.' + k + ' ' + JSON.stringify(r[k][1])); } if (errs.length) { fallas++; console.log('✗ errores ' + errs.join(' | ')); }
+  } catch (e) { fallas++; console.log('✗ manos ' + e.message); } finally { await b.close(); }
+  process.exit(fallas ? 1 : 0);
+})();

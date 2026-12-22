@@ -54,6 +54,8 @@ function reanimaA(id){
   if(q[0]===red.id)return {p:IP,face:st.face};
   const o=otros.get(q[0]);return o?{p:o.pos,face:o.s.face}:null;
 }
+// ¿alguien está levantando al jugador id? entonces se da vuelta y queda de espaldas (personajes-caido.js)
+const auxilioDe=id=>enRed&&CIC.caidos.some(q=>q[0]===id&&q[4]&&q[4]!==id);
 // el compañero de pie más cercano al que le puedo pasar munición
 function pasaA(){
   if(!enRed||red.duelo||st.inmovil)return null;

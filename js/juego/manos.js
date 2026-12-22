@@ -100,7 +100,7 @@ const MANOS=(()=>{
         if(der&&T.g){const g=vivo?clamp(N.gat/0.32,0,1):0,ap=clamp(K.patada||0,0,1);for(let k=0;k<4;k++)o[5+k]+=(T.g[k]+(k>1?7*ap:0)-o[5+k])*g;}
       }
       if(l.pt>t)mete(o,l.pide,l.pw);
-      const k=1-Math.exp(-16*dt),tope=330*dt;
+      const k=1-Math.exp(-16*dt),tope=290*dt;
       for(let i=1;i<21;i++)l.v[i]+=clamp((o[i]-l.v[i])*k,-tope,tope);
       pone(l,der?1:-1);
     }

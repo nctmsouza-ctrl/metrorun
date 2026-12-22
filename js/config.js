@@ -1056,7 +1056,7 @@ const CONFIG = {
     quieto: 0.09,     // m/s: más lento que esto durante 0,3 s, queda quieto del todo
     maximo: 5,        // s: de todas formas se detiene aquí
     correa: 1,        // m: cuánto se puede alejar el cuerpo de la posición del jugador
-    volver: 0.4       // s en pasar a arrastrarse o pararse
+    volver: 0.55      // s en pasar a arrastrarse o pararse
   },
 
   /* ---- Tormenta de arena alrededor del Templo Votivo (js/mundo/tormenta.js) ---- */

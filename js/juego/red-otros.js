@@ -96,7 +96,7 @@ function updOtros(dt){
     o.K.player.visible=true;
     _oinp.iz=s.acc>-6?1:0; // no se sabe qué aprieta: si frena fuerte, se anima como quien soltó la tecla
     {const va=s.pm?escenas.metroScene:scene;if(o.K.player.parent!==va)va.add(o.K.player);} // el refugio es otra escena
-    o.K.rea=reanimaA(o.id);animarCuerpo(s,o.K,dt,_oinp,p,false);
+    o.K.rea=reanimaA(o.id);o.K.ayuda=auxilioDe(o.id);animarCuerpo(s,o.K,dt,_oinp,p,false);
     const e=clamp(Math.hypot(p.x-camera.position.x,p.z-camera.position.z)/9,0.7,5); // el letrero se lee igual de cerca que de lejos
     o.letrero.scale.set(2.4*e,0.45*e,1);o.letrero.position.y=1.9+0.25*e;
   }
