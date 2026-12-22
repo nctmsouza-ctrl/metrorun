@@ -14,7 +14,7 @@ const INT_RUNNER={
   grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha del portón la pintó él. Decía que alguien la iba a necesitar.","Subir a la antena del Templo"],
   cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía.","Volver por el conductor"]};
 const INT_NOTA_LIDER="La llave de la reja la ando trayendo yo";
-const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,cantante:()=>CON.p.fase===CON_FASE.hecha}; // cuándo se cumple lo de cada uno
+const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,cantante:()=>CON.p.fase===CON_FASE.hecha,atleta:()=>FIL.p.fase===FIL_F.hecha}; // cuándo se cumple lo de cada uno
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 // cada uno tiene su cuerpo (CONFIG.gente.runners); la vocación dice su oficio, su arma y el color de su credencial
 const INT_CUERPO={atleta:"elisa",ingeniero:"manuel",medica:"marin",grafitera:"ariel",cantante:"giuliano"};
@@ -134,7 +134,7 @@ function introTablero(){
       const x=40+i*159,y=112+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
       C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(INT_OFICIO[voc]||vocInfo(voc).nombre.toUpperCase(),0,24);
       const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
-      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText("NO VOLVIÓ",0,272);introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
+      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText(voc===introElenco().lider&&filVolvio()?"DE VUELTA":"NO VOLVIÓ",0,272);introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
     });
     C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";C.fillText("TÚ",916,274);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
   G.tabPinta=pinta;

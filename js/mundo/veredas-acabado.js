@@ -112,12 +112,13 @@ function vrBarrios(){const G=LJ.G,{X0,Z0,nx,nz,W,d,T}=G,C=LJ.C,Y=LJ.Y,A=VR.C.anc
 }
 /* ---------------- el sector de la plaza: las losas rectangulares de maipu-real.js ---------------- */
 // vienen en franjas de 1 m; el borde se suaviza con el promedio de las celdas vecinas, así las diagonales no quedan en escalera
+const vrPozo=([x,z],h=CONFIG.estanque.hoyo)=>x>h.x0-1&&x<h.x1+1&&z>h.z0-1&&z<h.z1+1; // su borde ya trae coronación
 function vrSector(){const [X0,X1,Z0,Z1]=[-300,260,-250,290],nx=X1-X0,nz=Z1-Z0,W=nx+1,M=new Uint8Array(nx*nz),S=new Int8Array(nx*nz).fill(-1),E=(i,j)=>{if(i<0||j<0||i>=nx||j>=nz)return 0;const k=j*nx+i;return S[k]<0?S[k]=losaEn(X0+i+0.5,Z0+j+0.5)>0.1?1:0:S[k];};
   for(const [x0,x1,z0,z1,t] of VR.losas){for(let j=Math.max(0,Math.round(z0)-Z0);j<Math.min(nz,Math.round(z1)-Z0);j++)for(let i=Math.max(0,Math.round(x0)-X0);i<Math.min(nx,Math.round(x1)-X0);i++)if(!M[j*nx+i])M[j*nx+i]=t;}
   const v=(i,j)=>(E(i-1,j-1)+E(i,j-1)+E(i-1,j)+E(i,j))/4-0.5,D=(x,z)=>{const u=x-X0,w=z-Z0,i=Math.floor(u),j=Math.floor(w),a=u-i,b=w-j;return (v(i,j)*(1-a)+v(i+1,j)*a)*(1-b)+(v(i,j+1)*(1-a)+v(i+1,j+1)*a)*b;};
   const K=[null,VR_SUELO[1],["PZ_PAR",VR.COL.plaza]],corta=new Uint8Array(nx*nz);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const t=M[j*nx+i];if(!t)continue;const x=X0+i,z=Z0+j,N=[[x,z+1,v(i,j+1)],[x+1,z+1,v(i+1,j+1)],[x+1,z,v(i+1,j)],[x,z,v(i,j)]];if(N.every(n=>n[2]>0))continue;corta[j*nx+i]=1;
-    const P=vrCorta(N,0,9);if(P.length)vrPiso(K[t],P,VR_Y);const b=vrBorde(N,0);if(b)vrSolera(b[0],b[1],D,!enHoyo(CONFIG.cityPoint.hoyo,b[0][0],b[0][1]));}
+    const P=vrCorta(N,0,9);if(P.length)vrPiso(K[t],P,VR_Y);const b=vrBorde(N,0);if(b)vrSolera(b[0],b[1],D,!enHoyo(CONFIG.cityPoint.hoyo,b[0][0],b[0][1])&&!vrPozo(b[0]));}
   ljRects(nx,nz,(i,j)=>corta[j*nx+i]?0:M[j*nx+i],(a,b,c,e,t)=>vrPiso(K[t],[[X0+a,Z0+e],[X0+b,Z0+e],[X0+b,Z0+c],[X0+a,Z0+c]],VR_Y));
 }
 /* ---------------- desgaste ---------------- */

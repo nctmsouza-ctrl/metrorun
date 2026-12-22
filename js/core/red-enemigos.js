@@ -97,6 +97,7 @@ function redPasoEnemigos(w,js,dt){
 }
 // murió e, lo mató j: XP para todos los que estaban cerca
 function redPremio(e,j){
+  if(e.jx&&JEFX[e.jx].sinPremio){redMundo.muertes.push([e.id,0,{}]);return;}
   const xp={};
   for(const q of players){
     if(q!==j&&Math.hypot(q.st.x-e.x,q.st.z-e.z)>CR_.xpCompartida)continue;

@@ -362,6 +362,7 @@ const CONFIG = {
       // la enfermería todavía sin corriente (AVZ.a.enf) y lo que dice cuando se enciende
       sinLuz: ["Con esta linterna coso a ciegas. Tráiganme luz.", "Acércate a la linterna. Más. Ahí.", "Hay una torre médica en Pajaritos con un generador. Con eso yo veo lo que corto."],
       conLuz: "Ah. Ahora veo la cara que traen. Siéntense todos.",
+      agua: "Hay agua en la llave. Los filtros los lavaba con un vaso; ahora sí quedan limpios.", // si la mandaron al refugio
       dichos: ["Si te duele, me dices. Si no te duele, igual te miro.", "En Chacabuco atendía cuarenta por turno. Aquí son pocos y se portan peor.",
         "El filtro no se lava con saliva. Me lo traes a mí.", "No me traigas héroes. Tráeme vendas.", "De noche me río sola. No es nada, es el cansancio.",
         "Respira por la nariz. El aire de aquí abajo está limpio, aprovéchalo.", "Mi mamá decía que el miedo se cura comiendo. No hay comida, así que cuídense."],
@@ -902,6 +903,24 @@ const CONFIG = {
 
   ruben: { x: 56.2, y: -6.85, z: -53.75, r: 2.4, cerca: 12 }, // cerca: m a los que habla en persona · dónde se le habla a Rubén en PM-01 (metros del refugio)
 
+  /* «El filtro prestado»: la llave de la reja la tiene Elisa, en el subterráneo del Mercado (filtro.js, filtro-vista.js). Solo en el mapa real.
+     Los lugares de abajo van en metros del mercado (msMer: a hacia el oriente, b hacia el sur) */
+  filtro: {
+    cada: 40, desde: 14,        // rastro en la calle: m entre bengalas por la ruta de la intro · a cuántos m de donde cayó parte
+    calle: [[52, -67], [49, -86], [50, -106], [45, -124], [47, -139], [64, -147], [84, -148], [99, -163], [118, -168], [138, -169], [156, -174], [175, -177], [195, -177], [213, -182], [226, -196], [239, -210], [249, -226], [264, -241], [279, -256], [294, -271], [297, -290], [302, -301]], // de la puerta de PM-01 a la rampa
+    pisa: 7,                    // m: a esta distancia de cualquiera, la sala ya encontró el rastro
+    salida: [[74.3, 5.2], [70.8, 6.1], [66.5, 3.4], [61, 3.4], [57, 1.6], [54, -3.5], [48, -6], [42, -5.8], [36, -6], [30, -8.2], [24, -9.2], [18, -9.4]], ronda: 6, // sus bengalas, del rincón a la rampa · cuántas repasa
+    malos: [["apretados", 44, -13], ["apretados", 27, 7], ["manoteo", 62, 13], ["atrasado", 50, 11], ["atrasado", 33, 20], ["apretados", 66, 24]],
+    llegan: [["atrasado", 9, 31], ["apretados", 31, 45], ["manoteo", 58, 45], ["apretados", 18, 20]], olas: [[0.3, 2], [0.65, 3]], lejos: 18, // en grupo: [parte de la calma, cuántas llegan] · a cuántos m de cualquiera, al menos
+    miope: { trote: 0.5, camina: 0.3, agachado: 0.2, caza: 0.75 }, // cuánto ven ahí abajo, según cómo ande el más cercano
+    pasos: { cada: 0.45, trota: [3.2, 11], corre: [7.6, 20] },     // s entre pisadas · [desde qué m/s, m a los que se oye]. Caminando (Z) no se oye
+    calma: { seg: 18, r: 3.6, quieto: 3, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s manteniendo la tecla · m · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
+    susto: { oye: 0.35, baja: 0.3, tope: 3, olvida: 9, rafaga: 0.5 }, // parte del ruido del tiro a la que lo siente cerca · cuánta calma quita · tiros seguidos que aguanta · s en que olvida uno · s que una ráfaga cuenta como un tiro
+    furia: { aviso: 1.3, dura: 10 }, mira: 7,                      // s · m a los que se queda mirando a alguien
+    elisa: { vida: 7, anda: 0.75, vel: 3.7, giro: 4, llega: 1.8, dano: 1.4, zarpa: 0.75, pausa: 1.5, prende: 3.4 },
+    voto: 45, para: 4.5, abandona: 20, xp: 450,                    // s para votar desde el primero · s hasta que se deja caer · s sin nadie abajo
+    lejana: { min: 60, max: 190, noches: 0.45 }                    // si la dejaron ir: m a los que se ve su bengala · en qué parte de las horas de la noche
+  },
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
     x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01
@@ -925,6 +944,8 @@ const CONFIG = {
     // calma: s sin tiros cerca para que conversen · oye: m a los que un tiro cuenta · seg: s para votar desde el primer voto · pide: lo que sale del alijo
     trato: { d: 232.5, r: 3, linea: 237, alto: 214, calma: 6, oye: 40, seg: 90, pide: { conservas: 3, abrigo: 2, circuit: 8 } },
     prueba: 18,                         // s que dura la prueba del tren
+    // el tramo que sigue: inundado y cerrado hasta que la Cámara de Bombeo saca el agua; al fondo, la reja. reja: m antes del final · bengalas: [lado, m desde la entrada], todas mirando igual
+    via: { lado: 0.4, medio: 2.4, alto: 4.2, largo: 46, agua: 1.25, reja: 5, avisa: 9, bengalas: [[1.5, 8.5], [-0.9, 13], [1.1, 18.4], [1.7, 22.1], [-1.2, 28], [0.7, 33.2], [1.3, 38.4]] },
     xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
   },
 
@@ -1095,12 +1116,24 @@ const CONFIG = {
      El agua alcanza para dos piscinas a la mitad: se pasa de una a otra con las compuertas. Metros y segundos ---- */
   estanque: {
     hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
+    // dónde va en el Maipú real (nivel.js lo pone): la explanada despejada de La Colonia. Para moverlo basta cambiar esto: necesita 44 × 24 m libres y 4 m al norte para la salida.
+    // jefe: por dónde anda El Ahogado ahí. tapas: alcantarillas, en lugares abiertos alrededor del pozo
+    real: { hoyo: { x0: 36, x1: 80, z0: 190, z1: 214 },
+      jefe: { centro: { x: 58, z: 202 }, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]], pruebaEn: { x: 22, y: 0.2, z: 214 } } },
     balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
     nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
     velAgua: 0.55,              // m/s al abrir una compuerta
     ruido: 42,                  // m: hasta dónde se oye girar una compuerta
     rodetePeso: 14,             // kg
-    huida: { agua: -1.0, vel: 0.14 }, // al partir la bomba revienta la cañería: el agua sube hasta ahí
+    huida: { agua: -1.0, vel: 0.17 }, // al partir la bomba revienta la cañería y El Ahogado suelta la grieta: el agua sube hasta ahí
+    // El Ahogado tapa la grieta con el cuerpo hasta que lo atacan o parte la bomba. u, v: dónde está parado (v 23,5 es el muro) · suelta: s que tarda en meterse por ella
+    grieta: { u: 38, v: 21.2, suelta: 1.3 },
+    // arriba, alguien sostiene la llave de salida. r: m · cerca: m a los que cuentan los demás · traba: con El Ahogado más cerca que esto no avanza · baja: qué tan rápido se pierde sin nadie · abandona: s
+    // Con uno solo cerca la llave aguanta: ni baja ni se traba. voto: s desde el primero
+    llave: { r: 2.8, cerca: 55, traba: 6, baja: 0.5, abandona: 25, voto: 45 },
+    // adónde se manda el agua. seg: s de llave · olas: [parte del avance, cuántas Pesadillas]
+    // colonia: El Ahogado vuelve cada tantos s y sale desde más lejos (m) · refugio: s de aire con que Catalina devuelve un cartucho limpio
+    destino: { colonia: { seg: 25, olas: [], vuelve: 110, despierta: 140 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
     horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["bombeo", "dardosLarga", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },

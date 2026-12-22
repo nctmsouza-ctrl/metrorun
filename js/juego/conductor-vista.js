@@ -63,13 +63,15 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  if(q&&!enRed)conViaja(q!=="conductor-refugio",conPruebaEn(q));
+  filtroEmpezar();
+  if(q&&!enRed){const a=conPruebaEn(q);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
 }
-function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p)});}
+function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p)});} // y lo de Elisa, que va después
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
-function conViaja(entra,a=CON_ENTRA){
+function conViaja(entra,a){
+  a=a||(entra?CON_ENTRA:[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI]);
   if(entra){escenas.go("superficie",{instant:true,spawn:{x:a[0],y:a[1],z:a[2],yaw:a[3]}});return;}
-  const A=CN_.anden;escenas.go("metro-pm01",{zone:"base",instant:true});respawnAt(A.x,A.y+0.05,A.z+2,Math.PI);
+  escenas.go("metro-pm01",{zone:"base",instant:true});respawnAt(...a);
 }
 
 /* ---- lo que hay en cada lugar ---- */
@@ -138,8 +140,11 @@ function conSuceso(e){
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;
   }
 }
+// con la vía seca y el tren andando, lo que sigue es la reja
+const viaPasable=()=>donDice("La vía está pasable. Más allá hay una reja con candado. La llave la andaba trayendo la Elisa.");
 function conPaga(xp){
-  rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");rubenAsigna();
+  rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");
+  if(EV.e.fase===3)viaPasable();else donDice("Llegué hasta el agua, no más. Pasado el campamento el túnel está inundado, y este tren no nada.");rubenAsigna();
   const b=enMano();if(b)recogido([...darBotin(b,CN_.da),...darBotin(b,tirarBotin(CN_.tabla,CN_.tiradas,simRnd))]);
   addXP(xp);sfx("recoge");conductorGuardar();
 }

@@ -20,9 +20,9 @@ function redMisiones(mi,me){
     avanzadaSegura(a);
   }
   if(mi.estanque){
-    const {lleva,balsa,...t}=mi.estanque;
+    const {lleva,balsa,votos,...t}=mi.estanque;
     Object.assign(e,t);
-    e.lleva=new Set(lleva.map(misMio));
+    e.lleva=new Set(lleva.map(misMio));e.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));viaPoner(e);
     balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
   }
   if(mi.posta)Object.assign(p,mi.posta);
@@ -30,6 +30,7 @@ function redMisiones(mi,me){
   if(mi.zona)Object.assign(ZONV.p,mi.zona);
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
+  if(mi.filtro)filRed(mi.filtro);
   for(const [m,q] of me)misionSuceso(m,q);
 }
 function misionSuceso(m,e){
@@ -38,6 +39,7 @@ function misionSuceso(m,e){
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="zona"){zonaSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
+  if(m==="filtro"){filSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   const mio=e.j===red.id,q=e.q&&AVZ.C.accesos.find(c=>c.id===e.q);
   if(e.t==="juego"){if(mio)misionJuego(m,e);return;}
   if(e.t==="no"){if(mio)m==="torre"?avzNo(e.por):toast(EV_NO[e.por],"#ffb347");return;}

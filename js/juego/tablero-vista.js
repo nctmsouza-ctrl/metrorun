@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que toca, revisada cada medio segundo
-const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,posta:POSTA.p});
+const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,posta:POSTA.p});
 const tabVer=()=>tableroLista(ciclo.alijo,tabMis());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
@@ -17,7 +17,7 @@ const TABLERO=(()=>{
     const m=L.find(m=>m.id===id)||sigue||L[0],va=m===sigue,p=tabSePuede(m),b=q("[type=submit]");id=m.id;
     lista.querySelector('[value="'+CSS.escape(id)+'"]').checked=true;
     q(".de").textContent=m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
-    q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=m.estado==="hecha";
+    q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=!q(".paga").textContent;
     const otra=m.acepta&&ZONV.p.m?zonaMis(ZONV.p.m):null; // hay una sola misión de zona a la vez
     b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":"Seguir esta misión";
   }
