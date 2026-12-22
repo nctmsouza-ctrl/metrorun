@@ -743,9 +743,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 30 KB, 349 líneas
-_percentil 97: una correa o una manguera suelta no engorda el tronco_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:55` `_dentro:76` `_saca:83` `_brazoIK:92` `_cruza:120` `_brazoPone:123` `_hombro:125` `agarreManos:137` `_recargaMano:184` `_apoyoIzq:190` `_porte:198` `poseArmaIK:199` `_brazosGeo:243` `agarreFP:256` `agarreMide:294` `dedosPrepara:318` `_dedos:342`
+## js/juego/personajes-agarre.js — 30 KB, 351 líneas
+_reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:94` `_cruza:122` `_brazoPone:125` `_hombro:127` `agarreManos:139` `_recargaMano:186` `_apoyoIzq:192` `_porte:200` `poseArmaIK:201` `_brazosGeo:245` `agarreFP:258` `agarreMide:296` `dedosPrepara:320` `_dedos:344`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -980,7 +980,7 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:138` `pesPrepara:144` `pesGolpe:152` `pesBota:157` `pesLlama:159` `pesVer:162` `pesRecibe:168` `pesModelo:174` `PES_PR:181` `pesPrueba:182`
 
-## js/juego/pesadillas-ruta.js — 12 KB, 145 líneas
+## js/juego/pesadillas-ruta.js — 12 KB, 147 líneas
 _avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente_
 `RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutSigue:12` `rutCajas:21` `pesCelda:31` `pesRecta:45` `pesDerecho:62` `pesTraza:67` `rutMapa:106` `rutBorde:108` `pesRumbo:119`
 

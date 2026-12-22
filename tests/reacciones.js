@@ -46,9 +46,9 @@ const path = require("path"), { chromium } = require("playwright");
       const f = nace("jauria"); f.hp = f.max = 1e4; f.x = st.x; f.z = st.z - 1.5; f.g.position.set(f.x, f.y, f.z); f.zm.ini = 0; JEFX.jauria.anima(f, dt, 0); dispararArma(J, "machete", [0, 0, -1], {}); updCombat(dt); updZonas(dt);
       ok("disparando", her && !enemies.includes(e) && GOLPE.trozos.length > n0 && f.zm.her, { her, trozos: GOLPE.trozos.length - n0, machete: !!f.zm.her });
     }
-    { // se ve: con heridas hay más rojo oscuro en la pantalla, y sin errores al dibujar
+    { // se ve: con heridas hay más rojo oscuro en la pantalla, y sin errores al dibujar. Luz 1: con la luz lineal, 3 quema la imagen. Los tres tiros van al cuerpo: más arriba, según se mecía, uno daba en la válvula
       const e = nace("balon"); const gl = renderer.getContext(), W = 640, H = 360; const rojo = () => { pesDibuja(); renderer.setRenderTarget(null); renderer.render(scene, camera); const q = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4); gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, q); let n = 0; for (let i = 0; i < q.length; i += 4) if (q[i] > 14 && q[i] > q[i + 1] * 2.2 && q[i] > q[i + 2] * 2.2) n++; return n; };
-      const L = new THREE.AmbientLight(0xffffff, 3); scene.add(L); const a = rojo(); for (const [x, y] of [[0, 1], [0.2, 1.3], [-0.25, 1.1]]) GOLPE.da(e, X + x, e.y + y, Z + 1, 0, 0, -1, 95); const d = rojo(); scene.remove(L); ok("seVenLasHeridas", d > a + 40, [a, d]);
+      const L = new THREE.AmbientLight(0xffffff, 1); scene.add(L); const a = rojo(); for (const [x, y] of [[0, 1], [0.25, 1], [-0.25, 1.1]]) GOLPE.da(e, X + x, e.y + y, Z + 1, 0, 0, -1, 95); const d = rojo(); scene.remove(L); ok("seVenLasHeridas", d > a + 40, [a, d]);
     }
     for (const [k, trae] of [["ariete", arieteLlega], ["sudario", sudarioLlega], ["tendido", tendidoLlega], ["ahogado", ahogadoLlega]]) {
       for (const e of enemies.slice()) removeEnemy(e); const e = spawnZombieAt(k, X, Z - 4, { lvl: 1, forzar: true }); if (!e) { ok(k, false, "no nace"); continue; }

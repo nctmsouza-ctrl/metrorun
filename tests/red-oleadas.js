@@ -5,15 +5,16 @@ let fallas = 0;
 const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} oleadas.${n} ${JSON.stringify(d)}`); };
 evaluar(`redServidor();puertasNumerar();
 var w=redMundoNuevo(),js=[1,2,3].map(id=>Object.assign(crearJugador(id),{usos:[],golpes:[],zonas:[],vistos:new Map(),vocacion:"medica",ruido:0,ciclo:[0,0,0,0],caida:null,caidas:0}));
-var pon=(j,x,y,z)=>Object.assign(j.st,{x,y,z,vx:0,vy:0,vz:0,hp:100});
+var pon=(j,x,y,z)=>{Object.assign(j.st,{x,y,z,vx:0,vy:0,vz:0,hp:100,inmovil:false,arrastra:false});j.caida=j.inf=null;}; // de pie y sano: en la torre a veces los botaban, y aquí no corre redPasoCiclo, que es lo que los levanta
 var corre=(seg,mata)=>{const ev=[];let peor=0;for(let i=0;i<seg*20;i++){misionesPoner(w,0.05);const t=performance.now();
   redPasoEnemigos(w,js,0.05);redPasoMisiones(w,js,0.05);peor=Math.max(peor,performance.now()-t);
   if(mata)for(const e of w.enemigos)if(e.ola&&e.hp>0&&i%20===0)js[0].golpes.push([e.id,500,0,0,0,0]);
   ev.push(...w.mis.ev.splice(0));w.muertes.length=w.ataques.length=0;}return{ev,peor};}`);
-const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js)pon(j,C.x+j.id,0.2,C.z-3);
+const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js){pon(j,C.x+j.id,0.2,C.z-3);j.st.hp=1e4;} // aguantan los 25 s: si mueren los tres, la oleada se va y no queda a quién contar
+ 
   t.fase=1;t.ola=0.5;for(const q of [...C.fusibles,...C.baterias])t.hechos[q.id]=true;
   const a=corre(25,false),vivos=w.enemigos.filter(e=>e.ola==="torre"&&e.hp>0),cerca=Math.min(...vivos.map(e=>Math.hypot(e.x-js[0].st.x,e.z-js[0].st.z)));
-  const vida=js.map(j=>Math.round(j.st.hp));
+  const vida=js.map(j=>Math.round(j.st.hp));for(const j of js)pon(j,j.st.x,j.st.y,j.st.z);
   for(const j of js)j.st.invuln=1e9;
   for(const c of t.accesos)c.vida=1e5;t.arranque=0.01;const b=corre(C.arranque+30,true),z=t.jefe,llega=!!z&&w.enemigos.includes(z)&&!t.vencido;
   pon(js[0],z.x,0.1,z.z+5);z.hp=1;js[0].golpes.push([z.id,50,0,0,0,0]);const c=corre(1,false);
