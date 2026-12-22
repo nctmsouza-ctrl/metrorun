@@ -73,3 +73,6 @@ Otras causas:
 - Se ve a saltos: en Hamachi, un triángulo junto al nombre indica conexión indirecta, que es más lenta. Prueben Tailscale o cable en vez de Wi-Fi.
 
 La partida termina cuando el anfitrión cierra la ventana de `npm start`. Pásale la dirección solo a gente de confianza.
+
+## Tu personaje
+Cada uno guarda los suyos en su navegador y vuelve con lo que ganó, juegue donde juegue. El navegador guarda por dirección: si tu amigo entró por tu enlace y después abre su propia copia, lo pasa con Personajes → Guardar en un archivo, y allá Cargar personaje de un archivo. Con el enlace de Cloudflare la dirección cambia cada vez: ahí el invitado guarda su archivo al terminar y lo carga la próxima.

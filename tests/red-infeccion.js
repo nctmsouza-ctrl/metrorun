@@ -37,7 +37,7 @@ async function abrir(b, url, boton) {
     prueba('antidoto', uso && await A.evaluate(() => !backpack.use('antidoto') && backpack.quantity('antidoto') === 1), { fr: ja.inf.fr });
 
     // ---- se guarda con la partida del que la creó, para continuar igual
-    const g = await A.evaluate(() => { cicloGuardar(); return redGuardado().inf; }); prueba('guardado', g && g[0] >= 199 && g[1] > 200, g);
+    const g = await A.evaluate(() => { cicloGuardar(); return ({ ...redGuardado(), inf: PJ.en.inf, arm: PJ.en.arm }).inf; }); prueba('guardado', g && g[0] >= 199 && g[1] > 200, g);
 
     // ---- la enfermería, por la tecla E: en nivel 1 no cura la infección; se mejora desde el alijo y en nivel 3 sí
     const C = await A.evaluate(() => [ENF_.x, ENF_.y + 0.2, ENF_.z]);

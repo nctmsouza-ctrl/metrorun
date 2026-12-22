@@ -76,7 +76,7 @@ async function abrir(b, url, boton) {
     prueba('rescate', !antes, { antes });
 
     // ---- se guarda con la partida del que la creó; el chaleco llega al servidor; lo raro no rompe la sala
-    const g = await A.evaluate(() => { backpack.add('vest', 1); backpack.ponerEnRanura('vest', 'chaleco'); cicloGuardar(); return redGuardado(); }); await hasta('chaleco', () => ja.armadura === 4);
+    const g = await A.evaluate(() => { backpack.add('vest', 1); backpack.ponerEnRanura('vest', 'chaleco'); cicloGuardar(); return ({ ...redGuardado(), inf: PJ.en.inf, arm: PJ.en.arm }); }); await hasta('chaleco', () => ja.armadura === 4);
     await A.evaluate(() => red.ws.send('{"t":"c","c":[],"u":[["taller","__proto__","x"],["taller","hace",1e9],["taller","mod","pistol:__proto__"],["taller","cambia","__proto__:0"],["taller","repara"],["alijo","mejora","taller"],["alijo","mejora","__proto__:0"]]}')); await wait(300);
     prueba('guardado', g.alijo.taller === 2 && g.alijo.enc.mecanico === 1 && g.alijo.gente.includes('medica') && g.arm.m.pistol.length === 2, { taller: g.alijo.taller, gente: g.alijo.gente, arm: g.arm });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1 && w.alijo.taller === 2, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });

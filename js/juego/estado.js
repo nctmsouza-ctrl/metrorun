@@ -15,15 +15,15 @@ try{
     if(Number.isInteger(s.traje)&&s.traje>=1&&s.traje<=4)prog.traje=s.traje;
   }
 }catch(e){}
-// progAparte: el nivel guardado jugando solo, mientras se arma una partida nueva o se juega en red (no se pisa)
+// progAparte: el progreso del personaje actual mientras se elige en el menú, o en un duelo o prueba (no se pisa)
 let progAparte=null;
-function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte||prog));}catch(e){}}
-// toda partida nueva parte en nivel 1; progVolver: se arrepintió y volvió al menú
+function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte||prog));}catch(e){}if(typeof pjGuarda==="function")pjGuarda();} // el servidor carga este archivo sin la lista de personajes
+// un personaje nuevo parte en nivel 1; progVolver: se arrepintió y volvió al menú
 function progNuevo(){if(!progAparte)progAparte={...prog};Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});st.hp=hpMax();st.en=enMax();}
 function progVolver(){if(!progAparte)return;Object.assign(prog,progAparte);progAparte=null;st.hp=hpMax();st.en=enMax();}
-// partida nueva jugando solo: reemplaza a la guardada, que queda copiada en cv_prog_antes y cv_gs_antes
+// partida nueva: reemplaza a la guardada, que queda copiada en cv_gs_antes. El personaje es aparte (personajes-guardados.js)
 function partidaNueva(){
-  try{const g=localStorage.getItem(GS.key);if(g){localStorage.setItem("cv_gs_antes",g);localStorage.setItem("cv_prog_antes",JSON.stringify(progAparte||prog));}}catch(e){}
+  try{const g=localStorage.getItem(GS.key);if(g)localStorage.setItem("cv_gs_antes",g);}catch(e){}
   progAparte=null;GS.clear();saveProg();
 }
 const GS={version:1,key:"cv_gs_v1",

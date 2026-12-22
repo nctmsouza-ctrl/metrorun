@@ -20,7 +20,7 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     const botones = await en(() => [...document.querySelectorAll('#menuInicio nav button')].filter(e => e.getClientRects().length).map(e => e.textContent)), f0 = await foco();
     await t('ArrowDown'); const f1 = await foco(); await t('Tab'); const f2 = await foco(); await t('ArrowUp'); await t('ArrowUp'); await t('Enter');
     const elige = await en(() => !$('elige').hidden); await t('Escape'); const vuelve = await en(() => $('elige').hidden && !$('menuInicio').hidden), f3 = await foco();
-    prueba('portada', botones.join() === 'Nueva partida,Unirse,Duelo,Pantalla divididaTeclado y mando en este PC,Ajustes' && [f0, f1, f2, f3].join() === 'redCrear,redUnirse,redDuelo,redCrear' && elige && vuelve && !/cyber/i.test(await en(() => document.title + document.body.innerText)), { botones, focos: [f0, f1, f2, f3], elige, vuelve });
+    prueba('portada', botones.join() === 'Nueva partida,Unirse,Personajes,Duelo,Pantalla divididaTeclado y mando en este PC,Ajustes' && [f0, f1, f2, f3].join() === 'redCrear,redUnirse,irPersonajes,redCrear' && elige && vuelve && !/cyber/i.test(await en(() => document.title + document.body.innerText)), { botones, focos: [f0, f1, f2, f3], elige, vuelve });
 
     // vocación: qué hace cada una, trajes cerrados con su nivel, cabe en pantalla y se recuerda
     await p.goto(URL0 + '?vocacion'); await p.waitForFunction(() => window.__cv); await p.click('#redUnirse'); await p.click('#elige .artista'); await p.click('#elige .cantante');

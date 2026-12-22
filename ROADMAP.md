@@ -10,7 +10,7 @@ Matías juega la Alfa en el 3001 (plaza, metro, malls y torre médica) y dice c�
 - **Personajes:** seis vocaciones con habilidades en red, 4 trajes cada una y Rubén nuevo en el refugio.
 - **Enemigos:** diez Pesadillas, cinco jefes y tres comunidades armadas; buscan camino y varían sus ataques.
 - **Juego:** mochila en cuadrícula, saqueo con elección, alijo, aire, desmayo, sigilo, puertas, Torre Maipú por puestos y misión de la torre médica.
-- **Red:** hasta 4 jugadores, guardado de quien crea la partida y duelo 1 contra 1 en bruto.
+- **Red:** hasta 4 jugadores, la partida la guarda quien la crea y el personaje, cada uno y duelo 1 contra 1 en bruto.
 - **Acabado:** texturas del metro con fotos, postproceso y medidor F3.
 
 Casi todo está **por jugar**: falta que Matías lo apruebe.
@@ -38,6 +38,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 14. Antes de la vocación (2026-12-21): eliges mujer u hombre y nombre, y Rubén te da la vocación y el traje en PM-01; por jugar (`docs/personajes.md`).
 15. Reacción a los disparos (2026-12-21): criaturas y jefes se doblan, quedan heridos donde pega la bala, tropiezan y pierden partes; por jugar (`docs/enemigos.md`).
 16. Radio de Rubén que reacciona (2026-12-21): jefe cerca, poco filtro, compañero caído y comentarios contados; por jugar (`docs/personajes.md`).
+17. Personaje propio (2026-12-22): cada uno guarda los suyos y entra con ellos a cualquier partida, también como invitado; por jugar (`docs/red.md`).
 
 ## Pendientes chicos
 - Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).
