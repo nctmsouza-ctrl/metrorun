@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 100 KB, 1118 líneas
+## js/config.js — 100 KB, 1121 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -668,9 +668,9 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 6 KB, 62 líneas
+## js/mundo/tunel-l5.js — 8 KB, 76 líneas
 _muros, techo y cierres_
-`CN_:6` `tunelArma:10`
+`CN_:6` `tunelArma:10` `TELA:52`
 
 ## js/mundo/metro-base.js — 28 KB, 560 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
@@ -773,9 +773,9 @@ _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
 
-## js/core/audio-muestras.js — 10 KB, 135 líneas
+## js/core/audio-muestras.js — 10 KB, 136 líneas
 _criaturas_
-`MUE_SFX:6` `MUE_SIN:17` `MUE_SOLO:18` `MUE:19` `mueCarga:21` `mueBaja:26` `mueToca:32` `muestra:41` `muePaso:55` `mueBotin:61` `MUE_TIRO:64` `MUE_CARGA:68` `MUE_FIERRO:69` `muePasoArma:70` `muePegaBala:71` `mueArma:77` `mueLugar:96` `mueAmbiente:105` `mueCuerpo:117` `updMuestras:131`
+`MUE_SFX:6` `MUE_SIN:17` `MUE_SOLO:18` `MUE:20` `mueCarga:22` `mueBaja:27` `mueToca:33` `muestra:42` `muePaso:56` `mueBotin:62` `MUE_TIRO:65` `MUE_CARGA:69` `MUE_FIERRO:70` `muePasoArma:71` `muePegaBala:72` `mueArma:78` `mueLugar:97` `mueAmbiente:106` `mueCuerpo:118` `updMuestras:132`
 
 ## js/juego/estado.js — 6 KB, 107 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -796,9 +796,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:25` `updRadio:29`
 
-## js/juego/ruben-radio.js — 12 KB, 145 líneas
+## js/juego/ruben-radio.js — 13 KB, 149 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:57` `rubenDice:61` `rubenRadioArmar:67` `rubenHolo:74` `rubenVoz:89` `rubenRadioNueva:93` `rubenSalida:109` `rubenAsigna:111` `rubenTorreLista:119` `rubenPiso:121` `rubenJefes:128` `rubenPaso:136`
+`RUBEN_GUION:8` `RUBEN_RADIO:60` `rubenDice:64` `rubenRadioArmar:70` `rubenHolo:77` `rubenVoz:92` `rubenRadioNueva:96` `rubenSalida:112` `rubenAsigna:114` `rubenTorreLista:123` `rubenPiso:125` `rubenJefes:132` `rubenPaso:140`
 
 ## js/juego/ruben-atento.js — 9 KB, 105 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -880,9 +880,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 15 KB, 256 líneas
+## js/juego/avanzadas.js — 16 KB, 260 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:78` `avzTermina:85` `avzOla:108` `avzRuta:124` `avzGuiar:133` `avanzadaPaso:148` `LUZ_:188` `avzVoto:191` `avzCuenta:198` `avzVotoPaso:205` `avzCasa:207` `avzRuido:215` `avzLlama:226` `avzJefe:227` `avanzadaCalmar:235` `avanzadaEncender:244` `avanzadaSegura:251`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:78` `avzTermina:85` `avzOla:108` `avzRuta:124` `avzGuiar:133` `avanzadaPaso:148` `LUZ_:188` `avzVoto:191` `votoGana:198` `avzCuenta:204` `avzVotoPaso:209` `avzCasa:211` `avzRuido:219` `avzLlama:230` `avzJefe:231` `avanzadaCalmar:239` `avanzadaEncender:248` `avanzadaSegura:255`
 
 ## js/juego/jefe-fases.js — 7 KB, 94 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -948,9 +948,9 @@ _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
 `PT_VECINOS:6` `TVE:8` `torreVecinosPaso:11`
 
-## js/juego/humanos.js — 28 KB, 456 líneas
+## js/juego/humanos.js — 28 KB, 457 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
-`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:125` `humanosNoche:138` `humGrupos:168` `humSt:180` `humMira:185` `humContacto:201` `humDispara:213` `humVoz:245` `humCubre:252` `humIr:277` `humMirarA:296` `humanoPiensa:299` `humanoModeloDatos:423` `humanoPrepara:424` `humanoGolpe:433` `humanoApunta:445`
+`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:125` `humanosNoche:138` `humGrupos:168` `humSt:180` `humMira:185` `humContacto:201` `humDispara:213` `humVoz:245` `humCubre:252` `humIr:277` `humMirarA:296` `humanoPiensa:299` `humanoModeloDatos:423` `humanoPrepara:424` `humanoGolpe:433` `humanoApunta:446`
 
 ## js/juego/noche.js — 8 KB, 141 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
@@ -976,9 +976,13 @@ _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se ten
 _lo guardado con el alijo, sin nada que no valga_
 `ZUSO:7` `zonasUsoGuardado:10` `alijoEntra:15` `trenManda:25` `zonasReloj:30` `zonaDon:37` `descansa:40` `descansoPaso:42`
 
-## js/juego/conductor.js — 11 KB, 167 líneas
+## js/juego/topos.js — 4 KB, 57 líneas
+_¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
+`TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:24` `topoSaca:32` `topoVuelta:34` `topoPaso:39`
+
+## js/juego/conductor.js — 12 KB, 176 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:11` `nuevoConductor:15` `SIN_ALIADOS:34` `aliados:35` `aliadoDuele:40` `conCajas:42` `conLugar:50` `conUsar:62` `conEscolta:71` `conManos:73` `conLimpia:85` `conTopos:88` `conOla:98` `conPaso:109` `conDonPaso:128` `conTareas:146` `CON_PRUEBAS:164` `CON_ENTRA:166`
+`CON_FASE:12` `nuevoConductor:16` `SIN_ALIADOS:35` `aliados:36` `aliadoDuele:41` `conCajas:43` `conLugar:51` `conUsar:64` `conEscolta:74` `conManos:76` `conLimpia:88` `conTopos:91` `conOla:101` `conPaso:112` `conDonPaso:133` `conTareas:151` `CON_ENTRA:170` `CON_PRUEBA:171` `conPrueba:174`
 
 ## js/juego/tablero.js — 8 KB, 82 líneas
 _en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primer_
@@ -1083,9 +1087,9 @@ _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
 `AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:174` `avzZumbido:204` `avzPanel:210` `avanzadasMinimapa:222` `avzContar:233` `updAvanzadas:265`
 
-## js/juego/luz-vista.js — 6 KB, 90 líneas
+## js/juego/luz-vista.js — 7 KB, 98 líneas
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
-`LUZV:7` `LUZ_DA:10` `luzVota:12` `votoPanel:20` `luzSuceso:29` `luzFocos:43` `luzAvenida:53` `enfLinterna:62` `enfLuz:67` `updLuz:85`
+`ENF_PRENDE:7` `LUZ_DA:10` `luzVota:12` `votoPanel:20` `luzSuceso:29` `luzFocos:41` `luzAvenida:51` `enfLinterna:60` `enfLuz:65` `luzProbar:85` `updLuz:93`
 
 ## js/juego/golpes-vista.js — 17 KB, 181 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
@@ -1166,9 +1170,13 @@ _un cuadro (lo llama el bucle)_
 _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 `RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:39` `rescPaciente:47` `updRescates:62` `rescMapa:86`
 
-## js/juego/conductor-vista.js — 16 KB, 212 líneas
+## js/juego/topos-vista.js — 7 KB, 91 líneas
+_"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
+`TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:68` `updTopos:86`
+
+## js/juego/conductor-vista.js — 17 KB, 216 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
-`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:68` `conViaja:70` `conductorInstalar:76` `conHace:107` `conRed:112` `conSuceso:119` `conPaga:139` `conCuerpo:146` `conPon:150` `conGente:156` `updConductor:176` `conTren:203`
+`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:68` `conViaja:70` `conductorInstalar:76` `conHace:108` `conRed:113` `conSuceso:120` `conPaga:141` `conCuerpo:148` `conPon:152` `conGente:158` `updConductor:178` `conTren:205`
 
 ## js/juego/zonas-vista.js — 7 KB, 103 líneas
 _al hablarle a alguien: true si era para entregarle la misión_

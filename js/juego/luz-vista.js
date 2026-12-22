@@ -13,7 +13,7 @@ function luzVota(id){
   if(enRed){misionPide("torre","voto",id);return;}
   const r=avanzadaUsar(AVZ.a,players[0],"voto",id);if(typeof r==="string")avzNo(r);else avzContar(r);
 }
-const votoEl=document.createElement("div");votoEl.id="votoLuz";votoEl.hidden=true;
+const votoEl=document.createElement("div");votoEl.id="votoLuz";votoEl.className="votoSala";votoEl.hidden=true;
 votoEl.innerHTML='<h3>ALCANZA PARA UN SOLO LADO</h3>'+LUZ_LADOS.map(k=>'<p data-k="'+k+'"><b>'+LUZ_DA[k][0]+'</b><span>'+LUZ_DA[k][1]+'</span></p>').join("")+'<small></small>';
 stage.append(votoEl);
 const votoTit=Object.fromEntries(LUZ_LADOS.map(k=>[k,votoEl.querySelector(`[data-k=${k}] b`)])),votoNota=votoEl.querySelector("small");

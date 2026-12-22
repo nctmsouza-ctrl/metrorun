@@ -183,13 +183,13 @@ function humSt(o){
 }
 // a quién ve e ahora: jugadores, infectados y gente de otras comunidades. El más amenazante: el más cerca, con preferencia por el que ya tenía
 function humMira(e,h){
-  let best=null,bk=Infinity;const V=HU.vision,cur=h.g.obj;
+  let best=null,bk=Infinity;const V=HU.vision,cur=h.g.obj,paz=COMUNIDADES[h.ci].cfg.paz; // paz(j): a ese no lo atacan (Los Topos, topos.js)
   const prueba=(o,st,mul)=>{
     const d=Math.hypot(st.x-e.x,st.z-e.z);if(d>V*mul)return;
     const ve=d<5||enemyCanSee(e,d,st);if(!ve)return;
     const k=d*(o===cur?0.7:1)*(o.st&&!o.npc?0.9:1);if(k<bk){bk=k;best=o;}
   };
-  for(const j of players)if(!jugadorFuera(j))prueba(j,j.st,1);
+  for(const j of players)if(!jugadorFuera(j)&&!(paz&&paz(j)))prueba(j,j.st,1);
   for(const o of enemies){
     if(o===e||o.hp<=0)continue;
     if(o.hu){if(o.hu.ci!==h.ci)prueba(o.px,o.px.st,0.9);}
@@ -434,6 +434,7 @@ function humanoGolpe(e,dmg,kb,zona,j){
   const h=e.hu,W=humW();
   if(zona===1)dmg*=CONFIG.combate.cabeza||2;
   if(h&&h.g&&j){
+    const G=COMUNIDADES[h.ci].cfg.golpeado;if(G&&j.st&&!j.npc)G(e,j);
     h.supr=W.t+1.6;
     if(humVivo(j)&&(h.g.est!=="combate"||!h.g.obj||!humVivo(h.g.obj)))humContacto(e,h,j,W.t); // le dispararon: sabe de dónde
     else if(j===h.g.obj){h.g.ultT=W.t;const s=humSt(j);h.g.ult={x:s.x,y:s.y,z:s.z};}

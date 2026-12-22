@@ -22,7 +22,7 @@ function tabConductor(A,m){
     estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, la torre médica.",
     ahora:()=>p.fase<=F.tunel?"Entren al túnel por el final del andén de PM-01 y lleguen al tren varado, 150 m adentro.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
-      :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&"traigan la zapata colectora"].filter(Boolean).join(" y ")+".",
+      :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
     paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};
 }
 function tabRescate(A,m,o){
@@ -63,10 +63,10 @@ function tabPosta(A,m){
     estado:p.fase===2?"falta":p.fase===1?"va":"hay",antes:"La cámara está juntando otra carga. Vuelvan en unos minutos.",
     ahora:()=>p.fase===1?"Lleven las vacunas a la posta sin pisar el suelo.":"Saquen la conservadora de la cámara y crucen por los toldos.",paga:()=>"+"+POS_.xp+" XP y "+nombreDe(POS_.da)};
 }
-// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno»
-const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));return T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
-const tableroLista=(A,m)=>[...tabPrimeras(A,m),...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
-  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),tabEstanque(A,m),tabPosta(A,m)];
+// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo
+const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));return K.estado==="hecha"?[T,K,tabEstanque(A,m),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
+const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),tabPosta(A,m)];};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabSePuede(q))||L.find(tabSePuede);

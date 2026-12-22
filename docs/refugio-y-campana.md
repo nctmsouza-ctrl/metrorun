@@ -60,7 +60,9 @@ Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entr
 3. **En el refugio pide:** despejar tres derrumbes (mantener E; cada uno llama una ola; jugando solo ayuda una cuadrilla del refugio) y traer la zapata colectora del campamento de Los Topos (7), al fondo.
 4. **Cierre:** prueba el tren y queda en PM-01. Se guarda `conductor.fase = 7`, que es lo que mirará el viaje rápido.
 
-Probar directo: `?mision=conductor` (boca del túnel) o `?mision=conductor-refugio` (con él ya a salvo); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
+**Los Topos (2026-12-22, por jugar):** la zapata es la luz de su campamento. Antes de decidir no atacan hasta que alguien pasa la entrada. Ahí la sala vota: E cambiarla (`CONFIG.conductor.trato.pide`, sale del alijo; el túnel queda con luz y no atacan) o Q quitársela (campamento y túnel a oscuras, y hostiles al volver). Tomarla a escondidas o dispararles cuenta como quitársela; dispararles después rompe el trato. Se guarda con la partida (`conductor.trato`); las partidas que ya tenían la zapata no deciden. Es solo de esta misión, no una alianza. La pista del runner con bengalas la dice un Topo si hay trato, y está dibujada en el muro. Al terminar, el tren queda prendido en el andén, y el tablero y Rubén apuntan a la Cámara de Bombeo. Reglas en `js/juego/topos.js`, pantalla en `topos-vista.js`. Pendiente: al llegar, el tren atraviesa el muro del fondo del andén.
+
+Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con él ya a salvo), `conductor-topos` (cerca del campamento, con lo del trato en el alijo), `conductor-quita` y `conductor-cambio` (el túnel después de cada decisión); no tocan la partida guardada. Pruebas: `node tests/conductor.js`, `node tests/red-conductor.js`.
 
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).

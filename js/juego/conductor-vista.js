@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/conductor-vista.js — «Último turno» en pantalla: don Washington, los derrumbes, la zapata colectora, la cuadrilla del refugio,
    la prueba del tren y lo que dicen Rubén y el conductor por radio (reglas en conductor.js, túnel en tunel-l5.js).
-   Con ?mision=conductor se parte en la boca del túnel, y con ?mision=conductor-refugio, con él ya a salvo en PM-01: no guarda nada.
+   Los Topos y su zapata, en topos-vista.js. Atajos: CON_PRUEBA (conductor.js); con ellos no se guarda nada.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const CON={p:nuevoConductor(),g:null,mano:null,quedan:0,tr:0,golpe:4,puso:0};
@@ -21,7 +21,7 @@ function conTrenArma(){
   const C=document.createElement("canvas"),k=C.getContext("2d"),R=aRand(515);C.width=C.height=256;k.fillStyle="#fff";k.fillRect(0,0,256,256);
   for(let i=0;i<90;i++){const x=R()*256,h=30+R()*200,q=k.createLinearGradient(0,0,0,h);q.addColorStop(0,"rgba(70,52,36,"+(0.1+R()*0.25)+")");q.addColorStop(1,"rgba(70,52,36,0)");k.fillStyle=q;k.fillRect(x,0,1+R()*5,h);}
   const q=k.createLinearGradient(0,150,0,256);q.addColorStop(0,"rgba(40,36,32,0)");q.addColorStop(1,"rgba(40,36,32,.6)");k.fillStyle=q;k.fillRect(0,150,256,106);
-  const mugre=new THREE.CanvasTexture(C);mugre.colorSpace=THREE.SRGBColorSpace;
+  const mugre=new THREE.CanvasTexture(C);
   const blanco=mate(0xd6d8d2,{map:mugre}),azul=mate(0x1f5fa8,{map:mugre}),gris=mate(0x8d9396,{map:mugre,metalness:0.3,roughness:0.5}),negro=mate(0x16181b),rojo=mate(0x7a1512),vidrio=mate(0x0c1216,{roughness:0.15,metalness:0.4}),F={luz:luz(0xffdca0),faro:luz(0xfff0c8),baliza:luz(0xff9a20)};
   F.baliza.fog=false;
   for(let i=0;i<T.coches;i++){
@@ -50,7 +50,7 @@ function conTrenArma(){
   for(const [m,L_] of P){const o=new THREE.InstancedMesh(geo,m,L_.length);L_.forEach(([x,y,z,w,h,d,rx],i)=>o.setMatrixAt(i,m4.compose(new THREE.Vector3(x,y,z),q4.setFromEuler(e4.set(rx,0,0)),new THREE.Vector3(w,h,d))));o.computeBoundingSphere();o.castShadow=o.receiveShadow=true;g.add(o);}
   // letrero de destino
   const D=document.createElement("canvas"),t=D.getContext("2d");D.width=512;D.height=64;t.fillStyle="#0c0d0e";t.fillRect(0,0,512,64);t.fillStyle="#ffb040";t.font="bold 44px monospace";t.textAlign="center";t.textBaseline="middle";t.fillText("PLAZA DE MAIPÚ",256,34);
-  const tx=new THREE.CanvasTexture(D);tx.colorSpace=THREE.SRGBColorSpace;const l=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.21),new THREE.MeshBasicMaterial({map:tx}));l.position.set(0,2.98,f+0.13);g.add(l);
+  const tx=new THREE.CanvasTexture(D),l=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.21),new THREE.MeshBasicMaterial({map:tx}));l.position.set(0,2.98,f+0.13);g.add(l);
   return{g,...F,letrero:l.material};
 }
 // n: cuánta corriente tiene, de 0 a 1 · b: baliza
@@ -60,15 +60,15 @@ function conTrenLuz(v,n,faro,b){v.luz.emissiveIntensity=n;v.faro.emissiveIntensi
 function conductorEmpezar(){ // la llama startGame
   conLimpia(CON.p);
   const q=conPide();
-  CON.p=q?conPrueba(q):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
+  CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  if(q&&!enRed)conViaja(q==="conductor");
+  if(q&&!enRed)conViaja(q!=="conductor-refugio",conPruebaEn(q));
 }
 function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p)});}
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
-function conViaja(entra){
-  if(entra){escenas.go("superficie",{instant:true,spawn:{x:CON_ENTRA[0],y:CON_ENTRA[1],z:CON_ENTRA[2],yaw:CON_ENTRA[3]}});return;}
+function conViaja(entra,a=CON_ENTRA){
+  if(entra){escenas.go("superficie",{instant:true,spawn:{x:a[0],y:a[1],z:a[2],yaw:a[3]}});return;}
   const A=CN_.anden;escenas.go("metro-pm01",{zone:"base",instant:true});respawnAt(A.x,A.y+0.05,A.z+2,Math.PI);
 }
 
@@ -81,12 +81,13 @@ function conductorInstalar(){ // una vez, al crear las escenas
   A.push({x:CN_.anden.x,y:CN_.anden.y+0.3,z:CN_.anden.z,r:CN_.anden.r,height:2.2,pm:2,txt:"ENTRAR AL TÚNEL PONIENTE",si:conAbierta,fn:()=>conViaja(true)});
   USE.push({x:conX(3.4),y:0.3,z:conZ(1.5),r:2.6,height:2.2,pm:3,txt:"VOLVER AL ANDÉN DE PM-01",fn:()=>conViaja(false)});
   // lo que se usa una vez (fn) o se hace manteniendo la tecla (mano)
-  const uso=(L,que,id,txt,mano)=>{const u={x:0,y:0,z:0,r:2,height:2.2,propia:true,txt,si:()=>{const q=conLugar(p(),yo(),que,id);if(!q)return false;u.x=q.x;u.y=q.y+0.3;u.z=q.z;u.r=q.r;if(mano)u.txt=mano();return true;},
-    fn:()=>{conHace(que,id);if(mano)CON.mano={u,id};}};L.push(u);};
+  const uso=(L,que,id,txt,mano)=>{const u={x:0,y:0,z:0,r:2,height:2.2,propia:true,txt,si:()=>{const q=conLugar(p(),yo(),que,id);if(!q)return false;u.x=q.x;u.y=q.y+0.3;u.z=q.z;u.r=q.r;if(!txt)u.txt=mano();return true;},
+    fn:()=>{conHace(que,id);if(mano)CON.mano={u,id};}};L.push(u);return u;};
+  toposInstalar(uso);
   uso(USE,"cabina",undefined,"ABRIR LA CABINA");
   uso(USE,"toma","don","",()=>"MANTENER · LEVANTAR A DON WASHINGTON · "+Math.round((enRed?CON.lev||0:p().don.lev/CN_.don.levanta)*100)+" %");
   CN_.derrumbes.forEach((_,i)=>uso(USE,"toma","d"+i,"",()=>"MANTENER · PALANQUEAR EL DERRUMBE · "+Math.round(p().derr[i]*100)+" %"));
-  uso(USE,"zapata",undefined,"LLEVAR LA ZAPATA COLECTORA");
+  uso(USE,"zapata",undefined,"",()=>"LLEVAR LA ZAPATA"+(p().trato==="cambio"||p().pieza?" COLECTORA":" · SE QUEDAN SIN LUZ"));
   uso(A,"entrega",undefined,"ENTREGARLE LA ZAPATA A DON WASHINGTON");
   uso(A,"prueba",undefined,"PROBAR EL TREN CON DON WASHINGTON");
   // cascote: se va achicando a medida que se despeja
@@ -106,38 +107,39 @@ function conductorInstalar(){ // una vez, al crear las escenas
 }
 function conHace(que,id){
   if(enRed){misionPide("conductor",que,id);return;}
-  const r=conUsar(CON.p,players[0],que,id);if(r)conSuceso({...r,mio:true});
+  const r=conUsar(CON.p,players[0],que,id,ciclo.alijo);if(r)conSuceso({...r,mio:true});
 }
 // llegó del servidor
 function conRed(r){
-  const p=CON.p,{don,quedan,...q}=r;
-  Object.assign(p,q);p.lleva=conMio(q.lleva);CON.quedan=quedan;conCajas(p);
+  const p=CON.p,{don,quedan,votos,...q}=r;
+  Object.assign(p,q);p.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));p.lleva=conMio(q.lleva);CON.quedan=quedan;conCajas(p);
   if(don){const s=p.don.st;s.x=don[0];s.z=don[1];s.face=don[2];p.don.anda=!!don[3];p.don.cae=don[4];CON.lev=don[5];}
 }
 
 /* ---- lo que pasó ---- */
 function conSuceso(e){
+  if(topoSuceso(e))return;const p=CON.p;
   switch(e.t){
     case"entra":rubenDice("co_entra");break;
     case"sitio":rubenDice("co_sitio",true);break;
     case"ola":sfx("clamor",{v:0.9});rubenDice("co_ola",true);break;
     case"limpio":rubenDice("co_limpio",true);donDice("¿Se fueron? Golpeen dos veces si son gente.");break;
-    case"abre":sfx("clang");donDice("Washington Cáceres, conductor de la Línea 5. Estoy de turno desde que empezó esto, así que disculpen la facha.");rubenDice("co_escolta",true);break;
+    case"abre":sfx("clang");donDice("Washington Cáceres, conductor de la Línea 5. Estoy de turno desde que empezó esto, así que disculpen la facha.");donDice("El Giuliano Donoso dijo que volvía antes del cambio de turno. ¿Viene con ustedes?");rubenDice("co_escolta",true);break;
     case"cae":sfx("plaf");toast("DON WASHINGTON CAYÓ · LEVÁNTALO","#ff8a6a",true);donDice("¡Me dieron! ¡No me dejen aquí!",true);break;
     case"dePie":sfx("recoge");donDice("Ya, ya. He tenido peores lunes.");break;
     case"muere":rubenDice("co_muere",true);break;
     case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado.");rubenDice("co_pide",true);break;
     case"campo":rubenDice("co_campo",true);break;
-    case"toma":sfx("recoge");if(e.mio)rubenDice("co_zapata",true);else toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
+    case"toma":sfx("recoge");if(e.apaga){sfx("chispa",{v:0.9});rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
     case"suelta":toast("LA ZAPATA QUEDÓ BOTADA","#ff8a5a",true);break;
-    case"entrega":sfx("clang");donDice("Esta es. Con esto vuelve a tomar corriente.");if(e.listo)rubenDice("co_listo",true);break;
+    case"entrega":sfx("clang");donDice(p.trato==="cambio"?"¿Se la cambiaron? Mire usted. Yo les pasé por el lado toda la vida y nunca les toqué la bocina.":"Esta es. Está tibia todavía. ¿Y ellos con qué se quedaron? No, no me digan.");if(e.listo)rubenDice("co_listo",true);break;
     case"libre":sfx("rompe",{v:1.2});if(e.listo)rubenDice("co_listo",true);else toast("VÍA DESPEJADA · "+e.n+" DE 3","#83ffd7");break;
     case"prueba":CON.tr=0.01;sfx("radio");donDice("Atención, pasajeros: este tren va a partir. No se apoyen en las puertas.");break;
     case"lista":if(enRed?e.xp:true)conPaga(e.xp||CN_.xp);break;
   }
 }
 function conPaga(xp){
-  rubenDice("co_vence",true);donDice("Este es mi último turno. Pero todavía no termina.");
+  rubenDice("co_vence",true);donDice(CON.p.trato==="cambio"?"Pasé frente al campamento y me hicieron señas con una ampolleta. Este es mi último turno, pero todavía no termina.":CON.p.trato==="quita"?"Pasé frente al campamento. Todo negro. Bajé las luces, por respeto. Este es mi último turno, pero todavía no termina.":"Este es mi último turno. Pero todavía no termina.");rubenAsigna();
   const b=enMano();if(b)recogido([...darBotin(b,CN_.da),...darBotin(b,tirarBotin(CN_.tabla,CN_.tiradas,simRnd))]);
   addXP(xp);sfx("recoge");conductorGuardar();
 }
@@ -194,18 +196,20 @@ function updConductor(dt){
   });
   // mientras está encerrado, golpea los rieles
   if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);[0,180,360,900,1080].forEach(ms=>setTimeout(()=>tone(880,610,0.12,"triangle",0.05*v),ms));}
-  // varado: baliza que parpadea y la última batería en ventanas y focos; al probarlo, prende entero
-  const llena=p.fase===F.hecha?1.4:p.fase===F.prueba?(Math.sin(t*37)>-0.3?1.2:0.1):0,poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
-  G.varado.g.visible=aca;if(aca)conTrenLuz(G.varado,llena||poca,llena||poca*1.6,llena?0:t%1.3<0.35?3:0.15);
-  conTren(dt,metro);
+  // varado: baliza que parpadea y la última batería en ventanas y focos. Desde la prueba ya no está en el túnel, sino en el andén
+  const poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
+  G.varado.g.visible=aca&&p.fase<F.prueba;if(G.varado.g.visible)conTrenLuz(G.varado,poca,poca*1.6,t%1.3<0.35?3:0.15);
+  updTopos(p,aca);conTren(dt,metro);
 }
-// la prueba: llega al andén, espera y se devuelve al túnel
+// la prueba: llega al andén prendido y ahí se queda, con las luces del andén encima. Solo falta mientras don Washington anda afuera (A.viaje)
 function conTren(dt,metro){
-  const g=CON.g.tren;if(!(CON.tr>0)){g.visible=false;return;}
-  const a=CON.tr,b=CON.tr+=dt,z0=-185,z1=-84,pasa=k=>a<k&&b>=k;
-  if(metro){if(pasa(3))sfx("tren",{v:1.2});if(pasa(11.5))sfx("clang");if(pasa(19))sfx("tren",{v:0.9});}
-  g.visible=b>3&&b<27;g.position.set(8.5,-22.4,b<11?lerp(z0,z1,suave(clamp((b-3)/8,0,1))):lerp(z1,z0,suave(clamp((b-19)/8,0,1))));
-  const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
-  if(metro&&(b>3&&b<11||b>19&&b<24))st.shake=Math.max(st.shake||0,0.08);
-  if(b>27)CON.tr=0;
+  const g=CON.g.tren,p=CON.p,z0=-185,z1=-84,queda=p.fase===CON_FASE.hecha&&!(ciclo.alijo.viaje>0);
+  if(CON.tr>0){
+    const a=CON.tr,b=CON.tr+=dt,pasa=k=>a<k&&b>=k;
+    if(metro){if(pasa(3))sfx("tren",{v:1.2});if(pasa(11.5))sfx("clang");if(b>3&&b<11)st.shake=Math.max(st.shake||0,0.08);}
+    g.visible=b>3;g.position.set(8.5,-22.4,lerp(z0,z1,suave(clamp((b-3)/8,0,1))));
+    const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
+    if(b>12&&p.fase!==CON_FASE.prueba)CON.tr=0;return;
+  }
+  if(g.visible=queda&&metro){g.position.set(8.5,-22.4,z1);conTrenLuz(CON.g.anden,1.1,0.8,0);}
 }

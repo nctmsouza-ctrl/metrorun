@@ -27,14 +27,17 @@ const RUBEN_GUION={
   // misión 2, «Último turno»: el conductor (conductor-vista.js). Solo escritas
   asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren por el final del andén."},
   co_entra:{txt:"Ese golpeteo viene del tren varado, 150 metros adentro. Todavía le parpadea una baliza: síganla con la linterna y sin hacer ruido."},
-  co_sitio:{urge:1,txt:"Los Topos. Viven de lo que le sacan a los trenes, y tienen cercada la cabina. Cúbranse."},
+  co_sitio:{urge:1,txt:"Los Topos. Acá siempre se dijo que son ladrones, y no se me ocurrió dudarlo. Tienen cercada la cabina. Cúbranse."},
   co_ola:{urge:1,txt:"Con ese ruido despertaron al túnel. ¡Vienen por los dos lados!"},
   co_limpio:{txt:"No se mueve nadie más. Abran la cabina, con cariño."},
   co_escolta:{txt:"Tráiganlo a PM-01. Camina a paso de domingo y no se mueve si lo dejan solo, así que péguensele."},
   co_muere:{urge:1,txt:"Lo perdimos... No, esperen: sigue golpeando. Se volvió a encerrar en la cabina."},
-  co_pide:{txt:"Dice que el tren anda. Le faltan dos cosas: sacar los tres derrumbes de la vía y una zapata colectora, que tienen Los Topos en la subestación del fondo."},
-  co_campo:{urge:1,txt:"Ese es el campamento. Están todos en casa. La zapata tiene que estar en el mesón."},
+  co_pide:{txt:"Dice que el tren anda. Le faltan dos cosas: sacar los tres derrumbes de la vía y una zapata colectora. Hay una en la subestación del fondo, donde se meten Los Topos."},
+  co_campo:{urge:1,txt:"Esa es la subestación, y no está vacía. La zapata tiene que estar por ahí. Miren bien antes de entrar."},
   co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
+  co_trato:{txt:"Toda la vida diciéndoles ladrones y era una casa. Me lo trago yo solo, no se preocupen."},
+  co_quita:{txt:"La tienen. Y se les apagó todo, ¿cierto? Yo les decía ladrones a ellos... Ya. Tráiganla."},
+  asigna_bombeo:{txt:"Lo que sigue en el tablero es la nota de Marín: la bomba de la Cámara 3, a medio armar. Vayan cuando quieran, que el agua todavía alcanza."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
@@ -108,13 +111,14 @@ const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesP
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
 function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
-function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz y «Último turno»
+function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno» y la Cámara de Bombeo
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera)rubenDice("asigna_catalina");return;}
     rubenDice("asigna_torre");rubenDice("rumbo_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
+  else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea

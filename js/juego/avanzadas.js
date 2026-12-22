@@ -194,12 +194,16 @@ function avzVoto(a,j,id,js){
   if(a.votos.get(j.id)!==id){a.votos.set(j.id,id);ev.push({t:"voto",j,id,primero});}
   avzCuenta(a,js,false,ev);return ev;
 }
+// lo que decide la sala entre dos lados, o "" si todavía falta (también lo usa el trato con Los Topos, topos.js)
+function votoGana(votos,js,fin,lados){
+  const V=[...votos.values()],[t,v]=lados.map(k=>V.filter(q=>q===k).length),mas=t>v?lados[0]:v>t?lados[1]:"",dueno=votos.get(js[0]?.id);
+  if(!V.length)return"";
+  return Math.max(t,v)>js.length/2?mas:fin?dueno||mas||V[0]:V.length>=js.length?mas||dueno||V[0]:"";
+}
 // más de la mitad decide al tiro (jugando solo, el primero). Con todos los votos, la mayoría. En empate, o si se acaba el tiempo, lo que votó el anfitrión
 function avzCuenta(a,js,fin,ev){
   for(const id of [...a.votos.keys()])if(!js.some(j=>j.id===id))a.votos.delete(id);
-  const V=[...a.votos.values()],[t,v]=LUZ_LADOS.map(k=>V.filter(q=>q===k).length),mas=t>v?"torre":v>t?"avenida":"",dueno=a.votos.get(js[0]?.id);
-  if(!V.length)return;
-  const g=Math.max(t,v)>js.length/2?mas:fin?dueno||mas||V[0]:V.length>=js.length?mas||dueno||V[0]:"";
+  const g=votoGana(a.votos,js,fin,LUZ_LADOS);
   if(g){a.luz=g;a.votos.clear();a.votoT=0;ev.push({t:"luz",id:g});}
 }
 function avzVotoPaso(a,dt,js,ev){if(avzVota(a)&&a.votos.size)avzCuenta(a,js,(a.votoT-=dt)<=0,ev);}

@@ -69,7 +69,7 @@ function misionUsar(m,j,[mis,que,dato],js,ev){
   if(mis!=="posta"&&mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(mis==="zona"){const r=zonaUsar(m.zona,redMundo.alijo,j,que,dato);if(r)ev.push(r);return;}
-  if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato);if(r)ev.push(r);return;}
+  if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato,redMundo.alijo);if(r)ev.push(r);return;}
   if(que==="suelta"){if(hay)hay.trabajos.delete(j.id);return;}
   if(que==="fin"){ // terminó su minijuego (dato 1: lo ganó). Nadie lo gana en un instante
     const w=hay&&hay.trabajos.get(j.id);
@@ -117,7 +117,7 @@ function redPasoMisiones(w,js,dt){
     if(p.fase===1&&!lleva){p.fase=0;p.frio=0;ev.posta.push({t:"perdida"});}
     else if(p.fase)for(const t of postaPaso(p,lleva||js[0],dt)){ev.posta.push({t,j:lleva});if(t==="pisa")emitNoise(lleva.st.x,lleva.st.z,POS_.ruido,"world");}
     conAbre(m.conductor,m.torre);
-    ev.conductor.push(...conPaso(m.conductor,dt,js));
+    ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     zonaDon(w.alijo,m.conductor.fase);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));

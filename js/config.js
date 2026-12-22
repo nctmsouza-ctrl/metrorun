@@ -920,6 +920,9 @@ const CONFIG = {
     derrumbes: [40, 78, 116],
     derrumbe: { lado: [-6, 1.4], fondo: 4, alto: 2.3, seg: 45, ayuda: 0.6, cerca: 7, cuadrilla: 1.6, r: 4.2, olas: [4, 5, 6] }, // seg: uno solo · ayuda: por cada compañero cerca · cuadrilla: jugando solo
     zapata: { lado: 9, d: 263, r: 2.2 },
+    // la zapata les da luz a Los Topos: quitársela o cambiarla (topos.js). d y r: dónde se conversa · linea: d desde donde ya no dejan pasar sin trato
+    // calma: s sin tiros cerca para que conversen · oye: m a los que un tiro cuenta · seg: s para votar desde el primer voto · pide: lo que sale del alijo
+    trato: { d: 232.5, r: 3, linea: 237, alto: 214, calma: 6, oye: 40, seg: 90, pide: { conservas: 3, abrigo: 2, circuit: 8 } },
     prueba: 18,                         // s que dura la prueba del tren
     xp: 420, da: { medkit: 2, cartucho: 2 }, tabla: "military", tiradas: 5
   },
