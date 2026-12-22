@@ -48,7 +48,7 @@ const TORMENTA=(function(){
     scene.fog.color.lerp(tmp,0.85*k);scene.background.copy(scene.fog.color);
     const dens=Math.max(scene.fog.density,lerp(scene.fog.density,C.densidad,k));
     scene.fog.density=dens;if(typeof GFU!=="undefined")GFU.fogD.value=dens;
-    ambL.color.lerp(tmp,0.35*k);hemiL.color.lerp(tmp,0.4*k);sunL.intensity*=1-0.55*k; // el sol se apaga detrás del polvo
+    ambL.color.lerp(tmp,0.35*k);hemiL.color.lerp(tmp,0.4*k);sunL.intensity*=(1-0.55*k)*(1-0.7*CINE_FX.on); // el sol se apaga detrás del polvo
     const cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
     GR.o.visible=VE.o.visible=true;
     mueve(GR,24,9,C.velGranos||11,dt,cx,cy-3,cz);

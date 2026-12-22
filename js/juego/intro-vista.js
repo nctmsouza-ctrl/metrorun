@@ -91,7 +91,12 @@ function introArma(){
   G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
   return G;
 }
-function introFuera3D(){CINE_FX.on=0;CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){CINE_FX.on=0;CINE_FX.rayo=0;introCosasFuera();CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+// se guarda todo lo de la escena, y mi cuerpo vuelve a ser el de siempre
+function introCosasFuera(){
+  INT_LUCES.length=0;introLente(camera.fov,INT_CERCA);CUERPO.head.scale.setScalar(1);if(CUERPO.gunM)CUERPO.gunM.scale.setScalar(1);introSuelta(CUERPO);const G=INT.g;if(!G)return;
+  for(const b of G.suelo||[])b.visible=false;if(G.radio){G.radio.visible=false;G.radio.userData.cred.visible=false;}
+}
 function introCuerpo(k,voc,traje){
   voc=INT_CUERPO[voc]||voc;const G=introArma();if(G[k]&&G[k].K.voc!==voc){G[k].K.player.removeFromParent();G[k]=null;} // otra partida, con otras vocaciones
   if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
@@ -102,19 +107,28 @@ function introCuerpo(k,voc,traje){
 function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";introCred.hidden=true;}}
 // los párpados. a: 0 cerrados, 1 abiertos
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
-/* ---- la huida ---- [parte de la ruta, evento, qué dice]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
+/* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
-  [0,"corre",()=>"Si escuchas esto, vas por mi ruta. "+teclaVe("ShiftLeft")+" y no aflojes. Sigue mis bengalas."],
-  [0.06,"salta",()=>"¡Las ondas se saltan, "+teclaVe("Space")+"! Y pasa por mis bengalas: te dejé aire en cada una."],
-  [0.17,"desliza",()=>"Si grita y viene un rayo alto, "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
+  [0,"corre",()=>"Te escucho respirar. Bien. "+teclaVe("ShiftLeft")+" y no aflojes. Elisa dejó bengalas prendidas hasta mi puerta: síguelas."],
+  [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y pasa por las bengalas, que ahí hay aire."],
+  [0.17,"desliza",()=>"Si la oyes gritar, viene un rayo alto. "+teclaVe("KeyC")+" y te deslizas por debajo. ¡No te pares!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
-  [0.66,"corte",()=>"Ya casi. ¿Ves la luz celeste? Ese es el portón. Si llegas antes que nosotros, dile a Rubén que..."],
-  [0.85,"ruben",()=>"Acá Rubén, de PM-01. Alguien viene corriendo. El portón se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
+  [0.66,"elisa",()=>"Elisa, ¿me copias? ... Elisa. ... Tú sigue. ¿Ves la luz celeste? Ese es mi portón."],
+  [0.85,"ruben",()=>"Ya te veo. El portón se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
+// entre medio, si uno se desvía o se queda parado, él lo corrige. Los segundos van en CONFIG.intro.guia
+function introGuia(dt,u){
+  const C=INT_.guia,G=INT.guia||(INT.guia={mal:0,quieto:0,calla:C.calla,x:st.x,z:st.z}),v=Math.hypot(st.x-G.x,st.z-G.z)/Math.max(dt,1e-3);G.x=st.x;G.z=st.z;
+  let d=introYaw(introEn(Math.min(INT_TOTAL,u+C.mira)).a)-cam.yaw;d-=Math.round(d/6.2832)*6.2832; // + es a la izquierda
+  G.mal=Math.abs(d)>C.giro?G.mal+dt:0;G.quieto=v<1.2?G.quieto+dt:0;
+  if((G.calla-=dt)>0||RADIO.va||RADIO.cola.length)return;
+  const x=introCorrige(d,G.mal>C.tarda,G.quieto>C.quieto);if(x){G.calla=C.calla;G.mal=G.quieto=0;introRadio(x,"#ffcf8a","RUBÉN");}
+}
+const introCorrige=(d,mal,quieto)=>mal?Math.abs(d)>2.3?"¡Para el otro lado! ¡Date la vuelta!":d>0?"Por ahí no. ¡A tu izquierda!":"Por ahí no. ¡A tu derecha!":quieto?"No te oigo correr. ¡Muévete!":"";
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
-  introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
-  INT.corrio=true;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
+  introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;CINE_FX.rayo=0;introCosasFuera();INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
+  INT.corrio=true;INT.guia=null;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=0.22;
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
 }
@@ -136,9 +150,9 @@ function introHuye(dt){
   for(const [k,ev,f] of INT_RADIO)if(av>=k&&!D.has(ev)){
     if(ev!=="corre"&&INT.t<2.5)break;
     for(const q of INT_RADIO)if(q[0]<=k)D.add(q[1]);
-    introRadio(f(),ev==="ruben"?"#ffcf8a":ev==="corre"?"#ff5060":"#ffe2a8",ev==="ruben"?"RUBÉN":"GRABACIÓN");if(ev==="corte")INT.corte=3.4;
+introRadio(f(),"#ffcf8a","RUBÉN");
   }
-  if(INT.corte>0&&(INT.corte-=dt)<=0){introRadio("· · ·","#8a8f88","FIN DE LA CINTA");_noiseBurst(1.3,2600,"bandpass",0.5,0.12,700);} // se corta, y no se sabe más
+  introGuia(dt,introVa_m(st.x,st.z));
   // él queda donde lo alcanzaron, debajo de ellas
   if(Math.hypot(C.x-st.x,C.z-st.z)<70){const q=introElias(INT_.cine);E.K.rea=null;E.K.tiende=true;E.K.gesto=null;introSuelta(E.K);conPon(E,scene,q.x,groundYAt(q.x,q.z,0.5),q.z,E.s.face,dt);}else E.K.player.visible=false;
   introCuadrilla(INT_.cine,dt); // los otros cuatro, tirados donde cayeron
@@ -148,7 +162,7 @@ function introHuye(dt){
 }
 
 /* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la compuerta */
-const INT_LLEGA=[[1.2,()=>"¿Elisa? ¿Ya vienen de vuelta? ... No eres Elisa."],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
+const INT_LLEGA=[[1.2,()=>"Llegaste. ... ¿Y Elisa? ¿Viene detrás tuyo?"],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Esa es su radio. Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner eres tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
 function introLlegada(dt){
   const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}

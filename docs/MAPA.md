@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 107 KB, 1162 líneas
+## js/config.js — 107 KB, 1163 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -79,9 +79,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 19 KB, 242 líneas
+## js/core/postproceso.js — 19 KB, 243 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:138` `qCfg:144` `activeRainCount:145` `setQuality:146` `elegirCalidad:156` `mkRT:158` `resizePost:168` `pass:191` `renderPost:193`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:139` `qCfg:145` `activeRainCount:146` `setQuality:147` `elegirCalidad:157` `mkRT:159` `resizePost:169` `pass:192` `renderPost:194`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -1238,17 +1238,25 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _al hablarle a alguien: true si era para entregarle la misión_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:29` `zonaSuceso:34` `zonaEntrega:56` `zonaLinea:58` `zonaLineas:64` `zonaFaltan:75` `zonaMapa:79` `updZonasPM:87`
 
-## js/juego/intro-vista.js — 15 KB, 191 líneas
+## js/juego/intro-vista.js — 16 KB, 205 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCuerpo:95` `introPantalla:102` `introOjos:104` `INT_RADIO:106` `introRadio:114` `introCorre:115` `introAire:122` `introHuye:134` `INT_LLEGA:151` `introLlegada:152` `updIntro:163`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introCuerpo:100` `introPantalla:107` `introOjos:109` `INT_RADIO:111` `introGuia:119` `introRadio:128` `introCorre:129` `introAire:136` `introHuye:148` `INT_LLEGA:165` `introLlegada:166` `updIntro:177`
 
-## js/juego/intro-cuadrilla.js — 18 KB, 173 líneas
+## js/juego/intro-cuadrilla.js — 17 KB, 160 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `introAlcanza:25` `INT_FLAIL:40` `INT_MUERE:42` `INT_HACE:45` `INT_PASO_T:51` `introCuaVa:53` `introCuaUno:60` `introListos:66` `introCuaPon:72` `introCuaDonde:79` `introCuadrilla:80` `introCuaGolpe:111` `INT_OFICIO:121` `introNotas:126` `introTablero:127` `introTabMias:150` `introNotaPinta:161` `introCredencial:169`
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_MUERE:29` `INT_HACE:32` `INT_PASO_T:38` `introCuaVa:40` `introCuaUno:47` `introListos:53` `introCuaPon:59` `introCuaDonde:66` `introCuadrilla:67` `introCuaGolpe:98` `INT_OFICIO:108` `introNotas:113` `introTablero:114` `introTabMias:137` `introNotaPinta:148` `introCredencial:156`
 
-## js/juego/intro-cine.js — 22 KB, 205 líneas
-_la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan_
-`INT_PARA:10` `INT_CINE:12` `INT_TOMAS:13` `introBengala:16` `introCeniza:21` `introCenizaMueve:27` `INT_LUZ:33` `introLuz:34` `INT_FOCO:36` `introJeringa:38` `introGesto:44` `introYoGesto:61` `introManos:73` `introMira:115`
+## js/juego/intro-cuerpos.js — 21 KB, 195 líneas
+_el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
+`CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:41` `cinePosa:46` `cineLleva:66` `cineYo:78` `cineMiraA:109` `cineMeParo:114` `cineElisa:134`
+
+## js/juego/intro-luz.js — 7 KB, 60 líneas
+_una bengala: vara y dos halos_
+`INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:21` `introCenizaMueve:27` `INT_RAYOS:33` `introRelampago:34` `introJeringa:36` `introAparato:45` `introCredCuelga:59`
+
+## js/juego/intro-cine.js — 21 KB, 172 líneas
+_lo que se oye por la radio va con el nombre delante_
+`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:156`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

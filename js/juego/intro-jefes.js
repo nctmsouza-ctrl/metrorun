@@ -94,7 +94,7 @@ function introAparta(e,p,x,z,y,dt){
   }
   const l=Math.hypot(x-x0,z-z0),t=24*dt;return l>t?[x0+(x-x0)/l*t,z0+(z-z0)/l*t]:[x,z]; // de a poco: sin tirones
 }
-const INT_GRITA={ahogado:[24.6,"abre"],ariete:[22.6,"furia"],sudario:[20.6,"grita"],tendido:[23.6,"corona"],horapunta:[33.4,"despierta"]}; // en la escena, cada uno se hace notar
+const INT_GRITA={ahogado:[29.4,"abre"],ariete:[28.2,"furia"],sudario:[8.6,"grita"],tendido:[28.8,"corona"],horapunta:[37.9,"despierta"]}; // en la escena, cada uno se hace notar
 const INT_ALZA={ariete:0.87,tendido:0.87,ahogado:0.72,sudario:0.92,horapunta:0.7}; // s que demora en caer el golpe con que mata al suyo
 function introJefe(e,p,dt){
   const J=INT_.jefes[e.jk],Z=INT_.caza,a=introEstado(e),C=INT_.despierta;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;let v=0,x=e.x,z=e.z,mira;

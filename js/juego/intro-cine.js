@@ -1,204 +1,171 @@
-/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (43 s). Tiempos en segundos de INT.t:
-     0   desde mis ojos: Elisa me despierta       8   de lejos: ella conmigo, los otros cuatro sosteniendo la línea
-     13  me saca el filtro muerto, me pone el suyo y la inyección      22  se para, deja su credencial y mira a los cinco
-     26  cada jefe mata a uno de los cuatro (CONFIG.intro.caen, intro-cuadrilla.js)
-     33  Elisa corre hacia ellos para que la sigan  36,6  La Hora Punta la bota y la devoran      40,4  de pie y solo: la cámara llega a donde se juega
-   Las manos de Elisa llegan al punto exacto (introManos): nada flota ni se empuja el pecho. Dónde está ella desde que se para lo dice introElias (intro.js): ellas van al mismo punto
-   en todos los PC. Lo que se siente en pantalla (párpados, sordera) está en intro-vista.js. Lo de cine: foco por toma (CINE_FX, postproceso.js), su bengala roja que alumbra
-   (introLuz) y ceniza en el aire. Solo navegador. Script clásico. */
+/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (49,5 s). Tiempos en segundos de INT.t:
+     0     desde mis ojos: Elisa llega deslizándose y me sacude      7     la cámara sube: ellos dos, los cuatro disparando en círculo y los cinco jefes en la tormenta
+     10,6  me bota el filtro muerto, se saca el suyo y me lo calza   15,2  desde mis ojos, con su filtro      16,7  la jeringa · 18,45 la alza y cae con todo el peso
+     22    me entrega su radio, con Rubén al otro lado               27,2  se para entre ellos y yo           30,3  cada jefe mata a uno de los cuatro (CONFIG.intro.caen)
+     37,6  prende una bengala y se los lleva                         40,8  La Hora Punta la tapa: no se la ve morir     45  me paro, los miro y corro
+   Las posturas de los dos están en intro-cuerpos.js; bengalas, relámpagos y cosas, en intro-luz.js; los otros cuatro, en intro-cuadrilla.js. Dónde está Elisa desde que se para
+   lo dice introElias (intro.js): ellas van al mismo punto en todos los PC. Párpados y sordera, en intro-vista.js. Solo navegador. Script clásico: el orden de index.html importa. */
 "use strict";
-const INT_PARA=39.9,INT_PINCHA=19.2,INT_CAE=36.4; // me paro · entra la aguja · lo botan
+const INT_PARA=44.6,INT_PINCHA=CT.pincha,INT_CAE=INT_.caen.horapunta.t; // dejo de estar tendido (de ahí manda cineMeParo) · entra la aguja · la alcanzan
 const introNom=i=>{const q=INT_RUNNER[introElenco().cuatro[i]][0];return q[0]+q.slice(1).toLowerCase();};
-const INT_CINE=[[3.2,"Eh. Eh, mírame. Respira."],[6.2,"Lo tengo. ¡Aguanten la línea!"],[9.2,"Tu filtro está muerto. Y ya nos olieron."],[13.2,"Toma el mío. A mí me queda aire para un rato."],[16.8,"Adrenalina. Esto va a doler."],[19.5,""],[20.1,"Por un rato no te vas a cansar. Úsalo."],[22.8,"Mi credencial. Dile a Rubén que te encontramos."],[25.8,()=>"¡"+introNom(0)+", encima!"],[27.3,()=>"¡"+introNom(0)+"!"],[28.3,()=>"¡"+introNom(1)+"! ¡No!"],[29.6,()=>"¡"+introNom(2)+", atrás! ¡Atrás!"],[31.3,()=>"¡"+introNom(3)+"!"],[33.2,"¡Acá! ¡Mírenme a mí!"],[35.9,""],[37.4,"¡No mires! ¡CORRE!"],[39.8,""]];
-const INT_TOMAS=[26,28.1,29.9,31.6]; // cuándo parte la toma de cada uno de los cuatro
-const _ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3();
-// la bengala que él prende para que lo sigan: en su mano, y en el suelo cuando lo botan
-function introBengala(){
-  const g=new THREE.Group(),v=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.26,8),new THREE.MeshStandardMaterial({color:0x9c2f22,roughness:0.6})),l=glow(0xff4a2a,1.4,1.4,0.95),n=glow(0xffd0a0,0.35,0.35,1);
-  v.rotation.x=Math.PI/2;l.position.z=n.position.z=0.15;g.add(v,l,n);g.userData.luz=l;g.visible=false;return g;
+// lo que se oye por la radio va con el nombre delante
+const INT_CINE=[[3.3,"¡Eh! ¡Eh, mírame! ¡Respira!"],[6.3,""],[7.4,"¡Está vivo! ¡Aguanten la línea!"],[10.2,"Tu filtro está muerto."],[12.6,"Toma el mío. A mí me queda aire para un rato."],[15.9,""],[16.8,"Adrenalina. Esto va a doler."],[19.1,""],[20.3,"Eso. Eso es. Quédate conmigo."],[22.5,()=>"RUBÉN: «Elisa, contesta. ¿Lo encontraste?»"],[24.3,"Toma mi radio. Rubén te va a guiar hasta el metro."],[26.3,"Hazle caso en todo."],[27.4,""],[28.6,"¡No los dejen pasar!"],[30.4,()=>"¡"+introNom(0)+", encima!"],[31.8,()=>"¡"+introNom(0)+"!"],[32.9,()=>"¡"+introNom(1)+"! ¡No!"],[34.3,()=>"¡"+introNom(2)+", atrás! ¡Atrás!"],[36,()=>"¡"+introNom(3)+"!"],[37.5,""],[38.5,"¡ACÁ! ¡Mírenme a mí!"],[40.7,""],[41.6,"¡No mires! ¡CORRE!"],[43.4,""],[45.4,()=>"RUBÉN: «¿Elisa? ¿Quién tiene esa radio?»"],[47.4,()=>"RUBÉN: «Da lo mismo. Corre. Yo te traigo.»"]];
+const INT_TOMAS=[30.3,32.5,34.4,36.05]; // cuándo parte la toma de cada uno de los cuatro
+const _ic=new THREE.Vector3(),_im=new THREE.Vector3(),_iv=new THREE.Vector3(),_iw=new THREE.Vector3();
+/* ---- las tomas ---- {de: s en que parte, foco: "el" su cara, "yo", "mano", un número: ese de los cuatro, o m · abre: cuánto se desenfoca lo demás · negro: corte con un golpe de negro
+   cam(t,k,E): pone _ic (dónde) y _im (a qué mira) en el escenario O y devuelve [campo, giro, temblor]. k: 0 a 1 en la toma */
+const _cS=(v,f,l,y)=>cineS(INT.O,f,l,y,v),INT_OJOS=(f,l,y)=>{cineDe(CUERPO.head,0,0.13,-0.09,_ic);_cS(_im,f,l,y);};
+const INT_PLANO=[
+  {de:0,foco:"el",abre:7,pov:1,cam(t){ // tendido: mis botas, la arena, y allá al fondo lo que viene. Ella entra corriendo
+    const v=suave((t-2.3)/1.1),r=cineRemece(t);INT_OJOS(-6,0.2,2.6);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,0.82*v);_im.y-=0.03;return[lerp(74,58,suave(t/6)),0.13+0.05*Math.sin(t*0.8)+0.05*r,0.004+0.012*Math.abs(r)];}},
+  {de:7,foco:"el",abre:3,negro:1,cam(t,k){ // de mi mano caída en la arena, hacia arriba y atrás
+    const u=suave(k);_cS(_ic,lerp(2.1,6.6,u),lerp(-1.15,-2.4,u),lerp(0.24,2.7,u*u));_cS(_im,lerp(0.4,-7,u),lerp(0.3,0.2,u),lerp(0.6,3.1,u));return[lerp(38,54,u),0.02,0.006];}},
+  {de:10.6,foco:"el",abre:9,negro:1,cam(t,k){const u=suave(k);_cS(_ic,2.42-0.1*u,-0.72,0.62+0.06*u);_cS(_im,1.12,0.34,0.72-0.05*u);return[37-3*u,-0.02,0.005];}},
+  {de:12.65,foco:"el",abre:11,cam(t,k){const u=suave(k);_cS(_ic,1.72-0.1*u,-0.78+0.08*u,0.62);_cS(_im,1.27,0.32,0.74-0.13*u);return[38,0.03,0.005];}},
+  {de:15.2,foco:"el",abre:8,pov:1,negro:1,cam(t){INT_OJOS(1.05,0.62,1.12);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,0.8);return[60-4*suave((t-15.2)/1.4),0.1+0.02*Math.sin(t*1.4),0.004];}},
+  {de:16.7,foco:"mano",abre:12,clave:[0.7,0.35,1.1],cam(t,k){const u=suave(k);INT.g.jeringa.getWorldPosition(_im);if(t<17.3)_im.lerp(cineDe(INT.g.el.K.chest,0.014,0.111,-0.356),1-suave((t-16.9)/0.4));_ic.copy(_im).add(cineD(INT.O,0.13-0.06*u,-0.6+0.08*u,0.1));_im.y+=0.03;return[40,0.05,0.003];}}, // sus manos y la jeringa
+  {de:18.45,foco:"el",abre:4,clave:[-0.9,0.1,2.2],cam(t,k){const u=suave((t-18.45)/0.6),b=suave((t-CT.pincha+0.13)/0.13);_cS(_ic,0.72,-0.95,0.3);_cS(_im,lerp(1.24,1.16,b),lerp(0.5,0.25,b),lerp(1.16,0.62,b));return[lerp(52,46,u),-0.1+0.05*b,0.004+0.03*b];}},
+  {de:19.42,foco:"yo",abre:7,cam(t,k){const u=suave(k);_cS(_ic,1.0-0.25*u,-1.75+0.3*u,0.34+0.1*u);_cS(_im,1.12,0.08,0.42+0.08*u);return[44-5*u,0.03,0.03*Math.max(0,1-(t-19.42)/1.1)+0.004];}},
+  {de:22,foco:"el",abre:7,negro:1,cam(t,k){const u=suave(k);_cS(_ic,2.15-0.12*u,-0.62,0.98-0.05*u);_cS(_im,0.92,0.38,0.8);return[42-3*u,-0.02,0.004];}}, // por sobre mi hombro
+  {de:24.35,foco:"mano",abre:13,cam(t,k){const u=suave(k);cineRadioDonde(INT.O,t);_im.copy(cineRadioDonde(INT.O,t));_cS(_ic,0.52+0.06*u,-0.42,0.86);return[36-3*u,0.05,0.003];}}, // la radio pasa de mano
+  {de:26.2,foco:"el",abre:4,cam(t,k){const u=suave(k);_cS(_ic,2.7-0.2*u,-1.0+0.15*u,0.42);_cS(_im,-2,0.45,lerp(1.0,1.75,suave((t-27)/1.2)));return[lerp(46,56,u),0.02,0.006+0.02*suave((t-28)/0.4)];}}, // se para entre ellos y yo
+  ...[0,1,2,3].map(i=>({de:INT_TOMAS[i],foco:i,abre:6,clave:[i%2?-1.5:1.5,0.9,2.4],cam:t=>introTomaCae(i,t)})),
+  {de:37.6,foco:"el",abre:6,cam(t,k){const E=INT.g.el.s,u=suave(k);_ic.set(E.x-INT.O.f[0]*(2.1+0.5*u)-INT.O.l[0]*0.75,0,E.z-INT.O.f[1]*(2.1+0.5*u)-INT.O.l[1]*0.75);_ic.y=groundYAt(_ic.x,_ic.z,INT.O.y+0.6)+1.0-0.1*u;_im.set(E.x,E.y+1.42,E.z);return[42,0.03,0.012];}}, // de frente: ella, la bengala y yo allá atrás
+  {de:39.3,foco:"el",abre:4,cam(t,k){const E=INT.g.el.s,u=suave(k);_ic.set(E.x+INT.O.f[0]*2.7-INT.O.l[0]*0.9,0,E.z+INT.O.f[1]*2.7-INT.O.l[1]*0.9);_ic.y=groundYAt(_ic.x,_ic.z,INT.O.y+0.6)+0.4;_im.set(E.x-INT.O.f[0]*5,E.y+lerp(2.0,3.6,u),E.z-INT.O.f[1]*5);return[lerp(58,66,u),-0.04,0.024];}}, // corre hacia ellos y se le vienen encima
+  {de:INT_CAE+0.1,foco:"beng",abre:7,cam(t,k){const B=INT.g.bengala.position,u=suave(k);_ic.copy(B).addScaledVector(_iv.set(INT.O.f[0],0,INT.O.f[1]),2.3+0.3*u).addScaledVector(_iw.set(INT.O.l[0],0,INT.O.l[1]),-0.7);_ic.y=B.y+0.2+0.05*u;_im.copy(B).addScaledVector(_iv,-2.5);_im.y+=0.75+0.35*u;return[lerp(46,40,u),0.05,0.02*(1-0.6*u)];}}, // la bengala rueda; detrás, el montón. A ella no se la ve
+  {de:44.3,foco:"yo",abre:4,negro:1,cam(t,k){ // detrás de mí, a ras: me paro contra todos ellos; al darme vuelta la cámara gira y queda a mi espalda, lista para correr
+    const u=suave((t-47)/2.2),a=Math.PI*u,r=lerp(2.5,4.1,u),y=lerp(0.42,2.0,u*u);_cS(_ic,Math.cos(a)*r+0.35*(1-u),-0.85*(1-u)-Math.sin(a)*r,y);_cS(_im,lerp(-2.2,7,suave((u-0.35)/0.65))*1,0,lerp(1.35,1.25,u));if(u>0&&u<1)_im.lerp(_cS(_iv,0,0,1.25),Math.sin(Math.PI*u)*0.85);return[lerp(50,cam.fov,u),0,0.006*(1-u)];}}
+];
+// cada uno de los cuatro con el jefe que lo mata: dónde se para la cámara respecto de él [m hacia mí, al costado, alto · m hacia el jefe y alto a los que mira · campo]
+const INT_CAECAM=[[2.7,1.25,0.4,1.8,2.0,58],[3.2,-1.5,0.35,1.6,2.5,66],[2.5,-1.5,0.7,1.6,1.75,56],[3.0,1.4,0.32,1.4,2.5,62]];
+function introTomaCae(i,t){
+  const q=INT_CAECAM[i],Q=introCaeEn(INT_JEFE_DE[i]),u=t-Q.t,ox=Math.cos(Q.a),oz=Math.sin(Q.a),k=suave((t-INT_TOMAS[i])/1.6),g=groundYAt(Q.x,Q.z,INT.O.y+0.6),c=q[0]-0.4*k;
+  _ic.set(Q.x-ox*c-oz*q[1],g+q[2]+0.12*k,Q.z-oz*c+ox*q[1]);_im.set(Q.x+ox*q[3],g+q[4]+0.35*k,Q.z+oz*q[3]);
+  if(u<0)_im.lerp(introCuaDonde(i,_iv),0.35);else _im.lerp(introCuaDonde(i,_iv),0.35+0.45*suave(u/0.3)); // después del golpe, la cámara sigue el cuerpo
+  return[q[5]-4*k,(i%2?1:-1)*0.05,u>0&&u<0.7?0.07*(1-u/0.7):0.012];
 }
-// ceniza y brasas que flotan alrededor de la cámara
-function introCeniza(){
-  const n=220,p=new Float32Array(n*3),c=new Float32Array(n*3),G=new THREE.BufferGeometry();
-  for(let i=0;i<n;i++){p.set([(Math.random()-0.5)*24,Math.random()*9,(Math.random()-0.5)*24],i*3);const b=Math.random()<0.22;c.set(b?[1,0.45,0.15]:[0.55,0.52,0.48],i*3);}
-  G.setAttribute("position",new THREE.BufferAttribute(p,3));G.setAttribute("color",new THREE.BufferAttribute(c,3));
-  const m=new THREE.Points(G,new THREE.PointsMaterial({size:0.06,vertexColors:true,transparent:true,opacity:0.85,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true}));m.frustumCulled=false;m.visible=false;return m;
+const introPlano=t=>{let i=0;while(i<INT_PLANO.length-1&&t>=INT_PLANO[i+1].de)i++;return i;};
+/* ---- la luz de cada toma ---- las cuatro bengalas del suelo y, según la toma, una luz de contra */
+const INT_SUELO=[[-2.6,-3.4],[-3.6,2.9],[1.9,3.6],[3.4,-2.7]]; // m hacia la huida y al costado
+function introLuces(t,tm){
+  const G=INT.g,O=INT.O,r0=introRelampago(t),r=r0<0.08?0:r0,A=INT_LUCES,late=i=>0.82+0.18*Math.sin(t*29+i*7)*Math.sin(t*17+i*3);A.length=0;
+  if(!G.suelo){G.suelo=INT_SUELO.map(()=>{const b=introBengala();scene.add(b);return b;});}
+  G.suelo.forEach((b,i)=>{const p=cineS(O,INT_SUELO[i][0],INT_SUELO[i][1],0.05,_iv);b.visible=true;b.position.copy(p);b.rotation.set(0,i*1.9,0);b.userData.luz.scale.setScalar(1.5*late(i));introBengalaArde(p.x,p.y+0.05,p.z,0.8);});
+  const c=[0,1,2,3].sort((a,b)=>G.suelo[a].position.distanceToSquared(_im)-G.suelo[b].position.distanceToSquared(_im));
+  {const p=G.suelo[c[0]].position;A.push({x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0]),d:11});}
+  // la que le da forma a lo que se mira: fuego de bengala, a un lado de la cámara y bajo
+  const de=_iv.subVectors(_im,_ic).setY(0).normalize(),K=INT_PLANO[tm].clave||[1.1,0.5,1];A.push({x:_im.x-de.x*0.9+de.z*K[0],y:_im.y+K[1],z:_im.z-de.z*0.9-de.x*K[0],col:0xff7038,k:1.5*K[2]*late(1),d:7});
+  // la de contra: un relámpago detrás de ellos, o el borde frío que despega a los dos del fondo
+  const lj=r>0.03?16:3.4;A.push({x:_im.x+de.x*lj,y:_im.y+(r>0.03?11:3.6),z:_im.z+de.z*lj,col:r>0.03?0xcfe0ff:0x9fb8d8,k:r>0.03?10*r:1,d:r>0.03?70:12,decae:1.1});
+  CINE_FX.rayo=r;
 }
-function introCenizaMueve(C,dt,t){
-  const P=C.geometry.attributes.position,a=P.array;C.position.set(Math.floor(camera.position.x/24)*24,camera.position.y-3,Math.floor(camera.position.z/24)*24);
-  for(let i=0;i<a.length;i+=3){a[i]+=(1.1+Math.sin(t*0.7+i))*dt;a[i+1]+=(Math.sin(t*1.3+i*0.37)*0.35-0.25)*dt;a[i+2]+=Math.cos(t*0.5+i)*0.4*dt;if(a[i]>12)a[i]-=24;if(a[i+1]<0)a[i+1]+=9;}
-  P.needsUpdate=true;
+/* ---- lo que llevan en las manos ---- */
+const _giraD=new THREE.Quaternion(),INT_FRENTE=[0,0.075,-0.185];
+function introCosas(t,E,dt){
+  const G=INT.g,F=G.filtro,Vj=G.viejo,J=G.jeringa,R=G.radio||(G.radio=introAparato()),K=E.K,pasa=s=>t>=s&&t-dt<s;if(R.parent!==scene)scene.add(R);
+  // un filtro puesto en la cara de K: pegado a su máscara, con la tapa hacia afuera
+  const puesto=(o,H,gira=0)=>{cineDe(H,...INT_FRENTE,o.position);H.getWorldQuaternion(o.quaternion);o.quaternion.multiply(_giraD.setFromAxisAngle(_iv.set(0,1,0),Math.PI));o.rotateZ(gira);};
+  // en la mano: la tapa contra la palma
+  const enMano=(o,s)=>cineLleva(o,K,s,[0.058,0.088,0.006],_giraD.setFromAxisAngle(_iv.set(0,1,0),s*Math.PI/2));
+  F.visible=true;if(t<CT.suyo+0.75)puesto(F,K.head,0.9*suave((t-13.15)/0.35));else if(t<CT.clic)enMano(F,1);else puesto(F,CUERPO.head);if(INT_PLANO[introPlano(t)].pov&&t>CT.clic)F.visible=false;
+  Vj.visible=t<14.5;if(t<11.55)puesto(Vj,CUERPO.head,-0.9*suave((t-11.25)/0.3));
+  else if(t<CT.saca+0.3)enMano(Vj,1);
+  else if(Vj.visible){const u=t-CT.saca-0.3;if(!Vj.v||Vj.t0!==1){Vj.t0=1;Vj.v=Vj.position.clone();}const p=cineD(INT.O,0.85,-0.5,0,_iv),y=groundYAt(Vj.v.x,Vj.v.z,INT.O.y+0.6)+0.06;Vj.position.copy(Vj.v).addScaledVector(p,2.3*Math.min(u,0.75));Vj.position.y=Math.max(y,Vj.v.y+1.2*u-4.9*u*u);Vj.rotateX(9*dt*Math.max(0,1-u));}
+  if(t<CT.saca)Vj.t0=0;if(t<7)Vj.visible=false; // desde mis ojos, tapa todo
+  // la jeringa, en el puño, con la aguja del lado del meñique
+  J.visible=t>CT.jeringa+0.1&&t<CT.fuera+0.95;
+  if(J.visible){
+    const U=J.userData,c=suave((t-INT_PINCHA-0.12)/0.75);if(t<CT.fuera+0.45){cineLleva(J,K,1,CP_.puno);J.v=null;}
+    else{if(!J.v){J.v=J.position.clone();J.u=0;}J.u+=dt;J.position.copy(J.v).addScaledVector(cineD(INT.O,0.6,0.6,0,_iv),1.8*J.u);J.position.y=J.v.y+0.6*J.u-4.9*J.u*J.u;J.rotateX(8*dt);}
+    U.emb.position.z=0.075*c;U.liq.scale.y=Math.max(0.02,1-c);U.liq.position.z=0.01+0.05*c;
+    if(t<CT.tapa+0.12){U.tapa.visible=true;U.tapa.position.set(0,0,0.112);U.tapa.rotation.set(Math.PI/2,0,0);}else U.tapa.visible=false;
+    if(pasa(CT.tapa+0.12)){cineAguja(K,0.13);sfx("interact",{v:0.5});}
+    if(pasa(CT.tapa+0.42)){const p=cineAguja(K,0.15);puff(p.x,p.y,p.z,5,0xe0b050,0.12,0.5,3,0.4);}
+    if(pasa(INT_PINCHA)){const C=cineDe(CUERPO.chest,0,0.09,-0.14);puff(C.x,C.y,C.z,5,0x5a0c0c,0.14,0.8,3,0.4);st.shake=Math.max(st.shake||0,0.5);}
+  }
+  // la radio: en su correa, en su mano, en la mía
+  R.visible=t<CT.suelto+2;const L=R.userData.luz;L.visible=t>CT.radio-0.2&&(Math.sin(t*9)>0||t>22.4&&t<24.2);
+  if(t<CT.radio+0.2){cineDe(K.chest,-0.115,0.13,-0.165,R.position);K.chest.getWorldQuaternion(R.quaternion);R.rotateX(Math.PI/2);R.rotateZ(Math.PI);}
+  else if(t<CT.entrega+0.45)cineLleva(R,K,1,CP_.puno);else cineLleva(R,CUERPO,1,CP_.puno);
+  introCredCuelga(R,t);
 }
-// la luz roja de la bengala: se queda con una de las luces que se mueven (combate.js), para no cambiar cuántas hay
-const INT_LUZ={on:false,x:0,y:0,z:0,k:0};
-function introLuz(l){if(!INT_LUZ.on)return;l.position.set(INT_LUZ.x,INT_LUZ.y,INT_LUZ.z);l.color.setHex(0xff3d22);l.distance=24;l.decay=1.3;l.intensity=INT_LUZ.k*(2.6+0.9*Math.sin(tAmb*31)*Math.sin(tAmb*17.3));}
-// el foco de cada toma: [desde s, foco (m, o "el" = la cara de él), abre]
-const INT_FOCO=[[0,"el",9],[8,"el",4],[13,"el",9],[16.6,0.35,7],[INT_PINCHA,"el",10],[22,"el",6],[24.6,20,5],...INT_TOMAS.map((s,i)=>[s,i,6]),[33,"el",4],[INT_CAE+0.2,"el",6],[40.4,"yo",3],[41.6,"yo",0]];
-const _jH=new THREE.Vector3(),_jC=new THREE.Vector3(),_jD=new THREE.Vector3(),_jD2=new THREE.Vector3(),_jU=new THREE.Vector3(),_jN=new THREE.Vector3(),_jP=new THREE.Vector3(),_jY=new THREE.Vector3(0,1,0);
-function introJeringa(){
-  const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.35,metalness:0.1,...o}),cil=(r,h,y,M)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,14),M);o.position.y=y;g.add(o);return o;};
-  cil(0.016,0.1,0,m(0xcfe0dc,{transparent:true,opacity:0.45}));g.userData.liq=cil(0.013,0.08,-0.008,m(0xd8a23a,{emissive:0x6a4208}));g.userData.emb=cil(0.006,0.09,0.085,m(0xd8d8d2));cil(0.022,0.006,0.05,m(0xd8d8d2));cil(0.002,0.06,-0.08,m(0xe8eef0,{metalness:0.9}));cil(0.019,0.014,-0.048,m(0xa8322a));g.userData.tapa=cil(0.006,0.07,-0.085,m(0xe8a23a));
-  g.visible=false;return g;
-}
-// los gestos de él, según la hora: {P: articulaciones, w: cuánto}. Arrodillado solo se inclina: las manos las pone introManos
+/* ---- Elisa de pie ---- gestos sobre la animación de siempre */
 function introGesto(t){
   const s=suave;
-  if(t<22){ // sobre mí: se acerca a la cara para el filtro, se endereza para mostrar la aguja y cae con el peso al clavar
-    const cara=s((t-12.8)/0.6)*(1-s((t-16.2)/0.6))+s((t-INT_PINCHA+0.16)/0.16)*(1-s((t-20.7)/0.5)),alza=s((t-16.9)/0.6)*(1-s((t-INT_PINCHA+0.16)/0.16)),mira=t>8&&t<13?Math.sin((t-8)/5*Math.PI):0,b=0.02*Math.sin(t*2.1);
-    return{para:true,w:1,P:{spRX:-0.46-0.2*cara+0.28*alza+b,chRX:-0.4-0.2*cara+0.2*alza+b,hdRX:0.12+0.25*cara,hdRY:0.75*mira,hdRZ:0}};
-  }
-  if(t>=22.4&&t<25.4)return{w:s((t-22.4)/0.5)*(1-s((t-24.8)/0.6)),P:{shRX:1.25,elR:0.35,hdRX:0.2,spRX:-0.12}}; // me tiende la credencial
-  if(t>=33.1&&t<INT_CAE)return{w:s((t-33.1)/0.3)*0.9,P:{shLX:2.75+0.35*Math.sin(t*11),elL:0.25,shLZ:-0.35}}; // brazo en alto: que lo sigan a él
-  if(t>=INT_CAE){ // pelea en el suelo, y deja de moverse
-    const k=1-s((t-39.2)/1.2),a=Math.sin(t*13),b=Math.sin(t*10.3+1);
-    return{w:s((t-INT_CAE)/0.3)*k,P:{shLX:1.5+0.6*a,elL:0.8-0.5*b,shRX:1.4-0.6*b,elR:0.8+0.5*a,shLZ:-0.3+0.3*b,shRZ:0.3+0.3*a,thLX:0.7+0.5*b,knL:0.9+0.5*a,thRX:0.6-0.5*a,knR:0.9-0.5*b,hdRY:0.6*a,chRZ:0.15*b}};
-  }
+  if(t>=37.7&&t<INT_CAE)return{w:s((t-37.7)/0.3)*0.95,P:{hdRX:0.12}}; // la prende y la alza: que la sigan a ella
+  if(t>=INT_CAE){const k=1-s((t-43)/1),a=Math.sin(t*13),b=Math.sin(t*10.3+1);return{w:s((t-INT_CAE)/0.2)*k,P:{shLX:1.5+0.6*a,elL:0.8-0.5*b,shRX:1.4-0.6*b,elR:0.8+0.5*a,shLZ:-0.3,shRZ:0.3,thLX:0.7+0.5*b,knL:0.9+0.5*a,thRX:0.6-0.5*a,knR:0.9-0.5*b}};}
   return null;
 }
-// cuando me remece del hombro para que despierte (0 a 1, con signo)
-const introRemece=t=>t>3&&t<5.6?Math.sin((t-3)*13)*Math.sin((t-3)/2.6*Math.PI):0;
-// yo en el suelo: el cuerpo suelto que se mece cuando me remece; con la aguja, una bocanada y el cuerpo se arquea; después, despierto
-function introYoGesto(t){
-  const s=suave,r=introRemece(t),ag=t>INT_PINCHA?Math.exp(-(t-INT_PINCHA)*2.2):0,vivo=s((t-INT_PINCHA)/2),q=Math.sin(t*1.3),b=Math.sin(t*0.7+1),f=s((t-13)/0.4)*(1-s((t-16)/0.6));
-  const br=0.035*Math.sin(t*(t>INT_PINCHA?3.2:1.6))+0.09*Math.max(0,Math.sin((t-15.9)*2.4))*s((t-15.9)/0.3)*(1-s((t-18.4)/0.6)); // con el filtro puesto, por fin entra aire
-  return{w:1,P:{spRX:-0.38*ag+br,chRX:-0.3*ag+br,chRZ:0.07*r,hdRX:0.08-0.35*ag+0.2*vivo,hdRY:lerp(0.32*(1-f),0.12*q,vivo)+0.16*r,hdRZ:0.05*b,
-    shLX:0.04+0.35*ag+0.12*vivo,shRX:-0.03+0.05*r+0.4*ag+0.25*vivo*s((t-23)/0.6),shLZ:-0.42-0.12*ag,shRZ:0.36+0.05*r+0.15*ag,elL:0.14+0.5*ag+0.2*vivo,elR:0.25+0.6*ag+0.5*vivo*s((t-23)/0.6),
-    thLX:0.04+0.1*vivo*(1+b),thRX:0.16+0.25*ag+0.15*vivo,thLZ:-0.13,thRZ:0.16,knL:0.06+0.25*vivo*(1+b),knR:0.3+0.35*ag+0.2*vivo,anL:-0.35,anR:-0.3}};
-}
-/* ---- las manos de Elisa mientras está sobre mí ---- cada una va a un punto del mundo; lo que sostiene va pegado a ella
-     0     me remece del hombro y me afirma la cara        8     dos dedos en el cuello
-     13    una me saca el filtro muerto y lo bota; la otra se saca el suyo        13,9  lo trae a mi cara, lo toman las dos, un cuarto de vuelta y calza
-     16,4  saca la jeringa del chaleco, la muestra, la clava y la saca            con la otra me afirma el hombro */
-const _manR=new THREE.Vector3(),_manL=new THREE.Vector3(),_manC=new THREE.Vector3(),_manP=new THREE.Vector3(),_manH=new THREE.Vector3(),_manU=new THREE.Vector3(),_manE=new THREE.Vector3(),_manQ=new THREE.Quaternion(),_manQ2=new THREE.Quaternion(),_manZ=new THREE.Vector3(0,0,1);
-function introManos(t,dt,E,tm,corte){
-  const G=INT.g,F=G.filtro,V=G.viejo,M=INT.mano;F.visible=V.visible=false;if(t>=22){M.L=M.R=null;return;}
-  const s=suave,K=E.K,w=(o,v)=>{o.updateWorldMatrix(true,false);return v.setFromMatrixPosition(o.matrixWorld);},de=(o,x,y,z,v)=>{o.updateWorldMatrix(true,false);return o.localToWorld(v.set(x,y,z));};
-  const pecho=w(CUERPO.chest,_manC).clone(),hE=w(K.head,_manH).clone(),hombro=[CUERPO.armL.sh,CUERPO.armR.sh].map(o=>w(o,new THREE.Vector3())).sort((a,b)=>a.distanceTo(hE)-b.distanceTo(hE))[0];pecho.y+=0.13;hombro.y+=0.1;
-  const yo=w(CUERPO.head,_manP).clone(),pov=tm===1||tm===3,cam3=(x,y,z,v)=>pov?camera.localToWorld(v.set(x,y,z)):v.copy(yo).add(_manU.set(0,0.13,0)); // mi cara: desde mis ojos, justo delante de la cámara
-  const suCara=de(K.head,0,0.09,-0.178,_manE).clone(),chaleco=de(K.chest,0.09,0.02,-0.17,new THREE.Vector3()),r=introRemece(t);
-  // la muñeca queda más atrás que los dedos, hacia su hombro: así toma las cosas con la mano y no con el antebrazo
-  const atras=(izq,v,m)=>v.addScaledVector(_manU.subVectors(w(izq?K.armL.sh:K.armR.sh,_manH),v).normalize(),m);
-  let kR=9,kL=9;const R=_manR,L=_manL;
-  // en reposo: una en mi hombro (la del lado de los pies en el pecho) y otra en mi cara o mi cuello
-  L.copy(hombro);L.x+=0.02*r;L.y+=0.025*Math.abs(r);
-  if(t<8)cam3(0.17,-0.13,-0.24,R);else if(t<13)R.copy(yo).lerp(pecho,0.38).add(_manU.set(0,0.05,0));else R.copy(chaleco);
-  F.visible=t<16.25; // hasta que me lo da, el filtro es el de su máscara, que viene con la rosca vacía
-  if(t<13){F.position.copy(suCara);K.head.getWorldQuaternion(_manQ2);F.quaternion.copy(_manQ2).multiply(_manQ2.setFromAxisAngle(_manU.set(0,1,0),Math.PI));}
-  if(t>=13&&t<16.4){
-    const cara=cam3(0,-0.05,-0.19,new THREE.Vector3()),qC=_manQ.copy(camera.quaternion);if(!pov)qC.copy(K.head.getWorldQuaternion(_manQ2));
-    // el muerto: la izquierda lo toma, lo gira y lo bota a un lado
-    if(t<14.8){
-      V.visible=true;const u=s((t-13.45)/0.55),cae=Math.max(0,t-14.05);V.position.copy(cara);
-      if(pov)V.position.copy(camera.localToWorld(_manU.set(-0.34*u,-0.05-0.1*u,-0.19-0.16*u)));V.position.y-=4.9*cae*cae;V.quaternion.copy(camera.quaternion);V.rotateZ(-1.1*s((t-13.2)/0.35)-3*cae);V.rotateX(2*cae);
-      if(cae<=0){atras(true,L.copy(V.position).add(_manU.set(-0.055,0,0).applyQuaternion(camera.quaternion)),0.08);kL=t<13.3?16:60;}
-    }
-    // el suyo
-    const a=s((t-13.9)/1.15),gira=1.25*(1-s((t-15.2)/0.55)),b=s((t-15.85)/0.45);
-    F.position.copy(suCara).lerp(cara,a);F.position.y+=0.1*Math.sin(a*Math.PI)*(1-a);if(pov)F.position.add(_manU.set(0,-0.07*b,0.045*b).applyQuaternion(camera.quaternion));
-    K.head.getWorldQuaternion(_manQ2);F.quaternion.copy(_manQ2).multiply(_manQ2.setFromAxisAngle(_manU.set(0,1,0),Math.PI)).slerp(camera.quaternion,a);F.rotateZ(gira);
-    const borde=(l,v)=>v.set(l*0.062,-0.015,0).applyAxisAngle(_manZ,gira*0.75).applyQuaternion(camera.quaternion).add(F.position);
-    if(t<13.5)R.copy(suCara).add(_manU.set(0,-0.05,0));else{atras(false,borde(1,R),0.08);kR=60;}
-    if(t>14.45){atras(true,borde(-1,L),0.08);kL=t>14.75?60:14;}
-    if(t>16.05){R.copy(chaleco);kR=9;L.copy(hombro);kL=8;}
-  }else if(t>=16.4){
-    const alto=s((t-17)/0.7),lleva=s((t-18.6)/0.42),baja=clamp((t-INT_PINCHA+0.14)/0.14,0,1),saca=s((t-20.7)/0.4);
-    R.copy(chaleco);const ve=cam3(0.13,0.0,-0.46,new THREE.Vector3());if(!pov)ve.copy(pecho).add(_manU.set(0,0.4,0));R.lerp(ve,alto);
-    const arriba=_manU.copy(pecho).lerp(hE,0.45);arriba.y+=0.22;R.lerp(arriba,lleva);
-    const puno=new THREE.Vector3().copy(pecho);puno.y+=0.13;R.lerp(puno,baja);if(saca>0)R.lerp(chaleco,saca);kR=t<17?9:60;
-  }
-  // cada mano se mueve, no salta (salvo en un corte de toma)
-  if(!M.R||!M.L||corte){M.R=R.clone();M.L=L.clone();}
-  M.R.lerp(R,1-Math.exp(-kR*dt));M.L.lerp(L,1-Math.exp(-kL*dt));
-  const sale=1-s((t-21.4)/0.6);M.faltaR=introAlcanza(K,false,M.R,sale);M.faltaL=introAlcanza(K,true,M.L,sale);
-}
-const introToma=t=>t<8?1:t<13?2:t<22?3:t<26?4:t<33?8:t<INT_CAE+0.2?5:t<40.4?6:7; // 8: las muertes de los cuatro
+// el campo de la toma y desde qué distancia se dibuja: en mis ojos se salta mi propia máscara
+const INT_CERCA=camera.near;
+function introLente(fov,cerca){if(Math.abs(camera.fov-fov)>0.01||camera.near!==cerca){camera.fov=fov;camera.near=cerca;camera.updateProjectionMatrix();}}
 function introMira(dt,antes=INT.t-dt){
-  const t=INT.t,pasa=s=>t>=s&&antes<s,fx=-Math.sin(st.face),fz=-Math.cos(st.face),lx=Math.cos(st.face),lz=-Math.sin(st.face),G=introArma(),C=INT_.despierta,tm=introToma(t);
-  const en=(v,f,l,y)=>v.set(IP.x+fx*f+lx*l,IP.y+y,IP.z+fz*f+lz*l),respira=Math.sin(t*1.7)*0.02,E=introCuerpo("el",introElenco().lider,2);
-  const tiembla=k=>{_ic.x+=k*(Math.sin(t*7.3)+0.6*Math.sin(t*17.1));_ic.y+=k*(Math.sin(t*9.1)+0.6*Math.sin(t*21.7));_ic.z+=k*Math.sin(t*8.2+2);}; // cámara en mano
-  // él
-  const parado=t>=22,cae=t>=INT_CAE;let x=st.x+fx*1.05+lx*0.65,z=st.z+fz*1.05+lz*0.65,mira=Math.atan2(lx,lz),vel=0;
-  const cerca=t>=13?0.3*(1-suave((t-16.5)/0.6)):0;E.K.rea=parado?null:{p:{x:st.x+fx*cerca,z:st.z+fz*cerca},face:st.face};E.K.tiende=cae;E.K.gesto=introGesto(t);
-  const yo=t<INT_PARA?introYoGesto(t):null;CUERPO.gesto=yo;for(const o of otros.values())o.K.gesto=yo&&{w:0.7,P:yo.P};
-  if(parado){
-    const q=introElias(t),q2=introElias(t+0.12),k=suave((t-22)/1.1);x=lerp(x,q.x,k);z=lerp(z,q.z,k);vel=cae?0:Math.hypot(q2.x-q.x,q2.z-q.z)/0.12;
-    const haciaMi=Math.atan2(x-st.x,z-st.z),haciaEllos=Math.atan2(fx,fz);mira=t<25.2?haciaMi:haciaEllos;if(cae)mira=E.s.face;
-    if(t>25.6&&!E.arma){E.arma=true;vestirArma(E.K,"pistol");}E.K.llevaT=0;if(t>26&&!cae)E.s.aimT=0.2;
+  const t=INT.t,pasa=s=>t>=s&&antes<s,G=introArma(),O=INT.O=cineEsc(IP.x,IP.z,INT_.despierta.giro),E=introCuerpo("el",introElenco().lider,2),fx=O.f[0],fz=O.f[1],i=introPlano(t),Pl=INT_PLANO[i],corte=INT.toma!==i;INT.toma=i;INT.g.el=E;
+  CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;
+  /* ella: hasta que se para manda cineElisa; después, la animación de siempre */
+  const cae=t>=INT_CAE,q=introElias(t),q2=introElias(t+0.12),vel=t<CT.para+0.9||cae?0:Math.hypot(q2.x-q.x,q2.z-q.z)/0.12,ellos=Math.atan2(fx,fz);
+  if(t>CT.para&&!E.arma){E.arma=true;vestirArma(E.K,"pistol");}else if(t<CT.para&&E.arma){E.arma=false;}
+  E.K.rea=null;E.K.tiende=cae;E.K.llevaT=0;E.K.gesto=introGesto(t);if(t>27.3&&t<37.4)E.s.aimT=0.2;
+  introSuelta(E.K);if(E.K.gunM)E.K.gunM.scale.setScalar(t>27.7?1:1e-4);
+  const mira=t>=37.6&&t<39.2?ellos+Math.PI*0.02:cae?E.s.face:ellos;if(t<CT.para)E.s.face=ellos;
+  conPon(E,scene,q.x,groundYAt(q.x,q.z,O.y+0.6),q.z,mira,dt,vel);
+  /* yo y los demás */
+  introSuelta(CUERPO);CUERPO.head.scale.setScalar(1);if(CUERPO.gunM)CUERPO.gunM.scale.setScalar(t<CT.suelto?1e-4:1);
+  G.cara=cineDe(E.K.head,0,0.1,-0.1,G.cara);
+  const wy=1-suave((t-CT.suelto)/0.75);cinePosa(CUERPO,cineYo(CUERPO,O,t),wy);cinePosa(CUERPO,cineYo(CUERPO,O,t),wy);
+  let n=0;for(const o of otros.values()){n++;if(o.s.pm||!o.K.player.visible)continue;introSuelta(o.K);cinePosa(o.K,cineYo(o.K,cineEsc(o.s.x,o.s.z,INT_.despierta.giro),t,n),wy);}
+  // dos pasadas: las manos van a puntos de su propio pecho y de su cara, que recién quedan en su lugar con la primera
+  if(t<CT.para+1.1){const w=1-suave((t-CT.para)/1.05),h=Math.min(t,CT.para+0.4);cinePosa(E.K,cineElisa(E.K,O,h),w);cinePosa(E.K,cineElisa(E.K,O,h),w);}
+  if(t>37.65&&!cae){ // la prende contra el pecho y la alza con todo el brazo
+    E.K.player.updateMatrixWorld(true);const u=suave((t-38.15)/0.35),v=suave((t-38.5)/0.3),Q=E.K.chest.getWorldQuaternion(new THREE.Quaternion()),en=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(Q);
+    const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
   }
-  const y=groundYAt(x,z,st.y+0.5);introSuelta(E.K);if(E.K.gunM)E.K.gunM.scale.setScalar(t>25.6?1:1e-4);conPon(E,scene,x,y,z,mira,dt,vel);
-  introCuadrilla(t,dt);
-  // la bengala: la prende al pararse, la lleva en alto y queda en el suelo
-  const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>32.4;
-  if(B.visible){if(!cae){E.K.armL.wr.updateWorldMatrix(true,false);B.position.setFromMatrixPosition(E.K.armL.wr.matrixWorld);B.rotation.set(-1.2,mira,0);}else if(!B.cae){B.cae=1;B.position.set(x-fx*1.1+lx*0.7,y+0.05,z-fz*1.1+lz*0.7);B.rotation.set(0,mira+1,0);}
-    const k=0.85+0.25*Math.sin(t*37)*Math.sin(t*23);B.userData.luz.scale.setScalar(1.4*k);Object.assign(INT_LUZ,{on:true,x:B.position.x,y:B.position.y+0.3,z:B.position.z,k:clamp((t-32.4)/0.3,0,1)});
-    if(Math.random()<0.5)puff(B.position.x,B.position.y+0.1,B.position.z,1,Math.random()<0.5?0xff8a5a:0x6a5a55,0.5,1.4,-1.5,1.1);if(pasa(32.5))sfx("chispa",{v:0.8});}
-  else{INT_LUZ.on=false;B.cae=0;}
+  introCuadrilla(t,dt);introCosas(t,E,dt);
+  // su bengala: la prende, la alza y, cuando la alcanzan, rueda sola por el suelo
+  const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>38;
+  if(B.visible){
+    if(!cae){B.cae=0;E.K.armL.wr.updateWorldMatrix(true,false);E.K.armL.wr.localToWorld(B.position.set(0.018,-0.094,-0.09));E.K.armL.wr.getWorldQuaternion(B.quaternion);B.rotateY(Math.PI);MANOS.pide(E.K,-1,"puno");}
+    else{if(!B.cae){B.cae=1;B.v=B.position.clone();}const u=t-INT_CAE,y=groundYAt(B.v.x,B.v.z,O.y+0.6)+0.05,r=1-Math.exp(-u*1.7);B.position.set(B.v.x+fx*2.6*r-O.l[0]*0.5*r,Math.max(y,B.v.y+1.5*u-7*u*u),B.v.z+fz*2.6*r-O.l[1]*0.5*r);B.rotation.set(0,ellos+0.6+7*r,0);}
+    const k=(0.85+0.25*Math.sin(t*37)*Math.sin(t*23))*(1-0.75*suave((t-43)/1.2));B.userData.luz.scale.setScalar(1.5*k);Object.assign(INT_LUZ,{on:true,x:B.position.x,y:B.position.y+0.3,z:B.position.z,k:clamp((t-38)/0.2,0,1)*k});
+    introBengalaArde(B.position.x,B.position.y+0.1,B.position.z,1.4);if(pasa(38.05))sfx("chispa",{v:0.8});
+  }else{INT_LUZ.on=false;B.cae=0;}
   const Ce=G.ceniza||(G.ceniza=introCeniza());if(Ce.parent!==scene)scene.add(Ce);Ce.visible=true;introCenizaMueve(Ce,dt,t);
-  // la cámara
-  let fov=cam.fov;player.visible=tm===2||tm>=6;
-  if(tm===1||tm===3){ // desde mis ojos, tendido. Se sacude cuando me remece y con la aguja
-    const rem=introRemece(t),a=tm===3?suave((t-13)/9):0;
-    en(_ic,1.62,-0.08+0.025*rem,0.32+respira+0.012*Math.abs(rem));en(_im,1.05-0.25*a,0.62-0.2*a+0.05*rem,1.02+respira-0.08*a);fov=tm===1?lerp(58,50,suave(t/8)):t<INT_PINCHA?lerp(52,44,suave((t-16.6)/2.4)):lerp(78,54,suave((t-INT_PINCHA)/2.2));
-    if(t>INT_PINCHA)tiembla(0.03*Math.max(0,1-(t-INT_PINCHA)/1.8));
-  }else if(tm===2){const k=suave((t-8)/5);en(_ic,4.2-k*0.8,-2.2-k*1.3,0.55+k*0.55);en(_im,-0.8,0.4,1.0+k*0.75);fov=lerp(46,54,k);} // de lejos, girando: ellos dos, y lo que se acerca atrás
-  else if(tm===4){const k=suave((t-22)/4);en(_ic,1.7-k*0.2,-0.5+k*0.2,0.45+k*0.75);en(_im,-6,0.3,1.9+k*1.1);fov=lerp(56,64,k);tiembla(0.006);} // me siento: él entre ellos y yo
-  else if(tm===8){ // cada uno de los cuatro, con el jefe que lo mata encima; después del golpe la cámara sigue el cuerpo
-    let i=0;while(i<3&&t>=INT_TOMAS[i+1])i++;const Q=introCaeEn(INT_JEFE_DE[i]),u=t-Q.t,ox=Math.cos(Q.a),oz=Math.sin(Q.a),l=i%2?1:-1,k=suave((t-INT_TOMAS[i])/1.8),g=groundYAt(Q.x,Q.z,0.5);
-    _ic.set(Q.x-ox*(3.9-0.5*k)-oz*1.9*l,g+0.55+0.25*k,Q.z-oz*(3.9-0.5*k)+ox*1.9*l);_im.set(Q.x+ox*1.6,g+1.9,Q.z+oz*1.6);if(u>0.05)_im.lerp(introCuaDonde(i,_iv),0.55*suave(u/0.4));fov=lerp(60,55,k);tiembla(u>0&&u<0.6?0.06:0.014);
-  }
-  else if(tm===5){ // corre hacia ellos y la cámara detrás, a ras
-    const k=suave((t-33)/1.2);_ic.set(x+fx*(3.1-0.5*k)-lx*1.5,y+0.95+0.25*k,z+fz*(3.1-0.5*k)-lz*1.5);_im.set(x-fx*7,y+2.1+0.6*k,z-fz*7);fov=66;tiembla(0.022);
-  }else if(tm===6){ // a ras de suelo: lo botan y se lo llevan. Al final la cámara sube hasta ellos
-    const k=suave((t-36.6)/3.8),u=suave((t-39)/1.4);_ic.set(x+fx*(2.6+0.6*k)-lx*(1.9-0.5*k),y+0.5+0.25*k,z+fz*(2.6+0.6*k)-lz*(1.9-0.5*k));_im.set(x-fx*2.2*u,y+0.45+2.4*u,z-fz*2.2*u);fov=lerp(50,60,u);tiembla(0.016);
-  }else{const k=suave((t-40.4)/2.3);en(_ic,lerp(1.9,-4.1,k),lerp(1.5,0.5,k),lerp(1.1,2.15,k));en(_im,lerp(-0.2,7,k),0,lerp(1.2,1.25,k));fov=lerp(52,cam.fov,k);} // me paro, y la cámara gira hasta mi espalda
-  if(tm!==7||t<42)_ic.y=Math.max(_ic.y,groundYAt(_ic.x,_ic.z,st.y+0.5)+0.18);
-  camera.position.copy(_ic);camera.lookAt(_im);if(tm===1||tm===3)camera.rotateZ(0.16+Math.sin(t*0.8)*0.03);
-  if(Math.abs(camera.fov-fov)>0.01){camera.fov=fov;camera.updateProjectionMatrix();}
-  camera.updateMatrixWorld();
-  // el foco de la toma
-  let fo=INT_FOCO[0];for(const q of INT_FOCO)if(t>=q[0])fo=q;
-  const corte=G.foco!==fo;G.foco=fo; // en un corte de toma el foco salta de una, como en cine; dentro de la toma se mueve suave
-  const cara=fo[1]==="el"?E.K.head:fo[1]==="yo"?CUERPO.head:typeof fo[1]==="number"&&t<33&&t>=26?INT.g["cua"+fo[1]].K.chest:null,fd=cara?camera.position.distanceTo(cara.getWorldPosition(_iv)):fo[1];
-  const despierta=t<13?2*Math.pow(1-clamp((t-1.6)/9,0,1),1.4):1; // al despertar todo cuesta enfocar, y se aclara de a poco
-  CINE_FX.foco=corte?fd:lerp(CINE_FX.foco,fd,Math.min(1,(cara?8:3)*dt));CINE_FX.abre=corte?fo[2]*despierta:lerp(CINE_FX.abre,fo[2]*despierta,Math.min(1,4*dt));CINE_FX.on=Math.min(1,CINE_FX.on+dt*2)*(t>42?clamp(43-t,0,1):1);
+  /* la cámara */
+  const sig=INT_PLANO[i+1]?INT_PLANO[i+1].de:INT_.cine,[fov,gira,tiembla]=Pl.cam(t,clamp((t-Pl.de)/(sig-Pl.de),0,1),E);player.visible=true;
+  _ic.x+=tiembla*(Math.sin(t*7.3)+0.6*Math.sin(t*17.1));_ic.y+=tiembla*(Math.sin(t*9.1)+0.6*Math.sin(t*21.7));_ic.z+=tiembla*Math.sin(t*8.2+2); // cámara en mano
+  _ic.y=Math.max(_ic.y,groundYAt(_ic.x,_ic.z,O.y+0.6)+0.12);
+  camera.position.copy(_ic);camera.lookAt(_im);camera.rotateZ(gira);introLente(fov,Pl.pov?0.3:INT_CERCA);camera.updateMatrixWorld();
+  if(Pl.pov)CUERPO.head.scale.setScalar(1e-3); // desde mis ojos no se ve mi propia cabeza
+  introLuces(t,i);
+  /* el foco: en un corte salta de una; dentro de la toma se mueve suave */
+  const ob=Pl.foco==="el"?E.K.head.getWorldPosition(_iv):Pl.foco==="yo"?CUERPO.chest.getWorldPosition(_iv):Pl.foco==="mano"?(t>22?G.radio:E.K.armR.wr).getWorldPosition(_iv):Pl.foco==="beng"?G.bengala.position:introCuaDonde(Pl.foco,_iv);
+  const fd=t<2.6?14:camera.position.distanceTo(ob),nub=t<7?2.2*Math.pow(1-clamp((t-1.4)/5,0,1),1.3):1; // al despertar todo cuesta enfocar
+  CINE_FX.foco=corte?fd:lerp(CINE_FX.foco,fd,Math.min(1,6*dt));const ab=t<7?Math.max(3,Pl.abre*nub):Pl.abre;CINE_FX.abre=corte?ab:lerp(CINE_FX.abre,ab,Math.min(1,4*dt));CINE_FX.on=Math.min(1,t*2)*(1-suave((t-47.7)/(INT_.cine-47.7)));
   if(fpArma.g)fpArma.g.visible=false;
-  const ct=INT.toma!==tm;INT.toma=tm;introManos(t,dt,E,tm,ct);
-  intMascara.style.opacity=clamp((t-15.95)/0.3,0,1)*(tm===3||tm===4?1:0);
-  // la jeringa: la muestra, la destapa el pulgar y la clava en el pecho
-  const J=G.jeringa;J.visible=t>17.1&&t<21.4;
-  if(J.visible){ // en su mano de verdad: la muestra con la aguja arriba, el pulgar bota la tapa, la alza y la baja de un golpe a mi pecho, empuja el émbolo y la saca
-    E.K.armR.wr.updateWorldMatrix(true,false);const H=E.K.armR.wr.localToWorld(_jH.set(0,-0.06,0));CUERPO.chest.updateWorldMatrix(true,false);const C=_jC.setFromMatrixPosition(CUERPO.chest.matrixWorld);C.y+=0.06;
-    const b=clamp((t-INT_PINCHA+0.14)/0.14,0,1)*(1-suave((t-20.7)/0.4)),c=suave((t-INT_PINCHA-0.15)/1.1),tapa=t>18.25;
-    const d=_jD.subVectors(C,H).normalize(),arriba=_jU.set(0,1,0).lerp(_jD2.subVectors(camera.position,H).normalize(),0.35).normalize();
-    const nd=_jN.copy(arriba).multiplyScalar(-1).lerp(d,clamp((t-18.6)/0.4,0,1)).normalize(); // -y es la aguja: primero apunta al cielo, después a mí
-    J.quaternion.setFromUnitVectors(_jY.set(0,-1,0),nd);_jY.set(0,1,0);
-    J.position.copy(H).addScaledVector(nd,0.05+0.03*b); // siempre en su puño, que baja a mi pecho (introManos) y la aguja entra
-    if(t<18.25)J.position.addScaledVector(nd,0.006*Math.sin(t*40)*clamp((t-17.9)/0.3,0,1)); // golpecitos para sacar el aire
-    J.userData.tapa.visible=!tapa;J.userData.emb.position.y=lerp(0.085,0.03,c);J.userData.liq.scale.y=Math.max(0.02,1-c);J.userData.liq.position.y=-0.008-0.04*c;
-    if(pasa(18.25)){const p=J.localToWorld(_jP.set(0,-0.1,0));puff(p.x,p.y,p.z,6,0xd8a23a,0.15,1.2,-3,0.4);sfx("interact",{v:0.4});}
-    if(pasa(18.5)){const p=J.localToWorld(_jP.set(0,-0.12,0));puff(p.x,p.y,p.z,4,0xe0b050,0.1,0.9,-4,0.3);} // un chorrito por la punta
-    if(pasa(INT_PINCHA)){puff(C.x,C.y,C.z,5,0x5a0c0c,0.12,0.8,-3,0.4);st.shake=Math.max(st.shake||0,0.35);}
-  }
-  // abrir los ojos: negro, dos parpadeos y la vista que se aclara; un golpe de negro entre tomas
-  let ojos=t<1.6?0:t<2.3?0.35*suave((t-1.6)/0.7):t<3?0.35*(1-suave((t-2.3)/0.7)):t<4.2?suave((t-3)/1.2):t>=5.6&&t<6?1-Math.sin((t-5.6)/0.4*Math.PI):1;
-  for(const s of [8,13,22,40.4])ojos=Math.min(ojos,clamp(Math.abs(t-s)/0.22,0,1));
-  introOjos(ojos);
-  canvas.style.filter=""; // sin filtros encima: lo borroso al despertar lo hace el foco de la escena, parejo entre tomas
-  introSordo(t<INT_PINCHA?1-0.25*clamp(t/INT_PINCHA,0,1):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.7))); // la adrenalina devuelve el oído de golpe
-  let f="";for(const [s,q] of INT_CINE)if(t>=s)f=typeof q==="function"?q():q;if(intDice.textContent!==f)intDice.textContent=f;
-  introCred.hidden=!(t>23.2&&t<25.9);
-  // sonido: el corazón se apura con la aguja
-  if((INT.late-=dt)<=0){INT.late=t<INT_PINCHA?1.05:t<24?0.4:0.55;tone(58,38,0.16,"sine",t<INT_PINCHA?0.3:0.36);setTimeout(()=>tone(52,34,0.14,"sine",0.2),t<INT_PINCHA?210:120);}
-  if(pasa(8.2))sfx("grunido",{v:0.8});if(pasa(13.45))sfx("interact",{v:0.5});if(pasa(15.75)){sfx("clava",{v:0.7});_noiseBurst(1.1,900,"bandpass",0.8,0.1,400);}
-  if(pasa(INT_PINCHA)){sfx("clava",{v:1});flashK=0.8;_noiseBurst(0.9,500,"bandpass",0.7,0.14,2600);}
-  if(pasa(22.6))sfx("ruge",{v:0.6});if(pasa(33.4))sfx("ruge",{v:0.9});
-  if(t>26&&!cae&&(INT.tiro-=dt)<=0){INT.tiro=0.26;sfxArma("pistol","tiro",1,0.8);puff(x-fx*0.75,y+1.42,z-fz*0.75,5,0xffd28a,3,0.6,2,0.14);}
-  if(pasa(INT_CAE)){sfx("plaf",{v:1});sfx("ruge",{v:1});puff(x,y+0.3,z,20,0x6a6056,4,2,3,1);}
-  if(t>INT_CAE+0.5&&t<40.2){ // lo devoran
-    if((INT.muerde=(INT.muerde||0)-dt)<=0){INT.muerde=0.2;puff(x+(Math.random()-0.5)*0.7,y+0.45,z+(Math.random()-0.5)*0.7,7,0x5a0c0c,2.4,2.8,9,0.55);if(Math.random()<0.55)sfx(Math.random()<0.5?"grunido":"cut",{v:0.6});}
-    if(pasa(37.2)){tone(430,250,0.8,"sawtooth",0.05);}if(pasa(38.5)){tone(470,120,1.2,"sawtooth",0.06);}
-  }
-  if(pasa(40.3)){sfx("ruge",{v:1});INT.late=0.5;}
-  const n=red.jugadores.length,v=INT.pidieron||0;
-  const s=INT.voto?enRed&&n>1?"SALTANDO · "+v+" DE "+n:"":t>1?teclaVe("KeyE")+" · SALTAR LA ESCENA    MANTENER "+teclaVe("KeyE")+" · SALTAR TODO":"";if(intSalta.textContent!==s)intSalta.textContent=s;
+  intMascara.style.opacity=Pl.pov?t>15?1:0.55:0;
+  // abrir los ojos: negro, dos parpadeos y la vista que se aclara; un golpe de negro donde la toma lo pide
+  let ojos=t<1.5?0:t<2.1?0.4*suave((t-1.5)/0.6):t<2.55?0.4*(1-suave((t-2.1)/0.45)):t<3.3?suave((t-2.55)/0.6):t>=5.9&&t<6.25?1-Math.sin((t-5.9)/0.35*Math.PI):1;
+  for(const q of INT_PLANO)if(q.negro)ojos=Math.min(ojos,clamp(Math.abs(t-q.de)/0.16,0,1));introOjos(ojos);
+  canvas.style.filter="";introSordo(t<INT_PINCHA?(t<7?1-0.3*clamp(t/7,0,1):Pl.pov?0.7:0.45):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.6))); // la adrenalina devuelve el oído de golpe
+  let f="";for(const [s,x] of INT_CINE)if(t>=s)f=typeof x==="function"?x():x;if(intDice.textContent!==f){intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));}
+  introCred.hidden=true;
+  introSuena(t,dt,pasa,E,cae);
+  const m=red.jugadores.length,v=INT.pidieron||0,s=INT.voto?enRed&&m>1?"SALTANDO · "+v+" DE "+m:"":t>1?teclaVe("KeyE")+" · SALTAR LA ESCENA    MANTENER "+teclaVe("KeyE")+" · SALTAR TODO":"";if(intSalta.textContent!==s)intSalta.textContent=s;
+}
+/* ---- lo que se oye y lo que levanta polvo ---- */
+function introSuena(t,dt,pasa,E,cae){
+  if((INT.late-=dt)<=0){INT.late=t<INT_PINCHA?1.05:t<24?0.38:0.55;tone(58,38,0.16,"sine",t<INT_PINCHA?0.3:0.36);setTimeout(()=>tone(52,34,0.14,"sine",0.2),t<INT_PINCHA?210:120);} // el corazón se apura con la aguja
+  for(const [s,f] of INT_RAYOS)if(pasa(s)){setTimeout(()=>{if(INT.fase===INT_F.cine){tone(70,24,1.6,"sine",0.2*f);_noiseBurst(1.8,420,"lowpass",0.6,0.16*f,90);}},s>40?90:420);}
+  const e=E.s,p=E.K.player.position,O=INT.O;
+  if(pasa(2.5)){sfx("step",{v:1,sprint:1});_noiseBurst(0.5,1400,"bandpass",0.7,0.14,300);}if(t>2.3&&t<3){const q=cineS(O,1.2,lerp(1.9,0.9,(t-2.3)/0.7),0.05,_iv);if(Math.random()<0.6)puff(q.x,q.y,q.z,2,0xb09a70,1.2,1.2,1.5,0.9);} // se desliza y levanta arena
+  if(pasa(11.4)||pasa(13.2)){sfx("interact",{v:0.5});_noiseBurst(0.18,2600,"bandpass",2,0.05,1700);}if(pasa(13.5))_noiseBurst(0.35,3800,"bandpass",0.8,0.06,1500);
+  if(pasa(CT.clic)){sfx("clava",{v:0.7});}for(const s of [15.35,17.6,20.2,21.6])if(pasa(s))_noiseBurst(0.95,850,"bandpass",0.8,0.11,380); // por fin entra aire
+  if(pasa(INT_PINCHA)){sfx("clava",{v:1});flashK=0.9;_noiseBurst(0.9,500,"bandpass",0.7,0.16,2600);tone(44,30,0.9,"sine",0.3);}
+  if(t>INT_PINCHA&&t<INT_PINCHA+0.7&&Math.random()<0.5){const q=cineS(O,0.2+Math.random()*0.2,(Math.random()-0.5)*0.5,0.05,_iv);puff(q.x,q.y,q.z,2,0xb09a70,1.4,1.4,3,0.6);} // los talones en la arena
+  if(pasa(22.35)||pasa(45.2)||pasa(47.3))sfx("radio");if(pasa(24.6))sfx("interact",{v:0.4});
+  if(pasa(8.3))sfx("grunido",{v:0.8});if(pasa(28.2)){sfx("ruge",{v:1});st.shake=Math.max(st.shake||0,0.4);}if(pasa(39.4))sfx("ruge",{v:0.9});
+  if(t>28.7&&t<37.4&&(INT.tiro-=dt)<=0){INT.n=(INT.n||0)+1;INT.tiro=INT.n%5?0.24:0.7;const Q=introCaeEn(INT_JEFE_DE[Math.max(0,INT_TOMAS.filter(s=>t>s).length-1)]);HUV.disparo({x:e.x,y:p.y,agacha:false,z:e.z,g:{visible:true,rotation:{y:e.face}},zm:{K:E.K}},Q.x+(Math.random()-0.5)*3,p.y+3,Q.z+(Math.random()-0.5)*3,"pistol",false);E.K.patada=1;}
+  if(pasa(INT_CAE)){sfx("plaf",{v:1});sfx("ruge",{v:1});flashK=0.4;st.shake=1;puff(e.x,p.y+0.4,e.z,34,0x8a7a5a,7,3,3,1.4);}
+  if(t>INT_CAE+0.2&&t<43.6){if(Math.random()<0.4)puff(e.x+(Math.random()-0.5)*2.4,p.y+0.5,e.z+(Math.random()-0.5)*2.4,3,0x8a7a5a,2.4,1.6,2,1.1);if((INT.muerde=(INT.muerde||0)-dt)<=0){INT.muerde=0.26;if(Math.random()<0.6)sfx(Math.random()<0.5?"grunido":"cut",{v:0.6});}}
+  if(pasa(43.7)){_noiseBurst(1.2,300,"lowpass",0.6,0.12,90);}if(pasa(47)){sfx("ruge",{v:1});INT.late=0.5;}
 }

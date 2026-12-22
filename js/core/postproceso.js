@@ -15,7 +15,7 @@ const PV="varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
 let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD;
 // lo que pide una escena: on 0 a 1 · foco en m · abre: cuánto se desenfoca lo que no está en foco (px a 1080)
-const CINE_FX={on:0,foco:5,abre:0};
+const CINE_FX={on:0,foco:5,abre:0,rayo:0}; // rayo: 0 a 1, un relámpago que lo aclara todo
 // N8AO (viene dentro de vendor/three.min.js): aquí solo calcula la sombra de contacto; la mezcla con la imagen la sigue haciendo matFinal
 let n8=null;
 function n8Prepara(){
@@ -96,7 +96,8 @@ void main(){vec2 uv=vUv;vec3 c;
   c=c*0.94+mix(vec3(0.030,0.026,0.020),vec3(0.022,0.027,0.034),noche); // negros levantados: polvo de día, azul de noche
   c=pow(c,vec3(0.97));
   c=mix(c0,c,film);
-  if(cin>0.){float k=dot(c,vec3(.3,.59,.11));c=mix(c,c*mix(vec3(.84,.98,1.08),vec3(1.12,.98,.82),smoothstep(.15,.7,k)),.6*cin);c=mix(c,smoothstep(0.,1.,c),.3*cin);} // escena: sombras frías, luces de fuego
+  if(cin>0.){float k=dot(c,vec3(.3,.59,.11)),fu=smoothstep(.12,.42,c.r-max(c.g,c.b));   // escena: la arena pierde el amarillo y queda fría; el rojo de las bengalas, no
+    vec3 f=mix(c,vec3(k),.5)*mix(vec3(.74,.95,1.2),vec3(1.12,1.,.84),smoothstep(.12,.72,k));c=mix(c,mix(f,c*vec3(1.15,.95,.9),fu),.85*cin);c=mix(c,smoothstep(0.,1.,c),.4*cin);}
   vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*(0.36+0.3*cin)*film;
   if(inf>0.)c*=1.-inf*.5*smoothstep(.25,.8,length(q))*(.88+.12*sin(time*2.));
   if(grain>0.5){float gl=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);   // grano de película: más en los medios tonos, 24 cambios por segundo
@@ -201,7 +202,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.noche.value=isMetro?0:CICLO.estado.noche*(1-ci);
   matFinal.uniforms.film.value=POSTFX.pelicula/100;
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;
-  matFinal.uniforms.exp.value=isMetro?1:(1-0.14*ci-0.05*cd);
+  matFinal.uniforms.exp.value=(isMetro?1:(1-0.14*ci-0.05*cd))*(1-0.3*CINE_FX.on+0.5*CINE_FX.rayo); // en una escena, más oscuro: que manden las bengalas
   if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
   const conAO=!!(rtO1&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?1:0;

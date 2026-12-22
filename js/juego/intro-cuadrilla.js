@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elisa (atleta) y otros cuatro, cada uno de una vocación.
    Sostienen la línea a tiros mientras él lo reanima, y cada jefe mata a uno: quién, dónde y cuándo está en CONFIG.intro.caen (introCaeEn, intro.js), igual para
    todos los PC; el jefe llega hasta ahí en introJefe. Al que le pegan vuela, y al caer su cuerpo queda suelto (personajes-ragdoll.js).
-   También van aquí las manos que alcanzan un punto exacto (introAlcanza) y el tablero con sus credenciales en PM-01. Solo navegador. Script clásico. */
+   También va aquí el tablero con sus credenciales en PM-01. Solo navegador. Script clásico. */
 "use strict";
 const INT_JEFE_DE=["ariete","tendido","ahogado","sudario"]; // al primero lo mata el Ariete, y así. A Elisa, La Hora Punta
 const INT_ES={ariete:e=>e.ari,tendido:e=>e.ten,ahogado:e=>e.aho,sudario:e=>e.sud};
@@ -20,19 +20,6 @@ const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,canta
 const INT_CUERPO={atleta:"elisa",ingeniero:"manuel",medica:"marin",grafitera:"ariel",cantante:"giuliano"};
 const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
 
-/* ---- una mano que llega a un punto del mundo ---- brazo de dos huesos, con el codo afuera y abajo. w: cuánto manda. Devuelve los m que le faltaron */
-const _alV=Array.from({length:6},()=>new THREE.Vector3()),_alQ=Array.from({length:4},()=>new THREE.Quaternion()),_alX=new THREE.Vector3(1,0,0);
-function introAlcanza(K,izq,T,w){
-  if(w<=0)return 0;
-  const A=izq?K.armL:K.armR,[d,v0,e,p,c]=_alV,[q0,qs,qe]=_alQ,L1=A.el.position.length(),L2=A.wr.position.length();
-  K.chest.updateWorldMatrix(true,false);d.copy(T);K.chest.worldToLocal(d).sub(A.sh.position);
-  const len=d.length(),D=clamp(len,0.09,(L1+L2)*0.998),g=Math.acos(clamp((D*D-L1*L1-L2*L2)/(2*L1*L2),-1,1));d.multiplyScalar(1/Math.max(len,1e-6));
-  q0.setFromUnitVectors(v0.set(0,-(L1+L2*Math.cos(g)),-L2*Math.sin(g)).normalize(),d);
-  e.set(0,-1,0).applyQuaternion(q0);e.addScaledVector(d,-e.dot(d));p.set(izq?-0.7:0.7,-0.6,0.35);p.addScaledVector(d,-p.dot(d));
-  qs.setFromAxisAngle(d,Math.atan2(d.dot(c.crossVectors(e,p)),e.dot(p))).multiply(q0);qe.setFromAxisAngle(_alX,g);
-  A.sh.quaternion.slerp(qs,w);A.el.quaternion.slerp(qe,w);A.wr.quaternion.slerp(qe.identity(),w);A.sh.updateWorldMatrix(true,true);
-  return Math.max(0,len-D);
-}
 // la postura de siempre solo mueve un eje del codo y la muñeca: hay que devolver los otros a cero antes de cada cuadro
 const introSuelta=K=>{for(const A of [K.armL,K.armR]){A.el.rotation.set(0,0,0);A.wr.rotation.set(0,0,0);}};
 
@@ -43,10 +30,10 @@ const INT_MUERE={ariete:{v:[2.4,2.6,4.6]},tendido:{v:[0,0,0],tiembla:0.6},ahogad
 // qué hace cada uno hasta que lo alcanzan: [s de la escena, m hacia los jefes, m al costado, cómo]. Entre un punto y el que sigue va corriendo o caminando, según lo que alcance.
 // tira: de pie · baja: rodilla al suelo, disparando · recarga: cambia el cargador, agachado · corre: sin disparar. Los últimos segundos son respecto del golpe ("g")
 const INT_HACE=[
-  [[0,1.6,-0.6,"tira"],[4,1.6,-0.6,"baja"],[7,1.6,-0.6,"tira"],[8.4,2.6,0.9,"tira"],[11,2.6,0.9,"recarga"],[13,1.2,0.4,"tira"],[17,1.2,-1,"baja"],[20.5,1.2,-1,"tira"],[22.2,2.8,0.6,"tira"],[24,1.9,-0.4,"recarga"],["g",-1.7,1.9,-0.4,"tira"],["g",-0.25,0,0,"tira"]],
-  [[0,0.4,0.8,"baja"],[5,0.4,0.8,"tira"],[8.2,2.2,-0.7,"tira"],[10,2.2,-0.7,"baja"],[13,0.6,-1.2,"recarga"],[15.5,1.8,0.6,"tira"],[19,1.8,0.6,"baja"],[22.5,0.8,1.3,"tira"],[25,2.4,1.3,"baja"],["g",-1.5,2.4,1.3,"tira"],["g",-0.7,0,0,"corre"]],
-  [[0,1.4,0.5,"tira"],[3.4,1.4,0.5,"recarga"],[5.4,2.4,-0.5,"tira"],[9,0.7,0.9,"baja"],[12,2.1,0.9,"tira"],[16,2.1,-0.7,"baja"],[19.5,0.6,-0.7,"tira"],[22.4,1.6,0.8,"baja"],[24.6,2.6,-0.4,"tira"],["g",-3,2.6,-0.4,"recarga"],["g",-1.6,1.2,1.4,"tira"],["g",-0.3,0,0,"tira"]],
-  [[0,0.8,-1,"tira"],[4.6,2.2,0.3,"tira"],[7.6,2.2,0.3,"baja"],[10.4,0.9,-1.1,"tira"],[14,0.9,-1.1,"recarga"],[16.4,2.4,0.7,"tira"],[21,1.2,0.7,"baja"],[23.4,2.6,-0.6,"tira"],["g",-4,2.6,-1.6,"baja"],["g",-2,2.6,-1.6,"corre"],["g",-0.6,0,0,"tira"]]
+  [[0,1.6,-0.6,"tira"],[4,1.6,-0.6,"baja"],[7,1.6,-0.6,"tira"],[8.4,2.6,0.9,"tira"],[11,2.6,0.9,"recarga"],[13,1.2,0.4,"tira"],[17,1.2,-1,"baja"],[20.5,1.2,-1,"tira"],[22.2,2.8,0.6,"tira"],[24,1.9,-0.4,"recarga"],[26.4,1.9,0.8,"tira"],["g",-1.7,1.9,-0.4,"tira"],["g",-0.25,0,0,"tira"]],
+  [[0,0.4,0.8,"baja"],[5,0.4,0.8,"tira"],[8.2,2.2,-0.7,"tira"],[10,2.2,-0.7,"baja"],[13,0.6,-1.2,"recarga"],[15.5,1.8,0.6,"tira"],[19,1.8,0.6,"baja"],[22.5,0.8,1.3,"tira"],[25,2.4,1.3,"baja"],[28.5,1.2,0.2,"tira"],["g",-1.5,2.4,1.3,"tira"],["g",-0.7,0,0,"corre"]],
+  [[0,1.4,0.5,"tira"],[3.4,1.4,0.5,"recarga"],[5.4,2.4,-0.5,"tira"],[9,0.7,0.9,"baja"],[12,2.1,0.9,"tira"],[16,2.1,-0.7,"baja"],[19.5,0.6,-0.7,"tira"],[22.4,1.6,0.8,"baja"],[24.6,2.6,-0.4,"tira"],[28,1.1,0.8,"baja"],["g",-3,2.6,-0.4,"recarga"],["g",-1.6,1.2,1.4,"tira"],["g",-0.3,0,0,"tira"]],
+  [[0,0.8,-1,"tira"],[4.6,2.2,0.3,"tira"],[7.6,2.2,0.3,"baja"],[10.4,0.9,-1.1,"tira"],[14,0.9,-1.1,"recarga"],[16.4,2.4,0.7,"tira"],[21,1.2,0.7,"baja"],[23.4,2.6,-0.6,"tira"],[27,0.9,0.6,"baja"],[29.5,1.8,-0.9,"tira"],["g",-4,2.6,-1.6,"baja"],["g",-2,2.6,-1.6,"corre"],["g",-0.6,0,0,"tira"]]
 ].map((L,i)=>L.map(q=>q[0]==="g"?[INT_.caen[INT_JEFE_DE[i]].t+q[1],q[2],q[3],q[4]]:q));
 const INT_PASO_T=1.25; // s que se toma, como mucho, en llegar al punto que sigue
 // dónde está el número i a los t segundos, respecto de su puesto: {f: m hacia los jefes, l: al costado, como}
