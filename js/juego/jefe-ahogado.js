@@ -39,7 +39,8 @@ const ahoPozo=()=>redMundo?redMundo.prueba?null:redMundo.mis.estanque:enRed||typ
 const ahoQuieto=e=>!!e.aho&&(e.aho.acc==="grieta"||e.aho.acc==="suelta"); // tapando la grieta: ni pelea ni avisos
 const ahoArriba=j=>!(j.st.y<-1&&enPozo(j.st.x,j.st.z)); // a los que están dentro del pozo no los alcanza desde la calle
 const ahoBoca=a=>a.acc==="abre"&&a.t>0.3||a.acc==="succiona"||a.acc==="vomita"||a.acc==="chorro"||a.acc==="alza"&&a.t>0.3||a.acc==="ahoga";
-const ahoTapa=i=>({x:AHO.tapas[i][0],z:AHO.tapas[i][1]});
+const ahoLugar=e=>e&&e.aho&&e.aho.lugar||AHO; // {centro, zona, tapas}: la plaza, o su guarida en una cacería (caceria.js)
+const ahoTapa=(i,e)=>{const t=ahoLugar(e).tapas[i];return{x:t[0],z:t[1]};};
 // cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él
 function ahogadoAire(x,y,z){
   let k=1;for(const c of AHO_AGUA)if(y<c.y+1.2&&Math.hypot(x-c.x,z-c.z)<c.r)k=Math.max(k,AHO.vomito.aire);
@@ -48,10 +49,10 @@ function ahogadoAire(x,y,z){
 }
 
 /* ---- cuándo sale ---- */
-const ahoCerca=(L,r)=>L.filter(j=>!j.st.pm&&Math.hypot(j.st.x-AHO.centro.x,j.st.z-AHO.centro.z)<r);
+const ahoCerca=(L,r,C=AHO.centro)=>L.filter(j=>!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<r);
 function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando hay alguien)
   const S=redMundo?(redMundo.aho||(redMundo.aho={})):AHO_SOLO,e=ahogadoVivo(),prueba=redMundo?redMundo.prueba==="ahogado":typeof AVZ!=="undefined"&&AVZ.prueba==="ahogado";
-  S.espera=Math.max(0,(S.espera||0)-dt);
+  S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazViva(cazDe()))return; // en una cacería sale cuando lo encuentran
   if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
   const P=ahoPozo(),D=P&&P.fase===3&&P.destino==="colonia"?EQ_.destino.colonia:null; // con el agua en La Colonia anda suelto: vuelve antes y sale desde más lejos
   if(P&&estanqueTapada(P)){if(ahoCerca(players,AHO.despierta).length)ahogadoTapa();return;}
@@ -85,7 +86,7 @@ function ahoTapando(e,dt){
 // la alcantarilla por la que sale: cerca del más solo, pero no debajo de nadie
 function ahoTapaPara(e,L){
   let j=null,md=-1;for(const q of L){let d=1e3;for(const o of L)if(o!==q)d=Math.min(d,Math.hypot(o.st.x-q.st.x,o.st.z-q.st.z));if(d>md){md=d;j=q;}}
-  let b=0,bd=1e9;AHO.tapas.forEach((t,i)=>{const dj=j?Math.hypot(t[0]-j.st.x,t[1]-j.st.z):0,cerca=L.some(q=>Math.hypot(t[0]-q.st.x,t[1]-q.st.z)<7),s=Math.abs(dj-15)+(cerca?60:0)+(e&&i===e.aho.tapa?40:0);if(s<bd){bd=s;b=i;}});
+  let b=0,bd=1e9;ahoLugar(e).tapas.forEach((t,i)=>{const dj=j?Math.hypot(t[0]-j.st.x,t[1]-j.st.z):0,cerca=L.some(q=>Math.hypot(t[0]-q.st.x,t[1]-q.st.z)<7),s=Math.abs(dj-15)+(cerca?60:0)+(e&&i===e.aho.tapa?40:0);if(s<bd){bd=s;b=i;}});
   return b;
 }
 function ahogadoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"ahogado",jx:"ahogado",atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)ahogadoViste(zm);return zm;}
@@ -95,7 +96,7 @@ function ahogadoPrepara(e){
 }
 function ahoPoner(e,acc){const a=e.aho;a.antes=a.acc;a.acc=acc;a.t=a.v=0;a.n++;if(acc!=="arrastra"&&acc!=="ahoga")a.preso=null;a.presoId=a.preso?a.preso.id??1:0;if(!SIN_DIBUJO)ahogadoSuena(e);}
 // i: alcantarilla por la que sale; -1, donde esté (viene buceando)
-function ahoAsoma(e,i,aviso=AHO.asoma.aviso){const a=e.aho,p=i<0?{x:e.x,z:e.z}:ahoTapa(i);if(i>=0)a.tapa=i;a.sube=aviso;e.x=p.x;e.z=p.z;ZA.tapa(e,{x:p.x,z:p.z,r:AHO.asoma.radio,wind:aviso,dmg:ariDano(e,AHO.asoma.dano)});ahoPoner(e,"asoma");}
+function ahoAsoma(e,i,aviso=AHO.asoma.aviso){const a=e.aho,p=i<0?{x:e.x,z:e.z}:ahoTapa(i,e);if(i>=0)a.tapa=i;a.sube=aviso;e.x=p.x;e.z=p.z;ZA.tapa(e,{x:p.x,z:p.z,r:AHO.asoma.radio,wind:aviso,dmg:ariDano(e,AHO.asoma.dano)});ahoPoner(e,"asoma");}
 
 /* ---- dónde le duele ---- zona: 0 cuerpo · 1 tapa (boca si está abierta) · 2 bomba ---- */
 // [zona, hueso, x, y, z, radio] en el modelo (1 = 3 m), las mismas piezas de tools/blender/jefes/ahogado.py
@@ -122,9 +123,9 @@ function ahogadoParte(e,kb,zona,j){
 function ahogadoGolpe(e,dmg,kb,zona,j){
   const a=e.aho;if(ahoOculto(e))return 0;
   const p=a.parte=ahogadoParte(e,kb,zona,j);
-  if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
+  if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);cazBomba(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
   if((p==="boca"||p==="tapa")&&a.preso&&a.preso!==j&&(a.boca+=dmg*(p==="boca"?1:0.5))>=e.max*AHO.sueltaVida)ahoSuelta(e,"hunde");
-  return dmg*AHO.dano[p];
+  return cazTope(e,dmg*AHO.dano[p]);
 }
 
 /* ---- marcas (ZA) ---- */
@@ -198,7 +199,7 @@ function ahoAgarra(e){const C=AHO.arrastre,c=Math.cos(a_dir(e)),s=Math.sin(a_dir
     .sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;}
 const a_dir=e=>e.aho.dir;
 // la tapa más cercana a la que puede correr con la presa
-function ahoTapaCerca(e){let b=-1,bd=AHO.arrastre.tapaLejos;AHO.tapas.forEach((t,i)=>{const d=Math.hypot(t[0]-e.x,t[1]-e.z);if(d<bd){bd=d;b=i;}});return b;}
+function ahoTapaCerca(e){let b=-1,bd=AHO.arrastre.tapaLejos;ahoLugar(e).tapas.forEach((t,i)=>{const d=Math.hypot(t[0]-e.x,t[1]-e.z);if(d<bd){bd=d;b=i;}});return b;}
 function ahoLleva(e){const a=e.aho,st=a.preso.st,c=Math.cos(e.g.rotation.y),s=Math.sin(e.g.rotation.y),hu=a.acc==="ahoga";st.x=e.x-s*(hu?0.6:1.8);st.z=e.z-c*(hu?0.6:1.8);st.y=e.y+(hu?-0.6:1.2);st.vx=st.vy=st.vz=0;st.agT=0.12;st.onGround=false;}
 function ahoSuelta(e,acc){
   const a=e.aho,q=a.preso;
@@ -206,21 +207,23 @@ function ahoSuelta(e,acc){
   a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
 }
 function ahogadoPiensa(e,dt){
-  const a=e.aho,Z=AHO.zona;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
+  const a=e.aho,{zona:Z,centro:O}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
   const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1&&ahoArriba(j));
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
-  if(!ahoCerca(players,AHO.suelta).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
-  switch(a.acc){
-    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
+  if(!a.huye&&!ahoCerca(players,AHO.suelta,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
+  if(a.huye&&a.acc==="bajo"){cazHuyo(e);return;}
+  if(a.huye&&a.acc!=="hunde")mv=cazCorre(e,dt);
+  else switch(a.acc){
+    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta,O).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;
     case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
     case"anda":{
       if(!j){a.v=0;break;}
       e.obj=j;a.pausa-=dt*jefRitmo(e,a.fase);
-      if(a.cambia<=0){const i=ahoTapaCerca(e);a.cambia=99;if(i>=0){a.tapa=i;a.meta=ahoTapa(i);a.tm=0;}else{ahoPoner(e,"hunde");break;}} // se va por la alcantarilla más cercana
+      if(a.cambia<=0){const i=ahoTapaCerca(e);a.cambia=99;if(i>=0){a.tapa=i;a.meta=ahoTapa(i,e);a.tm=0;}else{ahoPoner(e,"hunde");break;}} // se va por la alcantarilla más cercana
       if(a.meta){const t=a.meta;a.tm+=dt;if(Math.hypot(t.x-e.x,t.z-e.z)<1.5||a.tm>8){if(a.tm<=8){e.x=t.x;e.z=t.z;}a.meta=null;ahoPoner(e,"hunde");break;}mv=ariCamina(e,t.x,t.z,ahoVel(a)*1.1,dt);break;}
       const k=a.pausa<=0&&ahoElige(e,j,d);if(k){ahoEmpieza(e,k,j);break;}
       if(d>3)mv=ariCamina(e,st.x,st.z,ahoVel(a)*(d<8?0.6:1),dt);else{a.v=0;ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),AHO.giro,dt);}
@@ -239,7 +242,7 @@ function ahogadoPiensa(e,dt){
     case"succiona":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),1.5,dt);if(a.t>=AHO.succion.dura)ahoEscupe(e,j);break;
     case"vomita":ariEncara(e,a.dir,3,dt);if(a.t>=AHO.vomito.aviso+AHO.vomito.dura)ahoPoner(e,"recupera");break;
     case"agarra":ariEncara(e,a.dir,4,dt);if(a.t>=AHO.arrastre.aviso){const q=ahoAgarra(e),i=ahoTapaCerca(e);if(!q){ahoPoner(e,"recupera");break;}
-      a.preso=q;a.boca=0;if(i>=0)a.tapa=i;a.meta=i>=0?ahoTapa(i):null;q.st.zafa=false;ahoPoner(e,"arrastra");hurt(ariDano(e,AHO.arrastre.dano),q);if(q.st.hp>0)ahoLleva(e);}break;
+      a.preso=q;a.boca=0;if(i>=0)a.tapa=i;a.meta=i>=0?ahoTapa(i,e):null;q.st.zafa=false;ahoPoner(e,"arrastra");hurt(ariDano(e,AHO.arrastre.dano),q);if(q.st.hp>0)ahoLleva(e);}break;
     case"arrastra":case"ahoga":{
       const q=a.preso,s=q&&q.st,C=AHO.arrastre;
       if(!s||!players.includes(q)||!ahoSirve(q)){if(s)s.agT=0;a.preso=null;ahoPoner(e,a.acc==="ahoga"?"hunde":"recupera");break;}
@@ -270,9 +273,9 @@ function ahogadoVer(L,j){
 function ahogadoRecibe(L){
   for(const [id,n,acc,antes,tapa,bomba,preso] of L){
     const e=ZR.porId.get(id),a=e&&e.aho;if(!a)continue;
-    if(a.bomba&&!bomba)ahogadoRevienta(e);
+    if(a.bomba&&!bomba&&a.llego)ahogadoRevienta(e);a.llego=true; // si ya venía rota (en su guarida), no revienta de nuevo
     if(a.n!==n){Object.assign(a,{antes:AHO_ACC[antes],acc:AHO_ACC[acc],t:0,n});ahogadoSuena(e);}
     Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});
   }
 }
-JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto};
+JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto,muere:e=>cazMuere(e)};

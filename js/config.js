@@ -243,10 +243,12 @@ const CONFIG = {
       herram:    { nombre: "Caja de herramientas", peso: 6, vale: 90 },
       bencina:   { nombre: "Bidón de bencina", peso: 9, vale: 130 },
       radiomil:  { nombre: "Radio militar", peso: 5.5, vale: 160 },
-      pieza:     { nombre: "Pieza de refuerzo", peso: 4, vale: 120 } // solo de noche, en las zonas peligrosas y los eventos (CONFIG.noche)
+      pieza:     { nombre: "Pieza de refuerzo", peso: 4, vale: 120 }, // solo de noche, en las zonas peligrosas y los eventos (CONFIG.noche)
+      goma:      { nombre: "Goma del Ahogado", peso: 1.5, vale: 25 },    // las suelta en su cacería (js/juego/caceria.js)
+      valvula:   { nombre: "Válvula de la bomba", peso: 3, vale: 90 }
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
@@ -257,7 +259,7 @@ const CONFIG = {
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
       b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], flechas: [1, 2, 18], clavos: [1, 1, 150], dardos: [1, 1, 18], pintura: [1, 1, 200],
       b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14], beng12: [1, 1, 10],
-      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1]
+      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1]
     }
   },
 
@@ -325,8 +327,10 @@ const CONFIG = {
     mods: {
       mira:        { nombre: "Mira", nivel: 3, cambia: { disp: 0.8, apunta: 0.5 }, cuesta: { circuit: 4, scrap: 4 }, en: ["pistol", "subfusil", "bombeo", "fusil", "revolver", "carabina", "clavadora", "ballesta"] },
       cargador:    { nombre: "Cargador ampliado", nivel: 3, cambia: { cap: 1.5 }, cuesta: { scrap: 10, rota: 1 }, en: ["pistol", "subfusil", "bombeo", "fusil", "cerrojo", "carabina", "clavadora"] },
-      silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] }
+      silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] },
+      sellos:      { nombre: "Sellos de goma: se gasta la mitad", nivel: 2, cambia: {}, cuesta: { goma: 2, valvula: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] }
     },
+    tela: { nombre: "Tela encerada", nivel: 2, filtro: 1.1, cuesta: { goma: 4, valvula: 2 } }, // mejora del traje, con piezas del Ahogado: cuánto más dura el filtro
     // recetas: n unidades de id desde ese nivel del taller
     hace: [
       { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },

@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que toca, revisada cada medio segundo
-const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p});
+const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
 const tabVer=()=>tableroLista(ciclo.alijo,tabMis());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
@@ -19,7 +19,7 @@ const TABLERO=(()=>{
     q(".de").textContent=m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
     q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=!q(".paga").textContent;
     const otra=m.acepta&&ZONV.p.m?zonaMis(ZONV.p.m):null; // hay una sola misión de zona a la vez
-    b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":"Seguir esta misión";
+    b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":m.libre&&m.estado==="hay"?"Salir a cazar":"Seguir esta misión";
   }
   function dibuja(fuerza){
     const L=tabVer(),sigue=tableroSigue(ciclo.alijo,L),k=JSON.stringify(L.map(m=>[m.id,m.nombre,m.estado,tabDonde(m)]))+sigue?.id+ciclo.alijo.sigue+ZONV.p.m;
@@ -78,13 +78,14 @@ function tableroPinta(){
   if(s){let y=122;letra(50);for(const r of tabRenglones(C,s.nombre.toUpperCase(),512)){C.fillText(r,24,y);y+=52;}
     letra(24,600);C.fillStyle="#8a2b22";C.fillText("Pide: "+s.de,24,y);y+=46;letra(30,600);C.fillStyle="#1b1814";for(const r of tabRenglones(C,s.ahora(),512).slice(0,6)){C.fillText(r,24,y);y+=37;}}
   C.restore();
-  letra(28);C.fillStyle="#d9c9a0";C.fillText("LO DEMÁS",656,84);letra(23,600);let y=126;
-  for(const q of L){if(q===s)continue;const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":q.estado==="falta"?"#9a8f76":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=40;}
+  letra(28);C.fillStyle="#d9c9a0";C.fillText("LO DEMÁS",656,84);letra(23,600);let y=126;const alto=Math.min(40,448/Math.max(1,L.length-2)); // que quepan todas
+  for(const q of L){if(q===s)continue;const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":q.estado==="falta"?"#9a8f76":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=alto;}
   TABV.tex.needsUpdate=true;
 }
 /* ---- el mapa: un aro en la que se sigue. Las de zona con un paso en curso ya traen sus puntos ---- */
 function tableroMapa(c,X,Z,grande){
   if(!escenas.metroBase.real||!ciclo.on||red.duelo||introActiva(INT.p))return;
+  cazMapa(c,X,Z,grande);
   const q=TABV.sigue;if(!q?.donde)return;
   const x=X(q.donde.x),z=Z(q.donde.z),w=c.lineWidth;
   for(const [k,a] of [["#000",grande?6:4],[MAPA.ocre,grande?3:2]]){c.strokeStyle=k;c.lineWidth=a;c.beginPath();c.arc(x,z,grande?13:7,0,6.283);c.stroke();}

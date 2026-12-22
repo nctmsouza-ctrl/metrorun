@@ -90,6 +90,14 @@ Se abre al cerrar la de Elisa. El cable naranjo de Ariel lleva de la explanada a
 
 Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.senal`. Se guarda `senal: {abierta, fase, vista, carga, lleva, cred, venc}`. Atajos, no guardan: `?mision=senal`, `senal-antena`, `senal-carrera` (lo decidido ayuda), `senal-carrera-dura` (lo contrario), `senal-voto`, `senal-credencial`. Pruebas: `tests/senal.js` y `tests/red-senal.js`.
 
+### Cacería del Ahogado (2026-12-22, por jugar)
+
+Repetible, una a la vez y de toda la sala. Se abre en el tablero al terminar la Cámara de Bombeo y no toca sola: hay que elegirla. Tres huellas cerca de La Colonia (**E**), que cambian de lugar; cada una achica el círculo del mapa y el Rastro del perro lleva a la que sigue. Con la tercera sale el jefe; al 33 % de vida huye y deja agua hasta una de tres guaridas, y ahí muere. Si nadie queda cerca o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero.
+
+**Piezas**, en un solo bulto para todos: 2 gomas por cazador, y 1 válvula por cazador si le rompieron la bomba. Con el taller en nivel 2: **sellos de goma** (el arma se gasta la mitad) y **tela encerada** (el filtro dura 10 % más, y un trofeo en el cinturón que ven los demás). Van con el personaje (`arm.m` y `arm.t`).
+
+Reglas y números en `caceria.js` (`CONFIG.caceria`), lo que se ve en `caceria-vista.js`. La cacería en curso no se guarda. Atajos, no guardan: `?mision=caceria`, `caceria-pelea`, `caceria-guarida`, `caceria-taller`. Pruebas: `tests/caceria.js` y `tests/red-caceria.js`.
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

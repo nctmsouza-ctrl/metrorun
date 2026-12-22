@@ -64,6 +64,14 @@ const RUBEN_GUION={
   se_fin:{txt:"Lo de Ariel está terminado. Ese gancho lo guardé harto tiempo. Cuídenlo."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
+  // la cacería del Ahogado (caceria.js). Solo escritas
+  cz_huella1:{txt:"Ese pelo es de él. No anda lejos."},
+  cz_huella2:{txt:"Está fresco. Van bien."},
+  cz_huella3:{urge:1,txt:"Eso está tibio. Aléjense de las tapas."},
+  cz_huye:{txt:"Se fue por abajo, herido. Va dejando agua: síganla."},
+  cz_guarida:{urge:1,txt:"Ahí duerme. Que no vuelva a salir."},
+  cz_muere:{txt:"Se acabó. Saquen lo que sirva: Nacho hace sellos con esa goma."},
+  cz_vuelve:{txt:"Se les fue, y abajo se repone. Queda en el tablero."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
   jefe_ariete1:{txt:"Ese es el Ariete. De frente es puro hueso: esperen a que abra la cara, o búsquenle los sacos de la espalda."},
   jefe_ariete2:{urge:1,txt:"Ahora electrifica el suelo. Cuando se marque, salgan o súbanse a algo. Y no peleen pegados."},

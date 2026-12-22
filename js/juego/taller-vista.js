@@ -23,6 +23,7 @@ function tallerLista(){
   for(const id of mias)if(armGasto(ARMI,id)>=0.05)L.push(hechura(reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:"Reparar · "+ARMAS[id].nombre}));
   L.push(...alijoMejoras().filter(m=>m.que==="taller"));
   for(const id of mias)for(const m in TAL_.mods)if(modSirve(A,ARMI,id,m))L.push(hechura(TAL_.mods[m].cuesta,"mod",id+":"+m,{id,nombre:TAL_.mods[m].nombre+" · "+ARMAS[id].nombre}));
+  if(telaSirve(A,ARMI))L.push(hechura(TAL_.tela.cuesta,"traje","tela",{id:"goma",nombre:TAL_.tela.nombre+" · tu traje: el filtro dura "+Math.round((TAL_.tela.filtro-1)*100)+" % más"}));
   TAL_.hace.forEach((r,i)=>{if(tallerHaceYa(A,r)&&!yaLaTengo({[r.id]:1}))L.push(hechura(r.cuesta,"hace",String(i),{id:r.id,qty:r.n>1?r.n:0}));});
   return L;
 }
@@ -50,7 +51,7 @@ function tallerSuceso(e,mio){
 }
 
 /* ---- desgaste ---- */
-function armRecibe(M){Object.assign(ARMI,M);inventario.refrescar();}
+function armRecibe(M){if(!M.t)delete ARMI.t;Object.assign(ARMI,M);inventario.refrescar();}
 // un tiro o golpe mío: se cuenta al instante y el servidor lo confirma
 function armaGasta(id){
   if(enRed&&red.duelo||!TAL_.dura[id])return;

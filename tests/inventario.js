@@ -63,7 +63,7 @@ const r = JSON.parse(evaluar(`(() => {
   const A = alijoNuevo({ stock: { herram: 1, conservas: 2, scrap: 25, oro: 9 }, nivel: 7 }); si('alijo leído', !A.stock.oro && A.nivel === 3); A.nivel = 0;
   si('mejora', !alijoMejora(A, 'mochila', 0) && alijoMejora(A, 'almacen', 0) && alijoTope(A) === 120 && JSON.stringify(A.stock) === '{"scrap":5}' && !alijoMejora(A, 'almacen', 1));
   const x = alijoXP('joyas', 1); si('paga una vez', x > 60 && alijoPaga(A, x) === x); A.sacado += x; si('no paga de nuevo', alijoPaga(A, x) === 0);
-  si('íconos y mejoras', Object.values(I.valor).length === 11 && [...I.mochilas.map(m => m.cuesta), ...CONFIG.base.alijoCuesta].every(c => !c || Object.keys(c).every(id => B.items[id])));
+  si('íconos y mejoras', Object.values(I.valor).length === 13 && [...I.mochilas.map(m => m.cuesta), ...CONFIG.base.alijoCuesta].every(c => !c || Object.keys(c).every(id => B.items[id])));
   return JSON.stringify({ mal: [...new Set(mal)] });
 })()`));
 console.log((r.mal.length ? '✗' : '✔') + ' inventario ' + JSON.stringify(r));

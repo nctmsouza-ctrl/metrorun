@@ -287,7 +287,18 @@ def rota(A): # pistola oxidada y partida: corredera corrida, sin cargador y una 
     A["#5a3f2c"].caja((-0.03, -0.05, 0.006), (0.085, 0.045, 0.01), 0.004, RZ(0.5)); A[ACERO].cil((-0.09, -0.05, 0.005), (-0.06, -0.075, 0.005), 0.005)
 
 
-OBJETOS = {"polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
+def goma(A): # tira de caucho negro del Ahogado, enrollada y mojada, con un mechón
+    A["#17191a"].toro((0, 0, 0.022), 0.055, 0.02, None, (1, 1, 1.1), n=28, m=8).toro((0.006, 0.004, 0.056), 0.046, 0.018, None, (1, 1, 1.1), n=28, m=8)
+    A["#17191a"].tubo([(0.05, -0.02, 0.02), (0.09, -0.05, 0.018), (0.12, -0.035, 0.016)], 0.016); A["#5d7a68"].toro((0, 0, 0.04), 0.062, 0.004, None, (1, 1, 1), n=28, m=5)
+
+
+def valvula(A): # válvula de bronce de su bomba: cuerpo, volante rojo y dos bocas con pernos
+    A[LATON].cil((-0.085, 0, 0.05), (0.085, 0, 0.05), 0.026).esf((0, 0, 0.05), (0.044, 0.04, 0.044)).cil((0, 0, 0.08), (0, 0, 0.125), 0.014)
+    for s in (-1, 1): A[ACERO2].cil((s * 0.085, 0, 0.05), (s * 0.1, 0, 0.05), 0.046); A[COBRE].cil((s * 0.07, 0, 0.05), (s * 0.085, 0, 0.05), 0.034)
+    A["#9c3527"].toro((0, 0, 0.13), 0.048, 0.008, n=28, m=8).caja((0, 0, 0.13), (0.09, 0.01, 0.008), 0.002).caja((0, 0, 0.13), (0.01, 0.09, 0.008), 0.002)
+
+
+OBJETOS = {"goma": goma, "valvula": valvula, "polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
            "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
            "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}

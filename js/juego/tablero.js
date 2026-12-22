@@ -73,19 +73,29 @@ function tabSenal(m){
     ahora:()=>p.fase===F.cuelga?"Cuelguen su credencial en el tablero de los runners.":p.fase===F.carga?"El tren tiene poco espacio. Decidan en el andén qué se sube.":p.fase===F.corre?"¡Vuelvan a PM-01! Sigan las flechas de Ariel.":p.fase===F.conecta?"Uno sostiene la conexión. El resto, que no lleguen a la antena.":"Suban al mirador del Templo. Sigan el cable de Ariel.",
     paga:()=>"+"+SEN_.xp+" XP y el tren cargado"};
 }
+// repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, caceria.js)
+function tabCaceria(m){
+  const p=m.caceria,F=CAZ_F,{comun,rara}=CAZ_.suelta,N=id=>CONFIG.inventario.valor[id].nombre.toLowerCase();
+  return{id:"caceria",de:"Rubén",nombre:"Cacería del Ahogado",donde:null,libre:true, // su zona la dibuja cazMapa
+    pide:"El Ahogado sigue bajo La Colonia. Esa goma negra que trae encima no deja pasar ni el agua ni el aire. A Nacho le sirve.",
+    estado:p.fase?"va":cazAbierta(m)?"hay":"falta",antes:"Primero, la Cámara de Bombeo.",
+    ahora:()=>p.fase===F.rastro?"Busquen su rastro cerca de La Colonia. Huellas: "+p.n+" de 3.":p.fase===F.pelea?"Peleen con él. Si le rompen la bomba de la espalda, suelta algo más.":p.fase===F.huye?"Se escapó herido. Sigan el agua hasta donde duerme.":p.fase===F.guarida?"Está en su guarida. Termínenlo.":"Salgan a buscar su rastro cerca de La Colonia.",
+    paga:()=>"Por cazador: "+comun[1]+" de "+N(comun[0])+", y "+rara[1]+" "+N(rara[0])+" si le rompen la bomba"};
+}
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabSenal(m)]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
-  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)])];};
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),tabCaceria(m)];};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
-const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabSePuede(q))||L.find(tabSePuede);
-const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+const tabToca=q=>tabSePuede(q)&&(!q.libre||q.estado==="va");
+const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabToca(q))||L.find(q=>!q.libre&&tabSePuede(q))||L.find(tabToca);
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal","caceria"].includes(id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
 // j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
 function tableroUsar(A,m,j,id){
   if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;
   const q=tableroLista(A,m).find(q=>q.id===id);if(!q||!tabSePuede(q))return null;
-  A.sigue=id;
+  A.sigue=id;if(q.libre&&q.estado==="hay")cazEmpieza(m.caceria);
   if(q.acepta)Object.assign(m.zona,nuevaZona(),{m:q.acepta});
   return{t:"sigue",j,id,zona:q.acepta||undefined};
 }

@@ -63,7 +63,7 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  filtroEmpezar();senalEmpezar();
+  filtroEmpezar();senalEmpezar();caceriaEmpezar();
   if(q&&!enRed){const a=conPruebaEn(q);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
 }
 function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p)});} // y lo de Elisa, que va después

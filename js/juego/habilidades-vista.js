@@ -211,6 +211,7 @@ function rastroCamino(x0,z0,x1,z1,tope=9000){
 function rastroRutas(z){
   const c=z.c,m=MAIPU_MAP.metroEntrance(),H=[];
   const metas=CAJAS.filter(q=>!abreEn(q)&&!(q.y>2)).map(q=>[q.x,q.z,Math.hypot(q.x-z.x,q.z-z.z)]).filter(q=>q[2]<c.busca&&q[2]>3).sort((a,b)=>a[2]-b[2]).slice(0,c.botines);
+  const caza=cazMeta(CAZ.p);if(caza)metas.unshift(caza); // en una cacería, lo primero que huele es él
   const R=[...metas,[m.x,m.z]].map(q=>rastroCamino(z.x,z.z,q[0],q[1])).filter(L=>L.length>3);
   for(const L of R)for(let i=1;i<L.length;i++)H.push([L[i][0],L[i][1],Math.atan2(L[i-1][0]-L[i][0],L[i-1][1]-L[i][1])]);
   if(R.length&&z.jid===(enRed?red.id:players[0].id))HB.guia={L:R[0],i:0,t:c.guia};

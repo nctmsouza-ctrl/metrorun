@@ -18,14 +18,14 @@ function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{},q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
   Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:yo.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
-  Object.assign(ARMI,armGuardado(yo.arm));
+  delete ARMI.t;Object.assign(ARMI,armGuardado(yo.arm));
   if(yo.aire)ciclo.aire=Object.assign(nuevoAire(),sigue?yo.aire:{repuestos:yo.aire.repuestos}); // de otra partida llega con el filtro lleno
   if(sigue&&d.aire){ciclo.salida=d.salida||null;if(!enRed)ciclo.comp=new Set(d.comp);}
   st.peso=0;st.regen=1;st.inmovil=false;
   ponerBolsa();
 }
 function cicloGuardar(){
-  if(!ciclo.on)return;
+  if(!ciclo.on||cazPrueba())return;
   saveSession();
   if(redAjena())return;
   const {aire,bolsa,alijo,salida,inf}=ciclo;
