@@ -51,12 +51,14 @@ function tabEncargo(A,m,o){
     ahora:()=>listo?"Ya está todo en el alijo. Hablen con "+N+" para entregarlo.":"Falta juntar en el alijo: "+nombreDe(f)+".",paga:()=>q?"+"+q.xp+" XP y "+nombreDe(q.da):""};
 }
 function tabEstanque(A,m){
-  const e=m.estanque;
-  return{id:"estanque",de:"La bitácora de Marisol",nombre:"Cámara de Bombeo",donde:TAB_EV,pide:"El agua no se bota, se cambia de lado.",
+  const e=m.estanque,via=m.conductor.fase===CON_FASE.hecha;
+  return{id:"estanque",de:via?"Don Washington":"La bitácora de Marisol",nombre:"Cámara de Bombeo",donde:TAB_EV,pide:via?"Más adelante el túnel está inundado y el tren no entra. Marín andaba viendo esa bomba.":"El agua no se bota, se cambia de lado.",
     estado:e.fase===3?"hecha":e.fase||e.sello||e.leida?"va":"hay",
-    ahora:()=>e.fase===2?"¡Se reventó! Suban antes que el agua.":e.fase===1?"La bomba está armada. Tiren la palanca.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
-    paga:()=>"+"+EQ_.xp+" XP y agua para el refugio"};
+    ahora:()=>e.fase===4?e.destino?"Uno en la llave, junto a la escalera, y el resto que no deje acercarse a nada.":"La bomba anda. Decidan en la llave adónde va el agua.":e.fase===2?"¡Se reventó! Suban antes que el agua.":e.fase===1?"La bomba está armada. Tiren la palanca.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
+    paga:()=>"+"+EQ_.xp+" XP y la vía seca"};
 }
+// queda anotada, pero todavía no se puede hacer
+const tabLlave=()=>({id:"llave",de:"Don Washington",nombre:"La llave de la reja",donde:null,pide:"La vía está pasable hasta una reja. Tiene candado.",estado:"falta",antes:"La llave la andaba trayendo Elisa. Hay que encontrarla.",ahora:()=>"",paga:()=>""});
 function tabPosta(A,m){
   const p=m.posta;
   return{id:"posta",de:"La posta",nombre:"Cadena de frío en la feria",donde:p.fase===1?POS_.entrega:POS_.camara,pide:"Hay vacunas en la cámara de la feria. Se pueden llevar cada vez que la cámara junta otra carga.",
@@ -64,7 +66,7 @@ function tabPosta(A,m){
     ahora:()=>p.fase===1?"Lleven las vacunas a la posta sin pisar el suelo.":"Saquen la conservadora de la cámara y crucen por los toldos.",paga:()=>"+"+POS_.xp+" XP y "+nombreDe(POS_.da)};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo
-const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));return K.estado==="hecha"?[T,K,tabEstanque(A,m),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
+const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabLlave()]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
   ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),tabPosta(A,m)];};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";

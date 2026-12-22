@@ -86,7 +86,7 @@ function zonaMapa(c,X,Z,grande){
 // un cuadro (lo llama el bucle)
 function updZonasPM(dt){
   if(!started)return;const p=ZONV.p,t=performance.now()/1000;
-  if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);for(const e of [...zonaPaso(p,dt,players),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
+  if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);if(EV.on)estanqueDon(ciclo.alijo,EV.e);for(const e of [...zonaPaso(p,dt,players),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
   st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);st.filtro=enfFiltro(ciclo.alijo);
   for(const k in ZONV.g){
     const o=ZONV.g[k],ve=o.m===p.m&&o.paso===p.paso&&!(o.id&&p.h[o.id]);o.g.visible=ve;

@@ -22,7 +22,7 @@ prueba('torre', T.ola.length > 0 && T.vivos > 0 && T.cerca < 12 && T.fase === 2 
 const E = evaluar(`(()=>{const m=w.mis,e=m.estanque,h=EQ_.hoyo;for(const j of js){j.st.invuln=1e9;pon(j,EV_P.palanca.x-1-j.id*0.5,EV_P.palanca.y+0.1,EV_P.palanca.z);}
   e.fase=2;const antes=w.enemigos.length,n=redEnMundo(w,js,()=>estanqueHorda(e));const a=corre(6,false);for(const j of js)pon(j,(h.x0+h.x1)/2+j.id*2,0.1,h.z0-12);const b=corre(12,false);
   return{n,antes,despues:w.enemigos.length,fase:e.fase,ev:[...a.ev,...b.ev].map(q=>q[1].t),cerca:w.enemigos.filter(z=>z.hp>0&&Math.hypot(z.x-js[0].st.x,z.z-js[0].st.z)<25).length,vida:js.map(j=>Math.round(j.st.hp)),msPeor:Math.round(Math.max(a.peor,b.peor))};})()`);
-prueba('estanque', E.fase === 3 && E.n > 0 && E.ev.includes('andando') && E.cerca > 0, E);
+prueba('estanque', E.fase === 4 && E.n > 0 && E.ev.includes('afuera') && E.cerca > 0, E);
 // un zombi bota a uno de verdad: queda caído, los demás lo levantan; si nadie ayuda, muere y vuelve en PM-01
 const C = evaluar(`(()=>{const [a,b]=js,paso=s=>{for(let i=0;i<s*20;i++)redPasoCiclo(w,js,0.05);};for(const j of js)pon(j,-716,0.1,20);pon(js[2],0,0.1,0);
   const bota=()=>redEnMundo(w,js,()=>{a.st.invuln=0;hurt(1e4,a);});bota();paso(0.1);const r={cae:a.caida&&a.caida.k,vida:a.st.hp,quieto:a.st.inmovil};

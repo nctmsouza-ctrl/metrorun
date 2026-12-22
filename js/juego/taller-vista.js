@@ -29,7 +29,7 @@ function tallerLista(){
 function oficioLista(o){
   const q=OFI_[o],L=q.cambia.map((c,i)=>yaLaTengo(c.da)?null:hechura(c.por,"cambia",o+":"+i,{id:Object.keys(c.da)[0],nombre:nombreDe(c.da)})).filter(Boolean);
   if(q.limpia){
-    const {por,da}=q.limpia,A=ciclo.alijo,n=A.cart.filter(c=>cartSeg(c)<da).length,h=hechura({cartucho:1,...por},"limpia",o,{id:"cartucho",nombre:"Limpiar un cartucho gastado · vuelve con "+da/60+" min de aire"});
+    const A=ciclo.alijo,{por}=q.limpia,da=limpiaDa(A,q),n=A.cart.filter(c=>cartSeg(c)<da).length,h=hechura({cartucho:1,...por},"limpia",o,{id:"cartucho",nombre:"Limpiar un cartucho gastado · vuelve con "+da/60+" min de aire"});
     L.unshift({...h,hay:id=>id==="cartucho"?n:A.stock[id]||0,puede:h.puede&&n>0,nota:n?"":"Guarda en el alijo uno con menos de "+da/60+" min"});
   }
   const e=encargoDe(ciclo.alijo,o);if(e)L.unshift(hechura(e.pide,"encargo",o,{id:Object.keys(e.pide)[0],nombre:"Encargo · "+e.txt+" · da "+nombreDe(e.da)+" y "+e.xp+" XP"}));
@@ -102,6 +102,7 @@ function oficioCharla(o){
   const A=ciclo.aire,ojo=q.infectado&&st.inf>0?q.infectado:q.herido&&st.hp<hpMax()*0.5?q.herido:q.sinAire&&A&&A.cartucho.seg<filtroLleno()*0.3?q.sinAire
     :q.gastada&&Object.keys(TAL_.dura).some(id=>backpack.quantity(id)&&armGasto(ARMI,id)>=TAL_.avisa)?q.gastada:null;
   if(ojo)return oficioDice(o,ojo);
+  if(q.agua&&ciclo.alijo.agua&&!OFIV.dicho.has(o+":agua")){OFIV.dicho.add(o+":agua");return oficioDice(o,q.agua);}
   const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
   const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n]);
 }

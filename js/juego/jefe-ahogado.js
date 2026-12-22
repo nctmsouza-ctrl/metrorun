@@ -29,11 +29,15 @@ CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta
     pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado
 if(CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo)Object.assign(CONFIG.jefeAhogado,CONFIG.estanque.real.jefe); // en el Maipú real, donde está el pozo
 const AHO=CONFIG.jefeAhogado;
-const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro"];
+const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta"];
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
 const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
 const ahogadoVivo=()=>enemies.find(e=>e.aho&&e.hp>0)||null;
 const ahoOculto=e=>{const a=e.aho;return a.acc==="bajo"||a.acc==="asoma"||(a.acc==="hunde"||a.acc==="bucea")&&a.t>AHO.hunde*0.6||a.acc==="seva"&&a.t>AHO.seva*0.5;};
+// la Cámara de Bombeo de esta partida; null en las pruebas de este jefe y en el navegador de quien juega en red (allá manda el servidor)
+const ahoPozo=()=>redMundo?redMundo.prueba?null:redMundo.mis.estanque:enRed||typeof EV==="undefined"||!EV.on||AVZ.prueba?null:EV.e;
+const ahoQuieto=e=>!!e.aho&&(e.aho.acc==="grieta"||e.aho.acc==="suelta"); // tapando la grieta: ni pelea ni avisos
+const ahoArriba=j=>!(j.st.y<-1&&enPozo(j.st.x,j.st.z)); // a los que están dentro del pozo no los alcanza desde la calle
 const ahoBoca=a=>a.acc==="abre"&&a.t>0.3||a.acc==="succiona"||a.acc==="vomita"||a.acc==="chorro"||a.acc==="alza"&&a.t>0.3||a.acc==="ahoga";
 const ahoTapa=i=>({x:AHO.tapas[i][0],z:AHO.tapas[i][1]});
 // cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él
@@ -48,16 +52,35 @@ const ahoCerca=(L,r)=>L.filter(j=>!j.st.pm&&Math.hypot(j.st.x-AHO.centro.x,j.st.
 function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando hay alguien)
   const S=redMundo?(redMundo.aho||(redMundo.aho={})):AHO_SOLO,e=ahogadoVivo(),prueba=redMundo?redMundo.prueba==="ahogado":typeof AVZ!=="undefined"&&AVZ.prueba==="ahogado";
   S.espera=Math.max(0,(S.espera||0)-dt);
-  if(e||S.espera>0)return;
-  if(!ahoCerca(players,prueba?200:AHO.despierta).length)return;
-  if(ahogadoLlega())S.espera=prueba?15:240; // muerto, vuelve a los 4 minutos
+  if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
+  const P=ahoPozo(),D=P&&P.fase===3&&P.destino==="colonia"?EQ_.destino.colonia:null; // con el agua en La Colonia anda suelto: vuelve antes y sale desde más lejos
+  if(P&&estanqueTapada(P)){if(ahoCerca(players,AHO.despierta).length)ahogadoTapa();return;}
+  if(S.espera>0||!ahoCerca(players,prueba?200:D?D.despierta:AHO.despierta).length)return;
+  if(ahogadoLlega())S.espera=prueba?15:D?D.vuelve:240; // muerto, vuelve a los 4 minutos
 }
-function ahogadoLlega(){
-  const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente(),i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),p=ahoTapa(i);
+function ahogadoNace(p){
+  const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente();
   const e=spawnZombieAt("ahogado",p.x,p.z,{lvl,forzar:true,bossName:AHO.nombre});
   e.hp=e.max=Math.round(AHO.vida*(1+AHO.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1)));
-  e.aho.bv=e.max*AHO.bombaVida;e.prov=1e9;ahoAsoma(e,i);
+  e.aho.bv=e.max*AHO.bombaVida;
   return e;
+}
+function ahogadoLlega(){const i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),e=ahogadoNace(ahoTapa(i));e.prov=1e9;ahoAsoma(e,i);return e;}
+// quieto en el fondo de la piscina B, con el pecho contra la rotura del muro sur
+function ahogadoTapa(){
+  const G=EQ_.grieta,e=ahogadoNace({x:esqX(G.u),z:esqZ(G.v)});
+  e.y=EQ_.fondo;e.prov=0;e.g.rotation.y=-Math.PI;ahoPoner(e,"grieta");return e;
+}
+function ahoTapando(e,dt){
+  const a=e.aho,P=ahoPozo(),G=EQ_.grieta;e.prov=0;
+  if(a.acc==="grieta"){
+    if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}
+    if(!P||e.hp<e.max||!estanqueTapada(P)){if(P)P.rota=true;ahoPoner(e,"suelta");}
+  }else{ // se mete por la grieta y no queda a la vista hasta que sale por una tapa
+    const k=Math.min(1,a.t/G.suelta);e.z=esqZ(G.v+4.5*k*k);
+    if(k>=1){(redMundo?redMundo.aho||(redMundo.aho={}):AHO_SOLO).espera=240;e.y=0;ahoPoner(e,"bajo");}
+  }
+  e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 // la alcantarilla por la que sale: cerca del más solo, pero no debajo de nadie
 function ahoTapaPara(e,L){
@@ -183,15 +206,15 @@ function ahoSuelta(e,acc){
   a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
 }
 function ahogadoPiensa(e,dt){
-  const a=e.aho,Z=AHO.zona;a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
+  const a=e.aho,Z=AHO.zona;a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
-  const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1);
+  const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1&&ahoArriba(j));
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(!ahoCerca(players,AHO.suelta).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
   switch(a.acc){
-    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
+    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;
     case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
     case"anda":{
@@ -252,4 +275,4 @@ function ahogadoRecibe(L){
     Object.assign(a,{tapa,bomba:!!bomba,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});
   }
 }
-JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto};
+JEFX.ahogado={prepara:ahogadoPrepara,piensa:ahogadoPiensa,golpe:ahogadoGolpe,apunta:ahogadoApunta,parte:ahogadoParte,ver:ahogadoVer,recibe:ahogadoRecibe,noche:ahogadoNoche,aire:ahogadoAire,quieto:ahoQuieto,modelo:ahogadoModelo,pruebaEn:AHO.pruebaEn,oculto:ahoOculto};

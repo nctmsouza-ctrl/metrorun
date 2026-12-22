@@ -17,7 +17,7 @@ const TABLERO=(()=>{
     const m=L.find(m=>m.id===id)||sigue||L[0],va=m===sigue,p=tabSePuede(m),b=q("[type=submit]");id=m.id;
     lista.querySelector('[value="'+CSS.escape(id)+'"]').checked=true;
     q(".de").textContent=m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
-    q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=m.estado==="hecha";
+    q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=!q(".paga").textContent;
     const otra=m.acepta&&ZONV.p.m?zonaMis(ZONV.p.m):null; // hay una sola misión de zona a la vez
     b.disabled=!p||va&&!m.acepta&&ciclo.alijo.sigue===id;b.textContent=!p?TAB_DICE[m.estado]:b.disabled?"Ya la siguen":m.acepta?otra?"Aceptar y dejar «"+otra.nombre+"»":"Aceptar misión":"Seguir esta misión";
   }

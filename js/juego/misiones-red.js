@@ -20,9 +20,9 @@ function redMisiones(mi,me){
     avanzadaSegura(a);
   }
   if(mi.estanque){
-    const {lleva,balsa,...t}=mi.estanque;
+    const {lleva,balsa,votos,...t}=mi.estanque;
     Object.assign(e,t);
-    e.lleva=new Set(lleva.map(misMio));
+    e.lleva=new Set(lleva.map(misMio));e.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));viaPoner(e);
     balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
   }
   if(mi.posta)Object.assign(p,mi.posta);

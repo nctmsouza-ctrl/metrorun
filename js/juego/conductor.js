@@ -167,9 +167,16 @@ function conTareas(p,dt,js,V,lejos,ev){
 }
 // para probarla sin jugar lo anterior: ?mision=conductor parte en la boca del túnel; conductor-refugio, con el conductor ya a salvo; conductor-topos, cerca del campamento
 // con la vía libre y lo del trato en el alijo; conductor-quita y conductor-cambio, en el túnel como queda después de cada decisión
+const _enPozo=(u,v,y,a)=>{const p=evDe(u,v,y);return[p.x,p.y,p.z,a];},_conSeca=()=>[conX(CN_.via.lado),0.05,conZ(CN_.largo+CN_.camara.largo-7),0];
 const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0],_conAnden=[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI];
 const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
-  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
+  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],
+  // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, en la llave, y en el túnel ya seco con cada decisión
+  bombeo:[{fase:7,trato:"cambio"},()=>_enPozo(10.2,-4,0.2,Math.PI),{}],"bombeo-palanca":[{fase:7,trato:"cambio"},()=>_enPozo(35.2,13,EQ_.pasillo+0.6,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true}],
+  "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,sello:true,leida:true,rota:true}],
+  "bombeo-colonia":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"colonia"}],"bombeo-refugio":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"refugio"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
 // A: el alijo de la sala
 function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(CN_.trato.pide))A.stock[id]=(A.stock[id]||0)+n;return nuevoConductor(CON_PRUEBA[que][0]);}
-const conPruebaEn=que=>CON_PRUEBA[que][1];
+const conPruebaEn=que=>{const a=CON_PRUEBA[que][1];return typeof a==="function"?a():a;};
+// cómo parte la Cámara de Bombeo en esos atajos; null en los que no la tocan
+function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.fase===4)e.fase=4;return e;}

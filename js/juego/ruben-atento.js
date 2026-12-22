@@ -60,7 +60,7 @@ const rubenVino=k=>RUBAT.t-(RUBAT.vino[k]??-1e9); // s desde que avisó de ese j
 function rubenViene(){
   for(const e of enemies){
     const k=e.isBoss&&e.hp>0&&!e.avisada?rubenJefe(e):"";if(!RUBEN_DICE[k]||rubenVino(k)<RUBEN_AT.vieneCada)continue;
-    const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<=JEF.cerca||d>RUBEN_AT.viene||e.sud?.acc==="oculto"||e.jx&&JEFX[e.jx].oculto?.(e))continue;
+    const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<=JEF.cerca||d>RUBEN_AT.viene||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto?.(e)||JEFX[e.jx].quieto?.(e)))continue;
     RUBAT.vino[k]=RUBAT.t;rubenComenta(rubenElige(RUBEN_DICE[k]),true,{donde:rubenDonde(e.x,e.z)});
   }
 }
