@@ -3,9 +3,9 @@
 Scripts clásicos con ámbito global; el orden de abajo es el orden de carga de `index.html`.
 Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. Para un cambio puntual, abre el archivo con un rango de líneas (no entero).
 
-## js/core/dividida.js — 2 KB, 22 líneas
-_el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
-`DIVIDIDA:6`
+## js/core/dividida.js — 3 KB, 30 líneas
+_qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
+`DIVIDIDA:7`
 
 ## js/config.js — 109 KB, 1170 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
