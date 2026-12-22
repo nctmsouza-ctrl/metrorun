@@ -163,7 +163,7 @@ function redAdjuntar(m){
 function redVida(hp,caidas){
   if(hp<ZR.hp-0.01){
     const d=Math.round(ZR.hp-hp);
-    flashK=1;st.invuln=0.55;st.shake=Math.max(st.shake,0.25);sfx("hurt");
+    flashK=1;st.invuln=0.55;st.shake=Math.max(st.shake,0.25);sfx("hurt",{dano:d});
     if(d>0)popup("-"+d,st.x,st.y+2,st.z,"#ff5060");
   }
   ZR.hp=st.hp=hp;

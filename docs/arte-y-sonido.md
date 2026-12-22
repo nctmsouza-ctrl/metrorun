@@ -50,6 +50,8 @@ La base está hecha por código (`js/core/audio.js`; las armas, en `js/core/audi
 
 Audios grabados (ElevenLabs, 2026-12-21, por escuchar): `sonidos mobs/` son los originales de Matías; `python tools/sonidos.py` los recorta, empareja y deja en `modelos/sonidos/` (ambas carpetas fuera del repositorio, solo en su PC). `js/core/audio-muestras.js` los toca: volúmenes y qué sonido usa cuál en `MUE_SFX`; ambientes en `mueLugar`. Sin la carpeta, suena lo hecho por código. Prueba: `node tests/audios.js`. Para sumar uno: déjalo en `sonidos mobs/` y agrégalo en la tabla `FX` del script.
 
+Sonidos libres (CC0, 2026-12-22, por escuchar): el quejido del jugador al recibir un golpe (voz de mujer u hombre según el personaje, desde 4 de daño), machete, hacha y rifle .308. Van en el repositorio, en `modelos/sonidos-libres/` con su `CREDITOS.md`; los arma `python tools/sonidos_libres.py`. Si `sonidos mobs/` trae uno del mismo nombre, manda el de Matías.
+
 Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
 
 ## Cuidado

@@ -1,4 +1,5 @@
-/* Metrorunners · js/core/audio-muestras.js — los audios grabados de Matías (modelos/sonidos/, los prepara tools/sonidos.py; fuera del repositorio).
+/* Metrorunners · js/core/audio-muestras.js — los audios grabados de Matías (modelos/sonidos/, los prepara tools/sonidos.py; fuera del repositorio)
+   y los libres CC0 que los completan (modelos/sonidos-libres/, tools/sonidos_libres.py; en el repositorio, con CREDITOS.md). Si los dos tienen el mismo, manda el de Matías.
    sfx() pregunta aquí primero: si hay grabación de ese sonido, suena y listo; si no, sigue el sonido hecho por código de audio.js. Sin la carpeta, el juego suena como siempre.
    Los ambientes se piden la primera vez que hacen falta. Script clásico: va después de audio-armas.js. */
 "use strict";
@@ -17,16 +18,19 @@ const MUE_SFX={
 const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
 const MUE_SOLO=new Set(["forzada","trepaMuro","embiste","muereGigante","arrastra"]);                                       // estos existen solo grabados
 // fuera: "gritoCoro", el grito agudo grabado del coro del Sudario y de La Hora Punta (Matías, 2026-12-22: molesto); el coro suena con el hecho por código, más grave
-const MUE={lista:null,B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{gut:4,res:2,cor:0,fil:0},esf:0};
+const MUE={lista:null,libre:{},B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{gut:4,res:2,cor:0,fil:0},esf:0};
 
 function mueCarga(){ // la llama initAudio: baja la lista y los efectos (unos 2 MB); los ambientes van aparte
   if(MUE.lista||!/^http/.test(location.protocol))return;
   MUE.lista={};
-  fetch("modelos/sonidos/lista.json").then(r=>r.ok?r.json():{}).then(L=>{MUE.lista=L;for(const k in L)if(!k.startsWith("amb_"))for(let i=0;i<L[k];i++)mueBaja(k,i);}).catch(()=>{});
+  const lee=d=>fetch(d+"lista.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+  Promise.all([lee("modelos/sonidos/"),lee("modelos/sonidos-libres/")]).then(([L,X])=>{
+    for(const k in X)if(!L[k]){L[k]=X[k];MUE.libre[k]=true;}
+    MUE.lista=L;for(const k in L)if(!k.startsWith("amb_"))for(let i=0;i<L[k];i++)mueBaja(k,i);});
 }
 function mueBaja(k,i){
   const n=k+"_"+(i+1);
-  return MUE.pide[n]||(MUE.pide[n]=fetch("modelos/sonidos/"+n+".opus").then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>AC.decodeAudioData(b)).then(b=>{(MUE.B[k]||(MUE.B[k]=[])).push(b);})
+  return MUE.pide[n]||(MUE.pide[n]=fetch((MUE.libre[k]?"modelos/sonidos-libres/":"modelos/sonidos/")+n+".opus").then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>AC.decodeAudioData(b)).then(b=>{(MUE.B[k]||(MUE.B[k]=[])).push(b);})
     .catch(e=>console.warn("audio "+n+": "+e.message)));
 }
 // toca una variante al azar, nunca dos veces seguidas la misma. Devuelve si sonó
@@ -42,6 +46,7 @@ function mueToca(k,vol,tono=0,destino=AUD_MASTER,rate=1,largo=0,espera=0){ // ra
 function muestra(k,o){
   try{
     if(k==="step")return muePaso(o);
+    if(k==="hurt"){mueQuejido(o);return false;} // la voz va encima del golpe hecho por código
     if(k==="clang"&&"boss" in o)k="balaMetal"; // bala en lo blindado
     if(k==="pisada"&&(o.v??1)>=0.55&&o.jefe)k="pisaGigante";
     if(k==="recoge"&&MUE.medico>AC.currentTime){k="botiquin";MUE.medico=0;}
@@ -51,6 +56,12 @@ function muestra(k,o){
     const v=k==="land"?Math.min(1.2,Math.max(0.3,(o.imp||6)/11)):Math.min(1.3,o.v??1);
     return mueToca(M[0],M[1]*v,M[3]);
   }catch(e){return false;}
+}
+// el quejido de uno al recibir un golpe. No suena con lo que quita vida de a poco (infección), ni encima de otro
+const MUE_VOZ_M=new Set(["vecina","atleta","medica","grafitera","cantante"]);
+function mueQuejido(o){
+  const t=AC.currentTime;if(!((o.dano||0)>=4)||t<(MUE.sig.quejido||0))return;MUE.sig.quejido=t+0.9;
+  mueToca(MUE_VOZ_M.has(prog.voc)?"quejidoMujer":"quejidoHombre",0.24+0.12*Math.min(1,o.dano/30),0.05);
 }
 // pisadas propias: baldosa bajo techo y en el metro, tierra en la tormenta del Templo, concreto en la calle; adentro a veces cruje un vidrio
 function muePaso(o){
@@ -64,10 +75,11 @@ function mueBotin(L){if(AC&&L.some(t=>/botiqu|venda|medic/i.test(t)))MUE.medico=
    Las que no tienen grabación propia usan la más parecida, con otro tono */
 const MUE_TIRO={
   carabina:["pistola",0.09,1.5,0.35,0,0.5],subfusil:["pistola",0.14,1.12,0.45,0,0.5],pistol:["pistola",0.155,1,0.9,0,0.5],revolver:["pistola",0.225,0.84,1],
-  fusil:["fusil",0.37,1,0.8,0,0.5],bombeo:["escopeta",0.42,1,1.3,0.38,0.8],recortada:["escopeta",0.44,0.9,1.4],cerrojo:["fusil",0.85,0.68,1.5,0,1]
+  fusil:["fusil",0.37,1,0.8,0,0.5],bombeo:["escopeta",0.42,1,1.3,0.38,0.8],recortada:["escopeta",0.44,0.9,1.4],cerrojo:["rifle308",0.74,1,1.85,0,1]
 };
 const MUE_CARGA={pistol:1,subfusil:0.94,fusil:0.86,carabina:1.12}; // recargas de cargador: tono
-const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6]}; // golpes: tono y volumen
+const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6],machete:[1.45,0.3],hacha:[0.8,0.5]}; // golpes: tono y volumen
+const MUE_FILO={machete:0.42,hacha:0.6}; // en carne tienen grabación propia: volumen. En lo duro (puertas) suenan a fierro, como los demás
 function muePasoArma(id,k){const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,AUD_MASTER,t);}
 function muePegaBala(tipo,v,rebota){
   if(tipo==="carne")return false;
@@ -86,6 +98,7 @@ function mueArma(id,accion,vol,sordo,destino){
     return true;
   }
   const G=accion==="pega"&&MUE_FIERRO[id];
+  if(G&&!MUE.duro&&MUE_FILO[id])return mueToca(id,MUE_FILO[id]*vol,0.06);
   if(G)return mueToca(MUE.duro?"fierroMetal":"fierroCarne",G[1]*vol,0.06,AUD_MASTER,G[0]);
   if(accion==="cierra"&&id==="bombeo")return mueToca("bombea",0.2*vol,0.03);
   if((id==="bengalaMano"||id==="pistBengala")&&accion==="cae")return mueToca("bengalaPrende",0.4*vol,0.04);
