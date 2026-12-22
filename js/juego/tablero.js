@@ -20,7 +20,7 @@ function tabConductor(A,m){
   return{id:"conductor",de:"Rubén",nombre:"Último turno",donde:tabPm(),
     pide:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado.",
     estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:"Primero, la torre médica.",
-    ahora:()=>p.fase<=F.tunel?"Entren al túnel por el final del andén de PM-01 y lleguen al tren varado, 150 m adentro.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
+    ahora:()=>p.fase<=F.tunel?"En PM-01, entren al túnel poniente por la vía o por el final del andén. El tren está 150 m adentro; los derrumbes se pasan por la derecha.":p.fase===F.sitio?"Saquen a Los Topos que tienen cercada la cabina."
       :p.fase===F.cabina?"Abran la cabina del tren.":p.fase===F.escolta?"Traigan a don Washington a PM-01 sin dejarlo solo.":p.fase===F.prueba?"Don Washington está probando el tren."
       :conListo(p)?"Hablen con don Washington en el andén: quiere probar el tren.":"En el túnel: "+[D<3&&"despejen los derrumbes ("+D+" de 3)",!p.puesta&&(p.trato==="cambio"?"saquen la zapata del mesón de Los Topos, que ya es de ustedes":"traigan la zapata colectora")].filter(Boolean).join(" y ")+".",
     paga:()=>"+"+CN_.xp+" XP, y don Washington se queda en el refugio"};

@@ -936,6 +936,7 @@ const CONFIG = {
     x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01
     camara: { medio: 13, largo: 34, alto: 7 },                  // la subestación del fondo: el campamento de Los Topos
     anden: { x: 4.2, y: -21.3, z: -120.5, r: 2.4 },             // por dónde se entra, en el andén poniente
+    boca: { x: 10.3, y: -22.4, z: -160, r: 30, desde: -131, sur: 0, x0: 6.2, x1: 14.4 }, // o caminando por la vía: pasado "desde" se entra solo · sur: pasado esto, es la boca equivocada
     tren: { lado: -2.9, d: 150, ancho: 2.6, coche: 17, coches: 2, alto: 3.5 },
     cabina: { lado: -0.6, d: 151.5, r: 2.2 },
     ve: 78, abandona: 40, espera: 25,   // m antes del tren en que aparecen los del sitio · s sin nadie en el túnel para que se deshaga · s que se esperan las últimas Pesadillas
