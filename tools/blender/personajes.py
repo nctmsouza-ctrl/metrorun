@@ -175,7 +175,7 @@ def cabeza(piel, pelo=None, ojos=True, cejas="#2a1d16", iris="#4a3020", labios=N
         c = mezcla(c, sombra, 0.14 * ss(1.4, 1.36, p.z))                                                     # bajo la mandíbula
         if barba and p.z < 1.44 and p.y > -0.01 and p.z > 1.36:
             c = mezcla(c, cejas, barba * (0.55 + 0.45 * noise.noise(p * 420)) * ss(1.445, 1.42, p.z) * ss(-0.01, 0.03, p.y))
-        if corte and p.z > 1.44 and p.y < 0.07:   # pelo rapado pintado sobre el cráneo
+        if corte and p.z > 1.4 and p.y < 0.07:   # pelo rapado pintado sobre el cráneo
             t = corte(p)
             if t > 0: c = mezcla(c, pelo or cejas, t * (0.7 + 0.3 * noise.noise(p * 500)))
         return c

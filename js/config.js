@@ -910,7 +910,7 @@ const CONFIG = {
     cabina: { lado: -0.6, d: 151.5, r: 2.2 },
     ve: 78, abandona: 40, espera: 25,   // m antes del tren en que aparecen los del sitio · s sin nadie en el túnel para que se deshaga · s que se esperan las últimas Pesadillas
     quienes: ["apretados", "atrasado"], olaSitio: 4, porJugador: 0.6, // Pesadillas de más por cada compañero
-    topos: { r: 20, nivel: [3, 14], armas: ["subfusil", "pistol", "bombeo", "subfusil", "fusil"], vocs: ["ingeniero", "veterinario", "artista"], trajes: [1, 2] },
+    topos: { r: 20, nivel: [3, 14], armas: ["subfusil", "pistol", "bombeo", "subfusil", "fusil"] },
     // puestos: [lado, d, 1 si tiene sacos]. Miran hacia la boca
     sitio: [[4.9, 141, 1], [0.2, 144, 1], [-4.6, 141, 1], [5, 158, 0], [1, 166, 0], [4.6, 175, 1]],
     campo: { ve: 168, puestos: [[-8, 241, 1], [8, 241, 1], [0, 246, 1], [-5, 252, 1], [6, 253, 1], [-10, 261, 0], [3, 262, 0]] },

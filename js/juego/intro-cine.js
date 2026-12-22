@@ -82,6 +82,8 @@ function introManos(t,dt,E,tm,corte){
   // en reposo: una en mi hombro (la del lado de los pies en el pecho) y otra en mi cara o mi cuello
   L.copy(hombro);L.x+=0.02*r;L.y+=0.025*Math.abs(r);
   if(t<8)cam3(0.17,-0.13,-0.24,R);else if(t<13)R.copy(yo).lerp(pecho,0.38).add(_manU.set(0,0.05,0));else R.copy(chaleco);
+  F.visible=t<16.25; // hasta que me lo da, el filtro es el de su máscara, que viene con la rosca vacía
+  if(t<13){F.position.copy(suCara);K.head.getWorldQuaternion(_manQ2);F.quaternion.copy(_manQ2).multiply(_manQ2.setFromAxisAngle(_manU.set(0,1,0),Math.PI));}
   if(t>=13&&t<16.4){
     const cara=cam3(0,-0.05,-0.19,new THREE.Vector3()),qC=_manQ.copy(camera.quaternion);if(!pov)qC.copy(K.head.getWorldQuaternion(_manQ2));
     // el muerto: la izquierda lo toma, lo gira y lo bota a un lado
@@ -92,7 +94,7 @@ function introManos(t,dt,E,tm,corte){
     }
     // el suyo
     const a=s((t-13.9)/1.15),gira=1.25*(1-s((t-15.2)/0.55)),b=s((t-15.85)/0.45);
-    F.visible=t>13.5&&t<16.25;F.position.copy(suCara).lerp(cara,a);F.position.y+=0.1*Math.sin(a*Math.PI)*(1-a);if(pov)F.position.add(_manU.set(0,-0.07*b,0.045*b).applyQuaternion(camera.quaternion));
+    F.position.copy(suCara).lerp(cara,a);F.position.y+=0.1*Math.sin(a*Math.PI)*(1-a);if(pov)F.position.add(_manU.set(0,-0.07*b,0.045*b).applyQuaternion(camera.quaternion));
     K.head.getWorldQuaternion(_manQ2);F.quaternion.copy(_manQ2).multiply(_manQ2.setFromAxisAngle(_manU.set(0,1,0),Math.PI)).slerp(camera.quaternion,a);F.rotateZ(gira);
     const borde=(l,v)=>v.set(l*0.062,-0.015,0).applyAxisAngle(_manZ,gira*0.75).applyQuaternion(camera.quaternion).add(F.position);
     if(t<13.5)R.copy(suCara).add(_manU.set(0,-0.05,0));else{atras(false,borde(1,R),0.08);kR=60;}

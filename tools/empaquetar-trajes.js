@@ -2,6 +2,7 @@
 // t_<vocación>_<nivel>.glb: piezas del traje (malla con huesos y sus texturas) · c_<vocación>_<12|3|4>.webp: color del cuerpo con ese traje.
 // p_vecina, p_trabajador: el cuerpo entero de quien todavía no tiene vocación (tools/blender/sobrevivientes.py).
 // p_catalina, p_nacho, p_rosa, p_elba, p_washington: la gente de PM-01 (tools/blender/npc/refugio.py).
+// p_elisa y los demás de CONFIG.gente: runners caídos, Topos y comunidades (tools/blender/npc/gente.py).
 // Va como .js y no como .avif/.glb para que funcione igual abriendo index.html con doble clic. Los originales quedan intactos.
 // Uso: npm run trajes [vocación]   (después de tools/blender/trajes/hacer.py)
 const fs = require('fs'), path = require('path'), { empaca, avif } = require('./empaquetar-modelos');
