@@ -25,7 +25,7 @@ function cicloEmpezar(continuar){
   ponerBolsa();
 }
 function cicloGuardar(){
-  if(!ciclo.on||cazPrueba())return;
+  if(!ciclo.on||cazPrueba()||rescPrueba())return;
   saveSession();
   if(redAjena())return;
   const {aire,bolsa,alijo,salida,inf}=ciclo;

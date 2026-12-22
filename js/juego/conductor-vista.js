@@ -63,10 +63,10 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  filtroEmpezar();senalEmpezar();caceriaEmpezar();
-  if(q&&!enRed){const a=conPruebaEn(q);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
+  filtroEmpezar();senalEmpezar();caceriaEmpezar();rescatesEmpezar();
+  if(q&&!enRed){const a=conPruebaEn(q);rescPisoListo(a);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
 }
-function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p)});} // y lo de Elisa, que va después
+function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p),resc:rescGuardado(RESCV.p)});} // y lo de Elisa, que va después
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
 function conViaja(entra,a){
   a=a||(entra?CON_ENTRA:[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI]);

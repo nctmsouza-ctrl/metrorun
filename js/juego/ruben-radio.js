@@ -146,7 +146,7 @@ const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fu
 function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno», la Cámara de Bombeo y Elisa
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
-    if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera)rubenDice("asigna_catalina");return;}
+    if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
     rubenDice("asigna_torre");rubenDice("rumbo_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");

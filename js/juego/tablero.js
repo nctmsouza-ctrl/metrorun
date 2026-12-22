@@ -27,9 +27,9 @@ function tabConductor(A,m){
 }
 function tabRescate(A,m,o){
   const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE;
-  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
+  return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
     estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue?"va":"hay",
-    ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":"Vayan a buscar a "+N+". Está en el mapa.",
+    ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:"Vayan a buscar a "+N+". Está en el mapa.",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }
 const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren"};

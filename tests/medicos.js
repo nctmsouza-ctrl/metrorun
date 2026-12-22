@@ -35,13 +35,18 @@ const HY=[-78,-15.1,-126.8,-95.4],S=0.2,X0=-90,Z0=-170,NX=420,NZ=430,RR=0.26,H=1
 for(const c of r.COLS)for(let i=Math.floor((c.x0-RR-X0)/S);i<=Math.ceil((c.x1+RR-X0)/S);i++)for(let j=Math.floor((c.z0-RR-Z0)/S);j<=Math.ceil((c.z1+RR-Z0)/S);j++){if(i<0||j<0||i>=NX||j>=NZ)continue;const x=X0+i*S,z=Z0+j*S;
   if(x+RR>c.x0+1e-4&&x-RR<c.x1-1e-4&&z+RR>c.z0+1e-4&&z-RR<c.z1-1e-4){const k=i*1000+j;let l=B.get(k);if(!l)B.set(k,l=[]);l.push(c.y0,c.y1);}}
 const piso=(i,j,y)=>{const l=B.get(i*1000+j)||[],x=X0+i*S,z=Z0+j*S;let h=x>HY[0]&&x<HY[1]&&z>HY[2]&&z<HY[3]?-99:0.15;for(let q=0;q<l.length;q+=2)if(l[q+1]<=y+ST+1e-6&&l[q+1]>h)h=l[q+1];if(h<-50)return null;for(let q=0;q<l.length;q+=2)if(l[q]<h+H-1e-4&&l[q+1]>h+1e-4)return null;return h;};
-const V=new Map(),Q=[],put=(i,j,h)=>{const k=i+","+j+","+Math.round(h*20);if(V.has(k))return;V.set(k,1);Q.push([i,j,h]);};
+const V=new Map(),Q=[],put=(i,j,h,de=-1)=>{const k=i+","+j+","+Math.round(h*20);if(V.has(k))return;V.set(k,1);Q.push([i,j,h,de]);};
 put(Math.round((-35+25-X0)/S),Math.round((12-121-Z0)/S),0.15);
-for(let q=0;q<Q.length;q++){const [i,j,y]=Q[q];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=NX||v>=NZ)continue;const h=piso(u,v,y);if(h!=null&&h>y-0.6)put(u,v,h);}}
+for(let q=0;q<Q.length;q++){const [i,j,y]=Q[q];for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>=NX||v>=NZ)continue;const h=piso(u,v,y);if(h!=null&&h>y-0.6)put(u,v,h,q);}}
 const cerca=(x,y,z,d)=>{for(const [i,j,h] of Q)if(Math.abs(h-y)<0.3&&Math.hypot(X0+i*S-x,Z0+j*S-z)<d)return true;return false;};
 let fallas=0;
 for(const c of r.C)if(!cerca(c.x,c.y,c.z,0.9))fallas++,console.log("NO SE LLEGA",c.id,c.rotulo,(c.x-25).toFixed(1),(12-c.z).toFixed(1),c.y);
 for(const E of r.ED){const niv=E.F.map(y=>{let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-y)<0.06&&e>E.r[0]&&e<E.r[2]&&m>E.r[1]&&m<E.r[3])n++;}return Math.round(n*S*S);});console.log(E.n,"m2 alcanzados por nivel",niv.join(" "));if(niv.some(n=>n<150))fallas++;
   E.LOC.forEach((l,p)=>{for(const q of l||[]){let n=0;for(const [i,j,h] of Q){const e=X0+i*S-25,m=12-(Z0+j*S);if(Math.abs(h-E.F[p])<0.1&&e>q[1]+0.2&&e<q[3]-0.2&&m>q[2]+0.2&&m<q[4]-0.2)n++;}const A=(q[3]-q[1])*(q[4]-q[2]),k=Math.round(100*n*S*S/A);if(k<15){console.log("poco espacio",p,q[0],q[6],k+"%");if(k<3)fallas++;}}});}
+// hasta Catalina (CONFIG.rescates): la escala está trancada en la calle y caída antes del último nivel. El único camino pasa por la mecánica a las comidas y por la losa caída
+{const e0=-64.5,n0=136.2,k=Q.findIndex(([i,j,h])=>Math.abs(h-19.9)<0.1&&Math.hypot(X0+i*S-25-e0,12-(Z0+j*S)-n0)<0.4),P=[];for(let q=k;q>=0;q=Q[q][3])P.push([X0+Q[q][0]*S-25,12-(Z0+Q[q][1]*S),Q[q][2]]);
+  const por=(r,y0,y1)=>P.some(([e,n,h])=>e>r[0]&&n>r[1]&&e<r[2]&&n<r[3]&&h>y0&&h<y1),v={llega:k>=0,m:Math.round(P.length*S),mecanica:por([-74,129.1,-64,130.7],1,4),losa:por([-88.6,121,-81.8,122.8],17,19.5),tranca:por([-62.2,108.5,-56.4,111.7],0.1,4.6),caida:por([-62.2,108.5,-57.9,111.7],16.6,19.8)};
+  console.log("camino a Catalina",JSON.stringify(v));if(!v.llega||!v.mecanica||!v.losa||v.tranca||v.caida)fallas++;
+  if(process.env.CAMINO)console.log(P.reverse().filter((q,i)=>i%25===0).map(q=>q.map(v=>v.toFixed(1)).join()).join(" "));}
 if(r.malo.length||r.INV.length)fallas++;
 console.log("ms total",Date.now()-t0);console.log(fallas?"FALLA: "+fallas:"OK");process.exit(fallas?1:0);
