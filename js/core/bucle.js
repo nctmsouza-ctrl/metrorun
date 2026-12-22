@@ -7,7 +7,7 @@ backpack=createMetroBackpack(st,hpMax,enMax,toast,{cambio:()=>inventario.refresc
 backpack.begin();
 function saveSession(){
   pjGuarda();
-  if(typeof GS==="undefined"||!GS||redAjena()||cazPrueba()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la partida de otro no toca la guardada aquí
+  if(typeof GS==="undefined"||!GS||redAjena()||cazPrueba()||rescPrueba()||typeof AVZ!=="undefined"&&AVZ.prueba)return; // la partida de otro no toca la guardada aquí
   const prev=GS.load()||{};
   GS.save({
     ...prev,

@@ -28,12 +28,12 @@ function misionesGuardadas(g){
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
   }
   if(e&&[0,1,2,3,4].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:EQ_LADOS.includes(e.destino)?e.destino:""};
-  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.senal=g&&g.senal; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
+  r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.senal=g&&g.senal;r.resc=g&&g.resc; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido
   return r;
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }

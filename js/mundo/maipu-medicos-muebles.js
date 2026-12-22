@@ -11,9 +11,11 @@ function mdLocal(L,y,h){const [id,e0,n0,e1,n1,front,tipo,o={}]=L,m=mlMarco({e0:e
   if(o.f==="puerta")ML.occ.push([0,D-1.5,1.6,D]);else if(o.f!=="nada")ML.occ.push([0,D-1.1,W,D]);
   if(o.b)ML.occ.push([W-1,D-2,W,D-1]);
   for(const q of o.q||[]){const a=m.inv(q[0],q[1]),b=m.inv(q[2],q[3]);ML.occ.push([Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]);}
+  const hoyo=q=>{if(!q)return null;const a=m.inv(q[0],q[1]),b=m.inv(q[2],q[3]);return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];},HC=ML.cielo=hoyo(o.cielo);ML.piso=hoyo(o.piso); // hoyos en la losa de arriba o de abajo
   MD[tipo](aRand(Math.round(Math.abs(e0*131+n0*17+y*7))+3),o);
-  if(!o.sinLuz){PF=ML.pf;const R=aRand(Math.round(W*97+D*13));for(let x=Math.min(1.3,W/2-0.3);x<W-0.5;x+=2.6)for(let z=1.3;z<D-0.5;z+=2.6)if(R()<0.8)pb("lamp",x-0.3,h-0.03,z-0.3,x+0.3,h-0.015,z+0.3,mlRGB(R()<0.25?0xb8b4a8:0x77756e),1|2|4|16|32);}
+  if(!o.sinLuz){PF=ML.pf;const R=aRand(Math.round(W*97+D*13));for(let x=Math.min(1.3,W/2-0.3);x<W-0.5;x+=2.6)for(let z=1.3;z<D-0.5;z+=2.6)if(R()<0.8&&!mdHoyo(HC,x-0.3,z-0.3,x+0.3,z+0.3))pb("lamp",x-0.3,h-0.03,z-0.3,x+0.3,h-0.015,z+0.3,mlRGB(R()<0.25?0xb8b4a8:0x77756e),1|2|4|16|32);}
   ML=null;PF={ou:0,ov:0,k:0};PY=0;}
+const mdHoyo=(q,x0,z0,x1,z1)=>!!q&&x1>q[0]&&x0<q[2]&&z1>q[1]&&z0<q[3];
 // registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las cajas de botín
 function mdSectores(edi,LOC,F,id,pref,marco){const SEC={};
   LOC.forEach((lista,p)=>{for(const L of lista||[]){const k=Math.floor((L[1]+L[3])/52)+":"+Math.floor((L[2]+L[4])/36),S=SEC[k]||(SEC[k]={e0:1e9,n0:1e9,e1:-1e9,n1:-1e9,f:[]});
@@ -127,10 +129,10 @@ MD.archivo=function(R){const W=ML.W,D=ML.D;mdPiso(0xb6b2a8);for(let z=0.2;z+0.6<
 function mdMonton(w,d,R,alto){const n=Math.round(w*d*4.5);pb("conc",0.1,0,0.1,w-0.1,alto*0.35,d-0.1,cmul(MDC.horm,0.75));pcol(0.05,0.05,w-0.05,d-0.05,alto*0.8);
   for(let i=0;i<n;i++){const x=w*(0.1+0.8*R()),z=d*(0.1+0.8*R()),k=1-Math.max(Math.abs(x/w-0.5),Math.abs(z/d-0.5))*1.7,s=0.16+R()*0.34;RB("conc",x-s,alto*k*0.5-0.03,z-s*0.7,x+s,alto*k*0.5+s*0.9,z+s*0.7,0.01,cmul(MDC.horm,0.65+R()*0.4),{n:1,ry:R()*3,rx:(R()-0.5)*0.9});}
   for(let i=0;i<5;i++){const x=w*(0.2+0.6*R()),z=d*(0.2+0.6*R()),a=R()*6.28;aseg("met",WPd(x,alto*0.5,z),WPd(x+Math.cos(a)*0.4,alto*0.9+R()*0.4,z+Math.sin(a)*0.3),0.018,MDC.oxido);}}
-MD.dano=function(R,o){const W=ML.W,D=ML.D,A=W*D;PF=ML.pf;pb("conc",0,0.004,0,W,0.007,D,mlRGB(0x8e8a82),1|2|8|16|32);
+MD.dano=function(R,o){const W=ML.W,D=ML.D,A=W*D;PF=ML.pf;for(const r of rectMinus(0,W,0,D,ML.piso?[{a0:ML.piso[0],a1:ML.piso[2],y0:ML.piso[1],y1:ML.piso[3]}]:[]))pb("conc",r[0],0.004,r[2],r[1],0.007,r[3],mlRGB(0x8e8a82),1|2|8|16|32);
   for(let i=0,n=Math.ceil(A/34);i<n;i++)for(let k=0;k<6;k++){const w=1.3+R()*1.9,d=1.0+R()*1.4,x=R()*(W-w),z=R()*(D-1.2-d);if(!mlLibre(x-0.75,z-0.75<0?0:z-0.75,Math.min(W,x+w+0.75),z+d+0.75)&&!(x<0.75&&mlLibre(0,Math.max(0,z-0.75),x+w+0.75,z+d+0.75)))continue;if(mlSuelta(x,z,w,d,0,(a,b)=>mdMonton(a,b,R,0.7+R()*0.9)))break;}
   // tabiques a medio caer: un tramo en pie con la estructura a la vista y el resto quebrado
   for(let i=0,n=Math.ceil(A/45);i<n;i++)for(let k=0;k<5;k++){const L=1.6+R()*1.8,x=R()*(W-L),z=0.8+R()*Math.max(0.1,D-3);if(mlSuelta(x,z,L,0.14,0,(w,d)=>{const q=w*(0.35+R()*0.3);pb("pint",0,0,0.03,q,ML.h*0.75,0.11,MDC.yeso);pb("pint",q,0,0.03,w,0.5+R()*0.7,0.11,MDC.yeso);for(let u=q;u<w;u+=0.4)pb("zinc",u,0,0.04,u+0.05,ML.h-0.5-R()*0.8,0.1,MLG);pcol(0,0,w,d,1.4);}))break;}
   // cielo colgando: perfiles torcidos, hoyos oscuros y planchas en el suelo
-  PF=ML.pf;for(let i=0,n=Math.ceil(A/16);i<n;i++){const x=0.3+R()*(W-1.8),z=0.3+R()*(D-1.8);pb("dark",x,ML.h-0.012,z,x+0.7+R()*0.6,ML.h-0.006,z+0.6+R()*0.6,MLN,1|2|4|16|32);aseg("met",WPd(x,ML.h,z),WPd(x+0.5+R()*0.6,ML.h-0.45-R()*0.5,z+0.3),0.025,MLG);if(mlLibre(x,z,x+0.7,z+0.7))pb("pint",x,0.008,z,x+0.62,0.03,z+0.5,MDC.yeso,8);}
+  PF=ML.pf;for(let i=0,n=Math.ceil(A/16);i<n;i++){const x=0.3+R()*(W-1.8),z=0.3+R()*(D-1.8);if(mdHoyo(ML.cielo,x-0.1,z-0.1,x+1.4,z+1.3))continue;pb("dark",x,ML.h-0.012,z,x+0.7+R()*0.6,ML.h-0.006,z+0.6+R()*0.6,MLN,1|2|4|16|32);aseg("met",WPd(x,ML.h,z),WPd(x+0.5+R()*0.6,ML.h-0.45-R()*0.5,z+0.3),0.025,MLG);if(mlLibre(x,z,x+0.7,z+0.7))pb("pint",x,0.008,z,x+0.62,0.03,z+0.5,MDC.yeso,8);}
   mdTirado(R,Math.min(60,Math.round(A*0.5)),[0xb8b2a6,0x9c968a,0xd8d4ca,0x6a665e]);};

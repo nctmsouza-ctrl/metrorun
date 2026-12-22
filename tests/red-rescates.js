@@ -9,7 +9,7 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '�
 const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t; while (!await f()) { if (Date.now() > fin) throw new Error('no llegó: ' + n); await wait(50); } };
 async function pagina(b, url) {
   const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage();
-  p.errs = []; p.on('pageerror', e => p.errs.push((e.stack || e.message).split('\n').slice(0, 3).join(' '))); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
+  p.errs = []; p.on('response', r => { if (r.status() === 404 && !/modelos\/sonidos\//.test(r.url())) p.errs.push('404 ' + r.url()); /* los audios grabados no van en git */ }); p.on('pageerror', e => p.errs.push((e.stack || e.message).split('\n').slice(0, 3).join(' '))); p.on('console', m => { if (m.type() === 'error' && !/status of 404/.test(m.text())) p.errs.push(m.text()); });
   await p.goto(url, { waitUntil: 'commit', timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => { for (const q of Object.values(OFI_)) q.ronda = null; }); // quietos en su puesto: aquí se prueba el trato, no la ronda (tests/cuerpos-pm.js)
   await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); window._toasts = []; const f = toast; toast = (t, ...a) => { _toasts.push(t); return f(t, ...a); }; const g = radio; radio = (t, ...a) => { _toasts.push(t); return g(t, ...a); }; });
   return p;
@@ -33,16 +33,30 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     const va = (j, x, y, z, pm = false) => { j.cola.length = 0; Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, pm, hp: 1e5 }); };
     const xp = j => j.prog.lvl * 1e6 + j.prog.xp, x0 = [xp(ja), xp(jb)];
 
+    // ---- el rastro es de los dos: A lee la receta, B se entera por Rubén; el mapa no la marca hasta que alguien la ve
+    const F = await A.evaluate(() => RSC_.quienes.medica.pistas[0]); va(ja, F.x + 1.3, 0.3, F.z); va(jb, 100, 0.3, 100);
+    await hasta('la receta', () => A.evaluate(() => !!useCur && useCur.txt === 'LEER LA RECETA')); await A.evaluate(() => doUse());
+    await hasta('A la lee', () => dijo(A, 'Desrosiers')); await hasta('B se entera', () => dijo(B, 'se fue con un enfermo|Se fue con un enfermo'));
+    const sabe = p => p.evaluate(() => [RESCV.p.r.medica.pistas.join(), RESCV.p.r.medica.vista, !!tabVer().find(q => q.id === 'r:medica').donde]);
+    const s1 = [await sabe(A), await sabe(B)], guarda = await A.evaluate(() => redGuardado().resc.medica.pistas.join());
+    // los papeles descansan sobre algo: a menos de 5 cm de una superficie dibujada
+    const apoyo = []; for (const i of [0, 1, 2]) {
+      const P = await A.evaluate(i => RSC_.quienes.medica.pistas[i], i); va(ja, P.x + (i === 1 ? 0 : 1.3), 0.3, P.z + (i === 1 ? 1.4 : 0)); await hasta('llega a la pista ' + i, () => A.evaluate(([x, z]) => Math.hypot(st.x - x, st.z - z) < 2 && DUS.every(u => u.st === 2 || duDist(u, x, z) > 12) && !!RASTV.g, [P.x, P.z]), 40000); await wait(700);
+      apoyo.push(await A.evaluate(P => { const m = !!P.muro, o = new THREE.Vector3(P.x + (m ? 0.6 : 0), P.y + (m ? 0 : 0.4), P.z), R = new THREE.Raycaster(o, new THREE.Vector3(m ? -1 : 0, m ? 0 : -1, 0), 0, 3); const L = []; for (const u of DUS) if (u.meshes) L.push(...u.meshes); const h = R.intersectObjects(L, false)[0]; return h ? +(h.distance - (m ? 0.6 : 0.4)).toFixed(3) : null; }, P));
+    }
+    prueba('rastro', s1.every(s => s.join() === 'farmacia,false,false') && guarda === 'farmacia' && apoyo.every(d => d !== null && Math.abs(d) < 0.05), { s1, guarda, apoyo });
+
     // ---- hablarle trae la oleada; los dos ven su cuerpo
-    va(ja, q.x + 1, 0.3, q.z); va(jb, q.x + 8, 0.3, q.z);
+    va(ja, q.x - 1, q.y + 0.1, q.z); va(jb, q.x - 5, q.y + 0.1, q.z + 1);
     for (const p of [A, B]) await hasta('cuerpo', () => p.evaluate(() => !!RESCV.c.medica && RESCV.c.medica.K.player.visible));
+    for (const p of [A, B]) await hasta('queda marcada', async () => (await sabe(p)).join() === 'farmacia,true,true');
     await hasta('hablar', () => A.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA')); await A.evaluate(() => doUse());
     await hasta('oleada', () => q.f === 1 && w.enemigos.length >= 7); await hasta('los dos la oyen', async () => await dijo(A, 'sirena del oxígeno') && await dijo(B, 'sirena del oxígeno'));
     prueba('oleada', await A.evaluate(() => enemies.length > 0), { n: w.enemigos.length });
 
     // ---- sin Pesadillas, sigue al que le habló; su lugar llega a los dos
-    w.enemigos.length = 0; await hasta('libre', () => q.f === 2 && q.de === ja.id); va(ja, q.x + 9, 0.3, q.z); const z0 = q.x;
-    await hasta('camina', () => q.x > z0 + 4); const ve = p => p.evaluate(() => { const v = RESCV.p.q.medica; return [v.x, v.z, v.de]; });
+    w.enemigos.length = 0; await hasta('libre', () => q.f === 2 && q.de === ja.id); va(ja, q.x - 9, q.y + 0.1, q.z + 1.2); const z0 = q.x;
+    await hasta('camina', () => q.x < z0 - 4 && Math.abs(q.y - 19.9) < 0.3); const ve = p => p.evaluate(() => { const v = RESCV.p.q.medica; return [v.x, v.z, v.de]; });
     for (const p of [A, B]) await hasta('se ve donde está', async () => { const v = await ve(p); return Math.hypot(v[0] - q.x, v[1] - q.z) < 0.6 && v[2] === ja.id; });
     const txt = await A.evaluate(() => rescMio(RESCV.p.q.medica)), otro = await B.evaluate(() => rescMio(RESCV.p.q.medica));
     prueba('sigue', txt && !otro, { x: q.x, de: q.de });
@@ -57,6 +71,12 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     prueba('rescatada', xp(ja) > x0[0] && xp(jb) > x0[1] && /Encargo · Antibióticos/.test(L[1]) && await dijo(B, 'linterna') && g.includes('medica'), { L, g });
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
     await A.close(); await B.close();
+
+    // ---- el atajo ?mision=catalina-piso, sin servidor: de pie en el último piso, con las tres pistas y sin guardar
+    const D = await pagina(b, url + '?solo&prueba=real&intro=no&mision=catalina-piso'); await D.click('#irSolo'); await D.click('#eligeEntrar'); await D.waitForFunction(() => started, null, { timeout: 60000 }); await wait(4000);
+    const d = await D.evaluate(() => ({ y: +st.y.toFixed(2), piso: [...RESCV.p.r.medica.pistas], n: enemies.filter(e => e.y > 19).length, g: !!GS.load()?.resc }));
+    await D.evaluate(() => { for (const e of enemies.slice()) removeEnemy(e); st.hp = 1e5; const q = RESCV.p.q.medica; ponerEn(st, q.x - 1, q.y + 0.1, q.z, 0); }); await hasta('atajo: hablar', () => D.evaluate(() => !!useCur && useCur.txt === 'HABLAR CON CATALINA'));
+    prueba('atajo', Math.abs(d.y - 19.9) < 0.1 && d.piso.length === 3 && d.n > 0 && !d.g && !D.errs.length, { d, e: D.errs.slice(0, 4) }); await D.close();
 
     // ---- sin servidor: las mismas reglas, y se guarda
     await C.click('#irSolo'); await C.click('#eligeEntrar'); await C.waitForFunction(() => started, null, { timeout: 60000 });

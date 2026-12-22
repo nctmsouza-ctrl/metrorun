@@ -37,7 +37,7 @@ function pjEntra(){
 }
 // lo llaman saveProg (estado.js) y saveSession (bucle.js), sea propia o ajena la partida
 function pjGuarda(){
-  if(!PJ.en||!PJ.listo||PROBADOR.on||AVZ.prueba||introNoGuarda()||cazPrueba())return;
+  if(!PJ.en||!PJ.listo||PROBADOR.on||AVZ.prueba||introNoGuarda()||cazPrueba()||rescPrueba())return;
   const {aire,inf}=ciclo;
   Object.assign(PJ.en,pjProg(prog),{bag:backpack.exportState(),aire,inf,arm:ARMI,mia:!redAjena(),vez:Date.now()});
   pjPone(PJ.en);
