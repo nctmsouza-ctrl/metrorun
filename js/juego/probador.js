@@ -32,7 +32,7 @@ const probadorVoc=d=>probadorPone(PROB_VOC[(PROB_VOC.indexOf(prog.voc)+d+6)%6],P
 for(const [id,f,d] of [["probVocA",probadorVoc,-1],["probVocS",probadorVoc,1],["probTrajeA",probadorTraje,-1],["probTrajeS",probadorTraje,1]])
   $(id).addEventListener("click",()=>{f(d);$(id).blur();});
 $("irProbador").addEventListener("click",()=>{if(red.ws)return;progVolver();probadorEntrar();}); // el botón está en la elección de vocación, que parte en nivel 1
-$("probSalir").addEventListener("click",()=>{location.href=location.pathname;});
+$("probSalir").addEventListener("click",()=>{location.href=divInicio();});
 addEventListener("keydown",e=>{
   if(!PROBADOR.on||e.repeat||paused)return;
   if(e.code==="KeyN")probadorVoc(e.shiftKey?-1:1);else if(e.code==="KeyB")probadorTraje(e.shiftKey?-1:1);

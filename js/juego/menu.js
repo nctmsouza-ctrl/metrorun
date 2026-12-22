@@ -198,7 +198,7 @@
   addEventListener("keydown",e=>{if(e.code==="Escape"&&!$("invita").hidden){e.stopImmediatePropagation();cerrarInvita();}},true);
   $("invitar").addEventListener("click",()=>{panel.classList.remove("on");abrirInvita();});
   document.addEventListener("pointerlockchange",()=>{if(!$("invita").hidden&&document.pointerLockElement)document.exitPointerLock();});
-  $("redRecargar").addEventListener("click",()=>{location.href=location.pathname+(DIVIDIDA?"?dividida="+DIVIDIDA:"");});
+  $("redRecargar").addEventListener("click",()=>{location.href=divInicio();});
 
   vistaPrevia.modo("portada");vistaPrevia.abrir();
 
