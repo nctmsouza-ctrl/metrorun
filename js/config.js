@@ -307,7 +307,9 @@ const CONFIG = {
     curaInfeccion: 3,         // nivel que cura la infección
     revive: { nivel: 3, vida: 0.2, espera: 300 }, // trae a un compañero caído: con cuánta vida y s hasta poder hacerlo de nuevo
     filtro: [1, 0.95, 0.9],   // cuánto se gasta el filtro afuera con cada nivel (1: normal)
-    venda: 15                 // vida que da una venda
+    venda: 15,                // vida que da una venda
+    // si la sala subió los remedios al tren (senal.js): cuánto más cura, s que atenderse frena la infección que todavía no puede curar, vendas de más al fabricar, y con cuánta vida y cada cuántos s trae a un caído
+    remedios: { cura: 0.15, frena: 120, venda: 1, revive: { vida: 0.4, espera: 200 } }
   },
 
   /* ---- Taller de PM-01 (js/juego/taller.js): repara, fabrica y modifica armas con lo del alijo. Recetas y trueques: {id: cantidad} ---- */
@@ -319,6 +321,7 @@ const CONFIG = {
       machete: 400, baston: 500, hacha: 300, barra: 500, almadena: 300, revolver: 250, pistBengala: 60, carabina: 500, ballesta: 160 },
     avisa: 0.8,               // con esta fracción gastada avisa una vez
     repara: 8,                // chatarra que cuesta reparar una rota; si está menos gastada, en proporción
+    reparaTren: 0.5,          // por cuánto se multiplica si la sala subió las herramientas al tren (senal.js); se suma a lo de Nacho
     rotaDano: 0.5,            // un arma cuerpo a cuerpo rota pega esto; una de fuego no dispara
     rotaTope: 0.25,           // en red, cuánto del daño máximo creíble acepta el servidor de quien tiene un arma rota en la mano
     // modificaciones, desde el nivel que dice: multiplican el dato del arma. sordo: volumen del tiro
