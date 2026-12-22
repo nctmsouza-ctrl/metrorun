@@ -35,6 +35,8 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 - **Reflejos:** `js/core/entorno.js` rehace el cielo reflejado cada cuarto de hora del juego.
 - **Bordes:** 4 muestras por punto en calidad alta (`calidades.muestras`).
 - **Partículas:** `puff()` elige polvo, chispa o gota según el color, o con su último dato. Llamas en `js/mundo/fuego.js`; humo con `TX_HUMO`.
+- **Metal de calle:** `metalViejo(m, veces)` (`edificios-fotos.js`) da foto de fierro y óxido por posición; lo llevan `PZ_MET`, las rejas del Templo y las armerías.
+- **Basura y charcos:** los montones se arman en `js/mundo/menudencias.js` (`MND_MONTON`) y se repiten en la calle (`calle-detalle.js`) y sobre pisos y mesas de todo interior (`interior-detalle.js`, último paso de `duGen`). No chocan ni existen en el servidor. Cantidades en `CONFIG.mundo.calle` y `CONFIG.mundo.interior`. Sin autos abandonados (Matías, 2026-12-22).
 - `node tests/visual.js` audita todo esto con números, sin fotos (1 min).
 
 ## Imagen

@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 106 KB, 1160 líneas
+## js/config.js — 107 KB, 1162 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -94,13 +94,13 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 29 KB, 487 líneas
+## js/mundo/arquitectura.js — 29 KB, 488 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
-`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:290` `ALISO:292` `alisoDe:293` `alisar:295` `ALI:300` `abat:301` `aq:311` `abx:331` `FRM:340` `setFr:341` `WP:351` `lq:352` `alb:355` `fq:361` `hq:364` `lrb:369` `aseg:375` `acylL:382` `ivMinus:388` `rectMinus:398` `wallF:421` `floorF:422` `acolW:427` `acol:434` `alit:440` `gridDel:441` `ALODM:451` `aflush:452` `juntarChicos:479`
+`aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
-## js/mundo/edificios-fotos.js — 7 KB, 62 líneas
+## js/mundo/edificios-fotos.js — 8 KB, 69 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:19` `edificioDesgaste:52` `edificioGrano:60`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:19` `metalViejo:58` `edificioDesgaste:59` `edificioGrano:67`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -627,9 +627,9 @@ _por dentro: del hall al pasillo norte, por el costado del atrio y por la puerta
 _rectángulos [x0,x1,z0,z1] del recinto, sin las calles que lo rodean_
 `TEMPLO_DATOS:4`
 
-## js/mundo/maipu-templo-base.js — 26 KB, 248 líneas
+## js/mundo/maipu-templo-base.js — 26 KB, 247 líneas
 _hormigón exterior: juntas rectangulares desiguales, como sillares (7,2 m por lado)_
-`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:80` `TVAIRE:81` `tvAire:82` `tvBuf:83` `tvCara:85` `tvCaraW:86` `tvTapa:102` `tvChoque:104` `tvPrisma:109` `tvCaja:125` `tvCil:128` `tvSup:139` `tvBarra:152` `tvBarraW:153` `tvMuro:164` `tvCaracol:203` `TV_DENTRO:214` `tvMallas:215` `tvVer:227` `tvGradas:229` `tvChoqueF:242`
+`TV_X:7` `TV_C:8` `TVS:11` `tvAmbos:13` `tvMundo:14` `tvZona:15` `TVREG:17` `tvPieza:18` `tvReg:19` `TVC:21` `TVM:24` `TV_NIEBLA:25` `tvNiebla:26` `tvMateriales:28` `TVB:79` `TVAIRE:80` `tvAire:81` `tvBuf:82` `tvCara:84` `tvCaraW:85` `tvTapa:101` `tvChoque:103` `tvPrisma:108` `tvCaja:124` `tvCil:127` `tvSup:138` `tvBarra:151` `tvBarraW:152` `tvMuro:163` `tvCaracol:202` `TV_DENTRO:213` `tvMallas:214` `tvVer:226` `tvGradas:228` `tvChoqueF:241`
 
 ## js/mundo/maipu-templo-exterior.js — 18 KB, 188 líneas
 _ángulo en que el radio R corta la línea v=f(u)_
@@ -676,6 +676,18 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 ## js/mundo/maipu-colapso.js — 9 KB, 76 líneas
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
+
+## js/mundo/menudencias.js — 15 KB, 102 líneas
+_malla de (n+1) × (m+1) puntos f(a,b) con a y b de 0 a 1; la normal sale de los vecinos. s: sentido_
+`MND:5` `mndMaterial:6` `mndMalla:30` `MNDP:39` `MND_MONTON:69` `mndMonton:94` `mndGeo:101`
+
+## js/mundo/calle-detalle.js — 5 KB, 37 líneas
+_agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
+`CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
+
+## js/mundo/interior-detalle.js — 6 KB, 41 líneas
+_1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
+`IDET:5` `IDET_CASA:6`
 
 ## js/mundo/maipu-ensamblado.js — 10 KB, 140 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
