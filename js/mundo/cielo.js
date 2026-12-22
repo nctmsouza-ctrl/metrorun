@@ -35,7 +35,7 @@ const skyDome = (function () {
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       }
     `,
-    fragmentShader: NIEBLA_GLSL + `
+    fragmentShader: THREE.LUZ_GLSL + NIEBLA_GLSL + `
       varying vec3 vDir;
       uniform float uTime;
       uniform vec3 uMoon;
@@ -118,7 +118,7 @@ const skyDome = (function () {
         float az = atan(d.z, d.x);
         // el muro tóxico del límite, velado por los metros de bruma que hay hasta él en esta dirección
         vec2 muro = nieMuro(vec4(cameraPosition.xz + normalize(d.xz + 1e-4) * 6000.0, cameraPosition.xz));
-        vec3 horizonte = mix(uFogColor, nieVelada(uFogColor, muro.y, uDens), muro.x);
+        vec3 horizonte = cvGam(mix(cvLin(uFogColor), cvLin(nieVelada(uFogColor, muro.y, uDens)), muro.x));
         float cercaBorde = muro.x * exp(-muro.y * muro.y * uDens * uDens * 3.2);
 
         // 1. Gradiente acoplado al color de niebla en la base: noche profunda, día turbio y atardecer sucio
@@ -274,7 +274,7 @@ const skyDome = (function () {
         float dither = (hash21(gl_FragCoord.xy + fract(uTime) * 17.0) - 0.5) / 255.0;
         col += dither;
 
-        gl_FragColor = vec4(max(col, 0.0), 1.0);
+        gl_FragColor = vec4(cvLin(col), 1.0); // el cielo se pinta con colores de pantalla y sale en luz lineal, como todo
       }
     `
   });
