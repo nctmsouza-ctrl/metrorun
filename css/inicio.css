@@ -69,7 +69,8 @@
 #start :is(#eligePj button,#pjCargar):hover{border-color:var(--polvo)}
 /* muestras de color del traje (js/juego/trajes-color.js): menú, Rubén, mochila y probador */
 .tonos{display:flex;flex-wrap:wrap;align-items:center;gap:.35em}
-#eligeTraje .tonos{grid-column:1/-1;margin-top:.3em}
+#eligePie{display:flex;align-items:center;gap:1em;margin-top:.5em}#start #eligePie #irProbador{margin:0;flex:none;order:1;margin-left:auto}#tonoMenu{flex-wrap:nowrap;min-width:0}
+#eligeFicha:has(#eligeTraje[hidden]) #tonoMenu{display:none}#stage #tonoMenu label{width:1.4em;height:1.4em;flex:none}
 #stage .tonos label{position:relative;display:block;width:1.7em;height:1.7em;margin:0;padding:0;border:.14em solid #14150f;border-radius:0;background:var(--tono);cursor:pointer;transform:none}
 #stage .tonos label:hover{border-color:var(--polvo)}#stage .tonos label:has(input:checked){border-color:var(--papel);background:var(--tono);transform:none}
 #stage .tonos label:has(input:is(:focus-visible,.div-foco)){outline:.14em solid var(--ocre);outline-offset:.1em}

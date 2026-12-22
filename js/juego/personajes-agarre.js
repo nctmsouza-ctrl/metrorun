@@ -35,7 +35,7 @@ const AGARRE=(()=>{
     corto:{rep:{p:[0.06,-0.16,-0.245],r:[-0.25,0.85,0]},cor:{p:[0.06,-0.1,-0.2],r:[0.5,0.85,0]},sig:{p:[0.07,-0.08,-0.255],r:[0.45,0.45,0]},rec:{p:[0.08,-0.1,-0.26],r:[0.3,0.45,-0.4]},ap:{piv:[0.1,0.13,0],off:[0,-0.06,-0.3]}},
     una:{rec:{p:[0.05,-0.02,-0.27],r:[0.5,0.3,-0.3]},ap:{piv:[0.005,0.19,-0.02],off:[0,-0.02,-0.43]}},
     suelta:{}, // en una mano, sin porte: sigue al brazo (herramientas cortas, lanzables)
-    golpe:{rep:{p:[0,-0.14,-0.215],r:[0.9,0.6,0]}},
+    golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}},
     arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
   return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,
@@ -136,7 +136,7 @@ function _hombro(K,A,lado,W,o,S){
        poloR, poloL · k: suavizado del cambio de toma · fp: primera persona}. Deja en _aq.G el origen del arma donde de verdad quedó y devuelve si movió el arma. */
 function agarreManos(K,G,Qt,o){
   const Q=_aq,A=o.A,AR=K.armR,AL=K.armL,L=11*V,T=o.fp?null:K.torso;
-  K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;Q.gr=K.M&&K.M.m&&K.M.m.el?1+(K.M.m.el-1)*2:1; // la manga del traje es más gruesa: el codo se separa más
+  K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;MANOS.calza(K);Q.gr=K.M&&K.M.m&&K.M.m.el?1+(K.M.m.el-1)*2:1; // la manga del traje es más gruesa: el codo se separa más
   Q.h.copy(Qt);if(A.giro)Q.h.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));Q.h.multiply(AGARRE.Di); // mano derecha
   Q.G.copy(G);
   // nada dentro del tronco: si la mano derecha o el apoyo de la izquierda quedan metidos, el arma se adelanta
@@ -163,6 +163,7 @@ function agarreManos(K,G,Qt,o){
     if(!paso){let mc=1e9;if(tI>=TM.length)tI=0;
       for(let i=0;i<TM.length;i++){Q.hl.copy(Qt).multiply(TM[i]);pone(0,Q.hl);const SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),c=_brazoIK(T,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL)[2]-(i===K.tomaI?0.15:0)+(T&&!A.tomas?_cruza(SL,Q.wl,Qt):0);if(c<mc){mc=c;tI=i;}}
       K.tomaI=tI;}
+    MANOS.calzaI(K,tI);
     Q.hl.copy(Qt).multiply(TM[tI]);
     if(!K.qI||K.qIa!==K.arma){K.qI=Q.hl.clone();K.qIa=K.arma;}else if(!paso)K.qI.slerp(Q.hl,Math.min(1,(o.k||1)*0.6)); // el cambio de toma se hace girando la mano, no de golpe
     Q.hl.copy(K.qI);
@@ -198,7 +199,7 @@ function _porte(P,q,G){_aq.eu.set(P.r[0],P.r[1],P.r[2],"YXZ");q.setFromEuler(_aq
 function poseArmaIK(s,hv,dt,K,I,k){
   if(!I)I={tipo:"golpe"};
   const Q=_aq,g=K.gunM,A=ARMAS3D.agarre(K.arma),P=AGARRE.PORTE[A.porte],w=K.apuntaW,r=K.recargando||0,AR=K.armR,AL=K.armL,W=_pg;
-  g.position.copy(K.gunB);
+  MANOS.calza(K);g.position.copy(K.gunB);
   if(AR.sh0){AR.sh.position.copy(AR.sh0);AL.sh.position.copy(AL.sh0);}
   const corre=clamp((hv-7.5)/2,0,1),golpea=I.tipo==="golpe"&&K.golpeK>0;
   K.recW=(K.recW||0)+((r>0&&P.rec?1:0)-(K.recW||0))*k;K.golpeW=(K.golpeW||0)+((golpea?1:0)-(K.golpeW||0))*Math.min(1,k*2);
@@ -339,6 +340,7 @@ function dedosPrepara(g){
 }
 // cierra o abre los dedos de las dos manos según el arma (peso 0: la mano como viene modelada)
 function _dedos(K,A,wR,wL,gat){
+  if(K.mano){if(A===CARGA.ded)MANOS.pide(K,0,"puno",wR);else MANOS.arma(K,wL,gat||0);return;}
   const D=K.ded;if(!D)return;
   const i=A&&A.dedI||[0,0],d=A&&A.dedD||[0,0];
   D.dL1.rotation.z=i[0]*wL;D.dL2.rotation.z=i[1]*wL;D.dR1.rotation.z=-d[0]*wR;D.dR2.rotation.z=-d[1]*wR;

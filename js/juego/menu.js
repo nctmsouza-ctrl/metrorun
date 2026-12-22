@@ -65,15 +65,14 @@
     vistaPrevia.elegir(v.id);listarTrajes(v.id);
   }
   // los cuatro trajes: se elige entre los ganados; los demás dicen en qué nivel se abren
-  const tiraTono=document.createElement("div");tiraTono.id="tonoMenu";
-  const pintaTono=tonoTira(tiraTono,t=>{tonoElige(trajeNivel(trajeMio()),t);if(elegido)pjTono(elegido,prog.tonos);trajePone(vistaPrevia.K,trajeMio());});
+  const pintaTono=tonoTira($("tonoMenu"),t=>{tonoElige(trajeNivel(trajeMio()),t);if(elegido)pjTono(elegido,prog.tonos);trajePone(vistaPrevia.K,trajeMio());});
   function listarTrajes(voc){
     const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.replaceChildren();
     CONFIG.trajes.niveles.forEach((nivel,i)=>{const n=i+1,l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
       r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeNivel(trajeMio());r.disabled=n>hay;s.textContent=trajeNombre(voc,n);l.append(r,s);
       if(n>hay){const q=document.createElement("small");q.textContent="nivel "+nivel;l.append(q);}
       G.append(l);});
-    G.append(tiraTono);pintaTono(voc,trajeNivel(trajeMio()));
+    pintaTono(voc,trajeNivel(trajeMio()));
   }
   form.addEventListener("change",e=>{
     if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;if(elegido)pjTraje(elegido,prog.traje);saveProg();trajePone(CUERPO,trajeMio());trajePone(vistaPrevia.K,trajeMio());pintaTono(prog.voc,n);return;}

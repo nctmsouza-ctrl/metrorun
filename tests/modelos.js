@@ -1,7 +1,7 @@
 // Modelos comprimidos (modelos/modelos.js): todos abren con sus tres texturas, el paquete cabe en su tope y las versiones livianas entran de lejos y salen de cerca.
 // Uso: node tests/modelos.js   (abre index.html con file://, sin servidor)
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
-const raiz = path.join(__dirname, '..'), TOPE_MB = 20;
+const raiz = path.join(__dirname, '..'), TOPE_MB = 22;
 (async () => {
   const mb = fs.statSync(path.join(raiz, 'modelos', 'modelos.js')).size / 1e6, b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--allow-file-access-from-files'] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' || /no se pud/.test(m.text())) errs.push(m.text()); });
@@ -17,7 +17,7 @@ const raiz = path.join(__dirname, '..'), TOPE_MB = 20;
     // un cuerpo y el estante a 3, 25 y 60 m de una cámara propia: completa, liviana, la más liviana, y de vuelta a la completa
     const pasos = {}, re = new THREE.WebGLRenderer(), cam = new THREE.PerspectiveCamera(62, 1.8, 0.1, 200); re.setSize(160, 90);
     for (const [n, m] of [['cuerpo', crearCuerpo('medica').player], ['estante', conLOD(new THREE.Mesh(glbGeometry('prop_estante'), new THREE.MeshBasicMaterial()))]]) {
-      const s = new THREE.Scene(); s.add(m); let k = m; m.traverse(o => { if (o.geometry && o.geometry.userData.lods) k = o; });
+      const s = new THREE.Scene(); s.add(m); let k = 0; m.traverse(o => { if (!k && o.geometry && o.geometry.userData.lods) k = o; }); // el primero: el cuerpo, no la mano
       pasos[n] = [3, 25, 60, 3].map(d => { cam.position.set(0, 1, d); cam.updateMatrixWorld(); re.render(s, cam); re.render(s, cam); return k.geometry.index.count / 3; });
     }
     // la ropa conserva su color: el abrigo petróleo del veterinario bajo una luz amarilla y fuerte no se vuelve verde (sin la corrección el azul cae a 0,66 del verde) ni se quema

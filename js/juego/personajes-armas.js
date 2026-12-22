@@ -58,20 +58,20 @@ const ARMAS3D=(()=>{
   /* Puntos de agarre de cada arma (en el arma: x derecha, y arriba, z hacia la culata; la empuñadura de la mano derecha es el origen).
      porte: cómo se lleva (AGARRE.PORTE, personajes-agarre.js) · c: centro de la barra que toma la mano izquierda (guardamano, corredera, tubo, cuerda, puño) ·
      tomas: forma de tomarla (AGARRE.TOMAS) · atras: cuánto puede correrse esa mano hacia atrás sin salirse del apoyo · cul: [alto, largo] de la cantonera de la culata ·
-     car: por dónde entra la munición (ahí va la mano izquierda al recargar) · giro: el arma girada dentro del puño (el tubo lo cruza) ·
+     car: por dónde entra la munición (ahí va la mano izquierda al recargar) · giro: el arma girada dentro del puño (el tubo lo cruza; con culata, el antebrazo queda por debajo) · gat: dónde tiene el gatillo [y, z], si no es [0.008, -0.057] ·
      fp: primera persona [x, y, z, giro hacia el centro, ladeo] · dedI / dedD: cuánto se cierran (+) o abren (-) los dedos de la mano izquierda / derecha [nudillos, mitad del dedo] · dedG: el índice derecho rodea el mango (armas sin gatillo) */
   const AG={
     tubo:{porte:"golpe",giro:1.12,c:[0,0,-0.13],tomas:"barra",dedI:[0.3,0.55],dedD:[0.3,0.5],dedG:1.3,fp:[0.2,-0.2,-0.4,0,0]},
     pistol:{porte:"una",c:[-0.012,-0.05,-0.014],tomas:"apoyo",dedI:[-0.3,-0.15],car:[0,-0.125,0.03],fp:[0.1,-0.13,-0.46,0.03,0]},
     dardosCorta:{porte:"una",c:[-0.012,-0.05,-0.014],tomas:"apoyo",dedI:[-0.3,-0.15],car:[0,0.02,-0.12],fp:[0.1,-0.13,-0.46,0.03,0]},
-    subfusil:{porte:"largo",dedI:[0.15,0.3],c:[-0.01,0.004,-0.2],cul:[0.022,0.255],car:[0,-0.19,-0.13],fp:[0.17,-0.2,-0.42,0.06,-0.04]},
+    subfusil:{porte:"largo",dedI:[0.15,0.3],c:[-0.01,0.004,-0.22],cul:[0.022,0.255],car:[0,-0.19,-0.13],fp:[0.17,-0.2,-0.42,0.06,-0.04]},
     arco:{porte:"arco",c:[0,0,0.12],tomas:"cuerda",dedI:[0.45,0.9],dedG:1.1,fp:[0.2,-0.12,-0.62,0,-0.25]},
-    bombeo:{porte:"largo",c:[0,0.036,-0.36],atras:0.04,cul:[-0.012,0.33],car:[0,-0.012,-0.11],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
-    clavadora:{porte:"corto",dedI:[-0.25,-0.1],c:[-0.02,0.03,-0.15],car:[0,-0.13,-0.2],fp:[0.18,-0.21,-0.44,0.05,-0.03]},
+    bombeo:{porte:"largo",giro:-0.2,c:[0,0.036,-0.36],atras:0.04,cul:[-0.012,0.33],car:[0,-0.012,-0.11],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
+    clavadora:{porte:"corto",dedI:[-0.25,-0.1],c:[-0.02,0.03,-0.175],car:[0,-0.13,-0.2],fp:[0.18,-0.21,-0.44,0.05,-0.03]},
     fusil:{porte:"largo",c:[0,0.054,-0.33],atras:0.08,cul:[0.03,0.285],car:[0,-0.15,-0.13],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
-    cerrojo:{porte:"largo",c:[0,0.024,-0.3],atras:0.15,cul:[-0.014,0.335],car:[0.02,0.02,-0.03],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
-    dardosLarga:{porte:"largo",c:[0,0.029,-0.21],atras:0.08,cul:[-0.004,0.315],car:[0,0.03,-0.02],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
-    recortada:{porte:"corto",c:[0,0.034,-0.2],car:[0,0.075,-0.06],fp:[0.17,-0.19,-0.44,0.05,-0.03]},
+    cerrojo:{porte:"largo",giro:-0.2,gat:[-0.012,-0.06],c:[0,0.024,-0.3],atras:0.15,cul:[-0.014,0.335],car:[0.02,0.02,-0.03],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+    dardosLarga:{porte:"largo",giro:-0.2,gat:[-0.004,-0.057],c:[0,0.029,-0.21],atras:0.08,cul:[-0.004,0.315],car:[0,0.03,-0.02],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+    recortada:{porte:"corto",giro:-0.2,c:[0,0.034,-0.2],car:[0,0.075,-0.06],fp:[0.17,-0.19,-0.44,0.05,-0.03]},
     marcadora:{porte:"largo",dedI:[0.3,0.55],c:[0,0.035,-0.25],cul:[0,0.25],car:[0,0.19,-0.06],fp:[0.18,-0.22,-0.44,0.06,-0.03]}
   };
   /* Agarre por defecto para un arma que no declara el suyo (se asume el origen del modelo en la empuñadura, cañón o punta hacia -z, arriba +y).

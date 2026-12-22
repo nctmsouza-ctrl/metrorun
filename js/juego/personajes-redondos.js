@@ -217,6 +217,7 @@ function pielGLB(K,voc,traje){
   if(PGLB.falla[voc]||!hasModel(n)||/[?&]procedural/.test(location.search))return null;
   try{
     const g=traje?TRAJE.geo[trajeClave(voc,traje)]:geoPiel(voc),gr=PR.grupos(K),H=g.userData.huesos,DO=g.userData.dedos||{},M=K.M=g.userData.cuerpo||null,ori=trajeOri(M,DO);
+    if(MANOS.estilo(voc))MANOS.quita(g); // sus manos son las de manos.js
     trajeHuesos(K,M);
     if(g.userData.dedos){ // huesos de los dedos (personajes-agarre.js): cuelgan de la muñeca
       if(!K.ded){K.ded={};for(const [h,pad] of [["dL1","wrL"],["dL2","dL1"],["dR1","wrR"],["dR2","dR1"],["dRi","wrR"]]){const q=new THREE.Group(),o=DO[h],po=ori(pad);q.position.set(o[0]-po[0],o[1]-po[1],o[2]-po[2]);(K.ded[pad]||gr[pad]).add(q);K.ded[h]=q;}}
@@ -239,12 +240,13 @@ function vestirCuerpo(K,voc,traje=0){
   if(!PR.VOC[voc]&&!cuerpoEntero(voc))voc="veterinario";
   if(K.voc===voc)return K;
   for(const m of [...K.piel||[],...K.sueltos||[]])m.parent.remove(m);
+  MANOS.saca(K);
   K.piel=[];K.sueltos=[];K.cuelga=K.espalda=K.M=null;K.voc=voc;K.traje=K.trajeQ=traje;K.clave=trajeClave(voc,traje);
   const sk=pielGLB(K,voc,traje);
   K.ag=false;
   if(sk){K.piel.push(sk);const e=sk.geometry.userData.extras,a=e.agarre,b=e.agarreI,O=PR.ORI;
     if(a&&b){ // manos modeladas en postura de agarre: lugar exacto del arma en la mano derecha y de la barra del guardamano en la izquierda (personajes-anim.js: poseArmaIK)
-      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(K.clave,sk.geometry);
+      K.ag=true;K.gunM.position.set(a[0]-O.wrR[0],a[2]-O.wrR[1],-a[1]);K.agI=new THREE.Vector3(b[0]-O.wrL[0],b[2]-O.wrL[1],-b[1]);K.agR=e.agarreR||0.024;K.torso=torsoDe(K.clave,sk.geometry);MANOS.viste(K,voc,sk);
     }else K.gunM.position.set(e.ax-O.wrR[0],0.665-O.wrR[1],0);}
   else{
     const G=PR.geos(voc),gr=PR.grupos(K);

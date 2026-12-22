@@ -74,7 +74,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
-  CUERPO.rea=reanimaA(red.id);animarCuerpo(s,CUERPO,dt,inp,IP,true);
+  CUERPO.rea=reanimaA(red.id);CUERPO.ayuda=auxilioDe(red.id);animarCuerpo(s,CUERPO,dt,inp,IP,true);
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
   if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;lucesSiguen();
   // perro

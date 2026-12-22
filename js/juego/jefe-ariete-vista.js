@@ -24,7 +24,7 @@ function arieteViste(zm){
   Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae().then(()=>{
     const g=TRAJE.piezas[ARI_CLAVE];if(!g)return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
-    for(const p of K.piel)p.parent.remove(p);K.piel=[];trajeHuesos(K,g.userData.extras.cuerpo);trajePiezas(K,"ingeniero","ariete");
+    for(const p of K.piel)p.parent.remove(p);K.piel=[];MANOS.saca(K);trajeHuesos(K,g.userData.extras.cuerpo);trajePiezas(K,"ingeniero","ariete");
     K.trozo=new THREE.Mesh(rocaGeo(0.44,0.34,0.38),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
     const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(g));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
