@@ -10,7 +10,8 @@ var corre=(seg,mata)=>{const ev=[];let peor=0;for(let i=0;i<seg*20;i++){misiones
   redPasoEnemigos(w,js,0.05);redPasoMisiones(w,js,0.05);peor=Math.max(peor,performance.now()-t);
   if(mata)for(const e of w.enemigos)if(e.ola&&e.hp>0&&i%20===0)js[0].golpes.push([e.id,500,0,0,0,0]);
   ev.push(...w.mis.ev.splice(0));w.muertes.length=w.ataques.length=0;}return{ev,peor};}`);
-const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js)pon(j,C.x+j.id,0.2,C.z-3);
+const T = evaluar(`(()=>{const C=AVZ_.torre,t=w.mis.torre;for(const j of js){pon(j,C.x+j.id,0.2,C.z-3);j.st.hp=1e4;} // aguantan los 25 s: si mueren los tres, la oleada se va y no queda a quién contar
+ 
   t.fase=1;t.ola=0.5;for(const q of [...C.fusibles,...C.baterias])t.hechos[q.id]=true;
   const a=corre(25,false),vivos=w.enemigos.filter(e=>e.ola==="torre"&&e.hp>0),cerca=Math.min(...vivos.map(e=>Math.hypot(e.x-js[0].st.x,e.z-js[0].st.z)));
   const vida=js.map(j=>Math.round(j.st.hp));for(const j of js)pon(j,j.st.x,j.st.y,j.st.z);
