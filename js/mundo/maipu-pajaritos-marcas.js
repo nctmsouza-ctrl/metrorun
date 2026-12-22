@@ -43,7 +43,7 @@ function mcTextura(){
     for(const q of H)hombro(o+q[0],q[1],q[2]);for(const q of M)mano(o+q[0],q[1],...q.slice(2));}
   g.globalCompositeOperation="destination-out"; // la piel no toca parejo
   for(let i=0;i<2600;i++){g.fillStyle="rgba(0,0,0,"+r(0.15,0.7)+")";g.fillRect(r(0,S*2),r(0,S),r(1,4),r(1,4));}
-  const t=new THREE.CanvasTexture(cv);t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;return t;
+  const t=new THREE.CanvasTexture(cv);t.anisotropy=8;return t;
 }
 // una sola malla con las cinco marcas
 function pjMarcas(){
