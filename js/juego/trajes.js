@@ -23,8 +23,8 @@ const trajeListo=(voc,n)=>!n||!!TRAJE.geo[trajeClave(voc,n)]?.userData.ok;
 function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("p_"+voc).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
-    const g=TRAJE.geo[c]=geoPiel(voc),M=g.userData.extras.cuerpo;
-    g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(g,M),3));g.userData.cuerpo=M;g.computeBoundingSphere();matPiel(g);
+    const g=TRAJE.geo[c]=geoPiel(voc),M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
+    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}g.computeBoundingSphere();matPiel(g);
     return g.userData.lista.then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
@@ -138,7 +138,7 @@ function trajeOri(M,dedos){return h=>{
   const lado=(s[2]||s[3])==="L"?-1:1,d=s[1]&&"thknanto".includes(s[1])?M.lg:M.sh;return [q[0]+lado*d,q[1],q[2]];};}
 // corre los huesos (grupos) del cuerpo K a los de ese traje; M null: los de siempre
 function trajeHuesos(K,M){
-  const a=8.2*V+(M?M.sh:0),l=PR.LX+(M?M.lg:0);K.lx=l;
+  const a=8.2*V+(M?M.sh:0),l=PR.LX+(M?M.lg:0);K.lx=l;K.alto=M&&M.alto||1;K.player.scale.setScalar(K.alto);
   for(const [A,P,s] of [[K.armL,K.legL,-1],[K.armR,K.legR,1]]){A.sh0=new THREE.Vector3(s*a,8.5*V,0);A.sh.position.copy(A.sh0);P.th.position.x=s*l;}
 }
 // malla de las piezas, con los huesos de las cosas que cuelgan

@@ -418,8 +418,8 @@ const ACTITUD={
 // la gente del lore: la postura de una vocación, y cada uno la suya encima (hacia dónde mira, qué cadera carga, cuánto abre las piernas); de 55 para arriba, algo encorvado y de paso corto
 {const V=["atleta","ingeniero","medica","veterinario","cantante","trabajador","vecina"];let n=0;
 for(const G of Object.values(CONFIG.gente))for(const [id,[,edad]] of Object.entries(G)){
-  const A=ACTITUD[V[n%V.length]],l=n%2?1:-1,v=edad>=55;n++;
-  ACTITUD[id]={...A,inc:A.inc-(v?0.05:0),cab:A.cab+(v?0.03:0),ancho:A.ancho+0.012*(n%3),bote:A.bote*(v?0.65:1),peso:l*(0.018+0.004*(n%4)),mira:-l*(0.08+0.04*(n%4)),ritmo:[v?0.45:A.ritmo[0],A.ritmo[1]*(0.85+0.1*(n%4))]};
+  const A=ACTITUD[V[n%V.length]],l=n%2?1:-1,v=edad>=55,C=CONFIG.contextura[id];n++;
+  ACTITUD[id]={...A,inc:A.inc-(v?0.03:0)-C.encorva,cab:A.cab+(v?0.03:0)+C.encorva*0.5,ancho:A.ancho+0.012*(n%3)+Math.max(0,C.pier-1)*0.15,bote:A.bote*(v?0.65:1),peso:l*(0.018+0.004*(n%4)),mira:-l*(0.08+0.04*(n%4)),ritmo:[v?0.45:A.ritmo[0],A.ritmo[1]*(0.85+0.1*(n%4))]};
 }}
 function actitud(s,hv,K){
   const A=ACTITUD[K.voc];

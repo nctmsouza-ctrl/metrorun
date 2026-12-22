@@ -15,7 +15,7 @@ def cotona_bombero(c, c2, sem, w=0.182, fem=False, **k):
 @persona("osvaldo", 1.0)
 def osvaldo():   # Osvaldo Riquelme, 58, capitán: treinta años en el cuartel
     cabeza("#c49673", None, corte=RAPA, ceno=0.6, cejas="#8a857d", barba=0.5, iris="#4a4a3a"); edad(0.9); casco_bombero("#cfc8b4", "#c9a24a", 1, ARENA2); respira("uno", "#2b2d2f", "#5b5f62", "#a9a63a"); manos("#8a6a45", "#6b4f33", estilo="obra")
-    pierna(ARENA, 3, r=1.14, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815"); t = cotona_bombero(ARENA, ARENA2, 3); cinturon(t, 0.89, "#26282a", 0.05); radio_pecho(t, -0.1, 1.2); colgado("hacha", -0.225, 0.0, "#a03a2c"); colgado("linterna", 0.22, 0.04)
+    pierna(ARENA, 3, r=1.07, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815"); t = cotona_bombero(ARENA, ARENA2, 3); cinturon(t, 0.89, "#26282a", 0.05); radio_pecho(t, -0.1, 1.2); colgado("hacha", -0.225, 0.0, "#a03a2c"); colgado("linterna", 0.22, 0.04)
 
 
 @persona("yasna", 0.85)
@@ -27,7 +27,7 @@ def yasna():   # Yasna Carvajal, 31, maquinista del carro: equipo de aire a la e
 @persona("benjamin", 0.78)
 def benjamin():   # Benjamín Toro, 22, voluntario: polera azul de guardia, suspensores y el pantalón de incendio
     cabeza("#d6ac8a", "#6a452c", ceno=0.0, cejas="#523522", iris="#4f6a5a", melena_kw=dict(n=54, vol=0.8, grosor=0.0115, frente=0.62, lados=0.05, nuca=-0.3, sem=7.0)); respira("disco", "#4a4e52", "#b9b4a4", None); manos("#8a6a45", "#6b4f33", estilo="obra")
-    tp = pierna(ARENA, 11, r=1.16, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815", rod="#3a3b3d"); duro("huinchaP", banda(tp, (LX, 0, 0.33), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.05, 0.003, sep=0.002, n=18, rmax=0.1), lambda p, n: REFLE if abs(p.z - 0.33) < 0.012 else LIMA, r_piernas)
+    tp = pierna(ARENA, 11, r=1.16, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815", rod="#3a3b3d"); duro("huinchaP", banda(tp, (LX, 0, 0.33), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.05, 0.003, sep=0.002, n=18, rmax=0.074), lambda p, n: REFLE if abs(p.z - 0.33) < 0.012 else LIMA, r_piernas)
     t = chaqueta("#33476a", "#26364f", 11, 0.166, 0.11, cierre="", mangas_=(lambda p, n: (*hexc("#d6ac8a"), "piel"), 1.05), mat="algodon", cuello=0.014, brazo=0.95)
     for s in (-1, 1): duro("suspensor", banda(t, (s * 0.082, 0, 1.1), (1, 0, 0), (0, 1, 0), math.radians(-62), math.radians(242), 0.036, 0.005, n=34), "#a03a2c", r_torso, mat="nailon")
     cinturon(t, 0.885, "#26282a", 0.044); radio_pecho(t, -0.082, 1.12); colgado("hacha", 0.22, 0.0, "#a03a2c")
@@ -131,7 +131,7 @@ def yerko():   # Yerko Salinas, 33, arquero suplente y guardia: polerón crema s
 @persona("camila", 0.75)
 def camila():   # Camila Ñanco, 29, arquera del club: camiseta mostaza, guantes grandes, trenza y espinilleras
     M, M2 = "#a8842f", "#7d6122"; cabeza("#a9714f", "#17100d", ceno=0.35, cejas="#17100d", fem=True, iris="#2b1a12", melena_kw=dict(n=64, vol=0.45, grosor=0.012, frente=0.82, lados=-0.12, nuca=-0.5, sem=4.0)); trenza("#17100d", 1); duro("cintillo", F().toro((0, -0.02, 1.54), 0.0965, 0.005, RX(0.12), (1, 1.12, 2.8), n=34, m=6), BUR, r_fijo("head"), liso=True, mat="tela"); respira("uno", "#2b2d2f", BUR, CRE); manos("#a39a80", "#6e2a33", estilo="cuero")
-    tp = pierna("#2f2c2e", 14, r=1.0, bota="#26201e", suela=CRE, cana=0.13, mat_bota="tela", fem=True); canillera(tp, CRE); duro("mediaR", banda(tp, (LX, 0, 0.4), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.03, 0.003, sep=0.002, n=18, rmax=0.1), BUR, r_piernas)
+    tp = pierna("#2f2c2e", 14, r=1.0, bota="#26201e", suela=CRE, cana=0.13, mat_bota="tela", fem=True); canillera(tp, CRE); duro("mediaR", banda(tp, (LX, 0, 0.4), (0, 0, 1), (0, 1, 0), 0, 2 * PI, 0.03, 0.003, sep=0.002, n=18, rmax=0.074), BUR, r_piernas)
     t = chaqueta(M, M2, 14, 0.158, 0.106, fem=True, cierre="", mat="nailon", pinta=lambda p, n: BUR if abs(p.x) > 0.115 or p.z > 1.26 else None, mangas_=lambda p, n: BUR if p.z > 1.1 else M); codera("#33302e", z=0.87); correa_cruzada(t, (0.115, 0, 1.262), (-0.165, 0, 0.94), "#33302e", 0.036); colgado("bolso", -0.2, 0.05, "#5a4a3a")
 
 
