@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _el foco de la ventana vive en la izquierda: aquí se recuerda a qué botón llegó el mando, para que A y la cruce_
 `DIVIDIDA:6`
 
-## js/config.js — 108 KB, 1177 líneas
+## js/config.js — 107 KB, 1160 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -185,9 +185,9 @@ _se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo 
 _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo a la calle_
 `ESQ:7` `esqB:12` `esqC:14` `esqTubo:15` `estanqueConstruir:17` `MURO:19`
 
-## js/mundo/feria.js — 5 KB, 72 líneas
+## js/mundo/feria.js — 3 KB, 51 líneas
 _toldo: la lona es la pasarela (2,8 m), sobre cuatro fierros y un mesón con cajones_
-`FERIA:6` `buildFeria:7` `TOLDO:9` `FRUTA:13` `puesto:14`
+`FERIA:5` `buildFeria:6` `TOLDO:8` `FRUTA:12` `puesto:13`
 
 ## js/mundo/maipu-calles.js — 7 KB, 129 líneas
 _pasos peatonales en cada cruce de avenidas_
@@ -974,10 +974,6 @@ _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/posta.js — 2 KB, 37 líneas
-_devuelve null si no hay nada que entregar, o {entera}: llegó con más de la mitad del frío_
-`POS_:6` `postaTomar:8` `postaHielo:12` `postaEntregar:17` `postaPaso:24`
-
 ## js/juego/rescates.js — 5 KB, 95 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:9` `rescLugar:15` `rescGuia:19` `rescUsar:21` `rescLlama:38` `rescOla:39` `rescSigue:55` `rescPaso:83`
@@ -994,13 +990,13 @@ _lo guardado con el alijo, sin nada que no valga_
 _¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
 `TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:24` `topoSaca:32` `topoVuelta:34` `topoPaso:39`
 
-## js/juego/conductor.js — 13 KB, 183 líneas
+## js/juego/conductor.js — 15 KB, 204 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:12` `nuevoConductor:16` `SIN_ALIADOS:35` `aliados:36` `aliadoDuele:41` `conCajas:43` `conLugar:51` `conUsar:64` `conEscolta:74` `conManos:76` `conLimpia:88` `conTopos:91` `conOla:101` `conPaso:112` `conDonPaso:133` `conTareas:151` `CON_ENTRA:171` `CON_PRUEBA:172` `conPrueba:179` `conPruebaPozo:182`
+`CON_FASE:12` `nuevoConductor:16` `SIN_ALIADOS:35` `aliados:36` `aliadoDuele:41` `conCajas:43` `TREN_AN:46` `trenAnden:52` `trenCajas:53` `trenEmpuja:55` `conLugar:72` `conUsar:85` `conEscolta:95` `conManos:97` `conLimpia:109` `conTopos:112` `conOla:122` `conPaso:133` `conDonPaso:154` `conTareas:172` `CON_ENTRA:192` `CON_PRUEBA:193` `conPrueba:200` `conPruebaPozo:203`
 
-## js/juego/tablero.js — 10 KB, 98 líneas
+## js/juego/tablero.js — 10 KB, 92 líneas
 _en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primer_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabPosta:76` `tableroUsar:91`
+`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tableroUsar:85`
 
 ## js/juego/intro.js — 8 KB, 106 líneas
 _g: lo guardado_
@@ -1034,9 +1030,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 11 KB, 164 líneas
+## js/core/red-misiones.js — 10 KB, 148 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:66` `misionXP:102` `redPasoMisiones:108` `misionesFoto:144` `misionesVer:159`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:90` `redPasoMisiones:96` `misionesFoto:129` `misionesVer:143`
 
 ## js/core/red-ciclo.js — 13 KB, 206 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
@@ -1184,10 +1180,6 @@ _trazadoras y llamaradas: pocas a la vez, de una reserva_
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
 
-## js/juego/posta-vista.js — 5 KB, 70 líneas
-_un cuadro (lo llama el bucle)_
-`POSTA:6` `postaCaja:7` `postaIniciar:14` `postaSuenaHielo:30` `postaPremio:31` `postaPaga:35` `postaContar:42` `updPosta:51`
-
 ## js/juego/rescates-vista.js — 7 KB, 97 líneas
 _llegó del servidor: la posición se alcanza de a poco (updRescates)_
 `RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:39` `rescPaciente:47` `updRescates:62` `rescMapa:86`
@@ -1236,13 +1228,13 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 75 líneas
+## js/juego/misiones-red.js — 4 KB, 67 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:37` `misionJuego:61` `updMisionesRed:66`
+`misionPide:6` `redMisiones:10` `misionSuceso:36` `misionJuego:53` `updMisionesRed:58`
 
-## js/core/escenas.js — 21 KB, 566 líneas
+## js/core/escenas.js — 21 KB, 568 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
-`SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:342` `buildMetroOnce:368`
+`SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:344` `buildMetroOnce:370`
 
 ## js/core/red.js — 12 KB, 191 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_

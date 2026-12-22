@@ -184,7 +184,7 @@ function updConductor(dt){
   const G=CON.g;if(!started||!G)return;
   const p=CON.p,F=CON_FASE,metro=enMetro(players[0]),aca=conDentro(st),t=performance.now()/1000;
   if(!enRed&&!paused){if(rubenCampana())conAbre(p,AVZ.a);for(const e of conPaso(p,dt,players))conSuceso(e);}
-  if(!enRed)conCajas(p);
+  if(!enRed)conCajas(p);trenCajas(p,ciclo.alijo,enRed?CON.tr:p.t);
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   const M=CON.mano;if(M&&(paused||useCur!==M.u||!(keys.KeyE||gpPrev[12]))){CON.mano=null;conHace("suelta");}
   if(M&&(CON.puso-=dt)<=0){CON.puso=0.7;if(M.id!=="don")sfx("clava",{v:0.6});}
@@ -208,13 +208,13 @@ function updConductor(dt){
 }
 // la prueba: llega al andén prendido y ahí se queda, con las luces del andén encima. Solo falta mientras don Washington anda afuera (A.viaje)
 function conTren(dt,metro){
-  const g=CON.g.tren,p=CON.p,z0=-185,z1=-84,queda=p.fase===CON_FASE.hecha&&!(ciclo.alijo.viaje>0);
+  const g=CON.g.tren,p=CON.p,z1=TREN_AN.z1,queda=p.fase===CON_FASE.hecha&&!(ciclo.alijo.viaje>0);
   if(CON.tr>0){
     const a=CON.tr,b=CON.tr+=dt,pasa=k=>a<k&&b>=k;
     if(metro){if(pasa(3))sfx("tren",{v:1.2});if(pasa(11.5))sfx("clang");if(b>3&&b<11)st.shake=Math.max(st.shake||0,0.08);}
-    g.visible=b>3;g.position.set(8.5,-22.4,lerp(z0,z1,suave(clamp((b-3)/8,0,1))));
+    g.visible=b>3;g.position.set(TREN_AN.x,TREN_AN.y,trenZ(b));
     const n=b<6&&Math.sin(b*41)<-0.2?0.15:1.3;conTrenLuz(CON.g.anden,n,n,0);
     if(b>12&&p.fase!==CON_FASE.prueba)CON.tr=0;return;
   }
-  if(g.visible=queda&&metro){g.position.set(8.5,-22.4,z1);const listo=SEN.p.fase>=SEN_F.cuelga;conTrenLuz(CON.g.anden,listo?1.4:1.1,listo?1.6:0.8,listo&&performance.now()%1600<500?2.6:0);}
+  if(g.visible=queda&&metro){g.position.set(TREN_AN.x,TREN_AN.y,z1);const listo=SEN.p.fase>=SEN_F.cuelga;conTrenLuz(CON.g.anden,listo?1.4:1.1,listo?1.6:0.8,listo&&performance.now()%1600<500?2.6:0);}
 }

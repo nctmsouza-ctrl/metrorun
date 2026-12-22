@@ -8,7 +8,7 @@
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
 // c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí, y si estoy infectado: etapa, avance, freno], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
-// mi misiones que cambiaron {torre, estanque, posta}, me lo que pasó en ellas [[misión, suceso]...], ar desgaste y modificaciones de mis armas si cambiaron {g, m}}. Reglas en js/core/red-misiones.js.
+// mi misiones que cambiaron {torre, estanque...}, me lo que pasó en ellas [[misión, suceso]...], ar desgaste y modificaciones de mis armas si cambiaron {g, m}}. Reglas en js/core/red-misiones.js.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');

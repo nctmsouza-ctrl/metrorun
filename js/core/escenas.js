@@ -331,12 +331,14 @@ window.createSceneManager = function createSceneManager({
   let metroBase = null;
 
   function addMetroCollider(x, y, z, w, h, d) {
-    metroColliders.push({
+    const b = {
       x0: x - w / 2, x1: x + w / 2,
       y0: y, y1: y + h,
       z0: z - d / 2, z1: z + d / 2,
       t: "b"
-    });
+    };
+    metroColliders.push(b);
+    return b; // el del tren se mueve (conductor.js)
   }
 
   function block(targetGroup, x, y, z, w, h, d, color, solid, em) {

@@ -25,7 +25,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
 6. Primera hora (2026-12-22, por jugar): Catalina antes que la torre, notas de los runners, puertas trancadas por dentro, voto de la luz (`?mision=voto`) y la enfermería que se enciende. Sigue: las misiones de la campaña, una a la vez.
    Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en main con la decisión de Los Topos (quitarles la zapata o cambiarla), por jugar (`?mision=conductor-topos`; `docs/refugio-y-campana.md`).
-   Misión 3 «Vía», la Cámara de Bombeo, con la grieta del Ahogado y el voto del agua: en main, por jugar (`?mision=bombeo`; `docs/refugio-y-campana.md`). La feria no se puede jugar en el mapa real.
+   Misión 3 «Vía», la Cámara de Bombeo, con la grieta del Ahogado y el voto del agua: en main, por jugar (`?mision=bombeo`; `docs/refugio-y-campana.md`).
    Misión 4 «El filtro prestado», Elisa y la llave de la reja: en main, por jugar (`?mision=elisa`; `docs/refugio-y-campana.md`). Falta que Matías decida el aspecto de Elisa.
    Misión 5 «Señal», la antena de Ariel, la carrera, el voto de la carga y las credenciales: en main, por jugar (`?mision=senal`; `docs/refugio-y-campana.md`). Faltan los jefes del Templo, que elige Matías; el lugar está listo en `CONFIG.senal.jefes`.
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
