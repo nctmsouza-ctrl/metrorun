@@ -63,7 +63,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   s.turnV+=(df/Math.max(dt,0.001)-s.turnV)*Math.min(1,10*dt);
   s.acc+=((hv-s.phv)/Math.max(dt,0.001)-s.acc)*Math.min(1,9*dt);s.phv=hv;
   const tb=s.onGround?clamp(-s.turnV*hv*0.03,-0.5,0.5):0;s.bank+=(tb-s.bank)*Math.min(1,12*dt);}
-  player.position.set(pos.x,pos.y,pos.z);player.rotation.y=s.face;player.scale.set(1,1,1);
+  player.position.set(pos.x,pos.y,pos.z);player.rotation.y=s.face;player.scale.setScalar(K.alto||1);
   {const hasIn=Math.hypot(inp.ix,inp.iz)>0.1;
   if(hv>3.2&&s.onGround&&hasIn)s.runT=(s.runT||0)+dt;
   else if(hv<2.5)s.runT=0;

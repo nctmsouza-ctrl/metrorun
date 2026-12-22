@@ -68,7 +68,7 @@ function torsoDe(voc,g){
     // percentil 97: una correa o una manguera suelta no engorda el tronco
     const pc=(L,min)=>{if(L.length<8)return min;L.sort((p,q)=>p-q);return Math.max(min,L[Math.floor(L.length*0.97)]);};
     for(let j=0;j<n;j++){T.ax[j]=pc(C[j][0],0.13);T.zf[j]=pc(C[j][1],0.1);T.zb[j]=pc(C[j][2],0.1);}
-    for(let j=0;j<n;j++){T.ax[j]=Math.min(T.ax[j],0.165);T.zf[j]=Math.min(T.zf[j],0.19);T.zb[j]=Math.min(T.zb[j],0.16);}
+    for(let j=0;j<n;j++){T.ax[j]=Math.min(T.ax[j],0.165);T.zf[j]=Math.min(T.zf[j],0.19+(g.userData.cuerpo?.panza||0));T.zb[j]=Math.min(T.zb[j],0.16);}
   }
   return _TORSO[voc]=T;
 }

@@ -15,7 +15,7 @@ def cotona_bombero(c, c2, sem, w=0.182, fem=False, **k):
 @persona("osvaldo", 1.0)
 def osvaldo():   # Osvaldo Riquelme, 58, capitán: treinta años en el cuartel
     cabeza("#c49673", None, corte=RAPA, ceno=0.6, cejas="#8a857d", barba=0.5, iris="#4a4a3a"); edad(0.9); casco_bombero("#cfc8b4", "#c9a24a", 1, ARENA2); respira("uno", "#2b2d2f", "#5b5f62", "#a9a63a"); manos("#8a6a45", "#6b4f33", estilo="obra")
-    pierna(ARENA, 3, r=1.14, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815"); t = cotona_bombero(ARENA, ARENA2, 3); cinturon(t, 0.89, "#26282a", 0.05); radio_pecho(t, -0.1, 1.2); colgado("hacha", -0.225, 0.0, "#a03a2c"); colgado("linterna", 0.22, 0.04)
+    pierna(ARENA, 3, r=1.07, bota="#1f2022", cana=0.27, cordones=False, puntera="#6d7378", carga=ARENA2, mat_bota="caucho", mug="#1b1815"); t = cotona_bombero(ARENA, ARENA2, 3); cinturon(t, 0.89, "#26282a", 0.05); radio_pecho(t, -0.1, 1.2); colgado("hacha", -0.225, 0.0, "#a03a2c"); colgado("linterna", 0.22, 0.04)
 
 
 @persona("yasna", 0.85)

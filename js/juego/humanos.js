@@ -447,7 +447,7 @@ function humanoGolpe(e,dmg,kb,zona,j){
 // ¿el rayo pasa por la cabeza? 1 = cabeza
 function humanoApunta(e,ox,oy,oz,dx,dy,dz){
   const A=dx*dx+dz*dz,cx=ox-e.x,cz=oz-e.z,t=A>1e-9?-(cx*dx+cz*dz)/A:0,y=oy+dy*Math.max(0,t);
-  return y>e.y+e.h*0.82?1:0;
+  return y>e.y+e.h*0.82*(CONFIG.contextura[e.hu?.cuerpo]?.alto||1)?1:0; // la cabeza de un alto está más arriba
 }
 Object.assign(JEFX.humano={},{comun:true,prepara:humanoPrepara,piensa:humanoPiensa,golpe:humanoGolpe,apunta:humanoApunta,parte:()=>0,noche:humanosNoche,
   modelo:()=>humanoModeloDatos(),oculto:()=>false,pruebaEn:null,

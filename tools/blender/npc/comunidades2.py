@@ -19,7 +19,7 @@ def rodrigo():   # Rodrigo Tapia, 40, rescate en altura: arnés sobre polera roj
 @persona("mireya", 0.95)
 def mireya():   # Mireya Vargas, 57, la cocina del cuartel: chaleco grueso verde, delantal de lona y pañuelo
     V, V2 = "#51614c", "#3a4737"; cabeza("#c98f6c", "#6d6660", ceno=0.3, cejas="#4a413a", fem=True, iris="#3a2a1c", melena_kw=dict(n=52, vol=0.8, grosor=0.012, frente=0.5, lados=-0.25, nuca=-0.6, largo=1.5, sem=12.0)); edad(0.8); panuelo_cara(cuadros("#a03a2c", "#cfc8b4", "#5a2a22", 0.016), 9); manos("#8a7a5a", estilo="cuero")
-    pierna("#4a3f3a", 23, r=1.08, bota="#33291f", cana=0.22, fem=True, mug="#2c2822"); t = chaqueta(V, V2, 23, 0.176, 0.124, fem=True, cierre="botones", mat="lana", panza=1.14, cuello=0.03); f = F(); f.falda(0.6, 1.0, (0.22, 0.205), (0.185, 0.172), math.radians(-65), math.radians(65), 0.007, (4, 0.003, 0.012), cy=0.0, n=30)
+    pierna("#4a3f3a", 23, r=1.08, bota="#33291f", cana=0.22, fem=True, mug="#2c2822"); t = chaqueta(V, V2, 23, 0.176, 0.124, fem=True, cierre="botones", mat="lana", panza=1.14, cuello=0.03); f = F(); f.falda(0.6, 1.0, (0.215, 0.168), (0.182, 0.156), math.radians(-65), math.radians(65), 0.007, (4, 0.003, 0.012), cy=0.0, n=30)
     blando("delantal", f, sucio("#a39a80", 23, "#4a3a2a"), r_abrigo, tris=900, voxel=0.0045, suav=3, pliegue=pliegues(0.004, 20, 9, 23), mat="lona"); cinturon(t, 0.93, "#6b4f35", 0.036); canana(t, "#5a4632", "#a03a2c"); colgado("cantimplora", -0.21, 0.02)
 
 
@@ -41,7 +41,7 @@ def patricio():   # Patricio Lillo, 45, profesor de música: chaqueta de cotelé
 def rosalba():   # Rosalba Quilodrán, 36, la del comedor: blusa clara, cofia tejida, delantal azul y bolsa de pan
     cabeza("#b67d5a", "#1f1512", ceno=0.25, cejas="#1f1512", fem=True, iris="#2f1f15", melena_kw=dict(n=48, vol=0.4, grosor=0.012, frente=0.5, lados=-0.3, nuca=-0.6, largo=1.2, sem=14.0)); gorro("#c9c5b8", "#aaa698", 9); panuelo_cara("#6f7f93", 10); manos("#a8a27a", estilo="nitrilo")
     pierna("#4d525c", 26, r=1.05, bota="#c4bfae", suela="#8a8578", cana=0.14, mat_bota="caucho", cordones=False, fem=True); t = chaqueta("#b9b7ad", "#96948a", 26, 0.172, 0.118, fem=True, cierre="", mangas_=(lambda p, n: (*hexc("#b67d5a"), "piel"), 0.97), mat="algodon", cuello=0.018, panza=1.06)
-    f = F(); f.falda(0.58, 1.17, (0.215, 0.2), (0.168, 0.158), math.radians(-63), math.radians(63), 0.007, (4, 0.002, 0.01), cy=0.0, n=30); blando("delantal", f, sucio(AZUL, 26, "#5a4a3a"), r_abrigo, tris=900, voxel=0.0045, suav=3, pliegue=pliegues(0.003, 20, 9, 26), mat="lona"); tirantes(t, AZUL2, 0.085, 0.026); cinturon(t, 0.93, AZUL2, 0.034); colgado("bolso", 0.21, 0.05, "#a3946d")
+    f = F(); f.falda(0.58, 1.17, (0.21, 0.155), (0.166, 0.136), math.radians(-63), math.radians(63), 0.007, (4, 0.002, 0.01), cy=0.0, n=30); blando("delantal", f, sucio(AZUL, 26, "#5a4a3a"), r_abrigo, tris=900, voxel=0.0045, suav=3, pliegue=pliegues(0.003, 20, 9, 26), mat="lona"); tirantes(t, AZUL2, 0.085, 0.026); cinturon(t, 0.93, AZUL2, 0.034); colgado("bolso", 0.21, 0.05, "#a3946d")
 
 
 @persona("yulimar", 0.7)
