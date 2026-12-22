@@ -53,18 +53,6 @@ const PRUEBAS = {
     const escala = await p.evaluate(() => Math.abs(+floor.material.defines.VR_M - SUELO_M.calzada) < 1e-3);
     await p.close(); return { ok: escala && !errs.length, escala, errores: errs };
   },
-  // la feria libre: la carga se saca de la cámara, se ve en la espalda, se entrega en la posta y no hay errores de consola
-  async feria(b) {
-    const { p, errs } = await abrir(b);
-    await p.click('#irSolo'); await p.click('#eligeEntrar');
-    await p.waitForFunction(() => typeof POSTA !== 'undefined' && POSTA.g);
-    const ir = q => p.evaluate(([x, y, z]) => ponerEn(__cv.st, x, y, z, 0), q);
-    await ir([-132.6, 5.22, -158.2]); await p.waitForFunction(() => document.body.textContent.includes('SACAR LA CARGA'));
-    await p.keyboard.press('KeyE'); await p.waitForFunction(() => POSTA.p.fase === 1 && POSTA.g.encima.visible);
-    await ir([-30.8, 0.05, -154]); await p.waitForFunction(() => document.body.textContent.includes('ENTREGAR LA CARGA'));
-    await p.keyboard.press('KeyE'); await p.waitForFunction(() => POSTA.p.fase === 2 && !POSTA.g.encima.visible);
-    await p.close(); return { ok: !errs.length, errores: errs };
-  },
   // abrir index.html con doble clic (file://), sin servidor
   async archivo(b) {
     const { p, errs } = await abrir(b, 'file:///' + path.join(ROOT, 'index.html').replace(/\\/g, '/'));

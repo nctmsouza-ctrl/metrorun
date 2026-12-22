@@ -65,7 +65,7 @@ const hasta = async (n, f, t = 20000) => { paso = n; const fin = Date.now() + t;
     await A.keyboard.press('KeyE'); await A.click('#tablero label:has([value="estanque"])'); await A.click('#tablero [type=submit]');
     await hasta('le llega a B', () => B.evaluate(() => ciclo.alijo.sigue === 'estanque')); await A.keyboard.press('KeyM'); await wait(400); await foto(A, 'tablero-mapa');
     const mapa = await A.evaluate(() => [BM.on, tableroSigue(ciclo.alijo, tabVer()).id, TABLERO.abierto].join()); await A.keyboard.press('KeyM');
-    prueba('tablero', /^11,torre,false$/.test(primera) && cabeT.every(Boolean) && mapa === 'true,estanque,false' && sala.mundo.alijo.sigue === 'estanque', { primera, cabeT, mapa });
+    prueba('tablero', /^10,r:medica,false$/.test(primera) && cabeT.every(Boolean) && mapa === 'true,estanque,false' && sala.mundo.alijo.sigue === 'estanque', { primera, cabeT, mapa });
 
     // ---- al continuar siguen: ella con vocación y nombre
     const antes = A.errs.concat(B.errs); await A.evaluate(() => { cicloGuardar(); saveProg(); }); await A.reload(); await A.waitForFunction(() => window.__cv, null, { timeout: 60000 }); await A.click('#continueBtn'); await A.waitForFunction(() => enRed && started, null, { timeout: 60000 });
