@@ -11,12 +11,12 @@ const tonosLimpio=q=>[0,1,2,3].map(i=>Array.isArray(q)&&Number.isInteger(q[i])&&
 const tonoDe=(voc,n,q=prog.tonos)=>{const t=(q||[])[n-1]||0;return tonoVale(voc,t)?t:0;};
 
 /* ---- material ---- */
-const _tonoRgb=t=>new THREE.Vector3(...[1,3,5].map(i=>parseInt(CONFIG.trajes.tonos[t][1].slice(i,i+2),16)/255)); // tal como se ve en pantalla: la mezcla se hace en ese espacio
+const _tonoRgb=t=>new THREE.Vector3(...[1,3,5].map(i=>parseInt(CONFIG.trajes.tonos[t][1].slice(i,i+2),16)/255)); // tal como se ve en pantalla: Three aún no pasa a lineal en ese punto (tools/three/entrada.js)
 const TONO_GLSL=`uniform vec3 cvTono;uniform vec4 cvAceA,cvAceB;
-vec3 cvTinte(vec3 lin){vec3 c=cvGam(lin);float M=max(c.r,max(c.g,c.b)),C=M-min(c.r,min(c.g,c.b));if(C<.02)return lin;
+vec3 cvTinte(vec3 c){float M=max(c.r,max(c.g,c.b)),C=M-min(c.r,min(c.g,c.b));if(C<.02)return c;
  float h=M==c.r?(c.g-c.b)/C:M==c.g?2.+(c.b-c.r)/C:4.+(c.r-c.g)/C,s=C/M;
  float w=(1.-smoothstep(cvAceA.y,cvAceA.y+cvAceA.z,abs(fract(h/6.-cvAceA.x+.5)-.5)))*smoothstep(cvAceB.x,cvAceB.y,s);
- return cvLin(mix(c,min(vec3(1.),M*mix(vec3(1.),cvTono/cvAceB.z,min(1.,s/cvAceA.w))),w));}
+ return mix(c,min(vec3(1.),M*mix(vec3(1.),cvTono/cvAceB.z,min(1.,s/cvAceA.w))),w);}
 `;
 /* el material de g (matPiel) con el color t. mio: es del jugador de este PC, con las piezas altas que se pliegan. Se comparte entre todos los que lleven lo mismo */
 function matTono(g,voc,t,mio){
@@ -26,9 +26,10 @@ function matTono(g,voc,t,mio){
   if(!u.tx)return L[k]=base; // cuerpo sin textura horneada: no hay qué teñir
   m.onBeforeCompile=(s,r)=>{antes(s,r);
     if(t){Object.assign(s.uniforms,{cvTono:{value:_tonoRgb(t)},cvAceA:{value:new THREE.Vector4(a.tono,a.ancho,a.borde,a.pleno)},cvAceB:{value:new THREE.Vector4(a.sat[0],a.sat[1],a.luz,0)}});
-      s.fragmentShader=TONO_GLSL+s.fragmentShader.replace("#include <map_fragment>","#include <map_fragment>\n diffuseColor.rgb=cvTinte(diffuseColor.rgb);");}
+      s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\n"+TONO_GLSL).replace("#include <map_fragment>","#include <map_fragment>\n diffuseColor.rgb=cvTinte(diffuseColor.rgb);");}
     if(mio&&g.attributes.cvAlto){s.uniforms.cvPliega=TRAJE.pliega;s.vertexShader="attribute float cvAlto;uniform float cvPliega;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n transformed.y-=cvAlto*cvPliega;");}};
   const clave=m.customProgramCacheKey();m.customProgramCacheKey=()=>clave+(t?"tono":"")+(mio&&g.attributes.cvAlto?"pliega":"");
+  tramaPone(q,m,!g.attributes.cvTela);
   if(u.tex){m.vertexColors=false;m.map=u.tex[0];m.normalMap=u.tex[1];m.roughnessMap=m.metalnessMap=u.tex[2];m.roughness=m.metalness=1;} // ya están abiertas: no se espera ni un cuadro
   return m;
 }

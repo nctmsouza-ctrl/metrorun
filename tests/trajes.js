@@ -1,5 +1,5 @@
 // Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
-// Uso: node tests/trajes.js [carga agarre cuelga primera nivel probador]
+// Uso: node tests/trajes.js [carga color agarre cuelga reparte primera nivel probador]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
 const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
@@ -20,8 +20,22 @@ const PRUEBAS = {
         _trajeViste(K, 0); if (hijos() !== n0 || K.piel.length !== 1) d.malos.push(v + ' sucio'); }
       return d;
     }, VOC); await p.close();
-    const dir = path.join(RAIZ, 'modelos', 'trajes'), L = fs.readdirSync(dir).filter(f => f.endsWith('.js')), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb));
+    const dir = path.join(RAIZ, 'modelos', 'trajes'), L = fs.readdirSync(dir).filter(f => VOC.some(v => new RegExp(`^[tc]_${v}_[1-4]\\.js$`).test(f))), kb = f => Math.round(fs.statSync(path.join(dir, f)).size / 1024), peor = Math.max(...L.map(kb));
     return { ok: !errs.length && r.puestos === 24 && !r.malos.length && L.length === 48 && peor < 3072, ...r, archivos: L.length, totalMB: +(L.reduce((a, f) => a + kb(f), 0) / 1024).toFixed(1), peorKB: peor, errores: errs };
+  },
+  // los colores: se dibujan sin error y cambian de verdad lo que se ve, sin tocar lo demás; se guardan por traje; el servidor no acepta uno que no existe; la espalda se pliega al apuntar
+  async color(b) {
+    const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 80, xp: 0, kills: 0, voc: 'medica', tonos: [0, 99, 'x', 4] }) });
+    const r = await p.evaluate(async V => {
+      const d = { malos: [], poco: 1, mucho: 0 }, W = 96, H = 160, T = new THREE.WebGLRenderTarget(W, H), e = new THREE.Scene(), c = new THREE.PerspectiveCamera(24, W / H, 0.1, 20), px = () => { const q = new Uint8Array(W * H * 4); renderer.setRenderTarget(T); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(e, c); renderer.readRenderTargetPixels(T, 0, 0, W, H, q); renderer.setRenderTarget(null); return q; };
+      c.position.set(0, 1.1, -4.6); c.lookAt(0, 0.95, 0); e.add(new THREE.HemisphereLight(0xffffff, 0x888888, 2));
+      d.lee = [prog.tonos.join(''), trajeMio()].join(' '); // 99 y 'x' no existen
+      for (const v of V) for (const n of [1, 4]) { const K = iniciarPose(crearCuerpo(v)); e.add(K.player); await trajePone(K, n); const a = px(); await trajePone(K, trajeCodigo(n, 8)); const z = px(); let hay = 0, cambia = 0;
+        for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { hay++; if (Math.abs(a[i] - z[i]) + Math.abs(a[i + 1] - z[i + 1]) + Math.abs(a[i + 2] - z[i + 2]) > 30) cambia++; } const q = cambia / hay; d.poco = Math.min(d.poco, +q.toFixed(3)); d.mucho = Math.max(d.mucho, +q.toFixed(3)); if (!(hay > 800 && q > 0.03 && q < 0.9)) d.malos.push([v, n, hay, q.toFixed(3)].join(' ')); e.remove(K.player); }
+      tonoElige(4, 7); d.guarda = JSON.parse(localStorage.cv_prog).tonos.join(''); d.puesto = CUERPO.trajeQ; tonoElige(4, 1); d.cruz = CUERPO.trajeQ; // la médica no va de rojo
+      const g = TRAJE.piezas['cantante@4']; d.pliega = !!g.attributes.cvAlto && !TRAJE.piezas['cantante@1'].attributes.cvAlto; trajeMira(1, false); d.baja = TRAJE.pliega.value; trajeMira(1, true); d.fp = TRAJE.pliega.value;
+      return d; }, VOC); await p.close();
+    return { ok: !errs.length && !r.malos.length && r.lee === '0004 44' && r.guarda === '0007' && r.puesto === 74 && r.cruz === 4 && r.pliega && r.baja === 1 && r.fp === 0, ...r, errores: errs };
   },
   // el agarre de las armas con cada traje: mismas exigencias que manoEnElArma (tests/regresion.js), con las armas propias, la pistola y el tubo
   async agarre(b) {

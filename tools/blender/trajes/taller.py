@@ -22,7 +22,12 @@ e = Estado()   # el traje que se está armando: voc, nivel, medidas (M), cuerpo 
 L.HUESOS_BASE = dict(L.HUESOS)
 
 
+# material -> clase de trama que le pone el juego (js/juego/gente-trama.js): la misma tela y el mismo cuero de fotos que la gente del lore. Lo que no está aquí y no es metal va liso (5)
+_TRAMA = {**dict.fromkeys(("tela", "pano", "tejido", "nailon", "lona", "soga", "encerado"), 0), "ripstop": 1, "espuma": 1, "lana": 2, "cuero": 3, "piel": 4, "pelo": 6, "piel2": 6, "pelaje": 6}
+
+
 def empieza(voc, nivel, G):
+    L.CLASE = {k: _TRAMA.get(k, 5) * 0.08 for k, q in L.MATS.items() if q[1] < 0.5}
     L.PARTES.clear(); M = C.medidas(nivel, voc); e.voc, e.nivel, e.M, e.A, e.V, e.T = voc, nivel, M, AC[voc], VC[voc], G["T"]
     e.SH, e.LG, e.SX = M["sh"], M["lg"], 0.184 + M["sh"]; e.FY = FY0[voc] * (1 + 0.13 * M["f"]); e.miembros = {}; e.apoyadas = []; e.cuelgan = []; e.espalda = None
     e.P = C.ensancha(G, M); e.dom = np.array(G["huesos"])[G["J"][np.arange(len(e.P)), G["W"].argmax(1)]]

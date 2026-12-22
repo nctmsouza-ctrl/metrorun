@@ -11,7 +11,7 @@
 
 ## Hecho
 **Personaje propio (`js/juego/personajes-guardados.js`, 2026-12-22, elegido por Matías):** cada persona guarda hasta 6 personajes en su navegador (`cv_pjs`) y entra con cualquiera a su partida o a la de otro.
-- Van con él: nombre, vocación, nivel, traje, mochila, desgaste y mejoras de armas, repuestos de aire e infección. Se quedan con la partida (`cv_gs_v1`): refugio, alijo, misiones y mochila perdida.
+- Van con él: nombre, vocación, nivel, traje y sus colores, mochila, desgaste y mejoras de armas, repuestos de aire e infección. Se quedan con la partida (`cv_gs_v1`): refugio, alijo, misiones y mochila perdida.
 - `PJ.en` es con quién se juega; vacío (duelo, `?jefe`, `?mision`, `?intro`, mitad del mando) no se guarda nada. En el duelo todos van en nivel 1.
 - El navegador guarda por dirección (`localhost:3001` y la IP de Hamachi son distintas): para pasar de una a otra, Personajes → Guardar en un archivo.
 - Editar el archivo permite trampas: el servidor solo limita lo imposible (nivel, trajes, mejoras, munición).

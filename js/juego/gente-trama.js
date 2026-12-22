@@ -1,7 +1,7 @@
-/* Metrorunners · js/juego/gente-trama.js — el acabado de cerca de la gente del lore: trama de la tela, grano del cuero y brillo de cada material.
+/* Metrorunners · js/juego/gente-trama.js — el acabado de cerca de la gente del lore y de los trajes: trama de la tela, grano del cuero y brillo de cada material.
    La textura horneada de cada cuerpo no alcanza para el hilo de la tela, y sin él todos parecían de plasticina. Aquí se repite una foto de tela o de cuero
    encima del cuerpo en su postura de armado (no se resbala al moverse). Qué material es cada punto viene en el canal azul de su textura de material,
-   en pasos de 0,08 (tools/blender/npc/gente.py, CLASE): 0 tela · 1 mezclilla · 2 punto · 3 cuero · 4 piel · 5 liso · 6 pelo · de 0,6 para arriba, metal.
+   en pasos de 0,08 (tools/blender/npc/gente.py, CLASE; tools/blender/trajes/taller.py, _TRAMA): 0 tela · 1 mezclilla · 2 punto · 3 cuero · 4 piel · 5 liso · 6 pelo · de 0,6 para arriba, metal.
    Las fotos están en modelos/trajes/trama.js (las arma tools/texturas/gente.py) y se piden con la primera persona. Script clásico; va antes de trajes.js. */
 "use strict";
 // paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama ampliada, para que la tela se lea a unos metros
@@ -19,7 +19,7 @@ const float TRPASO[4]=${l(TRAMA.paso)};const float TRREL[4]=${l(TRAMA.rel)};cons
 // relieve (en ejes del cuerpo) y claros y oscuros de la capa c, proyectada por los tres lados
 vec4 trama(vec3 p,vec3 w,float c){vec3 a=texture(trT,vec3(p.zy,c)).rgb*2.-1.,b=texture(trT,vec3(p.xz,c)).rgb*2.-1.,d=texture(trT,vec3(p.xy,c)).rgb*2.-1.;
  return vec4(w.y*b.x+w.z*d.x,w.x*a.y+w.z*d.y,w.x*a.x+w.y*b.y,w.x*a.z+w.y*b.z+w.z*d.z);}
-`;})(),TRAMA_N=(()=>{const g=TRAMA.grueso,e=TRAMA.espe.map(x=>x.toFixed(3));return `{float q=texture2D(metalnessMap,vMetalnessMapUv).b,k=floor(q/.08+.5);metalnessFactor=smoothstep(.52,.59,q)*q;
+`;})(),TRAMA_N=(()=>{const g=TRAMA.grueso,e=TRAMA.espe.map(x=>x.toFixed(3));return `
  if(k<5.){int i=int(min(k,3.));float piel=step(3.5,k),pc=piel>0.?.09:TRPASO[i];vec3 w=pow(abs(normalize(trN)),vec3(4.));w/=w.x+w.y+w.z;
   vec4 f=trama(trP/pc,w,float(i)),h=trama(trP/pc*${g.veces.toFixed(3)}+.37,w,float(i));float fr=1.-.72*piel;
   float l=(f.w+h.w*${g.luz.toFixed(3)})*TRLUZ[i]*fr;diffuseColor.rgb*=max(0.,1.+l);roughnessFactor=clamp(roughnessFactor-l*.35,.05,1.);
@@ -29,8 +29,11 @@ vec4 trama(vec3 p,vec3 w,float c){vec3 a=texture(trT,vec3(p.zy,c)).rgb*2.-1.,b=t
   diffuseColor.rgb*=max(.25,1.+f.w*1.3);normal=normalize(normal+trM*(f.xyz*vec3(1.4,.2,1.4)));trE=.55;}
  else trE=k<6.?${e[3]}:${e[4]};}
 `;})();
-// lo suma al material de un cuerpo (matPiel) antes de que se dibuje por primera vez
-function tramaPone(g){const m=matPiel(g),antes=m.onBeforeCompile;if(m.userData.trama)return tramaPide();m.userData.trama=true;
+// de dónde sale el material de cada punto. voc: el cuerpo de una vocación no trae las clases en su textura; la tela se reconoce por lo mate, y lo demás queda liso
+const TRAMA_CLASE={gente:"{float q=texture2D(metalnessMap,vMetalnessMapUv).b,k=floor(q/.08+.5);metalnessFactor=smoothstep(.52,.59,q)*q;",
+  voc:"{vec4 cl=texture2D(metalnessMap,vMetalnessMapUv);float q=0.,k=cl.b>.1?7.:cl.g>.84?0.:5.;"};
+// lo suma al material de un cuerpo o de las piezas de un traje (matPiel) antes de que se dibuje por primera vez. voc: es el cuerpo de una vocación
+function tramaPone(g,m=matPiel(g),voc=false){const antes=m.onBeforeCompile,clave=m.customProgramCacheKey.bind(m);if(m.userData.trama)return tramaPide();m.userData.trama=true;
   m.onBeforeCompile=(sh,r)=>{antes(sh,r);if(!m.map)return;sh.uniforms.trT=TRAMA.tex;sh.uniforms.cvBorde={value:TRAMA.borde};
     sh.vertexShader=TRAMA_V+sh.vertexShader.replace("#include <skinnormal_vertex>",`#include <skinnormal_vertex>
  trP=position;trN=normal;
@@ -39,6 +42,6 @@ function tramaPone(g){const m=matPiel(g),antes=m.onBeforeCompile;if(m.userData.t
  #else
   trM=mat3(normalMatrix);
  #endif`);
-    sh.fragmentShader=TRAMA_F+sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+TRAMA_N)
+    sh.fragmentShader=TRAMA_F+sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+TRAMA_CLASE[voc?"voc":"gente"]+TRAMA_N)
       .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =");};
-  m.customProgramCacheKey=()=>"trama"+(m.map?1:0);return tramaPide();}
+  m.customProgramCacheKey=()=>clave()+"trama"+(voc?"voc":"")+(m.map?1:0);return tramaPide();}

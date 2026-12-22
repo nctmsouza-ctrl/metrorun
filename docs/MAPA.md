@@ -20,6 +20,8 @@ _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que 
 ## js/config-contextura.js — 3 KB, 54 líneas
 _runners_
 
+## js/config-tonos.js — 2 KB, 19 líneas
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -723,9 +725,9 @@ _---- cotas (y = cara superior del piso) ----_
 _la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se el_
 `SOBREV:5` `CUERPOS_PM:8` `CUERPOS_GENTE:10` `NOMBRE_MAX:13`
 
-## js/juego/personajes-redondos.js — 21 KB, 264 líneas
+## js/juego/personajes-redondos.js — 20 KB, 261 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:207` `pielGLB:218` `vestirCuerpo:239`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:204` `pielGLB:215` `vestirCuerpo:236`
 
 ## js/juego/personajes-vocaciones.js — 16 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
@@ -751,13 +753,17 @@ _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pec
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
 `_ctxPerfil:8` `contexturaPone:13`
 
-## js/juego/gente-trama.js — 5 KB, 45 líneas
+## js/juego/gente-trama.js — 5 KB, 48 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
-`TRAMA:9` `tramaPide:10` `TRAMA_V:16` `tramaPone:33`
+`TRAMA:9` `tramaPide:10` `TRAMA_V:16` `TRAMA_CLASE:33` `tramaPone:36`
 
-## js/juego/trajes.js — 16 KB, 177 líneas
+## js/juego/trajes.js — 17 KB, 186 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:17` `trajeCarga:23` `_trajeEnsancha:38` `_trajePartes:53` `_trajeSobra:59` `TRAJE_REPARTE:72` `_trajePeso:74` `_trajeReparte:79` `_trajeConHueso:96` `TRAJE_PONCHO:101` `_trajePoncho:102` `_trajeCuerpo:119` `trajeOri:135` `trajeHuesos:140` `trajePiezas:145` `trajeEspalda:158` `trajePone:160` `_trajeViste:168` `trajeMira:176`
+`TRAJE:8` `_trajeArchivo:18` `trajeCarga:24` `_trajeEnsancha:39` `_trajePartes:54` `_trajeSobra:60` `TRAJE_REPARTE:73` `_trajePeso:75` `_trajeReparte:80` `_trajeConHueso:97` `TRAJE_PONCHO:102` `_trajePoncho:103` `_trajeTapado:122` `_trajeCuerpo:130` `trajeOri:147` `trajeHuesos:152` `trajePiezas:157` `trajeEspalda:170` `trajePone:172` `_trajeViste:180`
+
+## js/juego/trajes-color.js — 6 KB, 65 líneas
+_¿existe ese color para esa vocación? También lo usa el servidor (sim/partidas.js)_
+`TONO_GLSL:15` `matTono:22` `trajePinta:37` `TRAJE_ALTO:43` `trajeAlto:44` `trajeMira:50` `tonoTira:53` `tonoElige:64`
 
 ## js/juego/trajes-fisica.js — 12 KB, 129 líneas
 _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la segunda cadena del paño 2 de u_
@@ -814,9 +820,9 @@ _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del go
 _criaturas_
 `MUE_SFX:6` `MUE_SIN:17` `MUE_SOLO:18` `MUE:20` `mueCarga:22` `mueBaja:27` `mueToca:33` `muestra:42` `muePaso:56` `mueBotin:62` `MUE_TIRO:65` `MUE_CARGA:69` `MUE_FIERRO:70` `muePasoArma:71` `muePegaBala:72` `mueArma:78` `mueLugar:97` `mueAmbiente:106` `mueCuerpo:118` `updMuestras:132`
 
-## js/juego/estado.js — 6 KB, 107 líneas
+## js/juego/estado.js — 6 KB, 108 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
-`PROBADOR:7` `saveProg:20` `progNuevo:22` `progVolver:23` `partidaNueva:25` `CJ_:33` `crearJugador:64` `addPlayer:69` `removePlayer:75` `distJugadores:78` `overlaps:79` `toward:80` `respawnAt:85` `respawn:103`
+`PROBADOR:7` `saveProg:21` `progNuevo:23` `progVolver:24` `partidaNueva:26` `CJ_:34` `crearJugador:65` `addPlayer:70` `removePlayer:76` `distJugadores:79` `overlaps:80` `toward:81` `respawnAt:86` `respawn:104`
 
 ## js/core/teclas.js — 5 KB, 57 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
@@ -1274,24 +1280,24 @@ _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cáma
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 `HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:64` `dibuja:70` `abrir:76` `cerrar:84`
 
-## js/juego/personajes-guardados.js — 5 KB, 66 líneas
+## js/juego/personajes-guardados.js — 6 KB, 67 líneas
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
-`pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjBorra:29` `pjEntra:31` `pjGuarda:38` `pjBaja:45` `pjSube:51`
+`pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjTono:29` `pjBorra:30` `pjEntra:32` `pjGuarda:39` `pjBaja:46` `pjSube:52`
 
-## js/juego/menu.js — 16 KB, 207 líneas
+## js/juego/menu.js — 16 KB, 210 líneas
 _opciones: una por vocación; la Artista además elige rama_
-`TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:68` `abrir:88` `volver:97` `copiar:159` `copiaEn:168`
+`TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:70` `abrir:91` `volver:100` `copiar:162` `copiaEn:171`
 
 ## js/juego/menu-mando.js — 3 KB, 56 líneas
 _la ventana que está encima de todo; null: se está jugando_
 `MENU_NAV:5` `capa:7` `mueve:18` `mando:41`
 
-## js/juego/inventario-cuerpo.js — 3 KB, 47 líneas
+## js/juego/inventario-cuerpo.js — 3 KB, 49 líneas
 _sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se está mirando (vocacion-ruben.js)_
 
-## js/juego/vocacion-ruben.js — 5 KB, 70 líneas
+## js/juego/vocacion-ruben.js — 6 KB, 71 líneas
 _se apaga la luz un momento, y sales con el traje puesto_
-`OFICIO:5` `muestra:16` `abrir:24` `cerrar:31` `pone:36` `oficioInstalar:61` `updOficio:66`
+`OFICIO:5` `muestra:17` `abrir:25` `cerrar:32` `pone:37` `oficioInstalar:62` `updOficio:67`
 
 ## js/juego/tablero-vista.js — 9 KB, 104 líneas
 _parte un texto en renglones de hasta w px_
@@ -1305,7 +1311,7 @@ _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
 `saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:70` `prepararRefugio:77` `frame:93`
 
-## js/juego/probador.js — 3 KB, 38 líneas
+## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`
 
 ## js/juego/medidor.js — 2 KB, 35 líneas

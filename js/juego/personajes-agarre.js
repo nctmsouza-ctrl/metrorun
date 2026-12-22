@@ -45,7 +45,7 @@ const AGARRE=(()=>{
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
     FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4}};
 })();
-const _aq={c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
+const _aq={gr:1,c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
   v:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),wr:new THREE.Vector3(),wl:new THREE.Vector3(),G:new THREE.Vector3(),B:new THREE.Vector3(),v0:new THREE.Vector3(),
   S:new THREE.Vector3(),sl:new THREE.Vector3(),p:new THREE.Vector3(),X:new THREE.Vector3(1,0,0),uno:new THREE.Quaternion(),eu:new THREE.Euler()};
@@ -104,7 +104,7 @@ function _brazoIK(T,S,W,Qh,polo,prev){
     const ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));let df=f-(prev||0);df-=Math.round(df/6.2832)*6.2832;
     const k=Q.e.dot(d),px=Q.e.x-d.x*k,py=Q.e.y-d.y*k,pz=Q.e.z-d.z*k,pl=Math.hypot(px,py,pz)||1e-6;
     const pol=(1-(px*polo.x+py*polo.y+pz*polo.z)/pl)*Math.min(1,pl/0.07);
-    const pen=_dentro(T,ex,ey,ez,0.07)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04)+_dentro(T,S.x+Q.e.x*0.6,S.y+Q.e.y*0.6,S.z+Q.e.z*0.6,0.03);
+    const r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+Q.e.x*0.6,S.y+Q.e.y*0.6,S.z+Q.e.z*0.6,0.03*r);
     // el codo no entra al tronco, busca su polo (afuera y abajo), no sube sobre el hombro y deja la muñeca lo menos torcida que se pueda
     const c=40*pen+0.9*pol+2.5*Math.max(0,ang-0.8)+0.2*ang+3*Math.max(0,Q.e.y-0.04)+(prev===undefined?0:0.05*Math.abs(df));
     if(c<mejor){mejor=c;fi=f;penM=pen;}};
@@ -136,7 +136,7 @@ function _hombro(K,A,lado,W,o,S){
        poloR, poloL · k: suavizado del cambio de toma · fp: primera persona}. Deja en _aq.G el origen del arma donde de verdad quedó y devuelve si movió el arma. */
 function agarreManos(K,G,Qt,o){
   const Q=_aq,A=o.A,AR=K.armR,AL=K.armL,L=11*V,T=o.fp?null:K.torso;
-  K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;
+  K.munR=K.munL=0;K.ikErr=0;K.ikFalta=0;K.pen=0;Q.gr=K.M&&K.M.m&&K.M.m.el?1+(K.M.m.el-1)*2:1; // la manga del traje es más gruesa: el codo se separa más
   Q.h.copy(Qt);if(A.giro)Q.h.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));Q.h.multiply(AGARRE.Di); // mano derecha
   Q.G.copy(G);
   // nada dentro del tronco: si la mano derecha o el apoyo de la izquierda quedan metidos, el arma se adelanta

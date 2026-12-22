@@ -805,7 +805,7 @@ def _hornea(partes, uvs, R, desgaste, mugre, salida):
                 else: x, y, z = nh.dot(S), nh.dot(T), max(0.05, nh.dot(N))
                 q = 0.5 / math.sqrt(x * x + y * y + z * z)
                 NM[j, i, 0] = x * q + 0.5; NM[j, i, 1] = y * q + 0.5; NM[j, i, 2] = z * q + 0.5
-                OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = CLASE.get(m, met); OK[j, i] = True
+                OR[j, i, 0] = BRILLO.get(m, 0.0); OR[j, i, 1] = rug; OR[j, i, 2] = met if met >= 0.6 else CLASE.get(m, met); OK[j, i] = True
         if alta: alta.free(); p.alta = None
     # los bordes de cada isla se extienden hacia afuera (sin esto, el filtrado de la textura deja rayas en las costuras)
     for _ in range(8):
