@@ -248,7 +248,7 @@ function updCamera(dt,inp){
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
   const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(CARR.fov+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
-  retroCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira,RW,RH);
+  retroCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira);
 }
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;

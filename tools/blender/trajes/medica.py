@@ -4,6 +4,7 @@
 # (cadenas cinta*, capa*, panuelo*: ver cuelga() en piezas.py). Manos y muñecas quedan libres para el agarre del arma.
 # Coordenadas de Blender: x derecha, y frente, z arriba. Ángulos de las cáscaras: 0 = frente, pi/2 = lado de afuera, pi = atrás.
 from piezas import *
+import realce as R
 from piezas import _pano, _lim
 from taller import _miembro
 LADOS = (1, -1)
@@ -282,9 +283,9 @@ def estandarte():
     tela("panuelo", "pack", pt, 6, 10, 2, 4, pinta, grosor=0.003, prio=1.3, choca=0)
 
 
-def gola():
-    """cuello rígido: aro blanco con ribete verde sobre la base de la capucha"""
-    gorget(W, 0.112, 0.07, 1.318); tor(0.114, 0.007, (0, 0, 1.352), G, "chest", mat="esmalte")
+def gola(col=W, vivo=G):
+    """cuello rígido con ribete sobre la base de la capucha"""
+    gorget(col, 0.112, 0.07, 1.318); tor(0.114, 0.007, (0, 0, 1.352), vivo, "chest", mat="esmalte")
 
 
 def suero(sd): pouch_suero_v2(sd)
@@ -304,12 +305,16 @@ def medica(n):
         estetoscopio(); brazal(2); bolsillos(); tijeras(); botiquin_muslo(1)
         for sd in LADOS: rodillera(sd, GR, GR, blanda=True)
     if n == 2:   # Rescatista: protección blanca moldeada, cuerda y radio
-        for sd in LADOS: hombrera(sd, W, G, laminas=1); antebrazo(sd, W, G); rodillera(sd, W, G)
+        P = dict(a=W, b=GR, v=G, mat="esmalte", matb="polimero", em="cruz"); t = R.cabeza_arbol(); R.conjunto(P, 2, "hombro brazo codo pierna bota"); R.muslo(-1, P, 2)
+        c = R.casco(P, 2, 52, 14, -6, t, dict(emblema=("cruz", 0.0, 0.035, 0.03, G))); R.cresta(G, t, 35, 160, 0.03, 0.016, mat="esmalte")
         brazal(2); bolsillos(); tijeras(); botiquin_muslo(1); cuerda(-1); radio(); foco(1)
     if n == 3:   # Trauma: acero recuperado y esmalte saltado, camilla enrollable a la espalda
-        hombrera(1, STEEL, STEEL, 1.08, mat="chapa", laminas=3); hombrera(-1, BONE, G, 1.0, mat="pintura", cruz=True, laminas=1)
-        for sd in LADOS: antebrazo(sd, STEEL, STEEL, mat="chapa", barras=True); rodillera(sd, STEEL, "#17171a", mat="chapa"); canillera(sd, BONE, STEEL, mat="pintura"); muslera(sd, STEEL if sd > 0 else BONE, GD, mat="chapa" if sd > 0 else "pintura")
+        P = lambda sd: dict(a=BONE if sd < 0 else STEEL, b=STEEL if sd < 0 else BONE, v=G, mat="pintura" if sd < 0 else "chapa", matb="chapa" if sd < 0 else "pintura", mv="pintura", em="cruz"); Q = P(-1); t = R.cabeza_arbol()
+        R.conjunto(P, 3, "hombro brazo codo muslo pierna bota", s=1.12); R.peto(Q, 3, z0=1.09, dibujo=dict(peligro=(-0.095, -0.075), rejilla=None)); gola(STEEL, GD); R.casco(P(1), 3, 50, 6, -18, t, dict(emblema=("cruz", 0.0, 0.035, 0.03, "#e8ebe6"))); R.mejillas(Q, tree=t); R.cresta(OR_, t, 30, 165, 0.03, 0.02, mat="pintura"); R.cinto(Q, 3, frente_=False); R.apoya()
         brazal(2, roto=True); bolsillos(); tijeras(); camilla(); suero(1); radio(); foco(1)
     if n == 4:   # Cirujana de campo: blanca entera, ribetes verdes, luces blancas, capa y estandarte
-        for sd in LADOS: hombrera(sd, W, G, 1.1, laminas=2, luz=True, cruz=sd > 0); antebrazo(sd, W, G, luz=True); rodillera(sd, W, G); canillera(sd, W, G); muslera(sd, W, G); suero(sd)
+        P = dict(a=W, b="#24483a", v=G, mat="esmalte", matb="polimero", em="cruz"); t = R.cabeza_arbol(); R.conjunto(P, 4, "hombro brazo codo muslo pierna bota", s=1.2); pe = R.peto(P, 4, z0=1.09); R.cinto(P, 4)
+        R.casco(P, 4, 46, 2, -30, t, dict(galon=[(0.03, 0.018, 0.25, G)])); R.mejillas(P, tree=t); R.cresta(G, t, 30, 180, 0.022, 0.05, mat="esmalte", forma=lambda q: 0.35 + 0.65 * math.sin(math.pi * q))
+        for sd in LADOS: R.orejera(sd, 0.034, W, G, t, mat="esmalte", luz=True, sale=0.014); suero(sd)
+        R.luces(pe, [(0.2, 0.82), (0.8, 0.82)], "chest", 0.008); R.apoya()
         gola(); capa(); estandarte(); foco(3); tijeras()

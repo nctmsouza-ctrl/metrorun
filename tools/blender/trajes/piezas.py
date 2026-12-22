@@ -203,7 +203,7 @@ def cape(col, z0=1.33, z1=0.52, w0=0.17, w1=0.3, y0=-0.14, bn="chest", flare=0.1
         if borde and (canto < 0.016 or abajo < 0.02): return hexc(borde)
         for d in (canto, abajo):
             if 0.02 < d < 0.0225 and math.sin((p.x + p.z) * 700) > -0.2: return mezcla(col, "#f2ead8", 0.5)
-        return mezcla(c1, c2, min(0.85, 0.75 * ss(0.2, 0.0, abajo + 0.05 * nz(p * 14)) + 0.35 * ss(0.15, 0.5, nz(p * 5.5 + Vector((3, 1, 9))))))
+        return mezcla(c1, c2, 0.22 * ss(0.16, 0.0, abajo) + 0.05 * ss(0.15, 0.5, nz(p * 5.5 + Vector((3, 1, 9)))))   # limpia: polvo parejo solo en el ruedo (las manchas se leían como tela apolillada)
     p = pieza(f, pinta, bn, "lona", liso=True, prio=0.62, regla=regla)
     for sd in (1, -1): q = pt(sd * 0.8, 0.02); cy2(0.015, 0.012, (q.x, q.y - 0.006, q.z), "#b9bcc0", bn, rot=(R90, 0, 0), bev=0.003, metal=1)   # broches
     return p

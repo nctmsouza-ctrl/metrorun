@@ -96,4 +96,4 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.35em;pointer-events:none}
 #probador span{display:flex;align-items:center;gap:.5em}#probador b{min-width:7em;text-align:center;font-weight:600}#probTraje{min-width:15em!important}
 #probador i{font-style:normal;color:var(--polvo)}#probador .cargando{opacity:.5}
-#probador button{pointer-events:auto}
+#probador :is(button,label){pointer-events:auto}

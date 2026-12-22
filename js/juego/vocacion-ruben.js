@@ -5,9 +5,10 @@
 const OFICIO=(()=>{
   const el=document.createElement("form"),velo=document.createElement("div");
   el.id="oficio";el.hidden=true;el.setAttribute("aria-labelledby","oficioTitulo");velo.id="oficioVelo";
-  el.innerHTML='<section class="lona"><header><h2 id="oficioTitulo" class="cinta">Elige tu vocación</h2><p>Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».</p></header><fieldset aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="desc"></p><p class="armas"></p><ul></ul><button type="submit">Ponerme el traje</button><button type="button" class="luego">Todavía no</button></div></section>';
+  el.innerHTML='<section class="lona"><header><h2 id="oficioTitulo" class="cinta">Elige tu vocación</h2><p>Rubén: «Los trajes son de los que no volvieron. Escoge el que vas a honrar».</p></header><fieldset aria-label="Vocación"></fieldset><div class="cuerpo"></div><div class="ficha"><h3></h3><p class="desc"></p><div class="tono" id="oficioTono" role="radiogroup" aria-label="Color del traje"></div><p class="armas"></p><ul></ul><button type="submit">Ponerme el traje</button><button type="button" class="luego">Todavía no</button></div></section>';
   stage.append(el,velo);
   const lista=el.querySelector("fieldset"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
+  let tono=0;const pintaTono=tonoTira(q(".tono"),t=>{tono=t;if(invCuerpo.K)trajePone(invCuerpo.K,trajeCodigo(1,t));}); // el color de su primer traje
   let voc="",casa=null,pedida=0; // casa: lugar del lienzo de la mochila (inventario-cuerpo.js), que se presta mientras se elige
   for(const v of VOCACIONES.flatMap(v=>v.ramas||[v])){
     const l=nodo("label"),r=nodo("input"),im=nodo("img"),s=nodo("span",v.nombre);
@@ -19,7 +20,7 @@ const OFICIO=(()=>{
     q("h3").textContent=v.nombre;q(".desc").textContent=v.desc;
     q(".armas").textContent="Armas: "+armas.map(a=>ARMAS[a].nombre[0].toLowerCase()+ARMAS[a].nombre.slice(1)).join(" y ")+".";
     q("ul").replaceChildren(...HRAN.slice(1).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
-    invCuerpo.abrir(id,1,armas[0]);
+    if(tono&&!tonoVale(id,tono))tono=0;pintaTono(id,1,tono);invCuerpo.abrir(id,trajeCodigo(1,tono),armas[0]);if(invCuerpo.K)trajePone(invCuerpo.K,trajeCodigo(1,tono));
   }
   function abrir(){
     if(!started||paused||!esSobreviviente(prog.voc)||MJ.g||red.duelo)return;
@@ -37,7 +38,7 @@ const OFICIO=(()=>{
     if(!esSobreviviente(prog.voc)||!vocInfo(id)||esSobreviviente(id))return;
     velo.classList.add("on");sfx("interact");
     setTimeout(()=>{
-      const bolsa=backpack.exportState();elegirVocacion(id);backpack.importState(bolsa); // conserva lo que traía y suma las armas de la vocación
+      prog.tonos=[tono,0,0,0];const bolsa=backpack.exportState();elegirVocacion(id);backpack.importState(bolsa); // conserva lo que traía y suma las armas de la vocación
       st.en=enMax();HB.ult=0;cicloGuardar();
       const v=vocInfo(id),listo=()=>{velo.classList.remove("on");toast((prog.nombre?prog.nombre.toUpperCase()+" · ":"")+v.nombre.toUpperCase(),v.color,true);rubenDice("oficio_listo",true);};
       Promise.race([trajePone(CUERPO,trajeMio()),new Promise(r=>setTimeout(r,4000))]).then(listo,listo);

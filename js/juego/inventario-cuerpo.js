@@ -27,6 +27,8 @@ const invCuerpo={
       if(this.K&&this.K.voc!==voc){this.esc.remove(this.K.player);this.K=null;}
       if(!this.K){this.K=iniciarPose(crearCuerpo(voc));this.esc.add(this.K.player);}
       if(this.K.trajeQ!==traje)trajePone(this.K,traje);
+      const propio=!arma&&!esSobreviviente(voc);$("invTono").hidden=!propio;
+      if(propio)(this.tono||(this.tono=tonoTira($("invTono"),t=>{tonoElige(trajeNivel(trajeMio()),t);trajePone(this.K,trajeMio());})))(voc,trajeNivel(traje));
     }catch(e){console.warn("personaje de la mochila no disponible: "+e.message);this.falla=true;$("invCuerpo").hidden=true;return;}
     this.antes=performance.now();if(this.vivo)return;this.vivo=true;
     requestAnimationFrame(()=>this.cuadro());

@@ -22,9 +22,12 @@ function probadorPone(voc,n){
   }
   const C=CONFIG.trajes,t=$("probTraje");
   $("probVoc").textContent=C.nombres[voc][0];t.textContent=C.nombres[voc][n]+" · nivel "+C.niveles[n-1];
-  const carga=trajePone(CUERPO,n);t.classList.add("cargando");
-  return carga.then(()=>{if(CUERPO.trajeQ===PROBADOR.n)t.classList.remove("cargando");});
+  const carga=trajePone(CUERPO,trajeCodigo(n,tonoDe(voc,n,PROBADOR.tonos[voc])));t.classList.add("cargando");
+  probTono(voc,n,tonoDe(voc,n,PROBADOR.tonos[voc]));
+  return carga.then(()=>{if(trajeNivel(CUERPO.trajeQ)===PROBADOR.n)t.classList.remove("cargando");});
 }
+PROBADOR.tonos=Object.fromEntries(PROB_VOC.map(v=>[v,[0,0,0,0]])); // aquí los colores tampoco se guardan
+const probTono=tonoTira($("probTono"),t=>{PROBADOR.tonos[prog.voc][PROBADOR.n-1]=t;trajePone(CUERPO,trajeCodigo(PROBADOR.n,t));});
 const probadorVoc=d=>probadorPone(PROB_VOC[(PROB_VOC.indexOf(prog.voc)+d+6)%6],PROBADOR.n),probadorTraje=d=>probadorPone(prog.voc,PROBADOR.n+d);
 for(const [id,f,d] of [["probVocA",probadorVoc,-1],["probVocS",probadorVoc,1],["probTrajeA",probadorTraje,-1],["probTrajeS",probadorTraje,1]])
   $(id).addEventListener("click",()=>{f(d);$(id).blur();});

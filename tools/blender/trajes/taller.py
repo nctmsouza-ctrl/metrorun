@@ -24,7 +24,7 @@ L.HUESOS_BASE = dict(L.HUESOS)
 
 def empieza(voc, nivel, G):
     L.PARTES.clear(); M = C.medidas(nivel, voc); e.voc, e.nivel, e.M, e.A, e.V, e.T = voc, nivel, M, AC[voc], VC[voc], G["T"]
-    e.SH, e.LG, e.SX = M["sh"], M["lg"], 0.184 + M["sh"]; e.FY = FY0[voc] * (1 + 0.13 * M["f"]); e.miembros = {}; e.cuelgan = []; e.espalda = None
+    e.SH, e.LG, e.SX = M["sh"], M["lg"], 0.184 + M["sh"]; e.FY = FY0[voc] * (1 + 0.13 * M["f"]); e.miembros = {}; e.apoyadas = []; e.cuelgan = []; e.espalda = None
     e.P = C.ensancha(G, M); e.dom = np.array(G["huesos"])[G["J"][np.arange(len(e.P)), G["W"].argmax(1)]]
     e.arbol = BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in G["T"]], all_triangles=True)
     H = dict(L.HUESOS_BASE)
@@ -53,6 +53,7 @@ def _fx_pintura(p, nh, base, k, rug, met, curv, ao):   # plancha pintada: canto 
     g = nz(p * 34 + Vector((4, 1, 8))); g2 = nz(p * 120); w = max(ss(0.22, 0.5, curv * (0.75 + 0.9 * g) + 0.12 * g2), ss(0.56, 0.62, nz(p * 13 + Vector((9, 2, 5))) + 0.28 * g2))
     ry = ss(0.62, 0.8, nz(Vector((p.x * 60 + p.z * 190, p.y * 60, p.z * 40 - p.x * 25)))) * 0.35
     k *= (1 + 0.06 * g + 0.05 * nz(p * 7)) * (1 - 0.22 * ss(0.1, 0.5, nz(Vector((p.x * 90, p.y * 90, p.z * 6)))) * ss(0.9, 0.5, ao)); base = mezcla(base, (0.75, 0.75, 0.73), ry)
+    w *= {4: 0.0, 3: 0.55}.get(e.nivel, 1.0) if curv < 0.45 else {4: 0.5}.get(e.nivel, 1.0)   # el élite va impecable: solo el canto vivo se gasta
     if w > 0: base = mezcla(base, (0.36, 0.35, 0.34) if w > 0.75 else (0.16, 0.15, 0.15), min(1, w * 1.4)); met = 0.8 * ss(0.5, 0.9, w); rug += 0.08
     return base, k, rug + 0.12 * max(0, g), met, nh + nvec(p * 9) * 0.03
 
@@ -241,7 +242,15 @@ def plate(loc, bn, col="#d8d4c6", rot=(0, 0, 0)):
 def _miembro(bn):
     """árbol con solo ese brazo, esa pierna o el torso: la correa de una pierna no se apoya en la otra"""
     g = {"sh": ("sh", "el"), "el": ("sh", "el"), "th": ("th", "kn"), "kn": ("kn", "an")}.get(bn[:2])
-    if bn[-1] not in "LR" or not g: return e.arbol
+    if bn[-1] not in "LR" or not g:   # torso: sin los brazos (en la pose de armado las manos cuelgan junto a la cadera y el cinturón las rodeaba también)
+        if "tronco" not in e.miembros:
+            T = e.T[~np.isin(np.char.ljust(e.dom.astype(str), 2).astype("U2")[e.T], ("sh", "el", "wr")).any(1)]; vs = [tuple(p) for p in e.P]; ts = [tuple(int(i) for i in t) for t in T]
+            for p in e.apoyadas:
+                q = p.regla(p.bm.verts[0].co) if len(p.bm.verts) else {}
+                if max(q, key=q.get, default="")[:2] in ("sh", "el", "wr"): continue
+                b = len(vs); vs.extend(tuple(v.co) for v in p.bm.verts); ts.extend(tuple(b + v.index for v in fc.verts) for fc in p.bm.faces)
+            e.miembros["tronco"] = BVHTree.FromPolygons(vs, ts, all_triangles=True)
+        return e.miembros["tronco"]
     if bn not in e.miembros: T = e.T[np.isin(e.dom[e.T], [h + bn[-1] for h in g]).any(1)]; e.miembros[bn] = BVHTree.FromPolygons([tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in T], all_triangles=True)
     return e.miembros[bn]
 

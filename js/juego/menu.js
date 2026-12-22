@@ -48,7 +48,7 @@
   // al abrir: el último con que se jugó; si no hay, uno nuevo
   function marcarActual(){const q=!oficio&&DIVIDIDA!=="mando"&&pjActual();if(q)mostrarPj(q);else mostrar(mia());}
   function mostrar(id){ // id: vocación o rama
-    if(elegido){elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,nombre:nombreLimpio(como.value)});}
+    if(elegido){elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null,nombre:nombreLimpio(como.value)});}
     $("eligeComo").hidden=oficio;$("eligeTraje").hidden=!oficio;$("eligePj").hidden=true;
     const v=vocInfo(id),base=v.padre||v;
     elegirVocacion(v.id);
@@ -65,15 +65,18 @@
     vistaPrevia.elegir(v.id);listarTrajes(v.id);
   }
   // los cuatro trajes: se elige entre los ganados; los demás dicen en qué nivel se abren
+  const tiraTono=document.createElement("div");tiraTono.id="tonoMenu";
+  const pintaTono=tonoTira(tiraTono,t=>{tonoElige(trajeNivel(trajeMio()),t);if(elegido)pjTono(elegido,prog.tonos);trajePone(vistaPrevia.K,trajeMio());});
   function listarTrajes(voc){
     const G=$("eligeTraje"),hay=trajeDeNivel(prog.lvl);G.replaceChildren();
     CONFIG.trajes.niveles.forEach((nivel,i)=>{const n=i+1,l=document.createElement("label"),r=document.createElement("input"),s=document.createElement("span");
-      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeMio();r.disabled=n>hay;s.textContent=trajeNombre(voc,n);l.append(r,s);
+      r.type="radio";r.name="traje";r.value=n;r.checked=n===trajeNivel(trajeMio());r.disabled=n>hay;s.textContent=trajeNombre(voc,n);l.append(r,s);
       if(n>hay){const q=document.createElement("small");q.textContent="nivel "+nivel;l.append(q);}
       G.append(l);});
+    G.append(tiraTono);pintaTono(voc,trajeNivel(trajeMio()));
   }
   form.addEventListener("change",e=>{
-    if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;if(elegido)pjTraje(elegido,prog.traje);saveProg();trajePone(CUERPO,n);trajePone(vistaPrevia.K,n);return;}
+    if(e.target.name==="traje"){const n=+e.target.value;prog.traje=n===trajeDeNivel(prog.lvl)?null:n;if(elegido)pjTraje(elegido,prog.traje);saveProg();trajePone(CUERPO,trajeMio());trajePone(vistaPrevia.K,trajeMio());pintaTono(prog.voc,n);return;}
     if(e.target.name==="rama")mostrar(e.target.value);
     else if(e.target.name==="vocacion")marcar(e.target.value==="artista"?previo.rama||"grafitera":e.target.value);
     else return;
@@ -105,7 +108,7 @@
   $("pjBorrar").addEventListener("click",()=>{
     const b=$("pjBorrar");if(!elegido||red.ws)return;
     if(b.textContent==="Borrar"){b.textContent="¿Seguro? Se pierde";return;} // a la segunda
-    pjBorra(elegido.id);elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,nombre:nombreLimpio(como.value)});listar(false);marcarActual();lista.querySelector("input:checked").focus();
+    pjBorra(elegido.id);elegido=null;Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null,nombre:nombreLimpio(como.value)});listar(false);marcarActual();lista.querySelector("input:checked").focus();
   });
   $("pjBorrar").addEventListener("blur",()=>{$("pjBorrar").textContent="Borrar";});
   $("pjCargar").addEventListener("click",()=>{if(!red.ws)$("pjArchivo").click();});

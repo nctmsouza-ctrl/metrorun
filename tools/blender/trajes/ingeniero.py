@@ -4,6 +4,8 @@
 # Reglas de este retoque: nada atraviesa el cuerpo ni otra pieza, cada cosa cuelga de algo (correa, gancho, hebilla), nada en las manos.
 from piezas import *
 from piezas import _lim
+from formas import concha, franja
+import realce as R
 LADOS = (1, -1)
 AMB, AMB2, CUE, CUE2, NEG, GRIS, CROMO, REFL = "#d6aa35", "#b98a1f", "#5c3d27", "#3a2518", "#1d1d1f", "#3a3d42", "#b9bcc0", "#d9dcd6"
 # cuerpo del ingeniero: robusto pero sin brazos de globo (hombro y brazo menos inflados que el resto de las figuras)
@@ -163,8 +165,8 @@ def maestro():
 def capataz():
     """nivel 2: capataz con hombreras cuadradas, guardas de cuero, cuello alto, arnés con cabo de vida y funda al muslo"""
     arnes(); cuello("#2a2c30")
-    for sd in LADOS: hombrera(sd, "#2f3136", NEG, AMB, mat="polimero"); antebrazo(sd, LEA, mat="cuero"); rodillera(sd)
-    thigh(-1, LEA)
+    P = dict(a=AMB, b="#2f3136", v="#2f3136", mat="plastico", matb="polimero", mv="polimero", em="tuerca"); t = R.cabeza_arbol(); R.conjunto(P, 2, cuadrada=0.75, s=1.02); R.cinto(dict(P, a="#2f3136", v=AMB), 2, frente_=False)
+    for sd in LADOS: R.orejera(sd, 0.036, AMB, NEG, t, sale=0.004); R.codo(sd, P, 2)
     # cabo de vida: mosquetón grande colgado de la anilla del pecho (cadena propia: no es tela)
     y = frente(0, 1.045, 0.04, 0.03) + 0.02; P = [(0.0, y, 1.03), (0.012, y + 0.012, 0.985), (0.02, y + 0.014, 0.94), (0.024, y + 0.012, 0.895)]; hs = cuelga("cabo", "chest", P, rig=0.2, am=0.9, g=1.0, tope=0.9, choca=1); rg = r_cadena(hs, P)
     tube(P, 0.0065, "#c9a23f", "chest", mat="soga", regla=rg, n=3, lados=6); fj = r_fijo(hs[2]); tor(0.02, 0.005, (0.026, y + 0.012, 0.872), CROMO, "chest", rot=(R90, 0, 0), esc=(1, 1.7, 1), metal=1, regla=fj); box((0.024, y + 0.012, 0.9), (0.014, 0.012, 0.02), NEG, "chest", bev=0.003, mat="goma", regla=fj)
@@ -216,14 +218,10 @@ def soldador():
         correa((sd * 0.085, 0, 1.225), (sd * 0.075, 0, 1.30), 0.03, CUE2, "chest", hebilla=False); rv([(sd * 0.085, frente(sd * 0.085, 1.215, 0.02, 0.02) + 0.024, 1.215)], "chest", 0.008)
         b = lado(sd)
         # hombrera de cuero con placa de acero remachada (protege del chisporroteo)
-        hombrera(sd, CUE, CUE2, STEEL, s=1.0, mat="cuero"); xh = sd * (e.SX + 0.006); box((xh, 0, 1.268), (0.09, 0.15, 0.012), STEEL, "sh" + b, rot=(0, sd * math.radians(13), 0), bev=0.004, mat="chapa", prio=1.3)
+        R.conjunto(dict(a=CUE, b=STEEL, v="#6f757c", mat="cuero", matb="chapa", mv="chapa", em="tuerca", ec="#c9ac7c", cuero=True, tachas=True), 3, "hombro pierna bota codo muslo", (sd,), **(dict(cuadrada=0.75, s=1.12)))
         # guante largo de soldador: manguito acampanado hacia el codo, con ribete y costura
         x, y, r = eje("el" + b, 0.85, 0.06); r = max(0.05, min(0.058, r + 0.006)); cy2(r, 0.175, (x, y, 0.8425), "#6b4a2e", "el" + b, bev=0.008, r2=0.064, prio=1.1); cy2(0.065, 0.014, (x, y, 0.922), "#4a3020", "el" + b, bev=0.004)
         box((x + sd * (r + 0.004), y, 0.845), (0.006, 0.014, 0.14), "#c9ac7c", "el" + b, bev=0.001, mat="lona", rot=(0, sd * -0.045, 0))
-        # polaina de cuero sobre la bota con tres hebillas, y rodillera de acero
-        k = "kn" + b; xk, yk, rk = eje(k, 0.25, 0.05); rk = max(0.07, min(0.09, rk + 0.01)); cy2(rk + 0.006, 0.2, (xk, yk, 0.245), CUE, k, bev=0.012, r2=rk, prio=1.05)
-        for zz in (0.19, 0.25, 0.31): rr = rk + 0.006 * (1 - (zz - 0.145) / 0.2); cy2(rr + 0.003, 0.016, (xk, yk, zz), CUE2, k, bev=0.002); box((xk + sd * (rr + 0.006), yk, zz), (0.006, 0.022, 0.022), "#9aa0a6", k, bev=0.0015, mat="cromo")
-        rodillera(sd, STEEL, CUE2)
     cuello("#3a2518"); careta()
     # equipo de oxicorte: dos cilindros en su bastidor, reguladores con relojes, mangueras gemelas hasta el soplete (cuelga del cinto)
     yc = -0.275; cil = ((0.14, 0.058, 0.44, 1.08, "#6a7f8f"), (0.258, 0.045, 0.36, 1.04, "#b9962e"))
@@ -251,9 +249,9 @@ def soldador():
 def exogrua():
     """nivel 4: exoesqueleto de carga con jaula antivuelco, pluma con huinche, cable y gancho, contrapeso, baliza y franjas de peligro"""
     A = e.A; W = REFL
-    for sd in LADOS:
-        hombrera(sd, A, W, NEG, 1.12, mat="pintura"); antebrazo(sd, A, W, mat="pintura"); rodillera(sd, A, NEG); xs, ys = shin(sd, A, NEG); xt, yt = tasset(sd, A, NEG); hazard((xt - 0.05, yt + 0.021, 0.632), (xt + 0.05, yt + 0.021, 0.632), 4, 0.03, "th" + lado(sd), 0.006); detalle(sd)
-    gorget(DK, 0.1, 0.06); y = chest(A, W, None); lbind((0.085, y + 0.026, 1.19), "chest"); lbind((-0.085, y + 0.026, 1.19), "chest"); exo("#8a9096", AMB); pistones()
+    P = dict(a=A, b=GRIS, v=W, mat="pintura", matb="polimero", mv="plastico", em="tuerca", ec=NEG, peligro=True); t = R.cabeza_arbol(); R.conjunto(P, 4, "hombro brazo codo muslo pierna bota", cuadrada=0.8, s=1.2); R.peto(P, 4, dibujo=dict(peligro=(-0.10, -0.08))); R.vientre(P, 4); R.mejillas(P, a=(66, 125), b=(-46, 6), tree=t)
+    for sd in LADOS: detalle(sd); R.orejera(sd, 0.034, GRIS, A, t, mat="pintura", luz=True, sale=0.014)
+    apoya_ = R.apoya(); y = frente(0, 1.19, 0.2, 0.04); gorget(DK, 0.1, 0.06); exo("#8a9096", AMB); pistones()
     yh = max(e.FY + 0.01, frente(0, 0.88, 0.2, 0.03) + 0.008); hazard((-0.135, yh, 0.88), (0.135, yh, 0.88), 8, 0.035, "spine")
     # motor a la espalda: caja, tapa con rejilla, escape, contrapeso de tres planchas
     box((0, -0.27, 1.12), (0.34, 0.14, 0.40), GRIS, "pack", bev=0.03); box((0, -0.345, 1.14), (0.26, 0.02, 0.26), A, "pack", bev=0.006, mat="pintura", prio=1.1)

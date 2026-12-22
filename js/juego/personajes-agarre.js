@@ -253,12 +253,12 @@ function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo
 const fpBrazos={K:null,voc:""};
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
 function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
-  const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr);
+  const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr),lleva=clave+"/"+(CUERPO.tono||0);
   if(!tr&&CUERPO.trajeQ){if(F.K)F.K.player.visible=false;return true;} // el traje viene cargando: sin brazos hasta que llegue
-  if(F.voc!==clave){
+  if(F.voc!==lleva){
     if(F.K)camera.remove(F.K.player);
-    F.voc=clave;F.K=null;
-    const K=crearCuerpo(voc);_trajeViste(K,tr);const [m,pz]=K.piel;
+    F.voc=lleva;F.K=null;
+    const K=crearCuerpo(voc);_trajeViste(K,trajeCodigo(tr,CUERPO.tono));const [m,pz]=K.piel;
     if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(pz){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}

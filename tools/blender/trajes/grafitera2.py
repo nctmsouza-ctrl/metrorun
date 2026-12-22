@@ -10,10 +10,11 @@
 # - color del cuerpo (pinta): el abrigo se pinta por pieza y no por tono: sin parches ni bordes comidos; máscara y guantes no cambian.
 from piezas import *
 from piezas import _lim
+import realce as R_
 from mathutils import kdtree
 rad = math.radians
 T_ = "#46aebb"; AMA = "#d9b23a"; CREMA = "#e6e3de"
-ABRIGO = {1: "#2b2d33", 2: "#2b2d33", 3: "#2b2d33", 4: "#d8d3c5"}
+ABRIGO = {1: "#41434b", 2: "#2b2d33", 3: "#2b2d33", 4: "#d8d3c5"}
 FORRO = {1: "#8a2a6c", 2: "#8a2a6c", 3: "#8a2a6c", 4: "#2c8793"}
 Z0, CY = 0.893, -0.012
 RUEDO_RODILLA = 0.565   # altura mínima del ruedo por delante en los niveles con rodilleras
@@ -248,12 +249,17 @@ def grafitera(n, G=None):
         tor(0.158, 0.0055, (0, TY + 0.012, 1.012), "#1f2124", "pack", esc=(1, 0.66, 2.2), mat="nailon")
         Q = correa((0.135, 0, 1.275), (-0.165, 0, 0.93), 0.036, "#26282c", "chest", mat="nailon", hebilla=True); marcadores(Q, [A, T_, AMA]); trapo(Fd)
     if n == 2:   # Brigadista: una hombrera, antebrazo, rodilleras, latas al cinto, bandolera con bolsillo
-        hombrera(1, [e.V, DK, DK], "#17181a", 1.0, "espuma"); antebrazo(1, DK, e.V); knee(1, DK, e.V); knee(-1, DK, T_); latas_cinto([-0.095, -0.03, 0.035], C5)
+        P = lambda sd: dict(a="#33363d", b=DK, v=A if sd > 0 else T_, mat="espuma", matb="polimero", mv="plastico", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 2, "hombro codo brazo pierna bota", s=1.02); R_.diadema("#1b1c1f", ancho=0.034)
+        for sd in LADOS_: R_.orejera(sd, 0.036, "#1b1c1f", A if sd > 0 else T_, t, sale=0.004)
+        latas_cinto([-0.095, -0.03, 0.035], C5)
         Q = correa((0.135, 0, 1.275), (-0.165, 0, 0.93), 0.042, "#26282c", "chest", mat="nailon", hebilla=False); marcadores(Q, [A, T_, AMA, CREMA], t0=0.2, dt=0.075)
         p = Q[6]; box((p.x, p.y + 0.02, p.z), (0.075, 0.035, 0.09), "#2a2b2e", "chest", rot=(0, rad(-38), 0), bev=0.008, panel=True); trapo(Fd)
     if n == 3:   # Muralista: acero recuperado, rodillo y balde
-        hombrera(1, [STEEL, STEEL, STEEL], RUB, 1.06, "chapa"); hombrera(-1, [A, STEEL, STEEL], RUB, 1.06, "pintura")
-        for sd in LADOS_: antebrazo(sd, STEEL, RUB); knee(sd, RUB, STEEL); shin(sd, STEEL, A)
+        P = lambda sd: dict(a=STEEL if sd > 0 else A, b=A if sd > 0 else STEEL, v="#1b1c1f", mat="chapa" if sd > 0 else "pintura", matb="pintura" if sd > 0 else "chapa", mv="goma", em="gota"); t = R_.cabeza_arbol(); R_.conjunto(P, 3, "hombro codo brazo pierna bota", s=1.14)
+        R_.peto(dict(P(1), v=A, mv="pintura", ec=T_), 3, tree=arb, dibujo=dict(rejilla=None, galon=[(-0.05, 0.02, -0.5, A), (-0.078, 0.008, -0.5, T_)])); R_.cinto(P(1), 3, tree=arb, lados=False)
+        for s in (1, -1): a = (0, 180) if s > 0 else (-180, 0); R_.gorra(a[0], a[1], 6, 24, R_.dis(STEEL, "#6f757c", mv="chapa", borde=0.005, surco=0, tachas=True, pernos=False), t, mat="chapa", g=0.008, nu=16, nv=5)   # aro de acero remachado sobre el gorro
+        R_.cresta(STEEL, t, 20, 160, 0.03, 0.014, mat="chapa", forma=lambda q: 1.0)
+        for sd in LADOS_: R_.orejera(sd, 0.034, "#1b1c1f", A if sd > 0 else T_, t, sale=0.012)
         gorget(RUB); q = rad(-10); yp = TY - 0.107; px = -0.085; cy2(0.011, 0.74, (px, yp, 1.32), "#8a6a44", "pack", rot=(0, q, 0), bev=0, mat="madera")   # palo del rodillo: detrás del tanque, sujeto con dos abrazaderas
         for zz in (1.0, 1.24): box((px + math.tan(q) * (zz - 1.32), yp + 0.008, zz), (0.05, 0.034, 0.022), "#1f2124", "pack", bev=0.004, mat="nailon")
         tp = Vector((px + math.sin(q) * 0.37, yp, 1.32 + math.cos(q) * 0.37)); ra = rad(-108); u = Vector((math.sin(ra), 0, math.cos(ra))); c = tp + Vector((-0.085, 0, 0.045)); cy2(0.035, 0.2, tuple(c), A, "pack", rot=(0, ra, 0), bev=0.006, mat="lona", prio=1.1)
@@ -264,9 +270,11 @@ def grafitera(n, G=None):
         tube([(x - 0.064, y, 0.775), (x - 0.045, y, 0.84), (x, y, 0.868), (x + 0.045, y, 0.84), (x + 0.064, y, 0.775)], 0.003, "#b9bcc0", "hips", metal=1, regla=fj, lados=5); box((x, y + 0.03, 0.885), (0.02, 0.07, 0.012), "#9a9ea2", "hips", bev=0.003, mat="cromo")
         for a in (3.6, 4.4, 5.3): obox((x + math.cos(a) * 0.067, y + math.sin(a) * 0.067, 0.78), (x + math.cos(a) * 0.061, y + math.sin(a) * 0.061, 0.72 - 0.012 * a), 0.012, 0.004, A, "hips", bev=0.001, mat="pintura", regla=fj)
         latas_cinto([0.0, 0.065, 0.13], C5)
+    if n == 4:   # peto de dos colores y corona de grafiti sobre el gorro
+        t = R_.cabeza_arbol(); R_.peto(dict(a="#1b1c1f", b=T_, v=CREMA, mat="polimero", matb="pintura", mv="esmalte", em="corona", ec=AMA), 4, tree=arb, dibujo=dict(galon=[(-0.045, 0.022, 0.45, A), (-0.072, 0.010, 0.45, T_)], rejilla=None)); R_.cinto(dict(a=CREMA, b="#1b1c1f", v=A, mat="esmalte", matb="polimero", em="corona", ec=AMA), 4, tree=arb, lados=False); corona(t)
     if n == 4:   # Leyenda: abrigo claro de colas largas con el ruedo teñido, tres tanques, bandolera de latas
         for sd in LADOS_:
-            c = A if sd > 0 else T_; hombrera(sd, [c, c, c], "#1b1c1f", 1.1, "pintura", chorreo=CREMA); knee(sd, DK, c); shin(sd, DK, c); antebrazo(sd, DK, c)
+            c = A if sd > 0 else T_; P = dict(a=c, b="#1b1c1f", v=CREMA, mat="pintura", matb="polimero", mv="esmalte", em="gota"); R_.conjunto(P, 4, "hombro codo brazo pierna bota", (sd,), s=1.2); R_.orejera(sd, 0.036, CREMA, c, t, mat="esmalte", luz=True, sale=0.012)
             x = sd * 0.172; y = TY + 0.03; cy2(0.046, 0.40, (x, y, 1.10), c, "pack", bev=0.02, mat="pintura", prio=1.1); cy2(0.017, 0.04, (x, y, 1.318), "#b9bcc0", "pack", metal=1); cy2(0.024, 0.012, (x, y, 1.345), "#3a3d42", "pack", metal=1)
             for dz in (-0.12, 0.1): tor(0.048, 0.0045, (x, y, 1.10 + dz), "#2a2c30", "pack", mat="goma")
             tube([(x, y, 1.34), (x * 0.75, y - 0.02, 1.375), (sd * 0.05, TY, 1.36), (sd * 0.02, TY, 1.33)], 0.0065, "#b08d57", "pack", metal=1, lados=6)   # colector al tanque grande
@@ -281,6 +289,15 @@ def grafitera(n, G=None):
 
 
 LADOS_ = (1, -1)
+
+
+def corona(t):
+    """corona de plantilla (la firma de los grafiteros): seis puntas abiertas, amarilla, con chorreo de pintura"""
+    def pin(L_, p, m):
+        u, v = L_[0], L_[1]; k = nz(Vector((p.x * 90, p.y * 90, 2.0))); return hexc("#d23aa0") if v < 0.16 + 0.25 * max(0, k) else hexc("#efe2b0") if v > 0.9 else hexc(AMA)
+    pin.dibujo = True
+    for s in (1, -1):
+        a = (0, 180) if s > 0 else (-180, 0); R_.gorra(a[0], a[1], 20, lambda u: 34 + 30 * (1 - abs(((u * 3) % 1.0) * 2 - 1)) ** 1.0, pin, t, mat="esmalte", g=0.010, sep=0.010, nu=26, nv=6, prio=1.5, suave=6, bulto=lambda u, v: 0.012 * v)
 
 
 # ------------------------------------------------------------------ color del cuerpo

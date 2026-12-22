@@ -6,6 +6,7 @@
 from niveles import *
 from piezas import _pano, _lim
 import niveles as NV
+import realce as R
 from mathutils.bvhtree import BVHTree
 import numpy as np
 MG, MG2, K, HUESO, GR = "#c63f9e", "#7d2a66", "#1b1c1f", "#e6e1d6", "#3a3d42"
@@ -289,15 +290,18 @@ def cadera(sd, col, trim):
 
 
 def vocalista():
+    P = dict(a=e.V, b=DK, v=MG, mat="espuma", matb="polimero", mv="plastico", em="onda"); t = R.cabeza_arbol()
     combo(2); cinturon("disco"); emisor(1); munequera(1); munequera(-1, tachas=False)
-    for sd in LADOS: hombrera(sd, e.V, MG, 2, 0.95); antebrazo(sd, K, MG); rodillera(sd, DK, MG)
-    thigh(1, DK)
+    for sd in LADOS: R.orejera(sd, 0.042, K, MG, t, sale=0.012); cadera(sd, e.V, MG)
+    R.conjunto(P, 2, "hombro codo brazo pierna bota"); R.peto(P, 2, z0=1.12, dibujo=dict(rejilla=None, galon=[(-0.035, 0.012, 0.4, MG)])); R.diadema(e.V, ancho=0.036); R.apoya()
     Q = correa((-0.13, 0, 1.27), (0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False); correa((0.13, 0, 1.27), (-0.12, 0, 0.93), 0.034, col="#1c130d", hebilla=False)   # arnés cruzado con argolla
     m = Q[4]; tor(0.03, 0.007, (0, m.y + 0.012, m.z), "#b9bcc0", "chest", rot=RX(90), metal=1); cy2(0.02, 0.008, (0, m.y + 0.01, m.z), MG, "chest", rot=RX(90), bev=0.002, mat="pintura")
 
 
 # ------------------------------------------------------------------ nivel 3 · Gira (cajas de gira: negro con perfil de aluminio)
 def gira_traje():
+    P = dict(a=K, b="#33363c", v="#c6cacf", mat="polimero", matb="polimero", mv="cromo", em="onda", ec=MG); t = R.cabeza_arbol(); R.diadema("#c6cacf", ancho=0.04, mat="cromo"); R.cinto(dict(P, ec=MG), 3, frente_=False)
+    fr = R.gorra(-62, 62, 22, 40, R.dis(K, "#c6cacf", mv="cromo", borde=0.005, surco=0, pernos=False, linea=(0.012, MG)), t, mat="polimero", g=0.010, nu=13, nv=5); R.luces(fr, [(0.2, 0.5), (0.35, 0.5), (0.65, 0.5), (0.8, 0.5)], "head", 0.008)   # frontal con focos de escenario
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); S = (0.33, 0.14, 0.44); c = (0, yb - 0.03 - S[1] / 2, 1.15); yf = c[1] - S[1] / 2
     caja_p(c, S, "pack", gira(S), bev=0.008, prio=1.3); esquinas(c, S, r=0.021, bola=True); arnes(yb, 0.965, 1.33)
     for sx in LADOS: woofer((sx * 0.078, yf - 0.004, c[2] + 0.1), 0.066)
@@ -308,10 +312,10 @@ def gira_traje():
     for k in range(3): tor(0.07 - 0.003 * k, 0.011, (0, c[1] + 0.0, c[2] + S[2] / 2 + 0.018 + 0.019 * k), RUB, "pack", mat="goma")   # rollo de cable amarrado arriba
     box((0.06, c[1], c[2] + S[2] / 2 + 0.04), (0.03, 0.17, 0.075), "#2a211b", "pack", bev=0.004, mat="cuero")
     for sd in LADOS:
-        b = lado(sd); x = sd * (e.SX + 0.012); Rr = (0, sd * math.radians(14), 0); Sp = (0.165, 0.185, 0.08); caja_p((x, 0, 1.236), Sp, "sh" + b, gira(Sp, canto=0.011), rot=Rr, bev=0.007, prio=1.15)
+        b = lado(sd); x = sd * (e.SX + 0.012); Rr = (0, sd * math.radians(14), 0); Sp = (0.178, 0.196, 0.088); caja_p((x, 0, 1.236), Sp, "sh" + b, gira(Sp, canto=0.011), rot=Rr, bev=0.007, prio=1.15)
         for dy in (-1, 1):
             for dx in (-1, 1): sph((x + dx * 0.075, dy * 0.085, 1.27 - sd * dx * 0.019), (0.016, 0.016, 0.016), "#b9bcc0", "sh" + b, mat="cromo", seg=8)
-        cinta("sh" + b, 1.1, ancho=0.024, hebilla=0.35 * sd, mat="nailon"); antebrazo(sd, K, STEEL); rodillera(sd, K, "#c6cacf"); shin(sd, K, STEEL); tasset(sd, K, STEEL)
+        cinta("sh" + b, 1.1, ancho=0.024, hebilla=0.35 * sd, mat="nailon"); R.conjunto(P, 3, "codo brazo muslo pierna bota", (sd,)); R.orejera(sd, 0.044, K, STEEL, t, mat="polimero", sale=0.012); x = sd * 0.128; cy2(0.0045, 0.17, (x, -0.02, 1.60), "#b9bcc0", "head", rot=(0, sd * 0.14, 0), bev=0.001, metal=1); sph((x + sd * 0.012, -0.02, 1.69), (0.009, 0.009, 0.009), MG, "head", seg=8, mat="plastico")
     Sc = (0.27, 0.05, 0.16); yp = max(e.FY - 0.004, frente(0, 1.17, 0.2, 0.12, q=0.9) + 0.012); g0 = gira(Sc, canto=0.012)
     caja_p((0, yp, 1.17), Sc, "chest", lambda q: hexc(MG) if abs(q.x * 0.6 + q.z - 0.02) < 0.011 and abs(q.x) < 0.11 and abs(q.z) < 0.062 else g0(q), bev=0.008, curva=0.9, prio=1.3)
     for sd in LADOS:
@@ -409,7 +413,16 @@ def estelar():
     finally: TL.mat_de = m0
 
 
+def tiara(t):
+    """frontal de estrella: placa en V con luz y cinco rayos que se abren sobre la frente"""
+    fr = R.gorra(-66, 66, lambda u: 20 + 8 * abs(2 * u - 1), lambda u: 44 - 14 * abs(2 * u - 1), R.dis(HUESO, MG, borde=0.005, pernos=False, linea=(0.016, MG)), t, mat="esmalte", g=0.010, nu=15, nv=6); R.luces(fr, [(0.5, 0.45)], "head", 0.009)
+    for i, (a, l) in enumerate(((-56, 0.075), (-29, 0.105), (0, 0.14), (29, 0.105), (56, 0.075))):
+        q = math.radians(a); b = math.radians(40 - abs(a) * 0.12); d = Vector((math.sin(q) * math.cos(b), math.cos(q) * math.cos(b), math.sin(b))); h = t.ray_cast(Vector(R.CAB) + d * 0.3, -d, 0.3); p = (h[0] if h[0] is not None else Vector(R.CAB) + d * 0.12) + d * 0.006; up = Vector((math.sin(q) * 0.75, -0.15, 1.0)).normalized()
+        pieza(F().loft([p - up * 0.012, p + up * l * 0.5, p + up * l], [(0.026, 0.009), (0.017, 0.007), (0.005, 0.004)], 0.003, arriba=(math.sin(q), math.cos(q), 0)), HUESO if i % 2 == 0 else MG, "head", "esmalte", prio=1.3)
+
+
 def _estelar():
+    P = dict(a=HUESO, b="#2b2830", v=MG, mat="esmalte", matb="polimero", mv="esmalte", em="onda"); t = R.cabeza_arbol(); R.cinto(P, 4, frente_=False)
     yb = min(atras(0, 1.2, 0.2, 0.2), atras(0, 1.0, 0.2, 0.1)); S = (0.25, 0.115, 0.42); c = (0, yb - 0.028 - S[1] / 2, 1.16); yf = c[1] - S[1] / 2
     def pinta(q):
         if q.y < -S[1] / 2 + 0.004:
@@ -420,9 +433,8 @@ def _estelar():
     woofer((0, yf - 0.004, c[2] + 0.055), 0.1, luz=True); woofer((0, yf - 0.004, c[2] - 0.125), 0.05, tapa=HUESO)
     for sd in LADOS:
         ala(sd, Vector((sd * 0.105, c[1] - 0.004, 1.375)), c[1]); capa_lado(sd, 1 if sd < 0 else 2, min(atras(0.19, 1.24, 0.14, 0.14), atras(-0.19, 1.24, 0.14, 0.14), yb) - 0.032)
-        b = lado(sd); hombrera(sd, HUESO, MG, 3 if sd < 0 else 2, 1.08 if sd < 0 else 0.98, luz=True); antebrazo(sd, HUESO, MG, luz=True)
-        rodillera(sd, HUESO, MG); shin(sd, HUESO, MG); cadera(sd, HUESO, MG); lbind((sd * 0.146, 0.0, 1.462), "head", 0.008, d=(sd, 0, 0))
-    coraza(); cinturon("disco", col="#e6e1d6")
+        b = lado(sd); R.conjunto(P, 4, "hombro codo brazo muslo pierna bota", (sd,), s=1.16); R.orejera(sd, 0.044, HUESO, MG, t, mat="esmalte", luz=True, sale=0.012)
+    tiara(t); coraza(); cinturon("disco", col="#e6e1d6")
 
 
 VOC["cantante"] = lambda n: (base_comun(n), {1: telonera, 2: vocalista, 3: gira_traje, 4: estelar}[n]())

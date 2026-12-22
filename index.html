@@ -111,6 +111,7 @@
   <div id="probador" class="t" hidden>
     <span><button type="button" id="probVocA" aria-label="Personaje anterior">‹</button><b id="probVoc"></b><button type="button" id="probVocS" aria-label="Personaje siguiente">›</button><i>N</i></span>
     <span><button type="button" id="probTrajeA" aria-label="Traje anterior">‹</button><b id="probTraje"></b><button type="button" id="probTrajeS" aria-label="Traje siguiente">›</button><i>B</i></span>
+    <span id="probTono" role="radiogroup" aria-label="Color del traje"></span>
     <button type="button" id="probSalir">Salir</button>
   </div>
   <div id="redInfo" class="t"></div>
@@ -119,7 +120,7 @@
     <section class="lona">
       <header><h2 id="backpackTitle" class="cinta">Mochila</h2><div id="yo"><div id="pwrap"></div><div><p><span id="lvl"></span> · nivel <b id="lvb">1</b></p><div id="xp"><i id="xpi"></i></div></div></div><div id="invPeso"><i></i><span></span></div><button id="invOrdenar" type="button">Ordenar (O)</button><button id="backpackClose" type="button">Cerrar (I)</button></header>
       <div id="invArriba">
-        <div id="invEquipo"><div id="invIzq"></div><canvas id="invCuerpo" aria-hidden="true"></canvas><div id="invDer"></div></div>
+        <div id="invEquipo"><div id="invIzq"></div><div id="invYo"><canvas id="invCuerpo" aria-hidden="true"></canvas><div id="invTono" role="radiogroup" aria-label="Color del traje"></div></div><div id="invDer"></div></div>
         <div id="invBandeja" hidden><h3 class="cinta"></h3><div id="invOtro"><div id="invOtroCampo"></div></div></div>
         <div id="invCampo" tabindex="-1" aria-label="Cuadrícula de la mochila"></div>
       </div>
@@ -138,6 +139,7 @@
 <script src="js/config-zonas.js"></script>
 <script src="js/config-gente.js"></script>
 <script src="js/config-contextura.js"></script>
+<script src="js/config-tonos.js"></script>
 <script src="js/juego/botin.js"></script>
 <script src="js/juego/cuadricula.js"></script>
 <script src="js/backpack.js"></script>
@@ -324,6 +326,7 @@
 <script src="js/juego/personajes-carga.js"></script>
 <script src="js/juego/contextura.js"></script>
 <script src="js/juego/trajes.js"></script>
+<script src="js/juego/trajes-color.js"></script>
 <script src="js/juego/trajes-fisica.js"></script>
 <script src="js/juego/personajes.js"></script>
 <script src="js/juego/personajes-anim.js"></script>

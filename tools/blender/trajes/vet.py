@@ -7,6 +7,7 @@ from piezas import _pano, _lim
 import personajes as PJ
 from ropa import costura, puntadas, arrugas, canto
 from personaje_lib import blando
+import realce as R
 
 
 def ambos(f, *a, **k):
@@ -39,7 +40,7 @@ def apoya():
     vs, ts = [tuple(p) for p in e.P], [tuple(int(i) for i in t) for t in e.T]
     for p in L.PARTES:
         b = len(vs); vs.extend(tuple(v.co) for v in p.bm.verts); ts.extend(tuple(b + v.index for v in fc.verts) for fc in p.bm.faces)
-    e.arbol = BVHTree.FromPolygons(vs, ts, all_triangles=True)
+    e.arbol = BVHTree.FromPolygons(vs, ts, all_triangles=True); e.apoyadas = list(L.PARTES); e.miembros.pop("tronco", None)
 
 
 def _sx(z):
@@ -112,7 +113,23 @@ def capucha(n, ribete=None):
         return canto(c, m, 0.78 - k, (0, 0, -1), 0.05)
     pieza(F().torno(perf, n=28, deforma=inclina), ccue, "chest", "encerado", liso=True, prio=1.15, regla=_capu)
     for s in (-1, 1): box((s * 0.014, 0.112, 1.287), (0.014, 0.008, 0.02), "#9a9ea2", "chest", bev=0.002, mat="cromo", prio=0.8)   # broches del frente
-    sph((0, 0.098, 1.553), (0.088, 0.085, 0.0085), mezcla(T2, "#000000", 0.25), "head", rot=(-0.24, 0, 0), mat="encerado", seg=18, prio=1.2)   # visera corta del gorro, bajo la capucha
+    gorro(n)
+
+
+def gorro(n):
+    """gorro de faena entero bajo la capucha (copa de seis paños, cinta, visera) y el pelo que asoma en las sienes y la nuca: antes solo había visera y se veía pelado"""
+    T1, T2 = PET[n]; c = Vector((0, -0.010, 1.503)); r = (0.1005, 0.110, 0.1065); oscuro = mezcla(T2, "#000000", 0.25)
+    perf = [(math.cos(math.radians(a)), math.sin(math.radians(a))) for a in (14, 22, 32, 44, 56, 68, 80)] + [(0, 1.0)]; perf = [(0.93 * perf[0][0], perf[0][1])] + perf
+    def copa(q): return Vector((q.x * r[0], q.y * r[1], q.z * r[2]))
+    def paño(p, m):
+        a = math.atan2(p.x, p.y - c.y); h = p.z - c.z
+        if h < 0.049: return canto(mezcla(CREMA, "#6b6250", 0.25) if n != 3 else mezcla(CU, "#000000", 0.2), m, 0.049 - h, (0, 0, 1), 0.003)          # cinta del gorro
+        d = ((a / (PI2 / 6)) % 1.0 - 0.5) * PI2 / 6 * max(0.01, math.hypot(p.x, p.y - c.y)); return costura(mezcla(T1, T2, 0.35), m, d, (math.cos(a), -math.sin(a), 0), h, lados=(-1, 1))
+    pieza(F().torno(perf, c=c, n=24, deforma=copa), paño, "head", "encerado", liso=True, prio=1.3); sph((0, c.y, c.z + r[2]), (0.009, 0.009, 0.004), oscuro, "head", seg=10, mat="encerado")
+    def vis(q): t = ss(-0.2, 1.0, q.y); return Vector((q.x * 0.086 * (1 - 0.12 * t), q.y * 0.082, q.z * 0.008 - 0.020 * (q.x ** 2) - 0.016 * t))
+    pieza(F().torno([(0, -0.5), (0.97, -0.5), (1.0, -0.2), (1.0, 0.2), (0.97, 0.5), (0, 0.5)], c=(0, 0.096, 1.541), n=24, deforma=vis), oscuro, "head", "encerado", prio=1.2)   # visera curva: nace de la cinta
+    pelo = lambda p, m: mezcla("#2a1c13", "#4a3323", 0.5 + 0.5 * math.sin(math.atan2(p.x, p.y - c.y) * 70 + 3 * nz(p * 30)))
+    lamina((0, -0.010, 1.492), (0.0915, 0.105, 0.12), 138, 402, -24, 18, 0.007, pelo, "head", nu=20, nv=5, mat="piel2", prio=1.1)
 
 
 def apoya_tronco():
@@ -321,7 +338,7 @@ def capa(col, borde=CREMA, z0=1.3, z1=0.3, w0=0.215, w1=0.37):
         if d < 0.006 and nz(p * 40) > 0.15: return mezcla(col, "#0a0a0a", 0.6)
         r = math.hypot(p.x, (p.z - 0.86) * 0.9)                                                                   # huella de la jauría en la espalda
         if p.y < -0.2 and (r < 0.05 or any(math.hypot(p.x - dx, p.z - 0.86 - dz) < 0.021 for dx, dz in ((-0.062, 0.05), (-0.022, 0.082), (0.022, 0.082), (0.062, 0.05)))): return mezcla(borde, col, 0.25 + 0.3 * ss(0.2, 0.6, nz(p * 30)))
-        return mezcla(c1, c2, min(0.85, 0.7 * ss(0.2, 0.0, ab + 0.05 * nz(p * 14)) + 0.35 * ss(0.15, 0.5, nz(p * 5.5 + Vector((3, 1, 9))))))
+        return mezcla(c1, c2, 0.3 * ss(0.2, 0.0, ab) + 0.06 * ss(0.15, 0.5, nz(p * 5.5 + Vector((3, 1, 9)))))   # limpia: sin manchones (se leían como tela apolillada)
     pieza(f, pinta, "chest", "encerado", liso=True, prio=0.62, regla=regla)
 
 
@@ -330,24 +347,74 @@ def collar_dientes():
     for i, (x, y, z) in enumerate(curva(Q, 2)[1:-1]): cone(0.008 + 0.002 * (i % 2), 0.036 + 0.012 * (i % 2), (x, y + 0.004, z - 0.02), HUESO, "chest", rot=(math.pi, 0, 0)); L.PARTES[-1].mat = "espuma"
 
 
+def arbol_cabeza():
+    """árbol de la cabeza con su capucha puesta"""
+    return R.cabeza_arbol([p for p in L.PARTES if p.nombre == "capucha"])
+
+
+def banda_capucha(t, col, canto_, mat="cuero", ancho=15):
+    """frontal remachado sobre la boca de la capucha, de sien a sien"""
+    for s in (1, -1):
+        a0, a1 = (2, 100) if s > 0 else (-100, -2); w = (lambda u: u) if s > 0 else (lambda u: 1 - u)
+        R.gorra(a0, a1, lambda u, w=w: 62 - 46 * ss(0.15, 0.9, w(u)), lambda u, w=w: 62 + ancho - 40 * ss(0.15, 0.9, w(u)), R.dis(col, canto_, borde=0.005, surco=0, pernos=False, tachas=True, mv=mat), t, mat=mat, g=0.007, sep=0.003, nu=13, nv=5, prio=1.3)
+
+
+def oreja(sd):
+    """oreja de lobo sobre la capucha: cuero peludo por fuera, claro por dentro"""
+    t = arbol_cabeza(); d = Vector((sd * 0.56, -0.05, 0.83)).normalized(); h = t.ray_cast(Vector(R.CAB) + d * 0.3, -d, 0.3); c = h[0] - d * 0.012; ax = Vector((sd * 0.30, -0.10, 0.95)).normalized(); fr = (Vector((sd * 0.35, 1, 0)) - ax * Vector((sd * 0.35, 1, 0)).dot(ax)).normalized(); la = ax.cross(fr); f = F(); bm = f.bm; an = []; n = 12
+    for k, (z, w, g_) in enumerate(((0.0, 0.042, 0.020), (0.03, 0.040, 0.019), (0.065, 0.027, 0.013), (0.092, 0.012, 0.007), (0.106, 0.002, 0.002))):
+        an.append([bm.verts.new(c + ax * z + la * (math.cos(PI2 * i / n) * w) + fr * (math.sin(PI2 * i / n) * g_ - (0.016 * (1 - abs(math.cos(PI2 * i / n))) if math.sin(PI2 * i / n) > 0 and k < 4 else 0))) for i in range(n)])
+    for a, b in zip(an, an[1:]):
+        for i in range(n): bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
+    bm.faces.new(an[0][::-1]); bm.faces.new(an[-1])
+    def col(p, m):
+        q = p - c; x = q.dot(la) / 0.04; y = q.dot(fr); z = q.dot(ax)
+        if y > -0.004 and abs(x) < 0.72 * (1 - z / 0.12) and z > 0.008: return mezcla("#b3a184", "#6b5236", ss(0.4, 0.0, abs(x)))
+        return mezcla("#6b5a46", "#2e231a", 0.6 * ss(-0.3, 0.5, nz(p * 40)) + 0.4 * ss(0.07, 0.1, z))
+    pieza(f, col, "head", "piel2", liso=True, prio=1.3)
+
+
+def lomo():
+    """piel de lobo sobre la capucha: melena del ceño a la nuca y colmillos en el borde"""
+    t = arbol_cabeza()
+    for s in (1, -1):
+        w = (lambda u: 1 - u) if s < 0 else (lambda u: u); a0, a1 = (0, 178) if s > 0 else (-178, 0)
+        def pel(L_, p, m): k = nz(Vector((p.x * 60, p.y * 25, p.z * 60))); inclina_(m, L_[4], 0.9 * k); return mezcla(mezcla("#7a6853", "#2e231a", 0.5 + 0.9 * k), "#b3a184", 0.5 * ss(0.3, 0.6, nz(p * 26)))
+        pel.dibujo = True
+        R.gorra(a0, a1, lambda u, w=w: 60 - 12 * ss(0.3, 1.0, w(u)) - 5 * math.sin(w(u) * 34) ** 2, 89, pel, t, mat="piel2", g=0.012, sep=0.002, nu=17, nv=8, prio=1.2)
+        for i, a in enumerate((9, 24, 40, 56)):
+            a = math.radians(a * s); b = math.radians(60 - 0.1 * abs(math.degrees(a))); d = Vector((math.sin(a) * math.cos(b), math.cos(a) * math.cos(b), math.sin(b))); h = t.ray_cast(Vector(R.CAB) + d * 0.3, -d, 0.3)
+            if h[0] is not None: cone(0.0075, 0.034 - 0.004 * i, tuple(h[0] + d * 0.008 - Vector((0, 0, 0.012))), HUESO, "head", rot=(math.radians(160), 0, 0)); L.PARTES[-1].mat = "espuma"
+
+
+from ropa import inclina as inclina_
+
+
 # ------------------------------------------------------------------ los cuatro trajes: Arriero, Baqueano, Domador, Jefe de jauría
 def veterinario(n):
     T1, T2 = PET[n]; limpia(); chaqueta(n); capucha(n, ribete=CREMA if n == 4 else None); apoya(); apoya_tronco()
     arnes(n, completo=n >= 2); cinturon(n, hebilla=HUESO if n == 4 else "#9a9ea2"); apoya()
     if n == 1: manga(); panuelo()
     if n == 2:
-        manga(); panuelo(); hombrera(-1, CU, CU2, 3); ambos(knee, CU); brazal(1)
+        manga(); panuelo(); brazal(1)
+        P = dict(a=CU, b="#4a3020", v=CU2, mat="cuero", matb="cuero", mv="cuero", em="huella", ec=CREMA, cuero=True); R.conjunto(P, 2, "hombro codo pierna bota"); t = arbol_cabeza()
+        R.cresta(CU, t, 62, 170, 0.045, 0.010, mat="cuero", forma=lambda q: 1.0); banda_capucha(t, CU, CU2)   # correajes de cuero sobre la capucha
         for k, sd in enumerate((-1, 1)): zahon(k + 1, sd, 0.56, "#4a3020")
         back_w("a_cerrojo", 1)
     if n == 3:
-        peto(); collar_puas(); manga(yute=True, rollos=4); manga("shL", 0.99, 1.1, yute=True, grueso=0.011, rollos=2)
-        hombrera(-1, CU, STEEL, 3, 1.08, puas=True); hombrera(1, CU, STEEL, 2, 1.0, puas=True)
+        P = dict(a=CU, b=STEEL, v="#6f757c", mat="cuero", matb="chapa", mv="chapa", em="huella", ec=HUESO, cuero=True, tachas=True); R.conjunto(P, 3, "hombro codo pierna bota", s=1.12); t = arbol_cabeza()
+        R.peto(P, 3, z0=1.06, tree=e.tronco, dibujo=dict(rejilla=None)); R.vientre(P, 3, tree=e.tronco); apoya(); arnes(3, completo=False); collar_puas()
+        banda_capucha(t, STEEL, "#6f757c", mat="chapa", ancho=20); R.cresta(STEEL, t, 62, 175, 0.05, 0.010, mat="chapa", forma=lambda q: 1.0)
+        for a in (68, 88, 108, 128, 148): d = Vector((0, math.cos(math.radians(a)), math.sin(math.radians(a)))); h = t.ray_cast(Vector(R.CAB) + d * 0.3, -d, 0.3); cone(0.012, 0.045, tuple(h[0] + d * 0.026), "#b9bcc0", "head", rot=(-math.radians(90 - a), 0, 0))
+        manga(yute=True, rollos=4); manga("shL", 0.99, 1.1, yute=True, grueso=0.011, rollos=2)
+        for sd in (-1, 1): spikes((sd * (e.SX + 0.02), 0, 1.268), 0.075, 4, "sh" + lado(sd), a0=sd * 35, a1=sd * 145, r=0.012, h=0.045)
         brazal(1, CU, STEEL)
-        for k, sd in enumerate((-1, 1)): zahon(k + 1, sd, 0.47, "#4a3020", STEEL); knee(sd, CU, STEEL); shin(sd, STEEL, CU)
+        for k, sd in enumerate((-1, 1)): zahon(k + 1, sd, 0.54, "#4a3020", STEEL)
         lazo(); cadena(); back_w("a_cerrojo", 1)
     if n == 4:
         manga(col="#3b2618", canto_=HUESO)
-        for sd in (-1, 1): hombrera(sd, CU, HUESO, 2, 1.0); knee(sd, CU, HUESO); shin(sd, CU, HUESO)
+        P = dict(a="#1f5f6b", b="#3b2618", v=HUESO, mat="esmalte", matb="cuero", mv="espuma", em="huella", ec=HUESO); R.conjunto(P, 4, "hombro codo pierna bota", s=1.2); R.peto(P, 4, z0=1.06, tree=e.tronco); R.vientre(P, 4, tree=e.tronco); lomo()
+        for sd in (-1, 1): oreja(sd)
         brazal(1, CU, HUESO); manto(); apoya(); capa(T1); collar_dientes()
-        for k, sd in enumerate((-1, 1)): zahon(k + 1, sd, 0.5, "#3b2618", CREMA)
+        for k, sd in enumerate((-1, 1)): zahon(k + 1, sd, 0.545, "#3b2618", CREMA)
         back_w("a_cerrojo", 1)

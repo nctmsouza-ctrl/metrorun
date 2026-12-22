@@ -7,7 +7,15 @@ import bpy, json, math, os, struct, tempfile
 import numpy as np
 
 SX0, LX0 = 8.2 * 0.0225, 3.5 * 0.0225          # eje de brazos y piernas en el esqueleto del juego
-FUERZA = {1: 1.0, 2: 1.0, 3: 1.08, 4: 1.08}     # cuánto se ensancha cada nivel
+# Contextura por nivel (2026-12-22): cada traje se ve más fuerte que el anterior. f: fuerza general · hom: cuánto sale cada hombro (m) · lg: cuánto se separan las piernas (m) ·
+# lo demás, cuánto del ensanche de TRONCO y MIEMBRO se aplica. Crece el pecho y los hombros, no la cintura (silueta en V). El antebrazo no pasa de 1: si engorda, tapa la mano y el arma.
+CONTEXTURA = {1: dict(f=0.7, hom=0.018, lg=0.008, pecho=0.40, cintura=0.30, cadera=0.35, brazo=0.40, ante=0.55, pierna=0.45, bulto=0.7),
+              2: dict(f=0.95, hom=0.030, lg=0.013, pecho=0.90, cintura=0.62, cadera=0.65, brazo=0.80, ante=0.85, pierna=0.85, bulto=0.9),
+              3: dict(f=1.2, hom=0.043, lg=0.017, pecho=1.35, cintura=0.95, cadera=0.90, brazo=1.10, ante=1.0, pierna=1.10, bulto=1.05),
+              4: dict(f=1.4, hom=0.054, lg=0.019, pecho=1.70, cintura=0.95, cadera=0.90, brazo=1.20, ante=1.0, pierna=1.20, bulto=1.1)}
+PARTE = {"hips": "cadera", "spine": "cintura", "chest": "pecho", "neck": "bulto", "pack": "bulto", "ant": "bulto", "arcoE": "bulto", "coat": "cintura", "kit": "cintura", "sh": "brazo", "el": "ante", "wr": "ante", "th": "pierna", "kn": "pierna", "an": "pierna", "to": "pierna"}
+# lo que cada oficio le cambia a esa contextura: el atleta es seco y de espalda ancha; el ingeniero, un ropero; la médica y la grafitera, más finas
+OFICIO = {"atleta": dict(cintura=0.6, cadera=0.7, pierna=1.05), "ingeniero": dict(cintura=1.3, pecho=1.15, pierna=1.1), "medica": dict(hom=0.88, brazo=0.85), "veterinario": dict(cintura=0.9), "grafitera": dict(hom=0.9, brazo=0.85, pierna=0.85), "cantante": dict(cadera=1.1)}
 TRONCO = {"hips": (1.10, 1.10), "spine": (1.14, 1.12), "chest": (1.17, 1.13), "pack": (1.17, 1.13), "coat": (1.13, 1.10), "kit": (1.13, 1.10), "neck": (1.2, 1.15), "ant": (1.17, 1.13), "arcoE": (1.17, 1.13)}
 MIEMBRO = {"sh": 1.30, "el": 1.27, "wr": 1.22, "th": 1.22, "kn": 1.2, "an": 1.25, "to": 1.22}
 
@@ -17,9 +25,9 @@ PROPIO = {}   # voc -> {"t": tronco, "m": miembros}: una figura puede traer su p
 
 def medidas(nivel, voc=None):
     """números del ensanchado que viajan al juego en extras.cuerpo"""
-    f = FUERZA[nivel]; TRONCO, MIEMBRO = (PROPIO[voc]["t"], PROPIO[voc]["m"]) if voc in PROPIO else (globals()["TRONCO"], globals()["MIEMBRO"])
-    return {"f": f, "sh": round(0.03 * f, 4), "lg": round(0.014 * f, 4), "pie": round(0.08 * f, 4),
-            "t": {k: [round(1 + (a - 1) * f, 4), round(1 + (b - 1) * f, 4)] for k, (a, b) in TRONCO.items()}, "m": {k: round(1 + (v - 1) * f, 4) for k, v in MIEMBRO.items()}}
+    K = {k: v * OFICIO.get(voc, {}).get(k, 1) for k, v in CONTEXTURA[nivel].items()}; g = lambda h: K[PARTE[h]]; TRONCO, MIEMBRO = (PROPIO[voc]["t"], PROPIO[voc]["m"]) if voc in PROPIO else (globals()["TRONCO"], globals()["MIEMBRO"])
+    return {"f": K["f"], "sh": round(K["hom"], 4), "hom": round(max(0.0, K["hom"] - 0.03), 4), "lg": round(K["lg"], 4), "pie": round(0.08 * min(1.0, K["f"]), 4),   # hom: lo que el agarre del arma tiene que compensar (personajes-agarre.js)
+            "t": {k: [round(1 + (a - 1) * g(k), 4), round(1 + (b - 1) * g(k), 4)] for k, (a, b) in TRONCO.items()}, "m": {k: round(1 + (v - 1) * g(k), 4) for k, v in MIEMBRO.items()}}
 
 
 def _ss(a, b, x):
@@ -130,6 +138,7 @@ def hx(h):
 
 
 TINTE3 = {"atleta": "#8f4519", "ingeniero": "#85702c", "medica": "#2a5a42", "veterinario": "#1f5760", "cantante": "#8a2d70"}
+PIERNA2 = {"atleta": "#2b2f36", "ingeniero": "#363b43", "medica": "#1f4634", "veterinario": "#33302c", "cantante": "#34373e"}
 TINTE4 = {"atleta": ("#24262a", 1), "ingeniero": ("#2a2b2e", 0.25), "medica": ("#dfe3dc", 0.45), "veterinario": ("#14323a", 1), "grafitera": ("#d6d1c3", 0.2)}
 
 
@@ -151,6 +160,7 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
         p((Z > 1.4) & hr(150, 200) & (S > 0.3), "#25282c", 0.5); p(blanco & (muneca | tobillo), "#2e3035")
         G = ab & ~(hr(15, 45) & (S > 0.3) & (V > 0.2)) & ~((V > 0.5) & (S < 0.15) & (ax < 0.03))
     if v == "cantante": p(piernas & oscuro, "#5a5e66"); p(blanco & muneca, "#c84ea6"); p((Z > 0.2) & (Z < 0.32) & blanco, "#3a3c41"); G = hr(285, 345) & (S > 0.3) & (Z < 1.42) & (Z > 0.8)
+    if nivel == 2 and v in PIERNA2: p(piernas & (S < 0.5 if v != "medica" else hr(90, 200)) & (V < 0.75) & ~G, PIERNA2[v])   # el segundo traje: pantalón de faena oscuro
     if nivel == 3 and v in TINTE3: p(G, TINTE3[v])
     if nivel == 3 and v == "cantante": p((S < 0.2) & (V > 0.5) & (Z > 0.95) & (Z < 1.4), "#a19e95")
     if nivel == 4:
@@ -171,6 +181,8 @@ def pinta(G, v, nivel, ruta, R=2048, salpica=False):
         if z.sum() < 60: continue
         w = _ss(0.38, 0.62, _caja(z.astype(np.float32), 4) / np.maximum(_caja(ok.astype(np.float32), 4), 1e-3)) * ok; L = max(lum[z].mean(), 0.01)
         c = hx(col) * ((1 - d) + d * bw * 0.3 / L)[..., None]; out += (c - out) * w[..., None]; print("   zona", col, int(z.sum()))
+    if nivel == 1:   # el primer traje es ropa usada: desteñida
+        g = out @ np.array([0.2126, 0.7152, 0.0722], np.float32); out += (g[..., None] * np.array([1.12, 1.08, 1.0], np.float32) - out) * 0.24
     if v == "medica":   # la sombra horneada de la manga contra el poncho: ahora el poncho cubre la manga (_trajePoncho en js/juego/trajes.js) y esa mancha quedaría a la vista
         _, pon = raster(dict(G, T=G["T"][sobra(G["P"], G["T"], [[-0.31, -0.235, 0.96], [0.31, 0.225, 1.33]])]), R); lu = out.mean(-1); cb = np.maximum(_caja(pon.astype(np.float32), 10), 1e-3); lb = _caja(lu * pon, 10) / cb
         meta = np.percentile(lu[pon], 65); tono = np.median(out[pon & (lu > meta * 0.85) & (lu < meta * 1.2)], axis=0); w = _ss(0.85, 0.55, lb / meta) * _ss(0.085, 0.12, np.abs(X)) * pon

@@ -1,15 +1,16 @@
 /* Metrorunners · js/juego/trajes.js — los trajes por nivel (CONFIG.trajes): el mismo personaje, más robusto, con otro color y piezas encima.
    Un traje son dos archivos que se piden solo cuando alguien lo lleva puesto (modelos/trajes/, los hace tools/empaquetar-trajes.js):
    - t_<vocación>_<nivel>: piezas (malla con huesos y texturas propias) y, en extras, cuánto se ensancha el cuerpo y qué cosas cuelgan.
-   - c_<vocación>_<12|3|4>: imagen de color del cuerpo. Malla, relieve y material del cuerpo son los del modelo base: no se repiten.
+   - c_<vocación>_<nivel>: imagen de color del cuerpo y qué partes de él tapa siempre el traje (_trajeTapado). Malla, relieve y material del cuerpo son los del modelo base: no se repiten.
    Mientras cargan, el personaje sigue con el traje que llevaba; si aún no lleva ninguno, no se dibuja. Lo que cuelga se mueve en trajes-fisica.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TRAJE={onda:{value:new THREE.Vector2()},pedido:{},geo:{},piezas:{},hueco:{value:0},radio:{value:0},medio:{value:new THREE.Vector2()}};
+const TRAJE={onda:{value:new THREE.Vector2()},pedido:{},geo:{},piezas:{},pliega:{value:0}};
 // traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el juego: solo es la base sobre la que se arma
 const trajeDeNivel=lvl=>CONFIG.trajes.niveles.filter(n=>lvl>=n).length;
 // el que lleva el jugador de este PC: el que eligió, si ya lo ganó; si no ha elegido, el último ganado
-const trajeMio=()=>{const t=trajeDeNivel(prog.lvl);return Number.isInteger(prog.traje)?clamp(prog.traje,1,t):t;};
+// devuelve el código con su color (trajes-color.js)
+const trajeMio=()=>{const m=trajeDeNivel(prog.lvl),n=Number.isInteger(prog.traje)?clamp(prog.traje,1,m):m;return trajeCodigo(n,tonoDe(prog.voc,n));};
 const trajeNombre=(voc,n)=>CONFIG.trajes.nombres[voc]?.[n]||"";
 const trajeClave=(voc,n)=>n?voc+"@"+n:voc;
 
@@ -28,7 +29,7 @@ function trajeCarga(voc,n){
     return g.userData.lista.then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{
-    const p=TRAJE.piezas[c]=_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n)));return _trajeArchivo(p.userData.extras.color).then(()=>{
+    const p=TRAJE.piezas[c]=trajeAlto(_trajeReparte(trajeOnda(glbGeometry("t_"+voc+"_"+n))));return _trajeArchivo(p.userData.extras.color).then(()=>{
       const g=TRAJE.geo[c]=_trajeCuerpo(voc,p);matPiel(g);matPiel(p,undefined,undefined,undefined,true);
       return Promise.all([g.userData.lista,p.userData.lista]).then(()=>{g.userData.ok=true;});});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("traje "+c+": "+e.message);throw e;}));
@@ -116,16 +117,27 @@ function _trajePoncho(b,g,voc,M){
     const e=1-0.42*t*q,cx=Math.sign(P[i*3])*eje;A[i*3]=cx+(A[i*3]-cx)*e;A[i*3+2]*=e;if(P[i*3+1]>1.26)A[i*3+1]-=0.045*q;}
   g.setAttribute("skinIndex",I);g.setAttribute("skinWeight",W);
 }
+// lo que el traje tapa siempre (lo mide tools/trajes-tapado.py en 21 posturas): 4 bits por vértice. El más alto: tapado, y el triángulo con sus tres puntas así no se dibuja.
+// Los otros tres: cuánto se hunde (por 4 mm) lo que asomaba por una orilla. Así el cuerpo no atraviesa la ropa al moverse. Devuelve i => tapado
+function _trajeTapado(b,g,tapa){
+  const T=Uint8Array.from(atob(tapa),c=>c.charCodeAt(0)),B=b.attributes.position.array,n=B.length/3,P=g.attributes.position.array,N=b.attributes.normal,f=i=>T[i>>1]>>(i&1)*4&15,S=new Map();
+  if(T.length!==n+1>>1)return null; // medido con otro cuerpo base: mejor nada que hundir lo que no es
+  const id=i=>B[i*3].toFixed(4)+","+B[i*3+1].toFixed(4)+","+B[i*3+2].toFixed(4);
+  for(let i=0;i<n;i++)if(f(i)&7){const k=id(i),q=S.get(k)||[0,0,0,0];q[0]+=N.getX(i);q[1]+=N.getY(i);q[2]+=N.getZ(i);q[3]=Math.max(q[3],(f(i)&7)*0.004);S.set(k,q);}
+  if(S.size)for(let i=0;i<n;i++){const q=S.get(id(i));if(!q)continue;const l=q[3]/(Math.hypot(q[0],q[1],q[2])||1);for(let k=0;k<3;k++)P[i*3+k]-=q[k]*l;}
+  return i=>f(i)>7;
+}
 function _trajeCuerpo(voc,pz){
   const b=geoPiel(voc),u=b.userData,x=pz.userData.extras,g=new THREE.BufferGeometry();matPiel(b);
   for(const k in b.attributes)g.setAttribute(k,b.attributes[k]);
   g.setAttribute("position",new THREE.BufferAttribute(_trajeEnsancha(b,x.cuerpo),3));
   _trajePoncho(b,g,voc,x.cuerpo);
+  const [mime,datos,tapa]=window.MODELOS_GLB[x.color].split(","),tap=tapa&&!TRAJE.crudo?_trajeTapado(b,g,tapa):null;
   const e=Object.assign({},u.extras),caja=x.borra?_trajeSobra(b,x.borra):null,con=x.sinHueso?_trajeConHueso(b,x.sinHueso):null;let lods=u.lods;
-  const sobra=caja||con?(p,q,r)=>(caja&&caja(p))||(con&&con(p)&&con(q)&&con(r)):null;
+  const sobra=caja||con||tap?(p,q,r)=>(caja&&caja(p))||(con&&con(p)&&con(q)&&con(r))||(tap&&tap(p)&&tap(q)&&tap(r)):null;
   const saca=(ix,c)=>{const I=ix.array,o=[];let q=c;for(let i=0;i<I.length;i+=3){if(sobra(I[i],I[i+1],I[i+2])){if(c!=null&&i<c)q-=3;continue;}o.push(I[i],I[i+1],I[i+2]);}return {ix:new THREE.BufferAttribute(new I.constructor(o),1),cristal:q};};
   if(sobra){const q=saca(b.index,e.cristal);g.setIndex(q.ix);if(e.cristal!=null)e.cristal=q.cristal;if(lods)lods=lods.map(l=>saca(l.ix,l.cristal));}else g.setIndex(b.index);
-  const [mime,datos]=window.MODELOS_GLB[x.color].split(","),bin=atob(datos),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const bin=atob(datos),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
   g.userData={huesos:u.huesos,dedos:u.dedos,extras:e,lods,cuerpo:x.cuerpo,img:u.img&&u.img.length>2?[{mime,bytes},u.tx[1],u.tx[2]]:u.img,antes:u.lista};
   g.computeBoundingSphere();return g;
 }
@@ -156,21 +168,18 @@ function trajePiezas(K,voc,n){
   if(x.espalda){const E=x.espalda,w=ARMAS3D.malla(E.arma),a=ori(E.h);w.position.set(E.p[0]-a[0],E.p[1]-a[1],E.p[2]-a[2]);w.quaternion.set(...E.q);gr[E.h].add(w);K.sueltos.push(w);K.espalda={id:E.arma,g:w};trajeEspalda(K);}
 }
 function trajeEspalda(K){if(K.espalda)K.espalda.g.visible=K.arma!==K.espalda.id;} // el arma larga está en la espalda o en la mano, nunca en las dos
-// pone el traje n (1 a 4) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
-function trajePone(K,n){
+// pone el traje (código: 1 a 4, más 10 por el número de su color) al cuerpo K, de inmediato si ya está cargado. Devuelve una promesa para quien quiera esperarlo
+function trajePone(K,cod){
   if(SIN_DIBUJO||!K)return Promise.resolve();
-  const voc=K.voc,sob=cuerpoEntero(voc);n=sob?1:clamp(n|0,1,4);if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();K.trajeQ=n;
-  if(trajeListo(voc,n)){_trajeViste(K,n);return Promise.resolve();}
+  const voc=K.voc,sob=cuerpoEntero(voc);cod|=0;const n=sob?1:clamp(trajeNivel(cod),1,4),t=!sob&&tonoVale(voc,trajeTono(cod))?trajeTono(cod):0;if(sob&&/[?&]procedural/.test(location.search))return Promise.resolve();const q=K.trajeQ=trajeCodigo(n,t);
+  if(trajeListo(voc,n)){_trajeViste(K,q);return Promise.resolve();}
   if(!sob&&!PGLB.geo[voc]||PGLB.falla[voc])return Promise.resolve(); // sin el modelo base (?procedural) no hay traje
   const ve=v=>{for(const m of K.piel)m.visible=v;};if(!K.traje)ve(false);
-  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===n&&K.voc===voc)_trajeViste(K,n);},()=>{if(K.trajeQ===n&&K.voc===voc){K.trajeQ=K.traje;ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
+  return trajeCarga(voc,n).then(()=>{if(K.trajeQ===q&&K.voc===voc)_trajeViste(K,q);},()=>{if(K.trajeQ===q&&K.voc===voc){K.trajeQ=trajeCodigo(K.traje||0,K.tono);ve(true);}}); // si el archivo falta, queda el cuerpo base: mejor que nadie
 }
-function _trajeViste(K,n){
-  if((K.traje||0)===n)return;
-  const voc=K.voc,arma=K.arma;K.voc=null;vestirCuerpo(K,voc,n);
-  if(arma)vestirArma(K,arma);
+function _trajeViste(K,cod){
+  const voc=K.voc,arma=K.arma,n=trajeNivel(cod),t=trajeTono(cod);
+  if((K.traje||0)!==n){K.voc=null;vestirCuerpo(K,voc,n);K.tono=null;if(arma)vestirArma(K,arma);}
+  if((K.tono??-1)!==t&&!cuerpoEntero(voc))trajePinta(K,t);
+  K.trajeQ=cod;
 }
-
-/* ---- que las piezas altas de la espalda no tapen la mira ---- tercera persona y apuntando (sin apuntar se ve el traje entero): lo que queda entre la cámara y el propio personaje, cerca del centro de la
-   pantalla, se dibuja con puntos salteados. Un solo número para todos: más allá del personaje propio no cambia nada. */
-function trajeMira(apunta,fp,W,H){TRAJE.hueco.value=fp||!CUERPO.traje||apunta<0.05?0:CUERPO.player.position.distanceTo(camera.position)+1.2;TRAJE.radio.value=H*0.13*apunta;TRAJE.medio.value.set(W/2,H/2);}

@@ -148,7 +148,7 @@ function addXP(n){
   toast("NIVEL "+prog.lvl,"#9dffc9",true);
   tone(400,1200,0.4,"triangle",0.06);
   puff(st.x,st.y+0.5,st.z,24,0xffd23f,5,5);
-    if(trajeDeNivel(prog.lvl)>antes&&!esSobreviviente(prog.voc)){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeMio()).toUpperCase()),2300);}}
+    if(trajeDeNivel(prog.lvl)>antes&&!esSobreviviente(prog.voc)){prog.traje=null;trajePone(CUERPO,trajeMio());setTimeout(()=>toast("TRAJE NUEVO: "+trajeNombre(prog.voc,trajeNivel(trajeMio())).toUpperCase()),2300);}}
   saveProg();}
 /* ---- enemigos: Pesadillas en campamentos (pesadillas.js), gente de las comunidades (humanos.js) y jefes ---- */
 const CC_=CONFIG.campamentos||{};

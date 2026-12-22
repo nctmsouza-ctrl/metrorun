@@ -7,6 +7,7 @@ import os, sys
 REPO = os.environ.get("REPO", "/work/repo"); sys.path.insert(0, os.path.join(REPO, "tools", "blender", "trajes")); sys.path.insert(0, os.path.join(REPO, "tools", "blender")); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import niveles
 from formas import *
+import realce as R
 from personaje_lib import parche
 from piezas import _lim
 LADOS = (1, -1)
@@ -175,16 +176,22 @@ def radio_(c, n, d):
     box(P(0, -0.012, 0.0), (0.056, 0.01, 0.03), "#1f2124", "chest", rot=R, bev=0.002, mat="nailon")
 
 
+A_ = lambda: e.A
+
+
 def mensajero():
+    P = dict(a=DK, b=GRIS, v=A_(), mat="espuma", matb="polimero", mv="plastico", em="rayo"); t = R.cabeza_arbol()
+    R.conjunto(P, 2, "muslo brazo pierna bota"); R.casco(P, 2, 50, 20, 4, t, dict(rejilla=(0.03, 0.07, -0.02, 0.05, 4))); R.cresta(A_(), t, 20, 150, 0.03, 0.026, mat="plastico"); R.cinto(P, 2)
+    for sd in LADOS: R.codo(sd, P, 2)
     A = e.A; colas(2, 0.4); flechas(); cuello(GRIS, z=1.3, R=0.092, h=0.07, ribete=A)
     c, n, d = bandolera(); radio_(c, n, d); x = costado(1, 0.78) + 0.05; bolso(x, -0.035, 0.775, RAD(-12))
     # hombrera del lado de la correa: dos láminas
-    x = -(e.SX + 0.016); domo((x - 0.016, 0, 1.165), 0.098, 0.112, 0.062, A, "shL", rot=(0, sg(-1, 34), 0), mat="espuma", prio=1.0); domo((x, 0, 1.205), 0.092, 0.106, 0.058, DK, "shL", rot=(0, sg(-1, 20), 0), cresta=0.006, prio=1.2)
-    rv([(x - 0.045, s * 0.088, 1.212) for s in (1, -1)], "shL", 0.006, d=(-0.5, 0, 0.6)); cinta("shL", 1.105, ancho=0.022, mat="nailon", hebilla=-0.4)
     for sd in LADOS:
-        antebrazo(sd, DK, A, banda_=(A, "plastico")); rodillera(sd, DK, A)
-        for zz in (0.345, 0.305, 0.265): cinta("kn" + lado(sd), zz, A if zz == 0.305 else BONE, ancho=0.013, mat="lona", grosor=0.003)
-    thigh(-1, OLIVA)
+        b = "sh" + lado(sd); k = 1.06 if sd < 0 else 0.94; x = sd * (e.SX + 0.012)   # la del lado de la correa es la grande
+        domo((x + sd * 0.016, 0, 1.165), 0.098 * k, 0.112 * k, 0.062, A if sd < 0 else DK, b, rot=(0, sg(sd, 34), 0), mat="espuma", prio=1.0); domo((x, 0, 1.205), 0.092 * k, 0.106 * k, 0.058, DK if sd < 0 else A, b, rot=(0, sg(sd, 20), 0), cresta=0.006, prio=1.2)
+        rv([(x + sd * 0.045, s * 0.088 * k, 1.212) for s in (1, -1)], b, 0.006, d=(sd * 0.5, 0, 0.6)); cinta(b, 1.105, ancho=0.022, mat="nailon", hebilla=0.4 * sd)
+        m = concha("th" + lado(sd), lambda u: 0.57 + 0.025 * abs(2 * u - 1) ** 2, lambda u: 0.735 - 0.012 * abs(2 * u - 1) ** 2, sg(sd, -38), sg(sd, 52), DK, g=0.010, sep=0.004, nu=10, nv=7, mat="espuma", recto=True)   # muslera acolchada
+        franja(m, 0.632, 0.652, A, 0.05, 0.95, g=0.003, nu=11, mat="plastico"); cinta("th" + lado(sd), 0.7, ancho=0.018, mat="nailon", grosor=0.003); cinta("th" + lado(sd), 0.6, ancho=0.018, mat="nailon", grosor=0.003)
 
 
 # ------------------------------------------------------------------ 3 · ROMPEFILAS
@@ -242,14 +249,14 @@ def faldon(side, col, mat, placa=None):
 def rompefilas():
     A, T = e.A, "#17171a"; colas(3, 0.42); flechas()
     for sd in LADOS:
-        b = lado(sd); pt, Rm, c = neumatico(sd, T, 1.0)
+        b = lado(sd); pt, Rm, c = neumatico(sd, T, 1.08)
         domo((sd * (e.SX + 0.034), 0, 1.142), 0.094, 0.118, 0.046, STEEL, "sh" + b, rot=(0, sg(sd, 38), 0), mat="chapa", prio=1.1)   # base de acero que asoma bajo el neumático
         for deg in (-78, -38, 38, 78): rv([tuple(pt(deg, sd * 1.02, -0.022))], "sh" + b, 0.0075, d=tuple(Rm @ Vector((sd, 0, 0))))
         for deg in (-40, 0, 40):   # púas: pernos con punta atornillados a la banda de rodado
             p = pt(deg, 0.0, 0.004); d = (p - c).normalized(); q = d.to_track_quat("Z", "Y")
             pieza(F(8).cil(p - d * 0.004, p + d * 0.01, 0.014), "#6f757c", "sh" + b, "chapa"); pieza(F().torno([(0.0095, 0.0), (0.006, 0.02), (0, 0.05)], c=tuple(p + d * 0.008), n=7, rot=q), "#b9bcc0", "sh" + b, "cromo", liso=True)
         cinta("sh" + b, 1.085, ancho=0.026, mat="cuero", hebilla=0.35 * sd)
-        rodillera(sd, T, None, mat="goma", dibujo=True); canillera(sd, STEEL, A, mat="chapa"); faldon(sd, STEEL, "chapa", "#d8d4c6" if sd > 0 else None)
+        faldon(sd, STEEL, "chapa", "#d8d4c6" if sd > 0 else None)
     p = pt(96, 0.0, 0.03); plate((p.x, p.y + 0.012, p.z - 0.02), "shL", "#d9b23a", rot=(RAD(8), 0, RAD(8)))   # patente que cuelga del neumático izquierdo... (queda por delante)
     # torso
     def franja(p, nrm):   # brochazo naranja en diagonal sobre el acero
@@ -264,7 +271,9 @@ def rompefilas():
     for zz in (1.215, 1.115):
         for a0, a1 in ((58, 128), (232, 302)): cinta("chest", zz, ancho=0.028, mat="cuero", a0=RAD(a0), a1=RAD(a1), cx=0.0, rmax=0.32)
     # brazos: acero en los dos; el derecho lleva el resorte, el izquierdo la señal
-    for sd in LADOS: antebrazo(sd, STEEL, T, mat="chapa", g=0.007)
+    P = dict(a=STEEL, b=T, v=A, mat="chapa", matb="goma", mv="pintura", em="rayo", peligro=True); t = R.cabeza_arbol(); R.conjunto(P, 3, "brazo pierna bota"); R.cinto(P, 3, frente_=False)
+    R.casco(dict(P, v="#6f757c", mv="chapa"), 3, 46, 8, -14, t, dict(nervios=(-0.02, 0.05, 3))); R.mejillas(dict(P, v="#6f757c", b=STEEL, matb="chapa", mv="chapa"), tree=t); R.cresta(T, t, 8, 165, 0.036, 0.04, mat="goma", forma=lambda q: 0.75 + 0.25 * (int(q * 14) % 2))
+    for sd in LADOS: R.orejera(sd, 0.03, "#6f757c", STEEL, t, mat="chapa", sale=0.014); R.codo(sd, dict(P, b=STEEL, matb="chapa"), 3)
     x, y, r = eje("elR", 0.84, 0.06); rr = min(0.061, r + 0.016)
     tube([(x + rr * math.cos(a), y + rr * math.sin(a), 0.79 + 0.1 * i / 44) for i, a in ((i, i * PI2 / 11) for i in range(45))], 0.0042, "#8a9098", "elR", mat="cromo", n=1, lados=5)
     senal()
@@ -281,14 +290,15 @@ def bufanda():
 
 
 def relampago():
-    A = e.A; flechas(); bufanda()
+    A = e.A; flechas(); bufanda(); PE = dict(a=A, b=CB, v=BONE, mat="esmalte", matb="polimero", em="rayo"); t = R.cabeza_arbol()
+    R.casco(PE, 4, 40, 4, -26, t, dict(galon=[(0.02, 0.016, 0.3, CB), (0.0, 0.006, 0.3, BONE)])); R.cresta(CB, t, 25, 185, 0.018, 0.06, mat="polimero", forma=lambda q: 0.15 + 0.85 * ss(0, 0.8, q)); R.mejillas(PE, tree=t); R.cinto(PE, 4)
+    for sd in LADOS: R.orejera(sd, 0.032, CB, A, t, mat="polimero", luz=True, sale=0.014)
     for sd in LADOS:
         b = lado(sd); x = sd * (e.SX + 0.016)
-        domo((x + sd * 0.02, -0.006, 1.168), 0.1, 0.112, 0.06, BONE, "sh" + b, rot=(0, sg(sd, 34), 0), cola=0.28, mat="plastico", prio=1.0)
-        domo((x, -0.004, 1.208), 0.094, 0.106, 0.058, A, "sh" + b, rot=(0, sg(sd, 20), 0), cresta=0.008, cola=0.4, mat="plastico", prio=1.25)
+        domo((x + sd * 0.02, -0.006, 1.168), 0.112, 0.122, 0.066, BONE, "sh" + b, rot=(0, sg(sd, 34), 0), cola=0.28, mat="plastico", prio=1.0)
+        domo((x, -0.004, 1.208), 0.106, 0.116, 0.066, A, "sh" + b, rot=(0, sg(sd, 20), 0), cresta=0.008, cola=0.4, mat="plastico", prio=1.25)
         lbind((x - sd * 0.01, 0.097, 1.223), "sh" + b, 0.007); cinta("sh" + b, 1.1, ancho=0.022, mat="nailon", hebilla=0.35 * sd)
-        antebrazo(sd, A, BONE, mat="plastico", banda_=(CB, "polimero")); rodillera(sd, A, BONE, mat="plastico")
-        o = canillera(sd, A, BONE, mat="plastico", banda_=(CB, "polimero")); p_, d_ = o.pt(0.5, 0.8, 0.002); lbind(tuple(p_), "kn" + b, 0.006, d=tuple(d_))
+        R.conjunto(PE, 4, "brazo codo pierna bota", (sd,)); o = R.tubo("kn" + b, 0.36, 0.382, -14, 14, CB, g=0.004, sep=0.014, nu=6, nv=4); p_, d_ = o.pt(0.5, 0.5, 0.002); lbind(tuple(p_), "kn" + b, 0.006, d=tuple(d_))
         # muslera delantera
         bn = "th" + b; fu = (lambda u: u) if sd > 0 else (lambda u: 1 - u); V_ = lambda u: 0.085 * abs(fu(u) - 0.4) / 0.6
         m = concha(bn, lambda u: 0.555 + 0.03 * abs(2 * u - 1) ** 2, lambda u: 0.745 - 0.015 * abs(2 * u - 1) ** 2, sg(sd, -42), sg(sd, 70), A, g=0.011, sep=0.004, nu=12, nv=8, mat="plastico", recto=True, bulto=lambda u, v: 0.005 * max(0.0, 1 - abs(u - 0.4 if sd > 0 else u - 0.6) / 0.1))
@@ -331,12 +341,12 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
 
 
 C.recetas = recetas
-GRUPO = {1: "12", 2: "12", 3: "3", 4: "4"}
+GRUPO = {1: "1", 2: "2", 3: "3", 4: "4"}
 
 
 def hace(n, SAL):
     v = "atleta"; bpy.ops.wm.read_factory_settings(use_empty=True); G = C.lee(os.path.join(REPO, "modelos", "p_%s.glb" % v)); empieza(v, n, G); niveles.mas(v); atleta(n)
-    L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "1024")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
+    L.TEXTURA = 0 if os.environ.get("CV_SIN_HORNEAR") else int(os.environ.get("CV_TEXTURA", "2048")); L.LADOS = {"color": L.TEXTURA, "relieve": L.TEXTURA, "material": L.TEXTURA // 2}; L.SEM, L.LADO = (3.0, 1.0, 7.0), 0.0
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n])}
     L.terminar(os.path.join(SAL, "t_%s_%d.glb" % (v, n)), extras=ex, mugre=0.3 if n < 4 else 0.12); print("## atleta %d · %d triángulos · %d huesos · cuelgan %s" % (n, sum(len(p.bm.faces) for p in L.PARTES), len(L.ORDEN), [c["h"][0] for c in e.cuelgan]))
 
@@ -345,6 +355,6 @@ if __name__ == "__main__":
     a = sys.argv[1:]; SAL = os.path.abspath(a[0]); os.makedirs(SAL, exist_ok=True)
     if len(a) > 2 and a[2] == "color":
         G = C.lee(os.path.join(REPO, "modelos", "p_atleta.glb"))
-        for g in ("12", "3", "4"): C.pinta(G, "atleta", int(g[-1]), os.path.join(SAL, "c_atleta_%s.webp" % g))
+        for g in "1234": C.pinta(G, "atleta", int(g[-1]), os.path.join(SAL, "c_atleta_%s.webp" % g))
     else:
         for n in (a[1] if len(a) > 1 else "1234"): hace(int(n), SAL)

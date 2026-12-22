@@ -170,7 +170,7 @@ const ROPA={neutra:0.85,tope:{value:0.8},sat:{value:1.3},cinta:{value:1},
   glsl:`vec3 cvRopaLuz(vec3 c,float n){return mix(c,vec3(dot(c,vec3(.299,.587,.114))),n);}
 vec3 cvRopaTela(vec3 luz,vec3 tela,float n,float tope){vec3 i=cvRopaLuz(luz/max(tela,vec3(.002)),n);float l=dot(i,vec3(.299,.587,.114))/pow(tope,2.2);return tela*i/pow(1.+l*l*l,1./3.);}
 `};
-function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: piezas de los trajes, que no tapan la mira (trajeMira) · piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
+function matPiel(g,piel,brillo,ropa=piel!==false,tela=false){ // tela: piezas con paños que ondean (trajeOnda) · piel=false: malla rígida sin huesos (manos de la primera persona) · brillo: cuánto alumbran sus luces (muebles de la base; sin él, las manos van apagadas) · ropa: conserva su color bajo cualquier luz
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
@@ -181,8 +181,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
   if(piel===false&&brillo==null)m.color.setScalar(0.8);
   m.onBeforeCompile=sh=>{sh.uniforms.cvBrillo={value:brillo!=null?brillo:piel===false?0.3:PGLB.brillo};m.userData.br=sh.uniforms.cvBrillo;sh.uniforms.cvBorde={value:piel===false?0:PGLB.borde};
     sh.uniforms.cvRopa={value:ropa?ROPA.neutra:0};sh.uniforms.cvTope=ROPA.tope;sh.uniforms.cvSat=ROPA.sat;sh.uniforms.cvCinta=ropa?ROPA.cinta:{value:1};
-    if(calado&&g.attributes.cvTela){sh.uniforms.cvOnda=TRAJE.onda;sh.vertexShader=TRAJE_ONDA_GLSL(sh.vertexShader);}
-    if(calado){sh.uniforms.cvHueco=TRAJE.hueco;sh.uniforms.cvRadio=TRAJE.radio;sh.uniforms.cvMedio=TRAJE.medio;}
+    if(tela&&g.attributes.cvTela){sh.uniforms.cvOnda=TRAJE.onda;sh.vertexShader=TRAJE_ONDA_GLSL(sh.vertexShader);}
     sh.fragmentShader="uniform float cvBrillo,cvBorde,cvRopa,cvTope,cvSat,cvCinta;\n"+ROPA.glsl+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo*cvCinta;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;")
@@ -190,10 +189,8 @@ function matPiel(g,piel,brillo,ropa=piel!==false,calado=false){ // calado: pieza
  reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseContribution,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
 vec3 totalDiffuse =`)
-      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=cvLin(cvRopaLuz(cvGam(gl_FragColor.rgb),1.-cvSat));\n#include <tonemapping_fragment>");
-    if(calado)sh.fragmentShader="uniform float cvHueco,cvRadio;uniform vec2 cvMedio;\n"+sh.fragmentShader.replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
- if(vViewPosition.z<cvHueco){float q=smoothstep(cvRadio*1.3,cvRadio*.7,distance(gl_FragCoord.xy,cvMedio))*.9;vec2 p=mod(floor(gl_FragCoord.xy),2.);if(q>(p.x+2.*mod(p.x+p.y,2.)+.5)/4.)discard;}`);};
-  if(calado)m.customProgramCacheKey=()=>"calado";
+      .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=cvLin(cvRopaLuz(cvGam(gl_FragColor.rgb),1.-cvSat));\n#include <tonemapping_fragment>");};
+  if(tela)m.customProgramCacheKey=()=>"tela";
   const abre=[g.userData.antes];
   const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
     t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));abre.push(t.image.decode().then(()=>{t.needsUpdate=true;})); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla
