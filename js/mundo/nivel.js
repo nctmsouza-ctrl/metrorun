@@ -5,6 +5,7 @@
 const WX0=-1045,WX1=900,WZ0=-610,WZ1=475,WCX=(WX0+WX1)/2,WCZ=(WZ0+WZ1)/2,WW=WX1-WX0,WD=WZ1-WZ0;
 const boxes=[];const mmShapes=[];
 // excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)
+if(PRUEBA&&PRUEBA.includes("real")){const E=CONFIG.estanque;E.hoyo=E.real.hoyo;Object.assign(CONFIG.noche.zonas.find(z=>z.id==="bombeo"),E.real.jefe.centro);} // la Cámara de Bombeo va en otro lugar que en el mapa viejo
 const HOYOS=[CONFIG.estanque.hoyo];
 // la explanada hundida de la Plaza Mayor real: un hoyo a cielo abierto, con suelo transitable bajo cero
 const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo,CONFIG.piscinaReal.hoyo);

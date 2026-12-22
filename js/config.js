@@ -1094,6 +1094,10 @@ const CONFIG = {
      El agua alcanza para dos piscinas a la mitad: se pasa de una a otra con las compuertas. Metros y segundos ---- */
   estanque: {
     hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
+    // dónde va en el Maipú real (nivel.js lo pone): la explanada despejada de La Colonia. Para moverlo basta cambiar esto: necesita 44 × 24 m libres y 4 m al norte para la salida.
+    // jefe: por dónde anda El Ahogado ahí. tapas: alcantarillas, en lugares abiertos alrededor del pozo
+    real: { hoyo: { x0: 36, x1: 80, z0: 190, z1: 214 },
+      jefe: { centro: { x: 58, z: 202 }, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]], pruebaEn: { x: 22, y: 0.2, z: 214 } } },
     balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
     nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
     velAgua: 0.55,              // m/s al abrir una compuerta

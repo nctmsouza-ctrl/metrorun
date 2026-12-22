@@ -27,6 +27,7 @@ CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta
     reves: { alcance: 6.6, aviso: 0.45, abre: 1.6, dano: 18, empuje: 9 }, palma: { aviso: 0.75, llega: 3, max: 13, vel: 9, alto: 0.7, dano: 18 },
     bucea: { vel: 11, dura: 2.5, aviso: 0.85 }, chorro: { aviso: 0.55, dura: 1.3, largo: 16, barre: 2, dano: 20 },
     pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado
+if(CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo)Object.assign(CONFIG.jefeAhogado,CONFIG.estanque.real.jefe); // en el Maipú real, donde está el pozo
 const AHO=CONFIG.jefeAhogado;
 const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro"];
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
