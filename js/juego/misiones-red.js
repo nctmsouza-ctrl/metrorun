@@ -12,9 +12,10 @@ function redMisiones(mi,me){
   if(mi.alijo)alijoRed(mi.alijo);
   if(mi.bultos)bultosRed(mi.bultos);
   if(mi.torre){
-    const {cargas,vidas,...t}=mi.torre;
+    const {cargas,vidas,votos,...t}=mi.torre;
     Object.assign(a,t);
     a.cargas=new Map(cargas.map(([id,b])=>[misMio(id),b]));
+    a.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));
     a.accesos.forEach((c,i)=>{c.vida=vidas[i];c.avisado=c.vida<AVZ.C.accesoVida*0.4;avzCaja(a,c);});
     avanzadaSegura(a);
   }

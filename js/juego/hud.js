@@ -518,7 +518,7 @@ function startGame(resume=false){
     }
   }
   introEmpezar(resume);
-  if(pesPide())pesProbar();else if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
+  if(luzPide())luzProbar();else if(pesPide())pesProbar();else if(ariPide())arieteProbar();else if(jefePide()==="sudario")sudarioProbar();else if(jefePide())JEFX[jefePide()].probar();
 }
 // qué dice "Continuar": con quién y dónde (también lo rehace menu.js al cambiar de personaje)
 function continuaTexto(){

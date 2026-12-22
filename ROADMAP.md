@@ -23,7 +23,8 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 3. Texturas con fotos: en todos los edificios, calles, veredas, bandejones, techos, barandas y Templo, y luz en espacio lineal (2026-12-22), por jugar (`docs/arte-y-sonido.md`).
 4. La Hora Punta: solo jefa, sale a las 7-9 y 18-20 en la boca de Pajaritos (su misión se sacó el 2026-12-21); por jugar.
 5. Lo definido y por hacer: salas con niveles (enfermería, infección, taller, trueque y los dos rescates ya están, por jugar), base PM-01 por zonas (los 5 pasos hechos el 2026-12-21, por jugar), tablero de misiones (hecho el 2026-12-21, por jugar), campaña de 5 misiones, grupos con líder (`docs/refugio-y-campana.md`, `combate.md`, `enemigos.md`).
-6. Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en bruto en main, por jugar (`?mision=conductor`; `docs/refugio-y-campana.md`).
+6. Primera hora (2026-12-22, por jugar): Catalina antes que la torre, notas de los runners, puertas trancadas por dentro, voto de la luz (`?mision=voto`) y la enfermería que se enciende. Sigue: las misiones de la campaña, una a la vez.
+   Misión 2 «Último turno», rescate del conductor, se abre al ganar la torre médica: en main con la decisión de Los Topos (quitarles la zapata o cambiarla), por jugar (`?mision=conductor-topos`; `docs/refugio-y-campana.md`).
 7. La noche más difícil (enemigos, escuadrones, eventos, zonas y pieza de refuerzo): hecha, por jugar (`docs/enemigos.md`).
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).

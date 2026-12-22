@@ -8,28 +8,36 @@
 const RUBEN_GUION={
   salida_base:{voz:1,txt:"Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?"},
   // la vocación, en PM-01 (vocacion-ruben.js). Solo escritas
-  oficio_aqui:{txt:"Y tú traes puesto el filtro de Elías. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
-  oficio_ven:{txt:"Tú, con el filtro de Elías. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
+  oficio_aqui:{txt:"Y tú traes puesto el filtro de Elisa. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
+  oficio_ven:{txt:"Tú, con el filtro de Elisa. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
   oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
   oficio_afuera:{txt:"Oye, sin oficio ahí afuera no duras. Baja a PM-01 y habla conmigo: te paso un traje."},
   tablero:{txt:"Y ahora qué, me vas a decir. Al otro lado de la mesa está el tablero, con todo lo que falta por hacer. Elige una y te la marco en el mapa."},
-  // misión 1: la torre médica
-  asigna_torre:{txt:"Primera pega: la torre médica del mall grande. Está sin corriente. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
+  notas:{txt:"Cada uno dejó algo a medias. Aquí nadie se muere con todo listo, fíjate."},
+  // primero Catalina (rescates.js), después la torre médica
+  asigna_catalina:{txt:CONFIG.rescates.quienes.medica.pide+" Tráiganla."},
+  asigna_torre:{txt:"Ahora falta la luz. La torre médica del mall grande tiene un generador parado. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
   rumbo_torre:{voz:1,txt:"Búsquense un cafecito, sí, pero del bueno. Si no es de tarro, se los puedo pagar bien."},
   entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
   piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querís fiesta."},
-  torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Buena pega."},
+  torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Oigan, y esas puertas... No, nada. Después."},
+  voto_luz:{txt:"Alcanza para un solo lado. Decidan ustedes, que yo después reclamo igual."},
+  luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},
+  luz_vuelta:{txt:"Mira cómo quedó. Ahora se ve toda la mugre que teníamos."},
   // misión 2, «Último turno»: el conductor (conductor-vista.js). Solo escritas
   asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren por el final del andén."},
   co_entra:{txt:"Ese golpeteo viene del tren varado, 150 metros adentro. Todavía le parpadea una baliza: síganla con la linterna y sin hacer ruido."},
-  co_sitio:{urge:1,txt:"Los Topos. Viven de lo que le sacan a los trenes, y tienen cercada la cabina. Cúbranse."},
+  co_sitio:{urge:1,txt:"Los Topos. Acá siempre se dijo que son ladrones, y no se me ocurrió dudarlo. Tienen cercada la cabina. Cúbranse."},
   co_ola:{urge:1,txt:"Con ese ruido despertaron al túnel. ¡Vienen por los dos lados!"},
   co_limpio:{txt:"No se mueve nadie más. Abran la cabina, con cariño."},
   co_escolta:{txt:"Tráiganlo a PM-01. Camina a paso de domingo y no se mueve si lo dejan solo, así que péguensele."},
   co_muere:{urge:1,txt:"Lo perdimos... No, esperen: sigue golpeando. Se volvió a encerrar en la cabina."},
-  co_pide:{txt:"Dice que el tren anda. Le faltan dos cosas: sacar los tres derrumbes de la vía y una zapata colectora, que tienen Los Topos en la subestación del fondo."},
-  co_campo:{urge:1,txt:"Ese es el campamento. Están todos en casa. La zapata tiene que estar en el mesón."},
+  co_pide:{txt:"Dice que el tren anda. Le faltan dos cosas: sacar los tres derrumbes de la vía y una zapata colectora. Hay una en la subestación del fondo, donde se meten Los Topos."},
+  co_campo:{urge:1,txt:"Esa es la subestación, y no está vacía. La zapata tiene que estar por ahí. Miren bien antes de entrar."},
   co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
+  co_trato:{txt:"Toda la vida diciéndoles ladrones y era una casa. Me lo trago yo solo, no se preocupen."},
+  co_quita:{txt:"La tienen. Y se les apagó todo, ¿cierto? Yo les decía ladrones a ellos... Ya. Tráiganla."},
+  asigna_bombeo:{txt:"Lo que sigue en el tablero es la nota de Marín: la bomba de la Cámara 3, a medio armar. Vayan cuando quieran, que el agua todavía alcanza."},
   co_listo:{txt:"Vía libre y zapata puesta. Háblenle en el andén: quiere probarlo."},
   co_vence:{txt:"Un tren andando en la Línea 5. Yo no lloro, es el polvo. Don Washington se queda con nosotros."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
@@ -102,12 +110,17 @@ function rubenRadioNueva(){
 const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
 function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
-function rubenAsigna(){ // la que toca ahora
+const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
+function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno» y la Cámara de Bombeo
   if(!rubenCampana())return;
-  if(!rubenTorreGanada()){rubenDice("asigna_torre");rubenDice("rumbo_torre");}
+  if(!rubenTorreGanada()){
+    if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera)rubenDice("asigna_catalina");return;}
+    rubenDice("asigna_torre");rubenDice("rumbo_torre");
+  }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
+  else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
 }
-function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");rubenAsigna();}}
+function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}
 // en qué piso de la torre médica está: 0 es la entrada y la escala; null, afuera o en la azotea
 function rubenPiso(s){
   const y=ptSuelo(s.x,s.z,s.y),e=s.x-25,n=12-s.z,[e0,n0,e1,n1]=PJ_NUCLEO;

@@ -1,9 +1,9 @@
 /* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (43 s). Tiempos en segundos de INT.t:
-     0   desde mis ojos: Elías me despierta       8   de lejos: él conmigo, los otros cuatro sosteniendo la línea
+     0   desde mis ojos: Elisa me despierta       8   de lejos: ella conmigo, los otros cuatro sosteniendo la línea
      13  me saca el filtro muerto, me pone el suyo y la inyección      22  se para, deja su credencial y mira a los cinco
      26  cada jefe mata a uno de los cuatro (CONFIG.intro.caen, intro-cuadrilla.js)
-     33  Elías corre hacia ellos para que lo sigan  36,6  La Hora Punta lo bota y lo devoran      40,4  de pie y solo: la cámara llega a donde se juega
-   Las manos de Elías llegan al punto exacto (introManos): nada flota ni se empuja el pecho. Dónde está él desde que se para lo dice introElias (intro.js): ellas van al mismo punto
+     33  Elisa corre hacia ellos para que la sigan  36,6  La Hora Punta la bota y la devoran      40,4  de pie y solo: la cámara llega a donde se juega
+   Las manos de Elisa llegan al punto exacto (introManos): nada flota ni se empuja el pecho. Dónde está ella desde que se para lo dice introElias (intro.js): ellas van al mismo punto
    en todos los PC. Lo que se siente en pantalla (párpados, sordera) está en intro-vista.js. Lo de cine: foco por toma (CINE_FX, postproceso.js), su bengala roja que alumbra
    (introLuz) y ceniza en el aire. Solo navegador. Script clásico. */
 "use strict";
@@ -65,7 +65,7 @@ function introYoGesto(t){
     shLX:0.04+0.35*ag+0.12*vivo,shRX:-0.03+0.05*r+0.4*ag+0.25*vivo*s((t-23)/0.6),shLZ:-0.42-0.12*ag,shRZ:0.36+0.05*r+0.15*ag,elL:0.14+0.5*ag+0.2*vivo,elR:0.25+0.6*ag+0.5*vivo*s((t-23)/0.6),
     thLX:0.04+0.1*vivo*(1+b),thRX:0.16+0.25*ag+0.15*vivo,thLZ:-0.13,thRZ:0.16,knL:0.06+0.25*vivo*(1+b),knR:0.3+0.35*ag+0.2*vivo,anL:-0.35,anR:-0.3}};
 }
-/* ---- las manos de Elías mientras está sobre mí ---- cada una va a un punto del mundo; lo que sostiene va pegado a ella
+/* ---- las manos de Elisa mientras está sobre mí ---- cada una va a un punto del mundo; lo que sostiene va pegado a ella
      0     me remece del hombro y me afirma la cara        8     dos dedos en el cuello
      13    una me saca el filtro muerto y lo bota; la otra se saca el suyo        13,9  lo trae a mi cara, lo toman las dos, un cuarto de vuelta y calza
      16,4  saca la jeringa del chaleco, la muestra, la clava y la saca            con la otra me afirma el hombro */

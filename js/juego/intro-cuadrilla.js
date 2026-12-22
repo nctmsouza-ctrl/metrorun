@@ -1,17 +1,20 @@
-/* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elías (atleta) y otros cuatro, cada uno de una vocación.
+/* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elisa (atleta) y otros cuatro, cada uno de una vocación.
    Sostienen la línea a tiros mientras él lo reanima, y cada jefe mata a uno: quién, dónde y cuándo está en CONFIG.intro.caen (introCaeEn, intro.js), igual para
    todos los PC; el jefe llega hasta ahí en introJefe. Al que le pegan vuela, y al caer su cuerpo queda suelto (personajes-ragdoll.js).
    También van aquí las manos que alcanzan un punto exacto (introAlcanza) y el tablero con sus credenciales en PM-01. Solo navegador. Script clásico. */
 "use strict";
-const INT_JEFE_DE=["ariete","tendido","ahogado","sudario"]; // al primero lo mata el Ariete, y así. A Elías, La Hora Punta
+const INT_JEFE_DE=["ariete","tendido","ahogado","sudario"]; // al primero lo mata el Ariete, y así. A Elisa, La Hora Punta
 const INT_ES={ariete:e=>e.ari,tendido:e=>e.ten,ahogado:e=>e.aho,sudario:e=>e.sud};
-const INT_LIDER="ELÍAS CATALÁN";
-// cómo se le dice, nombre completo y lo que se cuenta. A Marín, por el apellido: Rubén es el de la radio
+const INT_LIDER="ELISA CATALÁN";
+// cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen misión todavía quedan pendientes).
+// A Marín, por el apellido: Rubén es el de la radio
 const INT_RUNNER={
-  ingeniero:["MANUEL","MANUEL MOLINA","Dejó andando el compresor antes de salir. Sigue andando."],
-  medica:["MARÍN","RUBÉN MARÍN","Siempre salía al final, por si alguien se quedaba atrás."],
-  grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha del portón la pintó él. Decía que alguien la iba a necesitar."],
-  cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía."]};
+  ingeniero:["MANUEL","MANUEL MOLINA","Dejó andando el compresor antes de salir. Sigue andando.","Generador de la torre médica: fusibles y baterías"],
+  medica:["MARÍN","RUBÉN MARÍN","Siempre salía al final, por si alguien se quedaba atrás.","La bomba de la Cámara 3, a medio armar"],
+  grafitera:["ARIEL","ARIEL VILLANUEVA","La flecha del portón la pintó él. Decía que alguien la iba a necesitar.","Subir a la antena del Templo"],
+  cantante:["GIULIANO","GIULIANO DONOSO","Cantaba por la radio cuando venía de vuelta. Así sabíamos que venía.","Volver por el conductor"]};
+const INT_NOTA_LIDER="La llave de la reja la ando trayendo yo";
+const INT_LISTA={ingeniero:()=>rubenTorreGanada(),medica:()=>EV.e.fase===3,cantante:()=>CON.p.fase===CON_FASE.hecha}; // cuándo se cumple lo de cada uno
 // quiénes vienen: siempre los mismos cinco, porque el jugador todavía no tiene vocación. Así el tablero de PM-01 no cambia cuando elige una
 const introElenco=()=>({lider:"atleta",cuatro:["ingeniero","medica","grafitera","cantante"]});
 
@@ -113,22 +116,26 @@ function introCuaGolpe(k,x,y,z,ax,az){
 }
 
 /* ---- en PM-01: el tablero con las credenciales de los que no volvieron ---- */
-const INT_OFICIO={medica:"MÉDICO",grafitera:"GRAFITERO"}; // los cinco eran hombres
-const introCaidos=()=>{const E=introElenco();return[[E.lider,INT_LIDER,"Salía a buscar gente aunque no le tocara. Con ustedes fueron once."],...E.cuatro.map(v=>[v,INT_RUNNER[v][1],INT_RUNNER[v][2]])];};
+const INT_OFICIO={medica:"MÉDICO",grafitera:"GRAFITERO"}; // los otros cuatro eran hombres; Elisa es la atleta
+const introCaidos=()=>{const E=introElenco();return[[E.lider,INT_LIDER,"Salía a buscar gente aunque no le tocara. Con ustedes fueron once.",INT_NOTA_LIDER],...E.cuatro.map(v=>INT_RUNNER[v].slice(1)).map((q,i)=>[E.cuatro[i],...q])];};
+const introNotaLista=voc=>!!INT_LISTA[voc]?.();
+// las notas se tachan solas al cumplir (lo revisa updTablero, cada medio segundo)
+function introNotas(){const G=INT.g;if(!G?.tabPinta)return;const k=introCaidos().map(q=>+introNotaLista(q[0])).join();if(k!==G.tabNotas)G.tabPinta();}
 function introTablero(){
   const G=introArma(),T=INT_.tablero,cu=introElenco();if(G.tablero&&G.tableroDe===cu)return G.tablero;
   if(G.tablero){G.tablero.removeFromParent();G.tabTex.dispose();}
   const g=G.tablero=new THREE.Group(),cv=document.createElement("canvas"),C=cv.getContext("2d"),tex=G.tabTex=new THREE.CanvasTexture(cv);G.tableroDe=cu;cv.width=1024;cv.height=600;tex.anisotropy=8;
   const pinta=()=>{
     C.fillStyle="#3a342b";C.fillRect(0,0,1024,600);C.strokeStyle="#1d1a16";C.lineWidth=18;C.strokeRect(9,9,1006,582);
-    C.fillStyle="#d9c9a0";C.font="700 54px sans-serif";C.textAlign="center";C.fillText("RUNNERS · PM-01",512,86);
-    introCaidos().forEach(([voc,nom],i)=>{
-      const x=40+i*159,y=150+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
+    C.fillStyle="#d9c9a0";C.font="700 54px sans-serif";C.textAlign="center";C.fillText("RUNNERS · PM-01",512,70);G.tabNotas=introCaidos().map(q=>+introNotaLista(q[0])).join();
+    introCaidos().forEach(([voc,nom,,nota],i)=>{
+      const x=40+i*159,y=112+(i%2)*14;C.save();C.translate(x+72,y);C.rotate((i%3-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
       C.fillStyle="#e4dcc6";C.fillRect(-70,0,140,300);C.fillStyle=vocInfo(voc).color;C.fillRect(-70,0,140,34);C.fillStyle="#1b1814";C.font="700 19px sans-serif";C.fillText(INT_OFICIO[voc]||vocInfo(voc).nombre.toUpperCase(),0,24);
       const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
-      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText("NO VOLVIÓ",0,278);C.restore();
+      C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText("NO VOLVIÓ",0,272);introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
     });
-    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,150,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";C.fillText("TÚ",916,312);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,548);tex.needsUpdate=true;};
+    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";C.fillText("TÚ",916,274);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
+  G.tabPinta=pinta;
   for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src=vocInfo(voc).icono;}
   pinta();
   const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85}),caja=(w,h,d,x,y,z,M)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;},fi=m(0x4b4a45);
@@ -136,4 +143,16 @@ function introTablero(){
   caja(1.72,1.02,0.035,0,1.36,0,m(0x2a251e));const f=new THREE.Mesh(new THREE.PlaneGeometry(1.66,0.97),new THREE.MeshStandardMaterial({map:tex,roughness:0.9,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.18}));f.position.set(0,1.36,0.02);g.add(f);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);return g;
 }
-function introCredencial(){const L=introCaidos(),n=INT.cred=((INT.cred??-1)+1)%L.length;radio(L[n][2],L[n][2],"#d9c9a0",L[n][1]);}
+// papelito a mano, pinchado al pie de la credencial (0,0: el gancho). Cumplido: tachado y con timbre
+function introNotaPinta(C,txt,lista,i){
+  C.save();C.translate(2,284);C.rotate((i%2?-1:1)*0.045);C.fillStyle="rgba(0,0,0,.35)";C.fillRect(-62,4,130,104);C.fillStyle=lista?"#b9ae8c":"#ddd0a0";C.fillRect(-66,0,130,104);
+  C.fillStyle="#8a2b22";C.beginPath();C.arc(0,7,5,0,6.3);C.fill();C.fillStyle=C.strokeStyle="#23304a";C.font="600 18px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";C.textAlign="left";
+  tabRenglones(C,txt,118).slice(0,4).forEach((r,n)=>{const y=31+n*21;C.fillText(r,-60,y,120);if(lista){C.lineWidth=2.5;C.beginPath();C.moveTo(-61,y-5);C.lineTo(-58+Math.min(120,C.measureText(r).width),y-8);C.stroke();}});
+  if(lista){C.translate(16,70);C.rotate(-0.22);C.globalAlpha=0.85;C.strokeStyle=C.fillStyle="#8a2b22";C.lineWidth=4;C.strokeRect(-42,-17,84,32);C.font="700 23px sans-serif";C.textAlign="center";C.fillText("LISTO",0,8);}
+  C.restore();
+}
+// cada E lee la de uno: quién era y lo que dejó a medias
+function introCredencial(){
+  const L=introCaidos(),n=INT.cred=((INT.cred??-1)+1)%L.length,[voc,nom,cuenta,nota]=L[n],t=cuenta+" Dejó una nota: «"+nota+"»."+(introNotaLista(voc)?" Está tachada.":"");
+  radio(t,t,"#d9c9a0",nom);if(rubenCampana())rubenDice("notas");
+}

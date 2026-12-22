@@ -54,7 +54,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,CON_PRUEBAS,CON_ENTRA,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -131,8 +131,9 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (sala.mundo.duelo) M.dueloPone(j, lugar);
     if (m.t === 'crear' && !sala.mundo.duelo && m.guardado && m.guardado.pm) M.pmPoner(j.st, M.PMR.pasos[0].a); // la dejó en el refugio
     if (m.t === 'crear' && !sala.mundo.duelo && M.CON_PRUEBAS.includes(m.mision)) { // ?mision=: directo a «Último turno»
-      sala.mundo.mis.conductor = M.conPrueba(m.mision);
-      M.pmPoner(j.st, m.mision === 'conductor' ? M.CON_ENTRA : [M.CN_.anden.x, M.CN_.anden.y + 0.05, M.CN_.anden.z + 2, Math.PI]);
+      sala.ensayo = true; // de prueba, como las de jefe: nadie guarda
+      sala.mundo.mis.conductor = M.conPrueba(m.mision, sala.mundo.alijo);
+      M.pmPoner(j.st, M.conPruebaEn(m.mision));
     }
     if (!sala.mundo.duelo) { j.inf = M.infeccionGuardada(m.inf); j.arm = M.armGuardado(m.arm); } // lo que trae su personaje, entre a la partida que entre
     const I = sala.mundo.mis.intro; // partida nueva: despiertan en la plaza. El que llega con la huida andando, o después, aparece en el refugio
@@ -143,7 +144,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     if (sala.mundo.duelo) medir(ws);
     salas.set(sala.codigo, sala);
     M.interiores(todos(), true, 1500);
-    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, prueba: !!sala.mundo.prueba, ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: sala.mundo.duelo ? j.st.face : j.cam.yaw, hora: M.sudarioHora(sala.mundo), noc: M.nocheVer(sala.mundo) });
+    enviar(ws, { t: 'dentro', id: j.id, codigo: sala.codigo, max: cupo(sala), duelo: sala.mundo.duelo, prueba: !!(sala.mundo.prueba || sala.ensayo), ips: invitaciones(ws), puerto, P: M.P, paso: sala.paso, yo: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), yaw: sala.mundo.duelo ? j.st.face : j.cam.yaw, hora: M.sudarioHora(sala.mundo), noc: M.nocheVer(sala.mundo) });
     lista(sala);
     if (!reloj) { previo = performance.now(); resto = 0; reloj = setInterval(latido, 5); }
     return j;

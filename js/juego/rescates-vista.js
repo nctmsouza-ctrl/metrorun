@@ -32,6 +32,7 @@ function rescSuceso(e){
   else if(e.t==="llega"){ // en red, la llegada a PM-01 la avisa el servidor aparte (suceso "rescate")
     if(!enRed){ciclo.alijo.gente.push(e.o);tallerSuceso({t:"rescate",o:e.o},true);}
     if(enRed?e.xp:true)addXP(e.xp||RSC_.xp);sfx("recoge");cicloGuardar();
+    if(e.o==="medica"&&!rubenTorreGanada())rubenAsigna(); // ya hay doctora: ahora, la luz
   }
 }
 // Rubén cuenta del primero que falta, una vez por salida
@@ -40,14 +41,30 @@ function rescAvisa(dt){
   if(RESCV.dicho||(RESCV.calle+=dt)<RSC_.aviso||!rubenCampana())return;
   RESCV.dicho=true;
   const o=Object.keys(RESCV.p.q).find(o=>RESCV.p.q[o].f===RESC_FASE.espera);
-  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue)){const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
+  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue)){if(o==="medica"){rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
+}
+// el que Catalina atendía: tendido en el suelo, bajo una sábana, con una vía que ya no corre
+function rescPaciente(C,q){
+  const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,...o}),n=[18,40],G=new THREE.PlaneGeometry(0.98,2.02,...n),p=G.attributes.position;G.rotateX(-Math.PI/2);
+  // la forma del cuerpo de la cabeza (v=0) a los pies: [v, medio ancho, alto]
+  const F=[[0,0.1,0.02],[0.04,0.1,0.19],[0.1,0.1,0.21],[0.15,0.09,0.12],[0.2,0.24,0.2],[0.36,0.23,0.21],[0.5,0.2,0.17],[0.7,0.17,0.13],[0.87,0.13,0.1],[0.92,0.13,0.23],[0.97,0.12,0.2],[1,0.12,0.02]];
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),v=p.getZ(i)/2.02+0.5;let k=1;while(k<F.length-1&&v>F[k][0])k++;
+    const a=F[k-1],b=F[k],t=suave(clamp((v-a[0])/(b[0]-a[0]),0,1)),w=lerp(a[1],b[1],t),h=lerp(a[2],b[2],t),d=Math.max(0,Math.abs(x)-w);
+    p.setY(i,0.075+h*Math.exp(-d*d*90)*(1-0.25*Math.min(1,Math.abs(x)/w)**2)+0.006*Math.sin(x*31+v*17)+0.005*Math.sin(v*61-x*13));
+  }
+  G.computeVertexNormals();const s=new THREE.Mesh(G,m(0xa9a596,{side:THREE.DoubleSide})),c=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.07,1.96),m(0x3d4a40));c.position.y=0.035;
+  s.castShadow=s.receiveShadow=c.receiveShadow=true;g.add(s,c);
+  if(hasModel("prop_suero")){const G=glbGeometry("prop_suero"),o=new THREE.Mesh(G,matPiel(G,false,1.5));o.position.set(0.72,0,-0.7);o.castShadow=true;g.add(o);}
+  g.position.set(C.x,q.y,C.z);scene.add(g);return g;
 }
 // un cuadro (lo llama el bucle)
 function updRescates(dt){
   const p=RESCV.p;if(!started||!ciclo.on||!p.on)return;
   if(!enRed&&!paused)for(const e of rescPaso(p,dt,players,ciclo.alijo.gente))rescSuceso({...e,mio:true});
   if(!paused||enRed)rescAvisa(dt);
-  const calle=escenas.current==="superficie";
+  const calle=escenas.current==="superficie",M=RSC_.quienes.medica;
+  if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&!RESCV.paciente)RESCV.paciente=rescPaciente(M.paciente,M);
   for(const o in p.q){
     const q=p.q[o],v=RESCV.c[o],d=Math.hypot(q.x-st.x,q.z-st.z),ve=calle&&q.f!==RESC_FASE.casa&&d<(v&&v.K.player.visible?110:95);
     if(q.va){const k=Math.min(1,dt*7);q.x+=(q.va[0]-q.x)*k;q.y+=(q.va[1]-q.y)*k;q.z+=(q.va[2]-q.z)*k;}
@@ -61,7 +78,7 @@ function updRescates(dt){
     const s=v.s,k=Math.min(1,dt*10),salto=Math.hypot(q.x-s.x,q.z-s.z)>3,vx=salto?0:(q.x-s.x)/dt,vz=salto?0:(q.z-s.z)/dt;
     s.vx+=(vx-s.vx)*k;s.vz+=(vz-s.vz)*k;s.x=q.x;s.y=q.y;s.z=q.z;
     let g=q.g-s.face;while(g>Math.PI)g-=6.2832;while(g<-Math.PI)g+=6.2832;s.face+=g*k;
-    s.sigilo=q.f===RESC_FASE.ola||q.agacha; // asustado: agachado
+    s.sigilo=q.f===RESC_FASE.ola||q.agacha||o==="medica"&&q.f===RESC_FASE.espera; // asustado: agachado. Catalina, atendiendo a su paciente
     animarCuerpo(s,v.K,Math.min(dt,0.1),{ix:0,iz:Math.hypot(s.vx,s.vz)>0.5?1:0},s,false);
   }
 }

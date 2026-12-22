@@ -3,7 +3,7 @@
    calle sirven igual. Se entra por el andén de PM-01. Lo arma igual el servidor, solo con sus choques. Los derrumbes que se despejan son cajas aparte
    (TUNEL.cajas) que cada sala pone como las tiene. Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const CN_=CONFIG.conductor,TUNEL={on:false,ci:-1,cajas:[]};
+const CN_=CONFIG.conductor,TUNEL={on:false,ci:-1,cajas:[],tren:[],focos:[]}; // tren: el choque del varado · focos: las luces que se apagan o se prenden según lo que pase con Los Topos (topos-vista.js)
 const conX=l=>CN_.x+l,conZ=d=>CN_.z0-d,conD=s=>CN_.z0-s.z; // de (lado, d) a metros del juego y vuelta
 const enTunel=(x,z)=>x>CN_.x-CN_.camara.medio-1&&x<CN_.x+CN_.camara.medio+1&&z<CN_.z0+1&&z>CN_.z0-CN_.largo-CN_.camara.largo-1;
 const conDentro=s=>!s.pm&&enTunel(s.x,s.z);
@@ -27,14 +27,16 @@ function tunelArma(){
   for(let d=6;d<L;d+=12){for(const s of [-1,1])ve(s*(M-0.2),0,d,0.4,T.alto,0.7,SUCIO);ve(0,T.alto-0.4,d,2*M,0.4,0.7,SUCIO);} // costillas
   // dos vías
   for(const v of [-2.9,2.9]){for(const r of [-0.72,0.72])ve(v+r,0,L/2+4,0.08,0.16,L-8,RIEL);for(let d=1;d<L;d+=1.5)ve(v,0,d,2.3,0.07,0.28,DUR);}
-  // luces de emergencia: una de cada tres está muerta
-  for(let d=14,i=0;d<L;d+=16,i++){const s=i%2?1:-1,viva=i%3!==2,rojo=d>130&&d<185,c=rojo?0xff5a38:0xe8b878;ve(s*(M-0.15),3.5,d,0.14,0.16,0.9,viva?"e|"+hx(c):GRIS);if(viva)lightAt(c,conX(s*(M-0.9)),3.3,conZ(d),0.75);}
+  // luces de emergencia: una de cada tres está muerta. El foco lo dibuja topos-vista.js
+  const foco=(l,y,d,w,h,f,c,k,o)=>{let luz=null;if(k){lightAt(c,conX(l-Math.sign(l)*0.75),y-0.2,conZ(d),k);luz=LS[LS.length-1];luz.off=!!o.muerta;}TUNEL.focos.push({x:conX(l),y,z:conZ(d),w,h,f,c,luz,...o});};
+  for(let d=14,i=0;d<L;d+=16,i++){const s=i%2?1:-1,viva=i%3!==2,rojo=d>130&&d<185,c=rojo?0xff5a38:0xe8b878;foco(s*(M-0.15),3.58,d,0.14,0.16,0.9,c,0.75,{muerta:!viva});}
   // el tren varado, en la vía poniente: aquí solo su choque y las luces que lo dejan ver. El cuerpo lo arma conductor-vista.js
   const R=T.tren;
   for(let i=0;i<R.coches;i++){
-    addBox(conX(R.lado),0,conZ(R.d+R.coche/2+i*(R.coche+0.7)),R.ancho,R.alto,R.coche,"b");
-    if(i)addBox(conX(R.lado),0.4,conZ(R.d+i*(R.coche+0.7)-0.35),1.4,2.4,0.7,"b");
+    TUNEL.tren.push(addBox(conX(R.lado),0,conZ(R.d+R.coche/2+i*(R.coche+0.7)),R.ancho,R.alto,R.coche,"b"));
+    if(i)TUNEL.tren.push(addBox(conX(R.lado),0.4,conZ(R.d+i*(R.coche+0.7)-0.35),1.4,2.4,0.7,"b"));
   }
+  for(const b of TUNEL.tren)Object.assign(b,{movil:true,y00:b.y0,y11:b.y1}); // cuando el tren vuelve a andar, ya no está aquí
   for(const [l,y,d,k] of [[R.lado,2.6,R.d-3,1.1],[0.2,3,R.d+7,0.8],[0.2,3,R.d+25,0.7]])lightAt(0xffcf96,conX(l),y,conZ(d),k);
   // con qué cubrirse: carros de vía, tambores de cable y cajones. El lado por donde camina el conductor (3,4) queda libre
   for(const [l,d,w,h,f] of [[-3.4,22,2,1.1,3],[-1,60,1.4,1.2,1.4],[-4.6,64,1.6,1.4,1.8],[0.2,97,1.6,1.1,1.6],[-3.8,101,1.8,1.3,2.4],[0.4,128,1.8,1.15,1],[-3.6,131,2.2,1.2,1.2],[5.3,118,1,1.3,1.6],[5.2,188,1.3,1.2,1.6],[1.6,196,1.8,1.2,1.4],[-3,206,2.2,1.3,3],[4.4,214,1.6,1.2,1.6],[-1.6,224,1.8,1.1,1.2]])caja(l,0,d,w,h,f,(d|0)%2?FIERRO:k(0x54402c));
@@ -44,7 +46,18 @@ function tunelArma(){
   caja(CN_.zapata.lado+1.2,0,CN_.zapata.d+1.2,2.4,0.85,0.9,k(0x54402c));
   for(const [l,d] of [[-11,256],[11.2,257]])caja(l,0,d,1.6,0.5,2.2,k(0x3c4438)); // camastros
   fire(conX(-6),0,conZ(263),0.6,false);fire(conX(5.2),0,conZ(170),0.45,false);
-  for(const [l,d,c] of [[-6,262,0xff9a50],[7,252,0xe8b878],[-8,243,0xff5a38],[9,262,0xe8b878]])lightAt(c,conX(l),3.4,conZ(d),0.95);
+  lightAt(0xff9a50,conX(-6),3.4,conZ(262),0.95); // la fogata: es lo único que les queda si les quitan la zapata
+  // aquí vive gente: más camas con frazadas, ropa tendida y una olla al fuego
+  for(const [l,d] of [[11.7,253.6],[-11.9,263]])caja(l,0,d,1.6,0.5,2.2,k(0x3c4438));
+  const TELA=[k(0x7a3f34),k(0x3f5866),k(0x8a7a52)];
+  [[-11,256],[11.2,257],[11.7,253.6],[-11.9,263]].forEach(([l,d],i)=>{ve(l,0.5,d-0.3,1.64,0.09,1.5,TELA[i%3]);ve(l,0.5,d+0.8,1.1,0.14,0.4,TELA[2]);});
+  ve(6.2,2.2,259,7.6,0.03,0.03,DUR);[[3,0.6,0.8],[3.9,0.45,0.55],[4.8,0.7,0.95],[6.1,0.5,0.6],[7,0.35,0.45],[7.8,0.65,0.85],[8.9,0.4,0.5]].forEach(([l,w,h],i)=>ve(l,2.2-h,259,w,h,0.04,TELA[i%3]));
+  ve(-6,0.62,263,0.56,0.36,0.56,FIERRO);for(const s of [-1,1])ve(-6+s*0.42,0,263,0.06,1.25,0.06,FIERRO);ve(-6,1.2,263,0.9,0.05,0.05,FIERRO);ve(-6,0.95,263,0.03,0.28,0.03,FIERRO);
+  // el cable: de la zapata, en el mesón, al techo y de ahí a sus ampolletas
+  const zl=CN_.zapata.lado+1.2,zd=CN_.zapata.d+1.2,CABLE=k(0x1c1d1e);
+  ve(zl,0.95,zd,0.05,2.65,0.05,CABLE);ve((zl-8)/2,3.6,zd,zl+8,0.05,0.05,CABLE);ve(-8,3.6,(zd+243)/2,0.05,0.05,zd-243,CABLE);ve(-0.5,3.6,251,15,0.05,0.05,CABLE);
+  const amp=(l,d,k)=>{ve(l,3.4,d,0.03,0.2,0.03,CABLE);foco(l,3.32,d,0.13,0.16,0.13,0xffd08a,k,{campo:true});};
+  for(let l=-6;l<=9;l+=3)amp(l,zd,l===9?0.95:0);for(let l=-5;l<=7;l+=3)amp(l,251,l===7?0.95:0);for(const d of [244,248,257])amp(-8,d,d===244?0.95:0);
   // derrumbes: solo el choque; el cascote lo dibuja conductor-vista.js
   const D=T.derrumbe;
   TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true})); // movil: no cuenta en redHuella
@@ -54,8 +67,9 @@ function tunelArma(){
   // Los Topos: una comunidad más (humanos.js), que solo aparece cuando la misión la llama. mision: sin rondas, refuerzos ni eventos de la noche
   const pone=P=>P.map(([l,d,saco])=>{if(saco)sandbagRow(conX(l)-1.1,conZ(d)+1.2,conX(l)+1.1,conZ(d)+1.2,3);return{x:conX(l),z:conZ(d),f:Math.PI/2,saco:!!saco};});
   TUNEL.sitio=pone(T.sitio);TUNEL.campo=pone(T.campo.puestos);
+  TUNEL.vuelta=[...TUNEL.sitio.slice(0,4),...TUNEL.campo.slice(-3)]; // si les quitaron la zapata, también esperan en el túnel
   TUNEL.ci=COMUNIDADES.length;
-  COMUNIDADES.push({cfg:{id:"topos",mision:true,x:T.x,z:conZ(fin/2),lvl:T.topos.nivel[0],guardias:0,patrullas:[],ronda:[10,20],...T.topos},puestos:TUNEL.campo});
+  COMUNIDADES.push({cfg:{id:"topos",mision:true,x:T.x,z:conZ(fin/2),lvl:T.topos.nivel[0],guardias:0,patrullas:[],ronda:[10,20],paz:j=>conPaz(j),golpeado:(e,j)=>conRompe(e,j),...T.topos},puestos:TUNEL.campo});
   flushBatches();
 }
 if(!PRUEBA||PRUEBA.includes("real")||PRUEBA.includes("tunel"))tunelArma();

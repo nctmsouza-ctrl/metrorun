@@ -4,6 +4,7 @@
      cabina    limpio: abrirla con E
      escolta   don Washington camina a PM-01 si hay alguien cerca. Si cae, se le levanta manteniendo E; si muere, se repite desde la cabina
      refugio   pide dos cosas, en cualquier orden: despejar tres derrumbes (cada uno llama una ola) y traer la zapata del campamento de Los Topos
+                (la zapata les da luz: quitársela o cambiarla se decide en topos.js)
      prueba    con todo listo, él prueba el tren, y queda viviendo en el refugio
    Aquí no hay pantalla ni sonido: corre igual jugando solo y en el servidor (red-misiones.js). Lo que se ve, en conductor-vista.js; números, en CONFIG.conductor;
    el túnel, en tunel-l5.js. Al final p.fase queda en "hecha" y se guarda: es lo que mirará el viaje rápido. Script clásico: el orden de carga importa. */
@@ -13,16 +14,16 @@ const CON_FASE={cerrada:0,tunel:1,sitio:2,cabina:3,escolta:4,refugio:5,prueba:6,
 const conDon=()=>({id:-7,npc:true,aliado:true,humano:{hp:CN_.don.vida},st:Object.assign(nuevoEstado(),{x:conX(CN_.don.ruta[0][0]),y:0,z:conZ(CN_.don.ruta[0][1]),onGround:true}),i:0,cae:0,lev:0,inv:0,anda:false});
 // g: lo guardado. Solo se guardan las etapas firmes: abierta, conductor en el refugio y hecha
 function nuevoConductor(g){
-  const p={fase:0,abierta:false,derr:[0,0,0],olas:[0,0,0],olasE:[0,0],lleva:null,pieza:null,puesta:false,campo:false,refuerzo:false,solo:0,t:0,don:conDon(),manos:new Map(),topos:[],malos:[]};
+  const p={fase:0,abierta:false,derr:[0,0,0],olas:[0,0,0],olasE:[0,0],lleva:null,pieza:null,puesta:false,campo:false,refuerzo:false,solo:0,t:0,don:conDon(),manos:new Map(),topos:[],malos:[],...topoNuevo()};
   if(!g||typeof g!=="object")return p;
   const f=CON_FASE;p.abierta=!!g.abierta;
   if(g.fase===f.refugio||g.fase===f.hecha){
     p.abierta=true;p.fase=g.fase;const todo=g.fase===f.hecha;
-    p.derr=p.derr.map((_,i)=>todo||Array.isArray(g.derr)&&g.derr[i]===1?1:0);p.olas=p.derr.slice();p.puesta=todo||!!g.puesta;
+    p.derr=p.derr.map((_,i)=>todo||Array.isArray(g.derr)&&g.derr[i]===1?1:0);p.olas=p.derr.slice();p.puesta=todo||!!g.puesta;if(TOPO_LADOS.includes(g.trato))p.trato=g.trato;
   }
   return p;
 }
-const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta});
+const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta,trato:p.trato});
 // se abre con la torre médica ganada: corriente dada y Ariete vencido
 const conAbre=(p,torre)=>{if(torre.fase===2&&torre.vencido)p.abierta=true;};
 // en el metro: en red lo dice st.pm; jugando solo, la escena
@@ -39,10 +40,10 @@ function aliados(){
 }
 function aliadoDuele(o,n){if(o.inv>0||o.humano.hp<=0)return;o.inv=CN_.don.pausa;o.humano.hp=Math.max(0,o.humano.hp-n);}
 // las cajas de los derrumbes son las mismas para todas las salas: antes de simular una se ponen como ella las tiene
-function conCajas(p){TUNEL.cajas.forEach((b,i)=>{const y=p.derr[i]>=1?-60:0;b.y0=y;b.y1=y+CN_.derrumbe.alto;});}
+function conCajas(p){TUNEL.cajas.forEach((b,i)=>{const y=p.derr[i]>=1?-60:0;b.y0=y;b.y1=y+CN_.derrumbe.alto;});const y=p.fase>=CON_FASE.prueba?-60:0;for(const b of TUNEL.tren){b.y0=b.y00+y;b.y1=b.y11+y;}}
 
 // lo que ve cada jugador
-const conFoto=p=>({fase:p.fase,abierta:p.abierta,derr:p.derr.map(v=>Math.floor(v*50)/50),lleva:p.lleva,pieza:p.pieza,puesta:p.puesta,quedan:p.topos.length,
+const conFoto=p=>({fase:p.fase,abierta:p.abierta,derr:p.derr.map(v=>Math.floor(v*50)/50),lleva:p.lleva,pieza:p.pieza,puesta:p.puesta,quedan:p.topos.length,...topoFoto(p),
   don:p.fase===CON_FASE.escolta?[red2(p.don.st.x),red2(p.don.st.z),red2(p.don.st.face),p.don.anda?1:0,p.don.cae>0?Math.ceil(p.don.cae):0,red2(p.don.lev/CN_.don.levanta)]:null});
 
 /* ---- usar ---- */
@@ -53,18 +54,20 @@ function conLugar(p,j,que,id){
   if(que==="toma"&&id==="don")return p.fase===F.escolta&&n.cae>0?{x:n.st.x,y:0,z:n.st.z,r:2.2}:null;
   if(que==="toma"){const i=["d0","d1","d2"].indexOf(id);return p.fase===F.refugio&&i>=0&&p.derr[i]<1?{x:conX(CN_.derrumbe.lado[1]),y:0,z:conZ(CN_.derrumbes[i]),r:CN_.derrumbe.r}:null;}
   if(que==="zapata")return p.fase===F.refugio&&!p.puesta&&p.lleva===null?{...conPieza(p),y:0,r:CN_.zapata.r}:null;
+  if(que==="trato")return topoHabla(p)?{x:conX(0),y:0,z:conZ(CN_.trato.d),r:CN_.trato.r}:null;
   if(que==="entrega")return p.fase===F.refugio&&p.lleva===j.id?{...CN_.don.casa,pm:true}:null;
   if(que==="prueba")return p.fase===F.refugio&&conListo(p)?{...CN_.don.casa,pm:true}:null;
   return null;
 }
 // en el metro o en el túnel: en red lo dice st.pm; jugando solo, la escena (enMetro)
 const conCerca=(j,q,m=0)=>enMetro(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+m&&Math.abs(q.y-j.st.y)<2.6;
-function conUsar(p,j,que,id){
+function conUsar(p,j,que,id,A){ // A: el alijo de la sala, para el trato
   if(que==="suelta"){p.manos.delete(j.id);return null;}
   const q=conLugar(p,j,que,id);if(!q||!conCerca(j,q,MIS_.cerca))return null;
   if(que==="toma"){p.manos.set(j.id,id);return null;} // lo que se hace manteniendo la tecla avanza en conPaso
   if(que==="cabina"){conEscolta(p);return{t:"abre",j};}
-  if(que==="zapata"){p.lleva=j.id;return{t:"toma",j};}
+  if(que==="trato")return topoVoto(p,j,id,A);
+  if(que==="zapata"){const apaga=topoSaca(p);p.lleva=j.id;return{t:"toma",j,apaga};}
   if(que==="entrega"){p.lleva=null;p.pieza=null;p.puesta=true;return{t:"entrega",j,listo:conListo(p)};}
   p.fase=CON_FASE.prueba;p.t=0;conLimpia(p);return{t:"prueba",j};
 }
@@ -106,9 +109,9 @@ function conOla(p,d,n,js){
 }
 
 /* ---- un paso ---- devuelve lo que pasó */
-function conPaso(p,dt,js){
+function conPaso(p,dt,js,A){
   const F=CON_FASE,ev=[];
-  if(p.fase===F.cerrada&&!p.abierta||p.fase===F.hecha)return ev;
+  if(p.fase===F.cerrada&&!p.abierta||p.fase===F.hecha&&!p.trato)return ev;
   const D=js.filter(j=>conDentro(j.st)),V=D.filter(j=>j.st.hp>0&&!j.st.inmovil),lejos=V.reduce((m,j)=>Math.max(m,conD(j.st)),0);
   p.solo=D.length?0:p.solo+dt;p.malos=conVivos(p.malos);p.topos=conVivos(p.topos);
   if(p.fase===F.cerrada){if(D.length){p.fase=F.tunel;ev.push({t:"entra"});}}
@@ -122,7 +125,9 @@ function conPaso(p,dt,js){
   }
   else if(p.fase===F.escolta)conDonPaso(p,dt,js,V,ev);
   else if(p.fase===F.refugio)conTareas(p,dt,js,V,lejos,ev);
+  else if(p.fase===F.hecha)topoVuelta(p,js,lejos);
   else if(p.fase===F.prueba&&(p.t+=dt)>=CN_.prueba){p.fase=F.hecha;ev.push({t:"lista"});}
+  if(p.fase===F.refugio||p.fase===F.hecha)topoPaso(p,dt,js,V,A,ev);
   return ev;
 }
 function conDonPaso(p,dt,js,V,ev){
@@ -153,14 +158,18 @@ function conTareas(p,dt,js,V,lejos,ev){
     if(!p.olas[i]&&p.derr[i]>0.12){p.olas[i]=1;conOla(p,d,D.olas[p.derr.filter(v=>v>=1).length]||D.olas[0],js);ev.push({t:"ola"});}
     if(p.derr[i]>=1){for(const [k,v] of p.manos)if(v==="d"+i)p.manos.delete(k);ev.push({t:"libre",n:p.derr.filter(v=>v>=1).length,listo:conListo(p)});}
   });
-  if(p.puesta)return;
+  if(p.puesta){topoVuelta(p,js,lejos);return;}
   if(p.lleva!==null){ // si el que la lleva cae o se va, queda donde estaba; fuera del túnel, vuelve al campamento
     const j=js.find(q=>q.id===p.lleva);
     if(!j||j.st.hp<=0||j.st.inmovil){p.lleva=null;p.pieza=j&&conDentro(j.st)?{x:red2(j.st.x),z:red2(j.st.z)}:null;ev.push({t:"suelta"});}
   }else if(p.campo&&p.solo>CN_.abandona&&!p.pieza){conLimpia(p);p.campo=false;}
   else if(!p.campo&&!p.pieza&&lejos>CN_.campo.ve){p.campo=true;conTopos(p,TUNEL.campo,js);ev.push({t:"campo"});}
 }
-// para probarla sin jugar lo anterior: ?mision=conductor parte en la boca del túnel; ?mision=conductor-refugio, con el conductor ya a salvo
-const CON_PRUEBAS=["conductor","conductor-refugio"];
-const conPrueba=que=>nuevoConductor(que===CON_PRUEBAS[1]?{fase:5}:{abierta:true});
-const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0];
+// para probarla sin jugar lo anterior: ?mision=conductor parte en la boca del túnel; conductor-refugio, con el conductor ya a salvo; conductor-topos, cerca del campamento
+// con la vía libre y lo del trato en el alijo; conductor-quita y conductor-cambio, en el túnel como queda después de cada decisión
+const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0],_conAnden=[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI];
+const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
+  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
+// A: el alijo de la sala
+function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(CN_.trato.pide))A.stock[id]=(A.stock[id]||0)+n;return nuevoConductor(CON_PRUEBA[que][0]);}
+const conPruebaEn=que=>CON_PRUEBA[que][1];

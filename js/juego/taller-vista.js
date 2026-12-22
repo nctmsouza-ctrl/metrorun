@@ -39,7 +39,7 @@ function oficioLista(o){
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.saluda);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
@@ -102,7 +102,7 @@ function oficioCharla(o){
   const A=ciclo.aire,ojo=q.infectado&&st.inf>0?q.infectado:q.herido&&st.hp<hpMax()*0.5?q.herido:q.sinAire&&A&&A.cartucho.seg<filtroLleno()*0.3?q.sinAire
     :q.gastada&&Object.keys(TAL_.dura).some(id=>backpack.quantity(id)&&armGasto(ARMI,id)>=TAL_.avisa)?q.gastada:null;
   if(ojo)return oficioDice(o,ojo);
-  const L=q.dichos;if(!L?.length)return;
+  const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
   const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n]);
 }
 function oficiosMueve(dt){

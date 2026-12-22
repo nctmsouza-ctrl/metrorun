@@ -12,7 +12,7 @@ const nocheEnZona=(x,y,z)=>NOC.zonas.find(q=>Math.hypot(x-q.x,z-q.z)<q.r&&y>=(q.
 const nocheZona=(x,y,z)=>NOC.k<0.5?null:nocheEnZona(x,y,z); // la zona peligrosa de ese punto, solo si es de noche
 
 /* ---- focos: de noche más, en las zonas peligrosas más todavía, y menos donde ya se mató mucho ---- */
-const nocheFoco=c=>nocheMul(NOC.cantidad)*(nocheZona(c.x,0,c.z)?nocheMul(NOC.guardiaZona):1)*(1-VAC.max*(c.vacia||0));
+const nocheFoco=c=>nocheMul(NOC.cantidad)*(nocheZona(c.x,0,c.z)?nocheMul(NOC.guardiaZona):1)*(1-VAC.max*(c.vacia||0))*(avenidaClara(c.x,c.z,LUZ_.avenida.r)?nocheMul(LUZ_.avenida.quedan):1);
 function vaciaFoco(c){c.vacia=Math.min(1,(c.vacia||0)+VAC.porMuerte);}
 function reponeFocos(dt){const q=dt/(VAC.dias*CONFIG.cielo.diaMinutos*60);for(const c of CAMPS)if(c.vacia>0)c.vacia=Math.max(0,c.vacia-q);}
 
@@ -56,7 +56,7 @@ const nocheAfuera=()=>players.filter(j=>!jugadorFuera(j)&&j.st.y<9&&j.st.y>-2);
 function nocheSitio(x,z,r0,r1,lejos=0){
   for(let i=0;i<30;i++){
     const a=simRR(0,6.283),r=simRR(r0,r1),px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;
-    if(px<WX0+12||px>WX1-12||pz<WZ0+12||pz>WZ1-12||inSafe(px,pz)||MAIPU_MAP.interiorAt(px,0.5,pz))continue;
+    if(px<WX0+12||px>WX1-12||pz<WZ0+12||pz>WZ1-12||inSafe(px,pz)||MAIPU_MAP.interiorAt(px,0.5,pz)||avenidaClara(px,pz,LUZ_.avenida.calma))continue;
     const y=groundYAt(px,pz);
     if(y>-2&&y<1.5&&!eOverlap({r:0.9,h:2,y},px,pz)&&distJugadores(px,pz)>=lejos)return {x:px,y,z:pz};
   }
