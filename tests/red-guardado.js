@@ -24,7 +24,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     await A.evaluate(() => { addXP(need(1) + 5); backpack.add('medkit', 1); ciclo.aire.cartucho.seg = 77; ciclo.tGuardar = 0; }); await wait(400);
     const antes = await A.evaluate(() => ({ lvl: prog.lvl, xp: prog.xp, kit: backpack.quantity('medkit') }));
     // pausa estando solo: el mundo se detiene y al volver sigue sin corregir
-    await A.evaluate(() => togglePanel()); await wait(300); const k = s.paso; await wait(700); const quieto = s.paso === k; await A.evaluate(() => { red.med.maxima = 0; togglePanel(); }); await wait(700);
+    // El navegador avisa en su próximo cuadro, y recién entrando a la sala uno puede tardar casi 1 s: se espera el aviso, no un tiempo fijo
+    const avisa = v => hasta(v ? 'aviso de pausa' : 'aviso de seguir', () => !!s.jugadores[0].pausa === v, 5000);
+    await A.evaluate(() => togglePanel()); await avisa(true); const k = s.paso; await wait(700); const quieto = s.paso === k; await A.evaluate(() => { red.med.maxima = 0; togglePanel(); }); await avisa(false); await wait(700);
     prueba('pausa', quieto && s.paso > k + 20 && await A.evaluate(() => red.med.maxima) < 0.1, { quieto, pasos: s.paso - k });
     // continuar: todo como estaba
     await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); m = s.mundo.mis; await wait(800);
