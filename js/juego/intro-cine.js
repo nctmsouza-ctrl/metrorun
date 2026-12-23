@@ -130,7 +130,7 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
     const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
     const L=E.K.armL;G.brazoB=[L.sh,L.el,L.wr].map(o=>o.quaternion.clone());
   }else if(cae&&t<INT_CAE+0.3&&G.brazoB){const w=1-suave((t-INT_CAE)/0.3),L=E.K.armL;[L.sh,L.el,L.wr].forEach((o,i)=>o.quaternion.slerp(G.brazoB[i],w));} // el golpe le baja el brazo, no se lo cambia de sitio
-  introCuadrilla(t,dt);introCosas(t,E,dt);introFaros(t);introBalas();introTitulo();
+  introCuadrilla(t,dt);introAgarres(t,dt);introCosas(t,E,dt);introFaros(t);introBalas();introTitulo();
   // su bengala: la prende, la alza y, cuando la alcanzan, rueda sola por el suelo
   const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>46;
   if(B.visible){

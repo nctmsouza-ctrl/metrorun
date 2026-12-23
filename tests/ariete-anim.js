@@ -2,7 +2,7 @@
 // Pies que no patinan, nada bajo el suelo, cada golpe llega donde dice su marca y ningún salto brusco entre poses. La usa tests/ariete.js.
 const fs = require('fs'), path = require('path');
 module.exports = (evaluar, prueba) => {
-  for (const f of ['js/juego/jefe-ariete-vista.js', 'js/juego/jefe-ariete-anim.js']) evaluar(fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/^[ \t]*"use strict";/m, ''));
+  for (const f of ['js/juego/jefe-ariete-vista.js', 'js/juego/jefe-ariete-anim.js', 'js/juego/manos-jefes.js']) evaluar(fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/^[ \t]*"use strict";/m, ''));
   evaluar(`
     arieteOye = ariRetumba = () => {};
     var W = new THREE.Vector3(), hu = (g, x, y, z) => { g.localToWorld(W.set(x || 0, y || 0, z || 0)); return [W.x, W.y, W.z]; };

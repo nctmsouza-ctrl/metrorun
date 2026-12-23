@@ -19,7 +19,7 @@ const AHO_APOYO=[[-0.34,0,0.3],[0.34,0,0.3],[-0.62,0,-0.66],[0.62,0,-0.66]],AHO_
 
 function ahogadoTrae(){
   return AHOV.pide||(AHOV.pide=_trajeArchivo("t_ahogado").then(()=>{
-    const g=glbGeometry("t_ahogado"),mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);
+    const g=glbGeometry("t_ahogado");MANOJ.quita(g,"ahogado",{1:new THREE.Vector3(...AHO_ORI.wrR),[-1]:new THREE.Vector3(...AHO_ORI.wrL)});const mt=matPiel(g,undefined,undefined,undefined,true);jefePiel(mt,AHO_PIEL);
     return Promise.resolve(g.userData.lista).then(()=>{
       AHOV.geo=g;const q=new THREE.Group(),m=new THREE.SkinnedMesh(g,mt);q.visible=false;
       m.bind(new THREE.Skeleton(g.userData.huesos.map(()=>new THREE.Bone())),new THREE.Matrix4());q.add(m);scene.add(q);
@@ -39,7 +39,7 @@ function ahoBoca2(zm,raiz,h){
     // adentro de la boca: agua negra que brilla apenas cuando abre
     const B=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x7a9a5a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
     B.position.set(0,1.04-AHO_ORI.head[1],-1.04-AHO_ORI.head[2]);B.scale.set(0.22,0.22,1);h.head.add(B);
-    zm.g.add(raiz);zm.K={player:raiz,h,boca:B};
+    zm.g.add(raiz);zm.K={player:raiz,h,boca:B};MANOJ.viste(zm,"ahogado");
 }
 
 /* ---- sonido ---- */
@@ -167,13 +167,14 @@ ahoApoyos(e,dt,marcha,largo,K,suelta);
   const C=_aC.copy(h.spine.position).applyQuaternion(qh).add(P),qc=_aQc.copy(qh).multiply(h.spine.quaternion);C.add(_aP.copy(h.chest.position).applyQuaternion(qc));qc.multiply(h.chest.quaternion);
   for(let i=0;i<2;i++){
     const l=i?"R":"L",lado=i?1:-1,w=m.pw[2+i]+=((suelta[i]>0.5?0:1)-m.pw[2+i])*(1-Math.exp(-12*dt));
-    _aT.copy(F[2+i].p);raiz.worldToLocal(_aT);_aT.y+=0.16;
+    _aT.copy(F[2+i].p);raiz.worldToLocal(_aT);_aT.y+=K.manoAlto||0.16;
     // suelta: delante del pecho, o donde diga la pose
     _aA.set(lado*0.6,0.7,-0.8);
     if(man&&man[i])_aA.fromArray(man[i]);
     _aT.lerp(_aA,1-w);
-    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_aT,_aPo.set(lado*0.6,0,1),1.25,AHO_LIBRE,w);
+    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_aT,_aPo.set(lado*0.6,0,1),1.25,K.manoGira?K.manoGira[lado]:AHO_LIBRE,w);
   }
+  MANOJ.mueve(e,dt);
   // bomba reventada: chorro de vapor
   if(m.chorro>0){m.chorro-=dt;h.chest.getWorldPosition(_aW);if(Math.random()<0.5)puff(_aW.x,_aW.y+0.8,_aW.z,2,0xd8d8d0,3,4,8,0.6);}
   if(!a.bomba&&Math.random()<0.05){h.chest.getWorldPosition(_aW);puff(_aW.x,_aW.y+0.8,_aW.z,1,0xc8c8c0,1,2,6,0.5);}

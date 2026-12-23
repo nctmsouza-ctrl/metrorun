@@ -24,7 +24,7 @@ function arieteViste(zm){
   Object.assign(zm,{pose:null,tqv:[1,1],nube:null,cae:false});
   arieteTrae().then(()=>{
     const g=TRAJE.piezas[ARI_CLAVE];if(!g)return; // sin el archivo, pelea invisible no: queda el ingeniero gigante
-    for(const p of K.piel)p.parent.remove(p);K.piel=[];MANOS.saca(K);trajeHuesos(K,g.userData.extras.cuerpo);trajePiezas(K,"ingeniero","ariete");
+    for(const p of K.piel)p.parent.remove(p);K.piel=[];MANOS.saca(K);trajeHuesos(K,g.userData.extras.cuerpo);MANOJ.quita(g,"ariete",{[-1]:new THREE.Vector3(...trajeOri(g.userData.extras.cuerpo)("wrL"))});trajePiezas(K,"ingeniero","ariete");MANOJ.viste(zm,"ariete");
     K.trozo=new THREE.Mesh(rocaGeo(0.44,0.34,0.38),new THREE.MeshLambertMaterial({color:0x7a746a}));K.trozo.castShadow=true;K.trozo.position.set(0,-0.22,-0.04);K.trozo.visible=false;K.armL.wr.add(K.trozo); // el bloque que arranca del suelo
     const G={};for(const c of K.cuelga.L)c.q.h.forEach((h,i)=>G[h]=c.G[i]);zm.G=G;zm.piel=jefePiel(matPiel(g));
   }).finally(()=>{K.gunM.visible=false;K.player.visible=true;});
@@ -127,6 +127,7 @@ function arieteAnima(e,dt){
     G.ptaL.rotation.y=h;G.ptaR.rotation.y=-h;G.x_c0.rotation.set(0.1*m.abre,Math.sin(t*0.6)*0.07*m.abre,Math.sin(t*0.43)*0.09*m.abre);
     G.mel0.rotation.set(clamp(m.mel,-0.5,0.6)+Math.sin(t*1.7)*0.04,0,m.res.gir.x*0.25);G.mel1.rotation.set(clamp(m.mel,-0.4,0.5)*0.8+Math.sin(t*1.7-0.7)*0.06,0,m.res.gir.x*0.2);
   }
+  MANOJ.mueve(e,dt);
   if(K.trozo)K.trozo.visible=a.acc==="arranca"&&a.t*ariRitmo(a)>ARI.escombro.aviso*0.4;
   if(a.acc==="muro"&&Math.random()<dt*14)puff(e.x-sr*2.2,0.2,e.z-cr*2.2,2,0xffb45a,2.5,1.5);
   if(a.acc==="carga"&&m.vmax&&m.va<m.vmax*0.86&&Math.random()<dt*60)for(const f of m.pies)puff(f.x,0.12,f.z,2,Math.random()<0.4?0xffb45a:0x8d867a,3,1.6); // derrapa

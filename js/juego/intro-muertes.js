@@ -117,6 +117,17 @@ const INT_MUERTE_SUENA={
   sudario:[[-0.75,()=>sfx("interact",{v:0.6})],[-0.6,()=>sfx("interact",{v:0.6})],[0,()=>{sfx("plaf",{v:0.7});_noiseBurst(0.7,900,"bandpass",0.6,0.2,160);st.shake=Math.max(st.shake||0,0.4);}],[1.0,()=>_noiseBurst(1.1,260,"lowpass",0.6,0.22,70)],[1.52,()=>sfx("chispa",{v:0.2})]]
 };
 function introSangra(p,n){for(let i=0;i<n;i++)SANGRE.salpica(p.x,p.y+0.5+i*0.2,p.z,Math.random()-0.5,0.4,Math.random()-0.5,1.2);}
+/* ---- las manos que los agarran ---- la mano del jefe rodea el tronco del runner tal como quedó en este cuadro; si el brazo no llega, el cuerpo se acerca a la mano. Va después de mover a todos */
+const INT_MANO={ariete:[-0.1,INT_SUELTA,{r:0.21,alto:0.55}],ahogado:[-0.12,2.7,{r:0.19,alto:0.62,s:1}],sudario:[-0.1,1.05,{r:0.2,alto:0.45,s:1}]};
+function introAgarres(t,dt){
+  for(let i=0;i<4;i++){
+    const k=INT_JEFE_DE[i],M=INT_MANO[k],c=INT.g["cua"+i],e=M&&enemies.find(INT_ES[k]);if(!M||!c||!c.K.player.visible||!e?.zm?.manoJ)continue;
+    const u=t-introCaeEn(k).t;if(u<M[0]||u>=M[1])continue;
+    const w=suave((u-M[0])/(0.1-M[0]*0.5)),f=MANOJ.agarra(e,c.K,{...M[2],w});if(!f)continue;
+    if(w===1&&f.lengthSq()>1e-4){c.K.player.position.add(f.clampLength(0,1.2));c.K.player.updateMatrixWorld(true);}
+    MANOJ.dedos(e,M[2].s||-1,dt);
+  }
+}
 // un cuadro del número i desde que lo agarran
 function introMuerte(i,c,k,Q,e,u,t,dt,y0){
   if(introQuieto())for(const [s,f] of INT_MUERTE_SUENA[k])if(s>=0&&u>=s&&(c.oyo??-1)<s)f(c.s);c.oyo=u;

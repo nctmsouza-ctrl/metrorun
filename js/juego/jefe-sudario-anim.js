@@ -167,9 +167,9 @@ function sudMueve(e,dt){
   const preso=(a.acc==="arrastra"||a.acc==="traga")&&a.preso&&sudPresoEn(a.preso);
   for(let i=0;i<2;i++){
     const l=i?"R":"L",k=I[i?"mD":"mI"],lado=i?1:-1,pw=m.pw[i]+=((P[I.pl+i]>0.5?1:0)-m.pw[i])*(1-Math.exp(-11*dt));
-    _sP.copy(local(F[2+i],K.mano*0.92+hu));_sT.set(P[k]*lado,P[k+1],-P[k+2]).lerp(_sP,pw); // la mano apoyada no se hunde: es de donde tira para salir
+    _sP.copy(local(F[2+i],(K.manoAlto||K.mano*0.92)+hu));_sT.set(P[k]*lado,P[k+1],-P[k+2]).lerp(_sP,pw); // la mano apoyada no se hunde: es de donde tira para salir
     if(preso&&(i||a.acc==="traga")){const X=(preso.x-e.x)/s,Z=(preso.z-e.z)/s;_sP.set(X*cr-Z*sr+(a.acc==="traga"?lado*0.1:0),preso.y/s+0.3,X*sr+Z*cr+0.06);_sT.lerp(_sP,a.acc==="traga"?0.75:1);} // va donde va su presa
-    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_sT,_sPo.set(lado*0.9,0.25,0.55),a.acc==="recoge"||a.acc==="arrastra"||a.antes==="mano"?2.4:1.55,_sG.setFromEuler(_sE.set(0.12,lado*-0.2,0)),pw);
+    sudLlega(C,qc,h["sh"+l],h["el"+l],h["wr"+l],_sT,_sPo.set(lado*0.9,0.25,0.55),a.acc==="recoge"||a.acc==="arrastra"||a.antes==="mano"?2.4:1.55,K.manoGira?K.manoGira[lado]:_sG.setFromEuler(_sE.set(0.12,lado*-0.2,0)),pw);
     // bracitos: tiritan recogidos y se estiran hacia lo que tiene debajo
     const b=P[I.br],tb=Math.sin(t*(3+i)+i)*0.08+(b>0.7?Math.sin(t*23+i*2)*0.07:0);h["bs"+l].rotation.set(b*1.1+tb,lado*-0.25*b,lado*0.3*b);h["be"+l].rotation.set(b*0.35+tb*1.5,0,0);h["bw"+l].rotation.x=tb*2-0.2*b;
   }
