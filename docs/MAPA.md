@@ -1000,9 +1000,9 @@ _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objeti
 _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado al recibir un golpe_
 `PES_MAS:8` `PES_PLAN:25` `PES_CALMA:33` `pesEscoge:35` `pesRonda:43`
 
-## js/juego/pesadillas-grandes.js — 18 KB, 194 líneas
+## js/juego/pesadillas-grandes.js — 9 KB, 104 líneas
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
-`pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
+`pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1207,17 +1207,17 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 218 líneas
+## js/juego/pesadillas-vista.js — 20 KB, 217 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:121` `pesImpacto:124` `pesEstalla:130` `pesUniones:137` `pesBase:149` `pesCae:154` `pesPasoCaido:173` `pesHuesosCaidos:189` `pesCaidos:202` `pesProbar:213`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:121` `pesImpacto:124` `pesEstalla:130` `pesUniones:137` `pesBase:148` `pesCae:153` `pesPasoCaido:172` `pesHuesosCaidos:188` `pesCaidos:201` `pesProbar:212`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 `PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `pesCabeza:44` `pesTelas:47`
 
-## js/juego/pesadillas-grandes-vista.js — 18 KB, 159 líneas
+## js/juego/pesadillas-grandes-vista.js — 12 KB, 112 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
-`camBlanco:75` `PES_FORMA:81` `camRevienta:92` `SURCO:95` `recSurco:97` `recHumo:103` `PES_SFX:107` `camBocas:130` `recGente:137` `recMotor:142` `camVoz:143` `camMareo:150` `pesGrandeImpacto:154`
+`camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`

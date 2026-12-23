@@ -60,7 +60,7 @@ const GOLPE=(function(){
       const K=m.K;if(!K||!K.V||!m.ini)return null;const V=K.V;e.g.updateMatrixWorld(true);
       if(!busca(V.geo,matPes(K),_q,_c,0.14))return null;
       if(V.piel)jefeHiere(m,V.piel,RES,(0.12+0.08*F)/RES.k);
-      else if(e.pes.k!=="recorrido")hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
+      else hiere(m.her||(m.her=new Float32Array(GOLPE_N*4)),GOLPE_N,RES.r,(0.045+0.035*F)/RES.k,0.2);
       dobla(e,m,K,RES.i,F*(e.grande?0.3:1),w,t);
       m.ult={t,i:RES.i,dmg,cab,filo,d:_c.clone()};vivo(e,m,K,RES.i,w,dmg,filo);
     }else{
