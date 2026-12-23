@@ -743,9 +743,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 32 KB, 365 líneas
+## js/juego/personajes-agarre.js — 33 KB, 371 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:123` `_brazoPone:126` `_hombro:128` `agarreManos:140` `_recargaMano:187` `_apoyoIzq:193` `_porte:201` `poseArmaIK:202` `_brazosGeo:246` `_brazosAngosta:259` `agarreFP:272` `agarreMide:310` `dedosPrepara:334` `_dedos:358`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:129` `_brazoPone:132` `_hombro:134` `agarreManos:146` `_recargaMano:193` `_apoyoIzq:199` `_porte:207` `poseArmaIK:208` `_brazosGeo:252` `_brazosAngosta:265` `agarreFP:278` `agarreMide:316` `dedosPrepara:340` `_dedos:364`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -856,9 +856,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:92` `rubenDice:96` `rubenRadioArmar:102` `rubenHolo:109` `rubenVoz:124` `rubenRadioNueva:128` `rubenSalida:144` `rubenAsigna:146` `rubenTorreLista:157` `rubenPiso:159` `rubenJefes:166` `rubenPaso:174`
 
-## js/juego/ruben-atento.js — 9 KB, 105 líneas
+## js/juego/ruben-atento.js — 9 KB, 106 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
-`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:39` `rubenAtentoNuevo:40` `rubenElige:42` `rubenComenta:47` `RUBEN_RUMBOS:50` `rubenDonde:51` `rubenViene:60` `rubenReta:69` `rubenCaido:79` `rubenAmbiente:91` `rubenAtento:101`
+`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:43` `rubenComenta:48` `RUBEN_RUMBOS:51` `rubenDonde:52` `rubenViene:61` `rubenReta:70` `rubenCaido:80` `rubenAmbiente:92` `rubenAtento:102`
 
 ## js/juego/combate.js — 26 KB, 565 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -968,9 +968,9 @@ _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
 
-## js/juego/jefe-ahogado.js — 24 KB, 282 líneas
-_la Cámara de Bombeo de esta partida; null en las pruebas de este jefe y en el navegador de quien juega en red _
-`AHO:31` `AHO_ACC:32` `AHO_SOLO:33` `AHO_AGUA:34` `ahogadoAire:45` `ahogadoNoche:53` `ahogadoNace:62` `ahogadoLlega:69` `ahogadoTapa:71` `ahoTapando:75` `ahoTapaPara:87` `ahogadoModelo:92` `ahogadoPrepara:93` `ahoPoner:97` `ahoAsoma:99` `AHO_PUNTOS:103` `ahogadoApunta:105` `ahoFrente:115` `ahogadoParte:116` `ahogadoGolpe:123` `ahoElige:174` `ahoEmpieza:188` `ahoAgarra:197` `ahoTapaCerca:202` `ahoLleva:203` `ahoSuelta:204` `ahogadoPiensa:209` `ahogadoVer:267` `ahogadoRecibe:273`
+## js/juego/jefe-ahogado.js — 25 KB, 287 líneas
+_en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `ahogadoAire:49` `ahogadoNoche:57` `ahogadoNace:67` `ahogadoLlega:74` `ahogadoTapa:76` `ahoTapando:80` `ahoTapaPara:92` `ahogadoModelo:97` `ahogadoPrepara:98` `ahoPoner:102` `ahoAsoma:104` `AHO_PUNTOS:108` `ahogadoApunta:110` `ahoFrente:120` `ahogadoParte:121` `ahogadoGolpe:128` `ahoElige:179` `ahoEmpieza:193` `ahoAgarra:202` `ahoTapaCerca:207` `ahoLleva:208` `ahoSuelta:209` `ahogadoPiensa:214` `ahogadoVer:272` `ahogadoRecibe:278`
 
 ## js/juego/jefe-ahogado-agua.js — 7 KB, 90 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -1250,25 +1250,25 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _al hablarle a alguien: true si era para entregarle la misión_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:29` `zonaSuceso:34` `zonaEntrega:56` `zonaLinea:58` `zonaLineas:64` `zonaFaltan:75` `zonaMapa:79` `updZonasPM:87`
 
-## js/juego/intro-vista.js — 16 KB, 205 líneas
+## js/juego/intro-vista.js — 17 KB, 217 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introCuerpo:100` `introPantalla:107` `introOjos:109` `INT_RADIO:111` `introGuia:119` `introRadio:128` `introCorre:129` `introAire:136` `introHuye:148` `INT_LLEGA:165` `introLlegada:166` `updIntro:177`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introFiltro:101` `introFiltros:107` `introCuerpo:111` `introPantalla:118` `introOjos:120` `INT_RADIO:122` `introGuia:130` `introRadio:139` `introCorre:140` `introAire:147` `introHuye:159` `INT_LLEGA:176` `introLlegada:177` `updIntro:188`
 
 ## js/juego/intro-cuadrilla.js — 17 KB, 160 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
 `INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_MUERE:29` `INT_HACE:32` `INT_PASO_T:38` `introCuaVa:40` `introCuaUno:47` `introListos:53` `introCuaPon:59` `introCuaDonde:66` `introCuadrilla:67` `introCuaGolpe:98` `INT_OFICIO:108` `introNotas:113` `introTablero:114` `introTabMias:137` `introNotaPinta:148` `introCredencial:156`
 
-## js/juego/intro-cuerpos.js — 21 KB, 200 líneas
+## js/juego/intro-cuerpos.js — 23 KB, 210 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
-`CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:51` `cineLleva:71` `cineYo:83` `cineMiraA:114` `cineMeParo:119` `cineElisa:139`
+`CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:52` `cineLleva:72` `cineYo:87` `cineMiraA:121` `cineMeParo:126` `cineElisa:146`
 
 ## js/juego/intro-luz.js — 7 KB, 60 líneas
 _una bengala: vara y dos halos_
 `INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:21` `introCenizaMueve:27` `INT_RAYOS:33` `introRelampago:34` `introJeringa:36` `introAparato:45` `introCredCuelga:59`
 
-## js/juego/intro-cine.js — 22 KB, 175 líneas
+## js/juego/intro-cine.js — 22 KB, 177 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:159`
+`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:161`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

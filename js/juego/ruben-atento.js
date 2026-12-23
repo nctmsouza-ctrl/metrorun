@@ -30,6 +30,7 @@ const RUBEN_LUGARES=[
   {id:"mallChico",x:-60,z:-55,r:40,en:"en el mall chico",txt:["En ese mall chico pagaba yo las cuentas. La última nunca me la cobraron. Algo bueno tenía que traer esto."]},
   {id:"mallGrande",x:-45,z:60,r:42,en:"en el mall grande",txt:["El mall grande. Liquidación total: se liquidaron todos.","Si ven una fila en el patio de comidas, no se pongan. No es por las papas."]},
   {id:"plaza",x:92,z:-84,r:60,en:"en la Plaza",txt:["La Plaza de Maipú. Antes costaba encontrar banca. Ahora cuesta encontrar gente.","En Maipú se dieron el abrazo, dice la historia. Ustedes, de lejitos nomás."]},
+  {id:"agua",x:190,z:-24,r:34,en:"en la oficina del agua",txt:["La oficina del agua. Años reclamando por la cuenta, y ahora el que atiende sale por las tapas."]},
   {id:"bomberos",x:-314,z:59,r:45,en:"en los Bomberos",txt:["El cuartel de Bomberos. Los de antes salvaban gratis. Los de ahora disparan, y también gratis."]},
   {id:"instituto",x:462,z:77,r:60,en:"en el Instituto",txt:["El Instituto. Siguen pasando lista, pero con fusil. Digan presente desde lejos."]},
   {id:"estadio",x:775,z:-352,r:100,en:"en el Estadio",txt:["El Estadio. Hay barra, está armada y no hay árbitro. Crucen callados."]},

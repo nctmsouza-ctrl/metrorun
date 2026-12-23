@@ -227,7 +227,7 @@ function evContar(L){
 
 /* ---- panel ---- */
 // adónde puede ir el agua: título y lo que da, a la vista antes de votar
-const EV_LADO={colonia:["A LA COLONIA","Medio minuto de llave. El agua queda en las alcantarillas y El Ahogado, suelto: sale más seguido."],
+const EV_LADO={colonia:["A LA COLONIA","Medio minuto de llave. El agua queda en las alcantarillas: El Ahogado sube más seguido por la oficina del agua."],
   refugio:["AL REFUGIO","Más de un minuto, y van a llegar más. PM-01 queda con agua: los cartuchos que limpia Catalina duran el doble."]};
 const evVoto=document.createElement("div");evVoto.id="votoAgua";evVoto.className="votoSala";evVoto.hidden=true;
 evVoto.innerHTML='<h3>¿ADÓNDE VA EL AGUA?</h3>'+EQ_LADOS.map(k=>'<p><b></b><span>'+EV_LADO[k][1]+'</span></p>').join("")+'<small></small>';stage.append(evVoto);

@@ -91,13 +91,17 @@ function _saca(T,x,y,z,m){
 
 /* brazo de dos huesos: hombro en S, muñeca en W con la mano girada Qh (todo en el marco del pecho). Deja en _aq.bs/be/bw los giros de hombro, codo y muñeca
    y devuelve [giro del codo alrededor del eje hombro-muñeca, giro que queda en la muñeca (rad), costo, cuánto entra al tronco]. */
-// mu: cuánto pesa no torcer la muñeca; con menos, el codo manda y la mano se acomoda
-function _brazoIK(T,S,W,Qh,polo,prev,mu=1){
+// mu: cuánto pesa no torcer la muñeca; con menos, el codo manda y la mano se acomoda · paso: {e: dónde estaba el codo en el cuadro anterior, max: rad, va: dónde queda}, lo más que gira, para que no salte
+function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
   const Q=_aq,L=11*V,d=Q.d.copy(W).sub(S),len=d.length(),dist=clamp(len,0.09,2*L*0.999),e=2*Math.acos(dist/(2*L));
   d.multiplyScalar(1/Math.max(len,1e-6));
   Q.v0.set(0,-(1+Math.cos(e)),-Math.sin(e)).normalize();Q.q0.setFromUnitVectors(Q.v0,d);
   Q.be.setFromAxisAngle(Q.X,e);
   const wx=S.x+d.x*dist,wy=S.y+d.y*dist,wz=S.z+d.z*dist;
+  if(paso&&paso.e.lengthSq()>0){ // el giro que deja el codo donde estaba, medido contra el eje de ahora
+    const a=Q.v0.set(0,-L,0).applyQuaternion(Q.q0),b=Q.e.copy(paso.e);a.addScaledVector(d,-a.dot(d));b.addScaledVector(d,-b.dot(d));
+    if(a.lengthSq()>1e-5&&b.lengthSq()>1e-5){const c=a.dot(b);prev=Math.atan2(a.cross(b).dot(d),c);}
+  }
   let mejor=1e9,fi=prev||0,penM=0;
   const prueba=f=>{
     Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);
@@ -107,13 +111,15 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1){
     const ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));let df=f-(prev||0);df-=Math.round(df/6.2832)*6.2832;
     const k=Q.e.dot(d),px=Q.e.x-d.x*k,py=Q.e.y-d.y*k,pz=Q.e.z-d.z*k,pl=Math.hypot(px,py,pz)||1e-6;
     const pol=(1-(px*polo.x+py*polo.y+pz*polo.z)/pl)*Math.min(1,pl/0.07);
+    const ad=Math.max(0,-px*Math.sign(polo.x)/pl-0.12)*Math.min(1,pl/0.07); // codo doblado hacia el lado del cuerpo
     const r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+Q.e.x*0.6,S.y+Q.e.y*0.6,S.z+Q.e.z*0.6,0.03*r);
     // el codo no entra al tronco, busca su polo (afuera y abajo), no sube sobre el hombro y deja la muñeca lo menos torcida que se pueda
-    const c=40*pen+0.9*pol+mu*(2.5*Math.max(0,ang-0.8)+0.2*ang)+3*Math.max(0,Q.e.y-0.04)+(prev===undefined?0:0.05*Math.abs(df));
+    const c=40*pen+0.9*pol+1.4*ad+mu*(2.5*Math.max(0,ang-0.8)+0.2*ang)+3*Math.max(0,Q.e.y-0.04)+(prev===undefined?0:0.05*Math.abs(df));
     if(c<mejor){mejor=c;fi=f;penM=pen;}};
   for(let i=0;i<16;i++)prueba(-Math.PI+i*Math.PI/8);
   {const f0=fi;for(const o of [-0.26,-0.13,0.13,0.26])prueba(f0+o);}
-  Q.bs.setFromAxisAngle(d,fi).multiply(Q.q0);
+  if(paso&&prev!==undefined&&paso.e.lengthSq()>0){let df=fi-prev;df-=Math.round(df/6.2832)*6.2832;fi=prev+clamp(df,-paso.max,paso.max);}
+  Q.bs.setFromAxisAngle(d,fi).multiply(Q.q0);if(paso)paso.va.set(0,-L,0).applyQuaternion(Q.bs);
   Q.bw.copy(Q.bs).multiply(Q.be).conjugate().multiply(Qh);if(Q.bw.w<0)Q.bw.set(-Q.bw.x,-Q.bw.y,-Q.bw.z,-Q.bw.w);
   const ang=2*Math.acos(Math.min(1,Q.bw.w));
   if(ang>AGARRE.munMax)Q.bw.slerp(Q.uno,1-AGARRE.munMax/ang); // tope de la muñeca: mejor una mano algo desalineada que una muñeca rota
