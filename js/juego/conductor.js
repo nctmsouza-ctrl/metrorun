@@ -32,11 +32,13 @@ const conAbierta=()=>!!MISR.conductor&&MISR.conductor.abierta;
 const conListo=p=>p.puesta&&p.derr.every(v=>v>=1);
 const conPieza=p=>p.pieza||{x:conX(CN_.zapata.lado),z:conZ(CN_.zapata.d)};
 // los que no son jugadores y hay que cuidar: los enemigos los miran igual que a uno (combate.js, pesadillas.js, humanos.js)
-const SIN_ALIADOS=[],_conAl=[null];
+const _conAl=[];
 function aliados(){
   const p=redMundo?redMundo.mis.conductor:MISR.conductor;
-  if(!p||enRed||p.fase!==CON_FASE.escolta||p.don.humano.hp<=0)return SIN_ALIADOS;
-  _conAl[0]=p.don;return _conAl;
+  _conAl.length=0;if(enRed)return _conAl;
+  if(p&&p.fase===CON_FASE.escolta&&p.don.humano.hp>0)_conAl.push(p.don);
+  const c=calAliado();if(c)_conAl.push(c); // al que rescatan en la calle (calle.js)
+  return _conAl;
 }
 function aliadoDuele(o,n){if(o.inv>0||o.humano.hp<=0)return;o.inv=CN_.don.pausa;o.humano.hp=Math.max(0,o.humano.hp-n);}
 // las cajas de los derrumbes son las mismas para todas las salas: antes de simular una se ponen como ella las tiene

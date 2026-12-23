@@ -130,6 +130,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
   if(que==="taller"){if(!w.duelo)tallerUsar(w.alijo,j,accion,dato,js,e=>ev.push(["ciclo",e]));return true;}
   if(que==="tablero"){const r=w.duelo?null:tableroUsar(w.alijo,w.mis,j,dato);if(r)ev.push(["ciclo",{...r,j:j.id}]);return true;}
   if(que==="com"){if(w.duelo)return true;comUsar(j,accion,dato);return true;}
+  if(que==="calle"){if(!w.duelo)calUsar(j,accion,dato);return true;}
   if(que==="bulto"){bultoUsar(w,j,accion,dato);return true;}
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);

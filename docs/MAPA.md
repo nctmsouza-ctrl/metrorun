@@ -35,6 +35,9 @@ _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un 
 ## js/config-comunidades.js — 5 KB, 55 líneas
 _de -100 a 100. Hasta "enemigos" te buscan y te disparan; desde "conocidos" cambian cosas y ya no te disparan d_
 
+## js/config-calle.js — 6 KB, 59 líneas
+_rescate: uno de una comunidad, lejos de los suyos y rodeado. vida: la de él · llega: m a los que aparecen las _
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -708,6 +711,9 @@ _suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; la
 _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 `COMUNIDADES:38` `comLibre:40` `comLargo:45` `comSuelo:47` `comunidadesConstruir:48`
 
+## js/mundo/maipu-calle.js — 6 KB, 43 líneas
+`CALLE_LUGARES:4`
+
 ## js/mundo/maipu-colapso.js — 9 KB, 76 líneas
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
@@ -1090,9 +1096,13 @@ _lo guardado con el alijo, sin nada que no valga_
 _¿Los Topos dejan tranquilo a j? Antes de decidir, hasta la entrada del campamento; con trato, siempre_
 `TOPO_LADOS:8` `conPaz:13` `conRompe:15` `topoVoto:24` `topoSaca:32` `topoVuelta:34` `topoPaso:39`
 
-## js/juego/conductor.js — 15 KB, 204 líneas
+## js/juego/conductor.js — 15 KB, 206 líneas
 _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo puedan perseguir y golpear_
-`CON_FASE:12` `nuevoConductor:16` `SIN_ALIADOS:35` `aliados:36` `aliadoDuele:41` `conCajas:43` `TREN_AN:46` `trenAnden:52` `trenCajas:53` `trenEmpuja:55` `conLugar:72` `conUsar:85` `conEscolta:95` `conManos:97` `conLimpia:109` `conTopos:112` `conOla:122` `conPaso:133` `conDonPaso:154` `conTareas:172` `CON_ENTRA:192` `CON_PRUEBA:193` `conPrueba:200` `conPruebaPozo:203`
+`CON_FASE:12` `nuevoConductor:16` `aliados:36` `aliadoDuele:43` `conCajas:45` `TREN_AN:48` `trenAnden:54` `trenCajas:55` `trenEmpuja:57` `conLugar:74` `conUsar:87` `conEscolta:97` `conManos:99` `conLimpia:111` `conTopos:114` `conOla:124` `conPaso:135` `conDonPaso:156` `conTareas:174` `CON_ENTRA:194` `CON_PRUEBA:195` `conPrueba:202` `conPruebaPozo:205`
+
+## js/juego/calle.js — 18 KB, 304 líneas
+_f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
+`CAL:12` `CAL_SOLO:15` `calAvisa:23` `calXP:29` `calLugar:37` `calSaca:45` `calLlama:59` `calQuien:62` `CAL_EV:75` `CAL_TIPOS:226` `calLibre:227` `calTranquila:234` `calTocan:240` `calEmpieza:245` `calCierra:255` `callePaso:256` `calUsar:275` `calFoto:296`
 
 ## js/juego/tablero.js — 11 KB, 102 líneas
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
@@ -1142,9 +1152,9 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:91` `redPasoMisiones:97` `misionesFoto:131` `misionesVer:146`
 
-## js/core/red-ciclo.js — 13 KB, 209 líneas
+## js/core/red-ciclo.js — 13 KB, 210 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:160`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:161`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1193,9 +1203,9 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/noche-vista.js — 3 KB, 43 líneas
+## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_
-`NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:17` `nocheCajaQuita:31` `updNoche:32`
+`NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:18` `nocheCajaQuita:33` `updNoche:34`
 
 ## js/juego/comunidades-vista.js — 6 KB, 90 líneas
 _entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (comSuceso "no")_
@@ -1296,6 +1306,10 @@ _lo que se lleva en las manos va por el mismo camino que las baterías de la Tor
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
 `RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:38` `rescAvisa:53` `rescPaciente:61` `updRescates:76` `rescMapa:101`
 
+## js/juego/calle-vista.js — 8 KB, 130 líneas
+_f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
+`CALV:6` `calleInstalar:13` `calAccion:20` `calPideRegla:26` `calToca:27` `calCuerpoFuera:36` `calRed:43` `calCuerpo:57` `CAL_GENTE:76` `calSuceso:78` `calHabla:91` `calFierro:102` `updCalle:110` `calMapa:116`
+
 ## js/juego/rescates-rastro-vista.js — 5 KB, 65 líneas
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 `RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:39` `rastroInstalar:50` `rastroPaso:56` `rastroMapa:58` `rescPisoListo:64`
@@ -1364,9 +1378,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 70 líneas
+## js/juego/misiones-red.js — 4 KB, 72 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:38` `misionJuego:56` `updMisionesRed:61`
+`misionPide:6` `redMisiones:10` `misionSuceso:39` `misionJuego:58` `updMisionesRed:63`
 
 ## js/core/escenas.js — 20 KB, 568 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

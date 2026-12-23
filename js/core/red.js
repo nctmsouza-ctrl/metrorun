@@ -45,14 +45,14 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no sirve.",true);return;}
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
   const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
-  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
+  ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);
     if(m.t==="e"){if(enRed)redEstado(m);}
     else if(m.t==="preparando")redMensaje("Preparando el mapa…");
     else if(m.t==="error"){red.ws=null;if(m.oficio)menuOficio();redMensaje(m.texto,true);ws.onclose=null;ws.close();}
     else if(m.t==="dentro"&&duelo&&!m.duelo){red.ws=null;redMensaje("Este servidor está sin actualizar: reinícialo para jugar el duelo.",true);ws.onclose=null;ws.close();}
-    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
+    else if(m.t==="dentro"){if(modo==="unirse")redEntro(direccion);red.duelo=!!m.duelo;red.mia=modo==="crear"&&!jefePide()&&!conPide()&&!calPide()&&!red.duelo&&!(red.intro&&introPide()==="prueba");if(m.duelo||m.prueba||modo==="crear"&&!red.mia)PJ.en=null;if(m.duelo)Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null});if(red.mia&&!continuar)partidaNueva();pjEntra();redComenzar(m,continuar);if(modo==="crear"&&!continuar)abrirInvita();}
     else if(m.t==="ips"){red.ips=m.ips;if(!$("invita").hidden)listarInvita();}
     else if(m.t==="lista"){red.jugadores=m.jugadores;redInfo();redOtrosLista(m.jugadores);const yo=m.jugadores.find(j=>j.id===red.id);if(yo&&enRed&&yo.vocacion!==prog.voc)OFICIO.pone(yo.vocacion);}
   };

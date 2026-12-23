@@ -135,6 +135,6 @@ function nochePaso(dt){ // una vez por paso; revisa cada medio segundo
     if(ev.suena>0){ev.suena-=0.5;if(ev.suena%3<0.5){emitNoise(ev.x,ev.z,NOC.eventos.horda.oye,"world");pesLlama(ev.x,ev.z,NOC.eventos.horda.oye,5);}}
     if(W.t-ev.t0>NOC.eventos.dura&&distJugadores(ev.x,ev.z)>40)nocheCierra(W);
   }else if(W.prox==null)W.prox=W.t+simRR(...NOC.eventos.primero);
-  else if(W.t>=W.prox&&(W.n||0)<NOC.eventos.max&&!nocheEvento(W))W.prox=W.t+20; // nadie afuera o no hubo lugar: más tarde
+  else if(W.t>=W.prox&&(W.n||0)<NOC.eventos.max&&(calW().ev||!nocheEvento(W)))W.prox=W.t+20; // hay uno en la calle (calle.js), nadie afuera o no hubo lugar: más tarde
 }
 JEFX.balon.noche=nochePaso; // una vez por paso

@@ -141,7 +141,7 @@
     else if(!elegido&&!oficio)prog.nombre=DIVIDIDA==="mando"?"Invitado":"Sobreviviente"; // el que juega con mando no tiene cómo escribir
     PJ.en=modo==="duelo"||dueloPide()||DIVIDIDA==="mando"?null:elegido||{};
     if(modo==="personajes"){if(!elegido)pjEntra();else pjUsa(elegido);if(!progAparte)progAparte={...prog};volver();return;}
-    if(modo==="solo"){if(introPide()==="prueba"||jefePide()||conPide()||pesPide()||luzPide())PJ.en=null;if(introPide()!=="prueba"&&!luzPide()&&!conPide())partidaNueva();pjEntra();startGame(false);return;}
+    if(modo==="solo"){if(introPide()==="prueba"||jefePide()||conPide()||pesPide()||luzPide()||calPide())PJ.en=null;if(introPide()!=="prueba"&&!luzPide()&&!conPide()&&!calPide())partidaNueva();pjEntra();startGame(false);return;}
     if(modo!=="unirse"){redConectar("crear",redDireccion(aqui),"",prog.voc,false,modo==="duelo"||dueloPide());return;}
     // un código solo se busca en el servidor de esta página; en la copia propia del juego, en el último al que se entró
     const base=local&&previo.ip||aqui,texto=ip.value.trim(),inv=texto||local?redInvitacion(texto,base):{dir:redDireccion(base),codigo:""};

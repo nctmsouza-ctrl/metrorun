@@ -6,7 +6,7 @@ const INT={p:nuevaIntro(),fase:0,t:0,T:0,lento:0,tiro:0,late:0,tecla:0,voto:"",p
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
-  if(!TUNEL.on||!escenas?.metroBase?.real||q==="no"||pesPide()||ariPide()||jefePide()||conPide()||luzPide())return"";
+  if(!TUNEL.on||!escenas?.metroBase?.real||q==="no"||pesPide()||ariPide()||jefePide()||conPide()||luzPide()||calPide())return"";
   return q===null?"nueva":"prueba";
 }
 const introVa=continuar=>{const q=introPide();return q==="prueba"||q==="nueva"&&!continuar;};

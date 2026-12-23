@@ -28,6 +28,11 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
   - Desde 25 cambian cosas (sale de tu mochila) y te levantan si caes cerca; desde 60 van a tus peleas, vienen a levantarte y dan algo al día; desde -30 te buscan. Un tiro sin querer se perdona si te conocen. No es la alianza con los líderes, que sigue en espera.
 - Descartadas por Matías: La Tosedora, El Remezón y La Reja.
 - **La noche** (por jugar): más Pesadillas, más rápidas en salir y con mejor vista; un escuadrón veterano por comunidad; hasta 3 eventos (alarma con horda, bulto, heridos). Cinco zonas peligrosas dan mejor botín y, solo de noche, la pieza de refuerzo para ampliar el alijo. Los lugares limpiados se rellenan de a poco, en días.
+- **Eventos de la calle** (2026-12-23, por jugar; reglas en `calle.js`, pantalla en `calle-vista.js`, números y frases en `js/config-calle.js`): de día y de noche, uno a la vez. El primero sale a los 1-2 min de estar afuera y los demás cada 3-5 min. Salen los seis antes de repetirse alguno. En PM-01 no corre el tiempo.
+  - Rescates: a alguien de una comunidad lo tienen cercado (tiene vida de verdad; si cae hay 45 s para levantarlo, y después se le puede acompañar al metro), o se quedó sin filtro (se le regala un cartucho de repuesto, o se ahoga y se levanta como Atrasado). Suman fama con su comunidad.
+  - Emboscadas: una llamada sin nombre que se repite igual es carnada (un tiro de lejos la hace saltar antes; al lado hay cosas), y los golpes de fierro a los dos lados avisan que salen por delante y por detrás.
+  - Llamados: la grabación de alguien que dejó un bolso (se busca dentro de un círculo del mapa) y el aviso de Rubén de que cruza un grupo grande: escondidos, pasan de largo.
+  - No salen con un jefe cerca, un evento de la noche o una misión peleando en la calle. No se guardan. Los lugares están en `js/mundo/maipu-calle.js`; si cambian las calles, `node tools/calle-lugares.js` dice si alguno ya no sirve y con `--genera` los rehace.
 
 ## Definido
 - **Otros grupos de sobrevivientes** son un peligro en túneles y calles. Cada grupo es independiente y tiene un líder con quien se habla. Lo máximo es una alianza, que es una **tregua**: no se atacan.
@@ -44,3 +49,4 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
 - Para verlos: `?solo&prueba=real&pesadilla=<nombre>` (apretados, atrasado, balon, sirena, dearriba, jauria, polillas, manoteo, camilla, horapunta) o `?jefe=<ariete|sudario|tendido|ahogado>`.
 - Pruebas: `node tests/pesadillas.js`, `pesadillas-ia.js`, `ariete.js`, `sudario.js`, `abominaciones.js`, `jefes-fases.js`, `torre-vecinos.js`.
 - Noche: `CONFIG.noche` y `CONFIG.vaciado`, `noche.js` (reglas) y `noche-vista.js`. Para verla: `?solo&prueba=real&hora=noche`. Prueba: `node tests/noche.js`.
+- Eventos de la calle: `?solo&prueba=real&calle=<auxilio|sinaire|trampa|cerco|grabacion|manada>` los repite uno tras otro, sin intro y sin guardar. Pruebas: `node tests/calle.js` y `node tests/red-calle.js`.

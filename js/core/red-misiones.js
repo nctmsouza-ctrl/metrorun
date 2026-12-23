@@ -33,7 +33,7 @@ function misionesGuardadas(g){
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   return m;
 }
@@ -140,7 +140,7 @@ function misionesFoto(m,alijo,bultos,hum){
     intro:JSON.stringify(introFoto(m.intro)),
     filtro:JSON.stringify(filFoto(m.filtro)),
     senal:JSON.stringify(senFoto(m.senal)),
-    caceria:JSON.stringify(cazFoto(m.caceria))
+    caceria:JSON.stringify(cazFoto(m.caceria)),calle:JSON.stringify(calFoto(m.calle))
   };
 }
 function misionesVer(m,j){

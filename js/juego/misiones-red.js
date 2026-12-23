@@ -33,11 +33,13 @@ function redMisiones(mi,me){
   if(mi.filtro)filRed(mi.filtro);
   if(mi.senal)senRed(mi.senal);
   if(mi.caceria)Object.assign(CAZ.p,mi.caceria);
+  if(mi.calle!==undefined)calRed(mi.calle);
   for(const [m,q] of me)misionSuceso(m,q);
 }
 function misionSuceso(m,e){
   if(m==="ciclo"){cicloSuceso(e);return;}
   if(m==="hab"){habSuceso(e);return;}
+  if(m==="calle"){calSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="zona"){zonaSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
