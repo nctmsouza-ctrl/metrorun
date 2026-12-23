@@ -97,6 +97,17 @@ function introCosasFuera(){
   INT_LUCES.length=0;introLente(camera.fov,INT_CERCA);CUERPO.head.scale.setScalar(1);if(CUERPO.gunM)CUERPO.gunM.scale.setScalar(1);introSuelta(CUERPO);const G=INT.g;if(!G)return;
   for(const b of G.suelo||[])b.visible=false;if(G.radio){G.radio.visible=false;G.radio.userData.cred.visible=false;}
 }
+// lo que me dio Elisa queda puesto: el filtro en la máscara y la radio en la correa, corriendo y hasta que se elige vocación. Cuelgan del cuerpo, así que van con él en todo
+function introFiltro(K,v){
+  let o=K.filtroE;if(!v){if(o)o.visible=K.radioE.visible=false;return;}
+  if(!o){o=K.filtroE=introArma().filtro.clone();o.position.set(...INT_FRENTE);o.rotation.set(0,Math.PI,0);o.scale.setScalar(1/K.player.scale.x);K.head.add(o);
+    const r=K.radioE=introAparato();r.position.set(-0.115,0.13,-0.165);r.rotation.set(Math.PI/2,0,0);r.rotateZ(Math.PI);r.scale.setScalar(1/K.player.scale.x);r.userData.luz.visible=false;K.chest.add(r);}
+  o.visible=true;K.radioE.visible=!introCine();
+}
+function introFiltros(cine){
+  const f=INT.p.fase,va=f===INT_F.huida,de=voc=>va||esSobreviviente(voc);
+  introFiltro(CUERPO,!cine&&de(CUERPO.voc));for(const o of otros.values())introFiltro(o.K,cine?f===INT_F.cine&&INT.t>19.5:de(o.K.voc));
+}
 function introCuerpo(k,voc,traje){
   voc=INT_CUERPO[voc]||voc;const G=introArma();if(G[k]&&G[k].K.voc!==voc){G[k].K.player.removeFromParent();G[k]=null;} // otra partida, con otras vocaciones
   if(!G[k]){const K=iniciarPose(crearCuerpo(voc)),s=Object.assign(nuevoEstado(),{onGround:true});K.animT=k.length*2.7;trajePone(K,traje);G[k]={K,s};}
@@ -199,6 +210,7 @@ function updIntro(dt){
     }
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);
+  introFiltros(cine);
   if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar
 }
 const introPrimero=()=>red.jugadores.reduce((m,j)=>Math.min(m,j.id),Infinity);
