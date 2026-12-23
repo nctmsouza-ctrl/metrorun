@@ -99,6 +99,7 @@ function cicloSuceso(e){
   if(DUS_.includes(e.t)){dueloSuceso(e);return;}
   if(enfermeriaSuceso(e,mio)||tallerSuceso(e,mio)||pasaSuceso(e))return;
   if(e.t==="noche"){nocheVe(e);return;}
+  if(e.t==="com"){comSuceso(e);return;}
   if(e.t==="sigue"){tableroSuceso(e);return;}
   if(e.t==="cura"){
     const p=e.q===red.id?st:otros.get(e.q)?.pos;
@@ -109,7 +110,7 @@ function cicloSuceso(e){
     else if(e.k==="caido")radio("CAÍDO EN COMBATE","Caíste. Resiste.","#ff5060");
   }else if(e.t==="arriba"){
     if(mio&&e.q===red.id)segundoAliento();
-    else if(mio){a.cartucho.seg=Math.max(a.cartucho.seg,CAIDA_.aireCompartido);a.ahogo=0;toast("TE LEVANTÓ "+misEl(e.q),"#83ffd7",true);}
+    else if(mio){a.cartucho.seg=Math.max(a.cartucho.seg,CAIDA_.aireCompartido);a.ahogo=0;toast("TE LEVANTÓ "+(e.q?misEl(e.q):comNombre(e.com,e.de)[0].toUpperCase()+" · "+comGente(e.com).nombre.toUpperCase()),"#83ffd7",true);}
     else if(e.q===red.id)toast(misNombre(e.j)+" ESTÁ DE PIE","#83ffd7");
   }else if(!mio)return;
   else if(e.t==="muere"){soltarBolsa();radio("PERDIMOS TU SEÑAL","Perdimos tu señal.","#ff5060");}

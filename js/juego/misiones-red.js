@@ -11,6 +11,7 @@ function redMisiones(mi,me){
   const a=AVZ.a,e=EV.e;
   if(mi.alijo)alijoRed(mi.alijo);
   if(mi.bultos)bultosRed(mi.bultos);
+  if(mi.com)COM_RED.ira=mi.com;
   if(mi.torre){
     const {cargas,vidas,votos,...t}=mi.torre;
     Object.assign(a,t);

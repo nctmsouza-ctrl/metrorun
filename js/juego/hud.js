@@ -83,7 +83,7 @@ c.fillRect(0,0,140,140);
       c.fillStyle=MAPA.papel;c.fillRect(X(e.x)-3,Z(e.z)-3,6,6);
       c.fillStyle=MAPA.oxido;c.fillRect(X(e.x)-1.8,Z(e.z)-1.8,3.6,3.6);
     }else{
-      c.fillStyle=MAPA.oxido;c.fillRect(X(e.x)-1.5,Z(e.z)-1.5,3,3);
+      c.fillStyle=comEnPaz(e)?MAPA.polvo:MAPA.oxido;c.fillRect(X(e.x)-1.5,Z(e.z)-1.5,3,3);
     }
   }
   avanzadasMinimapa(c,X,Z);rescMapa(c,X,Z);tableroMapa(c,X,Z);
@@ -186,7 +186,7 @@ bmCv.height=h;
     c.fillStyle=MAPA.papel;c.beginPath();c.arc(bmX(TW.x),bmZ(TW.z),6,0,6.283);c.fill();
   }
   c.font="600 condensed "+Math.round(13*dpr)+"px Bahnschrift,'Arial Narrow',sans-serif";c.textAlign="center";c.fillStyle=MAPA.papel;c.strokeStyle="#000";c.lineWidth=3;
-  for(const [t,x,z] of MAPLBL){c.strokeText(t,bmX(x),bmZ(z));c.fillText(t,bmX(x),bmZ(z));}rescMapa(c,bmX,bmZ,true);tableroMapa(c,bmX,bmZ,true);c.lineWidth=1;
+  for(const [t,x,z] of MAPLBL){c.strokeText(t,bmX(x),bmZ(z));c.fillText(t,bmX(x),bmZ(z));}rescMapa(c,bmX,bmZ,true);tableroMapa(c,bmX,bmZ,true);comMapa(c,bmX,bmZ);c.lineWidth=1;
   c.save();
   c.translate(bmX(st.x),bmZ(st.z));
   c.rotate(-st.face+Math.PI);

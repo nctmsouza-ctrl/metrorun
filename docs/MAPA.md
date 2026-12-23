@@ -32,6 +32,9 @@ _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un 
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
 
+## js/config-comunidades.js — 5 KB, 55 líneas
+_de -100 a 100. Hasta "enemigos" te buscan y te disparan; desde "conocidos" cambian cosas y ya no te disparan d_
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -899,9 +902,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:43` `rubenComenta:48` `RUBEN_RUMBOS:51` `rubenDonde:52` `rubenViene:61` `rubenReta:70` `rubenCaido:80` `rubenAmbiente:92` `rubenAtento:102`
 
-## js/juego/combate.js — 26 KB, 565 líneas
+## js/juego/combate.js — 26 KB, 566 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:218` `moveEnemy:225` `hitEnemy:240` `killEnemy:272` `premioEnemigo:291` `wander:305` `separateEnemies:317` `dibujarEnemigo:336` `updLights:354` `ss:389` `updZone:393` `lvSprite:406` `lvColor:426` `HBMAT:427` `spawnZombieAt:430` `spawnMob:466` `removeEnemy:478` `repartirHorda:480` `updCamps:493` `pensarEnemigos:523` `updCombat:537`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:218` `moveEnemy:225` `hitEnemy:240` `killEnemy:272` `premioEnemigo:292` `wander:306` `separateEnemies:318` `dibujarEnemigo:337` `updLights:355` `ss:390` `updZone:394` `lvSprite:407` `lvColor:427` `HBMAT:428` `spawnZombieAt:431` `spawnMob:467` `removeEnemy:479` `repartirHorda:481` `updCamps:494` `pensarEnemigos:524` `updCombat:538`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -1055,13 +1058,17 @@ _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
 `PT_VECINOS:6` `TVE:8` `torreVecinosPaso:11`
 
-## js/juego/humanos.js — 28 KB, 459 líneas
+## js/juego/humanos.js — 29 KB, 461 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
-`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:127` `humanosNoche:140` `humGrupos:170` `humSt:182` `humMira:187` `humContacto:203` `humDispara:215` `humVoz:247` `humCubre:254` `humIr:279` `humMirarA:298` `humanoPiensa:301` `humanoModeloDatos:425` `humanoPrepara:426` `humanoGolpe:435` `humanoApunta:448`
+`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:127` `humanosNoche:140` `humGrupos:170` `humSt:182` `humMira:187` `humContacto:203` `humDispara:215` `humVoz:247` `humCubre:254` `humIr:279` `humMirarA:298` `humanoPiensa:301` `humanoModeloDatos:427` `humanoPrepara:428` `humanoGolpe:437` `humanoApunta:450`
 
 ## js/juego/noche.js — 8 KB, 141 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
 `NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
+
+## js/juego/comunidades.js — 12 KB, 193 líneas
+_lo que les falta hoy: [cuál, {cosa: cantidad}]_
+`FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comAuxilio:134` `comActua:140` `comLevanta:160` `comUsar:166`
 
 ## js/juego/estanque.js — 10 KB, 174 líneas
 _dónde está cada punto de uso_
@@ -1135,9 +1142,9 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:91` `redPasoMisiones:97` `misionesFoto:131` `misionesVer:146`
 
-## js/core/red-ciclo.js — 13 KB, 207 líneas
+## js/core/red-ciclo.js — 13 KB, 209 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:159`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:160`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1186,9 +1193,13 @@ _pintura sobre el piso o un muro: un plano con dibujo propio_
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
 
-## js/juego/noche-vista.js — 3 KB, 42 líneas
+## js/juego/noche-vista.js — 3 KB, 43 líneas
 _callado: se entró con el evento ya andando_
-`NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:17` `nocheCajaQuita:30` `updNoche:31`
+`NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:17` `nocheCajaQuita:31` `updNoche:32`
+
+## js/juego/comunidades-vista.js — 6 KB, 90 líneas
+_entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (comSuceso "no")_
+`COMV:4` `comPide:8` `comPaga:10` `comRecibe:16` `comLista:32` `COM_TRATO:40` `comAbre:41` `comHabla:47` `COM_URGE:55` `COM_NIVEL:56` `comSuceso:57` `comMapa:68` `updComunidades:77`
 
 ## js/juego/ciclo-base.js — 5 KB, 82 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
@@ -1345,17 +1356,17 @@ _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrast
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 8 KB, 142 líneas
+## js/juego/ciclo-red.js — 8 KB, 143 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:137` `alijoRed:141`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:138` `alijoRed:142`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 69 líneas
+## js/juego/misiones-red.js — 4 KB, 70 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:37` `misionJuego:55` `updMisionesRed:60`
+`misionPide:6` `redMisiones:10` `misionSuceso:38` `misionJuego:56` `updMisionesRed:61`
 
 ## js/core/escenas.js — 20 KB, 568 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
@@ -1399,9 +1410,9 @@ _se apaga la luz un momento, y sales con el traje puesto_
 _parte un texto en renglones de hasta w px_
 `TABV:5` `TAB_DICE:8` `TABLERO:10` `ficha:16` `dibuja:24` `abrir:33` `cerrar:39` `tableroElige:51` `tableroSuceso:55` `tableroInstalar:61` `tabRenglones:72` `tableroPinta:73` `tableroMapa:86` `updTablero:96`
 
-## js/juego/inventario-vista.js — 25 KB, 422 líneas
+## js/juego/inventario-vista.js — 26 KB, 425 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
-`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
+`RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:175` `pasar:177` `tomarTodo:190` `usar:197` `dejar:204` `ordenar:211` `tomar:212` `suelta:213` `girar:214` `poner:222` `arrastrar:255` `fabricar:303` `cursorEn:306` `mover:314` `aceptar:347` `FLECHAS:360` `mando:379`
 
 ## js/core/bucle.js — 7 KB, 144 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_

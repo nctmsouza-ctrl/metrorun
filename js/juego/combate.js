@@ -276,6 +276,7 @@ function killEnemy(e,j=players[0]){
   if(e.zm)zCorpse(e);
   puertaLlave(e);
   if(e.jx&&JEFX[e.jx].muere)JEFX[e.jx].muere(e,j);
+  comMuere(e,j);
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
     const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;
     const rt=e.isBoss?(CC_.respawnJefe||95):(CC_.respawnNormal||34);

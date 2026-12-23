@@ -129,6 +129,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
   if(que==="enfermeria"){if(accion==="antidoto")infeccionFrena(j);else enfermeriaUsar(w,j,accion,js);return true;}
   if(que==="taller"){if(!w.duelo)tallerUsar(w.alijo,j,accion,dato,js,e=>ev.push(["ciclo",e]));return true;}
   if(que==="tablero"){const r=w.duelo?null:tableroUsar(w.alijo,w.mis,j,dato);if(r)ev.push(["ciclo",{...r,j:j.id}]);return true;}
+  if(que==="com"){if(w.duelo)return true;comUsar(j,accion,dato);return true;}
   if(que==="bulto"){bultoUsar(w,j,accion,dato);return true;}
   if(que!=="alijo")return false;
   const [id,cuantos,seg]=String(dato).split(":"),A=w.alijo,kg=cicloKilos(id);
@@ -180,13 +181,14 @@ function redPasoCiclo(w,js,dt){
       if(c.k!=="muerto"){
         // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
         const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
-        c.de=q?q.id:0;
-        c.falta=q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
-        c.lev=q?c.lev+dt:Math.max(0,c.lev-dt); // si lo interrumpen no se pierde todo de golpe
-        s.arrastra=!q; // mientras lo levantan se queda quieto
-        if(q&&c.lev>=c.falta){
+        const com=comLevanta(c,dt),alza=q||com>0; // com: lo está levantando gente de una comunidad (comunidades.js)
+        c.de=q?q.id:com?-1:0;
+        c.falta=!q&&com?com:q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
+        c.lev=alza?c.lev+dt:Math.max(0,c.lev-dt); // si lo interrumpen no se pierde todo de golpe
+        s.arrastra=!alza; // mientras lo levantan se queda quieto
+        if(alza&&c.lev>=c.falta){
           j.caida=null;s.inmovil=s.arrastra=false;s.hp=hpMax(j.prog)*CAIDA_.vidaAlRevivir;s.invuln=2;
-          ev.push(["ciclo",{t:"arriba",j:j.id,q:q.id}]);
+          ev.push(["ciclo",{t:"arriba",j:j.id,q:q?q.id:0,...(q?{}:{com:c.comE.hu.ci,de:c.comE.hu.cuerpo})}]);if(!q)comDice(c.comE,"levanta",j);
           continue;
         }
       }

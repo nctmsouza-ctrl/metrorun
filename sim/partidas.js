@@ -209,7 +209,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
         const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
         const sucesos = w.mis.ev.splice(0);
-        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos);
+        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum);
         const caidos = M.caidasVer(sala.jugadores);
         for (const j of sala.jugadores) {
           const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };

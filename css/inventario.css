@@ -81,6 +81,7 @@
 .bolsillo{position:absolute;outline:2px dashed var(--ocre);outline-offset:-2px;background:rgb(176 135 58/.12)}
 #invBandeja{display:flex;flex-direction:column;gap:.5em;width:calc(var(--c)*6 + .8em);height:calc(var(--c)*6)}
 #backpack #invBandeja h3{font-size:1.15em;margin:0;white-space:nowrap}
+#invDicho{margin:0;line-height:1.4;color:var(--polvo)}#invDicho:empty{display:none}
 #invOtro{flex:1;min-height:0;overflow:hidden auto;scrollbar-width:thin;outline:1px solid var(--linea)}
 #invOtro.acepta{outline:2px solid var(--musgo)}
 #invOtroCampo{position:relative;width:calc(var(--c)*var(--an));height:calc(var(--c)*var(--al));background-color:rgb(0 0 0/.34);

@@ -53,7 +53,7 @@ const inventario=(()=>{
     bandEl.hidden=!band;el.classList.toggle("conBandeja",!!band);if(!band)return;
     band.ajusta();
     const L=band.cuad.piezas.filter(p=>p.x>=0),y=otro.scrollTop;
-    bandEl.firstElementChild.textContent=band.titulo;
+    bandEl.firstElementChild.textContent=band.titulo;otro.hidden=!!band.sinCampo;$("invDicho").textContent=band.texto||""; // sinCampo: gente con la que se cambia, no hay dónde dejar cosas
     otroCampo.style.setProperty("--al",Math.max(altoMax,...L.map(p=>p.y+band.cuad.lados(p.id,p.r)[1]+(band.alijo?1:0))));
     otroCampo.replaceChildren(...L.map(p=>piezaOtra(p,band.cuad.piezas.indexOf(p))));
     if(cur&&cur.z==="ban"){const m=nodo("div","sombra cur"),p=enOtra(cur.x,cur.y);if(p)caja(m,p.x,p.y,p.id,p.r);else m.style.cssText=`left:calc(var(--c)*${cur.x});top:calc(var(--c)*${cur.y});width:var(--c);height:var(--c)`;otroCampo.append(m);}
@@ -163,6 +163,7 @@ const inventario=(()=>{
     const t=comparar(q.id);if(t)ficha.append(t);
   }
   function ayuda(){
+    if(band?.sinCampo){$("invAyuda").textContent=conMando?"A cambia · B cierra":"Clic en una línea para cambiar · E cierra";return;}
     if(band){$("invAyuda").textContent=conMando?"A toma y pone · X pasa al otro lado · RB "+(band.alijo?"ordena":"toma todo")+" · B cierra":
       "Doble clic o clic derecho pasa al otro lado · arrastra para elegir dónde · R gira"+(band.alijo?"":" · T toma todo")+" · E cierra";return;}
     $("invAyuda").textContent=conMando?"A toma y pone · X equipa o usa · Y gira lo que llevas, o deja · RB ordena · B cierra":
@@ -309,15 +310,17 @@ const inventario=(()=>{
     if(cur.z==="ran"){const r=RAN[cur.i][0],id=enRanura(r);return id?{id,r}:null;}
     return null;
   }
+  const conCampo=()=>!!band&&!band.sinCampo;
   function mover(dx,dy){
     if(aprieta)return;
     sel=null;
-    if(!cur){cur={z:band?"ban":"campo",x:0,y:0};dibujar();return;}
+    if(!cur){cur=band?.sinCampo&&!fabrica.hidden?{z:"fab",i:0}:{z:conCampo()?"ban":"campo",x:0,y:0};dibujar();return;}
     if(cur.z==="campo"){
       const [w,h]=lleva?cu().lados(lleva.id,lleva.giro):[1,1],p=lleva?null:enCasilla(cur.x,cur.y);
       let x=cur.x+dx,y=cur.y+dy;
       while(p&&(dx||dy)&&enCasilla(x,y)===p){x+=dx;y+=dy;} // salta la pieza entera
-      if(x<0)cur=band?{z:"ban",x:G.bandeja-1,y:Math.max(0,y)}:{z:"ran",i:3+Math.min(2,y>>1)};
+      if(x<0&&band?.sinCampo){}
+      else if(x<0)cur=band?{z:"ban",x:G.bandeja-1,y:Math.max(0,y)}:{z:"ran",i:3+Math.min(2,y>>1)};
       else if(y+h>cu().alto){if(!lleva&&!fabrica.hidden)cur={z:"fab",i:0};}
       else if(y>=0&&x+w<=G.ancho)cur={z:"campo",x,y};
     }else if(cur.z==="ban"){
@@ -328,7 +331,7 @@ const inventario=(()=>{
       else if(y>=0&&y<band.cuad.alto)cur={z:"ban",x,y};
     }else if(cur.z==="ran"){
       const col=cur.i/3|0,fil=cur.i%3;
-      if(col&&dx>0)cur={z:band?"ban":"campo",x:0,y:Math.min(fil*2,cu().alto-1)};
+      if(col&&dx>0)cur={z:conCampo()?"ban":"campo",x:0,y:Math.min(fil*2,cu().alto-1)};
       else cur.i=clamp(col+dx,0,1)*3+clamp(fil+dy,0,2);
     }else{
       if(dx<0||cur.i+dy<0)cur={z:"campo",x:0,y:cu().alto-1};else cur.i=clamp(cur.i+dy,0,hechuras().length-1);

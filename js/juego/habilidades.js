@@ -28,7 +28,7 @@ function zonaPone(z){
   }
   ZONAS.push(z);
 }
-const habCerca=(x,y,z,r)=>enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x,e.z-z)<r+e.r&&Math.abs(e.y+(e.air||0)-y)<4).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
+const habCerca=(x,y,z,r)=>enemies.filter(e=>e.hp>0&&!comEnPaz(e)&&Math.hypot(e.x-x,e.z-z)<r+e.r&&Math.abs(e.y+(e.air||0)-y)<4).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
 // un paso de una zona de habilidad
 function habZona(z,dt){
   const c=z.c,vive=players.includes(z.j),j=vive?z.j:players[0];
@@ -224,7 +224,7 @@ const HACE={
     for(const q of enemies){
       const x=q.x-st.x,y=pechoDe(q)-oy,z=q.z-st.z,l=Math.hypot(x,y,z)||1,g=Math.acos(clamp((x*_d.x+y*_d.y+z*_d.z)/l,-1,1));
       const k=g<H.punteria?g:l<H.alcance/2?10+l:1e9; // el que está en la mira; si no, el más cercano
-      if(q.hp>0&&l<H.alcance&&k<ba){ba=k;e=q;}
+      if(q.hp>0&&l<H.alcance&&k<ba&&!comEnPaz(q)){ba=k;e=q;}
     }
     if(!e)return habNo();
     e.pint=H.marca;e.pintCol=0x3fa5b1;HB.guia=null;

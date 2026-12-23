@@ -121,7 +121,7 @@ function humRonda(n,C,g){
   }
   return P.length>=3?P:null;
 }
-const humCodigo=(ci,arma,cuerpo,vet)=>ci+"|"+arma+"|"+cuerpo+(vet?"|v":"");
+const humCodigo=(ci,arma,cuerpo,g)=>ci+"|"+arma+"|"+cuerpo+(g.noche?"|v":g.unica?"|h":""); // v: veterano · h: herido de la noche
 // quién va en cada puesto: el que sigue en la lista de su comunidad, así nadie se repite en una patrulla ni en la guardia (CONFIG.gente)
 const humCuerpo=(id,g,i)=>{const L=Object.keys(CONFIG.gente[id]);return L[(i+g*6)%L.length];};
 function humAparece(c,s,T){
@@ -130,7 +130,7 @@ function humAparece(c,s,T){
   if(s.puesto){x=s.puesto.x;z=s.puesto.z;}
   else{const p=g.ruta[g.wp%g.ruta.length],o=HUM_FORM[s.i%HUM_FORM.length];const q=navCerca(n,p.x+o[0],p.z+o[1],5);if(q<0)return;const pp=navP(n,q);x=pp.x;z=pp.z;}
   const arma=s.puesto&&s.i%3===1&&C.armas.includes("cerrojo")?"cerrojo":humPick(g.noche?NOC.escuadron.armas:C.armas);
-  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1+(g.noche?NOC.escuadron.nivel:0),bossName:humCodigo(c.ci,arma,humCuerpo(C.id,s.g,s.i),g.noche)});
+  const e=spawnZombieAt("humano",x,z,{lvl:C.lvl+((simRnd()*3)|0)-1+(g.noche?NOC.escuadron.nivel:0),bossName:humCodigo(c.ci,arma,humCuerpo(C.id,s.g,s.i),g)});
   if(!e)return;
   if(g.unica){e.hp=Math.round(e.max*NOC.eventos.herido.vida);s.t=Infinity;}
   const h=e.hu;h.c=c;h.s=s;h.g=g;h.rol=s.puesto?(arma==="cerrojo"?"tirador":"guardia"):s.i===0?"lider":s.i%2?"flanco":"fuego";
@@ -139,7 +139,7 @@ function humAparece(c,s,T){
 }
 function humanosNoche(dt){
   if(!COMUNIDADES.length)return;
-  const W=humW();W.t+=dt;const T=W.t;
+  const W=humW();W.t+=dt;const T=W.t;comReloj(W,dt);
   for(let ci=0;ci<COMUNIDADES.length;ci++){
     const C=COMUNIDADES[ci].cfg,d=distJugadores(C.x,C.z),n=navDe(ci);
     if(!n.listo){if(d<HU.dormir+150)navConstruir(n,redMundo?2:3);continue;}
@@ -163,7 +163,7 @@ function humanosNoche(dt){
         if(s.t===0&&!c.gr[s.g].noche||distJugadores(p.x,p.z)>70)humAparece(c,s,T); // al despertar aparecen todos; después, nadie aparece a la vista
       }
     }
-    humGrupos(c,T);
+    humGrupos(c,T);comPaso(c,T,dt);
   }
 }
 // cómo está cada grupo: quiénes quedan, cuántos se mueven y si sigue en combate
@@ -171,7 +171,7 @@ function humGrupos(c,T){
     for(const g of c.gr){
       const gi=c.gr.indexOf(g);g.vivos=c.sl.filter(s=>s.g===gi&&s.e).map(s=>s.e);
       g.mueven=g.vivos.filter(q=>q.hu.mo==="ir").length;
-      if(g.est!=="calma"&&T-g.ultT>(g.est==="combate"?22:18)){g.est="calma";g.obj=null;g.perdidos=0;}
+      if(g.est!=="calma"&&T-g.ultT>(g.est==="combate"?22:18)){g.est="calma";g.obj=null;g.perdidos=0;g.corre=false;}
       else if(g.est==="combate"&&T-g.ultT>6)g.est="busca";
     }
 }
@@ -185,13 +185,13 @@ function humSt(o){
 }
 // a quién ve e ahora: jugadores, infectados y gente de otras comunidades. El más amenazante: el más cerca, con preferencia por el que ya tenía
 function humMira(e,h){
-  let best=null,bk=Infinity;const V=HU.vision,cur=h.g.obj,paz=COMUNIDADES[h.ci].cfg.paz; // paz(j): a ese no lo atacan (Los Topos, topos.js)
+  let best=null,bk=Infinity;const V=HU.vision,cur=h.g.obj,paz=COMUNIDADES[h.ci].cfg.paz,suya=comPaz(h.ci,h.heri); // paz(j): a ese no lo atacan (Los Topos, topos.js) · suya: a ningún jugador (comunidades.js)
   const prueba=(o,st,mul)=>{
     const d=Math.hypot(st.x-e.x,st.z-e.z);if(d>V*mul)return;
     const ve=d<5||enemyCanSee(e,d,st);if(!ve)return;
     const k=d*(o===cur?0.7:1)*(o.st&&!o.npc?0.9:1);if(k<bk){bk=k;best=o;}
   };
-  for(const j of players)if(!jugadorFuera(j)&&!(paz&&paz(j)))prueba(j,j.st,1);
+  if(!suya)for(const j of players)if(!jugadorFuera(j)&&!(paz&&paz(j)))prueba(j,j.st,1);
   for(const o of enemies){
     if(o===e||o.hp<=0)continue;
     if(o.hu){if(o.hu.ci!==h.ci)prueba(o.px,o.px.st,0.9);}
@@ -380,11 +380,13 @@ function humanoPiensa(e,dt){
     e.prov=1;
   }else{
     h.agacha=false;h.mo=null;h.cub=null;h.curado=false;
-    if(g.est==="busca"||g.est==="alerta"){
+    const com=comActua(e,h,dt,T);
+    if(com!==null){mov=com;e.prov=0;} // levanta a un caído o mira a quien no va a atacar (comunidades.js)
+    else if(g.est==="busca"||g.est==="alerta"){
       if(g.radio&&T<g.radio){/* recibiendo la radio */}
       else if(g.ult){
         const lider=h.rol==="lider"||h.rol==="flanco"||g.tipo==="patrulla",o=HUM_FORM[h.s.i%HUM_FORM.length];
-        if(lider){mov=!humIr(e,h,g.ult.x+o[0]*1.4,g.ult.z+o[1]*0.6,V.cauto,dt,T);if(!mov)humMirarA(e,g.ult.x+Math.sin(T*0.7+h.s.i)*20,g.ult.z+Math.cos(T*0.7)*20,dt);}
+        if(lider){mov=!humIr(e,h,g.ult.x+o[0]*1.4,g.ult.z+o[1]*0.6,g.corre?V.corre:V.cauto,dt,T);if(!mov)humMirarA(e,g.ult.x+Math.sin(T*0.7+h.s.i)*20,g.ult.z+Math.cos(T*0.7)*20,dt);}
         else if(h.s.puesto)humMirarA(e,g.ult.x,g.ult.z,dt);
       }
       e.prov=0.5;
@@ -415,7 +417,7 @@ function humanoPiensa(e,dt){
   if(v>0.3&&!(g.est==="combate"&&T-h.veT<0.6))humMirarA(e,e.x+h.vx,e.z+h.vz,dt);
   e.g.position.set(e.x,e.y,e.z);
   e.h=h.agacha?1.2:1.8;
-  e.agacha=h.agacha;e.apunta=g.est==="combate"&&(v<3.2||T-h.veT<0.6&&h.arma!=="cerrojo"&&h.arma!=="bombeo"); // corriendo sin ver a nadie, el arma baja
+  e.agacha=h.agacha;e.apunta=g.est==="combate"?v<3.2||T-h.veT<0.6&&h.arma!=="cerrojo"&&h.arma!=="bombeo":!!h.comAp; // corriendo sin ver a nadie, el arma baja
   if(e.zm)zAnimate(e,dt,v);
   const s=e.px.st;s.x=e.x;s.y=e.y;s.z=e.z;s.vx=e.vx;s.vz=e.vz;s.hp=e.hp;s.sigilo=h.agacha;
   if(!SIN_DIBUJO)dibujarEnemigo(e);
@@ -424,10 +426,10 @@ function humanoPiensa(e,dt){
 /* ================= Tabla JEFX ================= */
 function humanoModeloDatos(){const g=new THREE.Group();g.rotation.order="YXZ";return {g,v:"humano",jx:"humano",atk:0,J:{},legs:[],arms:[]};}
 function humanoPrepara(e){
-  const [ci,arma,cuerpo,vet]=String(e.name||"0|fusil|osvaldo").split("|"),lvMul=1+HU.vidaPorNivel*(e.lvl-1);
+  const [ci,arma,cuerpo,tipo]=String(e.name||"0|fusil|osvaldo").split("|"),vet=tipo==="v",lvMul=1+HU.vidaPorNivel*(e.lvl-1);
   Object.assign(e,{jx:"humano",r:0.38,h:1.8,blanco:0.42,kbRes:0.35,xpMul:2.2*(vet?NOC.escuadron.xp:1),announced:true,vision:HU.vision,fov:HU.fov,speed:HU.vel.corre,name:e.name});
   e.hp=e.max=Math.round(HU.vida*lvMul*(vet?NOC.escuadron.vida:1));
-  e.hu={vet:!!vet,ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",cuerpo:esGente(cuerpo)?cuerpo:"osvaldo",c:null,s:null,g:null,rol:"fuego",
+  e.hu={vet,heri:tipo==="h",ci:+ci||0,arma:HU.armas[arma]?arma:"fusil",cuerpo:esGente(cuerpo)?cuerpo:"osvaldo",c:null,s:null,g:null,rol:"fuego",
     mo:null,cub:null,ruta:null,meta:null,rutaT:0,trabaT:0,tx:e.x,tz:e.z,vx:0,vz:0,mirT:0,veT:-99,visto:null,reac:0,sig:0,raf:0,pausa:0,
     balas:(HU.armas[arma]||HU.armas.fusil).cargador,recT:0,supr:0,agacha:false,fT:0,ciclos:0,maxC:3,tiroT:-9};
   e.px={id:-(1e6+e.id),npc:true,humano:e,st:{x:e.x,y:e.y,z:e.z,vx:0,vz:0,vy:0,hp:e.hp,invuln:0,dashT:0,sigilo:false,pm:false}};
@@ -436,7 +438,7 @@ function humanoGolpe(e,dmg,kb,zona,j){
   const h=e.hu,W=humW();
   if(zona===1)dmg*=CONFIG.combate.cabeza||2;
   if(h&&h.g&&j){
-    const G=COMUNIDADES[h.ci].cfg.golpeado;if(G&&j.st&&!j.npc)G(e,j);
+    const G=COMUNIDADES[h.ci].cfg.golpeado;if(j.st&&!j.npc){if(G)G(e,j);if(!comGolpe(e,dmg,j))return dmg;} // un roce de alguien conocido: no responden
     h.supr=W.t+1.6;
     if(humVivo(j)&&(h.g.est!=="combate"||!h.g.obj||!humVivo(h.g.obj)))humContacto(e,h,j,W.t); // le dispararon: sabe de dónde
     else if(j===h.g.obj){h.g.ultT=W.t;const s=humSt(j);h.g.ult={x:s.x,y:s.y,z:s.z};}

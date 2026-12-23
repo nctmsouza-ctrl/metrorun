@@ -5,7 +5,7 @@ const NOCV={cajas:[],alarma:null};
 const NOCHE_DICE={
   horda:()=>"Suena una alarma cerca. Van todas para allá.",
   suministro:q=>"Cayó un bulto por "+q.lugar+". Va a estar vigilado.",
-  herido:q=>"Hay gente herida cerca de "+({bomberos:"los Bomberos",instituto:"el Instituto",estadio:"el Estadio"}[q.lugar]||q.lugar)+". Siguen armados."
+  herido:q=>"Hay gente herida cerca de "+({bomberos:"los Bomberos",instituto:"el Instituto",estadio:"el Estadio"}[q.lugar]||q.lugar)+". Una venda y no se olvidan de ti."
 };
 // callado: se entró con el evento ya andando
 function nocheVe(q,callado){
@@ -22,6 +22,7 @@ function nocheCajaPone(q){
   c.uso={x:q.x,y:q.y,z:q.z,r:2.2,txt:"ABRIR BULTO",propia:true,fn(){
     const b=enMano();if(!b)return;
     if(c.band&&c.band.vacia){toast("ESTÁ VACÍO","#ffad95",true);return;}
+    if(!c.band&&q.tipo==="herido")comPide("roba",q.id); // si nadie los ayudó, es un robo (comunidades.js)
     if(!c.band)c.band=crearBandeja(c.rotulo,nocheCaja(b),{busca:true});
     openBackpack(false,c.band);
   }};

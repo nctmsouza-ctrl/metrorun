@@ -128,10 +128,10 @@ function redPasoMisiones(w,js,dt){
   });
 }
 // cómo están: una línea por misión. Solo viaja la que cambió (misionesVer)
-function misionesFoto(m,alijo,bultos){
+function misionesFoto(m,alijo,bultos,hum){
   const t=m.torre,e=m.estanque;
   m.texto={
-    alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),
+    alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
     torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),

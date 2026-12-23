@@ -115,7 +115,7 @@ function apuntar(ox,oy,oz,alc,ayuda){
     let ba=ayuda;
     for(const e of enemies){
       const ex=e.x-ox,ey=e.y+(e.air||0)+e.h*0.55-oy,ez=e.z-oz,el=Math.hypot(ex,ey,ez);
-      if(el>alc||el<0.6)continue;
+      if(el>alc||el<0.6||comEnPaz(e))continue;
       const a=Math.acos(clamp((ex*_d.x+ey*_d.y+ez*_d.z)/el,-1,1));
       if(a<ba&&!tapado(ox,oy,oz,e.x,e.y+(e.air||0)+e.h*0.55,e.z)){ba=a;x=ex/el;y=ey/el;z=ez/el;l=el;}
     }
