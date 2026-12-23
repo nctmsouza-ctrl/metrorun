@@ -415,7 +415,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();recVista(dt);updPiezas();
+  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();recVista(dt);updGesto(dt);updPiezas();
 }
 // munición que deja un enemigo al morir: del calibre que más te falte, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
 function sueltaMunicion(e){

@@ -19,6 +19,8 @@ const MANOS=(()=>{
     garra:[0, -18,10,18,26, -9,-6,48,38, -1,-8,52,40, 8,-6,50,38, 17,-2,46,34],  // clavando las yemas en el suelo
     palma:[0, -22,0,2,2, -8,-6,4,3, 0,-7,3,3, 7,-6,4,3, 14,-4,6,4],              // apoyada plana
     entre:[0, -6,10,14,12, -2,12,34,16, 1,14,38,18, 4,14,38,18, 8,14,36,18]};    // la de arriba al reanimar: abraza a la de abajo
+  P.rollo=[0, -10,14,20,18, -3,26,38,22, 1,30,40,24, 5,32,40,24, 9,32,38,24];     // rodeando un rollo de venda o un cargador
+  P.pinza=[0, 4,24,24,18, -2,38,42,24, 1,44,46,28, 5,58,60,34, 9,62,60,34];      // un cartucho entre el pulgar y dos dedos
   P.puno=MANOS_TABLA.tubo.d;
   const estilo=voc=>{const d=C.de[voc];return d&&hasModel("mano_"+d[0])&&!/[?&]procedural/.test(location.search)?d:null;};
   // las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo

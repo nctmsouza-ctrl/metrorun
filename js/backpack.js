@@ -228,6 +228,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     } else return false;
     if (item.kind === "supply") toast("USADO · " + item.name);
     view.cambio?.();
+    view.usado?.(id);
     return true;
   }
 

@@ -3,7 +3,7 @@
 "use strict";
 /* ================= Bucle ================= */
 let last=performance.now(),acc=0;const FIX=1/60;const PS={x:0,y:0,z:0},IP={x:0,y:0,z:0},_inp2={};
-backpack=createMetroBackpack(st,hpMax,enMax,toast,{cambio:()=>inventario.refrescar()});
+backpack=createMetroBackpack(st,hpMax,enMax,toast,{cambio:()=>inventario.refrescar(),usado:gestoPide});
 backpack.begin();
 function saveSession(){
   pjGuarda();

@@ -192,7 +192,9 @@ function agarreManos(K,G,Qt,o){
 // por dónde anda la mano izquierda al recargar (armas-recarga.js): u la lleva del apoyo a la boca de carga; baja con lo vacío (RV.baja) y vuelve con lo nuevo
 function _recargaMano(A,c,u,o){
   const m=A.car,b=RV.baja,q=RV.q;
-  return o.set(lerp(c[0],m[0]+q[0]*b,u),lerp(c[1],m[1]+q[1]*b,u),lerp(c[2],m[2]+q[2]*b+RV.z,u));
+  o.set(lerp(c[0],m[0]+q[0]*b,u),lerp(c[1],m[1]+q[1]*b-0.06*(RV.palma||0),u),lerp(c[2],m[2]+q[2]*b+RV.z,u));
+  const p=RV.pal>0&&REC_PAL[RV.id];if(p)o.set(lerp(o.x,p[0],RV.pal),lerp(o.y,p[1],RV.pal)+0.03*Math.sin(Math.PI*RV.pal),lerp(o.z,p[2]+0.055*RV.cierra,RV.pal)); // la palanca, por encima del arma
+  return o;
 }
 // centro de la barra que toma la mano izquierda, en el arma: apoyo fijo, cuerda del arco (se mueve al tensar) o recorrido de la recarga
 const _cI=new THREE.Vector3();

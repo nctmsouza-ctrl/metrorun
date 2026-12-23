@@ -12,5 +12,30 @@ CONFIG.primera = {
     pies: 0.12,           // m que los pies van adelantados al estar quieto: sin esto solo se ve la punta
     // quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto se levanta (m)
     paso: { giro: 0.75, lejos: 0.17, acomoda: 0.4, dura: 0.2, alza: 0.055, maxGiro: 0.95, max: 0.32 }
+  },
+  gestos: {
+    espera: 3,            // s que el gesto espera a que las manos se desocupen; si no, no se hace
+    donde: 0.6,           // en qué parte del antebrazo (0 codo, 1 muñeca)
+    ancho: 0.075, dura: 25, // venda puesta: ancho (m) y cuánto se queda (s)
+    // s: saca del cinto, llega al brazo, lo suelta y termina
+    inyector: { saca: 0.22, llega: 0.62, suelta: 1.12, fin: 1.6 },
+    venda: { saca: 0.22, llega: 0.6, suelta: 1.75, fin: 2.2, vueltas: 2 },
+    // en el marco del pecho (m; x derecha, y arriba, z atrás). lado: por dónde llega la mano al antebrazo · dedos: hacia dónde apuntan · arma: cuánto se aparta la de la vista
+    fp: { cinto: [-0.2, -0.2, -0.12], cintoDedos: [0.25, -0.95, -0.15], lado: [-0.45, 0.85, 0.2], dedos: [0.9, -0.1, -0.4], ancho: 1, sigue: 0.4, arma: { p: [0.02, 0.05, -0.12], r: [0.15, 0.6, -1.15] } },
+    cuerpo: { cinto: [-0.2, -0.27, -0.1], cintoDedos: [0.2, -0.95, -0.2], lado: [-0.35, 0.75, -0.5], dedos: [0.9, -0.2, -0.3], ancho: 0.7, sigue: 0.4, der: [0.06, -0.13, -0.3], derDedos: [-0.55, 0.1, -0.8] }
+  },
+  // recargar no dura ni más ni menos (eso está en CONFIG.armas): cambia cómo se ve
+  recarga: {
+    quedan: 6, dura: 40,  // cargadores vacíos en el suelo: cuántos a la vez y s que se quedan
+    // por vocación. ladeo: cuánto se acuesta el arma · alza: m que sube · lanza: m/s con que bota lo vacío hacia la izquierda · palmada: golpe al cargador nuevo · remate: giro del arma al terminar (rad)
+    voc: {
+      otra: { ladeo: 1, alza: 0, lanza: 0.3, palmada: 0.7, remate: 0 },
+      atleta: { ladeo: 0.85, alza: 0.01, lanza: 1.5, palmada: 1, remate: 0.12 },         // bota lejos y sigue
+      ingeniero: { ladeo: 1.35, alza: 0.025, lanza: 0.2, palmada: 1.3, remate: 0 },      // mira por dónde entra y lo asegura de un golpe
+      medica: { ladeo: 0.8, alza: 0.015, lanza: 0.1, palmada: 0, remate: 0 },            // sin golpes
+      veterinario: { ladeo: 1.05, alza: 0, lanza: 0.4, palmada: 0.9, remate: -0.08 },
+      grafitera: { ladeo: 0.6, alza: 0.02, lanza: 1.1, palmada: 0.8, remate: 0.3 },      // la agita como un tarro
+      cantante: { ladeo: 1.15, alza: 0.01, lanza: 0.8, palmada: 1.1, remate: -0.22 }
+    }
   }
 };

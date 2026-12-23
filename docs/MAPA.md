@@ -27,6 +27,9 @@ _runners_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa y r_
 
+## js/config-primera.js — 3 KB, 42 líneas
+_quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -35,9 +38,9 @@ _comida y bebida: cocinas, almacenes, cafeterías_
 _medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
 `crearCuadricula:7` `hueco:13` `repartir:21`
 
-## js/backpack.js — 17 KB, 328 líneas
+## js/backpack.js — 17 KB, 329 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
-`RAN:19` `VIEJAS:30` `DEFAULT_ROLE:44` `MOCH:54` `ponerNivel:61` `rejilla:63` `add:79` `spend:88` `equipar:98` `darArma:104` `intentar:112` `tomarOtra:123` `ponerEnRanura:128` `sacarDeRanura:140` `soltar:148` `equipoInicial:163` `begin:179` `use:197` `craft:235` `recetas:246` `cargar:256` `exportState:268` `importState:272`
+`RAN:19` `VIEJAS:30` `DEFAULT_ROLE:44` `MOCH:54` `ponerNivel:61` `rejilla:63` `add:79` `spend:88` `equipar:98` `darArma:104` `intentar:112` `tomarOtra:123` `ponerEnRanura:128` `sacarDeRanura:140` `soltar:148` `equipoInicial:163` `begin:179` `use:197` `craft:236` `recetas:247` `cargar:257` `exportState:269` `importState:273`
 
 ## js/core/arranque.js — 4 KB, 72 líneas
 _true en Node (sim/cargar-mundo.js): se construye el mapa con sus colisiones, pero sin pintar texturas ni armar_
@@ -55,9 +58,9 @@ _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de co
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 `ACAB_RUIDO:5` `ACAB_COLOR:9` `acabadoSombrea:13` `acabadoBordes:25` `ACAB_CAPA:29` `acabadoCapas:30` `acabadoPasos:32` `acabadoCapa:33` `cajaBisel:35` `rocaGeo:45`
 
-## js/core/sombras.js — 4 KB, 47 líneas
+## js/core/sombras.js — 4 KB, 51 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
-`SOMBRAS:5` `sombrasFijas:7` `LEJOS:14` `sombraLejosCalidad:15` `sombraLejosToca:16`
+`CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
 ## js/mundo/texturas.js — 17 KB, 340 líneas
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
@@ -758,16 +761,16 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 33 KB, 371 líneas
+## js/juego/personajes-agarre.js — 33 KB, 373 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:129` `_brazoPone:132` `_hombro:134` `agarreManos:146` `_recargaMano:193` `_apoyoIzq:199` `_porte:207` `poseArmaIK:208` `_brazosGeo:252` `_brazosAngosta:265` `agarreFP:278` `agarreMide:316` `dedosPrepara:340` `_dedos:364`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:129` `_brazoPone:132` `_hombro:134` `agarreManos:146` `_recargaMano:193` `_apoyoIzq:201` `_porte:209` `poseArmaIK:210` `_brazosGeo:254` `_brazosAngosta:267` `agarreFP:280` `agarreMide:318` `dedosPrepara:342` `_dedos:366`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
 
-## js/juego/manos.js — 10 KB, 113 líneas
+## js/juego/manos.js — 11 KB, 115 líneas
 _las dos manos en una malla: los 16 huesos de la derecha y los 16 de la izquierda, en espejo_
-`MANOS:11` `geo:25` `mat:41` `quita:47` `saca:57` `viste:59` `calza:76` `calzaI:77` `arma:79` `pide:81` `mueve:85` `pone:109`
+`MANOS:11` `geo:27` `mat:43` `quita:49` `saca:59` `viste:61` `calza:78` `calzaI:79` `arma:81` `pide:83` `mueve:87` `pone:111`
 
 ## js/juego/personajes-carga.js — 5 KB, 75 líneas
 _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pecho (K.bulto.inc)_
@@ -804,13 +807,17 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 40 KB, 641 líneas
+## js/juego/personajes-anim.js — 40 KB, 642 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:534` `manoIzqIK:539` `piernaIK:581` `pieReposo:590` `footIK:615`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:534` `manoIzqIK:539` `piernaIK:581` `pieReposo:590` `footIK:616`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 51 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
+
+## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
+_on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
+`FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
 ## js/juego/personajes-parkour.js — 4 KB, 50 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
@@ -918,9 +925,13 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
 `PIEZAS:7` `separa:20` `DENTRO:34` `_giraZ:47` `_giraX:48` `cerrojoEn:51` `VAINA_TARDA:55` `piezasMueve:59` `updPiezas:80` `conBombeo:89` `cargaVista:91` `manoCerrojo:97`
 
-## js/juego/armas-recarga.js — 6 KB, 84 líneas
+## js/juego/armas-recarga.js — 10 KB, 125 líneas
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
-`REC_Q:9` `REC_PIEZA:11` `recGolpe:20` `recVista:27` `REC_CART:50` `_cartucho:52` `_cargadorPistola:61` `recPiezas:68`
+`REC_Q:10` `REC_PIEZA:12` `recGolpe:21` `recVista:28` `REC_:63` `recCae:65` `recCaen:78` `REC_CART:91` `_cartucho:93` `_cargadorPistola:102` `recPiezas:109`
+
+## js/juego/gestos.js — 10 KB, 118 líneas
+_la llama la mochila al gastar algo (backpack.js, view.usado)_
+`GES_:7` `GES:10` `GES_TIPO:11` `gestoPide:13` `updGesto:16` `gestoArma:38` `_gesMalla:45` `_gesObjeto:53` `_gesFaja:59` `_gesMano:84` `gestoManos:86`
 
 ## js/juego/efectos-tiro.js — 7 KB, 90 líneas
 _llamarada: dos planos cruzados a lo largo del cañón_
@@ -1125,9 +1136,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 29 KB, 436 líneas
-_mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (s_
-`dogPose:5` `animarCuerpo:36` `animate:75` `updFpArma:123` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:255` `SMK:275` `mkSmoke:276` `STM:286` `mkSteam:287` `SPL:297` `mkSplash:298` `MST:312` `mkMist:313` `updFX:327` `updAmbient:372`
+## js/core/camara.js — 30 KB, 436 líneas
+_pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:71` `updFpArma:122` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:255` `SMK:275` `mkSmoke:276` `STM:286` `mkSteam:287` `SPL:297` `mkSplash:298` `MST:312` `mkMist:313` `updFX:327` `updAmbient:372`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

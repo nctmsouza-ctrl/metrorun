@@ -4,8 +4,9 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa (va después de armas-piezas.js). */
 "use strict";
 /* v: arma levantada y ladeada, 0 a 1 · mano: mano izquierda del apoyo (0) a la boca de carga (1) · baja: cuánto bajó a buscar munición · q: hacia dónde baja (m) ·
+   pal: la mano en la palanca · sale: remate de la vocación al terminar · sola: lo vacío ya cayó al suelo · est: estilo de la vocación (CONFIG.primera.recarga)
    z: la mano corrida a lo largo del arma (cuerda de la ballesta) · abre: arma abierta · cierra: cerrojo o palanca al final · bomba: bombeo al final · cuerda, virote: ballesta */
-const RV={id:"",v:0,mano:0,baja:0,q:[0,0,0],z:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9};
+const RV={id:"",v:0,mano:0,baja:0,q:[0,0,0],z:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,pal:0,sale:0,sola:false,est:null};
 const REC_Q={pistol:[0,-0.22,0.072],subfusil:[-0.02,-0.24,0.04],fusil:[-0.02,-0.25,0.07],carabina:[-0.02,-0.22,0.05],clavadora:[-0.02,-0.24,0.05],marcadora:[-0.1,-0.24,0.08]},REC_Q0=[-0.05,-0.18,0.1];
 // piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma
 const REC_PIEZA=new Set(["cargador","canones"]),_agrega=(id,n,f)=>(PIEZAS[id]||(PIEZAS[id]=[])).push([n,f]);
@@ -27,24 +28,64 @@ function recGolpe(k){
 function recVista(dt){
   if(SIN_DIBUJO)return;
   const id=AR.id,a=armaInfo(),r=AR.rec,P=a.pasos,uno=a.modo==="uno",k=v=>1-Math.exp(-v*dt);
-  if(RV.id!==id)Object.assign(RV,{id,mano:0,baja:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,q:REC_Q[id]||REC_Q0});
-  let alza=0,mano=0;RV.z=0;RV.cierra=0;RV.trae=false;
+  if(RV.id!==id)Object.assign(RV,{id,mano:0,baja:0,abre:0,cierra:0,bomba:0,cuerda:0,virote:false,trae:false,iba:false,fin:9,pal:0,sola:false,q:REC_Q[id]||REC_Q0});
+  const E=RV.est=REC_.voc[prog.voc]||REC_.voc.otra;let pal=0;
+  let alza=0,mano=0;RV.z=0;RV.sola=false;RV.cierra=0;RV.trae=false;
   if(r&&P){
     const t=r.t,D=r.dur,S=id==="ballesta"?1.25:P[0],M=P[1],C=P[2]||D;
-    alza=uno||t<D-0.2?1:0;mano=uno||t<M+0.06?1:0;
+    alza=uno||t<D-0.2?1:0;
+    // cargador puesto, le da una palmada por debajo; si el arma quedó sin bala, la misma mano va a la palanca y la tira
+    const carg=!!REC_Q[id]&&!uno,tira=carg&&REC_PAL[id]&&P[2]&&!r.conBala,pega=carg&&E.palmada>0&&(P[2]||D-0.1)-M>0.22;
+    mano=uno||t<M+(tira?C-M+0.1:pega?0.24:0.06)?1:0;if(tira){const a=M+(pega?0.18:0.05);pal=_tram(t,a,Math.min(0.24,C-a-0.02))*(t<C+0.12?1:0);}
+    RV.sola=carg&&!r.conBala&&t>S+0.07&&t<(S+M)/2;
+    if(RV.sola&&r.cae!==true){r.cae=true;recCae(E);}
+    if(pega){const u=t-M-0.05;if(u>0&&u<0.16)RV.palma=Math.sin(Math.PI*u/0.16)*E.palmada;else RV.palma=0;if(u>=0.13&&!r.pega){r.pega=true;muelleGolpe(RT.y,0.006*E.palmada*RCFG.modelo);muelleGolpe(RT.rx,0.025*E.palmada*RCFG.modelo);sfx("recoge",{v:0.22*E.palmada});}}else RV.palma=0;
     RV.baja=uno?1-_tram(t,M-0.17,0.17)+_tram(t,M+0.03,D-M-0.03):_tram(t,S,0.2)*(1-_tram(t,M-0.2,0.2));
     RV.trae=t<M&&t>(uno?0.02:(S+M)/2); // sube con la munición nueva en la mano
     if(id==="recortada")RV.abre=_tram(t,0.02,0.15)*(1-_tram(t,C-0.12,0.12));
     if(id==="ballesta"){RV.cuerda=_tram(t,0.2,0.95);RV.virote=t>=M;RV.z=t<S+0.1?lerp(-0.145,0.025,RV.cuerda)*(1-_tram(t,S-0.1,0.2)):0;}
     if(P[2]&&!r.conBala&&t>=C)RV.cierra=_vaiven(t-C,0.17);
-  }else{RV.cuerda=0;RV.virote=false;}
+  }else{RV.cuerda=0;RV.virote=false;RV.palma=0;}
+  RV.pal=Math.max(pal,RV.pal-RV.pal*k(14));if(RV.pal<0.004)RV.pal=0;
   if(id!=="recortada"||!r)RV.abre+=((r&&uno?1:0)-RV.abre)*k(16);
   if(RV.abre<0.002)RV.abre=0;
   RV.v+=(alza-RV.v)*k(11);if(RV.v<0.002)RV.v=0;
   RV.mano+=(mano-RV.mano)*k(mano?22:14);if(RV.mano<0.004)RV.mano=0;
   // terminó de cargar (no la cortó un disparo): la bombeo se bombea
   RV.fin=RV.iba&&!r&&RT.desde>0.1?0:RV.fin+dt;RV.iba=!!r;
+  // remate: cada vocación vuelve a empuñar a su manera
+  RV.sale=RV.fin<0.4&&a.mun?Math.sin(Math.PI*RV.fin/0.4)*E.remate:0;
+  if(RV.mano>0.4)for(const K of [CUERPO,fpBrazos.K])if(K)MANOS.pide(K,-1,RV.pal>0.5?"garra":RV.palma>0.05?"palma":RV.sola?"abierta":REC_CART[id]?"pinza":"rollo",Math.min(1,RV.mano*1.2));
+  recCaen(dt);
   RV.bomba=id==="bombeo"&&RV.fin<0.4?_suave(RV.fin/0.11)*(1-_tram(RV.fin,0.14,0.12)):0;
+}
+/* el cargador vacío: se suelta, cae al suelo y queda un rato. Con bala en la recámara no se bota: se guarda */
+const REC_=CONFIG.primera.recarga,REC_PAL={fusil:[0.03,0.082,-0.12],subfusil:[0.03,0.082,-0.1],carabina:[0.022,0.06,-0.085]},CAEN=[];
+const _cae={p:new THREE.Vector3(),q:new THREE.Quaternion(),e:new THREE.Vector3(),d:new THREE.Quaternion(),d3:new THREE.Vector3()};
+function recCae(E){
+  const g=FP&&fpArma.g?.visible?fpArma.g:CUERPO.armaG,o=g?.userData.id===RV.id&&g.userData.piezas?.cargador;if(!o)return;
+  if(RV.id==="pistol")_cargadorPistola(o);
+  o.updateWorldMatrix(true,false);o.matrixWorld.decompose(_cae.p,_cae.q,_cae.e);
+  // el origen de la pieza es el del arma: se lleva al centro del cargador para que gire sobre sí mismo
+  const c=new THREE.Box3();// solo los vértices de sus triángulos: la pieza comparte la lista con el arma entera
+  o.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,I=m.geometry.index;for(let i=0,n=I?I.count:P.count;i<n;i++)c.expandByPoint(_cae.d3.fromBufferAttribute(P,I?I.getX(i):i));});
+  const m=c.getCenter(new THREE.Vector3()),t=c.getSize(new THREE.Vector3());
+  const G=new THREE.Group();o.traverse(q=>{if(q.isMesh){const n=new THREE.Mesh(q.geometry,q.material);n.position.copy(m).negate();n.castShadow=true;n.receiveShadow=true;G.add(n);}});
+  G.position.copy(m).applyMatrix4(o.matrixWorld);G.quaternion.copy(_cae.q);G.scale.copy(_cae.e);(player.parent||scene).add(G);
+  const y=cam.yaw,l=E.lanza;CAEN.push({G,t:0,piso:st.onGround?st.y:groundYAt(st.x,st.z,st.y),alto:t.x/2+0.002,v:[st.vx*0.8-Math.cos(y)*l,-0.3+l*0.5,st.vz*0.8+Math.sin(y)*l],w:3+l*4,quieto:false});
+  if(CAEN.length>REC_.quedan)CAEN.shift().G.removeFromParent();
+}
+function recCaen(dt){
+  for(let i=CAEN.length-1;i>=0;i--){
+    const c=CAEN[i],p=c.G.position;c.t+=dt;if(c.t>REC_.dura){c.G.removeFromParent();CAEN.splice(i,1);continue;}
+    if(c.quieto)continue;
+    c.v[1]-=9.8*dt;p.x+=c.v[0]*dt;p.y+=c.v[1]*dt;p.z+=c.v[2]*dt;c.G.quaternion.premultiply(_cae.d.setFromAxisAngle(_cae.e.set(0.6,0.2,0.77).normalize(),c.w*dt));
+    if(p.y<=c.piso+c.alto){
+      p.y=c.piso+c.alto;if(c.v[1]<-1){sfx("recoge",{v:0.18});c.v[1]*=-0.22;c.v[0]*=0.4;c.v[2]*=0.4;c.w*=0.4;}
+      else{c.quieto=true; // queda de costado, con el rumbo que traía
+        _cae.e.set(0,0,-1).applyQuaternion(c.G.quaternion);c.G.quaternion.setFromAxisAngle(_cae.p.set(0,1,0),Math.atan2(-_cae.e.x,-_cae.e.z)).multiply(_cae.d.setFromAxisAngle(_cae.p.set(0,0,1),Math.PI/2));}
+    }
+  }
 }
 // cartucho, bala o dardo que trae la mano: [radio, largo, color]
 const REC_CART={bombeo:[0.0098,0.062,0x9a2a22],recortada:[0.0098,0.062,0x9a2a22],cerrojo:[0.006,0.068,0xc9a24a],revolver:[0.0055,0.036,0xc9a24a],pistBengala:[0.0098,0.06,0xd9682a],dardosCorta:[0.006,0.09,0xd86a3a],dardosLarga:[0.006,0.09,0xd86a3a]};
@@ -70,7 +111,7 @@ function recPiezas(g){
   const id=RV.id,p=g.userData.piezas||{},b=RV.baja*(AR.rec?1:0),q=RV.q;
   if(p.cargador){
     if(id==="pistol")_cargadorPistola(p.cargador);
-    p.cargador.position.set(q[0]*b,q[1]*b,q[2]*b);
+    p.cargador.position.set(q[0]*b,q[1]*b,q[2]*b);p.cargador.visible=!(AR.rec&&RV.sola);
   }
   if(p.canones)_giraX(p.canones,-0.62*RV.abre,0.03,-0.12);
   if(p.palanca&&RV.cierra)p.palanca.position.z=Math.max(p.palanca.position.z,0.055*RV.cierra);

@@ -66,7 +66,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));gestoManos(K,false);}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -127,17 +127,18 @@ function updFpArma(dt,hv){
   }
   const g=fpArma.g,I=ARMAS3D.INFO[AR.id],F=ARMAS3D.agarre(AR.id).fp;
   g.visible=ver;if(!ver){agarreFP(g,AR.id,prog.voc,false,dt,0,0,0);poseBultoFP(AVZ.enManos?.fp,FP&&!!CUERPO.bulto&&!cine,hv,dt);return;}
-  const a=AR.ap,r=RV.v,mi=I.mira||F;
-  g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*0.015,F[2]-0.04*a);
-  g.rotation.set(r*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5)); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
+  const a=AR.ap,r=RV.v,mi=I.mira||F,E=RV.est||REC_.voc.otra; // E: cada vocación recarga a su manera
+  g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),F[2]-0.04*a);
+  g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5*E.ladeo)-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe"){ // el tubo en alto, y el golpe cruza la pantalla
     const u=avanceGolpe(),s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;
     g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;
   }
+  gestoArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,AR.tens,armaCargada()>0);
   // los brazos del personaje con las manos puestas en el arma (personajes-agarre.js); sin modelo de agarre quedan las manos sueltas de antes
-  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,AR.golpeT,a));manoCerrojo(g);
+  g.updateMatrix();fpArma.manos.visible=!conBombeo(()=>agarreFP(g,AR.id,prog.voc,true,dt,AR.tens,AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0,AR.golpeT,a));manoCerrojo(g);gestoManos(fpBrazos.K,true);
 }
 scene.add(camera);
 function setFP(v){
