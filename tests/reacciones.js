@@ -9,7 +9,7 @@ const path = require("path"), { chromium } = require("playwright");
   await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
   const r = await p.evaluate(async () => {
     const R = {}, ok = (n, v, d) => R[n] = [!!v, d], T = ["apretados", "atrasado", "balon", "sirena", "dearriba", "jauria", "manoteo"], r2 = v => +v.toFixed(2);
-    await Promise.all([...T, "camilla", "recorrido"].map(k => pesTrae(k)));
+    await Promise.all([...T, "camilla"].map(k => pesTrae(k)));
     started = false; // el bucle del juego no avanza: los pasos los da la prueba
     const X = st.x, Z = st.z - 6, dt = 1 / 60, mira = () => { camera.position.set(st.x, 1.6, st.z); camera.lookAt(X, 1.2, Z); camera.updateMatrixWorld(true); };
     const nace = k => { for (const e of enemies.slice()) removeEnemy(e); const e = spawnZombieAt(k, X, Z, { lvl: 1, forzar: true }); e.x = X; e.z = Z; e.air = 0; e.g.position.set(X, e.y, Z); e.g.rotation.y = Math.PI; e.g.visible = true; mira(); for (let i = 0; i < 30; i++) JEFX[k].anima(e, dt, 0); return e; };

@@ -32,7 +32,7 @@ if (!PARTES.includes(cual)) {
   const CORRE = {
     // cada tipo persigue un punto a 15-50 m entre los campamentos
     calle: `const C = CTA(), zonas = CAMPS.map(c => [c.x, c.z]); let llegan = 0, n = 0;
-      for (const k of ['apretados', 'atrasado', 'balon', 'sirena', 'jauria', 'manoteo', 'camilla', 'recorrido']) for (let i = 0, q = 0; i < ${N || 7} && q < 300; q++) {
+      for (const k of ['apretados', 'atrasado', 'balon', 'sirena', 'jauria', 'manoteo', 'camilla']) for (let i = 0, q = 0; i < ${N || 7} && q < 300; q++) {
         const c = zonas[rnd() * zonas.length | 0], g = rnd() * 6.283, d = 15 + rnd() * 35, x = c[0] + rnd() * 16 - 8, z = c[1] + rnd() * 16 - 8, tx = x + Math.cos(g) * d, tz = z + Math.sin(g) * d; vacia();
         const e = spawnZombieAt(k, x, z, { lvl: 1, forzar: true }); if (!e) continue; e.leash = 999; pesListo(e); e.air = 0; if (eOverlap(e, x, z) || eOverlap({ r: e.r, h: e.h, y: groundYAt(tx, tz) }, tx, tz)) continue;
         const via = pesTraza(e, tx, tz); if (!via || !via.llega) continue; i++; n++; let quieta = 0;

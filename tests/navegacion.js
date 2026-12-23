@@ -23,7 +23,7 @@ const corre=(nom,crea,anda,topa,vel,lim,dentro)=>{let n=0,ok=0,pega=0,ms=0,pasos
 const eo=(e,x,z)=>!!eOverlap({r:e.r,h:e.h,y:groundYAt(x,z)},x,z),ar=(e,x,z)=>!!ariTopa(e,x,z);
 const nace=k=>(x,z)=>{const e=spawnZombieAt(k,x,z,{lvl:1,forzar:true});if(e)e.leash=999;return e;};
 const pes=(e,x,z,v,dt)=>{e.state='x';pesCamina(e,x,z,v,dt);};
-for(const k of ['apretados','jauria','balon','horapunta','recorrido'])corre(k,nace(k),pes,eo,PES_T[k].vel,3);
+for(const k of ['apretados','jauria','balon','horapunta'])corre(k,nace(k),pes,eo,PES_T[k].vel,3);
 for(const k of ['ariete','ahogado','sudario'])corre(k,nace(k),(e,x,z,v,dt)=>ariCamina(e,x,z,v,dt),ar,k==='ariete'?ARI.vel:3,4);
 return JSON.stringify(out);})()`);
 const o=JSON.parse(r);for(const k in o)console.log(k.padEnd(10),JSON.stringify(o[k]));

@@ -92,10 +92,10 @@ async function abrir(b, url, boton, vocacion) {
     await B.evaluate(() => { for (const q of ['[["fusil",1,1,1,0]]', '[["__proto__",1,1,1,0]]', '[["humo",null,1,1,0]]', '"x"']) red.ws.send('{"t":"c","c":[],"q":' + q + '}'); for (let i = 0; i < 20; i++) { redTiro('humo', [0, 0, -1], {}); ZR.zonas.push(['humo', st.x + 6, 0, st.z, 0]); } }); await wait(700);
     const humos = w.zonas.filter(z => z.tipo === 'humo').length; prueba('trampasLanzables', sinTirar && lejosZ && humos >= 1 && humos <= 5, { sinTirar, lejosNoVale: lejosZ, deVeinteHumosQuedan: humos });
 
-    // las grandes: El Recorrido llega solo por la avenida y La Camilla sale de su foco; los dos jugadores las ven en el mismo sitio, con el mismo gesto, y el mareo de la sonda llega al navegador
+    // las grandes: La Camilla sale de su foco; los dos jugadores la ven en el mismo sitio, con el mismo gesto, y el mareo de la sonda llega al navegador
     ja.st.invuln = jb.st.invuln = 1e9; poner(ja, 4, 150); poner(jb, 4, 154); w.enemigos.length = 0; w.camps.forEach(c => { c.active = false; c.slots.length = 0; });
-    const campsG = w.camps.splice(0), foco = { ...campsG[0], slots: [] }; w.camps.push(foco); Object.assign(foco, { x: 4, z: 138, pool: ['camilla'], baseCount: 1, targetCount: 1, radius: 3 }); w.rec = { espera: 0 };
-    const G = { recorrido: 0, camilla: 0 }, vistos = { A: new Set(), B: new Set() }; let lejosG = 0, marT = 0; const saltos = [];
+    const campsG = w.camps.splice(0), foco = { ...campsG[0], slots: [] }; w.camps.push(foco); Object.assign(foco, { x: 4, z: 138, pool: ['camilla'], baseCount: 1, targetCount: 1, radius: 3 });
+    const G = { camilla: 0 }, vistos = { A: new Set(), B: new Set() }; let lejosG = 0, marT = 0; const saltos = [];
     for (let i = 0; i < 160; i++) {
       await wait(125); ja.st.invuln = i > 60 ? 0 : 1e9; ja.st.hp = 150;
       if (i % 24 === 12) for (const e of w.enemigos) if (e.grande) ja.golpes.push([e.id, 5, 0, 1, 0, 0]); // que sepan quién les disparó
@@ -104,12 +104,12 @@ async function abrir(b, url, boton, vocacion) {
       for (const [n, q] of [['A', qa], ['B', qb]]) for (const [k, x, z, acc, id] of q[0]) { vistos[n].add(k + ':' + acc); const r = w.enemigos.find(e => e.id === id); if (!r) continue; const d = Math.hypot(r.x - x, r.z - z); if (d > 6) saltos.push([i, n, k, id, acc, +d.toFixed(1)]); lejosG = Math.max(lejosG, d); }
       marT = Math.max(marT, qa[1]);
     }
-    const va2 = [...vistos.A], vb2 = [...vistos.B], ven = L => ['recorrido', 'camilla'].every(k => L.some(q => q.startsWith(k)));
-    prueba('grandes', G.recorrido > 0 && G.camilla > 0 && ven(va2) && ven(vb2) && lejosG < 12 && va2.length > 4, { G, saltos: saltos.slice(0, 12), servidor: w.enemigos.filter(e => e.pes).map(e => [e.jx, +e.x.toFixed(1), +e.z.toFixed(1), e.pes.acc, e.pes.x, +(e.pes.enojo || 0).toFixed(1)]), jugador: [ja.st.x, ja.st.z, ja.st.hp], veA: va2, veB: vb2, lejosMax: +lejosG.toFixed(1), mareoEnA: +marT.toFixed(1) });
+    const va2 = [...vistos.A], vb2 = [...vistos.B], ven = L => L.some(q => q.startsWith('camilla'));
+    prueba('grandes', G.camilla > 0 && ven(va2) && ven(vb2) && lejosG < 12 && va2.length > 4, { G, saltos: saltos.slice(0, 12), servidor: w.enemigos.filter(e => e.pes).map(e => [e.jx, +e.x.toFixed(1), +e.z.toFixed(1), e.pes.acc, e.pes.x]), jugador: [ja.st.x, ja.st.z, ja.st.hp], veA: va2, veB: vb2, lejosMax: +lejosG.toFixed(1), mareoEnA: +marT.toFixed(1) });
     await A.screenshot({ path: path.join(OUT, 'zombis-grandes.png') });
     // La Hora Punta: sale sola a las 18:30 en el cruce, los dos la ven hacer lo mismo, y A se le trepa y le rompe una luz
     const t0G = w.t0, hi = await A.evaluate(() => CICLO.horaEn(0)); w.t0 = performance.now() - ((18.5 - hi + 24) % 24) / 24 * await A.evaluate(() => 86400 / ((CICLO.horaEn(1) - CICLO.horaEn(0)) * 3600)) * 1000;
-    w.enemigos.length = 0; w.camps.length = 0; w.rec = { espera: 1e9 }; w.hor = { espera: 0, ya: false }; ja.caida = null; ja.st.hp = 150; ja.st.inmovil = false; poner(ja, 40, -8); poner(jb, 42, -6);
+    w.enemigos.length = 0; w.camps.length = 0; w.hor = { espera: 0, ya: false }; ja.caida = null; ja.st.hp = 150; ja.st.inmovil = false; poner(ja, 40, -8); poner(jb, 42, -6);
     const HV = { A: new Set(), B: new Set() }; let sube = 0, altoA = 0, luz = 7, H = null;
     for (let i = 0; i < 190; i++) {
       await wait(100); ja.st.invuln = jb.st.invuln = 1e9; H = w.enemigos.find(e => e.jx === 'horapunta'); if (!H) continue;
@@ -121,7 +121,7 @@ async function abrir(b, url, boton, vocacion) {
     }
     prueba('horaPunta', !!H && ['sale', 'anda', 'resaca'].every(k => HV.A.has(k) && HV.B.has(k)) && sube > 10 && altoA > 5 && (H.pes.x[1] & 7) === 6 && luz === 6, { veA: [...HV.A], veB: [...HV.B], sube, altoEnA: +altoA.toFixed(1), luces: H && H.pes.x[1], lucesEnA: luz });
     await A.screenshot({ path: path.join(OUT, 'zombis-horapunta.png') }); w.t0 = t0G; w.hor = { espera: 1e9, ya: true };
-    w.enemigos.length = 0; w.camps.length = 0; w.camps.push(...campsG); w.rec = { espera: 1e9 }; ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
+    w.enemigos.length = 0; w.camps.length = 0; w.camps.push(...campsG); ja.caida = null; ja.st.hp = 150; poner(ja, -746, 19); poner(jb, -746, 23); await wait(2500);
 
     // los zombis pegan: baja la vida en el servidor y en la pantalla; al llegar a 0 queda caído, y lo dejan
     ja.st.invuln = 0; const hp0 = ja.st.hp; let menor = 1e9;
