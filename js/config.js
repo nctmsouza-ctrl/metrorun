@@ -1167,10 +1167,21 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
-    calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada)
-      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2 },
-      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1 },
-      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0 }
+    // luz que rebota (js/core/rebote.js). curva: qué tan rápido oscurece al alejarse de ventanas y puertas (1 real; menos, más claro) · piso: luz pareja que queda en el rincón más hondo
+    // fuerza: cuánto alumbra lo rebotado · abierto: cuánto se apaga el rebote al aire libre, que ya tiene su luz · pareja: lo que queda de la luz pareja del metro
+    rebote: {
+      calle: { curva: 0.45, piso: 0.75, fuerza: 2, abierto: 0.85 },
+      metro: { curva: 1, piso: 0.42, fuerza: 2.2, abierto: 0, pareja: 0.6 },
+      claridad: 0.75,         // de día, en recintos con ventanales o lucarna: cuánta de esa claridad llega hasta el rincón más hondo
+      tinte: 0.8, abre: 7,    // color del muro en la luz de cielo que rebota · bajo tierra: a cuántos m un muro deja de encerrar
+      linterna: 0.5,          // lo que alumbra alrededor el muro donde pega la linterna
+      sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
+      ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
+    },
+    calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada) · rebote: luz que rebota
+      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2, rebote: 1 },
+      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1, rebote: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0, rebote: 0 }
     }
   },
 

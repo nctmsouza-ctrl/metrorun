@@ -181,8 +181,9 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.film.value=POSTFX.pelicula/100;
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;
   matFinal.uniforms.exp.value=(isMetro?1:(1-0.14*ci-0.05*cd))*(1-0.3*CINE_FX.on+0.5*CINE_FX.rayo); // en una escena, más oscuro: que manden las bengalas
-  if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);return;}
-  renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);
+  rebotePrepara(dt,isMetro);
+  if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);reboteFin();return;}
+  renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);reboteFin();
   const conAO=!!(rtO1&&rtS.depthTexture),conAire=!!(rtV&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?(rtO2?1:2):0;
   matFinal.uniforms.tD.value=rtS.depthTexture;matFinal.uniforms.cf.value.set(camera.near,camera.far);
   let fuente=rtS;

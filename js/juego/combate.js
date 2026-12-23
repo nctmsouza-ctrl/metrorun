@@ -394,7 +394,7 @@ function updZone(dt){const dz=districtAt(st.x,st.z),D=DIS[dz],k=zInit?Math.min(1
   const ci=typeof luzInt==="number"?luzInt:0;
   zF.lerp(_z2.setHex(D.fog),k);zA.lerp(_z2.setHex(D.amb),k);zH.lerp(_z2.setHex(D.hs),k);zG.lerp(_z2.setHex(D.hg),k);
   scene.fog.color.copy(zF);scene.background.copy(zF);ambL.color.copy(zA);hemiL.color.copy(zH);hemiL.groundColor.copy(zG);
-  ambL.intensity=lerp(0.95,0.28,ci);hemiL.intensity=lerp(0.5,0.14,ci);sunL.intensity=lerp(0.72,0.1,ci);
+  ambL.intensity=lerp(0.95,0.28,ci);hemiL.intensity=lerp(0.5,0.14,ci);
   if(dz!==st.zone)st.zone=dz;
   if(typeof MAIPU_MAP!=="undefined"){
     const lm=MAIPU_MAP.landmarkAt(st.x,st.z),lid=lm?lm.id:null;

@@ -7,13 +7,17 @@ const SOLO = '( material.isMeshStandardMaterial || material.isMeshLambertMateria
 const PARCHES = {
   // el entorno de la escena alumbra solo a los materiales estándar, y cada uno con su envMapIntensity (así era en r128)
   'renderers/WebGLRenderer.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 2],
-    ['m_uniforms.envMapIntensity.value = scene.environmentIntensity;', 'if ( m_uniforms.envMapIntensity ) m_uniforms.envMapIntensity.value = material.envMapIntensity * scene.environmentIntensity;', 1]],
+    ['m_uniforms.envMapIntensity.value = scene.environmentIntensity;', 'if ( m_uniforms.envMapIntensity ) m_uniforms.envMapIntensity.value = material.envMapIntensity * scene.environmentIntensity;', 1],
+    // luz que rebota (js/core/rebote.js): los mismos uniformes para todo material con luz
+    ['uniforms.ambientLightColor.value = lights.state.ambient;', 'uniforms.ambientLightColor.value = lights.state.ambient;\n\t\t\t\tif ( globalThis.CV_REBOTE ) Object.assign( uniforms, globalThis.CV_REBOTE );', 1]],
   'renderers/webgl/WebGLPrograms.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 1],
     // cómo se mezcla lo transparente, para que el sombreado ajuste su opacidad (tools/three/luz.js)
     ['defines: material.defines,', 'defines: { ...material.defines, CV_MEZCLA: material.blending === 2 ? 2 : material.blending === 1 && material.transparent ? 1 : 0 },', 1]],
   // las luces, sumadas, pasan a lineal (tools/three/luz.js)
   'renderers/webgl/WebGLLights.js': [['function WebGLLights(', 'import { luzLineal } from \'cv-luz\';\nfunction WebGLLights(', 1],
-    ['state.ambient[ 2 ] = b;', 'state.ambient[ 2 ] = b;\n\t\tluzLineal( state, hemiLength, directionalLength, pointLength, spotLength );', 1]],
+    ['state.ambient[ 2 ] = b;', 'state.ambient[ 2 ] = b;\n\t\tluzLineal( state, hemiLength, directionalLength, pointLength, spotLength );', 1],
+    // en qué capa del mapa de rebote.js está lo que ve cada ampolleta: viaja sumada a su caída
+    ['uniforms.decay = light.decay;', 'uniforms.decay = light.decay + 10 * ( light.cvCanal || 0 );', 2]],
   // el fondo liso también, cuando no se dibuja directo en el lienzo
   'renderers/webgl/WebGLBackground.js': [['color.getRGB( _rgb, getUnlitUniformColorSpace( renderer ) );', 'color.getRGB( _rgb, getUnlitUniformColorSpace( renderer ) );\n\t\tif ( renderer.getRenderTarget() !== null ) SRGBToLinearCV( _rgb );', 1],
     ['function WebGLBackground(', 'const SRGBToLinearCV = c => { for ( const k in c ) c[ k ] = c[ k ] <= 0.04045 ? c[ k ] / 12.92 : ( ( c[ k ] + 0.055 ) / 1.055 ) ** 2.4; };\nfunction WebGLBackground(', 1]]

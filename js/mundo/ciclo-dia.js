@@ -51,19 +51,25 @@ const CICLO=(function(){
     if(ci>0.01)for(const r of INTR)if(r.dia&&st.x>r.x0&&st.x<r.x1&&st.z>r.z0&&st.z<r.z1&&st.y>=r.y0&&st.y<r.y1)m=Math.max(m,r.dia(st.x,st.y,st.z));
     return claro+=(m-claro)*(1-Math.exp(-2.4*dt));
   }
+  // luz pareja de la hora sobre la del barrio (zA, zH, zG: updZone), estando adentro (ci 1) o afuera (0)
+  function parejaDe(ci,adentro,a,h){const E=estado,fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,n=E.noche*fuera,L=C.luz;
+    a.color.copy(zA).lerp(AMB_NOCHE,0.6*n).lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);a.intensity=lerp(0.95,0.28,ci)+L.ambienteNoche*n+(L.ambienteDia-0.95)*d+L.ambienteAdentro*E.dia*adentro;
+    h.color.copy(zH).lerp(CIELO_DIA,d);h.groundColor.copy(zG).lerp(SUELO_DIA,d);h.intensity=lerp(0.5,0.14,ci)+(L.cieloDia-0.5)*d+L.cieloAdentro*E.dia*adentro;}
+  const pA={color:new THREE.Color(),intensity:0},pH={color:new THREE.Color(),groundColor:new THREE.Color(),intensity:0},rgb=(c,k)=>[c.r*k,c.g*k,c.b*k];
+  const pareja=(ci,c=claro)=>{parejaDe(ci,ci*c,pA,pH);return [rgb(pA.color,pA.intensity),rgb(pH.color,pH.intensity),rgb(pH.groundColor,pH.intensity)];}; // pareja, del cielo y del suelo
+  const solAfuera=()=>lerp(0.72*(1+C.luz.lunaExtra*estado.noche),C.luz.solDia,estado.dia)*estado.fuerza;
   // corre después de updLights y updZone: ellos dejan los valores de noche del barrio y aquí se mueven según la hora
   function aplicar(ci){
-    const E=estado=en(ahora()),adentro=ci*luzDeDia(ci),fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,n=E.noche*fuera,L=C.luz;
-    scene.fog.color.lerp(NIEBLA_NOCHE,0.7*n);ambL.color.lerp(AMB_NOCHE,0.6*n);ambL.intensity+=L.ambienteNoche*n;sunL.intensity*=1+L.lunaExtra*n; // noche: bruma azul y luna fría, con algo del color del barrio
+    const E=estado=en(ahora()),adentro=ci*luzDeDia(ci),fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,n=E.noche*fuera,L=C.luz,ciS=reboteAndando()?ci*(1-CONFIG.mundo.rebote.sol):ci; // ciS: con la luz que rebota, el sol que entra por la ventana no se apaga
+    scene.fog.color.lerp(NIEBLA_NOCHE,0.7*n);sunL.intensity=lerp(0.72,0.1,ciS)*(1+L.lunaExtra*n); // noche: bruma azul y luna fría, con algo del color del barrio
     scene.fog.color.lerp(NIEBLA_DIA,0.9*d).lerp(NIEBLA_TARDE,0.75*t);
     scene.background.copy(scene.fog.color);
     const dens=lerp(CONFIG.mundo.densidadNiebla,L.nieblaDia,d)+L.brumaAmanecer*E.amanecer*fuera;
     scene.fog.density=dens;
     if(typeof GFU!=="undefined")GFU.fogD.value=dens; // el vidrio lejano lleva su propia copia
-    ambL.color.lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);ambL.intensity+=(L.ambienteDia-0.95)*d+L.ambienteAdentro*E.dia*adentro;
-    hemiL.color.lerp(CIELO_DIA,d);hemiL.groundColor.lerp(SUELO_DIA,d);hemiL.intensity+=(L.cieloDia-0.5)*d+L.cieloAdentro*E.dia*adentro;
+    parejaDe(ci,adentro,ambL,hemiL);
     tmp.copy(LUNA).lerp(SOL_DIA,E.dia).lerp(SOL_TARDE,E.alto>-0.04?E.tarde:0);sunL.color.copy(tmp);
-    sunL.intensity=lerp(sunL.intensity,L.solDia*fuera+0.1*ci,E.dia)*lerp(E.fuerza,1,ci);
+    sunL.intensity=lerp(sunL.intensity,L.solDia*(1-ciS+(ciS<ci?0:adentro))+0.1*ciS,E.dia)*lerp(E.fuerza,1,ciS);
     // la sombra se mueve a saltos de 1°: moviéndola en cada cuadro, sus bordes hierven
     const paso=Math.PI/180,az=Math.round(Math.atan2(E.sombra[2],E.sombra[0])/paso)*paso,el=Math.round(Math.asin(E.sombra[1])/paso)*paso;
     LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);
@@ -79,5 +85,5 @@ const CICLO=(function(){
       }
     }
   }
-  return {en,aplicar,ahora,horaEn,sincroniza,pedida,get estado(){return estado;},ponerHora(h){fija=h;}};
+  return {en,aplicar,pareja,solAfuera,claro:()=>claro,ahora,horaEn,sincroniza,pedida,get estado(){return estado;},ponerHora(h){fija=h;}};
 })();

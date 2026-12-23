@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 115 KB, 1217 líneas
+## js/config.js — 116 KB, 1228 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -64,9 +64,9 @@ _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el col
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `pisoHondo:17` `sinHoyos:18` `addBox:28` `gridAdd:35` `buildGrid:46` `qBoxesSurface:47` `qBoxes:62` `solid:68` `sueloGeo:86`
 
-## js/mundo/ciclo-dia.js — 6 KB, 84 líneas
+## js/mundo/ciclo-dia.js — 6 KB, 90 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
-`CICLO:5` `en:12` `sincroniza:37` `NIEBLA_NOCHE:41` `luzDeDia:49` `aplicar:55`
+`CICLO:5` `en:12` `sincroniza:37` `NIEBLA_NOCHE:41` `luzDeDia:49` `parejaDe:55` `aplicar:62`
 
 ## js/core/entorno.js — 3 KB, 20 líneas
 _colores de pantalla de la franja a la altura y (1 arriba, -1 abajo): los mismos tramos que pinta cielo.js_
@@ -83,11 +83,15 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
 `AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
 
+## js/core/rebote.js — 20 KB, 153 líneas
+_B: la luz pareja del lugar (colores de pantalla): el mismo ajuste que hace tools/three/luz.js para que la luz _
+`REB:8` `RBU:10` `REBO:38` `reboteFoto:44` `reboteMat:48` `reboteFijas:55` `reboteMallas:58` `REB_LOTE:60` `reboteNace:82` `rebotePone:92` `reboteLuces:99` `reboteCanales:113` `reboteLugar:118` `rebotePuertas:129` `rebotePareja:131` `rebotePrepara:137` `reboteFin:152`
+
 ## js/core/haces.js — 10 KB, 86 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
-## js/core/postproceso.js — 19 KB, 226 líneas
+## js/core/postproceso.js — 19 KB, 227 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
 `POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:113` `qCfg:119` `activeRainCount:120` `setQuality:121` `elegirCalidad:131` `mkRT:133` `resizePost:143` `pass:170` `renderPost:172`
 

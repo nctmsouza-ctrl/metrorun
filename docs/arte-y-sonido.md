@@ -44,6 +44,13 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 - **Aire con volumen** (`js/core/haces.js`): sol y luna entre edificios y por las ventanas (leen los mapas de sombra), el haz de la linterna cortado en los muros y el halo de las 8 luces de punto más cercanas. Una luz nueva (`PointLight` o `lightAt`) entra sola. Se espesa con la bruma, la tormenta y la niebla del Sudario. Números en `CONFIG.mundo.aire`; el jugador lo regula en Ajustes, Imagen, «Aire con volumen» (0 % lo apaga). En calidad media es más liviano y en baja no va.
 - Meta medida: el aire no debe lavar la imagen (la claridad media sube menos de un cuarto, salvo mirando al sol o a la luna). `node tests/haces.js` revisa las dos cosas con números, sin fotos (1 min).
 
+## Luz que rebota (2026-12-23, por jugar)
+- **Qué hace** (`js/core/rebote.js` y su hilo aparte, `js/core/rebote-obrero.js`): en interiores, la luz pareja se reemplaza por la que de verdad llega a cada punto. Lo lejano a ventanas y ampolletas queda oscuro, el muro tiñe lo que tiene al lado, ninguna ampolleta atraviesa paredes, el sol que entra por la ventana alumbra la pieza y la linterna rebota donde pega. Al aire libre no cambia.
+- **Cómo:** se calcula en vivo en los 64 × 12 × 64 m que rodean a la cámara: triángulos a bloques de 25 cm con su color, una sonda por metro y el resultado cada 50 cm en dos texturas 3D que leen todos los materiales con luz (trozos de sombreado de Three; uniformes `CV_REBOTE`). Tarda 1 a 3 s en aparecer en un lugar nuevo; mientras, vale la luz de antes. Más lejos, solo se distingue adentro de afuera (`INTR`).
+- **Entra solo:** un interior, puerta o luz nueva (`PointLight` en PM-01, `lightAt` en la ciudad) no necesita nada. No tapan la luz: vidrios, hojas, rejas, personas ni objetos repetidos (`InstancedMesh`). Una luz que se mueve alumbra sin sombra.
+- Números en `CONFIG.mundo.rebote`: `piso` (rincón más hondo), `curva` (qué tan rápido oscurece), `fuerza` (rebote) y `claridad` (de día, con ventanales). No va en calidad baja.
+- Prueba: `node tests/rebote.js` (1 min, con números).
+
 ## Imagen
 `js/core/postproceso.js`: sombra de contacto, aire, grano, viñeta, bloom y ajustes en el panel (T): «Tono de película» en 0 % apaga el color gastado y la viñeta. La escena se guarda en 16 bits por canal y una curva ACES suave dobla lo muy claro; de ahí en adelante trabaja con colores de pantalla, así que el tono gastado es el de siempre. **F3** muestra FPS y ms por cuadro.
 
