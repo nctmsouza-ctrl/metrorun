@@ -86,6 +86,13 @@ const RUBEN_GUION={
   cz_tendido_guarida:{urge:1,txt:"Ahí no tiene a dónde subirse. Termínenlo."},
   cz_tendido_muere:{txt:"Se apagó. Ese cobre le sirve a Nacho: resortes y suelas."},
   cz_tendido_vuelve:{txt:"Se les fue, y se carga de nuevo. Queda en el tablero."},
+  cz_sudario_huella1:{txt:"Eso se le cae a él. No se saquen la máscara por nada."},
+  cz_sudario_huella2:{txt:"Está fresco. No se separen: busca al que anda solo."},
+  cz_sudario_huella3:{urge:1,txt:"Está ahí con ustedes. Sáquenle las máscaras: sin ellas, la niebla se le achica."},
+  cz_sudario_huye:{txt:"Se deshizo. Va botando plástico: síganlo antes de que se junte."},
+  cz_sudario_guarida:{urge:1,txt:"Ahí se está juntando. Que no termine."},
+  cz_sudario_muere:{txt:"Se acabó. Traigan ese plástico: a Nacho le sirve para forrar culatas y tapar gente."},
+  cz_sudario_vuelve:{txt:"Se les fue, y se arma de nuevo. Queda en el tablero."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
   jefe_ariete1:{txt:"Ese es el Ariete. De frente es puro hueso: esperen a que abra la cara, o búsquenle los sacos de la espalda."},
   jefe_ariete2:{urge:1,txt:"Ahora electrifica el suelo. Cuando se marque, salgan o súbanse a algo. Y no peleen pegados."},

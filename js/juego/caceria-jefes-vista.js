@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/caceria-jefes-vista.js — las cacerías de los demás jefes en pantalla: huellas, rastro al escapar, guarida y trofeo de cada uno (CAZV, de caceria-vista.js).
      El Ariete   cornadas en los muros, rejas dobladas y pavimento hundido; al escapar deja el pavimento levantado
      El Tendido  cables cortados, manos quemadas en las fachadas y aisladores rotos; al escapar deja el suelo quemado y pedazos de cable
+     El Sudario  jirones de plástico, máscaras botadas y la grasa que deja al arrastrarse
    Las marcas de muro buscan solas la pared más cercana a la huella; si no hay, quedan en un trozo de muro caído. Reglas y lugares en caceria-jefes.js.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -142,3 +143,49 @@ CAZV.tendido={
   }
 };
 CAZ_TROFEO.suela="tendido";
+
+/* ================= El Sudario ================= */
+const cjPlastico=()=>cjMat("plastico",{color:0xbfc8c2,roughness:0.32,transparent:true,opacity:0.62,side:THREE.DoubleSide,depthWrite:false}),cjGoma=()=>cjMat("goma",{color:0x1d2022,roughness:0.75}),cjVidrio=()=>cjMat("vidrio",{color:0x7f9a8c,roughness:0.12,metalness:0.3});
+// grasa arrastrada, con brillo
+const cjGrasa=()=>cjCalco("grasa",(k,R)=>{
+  for(let i=0;i<70;i++){const a=R()*6.283,d=190*Math.sqrt(R()),r=(20+R()*46)*(1-d/300),x=256+Math.cos(a)*d*0.62,y=256+Math.sin(a)*d,g=k.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,"rgba(38,40,30,.5)");g.addColorStop(0.7,"rgba(58,60,44,.25)");g.addColorStop(1,"rgba(70,72,54,0)");k.fillStyle=g;k.beginPath();k.arc(x,y,r,0,6.283);k.fill();}
+  for(let i=0;i<26;i++){const x=170+R()*170;k.strokeStyle=`rgba(${R()<0.5?"20,21,16":"120,124,100"},${0.12+R()*0.2})`;k.lineWidth=2+R()*7;k.beginPath();k.moveTo(x,60+R()*90);k.quadraticCurveTo(x+(R()-0.5)*50,256,x+(R()-0.5)*40,340+R()*110);k.stroke();}
+},{roughness:0.25,metalness:0.1});
+// una tira arrugada que va por los puntos P; ancho en metros. Con caida cuelga de su primer borde
+function cjTira(g,P,ancho,R){
+  const c=new THREE.CatmullRomCurve3(P.map(q=>new THREE.Vector3(...q))),n=14,V=[],I=[],f=R()*6;
+  for(let i=0;i<=n;i++){const p=c.getPoint(i/n),t=c.getTangent(i/n),l=Math.hypot(t.x,t.z)||1,lx=l>0.2?-t.z/l:1,lz=l>0.2?t.x/l:0,w=ancho*(0.6+0.3*Math.sin(i*1.7+f))*(i===n?0.35:1);
+    for(const [s,h] of [[-0.5,0],[0,0.05+0.05*Math.sin(i*2.9+f)],[0.5,0]])V.push(p.x+lx*w*s,p.y+h,p.z+lz*w*s);if(i<n)for(const q of [0,1]){const a=i*3+q;I.push(a,a+3,a+1,a+1,a+3,a+4);}}
+  const o=new THREE.BufferGeometry();o.setAttribute("position",new THREE.Float32BufferAttribute(V,3));o.setIndex(I);o.computeVertexNormals();const m=new THREE.Mesh(o,cjPlastico());m.receiveShadow=true;g.add(m);
+}
+// una máscara de gas botada
+function cjCareta(g,x,z,s,giro){
+  const o=new THREE.Group(),pon=(k,f,m,x,y,z)=>{const q=new THREE.Mesh(cjGeo(k,f),m);q.position.set(x,y,z);q.castShadow=true;o.add(q);return q;};
+  pon("cara",()=>new THREE.SphereGeometry(0.12,16,12).scale(0.92,1.15,0.72),cjGoma(),0,0,0);for(const l of [-1,1]){const a=pon("aro",()=>new THREE.CylinderGeometry(0.042,0.046,0.03,16).rotateX(Math.PI/2),cjFierro(),l*0.048,0.035,0.078);a.rotation.y=l*0.35;const v=pon("ojo",()=>new THREE.CylinderGeometry(0.034,0.034,0.034,16).rotateX(Math.PI/2),cjVidrio(),l*0.05,0.035,0.081);v.rotation.y=l*0.35;}
+  const f=pon("filtro",()=>new THREE.CylinderGeometry(0.045,0.045,0.08,16).rotateX(Math.PI/2),cjFierro(),0,-0.06,0.115);f.rotation.x=0.35;
+  const c=new THREE.Mesh(cjGeo("correa",()=>new THREE.TorusGeometry(0.11,0.007,5,20,4.4)),cjGoma());c.position.set(0,0.02,-0.07);c.rotation.set(Math.PI/2,0,0.9);o.add(c);
+  o.scale.setScalar(s);o.position.set(x,groundYAt(x,z,0.6)+0.085*s,z);o.rotation.set(-1.15,giro,0.2,"YXZ");g.add(o);
+}
+const cjJiron=(g,x,z,l,a,R)=>{const y=groundYAt(x,z,0.6)+0.05,c=Math.cos(a)*l/2,s=Math.sin(a)*l/2;cjTira(g,[[x-c,y,z-s],[x-c*0.3-s*0.2,y+0.05,z-s*0.3+c*0.2],[x+c*0.4+s*0.15,y+0.02,z+s*0.4-c*0.15],[x+c,y,z+s]],0.45,R);};
+CAZV.sudario={
+  trae:()=>sudarioTrae(),toma:"plastico",son:["plastico",0.5],
+  huella([x,z,tipo]){
+    const g=new THREE.Group(),R=aRand(Math.abs(x*7+z*13)|0),y=groundYAt(x,z,0.6);g.add(cjPiso(cjGrasa(),x,z,tipo===2?2.6:1.7,x+z));
+    if(tipo===0){ // jirones enganchados en la pared, y los que cayeron
+      const w=cjMuro(x,z);if(w)for(let i=0;i<4;i++){const l=(i-1.5)*0.7,a=w.x-w.dx*0.1-w.dz*l,b=w.z-w.dz*0.1+w.dx*l,h=2.7-0.35*(i%2);cjTira(g,[[a,y+h,b],[a-w.dx*0.12,y+h*0.66,b-w.dz*0.12],[a-w.dx*0.08,y+h*0.33,b-w.dz*0.08],[a-w.dx*0.3,y+0.12,b-w.dz*0.3]],0.42,R);}
+      for(let i=0;i<4;i++)cjJiron(g,x+(R()-0.5)*2.2,z+(R()-0.5)*2.2,1.1+R()*0.8,R()*6,R);
+    }else if(tipo===1){for(let i=0;i<4;i++){const a=i*1.7+x,d=i?0.7+i*0.15:0;cjCareta(g,x+Math.cos(a)*d,z+Math.sin(a)*d,1.15,R()*6);}cjJiron(g,x+0.8,z+0.6,1.4,x,R);}
+    else{for(let i=0;i<3;i++)cjJiron(g,x+(i-1)*1.1,z+(R()-0.5)*1.2,1.6,x+i,R);cjCareta(g,x-0.4,z+0.9,1.15,z);}
+    return g;
+  },
+  rastro(p,L){
+    const g=new THREE.Group(),R=aRand(93+p.g),n=L.length-1;
+    L.forEach(([x,z],i)=>{const q=L[Math.min(i+1,n)],o=L[Math.max(i-1,0)],a=Math.atan2(q[1]-o[1],q[0]-o[0]);g.add(cjPiso(cjGrasa(),x,z,i&&i<n?1.2:3.2,Math.PI/2-a));cjJiron(g,x+(R()-0.5)*0.6,z+(R()-0.5)*0.6,i&&i<n?1.3:2.2,a+(R()-0.5),R);if(i%4===2||i===n)cjCareta(g,x+0.7,z-0.5,1.15,a);});
+    return g;
+  },
+  trofeo(){ // una careta chica, colgada de su correa con un jirón
+    const g=new THREE.Group(),o=new THREE.Group();cjCareta(o,0,0,1,0);const m=o.children[0];m.scale.setScalar(0.3);m.position.set(0,-0.075,0.012);m.rotation.set(0.05,0,0);g.add(m);
+    const t=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.06,0.005),cjMat("cuero",{color:0x2b1d14,roughness:0.85}));t.position.y=-0.02;const j=new THREE.Mesh(new THREE.PlaneGeometry(0.035,0.11,2,4),cjPlastico());j.position.set(0.026,-0.13,0.006);j.rotation.set(0.05,0.25,0.12);g.add(t,j);return g;
+  }
+};
+CAZ_TROFEO.velo="sudario";

@@ -54,7 +54,7 @@ const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   let best=null,bestK=Infinity;
   for(const j of players){
-    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&d<=(e.vision||24)&&veA(e,d,j.st);
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
     const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }

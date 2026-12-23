@@ -107,6 +107,9 @@ Mismas reglas, por datos en `CONFIG.caceria.jefes`. Se abren con la torre médic
 
 - **El Ariete**: Pajaritos, al poniente de la torre. Cornadas, rejas dobladas y pavimento roto. Escapa corriendo y se hunde. Piezas: placa de hueso y cuero de saco (si le rompen los dos). **Refuerzo de hueso** (cuerpo a cuerpo: empuja y aturde 40 % más) y **hombreras** (las embestidas de los jefes botan la mitad).
 - **El Tendido** (de noche): entre la Torre Maipú y la plaza. Cables cortados, manos quemadas en las fachadas y aisladores rotos. Escapa de techo en techo y se apaga; en la guarida no hay techos y pelea en la calle. Piezas: rollo de cobre y aislador (si le revientan los tres; en la cacería no los recupera). **Resorte de cobre** (recarga 20 % más rápido, también con la Canción de guerra) y **suela aislante** (el piso peligroso de los jefes, la mitad).
+- **El Sudario** (de noche): por la plaza. Jirones de plástico, máscaras botadas y grasa. Escapa deshaciéndose en su niebla. Piezas: tira de plástico y máscara (si le quitan todas). **Culata forrada** (patea 30 % menos) y **velo** (las Pesadillas ven recién a 7 de cada 10 metros).
+
+Los nocturnos solo se empiezan de noche; si amanece a medio camino no se van. Un trofeo por cada mejora de traje, repartidos en el cinturón (`cazSitio`).
 
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).

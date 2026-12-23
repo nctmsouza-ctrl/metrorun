@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 118 KB, 1239 líneas
+## js/config.js — 119 KB, 1243 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -900,9 +900,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:25` `updRadio:29`
 
-## js/juego/ruben-radio.js — 17 KB, 197 líneas
+## js/juego/ruben-radio.js — 18 KB, 204 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:106` `rubenDice:110` `rubenRadioArmar:116` `rubenHolo:123` `rubenVoz:138` `rubenRadioNueva:142` `rubenSalida:158` `rubenAsigna:160` `rubenTorreLista:171` `rubenPiso:173` `rubenJefes:180` `rubenPaso:188`
+`RUBEN_GUION:8` `RUBEN_RADIO:113` `rubenDice:117` `rubenRadioArmar:123` `rubenHolo:130` `rubenVoz:145` `rubenRadioNueva:149` `rubenSalida:165` `rubenAsigna:167` `rubenTorreLista:178` `rubenPiso:180` `rubenJefes:187` `rubenPaso:195`
 
 ## js/juego/ruben-atento.js — 9 KB, 106 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1016,9 +1016,9 @@ _agarre: solo la marca_
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 19 KB, 263 líneas
+## js/juego/jefe-sudario.js — 20 KB, 268 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:53` `sudCabe:54` `sudLugar:56` `sudarioLlega:62` `sudarioModelo:69` `sudarioPrepara:70` `sudPoner:74` `SUD_CARA:79` `SUD_PUNTOS:80` `sudFrente:82` `sudarioApunta:83` `sudarioParte:96` `sudarioGolpe:104` `sudAislado:142` `sudElige:143` `sudEmpieza:153` `sudCoro:161` `sudAgarra:162` `sudLleva:169` `sudSuelta:173` `sudReaparece:182` `sudarioPiensa:187` `sudarioVer:245` `sudarioRecibe:255`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:53` `sudCabe:55` `sudLugar:57` `sudarioLlega:63` `sudarioNace:66` `sudarioModelo:72` `sudarioPrepara:73` `sudPoner:77` `SUD_CARA:82` `SUD_PUNTOS:83` `sudFrente:85` `sudarioApunta:86` `sudarioParte:99` `sudarioGolpe:107` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
 
 ## js/juego/jefe-tendido.js — 35 KB, 446 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
@@ -1132,9 +1132,9 @@ _g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, co
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
 `CAZ_:40` `nuevaCaceria:43` `CAZ_JEFE:44` `cazFalta:55` `cazCirculo:62` `cazEmpieza:63` `cazMeta:77` `cazUsar:83` `cazCierra:89` `cazTope:93` `cazRompe:99` `cazHuyo:105` `cazMuere:109` `cazSuelta:115` `cazPaso:122` `conPruebaCaceria:175`
 
-## js/juego/caceria-jefes.js — 9 KB, 123 líneas
+## js/juego/caceria-jefes.js — 11 KB, 149 líneas
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
-`cazSitioSale:38` `cazSitioHuye:43` `cazDespeja:49` `TEN_TRANSITO:79`
+`cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
 
 ## js/juego/rescates-rastro.js — 4 KB, 69 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
@@ -1366,13 +1366,13 @@ _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_
 `SEN:6` `SEN_CABLE:9` `senalEmpezar:19` `SEN_PRUEBAS:25` `senHace:26` `senRed:30` `SEN_ROTA:34` `senSuceso:35` `senCoro:58` `senSuena:60` `SEN_VOTO:67` `senVotoPanel:71` `senalInstalar:80` `SEN_MOCHILA:95` `senArma:96` `senFlechas:119` `senCalleArma:127` `senCalleVe:144` `senElisa:152` `senCorro:164` `SEN_AIRE:171` `senCargas:174` `senCargaVe:183` `updSenal:191`
 
-## js/juego/caceria-vista.js — 11 KB, 147 líneas
+## js/juego/caceria-vista.js — 11 KB, 148 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_
-`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:11` `cazSuceso:16` `cazMancha:27` `cazPiso:44` `cazTapa:49` `cazPuntos:56` `cazHuella:61` `cazAgua:67` `caceriaInstalar:74` `cazMapa:81` `cazSitio:92` `cazTrofeoHace:109` `CAZ_TROFEO:118` `cazTrofeo:120` `updCaceria:134`
+`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:12` `cazSuceso:17` `cazMancha:28` `cazPiso:45` `cazTapa:50` `cazPuntos:57` `cazHuella:62` `cazAgua:68` `caceriaInstalar:75` `cazMapa:82` `cazSitio:93` `cazTrofeoHace:110` `CAZ_TROFEO:119` `cazTrofeo:121` `updCaceria:135`
 
-## js/juego/caceria-jefes-vista.js — 13 KB, 145 líneas
+## js/juego/caceria-jefes-vista.js — 18 KB, 192 líneas
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
-`cjCalco:9` `cjPiso:15` `cjMuro:20` `cjPared:29` `cjTrozos:34` `cjLosa:38` `cjReja:60` `cjHilo:105` `cjAislador:110`
+`cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_

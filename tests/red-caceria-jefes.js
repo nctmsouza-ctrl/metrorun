@@ -18,14 +18,14 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar');
     return p;
   };
-  const PARTE = { ariete: { zonas: [2, 3], rota: e => e.ari.tq.every(t => t <= 0) }, tendido: { zonas: [10, 11, 12], alto: 9, rota: e => !e.ten.bornes } }, MIO = { ariete: 'ari', tendido: 'ten', sudario: 'sud' };
+  const PARTE = { ariete: { zonas: [2, 3], rota: e => e.ari.tq.every(t => t <= 0) }, tendido: { zonas: [10, 11, 12], alto: 9, rota: e => !e.ten.bornes }, sudario: { zonas: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], rota: e => !e.sud.masc } }, MIO = { ariete: 'ari', tendido: 'ten', sudario: 'sud' };
   const pide = process.argv.slice(2), QUIENES = Object.keys(PARTE).filter(q => !pide.length || pide.includes(q));
   try {
     await wait(300);
     b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     for (const q of QUIENES) {
       const antes = new Set(partidas.salas.keys()), K = MIO[q], P = PARTE[q]; A = await abrir('&mision=caceria-' + q, '#redCrear', 'medica'); B = await abrir('', '#redUnirse', 'veterinario');
-      const sala = [...partidas.salas].find(([k]) => !antes.has(k))[1], w = sala.mundo, f = () => w.mis.caceria, J = i => sala.jugadores[i], jefe = () => w.enemigos.find(e => e[K] && e.hp > 0), prueba2 = (n, ok, d) => prueba(q + '.' + n, ok, d); if (q !== 'ariete') w.hora = 0;
+      const sala = [...partidas.salas].find(([k]) => !antes.has(k))[1], w = sala.mundo, f = () => w.mis.caceria, J = i => sala.jugadores[i], jefe = () => w.enemigos.find(e => e[K] && e.hp > 0), prueba2 = (n, ok, d) => prueba(q + '.' + n, ok, d); prueba2('hora', q === 'ariete' ? w.hora == null : w.hora === 0, w.hora ?? null);
       const hasta = async (n, g, t = 25000) => { paso = q + ' ' + n; const fin = Date.now() + t; while (!await g()) { if (Date.now() > fin) throw new Error('no llegÃ³: ' + n); await wait(40); } };
       const pag = (p, n, g, a) => { paso = q + ' ' + n; return p.waitForFunction(g, a, { timeout: 25000 }); };
       const poner = async (p, j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, y: 0.3, z, vx: 0, vy: 0, vz: 0, hp: 1e6, invuln: 1e6, pm: false }); await pag(p, 'llega', ([x, z]) => Math.hypot(st.x - x, st.z - z) < 2.5, [x, z]); }, juntos = async (x, z) => { await poner(A, J(0), x, z); await poner(B, J(1), x + 1.2, z); };

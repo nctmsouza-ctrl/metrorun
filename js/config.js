@@ -249,10 +249,12 @@ const CONFIG = {
       hueso:     { nombre: "Placa de hueso", peso: 2, vale: 25 }, // del Ariete
       saco:      { nombre: "Cuero de saco", peso: 2.5, vale: 90 },
       cobre:     { nombre: "Rollo de cobre", peso: 2, vale: 25 }, // del Tendido
-      aislador:  { nombre: "Aislador de porcelana", peso: 2.5, vale: 90 }
+      aislador:  { nombre: "Aislador de porcelana", peso: 2.5, vale: 90 },
+      plastico:  { nombre: "Tira de plástico", peso: 1.5, vale: 25 }, // del Sudario
+      careta:    { nombre: "Máscara del Sudario", peso: 2, vale: 90 }
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], arco: [5, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1], dardosLarga: [5, 2, 1],
@@ -263,7 +265,7 @@ const CONFIG = {
       vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
       b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], flechas: [1, 2, 18], clavos: [1, 1, 150], dardos: [1, 1, 18], pintura: [1, 1, 200],
       b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14], beng12: [1, 1, 10],
-      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1]
+      conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1], plastico: [2, 1, 4], careta: [2, 2, 1]
     }
   },
 
@@ -337,13 +339,15 @@ const CONFIG = {
       silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] },
       sellos:      { nombre: "Sellos de goma: se gasta la mitad", nivel: 2, cambia: {}, cuesta: { goma: 2, valvula: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] },
       hueso:       { nombre: "Refuerzo de hueso: empuja y aturde más", nivel: 2, cambia: { empuje: 1.4, aturde: 1.4 }, cuesta: { hueso: 2, saco: 1 }, en: ["machete", "baston", "hacha", "barra", "almadena"] },
-      cobre:       { nombre: "Resorte de cobre: recarga 20 % más rápido", nivel: 2, cambia: { recarga: 0.8 }, cuesta: { cobre: 2, aislador: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] }
+      cobre:       { nombre: "Resorte de cobre: recarga 20 % más rápido", nivel: 2, cambia: { recarga: 0.8 }, cuesta: { cobre: 2, aislador: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] },
+      culata:      { nombre: "Culata forrada: patea 30 % menos", nivel: 2, patea: 0.7, cuesta: { plastico: 2, careta: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] }
     },
     // mejoras del traje con piezas de jefe. bit: con qué número se guarda (no cambiarlo) · filtro: cuánto más dura
     trajes: {
       tela: { bit: 1, nombre: "Tela encerada", dice: "el filtro dura 10 % más", nivel: 2, filtro: 1.1, cuesta: { goma: 4, valvula: 2 } },
       hombreras: { bit: 2, nombre: "Hombreras de hueso", dice: "las embestidas de los jefes te botan la mitad", nivel: 2, empuje: 0.5, cuesta: { hueso: 4, saco: 2 } },
-      suela: { bit: 4, nombre: "Suela aislante", dice: "el piso peligroso de los jefes te quita la mitad", nivel: 2, piso: 0.5, cuesta: { cobre: 4, aislador: 2 } }
+      suela: { bit: 4, nombre: "Suela aislante", dice: "el piso peligroso de los jefes te quita la mitad", nivel: 2, piso: 0.5, cuesta: { cobre: 4, aislador: 2 } },
+      velo: { bit: 8, nombre: "Velo de plástico", dice: "las Pesadillas te ven recién de más cerca", nivel: 2, ve: 0.7, cuesta: { plastico: 4, careta: 2 } }
     },
     // recetas: n unidades de id desde ese nivel del taller
     hace: [

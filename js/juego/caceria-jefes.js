@@ -2,6 +2,7 @@
    Se abren con la torre médica ganada. Las reglas comunes están en caceria.js; los ganchos en cada cuerpo, en su jefe-*.js; lo que se ve, en caceria-jefes-vista.js.
      El Ariete   avenida Pajaritos, al poniente de la torre médica. Escapa corriendo, rompe el pavimento y se hunde. En la guarida no llama a la horda
      El Tendido  de noche, entre la Torre Maipú y la plaza. Escapa de techo en techo y se apaga. En la guarida, a campo abierto, ya no tiene a dónde subirse: pelea en la calle
+     El Sudario  de noche, por la plaza. Escapa deshaciéndose en su niebla
    Los lugares están revisados con el mapa real en tests/caceria-jefes.js: suelo abierto, a menos de 330 m a pie de PM-01 y lejos de focos y comunidades.
    Script clásico: va después de caceria.js y de los jefes. */
 "use strict";
@@ -30,6 +31,18 @@ Object.assign(CAZ_.jefes,{
       {x:12,z:-180,camino:[[-29,-168],[-20,-168],[-8,-168],[3,-171]]},
       {x:4,z:-250,camino:[[-29,-168],[-19,-174],[-13,-184],[-13,-196],[-13,-208],[-13,-220],[-13,-232],[-5,-241]]},
       {x:-72,z:-270,camino:[[-23,-168],[-14,-177],[-11,-188],[-11,-200],[-12,-212],[-24,-212],[-36,-212],[-48,-213],[-52,-224],[-54,-235],[-65,-236],[-66,-248],[-66,-260]]}
+    ]},
+  sudario:{
+    nombre:"Cacería del Sudario",restos:"Restos del Sudario",id:"caceria-sudario",
+    pide:"Botaron máscaras cerca de la plaza, y nadie bota una máscara. Es él, que las junta. Ese plástico no deja pasar ni el olor: a Nacho le sirve.",
+    donde:"de noche, por la plaza",rompe:"todas las máscaras de la cabeza",sigue:"Sigan las tiras de plástico hasta donde se junta de nuevo.",paga:"si le quitan todas las máscaras",
+    suelta:{comun:["plastico",2],rara:["careta",1]},
+    huellas:[[[101,-100],[59,-89],[133,-165],[149,-119],[84,-212],[108,-198]],[[250,-90],[235,-104],[240,-160],[219,-192],[213,-128]],[[262,-170],[256,-140],[293,-152],[270,-190],[262,-108]]],
+    lejos:[24,46], // m de los jugadores a los que aparece
+    guaridas:[
+      {x:328,z:-58,camino:[[262,-143],[262,-131],[267,-121],[276,-112],[285,-103],[294,-94],[303,-86],[311,-76],[319,-67]]},
+      {x:366,z:-104,camino:[[262,-145],[262,-133],[266,-122],[275,-113],[284,-104],[293,-95],[302,-86],[313,-82],[325,-81],[337,-82],[346,-91],[356,-98]]},
+      {x:224,z:-222,camino:[[262,-150],[262,-162],[262,-174],[260,-186],[251,-195],[242,-204],[233,-213]]}
     ]}
 });
 if(CAZ_.chico)for(const q in CAZ_.jefes)if(q!=="ahogado")Object.assign(CAZ_.jefes[q],CAZ_.chico,{sale:CAZ_.chico.huellas.flat()}); // en el mapa de prueba, los mismos lugares que El Ahogado
@@ -107,6 +120,19 @@ CAZ_JEFE.tendido={
     }
     tenPoner(e,"seva");return true;
   }
+};
+
+/* ---- El Sudario ---- */
+CAZ_JEFE.sudario={
+  abre:cazTorre,antes:CAZ_TORRE,noche:SUD.noche,deja:25,
+  echa(e){if(e.sud.acc!=="seva")sudSuelta(e,"seva");},
+  sale(){const {lejos:[a,b],sale:L}=CAZ_.jefes.sudario,s=L&&cazSitioSale(L,_sudCuerpo);if(L)return s&&sudarioNace({x:s[0],z:s[1]}); // L: solo el mapa de prueba, que no tiene la plaza real
+    const q=sudLugar(_sudCuerpo,(x,z)=>{const d=distJugadores(x,z);return d>a&&d<b;});return q&&sudarioNace(q);}, // null: prueba de nuevo en el paso que sigue
+  nace:G=>sudarioNace(G),
+  guarda:e=>({masc:e.sud.masc,mv:[...e.sud.mv]}),
+  guarida(e,pie){const j=pie[0];if(j)e.g.rotation.y=-Math.atan2(j.st.z-e.z,j.st.x-e.x)-Math.PI/2;},
+  espera(){(redMundo?redMundo.sud:SUD_SOLO).ya=true;}, // esta noche no vuelve
+  corre(e){const a=e.sud;if(!a.va){a.va=true;sudSuelta(e,"disuelve");}else if(a.t>=SUD.salta.disuelve)cazHuyo(e);return true;}
 };
 
 /* ---- atajos ---- ?mision=caceria-ariete, -pelea y -guarida */

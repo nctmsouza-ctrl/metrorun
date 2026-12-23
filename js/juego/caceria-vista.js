@@ -7,6 +7,7 @@ const CAZ={p:nuevaCaceria(),g:null,huellas:[],agua:null,k:"",kAgua:"",gota:0,mat
 const cazPrueba=()=>!!conPide()?.startsWith("caceria"); // los atajos no guardan nada
 function caceriaEmpezar(){ // la llama conductorEmpezar
   const q=conPide();CAZ.p=MISR.caceria=q&&conPruebaCaceria(q,enRed?null:ciclo.alijo)||nuevaCaceria();
+  if(!enRed&&CAZ.p.hora!==undefined)CICLO.sincroniza(CAZ.p.hora,1);
 }
 function cazHace(que,dato){
   if(enRed){misionPide("caceria",que,dato);return;}

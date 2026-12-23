@@ -136,7 +136,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       const pozo = M.conPruebaPozo(m.mision); if (pozo) sala.mundo.mis.estanque = pozo;
       const filtro = M.conPruebaFiltro(m.mision); if (filtro) sala.mundo.mis.filtro = filtro;
       const senal = M.conPruebaSenal(m.mision); if (senal) { sala.mundo.mis.senal = senal; sala.mundo.mis.torre.luz = M.conPruebaLuz(m.mision); }
-      const caza = M.conPruebaCaceria(m.mision, sala.mundo.alijo); if (caza) sala.mundo.mis.caceria = caza;
+      const caza = M.conPruebaCaceria(m.mision, sala.mundo.alijo); if (caza) { sala.mundo.mis.caceria = caza; sala.mundo.hora ??= caza.hora; }
       const resc = M.conPruebaResc(m.mision, sala.mundo.alijo); if (resc) sala.mundo.mis.resc = resc;
       const a = M.conPruebaEn(m.mision); M.pmPoner(j.st, a); j.st.pm = a[1] < -6; // el subterráneo del Mercado también es hondo, pero no es PM-01
     }

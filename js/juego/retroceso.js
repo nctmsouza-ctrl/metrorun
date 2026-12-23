@@ -46,7 +46,7 @@ function retroLimpia(){
   Object.assign(RT,{sube:0,lado:0,faltaP:0,faltaY:0,espera:0,ultP:NaN,ultY:NaN,flor:0,racha:0,desde:9,fatiga:0,corre:0,lagX:0,lagY:0,caida:0,enAire:false});
 }
 // menos retroceso para quien conoce el arma: la Médica con el fusil
-const retroMano=(id,a)=>{const k=RCFG.afin[id];return k&&esAfin(a)?k:1;};
+const retroMano=(id,a)=>{const k=RCFG.afin[id];return(k&&esAfin(a)?k:1)*(a.patea||1);}; // patea: la culata forrada (taller.js)
 
 /* ---- un disparo ---- */
 const _SINP=[0];

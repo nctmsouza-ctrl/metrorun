@@ -175,6 +175,6 @@ CAZ_JEFE.ahogado={
 function conPruebaCaceria(que,A){
   const g=CON_PRUEBA[que]?.[6];if(!g)return null;
   if(g.taller){if(A){for(const [id,n] of [["scrap",20],...Object.values(CAZ_.jefes).flatMap(({suelta:{comun,rara}})=>[[comun[0],12],[rara[0],4]])])A.stock[id]=(A.stock[id]||0)+n;A.taller=Math.max(A.taller||0,1);}return nuevaCaceria();}
-  const p=Object.assign(cazEmpieza(nuevaCaceria(),0,g.quien),g);if(A)A.sigue=cazDatos(p).id;
+  const p=Object.assign(cazEmpieza(nuevaCaceria(),0,g.quien),g);if(A)A.sigue=cazDatos(p).id;if(CAZ_JEFE[p.quien].noche)p.hora=0; // los nocturnos se prueban de noche
   return p;
 }
