@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/intro.js — reglas de «El filtro», la intro de una partida nueva:
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
-     cine     cinco runners salieron a buscarlos: Elisa les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
+     cine     (con su propio reloj: introHora) cinco runners salieron a buscarlos: Elisa les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
      huida    a correr del Templo al portón de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
               El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
      hecha    todos adentro, o se la saltaron: la ciudad despierta y los jugadores son los únicos runners que quedan (p.unico): habrá que reclutar más
@@ -10,6 +10,13 @@
 const INT_=CONFIG.intro,INT_F={no:0,espera:1,cine:2,huida:3,hecha:4},INT_HP=1e6; // INT_HP: a los jefes no se los mata, se les escapa
 // g: lo guardado
 const nuevaIntro=g=>({fase:0,fue:false,t:0,unico:!!(g&&typeof g==="object"&&(g.unico||g.familia)),votos:new Map(),malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:0});
+/* ---- el reloj de la escena ---- p.t son segundos de verdad; todo lo que pasa en la cinemática va por la hora de la escena, que se frena donde CONFIG.intro.reloj lo dice.
+   Es la misma cuenta en el servidor y en cada PC: por eso los jefes también se congelan */
+const INT_RELOJ=(()=>{const R=INT_.reloj,L=[[0,R.de,1]];let T=0,t=R.de;const va=(a,v)=>{L[L.length-1][2]=v;T+=(a-t)/v;t=a;L.push([T,t,1]);};for(const [a,b,v] of R.lentos){va(a,1);va(b,v);}va(INT_.cine,1);return L;})();
+const INT_DURA=INT_RELOJ[INT_RELOJ.length-1][0]; // s de verdad que dura
+const introTramo=T=>{let i=0;while(i<INT_RELOJ.length-1&&T>=INT_RELOJ[i+1][0])i++;return INT_RELOJ[i];};
+const introHora=T=>{const [a,t,v]=introTramo(T);return t+(T-a)*v;},introRitmo=T=>introTramo(T)[2]; // hora de la escena · a qué velocidad va
+const introT=t=>{let i=0;while(i<INT_RELOJ.length-2&&t>=INT_RELOJ[i+1][1])i++;const [a,b,v]=INT_RELOJ[i];return a+(t-b)/v;}; // al revés: a qué segundo de verdad es esa hora
 const introActiva=p=>!!p&&p.fase>0&&p.fase<INT_F.hecha;
 function introAbre(p){if(!TUNEL.on)return;p.fase=INT_F.espera;p.fue=true;p.t=0;} // TUNEL.on: es el mapa real
 // dónde despierta el número n: uno al lado del otro
@@ -77,8 +84,8 @@ function introPaso(p,dt,js){
   if(pide&&[...p.votos.values()].every(v=>v==="todo")){introTermina(p);return"todo";}
   if(p.fase===INT_F.cine){
     if(!p.malos.length)introCerco(p);
-    p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(p.t/INT_.cine,0,1));
-    if(pide||p.t>=INT_.cine){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
+    p.r=lerp(INT_.cerco.de,INT_.cerco.a,clamp(introHora(p.t)/INT_.cine,0,1));
+    if(pide||p.t>=INT_DURA){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
   for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3){n++;if(j.st.hp>0)j.st.hp=Math.min(hpMax(j.prog),j.st.hp+INT_.cura);}p.punto.set(j.id,n);}
@@ -90,11 +97,11 @@ function introPaso(p,dt,js){
 const INT_COME={apretados:"azote",atrasado:"maletin",manoteo:"manotea",balon:"panza",sirena:"toma"}; // con qué gesto muerde cada una
 /* ---- lo que hacen las Pesadillas y los jefes de la intro (los llama pensarEnemigos en vez de su cabeza de siempre) ---- */
 function introPiensa(e,dt){
-  const p=e.sen?MISR.senal?.hui:MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;
+  const p=e.sen?MISR.senal?.hui:MISR.intro;e.prov=e.alert=5;if(!p||!p.r)return;if(p.fase===INT_F.cine)dt*=introRitmo(p.t);
   if(e.intro==="jefe"){introJefe(e,p,dt);return;}
   if(e.intro==="techo"){introAzotea(e,p,dt);return;}
   const C=INT_.despierta,r=p.r+e.lejos;e.pes.t+=dt;
-  const M=INT_.comen,s=p.fase===INT_F.cine?p.t:INT_.cine;
+  const M=INT_.comen,s=p.fase===INT_F.cine?introHora(p.t):INT_.cine;
   if(s>=M.de){ // se le tiran encima a Elisa y ya no la sueltan
     const q=introElias(s),i=p.malos.indexOf(e),d=M.junto*(i%2?1:1.9),x=q.x+Math.cos(e.ang)*d,z=q.z+Math.sin(e.ang)*d,v=pesCamina(e,x,z,M.vel,dt,Math.atan2(q.z-e.z,q.x-e.x))||0;
     if(Math.hypot(x-e.x,z-e.z)<1.6&&e.pes.t>M.cada+(i%3)*0.15)pesPoner(e,INT_COME[e.pes.k]||"anda");

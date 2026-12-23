@@ -256,7 +256,7 @@ function updZombisRed(dt){
     e.g.rotation.y=p.r+r*u;
     e.flash-=dt;e.g.visible=true;
     e.g.position.set(x,e.y+e.air,z);
-    zAnimate(e,dt,e.vmed);
+    zAnimate(e,dt*(typeof INT!=="undefined"&&INT.lento||1),e.vmed);
     dibujarEnemigo(e);
     if(e.isBoss&&!e.announced&&e.prov>0&&Math.hypot(st.x-x,st.z-z)<38){e.announced=true;toast(e.name,"#ff6a4a");}
   }

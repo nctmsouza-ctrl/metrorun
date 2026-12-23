@@ -14,6 +14,7 @@ function introBengala(){
 }
 // lo que chisporrotea y humea una bengala prendida
 function introBengalaArde(x,y,z,k=1){
+  k*=INT.lento||1; // con el tiempo frenado no se amontonan
   if(Math.random()<0.55*k)puff(x,y,z,1,0xffb080,1.6,2,5,0.45);
   if(Math.random()<0.22*k)puff(x,y+0.15,z,1,0x8a4a40,0.4,1.5,-1.2,1.5);
 }
@@ -30,7 +31,7 @@ function introCenizaMueve(C,dt,t){
   P.needsUpdate=true;
 }
 /* ---- relámpagos ---- secos, dentro de la nube de arena: por un instante se ven enteros. [s, fuerza] */
-const INT_RAYOS=[[2.05,0.7],[5.1,0.6],[8.9,1],[10.4,0.5],[16.2,0.5],[18.95,0.9],[20.6,0.45],[28.9,1],[30.6,0.5],[36.2,0.6],[38.8,0.5],[41,1],[44.4,0.5],[47.1,1],[48.5,0.6]];
+const INT_RAYOS=[[-9.9,0.9],[-8.75,1],[-7.45,0.8],[-3.9,0.9],[2.05,0.7],[5.1,0.6],[8.9,1],[10.4,0.5],[16.2,0.5],[18.95,0.9],[20.6,0.45],[28.9,1],[30.6,0.5],[33.05,0.8],[36.9,0.5],[40.4,0.3],[43,0.45],[46.8,0.5],[49,1],[52.4,0.5],[54.56,0.8],[55.3,1],[56.5,0.6]];
 function introRelampago(t){let k=0;for(const [s,f] of INT_RAYOS){const u=t-s;if(u>=0&&u<0.7)k=Math.max(k,f*Math.exp(-u*7)*(u<0.09||u>0.15?1:0.25));}return k;} // parpadea una vez y se apaga
 /* ---- la jeringa ---- la aguja va hacia +z, el émbolo hacia -z: así queda en el puño */
 function introJeringa(){

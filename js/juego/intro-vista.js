@@ -2,7 +2,7 @@
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const INT={p:nuevaIntro(),fase:0,t:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,mano:{}};
+const INT={p:nuevaIntro(),fase:0,t:0,T:0,lento:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,mano:{}};
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
@@ -36,7 +36,7 @@ function introEmpezar(resume){ // la llama startGame
   introFuera3D();introSordo(0);
   const va=enRed?red.intro:introVa(resume);
   INT.p=nuevaIntro(redAjena()||!resume?null:GS.load()?.intro);
-  Object.assign(INT,{fase:0,t:0,seg:-1,corre:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
+  Object.assign(INT,{fase:0,t:0,T:0,lento:0,seg:-1,corre:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
   introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
@@ -45,7 +45,7 @@ function introEmpezar(resume){ // la llama startGame
 function introRed(r){
   const p=INT.p;p.fase=r.fase;p.unico=r.unico;INT.pidieron=r.votos;p.caidas=new Map(r.caidas);
   if(r.fase!==INT_F.cine)INT.seg=-1;
-  else if(r.t!==INT.seg){INT.seg=r.t;INT.corre=r.t-CONFIG.red.retraso-(INT.fase===INT_F.cine?INT.t:0);} // recién cambió de segundo: a esa hora van los jefes que se ven aquí
+  else if(r.t!==INT.seg){INT.seg=r.t;INT.corre=r.t-CONFIG.red.retraso-(INT.fase===INT_F.cine?INT.T:0);} // recién cambió de segundo: a esa hora van los jefes que se ven aquí
   if(introActiva(p))RUBEN_RADIO.inicio=0;
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
@@ -91,10 +91,11 @@ function introArma(){
   G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
   return G;
 }
-function introFuera3D(){CINE_FX.on=0;CINE_FX.rayo=0;introCosasFuera();CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){CINE_FX.on=CINE_FX.rayo=CINE_FX.gris=0;introCosasFuera();CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 // se guarda todo lo de la escena, y mi cuerpo vuelve a ser el de siempre
 function introCosasFuera(){
   INT_LUCES.length=0;introLente(camera.fov,INT_CERCA);CUERPO.head.scale.setScalar(1);if(CUERPO.gunM)CUERPO.gunM.scale.setScalar(1);introSuelta(CUERPO);const G=INT.g;if(!G)return;
+  introFarosFuera();for(const k of ["balas","contra","halo"])if(G[k])G[k].visible=false;introTit.style.opacity=0;
   for(const b of G.suelo||[])b.visible=false;if(G.radio){G.radio.visible=false;G.radio.userData.cred.visible=false;}
 }
 // lo que me dio Elisa queda puesto: el filtro en la máscara y la radio en la correa, corriendo y hasta que se elige vocación. Cuelgan del cuerpo, así que van con él en todo
@@ -138,7 +139,7 @@ const introCorrige=(d,mal,quieto)=>mal?Math.abs(d)>2.3?"¡Para el otro lado! ¡D
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
-  introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=0;CINE_FX.rayo=0;introCosasFuera();INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
+  introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=CINE_FX.rayo=CINE_FX.gris=0;introCosasFuera();INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
   INT.corrio=true;INT.guia=null;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=introPitch();
   Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
@@ -190,7 +191,7 @@ function updIntro(dt){
   const p=INT.p,F=INT_F,metro=enMetro(players[0])||escenas.current!=="superficie";
   if(!enRed&&!paused&&introActiva(p))introPaso(p,dt,players);
   if(p.fase!==INT.fase){
-    const antes=INT.fase;INT.fase=p.fase;INT.t=0;INT.late=0;
+    const antes=INT.fase;INT.fase=p.fase;INT.T=0;INT.t=p.fase===F.cine?introHora(0):0;INT.late=0;INT.lento=0;
     if(p.fase===F.huida&&!metro)introCorre();
     else if(p.fase===F.hecha&&antes)introCierra();
   }
@@ -204,9 +205,9 @@ function updIntro(dt){
       const ya=introListos();if(!enRed){if(ya&&!paused)INT.p.fase=INT_F.cine;}
       else if(ya&&!paused&&red.id===introPrimero()&&(INT.pide-=dt)<=0){INT.pide=1;misionPide("intro","parte");}
     }else{
-      const antes=INT.t;if(!red.pausa&&!(paused&&!enRed))INT.t+=dt;
-      if(enRed&&INT.corre){const c=Math.abs(INT.corre)>0.6?INT.corre:clamp(INT.corre,-0.3*dt,0.3*dt);INT.t=Math.max(0,INT.t+c);INT.corre-=c;} // el mismo reloj del servidor: el golpe del jefe y la caída, juntos
-      introMira(dt,Math.min(antes,INT.t));
+      const antes=INT.t;if(!red.pausa&&!(paused&&!enRed))INT.T+=dt;
+      if(enRed&&INT.corre){const c=Math.abs(INT.corre)>0.6?INT.corre:clamp(INT.corre,-0.3*dt,0.3*dt);INT.T=Math.max(0,INT.T+c);INT.corre-=c;} // el mismo reloj del servidor: el golpe del jefe y la caída, juntos
+      INT.t=introHora(INT.T);INT.lento=introRitmo(INT.T);introMira(Math.max(0,INT.t-antes),Math.min(antes,INT.t),dt);
     }
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);

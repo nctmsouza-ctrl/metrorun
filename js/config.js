@@ -993,12 +993,14 @@ const CONFIG = {
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [48, -53.5, 1], [61, -51.2, 1], [68.4, -51.2, 1], [67.9, -57.4, 1]],
     bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
-    cine: 49.5,                  // s de la cinemática
-    elias: [[27.4, 1.1, 0.95], [29.2, -1.2, 0.8], [37.6, -1.5, 0.8], [38.5, -1.9, 0.8], [40.6, -7, 0.7], [43.2, -7, 0.7], [45.6, -9.6, 0.4]], // por dónde anda Elisa desde que se para: [s, m hacia la ruta, m al lado]
-    // a quién mata cada jefe: s del golpe · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elisa, La Hora Punta (sin ang)
-    caen: { ariete: { t: 31.7, ang: -0.5, r: 7 }, tendido: { t: 33.5, ang: 0.95, r: 8 }, ahogado: { t: 35.4, ang: 0.4, r: 7.5 }, sudario: { t: 36.9, ang: -0.98, r: 7.5 }, horapunta: { t: 41 } },
+    cine: 57.5,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
+    // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, Manuel frente a la cara del Ariete y volando, Giuliano que mira atrás, el silencio antes de la bengala y el plano del título
+    reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [32.3, 32.62, 0.4], [33, 33.4, 0.38], [42.75, 43.05, 0.35], [45.35, 45.6, 0.156], [54.55, 54.95, 0.167]] },
+    elias: [[27.4, 1.1, 0.95], [29.2, -1.2, 0.8], [45.6, -1.5, 0.8], [46.5, -1.9, 0.8], [48.6, -7, 0.7], [51.2, -7, 0.7], [53.6, -9.6, 0.4]], // por dónde anda Elisa desde que se para: [s, m hacia la ruta, m al lado]
+    // a quién mata cada jefe: s en que lo agarra (cómo muere cada uno: intro-muertes.js) · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elisa, La Hora Punta (sin ang)
+    caen: { ariete: { t: 31.8, ang: -0.5, r: 7 }, tendido: { t: 36.2, ang: 0.95, r: 8 }, ahogado: { t: 39.9, ang: 0.4, r: 7.5 }, sudario: { t: 43.1, ang: -0.98, r: 7.5 }, horapunta: { t: 49 } },
 guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corrige: m de ruta que mira adelante · rad de desvío · s desviado o quieto antes de hablar · s entre avisos
-    comen: { de: 40, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
+    comen: { de: 48, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
     aire: { de: 26, da: 6, tope: 32, vuelta: 26, gracia: 4 }, cura: 22, // cura: vida que devuelve cada bengala · aire: s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar

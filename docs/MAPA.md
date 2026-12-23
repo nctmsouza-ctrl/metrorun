@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 113 KB, 1198 líneas
+## js/config.js — 113 KB, 1200 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -79,9 +79,9 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 19 KB, 243 líneas
+## js/core/postproceso.js — 19 KB, 244 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:139` `qCfg:145` `activeRainCount:146` `setQuality:147` `elegirCalidad:157` `mkRT:159` `resizePost:169` `pass:192` `renderPost:194`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:140` `qCfg:146` `activeRainCount:147` `setQuality:148` `elegirCalidad:158` `mkRT:160` `resizePost:170` `pass:193` `renderPost:195`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -782,9 +782,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 40 KB, 640 líneas
+## js/juego/personajes-anim.js — 40 KB, 641 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:533` `manoIzqIK:538` `piernaIK:580` `pieReposo:589` `footIK:614`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:534` `manoIzqIK:539` `piernaIK:581` `pieReposo:590` `footIK:615`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 51 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -1040,13 +1040,13 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
 `TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tableroUsar:95`
 
-## js/juego/intro.js — 8 KB, 106 líneas
+## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
-`INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCaeEn:34` `introElias:39` `introCae:45` `introUsar:52` `introLimpia:57` `introTermina:58` `introCerco:60` `introPaso:71` `INT_COME:90` `introPiensa:92`
+`INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_BENG:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
 
-## js/juego/intro-jefes.js — 18 KB, 224 líneas
+## js/juego/intro-jefes.js — 19 KB, 228 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
-`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_ALZA:98` `introJefe:99` `INT_ATACA:156` `C_HOR:184` `INT_ZARPA:186` `introZarpa:187` `introDirige:196` `introGrupos:205`
+`INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_MATA:99` `introJefe:102` `INT_ATACA:160` `C_HOR:188` `INT_ZARPA:190` `introZarpa:191` `introDirige:200` `introGrupos:209`
 
 ## js/juego/intro-lanza.js — 9 KB, 83 líneas
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
@@ -1250,25 +1250,33 @@ _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del p
 _al hablarle a alguien: true si era para entregarle la misión_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:29` `zonaSuceso:34` `zonaEntrega:56` `zonaLinea:58` `zonaLineas:64` `zonaFaltan:75` `zonaMapa:79` `updZonasPM:87`
 
-## js/juego/intro-vista.js — 17 KB, 217 líneas
+## js/juego/intro-vista.js — 17 KB, 218 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introFiltro:101` `introFiltros:107` `introCuerpo:111` `introPantalla:118` `introOjos:120` `INT_RADIO:122` `introGuia:130` `introRadio:139` `introCorre:140` `introAire:147` `introHuye:159` `INT_LLEGA:176` `introLlegada:177` `updIntro:188`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introFiltro:102` `introFiltros:108` `introCuerpo:112` `introPantalla:119` `introOjos:121` `INT_RADIO:123` `introGuia:131` `introRadio:140` `introCorre:141` `introAire:148` `introHuye:160` `INT_LLEGA:177` `introLlegada:178` `updIntro:189`
 
-## js/juego/intro-cuadrilla.js — 17 KB, 160 líneas
+## js/juego/intro-cuadrilla.js — 15 KB, 140 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
-`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_MUERE:29` `INT_HACE:32` `INT_PASO_T:38` `introCuaVa:40` `introCuaUno:47` `introListos:53` `introCuaPon:59` `introCuaDonde:66` `introCuadrilla:67` `introCuaGolpe:98` `INT_OFICIO:108` `introNotas:113` `introTablero:114` `introTabMias:137` `introNotaPinta:148` `introCredencial:156`
+`INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introListos:51` `introCuaPon:57` `introCuaDonde:64` `introCuadrilla:65` `INT_OFICIO:88` `introNotas:93` `introTablero:94` `introTabMias:117` `introNotaPinta:128` `introCredencial:136`
 
 ## js/juego/intro-cuerpos.js — 22 KB, 210 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 `CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:52` `cineLleva:72` `cineYo:87` `cineMiraA:121` `cineMeParo:126` `cineElisa:146`
 
-## js/juego/intro-luz.js — 7 KB, 60 líneas
+## js/juego/intro-luz.js — 7 KB, 61 líneas
 _una bengala: vara y dos halos_
-`INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:21` `introCenizaMueve:27` `INT_RAYOS:33` `introRelampago:34` `introJeringa:36` `introAparato:45` `introCredCuelga:59`
+`INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:22` `introCenizaMueve:28` `INT_RAYOS:34` `introRelampago:35` `introJeringa:37` `introAparato:46` `introCredCuelga:60`
 
-## js/juego/intro-cine.js — 22 KB, 177 líneas
+## js/juego/intro-muertes.js — 14 KB, 125 líneas
+_el cuerpo colgando, volando o arrastrado: su postura de siempre, más el gesto, más cuánto se vuelca (hacia ade_
+`INT_LUZ_FIN:9` `INT_SUELTA:10` `introVuelca:14` `introSueltaCuerpo:18` `INT_MUERTE:24` `introTiroDe:73` `INT_GRAVEDAD:75` `introArmaCae:76` `introMuertesFuera:88` `INT_MUERTE_CAM:90` `INT_MUERTE_SUENA:113` `introSangra:119` `introMuerte:121`
+
+## js/juego/intro-prologo.js — 10 KB, 112 líneas
+_curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
+`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:76` `introCaeCam:82` `introCorrenCam:87` `INT_TIT:92` `introTitulo:93` `introBronce:98` `INT_TAMBOR:99` `introPrologoSuena:100`
+
+## js/juego/intro-cine.js — 25 KB, 186 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:161`
+`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `introTomaCae:44` `INT_PRENDE:51` `INT_SUELO:53` `introLuces:54` `introCosas:71` `introGesto:100` `INT_CERCA:107` `introLente:108` `introMira:109` `introSuena:170`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

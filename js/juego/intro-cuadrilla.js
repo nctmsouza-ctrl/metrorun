@@ -1,6 +1,6 @@
 /* Metrorunners · js/juego/intro-cuadrilla.js — los runners que salen a buscar al jugador en «El filtro»: Elisa (atleta) y otros cuatro, cada uno de una vocación.
    Sostienen la línea a tiros mientras él lo reanima, y cada jefe mata a uno: quién, dónde y cuándo está en CONFIG.intro.caen (introCaeEn, intro.js), igual para
-   todos los PC; el jefe llega hasta ahí en introJefe. Al que le pegan vuela, y al caer su cuerpo queda suelto (personajes-ragdoll.js).
+   todos los PC; el jefe llega hasta ahí en introJefe. Cómo muere cada uno está en intro-muertes.js.
    También va aquí el tablero con sus credenciales en PM-01. Solo navegador. Script clásico. */
 "use strict";
 const INT_JEFE_DE=["ariete","tendido","ahogado","sudario"]; // al primero lo mata el Ariete, y así. A Elisa, La Hora Punta
@@ -25,13 +25,11 @@ const introSuelta=K=>{for(const A of [K.armL,K.armR]){A.el.rotation.set(0,0,0);A
 
 /* ---- los cuatro ---- */
 const INT_FLAIL=(t,k)=>({shLX:1.6+0.9*Math.sin(t*17),shRX:1.4-0.9*Math.sin(t*15+1),shLZ:-0.9,shRZ:0.9,elL:0.5,elR:0.6,thLX:0.7*Math.sin(t*14),thRX:-0.6*Math.sin(t*13),knL:0.8,knR:1,spRX:0.35*k,chRX:0.3*k,hdRX:0.4*k});
-// cómo muere cada uno: v: m/s hacia los jugadores, de costado y hacia arriba · tiembla: s que lo sostiene la corriente
-const INT_MUERE={ariete:{v:[2.4,2.6,4.6]},tendido:{v:[0,0,0],tiembla:0.6},ahogado:{v:[2.2,-5,2.2]},sudario:{v:[1.5,7,3.4]}};
 // qué hace cada uno hasta que lo alcanzan: [s de la escena, m hacia los jefes, m al costado, cómo]. Entre un punto y el que sigue va corriendo o caminando, según lo que alcance.
 // tira: de pie · baja: rodilla al suelo, disparando · recarga: cambia el cargador, agachado · corre: sin disparar. Los últimos segundos son respecto del golpe ("g")
 const INT_HACE=[
   [[0,1.6,-0.6,"tira"],[4,1.6,-0.6,"baja"],[7,1.6,-0.6,"tira"],[8.4,2.6,0.9,"tira"],[11,2.6,0.9,"recarga"],[13,1.2,0.4,"tira"],[17,1.2,-1,"baja"],[20.5,1.2,-1,"tira"],[22.2,2.8,0.6,"tira"],[24,1.9,-0.4,"recarga"],[26.4,1.9,0.8,"tira"],["g",-1.7,1.9,-0.4,"tira"],["g",-0.25,0,0,"tira"]],
-  [[0,0.4,0.8,"baja"],[5,0.4,0.8,"tira"],[8.2,2.2,-0.7,"tira"],[10,2.2,-0.7,"baja"],[13,0.6,-1.2,"recarga"],[15.5,1.8,0.6,"tira"],[19,1.8,0.6,"baja"],[22.5,0.8,1.3,"tira"],[25,2.4,1.3,"baja"],[28.5,1.2,0.2,"tira"],["g",-1.5,2.4,1.3,"tira"],["g",-0.7,0,0,"corre"]],
+  [[0,0.4,0.8,"baja"],[5,0.4,0.8,"tira"],[8.2,2.2,-0.7,"tira"],[10,2.2,-0.7,"baja"],[13,0.6,-1.2,"recarga"],[15.5,1.8,0.6,"tira"],[19,1.8,0.6,"baja"],[22.5,0.8,1.3,"tira"],[25,2.4,1.3,"baja"],[28.5,1.2,0.2,"tira"],["g",-1.6,3.4,-1.2,"tira"],["g",-0.02,0,0,"corre"]],
   [[0,1.4,0.5,"tira"],[3.4,1.4,0.5,"recarga"],[5.4,2.4,-0.5,"tira"],[9,0.7,0.9,"baja"],[12,2.1,0.9,"tira"],[16,2.1,-0.7,"baja"],[19.5,0.6,-0.7,"tira"],[22.4,1.6,0.8,"baja"],[24.6,2.6,-0.4,"tira"],[28,1.1,0.8,"baja"],["g",-3,2.6,-0.4,"recarga"],["g",-1.6,1.2,1.4,"tira"],["g",-0.3,0,0,"tira"]],
   [[0,0.8,-1,"tira"],[4.6,2.2,0.3,"tira"],[7.6,2.2,0.3,"baja"],[10.4,0.9,-1.1,"tira"],[14,0.9,-1.1,"recarga"],[16.4,2.4,0.7,"tira"],[21,1.2,0.7,"baja"],[23.4,2.6,-0.6,"tira"],[27,0.9,0.6,"baja"],[29.5,1.8,-0.9,"tira"],["g",-4,2.6,-1.6,"baja"],["g",-2,2.6,-1.6,"corre"],["g",-0.6,0,0,"tira"]]
 ].map((L,i)=>L.map(q=>q[0]==="g"?[INT_.caen[INT_JEFE_DE[i]].t+q[1],q[2],q[3],q[4]]:q));
@@ -61,47 +59,29 @@ function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   let d=face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,9*dt);s.pface=s.face;
   Object.assign(s,{x,y,z,vx,vz,vy,onGround:!vy,camina:!vy&&Math.hypot(vx,vz)>0&&Math.hypot(vx,vz)<2.6});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
 }
-const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.pega=false;c.dir=null;}}};
+const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.cara=c.oyo=undefined;c.m0=null;c.K.player.rotation.x=c.K.player.rotation.z=0;c.K.libre=false;}}introMuertesFuera();};
 // dónde está el cuerpo del número i: para la cámara
-function introCuaDonde(i,v){const c=INT.g&&INT.g["cua"+i];if(!c)return v;(c.s.inmovil?c.K.hips:c.K.chest).getWorldPosition(v);return v;}
+function introCuaDonde(i,v){const c=INT.g&&INT.g["cua"+i];if(!c)return v;(c.s.inmovil?c.K.spine:c.K.chest).getWorldPosition(v);return v;}
 function introCuadrilla(t,dt){
   for(let i=0;i<4;i++){
-    const k=INT_JEFE_DE[i],c=introCuaUno(i),Q=introCaeEn(k),M=INT_MUERE[k],y0=groundYAt(Q.x,Q.z,0.5),u=t-Q.t,ax=-Math.cos(Q.a),az=-Math.sin(Q.a),e=enemies.find(INT_ES[k]),tb=M.tiembla||0;
+    const k=INT_JEFE_DE[i],c=introCuaUno(i),Q=introCaeEn(k),y0=groundYAt(Q.x,Q.z,0.5),u=t-Q.t,ax=-Math.cos(Q.a),az=-Math.sin(Q.a),e=enemies.find(INT_ES[k]);
     const mx=e?e.x:Q.x-ax*8,mz=e?e.z:Q.z-az*8,cara=Math.atan2(-(mx-Q.x),-(mz-Q.z)),K=c.K;
     if(u<0){ // sostiene la línea sin quedarse quieto (INT_HACE)
-      const a=introCuaVa(i,t),b=introCuaVa(i,t+0.05),w=m=>({x:Q.x-ax*m.f-az*m.l,z:Q.z-az*m.f+ax*m.l}),A=w(a),B=w(b),vx=(B.x-A.x)/0.05,vz=(B.z-A.z)/0.05,hv=Math.hypot(vx,vz),corre=a.como==="corre"&&hv>1.5,carga=a.como==="recarga"&&a.desde<2;
+      const a=introCuaVa(i,t),b=introCuaVa(i,t+0.05),w=m=>({x:Q.x-ax*m.f-az*m.l,z:Q.z-az*m.f+ax*m.l}),viene=t<INT_EN_PUESTO,A=viene?introLlega(i,t,w(a).x,w(a).z):w(a),B=viene?introLlega(i,t+0.05,w(a).x,w(a).z):w(b),vx=(B.x-A.x)/0.05,vz=(B.z-A.z)/0.05,hv=Math.hypot(vx,vz),corre=(viene||a.como==="corre")&&hv>1.5,carga=a.como==="recarga"&&a.desde<2;
       const duele=INT_JEFE_DE.findIndex((q,n)=>n!==i&&t>INT_.caen[q].t+0.12&&t<INT_.caen[q].t+0.75),D=duele>=0&&introCaeEn(INT_JEFE_DE[duele]); // cae un compañero: lo mira un instante
-      const yA=groundYAt(A.x,A.z,y0+0.5),mira=corre?Math.atan2(-vx,-vz):D?Math.atan2(-(D.x-A.x),-(D.z-A.z)):Math.atan2(-(mx-A.x),-(mz-A.z));
-      c.s.inmovil=false;c.pega=false;K.gesto=carga?introCuaCarga(a.desde):null;c.s.sigilo=(a.como==="baja"||a.como==="recarga")&&hv<3;
-      introCuaPon(c,A.x,yA,A.z,mira,dt,vx,vz);c.s.aimT=corre||carga?0:0.3;K.alza=0.12;K.patada=(K.patada||0)*Math.exp(-14*dt);
-      if(!corre&&!carga&&!D&&t>1.4&&(c.tiro=(c.tiro??0.3*i)-dt)<=0){ // ráfagas cortas, a lo que tenga más cerca
+      const atras=i===2&&u>-1.15||i===3&&u>-1.05||i===1&&u>-1.3; // Marín corre hacia Manuel; Ariel se queda mirando a Marín; Giuliano baja el arma y mira a Elisa
+      const yA=groundYAt(A.x,A.z,y0+0.5),mira=atras?Math.atan2(-(INT.O.x-A.x)-(i===3?0.6:0),-(INT.O.z-A.z)):corre?Math.atan2(-vx,-vz):D?Math.atan2(-(D.x-A.x),-(D.z-A.z)):Math.atan2(-(mx-A.x),-(mz-A.z));
+      c.s.inmovil=K.libre=false;K.gesto=carga?introCuaCarga(a.desde):null;c.s.sigilo=(a.como==="baja"||a.como==="recarga")&&hv<3;
+      introCuaPon(c,A.x,yA+(A.y||0),A.z,mira,dt,vx,vz,A.vy||0);c.s.aimT=corre||carga||atras?0:0.3;K.alza=0.12;K.patada=(K.patada||0)*Math.exp(-14*dt);
+      if(!corre&&!carga&&!D&&!atras&&t>1.4&&(c.tiro=(c.tiro??0.3*i)-dt)<=0){ // ráfagas cortas, a lo que tenga más cerca
         c.n=(c.n||0)+1;c.tiro=c.n%4?0.17+0.05*i:0.7+Math.random()*0.6;
         const o=u<-4?enemies.reduce((m,q)=>q.isBoss||Math.abs(Math.atan2(Math.sin(Math.atan2(q.z-Q.z,q.x-Q.x)-Q.a),Math.cos(Math.atan2(q.z-Q.z,q.x-Q.x)-Q.a)))>0.7?m:!m||Math.hypot(q.x-Q.x,q.z-Q.z)<Math.hypot(m.x-Q.x,m.z-Q.z)?q:m,null)||e:e;
         if(o)HUV.disparo({x:c.s.x,y:yA,agacha:c.s.sigilo,z:c.s.z,g:{visible:true,rotation:{y:c.s.face}},zm:{K}},o.x+(Math.random()-0.5),(o.y||0)+(o.air||0)+(o.isBoss?2.6:1.1),o.z+(Math.random()-0.5),c.arma,false);K.patada=1;
       }
       continue;
     }
-    c.s.sigilo=false;if(!c.pega&&INT.fase===INT_F.cine){c.pega=true;introCuaGolpe(k,Q.x,y0,Q.z,ax,az);}
-    const w=u-tb,vx=ax*M.v[0]-az*M.v[1],vz=az*M.v[0]+ax*M.v[1],vuela=M.v[2]>0?0.36:0,fin=vuela?0.62:0,X=Q.x+vx*fin,Z=Q.z+vz*fin,piso=groundYAt(X,Z,y0+0.5);
-    if(w<0&&INT.fase===INT_F.cine){ // la corriente lo levanta y lo sacude
-      const h=0.55*Math.sin(Math.PI*clamp(u/tb,0,1));K.gesto={w:1,P:{...INT_FLAIL(t*2.4,1),shLZ:-1.3,shRZ:1.3,spRX:0.45}};c.s.aimT=0;introCuaPon(c,Q.x+0.05*Math.sin(t*61),y0+h,Q.z+0.05*Math.sin(t*53),c.s.face,dt,0,0,0.01);
-      if(Math.random()<0.7)puff(Q.x+(Math.random()-0.5)*0.8,y0+h+0.3+Math.random()*1.5,Q.z+(Math.random()-0.5)*0.8,2,0x9ad8ff,2.4,1.2,2,0.18);
-    }else if(w<vuela&&INT.fase===INT_F.cine){K.gesto={w:1,P:INT_FLAIL(t,1)};c.s.aimT=0;introCuaPon(c,Q.x+vx*w,y0+M.v[2]*w-6*w*w,Q.z+vz*w,c.s.face,dt,vx,vz,Math.max(0.01,M.v[2]-12*w));}
-    else{ // cae suelto y ahí se queda
-      K.gesto=null;if(!c.s.inmovil){c.s.inmovil=true;c.s.aimT=0;}
-      const {s}=c;s.vx=s.vz=s.vy=0;s.onGround=true;if(Math.hypot(st.x-X,st.z-Z)>70){K.player.visible=false;continue;}
-      K.player.visible=true;Object.assign(s,{x:X,y:piso,z:Z});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
-    }
+    introMuerte(i,c,k,Q,e,u,t,dt,y0);
   }
-}
-// el golpe: lo que se ve y se oye
-function introCuaGolpe(k,x,y,z,ax,az){
-  const sangre=n=>{for(let i=0;i<n;i++)SANGRE.salpica(x,y+1.1+i*0.2,z,ax+(Math.random()-0.5),0.4,az+(Math.random()-0.5),1.3);};
-  st.shake=Math.max(st.shake||0,0.5);sfx("plaf",{v:1});
-  if(k==="ariete"){sfx("ruge",{v:1});puff(x,y+0.2,z,26,0x6a6056,6,3,4,1);sangre(3);}
-  else if(k==="tendido"){for(let i=0;i<4;i++)setTimeout(()=>{if(INT.fase===INT_F.cine)sfx("chispa",{v:1});},i*210);flashK=Math.max(flashK,0.35);puff(x,y+1,z,24,0xbfe8ff,5,3,2,0.35);}
-  else if(k==="ahogado"){sfx("chapoteo",{v:1});puff(x,y+0.6,z,40,0x5f9a92,6,6,9,0.9);puff(x,y+0.3,z,16,0xc8d6cc,4,4,7,0.7);sangre(2);}
-  else{sfx("ruge",{v:0.9});puff(x,y+1,z,18,0x8f8a72,7,2,3,0.7);sangre(4);}
 }
 
 /* ---- en PM-01: el tablero con las credenciales de los que no volvieron ---- */
