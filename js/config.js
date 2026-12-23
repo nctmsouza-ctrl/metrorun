@@ -400,7 +400,7 @@ const CONFIG = {
     calla: 25, pasaCada: 90, pasaR: 3.5 },                  // s entre dos frases al hablarle · s entre dos frases al pasar · a cuántos m
   rescates: {
     porJugador: 2, topeOla: 90, solo: 20, oyen: 60, // Pesadillas de más por compañero · s máximos de la oleada · s sin nadie a menos de "oyen" m para que se esconda de nuevo
-    sep: 2.6, vel: [2.5, 9.5],       // m a los que sigue al que lo guía · m/s, más lento o más rápido según cuánto se atrase
+    sep: 2.6, vel: [2.5, 9.5], atraso: 0.25, // m a los que sigue al que lo guía · m/s, más lento o más rápido según cuánto se atrase · s de atraso con que se dibuja en red (el servidor avisa cada 0,17)
     miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
     llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó

@@ -45,6 +45,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 18. Gente del lore con cuerpo propio (2026-12-22): runners caídos, Los Topos y las tres comunidades, 42 personas sin repetir modelo; por jugar (`docs/personajes.md`).
 19. Manos con dedos y abatidos con peso (2026-12-22): agarre propio por arma, arrastre, reanimación y pararse; por jugar (`docs/personajes.md`).
 
+20. Carrera sin saltos de rodilla al girar, mangas angostas en primera persona y Catalina a paso parejo (2026-12-23): por jugar (`docs/personajes.md`).
 17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, polvo, chispas, humo y fuego nuevos; metal oxidado, basura y charcos en las calles y cosas botadas en los interiores; por jugar (`docs/arte-y-sonido.md`).
 
 ## Pendientes chicos

@@ -185,7 +185,8 @@ function matPiel(g,piel,brillo,ropa=piel!==false,tela=false){ // tela: piezas co
     sh.fragmentShader="uniform float cvBrillo,cvBorde,cvRopa,cvTope,cvSat,cvCinta;\n"+ROPA.glsl+sh.fragmentShader
       .replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\n#ifdef USE_ROUGHNESSMAP\n totalEmissiveRadiance+=diffuseColor.rgb*texture2D(roughnessMap,vUv).r*cvBrillo*cvCinta;\n#endif")
       .replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n totalEmissiveRadiance+=vec3(0.3,0.4,0.55)*pow(1.0-saturate(dot(normal,normalize(vViewPosition))),3.0)*cvBorde;")
-      .replace("vec3 totalDiffuse =",`if(cvRopa>0.){
+      .replace("vec3 totalDiffuse =",`reflectedLight.directSpecular=min(reflectedLight.directSpecular,vec3(3.)); // a contraluz, un punto suelto del borde llegaba a 70 y destellaba al correr
+if(cvRopa>0.){
  reflectedLight.directDiffuse=cvRopaTela(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse,material.diffuseContribution,cvRopa,cvTope);reflectedLight.indirectDiffuse=vec3(0.);
  reflectedLight.directSpecular=cvRopaLuz(reflectedLight.directSpecular,cvRopa);reflectedLight.indirectSpecular=cvRopaLuz(reflectedLight.indirectSpecular,cvRopa);}
 vec3 totalDiffuse =`)

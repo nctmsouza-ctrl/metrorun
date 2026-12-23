@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 109 KB, 1170 líneas
+## js/config.js — 108 KB, 1170 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -32,7 +32,7 @@ _comida y bebida: cocinas, almacenes, cafeterías_
 _medida(id) -> [ancho, alto, cuántas unidades caben en un montón]_
 `crearCuadricula:7` `hueco:13` `repartir:21`
 
-## js/backpack.js — 18 KB, 328 líneas
+## js/backpack.js — 17 KB, 328 líneas
 _armas y munición: los números están en CONFIG (js/config.js)_
 `RAN:19` `VIEJAS:30` `DEFAULT_ROLE:44` `MOCH:54` `ponerNivel:61` `rejilla:63` `add:79` `spend:88` `equipar:98` `darArma:104` `intentar:112` `tomarOtra:123` `ponerEnRanura:128` `sacarDeRanura:140` `soltar:148` `equipoInicial:163` `begin:179` `use:197` `craft:235` `recetas:246` `cargar:256` `exportState:268` `importState:272`
 
@@ -90,7 +90,7 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 ## js/mundo/maipu-datos.js — 16 KB, 411 líneas
 `MAIPU_DATA:6` `_inRect:272` `MAIPU_MAP:277`
 
-## js/mundo/ciudad.js — 19 KB, 351 líneas
+## js/mundo/ciudad.js — 18 KB, 351 líneas
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
 `LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `QFINO:129` `quad:130` `leafQuad:161` `box:173` `flat:182` `glowAt:183` `BATM:188` `LOTE_MAX:192` `partirLote:193` `flushBatches:201` `MATB:227` `winTex:230`
 
@@ -98,7 +98,7 @@ _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio d
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
 
-## js/mundo/arquitectura.js — 30 KB, 488 líneas
+## js/mundo/arquitectura.js — 29 KB, 488 líneas
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
@@ -125,7 +125,7 @@ _estado de una puerta, en un solo número que viaja por la red_
 ## js/mundo/muebles.js — 12 KB, 314 líneas
 _tela tejida (trama y urdimbre visibles, pelusa) — 0,3 m_
 
-## js/mundo/muebles-malla.js — 8 KB, 152 líneas
+## js/mundo/muebles-malla.js — 7 KB, 152 líneas
 _V,N en coordenadas locales de la pieza; UV opcional (si falta: proyección por eje dominante en el sistema del _
 `fbase:5` `xfm:10` `ftint:21` `aemit:34` `RB:61` `LT:82` `TB:108` `SH:129` `TBX:142` `SPH:151`
 
@@ -140,7 +140,7 @@ _coloca una pieza contra el muro s; h = altura (evita ventanas si es más alta q
 ## js/mundo/muebles-locales.js — 12 KB, 243 líneas
 `fShelf:4` `fDesk:24` `fOChair:47` `fRug:59` `fPicture:64` `fHospBed:70` `fStall:97` `fGondola:123` `fSeatRow:155` `fCounter:163` `fBoard:167` `fLocker:170` `fArmchair:179` `fFloorLamp:189` `fBench:193` `fSocket:202` `fDrape:207` `fCurtains:212` `fSchoolDesk:224` `fSchoolChair:231` `fCabinet:238`
 
-## js/mundo/muebles-amueblar.js — 11 KB, 254 líneas
+## js/mundo/muebles-amueblar.js — 10 KB, 254 líneas
 `cornerOn:4` `amueblar:5`
 
 ## js/mundo/muebles-planos.js — 10 KB, 140 líneas
@@ -153,7 +153,7 @@ _antejardín (pasto) y camino_
 ## js/mundo/manzanas.js — 4 KB, 57 líneas
 `arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
 
-## js/mundo/calles.js — 31 KB, 565 líneas
+## js/mundo/calles.js — 30 KB, 565 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
 `STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:122` `groundArrow:177` `survivorTrace:189` `PUESTOS_CTRL:203` `MARCAS_SOBREV:211` `KIOSCOS_CURADOS:222` `streetDress:224` `NEON:245` `SEM:500` `busCorridor:524` `STOPS:525`
 
@@ -188,7 +188,7 @@ _al centro del recinto, mirando al norte o al sur según de qué lado está la v
 _se llama al final del mapa (maipu-ensamblado.js): el edificio ya existe y solo falta decir qué era cada recint_
 `VEC:7` `vColchon:9` `vCamilla:12` `vPerchero:16` `vBidones:19` `vParapeto:23` `vOllas:28` `vBici:32` `vCostura:39` `VZONA:45` `VEC_USOS:67` `vecinosUsar:73`
 
-## js/mundo/estanque.js — 10 KB, 113 líneas
+## js/mundo/estanque.js — 9 KB, 113 líneas
 _escaleras: se sube por ellas desde el fondo de cada piscina y desde el pasillo a la calle_
 `ESQ:7` `esqB:12` `esqC:14` `esqTubo:15` `estanqueConstruir:17` `MURO:19`
 
@@ -208,7 +208,7 @@ _índice de losas ("f" bajas, sin contar el suelo general); se pone al día solo
 _Luz tenue de sodio y vapor escapando entre las losas partidas_
 `METRO_SUP:4` `buildSurface:5`
 
-## js/mundo/metro-acabado.js — 7 KB, 111 líneas
+## js/mundo/metro-acabado.js — 6 KB, 111 líneas
 _metros que cubre una repetición de cada textura (sin esto, un muro de 40 m estiraba una sola)_
 `METRO_ACABADO:4` `PASO:6` `EJES:8` `caja:10` `lienzo:35` `capas:41` `junta:74` `unir:93`
 
@@ -216,11 +216,11 @@ _metros que cubre una repetición de cada textura (sin esto, un muro de 40 m est
 _Rubén, el guía de la radio: de pie al lado de la mesa, de cara a donde aparecen los que llegan (ruben-vista.js_
 `METRO_ESTACIONES:5` `armar:6`
 
-## js/mundo/metro-refugio.js — 22 KB, 355 líneas
+## js/mundo/metro-refugio.js — 21 KB, 355 líneas
 _Piso de hormigón húmedo con parches y juntas de dilatación_
 `REFUGIO:4` `buildUnderground:5`
 
-## js/mundo/maipu-plaza.js — 33 KB, 579 líneas
+## js/mundo/maipu-plaza.js — 32 KB, 579 líneas
 _Gran Explanada Cívica pavimentada (sector Metro / Glorieta, conectada por la diagonal)_
 `PLZ:4` `PATHS:6` `PLZX:8` `buildPlaza:9` `buildCivic:159` `buildMercado:234` `buildEstadio:350` `court:523` `field:532` `buildCampus:545`
 
@@ -232,7 +232,7 @@ _---- explanada ceremonial y escalinata monumental de acceso oriente ----_
 _[id, categoría, alto en m, pisos, [x,z, x,z, ...], [[x0,x1,z0,z1], ...] rectángulos con fachada e interior]_
 `MAIPU_REAL:5`
 
-## js/mundo/maipu-locales.js — 78 KB, 572 líneas
+## js/mundo/maipu-locales.js — 77 KB, 572 líneas
 _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el frente (la vitrina queda en z=D)_
 `mlMarco:11` `mlAt:22` `mlLibre:24` `mlToma:26` `mlMuro:28` `mlTramo:34` `mlSuelta:37` `MLB:42` `mlCaja:44` `mlMeson:48` `mlGondolaBaja:51` `mlCara:58` `mlProductos:60` `mlColgadas:89` `mlMuroRopa:93` `mlRackRedondo:96` `mlMesaDoblada:103` `mlManiqui:106` `mlProbador:113` `mlLuminoso:117` `mlBancada:119` `mlVitrina:122` `mlJoyas:127` `mlSilla:133` `mlMesaRedonda:136` `ML_PAL:138` `mlPiso:145` `mlCorre:147` `mlDisco:149` `mlMostrador:151` `mlRepisas:153` `mlListones:157` `mlMesaCuad:158` `mlMesaDos:160` `mlRopa:162` `mlLenceria:169` `mlFarmacia:179` `mlPisoTramo:213` `mlJoyeria:214` `mlOptica:220` `mlCalzado:233` `mlDeportes:246` `mlSucursal:258` `mlTelefonia:267` `mlVitrinaFundas:277` `mlElectronica:279` `mlBelleza:286` `mlPeluqueria:293` `mlLibreria:302` `mlPasteleria:309` `mlDonas:322` `mlCafeteria:335` `mlComidaRapida:346` `mlJugueteria:362` `mlCambio:367` `mlSalud:373` `mlDental:380` `mlCajaCompensacion:388` `mlBanos:396` `mlBodega:438` `mlMuroPerfume:446` `mlIslaCosmetica:449` `mlBarraDoble:454` `mlTarima:457` `mlMuroSeccion:459` `mlMuroZapatos:460` `ML_DIB:462` `mlCartel:464` `mlSeccion:467` `mlPasillo:470` `mlMultiEntrada:472` `mlMultiPiso1:479` `mlMultitienda:499` `mlLavadora:519` `mlSofa:521` `mlAmbiente:523` `mlCama:529` `mlComedor:532` `mlModulo:536` `mlVacio:548` `mlLocal:551` `ML_BOTIN:568`
 
@@ -240,7 +240,7 @@ _marco del local: x a lo largo del muro del fondo, z desde el fondo hacia el fre
 _tablillas horizontales: "pytab" (revestimiento gris de la fachada, 20 cm) y "pycor" (cortina metálica enrollab_
 `PY_W:11` `PYC:12` `pyFr:29` `pyB:30` `pyCol:31` `pyBC:32` `pyCara:34` `pyPlano:40` `pyVidrioFalso:42` `pyMuro:49` `PY_L1:54` `PY_L2:77` `PY_PISO2:94` `PY_MEC:102` `PY_ASC:109` `PY_PTA:110` `PY_ESC:113` `PUMAY:116` `PY_MODULOS:117` `mrPumay:119` `SEC:128` `PY_ROT:143` `mlPuntoCaja:149` `pumayFachadas:151` `pumayMultiFachada:182` `pyCajon:205` `pySal:214` `pyVidriera:217` `pyCafe:227` `pumayFrentesSur:231` `pumayTorre:245` `pumayPajaritos:264` `pumayMesaTerraza:305` `PY_CL:308` `pumayTechos:309` `pumayClaraboya:355` `pumayClima:365` `pumayLejos:367` `pumayMampara:416` `pumayMultiMuros:422` `pumayCenefa:432` `pumayBaranda:434` `pumayTabiques:440` `PY_LETRA:449` `pumayFrente:451` `pumayMecanica:477` `pumayEscala:492` `pyLampara:499` `pyReja:504` `pyMacetero:510` `pumayCostado:512` `pumayAtrio:517`
 
-## js/mundo/maipu-pajaritos-locales.js — 35 KB, 213 líneas
+## js/mundo/maipu-pajaritos-locales.js — 34 KB, 213 líneas
 _cara plana hacia el frente de la pieza (2 triángulos)_
 `PJ_BOTIN:8` `PJ_ROT:11` `PJ_ENV:15` `pjCara:21` `pjMercaderia:23` `pjEstante:28` `pjGondola:33` `pjMeson:35` `pjPOS:37` `pjFrio:41` `pjIsla:46` `pjCajas:48` `pjSilla:50` `pjMesa:52` `pjJuego:54` `pjPanel:57` `pjPerchero:60` `pjMesaPilas:63` `pjVitrinaBaja:64` `pjMuroZapatos:67` `pjAcero:70` `pjCampana:76` `pjSillon:77` `pjCarro:78` `pjSuper:81` `pjBodega:96` `pjBanos:103` `pjFarmacia:108` `pjConveniencia:113` `pjCafe:116` `pjHamburguesas:123` `pjZapatillas:126` `pjOptica:130` `pjBazar:136` `PJ_ROPA:139` `pjProbadores:140` `pjModa:142` `pjBelleza:147` `pjCalzadoNinos:152` `pjAccesorios:156` `pjJoyas:159` `pjManicure:162` `pjHogar:166` `pjMedico:172` `pjComida:183` `pjMesas:189` `pjTerraza:190` `pjJuegos:191` `pjVacioL:202` `PJ_ARMA:205` `pjLocal:208`
 
@@ -349,7 +349,7 @@ _reja con lonas verdes, rasgadas; se entra por el portón del sur, que quedó ab
 _zonas [x0,x1,z0,z1] donde los pasillos venían puestos como calles angostas y dejaban zanjas: se rellenan con u_
 `ES_LOSA:6` `estacionamientoSin:8` `ES_VENT:17` `ESE:18` `estacionamientoConstruir:34` `ES_ARB:37` `esSuelo:39` `esObjetos:51`
 
-## js/mundo/maipu-lejos-datos.js — 70 KB, 68 líneas
+## js/mundo/maipu-lejos-datos.js — 69 KB, 68 líneas
 _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 `MAIPU_LEJOS:4`
 
@@ -452,7 +452,7 @@ _banda de plancha acanalada en el frente norte_
 _hilera de ventanas simuladas del piso alto_
 `ACC:9` `acAltos:11` `abrilCarmenConstruir:12` `suMuralito:41` `acColegio:43` `acSur:56` `giRayadoEn:68`
 
-## js/mundo/maipu-rodriguez.js — 16 KB, 69 líneas
+## js/mundo/maipu-rodriguez.js — 15 KB, 69 líneas
 _esquina de dos pisos, beige, con franja naranja hacia la calle_
 `rodriguezConstruir:11` `suHilera:49` `rzCalle:52`
 
@@ -460,7 +460,7 @@ _esquina de dos pisos, beige, con franja naranja hacia la calle_
 _edificio verde angosto de tres pisos_
 `abrilNorteConstruir:5` `apPlanchaE:23` `anFrente:25`
 
-## js/mundo/maipu-plaza-monumento.js — 14 KB, 86 líneas
+## js/mundo/maipu-plaza-monumento.js — 13 KB, 86 líneas
 _terraza de la pirámide, en tierra apisonada con parches, y la explanada de pastelones con franjas oscuras_
 `MMC:9` `mmH:11` `monumentoConstruir:14` `MM_SEND:15` `mmSuelo:17` `mmMuros:28` `mmPiramide:43` `mmMuebles:65` `mmVerde:79`
 
@@ -472,7 +472,7 @@ _edificio por su frente sur: de x0 a x1, fachada en zf, fondo L_
 _fuente de soda azul con toldos verdes_
 `obraConstruir:6` `obFrente:29` `obGrua:70` `OB_N:77`
 
-## js/mundo/maipu-colonia.js — 11 KB, 48 líneas
+## js/mundo/maipu-colonia.js — 10 KB, 48 líneas
 _estar: sillón contra el muro, mueble del televisor al frente y alfombra_
 `LC_OCUPA:23` `LC_MURO:24` `lcCobertizo:28` `lcCasa:31` `LC_CASAS:45` `coloniaConstruir:47`
 
@@ -492,7 +492,7 @@ _edificio blanco de tres pisos, revestido en planchas_
 _centro aproximado de cada área; quedan fuera la plaza, la ex Medialuna, el Templo y los bandejones_
 `LB_PLAZAS:5` `barriosPlazas:6` `lbJuegos:23`
 
-## js/mundo/maipu-rejas.js — 5 KB, 35 líneas
+## js/mundo/maipu-rejas.js — 4 KB, 35 líneas
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
 
@@ -599,7 +599,7 @@ _lo que choca a una Pesadilla: lo de todos, más el recinto entero_
 _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hacia +x local_
 `pzQuitasol:7` `pzFarol:21` `pzFarolito:29` `pzBanca:36` `pzMacetero:42` `pzParadero:50` `pzToldo:59` `plazaMobiliario:68` `pzVallas:96` `pzRespiradero:101` `pzPlazoleta:108` `pzGlorieta:116`
 
-## js/mundo/maipu-plaza-metro-arboles.js — 13 KB, 109 líneas
+## js/mundo/maipu-plaza-metro-arboles.js — 12 KB, 109 líneas
 _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
 `pzTira:5` `pzAlcorque:10` `PZ_LEVE:13` `pzArbol:16` `pzArbolito:32` `pzConifera:38` `pzPalma:44` `PZ_PRADOS:51` `pzParque:62` `plazaArboles:83` `qBoxesLibre:108`
 
@@ -651,7 +651,7 @@ _canasto de mimbre con flores secas, en pie o volcado_
 _bordes rasgados y el tramo que arrancaron, hecho un rollo_
 `tvAlfombra:5` `tvSucio:15` `tvMenudo:26` `tvZocalos:31` `tvVestirAltar:37` `tvVestirNaves:54` `tvVestirCapillas:73` `tvVestirCamarin:89` `tvVestirVestibulo:96` `TV_CAMPO:109` `tvVestirCrucero:111` `tvCampamentos:120` `tvDerrumbes:133` `tvVestirMirador:146` `tvRuina:151`
 
-## js/mundo/maipu-templo-nave.js — 18 KB, 162 líneas
+## js/mundo/maipu-templo-nave.js — 17 KB, 162 líneas
 _zócalo gris azulado de 3,5 m en las alas y el crucero_
 `TV_LUGARES:5` `TVP:8` `tvBanca:10` `tvPisoNave:20` `TV_LIBRE:28` `tvBancas:29` `tvPresbiterio:45` `tvRetablo:69` `TV_CAM:85` `tvDeambulatorio:86` `tvCapillas:111` `tvVestibulo:126` `tvTechos:140` `tvGrieta:148` `tvDano:150` `tvNave:155`
 
@@ -663,7 +663,7 @@ _eje de cada columnata, de la escalinata hacia el oriente_
 _paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)_
 `TV_REJA:5` `TV_PORTONES:6` `tvPano:8` `tvHoja:15` `tvRejas:23` `tvAndamio:50` `tvRutas:61`
 
-## js/mundo/maipu-templo-solido.js — 236 KB, 190 líneas
+## js/mundo/maipu-templo-solido.js — 235 KB, 190 líneas
 `TEMPLO_SOLIDO:4` `tvSolido:189`
 
 ## js/mundo/maipu-templo-relieve.js — 1 KB, 10 líneas
@@ -701,15 +701,15 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 10 KB, 92 líneas
+## js/mundo/tunel-l5.js — 9 KB, 92 líneas
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelVia:76`
 
-## js/mundo/metro-base.js — 28 KB, 560 líneas
+## js/mundo/metro-base.js — 27 KB, 560 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
 `TEX_FILE:17` `tex:21` `material:132` `cable:181` `festoon:188` `clothesline:196` `floor:222` `mosaicWall:226` `greenCross:235` `crateStack:255` `beacon:256` `jerseyBarrier:263` `baseBuild:276` `ticketDesk:285` `turnstile:294` `shelf:299` `mezzBuild:308` `railArch:354` `wagonHome:360` `platformBuild:411` `update:475` `build:499` `enterBase:501` `enterMezz:507` `enterPlatform:513` `exit:519` `setSurfaceZone:525` `dispose:526`
 
-## js/mundo/metro-niveles.js — 7 KB, 67 líneas
+## js/mundo/metro-niveles.js — 6 KB, 67 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
 ## js/mundo/metro-zonas.js — 8 KB, 97 líneas
@@ -727,11 +727,11 @@ _---- cotas (y = cara superior del piso) ----_
 _la gente que vive en PM-01 (CONFIG.oficios): cuerpo propio y sin arma (tools/blender/npc/refugio.py). No se el_
 `SOBREV:5` `CUERPOS_PM:8` `CUERPOS_GENTE:10` `NOMBRE_MAX:13`
 
-## js/juego/personajes-redondos.js — 21 KB, 263 líneas
+## js/juego/personajes-redondos.js — 21 KB, 264 líneas
 _origen de cada hueso en reposo (igual que crearCuerpo): a cada pieza se le resta para dejarla en coordenadas d_
-`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:204` `pielGLB:215` `vestirCuerpo:237`
+`ORIP:19` `ESF:24` `cajaR:25` `cuerpo:90` `pelo:111` `VOC:112` `mallas:114` `vestirPerro:124` `geos:139` `grupos:146` `vocLocal:155` `PGLB:165` `ROPA:168` `matPiel:173` `matCristal:205` `pielGLB:216` `vestirCuerpo:238`
 
-## js/juego/personajes-vocaciones.js — 17 KB, 207 líneas
+## js/juego/personajes-vocaciones.js — 16 KB, 207 líneas
 _cinta reflectante en brazos (y) o tobillos_
 `ATRAS:10` `cintas:12` `mascara:15` `antiparras:20` `rodilleras:25`
 
@@ -743,9 +743,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 30 KB, 351 líneas
+## js/juego/personajes-agarre.js — 32 KB, 364 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:94` `_cruza:122` `_brazoPone:125` `_hombro:127` `agarreManos:139` `_recargaMano:186` `_apoyoIzq:192` `_porte:200` `poseArmaIK:201` `_brazosGeo:245` `agarreFP:258` `agarreMide:296` `dedosPrepara:320` `_dedos:344`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:94` `_cruza:122` `_brazoPone:125` `_hombro:127` `agarreManos:139` `_recargaMano:186` `_apoyoIzq:192` `_porte:200` `poseArmaIK:201` `_brazosGeo:245` `_brazosAngosta:258` `agarreFP:271` `agarreMide:309` `dedosPrepara:333` `_dedos:357`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -766,9 +766,9 @@ _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
 `TRAMA:9` `tramaPide:10` `TRAMA_V:16` `TRAMA_CLASE:33` `tramaPone:36`
 
-## js/juego/trajes.js — 16 KB, 166 líneas
+## js/juego/trajes.js — 16 KB, 167 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
-`TRAJE:8` `_trajeArchivo:18` `trajeCarga:24` `_trajeEnsancha:39` `_trajePartes:54` `_trajeSobra:60` `TRAJE_REPARTE:73` `_trajePeso:75` `_trajeReparte:80` `_trajeConHueso:97` `_trajeTapado:103` `_trajeCuerpo:111` `trajeOri:127` `trajeHuesos:132` `trajePiezas:137` `trajeEspalda:150` `trajePone:152` `_trajeViste:160`
+`TRAJE:8` `_trajeArchivo:18` `trajeCarga:24` `_trajeEnsancha:39` `_trajePartes:54` `_trajeSobra:60` `TRAJE_REPARTE:73` `_trajePeso:75` `_trajeReparte:80` `_trajeConHueso:97` `_trajeTapado:103` `_trajeCuerpo:111` `trajeOri:128` `trajeHuesos:133` `trajePiezas:138` `trajeEspalda:151` `trajePone:153` `_trajeViste:161`
 
 ## js/juego/trajes-color.js — 6 KB, 65 líneas
 _¿existe ese color para esa vocación? También lo usa el servidor (sim/partidas.js)_
@@ -782,11 +782,11 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 40 KB, 636 líneas
+## js/juego/personajes-anim.js — 40 KB, 640 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:404` `actitud:424` `SOSTEN:447` `correBrazos:449` `brazosArma:450` `poseArma:491` `_ikFK:532` `manoIzqIK:537` `piernaIK:579` `pieReposo:587` `footIK:612`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:533` `manoIzqIK:538` `piernaIK:580` `pieReposo:589` `footIK:614`
 
-## js/juego/personajes-rumbo.js — 4 KB, 48 líneas
+## js/juego/personajes-rumbo.js — 4 KB, 51 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
@@ -821,11 +821,11 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
 `PARTN:5` `pTipo:10` `puff:39` `updParts:53`
 
-## js/core/audio.js — 19 KB, 348 líneas
+## js/core/audio.js — 18 KB, 348 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:309`
 
-## js/core/audio-armas.js — 17 KB, 170 líneas
+## js/core/audio-armas.js — 16 KB, 170 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
 
@@ -928,7 +928,7 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _el rótulo manda sobre la tabla; se prueba en orden_
 `LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
 
-## js/juego/saqueo.js — 8 KB, 117 líneas
+## js/juego/saqueo.js — 7 KB, 117 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 `BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:49` `reponeEn:54` `CAJA_VE:64` `cajaProp:66` `cajaUbica:74` `creaCajasLuz:83` `creaCajasMalla:88` `updCajas:95`
 
@@ -936,15 +936,15 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 16 KB, 260 líneas
+## js/juego/avanzadas.js — 15 KB, 260 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:78` `avzTermina:85` `avzOla:108` `avzRuta:124` `avzGuiar:133` `avanzadaPaso:148` `LUZ_:188` `avzVoto:191` `votoGana:198` `avzCuenta:204` `avzVotoPaso:209` `avzCasa:211` `avzRuido:219` `avzLlama:230` `avzJefe:231` `avanzadaCalmar:239` `avanzadaEncender:248` `avanzadaSegura:255`
 
-## js/juego/jefe-fases.js — 7 KB, 94 líneas
+## js/juego/jefe-fases.js — 6 KB, 94 líneas
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 24 KB, 367 líneas
+## js/juego/jefe-ariete.js — 23 KB, 367 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
 `ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arietePoner:43` `arieteApunta:48` `arieteParte:61` `ARI_SON:73` `arieteGolpe:75` `ariAvance:88` `ariTopa:163` `ariPaso:171` `ariBarre:178` `ariEncara:184` `ariCamina:189` `arieteNube:213` `arieteAire:215` `ariElige:217` `ariEmpieza:233` `ariLanza:246` `ariLlama:254` `ariArrolla:263` `arietePiensa:272` `arieteVer:350` `arieteRecibe:360`
 
@@ -1004,7 +1004,7 @@ _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
 `PT_VECINOS:6` `TVE:8` `torreVecinosPaso:11`
 
-## js/juego/humanos.js — 29 KB, 459 líneas
+## js/juego/humanos.js — 28 KB, 459 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
 `HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:127` `humanosNoche:140` `humGrupos:170` `humSt:182` `humMira:187` `humContacto:203` `humDispara:215` `humVoz:247` `humCubre:254` `humIr:279` `humMirarA:298` `humanoPiensa:301` `humanoModeloDatos:425` `humanoPrepara:426` `humanoGolpe:435` `humanoApunta:448`
 
@@ -1044,7 +1044,7 @@ _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, 
 _g: lo guardado_
 `INT_:10` `introAbre:14` `introLugar:16` `INT_LARGO:19` `introVa_m:21` `introEn:27` `INT_BENG:32` `introCaeEn:34` `introElias:39` `introCae:45` `introUsar:52` `introLimpia:57` `introTermina:58` `introCerco:60` `introPaso:71` `INT_COME:90` `introPiensa:92`
 
-## js/juego/intro-jefes.js — 19 KB, 224 líneas
+## js/juego/intro-jefes.js — 18 KB, 224 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
 `INT_JEFES:12` `introJefes:13` `introRetrocede:23` `introTope:30` `introTecho:31` `INT_CARRIL:33` `introAl:35` `introCarril:36` `introArco:52` `introVuela:57` `introAzotea:59` `INT_GIRA:79` `introPuesto:80` `introAparta:89` `INT_GRITA:97` `INT_ALZA:98` `introJefe:99` `INT_ATACA:156` `C_HOR:184` `INT_ZARPA:186` `introZarpa:187` `introDirige:196` `introGrupos:205`
 
@@ -1123,7 +1123,7 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:49`
 
-## js/juego/habilidades-vista.js — 19 KB, 270 líneas
+## js/juego/habilidades-vista.js — 18 KB, 270 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
 `HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:221` `ONDAS:229` `habOnda:232` `updHab:234` `HIC:251` `hudHab:256`
 
@@ -1214,7 +1214,7 @@ _quien manda levanta la cabeza; los otros dos se dejan llevar_
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 16 KB, 131 líneas
+## js/juego/pesadillas-horapunta-vista.js — 15 KB, 131 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 `horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
 
@@ -1226,9 +1226,9 @@ _trazadoras y llamaradas: pocas a la vez, de una reserva_
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
 
-## js/juego/rescates-vista.js — 7 KB, 97 líneas
-_llegó del servidor: la posición se alcanza de a poco (updRescates)_
-`RESCV:5` `rescInstalar:7` `rescHabla:16` `rescRed:21` `rescSuceso:25` `rescAvisa:39` `rescPaciente:47` `updRescates:62` `rescMapa:86`
+## js/juego/rescates-vista.js — 7 KB, 109 líneas
+_llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
+`RESCV:5` `rescInstalar:7` `rescHabla:16` `rescAnota:22` `rescAlcanza:29` `rescRed:33` `rescSuceso:37` `rescAvisa:51` `rescPaciente:59` `updRescates:74` `rescMapa:98`
 
 ## js/juego/topos-vista.js — 7 KB, 91 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
@@ -1290,7 +1290,7 @@ _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:37` `misionJuego:55` `updMisionesRed:60`
 
-## js/core/escenas.js — 21 KB, 568 líneas
+## js/core/escenas.js — 20 KB, 568 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:344` `buildMetroOnce:370`
 
@@ -1332,7 +1332,7 @@ _se apaga la luz un momento, y sales con el traje puesto_
 _parte un texto en renglones de hasta w px_
 `TABV:5` `TAB_DICE:8` `TABLERO:10` `ficha:16` `dibuja:24` `abrir:33` `cerrar:39` `tableroElige:51` `tableroSuceso:55` `tableroInstalar:61` `tabRenglones:72` `tableroPinta:73` `tableroMapa:86` `updTablero:96`
 
-## js/juego/inventario-vista.js — 26 KB, 422 líneas
+## js/juego/inventario-vista.js — 25 KB, 422 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:174` `pasar:176` `tomarTodo:189` `usar:196` `dejar:203` `ordenar:210` `tomar:211` `suelta:212` `girar:213` `poner:221` `arrastrar:254` `fabricar:302` `cursorEn:305` `mover:312` `aceptar:344` `FLECHAS:357` `mando:376`
 

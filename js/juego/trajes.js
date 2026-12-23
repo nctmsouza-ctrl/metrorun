@@ -116,9 +116,10 @@ function _trajeCuerpo(voc,pz){
   const e=Object.assign({},u.extras),caja=x.borra?_trajeSobra(b,x.borra):null,con=x.sinHueso?_trajeConHueso(b,x.sinHueso):null;let lods=u.lods;
   const sobra=caja||con||tap?(p,q,r)=>(caja&&caja(p))||(con&&con(p)&&con(q)&&con(r))||(tap&&tap(p)&&tap(q)&&tap(r)):null;
   const saca=(ix,c)=>{const I=ix.array,o=[];let q=c;for(let i=0;i<I.length;i+=3){if(sobra(I[i],I[i+1],I[i+2])){if(c!=null&&i<c)q-=3;continue;}o.push(I[i],I[i+1],I[i+2]);}return {ix:new THREE.BufferAttribute(new I.constructor(o),1),cristal:q};};
+  const tapados=[];if(tap){const I=b.index.array;for(let i=0;i<I.length;i+=3){const p=I[i],q=I[i+1],r=I[i+2];if(tap(p)&&tap(q)&&tap(r)&&!(caja&&caja(p))&&!(con&&con(p)&&con(q)&&con(r)))tapados.push(p,q,r);}} // la primera persona no dibuja la pieza que los tapa (la manga de una túnica): ahí hacen falta
   if(sobra){const q=saca(b.index,e.cristal);g.setIndex(q.ix);if(e.cristal!=null)e.cristal=q.cristal;if(lods)lods=lods.map(l=>saca(l.ix,l.cristal));}else g.setIndex(b.index);
   const bin=atob(datos),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
-  g.userData={huesos:u.huesos,dedos:u.dedos,extras:e,lods,cuerpo:x.cuerpo,img:u.img&&u.img.length>2?[{mime,bytes},u.tx[1],u.tx[2]]:u.img,antes:u.lista};
+  g.userData={huesos:u.huesos,dedos:u.dedos,extras:e,lods,tapados,cuerpo:x.cuerpo,img:u.img&&u.img.length>2?[{mime,bytes},u.tx[1],u.tx[2]]:u.img,antes:u.lista};
   g.computeBoundingSphere();return g;
 }
 

@@ -27,12 +27,14 @@ function pasoIdaVuelta(paso,f,dur,at){
   const b=paso(faseAtras(f,dur));if(at>=1)return b;
   const a=paso(f);for(const k in a)a[k]=lerp(a[k],b[k],at);return a;
 }
-const _ruQ=new THREE.Quaternion(),_ruA=new THREE.Quaternion(),_ruE=new THREE.Euler(0,0,0,"YXZ"),_ruV=new THREE.Vector3();
+const _ruQ=new THREE.Quaternion(),_ruA=new THREE.Quaternion(),_ruT=new THREE.Quaternion(),_ruE=new THREE.Euler(0,0,0,"YXZ"),_ruV=new THREE.Vector3();
 function pasoRumbo(K){
   const R=K.rumbo,{hips,spine,chest,legL,legR}=K;
-  if(!R||R.w<0.01||Math.abs(R.e)<0.02){spine.rotation.y=0;return;}
+  if(!R||R.w<0.01||Math.abs(R.e*R.w)<0.02){spine.rotation.y=0;return;}
   const e=R.e*R.w,tope=CONFIG.carrera.caderaLado,cad=tope*Math.tanh(e*0.75/tope),pie=cad+(e-cad)*0.45,incl=hips.rotation.x;
-  const planos=[legL,legR].map(l=>({th:l.th.rotation.x+incl,kn:-l.kn.rotation.x,an:l.an.rotation.x,z:l.th.rotation.z}));
+  // entra de a poco: girando con la cámara, e cruza el mínimo de un cuadro a otro, y las piernas saltaban entre el paso recto (ladeado con la cadera) y este
+  const m=suave(clamp((Math.abs(e)-0.02)/0.28,0,1));
+  const planos=[legL,legR].map(l=>({th:l.th.rotation.x+incl,kn:-l.kn.rotation.x,an:l.an.rotation.x,z:l.th.rotation.z,X:l.th.rotation.x}));
   hips.rotation.y+=cad;spine.rotation.y=-cad*0.45;chest.rotation.y-=cad*0.55;
   _ruQ.copy(hips.quaternion).invert();
   const se=Math.sin(e),ce=Math.cos(e),sp=Math.sin(pie),cp=Math.cos(pie);
@@ -40,8 +42,9 @@ function pasoRumbo(K){
     const pu=V*(Math.sin(p)+5*Math.cos(p)),a=16*V*Math.sin(q.th)+15*V*Math.sin(g)+pu,baja=16*V*Math.cos(q.th)+15*V*Math.cos(g),lat=baja*Math.sin(q.z); // a: la punta del pie delante de la cadera
     _ruV.set(-se*a+sp*pu+ce*lat,-baja,-ce*a+cp*pu-se*lat).applyQuaternion(_ruQ); // el tobillo, visto desde la cadera ya girada
     const {X,Z,kn}=piernaIK(_ruV.x,_ruV.y,_ruV.z,Math.min(_ruV.length(),31*V*0.9985),l.th.rotation.x);
-    l.th.rotation.set(X,0,Z);l.kn.rotation.x=-kn;
+    _ruT.copy(l.an.quaternion);l.th.rotation.set(X,0,Z);l.kn.rotation.x=-kn;
     _ruA.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert();
     l.an.quaternion.copy(_ruA.multiply(_qB.setFromEuler(_ruE.set(p,pie,0))));
+    if(m<1){l.th.rotation.set(lerp(q.X,X,m),0,lerp(q.z,Z,m));l.kn.rotation.x=lerp(-q.kn,-kn,m);l.an.quaternion.slerp(_ruT,1-m);}
   });
 }

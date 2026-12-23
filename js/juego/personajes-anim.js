@@ -241,9 +241,9 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   s.cutS=(s.cutS||0)+(tgt-(s.cutS||0))*Math.min(1,9*dt);
    const cs=s.cutS,k=clamp(Math.abs(cs)/1.1,0,1)*clamp(hv/7,0.4,1.2),sg=cs>=0?1:-1;
    if(k>0.01){const out=sg>0;
-     TJ.thLX+=0.32*k;TJ.thRX+=0.32*k;TJ.knL+=0.55*k;TJ.knR+=0.55*k;TJ.anL+=0.1*k;TJ.anR+=0.1*k;
+     TJ.thLX+=0.2*k;TJ.thRX+=0.2*k;TJ.knL+=0.32*k;TJ.knR+=0.32*k;TJ.anL+=0.1*k;TJ.anR+=0.1*k;
      TJ.chRX-=0.16*k;TJ.spRX-=0.08*k;TJ.hdRX+=0.1*k;
-     if(out){TJ.thRZ+=0.42*k;TJ.knR+=0.25*k;TJ.thLZ+=0.12*k;}else{TJ.thLZ-=0.42*k;TJ.knL+=0.25*k;TJ.thRZ-=0.12*k;}
+     if(out){TJ.thRZ+=0.42*k;TJ.knR+=0.12*k;TJ.thLZ+=0.12*k;}else{TJ.thLZ-=0.42*k;TJ.knL+=0.12*k;TJ.thRZ-=0.12*k;}
      TJ.chRY+=sg*0.3*k;TJ.hdRY+=sg*0.45*k;TJ.hipsRY-=sg*0.12*k;
      if(out){
        TJ.shRZ+=0.7*k;
@@ -344,6 +344,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.antX=-(0.18*spW+0.16*spW*Math.sin(ph2-1.15))+vyLag*1.1-accLag*0.9+0.04*Math.sin(t*3.1);
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
   poseCaido(s,hv,dt,K);
+  TJ.knL=Math.min(TJ.knL,2.6);TJ.knR=Math.min(TJ.knR,2.6); // lo que suma un corte no dobla la rodilla más allá del talón contra el muslo
   const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
   const ks=1-Math.exp(-10*dt);
   // corriendo, las piernas casi no se suavizan (el golpe del pie y el empuje se redondeaban); al entrar en carrera, de a poco para no saltar
@@ -375,7 +376,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
   let target=(!air)?Math.max(lh(C.thLX+C.hipsRX,C.knL),lh(C.thRX+C.hipsRX,C.knR))+C.bob-(1-Math.cos(C.hipsRZ))*35*V*1.1:H0;
   if(R.on){ // corriendo: la altura del paso, menos lo que bajen a la pierna de apoyo las demás posturas (agacharse, cortar, frenar)
     const q=R.fL<R.dur?lh(C.thLX+C.hipsRX,C.knL)-lh(R.L.th,R.L.kn):R.fR<R.dur?lh(C.thRX+C.hipsRX,C.knR)-lh(R.R.th,R.R.kn):K.baja||0;
-    K.baja=(K.baja||0)+(clamp(q,-0.4,0)-(K.baja||0))*(1-Math.exp(-25*dt));
+    K.baja=(K.baja||0)+(clamp(q,-0.2,0)-(K.baja||0))*(1-Math.exp(-25*dt));
     target=lerp(target,altoPaso(R.fL,R)+K.baja+C.bob,R.g);
   }else K.baja=0;
   if(sg>0)target=lerp(target,K.sigPaso.y-0.15*crouch,sg);
@@ -578,7 +579,8 @@ const _fv=new THREE.Vector3(),_fT=new THREE.Vector3(),_fM=new THREE.Vector3();
 // ángulos de muslo (X, Z) y rodilla para que el tobillo llegue a (dx,dy,dz) desde la cadera; dist ya viene dentro del alcance
 function piernaIK(dx,dy,dz,dist,x0){const L1=16*V,L2=15*V;
   const kn=Math.acos(clamp((dist*dist-L1*L1-L2*L2)/(2*L1*L2),-1,1)),cy=-(L1+L2*Math.cos(kn)),cz=L2*Math.sin(kn);
-  const Z=Math.asin(clamp(-dx/cy,-0.9,0.9));let X=Math.atan2(dz,dy)-Math.atan2(cz,cy*Math.cos(Z));
+  // con la rodilla muy doblada el pie queda casi bajo la cadera y un centímetro hacia el lado abría el muslo 60° de un cuadro a otro: ahí se deja de buscar el lado exacto
+  const u=clamp((-cy/V-2)/7,0,1),Z=Math.asin(clamp(-dx/cy,-0.9,0.9))*u*u*(3-2*u);let X=Math.atan2(dz,dy)-Math.atan2(cz,cy*Math.cos(Z));
   while(X-x0>Math.PI)X-=6.2832;while(X-x0<-Math.PI)X+=6.2832;
   return {X,Z,kn};}
 // DE PIE: los dos pies quedan plantados y planos, y es la cadera la que se mueve sobre ellos (antes el vaivén arrastraba los pies de lado a lado).
@@ -617,14 +619,16 @@ function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K
     leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);
     const contact=corre?R["f"+k]<R.dur&&!(sig&&(R.at>0.5?R.dur-R["f"+k]:R["f"+k])<R.talon*R.dur):_fT.y-player.position.y<4*V+0.07;
     if(contact){
-      if(!F.lock)F.lock=_fv.clone().add(o);
+      if(!F.lock)F.lock=_fv.clone().addScaledVector(o,F.f??1);
       F.w=Math.min(1,F.w+dt/0.03);
       o.x=F.lock.x-_fv.x;o.z=F.lock.z-_fv.z;o.y=corre?(player.position.y+3*V-_fv.y)*F.w:0;
       if(o.x*o.x+o.z*o.z>0.12){F.lock=null;F.w=0;} // quedó demasiado lejos (golpe, giro brusco): suelta
     }else{F.lock=null;F.w=0;}
     if(!F.lock)o.multiplyScalar(Math.exp(-28*dt));
     if(o.lengthSq()<1e-8)continue;
-    _fM.copy(_fv).add(o);_fT.add(o);
+    // en el aire, lo que falta por soltar no se le suma a la pierna recogida: con el talón junto a la cadera la rodilla daba saltos de medio metro
+    let f=F.f=1;if(!F.lock){leg.th.getWorldPosition(_fM);f=F.f=suave(clamp((_fM.distanceTo(_fT)/(31*V)-0.35)/0.4,0,1));if(f<=0)continue;}
+    _fM.copy(_fv).addScaledVector(o,f);_fT.addScaledVector(o,f);
     for(let n=0;n<(sig||K.rumbo&&Math.abs(K.rumbo.e)*K.rumbo.w>0.1?3:1);n++){ // agachado, abrir la pierna también gira el pie: se corrige lo que eso corre la punta
       if(n){leg.an.getWorldPosition(_fT);leg.to.getWorldPosition(_fv);_fT.add(_fM).sub(_fv);}
       hips.worldToLocal(_fT);let dx=_fT.x-leg.th.position.x,dy=_fT.y-leg.th.position.y,dz=_fT.z-leg.th.position.z,dist=Math.hypot(dx,dy,dz);

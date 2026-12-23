@@ -45,7 +45,7 @@ const AGARRE=(()=>{
     bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
-    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4}};
+    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,manga:0.046}}; // manga: radio (m) de la manga vista de cerca
 })();
 const _aq={gr:1,c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
@@ -248,10 +248,23 @@ function _brazosGeo(voc,g,solo){ // solo los triángulos de mangas y manos (solo
   const br=new Set((solo||["shL","elL","wrL","shR","elR","wrR","dL1","dL2","dR1","dR2","dRi"]).map(h=>H.indexOf(h)).filter(i=>i>=0));
   for(let i=0;i<n;i++){let w=0,tot=1e-9;for(let k=0;k<4;k++){const p=sw.array[i*4+k];tot+=p;if(br.has(si.array[i*4+k]))w+=p;}es[i]=w/tot>0.75?1:0;}
   const sal=[];for(let i=0;i<ix.length;i+=3)if(es[ix[i]]&&es[ix[i+1]]&&es[ix[i+2]])sal.push(ix[i],ix[i+1],ix[i+2]);
+  if(g.userData.tapados){const T=g.userData.tapados,P=g.attributes.position,y=PR.ORI.elL[1]-0.03;for(let i=0;i<T.length;i+=3)if([0,1,2].every(k=>es[T[i+k]]&&P.getY(T[i+k])>y))sal.push(T[i],T[i+1],T[i+2]);} // del codo para arriba, el brazo entero
   const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);
   {const w2=sw.clone(),a=w2.array;for(let i=0;i<n;i++){if(!es[i])continue;let t=0,t0=0;for(let k=0;k<4;k++){t0+=a[i*4+k];if(!br.has(si.array[i*4+k]))a[i*4+k]=0;t+=a[i*4+k];}for(let k=0;k<4;k++)a[i*4+k]=a[i*4+k]*t0/(t||1);}q.setAttribute("skinWeight",w2);} // solo huesos del brazo: lo que colgaba del pecho se estiraba en cintas
   q.setIndex(new THREE.BufferAttribute(new (n>65535?Uint32Array:Uint16Array)(sal),1));q.userData=g.userData;
   return _FPG[voc]=q;
+}
+// de cerca, una manga acolchada de 9 cm de radio era un tubo cuatro veces más ancho que la mano: se angosta (tela y piezas por igual) alrededor del hueso hasta AGARRE.FP.manga
+function _brazosAngosta(mallas){
+  if(mallas.some(m=>m.geometry.userData.fpManga))return; // esta ropa ya está angostada (_FPG la guarda)
+  const V3=new THREE.Vector3(),R=[],L=[];
+  for(const m of mallas){const g=m.geometry,H=g.userData.huesos,P=g.attributes.position.clone(),e=["elR","elL"].map(h=>{V3.setFromMatrixPosition(m.skeleton.boneInverses[H.indexOf(h)]);return [-V3.x,-V3.z];}),I=new Set(g.index.array);
+    for(const i of I){const [x,z]=e[P.getX(i)>0?0:1];R.push(Math.hypot(P.getX(i)-x,P.getZ(i)-z));}
+    L.push([m,g,P,e,I]);}
+  R.sort((a,b)=>a-b);const f=Math.min(1,AGARRE.FP.manga/(R[Math.floor(R.length*0.9)]||1));
+  for(const [m,g,P,e,I] of L){for(const i of I){const [x,z]=e[P.getX(i)>0?0:1];const r=Math.hypot(P.getX(i)-x,P.getZ(i)-z)*f,M=AGARRE.FP.manga,w=1+0.18*clamp((PR.ORI.elR[1]-0.13-P.getY(i))/0.06,0,1),k=w*f*(r>M?(M+(r-M)*0.3)/r:1); // lo que sobresale (aros, rieles) se recoge más; el puño, menos: adentro va el guante
+      P.setX(i,x+(P.getX(i)-x)*k);P.setZ(i,z+(P.getZ(i)-z)*k);}
+    g.setAttribute("position",P);g.userData={...g.userData,fpManga:f};}
 }
 const fpBrazos={K:null,voc:""};
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
@@ -262,7 +275,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
     if(F.K)camera.remove(F.K.player);
     F.voc=lleva;F.K=null;
     const K=crearCuerpo(voc);_trajeViste(K,trajeCodigo(tr,CUERPO.tono));const [m,pz]=K.piel;
-    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(pz){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
+    if(K.ag&&m&&m.isSkinnedMesh){m.geometry=_brazosGeo(clave,m.geometry);if(pz){pz.geometry=_brazosGeo(clave+"t",pz.geometry,["elL","wrL","elR","wrR"]);pz.castShadow=pz.receiveShadow=false;for(const q of K.sueltos)q.visible=false;} /* del traje, solo lo que va en el antebrazo */ if(K.mano)_brazosAngosta(pz?[m,pz]:[m]); if(Array.isArray(m.material))m.material=m.material[0]; /* sin el vidrio de las gafas: con lista de materiales y sin grupos no se dibujaba nada */ m.castShadow=m.receiveShadow=false;iniciarPose(K);K.gunM.remove(K.armaG);K.bulto=null;K.torso=null; /* el arma de la vista es otra (fpArma): la de este cuerpo se saca, no basta con esconderla, porque otras funciones vuelven a mostrar gunM */
       for(const c of K.player.children)if(c.isLight)c.visible=false;
       const p=AGARRE.FP.pecho;K.player.position.set(p[0],p[1]-PR.ORI.chest[1],p[2]);camera.add(K.player);F.K=K;}
   }

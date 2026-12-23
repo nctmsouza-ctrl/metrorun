@@ -17,10 +17,22 @@ function rescHabla(o){
   if(enRed){misionPide("resc","habla",o);return;}
   const r=rescUsar(RESCV.p,players[0],"habla",o);if(r)rescSuceso({...r,mio:true});
 }
-// llegó del servidor: la posición se alcanza de a poco (updRescates)
+// llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, a velocidad pareja entre un aviso y el siguiente.
+// Alcanzarla de a poco hacía correr a Catalina a tirones: aceleraba con cada aviso y frenaba hasta el otro
+function rescAnota(q,x,y,z,t=performance.now()/1000){
+  const v=q.va||(q.va=[]),u=v[v.length-1];
+  if(Math.hypot(x-q.x,y-q.y,z-q.z)>12){Object.assign(q,{x,y,z});v.length=0;}
+  else if(!u)v.push([t-0.17,q.x,q.y,q.z]);
+  else if(t-u[0]>0.35)v.push([t-0.17,u[1],u[2],u[3]]); // estaba quieta: parte recién ahora
+  v.push([t,x,y,z]);if(v.length>8)v.shift();
+}
+function rescAlcanza(q,t=performance.now()/1000-RSC_.atraso){
+  const v=q.va;while(v.length>1&&v[1][0]<=t)v.shift();
+  const a=v[0],b=v[1]||a,k=b===a?1:clamp((t-a[0])/(b[0]-a[0]||1),0,1);q.x=lerp(a[1],b[1],k);q.y=lerp(a[2],b[2],k);q.z=lerp(a[3],b[3],k);
+}
 function rescRed(r){
   RESCV.p.on=Object.keys(r).length>0;
-  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha]=r[o];Object.assign(q,{f,g,de:de||null,agacha:!!agacha,va:[x,y,z]});if(Math.hypot(x-q.x,y-q.y,z-q.z)>12)Object.assign(q,{x,y,z});}
+  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha]=r[o];Object.assign(q,{f,g,de:de||null,agacha:!!agacha});rescAnota(q,x,y,z);}
 }
 function rescSuceso(e){
   const C=RSC_.quienes[e.o],N=OFI_[e.o].nombre.toUpperCase(),cerca=Math.hypot(RESCV.p.q[e.o].x-st.x,RESCV.p.q[e.o].z-st.z)<RSC_.oyen;
@@ -67,7 +79,7 @@ function updRescates(dt){
   if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&!RESCV.paciente)RESCV.paciente=rescPaciente(M.paciente,M);
   for(const o in p.q){
     const q=p.q[o],v=RESCV.c[o],d=Math.hypot(q.x-st.x,q.z-st.z),ve=calle&&q.f!==RESC_FASE.casa&&d<(v&&v.K.player.visible?110:95);
-    if(q.va){const k=Math.min(1,dt*7);q.x+=(q.va[0]-q.x)*k;q.y+=(q.va[1]-q.y)*k;q.z+=(q.va[2]-q.z)*k;}
+    if(q.va)rescAlcanza(q);
     if(v)v.K.player.visible=ve;
     if(!ve)continue;
     if(!v){
