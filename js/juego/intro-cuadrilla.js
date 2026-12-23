@@ -52,7 +52,7 @@ function introListos(){
   const L=INT.listo||(INT.listo={i:0,ok:0,de:performance.now(),a:0}),t=performance.now(),d=t-L.a;L.a=t;
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
   const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);L.ok=van&&d<120?L.ok+1:0;
-  return L.ok>8||t-L.de>12000;
+  return introVideoListo()&&(L.ok>8||t-L.de>12000);
 }
 function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   const {K,s}=c;if(K.player.parent!==scene)scene.add(K.player);K.player.visible=true;

@@ -138,6 +138,6 @@ function frame(now){
   animate(dt,inp);updOtros(dt);updCamera(dt,inp);updIntro(dt);updOficio(dt);updTablero(dt);updLinterna();updParts(dt*(INT.lento||1));updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   pesDibuja();polDibuja(dt);
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
-  if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);
+  if(introVideoTapa());else if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);
 }
 requestAnimationFrame(frame);

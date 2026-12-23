@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (57,5 s de escena; en el reloj, unos 78: CONFIG.intro.reloj). Tiempos en segundos de INT.t:
+/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (57,5 s de escena; en el reloj, unos 77: CONFIG.intro.reloj; el prólogo y las muertes las tapa el video de intro-video.js). Tiempos en segundos de INT.t:
      -10,5 la bengala que cae entre los cinco y los runners que llegan (intro-prologo.js)
      -2,3  desde mis ojos: pasan corriendo, uno me salta por encima, y Elisa llega deslizándose y me sacude      7     la cámara sube: ellos dos, los cuatro disparando en círculo y los cinco jefes
      10,6  me bota el filtro muerto, se saca el suyo y me lo calza: vuelve el color      15,2  desde mis ojos, con su filtro      16,7  la jeringa · 18,45 la alza · 19,2 el mundo se congela y la cámara da la vuelta

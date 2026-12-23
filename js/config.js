@@ -1011,6 +1011,8 @@ const CONFIG = {
     cine: 57.5,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
     // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, Manuel frente a la cara del Ariete y volando, Giuliano que mira atrás, el silencio antes de la bengala y el plano del título
     reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [32.3, 32.62, 0.4], [33, 33.4, 0.38], [42.75, 43.05, 0.35], [45.35, 45.6, 0.156], [54.55, 54.95, 0.167]] },
+    // video: las partes que van en video (intro-video.js). de, a: horas de la escena que tapa · desde, dura: s del video · negro: s con que se abre · espera: s que se aguanta la descarga antes de partir. on: false deja todo en vivo, como antes
+    video: { on: true, archivo: "modelos/cine/filtro.webm", espera: 20, partes: [{ de: -10.5, a: -2.42, desde: 0, dura: 6, negro: 0.5 }, { de: 30.2, a: 45.35, desde: 6, dura: 18.958 }] },
     elias: [[27.4, 1.1, 0.95], [29.2, -1.2, 0.8], [45.6, -1.5, 0.8], [46.5, -1.9, 0.8], [48.6, -7, 0.7], [51.2, -7, 0.7], [53.6, -9.6, 0.4]], // por dónde anda Elisa desde que se para: [s, m hacia la ruta, m al lado]
     // a quién mata cada jefe: s en que lo agarra (cómo muere cada uno: intro-muertes.js) · ang: en qué parte del arco está parado ese runner · r: a cuántos m de quien despierta. A Elisa, La Hora Punta (sin ang)
     caen: { ariete: { t: 31.8, ang: -0.5, r: 7 }, tendido: { t: 36.2, ang: 0.95, r: 8 }, ahogado: { t: 39.9, ang: 0.4, r: 7.5 }, sudario: { t: 43.1, ang: -0.98, r: 7.5 }, horapunta: { t: 49 } },
