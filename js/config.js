@@ -1160,8 +1160,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // aire con volumen (js/core/haces.js): el polvo y la niebla se ven donde los cruza la luz. Se multiplica por la perilla del panel (T)
     aire: {
       alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
-      calle: 1, interior: 0.8, metro: 0.7, // cuánto polvo hay en cada lugar
-      sol: 0.005, luna: 0.003, ventana: 1,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
+      calle: 1, interior: 0.8, metro: 0.5, // cuánto polvo hay en cada lugar
+      sol: 0.005, luna: 0.0018, ventana: 2,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },

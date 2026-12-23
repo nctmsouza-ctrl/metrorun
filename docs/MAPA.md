@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 113 KB, 1198 líneas
+## js/config.js — 114 KB, 1215 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -79,9 +79,17 @@ _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ens
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
-## js/core/postproceso.js — 19 KB, 243 líneas
+## js/core/contacto.js — 9 KB, 87 líneas
+_base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
+`AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
+
+## js/core/haces.js — 10 KB, 86 líneas
+_¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
+`AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
+
+## js/core/postproceso.js — 19 KB, 225 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:18` `n8Prepara:21` `AO_GLSL:33` `QUAL:139` `qCfg:145` `activeRainCount:146` `setQuality:147` `elegirCalidad:157` `mkRT:159` `resizePost:169` `pass:192` `renderPost:194`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:112` `qCfg:118` `activeRainCount:119` `setQuality:120` `elegirCalidad:130` `mkRT:132` `resizePost:142` `pass:169` `renderPost:171`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_

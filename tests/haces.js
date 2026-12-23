@@ -16,7 +16,7 @@ const dir = path.resolve(__dirname, '..');
     await p.evaluate(() => { $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: 30000, polling: 200 });
     const R = await p.evaluate(() => {
       paused = true; PRUEBA.push('real'); RES = 'nativa'; ajustarRes(); setQuality('alto'); // la escena chica no pasa por el postproceso: aquí sí
-      const R = {}, v = new THREE.Vector3(), X = Math.round(st.x), Z = Math.round(st.z), Y = groundYAt(X, Z, 3), mat = new THREE.MeshLambertMaterial({ color: 0x888888 }), U = matAire.uniforms;
+      const R = {}, v = new THREE.Vector3(), X = Math.round(st.x), Z = Math.round(st.z), Y = groundYAt(X, Z, 3) + 4, mat = new THREE.MeshLambertMaterial({ color: 0x888888 }), U = matAire.uniforms;
       const caja = (x, y, z, w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
       const mira = (a, c) => { camera.position.set(...a); camera.up.set(0, 1, 0); camera.lookAt(...c); camera.updateMatrixWorld(true); };
       // valor de un mapa donde se ve un punto del mundo; lo promedia en una ventana chica
@@ -24,6 +24,7 @@ const dir = path.resolve(__dirname, '..');
         renderer.readRenderTargetPixels(rt, x - r, y - r, n, n, d); let s = 0; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s += hf ? THREE.DataUtils.fromHalfFloat(d[i + k]) : d[i + k] / 255; return +(s / n / n / 3).toFixed(4); };
       const ao = (q, r) => lee(rtO1, q, r), aire = (q, r) => lee(rtV, q, r), cuadro = (n = 1) => { for (let i = 0; i < n; i++) renderPost(0.25); };
       player.visible = dog.visible = false; LINT.luz.intensity = 0; for (const l of airePuntos(scene)) l.intensity = 0; for (const o of [...scene.children]) if ((o.isPoints || o.isSprite) && o.visible) o.visible = false;
+      caja(X, Y - 0.5, Z, 90, 0.5, 90); // un piso liso propio, sobre el de la escena
       // 1. piso plano: limpio de cerca, de lejos y mirado casi de canto. 2. una caja lo oscurece solo a su lado
       mira([X, Y + 1.6, Z + 6], [X, Y, Z]); cuadro(); R.piso = [ao([X, Y, Z]), ao([X + 1, Y, Z - 9]), ao([X, Y, Z - 22])];
       const c = caja(X, Y, Z, 2, 2, 2); cuadro(); R.junto = ao([X, Y, Z + 1.06]); R.aparte = ao([X, Y, Z + 3.4]); R.cara = ao([X, Y + 1.5, Z + 1]); scene.remove(c);

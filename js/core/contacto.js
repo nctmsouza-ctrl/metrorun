@@ -21,7 +21,7 @@ float cuerpos(vec3 p,vec3 n){float luz=1.;
     float tapa=0.,som=1.;vec3 L=lam[c].xyz-p;float lL=length(L);L/=max(lL,.001);
     for(int i=0;i<NE;i++){vec4 e=esf[c*NE+i];vec3 d=e.xyz-p;float l2=dot(d,d),r2=e.w*e.w;
       // solo recibe lo que queda por debajo de la esfera: así el cuerpo no se ensucia a sí mismo
-      float bajo=smoothstep(.25,.85,d.y/e.w);
+      float bajo=smoothstep(.1,.55,d.y/e.w);
       tapa+=bajo*clamp(dot(n,d)*inversesqrt(l2),0.,1.)*r2/max(l2,r2);
       if(lam[c].w>0.){float t=dot(d,L);if(t>0.&&t<lL){float s=sqrt(max(l2-t*t,0.));som=min(som,mix(1.,smoothstep(e.w*.55,e.w*1.25+t*.22,s),bajo));}}}
     float suelo=smoothstep(.45,.8,n.y)*(1.-smoothstep(.03,.075,q.y)); // el piso; no la suela ni el empeine
@@ -43,9 +43,9 @@ void main(){float z0=textureLod(tD,vUv,0.).x;if(z0>=0.99999){gl_FragColor=vec4(1
       float g=(dot(od,pn)<0.?-1.:1.)*acos(clamp(dot(pn,V)/ln,-1.,1.)),cg=cos(g),sg=sin(g);
       float m0=cos(g+MPI*.5),m1=cos(g-MPI*.5),h0=m0,h1=m1;
       for(int k=0;k<PASOS;k++){float t=(float(k)+r2)/float(PASOS);t=t*t+.02;vec2 o=vec2(w.x/asp,w.y)*max(t*sr,px.y*(1.+float(k)));
-        vec3 a=vpos(vUv+o)-P,b=vpos(vUv-o)-P;float la=length(a),lb=length(b);
-        h0=max(h0,mix(m0,dot(a,V)/max(la,1e-4),clamp((rad-la)/(rad*.6),0.,1.)));
-        h1=max(h1,mix(m1,dot(b,V)/max(lb,1e-4),clamp((rad-lb)/(rad*.6),0.,1.)));}
+        vec3 a=vpos(vUv+o)-P,b=vpos(vUv-o)-P;float la=length(a),lb=length(b); // solo tapa lo que se levanta sobre la cara: un punto del mismo piso, leído a medio punto de la línea, no
+        h0=max(h0,mix(m0,dot(a,V)/max(la,1e-4),clamp((rad-la)/(rad*.6),0.,1.)*smoothstep(.01,.08,dot(a,n)/max(la,1e-4))));
+        h1=max(h1,mix(m1,dot(b,V)/max(lb,1e-4),clamp((rad-lb)/(rad*.6),0.,1.)*smoothstep(.01,.08,dot(b,n)/max(lb,1e-4))));}
       float a0=-acos(clamp(h1,-1.,1.)),a1=acos(clamp(h0,-1.,1.));
       vis+=ln*((cg+2.*a0*sg-cos(2.*a0-g))+(cg+2.*a1*sg-cos(2.*a1-g)));
       a0=-acos(clamp(m1,-1.,1.));a1=acos(clamp(m0,-1.,1.));todo+=ln*((cg+2.*a0*sg-cos(2.*a0-g))+(cg+2.*a1*sg-cos(2.*a1-g)));} // lo mismo sin nada delante: lo plano da justo 1 con pocos cortes
@@ -77,7 +77,7 @@ function contactoCuerpos(esc,dt){const U=matAO.uniforms,O=camera.getWorldPositio
   for(let i=CUERPOS.length;i--;){const K=CUERPOS[i].deref();if(!K)CUERPOS.splice(i,1);else suma(K,K.player);}
   L.sort((a,b)=>a.d-b.d);const tope=L.length>CTO_MAX?L[CTO_MAX].d:CTO.verCuerpos;let n=0;
   for(const {h:K,g,d} of L.slice(0,CTO_MAX)){const p=[K.legL.to,K.legR.to,K.hips,K.chest,K.head],r=CTO.radios;let bajo=1e9,s=g.matrixWorld.getMaxScaleOnAxis();
-    for(let i=0;i<CTO_ESF;i++){const e=p[i].matrixWorld.elements,q=U.esf.value[n*CTO_ESF+i];q.set(e[12]-O.x,e[13]-O.y,e[14]-O.z,r[i]*s);bajo=Math.min(bajo,q.y-q.w);}
+    for(let i=0;i<CTO_ESF;i++){const e=p[i].matrixWorld.elements,q=U.esf.value[n*CTO_ESF+i];q.set(e[12]-O.x,e[13]-O.y,e[14]-O.z,r[i]*s);bajo=Math.min(bajo,q.y-(i<2?0.07*s:q.w));} // el hueso del pie va 7 cm sobre la suela
     const c=U.esf.value[n*CTO_ESF+2],k=clamp((tope-d)/(tope*0.2),0,1),l=U.lam.value[n];U.base.value[n].set(c.x,bajo,c.z,k*CTO.cuerpo);
     let M=CTO_LAM.get(K);if(!M)CTO_LAM.set(K,M={p:new THREE.Vector3(),k:0,t:0,q:new THREE.Vector3(),m:0});
     if((M.t-=dt)<=0){M.t=0.2;M.m=contactoLampara(esc,c.x+O.x,bajo+O.y,c.z+O.z,M.q);if(M.k<0.02)M.p.copy(M.q);}

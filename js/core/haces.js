@@ -26,7 +26,7 @@ float hasta(vec2 q){float r=clamp(length(q),0.,1.)*2.,a=fract(atan(q.y,q.x)/6.28
   return r<1.?mix(lR[0],u,r):mix(u,mix(lR[9+i],lR[9+j],f),r-1.);}
 void main(){float z=textureLod(tD,vUv,0.).x;vec4 h=pInv*vec4(vUv*2.-1.,z*2.-1.,1.);vec3 V=h.xyz/h.w;float L=z>=.99999?400.:length(V);
   vec3 d=mat3(camW)*normalize(V),s=vec3(0.);float r=ruidoPx(gl_FragCoord.xy);
-  if(solC.r+solC.g+solC.b>0.){float T=min(L,${AIRE.alcance.toFixed(1)}),c=dot(d,solD),g=.72,f=.16+.84*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.28,a=0.,t0=0.;
+  if(solC.r+solC.g+solC.b>0.){float T=min(L,${AIRE.alcance.toFixed(1)}),c=dot(d,solD),g=.55,f=.16+.84*(1.-g*g)/pow(1.+g*g-2.*g*c,1.5)*.28,a=0.,t0=0.;
     for(int i=0;i<NS;i++){float x=(float(i)+1.)/float(NS),t1=T*x*sqrt(x),t=mix(t0,t1,r);vec3 p=ojo+d*t;a+=(t1-t0)*sol(p)*polvo(p)*exp(-t*.014-max(p.y-ojo.y,0.)*.03);t0=t1;}
     s+=solC*f*a;}
   if(lC.r>0.){ // tramo de la mirada que pasa por dentro del cono: el primer signo de a dice si corta un lado o los dos
