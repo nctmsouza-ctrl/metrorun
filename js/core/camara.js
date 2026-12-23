@@ -32,6 +32,8 @@ function dogPose(dt,hv){
   dTailG.rotation.y=Math.sin(dg.t*(sp<0.6?8:5+sp*0.4))*(sp<0.6?0.6:0.25);
   if(!charge&&dg.grounded&&sp>7&&Math.random()<0.1)puff(dog.position.x,dog.position.y+0.03,dog.position.z,1,0xa39b8c,0.6,0.7);
 }
+// pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso
+function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Math.atan2(s.wallNx,s.wallNz)-s.face)*Math.min(1,12*dt);}
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
 function animarCuerpo(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
@@ -49,13 +51,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
     }
     else if(propio&&lento&&s.onGround&&paso!==s.pasoN&&s.pasoN!==undefined&&hv>0.8)sfx("step",{v:0.3,suave:(s.sigilo?CONFIG.sigilo:CONFIG.sigilo.camina).sonido,indoor:inInt}); // sin polvo
     s.pasoN=paso;}
-  if(s.wallTouch&&!s.onGround&&!enRed){ // en red lo hace redPaso
-    const tf=Math.atan2(s.wallNx,s.wallNz);
-    let d=tf-s.face;
-    while(d>Math.PI)d-=6.283;
-    while(d<-Math.PI)d+=6.283;
-    s.face+=d*Math.min(1,12*dt);
-  }
+  if(!(propio&&FPC.on))miraMuro(s,dt);
   {let df=s.face-s.pface;
   while(df>Math.PI)df-=6.283;
   while(df<-Math.PI)df+=6.283;
@@ -70,13 +66,16 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K,propio&&FP);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K,propio&&FP);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
-  CUERPO.rea=reanimaA(red.id);CUERPO.ayuda=auxilioDe(red.id);animarCuerpo(s,CUERPO,dt,inp,IP,true);
+  CUERPO.rea=reanimaA(red.id);CUERPO.ayuda=auxilioDe(red.id);
+  // en primera persona el tronco va con la vista, no con la marcha: se le presta el giro a s.face y s.pface (así el ladeo de la cámara sigue siendo el de la marcha) y se devuelve
+  {const y=fpAntes(dt),mio=y!==null;if(FPC.on)miraMuro(s,dt);const f2=s.face;if(mio){s.pface+=y-f2;s.face=y;}
+  animarCuerpo(s,CUERPO,dt,inp,IP,true);if(mio)s.face=s.pface=f2;}
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
-  if(FP||AR.mira||(st.invuln>0&&Math.floor(st.invuln*20)%2===0))player.visible=false;else player.visible=true;lucesSiguen();
+  player.visible=FPC.on||!(st.invuln>0&&Math.floor(st.invuln*20)%2===0);fpDespues(dt);lucesSiguen();
   // perro
   dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
   if(charge&&!paused){const e=charge.e;
@@ -194,8 +193,8 @@ function updCamera(dt,inp){
   const intDist=Math.min(P.camDist,CONFIG.mundo.camDistInterior||3.1);
   const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
-  if(typeof pglow!=="undefined"){pglow.intensity=player.visible?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
-  if(typeof pfill!=="undefined"){pfill.intensity=player.visible?lerp(0.16,0.08,luzInt):0;}
+  if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
+  if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,0.08,luzInt):0;}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
   {const ex=cam.fx+dx*cam.dist,ez=cam.fz+dz*cam.dist,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,

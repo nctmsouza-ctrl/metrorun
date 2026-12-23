@@ -74,7 +74,7 @@ function contactoLampara(esc,x,y,z,sale){let mejor=0,suma=0;
 const CTO_LAM=new WeakMap(); // sombra de lámpara de cada cuerpo: pasa de una lámpara a otra de a poco
 function contactoCuerpos(esc,dt){const U=matAO.uniforms,O=camera.getWorldPosition(_ctL).clone(),L=[];
   const suma=(h,g)=>{if(!contactoVisible(g,esc))return;const e=g.matrixWorld.elements,d=Math.hypot(e[12]-O.x,e[13]-O.y,e[14]-O.z);if(d<CTO.verCuerpos)L.push({h,g,d});};
-  for(let i=CUERPOS.length;i--;){const K=CUERPOS[i].deref();if(!K)CUERPOS.splice(i,1);else suma(K,K.player);}
+  for(let i=CUERPOS.length;i--;){const K=CUERPOS[i].deref();if(!K)CUERPOS.splice(i,1);else if(K!==fpBrazos.K)suma(K,K.player);}
   L.sort((a,b)=>a.d-b.d);const tope=L.length>CTO_MAX?L[CTO_MAX].d:CTO.verCuerpos;let n=0;
   for(const {h:K,g,d} of L.slice(0,CTO_MAX)){const p=[K.legL.to,K.legR.to,K.hips,K.chest,K.head],r=CTO.radios;let bajo=1e9,s=g.matrixWorld.getMaxScaleOnAxis();
     for(let i=0;i<CTO_ESF;i++){const e=p[i].matrixWorld.elements,q=U.esf.value[n*CTO_ESF+i];q.set(e[12]-O.x,e[13]-O.y,e[14]-O.z,r[i]*s);bajo=Math.min(bajo,q.y-(i<2?0.07*s:q.w));} // el hueso del pie va 7 cm sobre la suela

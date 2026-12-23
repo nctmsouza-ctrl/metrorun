@@ -2,6 +2,7 @@
    Se rehace cuando el sol avanza un paso (1°) o la zona con sombra se corre (6 m). La imagen es la misma que dibujando todo siempre.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+const CAPA_SOMBRA=5;
 const SOMBRAS={activa:true,fijas:[],nb:-1,na:-1,clave:"",mapa:null};
 // fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan por piso
 function sombrasFijas(){
@@ -43,4 +44,7 @@ if(!SIN_DIBUJO){
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,de(s.map));};
     try{dibuja.call(this,luces,esc,cam);}finally{renderer.clear=limpia;}
   };
+  // lo que está en CAPA_SOMBRA (tu cuerpo entero en primera persona) hace sombra aunque la cámara no lo dibuje
+  const todas=renderer.shadowMap.render;
+  renderer.shadowMap.render=function(luces,esc,cam){const m=cam.layers.mask;cam.layers.enable(CAPA_SOMBRA);try{return todas.call(this,luces,esc,cam);}finally{cam.layers.mask=m;}};
 }

@@ -586,18 +586,19 @@ function piernaIK(dx,dy,dz,dist,x0){const L1=16*V,L2=15*V;
   return {X,Z,kn};}
 // DE PIE: los dos pies quedan plantados y planos, y es la cadera la que se mueve sobre ellos (antes el vaivén arrastraba los pies de lado a lado).
 // Una pierna carga el peso y la otra queda suelta, algo adelante y abierta. K.rep: cuánto manda esta postura, 0 a 1
-const _rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler();
-function pieReposo(dt,hv,s,K,FP){
-  const {hips,legL,legR}=K,L=31*V,ok=s.onGround&&hv<0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0||K.reW>0)&&!FP;
+const _rG=[0,0],_rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler();
+function pieReposo(dt,hv,s,K){
+  const {hips,legL,legR}=K,L=31*V,ok=s.onGround&&hv<0.3&&!s.sliding&&!(s.flipT>0)&&!(s.skidT>0)&&!(s.dashT>0)&&!s.inmovil&&!(K.caeW>0||K.reW>0);
   K.rep=clamp((K.rep||0)+(ok?dt/0.25:-dt/0.1),0,1);
   for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0);
-  if(!K.rep)return;
+  if(!K.rep){if(K===CUERPO)FPC.pie[0].ok=FPC.pie[1].ok=false;return;}
   const u=K.rep*K.rep*(3-2*K.rep),A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12),ag=K.agaW||0,talon=-0.85*ag,cp=Math.cos(talon),sp=Math.sin(talon);
   hips.updateMatrix();_rQ.copy(hips.quaternion).invert();
   let y=hips.position.y;
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,suelta=(A.peso>0)===(i===0);
     _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+(suelta?0.02:0)),4*V,lerp(suelta?-0.07:0.03,suelta?-0.24:0.1,ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
     if(!suelta&&ag){_rP[i].y+=V*(cp-1-5*sp);_rP[i].z-=V*(5-5*cp-sp);}
+    _rG[i]=fpPlanta(K,i,_rP[i],dt); // en primera persona el pie queda donde pisó aunque el cuerpo gire
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});
@@ -606,13 +607,13 @@ function pieReposo(dt,hv,s,K,FP){
     _rJ.copy(_rP[i]).sub(hips.position).applyQuaternion(_rQ).sub(l.th.position);
     const {X,Z,kn}=piernaIK(_rJ.x,_rJ.y,_rJ.z,Math.min(_rJ.length(),L*0.9995),l.th.rotation.x);
     l.th.rotation.set(lerp(l.th.rotation.x,X,u),0,lerp(l.th.rotation.z,Z,u));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,u);
-    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(suelta?0:talon,-g*(suelta?0.26:0.12),0))); // planta en el suelo, punta algo afuera
+    _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(suelta?0:talon,-g*(suelta?0.26:0.12)+_rG[i],0))); // planta en el suelo, punta algo afuera
     if(!suelta&&ag)l.to.rotation.x=lerp(l.to.rotation.x,-talon,u);
     l.an.quaternion.slerp(_rQ2,u);});
 }
 // Corriendo, el apoyo lo dice la fase del paso (K.paso) y lo que queda quieto es la punta del pie; caminando, lo dice la altura del tobillo.
 // F.lock: dónde quedó la punta en el mundo · F.o: cuánto hay que correr el pie para que siga ahí (al despegar se desvanece)
-function footIK(dt,hv,s=st,K=CUERPO,FP=false){const {FL,player,hips,legL,legR}=K,S=K.sigPaso,sig=!!S&&S.on,R=sig?S:K.paso,ok=s.onGround&&hv>(sig?0.3:2.2)&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch&&!FP;
+function footIK(dt,hv,s=st,K=CUERPO){const {FL,player,hips,legL,legR}=K,S=K.sigPaso,sig=!!S&&S.on,R=sig?S:K.paso,ok=s.onGround&&hv>(sig?0.3:2.2)&&!s.sliding&&s.flipT<=0&&s.skidT<=0&&s.dashT<=0&&!s.wallTouch;
   if(!ok){for(const k of["L","R"]){FL[k].lock=null;FL[k].w=0;if(FL[k].o)FL[k].o.set(0,0,0);}return;}
   player.updateMatrixWorld(true);
   const Lm=31*V*0.9985,corre=sig||R&&R.on&&R.g>0.5;
