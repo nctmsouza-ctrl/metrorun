@@ -93,8 +93,6 @@ function tenBase(e){
   if(a.sup===2){const n=TEN_N[a.lado];return{x:e.x-n[0]*TEN_PEGADO*s,y:(e.air||0)+1.3*s,z:e.z-n[1]*TEN_PEGADO*s};}
   return{x:e.x,y:e.air||0,z:e.z};
 }
-// en su niebla de chispas no hay: el aire es normal
-function tenCabe(e,x,z){const Z=TEN.zona;return x>Z.x0-30&&x<Z.x1+30&&z>Z.z0-30&&z<Z.z1+30&&!ariTopa(e,x,z);}
 
 /* ---- la noche ---- */
 const tenHora=w=>w.prueba==="tendido"?[0,1]:w.hora!=null?[w.hora,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
@@ -114,15 +112,18 @@ function tendidoLlega(prueba){
   let L=T.filter(t=>t.v.length&&distJugadores((t.x0+t.x1)/2,(t.z0+t.z1)/2)>(prueba?25:TEN.lejos));
   if(prueba)L.sort((p,q)=>distJugadores((p.x0+p.x1)/2,(p.z0+p.z1)/2)-distJugadores((q.x0+q.x1)/2,(q.z0+q.z1)/2));
   const t=prueba?L[0]:L[(simRnd()*L.length)|0];if(!t)return null;
-  const lvl=Math.max(TEN.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente(),c=tenDentro(t,(t.x0+t.x1)/2,(t.z0+t.z1)/2,3);
-  const e=spawnZombieAt("tendido",c.x,c.z,{lvl,forzar:true,bossName:TEN.nombre});
-  e.hp=e.max=Math.round(TEN.vida*(1+TEN.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1)));
-  e.ten.bv.fill(e.max*TEN.borneVida);e.prov=1e9;
+  const c=tenDentro(t,(t.x0+t.x1)/2,(t.z0+t.z1)/2,3),e=tendidoNace(c.x,c.z);
   // asoma por la fachada que da hacia el jugador más cercano y se encarama
   const j=players.reduce((m,q)=>!m||Math.hypot(q.st.x-c.x,q.st.z-c.z)<Math.hypot(m.st.x-c.x,m.st.z-c.z)?q:m,null),l=j?tenLado(t,j.st.x,j.st.z):0,n2=TEN_N[l];
   const a=e.ten;a.k=t.i;a.lado=l;a.sup=2;a.arriba=1;a.B=tenEnMuro(t,l,c.x,c.z,t.y-2);e.g.rotation.y=Math.atan2(n2[0],n2[1]);
   tenTramo(e,"corona",{a:{...tenDentro(t,a.B.x,a.B.z,2.6),y:t.y},T:TEN.corona*1.6,sup:1});tenPoner(e,"nace");tenCuerpo(e);
   return e;
+}
+// con la vida que toca según cuántos son. También en su cacería (caceria-jefes.js)
+function tendidoNace(x,z){
+  const lvl=Math.max(TEN.nivelMin,...players.map(j=>j.prog.lvl)),e=spawnZombieAt("tendido",x,z,{lvl,forzar:true,bossName:TEN.nombre});
+  e.hp=e.max=Math.round(TEN.vida*(1+TEN.vidaPorJugador*(jefGente()-1))*(1+CJ_.danoPorNivel*(lvl-1)));
+  e.ten.bv.fill(e.max*TEN.borneVida);e.prov=1e9;return e;
 }
 function tendidoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"tendido",jx:"tendido",atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)tendidoViste(zm);return zm;}
 function tendidoPrepara(e){
@@ -182,15 +183,17 @@ function tendidoParte(e,kb,zona,j){
 }
 function tendidoGolpe(e,dmg,kb,zona,j){
   const a=e.ten,p=a.parte=tendidoParte(e,kb,zona,j);
-  if(a.acc==="nace"&&a.t<0.6)return 0;
+  if(a.acc==="nace"&&a.t<0.6||a.huye)return 0;
   if(p==="borne"&&(a.bv[zona-10]-=dmg)<=0){
     a.bornes&=~(1<<zona-10);if(!SIN_DIBUJO)tendidoRevienta(e,zona-10);
-    if(!a.bornes)tenDerriba(e);else if(!["derriba","derribado","vuela","cae"].includes(a.acc)){tenSuelta(e,"chispazo");}
+    if(!a.bornes){if(a.caza){a.mocho=true;cazRompe(e);}tenDerriba(e);}else if(!["derriba","derribado","vuela","cae"].includes(a.acc)){tenSuelta(e,"chispazo");}
   }
-  if(p==="cabeza"&&["carga","rueda","postes","pisa"].includes(a.acc)&&(a.cara+=dmg)>=e.max*TEN.cortaVida){const k=TEN.dano.cara;tenPoner(e,"chispazo");return dmg*k;}
+  if(p==="cabeza"&&["carga","rueda","postes","pisa"].includes(a.acc)&&(a.cara+=dmg)>=e.max*TEN.cortaVida){const k=TEN.dano.cara;tenPoner(e,"chispazo");return cazTope(e,dmg*k);}
   if(p==="cabeza"&&a.preso&&a.preso!==j&&(a.cabeza+=dmg)>=e.max*TEN.sueltaVida)tenSuelta(e,"chispazo");
-  return dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1);
+  return cazTope(e,dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1));
 }
+// recupera los aisladores; en su cacería, si ya le reventaron los tres, no
+function tenRecarga(e){const a=e.ten;if(a.mocho)return;a.bornes=7;a.bv.fill(e.max*TEN.borneVida);}
 // sin bornes se viene abajo: cae a la calle junto al edificio y queda temblando
 function tenDerriba(e){
   const a=e.ten;tenSuelta(e,null);
@@ -265,7 +268,7 @@ function tenSigue(e,dt){
     const d=Math.hypot(p.ir.x-a.B.x,p.ir.z-a.B.z);
     if(d<0.8){a.ruta.shift();return!a.ruta.length;}
     if(a.sup===0){e.x=a.B.x;e.z=a.B.z;const mv=ariCamina(e,p.ir.x,p.ir.z,vel,dt);a.B.x=e.x;a.B.z=e.z;a.v=mv;a.atasco=mv<vel*0.25?(a.atasco||0)+dt:0;
-      if(a.atasco>1.2){a.atasco=0;const u=tenTechoSalto(e,p.ir.x,p.ir.z);a.ruta=u?[{salta:u.i}]:[];return!u;}} // atascado entre edificios: salta derecho a un techo
+      if(a.atasco>1.2){a.atasco=0;const u=a.lugar?null:tenTechoSalto(e,p.ir.x,p.ir.z);a.ruta=u?[{salta:u.i}]:[];return!u;}} // atascado entre edificios: salta derecho a un techo
     else{const t=T[a.k],ang=Math.atan2(p.ir.z-a.B.z,p.ir.x-a.B.x),f=ariEncara(e,ang,TEN.giro*1.4,dt),k=Math.max(0,Math.cos(Math.min(f,Math.PI/2)));a.v=Math.min(vel,a.v+TEN.arranque*dt);const s=Math.min(d,a.v*k*dt);
       const q=tenDentro(t,a.B.x+Math.cos(ang)*s,a.B.z+Math.sin(ang)*s,1.2);a.B.x=q.x;a.B.z=q.z;}
     return false;
@@ -303,7 +306,7 @@ function tenElige(e,j,d){
   const abajo=st.y<a.B.y-4;
   const C=TEN,junto=Math.abs(st.y-a.B.y)<2.2; // junto: los dos en la calle o en el mismo techo
   mete("latigo",ve&&dv<C.latigazo.llega-1&&dv>6&&!st.agT?2.5:0);
-  mete("desplome",a.sup!==0&&abajo&&d<C.desplome.alcance&&st.onGround!==false&&ariCielo(st)?(a.sup===2?1.5:3):0);
+  mete("desplome",(a.sup!==0&&abajo||a.lugar&&d>7)&&d<C.desplome.alcance&&st.onGround!==false&&ariCielo(st)?(a.sup===2||a.lugar?1.5:3):0);
   mete("arco",dv<C.arco.alcance&&(ve||d<16)&&ariCielo(st)?2:0);
   mete("postes",d<C.postes.alcance&&(ve||d<16)&&st.y<1.6&&ariCielo(st)&&!ZA.lista.some(q=>q.postes===e)?2:0);
   mete("estaca",a.sup!==2&&junto&&d<C.estaca.alcance?4:0);
@@ -345,13 +348,14 @@ function tenBlanco(e,L){const o=tenOjo(e);let j=null,bd=1e9;for(const q of L){co
 function tenVeDesde(t,st){const p=tenDentro(t,st.x,st.z,2.4);return!tapado(p.x,t.y+TEN_CUERPO*TEN.esc,p.z,st.x,st.y+1.2,st.z);}
 // colgado de la fachada también ataca, si está bien agarrado (lejos del borde y del suelo)
 function tenDePared(e,dt,j,d){
-  const a=e.ten,t=tenTechos()[a.k];if(!j||d>TEN.latigazo.llega||(a.pausa-=dt*jefRitmo(e,a.fase))>0||a.t<0.4||a.B.y<5||a.B.y>t.y-3)return false;
+  const a=e.ten,t=tenTechos()[a.k];if(!j||a.huye||d>TEN.latigazo.llega||(a.pausa-=dt*jefRitmo(e,a.fase))>0||a.t<0.4||a.B.y<5||a.B.y>t.y-3)return false;
   const k=tenElige(e,j,d);if(!k)return false;tenEmpieza(e,k,j);return true;
 }
 function tendidoPiensa(e,dt){
-  const a=e.ten,Z=TEN.zona,m=40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;
+  const a=e.ten,G=a.lugar,Z=G?G.zona:TEN.zona,m=G?12:40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;
-  if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;a.bornes=7;a.bv.fill(e.max*TEN.borneVida);} // en la segunda fase se recarga entero
+  if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;tenRecarga(e);} // en la segunda fase se recarga entero
+  if(a.huye&&cazCorre(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
   const L=players.filter(j=>tenSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0-m&&j.st.z<Z.z1+m);
   const j=tenBlanco(e,L),st=j&&j.st,d=j?Math.hypot(st.x-a.B.x,st.z-a.B.z):0,cerca=j&&d<TEN.aggro;
   if(TEN_SIGUE[a.acc])TEN_SIGUE[a.acc](e,dt,j);
@@ -364,7 +368,7 @@ function tendidoPiensa(e,dt){
         const k=a.pausa<=0&&tenElige(e,j,d);if(k){tenEmpieza(e,k,j);break;}
         if(a.sup===1)a.ciego=tenVe(e,st)?0:a.ciego+dt;if(a.ciego>TEN.ciego&&a.salto>0.1&&!a.ruta.length)a.salto=0; // no lo ve: se cambia de techo ya
         // abajo un rato y vuelve a las alturas
-        if(a.sup===0&&a.calle<=0&&!a.ruta.length){const t=tenTechoCerca(e,st.x,st.z);if(t)a.ruta=[{sube:t.i}];a.calle=4;}
+        if(!G&&a.sup===0&&a.calle<=0&&!a.ruta.length){const t=tenTechoCerca(e,st.x,st.z);if(t)a.ruta=[{sube:t.i}];a.calle=4;}
         if(a.sup===0&&!a.ruta.length){if(d>9){a.ruta=[{ir:{x:st.x,z:st.z}}];}else ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);}
         // arriba: se cambia al techo desde donde mejor lo ve, saltando
         if(a.sup===1&&!a.ruta.length&&(a.salto-=dt)<=0){
@@ -376,7 +380,8 @@ function tendidoPiensa(e,dt){
           else{const p=tenDentro(t,st.x,st.z,1.8);a.ruta=[{ir:p}];} // al borde que da hacia él
         }
         if(a.sup===1&&!a.ruta.length)ariEncara(e,Math.atan2(st.z-a.B.z,st.x-a.B.x),TEN.giro,dt);
-      }else if(a.sup===0&&!a.ruta.length){const t=tenTechoCerca(e,a.B.x,a.B.z)||tenTechoSalto(e,a.B.x,a.B.z);if(t)a.ruta=[{sube:t.i}];}
+      }else if(G){if(!a.ruta.length&&Math.hypot(G.centro.x-a.B.x,G.centro.z-a.B.z)>4)a.ruta=[{ir:{x:G.centro.x,z:G.centro.z}}];} // en su guarida no hay techos: vuelve al medio
+      else if(a.sup===0&&!a.ruta.length){const t=tenTechoCerca(e,a.B.x,a.B.z)||tenTechoSalto(e,a.B.x,a.B.z);if(t)a.ruta=[{sube:t.i}];}
       else if(!a.ruta.length&&a.sup===1&&(a.salto-=dt)<=0){ // ronda: de techo en techo, a veces por la fachada
         a.salto=simRR(...TEN.salto.cada);const t=T[a.k];
         if(t.v.length&&simRnd()<0.8)tenRutaA(e,t.v[(simRnd()*t.v.length)|0]);
@@ -407,7 +412,7 @@ function tendidoPiensa(e,dt){
     }
     case"arco":if(a.t>=0.6)tenPoner(e,"recupera");break;
     case"derriba":if(tenAvanzaTramo(e)){a.arriba=1;a.calle=TEN.derribado+4;tenPoner(e,"derribado");}break;
-    case"derribado":if(a.t>=TEN.derribado){a.bornes=7;a.bv.fill(e.max*TEN.borneVida);tenPoner(e,"recupera");}break;
+    case"derribado":if(a.t>=TEN.derribado){tenRecarga(e);tenPoner(e,"recupera");}break;
     case"seva":if(a.t>=TEN.seva){removeEnemy(e);return;}break;
     default:if(a.acc==="recupera"&&a.sup<2&&jefCadena(e,a,a.fase,j,tenElige,tenEmpieza,a.B.x,a.B.z))break;if(a.t>=(a.acc==="chispazo"?TEN.chispazo:TEN.recupera*jefDescanso(a))){if(a.acc==="recupera")a.seg=0;tenPoner(e,a.sup===2?(a.arriba>0?"sube":"baja"):"anda");} // recupera, chispazo: en la fachada sigue por donde iba
   }
@@ -430,10 +435,11 @@ function tendidoVer(L,j){
 function tendidoRecibe(L){
   for(const [id,n,acc,antes,sup,k,lado,arriba,T,bornes,preso] of L){
     const e=ZR.porId.get(id),a=e&&e.ten;if(!a)continue;
+    if(!a.llego){a.llego=true;a.bornes=bornes;} // llegó así: en su guarida ya no los trae
     for(let i=0;i<3;i++)if(a.bornes&1<<i&&!(bornes&1<<i))tendidoRevienta(e,i);
     if(a.n!==n){Object.assign(a,{antes:TEN_ACC[antes],acc:TEN_ACC[acc],t:0,n});tendidoSuena(e);}
     Object.assign(a,{sup,k,lado,arriba,T:T/10,bornes,presoId:preso,preso:preso?otros.get(preso)||players[0]:null});
   }
 }
-Object.assign(JEFX.tendido={},{prepara:tendidoPrepara,piensa:tendidoPiensa,golpe:tendidoGolpe,apunta:tendidoApunta,parte:tendidoParte,ver:tendidoVer,recibe:tendidoRecibe,noche:tendidoNoche,modelo:tendidoModelo,pruebaEn:TEN.pruebaEn,
+Object.assign(JEFX.tendido={},{prepara:tendidoPrepara,piensa:tendidoPiensa,golpe:tendidoGolpe,apunta:tendidoApunta,parte:tendidoParte,ver:tendidoVer,recibe:tendidoRecibe,noche:tendidoNoche,muere:e=>cazMuere(e),modelo:tendidoModelo,pruebaEn:TEN.pruebaEn,
   oculto:()=>false});

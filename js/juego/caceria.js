@@ -99,15 +99,17 @@ function cazTope(e,dmg){
 function cazRompe(e){const p=cazDe();if(p&&p.e===e&&!p.rota){p.rota=true;p.cola.push({t:"rompe"});}}
 // escapando. Devuelve a qué velocidad va
 const cazCorre=(e,dt)=>CAZ_JEFE[cazQuien(e)].corre(e,dt);
+// dónde queda a ras de calle: el Tendido puede estar arriba de un techo
+const cazPie=e=>{const J=CAZ_JEFE[cazQuien(e)];return J.pie?J.pie(e):[e.x,e.z];};
 // ya no está a la vista: sale del mundo hasta que lo encuentren
 function cazHuyo(e){
   const p=cazDe();removeEnemy(e);if(!p||p.e!==e)return;
-  Object.assign(p,{fase:CAZ_F.huye,e:null,vida:e.hp/e.max,max:e.max,trae:CAZ_JEFE[p.quien].guarda(e),sale:[red2(e.x),red2(e.z)],sin:0,cayo:false});p.cola.push({t:"huye"});
+  Object.assign(p,{fase:CAZ_F.huye,e:null,vida:e.hp/e.max,max:e.max,trae:CAZ_JEFE[p.quien].guarda(e),sale:cazPie(e).map(red2),sin:0,cayo:false});p.cola.push({t:"huye"});
 }
 function cazMuere(e){
   const p=cazDe();if(!p||p.e!==e)return;
   const n=Math.max(1,p.van.size),{suelta:{comun,rara},restos}=cazDatos(p),Q={[comun[0]]:comun[1]*n};if(p.rota)Q[rara[0]]=rara[1]*n;
-  cazSuelta(e.x,e.z,Q,restos);p.hechas++;p.cola.push({t:"muere",rara:p.rota});cazCierra(p);
+  cazSuelta(...cazPie(e),Q,restos);p.hechas++;p.cola.push({t:"muere",rara:p.rota});cazCierra(p);
 }
 // un solo bulto para todos: en red es de la sala (red-bultos.js) y sale cada cosa una sola vez
 function cazSuelta(x,z,Q,restos){
@@ -136,6 +138,8 @@ function cazPaso(p,dt,js,A){
         if(pie.length){p.sin=0;p.cayo=false;}else{if(fuera.length)p.cayo=true;p.sin+=dt;}
         if(!fuera.length&&(p.cayo||p.sin>CAZ_.olvida)){cazCierra(p);p.cola.push({t:"vuelve"});}
       }
+    }else if(p.e&&J.deja&&enemies.includes(p.e)&&!cazCuerpo(p.e).huye){ // no se van solos: sin nadie de pie cerca, se le pasa
+      p.sin=pie.some(j=>Math.hypot(j.st.x-p.e.x,j.st.z-p.e.z)<CAZ_.participa)?0:p.sin+dt;if(p.sin>J.deja)J.echa(p.e);
     }else if(p.e&&!enemies.includes(p.e)){cazCierra(p);p.cola.push({t:"vuelve"});} // nadie quedó cerca: volvió abajo y se recupera
   }
   if(p.fin){p.fin=false;if(A.sigue===cazDatos(p).id)delete A.sigue;}
@@ -170,7 +174,7 @@ CAZ_JEFE.ahogado={
 // cómo parte en los atajos; null en los que no la tocan. A: el alijo, que en los del taller trae las piezas
 function conPruebaCaceria(que,A){
   const g=CON_PRUEBA[que]?.[6];if(!g)return null;
-  if(g.taller){if(A){for(const [id,n] of [["goma",12],["valvula",4],["scrap",20]])A.stock[id]=(A.stock[id]||0)+n;A.taller=Math.max(A.taller||0,1);}return nuevaCaceria();}
+  if(g.taller){if(A){for(const [id,n] of [["scrap",20],...Object.values(CAZ_.jefes).flatMap(({suelta:{comun,rara}})=>[[comun[0],12],[rara[0],4]])])A.stock[id]=(A.stock[id]||0)+n;A.taller=Math.max(A.taller||0,1);}return nuevaCaceria();}
   const p=Object.assign(cazEmpieza(nuevaCaceria(),0,g.quien),g);if(A)A.sigue=cazDatos(p).id;
   return p;
 }

@@ -79,6 +79,13 @@ const RUBEN_GUION={
   cz_ariete_guarida:{urge:1,txt:"Ahí está. Que no vuelva a hundirse."},
   cz_ariete_muere:{txt:"Cayó. Recojan ese hueso: con eso Nacho refuerza fierros y hombros."},
   cz_ariete_vuelve:{txt:"Se les fue, y se repone. Queda en el tablero."},
+  cz_tendido_huella1:{txt:"Eso lo quemó él. El que anda por los techos."},
+  cz_tendido_huella2:{txt:"Todavía está tibio. Miren para arriba."},
+  cz_tendido_huella3:{urge:1,txt:"Está encima de ustedes. Revienten los tres aisladores y se viene abajo."},
+  cz_tendido_huye:{txt:"Se fue por los techos y se apagó. Dejó quemado hasta donde cayó: síganlo."},
+  cz_tendido_guarida:{urge:1,txt:"Ahí no tiene a dónde subirse. Termínenlo."},
+  cz_tendido_muere:{txt:"Se apagó. Ese cobre le sirve a Nacho: resortes y suelas."},
+  cz_tendido_vuelve:{txt:"Se les fue, y se carga de nuevo. Queda en el tablero."},
   // los jefes: al verlo, a 66 % y a 33 % de vida (rubenJefes). Solo escritas
   jefe_ariete1:{txt:"Ese es el Ariete. De frente es puro hueso: esperen a que abra la cara, o búsquenle los sacos de la espalda."},
   jefe_ariete2:{urge:1,txt:"Ahora electrifica el suelo. Cuando se marque, salgan o súbanse a algo. Y no peleen pegados."},

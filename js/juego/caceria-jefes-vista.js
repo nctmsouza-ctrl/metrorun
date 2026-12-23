@@ -1,5 +1,6 @@
 /* Metrorunners · js/juego/caceria-jefes-vista.js — las cacerías de los demás jefes en pantalla: huellas, rastro al escapar, guarida y trofeo de cada uno (CAZV, de caceria-vista.js).
      El Ariete   cornadas en los muros, rejas dobladas y pavimento hundido; al escapar deja el pavimento levantado
+     El Tendido  cables cortados, manos quemadas en las fachadas y aisladores rotos; al escapar deja el suelo quemado y pedazos de cable
    Las marcas de muro buscan solas la pared más cercana a la huella; si no hay, quedan en un trozo de muro caído. Reglas y lugares en caceria-jefes.js.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
@@ -84,3 +85,60 @@ CAZV.ariete={
   }
 };
 CAZ_TROFEO.hombreras="ariete";
+
+/* ================= El Tendido ================= */
+const cjCable=()=>cjMat("cable",{color:0x121214,roughness:0.7}),cjCobre=()=>cjMat("cobre",{color:0xb0683a,roughness:0.35,metalness:0.9}),cjLoza=()=>cjMat("loza",{color:0x7d3f26,roughness:0.28});
+// el suelo quemado: negro al medio, con las ramas que deja la corriente
+const cjQuemado=()=>cjCalco("quemado",(k,R)=>{
+  const g=k.createRadialGradient(256,256,10,256,256,240);g.addColorStop(0,"rgba(8,7,8,.95)");g.addColorStop(0.3,"rgba(16,13,12,.8)");g.addColorStop(0.6,"rgba(52,40,32,.35)");g.addColorStop(1,"rgba(70,56,44,0)");k.fillStyle=g;k.fillRect(0,0,512,512);
+  k.strokeStyle="rgba(9,7,7,.85)";k.lineCap="round";const rama=(x,y,a,l,w)=>{for(let q=0;q<l;q++){a+=(R()-0.5)*0.9;k.lineWidth=w*=0.86;k.beginPath();k.moveTo(x,y);x+=Math.cos(a)*19;y+=Math.sin(a)*19;k.lineTo(x,y);k.stroke();if(R()<0.35&&l>3)rama(x,y,a+(R()<0.5?-0.8:0.8),l-q-2,w*0.7);}};
+  for(let i=0;i<11;i++){const a=i/11*6.283+R()*0.4;rama(256+Math.cos(a)*40,256+Math.sin(a)*40,a,9,8);}
+});
+// una mano larguísima marcada a fuego
+const cjMano=()=>cjCalco("mano",(k,R)=>{
+  const halo=k.createRadialGradient(256,300,40,256,280,230);halo.addColorStop(0,"rgba(30,20,14,.75)");halo.addColorStop(0.6,"rgba(74,50,32,.3)");halo.addColorStop(1,"rgba(90,64,42,0)");k.fillStyle=halo;k.fillRect(0,0,512,512);
+  k.strokeStyle=k.fillStyle="rgba(8,6,6,.94)";k.lineCap=k.lineJoin="round";k.beginPath();k.ellipse(256,352,56,72,0,0,6.283);k.fill();
+  for(const [x,y,a,l] of [[214,300,-0.36,215],[240,290,-0.12,262],[268,290,0.1,256],[294,302,0.34,210],[300,372,0.98,150]]){let px=x,py=y;for(let i=1;i<=12;i++){const u=i/12,b=a+Math.sin(u*3)*0.12,X=px+Math.sin(b)*l/12,Y=py-Math.cos(b)*l/12;k.lineWidth=27*(1-u*0.55)+(i===5||i===9?6:0);k.beginPath();k.moveTo(px,py);k.lineTo(X,Y);k.stroke();px=X;py=Y;}}
+  k.globalCompositeOperation="destination-out";for(let i=0;i<420;i++){k.fillStyle=`rgba(0,0,0,${0.15+R()*0.4})`;k.beginPath();k.arc(R()*512,R()*512,1+R()*4,0,6.283);k.fill();}k.globalCompositeOperation="source-over";
+});
+// un cable de P[0] a P[n], con la punta pelada
+function cjHilo(g,P,r=0.035){
+  const c=new THREE.CatmullRomCurve3(P.map(q=>new THREE.Vector3(...q))),m=new THREE.Mesh(new THREE.TubeGeometry(c,24,r,6),cjCable());m.castShadow=true;g.add(m);
+  const f=c.getPoint(1),d=c.getTangent(1),a=Math.atan2(d.x,d.z);for(let i=0;i<5;i++){const o=new THREE.Mesh(cjGeo("hebra",()=>new THREE.CylinderGeometry(0.006,0.004,0.22,4).translate(0,0.11,0)),cjCobre());o.position.copy(f);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d);o.rotateX(0.35*Math.cos(i*1.26+a));o.rotateZ(0.35*Math.sin(i*1.26+a));g.add(o);}
+}
+// un aislador; roto: solo la mitad, tirado
+function cjAislador(g,x,z,s,giro,roto){
+  const o=new THREE.Group();[0.16,0.14,0.12].slice(0,roto?2:3).forEach((r,i)=>{const m=new THREE.Mesh(cjGeo("campana"+i,()=>new THREE.CylinderGeometry(r*0.55,r,0.06,14)),cjLoza());m.position.y=i*0.1;m.castShadow=true;o.add(m);});
+  const e=new THREE.Mesh(cjGeo("eje",()=>new THREE.CylinderGeometry(0.07,0.075,0.3,10)),cjLoza());e.position.y=0.1;e.scale.y=roto?0.7:1;o.add(e);
+  o.scale.setScalar(s);o.position.set(x,groundYAt(x,z,0.6)+0.13*s,z);o.rotation.set(Math.PI/2-0.2,giro,0,"YXZ");g.add(o);
+}
+CAZV.tendido={
+  trae:()=>tendidoTrae(),toma:"chispa",son:["chispa",0.3],
+  huella([x,z,tipo]){
+    const g=new THREE.Group(),R=aRand(Math.abs(x*7+z*13)|0),y=groundYAt(x,z,0.6);g.add(cjPiso(cjQuemado(),x,z,tipo===2?2.4:1.8,x+z));
+    if(tipo===0){ // cuelgan de la fachada, o de un poste partido si no hay
+      const w=cjMuro(x,z);let X=x+2.2,Z=z,lx=0,lz=1,alto=3.6;
+      if(w){X=w.x-w.dx*0.12;Z=w.z-w.dz*0.12;lx=-w.dz;lz=w.dx;alto=rayoMuro(x,5.2,z,w.dx,0,w.dz,9)<w.d+0.2?5.2:3.2;}
+      else{const p=new THREE.Mesh(cjGeo("poste",()=>new THREE.CylinderGeometry(0.13,0.17,3.8,10).translate(0,1.9,0)),cjMat("madera",{color:0x4a3a2c,roughness:0.95}));p.position.set(X,y-0.1,Z);p.rotation.set(0.05,0,-0.1);p.castShadow=true;g.add(p);X+=0.3;}
+      for(let i=0;i<3;i++){const l=(i-1)*0.7*(w?1:0.2),a=X+lx*l,b=Z+lz*l,h=[1.1,0.35,0.05][i],q=0.5+i*0.4,ux=x-X,uz=z-Z,n=Math.hypot(ux,uz)||1;cjHilo(g,[[a,y+alto-i*0.1,b],[a+ux/n*0.12,y+(alto+h)*0.6,b+uz/n*0.12],[a+ux/n*0.3*q,y+h+0.25,b+uz/n*0.3*q],[a+ux/n*q,y+h,b+uz/n*q]]);}
+      cjHilo(g,[[x-0.9,y+0.04,z+0.5],[x-0.2,y+0.05,z-0.4],[x+0.5,y+0.04,z+0.3],[x+1.1,y+0.05,z-0.2]]);
+    }else if(tipo===1){ // subió por ahí
+      const w=cjMuro(x,z)||cjLosa(g,x,z,x),losa=w.d===2.45,alto=!losa&&rayoMuro(x,5.6,z,w.dx,0,w.dz,9)<w.d+0.2;
+      for(const [l,q,s] of losa?[[-0.7,1.5,1.35],[0.7,1.75,1.35]]:alto?[[-0.9,1.5,1.7],[0.8,2.5,1.7],[-0.6,3.8,1.7],[0.9,4.9,1.7]]:[[-0.9,1.4,1.7],[0.8,2.1,1.7]]){const m=cjPared(cjMano(),w,l,q,s,s);m.rotateZ((l>0?-1:1)*(0.12+0.2*R()));g.add(m);}
+      g.add(cjPiso(cjQuemado(),w.x-w.dx*1.1,w.z-w.dz*1.1,1.2,z));
+    }else for(let i=0;i<5;i++){const a=i*1.3+x,d=0.4+i*0.3;cjAislador(g,x+Math.cos(a)*d,z+Math.sin(a)*d,1.1+R()*0.4,R()*6,i>1);}
+    return g;
+  },
+  rastro(p,L){
+    const g=new THREE.Group(),n=L.length-1;
+    L.forEach(([x,z],i)=>{const y=groundYAt(x,z,0.6)+0.04,a=i*2.1;g.add(cjPiso(cjQuemado(),x,z,i&&i<n?0.9+0.3*Math.sin(i*2.3):3.2,i*1.7));
+      if(i%2)cjHilo(g,[[x-Math.cos(a)*0.8,y,z-Math.sin(a)*0.8],[x+Math.sin(a)*0.25,y,z-Math.cos(a)*0.25],[x+Math.cos(a)*0.7,y+0.03,z+Math.sin(a)*0.7]],0.028);else if(i%3===0)cjAislador(g,x+0.5,z-0.3,1,a,true);});
+    return g;
+  },
+  trofeo(){ // un aislador chico colgado de su alambre
+    const g=new THREE.Group(),lo=cjLoza(),co=cjCobre(),pon=(geo,m,y)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;o.castShadow=true;g.add(o);return o;};
+    pon(new THREE.CylinderGeometry(0.0022,0.0022,0.05,6),co,-0.015);pon(new THREE.CylinderGeometry(0.0125,0.0125,0.082,10),lo,-0.082);[0.019,0.022,0.025].forEach((r,i)=>pon(new THREE.CylinderGeometry(r*0.5,r,0.013,14),lo,-0.062-i*0.024));
+    const t=pon(new THREE.TorusGeometry(0.0135,0.0022,6,16),co,-0.046);t.rotation.x=Math.PI/2;return g;
+  }
+};
+CAZ_TROFEO.suela="tendido";

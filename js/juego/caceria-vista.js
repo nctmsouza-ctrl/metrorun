@@ -87,7 +87,7 @@ function cazMapa(c,X,Z,grande){
 
 /* ---- los trofeos ---- uno chico por cada mejora del traje, atrás y a los costados del cinturón ---- */
 // por dónde puede ir: atrás y a los costados; queda donde la ropa sale menos, así no choca con bolsos ni fundas
-const _cazSitio=new Map(),CAZ_JUEGO=[[0,2,4,7],[1,3,5,6]],CAZ_LADOS=[0.5,0.85,1.2,-0.5,-0.85,-1.2,0.2,-0.2].map(g=>[Math.sin(g),Math.cos(g)]);
+const _cazSitio=new Map(),CAZ_LADOS=[0.5,0.85,1.2,-0.5,-0.85,-1.2,0.2,-0.2].map(g=>[Math.sin(g),Math.cos(g)]);
 // el n-ésimo lugar: {a, b: hacia dónde sale · d: a qué distancia del centro de la cadera termina la ropa}, medido en la malla de cada traje
 function cazSitio(K,n=0){
   const k=K.clave+"/"+(K.traje||0);if(_cazSitio.has(k))return _cazSitio.get(k)[n];
@@ -101,8 +101,10 @@ function cazSitio(K,n=0){
       const x=P.getX(i)-O[0],z=P.getZ(i)-O[2];CAZ_LADOS.forEach(([a,b],q)=>{if(Math.abs(x*b-z*a)<0.055)D[q]=Math.max(D[q],x*a+z*b);});
     }
   }
-  // los cuatro lugares de un juego están a 40° unos de otros: así no se amontonan
-  const m=D.indexOf(Math.min(...D)),L=CAZ_JUEGO.find(J=>J.includes(m)).slice().sort((p,q)=>D[p]-D[q]).map(q=>({a:CAZ_LADOS[q][0],b:CAZ_LADOS[q][1],d:D[q]}));_cazSitio.set(k,L);return L[n];
+  // el que menos sale, y otros tres separados entre sí para que no se amontonen; entre los que cumplen, los que menos salen
+  const S=D.map((d,q)=>({a:CAZ_LADOS[q][0],b:CAZ_LADOS[q][1],d})).sort((p,q)=>p.d-q.d),lejos=(p,q)=>Math.hypot(p.a*p.d-q.a*q.d,p.b*p.d-q.b*q.d)>=0.072;let L=null,mejor=1e9;
+  const arma=C=>{if(C.length===4){const v=C[3].d*10+C[1].d+C[2].d;if(v<mejor){mejor=v;L=C;}return;}for(const s of S.slice(S.indexOf(C[C.length-1])+1))if(C.every(q=>lejos(q,s)))arma([...C,s]);};
+  arma([S[0]]);if(!L)L=S.filter((_,i)=>i%2===0);_cazSitio.set(k,L);return L[n];
 }
 function cazTrofeoHace(){ // una tapa chica de alcantarilla con un mechón
   const g=new THREE.Group(),fi=new THREE.MeshStandardMaterial({color:0x4a443d,roughness:0.5,metalness:0.65}),ne=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:0.35}),M=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};

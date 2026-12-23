@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 118 KB, 1235 líneas
+## js/config.js — 118 KB, 1239 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -900,9 +900,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:25` `updRadio:29`
 
-## js/juego/ruben-radio.js — 17 KB, 190 líneas
+## js/juego/ruben-radio.js — 17 KB, 197 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:99` `rubenDice:103` `rubenRadioArmar:109` `rubenHolo:116` `rubenVoz:131` `rubenRadioNueva:135` `rubenSalida:151` `rubenAsigna:153` `rubenTorreLista:164` `rubenPiso:166` `rubenJefes:173` `rubenPaso:181`
+`RUBEN_GUION:8` `RUBEN_RADIO:106` `rubenDice:110` `rubenRadioArmar:116` `rubenHolo:123` `rubenVoz:138` `rubenRadioNueva:142` `rubenSalida:158` `rubenAsigna:160` `rubenTorreLista:171` `rubenPiso:173` `rubenJefes:180` `rubenPaso:188`
 
 ## js/juego/ruben-atento.js — 9 KB, 106 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -928,9 +928,9 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
 `ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
-## js/juego/taller.js — 9 KB, 131 líneas
+## js/juego/taller.js — 9 KB, 132 líneas
 _un tiro o golpe más; false si es de fuego y está rota: no dispara_
-`TAL_:9` `ARMI:16` `TRAJES_:18` `armUsa:23` `armaCon:31` `armGuarda:42` `armSaca:47` `armGuardado:56` `tallerGuardado:63` `armVer:74` `armTiro:76` `armTope:82` `cartGastado:96` `tallerUsar:99` `sobrevivienteRescata:127`
+`TAL_:9` `ARMI:16` `TRAJES_:18` `armUsa:23` `armaCon:31` `armGuarda:43` `armSaca:48` `armGuardado:57` `tallerGuardado:64` `armVer:75` `armTiro:77` `armTope:83` `cartGastado:97` `tallerUsar:100` `sobrevivienteRescata:128`
 
 ## js/juego/armas.js — 26 KB, 429 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
@@ -1020,9 +1020,9 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:53` `sudCabe:54` `sudLugar:56` `sudarioLlega:62` `sudarioModelo:69` `sudarioPrepara:70` `sudPoner:74` `SUD_CARA:79` `SUD_PUNTOS:80` `sudFrente:82` `sudarioApunta:83` `sudarioParte:96` `sudarioGolpe:104` `sudAislado:142` `sudElige:143` `sudEmpieza:153` `sudCoro:161` `sudAgarra:162` `sudLleva:169` `sudSuelta:173` `sudReaparece:182` `sudarioPiensa:187` `sudarioVer:245` `sudarioRecibe:255`
 
-## js/juego/jefe-tendido.js — 34 KB, 440 líneas
+## js/juego/jefe-tendido.js — 35 KB, 446 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
-`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tenCabe:97` `tendidoNoche:101` `tendidoLlega:110` `tendidoModelo:127` `tendidoPrepara:128` `tenPoner:133` `tenTramo:135` `tenAvanzaTramo:136` `tenInclina:144` `TEN_PUNTOS:154` `tenArriba:157` `tendidoApunta:158` `tendidoParte:174` `tendidoGolpe:183` `tenDerriba:195` `tenCamino:230` `tenSaltoEntre:236` `tenRutaA:237` `tenTechoCerca:248` `tenTechoSalto:255` `tenSigue:261` `tenVe:300` `tenElige:301` `tenEmpieza:316` `tenAgarra:323` `tenBoca:330` `tenLleva:333` `tenSuelta:337` `tenBlanco:343` `tenVeDesde:345` `tenDePared:347` `tendidoPiensa:351` `tendidoVer:420` `tendidoRecibe:430`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tendidoNoche:99` `tendidoLlega:108` `tendidoNace:123` `tendidoModelo:128` `tendidoPrepara:129` `tenPoner:134` `tenTramo:136` `tenAvanzaTramo:137` `tenInclina:145` `TEN_PUNTOS:155` `tenArriba:158` `tendidoApunta:159` `tendidoParte:175` `tendidoGolpe:184` `tenRecarga:196` `tenDerriba:198` `tenCamino:233` `tenSaltoEntre:239` `tenRutaA:240` `tenTechoCerca:251` `tenTechoSalto:258` `tenSigue:264` `tenVe:303` `tenElige:304` `tenEmpieza:319` `tenAgarra:326` `tenBoca:333` `tenLleva:336` `tenSuelta:340` `tenBlanco:346` `tenVeDesde:348` `tenDePared:350` `tendidoPiensa:354` `tendidoVer:425` `tendidoRecibe:435`
 
 ## js/juego/jefe-tendido-rayos.js — 14 KB, 175 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
@@ -1128,13 +1128,13 @@ _g: lo guardado. Quien estaba abajo al cerrar el juego vuelve a encontrarla_
 _g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, con la conexión adelantada_
 `SEN_:10` `nuevaSenal:14` `senCalle:38` `senUsar:44` `senCae:65` `senLimpia:79` `senNace:80` `senOla:82` `senDespierta:84` `senDuerme:91` `senPaso:94` `senTemplo:105` `senCarrera:135` `senGrupos:160` `senAgua:174` `conPruebaSenal:194`
 
-## js/juego/caceria.js — 13 KB, 177 líneas
+## js/juego/caceria.js — 14 KB, 181 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
-`CAZ_:40` `nuevaCaceria:43` `CAZ_JEFE:44` `cazFalta:55` `cazCirculo:62` `cazEmpieza:63` `cazMeta:77` `cazUsar:83` `cazCierra:89` `cazTope:93` `cazRompe:99` `cazHuyo:103` `cazMuere:107` `cazSuelta:113` `cazPaso:120` `conPruebaCaceria:171`
+`CAZ_:40` `nuevaCaceria:43` `CAZ_JEFE:44` `cazFalta:55` `cazCirculo:62` `cazEmpieza:63` `cazMeta:77` `cazUsar:83` `cazCierra:89` `cazTope:93` `cazRompe:99` `cazHuyo:105` `cazMuere:109` `cazSuelta:115` `cazPaso:122` `conPruebaCaceria:175`
 
-## js/juego/caceria-jefes.js — 5 KB, 76 líneas
+## js/juego/caceria-jefes.js — 9 KB, 123 líneas
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
-`cazSitioSale:25` `cazSitioHuye:30` `cazDespeja:36`
+`cazSitioSale:38` `cazSitioHuye:43` `cazDespeja:49` `TEN_TRANSITO:79`
 
 ## js/juego/rescates-rastro.js — 4 KB, 69 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
@@ -1366,13 +1366,13 @@ _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_
 `SEN:6` `SEN_CABLE:9` `senalEmpezar:19` `SEN_PRUEBAS:25` `senHace:26` `senRed:30` `SEN_ROTA:34` `senSuceso:35` `senCoro:58` `senSuena:60` `SEN_VOTO:67` `senVotoPanel:71` `senalInstalar:80` `SEN_MOCHILA:95` `senArma:96` `senFlechas:119` `senCalleArma:127` `senCalleVe:144` `senElisa:152` `senCorro:164` `SEN_AIRE:171` `senCargas:174` `senCargaVe:183` `updSenal:191`
 
-## js/juego/caceria-vista.js — 11 KB, 145 líneas
+## js/juego/caceria-vista.js — 11 KB, 147 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_
-`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:11` `cazSuceso:16` `cazMancha:27` `cazPiso:44` `cazTapa:49` `cazPuntos:56` `cazHuella:61` `cazAgua:67` `caceriaInstalar:74` `cazMapa:81` `cazSitio:92` `cazTrofeoHace:107` `CAZ_TROFEO:116` `cazTrofeo:118` `updCaceria:132`
+`CAZV:5` `CAZ:6` `caceriaEmpezar:8` `cazHace:11` `cazSuceso:16` `cazMancha:27` `cazPiso:44` `cazTapa:49` `cazPuntos:56` `cazHuella:61` `cazAgua:67` `caceriaInstalar:74` `cazMapa:81` `cazSitio:92` `cazTrofeoHace:109` `CAZ_TROFEO:118` `cazTrofeo:120` `updCaceria:134`
 
-## js/juego/caceria-jefes-vista.js — 7 KB, 87 líneas
+## js/juego/caceria-jefes-vista.js — 13 KB, 145 líneas
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
-`cjCalco:8` `cjPiso:14` `cjMuro:19` `cjPared:28` `cjTrozos:33` `cjLosa:37` `cjReja:59`
+`cjCalco:9` `cjPiso:15` `cjMuro:20` `cjPared:29` `cjTrozos:34` `cjLosa:38` `cjReja:60` `cjHilo:105` `cjAislador:110`
 
 ## js/juego/ruben-vista.js — 23 KB, 246 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_

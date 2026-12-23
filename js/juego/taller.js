@@ -34,6 +34,7 @@ function armaCon(id,M){
   if(!c){
     _armCon.set(k,c=Object.create(a));
     for(const q of m){const D=TAL_.mods[q];for(const d in D.cambia){const v=c[d]*D.cambia[d];c[d]=d==="cap"||d==="ruido"?Math.round(v):v;}if(D.sordo)c.sordo=D.sordo;if(D.patea)c.patea=D.patea;}
+    if(c.pasos&&c.recarga!==a.recarga)c.pasos=a.pasos.map(t=>t*c.recarga/a.recarga); // los sonidos y las manos, al mismo compás
   }
   return c;
 }

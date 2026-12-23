@@ -85,7 +85,7 @@ function jefSuelo(e,dmg,col,son,wind=JEF.suelo.aviso,y=groundYAt(e.x,e.z)){const
       if(!SIN_DIBUJO&&f>0)for(let i=0;i<3;i++){const b=Math.random()*6.283,d=Math.sqrt(Math.random())*o.r;puff(o.x+Math.cos(b)*d,o.y+0.2,o.z+Math.sin(b)*d,1,o.col,1.5,3);}
       if(u<o.dura)for(const j of players){ // saltar perdona un golpe; para quedarse hay que estar arriba de algo
         const st=j.st;if(pd(j,o.x,o.z)>o.r||st.y>o.y+o.alto||st.y<o.y-2||this.t<(cae.get(j)||0)||st.agT>0)continue;
-        if(hit(o.dmg,j))cae.set(j,this.t+o.cada);
+        if(hit(trajeCon(j,"suela")?Math.max(1,Math.round(o.dmg*TAL_.trajes.suela.piso)):o.dmg,j))cae.set(j,this.t+o.cada);
       }
       return u<o.dura;
     },end(){M.forEach(kill);kill(B);}});

@@ -18,7 +18,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); if (boton === '#redCrear') await p.click('#invitaCerrar');
     return p;
   };
-  const PARTE = { ariete: { hay: e => e.ari, zonas: [2, 3], rota: e => e.ari.tq.every(t => t <= 0) } }, MIO = { ariete: 'ari', tendido: 'ten', sudario: 'sud' };
+  const PARTE = { ariete: { zonas: [2, 3], rota: e => e.ari.tq.every(t => t <= 0) }, tendido: { zonas: [10, 11, 12], alto: 9, rota: e => !e.ten.bornes } }, MIO = { ariete: 'ari', tendido: 'ten', sudario: 'sud' };
   const pide = process.argv.slice(2), QUIENES = Object.keys(PARTE).filter(q => !pide.length || pide.includes(q));
   try {
     await wait(300);
@@ -33,7 +33,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
       for (let i = 0; i < 3; i++) { const [x, z] = f().ch[i], p = i % 2 ? B : A; await juntos(x, z); await pag(p, 'E en la huella ' + i, () => useCur && useCur.txt === 'EXAMINAR'); await p.evaluate(() => useCur.fn()); await hasta('huella ' + i, () => f().n === i + 1); }
       for (const p of [A, B]) await pag(p, 'ven al jefe', K => enemies.some(e => e[K]), K); prueba2('unSoloJefe', w.enemigos.filter(e => e[K]).length === 1, 1);
       const M = J(0), pega = (d, zona = 0) => { const e = jefe(); if (e) M.golpes.push([e.id, d, 0, 1, 1, 0, zona]); }; M.prog.lvl = 40;
-      const cerca = () => { const e = jefe(); if (e) for (const [i, j] of [J(0), J(1)].entries()) Object.assign(j.st, { x: e.x + Math.sin(e.g.rotation.y) * 7 + i, z: e.z + Math.cos(e.g.rotation.y) * 7, hp: 1e6, invuln: 1e6 }); }; let n = 0;
+      const cerca = () => { const e = jefe(); if (e) for (const [i, j] of [J(0), J(1)].entries()) Object.assign(j.st, { x: e.x + Math.sin(e.g.rotation.y) * 7 + i, z: e.z + Math.cos(e.g.rotation.y) * 7, hp: 1e6, invuln: 1e6, ...(P.alto ? { y: e.y + (e.air || 0) + P.alto, vy: 0 } : {}) }); }; let n = 0;
       await hasta('le rompe la parte', () => { cerca(); if (jefe()) pega(jefe().max * 0.03, P.zonas[n++ % P.zonas.length]); return f().rota; }, 90000);
       await hasta('huye', () => { cerca(); pega(1e5); return f().fase === 3; }, 90000); const v = f().vida;
       for (const p of [A, B]) await pag(p, 'ven el rastro', K => CAZ.p.fase === 3 && CAZ.agua && CAZ.agua.children.length > 8 && !enemies.some(e => e[K]), K); prueba2('huye', v > 0.3 && v <= 0.3301, v);
