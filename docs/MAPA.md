@@ -743,9 +743,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 32 KB, 364 líneas
+## js/juego/personajes-agarre.js — 32 KB, 365 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:94` `_cruza:122` `_brazoPone:125` `_hombro:127` `agarreManos:139` `_recargaMano:186` `_apoyoIzq:192` `_porte:200` `poseArmaIK:201` `_brazosGeo:245` `_brazosAngosta:258` `agarreFP:271` `agarreMide:309` `dedosPrepara:333` `_dedos:357`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:123` `_brazoPone:126` `_hombro:128` `agarreManos:140` `_recargaMano:187` `_apoyoIzq:193` `_porte:201` `poseArmaIK:202` `_brazosGeo:246` `_brazosAngosta:259` `agarreFP:272` `agarreMide:310` `dedosPrepara:334` `_dedos:358`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -1258,17 +1258,17 @@ _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": 
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
 `INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_MUERE:29` `INT_HACE:32` `INT_PASO_T:38` `introCuaVa:40` `introCuaUno:47` `introListos:53` `introCuaPon:59` `introCuaDonde:66` `introCuadrilla:67` `introCuaGolpe:98` `INT_OFICIO:108` `introNotas:113` `introTablero:114` `introTabMias:137` `introNotaPinta:148` `introCredencial:156`
 
-## js/juego/intro-cuerpos.js — 21 KB, 195 líneas
+## js/juego/intro-cuerpos.js — 21 KB, 200 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
-`CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:41` `cinePosa:46` `cineLleva:66` `cineYo:78` `cineMiraA:109` `cineMeParo:114` `cineElisa:134`
+`CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:51` `cineLleva:71` `cineYo:83` `cineMiraA:114` `cineMeParo:119` `cineElisa:139`
 
 ## js/juego/intro-luz.js — 7 KB, 60 líneas
 _una bengala: vara y dos halos_
 `INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:21` `introCenizaMueve:27` `INT_RAYOS:33` `introRelampago:34` `introJeringa:36` `introAparato:45` `introCredCuelga:59`
 
-## js/juego/intro-cine.js — 21 KB, 172 líneas
+## js/juego/intro-cine.js — 22 KB, 175 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:156`
+`INT_PARA:9` `INT_CINE:12` `INT_TOMAS:13` `INT_PLANO:18` `INT_CAECAM:40` `introTomaCae:41` `INT_SUELO:49` `introLuces:50` `introCosas:64` `introGesto:93` `INT_CERCA:100` `introLente:101` `introMira:102` `introSuena:159`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

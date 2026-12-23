@@ -20,13 +20,13 @@ function tirMiembro(a,b,ux,uy,uz,lx,ly,lz,sg,w){
 }
 // giro (en el mundo) de una mano con los dedos hacia f y la palma mirando al suelo (abajo = 1) o al cielo (-1). s: 1 derecha, -1 izquierda
 const tirPlana=(q,f,s,abajo=1)=>ragMarco(q,_tirV[3].copy(f).negate(),_tirV[4].set(0,s*abajo,0));
-// lleva la mano s con la muñeca a W (en el mundo) y giro Qh (en el mundo). codo: hacia dónde queda, en el marco del pecho
+// lleva la mano s con la muñeca a W (en el mundo) y giro Qh (en el mundo). codo: hacia dónde queda, en el marco del pecho. T: tronco que no se atraviesa · mu: ver _brazoIK
 const _tirC=new THREE.Vector3();
-function tirAlcanza(K,s,W,Qh,codo,w){
+function tirAlcanza(K,s,W,Qh,codo,w,T=null,mu=1){
   const A=s>0?K.armR:K.armL,k=s>0?"fiR":"fiL";
   K.chest.getWorldQuaternion(_tirQ[2]);const q=_tirQ[3].copy(_tirQ[2]).invert().multiply(Qh);K.chest.worldToLocal(W);
   {const d=_tirV[3].copy(W).sub(A.sh.position),l=d.length(),m=20.6*V;if(l>m*0.9)W.copy(A.sh.position).addScaledVector(d,m*(1-0.1*Math.exp(-(l/m-0.9)/0.1))/l);} // nunca del todo estirado: cerca del tope el codo da latigazos
-  const r=_brazoIK(null,A.sh.position,W,q,_tirC.set(s*codo[0],codo[1],codo[2]).normalize(),K[k]);K[k]=r[0];_brazoPone(A,w,0);
+  const r=_brazoIK(T,A.sh.position,W,q,_tirC.set(s*codo[0],codo[1],codo[2]).normalize(),K[k],mu);K[k]=r[0];_brazoPone(A,w,0);
 }
 // muñeca y dedos sin fuerza. qF: giro del antebrazo en el mundo · alto: cuánto queda la muñeca sobre el suelo (m)
 function tirFloja(K,A,s,qF,alto){

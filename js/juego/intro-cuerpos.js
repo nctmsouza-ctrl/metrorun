@@ -8,7 +8,7 @@
    Tiempos en segundos de INT.t. Solo navegador. Script clásico: va después de intro-cuadrilla.js y antes de intro-cine.js. */
 "use strict";
 const CP_={cad:35*V,L1:16*V,L2:15*V,palma:[0.012,0.1,0.004],puno:[0.0178,0.094,0.035]}; // palma y puño: de la muñeca al centro, [hacia la palma, hacia los dedos, hacia el pulgar] en m
-const _cpV=Array.from({length:12},()=>new THREE.Vector3()),_cpQ=Array.from({length:6},()=>new THREE.Quaternion()),_cpE=new THREE.Euler(0,0,0,"YXZ");
+const _cpV=Array.from({length:12},()=>new THREE.Vector3()),_cpQ=Array.from({length:7},()=>new THREE.Quaternion()),_cpE=new THREE.Euler(0,0,0,"YXZ");
 Object.assign(MANOS.P,{
   jeringa:[0,-30,-6,8,12, -8,38,58,34, 0,46,64,36, 7,48,64,36, 12,48,62,34], // empuñada, con el pulgar libre para el émbolo
   empuja:[0,-6,34,40,34, -8,42,60,36, 0,48,66,38, 7,50,66,38, 12,50,64,36],  // el pulgar baja
@@ -38,9 +38,14 @@ function cinePierna(K,s,P){
   tirMiembro(L.th,L.kn,u.x,u.y,u.z,k.x,k.y,k.z,-1,1);
   L.kn.updateWorldMatrix(true,false);L.an.quaternion.copy(L.kn.getWorldQuaternion(_cpQ[2]).invert().multiply(cineGiro(P.y,P.d,_cpQ[3])));L.to.quaternion.identity();if(P.punta)L.to.rotation.x=P.punta;
 }
+// el codo queda afuera y el brazo no cruza el tronco; si la mano no alcanza el giro pedido, cede la muñeca y el punto de la palma llega igual (por eso las tres pasadas)
 function cineBrazo(K,s,M){
-  const q=cineMano(s,M.d,M.n,_cpQ[4]),c=M.corre||CP_.palma,W=_cpV[7].set(-s*c[0],-c[1],-c[2]).multiplyScalar(K.player.scale.x).applyQuaternion(q);W.subVectors(M.c,W);
-  tirAlcanza(K,s,W,q,M.codo||[0.7,-0.6,0.35],1);if(M.dedos)MANOS.pide(K,s,M.dedos,1);
+  const q=cineMano(s,M.d,M.n,_cpQ[4]),c=M.corre||CP_.palma,A=s>0?K.armR:K.armL,W=_cpV[7],real=_cpQ[6].copy(q);
+  for(let i=0;i<3;i++){
+    W.set(-s*c[0],-c[1],-c[2]).multiplyScalar(K.player.scale.x).applyQuaternion(real);W.subVectors(M.c,W);
+    tirAlcanza(K,s,W,q,M.codo||[0.7,-0.6,0.35],1,K.torso,0.12);A.wr.getWorldQuaternion(real);
+  }
+  if(M.dedos)MANOS.pide(K,s,M.dedos,1);
 }
 const _cpA=[];
 function cinePosa(K,P,w=1){
@@ -129,7 +134,7 @@ function cineMeParo(K,O,t,P,F,k){
 }
 
 /* ---- la radio de Elisa ---- dónde está mientras me la entrega */
-const cineRadioDonde=(O,t)=>{const k=cineK(t,[[CT.radio,1.13,0.52,0.86],[CT.radio+0.7,1.08,0.36,0.93],[CT.entrega,1.0,0.16,0.66],[CT.cierra+1.4,1.0,0.14,0.64],[CT.para,1.0,0.12,0.6]]);return cineS(O,...k);};
+const cineRadioDonde=(O,t)=>{const k=cineK(t,[[CT.radio,1.13,0.26,0.86],[CT.radio+0.7,1.08,0.06,0.7],[CT.radio+1.3,1.04,0.08,0.67],[CT.entrega,1.0,0.16,0.66],[CT.cierra+1.4,1.0,0.14,0.64],[CT.para,1.0,0.12,0.6]]);return cineS(O,...k);};
 /* ---- Elisa ---- de que llega corriendo hasta que se para. Devuelve la postura y lo que hacen los dedos */
 function cineElisa(K,O,t){
   const s=suave,S=(f,l,y)=>cineS(O,f,l,y),D=(f,l,y)=>cineD(O,f,l,y),r=cineRemece(t),Y=CUERPO,b=Math.sin(t*2.3),lleg=s((t-CT.llega)/0.75);
