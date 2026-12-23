@@ -27,7 +27,7 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
       m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.malla=m;
       this.largo={a:B.elR.position.length(),b:B.wrR.position.length()};
       this.cosas();this.ajusta();
-      return (g.userData.lista||Promise.resolve()).then(()=>{this.raiz.add(typeof conLOD==="function"?conLOD(m):m);this.listo=true;this.pose(0);});
+      return Promise.all([g.userData.lista,tramaPone(g,undefined,true)]).then(()=>{this.raiz.add(typeof conLOD==="function"?conLOD(m):m);this.listo=true;this.pose(0);});
     }).catch(e=>console.warn("rubén: "+e.message)));
   },
 

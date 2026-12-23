@@ -29,7 +29,7 @@ function matTono(g,voc,t,mio){
       s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\n"+TONO_GLSL).replace("#include <map_fragment>","#include <map_fragment>\n diffuseColor.rgb=cvTinte(diffuseColor.rgb);");}
     if(mio&&g.attributes.cvAlto){s.uniforms.cvPliega=TRAJE.pliega;s.vertexShader="attribute float cvAlto;uniform float cvPliega;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n transformed.y-=cvAlto*cvPliega;");}};
   const clave=m.customProgramCacheKey();m.customProgramCacheKey=()=>clave+(t?"tono":"")+(mio&&g.attributes.cvAlto?"pliega":"");
-  tramaPone(q,m,!g.attributes.cvTela);
+  tramaPone(q,m,!g.attributes.cvTela&&!esGente(voc),voc);
   if(u.tex){m.vertexColors=false;m.map=u.tex[0];m.normalMap=u.tex[1];m.roughnessMap=m.metalnessMap=u.tex[2];m.roughness=m.metalness=1;} // ya están abiertas: no se espera ni un cuadro
   return m;
 }

@@ -41,7 +41,7 @@ const MANOS=(()=>{
   function mat([e,color]){
     const k=e+color;if(M[k])return M[k];
     const g=geo(e);if(!g.userData.mat)matPiel(g);
-    const m=M[k]=matPiel({userData:{img:g.userData.tx,antes:g.userData.lista},attributes:{}});m.color.set(color);return m;
+    const m=M[k]=matPiel({userData:{img:g.userData.tx,antes:g.userData.lista},attributes:{}});m.color.set(color);Promise.all([g.userData.lista,tramaPide()]).then(()=>{tramaPone(g,m,"mano",e);m.needsUpdate=true;}).catch(q=>console.warn("manos: "+q.message));return m;
   }
   // saca la mano fija del modelo (la de cerca): las piezas sueltas que mueve la muñeca (guante, correa, hebillas)
   function quita(g){

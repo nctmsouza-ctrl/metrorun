@@ -24,6 +24,9 @@ _runners_
 
 ## js/config-manos.js — 2 KB, 20 líneas
 
+## js/config-ojos.js — 3 KB, 28 líneas
+_piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa y r_
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -774,9 +777,16 @@ _el bulto cuelga derecho aunque el tronco se incline: deshace el cabeceo del pec
 _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y otra_
 `_ctxPerfil:8` `contexturaPone:13`
 
-## js/juego/gente-trama.js — 5 KB, 48 líneas
+## js/juego/ojos-tabla.js — 3 KB, 12 líneas
+`OJOS_TABLA:3`
+
+## js/juego/piel-ojos.js — 16 KB, 144 líneas
+_centro del ojo de una persona en su modelo ya vestido: la contextura agranda la cabeza desde el cuello_
+`OJOS:9` `CARNE_GLSL:17` `pielPoros:39` `OJO_GLSL:51` `OJOG_V:71` `OJOG_F:72` `ojosDe:98` `ojosMalla:100` `OJOP_V:108` `OJOP_V2:110` `OJOP_F:116` `OJOP_BASE:127` `ojosPes:133`
+
+## js/juego/gente-trama.js — 7 KB, 63 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
-`TRAMA:9` `tramaPide:10` `TRAMA_V:16` `TRAMA_CLASE:33` `tramaPone:36`
+`TRAMA:10` `tramaPide:11` `TRAMA_V:17` `TRAMA_CLASE:43` `TRAMA_MANO:48` `tramaPone:50`
 
 ## js/juego/trajes.js — 16 KB, 167 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _
@@ -1175,7 +1185,7 @@ _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:76` `dobla:79` `pose:91` `jefeDobla:98` `corteDe:107` `vivo:108` `suelta:114` `mocho:130` `trozoHuesos:131` `muere:137` `mochoCaido:144` `pedazos:151` `trozoPaso:159` `upd:167`
 
-## js/juego/jefes-piel.js — 7 KB, 64 líneas
+## js/juego/jefes-piel.js — 7 KB, 67 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
 
@@ -1211,9 +1221,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 217 líneas
+## js/juego/pesadillas-vista.js — 20 KB, 218 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:121` `pesImpacto:124` `pesEstalla:130` `pesUniones:137` `pesBase:148` `pesCae:153` `pesPasoCaido:172` `pesHuesosCaidos:188` `pesCaidos:201` `pesProbar:212`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:122` `pesImpacto:125` `pesEstalla:131` `pesUniones:138` `pesBase:149` `pesCae:154` `pesPasoCaido:173` `pesHuesosCaidos:189` `pesCaidos:202` `pesProbar:213`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_

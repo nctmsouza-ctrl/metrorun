@@ -130,7 +130,7 @@ const PR=(()=>{
       const g=vestirPerro.g||(vestirPerro.g=glbGeometry("p_perro")),H=g.userData.huesos,raiz=dB.parent;
       if(H.some(h=>!gr[h]))throw new Error("huesos que el juego no tiene");
       raiz.updateMatrixWorld(true);
-      const ri=new THREE.Matrix4().copy(raiz.matrixWorld).invert(),m=new THREE.SkinnedMesh(g,matPiel(g));
+      const ri=new THREE.Matrix4().copy(raiz.matrixWorld).invert(),m=new THREE.SkinnedMesh(g,matPiel(g));Promise.all([g.userData.lista,tramaPide()]).then(()=>{tramaPone(g,m.material,"perro");m.material.needsUpdate=true;}).catch(e=>console.warn("perro: "+e.message));
       m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().multiplyMatrices(ri,gr[h].matrixWorld).invert())),new THREE.Matrix4());
       m.frustumCulled=false;m.castShadow=m.receiveShadow=true;raiz.add(conLOD(m));return;
     }catch(e){console.warn("modelo p_perro no se pudo usar: "+e.message);}
@@ -229,7 +229,7 @@ function pielGLB(K,voc,traje){
     const m=new THREE.SkinnedMesh(g,mt);
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
     m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-ori(h)[0],-ori(h)[1],-ori(h)[2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));
+    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));if(CONFIG.ojos.gente[voc])ojosMalla(m,K);
     return m;
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
 }

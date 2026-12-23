@@ -15,14 +15,14 @@ function jefeDetalle(){
   if(_isHttp){const im=new Image();im.onload=()=>{t.dispose();t.image=im;t.needsUpdate=true;};im.src="img/tex/jefes/detalle.webp";}
   return t;
 }
-const JPI_GLSL=`uniform sampler2D jTex;uniform vec4 jA,jB;uniform vec3 jSangre;uniform vec4 jGol[${GOLPE_NJ}];varying vec3 vJP,vJN;
+const JPI_GLSL=TRAMA_TEX+`uniform float jTr;uniform sampler2D jTex;uniform vec4 jA,jB;uniform vec3 jSangre;uniform vec4 jGol[${GOLPE_NJ}];varying vec3 vJP,vJN;
 ${GOLPE_GLSL}vec3 jTri(vec3 p,vec3 w){return texture2D(jTex,p.zy).rgb*w.x+texture2D(jTex,p.xz).rgb*w.y+texture2D(jTex,p.xy).rgb*w.z;}
 `;
 // le suma el acabado al material m (el de matPiel). o: lo que cambia de JPI.base. Devuelve lo que se mueve cada cuadro
 function jefePiel(m,o){
   if(m.userData.jefe)return m.userData.jefe;
   const O={...JPI.base,...o},P=O.pecho,U={jTex:{value:jefeDetalle()},jA:{value:new THREE.Vector4(O.grano,O.hondo,O.mojado,O.luz)},jB:{value:new THREE.Vector4(0,0,1,0)}, // jB: herida, hinchado, brillo propio, escala del mundo
-    jSangre:{value:new THREE.Color(O.sangre)},jGol:{value:Array.from({length:GOLPE_NJ},()=>new THREE.Vector4(0,0,0,0))},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
+    jSangre:{value:new THREE.Color(O.sangre)},jGol:{value:Array.from({length:GOLPE_NJ},()=>new THREE.Vector4(0,0,0,0))},jPecho:{value:new THREE.Vector4(P[0],P[1],P[2],P[3])},trT:TRAMA.tex,jTr:{get value(){return TRAMA.tex.value?1:0;}}},antes=m.onBeforeCompile,clave=m.customProgramCacheKey.call(m);tramaPide().catch(e=>console.warn("trama: "+e.message));if(O.doble)m.side=THREE.DoubleSide; // telas: se les ve también el revés
   m.onBeforeCompile=sh=>{antes.call(m,sh);Object.assign(sh.uniforms,U);
     sh.vertexShader="uniform vec4 jB,jPecho;varying vec3 vJP,vJN;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
  vJP=position;vJN=normal;{vec3 q=(position-jPecho.xyz)/jPecho.w;transformed+=q*2.3*jB.y*exp(-dot(q,q));}`) // se abre desde el centro del pecho: por la normal, al botar el aire las piezas delgadas (puertas, tiradores, pelo) se encogían;
@@ -38,6 +38,9 @@ function jefePiel(m,o){
  vec2 jD=vec2(dot(jTri((vJP+dFdx(vJP))*jA.x,jW),jQ),dot(jTri((vJP+dFdy(vJP))*jA.x,jW),jQ))-jC0;
  metalnessFactor*=(1.-jPla)*(1.-jDur); // eran solo marcas
  diffuseColor.rgb*=mix(1.,.72+.5*jF.r,jPie*.6)*mix(1.,.72+.5*jF.b,(jMet+jTel)*.7)*mix(1.,.86+.3*jG.g,jPla)*mix(1.,.88+.24*jG.b,jDur);
+ if(jTr*jTel>.01){float a=trama(vJP/${CONFIG.ojos.tela.hilo.toFixed(3)},jW,0.).w+.6*trama(vJP/${(CONFIG.ojos.tela.hilo*4.3).toFixed(3)}+.37,jW,0.).w;diffuseColor.rgb*=max(.4,1.+a*.9*jTel);roughnessFactor=min(1.,roughnessFactor-a*.2*jTel);} // hilo de la tela
+ diffuseColor.rgb*=1.+(jG.b-.5)*jPie*vec3(.12,-.2,-.16); // sangre que se junta bajo la piel
+ cvCarne=jPie*${CONFIG.ojos.piel.pesadilla.toFixed(3)};cvGrasa=jPie*${CONFIG.ojos.piel.grasa.toFixed(3)}*jG.r;cvFibra=jTel*${CONFIG.ojos.tela.pesadilla.toFixed(3)};
  float jHu=smoothstep(.45,.7,jG.r+.25*(jG.b-.5))*(jPie+.5*jMet);
  roughnessFactor=clamp(roughnessFactor*(1.12-.3*jF.r*jPie)-jA.z*jHu+jDur*.3*(jG.b-.5),.12+.08*(1.-jDur),1.);
  float jHe=0.;
@@ -55,7 +58,7 @@ function jefePiel(m,o){
 #endif
 vec3 totalDiffuse =`)
       .replace("*cvBorde;","*cvBorde*smoothstep(.01,.06,dot(diffuseColor.rgb,vec3(.33)));") // el borde de luz fría pintaba de azul el pelo negro
-      .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");};
+      .replace("*cvBrillo*cvCinta;","*cvBrillo*cvCinta*jB.z;");sh.fragmentShader=carneLuz(sh.fragmentShader);};
   m.customProgramCacheKey=()=>(O.comun?"jefecomun:":"jefe:")+clave;m.needsUpdate=true;
   return m.userData.jefe={U,O,
     // res: -1 a 1, adentro o afuera el aire · brillo: cuánto alumbra lo que tiene luz propia
