@@ -204,7 +204,7 @@ function ahoApoyos(e,dt,marcha,largo,K,suelta){
   });
   if(!marcha&&F.every(f=>f.on)){let b=null;for(const f of F)if(f.err>0.25*s&&(!b||f.err>b.err))b=f;if(b){b.on=false;b.u=0;b.de.copy(b.p);b.T=clamp(0.3-b.err*0.02,0.18,0.3);b.alto=clamp(b.err*0.25,0.2,0.8);}}
 }
-function ahoPisa(e,f,i,k=1){
+function ahoPisa(e,f,i,k=1){charcoPie(f.p.x,f.p.y,f.p.z,0,0,0.9+0.6*k,0.35);
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z);if(d>60)return;const v=k*clamp(1.2-d/60,0,1);
   sfx(i>1?"chapoteo":"pisada",{v:v*(i>1?0.5:0.7),jefe:1});if(i>1)sfx("arrastra",{v});if(Math.random()<0.6)puff(f.p.x,f.p.y+0.1,f.p.z,3,0x2a3420,1.2,0.6);if(i>1&&d<16)ariRetumba(e,0.08*k,16);
 }

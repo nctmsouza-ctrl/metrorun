@@ -25,9 +25,8 @@ function plazaRuina(){
   for(let t=9;t<PZ_V0-1;t+=r(2.2,4.4)){const w=r(2.4,4.6),t1=Math.min(PZ_V0,t+w),h0=pzRampaNO(t),h1=pzRampaNO(t1),A=pzD(t,-0.15),B=pzD(t1,-0.15),C=pzD(t1,-0.15+0.55*h1),D=pzD(t,-0.15+0.55*h0);if(h0>-0.5)continue;
     const n=[-0.6,0.48,0.62];pzChorreo(2,[A[0],0,A[1]],[B[0],0,B[1]],[C[0],h1,C[1]],[D[0],h0,D[1]],n,R()<0.6?0x3e5230:0x8e8c7e);}
   for(let t=2;t<50;t+=r(2.4,5)){const t1=Math.min(54,t+r(2.4,4.4)),h=q=>pzRampaSE(q),A=pzE(t,2.7+0.55*(0.34-h(t))),B=pzE(t1,2.7+0.55*(0.34-h(t1))),C=pzE(t1,2.7),D=pzE(t,2.7);if(h(t1)>-0.6)continue;pzChorreo(2,[B[0],0.33,B[1]],[A[0],0.33,A[1]],[D[0],h(t),D[1]],[C[0],h(t1),C[1]],[-0.5,0.48,0.72],R()<0.6?0x44582f:0x8a887a);}
-  const agua=(P,y)=>pzPiso("U",P,y,0x2c342c);
-  const charco=(x,z,w,d,y,g)=>{const P=[],n=14,f=r(0,6);for(let i=0;i<n;i++){const a=i/n*6.283,k=0.8+0.2*Math.sin(a*3+f)+r(-0.07,0.07),u=Math.cos(a)*w*k,v=Math.sin(a)*d*k;P.push([x+u*Math.cos(g)+v*Math.sin(g),z-u*Math.sin(g)+v*Math.cos(g)]);}
-    for(let i=0;i<n;i++)agua([[x,z],P[i],P[(i+1)%n]],y+0.013);pzMancha(1,x,y,z,w*2.9,d*2.9,g,0x39402c);};
+  const charco=(x,z,w,d,y,g)=>{for(let i=0;i<15;i++)R(); // el azar que gastaba el borde de antes: sin él cambia lo que sigue
+    aguaCharco(x,z,y,w*1.25,d*1.25,Math.cos(g),-Math.sin(g),Math.abs(Math.round(x*3+z))%4,0.013,0x2c342c);pzMancha(1,x,y,z,w*2.9,d*2.9,g,0x39402c);};
   for(const [t,s,w,d] of [[61,-2.5,3.4,0.8],[68.5,-2.4,3.6,0.75],[78,-1.6,2.6,1],[88,-3.4,2.2,1]]){const [x,z]=pzD(t,s);charco(x,z,w,d,YE,-0.775);}
   for(const [x,z,w,d,g] of [[71.6,-52,1.8,1.1,0.4],[92,-62,2.1,1.2,1],[84,-41,1.7,0.8,0],[106,-57,1.4,0.9,-0.6],[104,-76.6,1.5,0.9,0.5]])charco(x,z,w,d,YE,g);
   for(const [x,z,w,d,g] of [[66,-77.4,1.3,0.9,0.3],[64.6,-75.2,0.8,0.6,0]])charco(x,z,w,d,PZM.YM,g);

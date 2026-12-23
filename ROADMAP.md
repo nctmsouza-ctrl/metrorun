@@ -45,6 +45,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 20. Carrera sin saltos de rodilla al girar, mangas angostas en primera persona y Catalina a paso parejo (2026-12-23): por jugar (`docs/personajes.md`).
 17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, polvo, chispas, humo y fuego nuevos; metal oxidado, basura y charcos en las calles y cosas botadas en los interiores; por jugar (`docs/arte-y-sonido.md`).
 21. Sombra de contacto y aire con volumen en todo el mapa (2026-12-23): por jugar (`docs/arte-y-sonido.md`). Luz que rebota en todos los interiores (2026-12-23): por jugar, mismo doc. Piel, tela y ojos de personajes y criaturas (2026-12-23): por jugar (`docs/personajes.md`). Primera persona con cuerpo, y gestos al curarse y recargar (2026-12-23): por jugar (`docs/personajes.md`).
+22. Ambiente vivo en todo el mapa (2026-12-23): viento con ráfagas, cables que se mecen, ceniza, papeles y charcos que salpican; por jugar (`docs/arte-y-sonido.md`).
 
 ## Pendientes chicos
 - Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).

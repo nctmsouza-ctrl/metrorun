@@ -51,6 +51,14 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 - Números en `CONFIG.mundo.rebote`: `piso` (rincón más hondo), `curva` (qué tan rápido oscurece), `fuerza` (rebote) y `claridad` (de día, con ventanales). No va en calidad baja.
 - Prueba: `node tests/rebote.js` (1 min, con números).
 
+## Ambiente vivo (2026-12-23, por jugar)
+- **Viento** (`js/mundo/viento.js`): ráfagas que recorren el mapa, la misma cuenta en JS (`vientoEn`) y en el sombreado. Mueve cables, papeles y ceniza; en la tormenta del Templo sopla más.
+- **Cables:** todo cable colgante nuevo va con `cableVivo(a,b,comba,radio)`. Las puntas no se mueven. Los barrios tienen tendido entre postes, sin cruzar casas (`ljCables`).
+- **Ceniza y papeles** (`js/juego/ceniza-papeles.js`): siguen a la cámara y no entran bajo techo (`TECHO`, repasado de a poco). Los papeles se arrastran, vuelan, chocan, se pegan al agua y se levantan si alguien pasa corriendo.
+- **Charcos** (`js/mundo/agua.js`, `js/juego/charcos.js`): los nuevos van con `aguaCharco`, que los dibuja y los anota. Salpican, ondean y suenan con jugadores, gente armada, perro, Pesadillas, jefes y balas. Los del bache y la ruina de la plaza (leyendo el código, antes no se veían) ahora usan esto.
+- Perillas en `js/config-ambiente.js`. Solo dibujo: no cambia la red ni el mapa. Prueba: `node tests/ambiente.js` (1 min, sin fotos).
+- Límites: en el metro no hay viento, ceniza ni papeles.
+
 ## Imagen
 `js/core/postproceso.js`: sombra de contacto, aire, grano, viñeta, bloom y ajustes en el panel (T): «Tono de película» en 0 % apaga el color gastado y la viñeta. La escena se guarda en 16 bits por canal y una curva ACES suave dobla lo muy claro; de ahí en adelante trabaja con colores de pantalla, así que el tono gastado es el de siempre. **F3** muestra FPS y ms por cuadro.
 

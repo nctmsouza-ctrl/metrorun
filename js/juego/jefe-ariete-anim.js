@@ -270,5 +270,5 @@ function ariMueve(e,dt){
 }
 // un pie que llega al suelo: se oye, tiembla, levanta polvo ahí mismo y el cuerpo carga el peso
 function ariPisada(e,f,k){
-  arieteOye("pisada",f.x,f.z,0.3+0.8*k);ariRetumba(e,0.3*k,14+18*k);ariEmpuje(e.zm,"peso",0.42*k);puff(f.x,(e.air||0)+0.15,f.z,Math.round(3+5*k),0x8d867a,1.5+1.5*k,1+0.5*k);
+  arieteOye("pisada",f.x,f.z,0.3+0.8*k);ariRetumba(e,0.3*k,14+18*k);ariEmpuje(e.zm,"peso",0.42*k);if(!charcoPie(f.x,e.y+(e.air||0),f.z,0,0,1+k,0.45))puff(f.x,(e.air||0)+0.15,f.z,Math.round(3+5*k),0x8d867a,1.5+1.5*k,1+0.5*k);
 }

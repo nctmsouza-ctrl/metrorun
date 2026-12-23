@@ -38,7 +38,7 @@ function avPoste(x,z,yaw,o){
   if(!o.cae)pzChoca(x,Y,z,0.36,h,0.36);else{for(let i=0;i<12;i++){const p=T(0,0.5+i*0.75,0);pzChoca(p[0],0,p[2],0.8,Math.max(0.3,p[1]+0.1),0.8,"f");}pzEscombros(x,Y,z,0.6,12,aRand(z|0),false);}
   return {alto:[-1,-0.4,0.4,1].map(k=>T(0,9.44,k)),bajo:T(0.05,6.2,0)};
 }
-function avCable(a,b,comba,r,col){if(SIN_DIBUJO)return;const n=10,P=t=>[lerp(a[0],b[0],t),Math.max(0.05,lerp(a[1],b[1],t)-comba*4*t*(1-t)),lerp(a[2],b[2],t)];for(let i=0;i<n;i++)pzBarra("PZ_MET",P(i/n),P((i+1)/n),r||0.012,col||0x0e0f10,3);}
+const avCable=(a,b,comba,r,col)=>cableVivo(a,b,comba,r,col); // viento.js: se mecen
 const avJersey=(x,y,z,yaw,o)=>{o=o||{};const [c,s]=pzGira(yaw),q=o.rol||0;pzCaja("PZ_HOR",x,y,z,2,0.28,0.6,yaw,0x7a766c,{rol:q*0.3});pzCaja("PZ_HOR",x,y+0.26,z,1.98,0.56,0.26,yaw,0x827e74,{rol:q*0.3});pzCaja("PZ_PIN",x,y+0.5,z,1.6,0.2,0.28,yaw,0x8c3a26,{sinBase:true});pzChoca(x,y,z,2*c+0.5*s,0.82,2*s+0.5*c);};
 function avNeumatico(x,y,z,R,plano){const r=0.31,g=R()*6.3,n=10,P=i=>{const a=i/n*6.2832;return plano?[x+Math.cos(a)*r,y+0.1,z+Math.sin(a)*r]:[x+Math.cos(a)*r*Math.cos(g),y+r+0.06+Math.sin(a)*r,z-Math.cos(a)*r*Math.sin(g)];};for(let i=0;i<n;i++)pzBarra("PZ_HOR",P(i),P(i+1),0.1,0x17181a,6);}
 function avObjetos(){
@@ -79,8 +79,9 @@ function avObjetos(){
 /* ---- la calle rota: parches, baches con agua, grietas, tapas, basura y maleza ---- */
 function avBache(x,z,r,R){
   const n=13,f=R()*6,P=k=>{const a=k/n*6.2832;return (q=>[x+Math.cos(a)*r*q,z+Math.sin(a)*r*0.75*q])(0.78+0.22*Math.sin(a*3+f)+0.1*Math.sin(a*5+f*2));},M=(p,k)=>[lerp(x,p[0],k),lerp(z,p[1],k)],agua=R()<0.7;
-  for(let i=0;i<n;i++){const a=P(i),b=P((i+1)%n);pzPiso("PZ_ASF",[a,b,M(b,1.25),M(a,1.25)],0.011,0x2c2d2f);pzPiso("G",[[x,z],a,b],0.013,0x2c2823);if(agua)pzPiso("U",[[x,z],M(a,0.8),M(b,0.8)],0.018,0x1e2424);
+  for(let i=0;i<n;i++){const a=P(i),b=P((i+1)%n);pzPiso("PZ_ASF",[a,b,M(b,1.25),M(a,1.25)],0.011,0x2c2d2f);pzPiso("G",[[x,z],a,b],0.013,0x2c2823);
     const g=R();if(g<0.75){const m=M([(a[0]+b[0])/2,(a[1]+b[1])/2],1.02+g*0.2);pzCaja("PZ_ASF",m[0],-0.02,m[1],0.25+g*0.4,0.07,0.2+g*0.3,R()*6,0x35373a,{rol:(R()-0.5)*0.4,cab:(R()-0.5)*0.4});}}
+  if(agua)aguaCharco(x,z,0,r*0.98,r*0.74,1,0,Math.abs(Math.round(x+z))%4,0.018,0x1e2424);
 }
 function avDerrumbe(R){
   const Y=PZM.Y,r=(a,b)=>a+(b-a)*R(),calle=(x,z)=>(x>-7&&x<-1.4&&z>-196&&z<56||x>5.2&&x<21&&z>-196&&z<-14&&!(x>11&&x<13)||x>-30&&x<164&&z>-18&&z<21.5)&&!Object.values(AV_LOSAS).some(P=>[[0,0],[1.6,0],[-1.6,0],[0,1.6],[0,-1.6]].some(([a,b])=>pzDentro(P,x+a,z+b)))&&!pzDentro(PZ_BORDE,x+1,z-1.6);

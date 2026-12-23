@@ -1,8 +1,9 @@
 /* Metrorunners · js/juego/particulas.js — polvo, chispas y gotas: una sola malla de cuadros que miran a la cámara, con el dibujo en el sombreado.
    Polvo: nube suave que se abre y se frena, con la luz del lugar. Chispa: trazo corto que brilla en la dirección en que vuela. Gota: bola chica con luz de arriba.
+   Agua: hilo que se estira al volar, medio transparente (js/juego/charcos.js).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const PARTN=420,POLVO=0,CHISPA=1,GOTA=2,parts=[];
+const PARTN=520,POLVO=0,CHISPA=1,GOTA=2,SALPICA=3,parts=[];
 for(let i=0;i<PARTN;i++)parts.push({i,on:false,x:0,y:0,z:0,vx:0,vy:0,vz:0,life:0,max:1,g:14,tipo:0,tam:0.1});
 let pIdx=0,pDirty=false,pMesh=null;const pLuz={value:new THREE.Color(1,1,1)};
 // qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, polvo o vapor
@@ -18,7 +19,7 @@ if(!SIN_DIBUJO){
     vertexShader:`attribute vec4 aPos,aVel,aCol;varying vec2 vU;varying vec4 vC;varying float vG;
 #include <fog_pars_vertex>
 void main(){vU=position.xy;vC=aCol;vG=aVel.w;vec4 mvPosition=viewMatrix*vec4(aPos.xyz,1.);vec2 q=position.xy*aPos.w;
-if(aCol.w>=1.&&aCol.w<2.){vec3 v=mat3(viewMatrix)*aVel.xyz;float l=length(v.xy);vec2 d=l>1e-3?v.xy/l:vec2(0.,1.);q=d*position.y*(aPos.w+min(l*.022,.3))+vec2(-d.y,d.x)*position.x*aPos.w;}
+if(aCol.w>=1.&&aCol.w<2.||aCol.w>=3.){vec3 v=mat3(viewMatrix)*aVel.xyz;float l=length(v.xy);vec2 d=l>1e-3?v.xy/l:vec2(0.,1.);q=d*position.y*(aPos.w+min(l*.022,.3))+vec2(-d.y,d.x)*position.x*aPos.w;}
 mvPosition.xy+=q;gl_Position=projectionMatrix*mvPosition;
 #include <fog_vertex>
 }`,
@@ -27,6 +28,7 @@ mvPosition.xy+=q;gl_Position=projectionMatrix*mvPosition;
 void main(){float t=floor(vC.w),a=fract(vC.w);vec3 c=vC.rgb;float r=length(vU);
 if(t<.5){float s=sin(vG),k=cos(vG);a*=texture2D(tH,mat2(k,-s,s,k)*vU*.5+.5).a;c*=uLuz*(.86+.2*vU.y);}
 else if(t<1.5){a*=1.-smoothstep(.1,1.,abs(vU.x));a*=1.-smoothstep(.2,1.,abs(vU.y));}
+else if(t>2.5){a*=(1.-smoothstep(.35,1.,abs(vU.x)))*(1.-smoothstep(.5,1.,abs(vU.y)));c*=uLuz*(.75+.9*smoothstep(.55,.1,abs(vU.x+.2)));}
 else{a*=1.-smoothstep(.8,1.,r);c*=uLuz*(.65+.6*max(0.,vU.y))+vec3(.35)*smoothstep(.42,.1,length(vU-vec2(-.3,.42)));}
 if(a<.004)discard;
 if(t>.5&&t<1.5){gl_FragColor=vec4(cvLin(c)*3.2*a,0.);}
@@ -57,6 +59,6 @@ function updParts(dt){if(!pDirty||SIN_DIBUJO)return;let n=0;
   for(const p of parts){if(!p.on)continue;p.life-=dt;if(p.life<=0){p.on=false;continue;}
     const fr=p.tipo===POLVO?Math.exp(-3.2*dt):1;p.vy-=p.g*dt;p.vx*=fr;p.vz*=fr;if(p.tipo===POLVO)p.vy*=Math.exp(-1.6*dt);
     p.x+=p.vx*dt;p.y=Math.max(p.y<0?-7:0.03,p.y+p.vy*dt);p.z+=p.vz*dt;p.giro+=p.vg*dt;
-    const k=p.life/p.max,j=n*4,a=p.tipo===POLVO?0.5*k*Math.min(1,(1-k)*9+0.25):p.tipo===CHISPA?Math.min(0.99,k*1.8):Math.min(0.96,k*3);_pH.setHex(p.col);
+    const k=p.life/p.max,j=n*4,a=p.tipo===POLVO?0.5*k*Math.min(1,(1-k)*9+0.25):p.tipo===CHISPA?Math.min(0.99,k*1.8):p.tipo===SALPICA?Math.min(0.72,k*4):Math.min(0.96,k*3);_pH.setHex(p.col);
     A[j]=p.x;A[j+1]=p.y;A[j+2]=p.z;A[j+3]=p.tam*(p.tipo===POLVO?1+2.6*(1-k*k):1);V[j]=p.vx;V[j+1]=p.vy;V[j+2]=p.vz;V[j+3]=p.giro;C[j]=_pH.r;C[j+1]=_pH.g;C[j+2]=_pH.b;C[j+3]=p.tipo+a;n++;}
   pMesh.geometry.instanceCount=n;pMesh.visible=n>0;for(const q of ["aPos","aVel","aCol"])G[q].needsUpdate=true;pDirty=n>0;}

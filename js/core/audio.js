@@ -268,6 +268,7 @@ function sfx(kind,opts){
     case"madera":{const v=o.v??1;tone(130*j,60,0.18,"triangle",0.08*v);_noiseBurst(0.1,900,"bandpass",1.4,0.05*v,300);break;}
     // el Ahogado: agua negra, burbujas y la tapa de fierro
     case"burbujas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>tone(180+Math.random()*260,400+Math.random()*400,0.06,"sine",0.03*v),i*70+Math.random()*60);_noiseBurst(0.6,500,"lowpass",0.7,0.05*v,200);break;}
+    case"charco":{const v=o.v??1;_noiseBurst(0.08,2300*j,"bandpass",0.8,0.05*v,700);_noiseBurst(0.2,5200*j,"bandpass",0.7,0.017*v,2100);tone(190*j,65,0.07,"sine",0.026*v);break;} // pisada en un charco: plaf corto y gotas que caen
     case"chapoteo":{const v=o.v??1;_noiseBurst(0.35,1200,"bandpass",0.6,0.1*v,300);tone(90*j,40,0.25,"sine",0.06*v);break;}
     case"tapa":{const v=o.v??1;tone(410*j,395*j,0.5,"triangle",0.05*v);tone(1130*j,1100*j,0.35,"sine",0.025*v);_noiseBurst(0.08,3000,"bandpass",1,0.06*v,900);break;}
     case"gorgoteo":{const v=o.v??1;tone(70,45,1.1,"sawtooth",0.07*v);for(let i=0;i<6;i++)setTimeout(()=>tone(110+Math.random()*90,60,0.1,"square",0.03*v),i*120);_noiseBurst(1,420,"lowpass",1.2,0.08*v,160);break;}

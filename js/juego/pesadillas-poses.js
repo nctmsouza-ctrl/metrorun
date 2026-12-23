@@ -220,7 +220,7 @@ function pesPie(e,m,P,f,J,fa,fr,dt,alguno){
     if(er>1.6*P.zanc){f.w.copy(_paW);return;}
     if(an?u>P.apoya&&u<P.apoya+0.3||er>P.zanc*0.75:er>0.13*P.zanc&&!alguno){f.s=0;f.de.copy(f.w);}
   }
-  if(f.s>=0){f.s+=dt/Math.max(0.05,du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
+  if(f.s>=0){f.s+=dt/Math.max(0.05,du);const s=Math.min(1,f.s),q=s*s*(3-2*s);f.w.lerpVectors(f.de,_paW,q);if(f.s>=1){f.s=-1;charcoPie(f.w.x,f.w.y,f.w.z,m.vx,m.vz,0.4+P.peso*0.5);if(P.peso&&pesSeVe(e.x,e.z,18)<22)pesOye(e,"pisada",P.peso*0.5);}}
 }
 // lo que cambia de tamaño: mitades, globo, cuello que se estira, cadena y maletín
 function pesFormas(a,m,h,c,e){

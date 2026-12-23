@@ -24,20 +24,26 @@ function mndMaterial(){
   cel("libro",()=>{base(196);x.strokeStyle=pzGris(240);x.lineWidth=5;x.strokeRect(20,20,C-40,C-40);x.fillStyle=pzGris(240);x.fillRect(60,60,C-120,14);x.fillRect(84,84,C-168,8);mancha(6,60,0.3);grano(500,0.2);});
   cel("vidrio",()=>{for(let i=0;i<44;i++){const u=C/2+r(-1,1)*r(10,108),w=C/2+r(-1,1)*r(10,108),l=r(4,15),g=R()*6.3;x.fillStyle=pzGris(r(170,252)|0);x.beginPath();for(let k=0;k<3+(i&1);k++)x.lineTo(u+Math.cos(g+k*1.9)*l*r(0.5,1),w+Math.sin(g+k*1.9)*l*r(0.5,1));x.fill();}});
   const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;const p=mkPBRPair(t,{size:512,strength:1.6,roMin:0.4,roMax:0.85,invertRough:true,seed:77});
-  return MATB.PZ_BAS=new THREE.MeshStandardMaterial({vertexColors:true,map:t,normalMap:p.normalMap,normalScale:new THREE.Vector2(0.7,0.7),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.66,metalness:0,envMapIntensity:0.7});
+  const m=MATB.PZ_BAS=new THREE.MeshStandardMaterial({vertexColors:true,map:t,normalMap:p.normalMap,normalScale:new THREE.Vector2(0.7,0.7),alphaTest:0.4,side:THREE.DoubleSide,roughness:0.66,metalness:0,envMapIntensity:0.7});
+  // en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se mueven)
+  m.onBeforeCompile=s=>{vientoPone(s);s.vertexShader="attribute float aV;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+#ifdef USE_INSTANCING
+if(aV>0.){vec2 bP=instanceMatrix[3].xz;float bG=smoothstep(.35,1.,vientoEn(bP));transformed.y+=aV*bG*(.55+.45*sin(uVT*19.+position.x*9.+position.z*7.+bP.x*3.));}
+#endif`);};
+  return m;
 }
 // malla de (n+1) × (m+1) puntos f(a,b) con a y b de 0 a 1; la normal sale de los vecinos. s: sentido
 function mndMalla(M,cel,n,m,f,col,uv){
   const k=MND.CEL[cel],e=0.012,u0=k%4/4+e,v0=1-(k>>2)/4-e,L=0.25-2*e,c=pzCol(col),b0=M.p.length/3,P=[],W=n+1;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)P.push(f(i/n,j/m));
   const q=(i,j)=>P[clamp(j,0,m)*W+clamp(i,0,n)];
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const p=P[j*W+i],a=q(i+1,j),b=q(i-1,j),d=q(i,j+1),g=q(i,j-1),ux=a[0]-b[0],uy=a[1]-b[1],uz=a[2]-b[2],vx=d[0]-g[0],vy=d[1]-g[1],vz=d[2]-g[2];let x=vy*uz-vz*uy,y=vz*ux-vx*uz,z=vx*uy-vy*ux;const l=Math.hypot(x,y,z);
-    if(l>1e-9){x/=l;y/=l;z/=l;}else{x=0;y=1;z=0;}const som=0.72+0.28*clamp(p[1]/0.1,0,1),U=uv?uv(i/n,j/m):[i/n,j/m];M.p.push(p[0],p[1],p[2]);M.n.push(x,y,z);M.u.push(u0+U[0]*L,v0-U[1]*L);M.c.push(c[0]*som,c[1]*som,c[2]*som);}
+    if(l>1e-9){x/=l;y/=l;z/=l;}else{x=0;y=1;z=0;}const som=0.72+0.28*clamp(p[1]/0.1,0,1),U=uv?uv(i/n,j/m):[i/n,j/m];M.p.push(p[0],p[1],p[2]);M.n.push(x,y,z);M.u.push(u0+U[0]*L,v0-U[1]*L);if(M.v)M.v.push((M.vuela||0)*Math.pow(Math.max(0,(i/n+j/m)/2-0.3)/0.7,2));M.c.push(c[0]*som,c[1]*som,c[2]*som);}
   for(let j=0;j<m;j++)for(let i=0;i<n;i++){const o=b0+j*W+i;M.i.push(o,o+W,o+1,o+1,o+W,o+W+1);}
 }
 const mndGira=(x,z,g)=>{const c=Math.cos(g),s=Math.sin(g);return (a,y,b)=>[x+a*c+b*s,y,z-a*s+b*c];};
 // piezas: M malla, (x,z) dónde, g giro, y alto del apoyo
 const MNDP={
-  papel(M,x,z,g,R,y=0,cel="hoja",w=0.21,l=0.3,col=0xcfcab8){const T=mndGira(x,z,g),q=R()*6,dobla=R()<0.35?0.05+R()*0.06:0,a=0.006+R()*0.012;mndMalla(M,cel,4,4,(u,v)=>T((u-0.5)*w,y+0.006+a*(1+Math.sin(u*5+q)*Math.cos(v*4+q*2))+dobla*Math.pow(Math.max(0,u+v-1.35)/0.65,1.5),(v-0.5)*l),col);},
+  papel(M,x,z,g,R,y=0,cel="hoja",w=0.21,l=0.3,col=0xcfcab8){M.vuela=l*0.32;const T=mndGira(x,z,g),q=R()*6,dobla=R()<0.35?0.05+R()*0.06:0,a=0.006+R()*0.012;mndMalla(M,cel,4,4,(u,v)=>T((u-0.5)*w,y+0.006+a*(1+Math.sin(u*5+q)*Math.cos(v*4+q*2))+dobla*Math.pow(Math.max(0,u+v-1.35)/0.65,1.5),(v-0.5)*l),col);M.vuela=0;},
   diario(M,x,z,g,R,y=0){MNDP.papel(M,x,z,g,R,y,"diario",0.4+R()*0.16,0.52,[0xb9b29c,0xaaa089,0xc4beaa][R()*3|0]);},
   // hoja hecha un bollo
   bollo(M,x,z,g,R,y=0){const T=mndGira(x,z,g),r=0.035+R()*0.03,q=R()*9;mndMalla(M,R()<0.5?"hoja":"diario",7,5,(u,v)=>{const a=u*6.2832,b=(v-0.5)*3.1416,k=r*(0.8+0.3*Math.sin(a*3+q)*Math.cos(b*4+q)+0.14*Math.sin(a*2-b*5));return T(Math.cos(a)*Math.cos(b)*k,y+r*0.85+Math.sin(b)*k*0.85,Math.sin(a)*Math.cos(b)*k);},0xc6c0ae);},
@@ -92,10 +98,10 @@ const MND_MONTON={
 };
 // malla de un montón, armada una vez: {p,n,u,c,i}
 function mndMonton(k){
-  if(MND.G[k])return MND.G[k];const [L,F,Q]=MND_MONTON[k],R=aRand(6100+Object.keys(MND_MONTON).indexOf(k)*17),M={p:[],n:[],u:[],c:[],i:[]},G=[];
+  if(MND.G[k])return MND.G[k];const [L,F,Q]=MND_MONTON[k],R=aRand(6100+Object.keys(MND_MONTON).indexOf(k)*17),M={p:[],n:[],u:[],c:[],i:[],v:[]},G=[];
   for(const [t,n] of Q)for(let i=0;i<n;i++){const gr=t==="saco"||t==="caja",e=gr?0.2:0.07;let x=0,z=0;for(let j=0;j<24;j++){x=(R()*2-1)*L;z=(R()*2-1)*F;if(gr)z=-F*0.4+R()*0.1;if(!G.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+e))break;}if(gr||t==="lata"||t==="botella"||t==="libro"||t==="yeso")G.push([x,z,e]);const g=R()*6.2832,y=(M.i.length%7)*0.0012;
     if(t==="saco"){const r=L<0.5?0.2:0.24+R()*0.08;MNDP.bolsa(M,x,z,g,R,0,r+0.001,r*(1.25+R()*0.35));}else if(t==="plancha")MNDP.tabla(M,x,z,g,R,y,0.5+R()*0.4,0.4+R()*0.3,[0x9a7648,0x8a683e,0x7c5f3c][i%3],R()*0.12);
     else if(t==="caja"&&L<0.5)MNDP.caja(M,x,z,g,R,0,0.3,0.24,0.2);else MNDP[t](M,x,z,g,R,t==="libro"&&i&&L<0.1?0.04:y);}
   return MND.G[k]=M;
 }
-function mndGeo(k){const M=mndMonton(k);if(M.geo)return M.geo;const g=M.geo=new THREE.BufferGeometry(),A=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);g.setAttribute("position",A(M.p,3));g.setAttribute("normal",A(M.n,3));g.setAttribute("uv",A(M.u,2));g.setAttribute("color",A(M.c,3));g.setIndex(M.i);return g;}
+function mndGeo(k){const M=mndMonton(k);if(M.geo)return M.geo;const g=M.geo=new THREE.BufferGeometry(),A=(a,n)=>new THREE.BufferAttribute(new Float32Array(a),n);g.setAttribute("position",A(M.p,3));g.setAttribute("normal",A(M.n,3));g.setAttribute("uv",A(M.u,2));g.setAttribute("color",A(M.c,3));g.setAttribute("aV",A(M.v,1));g.setIndex(M.i);return g;}

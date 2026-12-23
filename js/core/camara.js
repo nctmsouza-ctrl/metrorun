@@ -42,11 +42,12 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   if(hv>(lento?0.25:0.8)&&!s.sliding){
     const om=lento?ritmoSigilo(hv,K):parkourRitmo(ritmoPaso(hv,s.acc),hv,K);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
     const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
+    const agua=paso!==s.pasoN&&s.pasoN!==undefined&&s.onGround&&hv>0.5&&charcoPisa(s,hv,paso);
     if(paso!==s.pasoN&&s.pasoN!==undefined&&!lento&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
       const vv=clamp(hv/9,0.3,1);
       if(propio){CARR.pisa=vv;CARR.lado=paso&1?1:-1;}
       if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
-      puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xa39b8c:0xa39b8c,
+      if(!agua)puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xa39b8c:0xa39b8c,
       1.1+vv,0.5);
     }
     else if(propio&&lento&&s.onGround&&paso!==s.pasoN&&s.pasoN!==undefined&&hv>0.8)sfx("step",{v:0.3,suave:(s.sigilo?CONFIG.sigilo:CONFIG.sigilo.camina).sonido,indoor:inInt}); // sin polvo
@@ -369,7 +370,7 @@ function updFX(dt){const t=tAmb;updFuego(t);
     CROSS.mats[1].opacity=0.55*k;
   }
   }
-function updAmbient(dt){tAmb+=dt;
+function updAmbient(dt){tAmb+=dt;updCharcos(dt);updCenizaPapeles(dt);
 updUse();
   const gust=0.72+0.28*Math.sin(tAmb*0.42);
   const wx=0.22*gust,wz=0.11*gust;

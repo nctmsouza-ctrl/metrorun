@@ -79,11 +79,11 @@ function mkMat(key){const [t,a,b]=key.split("|");
     side:THREE.DoubleSide,fog:true
   });
   if(t==="U")
-    return new THREE.MeshStandardMaterial({
+    return aguaSombrea(new THREE.MeshStandardMaterial({
     vertexColors:true,alphaMap:TX_PUDDLE,normalMap:PBR_ASPH.normalMap,normalScale:new THREE.Vector2(0.14,0.14),
     roughness:0.05,metalness:0.42,envMapIntensity:2.35,transparent:true,opacity:0.9,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2
-  });
+  }));
   if(t==="w"){
     const T=winTex(a);
     return new THREE.MeshStandardMaterial({

@@ -108,7 +108,7 @@ function sudApoyos(e,dt,P,v,al,ry){
 }
 function sudPisa(e,f,i,k=1){
   if(e.sud.acc==="oculto")return;
-  arieteOye(i<2?"pisada":"plastico",f.x,f.z,(i<2?0.7:0.6)*k);if(i<2){ariRetumba(e,0.22*k,24);ariEmpuje(e.zm,"peso",0.35*k);}puff(f.x,0.15,f.z,i<2?6:4,0x7d847a,2,0.8);
+  arieteOye(i<2?"pisada":"plastico",f.x,f.z,(i<2?0.7:0.6)*k);if(i<2){ariRetumba(e,0.22*k,24);ariEmpuje(e.zm,"peso",0.35*k);}if(!charcoPie(f.x,e.y,f.z,0,0,0.9+0.7*k,0.4))puff(f.x,0.15,f.z,i<2?6:4,0x7d847a,2,0.8);
 }
 
 /* ---- un brazo o una pierna hasta su punto ---- p, q: lugar y giro del hueso padre; T: a dónde llega la punta; polo: hacia dónde dobla; max: cuánto se puede estirar;

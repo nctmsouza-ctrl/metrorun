@@ -31,6 +31,7 @@ const IMPACTO=(function(){
   function bala(x,y,z,d,a,i){
     if(efectosMudos||Math.hypot(x-camera.position.x,z-camera.position.z)>110)return;
     const c=cara(x,y,z,d),n=c?c.n:[-d[0],-d[1],-d[2]],px=x+n[0]*0.04,py=y+n[1]*0.04,pz=z+n[2]*0.04,muchos=!!a.perdigones;
+    if(n[1]>0.5&&charcoPie(x,y,z,-d[0]*0.5,-d[2]*0.5,muchos?0.25:0.6,0))return; // en un charco: salta agua y no queda marca
     puff(px,py,pz,muchos?1:3,0xb0aa9c,1.6,1.4);FXT.chispa(px,py,pz,muchos);
     if(i<2)FXT.humo(px,py,pz,[n[0]*1.8,0,n[2]*1.8],muchos?0.4:0.55); // el polvo sale hacia afuera de la pared
     if(c&&c.grande)marca(x,y,z,n,TAM[a.mun]||0.06);

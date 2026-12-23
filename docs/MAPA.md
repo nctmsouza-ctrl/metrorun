@@ -30,6 +30,8 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-primera.js — 3 KB, 42 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
+## js/config-ambiente.js — 1 KB, 26 líneas
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -112,6 +114,14 @@ _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ra
 _LOTE: mientras no está vacío, lo luminoso (e| y x|) va a un material propio de ese edificio, para poder apagar_
 `LOTE:6` `BATCH:7` `WIND_U:16` `LEAF_DEPTH_MAT:17` `mkMat:18` `bat:116` `VCK:122` `vcOf:123` `QFINO:129` `quad:130` `leafQuad:161` `box:173` `flat:182` `glowAt:183` `BATM:188` `LOTE_MAX:192` `partirLote:193` `flushBatches:201` `MATB:227` `winTex:230`
 
+## js/mundo/viento.js — 3 KB, 33 líneas
+_fuerza de la ráfaga en un punto, de 0 a 1: en promedio 0,4_
+`VIENTO:5` `vientoEn:7` `VIENTO_GL:8` `vientoPone:11` `cableMaterial:15` `cableVivo:23`
+
+## js/mundo/agua.js — 4 KB, 38 líneas
+_anota un charco: medios largos a y b, y hacia dónde mira a (ux, uz)_
+`AGUA:4` `aguaPon:6` `aguaEn:11` `aguaCharco:18` `aguaOnda:22` `aguaPaso:23` `AGUA_GL:25` `aguaSombrea:32`
+
 ## js/mundo/ciudad-torres.js — 8 KB, 159 líneas
 _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmeras_
 `strip:7` `roofKey:8` `beacon:9` `mmAdd:10` `palm:12` `lamp:20` `crate:31` `topq:33` `botq:34` `INTR:35` `ponerEn:43` `tpVista:56` `tpTo:68` `annex:73` `LB:76` `LE:82` `P:83` `PE:84`
@@ -171,9 +181,9 @@ _antejardín (pasto) y camino_
 ## js/mundo/manzanas.js — 4 KB, 57 líneas
 `arqSeed:5` `arqRowCasas:6` `fillBlock:16` `arqRim:47`
 
-## js/mundo/calles.js — 30 KB, 565 líneas
+## js/mundo/calles.js — 30 KB, 566 líneas
 _emisores de vapor animado en alcantarillas (renderizados en un solo THREE.Points en camara.js)_
-`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:45` `steamGrate:58` `buildKiosk:75` `buildCheckpoint:122` `groundArrow:177` `survivorTrace:189` `PUESTOS_CTRL:203` `MARCAS_SOBREV:211` `KIOSCOS_CURADOS:222` `streetDress:224` `NEON:245` `SEM:500` `busCorridor:524` `STOPS:525`
+`STEAM:10` `poolAt:13` `coneAt:19` `puddleAt:23` `catCable:29` `streetLamp:46` `steamGrate:59` `buildKiosk:76` `buildCheckpoint:123` `groundArrow:178` `survivorTrace:190` `PUESTOS_CTRL:204` `MARCAS_SOBREV:212` `KIOSCOS_CURADOS:223` `streetDress:225` `NEON:246` `SEM:501` `busCorridor:525` `STOPS:526`
 
 ## js/mundo/modelos-lector.js — 9 KB, 106 líneas
 _normal ↔ octaedro de 2 enteros (0..m)_
@@ -375,9 +385,9 @@ _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 
 ## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
 
-## js/mundo/maipu-lejos.js — 12 KB, 76 líneas
+## js/mundo/maipu-lejos.js — 13 KB, 83 líneas
 _el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que lo tocan se pintan por celdas_
-`LJ_TIERRA:9` `lejosSin:16` `maipuLejos:19` `ljGrilla:21` `ljRects:36` `ljChoques:38` `ljBarra:42` `ljCaja:45` `ljDibujo:49` `ljArboles:58` `ljCalle:63`
+`LJ_TIERRA:9` `lejosSin:16` `maipuLejos:19` `ljGrilla:21` `ljRects:36` `ljChoques:38` `ljBarra:42` `ljCaja:45` `ljDibujo:49` `ljArboles:58` `ljCables:63` `ljCalle:69`
 
 ## js/mundo/maipu-lejos-edificios.js — 13 KB, 80 líneas
 _recuadros [x0,x1,z0,z1] hechos a mano en otros archivos: ahí no va ningún edificio genérico (se agrega con LJ__
@@ -621,7 +631,7 @@ _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hac
 _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
 `pzTira:5` `pzAlcorque:10` `PZ_LEVE:13` `pzArbol:16` `pzArbolito:32` `pzConifera:38` `pzPalma:44` `PZ_PRADOS:51` `pzParque:62` `plazaArboles:83` `qBoxesLibre:108`
 
-## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 66 líneas
+## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 65 líneas
 _montón de escombros con polvo debajo. choca: si estorba el paso_
 `pzEscombros:5` `pzChorreo:13` `pzLosaRota:15` `plazaRuina:19`
 
@@ -629,9 +639,9 @@ _montón de escombros con polvo debajo. choca: si estorba el paso_
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
 `AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `avSumidero:89`
 
-## js/mundo/maipu-avenidas-objetos.js — 16 KB, 105 líneas
+## js/mundo/maipu-avenidas-objetos.js — 15 KB, 106 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
-`avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avCable:41` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:85`
+`avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:86`
 
 ## js/mundo/suelos-fotos.js — 2 KB, 20 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
@@ -699,9 +709,9 @@ _¿cabe una persona de pie en (x,z)? y: alto del suelo_
 _marco local: u a lo largo, v a lo ancho_
 `COLAPSO:6` `CLP_MANTA:7` `clpMarco:9` `clpBlando:13` `clpSuero:23` `clpZapatos:24` `clpSuelo:26` `CLP:34` `clpCabe:58` `colapsoConstruir:64`
 
-## js/mundo/menudencias.js — 15 KB, 102 líneas
-_malla de (n+1) × (m+1) puntos f(a,b) con a y b de 0 a 1; la normal sale de los vecinos. s: sentido_
-`MND:5` `mndMaterial:6` `mndMalla:30` `MNDP:39` `MND_MONTON:69` `mndMonton:94` `mndGeo:101`
+## js/mundo/menudencias.js — 15 KB, 108 líneas
+_en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; los de interior no lo traen y no se_
+`MND:5` `mndMaterial:6` `mndMalla:36` `MNDP:45` `MND_MONTON:75` `mndMonton:100` `mndGeo:107`
 
 ## js/mundo/calle-detalle.js — 5 KB, 37 líneas
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
@@ -846,13 +856,13 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
 `mesh:21` `kill:22` `marker:23` `hit:35` `SEEN:36` `hint:37` `add:38` `onda:41` `rayo:61` `later:98` `update:101` `clear:103` `busy:104`
 
-## js/juego/particulas.js — 5 KB, 63 líneas
+## js/juego/particulas.js — 5 KB, 65 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
-`PARTN:5` `pTipo:10` `puff:39` `updParts:53`
+`PARTN:6` `pTipo:11` `puff:41` `updParts:55`
 
-## js/core/audio.js — 18 KB, 348 líneas
+## js/core/audio.js — 19 KB, 349 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:309`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:310`
 
 ## js/core/audio-armas.js — 16 KB, 170 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
@@ -937,13 +947,21 @@ _la llama la mochila al gastar algo (backpack.js, view.usado)_
 _llamarada: dos planos cruzados a lo largo del cañón_
 `FXT:5` `humo:24` `CAL:28` `tiro:31` `vaina:43` `chispa:52` `alumbra:59` `upd:66`
 
-## js/juego/efectos-impacto.js — 3 KB, 46 líneas
+## js/juego/efectos-impacto.js — 3 KB, 47 líneas
 _borde picado y claro, hoyo oscuro_
-`IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:39`
+`IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
 ## js/juego/efectos-sangre.js — 7 KB, 60 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
 `SANGRE:7` `piso:23` `mancha:24` `muro:27` `salpica:31` `gotea:41` `tiro:44` `marca:47` `upd:48`
+
+## js/juego/charcos.js — 3 KB, 40 líneas
+_gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
+`CHARCO:4` `charcoSalta:6` `charcoPie:14` `charcoPisa:22` `charcoCuerpo:27` `updCharcos:35`
+
+## js/juego/ceniza-papeles.js — 12 KB, 114 líneas
+_en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
+`TECHO:6` `techoAlto:7` `techoPaso:12` `CENIZA:21` `cenizaCrea:22` `cenizaPaso:40` `PAPEL:49` `papelesCrea:50` `papelPiso:61` `papelTapa:62` `papelPone:64` `papelSuelta:70` `papelMueve:71` `papelEmpuja:92` `papelesPaso:94` `updCenizaPapeles:107`
 
 ## js/juego/lanzables.js — 14 KB, 256 líneas
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
@@ -1136,9 +1154,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 30 KB, 436 líneas
+## js/core/camara.js — 30 KB, 437 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:71` `updFpArma:122` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:255` `SMK:275` `mkSmoke:276` `STM:286` `mkSteam:287` `SPL:297` `mkSplash:298` `MST:312` `mkMist:313` `updFX:327` `updAmbient:372`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:72` `updFpArma:123` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:170` `carreraCamara:171` `updCamera:188` `updUse:256` `SMK:276` `mkSmoke:277` `STM:287` `mkSteam:288` `SPL:298` `mkSplash:299` `MST:313` `mkMist:314` `updFX:328` `updAmbient:373`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

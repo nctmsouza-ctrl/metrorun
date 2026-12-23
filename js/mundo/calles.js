@@ -22,11 +22,12 @@ function coneAt(col,x,y,z,r0,r1,op){const k="c|"+col+"|"+(Math.round(op*100)/100
 // charco localizado con reflejo especular orgánico (brilla con faroles, neones y mapa de entorno)
 function puddleAt(x,y,z,rx,rz,ang,col){
   const k="u|"+hx(col||0x162230),ca=Math.cos(ang||0),sa=Math.sin(ang||0);
-  const pt=(u,v)=>[x+u*ca-v*sa,y,z+u*sa+v*ca];
+  const pt=(u,v)=>[x+u*ca-v*sa,y,z+u*sa+v*ca];aguaPon(x,z,rx*0.72,rz*0.72,ca,sa);
   quad(k,pt(-rx,rz),pt(rx,rz),pt(rx,-rz),pt(-rx,-rz),0,1,0,1,1);
 }
 // cable aéreo con flecha parabólica en doble plano cruzado (visible desde cualquier ángulo, 0 draw calls extra)
 function catCable(ax,ay,az,bx,by,bz,sag,thick,col){
+  if(sag>=0.2)return cableVivo([ax,ay,az],[bx,by,bz],sag,thick||0.032,parseInt((col||"e|0x0b0d14").split("|")[1])); // los que cuelgan se mecen; los tirados en el suelo, no
   const k=col||"e|0x0b0d14",n=7,w=thick||0.032;
   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz)||1,px=-dz/len*w,pz=dx/len*w;
   for(let i=0;i<n;i++){

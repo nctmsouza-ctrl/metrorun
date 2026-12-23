@@ -200,7 +200,7 @@ function tenPies(e,dt,v,K){
       if(b>=0){const f=F[b];f.on=false;f.u=0;f.de.copy(f.p);f.T=clamp(0.22+f.err*0.02,0.22,0.45);f.alto=clamp(f.err*0.35,0.4,2.2);}}
   }
 }
-function tenPisa(e,f,k,v=1){
+function tenPisa(e,f,k,v=1){if(f.n.y>0.7)charcoPie(f.p.x,f.p.y,f.p.z,0,0,0.9+0.6*v,0.3);
   const d=Math.hypot(st.x-f.p.x,st.z-f.p.z,st.y-f.p.y);if(d>70)return;
   const q=v*clamp(1.2-d/70,0,1);if(k%2===0)sfx("madera",{v:q*0.8});if(k===3||k===4)sfx("pisada",{v:q*0.6,jefe:1});
   if(f.n.y>0.7&&Math.random()<0.5)puff(f.p.x,f.p.y+0.15,f.p.z,3,0x6a6a62,1.5,0.6);

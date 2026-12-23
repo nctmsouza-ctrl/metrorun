@@ -59,14 +59,21 @@ function ljArboles(){const R=aRand(4403),pone=(x,z,h)=>{if(!ljEn([-952,890,-431,
   for(const [k,P] of MAIPU_LEJOS.areas){if(k!==2)continue;const V=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<P.length;i+=2){const x=P[i]/10,z=P[i+1]/10;V.push([x,z]);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z);}
     for(let i=0,n=Math.min(130,(x1-x0)*(z1-z0)/210);i<n;i++){const x=lerp(x0,x1,R()),z=lerp(z0,z1,R()),h=7+R()*5;if(ljPol(x,z,V)&&!LJ.CAN.some(c=>ljPol(x,z,c)))pone(x,z,h);}}
   for(const [w,cl,P] of MAIPU_LEJOS.calles){if(cl===0)continue;let t=R()*40;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,L=Math.hypot(bx-ax,bz-az);if(L<0.5)continue;const u=(bx-ax)/L,v=(bz-az)/L;for(;t<L;t+=18+R()*26){const l=R()<0.5?1:-1,o=w/20+1.7;pone(ax+u*t-v*l*o,az+v*t+u*l*o,5.5+R()*3.5);}t-=L;}}PZ_LEVE=false;}
+// tendido entre los postes de una misma vereda (van alternados: el siguiente es i+2). No cruza casas; donde falta un poste, a veces queda el cable cortado hasta el suelo
+function ljCables(poste,punta){const R=aRand(4403);
+  punta.forEach((a,i)=>{const b=punta[i+2],m=(y,d=0)=>[a[0],a[1]-y,a[2]+d];
+    if(b&&poste[i][4]===poste[i+2][4]){const L=Math.hypot(b[0]-a[0],b[2]-a[2]);if(L<100&&[0.12,0.25,0.37,0.5,0.63,0.75,0.88].every(t=>!ljOcupa(lerp(a[0],b[0],t),lerp(a[2],b[2],t),0.5))){
+      for(const [y,f,r] of [[0.2,0.011,0.012],[0.45,0.014,0.012],[1.1,0.02,0.022]])if(R()>0.08)cableVivo(m(y),[b[0],b[1]-y,b[2]],L*f*(0.85+R()*0.35),r);return;}}
+    if(R()<0.16){const g=R()*6.28,l=1.2+R()*1.6;cableVivo(m(0.4),[a[0]+Math.cos(g)*l,LJ.Y+(R()<0.5?0.05:1.6+R()*1.5),a[2]+Math.sin(g)*l],0.7,0.013,0x0e0f10,LJ.Y+0.02);}});}
 /* ---- la calle: demarcación, cruces, postes, semáforos y paraderos ---- */
 function ljCalle(){const R=aRand(4401),V=aRand(4402), // R: lo que choca (igual en el servidor); V: lo que solo se ve
     MARCA="r|"+hx(0x9a978c),Y=LJ.Y,FE=0x4a4f52,tira=(x,z,u,v,l,w,y)=>quad(MARCA,[x-u*l-v*-w,y,z-v*l+u*w],[x+u*l+v*-w,y,z+v*l+u*w],[x+u*l+v*w,y,z+v*l-u*w],[x-u*l+v*w,y,z-v*l-u*w],0,1,0);
-  const libre=(x,z,r)=>ljNuevo(x,z)&&!ljOcupa(x,z,r),poste=[];
-  for(const [w,cl,P] of MAIPU_LEJOS.calles){let t=R()*20;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,L=Math.hypot(bx-ax,bz-az);if(L<0.5)continue;const u=(bx-ax)/L,v=(bz-az)/L;
+  const libre=(x,z,r)=>ljNuevo(x,z)&&!ljOcupa(x,z,r),poste=[],punta=[];let calle=0;
+  for(const [w,cl,P] of MAIPU_LEJOS.calles){calle++;let t=R()*20;for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,bx=P[i+2]/10,bz=P[i+3]/10,L=Math.hypot(bx-ax,bz-az);if(L<0.5)continue;const u=(bx-ax)/L,v=(bz-az)/L;
       if(cl&&!SIN_DIBUJO)for(let s=4;s<L-4;s+=9){const x=ax+u*s,z=az+v*s;if(ljNuevo(x,z)&&V()>0.22)tira(x,z,u,v,1.6,0.06,0.02);}
-      for(;t<L;t+=cl===0?46:34){const l=poste.length%2?1:-1,o=w/20+0.9,x=ax+u*t-v*l*o,z=az+v*t+u*l*o;if(ljEn([-955,893,-434,394],x,z)&&ljD(x,z)>0.3&&libre(x,z,0.5))poste.push([x,z,v*l,-u*l]);else poste.push(0);}t-=L;}}
-  for(const p of poste){if(!p||R()<0.12)continue;const [x,z,a,b]=p,h=7;pzChoca(x,Y,z,0.3,h,0.3);if(SIN_DIBUJO)continue;const c=V()<0.1?1.6:0;ljBarra([x,Y,z],[x+c,Y+h,z+c*0.6],0.11,"r|"+hx(0x77746c));pzBarra("PZ_MET",[x+c,Y+h-0.3,z+c*0.6],[x+c+a*1.6,Y+h+0.1,z+c*0.6+b*1.6],0.035,FE,5);pzCaja("PZ_MET",x+c+a*1.8,Y+h,z+c*0.6+b*1.8,0.22,0.12,0.5,Math.atan2(a,b),FE);}
+      for(;t<L;t+=cl===0?46:34){const l=poste.length%2?1:-1,o=w/20+0.9,x=ax+u*t-v*l*o,z=az+v*t+u*l*o;if(ljEn([-955,893,-434,394],x,z)&&ljD(x,z)>0.3&&libre(x,z,0.5))poste.push([x,z,v*l,-u*l,calle]);else poste.push(0);}t-=L;}}
+  poste.forEach((p,i)=>{if(!p||R()<0.12)return;const [x,z,a,b]=p,h=7;pzChoca(x,Y,z,0.3,h,0.3);if(SIN_DIBUJO)return;const c=V()<0.1?1.6:0;punta[i]=[x+c,Y+h,z+c*0.6];ljBarra([x,Y,z],[x+c,Y+h,z+c*0.6],0.11,"r|"+hx(0x77746c));pzBarra("PZ_MET",[x+c,Y+h-0.3,z+c*0.6],[x+c+a*1.6,Y+h+0.1,z+c*0.6+b*1.6],0.035,FE,5);pzCaja("PZ_MET",x+c+a*1.8,Y+h,z+c*0.6+b*1.8,0.22,0.12,0.5,Math.atan2(a,b),FE);});
+  if(!SIN_DIBUJO)ljCables(poste,punta);
   const cerca=(x,z)=>{let m=1e9,q=null;for(const [w,,P] of MAIPU_LEJOS.calles)for(let i=0;i+3<P.length;i+=2){const d=segDist(x,z,P[i]/10,P[i+1]/10,P[i+2]/10,P[i+3]/10);if(d<m){m=d;const L=Math.hypot(P[i+2]-P[i],P[i+3]-P[i+1])||1;q=[(P[i+2]-P[i])/L,(P[i+3]-P[i+1])/L,w/20];}}return q;};
   const L=(A,f)=>{for(let i=0;i<A.length;i+=2)f(A[i]/10,A[i+1]/10);};
   if(!SIN_DIBUJO)L(MAIPU_LEJOS.cruces,(x,z)=>{const [u,v,r]=cerca(x,z);for(let s=-r+0.5;s<r;s+=1)if(V()>0.12)tira(x-v*s,z+u*s,u,v,1.6,0.25,0.022);});
