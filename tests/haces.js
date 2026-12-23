@@ -45,6 +45,8 @@ const dir = path.resolve(__dirname, '..');
       R.alSol = ver(A); R.aLaSombra = ver(S); scene.remove(w);
       // 7. perillas: en 0 no se calcula; en calidad baja, tampoco; vuelve sola
       setPostFX('aire', 0); R.apagado = rtV === null; cuadro(); setPostFX('aire', 50); R.vuelve = !!rtV; setQuality('bajo'); cuadro(); R.bajo = rtV === null && rtO1 === null; setQuality('medio'); cuadro(); R.medio = matAire.defines.NS + ',' + matAO.defines.CORTES; setQuality('alto'); cuadro(); localStorage.removeItem('cv_post');
+      // 8. tamaño raro de pantalla y la perilla del panel
+      setRes(1001, 563); cuadro(); R.raro = [rtV.width, rtV.height, rtO1.width].join(); POST_INP.aire[0].value = 0; POST_INP.aire[0].dispatchEvent(new Event('input')); R.perilla = rtV === null; AJUSTE_FABRICA.imagen(); R.fabrica = POSTFX.aire + ',' + !!rtV; cuadro();
       R.gl = renderer.getContext().getError(); return R;
     });
     console.log(JSON.stringify(R));
@@ -53,7 +55,7 @@ const dir = path.resolve(__dirname, '..');
     pide('sombra bajo el pie', R.nC === 1 && R.pie < 0.6 && R.pie < R.pieSin - 0.12); pide('el cuerpo no se mancha', Math.abs(R.pecho - R.pechoSin) < 0.03); pide('en el aire se suelta', R.enElAire > 0.85); pide('escondida no deja sombra', R.escondida === 0);
     pide('halo del farol', R.halo > 0.01 && R.halo > R.lejosDelHalo * 3); pide('halo tras un muro', R.haloTapado < R.halo * 0.35); pide('sombra que hace la lámpara', R.sombraLampara < R.ladoLampara - 0.08);
     pide('haz de la linterna', R.haz > 0.01 && R.fueraDelHaz < R.haz * 0.1 && R.hazLejos > 0.002); pide('el haz se corta en el muro', R.hazTrasMuro < R.hazLejos * 0.1);
-    pide('rayos de sol', R.alSol > 0.002 && R.aLaSombra < R.alSol * 0.6); pide('perillas', R.apagado && R.vuelve && R.bajo && R.medio === '10,2'); if (R.gl) errs.push('error de WebGL ' + R.gl);
+    pide('rayos de sol', R.alSol > 0.002 && R.aLaSombra < R.alSol * 0.6); pide('perillas', R.apagado && R.vuelve && R.bajo && R.medio === '10,2'); pide('tamaño y panel', R.raro.startsWith('500,281,') && R.perilla && R.fabrica === '50,true'); if (R.gl) errs.push('error de WebGL ' + R.gl);
   } catch (e) { errs.push(e.message); }
   console.log([...new Set(errs)].join('\n') || 'haces OK'); await b.close(); s.close(); process.exit(errs.length ? 1 : 0);
 })();
