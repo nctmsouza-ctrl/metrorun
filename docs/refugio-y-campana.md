@@ -58,7 +58,7 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla en `js/juego/luz-vista.js`. Probar directo, solo: `?mision=voto` (parte en el tablero con la torre ganada; no toca la partida guardada). Pruebas: `node tests/primera-hora.js`, `node tests/red-primera-hora.js`.
 
 ### «Último turno» (en bruto, hecha, por jugar)
-Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01. Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
+Se abre al ganar la torre médica; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01 o caminando por la vía hacia esa boca (`conBoca`). Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
 1. **Túnel y sitio:** 150 m hasta el tren varado, cercado por Los Topos (6); con la mitad abajo llegan Pesadillas. Después se abre la cabina.
 2. **Escolta:** don Washington camina a PM-01 si hay alguien cerca. Si cae, se levanta con E; si muere, se repite desde la cabina.
 3. **En el refugio pide:** despejar tres derrumbes (mantener E; cada uno llama una ola; jugando solo ayuda una cuadrilla del refugio) y traer la zapata colectora del campamento de Los Topos (7), al fondo.

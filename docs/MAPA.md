@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 112 KB, 1197 líneas
+## js/config.js — 113 KB, 1198 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -701,9 +701,9 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 9 KB, 92 líneas
+## js/mundo/tunel-l5.js — 10 KB, 93 líneas
 _muros, techo y cierres_
-`CN_:6` `tunelArma:10` `TELA:52` `tunelVia:76`
+`CN_:6` `tunelArma:10` `TELA:52` `tunelVia:77`
 
 ## js/mundo/metro-base.js — 27 KB, 560 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
@@ -1084,9 +1084,9 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:91` `redPasoMisiones:97` `misionesFoto:131` `misionesVer:146`
 
-## js/core/red-ciclo.js — 13 KB, 206 líneas
+## js/core/red-ciclo.js — 13 KB, 207 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:21` `pmDestino:23` `CIR:29` `caidoDist:31` `alijoPaga:39` `SALAS:41` `alijoGasta:44` `alijoMejora:49` `alijoNuevo:55` `cicloKilos:69` `redCae:77` `municionPasa:97` `cicloUsar:112` `redPasoCiclo:158`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:159`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1242,9 +1242,9 @@ _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:68` `updTopos:86`
 
-## js/juego/conductor-vista.js — 18 KB, 221 líneas
+## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
-`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `updConductor:183` `conTren:210`
+`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
 ## js/juego/zonas-vista.js — 6 KB, 103 líneas
 _al hablarle a alguien: true si era para entregarle la misión_

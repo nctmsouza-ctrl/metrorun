@@ -25,8 +25,8 @@ const RUBEN_GUION={
   luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},
   luz_vuelta:{txt:"Mira cómo quedó. Ahora se ve toda la mugre que teníamos."},
   // misión 2, «Último turno»: el conductor (conductor-vista.js). Solo escritas
-  asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren por el final del andén."},
-  co_entra:{txt:"Ese golpeteo viene del tren varado, 150 metros adentro. Todavía le parpadea una baliza: síganla con la linterna y sin hacer ruido."},
+  asigna_conductor:{txt:"Alguien golpea los rieles en código, en el túnel poniente. O es un conductor, o es un ratón muy educado. Bajen a PM-01 y entren al túnel poniente, por la vía o por el final del andén."},
+  co_entra:{txt:"Ese golpeteo viene del tren varado, 150 metros adentro. Todavía le parpadea una baliza: síganla con la linterna. Los derrumbes se pasan por la derecha."},
   co_sitio:{urge:1,txt:"Los Topos. Acá siempre se dijo que son ladrones, y no se me ocurrió dudarlo. Tienen cercada la cabina. Cúbranse."},
   co_ola:{urge:1,txt:"Con ese ruido despertaron al túnel. ¡Vienen por los dos lados!"},
   co_limpio:{txt:"No se mueve nadie más. Abran la cabina, con cariño."},
