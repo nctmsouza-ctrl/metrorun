@@ -17,7 +17,7 @@ const introPitch=()=>FP?0:0.22,_iq=new THREE.Quaternion(),_ic=new THREE.Vector3(
 const _cS=(v,f,l,y)=>cineS(INT.O,f,l,y,v),INT_OJOS=(f,l,y)=>{cineDe(CUERPO.head,0,0.13,-0.09,_ic);_cS(_im,f,l,y);};
 const INT_PLANO=[
   {de:0,foco:"el",abre:7,pov:1,cam(t){ // tendido: mis botas, la arena, y allá al fondo lo que viene. Ella entra corriendo
-    const v=suave((t-2.3)/1.1),r=cineRemece(t);INT_OJOS(-6,0.2,2.6);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,0.82*v);_im.y-=0.03;return[lerp(74,58,suave(t/6)),0.13+0.05*Math.sin(t*0.8)+0.05*r,0.004+0.012*Math.abs(r)];}},
+    const v=suave((t-2.3)/1.1),r=cineRemece(t);INT_OJOS(-6,0.2,2.6);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,(0.82+0.13*suave((t-3.1)/0.6))*v);_im.y+=0.1*v-0.03;return[lerp(74,58,suave(t/6)),0.13+0.05*Math.sin(t*0.8)+0.05*r,0.004+0.012*Math.abs(r)];}},
   {de:7,foco:"el",abre:3,negro:1,cam(t,k){ // de mi mano caída en la arena, hacia arriba y atrás
     const u=suave(k);_cS(_ic,lerp(2.1,6.6,u),lerp(-1.15,-2.4,u),lerp(0.24,2.7,u*u));_cS(_im,lerp(0.4,-7,u),lerp(0.3,0.2,u),lerp(0.6,3.1,u));return[lerp(38,54,u),0.02,0.006];}},
   {de:10.6,foco:"el",abre:9,negro:1,cam(t,k){const u=suave(k);_cS(_ic,2.42-0.1*u,-0.72,0.62+0.06*u);_cS(_im,1.12,0.34,0.72-0.05*u);return[37-3*u,-0.02,0.005];}},
@@ -101,6 +101,7 @@ const INT_CERCA=camera.near;
 function introLente(fov,cerca){if(Math.abs(camera.fov-fov)>0.01||camera.near!==cerca){camera.fov=fov;camera.near=cerca;camera.updateProjectionMatrix();}}
 function introMira(dt,antes=INT.t-dt){
   const t=INT.t,pasa=s=>t>=s&&antes<s,G=introArma(),O=INT.O=cineEsc(IP.x,IP.z,INT_.despierta.giro),E=introCuerpo("el",introElenco().lider,2),fx=O.f[0],fz=O.f[1],i=introPlano(t),Pl=INT_PLANO[i],corte=INT.toma!==i;INT.toma=i;INT.g.el=E;
+  CP_.giro=clamp(dt,0.004,0.1)*13; // tope de giro del codo en este cuadro
   CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;
   /* ella: hasta que se para manda cineElisa; después, la animación de siempre */
   const cae=t>=INT_CAE,q=introElias(t),q2=introElias(t+0.12),vel=t<CT.para+0.9||cae?0:Math.hypot(q2.x-q.x,q2.z-q.z)/0.12,ellos=Math.atan2(fx,fz);
@@ -119,7 +120,8 @@ function introMira(dt,antes=INT.t-dt){
   if(t>37.65&&!cae){ // la prende contra el pecho y la alza con todo el brazo
     E.K.player.updateMatrixWorld(true);const u=suave((t-38.15)/0.35),v=suave((t-38.5)/0.3),Q=E.K.chest.getWorldQuaternion(new THREE.Quaternion()),en=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(Q);
     const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
-  }
+    const L=E.K.armL;G.brazoB=[L.sh,L.el,L.wr].map(o=>o.quaternion.clone());
+  }else if(cae&&t<INT_CAE+0.3&&G.brazoB){const w=1-suave((t-INT_CAE)/0.3),L=E.K.armL;[L.sh,L.el,L.wr].forEach((o,i)=>o.quaternion.slerp(G.brazoB[i],w));} // el golpe le baja el brazo, no se lo cambia de sitio
   introCuadrilla(t,dt);introCosas(t,E,dt);
   // su bengala: la prende, la alza y, cuando la alcanzan, rueda sola por el suelo
   const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>38;
@@ -137,7 +139,7 @@ function introMira(dt,antes=INT.t-dt){
   // al final la toma se funde con la cámara de juego, que updCamera ya dejó puesta: por detrás, o entrando a mis ojos si se juega en primera persona
   const fin=suave((t-48.2)/1.15);if(t>46){cam.yaw=INT_.despierta.giro;cam.pitch=introPitch();}if(fin>0){_iv.copy(camera.position);_iq.copy(camera.quaternion);}
   camera.position.copy(_ic);camera.lookAt(_im);camera.rotateZ(gira);const lente=lerp(fov,FP?78:fov,fin);
-  if(fin>0){camera.position.lerp(_iv,fin);camera.quaternion.slerp(_iq,fin);if(FP&&fin>0.72){player.visible=false;for(const k of ["filtro","radio"])if(INT.g[k])INT.g[k].visible=false;}}introLente(lente,Pl.pov?(t>15?0.04:0.3):INT_CERCA);camera.updateMatrixWorld();
+  if(fin>0){camera.position.lerp(_iv,fin);camera.quaternion.slerp(_iq,fin);if(FP&&fin>0.72){player.visible=false;for(const k of ["filtro","radio"])if(INT.g[k])INT.g[k].visible=false;}}introLente(lente,Pl.pov?0.04:INT_CERCA);camera.updateMatrixWorld();
   if(Pl.pov)CUERPO.head.scale.setScalar(1e-3); // desde mis ojos no se ve mi propia cabeza
   introLuces(t,i);
   /* el foco: en un corte salta de una; dentro de la toma se mueve suave */

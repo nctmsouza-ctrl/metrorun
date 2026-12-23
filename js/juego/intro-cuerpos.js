@@ -40,10 +40,11 @@ function cinePierna(K,s,P){
 }
 // el codo queda afuera y el brazo no cruza el tronco; si la mano no alcanza el giro pedido, cede la muñeca y el punto de la palma llega igual (por eso las tres pasadas)
 function cineBrazo(K,s,M){
-  const q=cineMano(s,M.d,M.n,_cpQ[4]),c=M.corre||CP_.palma,A=s>0?K.armR:K.armL,W=_cpV[7],real=_cpQ[6].copy(q);
+  const q=cineMano(s,M.d,M.n,_cpQ[4]),c=M.corre||CP_.palma,A=s>0?K.armR:K.armL,W=_cpV[7],F=(K.cineF||(K.cineF={1:{e:new THREE.Vector3(),va:new THREE.Vector3()},[-1]:{e:new THREE.Vector3(),va:new THREE.Vector3()}}))[s],real=_cpQ[6].copy(q);
+  if(F.t!==INT.t){F.t=INT.t;F.e.copy(F.va);F.max=CP_.giro;}
   for(let i=0;i<3;i++){
     W.set(-s*c[0],-c[1],-c[2]).multiplyScalar(K.player.scale.x).applyQuaternion(real);W.subVectors(M.c,W);
-    tirAlcanza(K,s,W,q,M.codo||[0.7,-0.6,0.35],1,K.torso,0.12);A.wr.getWorldQuaternion(real);
+    tirAlcanza(K,s,W,q,M.codo||[0.7,-0.6,0.35],1,K.torso,0.12,F);A.wr.getWorldQuaternion(real);
   }
   if(M.dedos)MANOS.pide(K,s,M.dedos,1);
 }
@@ -77,7 +78,10 @@ const cineDe=(o,x,y,z,v=new THREE.Vector3())=>{o.updateWorldMatrix(true,false);r
 
 /* ---- horas de los gestos ---- */
 const CT={llega:2.2,filtro:11,saca:12.1,suyo:12.7,suelta:13.6,pone:14.6,clic:15.1,jeringa:16.8,tapa:17.9,alza:18.45,pincha:19.2,fuera:21.2,radio:22.6,entrega:24.4,cierra:25,para:27.2,meParo:45.2,giro:47.3,suelto:48.7};
-const cineRemece=t=>t>3.6&&t<6.2?Math.sin((t-3.6)*12.5)*Math.sin((t-3.6)/2.6*Math.PI):0; // cuando me agarra del chaleco y me sacude
+// me agarra del chaleco y me sacude: tres tirones disparejos, secos al subir y sueltos al caer. Después, dos palmadas en la mejilla. 0 quieto, 1 lo más arriba
+const cineTiron=u=>u<0?0:u<0.11?suave(u/0.11):Math.exp(-(u-0.11)*5.5)*Math.cos((u-0.11)*8.5);
+const cineRemece=t=>t>3.6&&t<6.4?cineTiron(t-3.7)+0.75*cineTiron(t-4.22)+1.1*cineTiron(t-4.62):0;
+const cinePalmada=t=>[5.62,5.94].reduce((m,q)=>m+Math.sin(Math.PI*clamp((t-q)/0.24,0,1)),0);
 
 /* ---- yo ---- O: mi escenario · n: 0 soy yo; los demás, tirados igual pero cada uno a su manera */
 function cineYo(K,O,t,n=0){
@@ -92,6 +96,9 @@ function cineYo(K,O,t,n=0){
   const P={h,q,sp:[-0.13-0.2*sube+0.42*ag+aire*0.6-0.16*tos-0.05*alza,0.04*r,0.02*lado],ch:[-0.15-0.22*sube+0.34*ag+aire-0.16*tos-0.08*alza-0.1*susto,0.06*r,0.07*r]};
   const cae=1-Math.max(alza,sube,ag*0.6); // la cabeza vencida: se va de lado y rueda cuando lo sacuden
   P.nk=[0.16*cae-0.18*alza+0.3*ag-0.2*tos,0.2*cae*lado+0.12*r,0.05*r];P.hd=[0.2*cae-0.2*alza+0.42*ag-0.25*tos+0.03*br*sube,0.42*cae*lado+0.2*r,0.14*cae*lado];
+  if(!n&&t<7){ // cuelga de sus manos: el pecho sube con el tirón y la cabeza llega tarde
+    const ta=cineRemece(t-0.1),pm=cinePalmada(t-0.2);P.sp[0]-=0.07*r;P.ch[0]-=0.17*r;P.nk[0]+=0.26*ta;P.hd[0]+=0.2*ta;P.hd[1]-=0.2*pm;P.nk[1]-=0.1*pm;
+  }
   if(!n&&t>3&&t<pi&&!alza){P.mira=null;}
   if(sube>0){P.mira=n?S(-8,0,2):t<29.6?_cpV[11].copy(INT.g.cara||S(0.9,0.7,0.9)):cineMiraA(t);P.miraW=sube;}
   // piernas: una estirada y vencida hacia afuera, la otra recogida; con la aguja patean; despiertas, empujan la arena
@@ -141,7 +148,7 @@ function cineElisa(K,O,t){
   // la cadera: llega deslizándose de rodillas; se echa encima para el filtro y la aguja
   const enc=cineEn(t,3.3,6.6,0.5)*0.6+cineEn(t,12,13.1,0.35)*0.75+cineEn(t,14,15.7,0.5)+0.1*Math.abs(r),alza=cineEn(t,CT.alza,CT.pincha,0.4),cae=s((t-CT.pincha+0.13)/0.15)*(1-s((t-CT.fuera)/0.7)),da=s((t-CT.radio-0.3)/0.9);
   const l=lerp(2.9,0.66,lleg)-0.05*enc-0.1*cae-0.06*da,h=S(1.12+0.02*b-0.05*da,l,0.44+0.05*alza-0.03*cae+0.1*(1-lleg)+0.008*b);
-  const inc=0.34+0.34*enc-0.3*alza+0.5*cae+0.16*da+0.012*b,dir=D(cineK(t,[[0,0.05],[7,0.12],[13,0.1],[CT.jeringa,-0.12],[CT.radio,-0.12],[CT.para,-0.1]])[0],-1,0);
+  const inc=0.34+0.34*enc-0.3*alza+0.5*cae-(t<7?0.17*cineRemece(t+0.04):0)+0.16*da+0.012*b,dir=D(cineK(t,[[0,0.05],[7,0.12],[13,0.1],[CT.jeringa,-0.12],[CT.radio,-0.12],[CT.para,-0.1]])[0],-1,0);
   const q=cineGiro(new THREE.Vector3(dir.x*Math.sin(inc*0.35),Math.cos(inc*0.35),dir.z*Math.sin(inc*0.35)),dir);
   const cara=cineDe(Y.head,0,0.1,-0.1),pecho=cineDe(Y.chest,0,0.09,-0.13),P={h,q,sp:[-inc*0.6,0.05*b,0.03*r],ch:[-inc*0.65+0.02*b,0.04*r-0.1*cae,-0.04*r],mira:cara};
   // rodilla derecha en la arena, pie izquierdo plantado del lado de mi cadera
@@ -158,7 +165,10 @@ function cineElisa(K,O,t){
   const agarra=cineEn(t,3.2,6.4,0.35),chal=cineDe(Y.chest,0.075,0.13,-0.15);
   P.L=Me({c:hom.clone().lerp(chal,agarra),d:D(0.35,-0.9,-0.2),n:D(-0.1,-0.2,-1),dedos:agarra>0.5?"puno":"sosten"});
   P.R=Me({c:mej.clone(),d:cineD(O,-0.05,-0.85,-0.45),n:D(-0.35,-0.45,-0.75),dedos:"sosten"});
-  if(t<7){const k=1-s((t-2.8)/0.6);P.R.c.lerp(S(1.35,l-0.35,0.7),k);P.L.c.lerp(S(1.0,l-0.35,0.62),k);const c=cineEn(t,3.1,5.4,0.35),c2=cineDe(Y.chest,-0.05,0.15,-0.15);P.R.c.lerp(c2,c);if(c>0.5)P.R.dedos="puno";}
+  if(t<7){const k=1-s((t-2.8)/0.6);P.R.c.lerp(S(1.35,l-0.35,0.7),k);P.L.c.lerp(S(1.0,l-0.35,0.62),k);const c=cineEn(t,3.1,5.4,0.35),c2=cineDe(Y.chest,-0.05,0.15,-0.15);P.R.c.lerp(c2,c);if(c>0.5)P.R.dedos="puno";
+    // los codos se abren al tirar y caen al soltar; la muñeca se dobla con el peso; la palmada sale de la mano, no del hombro
+    P.R.codo=[0.9,-0.55+0.4*r,0.25+0.2*r];P.L.codo=[0.85,-0.65+0.35*r,0.25+0.2*r];P.R.d.y+=0.3*r*c;P.R.d.normalize();P.L.d.y+=0.35*r*agarra;P.L.d.normalize();
+    const pm=cinePalmada(t);P.R.c.addScaledVector(P.R.n,-0.1*pm);P.R.d.addScaledVector(P.R.n,-0.45*pm).normalize();}
   // el filtro: la derecha tuerce el muerto y lo bota; va por el suyo; la izquierda me levanta la nuca; lo calza y tuerce
   if(t>=10.6&&t<CT.jeringa){
     const Bo=cineDe(Y.head,0,0.075,-0.175),Bs=cineDe(K.head,0,0.075,-0.185),sf=new THREE.Vector3(0,0,-1).applyQuaternion(K.head.getWorldQuaternion(_cpQ[1])),lat=D(0.1,-1,0.05);
