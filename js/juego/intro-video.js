@@ -33,8 +33,8 @@ function introVideo(va){
   if(IV_.mal||IV_.ve<0&&(v.readyState<3||v.seeking&&v.readyState<4)){v.style.opacity=0;return;}
   const d=q.s-v.currentTime;v.volume=clamp(AUD_MUTED?0:AUD_VOL,0,1);
   if(Math.abs(d)>0.35){if(!v.seeking)v.currentTime=q.s;}else v.playbackRate=clamp(1+d*0.6,0.9,1.1); // el mismo reloj que la escena
-  if(quieto)v.pause();else if(v.paused&&!IV_.parte){IV_.parte=true;v.play().catch(e=>{if(e&&e.name==="NotAllowedError"){v.muted=true;}else if(e&&e.name==="NotSupportedError")IV_.mal=true;}).finally(()=>{IV_.parte=false;});}
-  if(v.currentTime>q.p.desde+q.p.dura-0.03)v.pause(); // si el juego se trabó, que no muestre la parte que sigue
+  const fin=v.ended||v.currentTime>q.p.desde+q.p.dura-0.04; // se queda en el último cuadro: ni muestra la parte que sigue ni vuelve a empezar
+  if(quieto||fin)v.pause();else if(v.paused&&!IV_.parte){IV_.parte=true;v.play().catch(e=>{if(e&&e.name==="NotAllowedError"){v.muted=true;}else if(e&&e.name==="NotSupportedError")IV_.mal=true;}).finally(()=>{IV_.parte=false;});}
   IV_.ve=q.s;v.style.opacity=1;introOjos(q.p.negro?clamp((q.s-q.p.desde)/q.p.negro,0,1):1);intMascara.style.opacity=0;
   introSordo(1);if(INT.sordo)INT.sordo.frequency.value=10; // los ruidos de la escena de abajo no se oyen: el video trae los suyos
   let f="";for(const [s,x] of INT_CINE_VIDEO)if(q.s>=s&&s>=q.p.desde)f=typeof x==="function"?x():x;if(intDice.textContent!==f)intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));
