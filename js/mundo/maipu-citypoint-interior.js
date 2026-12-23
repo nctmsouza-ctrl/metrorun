@@ -8,22 +8,24 @@ const CP_HALL=[-56.4,113.6,-50.9,138.1];
 const CP_PLANTA=[null,[[CP_W+0.3,CP_S+0.3,CP_P,CP_N-0.3],[CP_P,CP_S+0.3,CP_E-0.3,CP_A-0.3],[CP_P,CP_B+0.3,CP_E-0.3,CP_N-0.3]],[[CP_W+0.3,CP_S+0.3,CP_P,CP_N-0.3],[CP_P,CP_S+0.3,CP_E-0.3,CP_A-0.3],[CP_P,CP_B+0.3,CP_E-0.3,CP_N-0.3]],
   ...[3,4,5,6].map(()=>[[CP_TW+0.3,CP_TS+0.3,CP_TE-0.3,CP_TN-0.3]])];
 const CP_VESC=[-62.1,108.6,-57.9,111.6],CP_VMEC=[-73.7,129.15,-64,130.65];
+// entre el quinto y el último nivel la escala está tapada: se sube por la losa que cayó sobre la oficina de abajo (cpCaida). CP_VCAE: el hoyo que dejó arriba
+const CP_VCAE=CP_HOYO,CP_CAE=[-88.6,121.1,-81.8,122.7];
 function cpTrozos(r,H){return rectMinus(r[0],r[2],r[1],r[3],H.map(h=>({a0:h[0],a1:h[2],y0:h[1],y1:h[3]}))).map(q=>[q[0],q[2],q[1],q[3]]);}
 /* ---- detalle (lo arma la unidad principal): losas, escalas y todo lo que no es un recinto ---- */
 function* cityPointDetalle(){const C=CPC;pyFr();PY=0;
   for(let p=0;p<7;p++){const y=CP_F[p],yc=cpCielo(p);
     // losa (siempre a la vista: es el cielo de abajo) con sus choques
-    ACH="";if(p>1){const H=p===2?[CP_VESC,CP_VMEC]:[CP_VESC];for(const r of CP_PLANTA[p])for(const q of cpTrozos(r,H)){pyBC("conc",...q,y-CP_LOSA,y,C.blanco,4|8);}}
+    ACH="";if(p>1){const H=p===2?[CP_VESC,CP_VMEC]:p===6?[CP_VESC,CP_VCAE]:[CP_VESC];for(const r of CP_PLANTA[p])for(const q of cpTrozos(r,H)){pyBC("conc",...q,y-CP_LOSA,y,C.blanco,4|8);}}
     ACH="@m"+p;const suelo=p===0?[[CP_SUB[0],CP_SUB[1],CP_SUB[2],CP_SUB[3]],[CP_PASO[0],CP_PASO[1],CP_FOSO[2],CP_FOSO[3]]]:CP_PLANTA[p];
-    for(const r of suelo){const H=p===2?[CP_VESC,CP_VMEC]:p>2?[CP_VESC]:[];for(const q of cpTrozos(r,H))pyPlano(p<3?"pybal":"pyter",...q,y+0.002,true,C3(p===0?0xb8b5ad:p<3?0xcdc8bd:0xd0d2ce));}
-    for(const r of p===0?[[CP_SUB[0],CP_SUB[1],CP_SUB[2],CP_SUB[3]],CP_PASO]:CP_PLANTA[p]){const H=p===1?[CP_VMEC,CP_VESC]:p>1&&p<6?[CP_VESC]:[];for(const q of cpTrozos(r,H))pyPlano("pint",...q,yc-0.004,false,C3(p===0?0x8c8a84:0xd4d1c8));}
+    for(const r of suelo){const H=p===2?[CP_VESC,CP_VMEC]:p===6?[CP_VESC,CP_VCAE]:p>2?[CP_VESC]:[];for(const q of cpTrozos(r,H))pyPlano(p<3?"pybal":"pyter",...q,y+0.002,true,C3(p===0?0xb8b5ad:p<3?0xcdc8bd:0xd0d2ce));}
+    for(const r of p===0?[[CP_SUB[0],CP_SUB[1],CP_SUB[2],CP_SUB[3]],CP_PASO]:CP_PLANTA[p]){const H=p===1?[CP_VMEC,CP_VESC]:p===5?[CP_VESC,CP_VCAE]:p>1&&p<6?[CP_VESC]:[];for(const q of cpTrozos(r,H))pyPlano("pint",...q,yc-0.004,false,C3(p===0?0x8c8a84:0xd4d1c8));}
     yield;pyFr();}
   // pilares: súper, tiendas y comidas
   for(const p of [0,2]){ACH="@m"+p;for(const [e,n] of CP_COL){pyBC("pint",e-0.3,n-0.3,e+0.3,n+0.3,CP_F[p],cpCielo(p)-0.01,C3(0xd8d5cc));pyB("pygra",e-0.32,n-0.32,e+0.32,n+0.32,CP_F[p],CP_F[p]+0.9,C.granito);}}
   // paso desde la bajada: dintel rojo y reja a medio subir
   ACH="@m0";{const F=pySal("e",CP_FOSO[0]);F(127.4,131.4,-1.5,-0.4,0.01,0.12,"lac",C.rojo);F(128.6,130.2,-1.15,-0.75,0.12,0.14,"lac",C.blanco);F(127.4,131.4,-1.75,-1.5,-0.1,0.0,"pycor",C.zinc);}
   yield;pyFr();
-  ACH="";cpEscala(CP_ESC,CP_ASC[3],CP_F,1,CP_T-0.35);yield;pyFr();cpMecanica();yield;pyFr();
+  ACH="";cpEscala(CP_ESC,CP_ASC[3],CP_F,1,CP_T-0.35);yield;pyFr();cpMecanica();yield;pyFr();cpTrancas();yield;pyFr();cpCaida();yield;pyFr();
   // medianeras pintadas por dentro
   for(const p of [1,2]){ACH="@m"+p;const y=CP_F[p],t=cpCielo(p),b=C3(0xd9d5cc);pyCara("pint","n",CP_S+0.305,CP_W+0.3,CP_E-0.3,y,t,b);pyCara("pint","s",CP_N-0.305,CP_W+0.3,CP_E-0.3,y,t,b);pyCara("pint","e",CP_W+0.305,CP_S+0.3,CP_N-0.3,y,t,b);}
   for(let p=3;p<7;p++){ACH="@m"+p;const y=CP_F[p],t=cpCielo(p);pyCara("pint","s",CP_TN-0.305,CP_TW+0.3,CP_TE-0.3,y,t,C3(0xdcdad2));}
@@ -59,6 +61,29 @@ function cpMecanica(){const C=CPC,[e0,n0,e1,n1]=CP_MEC,a=CP_F[1],b=CP_F[2],N=20,
   // baranda del vacío en el nivel de comidas
   const y=b,[v0,w0,v1,w1]=CP_VMEC,B=(x0,z0,x1,z1)=>{const hz=x1-x0>z1-z0;pyB("pygra",x0-(hz?0:0.05),z0-(hz?0.05:0),x1+(hz?0:0.05),z1+(hz?0.05:0),y,y+0.12,C.granito);pyB("glass",x0-(hz?0:0.012),z0-(hz?0.012:0),x1+(hz?0:0.012),z1+(hz?0.012:0),y+0.12,y+1,C.vidrio);pyB("cromo",x0-(hz?0:0.03),z0-(hz?0.03:0),x1+(hz?0:0.03),z1+(hz?0.03:0),y+1,y+1.06,C.zinc);pyCol(x0-0.05,z0-0.05,x1+0.05,z1+0.05,y,y+1.06);};
   ACH="@m2";B(v0,w0,v1,w0);B(v0,w1,v1,w1);B(v1,w0,v1,w1);ACH="";}
+/* ---- la escala fácil está cortada en dos partes ---- en la calle, Catalina la trancó por dentro (rescates.js): se sube por la mecánica a las comidas. Antes del último nivel, se vino abajo */
+function cpTrancas(){const C=CPC,R=aRand(1187),[e0,n0,e1]=CP_ESC,y=CP_F[1],D=MDC;
+  // estante volcado contra el vano, camilla de canto y escritorio atravesados
+  pyCol(e1-1.05,n0+0.62,e1-0.1,n0+2.66,y,y+2.2);
+  pyB("met",e1-0.55,n0+0.72,e1-0.14,n0+2.58,y,y+1.05,D.acero);for(const h of [0.28,0.56,0.84])pyB("dark",e1-0.139,n0+0.78,e1-0.135,n0+2.52,y+h,y+h+0.02,C.negro);
+  pyB("wood",e1-0.95,n0+0.7,e1-0.16,n0+2.3,y+1.06,y+1.12,D.madera);for(const n of [n0+0.75,n0+2.15])pyB("wood",e1-0.9,n,e1-0.2,n+0.06,y+1.12,y+1.75,D.madera);
+  pyB("cuero",e1-0.42,n0+0.9,e1-0.2,n0+2.6,y+1.2,y+1.95,D.piel);pyB("met",e1-0.46,n0+0.86,e1-0.42,n0+2.62,y+1.16,y+2.0,D.acero);
+  for(let i=0;i<5;i++){const n=n0+0.75+R()*1.4,h=0.18+R()*0.2;pyB("caj",e1-0.95+R()*0.2,n,e1-0.6,n+0.42,y+i%2*0.35,y+i%2*0.35+h,C3(0xa98a5c));}
+  // último tramo: losa y peldaños caídos hasta el nivel de arriba
+  const a=CP_F[5],A=[n0+0.1,n0+1.56],x0=e0+1.5,x1=e0+4.45;pyCol(x0,A[0],x1,A[1],a,CP_F[6]-0.05);
+  for(let i=0;i<34;i++){const t=R(),e=x0+t*(x1-x0-0.5),n=A[0]+R()*(A[1]-A[0]-0.45),b=a+(1-t)*1.7+R()*(1.5-t*0.6),q=0.28+R()*0.34;pyB("conc",e,n,Math.min(x1,e+q*1.3),Math.min(A[1],n+q),b,b+q*0.7,cmul(C.horm,0.6+R()*0.4));}
+  for(const k of [0,1,2]){const e=x1-0.25-k*0.85,b=a+k*0.75;lq("conc",pyP3(e,b,A[0]),pyP3(e,b,A[1]),pyP3(e-1.1,b+1.9,A[1]),pyP3(e-1.1,b+1.9,A[0]),cmul(C.horm,0.8-k*0.1));lq("conc",pyP3(e,b,A[1]),pyP3(e,b,A[0]),pyP3(e-1.1,b+1.9,A[0]),pyP3(e-1.1,b+1.9,A[1]),cmul(C.horm,0.5));}
+  for(let i=0;i<7;i++){const e=x0+0.3+R()*2.2,n=A[0]+R()*1.3,b=a+0.8+R()*1.6;aseg("met",pyP3(e,b,n),pyP3(e+(R()-0.2)*0.7,b+0.5+R()*0.5,n+(R()-0.5)*0.5),0.02,MDC.oxido);}}
+// el trozo de losa que cayó quedó inclinado: se sube como por una rampa, hacia el poniente
+function cpCaida(){const C=CPC,R=aRand(1188),[e0,n0,e1,n1]=CP_CAE,a=CP_F[5],b=CP_F[6],N=17,p=(e1-e0)/N,h=(b-a)/N;
+  for(let i=0;i<N;i++)pyCol(e0,n0,e1-p*i,n1,a+(i?h*i:0),a+h*(i+1)-(i===N-1?0.01:0));
+  const P=(t,n,d)=>pyP3(e1+(e0-e1)*t,a+(b-a)*t+d,n);lq("conc",P(0,n0,0.02),P(1,n0,0),P(1,n1,0),P(0,n1,0.02),cmul(C.horm,0.85));lq("conc",P(0,n1,-0.3),P(1,n1,-0.34),P(1,n0,-0.34),P(0,n0,-0.3),cmul(C.horm,0.5));
+  lq("conc",P(0,n0,-0.3),P(1,n0,-0.34),P(1,n0,0),P(0,n0,0.02),cmul(C.horm,0.65));lq("conc",P(1,n1,-0.34),P(0,n1,-0.3),P(0,n1,0.02),P(1,n1,0),cmul(C.horm,0.65));
+  // escombro que la sostiene, fierros en el borde del hoyo y trozos encima
+  for(let i=0;i<46;i++){const t=R(),e=e1+(e0-e1)*t,q=0.25+R()*0.4,y=a+(b-a)*t*R()*0.8,s=R()<0.5?n0-0.12:n1-q+0.12;pyB("conc",e,s,e+q*1.2,s+q,y,Math.min(y+q*0.7,a+(b-a)*t+0.02),cmul(C.horm,0.55+R()*0.45));}
+  for(let i=0;i<9;i++){const e=e0+0.3+R()*(e1-e0-0.8),t=(e1-e)/(e1-e0),n=n0+0.1+R()*1.2;pyB("conc",e,n,e+0.1+R()*0.12,n+0.1+R()*0.12,a+(b-a)*t-0.05,a+(b-a)*t+0.05,cmul(C.horm,0.7));}
+  const V=CP_VCAE;for(let i=0;i<14;i++){const k=i%2,e=V[0]+0.3+R()*(V[2]-V[0]-0.6),n=k?V[1]:V[3],s=k?1:-1;aseg("met",pyP3(e,b-0.12-R()*0.12,n),pyP3(e+(R()-0.5)*0.3,b-0.2-R()*0.5,n+s*(0.2+R()*0.25)),0.018,MDC.oxido);}
+  for(let i=0;i<4;i++){const n=V[1]+0.3+R()*1.6;aseg("met",pyP3(V[2],b-0.15,n),pyP3(V[2]-0.4-R()*0.4,b-0.2-R()*0.3,n+(R()-0.5)*0.3),0.018,MDC.oxido);}}
 /* ---- tabiques y frente de cada recinto ---- */
 function cpMarco(L,p){cpRecinto(L,CP_F[p],cpCielo(p)-0.004,p>2?[CP_TW+0.35,CP_TS+0.35,CP_TE-0.35,CP_TN-0.35]:p===0?[CP_SUB[0]+0.05,CP_SUB[1]+0.05,CP_SUB[2]-0.05,CP_SUB[3]-0.05]:[CP_W+0.35,CP_S+0.35,CP_E-0.35,CP_N-0.35],CP_LADOS[p+L[0]],p>2);}
 // ext = cara interior de la fachada (ahí no va tabique) · solo = lados que llevan tabique · clin = puertas de madera

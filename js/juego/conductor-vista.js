@@ -63,10 +63,10 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  filtroEmpezar();senalEmpezar();caceriaEmpezar();
-  if(q&&!enRed){const a=conPruebaEn(q);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
+  filtroEmpezar();senalEmpezar();caceriaEmpezar();rescatesEmpezar();
+  if(q&&!enRed){const a=conPruebaEn(q);rescPisoListo(a);conViaja(a[1]>-6,a);} // más abajo solo está el refugio
 }
-function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p)});} // y lo de Elisa, que va después
+function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),senal:senGuardado(SEN.p),resc:rescGuardado(RESCV.p)});} // y lo de Elisa, que va después
 // jugando solo, el paso entre el andén y el túnel (en red lo hace redPaso)
 function conViaja(entra,a){
   a=a||(entra?CON_ENTRA:[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI]);
@@ -179,12 +179,25 @@ function conGente(p,dt,metro){
   });
 }
 
+// caminando por la vía hacia el poniente se entra al túnel sin tecla. Si la misión no está abierta, o es la otra boca, se avisa en vez de dejarlos frente al derrumbe
+function conBoca(p,dt,metro){
+  CON.avisa=(CON.avisa||0)-dt;const B=CN_.boca;
+  if(!metro||paused||st.inmovil||st.hp<=0||st.y>B.y+3||st.y<B.y-1||st.x<B.x0||st.x>B.x1||p.fase===CON_FASE.prueba)return;
+  const di=t=>{if(CON.avisa<=0){CON.avisa=12;toast(t,"#ffcf8a",true);}};
+  if(st.z<B.desde){
+    if(!conAbierta())di("TÚNEL PONIENTE · PRIMERO, LA TORRE MÉDICA");
+    else if(!enRed)conViaja(true);
+    else if(pmDestino(st,4))red.usar=PM_USO+4;
+  }else if(st.z>B.sur&&conAbierta()&&p.fase!==CON_FASE.hecha)di("POR AQUÍ NO SE PASA · EL TREN ESTÁ POR LA OTRA BOCA");
+}
+
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updConductor(dt){
   const G=CON.g;if(!started||!G)return;
   const p=CON.p,F=CON_FASE,metro=enMetro(players[0]),aca=conDentro(st),t=performance.now()/1000;
   if(!enRed&&!paused){if(rubenCampana())conAbre(p,AVZ.a);for(const e of conPaso(p,dt,players))conSuceso(e);}
   if(!enRed)conCajas(p);trenCajas(p,ciclo.alijo,enRed?CON.tr:p.t);
+  conBoca(p,dt,metro);
   // mantener la tecla: al soltarla, o al alejarse, se avisa
   const M=CON.mano;if(M&&(paused||useCur!==M.u||!(keys.KeyE||gpPrev[12]))){CON.mano=null;conHace("suelta");}
   if(M&&(CON.puso-=dt)<=0){CON.puso=0.7;if(M.id!=="don")sfx("clava",{v:0.6});}

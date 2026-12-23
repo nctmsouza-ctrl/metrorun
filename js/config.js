@@ -404,13 +404,40 @@ const CONFIG = {
     miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
     llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó
+    ve: 14, atasco: 240,             // m a los que se la ve por primera vez · s buscando sin avanzar hasta que Rubén repite la última pista con otras palabras
+    guardia: { sale: 34, alto: 6, lejos: 30, vuelven: 600 }, // las del camino: m y m de altura a los que aparecen (el piso vecino) · s sin nadie cerca para irse · s que tardan en volver las que caen
     aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
     // sale: por dónde llegan las Pesadillas
     quienes: {
-      medica: { x: -13.5, y: 0.15, z: -160.5, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-4, -150], [-4, -169], [2, -159]],
-        paciente: { x: -12.65, z: -160.5 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
-        pide: "Hay una doctora en la farmacia de Chacabuco. Lleva días de turno. Ni la muerte le firma la salida.",
-        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cierren esa puerta, que vienen por la sirena del oxígeno.", va: "Hora de muerte, la que diga su reloj. Ya. Caminen ustedes adelante, yo los sigo." },
+      // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
+      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
+        paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
+        zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
+        // titulo y dice: lo que lee quien la encuentra · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared
+        pistas: [
+          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
+            dice: "Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. C. Desrosiers.",
+            ruben: "Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines." },
+          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
+            dice: "Le cambié las vendas. Todavía aguanta. Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.",
+            ruben: "La doctora pasó por los camarines. Iba a City Point por un cilindro, a las consultas de arriba de las tiendas." },
+          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
+            dice: "Tranqué la escala por dentro. Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. Golpee despacio.",
+            ruben: "La doctora trancó la escala de City Point. Hay que subir por las comidas. Está en el último piso, donde guardan los insumos." }],
+        // lo mismo con otras palabras, si llevan rato sin avanzar: [sin pistas, con la primera, con la segunda, con la tercera]
+        otra: [["La doctora atendía donde se compran los remedios, en Chacabuco. Miren los mesones: algo habrá dejado escrito.", "Al norponiente, la farmacia que da a la calle. Los doctores escriben hasta en las servilletas."],
+          ["Iba con una camilla a donde hay telón. Busquen atrás, donde se arreglan los artistas.", "Con un enfermo a cuestas no llegó lejos. ¿Ya vieron los camarines del Teatro?"],
+          ["Un cilindro de oxígeno, en las consultas que están encima de las tiendas. City Point, el que tiene la torre.", "City Point. Si una puerta no abre, lean lo que tenga pegado."],
+          ["Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.", "Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por ahí se sube."]],
+        yaVista: ["Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella."],
+        busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue con un paciente al Teatro, a los camarines.", "Buscaba oxígeno en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point, donde guardan los insumos."],
+        // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
+        guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
+          ["apretados", -50, 0.15, -119], ["atrasado", -62, 0.15, -105], ["atrasado", -46, 4.9, -116], ["apretados", -60, 4.9, -101], ["apretados", -53, 9.4, -119.5], ["atrasado", -40, 12.9, -102.5], ["atrasado", -28, 12.9, -112, 3],
+          ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
+          ["apretados", -56, 19.9, -119.5], ["atrasado", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
+        pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
+        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Hora de muerte, la que diga su reloj. Ya. Caminen ustedes adelante, yo los sigo." },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
         ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
@@ -936,6 +963,7 @@ const CONFIG = {
     x: 1500, z0: 560, medio: 6, alto: 5.4, largo: 236,          // el túnel va aparte del mapa, como la arena del duelo; se entra por el andén de PM-01
     camara: { medio: 13, largo: 34, alto: 7 },                  // la subestación del fondo: el campamento de Los Topos
     anden: { x: 4.2, y: -21.3, z: -120.5, r: 2.4 },             // por dónde se entra, en el andén poniente
+    boca: { x: 10.3, y: -22.4, z: -160, r: 30, desde: -131, sur: 0, x0: 6.2, x1: 14.4 }, // o caminando por la vía: pasado "desde" se entra solo · sur: pasado esto, es la boca equivocada
     tren: { lado: -2.9, d: 150, ancho: 2.6, coche: 17, coches: 2, alto: 3.5 },
     cabina: { lado: -0.6, d: 151.5, r: 2.2 },
     ve: 78, abandona: 40, espera: 25,   // m antes del tren en que aparecen los del sitio · s sin nadie en el túnel para que se deshaga · s que se esperan las últimas Pesadillas

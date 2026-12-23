@@ -9,10 +9,12 @@
 const RSC_=CONFIG.rescates,RESC_FASE={espera:0,ola:1,sigue:2,casa:3},RESC_PM=MAIPU_MAP.metroEntrance();
 const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],t:0,solo:0,miedo:0,calma:0,agacha:false};};
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
-const nuevoRescate=()=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)]))});
+// r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
+const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
 const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 // dónde hay que estar para hablarle; null si ahora no se puede
 function rescLugar(p,que,o){
+  if(que==="pista"){const L=rescPista(p,o);return L&&{x:L[1].x,y:L[1].y,z:L[1].z,r:2.1};}
   const q=que==="habla"&&p.on&&typeof o==="string"&&Object.hasOwn(p.q,o)?p.q[o]:null;
   return q&&(q.f===RESC_FASE.espera||q.f===RESC_FASE.sigue)?{x:q.x,y:q.y,z:q.z,r:2.4}:null;
 }
@@ -20,6 +22,7 @@ function rescGuia(q,j){q.de=j.id;q.rastro=[[j.st.x,j.st.y,j.st.z]];}
 // j ya está al lado (lo revisa quien llama). Devuelve lo que pasó, o null
 function rescUsar(p,j,que,o){
   if(!rescLugar(p,que,o))return null;
+  if(que==="pista")return rescLee(p,j,o);
   const q=p.q[o],C=RSC_.quienes[o];
   if(q.f===RESC_FASE.sigue){
     if(q.de===j.id){q.de=null;q.rastro=[];return{t:"queda",j,o,pide:true};}
@@ -28,7 +31,7 @@ function rescUsar(p,j,que,o){
   const n=C.n+RSC_.porJugador*(players.length-1),lvl=Math.max(...players.map(k=>k.prog.lvl));
   q.f=RESC_FASE.ola;q.t=q.solo=0;q.ola=[];
   for(let i=0;i<n;i++)for(let k=0;k<12;k++){
-    const [x,z]=C.sale[i%C.sale.length],e=spawnZombieAt(C.tipos[i%C.tipos.length],x+simRR(-3,3),z+simRR(-3,3),{lvl});
+    const [x,z,y]=C.sale[i%C.sale.length],m=C.disp||3,e=spawnZombieAt(C.tipos[i%C.tipos.length],x+simRR(-m,m),z+simRR(-m,m),{lvl,y});
     if(e){e.leash=RSC_.oyen;q.ola.push(e);break;}
   }
   rescLlama(q);
@@ -79,16 +82,17 @@ function rescSigue(q,o,dt,js,ev){
     else{const k=paso/l;q.x+=dx*k;q.y+=dy*k;q.z+=dz*k;paso=0;}
   }
 }
-// un paso; gente: los que ya viven en PM-01. Devuelve lo que pasó: libre, vuelve, queda, llega
+// un paso; gente: los que ya viven en PM-01. Devuelve lo que pasó: libre, vuelve, queda, llega, vista, atasco
 function rescPaso(p,dt,js,gente){
   const ev=[];if(!p.on)return ev;
   for(const o in p.q){
     const q=p.q[o];
-    if(gente.includes(o))q.f=RESC_FASE.casa;
-    else if(q.f===RESC_FASE.ola)rescOla(q,o,dt,js,ev);
+    if(gente.includes(o)){q.f=RESC_FASE.casa;continue;}
+    if(p.r[o])rescRastro(p,o,dt,js,ev);
+    if(q.f===RESC_FASE.ola)rescOla(q,o,dt,js,ev);
     else if(q.f===RESC_FASE.sigue)rescSigue(q,o,dt,js,ev);
   }
   return ev;
 }
-// lo que viaja por la red: {oficio: [fase, x, y, z, giro, quién lo guía (0: nadie), agachado]}
-const rescFoto=p=>p.on?Object.fromEntries(Object.entries(p.q).map(([o,q])=>[o,[q.f,...[q.x,q.y,q.z,q.g].map(v=>Math.round(v*100)/100),q.de||0,q.agacha?1:0]])):{};
+// lo que viaja por la red: {oficio: [fase, x, y, z, giro, quién lo guía (0: nadie), agachado, y si dejó rastro: sus pistas halladas, si ya la vieron]}
+const rescFoto=p=>p.on?Object.fromEntries(Object.entries(p.q).map(([o,q])=>[o,[q.f,...[q.x,q.y,q.z,q.g].map(v=>Math.round(v*100)/100),q.de||0,q.agacha?1:0,...(p.r[o]?[p.r[o].pistas,p.r[o].vista?1:0]:[])]])):{};

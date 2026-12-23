@@ -61,6 +61,7 @@ function tunelArma(){
   // derrumbes: solo el choque; el cascote lo dibuja conductor-vista.js
   const D=T.derrumbe;
   TUNEL.cajas=T.derrumbes.map(d=>Object.assign(addBox(conX((D.lado[0]+D.lado[1])/2),0,conZ(d),D.lado[1]-D.lado[0],D.alto,D.fondo,"b"),{movil:true})); // movil: no cuenta en redHuella
+  for(const d of T.derrumbes){ve(M-0.15,2.5,d,0.14,0.2,0.7,"e|"+hx(0xffc070));lightAt(0xffc070,conX(M-0.9),2.4,conZ(d),0.9);} // una lámpara marca el lado por donde se pasa
   // adentro no llueve ni entra el día
   for(const [m,d0,d1,y,l=0] of [[M,-0.5,L,T.alto],[C.medio,L,fin+0.5,C.alto],[T.via.medio,fin+0.5,fin+T.via.largo,T.via.alto,T.via.lado]]){const r={x0:T.x+l-m,x1:T.x+l+m,z0:conZ(d1),z1:conZ(d0),y0:-1,y1:y-0.1,kind:"tunel",name:"TÚNEL PONIENTE"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(r);else INTR.push(r);}
   mmAdd(T.x,conZ(L/2),2*M,L);mmAdd(T.x,conZ(L+C.largo/2),2*C.medio,C.largo);

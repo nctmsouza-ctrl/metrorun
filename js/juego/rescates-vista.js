@@ -5,6 +5,7 @@
 const RESCV={p:nuevoRescate(),c:{},calle:0,dicho:false}; // c: oficio -> {K, s} · calle: s que llevo en esta salida · dicho: Rubén ya habló en esta salida
 const rescDice=(o,frase)=>radio(frase,frase,"#d8cfae",OFI_[o].nombre.toUpperCase());
 function rescInstalar(){ // una vez, al crear las escenas. El punto de uso se mueve con él
+  rastroInstalar();
   for(const o in RSC_.quienes){
     const q=()=>RESCV.p.q[o],N=OFI_[o].nombre.toUpperCase();
     USE.push({get x(){return q().x;},get y(){return q().y;},get z(){return q().z;},r:2.4,height:2.5,propia:true,
@@ -32,9 +33,10 @@ function rescAlcanza(q,t=performance.now()/1000-RSC_.atraso){
 }
 function rescRed(r){
   RESCV.p.on=Object.keys(r).length>0;
-  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha]=r[o];Object.assign(q,{f,g,de:de||null,agacha:!!agacha});rescAnota(q,x,y,z);}
+  for(const o in r){const q=RESCV.p.q[o],[f,x,y,z,g,de,agacha,pistas,vista]=r[o];if(pistas&&RESCV.p.r[o])Object.assign(RESCV.p.r[o],{pistas,vista:!!vista});Object.assign(q,{f,g,de:de||null,agacha:!!agacha});rescAnota(q,x,y,z);}
 }
 function rescSuceso(e){
+  if(e.t==="pista"||e.t==="vista"||e.t==="atasco"){rastroSuceso(e);return;}
   const C=RSC_.quienes[e.o],N=OFI_[e.o].nombre.toUpperCase(),cerca=Math.hypot(RESCV.p.q[e.o].x-st.x,RESCV.p.q[e.o].z-st.z)<RSC_.oyen;
   if(e.t==="encuentra"){if(cerca)rescDice(e.o,C.ve);}
   else if(e.t==="libre"){if(cerca)rescDice(e.o,C.va);toast("LLEVA A "+N+" A PM-01","#83ffd7",true);}
@@ -50,10 +52,10 @@ function rescSuceso(e){
 // Rubén cuenta del primero que falta, una vez por salida
 function rescAvisa(dt){
   if(escenas.current!=="superficie"){RESCV.calle=0;RESCV.dicho=false;return;}
-  if(RESCV.dicho||(RESCV.calle+=dt)<RSC_.aviso||!rubenCampana())return;
+  if(RESCV.dicho||(RESCV.calle+=dt)<RSC_.aviso||!rubenCampana()&&!rescPrueba())return;
   RESCV.dicho=true;
   const o=Object.keys(RESCV.p.q).find(o=>RESCV.p.q[o].f===RESC_FASE.espera);
-  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue)){if(o==="medica"){rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
+  if(o&&!Object.values(RESCV.p.q).some(q=>q.f===RESC_FASE.sigue)){if(o==="medica"){if(RESCV.p.r[o].vista||rescEtapa(RESCV.p,o))rescRepite(o);else rubenDice("asigna_catalina");return;}const t=RSC_.quienes[o].pide;radio(t,t,"#ffcf8a","RUBÉN");}
 }
 // el que Catalina atendía: tendido en el suelo, bajo una sábana, con una vía que ya no corre
 function rescPaciente(C,q){
@@ -76,7 +78,8 @@ function updRescates(dt){
   if(!enRed&&!paused)for(const e of rescPaso(p,dt,players,ciclo.alijo.gente))rescSuceso({...e,mio:true});
   if(!paused||enRed)rescAvisa(dt);
   const calle=escenas.current==="superficie",M=RSC_.quienes.medica;
-  if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&!RESCV.paciente)RESCV.paciente=rescPaciente(M.paciente,M);
+  if(calle&&Math.hypot(M.x-st.x,M.z-st.z)<60&&Math.abs(M.y-st.y)<8&&!RESCV.paciente)RESCV.paciente=rescPaciente(M.paciente,M);
+  rastroPaso();if(RESCV.paciente)RESCV.paciente.visible=calle&&Math.abs(M.y-st.y)<8;
   for(const o in p.q){
     const q=p.q[o],v=RESCV.c[o],d=Math.hypot(q.x-st.x,q.z-st.z),ve=calle&&q.f!==RESC_FASE.casa&&d<(v&&v.K.player.visible?110:95);
     if(q.va)rescAlcanza(q);
@@ -100,6 +103,7 @@ function rescMapa(c,X,Z,grande){
   if(!RESCV.p.on||red.duelo)return;
   for(const o in RESCV.p.q){
     const q=RESCV.p.q[o];if(q.f===RESC_FASE.casa)continue;
+    if(RESCV.p.r[o]&&!RESCV.p.r[o].vista){rastroMapa(c,X,Z,grande,o);continue;}
     const x=X(q.x),z=Z(q.z),r=grande?6:3.5;
     c.fillStyle="#000";c.beginPath();c.arc(x,z,r+1.5,0,6.283);c.fill();
     c.fillStyle=MAPA.papel;c.beginPath();c.arc(x,z,r,0,6.283);c.fill();

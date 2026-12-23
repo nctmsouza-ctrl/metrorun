@@ -30,6 +30,8 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     await usar('VOLVER AL ANDÉN'); await hasta('sube', () => j.st.pm); await pag('anden', () => escenas.current === 'metro-pm01' && st.pm); await wait(800);
     await usar('ENTRAR AL TÚNEL'); await hasta('baja', () => !j.st.pm); await pag('tunel', () => escenas.current === 'superficie' && conDentro(st)); await wait(800);
     prueba('vaYVuelve', Math.abs(j.st.y) < 0.2, [j.st.x, j.st.y, j.st.z].map(v => +v.toFixed(1)));
+    await usar('VOLVER AL ANDÉN'); await hasta('sube otra vez', () => j.st.pm); await pag('anden otra vez', () => escenas.current === 'metro-pm01' && st.pm); await wait(500);
+    await poner(8.5, -22.35, -126); await p.evaluate(() => { cam.yaw = 0; }); await p.keyboard.down('KeyW'); await hasta('entra por la vía', () => !j.st.pm); await p.keyboard.up('KeyW'); await pag('tunel por la vía', () => escenas.current === 'superficie' && conDentro(st)); prueba('entraPorLaVia', true, [j.st.x, j.st.z].map(v => +v.toFixed(1))); await wait(800);
     await p.evaluate(() => { red.med.maxima = 0; }); await p.keyboard.down('KeyW'); await wait(1500); await p.keyboard.up('KeyW'); await wait(400);
     const anda = await p.evaluate(() => [+red.med.maxima.toFixed(3), +st.z.toFixed(1)]); prueba('caminaSinCorrecciones', anda[0] < 0.1 && anda[1] < 552, anda);
     await tun(3.4, 90); await hasta('sitio', () => c().fase === 2); await pag('se ven', () => enemies.filter(e => e.hu).length >= 4); await wait(1500);

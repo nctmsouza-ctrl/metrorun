@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 108 KB, 1170 líneas
+## js/config.js — 113 KB, 1198 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -496,21 +496,21 @@ _centro aproximado de cada área; quedan fuera la plaza, la ex Medialuna, el Tem
 _reja de barrotes planos con postes; h: alto. A veces falta un barrote o hay un paño botado_
 `RJC:4` `rejaCalle:6` `hojaAspa:12` `hojaRecta:14` `jardinera:16` `rejasConstruir:17`
 
-## js/mundo/maipu-medicos-muebles.js — 25 KB, 137 líneas
+## js/mundo/maipu-medicos-muebles.js — 25 KB, 139 líneas
 _registra los recintos: una unidad de detalle por sector de ~26 × 18 m, con cada nivel en mallas aparte, y las _
-`MDC:6` `mdLocal:9` `mdSectores:18` `mdTab:26` `mdVano:28` `mdPuerta:30` `mdTirado:36` `mdPiso:39` `mdZocalo:40` `mdEscritorio:43` `mdGiro:46` `mdCamilla:48` `mdLavabo:51` `mdBiombo:53` `mdCarro:54` `mdAtril:55` `mdCaido:56` `mdPantalla:57` `MD_ESP:59` `mdMonton:127`
+`MDC:6` `mdLocal:9` `mdSectores:20` `mdTab:28` `mdVano:30` `mdPuerta:32` `mdTirado:38` `mdPiso:41` `mdZocalo:42` `mdEscritorio:45` `mdGiro:48` `mdCamilla:50` `mdLavabo:53` `mdBiombo:55` `mdCarro:56` `mdAtril:57` `mdCaido:58` `mdPantalla:59` `MD_ESP:61` `mdMonton:129`
 
-## js/mundo/maipu-citypoint.js — 20 KB, 167 líneas
+## js/mundo/maipu-citypoint.js — 21 KB, 173 líneas
 _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde el patio, también el súper; en l_
-`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpLosa:38` `cpSuelos:39` `cpPlacas:52` `cpVentanal:54` `cpAcceso:57` `cpLetra:61` `cpDisco:63` `cpPlaca:65` `cpPatio:104` `cpBajada:120` `cpTorre:131` `cpTechos:147` `cpLejos:160`
+`CP_W:8` `CP_F:9` `CP_TW:10` `CP_FOSO:11` `CP_SUB:12` `CP_MEC:13` `CPC:14` `CITYPOINT:17` `cpRec:19` `mrCityPoint:21` `cpVer:33` `cpSuelo:38` `cpLosa:44` `cpSuelos:45` `cpPlacas:58` `cpVentanal:60` `cpAcceso:63` `cpLetra:67` `cpDisco:69` `cpPlaca:71` `cpPatio:110` `cpBajada:126` `cpTorre:137` `cpTechos:153` `cpLejos:166`
 
-## js/mundo/maipu-citypoint-locales.js — 26 KB, 118 líneas
+## js/mundo/maipu-citypoint-locales.js — 26 KB, 119 líneas
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
-`CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_LOCALES:95`
+`CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_HOYO:95` `CP_LOCALES:96`
 
-## js/mundo/maipu-citypoint-interior.js — 13 KB, 110 líneas
+## js/mundo/maipu-citypoint-interior.js — 17 KB, 135 líneas
 _plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
-`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `cpTrozos:11` `cpTramo:36` `cpEscala:41` `cpMecanica:54` `cpMarco:63` `cpRecinto:65` `CP_LADOS:75` `cpTienda:77` `cpVestibulo:82` `cpComidas:94` `cpHall:102`
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `CP_VCAE:12` `cpTrozos:13` `cpTramo:38` `cpEscala:43` `cpMecanica:56` `cpTrancas:65` `cpCaida:78` `cpMarco:88` `cpRecinto:90` `CP_LADOS:100` `cpTienda:102` `cpVestibulo:107` `cpComidas:119` `cpHall:127`
 
 ## js/mundo/maipu-meds.js — 13 KB, 98 líneas
 _solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde l_
@@ -701,9 +701,9 @@ _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su mied
 _desde aquí, coordenadas respecto del centro_
 `ARENA:6` `dueloArena:22` `pared:41`
 
-## js/mundo/tunel-l5.js — 9 KB, 92 líneas
+## js/mundo/tunel-l5.js — 10 KB, 93 líneas
 _muros, techo y cierres_
-`CN_:6` `tunelArma:10` `TELA:52` `tunelVia:76`
+`CN_:6` `tunelArma:10` `TELA:52` `tunelVia:77`
 
 ## js/mundo/metro-base.js — 27 KB, 560 líneas
 _dónde queda el que llega a cada parte: [x, y, z, giro]_
@@ -860,9 +860,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:39` `rubenAtentoNuevo:40` `rubenElige:42` `rubenComenta:47` `RUBEN_RUMBOS:50` `rubenDonde:51` `rubenViene:60` `rubenReta:69` `rubenCaido:79` `rubenAmbiente:91` `rubenAtento:101`
 
-## js/juego/combate.js — 26 KB, 564 líneas
+## js/juego/combate.js — 26 KB, 565 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:290` `wander:304` `separateEnemies:316` `dibujarEnemigo:335` `updLights:353` `ss:388` `updZone:392` `lvSprite:405` `lvColor:425` `HBMAT:426` `spawnZombieAt:429` `spawnMob:465` `removeEnemy:477` `repartirHorda:479` `updCamps:492` `pensarEnemigos:522` `updCombat:536`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:218` `moveEnemy:225` `hitEnemy:240` `killEnemy:272` `premioEnemigo:291` `wander:305` `separateEnemies:317` `dibujarEnemigo:336` `updLights:354` `ss:389` `updZone:393` `lvSprite:406` `lvColor:426` `HBMAT:427` `spawnZombieAt:430` `spawnMob:466` `removeEnemy:478` `repartirHorda:480` `updCamps:493` `pensarEnemigos:523` `updCombat:537`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -1016,9 +1016,9 @@ _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 5 KB, 95 líneas
+## js/juego/rescates.js — 6 KB, 99 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:9` `rescLugar:15` `rescGuia:19` `rescUsar:21` `rescLlama:38` `rescOla:39` `rescSigue:55` `rescPaso:83`
+`RSC_:9` `rescLugar:16` `rescGuia:21` `rescUsar:23` `rescLlama:41` `rescOla:42` `rescSigue:58` `rescPaso:86`
 
 ## js/juego/zonas.js — 5 KB, 78 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1064,6 +1064,10 @@ _g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, co
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
 `CAZ_:34` `nuevaCaceria:37` `cazCirculo:43` `cazEmpieza:44` `cazMeta:58` `cazUsar:64` `cazCierra:71` `cazTope:75` `cazBomba:80` `cazCorre:82` `cazHuyo:91` `cazMuere:95` `cazSuelta:101` `cazPaso:108` `conPruebaCaceria:141`
 
+## js/juego/rescates-rastro.js — 4 KB, 69 líneas
+_g: lo guardado de ese rescate. Solo se toma lo que existe_
+`nuevoRastro:9` `rescPista:17` `rescLee:21` `rescVe:26` `rescRastro:31` `conPruebaResc:64`
+
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_
 `TREPA_FASE:6` `TREPA_SUBE:7` `torreSuelta:10` `torrePiso:12` `trepaEmpezar:16` `huecoEmpezar:24` `torreMover:31` `huecoPaso:64`
@@ -1080,9 +1084,9 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:91` `redPasoMisiones:97` `misionesFoto:131` `misionesVer:146`
 
-## js/core/red-ciclo.js — 13 KB, 206 líneas
+## js/core/red-ciclo.js — 13 KB, 207 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:21` `pmDestino:23` `CIR:29` `caidoDist:31` `alijoPaga:39` `SALAS:41` `alijoGasta:44` `alijoMejora:49` `alijoNuevo:55` `cicloKilos:69` `redCae:77` `municionPasa:97` `cicloUsar:112` `redPasoCiclo:158`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:159`
 
 ## js/core/red-duelo.js — 9 KB, 173 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1226,17 +1230,21 @@ _trazadoras y llamaradas: pocas a la vez, de una reserva_
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
 
-## js/juego/rescates-vista.js — 7 KB, 109 líneas
+## js/juego/rescates-vista.js — 8 KB, 113 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:16` `rescAnota:22` `rescAlcanza:29` `rescRed:33` `rescSuceso:37` `rescAvisa:51` `rescPaciente:59` `updRescates:74` `rescMapa:98`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:38` `rescAvisa:53` `rescPaciente:61` `updRescates:76` `rescMapa:101`
+
+## js/juego/rescates-rastro-vista.js — 5 KB, 65 líneas
+_lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
+`RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:39` `rastroInstalar:50` `rastroPaso:56` `rastroMapa:58` `rescPisoListo:64`
 
 ## js/juego/topos-vista.js — 7 KB, 91 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
 `TOPOV:5` `topoFocos:10` `topoLuces:16` `topoDibujo:27` `topoBaterias:46` `toposInstalar:53` `topoPanel:60` `topoSuceso:68` `updTopos:86`
 
-## js/juego/conductor-vista.js — 18 KB, 221 líneas
+## js/juego/conductor-vista.js — 18 KB, 234 líneas
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
-`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `updConductor:183` `conTren:210`
+`CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
 ## js/juego/zonas-vista.js — 6 KB, 103 líneas
 _al hablarle a alguien: true si era para entregarle la misión_
