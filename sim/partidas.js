@@ -82,7 +82,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
   const todos = () => [...salas.values()].flatMap(s => s.jugadores);
   const medir = ws => { ws.medido = performance.now(); ws.ping(); }; // ws.ida: ms de ida y vuelta (lo usa el duelo)
   const lista = sala => {
-    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, nombre: j.nombre, vocacion: j.vocacion, arma: j.arma, traje: j.traje, trofeo: j.arm && j.arm.t ? 1 : 0 })) });
+    const m = JSON.stringify({ t: 'lista', jugadores: sala.jugadores.map(j => ({ id: j.id, nombre: j.nombre, vocacion: j.vocacion, arma: j.arma, traje: j.traje, trofeo: j.arm && j.arm.t || 0 })) });
     for (const j of sala.jugadores) enviar(j.ws, m);
   };
   function nuevoCodigo() {
@@ -225,7 +225,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           const p = M.puertasVer(w.puertas, j); if (p.length) e.p = p; // puertas que cambiaron
           const mi = M.misionesVer(w.mis, j); if (mi) e.mi = mi;
           if (sucesos.length) e.me = sucesos;
-          if (sucesos.length || sala.paso % 30 === 0) { const ar = M.armVer(j); if (ar) { e.ar = ar; if (!!ar.t !== !!j.trofeo) { j.trofeo = !!ar.t; lista(sala); } } }
+          if (sucesos.length || sala.paso % 30 === 0) { const ar = M.armVer(j); if (ar) { e.ar = ar; if ((ar.t || 0) !== (j.trofeo || 0)) { j.trofeo = ar.t || 0; lista(sala); } } }
           if (caidos.length) e.c = caidos;
           if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
           const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;

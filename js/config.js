@@ -333,7 +333,10 @@ const CONFIG = {
       silenciador: { nombre: "Silenciador", nivel: 3, cambia: { ruido: 0.35 }, sordo: 0.35, cuesta: { scrap: 12, circuit: 2 }, en: ["pistol", "subfusil", "fusil", "cerrojo", "carabina"] },
       sellos:      { nombre: "Sellos de goma: se gasta la mitad", nivel: 2, cambia: {}, cuesta: { goma: 2, valvula: 1 }, en: ["pistol", "subfusil", "arco", "bombeo", "clavadora", "fusil", "dardosCorta", "cerrojo", "dardosLarga", "recortada", "marcadora", "revolver", "pistBengala", "carabina", "ballesta"] }
     },
-    tela: { nombre: "Tela encerada", nivel: 2, filtro: 1.1, cuesta: { goma: 4, valvula: 2 } }, // mejora del traje, con piezas del Ahogado: cuánto más dura el filtro
+    // mejoras del traje con piezas de jefe. bit: con qué número se guarda (no cambiarlo) · filtro: cuánto más dura
+    trajes: {
+      tela: { bit: 1, nombre: "Tela encerada", dice: "el filtro dura 10 % más", nivel: 2, filtro: 1.1, cuesta: { goma: 4, valvula: 2 } }
+    },
     // recetas: n unidades de id desde ese nivel del taller
     hace: [
       { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },

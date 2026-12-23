@@ -23,7 +23,7 @@ function tallerLista(){
   for(const id of mias)if(armGasto(ARMI,id)>=0.05)L.push(hechura(reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:"Reparar · "+ARMAS[id].nombre}));
   L.push(...alijoMejoras().filter(m=>m.que==="taller"));
   for(const id of mias)for(const m in TAL_.mods)if(modSirve(A,ARMI,id,m))L.push(hechura(TAL_.mods[m].cuesta,"mod",id+":"+m,{id,nombre:TAL_.mods[m].nombre+" · "+ARMAS[id].nombre}));
-  if(telaSirve(A,ARMI))L.push(hechura(TAL_.tela.cuesta,"traje","tela",{id:"goma",nombre:TAL_.tela.nombre+" · tu traje: el filtro dura "+Math.round((TAL_.tela.filtro-1)*100)+" % más"}));
+  for(const q in TAL_.trajes)if(telaSirve(A,ARMI,q)){const D=TAL_.trajes[q];L.push(hechura(D.cuesta,"traje",q,{id:Object.keys(D.cuesta)[0],nombre:D.nombre+" · tu traje: "+D.dice}));}
   TAL_.hace.forEach((r,i)=>{if(tallerHaceYa(A,r)&&!yaLaTengo({[r.id]:1}))L.push(hechura(r.cuesta,"hace",String(i),{id:r.id,qty:r.n>1?r.n:0}));});
   return L;
 }

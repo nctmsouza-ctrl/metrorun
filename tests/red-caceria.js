@@ -43,7 +43,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await hasta('rompe la bomba', () => { cerca(); pega(4000, 2); return f().rota; }, 60000);
     await hasta('huye', () => { cerca(); pega(1e5); return f().fase === 3; }, 60000); const v = f().vida;
     for (const p of [A, B]) await pag(p, 'ven el agua', () => CAZ.p.fase === 3 && CAZ.agua && !enemies.some(e => e.aho)); prueba('huye', v > 0.3 && v <= 0.3301, v);
-    const G = await A.evaluate(() => CAZ_.guaridas[CAZ.p.g]); await juntos(G.x + 6, G.z);
+    const G = await A.evaluate(() => CAZ_.jefes.ahogado.guaridas[CAZ.p.g]); await juntos(G.x + 6, G.z);
     for (const p of [A, B]) await pag(p, 'lo ven en su guarida', () => enemies.some(e => e.aho && !e.aho.bomba)); await hasta('muere', () => { cerca(); pega(1e5); return f().fase === 0; }, 60000);
     const L = w.bultos || []; prueba('piezas', L.length === 1 && JSON.stringify(L[0].Q) === '{"goma":4,"valvula":2}', L.map(b => b.Q));
     for (const p of [A, B]) await pag(p, 'ven el bulto', () => BULTOS.some(b => b.band.Q.get('goma') === 4));

@@ -56,7 +56,7 @@ function ahogadoAire(x,y,z){
 const ahoCerca=(L,r,C=AHO.centro)=>L.filter(j=>!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<r);
 function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando hay alguien)
   const S=redMundo?(redMundo.aho||(redMundo.aho={})):AHO_SOLO,e=ahogadoVivo(),prueba=redMundo?redMundo.prueba==="ahogado":typeof AVZ!=="undefined"&&AVZ.prueba==="ahogado";
-  S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazViva(cazDe()))return; // en una cacería sale cuando lo encuentran
+  S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazTiene("ahogado"))return; // en una cacería sale cuando lo encuentran
   if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
   const P=ahoPozo(),G=P&&P.fase!==3?AHO_POZO:AHO,D=P&&P.fase===3&&P.destino==="colonia"?EQ_.destino.colonia:null; // con el agua en las alcantarillas anda suelto: vuelve antes y sale desde más lejos
   if(P&&estanqueTapada(P)){if(ahoCerca(players,G.despierta,G.centro).length)ahogadoTapa();return;}
@@ -128,7 +128,7 @@ function ahogadoParte(e,kb,zona,j){
 function ahogadoGolpe(e,dmg,kb,zona,j){
   const a=e.aho;if(ahoOculto(e))return 0;
   const p=a.parte=ahogadoParte(e,kb,zona,j);
-  if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);cazBomba(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
+  if(p==="bomba"&&(a.bv-=dmg)<=0){a.bomba=false;if(!SIN_DIBUJO)ahogadoRevienta(e);cazRompe(e);ahoSuelta(e,null);ahoPoner(e,"revienta");}
   if((p==="boca"||p==="tapa")&&a.preso&&a.preso!==j&&(a.boca+=dmg*(p==="boca"?1:0.5))>=e.max*AHO.sueltaVida)ahoSuelta(e,"hunde");
   return cazTope(e,dmg*AHO.dano[p]);
 }

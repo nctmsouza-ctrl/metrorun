@@ -1,12 +1,12 @@
 /* Metrorunners · js/juego/taller.js — reglas del taller de PM-01, del desgaste y las modificaciones de las armas, y del trueque con los sobrevivientes.
    En red las aplica el servidor; jugando sin servidor, las mismas funciones corren aquí. El nivel es de la sala y va con el alijo (A.taller, desde 0).
    Nivel 1: repara, chalecos, herramientas y cuerpo a cuerpo · 2: munición con chatarra y pólvora · 3: mira, cargador ampliado y silenciador.
-   Con piezas del Ahogado (caceria.js), desde el 2: sellos de goma en un arma y tela encerada en el traje, que queda en M.t.
+   Con piezas de jefe (caceria.js), desde el 2: una mejora de arma y una del traje por cada uno. Las del traje quedan en M.t, un bit por mejora (TAL_.trajes).
    Desgaste y modificaciones son de cada jugador por tipo de arma: M = {g:{arma: tiros dados}, m:{arma: [modificaciones]}}; al guardar el arma en el
    alijo van con ella (A.armas). Números en CONFIG.taller y CONFIG.oficios. Lo que se ve está en taller-vista.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const TAL_=CONFIG.taller,OFI_=CONFIG.oficios;
+const TAL_=CONFIG.taller,OFI_=CONFIG.oficios;TAL_.tela=TAL_.trajes.tela;
 const tallerNivel=A=>(A.taller||0)+1;
 const puntoCerca=(s,p)=>!!s.pm&&Math.hypot(s.x-p.x,s.z-p.z)<(p.r||2)+1.5&&Math.abs(s.y-p.y)<3;
 
@@ -15,6 +15,8 @@ const _armSello=new WeakMap(); // M -> {arma: si este tiro no la gasta}
 const armNueva=()=>({g:{},m:{}});
 const ARMI=armNueva(); // las mías, en el navegador (en red, lo que manda el servidor)
 const armGasto=(M,id)=>TAL_.dura[id]?Math.min(1,(M.g[id]||0)/TAL_.dura[id]):0; // 0 nueva, 1 rota
+const TRAJES_=Object.values(TAL_.trajes).reduce((n,D)=>n|D.bit,0),armTraje=(M,q)=>!!(M&&M.t&TAL_.trajes[q].bit); // mejoras del traje
+const trajeCon=(j,q)=>armTraje(redMundo?j.arm:j===players[0]?ARMI:null,q); // ¿la trae puesta j? En el servidor, la de cada uno
 const armRota=(M,id)=>armGasto(M,id)>=1;
 // un tiro o golpe más; false si es de fuego y está rota: no dispara
 function armUsa(M,id){
@@ -30,7 +32,7 @@ function armaCon(id,M){
   const k=id+":"+m;let c=_armCon.get(k);
   if(!c){
     _armCon.set(k,c=Object.create(a));
-    for(const q of m){const D=TAL_.mods[q];for(const d in D.cambia){const v=c[d]*D.cambia[d];c[d]=d==="cap"||d==="ruido"?Math.round(v):v;}if(D.sordo)c.sordo=D.sordo;}
+    for(const q of m){const D=TAL_.mods[q];for(const d in D.cambia){const v=c[d]*D.cambia[d];c[d]=d==="cap"||d==="ruido"?Math.round(v):v;}if(D.sordo)c.sordo=D.sordo;if(D.patea)c.patea=D.patea;}
   }
   return c;
 }
@@ -53,7 +55,7 @@ const _armTiros=(id,n)=>Number.isInteger(n)?clamp(n,0,TAL_.dura[id]):0;
 function armGuardado(g){
   const M=armNueva();
   for(const id in TAL_.dura){const n=_armTiros(id,g?.g?.[id]),m=_armMods(id,g?.m?.[id]);if(n)M.g[id]=n;if(m.length)M.m[id]=m;}
-  if(g?.t===1)M.t=1; // la tela encerada del traje
+  if(Number.isInteger(g?.t)&&g.t>0&&g.t&TRAJES_)M.t=g.t&TRAJES_;
   return M;
 }
 // lo del taller que va con el alijo: se completa desde el guardado g (o de cero)
@@ -87,7 +89,7 @@ const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M
 const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
 const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods[m].nivel&&TAL_.mods[m].en.includes(id)&&!(M.m[id]||[]).includes(m);
-const telaSirve=(A,M)=>!M.t&&tallerNivel(A)>=TAL_.tela.nivel;
+const telaSirve=(A,M,q="tela")=>Object.hasOwn(TAL_.trajes,q)&&!armTraje(M,q)&&tallerNivel(A)>=TAL_.trajes[q].nivel;
 // el cartucho del alijo con menos aire, si trae menos de "tope" s; -1 si no hay. En el servidor A.cart son segundos; en el navegador, cartuchos
 const cartSeg=c=>c.seg??c;
 function cartGastado(A,tope){let m=-1;A.cart.forEach((c,i)=>{if(cartSeg(c)<(m<0?tope:cartSeg(A.cart[m])))m=i;});return m;}
@@ -103,7 +105,7 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   }else if(accion==="mod"){
     if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&alijoGasta(A,TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
   }else if(accion==="traje"){
-    if(banco&&p==="tela"&&telaSirve(A,M)&&alijoGasta(A,TAL_.tela.cuesta)){M.t=1;avisa({t:"repara",j:j.id});}
+    if(banco&&telaSirve(A,M,p)&&alijoGasta(A,TAL_.trajes[p].cuesta)){M.t=(M.t||0)|TAL_.trajes[p].bit;avisa({t:"repara",j:j.id});}
   }else if(accion==="hace"){
     const r=TAL_.hace[p];if(banco&&tallerHaceYa(A,r)&&alijoGasta(A,r.cuesta))entrega({[r.id]:r.n});
   }else if(accion==="cambia"){
