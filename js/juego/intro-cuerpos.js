@@ -12,7 +12,7 @@ const _cpV=Array.from({length:12},()=>new THREE.Vector3()),_cpQ=Array.from({leng
 Object.assign(MANOS.P,{
   jeringa:[0,-30,-6,8,12, -8,38,58,34, 0,46,64,36, 7,48,64,36, 12,48,62,34], // empuñada, con el pulgar libre para el émbolo
   empuja:[0,-6,34,40,34, -8,42,60,36, 0,48,66,38, 7,50,66,38, 12,50,64,36],  // el pulgar baja
-  tapa:[0,-34,14,16,18, -13,20,36,26, -2,16,34,26, 9,18,36,26, 21,24,38,26], // tomando un disco por el borde
+  tapa:[0,-36,-16,4,10, -16,2,21,22, -4,4,26,26, 8,6,26,26, 20,0,14,16], // tomando el filtro por el borde: las yemas pasan el canto (medidas con MANOJ.cierra sobre su forma)
   pinza:[0,-8,34,26,20, -4,44,46,26, 3,50,50,28, 9,56,54,30, 14,60,54,30],   // pulgar e índice
   sosten:[0,-26,10,14,12, -9,14,22,16, -1,14,24,16, 8,16,24,16, 17,20,24,16], // ahuecada: una nuca, una mejilla
   aparato:[0,-20,26,22,16, -4,30,44,28, 1,34,48,30, 6,36,48,30, 11,36,46,28]}); // alrededor de la radio
@@ -204,6 +204,6 @@ function cineElisa(K,O,t){
   }
   return P;
 }
-CT.disco=[0.062,0.088,0.006]; // de la muñeca al centro del filtro
+CT.disco=[0.054,0.07,0.012]; // de la muñeca al centro del filtro
 // la punta de la jeringa que lleva Elisa, a m del centro
 const cineAguja=(K,m)=>cineDe(K.armR.wr,-CP_.puno[0],-CP_.puno[1],-CP_.puno[2]+m);

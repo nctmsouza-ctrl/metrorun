@@ -151,5 +151,5 @@ const MANOJ=(()=>{
     }
   }
   const dedos=(e,s,dt)=>{const l=e.zm.manoJ?.l[s];if(l)pone(l,dt);};
-  return{viste,quita,mueve,agarra,toma,dedos,marco,P,DE};
+  return{viste,quita,mueve,agarra,toma,dedos,cierra,marco,P,DE};
 })();
