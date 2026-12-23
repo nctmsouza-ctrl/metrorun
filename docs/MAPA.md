@@ -1258,7 +1258,7 @@ _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": 
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
 `INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_MUERE:29` `INT_HACE:32` `INT_PASO_T:38` `introCuaVa:40` `introCuaUno:47` `introListos:53` `introCuaPon:59` `introCuaDonde:66` `introCuadrilla:67` `introCuaGolpe:98` `INT_OFICIO:108` `introNotas:113` `introTablero:114` `introTabMias:137` `introNotaPinta:148` `introCredencial:156`
 
-## js/juego/intro-cuerpos.js — 22 KB, 210 líneas
+## js/juego/intro-cuerpos.js — 23 KB, 210 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 `CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:52` `cineLleva:72` `cineYo:87` `cineMiraA:121` `cineMeParo:126` `cineElisa:146`
 
