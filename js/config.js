@@ -1177,9 +1177,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   estanque: {
     hoyo: { x0: -100, x1: -56, z0: 163, z1: 187 }, fondo: -9, pasillo: -4,
     // dónde va en el Maipú real (nivel.js lo pone): la explanada despejada de La Colonia. Para moverlo basta cambiar esto: necesita 44 × 24 m libres y 4 m al norte para la salida.
-    // jefe: por dónde anda El Ahogado ahí. tapas: alcantarillas, en lugares abiertos alrededor del pozo
+    // jefe: por dónde anda El Ahogado mientras dura esa misión (después, jefe-ahogado.js). tapas: alcantarillas, en lugares abiertos alrededor del pozo
     real: { hoyo: { x0: 36, x1: 80, z0: 190, z1: 214 },
-      jefe: { centro: { x: 58, z: 202 }, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]], pruebaEn: { x: 22, y: 0.2, z: 214 } } },
+      jefe: { centro: { x: 58, z: 202 }, despierta: 105, suelta: 150, zona: { x0: -20, x1: 118, z0: 140, z1: 252 }, tapas: [[24, 202], [94, 203], [28, 179], [66, 177], [92, 181], [28, 224], [58, 225], [90, 223]] } },
     balsa: [-8.6, -6.2, -3.85], // alto de la balsa con la piscina vacía, a medias y llena; el agua va 0,25 m más abajo
     nivelInicial: 1,            // unidades en la piscina A (la B tiene 2 menos eso)
     velAgua: 0.55,              // m/s al abrir una compuerta
@@ -1192,8 +1192,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // Con uno solo cerca la llave aguanta: ni baja ni se traba. voto: s desde el primero
     llave: { r: 2.8, cerca: 55, traba: 6, baja: 0.5, abandona: 25, voto: 45 },
     // adónde se manda el agua. seg: s de llave · olas: [parte del avance, cuántas Pesadillas]
-    // colonia: El Ahogado vuelve cada tantos s y sale desde más lejos (m) · refugio: s de aire con que Catalina devuelve un cartucho limpio
-    destino: { colonia: { seg: 25, olas: [], vuelve: 110, despierta: 140 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
+    // colonia: El Ahogado vuelve cada tantos s y sale desde tantos m más lejos · refugio: s de aire con que Catalina devuelve un cartucho limpio
+    destino: { colonia: { seg: 25, olas: [], vuelve: 110, mas: 35 }, refugio: { seg: 70, olas: [[0.3, 4], [0.65, 5]], limpia: 240 } },
     ahogo: { aire: 3, filtro: 3, dano: 8, cada: 1 }, // s bajo el agua antes de dañar · s de filtro por segundo sumergido
     horda: { n: 6, nivel: 7, tipos: ["apretados", "atrasado", "balon"] },
     premio: { armas: ["bombeo", "dardosLarga", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },

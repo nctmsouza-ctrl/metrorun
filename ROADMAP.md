@@ -32,9 +32,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 8. Rendimiento (2026-12-20): la mitad de los dibujos por cuadro con la misma imagen; por jugar. Sigue: juntar lotes chicos de la calle (`docs/tecnico.md`).
 9. Sensación de las 25 armas (daño por cartucho, retroceso, sonido, recarga a la vista, miras e impactos): hecha, por jugar (`docs/combate.md`).
 10. Ambiente (2026-12-20, por jugar): cielo cubierto de smog, noche azul con luna fría, sombras suaves que siguen al jugador, lo verde solo cerca del límite, tono polvoriento, y panderetas y rejas con fotos (`docs/arte-y-sonido.md`).
-
 8. Menús pulidos e invitación en una línea (enlace `?sala=CÓDIGO`): hecho, por jugar (`docs/arte-y-sonido.md`, `docs/JUGAR-CON-AMIGOS.md`).
-
 11. Munición y botín (2026-12-20): cerca del doble por salida, más cabida, taller más barato y pasar balas con Y; por jugar (`docs/combate.md`).
 12. Jefes más difíciles (2026-12-20): tres fases, ataques encadenados, suelo peligroso, castigo por juntarse y punto débil que premia la puntería; por jugar (`docs/enemigos.md`).
 13. Intro de partida nueva «El filtro» (2026-12-20): cinemática con los cinco jefes (rehecha el 2026-12-22: tomas, cuerpos, luz y la radio de Elisa) y huida del Templo a PM-01 guiada por Rubén; por jugar (`?intro`; `docs/refugio-y-campana.md`).
@@ -44,10 +42,8 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 17. Personaje propio (2026-12-22): cada uno guarda los suyos y entra con ellos a cualquier partida, también como invitado; por jugar (`docs/red.md`).
 18. Gente del lore con cuerpo propio (2026-12-22): runners caídos, Los Topos y las tres comunidades, 42 personas sin repetir modelo; por jugar (`docs/personajes.md`).
 19. Manos con dedos y abatidos con peso (2026-12-22): agarre propio por arma, arrastre, reanimación y pararse; por jugar (`docs/personajes.md`).
-
 20. Carrera sin saltos de rodilla al girar, mangas angostas en primera persona y Catalina a paso parejo (2026-12-23): por jugar (`docs/personajes.md`).
 17. Auditoría visual (2026-12-22): suelos sin parpadeo, sombra de la ciudad hasta 340 m, reflejos por hora, bordes suaves, nada liso, polvo, chispas, humo y fuego nuevos; metal oxidado, basura y charcos en las calles y cosas botadas en los interiores; por jugar (`docs/arte-y-sonido.md`).
-
 21. Sombra de contacto y aire con volumen en todo el mapa (2026-12-23): por jugar (`docs/arte-y-sonido.md`). Sigue: luz que rebota en interiores, partiendo por PM-01.
 
 ## Pendientes chicos

@@ -77,9 +77,9 @@ function tabSenal(m){
 function tabCaceria(m){
   const p=m.caceria,F=CAZ_F,{comun,rara}=CAZ_.suelta,N=id=>CONFIG.inventario.valor[id].nombre.toLowerCase();
   return{id:"caceria",de:"Rubén",nombre:"Cacería del Ahogado",donde:null,libre:true, // su zona la dibuja cazMapa
-    pide:"El Ahogado sigue bajo La Colonia. Esa goma negra que trae encima no deja pasar ni el agua ni el aire. A Nacho le sirve.",
+    pide:"El Ahogado se mudó a las alcantarillas de la oficina del agua, al oriente de la Plaza. Esa goma negra que trae encima no deja pasar ni el agua ni el aire. A Nacho le sirve.",
     estado:p.fase?"va":cazAbierta(m)?"hay":"falta",antes:"Primero, la Cámara de Bombeo.",
-    ahora:()=>p.fase===F.rastro?"Busquen su rastro cerca de La Colonia. Huellas: "+p.n+" de 3.":p.fase===F.pelea?"Peleen con él. Si le rompen la bomba de la espalda, suelta algo más.":p.fase===F.huye?"Se escapó herido. Sigan el agua hasta donde duerme.":p.fase===F.guarida?"Está en su guarida. Termínenlo.":"Salgan a buscar su rastro cerca de La Colonia.",
+    ahora:()=>p.fase===F.rastro?"Busquen su rastro cerca de la oficina del agua. Huellas: "+p.n+" de 3.":p.fase===F.pelea?"Peleen con él. Si le rompen la bomba de la espalda, suelta algo más.":p.fase===F.huye?"Se escapó herido. Sigan el agua hasta donde duerme.":p.fase===F.guarida?"Está en su guarida. Termínenlo.":"Salgan a buscar su rastro cerca de la oficina del agua.",
     paga:()=>"Por cazador: "+comun[1]+" de "+N(comun[0])+", y "+rara[1]+" "+N(rara[0])+" si le rompen la bomba"};
 }
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»

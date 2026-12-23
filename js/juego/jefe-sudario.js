@@ -184,8 +184,8 @@ function sudReaparece(e,L){
   return sudLugar(e,()=>true)||{x:e.x,z:e.z};
 }
 function sudarioPiensa(e,dt){
-  const a=e.sud,p=SUD.plaza,m=SUD.margen;a.t+=dt;a.salta-=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
-  const L=players.filter(j=>sudSirve(j)&&j.st.x>p.x0-m&&j.st.x<p.x1+m&&j.st.z>p.z0-m&&j.st.z<p.z1+m); // fuera de la plaza no persigue a nadie
+  const a=e.sud,p=SUD.plaza,m=enemies.some(q=>q.aho&&q.hp>0&&!ahoQuieto(q)&&Math.hypot(q.x-e.x,q.z-e.z)<150)?0:SUD.margen;a.t+=dt;a.salta-=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;
+  const L=players.filter(j=>sudSirve(j)&&j.st.x>p.x0-m&&j.st.x<p.x1+m&&j.st.z>p.z0-m&&j.st.z<p.z1+m); // fuera de la plaza no persigue a nadie; con El Ahogado cerca, ni un metro afuera: no se pisan
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   switch(a.acc){

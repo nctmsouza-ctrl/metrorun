@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/caceria.js — reglas de la cacería del Ahogado, la primera cacería de jefe: del tablero de PM-01 a la mejora en el taller.
-     rastro    se elige en el tablero (repetible, una a la vez y de toda la sala) y se examinan tres huellas cerca de La Colonia. Cada una achica la zona del mapa
+     rastro    se elige en el tablero (repetible, una a la vez y de toda la sala) y se examinan tres huellas alrededor de la oficina del agua (maipu-smapa.js). Cada una achica la zona del mapa
      pelea     con la tercera sale El Ahogado, con su pelea de siempre. No baja de "huye" de su vida: ahí corre a una alcantarilla y se hunde
      huye      deja agua en el suelo hasta su guarida, que cambia de una cacería a otra
      guarida   sale con la vida que le quedaba, en su última fase, y ahí muere. Las piezas caen al suelo una sola vez, para todos
@@ -12,12 +12,12 @@ CONFIG.caceria={
   zona:[80,50,28],guarida:32,   // radio del círculo del mapa: por huella, y el de la guarida
   separa:34,                    // m como mínimo entre una huella y la que sigue
   // dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas
-  huellas:[[[102,124],[132,180],[26,266],[88,278],[-6,270],[132,258],[54,140],[-36,202]],[[8,250],[4,176],[96,184],[32,154],[90,256],[52,164]],[[32,228],[26,190],[54,222],[90,206],[74,232],[74,168]]],
-  // camino: por dónde va goteando desde la plaza · tapas: por dónde sale y se hunde allá
+  huellas:[[[130,-12],[290,8],[246,88],[208,100],[162,66],[300,22],[112,6],[165,120]],[[140,18],[275,-12],[244,62],[208,70],[165,-14],[262,24]],[[188,8],[232,26],[206,-12],[214,4],[236,-6],[180,-14]]],
+  // camino: por dónde va goteando desde la avenida · tapas: por dónde sale y se hunde allá
   guaridas:[
-    {x:4,z:312,camino:[[28,224],[18,234],[12,244],[12,256],[12,268],[12,280],[12,292],[10,304]],tapas:[[14,312],[-7,293],[15,331],[-19,325],[4,286]]},
-    {x:-32,z:70,camino:[[28,180],[18,174],[8,164],[-2,154],[-2,142],[-2,130],[-2,118],[-6,106],[-6,94],[-14,86],[-24,78]],tapas:[[-22,70],[-42,70],[-21,89],[-45,47],[-21,51]]},
-    {x:166,z:152,camino:[[92,182],[88,170],[94,158],[104,148],[108,136],[114,126],[126,126],[138,126],[150,126],[156,136],[162,146]],tapas:[[176,152],[156,152],[185,163],[155,171],[155,133]]}
+    {x:190,z:150,camino:[[244,42],[238,52],[238,64],[232,74],[220,74],[211,79],[209,91],[205,102],[205,114],[205,126],[205,138],[197,147]],tapas:[[203,152],[188,162],[184,144],[167,142],[211,133]]},
+    {x:250,z:165,camino:[[244,42],[253,51],[256,62],[256,74],[256,86],[249,98],[256,110],[253,122],[250,133],[250,145],[250,157]],tapas:[[261,165],[246,175],[242,157],[257,147],[259,186]]},
+    {x:142,z:126,camino:[[172,18],[162,25],[160,37],[159,49],[159,61],[158,73],[158,85],[158,97],[158,109],[157,121],[147,126]],tapas:[[153,126],[131,126],[167,136],[152,151],[161,107]]}
   ],
   lado:48,                      // m desde el centro de la guarida hasta donde persigue
   despierta:20,                 // m a los que sale en la guarida
