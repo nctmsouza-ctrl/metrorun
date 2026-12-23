@@ -27,7 +27,7 @@
       const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.3-0.3*k));
       if(k<1)return true;
       puff(o.x,0.5,o.z,26,0x8d867a,5,6);
-      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<2.6&&hit(o.dmg,j,o.x,o.z)&&j.st.hp>0){j.st.vy=Math.max(j.st.vy,o.sube);j.st.vx+=Math.cos(o.a)*5;j.st.vz+=Math.sin(o.a)*5;}
+      for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<2.6&&hit(o.dmg,j,o.x,o.z)&&j.st.hp>0){const f=trajeFrena(j);j.st.vy=Math.max(j.st.vy,o.sube*f);j.st.vx+=Math.cos(o.a)*5*f;j.st.vz+=Math.sin(o.a)*5*f;}
       return false;
     },end(){for(const m of M)kill(m);}});
   };

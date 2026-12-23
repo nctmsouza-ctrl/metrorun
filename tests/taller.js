@@ -12,7 +12,7 @@ evaluar(`redServidor();var w,js,sala=(n=1)=>{w=redMundoNuevo();js=Array.from({le
 
 // (a) tablas sanas: todo lo que se pide o se entrega existe, cabe en la cuadrícula, y ningún trueque ni receta entrega lo mismo que pide
 const A = evaluar(`(()=>{const mal=[],I=CONFIG.inventario.piezas,hay=(d,c)=>{for(const [id,n] of Object.entries(c))if(cicloKilos(id)<0||!I[id]||!(n>0))mal.push(d+":"+id);};
-  TAL_.cuesta.forEach((c,i)=>c&&hay("nivel"+i,c));for(const m in TAL_.mods){hay(m,TAL_.mods[m].cuesta);for(const id of TAL_.mods[m].en)if(!ARMAS[id]?.mun||!TAL_.dura[id])mal.push(m+":"+id);}
+  TAL_.cuesta.forEach((c,i)=>c&&hay("nivel"+i,c));for(const m in TAL_.mods){hay(m,TAL_.mods[m].cuesta);for(const id of TAL_.mods[m].en)if(!ARMAS[id]||!!ARMAS[id].mun===!!TAL_.mods[m].cambia?.empuje||!TAL_.dura[id])mal.push(m+":"+id);}
   for(const r of TAL_.hace){hay("hace",{[r.id]:r.n});hay("hace "+r.id,r.cuesta);if(r.cuesta[r.id])mal.push(r.id);}for(const id in TAL_.dura)if(!ARMAS[id])mal.push(id);
   const n={};for(const o in OFI_){const q=OFI_[o];n[o]=q.cambia.length;for(const c of q.cambia){hay(o,c.da);hay(o,c.por);}for(const e of q.encargos){hay(o,e.pide);hay(o,e.da);}}
   for(const t of ["scrap","polvora","rota"])if(!Object.values(LOOT_TABLES).some(L=>L.some(x=>x.id===t)))mal.push("sin botín "+t);return{mal,n};})()`);

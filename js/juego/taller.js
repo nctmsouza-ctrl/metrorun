@@ -17,6 +17,7 @@ const ARMI=armNueva(); // las mías, en el navegador (en red, lo que manda el se
 const armGasto=(M,id)=>TAL_.dura[id]?Math.min(1,(M.g[id]||0)/TAL_.dura[id]):0; // 0 nueva, 1 rota
 const TRAJES_=Object.values(TAL_.trajes).reduce((n,D)=>n|D.bit,0),armTraje=(M,q)=>!!(M&&M.t&TAL_.trajes[q].bit); // mejoras del traje
 const trajeCon=(j,q)=>armTraje(redMundo?j.arm:j===players[0]?ARMI:null,q); // ¿la trae puesta j? En el servidor, la de cada uno
+const trajeFrena=j=>trajeCon(j,"hombreras")?TAL_.trajes.hombreras.empuje:1; // cuánto lo bota la embestida de un jefe
 const armRota=(M,id)=>armGasto(M,id)>=1;
 // un tiro o golpe más; false si es de fuego y está rota: no dispara
 function armUsa(M,id){

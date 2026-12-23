@@ -275,7 +275,7 @@ function killEnemy(e,j=players[0]){
   removeEnemy(e);
   if(e.zm)zCorpse(e);
   puertaLlave(e);
-  if(e.jx&&JEFX[e.jx].muere)JEFX[e.jx].muere(e,j);
+  if(e.jx&&JEFX[e.jx].muere)JEFX[e.jx].muere(e,j);else if(e.ari||e.sud)cazMuere(e);
   comMuere(e,j);
   if(e.camp&&e.slot>=0&&e.camp.slots[e.slot]===e){
     const danger=threatDanger(e.x,e.z),scale=(DG_.respawnPorPeligro||[])[danger]||1;

@@ -123,6 +123,7 @@ function ariGuion(a){
   switch(a.acc){
     case"entra":return[[[0,"entra"],[0.55,"entra"],[1.1,"ruge0","s"],[1.45,"ruge","f"],[2.5,"ruge","s"],[3.2,"base","s"]],t,0.05];
     case"furia":return[[[0,"base"],[0.35,"ruge0","f"],[0.55,"ruge","g"],[1.2,"ruge","s"],[1.6,"base","s"]],t,0.2];
+    case"hunde":return[[[0,"base"],[0.3,"mAlza2","f"],[0.55,"mClava","g"]],t,0.15];
     case"apunta":return[[[0,"base"],[0.5,"apunta","s"]],t*R,0.3];
     case"planta":return[ariCarrera(ARI.embestida.aviso/R,[[0,"apunta"],[0.18,"rasca1"],[0.36,"rasca2","g"],[0.52,"rasca1"],[0.68,"rasca2","g"],[0.9,"agazapa","f"],[1,"agazapa"]]),t,0.12];
     case"carga":return[[[0,"carga"]],t,0.16];

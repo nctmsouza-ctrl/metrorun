@@ -100,6 +100,7 @@ function tenCabe(e,x,z){const Z=TEN.zona;return x>Z.x0-30&&x<Z.x1+30&&z>Z.z0-30&
 const tenHora=w=>w.prueba==="tendido"?[0,1]:w.hora!=null?[w.hora,1]:[CICLO.horaEn((performance.now()-w.t0)/1000),0];
 function tendidoNoche(dt){
   const S=redMundo?(redMundo.ten||(redMundo.ten={})):TEN_SOLO,h=redMundo?tenHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="tendido":typeof AVZ!=="undefined"&&AVZ.prueba==="tendido",e=tendidoVivo();
+  if(!prueba&&cazTiene("tendido"))return; // lo están cazando, o cazan a otro (caceria.js)
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(e){S.t=0;return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return;

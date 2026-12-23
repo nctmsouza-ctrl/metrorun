@@ -43,6 +43,7 @@ const sudarioHora=w=>w.prueba==="sudario"||w.prueba==="tendido"?[0,1]:w.hora!=nu
 function sudarioNoche(dt){
   if(PROBADOR.on)return;
   const S=redMundo?redMundo.sud:SUD_SOLO,h=redMundo?sudarioHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="sudario":AVZ_PRUEBA_SUD(),e=sudarioVivo();
+  if(!prueba&&cazTiene("sudario"))return; // lo están cazando, o cazan a otro (caceria.js)
   if(CICLO.en(h).noche<SUD.noche){S.ya=false;if(e&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
   if(e){S.t=0;return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return; // practicando: vuelve a los 15 s

@@ -101,6 +101,12 @@ Repetible, una a la vez y de toda la sala. Se abre en el tablero al terminar la 
 
 Reglas y números en `caceria.js` (`CONFIG.caceria`), lo que se ve en `caceria-vista.js`. La cacería en curso no se guarda. Atajos, no guardan: `?mision=caceria`, `caceria-pelea`, `caceria-guarida`, `caceria-taller`. Pruebas: `tests/caceria.js` y `tests/red-caceria.js`.
 
+### Cacerías de los demás jefes (2026-12-23, por jugar)
+
+Mismas reglas, por datos en `CONFIG.caceria.jefes`. Se abren con la torre médica ganada; nunca hay dos jefes a la vez. Lo de cada uno (lugares, cuerpo, huida) en `caceria-jefes.js`, lo que se ve en `caceria-jefes-vista.js`. Atajos, no guardan: `?mision=caceria-<jefe>`, `-pelea`, `-guarida`. Pruebas: `tests/caceria-jefes.js` y `tests/red-caceria-jefes.js`.
+
+- **El Ariete**: Pajaritos, al poniente de la torre. Cornadas, rejas dobladas y pavimento roto. Escapa corriendo y se hunde. Piezas: placa de hueso y cuero de saco (si le rompen los dos). **Refuerzo de hueso** (cuerpo a cuerpo: empuja y aturde 40 % más) y **hombreras** (las embestidas de los jefes botan la mitad).
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

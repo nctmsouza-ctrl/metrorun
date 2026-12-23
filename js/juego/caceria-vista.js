@@ -1,7 +1,8 @@
-/* Metrorunners · js/juego/caceria-vista.js — la cacería del Ahogado en pantalla: las huellas (charco con pelo, tapa corrida, arrastre), el agua que deja al huir, su guarida,
-   el círculo del mapa y el trofeo que cuelga del cinturón de quien enceró su traje. Reglas en caceria.js. En la calle no hay flechas ni letreros: de cerca se oye gotear.
+/* Metrorunners · js/juego/caceria-vista.js — las cacerías de jefe en pantalla: lo común a todas (radio, círculo del mapa, trofeos del cinturón) y lo del Ahogado: las huellas (charco con pelo, tapa corrida,
+   arrastre), el agua que deja al huir y su guarida. Lo de cada jefe va en CAZV; los demás, en caceria-jefes-vista.js. Reglas en caceria.js. En la calle no hay flechas ni letreros: de cerca se oye.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+const CAZV={}; // quien -> {trae(), toma: sonido al examinar, son:[sonido, volumen], huella([x,z,tipo]), rastro(p, puntos), trofeo()}. huella y rastro devuelven un grupo; trofeo cuelga desde el origen, con la cara hacia +z
 const CAZ={p:nuevaCaceria(),g:null,huellas:[],agua:null,k:"",kAgua:"",gota:0,mat:{}};
 const cazPrueba=()=>!!conPide()?.startsWith("caceria"); // los atajos no guardan nada
 function caceriaEmpezar(){ // la llama conductorEmpezar
@@ -11,14 +12,14 @@ function cazHace(que,dato){
   if(enRed){misionPide("caceria",que,dato);return;}
   const r=cazUsar(CAZ.p,players[0],que,dato);if(r)cazSuceso({...r,mio:true});
 }
-const cazDice=ev=>{RUBEN_RADIO.dichas.add(ev);rubenDice(ev,true);}; // escrito, sin holograma
+const cazDice=e=>{const ev=(CAZ.p.quien==="ahogado"?"cz_":"cz_"+CAZ.p.quien+"_")+e;RUBEN_RADIO.dichas.add(ev);rubenDice(ev,true);}; // escrito, sin holograma
 function cazSuceso(e){
   const lejos=st.pm&&!["muere","vuelve"].includes(e.t);
-  if(e.t==="huella"){if(e.mio)sfx("chapoteo",{v:0.5});if(!lejos)cazDice("cz_huella"+e.n);}
-  else if(e.t==="huye"||e.t==="guarida"){if(!lejos)cazDice("cz_"+e.t);}
-  else if(e.t==="bomba"){if(!lejos)sfx("clang",{v:0.6});}
-  else if(e.t==="muere"){cazDice("cz_muere");cicloGuardar();}
-  else if(e.t==="vuelve")cazDice("cz_vuelve");
+  if(e.t==="huella"){if(e.mio)sfx(CAZV[CAZ.p.quien].toma,{v:0.5});if(!lejos)cazDice("huella"+e.n);}
+  else if(e.t==="huye"||e.t==="guarida"){if(!lejos)cazDice(e.t);}
+  else if(e.t==="rompe"){if(!lejos)sfx("clang",{v:0.6});}
+  else if(e.t==="muere"){cazDice("muere");cicloGuardar();}
+  else if(e.t==="vuelve")cazDice("vuelve");
 }
 
 /* ---- lo que queda en el suelo ---- */
@@ -51,18 +52,25 @@ function cazTapa(x,z,corrida){
   if(corrida){const h=new THREE.Mesh(CAZ.hoyo||(CAZ.hoyo=new THREE.CircleGeometry(0.62,24).rotateX(-Math.PI/2)),new THREE.MeshBasicMaterial({color:0x020303}));h.position.y=0.035;g.add(h);t.position.set(corrida,0.09,0.25);t.rotation.set(0,0.4,0.07);}
   aro.position.y=0.04;g.add(aro,t);g.position.set(x,y,z);return g;
 }
+// por dónde pasa el rastro: de donde escapó al camino de su guarida, y hasta ella
+function cazPuntos(p){
+  const G=cazCasa(p),C=G.camino,s=p.sale||C[0];
+  let i=0;if(p.quien!=="ahogado")C.slice(0,-3).forEach((c,k)=>{if(Math.hypot(c[0]-s[0],c[1]-s[1])<Math.hypot(C[i][0]-s[0],C[i][1]-s[1]))i=k;});
+  const L=rastroCamino(s[0],s[1],C[i][0],C[i][1]).filter((_,k)=>k%9===0);return[s,...L,...C.slice(i),[G.x,G.z]];
+}
 function cazHuella([x,z,tipo]){
   const g=new THREE.Group();g.add(cazPiso(x,z,tipo===2?2.6:2.2,tipo,x*3+z));
   if(tipo===1)g.add(cazTapa(x,z,0.8));else if(tipo===2)g.add(cazTapa(x+2.4,z+0.6,0.55));
-  scene.add(g);return g;
+  return g;
 }
 // el agua desde donde se hundió hasta la guarida, y las tapas de allá
-function cazAgua(p){
-  const g=new THREE.Group(),G=CAZ_.guaridas[p.g],C=G.camino,s=p.sale||C[0],L=rastroCamino(s[0],s[1],C[0][0],C[0][1]).filter((_,i)=>i%9===0);
-  [s,...L,...C,[G.x,G.z]].forEach(([x,z],i)=>g.add(cazPiso(x,z,i?1+0.35*Math.sin(i*2.3):2,3,i*1.7)));
+function cazAgua(p,L){
+  const g=new THREE.Group(),G=cazCasa(p),s=L[0];
+  L.forEach(([x,z],i)=>g.add(cazPiso(x,z,i?1+0.35*Math.sin(i*2.3):2,3,i*1.7)));
   g.add(cazTapa(...s,0.7),cazPiso(G.x,G.z,3.4,0,1));G.tapas.forEach(([x,z],i)=>g.add(cazTapa(x,z,i?0:0.7)));
-  scene.add(g);return g;
+  return g;
 }
+CAZV.ahogado={trae:()=>ahogadoTrae(),toma:"chapoteo",son:["burbujas",0.9],huella:cazHuella,rastro:cazAgua,trofeo:cazTrofeoHace};
 function caceriaInstalar(){ // una vez, al crear las escenas
   const u={x:0,y:0,z:0,r:CAZ_.cerca,height:2.4,propia:true,txt:"EXAMINAR",fn:()=>cazHace("mira",CAZ.p.n),si:()=>{
     const p=CAZ.p;if(p.fase!==CAZ_F.rastro||st.pm||!cazLibre())return false;const q=p.ch[p.n];u.x=q[0];u.z=q[1];u.y=groundYAt(q[0],q[1],0.6);return true;}};
@@ -77,12 +85,12 @@ function cazMapa(c,X,Z,grande){
   c.globalAlpha=0.9;c.strokeStyle=MAPA.ocre;c.lineWidth=grande?2.5:1.5;c.setLineDash(grande?[9,6]:[4,3]);c.stroke();c.restore();
 }
 
-/* ---- el trofeo ---- una tapa chica de alcantarilla con un mechón, atrás o al costado del cinturón ---- */
+/* ---- los trofeos ---- uno chico por cada mejora del traje, atrás y a los costados del cinturón ---- */
 // por dónde puede ir: atrás y a los costados; queda donde la ropa sale menos, así no choca con bolsos ni fundas
-const _cazSitio=new Map(),CAZ_LADOS=[0.5,0.85,1.2,-0.5,-0.85,-1.2,0.2,-0.2].map(g=>[Math.sin(g),Math.cos(g)]);
-// {a, b: hacia dónde sale · d: a qué distancia del centro de la cadera termina la ropa}, medido en la malla de cada traje
-function cazSitio(K){
-  const k=K.clave+"/"+(K.traje||0);if(_cazSitio.has(k))return _cazSitio.get(k);
+const _cazSitio=new Map(),CAZ_JUEGO=[[0,2,4,7],[1,3,5,6]],CAZ_LADOS=[0.5,0.85,1.2,-0.5,-0.85,-1.2,0.2,-0.2].map(g=>[Math.sin(g),Math.cos(g)]);
+// el n-ésimo lugar: {a, b: hacia dónde sale · d: a qué distancia del centro de la cadera termina la ropa}, medido en la malla de cada traje
+function cazSitio(K,n=0){
+  const k=K.clave+"/"+(K.traje||0);if(_cazSitio.has(k))return _cazSitio.get(k)[n];
   const O=PR.ORI.hips,D=CAZ_LADOS.map(()=>0.12);
   for(const m of K.piel||[]){
     const G=m.geometry,P=G.attributes.position,I=G.attributes.skinIndex,W=G.attributes.skinWeight,H=G.userData.huesos;if(!m.isSkinnedMesh||!I||!H)continue;
@@ -93,9 +101,10 @@ function cazSitio(K){
       const x=P.getX(i)-O[0],z=P.getZ(i)-O[2];CAZ_LADOS.forEach(([a,b],q)=>{if(Math.abs(x*b-z*a)<0.055)D[q]=Math.max(D[q],x*a+z*b);});
     }
   }
-  const q=D.indexOf(Math.min(...D)),r={a:CAZ_LADOS[q][0],b:CAZ_LADOS[q][1],d:D[q]};_cazSitio.set(k,r);return r;
+  // los cuatro lugares de un juego están a 40° unos de otros: así no se amontonan
+  const m=D.indexOf(Math.min(...D)),L=CAZ_JUEGO.find(J=>J.includes(m)).slice().sort((p,q)=>D[p]-D[q]).map(q=>({a:CAZ_LADOS[q][0],b:CAZ_LADOS[q][1],d:D[q]}));_cazSitio.set(k,L);return L[n];
 }
-function cazTrofeoHace(){
+function cazTrofeoHace(){ // una tapa chica de alcantarilla con un mechón
   const g=new THREE.Group(),fi=new THREE.MeshStandardMaterial({color:0x4a443d,roughness:0.5,metalness:0.65}),ne=new THREE.MeshStandardMaterial({color:0x0b0b0d,roughness:0.35}),M=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o;};
   // cuelga desde el origen hacia abajo; la cara mira hacia +z
   M(new THREE.BoxGeometry(0.012,0.05,0.006),ne,0,-0.02,0);
@@ -104,25 +113,32 @@ function cazTrofeoHace(){
   for(let i=-2;i<=2;i++){const o=M(new THREE.CylinderGeometry(0.0045,0.0015,0.1,5),ne,i*0.008,-0.165-0.008*(i&1),0);o.rotation.z=i*0.07;}
   return g;
 }
+const CAZ_TROFEO={tela:"ahogado"}; // mejora del traje -> de qué jefe es el trofeo
+// va: las mejoras que trae, un bit por cada una
 function cazTrofeo(K,va){
   if(!K||!K.hips)return;let T=K.trofeo;
   if(!va||!K.traje){if(T)T.visible=false;return;}
-  if(!T){T=K.trofeo=cazTrofeoHace();K.hips.add(T);}
-  T.visible=true;const k=K.clave+"/"+K.traje;
-  if(T.userData.k!==k){T.userData.k=k;const {a,b,d:q}=cazSitio(K),d=q+0.014;T.position.set(a*d,0.05,b*d);T.rotation.set(0,Math.atan2(a,b),0);}
+  if(!T){T=K.trofeo=new THREE.Group();K.hips.add(T);}
+  T.visible=true;const k=K.clave+"/"+K.traje+"/"+va;if(T.userData.k===k)return;
+  T.userData.k=k;let n=0;const M=T.userData.m||(T.userData.m={});
+  for(const q in CAZ_TROFEO){
+    const si=!!(va&TAL_.trajes[q].bit);if(M[q])M[q].visible=si;if(!si)continue;
+    const o=M[q]||(M[q]=CAZV[CAZ_TROFEO[q]].trofeo()),{a,b,d:l}=cazSitio(K,n++),d=l+0.014;if(!o.parent)T.add(o);
+    o.visible=true;o.position.set(a*d,0.05,b*d);o.rotation.set(0,Math.atan2(a,b),0);
+  }
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updCaceria(dt){
   if(!started)return;const p=CAZ.p,F=CAZ_F;
   if(!enRed&&!paused&&ciclo.on&&!introActiva(INT.p))for(const e of cazPaso(p,dt,players,ciclo.alijo))cazSuceso({...e,mio:true});
-  cazTrofeo(CUERPO,!!ARMI.t&&!(enRed&&red.duelo));if(enRed)for(const o of otros.values())cazTrofeo(o.K,o.trofeo);
-  const k=p.fase?p.ch.join("|"):"";
-  if(k!==CAZ.k){for(const g of CAZ.huellas)scene.remove(g);CAZ.huellas=k?p.ch.map(cazHuella):[];CAZ.k=k;if(k)ahogadoTrae().catch(()=>{});}
+  cazTrofeo(CUERPO,enRed&&red.duelo?0:ARMI.t||0);if(enRed)for(const o of otros.values())cazTrofeo(o.K,o.trofeo);
+  const k=p.fase?p.quien+p.ch.join("|"):"",V=CAZV[p.quien],pone=g=>{scene.add(g);return g;};
+  if(k!==CAZ.k){for(const g of CAZ.huellas)scene.remove(g);CAZ.huellas=k?p.ch.map(h=>pone(V.huella(h))):[];CAZ.k=k;if(k)V.trae().catch(()=>{});}
   CAZ.huellas.forEach((g,i)=>g.visible=i<=p.n&&!st.pm); // de a una: la que sigue aparece al examinar la anterior
-  const ka=p.fase>=F.huye?p.g+"/"+p.sale:"";
-  if(ka!==CAZ.kAgua){if(CAZ.agua)scene.remove(CAZ.agua);CAZ.agua=ka?cazAgua(p):null;CAZ.kAgua=ka;}
-  // gotea: así se encuentra también de noche
+  const ka=p.fase>=F.huye?p.quien+p.g+"/"+p.sale:"";
+  if(ka!==CAZ.kAgua){if(CAZ.agua)scene.remove(CAZ.agua);CAZ.agua=ka?pone(V.rastro(p,cazPuntos(p))):null;CAZ.kAgua=ka;}
+  // suena de cerca: así se encuentra también de noche
   const q=cazMeta(p);if(!q||st.pm||paused||(CAZ.gota-=dt)>0)return;CAZ.gota=2.2+Math.random()*1.6;
-  const v=clamp(1-Math.hypot(st.x-q[0],st.z-q[1])/32,0,1);if(v>0.05)sfx("burbujas",{v:0.9*v});
+  const v=clamp(1-Math.hypot(st.x-q[0],st.z-q[1])/32,0,1);if(v>0.05)sfx(V.son[0],{v:V.son[1]*v});
 }

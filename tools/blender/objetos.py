@@ -298,7 +298,44 @@ def valvula(A): # válvula de bronce de su bomba: cuerpo, volante rojo y dos boc
     A["#9c3527"].toro((0, 0, 0.13), 0.048, 0.008, n=28, m=8).caja((0, 0, 0.13), (0.09, 0.01, 0.008), 0.002).caja((0, 0, 0.13), (0.01, 0.09, 0.008), 0.002)
 
 
-OBJETOS = {"goma": goma, "valvula": valvula, "polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
+def hueso(A): # dos placas de hueso del Ariete, astilladas, amarradas con cuero
+    H, H2, C = "#cdbf9f", "#b3a27f", "#33231a"
+    A[H].caja((0, 0.012, 0.03), (0.19, 0.085, 0.024), 0.011, Euler((0.12, 0.04, 0.22))).caja((0.085, 0.045, 0.034), (0.05, 0.05, 0.018), 0.007, Euler((0.2, 0.3, 0.75)))
+    A[H2].caja((-0.012, -0.012, 0.06), (0.15, 0.07, 0.022), 0.01, Euler((-0.08, 0.06, -0.3))).cil((-0.075, 0.018, 0.062), (-0.125, 0.045, 0.05), 0.017, 0.002)
+    A[C].caja((0.022, 0, 0.046), (0.018, 0.125, 0.062), 0.006, RZ(0.05)); A[ACERO2].cil((0.022, -0.066, 0.046), (0.022, -0.061, 0.046), 0.008)
+
+
+def saco(A): # cuero de un saco de presión: un fuelle desinflado con su boca de fierro y una manguera cortada
+    A["#6e4a3a"].esf((0, 0, 0.045), (0.09, 0.07, 0.045)); A["#593a2d"].toro((0, 0, 0.032), 0.074, 0.013, None, (1.1, 0.88, 1), n=28, m=8).toro((0, 0, 0.056), 0.066, 0.011, None, (1.1, 0.88, 1), n=28, m=8)
+    A[ACERO2].cil((0.03, 0, 0.08), (0.042, 0, 0.115), 0.022).toro((0.042, 0, 0.115), 0.022, 0.005, RY(0.33), n=20, m=6)
+    A[NEGRO].tubo([(0.042, 0, 0.112), (0.055, -0.01, 0.142), (0.095, -0.03, 0.138), (0.118, -0.045, 0.1)], 0.011)
+
+
+def cobre(A): # rollo de alambre de cobre del Tendido, con una punta suelta
+    for i, (r, z) in enumerate(((0.062, 0.01), (0.066, 0.024), (0.061, 0.038), (0.065, 0.052))): A[COBRE].toro((0.002 * (i % 2), 0, z), r, 0.0085, None, (1, 1, 1), n=32, m=7)
+    A[COBRE].tubo([(0.06, -0.02, 0.052), (0.085, -0.055, 0.04), (0.125, -0.05, 0.022), (0.14, -0.02, 0.012)], 0.0075); A[NEGRO].caja((-0.062, 0, 0.031), (0.036, 0.022, 0.066), 0.006)
+
+
+def aislador(A): # aislador de porcelana con sus campanas y el perno
+    P = "#7d3f26"
+    for i, r in enumerate((0.056, 0.05, 0.044)): A[P].cil((0, 0, 0.026 + i * 0.034), (0, 0, 0.042 + i * 0.034), r, r * 0.6)
+    A[P].cil((0, 0, 0.02), (0, 0, 0.142), 0.027).esf((0, 0, 0.142), (0.027, 0.027, 0.014)); A[ACERO].cil((0, 0, 0), (0, 0, 0.024), 0.015).cil((0, 0, 0.004), (0, 0, 0.014), 0.024)
+    A[COBRE].toro((0, 0, 0.122), 0.03, 0.0055, None, (1, 1, 1), n=24, m=6)
+
+
+def plastico(A): # tira de plástico del Sudario, doblada y amarrada
+    A["#c3ccc9"].caja((0, 0, 0.014), (0.17, 0.11, 0.024), 0.011, RZ(0.12)).caja((0.004, 0.004, 0.037), (0.155, 0.1, 0.02), 0.009, RZ(-0.08)); A["#dfe5e2"].caja((-0.004, 0, 0.056), (0.14, 0.09, 0.016), 0.007, RZ(0.05))
+    A["#aab5b2"].caja((0.095, -0.05, 0.008), (0.07, 0.05, 0.006), 0.003, RZ(-0.5)); A["#5a4a34"].caja((0.012, 0, 0.034), (0.012, 0.118, 0.066), 0.005, RZ(0.04))
+
+
+def careta(A): # máscara de gas de las que cuelgan del Sudario: goma, dos vidrios y el filtro
+    G = "#23272a"
+    A[G].esf((0, 0, 0.085), (0.066, 0.05, 0.08)).caja((0, 0.03, 0.12), (0.12, 0.02, 0.018), 0.006)
+    for s in (-1, 1): A[ACERO2].cil((s * 0.029, -0.034, 0.104), (s * 0.034, -0.053, 0.106), 0.025); A["#8fb0a2"].cil((s * 0.034, -0.052, 0.106), (s * 0.0345, -0.056, 0.106), 0.02)
+    A["#4d5a45"].cil((0, -0.044, 0.052), (0, -0.092, 0.036), 0.03); A[ACERO2].cil((0, -0.09, 0.0367), (0, -0.096, 0.0347), 0.026)
+
+
+OBJETOS = {"hueso": hueso, "saco": saco, "cobre": cobre, "aislador": aislador, "plastico": plastico, "careta": careta, "goma": goma, "valvula": valvula, "polvora": polvora, "rota": rota, "pieza": pieza, "conservas": conservas, "abrigo": abrigo, "libros": libros, "antibiot": antibiot, "joyas": joyas, "disco": disco, "portatil": portatil, "herram": herram, "bencina": bencina, "radiomil": radiomil,
            "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "flechas": flechas, "clavos": clavos, "dardos": dardos, "pintura": pintura,
            "b38": b38, "b22": b22, "virotes": virotes, "beng12": beng12}

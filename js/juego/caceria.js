@@ -126,12 +126,12 @@ function cazPaso(p,dt,js,A){
     for(const id of p.van)if(!js.some(j=>j.id===id))p.van.delete(id);
     if(p.fase===F.pelea&&!p.e){
       const e=fuera.length&&cazLibre()&&J.sale(p,pie);
-      if(e){p.e=e;cazCuerpo(e).caza="pelea";p.cola.push({t:"sale"});}
+      if(e){p.e=e;cazCuerpo(e).caza="pelea";if(p.quien!=="ahogado")cazDespeja(p.quien);p.cola.push({t:"sale"});}
     }else if(p.fase===F.huye){
       if(cazLibre()&&pie.some(j=>Math.hypot(j.st.x-G.x,j.st.z-G.z)<CAZ_.despierta)){
         const e=p.e=J.nace(G),a=cazCuerpo(e);if(p.max)e.max=p.max;e.hp=Math.max(1,e.max*p.vida);
         Object.assign(a,{caza:"guarida",lugar:{centro:G,tapas:G.tapas,zona:{x0:G.x-CAZ_.lado,x1:G.x+CAZ_.lado,z0:G.z-CAZ_.lado,z1:G.z+CAZ_.lado}},fase:3,furia:true},p.trae);
-        e.prov=1e9;p.fase=F.guarida;J.guarida(e,pie);p.cola.push({t:"guarida"});
+        e.prov=1e9;p.fase=F.guarida;J.guarida(e,pie);if(p.quien!=="ahogado")cazDespeja(p.quien);p.cola.push({t:"guarida"});
       }else{
         if(pie.length){p.sin=0;p.cayo=false;}else{if(fuera.length)p.cayo=true;p.sin+=dt;}
         if(!fuera.length&&(p.cayo||p.sin>CAZ_.olvida)){cazCierra(p);p.cola.push({t:"vuelve"});}

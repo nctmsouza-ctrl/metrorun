@@ -111,7 +111,7 @@ function golpeVale(w,j,g){
       const d=Math.hypot(x-o[0],z-o[2]);if(d>a.alcance*(a.vel?1.6:1)+(golpe?(a.area||0)+(e.r||0)+1.5:2))return false;
       const t=a.vel?d/a.vel:0;return tiroLibre(o[0],golpe?o[3]:o[1],o[2],x,y,z,(a.caida||0)*t*t/8);
     });
-    if(ok){v.ya.add(id);g[1]=Math.min(g[1],v.tope);return true;}
+    if(ok){v.ya.add(id);g[1]=Math.min(g[1],v.tope);if(golpe){g[4]=Math.min(g[4],a.empuje*1.5);g[5]=Math.min(g[5],Math.max(a.aturde||0.12,CONFIG.combate.derribo||0));}return true;} // el empuje, el de su arma
   }
   return false;
 }

@@ -37,6 +37,7 @@ function ariRetumba(e,k,alc){const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<alc)st.s
 function arieteSuena(e){
   const a=e.ari,x=e.x,z=e.z,oye=(k,v)=>arieteOye(k,x,z,v),c=-Math.sin(e.g.rotation.y),s=-Math.cos(e.g.rotation.y);
   if(a.acc==="entra"){oye("martillazo");oye("ruge");ariRetumba(e,0.8,80);puff(x,1.5,z,60,0x8d867a,9,5);const q=AVZ_.torre.accesos[0];puff(q.x,1.6,q.z+2,50,0x8d867a,8,4);if(AVZ.luz>=0)AVZ.luz=0;} // revienta el acceso sur y las luces de la Torre pestañean
+  else if(a.acc==="hunde"){oye("martillazo",1.4);oye("escombro",1.4);ariRetumba(e,0.6,40);puff(x,0.5,z,60,0x8d867a,7,4);} // en su cacería: rompe el pavimento y se va
   else if(a.acc==="apunta")oye("silbato");
   else if(a.acc==="carga"){oye("embiste",1.2);oye("pisada",1.4);oye("pistonazo",0.7);puff(x,0.4,z,18,0x8d867a,4,2);}
   else if(a.acc==="martinete")oye("silbato",0.6);

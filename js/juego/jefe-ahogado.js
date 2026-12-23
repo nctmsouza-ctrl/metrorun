@@ -239,7 +239,7 @@ function ahogadoPiensa(e,dt){
     case"apunta":ariEncara(e,a.dir,4,dt);if(a.t>=AHO.embiste.aviso){a.x0=e.x;a.z0=e.z;a.ya=new Set();ahoPoner(e,"embiste");}break;
     case"embiste":{
       const C=AHO.embiste,c=Math.cos(a.dir),s=Math.sin(a.dir),dd=C.vel*dt,choca=ariPaso(e,c*dd,s*dd)<dd*0.5;mv=C.vel;
-      for(const q of players){const qs=q.st;if(a.ya.has(q)||Math.hypot(qs.x-e.x,qs.z-e.z)>C.ancho+1||qs.y>2.6||qs.dashT>0||qs.invuln>0)continue;a.ya.add(q);hurt(ariDano(e,C.dano),q);qs.vx+=c*10-s*6;qs.vz+=s*10+c*6;qs.vy=Math.max(qs.vy,5);}
+      for(const q of players){const qs=q.st;if(a.ya.has(q)||Math.hypot(qs.x-e.x,qs.z-e.z)>C.ancho+1||qs.y>2.6||qs.dashT>0||qs.invuln>0)continue;a.ya.add(q);hurt(ariDano(e,C.dano),q);const f=trajeFrena(q);qs.vx+=(c*10-s*6)*f;qs.vz+=(s*10+c*6)*f;qs.vy=Math.max(qs.vy,5);}
       if(choca){ahoPoner(e,"aturdido");if(!SIN_DIBUJO)ariRetumba(e,0.5,30);}else if(Math.hypot(e.x-a.x0,e.z-a.z0)>=a.largo)ahoPoner(e,"recupera");
       break;
     }

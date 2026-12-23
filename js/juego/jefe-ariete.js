@@ -9,7 +9,7 @@
 let ZA_ROCA=null;
 const ARI=CONFIG.jefeAriete;
 const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","arranca","muro","aturdido","tambalea","furia","recupera",
-  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas"]; // por la red viaja el número
+  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde"]; // por la red viaja el número
 const arieteVivo=()=>enemies.find(e=>e.ari&&e.hp>0)||null;
 const ariGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<r);
@@ -27,16 +27,21 @@ function arietePrepara(e){ // la llama spawnZombieAt, también en el navegador q
   e.ari={acc:"entra",antes:"",t:0,n:1,fase:1,tq:[1,1],tqMax:1,pausa:1,ult:"",dir:0,rec:0,len:0,choca:false,cadena:0,olvido:0,lado:0,terco:0,gas:0,v:0,pega:0,saltoT:0,preso:null,guia:null,sueloT:6,vr:0,vars:{},corta:false,dados:new Map(),son:"hit"};
 }
 function arieteLlega(){
-  const p=ARI.aparece,lvl=Math.max(ARI.nivelMin,...players.map(j=>j.prog.lvl)),n=Math.max(1,ariCerca(p.x,p.z,ARI.zona).length);
+  const p=ARI.aparece,n=Math.max(1,ariCerca(p.x,p.z,ARI.zona).length);
   for(const c of CAMPS)if(Math.hypot(c.x-p.x,c.z-p.z)<ARI.despeja){ // nadie más pelea en su explanada mientras él esté
     for(const o of enemies.slice())if(o.camp===c)removeEnemy(o);
     c.active=false;c.slots=[];c.calla=true;
   }
-  const e=spawnZombieAt("ariete",p.x,p.z,{lvl,forzar:true,bossName:ARI.nombre});
+  const e=arieteNace(p,n);e.g.rotation.y=0;
+  arietePoner(e,"entra");
+  return e;
+}
+// p: dónde, y alrededor de dónde pelea · n: contra cuántos. También en su cacería (caceria-jefes.js)
+function arieteNace(p,n){
+  const lvl=Math.max(ARI.nivelMin,...players.map(j=>j.prog.lvl)),e=spawnZombieAt("ariete",p.x,p.z,{lvl,forzar:true,bossName:ARI.nombre});
   e.hp=e.max=Math.round(ARI.vida*(1+ARI.vidaPorJugador*(n-1))*(1+CJ_.danoPorNivel*(lvl-1))); // sube igual que el daño del jugador: la pelea dura lo mismo a cualquier nivel
   e.ari.tqMax=e.max*ARI.tanqueVida;e.ari.tq=[e.ari.tqMax,e.ari.tqMax];
-  e.home={x:p.x,z:p.z};e.g.rotation.y=0;e.prov=1e9;
-  arietePoner(e,"entra");
+  e.home={x:p.x,z:p.z};e.prov=1e9;
   return e;
 }
 const arieteCalla=c=>c.calla&&(arieteVivo()?true:c.calla=false); // foco dormido mientras está el Ariete (updCamps)
@@ -73,13 +78,13 @@ function arieteParte(e,kb,zona,j){
 const ARI_SON={frente:"clang",visor:"tanque",tanque:"tanque",rota:"hit",fuego:"plaf",cuerpo:"hit"};
 // daño que de verdad entra. Rompe tanques
 function arieteGolpe(e,dmg,kb,zona,j){
-  const a=e.ari,[parte,i]=arieteParte(e,kb,zona,j);a.parte=parte;a.son=ARI_SON[parte];
+  const a=e.ari,[parte,i]=arieteParte(e,kb,zona,j);if(a.huye)return 0;a.parte=parte;a.son=ARI_SON[parte];
   if(parte==="tanque"){
     a.tq[i]-=dmg;
-    if(a.tq[i]<=0){a.tq[i]=0;arietePoner(e,"tambalea");}
+    if(a.tq[i]<=0){a.tq[i]=0;arietePoner(e,"tambalea");if(a.tq[1-i]<=0)cazRompe(e);}
   }
   if(a.preso&&a.preso!==j&&(parte==="tanque"||parte==="rota"))arietePoner(e,"suelta"); // un compañero le pega atrás: suelta al que tiene agarrado
-  return dmg*(parte==="frente"&&a.acc==="muro"?0:ARI.dano[parte]);
+  return cazTope(e,dmg*(parte==="frente"&&a.acc==="muro"?0:ARI.dano[parte]));
 }
 
 /* ---- embestida: a fondo y, si no topa con nada, los últimos "frena" metros derrapando ---- */
@@ -260,13 +265,13 @@ function ariLlama(e){
   }
 }
 // golpe de cuerpo: a quien esté delante, hasta "largo" m de su centro y "ancho" m a cada lado
-function ariArrolla(e,atras,largo,ancho,dmg,empuje,cada){
+function ariArrolla(e,atras,largo,ancho,dmg,fuerza,cada){
   const a=e.ari,c=-Math.sin(e.g.rotation.y),s=-Math.cos(e.g.rotation.y);
   for(const j of players){
     const st=j.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s,l=dz*c-dx*s;
     if(st.hp<=0||st.y>3.6||d<-atras||d>largo||Math.abs(l)>ancho)continue;
     if(a.dados.get(j)>0||!ZA._.hit(dmg,j,e.x,e.z))continue;
-    a.dados.set(j,cada);st.vx=c*empuje-s*Math.sign(l||1)*empuje*0.5;st.vz=s*empuje+c*Math.sign(l||1)*empuje*0.5;if(st.hp>0)st.vy=Math.max(st.vy,4);
+    a.dados.set(j,cada);const empuje=fuerza*trajeFrena(j);st.vx=c*empuje-s*Math.sign(l||1)*empuje*0.5;st.vz=s*empuje+c*Math.sign(l||1)*empuje*0.5;if(st.hp>0)st.vy=Math.max(st.vy,4);
   }
 }
 function arietePiensa(e,dt){
@@ -275,12 +280,17 @@ function arietePiensa(e,dt){
   for(const [j,t] of a.dados)a.dados.set(j,t-dt);
   if(cerca.length)a.olvido=0;
   else if((a.olvido+=dt)>=ARI.olvido){removeEnemy(e);return;} // se aburre y se va: quien lo llamó (avanzadas.js) nota que ya no está
+  if(a.huye&&a.acc!=="vuela"&&!(e.air>1)){ // en su cacería, escapa (caceria.js)
+    mv=cazCorre(e,dt);if(!enemies.includes(e))return;
+    if(a.acc==="hunde"){const k=a.t/CAZ_.jefes.ariete.corre.hunde;e.y=groundYAt(e.x,e.z)-(ARI.alto+0.6)*k*k;}else cuerpoJefe(e,dt);
+    e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,mv);if(!SIN_DIBUJO)dibujarEnemigo(e);return;
+  }
   // objetivo: el más cercano, sin saltar de uno a otro por poco
   let j=null,bd=1e9;for(const q of vivos){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1)+(q.st.y>ARI.alcanzaAlto?25:0);if(d<bd){bd=d;j=q;}}
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
     a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),col:0xff6a3a,h:0.8,y:e.air||undefined});
-    if(a.fase===2)ariLlama(e);else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
+    if(a.fase===2){if(!a.caza)ariLlama(e);}else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
   }
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0,ang=j?Math.atan2(st.z-e.z,st.x-e.x):0,E=ARI.embestida;
   a.saltoT-=dt;a.sueloT-=dt;ariPegados(e,vivos,libre,dt);
