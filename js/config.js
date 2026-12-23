@@ -1148,10 +1148,27 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     resolucionMenu: 1920*1080, // tope de puntos del menú
     sombraLejos: { lado: 340, cada: 50 }, // m: hasta dónde llega la sombra de la ciudad (la fina, con personas y objetos, llega a unos 60) · cada cuántos m de camino se rehace
     reflejoDifuso: 0.3, // cuánto del cielo reflejado cuenta como luz pareja (la mayor parte ya la ponen cielo.luz y el relleno)
-    calidades: { // muestras: suavizado de bordes por hardware
-      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2 },
-      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1 },
-      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0 }
+    // sombra de contacto (js/core/contacto.js): rincones, bases de muebles y el suelo bajo cada persona
+    contacto: {
+      radio: 1.4,           // m: hasta dónde oscurece un objeto a lo que tiene al lado
+      fuerza: 1.15,         // 1 = la oclusión medida; más alto, rincones más hondos
+      lejos: [60, 130],     // m: entre estas distancias se apaga
+      cuerpos: 12, verCuerpos: 30, cuerpo: 0.9, // cuántas personas a la vez, hasta qué distancia (m) y cuánto oscurecen el piso
+      radios: [0.12, 0.12, 0.19, 0.21, 0.13],     // m: pie, pie, cadera, pecho y cabeza
+      lampara: 0.55, lamparaPlena: 0.12         // sombra que cada persona le hace a la lámpara más fuerte: cuánto oscurece y con qué fuerza de luz llega a eso
+    },
+    // aire con volumen (js/core/haces.js): el polvo y la niebla se ven donde los cruza la luz. Se multiplica por la perilla del panel (T)
+    aire: {
+      alcance: 80,          // m: hasta dónde se siguen los rayos del sol y la luna
+      calle: 1, interior: 0.8, metro: 0.7, // cuánto polvo hay en cada lugar
+      sol: 0.005, luna: 0.003, ventana: 1,  // sol de día, luna de noche y cuánto del sol de afuera entra por las ventanas
+      linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
+      punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
+    },
+    calidades: { // muestras: suavizado de bordes por hardware · ao: sombra de contacto · aire: aire con volumen (2 fino, 1 liviano, 0 nada)
+      alto:  { sombras: true,  mapaSombras: 2048, sombraLejos: 4096, muestras: 4, suavizado: true,  bloom: true,  lluvia: 700, ao: 2, aire: 2 },
+      medio: { sombras: true,  mapaSombras: 1024, sombraLejos: 2048, muestras: 2, suavizado: true,  bloom: true,  lluvia: 520, ao: 1, aire: 1 },
+      bajo:  { sombras: false, mapaSombras: 512,  sombraLejos: 1024, muestras: 0, suavizado: false, bloom: false, lluvia: 260, ao: 0, aire: 0 }
     }
   },
 

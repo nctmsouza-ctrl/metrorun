@@ -442,7 +442,7 @@ $("distSel").addEventListener("change",e=>elegirDist(e.target.value));
 // imagen: tono de película, grano y brillo de luces (0–100; la oclusión va en su propio selector)
 $("aoSel").value=POSTFX.ao;$("aoSel").addEventListener("change",e=>{setPostFX("ao",e.target.value);});
 const POST_INP={};
-for(const [k,label] of [["pelicula","Tono de película (color gastado)"],["grano","Grano"],["brillo","Brillo de las luces"]]){
+for(const [k,label] of [["pelicula","Tono de película (color gastado)"],["grano","Grano"],["brillo","Brillo de las luces"],["aire","Aire con volumen (haces de luz)"]]){
   const row=document.createElement("div");row.className="row";
   const lb=document.createElement("label"),sn=document.createElement("span"),sv=document.createElement("span");
   sn.textContent=label;sv.textContent=POSTFX[k]+"%";lb.append(sn,sv);
