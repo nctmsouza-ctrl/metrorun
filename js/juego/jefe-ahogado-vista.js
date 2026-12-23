@@ -223,22 +223,22 @@ function ahogadoCaidos(dt){
     if(ta<1.4&&c.t>=1.4){arieteOye("pisada",e.x,e.z,1.6);ariRetumba(e,0.4,35);puff(e.x,0.3,e.z,40,0x2a3420,7,2);}
     e.aho.t=c.t-(enRed?dt:0);ahogadoAnima(e,dt);
   }
-  if(started&&!AHOV.pide&&(jefePide()==="ahogado"||Math.hypot(st.x-AHO.centro.x,st.z-AHO.centro.z)<AHO.despierta+60))ahogadoTrae().catch(()=>{}); // se pide al acercarse
+  if(started&&!AHOV.pide&&(jefePide()==="ahogado"||[AHO,AHO_POZO].some(G=>Math.hypot(st.x-G.centro.x,st.z-G.centro.z)<G.despierta+80)))ahogadoTrae().catch(()=>{}); // se pide al acercarse
 }
 // las tapas de alcantarilla del mundo: discos de fierro a ras de suelo (se dibujan una vez)
 let AHO_TAPAS=null;
 function ahogadoTapas(){
   if(AHO_TAPAS)AHO_TAPAS.agua.visible=EV.e.fase===3&&EV.e.destino==="colonia";
   if(AHO_TAPAS||!started||!EV.g)return;AHO_TAPAS=new THREE.Group();
-  const geo=new THREE.CylinderGeometry(0.62,0.62,0.05,20),mat=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:0.55,metalness:0.6}),aro=new THREE.TorusGeometry(0.66,0.05,6,24).rotateX(Math.PI/2);
-  [geo,aro].forEach((g,q)=>{const m=new THREE.InstancedMesh(g,mat,AHO.tapas.length),M=new THREE.Matrix4();AHO.tapas.forEach(([x,z],i)=>m.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.03+q*0.01,z)));m.frustumCulled=false;m.receiveShadow=true;AHO_TAPAS.add(m);});
-  // con el agua en La Colonia, las tapas rebalsan
-  const c=AHO_TAPAS.agua=new THREE.InstancedMesh(new THREE.CircleGeometry(2.6,28).rotateX(-Math.PI/2),EV.p.aguaA.material,AHO.tapas.length),M=new THREE.Matrix4();
-  AHO.tapas.forEach(([x,z],i)=>c.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.025,z)));c.frustumCulled=false;c.visible=false;AHO_TAPAS.add(c);
+  const geo=new THREE.CylinderGeometry(0.62,0.62,0.05,20),T=[...new Set([...AHO.tapas,...AHO_POZO.tapas])],mat=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:0.55,metalness:0.6}),aro=new THREE.TorusGeometry(0.66,0.05,6,24).rotateX(Math.PI/2);
+  [geo,aro].forEach((g,q)=>{const m=new THREE.InstancedMesh(g,mat,T.length),M=new THREE.Matrix4();T.forEach(([x,z],i)=>m.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.03+q*0.01,z)));m.frustumCulled=false;m.receiveShadow=true;AHO_TAPAS.add(m);});
+  // con el agua en las alcantarillas, las tapas rebalsan
+  const c=AHO_TAPAS.agua=new THREE.InstancedMesh(new THREE.CircleGeometry(2.6,28).rotateX(-Math.PI/2),EV.p.aguaA.material,T.length),M=new THREE.Matrix4();
+  T.forEach(([x,z],i)=>c.setMatrixAt(i,M.makeTranslation(x,groundYAt(x,z)+0.025,z)));c.frustumCulled=false;c.visible=false;AHO_TAPAS.add(c);
   scene.add(AHO_TAPAS);
 }
 
-/* ---- probarlo: ?jefe=ahogado. En la plaza de La Colonia; lo que pase ahí no se guarda ---- */
+/* ---- probarlo: ?jefe=ahogado. En la avenida, frente a la oficina del agua; lo que pase ahí no se guarda ---- */
 function ahogadoProbar(){
   if(enRed||!started)return;
   AVZ.prueba="ahogado";ahogadoTrae().catch(()=>{});

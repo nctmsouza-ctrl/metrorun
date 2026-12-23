@@ -1,36 +1,15 @@
-/* Metrorunners · js/juego/pesadillas-grandes-vista.js — cómo se ven, se mueven y suenan El Recorrido y La Camilla (reglas en pesadillas-grandes.js).
+/* Metrorunners · js/juego/pesadillas-grandes-vista.js — cómo se ve, se mueve y suena La Camilla (reglas en pesadillas-grandes.js).
    Usa el mismo dibujo en lote y la misma animación que las demás (pesadillas-vista.js y pesadillas-poses.js); aquí van sus extremidades, posturas, voces,
-   los surcos del asfalto, las sondas que se estiran y la vista borrosa después del pinchazo. Solo navegador. Script clásico. */
+   las sondas que se estiran y la vista borrosa después del pinchazo. Solo navegador. Script clásico. */
 "use strict";
 const _pgL=n=>[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[i<3?n:-n,1,0]]);
 Object.assign(PESP,{
-  recorrido:{firmes:[["f0","f1"],["f1","f2"],["f3","f4"],["f4","f5"],["f0","f4"],["f1","f3"],["f1","f5"],["f2","f4"],["f0","f5"],["f2","f3"],["cu","f1"],["cu","f4"],["co1","f1"],["co1","f4"]],mancha:2.6,largoM:1.9,raiz:"cuerpo",pecho:"del",zanc:3.3,apoya:0.6,sube:0.5,peso:2.4,L:_pgL(0.5),debil:[[1,"mot",[0,0.1,0.05],0.62]],
-    grosor:{cuerpo:1.05,del:1,tra:1,cu:0.7,ca:0.65,man:0.3,mot:0.4,co1:0.45,co2:0.32,co3:0.2,f:0.3,t:0.2,m:0.12}},
   camilla:{mancha:1.5,largoM:1.8,raiz:"cuerpo",pecho:"pcF",zanc:1.7,apoya:0.55,sube:0.28,peso:0.5,L:[..._pgL(0.6),["shR","elR","wrR",null,[0.6,-0.6,0.4]],["shL","elL","wrL",null,[-0.6,-0.6,0.4]]],
     debil:[[1,"caF",[0,0.16,-0.06],0.27],[2,"caV",[0,0.18,0.26],0.27],[3,"caM",[0,0.16,-0.26],0.27],[4,"bo0",[0,-0.3,0],0.2],[5,"bo1",[0,-0.3,0],0.2]],
     grosor:{cuerpo:0.3,peF:0.3,pcF:0.25,caF:0.16,peV:0.28,caV:0.16,peM:0.28,caM:0.16,f:0.06,t:0.05,m:0.06}}
 });
 
 Object.assign(PES_POSE,{
-  recorrido(e,a,m,g,t,u,k,f){
-    const C=PES_T.recorrido,s=Math.sin(f),r=Math.sin(t*1.6);m.tapa=0;m.puL=m.puR=0.04+0.03*r;
-    g("cuerpo",0,0,s*0.035*k);g("del",0,s*0.05*k,0);g("tra",0,-s*0.06*k,0);m.o[1]=Math.sin(f*2)*0.05*k+r*0.025;g("cu",0.05+r*0.02,Math.sin(t*0.6)*0.2*(1-k*0.5));g("ca",-0.06+Math.sin(t*0.9)*0.05);g("man",-0.06-0.05*Math.max(0,r));
-    for(const [b,q] of [["co1",0],["co2",0.7],["co3",1.4]])g(b,-0.04,Math.sin(t*1.5-q)*0.14+s*0.08*k);
-    switch(a.acc){
-      case"parada":{const q=_ps((u-0.5)/0.5)*(1-_ps((u-C.parada+0.5)/0.4));m.o[1]-=0.42*q;m.puL=m.puR=1.35*q;break;} // se arrodilla para que bajen
-      case"chirrido":{const q=_ps(u/0.3);m.o[1]-=0.34*q;m.o[2]+=0.45*q;g("cuerpo",-0.1*q);g("cu",0.05*q);g("ca",0.22*q);g("man",-0.5*q);m.o[0]=Math.sin(t*50)*0.03*q;for(const b of ["co1","co2"])g(b,-0.3*q);
-        for(const i of [0,3]){const w=((u*2.3+(i?0.5:0))%1),z=w<0.7?lerp(-3.3,-1.9,w/0.7):lerp(-1.9,-3.3,(w-0.7)/0.3);m.man[i]=[q,i?-2:2,0.42+(w<0.7?0:Math.sin((w-0.7)/0.3*Math.PI)*0.5),z];if(w<0.7&&Math.random()<0.5)recSurco(e,i?-2.05:2.05,z);}m.rap=20;break;}
-      case"embiste":g("cuerpo",-0.06);m.o[1]-=0.3;g("ca",0.16);g("man",-0.62+Math.sin(t*30)*0.05);for(const b of ["co1","co2","co3"])g(b,-0.1);m.rap=18;break;
-      case"frenado":case"aturdido":{const q=_ps((u-0.35)/0.3),v=1-_ps(u/0.9);g("cuerpo",0.1*v-0.05*q);m.o[1]-=0.25;m.o[2]=0.3*v;m.tapa=q;g("ca",-0.12*q,Math.sin(t*2.2)*0.1);g("man",-0.25-0.12*Math.sin(t*7));if(u<0.8)for(const i of [0,2,3,5])if(Math.random()<0.5)recSurco(e,i<3?2.05:-2.05,i%3?2.8:-2.75);
-        if(q>0.5&&Math.random()<0.35)recHumo(e);if(a.acc==="aturdido"){g("cu",-0.1,Math.sin(t*2.6)*0.25);g("cuerpo",0,0,Math.sin(t*2.1)*0.04);}break;}
-      case"cola":{const q=_ps(u/(C.cola*0.8));g("tra",0,0.16*q);g("cu",0.1*q,-0.7*q);g("co1",-0.5*q,0.55*q);g("co2",-0.4*q,0.6*q);g("co3",-0.2*q,0.6*q+Math.sin(t*34)*0.08*q);m.rap=14;break;}
-      case"barre":{const q=_ps(u/0.3);g("tra",0,lerp(0.16,-0.3,q));g("co1",0.05,lerp(0.55,-0.7,q));g("co2",0.12,lerp(0.6,-0.6,q));g("co3",0.1,lerp(0.6,-0.5,q));m.rap=34;break;}
-      case"abre":{const q=_ps(u/(C.abre*0.8)),l=a.x[1]===2?1:-1;g("cuerpo",0,0,-l*0.1*q);g("cu",0,-l*0.5*q);m["pu"+(l>0?"R":"L")]=1.5*q+Math.sin(t*36)*0.04*q;m.rap=12;break;}
-      case"traga":{const l=a.x[1]===2?1:-1;g("cuerpo",0,0,l*0.06+Math.sin(t*9)*0.03);m["pu"+(l>0?"R":"L")]=0.35+0.25*Math.sin(t*9);m.rap=20;break;}
-    }
-    recGente(g,t,f,k,m);
-    if(k>0.2||a.acc==="anda")recMotor(e,t,m);
-  },
   camilla(e,a,m,g,t,u,k,f){
     const C=PES_T.camilla,q=a.x[0],s=Math.sin(f),h=Math.abs(Math.sin(f)),caza=e.prov>0,fe=q===0?1:0,vi=q===1?1:0,mi=q===2?1:0;m.lat=0;
     // quien manda levanta la cabeza; los otros dos se dejan llevar
@@ -79,10 +58,6 @@ function camBlanco(e,a){
 
 /* ---- lo que cambia de tamaño o se abre ---- */
 const PES_FORMA={
-  recorrido(a,m,h,c,e){
-    const t=performance.now()/1000;m.tc=(m.tc||0)+((m.tapa||0)-(m.tc||0))*c;h.taL.rotation.z=-1.5*m.tc;h.taR.rotation.z=1.5*m.tc;h.mot.scale.setScalar(1+0.1*Math.max(0,Math.sin(t*(m.tc>0.3?11:5)+e.id))*(0.4+m.tc)+0.22*m.tc);h.mot.position.y=h.mot.userData.p.y+0.22*m.tc;
-    for(const l of ["L","R"]){const n="pu"+l;m[n+"c"]=(m[n+"c"]||0)+((m[n]||0)-(m[n+"c"]||0))*Math.min(1,c*1.4);h["pu"+l].rotation.y=(l==="L"?-1:1)*m[n+"c"];h["pv"+l].rotation.y=(l==="L"?-1:1)*m[n+"c"]*0.85;}
-  },
   camilla(a,m,h,c){
     m.latc=(m.latc||0)+((m.lat||0)-(m.latc||0))*c;const L=1+m.latc;for(let i=0;i<4;i++)for(const b of ["sb","sc"]){const o=h[b+i];o.position.copy(o.userData.p).multiplyScalar(L);}
     for(let i=0;i<2;i++){const v=a.x[1]&1<<i,o=h["bo"+i];if(!v&&o.scale.x>0.5&&m.ya)camRevienta(o);o.scale.set(v?1:0.5,v?1:0.28,v?1:0.4);}m.ya=1;
@@ -91,24 +66,10 @@ const PES_FORMA={
 const _pgV=new THREE.Vector3();
 function camRevienta(o){o.updateWorldMatrix(true,false);_pgV.setFromMatrixPosition(o.matrixWorld);puff(_pgV.x,_pgV.y-0.3,_pgV.z,26,0xa9b58c,3,1.5,9,0.7);sfx("plaf",{v:1});}
 
-/* ---- surcos en el asfalto: marcas oscuras que quedan unos segundos ---- */
-const SURCO={n:0,max:140,m:null,t:[]};
-const _sgM=new THREE.Matrix4(),_sgS=new THREE.Vector3();
-function recSurco(e,x,z){
-  if(!SURCO.m){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);const M=SURCO.m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x060504,transparent:true,opacity:0.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),SURCO.max);M.frustumCulled=false;for(let i=0;i<SURCO.max;i++)M.setMatrixAt(i,_sgM.makeScale(0,0,0));scene.add(M);}
-  const r=e.g.rotation.y,c=Math.cos(r),s=Math.sin(r),X=e.x+x*c+z*s,Z=e.z-x*s+z*c,y=groundYAt(X,Z,e.y);
-  for(const q of [-0.16,0,0.16]){const i=SURCO.n++%SURCO.max;SURCO.t[i]=14;SURCO.m.setMatrixAt(i,_sgM.makeRotationY(r+(Math.random()-0.5)*0.12).scale(_sgS.set(0.06+Math.random()*0.05,1,0.55+Math.random()*0.5)).setPosition(X+q*c,y+0.025,Z-q*s));}
-  SURCO.m.instanceMatrix.needsUpdate=true;if(Math.random()<0.6)puff(X,y+0.1,Z,3,0xffb45a,3.5,2,6,0.3);if(Math.random()<0.4)puff(X,y+0.15,Z,2,0x4a4642,1.2,0.8,-0.3,1.1);
-}
-function recHumo(e){const r=e.g.rotation.y,z=2.5;puff(e.x+z*Math.sin(r),e.y+3.9,e.z+z*Math.cos(r),2,Math.random()<0.4?0xff7a30:0x3a3532,1.2,2.2,-1,1);}
-
 /* ---- voces y ruidos propios ---- */
 const _pgT=(ms,f)=>setTimeout(()=>{if(!paused)f();},ms);
 const PES_SFX={
-  motor:v=>{tone(46,41,0.75,"sawtooth",0.035*v);tone(69,62,0.7,"square",0.012*v);_noiseBurst(0.7,180,"lowpass",1,0.05*v,120);},
-  chirrido:v=>{for(let i=0;i<3;i++)_pgT(i*420,()=>{tone(1500+Math.random()*200,880,0.5,"sawtooth",0.026*v);tone(2300,1400,0.48,"triangle",0.024*v);_noiseBurst(0.5,2900,"bandpass",6,0.08*v,1600);});_noiseBurst(1.4,320,"lowpass",1,0.1*v,700);},
   puertas:v=>{_noiseBurst(0.85,1800,"bandpass",1.2,0.1*v,600);_pgT(620,()=>{tone(130,70,0.12,"square",0.05*v);_noiseBurst(0.12,900,"lowpass",1,0.12*v,300);});},
-  bocina:v=>{tone(233,226,0.9,"sawtooth",0.04*v);tone(277,268,0.9,"sawtooth",0.035*v);_noiseBurst(0.9,700,"bandpass",2,0.05*v,400);},
   cadena:v=>{for(let i=0;i<7;i++)_pgT(i*130,()=>tone(900+Math.random()*900,500,0.06,"triangle",0.03*v));_noiseBurst(1,420,"bandpass",2,0.04*v,900);},
   risa:v=>{let p=330+Math.random()*60;for(let i=0;i<6;i++)_pgT(i*115+(i>3?90:0),()=>{const q=p*(1+0.12*Math.sin(i*2));tone(q,q*0.72,0.085,"sawtooth",0.028*v);_noiseBurst(0.08,1300,"bandpass",2,0.035*v,800);});}, // entrecortada
   tararea:v=>{[0,4,7,4,5,2,0].forEach((n,i)=>_pgT(i*235,()=>{const q=196*2**(n/12);tone(q,q*0.985,0.22,"triangle",0.035*v);tone(q*2.01,q*1.98,0.2,"sine",0.01*v);}));},
@@ -123,7 +84,6 @@ const PES_SFX={
 };
 const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const C=PES_T[e.pes.k],g=C.seVe?170:C.grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)f(q);};
 Object.assign(PES_SON,{
-  recorrido:{parada:[["frenazo",0.8],["puertas",1.3]],chirrido:[["chirrido",1.7]],embiste:[["bocina",1.7],["motor",2]],frenado:[["frenazo",2],["valvula",0.9]],aturdido:[["martillazo",1.6],["valvula",1.2]],cola:[["cadena",1.5]],barre:[["latigo",1.6]],abre:[["puertas",1.8]],traga:[["cruje",1.4]]},
   camilla:{disputa:[["queja",1.4],["sollozo",1.4],["jadeo",1.2],["cadena",0.7]],estrena:[["tararea",1]],tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}
 });
 // tres bocas y cuatro manos que no paran: el feliz tararea o se ríe, el viejo mastica el aire y el asustado castañetea
@@ -133,13 +93,6 @@ function camBocas(g,t,a,fe,vi,mi){
   g("x_c1",0.03*Math.sin(t*1.1),0.1*Math.sin(t*0.63));g("x_c2",0.04*Math.sin(t*1.5),(mi?0.02*Math.sin(t*33):0.08*Math.sin(t*0.5)));
   for(const [l,q] of [["R",0],["L",1.9]]){const d=fe?0.15+0.16*Math.sin(t*5+q)-ri*0.2:0.35+0.08*Math.sin(t*1.3+q),v=(vi?0.35:0.1)+0.14*Math.sin(t*2.6+q);g("xd"+l,-d);g("xe"+l,-d*1.2);g("xp"+l,-d*0.4);g("xf"+l,v);g("xg"+l,v);g("xh"+l,v*0.3);}
 }
-// los que quedaron adentro miran, gritan y tantean la lata; las seis manos abren los dedos al pisar y los juntan en el aire
-function recGente(g,t,f,k,m){
-  for(let i=0;i<4;i++){const o=i*1.9,gr=Math.max(0,Math.sin(t*0.9+o));g("x_c"+i,0.1*Math.sin(t*0.8+o),0.35*Math.sin(t*0.55+o*2),0.12*Math.sin(t*1.1+o));g("x_m"+i,0,0,(i%2?-1:1)*(0.05+0.3*gr*gr));
-    g("x_b"+i,0.1*Math.sin(t*1.3+o),0.22*Math.sin(t*0.9+o),0.16*Math.sin(t*1.7+o));g("x_n"+i,0,0.2*Math.sin(t*2.1+o),0.3*Math.sin(t*2.6+o));}
-  for(let i=0;i<6;i++){const al=m.pies&&m.pies[i]&&m.pies[i].s>=0?Math.sin(clamp(m.pies[i].s,0,1)*Math.PI):0,d=0.5*al+0.04*Math.sin(t*2+i);g("xd"+i,-d);g("xe"+i,-d*1.3);g("xp"+i,-d*0.5);}
-}
-function recMotor(e,t,m){if(t-(m.son||0)>0.68){m.son=t;pesOye(e,"motor",0.9);}}
 function camVoz(e,a,m,k,t){
   if(k>0.15&&t-(m.son||0)>0.3){m.son=t;pesOye(e,"ruedas",0.8);}
   if(t<(m.voz||0)||a.acc!=="anda")return;m.voz=t+2.2+Math.random()*2.6;pesOye(e,[["tararea","risa","jadeo"],["queja"],["sollozo"]][a.x[0]][Math.random()*(a.x[0]?1:3)|0],1);
@@ -153,6 +106,6 @@ function camMareo(dt){
 }
 function pesGrandeImpacto(e,z){
   const a=e.pes;e.zm.gp=Math.min(0.5,(e.zm.gp||0)+(z?0.25:0.08));e.zm.gl=Math.random()*2-1;
-  if(a.k==="recorrido")return z&&(a.acc==="frenado"||a.acc==="aturdido")?"hit":"clang";if(z>3){pesOye(e,"valvula",0.4);return"plaf";}return"hit";
+  if(z>3){pesOye(e,"valvula",0.4);return"plaf";}return"hit";
 }
-for(const k of ["recorrido","camilla"])Object.assign(JEFX[k],{anima:pesAnima,impacto:pesGrandeImpacto,apunta:pesApunta,cae:e=>pesCae(e,0.35),caidos:k==="camilla"?camMareo:()=>{},probar:pesProbar});
+Object.assign(JEFX.camilla,{anima:pesAnima,impacto:pesGrandeImpacto,apunta:pesApunta,cae:e=>pesCae(e,0.35),caidos:camMareo,probar:pesProbar});

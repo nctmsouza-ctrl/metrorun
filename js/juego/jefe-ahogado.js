@@ -1,6 +1,7 @@
-/* Metrorunners · js/juego/jefe-ahogado.js — reglas del AHOGADO, abominación de 6 m que vive en las alcantarillas de la plaza de La Colonia (sobre la Cámara de Bombeo).
+/* Metrorunners · js/juego/jefe-ahogado.js — reglas del AHOGADO, abominación de 6 m que vive en las alcantarillas de la avenida, frente a la oficina del agua (maipu-smapa.js).
    Alguien a quien el agua estiró: flaco, pálido, con el pelo hasta el suelo. Una tapa de alcantarilla le cierra la cara y, abierta, es su aureola; en la espalda, la bomba que lo mueve.
-   Sale cuando alguien entra a la plaza y vuelve abajo cuando se van. Corre igual jugando solo y en el servidor (allá dentro de redEnMundo).
+   Hasta que la Cámara de Bombeo queda andando está en La Colonia, tapando una grieta (AHO_POZO, estanque.js); después sube por aquí.
+   Sale cuando alguien se acerca y vuelve abajo cuando se van. Corre igual jugando solo y en el servidor (allá dentro de redEnMundo).
    tapas     antes de salir la tapa tiembla y burbujea (1,6 s): encima de ella no hay que estar
    galope    corre en cuatro patas sobre los nudillos; de cerca da un zarpazo (abanico que avisa) y de lejos embiste en línea: si choca un muro queda aturdido
    succión   abre la tapa (la cara: daño ×3) y traga aire: arrastra hacia él. Después vomita agua negra que gasta el filtro ×2,5 al pisarla
@@ -27,8 +28,11 @@ CONFIG.jefeAhogado={ nombre: "EL AHOGADO", centro: { x: -78, z: 175 }, despierta
     reves: { alcance: 6.6, aviso: 0.45, abre: 1.6, dano: 18, empuje: 9 }, palma: { aviso: 0.75, llega: 3, max: 13, vel: 9, alto: 0.7, dano: 18 },
     bucea: { vel: 11, dura: 2.5, aviso: 0.85 }, chorro: { aviso: 0.55, dura: 1.3, largo: 16, barre: 2, dano: 20 },
     pruebaEn: { x: -160, y: 0.05, z: 224 } }; // ?jefe=ahogado
-if(CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo)Object.assign(CONFIG.jefeAhogado,CONFIG.estanque.real.jefe); // en el Maipú real, donde está el pozo
-const AHO=CONFIG.jefeAhogado;
+// en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del Sudario (z -36) y no se pisan
+const AHO_REAL=CONFIG.estanque.hoyo===CONFIG.estanque.real.hoyo;
+if(AHO_REAL)Object.assign(CONFIG.jefeAhogado,{centro:{x:205,z:4},despierta:60,suelta:115,zona:{x0:120,x1:292,z0:-36,z1:66},
+  tapas:[[151,2],[172,18],[194,-6],[218,16],[222,-12],[246,4],[270,14],[244,42]],pruebaEn:{x:166,y:0.2,z:0}});
+const AHO=CONFIG.jefeAhogado,AHO_POZO=AHO_REAL?CONFIG.estanque.real.jefe:AHO; // AHO_POZO: por dónde sale mientras dura la misión de la Cámara de Bombeo
 const AHO_ACC=["bajo","asoma","sale","anda","zarpa","zarpazo","apunta","embiste","aturdido","abre","succiona","vomita","agarra","arrastra","ahoga","hunde","revienta","recupera","seva","alza","geiser","reves","palma","bucea","chorro","grieta","suelta"];
 const AHO_SOLO={}; // lo que en red guarda cada sala (w.aho)
 const AHO_AGUA=[]; // charcos de agua negra vivos (los pone ZA.vomito, también en cada navegador)
@@ -39,7 +43,7 @@ const ahoPozo=()=>redMundo?redMundo.prueba?null:redMundo.mis.estanque:enRed||typ
 const ahoQuieto=e=>!!e.aho&&(e.aho.acc==="grieta"||e.aho.acc==="suelta"); // tapando la grieta: ni pelea ni avisos
 const ahoArriba=j=>!(j.st.y<-1&&enPozo(j.st.x,j.st.z)); // a los que están dentro del pozo no los alcanza desde la calle
 const ahoBoca=a=>a.acc==="abre"&&a.t>0.3||a.acc==="succiona"||a.acc==="vomita"||a.acc==="chorro"||a.acc==="alza"&&a.t>0.3||a.acc==="ahoga";
-const ahoLugar=e=>e&&e.aho&&e.aho.lugar||AHO; // {centro, zona, tapas}: la plaza, o su guarida en una cacería (caceria.js)
+const ahoLugar=e=>e&&e.aho&&e.aho.lugar||AHO; // {centro, zona, tapas}: su calle, La Colonia durante la Cámara de Bombeo, o su guarida en una cacería (caceria.js)
 const ahoTapa=(i,e)=>{const t=ahoLugar(e).tapas[i];return{x:t[0],z:t[1]};};
 // cuántas veces más filtro se gasta en ese punto (aire.js): agua negra, o hundido con él
 function ahogadoAire(x,y,z){
@@ -54,10 +58,11 @@ function ahogadoNoche(dt){ // (no depende de la hora: vive abajo y sube cuando h
   const S=redMundo?(redMundo.aho||(redMundo.aho={})):AHO_SOLO,e=ahogadoVivo(),prueba=redMundo?redMundo.prueba==="ahogado":typeof AVZ!=="undefined"&&AVZ.prueba==="ahogado";
   S.espera=Math.max(0,(S.espera||0)-dt);if(!prueba&&cazViva(cazDe()))return; // en una cacería sale cuando lo encuentran
   if(e||!redMundo&&!prueba&&typeof EV!=="undefined"&&!EV.listo)return; // al cargar, espera a saber cómo está la Cámara
-  const P=ahoPozo(),D=P&&P.fase===3&&P.destino==="colonia"?EQ_.destino.colonia:null; // con el agua en La Colonia anda suelto: vuelve antes y sale desde más lejos
-  if(P&&estanqueTapada(P)){if(ahoCerca(players,AHO.despierta).length)ahogadoTapa();return;}
-  if(S.espera>0||!ahoCerca(players,prueba?200:D?D.despierta:AHO.despierta).length)return;
-  if(ahogadoLlega())S.espera=prueba?15:D?D.vuelve:240; // muerto, vuelve a los 4 minutos
+  const P=ahoPozo(),G=P&&P.fase!==3?AHO_POZO:AHO,D=P&&P.fase===3&&P.destino==="colonia"?EQ_.destino.colonia:null; // con el agua en las alcantarillas anda suelto: vuelve antes y sale desde más lejos
+  if(P&&estanqueTapada(P)){if(ahoCerca(players,G.despierta,G.centro).length)ahogadoTapa();return;}
+  if(S.espera>0||!ahoCerca(players,prueba?200:G.despierta+(D?D.mas:0),G.centro).length)return;
+  if(!prueba&&(!cazLibre()||enemies.some(q=>q.sud&&q.hp>0&&Math.hypot(q.x-G.centro.x,q.z-G.centro.z)<G.despierta)))return; // la calle es de la carrera de «Señal», o anda ahí El Sudario
+  if(ahogadoLlega(G))S.espera=prueba?15:D?D.vuelve:240; // muerto, vuelve a los 4 minutos
 }
 function ahogadoNace(p){
   const lvl=Math.max(AHO.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente();
@@ -66,16 +71,16 @@ function ahogadoNace(p){
   e.aho.bv=e.max*AHO.bombaVida;
   return e;
 }
-function ahogadoLlega(){const i=ahoTapaPara(null,players.filter(j=>!j.st.pm)),e=ahogadoNace(ahoTapa(i));e.prov=1e9;ahoAsoma(e,i);return e;}
+function ahogadoLlega(G=AHO){const i=ahoTapaPara(null,players.filter(j=>!j.st.pm),G),[x,z]=G.tapas[i],e=ahogadoNace({x,z});if(G!==AHO)e.aho.lugar=G;e.prov=1e9;ahoAsoma(e,i);return e;}
 // quieto en el fondo de la piscina B, con el pecho contra la rotura del muro sur
 function ahogadoTapa(){
   const G=EQ_.grieta,e=ahogadoNace({x:esqX(G.u),z:esqZ(G.v)});
-  e.y=EQ_.fondo;e.prov=0;e.g.rotation.y=-Math.PI;ahoPoner(e,"grieta");return e;
+  if(AHO_POZO!==AHO)e.aho.lugar=AHO_POZO;e.y=EQ_.fondo;e.prov=0;e.g.rotation.y=-Math.PI;ahoPoner(e,"grieta");return e;
 }
 function ahoTapando(e,dt){
   const a=e.aho,P=ahoPozo(),G=EQ_.grieta;e.prov=0;
   if(a.acc==="grieta"){
-    if(!ahoCerca(players,AHO.suelta).length){removeEnemy(e);return;}
+    if(!ahoCerca(players,AHO_POZO.suelta,AHO_POZO.centro).length){removeEnemy(e);return;}
     if(!P||e.hp<e.max||!estanqueTapada(P)){if(P)P.rota=true;ahoPoner(e,"suelta");}
   }else{ // se mete por la grieta y no queda a la vista hasta que sale por una tapa
     const k=Math.min(1,a.t/G.suelta);e.z=esqZ(G.v+4.5*k*k);
@@ -84,9 +89,9 @@ function ahoTapando(e,dt){
   e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);
 }
 // la alcantarilla por la que sale: cerca del más solo, pero no debajo de nadie
-function ahoTapaPara(e,L){
+function ahoTapaPara(e,L,G=ahoLugar(e)){
   let j=null,md=-1;for(const q of L){let d=1e3;for(const o of L)if(o!==q)d=Math.min(d,Math.hypot(o.st.x-q.st.x,o.st.z-q.st.z));if(d>md){md=d;j=q;}}
-  let b=0,bd=1e9;ahoLugar(e).tapas.forEach((t,i)=>{const dj=j?Math.hypot(t[0]-j.st.x,t[1]-j.st.z):0,cerca=L.some(q=>Math.hypot(t[0]-q.st.x,t[1]-q.st.z)<7),s=Math.abs(dj-15)+(cerca?60:0)+(e&&i===e.aho.tapa?40:0);if(s<bd){bd=s;b=i;}});
+  let b=0,bd=1e9;G.tapas.forEach((t,i)=>{const dj=j?Math.hypot(t[0]-j.st.x,t[1]-j.st.z):0,cerca=L.some(q=>Math.hypot(t[0]-q.st.x,t[1]-q.st.z)<7),s=Math.abs(dj-15)+(cerca?60:0)+(e&&i===e.aho.tapa?40:0);if(s<bd){bd=s;b=i;}});
   return b;
 }
 function ahogadoModelo(){const g=new THREE.Group();g.rotation.order="YXZ";const zm={g,v:"ahogado",jx:"ahogado",atk:0,J:{},legs:[],arms:[]};if(!SIN_DIBUJO)ahogadoViste(zm);return zm;}
@@ -207,17 +212,17 @@ function ahoSuelta(e,acc){
   a.preso=null;a.presoId=0;if(acc)ahoPoner(e,acc);
 }
 function ahogadoPiensa(e,dt){
-  const a=e.aho,{zona:Z,centro:O}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
+  const a=e.aho,{zona:Z,centro:O,suelta:lejos=AHO.suelta}=ahoLugar(e);a.t+=dt;e.flash-=dt;e.stun=0;e.kx=e.kz=0;if(ahoQuieto(e)){ahoTapando(e,dt);return;}e.prov=10;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;if(!a.furia&&e.hp<e.max*AHO.furia)a.furia=true;
   if(!ahoOculto(e))a.cambia-=dt;
   const L=players.filter(j=>ahoSirve(j)&&j.st.x>Z.x0&&j.st.x<Z.x1&&j.st.z>Z.z0&&j.st.z<Z.z1&&ahoArriba(j));
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
-  if(!a.huye&&!ahoCerca(players,AHO.suelta,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
+  if(!a.huye&&!ahoCerca(players,lejos,O).length&&!["bajo","hunde","bucea","seva","ahoga","arrastra"].includes(a.acc)){ahoPoner(e,"seva");}
   if(a.huye&&a.acc==="bajo"){cazHuyo(e);return;}
   if(a.huye&&a.acc!=="hunde")mv=cazCorre(e,dt);
   else switch(a.acc){
-    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,AHO.suelta,O).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
+    case"bajo":if(a.t>=AHO.abajo){if(!ahoCerca(players,lejos,O).length){removeEnemy(e);return;}if(players.some(ahoArriba))ahoAsoma(e,ahoTapaPara(e,L.length?L:players));}break;
     case"asoma":if(j)e.g.rotation.y=-Math.atan2(st.z-e.z,st.x-e.x)-Math.PI/2;if(a.t>=a.sube)ahoPoner(e,"sale");break;
     case"sale":if(a.t>=AHO.asoma.sale){a.cambia=simRR(...AHO.cambia);a.pausa=0.4;ahoPoner(e,"anda");}break;
     case"anda":{

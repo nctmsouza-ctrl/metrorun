@@ -856,9 +856,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:92` `rubenDice:96` `rubenRadioArmar:102` `rubenHolo:109` `rubenVoz:124` `rubenRadioNueva:128` `rubenSalida:144` `rubenAsigna:146` `rubenTorreLista:157` `rubenPiso:159` `rubenJefes:166` `rubenPaso:174`
 
-## js/juego/ruben-atento.js — 9 KB, 105 líneas
+## js/juego/ruben-atento.js — 9 KB, 106 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
-`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:39` `rubenAtentoNuevo:40` `rubenElige:42` `rubenComenta:47` `RUBEN_RUMBOS:50` `rubenDonde:51` `rubenViene:60` `rubenReta:69` `rubenCaido:79` `rubenAmbiente:91` `rubenAtento:101`
+`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:43` `rubenComenta:48` `RUBEN_RUMBOS:51` `rubenDonde:52` `rubenViene:61` `rubenReta:70` `rubenCaido:80` `rubenAmbiente:92` `rubenAtento:102`
 
 ## js/juego/combate.js — 26 KB, 565 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
@@ -968,9 +968,9 @@ _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
 `tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
 
-## js/juego/jefe-ahogado.js — 24 KB, 282 líneas
-_la Cámara de Bombeo de esta partida; null en las pruebas de este jefe y en el navegador de quien juega en red _
-`AHO:31` `AHO_ACC:32` `AHO_SOLO:33` `AHO_AGUA:34` `ahogadoAire:45` `ahogadoNoche:53` `ahogadoNace:62` `ahogadoLlega:69` `ahogadoTapa:71` `ahoTapando:75` `ahoTapaPara:87` `ahogadoModelo:92` `ahogadoPrepara:93` `ahoPoner:97` `ahoAsoma:99` `AHO_PUNTOS:103` `ahogadoApunta:105` `ahoFrente:115` `ahogadoParte:116` `ahogadoGolpe:123` `ahoElige:174` `ahoEmpieza:188` `ahoAgarra:197` `ahoTapaCerca:202` `ahoLleva:203` `ahoSuelta:204` `ahogadoPiensa:209` `ahogadoVer:267` `ahogadoRecibe:273`
+## js/juego/jefe-ahogado.js — 25 KB, 287 líneas
+_en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _
+`AHO_REAL:32` `AHO:35` `AHO_ACC:36` `AHO_SOLO:37` `AHO_AGUA:38` `ahogadoAire:49` `ahogadoNoche:57` `ahogadoNace:67` `ahogadoLlega:74` `ahogadoTapa:76` `ahoTapando:80` `ahoTapaPara:92` `ahogadoModelo:97` `ahogadoPrepara:98` `ahoPoner:102` `ahoAsoma:104` `AHO_PUNTOS:108` `ahogadoApunta:110` `ahoFrente:120` `ahogadoParte:121` `ahogadoGolpe:128` `ahoElige:179` `ahoEmpieza:193` `ahoAgarra:202` `ahoTapaCerca:207` `ahoLleva:208` `ahoSuelta:209` `ahogadoPiensa:214` `ahogadoVer:272` `ahogadoRecibe:278`
 
 ## js/juego/jefe-ahogado-agua.js — 7 KB, 90 líneas
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
@@ -992,9 +992,9 @@ _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objeti
 _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado al recibir un golpe_
 `PES_MAS:8` `PES_PLAN:25` `PES_CALMA:33` `pesEscoge:35` `pesRonda:43`
 
-## js/juego/pesadillas-grandes.js — 18 KB, 194 líneas
+## js/juego/pesadillas-grandes.js — 9 KB, 104 líneas
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
-`pesEstorba:28` `rayoCaja:35` `PES_REC:45` `REC_SOLO:48` `recMasCerca:50` `recorridoPaso:52` `recEscupe:71` `CAM_FELIZ:126` `camTurno:128` `camSuelta:129`
+`pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1199,17 +1199,17 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 218 líneas
+## js/juego/pesadillas-vista.js — 20 KB, 217 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:121` `pesImpacto:124` `pesEstalla:130` `pesUniones:137` `pesBase:149` `pesCae:154` `pesPasoCaido:173` `pesHuesosCaidos:189` `pesCaidos:202` `pesProbar:213`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:121` `pesImpacto:124` `pesEstalla:130` `pesUniones:137` `pesBase:148` `pesCae:153` `pesPasoCaido:172` `pesHuesosCaidos:188` `pesCaidos:201` `pesProbar:212`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 `PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `pesCabeza:44` `pesTelas:47`
 
-## js/juego/pesadillas-grandes-vista.js — 18 KB, 159 líneas
+## js/juego/pesadillas-grandes-vista.js — 12 KB, 112 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
-`camBlanco:75` `PES_FORMA:81` `camRevienta:92` `SURCO:95` `recSurco:97` `recHumo:103` `PES_SFX:107` `camBocas:130` `recGente:137` `recMotor:142` `camVoz:143` `camMareo:150` `pesGrandeImpacto:154`
+`camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`

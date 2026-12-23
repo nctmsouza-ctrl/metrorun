@@ -73,9 +73,9 @@ Probar directo: `?mision=conductor` (boca del túnel), `conductor-refugio` (con 
 
 ### «Vía», la Cámara de Bombeo (2026-12-22, por jugar)
 
-Pasado el campamento el túnel está inundado. El Ahogado tapa una grieta con el cuerpo, quieto; si lo atacan o parte la bomba, la suelta y sale por una tapa de la calle. Arriba alguien sostiene la llave de salida y los demás lo mantienen lejos; con uno solo cerca, la llave aguanta. La sala vota: **E La Colonia** (25 s, y él queda suelto: vuelve antes y sale desde más lejos) o **Q refugio** (70 s con dos oleadas; Catalina limpia los cartuchos con 240 s en vez de 120). Se guarda en `estanque.destino`; las partidas que ya la tenían hecha no deciden. Con la vía seca se camina el tramo de las bengalas hasta la reja; la llave la andaba trayendo Elisa («El filtro prestado»). Números en `CONFIG.estanque` (`grieta`, `llave`, `destino`) y `CONFIG.conductor.via`.
+Pasado el campamento el túnel está inundado. El Ahogado tapa una grieta con el cuerpo, quieto; si lo atacan o parte la bomba, la suelta y sale por una tapa de la calle. Arriba alguien sostiene la llave de salida y los demás lo mantienen lejos; con uno solo cerca, la llave aguanta. La sala vota: **E La Colonia** (25 s, y él queda suelto: vuelve antes y sale desde más lejos, ya frente a la oficina del agua, donde vive después de esta misión) o **Q refugio** (70 s con dos oleadas; Catalina limpia los cartuchos con 240 s en vez de 120). Se guarda en `estanque.destino`; las partidas que ya la tenían hecha no deciden. Con la vía seca se camina el tramo de las bengalas hasta la reja; la llave la andaba trayendo Elisa («El filtro prestado»). Números en `CONFIG.estanque` (`grieta`, `llave`, `destino`) y `CONFIG.conductor.via`.
 
-**Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, zona y tapas del Ahogado); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
+**Dónde quedó el pozo:** en el Maipú real va en la explanada de La Colonia (x 36–80, z 190–214), porque donde estaba lo tapaban la vereda y las casas. Para moverlo basta `CONFIG.estanque.real` (hoyo, y zona y tapas del Ahogado durante la misión); el cambio va solo en el commit d214070. `node tests/estanque.js` comprueba que se baja y se sube.
 
 Atajos, no guardan: `?mision=bombeo`, `bombeo-palanca`, `bombeo-llave`, `bombeo-colonia`, `bombeo-refugio`.
 
@@ -95,7 +95,7 @@ Reglas en `senal.js`, lo que se ve en `senal-vista.js`, números en `CONFIG.sena
 
 ### Cacería del Ahogado (2026-12-22, por jugar)
 
-Repetible, una a la vez y de toda la sala. Se abre en el tablero al terminar la Cámara de Bombeo y no toca sola: hay que elegirla. Tres huellas cerca de La Colonia (**E**), que cambian de lugar; cada una achica el círculo del mapa y el Rastro del perro lleva a la que sigue. Con la tercera sale el jefe; al 33 % de vida huye y deja agua hasta una de tres guaridas, y ahí muere. Si nadie queda cerca o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero.
+Repetible, una a la vez y de toda la sala. Se abre en el tablero al terminar la Cámara de Bombeo y no toca sola: hay que elegirla. Tres huellas alrededor de la oficina del agua, SMAPA, a unos 145 m de PM-01 (**E**), que cambian de lugar; cada una achica el círculo del mapa y el Rastro del perro lleva a la que sigue. Con la tercera sale el jefe; al 33 % de vida huye y deja agua hasta una de tres guaridas, y ahí muere. Si nadie queda cerca o todos vuelven a PM-01, se recupera y la cacería vuelve al tablero.
 
 **Piezas**, en un solo bulto para todos: 2 gomas por cazador, y 1 válvula por cazador si le rompieron la bomba. Con el taller en nivel 2: **sellos de goma** (el arma se gasta la mitad) y **tela encerada** (el filtro dura 10 % más, y un trofeo en el cinturón que ven los demás). Van con el personaje (`arm.m` y `arm.t`).
 
