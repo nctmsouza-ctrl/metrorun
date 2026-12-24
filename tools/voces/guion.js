@@ -37,7 +37,7 @@ for(const q of saca("js/juego/ruben-atento.js","RUBEN_LUGARES"))if(["teatro","ci
 const A=Q.medica.adios;
 Q.medica.pistas.forEach(p=>pon("c_pista_"+p.id,c,p.dice,"","carta"));
 pon("c_ve",c,Q.medica.ve);pon("c_va",c,Q.medica.va);pon("c_adios",c,A.dice);pon("c_hora",c,A.hora.dice,A.hora.dice.replace("{hora}. ",""));pon("c_aire",c,A.aire.dice);pon("c_casa_hora",c,A.hora.casa);pon("c_casa_aire",c,A.aire.casa);
-pon("n_ve",n,Q.mecanico.ve,"","urge");pon("n_va",n,Q.mecanico.va);
+pon("n_ve",n,Q.mecanico.ve,"","urge");pon("n_va",n,Q.mecanico.va);Q.mecanico.olas.forEach((o,i)=>pon("n_ola_"+i,n,o.dice,"","urge"));
 for(const [o,k,p] of [["medica",c,"c"],["mecanico",n,"n"]]){
   const q=O[o];for(const e of ["saluda","conLuz","herido","infectado","sinAire","gastada","agua"])pon(p+"_"+e,k,q[e]);
   for(const e of ["sinLuz","dichos","pasa"])(q[e]||[]).forEach((t,i)=>pon(p+"_"+e+"_"+i,k,t));

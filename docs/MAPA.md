@@ -957,7 +957,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 23 KB, 146 líneas
+## js/juego/voces-boca.js — 23 KB, 148 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas

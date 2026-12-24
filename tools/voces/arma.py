@@ -1,7 +1,7 @@
 """Metrorunners · tools/voces/arma.py — prepara las voces grabadas para el juego.
 Entra: una carpeta con <id>.wav (una frase cada uno; los id los da `node tools/voces/guion.js`).
 Sale:  modelos/voces/voces.bin, todas en un paquete (NO va al repositorio: es público) y js/juego/voces-boca.js (cuánto dura cada frase y cómo va la boca; ese sí).
-Catalina se baja un poco de tono (tiene 46). Rubén ya es grave y rasposo: solo se le bajan los gritos, que se le van a agudo. Todos se apuran apenas: Matías no los quiere lentos.
+Catalina se baja un poco de tono (tiene 46). Rubén ya es grave y rasposo: solo se le bajan los gritos, que se le van a agudo. A Nacho también, menos. Todos se apuran apenas: Matías no los quiere lentos.
 Uso: python3 tools/voces/arma.py <carpeta de wav>     (necesita ffmpeg con rubberband, numpy y praat-parselmouth)"""
 import json, os, re, subprocess, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -11,7 +11,7 @@ import parselmouth
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SALE = os.path.join(RAIZ, "modelos", "voces")
 # tono: semitonos que se mueve · grita: Hz desde donde una frase cuenta como grito y se baja hasta `baja` semitonos · lps: letras por segundo a las que se lleva (nunca más de TOPE más rápido)
-VOZ = {"ruben": dict(tono=0, grita=120, baja=4, lps=17.5), "catalina": dict(tono=-1.6, lps=16.5), "nacho": dict(tono=0, lps=17.5)}
+VOZ = {"ruben": dict(tono=0, grita=120, baja=4, lps=17.5), "catalina": dict(tono=-1.6, lps=16.5), "nacho": dict(tono=0, grita=240, baja=4, lps=17.5)}
 TOPE, CADA, SR = 1.08, 0.04, 24000
 ALFA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"  # abertura (8) x forma de los labios (8)
 
