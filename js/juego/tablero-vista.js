@@ -6,9 +6,9 @@ const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que 
 const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
 const tabTodas=()=>tableroLista(ciclo.alijo,tabMis()),tabVer=()=>tableroMuestra(ciclo.alijo,tabTodas());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
-// a la vista, solo lo que se puede hacer ya y, al final, lo cumplido; lo que falta abrir se cuenta en un renglón
-const tabOrden=(L,s)=>[...L.filter(q=>q===s),...["va","hay","hecha"].flatMap(e=>L.filter(q=>q!==s&&q.estado===e))];
-const tabLuego=(L,s)=>{const n=L.filter(q=>q!==s&&q.estado==="falta").length;return n?"Más adelante: "+(n>1?n+" misiones más":"una misión más"):"";};
+// cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás
+const tabOrden=(L,s)=>[...L.filter(q=>q===s),...["va","hay","falta","hecha"].flatMap(e=>L.filter(q=>q!==s&&q.estado===e))];
+const tabLuego=L=>{const n=tabTodas().length-L.length;return n>0?"Más adelante: "+(n>1?n+" misiones más":"una misión más"):"";};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
 const TABLERO=(()=>{
   const el=document.createElement("form");el.id="tablero";el.hidden=true;el.setAttribute("aria-labelledby","tableroTitulo");
@@ -28,7 +28,7 @@ const TABLERO=(()=>{
     const L=tabVer(),sigue=tableroSigue(ciclo.alijo,L),k=JSON.stringify(L.map(m=>[m.id,m.nombre,m.estado,tabDonde(m)]))+sigue?.id+ciclo.alijo.sigue+ZONV.p.m;
     if(!fuerza&&k===visto)return;visto=k;
     const foco=el.contains(document.activeElement)&&document.activeElement.name==="mision";
-    const mas=nodo("p",tabLuego(L,sigue));mas.className="mas";
+    const mas=nodo("p",tabLuego(L));mas.className="mas";
     lista.replaceChildren(...tabOrden(L,sigue).map(m=>{
       const l=nodo("label"),r=nodo("input"),s=nodo("span",m.nombre);r.type="radio";r.name="mision";r.value=m.id;l.dataset.estado=m.estado;
       s.append(nodo("small",m===sigue?"Sigan esta":TAB_DICE[m.estado]));if(m===sigue)l.dataset.sigue="";l.append(r,s);return l;}),mas);
@@ -83,8 +83,8 @@ function tableroPinta(){
     letra(24,600);C.fillStyle="#8a2b22";C.fillText("Pide: "+s.de,24,y);y+=46;letra(30,600);C.fillStyle="#1b1814";for(const r of tabRenglones(C,s.ahora(),512).slice(0,6)){C.fillText(r,24,y);y+=37;}}
   C.restore();
   letra(28);C.fillStyle="#d9c9a0";C.fillText("LO DEMÁS",656,84);letra(23,600);let y=126;const V=tabOrden(L,s).filter(q=>q!==s),alto=Math.min(40,448/Math.max(1,V.length)); // que quepan todas
-  for(const q of V){const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=alto;}
-  C.fillStyle="#9a8f76";letra(20,600);C.fillText(tabLuego(L,s),656,y,320);
+  for(const q of V){const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":q.estado==="falta"?"#9a8f76":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=alto;}
+  C.fillStyle="#9a8f76";letra(20,600);C.fillText(tabLuego(L),656,y,320);
   TABV.tex.needsUpdate=true;
 }
 /* ---- el mapa: un aro en la que se sigue. Las de zona con un paso en curso ya traen sus puntos ---- */
