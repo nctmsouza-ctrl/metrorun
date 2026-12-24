@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 135 KB, 1382 líneas
+## js/config.js — 136 KB, 1383 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -308,9 +308,9 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
 `PT_ESCENA_Z:8` `PT_SANGRE:9` `ptVolcada:11` `ptSacos:12` `ptColchon:13` `ptVela:14` `ptBalon:15` `PT_ESCENA:17` `ptEscena:59`
 
-## js/mundo/maipu-pajaritos-torre.js — 24 KB, 184 líneas
+## js/mundo/maipu-pajaritos-torre.js — 24 KB, 186 líneas
 _planta del piso (en L) sin el núcleo_
-`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:94` `ptVentanal:104` `ptTab:109` `ptPiso:111` `ptCamilla:128` `ptAmueblar:132` `PT_ARMA:145` `ptVer:177`
+`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:94` `ptVentanal:104` `ptTab:109` `ptPiso:111` `ptCamilla:130` `ptAmueblar:134` `PT_ARMA:147` `ptVer:179`
 
 ## js/mundo/maipu-pajaritos-marcas.js — 7 KB, 58 líneas
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
@@ -404,6 +404,10 @@ _[ancho, clase (0 pasaje, 1 calle, 2 colectora, 3 avenida), [x,z,...]]_
 ## js/mundo/maipu-lejos-casas1.js — 26 KB, 21 líneas
 
 ## js/mundo/maipu-lejos-casas2.js — 25 KB, 21 líneas
+
+## js/mundo/huida-explanada.js — 5 KB, 44 líneas
+_a cuántos metros del camino de la huida queda un punto_
+`hxCamino:8` `hxDuna:11` `hxSilla:22` `huidaExplanada:34`
 
 ## js/mundo/maipu-lejos.js — 13 KB, 83 líneas
 _el vaso de la piscina municipal va hundido: ahí no hay suelo, y las áreas que lo tocan se pintan por celdas_
