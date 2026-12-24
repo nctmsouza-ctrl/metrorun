@@ -144,8 +144,8 @@ function mkRT(w,h,f,prof){
   const rt=new THREE.WebGLRenderTarget(Math.max(2,w|0),Math.max(2,h|0),f?Object.assign({},rtOpt,
   {type:THREE.HalfFloatType,minFilter:pix?THREE.NearestFilter:THREE.LinearFilter,magFilter:pix?THREE.NearestFilter:THREE.LinearFilter,depthBuffer:true,stencilBuffer:!prof}):rtOpt); // sin profundidad legible, el stencil hace que three pida 24 bits en vez de 16
   if(prof)rt.samples=Math.min(qCfg().muestras||0,renderer.capabilities.maxSamples||0); // bordes de rejas, cables y barandas
-  if(prof&&THREE.DepthTexture){ // la profundidad queda legible para la oclusión ambiental. 32 bits y nunca con stencil: con suavizado de bordes, en Windows el stencil baja al procesador y vuelve en cada cuadro (17 ms a 2K)
-    const dt=new THREE.DepthTexture(rt.width,rt.height);dt.format=THREE.DepthFormat;dt.type=THREE.FloatType;
+  if(prof&&THREE.DepthTexture){ // la profundidad queda legible para la oclusión ambiental. 24 bits y nunca con stencil: con suavizado de bordes, en Windows el stencil baja al procesador y vuelve en cada cuadro (17 ms a 2K)
+    const dt=new THREE.DepthTexture(rt.width,rt.height);dt.format=THREE.DepthFormat;dt.type=THREE.UnsignedIntType;
     dt.minFilter=dt.magFilter=THREE.NearestFilter;rt.depthTexture=dt;}
   return rt;
 }

@@ -7,7 +7,7 @@
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
 const dir = path.resolve(__dirname, '..'), args = process.argv.slice(2), va = k => args.includes('--' + k);
 const LUGARES = { plaza: [92, -20, 0, 13], calle: [-81, 40, 0.8, 13], templo: [-560, 20, Math.PI / 2, 13], noche: [92, -20, 0, 23], pm01: null };
-const pide = args.filter(k => LUGARES[k]), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
+const pide = args.filter(k => k in LUGARES), t0 = Date.now(), paso = t => console.error(((Date.now() - t0) / 1000).toFixed(1) + ' s · ' + t);
 const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSync('nvidia-smi --query-gpu=utilization.gpu,clocks.gr,memory.used,memory.total,power.draw --format=csv,noheader', { encoding: 'utf8' }).trim(); } catch (e) { return 'sin nvidia-smi'; } };
 (async () => {
   console.log('tarjeta antes de partir (uso, reloj, memoria): ' + tarjeta());
@@ -47,7 +47,7 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
       if (va('prof')) { await p.evaluate(() => { window.__rp = resizePost; window.__v = null; resizePost = () => { __rp(); if (__v) { rtS.stencilBuffer = __v[0]; rtS.resolveStencilBuffer = __v[1]; rtS.depthTexture.format = THREE[__v[2]]; rtS.depthTexture.type = THREE[__v[3]]; } }; paused = true;
           // el mismo cuadro quieto (sin avanzar el tiempo), leído antes del último paso
           window.__foto = () => { for (let i = 0; i < 3; i++) renderPost(0); const d = new Uint8Array(RW * RH * 4); renderer.readRenderTargetPixels(rtC, 0, 0, RW, RH, d); return d; }; });
-        const V = [['antes: 24 bits con stencil', [true, true, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 con stencil sin bajarlo', [true, false, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 sin stencil', [false, false, 'DepthFormat', 'UnsignedIntType']], ['32 sin stencil (el del juego)', [false, false, 'DepthFormat', 'FloatType']]];
+        const V = [['antes: 24 bits con stencil', [true, true, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 con stencil sin bajarlo', [true, false, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 sin stencil (el del juego)', [false, false, 'DepthFormat', 'UnsignedIntType']], ['32 sin stencil', [false, false, 'DepthFormat', 'FloatType']]];
         // todas las fotos seguidas, sin que el juego avance entre una y otra
         const D = await p.evaluate(V => { let ref = null; return [V[0], ...V].map(v => { __v = v; resizePost(); const f = __foto(); if (!ref) { ref = f; return ''; } let n = 0, m = 0, g = 0; for (let i = 0; i < f.length; i++) { const q = Math.abs(f[i] - ref[i]); if (q) { n++; if (q > 8) g++; if (q > m) m = q; } } return 'valores distintos ' + (n / f.length * 100).toFixed(4) + ' %, mayor ' + m + ', de más de 8: ' + g; }).slice(1); }, V.map(v => v[1]));
         for (let i = 0; i < V.length; i++) { await p.evaluate(v => { __v = v; resizePost(); }, V[i][1]); const r = await mide(); console.log('  ' + V[i][0].padEnd(30) + 'escena ' + r.escena + '  TARJETA ' + r.TARJETA + '  procesador ' + r.PROCESADOR + '  fps ' + r.fps + '  · ' + D[i]); }
