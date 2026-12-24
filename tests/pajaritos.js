@@ -8,7 +8,7 @@ const pu=rd("maipu-pumay.js").split(/\r?\n/);
 const pre=`"use strict";var SIN_DIBUJO=false,ASTAT={},AS,ACH,ACM,AIN,AGR,ACELL,ACOL=null,AWHT=[1,1,1],DUS=[],LS=[],INTR=[],scene={add(){}},THREE={Object3D:function(){}},camera={position:{}},CONFIG={botin:{cajas:[]},avanzadas:{torre:{premio:{}}}},MAIPU_REAL_ON=false;function pk2(R,a){return a[Math.floor(R()*a.length)];}function TB(k,P,r,col){mas(k,P.length*12,[...P,col]);}
 var T={},TB0={},malo=[];function mas(k,n,P){T[ACH]=(T[ACH]||0)+n;const q=ACH+"|"+k;TB0[q]=(TB0[q]||0)+n;for(const p of P||[])for(const v of p)if(!Number.isFinite(v)&&malo.length<5)malo.push(new Error("NaN "+k).stack);}
 function C3(h){return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}function cmul(c,f){return [c[0]*f,c[1]*f,c[2]*f];}
-function setFr(){}function mmAdd(){}function alit(){}
+function setFr(){}function mmAdd(){}function alit(){return {};}
 function lq(k,a,b,c,d,col){if(!col)throw Error("sin color "+k);mas(k,c===d?1:2,[a,b,c,d,col]);}
 function alb(k,x0,y0,z0,x1,y1,z1,col,skip){if(!col)throw Error("sin color "+k);let n=6;for(let s=skip||0;s;s>>=1)n-=s&1;mas(k,n*2,[[x0,y0,z0,x1,y1,z1],col]);if(x1<=x0||y1<=y0||z1<=z0)INV.push([k,x0,y0,z0,x1,y1,z1,new Error().stack.split("\\n").slice(2,6).join("<")]);}var INV=[];
 function aseg(k,P,Q,s,col){mas(k,8,[P,Q,col]);}function acylL(k,x,y,z,r,h,n,col,cap){mas(k,n*(cap?3:2),[[x,y,z,r,h],col]);}
