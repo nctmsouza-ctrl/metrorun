@@ -91,7 +91,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     if(o.em){p.emissive=new THREE.Color(color);p.emissiveIntensity=o.em;}
     if(o.op!=null&&o.op<1){p.transparent=true;p.opacity=o.op;p.depthWrite=false;}
     if(o.side)p.side=THREE.DoubleSide;
-    const m=new THREE.MeshStandardMaterial(p);if(typeof TXSV!=="undefined")TXSV.mat(m,kind);M.set(k,m);return m;
+    const m=new THREE.MeshStandardMaterial(p);m.userData.piso=kind;if(typeof TXSV!=="undefined")TXSV.mat(m,kind);M.set(k,m);return m;
   }
   const add=(geo,kind,color,o={})=>{const m=new THREE.Mesh(geo,material(kind,color,o));if(o.order)m.renderOrder=o.order;
     m.userData.une=geo.index!=null&&!o.op&&!o.vivo;group.add(m);return m;};

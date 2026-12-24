@@ -1,0 +1,52 @@
+/* Metrorunners · tools/voces/guion.js — todo lo que se graba con voz: quién lo dice, el texto que sale en pantalla y lo que se le pide a la voz.
+   Lee las frases del propio juego (config y las listas de cada archivo), así que si una cambia, su grabación queda pendiente y `node tools/voces/guion.js` lo dice.
+   Uso: node tools/voces/guion.js [--json]   → cuenta de letras y créditos por persona; con --json, la lista entera. */
+"use strict";
+const fs=require("fs"),path=require("path"),vm=require("vm"),R=path.join(__dirname,"..","..");
+const lee=f=>fs.readFileSync(path.join(R,f),"utf8");
+const C=vm.createContext({window:{},console});
+for(const f of ["js/config.js","js/config-zonas.js"])vm.runInContext(lee(f),C,{filename:f});
+const CONFIG=vm.runInContext("CONFIG",C);
+// una constante de un archivo del juego, desde "const X=" hasta el cierre
+function saca(f,n,cierra){
+  const s=lee(f),a=s.indexOf("const "+n+"=")+7+n.length;let b=a,p=0,q="";
+  for(;b<s.length;b++){const c=s[b];if(q){if(c==="\\")b++;else if(c===q)q="";continue;}if(c==='"'||c==="'"||c==="`"){q=c;continue;}if(c==="/"&&s[b+1]==="/"){b=s.indexOf("\n",b);continue;}if("[{(".includes(c))p++;if("]})".includes(c)&&--p===0){b++;break;}}
+  return vm.runInContext("("+s.slice(a,b)+")",vm.createContext({CONFIG,...cierra}));
+}
+const L=[],vistos=new Set(),pon=(id,quien,txt,dice,tono)=>{if(!txt||txt==="..."||vistos.has(quien+txt))return;vistos.add(quien+txt);L.push({id,quien,txt,dice:dice||txt,...(tono?{tono}:{})});};
+const TEC={ShiftLeft:"SHIFT",Space:"ESPACIO",KeyC:"C",KeyE:"E"},r="ruben",c="catalina",n="nacho",Q=CONFIG.rescates.quienes,O=CONFIG.oficios;
+
+/* Rubén */
+const SINT={corre:"Te escucho respirar. Bien. Corre, y no aflojes. Elisa dejó bengalas prendidas hasta mi puerta: síguelas.",salta:"Cuando golpee el suelo viene una onda. ¡Sáltala! Y pasa por las bengalas, que ahí hay aire.",
+  desliza:"Si la oyes gritar, viene un rayo alto. Tírate al suelo y pasa por debajo. ¡No te pares!",ruben:"Ya te veo. El portón se corre solo. Baja la escalera y golpea la compuerta."};
+for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[k]}))pon("r_huida_"+ev,r,f(),SINT[ev],"urge");
+["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","No te oigo correr. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
+["La bengala cayó al lado suyo. ¿La ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","¿Elisa? ¿Quién tiene esa radio?","Da lo mismo. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
+["Llegaste. ... ¿Y Elisa? ¿Viene detrás tuyo?","Esa es su radio. Ese es su filtro. Salieron cinco a buscarte. ¿Y Manuel, Marín, Ariel y Giuliano? ¿Vienen más atrás?","Cierren la compuerta.",
+  "Eran todos los que teníamos. Ahora el único runner eres tú.","Eran todos los que teníamos. Ahora los únicos runners son ustedes.","Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."].forEach((t,i)=>pon("r_llega_"+i,r,t));
+const G=saca("js/juego/ruben-radio.js","RUBEN_GUION");
+for(const k of ["salida_base","oficio_aqui","oficio_ven","oficio_listo","oficio_afuera","tablero","notas","asigna_catalina","asigna_torre","rumbo_torre","entra_torre","piso6","torre_lista","voto_luz","luz_vuelve","luz_vuelta","asigna_conductor",
+  ...["ariete","sudario","tendido"].flatMap(j=>[1,2,3].map(i=>"jefe_"+j+i))])pon("r_"+k,r,G[k].txt,"",G[k].urge?"urge":"");
+Q.medica.pistas.forEach(p=>pon("r_pista_"+p.id,r,p.ruben));Q.medica.otra.flat().forEach((t,i)=>pon("r_otra_"+i,r,t));pon("r_yavista",r,Q.medica.yaVista[0]);pon("r_nacho",r,Q.mecanico.pide);
+const AS=CONFIG.avanzadas;for(const k of ["baja","abre","tranca"])pon("r_asc_"+k,r,AS.ascensor[k],"","urge");pon("r_despierta",r,AS.despierta.dice);
+pon("r_infeccion",r,"Esa herida se infectó. Un antídoto la frena; curarla, solo en la enfermería.");
+const D=saca("js/juego/ruben-atento.js","RUBEN_DICE");for(const k of ["aire","reto","noche"])D[k].forEach((t,i)=>pon("r_"+k+"_"+i,r,t));
+for(const q of saca("js/juego/ruben-atento.js","RUBEN_LUGARES"))if(["teatro","citypoint","mallChico","mallGrande","plaza"].includes(q.id))q.txt.forEach((t,i)=>pon("r_"+q.id+"_"+i,r,t));
+
+/* Catalina y Nacho: el rescate, la base y sus misiones */
+const A=Q.medica.adios;
+Q.medica.pistas.forEach(p=>pon("c_pista_"+p.id,c,p.dice,"","carta"));
+pon("c_ve",c,Q.medica.ve);pon("c_va",c,Q.medica.va);pon("c_adios",c,A.dice);pon("c_hora",c,A.hora.dice,A.hora.dice.replace("{hora}. ",""));pon("c_aire",c,A.aire.dice);pon("c_casa_hora",c,A.hora.casa);pon("c_casa_aire",c,A.aire.casa);
+pon("n_ve",n,Q.mecanico.ve,"","urge");pon("n_va",n,Q.mecanico.va);
+for(const [o,k,p] of [["medica",c,"c"],["mecanico",n,"n"]]){
+  const q=O[o];for(const e of ["saluda","conLuz","herido","infectado","sinAire","gastada","agua"])pon(p+"_"+e,k,q[e]);
+  for(const e of ["sinLuz","dichos","pasa"])(q[e]||[]).forEach((t,i)=>pon(p+"_"+e+"_"+i,k,t));
+}
+const Z=[];(function busca(o){if(!o||typeof o!=="object")return;if(o.de&&o.pide&&o.pasos)Z.push(o);for(const k in o)busca(o[k]);})(CONFIG.zonas);
+const cuantas={};for(const M of Z){const k={medica:c,mecanico:n}[M.de];if(!k)continue;const i=cuantas[k]=(cuantas[k]||0)+1,p=k[0]+"_mision"+i;pon(p+"_pide",k,M.pide);M.pasos.forEach((s,j)=>{pon(p+"_paso"+j,k,s.dice);pon(p+"_listo"+j,k,s.listo);});pon(p+"_fin",k,M.fin);}
+module.exports={L};
+if(require.main===module){
+  if(process.argv.includes("--json"))console.log(JSON.stringify(L,null,1));
+  else{const S={};for(const q of L){const s=S[q.quien]=S[q.quien]||{frases:0,letras:0};s.frases++;s.letras+=q.dice.length;}
+    for(const k in S)console.log(k,S[k].frases,"frases ·",S[k].letras,"letras ·",Math.ceil(S[k].letras/2),"créditos");}
+}

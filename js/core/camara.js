@@ -47,7 +47,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
     if(paso!==s.pasoN&&s.pasoN!==undefined&&!lento&&hv>3&&s.onGround&&s.flipT<=0&&s.skidT<=0){
       const vv=clamp(hv/9,0.3,1);
       if(propio){CARR.pisa=vv;CARR.lado=paso&1?1:-1;}
-      if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt,metal:typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"});
+      if(propio)sfx("step",{v:vv,sprint:suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed)),indoor:inInt});
       if(!agua)puff(s.x,s.y+0.03,s.z,Math.round(1+2*vv)+(Math.abs(s.acc)>12?3:0),Math.abs(s.acc)>12?0xa39b8c:0xa39b8c,
       1.1+vv,0.5);
     }
