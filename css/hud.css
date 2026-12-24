@@ -43,7 +43,7 @@ body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#recogido{right:23em;bottom:3em} /* el panel de la misión ocupa su lugar: al lado del arma */
 /* ayuda: una línea al empezar (#keys) y, con F1, la hoja completa (#help) */
 #help,#keys{position:absolute;color:var(--polvo);pointer-events:none;opacity:0}
-#keys{right:1.4em;bottom:13.8em;max-width:25em;text-align:right;font-size:1.05em;transition:opacity .6s}
+#keys{right:1.4em;bottom:15.4em;max-width:25em;text-align:right;font-size:1.05em;transition:opacity .6s}
 #help{left:50%;top:45%;transform:translate(-50%,-50%);z-index:5;width:64em;display:grid;grid-template-columns:1fr 1fr;gap:1.4em 3em;padding:1.6em 2em;background:var(--placa);clip-path:var(--corte);font-size:1.1em;visibility:hidden}
 #help h3{margin:0 0 .4em;font:700 condensed 1.3em/1 var(--letrero);color:var(--ocre)}
 #help p{margin:0}#help section p{display:flex;gap:1em;padding:.2em 0}

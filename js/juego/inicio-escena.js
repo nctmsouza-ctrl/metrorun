@@ -128,8 +128,8 @@ const vistaPrevia={
       L.position.set(INI_X-0.4,TREN_AN.y+1.25,frente+0.5);LINT.dir.set(-0.1,0.05,1).normalize();L.color.setHex(I.luz.tren);L.intensity=I.luz.haz*falla;L.distance=40;L.angle=0.5;
       L.target.position.copy(L.position).addScaledVector(LINT.dir,10);L.target.updateMatrixWorld();
       const pon=(l,R,x,y,z,f)=>{l.color.setHex(R.color);l.intensity=lerp(R.portada,R.elige,a)*f;l.distance=R.largo;l.position.set(x,y,z);};
-      pon(pfill,I.luz.contra,lerp(INI_X-0.9,o.x+1.3,a),INI_Y+lerp(1.5,2.7,a),lerp(Math.min(frente+1.6,-62.6),o.z-1.9,a),falla);
-      pon(pglow,I.luz.frente,lerp(P.desde[0]-1.2,o.x-1.5,a),INI_Y+lerp(3.4,2.3,a),lerp(P.desde[2]-3,o.z+2.5,a),1);
+      pon(pfill,I.luz.contra,lerp(INI_X-0.9,o.x+1.7,a),INI_Y+lerp(1.5,2,a),lerp(Math.min(frente+1.6,-62.6),o.z-1.7,a),falla);
+      pon(pglow,I.luz.frente,lerp(P.desde[0]+0.6,o.x-1.2,a),INI_Y+lerp(1.9,1.6,a),lerp(P.desde[2]+4,o.z+2.4,a),1); // a la altura de las caras: roza el piso en vez de quemarlo
       CINE_FX.on=I.cine;CINE_FX.abre=lerp(P.abre,Q.abre,a);CINE_FX.foco=_viA.distanceTo(_viC.set(o.x,INI_Y+1.2,a>0.02?o.z:-59));
       renderPost(dt);
     });
