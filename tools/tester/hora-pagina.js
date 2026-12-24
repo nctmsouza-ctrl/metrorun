@@ -13,11 +13,12 @@ window.HORA = (() => {
   const corre0 = window.corre; window.corre = (s, c) => corre0(s, t => { if (!H.enViaje) cadaCuadro(); return c && c(t); });
   { const v = window.viaja; window.viaja = async (...a) => { H.enViaje = true; try { return await v(...a); } finally { H.enViaje = false; } }; }
   const usa = async (re, s = 1.2) => { for (let k = 0; k < 8; k++) { if (re.test(uso())) { TESTER.toque('KeyE'); await corre(s); return true; } await corre(0.25); } return false; };
+  // estar peleando (más de 3 s de los 14) no cuenta como intento
   // camina la lista entera; si un punto no se alcanza en "veces" intentos, sigue con el otro, y si van tres seguidos es que se trabó
   async function ruta(L, o = {}) {
     let mal = 0; const desde = o.cerca ? L.reduce((m, q, i) => Math.hypot(q[0] - st.x, (q[1] - st.y) * 2, q[2] - st.z) < Math.hypot(L[m][0] - st.x, (L[m][1] - st.y) * 2, L[m][2] - st.z) ? i : m, 0) : 0;
     for (let i = desde; i < L.length; i++) {
-      let v; for (let k = 0; k < (o.veces || 5); k++) { v = await viaja(...L[i], { s: 14, r: 1.4, corre: !!o.corre, pelea: o.pelea !== false }); if (o.corta && o.corta()) return 'corta'; if (v.fin === 'ventana abierta') { falla('ventana abierta caminando', document.activeElement?.id); return 'ventana'; } if (v.fin !== 'tiempo') break; }
+      let v; for (let k = 0, peleas = 0; k < (o.veces || 5); k++) { const d0 = TESTER.disp || 0; v = await viaja(...L[i], { s: 14, r: 1.4, corre: !!o.corre, pelea: o.pelea !== false }); if (o.corta && o.corta()) return 'corta'; if (v.fin === 'ventana abierta') { falla('ventana abierta caminando', document.activeElement?.id); return 'ventana'; } if (v.fin !== 'tiempo') break; if ((TESTER.disp || 0) - d0 > 90 && ++peleas < 12) k--; }
       if (v.fin === 'caído') return 'caído'; if (v.fin === 'llegué') { mal = 0; continue; }
       di('no llega a', L[i].join(), v.fin, 'en', P()); if (++mal > 2) { falla('no llega', L[i].join()); return 'trabado'; }
     }

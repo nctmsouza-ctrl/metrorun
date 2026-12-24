@@ -5,7 +5,7 @@ const { evaluar } = require('../sim/cargar-mundo').cargarMundo();
 let fallas = 0;
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n')[1] }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} filtro.${nombre} ${JSON.stringify(r)}`); };
 evaluar(`
-  redServidor();
+  redServidor(); RUT.ms = 1e9; // sin reloj de pared: con la máquina cargada los caminos salían en otro orden y a veces alguien se cruzaba con quien iba en sigilo
   { const c = msMer(40, 20); for (const u of DUS) if (duDist(u, c[0], c[1]) < 30) { u.st = 1; AQQ.push(u); } while (AQQ.length && stepDU(AQQ[0], performance.now(), 1e5)) AQQ.shift(); } // los choques de adentro
   var F = FIL_F, W, J, EV_;
   var hechas = { conductor: { fase: CON_FASE.hecha }, estanque: { fase: 3, nivel: 1, destino: 'refugio' } };

@@ -5,6 +5,7 @@ const { abre } = require("../tools/tester/oido.js");
 (async () => {
   const { p, cierra } = await abre(); let mal = 0;
   const R = await p.evaluate(() => {
+    Object.defineProperty(document, "pointerLockElement", { configurable: true, get: () => canvas }); // el navegador suelta el mouse si la máquina va cargada, y sin él no hay clic derecho
     const R = {}, ok = (n, v, d) => R[n] = [!!v, d], paso = n => { for (let i = 0; i < n; i++) __paso(1000 / 60); }, b = enMano();
     for (const id of ["tubo", "machete", "baston", "hacha", "barra", "almadena", "bombeo"]) if (!b.quantity(id)) b.add(id, 1); b.add("c12", 60);
     const pon = id => { oLimpia(); b.ponerEnRanura(id, ARMAS[id].ranura); empunar(id); AR.cd = AR.golpeT = 0; paso(30); };
