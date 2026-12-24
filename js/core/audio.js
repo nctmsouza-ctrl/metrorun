@@ -2,7 +2,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Sonido ================= */
-let AC=null,AUD_MASTER=null,AUD_SALE=null,AUD_NOISE=null,AUD_AMB=null;
+let AC=null,AUD_FONDO=null,AUD_MASTER=null,AUD_SALE=null,AUD_NOISE=null,AUD_AMB=null;
 let AUD_VOL=0.75,AUD_MUTED=false,AUD_T=0,AUD_EV_T=9;
 try{
   const sv=localStorage.getItem("cv_vol");
@@ -75,14 +75,14 @@ function _startAmbient(ctx){
     const rainHp=ctx.createBiquadFilter();rainHp.type="highpass";rainHp.frequency.value=320;
     const rainLp=ctx.createBiquadFilter();rainLp.type="lowpass";rainLp.frequency.value=2200;
     const rainG=ctx.createGain();rainG.gain.value=0.0001;
-    rainSrc.connect(rainHp);rainHp.connect(rainLp);rainLp.connect(rainG);rainG.connect(AUD_MASTER);
+    rainSrc.connect(rainHp);rainHp.connect(rainLp);rainLp.connect(rainG);rainG.connect(AUD_FONDO);
     rainSrc.start();
 
     // 2. Viento callejero nocturno (banda baja modulada)
     const windSrc=ctx.createBufferSource();windSrc.buffer=AUD_NOISE;windSrc.loop=true;
     const windBp=ctx.createBiquadFilter();windBp.type="bandpass";windBp.frequency.value=260;windBp.Q.value=2.4;
     const windG=ctx.createGain();windG.gain.value=0.0001;
-    windSrc.connect(windBp);windBp.connect(windG);windG.connect(AUD_MASTER);
+    windSrc.connect(windBp);windBp.connect(windG);windG.connect(AUD_FONDO);
     windSrc.start();
 
     // viento en los oídos al correr: sube de volumen y de tono con la velocidad (updAudio)
@@ -97,13 +97,13 @@ function _startAmbient(ctx){
     const genO2=ctx.createOscillator();genO2.type="triangle";genO2.frequency.value=110;
     const genLp=ctx.createBiquadFilter();genLp.type="lowpass";genLp.frequency.value=180;
     const genG=ctx.createGain();genG.gain.value=0.0001;
-    genO1.connect(genLp);genO2.connect(genLp);genLp.connect(genG);genG.connect(AUD_MASTER);
+    genO1.connect(genLp);genO2.connect(genLp);genLp.connect(genG);genG.connect(AUD_FONDO);
     genO1.start();genO2.start();
 
     const tunSrc=ctx.createBufferSource();tunSrc.buffer=AUD_NOISE;tunSrc.loop=true;
     const tunBp=ctx.createBiquadFilter();tunBp.type="bandpass";tunBp.frequency.value=125;tunBp.Q.value=1.8;
     const tunG=ctx.createGain();tunG.gain.value=0.0001;
-    tunSrc.connect(tunBp);tunBp.connect(tunG);tunG.connect(AUD_MASTER);
+    tunSrc.connect(tunBp);tunBp.connect(tunG);tunG.connect(AUD_FONDO);
     tunSrc.start();
 
     AUD_AMB={rainLp,rainG,windBp,windG,runBp,runG,genG,tunG};
@@ -121,10 +121,11 @@ function initAudio(){
       if(typeof AC.createDynamicsCompressor==="function"){
         const comp=AC.createDynamicsCompressor();
         comp.threshold.value=-14;comp.knee.value=12;comp.ratio.value=6;
-        AUD_MASTER.connect(AUD_SALE=comp);comp.connect(AC.destination);
+        AUD_MASTER.connect(AUD_SALE=comp);comp.connect(audSordo());
       }else{
         AUD_MASTER.connect(AC.destination);
       }
+      AUD_FONDO=AC.createGain();AUD_FONDO.connect(AUD_MASTER);
       if(typeof AC.createBuffer==="function")AUD_NOISE=_mkNoiseBuffer(AC);
       _startAmbient(AC);mueCarga();
     }
@@ -142,7 +143,7 @@ function tone(f1,f2,dur,type,vol){
     g.gain.setValueAtTime(Math.max(0.0001,vol||0.04),t);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
     o.connect(g);
-    g.connect(AUD_MASTER||AC.destination);
+    g.connect(audSale());
     o.start(t);
     o.stop(t+dur);
   }catch(e){}
@@ -159,7 +160,7 @@ function _noiseBurst(dur,fFreq,fType,q,vol,fEnd){
     if(q!=null)flt.Q.value=q;
     g.gain.setValueAtTime(Math.max(0.0001,vol||0.04),t);
     g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    src.connect(flt);flt.connect(g);g.connect(AUD_MASTER||AC.destination);
+    src.connect(flt);flt.connect(g);g.connect(audSale());
     src.start(t,Math.random()*1.2,dur+0.02);
   }catch(e){}
 }
@@ -167,6 +168,7 @@ function _noiseBurst(dur,fFreq,fType,q,vol,fEnd){
 function sfx(kind,opts){
   if(!AC||AUD_MUTED||efectosMudos)return;
   const o=opts||{},j=0.9+Math.random()*0.2;
+  if(o.en){const q=o.en;audDesde(q,()=>sfx(kind,{...o,en:null}));return;} // en: de dónde viene (audio-lugar.js)
   if(muestra(kind,o))return; // hay audio grabado (audio-muestras.js)
   kind=MUE_SIN[kind]||kind;
   switch(kind){
@@ -239,7 +241,7 @@ function sfx(kind,opts){
       break;
     case"dog":
       tone(370*j,245*j,0.085,"sawtooth",0.04);
-      setTimeout(()=>tone(430*j,270*j,0.09,"sawtooth",0.036),75);
+      audLuego(()=>tone(430*j,270*j,0.09,"sawtooth",0.036),75);
       break;
     case"hit":
       tone((o.boss?140:210)*j,75,0.065,"triangle",0.038);
@@ -256,34 +258,34 @@ function sfx(kind,opts){
     case"gas":_noiseBurst(1.5,5200,"highpass",0.6,0.07*(o.v??1),1800);break;
     case"ruge":{const v=o.v??1;tone(98,46,1.3,"sawtooth",0.1*v);tone(147*j,61,1.1,"square",0.035*v);_noiseBurst(1.2,900,"bandpass",0.8,0.08*v,220);break;}
     // el Sudario: muchas máscaras que respiran a la vez, plástico que cruje y el grito en coro
-    case"mascaras":{const v=o.v??1;for(let i=0;i<3;i++)setTimeout(()=>_noiseBurst(0.9+i*0.2,(o.sale?700:1500)+i*260,"bandpass",2.2,0.03*v,(o.sale?420:2300)+i*200),i*130);tone(64*j,58,1,"sine",0.02*v);break;}
-    case"plastico":{const v=o.v??1;for(let i=0;i<5;i++)setTimeout(()=>_noiseBurst(0.04+Math.random()*0.05,3800+Math.random()*2600,"highpass",1,0.035*v),i*45+Math.random()*60);break;}
+    case"mascaras":{const v=o.v??1;for(let i=0;i<3;i++)audLuego(()=>_noiseBurst(0.9+i*0.2,(o.sale?700:1500)+i*260,"bandpass",2.2,0.03*v,(o.sale?420:2300)+i*200),i*130);tone(64*j,58,1,"sine",0.02*v);break;}
+    case"plastico":{const v=o.v??1;for(let i=0;i<5;i++)audLuego(()=>_noiseBurst(0.04+Math.random()*0.05,3800+Math.random()*2600,"highpass",1,0.035*v),i*45+Math.random()*60);break;}
     case"inhalan":{const v=o.v??1;_noiseBurst(1.5,500,"bandpass",1.6,0.12*v,3400);_noiseBurst(1.45,900,"bandpass",3,0.08*v,4600);tone(90,310,1.5,"sine",0.05*v);tone(134,466,1.5,"triangle",0.03*v);break;}
     case"coro":{const v=o.v??1;for(const f of [196,233,277,311,415])tone(f*j,f*0.82,1.6,"sawtooth",0.024*v);tone(98,70,1.6,"square",0.03*v);_noiseBurst(1.6,1900,"bandpass",0.9,0.08*v,700);break;}
     // el Tendido: zumbido de transformador, arcos eléctricos y postes que crujen
     case"zumbido":{const v=o.v??1,d=o.d||1.2;tone(100,100,d,"sawtooth",0.022*v);tone(50,50,d,"square",0.018*v);tone(150*j,150*j,d,"sine",0.012*v);break;}
-    case"chispa":{const v=o.v??1;for(let i=0;i<4;i++)setTimeout(()=>_noiseBurst(0.03+Math.random()*0.06,6000,"highpass",0.5,0.07*v,2500),i*40+Math.random()*50);tone(1800*j,300,0.12,"square",0.03*v);break;}
-    case"trepachispa":{const v=o.v??1,d=o.d||1.3;tone(90,620,d,"sawtooth",0.02*v);tone(95*j,1240,d,"square",0.008*v);for(let i=0;i<9;i++)setTimeout(()=>_noiseBurst(0.04,3000+i*500,"highpass",0.6,(0.02+0.006*i)*v,2500),i*d*105);break;} // la chispa sube por los cuernos
-    case"arrullo":{const v=o.v??1;[330,294,247].forEach((f,i)=>setTimeout(()=>{tone(f,f*0.99,0.9,"sine",0.028*v);tone(f*1.006,f,0.9,"sine",0.018*v);},i*620));break;} // tararea dormido
+    case"chispa":{const v=o.v??1;for(let i=0;i<4;i++)audLuego(()=>_noiseBurst(0.03+Math.random()*0.06,6000,"highpass",0.5,0.07*v,2500),i*40+Math.random()*50);tone(1800*j,300,0.12,"square",0.03*v);break;}
+    case"trepachispa":{const v=o.v??1,d=o.d||1.3;tone(90,620,d,"sawtooth",0.02*v);tone(95*j,1240,d,"square",0.008*v);for(let i=0;i<9;i++)audLuego(()=>_noiseBurst(0.04,3000+i*500,"highpass",0.6,(0.02+0.006*i)*v,2500),i*d*105);break;} // la chispa sube por los cuernos
+    case"arrullo":{const v=o.v??1;[330,294,247].forEach((f,i)=>audLuego(()=>{tone(f,f*0.99,0.9,"sine",0.028*v);tone(f*1.006,f,0.9,"sine",0.018*v);},i*620));break;} // tararea dormido
     case"madera":{const v=o.v??1;tone(130*j,60,0.18,"triangle",0.08*v);_noiseBurst(0.1,900,"bandpass",1.4,0.05*v,300);break;}
     // el Ahogado: agua negra, burbujas y la tapa de fierro
-    case"burbujas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>tone(180+Math.random()*260,400+Math.random()*400,0.06,"sine",0.03*v),i*70+Math.random()*60);_noiseBurst(0.6,500,"lowpass",0.7,0.05*v,200);break;}
+    case"burbujas":{const v=o.v??1;for(let i=0;i<7;i++)audLuego(()=>tone(180+Math.random()*260,400+Math.random()*400,0.06,"sine",0.03*v),i*70+Math.random()*60);_noiseBurst(0.6,500,"lowpass",0.7,0.05*v,200);break;}
     case"charco":{const v=o.v??1;_noiseBurst(0.08,2300*j,"bandpass",0.8,0.05*v,700);_noiseBurst(0.2,5200*j,"bandpass",0.7,0.017*v,2100);tone(190*j,65,0.07,"sine",0.026*v);break;} // pisada en un charco: plaf corto y gotas que caen
     case"chapoteo":{const v=o.v??1;_noiseBurst(0.35,1200,"bandpass",0.6,0.1*v,300);tone(90*j,40,0.25,"sine",0.06*v);break;}
     case"tapa":{const v=o.v??1;tone(410*j,395*j,0.5,"triangle",0.05*v);tone(1130*j,1100*j,0.35,"sine",0.025*v);_noiseBurst(0.08,3000,"bandpass",1,0.06*v,900);break;}
-    case"gorgoteo":{const v=o.v??1;tone(70,45,1.1,"sawtooth",0.07*v);for(let i=0;i<6;i++)setTimeout(()=>tone(110+Math.random()*90,60,0.1,"square",0.03*v),i*120);_noiseBurst(1,420,"lowpass",1.2,0.08*v,160);break;}
+    case"gorgoteo":{const v=o.v??1;tone(70,45,1.1,"sawtooth",0.07*v);for(let i=0;i<6;i++)audLuego(()=>tone(110+Math.random()*90,60,0.1,"square",0.03*v),i*120);_noiseBurst(1,420,"lowpass",1.2,0.08*v,160);break;}
     // Pesadillas (js/juego/pesadillas-vista.js): sus avisos
     case"frenazo":{const v=o.v??1;tone(1650*j,980,0.95,"sawtooth",0.022*v);tone(2480*j,1500,0.9,"triangle",0.02*v);_noiseBurst(0.95,3100,"bandpass",6,0.07*v,1700);tone(70,48,0.9,"sine",0.06*v);break;}
     case"valvula":{const v=o.v??1;_noiseBurst(1.45,2200,"bandpass",5,0.06*v,6200);tone(1500*j,3100,1.4,"sine",0.016*v);break;}
-    case"grito":{const v=o.v??1;for(const f of [420,560,633])tone(f*j,f*1.9,0.55,"sawtooth",0.034*v);setTimeout(()=>{for(const f of [800,1064,1203])tone(f*j,f*0.55,1.1,"sawtooth",0.03*v);},480);_noiseBurst(1.6,1500,"bandpass",1.4,0.09*v,2900);break;}
-    case"yeso":{const v=o.v??1;for(let i=0;i<8;i++)setTimeout(()=>_noiseBurst(0.05+Math.random()*0.08,1500+Math.random()*1800,"bandpass",1.5,0.045*v,700),i*110+Math.random()*80);tone(95*j,70,0.5,"sawtooth",0.02*v);break;}
-    case"cruje":{const v=o.v??1;for(let i=0;i<5;i++)setTimeout(()=>tone(240+Math.random()*320,120,0.035,"square",0.03*v),i*55+Math.random()*30);_noiseBurst(0.25,700,"bandpass",2,0.05*v,260);break;}
+    case"grito":{const v=o.v??1;for(const f of [420,560,633])tone(f*j,f*1.9,0.55,"sawtooth",0.034*v);audLuego(()=>{for(const f of [800,1064,1203])tone(f*j,f*0.55,1.1,"sawtooth",0.03*v);},480);_noiseBurst(1.6,1500,"bandpass",1.4,0.09*v,2900);break;}
+    case"yeso":{const v=o.v??1;for(let i=0;i<8;i++)audLuego(()=>_noiseBurst(0.05+Math.random()*0.08,1500+Math.random()*1800,"bandpass",1.5,0.045*v,700),i*110+Math.random()*80);tone(95*j,70,0.5,"sawtooth",0.02*v);break;}
+    case"cruje":{const v=o.v??1;for(let i=0;i<5;i++)audLuego(()=>tone(240+Math.random()*320,120,0.035,"square",0.03*v),i*55+Math.random()*30);_noiseBurst(0.25,700,"bandpass",2,0.05*v,260);break;}
     case"grunido":{const v=o.v??1;tone(92*j,58,0.55,"sawtooth",0.06*v);tone(61*j,44,0.6,"square",0.03*v);_noiseBurst(0.5,480,"bandpass",2.2,0.08*v,230);break;}
-    case"aleteo":{const v=o.v??1;for(let i=0;i<14;i++)setTimeout(()=>_noiseBurst(0.025,2400+Math.random()*2600,"bandpass",1.2,0.03*v),i*38+Math.random()*22);break;}
-    case"monedas":{const v=o.v??1;for(let i=0;i<7;i++)setTimeout(()=>{const f=3200+Math.random()*2600;tone(f,f*0.97,0.09,"triangle",0.022*v);},i*85+Math.random()*55);break;}
+    case"aleteo":{const v=o.v??1;for(let i=0;i<14;i++)audLuego(()=>_noiseBurst(0.025,2400+Math.random()*2600,"bandpass",1.2,0.03*v),i*38+Math.random()*22);break;}
+    case"monedas":{const v=o.v??1;for(let i=0;i<7;i++)audLuego(()=>{const f=3200+Math.random()*2600;tone(f,f*0.97,0.09,"triangle",0.022*v);},i*85+Math.random()*55);break;}
     // El Atrasado: su reloj y la mordida
     case"tictac":{const v=o.v??1;_noiseBurst(0.014,o.tac?3300:4700,"bandpass",5,0.11*v);tone(o.tac?1500:2150,o.tac?1100:1700,0.022,"square",0.022*v);tone(o.tac?410:560,300,0.035,"triangle",0.03*v);break;}
-    case"mordisco":{const v=o.v??1;tone(170*j,62,0.1,"triangle",0.09*v);for(let i=0;i<4;i++)setTimeout(()=>{tone(900+Math.random()*700,520,0.02,"square",0.026*v);_noiseBurst(0.02,2600,"bandpass",2,0.06*v,1200);},i*11);break;}
+    case"mordisco":{const v=o.v??1;tone(170*j,62,0.1,"triangle",0.09*v);for(let i=0;i<4;i++)audLuego(()=>{tone(900+Math.random()*700,520,0.02,"square",0.026*v);_noiseBurst(0.02,2600,"bandpass",2,0.06*v,1200);},i*11);break;}
     case"hurt":
       tone(118,40,0.22,"sawtooth",0.065);
       _noiseBurst(0.14,420,"lowpass",1.0,0.05,120);
@@ -309,6 +311,7 @@ function sfx(kind,opts){
 
 function updAudio(dt){
   if(!AC||!AUD_AMB)return;
+  audLugares();
   if(started)try{_startMusica();_applyMusica();}catch(e){}
   AUD_T+=dt;
   const active=(typeof started!=="undefined"&&started)&&!(typeof paused!=="undefined"&&paused);

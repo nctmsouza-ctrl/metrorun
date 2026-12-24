@@ -10,7 +10,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #cross i:nth-child(-n+2){height:var(--ml)}#cross i:nth-child(n+3):nth-child(-n+4){width:var(--ml)}
 #cross i:nth-child(1){top:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(2){top:var(--g)}
 #cross i:nth-child(3){left:calc(0px - var(--g) - var(--ml))}#cross i:nth-child(4){left:var(--g)}
-#flash{position:absolute;inset:0;background:radial-gradient(transparent 40%,rgba(255,30,60,.55));opacity:0;pointer-events:none}
+#flash{position:absolute;inset:0;--x:50%;--y:50%;--de:0;background:radial-gradient(ellipse 75% 75% at var(--x) var(--y),rgba(96,6,8,calc(.9*var(--de))),transparent),radial-gradient(transparent 45%,rgba(110,10,14,.5));opacity:0;pointer-events:none}
 #sceneFade{position:absolute;inset:0;z-index:50;background:#050605;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
 .dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}

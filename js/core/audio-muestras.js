@@ -13,9 +13,11 @@ const MUE_SFX={
   // jefes
   pisaGigante:["pisaGigante",0.7,0.1,0.08],ruge:["rugido",0.75,0.6,0.06],embiste:["embiste",0.7,1.5,0.03],muereGigante:["muereGigante",0.85,1,0.03],
   balaMetal:["balaMetal",0.3,0.05,0.1],
+  // pelea: lo que le entra a una criatura, su voz, cómo cae y lo que recibo yo (tools/sonidos_combate.py)
+  carneBala:["carneBala",0.3,0.05,0.1],carneFuerte:["carneFuerte",0.42,0.06,0.08],hueso:["hueso",0.42,0.08,0.08],cuerpoCae:["cuerpoCae",0.42,0.08,0.1],golpeRecibe:["golpeRecibe",0.6,0.08,0.05],
   arrastra:["arrastra",0.5,1.3,0.06],gorgoteo:["gorgoteo",0.65,0.25,0.08],chispa:["electrico",0.5,0.12,0.1]
 };
-const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
+const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",carneBala:"hit",carneFuerte:"hit",hueso:"cruje",cuerpoCae:"land",golpeRecibe:"plaf",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
 const MUE_SOLO=new Set(["forzada","trepaMuro","embiste","muereGigante","arrastra"]);                                       // estos existen solo grabados
 // fuera: "gritoCoro", el grito agudo grabado del coro del Sudario y de La Hora Punta (Matías, 2026-12-22: molesto); el coro suena con el hecho por código, más grave
 const MUE={lista:null,libre:{},B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{gut:4,res:2,cor:0,fil:0},esf:0};
@@ -34,7 +36,7 @@ function mueBaja(k,i){
     .catch(e=>console.warn("audio "+n+": "+e.message)));
 }
 // toca una variante al azar, nunca dos veces seguidas la misma. Devuelve si sonó
-function mueToca(k,vol,tono=0,destino=AUD_MASTER,rate=1,largo=0,espera=0){ // rate: tono base · largo: se apaga a los s · espera: parte después
+function mueToca(k,vol,tono=0,destino=audSale(),rate=1,largo=0,espera=0){ // rate: tono base · largo: se apaga a los s · espera: parte después
   const L=MUE.B[k];if(!L||!L.length||!AC)return false;
   if(vol<0.004||MUE.n>40)return true; // demasiado lejos, o ya suena de todo
   let i=Math.random()*L.length|0;if(L.length>1&&i===MUE.ult[k])i=(i+1)%L.length;MUE.ult[k]=i;
@@ -42,6 +44,7 @@ function mueToca(k,vol,tono=0,destino=AUD_MASTER,rate=1,largo=0,espera=0){ // ra
   if(largo){g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+largo*0.45);g.gain.exponentialRampToValueAtTime(vol*0.001,t+largo);}
   s.connect(g);g.connect(destino);MUE.n++;s.onended=()=>{MUE.n--;g.disconnect();};s.start(t);if(largo)s.stop(t+largo+0.02);return true;
 }
+const muestraHay=k=>!!(MUE_SFX[k]&&MUE.B[MUE_SFX[k][0]]); // ¿está grabado?
 // el sonido de sfx(): true si ya quedó resuelto
 function muestra(k,o){
   try{
@@ -53,7 +56,7 @@ function muestra(k,o){
     const M=MUE_SFX[k];if(!M)return MUE_SOLO.has(k);
     if(!MUE.B[M[0]])return MUE_SOLO.has(k);
     const t=AC.currentTime;if(t<(MUE.sig[k]||0))return true;MUE.sig[k]=t+M[2];
-    const v=k==="land"?Math.min(1.2,Math.max(0.3,(o.imp||6)/11)):Math.min(1.3,o.v??1);
+    const v=k==="land"?Math.min(1.2,Math.max(0.3,(o.imp||6)/11)):Math.min(o.aviso?2.2:1.3,o.v??1);
     return mueToca(M[0],M[1]*v,M[3]);
   }catch(e){return false;}
 }
@@ -80,11 +83,11 @@ const MUE_TIRO={
 const MUE_CARGA={pistol:1,subfusil:0.94,fusil:0.86,carabina:1.12}; // recargas de cargador: tono
 const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6],machete:[1.45,0.3],hacha:[0.8,0.5]}; // golpes: tono y volumen
 const MUE_FILO={machete:0.42,hacha:0.6}; // en carne tienen grabación propia: volumen. En lo duro (puertas) suenan a fierro, como los demás
-function muePasoArma(id,k){const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,AUD_MASTER,t);}
+function muePasoArma(id,k){const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,audSale(),t);}
 function muePegaBala(tipo,v,rebota){
   if(tipo==="carne")return false;
   if(rebota)mueToca("balaMetal",0.12*v,0.12);
-  return mueToca("balaMuro",(tipo==="muro"?0.24:0.16)*v,0.12,AUD_MASTER,tipo==="muro"?1:0.86);
+  return mueToca("balaMuro",(tipo==="muro"?0.24:0.16)*v,0.12,audSale(),tipo==="muro"?1:0.86);
 }
 // el tiro, por la misma salida de las armas (eco del lugar y distancia); bengala prendida. true: ya sonó
 function mueArma(id,accion,vol,sordo,destino){
@@ -94,12 +97,12 @@ function mueArma(id,accion,vol,sordo,destino){
     if(!mueToca(tunel?"pistolaTunel":T[0],T[1]*vol,0.03,tunel?AUD_ARM.en:destino,T[2],T[3]))return false;
     if(T[4])mueToca("bombea",0.22*vol,0.03,destino,1,0,T[4]);
     else if(id==="cerrojo")_armCapas(SFX_ARMA.cerrojo.tiro.filter(c=>c[1]>=0.5),vol,1,destino); // el cerrojo que vuelve
-    if(vol>=1&&T[5]&&AC.currentTime>(MUE.sig.vainas||0)){MUE.sig.vainas=AC.currentTime+0.35;mueToca("vainas",0.05,0.1,AUD_MASTER,1,0,T[5]);}
+    if(vol>=1&&T[5]&&AC.currentTime>(MUE.sig.vainas||0)){MUE.sig.vainas=AC.currentTime+0.35;mueToca("vainas",0.05,0.1,audSale(),1,0,T[5]);}
     return true;
   }
   const G=accion==="pega"&&MUE_FIERRO[id];
   if(G&&!MUE.duro&&MUE_FILO[id])return mueToca(id,MUE_FILO[id]*vol,0.06);
-  if(G)return mueToca(MUE.duro?"fierroMetal":"fierroCarne",G[1]*vol,0.06,AUD_MASTER,G[0]);
+  if(G)return mueToca(MUE.duro?"fierroMetal":"fierroCarne",G[1]*vol,0.06,audSale(),G[0]);
   if(accion==="cierra"&&id==="bombeo")return mueToca("bombea",0.2*vol,0.03);
   if((id==="bengalaMano"||id==="pistBengala")&&accion==="cae")return mueToca("bengalaPrende",0.4*vol,0.04);
   if(id==="bengalaMano"&&accion==="arde")return mueToca("bengalaArde",0.32*vol,0.04);
@@ -121,7 +124,7 @@ function mueAmbiente(){
   for(const k in V){
     let a=MUE.amb[k];
     if(!a){if(V[k]<=0.01||!L||!L["amb_"+k])continue;
-      a=MUE.amb[k]={g:AC.createGain()};a.g.gain.value=0;a.g.connect(AUD_MASTER);
+      a=MUE.amb[k]={g:AC.createGain()};a.g.gain.value=0;a.g.connect(AUD_FONDO);
       mueBaja("amb_"+k,0).then(()=>{const b=MUE.B["amb_"+k];if(!b)return;const s=AC.createBufferSource();s.buffer=b[0];s.loop=true;s.connect(a.g);s.start(0,Math.random()*b[0].duration);a.on=true;});}
     if(a.on){a.g.gain.setTargetAtTime(V[k]*baja,AC.currentTime,0.8);hay=true;}
   }
