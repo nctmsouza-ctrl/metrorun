@@ -176,8 +176,9 @@ function horaPuntaPaso(dt){
   const e=enemies.find(o=>o.jx==="horapunta"&&o.hp>0),n=horPunta(),[x,z]=C.boca,hay=players.some(j=>!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<C.cerca);
   if(S.ya===undefined)S.ya=n>=0; // si la partida parte en plena hora punta, esa se la salta: nadie alcanza a estar listo
   if(n<0){S.ya=false;if(e)e.pes.vete=true;return;}
+  if(e&&torreEnVela())e.pes.vete=true;
   if(e){S.solo=hay?0:(S.solo||0)+dt;if(S.solo>40&&!(e.prov>0)){removeEnemy(e);S.ya=false;S.solo=0;}return;}
-  if(S.ya||!hay||(S.espera=(S.espera??6)-dt)>0)return;S.espera=6;
+  if(S.ya||!hay||jefesEsperan()||(S.espera=(S.espera??6)-dt)>0)return;S.espera=6;
   const o=spawnZombieAt("horapunta",x,z,{lvl:Math.max(5,...players.map(j=>j.prog.lvl)),forzar:true});if(o){S.ya=true;o.g.rotation.y=-Math.PI/2;}
 }
 pesEnchufa("horapunta");JEFX.horapunta.noche=horaPuntaPaso;

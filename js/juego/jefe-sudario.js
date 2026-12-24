@@ -45,7 +45,7 @@ function sudarioNoche(dt){
   const S=redMundo?redMundo.sud:SUD_SOLO,h=redMundo?sudarioHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="sudario":AVZ_PRUEBA_SUD(),e=sudarioVivo();
   if(!prueba&&cazTiene("sudario"))return; // lo están cazando, o cazan a otro (caceria.js)
   if(CICLO.en(h).noche<SUD.noche){S.ya=false;if(e&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
-  if(e){S.t=0;return;}
+  if(e){S.t=0;if(!prueba&&torreEnVela()&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return; // practicando: vuelve a los 15 s
   if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;
   if(sudarioLlega(prueba))S.ya=true;

@@ -1096,7 +1096,7 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:53` `sudCabe:55` `sudLugar:57` `sudarioLlega:63` `sudarioNace:66` `sudarioModelo:72` `sudarioPrepara:73` `sudPoner:77` `SUD_CARA:82` `SUD_PUNTOS:83` `sudFrente:85` `sudarioApunta:86` `sudarioParte:99` `sudarioGolpe:107` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
 
-## js/juego/jefe-tendido.js — 34 KB, 446 líneas
+## js/juego/jefe-tendido.js — 35 KB, 446 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
 `JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tendidoNoche:99` `tendidoLlega:108` `tendidoNace:123` `tendidoModelo:128` `tendidoPrepara:129` `tenPoner:134` `tenTramo:136` `tenAvanzaTramo:137` `tenInclina:145` `TEN_PUNTOS:155` `tenArriba:158` `tendidoApunta:159` `tendidoParte:175` `tendidoGolpe:184` `tenRecarga:196` `tenDerriba:198` `tenCamino:233` `tenSaltoEntre:239` `tenRutaA:240` `tenTechoCerca:251` `tenTechoSalto:258` `tenSigue:264` `tenVe:303` `tenElige:304` `tenEmpieza:319` `tenAgarra:326` `tenBoca:333` `tenLleva:336` `tenSuelta:340` `tenBlanco:346` `tenVeDesde:348` `tenDePared:350` `tendidoPiensa:354` `tendidoVer:425` `tendidoRecibe:435`
 
@@ -1136,7 +1136,7 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
+## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
 
@@ -1168,9 +1168,9 @@ _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 8 KB, 129 líneas
+## js/juego/rescates.js — 8 KB, 131 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:19` `rescGuia:27` `rescUsar:29` `rescLlama:51` `rescOla:52` `rescLibre:65` `rescDecide:71` `rescTrae:81` `rescSigue:86` `rescPaso:114`
+`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLlama:53` `rescOla:54` `rescLibre:67` `rescDecide:73` `rescTrae:83` `rescSigue:88` `rescPaso:116`
 
 ## js/juego/zonas.js — 5 KB, 85 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
