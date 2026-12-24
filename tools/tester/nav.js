@@ -26,7 +26,7 @@
    if(v&&!(o.ignora&&o.ignora(v[1]))){const e=v[1];if(M){ // como una persona: tarda en verlo, gira a su ritmo y erra
      const n=performance.now()/1000;if(T.blanco!==e){T.blanco=e;T.desde=n+M.reacciona*(.7+.6*simAzar());}if(!(n<T.err)){T.err=n+.5;T.ex=azar()*M.erra;T.ey=azar()*M.erra*.6;}
      const lista=n>=T.desde,g=clamp(ang(e)+T.ex,-M.gira/30,M.gira/30);if(lista){cam.yaw+=g;const w=Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),Math.hypot(camera.position.x-e.x,camera.position.z-e.z))+T.ey;cam.pitch+=clamp(clamp(w,-.5,.9)-cam.pitch,-M.gira/45,M.gira/45);}
-     const tira=lista&&Math.abs(g)<.05&&n>(T.tiro||0);if(tira)T.tiro=n+M.entre;tecla('Digit1',tira);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<5);tecla('KeyA',false);T.disp=(T.disp||0)+1;at=0;return;}
+     const auto=!!ARMAS[AR.id]?.auto,tira=lista&&(auto?Math.abs(g)<.12&&n%1<.6:Math.abs(g)<.05&&n>(T.tiro||0));if(tira&&!auto)T.tiro=n+M.entre;tecla('Digit1',tira);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<5);tecla('KeyA',false);T.disp=(T.disp||0)+1;at=0;return;}
     const a=gira(e.x,e.z,.45);const ex=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);cam.pitch+=(clamp(Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),ex),-.5,.9)-cam.pitch)*.4;const t=performance.now();tecla('Digit1',a<.14&&Math.floor(t/180)%2===0);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<6);tecla('KeyA',Math.sin(t/800)>.2);T.disp=(T.disp||0)+1;at=0;return;}
    tecla('Digit1',false);tecla('KeyS',false);tecla('KeyA',false);
    if((tr+=1/30)>4){tr=0;const q=R.L[i];if(!q||Math.hypot(q[0]-st.x,q[1]-st.z)>2.5||at>1){R=T.camino3(tx,ty,tz);i=0;nR++;}}
