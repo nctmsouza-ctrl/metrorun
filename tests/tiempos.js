@@ -1,6 +1,7 @@
 // Cuánto demora cada parte del cuadro en la tarjeta gráfica y en el procesador, en el Maipú real. Solo sirve en un PC con tarjeta; no saca fotos.
 // Uso: node tests/tiempos.js [lugar...] [--pruebas] [--perfil] [--chica]
 //   lugares: plaza, calle, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
+//   --prof: compara formatos de profundidad con suavizado: cuánto demoran y si la imagen queda igual
 //   --perfil: qué funciones ocupan el procesador · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
@@ -28,12 +29,12 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
       const abre = k => { if (!M.on || !ext) return; const q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); M.act = { q, k }; }, cierra = () => { if (!M.act) return; gl.endQuery(ext.TIME_ELAPSED_EXT); M.cola.push(M.act); M.act = null; };
       M.lee = () => { M.cola = M.cola.filter(({ q, k }) => { if (!gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) return true; if (!gl.getParameter(ext.GPU_DISJOINT_EXT)) M.s[k] = (M.s[k] || 0) + gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); return false; }); };
       const NOM = new Map([[matAO, 'contacto'], [matAire, 'aire'], [matAOBlur, 'limpieza'], [matBright, 'brillo'], [matBlur, 'brillo'], [matFinal, 'final'], [matFXAA, 'bordes']]);
-      const dib = renderer.render; renderer.render = function (e, c) { const mio = !M.act; if (mio) abre(e === qScene ? NOM.get(qMesh.material) || 'otra' : 'escena'); dib.call(this, e, c); if (mio) cierra(); };
+      const dib = renderer.render; renderer.render = function (e, c) { const mio = !M.act; if (mio) abre(e === qScene ? NOM.get(qMesh.material) || 'otra' : 'escena'); dib.call(this, e, c); if (mio && M.on && e !== qScene) M.dib = (M.dib || 0) + this.info.render.calls; if (mio) cierra(); };
       const som = renderer.shadowMap.render; renderer.shadowMap.render = function (...a) { const k = M.act && M.act.k; if (k) { cierra(); abre('sombra'); } som.apply(this, a); if (k) { cierra(); abre(k); } };
       const post = renderPost; renderPost = dt => { const a = performance.now(); post(dt); M.post = (M.post || 0) + performance.now() - a; if (M.on) M.cuadros++; if (ext) M.lee(); };
-      M.mide = ms => new Promise(fin => { M.s = {}; M.cuadros = 0; M.on = false; setTimeout(() => { M.on = true; M.s = {}; M.cuadros = 0; M.post = 0; window.__js = 0; const a = performance.now(), dts = []; let u = a; const f = t => { dts.push(t - u); u = t; if (performance.now() - a < ms) return requestAnimationFrame(f);
+      M.mide = ms => new Promise(fin => { M.s = {}; M.cuadros = 0; M.on = false; setTimeout(() => { M.on = true; M.s = {}; M.cuadros = 0; M.post = 0; M.dib = 0; window.__js = 0; const a = performance.now(), dts = []; let u = a; const f = t => { dts.push(t - u); u = t; if (performance.now() - a < ms) return requestAnimationFrame(f);
           M.on = false; const n = M.cuadros, js = window.__js, po = M.post, T = performance.now() - a; const espera = () => { M.lee(); if (M.cola.length && performance.now() - a < ms + 3000) return setTimeout(espera, 20);
-            const r = { fps: +(n / T * 1000).toFixed(1) }; let g = 0; for (const k in M.s) { r[k] = +(M.s[k] / n).toFixed(2); g += M.s[k] / n; } dts.sort((x, y) => x - y); fin({ ...r, TARJETA: +g.toFixed(2), PROCESADOR: +(js / n).toFixed(2), deEsoDibujar: +(po / n).toFixed(2), peor1: +dts[Math.floor(dts.length * 0.99)].toFixed(1) }); }; espera(); }; requestAnimationFrame(f); }, 700); });
+            const r = { fps: +(n / T * 1000).toFixed(1), dibujos: Math.round(M.dib / n) }; let g = 0; for (const k in M.s) { r[k] = +(M.s[k] / n).toFixed(2); g += M.s[k] / n; } dts.sort((x, y) => x - y); fin({ ...r, TARJETA: +g.toFixed(2), PROCESADOR: +(js / n).toFixed(2), deEsoDibujar: +(po / n).toFixed(2), peor1: +dts[Math.floor(dts.length * 0.99)].toFixed(1) }); }; espera(); }; requestAnimationFrame(f); }, 700); });
       return (inf ? gl.getParameter(inf.UNMASKED_RENDERER_WEBGL) : '?') + ' · ' + RW + '×' + RH + ' · calidad ' + QUAL + ' · reloj ' + !!ext;
     }));
     paso('mapa listo'); await p.waitForTimeout(3000);
@@ -43,6 +44,14 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
       await p.waitForFunction(() => !AQQ.length && !AQCUR, null, { timeout: PLAZO }); await p.waitForTimeout(4000);
       const ms = va('chica') ? 1500 : 3000, mide = () => p.evaluate(ms => __m.mide(ms), ms), base = await mide();
       console.log('\n' + k + ' ' + JSON.stringify(base) + '\n  tarjeta ahora: ' + tarjeta() + ' · luces que alumbran ' + await p.evaluate(() => { let n = 0; ((escenas.renderScene) || scene).traverse(o => { if (o.isPointLight && o.visible) n++; }); return n; }));
+      if (va('prof')) { await p.evaluate(() => { window.__rp = resizePost; window.__v = null; resizePost = () => { __rp(); if (__v) { rtS.stencilBuffer = __v[0]; rtS.resolveStencilBuffer = __v[1]; rtS.depthTexture.format = THREE[__v[2]]; rtS.depthTexture.type = THREE[__v[3]]; } }; paused = true;
+          // el mismo cuadro quieto (sin avanzar el tiempo), leído antes del último paso
+          window.__foto = () => { for (let i = 0; i < 3; i++) renderPost(0); const d = new Uint8Array(RW * RH * 4); renderer.readRenderTargetPixels(rtC, 0, 0, RW, RH, d); return d; }; });
+        const V = [['antes: 24 bits con stencil', [true, true, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 con stencil sin bajarlo', [true, false, 'DepthStencilFormat', 'UnsignedInt248Type']], ['24 sin stencil', [false, false, 'DepthFormat', 'UnsignedIntType']], ['32 sin stencil (el del juego)', [false, false, 'DepthFormat', 'FloatType']]];
+        // todas las fotos seguidas, sin que el juego avance entre una y otra
+        const D = await p.evaluate(V => { let ref = null; return [V[0], ...V].map(v => { __v = v; resizePost(); const f = __foto(); if (!ref) { ref = f; return ''; } let n = 0, m = 0, g = 0; for (let i = 0; i < f.length; i++) { const q = Math.abs(f[i] - ref[i]); if (q) { n++; if (q > 8) g++; if (q > m) m = q; } } return 'valores distintos ' + (n / f.length * 100).toFixed(4) + ' %, mayor ' + m + ', de más de 8: ' + g; }).slice(1); }, V.map(v => v[1]));
+        for (let i = 0; i < V.length; i++) { await p.evaluate(v => { __v = v; resizePost(); }, V[i][1]); const r = await mide(); console.log('  ' + V[i][0].padEnd(30) + 'escena ' + r.escena + '  TARJETA ' + r.TARJETA + '  procesador ' + r.PROCESADOR + '  fps ' + r.fps + '  · ' + D[i]); }
+        await p.evaluate(() => { __v = null; resizePost = __rp; resizePost(); paused = false; }); }
       if (va('pruebas')) for (const [nom, pon, saca] of [
         ['sin rebote', 'window.__r=rebotePrepara;rebotePrepara=(a,b)=>{__r(a,b);RBU.rbP.value.set(0,0,0,0);}', 'rebotePrepara=__r'],
         ['suavizado 2 en vez de 4', 'CONFIG.mundo.calidades.alto.muestras=2;resizePost()', 'CONFIG.mundo.calidades.alto.muestras=4;resizePost()'],
