@@ -20,7 +20,8 @@
 #caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
 #caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}
 #caido p{margin:0;color:var(--polvo)}
-#avanzada:not([hidden]),.votoSala:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.15em;color:var(--papel)}
+/* paneles de misión y votos: a la derecha, bajo el minimapa; a la izquierda van la sala, Rubén y la vida */
+#avanzada:not([hidden]),.votoSala:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.05em;color:var(--papel)}
 #avanzada h3,.votoSala h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #avanzada p,.votoSala p{display:flex;gap:.8em;margin:.25em 0}
 #avanzada b,.votoSala b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
@@ -49,7 +50,7 @@
 #minijuego .tiempo{height:.45em;margin:1em 0 .5em;background:var(--riel)}
 #minijuego .tiempo i{display:block;height:100%;background:var(--ocre)}
 #minijuego small{font-size:.85em;color:var(--polvo)}
-#estanque:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--agua);pointer-events:none;font-size:1.15em;color:var(--papel)}
+#estanque:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--agua);pointer-events:none;font-size:1.05em;color:var(--papel)}
 #estanque h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #estanque p{display:flex;gap:.8em;margin:.25em 0}
 #estanque b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}

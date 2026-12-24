@@ -40,6 +40,7 @@ body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #recogido div{animation:recogido 4s both}
 @keyframes recogido{0%{opacity:0;transform:translateX(1em)}5%,80%{opacity:.92;transform:none}100%{opacity:0}}
 #stage.ayuda #recogido{bottom:24em}
+#stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#recogido{right:23em;bottom:3em} /* el panel de la misión ocupa su lugar: al lado del arma */
 /* ayuda: una línea al empezar (#keys) y, con F1, la hoja completa (#help) */
 #help,#keys{position:absolute;color:var(--polvo);pointer-events:none;opacity:0}
 #keys{right:1.4em;bottom:13.8em;max-width:25em;text-align:right;font-size:1.05em;transition:opacity .6s}
@@ -50,7 +51,7 @@ body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #help>p{grid-column:1/-1}#help:not(.mando) #ayudaMando{display:none}
 :is(#help,#keys) b{color:var(--papel);font-weight:600}
 #stage.ayuda #keys{opacity:.95}#stage.controles #keys{visibility:hidden}
-#stage.controles #help{opacity:1;visibility:visible}#stage.controles #cross{visibility:hidden!important}
+#stage.controles #help{opacity:1;visibility:visible}#stage.controles :is(#cross,#pista){visibility:hidden!important}
 #redInfo{position:absolute;left:1.2em;top:1.2em;white-space:pre-line;font-size:1.15em;line-height:1.45;color:var(--polvo);pointer-events:none}
 /* radio: un aviso a la vez, sobre la vida; quien habla va rotulado en cinta */
 #radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;color:var(--papel);pointer-events:none}
