@@ -202,7 +202,7 @@ const ZV=SIN_DIBUJO?null:(()=>{
   };
   const COL=[0xffc24a,0x40e0ff,0xff5ad0,0x7aff6a,0xffffff,0xff7a3a];
   const oye=(z,R)=>clamp(1-Math.hypot(z.x-st.x,z.z-st.z)/R,0,1);
-  const suena=(id,ac,z,R)=>{const v=oye(z,R);if(v>0.02)sfxArma(id,ac,1,v);};
+  const suena=(id,ac,z,R)=>{const v=oye(z,R);if(v>0.02)audDesde(z,()=>sfxArma(id,ac,1,v));};
   function explota(z){ // un fuego artificial: estallido de color arriba y trueno
     const v=z.v,a=R(0,6.283),r=R(0,2.2),y=R(6,10),c=COL[Math.floor(Math.random()*COL.length)];
     const x=z.x+Math.cos(a)*r,q=z.z+Math.sin(a)*r;

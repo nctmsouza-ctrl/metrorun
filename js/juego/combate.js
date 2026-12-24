@@ -124,8 +124,7 @@ if(st.invuln>0||st.hp<=0||introActiva(MISR.intro)&&MISR.intro.fase!==INT_F.huida
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
-st.shake=Math.max(st.shake,0.25);
-if(j.local)flashK=1;
+if(j.local)danoSiente(dmg);else st.shake=Math.max(st.shake,0.25);
 sfx("hurt",{dano:dmg});
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
@@ -265,7 +264,7 @@ function hitEnemy(e,dmg,kx,kz,kb,stun,j=players[0],zona=0){ // zona: punto débi
     const T=CONFIG.golpes.tropieza;e.tamA=(e.tamA||0)+dmg/e.max;if(e.tamA>=T.vida&&!(e.tamS>0)){e.tamA=0;e.tamS=T.cada;e.stun=Math.max(e.stun,T.para);}
   }
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?SIN_DIBUJO?e.ari.son:arieteImpacto(e,e.ari.parte,j):e.sud&&!SIN_DIBUJO?sudarioImpacto(e,e.sud.parte,zona):e.jx&&!SIN_DIBUJO?JEFX[e.jx].impacto(e,zona):"hit",{boss:e.isBoss});
+  if(!SIN_DIBUJO)pegaSuena(e,e.ari?arieteImpacto(e,e.ari.parte,j):e.sud?sudarioImpacto(e,e.sud.parte,zona):e.jx?JEFX[e.jx].impacto(e,zona):"hit",dmg);
   if(e.hp<=0)killEnemy(e,j);
 }
 const xpEnemigo=(e,pg)=>Math.max(2,Math.round((CC_.xpBaseZombi||18)*(1+0.26*(e.lvl-1))*(e.isBoss?(CC_.xpMultJefe||4.5):1)*(e.xpMul||1)*clamp(1+0.12*(e.lvl-pg.lvl),0.3,1.7)));
@@ -542,7 +541,8 @@ function updCombat(dt){updCorpses(dt);
     s.en=Math.min(enMax(j.prog),s.en+habRegen(j)*dt);s.invuln-=dt;if(!enRed)s.aimT-=dt; // en red, aimT lo descuenta redPaso
 
   }
-  if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;}
+  if(flashK>0){flashK=Math.max(0,flashK-dt*2.2);flashEl.style.opacity=flashK;if(!flashK){flashEl.style.setProperty("--de",0);flashEl.dataset.a="";}}
+  if(!SIN_DIBUJO)danoAnda(dt);
   // aparición, enemigos y ataques solo en escenas con combate activo
   // (en red los lleva el servidor: js/core/red-enemigos.js)
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);

@@ -7,7 +7,7 @@
 const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["principal","secundaria","cuerpo"];
 // cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: arco tensado 0 a 1
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
-const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0};
+const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0,sinT:0,clava:0,atras:0};
 const vocMia=()=>prog.voc||"veterinario";
 const vocDe=a=>a.voc||a.afin||[];
 const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
@@ -27,13 +27,19 @@ function empunar(id,callado){
   if(AR.id!==id&&!callado)sfxArma(id,"saca");
   if(AR.id!==id)AR.cd=Math.max(AR.cd,callado?0:0.3);
   if(!ARMAS[AR.id].lanza)AR.antes=AR.id; // a la que se vuelve cuando se acaban los lanzables
-  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.tens=0;AR.golpe=AR.golpeT=0;AR.pide=0;
+  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.tens=0;AR.golpe=AR.golpeT=0;AR.pide=0;AR.sinT=0;
   if(typeof vestirArma==="function")vestirArma(CUERPO,id);
 }
 function cambiarArma(todo){ // todo: también los lanzables (mando, que no tiene la tecla G)
   const b=enMano();if(!b)return;
   const L=[...RANURAS,...(todo?["lanzable","lanzable2"]:[])].map(r=>b.ranura(r)).filter(Boolean),i=armaInfo().lanza&&!todo?L.indexOf(AR.antes)-1:L.indexOf(AR.id);
   if(L.length>1)empunar(L[(i+1)%L.length]);
+}
+// sin balas en el cargador ni en la mochila: pasa sola a la otra arma de fuego si tiene, y si no, al fierro. false: no hay a cuál
+function armaVacia(){
+  const b=enMano(),a=armaInfo();if(!b||!a.mun||a.lanza||armaCargada()>0||b.quantity(a.mun))return false;
+  const L=RANURAS.map(r=>b.ranura(r)).filter(id=>id&&id!==AR.id&&!armRota(ARMI,id)&&(!ARMAS[id].mun||b.cargador(id)>0||b.quantity(ARMAS[id].mun)>0));
+  if(!L.length)return false;AR.sinT=0;empunar(L[0]);return true;
 }
 function recargar(){
   const a=armaInfo(),b=enMano();
@@ -275,7 +281,7 @@ function encarar(yaw,t){
 }
 function golpear(a){
   if(AR.cd>0)return false;
-  AR.cd=AR.golpeT=a.cad*(esAfin(a)&&a.cadAfin||1);AR.golpe=a.golpe;AR.derriba=AR.sprint<0.45;
+  AR.cd=AR.golpeT=a.cad*(esAfin(a)&&a.cadAfin||1);AR.golpe=a.golpe;AR.atras=0;AR.derriba=AR.sprint<0.45;
   camera.getWorldDirection(_d);
   if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
   sfxArma(AR.id,"tiro");retroGolpe(a);
@@ -295,7 +301,7 @@ function tubazo(j,id,a,dir,op){
   }
   if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){MUE.duro=true;sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
   const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
-  if(n||pu){MUE.duro=!n;sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO)retroPega(a);}
+  if(n||pu){MUE.duro=!n;sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO){retroPega(a);AR.clava=CONFIG.pelea.pega.clava;}}
   emitNoise(st.x,st.z,a.ruido,"golpe");
   return n;
 }
@@ -350,7 +356,7 @@ function disparar(fuerza=1){
   if(AR.rec){if(a.modo==="uno"&&hay>0)AR.rec=null;else return false;}
   if(hay<=0){
     if(a.modo!=="solo"||!b.quantity(a.mun))sfxArma(AR.id,"seco"); // clic de la recámara vacía
-    if(!recargar())AR.cd=0.35;
+    if(!armaVacia()&&!recargar())AR.cd=0.35;
     return false;
   }
   b.gastar(AR.id);AR.tiros++;
@@ -361,10 +367,11 @@ function disparar(fuerza=1){
   dispararArma(players[0],AR.id,m.d,{mul:danoArma(),fuerza,abanico:k,dist:m.dist});
   retroTiro(AR.id,a,fuerza);sfxArma(AR.id,"tiro",fuerza,1,a.sordo);
   if(b.cargador(AR.id)<=0&&b.quantity(a.mun))AR.autoRec=a.modo==="solo"?0.12:0.4;
+  else if(b.cargador(AR.id)<=0)AR.sinT=CMB.sinBalas;
   return true;
 }
 // avance del golpe o del lanzamiento, 0 a 1; con el lanzable listo para tirar, el brazo se queda arriba
-const avanceGolpe=()=>{const a=armaInfo();return AR.golpeT>0?clamp(1-AR.golpeT/(a.cad*(esAfin(a)&&a.cadAfin||1)),0.001,1):AR.prep?0.27:0;};
+const avanceGolpe=()=>{const a=armaInfo();return AR.golpeT>0?clamp(1-(AR.golpeT+AR.atras)/(a.cad*(esAfin(a)&&a.cadAfin||1)),0.001,1):AR.prep?0.27:0;};
 let K_ALZA=0; // ángulo vertical del último disparo o de la mira: lo copia el cuerpo
 /* lo que aprieta el jugador en este cuadro. inp.s1: gatillo · inp.ap: apuntar · inp.recarga · inp.cambia */
 function armasEntrada(inp){
@@ -397,7 +404,9 @@ function updArmas(dt){
   AR.cd-=dt;AR.pide-=dt;AR.sprint=st.sprinting?0:AR.sprint+dt;
   retroAnda(dt); // la mira sube, vuelve y el arma se asienta (retroceso.js)
   if(AR.autoRec>0){AR.autoRec-=dt;if(AR.autoRec<=0&&armaCargada()<=0&&!AR.rec)recargar();}
+  if(AR.sinT>0&&(AR.sinT-=dt)<=0&&!CUERPO.bulto)armaVacia();
   updRecarga(dt*habRecarga());
+  AR.clava-=dt;AR.atras=AR.clava>0?AR.atras+dt:AR.atras*Math.exp(-14*dt); // el fierro se queda un instante en lo que golpeó; la cadencia no cambia
   if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")dispararArma(players[0],AR.id,[-Math.sin(st.face),0,-Math.cos(st.face)],{mul:danoArma(),derriba:AR.derriba});}
   AR.golpeT=Math.max(0,AR.golpeT-dt);
   if(AR.tensando){if(AR.tens===0)sfxArma("arco","tensa",a.tensar);AR.tens=Math.min(1,AR.tens+dt/(a.tensar||1));}else AR.tens=Math.max(0,AR.tens-dt*9);

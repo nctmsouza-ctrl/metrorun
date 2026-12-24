@@ -63,7 +63,7 @@ function sudarioViste(zm){
 
 /* ---- sonido ---- */
 function sudarioSuena(e){
-  const a=e.sud,oye=(k,v=1,o)=>{const q=v*clamp(1.2-Math.hypot(st.x-e.x,st.z-e.z)/90,0,1);if(q>0.03)sfx(k,{v:q,...o});};
+  const a=e.sud,oye=(k,v=1,o)=>{const q=v*clamp(1.2-Math.hypot(st.x-e.x,st.z-e.z)/90,0,1);if(q>0.03)sfx(k,{v:q,en:e,...o});};
   switch(a.acc){
     case"nace":oye("mascaras",2.4);oye("plastico",1.5);ariRetumba(e,0.4,60);break;
     case"disuelve":oye("mascaras",1.6,{sale:1});oye("plastico",1.2);break;
@@ -102,7 +102,7 @@ function sudarioPierde(e,i){
 const _svP=new THREE.Vector3();
 function sudarioAnima(e,dt){
   const a=e.sud,m=e.zm,K=m.K;if(enRed)a.t+=dt;
-  m.soplo=(m.soplo??1)-dt;if(m.soplo<0&&e.hp>0&&a.acc!=="inhala"&&a.acc!=="grita"){m.sale=!m.sale;m.soplo=1.7+Math.random()*0.5;const v=clamp(1.1-Math.hypot(st.x-e.x,st.z-e.z)/45,0,1);if(v>0.05)sfx("mascaras",{v:v*(a.acc==="traga"?2:1),sale:m.sale});}
+  m.soplo=(m.soplo??1)-dt;if(m.soplo<0&&e.hp>0&&a.acc!=="inhala"&&a.acc!=="grita"){m.sale=!m.sale;m.soplo=1.7+Math.random()*0.5;const v=clamp(1.1-Math.hypot(st.x-e.x,st.z-e.z)/45,0,1);if(v>0.05)sfx("mascaras",{v:v*(a.acc==="traga"?2:1),sale:m.sale,en:e});}
   sudNube(e,dt);
   if(!K)return;
   sudMueve(e,dt);MANOJ.mueve(e,dt);m.aire=(m.aire||0)+((a.acc==="muere"?-1:a.acc==="inhala"?1.8:a.acc==="grita"?-1:m.sale?-1:1)-(m.aire||0))*(1-Math.exp(-2.2*dt));if(m.piel)m.piel.mueve(e,m.aire,a.acc==="muere"?Math.max(0,1-a.t/1.5):0.75+0.45*m.aire);

@@ -76,6 +76,8 @@ Audios grabados (ElevenLabs, 2026-12-21, por escuchar): `sonidos mobs/` son los 
 
 Sonidos libres (CC0, 2026-12-22, por escuchar): el quejido del jugador al recibir un golpe (voz de mujer u hombre según el personaje, desde 4 de daño), machete, hacha y rifle .308. Van en el repositorio, en `modelos/sonidos-libres/` con su `CREDITOS.md`; los arma `python tools/sonidos_libres.py`. Si `sonidos mobs/` trae uno del mismo nombre, manda el de Matías.
 
+De dónde viene cada sonido (2026-12-24, por escuchar, mejor con audífonos): `js/core/audio-lugar.js`. `sfx(k,{v,en:criatura})` o `audDesde(lugar,f)` lo ponen a la izquierda o a la derecha, más opaco si está atrás o tras un muro; un sonido en varios tiempos usa `audLuego` y no `setTimeout`. Los ambientes van a `AUD_FONDO`, que baja solo con cada aviso de ataque y cada tiro propio (`audBaja`). Todo sonido nuevo de una criatura lleva `en`. Números en `CONFIG.oido`. Medir: `node tools/tester/oido.js <carpeta>` graba las peleas en .wav y entrega decibeles; la prueba es `tests/sensacion.js`.
+
 Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
 
 ## Cuidado

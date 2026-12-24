@@ -168,7 +168,7 @@ function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver l
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
-    rubenDice("asigna_torre");rubenDice("rumbo_torre");
+    rubenDice("asigna_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
   else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
@@ -196,7 +196,8 @@ function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
   const R=RUBEN_RADIO;rubenJefes();rubenAtento(dt);
   if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
   if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
-  const k=rubenPiso(st);if(k===null)return;
+  const k=rubenPiso(st);
+  if(k===null){if(R.dichas.has("asigna_torre")&&!rubenEmpezo()&&Math.hypot(st.x-AVZ.C.x,st.z-AVZ.C.z)<120)rubenDice("rumbo_torre");return;} // ya van llegando al mall: el encargo del café va aparte de la misión
   rubenDice("entra_torre");
   if(k===6)rubenDice("piso6");
 }

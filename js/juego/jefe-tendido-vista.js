@@ -71,7 +71,7 @@ function tenHilo(n,col,luz,lados=4){
 }
 
 /* ---- sonido ---- */
-function tenOye(e,k,v=1,o){const B=tenBase(e),q=v*clamp(1.2-Math.hypot(st.x-B.x,st.z-B.z,(st.y-B.y)*0.5)/95,0,1);if(q>0.03)sfx(k,{v:q,...o});}
+function tenOye(e,k,v=1,o){const B=tenBase(e),q=v*clamp(1.2-Math.hypot(st.x-B.x,st.z-B.z,(st.y-B.y)*0.5)/95,0,1);if(q>0.03)sfx(k,{v:q,en:B,...o});}
 function tendidoSuena(e){
   switch(e.ten.acc){
     case"nace":tenOye(e,"zumbido",1.6,{d:2});tenOye(e,"madera",1.4);tenOye(e,"escombro",0.6);break;

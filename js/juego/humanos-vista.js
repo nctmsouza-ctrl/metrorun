@@ -36,7 +36,7 @@ const HUV=(function(){
     if(!e||!e.g)return;
     if(e.zm){const m=e.zm;m.tiro=0.8;m.pat=1;m.alza=Math.atan2(y-(e.y+(e.agacha?1.05:1.45)),Math.hypot(x-e.x,z-e.z)||1);} // sostiene el arma arriba, con el alza del tiro y su patada
     const a=boca(e),v=oye(e.x,e.z,arma==="cerrojo"?260:180);
-    if(v>0.02)sfxArma(HUM_SFX[arma]||arma,"tiro",1,v*0.85);
+    if(v>0.02)audDesde(e,()=>sfxArma(HUM_SFX[arma]||arma,"tiro",1,v*0.85));
     if(!e.g.visible&&!(e.zm&&e.zm.K&&e.zm.K.player.visible))return;
     const f=FL[iF++%FL.length];f.s.position.set(a[0],a[1],a[2]);f.s.scale.setScalar(arma==="bombeo"?0.9:0.6+Math.random()*0.25);f.t=0.045;f.s.visible=true;
     const d=Math.hypot(x-a[0],y-a[1],z-a[2]);
@@ -51,15 +51,16 @@ const HUV=(function(){
     }
   }
   // radio: clic, frase cortada en sílabas de ruido con forma de voz, y clic de soltar
-  function voz(e,tipo){
-    if(!e)return;const v=oye(e.x,e.z,70);if(v<0.05||typeof AC==="undefined"||!AC)return;
+  const voz=(e,tipo)=>{if(e)audDesde(e,()=>vozSuena(e,tipo));};
+  function vozSuena(e,tipo){
+    const v=oye(e.x,e.z,70);if(v<0.05||typeof AC==="undefined"||!AC)return;
     const silabas=tipo==="contacto"?5:tipo==="caido"?4:3,base=150+Math.random()*60;
     tone(1900,1900,0.03,"square",0.012*v);
-    for(let i=0;i<silabas;i++)setTimeout(()=>{
+    for(let i=0;i<silabas;i++)audLuego(()=>{
       const f=700+Math.random()*900;_noiseBurst(0.07+Math.random()*0.07,f,"bandpass",3.5,0.05*v,f*(0.8+Math.random()*0.4));
       tone(base*(0.9+Math.random()*0.25),base*(0.85+Math.random()*0.2),0.09,"sawtooth",0.008*v);
     },60+i*(95+Math.random()*50));
-    setTimeout(()=>{_noiseBurst(0.12,2400,"highpass",0.7,0.02*v,2400);tone(1500,1500,0.025,"square",0.01*v);},80+silabas*130);
+    audLuego(()=>{_noiseBurst(0.12,2400,"highpass",0.7,0.02*v,2400);tone(1500,1500,0.025,"square",0.01*v);},80+silabas*130);
   }
   // cuerpo: se arma la primera vez que se dibuja, cuando ya se sabe quién es
   function anima(e,dt,speed){

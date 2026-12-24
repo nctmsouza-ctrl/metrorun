@@ -264,33 +264,33 @@ function puChirrido(v,dura,f0,f1){
     lf.type="square";lf.frequency.value=19+Math.random()*12;lg.gain.value=f0*0.12;lf.connect(lg);lg.connect(o.frequency);
     b.type="bandpass";b.frequency.setValueAtTime(900+Math.random()*500,t);b.frequency.linearRampToValueAtTime(1700,t+dura);b.Q.value=5;
     g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+dura*0.25);g.gain.linearRampToValueAtTime(v*0.5,t+dura*0.75);g.gain.linearRampToValueAtTime(0.0001,t+dura);
-    o.connect(b);b.connect(g);g.connect(AUD_MASTER||AC.destination);o.start(t);lf.start(t);o.stop(t+dura+0.02);lf.stop(t+dura+0.02);
+    o.connect(b);b.connect(g);g.connect(audSale());o.start(t);lf.start(t);o.stop(t+dura+0.02);lf.stop(t+dura+0.02);
   }catch(e){}
 }
-function puSonido(que,r){
-  if(efectosMudos)return;
+const puSonido=(que,r)=>{if(!efectosMudos)audDesde(r,()=>puSuena(que,r));}; // se oye desde la puerta
+function puSuena(que,r){
   const d=Math.hypot(r.x-st.x,r.y-st.y,r.z-st.z),v=clamp(1.15-d/26,0,1),j=0.92+Math.random()*0.16;
   if(v<=0)return;
   const metal=r.tipo==="doble",persiana=puertaTraba(r.id)===PC_.persiana;
   if(que==="abre"){
     tone(1500*j,700,0.03,"square",0.012*v);_noiseBurst(0.035,2600*j,"bandpass",2.5,0.05*v,1400);
-    setTimeout(()=>{if(metal)_noiseBurst(0.4,500*j,"bandpass",0.9,0.03*v,260);else puChirrido(0.02*v,0.42+Math.random()*0.15,95*j,150*j);},60);
+    audLuego(()=>{if(metal)_noiseBurst(0.4,500*j,"bandpass",0.9,0.03*v,260);else puChirrido(0.02*v,0.42+Math.random()*0.15,95*j,150*j);},60);
   }else if(que==="empieza"){if(!metal)puChirrido(0.012*v,0.25,130*j,90*j);}
   else if(que==="cierra"){
     tone((metal?150:105)*j,44,0.16,"sine",0.13*v);_noiseBurst(0.09,metal?1500:700,"lowpass",0.8,0.12*v,200);
-    setTimeout(()=>{tone(1250*j,620,0.025,"square",0.012*v);_noiseBurst(0.03,2900*j,"bandpass",3,0.045*v);},45);
+    audLuego(()=>{tone(1250*j,620,0.025,"square",0.012*v);_noiseBurst(0.03,2900*j,"bandpass",3,0.045*v);},45);
   }else if(que==="trabada"){
-    for(let i=0;i<3;i++)setTimeout(()=>{tone((metal||persiana?240:140)*j,80,0.05,"triangle",0.05*v);_noiseBurst(0.04,2100*j,"bandpass",3,0.05*v,1200);},i*85);
+    for(let i=0;i<3;i++)audLuego(()=>{tone((metal||persiana?240:140)*j,80,0.05,"triangle",0.05*v);_noiseBurst(0.04,2100*j,"bandpass",3,0.05*v,1200);},i*85);
   }else if(que==="golpe"){
     if(persiana||metal){tone(210*j,90,0.3,"triangle",0.08*v);_noiseBurst(0.28,1300*j,"bandpass",2.2,0.12*v,600);}
     else{tone(120*j,42,0.14,"sine",0.16*v);_noiseBurst(0.07,1500*j,"bandpass",1.2,0.12*v,420);}
   }else if(que==="rompe"){
     sfx("forzada",{v});
     tone(95*j,34,0.3,"sine",0.18*v);
-    for(let i=0;i<5;i++)setTimeout(()=>_noiseBurst(0.07+Math.random()*0.06,(metal?3800:1500)+Math.random()*1200,"bandpass",1.5,0.13*v*(1-i*0.15),metal?2600:450),i*38);
+    for(let i=0;i<5;i++)audLuego(()=>_noiseBurst(0.07+Math.random()*0.06,(metal?3800:1500)+Math.random()*1200,"bandpass",1.5,0.13*v*(1-i*0.15),metal?2600:450),i*38);
   }else if(que==="sube"){
-    for(let i=0;i<13;i++)setTimeout(()=>{_noiseBurst(0.05,1700*j+i*60,"bandpass",2.4,0.08*v,900);if(i%3===0)tone(190*j,110,0.06,"triangle",0.03*v);},i*42);
-  }else if(que==="llave"){for(let i=0;i<4;i++)setTimeout(()=>tone((2300+i*260)*j,(2100+i*240)*j,0.09,"triangle",0.022*v),i*55);}
+    for(let i=0;i<13;i++)audLuego(()=>{_noiseBurst(0.05,1700*j+i*60,"bandpass",2.4,0.08*v,900);if(i%3===0)tone(190*j,110,0.06,"triangle",0.03*v);},i*42);
+  }else if(que==="llave"){for(let i=0;i<4;i++)audLuego(()=>tone((2300+i*260)*j,(2100+i*240)*j,0.09,"triangle",0.022*v),i*55);}
 }
 /* ---- qué pasa al cambiar ---- */
 const puAstillas=(r,n,col)=>{for(const y of [0.5,1.1,1.7])puff(r.x,r.y+y,r.z,n,col,3.4,1.8);};

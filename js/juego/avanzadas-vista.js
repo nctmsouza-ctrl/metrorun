@@ -6,7 +6,7 @@
 const AVZ={enManos:null,on:false,a:nuevaAvanzada("torre"),C:AVZ_.torre,usos:[],g:null,llego:false,luz:0,oido:0,zumba:0,
   get trepa(){return st.trF>0?{fase:TREPA_FASE[st.trF],h:st.trH}:null;},get hueco(){return st.huT>0?{k:st.huK}:null;}};
 const LUCES_TORRE=LS.filter(l=>AVZ.C.mall?l.torre:Math.abs(l.x-AVZ.C.x)<AVZ.C.ancho/2+1&&Math.abs(l.z-AVZ.C.z)<AVZ.C.fondo/2+6);
-torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2&&!habCorriente();
+torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2&&!habCorriente();torreTrancada=()=>AVZ.on&&AVZ.a.asc==="tranca";torreBaja=()=>AVZ.on&&avzAscPiso(AVZ.a)>0;
 // las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas
 for(const l of LUCES_TORRE){l.k0=l.k;l.emer=AVZ.C.mall?l.emer:l.y<AVZ.C.techo&&Math.abs(l.z-AVZ.C.z)<0.1||l.y<4.5&&Math.abs(l.x-AVZ.C.x)<1;}
 // luz hasta esa altura (m). 9999: toda la torre
@@ -15,17 +15,17 @@ function avzLuzHasta(alto){TORRE_U.alto.value=alto;for(const l of LUCES_TORRE){c
 const avzLuz=(col,k)=>{const l={x:0,y:-99,z:0,col,k,in:true,off:true};LS.push(l);return l;};
 const AVZ_LUZ={f:Object.fromEntries(AVZ.C.fusibles.map(q=>[q.id,avzLuz(0xff8a6a,0.9)])),b:Object.fromEntries(AVZ.C.baterias.map(q=>[q.id,avzLuz(0xffb050,1.1)])),t:avzLuz(0xffc880,1)};
 // sin corriente, los puntos del ascensor dicen otra cosa
-for(const u of USE)if(u.txt.startsWith("ASCENSOR")){const t=u.txt,o=t.replace("ASCENSOR","HUECO DEL ASCENSOR").replace("SUBIR","TREPAR");Object.defineProperty(u,"txt",{get:()=>torreSinLuz()?o:t});}
+for(const u of USE)if(u.txt.startsWith("ASCENSOR")){const t=u.txt,o=t.replace("ASCENSOR","HUECO DEL ASCENSOR").replace("SUBIR","TREPAR");Object.defineProperty(u,"txt",{get:()=>torreSinLuz()||torreTrancada()?o:t});}
 
 // la llama startGame. Lo levantado se conserva aunque se parta de nuevo, igual que el alijo
 // (con ?reiniciaTorre en la dirección, parte apagada otra vez: para volver a jugarla)
 function avanzadasEmpezar(){
   avanzadaCalmar(AVZ.a);
   AVZ.on=true;AVZ.prueba=false;torreSuelta(st);avzNegro.hidden=true;minijuegoCerrar();
-  const cajas=AVZ.a.accesos.map(c=>c.caja);
+  const cajas=AVZ.a.accesos.map(c=>c.caja),puerta=AVZ.a.ascCaja;
   AVZ.a=nuevaAvanzada("torre",!redAjena()&&!jefePide()&&!/[?&]reiniciaTorre/.test(location.search)?GS.load()?.avanzadas?.[AVZ.C.guarda||"torre"]:null);
   AVZ.a.accesos.forEach((c,i)=>c.caja=cajas[i]);
-  avanzadaSegura(AVZ.a);
+  AVZ.a.ascCaja=puerta;avzAscCaja(AVZ.a);avanzadaSegura(AVZ.a);
   if(AVZ.on&&AVZ.a.fase===2&&!AVZ.a.vencido)arieteTrae();
   AVZ.luz=torreSinLuz()?-1:9999;avzLuzHasta(AVZ.luz);LUZV.osc=false;LUZV.prende=0;
   for(const u of AVZ.usos){const i=USE.indexOf(u);if(i>=0)USE.splice(i,1);}
@@ -37,7 +37,7 @@ function avanzadasGuardar(){if(AVZ.on&&!AVZ.prueba&&!redAjena()){saveSession();c
 /* ---- usar ---- */
 const AVZ_NO={ya:"YA ESTÁ LISTO",ocupado:"TERMINA LO QUE ESTÁS HACIENDO",manos:"TIENES LAS MANOS OCUPADAS · E LEJOS DE AQUÍ PARA SOLTAR",andando:"LA CORRIENTE YA VIENE · CUIDA LOS ACCESOS",
   vano:"HAY ALGUIEN EN LA ENTRADA"};
-const avzTitulo=(tipo,id)=>({fusible:"EMPALMAR EL FUSIBLE",tablero:"CONECTAR LA BATERÍA",palanca:"ARRANCAR LA TORRE"})[tipo]||"ASEGURAR EL ACCESO "+AVZ.C.accesos.find(c=>c.id===id).nombre;
+const avzTitulo=(tipo,id)=>({fusible:"EMPALMAR EL FUSIBLE",tablero:"CONECTAR LA BATERÍA",palanca:"ARRANCAR LA TORRE",ascensor:"TRANCAR EL ASCENSOR"})[tipo]||"ASEGURAR EL ACCESO "+AVZ.C.accesos.find(c=>c.id===id).nombre;
 function avzUsar(tipo,id){
   if(enRed){misionPide("torre",tipo,id);return;}
   const a=AVZ.a,j=players[0],r=avanzadaUsar(a,j,tipo,id);
@@ -233,6 +233,7 @@ function avanzadasMinimapa(c,X,Z){
 function avzContar(L){
   const C=AVZ.C;let guarda=false;
   for(const e of L){
+    if(ascSuceso(e)){guarda=guarda||e.t==="tranca";continue;}
     if(e.t==="despierta"){radio("LA TORRE DESPERTÓ · VIENEN","Los despertaste. Cierra los accesos.","#ffb347");}
     else if(e.t==="carga"){toast("BATERÍA AL TABLERO "+(C.donde||"DEL VESTÍBULO"),"#e8dcc0",true);sfx("recoge");}
     else if(e.t==="fusible"){toast("FUSIBLE "+e.n+" DE "+C.fusibles.length,"#9dffc9",true);sfx("interact");guarda=true;}
@@ -275,5 +276,5 @@ function updAvanzadas(dt){
   }else if(!enRed&&escenas.current!=="superficie"&&AVZ.a.fase===1)avzContar(avanzadaPaso(AVZ.a,dt,[])); // bajó al refugio
   else if(!enRed&&!paused&&escenas.current==="metro-pm01"){const L=[];avzCasa(AVZ.a,players,L);avzContar(L);} // con la torre ganada: se enciende la enfermería
   if(AVZ.a.fase===2&&AVZ.luz<9999){AVZ.luz+=dt*9;if(AVZ.luz>60)AVZ.luz=9999;avzLuzHasta(AVZ.luz);} // las luces suben piso por piso
-  updLuz(dt);avzPintar();avzPanel();
+  updLuz(dt);updAscensor(dt);avzPintar();avzPanel();
 }

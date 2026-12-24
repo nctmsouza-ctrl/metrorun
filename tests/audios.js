@@ -24,7 +24,7 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '�
         const mide = async (n, f) => { MUE.sig = {}; f(); let m = 0; const fin = performance.now() + 260; while (performance.now() < fin) { an.getFloatTimeDomainData(d); for (const x of d) m = Math.max(m, Math.abs(x)); await new Promise(r => setTimeout(r, 25)); } if (m > v.pico) { v.pico = +m.toFixed(2); v.cual = n; } return m; };
         const cuadro = updMuestras; updMuestras = () => true; for (const k in MUE.amb) MUE.amb[k].g.disconnect(); await new Promise(r => setTimeout(r, 600)); sfxArma('pistol', 'tiro', 1); await new Promise(r => setTimeout(r, 1500)); // en silencio, solo el tiro (el primero arma los ecos: no se mide)
         for (const a of AUD_ARMAS_ORDEN) { let e = 0; for (let i = 0; i < 3; i++) { await new Promise(r => setTimeout(r, 900)); sfxArma(a, 'tiro', 1); const fin = performance.now() + 220; while (performance.now() < fin) { an.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; e = Math.max(e, Math.sqrt(q / d.length)); await new Promise(r => setTimeout(r, 8)); } } (v.armas ||= []).push(a + ' ' + (20 * Math.log10(e)).toFixed(1)); }
-        for (const k in MUE.amb) MUE.amb[k].g.connect(AUD_MASTER); updMuestras = cuadro;
+        for (const k in MUE.amb) MUE.amb[k].g.connect(AUD_FONDO); updMuestras = cuadro;
         for (const k in MUE_SFX) if (!muestra(k, { v: 1 }) || !await mide(k, () => sfx(k, { v: 1 }))) v.mudos.push(k);
         for (const [n, o] of [['calle', {}], ['interior', { indoor: true }], ['metro', { metal: true }], ['corre', { sprint: 1, v: 1 }]]) if (!muePaso(o)) v.mudos.push('paso ' + n);
         return v;
@@ -41,7 +41,7 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '�
       prueba('errores', !p.errs.length, p.errs);
     } else console.log('(sin modelos/sonidos: solo el camino sin grabaciones)');
     // los libres (en el repositorio): cargan también sin la carpeta de Matías, el quejido es del que juega y no suena con daño chico, machete y hacha se distinguen y el .308 pesa más que los demás
-    await q.waitForFunction(n => ['quejidoHombre', 'quejidoMujer', 'machete', 'hacha', 'rifle308'].reduce((a, k) => a + (MUE.B[k] || []).length, 0) >= n, Object.values(LIB).reduce((a, n) => a + n, 0), { timeout: 30000 });
+    await q.waitForFunction(n => Object.keys(MUE.libre).reduce((a, k) => a + (MUE.B[k] || []).length, 0) >= n, Object.values(LIB).reduce((a, n) => a + n, 0), { timeout: 30000 });
     for (const [n, w] of [['conCarpeta', p], ['soloLibres', q]]) if (w) {
       const r = await w.evaluate(async () => {
         const L = [], f = mueToca, voz = prog.voc, zz = ms => new Promise(r => setTimeout(r, ms)); mueToca = (k, v, ...a) => { L.push(k); return f(k, v, ...a); };
@@ -53,7 +53,7 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '�
         const cuadro = updMuestras; updMuestras = () => true; for (const k in MUE.amb) MUE.amb[k].g.disconnect(); if (!MUE.lista.amb_dia) AUD_AMB.windG.disconnect();
         const mide = async g => { await zz(1900); MUE.sig = {}; g(); let m = 0, b = 0; const fin = performance.now() + 240; while (performance.now() < fin) { an.getFloatTimeDomainData(d); let q = 0; for (const x of d) q += x * x; if (q > m) { m = q; an.getFloatFrequencyData(e); let lo = 0, to = 0; e.forEach((x, i) => { const p = 10 ** (x / 10); to += p; if (i * hz < 200) lo += p; }); b = lo / to; } await zz(8); } return [+(10 * Math.log10(m / 8192)).toFixed(1), +b.toFixed(2)]; };
         MUE.duro = false; r.m = {}; for (const [k, g] of [['machete', () => sfxArma('machete', 'pega')], ['hacha', () => sfxArma('hacha', 'pega')], ['tubo', () => sfxArma('tubo', 'pega')], ['quejido', () => sfx('hurt', { dano: 15 })], ['fusil', () => sfxArma('fusil', 'tiro', 1)], ['cerrojo', () => sfxArma('cerrojo', 'tiro', 1)]]) r.m[k] = await mide(g);
-        for (const k in MUE.amb) MUE.amb[k].g.connect(AUD_MASTER); updMuestras = cuadro; return r;
+        for (const k in MUE.amb) MUE.amb[k].g.connect(AUD_FONDO); updMuestras = cuadro; return r;
       });
       prueba('libres.' + n, r.ella === 'quejidoMujer' && r.el === 'quejidoHombre' && !r.poco && r.machete === 'machete' && r.hacha === 'hacha' && !/hacha/.test(r.duro) && /^rifle308/.test(r.tiro) && r.m.hacha[1] > r.m.machete[1] + 0.2 && r.m.cerrojo[0] > r.m.fusil[0] && Object.values(r.m).every(x => x[0] > -50 && x[0] < -3), r);
     }

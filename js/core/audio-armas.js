@@ -137,20 +137,21 @@ function sfxArma(id,accion,fuerza,vol=1,sordo=0){ // vol: 0 a 1, lo que se oye d
   try{
     if(mueArma(id,accion,vol,sordo))return;
     const v=vol*(tiro?0.4+0.6*Math.min(1,fuerza??1):1),j=0.95+Math.random()*0.1;
-    if(!tiro||!ARMAS[id].mun){_armCapas(capas,v,j,AUD_MASTER);return;}
+    if(!tiro||!ARMAS[id].mun){_armCapas(capas,v,j,audSale());return;}
     const A=_armSalida(),L=armLugar(),eco=sordo?0.15:SFX_CAL[ARMAS[id].mun]?.eco??0.12;
     // de lejos llegan los graves y el eco; de cerca, todo
     const sal=AC.createBiquadFilter(),manda=AC.createGain();
     sal.type="lowpass";sal.frequency.value=vol>=1?18000:500+9000*vol*vol;manda.gain.value=eco*ECO_VOL[L]*(1.6-0.6*Math.min(1,vol));
-    sal.connect(A.en);sal.connect(manda);manda.connect(A.eco[L]);
+    sal.connect(AUD_A||A.en);sal.connect(manda);manda.connect(A.eco[L]);
     if(!mueArma(id,accion,v,sordo,sal))_armCapas(capas,v,j,sal);
+    if(!AUD_A)audBaja(0.45,0.12); // tras mi tiro el ambiente se agacha un instante: el disparo pesa más y se oye el eco
     setTimeout(()=>{try{sal.disconnect();manda.disconnect();}catch(e){}},2500);
   }catch(e){}
 }
 // un paso de la recarga: 0 saca · 1 mete · 2 cierra
 function sfxPaso(id,k){
   const c=SFX_ARMA[id]?.recarga?.[k];
-  if(c&&AC&&AUD_MASTER&&!AUD_MUTED&&!efectosMudos)try{if(muePasoArma(id,k))return;_armCapas(c,1,0.96+Math.random()*0.08,AUD_MASTER);}catch(e){}
+  if(c&&AC&&AUD_MASTER&&!AUD_MUTED&&!efectosMudos)try{if(muePasoArma(id,k))return;_armCapas(c,1,0.96+Math.random()*0.08,audSale());}catch(e){}
 }
 /* ---- dónde pegó: carne · muro · suelo. Los perdigones llegan juntos: suenan a lo más tres por instante ---- */
 const SFX_PEGA={
@@ -165,5 +166,5 @@ function sfxPegaBala(tipo,x,y,z,vol=1){
   const v=vol*clamp(1.1-Math.hypot(x-camera.position.x,y-camera.position.y,z-camera.position.z)/48,0,1),t=AC.currentTime;
   if(v<0.04||t-_pegaT[0]<0.045&&t>=_pegaT[0])return;
   _pegaT.shift();_pegaT.push(t);
-  try{const j=0.88+Math.random()*0.24,r=Math.random()<0.12;if(muePegaBala(tipo,v,r))return;_armCapas(SFX_PEGA[tipo],v,j,AUD_MASTER);if(tipo!=="carne"&&r)_armCapas(SFX_PEGA.rebote,v,j,AUD_MASTER);}catch(e){}
+  audDesde({x,y,z},()=>{try{const j=0.88+Math.random()*0.24,r=Math.random()<0.12;if(muePegaBala(tipo,v,r))return;_armCapas(SFX_PEGA[tipo],v,j,audSale());if(tipo!=="carne"&&r)_armCapas(SFX_PEGA.rebote,v,j,audSale());}catch(e){}});
 }

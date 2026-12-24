@@ -236,7 +236,7 @@ function humDispara(e,h,o,T,mov){
   let total=0;for(let k=0;k<(A.perd||1);k++)if(!tap&&simRnd()<p*(A.perd?0.75:1))total+=dano;
   const pega=total>0;
   if(pega){
-    if(o.st&&!o.npc)hurt(total,o);
+    if(o.st&&!o.npc){danoDe(e);hurt(total,o);}
     else hitEnemy(o.npc?o.humano:o,total,dx,dz,1.5,0.1,e.px);
   }
   // dónde se ve que pega: en el cuerpo, en el muro de por medio o cerca del blanco

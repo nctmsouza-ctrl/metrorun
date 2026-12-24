@@ -31,7 +31,7 @@ function arieteViste(zm){
 }
 
 /* ---- sonido ---- */
-function arieteOye(k,x,z,vol=1){const v=vol*clamp(1.2-Math.hypot(st.x-x,st.z-z)/90,0,1);if(v>0.03)sfx(k,{v,jefe:1});}
+function arieteOye(k,x,z,vol=1){const v=vol*clamp(1.2-Math.hypot(st.x-x,st.z-z)/90,0,1);if(v>0.03)sfx(k,{v,jefe:1,en:{x,y:1.5,z}});}
 function ariRetumba(e,k,alc){const d=Math.hypot(st.x-e.x,st.z-e.z);if(d<alc)st.shake=Math.max(st.shake||0,k*(1-d/alc));}
 // empezó otra acción: lo que se oye y el polvo (lo mismo solo y en red)
 function arieteSuena(e){
