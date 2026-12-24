@@ -68,17 +68,16 @@ alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);conducto
 pmInstalar(escenas);
 // deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
 // compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)
-// O: solo ese objeto de S, con las luces de toda la escena. Devuelve una promesa que se cumple cuando la tarjeta terminó de armarlos
-function compilarEn(S,O=S){
+function compilarEn(S){
   const L=[player,pluces,dog].filter(o=>o.parent!==S),antes=L.map(o=>o.parent),rt=renderer.getRenderTarget();
   for(const o of L)S.add(o);
-  renderer.setRenderTarget(rtS);const p=renderer.compileAsync(O,camera,O===S?null:S);renderer.setRenderTarget(rt);
-  L.forEach((o,i)=>antes[i]&&antes[i].add(o));return p;
+  renderer.setRenderTarget(rtS);renderer.compile(S,camera);renderer.setRenderTarget(rt);
+  L.forEach((o,i)=>antes[i]&&antes[i].add(o));
 }
 // sin esto, la primera bajada congela el juego varios segundos
 function prepararRefugio(){
   if(escenas.current!=="superficie")return;
-  tarjetaCalienta(escenas.metroScene);prepararRefugio.listo=true;
+  compilarEn(escenas.metroScene);prepararRefugio.listo=true;
 }
 if(!SIN_DIBUJO){acabadoCapas();acabadoPasos(AQM);acabadoPasos(TVM);acabadoBordes(scene);acabadoBordes(escenas.metroScene);}
 window.__cv={

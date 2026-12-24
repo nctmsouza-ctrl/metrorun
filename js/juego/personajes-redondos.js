@@ -193,8 +193,8 @@ vec3 totalDiffuse =`)
       .replace("#include <tonemapping_fragment>","if(cvRopa>0.)gl_FragColor.rgb=cvLin(cvRopaLuz(cvGam(gl_FragColor.rgb),1.-cvSat));\n#include <tonemapping_fragment>");};
   if(tela){m.customProgramCacheKey=()=>"tela";m.side=THREE.DoubleSide;m.shadowSide=THREE.BackSide;} // por las dos caras: hombreras y paños son cáscaras, y por dentro se veía a través de ellas. La sombra, como en las de una cara
   const abre=[g.userData.antes];
-  const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture(new Image());t.flipY=false;t.anisotropy=4;
-    t.image.src=URL.createObjectURL(new Blob([im.bytes],{type:im.mime}));abre.push(t.image.decode().then(()=>{t.needsUpdate=true;return tarjetaTextura(t);})); // se abre fuera del hilo del juego: antes cada una lo frenaba al subirla
+  const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture();t.flipY=false;t.anisotropy=4;
+    abre.push(tarjetaFoto(t,new Blob([im.bytes],{type:im.mime}))); // se abre fuera del hilo del juego y entra de a una por cuadro: antes cada una lo frenaba al subirla
     return t;});
   g.userData.lista=Promise.all(abre).then(()=>{m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
       g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}},e=>console.warn("textura de modelo: "+e.message));

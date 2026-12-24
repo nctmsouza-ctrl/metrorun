@@ -13,7 +13,7 @@ const dir = path.resolve(__dirname, '..');
   try {
     await p.goto(`http://127.0.0.1:${s.address().port}/index.html?solo&prueba&intro=no&hora=23.5`, { waitUntil: 'commit' });
     await p.waitForFunction(() => window.__cv, null, { timeout: 90000, polling: 200 });
-    await p.evaluate(() => { $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started, null, { timeout: 90000, polling: 200 });
+    await p.evaluate(() => { $('irSolo').click(); $('eligeEntrar').click(); }); await p.waitForFunction(() => started && !TARJ.pend, null, { timeout: 90000, polling: 200 }); // con la ropa puesta
     const R = await p.evaluate(() => {
       paused = true; PRUEBA.push('real'); RES = 'nativa'; ajustarRes(); setQuality('alto'); // la escena chica no pasa por el postproceso: aquí sí
       const R = {}, v = new THREE.Vector3(), X = Math.round(st.x), Z = Math.round(st.z), Y = groundYAt(X, Z, 3) + 4, mat = new THREE.MeshLambertMaterial({ color: 0x888888 }), U = matAire.uniforms;

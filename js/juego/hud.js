@@ -512,7 +512,7 @@ function startGame(resume=false){
   initAudio();
   vistaPrevia.apagar();
   $("start").style.display="none";started=true;lockPtr();
-  setTimeout(()=>{tarjetaCalienta(scene);prepararRefugio();},4000);
+  setTimeout(prepararRefugio,4000);
   cicloEmpezar(resume);
   avanzadasEmpezar();conductorEmpezar();ZONV.p=nuevaZona();ZONV.d=nuevoDescanso();rubenRadioNueva();
   if(typeof backpack!=="undefined"&&backpack){
