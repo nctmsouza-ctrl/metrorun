@@ -31,5 +31,5 @@ function danoSiente(d){
   flashEl.dataset.a=o?Math.round(Math.atan2(lado,frente)*57.3):"";
 }
 function danoAnda(dt){muelleAnda(DANO.rx,dt);muelleAnda(DANO.ry,dt);muelleAnda(DANO.rz,dt);}
-// después de retroCamara: solo se dibuja, no mueve la mira de verdad
+// después de retroCamara, igual que el cabeceo del arma: no se acumula en la mira y el tiro sigue yendo a donde apunta la pantalla
 function danoCamara(){if(introCine())return;const k=AR.mira?0.4:1;camera.rotateX(DANO.rx.x*k);camera.rotateY(DANO.ry.x*k);camera.rotateZ(DANO.rz.x*k);}
