@@ -41,7 +41,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
       ojo.position.set(X, Y, Z); ojo.lookAt(X, Y, Z - 1); l.position.set(X, Y, Z); l.target.position.set(X, Y, Z - 10); l.target.updateMatrixWorld(); l.intensity = CONFIG.linterna.fuerza; Object.assign(THREE.LUZ, CONFIG.mundo.luzLineal.luces); reboteFin();
       for (const d of [2, 4, 8, 16, 24]) { m.position.set(X, Y, Z - d); renderer.setRenderTarget(rt); renderer.render(scene, ojo); const v = new Float32Array(64); renderer.readRenderTargetPixels(rt, 0, 0, 4, 4, v); R[d] = +v[21].toFixed(3); }
       renderer.setRenderTarget(null); return R; });
-    prueba('linternaNoQuema', luz[2] < 1.6 && luz[4] < 1.3 && luz[8] > 0.25 && luz[24] > 0.02 && luz[2] > luz[24], luz);
+    prueba('linternaNoQuema', Math.max(...Object.values(luz)) < 1.15 && luz[8] > 0.25 && luz[24] > 0.02 && luz[2] > luz[24], luz);
 
     // aviso y texto: alguien habla en persona y hay algo que usar al lado
     const caja = await p.evaluate(() => {

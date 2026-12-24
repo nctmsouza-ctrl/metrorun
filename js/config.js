@@ -905,7 +905,7 @@ const CONFIG = {
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
 
-  linterna: { alcance: 34, abertura: 0.62, fuerza: 6, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
+  linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
@@ -1195,7 +1195,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       metro: { curva: 1, piso: 0.42, fuerza: 2.2, abierto: 0, pareja: 0.6 },
       claridad: 0.75,         // de día, en recintos con ventanales o lucarna: cuánta de esa claridad llega hasta el rincón más hondo
       tinte: 0.8, abre: 7,    // color del muro en la luz de cielo que rebota · bajo tierra: a cuántos m un muro deja de encerrar
-      linterna: 0.9,          // lo que alumbra alrededor el muro donde pega la linterna
+      linterna: 1.15,         // lo que alumbra alrededor el muro donde pega la linterna
       sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },
