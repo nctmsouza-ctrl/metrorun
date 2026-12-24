@@ -143,15 +143,16 @@ function tacBlanco(e,x,z,s){
   }
   return null;
 }
+const tacYa=e=>!(e.pes.tiro>RUT.reloj)||e.pes.R&&e.pes.R.tope; // recién tiró: primero avanza, salvo que no tenga por dónde llegar
 // ¿puede tirarle desde donde está? Si puede, parte
 function tacTira(e,j){
-  const S=TAC_.saca,s=j.st,d=pesD(e,s),Q=e.pes.tac;if(!S[e.jx]||!tacLibre(e)&&!(Q&&(Q.tapada||Q.tira)&&e.pes.acc==="anda"&&e.stun<=0)||d<S.lejos[0]||d>S.lejos[1]||e.jx==="apretados"&&e.pes.x[0])return false; // partido en dos no le quedan brazos
-  if(!tacBlanco(e,e.x,e.z,s))return false;tacSuelta(e);return pesEmpieza(e,"arroja",j);
+  const S=TAC_.saca,s=j.st,d=pesD(e,s),Q=e.pes.tac;if(!S[e.jx]||!tacYa(e)||!tacLibre(e)&&!(Q&&(Q.tapada||Q.tira)&&e.pes.acc==="anda"&&e.stun<=0)||d<S.lejos[0]||d>S.lejos[1]||e.jx==="apretados"&&e.pes.x[0])return false; // partido en dos no le quedan brazos
+  if(!tacBlanco(e,e.x,e.z,s))return false;tacSuelta(e);e.pes.tiro=RUT.reloj+S.otra[tacCaza(j).length<TAC_.junta.minimo?0:1];return pesEmpieza(e,"arroja",j);
 }
 function tacSaca(j,T,L){
   const S=TAC_.saca,s=j.st;
   for(const e of L)if((T.fase!==2||e.jx==="balon"||e.pes.R&&e.pes.R.tope)&&tacTira(e,j)){T.saT=simRR(...S.cada)*(T.quieto>S.insiste?0.5:1);return true;}
-  T.saT=0.6;const e=!L.some(e=>e.pes.tac&&e.pes.tac.tira)&&L.find(e=>S[e.jx]&&tacLibre(e)&&!(e.jx==="apretados"&&e.pes.x[0])),P=e&&tacPuesto(e,s);if(P)e.pes.tac={j,t:0,tira:true,x:P[0],z:P[1]},tacRuta(e);else if(e)T.saT=2;return false;
+  T.saT=0.6;const e=!L.some(e=>e.pes.tac&&e.pes.tac.tira)&&L.find(e=>S[e.jx]&&tacYa(e)&&tacLibre(e)&&!(e.jx==="apretados"&&e.pes.x[0])),P=e&&tacPuesto(e,s);if(P)e.pes.tac={j,t:0,tira:true,x:P[0],z:P[1]},tacRuta(e);else if(e)T.saT=2;return false;
 }
 // el lugar más cercano a ella desde donde el tiro sí llega
 function tacPuesto(e,s){
@@ -173,7 +174,7 @@ for(const k of ["apretados","balon"])PES_HACE[k].arroja=(e,a,dt,C)=>{
 let TAC_GEO=null;
 function tacCosa(k){
   TAC_GEO||(TAC_GEO={roca:rocaGeo(1,1,1),tubo:new THREE.CylinderGeometry(0.17,0.17,0.62,14),cuello:new THREE.CylinderGeometry(0.05,0.08,0.13,8)});let m;
-  if(k==="balon"){const c=new THREE.MeshStandardMaterial({color:0x6d7a4a,roughness:0.7,metalness:0.35}),q=new THREE.Mesh(TAC_GEO.cuello,c);m=new THREE.Group();q.position.y=0.37;m.add(new THREE.Mesh(TAC_GEO.tubo,c),q);}
+  if(k==="balon"){const c=new THREE.MeshStandardMaterial({color:0x474d38,roughness:0.7,metalness:0.35}),q=new THREE.Mesh(TAC_GEO.cuello,c);m=new THREE.Group();q.position.y=0.37;m.add(new THREE.Mesh(TAC_GEO.tubo,c),q);}
   else{m=new THREE.Mesh(TAC_GEO.roca,new THREE.MeshStandardMaterial({color:0x6f6a62,roughness:0.95}));m.scale.set(0.62,0.4,0.52);}
   m.traverse(q=>{q.castShadow=true;});return m;
 }
