@@ -55,7 +55,11 @@ const dijo = (p, r) => p.evaluate(s => _toasts.some(t => new RegExp(s).test(t)),
     prueba('oleada', await A.evaluate(() => enemies.length > 0), { n: w.enemigos.length });
 
     // ---- sin Pesadillas, sigue al que le habló; su lugar llega a los dos
-    w.enemigos.length = 0; await hasta('libre', () => q.f === 2 && q.de === ja.id); va(ja, q.x - 9, q.y + 0.1, q.z + 1.2); const z0 = q.x;
+    // botada la oleada, la sala decide con ella: cada uno ve el voto del otro, y con los dos de acuerdo parte la escena y después camina
+    w.enemigos.length = 0; va(ja, q.x - 1.4, q.y + 0.1, q.z + 0.6); va(jb, q.x - 1.4, q.y + 0.1, q.z + 1.8); for (const p of [A, B]) await hasta('decidir', () => p.evaluate(() => RESCV.p.q.medica.f === RESC_FASE.adios && useCur?.txt.startsWith('DECIRLE LA HORA')));
+    await A.evaluate(() => useCur.fn()); await hasta('voto ajeno', () => B.evaluate(() => [...RESCV.p.q.medica.votos.values()].join() === 'hora' && RESCV.p.q.medica.votoT > 0)); const suelto = q.trato; await B.evaluate(() => useCur.fn());
+    for (const p of [A, B]) await hasta('se decidió', () => p.evaluate(() => RESCV.p.r.medica.trato === 'hora')); prueba('despedida', suelto === '' && q.trato === 'hora', { suelto, trato: q.trato });
+    await hasta('libre', () => q.f === 2 && q.de === ja.id); va(ja, q.x - 9, q.y + 0.1, q.z + 1.2); const z0 = q.x;
     await hasta('camina', () => q.x < z0 - 4 && Math.abs(q.y - 19.9) < 0.3); const ve = p => p.evaluate(() => { const v = RESCV.p.q.medica; return [v.x, v.z, v.de]; });
     for (const p of [A, B]) await hasta('se ve donde está', async () => { const v = await ve(p); return Math.hypot(v[0] - q.x, v[1] - q.z) < 0.6 && v[2] === ja.id; });
     const txt = await A.evaluate(() => rescMio(RESCV.p.q.medica)), otro = await B.evaluate(() => rescMio(RESCV.p.q.medica));

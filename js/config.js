@@ -430,15 +430,15 @@ const CONFIG = {
       medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
         paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
         zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
-        // titulo y dice: lo que lee quien la encuentra · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
+        // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
         pistas: [
-          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
+          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, papel: ["Se acabó", "el oxígeno.", "Me lo llevo", "al TEATRO,", "por el costado.", "     C.D."], sangre: [[-15.7, 0.15, -160], [-11, 0.15, -159.2], [4, 0.15, -159.4], [20, 0.15, -175]], txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
             dice: "Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. C. Desrosiers.",
             ruben: "Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines. Se entra por el costado, por Chacabuco." },
-          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
+          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, papel: ["aguanta", "CITY POINT", "consultas", "arriba"], sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
             dice: "Le cambié las vendas. Todavía aguanta. Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.",
             ruben: "La doctora pasó por los camarines. Iba a City Point por un cilindro, a las consultas de arriba de las tiendas." },
-          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
+          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, papel: ["TRANCADO.", "Si todavía", "piensa, suba", "por el patio", "de comidas.", "Último piso."], sangre: [[-13.7, 0.15, -116], [-13.7, 0.15, -106], [-16.5, 0.15, -102.8], [-24.5, 0.15, -102.4], [-27.7, 0.15, -99.6], [-30.9, 0.15, -99.6]], txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
             dice: "Tranqué la escala por dentro. Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. Golpee despacio.",
             ruben: "La doctora trancó la escala de City Point. Hay que subir por las comidas. Está en el último piso, donde guardan los insumos." }],
         // lo mismo con otras palabras, si llevan rato sin avanzar: [sin pistas, con la primera, con la segunda, con la tercera]

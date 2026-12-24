@@ -2,14 +2,15 @@
    (la hora o el aire) y la cámara, que se acerca sin quitarle el control a nadie: apenas alguien se mueve, vuelve. Reglas en rescates.js; textos en CONFIG.rescates.quienes.medica.adios.
    Solo navegador. Script clásico: va después de rescates-vista.js. */
 "use strict";
-const RESE={g:null,toma:null,k:0,tapa:0.46,bip:0,calla:0,espera:[],zc:0.7,luz:null,x:0,z:0,mov:0}; // toma: {id, t, dura} · k: cuánto manda la cámara de la escena (0 a 1) · tapa: hasta dónde llega la sábana (0: le cubre la cara) · calla: s sin ofrecer nada, para oírla
+const RESE={g:null,toma:null,k:0,tapa:0.46,bip:0,calla:0,vista:true,espera:[],zc:0.7,luz:null,x:0,z:0,mov:0}; // toma: {id, t, dura} · k: cuánto manda la cámara de la escena (0 a 1) · tapa: hasta dónde llega la sábana (0: le cubre la cara) · calla: s sin ofrecer nada, para oírla
 const RESE_M=RSC_.quienes.medica,RESE_A=RESE_M.adios,RESE_CORTA=8; // m: más lejos, la escena no se ve de cerca
 const RESE_NOMBRE=OFI_.medica.nombre.toUpperCase();
+function reseDice(t){RADIO.cola=RADIO.cola.filter(m=>m.quien!==RESE_NOMBRE);if(RADIO.va?.quien===RESE_NOMBRE)radioAbrir(null);rescDice("medica",t);} // contesta al tiro, sin terminar lo que estaba diciendo
 const reseHora=()=>{const h=((CICLO.ahora()%24)+24)%24,m=Math.floor(h%1*60);return Math.floor(h)+":"+String(m).padStart(2,"0");};
 const reseCerca=r=>!st.pm&&Math.hypot(RESE_M.x-st.x,RESE_M.z-st.z)<r&&Math.abs(RESE_M.y-st.y)<2;
 
 /* ---- el paciente ---- la forma del cuerpo de la cabeza (v=0) a los pies: [v, medio ancho, alto] */
-const RESE_F=[[0,0.12,0.02],[0.05,0.13,0.27],[0.13,0.14,0.3],[0.19,0.14,0.25],[0.25,0.33,0.33],[0.38,0.36,0.34],[0.5,0.34,0.31],[0.62,0.3,0.3],[0.78,0.28,0.27],[0.86,0.27,0.28],[0.91,0.25,0.28],[0.95,0.18,0.1],[1,0.12,0.02]],RESE_L=2.02;
+const RESE_F=[[0,0.12,0.02],[0.04,0.16,0.33],[0.13,0.17,0.38],[0.19,0.17,0.31],[0.25,0.33,0.33],[0.38,0.36,0.34],[0.5,0.34,0.31],[0.62,0.3,0.3],[0.78,0.28,0.27],[0.86,0.27,0.31],[0.93,0.25,0.33],[0.97,0.18,0.1],[1,0.12,0.02]],RESE_L=2.02;
 function rescPaciente(C,q){
   const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,...o}),G=new THREE.PlaneGeometry(0.98,RESE_L,18,40);G.rotateX(-Math.PI/2);
   const s=new THREE.Mesh(G,m(0xa9a596,{side:THREE.DoubleSide})),c=new THREE.Mesh(new THREE.BoxGeometry(0.78,0.07,1.96),m(0x3d4a40));c.position.y=0.035;
@@ -40,7 +41,7 @@ function resePaciente(q,dt){
   const R=RESE.g,tr=q.f===RESC_FASE.espera||q.f===RESC_FASE.ola?"":RESCV.p.r.medica?.trato;if(!R||!R.g.visible){if(R){R.K.player.visible=false;RESE.luz.off=true;}return;}
   const C=RESE_M.paciente,e=R.e,T=RESE.toma,sube=q.f===RESC_FASE.adios&&tr==="hora"?1-suave(clamp((q.t2-3.2)/2.6,0,1)):tr==="hora"?0:1;
   if(R.K.player.parent!==scene)scene.add(R.K.player);
-  reseSabana(0.46*sube);R.K.player.visible=sube>0.02;
+  reseSabana(0.46*sube);R.K.player.visible=sube>0.1;
   if(R.t<2||T){R.t+=dt;e.x=C.x;e.y=RESE_M.y-0.02;e.z=C.z+RESE.zc;animarCuerpo(e,R.K,Math.min(dt,0.1),{ix:0,iz:0},e,false);} // ya tendido no se mueve más
   R.cil.visible=tr!=="aire";RESE.luz.off=false;
 }
@@ -78,11 +79,11 @@ function rescEscena(e){
   }
   if(e.t==="adios"){
     if(reseCerca(40)){tone(1480,240,1.5,"triangle",0.05);_noiseBurst(1.6,900,"bandpass",0.7,0.05,180);} // se vacía
-    if(reseCerca(RSC_.oyen))rescDice("medica",RESE_A.dice);reseToma("mira",7);return true;
+    if(reseCerca(RSC_.oyen))rescDice("medica",RESE_A.dice);RESE.vista=false;return true;
   }
   if(e.t==="trato"){
     const q=RESCV.p.q.medica,A=RESE_A[e.id];if(RESCV.p.r.medica)RESCV.p.r.medica.trato=e.id;q.t2=0;
-    if(reseCerca(RSC_.oyen))rescDice("medica",A.dice.replace("{hora}",reseHora()));
+    if(reseCerca(RSC_.oyen))reseDice(A.dice.replace("{hora}",reseHora()));
     if(e.id==="aire"){if(reseCerca(RESE_A.r)&&!st.inmovil){ciclo.aire.cartucho.seg=Math.max(ciclo.aire.cartucho.seg,filtroLleno());ciclo.aire.ahogo=0;sfx("filtro");toast("FILTRO LLENO","#9dffc9",true);}}
     reseToma(e.id,A.dura-0.4);conductorGuardar();return true;
   }
@@ -101,8 +102,14 @@ const RESE_T={
   hora:[[0.95,1.02,-1.75],[0.55,1.25,-1.95],[-0.35,0.42,0]],  // sobre la cabeza de él, mientras ella sube la sábana
   aire:[[1.7,0.5,0.75],[1.5,0.55,0.55],[-0.3,0.55,-0.25]]};    // el lugar que deja el cilindro
 const RESE_LUZ={x:RESE_M.paciente.x+0.55,y:RESE_M.y+1.15,z:RESE_M.paciente.z+0.75,col:0xffcf9c,k:1.5,d:4.5}; // la linterna de examen, apoyada: le da en la cara
-function reseToma(id,dura){
-  if(!reseCerca(RESE_CORTA)||st.inmovil||enemies.some(e=>e.hp>0&&Math.hypot(e.x-st.x,e.z-st.z)<14&&Math.abs(e.y-st.y)<3))return;
+// nota: la hoja que se está leyendo, de cerca (la llama rastroSuceso)
+function reseNotaToma(q,i){
+  const s=Math.sin(q.giro),c=Math.cos(q.giro),d=i===1?0.62:1,p=(a,y)=>[q.x+s*a,q.y+y,q.z+c*a];
+  if(Math.hypot(q.x-st.x,q.z-st.z)<4)reseToma("nota",4.5,q.muro?[p(0.62,0.02),p(0.54,0),p(0,0)]:[p(0.3*d,0.56*d),p(0.26*d,0.5*d),p(0.01,0)]);
+}
+function reseToma(id,dura,V){
+  if(!V&&!reseCerca(RESE_CORTA)||st.inmovil||introCine()||enemies.some(e=>e.hp>0&&Math.hypot(e.x-st.x,e.z-st.z)<14&&Math.abs(e.y-st.y)<3))return;
+  const C=RESE_M.paciente;RESE.V=V||RESE_T[id].map(([x,y,z])=>[C.x+x,RESE_M.y+y,C.z+z]);RESE.id=id;
   RESE.toma={id,t:0,dura};RESE.x=st.x;RESE.z=st.z;RESE.mov=0;
 }
 const _reseA=new THREE.Vector3(),_reseB=new THREE.Vector3(),_reseQ=new THREE.Quaternion(),_reseP=new THREE.Vector3();
@@ -111,15 +118,15 @@ function updRescEscena(dt,inp){
   const T=RESE.toma;if(!T&&RESE.k<=0)return;
   if(T){
     T.t+=dt;RESE.mov=Math.hypot(inp.ix||0,inp.iz||0)>0.3?RESE.mov+dt:0;
-    if(T.t>=T.dura||RESE.mov>0.12||Math.hypot(st.x-RESE.x,st.z-RESE.z)>0.6||st.inmovil||AR.ap>0.3||paused||panel.classList.contains("on")||!started){RESE.id=T.id;RESE.u=T.t/T.dura;RESE.toma=null;}
-    else{RESE.id=T.id;RESE.u=T.t/T.dura;}
+    if(T.t>=T.dura||RESE.mov>0.12||Math.hypot(st.x-RESE.x,st.z-RESE.z)>0.6||st.inmovil||AR.ap>0.3||paused||panel.classList.contains("on")||!started)RESE.toma=null;
+    RESE.u=Math.min(1,T.t/T.dura);
   }
   RESE.k=clamp(RESE.k+(RESE.toma?dt/0.9:-dt/0.45),0,1);stage.classList.toggle("escena",!!RESE.toma);
   INT_LUCES.length=0;if(RESE.k<=0)return;
-  if(!introCine())INT_LUCES.push({...RESE_LUZ,k:RESE_LUZ.k*RESE.k});
-  const k=suave(RESE.k),C=RESE_M.paciente,[a,b,m]=RESE_T[RESE.id],u=suave(RESE.u);
+  if(!introCine())INT_LUCES.push(RESE.id==="nota"?{x:RESE.V[0][0],y:RESE.V[0][1]+0.35,z:RESE.V[0][2],col:0xdfe9ff,k:0.55*RESE.k,d:2.5}:{...RESE_LUZ,k:RESE_LUZ.k*RESE.k});
+  const k=suave(RESE.k),[a,b,m]=RESE.V,u=suave(RESE.u);
   _reseP.copy(camera.position);_reseQ.copy(camera.quaternion);
-  _reseA.set(C.x+lerp(a[0],b[0],u),RESE_M.y+lerp(a[1],b[1],u),C.z+lerp(a[2],b[2],u));_reseB.set(C.x+m[0],RESE_M.y+m[1],C.z+m[2]);
+  _reseA.set(lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u));_reseB.set(...m);
   camera.position.copy(_reseA);camera.lookAt(_reseB);
   if(k<1){camera.quaternion.slerp(_reseQ,1-k);camera.position.lerp(_reseP,1-k);}
   if(k>0.5)player.visible=Math.hypot(st.x-_reseA.x,st.z-_reseA.z)>1.1&&!FP; // quien mira no tapa la escena
@@ -139,5 +146,7 @@ function reseCuadro(dt){ // lo llama updRescates
   const q=RESCV.p.q.medica;if(!q)return;
   q.t2=q.f===RESC_FASE.adios&&q.trato?(q.t2||0)+dt:0;RESE.calla=Math.max(0,RESE.calla-dt);
   if(RESE.espera.length&&!reseSolo("",[]))for(const m of RESE.espera.splice(0))radio(...m);
+  // la cámara espera a que estén a su lado, quietos y sin nadie encima
+  if(q.f!==RESC_FASE.adios||q.trato)RESE.vista=true;else if(!RESE.vista&&!RESE.toma&&reseCerca(6)&&Math.hypot(st.vx,st.vz)<0.6){reseToma("mira",7);RESE.vista=!!RESE.toma;}
   reseAlarma(q,dt);resePaciente(q,dt);resePanel(q);
 }

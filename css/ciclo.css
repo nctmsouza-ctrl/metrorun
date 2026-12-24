@@ -20,7 +20,7 @@
 #caido h2{margin:0;color:var(--oxido);font:700 condensed 1.8em/1.1 var(--letrero)}
 #caido b{display:block;font:700 condensed 3.8em/1.2 var(--letrero)}
 #caido p{margin:0;color:var(--polvo)}
-#avanzada:not([hidden]),.votoSala:not([hidden]){position:absolute;left:1.4em;top:8%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.15em;color:var(--papel)}
+#avanzada:not([hidden]),.votoSala:not([hidden]){position:absolute;left:1.4em;top:38%;width:23em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--ocre);pointer-events:none;font-size:1.15em;color:var(--papel)}
 #avanzada h3,.votoSala h3{margin:0 0 .5em;font:700 condensed 1.4em/1.1 var(--letrero);color:var(--papel)}
 #avanzada p,.votoSala p{display:flex;gap:.8em;margin:.25em 0}
 #avanzada b,.votoSala b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}

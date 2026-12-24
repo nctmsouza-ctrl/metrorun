@@ -1154,13 +1154,13 @@ const PRUEBAS = {
       const R = RUBEN_RADIO, voces = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.voz).join(), vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, a = AVZ.a;
       AVZ.C.guarda = 'torreMedica'; AVZ.prueba = false; let piso = null; rubenPiso = () => piso; // la escena chica no trae la torre médica: se hace como si estuviera
       const videos = Object.values(R.vids).filter(v => !v.falla).length, muda = !CONFIG.radio.vozRuben && Object.values(R.vids).every(v => v.muted && v.loop);
-      vacia(); rubenRadioNueva(); const antes = voces() === ''; rubenPaso(5.1); const parte = voces() === 'salida_base,asigna_torre,rumbo_torre';
+      vacia(); rubenRadioNueva(); const antes = voces() === ''; rubenPaso(5.1); const parte = voces() === 'salida_base,asigna_torre';
       const holo = document.getElementById('rubenHolo'), rad = document.getElementById('radio');
       holo.style.transition = 'none'; const q = holo.getBoundingClientRect(), w = rad.getBoundingClientRect(), S = document.getElementById('stage').getBoundingClientRect();
       const tapa = ['uf', 'skills', 'mm', 'redInfo', 'arma', 'bossbar', 'keys'].filter(id => { const o = document.getElementById(id)?.getBoundingClientRect(); return o && o.width && q.left < o.right && o.left < q.right && q.top < o.bottom && o.top < q.bottom; });
       const lugar = !holo.hidden && q.bottom <= w.top && w.top - q.bottom < 20 && q.width < S.width * 0.16 && !tapa.length;
-      rubenSalida(); const unaVez = voces() === 'salida_base,asigna_torre,rumbo_torre';
-      radio('X', 'Corta.', '#ff5060'); const corta = RADIO.va.texto === 'Corta.' && !R.va && voces() === ',salida_base,asigna_torre,rumbo_torre';
+      rubenSalida(); const unaVez = voces() === 'salida_base,asigna_torre';
+      radio('X', 'Corta.', '#ff5060'); const corta = RADIO.va.texto === 'Corta.' && !R.va && voces() === ',salida_base,asigna_torre';
       vacia(); R.dichas.clear(); rubenDice('salida_base'); updRadio(0.5); const escribe = RADIO.dicho.textContent.length === 20 && R.vids.salida_base.muted && (videos ? R.vids.salida_base : R.foto).style.display === '';
       vacia(); for (const v of Object.values(R.vids)) v.falla = true; R.dichas.delete('piso6'); rubenDice('piso6'); const sinVideo = R.foto.style.display === '' && R.va === 'piso6'; vacia();
       R.dichas.delete('piso6'); piso = 0; rubenPaso(0.1); piso = 6; rubenPaso(0.1); const torre = voces() === 'entra_torre,piso6'; vacia();
