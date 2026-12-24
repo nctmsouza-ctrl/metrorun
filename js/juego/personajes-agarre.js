@@ -45,12 +45,12 @@ const AGARRE=(()=>{
     bolsillo:[-0.045,0.005,-0.075], // dónde apoya la culata respecto del hombro derecho
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
-    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,manga:0.046}}; // manga: radio (m) de la manga vista de cerca
+    FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],manga:0.046}}; // manga: radio (m) de la manga vista de cerca
 })();
 const _aq={gr:1,c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
   v:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),wr:new THREE.Vector3(),wl:new THREE.Vector3(),G:new THREE.Vector3(),B:new THREE.Vector3(),v0:new THREE.Vector3(),
-  S:new THREE.Vector3(),sl:new THREE.Vector3(),p:new THREE.Vector3(),X:new THREE.Vector3(1,0,0),uno:new THREE.Quaternion(),eu:new THREE.Euler()};
+  S:new THREE.Vector3(),sl:new THREE.Vector3(),p:new THREE.Vector3(),X:new THREE.Vector3(1,0,0),X0:new THREE.Vector3(),uno:new THREE.Quaternion(),eu:new THREE.Euler()};
 
 /* ---- perfil del tronco de una vocación (en el marco del pecho), medido en los vértices que mueven la cadera, la columna y el pecho ---- */
 const _TORSO={};
@@ -302,8 +302,11 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   // los hombros no se ven: se ponen donde el antebrazo sigue a la mano sin torcer la muñeca: codo detrás de la mano y brazo en el plano en que dobla el codo (uR, uL en el marco de la mano)
   {const F=AGARRE.FP,L=11*V,Q=_aq,v=Q.v,e=Q.e;
     Q.h.copy(g.quaternion);if(A.giro)Q.h.multiply(Q.t2.setFromAxisAngle(Q.X,-A.giro));Q.h.multiply(AGARRE.Di);
-    v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,L,0).applyQuaternion(Q.h).add(v);
-    Q.d.set(F.uR[0],F.uR[1],F.uR[2]).applyQuaternion(Q.h).multiplyScalar(L).add(e);K.armR.sh.position.copy(Q.d);
+    v.copy(K.gunB).applyQuaternion(Q.h).multiplyScalar(-1).add(_pg.G);e.set(0,L,0).applyQuaternion(Q.h);Q.d.set(F.uR[0],F.uR[1],F.uR[2]).applyQuaternion(Q.h).multiplyScalar(L);
+    // al pegar gira la muñeca: el antebrazo sigue saliendo de abajo a la derecha (si acompañara a la mano, el brazo se vería colgando desde arriba)
+    K.pegW=(K.pegW||0)+((ARMAS[id].ranura==="cuerpo"&&golpe>0?1:0)-(K.pegW||0))*(1-Math.exp(-(golpe>0?30:7)*dt));
+    if(K.pegW>0.01){Q.X0.set(F.codo[0]-p[0],F.codo[1]-p[1],F.codo[2]-p[2]).sub(v).setLength(L);e.lerp(Q.X0,K.pegW).setLength(L);Q.d.lerp(Q.X0,K.pegW).setLength(L);}
+    e.add(v);Q.d.add(e);K.armR.sh.position.copy(Q.d);
     if(A.c){v.set(A.c[0],A.c[1],A.c[2]).applyQuaternion(g.quaternion).add(_pg.G);const S=K.armL.sh.position;S.set(v.x+F.dL[0],v.y+F.dL[1],v.z+F.dL[2]);
       if(K.qI&&K.qIa===id){Q.wl.copy(K.agI).applyQuaternion(K.qI).multiplyScalar(-1).add(v);e.set(0,L,0).applyQuaternion(K.qI).add(Q.wl);
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto

@@ -61,7 +61,7 @@ function tiroVale(w,j,s,paso){
   A.t=T;A.c=c-1;A.n=n-1;if(k)q.hay[k]--;
   if(a.zona)q.lanza[id]=Math.min(4,(q.lanza[id]||0)+1);
   const vuela=a.vel?a.alcance/(a.vel*(0.45+0.55*clamp(s[4],0,1)))*1.6:0;
-  q.salvas.push({id,a,ack:j.recibido,paso,fin:paso+Math.ceil((vuela+TIR.gracia)*60),de:null,ya:new Set(),max:a.vel?1:12,tope:tiroTope(j,a.dano*(a.perdigones||1)*(a.duerme?1:CONFIG.combate.cabeza))});
+  q.salvas.push({id,a,ack:j.recibido,paso,fin:paso+Math.ceil((vuela+TIR.gracia)*60),de:null,ya:new Set(),max:a.vel?1:12,tope:tiroTope(j,a.dano*(a.perdigones||(a.ranura==="cuerpo"?Math.max(1,CONFIG.pelea.carga.dano[1]/1.6):1))*(a.duerme?1:CONFIG.combate.cabeza))});
   if(q.salvas.length>60)q.salvas.shift();
   return true;
 }

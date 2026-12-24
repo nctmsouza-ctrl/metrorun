@@ -10,7 +10,7 @@ const PESP={
   atrasado:{mancha:1.1,raiz:"hips",pecho:"sp",zanc:2.5,apoya:0.42,sube:0.28,peso:0.3,L:[["thL","knL","anL",0,[0,0,1]],["thR","knR","anR",0.12,[0,0,1]],["shL","elL","wrL",0.5,[-0.4,0,0.9]],["shR","elR","wrR",0.62,[0.4,0,0.9]]],
     radio:1.6,debil:[[1,"ca",[0,0.05,-0.04],0.2]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.4,herida:0,pecho:[0,1.2,0,0.3,0]}},
   balon:{mancha:1.15,raiz:"hips",pecho:"pan",zanc:0.95,apoya:0.62,sube:0.12,peso:0.9,L:[["thL","knL","anL",0,[-0.2,0,-1]],["thR","knR","anR",0.5,[0.2,0,-1]],["shL","elL","wrL",null,[-0.7,-0.5,0.5]],["shR","elR","wrR",null,[0.7,-0.5,0.5]]],
-    radio:2,debil:[[1,"val",[0,0,-0.08],0.21]]},
+    radio:2,debil:[[1,"val",[0,0,-0.08],0.21]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.45,herida:0,pecho:[0,1.2,0,0.3,0]}},
   sirena:{mancha:0.6,raiz:"hips",pecho:"sp",zanc:1.5,apoya:0.6,sube:0.14,peso:0,L:[["thL","knL","anL",0,[0,0,-1]],["thR","knR","anR",0.5,[0,0,-1]],["shL","elL","wrL",null,[-0.5,0,0.8]],["shR","elR","wrR",null,[0.5,0,0.8]]],
     debil:[[1,"em",[0,0.04,-0.06],0.22]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.35,herida:0,pecho:[0,1.9,0,0.3,0]}},
   dearriba:{mancha:1.4,raiz:"cuerpo",pecho:"cuerpo",zanc:1.1,apoya:0.55,sube:0.2,peso:0,L:[0,1,2,3,4,5].map(i=>["f"+i,"t"+i,"m"+i,i%2?0.5:0,[0,1,0]]),radio:1.9,debil:[[1,"ca",[0,0.04,-0.08],0.2]],piel:{comun:true,doble:false,grano:9,hondo:0.0014,mojado:0.35,herida:0,pecho:[0,1.5,0,0.3,0]}},
