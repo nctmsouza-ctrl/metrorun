@@ -1,0 +1,46 @@
+// Voces (js/juego/voces.js, habla.js): cada frase grabada calza con lo que dice el juego, la boca y las manos se mueven mientras habla y se cierran al terminar, y la voz se corta, se pausa y espera su turno.
+// Uso: node tests/voces.js   Las grabaciones (modelos/voces/) no van en el repositorio: sin ellas se prueba que todo siga con texto y boca.
+const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), cp = require('child_process');
+const R = path.join(__dirname, '..'), HAY = fs.existsSync(path.join(R, 'modelos', 'voces', 'lista.json'));
+const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.opus': 'audio/ogg', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const G = JSON.parse(cp.execFileSync('node', [path.join(R, 'tools/voces/guion.js'), '--json'])); let fallas = 0;
+const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '✗ ') + n + (d === '' ? '' : ' · ' + (typeof d === 'string' ? d : JSON.stringify(d)))); };
+(async () => {
+  const s = http.createServer((q, r) => { const f = path.join(R, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f.endsWith(path.sep) ? f + 'index.html' : f, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': TIPO[path.extname(f)] || (e ? 'text/plain' : 'text/html') }); r.end(b); }); });
+  await new Promise(r => s.listen(0, r));
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])] });
+  try {
+    const p = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && /Shader|WebGL/.test(m.text())) errs.push(m.text().slice(0, 300)); });
+    await p.goto('http://localhost:' + s.address().port + '/index.html?prueba'); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    const r = await p.evaluate(async G => {
+      window.requestAnimationFrame = () => 0; const d = {}, dorm = ms => new Promise(r => setTimeout(r, ms));
+      d.sin = G.filter(f => !vozDe(f.txt.replace('{hora}', '03:12'))).map(f => f.id); d.otra = G.filter(f => vozDe(f.txt) && vozDe(f.txt)[0] !== f.id).map(f => f.id);
+      const T = Object.values(VOZ_T); d.quietas = T.filter(e => { let m = 0; for (const c of e[2]) m = Math.max(m, VOZ_ALFA.indexOf(c) >> 3); return m < 4; }).map(e => e[0]); d.largas = T.filter(e => Math.abs(e[2].length * 0.04 - e[1]) > 0.1).map(e => e[0]);
+      d.teclas = vozDe('Te escucho respirar. Bien. Q y no aflojes. Elisa dejó bengalas prendidas hasta mi puerta: síguelas.')?.[0]; d.ajena = vozDe('Una frase que nadie grabó.');
+      if (typeof initAudio === 'function') initAudio(); vozTrae(); for (let i = 0; i < 40 && !VOZ.hay.size; i++) await dorm(50); d.hay = VOZ.hay.size;
+      const pasa = async (s, f) => { const t = performance.now(); while (performance.now() - t < s * 1000) { updRadio(0.03); f && f(); await dorm(30); } };
+      // por radio
+      radioAbrir(null); RADIO.cola.length = 0; radio('x', 'Da lo mismo. Corre. Yo te traigo.', '#ffcf8a', 'RUBÉN'); await pasa(0.7); d.suena = vozSuena(); d.radio = VOZ.va && !VOZ.va.c;
+      await dorm(700); d.pausa = !vozSuena(); await pasa(0.3); d.vuelve = vozSuena();
+      radio('y', 'Se te acaba el aire.', '#ff5060'); d.corta = !vozSuena() && !VOZ.va; radioAbrir(null); RADIO.cola.length = 0;
+      // en persona: un cuerpo de verdad, con la boca, la mano y la cabeza
+      const q = CONFIG.oficios.mecanico, K = iniciarPose(crearCuerpo(q.cuerpo)), e = nuevoEstado(); Object.assign(e, { onGround: true, x: st.x + 1, y: st.y, z: st.z + 1 }); await trajePone(K, q.traje); OFIV.mecanico = { K, s: e }; K.player.visible = true;
+      const met = st.pm; st.pm = true; const v = { K, s: e }, donde = { x: e.x, z: e.z, face: 0, vel: 0 }, mueve = () => oficioPon(v, donde, e.y, 0.03); for (let i = 0; i < 30; i++) mueve();
+      const el0 = K.armR.el.rotation.x, L = []; let ab = 0, mano = 0; radioContesta('No boten nada. Ni el tornillo chueco, ese también sirve.', '#d8cfae', 'NACHO'); d.persona = VOZ.va?.c?.o;
+      await pasa(2.6, () => { mueve(); const H = K.habla; if (H) { L.push(+H.a.toFixed(2)); ab = Math.max(ab, H.a); mano = Math.max(mano, Math.abs(K.armR.el.rotation.x - el0)); } });
+      let cruces = 0; for (let i = 1; i < L.length; i++) if ((L[i] > 0.25) !== (L[i - 1] > 0.25)) cruces++; d.abre = ab; d.cruces = cruces; d.mano = +mano.toFixed(2); d.suenaAqui = vozSuena(); d.espera = vozDura(RADIO.va);
+      radioAbrir(null); await pasa(1.2, mueve); d.cierra = K.habla.a === 0 && K.habla.w === 0 && !vozSuena(); st.pm = met;
+      // alguien sin grabación también mueve la boca
+      st.pm = true; radioContesta('Hola, esto no está grabado en ninguna parte.', '#d8cfae', 'NACHO'); let sin = 0; await pasa(1.2, () => { mueve(); sin = Math.max(sin, K.habla.a); }); d.sinVoz = sin; d.muda = !vozSuena(); radioAbrir(null); st.pm = met;
+      vozCine('RUBÉN: «Elisa, contesta. ¿Lo encontraste?»'); await dorm(60); updVoces(); d.cine = VOZ.va?.e?.[0]; vozParte(null); return d;
+    }, G);
+    ve('las ' + G.length + ' frases tienen su voz y ninguna se cruza', !r.sin.length && !r.otra.length, [...r.sin, ...r.otra].join(' '));
+    ve('la boca de cada una se abre y dura lo que dura la voz', !r.quietas.length && !r.largas.length, [...r.quietas, ...r.largas].join(' '));
+    ve('la tecla del jugador no cambia la frase', r.teclas === 'r_huida_corre' && !r.ajena, r.teclas);
+    if (HAY) { ve('suena por la radio, se calla en pausa, retoma y lo urgente la corta', r.hay === G.length && r.suena && r.radio && r.pausa && r.vuelve && r.corta, r); ve('en persona suena, y el texto la espera', r.suenaAqui && r.espera > 3, r.espera); }
+    else ve('sin grabaciones el juego sigue solo con texto', !r.suena && r.corta && !r.suenaAqui && r.espera === 0);
+    ve('al hablar mueve la boca y las manos, y después las suelta', r.persona === 'mecanico' && r.abre > 0.5 && r.cruces >= 5 && r.mano > 0.4 && r.cierra, { abre: +r.abre.toFixed(2), cruces: r.cruces, mano: r.mano, cierra: r.cierra });
+    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('sin errores', !errs.length, errs.join(' | '));
+  } catch (e) { ve('voces', false, e.message); } finally { await b.close(); s.close(); }
+  process.exit(fallas ? 1 : 0);
+})();

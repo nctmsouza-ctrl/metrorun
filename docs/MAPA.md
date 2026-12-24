@@ -33,6 +33,9 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 6 KB, 65 líneas
 _PM-01 y los que se rescatan_
 
+## js/config-voces.js — 2 KB, 20 líneas
+_la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
+
 ## js/config-primera.js — 3 KB, 42 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
@@ -822,9 +825,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 20 KB, 179 líneas
+## js/juego/caras.js — 22 KB, 198 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:11` `caraMueve:16` `caraPone:34` `CARA_V:45` `caraDe:90` `peloPartes:98` `peloAlisa:108` `peloHebras:120` `peloMat:127` `peloPone:136` `peloViste:175`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:47` `caraDe:109` `peloPartes:117` `peloAlisa:127` `peloHebras:139` `peloMat:146` `peloPone:155` `peloViste:194`
 
 ## js/juego/gente-trama.js — 9 KB, 80 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -923,6 +926,17 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 ## js/juego/avisos.js — 3 KB, 77 líneas
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
+
+## js/juego/voces-boca.js — 21 KB, 148 líneas
+`VOZ_T:4`
+
+## js/juego/voces.js — 8 KB, 106 líneas
+_la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:25` `VOZ_V:31` `vozCuerpo:33` `vozDonde:38` `vozParte:41` `vozCine:47` `vozToca:50` `vozConecta:54` `vozLugar:67` `vozCalla:73` `vozCorta:77` `vozBoca:80` `updVoces:87`
+
+## js/juego/habla.js — 7 KB, 74 líneas
+_d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
+`HABLA_G:7` `hablaOracion:17` `hablaPose:22` `RUBH:44` `rubenRitmo:48` `rubenHabla:49` `rubenBoca:63`
 
 ## js/juego/radio.js — 4 KB, 48 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
@@ -1470,7 +1484,7 @@ _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrast
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 `cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
 
-## js/juego/ruben-vista.js — 23 KB, 246 líneas
+## js/juego/ruben-vista.js — 23 KB, 248 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 

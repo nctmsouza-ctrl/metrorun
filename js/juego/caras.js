@@ -2,6 +2,7 @@
    - caraPone corre los puntos de la cabeza según sus facciones (la máscara, los lentes y las correas se corren con ella). Guarda en cvCara dónde estaba cada punto en la
      cabeza de modelado (w: 1 si es la piel de la cabeza, 2 si es pelo): ahí se dibujan ojos (piel-ojos.js), cejas, labios, barba y arrugas, así todo sigue a la cara aunque cambie de forma.
    - CARA_F es lo que se dibuja encima de la piel, sin imágenes.
+   - Al hablar (K.habla, voces.js) CARA_V2 baja la mandíbula y junta o estira los labios en la malla, y CARA_F dibuja el hueco con dientes y lengua donde la boca se abrió.
    - peloPone cambia el pelo macizo del modelo, que parecía de cera, por un casco alisado y cientos de mechones finos con hebras recortadas. De lejos no se dibujan.
    Cabeza de modelado (tools/blender/base_humana.py): x derecha, y arriba (ojos 1,4735; nariz 1,447; mentón 1,367), z adelante. Solo dibujo. Script clásico; va después de piel-ojos.js. */
 "use strict";
@@ -42,7 +43,17 @@ function caraPone(g,id){
 }
 
 /* ---- piel de cerca ---- */
-const CARA_V="attribute vec4 cvCara;varying vec4 caP;\n",CARA_F=`varying vec4 caP;uniform vec4 caA,caB,caD;uniform vec3 caC; // A: grosor y arco de cejas, años (0 a 1), barba · B: pecas, altura de la boca, labios, semilla · D: tinte de los labios · C: color del pelo de la cara
+// cuánto está abierta la boca viaja en bindMatrixInverse[3].w (ojosMalla, piel-ojos.js): 1 cerrada; si no, 1 + abertura de 0 a 63 + redondez en la parte decimal
+const CARA_V="attribute vec4 cvCara;varying vec4 caP,caH;uniform vec4 caB;\n",CARA_V2=`#include <begin_vertex>
+ caH=vec4(cvCara.xy,0.,1.); // punto ya movido de la cabeza de modelado · m que baja la mandíbula · veces el ancho de la boca
+ #ifdef USE_SKINNING
+ {float v=bindMatrixInverse[3].w-1.;
+ if(v>0.&&cvCara.w>.9){float J=floor(v+.001)/63.*${"_ABRE_"},R=fract(v+.001)*2.-1.,s=1.-.27*max(R,0.)+.09*max(-R,0.);vec3 p=cvCara.xyz;float a=abs(p.x),u=p.x/(.0245*s),l=caB.y+.0011*(p.x*p.x/.00036),
+  le=sqrt(max(0.,1.-u*u)),ba=smoothstep(l+.001,l-.004,p.y),fr=smoothstep(.0,.05,p.z)*smoothstep(1.343,1.370,p.y),me=1.-smoothstep(.018,.066,a),
+  y=-J*ba*fr*mix(le,me,smoothstep(l-.004,l-.022,p.y))+.14*J*le*exp(-pow((p.y-l-.005)/.005,2.))*(1.-ba),q=exp(-pow((p.y-l)/.012,2.))*fr,x=p.x*(s-1.)*q*smoothstep(.055,.026,a),
+  z=-.32*J*ba*fr*me+.0045*max(R,0.)*q*exp(-pow(a/.017,2.))-.0012*max(-R,0.)*q;
+  transformed+=vec3(x,y,-z);caH=vec4(p.x+x,p.y+y,J,s);}}
+ #endif`.replace("_ABRE_",CONFIG.habla.abre.toFixed(4)),CARA_F=`varying vec4 caP,caH;uniform vec4 caA,caB,caD;uniform vec3 caC; // A: grosor y arco de cejas, años (0 a 1), barba · B: pecas, altura de la boca, labios, semilla · D: tinte de los labios · C: color del pelo de la cara
 float caR(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float caN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(caR(i),caR(i+vec2(1.,0.)),f.x),mix(caR(i+vec2(0.,1.)),caR(i+1.),f.x),f.y);}
 float caG(float v,float s){return exp(-v*v/(2.*s*s));}
@@ -71,8 +82,10 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  c*=mix(vec3(1.),vec3(.80,.70,.72),fr*(.30+.35*caA.z)*exp(-pow(length((vec2(a,p.y)-vec2(.031,1.4615))/vec2(.017,.0075)),2.)));
  vec2 pq=p*300.,pi=floor(pq);float pa=caR(pi+caB.w),pr=length(fract(pq)-.3-.4*vec2(caR(pi+7.),caR(pi+13.))),pe=smoothstep(.10+.24*pa,.04,pr)*step(1.-.75*caB.x*smoothstep(.25,.75,caN(p*70.+3.)),caR(pi+21.))*smoothstep(1.53,1.48,p.y)*smoothstep(1.405,1.43,p.y);c*=mix(vec3(1.),vec3(.72,.58,.50),pe*de*(.4+.6*pa));
  float T=max(caG(a,.013)*smoothstep(1.425,1.45,p.y),caG(p.y-1.52,.012)*smoothstep(.04,.01,a));ru=mix(ru,${"_BRI_"}-.12*T+.10*(man-.5),fr*.9);gr*=mix(1.,.30+.45*T,fr);
- // boca
- float l=caLinea(p),u=p.x/.0245,ar=max(0.,1.-u*u),up=(.0052+.0022*caB.z)*pow(ar,.62)*(1.-.22*caG(p.x,.0028)),lo=(.0068+.0026*caB.z)*pow(ar,.55),y=p.y-l,la=step(.0,ar)*smoothstep(up+.0009,up-.0009,y)*smoothstep(-lo-.0012,-lo+.0012,y)*smoothstep(.055,.066,caP.z);
+ // boca. pb: el punto como estaría con la boca cerrada; hu: cuánto de este punto es el hueco
+ vec2 pb=p;float hu=0.,ym=0.,O=0.,U=0.;if(caH.z>.0002&&a<.05){float X=caH.x/caH.w,e=sqrt(max(0.,1.-X*X/.00060025)),L=caLinea(vec2(X,0.));O=caH.z*e;U=.13*O;ym=caH.y-L;float yq=ym>U?ym-U:ym<-O?ym+O:0.;
+  hu=smoothstep(-px*.5,px*.5,U-ym)*smoothstep(-px*.5,px*.5,ym+O)*smoothstep(.0006,.0016,O)*smoothstep(.05,.06,caP.z);pb=mix(p,vec2(X,L+yq),smoothstep(.022,.013,abs(yq))*smoothstep(.04,.03,a));}
+ float l=caLinea(pb),u=pb.x/.0245,ar=max(0.,1.-u*u),up=(.0052+.0022*caB.z)*pow(ar,.62)*(1.-.22*caG(pb.x,.0028)),lo=(.0068+.0026*caB.z)*pow(ar,.55),y=pb.y-l,la=step(.0,ar)*smoothstep(up+.0009,up-.0009,y)*smoothstep(-lo-.0012,-lo+.0012,y)*smoothstep(.055,.066,caP.z);
  c=mix(c,b*caD.rgb*(y>0.?.86:1.04),la*caD.a);ru=mix(ru,.50,la*.7);ru=mix(ru,1.,caG(y,.0014)*la);c*=1.-.58*caG(y,.0009+px*.3)*smoothstep(1.05,.92,abs(u))*fr;
  // barba: raíces cortas; tupida en el bigote y el mentón, rala en la mejilla
  if(caA.w>.01){float ml=1.4-.30*(a-.03),zo=smoothstep(1.443,1.428,p.y-.12*max(0.,a-.045))*smoothstep(1.352,1.368,p.y)*smoothstep(-.005,.03,caP.z);zo*=1.-la;zo*=mix(.55,1.,max(smoothstep(.034,.018,a),smoothstep(1.405,1.385,p.y)));zo*=1.-.85*caG(a-.0,.006)*caG(y+.0125,.004);
@@ -83,7 +96,13 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
   float pl=caPelos(p,g,1250.),bo=1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.88*mix(.55,smoothstep(.30,.56,pl),de));ru=mix(ru,.75,bo*.7);}
  // relieve
- if(de>.0){float e=.0003,h=caAlto(p);vec2 gd=vec2(caAlto(p+vec2(e,0.))-h,caAlto(p+vec2(0.,e))-h)/e;float k=fr*de*smoothstep(.028,.05,caP.z);n=normalize(n-M*vec3(gd*k,0.));c*=1.-clamp(-h*180.,0.,.30)*k;}
+ if(de>.0){float e=.0003,h=caAlto(pb);vec2 gd=vec2(caAlto(pb+vec2(e,0.))-h,caAlto(pb+vec2(0.,e))-h)/e;float k=fr*de*smoothstep(.028,.05,caP.z);n=normalize(n-M*vec3(gd*k,0.));c*=1.-clamp(-h*180.,0.,.30)*k;}
+ // adentro: oscuro al fondo, los dientes de arriba, apenas los de abajo, y la lengua
+ if(hu>0.){float x=caH.x,ho=O+U,al=smoothstep(.0,.0016,ym+O)*smoothstep(.0,.0009,U-ym);vec3 d=vec3(.045,.013,.011);
+  d=mix(d,vec3(.30,.095,.085)*(.55+.45*caG(x,.007)),smoothstep(.45,.15,(ym+O)/max(ho,1e-4)+.35*u*u)*smoothstep(.004,.009,ho));
+  float di=abs(fract(x/.0078+.5)-.5)*2.,co=mix(1.,smoothstep(1.,.86,di),de),ta=.0068-.0012*smoothstep(.004,.02,abs(x))-.0008*caG(di-1.,.25);vec3 ma=vec3(.60,.53,.43)*(1.-.75*u*u)*mix(.55,1.,co);
+  d=mix(d,ma*(.45+.55*smoothstep(0.,.0022,U-ym)),smoothstep(ta,ta-.0007-px*.5,U-ym+.0008)*smoothstep(1.02,.8,abs(u)));d=mix(d,ma*.62,smoothstep(.0021,.0014,ym+O)*smoothstep(.005,.008,ho)*smoothstep(.8,.6,abs(u)));
+  c=mix(c,d*(.5+.5*al),hu);ru=mix(ru,.42,hu);gr*=1.-hu;}
 }
 `.replace("_REL_",CONFIG.caras.piel.relieve.toFixed(2)).replace("_BRI_",CONFIG.caras.piel.brillo.toFixed(2));
 // lo que cambia de una cara a otra
