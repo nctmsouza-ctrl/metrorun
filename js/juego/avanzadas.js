@@ -270,10 +270,11 @@ function avzRuido(L){
 }
 /* ---- el jefe ---- */
 // a.herido: la parte de vida con que se fue. Vuelve con esa misma. 0: no se ha ido nunca, llega entero
-function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();if(a.herido>0&&a.herido<1&&a.jefe&&a.jefe.max)a.jefe.hp=Math.max(1,a.jefe.max*a.herido);a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
+function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();const C=AVZ_[a.id],q=a.jefe;a.jefeFase=1;if(q&&q.max&&players.length<2)q.hp=q.max=Math.round(q.max*C.jefeSolo);if(a.herido>0&&a.herido<1&&a.jefe&&a.jefe.max)a.jefe.hp=Math.max(1,a.jefe.max*a.herido);a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
 function avzJefe(a,ev){
   const e=a.jefe;
   if(!e&&a.herido&&!a.vencido&&players.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-ARI.aparece.x,j.st.z-ARI.aparece.z)<ARI.vuelve)){avzLlama(a,ev,true);return;} // se había ido y alguien se acerca: sale solo, sin tirar la palanca
+  if(e&&e.hp>0&&e.ari&&e.ari.fase>(a.jefeFase||1)){a.jefeFase=e.ari.fase;ev.push({t:"balas"});} // se le caen los cargadores que traía clavados
   if(!e||e===true||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
   if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else{a.herido=e.hp/e.max;ev.push({t:"retira"});}

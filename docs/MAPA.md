@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 129 KB, 1345 líneas
+## js/config.js — 130 KB, 1347 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1019,9 +1019,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 19 KB, 304 líneas
+## js/juego/avanzadas.js — 20 KB, 305 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:128` `avzAscPaso:132` `avzOla:147` `avzRuta:163` `avzGuiar:174` `avanzadaPaso:189` `LUZ_:230` `avzVoto:233` `votoGana:240` `avzCuenta:246` `avzVotoPaso:251` `avzCasa:253` `avzRuido:261` `avzLlama:273` `avzJefe:274` `avanzadaCalmar:282` `avanzadaEncender:292` `avanzadaSegura:299`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:128` `avzAscPaso:132` `avzOla:147` `avzRuta:163` `avzGuiar:174` `avanzadaPaso:189` `LUZ_:230` `avzVoto:233` `votoGana:240` `avzCuenta:246` `avzVotoPaso:251` `avzCasa:253` `avzRuido:261` `avzLlama:273` `avzJefe:274` `avanzadaCalmar:283` `avanzadaEncender:293` `avanzadaSegura:300`
 
 ## js/juego/jefe-fases.js — 7 KB, 94 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -1262,9 +1262,9 @@ _una línea de la lista: qué cuesta (del alijo) y qué hace_
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
 `MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:83` `updLinterna:85`
 
-## js/juego/avanzadas-vista.js — 21 KB, 281 líneas
+## js/juego/avanzadas-vista.js — 22 KB, 290 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_
-`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:174` `avzZumbido:204` `avzPanel:210` `avanzadasMinimapa:222` `avzContar:233` `updAvanzadas:266`
+`AVZ:6` `LUCES_TORRE:8` `avzLuzHasta:13` `AVZ_LUZ:16` `avanzadasEmpezar:22` `avanzadasGuardar:35` `AVZ_NO:38` `avzUsar:41` `avzNo:50` `avanzadaSoltar:57` `avzPisosFaltan:64` `avzBitacora:65` `avzBotiquin:69` `avzPremio:74` `avzHueco:108` `avzTrepa:119` `avzMalla:125` `GEO:133` `avzPintar:174` `avzZumbido:206` `avzPanel:212` `avanzadasMinimapa:224` `avzContar:235` `avzTextoGanada:268` `updAvanzadas:275`
 
 ## js/juego/luz-vista.js — 7 KB, 98 líneas
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_

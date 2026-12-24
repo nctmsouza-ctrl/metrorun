@@ -13,7 +13,7 @@ for(const l of LUCES_TORRE){l.k0=l.k;l.emer=AVZ.C.mall?l.emer:l.y<AVZ.C.techo&&M
 function avzLuzHasta(alto){TORRE_U.alto.value=alto;for(const l of LUCES_TORRE){const sin=l.y>alto;l.off=sin&&!l.emer;l.k=sin?1.1:l.k0;}}
 // luz propia de lo que hay que encontrar (usan el mismo grupo de luces cercanas que el resto del mapa)
 const avzLuz=(col,k)=>{const l={x:0,y:-99,z:0,col,k,in:true,off:true};LS.push(l);return l;};
-const AVZ_LUZ={f:Object.fromEntries(AVZ.C.fusibles.map(q=>[q.id,avzLuz(0xff8a6a,0.9)])),b:Object.fromEntries(AVZ.C.baterias.map(q=>[q.id,avzLuz(0xffb050,1.1)])),t:avzLuz(0xffc880,1)};
+const AVZ_LUZ={f:Object.fromEntries(AVZ.C.fusibles.map(q=>[q.id,avzLuz(0xff8a6a,0.9)])),b:Object.fromEntries(AVZ.C.baterias.map(q=>[q.id,avzLuz(0xffb050,1.1)])),t:avzLuz(0xffc880,1),g:avzLuz(0xe6efe6,1)};
 // sin corriente, los puntos del ascensor dicen otra cosa
 for(const u of USE)if(u.txt.startsWith("ASCENSOR")){const t=u.txt,o=t.replace("ASCENSOR","HUECO DEL ASCENSOR").replace("SUBIR","TREPAR");Object.defineProperty(u,"txt",{get:()=>torreSinLuz()||torreTrancada()?o:t});}
 
@@ -190,7 +190,9 @@ function avzPintar(){
   P.palanca.rotation.x=a.arranque>0||a.fase===2?2.5:0.35;
   if(P.tubos)P.tubos.count=torreSinLuz()||a.luz==="avenida"?0:AVZ.luz>60||a.fase!==2?C.tubos.length:C.tubos.filter(p=>p[1]<AVZ.luz).length;
   P.bit.visible=!a.leida&&a.fase<2;P.emer.visible=a.fase<2||a.luz==="avenida";
-  Object.assign(AVZ_LUZ.t,{x:C.tablero.x,y:2.4,z:C.tablero.z,off:a.fase===2});
+  const gana=C.mall&&a.fase===2&&a.luz!=="avenida"; // con corriente la sala del generador queda bien iluminada: es el premio y se tiene que ver
+  Object.assign(AVZ_LUZ.t,{x:C.tablero.x,y:2.4,z:C.tablero.z,off:C.mall?gana:a.fase===2});
+  if(C.mall)Object.assign(AVZ_LUZ.g,{x:C.tablero.x,y:3.9,z:C.tablero.z+2.2,k:C.luzGana,off:!gana});
   P.tab.visible=a.fase<2;P.bot.visible=!a.botiquin;P.premio.visible=a.fase===2&&a.vencido&&!a.premio;
 }
 
@@ -252,14 +254,21 @@ function avzContar(L){
     else if(e.t==="voto"||e.t==="luz"||e.t==="enfermeria"){if(luzSuceso(e))guarda=true;}
     else if(e.t==="retira")toast("SE FUE · VUELVE, IGUAL DE HERIDO, CUANDO SE ACERQUEN","#e8dcc0",true);
     else if(e.t==="vuelve")radio("VOLVIÓ EL ARIETE","Volvió. Viene igual de herido que cuando lo dejaron.","#ff5060");
+    else if(e.t==="balas"){const b=enMano(),id=b&&munFalta(b)[0];if(id&&!st.inmovil&&Math.hypot(st.x-C.x,st.z-C.z)<C.radio){const n=b.add(id,MUNI[id].suelta*C.jefeBalas);if(n){recogido([MUNI[id].nombre+" ×"+n]);sfx("recoge");radio("LE CAYÓ MUNICIÓN","Se le cayeron los cargadores de los que ya lo enfrentaron. Son tuyos.","#83ffd7");}}}
     else if(e.t==="derrota"){radio("CAYÓ EL ARIETE","Cayó. Ahora denle corriente a la Torre y es de ustedes.","#83ffd7");guarda=true;}
     else if(e.t==="vencido"){
-      const q=AVZ.a.autores,n=k=>q[k]&&vocInfo(q[k])?.nombre||"—";
-      radio(C.nombre+" GANADA","La Torre es de ustedes. Arriba hay una caja. La ganaron, arriba: "+n("arriba")+"; adentro: "+n("adentro")+"; afuera: "+n("afuera")+".","#83ffd7");
+      radio(C.nombre+" GANADA",avzTextoGanada(AVZ.a),"#83ffd7");
       addXP(enRed?e.xp[red.id]||0:C.xp);guarda=true;rubenTorreLista();
     }
   }
   if(guarda)avanzadasGuardar();
+}
+
+// el mensaje de la victoria: jugando solo no se repite tu vocación tres veces, y un puesto sin autor no se nombra
+function avzTextoGanada(a){
+  if(players.length<2)return"La Torre es tuya. Arriba hay una caja.";
+  const q=["arriba","adentro","afuera"].filter(k=>vocInfo(a.autores[k])).map(k=>k+": "+vocInfo(a.autores[k]).nombre);
+  return"La Torre es de ustedes. Arriba hay una caja."+(q.length?" La ganaron, "+q.join("; ")+".":"");
 }
 
 /* ---- un cuadro (lo llama el bucle) ---- */

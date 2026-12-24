@@ -20,7 +20,7 @@ function reglas() {
     var ataca = (k, x, z, v = 0) => { FIJA = v; E.x = x; E.z = z; E.ari.pausa = 99; E.g.rotation.y = -Math.atan2(J.st.z - z, J.st.x - x) - Math.PI / 2; ariEmpieza(E, k, J); FIJA = null; };
     var golpea = (dmg, x, z, zona) => { const h = E.hp; va(x, z); hitEnemy(E, dmg, E.x - x, E.z - z, 4, 0, J, zona); return +(h - E.hp).toFixed(1); };`);
   prueba('llegaYDuermeElFoco', `empieza(-96, -170); updCamps(0.05); const cerca = CAMPS.filter(c => Math.hypot(c.x - E.x, c.z - E.z) < T.despeja), otros = enemies.filter(e => cerca.includes(e.camp)).length;
-    return { ok: !!E && E.hp >= T.vida && cerca.length > 0 && !otros && !ariTopa(E, E.x, E.z), vida: E.hp, focos: cerca.length, otros };`);
+    return { ok: !!E && E.hp >= T.vida * CONFIG.avanzadas.torre.jefeSolo && cerca.length > 0 && !otros && !ariTopa(E, E.x, E.z), vida: E.hp, focos: cerca.length, otros };`);
   prueba('blindadoDeFrente', `empieza(-96, -176); E.ari.acc = 'anda'; E.g.rotation.y = Math.PI; // mira al sur
     const f = golpea(100, E.x, E.z + 8, 0), v = golpea(100, E.x, E.z + 8, 1), l = golpea(100, E.x + 8, E.z, 0), t = golpea(100, E.x, E.z - 8, 2), m = golpea(100, E.x, E.z + 8, 2), q = E.ari.tq;
     return { ok: f === 15 && v === 100 * T.dano.visor && l === 100 * T.dano.cuerpo && t === 100 * T.dano.tanque && m === 15 && v > 2 * l && q[0] === E.ari.tqMax - 100 && q[1] === E.ari.tqMax, frente: f, visor: v, lado: l, tanque: t, mentira: m };`);
@@ -55,7 +55,7 @@ function reglas() {
   // uno baja y el otro sigue peleando: el Ariete no se va ni persigue al de abajo
   prueba('unoAlMetro', `const k = { id: 9, prog: { lvl: 3, voc: 'atleta', xp: 0 }, st: { ...J.st, hp: 100, pm: true }, cam: { yaw: 0 } }; players.push(k); try { empieza(-96, -172); listo(); va(E.x + 1, E.z, -6.8, k); k.st.hp = 100; const L = pasa(T.olvido + 8, () => { sano(); if (E.obj === k) k.mal = 1; }), sigue = A.jefe === E; E.hp = 1; hitEnemy(E, 50, 1, 0, 1, 0, J); const F = pasa(0.2); return { ok: sigue && !L.includes('retira') && !k.mal && k.st.hp === 100 && F.includes('vencido'), hp: k.st.hp, F }; } finally { players.splice(players.indexOf(k), 1); }`);
   prueba('cooperativo', `J.prog.lvl = 3; const k = { id: 9, prog: { lvl: 3, voc: 'atleta', xp: 0 }, st: { ...J.st, hp: 100 }, cam: { yaw: 0 } }; empieza(-96, -172); const v1 = E.hp; players.push(k); va(-90, -172, 0, k); let v2; try { empieza(-96, -172); v2 = E.hp; } finally { players.splice(players.indexOf(k), 1); }
-    return { ok: Math.abs(v2 / v1 - 1 - T.vidaPorJugador) < 0.01, v1, v2 };`);
+    return { ok: Math.abs(v2 * CONFIG.avanzadas.torre.jefeSolo / v1 - 1 - T.vidaPorJugador) < 0.01, v1, v2 };`);
   prueba('viajaPorLaRed', `empieza(-96, -172); const q = {}, a = arieteVer(enemies, q), b = arieteVer(enemies, q); arietePoner(E, 'muro'); E.ari.tq[0] = 0; const c = arieteVer(enemies, q)[0]; const espejo = { ari: { n: 0, acc: 'anda', tq: [1, 1], fase: 1 } };
     const s = [a[0].length, b, c[2], c[4], c[5]]; return { ok: a.length === 1 && b === undefined && ARI_ACC[c[2]] === 'muro' && c[4] === 0 && c[5] === 1, s };`);
   // ataques nuevos: anuncio, daño a quien se queda y cómo se esquivan
