@@ -63,7 +63,7 @@ function cuerpoVias(e,x,z,y){
   const k=(e.jx||e.variant)+"@"+Math.round(x/2)+","+Math.round(z/2)+","+Math.round(y),ya=performance.now();let V=CUE_VIAS.get(k);
   if(!V||ya-V.t>9000){if(CUE_VIAS.size>60)CUE_VIAS.clear();CUE_VIAS.set(k,V={L:[],i:0,t:ya,x,z,y});}
   const C=cuerpoClase(e),pie=cuerpoPie(e);
-  for(let n=0;V.i<16&&n<2&&RUT.gasto<RUT.ms;n++){
+  for(let n=0;V.i<16&&n<2&&RUT.gasto<RUT.tope;n++){
     const t0=performance.now(),g=V.i++*Math.PI/8,c=Math.cos(g),s=Math.sin(g);let h=V.y;
     for(let d=0.4;d<30;d+=0.4){
       const px=V.x+c*d,pz=V.z+s*d,q=cuerpoSuelo(px,pz,h,pie,1.5); // un parapeto se pasa por encima

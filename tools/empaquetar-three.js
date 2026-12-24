@@ -13,6 +13,11 @@ const PARCHES = {
   'renderers/webgl/WebGLPrograms.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 1],
     // cómo se mezcla lo transparente, para que el sombreado ajuste su opacidad (tools/three/luz.js)
     ['defines: material.defines,', 'defines: { ...material.defines, CV_MEZCLA: material.blending === 2 ? 2 : material.blending === 1 && material.transparent ? 1 : 0 },', 1]],
+  // las listas de números (sombra, luz que rebota, viento…) se mandan a la tarjeta solo si cambiaron, igual que Three ya hace con los valores sueltos: se repetían en cada material
+  'renderers/webgl/WebGLUniforms.js': [['function setValueV1fArray( gl, v ) {', 'function setValueV1fArray( gl, v ) {\n\tif ( igualCV( this.cache, v ) ) return;', 1],
+    ...['2fv', '3fv', '4fv'].map(k => [`gl.uniform${k}( this.addr, data );`, `if ( ! igualCV( this.cache, data ) ) gl.uniform${k}( this.addr, data );`, 1]),
+    ...['3fv', '4fv'].map(k => [`gl.uniformMatrix${k}( this.addr, false, data );`, `if ( ! igualCV( this.cache, data ) ) gl.uniformMatrix${k}( this.addr, false, data );`, 1]),
+    ['function arraysEqual( a, b ) {', 'function igualCV( c, v ) { if ( arraysEqual( c, v ) ) return true; c.length = v.length; copyArray( c, v ); return false; }\n\nfunction arraysEqual( a, b ) {', 1]],
   // las luces, sumadas, pasan a lineal (tools/three/luz.js)
   'renderers/webgl/WebGLLights.js': [['function WebGLLights(', 'import { luzLineal } from \'cv-luz\';\nfunction WebGLLights(', 1],
     ['state.ambient[ 2 ] = b;', 'state.ambient[ 2 ] = b;\n\t\tluzLineal( state, hemiLength, directionalLength, pointLength, spotLength );', 1],
@@ -31,7 +36,7 @@ const parches = { name: 'parches', setup(b) {
   b.onResolve({ filter: /^n8ao-fuente$/ }, () => ({ path: path.join(ROOT, 'node_modules/n8ao/src/N8AOPass.js') }));
   b.onResolve({ filter: /N8AOPostPass\.js$/ }, () => ({ path: 'nada', namespace: 'nada' }));
   b.onLoad({ filter: /.*/, namespace: 'nada' }, () => ({ contents: 'export class N8AOPostPass {}' }));
-  b.onLoad({ filter: /WebGL(Renderer|Programs|Lights|Background)\.js$/ }, a => {
+  b.onLoad({ filter: /WebGL(Renderer|Programs|Lights|Background|Uniforms)\.js$/ }, a => {
     const k = path.relative(SRC, a.path).replace(/\\/g, '/'); let t = fs.readFileSync(a.path, 'utf8').replace(/\r\n/g, '\n');
     for (const [x, y, n] of PARCHES[k] || []) {
       const v = t.split(x).length - 1; if (v !== n) throw new Error(`${k}: se esperaban ${n} y hay ${v} de «${x.slice(0, 60)}…»`);

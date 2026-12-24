@@ -3,14 +3,15 @@
    Cada paso se calculan pocas rutas (RUT.porPaso) y una búsqueda larga sigue en el paso siguiente, para no cargar al servidor. También la usan los jefes (ariCamina). Corre igual solo y en el servidor. En altura (un techo, una losa) la ruta sabe qué se pisa en cada celda: no se sale del borde si la caída es mucha, salta huecos hasta otro techo y, si la presa quedó
    abajo, la que sabe se descuelga por la fachada (CONFIG.cuerpos). Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,tope:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
 RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;RUT.hf=new Float32Array(RUT.max*8+9);RUT.hk=new Int32Array(RUT.max*8+9);
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
-function pesRutaPaso(dt){RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
+function pesRutaPaso(dt){RUT.tope=RUT.ms*clamp(dt*30,0.25,1); // con más cuadros por segundo, menos tiempo en cada uno
+  RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
   const q=RUT.en;if(q){if(q.w===redMundo)rutSigue(q);else if(++q.n>120)RUT.en=null;}} // la sala que la pidió ya no corre: se suelta
 // avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
 function rutSigue(q){
-  const t0=performance.now();RUT.fin=t0+RUT.ms-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
+  const t0=performance.now();RUT.fin=t0+RUT.tope-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
   if(!r.done){RUT.en=q;return;}
   RUT.en=null;const {e,R}=q,v=r.value;if(e.hp<=0)return;
   if(v){R.L=v.L;R.tope=!v.llega;R.vence=v.llega?2.5:5;}else{R.L=null;if(!rutJefe(e))pesLibra(e,eOverlap(e,e.x,e.z)?4:0.6);}
@@ -132,7 +133,7 @@ function pesRumbo(e,x,z,dt){
     if(pesDerecho(e,x,z)){R.L=null;R.tope=false;}
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
-      if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.ms){
+      if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope){
         RUT.fichas--;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutTraza(e,x,z)});
       }else if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
     }

@@ -61,6 +61,9 @@ const HUV=(function(){
     },60+i*(95+Math.random()*50));
     setTimeout(()=>{_noiseBurst(0.12,2400,"highpass",0.7,0.02*v,2400);tone(1500,1500,0.025,"square",0.01*v);},80+silabas*130);
   }
+  // ¿cabe en la imagen? (con 3 m de margen)
+  const _hvP=new THREE.Vector3();
+  function enVista(x,y,z){_hvP.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);const l=-_hvP.z+3,t=1/camera.projectionMatrix.elements[5];return l>0&&Math.abs(_hvP.y)<l*t+3&&Math.abs(_hvP.x)<l*t*camera.aspect+3;}
   // cuerpo: se arma la primera vez que se dibuja, cuando ya se sabe quién es
   function anima(e,dt,speed){
     const m=e.zm,h=e.hu;if(!h)return;
@@ -73,17 +76,18 @@ const HUV=(function(){
     K.player.visible=e.g.visible!==false;
     const ivx=dt>0?(e.x-m.px)/dt:0,ivz=dt>0?(e.z-m.pz)/dt:0;m.px=e.x;m.pz=e.z;
     const k=Math.min(1,10*dt);s.vx+=(clamp(ivx,-9,9)-s.vx)*k;s.vz+=(clamp(ivz,-9,9)-s.vz)*k;
-    if(d>95&&(m.n++&1))return; // lejos: se mueve uno de cada dos cuadros
+    // lejos se mueve uno de cada dos cuadros; fuera de la vista y a más de 30 m (donde tampoco se ve su sombra), uno de cada cuatro
+    m.sin=(m.sin||0)+dt;const cada=d>30&&!enVista(e.x,e.y+1,e.z)?4:d>95?2:1;if(m.n++%cada)return;const pasa=Math.min(m.sin,0.1);m.sin=0;
     s.x=p.x=e.x;s.y=p.y=e.y+(e.air||0);s.z=p.z=e.z;s.onGround=true;s.face=e.g.rotation.y; // misma convención que el jugador: mira hacia (-sen, -cos)
     const hv=Math.hypot(s.vx,s.vz);
     s.sigilo=!!e.agacha;s.camina=hv<2.4&&!e.agacha;
     // brazosArma (personajes-anim.js) levanta el arma solo si aimT>0: lo dice e.apunta (humanos.js) o un tiro recién hecho
-    m.tiro=Math.max(0,(m.tiro||0)-dt);m.pat=(m.pat||0)*Math.exp(-14*dt);
+    m.tiro=Math.max(0,(m.tiro||0)-pasa);m.pat=(m.pat||0)*Math.exp(-14*pasa);
     s.aimT=m.tiro>0||e.apunta?0.3:0;
     K.alza=(K.alza||0)+((s.aimT?clamp(m.alza||0,-0.7,0.7):0)-(K.alza||0))*k;K.patada=m.pat;
     if(e.flash>0)s.invuln=0.1;
     _inp.iz=hv>0.4?1:0;
-    animarCuerpo(s,K,(d>95?2:1)*dt,_inp,p,false);
+    animarCuerpo(s,K,pasa,_inp,p,false);
   }
   function cae(e){
     const m=e.zm;if(!m||!m.K)return;
