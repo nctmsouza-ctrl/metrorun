@@ -10,6 +10,7 @@ const reseHora=()=>{const h=((CICLO.ahora()%24)+24)%24,m=Math.floor(h%1*60);retu
 const reseCerca=r=>!st.pm&&Math.hypot(RESE_M.x-st.x,RESE_M.z-st.z)<r&&Math.abs(RESE_M.y-st.y)<2;
 
 /* ---- el paciente ---- la forma del cuerpo de la cabeza (v=0) a los pies: [v, medio ancho, alto] */
+const RESE_FAROL=[0.15,1.3];
 const RESE_F=[[0,0.12,0.02],[0.04,0.16,0.33],[0.13,0.17,0.38],[0.19,0.17,0.31],[0.25,0.33,0.33],[0.38,0.36,0.34],[0.5,0.34,0.31],[0.62,0.3,0.3],[0.78,0.28,0.27],[0.86,0.27,0.31],[0.93,0.25,0.33],[0.97,0.18,0.1],[1,0.12,0.02]],RESE_L=2.02;
 function rescPaciente(C,q){
   const g=new THREE.Group(),m=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:0.95,...o}),G=new THREE.PlaneGeometry(0.98,RESE_L,18,40);G.rotateX(-Math.PI/2);
@@ -21,10 +22,14 @@ function rescPaciente(C,q){
   pon(new THREE.CylinderGeometry(0.09,0.09,0.62,18),m(0x3f6a52,{roughness:0.45,metalness:0.5}),0,0.31,0);pon(new THREE.SphereGeometry(0.09,18,10,0,6.3,0,Math.PI/2),m(0xd8d4c4,{roughness:0.5}),0,0.62,0);
   pon(new THREE.CylinderGeometry(0.022,0.022,0.1,10),m(0xa58a48,{roughness:0.35,metalness:0.8}),0,0.74,0);pon(new THREE.BoxGeometry(0.1,0.07,0.06),m(0x23282a),0.05,0.77,0);
   const l=glow(0xff4a34,0.5,0.5,0.8);l.position.set(0.1,0.79,0);cil.add(l);cil.position.set(0.62,0,-0.28);g.add(cil);
+  // el farol con que atiende: en el suelo, a los pies de él, le da en la cara y en las manos
+  const f=new THREE.Group(),en=(r,R,h,y,mt)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,R,h,16),mt);o.position.y=y;f.add(o);},ne=m(0x2b2d2c,{roughness:0.55,metalness:0.4});
+  en(0.075,0.085,0.05,0.025,ne);en(0.055,0.055,0.13,0.115,new THREE.MeshBasicMaterial({color:0xffdca0}));en(0.03,0.08,0.05,0.205,ne);for(let i=0;i<4;i++){const o=new THREE.Mesh(new THREE.BoxGeometry(0.008,0.15,0.008),ne);o.position.set(Math.cos(i*1.571)*0.068,0.115,Math.sin(i*1.571)*0.068);f.add(o);}
+  const as=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.005,6,16,Math.PI),ne),hl=glow(0xffc27a,0.7,0.7,0.5);as.position.y=0.22;hl.position.y=0.12;f.add(as,hl);f.position.set(RESE_FAROL[0],0,RESE_FAROL[1]);g.add(f);
   g.position.set(C.x,q.y,C.z);scene.add(g);
   const K=iniciarPose(crearCuerpo("trabajador")),e=Object.assign(nuevoEstado(),{onGround:true,face:0,pface:0});K.tiende=true;K.gunM.scale.setScalar(1e-4);trajePone(K,1);
   RESE.g={g,s,cil,l,K,e,tapa:-1,t:0};
-  LS.push(RESE.luz={x:C.x+0.35,y:q.y+0.8,z:C.z+0.15,col:0xffd2a0,k:1.25,in:true,off:true});
+  LS.push(RESE.luz={x:C.x+RESE_FAROL[0],y:q.y+0.5,z:C.z+RESE_FAROL[1],col:0xffc88a,k:1.9,in:true,off:true});
   return g;
 }
 // la sábana, desde v (0: la cara tapada) hasta los pies. Al correrla se arruga en el borde
