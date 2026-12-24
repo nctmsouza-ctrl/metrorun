@@ -487,11 +487,19 @@ const CONFIG = {
           dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
           hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
           aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
-      mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
+      mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, sale: [[68.6, 92.2], [13.8, 90.6], [63, 97.8]], porJugador: 1,
+        // la bulla las trae de a tandas: primero por el oriente, después por la otra puerta, al final por las dos. quedan, cada: la que sigue sale cuando quedan tantas o a esos s · por: entradas de sale
+        quedan: 2, cada: 32, olas: [
+          { por: [0, 2], tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado"] },
+          { por: [1], tipos: ["atrasado", "apretados", "atrasado", "manoteo", "apretados", "atrasado", "atrasado", "apretados"], dice: "¡Por la otra puerta! ¡Vienen por atrás!" },
+          { tipos: ["apretados", "atrasado", "atrasado", "apretados", "atrasado", "manoteo", "atrasado", "apretados", "atrasado", "apretados"], dice: "¡Son hartas! ¡Por los dos lados!" }],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
         ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
     }
   },
+
+  // las oleadas de rescates y misiones (js/juego/llegadas.js): m que se reparten alrededor de su entrada · no salen por una con alguien a menos de "cerca" m, ni a menos de "ve" m y a la vista
+  llegadas: { reparte: 2, cerca: 10, ve: 45 },
 
   /* ---- Base PM-01: regreso y alijo (Fase C.3; js/juego/ciclo-base.js) ---- */
   base: {

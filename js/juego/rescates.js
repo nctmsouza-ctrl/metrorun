@@ -8,7 +8,7 @@
    rescates-vista.js; números y lugares, en CONFIG.rescates. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const RSC_=CONFIG.rescates,RESC_FASE={espera:0,ola:1,sigue:2,casa:3,adios:4},RESC_TRATOS=["hora","aire"],RESC_PM=MAIPU_MAP.metroEntrance();
-const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],t:0,solo:0,miedo:0,calma:0,agacha:false,trato:"",votos:new Map(),votoT:0};};
+const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.giro,de:null,rastro:[],ola:[],nOla:0,t:0,solo:0,miedo:0,calma:0,agacha:false,trato:"",votos:new Map(),votoT:0};};
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
 const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
@@ -40,14 +40,13 @@ function rescUsar(p,j,que,o){
     if(q.de===j.id){q.de=null;q.rastro=[];return{t:"queda",j,o,pide:true};}
     rescGuia(q,j);return{t:"sigue",j,o};
   }
-  const n=C.n+RSC_.porJugador*(players.length-1),lvl=Math.max(...players.map(k=>k.prog.lvl));
-  q.f=RESC_FASE.ola;q.t=q.solo=0;q.ola=[];
-  for(let i=0;i<n;i++)for(let k=0;k<12;k++){
-    const [x,z,y]=C.sale[i%C.sale.length],m=C.disp||3,e=spawnZombieAt(C.tipos[i%C.tipos.length],x+simRR(-m,m),z+simRR(-m,m),{lvl,y});
-    if(e){e.leash=RSC_.oyen;q.ola.push(e);break;}
-  }
-  rescLlama(q);
+  q.f=RESC_FASE.ola;q.solo=q.nOla=0;q.ola=[];rescLanza(q,C);
   return{t:"encuentra",j,o};
+}
+// C.olas: varias, cada una con sus tipos y sus entradas (por: cuáles de C.sale); sin olas, una sola con C.n y C.tipos
+function rescLanza(q,C){
+  const O=C.olas?C.olas[q.nOla]:C,n=(O.n||O.tipos.length)+(C.porJugador??RSC_.porJugador)*(players.length-1),lvl=Math.max(...players.map(k=>k.prog.lvl));
+  q.t=0;q.nOla++;q.ola.push(...llegaOla(llegaTipos(O.tipos,n),O.por?O.por.map(i=>C.sale[i]):C.sale,{lvl,leash:RSC_.oyen,m:C.disp}));rescLlama(q);
 }
 // las de la oleada saben dónde está
 function rescLlama(q){for(const e of q.ola){e.prov=Math.max(e.prov,4);e.alert=Math.max(e.alert,4);if(!e.obj||!rescVale(e.obj)){e.lastX=q.x;e.lastZ=q.z;}}}
@@ -58,6 +57,12 @@ function rescOla(q,o,dt,js,ev){
   q.solo=cerca.length?0:q.solo+dt;
   if(q.solo>RSC_.solo){for(const e of q.ola)removeEnemy(e);Object.assign(q,rescNuevo(o));ev.push({t:"vuelve",o});return;}
   if(!cerca.length)return;
+  const C=RSC_.quienes[o];
+  if(C.olas&&q.nOla<C.olas.length){ // viene otra: cuando quedan pocas o ya pasó su rato
+    if(q.ola.length<=C.quedan||q.t>C.cada){ev.push({t:"otra",o,n:q.nOla});rescLanza(q,C);}
+    else if(Math.floor(q.t)!==antes)rescLlama(q);
+    return;
+  }
   if(!q.ola.length||q.t>RSC_.topeOla){ // el tope es por si alguna quedó atascada
     q.ola=[];
     if(RSC_.quienes[o].adios){q.f=RESC_FASE.adios;q.t=q.votoT=0;q.trato="";q.votos.clear();ev.push({t:"adios",o});}

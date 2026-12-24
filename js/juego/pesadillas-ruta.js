@@ -54,7 +54,7 @@ const rutJefe=e=>!e.pes;
 // cajas que pueden tapar un trozo de 4 × 4 m: se buscan una vez y sirven para sus 100 celdas
 function rutCajas(e,M,ix,iz){
   const cx=Math.floor(ix/10),cz=Math.floor(iz/10),k=-1-((cx+2048)*4096+cz+2048);let L=M.get(k);if(L)return L;
-  const r=e.r+0.06,x0=cx*10*RUT.c-r,x1=(cx+1)*10*RUT.c+r,z0=cz*10*RUT.c-r,z1=(cz+1)*10*RUT.c+r,pisa=e.pisa??ARI.pisa;L=[];
+  const r=e.r+0.2,x0=cx*10*RUT.c-r,x1=(cx+1)*10*RUT.c+r,z0=cz*10*RUT.c-r,z1=(cz+1)*10*RUT.c+r,pisa=e.pisa??ARI.pisa;L=[];
   for(const b of qMob(x0,x1,z0,z1))if(b.tag!=="f"&&b.x1>x0&&b.x0<x1&&b.z1>z0&&b.z0<z1&&(!rutJefe(e)||b.y1>pisa&&b.y0<e.h))L.push(b);
   M.set(k,L);return L;
 }
@@ -72,8 +72,20 @@ function pesCelda(e,M,ix,iz){
     else{const q=(e.r+0.05)**2;for(const b of rutCajas(e,M,ix,iz)){const dx=x-clamp(x,b.x0,b.x1),dz=z-clamp(z,b.z0,b.z1);if(dx*dx+dz*dz<q){v=2;break;}}}
   }
   else if(!M.alt&&e.y>9&&(y=groundYAt(x,z,e.y))<9)v=2; // no salirse del piso de la torre
-  else for(const b of rutCajas(e,M,ix,iz)){if(!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1))continue;if(y===null)y=groundYAt(x,z,e.y);if(!(y+e.h>b.y0+0.25&&y+C.paso-0.08<b.y1))continue;if(b.pu)v=1;else{v=2;break;}}
+  else{
+    const L=rutCajas(e,M,ix,iz);v=rutCabe(e,L,x,z);
+    if(v===2&&L.length&&!M.alt)for(const [a,b] of RUT_LADO){ // una puerta más angosta que la celda: si en ese sentido ninguna vecina cabe, se prueba corrido
+      if(rutCabe(e,L,x+a,z+b)<2&&rutCabe(e,L,x+a*2.86,z+b*2.86)===2&&rutCabe(e,L,x-a*2.86,z-b*2.86)===2){v=rutCabe(e,L,x+a,z+b);(M.corre||(M.corre=new Map())).set(k,[a,b]);break;}
+    }
+  }
   M.set(k,v);return v;
+}
+// ¿cabe parada en (x,z)? 0 sí · 1 hay una puerta cerrada · 2 no
+const RUT_LADO=[[0.14,0],[-0.14,0],[0,0.14],[0,-0.14]]; // 2,86 veces esto es una celda
+function rutCabe(e,L,x,z){
+  const r=e.r+0.03,p=cuerpoClase(e).paso-0.08;let y=null,v=0;
+  for(const b of L){if(!(x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1))continue;if(y===null)y=groundYAt(x,z,e.y);if(!(y+e.h>b.y0+0.25&&y+p<b.y1))continue;if(b.pu)v=1;else return 2;}
+  return v;
 }
 // ¿cabe caminando derecho de (x0,z0) a (x1,z1)? Exacto: el tramo contra cada caja agrandada por su radio
 function pesRecta(e,x0,z0,x1,z1){
@@ -138,7 +150,7 @@ function* rutTraza(e,x,z){
       const g=G[k]+w+v*6+(ev&&(px(p)-ev.x)**2+(pz(q)-ev.z)**2<ev.r*ev.r?w*TAC_.flanco.peso:0);if(S[o]===st&&G[o]<=g)continue;G[o]=g;S[o]=st;F[o]=k;if(SAL)SAL.delete(o);pone(g+heur(p,q),o);
     }
   }
-  const P=[];for(let k=fin<0?mej:fin;k>=0;k=F[k])P.push(SAL&&SAL.has(k)?[px(k%N),pz(k/N|0),sube(k%N,k/N|0)]:[px(k%N),pz(k/N|0)]);P.reverse(); // con tercer número: se llega saltando, a esa altura
+  const P=[],Q=M.corre;for(let k=fin<0?mej:fin;k>=0;k=F[k]){const i=k%N,j=k/N|0,q=Q&&Q.get((ox+i+8192)*16384+oz+j+8192);P.push(SAL&&SAL.has(k)?[px(i),pz(j),sube(i,j)]:q?[px(i)+q[0],pz(j)+q[1]]:[px(i),pz(j)]);}P.reverse(); // con tercer número: se llega saltando, a esa altura
   const L=[];let ax=e.x,az=e.z,i=0; // solo los quiebres
   while(i<P.length){let k=i;while(k+1<P.length&&P[k+1].length<3&&!tacCruza(e,ax,az,P[k+1][0],P[k+1][1])&&pesRecta(e,ax,az,P[k+1][0],P[k+1][1]))k++;L.push(P[k]);[ax,az]=P[k];i=k+1;}
   return{L,llega:fin>=0};
