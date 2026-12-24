@@ -54,6 +54,8 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 2. Después, un **tablero en el refugio**: elige el equipo. Hecho el 2026-12-21, por jugar: está en el mando de PM-01, dice cuál toca, en qué va cada una y qué falta para las demás; la elegida la sigue toda la sala y sale en el mapa (`js/juego/tablero.js`). Algunas las piden sobrevivientes.
 
 ### La primera hora (2026-12-22, por jugar)
+- **Subir de nivel cuesta más en cada nivel** (`CONFIG.jugador.xpPeso`): 57 criaturas para llegar al nivel 10, 300 al 30 y 1.585 al 80. Jugando con el bot se encuentra a Catalina en nivel 5 y se termina su oleada en 6 (antes, 10).
+- **La primera orden de Rubén** es buscar a Catalina; lo de los filtros lo dice desde que ella está en la base.
 - **Catalina** es doctora y está con un paciente que ya no respira; no se va hasta terminar. En PM-01 atiende con linterna hasta que hay corriente.
 - **Torre médica:** muebles apilados y marcas de manos y hombros por dentro de los tres accesos (`js/mundo/maipu-pajaritos-marcas.js`). Nadie lo explica.
 - **Voto de la luz:** al ganarla, la sala vota una vez en el tablero de la torre, E torre (con luz, aire limpio y recarga del filtro) o Q avenida Pajaritos (focos de noche y 40 % de las Pesadillas cerca; la torre queda a media luz). Mayoría; en empate o a los 90 s decide el anfitrión. Se guarda. Las partidas con la torre ya ganada también votan.
