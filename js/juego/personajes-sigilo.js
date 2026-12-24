@@ -51,5 +51,6 @@ function poseSigilo(s,hv,dt,K,air){
   const P_={hipsRX:cad,spRX:-0.35*T,chRX:-0.35*T,hdRX:0.8*T,hdRY:TJ.hdRY*0.5,hipsRY:-mz(0.09,0.06)*c,chRY:mz(0.17,0.1)*c,hipsRZ:mz(0.03,0.015)*l,hipsX:-mz(0.016,0.022)*l,bob:0,
     thLX:L.th-cad,knL:L.kn,anL:L.an,toL:L.to,thRX:D.th-cad,knR:D.kn,anR:D.an,toR:D.to,thLZ:mz(0.02,-0.09),thRZ:mz(-0.02,0.09),
     shLX:mz(0.06-br,0.6-0.1*c),shRX:mz(0.06+br,0.6+0.1*c),elL:mz(0.32-0.14*c,1.2),elR:mz(0.32+0.14*c,1.2),shLZ:mz(-0.09,-0.18),shRZ:mz(0.09,0.18)}; // caminando, brazos sueltos; agachado, adelante y listos
+  if(k>0&&hv<0.3)reposoAgachado(s,hv,K,P_,k*(1-S.anda));
   for(const n in P_)TJ[n]=lerp(TJ[n],P_[n],w);
 }

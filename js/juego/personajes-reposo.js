@@ -52,6 +52,17 @@ function reposoMira(L,A,TJ,q,K){
   if(L.g){const e=suave(Math.min(1,L.u/0.22))*suave(Math.min(1,(1-L.u)/0.3))*q;REP_GESTO[L.g](TJ,L.u,e,L.l);}
 }
 
+// agachado y quieto: respira, pasea la vista y, si está atendiendo a alguien en el suelo (K.faena), las manos trabajan y cada tanto levanta la cara
+function reposoAgachado(s,hv,K,T,q){
+  const A=ACTITUD[K.voc]||ACTITUD.veterinario,L=reposoVive(s,hv,K,A),t=K.animT,b=Math.sin(t*1.7),F=K.faena?q:0,mira=L.ve?1:0.45;
+  T.chRX+=0.02*b*q;T.shLX+=0.02*b*q;T.shRX+=0.02*b*q;T.hdRY+=L.mx*(F?0.8*mira:0.75)*q;T.chRY+=L.cx*0.2*q;T.hdRX+=L.my*q;
+  if(F){
+    K.faW=(K.faW||0)+((L.ve?0:1)-(K.faW||0))*0.06;const w=F*K.faW,p=Math.max(0,Math.sin(t*0.5)),m=Math.sin(t*3.1)*p; // manos: ajusta, se detiene, vuelve
+    T.hdRX-=0.34*w;T.chRX-=0.12*w;T.hdRY*=1-0.7*w;
+    T.shLX+=(0.18+0.09*m)*w;T.shRX+=(0.1-0.11*Math.sin(t*3.1+1.1)*p)*w;T.elL+=(-0.35+0.16*m)*w;T.elR+=(-0.2-0.2*m)*w;T.shLZ+=0.42*w;T.shRZ-=0.42*w;
+  }
+}
+
 /* ---- los pies ---- */
 const _rG=[0,0],_rP=[new THREE.Vector3(),new THREE.Vector3()],_rJ=new THREE.Vector3(),_rQ=new THREE.Quaternion(),_rQ2=new THREE.Quaternion(),_rE=new THREE.Euler(),_rW=new THREE.Vector3();
 // ¿va a quedar parado? Los pies ya se plantan mientras frena
