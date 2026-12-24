@@ -109,7 +109,7 @@ window.HORA = (() => {
       let v; for (let k = 0; k < n; k++) { v = await viaja(x, y, z, { s: 12, r, pelea: !carga() }); if (v.fin === 'llegué' || v.fin === 'caído') break; } return v.fin;
     },
     async torre() { // un paso de la torre por vuelta: lo que falte
-      await aire(); const B = ciclo.bolsa; if (B && H.bolsa !== B && Math.hypot(B.x - st.x, B.z - st.z) < 70) { H.bolsa = B; const v = await viaja(B.x, B.y, B.z, { s: 25, r: 1.4, pelea: false }), y = v.fin === 'llegué' && await usa(/MOCHILA/); di('mochila', y ? 'recuperada' : 'no ' + v.fin + ' ' + uso(), AR.id); return; } // va por lo que se le cayó
+      await aire(); const B = ciclo.bolsa; if (B && H.bolsa !== B && Math.hypot(B.x - st.x, B.z - st.z) < 70) { H.bolsa = B; const v = await viaja(B.x, B.y, B.z, { s: 40, r: 1.4, pelea: false }), y = (v.fin === 'llegué' || /MOCHILA/.test(uso())) && await usa(/MOCHILA/); di('mochila', y ? 'recuperada' : 'no ' + v.fin + ' ' + uso(), AR.id); return; } // va por lo que se le cayó
       const C = AVZ.C, a = A(), T = C.tablero; if (Math.hypot(st.x - C.x, st.z - C.z) > 60) { const r = await ruta([[72, -2.3, -52], [84, -2.3, -48], [84, 0.1, -30], [84, 0.15, -12], [60, 0.1, 0], [30, 0.2, 14], [2, 0.2, 16]], { cerca: true }); if (r !== 'llegué') return r; }
       const mj = async re => { if (!await usa(re, 0.3)) return false; await E.minijuego(); return true; }, a0 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]); let q, que = '';
       if (carga()) { que = 'instalar batería'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/INSTALAR/); }

@@ -269,12 +269,12 @@ function avzRuido(L){
   }
 }
 /* ---- el jefe ---- */
-// a.herido: la parte de vida con que se fue. Vuelve con esa misma y en la fase que le toca, sin llamar otra vez a su horda: si no, cada caída dejaba la pelea peor. 0: no se ha ido nunca, llega entero
-function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();const C=AVZ_[a.id],q=a.jefe;a.jefeFase=1;if(q&&q.max&&players.length<2)q.hp=q.max=Math.round(q.max*C.jefeSolo);if(a.herido>0&&a.herido<1&&a.jefe&&a.jefe.max){q.hp=Math.max(1,q.max*a.herido);if(q.ari)q.ari.fase=1+ARI.fases.filter(f=>a.herido<=f).length;}a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
+// a.herido: la parte de vida con que se fue. Vuelve con esa misma y en la fase que le toca, sin llamar otra vez a su horda: si no, cada caída dejaba la pelea peor. Y al volver suelta municiones: quien murió llega sin balas de reserva. 0: no se ha ido nunca, llega entero
+function avzLlama(a,ev,vuelve){a.jefe=arieteLlega();const C=AVZ_[a.id],q=a.jefe;a.jefeFase=vuelve?0:1;if(q&&q.max&&players.length<2)q.hp=q.max=Math.round(q.max*C.jefeSolo);if(a.herido>0&&a.herido<1&&a.jefe&&a.jefe.max){q.hp=Math.max(1,q.max*a.herido);if(q.ari)q.ari.fase=1+ARI.fases.filter(f=>a.herido<=f).length;}a.herido=0;ev.push({t:vuelve?"vuelve":"jefe"});}
 function avzJefe(a,ev){
   const e=a.jefe;
   if(!e&&a.herido&&!a.vencido&&players.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-ARI.aparece.x,j.st.z-ARI.aparece.z)<ARI.vuelve)){avzLlama(a,ev,true);return;} // se había ido y alguien se acerca: sale solo, sin tirar la palanca
-  if(e&&e.hp>0&&e.ari&&e.ari.acc!=="entra"&&e.ari.fase>(a.jefeFase||1)){a.jefeFase=e.ari.fase;ev.push({t:"balas"});} // se le caen los cargadores que traía clavados
+  if(e&&e.hp>0&&e.ari&&e.ari.acc!=="entra"&&e.ari.fase>(a.jefeFase??1)){a.jefeFase=e.ari.fase;ev.push({t:"balas"});} // se le caen los cargadores que traía clavados
   if(!e||e===true||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
   if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else{a.herido=e.hp/e.max;for(const o of enemies.slice())if(o.owner===e){if(distJugadores(o.x,o.z)>30)removeEnemy(o);else o.owner=null;}ev.push({t:"retira"});}

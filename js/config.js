@@ -928,7 +928,7 @@ const CONFIG = {
       palanca: 8,                  // letras de la secuencia final
       olaNivel: 3, olaTipos: ["apretados", "atrasado", "manoteo"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
-      jefeSolo: 0.74, jefeBalas: 3, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase, en veces lo que deja una criatura
+      jefeSolo: 0.74, jefeBalas: 3, // vida del Ariete si se juega solo (de a dos o más, entera) · lo que suelta en cada cambio de fase y cada vez que vuelve, en veces lo que deja una criatura
       luzGana: 6.5,              // luz blanca de la sala del generador cuando vuelve la corriente
       arranqueOla: 17, arranqueGolpe: 1.7, // mientras vuelve la corriente: s entre oleadas, y cuánto más rápido ceden los accesos
       rotosMax: 1,
