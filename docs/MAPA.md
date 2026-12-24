@@ -1546,9 +1546,9 @@ _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:344` `buildMetroOnce:370`
 
-## js/core/red.js — 12 KB, 191 líneas
+## js/core/red.js — 13 KB, 202 líneas
 _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra e_
-`RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:70` `redComenzar:74` `redInfo:98` `redCuadro:107` `redEstado:146` `redPuertas:174` `redUsarTecla:181`
+`RED_LIBRES:13` `redMensaje:15` `redDireccion:24` `redInvitacion:32` `redConectar:41` `redGuardado:70` `redComenzar:74` `redInfo:98` `redCuadro:107` `redXP:147` `redEstado:156` `redPuertas:185` `redUsarTecla:192`
 
 ## js/juego/red-otros.js — 6 KB, 105 líneas
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_

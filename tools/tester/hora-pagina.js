@@ -2,11 +2,13 @@
    No salta ni pone nada a mano: camina, pelea y usa todo con teclas. En cada vuelta mira cómo va la partida y decide qué sigue, así una muerte no corta la prueba. Va después de pies.js y nav.js. Lo maneja hora.js. */
 window.HORA = (() => {
   const H = { L: [], fallas: [], T: 0, etapa: '', golpes: 0, dano: 0, caidas: 0, voc: 'ingeniero', sigueA: 0 }; // sigueA: id del jugador al que acompaña; 0: hace la misión
-  let hp = st.hp, caido = false, dicho = ''; const ult = []; let sube = null;
+  let hp = st.hp, caido = false, dicho = ''; const ult = []; let sube = null, mentira = null;
   const P = v => [st.x, st.y, st.z].map(v => +v.toFixed(1)).join(), di = (...x) => H.L.push([Math.round(H.T), ...x].join(' ')), falla = (que, d = '') => { H.fallas.push({ que, d, T: Math.round(H.T), etapa: H.etapa, pos: P() }); di('FALLA', que, d, 'en', P()); };
   const uso = () => useCur ? String(typeof useCur.txt === 'function' ? useCur.txt() : useCur.txt) : '', A = () => AVZ.a, medica = () => RESCV.p.q.medica, carga = () => misionCarga(players[0]);
   window.cadaCuadro = () => {
-    H.T += 1 / 30; const d = hp - st.hp; if (-d > 15) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { falla('la vida se llenó de mentira', Math.round(sube.de) + '→' + Math.round(hp)); sube = null; }
+    H.T += 1 / 30; const d = hp - st.hp; if (-d > 15) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { mentira = { T: H.T, de: sube.de, a: hp }; sube = null; }
+    if (mentira) { if (st.hp > mentira.de + 8) mentira = null; else if (H.T - mentira.T > 2.5) { falla('la vida se llenó de mentira', Math.round(mentira.de) + '→' + Math.round(mentira.a)); mentira = null; } } // si vuelve a subir era el atraso de la red (aquí el reloj corre más rápido)
+    while (red.med.xp.length) di('xp corregida por el servidor', red.med.xp.shift());
     if (d > 30 && H.etapa !== 'huida') di('golpe fuerte', Math.round(d), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 16).map(e => e.variant + (e.pes ? ':' + e.pes.acc : e.ari ? ':' + e.ari.acc : '') + '@' + Math.round(Math.hypot(e.x - st.x, e.z - st.z))).join(' '));
     if (Math.abs(d) > 1) { ult.push(H.T.toFixed(1) + 's ' + Math.round(hp) + '→' + Math.round(st.hp)); if (ult.length > 6) ult.shift(); } if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
     if (st.inmovil && !caido) { caido = true; H.caidas++; di('CAE', P(), H.etapa, 'vida', Math.round(st.hp), 'antes', ult.join(', '), 'cerca', enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 14).map(e => e.variant).join()); } else if (!st.inmovil) caido = false;

@@ -56,6 +56,12 @@ async function abrir(b, url, boton, vocacion) {
     const b1 = await B.evaluate(() => [ciclo.alijo.stock.scrap, backpack.quantity('scrap'), ciclo.aire.repuestos.some(c => c.seg === 77)]), axp = await A.evaluate(() => [backpack.quantity('scrap'), prog.xp]);
     prueba('alijo', b0[0] === tenia && b1[0] === tenia - 5 && b1[1] === b0[1] + 5 && b1[2] && axp[0] === 0 && axp[1] === ja.prog.xp && ja.prog.xp > xp0, { tenia, b0, b1, axp });
 
+    // ---- la XP que se contó en un solo lado: manda el servidor, y no se suma dos veces
+    const cuenta = async () => { const n = sala.mundo && ja.prog; return [await A.evaluate(() => [prog.lvl, prog.xp]), [n.lvl, n.xp]]; };
+    await A.evaluate(() => { addXP(5000); }); const sola = await cuenta(); ja.xpAlijo = (ja.xpAlijo || 0) + 30; await hasta('baja', () => A.evaluate(() => red.med.xp.length)); await wait(300); const baja = await cuenta();
+    ja.prog.xp += 7; await wait(500); const sube = await cuenta(), med = await A.evaluate(() => red.med.xp);
+    prueba('xpDelServidor', sola[0][0] > sola[1][0] && String(baja[0]) === String(baja[1]) && String(sube[0]) === String(sube[1]) && String(med) === '-5000,7', { sola, baja, sube, med });
+
     // ---- B cae en combate y A lo levanta manteniendo la tecla
     await poner(A, ja, -716, 0.1, 20); await poner(B, jb, -716, 0.1, 21.2); await wait(900);
     jb.st.hp = 0.001; jb.st.invuln = 0; jb.golpeTest = 1; await A.evaluate(() => 0);

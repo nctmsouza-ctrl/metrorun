@@ -8,7 +8,7 @@
 // Del servidor: {t:'preparando'}, {t:'dentro', id, codigo, P, x, z, ...}, {t:'lista', jugadores}, {t:'ips', ips}, {t:'error', texto} y el estado
 // {t:'e', k:paso, a:último comando aplicado, y:[lo mío, RED_FIS], o:[[id, ...RED_VER, su último comando aplicado]...],
 // c:[[id, cómo, segundos, levantado 0 a 1, quién]...] los caídos, h:[mi vida, veces que caí, y si estoy infectado: etapa, avance, freno], z:{n,m,q} enemigos (redVer), x ataques, d muertes, s tiros de los demás, p puertas que cambiaron [número, estado, ...],
-// mi misiones que cambiaron {torre, estanque...}, me lo que pasó en ellas [[misión, suceso]...], ar desgaste y modificaciones de mis armas si cambiaron {g, m}}. Reglas en js/core/red-misiones.js.
+// mi misiones que cambiaron {torre, estanque...}, me lo que pasó en ellas [[misión, suceso]...], n la XP total que me lleva si cambió, ar desgaste y modificaciones de mis armas si cambiaron {g, m}}. Reglas en js/core/red-misiones.js.
 const os = require('os'), net = require('net');
 const { WebSocketServer } = require('ws');
 const { cargarMundo } = require('./cargar-mundo');
@@ -54,7 +54,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro,xpTotal})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -227,6 +227,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
           const mi = M.misionesVer(w.mis, j); if (mi) e.mi = mi;
           if (sucesos.length) e.me = sucesos;
           if (sucesos.length || sala.paso % 30 === 0) { const ar = M.armVer(j); if (ar) { e.ar = ar; if ((ar.t || 0) !== (j.trofeo || 0)) { j.trofeo = ar.t || 0; lista(sala); } } }
+          const n = M.xpTotal(j.prog); if (n !== j.xpDicha) e.n = j.xpDicha = n; // la XP que lleva el servidor, si cambió
           if (caidos.length) e.c = caidos;
           if (w.ronda && (sucesos.length || sala.paso % 30 === 0)) e.du = M.dueloVer(w);
           const s = tiros.filter(t => t[0] !== j.id); if (s.length) e.s = s;

@@ -8,7 +8,7 @@ const red={
   mia:false,duelo:false,pausa:false,seq:0,pend:[],base:null,usar:0,reinicio:false,Pmia:null,
   jr:{id:-1,local:false,st,cam:{yaw:0},fp:false}, // el jugador local tal como lo simula el servidor: mismo estado (st), cámara aparte
   err:{x:0,y:0,z:0},                            // corrección que falta mostrar: se reparte en unos cuadros para que no se note el salto
-  med:{correcciones:0,maxima:0,suma:0,ida:0,mensajes:0} // medidas (las lee tests/red-navegadores.js)
+  med:{correcciones:0,maxima:0,suma:0,ida:0,mensajes:0,xp:[]} // medidas (las lee tests/red-navegadores.js)
 };
 const RED_LIBRES=["camDist","sens"]; // ajustes propios de cada uno; los demás cambian la física y los fija el servidor
 // mal: fue un error. Al continuar no hay formulario: va en el botón. A quien entró por un enlace se le muestra el campo para corregir el código
@@ -72,7 +72,7 @@ function redGuardado(){
   return {torre:g.avanzadas?.[CONFIG.avanzadas.torre.guarda||"torre"],estanque:g.estanque,conductor:g.conductor,filtro:g.filtro,senal:g.senal,resc:g.resc,intro:g.intro,alijo:c&&{stock:c.stock,cart:c.cart.map(k=>Math.round(k.seg)),sacado:c.sacado,nivel:c.nivel||0,enf:c.enf,taller:c.taller,armas:c.armas,gente:c.gente,enc:c.enc,abre:c.abre,sigue:c.sigue,habitaciones:c.habitaciones,anden:c.anden,viaje:c.viaje,com:c.com,pend:c.pend},pm:!!g.scene&&g.scene!=="superficie"};
 }
 function redComenzar(m,continuar=false){
-  enRed=true;ZR.mun=null;if(m.hora)CICLO.sincroniza(...m.hora);
+  enRed=true;ZR.mun=null;red.xpBase=undefined;if(m.hora)CICLO.sincroniza(...m.hora);
   Object.assign(red,{id:m.id,codigo:m.codigo,max:m.max,ips:m.ips,puerto:m.puerto,base:m.yo});
   red.Pmia=Object.assign({},P);
   for(const k in P_DEF)if(!RED_LIBRES.includes(k)&&Number.isFinite(m.P[k])){
@@ -142,6 +142,16 @@ function redCuadro(dt,inp){
   const k=Math.exp(-12*dt);
   red.err.x*=k;red.err.y*=k;red.err.z*=k;
 }
+// n: la XP que me lleva el servidor. Se compara con la diferencia que había al entrar: si se movió, algo contó en un lado y no en el otro, y manda el servidor.
+// Sin esto los dos niveles se separan de a poco, y al subir la vida se ve llena sin estarlo
+function redXP(n){
+  if(red.duelo||progAparte)return;
+  const d=n-xpTotal();if(red.xpBase===undefined){red.xpBase=d;return;}
+  const falta=Math.round(d-red.xpBase);if(!falta)return;
+  red.med.xp.push(falta);
+  if(falta>0){addXP(falta);st.hp=ZR.hp;return;}
+  const p={lvl:1,xp:0};sumarXP(p,Math.max(0,xpTotal()+falta));prog.lvl=p.lvl;prog.xp=p.xp;st.hp=ZR.hp;saveProg();
+}
 // llegó el estado del servidor: ¿coincide con lo que predije para ese mismo comando?
 function redEstado(m){
   let visto=null;
@@ -157,6 +167,7 @@ function redEstado(m){
   redCaidas(m.c||[]);
   if(m.ar)armRecibe(m.ar);
   if(m.mi||m.me)redMisiones(m.mi||{},m.me||[]);
+  if(m.n!==undefined)redXP(m.n); // al final: ya se sumó todo lo que venía en este mensaje
   if(creia.every((v,i)=>Math.abs(v-y[i])<(i<3?0.002:0.02)))return;
   const a={x:st.x,y:st.y,z:st.z},{sq,sqv,shake}=st,preso=st.agT>0;
   redPoner(st,RED_FIS,RED_FIS_B,y);
