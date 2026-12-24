@@ -3,6 +3,7 @@ const { cargarMundo } = require('../sim/cargar-mundo');
 let fallas = 0;
 const { evaluar } = cargarMundo();
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3).join(' ') }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} ${nombre} ${JSON.stringify(r)}`); };
+evaluar('tacPaso = () => {};'); // aquí el jugador está quieto y se mide cada criatura sola; el reparto de la pelea se prueba en tests/tactica.js
 evaluar(`
   var J = players[0], E, X = -162, Z = 218;
   var va = (x, z) => Object.assign(J.st, { x, y: 0, z, vx: 0, vy: 0, vz: 0, onGround: true, hp: 1e6, invuln: 0, inmovil: false, pm: false, dashT: 0, agT: 0 });
