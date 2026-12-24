@@ -1,7 +1,7 @@
 // Metrorunners · tools/tester/nav.js — que el bot de mesa.js camine por escaleras y pisos, abra puertas y pelee por el camino. Se inyecta después de pies.js. viaja() devuelve cómo le fue.
 // camino con alturas: escaleras, pisos y losas. Celdas de 0,5 m; puertas cuentan como paso (se abren con E)
 (()=>{const T=window.TESTER,DE=0.5;
- const malas=(x,z,y)=>{for(const b of qBoxes(x-.3,x+.3,z-.3,z+.3)){if(b.tag==='f'||b.pu)continue;if(x+.3>b.x0&&x-.3<b.x1&&z+.3>b.z0&&z-.3<b.z1&&b.y1>y+.5&&b.y0<y+1.6)return b;}return null;};
+ const malas=(x,z,y)=>{for(const b of qBoxes(x-.3,x+.3,z-.3,z+.3)){if(b.tag==='f'||b.pu)continue;if(x+.3>b.x0&&x-.3<b.x1&&z+.3>b.z0&&z-.3<b.z1&&b.y1>y+.49&&b.y0<y+1.6)return b;}return null;};
  const piso=(x,z,y)=>{let s=y>4?-99:groundYAt(x,z,y);if(s>y)s=-99;for(const b of qBoxes(x-.28,x+.28,z-.28,z+.28))if(b.y1<=y&&b.y1>s&&b.x1>x-.28&&b.x0<x+.28&&b.z1>z-.28&&b.z0<z+.28&&!b.pu)s=b.y1;return s;};
  T.camino3=(tx,ty,tz,tope=120000)=>{const id=(i,j,y)=>i+','+j+','+Math.round(y/1.2);const N=new Map(),H=[];const h=(x,y,z)=>Math.hypot(x-tx,z-tz)+Math.abs(y-ty)*3;
   const pon=q=>{let i=H.push(q)-1;while(i){const p=(i-1)>>1;if(H[p][0]<=q[0])break;H[i]=H[p];i=p;}H[i]=q;},saca=()=>{const r=H[0],q=H.pop();if(H.length){let i=0;for(;;){let a=2*i+1;if(a>=H.length)break;if(a+1<H.length&&H[a+1][0]<H[a][0])a++;if(H[a][0]>=q[0])break;H[i]=H[a];i=a;}H[i]=q;}return r;};

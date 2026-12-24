@@ -1,0 +1,145 @@
+/* Metrorunners · tools/tester/hora-pagina.js — la primera hora jugada por el bot, dentro de la página: huida, vocación con Rubén, Catalina, la vuelta y la torre médica hasta vencer al Ariete.
+   No salta ni pone nada a mano: camina, pelea y usa todo con teclas. En cada vuelta mira cómo va la partida y decide qué sigue, así una muerte no corta la prueba. Va después de pies.js y nav.js. Lo maneja hora.js. */
+window.HORA = (() => {
+  const H = { L: [], fallas: [], T: 0, etapa: '', golpes: 0, dano: 0, caidas: 0, voc: 'ingeniero', sigueA: 0 }; // sigueA: id del jugador al que acompaña; 0: hace la misión
+  let hp = st.hp, caido = false, dicho = '';
+  const P = v => [st.x, st.y, st.z].map(v => +v.toFixed(1)).join(), di = (...x) => H.L.push([Math.round(H.T), ...x].join(' ')), falla = (que, d = '') => { H.fallas.push({ que, d, T: Math.round(H.T), etapa: H.etapa, pos: P() }); di('FALLA', que, d, 'en', P()); };
+  const uso = () => useCur ? String(typeof useCur.txt === 'function' ? useCur.txt() : useCur.txt) : '', A = () => AVZ.a, medica = () => RESCV.p.q.medica, carga = () => misionCarga(players[0]);
+  window.cadaCuadro = () => {
+    H.T += 1 / 30; const d = hp - st.hp; if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
+    if (st.inmovil && !caido) { caido = true; H.caidas++; di('CAE', P(), H.etapa); } else if (!st.inmovil) caido = false;
+    const r = RADIO.va ? RADIO.va.quien + ': ' + RADIO.va.texto : ''; if (r !== dicho) { dicho = r; if (r) di(r.slice(0, 90)); }
+  };
+  const corre0 = window.corre; window.corre = (s, c) => corre0(s, t => { if (!H.enViaje) cadaCuadro(); return c && c(t); });
+  { const v = window.viaja; window.viaja = async (...a) => { H.enViaje = true; try { return await v(...a); } finally { H.enViaje = false; } }; }
+  const usa = async (re, s = 1.2) => { for (let k = 0; k < 8; k++) { if (re.test(uso())) { TESTER.toque('KeyE'); await corre(s); return true; } await corre(0.25); } return false; };
+  // camina la lista entera; si un punto no se alcanza en "veces" intentos, sigue con el otro, y si van tres seguidos es que se trabó
+  async function ruta(L, o = {}) {
+    let mal = 0; const desde = o.cerca ? L.reduce((m, q, i) => Math.hypot(q[0] - st.x, (q[1] - st.y) * 2, q[2] - st.z) < Math.hypot(L[m][0] - st.x, (L[m][1] - st.y) * 2, L[m][2] - st.z) ? i : m, 0) : 0;
+    for (let i = desde; i < L.length; i++) {
+      let v; for (let k = 0; k < (o.veces || 5); k++) { v = await viaja(...L[i], { s: 14, r: 1.4, corre: !!o.corre, pelea: o.pelea !== false }); if (o.corta && o.corta()) return 'corta'; if (v.fin === 'ventana abierta') { falla('ventana abierta caminando', document.activeElement?.id); return 'ventana'; } if (v.fin !== 'tiempo') break; }
+      if (v.fin === 'caído') return 'caído'; if (v.fin === 'llegué') { mal = 0; continue; }
+      di('no llega a', L[i].join(), v.fin, 'en', P()); if (++mal > 2) { falla('no llega', L[i].join()); return 'trabado'; }
+    }
+    return 'llegué';
+  }
+  // cambia el filtro cuando queda poco, si lleva uno de repuesto: quieto y con la tecla apretada, como cualquiera
+  async function aire() {
+    if (ciclo.aire.cartucho.seg > 45 || !ciclo.aire.repuestos.some(c => c.seg > 0) || st.inmovil) return; const c = CONFIG.aire.teclaCartucho, T = on => document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: 'f', bubbles: true, cancelable: true })), a0 = ciclo.aire.cartucho.seg;
+    T(true); await corre(CONFIG.aire.tiempoCambio + 0.6); T(false); di('filtro', Math.round(a0), 'a', Math.round(ciclo.aire.cartucho.seg));
+  }
+  async function revive() { let s = 0; while (st.inmovil || st.hp <= 0) { await corre(1); if (++s > 120) { falla('no reaparece'); return false; } } await corre(1.5); di('de vuelta en', P(), escenas.current); return true; }
+  // el Ariete, con manos de alguien que ya juega: se mueve de lado, le apunta a la cara, y cuando avisa un golpe corre al costado
+  async function ariete(e, s) {
+    const K = (c, on) => { const S = H.teclas || (H.teclas = new Set()); if (on === S.has(c)) return; on ? S.add(c) : S.delete(c); document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.replace('Key', '').toLowerCase(), bubbles: true, cancelable: true })); };
+    const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0;
+    await corre(s, () => {
+      t += 1 / 30; if (st.inmovil || !(e.hp > 0) || !enemies.includes(e) || paused) return true; const a = e.ari.acc, d = Math.hypot(e.x - st.x, e.z - st.z), hacia = Math.atan2(-(e.x - st.x), -(e.z - st.z));
+      if (t > erra) { erra = t + 0.5; ex = (z() + z() - 1) * 0.03; ey = (z() + z() - 1) * 0.02; } if (t > cambia) { cambia = t + 1.5 + z() * 2; lado = z() < 0.5 ? 'KeyA' : 'KeyD'; } if (st.hp < hpMax() * 0.45 && t > cura) { cura = t + 4; TESTER.toque(prog.voc === 'medica' ? 'KeyQ' : 'KeyH'); }
+      if (t < corre2 || d < 7 && a !== 'recupera' && a !== 'tambalea') { cam.yaw += clamp(norma(hacia + la * 1.9 - cam.yaw), -0.22, 0.22); for (const k of todas) K(k, k === 'KeyW' || k === 'ShiftLeft'); return; }
+      if (e.zm.K) e.zm.K.neck.localToWorld(V.set(0, 0.135, -0.19)); else V.set(e.x, e.y + 4.1, e.z); const g = norma(Math.atan2(-(V.x - camera.position.x), -(V.z - camera.position.z)) - cam.yaw + ex), w = Math.atan2(camera.position.y - V.y, Math.hypot(camera.position.x - V.x, camera.position.z - V.z)) + ey;
+      cam.yaw += clamp(g, -0.16, 0.16); cam.pitch += clamp(clamp(w, -0.6, 0.9) - cam.pitch, -0.07, 0.07); const auto = !!ARMAS[AR.id]?.auto; K('Digit1', Math.abs(g) < 0.07 && (auto ? t % 1 < 0.6 : t % 0.4 < 0.1)); const lejos = ARMAS[AR.id]?.perdigones ? 10 : 16;
+      K('KeyW', d > lejos); K('KeyS', d < 9); K(lado, true); K(lado === 'KeyA' ? 'KeyD' : 'KeyA', false); K('ShiftLeft', false);
+      if (a !== vio) { vio = a; reac = t + 0.4 + z() * 0.35; esq = z() < 0.75 && d < 20; } if (esq && t > reac) { esq = false; corre2 = t + 0.85; la = lado === 'KeyA' ? 1 : -1; TESTER.toque(z() < 0.5 ? 'KeyC' : 'Space'); }
+    });
+    for (const k of todas) K(k, false);
+  }
+  const CATA = [[72, -2.3, -52], [84, -2.3, -48], [84, 0.1, -30], [84, 0.15, -12], [60, 0.1, 0], [22, 0.1, -20], [18.8, 0, -60], [10, 0, -104], [-16.6, 0.15, -125], [-29, 0.15, -104], [-28, 4.9, -97.5], [-33, 7.1, -97.5], [-28, 9.4, -97.5], [-33, 11.1, -97.5], [-28, 12.9, -97.5], [-33, 14.6, -97.5], [-28, 16.4, -97.5], [-28, 16.4, -119], [-45, 16.4, -119], [-66, 16.4, -117.5], [-55.5, 16.4, -112], [-56.8, 16.4, -109.9], [-63.6, 19.9, -109.9], [-66, 19.9, -112], [-66, 19.9, -119.5], [-49.5, 19.9, -120.5], [-41.2, 19.9, -122.8]];
+  const E = {
+    async huida() {
+      let m0 = -1, quieto = 0;
+      for (let s = 0; s < 400; s++) {
+        TESTER.modo = introCine() ? 'nada' : 'huir'; await corre(1); if (INT.p.fase !== 3 && INT.p.fase !== 2 && INT.p.fase !== 1) break; if (escenas.current !== 'superficie' || st.pm) break;
+        const m = Math.round(introVa_m(st.x, st.z)); if (introCine() || m !== m0 || st.inmovil) { quieto = 0; m0 = m; } else if (++quieto > 40) { falla('la huida no avanza', 'metro ' + m); break; }
+      }
+      TESTER.modo = 'nada'; di('huida lista', INT.p.fase, 'golpes', H.golpes, 'daño', H.dano); await corre(3);
+    },
+    async vocacion() {
+      const q = CONFIG.ruben; await corre(4);
+      for (let k = 0; k < 6 && esSobreviviente(prog.voc); k++) {
+        await viaja(q.x + 0.4, st.y, q.z - 1.6, { s: 25, r: 1, corre: false }); if (!await usa(/VOCACI/)) { await corre(5); continue; }
+        if (!OFICIO.abierto) continue; const i = document.querySelector('#oficio input[value="' + H.voc + '"]'); i.click(); await corre(1); document.querySelector('#oficio [type=submit]').click();
+        for (let s = 0; s < 12 && esSobreviviente(prog.voc); s++) await corre(1);
+      }
+      if (esSobreviviente(prog.voc)) falla('no pudo elegir vocación', uso()); else di('vocación', prog.voc, AR.id);
+    },
+    async sale() {
+      for (let k = 0; k < 5 && enPM(); k++) { await viaja(59.6, st.y, -76.6, { s: 25, r: 1, corre: false }); await usa(/Salir|SALIR|SUBIR/, 4); }
+      if (enPM()) falla('no pudo salir de PM-01', uso()); else di('afuera', P(), 'hora', CICLO.reloj ? CICLO.reloj() : '');
+    },
+    async catalina() {
+      const r = await ruta(CATA, { cerca: true }); if (r !== 'llegué') return r;
+      for (let k = 0; k < 6 && !medica().f; k++) { await viaja(-40.6, 19.9, -122.8, { s: 5, r: 0.5, corre: false }); await usa(/HABLAR/); }
+      if (!medica().f) { falla('no pudo hablar con Catalina', uso()); return 'trabado'; } di('oleada de Catalina');
+    },
+    async oleada() {
+      for (let k = 0; k < 20 && medica().f === RESC_FASE.ola; k++) { const v = await viaja(-41, 19.9, -122.2, { s: 6, r: 0.01, lejos: 20, corre: false }); if (v.fin === 'caído') return; }
+      if (medica().f === RESC_FASE.ola) falla('la oleada de Catalina no termina', medica().ola?.length ?? ''); else di('oleada ganada, vida', Math.round(st.hp));
+    },
+    async adios() { // qué hacer con el paciente, y que ella nos siga
+      const F = RESC_FASE; for (let k = 0; k < 12 && medica().f !== F.sigue && medica().f !== F.casa; k++) { if (!medica().trato) { await viaja(-40.8, 19.9, -122.8, { s: 6, r: 0.6, corre: false }); if (/HORA|AIRE|PACIENTE|DEJ|DES/i.test(uso())) TESTER.toque('KeyE'); if (k === 0) di('adiós:', uso()); } await corre(3); if (st.inmovil) return; }
+      if (medica().f === F.adios) { falla('Catalina no termina de despedirse', uso()); return 'trabado'; } di('trato', medica().trato);
+    },
+    async llama() { const q = medica(); const v = await viaja(q.x, q.y, q.z, { s: 14, r: 2, corre: false }); if (/QUE TE SIGA/.test(uso())) { TESTER.toque('KeyE'); await corre(1); di('Catalina nos sigue'); } H.pide = v.fin === 'llegué' ? 0 : (H.pide || 0) + 1; if (H.pide > 8) { falla('no logra llegar a Catalina', P(q)); H.pide = 0; return 'trabado'; } },
+    async vuelta() {
+      const r = await ruta([...CATA].reverse(), { cerca: true, veces: 6, corta: () => medica().f === RESC_FASE.casa }); if (r !== 'llegué') return r;
+      for (let k = 0; k < 40 && medica().f === RESC_FASE.sigue; k++) { const q = medica(); if (k > 6 && Math.hypot(q.x - st.x, q.z - st.z) > 25) { di('Catalina quedó atrás, a', Math.round(Math.hypot(q.x - st.x, q.z - st.z)), 'm'); await viaja(q.x, q.y, q.z, { s: 14, r: 3, corre: false }); return; } await viaja(CIERRE.boca.x, CIERRE.boca.y ?? -6.8, CIERRE.boca.z, { s: 3, r: 0.8, corre: false }); }
+      if (medica().f === RESC_FASE.casa) di('Catalina llegó'); return E.entra();
+    },
+    async entra() {
+      if (!enPM() && (Math.hypot(st.x - CIERRE.boca.x, st.z - CIERRE.boca.z) > 30 || st.y > -5)) { const r = await ruta(st.x < 10 && st.z > -10 ? [[2, 0.2, 16], [30, 0.2, 14], [60, 0.1, 0], [84, 0.15, -12], [84, 0.1, -30], [84, -2.3, -48], [72, -2.3, -52]] : [...CATA].reverse(), { cerca: true, veces: 6 }); if (r !== 'llegué') return r; }
+      for (let k = 0; k < 6 && !enPM(); k++) { const v = await viaja(CIERRE.boca.x, CIERRE.boca.y ?? -6.8, CIERRE.boca.z, { s: 25, r: 1, corre: false }); di('al portón', v.fin, P(), uso()); await usa(/ENTRAR/, 4); }
+      if (!enPM()) falla('no pudo entrar a PM-01', uso()); else { di('en PM-01'); await corre(12); }
+    },
+    async minijuego() {
+      await corre(0.3); for (let k = 0; MJ.g && k < 900; k++) {
+        const g = MJ.g, i = g.tipo === 'letras' ? g.sec[g.n] : g.tipo === 'cables' ? g.bornes.indexOf(g.n) : mjEnMarca(g) ? 0 : -1;
+        if (i >= 0) { TESTER.toque(MJ_TECLAS[g.tipo][i], 60); await corre(g.tipo === 'diales' ? 0.2 : 0.4); } else await corre(0.04); if (st.inmovil) return;
+      } await corre(0.4);
+    },
+    async va(x, y, z, r = 1, n = 6) { // en la torre: por la escala del mall
+      const via = st.y < 4 && y > 5 ? [[-25.9, 5.4, 63.7], [-22.6, 5.4, 62.2], [-21.9, 5.4, 60.4]] : st.y > 5 && y < 4 ? [[-21.9, 5.4, 60.4], [-22.6, 5.4, 62.2], [-26, 5.4, 62.4], [-25.9, 5.4, 63.7]] : [];
+      for (const q of via) if ((await viaja(...q, { s: 40, r: 0.6, pelea: !carga() })).fin === 'caído') return 'caído';
+      let v; for (let k = 0; k < n; k++) { v = await viaja(x, y, z, { s: 12, r, pelea: !carga() }); if (v.fin === 'llegué' || v.fin === 'caído') break; } return v.fin;
+    },
+    async torre() { // un paso de la torre por vuelta: lo que falte
+      await aire();
+      const C = AVZ.C, a = A(), T = C.tablero; if (Math.hypot(st.x - C.x, st.z - C.z) > 60) { const r = await ruta([[72, -2.3, -52], [84, -2.3, -48], [84, 0.1, -30], [84, 0.15, -12], [60, 0.1, 0], [30, 0.2, 14], [2, 0.2, 16]], { cerca: true }); if (r !== 'llegué') return r; }
+      const mj = async re => { if (!await usa(re, 0.3)) return false; await E.minijuego(); return true; }, a0 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]); let q, que = '';
+      if (carga()) { que = 'instalar batería'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/INSTALAR/); }
+      else if (!a.leida && !H.bit) { que = 'bitácora'; H.bit = 1; await E.va(C.bitacora.x - 1.2, 0.17, C.bitacora.z, 1.2); await usa(/BIT/); }
+      else if (a.fase === 1 && a.jefe) { que = 'Ariete'; const e = arieteVivo(); if (!e) { await viaja(T.x, 0.17, T.z - 1.5, { s: 4, r: -1, corre: false }); return; }
+        const d = Math.hypot(e.x - st.x, e.z - st.z); if (d > 26) await viaja(e.x, 0.17, e.z, { s: 3, r: 22 }); else await ariete(e, 15); const v = Math.round(e.hp / e.max * 100); if (Math.abs(v - (H.jefe ?? 101)) >= 5) { H.jefe = v; di('Ariete al', v, '%, vida', Math.round(st.hp), AR.id, armaCargada(), 'balas', backpack.quantity(ARMAS[AR.id].mun)); } return; }
+      else if ((q = C.baterias.find(b => avzBateria(a, b)))) { que = 'batería ' + q.id; const p = avzBateria(a, q); await E.va(p.x, p.y, p.z, 1.3, 8); await usa(/LEVANTAR/, 0.4); }
+      else if (!a.botiquin && (H.bot || 0) < 2) { que = 'botiquín'; H.bot = (H.bot || 0) + 1; await E.va(C.botiquin.x, 0.17, C.botiquin.z, 1.2, 6); await usa(/BOTIQU/); }
+      else if ((q = C.fusibles.find(f => !a.hechos[f.id]))) { que = 'fusible ' + q.id; await E.va(q.x, C.techo, q.z, 1.3, 8); await mj(/FUSIBLE/); }
+      else if (!(a.arranque > 0) && !avzRotos(a) || a.fase === 2 && !a.vencido) { que = 'palanca'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/PALANCA|ARIETE|E /); }
+      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else H.vano = 0; }
+      else { que = 'defender'; H.vano = 0; await viaja(T.x, 0.17, T.z - 1.5, { s: 8, r: -1, corre: false }); }
+      const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
+      if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
+    },
+    async voto() { const T = AVZ.C.tablero; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
+    async sigue() { // acompaña: va donde esté el otro y pelea
+      const o = otros.get(H.sigueA) || [...otros.values()][0]; if (!o) { await corre(2); return; } const pm = !!o.s.pm;
+      if (pm !== !!enPM()) return enPM() ? E.sale() : E.entra(); if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
+      const v = await viaja(o.pos.x, o.pos.y, o.pos.z, { s: 4, r: 2.5 }); if (v.fin === 'trabado') { if (++H.lejos > 8) { falla('no logra seguir a su compañero', P()); H.lejos = 0; } } else H.lejos = 0;
+    }
+  };
+  H.lejos = 0;
+  // la etapa que toca según cómo va la partida
+  const toca = () => INT.p.fase && INT.p.fase < 4 ? 'huida' : esSobreviviente(prog.voc) ? 'vocacion' : H.sigueA ? 'sigue' : A().luz ? 'fin' : A().vencido && A().fase === 2 ? 'voto'
+    : ciclo.alijo.gente.includes('medica') ? enPM() ? 'sale' : 'torre' : enPM() ? 'sale' : !medica().f ? 'catalina' : medica().f === RESC_FASE.ola ? 'oleada' : medica().f === RESC_FASE.adios ? 'adios' : medica().f === RESC_FASE.sigue ? medica().de === red.id ? 'vuelta' : 'llama' : 'entra';
+  let trabas = 0;
+  // juega "s" segundos de juego y devuelve cómo va; se llama hasta que etapa sea "fin"
+  H.juega = async s => {
+    const t = H.T + s; while (H.T < t && H.etapa !== 'fin' && trabas < 4) {
+      if (st.inmovil || st.hp <= 0) { if (!await revive()) trabas = 9; continue; }
+      const e = toca(), T0 = H.T; if (e !== H.etapa) { di('== ' + e, 'nivel', prog.lvl, 'vida', Math.round(st.hp)); H.etapa = e; trabas = 0; } if (e === 'fin') break;
+      let r; try { r = await E[e](); } catch (x) { falla('error en el guion', x.message + ' ' + (x.stack || '').split('\n')[1]); trabas++; } if (r === 'trabado') trabas++; if (H.T - T0 < 0.05) await corre(0.5);
+      for (const a of TESTER.avisos.splice(0)) if (a.que !== 'jugador trabado') falla('aviso: ' + a.que, JSON.stringify(a.tipo || a.texto || a));
+    }
+    return { etapa: H.etapa, T: Math.round(H.T), nivel: prog.lvl, golpes: H.golpes, dano: H.dano, caidas: H.caidas, trabado: trabas >= 4, fallas: H.fallas, L: H.L.splice(0) };
+  };
+  H.toca = toca; return H;
+})();
