@@ -81,7 +81,7 @@ prueba('companero', `const f=n=>{sala(12,0,n);en(()=>redCae(J[0]));const q=J[n-1
 
 // amigos: una patrulla va a tu pelea. Enemigos: una patrulla sale a buscarte. Los demás siguen su ronda
 prueba('rutaAUnLugarCerrado', `const N=60,L=N*N,n={ox:0,oz:0,N,b:new Uint8Array(L),fila:N,listo:true,k:0,g:new Float32Array(L),f:new Int32Array(L),s:new Uint32Array(L)};for(let i=20;i<=40;i++)for(let j=20;j<=40;j++)if(i===20||i===40||j===20||j===40)n.b[j*N+i]=1;navComp(n);
-  const fin=R=>R&&R[R.length-1],a=fin(navRuta(n,2.5,30.5,30.5,38.5)),b=fin(navRuta(n,2.5,30.5,55.5,30.5));return {ok:!!a&&a.z===41.5&&Math.abs(a.x-30.5)<3&&!!b&&b.x===55.5&&b.z===30.5,a,b};`);
+  const fin=R=>R&&R[R.length-1],a=fin(navRuta(n,2.5,30.5,30.5,38.5)),b=fin(navRuta(n,2.5,30.5,55.5,30.5));return {a,b};`, r => !!r.a && r.a.z === 41.5 && Math.abs(r.a.x - 30.5) < 3 && !!r.b && r.b.x === 55.5 && r.b.z === 30.5);
 prueba('patrullas', `const f=(fm,mob)=>{sala(12,fm);const P=com().gr.find(g=>g.tipo==="patrulla"&&!g.noche),l=P.vivos[0],n=navDe(0);let b=null;for(let a=0;a<6.28&&!b;a+=0.3){const x=l.x+Math.cos(a)*45,z=l.z+Math.sin(a)*45;if(navLibre(n,x,z)&&navRuta(n,l.x,l.z,x,z)&&!inSafe(x,z))b=[x,z];}
     va(J[0],...b);let p=null;if(mob){p=pone("apretados",b[0]+6,b[1]);p.hp=p.max=1e6;}let fue=0;pasa(9,()=>{J[0].st.hp=1000;if(p){p.obj=J[0];p.prov=5;}if(com().gr.some(g=>g.tipo==="patrulla"&&g.corre))fue=1;});return {fue,apoyo:dijo("apoyo")};};
   return {amigo:f(70,true),sinPelea:f(70,false),neutral:f(0,true),enemigo:f(-50,false)};`,
