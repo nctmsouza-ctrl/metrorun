@@ -45,7 +45,7 @@ function pisoPisa(x,y,z){
   if(typeof escenas!=="undefined"&&escenas?.current==="metro-pm01")return"baldosa";
   if(TORMENTA.k>0.35)return"tierra";
   if(inInt)return"baldosa";
-  return y>0.6?"hormigon":losaEn(x,z)>0.05?"baldosa":"asfalto";
+  return y>0.6?"hormigon":y<-0.5||losaEn(x,z)>0.05?"baldosa":"asfalto";
 }
 
 /* ---- pisar ---- */
