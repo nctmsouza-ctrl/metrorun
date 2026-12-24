@@ -27,7 +27,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - **Red:** hasta 6 personas, pantalla dividida y un duelo uno contra uno en bruto.
 
 ## Pendientes chicos
-- El gancho de las credenciales del final tiene lugar para 4 y la sala es de 6 (`CONFIG.senal.credenciales`).
 - Munición en red: lo que se recoge lo declara cada PC; el servidor solo limita el ritmo (`docs/red.md`).
 - En el duelo, habilidades, fuego y granadas no dañan al rival.
 - Las tres habilidades se tienen desde el nivel 1: falta repartirlas.
