@@ -845,8 +845,11 @@ const CONFIG = {
     luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
     // el ascensor de la torre médica: al volver la corriente baja solo, lleno. parte: s de corriente hasta que se mueve · cada: s por piso · trae: cuántas, y cuántas más por compañero
     // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan al desenchufar la primera y la segunda batería
-    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 } },
-    despierta: { n: [1, 2], tipo: "atrasado", lejos: 8 },
+    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 },
+      altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
+      baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
+      abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vas a tener que trepar por el hueco." },
+    despierta: { n: [1, 2], tipo: "atrasado", lejos: 8, dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)

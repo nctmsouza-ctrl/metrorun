@@ -18,7 +18,7 @@ function redMisiones(mi,me){
     a.cargas=new Map(cargas.map(([id,b])=>[misMio(id),b]));
     a.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));
     a.accesos.forEach((c,i)=>{c.vida=vidas[i];c.avisado=c.vida<AVZ.C.accesoVida*0.4;avzCaja(a,c);});
-    avanzadaSegura(a);
+    avanzadaSegura(a);avzAscCaja(a);
   }
   if(mi.estanque){
     const {lleva,balsa,votos,...t}=mi.estanque;

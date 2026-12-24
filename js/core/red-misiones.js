@@ -13,7 +13,7 @@ const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
 const MIS_CAJAS=[]; // las barricadas son las mismas cajas para todas las salas: antes de simular una se ponen como ella las tiene
 function misionesServidor(){
   torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2&&!habCorriente();
-  torreLuz=()=>MISR.torre?.luz||"";torreTrancada=()=>MISR.torre?.asc==="tranca";
+  torreLuz=()=>MISR.torre?.luz||"";torreTrancada=()=>MISR.torre?.asc==="tranca";torreBaja=()=>!!MISR.torre&&avzAscPiso(MISR.torre)>0;
   torreHueco=k=>{if(tpCaptura)tpCaptura.hueco=k;};
 }
 // g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que tiene sentido)
