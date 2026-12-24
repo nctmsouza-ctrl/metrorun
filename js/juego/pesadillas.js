@@ -111,6 +111,8 @@ function pesSabe(e){
   else for(const n of NOISES)if(Math.hypot(n.x-e.x,n.z-e.z)<=n.r*(n.type==="shot"?nocheMul(NOC.oido):1)){const t=n.type==="shot"?3.8:2.4;e.lastX=n.x;e.lastZ=n.z;e.alert=Math.max(e.alert,t);e.prov=Math.max(e.prov,2.4);campAlert(e.camp,n.x,n.z,t);break;}
   return !e.ret&&!O.fuera&&(e.prov>0||e.alert>0);
 }
+// ¿el puesto q está en el mismo lugar que la presa? Detrás de un muro o metido en uno, va derecho hacia ella: si no, en un pasillo se queda dudando en la puerta
+const pesCabe=(e,st,q)=>!eOverlap(e,q[0],q[1])&&!tapado(st.x,st.y+0.9,st.z,q[0],st.y+0.9,q[1]);
 function pesAnda(e,a,dt,C){
   const caza=pesSabe(e),seen=OBJ.seen,d=OBJ.d,j=OBJ.j,st=j.st,S=PES_ES[a.k],hd=Math.hypot(e.home.x-e.x,e.home.z-e.z);
   if(e.owner&&!enemies.includes(e.owner)&&d>48){removeEnemy(e);return 0;}
@@ -122,7 +124,7 @@ function pesAnda(e,a,dt,C){
     if(seen&&S.lejos&&a.pausa<=0&&S.lejos(e,a,j,d,C))return 0;
     const up=cuerpoArriba(e,seen?st.x:e.lastX,seen?st.z:e.lastZ,seen?st.y:e.lastY,seen&&st.onGround===false,C.vel*e.prisa,dt);if(up!==null)return up;
     const q=seen&&S.busca?S.busca(e,a,j,d,C,dt):null;
-    if(q)return pesCamina(e,q[0],q[1],C.vel*(q[2]??1)*e.prisa,dt,q[3]);
+    if(q&&!pesCabe(e,st,q))a.lado*=-1;else if(q)return pesCamina(e,q[0],q[1],C.vel*(q[2]??1)*e.prisa,dt,q[3]);
     const x=seen?st.x:e.lastX,z=seen?st.z:e.lastZ;
     if(seen?d<C.r+0.75:Math.hypot(x-e.x,z-e.z)<1.2){if(!seen)e.alert=Math.min(e.alert,0.6);return pesQuieta(e,dt,Math.atan2(z-e.z,x-e.x));}
     return pesCamina(e,x,z,C.vel*(seen?1:0.75)*e.prisa,dt);
