@@ -54,3 +54,16 @@
 #estanque p{display:flex;gap:.8em;margin:.25em 0}
 #estanque b{width:5.2em;flex:none;color:var(--polvo);font-weight:400}
 #estanque small{display:block;min-height:1.3em;margin-top:.5em;font-size:.9em;color:var(--ocre)}
+/* conversaciones con respuestas (dialogos-vista.js) */
+#charla:not([hidden]){position:absolute;left:50%;bottom:7em;transform:translateX(-50%);z-index:5;width:34em;padding:.8em 1.1em .7em;background:var(--placa);color:var(--papel);pointer-events:none}
+#charla>b{color:var(--ocre);letter-spacing:.06em}
+#charla p{margin:.3em 0 0;font-size:1.25em;line-height:1.35}
+#charla ol{list-style:none;margin:.6em 0 0;padding:0}
+#charla ol:empty{display:none}
+#charla li{position:relative;display:flex;gap:.7em;align-items:baseline;padding:.32em .4em;font-size:1.1em}
+#charla li i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ocre);opacity:.28}
+#charla kbd{position:relative;flex:none;min-width:1.5em;text-align:center;font:inherit;background:var(--acero);color:var(--ocre)}
+#charla li span{position:relative}
+#charla small{margin-left:.7em;font-size:.82em;color:var(--polvo)}
+#charla li.no{opacity:.55}
+#stage:has(>#charla:not([hidden])) #radio[data-modo=persona]{visibility:hidden}

@@ -37,16 +37,16 @@ function comLista(ci){
   if(n>0)G.cambia.forEach((q,i)=>{if((n>1||!q.amigos)&&!yaLaTengo(q.da))L.push(comLinea(q.por,"cambia",ci+":"+i,{id:uno(q.da),nombre:nombreDe(q.da)}));});
   return L;
 }
-const COM_TRATO=["Los tienen por enemigos.","Todavía no los conocen. Lo que les lleves cuenta.","Ya los reconocen: cambian cosas y no les disparan.","Son de confianza: si los ven en apuros, van."];
+const COM_TRATO=["Los tienen por enemigos.","Todavía no los conocen. Lo que les lleves cuenta.","Ya los reconocen: cambian cosas y no les disparan.","Son de confianza: si los ven en apuros, van.","Son aliados. Aquí el aire es limpio, y si caen en la calle, los van a buscar."];
 function comAbre(e){
-  const ci=e.hu.ci,G=comGente(ci),[nombre,,oficio]=comNombre(ci,e.hu.cuerpo),n=comNivel(ci),t=FAMA.dice.saluda[n+1];
+  const ci=e.hu.ci,G=comGente(ci),[nombre,,oficio]=comNombre(ci,e.hu.cuerpo),n=comNivel(ci),t=n<1&&comEsLider(e.hu)?FAMA.dice.lider[0]:FAMA.dice.saluda[n+1];
   radio(t,t,"#d8cfae",nombre.toUpperCase());
   openBackpack(false,Object.assign(crearBandeja(nombre,{},{filas:1}),{nombre:G.nombre+" · "+oficio,rotulo:n>0?"Trueque":"Llevarles algo",sinCampo:true,verbo:"Mostrar",meter:()=>0,mejoras:()=>comLista(ci),
-    get texto(){return COM_TRATO[comNivel(ci)+1];}}));
+    get texto(){return COM_TRATO[comAliado(ci)?4:comNivel(ci)+1];}}));
 }
 function comHabla(){
   const e=COMV.e;if(!e||!enemies.includes(e)||!comEnPaz(e))return;
-  if(!comMalo(e)){comAbre(e);return;}
+  if(!comMalo(e)){if(dlgMia())return;if(dlgInicio(players[0],e.hu))comPide("abre",e.id);else comAbre(e);return;}
   if(!backpack.quantity("venda")){toast("NECESITAS UNA VENDA","#ffb347",true);return;}
   comPaga({venda:1},"cura",e.id);
 }
@@ -55,6 +55,7 @@ function comHabla(){
 const COM_URGE=["corre","ataca","agrede","traicion","roba"];
 const COM_NIVEL={baja:{"-1":"AHORA LOS BUSCAN",0:"YA NO CONFÍAN EN USTEDES",1:"LES PERDIERON CONFIANZA"},sube:{0:"DEJARON DE BUSCARLOS",1:"YA LOS RECONOCEN · HÁBLALES PARA CAMBIAR COSAS",2:"AHORA LOS AYUDAN"}};
 function comSuceso(e){
+  if(dlgSuceso(e))return;
   if(e.q==="dice"){
     if(e.j!==undefined&&!comMio(e)||st.pm||Math.hypot(e.x-st.x,e.z-st.z)>50)return;
     const t=FAMA.dice[e.k][e.i];radio(t,t,COM_URGE.includes(e.k)?"#ff5060":"#d8cfae",comNombre(e.ci,e.de)[0].toUpperCase());
@@ -67,11 +68,11 @@ function comSuceso(e){
 // cómo te ven, en el mapa grande y solo si ya pasó algo con ellos
 function comMapa(c,X,Z){
   for(let ci=0;ci<COMUNIDADES.length;ci++){
-    if(!comGente(ci)||!comFama(ci))continue;
-    const C=COMUNIDADES[ci].cfg,n=comNivel(ci),t=comGente(ci).nombre.toUpperCase()+" · "+["LOS BUSCAN","DESCONFÍAN","LOS RECONOCEN","LOS AYUDAN"][n+1];
+    if(!comGente(ci)||!comFama(ci))continue;const ali=comAliado(ci);
+    const C=COMUNIDADES[ci].cfg,n=comNivel(ci),t=comGente(ci).nombre.toUpperCase()+" · "+(ali?"ALIADOS":["LOS BUSCAN","DESCONFÍAN","LOS RECONOCEN","LOS AYUDAN"][n+1]);
     c.fillStyle=n<0?MAPA.oxido:n>0?MAPA.ocre:MAPA.polvo;c.strokeText(t,X(C.x),Z(C.z)+16);c.fillText(t,X(C.x),Z(C.z)+16);
   }
-  c.fillStyle=MAPA.papel;
+  c.fillStyle=MAPA.papel;dlgMapa(c,X,Z);
 }
 // un cuadro (lo llama el bucle): a quién se le puede hablar. Un solo punto de uso que se muda a la persona más cercana
 function updComunidades(dt){

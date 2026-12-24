@@ -54,7 +54,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     const t0 = performance.now(), { evaluar } = cargarMundo();
     mundo = {
       evaluar,
-      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
+      ...evaluar(`({CONFIG,P,vocInfo,esSobreviviente,nombreLimpio,RED_VERSION,RED_FIS,RED_FIS_B,RED_VER,RED_VER_B,crearJugador,redPaso,redResorte,redLeer,redComandoValido,redAparicion,redMundoNuevo,redPasoEnemigos,redVer,redGolpesValidos,redPasoTiros,tirosReloj,municionValida,municionAvisa,tiroVale,tiroZona,golpesLlegan,redZonasValidas,redZonasVer,hpMax,ARMAS,puertasSala,puertasVer,puertaTiro,trajeDeNivel,trajeNivel,trajeTono,trajeCodigo,tonoVale,redPasoCiclo,cicloValido,caidasVer,pmPoner,PMR,misionesPoner,conPrueba,conPruebaEn,conPruebaPozo,conPruebaFiltro,conPruebaSenal,conPruebaCaceria,conPruebaResc,conPruebaHora,conPruebaLuz,CAL_TIPOS,CON_PRUEBAS,CN_,introAbre,introLugar,INT_F,misionValida,redPasoMisiones,misionesFoto,misionesVer,sudarioHora,redPasoDuelo,dueloRecibe,dueloNuevo,dueloMundo,dueloPone,redPasoRonda,dueloVer,infeccionGuardada,infeccionVer,nocheVer,armGuardado,armVer,armTiro})`),
       huella: (evaluar('redServidor();puertasNumerar()'), evaluar('redHuella()')),
       arena: evaluar('dueloArena()'), // después de la huella: solo existe para los duelos
       // muros interiores de los edificios cercanos a algún jugador: mismas distancias que updArq, sin dibujar nada
@@ -137,6 +137,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       const filtro = M.conPruebaFiltro(m.mision); if (filtro) sala.mundo.mis.filtro = filtro;
       const senal = M.conPruebaSenal(m.mision); if (senal) { sala.mundo.mis.senal = senal; sala.mundo.mis.torre.luz = M.conPruebaLuz(m.mision); }
       const caza = M.conPruebaCaceria(m.mision, sala.mundo.alijo); if (caza) { sala.mundo.mis.caceria = caza; sala.mundo.hora ??= caza.hora; }
+      sala.mundo.hora ??= M.conPruebaHora(m.mision) ?? undefined;
       const resc = M.conPruebaResc(m.mision, sala.mundo.alijo); if (resc) sala.mundo.mis.resc = resc;
       const a = M.conPruebaEn(m.mision); M.pmPoner(j.st, a); j.st.pm = a[1] < -6; // el subterráneo del Mercado también es hondo, pero no es PM-01
     }
@@ -257,8 +258,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     conexiones++;
     ws.porTunel = !!req.headers['cf-connecting-ip'] || /\.trycloudflare\.com$/.test(req.headers.host || '');
     ws._socket.setNoDelay(true);
-    ws.vivo = true;
-    ws.on('pong', () => { ws.vivo = true; if (ws.medido) { const ms = performance.now() - ws.medido; ws.ida = ws.ida ? ws.ida * 0.6 + ms * 0.4 : ms; ws.medido = 0; } });
+    ws.callo = 0;
+    ws.on('pong', () => { ws.callo = 0; if (ws.medido) { const ms = performance.now() - ws.medido; ws.ida = ws.ida ? ws.ida * 0.6 + ms * 0.4 : ms; ws.medido = 0; } });
     ws.on('error', () => {});
     ws.on('close', () => { conexiones--; if (j) salir(j); j = null; });
     ws.on('message', dato => {
@@ -308,8 +309,8 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
       }, 30);
     });
   });
-  // quien se fue sin avisar (cable, suspensión) se saca a los 10 s
-  const ronda = setInterval(() => { for (const ws of wss.clients) { if (!ws.vivo) { ws.terminate(); continue; } ws.vivo = false; medir(ws); } }, 5000);
+  // quien se fue sin avisar (cable, suspensión) se saca a los 30 s: antes de eso puede ser un amigo con la conexión llena, todavía bajando modelos
+  const ronda = setInterval(() => { for (const ws of wss.clients) { if (ws.callo >= 6) { ws.terminate(); continue; } ws.callo++; medir(ws); } }, 5000);
   ronda.unref();
   // el enlace puede aparecer (o caerse) con la partida ya creada: se avisa a los que están dentro
   function ponerTunel(url) {

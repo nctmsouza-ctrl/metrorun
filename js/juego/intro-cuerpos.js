@@ -77,7 +77,7 @@ function cineLleva(o,K,s,corre,gira){
 const cineDe=(o,x,y,z,v=new THREE.Vector3())=>{o.updateWorldMatrix(true,false);return o.localToWorld(v.set(x,y,z));};
 
 /* ---- horas de los gestos ---- */
-const CT={llega:2.2,filtro:11,saca:12.1,suyo:12.7,suelta:13.6,pone:14.6,clic:15.1,jeringa:16.8,tapa:17.9,alza:18.45,pincha:19.2,fuera:21.2,radio:22.6,entrega:24.4,cierra:25,para:27.2,meParo:53.2,giro:55.3,suelto:56.7};
+const CT={llega:2.2,filtro:11,saca:12.1,suyo:12.7,suelta:13.6,pone:14.6,clic:15.1,jeringa:16.8,tapa:17.9,alza:18.45,pincha:19.2,fuera:21.2,radio:22.6,entrega:24.4,cierra:25,para:27.2,meParo:59.7,giro:61.8,suelto:63.2};
 // me agarra del chaleco y me sacude: tres tirones disparejos, secos al subir y sueltos al caer. Después, dos palmadas en la mejilla. 0 quieto, 1 lo más arriba
 const cineTiron=u=>u<0?0:u<0.11?suave(u/0.11):Math.exp(-(u-0.11)*5.5)*Math.cos((u-0.11)*8.5);
 const cineRemece=t=>t>3.6&&t<6.4?cineTiron(t-3.7)+0.75*cineTiron(t-4.22)+1.1*cineTiron(t-4.62):0;
@@ -89,7 +89,7 @@ function cineYo(K,O,t,n=0){
   const ag=u>pi?Math.exp(-(u-pi)*1.5)*s((u-pi)/0.09):0,tos=u>pi+1.3&&u<pi+3.4?Math.max(0,Math.sin((u-pi-1.3)*6.2))*(1-(u-pi-1.3)/2.1):0; // el golpe de la aguja y la tos de después
   const alza=n?0:cineEn(t,13.7,15.9,0.7),sube=s((u-(pi+2.4))/1.5),para=s((t-CT.meParo)/1),br=Math.sin(t*(u>pi?3.4:1.25)),aire=(u>pi?0.05:u>15.2?0.045:0.018)*br; // sube: se apoya en los codos
   const susto=INT_JEFE_DE.reduce((m,k)=>{const q=t-INT_.caen[k].t;return m+(q>0&&q<1.1?Math.exp(-q*4)*s(q/0.08):0);},0); // cada golpe se le mete en el cuerpo
-  const atras=0.34*s((t-32)/1)+0.3*s((t-43.6)/1)+0.2*s((t-49.2)/0.8); // retrocede a tirones, sin quitarles la vista
+  const atras=0.34*s((t-32)/1)+0.3*s((t-49)/1)+0.2*s((t-55.7)/0.8); // retrocede a tirones, sin quitarles la vista
   const lado=(n%2?-1:1);
   // la cadera al suelo y la espalda reclinada en la mochila; al despertar se apoya en los codos
   const F=0.72+atras,pel=0.1+0.1*sube,h=S(F,0.02*r,0.125+0.11*ag),q=cineGiro(D(Math.cos(pel),0.05*r,Math.sin(pel)),D(-Math.sin(pel),0.12*r,Math.cos(pel)));
@@ -102,7 +102,7 @@ function cineYo(K,O,t,n=0){
   if(!n&&t>3&&t<pi&&!alza){P.mira=null;}
   if(sube>0){P.mira=n?S(-8,0,2):t<29.6?_cpV[11].copy(INT.g.cara||S(0.9,0.7,0.9)):cineMiraA(t);P.miraW=sube;}
   // piernas: una estirada y vencida hacia afuera, la otra recogida; con la aguja patean; despiertas, empujan la arena
-  const e=k=>0.5+0.5*Math.sin(t*3.1+k),em=s((t-31.7)/0.3)*(1-s((t-51.5)/0.6)),pa=Math.sin(u*31)*ag;
+  const e=k=>0.5+0.5*Math.sin(t*3.1+k),em=s((t-31.7)/0.3)*(1-s((t-58)/0.6)),pa=Math.sin(u*31)*ag;
   const fR=0.72-0.66+atras*0.25+0.3*sube+0.1*em*e(0)+0.09*ag+0.05*pa,fL=0.72-0.55+atras*0.2+0.1*sube+0.12*em*e(2.6)+0.16*ag-0.05*pa;
   P.pR={p:S(fR,-0.2-0.02*r,0.075),d:D(-0.45+0.2*sube,-0.72*(1-0.7*sube),0.62),y:D(-0.8,0.02,0.45),r:D(-0.15,-0.5+0.3*sube,0.85)};
   P.pL={p:S(fL,0.17+0.02*r,0.075),d:D(-0.55,0.55*(1-0.6*sube),0.68),y:D(-0.85,-0.02,0.42),r:D(-0.1,0.55-0.35*sube,0.9)};
@@ -120,12 +120,12 @@ function cineYo(K,O,t,n=0){
 // a quién miro mientras caen: al que le toca; si no, a Elisa
 function cineMiraA(t){
   let i=-1;INT_JEFE_DE.forEach((k,n)=>{const q=INT_.caen[k].t;if(t>q-1.1&&t<q+2)i=n;});
-  return i>=0?introCuaDonde(i,_cpV[11]):t>52.4?_cpV[11].set(INT.g.el.s.x,INT.g.el.s.y+0.6,INT.g.el.s.z):_cpV[11].copy(INT.g.cara||_cpV[11]);
+  return i>=0?introCuaDonde(i,_cpV[11]):t>58.9?_cpV[11].set(INT.g.el.s.x,INT.g.el.s.y+0.6,INT.g.el.s.z):_cpV[11].copy(INT.g.cara||_cpV[11]);
 }
 // me paro: ruedo a una rodilla con la mano en la arena, me levanto mirándolos y doy la vuelta para correr
 function cineMeParo(K,O,t,P,F,k){
   const s=suave,S=(f,l,y)=>cineS(O,f,l,y),D=(f,l,y)=>cineD(O,f,l,y),b=s((t-CT.meParo-0.75)/0.95),g=s((t-CT.giro)/1.15),a=Math.PI*(1-g),br=Math.sin(t*4.2);
-  const X=lerp(F,lerp(0.85,0,s((t-CT.meParo-0.8)/2.2)),k),fr=D(Math.cos(a),Math.sin(a)*0.98,0),alto=lerp(0.125,lerp(0.46,0.735,b),k),inc=lerp(1,0.5-0.38*b+0.22*s((t-56.2)/0.5),k); // inclinado hacia adelante al empujar
+  const X=lerp(F,lerp(0.85,0,s((t-CT.meParo-0.8)/2.2)),k),fr=D(Math.cos(a),Math.sin(a)*0.98,0),alto=lerp(0.125,lerp(0.46,0.735,b),k),inc=lerp(1,0.5-0.38*b+0.22*s((t-62.7)/0.5),k); // inclinado hacia adelante al empujar
   const h=S(X,0.02*Math.sin(t*2),alto),ar=new THREE.Vector3(fr.x*Math.sin(inc*0.55),Math.cos(inc*0.55),fr.z*Math.sin(inc*0.55)),q=cineGiro(ar,fr);
   P.h.copy(h);P.q.slerp(q,k);const m=(A,B)=>A.map((v,i)=>lerp(v,B[i]||0,k));
   P.sp=m(P.sp,[-inc*0.5+0.02*br,0,0]);P.ch=m(P.ch,[-inc*0.42+0.05*br,0.1*Math.sin(t*2.3),0]);P.nk=m(P.nk,[inc*0.3,0,0]);P.hd=m(P.hd,[inc*0.3,0,0]);

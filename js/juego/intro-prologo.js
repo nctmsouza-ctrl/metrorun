@@ -107,6 +107,6 @@ function introPrologoSuena(t,pasa){
   for(const s of [-1.35,-0.95,-0.72,-0.35,0.1,0.35,0.7])if(pasa(s))sfx("step",{v:1,sprint:1});
   if(pasa(INT_.reloj.lentos[1][0]+0.03)){tone(2350,2310,3.9,"sine",0.03);tone(3520,3490,3.2,"sine",0.012);tone(40,30,1.2,"sine",0.5);setTimeout(()=>{if(introHielo()>0)tone(56,36,0.3,"sine",0.55);},1700);setTimeout(()=>{if(introHielo()>0)tone(56,36,0.3,"sine",0.6);},3000);}
   if(pasa(19.275)){introBronce(0.8,49);sfx("ruge",{v:0.8});}
-  if(pasa(46.05))introBronce(0.55,55);
-  if(pasa(54.57)){introBronce(1.15,36.7);st.shake=Math.max(st.shake||0,0.35);}
+  if(pasa(52.55))introBronce(0.55,55);
+  if(pasa(61.07)){introBronce(1.15,36.7);st.shake=Math.max(st.shake||0,0.35);}
 }

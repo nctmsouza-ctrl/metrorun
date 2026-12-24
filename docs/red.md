@@ -34,5 +34,10 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 - El código que también carga el servidor no puede dibujar: revisar `SIN_DIBUJO`.
 - Pruebas: `node tests/red-<tema>.js`, solo la de lo tocado. `npm run red` corre todas.
 
+## Cómo baja el juego un amigo (`sim/entrega.js`)
+- La primera vez son unos 18 MB (comprimidos) y el menú no aparece hasta que responde: antes de eso, barra de carga (`#carga`, index.html).
+- `modelos.js` va en pedazos con `?v=`, igual que `all.js`: el navegador los guarda y un F5 no los baja de nuevo.
+- No volver a poner `no-store` en los archivos del juego: por Hamachi cada recarga bajaba todo otra vez.
+
 ## El servidor de Matías
 Juega en http://127.0.0.1:3001, con `PORT=3001` y `MAPA_PRUEBA=real`. Los cambios de dibujo llegan con F5; los de reglas, choques o enemigos piden reiniciarlo. Antes, revisar que no haya nadie conectado.

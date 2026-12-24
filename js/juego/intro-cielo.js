@@ -16,11 +16,12 @@ function introAmbiente(){ // la llama bucle.js después de la hora y de la torme
   const C=INT_CIELO,k=C.k,N=INT_.cielo,o=C.o;
   CINE_FX.frio=Math.max(0,k);
   if(k<=0){if(o&&o.visible){o.visible=false;introVitrales(0);}return;}
-  const ray=CINE_FX.rayo*k,vuelo=introCine()&&INT.t<-4.7,baja=vuelo?0.5:lerp(0.55,1,CINE_FX.on); // vuelo: que mande la bengala que cae · al correr la cámara ya no oscurece la imagen: menos luz, para que siga siendo de noche
+  const ray=CINE_FX.rayo*k,vuelo=introCine()&&INT.t<-4.7,baja=vuelo?0.5:lerp(0.55,1,CINE_FX.on),caen=introCine()?1+0.55*suave((INT.t-30.5)/1)*(1-suave((INT.t-INT_.caen.sudario.t-2.6)/0.6)):1; // caen: algo más de luz pareja mientras mueren, y menos contraluz: quemaba la arena y tapaba la sangre
+  // vuelo: que mande la bengala que cae · al correr la cámara ya no oscurece la imagen: menos luz, para que siga siendo de noche
   scene.fog.color.lerp(C.n,k);scene.background.copy(scene.fog.color);scene.fog.density=lerp(scene.fog.density,N.densidad,k);GFU.fogD.value=scene.fog.density;
-  ambL.color.lerp(C.a,k);ambL.intensity=lerp(ambL.intensity,N.pareja[0]*lerp(0.75,1,CINE_FX.on),k);hemiL.color.lerp(C.a,k);hemiL.groundColor.lerp(C.s,k);hemiL.intensity=lerp(hemiL.intensity,N.pareja[1]*lerp(0.75,1,CINE_FX.on)+0.6*ray*baja,k);
+  ambL.color.lerp(C.a,k);ambL.intensity=lerp(ambL.intensity,N.pareja[0]*caen*lerp(0.75,1,CINE_FX.on),k);hemiL.color.lerp(C.a,k);hemiL.groundColor.lerp(C.s,k);hemiL.intensity=lerp(hemiL.intensity,N.pareja[1]*caen*lerp(0.75,1,CINE_FX.on)+0.6*ray*baja,k);
   // la luz con sombra viene de atrás de los cinco. A media salida se apaga, y recién ahí cambia de lugar: las sombras no barren el suelo
-  if(k>0.5){const a=introEn(0).a+Math.PI+N.lado,e=N.alto;LUZ_DIR.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)).multiplyScalar(80);sunL.color.copy(C.l);sunL.intensity=(N.contra+N.rayo*ray)*baja*(2*k-1);}
+  if(k>0.5){const a=introEn(0).a+Math.PI+N.lado,e=N.alto;LUZ_DIR.set(Math.cos(a)*Math.cos(e),Math.sin(e),Math.sin(a)*Math.cos(e)).multiplyScalar(80);sunL.color.copy(C.l);sunL.intensity=(N.contra+N.rayo*ray)*baja*(2*k-1)*(1-1.05*(caen-1));}
   else sunL.intensity*=1-2*k;
   introVitrales(k);introNubes(k,ray);
 }
