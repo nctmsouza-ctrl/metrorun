@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 127 KB, 1316 líneas
+## js/config.js — 128 KB, 1321 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1437,7 +1437,7 @@ _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:39` `misionJuego:58` `updMisionesRed:63`
 
-## js/core/escenas.js — 20 KB, 561 líneas
+## js/core/escenas.js — 20 KB, 563 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:344` `buildMetroOnce:370`
 
@@ -1449,8 +1449,9 @@ _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien ent
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:47` `otroMuestra:62` `updOtros:84`
 
-## js/juego/inicio-escena.js — 20 KB, 221 líneas
-_lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
+## js/juego/inicio-escena.js — 11 KB, 141 líneas
+_lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
+`INI_X:139`
 
 ## js/juego/habilidades-libro.js — 8 KB, 98 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
@@ -1483,7 +1484,7 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:175` `pasar:177` `tomarTodo:190` `usar:197` `dejar:204` `ordenar:211` `tomar:212` `suelta:213` `girar:214` `poner:222` `arrastrar:255` `fabricar:303` `cursorEn:306` `mover:314` `aceptar:347` `FLECHAS:360` `mando:379`
 
-## js/core/bucle.js — 7 KB, 145 líneas
+## js/core/bucle.js — 7 KB, 146 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
 `saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:71` `prepararRefugio:78` `frame:94`
 

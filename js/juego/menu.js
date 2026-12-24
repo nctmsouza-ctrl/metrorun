@@ -1,5 +1,5 @@
-/* Metrorunners · js/juego/menu.js — pantalla de inicio (Continuar, Nueva partida, Unirse, Duelo, Ajustes), elección de vocación sobre la escena 3D
-   de la cuadrilla (inicio-escena.js) e invitación a la sala. Con mando y flechas se mueve en menu-mando.js. Esc siempre vuelve atrás.
+/* Metrorunners · js/juego/menu.js — pantalla de inicio (Continuar, Nueva partida, Unirse, Duelo, Ajustes), elección de personaje sobre el andén
+   de PM-01 (inicio-escena.js) e invitación a la sala. Con mando y flechas se mueve en menu-mando.js. Esc siempre vuelve atrás.
    Lo elegido queda en prog.voc y prog.nombre (js/juego/estado.js) y viste el cuerpo del jugador; para la próxima vez se recuerda en cv_red.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";

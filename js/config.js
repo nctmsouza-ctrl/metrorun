@@ -966,7 +966,13 @@ const CONFIG = {
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
     aparece: { vida: 5, vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
-    inicioCara: { portada: 0.95, elige: 1.05 }, // luz de frente a los personajes del menú
+    inicio: { // el andén detrás del menú (js/juego/inicio-escena.js), en metros de la estación
+      portada: { desde: [3.2, -19.6, -49], mira: [6.6, -19.9, -70], fov: 34, lado: 0.14, abre: 1.2 }, // lado: cuánto se corre la imagen a la derecha, para el menú · abre: desenfoque de lo que está fuera de foco
+      elige: { desde: [0.15, 1.15, 4.5], mira: 0.95, fov: 32, lado: -0.03, abre: 4 }, // desde: respecto del elegido · mira: altura
+      tren: { desde: -128, z: -74, dura: 9 }, // entra desde el túnel y frena
+      luz: { tren: 0xffe0ae, haz: 6, contra: { color: 0xffd39a, portada: 0.85, elige: 0.32, largo: 12 }, frente: { color: 0xa9c4e8, portada: 1.5, elige: 1.3, largo: 14 } },
+      cine: 1 // cuánto del acabado de la cinemática lleva
+    },
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
@@ -1197,7 +1203,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
-    luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8, inicio: { relleno: 1.8, sol: 1, punto: 2.2, foco: 0.75 } },
+    luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0025,  // bruma azul de noche adentro del mapa: da profundidad (a 100 m vela un 6 %; a 300 m, un 43 %)
     // muro de niebla tóxica en los límites del mapa (js/core/niebla.js): afuera de estos rectángulos se espesa rápido
@@ -1233,7 +1239,6 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
-    resolucionMenu: 1920*1080, // tope de puntos del menú
     sombraLejos: { lado: 340, cada: 50 }, // m: hasta dónde llega la sombra de la ciudad (la fina, con personas y objetos, llega a unos 60) · cada cuántos m de camino se rehace
     reflejoDifuso: 0.3, // cuánto del cielo reflejado cuenta como luz pareja (la mayor parte ya la ponen cielo.luz y el relleno)
     // sombra de contacto (js/core/contacto.js): rincones, bases de muebles y el suelo bajo cada persona

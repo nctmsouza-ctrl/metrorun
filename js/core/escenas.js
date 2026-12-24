@@ -516,6 +516,8 @@ window.createSceneManager = function createSceneManager({
   applyAtmosphere(active);
 
   return {
+    // dibujar otra escena sin entrar a ella: ni avisos, ni guardado, ni mover a nadie (la pantalla de inicio mira el andén)
+    mirar(id, dibuja) { const antes = active; active = registry.get(normalizeId(id)); try { dibuja(); } finally { active = antes; } },
     get active() { return active; },
     get current() { return active ? active.id : "superficie"; },
     get renderScene() { return active ? active.scene : scene; },

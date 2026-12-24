@@ -59,7 +59,7 @@ function reboteMat(m){ // null: no tapa la luz (vidrio, hojas, rejas, calcos)
 function reboteFijas(){const L=[],no=new Set([player,dog,pluces,LINT.luz,typeof rain!=="undefined"?rain:null]);
   const ve=o=>{if(no.has(o))return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh&&o.geometry.attributes.position&&(o.matrixAutoUpdate===false||o===floor||o.receiveShadow))L.push(o);for(const h of o.children)ve(h);};
   for(const o of scene.children)ve(o);return L;}
-function reboteMallas(metro){if(metro){const L=[];(function ve(o){if(!o.visible||o===player||o===dog||o===pluces)return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh)L.push(o);for(const h of o.children)ve(h);})(escenas.metroScene);return L;}
+function reboteMallas(metro){if(metro){const L=[];(function ve(o){if(!o.visible||o===player||o===dog||o===pluces||o===vistaPrevia.grupo)return;if(o.isMesh&&!o.isInstancedMesh&&!o.isSkinnedMesh)L.push(o);for(const h of o.children)ve(h);})(escenas.metroScene);return L;}
   const L=(REBO.fijas||(REBO.fijas=reboteFijas())).slice();for(const u of REBO.du.keys())if(u.meshes)L.push(...u.meshes);return L;}
 const REB_LOTE=11*3000;
 function* reboteLee(Z,metro){const M=reboteMallas(metro),v=new THREE.Vector3(),S=new THREE.Sphere(),hid=new Set();if(!metro)for(const u of DUS)if(u.st===2)hid.add(u.id);
