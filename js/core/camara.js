@@ -220,7 +220,7 @@ function updCamera(dt,inp){
   const useD=cam.curDist,pega=CONFIG.mundo.camPegada;
   // de espaldas a un muro la cámara se acerca en vez de cruzarlo; tan cerca, el cuerpo propio taparía todo y no se dibuja
   cam.pegada=useD<(cam.pegada?pega.muestra:pega.esconde);if(cam.pegada&&!FP&&!AR.mira&&!FPC.on&&!introCine())player.visible=false;
-  s.shake*=Math.max(0,1-9*dt);const sh=s.shake;
+  s.shake*=Math.max(0,1-9*dt);const junto=Math.min(1,useD),sh=s.shake*(FP||AR.mira?1:junto); // junto: con la cámara pegada, un corrimiento chico gira mucho la vista; se achica igual
   const camY=Math.max(s.y+0.28,cam.fy+dy*useD+0.2);
   camera.position.set(cam.fx+dx*useD+tiembla(0)*sh,camY+tiembla(1)*sh,
   cam.fz+dz*useD+tiembla(2)*sh);
@@ -245,7 +245,7 @@ function updCamera(dt,inp){
     // al caer, la cámara baja más que el punto que mira: se hunde y cabecea. En los pasos se mece hacia el pie que apoya
     const vx=rx*(h+CARR.x),vz=rz*(h+CARR.x);
     c.x+=vx;c.z+=vz;c.y=Math.max(Math.min(c.y,s.y+0.28),c.y+CARR.y-0.42*golpe);
-    camera.lookAt(cam.fx+vx,cam.fy+0.3+CARR.y-0.3*golpe,cam.fz+vz);
+    camera.lookAt(cam.fx+vx,cam.fy+0.2+CARR.y-0.42*golpe+(0.1+0.12*golpe)*junto,cam.fz+vz);
     camera.rotateZ((CARR.rz-CARR.ladeo)*(1-AR.ap));
   }
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);

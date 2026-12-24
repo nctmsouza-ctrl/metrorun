@@ -21,7 +21,7 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
 
     // cámara: quien juega parado en muchos rincones de City Point, el Teatro y la farmacia, mirando a los cuatro lados
     const cam_ = await p.evaluate(() => {
-      paused = true; const inp = { ix: 0, iz: 0, cx: 0, cy: 0 }; let s = 7, n = 0, cruza = 0, cuerpo = 0; const rn = () => (s = s * 16807 % 2147483647) / 2147483647, mal = [];
+      paused = true; const inp = { ix: 0, iz: 0, cx: 0, cy: 0 }; let s = 7, n = 0, cruza = 0, cuerpo = 0, desvio = 0; const v = new THREE.Vector3(), rn = () => (s = s * 16807 % 2147483647) / 2147483647, mal = [];
       for (const [x0, y, z0] of [[-40.3, 19.9, -122.8], [-49.4, 19.9, -120.6], [60.8, 0.2, -184], [-16.6, 0.15, -158], [-27.6, 4.9, -98.6]]) {
         for (const u of DUS) if (duDist(u, x0, z0) < 30 && u.st !== 2) { u.st = 1; while (!stepDU(u, performance.now(), 1e9)); }
         for (let k = 0; k < 16; k++) {
@@ -30,9 +30,10 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
             Object.assign(st, { x, y, z, vx: 0, vy: 0, vz: 0 }); Object.assign(cam, { fx: x, fz: z, fy: y + 1.08, yaw: a * 1.5708 + 0.2, pitch: 0.1, curDist: null }); camInt = 1; player.visible = true;
             for (let i = 0; i < 12; i++) updCamera(0.05, inp); n++; const c = camera.position, d = Math.hypot(c.x - cam.fx, c.z - cam.fz);
             if (tapado(cam.fx, cam.fy + 0.2, cam.fz, c.x, c.y, c.z) || pointInBox(c.x, c.y, c.z, 0.02)) { cruza++; mal.push([x, y, z, a].map(v => +v.toFixed(2))); } if (d < 0.6 && player.visible) cuerpo++;
+            camera.getWorldDirection(v); desvio = Math.max(desvio, Math.abs(Math.asin(v.y) + cam.pitch) * 57.3); // grados entre lo que se apunta y lo que se ve
           } } }
-      return { n, cruza, cuerpo, mal: mal.slice(0, 5) }; });
-    prueba('camaraNoCruzaMuros', cam_.n > 100 && !cam_.cruza && !cam_.cuerpo, cam_);
+      return { n, cruza, cuerpo, desvio: +desvio.toFixed(1), mal: mal.slice(0, 5) }; });
+    prueba('camaraNoCruzaMuros', cam_.n > 100 && !cam_.cruza && !cam_.cuerpo && cam_.desvio < 8, cam_);
 
     // linterna: una pared blanca al frente, a varias distancias, sin otra luz. 1 = blanco
     const luz = await p.evaluate(() => {
