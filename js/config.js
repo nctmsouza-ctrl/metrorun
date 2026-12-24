@@ -59,6 +59,7 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
+    caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
@@ -109,13 +110,33 @@ const CONFIG = {
     cantante: { tronco: 0.78, inclina: 0.04, punta: 0.15, zancada: 0.06, brazos: 0.22, hombros: 0.45, arranque: 0.45, pasosArranque: 0.15, bajaArranque: 0.05, bajaGiro: 0.05, bajaFreno: 0.07, ladea: 0.18, frena: 0.18, resorte: 9.5, caida: 0.13 }
   },
 
+  /* ---- De pie (solo dibujo; js/juego/personajes-reposo.js). [mín, máx] en segundos ---- */
+  reposo: {
+    peso: [5, 11],         // cada cuánto pasa el peso a la otra pierna
+    pasa: 2.6,             // qué tan rápido lo pasa
+    mira: [0.9, 3.6],      // cuánto deja la vista en un punto antes de mirar a otro
+    gira: 0.65,            // rad: hasta dónde mira a cada lado
+    cabeza: 7,             // qué tan rápido gira la cabeza
+    atiende: 0.75,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
+    cerca: 4,              // m: desde qué distancia lo mira
+    gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
+    dura: [1.6, 2.8],      // cuánto dura
+    respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
+    frena: 3,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
+    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s) y cuánto se levanta (m)
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+  },
+
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
   sigilo: {
     tecla: "KeyZ",         // no usar Control: Ctrl+W cierra la pestaña del navegador
     camina: {              // 1.er toque: erguido y lento
       vel: 2.5,            // m/s. Sobre 2,6 las piernas ya no alcanzan a caminar: tendrían que trotar
       cadencia: 3.4,       // pasos por segundo a esa velocidad
-      cadera: 0.742,       // m: altura de la cadera (de pie son 0,79)
+      rodilla: [0.12, 0.3, 0.12, 0.55], // rad: cuánto va doblada la rodilla que carga: al pisar, al recibir el peso, a mitad del paso y al despegar. La altura de la cadera sale de aquí
+      delante: 0.6,        // qué parte del paso queda delante de la cadera al pisar
+      cuelga: 0.12,        // cuánto tarda el pie en levantar la punta después de despegar (0 a 1 del tramo en el aire)
       levanta: 0.035,      // m: cuánto sube el pie en cada paso
       brazos: 0.36,        // rad: cuánto bracean
       sonido: 0.45         // volumen de la pisada (1: como al trotar)

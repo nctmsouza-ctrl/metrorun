@@ -94,6 +94,7 @@ function updRescates(dt){
     s.vx+=(vx-s.vx)*k;s.vz+=(vz-s.vz)*k;s.x=q.x;s.y=q.y;s.z=q.z;
     let g=q.g-s.face;while(g>Math.PI)g-=6.2832;while(g<-Math.PI)g+=6.2832;s.face+=g*k;
     s.sigilo=q.f===RESC_FASE.ola||q.agacha||o==="medica"&&q.f===RESC_FASE.espera; // asustado: agachado. Catalina, atendiendo a su paciente
+    v.K.faena=o==="medica"&&q.f===RESC_FASE.espera; // las manos en su paciente
     animarCuerpo(s,v.K,Math.min(dt,0.1),{ix:0,iz:Math.hypot(s.vx,s.vz)>0.5?1:0},s,false);
   }
 }
