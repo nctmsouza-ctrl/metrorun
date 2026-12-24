@@ -112,7 +112,7 @@ const PRUEBAS = {
   async nivel(b) {
     const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 29, xp: 0, kills: 0, voc: 'medica' }) });
     const r = await p.evaluate(async () => { const d = { tope: CONFIG.jugador.nivelMax, antes: CUERPO.trajeQ }; d.tabla = [1, 9, 10, 29, 30, 49, 50, 79, 80].map(trajeDeNivel).join('');
-      addXP(need(29)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 1; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; addXP(20 * 2000); d.nuevo = [prog.lvl >= 50, prog.traje, trajeMio()].join(); return d; });
+      addXP(need(29)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 1; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; for (let l = prog.lvl; l < 50; l++) addXP(need(l)); d.nuevo = [prog.lvl >= 50, prog.traje, trajeMio()].join(); return d; });
     await p.close(); return { ok: !errs.length && r.tope === 80 && r.tabla === '111122334' && r.antes === 1 && r.sube === 2 && r.puesto === 2 && r.trampa === 2 && r.elige === 1 && r.guarda === 1 && r.nuevo.startsWith('true,,'), ...r, errores: errs };
   },
   // el probador: se entra con el botón, se cambia con N y B, sin enemigos, y no toca lo guardado

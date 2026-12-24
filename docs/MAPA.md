@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 122 KB, 1271 líneas
+## js/config.js — 122 KB, 1274 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -81,7 +81,7 @@ _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el col
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
 `WX0:5` `HOYOS:9` `HONDO:11` `RELIEVE:14` `pisoHondo:17` `sinHoyos:18` `addBox:28` `gridAdd:35` `buildGrid:46` `qBoxesSurface:47` `qBoxes:62` `solid:68` `sueloGeo:86`
 
-## js/mundo/ciclo-dia.js — 6 KB, 90 líneas
+## js/mundo/ciclo-dia.js — 7 KB, 90 líneas
 _Todo sale de la hora (0 a 24). alto: altura del sol (-1 a 1) · dia: 0 noche, 1 día · tarde: resplandor del_
 `CICLO:5` `en:12` `sincroniza:37` `NIEBLA_NOCHE:41` `luzDeDia:49` `parejaDe:55` `aplicar:62`
 
@@ -285,9 +285,9 @@ _cara plana hacia el frente de la pieza (2 triángulos)_
 _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales de la esquina y la terraza; la l_
 `PJ_FONDO:6` `PJ_VN:7` `pjLuzDia:10` `pjCenefa:13` `pjJardinera:15` `pjMuroVestido:19` `pjTerminaciones:27` `pjExhibidores:50` `pjExhibidor:51`
 
-## js/mundo/maipu-pajaritos-saqueo.js — 11 KB, 76 líneas
+## js/mundo/maipu-pajaritos-saqueo.js — 11 KB, 78 líneas
 _dens: piezas por m² de piso_
-`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:72`
+`PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:74`
 
 ## js/mundo/maipu-pajaritos-interior.js — 24 KB, 187 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
@@ -1198,9 +1198,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500` `continuaTexto:524`
 
-## js/juego/ciclo-aire.js — 16 KB, 248 líneas
+## js/juego/ciclo-aire.js — 17 KB, 258 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:117` `reaparecer:140` `columnaLuz:150` `BALIZA:158` `updBaliza:161` `BOLSA:166` `ponerBolsa:175` `hudAire:191` `updCiclo:215`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:117` `reaparecer:140` `columnaLuz:150` `BALIZA_XZ:159` `updBaliza:169` `BOLSA:176` `ponerBolsa:185` `hudAire:201` `updCiclo:225`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
