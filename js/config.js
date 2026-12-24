@@ -161,7 +161,8 @@ const CONFIG = {
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
     nivelMax: 80,                  // el último traje se gana aquí
     maxPersonajes: 6,              // cuántos guarda cada persona en su navegador (personajes-guardados.js)
-    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
+    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = (xpBase + xpPorNivel × nivel) × (xpPeso[0] + xpPeso[1] × nivel)
+    xpPeso: [1.6, 0.12],           // cada nivel cuesta más que el anterior: unas 5 criaturas al principio, 8 en el 10, 15 en el 30 y 33 en el 80 (antes, 3 siempre)
     vidaBase: 100, vidaPorNivel: 8,
     energiaBase: 100, energiaPorNivel: 3,
     danoPorNivel: 0.07             // +7 % de daño por cada nivel

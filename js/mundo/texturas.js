@@ -245,6 +245,11 @@ function loadImgTex(url,target,onLoad){
   im.src=url;
   return target;
 }
+// Pone una foto en una textura de datos (las de derivePBR). Cambiarle solo la imagen hace fallar la subida a la tarjeta y la foto nunca se ve
+function texFoto(t,im,S){
+  const x=mkCanvas(S,S).getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,S,S);
+  t.image={data:new Uint8Array(x.getImageData(0,0,S,S).data.buffer),width:S,height:S};t.needsUpdate=true;
+}
 const PBR_ASPH=mkPBRPair(TX_ASPH,{size:256,strength:2.6,roMin:0.52,roMax:0.86,invertRough:true,puddles:0.46,seed:41});
 const PBR_CONC=mkPBRPair(TX_CONC,{size:256,strength:2.8,roMin:0.74,roMax:0.95,invertRough:true,seed:19});
 const PBR_PAVE=mkPBRPair(TX_PAVE,{size:256,strength:3.2,roMin:0.34,roMax:0.88,invertRough:true,puddles:0.28,seed:73});
@@ -260,8 +265,9 @@ const PBR_METRO_OPTS={
   fabric:{strength:2.2,roMin:0.84,roMax:0.98},
   metal:{strength:1.6,roMin:0.28,roMax:0.62}
 };
-loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>derivePBR(im,Object.assign({},PBR_ASPH.opts,{size:512}),PBR_ASPH));
-loadImgTex("img/tex/asfalto-rough.webp",PBR_ASPH.roughnessMap,(t,im)=>{t.image=im;t.needsUpdate=true;});
+// la rugosidad va después del derivado: si llegara antes, derivePBR la pisaría
+loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>{derivePBR(im,Object.assign({},PBR_ASPH.opts,{size:512}),PBR_ASPH);
+  const r=new Image();r.onload=()=>texFoto(PBR_ASPH.roughnessMap,r,512);r.src="img/tex/asfalto-rough.webp";});
 loadImgTex("img/tex/hormigon.jpg",TX_CONC,(_,im)=>derivePBR(im,Object.assign({},PBR_CONC.opts,{size:512}),PBR_CONC));
 loadImgTex("img/tex/plaza-pavimento.jpg",TX_PAVE,(_,im)=>derivePBR(im,Object.assign({},PBR_PAVE.opts,{size:512}),PBR_PAVE));
 loadImgTex("img/tex/edificios/teja-gris.jpg",TX_TILE,(_,im)=>derivePBR(im,PBR_TILE.opts,PBR_TILE));
