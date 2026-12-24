@@ -127,13 +127,14 @@ function pzP(mat,P,col,uv,cols){
   B.n+=P.length;
 }
 const pzQ=(mat,a,b,c,d,col,uv,cols)=>pzP(mat,[a,b,c,d],col,uv,cols);
-// polígono horizontal (o sobre h(x,z)) mirando hacia arriba; P: [[x,z],...] convexo en cualquier sentido
+// polígono horizontal (o sobre h(x,z)) mirando hacia arriba; P: [[x,z],...] convexo en cualquier sentido. col: un color o una función (x,z)→[r,g,b] que lo pinta punto a punto
 function pzPiso(mat,P,h,col,abajo){
   if(SIN_DIBUJO||P.length<3)return;
   let A=0;for(let i=0,j=P.length-1;i<P.length;j=i++)A+=P[j][0]*P[i][1]-P[i][0]*P[j][1];
   if(Math.abs(A)<1e-5)return;
   const Q=((A>0)!==!!abajo)?P.slice().reverse():P;
-  pzP(mat,Q.map(q=>[q[0],typeof h==="function"?h(q[0],q[1]):h,q[1]]),col);
+  const pinta=typeof col==="function";
+  pzP(mat,Q.map(q=>[q[0],typeof h==="function"?h(q[0],q[1]):h,q[1]]),pinta?0:col,null,pinta?Q.map(q=>col(q[0],q[1])):null);
 }
 // recorta un polígono convexo: se queda con a*x+b*z<=c
 function pzCorta(P,a,b,c){const o=[];for(let i=0,j=P.length-1;i<P.length;j=i++){const p=P[j],q=P[i],u=a*p[0]+b*p[1]-c,v=a*q[0]+b*q[1]-c;

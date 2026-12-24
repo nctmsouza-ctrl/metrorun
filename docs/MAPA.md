@@ -612,17 +612,17 @@ _frontón de otro color: triángulo pegado al hastial, por tramos_
 _uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso_
 `MAIPU_REAL_ON:6` `MR_USO:8` `MR_GRANDE:10` `mrFachada:13` `MRL:25` `MR_PROGRAMA:40` `mrProgramar:54` `MR_FACHADA:71` `mrAjuste:78` `mrPaneles:93` `MR_ESTILO:103` `mrFranjas:108` `maipuReal:128`
 
-## js/mundo/maipu-plaza-metro-base.js — 19 KB, 199 líneas
+## js/mundo/maipu-plaza-metro-base.js — 19 KB, 200 líneas
 _textura repetible pintada a mano, con su relieve y rugosidad_
-`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:139` `pzDentro:142` `pzCaja:144` `pzBarra:154` `PZ_UV:163` `pzMancha:164` `pzHoja:169` `pzMata:171` `pzBaranda:174`
+`PZM:5` `pzTex:12` `pzMateriales:20` `PZ_ESC:114` `pzV:116` `pzP:118` `pzPiso:131` `pzCorta:140` `pzDentro:143` `pzCaja:145` `pzBarra:155` `PZ_UV:164` `pzMancha:165` `pzHoja:170` `pzMata:172` `pzBaranda:175`
 
 ## js/mundo/metro-fotos.js — 3 KB, 28 líneas
 _relieve y aspereza: f=fuerza, ns=escala del relieve, a/b=aspereza minima y maxima, ch=charcos_
 `juego:12` `poner:21`
 
-## js/mundo/maipu-plaza-metro.js — 27 KB, 278 líneas
+## js/mundo/maipu-plaza-metro.js — 27 KB, 285 líneas
 _prado poniente: del borde de la terraza (0,15) al murete que baja hacia las graderías_
-`PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzFilas:82` `pzChoques:91` `PZC:113` `pzMuro:115` `pzDibujaEscala:122` `pzRelleno:140` `pzZonas:147` `pzMalla:157` `pzDibuja:163` `pzPuente:242` `maipuPlazaMetro:274`
+`PZ_W:15` `pzPradoNO:25` `PZ_ESCALAS:32` `pzEscY:43` `PZ_EXPL:45` `PZ_RNO:47` `PZ_RSE:48` `PZ_RNE:49` `PZ_CUE:50` `PZ_PNO:51` `PZ_PO:52` `PZ_PE:53` `PZ_PS:54` `PZ_FOSO:55` `PZ_BAJO:57` `pzSuelo:65` `PZ_BORDE:67` `PZ_TAPA:69` `PLAZA_METRO_IDS:71` `plazaMetroSin:73` `pzFilas:82` `pzChoques:91` `PZC:113` `pzMuro:115` `pzDibujaEscala:122` `pzRelleno:140` `pzZonas:147` `pzPasto:157` `pzMalla:164` `pzDibuja:170` `pzPuente:249` `maipuPlazaMetro:281`
 
 ## js/mundo/maipu-plaza-metro-accesos.js — 11 KB, 104 líneas
 _pabellón: nave de 9 x 14,8 m. reja: lado abierto, "n" o "s"_
@@ -640,9 +640,9 @@ _transforma puntos locales: gira yaw sobre su base y se tumba "cae" radianes hac
 _tira de follaje doblada (rama de conífera u hoja de palma): k celda, o origen, yaw, largo, ancho, sube y cae_
 `pzTira:5` `pzAlcorque:10` `PZ_LEVE:13` `pzArbol:16` `pzArbolito:32` `pzConifera:38` `pzPalma:44` `PZ_PRADOS:51` `pzParque:62` `plazaArboles:83` `qBoxesLibre:108`
 
-## js/mundo/maipu-plaza-metro-ruina.js — 9 KB, 65 líneas
+## js/mundo/maipu-plaza-metro-ruina.js — 10 KB, 76 líneas
 _montón de escombros con polvo debajo. choca: si estorba el paso_
-`pzEscombros:5` `pzChorreo:13` `pzLosaRota:15` `plazaRuina:19`
+`pzEscombros:5` `pzBolsa:13` `pzChorreo:24` `pzLosaRota:26` `plazaRuina:30`
 
 ## js/mundo/maipu-avenidas.js — 10 KB, 90 líneas
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_

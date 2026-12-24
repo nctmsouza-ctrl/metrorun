@@ -158,7 +158,7 @@ function columnaLuz(color,radio,alto,op){
 // el foco de PM-01: un reflector que barre el cielo despacio, para saber desde todo Maipú hacia dónde está la base. Haz de bordes blandos, siempre de cara a la cámara
 const BALIZA_XZ=MAIPU_MAP.metroEntrance(),BALIZA=(()=>{
   const C=CONFIG.mundo.foco,W=64,H=128,c=mkCanvas(W,H),x=c.getContext("2d"),d=x.createImageData(W,H);
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=1-(j+0.5)/H,u=((i+0.5)/W*2-1)/(0.16+0.84*v),k=Math.exp(-4.5*u*u)*Math.pow(1-v,1.3)*(1-0.55*v)*Math.max(0,1-Math.abs((i+0.5)/W*2-1)**8),n=(j*W+i)*4;
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const v=1-(j+0.5)/H,u=((i+0.5)/W*2-1)/(0.08+0.92*v),k=Math.exp(-4.5*u*u)*Math.pow(1-v,1.3)*(1-0.55*v)*Math.max(0,1-Math.abs((i+0.5)/W*2-1)**8)*ss(0,C.nace,v),n=(j*W+i)*4;
     d.data[n]=d.data[n+1]=d.data[n+2]=255*k;d.data[n+3]=255;}
   x.putImageData(d,0,0);
   const g=new THREE.PlaneGeometry(C.ancho,C.alto);g.translate(0,C.alto/2,0);

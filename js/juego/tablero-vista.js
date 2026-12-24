@@ -104,6 +104,6 @@ function updTablero(dt){
   if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle){tableroPinta();introNotas();}if(TABLERO.abierto)TABLERO.dibuja();}
   if(calle)return;
   // ya con su vocación y sin haber elegido nunca, Rubén lo muestra
-  if(paused||red.duelo||ciclo.alijo.sigue||esSobreviviente(prog.voc)||introActiva(INT.p)||RUBEN_RADIO.dichas.has("tablero")||!rubenCampana()){TABV.llama=0;return;}
+  if(paused||red.duelo||ciclo.alijo.sigue||esSobreviviente(prog.voc)||introActiva(INT.p)||INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN||RADIO.va||RUBEN_RADIO.dichas.has("tablero")||!rubenCampana()){TABV.llama=0;return;}
   if((TABV.llama+=dt)>4){rubenDice("tablero");rubenAsigna();} // y de una vez, la primera
 }

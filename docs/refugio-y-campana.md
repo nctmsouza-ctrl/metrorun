@@ -55,7 +55,7 @@ Coop: todos despiertan juntos (empieza cuando el anfitrión aprieta Jugar); quie
 
 ### La primera hora (2026-12-22, por jugar)
 - **Subir de nivel cuesta más en cada nivel** (`CONFIG.jugador.xpPeso`): 57 criaturas para llegar al nivel 10, 300 al 30 y 1.585 al 80. Jugando con el bot se encuentra a Catalina en nivel 5 y se termina su oleada en 6 (antes, 10).
-- **La primera orden de Rubén** es buscar a Catalina; lo de los filtros lo dice desde que ella está en la base.
+- **La primera orden de Rubén** es buscar a Catalina (espera a que termine de preguntar por la cuadrilla y a que nadie hable: `updTablero`); lo de los filtros lo dice desde que ella está en la base.
 - **Catalina** es doctora y está con un paciente que ya no respira; no se va hasta terminar. En PM-01 atiende con linterna hasta que hay corriente.
 - **La despedida** (2026-12-24, por jugar; `js/juego/rescates-escena.js`, textos y números en `CONFIG.rescates.quienes.medica.adios`): la alarma del cilindro suena en la oleada y se calla al terminar. Entonces la sala decide, con E o Q al lado de ella: **decirle la hora** (tapa al paciente, trae su maletín al alijo y aguanta más con una Pesadilla encima) o **llevarse el cilindro** (llena los filtros de los presentes y ella se va sin terminar). La cámara se acerca si no hay nadie encima y se suelta apenas te mueves. Mientras dura, la radio ajena espera. `?mision=catalina-adios`.
 - **Las notas del rastro** se leen en la hoja: al usar E la cámara se acerca (`papel` en cada pista). El rastro de sangre va por `sangre`.

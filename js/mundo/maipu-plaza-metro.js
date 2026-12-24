@@ -153,12 +153,19 @@ function pzZonas(T){
   const [o,e]=pzCorte(n2,1,0,78.5),[oN,oS]=rec(o,[69.5,-80],[78.5,-75.7]),[eN,eS]=rec(e,[78.5,-75.7],[90,-83.3]);B(oN);A(oS);B(eN);A(eS);
   return out;
 }
+// color del prado en un punto: el seco (b) entra de a poco en manchas irregulares. Antes cada cuadro de la malla tenía un solo color y se veían rayas en diagonal
+function pzPasto(a,b){
+  const A=pzCol(a),B=pzCol(b??a);
+  return(x,z)=>{const h=Math.sin(Math.round(x*50)*12.9898+Math.round(z*50)*78.233)*43758.5453,g=h-Math.floor(h); // azar fijo por punto: las piezas vecinas coinciden
+    const m=Math.sin(x*0.31+Math.sin(z*0.23)*1.7)*Math.sin(z*0.37-Math.sin(x*0.19+1.3)*1.9),k=b===undefined?0:clamp(0.3+m*0.55+(g-0.5)*0.3,0,1),f=0.9+m*0.07+(g-0.5)*0.12;
+    return A.map((v,i)=>lerp(v,B[i],k)*f);};
+}
 // prado u otra superficie curva: se corta en una malla de "paso" metros
 function pzMalla(mat,P,h,col,paso,col2){
-  if(SIN_DIBUJO)return;const V=P.map(p=>new THREE.Vector2(p[0],p[1]));if(THREE.ShapeUtils.isClockWise(V))V.reverse();
+  if(SIN_DIBUJO)return;const pinta=pzPasto(col,col2),V=P.map(p=>new THREE.Vector2(p[0],p[1]));if(THREE.ShapeUtils.isClockWise(V))V.reverse();
   for(const t of THREE.ShapeUtils.triangulateShape(V,[])){const T=t.map(i=>[V[i].x,V[i].y]),z0=Math.min(...T.map(p=>p[1])),z1=Math.max(...T.map(p=>p[1]));
     for(let z=Math.floor(z0/paso)*paso;z<z1;z+=paso){const F=pzFranja(T,0,1,z,z+paso);if(F.length<3)continue;const x0=Math.min(...F.map(p=>p[0])),x1=Math.max(...F.map(p=>p[0]));
-      for(let x=Math.floor(x0/paso)*paso;x<x1;x+=paso){const k=Math.sin(x*1.7+z*0.9)*Math.sin(z*1.3-x*0.6);pzPiso(mat,pzFranja(F,1,0,x,x+paso),h,col2&&k>0.25?col2:dimc(col,0.9+k*0.12));}}}
+      for(let x=Math.floor(x0/paso)*paso;x<x1;x+=paso)pzPiso(mat,pzFranja(F,1,0,x,x+paso),h,pinta);}}
 }
 function pzDibuja(){
   const C=PZC,Y=PZM.Y,YE=PZM.YE,YM=PZM.YM,A3=(p,y)=>[p[0],y,p[1]];

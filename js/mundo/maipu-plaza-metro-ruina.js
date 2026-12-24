@@ -9,6 +9,17 @@ function pzEscombros(x,y,z,r,n,R,choca,col){
   for(let i=0;i<n*0.18;i++){const a=R()*6.3,o=[x+(R()-0.5)*r,y+0.1+R()*0.2,z+(R()-0.5)*r];pzBarra("PZ_MET",o,[o[0]+Math.cos(a)*(0.3+R()*0.7),o[1]+R()*0.7,o[2]+Math.sin(a)*(0.3+R()*0.7)],0.011,0x5a3826);}
   if(choca)addBox(x,y-0.05,z,r*1.15,r*0.3+0.05,r*1.15,"f");
 }
+// bolsa de basura llena: panza que se aplasta en el suelo, pliegues que suben al nudo y normales suaves. No gasta azar: los pliegues salen de dónde está
+function pzBolsa(x,y,z,k,col,cae){
+  if(SIN_DIBUJO)return;
+  const n=16,F=[[0,0.72],[0.1,0.96],[0.32,1.04],[0.58,0.92],[0.8,0.62],[0.96,0.26],[1.04,0.1],[1.16,0.17],[1.24,0.12]],q=x*3.7+z*5.3,B=bat("PZ_LON@2.1"),b0=B.n,m=F.length,c=pzCol(col);
+  const P=(i,j)=>{const a=i/n*6.2832,[t,w]=F[clamp(j,0,m-1)],pl=1+(0.05+0.13*t)*Math.sin(a*5+q+t*1.5)+0.06*Math.sin(a*9-q),R=k*w*pl;return[x+Math.cos(a)*R+cae*t*t,y-0.02+k*1.1*t*(1+0.05*Math.sin(a*2+q)),z+Math.sin(a)*R*(0.86+0.1*Math.sin(q))];};
+  for(let j=0;j<m;j++)for(let i=0;i<=n;i++){
+    const p=P(i%n,j),a=P(i+0.5,j),b=P(i-0.5,j),d=P(i,j+1),e=P(i,j-1),u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[d[0]-e[0],d[1]-e[1],d[2]-e[2]],N=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]],l=Math.hypot(...N)||1,s=0.72+0.4*F[j][0]; // más oscura contra el suelo
+    pzV(B,p,N.map(g=>g/l),i/n*0.6,F[j][0]*0.3,c.map(g=>g*s));}
+  for(let j=0;j+1<m;j++)for(let i=0;i<n;i++){const a=b0+j*(n+1)+i,b=a+n+1;B.idx.p3(a,b,a+1);B.idx.p3(b,b+1,a+1);}
+  B.n+=m*(n+1);
+}
 // mancha sobre un muro inclinado o vertical: a,b arriba; c,d abajo (en el mismo orden), separada apenas
 function pzChorreo(k,a,b,c,d,n,col){const s=p=>[p[0]+n[0]*0.02,p[1]+n[1]*0.02,p[2]+n[2]*0.02],q=PZ_UV(k);pzP("PZ_DEC",[s(d),s(c),s(b),s(a)],col,[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]]);}
 // losa levantada: un pastelón partido en dos que se apoyan
@@ -56,7 +67,7 @@ function plazaRuina(){
   const papel=(x,y,z)=>{const g=r(0,6),k=r(0.1,0.24),c=Math.cos(g)*k,s=Math.sin(g)*k;pzPiso("PZ_LON",[[x-c,z-s],[x+s,z-c],[x+c,z+s],[x-s,z+c]],y+0.016,[0x9a968a,0x7f7a68,0x5f6c74,0x8a7250][R()*4|0]);};
   for(let i=0;i<170;i++){const x=r(64,134),z=r(-97,-38);if(enE(x,z,0.4))papel(x,YE,z);}
   for(let i=0;i<190;i++){const x=r(24,62),z=r(-158,-21);if(pzDentro(PZ_BORDE,x,z)&&pzSuelo(x,z)===Y&&pzSuelo(x+0.5,z)===Y)papel(x,Y,z);}
-  const bolsa=(x,y,z)=>{const k=r(0.22,0.4),c=R()<0.7?0x1c1e20:0x3a4650;pzBarra("PZ_LON",[x,y-0.02,z],[x,y+k*0.8,z],k,c,7,k*0.75);pzBarra("PZ_LON",[x,y+k*0.8,z],[x+r(-0.08,0.08),y+k*1.35,z],k*0.75,c,7,0.03);};
+  const bolsa=(x,y,z)=>{const k=r(0.22,0.4),c=R()<0.7?0x1c1e20:0x3a4650;pzBolsa(x,y,z,k,c,r(-0.08,0.08));};
   for(const [x,y,z,n] of [[84.6,YE,-43.2,5],[70.2,YE,-57.6,4],[46.4,Y,-75.6,5],[31.2,Y,-71.4,5],[59.4,Y,-33.6,6],[27,Y,-112,6],[90.6,YE,-78.8,4]])for(let i=0;i<n;i++)bolsa(x+r(-0.8,0.8),y,z+r(-0.7,0.7));
   for(const [x,y,z,g] of [[91.2,YE,-72.4,0.5],[77.2,YE,-39.8,0.1],[34.2,Y,-70.2,1.3]]){pzCaja("PZ_LON",x,y,z,1.9,0.12,0.85,g,0x5c5a50);pzCaja("PZ_LON",x+0.2,y+0.11,z,1.3,0.07,0.8,g+0.12,0x44524a);} // colchones
   // barrera de vallas arrastradas cerrando la escalera sur a medias
