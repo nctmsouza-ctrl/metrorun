@@ -1,5 +1,5 @@
 // Pruebas de los trajes por nivel (js/juego/trajes.js, trajes-fisica.js y probador.js). Abre el juego como archivo, sin servidor.
-// Uso: node tests/trajes.js [carga color agarre cuelga reparte primera nivel probador]
+// Uso: node tests/trajes.js [carga color agarre brazos cuelga reparte primera nivel probador]
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 const RAIZ = path.join(__dirname, '..'), URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?prueba';
 const VOC = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'];
@@ -53,6 +53,17 @@ const PRUEBAS = {
       } return d;
     }, VOC); await p.close();
     return { ok: !errs.length && r.casos > 300 && r.dentro === 0 && r.palma < 3 && r.muneca < 1.5, ...r, errores: errs };
+  },
+  // los brazos de la médica, enteros del ruedo de la manga al codo: el recorte de lo tapado los hundía casi 3 cm y se veían flacos y rotos
+  async brazos(b) {
+    const { p, errs } = await abrir(b), r = await p.evaluate(async () => {
+      const d = { vertices: 0, hundeMm: 0 };
+      for (let n = 1; n <= 4; n++) { await trajeCarga('medica', n); const c = trajeClave('medica', n), g = TRAJE.geo[c], o = geoPiel('medica'), L = _trajeEnsancha(o, TRAJE.piezas[c].userData.extras.cuerpo), Y = o.attributes.position.array, P = g.attributes.position.array, I = o.attributes.skinIndex.array, W = o.attributes.skinWeight.array;
+        for (let i = 0; i < Y.length / 3; i++) { let m = 0; for (let k = 1; k < 4; k++) if (W[i * 4 + k] > W[i * 4 + m]) m = k; if (!/^sh[LR]$/.test(o.userData.huesos[I[i * 4 + m]]) || Y[i * 3 + 1] > 1.065) continue;
+          d.vertices++; d.hundeMm = Math.max(d.hundeMm, +(1000 * Math.hypot(P[i * 3] - L[i * 3], P[i * 3 + 1] - L[i * 3 + 1], P[i * 3 + 2] - L[i * 3 + 2])).toFixed(1)); } }
+      return d;
+    }); await p.close();
+    return { ok: !errs.length && r.vertices > 500 && r.hundeMm < 3, ...r, errores: errs };
   },
   // lo que cuelga: corriendo, girando, saltando y deslizándose nunca se suelta, ni se estira, ni se dispara; y quieto se calma
   async cuelga(b) {

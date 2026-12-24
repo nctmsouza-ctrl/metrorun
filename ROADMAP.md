@@ -54,6 +54,6 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 - El mapa viejo de grilla sigue siendo el que abre `npm start` sin `MAPA_PRUEBA=real`.
 
 ## Espera a Matías
-- Estación final y seguro al morir. Jugar a Osvaldo antes de seguir con Marcela y Ximena.
+- Estación final. Jugar a Osvaldo antes de seguir con Marcela y Ximena.
 - Inicio: tono, amenaza visible y música.
 - Botín: ¿sale poco, justo o demasiado?

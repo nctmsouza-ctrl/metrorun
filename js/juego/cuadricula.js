@@ -9,11 +9,11 @@ function crearCuadricula(ancho,alto,medida,bolsillo=[0,0]){
   const lados=(id,r)=>{const m=medida(id);return r?[m[1],m[0]]:[m[0],m[1]];};
   const toca=(p,x,y,w,h)=>{const [a,b]=lados(p.id,p.r);return p.x>=0&&p.x<x+w&&p.x+a>x&&p.y<y+h&&p.y+b>y;};
   const dentro=(x,y,w,h)=>x>=0&&y>=0&&x+w<=ancho&&y+h<=alto;
-  // primer lugar libre, de arriba a abajo; girada solo si derecha no cabe
+  // primer lugar libre, de arriba a abajo; girada solo si derecha no cabe. El bolsillo se ocupa al final, cuando ya no queda otro lugar
   function hueco(L,id){
-    for(const r of medida(id)[0]===medida(id)[1]?[0]:[0,1]){
+    for(const usa of bolsillo[0]>0?[false,true]:[true])for(const r of medida(id)[0]===medida(id)[1]?[0]:[0,1]){
       const [w,h]=lados(id,r);
-      for(let y=0;y+h<=alto;y++)for(let x=0;x+w<=ancho;x++)if(!L.some(p=>toca(p,x,y,w,h)))return{x,y,r};
+      for(let y=0;y+h<=alto;y++)for(let x=0;x+w<=ancho;x++)if((usa||x+w<=ancho-bolsillo[0]||y+h<=alto-bolsillo[1])&&!L.some(p=>toca(p,x,y,w,h)))return{x,y,r};
     }
     return null;
   }

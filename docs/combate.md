@@ -6,6 +6,7 @@
 - **Munición (por jugar, 2026-12-20):** una salida rinde cerca del doble, la mochila carga más del doble y pesa menos por bala, el taller saca dos tercios más por el mismo costo, y los enemigos sueltan del calibre que más te falta. En red, **Y** le pasa munición del arma que tiene en la mano el compañero a menos de 3 m (`CONFIG.pasar`); desde la mochila se elige cuál. El servidor revisa distancia y estado, pero no que quien da la tenga: la mochila vive en cada PC. Cuentas: `node tests/municion.js`.
 - Aire: el filtro se gasta afuera y se rellena en PM-01.
 - Al caer se queda en el suelo y un compañero lo levanta (F, E o mando); caído se arrastra.
+- **Al morir (por jugar, 2026-12-23):** solo se conserva lo del bolsillo seguro, de 6 casillas (3×2, `CONFIG.inventario.bolsillo`). Lo demás, también el chaleco y las armas puestas, queda en la bolsa donde caíste (una sola: morir de nuevo borra la anterior); al recogerla vuelve a sus ranuras. El tubo, la pistola y las dos armas de la vocación no se pierden, pero vuelven sin munición de reserva. Nivel, trajes y habilidades no se tocan. Código: `soltarBolsa` y `recogerBolsa` en `ciclo-aire.js`.
 - Muerte en ragdoll, sangre y señal de tiro a la cabeza. Barra de vida solo en jefes.
 - Sigilo por toques con Z. Las pisadas no las oyen los enemigos.
 - **Infección por mordida (por jugar):** los golpes de las Pesadillas y las mordidas de jefes pueden infectar. Etapa 1, vista distorsionada; 2 (a los 3 min), 35 % más gasto de aire; 3 (a los 7 min), pierdes vida de a poco. En PM-01 no avanza. El antídoto (raro, en farmacias y cajas militares) la detiene 4 min; **solo la enfermería en nivel 3 la cura**. Al morir vuelve a la etapa 1. La decide el servidor; se guarda con la partida.
@@ -16,9 +17,6 @@
 - **Revivir:** lo hace un compañero. Si nadie te rescata, vuelves caminando desde el refugio.
 - **Taller:** nivel 1 repara, nivel 2 hace munición con chatarra y pólvora, nivel 3 pone mejoras (mira, cargador, silenciador).
 - Mochila con peso.
-
-## Por decidir
-- Seguro al morir: qué se conserva.
 
 ## Dónde
 - Infección: `js/juego/infeccion.js`, `infeccion-vista.js`; números en `CONFIG.infeccion`.

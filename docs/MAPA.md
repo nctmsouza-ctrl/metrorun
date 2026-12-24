@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 118 KB, 1245 líneas
+## js/config.js — 119 KB, 1246 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -92,7 +92,7 @@ _colores de pantalla de la franja a la altura y (1 arriba, -1 abajo): los mismos
 ## js/mundo/cielo.js — 16 KB, 309 líneas
 _columna de humo de un incendio lejano, en la dirección dir (plano x,z): se ensancha y se deshace al subir_
 
-## js/mundo/tormenta.js — 4 KB, 63 líneas
+## js/mundo/tormenta.js — 4 KB, 64 líneas
 _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metros del borde_
 `TORMENTA:6` `DIA:9` `cuanto:12` `puntito:17` `nube:22` `mueve:31` `aplicar:39`
 
@@ -108,9 +108,9 @@ _B: la luz pareja del lugar (colores de pantalla): el mismo ajuste que hace tool
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
 `AIRE:9` `SUBE_GLSL:48` `AIRE_L:55` `airePuntos:56` `AIRE_V:57` `airePrepara:61`
 
-## js/core/postproceso.js — 19 KB, 227 líneas
+## js/core/postproceso.js — 21 KB, 240 líneas
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
-`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:113` `qCfg:119` `activeRainCount:120` `setQuality:121` `elegirCalidad:131` `mkRT:133` `resizePost:143` `pass:170` `renderPost:172`
+`POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:152` `pass:179` `renderPost:181`
 
 ## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
 _id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
@@ -1111,9 +1111,9 @@ _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa:
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
 `TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tableroUsar:94`
 
-## js/juego/intro.js — 10 KB, 115 líneas
+## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
-`INT_:10` `INT_RELOJ:17` `INT_DURA:18` `introAbre:23` `introLugar:25` `INT_LARGO:28` `introVa_m:30` `introEn:36` `INT_BENG:41` `introCaeEn:43` `introElias:48` `introCae:54` `introUsar:61` `introLimpia:66` `introTermina:67` `introCerco:69` `introPaso:80` `INT_COME:99` `introPiensa:101`
+`INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_BENG:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
 
 ## js/juego/intro-jefes.js — 19 KB, 228 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
@@ -1194,9 +1194,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500` `continuaTexto:524`
 
-## js/juego/ciclo-aire.js — 15 KB, 233 líneas
+## js/juego/ciclo-aire.js — 16 KB, 248 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:111` `reaparecer:125` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:200`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:117` `reaparecer:140` `columnaLuz:150` `BALIZA:158` `updBaliza:161` `BOLSA:166` `ponerBolsa:175` `hudAire:191` `updCiclo:215`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1274,9 +1274,9 @@ _m: las dos manos por igual_
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
 `MANOJ:8` `TOPE:22` `esqueleto:24` `marco:27` `quita:31` `GEO:44` `geo:45` `viste:51` `cierra:75` `pone:90` `piso:97` `cuerpo:102` `toma:110` `agarra:130` `postura:135` `mueve:140`
 
-## js/juego/jefe-tendido-vista.js — 30 KB, 363 líneas
+## js/juego/jefe-tendido-vista.js — 31 KB, 365 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
-`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:152` `tenPisa:203` `tendidoAnima:212` `tenCuelga:316` `tenLatigo:319` `tendidoBorra:332` `tendidoCae:335` `tendidoCaidos:340` `tendidoProbar:352` `tendidoPrecarga:361`
+`TEN_PIEL:10` `TENV:11` `TEN_HUESOS:13` `TEN_PATAS:16` `TEN_PIE:18` `TEN_GRUPO:26` `TEN_CUERNO:27` `TEN_LARGO:28` `tendidoTrae:30` `tendidoViste:40` `jefxEsqueleto:51` `tenLuces:56` `tenHilo:63` `tenOye:74` `tendidoSuena:75` `tendidoImpacto:103` `tendidoRevienta:113` `tendidoRayo:120` `tenPega:132` `tenPies:152` `tenPisa:203` `tendidoAnima:212` `tenCuelga:316` `tenLatigo:319` `tendidoBorra:334` `tendidoCae:337` `tendidoCaidos:342` `tendidoProbar:354` `tendidoPrecarga:363`
 
 ## js/juego/jefe-ahogado-vista.js — 22 KB, 252 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
@@ -1353,7 +1353,7 @@ _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": 
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
 `INT_JEFE_DE:6` `INT_ES:7` `INT_LIDER:8` `INT_RUNNER:11` `INT_NOTA_LIDER:16` `INT_LISTA:17` `INT_CUERPO:20` `INT_FLAIL:27` `INT_HACE:30` `INT_PASO_T:36` `introCuaVa:38` `introCuaUno:45` `introListos:51` `introCuaPon:57` `introCuaDonde:64` `introCuadrilla:65` `INT_OFICIO:88` `introNotas:93` `introTablero:94` `introTabMias:117` `introNotaPinta:128` `introCredencial:136`
 
-## js/juego/intro-cuerpos.js — 22 KB, 210 líneas
+## js/juego/intro-cuerpos.js — 23 KB, 211 líneas
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 `CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:52` `cineLleva:72` `cineYo:87` `cineMiraA:121` `cineMeParo:126` `cineElisa:146`
 
@@ -1361,21 +1361,25 @@ _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 _una bengala: vara y dos halos_
 `INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:22` `introCenizaMueve:28` `INT_RAYOS:34` `introRelampago:35` `introJeringa:37` `introAparato:46` `introCredCuelga:60`
 
-## js/juego/intro-muertes.js — 15 KB, 136 líneas
-_el cuerpo colgando, volando o arrastrado: su postura de siempre, más el gesto, más cuánto se vuelca (hacia ade_
-`INT_LUZ_FIN:9` `INT_SUELTA:10` `introVuelca:14` `introSueltaCuerpo:18` `INT_MUERTE:24` `introTiroDe:73` `INT_GRAVEDAD:75` `introArmaCae:76` `introMuertesFuera:88` `INT_MUERTE_CAM:90` `INT_MUERTE_SUENA:113` `introSangra:119` `INT_MANO:121` `introAgarres:122` `introMuerte:132`
+## js/juego/intro-cielo.js — 6 KB, 60 líneas
+_cuánto manda: toda en la cinemática; corriendo, se apaga con la distancia_
+`INT_CIELO:6` `introCieloVa:8` `introAmbiente:15` `introVitrales:27` `introNubes:29` `introCharco:53`
 
-## js/juego/intro-prologo.js — 10 KB, 112 líneas
+## js/juego/intro-tierra.js — 2 KB, 27 líneas
+_n terrones desde un punto. f: con cuánta fuerza (m/s) · dx, dz: hacia dónde se van más · g: tamaño_
+`INT_TIERRA:5` `introTierra:7` `introTierraMueve:14` `introTierraFuera:26`
+
+## js/juego/intro-muertes.js — 19 KB, 152 líneas
+_un resorte: lo que cuelga llega tarde a lo que lo mueve. w: qué tan firme · z: cuánto se amortigua_
+`INT_LUZ_FIN:9` `INT_SUELTA:10` `introVuelca:16` `introSueltaCuerpo:23` `INT_MUERTE:29` `introTiroDe:82` `INT_GRAVEDAD:84` `introArmaCae:85` `introMuertesFuera:97` `introLug:102` `INT_MUERTE_TOMAS:107` `INT_MUERTE_SUENA:129` `introSangra:135` `INT_MANO:137` `introAgarres:138` `introMuerte:148`
+
+## js/juego/intro-prologo.js — 10 KB, 113 líneas
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
-`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:76` `introCaeCam:82` `introCorrenCam:87` `INT_TIT:92` `introTitulo:93` `introBronce:98` `INT_TAMBOR:99` `introPrologoSuena:100`
+`INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
 
-## js/juego/intro-cine.js — 25 KB, 186 líneas
+## js/juego/intro-cine.js — 26 KB, 188 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `introTomaCae:44` `INT_PRENDE:51` `INT_SUELO:53` `introLuces:54` `introCosas:71` `introGesto:100` `INT_CERCA:107` `introLente:108` `introMira:109` `introSuena:170`
-
-## js/juego/intro-video.js — 4 KB, 44 líneas
-_lo que se dice encima del video: [s del video, texto]_
-`IV_:7` `INT_CINE_VIDEO:9` `introVideoVa:12` `introVideoCarga:18` `introVideo:26`
+`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
@@ -1455,9 +1459,9 @@ _parte un texto en renglones de hasta w px_
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:175` `pasar:177` `tomarTodo:190` `usar:197` `dejar:204` `ordenar:211` `tomar:212` `suelta:213` `girar:214` `poner:222` `arrastrar:255` `fabricar:303` `cursorEn:306` `mover:314` `aceptar:347` `FLECHAS:360` `mando:379`
 
-## js/core/bucle.js — 7 KB, 144 líneas
+## js/core/bucle.js — 7 KB, 145 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:70` `prepararRefugio:77` `frame:93`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:71` `prepararRefugio:78` `frame:94`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

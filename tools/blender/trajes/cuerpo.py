@@ -164,6 +164,7 @@ def recetas(v, nivel, H, S, V, X, Y, Z):
     if nivel == 3 and v in TINTE3: p(G, TINTE3[v])
     if nivel == 3 and v == "cantante": p((S < 0.2) & (V > 0.5) & (Z > 0.95) & (Z < 1.4), "#a19e95")
     if nivel == 4:
+        if v == "medica": G = G & ~((X < -0.15) & (Z > 0.994) & (Z < 1.043))   # la cruz del brazalete sigue verde: se borraba al pintar de blanco la manga
         if v in TINTE4: p(G, *TINTE4[v])
         p(piernas & (S < 0.35) & (V < 0.75) & ~G, "#25272b")
     return o

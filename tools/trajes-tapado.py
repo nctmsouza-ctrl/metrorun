@@ -47,6 +47,12 @@ def encima(J, ic, m, chico):
         q &= d
     return np.unique(ic[q])
 
+def brazo_entero(J, c):
+    """el brazo de la médica se ve entre la manga corta y el guante, y pegado al cuerpo queda bajo el ruedo de la túnica: la medida lo toma por tela que asoma y lo hundía hasta 28 mm (brazo flaco y roto).
+    Del ruedo de la manga para abajo no se hunde, y el antebrazo no se quita más que bajo su pieza"""
+    H = np.array(J["hc"])[lee(J["dc"], np.uint8)]; y = lee(J["out"][0], np.float32).reshape(-1, 3)[:, 1]; hombro = np.isin(H, ("shL", "shR"))
+    c = c.copy(); c[(hombro | np.isin(H, ("elL", "elR"))) & (y < 1.1)] &= 8; c[hombro & (y < 1.07)] = 0; return c
+
 def mide(J, tela=None):
     """tela: triángulos del cuerpo que cuentan como pieza. Devuelve vis, asoma y hondo (cuánto asoma, m) por postura y triángulo del cuerpo; area en reposo; cubre: una pieza lo tapa entero en reposo"""
     ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); it = lee(J["it"], np.uint32).reshape(-1, 3).astype(int)
@@ -106,5 +112,6 @@ if __name__ == "__main__":
         if m is not None:   # otra pasada con la túnica como tapa: la chaqueta de abajo no asoma por ella. A la túnica no se le quita ni se le hunde nada: al levantar el brazo quedaría rota
             m, chico = m; c2, p2, _, _ = tapado(J, b, m); ic = lee(J["ic"], np.uint32).reshape(-1, 3).astype(int); q = np.ones(nv, bool); q[ic[m | chico].ravel()] = False; c[q] = (c[q] | c2[q]) & 8 | np.maximum(c[q] & 7, c2[q] & 7); c[ic[m].ravel()] = 0; p = max(p, p2)
             c[encima(J, ic, m, chico)] |= 8
+            c = brazo_entero(J, c)
         c = np.r_[c, np.zeros(nv % 2, np.uint8)]
         (c[::2] | c[1::2] << 4).astype(np.uint8).tofile(ruta); print(f"{f}: asomaban {p:.0f} cm² · se quitan {n} de {t} triángulos")

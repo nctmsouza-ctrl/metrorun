@@ -39,7 +39,7 @@ function introEmpezar(resume){ // la llama startGame
   Object.assign(INT,{fase:0,t:0,T:0,lento:0,seg:-1,corre:0,tecla:0,voto:"",pide:0,corrio:false,corte:0,caidas:0,lleg:-1,listo:null,prueba:va&&introPide()==="prueba"});INT.dichas.clear();
   MISR.intro=INT.p;
   if(!va)return;
-  introVideoCarga();introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
+  introAbre(INT.p);RUBEN_RADIO.inicio=0; // Rubén espera a que termine
   if(!enRed){const q=introLugar(0);respawnAt(q.x,q.y,q.z,q.giro);cam.fx=q.x;cam.fy=q.y+1.3;cam.fz=q.z;}
 }
 function introRed(r){
@@ -211,7 +211,7 @@ function updIntro(dt){
     }
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);
-  introVideo(cine&&p.fase===F.cine);introFiltros(cine);
+  introFiltros(cine);
   if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar
 }
 const introPrimero=()=>red.jugadores.reduce((m,j)=>Math.min(m,j.id),Infinity);

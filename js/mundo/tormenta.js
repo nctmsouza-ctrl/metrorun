@@ -45,6 +45,7 @@ const TORMENTA=(function(){
     if(k<0.004){GR.o.visible=VE.o.visible=false;return;}
     const E=typeof CICLO!=="undefined"?CICLO.estado:{dia:0,tarde:0};
     tmp.copy(NOCHE).lerp(DIA,E.dia);if(E.tarde)tmp.lerp(_arenaTarde,E.tarde*0.5);
+    introNiebla(tmp,dt); // la noche de «El filtro» (intro-cielo.js)
     scene.fog.color.lerp(tmp,0.85*k);scene.background.copy(scene.fog.color);
     const dens=Math.max(scene.fog.density,lerp(scene.fog.density,C.densidad,k));
     scene.fog.density=dens;if(typeof GFU!=="undefined")GFU.fogD.value=dens;
