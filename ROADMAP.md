@@ -38,7 +38,7 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 13. Intro de partida nueva «El filtro» (2026-12-20): cinemática con los cinco jefes (rehecha el 2026-12-22: prólogo, tiempo congelado, una muerte propia para cada runner, título) y huida del Templo a PM-01 guiada por Rubén; por jugar (`?intro`; `docs/refugio-y-campana.md`).
 14. Antes de la vocación (2026-12-21): eliges mujer u hombre y nombre, y Rubén te da la vocación y el traje en PM-01; por jugar (`docs/personajes.md`).
 15. Reacción a los disparos (2026-12-21): criaturas y jefes se doblan, quedan heridos donde pega la bala, tropiezan y pierden partes; por jugar (`docs/enemigos.md`).
-16. Radio de Rubén que reacciona (2026-12-21): jefe cerca, poco filtro, compañero caído y comentarios contados; por jugar (`docs/personajes.md`).
+16. Radio de Rubén que reacciona (2026-12-21): jefe cerca, poco filtro, compañero caído y comentarios contados; por jugar (`docs/personajes.md`). Voz, boca y gestos de Rubén, Catalina y Nacho en la primera hora (2026-12-24): por escuchar.
 17. Personaje propio (2026-12-22): cada uno guarda los suyos y entra con ellos a cualquier partida, también como invitado; por jugar (`docs/red.md`).
 18. Gente del lore con cuerpo propio (2026-12-22): runners caídos, Los Topos y las tres comunidades, 42 personas sin repetir modelo; por jugar (`docs/personajes.md`).
 19. Manos con dedos y abatidos con peso (2026-12-22): agarre propio por arma, arrastre, reanimación y pararse; por jugar (`docs/personajes.md`).
@@ -47,7 +47,6 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 21. Sombra de contacto y aire con volumen en todo el mapa (2026-12-23): por jugar (`docs/arte-y-sonido.md`). Luz que rebota en todos los interiores (2026-12-23): por jugar, mismo doc. Piel, tela y ojos de personajes y criaturas (2026-12-23): por jugar (`docs/personajes.md`). Primera persona con cuerpo, y gestos al curarse y recargar (2026-12-23): por jugar (`docs/personajes.md`).
 22. Ambiente vivo en todo el mapa (2026-12-23): viento con ráfagas, cables que se mecen, ceniza, papeles y charcos que salpican; por jugar (`docs/arte-y-sonido.md`). Comunidades que recuerdan: trueque, ayuda o ataque según lo que hiciste (2026-12-23): por jugar (`docs/enemigos.md`). Conversar con respuestas y aliarse o romper con Osvaldo, de Bomberos (2026-12-24): por jugar (`?mision=osvaldo`; `docs/enemigos.md`). Eventos al azar en la calle: rescates, emboscadas y llamados por radio (2026-12-23): por jugar (`docs/enemigos.md`).
 23. Ganas de volver (2026-12-24): cierre de cada salida, racha, lo que falta poco y las doce historias de «Lo pendiente»; por jugar (`docs/refugio-y-campana.md`).
-24. Voz, boca y gestos de Rubén, Catalina y Nacho en la primera hora (2026-12-24): por escuchar (`docs/personajes.md`).
 
 ## Pendientes chicos
 - Munición en red: el servidor cuenta cada tiro, pero lo que se recoge lo declara cada PC (solo se limita el ritmo; `docs/red.md`).
