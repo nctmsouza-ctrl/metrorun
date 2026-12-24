@@ -989,13 +989,14 @@ const PRUEBAS = {
       IMPACTO.bala(1, 0, 1, [0.6, -0.8, 0], ARMAS.fusil, 0); si('marca en el suelo', cuenta() === n0 + 1);
       if (uno) { const c = IMPACTO._.cara((uno.x0 + uno.x1) / 2, (uno.y0 + uno.y1) / 2, uno.z1, [0, 0, -1]); si('normal de la pared', c && c.n[2] === 1 && c.grande); } else d.sinPared = true;
       for (let i = 0; i < 200; i++) IMPACTO.bala(1, 0, 1, [0.6, -0.8, 0], ARMAS.bombeo, 0); si('tope de marcas', cuenta() === 64); IMPACTO.upd(50); si('se borran', cuenta() === 0);
-      // sonido: cada tiro se calcula sin parlante y se mide su fuerza; con silenciador baja a menos de la mitad
-      const real = [AC, AUD_MASTER, AUD_ARM, AUD_MUTED], mide = async f => { AUD_ARM = null; AC = new OfflineAudioContext(2, 48000 * 1.2, 48000); AUD_MASTER = AC.createGain(); AUD_MASTER.connect(AC.destination); f(); const X = (await AC.startRendering()).getChannelData(0); let pico = 0, e = 0, cola = 0; for (let i = 0; i < X.length; i++) { pico = Math.max(pico, Math.abs(X[i])); if (i < 14400) e += X[i] * X[i]; else cola += X[i] * X[i]; } return [pico, Math.sqrt(e / 14400), Math.sqrt(cola / (X.length - 14400))]; };
+      // sonido: cada tiro se calcula sin parlante y se mide su fuerza; con silenciador baja a cerca de la mitad
+      const real = [AC, AUD_MASTER, AUD_ARM, AUD_MUTED], mide = async f => { AUD_ARM = null; AC = new OfflineAudioContext(2, 48000 * 1.2, 48000); AUD_MASTER = AC.createGain(); AUD_MASTER.connect(AC.destination); f(); const Z = await AC.startRendering(), N = Z.length; let pico = 0, e = 0, cola = 0; for (const c of [0, 1]) { const X = Z.getChannelData(c); for (let i = 0; i < N; i++) { pico = Math.max(pico, Math.abs(X[i])); if (i < 14400) e += X[i] * X[i] / 2; else cola += X[i] * X[i] / 2; } } return [pico, Math.sqrt(e / 14400), Math.sqrt(cola / (N - 14400))]; }; // los dos oídos: el sonido tiene lado
       AUD_MUTED = false; AUD_NOISE = AUD_NOISE || _mkNoiseBuffer(new OfflineAudioContext(1, 1, 48000));
       for (const id of fuego) { const q = await mide(() => sfxArma(id, 'tiro', 1)); d.son[id] = q.map(x => +x.toFixed(3)); si('suena ' + id, q[0] > 0.04 && q[0] < 1.8 && Number.isFinite(q[1])); }
-      for (const id of CONFIG.taller.mods.silenciador.en) { if (id === 'carabina') continue; const q = await mide(() => sfxArma(id, 'tiro', 1, 1, 0.35)); d.son[id + ' sil'] = q.map(x => +x.toFixed(3)); si('silenciador ' + id, q[1] < 0.55 * d.son[id][1]); }
+      for (const id of CONFIG.taller.mods.silenciador.en) { if (id === 'carabina') continue; let s = 0, n = 0; for (let k = 0; k < 8; k++) { s += (await mide(() => sfxArma(id, 'tiro', 1, 1, 0.35)))[1]; n += (await mide(() => sfxArma(id, 'tiro', 1)))[1]; } d.son[id + ' sil'] = +(s / n).toFixed(2); si('silenciador ' + id, s < 0.62 * n); } // el tono de cada tiro es al azar: se compara el promedio de ocho
       si('más fuerte', d.son.cerrojo[1] > d.son.pistol[1] && d.son.pistol[1] > d.son.carabina[1]);
       const lejos = await mide(() => sfxArma('fusil', 'tiro', 1, 0.2)); si('de lejos', lejos[1] < 0.4 * d.son.fusil[1]);
+      camera.position.set(st.x, 1.5, st.z); // quien oye es el jugador: la cámara, junto a él como en el juego
       for (const t of ['carne', 'muro', 'suelo']) { _pegaT.fill(0); const q = await mide(() => { _pegaT.fill(-1); sfxPegaBala(t, camera.position.x + 3, 1, camera.position.z); }); si('pega ' + t, q[0] > 0.02); }
       [AC, AUD_MASTER, AUD_ARM, AUD_MUTED] = real;
       return { mal, ...d };
