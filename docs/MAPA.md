@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 127 KB, 1312 líneas
+## js/config.js — 127 KB, 1313 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1202,9 +1202,9 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
 `puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSuena:271` `puertaCerca:328`
 
-## js/juego/hud.js — 24 KB, 531 líneas
+## js/juego/hud.js — 25 KB, 542 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
-`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500` `continuaTexto:524`
+`ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `hudLugar:284` `hudVentana:290` `wT:294` `wS:295` `hudArma:308` `hud:324` `togglePanel:371` `ajustesVer:389` `syncAudioUI:398` `DIST:448` `ponerDist:449` `elegirDist:450` `POST_INP:455` `ajusteFabrica:464` `AJUSTE_FABRICA:473` `lockPtr:510` `startGame:511` `continuaTexto:535`
 
 ## js/juego/ciclo-aire.js — 16 KB, 248 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
@@ -1437,7 +1437,7 @@ _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
 `misionPide:6` `redMisiones:10` `misionSuceso:39` `misionJuego:58` `updMisionesRed:63`
 
-## js/core/escenas.js — 20 KB, 568 líneas
+## js/core/escenas.js — 20 KB, 561 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:52` `applyAtmosphere:78` `attachActorsTo:103` `normalizeId:116` `register:121` `unregister:153` `resolveList:163` `getColliders:167` `queryBoxes:171` `getInteractables:186` `persistState:190` `runWithFade:205` `switchImmediate:229` `go:252` `respawn:260` `update:270` `addMetroCollider:333` `block:344` `buildMetroOnce:370`
 
@@ -1449,7 +1449,7 @@ _mal: fue un error. Al continuar no hay formulario: va en el botón. A quien ent
 _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva aplicados, no la hora en que llegó:_
 `OTRO_MAX_ADIVINA:10` `OTRO_SUAVES:12` `otroLetrero:14` `redOtrosLista:24` `redOtrosEstado:47` `otroMuestra:62` `updOtros:84`
 
-## js/juego/inicio-escena.js — 19 KB, 216 líneas
+## js/juego/inicio-escena.js — 20 KB, 221 líneas
 _lugar de cada vocación en la formación: x, z y giro (0 = de frente a la cámara)_
 
 ## js/juego/habilidades-libro.js — 8 KB, 98 líneas
@@ -1475,9 +1475,9 @@ _sin nada: el del jugador, con lo que lleva. Con voc, traje y arma: el que se es
 _se apaga la luz un momento, y sales con el traje puesto_
 `OFICIO:5` `muestra:17` `abrir:25` `cerrar:32` `pone:37` `oficioInstalar:62` `updOficio:67`
 
-## js/juego/tablero-vista.js — 9 KB, 105 líneas
-_parte un texto en renglones de hasta w px_
-`TABV:5` `TAB_DICE:8` `TABLERO:10` `ficha:16` `dibuja:24` `abrir:33` `cerrar:39` `tableroElige:51` `tableroSuceso:55` `tableroInstalar:61` `tabRenglones:72` `tableroPinta:73` `tableroMapa:86` `updTablero:96`
+## js/juego/tablero-vista.js — 10 KB, 110 líneas
+_cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás_
+`TABV:5` `TAB_DICE:8` `TABLERO:13` `ficha:19` `dibuja:27` `abrir:37` `cerrar:43` `tableroElige:55` `tableroSuceso:59` `tableroInstalar:65` `tabRenglones:76` `tableroPinta:77` `tableroMapa:91` `updTablero:101`
 
 ## js/juego/inventario-vista.js — 26 KB, 425 líneas
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
