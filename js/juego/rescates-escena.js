@@ -29,7 +29,7 @@ function rescPaciente(C,q){
   g.position.set(C.x,q.y,C.z);scene.add(g);
   const K=iniciarPose(crearCuerpo("trabajador")),e=Object.assign(nuevoEstado(),{onGround:true,face:0,pface:0});K.tiende=true;K.gunM.scale.setScalar(1e-4);trajePone(K,1);
   RESE.g={g,s,cil,l,K,e,tapa:-1,t:0};
-  LS.push(RESE.luz={x:C.x+RESE_FAROL[0],y:q.y+0.5,z:C.z+RESE_FAROL[1],col:0xffc88a,k:1.9,in:true,off:true});
+  LS.push(RESE.luz={x:C.x+RESE_FAROL[0],y:q.y+0.5,z:C.z+RESE_FAROL[1],col:0xffc88a,k:2.8,in:true,off:true});
   return g;
 }
 // la sábana, desde v (0: la cara tapada) hasta los pies. Al correrla se arruga en el borde
@@ -145,7 +145,9 @@ function resePose(q,s,K){
   const sube=q.f===RESC_FASE.adios&&q.trato==="hora"?suave(clamp((q.t2-2.6)/1,0,1))*(1-suave(clamp((q.t2-6)/0.8,0,1))):0,mira=q.f===RESC_FASE.adios&&!q.trato?1:0;
   // las manos sobre él; al taparlo van del pecho hacia la cabeza. Cuando pregunta, levanta la vista
   const p=sube*suave(clamp((q.t2-3.2)/2.6,0,1));
-  K.gesto={para:true,w:1,P:{spRX:-0.34-0.12*sube,chRX:-0.26+0.03*Math.sin(t*1.6),hdRX:-0.34+0.42*mira,hdRZ:0.05,shLX:0.85+0.25*sube,elL:0.35,shLZ:0.1+0.3*p,shRX:0.8+0.3*sube,elR:0.4,shRZ:-0.1+0.3*p}};
+  // mientras la buscan, las manos trabajan en él: ajusta, se detiene, vuelve
+  const at=q.f===RESC_FASE.espera?Math.max(0,Math.sin(t*0.85)):0,m=at*Math.sin(t*5.3),n=at*Math.sin(t*5.3+1.1);
+  K.gesto={para:true,w:1,P:{spRX:-0.34-0.12*sube,chRX:-0.26+0.03*Math.sin(t*1.6),hdRX:-0.34+0.42*mira,hdRZ:0.05,shLX:0.85+0.25*sube+0.09*m,elL:0.35+0.16*m,shLZ:0.1+0.3*p,shRX:0.8+0.3*sube-0.11*n,elR:0.4-0.2*n,shRZ:-0.1+0.3*p}};
 }
 function reseCuadro(dt){ // lo llama updRescates
   const q=RESCV.p.q.medica;if(!q)return;
