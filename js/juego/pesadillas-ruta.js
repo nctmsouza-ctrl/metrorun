@@ -64,7 +64,13 @@ function pesDerecho(e,x,z){
   return pesRecta(e,e.x,e.z,e.x+dx*k,e.z+dz*k)&&(d>30||!tapado(e.x+dx*k,e.y+0.9,e.z+dz*k,x,e.y+0.9,z));
 }
 // camino a (x,z): quiebres [[x,z]...] y si llega. El borde de la ventana cuenta como salida cuando la meta queda más lejos
-function pesTraza(e,x,z){RUT.fin=Infinity;return rutTraza(e,x,z).next().value;}
+// De una vez y con tablas propias: puede haber una búsqueda larga a medias (RUT.en) y compartirlas la dejaría dando vueltas para siempre
+let RUT_YA=null;
+function pesTraza(e,x,z){
+  const n=RUT.N*RUT.N,m=RUT.max*8+9,{g,f,s,k,hf,hk,fin}=RUT;RUT_YA||(RUT_YA={g:new Float32Array(n),f:new Int32Array(n),s:new Uint32Array(n),k:0,hf:new Float32Array(m),hk:new Int32Array(m)});
+  Object.assign(RUT,RUT_YA,{fin:Infinity});
+  try{return rutTraza(e,x,z).next().value;}finally{RUT_YA.k=RUT.k;Object.assign(RUT,{g,f,s,k,hf,hk,fin});}
+}
 function* rutTraza(e,x,z){
   const {c,R,N,g:G,f:F,s:S}=RUT,tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));const alt=M.alt,CC=cuerpoClase(e);
   const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0,al=Math.max(4,Math.ceil((e.r+1.2)/c)); // al: a cuántas celdas de una presa arrimada al muro se da por llegado

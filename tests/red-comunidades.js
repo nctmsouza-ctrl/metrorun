@@ -45,7 +45,8 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     // el mapa grande y el chico, con ellos ahí
     await A.evaluate(() => { BM.on = true; drawBigMap(); BM.on = false; }); prueba('guardado', await A.evaluate(() => { saveSession(); const g = redGuardado().alijo.com; return g && g.bomberos[0] >= 36; }), 1);
     // cae al lado: lo levanta uno de ellos
-    J(0).ciclo[3] = 1; J(0).avisoDesmayo = false; await hasta('cae', () => !!J(0).caida); J(0).ciclo[3] = 0;
+    for (let k = 0; k < 12; k++) { const a = e.g.rotation.y + k * 0.524, x = e.x - Math.sin(a) * 2.4, z = e.z - Math.cos(a) * 2.4; if (await A.evaluate(q => !tapado(...q) && !eOverlap({ r: 0.4, h: 1.8, y: 0.2 }, q[3], q[5]), [e.x, e.y + 1.2, e.z, x, e.y + 1.2, z])) { pon(J(0), x, z); break; } } // del mismo lado del muro
+    await wait(500); J(0).ciclo[3] = 1; J(0).avisoDesmayo = false; await hasta('cae', () => !!J(0).caida); J(0).ciclo[3] = 0;
     await pag(A, 'A está en el suelo', () => st.inmovil); await hasta('lo levantan', () => !J(0).caida, 40000); await pag(A, 'A sabe quién fue', () => _t.some(t => /^TE LEVANTÓ .+ · BOMBEROS$/.test(t))); prueba('levanta', !J(0).st.inmovil, await A.evaluate(() => _t.slice(-3)));
     // B les dispara: se acaba para los dos
     await ir(B, J(1), 6); F.bomberos[0] = 40; J(1).golpes.push([e.id, e.max * 0.6, 0, 1, 1, 0, 0]); for (const p of [A, B]) await pag(p, 'los dos ven la pelea', () => COM_RED.ira[0] === 0); await hasta('disparan', () => w.hum.c[0].gr[0].est === 'combate');

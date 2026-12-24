@@ -61,7 +61,7 @@ function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.p
 /* ---- quién ---- uno que no haya salido, de una comunidad que quede lejos: así no hay dos iguales a la vista */
 function calQuien(C,x,z){
   const L=[];
-  COMUNIDADES.forEach((c,ci)=>{if(comGente(ci)&&Math.hypot(c.cfg.x-x,c.cfg.z-z)>250)for(const cu in CONFIG.gente[c.cfg.id])if(!C.vistos.includes(cu))L.push([ci,cu]);});
+  COMUNIDADES.forEach((c,ci)=>{if(comGente(ci)&&Math.hypot(c.cfg.x-x,c.cfg.z-z)>250)for(const cu in CONFIG.gente[c.cfg.id])if(!C.vistos.includes(cu)&&cu!==comLider(ci))L.push([ci,cu]);});
   if(!L.length){if(!C.vistos.length)return null;C.vistos.length=0;return calQuien(C,x,z);}
   const [ci,cu]=L[simRnd()*L.length|0];C.vistos.push(cu);
   return{ci,cu,

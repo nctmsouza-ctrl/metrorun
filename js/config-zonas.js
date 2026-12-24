@@ -3,7 +3,7 @@
    Una misión son pasos en orden, y al final se vuelve donde quien la pidió:
      junta    recoger todos los puntos de "que", en cualquier orden. ola: cuántas Pesadillas despierta ese punto
      aguanta  prender algo con E y quedarse cerca "dura" s mientras llegan oleadas. Si se van todos, se apaga y hay que prenderlo de nuevo
-   prop: mueble que se ve (modelos/prop_*.glb) · sale: por dónde llegan. Todos los puntos están a ras de calle: tests/zonas.js revisa que se llegue a pie.
+   prop: mueble que se ve (modelos/prop_*.glb) · esc: su tamaño (1: el del modelo). Nunca encima de un mueble de saqueo ni metido en un muro (tests/zonas.js) · sale: por dónde llegan. Todos los puntos están a ras de calle: tests/zonas.js revisa que se llegue a pie.
    Script clásico: va justo después de config.js. */
 "use strict";
 CONFIG.zonas={
@@ -28,42 +28,42 @@ CONFIG.zonas={
         pide:"Con una camilla y vendas no hago milagros. En la clínica de urgencia de 5 de Abril quedó un esterilizador. Tráiganme lo que falta para echarlo a andar.",
         pasos:[
           {t:"junta",dice:"Eso es. Ahora el esterilizador, en Procedimientos. Hace ruido: que alguien cuide la puerta.",que:[
-            {id:"instrumental",nombre:"INSTRUMENTAL",prop:"botiquin",x:97,y:0.2,z:46,giro:-1.57,ola:2},
-            {id:"bateria",nombre:"BATERÍA DEL EQUIPO DE RAYOS",prop:"bateria",x:97,y:0.2,z:42,giro:-1.57},
+            {id:"instrumental",nombre:"INSTRUMENTAL",prop:"botiquin",x:97.45,y:0.2,z:45.4,giro:-1.57,ola:2},
+            {id:"bateria",nombre:"BATERÍA DEL EQUIPO DE RAYOS",prop:"bateria",x:96.4,y:0.2,z:42,giro:-1.57},
             {id:"agua",nombre:"AGUA DESTILADA",prop:"bidones",x:96.4,y:0.2,z:30.3,giro:0,ola:3}]},
-          {t:"aguanta",nombre:"PRENDER EL ESTERILIZADOR",prop:"compresor",x:97.1,y:0.2,z:38,giro:-1.57,r:14,dura:45,n:4,sale:[[97,21],[85,24],[109,24]],
+          {t:"aguanta",nombre:"PRENDER EL ESTERILIZADOR",prop:"compresor",x:97.85,y:0.2,z:38.45,giro:-1.57,r:14,dura:45,n:4,sale:[[97,21],[85,24],[109,24]],
             dice:"Está subiendo la presión. No lo dejen solo.",listo:"Listo, ya está frío. Tráiganmelo, y vuelvan enteros."}],
         fin:"Mira qué brillo. Con esto coso sin pedir perdón. Denme los materiales y armo la sala.",da:{antibiot:2,venda:3}},
       {de:"medica",nombre:"Cadena de frío",
         pide:"La infección se cura con suero, y el suero vive en frío. En el centro médico de Chacabuco, donde yo trabajaba, quedó todo guardado. El refrigerador está en la urgencia de City Point.",
         pasos:[
           {t:"junta",dice:"No los agiten. Falta el refrigerador: la urgencia de City Point. Hay que dejarlo enfriar antes de moverlo.",que:[
-            {id:"suero",nombre:"SUERO DE LA FARMACIA",prop:"suero",x:-12.7,y:0.15,z:-163.9,giro:0,ola:3},
-            {id:"ampollas",nombre:"AMPOLLAS",prop:"remedios",x:-32.8,y:0.15,z:-162.9,giro:0,ola:2},
-            {id:"fichas",nombre:"FICHAS DE PACIENTES",prop:"archivador",x:-46.4,y:0.15,z:-131.2,giro:0,ola:3}]},
-          {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",prop:"generador",x:-58,y:0.15,z:-90,giro:0,r:14,dura:60,n:5,sale:[[-46,-98],[-70,-98],[-58,-104]],
+            {id:"suero",nombre:"SUERO DE LA FARMACIA",prop:"suero",x:-14.2,y:0.15,z:-163.6,giro:0,ola:3},
+            {id:"ampollas",nombre:"AMPOLLAS",prop:"remedios",x:-32.5,y:0.15,z:-164.4,giro:0,ola:2},
+            {id:"fichas",nombre:"FICHAS DE PACIENTES",prop:"archivador",x:-47.6,y:0.15,z:-131.65,giro:1.57,ola:3}]},
+          {t:"aguanta",nombre:"PRENDER EL REFRIGERADOR",prop:"generador",x:-58,y:0.15,z:-90,giro:0,esc:0.5,r:14,dura:60,n:5,sale:[[-46,-98],[-70,-98],[-58,-104]],
             dice:"Tiene que llegar a cuatro grados. Aguanten.",listo:"Cuatro grados. Tráiganlo cerrado, por lo que más quieran."}],
         fin:"Perdí a mucha gente por no tener esto. Hoy no. Denme los materiales y lo conecto.",da:{antibiot:4,antidoto:2}}
     ],
     taller:[
       {de:"mecanico",nombre:"Fuerza bruta",
-        pide:"¿Quieres balas? Necesito prensa, y la prensa quiere motor. Quedó uno en los talleres donde me encontraron. ¡Y el generador del teatro, ese es una joya!",
+        pide:"¿Quieres balas? Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. Con eso despertamos el generador del teatro, ¡ese es una joya!",
         pasos:[
-          {t:"junta",dice:"¡Buena! Ahora el generador, en la boletería del teatro. Pruébenlo ahí mismo, no me traigan un cacho.",que:[
-            {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:46,y:0.2,z:96,giro:0.4,ola:3},
-            {id:"matrices",nombre:"MATRICES",prop:"herramientas",x:-50.88,y:0.15,z:-75.58,giro:0,ola:2},
-            {id:"fusibles",nombre:"FUSIBLES",prop:"fusibles",x:193.57,y:0.15,z:-53.16,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"PRENDER EL GENERADOR",prop:"generador",x:48.9,y:0.2,z:-186.3,giro:0,r:14,dura:50,n:5,sale:[[31,-191],[67,-175],[30,-179]],
+          {t:"junta",dice:"¡Buena! Ahora el generador: está en la boletería del teatro, al fondo del pasillo blanco que da a Chacabuco. Pruébenlo ahí mismo, no me traigan un cacho.",que:[
+            {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:44.05,y:0.2,z:95.55,giro:1.57,ola:3},
+            {id:"matrices",nombre:"MATRICES",prop:"herramientas",x:-51.33,y:0.15,z:-77.08,giro:-1.57,ola:2},
+            {id:"fusibles",nombre:"FUSIBLES",prop:"fusibles",x:192.22,y:0.15,z:-52.71,giro:1.57,ola:2}]},
+          {t:"aguanta",nombre:"PRENDER EL GENERADOR",prop:"generador",x:47.4,y:0.2,z:-186.15,giro:0,esc:0.5,r:14,dura:50,n:5,sale:[[31,-191],[67,-175],[30,-179]],
             dice:"¡Escúchalo, escúchalo! Ya, pero que no se lo coman.",listo:"¡Parejito! Tráiganlo, que yo despejo el banco."}],
         fin:"Con esto la chatarra sale con punta. Pásenme los materiales y lo dejo andando.",da:{polvora:6,scrap:10}},
       {de:"mecanico",nombre:"Medio milímetro",
         pide:"Para miras y silenciadores hay que medir fino. En la bóveda del banco hay un torno chico, y en el juzgado guardan armas de evidencia. Yo no dije nada.",
         pasos:[
           {t:"junta",dice:"Falta la caja del juzgado. Hay que cortarla, y el corte se escucha en todo Maipú.",que:[
-            {id:"torno",nombre:"TORNO CHICO",prop:"taller",x:212.94,y:0.15,z:-132.13,giro:0,ola:3},
-            {id:"lentes",nombre:"LENTES",prop:"cajon",x:308.2,y:0.3,z:-90.7,giro:0,ola:2},
-            {id:"acero",nombre:"ACERO BUENO",prop:"carrete",x:257.58,y:0.2,z:-95.98,giro:0,ola:3}]},
-          {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:369.15,y:0.2,z:-178.27,giro:0,r:14,dura:60,n:6,sale:[[380,-159],[367,-159],[354,-186]],
+            {id:"torno",nombre:"TORNO CHICO",prop:"taller",x:212.04,y:0.15,z:-131.53,giro:3.14,ola:3},
+            {id:"lentes",nombre:"LENTES",prop:"cajon",x:308.5,y:0.3,z:-90.7,giro:1.57,ola:2},
+            {id:"acero",nombre:"ACERO BUENO",prop:"carrete",x:258.33,y:0.2,z:-97.33,giro:-1.57,ola:3}]},
+          {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[380,-159],[367,-159],[354,-186]],
             dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen todo y vuelvan calladitos."}],
         fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,plates:1}}
     ],
@@ -72,20 +72,20 @@ CONFIG.zonas={
         pide:"El tren anda, pero anda a ciegas. Necesito aceite, los planos de la línea y un cambio de vía. Y bencina: cerca de la Plaza hay un estanque con bomba.",
         pasos:[
           {t:"junta",dice:"Muy bien, jóvenes. Ahora la bomba de bencina. Es ruidosa, así que uno llena y los demás miran.",que:[
-            {id:"aceite",nombre:"ACEITE",prop:"bidones",x:195.46,y:0.15,z:-63.17,giro:0,ola:2},
-            {id:"planos",nombre:"PLANOS DE LA LÍNEA",prop:"bitacora",x:304.1,y:0.3,z:-93,giro:0,ola:3},
-            {id:"cambio",nombre:"PALANCA DE CAMBIO",prop:"palanca",x:234.09,y:0.2,z:-92.75,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"BOMBEAR LA BENCINA",prop:"combustible",x:188.69,y:0.2,z:-112.11,giro:0,r:14,dura:50,n:5,sale:[[171,-111],[175,-99],[175,-123]],
+            {id:"aceite",nombre:"ACEITE",prop:"bidones",x:194.41,y:0.15,z:-62.57,giro:3.14,ola:2},
+            {id:"planos",nombre:"PLANOS DE LA LÍNEA",prop:"bitacora",x:306.05,y:0.3,z:-93.6,giro:0,ola:3},
+            {id:"cambio",nombre:"PALANCA DE CAMBIO",prop:"palanca",x:232.74,y:0.2,z:-92.3,giro:1.57,ola:2}]},
+          {t:"aguanta",nombre:"BOMBEAR LA BENCINA",prop:"combustible",x:190.19,y:0.2,z:-111.66,giro:-1.57,r:14,dura:50,n:5,sale:[[171,-111],[175,-99],[175,-123]],
             dice:"Va subiendo. Treinta años esperando pasajeros, puedo esperar esto.",listo:"Estanque lleno. Vuelvan con cuidado, por favor."}],
         fin:"Con esto llego hasta la otra estación. Denme los materiales y engancho el carro.",da:{bencina:2}},
       {de:"maquinista",nombre:"Voz en el túnel",
         pide:"Más allá de Del Sol hay gente que comercia, pero no abren si uno no avisa. Necesito una radio que atraviese la tierra. En el juzgado y en el Mercado quedan piezas.",
         pasos:[
           {t:"junta",dice:"Falta probarla. Arriba, en el Mercado, donde la señal es limpia. Hagan una llamada larga.",que:[
-            {id:"radio",nombre:"RADIO DEL JUZGADO",prop:"radio",x:384.84,y:0.2,z:-181.85,giro:0,ola:3},
-            {id:"baterias",nombre:"BATERÍAS",prop:"bateria",x:364.7,y:0.2,z:-226.96,giro:0,ola:3},
-            {id:"antena",nombre:"CABLE DE ANTENA",prop:"carrete",x:301.75,y:0.2,z:-138.1,giro:0,ola:2}]},
-          {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",prop:"electronica",x:332.77,y:0.2,z:-271.66,giro:0,r:14,dura:60,n:6,sale:[[344,-288],[353,-280],[332,-289]],
+            {id:"radio",nombre:"RADIO DEL JUZGADO",prop:"radio",x:386.64,y:0.2,z:-182.15,giro:0,ola:3},
+            {id:"baterias",nombre:"BATERÍAS",prop:"bateria",x:365,y:0.2,z:-225.91,giro:0,ola:3},
+            {id:"antena",nombre:"CABLE DE ANTENA",prop:"carrete",x:301.75,y:0.2,z:-136.6,giro:3.14,ola:2}]},
+          {t:"aguanta",nombre:"LLAMAR A LA OTRA ESTACIÓN",prop:"electronica",x:331.27,y:0.2,z:-272.71,giro:1.57,r:14,dura:60,n:6,sale:[[344,-288],[353,-280],[332,-289]],
             dice:"Aquí Plaza de Maipú. Aquí Plaza de Maipú. Sigan llamando.",listo:"Contestaron. Contestaron, jóvenes. Bajen a contarme."}],
         fin:"Creí que éramos los únicos. Denme los materiales y salgo con el carro grande.",da:{bencina:2,circuit:6}}
     ]

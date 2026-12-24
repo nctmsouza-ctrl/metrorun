@@ -38,12 +38,20 @@ function rastroHoja(cual){
 }
 function rastroArma(){
   const G=RASTV.g=new THREE.Group(),m=(c,r=0.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r}),pon=(g,geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=o.receiveShadow=true;g.add(o);return o;};
+  // la linterna de examen que dejó prendida al lado de cada papel: resplandor frío, sin sumar luces a la escena
+  const brillo=(c,o)=>({map:glowTex,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:o,fog:false}),halo=new THREE.SpriteMaterial(brillo(0xcfe4ff,0.6)),charco=new THREE.MeshBasicMaterial(brillo(0xcfe4ff,0.4)),foco=new THREE.MeshStandardMaterial({color:0x222222,emissive:0xdcebff,emissiveIntensity:1.6}),negro=m(0x1c1f22,0.5);
+  const linterna=(g,x,y,z)=>{pon(g,new THREE.CylinderGeometry(0.022,0.026,0.13,12),negro,x,y+0.065,z);const f=pon(g,new THREE.SphereGeometry(0.03,12,8),foco,x,y+0.145,z);f.castShadow=false;const s=new THREE.Sprite(halo);s.position.set(x,y+0.16,z+0.03);s.scale.setScalar(0.9);g.add(s);};
+  const plano=(g,w,x,y,z,rx)=>{const o=pon(g,new THREE.PlaneGeometry(w,w),charco,x,y,z,rx);o.castShadow=o.receiveShadow=false;};
+  // gotas de sangre en el piso, más juntas donde se detuvo
+  const roja=m(0x5c1812,0.55),R=aRand(977);
+  for(const {sangre:L} of RSC_.quienes.medica.pistas)if(L)for(let i=1;i<L.length;i++){const [a,y,b]=L[i-1],[c,,d]=L[i],n=Math.ceil(Math.hypot(c-a,d-b)/0.55);
+    for(let k=0;k<n;k++){const t=k/n,w=0.035+R()*0.06;pon(G,new THREE.CircleGeometry(w,10),roja,lerp(a,c,t)+(R()-0.5)*0.3,y+0.025+k%3*0.002,lerp(b,d,t)+(R()-0.5)*0.3,-Math.PI/2).scale.y=1+R();}}
   RSC_.quienes.medica.pistas.forEach((q,i)=>{
     const g=new THREE.Group(),h=new THREE.PlaneGeometry(i===1?0.085:0.2,i===1?0.115:0.27);g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro;G.add(g);
-    if(q.muro){pon(g,h,rastroHoja(2),0,0,0.006,0,0,0.05);const c=m(0xb8b09a);for(const [x,y] of [[-0.08,0.13],[0.08,0.125]])pon(g,new THREE.PlaneGeometry(0.07,0.025),c,x,y,0.009,0,0,x*6);return;}
-    pon(g,h,rastroHoja(i),0,0.012,0,-Math.PI/2,0,0.2);
+    if(q.muro){pon(g,h,rastroHoja(2),0,0,0.006,0,0,0.05);const c=m(0xb8b09a);for(const [x,y] of [[-0.08,0.13],[0.08,0.125]])pon(g,new THREE.PlaneGeometry(0.07,0.025),c,x,y,0.009,0,0,x*6);plano(g,0.9,0,0,0.012,0);linterna(g,0.32,-q.y+0.15,0.12);return;}
+    pon(g,h,rastroHoja(i),0,0.012,0,-Math.PI/2,0,0.2);linterna(g,i?0.24:-0.2,0,-0.06);plano(g,0.8,0,0.02,0,-Math.PI/2);
     if(i===0){const v=m(0xb9c4c0,0.25);for(let k=0;k<3;k++)pon(g,new THREE.CylinderGeometry(0.011,0.011,0.06,10),v,0.17+k*0.035,0.012,-0.06+k*0.05,Math.PI/2,0,k*0.7);pon(g,new THREE.CylinderGeometry(0.005,0.005,0.14,8),m(0x23324a,0.5),-0.02,0.018,0.1,Math.PI/2,0,1.1);}
-    else{const b=m(0xb5a994),s=m(0x5c2018);for(let k=0;k<3;k++){pon(g,new THREE.TorusGeometry(0.045+k*0.006,0.017,8,18),b,-0.17-k*0.03,0.018,-0.05+k*0.06,Math.PI/2,0,0);if(k<2)pon(g,new THREE.CircleGeometry(0.03,12),s,-0.13-k*0.05,0.037,-0.02+k*0.05,-Math.PI/2);}pon(g,new THREE.BoxGeometry(0.4,0.008,0.05),b,-0.02,0.006,-0.14,0,0.3);}
+    else{const b=m(0xb5a994),s=m(0x5c2018);for(let k=0;k<3;k++){pon(g,new THREE.TorusGeometry(0.06+k*0.008,0.024,8,18),b,-0.17-k*0.03,0.018,-0.05+k*0.06,Math.PI/2,0,0);if(k<2)pon(g,new THREE.CircleGeometry(0.05,12),s,-0.13-k*0.05,0.037,-0.02+k*0.05,-Math.PI/2);}pon(g,new THREE.BoxGeometry(0.4,0.008,0.05),b,-0.02,0.006,-0.14,0,0.3);}
   });
   scene.add(G);
 }
