@@ -30,6 +30,7 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 
 ## Acabado general (2026-12-22, por jugar)
 - **Sin foto no es liso:** todo material sin textura lleva grano, manchas y aspereza dispareja solo (`js/core/acabado.js`); `m.userData.liso=true` lo evita. Cajas hechas por código: `cajaBisel(w,h,d)`, no `BoxGeometry`; hormigón roto: `rocaGeo`.
+- **Asfalto mojado (2026-12-24, por jugar):** la calzada brilla a manchas: su rugosidad sale de `img/tex/asfalto-rough.webp` y el número que manda es el de `suelos-fotos.js` (0.55), no el de `nivel.js`. Para poner una foto en una textura de `derivePBR` se usa `texFoto` (`texturas.js`): cambiarle solo `image` falla en la tarjeta y la foto no se ve.
 - **Suelos encimados:** `ACAB_CAPA` dice cuál queda debajo; un suelo nuevo se agrega ahí.
 - **Sombras:** la fina (personas y objetos) llega a unos 60 m; la de la ciudad sigue hasta 340 m (`CONFIG.mundo.sombraLejos`, luz negra `sunF`, `sombras.js`).
 - **Reflejos:** `js/core/entorno.js` rehace el cielo reflejado cada cuarto de hora del juego.

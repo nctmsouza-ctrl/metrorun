@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 121 KB, 1276 líneas
+## js/config.js — 122 KB, 1278 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -73,9 +73,9 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
-## js/mundo/texturas.js — 17 KB, 340 líneas
+## js/mundo/texturas.js — 17 KB, 346 líneas
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
-`mkCanvas:5` `nearest:6` `repeat:7` `TX_HUMO:19` `TX_FOGON:24` `TX_CONE:28` `TX_PUDDLE:45` `glow:60` `ANISO:69` `smoothT:70` `blobs:78` `speck:90` `crack:97` `TX_CONC:105` `TX_PAVE:122` `TX_TILE:132` `TX_GRND:146` `TX_ASPH:159` `_pbrHash:168` `_pbrNoise:172` `derivePBR:178` `mkPBRPair:229` `loadImgTex:236` `PBR_ASPH:248` `PBR_CONC:249` `PBR_PAVE:250` `PBR_GRND:251` `PBR_TILE:252` `TX_BARK:253` `PBR_BARK:254` `PBR_METRO_OPTS:255` `TX_LEAF:269` `TX_SPLASH:297` `TX_PROPS:308` `TX_PROPS2:317` `TX_WIN_HD:326`
+`mkCanvas:5` `nearest:6` `repeat:7` `TX_HUMO:19` `TX_FOGON:24` `TX_CONE:28` `TX_PUDDLE:45` `glow:60` `ANISO:69` `smoothT:70` `blobs:78` `speck:90` `crack:97` `TX_CONC:105` `TX_PAVE:122` `TX_TILE:132` `TX_GRND:146` `TX_ASPH:159` `_pbrHash:168` `_pbrNoise:172` `derivePBR:178` `mkPBRPair:229` `loadImgTex:236` `texFoto:249` `PBR_ASPH:253` `PBR_CONC:254` `PBR_PAVE:255` `PBR_GRND:256` `PBR_TILE:257` `TX_BARK:258` `PBR_BARK:259` `PBR_METRO_OPTS:260` `TX_LEAF:275` `TX_SPLASH:303` `TX_PROPS:314` `TX_PROPS2:323` `TX_WIN_HD:332`
 
 ## js/mundo/nivel.js — 6 KB, 116 líneas
 _excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)_
@@ -652,7 +652,7 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:86`
 
-## js/mundo/suelos-fotos.js — 2 KB, 20 líneas
+## js/mundo/suelos-fotos.js — 3 KB, 21 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
 
@@ -876,17 +876,17 @@ _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:136` `_noiseBurst:152` `sfx:168` `updAudio:312`
 
-## js/core/audio-lugar.js — 4 KB, 49 líneas
+## js/core/audio-lugar.js — 4 KB, 50 líneas
 _quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara_
-`AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:21` `audDesde:31` `audLuego:35` `audLugares:37` `AUD_BAJA_T:39` `audBaja:40` `AUD_OIDO:44` `audAturde:46`
+`AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:22` `audDesde:32` `audLuego:36` `audLugares:38` `AUD_BAJA_T:40` `audBaja:41` `AUD_OIDO:45` `audAturde:47`
 
 ## js/core/audio-armas.js — 17 KB, 171 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:152` `SFX_PEGA:157` `sfxPegaBala:164`
 
-## js/core/audio-muestras.js — 11 KB, 151 líneas
+## js/core/audio-muestras.js — 11 KB, 152 líneas
 _criaturas_
-`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:48` `MUE_VOZ_M:63` `mueQuejido:64` `muePaso:69` `mueBotin:75` `MUE_TIRO:78` `MUE_CARGA:82` `MUE_FIERRO:83` `MUE_FILO:84` `muePasoArma:85` `muePegaBala:86` `mueArma:92` `mueLugar:112` `mueAmbiente:121` `mueCuerpo:133` `updMuestras:147`
+`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:64` `mueQuejido:65` `muePaso:70` `mueBotin:76` `MUE_TIRO:79` `MUE_CARGA:83` `MUE_FIERRO:84` `MUE_FILO:85` `muePasoArma:86` `muePegaBala:87` `mueArma:93` `mueLugar:113` `mueAmbiente:122` `mueCuerpo:134` `updMuestras:148`
 
 ## js/juego/estado.js — 6 KB, 108 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_

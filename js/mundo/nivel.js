@@ -100,12 +100,12 @@ const floor=new THREE.Mesh(
   new THREE.MeshStandardMaterial({
     map:asphalt,
     normalMap:PBR_ASPH.normalMap,
-    normalScale:new THREE.Vector2(1.05,1.05),
-    // asfalto mojado, casi espejo, como en la Alfa: ahí la foto img/tex/asfalto-rough.webp nunca llegaba a la tarjeta de video.
-    // Para un asfalto más seco y con charcos: roughnessMap:PBR_ASPH.roughnessMap y roughness:1
-    roughness:0,
+    normalScale:new THREE.Vector2(0.75,0.75),
+    // asfalto mojado a manchas: donde se junta agua brilla liso y donde no, apenas. Estos números valen hasta que llega la foto de la calzada: después manda suelos-fotos.js
+    roughnessMap:PBR_ASPH.roughnessMap,
+    roughness:0.55,
     metalness:0.08,
-    envMapIntensity:1.35
+    envMapIntensity:1.5
   })
 );
 floor.rotation.x=-Math.PI/2;

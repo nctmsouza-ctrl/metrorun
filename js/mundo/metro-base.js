@@ -124,7 +124,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
     if(pbr)M.set("p:"+kind,pbr);
     if(_isHttp&&TEX_FILE[kind]){
       const im=new Image();
-      im.onload=()=>{t.image=im;t.needsUpdate=true;if(pbr)derivePBR(im,Object.assign({size:512},po),pbr);if(kind==="tile"&&pbr&&TEX_FILE.tileRough){const rm=new Image();rm.onload=()=>{pbr.roughnessMap.image=rm;pbr.roughnessMap.needsUpdate=true;};rm.src=TEX_FILE.tileRough;}};
+      im.onload=()=>{t.image=im;t.needsUpdate=true;if(pbr)derivePBR(im,Object.assign({size:512},po),pbr);if(kind==="tile"&&pbr&&TEX_FILE.tileRough){const rm=new Image();rm.onload=()=>texFoto(pbr.roughnessMap,rm,512);rm.src=TEX_FILE.tileRough;}};
       im.onerror=()=>{};im.src=TEX_FILE[kind];
     }
     M.set(k,t);return t;
