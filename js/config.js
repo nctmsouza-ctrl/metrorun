@@ -939,7 +939,7 @@ const CONFIG = {
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
   jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
-    vida: 4600, vidaPorJugador: 0.7, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
+    vida: 4600, vidaPorJugador: 0.5, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, // mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
     tras: { martinete: 1, piston: 0.8, carga: 0.9, barrido: 0.9, vuela: 1.2, sostiene: 0.8, agarre: 0.75, cornea: 1, remata: 1.1, rieles: 0.8, puertas: 1 }, // s que queda expuesto después de cada ataque (el resto: recupera)

@@ -140,6 +140,7 @@ popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   }
 // suma XP a un progreso; true si subió de nivel
 function sumarXP(pg,n){pg.xp+=n;let up=false;while(pg.xp>=need(pg.lvl)){pg.xp-=need(pg.lvl);pg.lvl++;up=true;}return up;}
+function xpTotal(p=prog){let n=p.xp;for(let l=1;l<p.lvl;l++)n+=need(l);return n;} // toda la que lleva juntada
 function addXP(n){
   const antes=trajeDeNivel(prog.lvl);
   if(sumarXP(prog,n)){st.hp=hpMax();

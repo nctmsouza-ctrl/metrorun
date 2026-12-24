@@ -972,9 +972,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:45` `rubenComenta:50` `RUBEN_RUMBOS:53` `rubenDonde:54` `rubenViene:63` `rubenReta:72` `rubenCaido:82` `rubenAmbiente:94` `rubenAtento:104`
 
-## js/juego/combate.js — 26 KB, 566 líneas
+## js/juego/combate.js — 26 KB, 567 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:142` `addXP:143` `CC_:153` `DG_:154` `THREAT:155` `threatDanger:156` `campAlert:159` `patrolEnemy:164` `updateCampGroups:177` `campTarget:184` `directorBudget:193` `spawnEnemy:206` `groundYAt:207` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:291` `wander:305` `separateEnemies:317` `dibujarEnemigo:336` `updLights:354` `ss:389` `updZone:393` `lvSprite:406` `lvColor:426` `HBMAT:427` `spawnZombieAt:430` `spawnMob:466` `removeEnemy:478` `repartirHorda:480` `updCamps:493` `pensarEnemigos:523` `updCombat:537`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:142` `xpTotal:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:218` `moveEnemy:225` `hitEnemy:240` `killEnemy:272` `premioEnemigo:292` `wander:306` `separateEnemies:318` `dibujarEnemigo:337` `updLights:355` `ss:390` `updZone:394` `lvSprite:407` `lvColor:427` `HBMAT:428` `spawnZombieAt:431` `spawnMob:467` `removeEnemy:479` `repartirHorda:481` `updCamps:494` `pensarEnemigos:524` `updCombat:538`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -1252,9 +1252,9 @@ _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su na
 _en el refugio de un aliado el aire es limpio (aire.js)_
 `DLG:8` `dlgGuardado:12` `DLG_SI:26` `DLG_HAZ:33` `dlgAlianza:45` `comRompe:50` `comCaeLider:58` `DLG_VOTA:59` `dlgInicio:63` `dlgFin:68` `dlgPone:70` `dlgElige:78` `dlgCuenta:88` `dlgUsar:99` `dlgPaso:119` `socPaso:132` `socSale:151` `socIr:169` `socActua:177` `DLG_PRUEBA:193`
 
-## js/core/red-ciclo.js — 13 KB, 210 líneas
+## js/core/red-ciclo.js — 14 KB, 215 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:161`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:165`
 
 ## js/core/red-duelo.js — 9 KB, 174 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1283,9 +1283,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `hudLugar:284` `hudVentana:290` `wT:294` `wS:295` `hudArma:308` `hud:324` `togglePanel:371` `ajustesVer:389` `syncAudioUI:398` `DIST:448` `ponerDist:449` `elegirDist:450` `POST_INP:455` `ajusteFabrica:464` `AJUSTE_FABRICA:473` `lockPtr:510` `startGame:511` `continuaTexto:535`
 
-## js/juego/ciclo-aire.js — 17 KB, 257 líneas
+## js/juego/ciclo-aire.js — 17 KB, 256 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:75` `segundoAliento:84` `soltarBolsa:94` `recogerBolsa:115` `reaparecer:139` `columnaLuz:149` `BALIZA_XZ:158` `updBaliza:168` `BOLSA:175` `ponerBolsa:184` `hudAire:200` `updCiclo:224`
+`cicloEmpezar:17` `cicloGuardar:26` `mochilaPoner:38` `mochilaCantidad:39` `RADIO_NIVEL:42` `radioAire:44` `cicloSalir:59` `cicloLlegar:65` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:114` `reaparecer:138` `columnaLuz:148` `BALIZA_XZ:157` `updBaliza:167` `BOLSA:174` `ponerBolsa:183` `hudAire:199` `updCiclo:223`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1458,7 +1458,7 @@ _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toqu
 _un rombo; en el mapa grande, con el nombre_
 `PENV:5` `pendHace:6` `pendInstalar:10` `pendSuceso:20` `pendMapa:31` `updPend:38` `pendPizarra:47` `pendPinta:56`
 
-## js/juego/salida.js — 7 KB, 92 líneas
+## js/juego/salida.js — 8 KB, 92 líneas
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:56` `salTrae:66` `salidaMuestra:71` `updSalida:87`
 

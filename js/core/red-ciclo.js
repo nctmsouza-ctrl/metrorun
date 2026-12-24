@@ -120,6 +120,10 @@ function cicloUsar(w,j,[que,accion,dato],js){
     }
     return true;
   }
+  if(que==="ciclo"){ // el bono de volver al refugio (salidaCierra). No más que lo que da la mejor racha sobre lo ganado en esta salida, y una vez
+    if(accion==="bono"&&!w.duelo&&dato>0){j.xpAlijo=(j.xpAlijo||0)+Math.min(dato,Math.ceil(Math.max(0,xpTotal(j.prog)-(j.xpSale??Infinity))*(CONFIG.base.bonoRegreso.xp+VOL_.racha.paga*VOL_.racha.topeMax)));j.xpSale=Infinity;}
+    return true;
+  }
   if(que==="pasa"){municionPasa(w,j,accion,dato,js);return true;}
   if(que==="hab"){habServidor(w,j,accion,dato,js);return true;}
   if(que==="aire"){ // el compresor de la calle: una vez por jugador y por salida
@@ -165,6 +169,7 @@ function redPasoCiclo(w,js,dt){
       const s=j.st,[peso,ahogo,,desmayo,chaleco]=j.ciclo;
       j.armadura=chaleco||0;if(!j.arm)j.arm=armNueva();
       s.peso=Math.min(1,peso);s.regen=ahogo?AIRE_.ahogo.estamina:1;
+      if(!s.pm&&j.xpPm!==false)j.xpSale=xpTotal(j.prog);j.xpPm=!!s.pm; // con cuánta XP salió, para el bono de volver
       if(s.pm&&j.comp)j.comp.clear(); // volvió al refugio: la próxima salida los tiene todos
       infeccionPaso(j,dt);
       j.esperaCura=Math.max(0,(j.esperaCura||0)-dt);

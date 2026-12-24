@@ -2,11 +2,13 @@
    No salta ni pone nada a mano: camina, pelea y usa todo con teclas. En cada vuelta mira cómo va la partida y decide qué sigue, así una muerte no corta la prueba. Va después de pies.js y nav.js. Lo maneja hora.js. */
 window.HORA = (() => {
   const H = { L: [], fallas: [], T: 0, etapa: '', golpes: 0, dano: 0, caidas: 0, voc: 'ingeniero', sigueA: 0 }; // sigueA: id del jugador al que acompaña; 0: hace la misión
-  let hp = st.hp, caido = false, dicho = ''; const ult = [];
+  let hp = st.hp, caido = false, dicho = ''; const ult = []; let sube = null;
   const P = v => [st.x, st.y, st.z].map(v => +v.toFixed(1)).join(), di = (...x) => H.L.push([Math.round(H.T), ...x].join(' ')), falla = (que, d = '') => { H.fallas.push({ que, d, T: Math.round(H.T), etapa: H.etapa, pos: P() }); di('FALLA', que, d, 'en', P()); };
   const uso = () => useCur ? String(typeof useCur.txt === 'function' ? useCur.txt() : useCur.txt) : '', A = () => AVZ.a, medica = () => RESCV.p.q.medica, carga = () => misionCarga(players[0]);
   window.cadaCuadro = () => {
-    H.T += 1 / 30; const d = hp - st.hp; if (Math.abs(d) > 1) { ult.push(H.T.toFixed(1) + 's ' + Math.round(hp) + '→' + Math.round(st.hp)); if (ult.length > 6) ult.shift(); } if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
+    H.T += 1 / 30; const d = hp - st.hp; if (-d > 15) sube = { T: H.T, de: hp }; else if (d > 15 && sube && H.T - sube.T < 0.4 && Math.abs(st.hp - sube.de) < 1.5) { falla('la vida se llenó de mentira', Math.round(sube.de) + '→' + Math.round(hp)); sube = null; }
+    if (d > 30 && H.etapa !== 'huida') di('golpe fuerte', Math.round(d), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 16).map(e => e.variant + (e.pes ? ':' + e.pes.acc : e.ari ? ':' + e.ari.acc : '') + '@' + Math.round(Math.hypot(e.x - st.x, e.z - st.z))).join(' '));
+    if (Math.abs(d) > 1) { ult.push(H.T.toFixed(1) + 's ' + Math.round(hp) + '→' + Math.round(st.hp)); if (ult.length > 6) ult.shift(); } if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
     if (st.inmovil && !caido) { caido = true; H.caidas++; di('CAE', P(), H.etapa, 'vida', Math.round(st.hp), 'antes', ult.join(', '), 'cerca', enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 14).map(e => e.variant).join()); } else if (!st.inmovil) caido = false;
     const r = RADIO.va ? RADIO.va.quien + ': ' + RADIO.va.texto : ''; if (r !== dicho) { dicho = r; if (r) di(r.slice(0, 90)); }
   };
@@ -126,6 +128,7 @@ window.HORA = (() => {
     async voto() { const T = AVZ.C.tablero; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
     async sigue() { // acompaña: va donde esté el otro y pelea
       const o = otros.get(H.sigueA) || [...otros.values()][0]; if (!o) { await corre(2); return; } const pm = !!o.s.pm;
+      if (pm && !enPM() && Math.hypot(CIERRE.boca.x - st.x, CIERRE.boca.z - st.z) > 60) { await aire(); return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // el otro cayó y vuelve desde PM-01: lo espera donde está
       if (pm !== !!enPM()) return enPM() ? E.sale() : E.entra(); const X = A().accesos?.find(c => c.vida <= 0 && Math.hypot(c.q.x - st.x, c.q.z - st.z) < 4.5 && Math.abs(st.y) < 3); if (X) return void await viaja(AVZ.C.tablero.x, 0.17, AVZ.C.tablero.z - 2, { s: 2, r: 2, corre: false }); // no se queda parado en la entrada que el otro quiere cerrar
       if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
       await aire(); const e = arieteVivo(), T = AVZ.C.tablero; if (e && Math.hypot(e.x - st.x, e.z - st.z) < 26 && !tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) return void await ariete(e, 10); // con el jefe encima, los dos pelean

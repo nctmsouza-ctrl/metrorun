@@ -18,6 +18,12 @@ const A = evaluar(`(()=>{const mal=[],I=CONFIG.inventario.piezas,hay=(d,c)=>{for
   for(const t of ["scrap","polvora","rota"])if(!Object.values(LOOT_TABLES).some(L=>L.some(x=>x.id===t)))mal.push("sin botín "+t);return{mal,n};})()`);
 prueba('tablas', !A.mal.length && Object.keys(A.n).length >= 2 && Object.values(A.n).every(n => n >= 2 && n <= 10), A);
 
+// (a2) el bono de volver lo suma el servidor, una vez y sin pasarse: si no, el nivel del jugador se separa del de la sala
+const BO = evaluar(`(()=>{sala();const j=js[0];w.mis.ev.length=0;j.st.pm=false;redPasoCiclo(w,js,0.05);sumarXP(j.prog,400);redPasoCiclo(w,js,0.05);const fuera=j.xpSale;j.st.pm=false;sumarXP(j.prog,0);
+  j.xpSale=fuera-0;const x0=xpTotal(j.prog);j.st.pm=true;j.xpSale=x0-400;const a=usa(j,"bono",60,"ciclo"),x1=xpTotal(j.prog),b=usa(j,"bono",60,"ciclo"),x2=xpTotal(j.prog);
+  j.xpSale=x2-400;const c=usa(j,"bono",1e9,"ciclo"),x3=xpTotal(j.prog);return{r:[x1-x0,x2-x1,x3-x2],av:a.filter(e=>e.t==="guarda").map(e=>e.xp),malo:usa(j,"bono","x","ciclo").length};})()`);
+prueba('bonoDeVolver', BO.r[0] === 60 && BO.r[1] === 0 && BO.r[2] > 200 && BO.r[2] < 400 && BO.av.join() === '60' && !BO.malo, BO);
+
 // (b) desgaste: cada tiro cuenta, al acabarse la de fuego no dispara y la de golpe sigue; el tubo no se gasta; se repara con chatarra en proporción; en un duelo no
 const B = evaluar(`(()=>{const [j]=sala(),n=TAL_.dura.pistol,r={};let ok=0;for(let i=0;i<n+5;i++)if(armTiro(w,j,"pistol"))ok++;r.tiros=ok===n;r.rota=armRota(j.arm,"pistol");
   j.arm.g.machete=TAL_.dura.machete;r.golpe=armTiro(w,j,"machete");for(let i=0;i<3000;i++)armTiro(w,j,"tubo");r.tubo=j.arm.g.tubo;

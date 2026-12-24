@@ -57,7 +57,7 @@ function salidaCierra(s){
   const B=CONFIG.base.bonoRegreso,A=ciclo.alijo,xp=Math.max(0,xpTotal()-s.xp),kg=Math.max(0,backpack.weight()-s.peso),r=prog.sal.r,aire=aireTotal(ciclo.aire)/s.ref>=B.aireMinimo;
   const bono=Math.round(xp*((aire?B.xp:0)+VOL_.racha.paga*r)),cuenta=rachaCuenta(s.t||0,xp,kg);
   if(cuenta)rachaPone(Math.min(rachaTope(A),r+1),1);
-  if(bono)addXP(bono);
+  if(bono){if(enRed)misionPide("ciclo","bono",bono);else addXP(bono);} // en red lo suma el servidor y contesta "guarda": si lo sumara solo este navegador, el nivel de acá y el de allá se separan y al subir la vida se llena de mentira
   metaRevisa();
   if(!cuenta){toast("DE VUELTA EN PM-01","#83ffd7");return;}
   salidaMuestra({seg:s.t,xp,bono,kg,r:prog.sal.r,sube:prog.sal.r>r,bajas:prog.kills-(s.k??prog.kills),pend:(A.pend||[]).length-(s.p??0),trae:salTrae(s.stock)});
