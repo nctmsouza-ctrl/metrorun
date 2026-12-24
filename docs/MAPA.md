@@ -787,9 +787,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 33 KB, 373 líneas
+## js/juego/personajes-agarre.js — 33 KB, 378 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:129` `_brazoPone:132` `_hombro:134` `agarreManos:146` `_recargaMano:193` `_apoyoIzq:201` `_porte:209` `poseArmaIK:210` `_brazosGeo:254` `_brazosAngosta:267` `agarreFP:280` `agarreMide:318` `dedosPrepara:342` `_dedos:366`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:323` `dedosPrepara:347` `_dedos:371`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -1047,9 +1047,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:138` `pesPrepara:144` `pesGolpe:152` `pesBota:157` `pesLlama:159` `pesVer:162` `pesRecibe:168` `pesModelo:174` `PES_PR:181` `pesPrueba:182`
 
-## js/juego/pesadillas-ruta.js — 13 KB, 156 líneas
+## js/juego/pesadillas-ruta.js — 13 KB, 157 líneas
 _el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las ruta_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:13` `rutSigue:15` `rutCajas:24` `pesCelda:34` `pesRecta:48` `pesDerecho:65` `RUT_YA:71` `pesTraza:72` `rutMapa:115` `rutBorde:117` `pesRumbo:128`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:14` `rutSigue:16` `rutCajas:25` `pesCelda:35` `pesRecta:49` `pesDerecho:66` `RUT_YA:72` `pesTraza:73` `rutMapa:116` `rutBorde:118` `pesRumbo:129`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
@@ -1317,9 +1317,9 @@ _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 `horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
 
-## js/juego/humanos-vista.js — 7 KB, 103 líneas
+## js/juego/humanos-vista.js — 8 KB, 107 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
-`HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `voz:54` `anima:65` `cae:88` `borra:93` `HUM_ARMA3D:97` `HUM_SFX:98`
+`HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `voz:54` `enVista:66` `anima:68` `cae:92` `borra:97` `HUM_ARMA3D:101` `HUM_SFX:102`
 
 ## js/juego/estanque-vista.js — 26 KB, 299 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
