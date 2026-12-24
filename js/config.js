@@ -419,7 +419,7 @@ const CONFIG = {
     miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
     llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó
-    jefesDesde: 10,                  // nivel desde el que El Tendido y El Sudario rondan de noche aunque Catalina no esté en casa: antes matan a quien sale por primera vez
+    jefesDesde: 25,                  // (en la primera salida ya se llega al 10) nivel desde el que El Tendido y El Sudario rondan de noche aunque Catalina no esté en casa: antes matan a quien sale por primera vez
     ve: 14, atasco: 240,             // m a los que se la ve por primera vez · s buscando sin avanzar hasta que Rubén repite la última pista con otras palabras
     guardia: { sale: 34, alto: 6, lejos: 30, vuelven: 600 }, // las del camino: m y m de altura a los que aparecen (el piso vecino) · s sin nadie cerca para irse · s que tardan en volver las que caen
     aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01

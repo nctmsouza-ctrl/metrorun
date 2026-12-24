@@ -25,9 +25,9 @@ prueba('loQueDaCadaLado', `sala();gana();Object.assign(MISR,w.mis);const den=()=
 prueba('laEnfermeriaSePrende', `const E=CONFIG.enfermeria;sala(2);en(js[1],E.x,E.y??-6.8,E.z,true);const a=paso(1).includes("enfermeria");gana();en(js[1],0,0,0);const b=paso(1).includes("enfermeria");en(js[1],E.x,E.y??-6.8,E.z,true);const L=paso(2).filter(t=>t==="enfermeria").length;return{ok:!a&&!b&&L===1&&A.enf,a,b,L};`);
 prueba('ordenDelTablero', `sala();const L=()=>tableroLista(w.alijo,w.mis).slice(0,3).map(q=>q.id).join(),a=L();gana();return{ok:a==="r:medica,torre,conductor"&&L()==="torre,conductor,r:medica",a,b:L()};`);
 prueba('elPacienteCabe', `const P=RSC_.quienes.medica,q=P.paciente;for(const u of DUS)if(duDist(u,q.x,q.z)<45&&u.st!==2){u.st=1;while(!stepDU(u,performance.now(),1e9));}const b=qBoxes(q.x-0.45,q.x+0.45,q.z-1,q.z+1).filter(b=>b.x1>q.x-0.45&&b.x0<q.x+0.45&&b.z1>q.z-1&&b.z0<q.z+1&&b.y1>P.y+0.1&&b.y0<P.y+0.6);return{ok:!b.length,b:b.map(b=>[b.x0,b.y0,b.z0,b.x1,b.y1,b.z1].map(v=>+v.toFixed(2)))};`);
-// nadie muere en su primera salida por un jefe que pasaba: esperan a que Catalina esté en casa, o a que alguien del grupo ya sea nivel 10
+// nadie muere en su primera salida por un jefe que pasaba: esperan a que Catalina esté en casa, o a que alguien del grupo ya sea nivel 25
 prueba('losJefesEsperanACatalina', `const T=CONFIG.jefeTendido.zona,S=CONFIG.jefeSudario.plaza,R=[],sale=(casa,lvl)=>{const q=[];for(const [f,Z] of [[tendidoNoche,T],[sudarioNoche,S]]){sala(2);w.hora=23.5;js[1].prog.lvl=lvl;if(casa)w.mis.resc.q.medica.f=RESC_FASE.casa;for(const j of js)en(j,(Z.x0+Z.x1)/2,0,(Z.z0+Z.z1)/2);
     for(let i=0;i<60;i++)redEnMundo(w,js,()=>f(0.1));q.push(w.enemigos.filter(e=>e.ten||e.sud).length);}return q.join();};
-  R.push(sale(false,2),sale(true,2),sale(false,RSC_.jefesDesde));return{ok:R.join(" ")==="0,0 1,1 1,1",R};`);
+  R.push(sale(false,12),sale(true,2),sale(false,RSC_.jefesDesde));return{ok:R.join(" ")==="0,0 1,1 1,1",R};`);
 console.log(fallas ? `${fallas} prueba(s) de la luz fallaron` : 'luz OK');
 process.exit(fallas ? 1 : 0);
