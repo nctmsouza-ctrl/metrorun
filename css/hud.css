@@ -23,11 +23,14 @@
 #visor[hidden]{display:none}
 /* minimapa y mapa grande (los colores del dibujo, en MAPA de hud.js) */
 #mm{position:absolute;right:1.4em;top:1.4em;width:11.5em;height:11.5em;opacity:.88;clip-path:var(--corte);pointer-events:none}
+/* el lugar, bajo el minimapa: se lee al llegar y se va */
+#mmLugar{position:absolute;right:1.16em;top:10.9em;width:9.6em;text-align:center;color:var(--papel);font:600 condensed 1.2em/1.1 var(--letrero);letter-spacing:.06em;opacity:0;transition:opacity .6s;pointer-events:none}
+#mmLugar.ve{opacity:.95}
 #bigmap{position:fixed;inset:0;background:var(--tunel);z-index:6;display:none}#bigmap canvas{width:100%;height:100%;display:block;cursor:grab}
 #bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);padding:.4em 1.2em;background:var(--placa);font-size:1.2em;color:var(--polvo);pointer-events:none}
 /* lo que se puede hacer con E, avisos y ayuda */
 #pista{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:5;display:none;padding:.35em 1em;background:var(--placa);border-bottom:.16em solid var(--ocre);color:var(--papel);font:600 condensed calc(min(100vw,100vh*16/9)*.015)/1.25 var(--letrero);letter-spacing:.03em;pointer-events:none}
-#pista.sobre{bottom:36%} /* alguien habla en persona: su texto va debajo (radio.js) */
+#pista.sobre{bottom:36%;font-size:calc(min(100vw,100vh*16/9)*.012);background:none;border:0;text-shadow:0 0 4px #000,0 1px 2px #000} /* alguien habla en persona: su texto va debajo (radio.js) */
 body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #toast{--tono:var(--papel);position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;max-width:60%;padding:.4em 1.5em;background:var(--placa);clip-path:var(--corte);color:var(--tono);font:600 condensed 1.6em/1.25 var(--letrero);letter-spacing:.03em;text-align:center;opacity:0;pointer-events:none}
 #toast:empty{display:none}
@@ -37,10 +40,18 @@ body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #recogido div{animation:recogido 4s both}
 @keyframes recogido{0%{opacity:0;transform:translateX(1em)}5%,80%{opacity:.92;transform:none}100%{opacity:0}}
 #stage.ayuda #recogido{bottom:24em}
-#help,#keys{position:absolute;right:1.4em;color:var(--polvo);text-align:right;pointer-events:none;opacity:0;transition:opacity .6s}
-#help{bottom:16em;max-width:34%;font-size:1.1em}#keys{bottom:13.8em;font-size:1.05em}
+#stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#recogido{right:23em;bottom:3em} /* el panel de la misión ocupa su lugar: al lado del arma */
+/* ayuda: una línea al empezar (#keys) y, con F1, la hoja completa (#help) */
+#help,#keys{position:absolute;color:var(--polvo);pointer-events:none;opacity:0}
+#keys{right:1.4em;bottom:13.8em;max-width:25em;text-align:right;font-size:1.05em;transition:opacity .6s}
+#help{left:50%;top:45%;transform:translate(-50%,-50%);z-index:5;width:64em;display:grid;grid-template-columns:1fr 1fr;gap:1.4em 3em;padding:1.6em 2em;background:var(--placa);clip-path:var(--corte);font-size:1.1em;visibility:hidden}
+#help h3{margin:0 0 .4em;font:700 condensed 1.3em/1 var(--letrero);color:var(--ocre)}
+#help p{margin:0}#help section p{display:flex;gap:1em;padding:.2em 0}
+#help span{flex:none;width:9em}
+#help>p{grid-column:1/-1}#help:not(.mando) #ayudaMando{display:none}
 :is(#help,#keys) b{color:var(--papel);font-weight:600}
-#stage.ayuda :is(#help,#keys){opacity:.95}
+#stage.ayuda #keys{opacity:.95}#stage.controles #keys{visibility:hidden}
+#stage.controles #help{opacity:1;visibility:visible}#stage.controles :is(#cross,#pista){visibility:hidden!important}
 #redInfo{position:absolute;left:1.2em;top:1.2em;white-space:pre-line;font-size:1.15em;line-height:1.45;color:var(--polvo);pointer-events:none}
 /* radio: un aviso a la vez, sobre la vida; quien habla va rotulado en cinta */
 #radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;color:var(--papel);pointer-events:none}
