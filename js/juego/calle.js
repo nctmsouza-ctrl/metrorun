@@ -1,6 +1,7 @@
 /* Metrorunners · js/juego/calle.js — los eventos al azar de la calle (reglas), de día y de noche y a lo más uno a la vez. Números y frases: js/config-calle.js.
      auxilio    alguien de una comunidad pide ayuda por radio: hay que botar a las que lo cercan, y se le puede acompañar hasta el metro
      sinaire    a otro se le acabó el filtro: se le regala uno de repuesto, o se ahoga y se levanta como Pesadilla
+                (al que se ayuda se para, da las gracias y se va corriendo por la calle hasta perderse de vista; las criaturas lo persiguen como a cualquiera)
      trampa     la misma llamada, pero es una cinta: al llegar se cierran. Un tiro de lejos la hace saltar antes
      cerco      golpes de fierro a los dos lados de la calle, y salen por delante y por detrás
      grabacion  la voz de alguien que dejó un bolso; hay que buscarlo dentro de un círculo del mapa
@@ -9,7 +10,7 @@
    No se guardan: al cargar una partida se parte de cero. Corre igual jugando solo y en el servidor (dentro de redEnMundo); lo que se ve está en calle-vista.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const CAL=CONFIG.calle,CAL_F={llama:0,pelea:1,libre:2,sigue:3,cae:4,fin:5}; // fin: ya terminó, falta que se alejen
+const CAL=CONFIG.calle,CAL_F={llama:0,pelea:1,libre:2,sigue:3,cae:4,fin:5,va:6}; // fin: ya terminó, falta que se alejen · va: se marcha por su cuenta
 // f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuelta · sobra: Pesadillas por recoger · vistos y lugares: para no repetir · va: el próximo por la fuerza (?calle=)
 const calleNueva=()=>({off:false,f:0,prox:null,bolsa:[],n:{},ids:0,ev:null,sobra:[],vistos:[],lugares:[],p:0,va:null});
 const CAL_SOLO=calleNueva(),calW=()=>redMundo?redMundo.mis.calle:CAL_SOLO;
@@ -41,6 +42,19 @@ function calLugar(C,j,a,b){
 const calEn=(C,q)=>{C.lugares.push(q);if(C.lugares.length>CAL.recuerda)C.lugares.shift();return{x:q[0],y:groundYAt(q[0],q[1]),z:q[1]};};
 // ¿nadie la vería aparecer ahí?
 const calOculto=(x,y,z)=>players.every(j=>j.st.pm||tapado(j.st.x,j.st.y+1.6,j.st.z,x,y+1.3,z));
+// el muro más cercano a (x,z) hasta donde se llega derecho: ahí se arrima, de espaldas. Nadie pide ayuda sentado en medio de la calle
+function calPared(x,z){
+  const y=groundYAt(x,z),R=CAL.pared,yo=(r,h)=>({r,h,y,paso:0.3});let m=null;
+  for(let k=0;k<16;k++){
+    const a=k*0.3927,c=Math.cos(a),s=Math.sin(a);
+    for(let d=0.5;d<(m?m.d:R);d+=0.25){
+      const px=x+c*d,pz=z+s*d;if(!calVale(px,pz)||Math.abs(groundYAt(px,pz)-y)>0.35)break;
+      const b=eOverlap(yo(0.45,1.7),px,pz);if(!b)continue;
+      const qx=px-c*0.25,qz=pz-s*0.25;if(b.y1-y>1.6&&!b.pu&&!MAIPU_MAP.interiorAt(qx,0.5,qz))m={d,x:qx,z:qz,g:Math.atan2(c,s)};break;
+    }
+  }
+  return m||{x,z,g:simRR(0,6.283)};
+}
 // n Pesadillas alrededor de (x,z), entre r0 y r1 m y donde nadie las vea salir; si no hay dónde, a más de 30 m. eje: solo hacia ese lado (rad), abierto en "abre"
 function calSaca(tipos,n,x,z,[r0,r1],lejos,{eje=null,abre=0,lvl}={}){
   const L=[],c=nocheFocoCerca(x,z);lvl=lvl||c&&c.lvl||players[0].prog.lvl;
@@ -59,41 +73,89 @@ function calSaca(tipos,n,x,z,[r0,r1],lejos,{eje=null,abre=0,lvl}={}){
 function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.prov,t);e.alert=Math.max(e.alert,t);e.ret=false;if(!e.obj||!e.obj.npc&&jugadorFuera(e.obj)||Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>e.vision){e.lastX=x;e.lastZ=z;}}}
 
 /* ---- quién ---- uno que no haya salido, de una comunidad que quede lejos: así no hay dos iguales a la vista */
-function calQuien(C,x,z){
+function calQuien(C,x,z){ // los que mandan no andan solos por la calle: se les habla en su refugio
   const L=[];
   COMUNIDADES.forEach((c,ci)=>{if(comGente(ci)&&Math.hypot(c.cfg.x-x,c.cfg.z-z)>250)for(const cu in CONFIG.gente[c.cfg.id])if(!C.vistos.includes(cu)&&cu!==comLider(ci))L.push([ci,cu]);});
   if(!L.length){if(!C.vistos.length)return null;C.vistos.length=0;return calQuien(C,x,z);}
-  const [ci,cu]=L[simRnd()*L.length|0];C.vistos.push(cu);
-  return{ci,cu,
-    q:{f:RESC_FASE.sigue,x,y:groundYAt(x,z),z,g:simRR(0,6.283),de:null,rastro:[],ola:[],t:0,solo:0,miedo:0,calma:0,agacha:true}, // la misma forma que los rescates: rescSigue lo mueve
+  const [ci,cu]=L[simRnd()*L.length|0],p=calPared(x,z);C.vistos.push(cu);x=p.x;z=p.z;
+  return{ci,cu,x,y:groundYAt(x,z),z,max:CAL.auxilio.vida,
+    q:{f:RESC_FASE.sigue,x,y:groundYAt(x,z),z,g:p.g,de:null,rastro:[],ola:[],t:0,solo:0,miedo:0,calma:0,agacha:true}, // la misma forma que los rescates: rescSigue lo mueve
     yo:{id:-8,npc:true,aliado:true,humano:{hp:CAL.auxilio.vida},inv:0,st:Object.assign(nuevoEstado(),{x,y:groundYAt(x,z),z,onGround:true})}};
 }
-// al que están cercando: las Pesadillas lo persiguen como a un jugador (aliados, conductor.js)
-const calAliado=()=>{const ev=calW()?.ev;return ev&&ev.tipo==="auxilio"&&ev.f===CAL_F.pelea&&ev.yo.humano.hp>0?ev.yo:null;};
+// las Pesadillas lo persiguen como a un jugador (aliados, conductor.js) siempre que haya alguien cerca para defenderlo o se esté yendo
+const calAliado=()=>{const ev=calW()?.ev,F=CAL_F;return ev&&ev.yo&&ev.yo.humano.hp>0&&(ev.f===F.pelea||ev.f===F.libre||ev.f===F.sigue||ev.f===F.va||ev.f===F.llama&&ev.vio)?ev.yo:null;};
+const calVida=(ev,lvl)=>{ev.max=ev.yo.humano.hp=CAL.auxilio.vida*pesDano({lvl},100)/pesDano({lvl:1},100);}; // aguanta lo mismo en cualquier nivel
+// lo botaron: hay "cae" s para levantarlo, y después sigue en lo que estaba. true mientras está en el suelo
+function calCae(ev){
+  if(ev.f===CAL_F.cae)return true;
+  if(ev.yo.humano.hp>0)return false;
+  ev.antes=ev.f;ev.f=CAL_F.cae;ev.t=0;ev.q.rastro=[];return true;
+}
+function calSuelo(ev){if(ev.t>=CAL.auxilio.cae){calDice(ev,"f_muere");ev.f=CAL_F.fin;ev.muerto=true;}return false;}
+
+/* ---- irse ---- corre por la calle, lejos de lo que lo persigue, y desaparece cuando ya nadie lo ve */
+const calAmenaza=(ev,r)=>enemies.filter(e=>!e.hu&&e.hp>0&&Math.hypot(e.x-ev.q.x,e.z-ev.q.z)<r);
+function calSeVa(ev,espera=0){ev.f=CAL_F.va;ev.t=0;ev.espera=espera;ev.R=null;ev.q.de=null;ev.q.rastro=[];ev.q.agacha=false;}
+// a dónde: el lugar de la calle que más lo aleja de las criaturas y de los que miran. La ruta la busca el mismo buscador de las Pesadillas, por partes
+function calHuye(ev){
+  if(RUT.pide)return;
+  const q=ev.q,A=calAmenaza(ev,35);let m=null,mk=-1e9;
+  for(const p of CALLE_LUGARES){
+    const dx=p[0]-q.x,dz=p[1]-q.z,d=Math.hypot(dx,dz);if(d<25||d>85||p===ev.fue||!calVale(p[0],p[1]))continue;
+    let k=simRR(0,0.6)+Math.min(1,distJugadores(p[0],p[1])/60);
+    for(const e of A){const ex=e.x-q.x,ez=e.z-q.z,l=Math.hypot(ex,ez)||1;k-=(dx*ex+dz*ez)/(d*l)*Math.min(1,8/l);}
+    if(k>mk){mk=k;m=p;}
+  }
+  if(!m)return;
+  ev.fue=m;ev.R={L:null,busca:true};
+  rutPide({r:0.36,h:1.7,x:q.x,y:q.y,z:q.z,hp:1,prov:0,id:0,variant:"calle",pes:true},m[0],m[1],ev.R);
+}
+function calCorre(ev,dt){
+  const q=ev.q,V=CAL.va;
+  if((ev.espera-=dt)>0)return;
+  if(!ev.R||!ev.R.busca&&!(ev.R.L&&ev.R.L.length)){if((ev.otra=(ev.otra||0)-dt)<=0){ev.otra=0.3;calHuye(ev);}return;}
+  if(ev.R.busca){if((ev.R.t=(ev.R.t||0)+dt)>6)ev.R=null;return;}
+  if((ev.mira=(ev.mira||0)-dt)<=0){ev.mira=0.5;ev.prisa=calAmenaza(ev,V.amenaza).length>0;}
+  let paso=(ev.prisa?V.corre:V.trota)*dt;const L=ev.R.L;
+  while(paso>1e-4&&L.length){
+    const dx=L[0][0]-q.x,dz=L[0][1]-q.z,l=Math.hypot(dx,dz),k=Math.min(1,paso/(l||1));
+    if(l>0.05)q.g=Math.atan2(-dx,-dz);
+    q.x+=dx*k;q.z+=dz*k;if(k>=1)L.shift();paso-=l*k;
+  }
+  q.y=groundYAt(q.x,q.z,q.y);
+}
+// en cada paso, no cuatro veces por segundo: si no, camina a tirones
+function calAnda(ev,dt){
+  const q=ev.q,F=CAL_F;if(!q||ev.f!==F.sigue&&ev.f!==F.va||calCae(ev))return;
+  if(ev.f===F.va)calCorre(ev,dt);
+  else{q.calma=1;rescSigue(q,ev.cu,dt,players,ev.S||(ev.S=[]));q.agacha=q.de===null;} // con una encima no se queda agachado como los otros rescates: corre detrás de su guía
+  const s=ev.yo.st;s.vx=(q.x-ev.x)/dt;s.vz=(q.z-ev.z)/dt;ev.x=s.x=q.x;ev.y=s.y=q.y;ev.z=s.z=q.z;
+}
+const calSeFue=ev=>{const d=distJugadores(ev.x,ev.z);return d>CAL.va.lejos||d>CAL.va.perdido&&calOculto(ev.x,ev.y,ev.z);};
 
 /* ---- los eventos ---- nace(C,j): lo que trae, o null si aquí no se puede · paso(ev,dt): devuelve true cuando terminó */
 const CAL_EV={
   auxilio:{
     nace(C,j){
       const l=calLugar(C,j,...CAL.a),o=l&&calQuien(C,...l);if(!o)return null;
-      return{...calEn(C,l),...o,L:[],solo:0,calma:0};
+      return{...calEn(C,l),...o,L:[],solo:0,calma:0,vio:false};
     },
     llama:true,
     paso(ev,dt){
-      const E=CAL.auxilio,F=CAL_F,q=ev.q,yo=ev.yo;yo.inv-=dt;
+      const E=CAL.auxilio,F=CAL_F,q=ev.q;ev.yo.inv-=dt;ev.yo.st.sigilo=q.agacha;
+      if(ev.f!==F.fin&&calCae(ev))return calSuelo(ev);
       if(ev.f===F.llama){
         if(ev.t>E.espera){calDice(ev,"f_calla");return true;}
         if((ev.espera=(ev.espera||0)-dt)>0||!calCerca(ev.x,ev.z,E.llega).length)return false;
         ev.espera=1;
         ev.L=calSaca(E.tipos,E.n+CAL.porJugador*(players.length-1),ev.x,ev.z,E.sale,24);
         if(ev.L.length<2){ev.L.forEach(removeEnemy);ev.L=[];if(calCerca(ev.x,ev.z,18).length)calLibre(ev);return false;} // no hubo por dónde: se prueba de nuevo mientras se acercan
-        ev.max=yo.humano.hp=E.vida*pesDano({lvl:ev.L[0].lvl},100)/pesDano({lvl:1},100); // aguanta lo mismo en cualquier nivel
+        calVida(ev,ev.L[0].lvl);
         ev.f=F.pelea;ev.t=0;calLlama(ev.L,ev.x,ev.z,8);return false;
       }
       if(ev.f===F.pelea){
         ev.L=ev.L.filter(calViva);
         ev.solo=calCerca(ev.x,ev.z,E.llega+25).length?0:ev.solo+dt;
-        if(yo.humano.hp<=0){ev.f=F.cae;ev.t=0;return false;}
         if(ev.solo>E.solo){calDice(ev,"f_calla");return true;}
         if(ev.solo)return false;
         if((ev.llT=(ev.llT||0)-dt)<=0){ev.llT=1;calLlama(ev.L,ev.x,ev.z);}
@@ -101,14 +163,9 @@ const CAL_EV={
         if(ev.calma>=E.calma||!ev.L.length&&ev.calma>0||ev.t>E.dura)calLibre(ev);
         return false;
       }
-      if(ev.f===F.cae){ // en el suelo: hay "cae" s para levantarlo
-        if(ev.t>=E.cae){calDice(ev,"f_muere");ev.f=F.fin;ev.muerto=true;}
-        return false;
-      }
+      if(ev.f===F.va)return calSeFue(ev);
       if(ev.f===F.libre||ev.f===F.sigue){
-        const S=[];if(ev.f===F.sigue)rescSigue(q,ev.cu,dt,players,S);
-        ev.x=yo.st.x=q.x;ev.y=yo.st.y=q.y;ev.z=yo.st.z=q.z;
-        for(const s of S){
+        for(const s of ev.S?ev.S.splice(0):[]){
           if(s.t==="queda")calAvisa(ev,"queda");
           else if(s.t==="llega"){
             calFama(ev,"lleva");calDice(ev,"llega");calXP(ev,E.xpLleva);
@@ -116,25 +173,28 @@ const CAL_EV={
             return true;
           }
         }
-        ev.solo=q.de===null&&!calCerca(ev.x,ev.z,CAL.olvida).length?ev.solo+dt:0;
-        return ev.solo>E.quieto; // nadie lo acompañó: siguió por su cuenta
+        ev.solo=q.de===null?ev.solo+dt:0;
+        if(ev.solo>E.quieto||ev.f===F.libre&&ev.solo>2&&calAmenaza(ev,CAL.va.amenaza).length){calDice(ev,"solo",{cerca:1});calSeVa(ev);} // nadie lo acompaña, o vienen más: no se queda parado en la calle
       }
       return false;
     }
   },
   sinaire:{
-    nace(C,j){const l=calLugar(C,j,...CAL.a),o=l&&calQuien(C,...l);return o?{...calEn(C,l),...o,L:[],aire:CAL.sinaire.aguanta}:null;},
+    nace(C,j){const l=calLugar(C,j,...CAL.a),o=l&&calQuien(C,...l);return o?{...calEn(C,l),...o,L:[],aire:CAL.sinaire.aguanta,vio:false}:null;},
     llama:true,
     paso(ev,dt){
-      const E=CAL.sinaire,F=CAL_F;
+      const E=CAL.sinaire,F=CAL_F;ev.yo.inv-=dt;ev.yo.st.sigilo=ev.q.agacha;
+      if(ev.ahoga){if(ev.t<E.cambia)return false;}
+      else if(ev.f!==F.fin&&calCae(ev))return calSuelo(ev);
+      if(ev.f===F.va)return calSeFue(ev);
       if(ev.f===F.llama){
-        const hay=calCerca(ev.x,ev.z,E.ve).length>0;if(hay)ev.vio=true;
+        const hay=calCerca(ev.x,ev.z,E.ve).length>0;if(hay&&!ev.vio){ev.vio=true;const c=nocheFocoCerca(ev.x,ev.z);calVida(ev,c?c.lvl:1);}
         if(ev.vio){const a=ev.aire;ev.aire-=dt;if(a>E.ahogo&&ev.aire<=E.ahogo)calDice(ev,"ahogo",{cerca:1});}
         if(ev.aire>0&&(ev.vio||ev.t<E.espera))return false;
         if(!hay){calDice(ev,"f_calla");return true;}
-        ev.f=F.cae;ev.t=0;return false;
+        ev.f=F.cae;ev.ahoga=true;ev.t=0;return false;
       }
-      if(ev.f===F.cae&&ev.t>=E.cambia){
+      if(ev.ahoga&&ev.f===F.cae){
         const c=nocheFocoCerca(ev.x,ev.z),e=spawnZombieAt(E.criatura,ev.x,ev.z,{lvl:(c?c.lvl:1)+1,forzar:true});
         e.home={x:ev.x,z:ev.z};e.leash=140;ev.L=[e];calLlama(ev.L,ev.x,ev.z,3);
         ev.f=F.fin;ev.sinCuerpo=true;calDice(ev,"f_cambia");
@@ -255,6 +315,7 @@ function calEmpieza(C,j,tipo){
 function calCierra(C){C.sobra.push(...C.ev.L);C.ev=null;C.prox=C.f+simRR(...CAL.cada);}
 function callePaso(dt){ // una vez por paso; piensa cuatro veces por segundo
   const C=calW();if(!MAIPU_REAL_ON||C.off||redMundo&&redMundo.prueba)return;
+  if(C.ev)calAnda(C.ev,dt);
   if((C.p+=dt)<0.25)return;dt=C.p;C.p=0;
   if(C.sobra.length)C.sobra=C.sobra.filter(e=>{if(!calViva(e))return false;if(distJugadores(e.x,e.z)<CAL.olvida)return true;removeEnemy(e);return false;}); // se van cuando nadie las ve
   const ev=C.ev;
@@ -279,25 +340,24 @@ function calUsar(j,accion,dato){
   if(accion==="abre"){if(ev.caja&&ev.tipo==="grabacion")ev.abierta=true;return;}
   if(accion==="aire"){
     if(ev.tipo!=="sinaire"||ev.f!==F.llama){no();return;}
-    ev.f=F.fin;ev.q.agacha=false;ev.q.g=Math.atan2(-(s.x-ev.x),-(s.z-ev.z));
+    ev.q.g=Math.atan2(-(s.x-ev.x),-(s.z-ev.z));calSeVa(ev,calAmenaza(ev,CAL.va.amenaza).length?CAL.va.apuro:CAL.va.saluda);
     calFama(ev,"aire");calDice(ev,"aire",{cerca:1});calXP(ev,CAL.sinaire.xp);calAvisa(ev,"da",{j:j.id,L:comRegalo(ev.ci)});return;
   }
-  if(ev.tipo!=="auxilio")return;
-  if(accion==="levanta"&&ev.f===F.cae){
-    ev.yo.humano.hp=ev.max*CAL.auxilio.levanta;ev.yo.inv=3;ev.L=ev.L.filter(calViva);ev.calma=0;ev.t=0;ev.f=F.pelea;calDice(ev,"levanta",{cerca:1});
-  }else if(accion==="sigue"&&(ev.f===F.libre||ev.f===F.sigue)){
-    if(ev.f===F.libre)calDice(ev,"vamos",{cerca:1});
+  if(accion==="levanta"&&ev.f===F.cae&&!ev.ahoga){
+    ev.yo.humano.hp=ev.max*CAL.auxilio.levanta;ev.yo.inv=3;ev.L=ev.L.filter(calViva);ev.calma=ev.solo=0;ev.t=0;ev.f=ev.antes;ev.R=null;calDice(ev,"levanta",{cerca:1});
+  }else if(ev.tipo==="auxilio"&&accion==="sigue"&&(ev.f===F.libre||ev.f===F.sigue||ev.f===F.va)){
+    if(ev.f!==F.sigue)calDice(ev,"vamos",{cerca:1});
     ev.f=F.sigue;if(ev.q.de===j.id){ev.q.de=null;ev.q.rastro=[];}else rescGuia(ev.q,j);
   }
 }
 
 /* ---- lo que viaja por la red ---- null si no hay nada que ver */
-// p: la persona [x, y, z, giro, 0 de pie · 1 agachada · 2 en el suelo, quién la guía (-1: nadie)]
+// p: la persona [x, y, z, giro, 0 de pie · 1 agachada · 2 en el suelo, quién la guía (-1: nadie), 1 si se ahogó y ya no se puede levantar]
 function calFoto(C){
   const ev=C&&C.ev;if(!ev||ev.tipo==="cerco"||ev.tipo==="manada")return null;
   const q=ev.q,F=CAL_F,r={id:ev.id,tipo:ev.tipo,f:ev.f};
   if(ev.caja)r.caja=[red2(ev.x),red2(ev.y),red2(ev.z)];
   if(ev.zona&&ev.f===F.llama)r.zona=ev.zona;
-  if(q){r.ci=ev.ci;r.cu=ev.cu;if(!ev.sinCuerpo)r.p=[...[q.x,q.y,q.z,q.g].map(red2),ev.f===F.cae||ev.muerto?2:ev.f===F.llama||ev.f===F.pelea||q.agacha?1:0,q.de??-1];}
+  if(q){r.ci=ev.ci;r.cu=ev.cu;if(!ev.sinCuerpo)r.p=[...[q.x,q.y,q.z,q.g].map(red2),ev.f===F.cae||ev.muerto?2:ev.f===F.llama||ev.f===F.pelea||q.agacha?1:0,q.de??-1,...(ev.ahoga?[1]:[])];}
   return r;
 }

@@ -133,6 +133,7 @@ function nochePaso(dt){ // una vez por paso; revisa cada medio segundo
   const ev=W.ev;
   if(ev){
     if(ev.suena>0){ev.suena-=0.5;if(ev.suena%3<0.5){emitNoise(ev.x,ev.z,NOC.eventos.horda.oye,"world");pesLlama(ev.x,ev.z,NOC.eventos.horda.oye,5);}}
+    if(ev.gente){const [c,gi]=ev.gente,g=c.gr[gi],V=(g.vivos||[]).filter(e=>e.hp>0);if(!g.ruta&&V.length&&V.every(e=>e.hu.sano)){const C=COMUNIDADES[c.ci].cfg;g.ruta=[{x:C.x,z:C.z}];g.wp=0;g.pausa=0;}} // ya vendados, se vuelven a su refugio
     if(W.t-ev.t0>NOC.eventos.dura&&distJugadores(ev.x,ev.z)>40)nocheCierra(W);
   }else if(W.prox==null)W.prox=W.t+simRR(...NOC.eventos.primero);
   else if(W.t>=W.prox&&(W.n||0)<NOC.eventos.max&&(calW().ev||!nocheEvento(W)))W.prox=W.t+20; // hay uno en la calle (calle.js), nadie afuera o no hubo lugar: más tarde

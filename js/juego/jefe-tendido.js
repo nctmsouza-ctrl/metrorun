@@ -155,7 +155,7 @@ function tenInclina(a){
 const TEN_PUNTOS=[[1,"cabeza",0,2.55,-0.5,0.15,0.2],[2,"cuerpo",0,1.42,0.05,0.32,0.2],...TEN_BORNES.map((p,i)=>[10+i,"cuerpo",p[0],p[1],p[2],0.05,0.06])];
 const _tenP=new THREE.Vector3();
 // arriba del cuerpo, en el mundo
-function tenArriba(a){const p=tenInclina(a),n=a.sup===2||a.tr&&a.tr.sup===2?TEN_N[a.lado]:[0,0];return Math.abs(p)<0.01?[0,1,0]:[n[0]*Math.sin(Math.abs(p)),Math.cos(p),n[1]*Math.sin(Math.abs(p))];}
+function tenArriba(a){const p=tenInclina(a),n=a.sup===2?TEN_N[a.lado]:a.tr&&a.tr.sup===2?TEN_N[a.tr.lado]:[0,0];return Math.abs(p)<0.01?[0,1,0]:[n[0]*Math.sin(Math.abs(p)),Math.cos(p),n[1]*Math.sin(Math.abs(p))];}
 function tendidoApunta(e,ox,oy,oz,dx,dy,dz){
   const a=e.ten,H=e.zm.K&&e.zm.K.h;if(!H)return 0;
   let zona=0,md=1;

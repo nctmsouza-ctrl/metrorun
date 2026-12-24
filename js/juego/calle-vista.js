@@ -19,8 +19,9 @@ function calleInstalar(){ // una vez, al crear las escenas
 // lo que se puede hacer con ella: [acción, letrero]
 function calAccion(){
   const f=CALV.f,F=CAL_F;if(!f||!f.p)return null;const N=calCorto(f);
+  if(f.f===F.cae)return f.p[6]?null:["levanta","LEVANTAR A "+N];
   if(f.tipo==="sinaire")return f.f===F.llama&&!CALV.da?["aire","DARLE UN CARTUCHO A "+N]:null;
-  return f.f===F.cae?["levanta","LEVANTAR A "+N]:f.f===F.libre?["sigue","ACOMPAÑAR AL METRO A "+N]:
+  return f.f===F.libre||f.f===F.va?["sigue","ACOMPAÑAR AL METRO A "+N]:
     f.f===F.sigue?["sigue",(f.p[5]===(enRed?red.id:players[0].id)?"PEDIRLE QUE ESPERE · ":"PEDIRLE QUE TE SIGA · ")+N]:null;
 }
 function calPideRegla(accion,id){if(enRed)misionPide("calle",accion,id);else calUsar(players[0],accion,id);}
@@ -114,7 +115,7 @@ function updCalle(dt){
 }
 // la marca en los mapas: el lugar de la señal, o el círculo donde hay que buscar
 function calMapa(c,X,Z,grande){
-  const f=CALV.f;if(!f||f.f===CAL_F.fin||red.duelo)return;
+  const f=CALV.f;if(!f||f.f===CAL_F.fin||f.f===CAL_F.va||red.duelo)return;
   c.save();
   if(f.zona){
     const [zx,zz,zr]=f.zona,x=X(zx),z=Z(zz),r=Math.abs(X(zx+zr)-x);
