@@ -440,12 +440,7 @@ function brazosArma(s,hv,K){
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;
-  if(K.golpeK>0&&I.tipo==="golpe"){ // golpe: levanta, cruza y vuelve
-    const u=K.golpeK,up=u<0.3?u/0.3:0,ba=u>=0.3?Math.min(1,(u-0.3)/0.3):0;
-    TJ.shRX=u<0.3?lerp(0.6,2.5,up):lerp(2.5,0.5,ba);TJ.elR=u<0.3?1.1:lerp(1.0,0.15,ba);TJ.shRZ=u<0.3?0.45:lerp(0.35,-0.6,ba);
-    TJ.chRY+=u<0.3?-0.5*up:lerp(-0.5,0.55,ba);TJ.hdRY-=u<0.3?-0.4*up:lerp(-0.4,0.4,ba);TJ.chRX-=0.2*ba;
-    return;
-  }
+  if(K.golpeK>0&&I.tipo==="golpe"){golpeTP(TJ,K);return;} // cada golpe con su gesto (cuerpo-cuerpo.js)
   if(K.apuntaT){
     if(!s.sliding){TJ.hdRX=alza*0.5;}
     if(I.tipo==="una"){

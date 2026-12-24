@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 131 KB, 1356 líneas
+## js/config.js — 133 KB, 1367 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -833,9 +833,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 600 líneas
+## js/juego/personajes-anim.js — 37 KB, 595 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:519` `manoIzqIK:524` `piernaIK:566` `footIK:574`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:472` `_ikFK:514` `manoIzqIK:519` `piernaIK:561` `footIK:569`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -947,9 +947,13 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:99` `tallerUsar:102` `sobrevivienteRescata:130`
 
-## js/juego/armas.js — 26 KB, 438 líneas
+## js/juego/armas.js — 25 KB, 411 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `golpear:282` `tubazo:291` `dispararArma:314` `disparar:348` `K_ALZA:375` `armasEntrada:377` `updArmas:402` `sueltaMunicion:430`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `sueltaMunicion:403`
+
+## js/juego/cuerpo-cuerpo.js — 6 KB, 90 líneas
+_parte un golpe. carga: 0 (normal) a 1 (a tope)_
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `golpeTP:85`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1195,9 +1199,9 @@ _en el refugio de un aliado el aire es limpio (aire.js)_
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:161`
 
-## js/core/red-duelo.js — 9 KB, 173 líneas
+## js/core/red-duelo.js — 9 KB, 174 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
-`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloMundo:94` `dueloPone:101` `rondaNueva:111` `redPasoRonda:125` `dueloMira:157` `DUS_:162` `dueloSuceso:163`
+`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:34` `dueloGolpe:41` `dueloTiro:50` `dueloVuela:71` `redPasoDuelo:80` `dueloMundo:95` `dueloPone:102` `rondaNueva:112` `redPasoRonda:126` `dueloMira:158` `DUS_:163` `dueloSuceso:164`
 
 ## js/core/red-tiros.js — 9 KB, 133 líneas
 _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila _
@@ -1210,9 +1214,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 31 KB, 442 líneas
+## js/core/camara.js — 31 KB, 439 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:146` `bajoTecho:158` `inInterior:163` `CARR:171` `carreraCamara:172` `updCamera:189` `updUse:259` `SMK:281` `mkSmoke:282` `STM:292` `mkSteam:293` `SPL:303` `mkSplash:304` `MST:318` `mkMist:319` `updFX:333` `updAmbient:378`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:143` `bajoTecho:155` `inInterior:160` `CARR:168` `carreraCamara:169` `updCamera:186` `updUse:256` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

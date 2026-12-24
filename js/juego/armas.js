@@ -7,7 +7,7 @@
 const ARMAS=CONFIG.armas,MUNI=CONFIG.municion,CMB=CONFIG.combate,RANURAS=["principal","secundaria","cuerpo"];
 // cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: arco tensado 0 a 1
 // golpe: s que faltan para que el golpe del tubo llegue · sprint: s desde el último sprint · disp: abanico actual (lo usa la mira)
-const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0,sinT:0,clava:0,atras:0};
+const AR={id:"tubo",cd:0,rec:null,ap:0,apretado:false,pide:0,tens:0,golpe:0,golpeT:0,prep:false,vuelve:0,antes:"tubo",sprint:9,disp:0,tiros:0,sinT:0,clava:0,atras:0,carga:0,serie:0,sinG:9,tipo:null,fuerte:0};
 const vocMia=()=>prog.voc||"veterinario";
 const vocDe=a=>a.voc||a.afin||[];
 const afinDe=(j,a)=>vocDe(a).includes(j.prog.voc||"veterinario"); // ¿el arma a es de la vocación del jugador j?
@@ -27,7 +27,7 @@ function empunar(id,callado){
   if(AR.id!==id&&!callado)sfxArma(id,"saca");
   if(AR.id!==id)AR.cd=Math.max(AR.cd,callado?0:0.3);
   if(!ARMAS[AR.id].lanza)AR.antes=AR.id; // a la que se vuelve cuando se acaban los lanzables
-  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.tens=0;AR.golpe=AR.golpeT=0;AR.pide=0;AR.sinT=0;
+  AR.id=id;AR.rec=null;AR.prep=false;AR.vuelve=0;AR.tens=0;AR.golpe=AR.golpeT=0;AR.carga=AR.serie=0;AR.pide=0;AR.sinT=0;
   if(typeof vestirArma==="function")vestirArma(CUERPO,id);
 }
 function cambiarArma(todo){ // todo: también los lanzables (mando, que no tiene la tecla G)
@@ -213,7 +213,7 @@ function updClavadas(){
 }
 // duerme, marca y daña a un enemigo con un proyectil o bala
 // cab: los perdigones ya traen sumado lo de la cabeza; solo avisa que dio ahí
-function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab,ky=0){
+function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab,ky=0,parte=1){
   const marca=a.marca||a.marcaAfin&&afinDe(j,a)&&a.marcaAfin;
   if(marca){e.pint=marca;e.pintCol=a.marca?col:0x3fd0c0;}
   if(cabeza&&!a.duerme)dmg*=CMB.cabeza;
@@ -222,7 +222,7 @@ function impacto(j,e,a,dmg,cabeza,kx,kz,x,y,z,col,zona,cab,ky=0){
   if(cabeza&&!a.duerme)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
   if(!SIN_DIBUJO&&!a.marca&&!a.duerme){const c=enCabeza(e,cabeza||cab,zona);const p=GOLPE.da(e,x,y,z,kx,ky,kz,dmg,c)||{x,y,z};SANGRE.tiro(e,p.x,p.y,p.z,kx,0,kz,c,zona,clamp(0.7+dmg/70,0.8,1.7));if(c&&j.local&&!ZR.ajeno)SANGRE.marca();if(!e.ari&&!(e.jx==="balon"&&zona))sfxPegaBala("carne",x,y,z);}
   if(e.ari&&!SIN_DIBUJO)FXT.chispa(x,y,z,zona>0);
-  ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje,suenio||a.aturde||0.12,j,zona);ZR.punto=null;
+  ZR.punto=[x,y,z];hitEnemy(e,dmg,kx,kz,a.empuje*parte,suenio||(a.aturde||0.12)*parte,j,zona);ZR.punto=null;
 }
 // el tranquilizante del Veterinario dura el doble
 const AR_DUERME=(j,a)=>a.duerme*(a===ARMAS.dardosLarga&&afinDe(j,a)?2:1);
@@ -279,32 +279,6 @@ function encarar(yaw,t){
   if(t)st.aimT=Math.max(st.aimT,t);
   st.face=yaw;
 }
-function golpear(a){
-  if(AR.cd>0)return false;
-  AR.cd=AR.golpeT=a.cad*(esAfin(a)&&a.cadAfin||1);AR.golpe=a.golpe;AR.atras=0;AR.derriba=AR.sprint<0.45;
-  camera.getWorldDirection(_d);
-  if(Math.hypot(_d.x,_d.z)>0.05)encarar(Math.atan2(-_d.x,-_d.z),0);
-  sfxArma(AR.id,"tiro");retroGolpe(a);
-  return true;
-}
-// golpe de cualquier arma cuerpo a cuerpo. area: en vez de lo que hay al frente, todo lo que está alrededor de donde cae
-function tubazo(j,id,a,dir,op){
-  const st=j.st,H=Math.hypot(dir[0],dir[2])||1,fx=dir[0]/H,fz=dir[2]/H,oy=st.y+1.1;let n=0;
-  for(const e of enemies.slice()){
-    const dx=e.x-st.x,dz=e.z-st.z,d=Math.hypot(dx,dz)||0.001;
-    if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:d>a.alcance+e.r||(dx*fx+dz*fz)/d<0.35&&d>e.r+0.4)continue;
-    if(st.y>e.y+(e.air||0)+e.h||st.y+1.7<e.y+(e.air||0))continue;
-    if(tapado(st.x,oy,st.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    n++;if(!SIN_DIBUJO){const q=Math.max(0,d-e.r-0.5),y=Math.min(oy,e.y+(e.air||0)+e.h*0.65),dm=a.dano*(op.mul||1),p=GOLPE.da(e,st.x+dx/d*q,y,st.z+dz/d*q,dx,0,dz,dm,false,CONFIG.golpes.filo.includes(id))||{x:st.x+dx/d*Math.min(d,1.3),y:oy,z:st.z+dz/d*Math.min(d,1.3)};SANGRE.tiro(e,p.x,p.y,p.z,dx,0,dz,false,0,clamp(0.7+dm/70,0.8,1.7));}
-    ZR.punto=[e.x,Math.min(oy,e.y+(e.air||0)+e.h*0.7),e.z];hitEnemy(e,a.dano*(op.mul||1),dx,dz,a.empuje*(op.derriba?1.5:1),op.derriba?CMB.derribo:a.aturde,j);ZR.punto=null;
-    if(op.derriba&&!e.isBoss)popup("DERRIBO",e.x,e.y+e.h+1.1,e.z,"#ffd9a0");
-  }
-  if(a.area&&!efectosMudos){const x=st.x+fx*1.3,z=st.z+fz*1.3;puff(x,st.y+0.08,z,12,0xb0aa9c,4,1.6);if(!n){MUE.duro=true;sfxArma(id,"pega",1,0.6);if(j.local)retroPega(a,true);}}
-  const pu=!n&&puertaGolpe(st,id,a,fx,fz); // sin nadie al frente, el golpe va a la puerta
-  if(n||pu){MUE.duro=!n;sfxArma(id,"pega");if(j.local&&!SIN_DIBUJO){retroPega(a);AR.clava=CONFIG.pelea.pega.clava;}}
-  emitNoise(st.x,st.z,a.ruido,"golpe");
-  return n;
-}
 const danoArma=()=>dmgMul()*(enMano()?.ajuste||1)*(armRota(ARMI,AR.id)?TAL_.rotaDano:1);
 /* ---- EL TIRO: único camino por el que un arma afecta al mundo (balas, perdigones, proyectiles y el golpe del tubo) ----
    No mira teclado, cámara, cargador ni cadencia: eso lo revisa antes quien llama (disparar, o el servidor en la etapa 2 de red).
@@ -333,8 +307,8 @@ function dispararArma(j,id,dir,op={}){
     }
     for(const [e,s] of suma){
       // escopeta: de lejos cada perdigón llega con menos fuerza
-      const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1;
-      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona,s.cab*2>s.n,s.d[1]);
+      const lejos=a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/lim,0.35,1):1,parte=a.perdigones?s.n/a.perdigones:1; // y empuja según cuántos dieron
+      impacto(j,e,a,dmg*lejos*(s.n+s.cab*(CMB.cabeza-1)),false,s.d[0],s.d[2],s.x,s.y,s.z,0,s.zona,s.cab*2>s.n,s.d[1],parte);
       if(s.cab*2>s.n)popup("CABEZA",e.x,e.y+e.h+1.1,e.z,"#ffb98a");
     }
   }
@@ -370,18 +344,17 @@ function disparar(fuerza=1){
   else if(b.cargador(AR.id)<=0)AR.sinT=CMB.sinBalas;
   return true;
 }
-// avance del golpe o del lanzamiento, 0 a 1; con el lanzable listo para tirar, el brazo se queda arriba
-const avanceGolpe=()=>{const a=armaInfo();return AR.golpeT>0?clamp(1-(AR.golpeT+AR.atras)/(a.cad*(esAfin(a)&&a.cadAfin||1)),0.001,1):AR.prep?0.27:0;};
 let K_ALZA=0; // ángulo vertical del último disparo o de la mira: lo copia el cuerpo
 /* lo que aprieta el jugador en este cuadro. inp.s1: gatillo · inp.ap: apuntar · inp.recarga · inp.cambia */
 function armasEntrada(inp){
-  if(CUERPO.bulto){AR.apunta=AR.tensando=AR.apretado=AR.prep=false;AR.pide=0;AR.rec=null;return;} // las dos manos ocupadas (personajes-carga.js)
+  if(CUERPO.bulto){AR.apunta=AR.tensando=AR.apretado=AR.prep=false;AR.pide=AR.carga=0;AR.rec=null;return;} // las dos manos ocupadas (personajes-carga.js)
   const a=armaInfo(),gat=!!inp.s1,flanco=gat&&!AR.apretado;
   AR.apunta=!!inp.ap&&a.ranura!=="cuerpo"&&!a.lanza&&zonaCombate();
   if(inp.cambia)cambiarArma(inp.cambia===2);
   else if(inp.lanzable)empunarLanzable();
   else if(inp.recarga&&zonaCombate())recargar();
   else if(a.lanza)lanzableEntrada(gat,flanco,!!inp.ap);
+  else if(a.ranura==="cuerpo"&&golpeCarga(!!inp.ap))AR.pide=0; // clic derecho sostenido: golpe cargado (cuerpo-cuerpo.js)
   else if(a.tensar){ // arco: apretar tensa, soltar dispara
     if(gat){
       if(flanco&&armaCargada()<=0&&!AR.rec)disparar();
@@ -407,8 +380,8 @@ function updArmas(dt){
   if(AR.sinT>0&&(AR.sinT-=dt)<=0&&!CUERPO.bulto)armaVacia();
   updRecarga(dt*habRecarga());
   AR.clava-=dt;AR.atras=AR.clava>0?AR.atras+dt:AR.atras*Math.exp(-14*dt); // el fierro se queda un instante en lo que golpeó; la cadencia no cambia
-  if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")dispararArma(players[0],AR.id,[-Math.sin(st.face),0,-Math.cos(st.face)],{mul:danoArma(),derriba:AR.derriba});}
-  AR.golpeT=Math.max(0,AR.golpeT-dt);
+  if(AR.golpe>0){AR.golpe-=dt;if(AR.golpe<=0&&a.lanza)soltarLanzable(a);else if(AR.golpe<=0&&a.ranura==="cuerpo")golpeCae();}
+  AR.golpeT=Math.max(0,AR.golpeT-dt);updGolpe(dt,a);
   if(AR.tensando){if(AR.tens===0)sfxArma("arco","tensa",a.tensar);AR.tens=Math.min(1,AR.tens+dt/(a.tensar||1));}else AR.tens=Math.max(0,AR.tens-dt*9);
   const ap=AR.apunta&&!AR.rec&&!st.sliding&&st.flipT<=0&&started&&!paused;
   AR.ap+=((ap?1:0)-AR.ap)*Math.min(1,11*dt);if(AR.ap<0.002)AR.ap=0;
@@ -424,7 +397,7 @@ function updArmas(dt){
   if(typeof FXT!=="undefined"){FXT.upd(dt);SANGRE.upd(dt);if(!SIN_DIBUJO)GOLPE.upd(dt);IMPACTO.upd(dt);} // llamarada, vainas, humo, chispas, sangre y marcas
   for(const e of enemies)if(e.pint>0){e.pint-=dt;if(Math.random()<dt*5)puff(e.x,e.y+e.h*0.7,e.z,1,e.pintCol,0.5,0.4);}
   const C=CUERPO;
-  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();recVista(dt);updGesto(dt);updPiezas();
+  C.alza=K_ALZA;C.tens=AR.tens;C.patada=RT.tp.x;C.recargando=AR.rec?clamp(AR.rec.t/AR.rec.dur,0.001,1):0;C.golpeK=avanceGolpe();C.golpeQ=AR.carga>0?CONFIG.pelea.golpes.remate:AR.tipo;recVista(dt);updGesto(dt);updPiezas();
 }
 // munición que deja un enemigo al morir: del calibre que más te falte, directo a la mochila. A veces, también algo que llevaba (arsenal.js)
 function sueltaMunicion(e){
