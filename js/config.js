@@ -1085,6 +1085,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales

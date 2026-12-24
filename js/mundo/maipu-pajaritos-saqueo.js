@@ -49,19 +49,21 @@ function pjEstacCaido(){const R=aRand(1192),y=PJ_F[0],c=C3(0x7a776f),h=PJ_F[1]-P
   for(const [e,n,r,a] of [[-98.2,-70.2,1.3,1.5],[-91.2,-70.7,1.4,1.2],[-87.3,-77.2,1.4,1.6],[-87.3,-73,1.2,0.9]])pjMonton(e,n,r,a,y,R,c);}
 /* ---- la torre ---- */
 const PT_ABRE={2:["W1","W4","SC","NA"],5:["W2","W5","NA","NC"]}; // recintos en pie: los que usa la misión. Los demás pisos están quemados
-const PT_HOLLIN=()=>C3(0x2c2a28);
+const PT_HOLLIN=()=>C3(0x484440); // más oscuro que esto, ni la linterna lo levanta y el piso entero se ve negro
 // botín de la torre: [id, piso, recinto] en su rincón del fondo, o [id, piso, e, n] en un piso quemado
 const PT_BOTIN=[["2W4",2,"W4"],["5NC",5,"NC"],["3S",3,-48,-64.4],["6N",6,-65.3,-21.3]];
 function ptCajaEn(q){if(typeof q[2]==="number")return [pyX(q[2]),pyZ(q[3])];const m=ptMarco(q[2]),o=PF;PF=m.pf;const p=pmap(m.W-0.6,0.6);PF=o;return p;}
 // piso quemado: sin tabiques, con perfiles sueltos, cielo colgando y escombro; en 3 y 6 cayó además parte de la losa de arriba
-function ptQuemado(k){const y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1400+k),ho=PT_HOLLIN(),me=C3(0x3c3835);
-  for(const r of ptPlanta()){pyPlano("conc",r[0],r[1],r[2],r[3],y+0.005,true,C3(0x3e3b37));pyPlano("conc",r[0],r[1],r[2],r[3],yc,false,C3(0x24221f));}
+function ptQuemado(k){const y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1400+k),ho=PT_HOLLIN(),me=C3(0x5c5650);
+  for(const r of ptPlanta()){pyPlano("conc",r[0],r[1],r[2],r[3],y+0.005,true,C3(0x7a746b));pyPlano("conc",r[0],r[1],r[2],r[3],yc,false,C3(0x59544d));}
   let i=0;for(const f of [["n",N,W,X],["e",X,M,N],["n",M,X,E],["e",E,-46,M],["e",E,S,-53],["s",S,W,E],["w",W,S,N]])ptVentanal(f[0],f[1],f[2],f[3],y,1310+k*10+i++,k===1&&f[0]==="w",true);
   const ya=[[-60,-53.6,-52,-48.2],...(PT_ESCENA_Z[k]||[])],cabe=(a,b,c,d)=>{for(const o of ya)if(a<o[2]&&c>o[0]&&b<o[3]&&d>o[1])return false;ya.push([a,b,c,d]);return true;};
   for(const q of PT_BOTIN)if(q[1]===k&&typeof q[2]==="number")ya.push([q[2]-0.8,q[3]-0.8,q[2]+0.8,q[3]+0.8]);
   if(k%3===0){const a=k===3?[-65.8,-65.4,-61.2,-60.2]:[-56.4,-28.6,-51.6,-33.6];cabe(Math.min(a[0],a[2]),Math.min(a[1],a[3])-0.6,Math.max(a[0],a[2])+0.3,Math.max(a[1],a[3])+0.6);pjLosaCaida(a[0],a[3],a[2],a[1],y,PT.CIELO-0.02,C3(0x55514b));}
   const Z=[[-65.6,-65.2,-57.4,-20.6],[-65.6,-65.2,-57.4,-20.6],[-57,-65.2,-47.2,-54.2],[-57,-45.2,-47.2,-28.8]],en=(w,d)=>{const z=Z[Math.floor(R()*4)%4];return [z[0]+R()*Math.max(0,z[2]-z[0]-w),z[1]+R()*Math.max(0,z[3]-z[1]-d)];};
-  for(let m=0,t=0;m<8&&t<60;t++){const r=0.8+R()*0.7,[e,n]=en(2*r+0.9,2*r+0.9);if(!cabe(e,n,e+2*r+0.9,n+2*r+0.9))continue;m++;pjMonton(e+r+0.45,n+r+0.45,r,0.5+R()*0.8,y,R,C3(0x45423d));}
+  for(let m=0,t=0;m<8&&t<60;t++){const r=0.8+R()*0.7,[e,n]=en(2*r+0.9,2*r+0.9);if(!cabe(e,n,e+2*r+0.9,n+2*r+0.9))continue;m++;pjMonton(e+r+0.45,n+r+0.45,r,0.5+R()*0.8,y,R,C3(0x6a655d));}
+  // claridad fría de los ventanales, a los dos lados: marca dónde termina el piso aunque no se apunte la linterna
+  for(const [e,n] of [[W+1.6,-57],[W+1.6,-43],[W+1.6,-29],[E-2,-59],[E-2,-37]])alit(0x86a4d4,pyX(e),y+1.9,pyZ(n),5).noche=1;
   // perfiles de los tabiques que se quemaron
   for(let m=0,t=0;m<9&&t<60;t++){const hz=R()<0.5,l=1.8+Math.floor(R()*3)*0.6,[e,n]=en(hz?l:0.1,hz?0.1:l);if(!cabe(e-0.1,n-0.1,e+(hz?l:0.1)+0.1,n+(hz?0.1:l)+0.1))continue;m++;pyB("met",e,n,e+(hz?l+0.04:0.07),n+(hz?0.07:l+0.04),y,y+0.05,me);
     for(let a=0;a<=l+0.01;a+=0.6){const h=R()<0.3?yc-y:0.4+R()*1.9,x=e+(hz?a:0.01),z=n+(hz?0.01:a);pyB("met",x,z,x+0.04,z+0.04,y+0.05,y+h,me);}pyCol(e,n,e+(hz?l+0.04:0.07),n+(hz?0.07:l+0.04),y,y+1.2);}
