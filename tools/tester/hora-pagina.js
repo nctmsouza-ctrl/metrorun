@@ -2,12 +2,12 @@
    No salta ni pone nada a mano: camina, pelea y usa todo con teclas. En cada vuelta mira cómo va la partida y decide qué sigue, así una muerte no corta la prueba. Va después de pies.js y nav.js. Lo maneja hora.js. */
 window.HORA = (() => {
   const H = { L: [], fallas: [], T: 0, etapa: '', golpes: 0, dano: 0, caidas: 0, voc: 'ingeniero', sigueA: 0 }; // sigueA: id del jugador al que acompaña; 0: hace la misión
-  let hp = st.hp, caido = false, dicho = '';
+  let hp = st.hp, caido = false, dicho = ''; const ult = [];
   const P = v => [st.x, st.y, st.z].map(v => +v.toFixed(1)).join(), di = (...x) => H.L.push([Math.round(H.T), ...x].join(' ')), falla = (que, d = '') => { H.fallas.push({ que, d, T: Math.round(H.T), etapa: H.etapa, pos: P() }); di('FALLA', que, d, 'en', P()); };
   const uso = () => useCur ? String(typeof useCur.txt === 'function' ? useCur.txt() : useCur.txt) : '', A = () => AVZ.a, medica = () => RESCV.p.q.medica, carga = () => misionCarga(players[0]);
   window.cadaCuadro = () => {
-    H.T += 1 / 30; const d = hp - st.hp; if (Math.abs(d) > 1 && H.etapa === 'huida' && (H.nh = (H.nh || 0) + 1) < 60) di('vida', Math.round(hp), 'a', Math.round(st.hp)); if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
-    if (st.inmovil && !caido) { caido = true; H.caidas++; di('CAE', P(), H.etapa); } else if (!st.inmovil) caido = false;
+    H.T += 1 / 30; const d = hp - st.hp; if (Math.abs(d) > 1) { ult.push(H.T.toFixed(1) + 's ' + Math.round(hp) + '→' + Math.round(st.hp)); if (ult.length > 6) ult.shift(); } if (d > 1) { H.golpes++; H.dano += Math.round(d); } hp = st.hp;
+    if (st.inmovil && !caido) { caido = true; H.caidas++; di('CAE', P(), H.etapa, 'vida', Math.round(st.hp), 'antes', ult.join(', '), 'cerca', enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 14).map(e => e.variant).join()); } else if (!st.inmovil) caido = false;
     const r = RADIO.va ? RADIO.va.quien + ': ' + RADIO.va.texto : ''; if (r !== dicho) { dicho = r; if (r) di(r.slice(0, 90)); }
   };
   const corre0 = window.corre; window.corre = (s, c) => corre0(s, t => { if (!H.enViaje) cadaCuadro(); return c && c(t); });
@@ -32,12 +32,13 @@ window.HORA = (() => {
   // el Ariete, con manos de alguien que ya juega: se mueve de lado, le apunta a la cara, y cuando avisa un golpe corre al costado
   async function ariete(e, s) {
     const K = (c, on) => { const S = H.teclas || (H.teclas = new Set()); if (on === S.has(c)) return; on ? S.add(c) : S.delete(c); document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.replace('Key', '').toLowerCase(), bubbles: true, cancelable: true })); };
-    const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0, px = st.x, pz = st.z, mira = 0.8, ciego = 0, h0 = st.hp;
+    const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0, px = st.x, pz = st.z, mira = 0.8, ciego = 0, h0 = st.hp, rec = 0;
     await corre(s, () => {
       t += 1 / 30; if (st.inmovil || !(e.hp > 0) || !enemies.includes(e) || paused) return true; const a = e.ari.acc, d = Math.hypot(e.x - st.x, e.z - st.z), hacia = Math.atan2(-(e.x - st.x), -(e.z - st.z));
       if (h0 - st.hp > 4) di('golpe', Math.round(h0 - st.hp), a, 'a', d.toFixed(1), 'otras', enemies.filter(o => o !== e && Math.hypot(o.x - st.x, o.z - st.z) < 5).map(o => o.variant).join()); h0 = st.hp;
       if (t > mira) { mira = t + 0.8; if (Math.hypot(st.x - px, st.z - pz) < 0.4) { lado = lado === 'KeyA' ? 'KeyD' : 'KeyA'; la = -la; cambia = t + 1.5; } px = st.x; pz = st.z; if (tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) { if (++ciego > 1) return true; } else ciego = 0; } // contra un muro, para el otro lado; si no lo ve, sale a buscarlo
       if (t > erra) { erra = t + 0.5; ex = (z() + z() - 1) * 0.03; ey = (z() + z() - 1) * 0.02; } if (t > cambia) { cambia = t + 1.5 + z() * 2; lado = z() < 0.5 ? 'KeyA' : 'KeyD'; } if (st.hp < hpMax() * 0.45 && t > cura) { cura = t + 4; TESTER.toque(prog.voc === 'medica' ? 'KeyQ' : 'KeyH'); }
+      if (t > rec && (!armaCargada() || t < corre2 && armaCargada() < 4) && backpack.quantity(ARMAS[AR.id].mun) > 0) { rec = t + 2.5; TESTER.toque('KeyR'); } // recarga al quedar en cero o mientras corre
       if (t < corre2 || d < 7 && a !== 'recupera' && a !== 'tambalea') { cam.yaw += clamp(norma(hacia + la * 1.9 - cam.yaw), -0.22, 0.22); for (const k of todas) K(k, k === 'KeyW' || k === 'ShiftLeft'); return; }
       if (e.zm.K) e.zm.K.neck.localToWorld(V.set(0, 0.135, -0.19)); else V.set(e.x, e.y + 4.1, e.z); const g = norma(Math.atan2(-(V.x - camera.position.x), -(V.z - camera.position.z)) - cam.yaw + ex), w = Math.atan2(camera.position.y - V.y, Math.hypot(camera.position.x - V.x, camera.position.z - V.z)) + ey;
       cam.yaw += clamp(g, -0.16, 0.16); cam.pitch += clamp(clamp(w, -0.6, 0.9) - cam.pitch, -0.07, 0.07); const auto = !!ARMAS[AR.id]?.auto; K('Digit1', Math.abs(g) < 0.07 && (auto ? t % 1 < 0.6 : t % 0.4 < 0.1)); const lejos = ARMAS[AR.id]?.perdigones ? 10 : 16;
