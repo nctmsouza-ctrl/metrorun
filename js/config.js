@@ -1146,12 +1146,26 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     marca: 0.28       // s que se ve la señal en la mira
   },
 
+  /* ---- Música que sube con el peligro (js/core/musica.js). caza: m desde donde pesa quien te persigue · encima: m en que pesa entero · uno, jefe: cuánto suma cada uno · ronda, acecho: m y peligro de lo que
+     anda cerca sin verte · golpe, golpeMax, pocaVida: lo que suman · aviso: a cuánto baja mientras suena el aviso de un ataque · sube, baja: s · aguanta: s antes de empezar a bajar · capas: desde y hasta qué peligro entra cada una · agacha: cuánto baja la canción de fondo ---- */
+  musica: {
+    vol: 0.85, caza: 34, encima: 5, uno: 0.42, jefe: 0.85, ronda: 24, acecho: 0.22, golpe: 0.16, golpeMax: 0.3, pocaVida: 0.15, aviso: 0.45, sube: 0.7, baja: 3.5, aguanta: 3,
+    capas: { acecho: [0.03, 0.22], pulso: [0.22, 0.5], choque: [0.52, 0.85] }, capaVol: { acecho: 0.75, pulso: 0.7, choque: 0.75 }, agacha: 0.85
+  },
+
   /* ---- De dónde viene cada sonido y qué se oye por encima de qué (js/core/audio-lugar.js) ---- */
   oido: {
     lado: 0.8,         // cuánto se va al parlante de ese lado (1 = todo)
     agudos: 18000, aire: 38, piso: 500, // Hz que llegan de cerca · m en que el aire se come los agudos · Hz que siempre quedan
     atras: 0.6,        // cuánto se opaca lo que está a la espalda
     muro: 0.22, muroVol: 0.7, // agudos y volumen que pasan un muro
+    /* pasos según el piso (js/core/audio-pasos.js): volumen, cuánto va al eco y ajuste de cada piso */
+    pasos: { vol: 0.34, eco: 0.3, de: { asfalto: 1, baldosa: 1.05, hormigon: 1, pasto: 0.9, tierra: 0.95, madera: 1.1, metal: 1.1, alfombra: 0.85, balasto: 1.05 } },
+    /* eco del lugar (js/core/audio-eco.js). cada: s entre medidas · lejos: m que se mira · techo: más alto no encierra · pieza, sala: m promedio a los muros · angosto: ancho máximo de un pasillo
+       alargado: cuánto más largo que ancho · criatura: cuánto de su voz va al eco, de cerca y de lejos · vol: fuerza de cada eco */
+    eco: { cada: 0.35, lejos: 40, techo: 9, pieza: 3.2, sala: 6.5, angosto: 4.2, alargado: 2.4, criatura: [0.15, 0.6], vol: { calle: 0.7, abierto: 0.25, interior: 0.8, pasillo: 1.1, sala: 1.1, tunel: 1.2 } },
+    /* voz de cada criatura (js/juego/pesadillas-vista.js): m a que se oyen, volumen de ronda y al verte, s entre dos voces de la misma y entre dos cualquiera */
+    voz: { lejos: 32, ronda: 0.36, caza: 0.42, cada: [6, 13], entre: 1.1, otraVez: 9 },
     canales: 28, sigue: 2.5,  // lugares a la vez · s que un sonido sigue a su criatura
     aviso: 1.6, avisoCerca: 28, avisoBaja: 0.35, // aviso de ataque: cuánto más fuerte, desde cuántos m y a cuánto baja el ambiente mientras
     avisoCodigo: { ruge: 2, grunido: 3.2, plastico: 4, frenazo: 2.2, skid: 4.5, cruje: 4.5, valvula: 3, inhalan: 2.2, aleteo: 4, monedas: 3, cut: 3.5, queja: 2.5 } // lo mismo sin grabación: los hechos por código salen muy bajos

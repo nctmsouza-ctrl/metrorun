@@ -160,7 +160,7 @@ function introAire(dt){
 function introHuye(dt){
   const G=introArma(),E=introCuerpo("el",introElenco().lider,2),C=INT_.despierta,av=introAvance(st.x,st.z),D=INT.dichas;
   for(const [k,ev,f] of INT_RADIO)if(av>=k&&!D.has(ev)){
-    if(ev!=="corre"&&INT.t<2.5)break;
+    if(ev!=="corre"&&(INT.t<2.5||vozFalta()>0&&vozFalta()<2))break; // si le queda poco, termina lo que está diciendo
     for(const q of INT_RADIO)if(q[0]<=k)D.add(q[1]);
 introRadio(f(),"#ffcf8a","RUBÉN");
   }

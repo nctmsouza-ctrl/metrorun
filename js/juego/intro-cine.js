@@ -163,7 +163,7 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
   for(const q of INT_PLANO)if(q.negro)ojos=Math.min(ojos,clamp(Math.abs(t-q.de)/0.16,0,1));introOjos(ojos);
   CINE_FX.gris=introGris(t);CINE_FX.barre=corte||Pl.pov?0:1; // en un corte la cámara salta: ahí no se barre
   canvas.style.filter="";const sordo=introHielo()>=0?0.93:t>51.7&&t<52.5?0.85:t<INT_ABRE?0.02:0;introSordo(sordo||(t<INT_PINCHA?(t<7?1-0.3*clamp(t/7,0,1):Pl.pov?0.7:0.45):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.6)))); // la adrenalina devuelve el oído de golpe
-  let f="";for(const [s,x] of INT_CINE)if(t>=s)f=typeof x==="function"?x():x;if(intDice.textContent!==f){intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));}
+  updVoces();let f="";for(const [s,x] of INT_CINE)if(t>=s)f=typeof x==="function"?x():x;if(intDice.textContent!==f){intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));vozCine(f);}
   introCred.hidden=true;
   introSuena(t,real,pasa,E,cae);introPrologoSuena(t,pasa);
   const m=red.jugadores.length,v=INT.pidieron||0,s=INT.voto?enRed&&m>1?"SALTANDO · "+v+" DE "+m:"":INT.T>1?teclaVe("KeyE")+" · SALTAR LA ESCENA    MANTENER "+teclaVe("KeyE")+" · SALTAR TODO":"";if(intSalta.textContent!==s)intSalta.textContent=s;

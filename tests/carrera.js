@@ -43,14 +43,14 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '�
       return { ok: min > v * 0.93 && max < v * 1.07, min: +min.toFixed(2), max: +max.toFixed(2), atraso: +(z - q.z).toFixed(2) };
     }));
 
-    // el 95 % de cada manga queda a menos de 5,8 cm del hueso
+    // el 95 % de cada manga queda a menos de 8 cm del hueso, y la del ingeniero no es un palito (Matías: «raquítico»)
     prueba('mangas', await p.evaluate(async () => {
       setFP(true); const r = {}; let ok = true;
       for (const [voc, n] of [['atleta', 3], ['ingeniero', 4], ['medica', 1], ['cantante', 4]]) {
         await probadorPone(voc, n); await trajePone(CUERPO, n); AR.id = 'pistol'; updCamera(1 / 60, { cx: 0, cy: 0 });
         const d = []; for (const m of fpBrazos.K.piel) { const g = m.geometry, P = g.attributes.position, H = g.userData.huesos, c = new THREE.Vector3(), e = m.skeleton.boneInverses[H.indexOf('elR')];
           for (const i of new Set(g.index.array)) if (P.getX(i) > 0) { c.fromBufferAttribute(P, i).applyMatrix4(e); d.push(Math.hypot(c.x, c.z)); } }
-        d.sort((a, b) => a - b); const x = d[d.length * 0.95 | 0]; r[voc + n] = +(x * 100).toFixed(1); if (!(x < 0.058)) ok = false;
+        d.sort((a, b) => a - b); const x = d[d.length * 0.95 | 0]; r[voc + n] = +(x * 100).toFixed(1); if (!(x < 0.08 && x > (voc === 'ingeniero' ? 0.06 : 0.05))) ok = false;
       }
       return { ok, ...r };
     }));

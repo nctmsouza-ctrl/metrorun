@@ -2,7 +2,7 @@
    No agrega imágenes ni mallas: todo se calcula en la tarjeta, encima de lo que ya traen los modelos.
    - carneLuz: por cada luz, la piel se enrojece donde la sombra parte y brilla con un poco de grasa; la tela se aclara a contraluz.
    - ojos de la gente: el modelo trae el ojo pintado sobre el párpado cerrado; aquí se abre y se dibuja encima. Cada uno parpadea y mira a su propio ritmo.
-     ojosMalla cierra los del que cae, y los deja mirando al frente en la cinemática.
+     ojosMalla cierra los del que cae, los deja mirando al frente en la cinemática y le pasa a la tarjeta cuánto abre la boca (K.habla, caras.js).
    - ojos de las Pesadillas: son bolas del modelo (tools/ojos.js anota dónde están); siguen a quien las mira y devuelven la luz de la linterna.
    Los usan gente-trama.js, jefes-piel.js y pesadillas-vista.js. Medidas en CONFIG.ojos. Solo dibujo. Script clásico; va antes de gente-trama.js. */
 "use strict";
@@ -100,8 +100,8 @@ function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojos
 function ojosMalla(m,K){
   const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0;
   m.onBeforeRender=function(...a){antes.apply(this,a);const t=performance.now(),q=K.rag&&!K.ragArr?1:0,e=m.bindMatrixInverse.elements;c+=(q-c)*Math.min(1,(t-t0)/180);t0=t;if(Math.abs(q-c)<0.01)c=q;
-    e[3]=c;e[7]=s;e[11]=introCine()?0:1;};
-  m.onAfterRender=function(...a){luego.apply(this,a);const e=m.bindMatrixInverse.elements;e[3]=e[7]=e[11]=0;};
+    e[3]=c;e[7]=s;e[11]=introCine()?0:1;const h=K.habla;if(h&&h.a>0.004)e[15]=1+Math.round(clamp(h.a,0,1)*63)+0.01+0.49*(1+clamp(h.r,-1,1));};
+  m.onAfterRender=function(...a){luego.apply(this,a);const e=m.bindMatrixInverse.elements;e[3]=e[7]=e[11]=0;e[15]=1;};
 }
 
 /* ---- Pesadillas ---- */

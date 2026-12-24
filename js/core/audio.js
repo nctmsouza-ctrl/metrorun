@@ -42,7 +42,7 @@ function setMusicaVol(v){
   try{localStorage.setItem("cv_musica",MUS_VOL.toFixed(2));}catch(e){}
   _applyMusica();
 }
-function _applyMusica(){if(MUS_G)MUS_G.gain.setTargetAtTime(MUS_VOL*(paused?0.4:1),AC.currentTime,0.25);} // en pausa baja, no se corta
+function _applyMusica(){if(MUS_G)MUS_G.gain.setTargetAtTime(MUS_VOL*musicaFondo()*(paused?0.4:1),AC.currentTime,0.25);} // en pausa baja, no se corta
 function _startMusica(){
   if(MUS_EL||DIVIDIDA==="mando")return;
   let i=0;
@@ -311,7 +311,7 @@ function sfx(kind,opts){
 
 function updAudio(dt){
   if(!AC||!AUD_AMB)return;
-  audLugares();
+  updEco(dt);audLugares();updMusica(dt);
   if(started)try{_startMusica();_applyMusica();}catch(e){}
   AUD_T+=dt;
   const active=(typeof started!=="undefined"&&started)&&!(typeof paused!=="undefined"&&paused);
