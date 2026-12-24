@@ -471,9 +471,9 @@ const CONFIG = {
         busca: ["Pregunten por ella en la farmacia de Chacabuco, al norponiente.", "Se fue con un paciente al Teatro, a los camarines.", "Buscaba oxígeno en City Point, en las consultas de encima de las tiendas.", "Está en el último piso de City Point, donde guardan los insumos."],
         // las que viven en el camino: [criatura, x, y, z, desde cuántos jugadores]
         guardia: [["atrasado", -9, 0.15, -156.5], ["apretados", -2, 0.15, -166], ["atrasado", 52, 0.2, -188], ["apretados", 66, 0.2, -188.4], ["atrasado", 62, 0.2, -194.4, 2],
-          ["apretados", -50, 0.15, -119], ["atrasado", -62, 0.15, -105], ["atrasado", -46, 4.9, -116], ["apretados", -60, 4.9, -101], ["apretados", -53, 9.4, -119.5], ["atrasado", -40, 12.9, -102.5], ["atrasado", -28, 12.9, -112, 3],
-          ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
-          ["apretados", -56, 19.9, -119.5], ["atrasado", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
+          ["apretados", -50, 0.15, -119], ["atrasado", -62, 0.15, -105], ["manoteo", -46, 4.9, -116], ["apretados", -60, 4.9, -101], ["apretados", -53, 9.4, -119.5], ["atrasado", -40, 12.9, -102.5], ["atrasado", -28, 12.9, -112, 3],
+          ["dearriba", -38, 16.4, -119], ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
+          ["apretados", -56, 19.9, -119.5], ["sirena", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
         pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
         ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
         // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego
