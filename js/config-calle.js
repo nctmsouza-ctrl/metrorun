@@ -9,9 +9,13 @@ CONFIG.calle={
   demas:8,                          // Pesadillas que puede sumar por encima del tope de la ciudad
   porJugador:2,                     // de más por compañero
   olvida:75,                        // m sin nadie cerca para que se recoja lo que quedó
+  mandan:["osvaldo","marcela","ximena"], // los líderes no salen aquí: están en su refugio
+  pared:14,                         // m hasta donde busca un muro para arrimarse el que espera ayuda
+  // el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatura lo apura · s que se queda dando las gracias, y si hay alguna encima · m a los que desaparece si nadie lo ve, y aunque lo vean
+  va:{trota:3.8,corre:6,amenaza:16,saluda:3.2,apuro:0.7,perdido:35,lejos:95},
   // rescate: uno de una comunidad, lejos de los suyos y rodeado. vida: la de él · llega: m a los que aparecen las que lo cercan · espera: s que aguanta si nadie va
   auxilio:{vida:190,llega:62,espera:230,n:5,tipos:["apretados","atrasado","atrasado","apretados","balon"],sale:[10,20],dura:110,libre:24,calma:4,solo:25, // libre: m sin ninguna, "calma" s seguidos, para que baje la guardia
-    cae:45,levanta:0.45,quieto:60,xp:120,xpLleva:150},
+    cae:45,levanta:0.45,quieto:30,xp:120,xpLleva:150},
   // rescate: uno sin filtro. aguanta: s desde que alguien llega a "ve" m · cambia: s tendido antes de levantarse como Pesadilla
   sinaire:{espera:260,ve:45,aguanta:75,ahogo:30,cambia:4,criatura:"atrasado",xp:130},
   // emboscada: una voz pide ayuda, pero es una radio puesta de carnada. salta: m a los que se cierra · tiro: m a los que un disparo la hace saltar antes, con ellos lejos
@@ -43,7 +47,8 @@ CONFIG.calle={
     levanta:["Todavía no. Todavía no. Ya, estoy de pie."],
     vamos:["Vayan adelante. Yo piso donde pisen."],
     llega:["Desde aquí conozco el camino. Mi gente va a saber quiénes fueron."],
-    aire:["Era el tuyo, ¿cierto? No se me va a olvidar. Toma, es lo que andaba trayendo."],
+    solo:["Bueno, aquí no me quedo. Yo sigo. Gracias, de verdad.","Me muevo, que aquí no se puede estar. No me olvido de esto."],
+    aire:["Era el tuyo, ¿cierto? No se me va a olvidar. Toma, es lo que andaba trayendo. Me voy, antes de que vuelvan."],
     ahogo:["Ya no… me entra. Háblenme de cualquier cosa."],
     salta:["Gracias por venir."],
     // Rubén, cómo terminó
