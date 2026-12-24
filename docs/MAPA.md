@@ -33,7 +33,7 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 6 KB, 65 líneas
 _PM-01 y los que se rescatan_
 
-## js/config-primera.js — 3 KB, 42 líneas
+## js/config-primera.js — 3 KB, 43 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -793,9 +793,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 34 KB, 381 líneas
+## js/juego/personajes-agarre.js — 37 KB, 407 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:326` `dedosPrepara:350` `_dedos:374`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:59` `_dentro:80` `_saca:88` `_brazoIK:98` `_cruza:137` `_brazoPone:140` `_hombro:142` `agarreManos:154` `_recargaMano:205` `_apoyoIzq:213` `_porte:221` `poseArmaIK:222` `_brazosGeo:266` `_brazosAngosta:279` `_fpMarco:293` `agarreFP:301` `agarreMide:352` `dedosPrepara:376` `_dedos:400`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -988,7 +988,7 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:10` `REC_PIEZA:12` `recGolpe:21` `recVista:28` `REC_:63` `recCae:65` `recCaen:78` `REC_CART:91` `_cartucho:93` `_cargadorPistola:102` `recPiezas:109`
 
-## js/juego/gestos.js — 10 KB, 118 líneas
+## js/juego/gestos.js — 11 KB, 120 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `GES:10` `GES_TIPO:11` `gestoPide:13` `updGesto:16` `gestoArma:38` `_gesMalla:45` `_gesObjeto:53` `_gesFaja:59` `_gesMano:84` `gestoManos:86`
 
@@ -1231,9 +1231,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 31 KB, 439 líneas
+## js/core/camara.js — 31 KB, 440 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:143` `bajoTecho:155` `inInterior:160` `CARR:168` `carreraCamara:169` `updCamera:186` `updUse:256` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:257` `SMK:279` `mkSmoke:280` `STM:290` `mkSteam:291` `SPL:301` `mkSplash:302` `MST:316` `mkMist:317` `updFX:331` `updAmbient:376`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

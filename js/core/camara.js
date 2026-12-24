@@ -133,6 +133,7 @@ function updFpArma(dt,hv){
   g.position.set(lerp(F[0],mi[0],a),lerp(F[1],mi[1],a)-r*(0.015-E.alza),F[2]-0.04*a);
   g.rotation.set(r*0.3+RV.sale*0.3,(1-a)*F[3]+r*0.28,F[4]*(1-a)+(I.tipo==="arco"?0:-r*0.5*E.ladeo)-RV.sale); // al recargar el arma se levanta y se ladea para mostrar por dónde carga
   if(I.tipo==="golpe")golpeFP(g,dt); // el fierro en alto, y cada golpe cruza la pantalla a su manera (cuerpo-cuerpo.js)
+  {const u=(1-a)*suave((cam.pitch-0.7)/0.6);g.position.y+=CONFIG.primera.cuerpo.alzaArma*u;if(I.tipo==="arco")g.rotation.z-=0.95*u;} // mirando a los pies, el arma se levanta para no meterse en la guata, y el arco se acuesta
   gestoArma(g); // curándose, el arma se aparta (js/juego/gestos.js)
   retroVista(g,a,hv,I.tipo==="dos"); // retroceso, respiración, pasos y giros (js/juego/retroceso.js)
   ARMAS3D.tensar(g,AR.tens,armaCargada()>0);

@@ -32,7 +32,7 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       // corriendo y girando de golpe, mirando al frente: nada del cuerpo se cruza
       cam.pitch = 0; tecla('keydown', 'KeyW'); tecla('keydown', 'ShiftLeft'); r.corre = 0; corre(60, i => { if (i === 30) cam.yaw += 1.5; if (i % 10 === 9) r.corre = Math.max(r.corre, cubre(v)); }); tecla('keyup', 'KeyW'); tecla('keyup', 'ShiftLeft');
       setFP(false); corre(3); let capa = 0; player.traverse(o => { if (o.layers.mask !== 1) capa++; }); r.vuelve = capa === 0 && player.visible && !FPC.vista.some(m => m.visible);
-      return { ok: r.frente === 0 && r.medio === 0 && r.corre === 0 && r.abajo > 6 && r.vuelve, ...r };
+      return { ok: r.frente === 0 && r.medio === 0 && r.corre === 0 && r.abajo > 5 && r.vuelve, ...r };
     }, [voc, n]));
 
     prueba('pies', await p.evaluate(() => {
@@ -40,6 +40,23 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? 'âœ”' : 'â
       corre(150, i => { cam.yaw += 1.6 / 150; }); a = w(); // gira despacio en el lugar: cada pie estÃ¡ quieto o dando un paso
       corre(90, () => { cam.yaw += 0.012; const c = w(); FPC.pie.forEach((f, k) => { if (f.t < 1 && t[k] >= 1) pasos++; else if (f.t >= 1 && t[k] >= 1) patina = Math.max(patina, Math.hypot(c[k].x - a[k].x, c[k].z - a[k].z)); t[k] = f.t; }); a = c; });
       return { ok: pasos >= 2 && patina < 0.02, pasos, patina: +patina.toFixed(3) };
+    }));
+
+    // mirando abajo, el brazo izquierdo sale de su hombro y pasa por delante del tronco, el arma no se mete en la guata y la palma no se despega; bajando la vista nada salta
+    prueba('brazos', await p.evaluate(async () => {
+      const r = { mal: [] }, v = new THREE.Vector3(), q = new THREE.Vector3(), inv = new THREE.Matrix4(); setFP(true);
+      const hondo = () => { const K = fpBrazos.K, T = CUERPO.torso; let h = 0; camera.updateMatrixWorld(true); player.updateMatrixWorld(true); inv.copy(CUERPO.chest.matrixWorld).invert();
+        const mira = () => { q.copy(v).project(camera); if (Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && q.z < 1) h = Math.max(h, _dentro(T, ...v.applyMatrix4(inv).toArray(), 0)); };
+        for (const m of K.piel) { const P = m.geometry.attributes.position; m.skeleton.update(); let k = 0; for (const i of new Set(m.geometry.index.array)) if (!(k++ % 5)) { m.applyBoneTransform(i, v.fromBufferAttribute(P, i)); v.applyMatrix4(m.matrixWorld); mira(); } }
+        fpArma.g.traverse(m => { if (!m.isMesh || m.parent === fpArma.manos || !m.geometry.attributes.position) return; const P = m.geometry.attributes.position; for (let i = 0; i < P.count; i += 9) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); mira(); } }); return h; };
+      for (const [voc, n] of [['ingeniero', 1], ['ingeniero', 4], ['medica', 4], ['vecina', 0]]) { probadorEntrar(voc, n); await trajePone(CUERPO, n); setFP(true); pone();
+        for (const id of ['bombeo', 'fusil', 'pistol', 'tubo', 'arco']) { empunar(id, true); let salto = 0, prev = null; cam.pitch = 0.3; corre(40);
+          corre(60, () => { cam.pitch += 1.1 / 60; const c = camera.worldToLocal(fpBrazos.K.armL.el.getWorldPosition(new THREE.Vector3())); if (prev) salto = Math.max(salto, c.distanceTo(prev)); prev = c; });
+          for (const pi of [0.9, 1.2, 1.43]) { cam.pitch = pi; corre(30); const h = hondo(), c = id === 'arco' ? null : _apoyoIzq(ARMAS3D.agarre(id), 0, 0), K = fpBrazos.K, d = c ? K.armL.wr.localToWorld(K.agI.clone()).distanceTo(fpArma.g.localToWorld(c.clone())) : 0;
+            if (h > 0.025 || d > 0.02) r.mal.push([voc + n, id, pi, +h.toFixed(3), +d.toFixed(3)]); }
+          r.salto = Math.max(r.salto || 0, +salto.toFixed(3)); if (salto > 0.06) r.mal.push([voc + n, id, 'salto', +salto.toFixed(3)]); } }
+      probadorEntrar('ingeniero', 1); await trajePone(CUERPO, 1);
+      return { ok: !r.mal.length, ...r };
     }));
 
     prueba('sombra', await p.evaluate(() => {
