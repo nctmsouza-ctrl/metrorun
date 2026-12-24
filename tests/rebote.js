@@ -31,7 +31,8 @@ const dir = path.resolve(__dirname, '..');
         RBU.rbP.value.x = 1; renderer.setRenderTarget(rt); renderer.render(scene, ojo); const d = new Float32Array(64); renderer.readRenderTargetPixels(rt, 0, 0, 4, 4, d); renderer.setRenderTarget(null); reboteFin();
         for (const o of otros) o.visible = true; muestra.visible = false; LP.forEach((p, i) => { p.l.intensity = g[i]; }); [sunL.intensity, scene.fog.density] = so; return [d[20], d[21], d[22]].map(v => +v.toFixed(5)); };
       // el juego en pausa no mueve luces: aquí se mueven a mano, con la cámara dentro de la pieza
-      const antes = rebotePrepara; rebotePrepara = (dt, m) => { camera.position.set(X - 2, Y + 1.5, Z); camera.updateMatrixWorld(true); luzInt = 1; updLights(0.05); updZone(0.05); CICLO.aplicar(1); PUE.act.set(-1, L.hoja); antes(0.05, m); PUE.act.delete(-1); };
+      const antes = rebotePrepara, luces = updLights; updLights = () => { }; // la escena las mueve también en pausa, desde el jugador que está 37 m más abajo: la ampolleta se prendía y apagaba mientras se leía
+      rebotePrepara = (dt, m) => { camera.position.set(X - 2, Y + 1.5, Z); camera.updateMatrixWorld(true); luzInt = 1; luces(0.05); updZone(0.05); CICLO.aplicar(1); PUE.act.set(-1, L.hoja); antes(0.05, m); PUE.act.delete(-1); };
       const v0 = reboteNace; reboteNace = () => { v0(); const f = REBO.ob.onmessage; REBO.ob.onmessage = e => { if (e.data.t === 'luz') window.CUENTA++; f(e); }; }; REBO.forzar = true;
     });
     const lee = () => p.evaluate(() => { const m = L.mide, A = [0, 1, 0]; return { piso: m(-4, 0.05, 0, A), pisoCon: m(-4, 0.05, 0, A, true), otra: m(3, 0.05, -2, A), otraCon: m(3, 0.05, -2, A, true), haciaRojo: m(-3, 1, 2, [0, 0, 1]), haciaGris: m(-3, 1, -2, [0, 0, -1]), techo: m(-4, 2.9, -2, [0, -1, 0]), canal: LP.map(p => p.l.cvCanal || 0), gl: renderer.getContext().getError() }; });
