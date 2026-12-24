@@ -43,7 +43,7 @@ function ahoBoca2(zm,raiz,h){
 }
 
 /* ---- sonido ---- */
-function ahoOye(e,k,v=1,o){const q=v*clamp(1.2-Math.hypot(st.x-e.x,st.z-e.z)/85,0,1);if(q>0.03)sfx(k,{v:q,...o});}
+function ahoOye(e,k,v=1,o){const q=v*clamp(1.2-Math.hypot(st.x-e.x,st.z-e.z)/85,0,1);if(q>0.03)sfx(k,{v:q,en:e,...o});}
 function ahogadoSuena(e){
   switch(e.aho.acc){
     case"asoma":ahoOye(e,"burbujas",1.6);ahoOye(e,"tapa",1);break;

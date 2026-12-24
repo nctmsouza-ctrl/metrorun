@@ -136,7 +136,7 @@ function redGolpe(e,dmg,kx,kz,kb,stun,zona){
   ZR.golpes.push([e.id,red2(dmg),red2(kx/l),red2(kz/l),red2(kb||0),red2(stun||0),zona||0,...(ZR.punto||[e.x,e.y+(e.air||0)+Math.min(1.2,e.h*0.55),e.z]).map(red2),ZR.punto?ZR.con:""]);
   e.flash=0.11;
   popup(String(Math.round(dmg)),e.x,e.y+e.h+0.6,e.z,e.isBoss?"#ffaa3a":"#ffe14a");
-  sfx(e.ari?arieteImpacto(e,arieteParte(e,kb,zona,players[0])[0],players[0]):e.sud?sudarioImpacto(e,sudarioParte(e,kb,zona,players[0]),zona):e.jx?JEFX[e.jx].impacto(e,zona):"hit",{boss:e.isBoss});
+  pegaSuena(e,e.ari?arieteImpacto(e,arieteParte(e,kb,zona,players[0])[0],players[0]):e.sud?sudarioImpacto(e,sudarioParte(e,kb,zona,players[0]),zona):e.jx?JEFX[e.jx].impacto(e,zona):"hit",dmg);
 }
 function redRuido(r){if(!ZR.ajeno)ZR.ruido=Math.max(ZR.ruido,r);}
 // tiro de este PC: viaja para que los demás lo vean y lo escuchen
@@ -163,7 +163,7 @@ function redAdjuntar(m){
 function redVida(hp,caidas){
   if(hp<ZR.hp-0.01){
     const d=Math.round(ZR.hp-hp);
-    flashK=1;st.invuln=0.55;st.shake=Math.max(st.shake,0.25);sfx("hurt",{dano:d});
+    st.invuln=0.55;danoSiente(ZR.hp-hp);sfx("hurt",{dano:d});
     if(d>0)popup("-"+d,st.x,st.y+2,st.z,"#ff5060");
   }
   ZR.hp=st.hp=hp;
@@ -218,7 +218,7 @@ function redEnemigosEstado(m){
     const o=otros.get(quien);
     if(!o||!o.K.player.visible)continue;
     const lejos=Math.hypot(o.pos.x-camera.position.x,o.pos.z-camera.position.z),a=Object.hasOwn(ARMAS,id)&&ARMAS[id];
-    if(a&&lejos<a.ruido*2+12)sfxArma(id,"tiro",fuerza,0.8*Math.pow(1-lejos/(a.ruido*2+12),1.5)); // de lejos llega más bajo y apagado
+    if(a&&lejos<a.ruido*2+12)audDesde(o.pos,()=>sfxArma(id,"tiro",fuerza,0.8*Math.pow(1-lejos/(a.ruido*2+12),1.5))); // de lejos llega más bajo y apagado
     if(lejos>70)continue;
     ZR.ajeno=true; // se ve y se oye, pero no daña: de eso ya avisó el PC de quien disparó
     try{dispararArma({local:false,id:quien,st:{...o.s,x:o.pos.x,y:o.pos.y,z:o.pos.z,hp:1},prog:{lvl:1,voc:o.vocacion}},id,[x,y,z],{fuerza,dist});}

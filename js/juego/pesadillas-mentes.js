@@ -84,7 +84,7 @@ ZA.estalla=o=>{
   if(!SIN_DIBUJO)pesEstalla(o);
   if(enRed)return null;
   for(const j of pesBlancos(o.x,o.z,o.r)){const st=j.st,d=Math.hypot(st.x-o.x,st.y+1-o.y,st.z-o.z);if(d>o.r||!j.npc&&st.dashT>0||golpeTapado(o.x,o.y,o.z,st))continue;
-    if(!j.npc)pesAbre(st);hurt(Math.round(o.dmg*(1-0.6*d/o.r)),j);if(!j.npc&&st.hp>0){const q=Math.hypot(st.x-o.x,st.z-o.z)||1;st.vx+=(st.x-o.x)/q*11;st.vz+=(st.z-o.z)/q*11;st.vy=Math.max(st.vy,6);}}
+    if(!j.npc)pesAbre(st);danoDe(o);hurt(Math.round(o.dmg*(1-0.6*d/o.r)),j);if(!j.npc&&st.hp>0){const q=Math.hypot(st.x-o.x,st.z-o.z)||1;st.vx+=(st.x-o.x)/q*11;st.vz+=(st.z-o.z)/q*11;st.vy=Math.max(st.vy,6);}}
   for(const q of enemies.slice())if(q.pes&&q.hp>0){const d=Math.hypot(q.x-o.x,q.y+(q.air||0)+q.h*0.5-o.y,q.z-o.z);if(d<o.r)hitEnemy(q,o.dmg*2.2*(1-0.6*d/o.r),q.x-o.x,q.z-o.z,9,0.6,players[0]);}
   return null;
 };

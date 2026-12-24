@@ -768,6 +768,7 @@ const CONFIG = {
     cabeza: 2,          // multiplicador de daño en la cabeza
     pinturaDano: 1.1,   // daño que recibe un enemigo marcado con pintura
     sueltaProb: 0.6,    // probabilidad de que un enemigo deje munición (los jefes, siempre)
+    sinBalas: 0.45,     // s después del último tiro sin reserva en que el arma cambia sola
     ayudaPunteria: 0.1, // radianes: disparando sin apuntar, cuánto ayuda a acertar al enemigo más cercano a la mira
     derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },
@@ -1121,6 +1122,33 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     dura: 30,         // s que queda una mancha
     lejos: 90,        // m: más lejos no se dibuja
     marca: 0.28       // s que se ve la señal en la mira
+  },
+
+  /* ---- De dónde viene cada sonido y qué se oye por encima de qué (js/core/audio-lugar.js) ---- */
+  oido: {
+    lado: 0.8,         // cuánto se va al parlante de ese lado (1 = todo)
+    agudos: 18000, aire: 38, piso: 500, // Hz que llegan de cerca · m en que el aire se come los agudos · Hz que siempre quedan
+    atras: 0.6,        // cuánto se opaca lo que está a la espalda
+    muro: 0.22, muroVol: 0.7, // agudos y volumen que pasan un muro
+    canales: 28, sigue: 2.5,  // lugares a la vez · s que un sonido sigue a su criatura
+    aviso: 1.6, avisoCerca: 28, avisoBaja: 0.35, // aviso de ataque: cuánto más fuerte, desde cuántos m y a cuánto baja el ambiente mientras
+    avisoCodigo: { ruge: 2, grunido: 3.2, plastico: 4, frenazo: 2.2, skid: 4.5, cruje: 4.5, valvula: 3, inhalan: 2.2, aleteo: 4, monedas: 3, cut: 3.5, queja: 2.5 } // lo mismo sin grabación: los hechos por código salen muy bajos
+  },
+
+  /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
+  pelea: {
+    recibe: {
+      golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
+      tiembla: 0.55, cabeceo: 0.07, giro: 0.06, ladeo: 0.09, // sacudida y giros de la vista en el máximo (rad)
+      apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
+      sordo: 0.7       // desde qué fuerza (0 a 1) se tapan los oídos un momento
+    },
+    pega: {
+      fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
+      queja: 0.4,      // probabilidad de que se queje con un golpe chico
+      frena: 0.06, frenaMata: 0.05, clava: 0.05, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
+      voz: { apretados: 0.92, atrasado: 1.05, balon: 0.72, sirena: 0.98, dearriba: 1.1, jauria: 1.18, manoteo: 1.18, camilla: 0.85, horapunta: 0.5 } // tono de cada una: más bajo, más grave
+    }
   },
 
   /* ---- Cómo acusan los golpes las Pesadillas y los jefes (js/juego/golpes-vista.js). Solo dibujo, menos "tropieza", que también detiene ---- */

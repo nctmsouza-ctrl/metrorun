@@ -67,7 +67,7 @@ const _pgV=new THREE.Vector3();
 function camRevienta(o){o.updateWorldMatrix(true,false);_pgV.setFromMatrixPosition(o.matrixWorld);puff(_pgV.x,_pgV.y-0.3,_pgV.z,26,0xa9b58c,3,1.5,9,0.7);sfx("plaf",{v:1});}
 
 /* ---- voces y ruidos propios ---- */
-const _pgT=(ms,f)=>setTimeout(()=>{if(!paused)f();},ms);
+const _pgT=(ms,f)=>audLuego(()=>{if(!paused)f();},ms);
 const PES_SFX={
   puertas:v=>{_noiseBurst(0.85,1800,"bandpass",1.2,0.1*v,600);_pgT(620,()=>{tone(130,70,0.12,"square",0.05*v);_noiseBurst(0.12,900,"lowpass",1,0.12*v,300);});},
   cadena:v=>{for(let i=0;i<7;i++)_pgT(i*130,()=>tone(900+Math.random()*900,500,0.06,"triangle",0.03*v));_noiseBurst(1,420,"bandpass",2,0.04*v,900);},
@@ -82,7 +82,7 @@ const PES_SFX={
   sondas:v=>{tone(190,520,1,"triangle",0.03*v);_noiseBurst(1,900,"bandpass",5,0.05*v,2600);},
   latigo:v=>{_noiseBurst(0.22,1200,"bandpass",2,0.16*v,4200);tone(700,140,0.16,"triangle",0.04*v);}
 };
-const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const C=PES_T[e.pes.k],g=C.seVe?170:C.grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)f(q);};
+const _pesOye=pesOye;pesOye=function(e,k,v=1,o){const f=PES_SFX[k];if(!f)return _pesOye(e,k,v,o);const C=PES_T[e.pes.k],g=C.seVe?170:C.grande?95:60,q=v*clamp(1.12-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y)/g,0,1);if(q>0.03)audDesde(e,()=>f(q));};
 Object.assign(PES_SON,{
   camilla:{disputa:[["queja",1.4],["sollozo",1.4],["jadeo",1.2],["cadena",0.7]],estrena:[["tararea",1]],tensa:[["sondas",1.3]],lanza:[["latigo",1.4]],jala:[["plastico",1]],pincha:[["inhalan",0.5]],brinca:[["risa",1.6]],gira:[["risa",1.4],["ruedas",1.5]],chilla:[["alarido",1.9]],espanto:[["ruedas",1.6]],choca:[["martillazo",1],["ruedas",1.6]]}
 });

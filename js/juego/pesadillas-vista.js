@@ -105,7 +105,7 @@ function pesApunta(e,ox,oy,oz,dx,dy,dz){
 }
 
 /* ---- sonido ---- */
-function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,...o});}
+function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,en:e,...o});}
 const PES_SON={
   apretados:{jalon:[["ruge",0.5],["plastico",0.8]],azote:[["ruge",0.8]],frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
   atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.7]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["cruje",0.8]]},
@@ -116,7 +116,9 @@ const PES_SON={
   polillas:{junta:[["aleteo",2]],flecha:[["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
   manoteo:{encoge:[["monedas",0.7],["cruje",0.4]],brinca:[["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
 };
-function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);for(const [k,v] of PES_SON[e.pes.k][e.pes.acc]||[])pesOye(e,k,v);}
+function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);const S=PES_SON[e.pes.k][e.pes.acc];if(!S)return;const av=PES.corta.includes(e.pes.acc)||e.pes.acc==="jalon"||e.pes.acc==="patea"||e.pes.acc==="carga",O=CONFIG.oido;
+  if(av&&Math.hypot(st.x-e.x,st.z-e.z)<O.avisoCerca)audBaja(O.avisoBaja,0.7); // el aviso de ataque pasa por encima de la lluvia
+  for(const [k,v] of S)av?pesOye(e,k,v*(muestraHay(k)?O.aviso:O.avisoCodigo[k]||O.aviso),{aviso:1}):pesOye(e,k,v);}
 
 // El Atrasado se oye antes de verlo: el reloj que lleva en la muñeca. cada: segundos entre un golpe y otro
 function pesTic(e,m,cada){const t=performance.now()/1000;if(t<(m.ticT||0))return;m.ticT=t+cada;m.tic=!m.tic;pesOye(e,"tictac",0.8,{tac:m.tic});}
@@ -167,7 +169,7 @@ function pesCae(e,fuerza=1){
     c.Q[i*3]=c.P[i*3]-(wx+hx*(0.4+a)+r())/60;c.Q[i*3+1]=c.P[i*3+1]-(0.6+a*1.2*fuerza+r())/60;c.Q[i*3+2]=c.P[i*3+2]-(wz+hz*(0.4+a)+r())/60;}
   c.L=C.L.map(([a,b])=>Math.hypot(c.P[a*3]-c.P[b*3],c.P[a*3+1]-c.P[b*3+1],c.P[a*3+2]-c.P[b*3+2]));
   for(let i=0;i<n;i++){const [a,b]=C.eje[i];c.b0.push(a>=0&&b>=0?pesBase(new THREE.Quaternion(),c.P,i,a,b).invert():null);c.d0.push(a>=0&&b<0?new THREE.Vector3(c.P[a*3]-c.P[i*3],c.P[a*3+1]-c.P[i*3+1],c.P[a*3+2]-c.P[i*3+2]).normalize():null);}
-  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();GOLPE.muere(e,c);pesHuesosCaidos(c);
+  PESV.caidos.push(c);if(PESV.caidos.length>26)PESV.caidos.shift();GOLPE.muere(e,c);pesHuesosCaidos(c);pegaMuere(e,c);
   SANGRE.salpica(e.x,e.y+(e.air||0)+e.h*0.55,e.z,hx,0.4,hz,1.3,CONFIG.sangre.oscura);
 }
 function pesPasoCaido(c){
@@ -201,11 +203,11 @@ function pesHuesosCaidos(c){
 }
 function pesCaidos(dt){
   for(let i=PESV.caidos.length-1;i>=0;i--){
-    const c=PESV.caidos[i],N=c.P.length/3;c.t+=dt;
+    const c=PESV.caidos[i],N=c.P.length/3;if(c.frena>0){c.frena-=dt;continue;}c.t+=dt; // frena: pegada-vista.js
     if(!c.quieto){
       c.piso=c.piso||new Float64Array(N);if((c.pisoT=(c.pisoT||0)-dt)<=0){c.pisoT=0.08;for(let q=0;q<N;q++)c.piso[q]=pesSueloDe(c.P[q*3],c.P[q*3+1],c.P[q*3+2]);}
       c.acum=Math.min(c.acum+dt,3/60);let m=1;while(c.acum>=1/60){c.acum-=1/60;m=pesPasoCaido(c);}
-      pesHuesosCaidos(c);if(c.t>4.5||c.t>1.2&&m<0.0022)c.quieto=1;
+      pesHuesosCaidos(c);pegaCae(c);if(c.t>4.5||c.t>1.2&&m<0.0022)c.quieto=1;
     }else if(c.t>9){c.hunde=(c.t-9)*0.35;pesHuesosCaidos(c);if(c.t>12)PESV.caidos.splice(i,1);}
   }
 }

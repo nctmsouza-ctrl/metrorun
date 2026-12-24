@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 125 KB, 1284 líneas
+## js/config.js — 127 KB, 1312 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -865,8 +865,8 @@ _puntos: 0 cuello · 1 cabeza · 2,3 hombros · 4,5 codos · 6,7 muñecas · 8,9
 _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo), -1 pierna (rodilla)_
 `TIR_:9` `tirMiembro:17` `tirAlcanza:25` `tirFloja:32` `tirArrastre:41` `tirPie:64` `tirEspalda:66` `tirReanima:74` `tirMiembros:81` `tirFrena:91`
 
-## js/juego/enemigos-motor.js — 1 KB, 20 líneas
-`Z_MEDIDA:5` `zAnimate:9` `zCorpse:15` `updCorpses:19`
+## js/juego/enemigos-motor.js — 1 KB, 21 líneas
+`Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
 ## js/juego/zataques.js — 7 KB, 112 líneas
 _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
@@ -876,17 +876,21 @@ _apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
 `PARTN:6` `pTipo:11` `puff:41` `updParts:55`
 
-## js/core/audio.js — 19 KB, 349 líneas
+## js/core/audio.js — 19 KB, 352 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
-`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:135` `_noiseBurst:151` `sfx:167` `updAudio:310`
+`AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:136` `_noiseBurst:152` `sfx:168` `updAudio:312`
 
-## js/core/audio-armas.js — 16 KB, 170 líneas
+## js/core/audio-lugar.js — 4 KB, 50 líneas
+_quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara_
+`AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:22` `audDesde:32` `audLuego:36` `audLugares:38` `AUD_BAJA_T:40` `audBaja:41` `AUD_OIDO:45` `audAturde:47`
+
+## js/core/audio-armas.js — 17 KB, 171 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
-`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:151` `SFX_PEGA:156` `sfxPegaBala:163`
+`SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:152` `SFX_PEGA:157` `sfxPegaBala:164`
 
-## js/core/audio-muestras.js — 11 KB, 149 líneas
+## js/core/audio-muestras.js — 11 KB, 152 líneas
 _criaturas_
-`MUE_SFX:7` `MUE_SIN:18` `MUE_SOLO:19` `MUE:21` `mueCarga:23` `mueBaja:31` `mueToca:37` `muestra:46` `MUE_VOZ_M:61` `mueQuejido:62` `muePaso:67` `mueBotin:73` `MUE_TIRO:76` `MUE_CARGA:80` `MUE_FIERRO:81` `MUE_FILO:82` `muePasoArma:83` `muePegaBala:84` `mueArma:90` `mueLugar:110` `mueAmbiente:119` `mueCuerpo:131` `updMuestras:145`
+`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:64` `mueQuejido:65` `muePaso:70` `mueBotin:76` `MUE_TIRO:79` `MUE_CARGA:83` `MUE_FIERRO:84` `MUE_FILO:85` `muePasoArma:86` `muePegaBala:87` `mueArma:93` `mueLugar:113` `mueAmbiente:122` `mueCuerpo:134` `updMuestras:148`
 
 ## js/juego/estado.js — 6 KB, 108 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -917,7 +921,7 @@ _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuent
 
 ## js/juego/combate.js — 26 KB, 566 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:143` `addXP:144` `CC_:154` `DG_:155` `THREAT:156` `threatDanger:157` `campAlert:160` `patrolEnemy:165` `updateCampGroups:178` `campTarget:185` `directorBudget:194` `spawnEnemy:207` `groundYAt:208` `eOverlap:218` `moveEnemy:225` `hitEnemy:240` `killEnemy:272` `premioEnemigo:292` `wander:306` `separateEnemies:318` `dibujarEnemigo:337` `updLights:355` `ss:390` `updZone:394` `lvSprite:407` `lvColor:427` `HBMAT:428` `spawnZombieAt:431` `spawnMob:467` `removeEnemy:479` `repartirHorda:481` `updCamps:494` `pensarEnemigos:524` `updCombat:538`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:53` `elegirObjetivo:54` `pointInBox:79` `rayHit:86` `hurt:121` `sumarXP:142` `addXP:143` `CC_:153` `DG_:154` `THREAT:155` `threatDanger:156` `campAlert:159` `patrolEnemy:164` `updateCampGroups:177` `campTarget:184` `directorBudget:193` `spawnEnemy:206` `groundYAt:207` `eOverlap:217` `moveEnemy:224` `hitEnemy:239` `killEnemy:271` `premioEnemigo:291` `wander:305` `separateEnemies:317` `dibujarEnemigo:336` `updLights:354` `ss:389` `updZone:393` `lvSprite:406` `lvColor:426` `HBMAT:427` `spawnZombieAt:430` `spawnMob:466` `removeEnemy:478` `repartirHorda:480` `updCamps:493` `pensarEnemigos:523` `updCombat:537`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -939,13 +943,17 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _un tiro o golpe más; false si es de fuego y está rota: no dispara_
 `TAL_:9` `ARMI:16` `TRAJES_:18` `armUsa:23` `armaCon:31` `armGuarda:43` `armSaca:48` `armGuardado:57` `tallerGuardado:64` `armVer:75` `armTiro:77` `armTope:83` `cartGastado:97` `tallerUsar:100` `sobrevivienteRescata:128`
 
-## js/juego/armas.js — 26 KB, 429 líneas
+## js/juego/armas.js — 26 KB, 438 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:25` `cambiarArma:33` `recargar:38` `recPaso:49` `updRecarga:50` `RAYO:65` `rayoEnemigos:66` `tapado:96` `MIRA:100` `apuntar:102` `dispersion:127` `desviar:134` `ESTELAS:142` `estela:148` `bocaArma:157` `VUELO:164` `lanzar:173` `CLAVADAS:191` `clavar:192` `updClavadas:199` `impacto:210` `AR_DUERME:222` `updVuelo:223` `encarar:271` `golpear:276` `tubazo:285` `dispararArma:308` `disparar:342` `K_ALZA:368` `armasEntrada:370` `updArmas:395` `sueltaMunicion:421`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `golpear:282` `tubazo:291` `dispararArma:314` `disparar:348` `K_ALZA:375` `armasEntrada:377` `updArmas:402` `sueltaMunicion:430`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 `RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:78` `retroPega:79` `retroAnda:90` `retroVaiven:117` `retroRespira:138` `retroCamara:144` `retroVista:150` `retroCuerpo:163`
+
+## js/juego/dano-vista.js — 3 KB, 36 líneas
+_d: vida que quitó_
+`DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:33` `danoCamara:35`
 
 ## js/juego/armas-piezas.js — 9 KB, 105 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1192,7 +1200,7 @@ _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
-`puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSonido:270` `puertaCerca:328`
+`puTaller:7` `PUB:64` `puManilla:66` `puBisagras:80` `PUW:82` `puHoja:84` `puModelos:105` `PUMAX:177` `puIniciar:178` `puCopia:190` `PUCOL:197` `puDibujarUna:198` `updPuertas:220` `puChirrido:259` `puSuena:271` `puertaCerca:328`
 
 ## js/juego/hud.js — 24 KB, 531 líneas
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
@@ -1258,6 +1266,10 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:76` `dobla:79` `pose:91` `jefeDobla:98` `corteDe:107` `vivo:108` `suelta:114` `mocho:130` `trozoHuesos:131` `muere:137` `mochoCaido:144` `pedazos:151` `trozoPaso:159` `upd:167`
 
+## js/juego/pegada-vista.js — 2 KB, 32 líneas
+_le di a e: suena el golpe según lo que dolió. que: el sonido que pide su impacto ("hit" es carne; lo demás es _
+`PEGA:5` `pegaVoz:7` `pegaSuena:9` `pegaMuere:20` `pegaCae:26` `pegaTiempo:31`
+
 ## js/juego/jefes-piel.js — 7 KB, 67 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
 `JPI:6` `jefeDetalle:11` `JPI_GLSL:18` `jefePiel:22`
@@ -1298,9 +1310,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 218 líneas
+## js/juego/pesadillas-vista.js — 20 KB, 220 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:122` `pesImpacto:125` `pesEstalla:131` `pesUniones:138` `pesBase:149` `pesCae:154` `pesPasoCaido:173` `pesHuesosCaidos:189` `pesCaidos:202` `pesProbar:213`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
@@ -1321,9 +1333,9 @@ _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
 `horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
 
-## js/juego/humanos-vista.js — 7 KB, 103 líneas
+## js/juego/humanos-vista.js — 7 KB, 104 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
-`HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `voz:54` `anima:65` `cae:88` `borra:93` `HUM_ARMA3D:97` `HUM_SFX:98`
+`HUV:8` `CAIDOS:10` `upd:17` `boca:30` `disparo:35` `vozSuena:55` `anima:66` `cae:89` `borra:94` `HUM_ARMA3D:98` `HUM_SFX:99`
 
 ## js/juego/estanque-vista.js — 26 KB, 299 líneas
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
