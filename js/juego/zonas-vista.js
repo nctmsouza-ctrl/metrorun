@@ -11,11 +11,15 @@ function zonaHace(que,id){
 function zonasInstalar(){ // una vez, al crear las escenas
   if(!escenas.metroBase.real)return;
   const p=()=>ZONV.p,pon=(k,q,m,paso,que,id,txt)=>{
-    const g=new THREE.Group(),geo=hasModel("prop_"+q.prop)?glbGeometry("prop_"+q.prop):null;
-    if(geo){const o=new THREE.Mesh(geo,matPiel(geo,false,1.5));o.castShadow=o.receiveShadow=true;g.add(o);}
-    const luz=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),conMat(0x201408,0xffb040));luz.position.set(0,1.45,0);g.add(luz);
-    g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);ZONV.g[k]={g,luz,m,paso,id};
-    USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,txt,si:()=>p().m===m&&p().paso===paso&&!st.pm&&!!zonaLugar(p(),ciclo.alijo,que,id),fn:()=>zonaHace(que,id)});
+    let alto=1.45;const g=new THREE.Group(),geo=hasModel("prop_"+q.prop)?glbGeometry("prop_"+q.prop):null;
+    if(geo){const o=new THREE.Mesh(geo,matPiel(geo,false,1.5));o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);g.add(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+0.12);}
+    const luz=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),conMat(0x201408,0xffb040));luz.position.set(0,alto,0);g.add(luz);
+    // el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche
+    const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.55,fog:false})));halo.scale.setScalar(1.5);luz.add(halo);
+    g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);ZONV.g[k]={g,luz,m,paso,id,fin:que==="prende"};
+    USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,mision:true,txt,si:()=>p().m===m&&p().paso===paso&&!st.pm&&!!zonaLugar(p(),ciclo.alijo,que,id),fn:()=>zonaHace(que,id)});
+    // lo que se prende al final está ahí desde el principio: el que llega antes ve qué le falta (Nacho nombra el generador del teatro al dar la misión)
+    if(que==="prende")USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,mision:true,aviso:true,get txt(){return "TODAVÍA NO: FALTA "+zonaFaltan().map(k=>k.nombre).join(", ");},si:()=>p().m===m&&p().paso<paso&&!st.pm,fn(){}});
   };
   for(const z in ZON_.misiones)ZON_.misiones[z].forEach((M,i)=>M.pasos.forEach((s,n)=>{
     const m=z+":"+i;
@@ -89,8 +93,8 @@ function updZonasPM(dt){
   if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);if(EV.on)estanqueDon(ciclo.alijo,EV.e);senalDon(ciclo.alijo,SEN.p);for(const e of [...zonaPaso(p,dt,players),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
   st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);st.filtro=enfFiltro(ciclo.alijo)/(armTraje(ARMI,"tela")?TAL_.tela.filtro:1);
   for(const k in ZONV.g){
-    const o=ZONV.g[k],ve=o.m===p.m&&o.paso===p.paso&&!(o.id&&p.h[o.id]);o.g.visible=ve;
-    if(ve)o.luz.visible=p.on?t%0.4<0.2:t%1.2<0.7;
+    const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&p.paso<o.paso)&&!(o.id&&p.h[o.id]);o.g.visible=ve;
+    if(ve)o.luz.visible=o.paso===p.paso&&(p.on?t%0.4<0.2:t%1.2<0.7);
   }
   const s=zonaPasoDe(p);
   if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;const v=clamp(1-Math.hypot(st.x-s.x,st.z-s.z)/45,0,1);if(v>0.05)tone(70,58,1.2,"sawtooth",0.035*v);}
