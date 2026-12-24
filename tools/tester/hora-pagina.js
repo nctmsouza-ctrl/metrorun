@@ -126,8 +126,8 @@ window.HORA = (() => {
       const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
       if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
     },
-    async voto() { const T = AVZ.C.tablero; if (A().votos?.has?.(red.id)) { H.espera = H.espera || H.T; if (H.T - H.espera > 110) { falla('votó y la luz no se decide', H.T); H.espera = H.T; } return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // espera al otro, como dice el tablero
-      await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
+    async voto() { const T = AVZ.C.tablero; if (A().votos?.has?.(0) || A().votos?.has?.(players[0].id)) { H.espera = H.espera || H.T; if (H.T - H.espera > 110) { falla('votó y la luz no se decide', H.T); H.espera = H.T; } return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // espera al otro, como dice el tablero
+      const f = await E.va(T.x, 0.17, T.z - 1, 1.2, 8); if (Math.hypot(T.x - st.x, T.z - st.z) > 2.4) { di('camino al voto', f, P(), enemies.filter(e => e.hp > 0 && Math.hypot(e.x - st.x, e.z - st.z) < 20).length); return; } await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
     async sigue() { // acompaña: va donde esté el otro y pelea
       const o = otros.get(H.sigueA) || [...otros.values()][0]; if (!o) { await corre(2); return; } const pm = !!o.s.pm;
       if (pm && !enPM() && Math.hypot(CIERRE.boca.x - st.x, CIERRE.boca.z - st.z) > 60) { await aire(); return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // el otro cayó y vuelve desde PM-01: lo espera donde está
