@@ -35,14 +35,14 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
       return { n, cruza, cuerpo, desvio: +desvio.toFixed(1), mal: mal.slice(0, 5) }; });
     prueba('camaraNoCruzaMuros', cam_.n > 100 && !cam_.cruza && !cam_.cuerpo && cam_.desvio < 8, cam_);
 
-    // linterna: una pared blanca al frente, a varias distancias, sin otra luz. 1 = blanco
+    // linterna: una pared blanca al frente, a varias distancias, sin otra luz. Promedio de lo que se ve, porque la pared lleva manchas (acabado.js). 1 = blanco
     const luz = await p.evaluate(() => {
-      const X = -40, Y = 80, Z = -120, m = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshLambertMaterial({ color: 0xb8b8b8 })), ojo = new THREE.PerspectiveCamera(10, 1, 0.1, 60), rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.FloatType }), l = LINT.luz, R = {};
+      const X = -40, Y = 80, Z = -120, m = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshLambertMaterial({ color: 0xb8b8b8 })), ojo = new THREE.PerspectiveCamera(10, 1, 0.1, 60), rt = new THREE.WebGLRenderTarget(48, 48, { type: THREE.FloatType }), l = LINT.luz, R = {};
       m.frustumCulled = false; scene.add(m); for (const o of scene.children) if (o !== m && !o.isLight && o !== l.target) o.visible = false; for (const q of LP) q.l.intensity = 0; sunL.intensity = 0; scene.fog.density = 0; scene.background = null; pluces.visible = false;
       ojo.position.set(X, Y, Z); ojo.lookAt(X, Y, Z - 1); l.position.set(X, Y, Z); l.target.position.set(X, Y, Z - 10); l.target.updateMatrixWorld(); l.intensity = CONFIG.linterna.fuerza; Object.assign(THREE.LUZ, CONFIG.mundo.luzLineal.luces); reboteFin();
-      for (const d of [2, 4, 8, 16, 24]) { m.position.set(X, Y, Z - d); renderer.setRenderTarget(rt); renderer.render(scene, ojo); const v = new Float32Array(64); renderer.readRenderTargetPixels(rt, 0, 0, 4, 4, v); R[d] = +v[21].toFixed(3); }
+      for (const d of [2, 4, 8, 16, 24]) { m.position.set(X, Y, Z - d); renderer.setRenderTarget(rt); renderer.render(scene, ojo); const v = new Float32Array(9216); renderer.readRenderTargetPixels(rt, 0, 0, 48, 48, v); let t = 0; for (let i = 1; i < 9216; i += 4) t += v[i]; R[d] = +(t / 2304).toFixed(3); }
       renderer.setRenderTarget(null); return R; });
-    prueba('linternaNoQuema', Math.max(...Object.values(luz)) < 1.15 && luz[8] > 0.25 && luz[24] > 0.02 && luz[2] > luz[24], luz);
+    prueba('linternaNoQuema', luz[2] < 1 && luz[4] < 1.35 && Math.max(...Object.values(luz)) < 1.65 && luz[8] > 0.25 && luz[24] > 0.02 && luz[2] > luz[24], luz);
 
     // aviso y texto: alguien habla en persona y hay algo que usar al lado
     const caja = await p.evaluate(() => {
@@ -62,6 +62,12 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     // un aviso urgente corta a quien habla: si no se alcanzó a leer, se repite después; si ya se leyó, no; lo de PM-01 no vuelve
     const co = await p.evaluate(() => { const f = (quien, t) => { RADIO.cola.length = 0; radioAbrir(null); radio('a', 'Traje mi maletín. Con esto se puede empezar.', '#d8cfae', quien); updRadio(t); radio('u', '¡Cuidado!', '#ff5060', 'RUBÉN'); const r = [RADIO.va.texto, RADIO.cola.length]; RADIO.cola.length = 0; radioAbrir(null); return r.join(); }; return [f('CATALINA', 0.2), f('CATALINA', 3), f('PM-01', 0.2)]; });
     prueba('loCortadoSeRepite', co.join('|') === '¡Cuidado!,1|¡Cuidado!,0|¡Cuidado!,0', co);
+    // lo que ofrece Catalina se ve entero al abrir, sin bajar por la lista
+    const of = await p.evaluate(() => { const pa = paused; paused = false; ciclo.alijo.gente.push('medica'); oficioAbrir('medica'); const u = document.querySelector('#invFabrica ul'), U = u.getBoundingClientRect(), B = [...u.querySelectorAll('button')], P = document.querySelector('#backpack section').getBoundingClientRect(); const r = { n: B.length, ve: B.filter(b => b.getBoundingClientRect().bottom <= U.bottom + 1).length, cabe: P.top >= 0 && P.bottom <= innerHeight }; closeBackpack(); paused = pa; ciclo.alijo.gente.pop(); RADIO.cola.length = 0; radioAbrir(null); return r; });
+    prueba('ofertasALaVista', of.n > 4 && of.ve === of.n && of.cabe, of);
+    // «El Tendido, a 100 metros»: al entrar a la base se calla y sigue lo que esperaba; en la calle se queda
+    const ca = await p.evaluate(() => { const f = donde => { RADIO.cola.length = 0; radioAbrir(null); RUBAT.calle = rubenComenta('El Tendido, al sur.', true); radio('b', 'Falta la luz.', '#ffcf8a', 'RUBÉN'); if (donde !== escenas.current) escenas.enterBase(true); updRadio(0.1); const r = RADIO.va.texto; if (escenas.current !== 'superficie') escenas.exitMetro(true); RADIO.cola.length = 0; radioAbrir(null); RUBAT.calle = ''; return r; }; return [f('superficie'), f('metro-pm01')]; });
+    prueba('jefeDeLaCalleNoEntra', ca.join('|') === 'El Tendido, al sur.|Falta la luz.', ca);
     prueba('avisosEsperanACatalina', ra.calla && ra.guarda.join() === 'Se quedó esperando.' && ra.dice === 'Se quedó esperando.' && !ra.cola && !ra.vacio, ra);
   } catch (e) { prueba('corre', false, e.message.slice(0, 600)); }
   prueba('sinErrores', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); process.exit(fallas ? 1 : 0);

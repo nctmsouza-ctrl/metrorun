@@ -86,6 +86,15 @@
 #invOtro.acepta{outline:2px solid var(--musgo)}
 #invOtroCampo{position:relative;width:calc(var(--c)*var(--an));height:calc(var(--c)*var(--al));background-color:rgb(0 0 0/.34);
   background-image:linear-gradient(rgb(236 230 214/.1) 1px,transparent 1px),linear-gradient(90deg,rgb(236 230 214/.1) 1px,transparent 1px);background-size:var(--c) var(--c)}
+/* con bandeja, lo que ofrecen el alijo, el taller y la gente va en dos columnas: se ve entero sin bajar. Al saquear no hay lista y todo queda como siempre */
+#backpack.conBandeja:has(#invFabrica:not([hidden])){--c:3.85em}
+#backpack.conBandeja:has(#invFabrica:not([hidden])) #invAbajo{height:19.9em}
+.conBandeja #invFicha{gap:.2em 2em}.conBandeja #invFicha .que{gap:.2em}.conBandeja #invFicha .datos{gap:.12em}.conBandeja #invFicha .bot{margin-top:.1em}
+.conBandeja #invFabrica{width:58em;gap:.25em}
+.conBandeja #invFabrica ul{grid-template-columns:1fr 1fr;gap:.25em .35em;align-content:start}
+.conBandeja #invFabrica button{padding:.25em .6em;grid-template-columns:3.2em 1fr;line-height:1.2}
+#backpack.conBandeja #invFabrica .obj{width:3.2em!important}
+#backpack #invFabrica button:disabled{opacity:.62}
 .conBandeja #invYo{display:none}
 .conBandeja #invIzq,.conBandeja #invDer{flex:1;width:0}
 .pz.tapada{background:#0f1212;cursor:default}.pz.tapada b{position:static;font-size:1.3em;color:var(--polvo)}

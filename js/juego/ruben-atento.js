@@ -38,14 +38,16 @@ const RUBEN_LUGARES=[
   {id:"templo",x:-845,z:20,r:140,en:"en el Templo",txt:[]} // ahí habla la tormenta
 ];
 const RUBEN_AT=CONFIG.radio.atento,RUBAT={t:0,dichas:new Set(),vino:{},cayo:{},aire:null,poco:false,amb:0,calla:0,lugar:"",ahi:0};
-function rubenAtentoNuevo(){Object.assign(RUBAT,{t:0,vino:{},cayo:{},aire:null,poco:false,amb:RUBEN_AT.primero,calla:0,lugar:"",ahi:0});RUBAT.dichas.clear();}
+function rubenAtentoNuevo(){Object.assign(RUBAT,{t:0,vino:{},cayo:{},aire:null,poco:false,amb:RUBEN_AT.primero,calla:0,lugar:"",ahi:0,calle:""});RUBAT.dichas.clear();}
+// el aviso de un jefe que ronda la calle ya no sirve a quien entró a PM-01 o bajó al túnel: lo mira updRadio (radio.js)
+const rubenYaNo=t=>!!RUBAT.calle&&t===RUBAT.calle&&escenas.current!=="superficie";
 // una de esas frases, sin repetir hasta que salgan todas
 function rubenElige(L){
   const D=RUBAT.dichas;let q=L.filter(t=>!D.has(t));
   if(!q.length){for(const t of L)D.delete(t);q=L;}
   const t=q[Math.floor(Math.random()*q.length)];D.add(t);return t; // Math.random: no toca las reglas
 }
-function rubenComenta(txt,urge,va={}){const t=txt.replace(/\{(\w+)\}/g,(m,k)=>va[k]??"");radio(t,t,urge?"#ff5060":"#ffcf8a","RUBÉN");}
+function rubenComenta(txt,urge,va={}){const t=txt.replace(/\{(\w+)\}/g,(m,k)=>va[k]??"");radio(t,t,urge?"#ff5060":"#ffcf8a","RUBÉN");return t;}
 
 /* ---- dónde ---- */
 const RUBEN_RUMBOS=["al oriente","al suroriente","al sur","al surponiente","al poniente","al norponiente","al norte","al nororiente"]; // el norte es -z
@@ -62,7 +64,7 @@ function rubenViene(){
   for(const e of enemies){
     const k=e.isBoss&&e.hp>0&&!e.avisada?rubenJefe(e):"";if(!RUBEN_DICE[k]||rubenVino(k)<RUBEN_AT.vieneCada)continue;
     const d=Math.hypot(e.x-st.x,e.z-st.z);if(d<=JEF.cerca||d>RUBEN_AT.viene||e.sud?.acc==="oculto"||e.jx&&(JEFX[e.jx].oculto?.(e)||JEFX[e.jx].quieto?.(e)))continue;
-    RUBAT.vino[k]=RUBAT.t;rubenComenta(rubenElige(RUBEN_DICE[k]),true,{donde:rubenDonde(e.x,e.z)});
+    RUBAT.vino[k]=RUBAT.t;RUBAT.calle=rubenComenta(rubenElige(RUBEN_DICE[k]),true,{donde:rubenDonde(e.x,e.z)});
   }
 }
 

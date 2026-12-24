@@ -6,10 +6,11 @@ const ACAB_RUIDO=`float acH(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);retur
 float acN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(acH(i),acH(i+vec3(1,0,0)),f.x),mix(acH(i+vec3(0,1,0)),acH(i+vec3(1,1,0)),f.x),f.y),mix(mix(acH(i+vec3(0,0,1)),acH(i+vec3(1,0,1)),f.x),mix(acH(i+vec3(0,1,1)),acH(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
 // e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva
-const ACAB_COLOR=`float acL=1.-smoothstep(6.,22.,length(vViewPosition));float acG=acN(vAcab*2.3)*.6+acN(vAcab*7.+9.)*.4,acF=acN(vAcab*46.+3.);
-float acS=smoothstep(.6,.72,acN(vAcab*5.+20.)*.62+acN(vAcab*21.+4.)*.38);
-diffuseColor.rgb*=mix(1.1,.74,smoothstep(.3,.78,acG))*(1.+(acF-.5)*.16*acL);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.05,.036,.024),acS*.45);`,
-  ACAB_RUGO=`roughnessFactor=clamp(roughnessFactor+(acG-.45)*.34+acS*.22+(acF-.5)*.1*acL,.08,1.);`;
+// acG: tono parejo que se alarga hacia abajo, como el polvo que escurre · acS: gastado de borde quebrado y suave. Con borde duro y todas del mismo porte parecía camuflaje
+const ACAB_COLOR=`float acL=1.-smoothstep(6.,22.,length(vViewPosition));float acG=acN(vAcab*1.5)*.62+acN(vAcab*vec3(19.,1.1,19.)+9.)*.38,acF=mix(.5,acN(vAcab*46.+3.),acL);
+float acS=smoothstep(.5,.84,acN(vAcab*3.4+20.)*.42+acN(vAcab*19.+4.)*.34+acF*.24);
+diffuseColor.rgb*=mix(1.08,.76,smoothstep(.22,.82,acG))*(1.+(acF-.5)*.16);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.55+vec3(.05,.036,.024),acS*.5);`,
+  ACAB_RUGO=`roughnessFactor=clamp(roughnessFactor+(acG-.45)*.34+acS*.22+(acF-.5)*.1,.08,1.);`;
 function acabadoSombrea(s,mundo){if(s.vertexShader.includes("vAcab"))return; // ya lo lleva
   s.vertexShader="varying vec3 vAcab;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
 {mat4 acM=modelMatrix;

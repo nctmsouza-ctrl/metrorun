@@ -31,7 +31,7 @@ Números en `CONFIG.cielo` y `CONFIG.mundo.nieblaBorde`. Cielo: `js/mundo/cielo.
 Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `edificios-fotos.js`.
 
 ## Acabado general (2026-12-22, por jugar)
-- **Sin foto no es liso:** todo material sin textura lleva grano, manchas y aspereza dispareja solo (`js/core/acabado.js`); `m.userData.liso=true` lo evita. Cajas hechas por código: `cajaBisel(w,h,d)`, no `BoxGeometry`; hormigón roto: `rocaGeo`.
+- **Sin foto no es liso:** todo material sin textura lleva grano, polvo que escurre hacia abajo, gastado de borde suave (con borde duro parecía camuflaje) y aspereza dispareja solo (`js/core/acabado.js`); `m.userData.liso=true` lo evita. Cajas hechas por código: `cajaBisel(w,h,d)`, no `BoxGeometry`; hormigón roto: `rocaGeo`.
 - **Asfalto mojado (2026-12-24, por jugar):** la calzada brilla a manchas: su rugosidad sale de `img/tex/asfalto-rough.webp` y el número que manda es el de `suelos-fotos.js` (0.55), no el de `nivel.js`. Para poner una foto en una textura de `derivePBR` se usa `texFoto` (`texturas.js`): cambiarle solo `image` falla en la tarjeta y la foto no se ve.
 - **De noche adentro (2026-12-24, por jugar):** lo que entra por ventanales es `CONFIG.cielo.luz.nocheAdentro`. Una luz de `alit` con `.noche=1` alumbra solo a esa hora (pisos quemados de la torre médica). Un color bajo 0x484440 se ve negro aun con linterna.
 - **Reflector de PM-01** (`BALIZA` en `ciclo-aire.js`, `CONFIG.mundo.foco`): marca la base desde todo Maipú; de día casi no se ve.

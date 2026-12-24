@@ -31,6 +31,7 @@ function radioLetras(n){
 }
 function updRadio(dt){
   const m=RADIO.va,R=CONFIG.radio;if(!m)return;
+  if(rubenYaNo(m.texto)){radioAbrir(RADIO.cola.shift()||null);return;}
   RADIO.t+=dt;
   const L=m.texto.length,fin=Math.max(L/R.letras+clamp(L/R.lectura,R.minimo,R.maximo),rubenDura(m.voz));
   radioLetras(Math.min(L,Math.floor(RADIO.t*R.letras)));

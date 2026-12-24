@@ -65,9 +65,9 @@ _x: cuánto tapa el muro · y: metros de bruma antes de llegar a él_
 _las sombras se apagan de a poco al llegar al borde de su recuadro, en vez de cortarse en una línea_
 `ajustarRes:32` `elegirRes:38` `setRes:39` `LUZ_DIR:62` `SOM_A:64` `updShadow:65` `ENV_CITY:74`
 
-## js/core/acabado.js — 6 KB, 48 líneas
+## js/core/acabado.js — 6 KB, 49 líneas
 _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
-`ACAB_RUIDO:5` `ACAB_COLOR:9` `acabadoSombrea:13` `acabadoBordes:25` `ACAB_CAPA:29` `acabadoCapas:30` `acabadoPasos:32` `acabadoCapa:33` `cajaBisel:35` `rocaGeo:45`
+`ACAB_RUIDO:5` `ACAB_COLOR:10` `acabadoSombrea:14` `acabadoBordes:26` `ACAB_CAPA:30` `acabadoCapas:31` `acabadoPasos:33` `acabadoCapa:34` `cajaBisel:36` `rocaGeo:46`
 
 ## js/core/sombras.js — 4 KB, 51 líneas
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
@@ -911,7 +911,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/radio.js — 3 KB, 40 líneas
+## js/juego/radio.js — 3 KB, 41 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioAbrir:18` `radioLetras:28` `updRadio:32`
 
@@ -919,9 +919,9 @@ _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
 `RUBEN_GUION:8` `RUBEN_RADIO:113` `rubenDice:117` `rubenRadioArmar:123` `rubenHolo:130` `rubenVoz:145` `rubenRadioNueva:149` `rubenSalida:165` `rubenAsigna:167` `rubenTorreLista:178` `rubenPiso:180` `rubenJefes:187` `rubenPaso:195`
 
-## js/juego/ruben-atento.js — 9 KB, 106 líneas
+## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
-`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:43` `rubenComenta:48` `RUBEN_RUMBOS:51` `rubenDonde:52` `rubenViene:61` `rubenReta:70` `rubenCaido:80` `rubenAmbiente:92` `rubenAtento:102`
+`RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:45` `rubenComenta:50` `RUBEN_RUMBOS:53` `rubenDonde:54` `rubenViene:63` `rubenReta:72` `rubenCaido:82` `rubenAmbiente:94` `rubenAtento:104`
 
 ## js/juego/combate.js — 26 KB, 566 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
