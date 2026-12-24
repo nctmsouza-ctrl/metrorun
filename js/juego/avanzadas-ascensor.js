@@ -36,6 +36,8 @@ function ascSuceso(e){
   return false;
 }
 if(ascQ){
+  // nadie se mete al hueco mientras baja, ni con los que venían adentro todavía en la puerta
+  for(const u of USE)if(/PLANTA BAJA$/.test(u.txt)&&Math.hypot(u.x-ascQ.x,u.z-ascQ.z)<3)u.si=()=>avzAscPiso(AVZ.a)===null&&!enemies.some(e=>e.hp>0&&e.y<3&&Math.hypot(e.x-ascQ.x,e.z-ascQ.z)<4);
   const a=()=>AVZ.a,uso=(o,fn,si,txt)=>{const u={y:0.17,z:ascQ.z+0.9,x:ascQ.x,r:2.4,propia:true,mision:true,fn,si};Object.defineProperty(u,"txt",{get:txt});AVZ.usos.push(Object.assign(u,o));};
   uso({},()=>avzUsar("ascensor","puerta"),()=>avzAscPiso(a())>0&&!a().cargas.has(0),()=>"TRANCAR EL ASCENSOR · VIENE EN EL "+avzAscPiso(a()));
   uso({z:ascQ.dentro,r:1.5},()=>{const b=enMano(),L=b?darBotin(b,AVZ_.ascensor.da):[];if(!L.length){toast("NO TE CABE · DEJA ALGO EN LA MOCHILA (I)","#ffb347",true);return;}

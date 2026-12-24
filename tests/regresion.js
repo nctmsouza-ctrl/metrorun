@@ -488,9 +488,16 @@ const PRUEBAS = {
         return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4) };
       });
     }
+    // las luces de ventana (noche:1) solo alumbran de noche, y el reflector de PM-01 apunta a la base y de noche se ve más que de día
+    Object.assign(r, await p.evaluate(() => {
+      const l = LP[0], s0 = l.src, i0 = l.l.intensity, a = {}; l.src = { in: 1, noche: 1 };
+      for (const [n, h] of [['noche', 1], ['dia', 13]]) { CICLO.ponerHora(h); l.l.intensity = 1; CICLO.aplicar(1); a[n] = +l.l.intensity.toFixed(2); updBaliza(); a['foco_' + n] = +BALIZA.material.opacity.toFixed(2); }
+      l.src = s0; l.l.intensity = i0; const c = camera.position, u = Math.atan2(BALIZA.position.x - c.x, BALIZA.position.z - c.z) - Math.atan2(BALIZA_XZ.x - c.x, BALIZA_XZ.z - c.z);
+      return { ventana: a, apunta: Math.abs(Math.sin(u)) < 0.01 };
+    }));
     Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas

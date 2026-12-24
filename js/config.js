@@ -448,7 +448,7 @@ const CONFIG = {
     // sale: por dónde llegan las Pesadillas
     quienes: {
       // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
-      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
+      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 7, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
         paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
         zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
         // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
@@ -1100,6 +1100,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
@@ -1252,6 +1253,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
+    // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos
+    foco: { ancho: 26, alto: 200, color: 0xbfd8e6, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110 },
     // luz que rebota (js/core/rebote.js). curva: qué tan rápido oscurece al alejarse de ventanas y puertas (1 real; menos, más claro) · piso: luz pareja que queda en el rincón más hondo
     // fuerza: cuánto alumbra lo rebotado · abierto: cuánto se apaga el rebote al aire libre, que ya tiene su luz · pareja: lo que queda de la luz pareja del metro
     rebote: {

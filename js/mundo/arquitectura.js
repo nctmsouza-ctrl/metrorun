@@ -438,7 +438,7 @@ function acol(u0,y0,v0,u1,y1,v1){
   return acolW(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),
   Math.max(a[1],b[1]),Math.max(a[2],b[2]));
 }
-function alit(col,u,y,v,k){const p=WP(u,y,v),L={x:p[0],y:p[1],z:p[2],col,k:k||0.5,in:1};if(ALIT)ALIT.push(L);else LS.push(L);}
+function alit(col,u,y,v,k){const p=WP(u,y,v),L={x:p[0],y:p[1],z:p[2],col,k:k||0.5,in:1};if(ALIT)ALIT.push(L);else LS.push(L);return L;}
 function gridDel(b){const ix0=Math.floor(b.x0/GC),ix1=Math.floor(b.x1/GC),iz0=Math.floor(b.z0/GC),iz1=Math.floor(b.z1/GC);
   if((ix1-ix0+1)*(iz1-iz0+1)>300){const i=BIGB.indexOf(b);if(i>=0)BIGB.splice(i,1);return;}
   for(let ix=ix0;ix<=ix1;ix++)for(let iz=iz0;iz<=iz1;iz++){
