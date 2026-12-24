@@ -62,7 +62,8 @@ function vozConecta(va,b){
     filtro("peaking",1500,0.8).gain.value=5;filtro("lowpass",R.lp,0.9);
     if(AUD_NOISE){const r=AC.createBufferSource(),q=AC.createGain(),h=AC.createBiquadFilter();r.buffer=AUD_NOISE;r.loop=true;h.type="bandpass";h.frequency.value=1900;h.Q.value=0.5;q.gain.value=R.ruido;r.connect(h);h.connect(q);q.connect(g);r.start();va.ruido=r;N.push(q,h);}
   }
-  u.connect(g);g.connect(AUD_MASTER);va.g=g;va.src=s;va.nodos=N;vozLugar(va,true);
+  u.connect(g);g.connect(AUD_MASTER);if(va.c){const q=AC.createGain();q.gain.value=C.eco;g.connect(q);q.connect(ecoEntra());ecoPone();N.push(q);} // en persona, con el eco del lugar
+  va.g=g;va.src=s;va.nodos=N;vozLugar(va,true);
   s.start(0,Math.max(0,va.t));va.t0=AC.currentTime-va.t;s.onended=()=>{if(va.src===s)vozCalla(va);};
   if(typeof audBaja==="function")audBaja(C.fondo,Math.max(0.2,va.dura-va.t));
 }

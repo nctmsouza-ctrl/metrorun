@@ -20,7 +20,7 @@ const MUE_SFX={
 const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",carneBala:"hit",carneFuerte:"hit",hueso:"cruje",cuerpoCae:"land",golpeRecibe:"plaf",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
 const MUE_SOLO=new Set(["forzada","trepaMuro","embiste","muereGigante","arrastra"]);                                       // estos existen solo grabados
 // fuera: "gritoCoro", el grito agudo grabado del coro del Sudario y de La Hora Punta (Matías, 2026-12-22: molesto); el coro suena con el hecho por código, más grave
-const MUE={lista:null,libre:{},B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{gut:4,res:2,cor:0,fil:0},esf:0};
+const MUE={lista:null,libre:{},B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{res:2,cor:0,fil:0},esf:0};
 
 function mueCarga(){ // la llama initAudio: baja la lista y los efectos (unos 2 MB); los ambientes van aparte
   if(MUE.lista||!/^http/.test(location.protocol))return;
@@ -49,6 +49,7 @@ const muestraHay=k=>!!(MUE_SFX[k]&&MUE.B[MUE_SFX[k][0]]); // ¿está grabado?
 function muestra(k,o){
   try{
     if(k==="step")return muePaso(o);
+    if(k==="land")mueCae(o);
     if(k==="hurt"){mueQuejido(o);return false;} // la voz va encima del golpe hecho por código
     if(k==="clang"&&"boss" in o)k="balaMetal"; // bala en lo blindado
     if(k==="pisada"&&(o.v??1)>=0.55&&o.jefe)k="pisaGigante";
@@ -65,12 +66,6 @@ const MUE_VOZ_M=new Set(["vecina","atleta","medica","grafitera","cantante"]);
 function mueQuejido(o){
   const t=AC.currentTime;if(!((o.dano||0)>=4)||t<(MUE.sig.quejido||0))return;MUE.sig.quejido=t+0.9;
   mueToca(MUE_VOZ_M.has(prog.voc)?"quejidoMujer":"quejidoHombre",0.24+0.12*Math.min(1,o.dano/30),0.05);
-}
-// pisadas propias: baldosa bajo techo y en el metro, tierra en la tormenta del Templo, concreto en la calle; adentro a veces cruje un vidrio
-function muePaso(o){
-  const piso=o.metal||o.indoor?(!o.metal&&Math.random()<0.07?"vidrio":"baldosa"):TORMENTA.k>0.35?"tierra":"concreto",k="paso_"+piso+"_"+((o.sprint||0)>0.25||(o.v||0)>0.8?"correr":"caminar");
-  if(!MUE.B[k])return false;
-  return mueToca(k,0.2*Math.max(0.35,Math.min(1,o.v||0.6))*(1+0.25*Math.min(1,o.sprint||0))*(o.suave??1),0.07);
 }
 // lo llama recogido() (avisos.js) antes de que suene «recoge»
 function mueBotin(L){if(AC&&L.some(t=>/botiqu|venda|medic/i.test(t)))MUE.medico=AC.currentTime+0.3;}
@@ -139,11 +134,7 @@ function mueCuerpo(dt){
     mueToca(seco?"filtroAgotado":cansado?"agitado":"respira",seco?0.34:cansado?0.22:0.08,0.04);T.res=seco?3.2+Math.random():cansado?1.7:4.2+Math.random()*1.5;
   }
   if(vive&&st.hp<hpMax()*0.28&&(T.cor-=dt)<0){mueToca("corazon",0.34,0.01);T.cor=2.45;}
-  if((T.gut-=dt)<0){
-    T.gut=5+Math.random()*6;if(!fuera)return;
-    const L=enemies.filter(e=>e.pes&&e.hp>0&&Math.hypot(e.x-st.x,e.z-st.z)<28);if(!L.length)return;
-    pesOye(L[Math.random()*L.length|0],"grunido",0.55);
-  }
+  if(fuera)pesVoces(dt); // pesadillas-vista.js
 }
 function updMuestras(dt){
   if(!MUE.lista)return false;

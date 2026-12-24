@@ -8,7 +8,8 @@ CONFIG.primera = {
     margen: 0.1,          // m que el pecho queda detrás del ojo
     vientre: 0,           // m que la guata puede pasar del ojo: con más, tapa las piernas
     cuello: 0.1,          // m que la cabeza se adelanta al mirar hacia los pies
-    alzaArma: 0.08,       // m que sube el arma de la vista al mirar hacia los pies
+    alzaArma: 0.08,        // m que sube el arma de la vista al mirar hacia los pies
+    ladeaArma: 0.35,       // rad que levanta el cañón al mirar casi recto al suelo (si no, el codo y la muñeca no dan)
     tope: 0.6, arquea: 0.3, // m: lo más que se echan atrás el cuerpo y, además, el pecho
     pies: 0.12,           // m que los pies van adelantados al estar quieto: sin esto solo se ve la punta
     // quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto se levanta (m)

@@ -143,7 +143,7 @@ window.createMetroBase=function({THREE,scene,group,block,respawnAt,st,toast,setM
       o.envMapIntensity=kind==="mosaic"||kind==="tile"?1.15:0.85;
     }
     if(op<1){o.transparent=true;o.opacity=op;o.depthWrite=false;}
-    const m=new THREE.MeshStandardMaterial(o);
+    const m=new THREE.MeshStandardMaterial(o);m.userData.piso=kind;
     M.set(k,m);return m;
   }
   const mesh=(g,kind,color=0xffffff,x=0,y=0,z=0,opts={})=>{

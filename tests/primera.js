@@ -53,7 +53,9 @@ const prueba = (n, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '�
         for (const id of ['bombeo', 'fusil', 'pistol', 'tubo', 'arco']) { empunar(id, true); let salto = 0, prev = null; cam.pitch = 0.3; corre(40);
           corre(60, () => { cam.pitch += 1.1 / 60; const c = camera.worldToLocal(fpBrazos.K.armL.el.getWorldPosition(new THREE.Vector3())); if (prev) salto = Math.max(salto, c.distanceTo(prev)); prev = c; });
           for (const pi of [0.9, 1.2, 1.43]) { cam.pitch = pi; corre(30); const h = hondo(), c = id === 'arco' ? null : _apoyoIzq(ARMAS3D.agarre(id), 0, 0), K = fpBrazos.K, d = c ? K.armL.wr.localToWorld(K.agI.clone()).distanceTo(fpArma.g.localToWorld(c.clone())) : 0;
-            if (h > 0.025 || d > 0.02) r.mal.push([voc + n, id, pi, +h.toFixed(3), +d.toFixed(3)]); }
+            // el codo mira abajo, afuera o atrás del cuerpo: para arriba o para adelante se ve quebrado al revés
+            const [S, E, W] = ['sh', 'el', 'wr'].map(k => CUERPO.chest.worldToLocal(K.armL[k].getWorldPosition(new THREE.Vector3()))), eje = W.clone().sub(S).normalize(), co = E.sub(S); co.addScaledVector(eje, -co.dot(eje)).normalize(); const quiebra = id !== 'arco' && co.y > -0.4;
+            if (h > 0.025 || d > 0.02 || quiebra) r.mal.push([voc + n, id, pi, +h.toFixed(3), +d.toFixed(3), +co.y.toFixed(2)]); }
           r.salto = Math.max(r.salto || 0, +salto.toFixed(3)); if (salto > 0.06) r.mal.push([voc + n, id, 'salto', +salto.toFixed(3)]); } }
       probadorEntrar('ingeniero', 1); await trajePone(CUERPO, 1);
       return { ok: !r.mal.length, ...r };
