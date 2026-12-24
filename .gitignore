@@ -23,3 +23,5 @@ sonidos mobs/
 modelos/sonidos/
 # voces de Catalina, Rubén y Nacho hechas con ElevenLabs (tools/voces/): igual, viven en el PC de Matías
 modelos/voces/
+# criaturas, pisadas y música hechas con ElevenLabs (tools/sonidos_eleven.py): igual
+modelos/sonidos-eleven/

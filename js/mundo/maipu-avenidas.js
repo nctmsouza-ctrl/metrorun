@@ -60,7 +60,7 @@ function avenidas(){
     for(let k=0;k<n;k++){const t=(k+0.5)/n,x=lerp(a[0],b[0],t),z=lerp(a[1],b[1],t),q=R(),v=R(),w=R();if(q<0.05)continue;const ido=q<0.11;
       pzCaja("PZ_HOR",x+(ido?v*1.2-0.6:0),0,z+(ido?w*1.2-0.6:0),L/n-0.02,0.17,0.62,yaw+(ido?v-0.5:0),dimc(AVC.HOR,0.8+v*0.25),{sinBase:true,rol:ido?0.05:0,arriba:w<0.65?dimc(AVC.AMA,0.7+v*0.4):AVC.HOR});
       if(!ido)addBox(x,0,z,L/n*c+0.62*s,0.17,L/n*s+0.62*c,"f");}}
-  avObjetos();if(!SIN_DIBUJO)avMarcas(aRand(77));avDerrumbe(aRand(2020));
+  avObjetos();if(!SIN_DIBUJO)avMarcas(aRand(77));avDerrumbe(aRand(2020));cruceControl();
 }
 function avMarcas(R){
   const B=AVC.BLA,A=AVC.AMA,T=(a,b,o)=>avTrazos(a,b,(o&&o.w)||0.12,(o&&o.l)||3,(o&&o.h)||5,R,o&&o.c);

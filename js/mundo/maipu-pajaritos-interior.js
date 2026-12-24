@@ -65,6 +65,9 @@ function* pajaritosDetalle(){const C=PJC,[F1,F2,F3]=PJ_F;pyFr();PY=0;
   for(const [P,Q] of [[PJ_D,PJ_EE],[PJ_FF,PJ_G],[PJ_H,PJ_I]])pjChoque(P,Q,0.7,pjLin(P,Q).L-0.7,5.9,10.2,0.25);
   yield;pyFr();
   pjColumnas();pjDecoracion();yield;pyFr();
+  // hall del primer nivel: cielo de placas con las que faltan y luces de emergencia en los pilares, de a pozos
+  for(const q of [[-81.8,-66.6,-74.5,-53.1],[-71.5,-66.6,-66.2,-53.1],[-81.8,-42.9,-66.2,-31],[-99,-31,-58.3,-26.1]])pasilloPY(...q,F1,PJ_YT[0]-F1-0.005,{tipo:"placas",cielo:true,luz:0});
+  for(const [e,n,a,b] of [[-81.2,-54,1,0],[-68.8,-42,-1,0],[-81.2,-34,0,1],[-68.8,-54,0,-1],[-46,-28.5,0,1]]){const g=n===-28.5?0.41:0.33;pilarLuz(pyX(e+a*g),pyZ(n+b*g),a,-b,F1+2.55);}
   pjPatioComidas();yield;pyFr();
   // luces de emergencia tenues: la ciudad está sin corriente
   for(const [e,y,n] of [[-46,4.2,-24],[-60,4.2,-28.5],[-75,4.4,-34],[-92,4.4,-28.5],[-75,4.4,-57],[-91,4.4,-45],[-50,4,-57],[-75,4,-73],[-46,3.6,-49],[-46,9,-24],[-75,9,-34],[-75,9,-58],[-92,9,-28.5],[-54,9,-60],[-86,14.4,-50],[-74,14.4,-32],[-97,14.4,-27],[-86,14.4,-32]])alit(0xffd6a0,pyX(e),y,pyZ(n),0.35);

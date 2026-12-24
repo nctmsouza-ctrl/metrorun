@@ -5,6 +5,7 @@
 "use strict";
 const PASA={puestos:0,luces:0,tramos:0}; // lo que se vistió: lo lee tests/visual.js
 // rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja: color del muro bajo · o.luz: cuántas luces de emergencia siguen vivas
+// o.cielo: true si solo va el cielo (halls con vitrinas a los lados)
 // o.muros: tabiques que arma otra unidad (con vanos ya descontados)
 function pasilloAnota(x0,z0,x1,z1,y,alto,o){if(SIN_DIBUJO||!ACOL)return;(ACOL.pasillos||(ACOL.pasillos=[])).push({x0,z0,x1,z1,y,alto,ch:ACH,o:o||{}});}
 // lo mismo en este y norte (edificios hechos con pyB)
@@ -23,7 +24,7 @@ function pasilloViste(p,cols){
   const tramos=(lado,altos,libre)=>{const T=[],d=lado?W+0.09:-0.09,f=lado?W-0.16:0.16;let a=-1;for(let s=0.05;s<=L+0.1;s+=0.1){const ok=s<L&&altos.every(h=>hay(s,h,d))&&!(libre&&(hay(s,1.3,f)||hay(s,1.9,f)));if(ok&&a<0)a=s-0.05;if(!ok&&a>=0){if(s-0.05-a>0.3)T.push([a,s-0.05]);a=-1;}}return T;};
   const gris=C3(0x3a3d3e),negro=C3(0x232526),alu=C3(0x8a8f90),blanco=C3(0xc9c6bb),en=(lado,k,s0,s1,h0,h1,a,b,c)=>caja(k,s0,s1,h0,h1,lado?W-b:a,lado?W-a:b,c);
   const LUZ=[];
-  for(const lado of [0,1]){const n=[0,0,lado?-1:1];
+  if(!o.cielo)for(const lado of [0,1]){const n=[0,0,lado?-1:1];
     for(const [a,b] of tramos(lado,[0.3])){en(lado,"goma",a,b,0,0.12,0,0.014,gris);PASA.tramos++;}
     for(const [a,b] of tramos(lado,[0.3,1.3,2.0],true)){
       if(o.franja!=null){const d=lado?W-0.006:0.006;cara("pint",[a,0.12,d],[b,0.12,d],[b,1.12,d],[a,1.12,d],C3(o.franja),n);en(lado,"lac",a,b,1.12,1.15,0,0.012,cmul(C3(o.franja),0.6));}
@@ -69,3 +70,7 @@ function pasilloViste(p,cols){
 function escalaViste(x,z,dx,dz,pisos,tope,cadaLuz=1){if(SIN_DIBUJO)return;const rojo=C3(0x7c3026),X=x+dx*0.13,Z=z+dz*0.13,y0=pisos[0];aseg("met",[X,y0,Z],[X,tope,Z],0.1,rojo);aseg("met",[X+dx*0.14,y0,Z],[X+dx*0.14,tope,Z],0.05,C3(0x7a7f80));
   pisos.forEach((y,i)=>{for(const h of [1.1,2.4])alb("met",Math.min(x,x+dx*0.34),y+h,Math.min(Z,Z+dz*0.07),Math.max(x,x+dx*0.34),y+h+0.05,Math.max(Z,Z+dz*0.07),C3(0x54585a));
     if(i%cadaLuz)return;const a=x+dx*0.75,yy=y+2.35;alb("lac",a-0.17,yy,Math.min(z,z+dz*0.07),a+0.17,yy+0.13,Math.max(z,z+dz*0.07),C3(0xc9c6bb));alb("lamp",a-0.13,yy+0.03,Math.min(z+dz*0.07,z+dz*0.075),a+0.13,yy+0.1,Math.max(z+dz*0.07,z+dz*0.075),C3(0xffdca8));alit(0xffd09a,a,yy-0.05,z+dz*0.5,CONFIG.mundo.pasillo.luz);PASA.luces++;});}
+// luz de emergencia en la cara de un pilar: x,z es el centro de la cara y (nx,nz) hacia dónde mira
+function pilarLuz(x,z,nx,nz,y){if(SIN_DIBUJO)return;const B=(k,a0,a1,h0,h1,d0,d1,c)=>{const X=[x+nx*d0-nz*a0,x+nx*d1-nz*a1],Z=[z+nz*d0+nx*a0,z+nz*d1+nx*a1];alb(k,Math.min(...X),y+h0,Math.min(...Z),Math.max(...X),y+h1,Math.max(...Z),c);};
+  B("lac",-0.19,0.19,0,0.13,0,0.08,C3(0xc9c6bb));for(const k of [-0.1,0.1]){B("plas",k-0.06,k+0.06,0.13,0.25,0.01,0.09,C3(0x232526));B("lamp",k-0.046,k+0.046,0.144,0.236,0.09,0.094,C3(0xffdca8));}B("met",-0.012,0.012,0.13,1.9,0,0.024,C3(0x7a7f80));
+  alit(0xffd09a,x+nx*0.5,y-0.05,z+nz*0.5,CONFIG.mundo.pasillo.hall);PASA.luces++;}

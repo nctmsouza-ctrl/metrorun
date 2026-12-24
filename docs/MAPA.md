@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1383 líneas
+## js/config.js — 136 KB, 1384 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -300,9 +300,9 @@ _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales 
 _dens: piezas por m² de piso_
 `PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:74`
 
-## js/mundo/maipu-pajaritos-interior.js — 24 KB, 187 líneas
+## js/mundo/maipu-pajaritos-interior.js — 25 KB, 190 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:102` `pjTabiques:122` `pjFrente:130` `pjColumnas:157` `pjMacetero:161` `pjBasurero:163` `pjBanca:164` `pjDecoracion:165` `pjPatioComidas:179`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:76` `pjTramo:80` `pjAscensor:90` `pjNucleo:97` `pjEstacionamiento:105` `pjTabiques:125` `pjFrente:133` `pjColumnas:160` `pjMacetero:164` `pjBasurero:166` `pjBanca:167` `pjDecoracion:168` `pjPatioComidas:182`
 
 ## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
@@ -667,6 +667,10 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:86`
 
+## js/mundo/cruce-control.js — 5 KB, 44 líneas
+_saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco distinto cada vez_
+`cruSaco:7` `cruSacos:16` `cruceControl:20`
+
 ## js/mundo/suelos-fotos.js — 3 KB, 21 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
@@ -748,9 +752,9 @@ _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve
 _lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
 `juntarBufer:5`
 
-## js/mundo/pasillo-acabado.js — 10 KB, 72 líneas
+## js/mundo/pasillo-acabado.js — 11 KB, 77 líneas
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
-`PASA:6` `pasilloAnota:9` `pasilloViste:13` `LUZ:25` `cuelga:66` `escalaViste:69`
+`PASA:6` `pasilloAnota:10` `pasilloViste:14` `LUZ:26` `cuelga:67` `escalaViste:70` `pilarLuz:74`
 
 ## js/mundo/interior-detalle.js — 6 KB, 41 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
@@ -922,17 +926,21 @@ _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del go
 _un sonido manda parte de lo suyo aquí: solo suena el eco del lugar, y al cambiar de lugar uno se funde con otr_
 `ECO:5` `ecoMide:6` `ecoEntra:16` `ecoPone:21` `ecoSale:25` `updEco:30` `ecoReinicia:34`
 
-## js/core/audio-muestras.js — 10 KB, 143 líneas
+## js/core/audio-muestras.js — 11 KB, 143 líneas
 _criaturas_
-`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:65` `mueQuejido:66` `mueBotin:71` `MUE_TIRO:74` `MUE_CARGA:78` `MUE_FIERRO:79` `MUE_FILO:80` `muePasoArma:81` `muePegaBala:82` `mueArma:88` `mueLugar:108` `mueAmbiente:117` `mueCuerpo:129` `updMuestras:139`
+`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:34` `mueToca:40` `muestra:49` `MUE_VOZ_M:65` `mueQuejido:66` `mueBotin:71` `MUE_TIRO:74` `MUE_CARGA:78` `MUE_FIERRO:79` `MUE_FILO:80` `muePasoArma:81` `muePegaBala:82` `mueArma:88` `mueLugar:108` `mueAmbiente:117` `mueCuerpo:129` `updMuestras:139`
+
+## js/core/audio-eleven.js — 2 KB, 24 líneas
+_qué variante toca ahora: se reparten como naipes, y la primera de una mano nunca es la última de la anterior_
+`ELE:6` `eleCarga:7` `eleAbre:13` `eleCriatura:17` `mueTurno:19`
 
 ## js/core/audio-pasos.js — 5 KB, 62 líneas
 _material (nombre en MATB, AQM o el metro) → piso. Lo que no está no suena propio: pintura, papeles, muebles de_
 `PISO_CLASES:7` `PISO_DE:9` `PISO_K:16` `PISO:17` `pisoClase:19` `pisoZona:26` `pisoPon:27` `pisoListo:34` `pisoLee:36` `pisoPisa:43` `PASO_SUYO:52` `muePaso:53` `mueCae:61`
 
-## js/core/musica.js — 3 KB, 34 líneas
-_cuánto queda de la canción de fondo_
-`PEL:6` `peligroMide:7` `musicaPrende:16` `updMusica:21` `musicaReinicia:33`
+## js/core/musica.js — 4 KB, 49 líneas
+_en qué nivel va: para subir pide más peligro que para quedarse, y así no salta de un tema a otro_
+`PEL:7` `peligroMide:8` `musicaPide:17` `musicaNivel:24` `musicaApaga:25` `musicaParte:26` `updMusica:33` `musicaReinicia:48`
 
 ## js/juego/estado.js — 7 KB, 110 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -1343,9 +1351,9 @@ _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mien
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
 `GOLPE_N:7` `GOLPE_GLSL:9` `GOLPE:13` `CORTE:16` `porHueso:28` `RES:34` `busca:35` `mallaJefe:46` `hiere:50` `da:56` `jefeHiere:76` `dobla:79` `pose:91` `jefeDobla:98` `corteDe:107` `vivo:108` `suelta:114` `mocho:130` `trozoHuesos:131` `muere:137` `mochoCaido:144` `pedazos:151` `trozoPaso:159` `upd:167`
 
-## js/juego/pegada-vista.js — 2 KB, 32 líneas
-_le di a e: suena el golpe según lo que dolió. que: el sonido que pide su impacto ("hit" es carne; lo demás es _
-`PEGA:5` `pegaVoz:7` `pegaSuena:9` `pegaMuere:20` `pegaCae:26` `pegaTiempo:31`
+## js/juego/pegada-vista.js — 2 KB, 33 líneas
+_la suya si está grabada (audio-eleven.js); si no, una común con el tono de cada criatura_
+`PEGA:5` `pegaVoz:8` `pegaSuena:10` `pegaMuere:21` `pegaCae:27` `pegaTiempo:32`
 
 ## js/juego/jefes-piel.js — 7 KB, 67 líneas
 _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unidades del modelo · mojado: cuánto _
@@ -1391,9 +1399,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 22 KB, 235 líneas
+## js/juego/pesadillas-vista.js — 22 KB, 238 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:111` `pesVoces:116` `PES_SON:124` `pesSuena:134` `pesTic:139` `pesImpacto:142` `pesEstalla:148` `pesUniones:155` `pesBase:166` `pesCae:171` `pesPasoCaido:190` `pesHuesosCaidos:206` `pesCaidos:219` `pesProbar:230`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:112` `pesVoces:119` `PES_SON:127` `pesSuena:137` `pesTic:142` `pesImpacto:145` `pesEstalla:151` `pesUniones:158` `pesBase:169` `pesCae:174` `pesPasoCaido:193` `pesHuesosCaidos:209` `pesCaidos:222` `pesProbar:233`
 
 ## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
 _la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
