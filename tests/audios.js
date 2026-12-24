@@ -9,6 +9,7 @@ const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? 'âœ”' : 'â
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
   const abre = async sin => {
     const p = await (await b.newContext({ viewport: { width: 640, height: 360 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'warning' && /audio/.test(m.text())) p.errs.push(m.text()); });
+    await p.route('**/modelos/sonidos-eleven/**', r => r.fulfill({ status: 404, body: '' })); // esos los mide sonido-lugar.js
     if (sin) await p.route('**/modelos/sonidos/**', r => r.fulfill({ status: 404, body: '' }));
     await p.goto(`http://127.0.0.1:${PORT}/?prueba=modelos`); await p.waitForFunction(() => window.__cv, null, { timeout: 60000 });
     await p.evaluate(() => { startGame(false); initAudio(); }); return p;

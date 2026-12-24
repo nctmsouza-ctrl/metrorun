@@ -1147,10 +1147,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   },
 
   /* ---- Música que sube con el peligro (js/core/musica.js). caza: m desde donde pesa quien te persigue · encima: m en que pesa entero · uno, jefe: cuánto suma cada uno · ronda, acecho: m y peligro de lo que
-     anda cerca sin verte · golpe, golpeMax, pocaVida: lo que suman · aviso: a cuánto baja mientras suena el aviso de un ataque · sube, baja: s · aguanta: s antes de empezar a bajar · capas: desde y hasta qué peligro entra cada una · agacha: cuánto baja la canción de fondo ---- */
+     anda cerca sin verte · golpe, golpeMax, pocaVida: lo que suman · aviso: a cuánto baja mientras suena el aviso de un ataque · sube, baja: s · aguanta: s antes de empezar a bajar · entra, queda: peligro para subir a acecho, pulso y choque, y bajo el que se sale · nivelVol: volumen de cada nivel · funde: s que demora en irse al bajar, en cambiar al subir y en pasar de un tema al siguiente · agacha: cuánto baja la canción de fondo ---- */
   musica: {
     vol: 0.85, caza: 34, encima: 5, uno: 0.42, jefe: 0.85, ronda: 24, acecho: 0.22, golpe: 0.16, golpeMax: 0.3, pocaVida: 0.15, aviso: 0.45, sube: 0.7, baja: 3.5, aguanta: 3,
-    capas: { acecho: [0.03, 0.22], pulso: [0.22, 0.5], choque: [0.52, 0.85] }, capaVol: { acecho: 0.75, pulso: 0.7, choque: 0.75 }, agacha: 0.85
+    entra: [0.05, 0.3, 0.62], queda: [0.02, 0.2, 0.45], nivelVol: [0.75, 0.85, 1.05], funde: [6, 1.2, 5], agacha: 0.85
   },
 
   /* ---- De dónde viene cada sonido y qué se oye por encima de qué (js/core/audio-lugar.js) ---- */
@@ -1164,9 +1164,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     /* eco del lugar (js/core/audio-eco.js). cada: s entre medidas · lejos: m que se mira · techo: más alto no encierra · pieza, sala: m promedio a los muros · angosto: ancho máximo de un pasillo
        alargado: cuánto más largo que ancho · criatura: cuánto de su voz va al eco, de cerca y de lejos · vol: fuerza de cada eco */
     eco: { cada: 0.35, lejos: 40, techo: 9, pieza: 3.2, sala: 6.5, angosto: 4.2, alargado: 2.4, criatura: [0.15, 0.6], vol: { calle: 0.7, abierto: 0.25, interior: 0.8, pasillo: 1.1, sala: 1.1, tunel: 1.2 } },
-    /* voz de cada criatura (js/juego/pesadillas-vista.js): m a que se oyen, volumen de ronda y al verte, s entre dos voces de la misma y entre dos cualquiera */
-    voz: { lejos: 32, ronda: 0.36, caza: 0.42, cada: [6, 13], entre: 1.1, otraVez: 9 },
-    canales: 28, sigue: 2.5,  // lugares a la vez · s que un sonido sigue a su criatura
+    /* voz de cada criatura (js/juego/pesadillas-vista.js): m a que se oyen, volumen de ronda y al verte, al atacar y al recibir (golpe multiplica), cuánto cambia el tono de una a otra, s entre dos voces de la misma y entre dos cualquiera */
+    voz: { lejos: 32, ronda: 0.36, caza: 0.42, ataca: 0.42, golpe: { dolor: 0.85, muere: 1.5 }, tono: 0.09, cada: [6, 13], entre: 1.1, otraVez: 9 },
+    canales: 28, sigue: 4,  // lugares a la vez · s que un sonido sigue a su criatura
     aviso: 1.6, avisoCerca: 28, avisoBaja: 0.35, // aviso de ataque: cuánto más fuerte, desde cuántos m y a cuánto baja el ambiente mientras
     avisoCodigo: { ruge: 2, grunido: 3.2, plastico: 4, frenazo: 2.2, skid: 4.5, cruje: 4.5, valvula: 3, inhalan: 2.2, aleteo: 4, monedas: 3, cut: 3.5, queja: 2.5 } // lo mismo sin grabación: los hechos por código salen muy bajos
   },

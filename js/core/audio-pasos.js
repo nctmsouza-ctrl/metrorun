@@ -1,7 +1,7 @@
 /* Metrorunners · js/core/audio-pasos.js — cada piso suena a lo que es: asfalto, baldosa, hormigón, pasto, tierra, madera, metal, alfombra y el balasto de la vía.
    De dónde sale el piso: la luz que rebota (rebote.js) ya lee todos los triángulos que rodean al jugador; de paso, los que miran hacia arriba quedan anotados aquí con su material.
    Al pisar se busca el que está bajo los pies. Sin esa luz (calidad baja) o si todavía no se lee el lugar, se decide por el sitio: bajo techo baldosa, vereda baldosa, calle asfalto.
-   Los sonidos: modelos/sonidos-libres/pisa_<piso>_N.opus (tools/sonidos_lugar.py); donde Matías grabó el suyo (concreto, baldosa, tierra) manda el de él. Un material nuevo que no
+   Los sonidos: 24 pisadas por piso de ElevenLabs (audio-eleven.js); si no están, los que grabó Matías (concreto, baldosa, tierra) y los libres pisa_<piso>_N.opus. Un material nuevo que no
    suene bien se agrega en PISO_DE. Números en CONFIG.oido.pasos. Script clásico: va después de audio-muestras.js. */
 "use strict";
 const PISO_CLASES=["","asfalto","baldosa","hormigon","pasto","tierra","madera","metal","alfombra","balasto"];
@@ -54,8 +54,8 @@ function muePaso(o){
   const C=CONFIG.oido.pasos,p=o.piso||pisoPisa(st.x,st.y,st.z),corre=(o.sprint||0)>0.25||(o.v||0)>0.8,fz=Math.max(0.35,Math.min(1,o.v||0.6))*(1+0.25*Math.min(1,o.sprint||0))*(o.suave??1);PISO.ult=p;
   const suyo=PASO_SUYO[p]&&"paso_"+PASO_SUYO[p]+"_"+(corre?"correr":"caminar"),sale=ecoSale(C.eco);
   if(inInt&&p==="baldosa"&&Math.random()<0.05)mueToca("paso_vidrio_caminar",0.12*fz,0.07,sale); // un vidrio que cruje
-  if(suyo&&MUE.B[suyo]&&!MUE.libre[suyo])return mueToca(suyo,0.2*fz,0.07,sale);
-  return mueToca("pisa_"+p,C.vol*(C.de[p]||1)*fz,0.06,sale,corre?1:0.94);
+  if(suyo&&!eleHay("pisa_"+p)&&MUE.B[suyo]&&!MUE.libre[suyo])return mueToca(suyo,0.2*fz,0.07,sale);
+  return mueToca("pisa_"+p,C.vol*(C.de[p]||1)*fz*(0.88+Math.random()*0.24),0.07,sale,corre?1:0.94);
 }
 // caer: el golpe de siempre más el piso donde se cae
 function mueCae(o){const C=CONFIG.oido.pasos;mueToca("pisa_"+pisoPisa(st.x,st.y,st.z),C.vol*1.7*Math.min(1.2,Math.max(0.3,(o.imp||6)/11)),0.05,ecoSale(C.eco*1.3),0.82);}

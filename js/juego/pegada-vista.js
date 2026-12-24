@@ -4,7 +4,8 @@
 "use strict";
 const PEGA={ay:0};
 const pegaOye=(o,alc)=>clamp(1.12-Math.hypot(o.x-st.x,o.z-st.z)/alc,0,1);
-function pegaVoz(e,k,vol){const t=e.pes&&CONFIG.pelea.pega.voz[e.pes.k];if(t&&AC&&!AUD_MUTED&&!efectosMudos)audDesde(e,()=>mueToca(k,vol*pegaOye(e,60),0.05,undefined,t));}
+// la suya si está grabada (audio-eleven.js); si no, una común con el tono de cada criatura
+function pegaVoz(e,k,vol){if(e.zm&&e.pes&&eleHay(k.slice(0,5)+"_"+e.pes.k)&&pesVoz(e,k.slice(0,5),vol*CONFIG.oido.voz.golpe[k.slice(0,5)]*pegaOye(e,60)))return;const t=e.pes&&CONFIG.pelea.pega.voz[e.pes.k];if(t&&AC&&!AUD_MUTED&&!efectosMudos)audDesde(e,()=>mueToca(k,vol*pegaOye(e,60),0.05,undefined,t));}
 // le di a e: suena el golpe según lo que dolió. que: el sonido que pide su impacto ("hit" es carne; lo demás es blindaje, plástico o polillas)
 function pegaSuena(e,que,dmg){
   if(SIN_DIBUJO)return;
