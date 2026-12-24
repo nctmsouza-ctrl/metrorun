@@ -117,6 +117,8 @@ function avzDesenchufa(a,id,ev){
   let n=D.n[Math.min(a.sacadas.size,D.n.length-1)],salen=0;a.sacadas.add(id);
   const L=C.baterias.flatMap(q=>q.lugares).filter(l=>l.piso===p.piso).map(l=>[C.x+l.x,C.z+l.z]).filter(([x,z])=>Math.hypot(x-p.x,z-p.z)>D.lejos).sort((u,v)=>Math.hypot(u[0]-p.x,u[1]-p.z)-Math.hypot(v[0]-p.x,v[1]-p.z));
   for(const [x,z] of L){if(!n)break;const e=spawnZombieAt(D.tipo,x,z,{lvl:C.olaNivel,y:p.y});if(!e)continue;e.leash=40;e.prov=e.alert=6;e.lastX=p.x;e.lastZ=p.z;n--;salen++;}
+  const S=D.sube,m=S.n[Math.min(a.sacadas.size-1,S.n.length-1)];
+  if(m&&p.piso>1)for(let i=m+S.porJugador*(players.length-1);i>0;i--){const e=spawnZombieAt(S.tipo,S.x+simRR(-0.6,0.6),S.z+simRR(-0.4,0.4),{lvl:C.olaNivel,y:p.y-PT.H,forzar:true});if(e){e.leash=60;e.prov=e.alert=14;e.lastX=p.x;e.lastZ=p.z;e.lastY=p.y;}} // suben por la escala (pesadillas-escala.js): quien baja cargado se las topa ahí
   if(salen)ev.push({t:"desenchufa",id,n:salen});
 }
 /* ---- el ascensor que baja solo ---- con la corriente volviendo, parte del último piso y cuenta hasta abajo. O lo trancan antes de que llegue, o se abre
@@ -154,7 +156,7 @@ function avzOla(a){
       e.ola=a.id;e.acceso=c;e.home={x:c.q.x,z:c.q.z};e.leash=70;salen++;break;
     }
   }
-  a.nOla++;a.ola=C.olaCada;
+  a.nOla++;a.ola=a.arranque>0?C.arranqueOla:C.olaCada;
   return salen;
 }
 // siguiente punto del camino de un acceso hasta el tablero (null: ya llegó, o ese acceso no tiene camino). Parte por el más cercano
@@ -163,7 +165,9 @@ function avzRuta(e,q){
   if(e.avzR===undefined){let m=1e9;L.forEach((p,i)=>{const d=Math.hypot(p[0]-e.x,p[1]-e.z);if(d<m){m=d;e.avzR=i;}});}
   while(e.avzR<L.length&&Math.hypot(L[e.avzR][0]-e.x,L[e.avzR][1]-e.z)<0.9)e.avzR++;
   const p=L[e.avzR];if(!p)return null;
-  const dx=p[0]-e.x,dz=p[1]-e.z,d=Math.max(0.1,Math.hypot(dx,dz));
+  const dx=p[0]-e.x,dz=p[1]-e.z,d=Math.max(0.1,Math.hypot(dx,dz)),A=e.avzA||(e.avzA={x:e.x,z:e.z,n:0,suelta:false});
+  // pegada 2 s a una esquina (persiguió a alguien y volvió por otro lado): desde ahí la lleva el buscador de rutas hasta el tablero, no la línea hecha a mano
+  if(A.suelta)return null;if(Math.hypot(A.x-e.x,A.z-e.z)>1.2){A.x=e.x;A.z=e.z;A.n=0;}else if(++A.n>8&&!pesRecta(e,e.x,e.z,p[0],p[1])){A.suelta=true;return null;}
   return [p[0]+dx/d*1.8,p[1]+dz/d*1.8]; // apunta un poco más allá: el zombi se detiene a un paso de lo que busca
 }
 // los de la oleada van a su acceso; si está abierto, siguen hasta el vestíbulo
@@ -173,8 +177,8 @@ function avzGuiar(a){
     if(e.ola!==a.id||e.hp<=0)continue;
     e.r=Math.min(e.r,0.45); // en la horda se aprietan para caber por las puertas
     e.prov=Math.max(e.prov,2);e.alert=Math.max(e.alert,2);
-    if(e.state==="chase"){e.avzR=undefined;e.guia=false;continue;}
-    const q=e.acceso.q,dentro=e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;
+    if(e.state==="chase"){e.avzR=e.avzA=undefined;e.guia=false;continue;}
+    const q=e.acceso.q,dentro=e.avzA?.suelta||e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;
     const p=dentro&&avzRuta(e,q);e.guia=!!p; // guia: camino hecho a mano, pasa por vanos justos donde no hace falta buscar ruta (pesCamina)
     // por dentro del mall hay pasillos que seguir
     e.lastX=p?p[0]:dentro?C.tablero.x:q.x;e.lastZ=p?p[1]:dentro?C.tablero.z+(C.mall?0.8:2):q.z;
@@ -184,7 +188,7 @@ function avzGuiar(a){
 /* ---- un paso. Cambia la zona y devuelve lo que pasó, para que la vista lo cuente ---- */
 function avanzadaPaso(a,dt,js=players){
   const C=AVZ_[a.id],ev=[];
-  if(a.fase===2){avzJefe(a,ev);avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
+  if(a.fase===2){avzJefe(a,ev);if(!a.vencido&&(a.acum+=dt)>0.25){a.acum=0;if(js.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-C.x,j.st.z-C.z)<C.radio))avzGuiar(a);}avzVotoPaso(a,dt,js,ev);avzCasa(a,js,ev);return ev;}
   for(const [id,w] of a.trabajos){
     const j=js.find(k=>k.id===id);
     if(!j||!avzVivo(j)||Math.abs(j.st.y-w.y)>1.5||Math.hypot(j.st.x-w.x,j.st.z-w.z)>1.6){a.trabajos.delete(id);if(j)ev.push({t:"corta",j});continue;}
@@ -209,7 +213,7 @@ function avanzadaPaso(a,dt,js=players){
     let n=0;
     for(const e of enemies)if(e.hp>0&&(e.prov>0||e.alert>0)&&e.y<2&&Math.abs(e.x-c.q.x)<c.q.w/2+e.r+0.7&&Math.abs(e.z-c.q.z)<c.q.d/2+e.r+0.7)n++;
     if(!n)continue;
-    c.vida=Math.max(0,c.vida-Math.min(n,C.golpeTope)*C.golpeZombi*dt);
+    c.vida=Math.max(0,c.vida-Math.min(n,C.golpeTope)*C.golpeZombi*(a.arranque>0?C.arranqueGolpe:1)*dt);
     if(c.vida<=0){avzCaja(a,c);ev.push({t:"cae",q:c.q});}
     else if(c.vida<C.accesoVida*0.4&&!c.avisado){c.avisado=true;ev.push({t:"cede",q:c.q});}
   }
@@ -272,7 +276,7 @@ function avzJefe(a,ev){
   if(!e&&a.herido&&!a.vencido&&players.some(j=>avzVivo(j)&&!j.st.pm&&Math.hypot(j.st.x-ARI.aparece.x,j.st.z-ARI.aparece.z)<ARI.vuelve)){avzLlama(a,ev,true);return;} // se había ido y alguien se acerca: sale solo, sin tirar la palanca
   if(!e||e===true||e.hp>0&&enemies.includes(e))return;
   a.jefe=null;
-  if(e.hp<=0){a.vencido=true;avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else{a.herido=e.hp/e.max;ev.push({t:"retira"});}
+  if(e.hp<=0){a.vencido=true;if(a.fase===2)avzDispersa(a);avanzadaSegura(a);ev.push({t:a.fase===2?"vencido":"derrota"});}else{a.herido=e.hp/e.max;ev.push({t:"retira"});}
 }
 // se fueron: la horda se dispersa y caen las barricadas, pero fusibles y baterías instaladas quedan
 function avanzadaCalmar(a){
@@ -284,9 +288,10 @@ function avanzadaCalmar(a){
   a.cargas.clear();a.trabajos.clear();
 }
 // con corriente para siempre: los accesos quedan abiertos. Vencido el jefe, los zombis ya no persiguen adentro (inSafe)
+const avzDispersa=a=>{for(const e of avzOleada(a)){e.ola=null;e.guia=false;e.prov=e.alert=0;}};
 function avanzadaEncender(a){
   const C=AVZ_[a.id];
-  for(const e of avzOleada(a)){e.ola=null;e.prov=e.alert=0;}
+  if(a.vencido)avzDispersa(a); // con el jefe vivo la horda sigue entrando
   for(const c of a.accesos){c.vida=0;avzCaja(a,c);}
   a.fase=2;a.arranque=0;a.cargas.clear();a.trabajos.clear();
   avanzadaSegura(a);

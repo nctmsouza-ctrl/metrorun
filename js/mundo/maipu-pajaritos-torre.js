@@ -74,7 +74,8 @@ function* ptDetalle(){pyFr();PY=0;ACH="@t0";ptNucleo();yield;
 // escala de ida y vuelta desde el segundo nivel del mall hasta la azotea
 function ptNucleo(){const C=PJC,T=PJ_TT,[h0,m0,h1,m1]=PT.hueco,F=[PJ_F[1],(PJ_F[1]+PJ_PAR)/2];for(let k=1;k<=PT.NF+1;k++)F.push(ptY(k));
   for(let i=0;i+1<F.length;i++){const y0=F[i],y1=F[i+1],m=(y0+y1)/2;
-    pjTramo(h0+1.3,m0+0.05,h1,m0+1.35,"w",y0,m,10);pyBC("conc",h0,m0,h0+1.3,m1,m-0.2,m,C.hormO);pjTramo(h0+1.3,m1-1.35,h1,m1-0.05,"e",m,y1,10);}
+    pjTramo(h0+1.3,m0+0.05,h1,m0+1.35,"w",y0,m,10);pyBC("conc",h0,m0,h0+1.3,m1,m-0.2,m,C.hormO);pjTramo(h0+1.3,m1-1.35,h1,m1-0.05,"e",m,y1,10);
+    for(let j=0;j<5;j++){const x=h0+1.3+j*(h1-h0-1.3)/5,w=(h1-h0-1.3)/5,s=(m-y0)/5;pyCol(x,m0+1.35,x+w,m1-1.35,y0+s*(4-j),y0+s*(5-j)+0.95);pyCol(x,m0+1.35,x+w,m1-1.35,m+s*j,m+s*(j+1)+0.95);}} // el pasamanos del medio se dibujaba pero no atajaba: de un tramo se caía al de abajo
   // descanso intermedio entre el mall y la torre, cerrado hacia el núcleo
   pyBC("conc",h1,m0-0.12,-46.3,m1,F[1]-0.2,F[1],C.hormO);pyBC("pint",-46.42,m0-0.12,-46.3,m1,F[1],PJ_PAR-0.3,C.blanco);pyBC("pint",h1,m0-0.12,-46.42,m0,F[1],PJ_PAR-0.3,C.blanco);
   pyBC("pint",h0,m0-0.12,h1,m0,PJ_F[1],T+2.7,C.blanco); // muro entre la escala y el pasillo

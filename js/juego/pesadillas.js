@@ -123,12 +123,14 @@ function pesAnda(e,a,dt,C){
     if(seen&&a.pausa<=0&&Math.abs(st.y-e.y-(e.air||0))<e.h+1.2&&S.ataca&&S.ataca(e,a,j,d,C))return 0;
     if(seen&&S.lejos&&a.pausa<=0&&S.lejos(e,a,j,d,C))return 0;
     const up=cuerpoArriba(e,seen?st.x:e.lastX,seen?st.z:e.lastZ,seen?st.y:e.lastY,seen&&st.onGround===false,C.vel*e.prisa,dt);if(up!==null)return up;
+    const ez=escCamina(e,seen?st.x:e.lastX,seen?st.z:e.lastZ,seen?st.y:e.lastY,C.vel*(seen?1:0.75)*e.prisa,dt);if(ez!==null)return ez; // está en otro piso de la torre: por la escala
     const q=seen&&S.busca?S.busca(e,a,j,d,C,dt):null;
     if(q&&!pesCabe(e,st,q))a.lado*=-1;else if(q)return pesCamina(e,q[0],q[1],C.vel*(q[2]??1)*e.prisa,dt,q[3]);
     const x=seen?st.x:e.lastX,z=seen?st.z:e.lastZ;
     if(seen?d<C.r+0.75:Math.hypot(x-e.x,z-e.z)<1.2){if(!seen)e.alert=Math.min(e.alert,0.6);return pesQuieta(e,dt,Math.atan2(z-e.z,x-e.x));}
     return pesCamina(e,x,z,C.vel*(seen?1:0.75)*e.prisa,dt);
   }
+  if(e.casaY!==undefined){const v=escCamina(e,e.home.x,e.home.z,e.casaY,C.anda,dt);if(v!==null)return v;}
   if(e.ret)return pesCamina(e,e.home.x,e.home.z,C.vel,dt);
   patrolEnemy(e,1);if(!_wm[0]&&!_wm[1])return pesQuieta(e,dt);
   if(a.R&&a.R.tope){a.R.tope=false;a.R.L=null;e.wt=0;if(e.slot===0&&e.camp&&e.camp.patrol&&e.camp.patrol.length)e.camp.patrolIndex=(e.camp.patrolIndex+1)%e.camp.patrol.length;} // a ese punto no se llega: al siguiente

@@ -268,9 +268,9 @@ PES_ES.manoteo={
 // anda por encima de todo: trepa lo que tenga delante y baja corriendo. Devuelve la velocidad
 function pesTrepaTodo(e,a,ang,vel,dt,C){
   const x=clamp(e.x+Math.cos(ang)*vel*dt,WX0+4,WX1-4),z=clamp(e.z+Math.sin(ang)*vel*dt,WZ0+4,WZ1-4),cur=e.y+e.air,alto=pesAlto(x+Math.cos(ang)*0.3,z+Math.sin(ang)*0.3,cur);
-  if(alto-e.y>C.altoMax){a.dir+=1.4;return 0;}
+  const cielo=pesCielo(e.x,e.z,e.y);if(alto-e.y>C.altoMax||cielo&&alto>cielo-0.4){a.dir+=1.4;return 0;} // bajo techo no trepa el muro: saldría por el piso de arriba
   let y=cur;if(alto>cur+0.35){y=Math.min(alto,cur+C.sube*dt);a.x[1]=1;}else{e.x=x;e.z=z;a.x[1]=0;const p=pesAlto(x,z,cur);y=cur>p?Math.max(p,cur-9*dt):p;}
-  e.y=groundYAt(e.x,e.z);e.air=Math.max(0,y-e.y);ariEncara(e,ang,9,dt);return vel;
+  e.y=cuerpoSuelo(e.x,e.z,y,cuerpoPie(e),0.05);e.air=Math.max(0,y-e.y);ariEncara(e,ang,9,dt);return vel; // el piso que tenga debajo: con el de la calle, huyendo de un piso alto aparecía abajo
 }
 PES_HACE.manoteo={
   tintinea(e,a,dt,C){const st=e.obj&&e.obj.st;if(!st){pesListo(e);return 0;}a.dir=pesHacia(e,st);const v=pesD(st,e)>2.6?pesCamina(e,st.x,st.z,C.vel*0.7,dt):pesQuieta(e,dt,a.dir);if(a.t>=C.tintinea){if(pesD(st,e)<4.5)pesPoner(e,"manotea");else pesListo(e);}return v;},
@@ -279,5 +279,5 @@ PES_HACE.manoteo={
     if(!a.ya){const j=pesAlFrente(e,a.dir,C.llega,0.9)[0];if(j&&pesPega(e,j,C.dano)){a.ya=1;if(!j.npc){ZA.robo(e,{j:j.id??0,s:simRnd()*60|0});a.x[0]=1;}a.dir=pesHacia(e,j.st)+Math.PI+simRR(-0.6,0.6);pesPoner(e,"huye");return V;}}
     if(a.t>=C.manotea)pesListo(e);return V;
   },
-  huye(e,a,dt,C){if(a.t>C.dura||distJugadores(e.x,e.z)>C.lejos){if(distJugadores(e.x,e.z)>25){removeEnemy(e);return 0;}e.air=0;pesListo(e);return 0;}return pesTrepaTodo(e,a,a.dir,C.huye,dt,C);}
+  huye(e,a,dt,C){if(a.t>C.dura||distJugadores(e.x,e.z)>C.lejos){if(distJugadores(e.x,e.z)>25){removeEnemy(e);return 0;}e.y+=e.air;e.air=0;e.enSuelo=false;pesListo(e);return 0;}return pesTrepaTodo(e,a,a.dir,C.huye,dt,C);}
 };

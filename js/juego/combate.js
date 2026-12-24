@@ -205,7 +205,7 @@ function directorBudget(){
 }
 function spawnEnemy(v,x,z,lvl){return spawnZombieAt(v||"apretados",x,z,{lvl:lvl||1});}
 function groundYAt(x,z,y0=0.5){ // y0: a qué altura va quien pregunta (solo importa en la explanada hundida)
-  if(y0>9&&MAIPU_REAL_ON){const p=ptSuelo(x,z,y0);if(p!==null)return p;} // los pisos de la torre médica
+  if(y0>9&&MAIPU_REAL_ON){const p=ptSuelo(x,z,y0);if(p!==null)return escSuelo(x,z,y0)??p;} // los pisos de la torre médica
   if(y0>4&&CITYPOINT){const p=cpSuelo(x,z,y0);if(p!==null)return p;} // los de City Point
   if(enHondo(x,z))return pisoHondo(x,z,y0+0.6);
   let y=0;

@@ -868,12 +868,13 @@ const CONFIG = {
     // avenida: r: m en que los focos de Pesadillas tienen de noche solo "quedan" de lo normal · calma: m sin hordas ni bultos de la noche · faroles: z de cada uno, en los pilares del mall
     luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
     // el ascensor de la torre médica: al volver la corriente baja solo, lleno. parte: s de corriente hasta que se mueve · cada: s por piso · trae: cuántas, y cuántas más por compañero
-    // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan al desenchufar la primera y la segunda batería
+    // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan en ese piso al desenchufar la primera y la segunda batería
     ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 },
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
       abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vas a tener que trepar por el hueco." },
-    despierta: { n: [1, 2], tipo: "atrasado", lejos: 8, dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
+    despierta: { n: [2, 3], tipo: "atrasado", lejos: 8, sube: { n: [0, 1], porJugador: 1, tipo: "manoteo", x: -28.2, z: 63 }, // sube: las que vienen por la escala desde el piso de abajo, y cuántas más por compañero
+      dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)
@@ -918,6 +919,7 @@ const CONFIG = {
       palanca: 8,                  // letras de la secuencia final
       olaNivel: 3, olaTipos: ["apretados", "atrasado", "manoteo"],
       arranque: 40,        // s que tarda en volver la corriente; se detiene con dos accesos abiertos
+      arranqueOla: 17, arranqueGolpe: 1.7, // mientras vuelve la corriente: s entre oleadas, y cuánto más rápido ceden los accesos
       rotosMax: 1,
       premio: { x: -75, z: -229, tabla: "military", tiradas: 7, da: { cartucho: 1 }, armas: ["carabina", "revolver", "ballesta"] },
       xp: 120

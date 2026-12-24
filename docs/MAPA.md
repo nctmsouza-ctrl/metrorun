@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 129 KB, 1343 líneas
+## js/config.js — 129 KB, 1345 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -297,9 +297,9 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
 `PT_ESCENA_Z:8` `PT_SANGRE:9` `ptVolcada:11` `ptSacos:12` `ptColchon:13` `ptVela:14` `ptBalon:15` `PT_ESCENA:17` `ptEscena:59`
 
-## js/mundo/maipu-pajaritos-torre.js — 24 KB, 182 líneas
+## js/mundo/maipu-pajaritos-torre.js — 24 KB, 183 líneas
 _planta del piso (en L) sin el núcleo_
-`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:93` `ptVentanal:103` `ptTab:108` `ptPiso:110` `ptCamilla:126` `ptAmueblar:130` `PT_ARMA:143` `ptVer:175`
+`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:94` `ptVentanal:104` `ptTab:109` `ptPiso:111` `ptCamilla:127` `ptAmueblar:131` `PT_ARMA:144` `ptVer:176`
 
 ## js/mundo/maipu-pajaritos-marcas.js — 7 KB, 58 líneas
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
@@ -1019,9 +1019,9 @@ _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
 `MJ_:5` `nuevoJuego:7` `mjTecla:17` `mjPaso:25`
 
-## js/juego/avanzadas.js — 18 KB, 299 líneas
+## js/juego/avanzadas.js — 19 KB, 304 líneas
 _pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js_
-`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:126` `avzAscPaso:130` `avzOla:145` `avzRuta:161` `avzGuiar:170` `avanzadaPaso:185` `LUZ_:226` `avzVoto:229` `votoGana:236` `avzCuenta:242` `avzVotoPaso:247` `avzCasa:249` `avzRuido:257` `avzLlama:269` `avzJefe:270` `avanzadaCalmar:278` `avanzadaEncender:287` `avanzadaSegura:294`
+`AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:128` `avzAscPaso:132` `avzOla:147` `avzRuta:163` `avzGuiar:174` `avanzadaPaso:189` `LUZ_:230` `avzVoto:233` `votoGana:240` `avzCuenta:246` `avzVotoPaso:251` `avzCasa:253` `avzRuido:261` `avzLlama:273` `avzJefe:274` `avanzadaCalmar:282` `avanzadaEncender:292` `avanzadaSegura:299`
 
 ## js/juego/jefe-fases.js — 7 KB, 94 líneas
 _en qué fase va según su vida: 1, 2 o 3_
@@ -1059,13 +1059,17 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 15 KB, 194 líneas
+## js/juego/pesadillas.js — 16 KB, 196 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:116` `pesElige:140` `pesPrepara:146` `pesGolpe:154` `pesBota:159` `pesLlama:161` `pesVer:164` `pesRecibe:170` `pesModelo:176` `PES_PR:183` `pesPrueba:184`
+`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:116` `pesElige:142` `pesPrepara:148` `pesGolpe:156` `pesBota:161` `pesLlama:163` `pesVer:166` `pesRecibe:172` `pesModelo:178` `PES_PR:185` `pesPrueba:186`
 
 ## js/juego/pesadillas-ruta.js — 13 KB, 157 líneas
 _el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las ruta_
 `RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:14` `rutSigue:16` `rutCajas:25` `pesCelda:35` `pesRecta:49` `pesDerecho:66` `RUT_YA:72` `pesTraza:73` `rutMapa:116` `rutBorde:118` `pesRumbo:129`
+
+## js/juego/pesadillas-escala.js — 4 KB, 52 líneas
+_en qué nivel de la torre está quien anda a la altura y (-1: en ninguno)_
+`PES_ESC:4` `escNivel:10` `escLugar:15` `escSuelo:21` `escPaso:28` `escCamina:46`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_

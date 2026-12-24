@@ -2,7 +2,7 @@
 // camino con alturas: escaleras, pisos y losas. Celdas de 0,5 m; puertas cuentan como paso (se abren con E)
 (()=>{const T=window.TESTER,DE=0.5;
  const malas=(x,z,y)=>{for(const b of qBoxes(x-.3,x+.3,z-.3,z+.3)){if(b.tag==='f'||b.pu)continue;if(x+.3>b.x0&&x-.3<b.x1&&z+.3>b.z0&&z-.3<b.z1&&b.y1>y+.5&&b.y0<y+1.6)return b;}return null;};
- const piso=(x,z,y)=>{let s=groundYAt(x,z,y);if(s>y)s=-99;for(const b of qBoxes(x-.28,x+.28,z-.28,z+.28))if(b.y1<=y&&b.y1>s&&b.x1>x-.28&&b.x0<x+.28&&b.z1>z-.28&&b.z0<z+.28&&!b.pu)s=b.y1;return s;};
+ const piso=(x,z,y)=>{let s=y>4?-99:groundYAt(x,z,y);if(s>y)s=-99;for(const b of qBoxes(x-.28,x+.28,z-.28,z+.28))if(b.y1<=y&&b.y1>s&&b.x1>x-.28&&b.x0<x+.28&&b.z1>z-.28&&b.z0<z+.28&&!b.pu)s=b.y1;return s;};
  T.camino3=(tx,ty,tz,tope=120000)=>{const id=(i,j,y)=>i+','+j+','+Math.round(y/1.2);const N=new Map(),H=[];const h=(x,y,z)=>Math.hypot(x-tx,z-tz)+Math.abs(y-ty)*3;
   const pon=q=>{let i=H.push(q)-1;while(i){const p=(i-1)>>1;if(H[p][0]<=q[0])break;H[i]=H[p];i=p;}H[i]=q;},saca=()=>{const r=H[0],q=H.pop();if(H.length){let i=0;for(;;){let a=2*i+1;if(a>=H.length)break;if(a+1<H.length&&H[a+1][0]<H[a][0])a++;if(H[a][0]>=q[0])break;H[i]=H[a];i=a;}H[i]=q;}return r;};
   const k0=id(0,0,st.y),s={i:0,j:0,y:st.y,g:0,pa:null,ya:false};N.set(k0,s);pon([h(st.x,st.y,st.z),s]);let mej=s,mh=1e9,c=0;const ox=st.x,oz=st.z;
@@ -30,7 +30,7 @@
     const a=gira(e.x,e.z,.45);const ex=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);cam.pitch+=(clamp(Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),ex),-.5,.9)-cam.pitch)*.4;const t=performance.now();tecla('Digit1',a<.14&&Math.floor(t/180)%2===0);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<6);tecla('KeyA',Math.sin(t/800)>.2);T.disp=(T.disp||0)+1;at=0;return;}
    tecla('Digit1',false);tecla('KeyS',false);tecla('KeyA',false);
    const cayo=R.L[i]&&Math.abs(R.L[i][2]-st.y)>1.2;if((tr+=1/30)>4||cayo&&tr>1){tr=0;const q=cayo?null:R.L[i];if(!q||Math.hypot(q[0]-st.x,q[1]-st.z)>2.5||at>1){R=T.camino3(tx,ty,tz);i=0;nR++;}}
-   while(i<R.L.length-1&&Math.hypot(R.L[i][0]-st.x,R.L[i][1]-st.z)<.65)i++;const j=Math.min(i+1,R.L.length-1),q=R.L[j]||[tx,tz];
+   while(i<R.L.length-1&&Math.hypot(R.L[i][0]-st.x,R.L[i][1]-st.z)<.65&&Math.abs(R.L[i][2]-st.y)<.9)i++;const j=Math.min(R.L[i]&&Math.abs(R.L[i][2]-st.y)<.5?i+1:i,R.L.length-1),q=R.L[j]||[tx,tz];
    const a=gira(q[0],q[1],.4);cam.pitch+=(.2-cam.pitch)*.1;tecla('KeyW',a<1);tecla('ShiftLeft',c1&&a<.4&&D>5);
    const mov=Math.hypot(st.x-ant[0],st.z-ant[1])*30;ant=[st.x,st.z];at=mov<.7?at+1/30:Math.max(0,at-.06);
    if(useCur&&useCur.puerta&&performance.now()-tE>1800&&(at>.15||/ABRIR/i.test(useCur.txt||''))){tE=performance.now();T.toque('KeyE');}
