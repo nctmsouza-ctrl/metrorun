@@ -32,13 +32,19 @@ window.HORA = (() => {
     T(true); await corre(CONFIG.aire.tiempoCambio + 0.6); T(false); di('filtro', Math.round(a0), 'a', Math.round(ciclo.aire.cartucho.seg));
   }
   async function revive() { let s = 0; while (st.inmovil || st.hp <= 0) { await corre(1); if (++s > 120) { falla('no reaparece'); return false; } } await corre(1.5); di('de vuelta en', P(), escenas.current); return true; }
+  // el compañero caído que vale la pena ir a levantar: cerca, en el mismo piso y con vida para llegar
+  const porLevantar = (m = 45) => st.hp > hpMax() * 0.3 && !st.inmovil && !(H.noLevanta > H.T) && CIC.caidos.map(([id, k, t]) => k !== 'muerto' && t > 6 && otros.get(id)).find(o => o && !!o.s.pm === !!st.pm && Math.abs(o.pos.y - st.y) < 3 && Math.hypot(o.pos.x - st.x, o.pos.z - st.z) < m);
+  async function levanta(o) {
+    const v = await viaja(o.pos.x, o.pos.y, o.pos.z, { s: 9, r: 1.6, pelea: false }), E = t => document.body.dispatchEvent(new KeyboardEvent(t, { code: 'KeyE', key: 'e', bubbles: true, cancelable: true })); if (st.inmovil) return; if (!CIC.cerca) { di('no alcanza al caído', v.fin); H.noLevanta = H.T + 6; return; }
+    E('keydown'); let r = 0; await corre(7, t => { r = CIC.cerca ? r : r + 1; return st.inmovil || r > 4; }); E('keyup'); const bien = !st.inmovil && !o.s.inmovil; di(bien ? 'levantó a su compañero' : 'no pudo levantarlo'); if (!bien) H.noLevanta = H.T + 4;
+  }
   // el Ariete, con manos de alguien que ya juega: se mueve de lado, le apunta a la cara, y cuando avisa un golpe corre al costado
   async function ariete(e, s) {
     { const con = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(id => id && backpack.quantity(ARMAS[id].mun) + backpack.cargador(id) > 0); for (let i = 0; i < 3 && con && !(ARMAS[AR.id].mun && armaReserva() + armaCargada() > 0); i++) { TESTER.toque('KeyX'); await corre(0.4); } } // con balas y el fierro en la mano: vuelve al arma
     const K = (c, on) => { const S = H.teclas || (H.teclas = new Set()); if (on === S.has(c)) return; on ? S.add(c) : S.delete(c); document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.replace('Key', '').toLowerCase(), bubbles: true, cancelable: true })); };
     const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0, px = st.x, pz = st.z, mira = 0.8, ciego = 0, h0 = st.hp, rec = 0;
     await corre(s, () => {
-      t += 1 / 30; if (st.inmovil || !(e.hp > 0) || !enemies.includes(e) || paused) return true; const a = e.ari.acc, d = Math.hypot(e.x - st.x, e.z - st.z), hacia = Math.atan2(-(e.x - st.x), -(e.z - st.z));
+      t += 1 / 30; if (st.inmovil || !(e.hp > 0) || !enemies.includes(e) || paused || porLevantar(30)) return true; const a = e.ari.acc, d = Math.hypot(e.x - st.x, e.z - st.z), hacia = Math.atan2(-(e.x - st.x), -(e.z - st.z));
       if (h0 - st.hp > 4) di('golpe', Math.round(h0 - st.hp), a, 'a', d.toFixed(1), 'otras', enemies.filter(o => o !== e && Math.hypot(o.x - st.x, o.z - st.z) < 5).map(o => o.variant).join()); h0 = st.hp;
       if (t > mira) { mira = t + 0.8; if (Math.hypot(st.x - px, st.z - pz) < 0.4) { lado = lado === 'KeyA' ? 'KeyD' : 'KeyA'; la = -la; cambia = t + 1.5; } px = st.x; pz = st.z; if (tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) { if (++ciego > 1) return true; } else ciego = 0; } // contra un muro, para el otro lado; si no lo ve, sale a buscarlo
       if (t > erra) { erra = t + 0.5; ex = (z() + z() - 1) * 0.03; ey = (z() + z() - 1) * 0.02; } if (t > cambia) { cambia = t + 1.5 + z() * 2; lado = z() < 0.5 ? 'KeyA' : 'KeyD'; } if (st.hp < hpMax() * 0.45 && t > cura) { cura = t + 4; TESTER.toque(prog.voc === 'medica' ? 'KeyQ' : 'KeyH'); }
@@ -147,6 +153,7 @@ window.HORA = (() => {
   H.juega = async s => {
     const t = H.T + s; while (H.T < t && H.etapa !== 'fin' && trabas < 4) {
       if (st.inmovil || st.hp <= 0) { if (!await revive()) trabas = 9; continue; }
+      const c = porLevantar(); if (c && !carga()) { await levanta(c); continue; }
       const e = toca(), T0 = H.T; if (e !== H.etapa) { di('== ' + e, 'nivel', prog.lvl, 'vida', Math.round(st.hp)); H.etapa = e; trabas = 0; } if (e === 'fin') break;
       let r; try { r = await E[e](); } catch (x) { falla('error en el guion', x.message + ' ' + (x.stack || '').split('\n')[1]); trabas++; } if (r === 'trabado') trabas++; if (H.T - T0 < 0.05) await corre(0.5);
       for (const a of TESTER.avisos.splice(0)) if (a.que !== 'jugador trabado') falla('aviso: ' + a.que, JSON.stringify(a.tipo || a.texto || a));
