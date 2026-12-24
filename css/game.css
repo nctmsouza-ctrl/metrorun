@@ -14,51 +14,9 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #sceneFade{position:absolute;inset:0;z-index:50;background:#050605;opacity:0;pointer-events:none;transition:opacity .18s ease}
 #sceneFade.on{opacity:1}
 .dn{position:absolute;left:0;top:0;z-index:6;will-change:transform;font-weight:700;font-size:1.5em;pointer-events:none;text-shadow:1px 1px 0 #000,0 0 6px #000;white-space:nowrap;transform:translate(-50%,-50%)}
-/* ===== Pantalla de inicio: menú y elección de vocación ===== */
-#start{--voc:var(--ocre);position:absolute;inset:0;z-index:20;background:linear-gradient(90deg,rgba(14,15,16,.94),rgba(14,15,16,.72));color:var(--papel)}
-#start button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--linea);background:var(--acero)}
-#start button:hover{background:var(--acero)}
-#start button:is(:focus-visible,.div-foco),#start input:is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:2px}
-#start [hidden]{display:none!important}
 #stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#mmLugar,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden!important}
 /* con una ventana abierta (hud.js): fuera la mira y lo que quedaría asomado por los bordes */
 #stage.ventana>:is(#cross,#pega,#mm,#mmLugar,#help,#keys,#recogido,#pista){visibility:hidden!important}
-#menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
-#menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
-#menuInicio p{margin:.2em 0;font-size:1.3em;color:var(--polvo)}
-#menuInicio nav{width:27em;margin:2em 0;display:grid;gap:.7em}
-#menuInicio nav button{display:flex;flex-direction:column;gap:.15em;padding:.8em 1.2em;text-align:left;border-left:.35em solid var(--voc)}
-#menuInicio nav b{font-size:1.5em}
-#menuInicio nav small{font-size:1.05em;color:var(--polvo)}
-#start p.sub{font-size:1.05em;color:var(--polvo)}
-#elige{position:absolute;inset:0;padding:3% 5%;display:grid;grid-template:auto 1fr/19em 1fr 27em;gap:1.6em 2.4em}
-#elige header{grid-column:1/-1;display:flex;align-items:center;gap:1.6em}
-#elige header h2{margin:0;font-size:2em;letter-spacing:.04em}
-#eligeVolver{padding:.5em 1em}
-#elige fieldset{margin:0;padding:0;border:0;min-width:0}
-#elige legend{padding:0 0 .6em;font-size:1.2em;color:var(--polvo)}
-#eligeLista{align-self:center}
-#eligeLista label,#eligeRamas label{position:relative;display:flex;align-items:center;gap:.9em;margin-bottom:.6em;padding:.45em .8em;border:1px solid var(--linea);border-left-width:.35em;background:var(--acero);cursor:pointer;font-size:1.2em}
-#eligeLista label:hover,#eligeRamas label:hover{background:var(--acero)}
-#elige input[type=radio]{position:absolute;opacity:0}
-#elige label:has(input:checked){border-color:var(--voc);background:var(--acero)}
-#elige fieldset label:has(input:is(:focus-visible,.div-foco)){outline:2px solid var(--ocre);outline-offset:2px}
-#elige label img{width:3.2em;height:3.2em;object-fit:cover}
-#vista{width:100%;height:100%;min-height:0;cursor:grab;touch-action:none}
-#vista:active{cursor:grabbing}
-#eligeFicha{align-self:center}
-#eligeFicha h3{margin:0 0 .3em;font-size:2.6em;color:var(--voc)}
-#eligeFicha p{margin:.5em 0;font-size:1.35em;line-height:1.45}
-#eligeRamas{display:flex;gap:.7em}
-#eligeRamas label{flex:1;margin:0;padding:.3em .6em}
-#eligeRamas label img{width:2.2em;height:2.2em}
-#eligeComo{display:block;margin:.2em 0 .8em}#redDatos{margin-top:1em}
-:is(#redDatos label,#eligeComo){font-size:1.15em;color:var(--polvo)}
-:is(#redDatos,#eligeComo) input::placeholder{color:var(--linea)}
-:is(#redDatos,#eligeComo) input{display:block;width:100%;margin-top:.3em;padding:.5em .7em;border:1px solid var(--linea);background:var(--tunel);color:var(--papel);font:inherit;font-size:1.15em;user-select:text}
-#start #eligeEntrar{margin-top:1.3em;width:100%;padding:.75em;border:0;background:var(--voc);color:var(--tunel);font-size:1.45em;font-weight:700}
-#start #eligeEntrar:hover{background:var(--voc);filter:brightness(1.12)}
-#start #redMsg{min-height:2.8em;margin:.7em 0 0;color:var(--ocre);font-size:1.15em}#start #redMsg.mal{color:var(--oxido)}
 #err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--tunel)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 

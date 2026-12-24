@@ -14,7 +14,7 @@ const path = require('path');
     }
   });
   await p.goto('file:///' + path.resolve(__dirname, '..', 'index.html').replace(/\\/g, '/'));
-  await p.waitForFunction(() => window.__cv && Object.keys(vistaPrevia.cuerpos).length === 6, null, { timeout: 90000 });
+  await p.waitForFunction(() => window.__cv && Object.keys(vistaPrevia.cuerpos).length === 8, null, { timeout: 90000 });
   // promedio y peor cuadro de los próximos n, por lienzo: "vista" es la cuadrilla, "c" es el mundo del juego
   const contar = n => p.evaluate(n => new Promise(fin => {
     const R = {}; let i = -1, mundo = 0; const o = hud; hud = dt => { mundo++; o(dt); };

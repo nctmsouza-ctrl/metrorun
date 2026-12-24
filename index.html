@@ -61,12 +61,10 @@
   </div>
   <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
   <div id="start" class="cargando">
-    <canvas id="vista"></canvas>
+    <div id="vista"></div>
     <div id="inicioVelo"></div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inicioGasto" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 6.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
     <div id="carga" role="status" data-partes="0"><h1>METRORUNNERS</h1><p id="cargaDice">Bajando el juego…</p><div class="bar"><i id="cargaBarra"></i></div><p id="cargaNota">La primera vez tarda más. No recargues la página.</p></div>
     <div id="menuInicio">
-      <p class="linea"><i>PM<br>01</i>Plaza de Maipú</p>
       <h1>METRORUNNERS</h1>
       <nav aria-label="Menú">
         <button type="button" id="continueBtn" hidden><b>Continuar</b><small id="continueDonde"></small></button>
