@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 120 KB, 1249 líneas
+## js/config.js — 121 KB, 1270 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -829,13 +829,17 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 40 KB, 642 líneas
+## js/juego/personajes-anim.js — 37 KB, 599 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:405` `actitud:425` `SOSTEN:448` `correBrazos:450` `brazosArma:451` `poseArma:492` `_ikFK:534` `manoIzqIK:539` `piernaIK:581` `pieReposo:590` `footIK:616`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:389` `actitud:409` `SOSTEN:432` `correBrazos:434` `brazosArma:435` `poseArma:476` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `footIK:573`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 51 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
+
+## js/juego/personajes-reposo.js — 10 KB, 110 líneas
+_postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_CON:26` `reposoVive:28` `reposoMira:49` `reposoAntes:61` `reposoPlanta:70` `pieReposo:84`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
@@ -845,9 +849,9 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `parkourAnda:7` `parkourRitmo:27` `parkourPose:29` `parkourSuelo:41`
 
-## js/juego/personajes-sigilo.js — 4 KB, 45 líneas
+## js/juego/personajes-sigilo.js — 5 KB, 56 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
-`SIG_:6` `piernaSigilo:12` `poseSigilo:23`
+`SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
 ## js/juego/personajes-caido.js — 5 KB, 57 líneas
 _tiende el cuerpo o acerca al que levanta. K.caeW: cuánto está en el suelo · K.reW: cuánto está arrodillado (0 _
@@ -1182,9 +1186,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 30 KB, 439 líneas
+## js/core/camara.js — 31 KB, 440 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:72` `updFpArma:123` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:170` `carreraCamara:171` `updCamera:188` `updUse:258` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:146` `bajoTecho:158` `inInterior:163` `CARR:171` `carreraCamara:172` `updCamera:189` `updUse:259` `SMK:279` `mkSmoke:280` `STM:290` `mkSteam:291` `SPL:301` `mkSplash:302` `MST:316` `mkMist:317` `updFX:331` `updAmbient:376`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

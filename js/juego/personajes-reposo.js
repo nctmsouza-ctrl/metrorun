@@ -38,7 +38,7 @@ function reposoVive(s,hv,K,A){
     if(cine){L.tx=(A.mira||0)+0.35*Math.sin(K.animT*0.45);L.ty=0;L.ve=false;L.tM=0.1;}
   }
   let tx=L.tx,ty=L.ty;
-  if(L.ve&&!st.pm===!s.pm){const p=K.player.position,dx=st.x-p.x,dz=st.z-p.z,d=Math.hypot(dx,dz);
+  if(L.ve&&K.player.parent===CUERPO.player.parent){const p=K.player.position,dx=st.x-p.x,dz=st.z-p.z,d=Math.hypot(dx,dz);
     if(d<REP_.cerca&&d>0.4&&Math.abs(st.y-p.y)<1.5){const g=giroCorto(Math.atan2(-dx,-dz)-s.face);if(Math.abs(g)<1.5){tx=clamp(g,-1.05,1.05);ty=0.02;}}}
   const k=1-Math.exp(-REP_.cabeza*dt);L.mx+=(tx-L.mx)*k;L.my+=(ty-L.my)*k;L.cx+=(L.mx-L.cx)*(1-Math.exp(-3*dt)); // el pecho sigue a la cabeza, más lento
   if(ocupa){if(L.g&&(L.u+=dt/0.25)>1)L.g=null;L.sale=!!L.g;}
