@@ -13,7 +13,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
   const abre = async q => { const p = await (await b.newContext({ viewport: { width: 800, height: 450 } })).newPage(); P.push(p); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/404|Failed to load/.test(m.text())) errs.push(m.text()); });
     await p.goto(`http://127.0.0.1:${PORT}/${q}`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 120000 }); await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); }); return p; };
   const hasta = async (n, f, t = 30000) => { paso = n; const fin = Date.now() + t; while (!await f()) { if (Date.now() > fin) throw new Error('no llegÃ³'); await wait(40); } };
-  const pag = (p, n, f, a) => { paso = n; return p.waitForFunction(f, a, { timeout: 30000 }); };
+  const pag = (p, n, f, a) => { paso = n; return p.waitForFunction(f, a, { timeout: 60000 }); };
   const entra = async (p, boton, voc) => { paso = 'entrar ' + voc; if (boton) await p.click(boton); await p.click('#elige .' + voc); await p.click('#eligeEntrar'); await p.waitForFunction(() => enRed, null, { timeout: 60000 }); };
   try {
     await wait(300);
@@ -32,7 +32,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await pag(A, 'la radio', () => INT.t > 25.2); prueba('laRadioPasaAMiMano', await A.evaluate(() => INT.g.radio.visible && INT.g.radio.getWorldPosition(new THREE.Vector3()).distanceTo(CUERPO.armR.wr.getWorldPosition(new THREE.Vector3())) < 0.2)); // el resto de la escena, en tests/intro-cine.js
     await pag(A, 'todas las tomas', () => INT.t > 28.3); const m2 = await M(); prueba('seVenLosCinco', m2.veo >= 4, m2.veo);
     const D2 = p => p.evaluate(() => { const K = INT.g.el.K, h = new THREE.Vector3(); K.head.getWorldPosition(h); return { alto: +(h.y - groundYAt(h.x, h.z, 1)).toFixed(2), encima: enemies.filter(e => !e.isBoss && Math.hypot(e.x - h.x, e.z - h.z) < 3.2).length, x: +h.x.toFixed(1), z: +h.z.toFixed(1) }; });
-    await pag(A, 'lo devoran', () => INT.t > 50.8 && INT.t < 52.4); const [c1, c2] = [await D2(A), await D2(B)]; prueba('loDevoran', c1.alto < 0.6 && c1.encima >= 6 && c2.encima >= 6 && Math.hypot(c1.x - c2.x, c1.z - c2.z) < 1.5, [c1, c2]);
+    await pag(A, 'lo devoran', () => INT.t > 57.3 && INT.t < 58.9); const [c1, c2] = [await D2(A), await D2(B)]; prueba('loDevoran', c1.alto < 0.6 && c1.encima >= 6 && c2.encima >= 6 && Math.hypot(c1.x - c2.x, c1.z - c2.z) < 1.5, [c1, c2]);
     { const f = p => p.evaluate(() => [0, 1, 2, 3].map(i => { const c = INT.g['cua' + i], v = introCuaDonde(i, new THREE.Vector3()); return [c.K.voc, c.K.player.visible && c.s.inmovil && v.y - groundYAt(v.x, v.z, 1) < 0.5]; })), [ca, cb] = [await f(A), await f(B)]; prueba('caenLosCuatro', [ca, cb].every(L => L.map(q => +q[1]).join() === '1,1,0,0') && JSON.stringify(ca) === JSON.stringify(cb) && new Set(ca.map(q => q[0])).size === 4, [ca, cb]); }
     await A.keyboard.press('KeyE', { delay: 120 }); await pag(A, 'voto', () => INT.voto && INT.pidieron === 1 && /1 DE 2/.test(intSalta.textContent)); prueba('unoSoloNoSalta', I.fase === 2, I.fase);
     await B.keyboard.press('KeyE', { delay: 120 }); await hasta('huida', () => I.fase === 3); await pag(A, 'corre', () => INT.corrio && introEl.hidden && INT.dichas.has('corre') && RADIO.va && /SHIFT/.test(RADIO.va.texto));

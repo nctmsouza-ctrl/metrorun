@@ -963,9 +963,9 @@ _llamarada: dos planos cruzados a lo largo del cañón_
 _borde picado y claro, hoyo oscuro_
 `IMPACTO:5` `cara:16` `marca:26` `bala:31` `upd:40`
 
-## js/juego/efectos-sangre.js — 7 KB, 60 líneas
+## js/juego/efectos-sangre.js — 7 KB, 61 líneas
 _¿ese tiro dio en la cabeza? Los jefes dicen qué zona tocó; los demás, la altura_
-`SANGRE:7` `piso:23` `mancha:24` `muro:27` `salpica:31` `gotea:41` `tiro:44` `marca:47` `upd:48`
+`SANGRE:7` `piso:23` `mancha:24` `muro:28` `salpica:32` `gotea:42` `tiro:45` `marca:48` `upd:49`
 
 ## js/juego/charcos.js — 3 KB, 40 líneas
 _gotas que saltan de (x,y,z) empujadas por (vx,vz). k: 0,3 paso lento, 1 carrera, 2 caída o jefe_
@@ -1258,9 +1258,9 @@ _grano: repeticiones por unidad del modelo · hondo: relieve del grano, en unida
 _deja compilado lo que aparece recién a media pelea (la oleada y la onda del cambio de fase, el gas, el bloque _
 `ARI_PIEL:6` `ARI_CLAVE:7` `ariCalienta:12` `arieteViste:22` `arieteOye:34` `ariRetumba:35` `arieteSuena:37` `arieteImpacto:75` `ARI_MOMENTO:91` `arieteGuia:101` `ARI_ABRE:109` `arieteAnima:112` `ariNube:152` `arieteBorra:160` `arieteCae:163` `arieteCaidos:168` `arieteProbar:180`
 
-## js/juego/jefe-ariete-anim.js — 30 KB, 276 líneas
+## js/juego/jefe-ariete-anim.js — 30 KB, 278 líneas
 _embestida_
-`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:121` `ariMuestra:152` `ariResorte:160` `ARI_MARCHA:166` `ariPies:167` `ariPosar:206` `ariMueve:230` `ariPisada:273`
+`ARI_N:12` `ARI_T:13` `ARI_BASE:14` `ARI_POSE:16` `ARI_PASO:101` `ARI_TRAS:104` `ariGuion:122` `ariMuestra:154` `ariResorte:162` `ARI_MARCHA:168` `ariPies:169` `ariPosar:208` `ariMueve:232` `ariPisada:275`
 
 ## js/juego/jefe-sudario-vista.js — 13 KB, 160 líneas
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
@@ -1361,17 +1361,17 @@ _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 _una bengala: vara y dos halos_
 `INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:22` `introCenizaMueve:28` `INT_RAYOS:34` `introRelampago:35` `introJeringa:37` `introAparato:46` `introCredCuelga:60`
 
-## js/juego/intro-cielo.js — 6 KB, 60 líneas
+## js/juego/intro-cielo.js — 7 KB, 61 líneas
 _cuánto manda: toda en la cinemática; corriendo, se apaga con la distancia_
-`INT_CIELO:6` `introCieloVa:8` `introAmbiente:15` `introVitrales:27` `introNubes:29` `introCharco:53`
+`INT_CIELO:6` `introCieloVa:8` `introAmbiente:15` `introVitrales:28` `introNubes:30` `introCharco:54`
 
 ## js/juego/intro-tierra.js — 2 KB, 27 líneas
 _n terrones desde un punto. f: con cuánta fuerza (m/s) · dx, dz: hacia dónde se van más · g: tamaño_
 `INT_TIERRA:5` `introTierra:7` `introTierraMueve:14` `introTierraFuera:26`
 
-## js/juego/intro-muertes.js — 19 KB, 152 líneas
-_un resorte: lo que cuelga llega tarde a lo que lo mueve. w: qué tan firme · z: cuánto se amortigua_
-`INT_LUZ_FIN:9` `INT_SUELTA:10` `introVuelca:16` `introSueltaCuerpo:23` `INT_MUERTE:29` `introTiroDe:82` `INT_GRAVEDAD:84` `introArmaCae:85` `introMuertesFuera:97` `introLug:102` `INT_MUERTE_TOMAS:107` `INT_MUERTE_SUENA:129` `introSangra:135` `INT_MANO:137` `introAgarres:138` `introMuerte:148`
+## js/juego/intro-muertes.js — 31 KB, 202 líneas
+_por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: [u, m adelante del jefe, alto de_
+`INT_LUZ_FIN:9` `INT_SUELTA:10` `INT_AZOTE:15` `introAzote:16` `introVuelca:22` `introSueltaCuerpo:29` `INT_MUERTE:35` `introHiere:110` `introSangreMate:112` `introGotea:113` `introTiroDe:115` `INT_GRAVEDAD:117` `introArmaCae:118` `introGrieta:130` `introMuertesFuera:136` `introLug:141` `INT_MUERTE_TOMAS:146` `INT_MUERTE_SUENA:179` `introSangra:185` `INT_MANO:187` `introAgarres:188` `introMuerte:198`
 
 ## js/juego/intro-prologo.js — 10 KB, 113 líneas
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_

@@ -31,7 +31,7 @@ function introCenizaMueve(C,dt,t){
   P.needsUpdate=true;
 }
 /* ---- relámpagos ---- secos, dentro de la nube de arena: por un instante se ven enteros. [s, fuerza] */
-const INT_RAYOS=[[-9.9,0.9],[-8.75,1],[-7.45,0.8],[-3.9,0.9],[2.05,0.7],[5.1,0.6],[8.9,1],[10.4,0.5],[16.2,0.5],[18.95,0.9],[20.6,0.45],[28.9,1],[30.6,0.5],[33.05,0.8],[36.9,0.5],[40.4,0.3],[43,0.45],[46.8,0.5],[49,1],[52.4,0.5],[54.56,0.8],[55.3,1],[56.5,0.6]];
+const INT_RAYOS=[[-9.9,0.9],[-8.75,1],[-7.45,0.8],[-3.9,0.9],[2.05,0.7],[5.1,0.6],[8.9,1],[10.4,0.5],[16.2,0.5],[18.95,0.9],[20.6,0.45],[28.9,1],[30.6,0.5],[33.05,0.45],[39.2,0.5],[44.4,0.3],[48.4,0.45],[53.3,0.5],[55.5,1],[58.9,0.5],[61.06,0.8],[61.8,1],[63,0.6]];
 function introRelampago(t){let k=0;for(const [s,f] of INT_RAYOS){const u=t-s;if(u>=0&&u<0.7)k=Math.max(k,f*Math.exp(-u*7)*(u<0.09||u>0.15?1:0.25));}return k;} // parpadea una vez y se apaga
 /* ---- la jeringa ---- la aguja va hacia +z, el émbolo hacia -z: así queda en el puño */
 function introJeringa(){

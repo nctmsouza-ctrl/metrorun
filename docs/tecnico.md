@@ -11,6 +11,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 - `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
 - `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
+- `node tests/tiempos.js [plaza|calle|templo|noche|pm01] [--pruebas] [--prof] [--perfil]`: milisegundos de cada parte del cuadro a 2K, en la tarjeta y en el procesador. Solo sirve en el PC y con nadie jugando.
 - `node tests/bots.js [calle|grupos|techos|intro|trepan|jefes|jugador]`: criaturas, jefes y un jugador a lo loco que recorren el mapa real; falla si alguna queda trabada, flotando, metida en un muro, encima de otra o da un tirón (10 s, en `test:rapido`).
 - `npm run mapa` regenera `docs/MAPA.md`. `npm run check` revisa sintaxis y nombres repetidos.
 - Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
@@ -21,6 +22,7 @@ Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: 
 ## Cómo está armado
 - **Imagen:** resolución interna `RW,RH` (tope 2560×1440, `ajustarRes`), postproceso propio y reflejo plano (`renderReflection`, `wetMat`).
 - **Sombra del sol:** `js/core/sombras.js` guarda la de la ciudad quieta y en cada cuadro solo dibuja la de lo que se mueve; se rehace cada 1° de sol o 2 m. Un lote de `BATM`/`ALODM` que se mueva o se apague de cerca debe quedar fuera de `sombrasFijas`.
+- **Nunca stencil en la imagen de la escena (`rtS`):** con suavizado de bordes, en Windows esa parte baja al procesador y vuelve en cada cuadro. Quitarla (2026-12-23) llevó la plaza a 2K de 38 a 104 fps con la misma imagen.
 - **Nunca `transmission` en un material:** Three dibuja toda la ciudad otra vez por cada cuadro. El vidrio de las gafas (`matCristal`) hace la misma cuenta con mezcla normal.
 - **Geometría en lotes:** `quad/box/rbox/gable/flat/topq/stack/slab` acumulan en `BATCH`; `flushBatches()` crea una malla por material y trozo de 500 m. Claves: `r|` hormigón, `p|` baldosa, `q|` teja, `g|` pasto, `e|` emisivo, `x|col|op` brillo, `w|estilo` fachada, `t|LETRA|#col` letra chica.
 - **Choques:** `addBox` → `boxes` más una grilla de 8 m (`qBoxes`). Física del jugador en `physics()`. Las criaturas: `js/juego/cuerpos.js` (gravedad, techos, escalones, saltos y esquive; números por tamaño en `CONFIG.cuerpos`), llamado desde `moveEnemy`. Los cuatro jefes de `jefe-*.js` siguen con `ariTopa`.

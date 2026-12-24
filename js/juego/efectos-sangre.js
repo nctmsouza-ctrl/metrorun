@@ -20,9 +20,10 @@ const SANGRE=(function(){
     for(let i=0;i<46;i++){const a=r()*6.2832,d=n*(0.14+0.32*Math.sqrt(r()));gota(a,d,(1-d/(n*0.5))*(2+r()*7)+0.8);}
     const t=new THREE.CanvasTexture(c);return {M:malla(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:t,transparent:true,alphaTest:0.06,depthWrite:false,roughness:0.34,metalness:0,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),ND),L:Array.from({length:ND},()=>({t:0,e:0,T:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),d:0})),i:0};});
   // techo de lo que hay bajo (x,z), sin pasar de y
-  function piso(x,z,y){let m=enHondo(x,z)?-99:0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
+  function piso(x,z,y){let m=enHondo(x,z)?(y>-2&&y<1.5?pisoHondo(x,z,y+0.1):-99):0;for(const b of qBoxes(x-0.02,x+0.02,z-0.02,z+0.02))if(b.x0<=x&&b.x1>=x&&b.z0<=z&&b.z1>=z&&b.y1<=y+0.1&&b.y1>m)m=b.y1;return m;}
   function mancha(x,y,z,nx,ny,nz,tam,col){const d=D[Math.random()*3|0],i=d.i++%ND,m=d.L[i];
-    m.p.set(x+nx*0.012,y+ny*0.012,z+nz*0.012);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
+    const h=ny===1&&enHondo(x,z)?0.05:0.012; // en la explanada, las baldosas y la arena sobresalen del piso que se pisa
+    m.p.set(x+nx*h,y+ny*h,z+nz*h);m.q.setFromUnitVectors(_Z,_n.set(nx,ny,nz)).multiply(_g.setFromAxisAngle(_Z,Math.random()*6.283));m.t=m.d=S.dura;m.e=tam;m.T=0;d.M.setColorAt(i,_c.setHex(col));d.M.instanceColor.needsUpdate=true;}
   // detrás del herido, si hay un muro cerca, queda la salpicadura
   function muro(x,y,z,d,col,k){const L=rayoMuro(x,y,z,d[0],d[1],d[2],S.muro);if(L>=S.muro)return;const X=x+d[0]*L,Y=y+d[1]*L,Z=z+d[2]*L;let mejor=0.06,n=null;
     for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1)){if(X<b.x0-0.05||X>b.x1+0.05||Z<b.z0-0.05||Z>b.z1+0.05||Y<b.y0||Y>b.y1+0.05)continue;for(const [q,a] of [[Math.abs(X-b.x0),[-1,0,0]],[Math.abs(X-b.x1),[1,0,0]],[Math.abs(Z-b.z0),[0,0,-1]],[Math.abs(Z-b.z1),[0,0,1]],[Math.abs(Y-b.y1),[0,1,0]]])if(q<mejor&&a[0]*d[0]+a[1]*d[1]+a[2]*d[2]<0){mejor=q;n=a;}}
