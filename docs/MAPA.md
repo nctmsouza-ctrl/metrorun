@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 119 KB, 1249 líneas
+## js/config.js — 120 KB, 1249 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1436,7 +1436,7 @@ _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
 `pjLimpio:9` `pjLee:19` `pjEscribe:20` `pjPone:25` `pjUsa:27` `pjTraje:28` `pjTono:29` `pjBorra:30` `pjEntra:32` `pjGuarda:39` `pjBaja:46` `pjSube:52`
 
-## js/juego/menu.js — 16 KB, 209 líneas
+## js/juego/menu.js — 16 KB, 210 líneas
 _opciones: una por vocación; la Artista además elige rama_
 `TITULO:9` `BOTON:10` `listar:26` `mostrarPj:35` `marcar:47` `marcarActual:49` `mostrar:50` `listarTrajes:69` `abrir:90` `volver:99` `copiar:161` `copiaEn:170`
 
