@@ -787,9 +787,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 33 KB, 378 líneas
+## js/juego/personajes-agarre.js — 34 KB, 381 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:323` `dedosPrepara:347` `_dedos:371`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:326` `dedosPrepara:350` `_dedos:374`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -951,9 +951,9 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
 `ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `sueltaMunicion:403`
 
-## js/juego/cuerpo-cuerpo.js — 6 KB, 90 líneas
+## js/juego/cuerpo-cuerpo.js — 7 KB, 91 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
-`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `golpeTP:85`
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `golpeTP:86`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1338,9 +1338,9 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
 
-## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
+## js/juego/pesadillas-pinta.js — 6 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
-`PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `pesCabeza:44` `pesTelas:47`
+`PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `PES_TALLE:46` `pesTalle:47` `pesCabeza:52` `pesTelas:55`
 
 ## js/juego/pesadillas-grandes-vista.js — 12 KB, 112 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
