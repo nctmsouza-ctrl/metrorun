@@ -4,4 +4,4 @@
 
 `mesa.js` (con `pies.js` y `nav.js`): jugar una partida entera sin tarjeta de video ni clave, con fotos. Cómo se usa, arriba del archivo.
 
-`catalina.js`: guion listo para `mesa.js` que camina la primera salida hasta Catalina.
+`catalina.js`: guion listo para `mesa.js` que camina la primera salida hasta Catalina. Con `window.MANO=NOVATO` el bot juega como alguien que recién empieza (demora en ver, gira a su ritmo, erra): así se mide el peligro. Sin eso apunta perfecto y todo parece fácil.

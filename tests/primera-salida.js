@@ -50,6 +50,11 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
       hintEl.style.display = 'block'; hintEl.textContent = 'E · HABLAR CON RUBÉN'; const q = e => e.getBoundingClientRect(), a = q(RADIO.el), h = q(hintEl), t = q(RADIO.quien);
       const r = { modo: RADIO.el.dataset.modo, texto: [a.top, a.bottom].map(Math.round), aviso: [h.top, h.bottom].map(Math.round), quien: RADIO.quien.textContent, cinta: Math.round(t.right) <= Math.round(a.right) }; radioAbrir(null); r.baja = Math.round(q(hintEl).top); return r; });
     prueba('avisoNoTapaElTexto', caja.modo === 'persona' && caja.aviso[1] <= caja.texto[0] && caja.cinta && caja.quien.includes('GUARDIA') && caja.baja > caja.aviso[0], caja);
+
+    // El De Arriba lo tiene tomado: se lee cómo soltarse; suelto, no. Y en plena huida Rubén no encarga a Catalina
+    const ag = await p.evaluate(() => { escenas.go('superficie', { instant: true }); Object.assign(st, { x: -38, y: 16.4, z: -119, vx: 0, vy: 0, vz: 0, agT: 0.12 }); const e = spawnZombieAt('dearriba', -38, -118.4, { lvl: 1, y: 16.4, forzar: true }), ve = () => hintEl.style.display === 'block' && /SUÉLTATE/.test(hintEl.textContent); paused = false; e.pes.acc = 'arrastra'; e.x = st.x; e.z = st.z + 0.7; updUse(); const si = ve(), txt = hintEl.textContent; st.agT = 0; updUse(); const no = ve(); removeEnemy(e);
+      const f = INT.p.fase; INT.p.fase = INT_F.huida; RESCV.dicho = false; RESCV.calle = 99; rescAvisa(1); const calla = !RESCV.dicho && !RESCV.calle; INT.p.fase = f; paused = true; return { si, txt, no, calla }; });
+    prueba('comoSoltarse', ag.si && !ag.no, ag); prueba('enLaHuidaNoEncarga', ag.calla, ag.calla);
   } catch (e) { prueba('corre', false, e.message.slice(0, 600)); }
   prueba('sinErrores', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); process.exit(fallas ? 1 : 0);
 })();

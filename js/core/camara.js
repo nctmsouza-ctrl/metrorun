@@ -77,7 +77,7 @@ function animate(dt,inp){
   {const y=fpAntes(dt),mio=y!==null;if(FPC.on)miraMuro(s,dt);const f2=s.face;if(mio){s.pface+=y-f2;s.face=y;}
   animarCuerpo(s,CUERPO,dt,inp,IP,true);if(mio)s.face=s.pface=f2;}
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
-  player.visible=FPC.on||!(st.invuln>0&&Math.floor(st.invuln*20)%2===0);fpDespues(dt);lucesSiguen();
+  player.visible=true;fpDespues(dt);lucesSiguen();
   // perro
   dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
   if(charge&&!paused){const e=charge.e;

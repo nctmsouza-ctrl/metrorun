@@ -53,9 +53,9 @@ function rescSuceso(e){
     if(e.o==="medica"&&!rubenTorreGanada())rubenAsigna(); // ya hay doctora: ahora, la luz
   }
 }
-// Rubén cuenta del primero que falta, una vez por salida
+// Rubén cuenta del primero que falta, una vez por salida; en plena huida del Templo no
 function rescAvisa(dt){
-  if(escenas.current!=="superficie"){RESCV.calle=0;RESCV.dicho=false;return;}
+  if(escenas.current!=="superficie"||introActiva(INT.p)){RESCV.calle=0;RESCV.dicho=false;return;}
   if(RESCV.dicho||(RESCV.calle+=dt)<RSC_.aviso||!rubenCampana()&&!rescPrueba())return;
   RESCV.dicho=true;
   const o=Object.keys(RESCV.p.q).find(o=>RESCV.p.q[o].f===RESC_FASE.espera);
