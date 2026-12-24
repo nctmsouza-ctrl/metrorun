@@ -96,9 +96,9 @@ function rescEscena(e){
 }
 
 // desde que empieza la oleada hasta que ella parte, nadie más habla por la radio. Lo que no era urgente se dice después
+function reseCalla(){const q=RESCV.p.q.medica;return!!(RESCV.p.on&&q&&(q.f===RESC_FASE.ola||q.f===RESC_FASE.adios||RESE.calla>0)&&reseCerca(RESE_A.r));}
 function reseSolo(quien,m){
-  const q=RESCV.p.q.medica,on=RESCV.p.on&&q&&(q.f===RESC_FASE.ola||q.f===RESC_FASE.adios||RESE.calla>0)&&reseCerca(RESE_A.r);
-  if(!on||m[2]==="#ff5060"||quien===RESE_NOMBRE)return false;
+  if(!reseCalla()||m[2]==="#ff5060"||quien===RESE_NOMBRE)return false;
   RESE.espera.push(m);if(RESE.espera.length>3)RESE.espera.shift();return true;
 }
 /* ---- la cámara ---- [desde dónde, a qué mira], en m desde el pecho del paciente (x: hacia sus pies de costado, z: hacia los pies) */
@@ -152,7 +152,7 @@ function resePose(q,s,K){
 function reseCuadro(dt){ // lo llama updRescates
   const q=RESCV.p.q.medica;if(!q)return;
   q.t2=q.f===RESC_FASE.adios&&q.trato?(q.t2||0)+dt:0;RESE.calla=Math.max(0,RESE.calla-dt);
-  if(RESE.espera.length&&!reseSolo("",[]))for(const m of RESE.espera.splice(0))radio(...m);
+  if(RESE.espera.length&&!reseCalla())for(const m of RESE.espera.splice(0))radio(...m);
   // la cámara espera a que estén a su lado, quietos y sin nadie encima
   if(q.f!==RESC_FASE.adios||q.trato)RESE.vista=true;else if(!RESE.vista&&!RESE.toma&&reseCerca(6)&&Math.hypot(st.vx,st.vz)<0.6){reseToma("mira",7);RESE.vista=!!RESE.toma;}
   reseAlarma(q,dt);resePaciente(q,dt);resePanel(q);

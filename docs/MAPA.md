@@ -911,9 +911,9 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/radio.js — 3 KB, 39 líneas
+## js/juego/radio.js — 3 KB, 40 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioAbrir:17` `radioLetras:27` `updRadio:31`
+`RADIO:5` `radio:7` `radioAbrir:18` `radioLetras:28` `updRadio:32`
 
 ## js/juego/ruben-radio.js — 18 KB, 205 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
@@ -1363,7 +1363,7 @@ _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuj
 
 ## js/juego/rescates-escena.js — 13 KB, 160 líneas
 _el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_
-`RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseDice:8` `RESE_FAROL:13` `RESE_F:14` `rescPaciente:15` `reseSabana:36` `resePaciente:45` `reseAlarma:55` `reseHace:66` `rescEscenaInstalar:70` `resePanel:73` `rescEscena:81` `reseSolo:99` `RESE_T:105` `RESE_LUZ:109` `reseNotaToma:111` `reseToma:115` `updRescEscena:122` `resePose:141` `reseCuadro:152`
+`RESE:5` `RESE_M:6` `RESE_NOMBRE:7` `reseDice:8` `RESE_FAROL:13` `RESE_F:14` `rescPaciente:15` `reseSabana:36` `resePaciente:45` `reseAlarma:55` `reseHace:66` `rescEscenaInstalar:70` `resePanel:73` `rescEscena:81` `reseCalla:99` `reseSolo:100` `RESE_T:105` `RESE_LUZ:109` `reseNotaToma:111` `reseToma:115` `updRescEscena:122` `resePose:141` `reseCuadro:152`
 
 ## js/juego/calle-vista.js — 8 KB, 131 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_

@@ -55,6 +55,11 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     const ag = await p.evaluate(() => { escenas.go('superficie', { instant: true }); Object.assign(st, { x: -38, y: 16.4, z: -119, vx: 0, vy: 0, vz: 0, agT: 0.12 }); const e = spawnZombieAt('dearriba', -38, -118.4, { lvl: 1, y: 16.4, forzar: true }), ve = () => hintEl.style.display === 'block' && /SUÉLTATE/.test(hintEl.textContent); paused = false; e.pes.acc = 'arrastra'; e.x = st.x; e.z = st.z + 0.7; updUse(); const si = ve(), txt = hintEl.textContent; st.agT = 0; updUse(); const no = ve(); removeEnemy(e);
       const f = INT.p.fase; INT.p.fase = INT_F.huida; RESCV.dicho = false; RESCV.calle = 99; rescAvisa(1); const calla = !RESCV.dicho && !RESCV.calle; INT.p.fase = f; paused = true; return { si, txt, no, calla }; });
     prueba('comoSoltarse', ag.si && !ag.no, ag); prueba('enLaHuidaNoEncarga', ag.calla, ag.calla);
+
+    // en la oleada de Catalina lo que dicen los demás espera, y al partir se oye. Antes se colaba un aviso vacío que congelaba el dibujo
+    const ra = await p.evaluate(() => { const q = RESCV.p.q.medica; RADIO.cola.length = 0; radioAbrir(null); RESE.espera.length = 0; Object.assign(st, { x: q.x, y: q.y, z: q.z + 1 }); q.f = RESC_FASE.ola; radio('hola', 'Se quedó esperando.', '#fff', 'RUBÉN'); const r = { calla: !RADIO.va };
+      for (let i = 0; i < 20; i++) reseCuadro(0.05); r.guarda = RESE.espera.map(m => m[1]); q.f = RESC_FASE.sigue; RESE.calla = 0; reseCuadro(0.05); r.dice = RADIO.va?.texto; r.cola = RADIO.cola.length; radio(); radio('', ''); r.vacio = RADIO.cola.length; updRadio(0.1); q.f = RESC_FASE.espera; radioAbrir(null); return r; });
+    prueba('avisosEsperanACatalina', ra.calla && ra.guarda.join() === 'Se quedó esperando.' && ra.dice === 'Se quedó esperando.' && !ra.cola && !ra.vacio, ra);
   } catch (e) { prueba('corre', false, e.message.slice(0, 600)); }
   prueba('sinErrores', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); process.exit(fallas ? 1 : 0);
 })();
