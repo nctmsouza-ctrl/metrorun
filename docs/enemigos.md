@@ -50,6 +50,7 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
 - Código en `js/juego/`: `pesadillas*.js` (reglas, mentes, ataques, ruta, vista), `jefe-<nombre>*.js` (se enchufan en la tabla `JEFX`), `humanos*.js`, `torre-vecinos.js`.
 - Modelos: `tools/blender/pesadillas/` y `tools/blender/jefes/`.
 - Para verlos: `?solo&prueba=real&pesadilla=<nombre>` (apretados, atrasado, balon, sirena, dearriba, jauria, polillas, manoteo, camilla, horapunta) o `?jefe=<ariete|sudario|tendido|ahogado>`.
+- Peso del cuerpo (`js/juego/pesadillas-peso.js`): miran a quien tienen cerca y se inclinan al doblar, partir y frenar. Perillas en `CONFIG.pesadillaPeso`; prueba `node tests/peso.js`.
 - Pruebas: `node tests/pesadillas.js`, `pesadillas-ia.js`, `ariete.js`, `sudario.js`, `abominaciones.js`, `jefes-fases.js`, `torre-vecinos.js`.
 - Noche: `CONFIG.noche` y `CONFIG.vaciado`, `noche.js` (reglas) y `noche-vista.js`. Para verla: `?solo&prueba=real&hora=noche`. Prueba: `node tests/noche.js`.
 - Eventos de la calle: `?solo&prueba=real&calle=<auxilio|sinaire|trampa|cerco|grabacion|manada>` los repite uno tras otro, sin intro y sin guardar. Pruebas: `node tests/calle.js` y `node tests/red-calle.js`.
