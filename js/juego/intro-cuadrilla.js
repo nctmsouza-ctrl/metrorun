@@ -104,7 +104,7 @@ function introTablero(){
       const im=G["ret_"+voc];if(im&&im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.filter="grayscale(.7)";C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-60,46,120,120);C.filter="none";}else{C.fillStyle="#9a917c";C.fillRect(-60,46,120,120);}
       C.fillStyle="#1b1814";C.font="700 24px sans-serif";nom.split(" ").forEach((p,n)=>C.fillText(p,0,206+n*28,130));C.font="600 17px sans-serif";C.fillStyle="#8a2b22";C.fillText(voc===introElenco().lider&&filVolvio()?"DE VUELTA":"NO VOLVIÓ",0,272);introNotaPinta(C,nota,introNotaLista(voc),i);C.restore();
     });
-    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";if(!SEN.p.cred.length)C.fillText("TÚ",916,274);introTabMias(C);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
+    C.strokeStyle="#8a7f68";C.setLineDash([10,8]);C.lineWidth=4;C.strokeRect(846,112,140,SEN.p.cred.length>4?436:300);C.setLineDash([]);C.fillStyle="#d9c9a0";C.font="700 40px sans-serif";if(!SEN.p.cred.length)C.fillText("TÚ",916,274);introTabMias(C);C.font="600 22px sans-serif";C.fillStyle="#b9aa86";C.fillText("Se buscan runners. Hablar con Rubén.",512,562);tex.needsUpdate=true;};
   G.tabPinta=pinta;
   for(const [voc] of introCaidos())if(!G["ret_"+voc]){const im=G["ret_"+voc]=new Image();im.onload=pinta;im.src="img/retratos/runner-"+INT_CUERPO[voc]+".jpg";}
   pinta();
@@ -113,11 +113,11 @@ function introTablero(){
   caja(1.72,1.02,0.035,0,1.36,0,m(0x2a251e));const f=new THREE.Mesh(new THREE.PlaneGeometry(1.66,0.97),new THREE.MeshStandardMaterial({map:tex,roughness:0.9,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.18}));f.position.set(0,1.36,0.02);g.add(f);
   g.position.set(T.x,T.y,T.z);g.rotation.y=T.giro;escenas.metroScene.add(g);return g;
 }
-// las de esta sala, en el gancho que estaba vacío (senal.js): una entera; de dos a cuatro, más chicas
+// las de esta sala, en el gancho que estaba vacío (senal.js): una entera; de dos a seis, más chicas, y la tercera fila alarga el gancho
 function introTabMias(C){
   const L=SEN.p.cred,n=L.length;if(!n)return;const k=n<2?1:n<3?0.72:0.6;
   L.forEach(([nom,voc],i)=>{
-    C.save();C.translate(n<2?916:n<3?882+i*68:882+(i%2)*68,n<3?(n<2?118:150+i*40):118+(i/2|0)*152);C.scale(k*(n<2?1:0.8),k);C.rotate((i%2?1:-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
+    C.save();C.translate(n<2?916:n<3?882+i*68:882+(i%2)*68,n<3?(n<2?118:150+i*40):118+(i/2|0)*(n<5?152:143));C.scale(k*(n<2?1:0.8),k);C.rotate((i%2?1:-1)*0.035);C.strokeStyle="#8a2b22";C.lineWidth=7;C.beginPath();C.moveTo(-16,0);C.lineTo(0,-26);C.lineTo(16,0);C.stroke();
     C.fillStyle="#efe8d4";C.fillRect(-64,0,128,230);const v=vocInfo(voc);C.fillStyle=v.color;C.fillRect(-64,0,128,34);C.fillStyle="#1b1814";C.textAlign="center";C.font="700 19px sans-serif";C.fillText(v.nombre.toUpperCase(),0,24,120);
     const G=INT.g,im=G["mia_"+voc]||(G["mia_"+voc]=Object.assign(new Image(),{onload:()=>G.tabPinta(),src:v.icono}));if(im.complete&&im.naturalWidth){const q=Math.min(im.naturalWidth,im.naturalHeight);C.drawImage(im,(im.naturalWidth-q)/2,0,q,q,-54,44,108,108);}else{C.fillStyle="#9a917c";C.fillRect(-54,44,108,108);}
     C.fillStyle="#1b1814";C.font="700 24px sans-serif";C.fillText(nom.toUpperCase(),0,192,118);C.restore();

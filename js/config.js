@@ -1037,7 +1037,7 @@ const CONFIG = {
     elisa: { u: 185, ve: 45, marca: 24, lado: 0.8 },              // m antes en que se la ve · en que se corre a marcar el paso
     topos: { entra: 332, sale: 408, lado: 0.85, r: 2.6, cura: 35, respiro: 6 }, // la salida de Los Topos: baja en una y sale en la otra
     agua: { de: 428, a: 522 }, aire: { u: 560, lado: 0.85, r: 3.2 }, luz: { de: 625, a: 735, cada: 22 }, // por dónde corre el agua · el compresor que prende la torre médica · el tramo con luz
-    tren: { x: 6.2, y: -21.3, z: -88, r: 3 }, voto: 45, credenciales: 4, xp: 700
+    tren: { x: 6.2, y: -21.3, z: -88, r: 3 }, voto: 45, credenciales: 6, xp: 700
   },
   /* «Último turno»: rescatar al conductor (tunel-l5.js, conductor.js, conductor-vista.js). En el túnel, lado = m desde el eje (+ oriente) y d = m desde la boca */
   conductor: {
