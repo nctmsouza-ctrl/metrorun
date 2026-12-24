@@ -10,15 +10,23 @@ let fallas = 0; const prueba = (n, ok, det) => { if (!ok) fallas++; console.log(
     await p.goto('file://' + path.resolve(__dirname, '..', 'index.html') + '?prueba&solo&intro=no'); await p.waitForFunction(() => window.__cv && !$('start').classList.contains('cargando'), null, { timeout: 90000 });
     // un cuadro de HUD sin esperar al dibujo
     const en = f => p.evaluate(f); await en(() => { window.ve = id => getComputedStyle($(id)).visibility === 'visible' && +getComputedStyle($(id)).opacity > 0; document.head.insertAdjacentHTML('beforeend', '<style>*{transition:none!important}</style>'); hudArma(); });
-    const menu = await en(() => ve('cross')); await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started);
+    const menu = await en(() => ve('cross')); await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForFunction(() => started, null, { timeout: 90000 });
     const r = await en(() => { hud(0.01); const a = ve('cross'); togglePanel(); hud(0.01); const c = ve('cross') || ve('mm') || ve('keys'); togglePanel(); hud(0.01); return { juega: a, ventana: c, cierra: ve('cross') }; });
     prueba('mira', !menu && r.juega && !r.ventana && r.cierra, { menu, ...r });
     const q = await en(() => { const d = escenas.active, antes = d.hudLabel; let l = 'BASE PM-01'; d.hudLabel = () => l; hud(0.01); const r = { sale: ve('mmLugar') && $('mmLugar').textContent, debajo: $('mmLugar').getBoundingClientRect().top >= $('mm').getBoundingClientRect().bottom - 1 };
       for (let i = 0; i < 60; i++) hud(0.1); r.seVa = !ve('mmLugar'); l = 'ANDÉN PM-01'; hud(0.01); r.otra = $('mmLugar').textContent; d.hudLabel = antes; hud(0.01); r.nada = !ve('mmLugar'); return r; });
     prueba('lugar', q.sale === 'BASE PM-01' && q.debajo && q.seVa && q.otra === 'ANDÉN PM-01' && q.nada, q);
     const f1 = () => p.keyboard.press('F1'), mira = () => en(() => { hud(0.01); return [ve('keys'), ve('help')].join(); });
-    const h = [await mira()]; await f1(); h.push(await mira()); const cabe = await en(() => { const a = $('help').getBoundingClientRect(); return a.top >= 0 && a.bottom <= $('uf').getBoundingClientRect().top; }); await f1(); await en(() => { helpEnd = 1; }); h.push(await mira());
+    await en(() => { helpEnd = performance.now() + 6e5; }); const h = [await mira()]; await f1(); h.push(await mira()); const cabe = await en(() => { const a = $('help').getBoundingClientRect(); return a.top >= 0 && a.bottom <= $('uf').getBoundingClientRect().top; }); await f1(); await en(() => { helpEnd = 1; }); h.push(await mira());
     prueba('ayuda', h.join(' ') === 'true,false false,true false,false' && cabe, { h, cabe });
+    // el panel de una misión, la lista de la sala llena y Rubén hablando largo: nada se monta sobre otra cosa
+    const c = await en(() => { const R = id => $(id).getBoundingClientRect(), nota = 'LLEVAS UNA BATERÍA AL TABLERO · E PARA SOLTARLA'; $('redInfo').textContent = Array(6).fill('Compañero · 100').join('\n');
+      avzEl.hidden = false; avzEl.querySelector('h3').textContent = 'TORRE MÉDICA · VUELVE LA CORRIENTE'; avzFila.adentro.textContent = '0 / 3 BATERÍAS · PISO 2 Y 3 Y 4'; avzFila.afuera.textContent = 'PUERTA 100% · RAMPA ABIERTO · PATIO ABIERTO'; avzNota.textContent = nota;
+      radioAbrir({ quien: 'RUBÉN', texto: 'Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.', voz: 'torre' });
+      $('rubenHolo').hidden = false; lugEl.classList.add('ve'); $('recogido').innerHTML = '<div>+1 vendaje</div>'.repeat(4);
+      const toca = (a, b) => { const p = R(a), q = R(b); return p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom; }, L = ['redInfo', 'rubenHolo', 'radio', 'uf', 'mm', 'mmLugar', 'avanzada', 'recogido', 'arma', 'skills'], mal = [];
+      L.forEach((a, i) => L.slice(i + 1).forEach(b => toca(a, b) && mal.push(a + ' con ' + b))); avzEl.hidden = true; $('redInfo').textContent = $('recogido').textContent = ''; return { mal, alto: R('radio').height > 50 }; });
+    prueba('sinMontarse', !c.mal.length && c.alto, c);
     prueba('sinErrores', !errs.length, errs);
   } finally { await b.close(); }
   console.log(fallas ? `${fallas} prueba(s) de pantalla fallaron` : 'pantalla OK'); process.exit(fallas ? 1 : 0);

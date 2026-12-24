@@ -6,7 +6,7 @@ Noche lluviosa, materiales mate y gastados, sin neón. La luz viene de cinta ref
 ## Interfaz
 Letrero de metro para lo que se lee; lona y cinta para lo que se toca. Cada pieza aparece solo cuando importa (`CONFIG.pantalla`). Base en `css/estilo.css` y HUD en `css/hud.css`.
 
-**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`.
+**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); el lugar sale bajo el minimapa al llegar y se va; al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista solo lo que se puede hacer y cuenta lo demás. Prueba: `tests/pantalla.js`.
 
 ## Modelos
 Solo Blender por script, sin servicios pagados: `tools/blender/`. Después, `npm run modelos` o `npm run trajes <nombre>`. Comandos en `tecnico.md`.
