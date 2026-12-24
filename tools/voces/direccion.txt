@@ -21,7 +21,6 @@ r_llega_2|[hoarse, defeated] Cierren la compuerta.
 r_llega_3|[grieving, low] Eran todos los que teníamos. [sighs] Ahora el único runner... soi tú.
 r_llega_4|[grieving, low] Eran todos los que teníamos. [sighs] Ahora los únicos runners... son ustedes.
 r_llega_5|[gathering himself] Allá afuera tiene que quedar gente que sepa correr. [firmly] Vamos a tener que encontrarla... de a uno.
-r_salida_base|[warm, gruff] Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?
 r_oficio_aqui|[grumbling] Y tú andái con el filtro de Elisa puesto. [sighs] Mira... ahí hay trajes esperando, y falta quien se los ponga. Escoge uno.
 r_oficio_ven|[calling out, gruff] ¡Tú, con el filtro de Elisa! Acércate, estoy en la guardia, al lado de la radio. [quieter] Hay trajes esperando... y falta quien se los ponga.
 r_oficio_listo|[approving grunt] Te queda. [warm, low] Ese traje ya sabe volver a la casa: hazle caso.
@@ -30,7 +29,6 @@ r_tablero|[mocking] Y ahora qué, me vai a decir. [practical] Al otro lado de la
 r_notas|[quiet, thoughtful] Cada uno dejó algo a medias. [dry chuckle] Aquí nadie se muere con todo listo, fíjate.
 r_asigna_catalina|[businesslike, gruff] Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. [dry humor] Lleva días de turno. Ni la muerte le firma la salida. [low, serious] Tráiganla.
 r_asigna_torre|[gruff] Ahora falta la LUZ. La torre médica del mall grande tiene un generador parado. [counting off] Busquen los fusibles y las baterías... y tiren la palanca del estacionamiento.
-r_rumbo_torre|[chuckles] Búsquense un cafecito, sí, pero del BUENO. [whispering, conspiratorial] Si no es de tarro... se los puedo pagar bien.
 r_entra_torre|[calm, low] El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba... [wry] la verdad, no lo va a estar tanto. [firm] Los estoy viendo en el radar. Vayan informándome cómo van.
 r_piso6|[amused, low] Aunque no lo creái, esas cosas son como polillas: van a estar sí o SÍ persiguiendo la luz. [warning] Así que apaga la linterna... si no querí fiesta.
 r_torre_lista|[amazed] Se ve la luz desde acá. Esa torre ya es de USTEDES. [hesitant, low] Oigan, y esas puertas... No, nada. Después.

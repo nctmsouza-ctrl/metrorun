@@ -957,7 +957,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 21 KB, 148 líneas
+## js/juego/voces-boca.js — 23 KB, 146 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas
@@ -972,9 +972,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:19` `radioAbrir:25` `radioLetras:35` `updRadio:39`
 
-## js/juego/ruben-radio.js — 18 KB, 205 líneas
+## js/juego/ruben-radio.js — 17 KB, 203 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:113` `rubenDice:117` `rubenRadioArmar:123` `rubenHolo:130` `rubenVoz:145` `rubenRadioNueva:149` `rubenSalida:165` `rubenAsigna:167` `rubenTorreLista:178` `rubenPiso:180` `rubenJefes:187` `rubenPaso:195`
+`RUBEN_GUION:8` `RUBEN_RADIO:111` `rubenDice:115` `rubenRadioArmar:121` `rubenHolo:128` `rubenVoz:143` `rubenRadioNueva:147` `rubenSalida:163` `rubenAsigna:165` `rubenTorreLista:176` `rubenPiso:178` `rubenJefes:185` `rubenPaso:193`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
