@@ -44,7 +44,7 @@ function redConectar(modo,direccion,codigo,vocacion,continuar=false,duelo=false)
   let ws;
   try{ws=new WebSocket(direccion);}catch(e){redMensaje("Esa dirección no sirve.",true);return;}
   red.ws=ws;red.vocacion=vocacion;red.intro=modo==="crear"&&!duelo&&introVa(continuar);
-  const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},6000);
+  const sinRespuesta=setTimeout(()=>{if(!enRed&&red.ws===ws&&ws.readyState===0)ws.close();},15000);
   ws.onopen=()=>{clearTimeout(sinRespuesta);ws.send(JSON.stringify({t:modo,v:RED_VERSION,lvl:prog.lvl,xp:prog.xp,vocacion,nombre:prog.nombre,traje:trajeMio(),codigo,huella:redHuella(),...(red.intro?{intro:1}:{}),...(jefePide()?{jefe:jefePide()}:{}),...(duelo?{duelo:true}:{}),...(modo==="crear"&&!duelo&&CICLO.pedida!=null?{hora:CICLO.pedida}:{}),...(modo==="crear"&&!duelo&&conPide()?{mision:conPide()}:{}),...(modo==="crear"&&!duelo&&calPide()?{calle:calPide()}:{}),...(PJ.en?{inf:PJ.en.inf,arm:PJ.en.arm}:{}),...(continuar?{guardado:redGuardado()}:{})}));};
   ws.onmessage=e=>{
     const m=JSON.parse(e.data);

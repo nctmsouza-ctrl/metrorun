@@ -200,6 +200,7 @@
   document.addEventListener("pointerlockchange",()=>{if(!$("invita").hidden&&document.pointerLockElement)document.exitPointerLock();});
   $("redRecargar").addEventListener("click",()=>{location.href=divInicio();});
 
+  $("start").classList.remove("cargando"); // la barra de carga de index.html: desde aquí los botones responden
   vistaPrevia.modo("portada");vistaPrevia.abrir();
 
   // enlace de invitación: /?sala=CÓDIGO (o ?unirse=, el de antes) va directo a elegir vocación; con Entrar ya se está en la sala
