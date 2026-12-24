@@ -64,23 +64,24 @@ function reboteMallas(metro){if(metro){const L=[];(function ve(o){if(!o.visible|
 const REB_LOTE=11*3000;
 function* reboteLee(Z,metro){const M=reboteMallas(metro),v=new THREE.Vector3(),S=new THREE.Sphere(),hid=new Set();if(!metro)for(const u of DUS)if(u.st===2)hid.add(u.id);
   let A=new Float32Array(REB_LOTE),n=0;const manda=()=>{if(n)REBO.ob.postMessage({t:"tri",a:A,n},[A.buffer]);A=new Float32Array(REB_LOTE);n=0;};
-  REBO.ob.postMessage({t:"zona",...Z});
+  REBO.ob.postMessage({t:"zona",...Z});pisoZona(Z);
   let vistas=0;for(const m of M){if((++vistas&63)===0)yield;const g=m.geometry,P=g.attributes.position;if(!P)continue;if(!g.boundingSphere)g.computeBoundingSphere();const E=m.matrixWorld.elements,igual=E[0]===1&&E[5]===1&&E[10]===1&&!E[12]&&!E[13]&&!E[14];
     S.copy(g.boundingSphere);if(!igual)S.applyMatrix4(m.matrixWorld);const c=S.center,r=S.radius;if(c.x+r<Z.x0||c.x-r>Z.x1||c.y+r<Z.y0||c.y-r>Z.y1||c.z+r<Z.z0||c.z-r>Z.z1)continue;
-    const q=reboteMat(Array.isArray(m.material)?m.material[0]:m.material);if(!q)continue;yield;
+    const q=reboteMat(Array.isArray(m.material)?m.material[0]:m.material);if(!q)continue;yield;const piso=pisoClase(Array.isArray(m.material)?m.material[0]:m.material);
     const p=P.array,I=g.index&&g.index.array,C=q.liso||(m.material.vertexColors)?g.attributes.color:null,U=g.attributes.uv,H=g.attributes.aCell,N=I?I.length:P.count,simple=!P.isInterleavedBufferAttribute&&p instanceof Float32Array&&igual,T=new Float32Array(9);
     for(let i=0;i<N;i+=3){if(i%1536===0&&i)yield;const a=I?I[i]:i,b=I?I[i+1]:i+1,d=I?I[i+2]:i+2;
       if(simple){const x=p[a*3],y=p[a*3+1],z=p[a*3+2];T[0]=x;T[1]=y;T[2]=z;T[3]=p[b*3];T[4]=p[b*3+1];T[5]=p[b*3+2];T[6]=p[d*3];T[7]=p[d*3+1];T[8]=p[d*3+2];}
       else for(let k=0;k<3;k++){v.fromBufferAttribute(P,k===0?a:k===1?b:d);if(!igual)v.applyMatrix4(m.matrixWorld);T[k*3]=v.x;T[k*3+1]=v.y;T[k*3+2]=v.z;}
       if(T[0]<Z.x0&&T[3]<Z.x0&&T[6]<Z.x0||T[0]>Z.x1&&T[3]>Z.x1&&T[6]>Z.x1||T[2]<Z.z0&&T[5]<Z.z0&&T[8]<Z.z0||T[2]>Z.z1&&T[5]>Z.z1&&T[8]>Z.z1||T[1]<Z.y0&&T[4]<Z.y0&&T[7]<Z.y0||T[1]>Z.y1&&T[4]>Z.y1&&T[7]>Z.y1)continue;
       if(H&&hid.has(H.getX(a)))continue; // fachada simple de un edificio que ya está armado por dentro
+      if(piso)pisoPon(T,piso); // audio-pasos.js
       let R=q.c[0],G=q.c[1],B=q.c[2],br=q.br;if(C){R*=(C.getX(a)+C.getX(b)+C.getX(d))/3;G*=(C.getY(a)+C.getY(b)+C.getY(d))/3;B*=(C.getZ(a)+C.getZ(b)+C.getZ(d))/3;}
       if(q.liso&&U&&U.getY(a)<-1)br=128; // ampolleta
       if(q.f){let F=q.f.media,k=0;if(U&&!q.liso){const u0=U.getX(a),v0=U.getY(a),u1=U.getX(b),v1=U.getY(b),u2=U.getX(d),v2=U.getY(d);
           if(Math.max(u0,u1,u2)-Math.min(u0,u1,u2)<0.4&&Math.max(v0,v1,v2)-Math.min(v0,v1,v2)<0.4){const u=(u0+u1+u2)/3,w=(v0+v1+v2)/3;k=(Math.min(15,(1-(w-Math.floor(w)))*16|0)*16+Math.min(15,(u-Math.floor(u))*16|0))*4;F=q.f;}}
         R*=F[k]/255;G*=F[k+1]/255;B*=F[k+2]/255;}
       A.set(T,n);A[n+9]=(Math.min(255,R*255)<<16)|(Math.min(255,G*255)<<8)|Math.min(255,B*255);A[n+10]=br;n+=11;if(n>=REB_LOTE)manda();}}
-  manda();REBO.ob.postMessage({t:"finZona"});}
+  manda();REBO.ob.postMessage({t:"finZona"});pisoListo();}
 
 /* ---- el obrero ---- */
 function reboteNace(){let w;try{w=new Worker("js/core/rebote-obrero.js");}catch(e){REBO.falla=true;return;}
@@ -121,14 +122,14 @@ function reboteCanales(metro){const pon=(l,o,x,y,z)=>{const i=o?REBO.ids.indexOf
 const rebA=new THREE.Vector3();
 function reboteLugar(metro){ // qué trozos hacen falta y desde dónde
   const c=camera.getWorldPosition(rebA),quiero=[Math.floor((c.x-30)/4)*4,Math.floor((c.y-4.5)/2)*2,Math.floor((c.z-30)/4)*4],esc=metro?"metro":"calle",otra=REBO.esc!==esc;
-  if(otra){REBO.esc=esc;REBO.o=null;REBO.gen=null;REBO.tengo.clear();REBO.du.clear();REBO.luz=REBO.ver=false;REBO.ran=[];REBO.ids=[];REBO.firma=REBO.hojas="";RBU.rbP.value.y=RBU.rbP.value.z=0;REBO.ob.postMessage({t:"todo",n:++REBO.n});REBO.otra=true;}
+  if(otra){REBO.esc=esc;REBO.o=null;REBO.gen=null;REBO.tengo.clear();PISO.G.clear();REBO.du.clear();REBO.luz=REBO.ver=false;REBO.ran=[];REBO.ids=[];REBO.firma=REBO.hojas="";RBU.rbP.value.y=RBU.rbP.value.z=0;REBO.ob.postMessage({t:"todo",n:++REBO.n});REBO.otra=true;}
   if(!metro)for(const u of DUS){const cerca=u.x1>quiero[0]-8&&u.x0<quiero[0]+72&&u.z1>quiero[2]-8&&u.z0<quiero[2]+72;if(!cerca){REBO.du.delete(u);continue;}
     const a=REBO.du.get(u),b=u.st===2?u.meshes:null;if(a!==b||!REBO.du.has(u)){if(REBO.du.has(u))for(const [k,t] of REBO.tengo)if(t[0]*8<u.x1+1&&t[0]*8+8>u.x0-1&&t[2]*8<u.z1+1&&t[2]*8+8>u.z0-1)REBO.tengo.delete(k);REBO.du.set(u,b);}} // se armó o se guardó un interior: se vuelve a leer
   if(REBO.gen)return;const o=REBO.o,lejos=!o||Math.abs(o[0]-quiero[0])>=8||Math.abs(o[2]-quiero[2])>=8||Math.abs(o[1]-quiero[1])>=4,O=lejos?quiero:o,k=[],Z={x0:1e9,y0:1e9,z0:1e9,x1:-1e9,y1:-1e9,z1:-1e9};
   for(let y=Math.floor(O[1]/8);y<(O[1]+12)/8;y++)for(let z=Math.floor(O[2]/8);z<(O[2]+64)/8;z++)for(let x=Math.floor(O[0]/8);x<(O[0]+64)/8;x++){const q=x+","+y+","+z;if(REBO.tengo.has(q))continue;REBO.tengo.set(q,[x,y,z]);k.push(q);
     Z.x0=Math.min(Z.x0,x*8);Z.y0=Math.min(Z.y0,y*8);Z.z0=Math.min(Z.z0,z*8);Z.x1=Math.max(Z.x1,x*8+8);Z.y1=Math.max(Z.y1,y*8+8);Z.z1=Math.max(Z.z1,z*8+8);}
   const mueve=()=>{REBO.o=O;REBO.ob.postMessage({t:"ventana",o:O,metro,otra:!!REBO.otra,sucio:k.length>0&&!lejos});REBO.otra=false;REBO.tL=0;
-    const v=[];for(const [q,t] of REBO.tengo)if(Math.abs(t[0]*8+4-O[0]-32)>68||Math.abs(t[2]*8+4-O[2]-32)>68||Math.abs(t[1]*8+4-O[1]-6)>28){REBO.tengo.delete(q);v.push(q);}if(v.length)REBO.ob.postMessage({t:"suelta",k:v});};
+    const v=[];for(const [q,t] of REBO.tengo)if(Math.abs(t[0]*8+4-O[0]-32)>68||Math.abs(t[2]*8+4-O[2]-32)>68||Math.abs(t[1]*8+4-O[1]-6)>28){REBO.tengo.delete(q);v.push(q);}if(v.length){pisoSuelta(v);REBO.ob.postMessage({t:"suelta",k:v});}};
   if(k.length){REBO.gen=(function*(){yield* reboteLee({...Z,k},metro);mueve();})();}else if(lejos)mueve();}
 function rebotePuertas(){const l=[],O=REBO.o;for(const r of PUE.act.values()){const b=r.caja;if(!b||puertaPasa(r)||b.x1<O[0]||b.x0>O[0]+64||b.z1<O[2]||b.z0>O[2]+64||b.y1<O[1]||b.y0>O[1]+12)continue;l.push([b.x0,b.y0,b.z0,b.x1,b.y1,b.z1]);}
   const f=l.map(b=>b[0].toFixed(1)+b[1].toFixed(1)+b[2].toFixed(1)).sort().join();if(f!==REBO.hojas){REBO.hojas=f;REBO.ob.postMessage({t:"hojas",l});}}

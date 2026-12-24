@@ -31,8 +31,8 @@ async function abre(Q = "?solo&prueba=modelos&intro=no", raiz = RAIZ) {
     startGame(false); __congela(); for (let i = 0; i < 30; i++) __paso(PASO * 1000);
     window.__carga = async () => { while (!Object.keys(MUE.pide).length) await fetch("modelos/sonidos-libres/lista.json"); await Promise.all(Object.values(MUE.pide)); window.__carga = null; };
     window.oLimpia = () => { for (const e of enemies.slice()) removeEnemy(e); st.hp = hpMax(); st.vx = st.vz = st.vy = 0; st.invuln = 0; st.shake = 0; };
-    // pone una criatura a d metros, en el ángulo a visto desde la cámara (0 al frente, 90 a la derecha, 180 atrás)
-    window.oPon = (k, d, a = 0, op = {}) => { const g = cam.yaw - a * Math.PI / 180, x = st.x - Math.sin(g) * d, z = st.z - Math.cos(g) * d, e = spawnZombieAt(k, x, z, { lvl: 1, forzar: true, ...op }); e.g.rotation.y = Math.atan2(st.x - x, st.z - z) + Math.PI; e.obj = players[0]; return e; };
+    // pone una criatura (callada, salvo op.voces) a d metros, en el ángulo a visto desde la cámara (0 al frente, 90 a la derecha, 180 atrás)
+    window.oPon = (k, d, a = 0, op = {}) => { const g = cam.yaw - a * Math.PI / 180, x = st.x - Math.sin(g) * d, z = st.z - Math.cos(g) * d, e = spawnZombieAt(k, x, z, { lvl: 1, forzar: true, ...op }); e.g.rotation.y = Math.atan2(st.x - x, st.z - z) + Math.PI; if (e.zm && !op.voces) e.zm.vioT = e.zm.ronT = 1e9; e.obj = players[0]; return e; };
     // graba s segundos: guion(t, i) se llama antes de cada paso
     window.oGraba = async (s, guion, anota) => {
       const c = __nuevoAudio(s); AC = AUD_MASTER = AUD_SALE = AUD_NOISE = AUD_AMB = null; AUD_ARM = null; if (typeof AUD_LADO !== "undefined") AUD_LADO.reinicia(); for (let i = 0; i < _pegaT.length; i++) _pegaT[i] = 0;

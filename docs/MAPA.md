@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 133 KB, 1367 líneas
+## js/config.js — 135 KB, 1381 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -106,9 +106,9 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
 `AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
 
-## js/core/rebote.js — 21 KB, 157 líneas
+## js/core/rebote.js — 21 KB, 158 líneas
 _la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
-`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteMat:52` `reboteFijas:59` `reboteMallas:62` `REB_LOTE:64` `reboteNace:86` `rebotePone:96` `reboteLuces:103` `reboteCanales:117` `reboteLugar:122` `rebotePuertas:133` `rebotePareja:135` `rebotePrepara:141` `reboteFin:156`
+`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteMat:52` `reboteFijas:59` `reboteMallas:62` `REB_LOTE:64` `reboteNace:87` `rebotePone:97` `reboteLuces:104` `reboteCanales:118` `reboteLugar:123` `rebotePuertas:134` `rebotePareja:136` `rebotePrepara:142` `reboteFin:157`
 
 ## js/core/haces.js — 10 KB, 86 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
@@ -893,21 +893,33 @@ _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de c
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
 `PARTN:6` `pTipo:11` `puff:41` `updParts:55`
 
-## js/core/audio.js — 19 KB, 352 líneas
+## js/core/audio.js — 19 KB, 353 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
 `AUD_VOL:6` `_applyAudioGain:14` `getAudioVol:20` `isAudioMuted:21` `setAudioVol:22` `toggleMute:28` `MUS_ARCHIVOS:36` `MUS_VOL:37` `getMusicaVol:39` `setMusicaVol:40` `_applyMusica:45` `_startMusica:46` `_mkNoiseBuffer:57` `_startAmbient:70` `initAudio:113` `tone:136` `_noiseBurst:152` `sfx:168` `updAudio:312`
 
-## js/core/audio-lugar.js — 4 KB, 50 líneas
+## js/core/audio-lugar.js — 4 KB, 52 líneas
 _quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara_
-`AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:22` `audDesde:32` `audLuego:36` `audLugares:38` `AUD_BAJA_T:40` `audBaja:41` `AUD_OIDO:45` `audAturde:47`
+`AUD_A:9` `AUD_LADO:11` `_oidoPon:13` `_oidoPara:23` `audDesde:34` `audLuego:38` `audLugares:40` `AUD_BAJA_T:42` `audBaja:43` `AUD_OIDO:47` `audAturde:49`
 
 ## js/core/audio-armas.js — 17 KB, 171 líneas
 _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del golpe metálico)_
 `SFX_MEC:10` `SFX_CAL:17` `SFX_ARMA:21` `SFX_COMUN:76` `AUD_ARM:81` `ECOS:83` `_ecoBuffer:84` `_armSalida:93` `ECO_VOL:104` `_armCapas:106` `armTiroCapas:125` `sfxArma:133` `sfxPaso:152` `SFX_PEGA:157` `sfxPegaBala:164`
 
-## js/core/audio-muestras.js — 11 KB, 152 líneas
+## js/core/audio-eco.js — 3 KB, 35 líneas
+_un sonido manda parte de lo suyo aquí: solo suena el eco del lugar, y al cambiar de lugar uno se funde con otr_
+`ECO:5` `ecoMide:6` `ecoEntra:16` `ecoPone:21` `ecoSale:25` `updEco:30` `ecoReinicia:34`
+
+## js/core/audio-muestras.js — 10 KB, 143 líneas
 _criaturas_
-`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:64` `mueQuejido:65` `muePaso:70` `mueBotin:76` `MUE_TIRO:79` `MUE_CARGA:83` `MUE_FIERRO:84` `MUE_FILO:85` `muePasoArma:86` `muePegaBala:87` `mueArma:93` `mueLugar:113` `mueAmbiente:122` `mueCuerpo:134` `updMuestras:148`
+`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:65` `mueQuejido:66` `mueBotin:71` `MUE_TIRO:74` `MUE_CARGA:78` `MUE_FIERRO:79` `MUE_FILO:80` `muePasoArma:81` `muePegaBala:82` `mueArma:88` `mueLugar:108` `mueAmbiente:117` `mueCuerpo:129` `updMuestras:139`
+
+## js/core/audio-pasos.js — 5 KB, 62 líneas
+_material (nombre en MATB, AQM o el metro) → piso. Lo que no está no suena propio: pintura, papeles, muebles de_
+`PISO_CLASES:7` `PISO_DE:9` `PISO_K:16` `PISO:17` `pisoClase:19` `pisoZona:26` `pisoPon:27` `pisoListo:34` `pisoLee:36` `pisoPisa:43` `PASO_SUYO:52` `muePaso:53` `mueCae:61`
+
+## js/core/musica.js — 3 KB, 34 líneas
+_cuánto queda de la canción de fondo_
+`PEL:6` `peligroMide:7` `musicaPrende:16` `updMusica:21` `musicaReinicia:33`
 
 ## js/juego/estado.js — 7 KB, 110 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -1351,9 +1363,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 220 líneas
+## js/juego/pesadillas-vista.js — 22 KB, 235 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:111` `pesVoces:116` `PES_SON:124` `pesSuena:134` `pesTic:139` `pesImpacto:142` `pesEstalla:148` `pesUniones:155` `pesBase:166` `pesCae:171` `pesPasoCaido:190` `pesHuesosCaidos:206` `pesCaidos:219` `pesProbar:230`
 
 ## js/juego/pesadillas-pinta.js — 7 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
