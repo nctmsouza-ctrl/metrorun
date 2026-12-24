@@ -54,7 +54,7 @@ function pesBlancos(x,z,r){
 // pega a j con m veces el daño base; emp: lo bota hacia afuera (m/s), sube: hacia arriba. false si lo esquivó o hay un muro
 function pesPega(e,j,m,emp=0,sube=0){
   const st=j.st;if(!j.npc&&(st.dashT>0||st.invuln>0)||golpeTapado(e.x,pechoDe(e),e.z,st))return false;
-  muerde(pesDano(e,m),j,"golpe");
+  danoDe(e);muerde(pesDano(e,m),j,"golpe");
   if(!j.npc&&emp&&st.hp>0){const d=pesD(st,e)||1;st.vx+=(st.x-e.x)/d*emp;st.vz+=(st.z-e.z)/d*emp;if(sube)st.vy=Math.max(st.vy,sube);}
   return true;
 }

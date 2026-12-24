@@ -30,6 +30,8 @@ function misionTorreMedica(){
         {id:"sur",nombre:"ESQUINA",x:X(-42.8),z:Z(-17.98),w:1.5,d:1.5,r:3,giro:2.44,largo:1.7,sale:{x:X(-30),z:Z(-4)},ruta:[[X(-45.4),Z(-21.6)],...pasillo]},
         {id:"oeste",nombre:"PAJARITOS",x:X(-41.3),z:Z(-29.55),w:1.35,d:1.35,r:3,giro:2.27,largo:1.4,sale:{x:X(-24),z:Z(-39.5)},ruta:[[X(-39.8),Z(-28.3)],[X(-42.8),Z(-30.8)],[X(-47.4),Z(-30)],...pasillo]},
         {id:"este",nombre:"ESTACIONAMIENTO",x:X(-40),z:Z(-56.95),w:0.6,d:6.7,r:4,sale:{x:X(-22),z:Z(-62)},ruta:[[-47,-59.2],[-52.7,-60.5],[-52.7,-69]].map(p=>[X(p[0]),Z(p[1])])}],
+      // la puerta de la cabina en la planta baja: centro, ancho del vano y el camino de lo que sale hasta el tablero. dentro: el centro de la cabina
+      ascensor:{x:X(asc),z:Z(PT.shaft[1]),w:PT_CAB.w,alto:PT_CAB.h,dentro:Z((PT.shaft[1]+PT.shaft[3])/2),ruta:[[X(asc),Z(PT.shaft[1]-1.4)],...pasillo]},
       premio:{...CONFIG.avanzadas.torre.premio,x:X(-55.5),z:Z(-61.5)},
       tubos:tubos.sort((a,b)=>a[1]-b[1]),emergencia:emer},
     // La arena es la avenida Pajaritos, al frente de las entradas: mide 5,75 m y no cabe en el estacionamiento (5 m) ni en el patio de comidas

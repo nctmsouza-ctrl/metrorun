@@ -173,7 +173,7 @@ function pesAnima(e,dt){
   for(const b in m.T){const r=m.T[b];r[0]=r[1]=r[2]=0;}
   m.o[0]=m.o[1]=m.o[2]=0;m.man=[];m.lib=0;m.rap=11;m.rapTec=7;
   PES_POSE[a.k](e,a,m,(b,x=0,y=0,z=0)=>{const r=m.T[b];r[0]+=x;r[1]+=y;r[2]+=z;},t,a.t,k,m.fase*6.283);
-  if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
+  pesPeso(e,m,P,dt);if(a.acc==="sube")pesPosaSube(a.k,m,P,ori,t);else if(a.k!=="manoteo")m.trep=0;
   if(e.stun>0.2&&a.acc==="anda"){m.T[P.pecho][0]-=0.12;m.o[1]-=0.05;}
   const c=1-Math.exp(-m.rap*dt);m.gp*=Math.exp(-7*dt);
   for(const b in m.R){const r=m.R[b],w=m.T[b];r[0]+=(w[0]-r[0])*c;r[1]+=(w[1]-r[1])*c;r[2]+=(w[2]-r[2])*c;h[b].rotation.set(r[0]+(b===P.pecho?m.gp*0.22:0),r[1]+(b===P.pecho?m.gp*(m.gl||0)*0.2:0),r[2]);}

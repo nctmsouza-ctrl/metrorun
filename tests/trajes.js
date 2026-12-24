@@ -72,7 +72,7 @@ const PRUEBAS = {
       for (const v of V) for (let n = 1; n <= 4; n++) { const K = iniciarPose(crearCuerpo(v)), s = nuevoEstado(); await trajePone(K, n); if (!K.cuelga) continue; scene.add(K.player); K.player.position.copy(camera.position); const b0 = [camera.position.x, camera.position.z];
         Object.assign(s, { onGround: true, x: b0[0], y: 0, z: b0[1], face: 0, pface: 0 }); let antes = null;
         CONFIG.trajes.viento = viento;
-        for (let k = 0; k < 640; k++) { const corre = k < 200; s.face = corre ? Math.sin(k / 25) * 2 : s.face; s.vx = corre ? -Math.sin(s.face) * 10 : 0; s.vz = corre ? -Math.cos(s.face) * 10 : 0; s.x += s.vx / 60; s.z += s.vz / 60; s.onGround = !(k > 80 && k < 130); s.y = s.onGround ? 0 : Math.sin((k - 80) / 50 * Math.PI) * 1.9; s.sliding = k > 150 && k < 190; if (k === 200) CONFIG.trajes.viento = 0;
+        for (let k = 0; k < 640; k++) { const corre = k < 200; s.face = corre ? Math.sin(k / 25) * 2 : s.face; s.vx = corre ? -Math.sin(s.face) * 10 : 0; s.vz = corre ? -Math.cos(s.face) * 10 : 0; s.x += s.vx / 60; s.z += s.vz / 60; s.onGround = !(k > 80 && k < 130); s.y = s.onGround ? 0 : Math.sin((k - 80) / 50 * Math.PI) * 1.9; s.sliding = k > 150 && k < 190; if (k === 200) CONFIG.trajes.viento = 0; if (k === 400) Object.assign(K.vivo, { tP: 1e9, tM: 1e9, tG: 1e9, g: null, ve: false }); // el cuerpo deja de mirar y de hacer gestos: aquí se mide si la tela se calma
           animarCuerpo(s, K, 1 / 60, { ix: 0, iz: corre ? 1 : 0 }, s, false);
           for (const c of K.cuelga.L) for (let i = 1; i < c.n; i++) { const P = c.P, j = i * 3, l = Math.hypot(P[j] - P[j - 3], P[j + 1] - P[j - 2], P[j + 2] - P[j - 1]), e = Math.abs(l - c.d[i - 1].length()) / c.d[i - 1].length(); if (!(e <= d.peorLargo)) { d.peorLargo = +e.toFixed(3); d.cual = v + n + ' ' + c.q.h[0] + ' ' + k; }
             if (k > 60 && k < 200) { const R = c.R; d.mueve = Math.max(d.mueve, Math.hypot(P[j] - R[j], P[j + 1] - R[j + 1], P[j + 2] - R[j + 2])); } }
@@ -112,7 +112,7 @@ const PRUEBAS = {
   async nivel(b) {
     const { p, errs } = await abrir(b, '', { cv_prog: JSON.stringify({ lvl: 29, xp: 0, kills: 0, voc: 'medica' }) });
     const r = await p.evaluate(async () => { const d = { tope: CONFIG.jugador.nivelMax, antes: CUERPO.trajeQ }; d.tabla = [1, 9, 10, 29, 30, 49, 50, 79, 80].map(trajeDeNivel).join('');
-      addXP(need(29)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 1; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; addXP(20 * 2000); d.nuevo = [prog.lvl >= 50, prog.traje, trajeMio()].join(); return d; });
+      addXP(need(29)); d.lvl = prog.lvl; d.sube = CUERPO.trajeQ; await trajePone(CUERPO, trajeMio()); d.puesto = CUERPO.traje; prog.traje = 4; d.trampa = trajeMio(); prog.traje = 1; d.elige = trajeMio(); saveProg(); d.guarda = JSON.parse(localStorage.cv_prog).traje; for (let l = prog.lvl; l < 50; l++) addXP(need(l)); d.nuevo = [prog.lvl >= 50, prog.traje, trajeMio()].join(); return d; });
     await p.close(); return { ok: !errs.length && r.tope === 80 && r.tabla === '111122334' && r.antes === 1 && r.sube === 2 && r.puesto === 2 && r.trampa === 2 && r.elige === 1 && r.guarda === 1 && r.nuevo.startsWith('true,,'), ...r, errores: errs };
   },
   // el probador: se entra con el botón, se cambia con N y B, sin enemigos, y no toca lo guardado

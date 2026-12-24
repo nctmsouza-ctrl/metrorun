@@ -8,10 +8,12 @@ const DOOR={x:TW.x,z:TW.z+16};
 const MT={NF:TW.NF,y:k=>k===0?0.17:k*TW.FH+0.5,piso:y=>y<2?0:Math.max(1,Math.min(TW.NF,Math.round((y-0.5)/TW.FH))),
   llega:k=>k===0?[TW.x,MT.y(0),TW.z-9.6,Math.PI]:k===TW.NF?[TW.x-14.4,MT.y(k),TW.z,-Math.PI/2]:[TW.x,MT.y(k),TW.z+0.6,-Math.PI/2]};
 function floorY(k){return MT.y(k);}
+let torreTrancada=()=>false; // el ascensor quedó trancado con lo que traía adentro (torre médica): se trepa por el hueco aunque haya corriente
 let torreSinLuz=()=>false; // la cambia js/juego/avanzadas.js: sin corriente no hay ascensor
 let torreLuz=()=>""; // a dónde se mandó la luz al ganarla: "torre", "avenida" o "" (avanzadas.js). La cambian avanzadas-vista.js y red-misiones.js
 let torreHueco=null; // y en su lugar se trepa por el hueco
-function goFloor(k){if(torreSinLuz())torreHueco(k);else irPiso(k);}
+let torreBaja=()=>false; // el ascensor viene bajando solo: nadie se mete al hueco
+function goFloor(k){if(torreBaja())return;if(torreSinLuz()||torreTrancada())torreHueco(k);else irPiso(k);}
 function irPiso(k){tpTo(...MT.llega(k));}
 const TORRE_CIELO=[5,3.6]; // alto del cielo en el vestíbulo y en los pisos
 function buildTorre(){

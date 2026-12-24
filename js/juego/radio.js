@@ -5,6 +5,7 @@
 const RADIO={el:$("radio"),quien:$("radioQuien"),dicho:$("radioDicho"),falta:$("radioFalta"),cola:[],va:null,t:0,n:0};
 // frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan primero
 function radio(titular,frase,col="#7ae8ff",quien="PM-01",voz=""){
+  if(typeof reseSolo==="function"&&reseSolo(quien,[titular,frase,col,quien,voz]))return; // al lado de Catalina y su paciente solo se oye a ella: lo demás espera
   const m={texto:frase||titular,col,quien,voz,urge:col==="#ff5060"},C=RADIO.cola;
   if(RADIO.va?.texto===m.texto||C.some(q=>q.texto===m.texto))return;
   if(m.urge){

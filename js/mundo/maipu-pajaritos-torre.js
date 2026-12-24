@@ -11,6 +11,7 @@ const PT={W:-66.5,X:-57,E:-46.5,S:-66,N:-19.8,M:-28,H:3.35,NF:6,CIELO:3.05,
   caseta:[-52,-53,-46,-46],          // sobre la escala, en la azotea
   gato:[-48.85,-47.55],              // paso del antepecho donde termina la escala de servicio
   ve:[]};
+const PT_CAB={w:1.48,h:2.15,techo:2.4,m:0.12}; // la cabina de la planta baja: vano, alto de la puerta, alto por dentro y grueso de los muros. Las hojas las mueve avanzadas-vista.js
 const ptY=k=>k>PT.NF?PJ_TT:PJ_PAR+(k-1)*PT.H;
 // planta del piso (en L) sin el núcleo
 const ptPlanta=()=>{const c=PJ_NUCLEO;return [[PT.W,PT.S,PT.X,PT.N],...rectMinus(PT.X,PT.E,PT.S,PT.M,[{a0:c[0],a1:c[2],y0:c[1],y1:c[3]}]).map(r=>[r[0],r[2],r[1],r[3]])];};
@@ -54,6 +55,15 @@ function ptLuzDia(x,y,z){const e=x-25,n=12-z,[a,b,c,d]=PJ_NUCLEO;if(e>a&&n>b&&n<
 function ptPuertasAscensor(y){const [a,b,c]=PT.shaft,m=(a+c)/2;pyB("met",m-0.85,b-0.05,m+0.85,b,y,y+2.35,PJC.oscuro);for(const s of [-1,1])pyB("cromo",Math.min(m,m+s*0.74)+0.01,b-0.08,Math.max(m,m+s*0.74)-0.01,b-0.05,y,y+2.15,C3(0xaab0b4));
   pyB("dark",c-0.02,b-0.03,c+0.1,b,y+1.0,y+1.3,PJC.negro);}
 
+// la cabina que quedó en la planta baja: por fuera, el mismo muro de siempre; por dentro, acero con marcas de manos a todas las alturas
+function ptCabina(y){const C=PJC,[a,b,c,d]=PT.shaft,{w,h,techo,m}=PT_CAB,e=(a+c)/2,ac=C3(0x8d9498),R=aRand(4417);
+  pyBC("pint",a,b,e-w/2,b+m,y,y+techo,C.blanco);pyBC("pint",e+w/2,b,c,b+m,y,y+techo,C.blanco);pyB("met",e-w/2,b,e+w/2,b+m,y+h,y+techo,C.oscuro);
+  pyBC("pint",a,b+m,a+m,d,y,y+techo,C.blanco);pyBC("pint",c-m,b+m,c,d,y,y+techo,C.blanco);pyBC("pint",a+m,d-m,c-m,d,y,y+techo,C.blanco);
+  pyB("cromo",a+m,b+m,a+m+0.02,d-m,y,y+techo,ac);pyB("cromo",c-m-0.02,b+m,c-m,d-m,y,y+techo,ac);pyB("cromo",a+m,d-m-0.02,c-m,d-m,y,y+techo,ac);pyB("goma",a+m,b,c-m,d-m,y,y+0.015,C.negro);
+  pyB("met",a+m+0.02,d-m-0.1,c-m-0.02,d-m-0.05,y+0.9,y+0.95,C.zinc);pyB("lamp",e-0.4,d-0.9,e+0.4,d-0.55,y+techo-0.03,y+techo-0.01,C3(0xe6efe6));
+  for(let i=0;i<26;i++){const x=a+m+0.1+R()*(c-a-2*m-0.35),h0=y+0.35+R()*1.55,s=0.07+R()*0.07,l=0.05+R()*0.35;pyB("dark",x,d-m-0.024,x+s,d-m-0.021,h0-l,h0+s,cmul(C3(0x4a1410),0.6+R()*0.7));}
+  pyB("dark",c-0.02,b-0.03,c+0.1,b,y+1.0,y+1.3,C.negro);}
+
 /* ---- detalle de cerca ---- */
 function* ptDetalle(){pyFr();PY=0;ACH="@t0";ptNucleo();yield;
   for(let k=1;k<=PT.NF;k++){ACH="@t"+k;pyFr();PY=0;const ab=PT_ABRE[k];if(!ab){ptQuemado(k);ptEscena(k);yield;continue;}ptPiso(k);ptEscena(k);yield;
@@ -74,7 +84,7 @@ function ptNucleo(){const C=PJC,T=PJ_TT,[h0,m0,h1,m1]=PT.hueco,F=[PJ_F[1],(PJ_F[
   pyBC("conc",-52,-46.3,-46,-46,PJ_F[2]-0.35,PJ_F[2],C.horm);
   for(let k=1;k<=PT.NF+1;k++)for(const r of ptNucleoSinEscala()){const y=ptY(k);pyB("conc",r[0],r[1],r[2],r[3],y-0.3,k>PT.NF?y-0.01:y,C.hormO);if(k<=PT.NF)pyPlano("pybal",r[0],r[1],r[2],r[3],y+0.005,true,C3(0xb8bcbc));pyPlano("pint",r[0],r[1],r[2],r[3],y-0.305,false,C.blanco);}
   // ascensor
-  const s=PT.shaft;pyBC("pint",s[0],s[1],s[2],s[3],PJ_F[0],T-0.3,C.blanco);for(const y of [PJ_F[0],PJ_F[1],...F.slice(2,-1)])ptPuertasAscensor(y);
+  const s=PT.shaft,y0=PJ_F[0];pyBC("pint",s[0],s[1],s[2],s[3],y0+PT_CAB.techo,T-0.3,C.blanco);ptCabina(y0);for(const y of [PJ_F[1],...F.slice(2,-1)])ptPuertasAscensor(y);
   // franja de color y tantas marcas como el número del piso, junto a cada puerta
   for(let k=1;k<=PT.NF;k++){const y=ptY(k);pyCara("lac","s",m0-0.125,h0,h1,y+1.0,y+1.12,C.azul);for(let i=0;i<k;i++)pyCara("lac","s",m0-0.127,h0+1.9+i*0.22,h0+2.02+i*0.22,y+1.45,y+1.95,C.azul);}
   alit(0xffd6a0,pyX(-46),4,pyZ(-49),0.35);

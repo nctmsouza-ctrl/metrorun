@@ -7,6 +7,7 @@ const zInfo=v=>{const z=Z_MEDIDA[v]||[2.6,1];return{speed:z[0],sc:z[1],h:1.8};};
 const zModel=v=>v==="ariete"?arieteModelo():v==="sudario"?sudarioModelo():JEFX[v].modelo();
 const zAttack=e=>{if(e.zm)e.zm.atk=0.5;};
 function zAnimate(e,dt,speed){
+  if(e.zm.frena>0&&e.pes&&!SIN_DIBUJO){const q=pegaTiempo(e,dt);if(enRed)e.pes.t+=dt-q;dt=q;} // un golpe fuerte la deja clavada un instante (pegada-vista.js)
   if(SIN_DIBUJO)e.zm.atk=Math.max(0,e.zm.atk-dt);
   else if(e.ari)arieteAnima(e,dt,speed);
   else if(e.sud)sudarioAnima(e,dt);

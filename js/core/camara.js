@@ -38,7 +38,8 @@ function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Ma
 function animarCuerpo(s,K,dt,inp,pos,propio){
   const hv=Math.hypot(s.vx,s.vz),player=K.player;K.animT+=dt;
   if(propio){s.sqv+=(1-s.sq)*180*dt;s.sqv*=Math.max(0,1-14*dt);s.sq+=s.sqv*dt;} // el de los demás llega desde el servidor
-  const lento=(s.sigilo||s.camina)&&hv<3.4;
+  s.lentoT=hv>0.3&&hv<(s.pasea?2.7:2.4)&&Math.abs(s.acc)<4&&!s.sliding?(s.lentoT||0)+dt:0;s.pasea=s.lentoT>0.1; // sostiene un paso lento sin haberlo pedido (la gente, alguien muy cargado): camina, no trota despacio
+  const lento=(s.sigilo||s.camina||s.pasea)&&hv<3.4;
   if(hv>(lento?0.25:0.8)&&!s.sliding){
     const om=lento?ritmoSigilo(hv,K):parkourRitmo(ritmoPaso(hv,s.acc),hv,K);s.omS=(s.omS||om)+(om-(s.omS||om))*Math.min(1,16*dt);s.phase+=dt*s.omS;
     const paso=Math.floor((s.phase-PASO0)/Math.PI); // cada media vuelta apoya un pie
@@ -67,7 +68,7 @@ function animarCuerpo(s,K,dt,inp,pos,propio){
   else if(!hasIn)s.runT=Math.max(0,(s.runT||0)-dt*1.5);
    if(Math.abs(s.cutS||0)>1.1)s.runT=Math.max(0,(s.runT||0)-dt*0.9);} // frenar o cortar fuerte reinicia la fase de arranque
   if(ragCuerpo(s,hv,dt,K,pos)){trajeFisica(K,dt);return;}
-  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);poseCharacter(s,hv,dt,inp,K);pieReposo(dt,hv,s,K);pasoRumbo(K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));gestoManos(K,false);}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
+  caidoCuerpo(s,hv,dt,K);rumboPies(s,hv,dt,K);parkourAnda(s,hv,dt,K);reposoAntes(dt,hv,s,K,reposoFrena(s,hv,inp,propio));golpeAnda(s,dt,K,propio);poseCharacter(s,hv,dt,inp,K);golpePone(s,K);pasoRumbo(K);pieReposo(dt,s,K);if(propio){retroCuerpo(K);conBombeo(()=>poseArma(s,hv,dt,K));gestoManos(K,false);}else poseArma(s,hv,dt,K);footIK(dt,hv,s,K);parkourSuelo(s,K);ragVuelve(K,dt);trajeFisica(K,dt);
 }
 function animate(dt,inp){
   const s=st,hv=Math.hypot(s.vx,s.vz);
@@ -251,7 +252,7 @@ function updCamera(dt,inp){
   const baseFov=FP?78:lerp(CONFIG.mundo.campoVision,CONFIG.mundo.campoVisionInterior||70,camInt);
   const tf=AR.mira?armaInfo().mira:lerp(baseFov,baseFov*0.74,AR.ap)+(1-AR.ap)*(CARR.fov+(s.dashT>0?6:0));cam.fov+=(tf-cam.fov)*Math.min(1,(AR.ap>0?14:6)*dt);
   if(Math.abs(camera.fov-cam.fov)>0.02){camera.fov=cam.fov;camera.updateProjectionMatrix();}
-  retroCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira||introCine());
+  retroCamara();danoCamara();updFpArma(dt,hv);trajeMira(AR.ap,FP||!!AR.mira||introCine());
 }
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;

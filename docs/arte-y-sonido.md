@@ -6,7 +6,9 @@ Noche lluviosa, materiales mate y gastados, sin neón. La luz viene de cinta ref
 ## Interfaz
 Letrero de metro para lo que se lee; lona y cinta para lo que se toca. Cada pieza aparece solo cuando importa (`CONFIG.pantalla`). Base en `css/estilo.css` y HUD en `css/hud.css`.
 
-**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`.
+**Pantalla de inicio (2026-12-24, por jugar):** detrás del menú está el andén real de PM-01, dibujado con el motor de la partida: llega el tren y la cuadrilla queda a contraluz (`js/juego/inicio-escena.js`, números en `CONFIG.pantalla.inicio`). El menú es una línea de metro sin cajas (`css/inicio.css`, letra Barlow Condensed en `css/letra/`). Prueba: `node tests/regresion.js inicio vocacion` (`SIN_GPU=1` donde no haya tarjeta de video).
+
+**Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); el lugar sale bajo el minimapa al llegar y se va; al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista lo que dice `tableroMuestra` y cuenta lo demás en un renglón. Prueba: `tests/pantalla.js`.
 
 ## Modelos
 Solo Blender por script, sin servicios pagados: `tools/blender/`. Después, `npm run modelos` o `npm run trajes <nombre>`. Comandos en `tecnico.md`.
@@ -30,6 +32,9 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 
 ## Acabado general (2026-12-22, por jugar)
 - **Sin foto no es liso:** todo material sin textura lleva grano, manchas y aspereza dispareja solo (`js/core/acabado.js`); `m.userData.liso=true` lo evita. Cajas hechas por código: `cajaBisel(w,h,d)`, no `BoxGeometry`; hormigón roto: `rocaGeo`.
+- **Asfalto mojado (2026-12-24, por jugar):** la calzada brilla a manchas: su rugosidad sale de `img/tex/asfalto-rough.webp` y el número que manda es el de `suelos-fotos.js` (0.55), no el de `nivel.js`. Para poner una foto en una textura de `derivePBR` se usa `texFoto` (`texturas.js`): cambiarle solo `image` falla en la tarjeta y la foto no se ve.
+- **De noche adentro (2026-12-24, por jugar):** lo que entra por ventanales es `CONFIG.cielo.luz.nocheAdentro`. Una luz de `alit` con `.noche=1` alumbra solo a esa hora (pisos quemados de la torre médica). Un color bajo 0x484440 se ve negro aun con linterna.
+- **Reflector de PM-01** (`BALIZA` en `ciclo-aire.js`, `CONFIG.mundo.foco`): marca la base desde todo Maipú; de día casi no se ve.
 - **Suelos encimados:** `ACAB_CAPA` dice cuál queda debajo; un suelo nuevo se agrega ahí.
 - **Sombras:** la fina (personas y objetos) llega a unos 60 m; la de la ciudad sigue hasta 340 m (`CONFIG.mundo.sombraLejos`, luz negra `sunF`, `sombras.js`).
 - **Reflejos:** `js/core/entorno.js` rehace el cielo reflejado cada cuarto de hora del juego.
@@ -72,6 +77,8 @@ La base está hecha por código (`js/core/audio.js`; las armas, en `js/core/audi
 Audios grabados (ElevenLabs, 2026-12-21, por escuchar): `sonidos mobs/` son los originales de Matías; `python tools/sonidos.py` los recorta, empareja y deja en `modelos/sonidos/` (ambas carpetas fuera del repositorio, solo en su PC). `js/core/audio-muestras.js` los toca: volúmenes y qué sonido usa cuál en `MUE_SFX`; ambientes en `mueLugar`. Sin la carpeta, suena lo hecho por código. Prueba: `node tests/audios.js`. Para sumar uno: déjalo en `sonidos mobs/` y agrégalo en la tabla `FX` del script.
 
 Sonidos libres (CC0, 2026-12-22, por escuchar): el quejido del jugador al recibir un golpe (voz de mujer u hombre según el personaje, desde 4 de daño), machete, hacha y rifle .308. Van en el repositorio, en `modelos/sonidos-libres/` con su `CREDITOS.md`; los arma `python tools/sonidos_libres.py`. Si `sonidos mobs/` trae uno del mismo nombre, manda el de Matías.
+
+De dónde viene cada sonido (2026-12-24, por escuchar, mejor con audífonos): `js/core/audio-lugar.js`. `sfx(k,{v,en:criatura})` o `audDesde(lugar,f)` lo ponen a la izquierda o a la derecha, más opaco si está atrás o tras un muro; un sonido en varios tiempos usa `audLuego` y no `setTimeout`. Los ambientes van a `AUD_FONDO`, que baja solo con cada aviso de ataque y cada tiro propio (`audBaja`). Todo sonido nuevo de una criatura lleva `en`. Números en `CONFIG.oido`. Medir: `node tools/tester/oido.js <carpeta>` graba las peleas en .wav y entrega decibeles; la prueba es `tests/sensacion.js`.
 
 Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
 

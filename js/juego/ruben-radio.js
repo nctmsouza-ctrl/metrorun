@@ -162,13 +162,13 @@ function rubenRadioNueva(){
 /* ---- las primeras misiones las da él, por radio ---- */
 const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
-function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
+function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}if(!RESCV.p.on||oficioEsta("medica")||rubenEmpezo())rubenDice("salida_base");rubenAsigna();}} // la primera vez va derecho a Catalina: los filtros vienen después
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
 function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno», la Cámara de Bombeo y Elisa
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
-    rubenDice("asigna_torre");rubenDice("rumbo_torre");
+    rubenDice("asigna_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
   else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
@@ -196,7 +196,8 @@ function rubenPaso(dt){ // en cada cuadro en la superficie, desde updAvanzadas
   const R=RUBEN_RADIO;rubenJefes();rubenAtento(dt);
   if(R.inicio>0&&(R.inicio-=dt)<=0)rubenSalida(); // la partida empieza en la calle: ahí da la primera misión
   if(R.dichas.has("entra_torre")&&R.dichas.has("piso6")||!rubenCampana()||rubenTorreGanada())return;
-  const k=rubenPiso(st);if(k===null)return;
+  const k=rubenPiso(st);
+  if(k===null){if(R.dichas.has("asigna_torre")&&!rubenEmpezo()&&Math.hypot(st.x-AVZ.C.x,st.z-AVZ.C.z)<120)rubenDice("rumbo_torre");return;} // ya van llegando al mall: el encargo del café va aparte de la misión
   rubenDice("entra_torre");
   if(k===6)rubenDice("piso6");
 }

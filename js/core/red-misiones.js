@@ -13,7 +13,7 @@ const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
 const MIS_CAJAS=[]; // las barricadas son las mismas cajas para todas las salas: antes de simular una se ponen como ella las tiene
 function misionesServidor(){
   torreSinLuz=()=>!!MISR.torre&&MISR.torre.fase!==2&&!habCorriente();
-  torreLuz=()=>MISR.torre?.luz||"";
+  torreLuz=()=>MISR.torre?.luz||"";torreTrancada=()=>MISR.torre?.asc==="tranca";torreBaja=()=>!!MISR.torre&&avzAscPiso(MISR.torre)>0;
   torreHueco=k=>{if(tpCaptura)tpCaptura.hueco=k;};
 }
 // g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que tiene sentido)
@@ -24,6 +24,7 @@ function misionesGuardadas(g){
     for(const q of [...C.fusibles,...C.baterias])if(voc(t.hechos?.[q.id]))r.torre.hechos[q.id]=t.hechos[q.id];
     for(const k of ["arriba","adentro","afuera"])if(voc(t.autores?.[k]))r.torre.autores[k]=t.autores[k];
     if(avzGanada(r.torre)){if(LUZ_LADOS.includes(t.luz))r.torre.luz=t.luz;r.torre.enf=t.enf===true;}
+    if(r.torre.fase===2)r.torre.asc=t.asc==="tranca"?"tranca":"abre";
     const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
     if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
   }
@@ -35,6 +36,7 @@ function misionesNuevas(g){
   g=misionesGuardadas(g);
   const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
+  if(AVZ_.torre.ascensor){const [x,z,w,h]=avzAscVano();m.torre.ascCaja=MIS_CAJAS.asc||(MIS_CAJAS.asc=addBox(x,0,z,w,h,0.12,"b"));}
   return m;
 }
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
@@ -42,6 +44,7 @@ function misionesPoner(w,dt){
   const m=w.mis;
   MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
+  avzAscCaja(m.torre);
   avanzadaSegura(m.torre);
   estanqueFlota(m.estanque,dt);
 }
@@ -52,6 +55,7 @@ function misionLugar(m,que,id){
     if(que==="fusible"){const q=C.fusibles.find(f=>f.id===id);return q&&{x:q.x,y:C.techo,z:q.z,r:2.4};}
     if(que==="bateria"){const q=C.baterias.find(f=>f.id===id),p=q&&avzBateria(MISR.torre,q);return p&&{x:p.x,y:p.y,z:p.z,r:2.4};}
     if(que==="acceso"){const q=C.accesos.find(f=>f.id===id);return q&&{x:q.x,y:0.17,z:q.z,r:q.r};}
+    if(que==="ascensor")return C.ascensor&&{x:C.ascensor.x,y:0.17,z:C.ascensor.z,r:2.6};
     if(que==="tablero"||que==="bitacora"||que==="voto")return{...C[que==="voto"?"tablero":que],y:0.17,r:2.4};
   }else if(m==="estanque"){const p=Object.hasOwn(EV_P,que)&&EV_P[que];return p&&{...p,r:2.2};}
   return null;
@@ -116,7 +120,7 @@ function redPasoMisiones(w,js,dt){
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
-    for(const e of ev.resc)if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.xp=misionXP(RESC_PM,RSC_.xp,js);}
+    for(const e of ev.resc)if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.da=rescTrae(m.resc,w.alijo,e.o)||undefined;e.xp=misionXP(RESC_PM,RSC_.xp,js);}
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
     const h=EQ_.hoyo;
     for(const e of ev.torre)if(e.t==="vencido")e.xp=misionXP(AVZ_.torre,AVZ_.torre.xp,js);
@@ -132,7 +136,7 @@ function misionesFoto(m,alijo,bultos,hum){
   const t=m.torre,e=m.estanque;
   m.texto={
     alijo:JSON.stringify(alijo),bultos:JSON.stringify(bultosFoto(bultos)),com:JSON.stringify(comFoto(hum)),
-    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
+    torre:JSON.stringify({fase:t.fase,vencido:t.vencido,jefe:!!t.jefe,hechos:t.hechos,autores:t.autores,leida:t.leida,escondites:t.escondites,sueltas:t.sueltas,cargas:[...t.cargas],vidas:t.accesos.map(c=>Math.ceil(c.vida)),arranque:Math.round(t.arranque*10)/10,nOla:t.nOla,luz:t.luz,enf:t.enf,asc:t.asc,votos:[...t.votos],votoT:Math.ceil(t.votoT)}),
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),

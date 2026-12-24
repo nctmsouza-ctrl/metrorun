@@ -21,5 +21,7 @@ prueba('soloAlLado', `sala(); J[0].st.x += 9; const a = elige(J[0], 'torre'); J[
 prueba('seGuarda', `sala(); const g = s => alijoNuevo({ stock: {}, sigue: s }).sigue, r = [g('estanque'), g('r:medica'), g('z:__proto__'), g('x:medica'), g(7), g(undefined)]; A.sigue = 'torre'; W.mis.torre.fase = 2; W.mis.torre.vencido = true; r.push(sigue()); return { ok: JSON.stringify(r) === JSON.stringify(['estanque', 'r:medica', undefined, undefined, undefined, undefined, 'r:medica']), r };`);
 // parado al borde del mando: no tapa el paso y se llega a usarlo
 prueba('sePuedeLlegar', `const t = TAB_, b = PMR.cajas.filter(b => b.x1 > t.x - 0.35 && b.x0 < t.x + 0.35 && b.z1 > t.z - 0.35 && b.z0 < t.z + 0.35 && b.y1 > t.y + 0.4 && b.y0 < t.y + 1.7), T = PMR.cajas.some(b => Math.abs((b.x0 + b.x1) / 2 - t.pie.x) < 0.01 && Math.abs((b.z0 + b.z1) / 2 - t.pie.z) < 0.01); return { ok: !b.length && T, b, T };`);
+// a la vista: lo que se puede hacer y una sola de las que faltan; la Cámara de Bombeo espera al conductor, salvo que ya la hayan elegido
+prueba('noTodasDeGolpe', `sala(); const T = L(), M = tableroMuestra(A, T), ids = M.map(q => q.id); A.sigue = 'estanque'; const e = tableroMuestra(A, L()).some(q => q.id === 'estanque'); A.sigue = ''; return { ok: M.length <= 6 && M.length < T.length && M.filter(q => q.estado === 'falta').length === 1 && ids.includes('r:medica') && !ids.includes('estanque') && e, todas: T.length, ids, e };`);
 console.log(fallas ? `${fallas} prueba(s) del tablero fallaron` : 'tablero OK');
 process.exit(fallas ? 1 : 0);

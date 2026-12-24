@@ -59,6 +59,8 @@ const CONFIG = {
     cadenciaSprint: 4.7,   // pasos por segundo a velocidad tope (lo que falta lo pone el largo de la zancada)
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
+    caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
+    talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
@@ -109,13 +111,33 @@ const CONFIG = {
     cantante: { tronco: 0.78, inclina: 0.04, punta: 0.15, zancada: 0.06, brazos: 0.22, hombros: 0.45, arranque: 0.45, pasosArranque: 0.15, bajaArranque: 0.05, bajaGiro: 0.05, bajaFreno: 0.07, ladea: 0.18, frena: 0.18, resorte: 9.5, caida: 0.13 }
   },
 
+  /* ---- De pie (solo dibujo; js/juego/personajes-reposo.js). [mín, máx] en segundos ---- */
+  reposo: {
+    peso: [5, 11],         // cada cuánto pasa el peso a la otra pierna
+    pasa: 2.6,             // qué tan rápido lo pasa
+    mira: [0.9, 3.6],      // cuánto deja la vista en un punto antes de mirar a otro
+    gira: 0.65,            // rad: hasta dónde mira a cada lado
+    cabeza: 7,             // qué tan rápido gira la cabeza
+    atiende: 0.75,         // parte del tiempo que la gente mira al jugador si lo tiene cerca
+    cerca: 4,              // m: desde qué distancia lo mira
+    gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
+    dura: [1.6, 2.8],      // cuánto dura
+    respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
+    frena: 3,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
+    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s) y cuánto se levanta (m)
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+  },
+
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
   sigilo: {
     tecla: "KeyZ",         // no usar Control: Ctrl+W cierra la pestaña del navegador
     camina: {              // 1.er toque: erguido y lento
       vel: 2.5,            // m/s. Sobre 2,6 las piernas ya no alcanzan a caminar: tendrían que trotar
       cadencia: 3.4,       // pasos por segundo a esa velocidad
-      cadera: 0.742,       // m: altura de la cadera (de pie son 0,79)
+      rodilla: [0.12, 0.3, 0.12, 0.55], // rad: cuánto va doblada la rodilla que carga: al pisar, al recibir el peso, a mitad del paso y al despegar. La altura de la cadera sale de aquí
+      delante: 0.6,        // qué parte del paso queda delante de la cadera al pisar
+      cuelga: 0.12,        // cuánto tarda el pie en levantar la punta después de despegar (0 a 1 del tramo en el aire)
       levanta: 0.035,      // m: cuánto sube el pie en cada paso
       brazos: 0.36,        // rad: cuánto bracean
       sonido: 0.45         // volumen de la pisada (1: como al trotar)
@@ -140,7 +162,8 @@ const CONFIG = {
     inicio: { x: 24, y: 0.01, z: 12 }, // donde apareces (y reapareces) en Plaza de Maipú
     nivelMax: 80,                  // el último traje se gana aquí
     maxPersonajes: 6,              // cuántos guarda cada persona en su navegador (personajes-guardados.js)
-    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = xpBase + xpPorNivel × nivel
+    xpBase: 30, xpPorNivel: 15,    // XP para subir de nivel = (xpBase + xpPorNivel × nivel) × (xpPeso[0] + xpPeso[1] × nivel)
+    xpPeso: [1.6, 0.12],           // cada nivel cuesta más que el anterior: unas 5 criaturas al principio, 8 en el 10, 15 en el 30 y 33 en el 80 (antes, 3 siempre)
     vidaBase: 100, vidaPorNivel: 8,
     energiaBase: 100, energiaPorNivel: 3,
     danoPorNivel: 0.07             // +7 % de daño por cada nivel
@@ -426,18 +449,18 @@ const CONFIG = {
     // sale: por dónde llegan las Pesadillas
     quienes: {
       // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
-      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
+      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 7, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
         paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
         zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
-        // titulo y dice: lo que lee quien la encuentra · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
+        // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
         pistas: [
-          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
+          { id: "farmacia", x: -16.6, y: 1.18, z: -160, giro: 1.57, papel: ["Se acabó", "el oxígeno.", "Me lo llevo", "al TEATRO,", "por el costado.", "     C.D."], sangre: [[-15.7, 0.15, -160], [-11, 0.15, -159.2], [4, 0.15, -159.4], [20, 0.15, -175]], txt: "LEER LA RECETA", titulo: "RECETA, LETRA DE DOCTORA",
             dice: "Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. C. Desrosiers.",
             ruben: "Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines. Se entra por el costado, por Chacabuco." },
-          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
+          { id: "teatro", x: 60.8, y: 0.99, z: -186.4, giro: 0, papel: ["aguanta", "CITY POINT", "consultas", "arriba"], sangre: [[67.2, 0.2, -177.3], [67, 0.2, -179.3], [60.1, 0.2, -179.6], [60.2, 0.2, -181.6], [60.7, 0.2, -185.4]], txt: "MIRAR LAS VENDAS", titulo: "SU CREDENCIAL, ESCRITA POR ATRÁS",
             dice: "Le cambié las vendas. Todavía aguanta. Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.",
             ruben: "La doctora pasó por los camarines. Iba a City Point por un cilindro, a las consultas de arriba de las tiendas." },
-          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
+          { id: "escala", x: -31.31, y: 1.5, z: -99.6, giro: 1.57, muro: 1, papel: ["TRANCADO.", "Si todavía", "piensa, suba", "por el patio", "de comidas.", "Último piso."], sangre: [[-13.7, 0.15, -116], [-13.7, 0.15, -106], [-16.5, 0.15, -102.8], [-24.5, 0.15, -102.4], [-27.7, 0.15, -99.6], [-30.9, 0.15, -99.6]], txt: "LEER EL PAPEL", titulo: "PAPEL PEGADO CON CINTA",
             dice: "Tranqué la escala por dentro. Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. Golpee despacio.",
             ruben: "La doctora trancó la escala de City Point. Hay que subir por las comidas. Está en el último piso, donde guardan los insumos." }],
         // lo mismo con otras palabras, si llevan rato sin avanzar: [sin pistas, con la primera, con la segunda, con la tercera]
@@ -453,7 +476,13 @@ const CONFIG = {
           ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
           ["apretados", -56, 19.9, -119.5], ["atrasado", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
         pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
-        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Hora de muerte, la que diga su reloj. Ya. Caminen ustedes adelante, yo los sigo." },
+        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
+        // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego
+        // dura: s hasta que parte · miedo: cuánto aguanta agachada con una Pesadilla encima, de lo normal · da: lo que deja en el alijo al llegar · casa: lo que dice en PM-01
+        adios: { voto: 20, r: 15, titulo: "¿QUÉ HACEMOS CON SU PACIENTE?", ahora: "Está terminando con su paciente. Decidan al lado de ella.",
+          dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
+          hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
+          aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
         ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
@@ -740,6 +769,7 @@ const CONFIG = {
     cabeza: 2,          // multiplicador de daño en la cabeza
     pinturaDano: 1.1,   // daño que recibe un enemigo marcado con pintura
     sueltaProb: 0.6,    // probabilidad de que un enemigo deje munición (los jefes, siempre)
+    sinBalas: 0.45,     // s después del último tiro sin reserva en que el arma cambia sola
     ayudaPunteria: 0.1, // radianes: disparando sin apuntar, cuánto ayuda a acertar al enemigo más cercano a la mira
     derribo: 1.3        // s en el suelo si lo golpeas con el tubo justo después de un sprint
   },
@@ -837,6 +867,13 @@ const CONFIG = {
     // al ganar la torre médica la sala vota a dónde va la luz. seg: s para votar desde el primer voto · vuelve: m de la enfermería a los que se enciende
     // avenida: r: m en que los focos de Pesadillas tienen de noche solo "quedan" de lo normal · calma: m sin hordas ni bultos de la noche · faroles: z de cada uno, en los pilares del mall
     luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
+    // el ascensor de la torre médica: al volver la corriente baja solo, lleno. parte: s de corriente hasta que se mueve · cada: s por piso · trae: cuántas, y cuántas más por compañero
+    // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan al desenchufar la primera y la segunda batería
+    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 },
+      altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
+      baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
+      abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vas a tener que trepar por el hueco." },
+    despierta: { n: [1, 2], tipo: "atrasado", lejos: 8, dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)
@@ -929,7 +966,14 @@ const CONFIG = {
     barraJefe: true,        // línea fina con la vida y el nombre del jefe, solo mientras pelea
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
-    aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    aparece: { vida: 5, vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    inicio: { // el andén detrás del menú (js/juego/inicio-escena.js), en metros de la estación
+      portada: { desde: [3.2, -19.6, -49], mira: [6.6, -19.9, -70], fov: 34, lado: 0.14, abre: 1.2 }, // lado: cuánto se corre la imagen a la derecha, para el menú · abre: desenfoque de lo que está fuera de foco
+      elige: { desde: [0.15, 1.15, 4.5], mira: 0.95, fov: 32, lado: -0.03, abre: 4 }, // desde: respecto del elegido · mira: altura
+      tren: { desde: -128, z: -74, dura: 9 }, // entra desde el túnel y frena
+      luz: { tren: 0xffe0ae, haz: 6, contra: { color: 0xffd39a, portada: 0.85, elige: 0.32, largo: 12 }, frente: { color: 0xa9c4e8, portada: 1.5, elige: 1.3, largo: 14 } },
+      cine: 1 // cuánto del acabado de la cinemática lleva
+    },
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },
@@ -1063,6 +1107,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     luz: {
       ambienteDia: 1.25, cieloDia: 0.85, solDia: 1.05, // de noche valen 0,95 · 0,5 · 0,72 (más lunaExtra)
       lunaExtra: 0.15,         // cuánto más fuerte alumbra la luna en plena noche
+      nocheAdentro: 0.8,       // de noche, lo que entra por ventanales y lucarnas: sin esto un piso quemado se ve negro entero
       ambienteNoche: 0.08,     // luz pareja de más en plena noche: que lo oscuro se alcance a leer
       farolNoche: 1.15,        // cuánto más calientan faroles y fuegos en plena noche
       ambienteAdentro: 0.4, cieloAdentro: 0.25, // de más, bajo techo con lucarna o ventanales
@@ -1088,6 +1133,42 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     marca: 0.28       // s que se ve la señal en la mira
   },
 
+  /* ---- De dónde viene cada sonido y qué se oye por encima de qué (js/core/audio-lugar.js) ---- */
+  oido: {
+    lado: 0.8,         // cuánto se va al parlante de ese lado (1 = todo)
+    agudos: 18000, aire: 38, piso: 500, // Hz que llegan de cerca · m en que el aire se come los agudos · Hz que siempre quedan
+    atras: 0.6,        // cuánto se opaca lo que está a la espalda
+    muro: 0.22, muroVol: 0.7, // agudos y volumen que pasan un muro
+    canales: 28, sigue: 2.5,  // lugares a la vez · s que un sonido sigue a su criatura
+    aviso: 1.6, avisoCerca: 28, avisoBaja: 0.35, // aviso de ataque: cuánto más fuerte, desde cuántos m y a cuánto baja el ambiente mientras
+    avisoCodigo: { ruge: 2, grunido: 3.2, plastico: 4, frenazo: 2.2, skid: 4.5, cruje: 4.5, valvula: 3, inhalan: 2.2, aleteo: 4, monedas: 3, cut: 3.5, queja: 2.5 } // lo mismo sin grabación: los hechos por código salen muy bajos
+  },
+
+  /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
+  pelea: {
+    recibe: {
+      golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
+      tiembla: 0.55, cabeceo: 0.07, giro: 0.06, ladeo: 0.09, // sacudida y giros de la vista en el máximo (rad)
+      apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
+      sordo: 0.7       // desde qué fuerza (0 a 1) se tapan los oídos un momento
+    },
+    cuerpo: {          // cómo lo acusa el cuerpo en tercera persona (personajes-golpe.js)
+      dobla: 0.55,     // rad: cuánto cede el tronco con el golpe más fuerte
+      apuntando: 0.5,  // cuánto queda de eso al apuntar
+      corre: 0.16,     // m que se corre la cadera por cada rad que cede el tronco
+      hunde: 0.07,     // m que aflojan las rodillas
+      levanta: 3,      // m/s hacia arriba desde los que se considera que lo botaron
+      cae: 0.17,       // m que se hunde al caer después de que lo botaron
+      tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
+    },
+    pega: {
+      fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
+      queja: 0.4,      // probabilidad de que se queje con un golpe chico
+      frena: 0.06, frenaMata: 0.05, clava: 0.05, // s que se quedan clavados la criatura herida, la que muere y el fierro en la mano
+      voz: { apretados: 0.92, atrasado: 1.05, balon: 0.72, sirena: 0.98, dearriba: 1.1, jauria: 1.18, manoteo: 1.18, camilla: 0.85, horapunta: 0.5 } // tono de cada una: más bajo, más grave
+    }
+  },
+
   /* ---- Cómo acusan los golpes las Pesadillas y los jefes (js/juego/golpes-vista.js). Solo dibujo, menos "tropieza", que también detiene ---- */
   golpes: {
     activo: true,
@@ -1101,6 +1182,18 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     filo: ["machete", "hacha"], // cortan aunque peguen menos
     trozos: 10,       // cuántos quedan a la vez
     dura: 14          // s que quedan en el suelo
+  },
+
+  /* ---- Peso y atención de las Pesadillas (js/juego/pesadillas-peso.js). Solo dibujo ---- */
+  pesadillaPeso: {
+    dobla: 0.03,      // rad que se inclina hacia adentro por cada m/s y rad/s de curva
+    arranca: 0.02,    // rad que se echa adelante al acelerar, o atrás al frenar, por cada m/s²
+    tope: 0.24,       // rad: lo más que se inclina
+    tuerce: 0.1,      // cuánto entra el pecho a la curva antes que la cadera
+    enAtaque: 0.35,   // cuánto queda de todo esto mientras ataca: el aviso se tiene que leer igual
+    ve: 30, nota: 14, // m: hasta dónde sigue con la vista a quien persigue · y desde cuándo mira aunque no lo persiga
+    gira: 1.1,        // rad: lo más que da vuelta la cabeza
+    rapida: 6         // qué tan rápido la mueve
   },
 
   /* ---- Cuerpo suelto al morir o caer (js/juego/personajes-ragdoll.js). Solo dibujo ---- */
@@ -1132,7 +1225,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)
     lodPantalla: [0.13, 0.05],
     // luz en espacio lineal (tools/three/luz.js). 1 = la misma claridad con que se escribió cada luz. relleno: luz pareja de la sombra · sol: sol y luna · punto: faroles, fuegos y ampolletas (puntoMetro: bajo tierra, donde se juntan muchas) · foco: linterna y haces · inicio: los de la pantalla de inicio · aire: más alto, lo lejano se lava menos
-    luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8, inicio: { relleno: 1.8, sol: 1, punto: 2.2, foco: 0.75 } },
+    luzLineal: { aire: 1.5, luces: { relleno: 0.75, sol: 1, punto: 1, foco: 0.3 }, puntoMetro: 3.8 },
     colorNiebla: 0x0b1622,
     densidadNiebla: 0.0025,  // bruma azul de noche adentro del mapa: da profundidad (a 100 m vela un 6 %; a 300 m, un 43 %)
     // muro de niebla tóxica en los límites del mapa (js/core/niebla.js): afuera de estos rectángulos se espesa rápido
@@ -1168,7 +1261,6 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     calidad: "alto",         // calidad con que parte quien nunca la cambió en el panel (tecla T)
     resolucion: "nativa",    // "nativa" = un punto de imagen por cada punto del monitor (nítido en 2K); o el alto en puntos: 1080, 720, 540, 270
     resolucionMax: 2560*1440, // tope de puntos en "nativa": en un monitor 4K se dibuja como 2K y se agranda
-    resolucionMenu: 1920*1080, // tope de puntos del menú
     sombraLejos: { lado: 340, cada: 50 }, // m: hasta dónde llega la sombra de la ciudad (la fina, con personas y objetos, llega a unos 60) · cada cuántos m de camino se rehace
     reflejoDifuso: 0.3, // cuánto del cielo reflejado cuenta como luz pareja (la mayor parte ya la ponen cielo.luz y el relleno)
     // sombra de contacto (js/core/contacto.js): rincones, bases de muebles y el suelo bajo cada persona
@@ -1188,6 +1280,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       linterna: 0.008, linternaLargo: 24,   // fuerza y largo del haz (m)
       punto: 0.014, halo: 14, tapada: 0.2   // faroles, fuegos y ampolletas: fuerza, radio del halo (m) y cuánto queda cuando un muro tapa la luz
     },
+    // reflector de PM-01 (ciclo-aire.js): m, opacidad de noche y de día, cuánto se inclina (radianes) y qué tan rápido · engorda: m desde donde se ensancha para no perderse de lejos
+    foco: { ancho: 26, alto: 200, color: 0xbfd8e6, noche: 0.8, dia: 0.45, barre: 0.16, vel: 0.22, engorda: 110 },
     // luz que rebota (js/core/rebote.js). curva: qué tan rápido oscurece al alejarse de ventanas y puertas (1 real; menos, más claro) · piso: luz pareja que queda en el rincón más hondo
     // fuerza: cuánto alumbra lo rebotado · abierto: cuánto se apaga el rebote al aire libre, que ya tiene su luz · pareja: lo que queda de la luz pareja del metro
     rebote: {

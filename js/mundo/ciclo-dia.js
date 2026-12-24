@@ -53,7 +53,7 @@ const CICLO=(function(){
   }
   // luz pareja de la hora sobre la del barrio (zA, zH, zG: updZone), estando adentro (ci 1) o afuera (0)
   function parejaDe(ci,adentro,a,h){const E=estado,fuera=1-ci+adentro,d=E.dia*fuera,t=E.tarde*fuera,n=E.noche*fuera,L=C.luz;
-    a.color.copy(zA).lerp(AMB_NOCHE,0.6*n).lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);a.intensity=lerp(0.95,0.28,ci)+L.ambienteNoche*n+(L.ambienteDia-0.95)*d+L.ambienteAdentro*E.dia*adentro;
+    a.color.copy(zA).lerp(AMB_NOCHE,0.6*n).lerp(AMB_DIA,d).lerp(AMB_TARDE,0.6*t);a.intensity=lerp(0.95,0.28,ci)+L.ambienteNoche*n+(L.ambienteDia-0.95)*d+(L.ambienteAdentro*E.dia+L.nocheAdentro*E.noche)*adentro;
     h.color.copy(zH).lerp(CIELO_DIA,d);h.groundColor.copy(zG).lerp(SUELO_DIA,d);h.intensity=lerp(0.5,0.14,ci)+(L.cieloDia-0.5)*d+L.cieloAdentro*E.dia*adentro;}
   const pA={color:new THREE.Color(),intensity:0},pH={color:new THREE.Color(),groundColor:new THREE.Color(),intensity:0},rgb=(c,k)=>[c.r*k,c.g*k,c.b*k];
   const pareja=(ci,c=claro)=>{parejaDe(ci,ci*c,pA,pH);return [rgb(pA.color,pA.intensity),rgb(pH.color,pH.intensity),rgb(pH.groundColor,pH.intensity)];}; // pareja, del cielo y del suelo
@@ -74,7 +74,7 @@ const CICLO=(function(){
     const paso=Math.PI/180,az=Math.round(Math.atan2(E.sombra[2],E.sombra[0])/paso)*paso,el=Math.round(Math.asin(E.sombra[1])/paso)*paso;
     LUZ_DIR.set(Math.cos(el)*Math.cos(az),Math.sin(el),Math.cos(el)*Math.sin(az)).multiplyScalar(80);
     // de día los faroles, sus haces y charcos de luz casi no se notan
-    if(typeof LP!=="undefined")for(const p of LP)if(!(p.src&&p.src.in))p.l.intensity*=(1-0.65*d)*lerp(1,L.farolNoche,n);
+    if(typeof LP!=="undefined")for(const p of LP){if(!(p.src&&p.src.in))p.l.intensity*=(1-0.65*d)*lerp(1,L.farolNoche,n);else if(p.src.noche)p.l.intensity*=E.noche;} // noche: la que entra por una ventana, solo a esa hora
     const brillo=Math.round((1-0.75*d)*50)/50;
     if(brillo!==brilloAntes&&typeof MATB!=="undefined"){
       brilloAntes=brillo;

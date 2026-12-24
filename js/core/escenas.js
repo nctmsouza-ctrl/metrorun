@@ -442,9 +442,6 @@ window.createSceneManager = function createSceneManager({
     minimap(c, cx, cz, playerState) {
       const o = metroBase ? metroBase.origin : { x: 44, z: -52.4 };
       const isBase = !metroBase || metroBase.zone === "base";
-      const zName = metroBase && metroBase.zone === "mezz" ? "GALERÍA"
-        : metroBase && metroBase.zone === "platform" ? "ANDÉN"
-        : "BASE PM-01";
       const S = metroBase && metroBase.real ? 1.2 : 2.4;
       const sx = (wx) => cx + (wx - playerState.x) * S;
       const sz = (wz) => cz + (wz - playerState.z) * S;
@@ -476,20 +473,16 @@ window.createSceneManager = function createSceneManager({
       c.fillStyle = MAPA.ocre;
       for (const pt of metroPoints) {
         if (Math.abs(pt.y - playerState.y) > 3) continue;
-        c.fillRect(sx(pt.x) - 3, sz(pt.z) - 3, 6, 6);
+        c.fillRect(sx(pt.x) - 1.5, sz(pt.z) - 1.5, 3, 3);
       }
-      c.fillStyle = MAPA.papel;
-      c.font = "600 condensed 13px Bahnschrift,'Arial Narrow',sans-serif";
-      c.textAlign = "center";
-      c.fillText(zName, 70, 15);
       c.save();
       c.translate(cx, cz);
       c.rotate(-playerState.face + Math.PI);
-      c.fillStyle = MAPA.ocre;
+      c.fillStyle = MAPA.papel;
       c.beginPath();
-      c.moveTo(0, 5);
-      c.lineTo(-3.5, -3);
-      c.lineTo(3.5, -3);
+      c.moveTo(0, 6);
+      c.lineTo(-4, -4);
+      c.lineTo(4, -4);
       c.closePath();
       c.fill();
       c.restore();
@@ -523,6 +516,8 @@ window.createSceneManager = function createSceneManager({
   applyAtmosphere(active);
 
   return {
+    // dibujar otra escena sin entrar a ella: ni avisos, ni guardado, ni mover a nadie (la pantalla de inicio mira el andén)
+    mirar(id, dibuja) { const antes = active; active = registry.get(normalizeId(id)); try { dibuja(); } finally { active = antes; } },
     get active() { return active; },
     get current() { return active ? active.id : "superficie"; },
     get renderScene() { return active ? active.scene : scene; },

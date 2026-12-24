@@ -32,7 +32,7 @@ const GS={version:1,key:"cv_gs_v1",
   load(){try{const d=JSON.parse(localStorage.getItem(this.key)||"null");return d&&d.v===this.version?d:null;}catch(e){return null;}},
   clear(){try{localStorage.removeItem(this.key);}catch(e){}}};
 const CJ_=CONFIG.jugador;
-const need=l=>CJ_.xpBase+CJ_.xpPorNivel*l;
+const need=l=>Math.round((CJ_.xpBase+CJ_.xpPorNivel*l)*(CJ_.xpPeso[0]+CJ_.xpPeso[1]*l));
 const hpMax=(pg=prog)=>CJ_.vidaBase+CJ_.vidaPorNivel*(pg.lvl-1);
 const enMax=(pg=prog)=>CJ_.energiaBase+CJ_.energiaPorNivel*(pg.lvl-1);
 const dmgMul=()=>1+CJ_.danoPorNivel*(prog.lvl-1);

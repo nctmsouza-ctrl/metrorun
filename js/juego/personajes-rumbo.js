@@ -30,6 +30,7 @@ function pasoIdaVuelta(paso,f,dur,at){
 const _ruQ=new THREE.Quaternion(),_ruA=new THREE.Quaternion(),_ruT=new THREE.Quaternion(),_ruE=new THREE.Euler(0,0,0,"YXZ"),_ruV=new THREE.Vector3();
 function pasoRumbo(K){
   const R=K.rumbo,{hips,spine,chest,legL,legR}=K;
+  for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0); // lo que giró el tobillo en el cuadro anterior no se arrastra
   if(!R||R.w<0.01||Math.abs(R.e*R.w)<0.02){spine.rotation.y=0;return;}
   const e=R.e*R.w,tope=CONFIG.carrera.caderaLado,cad=tope*Math.tanh(e*0.75/tope),pie=cad+(e-cad)*0.45,incl=hips.rotation.x;
   // entra de a poco: girando con la cámara, e cruza el mínimo de un cuadro a otro, y las piernas saltaban entre el paso recto (ladeado con la cadera) y este

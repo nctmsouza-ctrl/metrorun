@@ -19,7 +19,7 @@
 <div id="stage">
   <canvas id="c"></canvas>
   <div id="cross"><i></i><i></i><i></i><i></i><i></i></div>
-  <canvas id="mm" width="140" height="140"></canvas>
+  <canvas id="mm" width="140" height="140"></canvas><div id="mmLugar" class="t"></div>
   <div id="bigmap"><canvas id="bm"></canvas><div id="bmh">M · cerrar &nbsp;|&nbsp; rueda · zoom &nbsp;|&nbsp; arrastrar · mover &nbsp;|&nbsp; R · foto de referencia &nbsp;|&nbsp; C · centrar</div></div>
   <div id="uf">
     <p><span>VIDA</span><span id="hpt"></span></p>
@@ -27,8 +27,8 @@
     <div class="bar sta"><i id="sta"></i></div>
   </div>
   <div id="skills"><div id="sks"></div></div>
-  <div id="help" class="t"><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b> mover · <b data-t="Space">ESPACIO</b> saltar ×2 (+dirección: lateral, diagonal, voltereta atrás) · <b data-t="ShiftLeft">SHIFT</b> sprint · <b data-t="KeyC">C</b> deslizar · <b data-t="KeyZ">Z</b> caminar · otra vez, agacharse · otra, normal · <b>Rueda</b>/<b data-t="KeyV">V</b> cámara<br><b data-t="KeyE">E</b> interactuar · <b data-t="KeyI">I</b> mochila · <b data-t="KeyH">H</b> botiquín · <b data-t="KeyF">F</b> (mantener) cambiar filtro · <b>Clic</b>/<b data-t="Digit1">1</b> disparar · <b>clic der.</b> apuntar · <b data-t="KeyR">R</b> recargar · <b data-t="KeyX">X</b> cambiar arma · <b data-t="KeyG">G</b> lanzables (mantén clic y suelta) · <span id="ayudaHab"></span> · <b>Esc</b> cerrar menú<br><b>Mando Xbox:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</div>
-  <div id="keys" class="t"><b>F1</b> controles · <b data-t="KeyE">E</b> usar · <b data-t="KeyI">I</b> mochila · <b data-t="KeyH">H</b> botiquín · <b id="teclaFiltro" data-t="KeyF">F</b> filtro · <b data-t="KeyL">L</b> linterna · <b data-t="KeyY">Y</b> pasar munición · <b data-t="KeyM">M</b> mapa · <b data-t="KeyK">K</b> habilidades y teclas · <b data-t="KeyT">T</b> ajustes</div>
+  <div id="help"><section><h3>Moverse</h3><p><span><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b></span>Mover</p><p><span><b data-t="Space">ESPACIO</b></span>Saltar; dos veces, doble salto o voltereta</p><p><span><b data-t="ShiftLeft">SHIFT</b></span>Correr a fondo</p><p><span><b data-t="KeyC">C</b></span>Deslizarse</p><p><span><b data-t="KeyZ">Z</b></span>Caminar, agacharse, normal</p><p><span><b>Rueda</b> <b data-t="KeyV">V</b></span>Cámara</p></section><section><h3>Pelear</h3><p><span><b>Clic</b> <b data-t="Digit1">1</b></span>Disparar</p><p><span><b>Clic der.</b></span>Apuntar</p><p><span><b data-t="KeyR">R</b></span>Recargar</p><p><span><b data-t="KeyX">X</b></span>Cambiar arma</p><p><span><b data-t="KeyG">G</b></span>Lanzable: mantén clic y suelta</p></section><section><h3>Sobrevivir</h3><p><span><b data-t="KeyE">E</b></span>Usar</p><p><span><b data-t="KeyH">H</b></span>Botiquín</p><p><span><b data-t="KeyF">F</b></span>Cambiar filtro (mantener)</p><p><span><b data-t="KeyL">L</b></span>Linterna</p><p><span><b data-t="KeyY">Y</b></span>Pasar munición</p></section><section><h3>Ventanas</h3><p><span><b data-t="KeyI">I</b></span>Mochila</p><p><span><b data-t="KeyM">M</b></span>Mapa</p><p><span><b data-t="KeyK">K</b></span>Habilidades y teclas</p><p><span><b data-t="KeyT">T</b></span>Ajustes</p><p><span><b>F1</b></span>Cerrar esta ayuda</p></section><p id="ayudaHab"></p><p id="ayudaMando"><b>Mando:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</p></div>
+  <div id="keys" class="t"><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b> mover · <b data-t="Space">ESPACIO</b> saltar · <b data-t="ShiftLeft">SHIFT</b> correr · <b data-t="KeyE">E</b> usar · <b data-t="KeyI">I</b> mochila · <b id="teclaFiltro" data-t="KeyF">F</b> filtro · <b>F1</b> todos los controles</div>
   <div id="toast"></div>
   <div id="recogido"></div>
   <div id="radio" hidden><b id="radioQuien" class="cinta"></b><p><span id="radioDicho"></span><span id="radioFalta"></span></p></div>
@@ -61,12 +61,10 @@
   </div>
   <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
   <div id="start" class="cargando">
-    <canvas id="vista"></canvas>
+    <div id="vista"></div>
     <div id="inicioVelo"></div>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inicioGasto" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 6.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
     <div id="carga" role="status" data-partes="0"><h1>METRORUNNERS</h1><p id="cargaDice">Bajando el juego…</p><div class="bar"><i id="cargaBarra"></i></div><p id="cargaNota">La primera vez tarda más. No recargues la página.</p></div>
     <div id="menuInicio">
-      <p class="linea"><i>PM<br>01</i>Plaza de Maipú</p>
       <h1>METRORUNNERS</h1>
       <nav aria-label="Menú">
         <button type="button" id="continueBtn" hidden><b>Continuar</b><small id="continueDonde"></small></button>
@@ -372,6 +370,7 @@
 <script src="js/juego/personajes.js"></script>
 <script src="js/juego/personajes-anim.js"></script>
 <script src="js/juego/personajes-rumbo.js"></script>
+<script src="js/juego/personajes-reposo.js"></script>
 <script src="js/juego/primera-cuerpo.js"></script>
 <script src="js/juego/personajes-parkour.js"></script>
 <script src="js/juego/personajes-sigilo.js"></script>
@@ -382,6 +381,7 @@
 <script src="js/juego/zataques.js"></script>
 <script src="js/juego/particulas.js"></script>
 <script src="js/core/audio.js"></script>
+<script src="js/core/audio-lugar.js"></script>
 <script src="js/core/audio-armas.js"></script>
 <script src="js/core/audio-muestras.js"></script>
 <script src="js/juego/estado.js"></script>
@@ -399,6 +399,8 @@
 <script src="js/juego/taller.js"></script>
 <script src="js/juego/armas.js"></script>
 <script src="js/juego/retroceso.js"></script>
+<script src="js/juego/dano-vista.js"></script>
+<script src="js/juego/personajes-golpe.js"></script>
 <script src="js/juego/armas-piezas.js"></script>
 <script src="js/juego/armas-recarga.js"></script>
 <script src="js/juego/gestos.js"></script>
@@ -475,7 +477,9 @@
 <script src="js/juego/minijuegos-vista.js"></script>
 <script src="js/juego/avanzadas-vista.js"></script>
 <script src="js/juego/luz-vista.js"></script>
+<script src="js/juego/avanzadas-ascensor.js"></script>
 <script src="js/juego/golpes-vista.js"></script>
+<script src="js/juego/pegada-vista.js"></script>
 <script src="js/juego/jefes-piel.js"></script>
 <script src="js/juego/jefe-ariete-vista.js"></script>
 <script src="js/juego/jefe-ariete-anim.js"></script>
@@ -484,6 +488,7 @@
 <script src="js/juego/manos-jefes.js"></script>
 <script src="js/juego/jefe-tendido-vista.js"></script>
 <script src="js/juego/jefe-ahogado-vista.js"></script>
+<script src="js/juego/pesadillas-peso.js"></script>
 <script src="js/juego/pesadillas-poses.js"></script>
 <script src="js/juego/pesadillas-polillas.js"></script>
 <script src="js/juego/pesadillas-vista.js"></script>
@@ -495,6 +500,7 @@
 <script src="js/juego/humanos-vista.js"></script>
 <script src="js/juego/estanque-vista.js"></script>
 <script src="js/juego/rescates-vista.js"></script>
+<script src="js/juego/rescates-escena.js"></script>
 <script src="js/juego/calle-vista.js"></script>
 <script src="js/juego/rescates-rastro-vista.js"></script>
 <script src="js/juego/topos-vista.js"></script>

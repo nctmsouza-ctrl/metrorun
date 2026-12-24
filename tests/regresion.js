@@ -13,7 +13,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function abrir(b, url = URL) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); if (!/[?&]prueba/.test(url)) await p.waitForTimeout(1500);
+  // SIN_GPU=1: en una máquina sin tarjeta de video el andén del menú tarda segundos por cuadro; se revisa todo menos el dibujo
+  if (process.env.SIN_GPU) await p.addInitScript(() => { const f = () => { try { vistaPrevia.compila = true; } catch (e) { requestAnimationFrame(f); } }; requestAnimationFrame(f); });
+  await p.goto(url, { timeout: 90000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); if (!/[?&]prueba/.test(url)) await p.waitForTimeout(1500);
   return { p, errs };
 }
 
@@ -428,32 +430,35 @@ const PRUEBAS = {
     const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
-  // pantalla de inicio: la escena 3D de la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,
+  // pantalla de inicio: el andén de PM-01 con la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,
   // Volver regresa a la portada y al empezar a jugar la escena se apaga
   async inicio(b) {
-    const { p, errs } = await abrir(b); await p.waitForTimeout(1200);
+    const { p, errs } = await abrir(b); await p.waitForFunction(() => Object.keys(vistaPrevia.cuerpos).length === 8);
     const portada = await p.evaluate(() => [vistaPrevia.viva, vistaPrevia.cubre, vistaPrevia.fase, Object.keys(vistaPrevia.cuerpos).length, !!vistaPrevia.perro, $('start').dataset.fase].join());
     await p.screenshot({ path: path.join(OUT, 'inicio-portada.png') });
-    await p.click('#irSolo'); await p.click('#elige .ingeniero'); await p.waitForTimeout(1500);
-    const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.L[1] - C.s.z).toFixed(2), +(V.L[1] - V.s.z).toFixed(2)].join(); });
+    await p.click('#irSolo'); await p.click('#elige .ingeniero');
+    const quietos = () => p.waitForFunction(() => vistaPrevia.salto > 0 && Object.values(vistaPrevia.cuerpos).every(C => C.s.vz === 0 && [0, 1.15].includes(+(C.s.z - C.L[1]).toFixed(2)))); await p.waitForTimeout(300); await quietos();
+    const paso = await p.evaluate(() => { const C = vistaPrevia.cuerpos.ingeniero, V = vistaPrevia.cuerpos.veterinario; return [vistaPrevia.fase, vistaPrevia.elegida, +(C.s.z - C.L[1]).toFixed(2), +(V.s.z - V.L[1]).toFixed(2)].join(); });
     // de cerca queda solo la elegida; el perro, solo con el veterinario; y de pie los pies no se arrastran
     const solos = () => p.evaluate(() => Object.values(vistaPrevia.cuerpos).filter(C => C.K.player.visible).map(C => C.id).join('+') + (vistaPrevia.perro.visible ? '+perro' : ''));
     const espera = t => p.waitForFunction(t => Object.values(vistaPrevia.cuerpos).filter(C => C.K.player.visible).map(C => C.id).join() === t, t);
     await espera('ingeniero'); const sinPerro = await solos();
     await p.click('#elige .veterinario'); await espera('veterinario'); const conPerro = await solos(); await p.click('#elige .ingeniero'); await espera('ingeniero');
     const pies = await p.evaluate(() => { let peor = 0; const w = new THREE.Vector3();
-      for (const v of Object.keys(vistaPrevia.LUGAR)) { const K = iniciarPose(crearCuerpo(v)), s = Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0 }); let a = null;
+      for (const v of Object.keys(vistaPrevia.LUGAR)) { const K = iniciarPose(crearCuerpo(v)), s = Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0 }); const a = [null, null];
         for (let k = 0; k < 900; k++) { animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, s, false); if (k < 60) continue; K.player.updateMatrixWorld(true);
-          const q = [K.legL.an, K.legR.an].flatMap(g => g.getWorldPosition(w).toArray()); a = a || q; q.forEach((n, i) => { peor = Math.max(peor, Math.abs(n - a[i])); }); } }
+          // al cambiar de pierna levanta el pie y da un paso: eso vale. Apoyado (a menos de 3 mm de su altura) no se corre ni se hunde
+          [K.legL.an, K.legR.an].forEach((g, i) => { const q = g.getWorldPosition(w).toArray(); if (a[i] && q[1] - a[i][1] > 0.003) { a[i] = [0, a[i][1], 0, 1]; return; }
+            if (!a[i] || a[i][3]) a[i] = [q[0], a[i] ? a[i][1] : q[1], q[2], 0]; q.forEach((n, j) => { peor = Math.max(peor, Math.abs(n - a[i][j])); }); }); } }
       return +peor.toFixed(4); });
     const f0 = await p.evaluate(() => vistaPrevia.s.face); await p.mouse.move(640, 400); await p.mouse.down(); await p.mouse.move(760, 400, { steps: 6 }); await p.mouse.up();
     const giro = await p.evaluate(f0 => vistaPrevia.s.face - f0, f0);
     await p.screenshot({ path: path.join(OUT, 'inicio-elige.png') });
-    await p.click('#eligeVolver'); await p.waitForTimeout(1200);
-    const vuelta = await p.evaluate(() => [vistaPrevia.fase, $('menuInicio').hidden, $('elige').hidden, +(vistaPrevia.cuerpos.ingeniero.L[1] - vistaPrevia.cuerpos.ingeniero.s.z).toFixed(2)].join());
+    await p.click('#eligeVolver'); await p.waitForFunction(() => Math.abs(vistaPrevia.cuerpos.ingeniero.s.z - vistaPrevia.cuerpos.ingeniero.L[1]) < 0.001);
+    const vuelta = await p.evaluate(() => [vistaPrevia.fase, $('menuInicio').hidden, $('elige').hidden, +Math.abs(vistaPrevia.cuerpos.ingeniero.s.z - vistaPrevia.cuerpos.ingeniero.L[1]).toFixed(2)].join());
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(300);
-    const juega = await p.evaluate(() => [started, vistaPrevia.viva, vistaPrevia.cubre, !!vistaPrevia.r, prog.voc].join()); await p.close();
-    const ok = !errs.length && sinPerro === 'ingeniero' && conPerro === 'veterinario+perro' && pies < 0.005 && portada === 'true,true,portada,6,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
+    const juega = await p.evaluate(() => [started, vistaPrevia.viva, vistaPrevia.cubre, !!vistaPrevia.grupo.parent, prog.voc].join()); await p.close();
+    const ok = !errs.length && sinPerro === 'ingeniero' && conPerro === 'veterinario+perro' && pies < 0.005 && portada === 'true,true,portada,8,true,portada' && paso === 'elige,ingeniero,1.15,0' && giro > 1 && vuelta === 'portada,false,true,0' && juega === 'true,false,false,false,ingeniero';
     return { ok, portada, paso, sinPerro, conPerro, pies, giro: +giro.toFixed(2), vuelta, juega, errores: errs };
   },
   // techos: parado en la azotea de un edificio (dentro del pretil) se está afuera, con luz de exterior y lluvia; en la planta baja y en un piso intermedio del mismo edificio, adentro
@@ -488,9 +493,16 @@ const PRUEBAS = {
         return { cielo: +(l / (d.length / 4)).toFixed(3), sol: +sunL.intensity.toFixed(2), niebla: +scene.fog.density.toFixed(4) };
       });
     }
+    // las luces de ventana (noche:1) solo alumbran de noche, y el reflector de PM-01 apunta a la base y de noche se ve más que de día
+    Object.assign(r, await p.evaluate(() => {
+      const l = LP[0], s0 = l.src, i0 = l.l.intensity, a = {}; l.src = { in: 1, noche: 1 };
+      for (const [n, h] of [['noche', 1], ['dia', 13]]) { CICLO.ponerHora(h); l.l.intensity = 1; CICLO.aplicar(1); a[n] = +l.l.intensity.toFixed(2); updBaliza(); a['foco_' + n] = +BALIZA.material.opacity.toFixed(2); }
+      l.src = s0; l.l.intensity = i0; const c = camera.position, u = Math.atan2(BALIZA.position.x - c.x, BALIZA.position.z - c.z) - Math.atan2(BALIZA_XZ.x - c.x, BALIZA_XZ.z - c.z);
+      return { ventana: a, apunta: Math.abs(Math.sin(u)) < 0.01 };
+    }));
     Object.assign(r, await p.evaluate(() => ({ luna: 0.72 * (1 + CONFIG.cielo.luz.lunaExtra), bruma: CONFIG.mundo.densidadNiebla })));
     await p.close();
-    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol;
+    const ok = !errs.length && r[13].cielo > r[1].cielo * 2 && r[13].cielo < 0.85 && Math.abs(r[1].sol - r.luna) < 0.02 && r[1].niebla === r.bruma && r[13].niebla < r[1].niebla && r[19.5].sol < r[13].sol && r.ventana.noche > 0.9 && r.ventana.dia < 0.05 && r.ventana.foco_noche > r.ventana.foco_dia && r.apunta;
     return { ok, r, errores: errs };
   },
   // dirección del WebSocket: cifrada y sin puerto por https (túnel de Cloudflare), y con el puerto de npm start para una IP a secas
@@ -1154,13 +1166,13 @@ const PRUEBAS = {
       const R = RUBEN_RADIO, voces = () => [RADIO.va, ...RADIO.cola].filter(Boolean).map(m => m.voz).join(), vacia = () => { RADIO.cola.length = 0; radioAbrir(null); }, a = AVZ.a;
       AVZ.C.guarda = 'torreMedica'; AVZ.prueba = false; let piso = null; rubenPiso = () => piso; // la escena chica no trae la torre médica: se hace como si estuviera
       const videos = Object.values(R.vids).filter(v => !v.falla).length, muda = !CONFIG.radio.vozRuben && Object.values(R.vids).every(v => v.muted && v.loop);
-      vacia(); rubenRadioNueva(); const antes = voces() === ''; rubenPaso(5.1); const parte = voces() === 'salida_base,asigna_torre,rumbo_torre';
+      vacia(); rubenRadioNueva(); const antes = voces() === ''; rubenPaso(5.1); const parte = voces() === 'salida_base,asigna_torre';
       const holo = document.getElementById('rubenHolo'), rad = document.getElementById('radio');
       holo.style.transition = 'none'; const q = holo.getBoundingClientRect(), w = rad.getBoundingClientRect(), S = document.getElementById('stage').getBoundingClientRect();
       const tapa = ['uf', 'skills', 'mm', 'redInfo', 'arma', 'bossbar', 'keys'].filter(id => { const o = document.getElementById(id)?.getBoundingClientRect(); return o && o.width && q.left < o.right && o.left < q.right && q.top < o.bottom && o.top < q.bottom; });
       const lugar = !holo.hidden && q.bottom <= w.top && w.top - q.bottom < 20 && q.width < S.width * 0.16 && !tapa.length;
-      rubenSalida(); const unaVez = voces() === 'salida_base,asigna_torre,rumbo_torre';
-      radio('X', 'Corta.', '#ff5060'); const corta = RADIO.va.texto === 'Corta.' && !R.va && voces() === ',salida_base,asigna_torre,rumbo_torre';
+      rubenSalida(); const unaVez = voces() === 'salida_base,asigna_torre';
+      radio('X', 'Corta.', '#ff5060'); const corta = RADIO.va.texto === 'Corta.' && !R.va && voces() === ',salida_base,asigna_torre';
       vacia(); R.dichas.clear(); rubenDice('salida_base'); updRadio(0.5); const escribe = RADIO.dicho.textContent.length === 20 && R.vids.salida_base.muted && (videos ? R.vids.salida_base : R.foto).style.display === '';
       vacia(); for (const v of Object.values(R.vids)) v.falla = true; R.dichas.delete('piso6'); rubenDice('piso6'); const sinVideo = R.foto.style.display === '' && R.va === 'piso6'; vacia();
       R.dichas.delete('piso6'); piso = 0; rubenPaso(0.1); piso = 6; rubenPaso(0.1); const torre = voces() === 'entra_torre,piso6'; vacia();

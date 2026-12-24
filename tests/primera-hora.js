@@ -29,5 +29,8 @@ prueba('elPacienteCabe', `const P=RSC_.quienes.medica,q=P.paciente;for(const u o
 prueba('losJefesEsperanACatalina', `const T=CONFIG.jefeTendido.zona,S=CONFIG.jefeSudario.plaza,R=[],sale=(casa,lvl)=>{const q=[];for(const [f,Z] of [[tendidoNoche,T],[sudarioNoche,S]]){sala(2);w.hora=23.5;js[1].prog.lvl=lvl;if(casa)w.mis.resc.q.medica.f=RESC_FASE.casa;for(const j of js)en(j,(Z.x0+Z.x1)/2,0,(Z.z0+Z.z1)/2);
     for(let i=0;i<60;i++)redEnMundo(w,js,()=>f(0.1));q.push(w.enemigos.filter(e=>e.ten||e.sud).length);}return q.join();};
   R.push(sale(false,12),sale(true,2),sale(false,RSC_.jefesDesde));return{ok:R.join(" ")==="0,0 1,1 1,1",R};`);
+// subir de nivel cuesta cada vez más: en la primera salida (unas 30 criaturas y el rescate) no se pasa del 7, y el 80 sigue estando al alcance
+prueba('nivelesConPeso', `const mata=(pg,n)=>{for(let i=0;i<n;i++)sumarXP(pg,xpEnemigo({lvl:pg.lvl},pg));return pg.lvl;},pg={lvl:1,xp:0},R={};mata(pg,30);sumarXP(pg,RSC_.xp);R.salida=pg.lvl;const q={lvl:1,xp:0};let n=0;for(const l of [10,30,80]){while(q.lvl<l){mata(q,1);n++;}R[l]=n;}
+  return{ok:R.salida>=5&&R.salida<=7&&R[10]>45&&R[10]<90&&R[30]>200&&R[30]<400&&R[80]<2000,R};`);
 console.log(fallas ? `${fallas} prueba(s) de la luz fallaron` : 'luz OK');
 process.exit(fallas ? 1 : 0);

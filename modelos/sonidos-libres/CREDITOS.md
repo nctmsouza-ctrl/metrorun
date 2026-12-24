@@ -12,3 +12,15 @@ Los archivos de esta carpeta son versiones recortadas, mezcladas y filtradas de 
 | `hacha` | [Gore Impact - "LOT OF HEART"](https://freesound.org/s/641046/) | magnuswaker |
 | `quejidoHombre` | [Medium Male Pain Grunts](https://freesound.org/s/610998/) | unfa |
 | `quejidoMujer` | [FemaleGrunt1.wav](https://freesound.org/s/464675/), [FemaleGrunt2.wav](https://freesound.org/s/464674/), [FemaleGrunt3.wav](https://freesound.org/s/464673/) | BranndyBottle |
+
+## La pelea (2026-12-24)
+
+También **CC0 1.0**, revisada en cada página el 2026-12-24. Recortados, mezclados, filtrados y bajados de tono con `tools/sonidos_combate.py`.
+
+| En el juego | Original | Autor |
+|---|---|---|
+| `carneBala`, `carneFuerte`, `golpeRecibe`, `cuerpoCae` | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney |
+| `carneBala`, `carneFuerte` | [40 wet towel club/pound/hit/attack sounds](https://opengameart.org/content/40-wet-towel-clubpoundhitattack-sounds) | qubodup |
+| `cuerpoCae` | [12 wet towel hitting/falling/punching floor sounds](https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds) | qubodup |
+| `hueso` | [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music |
+| `dolorMob`, `muereMob` | [Medium Male Pain Grunts](https://freesound.org/s/610998/), el mismo del quejido, mucho más grave | unfa |

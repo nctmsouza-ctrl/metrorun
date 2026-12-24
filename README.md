@@ -16,3 +16,4 @@ Entrada `index.html`; juego en `js/core`, `js/mundo` y `js/juego` (scripts clás
 
 ## Créditos
 Texturas del metro a partir de fotos de Wikimedia Commons: autores y licencias en `img/tex/metro/CREDITOS.md`.
+Letra del menú: Barlow Condensed (Jeremy Tribby), licencia SIL OFL 1.1 en `css/letra/LICENCIA-OFL.txt`.

@@ -1,87 +1,103 @@
-/* Pantalla de inicio: portada sobre la escena 3D de la cuadrilla (js/juego/inicio-escena.js) y elección de vocación.
-   Se carga después de game.css y solo retoca lo de #start. Sin neón: negro hollín, ocre de señalética y la bruma pálida de afuera. */
-#start{background:linear-gradient(90deg,rgba(10,11,10,.96),rgba(10,11,10,.75));overflow:hidden}
-#vista{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:default;touch-action:none}
-#start[data-fase=elige] #vista{cursor:grab}
-#start[data-fase=elige] #vista:active{cursor:grabbing}
-/* velo: oscurece la izquierda para el texto, viñeta y grano de película */
-#inicioVelo{position:absolute;inset:0;pointer-events:none;transition:opacity .8s;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.2'/%3E%3C/svg%3E"),
-    radial-gradient(120% 95% at 62% 42%,transparent 38%,rgba(4,5,4,.72) 100%),
-    linear-gradient(90deg,rgba(6,7,6,.9) 0%,rgba(6,7,6,.62) 24%,rgba(6,7,6,0) 52%),
-    linear-gradient(0deg,rgba(6,7,6,.7) 0%,rgba(6,7,6,0) 26%)}
-#start[data-fase=elige] #inicioVelo{background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .45 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.2'/%3E%3C/svg%3E"),
-    linear-gradient(90deg,rgba(6,7,6,.92) 0%,rgba(6,7,6,.55) 22%,rgba(6,7,6,0) 38%,rgba(6,7,6,0) 60%,rgba(6,7,6,.6) 76%,rgba(6,7,6,.93) 100%),
-    linear-gradient(0deg,rgba(6,7,6,.55) 0%,rgba(6,7,6,0) 22%)}
-/* entrada: todo sale del negro */
-#start::after{content:"";position:absolute;inset:0;background:#050605;pointer-events:none;animation:inicioAbre 1.8s .25s ease-out both}
-@keyframes inicioAbre{to{opacity:0}}
+/* Pantalla de inicio: portada y elección de personaje sobre el andén de verdad (js/juego/inicio-escena.js).
+   Sin cajas ni letreros: la imagen manda, y el menú es una línea de metro con una estación por opción. Ocre = dónde estás. */
+@font-face{font-family:"Barlow Condensed";font-weight:500;font-display:swap;src:url(letra/barlow-condensed-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(letra/barlow-condensed-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(letra/barlow-condensed-700.woff2) format("woff2")}
+#start{--voc:var(--ocre);--titular:"Barlow Condensed",Bahnschrift,"Arial Narrow",sans-serif;--suave:rgb(236 230 214/.68);--hilo:rgb(236 230 214/.26);
+  position:absolute;inset:0;z-index:20;overflow:hidden;color:var(--papel);text-shadow:0 0 .5em rgb(0 0 0/.55)}
+#start [hidden]{display:none!important}
+#start button{padding:0;border:0;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
+/* negro hasta que la estación está lista; después, solo la zona donde se arrastra para girar */
+#vista{position:absolute;inset:0;background:#050605;transition:background-color 1.6s ease-out;touch-action:none}
+#vista.lista{background:#05060500}
+#start[data-fase=elige] #vista{cursor:grab}#start[data-fase=elige] #vista:active{cursor:grabbing}
+/* velo: lo justo para leer */
+#inicioVelo,#inicioVelo::after{position:absolute;inset:0;pointer-events:none;transition:opacity .7s;background:linear-gradient(90deg,rgb(4 6 8/.86),rgb(4 6 8/.6) 20%,rgb(4 6 8/0) 46%)}
+#inicioVelo::after{content:"";opacity:0;background:linear-gradient(270deg,rgb(4 6 8/.9),rgb(4 6 8/.66) 24%,rgb(4 6 8/0) 46%)}
+#start[data-fase=elige] #inicioVelo::after{opacity:1}
 
-/* ---- mientras baja el juego: solo la barra, sin botones que todavía no responden (index.html) ---- */
-#carga{display:none;position:absolute;left:5.5%;bottom:12%;width:30em}
-#start.cargando>#carga{display:block}
-#start.cargando>:is(#menuInicio,#elige){display:none}
-#start.cargando::after{animation:none;opacity:0}
-#carga h1{margin:0 0 .35em;font:400 5em/.95 Impact,"Haettenschweiler","Arial Narrow",sans-serif;letter-spacing:.02em;color:var(--papel)}
-#carga p{margin:0 0 .6em;font-size:1.3em;color:var(--papel)}
-#carga .bar{height:.5em;background:rgba(255,255,255,.12)}
+/* ---- título y línea de metro ---- */
+#start h1{margin:0;font:700 7.4em/.8 var(--titular);letter-spacing:-.005em}
+#menuInicio{position:absolute;inset:7.5% 6% 9%;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}#menuInicio>*{pointer-events:auto}
+#carga{position:absolute;left:6%;bottom:9%}
+#carga{display:none;width:32em}
+#start.cargando>#carga{display:block}#start.cargando>:is(#menuInicio,#elige){display:none}
+#carga p{margin:1.4em 0 .7em;font:500 1.6em/1.2 var(--titular)}
+#carga .bar{height:.2em;background:var(--hilo)}
 #cargaBarra{display:block;width:0;height:100%;background:var(--ocre);transition:width .3s}
-#carga #cargaNota{margin:.8em 0 0;font-size:1.05em;color:var(--polvo)}
+#carga #cargaNota{margin:.8em 0 0;font-size:1.3em;color:var(--suave)}
+#menuInicio nav{position:relative;display:grid;justify-items:start;width:max-content}
+#start #menuInicio nav button{position:relative;display:flex;align-items:baseline;gap:.9em;padding:.42em 1.4em .42em 2.3em;text-align:left;color:var(--suave);transition:color .15s}
+#menuInicio nav b{font:600 2.35em/1 var(--titular);letter-spacing:.005em;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#menuInicio nav small{font:500 1.35em/1 var(--titular);color:var(--suave)}
+/* el tramo que une cada estación con la anterior, y la estación */
+#menuInicio nav button::before{content:"";position:absolute;left:.5em;top:-50%;height:100%;width:.18em;background:var(--hilo)}
+#menuInicio nav button:nth-child(1 of :not([hidden]))::before{display:none}
+#menuInicio nav button::after{content:"";position:absolute;z-index:1;left:.09em;top:50%;width:1em;height:1em;margin-top:-.5em;border-radius:50%;background:#0c0f11;box-shadow:inset 0 0 0 .18em rgb(236 230 214/.55);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#start #menuInicio nav button:is(:hover,:focus-visible,.div-foco){outline:0;color:var(--papel)}
+#menuInicio nav button:is(:focus-visible,.div-foco) b,#menuInicio nav:not(:has(:focus-visible,.div-foco)) button:hover b{transform:translateX(.18em)}
+#menuInicio nav button:is(:focus-visible,.div-foco)::after{background:var(--ocre);box-shadow:none;transform:scale(1.35)}
+#menuInicio nav button:hover::after{box-shadow:inset 0 0 0 .18em var(--papel)}
 
-/* ---- portada: letrero de estación para leer, lona y cinta para tocar ---- */
-#menuInicio{pointer-events:none;padding:5% 0 5% 5.5%;justify-content:space-between}
-#menuInicio>*{pointer-events:auto}
-#menuInicio .linea{display:flex;align-items:center;gap:.8em;margin:0 0 .7em;font:700 condensed 1.25em/1 var(--letrero);letter-spacing:.14em;text-transform:uppercase;color:var(--polvo);animation:inicioSube .9s .5s cubic-bezier(.2,.7,.2,1) both}
-#menuInicio .linea i{display:grid;place-items:center;width:2.5em;height:2.5em;background:var(--ocre);color:var(--tunel);font:700 condensed 1.08em/.95 var(--letrero);letter-spacing:.04em;text-align:center}
-#menuInicio h1{margin:0 auto auto 0;font:400 5em/.95 Impact,"Haettenschweiler","Arial Narrow",sans-serif;letter-spacing:.02em;color:var(--papel);filter:url(#inicioGasto) drop-shadow(0 .03em .12em rgba(0,0,0,.7));animation:inicioSube 1.1s .65s cubic-bezier(.2,.7,.2,1) both}
-@keyframes inicioSube{from{opacity:0;transform:translateY(1.2em)}}
-#menuInicio nav{width:24em;margin:0;gap:.5em;animation:inicioSube 1s .8s cubic-bezier(.2,.7,.2,1) both}
-#start #menuInicio nav button{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.3em 1em;padding:.75em 1.1em;text-align:left;
-  border:1px solid #14150f;border-radius:0;background:var(--tela);box-shadow:inset 0 0 0 .3em #0000,0 .3em .8em #0007;transition:transform .16s}
-#menuInicio nav b{padding:.16em .5em .12em;font:700 condensed 1.6em/1.1 var(--letrero);letter-spacing:.04em;color:var(--papel)}
-#menuInicio nav small{font-size:1.05em;color:var(--polvo)}
-#start #menuInicio nav button:is(:hover,:focus-visible,.div-foco){transform:translateX(.6em);outline:0}
-#menuInicio nav button:is(:hover,:focus-visible,.div-foco) b{background:var(--tira),#cfc5a8;color:#1c1d19;transform:rotate(-.7deg)}
-#start #menuInicio nav button:is(:focus-visible,.div-foco){box-shadow:inset .3em 0 0 var(--ocre)}
-
-/* ---- elección de vocación: lista a la izquierda, ficha a la derecha y la elegida, de cuerpo entero, al medio ---- */
-#elige{pointer-events:none;padding:3% 4.5%;grid-template:auto 1fr/19em 1fr 26em}
+/* ---- elección de personaje: lista a la izquierda, el elegido al medio, su ficha a la derecha ---- */
+#elige{position:absolute;inset:0;padding:3.4% 6%;display:grid;grid-template:auto minmax(0,1fr)/21em 1fr 31em;gap:1em 2.4em;pointer-events:none}
 #elige>*{pointer-events:auto}
-#elige header h2{font:700 condensed 2.81em/1 var(--letrero);letter-spacing:.08em;color:var(--papel)}
-#start #eligeVolver{border:0;border-left:.3em solid var(--linea);border-radius:0;background:rgba(24,25,23,.85);padding:.55em 1.1em;letter-spacing:.08em;text-transform:uppercase}
-#start #eligeVolver:hover{border-left-color:var(--ocre);background:rgba(58,47,24,.95)}
-#elige legend{font:700 condensed 1.13em/1 var(--letrero);letter-spacing:.1em;text-transform:uppercase;color:var(--polvo);padding-bottom:.9em}
-:is(#eligeLista,#eligeRamas,#eligeTraje) label{border:1px solid #14150f;border-left:.3em solid var(--linea);border-radius:0;background:var(--tela);transition:transform .16s}
-:is(#eligeLista,#eligeRamas) label:hover{background:var(--tela);border-left-color:var(--polvo)}
-#eligeLista label span{font:700 condensed 1.35em/1.1 var(--letrero);letter-spacing:.04em}
-#eligeLista label small{display:block;font:400 .72em/1.3 var(--lectura);letter-spacing:0;color:var(--polvo)}
-#elige label:has(input:checked){border-left-color:var(--voc);background:linear-gradient(rgb(255 255 255/.09),rgb(255 255 255/.09)),var(--tela)}
-#eligeLista label:has(input:checked){transform:translateX(.7em)}
+#elige header{grid-column:1/-1;display:flex;align-items:baseline;gap:1.8em}
+#elige header h2{margin:0;font:700 3.4em/1 var(--titular)}
+#start :is(#eligeVolver,#pjCargar,#eligePj button,#irProbador){font:500 1.45em/1.2 var(--titular);color:var(--suave)}
+#start :is(#eligeVolver,#pjCargar,#eligePj button,#irProbador):hover{color:var(--papel);text-decoration:underline;text-underline-offset:.25em}
+#start #eligeVolver::before{content:"←";margin-right:.45em}
+#start #pjCargar{margin-left:auto}
+#start :is(button,input):is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:.3em}
+#elige fieldset{margin:0;padding:0;border:0;min-width:0}
+#elige legend{padding:0 0 .8em;font:500 1.45em/1 var(--titular);color:var(--suave)}
+#elige input[type=radio]{position:absolute;opacity:0}
+#eligeLista{align-self:center;margin-left:-.5em!important;padding-left:.5em!important;max-height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--hilo) transparent}
+#elige fieldset label{cursor:pointer;color:var(--suave);transition:color .15s}
+#elige fieldset label:hover,#elige label:has(input:checked){color:var(--papel)}
+#eligeLista label{position:relative;display:flex;align-items:center;gap:.9em;padding:.6em .4em .6em 2.3em}
+#eligeLista label::before{content:"";position:absolute;left:.5em;top:-50%;height:100%;width:.18em;background:var(--hilo)}
+#eligeLista label:first-of-type::before{display:none}
+#eligeLista label::after{content:"";position:absolute;z-index:1;left:.09em;top:50%;width:1em;height:1em;margin-top:-.5em;border-radius:50%;background:#0c0f11;box-shadow:inset 0 0 0 .18em rgb(236 230 214/.55);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+#eligeLista label:has(input:checked)::after{background:var(--voc);box-shadow:none;transform:scale(1.35)}
+#eligeLista label img{width:3em;height:3em;border-radius:50%;object-fit:cover;opacity:.75}
+#eligeLista label:has(input:checked) img{opacity:1}
+#eligeLista label span{font:600 1.9em/1.05 var(--titular)}
+#eligeLista label small{display:block;margin-top:.15em;font:500 .7em/1.2 var(--titular);color:var(--suave)}
+#eligeLista label:has(input:is(:focus-visible,.div-foco))::after{box-shadow:0 0 0 .16em #0c0f11,0 0 0 .3em var(--ocre)}
+:is(#eligeRamas,#eligeTraje) label:has(input:is(:focus-visible,.div-foco)){outline:.12em solid var(--ocre);outline-offset:.15em}
+#eligeFicha{grid-column:3;align-self:end}
+#eligeFicha h3{margin:0 0 .16em;font:700 4.2em/.88 var(--titular)}
+#eligeFicha p{margin:.45em 0;font-size:1.4em;line-height:1.45}
+#start #eligeFicha p.sub{font-size:1.18em;line-height:1.38;color:var(--suave)}
+#eligeRamas{display:flex;gap:1.6em}
+#eligeRamas label{display:flex;align-items:center;gap:.5em;padding:.3em 0;border-bottom:.15em solid transparent;font:600 1.5em/1 var(--titular)}
+#eligeRamas label img{width:1.8em;height:1.8em;border-radius:50%}
+#eligeRamas label:has(input:checked),#eligeTraje label:has(input:checked){border-bottom-color:var(--voc)}
 /* trajes: el que falta ganar dice a qué nivel se abre */
-#eligeTraje{display:grid;grid-template-columns:1fr 1fr;gap:.4em}
-#eligeTraje label{position:relative;display:flex;justify-content:space-between;gap:.5em;padding:.35em .7em;cursor:pointer;font-size:1.05em}
-#eligeTraje label:has(:disabled){color:var(--polvo);cursor:default;background:var(--tunel);border-left-color:var(--linea)}
-#start #irProbador{margin-top:.5em;padding:.3em .8em;font-size:1em;border-radius:0}
-#start #irProbador:hover{border-color:var(--polvo)}
-#eligeLista label img{border-radius:0}
-#eligeFicha{grid-column:3;padding:1.2em 1.6em .8em;border-top:.25em solid var(--voc);background:rgba(14,15,14,.72)}
-#eligeFicha h3{font:700 condensed 3.1em/.95 var(--letrero);letter-spacing:.03em;}
-#eligeFicha p{font-size:1.3em}#start #eligeFicha p.sub{font-size:1.05em}
-#start #eligeEntrar{border-radius:0;background:var(--tira),var(--ocre);color:#1c1d19;font:700 condensed 1.7em/1 var(--letrero);letter-spacing:.04em}
-#start #eligeEntrar:hover{background:var(--tira),var(--ocre);filter:brightness(1.12)}
-:is(#redDatos,#eligeComo) input{border-radius:0}
-#elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font-size:.95em;letter-spacing:.08em;text-transform:uppercase;color:var(--polvo);text-shadow:0 0 .5em #000,0 0 .2em #000}
-@media (prefers-reduced-motion:reduce){#start::after,#menuInicio>*{animation:none}#start::after{opacity:0}}
-#eligeLista{max-height:100%;overflow:auto;padding-right:.8em!important}#elige{grid-template-rows:auto minmax(0,1fr)}
-#eligePj{display:flex;gap:.5em;margin-top:.5em}
-#start :is(#eligePj button,#pjCargar){padding:.3em .8em;font-size:1em;border-radius:0}#start #pjCargar{margin-left:auto}
-#start :is(#eligePj button,#pjCargar):hover{border-color:var(--polvo)}
+#eligeTraje{display:flex;flex-wrap:wrap;gap:.2em 1.3em;margin-top:.5em!important}
+#eligeTraje label{display:flex;align-items:baseline;gap:.45em;padding:.3em 0;border-bottom:.15em solid transparent;font:600 1.5em/1 var(--titular)}
+#start #eligeTraje label:has(:disabled){color:rgb(236 230 214/.42);cursor:default}
+#eligeTraje small{font:500 .8em/1 var(--titular)}
+:is(#redDatos label,#eligeComo){display:block;margin:.6em 0;font:500 1.45em/1.2 var(--titular);color:var(--suave)}
+:is(#redDatos,#eligeComo) input{display:block;width:100%;margin-top:.25em;padding:.3em 0;border:0;border-bottom:.1em solid var(--suave);border-radius:0;background:none;color:var(--papel);font:600 1.25em/1.2 var(--titular);user-select:text}
+#redDatos label{display:flex;align-items:baseline;gap:.8em;white-space:nowrap}#redDatos input{margin-top:0;min-width:0}
+#start :is(#redDatos,#eligeComo) input:is(:focus-visible,.div-foco){outline:0;border-bottom-color:var(--ocre)}
+:is(#redDatos,#eligeComo) input::placeholder{color:rgb(236 230 214/.42)}
+#start #eligeEntrar{width:100%;margin-top:.6em;padding:.5em .8em .6em;background:var(--ocre);color:#14160f;font:700 2.1em/1 var(--titular);text-align:left;text-shadow:none;transition:background-color .15s}
+#start #eligeEntrar::after{content:"→";float:right}
+#start #eligeEntrar:hover{background:#ecc25a}
+#start #redMsg{min-height:1.4em;margin:.6em 0 0;color:var(--ocre);font-size:1.15em}#start #redMsg.mal{color:var(--oxido)}
+#elige::after{content:"Arrastra para girar";grid-column:2;grid-row:2;align-self:end;justify-self:center;pointer-events:none;font:500 1.3em/1 var(--titular);color:var(--papel);text-shadow:0 0 .3em #000,0 0 .9em #000}
+#eligePj{display:flex;gap:1.4em;margin-top:.7em}
+#eligePie{display:grid;justify-items:start;gap:.6em;margin-top:.6em}#start #irProbador{order:1}#tonoMenu{flex-wrap:nowrap;min-width:0}
+#eligeFicha:has(#eligeTraje[hidden]) #tonoMenu{display:none}#stage #tonoMenu label{width:1.4em;height:1.4em;flex:none}
+/* al abrir, título y menú suben apenas */
+:is(#menuInicio,#elige){animation:inicioEntra .5s cubic-bezier(.2,.7,.2,1)}
+@keyframes inicioEntra{from{opacity:0;transform:translateY(.8em)}}
+@media (prefers-reduced-motion:reduce){:is(#menuInicio,#elige){animation:none}}
 /* muestras de color del traje (js/juego/trajes-color.js): menú, Rubén, mochila y probador */
 .tonos{display:flex;flex-wrap:wrap;align-items:center;gap:.35em}
-#eligePie{display:flex;align-items:center;gap:1em;margin-top:.5em}#start #eligePie #irProbador{margin:0;flex:none;order:1;margin-left:auto}#tonoMenu{flex-wrap:nowrap;min-width:0}
-#eligeFicha:has(#eligeTraje[hidden]) #tonoMenu{display:none}#stage #tonoMenu label{width:1.4em;height:1.4em;flex:none}
 #stage .tonos label{position:relative;display:block;width:1.7em;height:1.7em;margin:0;padding:0;border:.14em solid #14150f;border-radius:0;background:var(--tono);cursor:pointer;transform:none}
 #stage .tonos label:hover{border-color:var(--polvo)}#stage .tonos label:has(input:checked){border-color:var(--papel);background:var(--tono);transform:none}
 #stage .tonos label:has(input:is(:focus-visible,.div-foco)){outline:.14em solid var(--ocre);outline-offset:.1em}
