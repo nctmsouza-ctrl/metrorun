@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1383 líneas
+## js/config.js — 136 KB, 1384 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -300,9 +300,9 @@ _luz de día que llega a un punto (0 a 1): entra por la lucarna, los ventanales 
 _dens: piezas por m² de piso_
 `PJ_QUEDA:6` `PJ_CON_CAJA:8` `pjRincon:9` `pjCajaAbierta:12` `PJ_TIRADO:14` `pjRegados:17` `pjGondolaCaida:26` `pjMonton:28` `pjLosaCaida:35` `pjVidrioCalle:39` `pjPasillosSucios:45` `pjEstacCaido:48` `PT_ABRE:51` `PT_HOLLIN:52` `PT_BOTIN:54` `ptCajaEn:55` `ptQuemado:57` `ptClausura:74`
 
-## js/mundo/maipu-pajaritos-interior.js — 24 KB, 187 líneas
+## js/mundo/maipu-pajaritos-interior.js — 25 KB, 190 líneas
 _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
-`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:73` `pjTramo:77` `pjAscensor:87` `pjNucleo:94` `pjEstacionamiento:102` `pjTabiques:122` `pjFrente:130` `pjColumnas:157` `pjMacetero:161` `pjBasurero:163` `pjBanca:164` `pjDecoracion:165` `pjPatioComidas:179`
+`PJ_LOCALES:9` `PJ_SIN_FRENTE:28` `PJ_YT:29` `pjBaranda:76` `pjTramo:80` `pjAscensor:90` `pjNucleo:97` `pjEstacionamiento:105` `pjTabiques:125` `pjFrente:133` `pjColumnas:160` `pjMacetero:164` `pjBasurero:166` `pjBanca:167` `pjDecoracion:168` `pjPatioComidas:182`
 
 ## js/mundo/maipu-pajaritos-escenas.js — 8 KB, 60 líneas
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
@@ -667,6 +667,10 @@ _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta e
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:86`
 
+## js/mundo/cruce-control.js — 5 KB, 44 líneas
+_saco de arena lleno: almohada aplastada con las puntas cosidas. Cae un poco distinto cada vez_
+`cruSaco:7` `cruSacos:16` `cruceControl:20`
+
 ## js/mundo/suelos-fotos.js — 3 KB, 21 líneas
 _la imagen es gris medio y el color del material la oscurece. Sin nada de aspereza la foto se veía negra: el br_
 `SUELO_M:5` `suelosFotos:6`
@@ -748,9 +752,9 @@ _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve
 _lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
 `juntarBufer:5`
 
-## js/mundo/pasillo-acabado.js — 10 KB, 72 líneas
+## js/mundo/pasillo-acabado.js — 11 KB, 77 líneas
 _rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
-`PASA:6` `pasilloAnota:9` `pasilloViste:13` `LUZ:25` `cuelga:66` `escalaViste:69`
+`PASA:6` `pasilloAnota:10` `pasilloViste:14` `LUZ:26` `cuelga:67` `escalaViste:70` `pilarLuz:74`
 
 ## js/mundo/interior-detalle.js — 6 KB, 41 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
