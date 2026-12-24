@@ -52,14 +52,14 @@ function introListos(){
   const L=INT.listo||(INT.listo={i:0,ok:0,de:performance.now(),a:0}),t=performance.now(),d=t-L.a;L.a=t;
   if(L.i<5){if(L.i)introCuaUno(L.i-1);else introCuerpo("el",introElenco().lider,2);L.i++;return false;}
   const G=INT.g,van=[G.el,G.cua0,G.cua1,G.cua2,G.cua3].every(c=>c&&c.K.traje===c.K.trajeQ);L.ok=van&&d<120?L.ok+1:0;
-  return introVideoListo()&&(L.ok>8||t-L.de>12000);
+  return L.ok>8||t-L.de>12000;
 }
 function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   const {K,s}=c;if(K.player.parent!==scene)scene.add(K.player);K.player.visible=true;
   let d=face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,9*dt);s.pface=s.face;
   Object.assign(s,{x,y,z,vx,vz,vy,onGround:!vy,camina:!vy&&Math.hypot(vx,vz)>0&&Math.hypot(vx,vz)<2.6});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
 }
-const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.cara=c.oyo=undefined;c.m0=null;c.K.player.rotation.x=c.K.player.rotation.z=0;c.K.libre=false;}}introMuertesFuera();};
+const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.cara=c.oyo=undefined;c.m0=c.peso=null;c.K.player.rotation.x=c.K.player.rotation.z=0;c.K.libre=false;}}introMuertesFuera();};
 // dónde está el cuerpo del número i: para la cámara
 function introCuaDonde(i,v){const c=INT.g&&INT.g["cua"+i];if(!c)return v;(c.s.inmovil?c.K.spine:c.K.chest).getWorldPosition(v);return v;}
 function introCuadrilla(t,dt){

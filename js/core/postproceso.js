@@ -12,9 +12,9 @@ const qScene=new THREE.Scene(),qCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1),
 2));
 qScene.add(qMesh);
 const rtOpt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false};
-let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtV,rtV2; // rtO: sombra de contacto (contacto.js) · rtV: aire con volumen (haces.js)
+let rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2; // rtD2: barrido de cámara · rtO: sombra de contacto (contacto.js) · rtV: aire con volumen (haces.js)
 // lo que pide una escena: on 0 a 1 · foco en m · abre: cuánto se desenfoca lo que no está en foco (px a 1080)
-const CINE_FX={on:0,foco:5,abre:0,rayo:0,gris:0}; // rayo: 0 a 1, un relámpago que lo aclara todo · gris: cuánto color se pierde, menos el rojo
+const CINE_FX={on:0,foco:5,abre:0,rayo:0,gris:0,barre:0,frio:0}; // rayo: 0 a 1, un relámpago que lo aclara todo · gris: cuánto color se pierde, menos el rojo · barre: 0 a 1, cuánto se barre el fondo cuando la cámara se mueve rápido · frio: 0 a 1, tono de noche aunque sea de día
 // N8AO (viene dentro de vendor/three.min.js): aquí solo calcula la sombra de contacto; la mezcla con la imagen la sigue haciendo matFinal
 let n8=null;
 function n8Prepara(){
@@ -37,13 +37,22 @@ void main(){float c0=coc(vUv);vec3 s=texture2D(t,vUv).rgb;float w=1.;
   if(c0>0.6){for(int i=0;i<32;i++){float f=(float(i)+0.5)/32.;float a=float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*sqrt(f)*c0;vec2 u=vUv+o*px;
     float cs=coc(u),k=smoothstep(0.,1.,cs-length(o)+1.);vec3 c=textureLod(t,u,0.).rgb;k*=1.+2.*smoothstep(1.,3.,dot(c,vec3(.3,.59,.11)));s+=c*k;w+=k;}} // las luces pesan más: discos de lente
   gl_FragColor=vec4(s/w,1.);}`});
+// barrido de cámara para las escenas: cada punto se estira hacia donde estaba en el cuadro anterior; lo que está en foco queda nítido
+const matBarre=new THREE.ShaderMaterial({uniforms:{t:{value:null},tD:{value:null},pInv:{value:new THREE.Matrix4()},antes:{value:new THREE.Matrix4()},foco:{value:5},k:{value:0}},
+  vertexShader:PV,fragmentShader:`uniform sampler2D t,tD;uniform mat4 pInv,antes;uniform float foco,k;varying vec2 vUv;
+vec3 vpos(vec2 uv){float z=textureLod(tD,uv,0.).x;vec4 v=pInv*vec4(uv*2.-1.,z*2.-1.,1.);return v.xyz/v.w;}
+float fondo(float z){return smoothstep(.12,.45,abs(z-foco)/foco);}
+void main(){vec3 p=vpos(vUv);vec4 q=antes*vec4(p,1.);vec2 v=(vUv-(q.xy/q.w*.5+.5))*k*fondo(-p.z);float l=length(v);if(q.w<=0.)v=vec2(0.);else if(l>.035)v*=.035/l;
+  vec3 s=textureLod(t,vUv,0.).rgb;float w=1.;float r=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+  if(l>.0007)for(int i=0;i<12;i++){vec2 u=vUv+v*((float(i)+r)/12.-.5);float f=fondo(-vpos(u).z);s+=textureLod(t,u,0.).rgb*f;w+=f;} // lo que está en foco tampoco mancha al fondo
+  gl_FragColor=vec4(s/w,1.);}`}),_barP=new THREE.Matrix4(),_barA=new THREE.Matrix4();let barHay=false;
 const matFinal=new THREE.ShaderMaterial({uniforms:{
   tD:{value:null},rm:{value:new THREE.Vector2(1,1)},cf:{value:new THREE.Vector2(0.1,1000)},tV:{value:null},aire:{value:0},
   tAO:{value:null},ao:{value:0},film:{value:1},grainAmt:{value:0.038},grainPx:{value:1},
-  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},
+  noche:{value:0},inf:{value:0},tS:{value:null},tB1:{value:null},tB2:{value:null},time:{value:0},bloom:{value:1},bloomStr:{value:0.62},exp:{value:1},grain:{value:1},cin:{value:0},gris:{value:0},ray:{value:0},
   res:{value:new THREE.Vector2(480,270)}
 },vertexShader:PV,
-  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV;uniform float aire;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin,gris;uniform vec2 res;varying vec2 vUv;
+  fragmentShader:THREE.LUZ_GLSL+SUBE_GLSL+`uniform sampler2D tS,tB1,tB2,tAO,tV;uniform float aire;uniform float time,bloom,bloomStr,exp,grain,ao,film,grainAmt,grainPx,inf,noche,cin,gris,ray;uniform vec2 res;varying vec2 vUv;
 float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 // curva de cine (ACES de Narkowicz) sobre la luz en lineal; la escena llega en lineal y pasa a pantalla antes del tono
 vec3 cine(vec3 c){vec3 x=pow(c,vec3(2.2))*1.03;return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),vec3(.4545));}
@@ -71,7 +80,7 @@ void main(){vec2 uv=vUv;vec3 c;
   c=mix(c0,c,film);
   if(cin>0.){float k=dot(c,vec3(.3,.59,.11)),fu=smoothstep(.12,.42,c.r-max(c.g,c.b)),ro=smoothstep(.05,.24,c.r-max(c.g,c.b));   // escena: la arena pierde el amarillo y queda fría; el rojo de las bengalas, no
     vec3 f=mix(c,vec3(k),.5)*mix(vec3(.74,.95,1.2),vec3(1.12,1.,.84),smoothstep(.12,.72,k));c=mix(c,mix(f,c*vec3(1.15,.95,.9),fu),.85*cin);c=mix(c,smoothstep(0.,1.,c),.4*cin);
-    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.95,1.,1.03),gris*cin*(1.-.95*ro));}
+    c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*vec3(.95,1.,1.03),gris*cin*(1.-.95*ro));c*=mix(vec3(1.),vec3(.8,.96,1.2),min(ray*1.4,1.));} // el relámpago es frío
   vec2 q=(uv-.5)*vec2(1.15,1.);float vg=smoothstep(0.35,1.0,length(q)*1.35);c*=1.-vg*(0.36+0.3*cin)*film;
   if(inf>0.)c*=1.-inf*.5*smoothstep(.25,.8,length(q))*(.88+.12*sin(time*2.));
   if(grain>0.5){float gl=clamp(dot(c,vec3(.3,.59,.11)),0.,1.);   // grano de película: más en los medios tonos, 24 cambios por segundo
@@ -141,10 +150,10 @@ function mkRT(w,h,f,prof){
   return rt;
 }
 function resizePost(){
-  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtV,rtV2].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
+  [rtS,rtA1,rtA2,rtB1,rtB2,rtC,rtO1,rtO2,rtD,rtD2,rtV,rtV2].forEach(r=>{if(r){r.depthTexture?.dispose();r.dispose();}});
   const aoN=SIN_DIBUJO?0:aoNivel();
   rtS=mkRT(RW,RH,true,!SIN_DIBUJO); // la profundidad legible sirve a la oclusión y al foco de las escenas
-  rtD=null;
+  rtD=rtD2=null;
   rtO1=rtO2=null;
   if(aoN===3){rtO1=mkRT(RW,RH);n8Prepara();}
   else if(aoN>0){rtO1=mkRT(RW/2,RH/2);rtO2=mkRT(RW/2,RH/2);
@@ -174,10 +183,10 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   const ci=typeof luzInt==="number"?luzInt:0;
   const isMetro=typeof escenas!=="undefined"&&!!escenas?.active?.indoor;
   if(THREE.LUZ){const L=CONFIG.mundo.luzLineal;Object.assign(THREE.LUZ,L.luces);if(isMetro)THREE.LUZ.punto=L.puntoMetro;}
-  const cd=isMetro?0:CICLO.estado.dia*(1-ci); // de día el cielo es claro: que no florezca entero
+  const cd=isMetro?0:CICLO.estado.dia*(1-CINE_FX.frio)*(1-ci); // de día el cielo es claro: que no florezca entero
   matBright.uniforms.thr.value=0.74+0.16*ci+0.14*cd;
   matFinal.uniforms.bloomStr.value=(0.42-0.22*ci)*(1-0.3*cd)*POSTFX.brillo/50; // menos que antes: ahora la escena guarda lo que pasa de blanco y los focos rinden más
-  matFinal.uniforms.noche.value=isMetro?0:CICLO.estado.noche*(1-ci);
+  matFinal.uniforms.noche.value=isMetro?0:Math.max(CICLO.estado.noche,CINE_FX.frio)*(1-ci);
   matFinal.uniforms.film.value=POSTFX.pelicula/100;
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;
   matFinal.uniforms.exp.value=(isMetro?1:(1-0.14*ci-0.05*cd))*(1-0.3*CINE_FX.on+0.5*CINE_FX.rayo); // en una escena, más oscuro: que manden las bengalas
@@ -190,7 +199,11 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   if(CINE_FX.on>0.01&&CINE_FX.abre>0.3&&rtS.depthTexture){ // foco de escena, a media resolución si la pantalla es grande
     if(!rtD)rtD=mkRT(RW,RH,true);matDOF.uniforms.t.value=rtS.texture;matDOF.uniforms.tD.value=rtS.depthTexture;matDOF.uniforms.pInv.value.copy(camera.projectionMatrixInverse);
     matDOF.uniforms.foco.value=CINE_FX.foco;matDOF.uniforms.abre.value=CINE_FX.abre*CINE_FX.on*RH/1080;matDOF.uniforms.px.value.set(1/RW,1/RH);pass(matDOF,rtD);fuente=rtD;}
-  matFinal.uniforms.cin.value=CINE_FX.on;matFinal.uniforms.gris.value=CINE_FX.gris;
+  if(CINE_FX.on>0.01&&rtS.depthTexture&&!isMetro){ // el obturador queda abierto 1/48 s, corra a los cuadros que corra
+    if(barHay&&CINE_FX.barre>0&&dt>0){const U=matBarre.uniforms;if(!rtD2)rtD2=mkRT(RW,RH,true);U.t.value=fuente.texture;U.tD.value=rtS.depthTexture;U.pInv.value.copy(camera.projectionMatrixInverse);U.antes.value.multiplyMatrices(_barP,camera.matrixWorld);U.foco.value=CINE_FX.foco;U.k.value=CINE_FX.barre*Math.min(1.5,1/48/dt);pass(matBarre,rtD2);fuente=rtD2;}
+    _barP.multiplyMatrices(camera.projectionMatrix,_barA.copy(camera.matrixWorld).invert());barHay=true;
+  }else barHay=false;
+  matFinal.uniforms.cin.value=CINE_FX.on;matFinal.uniforms.gris.value=CINE_FX.gris;matFinal.uniforms.ray.value=CINE_FX.rayo;
   if(conAO&&!rtO2){n8.scene=activeScene;n8.render(renderer,rtO1);matFinal.uniforms.tAO.value=rtO1.texture;}
   else if(conAO){
     matAO.uniforms.tD.value=matAOBlur.uniforms.tD.value=rtS.depthTexture;

@@ -46,7 +46,7 @@ app.get('/js/all.js', (req, res) => {
 // solo las carpetas que usa el juego: el resto del proyecto (notas, pruebas, herramientas) no se entrega a quien entre por la red
 for (const dir of ['css', 'img', 'js', 'modelos', 'vendor']) app.use('/' + dir, express.static(path.join(ROOT, dir), {
   setHeaders(res, filePath) {
-    res.setHeader('Cache-Control', /\.(png|webp|jpg|jpeg|webm)$/i.test(filePath) ? 'public, max-age=300' : 'no-store');
+    res.setHeader('Cache-Control', /\.(png|webp|jpg|jpeg)$/i.test(filePath) ? 'public, max-age=300' : 'no-store');
   }
 }));
 // las voces de Rubén no van en el repositorio: si faltan, respuesta vacía y el juego muestra su retrato (js/juego/ruben-radio.js)

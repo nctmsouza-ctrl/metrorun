@@ -12,8 +12,6 @@ const INT_=CONFIG.intro,INT_F={no:0,espera:1,cine:2,huida:3,hecha:4},INT_HP=1e6;
 const nuevaIntro=g=>({fase:0,fue:false,t:0,unico:!!(g&&typeof g==="object"&&(g.unico||g.familia)),votos:new Map(),malos:[],tras:null,punto:new Map(),caidas:new Map(),grupo:0,turno:0,espera:0});
 /* ---- el reloj de la escena ---- p.t son segundos de verdad; todo lo que pasa en la cinemática va por la hora de la escena, que se frena donde CONFIG.intro.reloj lo dice.
    Es la misma cuenta en el servidor y en cada PC: por eso los jefes también se congelan */
-// donde va video, la hora de la escena avanza justo lo que dura esa parte del video, y ahí no hay tiempos lentos
-if(INT_.video.on){const V=INT_.video.partes;INT_.reloj.lentos=[...INT_.reloj.lentos.filter(([a])=>!V.some(p=>a>=p.de&&a<p.a)),...V.map(p=>[p.de,p.a,(p.a-p.de)/p.dura])].sort((a,b)=>a[0]-b[0]);}
 const INT_RELOJ=(()=>{const R=INT_.reloj,L=[[0,R.de,1]];let T=0,t=R.de;const va=(a,v)=>{L[L.length-1][2]=v;T+=(a-t)/v;t=a;L.push([T,t,1]);};for(const [a,b,v] of R.lentos){va(a,1);va(b,v);}va(INT_.cine,1);return L;})();
 const INT_DURA=INT_RELOJ[INT_RELOJ.length-1][0]; // s de verdad que dura
 const introTramo=T=>{let i=0;while(i<INT_RELOJ.length-1&&T>=INT_RELOJ[i+1][0])i++;return INT_RELOJ[i];};

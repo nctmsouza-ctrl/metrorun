@@ -182,15 +182,16 @@ function cineElisa(K,O,t){
     const ma=cineEn(t,12.8,13.6,0.3);P.L.c.lerp(cineDe(K.head,-0.07,0.05,-0.12),ma);if(ma>0.4){P.L.d.lerp(D(0.5,-0.4,0.75),ma);P.L.n.lerp(D(0.6,0.6,-0.1),ma);P.L.dedos="sosten";}
     if(t>15.7){const k=s((t-15.7)/0.6);P.R.c.lerp(cineDe(K.chest,-0.02,0.1,-0.26),k);P.R.corre=CP_.palma;P.R.dedos="abierta";}
   }
-  // la adrenalina: la saca del chaleco, la izquierda bota la tapa, la alza y cae con todo el peso
+  // la adrenalina: la saca del chaleco, la izquierda bota la tapa, la alza frente a la cara y cae con todo el peso
   if(t>=CT.jeringa-0.4&&t<CT.radio){
     const baja=new THREE.Vector3().subVectors(pecho,cineDe(K.chest,0,0.1,-0.35)).normalize(),fr=dir,iz=D(-1,-0.1,0);
-    const vest=cineDe(K.chest,-0.075,0.09,-0.2),mue=cineDe(K.chest,0.05,0.12,-0.42),arr=S(1.46,0.5,1.36),cl=pecho.clone().addScaledVector(baja,-0.135);cl.y+=0.02;
+    const vest=cineDe(K.chest,-0.075,0.09,-0.2),mue=cineDe(K.chest,0.05,0.12,-0.42),arr=cineDe(K.chest,0.17,0.43,-0.4),cl=pecho.clone().addScaledVector(baja,-0.135);cl.y+=0.02;
     P.R.corre=CP_.puno;P.R.c=mue.clone();const a=s((t-CT.jeringa+0.4)/0.5),b1=s((t-CT.jeringa-0.15)/0.55);P.R.c.copy(cineDe(K.chest,-0.02,0.1,-0.26)).lerp(vest,a).lerp(mue,b1);
     let d=fr.clone().lerp(iz,0.55).setY(0.12).normalize(),n=iz.clone().lerp(fr,-0.55).normalize();
     const al=s((t-CT.alza+0.1)/0.45),go=clamp((t-CT.pincha+0.13)/0.13,0,1);P.R.c.lerp(arr,al).lerp(cl,go*go);
-    if(al>0){const z=D(-0.05,-0.35,-1).lerp(baja,go).normalize();d=fr.clone().addScaledVector(z,-fr.dot(z)).normalize();n=new THREE.Vector3().crossVectors(d,z);} // z: hacia dónde apunta la aguja
-    P.R.d=d;P.R.n=n;P.R.codo=al>0.3?[0.9,lerp(0.15,-0.45,go),0.3]:[0.8,-0.5,0.2];P.R.dedos=t>CT.jeringa&&t<CT.pincha+0.15?"jeringa":t>=CT.pincha?"empuja":"abierta";
+    if(al>0){ // la mano va siempre delante de su pecho y se mueve con él: el brazo no se dobla hacia la espalda ni cuando se deja caer encima
+      const z=pecho.clone().sub(P.R.c).normalize().lerp(baja,go).normalize();d=fr.clone().multiplyScalar(0.45+0.55*go).setY(0.9*(1-go));d.addScaledVector(z,-d.dot(z)).normalize();n=new THREE.Vector3().crossVectors(d,z);} // z: hacia dónde apunta la aguja
+    P.R.d=d;P.R.n=n;P.R.codo=al>0.3?[0.8,lerp(-0.5,-0.35,go),0.1]:[0.8,-0.5,0.2];P.R.dedos=t>CT.jeringa&&t<CT.pincha+0.15?"jeringa":t>=CT.pincha?"empuja":"abierta";
     if(t>CT.fuera){const k=s((t-CT.fuera)/0.55);P.R.c.lerp(S(1.6,0.45,0.75),k);if(t>CT.fuera+0.45)P.R.dedos="abierta";}
     const ta=cineEn(t,17.35,18.3,0.35),bo=s((t-CT.tapa)/0.35);P.L.c.lerp(cineAguja(K,0.13),ta);if(ta>0.05){P.L.c.lerp(cineDe(K.chest,-0.3,0.05,-0.35),bo*Math.min(1,ta*2));P.L.d.lerp(D(0.85,-0.35,0.2),ta).normalize();P.L.n.lerp(D(0.3,0.75,0.1),ta).normalize();P.L.dedos=bo>0.6?"abierta":"pinza";P.L.corre=ta>0.5?[0.03,0.13,0.04]:CP_.palma;}
     const af=s((t-18.5)/0.4);P.L.c.lerp(hom,af);if(af>0.4)P.L.dedos="sosten"; // me afirma el hombro

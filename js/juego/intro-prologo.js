@@ -32,7 +32,7 @@ function introLlega(i,t,x,z){ // {x, z, y: alto del salto, vy}; x, z: su puesto
 const introLlegaElla=t=>{const p=introCurva([[-5.6,41,0.6],[-1.6,18,1.2],[CT.llega,1.15,2.9]],t),O=INT.O;return{x:O.x+O.f[0]*p[0]+O.l[0]*p[1],z:O.z+O.f[1]*p[0]+O.l[1]*p[1]};};
 /* ---- la luz que lleva cada uno ---- k: 0 apagada, 1 prendida */
 function introFaro(K,k){
-  let o=K.faroE;if(!(k>0.01)){if(o)o.visible=false;return;}
+  let o=K.faroE;introCharco(K,k);if(!(k>0.01)){if(o)o.visible=false;return;}
   if(!o){o=K.faroE=new THREE.Group();o.position.set(0.1,0.23,-0.4);o.userData={a:glow(0xffc27a,0.75,0.75,0.8),b:glow(0xfff2dc,0.13,0.13,1)};o.add(o.userData.a,o.userData.b);K.chest.add(o);}
   o.visible=true;o.userData.a.material.opacity=0.75*k;o.userData.b.material.opacity=k;
 }
@@ -68,7 +68,8 @@ function introVuelta(){
 }
 // el resplandor que los recorta cuando llegan: la tormenta encendida detrás de ellos
 function introContraluz(t){
-  const G=INT.g,v=t>-4.7&&t<INT_ABRE;let o=G.contra;if(!v){if(o)o.visible=false;return;}
+  const G=INT.g,v=t>-4.7&&t<INT_ABRE;let o=G.contra;INT_CIELO.fuego=v?1:0;if(!v){if(o)o.visible=false;return;}
+  INT_CIELO.dir.set(INT.O.f[0],0.06,INT.O.f[1]);
   if(!o){o=G.contra=new THREE.Group();for(const [w,h,op,c] of [[60,26,1,0xd0300f],[34,13,1,0xff4a1c],[13,5,0.9,0xffb070]]){const g=glow(c,w,h,op);g.renderOrder=-1;o.add(g);}scene.add(o);}
   o.visible=true;cineS(INT.O,34,0.6,2.2,o.position);o.children.forEach((g,i)=>{g.material.opacity=[1,1,0.9][i]*(0.9+0.1*Math.sin(t*(11+i*5)));});
 }

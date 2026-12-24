@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (57,5 s de escena; en el reloj, unos 77: CONFIG.intro.reloj; el prólogo y las muertes las tapa el video de intro-video.js). Tiempos en segundos de INT.t:
+/* Metrorunners · js/juego/intro-cine.js — las tomas de la cinemática de «El filtro» (57,5 s de escena; en el reloj, unos 77: CONFIG.intro.reloj). Tiempos en segundos de INT.t:
      -10,5 la bengala que cae entre los cinco y los runners que llegan (intro-prologo.js)
      -2,3  desde mis ojos: pasan corriendo, uno me salta por encima, y Elisa llega deslizándose y me sacude      7     la cámara sube: ellos dos, los cuatro disparando en círculo y los cinco jefes
      10,6  me bota el filtro muerto, se saca el suyo y me lo calza: vuelve el color      15,2  desde mis ojos, con su filtro      16,7  la jeringa · 18,45 la alza · 19,2 el mundo se congela y la cámara da la vuelta
@@ -23,17 +23,17 @@ const INT_PLANO=[
     const v=suave((t-2.3)/1.1),r=cineRemece(t);INT_OJOS(-6,0.2,2.6);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,(0.82+0.13*suave((t-3.1)/0.6))*v);_im.y+=0.1*v-0.03;return[lerp(74,58,suave(t/6)),0.13+0.05*Math.sin(t*0.8)+0.05*r,0.004+0.012*Math.abs(r)];}},
   {de:7,foco:"el",abre:3,negro:1,cam(t,k){ // de mi mano caída en la arena, hacia arriba y atrás
     const u=suave(k);_cS(_ic,lerp(2.1,6.6,u),lerp(-1.15,-2.4,u),lerp(0.24,2.7,u*u));_cS(_im,lerp(0.4,-7,u),lerp(0.3,0.2,u),lerp(0.6,3.1,u));return[lerp(38,54,u),0.02,0.006];}},
-  {de:10.6,foco:"el",abre:9,negro:1,cam(t,k){const u=suave(k);_cS(_ic,2.42-0.1*u,-0.72,0.62+0.06*u);_cS(_im,1.12,0.34,0.72-0.05*u);return[37-3*u,-0.02,0.005];}},
-  {de:12.65,foco:"el",abre:11,cam(t,k){const u=suave(k);_cS(_ic,1.72-0.1*u,-0.78+0.08*u,0.62);_cS(_im,1.27,0.32,0.74-0.13*u);return[38,0.03,0.005];}},
+  {de:10.6,foco:"el",abre:9,negro:1,clave:[1.1,0.6,4],cam(t,k){const u=suave(k);_cS(_ic,2.42-0.1*u,-0.72,0.62+0.06*u);_cS(_im,1.12,0.34,0.72-0.05*u);return[37-3*u,-0.02,0.005];}},
+  {de:12.65,foco:"el",abre:11,clave:[1.1,0.6,4],cam(t,k){const u=suave(k);_cS(_ic,1.72-0.1*u,-0.78+0.08*u,0.62);_cS(_im,1.27,0.32,0.74-0.13*u);return[38,0.03,0.005];}},
   {de:15.2,foco:"el",abre:8,pov:1,negro:1,cam(t){INT_OJOS(1.05,0.62,1.12);_iv.setFromMatrixPosition(INT.g.el.K.head.matrixWorld);_im.lerp(_iv,0.8);return[60-4*suave((t-15.2)/1.4),0.1+0.02*Math.sin(t*1.4),0.004];}},
   {de:16.7,foco:"mano",abre:12,clave:[0.7,0.35,1.1],cam(t,k){const u=suave(k);INT.g.jeringa.getWorldPosition(_im);if(t<17.3)_im.lerp(cineDe(INT.g.el.K.chest,0.014,0.111,-0.356),1-suave((t-16.9)/0.4));_ic.copy(_im).add(cineD(INT.O,0.13-0.06*u,-0.6+0.08*u,0.1));_im.y+=0.03;return[40,0.05,0.003];}}, // sus manos y la jeringa
-  {de:18.45,foco:"el",abre:4,clave:[-0.9,0.1,2.2],cam(t,k){const u=suave((t-18.45)/0.6),b=suave((t-CT.pincha+0.13)/0.13);_cS(_ic,0.72,-0.95,0.3);_cS(_im,lerp(1.24,1.16,b),lerp(0.5,0.25,b),lerp(1.16,0.62,b));return[lerp(52,46,u),-0.1+0.05*b,0.004+0.03*b];}},
+  {de:18.45,foco:"el",abre:4,clave:[-0.9,0.1,3.4],cam(t,k){const u=suave((t-18.45)/0.6),b=suave((t-CT.pincha+0.13)/0.13);_cS(_ic,0.72,-0.95,0.3);_cS(_im,lerp(1.24,1.16,b),lerp(0.42,0.25,b),lerp(0.86,0.62,b));return[lerp(46,42,u),-0.1+0.05*b,0.004+0.03*b];}},
   {de:INT_.reloj.lentos[1][0],foco:"el",abre:1.4,clave:[-1.6,1.5,1],cam:introVuelta}, // el mundo se congela
   {de:19.42,foco:"yo",abre:7,cam(t,k){const u=suave(k);_cS(_ic,1.0-0.25*u,-1.75+0.3*u,0.34+0.1*u);_cS(_im,1.12,0.08,0.42+0.08*u);return[44-5*u,0.03,0.03*Math.max(0,1-(t-19.42)/1.1)+0.004];}},
-  {de:22,foco:"el",abre:7,negro:1,cam(t,k){const u=suave(k);_cS(_ic,2.15-0.12*u,-0.62,0.98-0.05*u);_cS(_im,0.92,0.38,0.8);return[42-3*u,-0.02,0.004];}}, // por sobre mi hombro
+  {de:22,foco:"el",abre:7,negro:1,clave:[1.1,0.6,3.4],cam(t,k){const u=suave(k);_cS(_ic,2.15-0.12*u,-0.62,0.98-0.05*u);_cS(_im,0.92,0.38,0.8);return[42-3*u,-0.02,0.004];}}, // por sobre mi hombro
   {de:24.35,foco:"mano",abre:13,cam(t,k){const u=suave(k);cineRadioDonde(INT.O,t);_im.copy(cineRadioDonde(INT.O,t));_cS(_ic,0.52+0.06*u,-0.42,0.86);return[36-3*u,0.05,0.003];}}, // la radio pasa de mano
   {de:26.2,foco:"el",abre:4,cam(t,k){const u=suave(k);_cS(_ic,2.7-0.2*u,-1.0+0.15*u,0.42);_cS(_im,-2,0.45,lerp(1.0,1.75,suave((t-27)/1.2)));return[lerp(46,56,u),0.02,0.006+0.02*suave((t-28)/0.4)];}}, // se para entre ellos y yo
-  ...[0,1,2,3].map(i=>({de:INT_TOMAS[i],foco:i,abre:6,clave:[i%2?-1.5:1.5,0.9,3],contra:[5,3.5,2.6,0xff7a48],cam:t=>introTomaCae(i,t)})),
+  ...INT_MUERTE_TOMAS.map(q=>({de:INT_.caen[INT_JEFE_DE[q.i]].t+q.de,foco:q.i,jefe:q.i,abre:q.abre,clave:[q.i%2?-1.5:1.5,0.7,3.4,12],cam:(t,k)=>q.cam(t-INT_.caen[INT_JEFE_DE[q.i]].t,k,introJefeDe(q.i))})),
   {de:45.35,foco:"yo",abre:1.5,cam(t){const u=(introT(t)-introT(45.35))/1.6;_cS(_ic,3.7-0.25*u,-1.5,0.72);_cS(_im,-6,0.35,1.75);return[50-3*u,0,0.004];}}, // no queda ninguna luz: solo ella
   {de:45.6,foco:"el",abre:6,cam(t,k){const E=INT.g.el.s,u=suave(k);_ic.set(E.x-INT.O.f[0]*(2.1+0.5*u)-INT.O.l[0]*0.75,0,E.z-INT.O.f[1]*(2.1+0.5*u)-INT.O.l[1]*0.75);_ic.y=groundYAt(_ic.x,_ic.z,INT.O.y+0.6)+1.0-0.1*u;_im.set(E.x,E.y+1.42,E.z);return[42,0.03,0.012];}}, // de frente: ella, la bengala y yo allá atrás
   {de:47.3,foco:"el",abre:4,cam(t,k){const E=INT.g.el.s,u=suave(k);_ic.set(E.x+INT.O.f[0]*2.7-INT.O.l[0]*0.9,0,E.z+INT.O.f[1]*2.7-INT.O.l[1]*0.9);_ic.y=groundYAt(_ic.x,_ic.z,INT.O.y+0.6)+0.4;_im.set(E.x-INT.O.f[0]*5,E.y+lerp(2.0,3.6,u),E.z-INT.O.f[1]*5);return[lerp(58,66,u),-0.04,0.024];}}, // corre hacia ellos y se le vienen encima
@@ -41,12 +41,13 @@ const INT_PLANO=[
   {de:52.3,foco:"yo",abre:4,negro:1,cam(t,k){ // detrás de mí, a ras: me paro contra todos ellos; al darme vuelta la cámara gira y queda a mi espalda, lista para correr
     const u=suave((t-55)/2.2),a=Math.PI*u,r=lerp(2.5,4.1,u),y=lerp(0.42,2.0,u*u);_cS(_ic,Math.cos(a)*r+0.35*(1-u),-0.85*(1-u)-Math.sin(a)*r,y);_cS(_im,lerp(-2.2,7,suave((u-0.35)/0.65))*1,0,lerp(1.35,1.25,u));if(u>0&&u<1)_im.lerp(_cS(_iv,0,0,1.25),Math.sin(Math.PI*u)*0.85);return[lerp(50,cam.fov,u),0,0.006*(1-u)];}}
 ];
-function introTomaCae(i,t){const Q=introCaeEn(INT_JEFE_DE[i]);return INT_MUERTE_CAM[i](i,t-Q.t,enemies.find(INT_ES[INT_JEFE_DE[i]]));} // intro-muertes.js
+const INT_LEJOS={x:0,z:0,g:{rotation:{y:0}}},introJefeDe=i=>enemies.find(INT_ES[INT_JEFE_DE[i]])||Object.assign(INT_LEJOS,introLug(INT_JEFE_DE[i],6,0,0,_mw)); // en red puede faltar un instante
 const introPlano=t=>{let i=0;while(i<INT_PLANO.length-1&&t>=INT_PLANO[i+1].de)i++;return i;};
 // cuánto color le falta al mundo: sin aire casi no hay, y vuelve cuando ella me calza su filtro. El rojo de las bengalas no se va nunca
 const introGris=t=>t<INT_ABRE?0.25:t<CT.clic?0.88:Math.max(0.88*(1-suave((t-CT.clic-0.15)/1.3)),introHielo()>=0?0.6:0,0.85*suave((t-44.65)/0.4)*(1-suave((t-46.1)/0.5)));
 // sin bengalas no hay fuego que alumbre: solo la que ella prende
 const introOscuro=t=>1-0.94*suave((t-INT_.caen.sudario.t-0.6)/0.9)*(1-suave((t-46.05)/0.3));
+const introLuzEn=i=>typeof INT_PLANO[i].foco==="number"?introCuaDonde(INT_PLANO[i].foco,_iw):_im; // qué se alumbra: al que muere, aunque la cámara mire a otro lado
 /* ---- la luz de cada toma ---- las cuatro bengalas del suelo y, según la toma, una luz de contra */
 const INT_PRENDE=[-0.4,0.6,0.2,-11]; // cuándo está cada una en el suelo: las tiran al pasar, y la última es la que cayó del cielo
 const introMuere=i=>INT_.caen[INT_JEFE_DE[i]].t+INT_LUZ_FIN[INT_JEFE_DE[i]]+0.2; // y cuándo se consume: una con cada runner que cae. Cuando cae el cuarto no queda ninguna
@@ -57,12 +58,13 @@ function introLuces(t,tm){
   if(!G.suelo){G.suelo=INT_SUELO.map(()=>{const b=introBengala();scene.add(b);return b;});}
   G.suelo.forEach((b,i)=>{const p=cineS(O,INT_SUELO[i][0],INT_SUELO[i][1],0.05,_iv);const q=clamp((introMuere(i)-t)/0.5,0,1);b.visible=t>INT_PRENDE[i]&&q>0;if(!b.visible)return;if(i===3&&t<-4.95)introCaida(t,p);b.position.copy(p);b.rotation.set(0,i*1.9,0);b.userData.luz.scale.setScalar(1.5*late(i)*q);introBengalaArde(p.x,p.y+0.05,p.z,0.8*q);if(i===3)introCaeLuz(b,p,t);});
   const c=[0,1,2,3].filter(i=>G.suelo[i].visible).sort((a,b)=>G.suelo[a].position.distanceToSquared(_im)-G.suelo[b].position.distanceToSquared(_im));
-  const vuela=t<-4.95,p=c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y+0.4,z:p.z,col:0xff2408,k:clamp((p.y-O.y)*0.55,1.1,6)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
+  const vuela=t<-4.95,p=c.length?G.suelo[c[0]].position:null;if(p)A.push(vuela?{x:p.x,y:p.y+0.4,z:p.z,col:0xff2408,k:clamp((p.y-O.y)*0.9,1.8,10)*late(3),d:34,decae:1.05}:{x:p.x,y:p.y+0.7,z:p.z,col:0xff2408,k:3.2*late(c[0])*clamp((introMuere(c[0])-t)/0.5,0,1),d:11});
   const bajo=y=>clamp((y-O.y-0.35)/2.3,0.12,1); // cerca del piso, menos: quemaría la arena
   // la que le da forma a lo que se mira: fuego de bengala, a un lado de la cámara y bajo
-  const de=_iv.subVectors(_im,_ic).setY(0).normalize(),K=INT_PLANO[tm].clave||[1.1,0.5,1];A.push({x:_im.x-de.x*0.9+de.z*K[0],y:_im.y+K[1],z:_im.z-de.z*0.9-de.x*K[0],col:0xff7038,k:1.5*K[2]*late(1)*introOscuro(t)*bajo(_im.y+K[1])*(vuela?suave((t+6.2)/1.2):1),d:7});
+  const de=_iv.subVectors(_im,_ic).setY(0).normalize(),K=INT_PLANO[tm].clave||[1.1,0.5,1.9];const B=introLuzEn(tm),l=B===_im?0.9:1.3;A.push({x:B.x-de.x*l+de.z*K[0],y:B.y+K[1],z:B.z-de.z*l-de.x*K[0],col:0xff7038,k:1.5*K[2]*late(1)*introOscuro(t)*bajo(B.y+K[1])*(vuela?suave((t+6.2)/1.2):1),d:K[3]||7});
+  const Je=INT_PLANO[tm].jefe!==undefined&&r<=0.03?introJefeDe(INT_PLANO[tm].jefe):null; // la bengala del suelo, que alumbra al jefe desde abajo
   // la de contra: un relámpago detrás de ellos, o el borde frío que despega a los dos del fondo
-  const lj=r>0.03?16:3.4,Co=INT_PLANO[tm].contra;if(introHielo()>=0){cineS(O,-30,2,17,_iv);A.push({x:_iv.x,y:_iv.y,z:_iv.z,col:0xb8d0ff,k:2.7,d:90,decae:0.9});}else if(Co&&r<=0.03)A.push({x:_im.x+de.x*Co[0],y:_im.y+Co[1],z:_im.z+de.z*Co[0],col:Co[3],k:Co[2]*introOscuro(t)*bajo(_im.y+Co[1]),d:30,decae:1});else A.push({x:_im.x+de.x*lj,y:r>0.03?Math.max(_im.y+(vuela?30:11),O.y+13):_im.y+3.6,z:_im.z+de.z*lj,col:r>0.03?0xcfe0ff:0x9fb8d8,k:r>0.03?10*r:1,d:r>0.03?70:12,decae:1.1});
+  const lj=r>0.03?16:3.4,Co=INT_PLANO[tm].contra;if(introHielo()>=0){cineS(O,-30,2,17,_iv);A.push({x:_iv.x,y:_iv.y,z:_iv.z,col:0xb8d0ff,k:2.7,d:90,decae:0.9});}else if(Je){const d=Math.hypot(_ic.x-Je.x,_ic.z-Je.z)||1,m=Math.min(3.4,d*0.6),x=(_ic.x-Je.x)/d,z=(_ic.z-Je.z)/d;A.push({x:Je.x+x*m-z*1.6,y:O.y+1.5,z:Je.z+z*m+x*1.6,col:0xff8a50,k:4*late(2)*introOscuro(t),d:20,decae:1});}else if(Co&&r<=0.03)A.push({x:_im.x+de.x*Co[0],y:_im.y+Co[1],z:_im.z+de.z*Co[0],col:Co[3],k:Co[2]*introOscuro(t)*bajo(_im.y+Co[1]),d:30,decae:1});else A.push({x:_im.x+de.x*lj,y:r>0.03?Math.max(_im.y+(vuela?30:11),O.y+13):_im.y+3.6,z:_im.z+de.z*lj,col:r>0.03?0xcfe0ff:0x9fb8d8,k:r>0.03?4.5*r*lerp(0.1,1,CINE_FX.on*CINE_FX.on):1,d:r>0.03?70:12,decae:1.1});
   introHalo();if(INT.arco){const q=INT.arco;A.length=Math.min(A.length,2);A.push({x:q.x-de.x*(q.col?0.4:1.8),y:q.y-0.3,z:q.z-de.z*(q.col?0.4:1.8),col:q.col||0x9fd4ff,k:9*q.k,d:26,decae:1.1});INT.arco=null;} // la corriente alumbra todo
   CINE_FX.rayo=r;introContraluz(t);
 }
@@ -130,7 +132,7 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
     const c=cineDe(E.K.chest,-0.02,0.1,-0.34).lerp(cineDe(E.K.chest,-0.34+0.12*Math.sin(t*8.5)*v,0.62,-0.08),u);cineBrazo(E.K,-1,{c,d:en(0.8*(1-u)-0.05,1.0*u+0.1,-0.25).normalize(),n:en(0.55*(1-u),-0.3*(1-u),0.2-1.2*u).normalize(),codo:[0.9,-0.35,-0.1],dedos:"puno"});
     const L=E.K.armL;G.brazoB=[L.sh,L.el,L.wr].map(o=>o.quaternion.clone());
   }else if(cae&&t<INT_CAE+0.3&&G.brazoB){const w=1-suave((t-INT_CAE)/0.3),L=E.K.armL;[L.sh,L.el,L.wr].forEach((o,i)=>o.quaternion.slerp(G.brazoB[i],w));} // el golpe le baja el brazo, no se lo cambia de sitio
-  introCuadrilla(t,dt);introAgarres(t,dt);introCosas(t,E,dt);introFaros(t);introBalas();introTitulo();
+  introCuadrilla(t,dt);introAgarres(t,dt);introTierraMueve(dt);introCosas(t,E,dt);introFaros(t);introBalas();introTitulo();
   // su bengala: la prende, la alza y, cuando la alcanzan, rueda sola por el suelo
   const B=G.bengala||(G.bengala=introBengala());if(B.parent!==scene)scene.add(B);B.visible=t>46;
   if(B.visible){
@@ -159,7 +161,7 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
   // abrir los ojos: negro, dos parpadeos y la vista que se aclara; un golpe de negro donde la toma lo pide
   let ojos=t<-10?suave((t+10.5)/0.5):t<INT_ABRE-0.12?1:t<-1.75?0:t<-1.25?0.4*suave((t+1.75)/0.5):t<-0.9?0.4*(1-suave((t+1.25)/0.35)):t<-0.3?suave((t+0.9)/0.55):t>=5.9&&t<6.25?1-Math.sin((t-5.9)/0.35*Math.PI):1;
   for(const q of INT_PLANO)if(q.negro)ojos=Math.min(ojos,clamp(Math.abs(t-q.de)/0.16,0,1));introOjos(ojos);
-  CINE_FX.gris=introGris(t);
+  CINE_FX.gris=introGris(t);CINE_FX.barre=corte||Pl.pov?0:1; // en un corte la cámara salta: ahí no se barre
   canvas.style.filter="";const sordo=introHielo()>=0?0.93:t>45.2&&t<46?0.85:t<INT_ABRE?0.02:0;introSordo(sordo||(t<INT_PINCHA?(t<7?1-0.3*clamp(t/7,0,1):Pl.pov?0.7:0.45):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.6)))); // la adrenalina devuelve el oído de golpe
   let f="";for(const [s,x] of INT_CINE)if(t>=s)f=typeof x==="function"?x():x;if(intDice.textContent!==f){intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));}
   introCred.hidden=true;

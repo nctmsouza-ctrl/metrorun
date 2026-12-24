@@ -56,17 +56,17 @@ function jefxEsqueleto(HU,ORI){
 function tenLuces(zm,raiz,h){
   // los tres bornes de loza, la chispa de los cuernos y el cable del latigazo
   const bor=TEN_BORNES.map(p=>{const s=tenBrillo(0x9ad8ff,0);s.position.set(p[0],p[1]+0.06-TEN_ORI.cuerpo[1],p[2]-TEN_ORI.cuerpo[2]);s.scale.setScalar(0.28);h.cuerpo.add(s);return s;});
-  const arco=tenHilo(9,0xd8f0ff,true),halo=tenBrillo(0x9ad8ff,0),lat=tenHilo(18,0x0c0b0e);scene.add(lat);h.cabeza.add(arco,halo);
+  const arco=tenHilo(9,0xd8f0ff,true),halo=tenBrillo(0x9ad8ff,0),lat=tenHilo(36,0x0c0b0e,false,10);scene.add(lat);h.cabeza.add(arco,halo);
   zm.g.add(raiz);zm.K={player:raiz,h,bor,arco,halo,lat};
 }
-// un hilo con grosor que se vuelve a tender cada cuadro: rayos, chispa de los cuernos y cable. pon(P, r): n puntos
-function tenHilo(n,col,luz){
-  const g=new THREE.BufferGeometry(),A=new Float32Array(n*12),I=[];for(let i=0;i<n-1;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4;I.push(a,b,a+4,b,b+4,a+4);}
-  g.setAttribute("position",new THREE.BufferAttribute(A,3));g.setIndex(I);
-  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,...(luz?{transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}:{})}));m.frustumCulled=false;m.visible=false;
+// un hilo con grosor que se vuelve a tender cada cuadro: rayos, chispa de los cuernos y cable. pon(P, r): n puntos · lados: cuántas caras tiene alrededor; con más de 4 recibe la luz
+function tenHilo(n,col,luz,lados=4){
+  const g=new THREE.BufferGeometry(),A=new Float32Array(n*lados*3),N=lados>4?new Float32Array(n*lados*3):null,I=[];for(let i=0;i<n-1;i++)for(let k=0;k<lados;k++){const a=i*lados+k,b=i*lados+(k+1)%lados;I.push(a,b,a+lados,b,b+lados,a+lados);}
+  g.setAttribute("position",new THREE.BufferAttribute(A,3));if(N)g.setAttribute("normal",new THREE.BufferAttribute(N,3));g.setIndex(I);
+  const m=new THREE.Mesh(g,N?new THREE.MeshStandardMaterial({color:col,roughness:0.42,metalness:0.1,side:THREE.DoubleSide}):new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide,...(luz?{transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}:{})}));m.frustumCulled=false;m.visible=false;
   const T=new THREE.Vector3(),U=new THREE.Vector3(),W=new THREE.Vector3();
   m.pon=(P,r)=>{for(let i=0;i<n;i++){T.subVectors(P[Math.min(n-1,i+1)],P[Math.max(0,i-1)]);U.set(T.z,0,-T.x);if(U.lengthSq()<1e-8)U.set(1,0,0);U.normalize();W.crossVectors(T,U).normalize();
-    for(let k=0;k<4;k++){const c=k===0?r:k===2?-r:0,d=k===1?r:k===3?-r:0,q=(i*4+k)*3;A[q]=P[i].x+U.x*c+W.x*d;A[q+1]=P[i].y+U.y*c+W.y*d;A[q+2]=P[i].z+U.z*c+W.z*d;}}g.attributes.position.needsUpdate=true;m.visible=true;};
+    for(let k=0;k<lados;k++){const v=k/lados*6.2832,c=Math.cos(v),d=Math.sin(v),q=(i*lados+k)*3,x=U.x*c+W.x*d,y=U.y*c+W.y*d,z=U.z*c+W.z*d;A[q]=P[i].x+x*r;A[q+1]=P[i].y+y*r;A[q+2]=P[i].z+z*r;if(N){N[q]=x;N[q+1]=y;N[q+2]=z;}}}g.attributes.position.needsUpdate=true;if(N)g.attributes.normal.needsUpdate=true;m.visible=true;};
   return m;
 }
 
@@ -315,9 +315,9 @@ function tendidoAnima(e,dt){
 const _tcQ=new THREE.Quaternion(),_tcE=new THREE.Euler(),_tcG=new THREE.Quaternion(),_tcY=new THREE.Vector3(0,1,0);
 function tenCuelga(e,h,x,z){h.parent.getWorldQuaternion(_tcQ).invert();h.quaternion.copy(_tcQ).multiply(_tcG.setFromAxisAngle(_tcY,e.g.rotation.y)).multiply(_tcG.setFromEuler(_tcE.set(x,0,z)));h.updateMatrixWorld(true);}
 // el cable: enrollado sobre la cabeza mientras apunta; después, tirante hasta la presa o hasta donde cayó
-const _tlP=Array.from({length:18},()=>new THREE.Vector3()),_tlA=new THREE.Vector3(),_tlB=new THREE.Vector3();
+const _tlP=Array.from({length:36},()=>new THREE.Vector3()),_tlA=new THREE.Vector3(),_tlB=new THREE.Vector3();
 function tenLatigo(e,K,t){
-  const a=e.ten,L=K.lat,n=18;L.visible=false;if(!["latigo","iza","muerde","vivo"].includes(a.acc))return;
+  const a=e.ten,L=K.lat,n=36;L.visible=false;if(!["latigo","iza","muerde","vivo"].includes(a.acc))return;
   K.h.cabeza.localToWorld(_tlA.set(0,0.2,-0.02));
   if(a.acc==="latigo"){
     const k=ariSuave(a.t/TEN.latigazo.aviso),ry=e.g.rotation.y;
@@ -325,9 +325,11 @@ function tenLatigo(e,K,t){
   }else{
     let f=1;if(a.acc==="vivo"){const q=ZA.lista.filter(q=>q.vivo===e).pop();if(!q||a.t>0.45)return;f=clamp(a.t/0.08,0,1)*(1-clamp((a.t-0.2)/0.25,0,1));_tlB.copy(q.fin);}
     else{if(!a.preso)return;const p=sudPresoEn(a.preso);_tlB.set(p.x,p.y+1.1,p.z);}
-    for(let i=0;i<n;i++){const q=i/(n-1)*f;_tlP[i].lerpVectors(_tlA,_tlB,q);_tlP[i].y+=Math.sin(q*Math.PI)*(a.acc==="vivo"?2:-0.4);_tlP[i].x+=Math.sin(t*40+i)*0.06;}
+    const da=a.acc==="vivo"?0:19,m=n-da; // da: los últimos puntos le dan la vuelta al cuerpo
+    for(let i=0;i<m;i++){const q=i/(m-1)*f;_tlP[i].lerpVectors(_tlA,_tlB,q);_tlP[i].y+=Math.sin(q*Math.PI)*(a.acc==="vivo"?2:-0.4);_tlP[i].x+=Math.sin(t*40+i)*0.04*Math.sin(q*Math.PI);}
+    if(da){const b=Math.atan2(_tlA.z-_tlB.z,_tlA.x-_tlB.x);for(let i=0;i<=da;i++){const q=i/da,g=b+q*8.8;_tlP[m-1+i].set(_tlB.x+Math.cos(g)*0.23,_tlB.y+0.12-0.3*q,_tlB.z+Math.sin(g)*0.23);}}
   }
-  L.pon(_tlP,0.09);
+  L.pon(_tlP,0.04);
 }
 function tendidoBorra(e){scene.remove(e.g);const K=e.zm.K;if(K){scene.remove(K.lat);K.lat.geometry.dispose();K.lat.material.dispose();}}
 
