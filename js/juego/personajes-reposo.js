@@ -95,7 +95,6 @@ function reposoPlanta(K,i,p,ab,dt,s){
 function pieReposo(dt,s,K){
   const {hips,legL,legR}=K,L=31*V,fp=K===CUERPO&&FPC.on;
   K.rep=clamp((K.rep||0)+(K.repOk?dt/0.14:-dt/0.1),0,1);
-  for(const l of [legL,legR])l.an.rotation.set(l.an.rotation.x,0,0);
   if(!K.rep){if(K===CUERPO)FPC.pie[0].ok=FPC.pie[1].ok=false;return;}
   const u=suave(K.rep),up=K.repOk&&!fp?1:u,A=ACTITUD[K.voc]||ACTITUD.veterinario,alc=L*(0.998-A.rod*0.12),ag=K.agaW||0,talon=-0.85*ag,cp=Math.cos(talon),sp=Math.sin(talon),lado=ag>0.05||!K.vivo?A.peso<0?-1:1:K.vivo.lado;
   if(fp)K.pie=null;else if(!K.pie)K.pie=[0,1].map(()=>({x:1e9,z:0,y:0,h:0,t:1,err:0})); // sale de la primera persona: derecho a su lugar
@@ -116,5 +115,6 @@ function pieReposo(dt,s,K){
     l.th.rotation.set(lerp(l.th.rotation.x,X,up),0,lerp(l.th.rotation.z,Z,up));l.kn.rotation.x=lerp(l.kn.rotation.x,-kn,up); // up: los pies ya parten donde venían, así que mandan de inmediato
     _rQ2.copy(hips.quaternion).multiply(l.th.quaternion).multiply(l.kn.quaternion).invert().multiply(_qB.setFromEuler(_rE.set(talon*(1-q),_rG[i],0))); // planta en el suelo, punta algo afuera
     if(ag)l.to.rotation.x=lerp(l.to.rotation.x,-talon*(1-q),u);
-    l.an.quaternion.slerp(_rQ2,u);});
+    l.an.quaternion.slerp(_rQ2,u);
+    if(u<1){l.th.updateWorldMatrix(true,true);const f=K.player.position.y+3*V-l.to.getWorldPosition(_rJ).y;if(f>0)l.an.rotation.x+=Math.asin(Math.min(0.8,f/(5*V)));}}); // mientras el pie se aplana, la punta no atraviesa el suelo
 }

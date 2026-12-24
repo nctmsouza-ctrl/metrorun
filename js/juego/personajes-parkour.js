@@ -9,7 +9,7 @@ function parkourAnda(s,hv,dt,K){
   const p=K.pk&&K.pk.E===E?K.pk:(K.pk={E,w:0,arr:0,dobla:0,tr:muelle(E.resorte,0.45),cae:muelle(15,0.62),aire:false,vy:0,entra:0,baja:0,corre:0});
   const libre=!s.sliding&&!(s.flipT>0)&&!(s.dashT>0)&&s.trepa==null&&!s.inmovil&&!(K.caeW>0||K.reW>0),piso=s.onGround&&libre&&!(s.skidT>0),at=K.rumbo?K.rumbo.atW:0;
   const va=(n,a,v)=>{p[n]+=(a-p[n])*(1-Math.exp(-v*dt));};
-  va("w",libre&&!(s.skidT>0)&&!s.sigilo&&!s.camina?1:0,14);va("corre",piso?clamp((hv-2.2)/2,0,1):0,14);
+  va("w",libre&&!(s.skidT>0)&&!s.sigilo&&!s.camina&&!s.pasea?1:0,14);va("corre",piso?clamp((hv-2.2)/2,0,1):0,14);
   va("arr",piso&&hv>0.8&&s.acc>3?clamp(s.acc/14,0,1)*Math.exp(-(s.runT||0)/E.arranque):0,s.acc>3?18:7);
   va("entra",hv>0.8?1:0,hv>0.8?16:30); // de quieto a inclinado en una décima, no de un cuadro a otro
   va("dobla",piso?clamp(s.turnV*hv*0.03,-0.5,0.5)*2:0,10);
