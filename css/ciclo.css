@@ -2,7 +2,7 @@
 /* el aire es la apuesta de la salida: siempre a la vista, abajo a la izquierda; lo urgente (small) va al centro */
 #aire:not([hidden]){position:absolute;left:0;right:0;bottom:1.4em;pointer-events:none}
 #aire::before{content:"";position:absolute;left:1.4em;bottom:0;width:19em;height:4.3em;background:var(--placa);clip-path:var(--corte)}
-#aire .dato{position:relative;display:flex;justify-content:space-between;width:17.2em;margin:0 0 .5em 2.3em;font:600 condensed 1em/1 var(--letrero)}
+#aire .dato{position:relative;display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;width:17.2em;margin:0 0 .5em 2.3em;font:600 condensed 1em/1 var(--letrero)}
 #aire .dato b,#aire .dato span{font-size:1.5em}
 #aire .bar{width:17.2em;margin:0 0 1.1em 2.3em}
 #aire .bar u{position:absolute;top:-.3em;bottom:-.3em;width:.2em;margin-left:-.1em;background:var(--ocre)}

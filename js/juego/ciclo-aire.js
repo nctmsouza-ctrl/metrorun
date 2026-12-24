@@ -203,7 +203,7 @@ function hudAire(total,costo,enBase){
   aireEl.hidden=tirado;
   const nivel=enBase?0:aireNivel(total,costo); // el reloj y la barra cuentan lo mismo: todo el aire que llevas
   if(aireEl._nivel!==nivel){aireEl._nivel=nivel;aireEl.dataset.nivel=nivel;}
-  wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+(n?" · +"+n+(n>1?" CARTUCHOS":" CARTUCHO"):""));
+  wT(aireTx,enBase?"LIMPIO":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+(n?" · +"+n+(n>1?" CARTUCHOS":" CARTUCHO"):""));wS(aireTx,"fontSize",n&&!enBase?"1.1em":"");
   wS(aireBar,"width",pct(total/ref*100));
   wS(aireMarca,"left",pct(costo/ref*100));
   wS(aireMarca,"display",enBase?"none":"block");
