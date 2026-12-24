@@ -20,14 +20,15 @@ const MUE_SFX={
 const MUE_SIN={dash:"slide",botiquin:"recoge",mochila:"interact",filtro:"interact",compuerta:"tapa",carneBala:"hit",carneFuerte:"hit",hueso:"cruje",cuerpoCae:"land",golpeRecibe:"plaf",pisaGigante:"pisada"}; // sin la grabación, el sonido de siempre
 const MUE_SOLO=new Set(["forzada","trepaMuro","embiste","muereGigante","arrastra"]);                                       // estos existen solo grabados
 // fuera: "gritoCoro", el grito agudo grabado del coro del Sudario y de La Hora Punta (Matías, 2026-12-22: molesto); el coro suena con el hecho por código, más grave
-const MUE={lista:null,libre:{},B:{},pide:{},ult:{},sig:{},n:0,amb:{},t:{res:2,cor:0,fil:0},esf:0};
+const MUE={lista:null,libre:{},B:{},pide:{},son:null,sig:{},n:0,amb:{},t:{res:2,cor:0,fil:0},esf:0};
 
 function mueCarga(){ // la llama initAudio: baja la lista y los efectos (unos 2 MB); los ambientes van aparte
   if(MUE.lista||!/^http/.test(location.protocol))return;
   MUE.lista={};
   const lee=d=>fetch(d+"lista.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
-  Promise.all([lee("modelos/sonidos/"),lee("modelos/sonidos-libres/")]).then(([L,X])=>{
-    for(const k in X)if(!L[k]){L[k]=X[k];MUE.libre[k]=true;}
+  Promise.all([lee("modelos/sonidos/"),lee("modelos/sonidos-libres/"),eleCarga()]).then(([L,X])=>{
+    for(const k in X)if(!L[k]&&!eleHay(k)){L[k]=X[k];MUE.libre[k]=true;}
+    for(const k in ELE.I)if(k.startsWith("pisa_"))eleAbre(k);
     MUE.lista=L;for(const k in L)if(!k.startsWith("amb_"))for(let i=0;i<L[k];i++)mueBaja(k,i);});
 }
 function mueBaja(k,i){
@@ -35,14 +36,13 @@ function mueBaja(k,i){
   return MUE.pide[n]||(MUE.pide[n]=fetch((MUE.libre[k]?"modelos/sonidos-libres/":"modelos/sonidos/")+n+".opus").then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).then(b=>AC.decodeAudioData(b)).then(b=>{(MUE.B[k]||(MUE.B[k]=[])).push(b);})
     .catch(e=>console.warn("audio "+n+": "+e.message)));
 }
-// toca una variante al azar, nunca dos veces seguidas la misma. Devuelve si sonó
+// toca una variante, por turnos (mueTurno, audio-eleven.js). Devuelve si sonó; MUE.son: lo último que empezó
 function mueToca(k,vol,tono=0,destino=audSale(),rate=1,largo=0,espera=0){ // rate: tono base · largo: se apaga a los s · espera: parte después
   const L=MUE.B[k];if(!L||!L.length||!AC)return false;
   if(vol<0.004||MUE.n>40)return true; // demasiado lejos, o ya suena de todo
-  let i=Math.random()*L.length|0;if(L.length>1&&i===MUE.ult[k])i=(i+1)%L.length;MUE.ult[k]=i;
-  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=L[i];s.playbackRate.value=rate*(1+(Math.random()*2-1)*tono);g.gain.value=vol;const t=AC.currentTime+espera;
+  const s=AC.createBufferSource(),g=AC.createGain();s.buffer=L[mueTurno(k,L.length)];s.playbackRate.value=rate*(1+(Math.random()*2-1)*tono);g.gain.value=vol;const t=AC.currentTime+espera;
   if(largo){g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+largo*0.45);g.gain.exponentialRampToValueAtTime(vol*0.001,t+largo);}
-  s.connect(g);g.connect(destino);MUE.n++;s.onended=()=>{MUE.n--;g.disconnect();};s.start(t);if(largo)s.stop(t+largo+0.02);return true;
+  s.connect(g);g.connect(destino);MUE.n++;MUE.son={s,g,vol};s.onended=()=>{MUE.n--;g.disconnect();};s.start(t);if(largo)s.stop(t+largo+0.02);return true;
 }
 const muestraHay=k=>!!(MUE_SFX[k]&&MUE.B[MUE_SFX[k][0]]); // ¿está grabado?
 // el sonido de sfx(): true si ya quedó resuelto

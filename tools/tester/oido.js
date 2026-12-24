@@ -7,7 +7,7 @@ const { chromium } = require("playwright"), http = require("http"), fs = require
 const RAIZ = path.resolve(__dirname, "../.."), SR = 48000, PASO = 1 / 60;
 const TIPO = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".json": "application/json" };
 async function abre(Q = "?solo&prueba=modelos&intro=no", raiz = RAIZ) {
-  const S = http.createServer((q, r) => { const f = path.join(raiz, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(raiz)) return r.end(); fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { "Content-Type": TIPO[path.extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(0, "127.0.0.1");
+  const S = http.createServer((q, r) => { const f = path.join(raiz, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(raiz)) return r.end(); fs.readFile(process.env.SIN_ELEVEN && f.includes("sonidos-eleven") ? "" : f, (e, d) => { r.writeHead(e ? 404 : 200, { "Content-Type": TIPO[path.extname(f)] || "application/octet-stream" }); r.end(d); }); }).listen(0, "127.0.0.1");
   await new Promise(r => S.once("listening", r));
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ["--ignore-gpu-blocklist", "--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--mute-audio"] });
   const p = await b.newPage({ viewport: { width: 640, height: 360 } }); p.setDefaultTimeout(280000); p.errs = [];
@@ -29,14 +29,15 @@ async function abre(Q = "?solo&prueba=modelos&intro=no", raiz = RAIZ) {
   await p.evaluate(async PASO => {
     window.renderPost = renderPost = () => {}; const T = ["apretados", "atrasado", "balon", "sirena", "jauria", "manoteo"]; await Promise.all(T.map(k => pesTrae(k)));
     startGame(false); __congela(); for (let i = 0; i < 30; i++) __paso(PASO * 1000);
-    window.__carga = async () => { while (!Object.keys(MUE.pide).length) await fetch("modelos/sonidos-libres/lista.json"); await Promise.all(Object.values(MUE.pide)); window.__carga = null; };
+    window.__carga = async () => { while (!Object.keys(MUE.pide).length) await fetch("modelos/sonidos-libres/lista.json"); await Promise.all(Object.values(MUE.pide)); for (const k in PES_T) eleCriatura(k); await Promise.all(Object.values(ELE.abre)); window.__carga = null; };
+    window.__temas = async () => { for (let i = 0; i < 400 && ![1, 2, 3].every(n => PEL.listo[n]); i++) { [1, 2, 3].forEach(musicaPide); await fetch("modelos/sonidos-libres/lista.json"); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); } }; // sin reloj: el del juego está detenido
     window.oLimpia = () => { for (const e of enemies.slice()) removeEnemy(e); st.hp = hpMax(); st.vx = st.vz = st.vy = 0; st.invuln = 0; st.shake = 0; };
     // pone una criatura (callada, salvo op.voces) a d metros, en el ángulo a visto desde la cámara (0 al frente, 90 a la derecha, 180 atrás)
     window.oPon = (k, d, a = 0, op = {}) => { const g = cam.yaw - a * Math.PI / 180, x = st.x - Math.sin(g) * d, z = st.z - Math.cos(g) * d, e = spawnZombieAt(k, x, z, { lvl: 1, forzar: true, ...op }); e.g.rotation.y = Math.atan2(st.x - x, st.z - z) + Math.PI; if (e.zm && !op.voces) e.zm.vioT = e.zm.ronT = 1e9; e.obj = players[0]; return e; };
     // graba s segundos: guion(t, i) se llama antes de cada paso
     window.oGraba = async (s, guion, anota) => {
       const c = __nuevoAudio(s); AC = AUD_MASTER = AUD_SALE = AUD_NOISE = AUD_AMB = null; AUD_ARM = null; if (typeof AUD_LADO !== "undefined") AUD_LADO.reinicia(); for (let i = 0; i < _pegaT.length; i++) _pegaT[i] = 0;
-      Object.assign(MUE, { sig: {}, ult: {}, n: 0, amb: {} }); initAudio(); await window.__carga?.(); const N = Math.floor(s / PASO), L = [];
+      Object.assign(MUE, { sig: {}, son: null, n: 0, amb: {} }); initAudio(); await window.__carga?.(); await __temas(); const N = Math.floor(s / PASO), L = [];
       const uno = i => { if (guion) guion(i * PASO, i); __paso(PASO * 1000); if (anota) L.push(anota(i * PASO)); if (i + 1 < N) c.suspend((i + 1) * PASO).then(() => { uno(i + 1); c.__sigue(); }); };
       uno(0); const b = await c.startRendering(); return { L, i: b.getChannelData(0), d: b.getChannelData(1) };
     };

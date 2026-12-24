@@ -46,7 +46,7 @@ function pesTrae(k){
       V.listo=true;});
   }).catch(e=>{V.pide=null;console.warn("pesadilla "+k+": "+e.message);}));
 }
-function pesViste(zm,k){if(k!=="polillas")pesTrae(k);if(k==="horapunta")genteTrae();}
+function pesViste(zm,k){eleCriatura(k);if(k!=="polillas")pesTrae(k);if(k==="horapunta")genteTrae();}
 // al pelear conviene tenerlas todas listas: se piden de a una mientras se juega
 function pesPrecarga(){if(PESV.pre||!started)return;PESV.pre=1;let p=Promise.resolve();for(const k in PES_T)if(k!=="polillas")p=p.then(()=>pesTrae(k));p.then(genteTrae);}
 function pesMonta(zm){
@@ -106,11 +106,14 @@ function pesApunta(e,ox,oy,oz,dx,dy,dz){
 
 /* ---- sonido ---- */
 function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q<=0.03)return;
-  if(k==="grunido"&&pesVoz(e,"caza",CONFIG.oido.voz.caza*Math.min(o?.aviso?2.2:1.2,q)))return;sfx(k,{v:q,en:e,...o});}
-// cada una con su propia garganta (tools/sonidos_lugar.py): "voz" cuando ronda, "caza" cuando te ve o ataca. false: esa criatura no tiene
+  if((k==="grunido"||k==="ruge"||k==="ataca")&&(pesVoz(e,"ataca",CONFIG.oido.voz.ataca*Math.min(o?.aviso?2.2:1.2,q))||k==="grunido"&&pesVoz(e,"caza",CONFIG.oido.voz.caza*Math.min(o?.aviso?2.2:1.2,q))))return;if(k!=="ataca")sfx(k,{v:q,en:e,...o});}
+// cada una con su propia garganta (audio-eleven.js): "voz" cuando ronda, "caza" cuando te ve, "ataca", "dolor" y "muere". false: esa criatura no tiene.
+// Dos del mismo tipo no hablan igual: cada una tiene su tono. Lo urgente le corta la palabra a lo que venía diciendo
 function pesVoz(e,que,vol){
-  const k=que+"_"+(e.pes?e.pes.k:"");if(SIN_DIBUJO||!AC||AUD_MUTED||efectosMudos||!MUE.B[k])return false;
-  const t=AC.currentTime;if(t<(e.zm.vozT||0))return true;e.zm.vozT=t+0.45;audDesde(e,()=>mueToca(k,vol,0.05));return true;
+  const k=que+"_"+(e.pes?e.pes.k:"");if(SIN_DIBUJO||!AC||AUD_MUTED||efectosMudos)return false;if(!MUE.B[k]){if(e.pes)eleCriatura(e.pes.k);return false;}
+  const t=AC.currentTime,m=e.zm,C=CONFIG.oido.voz,urge=que!=="voz"&&que!=="caza";if(t<(m.vozT||0)&&!(que==="muere"||urge&&!m.vozU))return true;
+  if(m.son){m.son.g.gain.setTargetAtTime(0,t,0.04);try{m.son.s.stop(t+0.3);}catch(_){}m.son=null;}
+  m.tono??=1+(Math.random()*2-1)*C.tono;MUE.son=null;audDesde(e,()=>mueToca(k,vol,0.05,undefined,m.tono));m.son=MUE.son;m.vozU=urge;m.vozT=t+(m.son?Math.min(urge?0.7:1.8,m.son.s.buffer.duration):0.45);return true;
 }
 let pesVozT=0; // la llama mueCuerpo (audio-muestras.js)
 function pesVoces(dt){
@@ -126,10 +129,10 @@ const PES_SON={
   atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.7]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["cruje",0.8]]},
   balon:{panza:[["grunido",1.1]],rebota:[["valvula",0.7],["plastico",1.2]],bote:[["gas",0.8]],aplasta:[["martillazo",1.2],["pisada",1.6]],silba:[["valvula",1]],abraza:[["grunido",0.7]],revienta:[["valvula",1.6]],cohete:[["valvula",2],["gas",1]]},
   sirena:{toma:[["inhalan",0.7]],llora:[["inhalan",0.6]],alza:[["inhalan",1]],grita:[["ruge",1.6],["grunido",1.2]]}, // sin el grito agudo (Matías, 2026-12-22): un bramido grave
-  dearriba:{encoge:[["cruje",1]],brinca:[["grunido",1]],reves:[["cruje",1.1]],polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["cruje",0.8]],trepa:[["cruje",0.5]]},
+  dearriba:{encoge:[["cruje",1]],brinca:[["grunido",1]],reves:[["cruje",1.1]],polvo:[["yeso",1.6]],cae:[["cruje",1]],arrastra:[["grunido",1],["plastico",0.8]],aterriza:[["pisada",1]],zarpa:[["ataca",0.8],["cruje",0.8]],trepa:[["cruje",0.5]]},
   jauria:{salta:[["grunido",1]],huye:[["grunido",0.4]]},
-  polillas:{junta:[["aleteo",2]],flecha:[["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
-  manoteo:{encoge:[["monedas",0.7],["cruje",0.4]],brinca:[["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["cut",1]],huye:[["monedas",0.8]]}
+  polillas:{junta:[["aleteo",2]],flecha:[["ataca",1],["aleteo",1.6],["viento",0.8]],forma:[["aleteo",1.6]],envuelve:[["aleteo",1.6]],dispersa:[["aleteo",1]]},
+  manoteo:{encoge:[["ataca",1.6],["monedas",0.7],["cruje",0.4]],brinca:[["ataca",1],["cut",0.6]],tintinea:[["monedas",1.4]],manotea:[["ataca",0.9],["cut",1]],huye:[["monedas",0.8]]}
 };
 function pesSuena(e){if(e.pes.acc==="sube")pesOye(e,"trepaMuro",1.1);const S=PES_SON[e.pes.k][e.pes.acc];if(!S)return;const av=PES.corta.includes(e.pes.acc)||e.pes.acc==="jalon"||e.pes.acc==="patea"||e.pes.acc==="carga",O=CONFIG.oido;
   if(av&&Math.hypot(st.x-e.x,st.z-e.z)<O.avisoCerca)audBaja(O.avisoBaja,0.7); // el aviso de ataque pasa por encima de la lluvia
