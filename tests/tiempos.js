@@ -2,6 +2,7 @@
 // Uso: node tests/tiempos.js [lugar...] [--pruebas] [--perfil] [--chica]
 //   lugares: plaza, calle, templo, pm01, noche (la plaza a las 23) · --pruebas: apaga las partes de a una y dice cuánto baja la escena
 //   --prof: compara formatos de profundidad con suavizado: cuánto demoran y si la imagen queda igual
+//   --tirones: 20 s por lugar; cuántos cuadros se demoran y qué pasaba en los peores · --alterna: con y sin lotes juntos, turnándose sobre la misma escena
 //   --perfil: qué funciones ocupan el procesador · --chica: 640×360, para revisar que la prueba corra
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), { execSync } = require('child_process');
@@ -62,6 +63,15 @@ const PLAZO = +process.env.PLAZO || 90000, tarjeta = () => { try { return execSy
         ['todo de un color', '(escenas.renderScene||scene).overrideMaterial=window.__o=window.__o||new THREE.MeshBasicMaterial()', '(escenas.renderScene||scene).overrideMaterial=null'],
         ['otra vez normal', '0', '0']]) {
         await p.evaluate(pon); const r = await mide(); await p.evaluate(saca); console.log('  ' + nom.padEnd(28) + 'escena ' + r.escena + '  sombra ' + r.sombra + '  TARJETA ' + r.TARJETA + '  fps ' + r.fps); }
+      if (va('tirones')) console.log('  tirones ' + JSON.stringify(await p.evaluate(() => new Promise(fin => {
+        const F = [], a = performance.now(), i = renderer.info, foto = () => ({ js: window.__js, po: __m.post, so: SOMBRAS.clave, le: LEJOS.clave, me: performance.memory ? performance.memory.usedJSHeapSize : 0, pr: i.programs.length, tx: i.memory.textures, ge: i.memory.geometries, aq: AQQ.length + (AQCUR ? 1 : 0), en: enemies.length });
+        let u = a, x = foto(); const f = t => { const y = foto(), d = performance.now() - u; u += d;
+          F.push({ d: +d.toFixed(1), seg: +((u - a) / 1000).toFixed(1), js: +(y.js - x.js).toFixed(1), dibujar: +(y.po - x.po).toFixed(1), sombra: y.so !== x.so, sombraLejos: y.le !== x.le, basuraMB: +((x.me - y.me) / 1048576).toFixed(1), programas: y.pr - x.pr, texturas: y.tx - x.tx, geometrias: y.ge - x.ge, interior: y.aq, enemigos: y.en - x.en }); x = y;
+          if (u - a < 20000) return requestAnimationFrame(f); const o = F.slice(1).sort((p, q) => q.d - p.d), v = k => o[Math.floor(o.length * k)].d; fin({ fps: +(F.length / 20).toFixed(1), mediana: v(0.5), peor1: v(0.01), mas33: o.filter(q => q.d > 33).length, mas50: o.filter(q => q.d > 50).length, peores: o.slice(0, 10) }); };
+        requestAnimationFrame(f); }))).replace(/\},\{/g, '},\n    {'));
+      if (va('alterna')) { const R = { con: [], sin: [] }; await p.evaluate(() => { window.__l = [...BATM, ...ALODM].filter(m => m.cvLote).map(m => [m, m.cvLote]); });
+        for (let i = 0; i < 12; i++) { const c = i % 4 === 0 || i % 4 === 3; await p.evaluate(c => { for (const [m, k] of __l) m.cvLote = c ? k : undefined; }, c); R[c ? 'con' : 'sin'].push(await mide()); } await p.evaluate(() => { for (const [m, k] of __l) m.cvLote = k; });
+        for (const k in R) { const q = c => R[k].map(r => r[c]).sort((x, y) => x - y), md = c => { const v = q(c); return ((v[2] + v[3]) / 2).toFixed(2); }; console.log('  ' + k + ' lotes juntos: fps ' + md('fps') + ' (' + q('fps').join(' ') + ') · procesador ' + md('PROCESADOR') + ' · dibujar ' + md('deEsoDibujar') + ' · tarjeta ' + md('TARJETA') + ' · peor1 ' + q('peor1').join(' ')); } }
       if (va('perfil')) { const c = await p.context().newCDPSession(p); await c.send('Profiler.enable'); await c.send('Profiler.setSamplingInterval', { interval: 250 }); await c.send('Profiler.start'); await p.waitForTimeout(4000); const { profile: P } = await c.send('Profiler.stop');
         const N = new Map(P.nodes.map(n => [n.id, n])), pad = new Map(), so = new Map(), tot = new Map(); for (const n of P.nodes) for (const h of n.children || []) pad.set(h, n.id); let suma = 0;
         const nom = n => (n.callFrame.functionName || '(sin nombre)') + ' ' + n.callFrame.url.split('/').pop() + ':' + (n.callFrame.lineNumber + 1);
