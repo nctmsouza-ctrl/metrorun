@@ -13,8 +13,8 @@ CONFIG.tactica={
     vel:1.35,dura:13,descanso:[4,8] // cuánto más rápido va · s que insiste · s hasta la próxima
   },
   saca:{                    // le tiran algo a quien no se mueve
-    desde:3.5,cada:[2.6,4.2],lejos:[4.5,24],g:15,vuela:[0.95,1.35,0.75], // s parapetado antes del primero · s entre uno y otro · m · gravedad · s de vuelo que prueba, hasta hallar uno que no choque
-    apretados:{avisa:1.15,r:2.1,dano:2.6,bota:9},           // un pedazo de vereda
+    desde:3.5,cada:[2.2,3.4],insiste:9,lejos:[4.5,24],g:15,vuela:[0.95,1.35,0.75,0.5],rapido:20,puesto:[6,9,13],busca:8,andanada:3, // s parapetado antes del primero · s entre uno y otro (la mitad si lleva insiste s o más en el mismo sitio) · m · gravedad · s de vuelo que prueba, hasta hallar uno que no choque · m/s máximo · m a los que busca un puesto desde donde sí le llegue · s que insiste en llegar a ese puesto · cuántas tiran a la vez justo antes de entrar todas
+    apretados:{avisa:1.15,r:2.1,dano:3.2,bota:9},           // un pedazo de vereda
     balon:{avisa:1.25,r:4.4,dano:3.6,mecha:1.1}             // un balón de gas: cae, silba y revienta
   },
   llama:{                   // una se aparta y llama a las que andan cerca y no saben
@@ -22,8 +22,8 @@ CONFIG.tactica={
     avisa:1.6,r:50,max:4,flanco:2,cada:[24,34],lejos:[7,34],corta:0.16,aturde:1.2 // m · cuántas vienen · cuántas de esas entran por detrás · parte de su vida que hay que quitarle para callarla
   },
   junta:{                   // nadie entra de a una contra alguien parapetado: esperan tapadas, y cuando la de atrás está lista entran todas
-    desde:3,minimo:3,espera:[3.5,6.5],asalto:8,cada:[3,6],turnos:3, // s parapetado · cuántas tienen que ser · s que aguantan juntándose · s que dura la entrada · s hasta juntarse de nuevo · cuántas más atacan a la vez en la entrada
-    lejos:[9,21],busca:9,abierto:15,vel:1.25,entra:1.6,parte:3.5                        // m a los que se tapan · m que caminan para taparse · m a los que esperan si no hay con qué · cuánto más rápido entran · s: la que está más cerca parte después, para que lleguen todas juntas
+    desde:3,minimo:3,espera:[5,8],asalto:8,cada:[3,6],turnos:3, // s parapetado · cuántas tienen que ser · s que aguantan juntándose · s que dura la entrada · s hasta juntarse de nuevo · cuántas más atacan a la vez en la entrada
+    lejos:[9,21],esquina:5,fila:1.3,busca:9,abierto:15,vel:1.25,entra:1.6,parte:3.5                        // m a los que se tapan · m mínimos de la última esquina antes de que las vea · m que deja cada una con la de adelante · m que caminan para taparse · m a los que esperan si no hay con qué · cuánto más rápido entran · s: la que está más cerca parte después, para que lleguen todas juntas
   },
-  apura:{desde:8,turnos:1,pausa:0.55}        // parapetado más de esto (s): ataca una más a la vez y descansan menos entre ataques
+  apura:{desde:6,turnos:1,pausa:0.55}        // parapetado más de esto (s): ataca una más a la vez y descansan menos entre ataques
 };

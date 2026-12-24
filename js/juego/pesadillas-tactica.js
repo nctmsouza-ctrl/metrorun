@@ -48,7 +48,7 @@ function tacDetras(e,s,g){
 }
 function tacManda(e,j,g){
   const P=tacDetras(e,j.st,g);if(!P)return false;
-  e.pes.tac={j,t:0,x:P[0],z:P[1],sx:j.st.x,sz:j.st.z,g};e.evita={x:j.st.x,z:j.st.z,r:Math.min(TAC_.flanco.evita,pesD(e,j.st)-0.6)};if(e.pes.R){e.pes.R.L=null;e.pes.R.t=0;}
+  e.pes.tac={j,t:0,x:P[0],z:P[1],sx:j.st.x,sz:j.st.z,g};e.evita={x:j.st.x,z:j.st.z,r:Math.min(TAC_.flanco.evita,pesD(e,j.st)-0.6)};tacRuta(e);
   return true;
 }
 function tacFlanco(j,T,L){
@@ -58,13 +58,14 @@ function tacFlanco(j,T,L){
   Q.sort((p,q)=>F.quienes.indexOf(p.jx)-F.quienes.indexOf(q.jx)); // las ágiles primero
   T.flT=Q.some(e=>tacManda(e,j,g))?simRR(...F.descanso)*(T.quieto>F.dobleQuieto?0.5:1):1.5;
 }
-const tacSuelta=e=>{e.pes.tac=null;e.evita=null;if(e.pes.R){e.pes.R.L=null;e.pes.R.t=0;}};
+const tacRuta=e=>{const R=e.pes.R;if(R){R.L=null;R.t=0;R.tope=false;}}; // que la busque de nuevo
+const tacSuelta=e=>{e.pes.tac=null;e.evita=null;tacRuta(e);};
 // la que se abrió: camina a su lugar sin atacar. null: ya no tiene papel y piensa como siempre
 function tacAnda(e,a,j,dt,C){
-  const Q=a.tac,s=Q.j.st,F=TAC_.flanco;Q.t+=dt;if(Q.espera)return tacAguanta(e,a,j,dt,C);if(Q.entra!==undefined)return tacAvanza(e,a,j,dt,C);
+  const Q=a.tac,s=Q.j.st,F=TAC_.flanco;Q.t+=dt;if(Q.espera)return tacAguanta(e,a,j,dt,C);if(Q.tira)return tacVaPuesto(e,a,j,dt,C);if(Q.entra!==undefined)return tacAvanza(e,a,j,dt,C);
   if(Q.t>F.dura||Q.j!==j||jugadorFuera(Q.j)||a.R&&a.R.tope){tacSuelta(e);return null;}
   if(Math.hypot(s.x-Q.sx,s.z-Q.sz)>2.5){const P=tacDetras(e,s,Q.g);if(!P){tacSuelta(e);return null;}Object.assign(Q,{x:P[0],z:P[1],sx:s.x,sz:s.z});}
-  e.evita.x=s.x;e.evita.z=s.z;e.evita.r=Math.min(e.evita.r+dt*2,F.evita);const d=Math.hypot(Q.x-e.x,Q.z-e.z);
+  e.evita.x=s.x;e.evita.z=s.z;e.evita.r=Math.min(e.evita.r+dt*2,F.evita);const d=Math.hypot(Q.x-e.x,Q.z-e.z);Q.vista=OBJ.seen&&pesD(e,s)<14; // la descubrieron: que entren ya las demás
   if(d<1.3&&Q.j.tac&&Q.j.tac.fase===1&&pesD(e,s)>2.6){Q.lista=true;e.prov=Math.max(e.prov,2);return pesQuieta(e,dt,pesHacia(e,s));} // detrás y callada, hasta que entren todas
   if(d<1.3||pesD(e,s)<2.6){tacSuelta(e);a.pausa=0;e.lastX=s.x;e.lastZ=s.z;return null;} // llegó: ataca al tiro
   e.prov=Math.max(e.prov,2);return pesCamina(e,Q.x,Q.z,C.vel*F.vel*e.prisa,dt);
@@ -85,14 +86,20 @@ function tacJunta(j,T,L){
     T.fase=1;T.juT=simRR(...Q.espera);T.flT=0;
   }
   const at=L.filter(e=>e.pes.tac&&e.pes.tac.g!==undefined);
-  if(T.juT<=0||L.length<2||at.length&&at.every(e=>e.pes.tac.lista)&&L.every(e=>!e.pes.tac||!e.pes.tac.espera||e.pes.tac.tapada)){tacEntra(j,T);return;}
+  if(T.juT<=0||L.length<2||at.some(e=>e.pes.tac.vista)||at.length&&at.every(e=>e.pes.tac.lista)&&L.every(e=>!e.pes.tac||!e.pes.tac.espera||e.pes.tac.tapada)){tacEntra(j,T);return;}
   if(T.flT<=0)tacFlanco(j,T,L);
-  for(const e of L)if(tacLibre(e)&&pesD(e,j.st)>5&&e.jx!=="sirena"){const P=tacTapa(e,j.st);if(P)e.pes.tac={j,t:0,espera:true,x:P[0],z:P[1],tapada:false};}
+  for(const e of L)if(tacLibre(e)&&pesD(e,j.st)>5&&e.jx!=="sirena"){const P=tacEsquina(e,j.st,L.filter(o=>o.pes.tac&&o.pes.tac.espera).length);if(P)e.pes.tac={j,t:0,espera:true,x:P[0],z:P[1],tapada:false},tacRuta(e);}
 }
 function tacEntra(j,T){
   const Q=TAC_.junta,L=enemies.filter(e=>e.pes&&e.pes.tac&&e.pes.tac.j===j&&(e.pes.tac.espera||e.pes.tac.lista)),tarda=e=>Math.max(0,pesD(e,j.st)-4)/(PES_T[e.jx].vel*Q.entra),max=L.reduce((m,e)=>Math.max(m,tarda(e)),0);
-  T.fase=2;T.juT=Q.asalto;
-  for(const e of L){const s=Math.min(Q.parte,max-tarda(e));tacSuelta(e);e.pes.tac={j,t:0,entra:s};e.prov=Math.max(e.prov,Q.asalto);e.alert=Math.max(e.alert,Q.asalto);e.lastX=j.st.x;e.lastZ=j.st.z;e.lastY=j.st.y;}
+  T.fase=2;T.juT=Q.asalto;let n=T.quieto>TAC_.saca.desde?TAC_.saca.andanada:0; // primero le cae de todo, y encima entran
+  for(const e of L){if(n>0&&e.pes.tac.tapada&&tacTira(e,j)){n--;e.prov=Math.max(e.prov,Q.asalto);continue;}const s=Math.min(Q.parte,max-tarda(e));tacSuelta(e);e.pes.tac={j,t:0,entra:s};e.prov=Math.max(e.prov,Q.asalto);e.alert=Math.max(e.alert,Q.asalto);e.lastX=j.st.x;e.lastZ=j.st.z;e.lastY=j.st.y;}
+}
+// viene por una ruta: espera en la última esquina antes de quedar a la vista. null: todavía no sabe por dónde ir
+function tacEsquina(e,s,n){
+  const Q=TAC_.junta,R=e.pes.R,ve=(x,z)=>!tapado(s.x,s.y+1.5,s.z,x,e.y+Math.min(e.h,1.6)*0.8,z);if(ve(e.x,e.z))return tacTapa(e,s);if(!R||!R.L||!R.L.length||R.tope)return null;
+  let ax=e.x,az=e.z;const P=[[ax,az]];for(const q of R.L){const l=Math.hypot(q[0]-ax,q[1]-az),k=Math.ceil(l);for(let i=1;i<=k;i++)P.push([ax+(q[0]-ax)*i/k,az+(q[1]-az)*i/k]);ax=q[0];az=q[1];}
+  let i=P.findIndex(q=>ve(q[0],q[1])||Math.hypot(q[0]-s.x,q[1]-s.z)<Q.esquina);if(i<0)i=P.length;return P[Math.max(0,i-1-Math.round(n*Q.fila))];
 }
 // dónde esperar sin que la vean: lo más cerca posible. Si no hay con qué taparse, a distancia
 function tacTapa(e,s){
@@ -105,7 +112,7 @@ function tacTapa(e,s){
 }
 function tacAguanta(e,a,j,dt,C){
   const Q=a.tac,T=Q.j.tac,s=Q.j.st;if(Q.j!==j||!T||T.fase!==1||pesD(e,s)<4){tacSuelta(e);return null;}
-  e.prov=Math.max(e.prov,3);const d=Math.hypot(Q.x-e.x,Q.z-e.z);if(d<0.5||Q.t>4){Q.tapada=true;return pesQuieta(e,dt,pesHacia(e,s));}
+  e.prov=Math.max(e.prov,3);const d=Math.hypot(Q.x-e.x,Q.z-e.z);if(d<0.7||Q.t>7){Q.tapada=true;return pesQuieta(e,dt,pesHacia(e,s));}
   return pesCamina(e,Q.x,Q.z,C.vel*TAC_.junta.vel*e.prisa,dt);
 }
 // entran corriendo, cada una por donde estaba; al llegar, pelea como siempre
@@ -119,7 +126,7 @@ function tacAvanza(e,a,j,dt,C){
 // ¿por dónde llega? Devuelve cuánto demora el tiro que no choca con nada antes de caer; 0 si no hay
 function tacArco(x,y,z,tx,ty,tz){
   const S=TAC_.saca;
-  for(const T of S.vuela){
+  for(const T of S.vuela){if(Math.hypot(tx-x,tz-z)/T>S.rapido)continue;
     const vy=(ty-y)/T+S.g*T/2;let ax=x,ay=y,az=z,ok=true;
     for(let i=1;i<=9&&ok;i++){const t=T*i/10,bx=x+(tx-x)*i/10,by=y+vy*t-S.g*t*t/2,bz=z+(tz-z)*i/10,l=Math.hypot(bx-ax,by-ay,bz-az)||1;if(rayoMuro(ax,ay,az,(bx-ax)/l,(by-ay)/l,(bz-az)/l,l)<l-0.01)ok=false;ax=bx;ay=by;az=bz;}
     if(ok)return T;
@@ -127,14 +134,24 @@ function tacArco(x,y,z,tx,ty,tz){
   return 0;
 }
 const tacBoca=e=>e.y+e.h+0.1;
+// ¿puede tirarle desde donde está? Si puede, parte
+function tacTira(e,j){
+  const S=TAC_.saca,s=j.st,d=pesD(e,s),Q=e.pes.tac;if(!S[e.jx]||!tacLibre(e)&&!(Q&&(Q.tapada||Q.tira)&&e.pes.acc==="anda"&&e.stun<=0)||d<S.lejos[0]||d>S.lejos[1]||e.jx==="apretados"&&e.pes.x[0])return false; // partido en dos no le quedan brazos
+  if(!tacArco(e.x,tacBoca(e),e.z,s.x,s.y+0.3,s.z))return false;tacSuelta(e);return pesEmpieza(e,"arroja",j);
+}
 function tacSaca(j,T,L){
   const S=TAC_.saca,s=j.st;
-  for(const e of L){
-    const d=pesD(e,s);if(!S[e.jx]||!tacLibre(e)&&!(e.pes.tac&&e.pes.tac.tapada&&e.pes.acc==="anda"&&e.stun<=0)||d<S.lejos[0]||d>S.lejos[1]||e.jx==="apretados"&&e.pes.x[0])continue; // partido en dos no le quedan brazos
-    if(!tacArco(e.x,tacBoca(e),e.z,s.x,s.y+0.3,s.z))continue;
-    T.saT=simRR(...S.cada);return pesEmpieza(e,"arroja",j);
-  }
-  T.saT=0.6;return false;
+  for(const e of L)if(tacTira(e,j)){T.saT=simRR(...S.cada)*(T.quieto>S.insiste?0.5:1);return true;}
+  T.saT=0.6;const e=!L.some(e=>e.pes.tac&&e.pes.tac.tira)&&L.find(e=>S[e.jx]&&tacLibre(e)&&!(e.jx==="apretados"&&e.pes.x[0])),P=e&&tacPuesto(e,s);if(P)e.pes.tac={j,t:0,tira:true,x:P[0],z:P[1]},tacRuta(e);else if(e)T.saT=2;return false;
+}
+// el lugar más cercano a ella desde donde el tiro sí llega
+function tacPuesto(e,s){
+  const S=TAC_.saca,C=cuerpoClase(e),L=[];for(const r of S.puesto)for(let i=0;i<12;i++){const x=s.x+Math.cos(i*0.5236)*r,z=s.z+Math.sin(i*0.5236)*r;L.push([x,z,Math.hypot(x-e.x,z-e.z)]);}
+  return L.sort((p,q)=>p[2]-q[2]).find(([x,z])=>!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),C.paso)-e.y)<1&&tacArco(x,tacBoca(e),z,s.x,s.y+0.3,s.z));
+}
+function tacVaPuesto(e,a,j,dt,C){
+  const Q=a.tac;if(Q.j!==j||Q.t>TAC_.saca.busca||!TAC.quieto(j)||a.R&&a.R.tope||pesD(e,j.st)<4){tacSuelta(e);return null;}
+  e.prov=Math.max(e.prov,2);return Math.hypot(Q.x-e.x,Q.z-e.z)<0.6?pesQuieta(e,dt,pesHacia(e,j.st)):pesCamina(e,Q.x,Q.z,C.vel*TAC_.junta.vel*e.prisa,dt);
 }
 for(const k of ["apretados","balon"])PES_HACE[k].arroja=(e,a,dt,C)=>{
   const S=TAC_.saca,Q=S[k],j=e.obj,s=j&&j.st;if(!s){pesListo(e);return 0;}
