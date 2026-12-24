@@ -1,5 +1,6 @@
 /* Los pies del tester: corre dentro de la página. Mueve con las teclas del juego (eventos de teclado), busca camino, pelea, y vigila solo lo que no cuesta créditos:
    criaturas flotando o metidas en un muro, el jugador trabado, y textos rotos en pantalla. Lo maneja tools/tester/tester.js. */
+window.enPM = () => !!st.pm || escenas.current !== 'superficie'; // jugando solo, st.pm no se usa
 (() => {
   const T = window.TESTER = { meta: null, modo: 'nada', hasta: 0, avisos: [], vistos: new Set(), trabado: 0, llego: '', ruta: null, i: 0, tR: 0, atorado: 0, mov: 0 };
   const abajo = new Set();
@@ -23,14 +24,14 @@
     const L = []; for (let k = mej; k >= 0 && k !== ini; k = pa[k]) L.push([x0 + (k % n) * DE, z0 + (k / n | 0) * DE]); L.reverse(); return L.filter((_, i) => i % 3 === 2 || i === L.length - 1);
   }
   const gira = (x, z, k = 0.35) => { let d = Math.atan2(-(x - st.x), -(z - st.z)) - cam.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); cam.yaw += d * k; return Math.abs(d); };
-  const vivos = () => enemies.filter(e => !(e.hp <= 0) && Math.abs(e.y - st.y) < 6).map(e => [Math.hypot(e.x - st.x, e.z - st.z), e]).sort((a, b) => a[0] - b[0]);
-  const enHuida = () => INT.p.fase === 3 && !st.pm && introVa_m(st.x, st.z) < INT_TOTAL - 9;
+  const vivos = () => (enPM()?[]:enemies).filter(e => !(e.hp <= 0) && Math.abs(e.y - st.y) < 6).map(e => [Math.hypot(e.x - st.x, e.z - st.z), e]).sort((a, b) => a[0] - b[0]);
+  const enHuida = () => INT.p.fase === 3 && !enPM() && introVa_m(st.x, st.z) < INT_TOTAL - 9;
   const T0 = performance.now(), aviso = (q, d) => { const k = q + '|' + (d.tipo || d.texto || ''); if (T.vistos.has(k)) return; T.vistos.add(k); T.avisos.push({ que: q, seg: Math.round((performance.now() - T0) / 1000), yo: [st.x, st.y, st.z].map(v => +v.toFixed(1)), escena: escenas.current, ...d }); };
   let rx = 0, ria = -1;
   function anda(dt) {
     if (!started || paused || st.inmovil) { suelta(); return; }
     let x, z, corre = true, cerca = 1.1;
-    if (INT.p.fase === 3 && !st.pm && !enHuida()) { T.meta = { x: CIERRE.boca.x, z: CIERRE.boca.z, r: 0.8, nombre: 'entrada_PM01' }; if (T.modo !== 'quieto') T.modo = 'ir'; if (useCur?.pm === 0 && performance.now() - T.mov > 1500) { T.mov = performance.now(); T.toque('KeyE'); } } // al final baja sola y entra
+    if (INT.p.fase === 3 && !enPM() && !enHuida()) { T.meta = { x: CIERRE.boca.x, z: CIERRE.boca.z, r: 0.8, nombre: 'entrada_PM01' }; if (T.modo !== 'quieto') T.modo = 'ir'; if (useCur?.pm === 0 && performance.now() - T.mov > 1500) { T.mov = performance.now(); T.toque('KeyE'); } } // al final baja sola y entra
     if (enHuida() && T.modo !== 'quieto') { // la intro: sigue la ruta de las bengalas
       ({ x, z } = introEn(introVa_m(st.x, st.z) + 7)); cerca = 0;
       T.meta = { x, z, r: 0, nombre: 'ruta de la intro' };
@@ -61,7 +62,7 @@
   const TX = /\bundefined\b|\bNaN\b|\[object |\bnull\b|\$\{|�/; const mal = new Map();
   function vigila() {
     for (const e of enemies) {
-      if (st.pm || e.hp <= 0 || e.intro === 'techo' || Math.hypot(e.x - st.x, e.z - st.z) > 40) { mal.delete(e); continue; }
+      if (enPM() || e.hp <= 0 || e.intro === 'techo' || Math.hypot(e.x - st.x, e.z - st.z) > 40) { mal.delete(e); continue; }
       const y = e.y + (e.air || 0), tipo = e.jk || e.jx || e.variant || '?', yy = y + Math.min(1.3, (e.h || 1.7) * 0.6), M = mal.get(e) || { f: 0, m: 0 }; mal.set(e, M);
       M.f = !e.esc && !e.vuelo && !e.air && y - pisa(e.x, e.z, y, Math.max(0.4, e.r)) > 0.35 ? M.f + 1 : 0;
       M.m = !e.esc && qBoxes(e.x - 0.05, e.x + 0.05, e.z - 0.05, e.z + 0.05).some(b => b.tag !== 'f' && !b.pu && b.y0 < yy && b.y1 > yy && b.x0 < e.x && b.x1 > e.x && b.z0 < e.z && b.z1 > e.z) ? M.m + 1 : 0;
@@ -79,7 +80,7 @@
   T.centro = n => { const e = visibles()[n]; if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   T.lugares = () => {
     const L = []; if (!started) return L; const p = (id, x, z, r) => L.push({ id, x, z, r, d: Math.round(Math.hypot(x - st.x, z - st.z)) });
-    if (!st.pm) { for (const k in CONFIG.rescates.quienes) { const q = CONFIG.rescates.quienes[k]; p('rescate_' + k, q.x, q.z, 2.2); } for (const q of CONFIG.aire.compresores.puntos) p('compresor_' + q.id, q.x, q.z, 2); p('torre_medica', -32, 52, 6); p('entrada_PM01', CIERRE.boca.x, CIERRE.boca.z, 1.4); p('plaza', 0, 20, 5); }
+    if (!enPM()) { for (const k in CONFIG.rescates.quienes) { const q = CONFIG.rescates.quienes[k]; p('rescate_' + k, q.x, q.z, 2.2); } for (const q of CONFIG.aire.compresores.puntos) p('compresor_' + q.id, q.x, q.z, 2); p('torre_medica', -32, 52, 6); p('entrada_PM01', CIERRE.boca.x, CIERRE.boca.z, 1.4); p('plaza', 0, 20, 5); }
     else p('ruben', CONFIG.ruben.x + 0.6, CONFIG.ruben.z + 0.9, 1.2);
     const vistos = new Set(); for (const u of escenas.getInteractables()) { if (u.si && !u.si() || Math.abs(u.y - st.y) > 3) continue; const d = Math.hypot(u.x - st.x, u.z - st.z), t = 'usa_' + String(u.txt).slice(0, 40); if (d < 45 && !vistos.has(t)) { vistos.add(t); p(t, u.x, u.z, Math.max(0.8, u.r * 0.6)); } }
     return L.sort((a, b) => a.d - b.d).slice(0, 26);
@@ -90,7 +91,7 @@
   // gira la cámara a un punto, para la foto de un aviso
   T.mira = (x, z) => { cam.yaw = Math.atan2(-(x - st.x), -(z - st.z)); };
   T.estado = () => { const R = v => +(+v).toFixed(1), S = q => { const e = $(q); return e && !e.hidden && getComputedStyle(e).display !== 'none' ? e.innerText.replace(/\s+/g, ' ').trim().slice(0, 220) : ''; };
-    return { empezo: started, en_red: enRed, pausa: paused, escena: escenas.current, intro_fase: INT.p.fase, en_pm01: !!st.pm, nombre: prog.nombre, vocacion: prog.voc, nivel: prog.lvl, pos: [R(st.x), R(st.y), R(st.z)], vel: R(Math.hypot(st.vx, st.vz)), vida: Math.round(st.hp), aire: ciclo.aire?.cartucho ? Math.round(ciclo.aire.cartucho.seg) : null, inmovil: !!st.inmovil,
+    return { empezo: started, en_red: enRed, pausa: paused, escena: escenas.current, intro_fase: INT.p.fase, en_pm01: !!enPM(), nombre: prog.nombre, vocacion: prog.voc, nivel: prog.lvl, pos: [R(st.x), R(st.y), R(st.z)], vel: R(Math.hypot(st.vx, st.vz)), vida: Math.round(st.hp), aire: ciclo.aire?.cartucho ? Math.round(ciclo.aire.cartucho.seg) : null, inmovil: !!st.inmovil,
       ayuda_en_pantalla: hintEl.style.display === 'block' ? hintEl.textContent : '', puedo_usar: useCur?.txt || '', radio: RADIO.va ? RADIO.va.quien + ': ' + RADIO.va.texto : '', aviso: S('toast'),
       pies: { haciendo: T.modo, meta: T.modo === 'ir' ? T.meta.nombre + ' a ' + Math.round(Math.hypot(T.meta.x - st.x, T.meta.z - st.z)) + ' m' : '', resultado: T.llego }, enemigos: started ? vivos().slice(0, 6).map(([d, e]) => (e.jk || e.jx || e.variant || '?') + ' a ' + Math.round(d) + ' m') : [], cuantos_enemigos: enemies.length,
       lugares: T.lugares().map(l => l.id + ' (' + l.d + ' m)'), botones: visibles().map((e, i) => i + ': ' + (e.innerText || e.placeholder || e.value || e.title || e.id || e.tagName).replace(/\s+/g, ' ').trim().slice(0, 60)) }; };
