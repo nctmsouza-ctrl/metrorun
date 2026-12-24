@@ -34,7 +34,7 @@ function misionesGuardadas(g){
 }
 function misionesNuevas(g){
   g=misionesGuardadas(g);
-  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
+  const m={torre:nuevaAvanzada("torre",g.torre),estanque:nuevoEstanque(g.estanque),resc:nuevoRescate(g.resc),zona:nuevaZona(),pend:nuevoPend(),conductor:nuevoConductor(g.conductor),intro:nuevaIntro(g.intro),filtro:nuevoFiltro(g.filtro),senal:nuevaSenal(g.senal),caceria:nuevaCaceria(),calle:calleNueva(),ev:[],texto:{}};
   m.torre.accesos.forEach((c,i)=>{const q=c.q;c.caja=MIS_CAJAS[i]||(MIS_CAJAS[i]=addBox(q.x,-60,q.z,q.w,1,q.d,"b"));});
   if(AVZ_.torre.ascensor){const [x,z,w,h]=avzAscVano();m.torre.ascCaja=MIS_CAJAS.asc||(MIS_CAJAS.asc=addBox(x,0,z,w,h,0.12,"b"));}
   return m;
@@ -65,9 +65,10 @@ const misionValida=u=>Array.isArray(u)&&u.length<=MIS_.cola&&u.every(q=>Array.is
 function misionUsar(m,j,[mis,que,dato],js,ev){
   const t=m.torre,e=m.estanque,hay=mis==="torre"?t:mis==="estanque"?e:null;
   if(mis==="intro"){introUsar(m.intro,j,que,dato,js);return;}
-  if(mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="filtro"&&mis!=="senal"&&mis!=="caceria"&&!hay)return;
+  if(mis!=="resc"&&mis!=="conductor"&&mis!=="zona"&&mis!=="pend"&&mis!=="filtro"&&mis!=="senal"&&mis!=="caceria"&&!hay)return;
   if(j.st.hp<=0||j.st.inmovil)return;
   if(mis==="zona"){const r=zonaUsar(m.zona,redMundo.alijo,j,que,dato);if(r)ev.push(r);return;}
+  if(mis==="pend"){const r=pendUsar(m.pend,redMundo.alijo,j,que);if(r)ev.push(r);return;}
   if(mis==="conductor"){const r=conUsar(m.conductor,j,que,dato,redMundo.alijo);if(r)ev.push(r);return;}
   if(mis==="filtro"){const r=filUsar(m.filtro,j,que,dato);if(r)ev.push(r);return;}
   if(mis==="senal"){const r=senUsar(m.senal,j,que,dato);if(r)ev.push(r);return;}
@@ -100,7 +101,7 @@ function misionXP(c,n,js){
 // un paso de las misiones de una sala, dentro de su mundo: aquí aparecen y piensan los zombis de las oleadas
 function redPasoMisiones(w,js,dt){
   redEnMundo(w,js,()=>{
-    const m=w.mis,ev={torre:[],estanque:[],resc:[],zona:[],conductor:[],intro:[],filtro:[],senal:[],caceria:[]};if(w.duelo)m.resc.on=false;
+    const m=w.mis,ev={torre:[],estanque:[],resc:[],zona:[],pend:[],conductor:[],intro:[],filtro:[],senal:[],caceria:[]};if(w.duelo)m.resc.on=false;
     for(const j of js)for(const u of j.usos.splice(0))if(Object.hasOwn(ev,u[0]))misionUsar(m,j,u,js,ev[u[0]]);
     if(introActiva(m.intro)){ // mientras dura, la ciudad espera: solo corre ella
       if(introPaso(m.intro,dt,js)==="todo")for(const j of js)if(!j.st.pm)pmPoner(j.st,PMR.pasos[0].a); // se la saltaron: directo al refugio
@@ -119,6 +120,8 @@ function redPasoMisiones(w,js,dt){
     zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);senalDon(w.alijo,m.senal);
     ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
+    if(!w.duelo&&!w.prueba)pendPaso(m.pend,w.alijo,dt,js);
+    for(const e of ev.pend)if(e.t==="cierra")for(const j of js)if(sumarXP(j.prog,PEN_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     ev.resc.push(...rescPaso(m.resc,dt,js,w.alijo.gente));
     for(const e of ev.resc)if(e.t==="llega"){sobrevivienteRescata(w,e.o);e.da=rescTrae(m.resc,w.alijo,e.o)||undefined;e.xp=misionXP(RESC_PM,RSC_.xp,js);}
     avzRuido(ev.torre);estanqueRuido(ev.estanque);
@@ -140,6 +143,7 @@ function misionesFoto(m,alijo,bultos,hum){
     estanque:JSON.stringify(eqFoto(e)),
     resc:JSON.stringify(rescFoto(m.resc)),
     zona:JSON.stringify(zonaFoto(m.zona)),
+    pend:JSON.stringify(pendFoto(m.pend)),
     conductor:JSON.stringify(conFoto(m.conductor)),
     intro:JSON.stringify(introFoto(m.intro)),
     filtro:JSON.stringify(filFoto(m.filtro)),

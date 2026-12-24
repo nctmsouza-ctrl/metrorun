@@ -3,7 +3,8 @@
 "use strict";
 /* ================= Progreso (se guarda) ================= */
 // voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ruben.js)
-const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),nombre:"",traje:null,tonos:null}; // tonos: el color elegido para cada traje (trajes-color.js) · traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado
+const prog={lvl:1,xp:0,kills:0,voc:PR.vocLocal(),nombre:"",traje:null,tonos:null,sal:{r:0,m:0,n:0}}; // sal: salidas (salida.js), r seguidas con vida · m la mejor racha · n en total; se cambia entero, nunca por dentro · tonos: el color elegido para cada traje (trajes-color.js) · traje: el elegido (1 a 4, js/juego/trajes.js); null: siempre el último ganado
+const salLimpia=v=>{const n=k=>Number.isInteger(v?.[k])?Math.max(0,Math.min(v[k],1e6)):0;return{r:Math.min(n("r"),CONFIG.volver.racha.topeMax),m:n("m"),n:n("n")};};
 const PROBADOR={on:false,n:0}; // js/juego/probador.js: mientras está encendido no se guarda nada
 try{
   const s=JSON.parse(localStorage.getItem("cv_prog")||"null");
@@ -14,13 +15,14 @@ try{
     prog.nombre=nombreLimpio(s.nombre);
     if(Number.isInteger(s.traje)&&s.traje>=1&&s.traje<=4)prog.traje=s.traje;
     prog.tonos=tonosLimpio(s.tonos);
+    prog.sal=salLimpia(s.sal);
   }
 }catch(e){}
 // progAparte: el progreso del personaje actual mientras se elige en el menú, o en un duelo o prueba (no se pisa)
 let progAparte=null;
 function saveProg(){if(PROBADOR.on)return;try{localStorage.setItem("cv_prog",JSON.stringify(progAparte||prog));}catch(e){}if(typeof pjGuarda==="function")pjGuarda();} // el servidor carga este archivo sin la lista de personajes
 // un personaje nuevo parte en nivel 1; progVolver: se arrepintió y volvió al menú
-function progNuevo(){if(!progAparte)progAparte={...prog};Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null});st.hp=hpMax();st.en=enMax();}
+function progNuevo(){if(!progAparte)progAparte={...prog};Object.assign(prog,{lvl:1,xp:0,kills:0,traje:null,tonos:null,sal:salLimpia()});st.hp=hpMax();st.en=enMax();}
 function progVolver(){if(!progAparte)return;Object.assign(prog,progAparte);progAparte=null;st.hp=hpMax();st.en=enMax();}
 // partida nueva: reemplaza a la guardada, que queda copiada en cv_gs_antes. El personaje es aparte (personajes-guardados.js)
 function partidaNueva(){

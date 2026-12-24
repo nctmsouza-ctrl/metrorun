@@ -54,7 +54,7 @@ window.metroZonas=function(K){
     piso(49.4,-60.4,57,-52.7,0x4a4437,0xa38a4a);letrero("MANDO",48.5,-60.4,"#c79a3c",1.6);
     pieza("tactica",53.6,F,-57.4,0,[2.6,.9,1.36]);pieza("archivador",56.4,F,-59.7,-Q,[.8,1.5,.9]);pieza("silla",53.5,F,-55.9,Math.PI-.3,[.42,.8,.5]);
     pieza("lampara",53.6,F,-57.4,.4);papeles(52.4,-59,55,-55.4,F+.01,14);
-    {const t=CONFIG.tablero.pie;choque(t.x-.9,F,t.z-.06,t.x+.9,F+1.9,t.z+.06);} // el tablero de misiones: lo dibuja tablero-vista.js
+    for(const t of [CONFIG.tablero.pie,CONFIG.volver.pizarra])choque(t.x-.9,F,t.z-.06,t.x+.9,F+1.9,t.z+.06); // el tablero de misiones (tablero-vista.js) y la pizarra de al lado (pendientes-vista.js)
     L.mando=luz(54,F+2.9,-56.4,0xffcf86,1.6,15);
   }
   /* ---- enfermería: dos camillas, biombo con la cruz verde y los remedios que quedan. Se usa desde CONFIG.enfermeria ---- */

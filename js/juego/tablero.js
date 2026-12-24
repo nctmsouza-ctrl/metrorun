@@ -81,17 +81,24 @@ function tabCaceria(m,q){
     ahora:()=>f===F.rastro?"Busquen su rastro "+D.donde+". Huellas: "+p.n+" de 3.":f===F.pelea?"Peleen con él. Si le rompen "+D.rompe+", suelta algo más.":f===F.huye?"Se escapó herido. "+D.sigue:f===F.guarida?"Está en su guarida. Termínenlo.":"Salgan a buscar su rastro "+D.donde+".",
     paga:()=>"Por cazador: "+comun[1]+" de "+N(comun[0])+", y "+rara[1]+" "+N(rara[0])+" "+D.paga};
 }
+// «Lo pendiente»: uno a la vez (pendientes.js). Su marca en el mapa es propia (pendMapa): se puede hacer sin elegirlo
+function tabPend(A,m){
+  const q=pendCual(A),n=A.pend?.length||0,va=!!q&&m.pend.id===q.id&&m.pend.f===1,L=q&&(va?q.iba:q.deja);
+  return{id:"pend",de:"Rubén",nombre:q?"Lo pendiente de "+q.nombre:"Lo pendiente",donde:L&&{x:L.x,z:L.z},pide:q?q.pide:"",
+    estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
+    ahora:()=>q?va?q.halla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
+}
 // en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Si ganaron la torre sin ella, sigue «Último turno», y al terminarlo, la Cámara de Bombeo y «El filtro prestado»
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabSenal(m)]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
-  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
+  ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),tabPend(A,m),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
 // lo que se muestra: lo que se puede hacer, lo hecho y, de lo que todavía no, solo lo primero. La bomba no aparece hasta que el tren la pide, salvo que ya la hayan empezado o elegido
 const tableroMuestra=(A,L)=>{const no=L.find(q=>q.estado==="falta"),tren=L.some(q=>q.id==="conductor"&&q.estado==="hecha");return L.filter(q=>q.id===A.sigue||(q.estado==="falta"?q===no:q.id!=="estanque"||q.estado!=="hay"||tren));};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tabToca=q=>tabSePuede(q)&&(!q.libre||q.estado==="va");
 const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabToca(q))||L.find(q=>!q.libre&&tabSePuede(q))||L.find(tabToca);
-const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal"].includes(id)||Object.values(CAZ_.jefes).some(D=>D.id===id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal","pend"].includes(id)||Object.values(CAZ_.jefes).some(D=>D.id===id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
 // j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
 function tableroUsar(A,m,j,id){
   if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;

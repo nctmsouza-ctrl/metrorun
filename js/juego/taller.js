@@ -66,7 +66,7 @@ function armGuardado(g){
 function tallerGuardado(A,g){
   const {taller,armas,gente,enc,abre,sigue,com}=g||{}; // primero se lee: A y g pueden ser el mismo
   A.taller=Number.isInteger(taller)?clamp(taller,0,TAL_.cuesta.length-1):0;
-  A.com=comGuardado(com);A.armas={};A.enc={};A.abre=zonasGuardadas(abre);zonasUsoGuardado(A,g);
+  A.com=comGuardado(com);A.armas={};A.enc={};A.abre=zonasGuardadas(abre);A.pend=pendGuardado(g?.pend);zonasUsoGuardado(A,g);
   if(tableroVale(sigue))A.sigue=sigue;else delete A.sigue; // la misión elegida en el tablero
   for(const id in TAL_.dura){const L=armas?.[id];if(Array.isArray(L)&&L.length&&A.stock[id])A.armas[id]=L.slice(0,A.stock[id]).map(q=>[_armTiros(id,q?.[0]),_armMods(id,q?.[1])]);}
   A.gente=Object.keys(OFI_).filter(o=>Array.isArray(gente)&&gente.includes(o));

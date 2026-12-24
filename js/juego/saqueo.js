@@ -44,6 +44,8 @@ function contenidoCaja(c,b){
   const q=BOT.lugares[c.lugar||lugarDe(c)],todo=botinViaje(b,q.balas,q.filtro,q.botiquin);
   for(const L of [c.da||{},(nocheZona(c.x,c.y||0,c.z)?nocheTira:tirarBotin)(q.tabla,c.tiradas||q.tiradas,simRnd,esDeCaja)])for(const id in L)todo[id]=(todo[id]||0)+L[id];
   for(const id in q.valor)if(simRnd()<q.valor[id])todo[id]=(todo[id]||0)+1;
+  const V=Object.keys(q.valor).filter(id=>id!=="antidoto"),r=rachaMia();
+  if(r&&V.length&&simRnd()<VOL_.racha.suerte*r){const id=V[simRnd()*V.length|0];todo[id]=(todo[id]||0)+1;} // la racha de salidas (pendientes.js)
   return todo;
 }
 function abrirCaja(c){
