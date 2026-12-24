@@ -59,7 +59,7 @@ function introCuaPon(c,x,y,z,face,dt,vx=0,vz=0,vy=0){
   let d=face-s.face;while(d>Math.PI)d-=6.283;while(d<-Math.PI)d+=6.283;s.face+=d*Math.min(1,9*dt);s.pface=s.face;
   Object.assign(s,{x,y,z,vx,vz,vy,onGround:!vy,camina:!vy&&Math.hypot(vx,vz)>0&&Math.hypot(vx,vz)<2.6});animarCuerpo(s,K,Math.min(dt,0.1),{ix:0,iz:0},s,false);
 }
-const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.cara=c.oyo=undefined;c.m0=c.peso=null;c.K.player.rotation.x=c.K.player.rotation.z=0;c.K.libre=false;}}introMuertesFuera();};
+const introCuaReset=()=>{const G=INT.g;if(G)for(let i=0;i<4;i++){const c=G["cua"+i];if(c){c.K.player.visible=false;c.s.inmovil=false;c.K.gesto=null;c.cara=c.oyo=c.rastro=undefined;c.m0=c.peso=null;c.K.player.rotation.x=c.K.player.rotation.z=0;c.K.libre=false;}}introMuertesFuera();};
 // dónde está el cuerpo del número i: para la cámara
 function introCuaDonde(i,v){const c=INT.g&&INT.g["cua"+i];if(!c)return v;(c.s.inmovil?c.K.spine:c.K.chest).getWorldPosition(v);return v;}
 function introCuadrilla(t,dt){

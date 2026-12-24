@@ -9,7 +9,7 @@
 let ZA_ROCA=null;
 const ARI=CONFIG.jefeAriete;
 const ARI_ACC=["anda","entra","apunta","planta","carga","martinete","piston","arranca","muro","aturdido","tambalea","furia","recupera",
-  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde"]; // por la red viaja el número
+  "agarre","sostiene","suelta","salto","vuela","combo","barrido","cornea","remata","rieles","puertas","hunde","azota"]; // por la red viaja el número
 const arieteVivo=()=>enemies.find(e=>e.ari&&e.hp>0)||null;
 const ariGiro=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const ariCerca=(x,z,r)=>players.filter(j=>j.st.hp>0&&!j.st.pm&&Math.hypot(j.st.x-x,j.st.z-z)<r);
