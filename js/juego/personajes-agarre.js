@@ -103,21 +103,21 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
     if(a.lengthSq()>1e-5&&b.lengthSq()>1e-5){const c=a.dot(b);prev=Math.atan2(a.cross(b).dot(d),c);}
   }
   let mejor=1e9,fi=prev||0,penM=0;
+  // el codo da vueltas alrededor del eje hombro-muñeca: parte fija + un círculo (u, v)
+  const c0=Q.e.set(0,-L,0).applyQuaternion(Q.q0),k=c0.dot(d),ux=c0.x-d.x*k,uy=c0.y-d.y*k,uz=c0.z-d.z*k,vx=d.y*uz-d.z*uy,vy=d.z*ux-d.x*uz,vz=d.x*uy-d.y*ux,pl=Math.hypot(ux,uy,uz)||1e-6,cerca=Math.min(1,pl/0.07);
   const prueba=f=>{ // lo barato va primero: si con eso ya pierde, no se mide lo demás (todo suma, así que el elegido es el mismo)
-    Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);
-    Q.e.set(0,-L,0).applyQuaternion(Q.qs); // codo respecto del hombro
+    const cf=Math.cos(f),sf=Math.sin(f),px=ux*cf+vx*sf,py=uy*cf+vy*sf,pz=uz*cf+vz*sf,qx=px+d.x*k,qy=py+d.y*k,qz=pz+d.z*k; // codo respecto del hombro
     let df=f-(prev||0);df-=Math.round(df/6.2832)*6.2832;
-    const k=Q.e.dot(d),px=Q.e.x-d.x*k,py=Q.e.y-d.y*k,pz=Q.e.z-d.z*k,pl=Math.hypot(px,py,pz)||1e-6;
-    const pol=(1-(px*polo.x+py*polo.y+pz*polo.z)/pl)*Math.min(1,pl/0.07);
-    const ad=Math.max(0,-px*Math.sign(polo.x)/pl-0.12)*Math.min(1,pl/0.07); // codo doblado hacia el lado del cuerpo
+    const pol=(1-(px*polo.x+py*polo.y+pz*polo.z)/pl)*cerca;
+    const ad=Math.max(0,-px*Math.sign(polo.x)/pl-0.12)*cerca; // codo doblado hacia el lado del cuerpo
     // el codo no entra al tronco, busca su polo (afuera y abajo), no sube sobre el hombro y deja la muñeca lo menos torcida que se pueda
-    let c=0.9*pol+1.4*ad+3*Math.max(0,Q.e.y-0.04)+(prev===undefined?0:0.05*Math.abs(df));
+    let c=0.9*pol+1.4*ad+3*Math.max(0,qy-0.04)+(prev===undefined?0:0.05*Math.abs(df));
     if(c>=mejor)return;
-    Q.qw.copy(Q.qs).multiply(Q.be).conjugate().multiply(Qh);
+    Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);Q.qw.copy(Q.qs).multiply(Q.be).conjugate().multiply(Qh);
     const ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));
     c+=mu*(2.5*Math.max(0,ang-0.8)+0.2*ang);
     if(c>=mejor)return;
-    const ex=S.x+Q.e.x,ey=S.y+Q.e.y,ez=S.z+Q.e.z,r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+Q.e.x*0.6,S.y+Q.e.y*0.6,S.z+Q.e.z*0.6,0.03*r);
+    const ex=S.x+qx,ey=S.y+qy,ez=S.z+qz,r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+qx*0.6,S.y+qy*0.6,S.z+qz*0.6,0.03*r);
     c+=40*pen;
     if(c<mejor){mejor=c;fi=f;penM=pen;}};
   // las 16 vueltas del codo, partiendo por donde estaba: casi siempre es la mejor y las demás se descartan con la cuenta barata
