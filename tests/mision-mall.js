@@ -60,7 +60,7 @@ prueba('nadieQuedaPegado', `{ const [x, z] = avzAscVano(); for (const b of qBoxe
   A.jefe = null; return { ok: !T.includes(null), T };`);
 
 // el Ariete de la torre: solo trae menos vida, suelta munición al cambiar de fase una vez, y si el jugador se va vuelve con la misma herida
-prueba('jefeSoloYBalas', `limpia(); A = nuevaAvanzada('torre', { fase: 2 }); va(25 - 20, 12 + 38, 0); const L = []; avzLlama(A, L); const e = A.jefe, entera = Math.round(ARI.vida * (1 + CJ_.danoPorNivel * (e.lvl - 1))), max = e.max, n = () => pasa(0.1).filter(t => t === 'balas').length, B = [n()]; e.ari.fase = 2; B.push(n(), n()); e.ari.fase = 3; B.push(n(), n());
+prueba('jefeSoloYBalas', `limpia(); A = nuevaAvanzada('torre', { fase: 2 }); va(25 - 20, 12 + 38, 0); const L = []; avzLlama(A, L); const e = A.jefe, entera = Math.round(ARI.vida * (1 + CJ_.danoPorNivel * (e.lvl - 1))), max = e.max, n = () => pasa(0.1).filter(t => t === 'balas').length, B = [n()]; e.ari.acc = 'anda'; e.ari.fase = 2; B.push(n(), n()); e.ari.fase = 3; B.push(n(), n());
   e.hp = max * 0.4; removeEnemy(e); const R = pasa(0.05), h = A.herido; A.jefe = null; avzLlama(A, [], true); const r = { L: L.map(q => q.t), max, entera, B, R, h: +h.toFixed(2), vuelve: +(A.jefe.hp / A.jefe.max).toFixed(2) }; removeEnemy(A.jefe); A.jefe = null;
   return { ok: Math.abs(max / entera - C.jefeSolo) < 0.01 && B.join() === '0,1,0,1,0' && R.includes('retira') && r.vuelve === 0.4, r };`);
 
