@@ -7,7 +7,7 @@ Matías juega la Alfa en el 3001 (plaza, metro, malls y torre médica) y dice c�
 
 ## En la Alfa 1.0
 - **Mapa:** Maipú real del Templo al Estadio, con interiores y barrios abiertos.
-- **Personajes:** seis vocaciones con habilidades en red, 4 trajes cada una (remodelados el 2026-12-22, 10 colores por traje, por jugar) y Rubén nuevo en el refugio.
+- **Personajes:** seis vocaciones con habilidades en red, 4 trajes cada una (remodelados el 2026-12-22, 10 colores por traje, por jugar) y Rubén nuevo en el refugio. Caras propias, pelo con hebras y manos con uñas y venas (2026-12-24, por jugar).
 - **Enemigos:** diez Pesadillas, cinco jefes y tres comunidades armadas; buscan camino y varían sus ataques.
 - **Juego:** mochila en cuadrícula, saqueo con elección, alijo, aire, desmayo, sigilo, puertas, Torre Maipú por puestos y misión de la torre médica.
 - **Red:** hasta 4 jugadores, la partida la guarda quien la crea y el personaje, cada uno y duelo 1 contra 1 en bruto.

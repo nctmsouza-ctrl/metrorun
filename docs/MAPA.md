@@ -27,6 +27,9 @@ _runners_
 ## js/config-ojos.js — 3 KB, 28 líneas
 _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da la vuelta), brillo de grasa y r_
 
+## js/config-caras.js — 6 KB, 65 líneas
+_PM-01 y los que se rescatan_
+
 ## js/config-primera.js — 3 KB, 42 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
@@ -813,9 +816,16 @@ _ancho del tronco a cada altura: [y, veces el ancho], con paso suave entre una y
 _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la cabeza desde el cuello_
 `OJOS:9` `CARNE_GLSL:17` `pielPoros:39` `OJO_GLSL:51` `OJOG_V:71` `OJOG_F:72` `ojosDe:98` `ojosMalla:100` `OJOP_V:108` `OJOP_V2:110` `OJOP_F:116` `OJOP_BASE:127` `ojosPes:133`
 
-## js/juego/gente-trama.js — 7 KB, 63 líneas
+## js/juego/caras-tabla.js — 2 KB, 4 líneas
+`CARAS_TABLA:3`
+
+## js/juego/caras.js — 20 KB, 179 líneas
+_del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
+`CARA_EJE:11` `caraMueve:16` `caraPone:34` `CARA_V:45` `caraDe:90` `peloPartes:98` `peloAlisa:108` `peloHebras:120` `peloMat:127` `peloPone:136` `peloViste:175`
+
+## js/juego/gente-trama.js — 9 KB, 80 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
-`TRAMA:10` `tramaPide:11` `TRAMA_V:17` `TRAMA_CLASE:43` `TRAMA_MANO:48` `tramaPone:50`
+`TRAMA:10` `tramaPide:11` `TRAMA_V:17` `TRAMA_CLASE:60` `TRAMA_MANO:65` `tramaPone:67`
 
 ## js/juego/trajes.js — 16 KB, 167 líneas
 _traje que corresponde a un nivel del personaje: 1 (el inicial) a 4. El cuerpo sin traje (0) ya no se ve en el _

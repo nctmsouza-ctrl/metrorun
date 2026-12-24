@@ -1,0 +1,35 @@
+// Caras y pelo de la gente (js/juego/caras.js): cada persona tiene su línea y su tabla, ninguna cara se repite, nada queda roto y los mechones están puestos y se van de lejos.
+// Uso: node tests/caras.js   Abre el juego como archivo, sin servidor ni fotos.
+const { chromium } = require('playwright'), path = require('path');
+const URL = 'file:///' + path.join(__dirname, '..', 'index.html').replace(/\\/g, '/') + '?prueba';
+(async () => {
+  const b = await chromium.launch({ args: process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let ok = false;
+  try {
+    const p = await b.newPage({ viewport: { width: 320, height: 180 } }), errs = [];
+    p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (/error|warning/.test(m.type()) && /cuerpo|Shader|WebGLProgram/i.test(m.text())) errs.push(m.text().slice(0, 600)); });
+    await p.goto(URL); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+    const r = await p.evaluate(async () => {
+      window.requestAnimationFrame = () => 0;
+      const d = { malos: [], personas: 0, conPelo: 0, mechones: 0, ms: 0 }, formas = [], ms = [], F = { caraPone, peloPone };
+      caraPone = (g, id) => { const t = performance.now(); F.caraPone(g, id); ms.push(performance.now() - t); }; peloPone = (g, id) => { const t = performance.now(); F.peloPone(g, id); ms[ms.length - 1] += performance.now() - t; };
+      const rt = new THREE.WebGLRenderTarget(64, 64), esc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 0.01, 50); esc.add(new THREE.AmbientLight(0xffffff, 1)); cam.position.set(0, 1.5, -2); cam.lookAt(0, 1.5, 0);
+      for (const id of Object.keys(CONFIG.ojos.gente)) {
+        const T = CARAS_TABLA[id]; if (!CONFIG.caras.de[id] || !T) { if (cuerpoEntero(id) && hasModel('p_' + id)) d.malos.push(id + ' sin cara: línea en config-caras.js y node tools/caras.js'); continue; }
+        const K = iniciarPose(crearCuerpo(id)); await trajePone(K, 1); const m = K.piel[0], g = m.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, c = g.attributes.cvCara; d.personas++;
+        if (!c) { d.malos.push(id + ' sin cvCara'); continue; }
+        let roto = 0; for (let i = 0; i < P.length; i++) if (!isFinite(P[i]) || !isFinite(N[i])) roto++; if (roto) d.malos.push(id + ' con puntos rotos: ' + roto);
+        formas.push([id, CONFIG.caras.de[id].sexo, P.slice(0, T[0] * 3), caraLugar(id)]);
+        const h = m.children.find(o => o.userData.pelo); esc.add(K.player); K.player.updateMatrixWorld(true); renderer.setRenderTarget(rt); renderer.render(esc, cam);
+        if (T[1].length) { d.conPelo++; if (!h) d.malos.push(id + ' sin mechones'); else { const q = h.geometry, n = q.index.count / 24, A = q.attributes.position.array; d.mechones = Math.max(d.mechones, n | 0); if (A.some(x => !isFinite(x))) d.malos.push(id + ' con mechones rotos'); q.computeBoundingBox(); const s = q.boundingBox.getSize(new THREE.Vector3()); if (s.x > 0.4 || s.y > 0.6) d.malos.push(id + ' con mechones sueltos: ' + s.toArray().map(x => x.toFixed(2)));
+          const L = g.userData.lodG; if (L && L.length > 1) { cam.position.z = -40; cam.updateMatrixWorld(); for (let i = 0; i < 3; i++) renderer.render(esc, cam); if (m.geometry === L[0] || h.visible) d.malos.push(id + ' lleva mechones de lejos'); cam.position.z = -2; cam.updateMatrixWorld(); for (let i = 0; i < 3; i++) renderer.render(esc, cam); if (!h.visible) d.malos.push(id + ' pierde los mechones de cerca'); } } }
+        renderer.setRenderTarget(null); esc.remove(K.player);
+      }
+      // cuánto cambia una cara de otra del mismo sexo, en mm (promedio de la parte de adelante)
+      d.parecidas = 9; const iguales = []; for (let a = 0; a < formas.length; a++) for (let e = 0; e < a; e++) { const [A, sa, X, L] = formas[a], [B, sb, Y, M] = formas[e]; if (sa !== sb || X.length !== Y.length) continue; let s = 0, n = 0; for (let i = 0; i < X.length; i += 3) { const y = L.y(X[i + 1]); if (y < 1.36 || y > 1.52 || X[i + 2] > -0.04) continue; s += Math.hypot(X[i] / L.x - Y[i] / M.x, y - M.y(Y[i + 1]), X[i + 2] / L.x - Y[i + 2] / M.x) * 1000; n++; } s /= n; if (s < 0.5) iguales.push(A + '/' + B + ' ' + s.toFixed(2)); if (s < d.parecidas) { d.parecidas = +s.toFixed(2); d.par = A + '/' + B; } }
+      if (iguales.length) d.malos.push('caras casi iguales: ' + iguales.join(', ')); ms.sort((a, c) => a - c); d.ms = [ms[ms.length >> 1] | 0, ms[ms.length - 1] | 0];
+      return d;
+    });
+    ok = !errs.length && !r.malos.length && r.personas >= 45; console.log((ok ? '✔' : '✗') + ' caras ' + JSON.stringify({ ...r, errores: [...new Set(errs)] }));
+  } catch (e) { console.log('✗ caras ' + e.message); } finally { await b.close(); }
+  process.exit(ok ? 0 : 1);
+})();

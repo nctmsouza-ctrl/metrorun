@@ -79,9 +79,9 @@ void caPiel(inout vec3 c,inout float ru,inout vec3 n,inout float gr,vec3 b,mat3 
   zo*=1.-smoothstep(1.436,1.444,p.y+.02*smoothstep(.02,.0,a)*0.);float so=caPelos(p,normalize(vec2(sign(p.x)*.35,-1.)),2300.),k=caA.w*zo;
   c=mix(c,mix(c,caC,.42),k*.75);c=mix(c,caC*(.7+.6*so),de*k*smoothstep(1.-.62*k,1.12-.62*k,so+.12));ru=mix(ru,.8,k*.6);}
  // cejas: pelos que nacen parados junto a la nariz y se acuestan hacia la sien
- float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0044*caA.x*(1.-.60*v)*smoothstep(-.06,.12,v)*smoothstep(1.04,.8,v);
+ float v=(a-.0105)/.0455,ce=1.4985+.0115*v-(.0085+.0016*caA.y)*v*v+.0022*caA.y*v,th=.0040*caA.x*(1.-.60*v)*smoothstep(-.06,.12,v)*smoothstep(1.04,.8,v);
  if(v>-.06&&v<1.04&&caP.z>.03){float di=(p.y-ce)/max(th,1e-5);vec2 g=normalize(vec2(sign(p.x)*mix(.35,1.,smoothstep(0.,.35,v)),mix(1.,-.12,smoothstep(0.,.55,v))-.35*di));
-  float pl=caPelos(p,g,1250.),bo=1.-smoothstep(.45,1.25,abs(di)+.35*(caN(p*900.)-.5));c=mix(c,mix(c,caC,.55),bo*.75);c=mix(c,caC*(.6+.8*pl),bo*mix(.55,smoothstep(.30,.56,pl),de));ru=mix(ru,.75,bo*.7);}
+  float pl=caPelos(p,g,1250.),bo=1.-smoothstep(.25,1.4,abs(di)+.35*(caN(p*900.)-.5));c=mix(c,mix(c,caC,.5),bo*.65);c=mix(c,caC*(.6+.8*pl),bo*.88*mix(.55,smoothstep(.30,.56,pl),de));ru=mix(ru,.75,bo*.7);}
  // relieve
  if(de>.0){float e=.0003,h=caAlto(p);vec2 gd=vec2(caAlto(p+vec2(e,0.))-h,caAlto(p+vec2(0.,e))-h)/e;float k=fr*de*smoothstep(.028,.05,caP.z);n=normalize(n-M*vec3(gd*k,0.));c*=1.-clamp(-h*180.,0.,.30)*k;}
 }
@@ -147,7 +147,8 @@ function peloPone(g,id){
     const bigote=cz<-0.06&&V.length<400&&cy<1.45,cuelga=!bigote&&cy<1.42,{O,T}=peloAlisa(g,V,Q.ig,bigote?1:F.alisa,bigote?0.0006:F.hunde,bigote||cuelga?null:centro);
     // superficie: por área, para que las hebras queden parejas
     const ar=[];let S=0;const u=v(),w=v();for(const [a,b,c] of T){S+=u.subVectors(b.p,a.p).cross(w.subVectors(c.p,a.p)).length()/2;ar.push(S);}
-    const cerca=p=>{let m=null,d=1e9;for(const o of O){const q=o.p.distanceToSquared(p);if(q<d){d=q;m=o;}}return m;},hues=si[V[0]*4],n=Math.round(F.mechones*Math.min(1.1,V.length/total*1.05)*(bigote?0.9:1));
+    const red=new Map(),cl=(x,y,z)=>(Math.floor(x*50)+500)*1e6+(Math.floor(y*50)+500)*1e3+Math.floor(z*50)+500;for(const o of O){const k=cl(o.p.x,o.p.y,o.p.z);(red.get(k)||red.set(k,[]).get(k)).push(o);} // casillas de 2 cm: buscar en todas costaba un tirón al cargar
+    const busca=(L,p,r)=>{for(const o of L){const q=o.p.distanceToSquared(p);if(q<r.d){r.d=q;r.m=o;}}},cerca=p=>{const r={d:1e9,m:null};for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++){const L=red.get(cl(p.x+x*.02,p.y+y*.02,p.z+z*.02));if(L)busca(L,p,r);}if(!r.m)busca(O,p,r);return r.m;},hues=si[V[0]*4],n=Math.round(F.mechones*Math.min(1.1,V.length/total*1.05)*(bigote?0.9:1));
     const {x:cR,y:cG,z:cB}=ojosRgb(CARAS_TABLA[id][2][iV]);
     for(let m=0;m<n;m++){
       const q=az()*S;let k=0,hi=ar.length-1;while(k<hi){const e=k+hi>>1;ar[e]<q?k=e+1:hi=e;}const [a,b,c]=T[k];let e=az(),f=az();if(e+f>1){e=1-e;f=1-f;}
@@ -163,7 +164,7 @@ function peloPone(g,id){
       if(!ok||fila.length<3)continue;
       const i0=pos.length/3,re=(az()*4|0)/4,va=0.72+az()*0.5,nf=fila.length;
       fila.forEach(([b,N,l],j)=>{const y=j/(nf-1),an2=an*(1-0.3*y);for(const z of [-1,1]){pos.push(b.x+l.x*an2/2*z,b.y+l.y*an2/2*z,b.z+l.z*an2/2*z);const x=v().copy(N).addScaledVector(l,z*0.35).normalize();nor.push(x.x,x.y,x.z);uv.push(re+(z>0?0.245:0.005),y*0.98+0.01);
-        const so=va*(0.62+0.5*y);col.push(cR*so,cG*so,cB*so);ski.push(hues,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
+        const so=va*(0.62+0.5*y),pi=0.007*so;col.push(cR*so+pi,cG*so+pi*0.86,cB*so+pi*0.72);ski.push(hues,0,0,0);}if(j){const q=i0+j*2;ix.push(q-2,q-1,q,q-1,q+1,q);}});
     }
   }
   if(!ix.length)return;const G=new THREE.BufferGeometry(),n=pos.length/3,sw=new Float32Array(n*4);for(let i=0;i<n;i++)sw[i*4]=1;
