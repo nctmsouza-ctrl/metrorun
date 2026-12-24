@@ -1,0 +1,41 @@
+// Peso de los cuerpos: la rodilla no da latigazos corriendo, el jugador acusa los golpes hacia donde lo empujan, y las Pesadillas se inclinan al doblar y miran a quien tienen cerca.
+// Uso: node tests/peso.js
+"use strict";
+const path = require("path"), { chromium } = require("playwright");
+(async () => {
+  const b = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--allow-file-access-from-files"] }), p = await b.newPage({ viewport: { width: 640, height: 360 } }), errs = [];
+  p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error") errs.push(m.text().slice(0, 400)); });
+  await p.goto("file:///" + path.resolve(__dirname, "..", "index.html").replace(/\\/g, "/") + "?solo&prueba=modelos&intro=no", { waitUntil: "commit", timeout: 90000 });
+  await p.waitForFunction(() => window.__cv, null, { timeout: 120000 });
+  const r = await p.evaluate(async () => {
+    const R = {}, ok = (n, v, d) => R[n] = [!!v, d], r2 = v => +v.toFixed(2), dt = 1 / 120, S = new THREE.Scene(); started = false;
+    const cuerpo = voc => { const K = iniciarPose(crearCuerpo(voc)); vestirArma(K, "fusil"); S.add(K.player); return K; }, nuevo = () => Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0, sq: 1 });
+    const paso = (K, s, vz, e) => { Object.assign(s, e); s.vz = vz; s.x += s.vx * dt; s.z += vz * dt; animarCuerpo(s, K, dt, { ix: 0, iz: Math.abs(vz) > 0.5 ? 1 : 0 }, s, false); };
+    // corriendo derecho, ninguna rodilla gira más rápido de lo que se puede (rad/s). Antes: 41 a 51 al trotar
+    for (const [n, vel, tope] of [["trote", 6.5, 42], ["sprint", 10.5, 26]]) { const V = {};
+      for (const voc of ["atleta", "ingeniero", "medica", "veterinario", "grafitera", "cantante"]) { const K = cuerpo(voc), s = nuevo(); let a = null, m = 0;
+        for (let q = 0; q < 4; q += dt) { paso(K, s, -Math.min(vel, q * 14), { sprinting: vel > 7 }); const k = K.legL.kn.rotation.x; if (q > 3) m = Math.max(m, Math.abs(k - a) / dt); a = k; } V[voc] = Math.round(m); S.remove(K.player); }
+      ok("rodilla." + n, Object.values(V).every(v => v < tope) && V.atleta < 25, V); }
+    // golpes: por cada lado, el tronco cede hacia allá y después vuelve
+    { const K = cuerpo("atleta"), D = {}, w = new THREE.Vector3(), cab = s => { K.player.updateMatrixWorld(true); K.head.getWorldPosition(w); return [w.x - s.x, w.z - s.z, w.y]; };
+      for (const [n, dx, dz] of [["atras", 0, 1], ["adelante", 0, -1], ["derecha", 1, 0], ["izquierda", -1, 0]]) { const s = nuevo(); K.golpe = null; for (let i = 0; i < 180; i++) paso(K, s, 0); const a = cab(s); golpeCuerpo(K, dx, dz, 1); let m = 0;
+        for (let i = 0; i < 40; i++) { paso(K, s, 0); const c = cab(s); m = Math.max(m, (c[0] - a[0]) * dx + (c[1] - a[1]) * dz); } for (let i = 0; i < 360; i++) paso(K, s, 0); D[n] = [r2(m), Math.abs(K.golpe.x.x) + Math.abs(K.golpe.z.x) < 0.01 && !K.golpe.hay]; }
+      ok("golpe.cede", Object.values(D).every(d => d[0] > 0.1 && d[0] < 0.6 && d[1]), D);
+      // lo botan: vuela sin control, se hunde al caer y vuelve a quedar de pie
+      const s = nuevo(); K.golpe = null; for (let i = 0; i < 180; i++) paso(K, s, 0); const y0 = K.hips.position.y; golpeCuerpo(K, 0, 1, 1); let va = 0, baja = 9, vz = 9; s.onGround = false; s.vy = 6;
+      for (let i = 0; i < 420; i++) { if (!s.onGround) { s.vy -= 24 * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.onGround = true; } } else { vz = Math.max(0, vz - 20 * dt); baja = Math.min(baja, K.hips.position.y); } paso(K, s, vz); va = Math.max(va, K.golpe.va); }
+      ok("golpe.bota", va > 0.8 && y0 - baja > 0.06 && Math.abs(K.hips.position.y - y0) < 0.04 && Math.abs(K.hips.position.z) < 1e-3, [r2(va), r2(y0 - baja), r2(K.hips.position.y - y0)]);
+      // otro jugador: la red solo trae su velocidad; correr y frenar no parecen golpe
+      const o = nuevo(); K.golpe = null; let falso = 0; for (let q = 0; q < 4; q += dt) { paso(K, o, -(q < 2 ? Math.min(10.5, q * 24) : Math.max(0, 10.5 - (q - 2) * 24)), { sprinting: q < 2 }); if (K.golpe.hay) falso++; } for (let i = 0; i < 6; i++) paso(K, o, 11); ok("golpe.otros", !falso && K.golpe.hay && K.golpe.fx < 0, [falso, K.golpe.hay]); S.remove(K.player); }
+    // Pesadillas: quietas, la cabeza va hacia quien está al lado; corriendo en curva, se inclinan hacia adentro
+    const T = Object.keys(PES_PESO); await Promise.all(T.map(k => pesTrae(k))); const X = st.x, Z = st.z - 6, q0 = new THREE.Quaternion(), M = {}, C = {}; let mal = 0, mal2 = 0;
+    for (const k of T) { for (const e of enemies.slice()) removeEnemy(e); const e = spawnZombieAt(k, X, Z, { lvl: 1, forzar: true }), nac = [st.x, st.z]; e.air = 0; e.pes.acc = "anda"; e.prov = 9; e.g.rotation.y = 0; e.g.visible = true; camera.position.set(X, 1.6, Z + 6); camera.lookAt(X, 1.2, Z); camera.updateMatrixWorld(true);
+      const pon = () => { e.g.position.set(e.x, e.y, e.z); }, ca = PES_PESO[k].cab[0][1], anda = (n, f) => { let m = 0; for (let i = 0; i < n; i++) { f && f(i); pon(); JEFX[k].anima(e, 1 / 60, 0); m += e.zm.K ? (() => { e.g.updateMatrixWorld(true); const v = new THREE.Vector3(0, 0, -1).applyQuaternion(e.zm.K.h[ca].getWorldQuaternion(q0)); return Math.atan2(-v.x, -v.z); })() : 0; } return m / n; };
+      const g = l => { st.x = X - l * 5; st.z = Z - 4; anda(90); return anda(240); }, iz = g(1), de = g(-1); M[k] = [r2(iz), r2(de)]; if (iz - de < 0.7) mal++;
+      st.x = nac[0]; st.z = nac[1]; let gi = 0; anda(150, () => { gi += 1.4 / 60; e.g.rotation.y = gi; e.x -= Math.sin(gi) * 5 / 60; e.z -= Math.cos(gi) * 5 / 60; camera.position.set(e.x, 1.6, e.z + 6); camera.lookAt(e.x, 1.2, e.z); camera.updateMatrixWorld(true); }); let s = 0; const raiz = PESP[k].raiz; anda(120, () => { gi += 1.4 / 60; e.g.rotation.y = gi; e.x -= Math.sin(gi) * 5 / 60; e.z -= Math.cos(gi) * 5 / 60; camera.position.set(e.x, 1.6, e.z + 6); camera.lookAt(e.x, 1.2, e.z); camera.updateMatrixWorld(true); s += e.zm.R[raiz][2] / 120; });
+      C[k] = r2(s); if (!(s > 0.04 && s < 0.35)) mal2++; }
+    ok("pesadillas.miran", !mal, M); ok("pesadillas.seInclinan", !mal2, C); return R;
+  });
+  let mal = errs.length; for (const k in r) { console.log(r[k][0] ? "✔" : "✗", "peso." + k, JSON.stringify(r[k][1])); if (!r[k][0]) mal++; } if (errs.length) console.log([...new Set(errs)].join("\n"));
+  await b.close(); process.exit(mal ? 1 : 0);
+})().catch(e => { console.error(e.message); process.exit(1); });
