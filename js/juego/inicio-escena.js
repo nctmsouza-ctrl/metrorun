@@ -25,7 +25,7 @@ const vistaPrevia={
   // la estación se compila sin congelar la página, ya con todos los cuerpos adentro: mientras, el menú responde sobre negro
   compilar(){
     let p;this.compila=true;this.presta(()=>{const rt=renderer.getRenderTarget();renderer.setRenderTarget(rtS);p=renderer.compileAsync(escenas.metroScene,camera);renderer.setRenderTarget(rt);});
-    p.catch(e=>console.warn("escena de inicio: "+e.message)).then(()=>{this.lista=true;});
+    p.catch(e=>console.warn("escena de inicio: "+e.message)).then(()=>{this.lista=true;tarjetaCalienta(scene);}); // mientras se elige, se prepara la calle
   },
   // el mundo de atrás ya se dibujó 8 veces y terminó de armar lo cercano: hasta empezar a jugar no hace falta tocarlo
   mundoDescansa(){return this.cubre&&this.salto>=64&&!AQQ.length&&!AQCUR;},

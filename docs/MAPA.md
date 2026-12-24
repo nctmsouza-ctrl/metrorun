@@ -73,6 +73,10 @@ _e: metros en el objeto. El grano fino se apaga de lejos, para que no hierva_
 _fijas: los lotes de la ciudad, que nunca se mueven; los de la torre de Pajaritos (@tv) no, porque se apagan po_
 `CAPA_SOMBRA:5` `SOMBRAS:6` `sombrasFijas:8` `LEJOS:15` `sombraLejosCalidad:16` `sombraLejosToca:17`
 
+## js/core/tarjeta.js — 2 KB, 18 líneas
+_promesa que se cumple cuando la textura ya está en la tarjeta_
+`TARJ:5` `tarjetaTextura:7` `tarjetaReloj:9` `tarjetaCalienta:11` `tarjetaPaso:13`
+
 ## js/mundo/texturas.js — 17 KB, 346 líneas
 _nube de humo o polvo: bordes deshilachados y densidad dispareja (blanca; el color lo pone quien la usa)_
 `mkCanvas:5` `nearest:6` `repeat:7` `TX_HUMO:19` `TX_FOGON:24` `TX_CONE:28` `TX_PUDDLE:45` `glow:60` `ANISO:69` `smoothT:70` `blobs:78` `speck:90` `crack:97` `TX_CONC:105` `TX_PAVE:122` `TX_TILE:132` `TX_GRND:146` `TX_ASPH:159` `_pbrHash:168` `_pbrNoise:172` `derivePBR:178` `mkPBRPair:229` `loadImgTex:236` `texFoto:249` `PBR_ASPH:253` `PBR_CONC:254` `PBR_PAVE:255` `PBR_GRND:256` `PBR_TILE:257` `TX_BARK:258` `PBR_BARK:259` `PBR_METRO_OPTS:260` `TX_LEAF:275` `TX_SPLASH:303` `TX_PROPS:314` `TX_PROPS2:323` `TX_WIN_HD:332`
@@ -1330,9 +1334,9 @@ _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hac
 _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abiertos_
 `POL:5` `polDibujo:10` `polMalla:35` `polNube:55` `polAnima:58` `polDibuja:77` `polCae:86` `polFocos:91`
 
-## js/juego/pesadillas-vista.js — 20 KB, 220 líneas
+## js/juego/pesadillas-vista.js — 20 KB, 219 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
-`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
+`PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:48` `pesPrecarga:50` `pesMonta:51` `pesTinte:59` `pesFila:60` `pesHuesoEn:65` `pesDibuja:67` `pesSombras:84` `pesApunta:96` `pesOye:107` `PES_SON:108` `pesSuena:118` `pesTic:123` `pesImpacto:126` `pesEstalla:132` `pesUniones:139` `pesBase:150` `pesCae:155` `pesPasoCaido:174` `pesHuesosCaidos:190` `pesCaidos:203` `pesProbar:214`
 
 ## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
@@ -1504,9 +1508,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:175` `pasar:177` `tomarTodo:190` `usar:197` `dejar:204` `ordenar:211` `tomar:212` `suelta:213` `girar:214` `poner:222` `arrastrar:255` `fabricar:303` `cursorEn:306` `mover:314` `aceptar:347` `FLECHAS:360` `mando:379`
 
-## js/core/bucle.js — 7 KB, 146 líneas
+## js/core/bucle.js — 8 KB, 147 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:71` `prepararRefugio:78` `frame:94`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:72` `prepararRefugio:79` `frame:95`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

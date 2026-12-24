@@ -12,7 +12,7 @@ function tramaPide(){
   return TRAMA.pide||(TRAMA.pide=new Promise((ok,mal)=>{const s=document.createElement("script");s.src="modelos/trajes/trama.js";s.onload=()=>{s.remove();ok();};s.onerror=()=>mal(new Error("falta modelos/trajes/trama.js"));document.head.appendChild(s);})
     .then(async()=>{const im=new Image();im.src=GENTE_TRAMA;await im.decode();const L=im.width,n=im.height/L,c=document.createElement("canvas");c.width=L;c.height=im.height;
       const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0);const D=new Uint8Array(L*L*4*(n+1));D.set(x.getImageData(0,0,L,im.height).data);D.set(pielPoros(L),L*L*4*n);const t=new THREE.DataArrayTexture(D,L,L,n+1); // la última capa es la piel
-      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;TRAMA.tex.value=t;}));
+      t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;await tarjetaTextura(t);TRAMA.tex.value=t;}));
 }
 const TRAMA_V=`varying vec3 trP,trN;varying mat3 trM;
 `,TRAMA_TEX=`uniform highp sampler2DArray trT;
