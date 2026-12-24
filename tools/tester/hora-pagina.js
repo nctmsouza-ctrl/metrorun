@@ -34,6 +34,7 @@ window.HORA = (() => {
   async function revive() { let s = 0; while (st.inmovil || st.hp <= 0) { await corre(1); if (++s > 120) { falla('no reaparece'); return false; } } await corre(1.5); di('de vuelta en', P(), escenas.current); return true; }
   // el Ariete, con manos de alguien que ya juega: se mueve de lado, le apunta a la cara, y cuando avisa un golpe corre al costado
   async function ariete(e, s) {
+    { const con = [backpack.ranura('principal'), backpack.ranura('secundaria')].find(id => id && backpack.quantity(ARMAS[id].mun) + backpack.cargador(id) > 0); for (let i = 0; i < 3 && con && !(ARMAS[AR.id].mun && armaReserva() + armaCargada() > 0); i++) { TESTER.toque('KeyX'); await corre(0.4); } } // con balas y el fierro en la mano: vuelve al arma
     const K = (c, on) => { const S = H.teclas || (H.teclas = new Set()); if (on === S.has(c)) return; on ? S.add(c) : S.delete(c); document.body.dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code: c, key: c.replace('Key', '').toLowerCase(), bubbles: true, cancelable: true })); };
     const z = Math.random, norma = a => Math.atan2(Math.sin(a), Math.cos(a)), todas = ['KeyW', 'KeyA', 'KeyD', 'KeyS', 'Digit1', 'ShiftLeft'], V = new THREE.Vector3(); let t = 0, lado = 'KeyA', cambia = 0, ex = 0, ey = 0, erra = 0, vio = '', reac = 0, esq = false, corre2 = 0, la = 1, cura = 0, px = st.x, pz = st.z, mira = 0.8, ciego = 0, h0 = st.hp, rec = 0;
     await corre(s, () => {
@@ -125,7 +126,8 @@ window.HORA = (() => {
       const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
       if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
     },
-    async voto() { const T = AVZ.C.tablero; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
+    async voto() { const T = AVZ.C.tablero; if (A().votos?.has?.(red.id)) { H.espera = H.espera || H.T; if (H.T - H.espera > 110) { falla('votó y la luz no se decide', H.T); H.espera = H.T; } return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // espera al otro, como dice el tablero
+      await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
     async sigue() { // acompaña: va donde esté el otro y pelea
       const o = otros.get(H.sigueA) || [...otros.values()][0]; if (!o) { await corre(2); return; } const pm = !!o.s.pm;
       if (pm && !enPM() && Math.hypot(CIERRE.boca.x - st.x, CIERRE.boca.z - st.z) > 60) { await aire(); return void await viaja(st.x, st.y, st.z, { s: 3, r: -1, corre: false }); } // el otro cayó y vuelve desde PM-01: lo espera donde está

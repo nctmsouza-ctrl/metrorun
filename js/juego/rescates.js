@@ -13,8 +13,8 @@ const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.gir
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
 const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
 // los jefes que rondan de noche (Tendido, Sudario) no salen por su cuenta mientras Catalina no esté en casa (y, recién llegada, hasta que todos entren con ella) y nadie pase de principiante. Sus cacerías y pruebas no pasan por aquí
-// ni mientras la torre médica está despierta: con su horda y El Ariete basta. El que andaba suelto se va (torreEnVela)
-const torreEnVela=()=>{const t=MISR.torre;return !!t&&t.fase===1;};
+// ni mientras la torre médica está despierta: con su horda y El Ariete basta. El que andaba suelto se va, y esa noche (o esa hora punta) ya no viene otro: recién ganada la torre toca respirar (torreEnVela)
+const torreEnVela=()=>{const t=MISR.torre;return !!t&&(t.fase===1||t.fase===2&&!!t.jefe);};
 const jefesEsperan=()=>{if(torreEnVela())return true;const p=redMundo?redMundo.mis&&redMundo.mis.resc:typeof RESCV!=="undefined"&&RESCV.p;return !!p&&p.on&&(p.q.medica.f!==RESC_FASE.casa||p.q.medica.recien>0)&&!players.some(j=>j.prog.lvl>=RSC_.jefesDesde);};
 const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 // dónde hay que estar para hablarle; null si ahora no se puede

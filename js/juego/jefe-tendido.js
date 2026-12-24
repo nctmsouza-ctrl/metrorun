@@ -100,6 +100,7 @@ function tendidoNoche(dt){
   const S=redMundo?(redMundo.ten||(redMundo.ten={})):TEN_SOLO,h=redMundo?tenHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="tendido":typeof AVZ!=="undefined"&&AVZ.prueba==="tendido",e=tendidoVivo();
   if(!prueba&&cazTiene("tendido"))return; // lo están cazando, o cazan a otro (caceria.js)
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
+  if(!prueba&&torreEnVela())S.ya=true;
   if(e){S.t=0;if(!prueba&&torreEnVela()&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return;
   if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;

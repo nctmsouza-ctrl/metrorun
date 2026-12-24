@@ -1100,13 +1100,13 @@ _agarre: solo la marca_
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 20 KB, 268 líneas
+## js/juego/jefe-sudario.js — 20 KB, 269 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:53` `sudCabe:55` `sudLugar:57` `sudarioLlega:63` `sudarioNace:66` `sudarioModelo:72` `sudarioPrepara:73` `sudPoner:77` `SUD_CARA:82` `SUD_PUNTOS:83` `sudFrente:85` `sudarioApunta:86` `sudarioParte:99` `sudarioGolpe:107` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:54` `sudCabe:56` `sudLugar:58` `sudarioLlega:64` `sudarioNace:67` `sudarioModelo:73` `sudarioPrepara:74` `sudPoner:78` `SUD_CARA:83` `SUD_PUNTOS:84` `sudFrente:86` `sudarioApunta:87` `sudarioParte:100` `sudarioGolpe:108` `sudAislado:146` `sudElige:147` `sudEmpieza:157` `sudCoro:165` `sudAgarra:166` `sudLleva:173` `sudSuelta:177` `sudReaparece:186` `sudarioPiensa:191` `sudarioVer:250` `sudarioRecibe:260`
 
-## js/juego/jefe-tendido.js — 35 KB, 446 líneas
+## js/juego/jefe-tendido.js — 35 KB, 447 líneas
 _en el Maipú real el poniente es de casas bajas sin azotea: ronda los edificios del centro cívico, entre la Tor_
-`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tendidoNoche:99` `tendidoLlega:108` `tendidoNace:123` `tendidoModelo:128` `tendidoPrepara:129` `tenPoner:134` `tenTramo:136` `tenAvanzaTramo:137` `tenInclina:145` `TEN_PUNTOS:155` `tenArriba:158` `tendidoApunta:159` `tendidoParte:175` `tendidoGolpe:184` `tenRecarga:196` `tenDerriba:198` `tenCamino:233` `tenSaltoEntre:239` `tenRutaA:240` `tenTechoCerca:251` `tenTechoSalto:258` `tenSigue:264` `tenVe:303` `tenElige:304` `tenEmpieza:319` `tenAgarra:326` `tenBoca:333` `tenLleva:336` `tenSuelta:340` `tenBlanco:346` `tenVeDesde:348` `tenDePared:350` `tendidoPiensa:354` `tendidoVer:425` `tendidoRecibe:435`
+`JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tendidoNoche:99` `tendidoLlega:109` `tendidoNace:124` `tendidoModelo:129` `tendidoPrepara:130` `tenPoner:135` `tenTramo:137` `tenAvanzaTramo:138` `tenInclina:146` `TEN_PUNTOS:156` `tenArriba:159` `tendidoApunta:160` `tendidoParte:176` `tendidoGolpe:185` `tenRecarga:197` `tenDerriba:199` `tenCamino:234` `tenSaltoEntre:240` `tenRutaA:241` `tenTechoCerca:252` `tenTechoSalto:259` `tenSigue:265` `tenVe:304` `tenElige:305` `tenEmpieza:320` `tenAgarra:327` `tenBoca:334` `tenLleva:337` `tenSuelta:341` `tenBlanco:347` `tenVeDesde:349` `tenDePared:351` `tendidoPiensa:355` `tendidoVer:426` `tendidoRecibe:436`
 
 ## js/juego/jefe-tendido-rayos.js — 14 KB, 175 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
@@ -1176,7 +1176,7 @@ _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 8 KB, 131 líneas
+## js/juego/rescates.js — 9 KB, 131 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLlama:53` `rescOla:54` `rescLibre:67` `rescDecide:73` `rescTrae:83` `rescSigue:88` `rescPaso:116`
 
