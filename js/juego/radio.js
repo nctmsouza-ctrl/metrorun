@@ -23,7 +23,7 @@ function radioContesta(texto,col,quien){
   radioAbrir(m);if(a&&a.quien!==quien&&!oida)C.splice(tras(),0,a);
 }
 function radioAbrir(m){
-  RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;
+  RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;vozParte(m); // la voz y la boca (voces.js)
   if(!m){hintEl.classList.remove("sobre");rubenHolo(null);return;}
   RADIO.quien.textContent=m.quien;RADIO.el.dataset.tono=m.urge?"peligro":"";
   const aqui=m.quien==="RUBÉN"?rubenAqui():typeof oficioEnPersona==="function"&&oficioEnPersona(m.quien)?1:0;RADIO.el.dataset.modo=aqui?"persona":""; // en PM-01 hablan en persona: ni radio ni holograma
@@ -37,10 +37,10 @@ function radioLetras(n){
   RADIO.n=n;RADIO.dicho.textContent=RADIO.va.texto.slice(0,n);RADIO.falta.textContent=RADIO.va.texto.slice(n);
 }
 function updRadio(dt){
-  const m=RADIO.va,R=CONFIG.radio;if(!m)return;
+  updVoces();const m=RADIO.va,R=CONFIG.radio;if(!m)return;
   if(rubenYaNo(m.texto)){radioAbrir(RADIO.cola.shift()||null);return;}
   RADIO.t+=dt;
-  const L=m.texto.length,fin=Math.max(L/R.letras+clamp(L/R.lectura,R.minimo,R.maximo),rubenDura(m.voz));
+  const L=m.texto.length,fin=Math.max(L/R.letras+clamp(L/R.lectura,R.minimo,R.maximo),rubenDura(m.voz),vozDura(m));
   radioLetras(Math.min(L,Math.floor(RADIO.t*R.letras)));
   RADIO.el.style.opacity=clamp((fin-RADIO.t)/0.4,0,1);
   if(RADIO.t>=fin)radioAbrir(RADIO.cola.shift()||null);

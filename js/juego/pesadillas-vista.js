@@ -105,7 +105,22 @@ function pesApunta(e,ox,oy,oz,dx,dy,dz){
 }
 
 /* ---- sonido ---- */
-function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q>0.03)sfx(k,{v:q,en:e,...o});}
+function pesOye(e,k,v=1,o){const q=v*clamp(1.15-Math.hypot(st.x-e.x,st.z-e.z,st.y-e.y-(e.air||0))/60,0,1);if(q<=0.03)return;
+  if(k==="grunido"&&pesVoz(e,"caza",CONFIG.oido.voz.caza*Math.min(o?.aviso?2.2:1.2,q)))return;sfx(k,{v:q,en:e,...o});}
+// cada una con su propia garganta (tools/sonidos_lugar.py): "voz" cuando ronda, "caza" cuando te ve o ataca. false: esa criatura no tiene
+function pesVoz(e,que,vol){
+  const k=que+"_"+(e.pes?e.pes.k:"");if(SIN_DIBUJO||!AC||AUD_MUTED||efectosMudos||!MUE.B[k])return false;
+  const t=AC.currentTime;if(t<(e.zm.vozT||0))return true;e.zm.vozT=t+0.45;audDesde(e,()=>mueToca(k,vol,0.05));return true;
+}
+let pesVozT=0; // la llama mueCuerpo (audio-muestras.js)
+function pesVoces(dt){
+  const O=CONFIG.oido.voz;pesVozT-=dt;
+  for(const e of enemies){if(!e.pes||e.hp<=0||!e.zm)continue;const m=e.zm,caza=e.prov>0,d=Math.hypot(e.x-st.x,e.z-st.z,e.y-st.y);
+    m.ronT=(m.ronT??2+Math.random()*O.cada[0])-dt;m.vioT=(m.vioT||0)-dt;const vio=caza&&!m.cazaba;m.cazaba=caza;if(d>O.lejos)continue;
+    const cerca=clamp(1.15-d/O.lejos,0,1);
+    if(vio&&m.vioT<=0&&pesVozT<=0.5){m.vioT=O.otraVez;pesVozT=O.entre;if(!pesVoz(e,"caza",O.caza*cerca))pesOye(e,"grunido",0.8);}
+    else if(m.ronT<=0&&pesVozT<=0){m.ronT=O.cada[0]+Math.random()*(O.cada[1]-O.cada[0]);pesVozT=O.entre;if(!pesVoz(e,caza?"caza":"voz",(caza?O.caza*0.7:O.ronda)*cerca))pesOye(e,"grunido",0.55);}}
+}
 const PES_SON={
   apretados:{jalon:[["ruge",0.5],["plastico",0.8]],azote:[["ruge",0.8]],frenada:[["frenazo",1]],empujon:[["pisada",1.4],["ruge",0.4]]},
   atrasado:{amaga:[["skid",0.5],["grunido",0.5]],patea:[["grunido",0.7]],carga:[["grunido",1.2]],derrapa:[["skid",1],["escombro",0.4]],aturdido:[["martillazo",0.8],["grunido",0.5]],maletin:[["cruje",0.8]]},

@@ -8,7 +8,7 @@
 "use strict";
 let AUD_A=null;
 const audSale=()=>AUD_A||AUD_MASTER||AC.destination;
-const AUD_LADO={L:[],reinicia(){this.L.length=0;AUD_A=null;}};
+const AUD_LADO={L:[],reinicia(){this.L.length=0;AUD_A=null;ecoReinicia();musicaReinicia();}};
 // quien oye: el jugador, mirando hacia donde mira la cámara; en la cinemática, la cámara
 function _oidoPon(b,ya){
   const O=CONFIG.oido,o=b.o,c=typeof introCine==="function"&&introCine()?camera.position:st,dx=o.x-c.x,dz=o.z-c.z,d=Math.hypot(dx,dz),k=clamp((d-0.4)/2,0,1); // pegado al cuerpo no tiene lado
@@ -16,6 +16,7 @@ function _oidoPon(b,ya){
   if((b.muroT-=1)<=0){b.muroT=12;const y=(o.y||0)+(o.air||0)+(o.h?Math.min(1.4,o.h*0.7):0.3);b.muro=d>1.5&&d<70&&tapado(c.x,c.y+(c===st?1.5:0),c.z,o.x,y,o.z)?1:0;}
   // 1.35: repartir entre dos parlantes le quita 3 dB
   const t=AC.currentTime,f=clamp(O.agudos*Math.exp(-d/O.aire)*(1-O.atras*atras*k)*(b.muro?O.muro:1),O.piso,20000),g=1.35*(1-0.15*atras*k)*(b.muro?O.muroVol:1),p=lado*k*O.lado;
+  const E=CONFIG.oido.eco.criatura,ec=lerp(E[0],E[1],clamp(d/25,0,1));b.eco.gain.setTargetAtTime(ec,t,0.1); // de lejos llega más eco que voz
   if(ya){b.lp.frequency.setValueAtTime(f,t);b.g.gain.setValueAtTime(g,t);b.pan.pan.setValueAtTime(p,t);}
   else{b.lp.frequency.setTargetAtTime(f,t,0.05);b.g.gain.setTargetAtTime(g,t,0.05);b.pan.pan.setTargetAtTime(p,t,0.04);}
 }
@@ -24,7 +25,8 @@ function _oidoPara(o){
   if(b){if(t-b.t>CONFIG.oido.sigue)_oidoPon(b,true);b.t=t;return b;}
   b=L.find(q=>t-q.t>CONFIG.oido.sigue);
   if(!b&&L.length<CONFIG.oido.canales){
-    b={g:AC.createGain(),lp:AC.createBiquadFilter(),pan:AC.createStereoPanner()};b.lp.type="lowpass";b.lp.Q.value=0.4;b.g.connect(b.lp);b.lp.connect(b.pan);b.pan.connect(AUD_MASTER);L.push(b);
+    b={g:AC.createGain(),lp:AC.createBiquadFilter(),pan:AC.createStereoPanner()};b.lp.type="lowpass";b.lp.Q.value=0.4;b.g.connect(b.lp);b.lp.connect(b.pan);b.pan.connect(AUD_MASTER);
+    b.eco=AC.createGain();b.pan.connect(b.eco);b.eco.connect(ecoEntra());ecoPone();L.push(b);
   }
   if(!b)b=L.reduce((p,q)=>q.t<p.t?q:p); // todos sonando: el que lleva más tiempo cambia de lugar
   b.o=o;b.t=t;b.muroT=0;_oidoPon(b,true);return b;

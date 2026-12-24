@@ -73,7 +73,7 @@ function tramaPone(g,m=matPiel(g),tipo=false,dato){const antes=m.onBeforeCompile
   trM=mat3(normalMatrix)*mat3(skinMatrix);
  #else
   trM=mat3(normalMatrix);
- #endif`+(O?OJOG_V2:""));
+ #endif`+(O?OJOG_V2:"")).replace("#include <begin_vertex>",O?CARA_V2:"#include <begin_vertex>");
     sh.fragmentShader=D+TRAMA_F+(O?CARA_F+OJOG_F:"")+carneLuz(sh.fragmentShader.replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\n"+TRAMA_CLASE[tipo]+TRAMA_N)
       .replace("vec3 totalDiffuse =","reflectedLight.directSpecular*=trE;reflectedLight.indirectSpecular*=trE;\nvec3 totalDiffuse =")).replace("vec3 totalDiffuse =",(O?OJO_SUMA:"")+"vec3 totalDiffuse =");};
   m.customProgramCacheKey=()=>clave()+"trama"+tipo+D+(m.map?1:0);return tramaPide();}
