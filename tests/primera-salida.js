@@ -68,6 +68,9 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     // «El Tendido, a 100 metros»: al entrar a la base se calla y sigue lo que esperaba; en la calle se queda
     const ca = await p.evaluate(() => { const f = donde => { RADIO.cola.length = 0; radioAbrir(null); RUBAT.calle = rubenComenta('El Tendido, al sur.', true); radio('b', 'Falta la luz.', '#ffcf8a', 'RUBÉN'); if (donde !== escenas.current) escenas.enterBase(true); updRadio(0.1); const r = RADIO.va.texto; if (escenas.current !== 'superficie') escenas.exitMetro(true); RADIO.cola.length = 0; radioAbrir(null); RUBAT.calle = ''; return r; }; return [f('superficie'), f('metro-pm01')]; });
     prueba('jefeDeLaCalleNoEntra', ca.join('|') === 'El Tendido, al sur.|Falta la luz.', ca);
+    // a quien le hablas te contesta altiro; Rubén retoma si no se alcanzó a leer, y lo urgente no se corta
+    const ct = await p.evaluate(() => { const f = (t, col) => { RADIO.cola.length = 0; radioAbrir(null); radio('r', 'Ahora falta la luz de la torre médica.', col, 'RUBÉN', ''); updRadio(t); radio('q', 'Saludo viejo.', '#d8cfae', 'CATALINA'); radioContesta('Falta un esterilizador.', '#d8cfae', 'CATALINA'); const r = [RADIO.va.quien, ...RADIO.cola.map(m => m.quien)].join('>'); RADIO.cola.length = 0; radioAbrir(null); return r; }; return [f(0.2, '#ffcf8a'), f(3, '#ffcf8a'), f(0.2, '#ff5060')]; });
+    prueba('contestaAltiro', ct.join('|') === 'CATALINA>RUBÉN|CATALINA|RUBÉN>CATALINA', ct);
     prueba('avisosEsperanACatalina', ra.calla && ra.guarda.join() === 'Se quedó esperando.' && ra.dice === 'Se quedó esperando.' && !ra.cola && !ra.vacio, ra);
   } catch (e) { prueba('corre', false, e.message.slice(0, 600)); }
   prueba('sinErrores', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); process.exit(fallas ? 1 : 0);

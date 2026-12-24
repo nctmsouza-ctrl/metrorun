@@ -6,7 +6,7 @@
    Lo que se ve, en zonas-vista.js. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const ZON_=CONFIG.zonas;
-const nuevaZona=()=>({m:"",paso:0,h:{},on:false,t:0,ola:0,solo:0,L:[]}); // m: "zona:índice" de la que está en curso
+const nuevaZona=()=>({m:"",paso:0,h:{},on:false,t:0,ola:0,solo:0,L:[],oye:null}); // m: "zona:índice" de la que está en curso
 const zonaMis=m=>{const [z,i]=String(m).split(":");return Object.hasOwn(ZON_.misiones,z)&&ZON_.misiones[z][i]||null;};
 const zonaNivel=(A,z)=>A[SALAS[z][0]]||0; // desde 0
 // cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también
@@ -24,9 +24,9 @@ const zonaVuelve=p=>{const q=zonaMis(p.m);return q&&p.paso>=q.pasos.length?q:nul
 // dónde hay que estar para cada acción; null si ahora no se puede
 function zonaLugar(p,A,que,id){
   const s=zonaPasoDe(p);
-  if(que==="manda")return trenPuede(A)?{...OFI_.maquinista,r:2,pm:true}:null;
-  if(que==="acepta"){const m=typeof id==="string"&&Object.hasOwn(OFI_,id)?zonaPide(A,id):"";return m&&m!==p.m?{...OFI_[id],r:2,pm:true}:null;}
-  if(que==="entrega"){const q=zonaVuelve(p);return q&&{...OFI_[q.de],r:2,pm:true};}
+  if(que==="manda")return trenPuede(A)?{...OFI_.maquinista,r:oficioR("maquinista"),pm:true}:null;
+  if(que==="acepta"){const m=typeof id==="string"&&Object.hasOwn(OFI_,id)?zonaPide(A,id):"";return m&&m!==p.m?{...OFI_[id],r:oficioR(id),pm:true}:null;}
+  if(que==="entrega"){const q=zonaVuelve(p);return q&&{...OFI_[q.de],r:oficioR(q.de),pm:true};}
   if(que==="toma"){const q=s&&s.t==="junta"&&s.que.find(k=>k.id===id);return q&&!p.h[id]?{x:q.x,y:q.y,z:q.z,r:2}:null;}
   if(que==="prende")return s&&s.t==="aguanta"&&!p.on?{x:s.x,y:s.y,z:s.z,r:2}:null;
   return null;
@@ -41,6 +41,11 @@ function zonaOla(p,n,x,z,sale){
   }
 }
 function zonaSigue(p){p.paso++;p.h={};p.on=false;p.t=p.ola=p.solo=0;}
+// las que salieron saben dónde está quien metió el ruido hasta que lo ven. Van a la persona y no al aparato: pegado a un muro, el camino más corto terminaba en la pieza de al lado, y a los 12 s se olvidaban
+function zonaLlama(p,dt){
+  if(p.oye&&(p.oye.t-=dt)<=0)p.oye=null;
+  if(p.oye)for(const e of p.L){e.prov=Math.max(e.prov,4);e.alert=Math.max(e.alert,4);if(e.state!=="chase"){e.lastX=p.oye.x;e.lastZ=p.oye.z;}}
+}
 // j pide algo. Devuelve lo que pasó, o null
 function zonaUsar(p,A,j,que,id){
   const q=zonaLugar(p,A,que,id);if(!q||j.st.hp<=0||j.st.inmovil||!zonaCerca(j,q))return null;
@@ -49,7 +54,7 @@ function zonaUsar(p,A,j,que,id){
   const m=p.m,M=zonaMis(m),s=zonaPasoDe(p);
   if(que==="toma"){
     const c=s.que.find(k=>k.id===id);p.h[id]=1;const n=Object.keys(p.h).length,todo=n>=s.que.length;
-    if(c.ola)zonaOla(p,c.ola,c.x,c.z,c.sale);
+    if(c.ola){zonaOla(p,c.ola,c.x,c.z,c.sale);p.oye={x:j.st.x,z:j.st.z,t:ZON_.oyen};}
     if(todo)zonaSigue(p);
     return{t:"toma",j,m,id,n,de:s.que.length,todo};
   }
@@ -61,15 +66,17 @@ function zonaUsar(p,A,j,que,id){
 }
 // un paso; devuelve lo que pasó: apaga, listo
 function zonaPaso(p,dt,js){
-  const s=zonaPasoDe(p),ev=[];if(!s||s.t!=="aguanta"||!p.on)return ev;
-  p.L=p.L.filter(e=>e.hp>0&&enemies.includes(e));
-  if(!js.some(j=>!enMetro(j)&&j.st.hp>0&&!j.st.inmovil&&Math.hypot(j.st.x-s.x,j.st.z-s.z)<s.r)){
+  const s=zonaPasoDe(p),ev=[];if(p.L.length)p.L=p.L.filter(e=>e.hp>0&&enemies.includes(e));zonaLlama(p,dt);
+  if(!s||s.t!=="aguanta"||!p.on)return ev;
+  let g=null,m=s.r;for(const j of js){const d=Math.hypot(j.st.x-s.x,j.st.z-s.z);if(!enMetro(j)&&j.st.hp>0&&!j.st.inmovil&&d<m){m=d;g=j.st;}}
+  if(g)p.oye={x:g.x,z:g.z,t:1};
+  else{
     if((p.solo+=dt)>ZON_.solo){p.on=false;p.t=0;ev.push({t:"apaga",m:p.m});}
     return ev;
   }
   p.solo=0;p.t+=dt;
   if((p.ola-=dt)<=0&&p.t<s.dura-6){p.ola=ZON_.cadaOla;zonaOla(p,s.n,s.x,s.z,s.sale);}
-  if(p.t>=s.dura){const m=p.m;zonaSigue(p);ev.push({t:"listo",m});}
+  if(p.t>=s.dura){const m=p.m;zonaSigue(p);p.oye=null;ev.push({t:"listo",m});}
   return ev;
 }
 const zonaFoto=p=>({m:p.m,paso:p.paso,h:p.h,on:p.on,t:Math.floor(p.t)});

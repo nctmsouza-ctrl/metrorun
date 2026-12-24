@@ -1228,6 +1228,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   },
 
   mundo: {
+    plazaSegura: { x0: 16, x1: 171, z0: -164, z1: -20 }, // m: la plaza sobre PM-01, donde las Pesadillas no persiguen a nadie. Más allá, en todas partes sí
     // piloto Blender: los 6 montones de la plaza usan el modelo .glb (false = escombros procedurales; también index.html?procedural)
     modelosPiloto: true,
     // versiones livianas de personajes y objetos: se usan cuando el modelo ocupa menos que esta fracción de la pantalla (una persona: unos 12 m y 30 m)

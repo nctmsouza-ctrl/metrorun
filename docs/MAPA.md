@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 130 KB, 1351 líneas
+## js/config.js — 131 KB, 1352 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -112,9 +112,9 @@ _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, l
 _lo que el jugador ajusta en el panel (T); solo cliente, se recuerda en este navegador_
 `POST_FABRICA:7` `setPostFX:8` `aoNivel:10` `CINE_FX:17` `n8Prepara:20` `QUAL:122` `qCfg:128` `activeRainCount:129` `setQuality:130` `elegirCalidad:140` `mkRT:142` `resizePost:152` `pass:179` `renderPost:181`
 
-## js/mundo/ciudad-datos.js — 3 KB, 54 líneas
-_id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]_
-`DIS:4` `districtAt:14` `SEGURAS:24` `inSafe:25` `WSTY:27` `SHOP:47`
+## js/mundo/ciudad-datos.js — 4 KB, 57 líneas
+_el centro del mapa antiguo: el decorado de la calle todavía lo deja más ordenado. No dice nada del peligro_
+`DIS:4` `districtAt:14` `SEGURAS:24` `inSafe:28` `WSTY:30` `SHOP:50`
 
 ## js/mundo/maipu-datos.js — 16 KB, 411 líneas
 `MAIPU_DATA:6` `_inRect:272` `MAIPU_MAP:277`
@@ -911,9 +911,9 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/radio.js — 3 KB, 41 líneas
+## js/juego/radio.js — 4 KB, 48 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioAbrir:18` `radioLetras:28` `updRadio:32`
+`RADIO:5` `radio:7` `radioContesta:19` `radioAbrir:25` `radioLetras:35` `updRadio:39`
 
 ## js/juego/ruben-radio.js — 18 KB, 205 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
@@ -943,9 +943,9 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
 `ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
-## js/juego/taller.js — 9 KB, 132 líneas
-_un tiro o golpe más; false si es de fuego y está rota: no dispara_
-`TAL_:9` `ARMI:16` `TRAJES_:18` `armUsa:23` `armaCon:31` `armGuarda:43` `armSaca:48` `armGuardado:57` `tallerGuardado:64` `armVer:75` `armTiro:77` `armTope:83` `cartGastado:97` `tallerUsar:100` `sobrevivienteRescata:128`
+## js/juego/taller.js — 9 KB, 134 líneas
+_m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
+`TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:99` `tallerUsar:102` `sobrevivienteRescata:130`
 
 ## js/juego/armas.js — 26 KB, 438 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
@@ -1059,13 +1059,13 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 16 KB, 196 líneas
+## js/juego/pesadillas.js — 16 KB, 197 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:116` `pesElige:142` `pesPrepara:148` `pesGolpe:156` `pesBota:161` `pesLlama:163` `pesVer:166` `pesRecibe:172` `pesModelo:178` `PES_PR:185` `pesPrueba:186`
+`PES:35` `PES_ACC:36` `pesPoner:44` `pesListo:45` `pesBlancos:49` `pesPega:56` `pesAlFrente:65` `pesMueve:72` `pesCamina:77` `pesLibra:91` `pesQuieta:92` `pesCielo:94` `pesAlto:96` `pesPiensa:99` `pesSabe:109` `pesAnda:117` `pesElige:143` `pesPrepara:149` `pesGolpe:157` `pesBota:162` `pesLlama:164` `pesVer:167` `pesRecibe:173` `pesModelo:179` `PES_PR:186` `pesPrueba:187`
 
-## js/juego/pesadillas-ruta.js — 13 KB, 157 líneas
+## js/juego/pesadillas-ruta.js — 14 KB, 169 líneas
 _el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las ruta_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:14` `rutSigue:16` `rutCajas:25` `pesCelda:35` `pesRecta:49` `pesDerecho:66` `RUT_YA:72` `pesTraza:73` `rutMapa:116` `rutBorde:118` `pesRumbo:129`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:14` `rutEnsancha:23` `rutSigue:28` `rutCajas:37` `pesCelda:47` `pesRecta:61` `pesDerecho:78` `RUT_YA:84` `pesTraza:85` `rutMapa:128` `rutBorde:130` `pesRumbo:141`
 
 ## js/juego/pesadillas-escala.js — 4 KB, 52 líneas
 _en qué nivel de la torre está quien anda a la altura y (-1: en ninguno)_
@@ -1111,9 +1111,9 @@ _dónde está cada punto de uso_
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:10` `rescLugar:19` `rescGuia:27` `rescUsar:29` `rescLlama:51` `rescOla:52` `rescLibre:65` `rescDecide:71` `rescTrae:81` `rescSigue:86` `rescPaso:114`
 
-## js/juego/zonas.js — 5 KB, 78 líneas
+## js/juego/zonas.js — 5 KB, 85 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
-`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:36` `zonaSigue:43` `zonaUsar:45` `zonaPaso:63` `zonasGuardadas:77`
+`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:36` `zonaSigue:43` `zonaLlama:45` `zonaUsar:50` `zonaPaso:68` `zonasGuardadas:84`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1254,9 +1254,9 @@ _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · vo
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:56` `alijoAbrir:67` `alijoInstalar:70`
 
-## js/juego/taller-vista.js — 10 KB, 135 líneas
+## js/juego/taller-vista.js — 10 KB, 136 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:21` `oficioLista:30` `bandejaAbre:41` `tallerAbrir:42` `oficioAbrir:43` `tallerSuceso:45` `armRecibe:54` `armaGasta:56` `armaEstado:63` `OFIV:72` `ORON_:73` `oficiosInstalar:75` `oficioRonda:81` `oficioDonde:90` `oficioDice:98` `oficioCharla:101` `oficiosMueve:110` `oficioPon:130`
+`tallerPide:5` `tallerLista:21` `oficioLista:30` `bandejaAbre:41` `tallerAbrir:42` `oficioAbrir:43` `tallerSuceso:45` `armRecibe:54` `armaGasta:56` `armaEstado:63` `OFIV:72` `ORON_:73` `oficiosInstalar:75` `oficioRonda:81` `oficioDonde:90` `oficioDice:99` `oficioCharla:102` `oficiosMueve:111` `oficioPon:131`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1381,7 +1381,7 @@ _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, pre
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
-## js/juego/zonas-vista.js — 7 KB, 107 líneas
+## js/juego/zonas-vista.js — 8 KB, 107 líneas
 _el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche_
 `ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:33` `zonaSuceso:38` `zonaEntrega:60` `zonaLinea:62` `zonaLineas:68` `zonaFaltan:79` `zonaMapa:83` `updZonasPM:91`
 

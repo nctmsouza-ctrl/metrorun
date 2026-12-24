@@ -15,6 +15,13 @@ function radio(titular,frase,col="#7ae8ff",quien="PM-01",voz=""){
   }else{C.push(m);if(!RADIO.va)radioAbrir(C.shift());}
   if(C.length>CONFIG.radio.cola){const i=C.findIndex(q=>!q.urge&&!q.voz);C.splice(i<0?C.findIndex(q=>!q.urge):i,1);} // sobra: se pierde el más viejo que no urge; los de Rubén, al final
 }
+// lo que contesta alguien a quien le acabas de hablar: va altiro, y lo que se corta sin alcanzar a leerse sigue después. Lo urgente no se corta
+function radioContesta(texto,col,quien){
+  const a=RADIO.va,oida=a&&RADIO.t*CONFIG.radio.letras>=a.texto.length,C=RADIO.cola=RADIO.cola.filter(q=>q.quien!==quien),m={texto,col,quien,voz:"",urge:false},tras=()=>C.filter(q=>q.urge).length;
+  if(a?.texto===texto)return;
+  if(a?.urge){C.splice(tras(),0,m);return;}
+  radioAbrir(m);if(a&&a.quien!==quien&&!oida)C.splice(tras(),0,a);
+}
 function radioAbrir(m){
   RADIO.va=m;RADIO.t=0;RADIO.n=-1;RADIO.el.hidden=!m;
   if(!m){hintEl.classList.remove("sobre");rubenHolo(null);return;}

@@ -10,7 +10,7 @@ CONFIG.zonas={
   xp:260,                                  // para toda la sala, al terminar una misión
   tipos:["apretados","atrasado","balon"],  // las que llegan
   porJugador:1,                            // más por compañero en cada oleada
-  cadaOla:14, solo:12, correa:70,          // s entre oleadas · s sin nadie cerca para que se apague · m que persiguen
+  cadaOla:14, solo:12, correa:70, oyen:25, // s entre oleadas · s sin nadie cerca para que se apague · m que persiguen · s que buscan a quien recogió algo
   /* qué hace cada zona nueva, un valor por nivel (js/juego/zonas-uso.js). cuesta: lo que se gasta del alijo para llegar a ese nivel */
   habitaciones:{                           // descansar en una litera: el filtro se gasta más lento afuera. Sin nadie a cargo: sube pagando, como el almacén
     camas:[[48.3,-100.7],[50.9,-100.7],[53.5,-100.7],[56.1,-100.7]],y:-6.85,r:1.3,
@@ -50,7 +50,7 @@ CONFIG.zonas={
         pide:"¿Quieres balas? Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. Con eso despertamos el generador del teatro, ¡ese es una joya!",
         pasos:[
           {t:"junta",dice:"¡Buena! Ahora el generador: está en la boletería del teatro, al fondo del pasillo blanco que da a Chacabuco. Pruébenlo ahí mismo, no me traigan un cacho.",que:[
-            {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:44.05,y:0.2,z:95.55,giro:1.57,ola:3},
+            {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:44.05,y:0.2,z:95.55,giro:1.57,ola:3,sale:[[24,91],[19,91]]},
             {id:"matrices",nombre:"MATRICES",prop:"herramientas",x:-51.33,y:0.15,z:-77.08,giro:-1.57,ola:2},
             {id:"fusibles",nombre:"FUSIBLES",prop:"fusibles",x:192.22,y:0.15,z:-52.71,giro:1.57,ola:2}]},
           {t:"aguanta",nombre:"PRENDER EL GENERADOR",prop:"generador",x:47.4,y:0.2,z:-186.15,giro:0,esc:0.5,r:14,dura:50,n:5,sale:[[31,-191],[67,-175],[30,-179]],
@@ -63,7 +63,7 @@ CONFIG.zonas={
             {id:"torno",nombre:"TORNO CHICO",prop:"taller",x:212.04,y:0.15,z:-131.53,giro:3.14,ola:3},
             {id:"lentes",nombre:"LENTES",prop:"cajon",x:308.5,y:0.3,z:-90.7,giro:1.57,ola:2},
             {id:"acero",nombre:"ACERO BUENO",prop:"carrete",x:258.33,y:0.2,z:-97.33,giro:-1.57,ola:3}]},
-          {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[380,-159],[367,-159],[354,-186]],
+          {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[394,-168],[395,-187],[380,-159]],
             dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen todo y vuelvan calladitos."}],
         fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,plates:1}}
     ],

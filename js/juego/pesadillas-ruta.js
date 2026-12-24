@@ -13,6 +13,18 @@ function pesRutaPaso(dt){RUT.tope=RUT.ms*clamp(dt*30,0.25,1); // con más cuadro
 // el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las rutas del paso y nunca le toca. R: {L,busca}
 function rutPide(e,x,z,R){R.busca=true;RUT.pide={e,R,w:redMundo,n:0,it:(function*(){const v=yield*rutTraza(e,x,z);R.busca=false;return v;})()};}
 // avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
+// si con su ancho no hay por dónde y la presa está cerca, prueba de lado (PES.angosto). Antes, cualquier pieza con puerta de una hoja era un refugio perfecto
+function* rutBusca(e,x,z){
+  const v=yield*rutTraza(e,x,z),Q=PES.angosto;if(!v||v.llega||!e.pes||!e.pes.k||e.prov<=0||e.r<=Q.r||rutArriba(e)||!Q.cuales.includes(e.pes.k)||Math.hypot(x-e.x,z-e.z)>Q.desde)return v;
+  const w=yield*rutTraza(Object.create(e,{r:{value:Q.r}}),x,z);if(!w||!w.llega||e.hp<=0)return v;
+  e.pes.ancho||(e.pes.ancho=e.r);e.pes.flacaT=Q.dura;e.r=Q.r;return w;
+}
+// pasó la puerta: vuelve a su ancho apenas cabe
+function rutEnsancha(e,dt){
+  const a=e.pes;if((a.flacaT-=dt)>0)return;
+  if(eOverlap(Object.create(e,{r:{value:a.ancho}}),e.x,e.z)){a.flacaT=0.3;return;}
+  e.r=a.ancho;a.ancho=0;if(a.R){a.R.L=null;a.R.t=0;}
+}
 function rutSigue(q){
   const t0=performance.now();RUT.fin=t0+RUT.tope-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
   if(!r.done){RUT.en=q;return;}
@@ -137,7 +149,7 @@ function pesRumbo(e,x,z,dt){
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
       if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope){
-        RUT.fichas--;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutTraza(e,x,z)});
+        RUT.fichas--;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutBusca(e,x,z)});
       }else if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
     }
   }

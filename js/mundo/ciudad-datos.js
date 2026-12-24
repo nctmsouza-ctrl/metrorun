@@ -22,7 +22,10 @@ function districtAt(x,z){
   return z<0?2:3;
 }
 const SEGURAS=[]; // rectángulos que se vuelven seguros al levantar una avanzada (js/juego/avanzadas.js)
-function inSafe(x,z){return x>16&&x<431&&z>-230&&z<-20||SEGURAS.some(s=>x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);}
+// el centro del mapa antiguo: el decorado de la calle todavía lo deja más ordenado. No dice nada del peligro
+const centroViejo=(x,z)=>x>16&&x<431&&z>-230&&z<-20;
+// donde nadie persigue: en el Maipú real, solo la plaza (CONFIG.mundo.plazaSegura). Con el centro antiguo entero, en todo el oriente ninguna criatura atacaba
+function inSafe(x,z){const P=MAIPU_REAL_ON&&CONFIG.mundo.plazaSegura;return(P?x>P.x0&&x<P.x1&&z>P.z0&&z<P.z1:centroViejo(x,z))||SEGURAS.some(s=>x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);}
 // id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]
 const WSTY={
   g0:["#323842","#1e222a",["#d8b474","#c8d2d8","#b8864a","#e2cfa0"],0.18,0],

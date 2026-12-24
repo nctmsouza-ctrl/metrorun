@@ -44,7 +44,7 @@ function zonaSuceso(e){
     return;
   }
   const M=zonaMis(e.m),s=M.pasos;
-  if(e.t==="acepta"){sfx("radio");zonaDice(M,M.pide);toast("MISIÓN · "+M.nombre.toUpperCase(),"#83ffd7",true);}
+  if(e.t==="acepta"){sfx("radio");enMetro(players[0])?radioContesta(M.pide,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.pide);toast("MISIÓN · "+M.nombre.toUpperCase(),"#83ffd7",true);}
   else if(e.t==="toma"){
     const P=s.find(q=>q.t==="junta"&&q.que.some(k=>k.id===e.id));sfx("recoge");
     toast(P.que.find(k=>k.id===e.id).nombre+" · "+e.n+" DE "+e.de,"#83ffd7",true);if(e.todo)zonaDice(M,P.dice);
@@ -52,7 +52,7 @@ function zonaSuceso(e){
   else if(e.t==="apaga")toast("SE APAGÓ · PRÉNDELO DE NUEVO","#ffb347",true);
   else if(e.t==="listo"){sfx("recoge");zonaDice(M,s.find(q=>q.t==="aguanta").listo);}
   else if(e.t==="cumple"){
-    sfx("recoge");zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · YA SE PUEDE MEJORAR LA ZONA","#83ffd7",true);addXP(ZON_.xp);
+    sfx("recoge");enMetro(players[0])?radioContesta(M.fin,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · YA SE PUEDE MEJORAR LA ZONA","#83ffd7",true);addXP(ZON_.xp);
     if(!enRed){inventario.refrescar();cicloGuardar();}
   }
 }

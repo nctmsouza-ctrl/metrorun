@@ -40,7 +40,7 @@ function oficioLista(o){
 const bandejaDe=(nombre,rotulo,mejoras)=>Object.assign(Object.create(alijoBandeja),{nombre,rotulo,mejoras});
 function bandejaAbre(b){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(false,b);}
 function tallerAbrir(){bandejaAbre(bandejaDe("Taller · nivel "+tallerNivel(ciclo.alijo),"Reparar y fabricar",tallerLista));}
-function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
+function oficioAbrir(o){if(zonaEntrega(o))return;const q=OFI_[o];OFIV.habla=o;if(q.saluda&&!OFIV.dicho.has(o)){OFIV.dicho.add(o);oficioDice(o,q.sinLuz&&!pmLuz()?q.sinLuz[0]:q.saluda,true);}else oficioCharla(o);bandejaAbre(bandejaDe(OFI_[o].nombre+", "+OFI_[o].oficio,"Trueque",()=>oficioLista(o)));}
 // true si el suceso era de aquí (lo llama cicloSuceso)
 function tallerSuceso(e,mio){
   if(e.t==="repara"){if(mio)sfx("clava");}
@@ -95,17 +95,18 @@ function oficioDonde(o,t){
   return OFIV.pos[o]=r;
 }
 // sus frases, en la ventanita de abajo: en la base habla en persona, sin el ruido de la radio (radio.js)
-function oficioDice(o,txt){const q=OFI_[o];OFIV.calla[o]=performance.now()/1000+ORON_.calla;radio(txt,txt,"#d8cfae",q.nombre.toUpperCase());}
+// yo: le acabo de hablar, así que contesta altiro
+function oficioDice(o,txt,yo){const q=OFI_[o];OFIV.calla[o]=performance.now()/1000+ORON_.calla;const N=q.nombre.toUpperCase();if(yo)radioContesta(txt,"#d8cfae",N);else radio(txt,txt,"#d8cfae",N);}
 const oficioEnPersona=quien=>Object.keys(OFI_).some(o=>OFI_[o].nombre.toUpperCase()===quien&&oficioEsta(o));
 // al hablarle: primero lo que ve en ti (herido, infectado, sin filtro, el arma gastada) y si no, uno de sus dichos, sin repetir hasta dar la vuelta
 function oficioCharla(o){
   const q=OFI_[o];if(performance.now()/1000<(OFIV.calla[o]||0))return;
   const A=ciclo.aire,ojo=q.infectado&&st.inf>0?q.infectado:q.herido&&st.hp<hpMax()*0.5?q.herido:q.sinAire&&A&&A.cartucho.seg<filtroLleno()*0.3?q.sinAire
     :q.gastada&&Object.keys(TAL_.dura).some(id=>backpack.quantity(id)&&armGasto(ARMI,id)>=TAL_.avisa)?q.gastada:null;
-  if(ojo)return oficioDice(o,ojo);
-  if(q.agua&&ciclo.alijo.agua&&!OFIV.dicho.has(o+":agua")){OFIV.dicho.add(o+":agua");return oficioDice(o,q.agua);}
+  if(ojo)return oficioDice(o,ojo,true);
+  if(q.agua&&ciclo.alijo.agua&&!OFIV.dicho.has(o+":agua")){OFIV.dicho.add(o+":agua");return oficioDice(o,q.agua,true);}
   const L=q.sinLuz&&!pmLuz()?q.sinLuz:q.dichos;if(!L?.length)return;
-  const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n]);
+  const n=OFIV.n[o]=((OFIV.n[o]??Math.floor(Math.random()*L.length))+1)%L.length;oficioDice(o,L[n],true);
 }
 function oficiosMueve(dt){
   const t=Date.now()/1000,ahora=performance.now()/1000;

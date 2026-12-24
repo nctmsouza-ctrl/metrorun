@@ -8,6 +8,8 @@
 "use strict";
 const TAL_=CONFIG.taller,OFI_=CONFIG.oficios;TAL_.tela=TAL_.trajes.tela;
 const tallerNivel=A=>(A.taller||0)+1;
+// m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al hablarle lejos del puesto no pasaba nada
+const oficioR=o=>2+Math.max(0,...(OFI_[o].ronda||[]).map(q=>Math.hypot(q[0]-OFI_[o].x,q[1]-OFI_[o].z)));
 const puntoCerca=(s,p)=>!!s.pm&&Math.hypot(s.x-p.x,s.z-p.z)<(p.r||2)+1.5&&Math.abs(s.y-p.y)<3;
 
 /* ---- estado de las armas ---- */
@@ -98,7 +100,7 @@ function cartGastado(A,tope){let m=-1;A.cart.forEach((c,i)=>{if(cartSeg(c)<(m<0?
 // con agua en PM-01 (Cámara de Bombeo) el cartucho limpio vuelve con más aire
 const limpiaDa=(A,o)=>A.agua?EQ_.destino.refugio.limpia:o.limpia.da;
 function tallerUsar(A,j,accion,dato,js,avisa){
-  const s=j.st,[p,q]=String(dato).split(":"),M=j.arm,banco=puntoCerca(s,TAL_),o=Object.hasOwn(OFI_,p)&&A.gente.includes(p)&&puntoCerca(s,OFI_[p])?OFI_[p]:null;
+  const s=j.st,[p,q]=String(dato).split(":"),M=j.arm,banco=puntoCerca(s,TAL_),o=Object.hasOwn(OFI_,p)&&A.gente.includes(p)&&puntoCerca(s,{...OFI_[p],r:oficioR(p)})?OFI_[p]:null;
   if(s.inmovil)return;
   // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo. Un arma entregada viene nueva
   const entrega=c=>{for(const [id,n] of Object.entries(c)){A.sacado+=alijoXP(id,n);delete M.g[id];delete M.m[id];avisa({t:"saca",j:j.id,id,n,cart:[]});}};
