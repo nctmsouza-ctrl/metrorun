@@ -971,7 +971,7 @@ const CONFIG = {
       portada: { desde: [3.2, -19.6, -49], mira: [6.6, -19.9, -70], fov: 34, lado: 0.14, abre: 1.2 }, // lado: cuánto se corre la imagen a la derecha, para el menú · abre: desenfoque de lo que está fuera de foco
       elige: { desde: [0.15, 1.15, 4.5], mira: 0.95, fov: 32, lado: -0.03, abre: 4 }, // desde: respecto del elegido · mira: altura
       tren: { desde: -128, z: -74, dura: 9 }, // entra desde el túnel y frena
-      luz: { tren: 0xffe0ae, haz: 6, contra: { color: 0xffd39a, portada: 0.85, elige: 0.32, largo: 12 }, frente: { color: 0xa9c4e8, portada: 1.5, elige: 1.3, largo: 14 } },
+      luz: { tren: 0xffe0ae, haz: 6, contra: { color: 0xffd39a, portada: 0.85, elige: 0.2, largo: 12 }, frente: { color: 0xa9c4e8, portada: 2.3, elige: 1.3, largo: 30 } },
       cine: 1 // cuánto del acabado de la cinemática lleva
     },
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
