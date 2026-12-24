@@ -1,7 +1,7 @@
 """Metrorunners · tools/voces/arma.py — prepara las voces grabadas para el juego.
 Entra: una carpeta con <id>.wav (una frase cada uno; los id los da `node tools/voces/guion.js`).
 Sale:  modelos/voces/voces.bin, todas en un paquete (NO va al repositorio: es público) y js/juego/voces-boca.js (cuánto dura cada frase y cómo va la boca; ese sí).
-Cada voz se baja un poco de tono y se apura un poco: Rubén tiene cerca de 60 y Catalina 46, y Matías no los quiere lentos.
+Catalina se baja un poco de tono (tiene 46). Rubén ya es grave y rasposo: solo se le bajan los gritos, que se le van a agudo. Todos se apuran apenas: Matías no los quiere lentos.
 Uso: python3 tools/voces/arma.py <carpeta de wav>     (necesita ffmpeg con rubberband, numpy y praat-parselmouth)"""
 import json, os, re, subprocess, sys, unicodedata
 from concurrent.futures import ThreadPoolExecutor
@@ -10,9 +10,9 @@ import parselmouth
 
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SALE = os.path.join(RAIZ, "modelos", "voces")
-# semitonos que se mueve el tono y letras por segundo a las que se lleva (nunca más de `tope` más rápido)
-VOZ = {"ruben": dict(tono=-1.0, urge=-2.6, lps=17.5), "catalina": dict(tono=-1.6, urge=-1.6, lps=16.5), "nacho": dict(tono=0, urge=0, lps=17.5)}
-TOPE, CADA, SR = 1.12, 0.04, 24000
+# tono: semitonos que se mueve · grita: Hz desde donde una frase cuenta como grito y se baja hasta `baja` semitonos · lps: letras por segundo a las que se lleva (nunca más de TOPE más rápido)
+VOZ = {"ruben": dict(tono=0, grita=120, baja=4, lps=17.5), "catalina": dict(tono=-1.6, lps=16.5), "nacho": dict(tono=0, lps=17.5)}
+TOPE, CADA, SR = 1.08, 0.04, 24000
 ALFA = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"  # abertura (8) x forma de los labios (8)
 
 
@@ -32,15 +32,18 @@ def boca(wav):
     n = int(len(x) / sr / CADA) + 1
     F = s.to_formant_burg(0.01, 5, 5200, 0.025, 50)
     P = s.to_pitch(0.01, 60, 500)
-    e, f1, f2, son = (np.zeros(n) for _ in range(4))
+    e, f1, f2, son, bajo = (np.zeros(n) for _ in range(5))
     for i in range(n):
         t = i * CADA
         w = x[max(0, int((t - 0.02) * sr)):int((t + 0.02) * sr) + 1]
         e[i] = np.sqrt((w ** 2).mean()) if len(w) else 0
+        if len(w) > 64:
+            p = np.abs(np.fft.rfft(w * np.hanning(len(w)))) ** 2
+            bajo[i] = p[:int(1000 * len(w) / sr)].sum() / (p.sum() + 1e-12)
         f1[i], f2[i] = F.get_value_at_time(1, t), F.get_value_at_time(2, t)
         son[i] = 0 if np.isnan(P.get_value_at_time(t)) else 1
     e /= np.percentile(e, 95) + 1e-9
-    v = (son > 0) & (e > 0.2)
+    v = ((son > 0) & (e > 0.2)) | ((bajo > 0.6) & (e > 0.35))  # lo segundo: la vocal rasposa, que no tiene tono medible y tampoco es una ese
     lo, hi = np.nanpercentile(f1[v], [15, 90]) if v.any() else (350, 700)
     a2, b2 = np.nanpercentile(f2[v], [12, 88]) if v.any() else (1000, 2000)
     ab = np.clip((np.nan_to_num(f1, nan=lo) - lo) / max(80, hi - lo), 0, 1)
@@ -57,12 +60,16 @@ def una(f, carpeta):
     ent = os.path.join(carpeta, f["id"] + ".wav")
     if not os.path.exists(ent):
         return None
-    dur = parselmouth.Sound(ent).duration
+    son = parselmouth.Sound(ent)
+    dur, st = son.duration, V["tono"]
+    if "grita" in V:
+        hz = son.to_pitch(None, 50, 450).selected_array["frequency"]
+        st -= min(V["baja"], max(0, 7.2 * np.log2(np.median(hz[hz > 0]) / V["grita"])))  # 60 % de lo que se pasa
     ritmo = min(TOPE, max(1.0, V["lps"] / (len(f["dice"]) / dur)))
-    tono = 2 ** ((V["urge"] if f.get("tono") == "urge" else V["tono"]) / 12)
+    tono = 2 ** (st / 12)
     tmp = os.path.join(carpeta, "_" + f["id"] + ".wav")
     # el timbre baja con el tono (voz de más cuerpo); el volumen de todas queda parejo
-    filtro = f"rubberband=tempo={ritmo:.4f}:pitch={tono:.4f}:formant=shifted,highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120,aresample={SR}"
+    filtro = f"rubberband=tempo={ritmo:.4f}:pitch={tono:.4f}:formant=shifted,highpass=f=50,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=120,aresample={SR}"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ent, "-af", filtro, "-ac", "1", tmp], check=True)
     s = parselmouth.Sound(tmp)
     x = s.values[0]

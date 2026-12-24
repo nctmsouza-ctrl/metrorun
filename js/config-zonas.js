@@ -47,7 +47,7 @@ CONFIG.zonas={
     ],
     taller:[
       {de:"mecanico",nombre:"Fuerza bruta",
-        pide:"¿Quieres balas? Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. Con eso despertamos el generador del teatro, ¡ese es una joya!",
+        pide:"¿Querí balas? Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. Con eso despertamos el generador del teatro, ¡ese es una joya!",
         pasos:[
           {t:"junta",dice:"¡Buena! Ahora el generador: está en la boletería del teatro, al fondo del pasillo blanco que da a Chacabuco. Pruébenlo ahí mismo, no me traigan un cacho.",que:[
             {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
