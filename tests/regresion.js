@@ -162,6 +162,21 @@ const PRUEBAS = {
     await p.evaluate(() => { st.hp -= 5; }); await p.waitForFunction(() => !inventario.abierto, null, { timeout: 5000 }).catch(() => mal.push('un golpe cierra'));
     // morir: se pierde todo menos el bolsillo
     si('al morir queda el bolsillo', await p.evaluate(() => { soltarBolsa(); return backpack.quantity('antibiot') === 2 && backpack.quantity('scrap') === 0 && backpack.bolsillo().cosas.join() === 'antibiot,2' && ciclo.bolsa.stock.some(q => q[0] === 'scrap'); }));
+    // lo puesto también se pierde (chaleco, arma ajena y sus balas), lo de la vocación queda en su ranura, y la bolsa lo devuelve como estaba
+    const muerte = await p.evaluate(() => {
+      const mal = [], ve = (n, v) => { if (!v) mal.push(n); }, B = backpack, foto = () => JSON.stringify([[...B.exportState().stock].sort(), B.exportState().ranuras, B.chaleco, B.cargador('fusil')]);
+      B.begin(); B.mejorar(2); ciclo.bolsa = null; for (const id of ['fusil', 'machete', 'revolver']) B.darArma(id); B.add('vest'); B.add('humo', 2); B.add('joyas', 2); for (const id of ['machete', 'vest', 'fusil']) B.use(id);
+      B.gastar('fusil'); const C = B.rejilla(), va = (id, x, y) => C.mover(C.piezas.findIndex(q => q.id === id), x, y, 0); const enBol = [va('revolver', 7, 4), va('joyas', 9, 5), B.chaleco, AR.id].join(); ve('al bolsillo ' + enBol, enBol === 'true,true,vest,fusil');
+      const antes = foto(), nivel = prog.lvl, propias = ['tubo', 'pistol', ...armasDe(prog.voc)], bol = JSON.stringify(B.bolsillo());
+      soltarBolsa(); const queda = B.exportState().stock.map(q => q[0]).sort().join();
+      ve('queda ' + queda, queda === [...propias, 'revolver', 'joyas'].sort().join()); ve('bolsillo igual', JSON.stringify(B.bolsillo()) === bol); ve('sin chaleco', !B.chaleco && B.armor === 0);
+      ve('arma propia en la mano', AR.id === B.ranura('principal') && propias.includes(AR.id) && !!B.ranura('cuerpo')); ve('nivel', prog.lvl === nivel);
+      ciclo.bolsa = JSON.parse(JSON.stringify(ciclo.bolsa)); recogerBolsa(); ve('vuelve igual ' + foto() + ' / ' + antes, !ciclo.bolsa && foto() === antes);
+      // una bolsa guardada antes de este cambio, y otra que no cabe entera
+      ciclo.bolsa = { x: 0, y: 0, z: 0, stock: [['circuit', 3], ['yanoexiste', 1]], cart: [] }; recogerBolsa(); ve('bolsa vieja', !ciclo.bolsa && B.quantity('circuit') >= 3);
+      ciclo.bolsa = { x: 0, y: 0, z: 0, stock: [['bencina', 12]], cart: [] }; recogerBolsa(); ve('el resto queda', ciclo.bolsa && ciclo.bolsa.stock[0][1] + B.quantity('bencina') === 12); ciclo.bolsa = null; ponerBolsa();
+      return mal;
+    }); mal.push(...muerte.map(m => 'morir: ' + m));
     await p.evaluate(() => saveSession());
     si('guardada con lugares', await p.evaluate(() => GS.load().bag.piezas.length > 0));
     await p.close(); return { ok: !errs.length && !mal.length, mal, errores: errs };

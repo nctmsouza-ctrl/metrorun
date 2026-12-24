@@ -1187,9 +1187,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `wT:285` `wS:286` `hudArma:299` `hud:315` `togglePanel:360` `ajustesVer:378` `syncAudioUI:387` `DIST:437` `ponerDist:438` `elegirDist:439` `POST_INP:444` `ajusteFabrica:453` `AJUSTE_FABRICA:462` `lockPtr:499` `startGame:500` `continuaTexto:524`
 
-## js/juego/ciclo-aire.js — 15 KB, 233 líneas
+## js/juego/ciclo-aire.js — 16 KB, 248 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:111` `reaparecer:125` `columnaLuz:135` `BALIZA:143` `updBaliza:146` `BOLSA:151` `ponerBolsa:160` `hudAire:176` `updCiclo:200`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:117` `reaparecer:140` `columnaLuz:150` `BALIZA:158` `updBaliza:161` `BOLSA:166` `ponerBolsa:175` `hudAire:191` `updCiclo:215`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_

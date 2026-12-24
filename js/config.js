@@ -229,7 +229,7 @@ const CONFIG = {
       { alto: 5, kg: 30, cuesta: { abrigo: 2, scrap: 10 } },
       { alto: 6, kg: 34, cuesta: { abrigo: 3, herram: 1, joyas: 2 } }
     ],
-    bolsillo: [2, 1],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí no se pierde al morir
+    bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {

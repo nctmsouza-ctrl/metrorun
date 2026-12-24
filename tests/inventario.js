@@ -58,6 +58,12 @@ const r = JSON.parse(evaluar(`(() => {
   // bolsillo seguro: ordenar no lo toca, sigue siendo bolsillo con una mochila más grande, y vuelve con lo guardado
   B = nueva(); B.begin(); B.add('joyas', 1); C = B.rejilla(); si('al bolsillo', C.mover(C.piezas.findIndex(p => p.id === 'joyas'), 9, 3, 0) && B.bolsillo().cosas.join() === 'joyas,1');
   B.ordenar(); si('ordenar respeta el bolsillo', B.bolsillo().cosas.join() === 'joyas,1'); sana('bolsillo', B); B.mejorar(1); si('bolsillo al agrandar', B.bolsillo().cosas.join() === 'joyas,1'); sana('agrandada', B);
+  // seis casillas (3×2): lo que se recoge solo no las usa mientras quede otro lugar, y una partida de cuando eran dos vuelve con todo en su sitio
+  si('bolsillo de 6', I.bolsillo[0] * I.bolsillo[1] === 6);
+  B = nueva(); B.begin(); B.add('joyas', 3); B.add('disco', 1); B.add('circuit', 20); si('lo recogido no cae al bolsillo', !B.bolsillo().cosas.length && !B.rejilla().fuera); sana('recogido', B);
+  C = B.rejilla(); const pon = (id, x, y) => C.mover(C.piezas.findIndex(p => p.id === id), x, y, 0); si('caben en el bolsillo', pon('joyas', 9, 2) && pon('disco', 9, 3)); si('a medias no cuenta', pon('dardosLarga', 4, 2) && B.bolsillo().cosas.length === 2);
+  { const V = copia(B), o = nueva(); o.importState(V); si('la de antes vuelve igual', JSON.stringify(copia(o).piezas) === JSON.stringify(V.piezas) && foto(o) === foto(B) && o.bolsillo().cosas.length === 2); sana('la de antes', o); o.mejorar(2); si('sube con la mochila', o.bolsillo().cosas.length === 2); sana('la de antes, grande', o); }
+  B = nueva(); B.begin(); B.add('joyas', 1); C = B.rejilla(); C.mover(C.piezas.findIndex(p => p.id === 'joyas'), 9, 3, 0); B.mejorar(1);
   const g = nueva(); g.importState(copia(B)); si('guarda la mochila', g.nivel === 1 && g.bolsillo().cosas.join() === 'joyas,1');
   // alijo: paga una vez, respeta los kilos y las mejoras gastan lo guardado
   const A = alijoNuevo({ stock: { herram: 1, conservas: 2, scrap: 25, oro: 9 }, nivel: 7 }); si('alijo leído', !A.stock.oro && A.nivel === 3); A.nivel = 0;

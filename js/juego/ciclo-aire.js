@@ -36,7 +36,7 @@ function cicloGuardar(){
 addEventListener("pagehide",()=>{if(!started||!ciclo.on)return;cicloGuardar();if(enRed){avanzadasGuardar();estanqueGuardar();}conductorGuardar();});
 // deja en la mochila exactamente esas cantidades: stock es [[id, cantidad]...]
 // (equippedWeapon: con X se cambia de arma sin avisarle a la mochila; así no salta otra a la mano)
-function mochilaPoner(stock,piezas){const d=backpack.exportState();backpack.importState({...d,piezas:piezas||d.piezas,equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
+function mochilaPoner(stock,piezas,ranuras){const d=backpack.exportState();backpack.importState({...d,piezas:piezas||d.piezas,ranuras:ranuras||d.ranuras,equippedWeapon:armaInfo().lanza?AR.antes:AR.id,stock:stock.filter(([,q])=>q>0)});}
 function mochilaCantidad(id,n){mochilaPoner([...backpack.exportState().stock.filter(([k])=>k!==id),[id,n]]);}
 
 /* ---- radio (la ventanita está en radio.js) ---- */
@@ -95,28 +95,43 @@ function segundoAliento(){
   radio("SEGUNDO ALIENTO · VUELVE A LA BASE","Estás de pie. Vuelve a la base.","#83ffd7");
 }
 function soltarBolsa(){
-  // no se pierden el chaleco puesto, las armas de las ranuras, las de la vocación (la mochila siempre repone esas) ni lo del bolsillo seguro
-  const d=backpack.exportState(),puesto=[],suelto=[],mias=["tubo","pistol",...armasDe(prog.voc),...Object.values(d.ranuras)];
+  // solo se conserva lo del bolsillo seguro. El tubo, la pistola y las armas de la vocación no se sueltan nunca (la mochila siempre las repone), pero vuelven sin munición de reserva
+  const d=backpack.exportState(),puesto=[],suelto=[],mias=[...armasDe(prog.voc),"tubo","pistol"],R={...d.ranuras};
   const B=backpack.bolsillo(),guarda=new Map(B.cosas),cart=ciclo.aire.repuestos.splice(0,guarda.get("cartucho")||0);
   for(const [id,q] of d.stock){
-    const p=Math.min(q,(mias.includes(id)||id===d.equippedArmor?1:0)+(guarda.get(id)||0));
+    const p=Math.min(q,(mias.includes(id)?1:0)+(guarda.get(id)||0));
     if(p)puesto.push([id,p]);
     if(q>p)suelto.push([id,q-p]);
   }
-  ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos}:null; // una sola: la anterior se pierde
+  // las balas que tenían puestas las armas perdidas van a la bolsa; carga y puesto: para dejarlas igual al recogerla
+  const queda=new Set(puesto.map(q=>q[0])),carga=d.cargadas.filter(([id,n])=>n>0&&!queda.has(id)&&suelto.some(q=>q[0]===id)),lleva={};
+  for(const [id,n] of carga){const m=ARMAS[id].mun,q=suelto.find(q=>q[0]===m);if(q)q[1]+=n;else suelto.push([m,n]);}
+  for(const r in R)if(R[r]&&!queda.has(R[r])){lleva[r]=R[r];R[r]=null;}
+  if(d.equippedArmor)lleva.chaleco=d.equippedArmor;
+  for(const id of mias)if(!R[ARMAS[id].ranura])R[ARMAS[id].ranura]=id; // en la ranura que quedó vacía, la suya
+  ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos,carga,puesto:lleva}:null; // una sola: la anterior se pierde
   ciclo.aire.repuestos=cart;
-  mochilaPoner(puesto,B.piezas);
+  mochilaPoner(puesto,B.piezas,R);
   ponerBolsa();
 }
 function recogerBolsa(){
-  const b=ciclo.bolsa,queda=[];
+  const b=ciclo.bolsa;
   if(!b)return;
-  for(const [id,q] of b.stock){
-    if(!backpack.items[id])continue; // objeto que ya no existe en esta versión
-    const n=backpack.add(id,q);
-    if(id==="cartucho")ciclo.aire.repuestos.push(...b.cart.splice(0,n));
-    if(n<q)queda.push([id,q-n]);
-  }
+  const P=Object.entries(b.puesto||{}),iba=id=>P.some(q=>q[1]===id)?0:1; // lo que iba puesto entra primero y vuelve a su ranura
+  let queda=b.stock.filter(([id])=>backpack.items[id]).sort((p,q)=>iba(p[0])-iba(q[0])); // sin los objetos que ya no existen en esta versión
+  const mete=()=>{
+    const L=queda;queda=[];
+    for(const [id,q] of L){
+      const n=backpack.add(id,q);
+      if(id==="cartucho")ciclo.aire.repuestos.push(...b.cart.splice(0,n));
+      if(n<q)queda.push([id,q-n]);
+      const r=n&&P.find(q=>q[1]===id)?.[0],hay=r&&(r==="chaleco"?backpack.chaleco:backpack.ranura(r));
+      if(r&&(!hay||r!=="chaleco"&&backpack.fija(hay)))backpack.ponerEnRanura(id,r); // si ya se puso otra, no se la quita
+    }
+  };
+  mete();
+  b.carga=(b.carga||[]).filter(([id,n])=>{if(!backpack.quantity(id))return true;backpack.cargar(id,n);return false;});
+  if(queda.length)mete(); // al cargar las armas se hizo lugar para más balas
   if(queda.length)b.stock=queda;else ciclo.bolsa=null;
   toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA",queda.length?"#ffb347":"#83ffd7",queda.length>0);
   ponerBolsa();
@@ -190,7 +205,7 @@ function hudAire(total,costo,enBase){
   if(!tirado)return;
   wT(caidoTit,a.muerto>0?"MORISTE":a.desmayo>0?"DESMAYADO SIN AIRE":"CAÍDO EN COMBATE");
   wT(caidoSeg,Math.ceil(a.muerto||a.desmayo||a.caido));
-  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":"Reapareces en PM-01."+(ciclo.bolsa?" Tu mochila quedó donde caíste.":""):
+  wT(caidoTx,a.muerto>0?red.duelo?"Ya viene la próxima ronda.":"Reapareces en PM-01"+(ciclo.bolsa?" solo con lo del bolsillo seguro. El resto quedó donde caíste.":"."):
     a.levantar>0&&!enRed?"Levantándote… "+Math.ceil(CAIDA_.segundoAliento-a.levantar)+" s":
     enRed&&red.jugadores.length>1?(a.levantar>0?"Te están levantando…":"Un compañero te levanta si se acerca y mantiene E. Puedes arrastrarte."):
     puedeLevantarse()?"Mantén "+teclaVe(CONFIG.aire.teclaCartucho)+" para levantarte: gasta un cartucho o un botiquín, una vez por salida.":"Nadie puede levantarte.");

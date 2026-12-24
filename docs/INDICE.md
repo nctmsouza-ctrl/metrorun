@@ -24,7 +24,6 @@ En los docs, **Hecho** está en el código, **Definido** lo dijo Matías y falta
 ## Por decidir (Matías)
 - Estación final del viaje en metro.
 - Cómo se gana la alianza con el líder de otro grupo.
-- Seguro al morir: qué se conserva.
 
 ## Después de la Alfa
 1. **Three.js r187**: hecho y en main (2026-12-19).

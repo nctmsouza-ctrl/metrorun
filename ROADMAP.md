@@ -54,6 +54,6 @@ Casi todo está **por jugar**: falta que Matías lo apruebe.
 - El mapa viejo de grilla sigue siendo el que abre `npm start` sin `MAPA_PRUEBA=real`.
 
 ## Espera a Matías
-- Estación final, alianza con líderes y seguro al morir.
+- Estación final y cómo se gana la alianza con los líderes.
 - Inicio: tono, amenaza visible y música.
 - Botín: ¿sale poco, justo o demasiado?
