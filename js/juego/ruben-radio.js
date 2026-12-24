@@ -162,7 +162,7 @@ function rubenRadioNueva(){
 /* ---- las primeras misiones las da él, por radio ---- */
 const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesPide()||ariPide()||jefePide()||conPide())&&!(enRed&&red.duelo); // solo en el mapa real, y no en las pruebas de jefes ni en el duelo
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
-function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenDice("salida_base");rubenAsigna();}}
+function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}if(!RESCV.p.on||oficioEsta("medica")||rubenEmpezo())rubenDice("salida_base");rubenAsigna();}} // la primera vez va derecho a Catalina: los filtros vienen después
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
 function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno», la Cámara de Bombeo y Elisa
   if(!rubenCampana())return;
