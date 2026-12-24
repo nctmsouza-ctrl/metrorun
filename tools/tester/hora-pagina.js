@@ -76,7 +76,7 @@ window.HORA = (() => {
       if (!medica().f) { falla('no pudo hablar con Catalina', uso()); return 'trabado'; } di('oleada de Catalina');
     },
     async oleada() {
-      for (let k = 0; k < 20 && medica().f === RESC_FASE.ola; k++) { const v = await viaja(-41, 19.9, -122.2, { s: 6, r: 0.01, lejos: 20, corre: false }); if (v.fin === 'caído') return; }
+      for (const t0 = H.T; H.T - t0 < 200 && medica().f === RESC_FASE.ola;) { const v = await viaja(-41, 19.9, -122.2, { s: 6, r: -1, lejos: 20, corre: false }); if (v.fin === 'caído') return; }
       if (medica().f === RESC_FASE.ola) falla('la oleada de Catalina no termina', medica().ola?.length ?? ''); else di('oleada ganada, vida', Math.round(st.hp));
     },
     async adios() { // qué hacer con el paciente, y que ella nos siga
@@ -125,7 +125,8 @@ window.HORA = (() => {
     async voto() { const T = AVZ.C.tablero; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await usa(/LUZ/, 2); if (!A().luz) { H.votos = (H.votos || 0) + 1; if (H.votos > 5) { falla('no pudo votar la luz', uso()); H.votos = 0; } } else di('luz', A().luz); },
     async sigue() { // acompaña: va donde esté el otro y pelea
       const o = otros.get(H.sigueA) || [...otros.values()][0]; if (!o) { await corre(2); return; } const pm = !!o.s.pm;
-      if (pm !== !!enPM()) return enPM() ? E.sale() : E.entra(); if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
+      if (pm !== !!enPM()) return enPM() ? E.sale() : E.entra(); const X = A().accesos?.find(c => c.vida <= 0 && Math.hypot(c.q.x - st.x, c.q.z - st.z) < 4.5 && Math.abs(st.y) < 3); if (X) return void await viaja(AVZ.C.tablero.x, 0.17, AVZ.C.tablero.z - 2, { s: 2, r: 2, corre: false }); // no se queda parado en la entrada que el otro quiere cerrar
+      if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
       await aire(); const e = arieteVivo(), T = AVZ.C.tablero; if (e && Math.hypot(e.x - st.x, e.z - st.z) < 26 && !tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) return void await ariete(e, 10); // con el jefe encima, los dos pelean
       if (Math.hypot(o.pos.x - T.x, o.pos.z - T.z) < 60 && Math.abs(o.pos.y - st.y) > 2.5) return void await E.va(o.pos.x, o.pos.y, o.pos.z, 2.5, 3); // en la torre, a otro piso en ascensor
       const v = await viaja(o.pos.x, o.pos.y, o.pos.z, { s: 4, r: 2.5 }); if (v.fin === 'trabado') { if (++H.lejos > 8) { falla('no logra seguir a su compañero', P()); H.lejos = 0; } } else H.lejos = 0;
