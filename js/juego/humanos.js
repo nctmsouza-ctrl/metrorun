@@ -23,7 +23,7 @@ const humPick=L=>L[(simRnd()*L.length)|0];
 const HN_C=1,HN_R=200,HNAV=[]; // 1 m: con 2 m un muro delgado caía entre dos centros y la ruta lo atravesaba
 function navDe(ci){
   let n=HNAV[ci];
-  if(!n){const C=COMUNIDADES[ci].cfg,N=HN_R*2/HN_C|0;n=HNAV[ci]={ox:C.x-HN_R,oz:C.z-HN_R,N,b:new Uint8Array(N*N),fila:0,listo:false,g:null,f:null,s:null,h:null,k:0};}
+  if(!n){const C=COMUNIDADES[ci].cfg,N=HN_R*2/HN_C|0;n=HNAV[ci]={ox:C.x-HN_R,oz:C.z-HN_R,N,b:new Uint8Array(N*N),fila:0,listo:false,g:null,f:null,s:null,k:0};}
   return n;
 }
 // margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda
@@ -38,7 +38,22 @@ function navConstruir(n,ms){
     const j=n.fila++;
     for(let i=0;i<n.N;i++){const x=n.ox+(i+0.5)*HN_C,z=n.oz+(j+0.5)*HN_C,y=groundYAt(x,z);n.b[j*n.N+i]=navCeldaLibre(x,z,y)&&!inSafe(x,z)?0:1;}
   }
-  if(n.fila>=n.N&&!n.listo){n.listo=true;const L=n.N*n.N;n.g=new Float32Array(L);n.f=new Int32Array(L);n.s=new Uint32Array(L);n.h=[];}
+  if(n.fila>=n.N&&!n.listo){n.listo=true;const L=n.N*n.N;n.g=new Float32Array(L);n.f=new Int32Array(L);n.s=new Uint32Array(L);navComp(n);}
+}
+// n.z: a qué zona pertenece cada celda libre. Entre dos zonas no hay camino (una diagonal exige libres sus dos vecinas, así que basta mirar 4 lados)
+function navComp(n){
+  const N=n.N,L=N*N,Z=n.z=new Int32Array(L),Q=new Int32Array(L);let k=0;
+  for(let o=0;o<L;o++){if(n.b[o]||Z[o])continue;let a=0,b=1;Q[0]=o;Z[o]=++k;
+    while(a<b){const c=Q[a++],i=c%N;
+      if(i>0&&!n.b[c-1]&&!Z[c-1]){Z[c-1]=k;Q[b++]=c-1;}if(i<N-1&&!n.b[c+1]&&!Z[c+1]){Z[c+1]=k;Q[b++]=c+1;}
+      if(c>=N&&!n.b[c-N]&&!Z[c-N]){Z[c-N]=k;Q[b++]=c-N;}if(c<L-N&&!n.b[c+N]&&!Z[c+N]){Z[c+N]=k;Q[b++]=c+N;}}}
+}
+// la celda de la zona z más cercana a b, medida como avanza la ruta: por anillos, hasta que ninguno más lejano pueda ganar
+function navZona(n,b,z){
+  const N=n.N,bi=b%N,bj=(b/N)|0;let m=-1,mh=Infinity;
+  for(let r=1;r<N&&r<mh;r++)for(let dj=-r;dj<=r;dj++){const j=bj+dj;if(j<0||j>=N)continue;
+    for(let di=-r;di<=r;di+=Math.abs(dj)===r?1:2*r){const i=bi+di;if(i<0||i>=N||n.z[j*N+i]!==z)continue;const p=Math.abs(di),q=Math.abs(dj),h=Math.max(p,q)+0.414*Math.min(p,q);if(h<mh){mh=h;m=j*N+i;}}}
+  return m;
 }
 const navI=(n,x,z)=>{const i=Math.floor((x-n.ox)/HN_C),j=Math.floor((z-n.oz)/HN_C);return i<0||j<0||i>=n.N||j>=n.N?-1:j*n.N+i;};
 const navP=(n,c)=>({x:n.ox+((c%n.N)+0.5)*HN_C,z:n.oz+(((c/n.N)|0)+0.5)*HN_C});
@@ -61,17 +76,21 @@ function navLinea(n,x0,z0,x1,z1){
 }
 // A* de 8 vecinos, sin cortar esquinas; devuelve la ruta ya estirada (solo los quiebres)
 const NAV_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+const NAV_MAX=40000,NAV_H={c:new Int32Array(NAV_MAX*8+8),f:new Float64Array(NAV_MAX*8+8)}; // celdas que revisa una ruta como mucho
 function navRuta(n,x0,z0,x1,z1){
   if(!n.listo)return null;
-  const a=navCerca(n,x0,z0,4,true),b=navCerca(n,x1,z1,6);if(a<0||b<0)return null;
+  const a=navCerca(n,x0,z0,4,true);let b=navCerca(n,x1,z1,6);if(a<0||b<0)return null;
   const pb=navP(n,b);
   if(navLinea(n,x0,z0,pb.x,pb.z))return [pb];
-  const N=n.N,G=n.g,F=n.f,S=n.s,H=n.h,st=++n.k*2,bi=b%N,bj=(b/N)|0;
+  if(n.z[a]!==n.z[b])b=navZona(n,b,n.z[a]); // no hay camino hasta allá: va directo a lo más cerca que se puede, en vez de revisar toda la zona para llegar a lo mismo
+  const N=n.N,G=n.g,F=n.f,S=n.s,st=++n.k*2,bi=b%N,bj=(b/N)|0;
   const heur=c=>{const di=Math.abs(c%N-bi),dj=Math.abs(((c/N)|0)-bj);return Math.max(di,dj)+0.414*Math.min(di,dj);};
-  H.length=0;const push=(c,f)=>{H.push([f,c]);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p;}};
-  const pop=()=>{const t=H[0],l=H.pop();if(H.length){H[0]=l;let i=0;for(;;){const a=2*i+1,c=a+1;let m=i;if(a<H.length&&H[a][0]<H[m][0])m=a;if(c<H.length&&H[c][0]<H[m][0])m=c;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m;}}return t[1];};
+  // montón en dos arreglos planos (prioridad y celda): sin crear un objeto por celda, que era lo que trababa el cuadro
+  const HC=NAV_H.c,HF=NAV_H.f;let nh=0;
+  const push=(c,f)=>{let i=nh++;while(i>0){const p=(i-1)>>1;if(HF[p]<=f)break;HF[i]=HF[p];HC[i]=HC[p];i=p;}HF[i]=f;HC[i]=c;};
+  const pop=()=>{const t=HC[0];if(--nh){const f=HF[nh],c=HC[nh];let i=0;for(;;){const a=2*i+1,b=a+1;let m=i,mf=f;if(a<nh&&HF[a]<mf){m=a;mf=HF[a];}if(b<nh&&HF[b]<mf)m=b;if(m===i)break;HF[i]=HF[m];HC[i]=HC[m];i=m;}HF[i]=f;HC[i]=c;}return t;};
   G[a]=0;S[a]=st;F[a]=-1;push(a,heur(a));let best=a,bh=heur(a),it=0;
-  while(H.length&&it++<40000){
+  while(nh&&it++<NAV_MAX){
     const c=pop();if(S[c]===st+1)continue;S[c]=st+1;
     if(c===b){best=b;break;}
     const h=heur(c);if(h<bh){bh=h;best=c;}
