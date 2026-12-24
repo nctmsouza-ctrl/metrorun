@@ -106,6 +106,7 @@ estanqueConstruir();
 flushBatches();ALODM.push(...juntarChicos(aflush(ASTAT,true),CONFIG.mundo.loteChico[0],CONFIG.mundo.loteChico[1]));
 buildGrid();
 if(MAIPU_REAL_ON){comunidadesConstruir();colapsoConstruir();calleDetalle();flushBatches();} // puestos y parapetos de las comunidades humanas (necesita la grilla de choques)
+if(!SIN_DIBUJO)juntarBufer([...BATM,...ALODM]);
 
 // respiraderos de vapor
 const vents=[[-8,-4],[10,-8],[-18,10],[20,2],[2,16]];

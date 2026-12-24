@@ -9,7 +9,32 @@ const PARCHES = {
   'renderers/WebGLRenderer.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 2],
     ['m_uniforms.envMapIntensity.value = scene.environmentIntensity;', 'if ( m_uniforms.envMapIntensity ) m_uniforms.envMapIntensity.value = material.envMapIntensity * scene.environmentIntensity;', 1],
     // luz que rebota (js/core/rebote.js): los mismos uniformes para todo material con luz
-    ['uniforms.ambientLightColor.value = lights.state.ambient;', 'uniforms.ambientLightColor.value = lights.state.ambient;\n\t\t\t\tif ( globalThis.CV_REBOTE ) Object.assign( uniforms, globalThis.CV_REBOTE );', 1]],
+    ['uniforms.ambientLightColor.value = lights.state.ambient;', 'uniforms.ambientLightColor.value = lights.state.ambient;\n\t\t\t\tif ( globalThis.CV_REBOTE ) Object.assign( uniforms, globalThis.CV_REBOTE );', 1],
+    // los lotes seguidos que comparten búferes (js/mundo/lotes-juntos.js) van en una sola orden, en el mismo orden de siempre
+    ['if ( object.layers.test( camera.layers ) ) {\n\n\t\t\t\t\trenderObject( object, scene, camera, geometry, material, group );', `if ( object.layers.test( camera.layers ) ) {
+
+					cvN = 0;
+					if ( object.cvLote && extensions.has( 'WEBGL_multi_draw' ) ) {
+
+						let j = i;
+						for ( ; j < l && cvN < 4096; j ++ ) {
+
+							const o = renderList[ j ].object;
+							if ( o.cvLote !== object.cvLote || renderList[ j ].material !== renderItem.material || ! o.layers.test( camera.layers ) ) break;
+							const r = o.geometry.drawRange;
+							cvIni[ cvN ] = r.start * 4;
+							cvCta[ cvN ++ ] = r.count;
+
+						}
+
+						i = j - 1;
+
+					}
+
+					renderObject( object, scene, camera, geometry, material, group );
+					cvN = 0;`, 1],
+    ['function renderObjects( renderList, scene, camera ) {', 'let cvN = 0;\n\t\tconst cvIni = new Int32Array( 4096 ), cvCta = new Int32Array( 4096 );\n\t\tfunction renderObjects( renderList, scene, camera ) {', 1],
+    ['if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 'if ( cvN > 1 ) {\n\n\t\t\t\trenderer.renderMultiDraw( cvIni, cvCta, cvN );\n\n\t\t\t} else if ( object.isBatchedMesh ) {\n\n\t\t\t\tif ( ! ext', 1]],
   'renderers/webgl/WebGLPrograms.js': [[SOLO, 'material.isMeshStandardMaterial ? scene.environment : null', 1],
     // cómo se mezcla lo transparente, para que el sombreado ajuste su opacidad (tools/three/luz.js)
     ['defines: material.defines,', 'defines: { ...material.defines, CV_MEZCLA: material.blending === 2 ? 2 : material.blending === 1 && material.transparent ? 1 : 0 },', 1]],

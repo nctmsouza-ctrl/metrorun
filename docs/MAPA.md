@@ -729,13 +729,17 @@ _en la calle, la ráfaga les levanta la punta a hojas y diarios (aV: cuánto; lo
 _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve del asfalto apenas_
 `CDET:5` `cdetAgua:7` `calleDetalle:12` `CUN:19`
 
+## js/mundo/lotes-juntos.js — 2 KB, 26 líneas
+_lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
+`juntarBufer:5`
+
 ## js/mundo/interior-detalle.js — 6 KB, 41 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_
 `IDET:5` `IDET_CASA:6`
 
-## js/mundo/maipu-ensamblado.js — 10 KB, 140 líneas
+## js/mundo/maipu-ensamblado.js — 10 KB, 141 líneas
 _---- Campamentos de Pesadillas por barrio: cada una donde tiene sentido su miedo (jaurías al sur y poniente, b_
-`ZCAMPS:35` `RAIN:133`
+`ZCAMPS:35` `RAIN:134`
 
 ## js/mundo/duelo-arena.js — 7 KB, 104 líneas
 _desde aquí, coordenadas respecto del centro_
