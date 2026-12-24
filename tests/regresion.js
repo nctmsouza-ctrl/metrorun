@@ -226,7 +226,7 @@ const PRUEBAS = {
     const r = await p.evaluate(async () => {
       const V = ['atleta', 'ingeniero', 'medica', 'veterinario', 'grafitera', 'cantante'], d = { tex: {}, pose: {}, manos: {} }, K = {};
       for (const v of V) { K[v] = iniciarPose(crearCuerpo(v)); ARMAS3D.manos('fusil', v); }
-      await new Promise(r => setTimeout(r, 2000)); // las imágenes de cada modelo se decodifican aparte
+      for (let i = 0; i < 100 && (i < 10 || TARJ.pend); i++) await new Promise(r => setTimeout(r, 200)); // las imágenes de cada modelo se abren aparte y entran de a una (js/core/tarjeta.js)
       for (const v of V) {
         const [m, ...vidrio] = [].concat(K[v].piel[0].material); d.tex[v] = !!(m.map && m.normalMap && m.roughnessMap) && vidrio.every(x => x.map); // cuerpo y, desde v8, vidrio de las gafas
         const s = nuevoEstado(); Object.assign(s, { onGround: true, x: 0, y: 0, z: 0 }); const foto = () => JSON.stringify([s.x, s.y, s.z, s.vx, s.vz]), antes = foto();
