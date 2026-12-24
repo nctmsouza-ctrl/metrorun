@@ -121,6 +121,8 @@ function ptPiso(k){const C=PJC,y=ptY(k),yc=y+PT.CIELO,{W,X,E,S,N,M}=PT,R=aRand(1
     for(const p of [...ps,[r[1],r[1]]]){if(p[0]-a>0.3){const x=e+o*0.065;pyCara("lac",o>0?"e":"w",x,a+0.1,p[0]-0.1,y+1.25,y+1.4,C3(tono));pyB("wood",Math.min(e+o*0.06,e+o*0.14),a+0.15,Math.max(e+o*0.06,e+o*0.14),p[0]-0.15,y+0.88,y+0.98,C.madera);}a=p[1];}}
   for(let n=-64;n<-30;n+=5)pyB("lamp",-59.95,n,-59.65,n+1.5,yc-0.03,yc,C3(0x8e8b82));
   pasilloPY(-60.735,-65.6,-58.865,-28.4,y+0.005,PT.CIELO-0.005,{tipo:"tubos",luz:2});
+  // las salas llevan lo mismo con cielo de placas; las dos de espera (SB y NB), con una luz de emergencia viva
+  for(const [e0,n0,e1,n1,luz] of [...PT_CUARTOS.map(q=>[q[1],q[2],q[3],q[4],0]),[-58.8,-60.6,-53,-51.9,1],[-58.8,-42,-52.15,-35.5,1]])pasilloPY(e0+0.065,n0+0.065,e1-0.065,n1-0.065,y+0.005,PT.CIELO-0.005,{tipo:"placas",franja:dimc(tono,0.55),luz});
   // camillas abandonadas contra el muro, entre puerta y puerta, y papeles por el piso
   for(const n of [[-60.2,-46.8],[-40.6],[-53.2,-35],[-46.8],[-60.2,-40.6],[-53.2]][k-1])ptCamilla(-60.65,n,y,R);
   for(let i=0;i<26;i++){const e=-60.4+R()*1.4,n=-65+R()*44;pyPlano("lac",e,n,e+0.21,n+0.15+R()*0.1,y+0.008+i*0.0002,true,C3(0xdcdad2));}

@@ -1,5 +1,5 @@
 // Terminaciones de pasillos (js/mundo/pasillo-acabado.js), con números y sin fotos: que City Point y la torre médica queden vestidos, con luces de emergencia vivas, que nada
-// tape un vano ni choque, y cuánto cuesta. Uso: node tests/pasillos.js (1 min)
+// tape un vano ni choque, y cuánto cuesta. También la explanada del comienzo de la huida (huida-explanada.js), con el camino despejado. Uso: node tests/pasillos.js (1 min)
 "use strict";
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs');
 const dir = path.resolve(__dirname, '..');
@@ -18,11 +18,12 @@ const dir = path.resolve(__dirname, '..');
         const L0 = PASA.luces, P0 = PASA.puestos, C = []; // cada pasillo por separado: triángulos y choques que suma, y si algo del zócalo cruza un vano (donde pasa una persona)
         pasilloViste = (q, cols) => { const a = cuenta(), c = cols.length, l = PASA.luces, m = PASA.puestos; ver(q, cols); const t = cuenta() - a; tris += t; C.push([Math.round(t), cols.length - c, PASA.luces - l, PASA.puestos - m]); };
         try { while (!stepDU(u, performance.now(), 1e9)); } finally { pasilloViste = ver; } return { pasillos: C.length, tris: Math.round(tris), choques: C.reduce((a, c) => a + c[1], 0), sinLuz: C.filter(c => !c[2]).length, sinCosas: C.filter(c => !c[3]).length, mayor: Math.max(...C.map(c => c[0])), luces: PASA.luces - L0, cosas: PASA.puestos - P0 }; };
+      R.explanada = { ...HX, libre: CONFIG.mundo.explanada.libre }; // el comienzo de la huida: hay sillas y arena, y ninguna silla en el camino
       R.city = arma(CITYPOINT.u); R.torre = arma(PT.u);
       // los muros anotados de City Point calzan con los que de verdad se arman: la mitad del largo de cada vano queda libre
       let mal = 0, vanos = 0; for (let k = 3; k < 7; k++) { const M = cpMuros(k); for (const L of CP_LOCALES[k]) { const o = L[7], s = L[5], y = CP_F[k]; for (const v of o.f === 'puerta' ? [mdVano(L, y)] : o.va || []) { vanos++; const m = (v[0] + v[1]) / 2, c = s === 's' ? L[2] : s === 'n' ? L[4] : s === 'w' ? L[1] : L[3], hz = s === 's' || s === 'n', x = pyX(hz ? m : c), z = pyZ(hz ? c : m); if (M.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1)) mal++; } } } R.vanos = vanos; R.vanosTapados = mal; return R;
     });
   } catch (e) { errs.push(e.message); }
-  const ok = !errs.length && R && ['city', 'torre'].every(k => R[k].pasillos >= 2 && !R[k].choques && !R[k].sinLuz && !R[k].sinCosas && R[k].mayor < 12000) && R.vanos > 20 && !R.vanosTapados;
+  const ok = !errs.length && R && ['city', 'torre'].every(k => R[k].pasillos >= 2 && !R[k].choques && (k === 'torre' ? R[k].luces >= 6 : !R[k].sinLuz) && !R[k].sinCosas && R[k].mayor < 12000) && R.explanada.sillas > 150 && R.explanada.dunas > 20 && R.explanada.cerca >= R.explanada.libre && R.vanos > 20 && !R.vanosTapados;
   console.log((ok ? '✔' : '✗') + ' pasillos ' + JSON.stringify({ ...R, errs })); await b.close(); s.close(); process.exit(ok ? 0 : 1);
 })();
