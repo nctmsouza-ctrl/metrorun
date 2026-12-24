@@ -21,7 +21,7 @@ const PES_PINTA={
   jauria(e,K,s,tinte){const c=PES_PERRO[pesAzar(s,4)*PES_PERRO.length|0];pesCara(K,s,"ca",tinte);const i=K.cab;tinte(K.V.nom.filter(b=>b!=="cad"),c,0.8);tinte(["x_m"+i,"x_n"+i],c,0.8);},
   balon(e,K,s,tinte){const p=pesCara(K,s,"ca",tinte);tinte(["hips","thL","knL","anL","thR","knR","anR"],pesTono(s,4),p);tinte(["pe","xt0","xt1","xt2"],pesTono(s,5),p);tinte(["pan","cu","ca","shL","elL","wrL","xdL","xeL","xpL","shR","elR","wrR","xdR","xeR","xpR"],[1,1,1],p);},
   atrasado(e,K,s,tinte){ // tres caras a la vista; piel de pálida a grisácea, buzo y tamaño propios
-    pesCara(K,s,"ca",tinte);const i=K.cab,p=[1,0.92,0.84,0.74][pesAzar(s,2)*4|0];tinte(K.V.nom,[1,1,1],p);tinte(["hips","thL","thR","xtL","xtLb","xtR","xtRb"],pesTono(s,4),p);K.raiz.scale.setScalar(0.94+0.12*pesAzar(s,6));},
+    pesCara(K,s,"ca",tinte);const i=K.cab,p=[1,0.92,0.84,0.74][pesAzar(s,2)*4|0];tinte(K.V.nom,[1,1,1],p);tinte(["hips","thL","thR","xtL","xtLb","xtR","xtRb"],pesTono(s,4),p);},
   apretados(e,K,s,tinte){
     const n=K.V.nom.filter(b=>b.startsWith("x_c")).length,q=[...Array(n).keys()].sort((a,b)=>pesAzar(s,a)-pesAzar(s,b));
     K.cab={L:q[0],C:q[1],R:q[2]};
@@ -38,7 +38,15 @@ const pesSemilla=e=>e.pes.k==="apretados"?e.pes.x[1]>>3:e.id||0;
 function pesPinta(e){
   const K=e.zm.K,f=PES_PINTA[e.pes.k];if(!K||!f||!K.V.nom.some(b=>b.startsWith("x_c")))return;
   const T=K.tinte=new Float32Array(K.V.n*4).fill(1);for(const b of K.V.nom)if(b.startsWith("x_c"))K.h[b].scale.setScalar(0.001);
-  f(e,K,pesSemilla(e),(H,c,p=0.8)=>{for(const b of H){const i=K.V.idx[b];if(i!==undefined){T.set(c,i*4);T[i*4+3]=p;}}});
+  const s=pesSemilla(e);f(e,K,s,(H,c,p=0.8)=>{for(const b of H){const i=K.V.idx[b];if(i!==undefined){T.set(c,i*4);T[i*4+3]=p;}}});
+  pesTalle(e,K,s);
+}
+// cada individuo con su cuerpo: más alto o más bajo, más ancho o más flaco y la cabeza de su porte, para que dos del mismo tipo no se vean calcados
+// [alto, ancho, cabeza]: cuánto puede variar cada uno, hacia arriba y hacia abajo
+const PES_TALLE={atrasado:[0.09,0.12,0.07],manoteo:[0.1,0.14,0.08],dearriba:[0.08,0.14,0.08],sirena:[0.06,0.1,0.07],balon:[0.07,0.12,0.08],jauria:[0.13,0.12,0.06],apretados:[0.05,0.07,0]};
+function pesTalle(e,K,s){
+  const V=PES_TALLE[e.pes.k];if(!V)return;const v=i=>pesAzar(s,60+i)*2-1,h=1+V[0]*v(0),w=1+V[1]*v(1)*0.7+V[1]*0.3*v(3);
+  K.raiz.scale.set(w,h,w*(1+0.04*v(4)));if(V[2]&&typeof K.cab==="number"){const c=K.h["x_c"+K.cab];if(c)c.scale.setScalar((1+V[2]*v(2))/Math.sqrt(w*h));}
 }
 // cuelga la cabeza i del cuello que le toca
 function pesCabeza(K,i,cuello){const b=K.h["x_c"+i];K.h[cuello].add(b);b.position.set(0,0,0);b.userData.p.set(0,0,0);b.scale.setScalar(1);}
