@@ -445,9 +445,11 @@ const PRUEBAS = {
     await espera('ingeniero'); const sinPerro = await solos();
     await p.click('#elige .veterinario'); await espera('veterinario'); const conPerro = await solos(); await p.click('#elige .ingeniero'); await espera('ingeniero');
     const pies = await p.evaluate(() => { let peor = 0; const w = new THREE.Vector3();
-      for (const v of Object.keys(vistaPrevia.LUGAR)) { const K = iniciarPose(crearCuerpo(v)), s = Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0 }); let a = null;
+      for (const v of Object.keys(vistaPrevia.LUGAR)) { const K = iniciarPose(crearCuerpo(v)), s = Object.assign(nuevoEstado(), { onGround: true, x: 0, y: 0, z: 0, face: 0, pface: 0 }); const a = [null, null];
         for (let k = 0; k < 900; k++) { animarCuerpo(s, K, 1 / 60, { ix: 0, iz: 0 }, s, false); if (k < 60) continue; K.player.updateMatrixWorld(true);
-          const q = [K.legL.an, K.legR.an].flatMap(g => g.getWorldPosition(w).toArray()); a = a || q; q.forEach((n, i) => { peor = Math.max(peor, Math.abs(n - a[i])); }); } }
+          // al cambiar de pierna levanta el pie y da un paso: eso vale. Apoyado (a menos de 3 mm de su altura) no se corre ni se hunde
+          [K.legL.an, K.legR.an].forEach((g, i) => { const q = g.getWorldPosition(w).toArray(); if (a[i] && q[1] - a[i][1] > 0.003) { a[i] = [0, a[i][1], 0, 1]; return; }
+            if (!a[i] || a[i][3]) a[i] = [q[0], a[i] ? a[i][1] : q[1], q[2], 0]; q.forEach((n, j) => { peor = Math.max(peor, Math.abs(n - a[i][j])); }); }); } }
       return +peor.toFixed(4); });
     const f0 = await p.evaluate(() => vistaPrevia.s.face); await p.mouse.move(640, 400); await p.mouse.down(); await p.mouse.move(760, 400, { steps: 6 }); await p.mouse.up();
     const giro = await p.evaluate(f0 => vistaPrevia.s.face - f0, f0);
