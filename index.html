@@ -60,10 +60,11 @@
     <footer><button id="reset" type="button">Restablecer</button><span><button id="unstuck" type="button" hidden>Destrabar jugador</button><button id="invitar" type="button" hidden>Invitar amigos</button></span></footer>
   </div>
   <div id="bossbar" hidden><span id="bbn"></span><div class="bar"><i id="bbi"></i></div></div>
-  <div id="start">
+  <div id="start" class="cargando">
     <canvas id="vista"></canvas>
     <div id="inicioVelo"></div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inicioGasto" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".02 .35" numOctaves="3" seed="11" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -8 6.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+    <div id="carga" role="status" data-partes="0"><h1>METRORUNNERS</h1><p id="cargaDice">Bajando el juego…</p><div class="bar"><i id="cargaBarra"></i></div><p id="cargaNota">La primera vez tarda más. No recargues la página.</p></div>
     <div id="menuInicio">
       <p class="linea"><i>PM<br>01</i>Plaza de Maipú</p>
       <h1>METRORUNNERS</h1>
@@ -131,6 +132,24 @@
   </div>
   <div id="err"><div><h2>No se pudo iniciar el juego</h2><p id="errmsg"></p></div></div>
 </div>
+<script>
+/* barra de carga: el menú no aparece hasta que el juego puede responder (lo quita js/juego/menu.js). Cuenta los scripts que ya llegaron */
+(()=>{
+  const de=i=>document.getElementById(i),hay=new Set();let mal=false;
+  const es=n=>/\/(vendor|modelos|js)\/[^?]+\.js(\?|$)/.test(n);
+  const pinta=()=>{
+    if(mal||!de("start").classList.contains("cargando"))return;
+    const listos=Math.min(1,hay.size/(+de("carga").dataset.partes||document.querySelectorAll("script[src]").length||1)); // data-partes: cuántos son, lo pone server.js
+    de("cargaBarra").style.width=Math.round(listos*100)+"%";
+    de("cargaDice").textContent=listos<1?"Bajando el juego… "+Math.round(listos*100)+" %":"Armando la ciudad… puede pegarse unos segundos.";
+  };
+  try{new PerformanceObserver(l=>{for(const e of l.getEntries())if(es(e.name))hay.add(e.name);pinta();}).observe({type:"resource",buffered:true});}catch(e){}
+  addEventListener("error",e=>{
+    if(e.target.tagName!=="SCRIPT"||!de("start").classList.contains("cargando"))return;
+    mal=true;de("cargaDice").textContent="Se cortó la descarga. Revisa Hamachi y recarga la página: lo que ya bajó queda guardado.";de("cargaNota").textContent="";
+  },true);
+})();
+</script>
 <script src="vendor/three.min.js"></script>
 <script src="modelos/modelos.js"></script>
 <!-- el juego: scripts clásicos que comparten el ámbito global; el orden importa (ver tests/check.js) -->

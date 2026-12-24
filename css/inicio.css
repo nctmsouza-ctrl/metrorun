@@ -19,6 +19,17 @@
 #start::after{content:"";position:absolute;inset:0;background:#050605;pointer-events:none;animation:inicioAbre 1.8s .25s ease-out both}
 @keyframes inicioAbre{to{opacity:0}}
 
+/* ---- mientras baja el juego: solo la barra, sin botones que todavía no responden (index.html) ---- */
+#carga{display:none;position:absolute;left:5.5%;bottom:12%;width:30em}
+#start.cargando>#carga{display:block}
+#start.cargando>:is(#menuInicio,#elige){display:none}
+#start.cargando::after{animation:none;opacity:0}
+#carga h1{margin:0 0 .35em;font:400 5em/.95 Impact,"Haettenschweiler","Arial Narrow",sans-serif;letter-spacing:.02em;color:var(--papel)}
+#carga p{margin:0 0 .6em;font-size:1.3em;color:var(--papel)}
+#carga .bar{height:.5em;background:rgba(255,255,255,.12)}
+#cargaBarra{display:block;width:0;height:100%;background:var(--ocre);transition:width .3s}
+#carga #cargaNota{margin:.8em 0 0;font-size:1.05em;color:var(--polvo)}
+
 /* ---- portada: letrero de estación para leer, lona y cinta para tocar ---- */
 #menuInicio{pointer-events:none;padding:5% 0 5% 5.5%;justify-content:space-between}
 #menuInicio>*{pointer-events:auto}
