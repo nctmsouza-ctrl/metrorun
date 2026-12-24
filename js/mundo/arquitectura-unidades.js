@@ -30,7 +30,7 @@ AIN=null;
   }
 const AQ_IN=CONFIG.mundo.radioArmar,AQ_OUT=AQ_IN+25;let aqT=0,aqPX=1e9,aqPZ=1e9,AQCUR=null;const AQQ=[];
 function duDist(u,x,z){return Math.hypot(Math.max(u.x0-x,0,x-u.x1),Math.max(u.z0-z,0,z-u.z1));}
-function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}yield* interiorDetalle(u);}
+function* duGen(u){for(const b of u.blds){yield* (b.gen||detB)(b);yield;}yield* interiorPasillos(u);yield* interiorDetalle(u);}
 function stepDU(u,t0,budget){if(!u.gen){u.S=aStore();u.cols=[];u.lights=[];u.puertas=[];u.gen=duGen(u);}
   AS=u.S;ACOL=u.cols;ALIT=u.lights;PUACUM=u.puertas;ACELL=-1;ACH="";let done=false;
   while(performance.now()-t0<budget){if(u.gen.next().done){done=true;break;}}
