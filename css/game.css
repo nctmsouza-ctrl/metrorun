@@ -20,7 +20,9 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #start button:hover{background:var(--acero)}
 #start button:is(:focus-visible,.div-foco),#start input:is(:focus-visible,.div-foco){outline:2px solid var(--ocre);outline-offset:2px}
 #start [hidden]{display:none!important}
-#stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden}
+#stage:has(>#start:not([style*=none]))>:is(#cross,#pega,#mm,#mmLugar,#uf,#skills,#help,#keys,#toast,#radio){visibility:hidden!important}
+/* con una ventana abierta (hud.js): fuera la mira y lo que quedaría asomado por los bordes */
+#stage.ventana>:is(#cross,#pega,#mm,#mmLugar,#help,#keys,#recogido,#pista){visibility:hidden!important}
 #menuInicio{position:absolute;inset:0;padding:0 7%;display:flex;flex-direction:column;justify-content:center}
 #menuInicio h1{margin:0;font-size:5em;letter-spacing:.06em;line-height:1.1}
 #menuInicio p{margin:.2em 0;font-size:1.3em;color:var(--polvo)}
@@ -91,7 +93,7 @@ canvas#c{width:100%;height:100%;display:block;image-rendering:auto}
 #invita #invitaCopiar:hover{background:var(--tira),#e4dbc0}
 #invita #invitaCerrar{background:var(--ocre);border-color:var(--ocre);color:var(--tunel)}
 /* probador de trajes: solo personaje, traje y nivel, abajo al centro */
-.probando>:is(#uf,#skills,#keys,#help,#mm,#redInfo){display:none!important}
+.probando>:is(#uf,#skills,#keys,#help,#mm,#mmLugar,#redInfo){display:none!important}
 
 #probador:not([hidden]){position:absolute;left:0;right:0;bottom:1.6em;display:flex;justify-content:center;align-items:center;gap:2.6em;font-size:1.35em;pointer-events:none}
 #probador span{display:flex;align-items:center;gap:.5em}#probador b{min-width:7em;text-align:center;font-weight:600}#probTraje{min-width:15em!important}

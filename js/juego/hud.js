@@ -254,13 +254,13 @@ addEventListener("keydown",e=>{
   }
 });
 let bmT=0;
-/* HUD que no estorba: ayuda de controles los primeros segundos (y con F1) */
+/* HUD que no estorba: una línea de ayuda los primeros segundos, y la hoja completa con F1 */
 let helpEnd=0,helpOn=false;const stageEl=$("stage");
 addEventListener("keydown",e=>{
   if(e.code==="F1"){
     e.preventDefault();
     if(!e.repeat){
-      helpOn=!(helpOn||performance.now()<helpEnd);
+      helpOn=!helpOn;
       helpEnd=0;
     }
   }
@@ -279,6 +279,15 @@ function hudAparece(dt){
   if(ufEl._baja!==baja){ufEl._baja=baja;ufEl.classList.toggle("baja",baja);}
   VE.vida-=dt;VE.arma-=dt;
 }
+// el lugar bajo el minimapa: sale al llegar y se va solo (hudLabel de cada escena, en escenas.js)
+const lugEl=$("mmLugar");let lugT=0;
+function hudLugar(dt){
+  const l=(started&&!introCine()&&escenas?.active?.hudLabel?.())||"";
+  if(lugEl._l!==l){lugEl._l=l;if(l){wT(lugEl,l);lugT=CONFIG.pantalla.aparece.lugar;}else lugT=0;}
+  hudVe(lugEl,lugT>0);lugT-=dt;
+}
+// con el juego detenido por una ventana no se ve la mira
+function hudVentana(){const v=paused&&started;if(stageEl._ven!==v){stageEl._ven=v;stageEl.classList.toggle("ventana",v);}}
 // HUD: los elementos se buscan una sola vez y solo se escribe lo que cambió (antes: ~20 escrituras al DOM por cuadro)
 const hpEl=$("hp"),hptEl=$("hpt"),staEl=$("sta"),lvlEl=$("lvl"),xpiEl=$("xpi"),lvbEl=$("lvb"),ufEl=$("uf");
 const bbEl=$("bossbar"),bbiEl=$("bbi"),bbnEl=$("bbn");
@@ -331,6 +340,8 @@ function hud(dt){const s=st;
   }
   const llena=s.sta>=99.5&&!s.exh;if(staEl._llena!==llena){staEl._llena=llena;staEl.parentNode.classList.toggle("llena",llena);}
   hudAparece(dt);
+  if(stageEl._con!==helpOn){stageEl._con=helpOn;stageEl.classList.toggle("controles",helpOn);$("help").classList.toggle("mando",gpId!==null);}
+  hudLugar(dt);hudVentana();
   if(bbEl){
     const combatOn=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat;
     let boss=null,bestScore=1e9;

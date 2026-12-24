@@ -12,6 +12,7 @@
 #tablero label:has(input:is(:focus-visible,.div-foco)){outline:2px solid var(--ocre);outline-offset:2px}
 #tablero label:is([data-estado=falta],[data-estado=hecha]) span{color:var(--polvo)}
 #tablero label[data-estado=hecha] span{text-decoration:line-through}
+#tablero .mas{margin:.6em .2em 0;color:var(--polvo);font-size:1.1em}#tablero .mas:empty{display:none}
 #tablero input{position:absolute;opacity:0}
 #tablero label span{display:flex;justify-content:space-between;align-items:baseline;gap:1em;font:700 condensed 1.3em/1.2 var(--letrero)}
 #tablero label small{flex:none;font:400 .75em/1.3 var(--lectura);color:var(--polvo)}

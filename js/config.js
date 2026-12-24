@@ -449,7 +449,7 @@ const CONFIG = {
     // sale: por dónde llegan las Pesadillas
     quienes: {
       // Catalina ya no está en la farmacia: hay que seguirle el rastro (rescates-rastro.js) hasta el último piso de City Point. La escala está trancada en la calle y caída al final
-      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 5, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
+      medica: { x: -39.5, y: 19.9, z: -124.2, giro: -1.57, n: 7, tipos: ["apretados", "atrasado"], sale: [[-66, -119.5, 19.9], [-27.2, -111, 19.9], [-53, -103, 19.9]], disp: 1.2,
         paciente: { x: -38.65, z: -124.2 }, // el que ya no respira: está a su lado, y ella no se va hasta terminar
         zona: [-5, -150, 95],               // x, z y radio de lo que muestra el mapa mientras no la vean
         // titulo y dice: lo que lee quien la encuentra · papel: lo que se alcanza a leer en la hoja, sin tocarla (hasta 6 renglones de 14 letras) · ruben: lo que les cuenta por radio a los que andan lejos · muro: pegada en una pared · sangre: por dónde goteó el paciente, de la calle a la pista
@@ -966,7 +966,8 @@ const CONFIG = {
     barraJefe: true,        // línea fina con la vida y el nombre del jefe, solo mientras pelea
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
-    aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    aparece: { vida: 5, vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    inicioCara: { portada: 0.95, elige: 1.05 }, // luz de frente a los personajes del menú
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },

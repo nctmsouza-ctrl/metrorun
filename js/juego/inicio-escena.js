@@ -67,7 +67,7 @@ const vistaPrevia={
       mugre(x,w,h,200,0.5);const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(0,0,0,.45)");g.addColorStop(0.5,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.5)");x.fillStyle=g;x.fillRect(0,0,w,h);},[1,1]);
     const tHorm=lienzo(128,128,(x,w,h)=>{x.fillStyle="#55574f";x.fillRect(0,0,w,h);mugre(x,w,h,120,0.3);},[1,1]);
     const mat=(o)=>new T.MeshStandardMaterial(Object.assign({roughness:0.85,metalness:0},o));
-    const mPiso=mat({map:tPiso,roughness:0.66,color:0x9c9c94}),mHorm=mat({map:tHorm,roughness:0.7}),mOsc=mat({color:0x16171a,roughness:0.9}),
+    const mPiso=mat({map:tPiso,roughness:0.66,color:0x74746e}),mHorm=mat({map:tHorm,roughness:0.7}),mOsc=mat({color:0x16171a,roughness:0.9}),
       mMadera=mat({color:0x5a4632,roughness:0.9}),mSaco=mat({color:0x6c6652,roughness:1}),mFierro=mat({color:0x2a2420,roughness:0.6,metalness:0.4});
     const caja=(m,w,h,d,x,y,z,o)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(o){if(o.ry)b.rotation.y=o.ry;if(o.rz)b.rotation.z=o.rz;if(o.rx)b.rotation.x=o.rx;b.castShadow=!!o.sombra;}b.receiveShadow=true;e.add(b);return b;};
     const muro=(w,h,x,y,z,ry,col)=>{const t=tMuro.clone();t.needsUpdate=true;t.repeat.set(w/1.3,h/1.3);
@@ -101,13 +101,15 @@ const vistaPrevia={
     const tAfuera=lienzo(1024,512,(x,w,h)=>{
       const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#8f9678");g.addColorStop(0.45,"#c9cda6");g.addColorStop(0.8,"#e6e4c0");g.addColorStop(1,"#d9d6b0");x.fillStyle=g;x.fillRect(0,0,w,h);
       const sol=x.createRadialGradient(w*0.56,h*0.5,10,w*0.56,h*0.5,330);sol.addColorStop(0,"rgba(255,250,222,.95)");sol.addColorStop(1,"rgba(255,250,222,0)");x.fillStyle=sol;x.fillRect(0,0,w,h);
-      for(const [tono,base,alto,paso] of [["#b9bd98",h*0.62,150,46],["#959a7c",h*0.7,120,58],["#666b56",h*0.8,95,74]]){ // tres planos de edificios rotos, más oscuros al acercarse
-        x.fillStyle=tono;
-        for(let px=-20;px<w;px+=paso*(0.6+az()*0.8)){const bw=paso*(0.5+az()*0.7),bh=alto*(0.25+az()*0.75);
-          x.beginPath();x.moveTo(px,h);x.lineTo(px,base-bh);
-          for(let k=1;k<=4;k++)x.lineTo(px+bw*k/4,base-bh+(az()-0.3)*bh*0.3); // borde superior roto
-          x.lineTo(px+bw,h);x.fill();}
-        x.fillRect(0,base,w,h-base);
+      for(const [tono,hueco,base,alto,paso,vela] of [["#c0c49f","rgba(150,155,126,.35)",h*0.62,150,40,3],["#a3a888","rgba(96,101,80,.45)",h*0.7,125,52,2],["#7b8069","rgba(40,44,34,.55)",h*0.8,100,70,1]]){ // tres planos de edificios, más oscuros y nítidos al acercarse
+        x.filter=`blur(${vela}px)`;
+        for(let px=-20;px<w;px+=paso*(0.7+az()*0.7)){const bw=paso*(0.6+az()*0.6),bh=alto*(0.3+az()*0.7),y0=base-bh,cae=az()<0.45,n=8;
+          x.fillStyle=tono;x.beginPath();x.moveTo(px,h);x.lineTo(px,y0);
+          if(cae)for(let k=1;k<=n;k++){const d=k/n>0.55?(k/n-0.55)*bh*0.7:0;x.lineTo(px+bw*(k-0.5)/n,y0+d+az()*4);x.lineTo(px+bw*k/n,y0+d+az()*4);} // esquina derrumbada
+          x.lineTo(px+bw,cae?y0+bh*0.34:y0);x.lineTo(px+bw,h);x.fill();
+          if(!cae&&az()<0.6)x.fillRect(px+bw*(0.2+az()*0.4),y0-7,bw*0.2,8); // caja de escalera o estanque en la azotea
+          x.fillStyle=hueco;for(let wy=y0+(cae?bh*0.4:7);wy<base+30;wy+=9)for(let wx=px+4;wx<px+bw-5;wx+=8)if(az()<0.8)x.fillRect(wx,wy,4,5);}
+        x.filter="none";const v=x.createLinearGradient(0,base-alto*0.5,0,base+30);v.addColorStop(0,"rgba(214,214,180,0)");v.addColorStop(1,"rgba(214,214,180,.6)");x.fillStyle=v;x.fillRect(0,0,w,h); // bruma a sus pies
       }
       // torre del templo: lejos, a la izquierda, con su cruz
       x.fillStyle="#a9ad8c";x.beginPath();x.moveTo(250,h*0.64);x.lineTo(262,h*0.3);x.lineTo(280,h*0.2);x.lineTo(298,h*0.3);x.lineTo(310,h*0.64);x.fill();
@@ -137,6 +139,8 @@ const vistaPrevia={
     e.add(new T.HemisphereLight(0x8d947c,0x2b2622,0.34));
     const sol=this.sol=new T.SpotLight(0xe2e6c6,1.55,0,0.5,0.6,0);sol.position.set(0.4,8.2,15.5);sol.target.position.set(0,0.4,-2.2);
     sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);sol.shadow.camera.near=6;sol.shadow.camera.far=30;sol.shadow.bias=-0.0006;sol.shadow.radius=3;e.add(sol,sol.target);
+    // relleno desde la cámara: sin él las caras quedan negras a contraluz (cuadro() lo sube al elegir)
+    const cara=this.cara=new T.DirectionalLight(0xc9d2cf,CONFIG.pantalla.inicioCara.portada);cara.position.set(-3,3.2,-9);cara.target.position.set(0,1.3,1);e.add(cara,cara.target);
     // foco de trabajo sobre la vocación elegida
     const foco=this.foco=new T.SpotLight(0xfff0dc,0,16,0.3,0.7,1.3);foco.position.set(0,4.6,-5);e.add(foco,foco.target);
     // haces de luz en la bruma: cartones aditivos de cara a la cámara, a distintas profundidades
@@ -194,7 +198,8 @@ const vistaPrevia={
     const f=1.5+0.22*Math.sin(t*11)+0.14*Math.sin(t*23.7)+0.1*Math.sin(t*5.3);
     this.fuego.intensity=f*(elige?0.7:1);
     this.llamas.forEach((l,i)=>{const s=[0.9,0.6,0.45][i]*(1+0.18*Math.sin(t*(9+i*4)+i));l.scale.set(s,s*1.25,1);l.position.y=[1.05,1.25,0.95][i]+0.04*Math.sin(t*(7+i*3));});
-    this.foco.intensity+=((foco?1.7:0)-this.foco.intensity)*k(4);
+    this.cara.intensity+=((foco?CONFIG.pantalla.inicioCara.elige:CONFIG.pantalla.inicioCara.portada)-this.cara.intensity)*k(4);
+    this.foco.intensity+=((foco?1.2:0)-this.foco.intensity)*k(4);
     if(foco){const s=foco.s;this.foco.position.lerp(_viA.set(s.x-1.2,4.6,s.z-3.6),k(4));this.foco.target.position.lerp(_viB.set(s.x,1,s.z),k(6));}
     this.haces.forEach((m,i)=>{m.material.opacity=m.userData.op*(elige?0.6:1)*(1+(calmo?0:0.12*Math.sin(t*0.5+i*2)));});
     // polvo: deriva lenta hacia la cámara y sube
