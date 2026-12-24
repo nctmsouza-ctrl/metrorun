@@ -30,7 +30,7 @@ async function entra(b, url, voc, codigo, log) {
   p.on('close', () => log('página cerrada')); await p.addInitScript(RELOJ); await p.goto(url + (codigo ? '?sala=' + codigo : ''), { waitUntil: 'commit' }); await p.waitForFunction(() => window.__cv && typeof introCine === 'function' && typeof RESCV === 'object'); log('cargó la página');
   await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); window.__dibuja = renderPost; renderPost = () => {}; });
   if (!codigo) await p.click('#redCrear'); else if (await p.isVisible('#redUnirse')) await p.click('#redUnirse');
-  await p.evaluate(() => { $('eligeTuNombre').value = 'Bot'; }); await p.click('#eligeEntrar'); log('entrando'); await p.waitForFunction(() => started && enRed, null, { timeout: 180000, polling: 500 }); log('adentro'); if (!codigo && await p.isVisible('#invitaCerrar')) await p.click('#invitaCerrar');
+  await p.evaluate(() => { $('eligeTuNombre').value = 'Bot'; }); await p.click('#eligeEntrar'); log('entrando'); await p.waitForFunction(() => started && enRed, null, { timeout: 180000, polling: 500 }); log('adentro');
   for (const f of ['pies', 'nav', 'hora-pagina']) await p.addScriptTag({ path: path.join(__dirname, f + '.js') });
   await p.evaluate(({ K, voc }) => { window.MANO = NOVATO; HORA.voc = voc; __vivo(K); }, { K, voc }); return p;
 }
@@ -42,6 +42,7 @@ async function pasada(n) {
     for (let i = 0; i < 100 && !/listening/.test(sal.join('')); i++) await espera(100);
     b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefined, args: ['--ignore-gpu-blocklist', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     const J = [await entra(b, url, voc, '', log)]; if (N > 1) { const cod = await J[0].evaluate(() => red.codigo); J.push(await entra(b, url, VOC[(n + 1) % VOC.length], cod, log)); await J[1].evaluate(id => { HORA.sigueA = id; }, await J[0].evaluate(() => red.id)); }
+    if (await J[0].isVisible('#invitaCerrar')) await J[0].click('#invitaCerrar'); // recién aquí parte la escena: con todos adentro
     let fin = false; const uno = async (p, i) => { while (!fin) { const r = await p.evaluate(() => HORA.juega(20)); for (const l of r.L) log(`J${i + 1} ${l}`); p.r = r;  if (i === 0 && (r.etapa === 'fin' || r.trabado || r.T > MIN * 60) || r.trabado) fin = true; } };
     await Promise.all(J.map(uno)); const r = J[0].r; Object.assign(R, { etapa: r.etapa, minutosDeJuego: +(r.T / 60).toFixed(1), nivel: r.nivel, golpes: J.map(p => p.r.golpes), caidas: J.map(p => p.r.caidas) });
     J.forEach((p, i) => { R.fallas.push(...p.r.fallas.map(f => ({ jugador: i + 1, ...f })), ...[...new Set(p.errores)].map(e => ({ jugador: i + 1, que: 'error', d: e }))); }); R.atraso = await Promise.all(J.map(p => p.evaluate(() => Math.round(__atraso / 1000))));

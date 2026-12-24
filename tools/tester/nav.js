@@ -34,6 +34,7 @@
    const a=gira(q[0],q[1],.4);cam.pitch+=(.2-cam.pitch)*.1;tecla('KeyW',a<1);tecla('ShiftLeft',c1&&a<.4&&D>5);
    const mov=Math.hypot(st.x-ant[0],st.z-ant[1])*30;ant=[st.x,st.z];at=mov<.7?at+1/30:Math.max(0,at-.06);
    if(useCur&&useCur.puerta&&performance.now()-tE>1800&&(at>.15||/ABRIR/i.test(useCur.txt||''))){tE=performance.now();T.toque('KeyE');}
-   if(at>.6&&Math.floor(at*30)%14===0)T.toque('Space',150);if(at>7){fin='trabado';return true;}});
+   if(at>.6&&Math.floor(at*30)%14===0)T.toque('Space',150);if(at>1.4){const l=Math.floor(at/.8)%2;tecla('KeyA',!l);tecla('KeyD',!!l);}else tecla('KeyD',false); // pegado a algo: prueba por un lado y por el otro, como cualquiera
+   if(at>7){fin='trabado';return true;}});
   suelta();T.modo='nada';return{fin,seg:+seg.toFixed(1),pos:[st.x,st.y,st.z].map(v=>+v.toFixed(1)),min:+min.toFixed(1),hp:Math.round(st.hp),golpes,ruta:Rs,rutas:nR,oye:(window.oye||[]).splice(0),av:T.avisos.splice(0)};};
 })();

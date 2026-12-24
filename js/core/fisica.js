@@ -232,7 +232,7 @@ function physics(dt,inp,j=players[0]){
     }
     if(!fixed)break;
   }
-  const NUDGES=[0.06,-0.06,0.12,-0.12,0.18,-0.18,0.24,-0.24];
+  const NUDGES=[0.06,-0.06,0.12,-0.12,0.18,-0.18,0.24,-0.24,0.28,-0.28]; // hasta 28 cm: los muros en curva o en diagonal van en dientes de 25
   const moveAxis=(axis,delta)=>{
     if(!delta)return;
     const other=axis==="x"?"z":"x";
