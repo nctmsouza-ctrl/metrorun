@@ -101,7 +101,7 @@ const floor=new THREE.Mesh(
     map:asphalt,
     normalMap:PBR_ASPH.normalMap,
     normalScale:new THREE.Vector2(0.75,0.75),
-    // asfalto mojado a manchas: donde se junta agua brilla liso y donde no, apenas. Con roughness 0 y sin la foto (como en la Alfa) cada grano era un espejo y contra la luna parecía plástico arrugado
+    // asfalto mojado a manchas: donde se junta agua brilla liso y donde no, apenas. Estos números valen hasta que llega la foto de la calzada: después manda suelos-fotos.js
     roughnessMap:PBR_ASPH.roughnessMap,
     roughness:0.55,
     metalness:0.08,
