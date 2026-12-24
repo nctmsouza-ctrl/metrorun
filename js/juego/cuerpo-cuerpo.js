@@ -77,13 +77,14 @@ function avanceGolpe(){
 /* ---- el arma en primera persona ---- de reposo a "alza", de ahí a "pega" y de vuelta. Un muelle corto une un golpe con el que sigue */
 const PEGV=[0,0,0,0,0,0];
 function golpeFP(g,dt){
-  const u=avanceGolpe(),q=AR.carga>0?PEG.remate:AR.tipo||PEG.derecha,F=q.fp,t=u<=0?0:u<0.21?1:u<0.6?2:0,k=1-Math.exp(-(t===2?34:t===1?20:9)*dt),lleno=AR.carga>=1?0.012:0;
+  const u=avanceGolpe();if(armaInfo().lanza){const s=u>0?Math.sin(Math.min(1,u*1.7)*Math.PI):0;g.rotation.set(0.95-1.5*s,0.25+0.9*s,0.1);g.position.x-=0.2*s;g.position.z-=0.12*s;return;} // lanzables
+  const q=AR.carga>0?PEG.remate:AR.tipo||PEG.derecha,F=q.fp,t=u<=0?0:AR.carga>0||u<0.21?1:u<0.6?2:0,k=1-Math.exp(-(t===2?34:t===1?20:9)*dt),lleno=AR.carga>=1?0.012:0;
   for(let i=0;i<6;i++){const w=t===1?F.alza[i]:t===2?F.pega[i]:0;PEGV[i]+=(w-PEGV[i])*k;}
   g.rotation.set(0.95+PEGV[0]+(Math.random()-0.5)*lleno,0.25+PEGV[1]+(Math.random()-0.5)*lleno,0.1+PEGV[2]);g.position.x+=PEGV[3];g.position.y+=PEGV[4];g.position.z+=PEGV[5];
 }
 /* ---- el cuerpo en tercera persona ---- levanta, pega en 0,3 y vuelve. El giro del pecho y la cabeza se suma al del paso */
 function golpeTP(TJ,K){
-  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,up=Math.min(1,u/0.24),ba=u>=0.27?Math.min(1,(u-0.27)/0.22):0,m=i=>lerp(lerp(0.6,Q.alza[i],up),Q.pega[i],ba);
+  const u=K.golpeK,Q=(K.golpeQ||PEG.derecha).tp,mano=!!K.golpeQ,up=Math.min(1,u/(mano?0.15:0.24)),ba=mano?AR.carga>0?0:clamp((u-0.19)/0.13,0,1):clamp((u-0.27)/0.22,0,1),m=i=>lerp(lerp(0.6,Q.alza[i],up),Q.pega[i],ba);
   TJ.shRX=m(0);TJ.elR=m(1);TJ.shRZ=m(2);
   const giro=lerp(Q.alza[3]*up,Q.pega[3],ba);TJ.chRY+=giro;TJ.hdRY-=giro*0.75;TJ.chRX+=lerp(Q.alza[4]*up,Q.pega[4],ba);
 }

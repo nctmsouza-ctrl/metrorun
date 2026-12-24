@@ -1162,10 +1162,10 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
        largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] */
     golpes: {
-      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.55, -0.35, 0.06, 0.04, 0.04], pega: [-1.5, 0.95, 0.1, -0.2, 0, -0.12] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] } },
-      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.35, 1.25, 0.75, -0.24, 0.04, 0.02], pega: [-1.25, -0.75, -0.3, 0.04, 0.02, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] } },
-      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.75, 0.05, -0.1, 0.02, 0, 0.16], pega: [-1, 0.12, -0.1, -0.14, 0.05, -0.34] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] } },
-      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.75, -0.15, 0.05, -0.08, 0.14, 0.08], pega: [-1.75, 0.1, 0, -0.2, -0.06, -0.2] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.35, 0.1, -0.2, 0.12, -0.42] } }
+      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] } },
+      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] } },
+      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] } },
+      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.35, 0.1, -0.2, 0.12, -0.42] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo

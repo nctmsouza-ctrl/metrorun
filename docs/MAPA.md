@@ -1063,9 +1063,9 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 16 KB, 197 líneas
+## js/juego/pesadillas.js — 16 KB, 199 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:35` `PES_ACC:36` `pesPoner:44` `pesListo:45` `pesBlancos:49` `pesPega:56` `pesAlFrente:65` `pesMueve:72` `pesCamina:77` `pesLibra:91` `pesQuieta:92` `pesCielo:94` `pesAlto:96` `pesPiensa:99` `pesSabe:109` `pesAnda:117` `pesElige:143` `pesPrepara:149` `pesGolpe:157` `pesBota:162` `pesLlama:164` `pesVer:167` `pesRecibe:173` `pesModelo:179` `PES_PR:186` `pesPrueba:187`
+`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:144` `pesPrepara:151` `pesGolpe:159` `pesBota:164` `pesLlama:166` `pesVer:169` `pesRecibe:175` `pesModelo:181` `PES_PR:188` `pesPrueba:189`
 
 ## js/juego/pesadillas-ruta.js — 15 KB, 190 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
