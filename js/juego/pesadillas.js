@@ -134,7 +134,7 @@ function pesAnda(e,a,dt,C){
   if(e.casaY!==undefined){const v=escCamina(e,e.home.x,e.home.z,e.casaY,C.anda,dt);if(v!==null)return v;}
   if(e.ret)return pesCamina(e,e.home.x,e.home.z,C.vel,dt);
   patrolEnemy(e,1);if(!_wm[0]&&!_wm[1])return pesQuieta(e,dt);
-  if(a.R&&a.R.tope){a.R.tope=false;a.R.L=null;e.wt=0;if(e.slot===0&&e.camp&&e.camp.patrol&&e.camp.patrol.length)e.camp.patrolIndex=(e.camp.patrolIndex+1)%e.camp.patrol.length;} // a ese punto no se llega: al siguiente
+  if(a.R&&a.R.tope&&a.R.vence<=0){a.R.tope=false;a.R.L=null;e.wt=0;if(e.slot===0&&e.camp&&e.camp.patrol&&e.camp.patrol.length)e.camp.patrolIndex=(e.camp.patrolIndex+1)%e.camp.patrol.length;} // a ese punto no se llega: camina hasta donde se puede y sigue con el siguiente
   return pesCamina(e,e.tx,e.tz,C.anda,dt);
 }
 

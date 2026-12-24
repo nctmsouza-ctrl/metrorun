@@ -3,13 +3,31 @@
    Cada paso se calculan pocas rutas (RUT.porPaso) y una búsqueda larga sigue en el paso siguiente, para no cargar al servidor. También la usan los jefes (ariCamina). Corre igual solo y en el servidor. En altura (un techo, una losa) la ruta sabe qué se pisa en cada celda: no se sale del borde si la caída es mucha, salta huecos hasta otro techo y, si la presa quedó
    abajo, la que sabe se descuelga por la fachada (CONFIG.cuerpos). Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,tope:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,pide:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,tope:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,pide:null,turno:null,reloj:0,quieta:6,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
 RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;RUT.hf=new Float32Array(RUT.max*8+9);RUT.hk=new Int32Array(RUT.max*8+9);
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function pesRutaPaso(dt){RUT.tope=RUT.ms*clamp(dt*30,0.25,1); // con más cuadros por segundo, menos tiempo en cada uno
-  RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
+  RUT.fichas=RUT.porPaso;RUT.gasto=0;RUT.reloj+=dt;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
   const q=RUT.en;if(q){if(q.w===redMundo)rutSigue(q);else if(++q.n>120)RUT.en=null;} // la sala que la pidió ya no corre: se suelta
-  const p=RUT.pide;if(p&&!RUT.en&&RUT.gasto<RUT.tope){if(p.w===redMundo){RUT.pide=null;RUT.fichas--;rutSigue(p);}else if(++p.n>120)RUT.pide=null;}}
+  const p=RUT.pide;if(p&&!RUT.en&&RUT.gasto<RUT.tope){if(p.w===redMundo){RUT.pide=null;RUT.fichas--;rutSigue(p);}else if(++p.n>120)RUT.pide=null;}
+  const t=RUT.turno;if(t&&!RUT.en&&RUT.gasto<RUT.tope){if(t.w===redMundo){RUT.turno=null;if(t.e.hp>0&&t.e.enSuelo!==false&&enemies.includes(t.e))rutParte(t.e,t.R,t.x,t.z);}else if(++t.n>120)RUT.turno=null;}}
+// la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que pasea.
+// Sin turno la tomaba cualquiera, y con el computador cargado la mitad de una oleada se quedaba parada donde nació
+const rutPasea=e=>!!e.pes&&!(e.prov>0)&&!(e.alert>0)&&!e.ret;
+function rutTurno(e,R,x,z){
+  if(R.pidio===undefined)R.pidio=RUT.reloj;const va=rutPasea(e)?1:0,t=RUT.turno;
+  if(!t||t.e===e||va<t.va||va===t.va&&R.pidio<t.R.pidio)RUT.turno={e,R,x,z,va,w:redMundo,n:0};
+}
+// mientras espera: si otra igual va hacia la misma presa y desde aquí se llega derecho a su camino, la sigue
+function rutSigueA(e,R,x,z){
+  if(!(e.prov>0)||!e.pes||rutArriba(e))return false;
+  for(const o of enemies){
+    const q=o!==e&&o.jx===e.jx&&o.prov>0&&o.r>=e.r&&o.pes&&o.pes.R;if(!q||!q.L||!q.L.length||q.tope||Math.hypot(q.x-x,q.z-z)>1||Math.hypot(o.x-e.x,o.z-e.z)>14||rutArriba(o))continue;
+    for(let i=Math.min(q.L.length,4)-1;i>=0;i--)if(pesRecta(e,e.x,e.z,q.L[i][0],q.L[i][1])){R.L=q.L.slice(i);R.tope=false;R.vence=2.5;R.x=q.x;R.z=q.z;R.pidio=undefined;if(RUT.turno&&RUT.turno.e===e)RUT.turno=null;return true;}
+  }
+  return false;
+}
+function rutParte(e,R,x,z){RUT.fichas--;R.pidio=undefined;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutBusca(e,x,z)});}
 // el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las rutas del paso y nunca le toca. R: {L,busca}
 function rutPide(e,x,z,R){R.busca=true;RUT.pide={e,R,w:redMundo,n:0,it:(function*(){const v=yield*rutTraza(e,x,z);R.busca=false;return v;})()};}
 // avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
@@ -148,9 +166,12 @@ function pesRumbo(e,x,z,dt){
     if(pesDerecho(e,x,z)){R.L=null;R.tope=false;}
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
-      if((!R.L||R.vence<=0||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1)&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope){
-        RUT.fichas--;R.x=x;R.z=z;rutSigue({e,R,w:redMundo,n:0,it:rutBusca(e,x,z)});
-      }else if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
+      const quiere=!R.L||R.vence<=0&&(movio>1||R.vence<-RUT.quieta)||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1; // si la presa no se movió, la ruta que tiene sigue sirviendo
+      if(quiere&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope&&!(RUT.turno&&RUT.turno.w===redMundo))rutParte(e,R,x,z);
+      else{
+        if(quiere&&!rutSigueA(e,R,x,z))rutTurno(e,R,x,z);
+        if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
+      }
     }
   }
   if(!R.L)return _rum;

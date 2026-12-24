@@ -1063,9 +1063,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:35` `PES_ACC:36` `pesPoner:44` `pesListo:45` `pesBlancos:49` `pesPega:56` `pesAlFrente:65` `pesMueve:72` `pesCamina:77` `pesLibra:91` `pesQuieta:92` `pesCielo:94` `pesAlto:96` `pesPiensa:99` `pesSabe:109` `pesAnda:117` `pesElige:143` `pesPrepara:149` `pesGolpe:157` `pesBota:162` `pesLlama:164` `pesVer:167` `pesRecibe:173` `pesModelo:179` `PES_PR:186` `pesPrueba:187`
 
-## js/juego/pesadillas-ruta.js — 14 KB, 169 líneas
-_el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las ruta_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutPide:14` `rutEnsancha:23` `rutSigue:28` `rutCajas:37` `pesCelda:47` `pesRecta:61` `pesDerecho:78` `RUT_YA:84` `pesTraza:85` `rutMapa:128` `rutBorde:130` `pesRumbo:141`
+## js/juego/pesadillas-ruta.js — 15 KB, 190 líneas
+_la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `pesRecta:79` `pesDerecho:96` `RUT_YA:102` `pesTraza:103` `rutMapa:146` `rutBorde:148` `pesRumbo:159`
 
 ## js/juego/pesadillas-escala.js — 4 KB, 52 líneas
 _en qué nivel de la torre está quien anda a la altura y (-1: en ninguno)_
