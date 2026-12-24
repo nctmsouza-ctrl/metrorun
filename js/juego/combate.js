@@ -521,7 +521,7 @@ function updCamps(dt){
 }
 // un paso de todos los enemigos y sus ataques. Los que están lejos y tranquilos piensan 1 de cada 3 pasos
 function pensarEnemigos(dt){
-  pesRutaPaso(dt);_eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
+  tacPaso(dt);pesRutaPaso(dt);_eb.length=0;for(let i=0;i<enemies.length;i++)_eb.push(enemies[i]);
   for(let i=0;i<_eb.length;i++){
     const e=_eb[i];
     e.espera=(e.espera||0)+dt;

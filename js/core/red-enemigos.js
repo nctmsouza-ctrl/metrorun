@@ -11,7 +11,7 @@ const ZF={ataca:1,enojado:2,quieto:4,agacha:8,apunta:16}; // banderas de cada en
 
 /* ================= Servidor ================= */
 let redMundo=null; // mundo de la sala que se está simulando; null en el navegador y fuera de redEnMundo
-const ZA_RED=["onda","rayo","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito","disparo","voz","estalla","robo","cornada","grietas","rieles","puertas","geiser","marea","vivo","estaca","postes","racimo","suelo","lanza"];
+const ZA_RED=["onda","rayo","franja","piston","mazo","trozo","garra","puno","barre","demole","garfio","dedos","cable","desplome","arcos","tapa","zarpa","embiste","succiona","vomito","disparo","voz","estalla","robo","cornada","grietas","rieles","puertas","geiser","marea","vivo","estaca","postes","racimo","suelo","lanza","arroja"];
 // cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién apunta, argumentos]
 function redServidor(){
   misionesServidor();
