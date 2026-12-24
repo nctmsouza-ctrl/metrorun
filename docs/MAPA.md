@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 131 KB, 1352 líneas
+## js/config.js — 131 KB, 1356 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -139,9 +139,9 @@ _---- MALECÓN CORAL (caribe/centroamérica): arcadas pastel, balcones y palmera
 _Metros reales: personaje 1,7 m · piso terminado +0,30 sobre la calzada · casas 2,70 m piso a piso (cielo 2,45)_
 `aRand:9` `tnoise:21` `ANS:29` `mkTS:30` `ATX:51` `HID_N:195` `AQM:196` `hideify:197` `GFU:206` `GFAKE:208` `amat:239` `aStore:291` `ALISO:293` `alisoDe:294` `alisar:296` `ALI:301` `abat:302` `aq:312` `abx:332` `FRM:341` `setFr:342` `WP:352` `lq:353` `alb:356` `fq:362` `hq:365` `lrb:370` `aseg:376` `acylL:383` `ivMinus:389` `rectMinus:399` `wallF:422` `floorF:423` `acolW:428` `acol:435` `alit:441` `gridDel:442` `ALODM:452` `aflush:453` `juntarChicos:480`
 
-## js/mundo/edificios-fotos.js — 8 KB, 69 líneas
+## js/mundo/edificios-fotos.js — 9 KB, 72 líneas
 _material: [imagen, metros que cubre la foto, fuerza del relieve]_
-`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:19` `metalViejo:58` `edificioDesgaste:59` `edificioGrano:67`
+`EDF:6` `edfImagen:9` `EDF_T:11` `edfTextura:12` `edificioFoto:14` `EDF_GL:19` `metalViejo:61` `edificioDesgaste:62` `edificioGrano:70`
 
 ## js/mundo/arquitectura-unidades.js — 14 KB, 226 líneas
 _registra un edificio ya planificado: LOD + partes fijas + colisiones exteriores; el detalle queda pendiente_
@@ -1098,6 +1098,10 @@ _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al men
 ## js/juego/noche.js — 9 KB, 142 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
 `NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
+
+## js/juego/sueltas.js — 2 KB, 34 líneas
+_¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se distingue_
+`SUE_:5` `sueSitio:9` `updSueltas:17`
 
 ## js/juego/comunidades.js — 13 KB, 208 líneas
 _lo que les falta hoy: [cuál, {cosa: cantidad}]_

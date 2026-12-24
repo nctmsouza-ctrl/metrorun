@@ -17,11 +17,14 @@ function edificioFoto(m,k){const e=EDF[k];if(!e||EDF_NO)return;const [n,metros,n
   edfTextura(n+"-rugosidad",k,t=>{m.roughnessMap=t;});edificioDesgaste(m,k);}
 // Desgaste pintado por posición en el mundo: no se repite con la foto. e: metros por el muro (x) y alto (y); EDF_V es 1 en los muros y 0 en lo horizontal
 const EDF_GL={
-  // mugre ancha y chorreos que bajan; donde se junta, cascarones que dejan ver el mortero
+  // mugre ancha y chorreos que bajan; donde se junta, cascarones que dejan ver el mortero: el canto de la pintura brilla y le da sombra al hueco
   muro:`float g=vrN(e*.23)*.6+vrN(e*.9+7.)*.4,h=vrN(vec2(e.x*2.6,e.y*.22)+31.)*.65+vrN(vec2(e.x*7.,e.y*.5)+3.)*.35;
 diffuseColor.rgb*=mix(1.12,.7,smoothstep(.36,.78,g));diffuseColor.rgb*=1.-.34*EDF_V*smoothstep(.52,.8,h);
-float c=vrN(e*.42+60.)*.52+vrN(e*2.3+11.)*.25+vrN(e*8.+5.)*.14+vrN(e*23.)*.09,k=smoothstep(.695,.71,c)*EDF_V,b=smoothstep(.665,.695,c)*(1.-k)*EDF_V;
-diffuseColor.rgb=mix(diffuseColor.rgb,(diffuseColor.rgb*.35+vec3(.15,.13,.11))*(.75+.5*vrN(e*14.)),k*EDF_C);diffuseColor.rgb*=1.-.3*b*EDF_C;edfR=.1*k;`,
+// el ruido se arma en cuadrícula: se tuerce y cada escala va girada, o los cascarones salen con cantos rectos, como camuflaje
+const mat2 G=mat2(.8,.6,-.6,.8);vec2 u=e+(vec2(vrN(e*2.1+90.),vrN(e*2.1+140.))-.5)*.5+(vec2(vrN(e*7.+20.),vrN(e*7.+50.))-.5)*.16;
+float c=vrN(G*u*.42+60.)*.5+vrN(G*G*u*1.9+11.)*.27+vrN(G*G*G*u*6.3+5.)*.15+vrN(G*u*21.)*.08,k=smoothstep(.69,.712,c)*EDF_V,b=smoothstep(.672,.69,c)*(1.-k)*EDF_V;
+vec3 mor=(diffuseColor.rgb*.5+vec3(.105,.095,.083))*(.72+.4*vrN(e*17.)+.22*smoothstep(.712,.8,c));
+diffuseColor.rgb=mix(diffuseColor.rgb,mor,k*EDF_C);diffuseColor.rgb*=1.+.16*b*EDF_C-.3*k*EDF_C*(1.-smoothstep(.705,.73,c));edfR=.1*k;`,
   // ladrillo: paños de distinto tono, hollín y algo de salitre
   ladrillo:`float g=vrN(e*.25)*.45+vrN(e*1.1+7.)*.3+vrN(e*4.+3.)*.25,h=vrN(vec2(e.x*2.2,e.y*.2)+31.);
 diffuseColor.rgb*=mix(1.15,.76,smoothstep(.34,.8,g));diffuseColor.rgb*=1.-.15*EDF_V*smoothstep(.6,.9,h);

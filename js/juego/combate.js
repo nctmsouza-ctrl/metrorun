@@ -517,7 +517,7 @@ function updCamps(dt){
       }
     }
   }
-  directorBudget();
+  directorBudget();updSueltas(dt);
 }
 // un paso de todos los enemigos y sus ataques. Los que están lejos y tranquilos piensan 1 de cada 3 pasos
 function pensarEnemigos(dt){

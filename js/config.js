@@ -844,6 +844,10 @@ const CONFIG = {
     }
   },
   /* ---- Focos que se vacían: cada muerte deja menos Pesadillas en ese lugar y se repone lento ---- */
+  // Pesadillas sueltas por la calle, entre un foco y otro (js/juego/sueltas.js). Los pares son [de día, de noche]
+  sueltas: { cada: 1, paso: [55, 32], cuantas: [1, 3], mira: 55, // cada: s entre revisiones · paso: m que hay que caminar para que salga otra · cuantas: tope a "mira" m de la persona, contando las de los focos
+    r: [30, 52], intentos: 8, noVe: [70, 42], olvida: 95, correa: 60, vaga: 0.06, // r: m a los que aparece · noVe: m desde los que no se nota aparecer
+    tipos: ["apretados", "atrasado", "apretados", "manoteo", "atrasado", "sirena"] },
   vaciado: { porMuerte: 0.04, max: 0.7, demora: 2, dias: 1 }, // max: cuánto baja · demora: reaparición más lenta (+200 % vacío) · dias: del juego hasta reponerse entero
 
   /* ---- Puertas (js/mundo/puertas.js) ---- */
