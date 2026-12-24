@@ -12,14 +12,14 @@ const TAC_=CONFIG.tactica;
 PES_ACC.push("arroja","avisa"); // al final: en red viajan por su número
 PES.corta.push("arroja","avisa");
 const TAC={
-  nuevo(j){return j.tac={x:j.st.x,y:j.st.y,z:j.st.z,quieto:0,t:0,flT:simRR(1,3),saT:0,llT:simRR(3,8),juT:0,fase:0};},
+  nuevo(j){return j.tac={x:j.st.x,y:j.st.y,z:j.st.z,quieto:0,t:0,flT:2,saT:0,llT:5,juT:0,fase:0};},
   get caen(){return ZA.lista.filter(a=>a.cae).map(a=>a.cae);}, // lo que viene por el aire: {x,z,r}
   quieto:j=>j&&j.tac?j.tac.quieto:0,
   // cuántas más pueden atacarlo a la vez
   turnos:j=>{const T=j&&j.tac;return !T?0:T.fase===2?TAC_.junta.turnos:T.quieto>TAC_.apura.desde?TAC_.apura.turnos:0;}
 };
-// las que lo están cazando, de la más cercana a la más lejana
-const tacCaza=j=>enemies.filter(e=>e.pes&&!e.grande&&!e.isBoss&&e.hp>0&&e.obj===j&&e.prov>0&&!e.ret&&pesD(e,j.st)<TAC_.quieto.oye).sort((p,q)=>pesD(p,j.st)-pesD(q,j.st));
+// las que lo están cazando, de la más cercana a la más lejana. Las que vienen a romper una puerta de la torre tienen su propia tarea
+const tacCaza=j=>enemies.filter(e=>e.pes&&!e.grande&&!e.isBoss&&e.hp>0&&e.obj===j&&e.prov>0&&!e.ret&&!e.acceso&&pesD(e,j.st)<TAC_.quieto.oye).sort((p,q)=>pesD(p,j.st)-pesD(q,j.st));
 const tacLibre=e=>e.pes.acc==="anda"&&!e.pes.tac&&e.stun<=0&&!e.air&&e.enSuelo!==false&&!e.esc;
 function tacPaso(dt){
   for(const j of players){

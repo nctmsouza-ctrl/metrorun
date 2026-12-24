@@ -33,7 +33,10 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 6 KB, 65 líneas
 _PM-01 y los que se rescatan_
 
-## js/config-primera.js — 3 KB, 42 líneas
+## js/config-voces.js — 2 KB, 20 líneas
+_la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
+
+## js/config-primera.js — 3 KB, 43 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -46,6 +49,8 @@ _la tijera hidráulica: en una carpa del campamento, dentro del estadio. ve: m a
 
 ## js/config-calle.js — 7 KB, 63 líneas
 _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatura lo apura · s que se queda dand_
+
+## js/config-tactica.js — 4 KB, 30 líneas
 
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
@@ -793,9 +798,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 34 KB, 381 líneas
+## js/juego/personajes-agarre.js — 37 KB, 407 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:326` `dedosPrepara:350` `_dedos:374`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:59` `_dentro:80` `_saca:88` `_brazoIK:98` `_cruza:137` `_brazoPone:140` `_hombro:142` `agarreManos:154` `_recargaMano:205` `_apoyoIzq:213` `_porte:221` `poseArmaIK:222` `_brazosGeo:266` `_brazosAngosta:279` `_fpMarco:293` `agarreFP:301` `agarreMide:352` `dedosPrepara:376` `_dedos:400`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -822,9 +827,9 @@ _centro del ojo de una persona en su modelo ya vestido: la contextura agranda la
 ## js/juego/caras-tabla.js — 2 KB, 4 líneas
 `CARAS_TABLA:3`
 
-## js/juego/caras.js — 20 KB, 179 líneas
+## js/juego/caras.js — 22 KB, 198 líneas
 _del cuerpo ya vestido a la cabeza de modelado: la contextura agranda la cabeza desde el cuello y el torso ensa_
-`CARA_EJE:11` `caraMueve:16` `caraPone:34` `CARA_V:45` `caraDe:90` `peloPartes:98` `peloAlisa:108` `peloHebras:120` `peloMat:127` `peloPone:136` `peloViste:175`
+`CARA_EJE:12` `caraMueve:17` `caraPone:35` `CARA_V:47` `caraDe:109` `peloPartes:117` `peloAlisa:127` `peloHebras:139` `peloMat:146` `peloPone:155` `peloViste:194`
 
 ## js/juego/gente-trama.js — 9 KB, 80 líneas
 _paso: metros que cubre la foto · rel: cuánto levanta el hilo · luz: claros y oscuros · grueso: la misma trama _
@@ -924,6 +929,17 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
+## js/juego/voces-boca.js — 21 KB, 148 líneas
+`VOZ_T:4`
+
+## js/juego/voces.js — 8 KB, 109 líneas
+_la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:40` `vozParte:43` `vozCine:49` `vozToca:53` `vozConecta:57` `vozLugar:70` `vozCalla:76` `vozCorta:80` `vozBoca:83` `updVoces:90` `vozVigila:108`
+
+## js/juego/habla.js — 7 KB, 74 líneas
+_d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
+`HABLA_G:7` `hablaOracion:17` `hablaPose:22` `RUBH:44` `rubenRitmo:48` `rubenHabla:49` `rubenBoca:63`
+
 ## js/juego/radio.js — 4 KB, 48 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:19` `radioAbrir:25` `radioLetras:35` `updRadio:39`
@@ -988,7 +1004,7 @@ _separa los bultos de una malla por el centro de su caja; los triángulos que qu
 _piezas que solo se mueven al recargar: se separan igual que las de armas-piezas.js. Ejes de giro en el arma_
 `REC_Q:10` `REC_PIEZA:12` `recGolpe:21` `recVista:28` `REC_:63` `recCae:65` `recCaen:78` `REC_CART:91` `_cartucho:93` `_cargadorPistola:102` `recPiezas:109`
 
-## js/juego/gestos.js — 10 KB, 118 líneas
+## js/juego/gestos.js — 11 KB, 120 líneas
 _la llama la mochila al gastar algo (backpack.js, view.usado)_
 `GES_:7` `GES:10` `GES_TIPO:11` `gestoPide:13` `updGesto:16` `gestoArma:38` `_gesMalla:45` `_gesObjeto:53` `_gesFaja:59` `_gesMano:84` `gestoManos:86`
 
@@ -1076,11 +1092,11 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 16 KB, 199 líneas
+## js/juego/pesadillas.js — 17 KB, 200 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:144` `pesPrepara:151` `pesGolpe:159` `pesBota:164` `pesLlama:166` `pesVer:169` `pesRecibe:175` `pesModelo:181` `PES_PR:188` `pesPrueba:189`
+`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:145` `pesPrepara:152` `pesGolpe:160` `pesBota:165` `pesLlama:167` `pesVer:170` `pesRecibe:176` `pesModelo:182` `PES_PR:189` `pesPrueba:190`
 
-## js/juego/pesadillas-ruta.js — 15 KB, 190 líneas
+## js/juego/pesadillas-ruta.js — 16 KB, 190 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
 `RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `pesRecta:79` `pesDerecho:96` `RUT_YA:102` `pesTraza:103` `rutMapa:146` `rutBorde:148` `pesRumbo:159`
 
@@ -1103,6 +1119,10 @@ _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
+
+## js/juego/pesadillas-tactica.js — 17 KB, 218 líneas
+_cuántas más pueden atacarlo a la vez_
+`TAC_:11` `TAC:14` `tacPaso:24` `tacDetras:41` `tacManda:49` `tacFlanco:54` `tacAnda:64` `tacCruza:74` `tacJunta:81` `tacEntra:93` `tacEsquina:99` `tacTapa:105` `tacAguanta:113` `tacAvanza:119` `tacArco:127` `tacBlanco:138` `tacTira:148` `tacSaca:152` `tacPuesto:158` `tacVaPuesto:162` `TAC_GEO:174` `tacCosa:175` `tacSueltas:204` `tacLlama:205` `tacGolpe:217`
 
 ## js/juego/torre-vecinos.js — 2 KB, 22 líneas
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
@@ -1231,9 +1251,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 31 KB, 439 líneas
+## js/core/camara.js — 31 KB, 440 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:143` `bajoTecho:155` `inInterior:160` `CARR:168` `carreraCamara:169` `updCamera:186` `updUse:256` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:144` `bajoTecho:156` `inInterior:161` `CARR:169` `carreraCamara:170` `updCamera:187` `updUse:257` `SMK:279` `mkSmoke:280` `STM:290` `mkSteam:291` `SPL:301` `mkSplash:302` `MST:316` `mkMist:317` `updFX:331` `updAmbient:376`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1355,6 +1375,10 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
 
+## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
+_la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
+`TACV:7` `tacLleva:14` `TAC_POSA:18`
+
 ## js/juego/pesadillas-pinta.js — 7 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 `PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `PES_TALLE:46` `pesTalle:47` `pesCabeza:52` `pesTelas:55`
@@ -1470,7 +1494,7 @@ _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrast
 _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 `cjCalco:10` `cjPiso:16` `cjMuro:21` `cjPared:30` `cjTrozos:35` `cjLosa:39` `cjReja:61` `cjHilo:106` `cjAislador:111` `cjTira:155` `cjCareta:162`
 
-## js/juego/ruben-vista.js — 23 KB, 246 líneas
+## js/juego/ruben-vista.js — 23 KB, 248 líneas
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
