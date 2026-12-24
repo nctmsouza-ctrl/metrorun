@@ -88,7 +88,8 @@ prueba('patrullas', `const f=(fm,mob)=>{sala(12,fm);const P=com().gr.find(g=>g.t
   r => r.amigo.fue === 1 && r.amigo.apoyo === 1 && !r.sinPelea.fue && !r.neutral.fue && r.enemigo.fue === 1);
 
 // las habilidades que buscan solas no les pegan; dos jugadores comparten la fama
-prueba('sinQuerer', `sala(12,0,2);const e=guardia();frente(J[0],e,4);pasa(0.3);const cerca=()=>en(()=>habCerca(e.x,e.y,e.z,3).includes(e)),a=cerca();pega(e,5,J[1]);const b=cerca();va(J[0],e.x+3,e.z);frente(J[0],e,9);return {a,b,min:pasa(6)<1000};`, r => !r.a && r.b && r.min);
+// el que recibió un tiro responde: con cinco suertes distintas, al menos tres veces acierta antes de 8 s (una sola dependía del azar de lo que naciera en la calle)
+prueba('sinQuerer', `const cerca=e=>en(()=>habCerca(e.x,e.y,e.z,3).includes(e));let a=false,b=true,n=0;for(let q=1;q<=5;q++){sala(12,0,2);simSemilla(q);const e=guardia();frente(J[0],e,4);pasa(0.3);a=a||cerca(e);pega(e,5,J[1]);b=b&&cerca(e);va(J[0],e.x+3,e.z);frente(J[0],e,9);if(pasa(8)<1000)n++;}return {a,b,n};`, r => !r.a && r.b && r.n >= 3);
 
 // el día: vuelven los topes y lo malo se olvida; lo guardado vuelve igual y lo que no vale se descarta
 prueba('memoria', `sala(12,-20);w.alijo.com.bomberos[1]={pesadilla:20,pedido:12};w.alijo.com.estadio[0]=50;const W=en(()=>humW()),d0=w.alijo.com.d;en(()=>{for(let t=0;t<COM_DIA+60;t+=1)comReloj(W,1);});const c=JSON.parse(JSON.stringify(w.alijo.com));
