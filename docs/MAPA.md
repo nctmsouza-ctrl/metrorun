@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 131 KB, 1356 líneas
+## js/config.js — 133 KB, 1367 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -790,9 +790,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 33 KB, 378 líneas
+## js/juego/personajes-agarre.js — 34 KB, 381 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:323` `dedosPrepara:347` `_dedos:371`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:57` `_dentro:78` `_saca:85` `_brazoIK:95` `_cruza:134` `_brazoPone:137` `_hombro:139` `agarreManos:151` `_recargaMano:198` `_apoyoIzq:206` `_porte:214` `poseArmaIK:215` `_brazosGeo:259` `_brazosAngosta:272` `agarreFP:285` `agarreMide:326` `dedosPrepara:350` `_dedos:374`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`
@@ -836,9 +836,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 38 KB, 600 líneas
+## js/juego/personajes-anim.js — 37 KB, 595 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:519` `manoIzqIK:524` `piernaIK:566` `footIK:574`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:472` `_ikFK:514` `manoIzqIK:519` `piernaIK:561` `footIK:569`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -950,9 +950,13 @@ _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y l
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
 `TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:99` `tallerUsar:102` `sobrevivienteRescata:130`
 
-## js/juego/armas.js — 26 KB, 438 líneas
+## js/juego/armas.js — 25 KB, 411 líneas
 _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, cuánto se está apuntando · tens: ar_
-`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `golpear:282` `tubazo:291` `dispararArma:314` `disparar:348` `K_ALZA:375` `armasEntrada:377` `updArmas:402` `sueltaMunicion:430`
+`ARMAS:7` `empunar:25` `cambiarArma:33` `armaVacia:39` `recargar:44` `recPaso:55` `updRecarga:56` `RAYO:71` `rayoEnemigos:72` `tapado:102` `MIRA:106` `apuntar:108` `dispersion:133` `desviar:140` `ESTELAS:148` `estela:154` `bocaArma:163` `VUELO:170` `lanzar:179` `CLAVADAS:197` `clavar:198` `updClavadas:205` `impacto:216` `AR_DUERME:228` `updVuelo:229` `encarar:277` `dispararArma:288` `disparar:322` `K_ALZA:347` `armasEntrada:349` `updArmas:375` `sueltaMunicion:403`
+
+## js/juego/cuerpo-cuerpo.js — 7 KB, 91 líneas
+_parte un golpe. carga: 0 (normal) a 1 (a tope)_
+`PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:68` `PEGV:78` `golpeFP:79` `golpeTP:86`
 
 ## js/juego/retroceso.js — 12 KB, 168 líneas
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
@@ -1062,9 +1066,9 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 16 KB, 197 líneas
+## js/juego/pesadillas.js — 16 KB, 199 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:35` `PES_ACC:36` `pesPoner:44` `pesListo:45` `pesBlancos:49` `pesPega:56` `pesAlFrente:65` `pesMueve:72` `pesCamina:77` `pesLibra:91` `pesQuieta:92` `pesCielo:94` `pesAlto:96` `pesPiensa:99` `pesSabe:109` `pesAnda:117` `pesElige:143` `pesPrepara:149` `pesGolpe:157` `pesBota:162` `pesLlama:164` `pesVer:167` `pesRecibe:173` `pesModelo:179` `PES_PR:186` `pesPrueba:187`
+`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:144` `pesPrepara:151` `pesGolpe:159` `pesBota:164` `pesLlama:166` `pesVer:169` `pesRecibe:175` `pesModelo:181` `PES_PR:188` `pesPrueba:189`
 
 ## js/juego/pesadillas-ruta.js — 15 KB, 190 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
@@ -1202,9 +1206,9 @@ _en el refugio de un aliado el aire es limpio (aire.js)_
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:161`
 
-## js/core/red-duelo.js — 9 KB, 173 líneas
+## js/core/red-duelo.js — 9 KB, 174 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
-`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:33` `dueloGolpe:40` `dueloTiro:49` `dueloVuela:70` `redPasoDuelo:79` `dueloMundo:94` `dueloPone:101` `rondaNueva:111` `redPasoRonda:125` `dueloMira:157` `DUS_:162` `dueloSuceso:163`
+`RIVALES:7` `dueloRecibe:14` `dueloAnota:15` `dueloBlancos:23` `dueloDana:34` `dueloGolpe:41` `dueloTiro:50` `dueloVuela:71` `redPasoDuelo:80` `dueloMundo:95` `dueloPone:102` `rondaNueva:112` `redPasoRonda:126` `dueloMira:158` `DUS_:163` `dueloSuceso:164`
 
 ## js/core/red-tiros.js — 9 KB, 133 líneas
 _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila _
@@ -1217,9 +1221,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 31 KB, 442 líneas
+## js/core/camara.js — 31 KB, 439 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:146` `bajoTecho:158` `inInterior:163` `CARR:171` `carreraCamara:172` `updCamera:189` `updUse:259` `SMK:281` `mkSmoke:282` `STM:292` `mkSteam:293` `SPL:303` `mkSplash:304` `MST:318` `mkMist:319` `updFX:333` `updAmbient:378`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:143` `bajoTecho:155` `inInterior:160` `CARR:168` `carreraCamara:169` `updCamera:186` `updUse:256` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1341,9 +1345,9 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
 
-## js/juego/pesadillas-pinta.js — 6 KB, 56 líneas
+## js/juego/pesadillas-pinta.js — 7 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
-`PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `pesCabeza:44` `pesTelas:47`
+`PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `PES_TALLE:46` `pesTalle:47` `pesCabeza:52` `pesTelas:55`
 
 ## js/juego/pesadillas-grandes-vista.js — 12 KB, 112 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_

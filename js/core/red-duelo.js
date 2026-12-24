@@ -30,6 +30,7 @@ function dueloBlancos(j,js){
     RIVALES.push({rival:q,hp:1,r:DU.radio,x,y,z,h});
   }
 }
+const dueloDano=a=>a.danoDuelo||a.dano;
 function dueloDana(j,q,dmg){
   if(q.caida||q.st.hp<=0)return;
   q.st.hp-=dmg*DU.dano;
@@ -43,7 +44,7 @@ function dueloGolpe(j,a,d){
     const dx=e.x-s.x,dz=e.z-s.z,l=Math.hypot(dx,dz)||0.001;
     if(a.area?Math.hypot(dx-fx*1.3,dz-fz*1.3)>a.area+e.r:l>a.alcance+e.r||(dx*fx+dz*fz)/l<0.35&&l>e.r+0.4)continue;
     if(s.y>e.y+e.h||s.y+1.7<e.y||tapado(s.x,oy,s.z,e.x,Math.min(oy,e.y+e.h*0.7),e.z))continue;
-    dueloDana(j,e.rival,a.dano);
+    dueloDana(j,e.rival,dueloDano(a));
   }
 }
 function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
@@ -56,7 +57,7 @@ function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
   if(!a.mun){dueloGolpe(j,a,d0);return;}
   if(a.vel){ // vuela: mismas cuentas que lanzar
     const f=clamp(fu,0,1),v=a.vel*(0.45+0.55*f),d=desviar(d0,k),g=a.caida||0;
-    w.balas.push({j,a,g,p:[ox,oy,oz],v:[d[0]*v,d[1]*v+0.5*g*clamp(dist||a.alcance,0,a.alcance)/v,d[2]*v],vida:a.alcance/v*1.6,dmg:a.dano*(0.35+0.65*f)});
+    w.balas.push({j,a,g,p:[ox,oy,oz],v:[d[0]*v,d[1]*v+0.5*g*clamp(dist||a.alcance,0,a.alcance)/v,d[2]*v],vida:a.alcance/v*1.6,dmg:dueloDano(a)*(0.35+0.65*f)});
     return;
   }
   const suma=new Map();
@@ -64,7 +65,7 @@ function dueloTiro(w,j,[id,x,y,z,fu,dist,ab],t){
     const d=desviar(d0,k),suelo=d[1]<0?-oy/d[1]:Infinity,h=rayoEnemigos(ox,oy,oz,d[0],d[1],d[2],Math.min(a.alcance,suelo,rayoMuro(ox,oy,oz,d[0],d[1],d[2],a.alcance)));
     if(h.e&&h.e.rival)suma.set(h.e,(suma.get(h.e)||0)+(h.cabeza?DU.cabeza:1));
   }
-  for(const [e,n] of suma)dueloDana(j,e.rival,a.dano*n*(a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/a.alcance,0.35,1):1));
+  for(const [e,n] of suma)dueloDana(j,e.rival,dueloDano(a)*n*(a.perdigones?clamp(1.25-Math.hypot(e.x-ox,e.z-oz)/a.alcance,0.35,1):1));
 }
 // un paso de una flecha, clavo, dardo o bola de pintura. true si terminó
 function dueloVuela(b){
