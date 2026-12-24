@@ -114,7 +114,7 @@ function dlgTijeraArma(){
   for(const s of [1,-1]){const o=pon(H,fierro,s*0.02,0.085+(s>0?0:0.03),0.3,Math.PI/2);o.scale.x=s;}
   const cable=new THREE.CatmullRomCurve3([[0,0.1,-0.3],[0.12,0.05,-0.42],[0.32,0.03,-0.3],[0.3,0.03,-0.05],[0.42,0.03,0.12]].map(p=>new THREE.Vector3(...p)));pon(new THREE.TubeGeometry(cable,28,0.013,8),goma,0,0,0);
   g.position.set(T.x,T.y,T.z);g.rotation.y=0.7;scene.add(g);
-  return{g,uso:{x:T.x,y:T.y,z:T.z,r:2,height:2.5,propia:true,txt:"TOMAR LA TIJERA DE RESCATE",si:()=>ciclo.on&&!comMemoria().tij&&!!comLid(comDeId("bomberos")).pedido&&!st.pm&&!st.inmovil,fn:()=>comPide("tijera")}};
+  return{g,uso:{x:T.x,y:T.y,z:T.z,r:2,height:2.5,propia:true,mision:true,txt:"TOMAR LA TIJERA DE RESCATE",si:()=>ciclo.on&&!comMemoria().tij&&!!comLid(comDeId("bomberos")).pedido&&!st.pm&&!st.inmovil,fn:()=>comPide("tijera")}};
 }
 // dónde está, en el mapa grande, mientras la buscan
 function dlgMapa(c,X,Z){

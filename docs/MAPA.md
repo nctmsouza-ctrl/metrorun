@@ -1329,9 +1329,9 @@ _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuj
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
 `CALV:6` `calleInstalar:13` `calAccion:20` `calPideRegla:26` `calToca:27` `calCuerpoFuera:36` `calRed:43` `calCuerpo:57` `CAL_GENTE:76` `calSuceso:78` `calHabla:91` `calFierro:102` `updCalle:110` `calMapa:116`
 
-## js/juego/rescates-rastro-vista.js — 5 KB, 65 líneas
+## js/juego/rescates-rastro-vista.js — 7 KB, 73 líneas
 _lo último que saben, dicho de otra manera. n: cuántas veces lo ha repetido_
-`RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:39` `rastroInstalar:50` `rastroPaso:56` `rastroMapa:58` `rescPisoListo:64`
+`RASTV:4` `rescatesEmpezar:6` `rescRepite:13` `rastroSuceso:14` `rastroHoja:27` `rastroArma:39` `rastroInstalar:58` `rastroPaso:64` `rastroMapa:66` `rescPisoListo:72`
 
 ## js/juego/topos-vista.js — 7 KB, 91 líneas
 _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, prenden hasta los que estaban muerto_
@@ -1341,9 +1341,9 @@ _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, pre
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
-## js/juego/zonas-vista.js — 7 KB, 103 líneas
-_al hablarle a alguien: true si era para entregarle la misión_
-`ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:29` `zonaSuceso:34` `zonaEntrega:56` `zonaLinea:58` `zonaLineas:64` `zonaFaltan:75` `zonaMapa:79` `updZonasPM:87`
+## js/juego/zonas-vista.js — 7 KB, 107 líneas
+_el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche_
+`ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:33` `zonaSuceso:38` `zonaEntrega:60` `zonaLinea:62` `zonaLineas:68` `zonaFaltan:79` `zonaMapa:83` `updZonasPM:91`
 
 ## js/juego/intro-vista.js — 17 KB, 218 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
