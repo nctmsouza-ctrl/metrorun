@@ -1258,9 +1258,9 @@ _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente 
 _lo que pasó con la luz (lo llama avzContar). Devuelve true si hay que guardar_
 `ENF_PRENDE:7` `LUZ_DA:10` `luzVota:12` `votoPanel:20` `luzSuceso:29` `luzFocos:41` `luzAvenida:51` `enfLinterna:60` `enfLuz:65` `luzProbar:85` `updLuz:93`
 
-## js/juego/avanzadas-ascensor.js — 5 KB, 57 líneas
+## js/juego/avanzadas-ascensor.js — 6 KB, 59 líneas
 _el número del piso, sobre la puerta: una pantallita ámbar chica, apagada mientras no hay corriente_
-`ASC:4` `ascArma:6` `ascNumero:19` `ascSuceso:25` `updAscensor:45`
+`ASC:4` `ascArma:6` `ascNumero:19` `ascSuceso:25` `updAscensor:47`
 
 ## js/juego/golpes-vista.js — 17 KB, 181 líneas
 _herida en w.xyz (lugar de reposo del modelo) de radio w.w: orilla rota, chorrea hacia abajo y el centro es un _
