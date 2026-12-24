@@ -109,6 +109,7 @@ const ARI_TRAS={
   muro:[[0,"muro"],[0.15,"cEmpuja","f"],[0.65,"base"]],
   agarre:[[0,"gCierra"],[0.18,"gCierra"],[0.4,"dolor2"],[0.8,"base"]],
   sostiene:[[0,"eLanza"],[0.14,"eLanza2","f"],[0.35,"eLanza2"],[0.85,"base"]],
+  azota:[[0,"eLanza2"],[0.2,"eLanza2"],[0.75,"base"]],
   vuela:[[0,"jPisa"],[0.1,"jPisa"],[0.6,"cCansa"],[1.25,"base"]],
   combo:[[0,"cEmpuja"],[0.16,"cEmpuja"],[0.45,"cCansa"],[1.1,"cCansa"],[1.5,"base"]],
   cornea:[[0,"kSube"],[0.2,"kSube"],[0.55,"cCansa"],[1,"base"]],
@@ -137,6 +138,7 @@ function ariGuion(a){
     case"muro":return[[[0,"cJunta"],[0.14,"cJunta"],[0.3,"muro","f"]],t,0.14];
     case"agarre":return[ariCarrera(ARI.agarre.aviso/R,[[0,"muro"],[0.45,"gAbre","f"],[0.74,"gAbre","s"],[0.97,"gCierra","g"]]),t,0.12];
     case"sostiene":return[ariCarrera(ARI.agarre.sostiene,[[0,"gCierra"],[0.3,"sAlza","s"],[0.46,"sCara","s"],[0.68,"sCara","s"],[0.86,"sAtras","f"],[0.97,"eLanza","g"]]),t,0.1];
+    case"azota":return[[[0,"sCara"],[0.28,"sAtras","f"],[0.45,"eBaja","g"],[0.62,"eTira"],[0.94,"sAlza","s"],[1,"sAtras","f"],[1.15,"eBaja","g"],[1.36,"eTira"],[1.8,"sCara","s"],[2.16,"sCara"],[2.3,"sAtras","f"],[2.42,"eLanza","g"],[2.56,"eLanza2","f"]],t,0.08]; // en la intro, con Manuel: dos azotes contra el suelo, a la cara y lo lanza (INT_AZOTE)
     case"salto":return[ariCarrera(ARI.salto.aviso/R,[[0,"base"],[0.5,"jBaja","f"],[0.78,"jBaja2","s"],[1,"jSale","g"]]),t,0.15];
     case"vuela":return[[[0,"jSale"],[0.12,"jSale"],[(a.vd||1)*0.45,"jVuela","s"],[(a.vd||1)*0.76,"jCae","s"],[(a.vd||1)-0.17,"jCae"],[(a.vd||1)-0.02,"jPisa","g"]],t,0.08];
     case"combo":{const C=ariCombo(a),[p,q,r]=C.map(v=>v/R);return[[[0,"base"],[p*0.58,"cArma","f"],[p-0.02,"cGancho","g"],[p+q*0.2,"cGancho"],[p+q*0.66,"cCruza","s"],[p+q-0.02,"cReves","g"],[p+q+r*0.2,"cReves"],[p+q+r*0.74,"cJunta","f"],[p+q+r-0.02,"cEmpuja","g"]],t,0.1];}

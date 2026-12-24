@@ -106,7 +106,7 @@ function arieteGuia(e){
   e.x=p.x;e.z=p.z;e.air=aire;e.g.rotation.y=p.ry;e.g.position.set(p.x,e.y+aire,p.z);
 }
 // cuánto abre la frente según lo que hace (0 cerrada, 1 del todo)
-const ARI_ABRE={entra:1,furia:1,apunta:0.45,planta:0,carga:0,muro:0,aturdido:1,tambalea:0.9,suelta:0.8,sostiene:1,cornea:0.1,recupera:0.6,combo:0.3,rieles:0.7,arranca:0.5,muere:0.75};
+const ARI_ABRE={entra:1,furia:1,apunta:0.45,planta:0,carga:0,muro:0,aturdido:1,tambalea:0.9,suelta:0.8,sostiene:1,azota:1,cornea:0.1,recupera:0.6,combo:0.3,rieles:0.7,arranca:0.5,muere:0.75};
 const ariAbre=a=>a.acc==="puertas"?(a.t<ARI.puertas.aviso/ariRitmo(a)+ARI.puertas.cierra*0.6?1:0):ARI_ABRE[a.acc]??0.14;
 // cada cuadro (la llama zAnimate)
 function arieteAnima(e,dt){
