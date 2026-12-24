@@ -33,7 +33,7 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 6 KB, 65 líneas
 _PM-01 y los que se rescatan_
 
-## js/config-primera.js — 3 KB, 43 líneas
+## js/config-primera.js — 4 KB, 44 líneas
 _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un paso, cuánto dura (s) y cuánto s_
 
 ## js/config-ambiente.js — 1 KB, 26 líneas
@@ -793,9 +793,9 @@ _empuñadura inclinada y guardamonte, comunes a casi todas_
 _lanzables: se toman del cuerpo y asoman del puño_
 `PALA:59`
 
-## js/juego/personajes-agarre.js — 37 KB, 407 líneas
+## js/juego/personajes-agarre.js — 39 KB, 419 líneas
 _reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del bra_
-`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:59` `_dentro:80` `_saca:88` `_brazoIK:98` `_cruza:137` `_brazoPone:140` `_hombro:142` `agarreManos:154` `_recargaMano:205` `_apoyoIzq:213` `_porte:221` `poseArmaIK:222` `_brazosGeo:266` `_brazosAngosta:279` `_fpMarco:293` `agarreFP:301` `agarreMide:352` `dedosPrepara:376` `_dedos:400`
+`AGARRE:11` `TOMAS:26` `PORTE:33` `torsoDe:59` `_dentro:80` `_saca:88` `_brazoIK:100` `_cruza:146` `_brazoPone:149` `_hombro:151` `agarreManos:163` `_recargaMano:214` `_apoyoIzq:222` `_porte:230` `poseArmaIK:231` `_brazosGeo:275` `_brazosAngosta:288` `_fpMarco:302` `agarreFP:313` `agarreMide:364` `dedosPrepara:388` `_dedos:412`
 
 ## js/juego/manos-tabla.js — 23 KB, 350 líneas
 `MANOS_TABLA:5`

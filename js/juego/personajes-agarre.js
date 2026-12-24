@@ -38,7 +38,7 @@ const AGARRE=(()=>{
     golpe:{rep:{p:[-0.015,-0.14,-0.215],r:[0.9,0.6,0]}},
     arco:{rec:{p:[0.1,-0.02,-0.3],r:[0.1,0.4,-0.9]},ap:{piv:[0.17,0.19,-0.02],off:[0,0,-0.47],rz:-0.2}}};
   const v3=a=>new THREE.Vector3(a[0],a[1],a[2]),nor=a=>v3(a).normalize();
-  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,
+  return {D,Di:D.clone().conjugate(),TOMAS,PORTE,munMax:1.05,pron:1.57,
     // reposo con el arma más afuera [x,y,z] para quien no la cabe pegada al pecho con el traje: el protector del brazo izquierdo del Veterinario mide 9 cm de grueso; con @ es solo ese nivel de traje
     afuera:{veterinario:[-0.05,0,-0.09],ingeniero:[-0.02,0,-0.04],grafitera:[-0.02,0,-0.04],cantante:[-0.02,0,-0.06],'atleta@3':[0,0,-0.04]},
     hombro:0.045, // cuánto puede adelantarse el hombro para alcanzar
@@ -46,13 +46,13 @@ const AGARRE=(()=>{
     POLO:{R:nor([0.8,-0.55,0.2]),L:nor([-0.8,-0.55,0.2]),apR:nor([0.85,-0.5,0.1]),apL:nor([-0.4,-0.9,0.1]),arcoL:nor([-0.6,0.1,0.8]),fpL:nor([-0.9,-0.45,0.1])},
     /* primera persona: dónde quedan el pecho y los hombros respecto de la cámara (los hombros se adelantan: es el truco de siempre para que los brazos alcancen) */
     FP:{pecho:[0,-0.44,0.1],hR:[0.25,-0.33,0.06],hL:[-0.13,-0.35,-0.2],dL:[-0.24,-0.34,0.16],uR:nor([0.3,0.9,-0.1]).toArray(),uL:nor([-0.3,0.9,-0.1]).toArray(),sigue:0.4,codo:[0.34,-0.62,0.05],
-      // manga: radio (m) de la manga a medio brazo, vista de cerca, y el de quien es más corpulento · puno: el del puño · baja: entre qué cabeceos (rad) el brazo izquierdo pasa del hombro adelantado al de verdad · saleHombro: cuánto se abre y se adelanta ese hombro al cruzar el brazo (m) · giro: lo más rápido que da vuelta el codo (rad/s)
-      manga:0.056,mangas:{ingeniero:0.064,atleta:0.06,veterinario:0.06,trabajador:0.06},puno:0.053,baja:[0.4,0.95],saleHombro:[-0.03,-0.1],giro:8}};
+      // manga: radio (m) de la manga a medio brazo, vista de cerca, y el de quien es más corpulento · puno: el del puño · baja: entre qué cabeceos (rad) el brazo izquierdo pasa del hombro adelantado al de verdad (bajaG: con un fierro) · saleHombro: cuánto se abre y se adelanta ese hombro al cruzar el brazo (m) · giro: lo más rápido que da vuelta el codo (rad/s)
+      manga:0.056,mangas:{ingeniero:0.064,atleta:0.06,veterinario:0.06,trabajador:0.06},puno:0.053,baja:[0.4,0.95],bajaG:[0.3,0.65],saleHombro:[-0.03,-0.1],giro:8,codoI:[-1.1,-1.7,0.35],mun:0.8}};
 })();
 const _aq={gr:1,c:new THREE.Quaternion(),g:new THREE.Quaternion(),h:new THREE.Quaternion(),hl:new THREE.Quaternion(),t:new THREE.Quaternion(),t2:new THREE.Quaternion(),q0:new THREE.Quaternion(),
   qs:new THREE.Quaternion(),qe:new THREE.Quaternion(),qw:new THREE.Quaternion(),bs:new THREE.Quaternion(),bw:new THREE.Quaternion(),be:new THREE.Quaternion(),ga:new THREE.Quaternion(),rs:new THREE.Quaternion(),re:new THREE.Quaternion(),rw:new THREE.Quaternion(),
   v:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),wr:new THREE.Vector3(),wl:new THREE.Vector3(),G:new THREE.Vector3(),B:new THREE.Vector3(),v0:new THREE.Vector3(),
-  S:new THREE.Vector3(),sl:new THREE.Vector3(),p:new THREE.Vector3(),X:new THREE.Vector3(1,0,0),X0:new THREE.Vector3(),uno:new THREE.Quaternion(),eu:new THREE.Euler()};
+  S:new THREE.Vector3(),sl:new THREE.Vector3(),p:new THREE.Vector3(),X:new THREE.Vector3(1,0,0),Y:new THREE.Vector3(0,1,0),X0:new THREE.Vector3(),uno:new THREE.Quaternion(),eu:new THREE.Euler()};
 
 /* ---- perfil del tronco de una vocación (en el marco del pecho), medido en los vértices que mueven la cadera, la columna y el pecho ---- */
 const _TORSO={};
@@ -94,8 +94,10 @@ function _saca(T,x,y,z,m){
 
 /* brazo de dos huesos: hombro en S, muñeca en W con la mano girada Qh (todo en el marco del pecho). Deja en _aq.bs/be/bw los giros de hombro, codo y muñeca
    y devuelve [giro del codo alrededor del eje hombro-muñeca, giro que queda en la muñeca (rad), costo, cuánto entra al tronco]. */
+const _giroY=q=>{const a=2*Math.atan2(q.y,q.w);return a-6.28319*Math.round(a/6.28319);};
 // mu: cuánto pesa no torcer la muñeca; con menos, el codo manda y la mano se acomoda · paso: {e: dónde estaba el codo en el cuadro anterior, max: rad, va: dónde queda}, lo más que gira, para que no salte
-function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
+// pron: el antebrazo gira sobre su eje (pronación, hasta AGARRE.pron rad) aparte de lo que se dobla la muñeca, como uno de verdad; sin eso, el codo se daba vuelta para arriba con tal de acomodar la mano
+function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null,pron=false){
   const Q=_aq,L=11*V,d=Q.d.copy(W).sub(S),len=d.length(),dist=clamp(len,0.09,2*L*0.999),e=2*Math.acos(dist/(2*L));
   d.multiplyScalar(1/Math.max(len,1e-6));
   Q.v0.set(0,-(1+Math.cos(e)),-Math.sin(e)).normalize();Q.q0.setFromUnitVectors(Q.v0,d);
@@ -108,6 +110,7 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
   let mejor=1e9,fi=prev||0,penM=0;
   // el codo da vueltas alrededor del eje hombro-muñeca: parte fija + un círculo (u, v)
   const c0=Q.e.set(0,-L,0).applyQuaternion(Q.q0),k=c0.dot(d),ux=c0.x-d.x*k,uy=c0.y-d.y*k,uz=c0.z-d.z*k,vx=d.y*uz-d.z*uy,vy=d.z*ux-d.x*uz,vz=d.x*uy-d.y*ux,pl=Math.hypot(ux,uy,uz)||1e-6,cerca=Math.min(1,pl/0.07);
+  const fuerza=polo.length(),exige=clamp(fuerza-1,0,1);
   const prueba=f=>{ // lo barato va primero: si con eso ya pierde, no se mide lo demás (todo suma, así que el elegido es el mismo)
     const cf=Math.cos(f),sf=Math.sin(f),px=ux*cf+vx*sf,py=uy*cf+vy*sf,pz=uz*cf+vz*sf,qx=px+d.x*k,qy=py+d.y*k,qz=pz+d.z*k; // codo respecto del hombro
     let df=f-(prev||0);df-=Math.round(df/6.2832)*6.2832;
@@ -117,7 +120,8 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
     let c=0.9*pol+1.4*ad+3*Math.max(0,qy-0.04)+(prev===undefined?0:0.05*Math.abs(df));
     if(c>=mejor)return;
     Q.qs.setFromAxisAngle(d,f).multiply(Q.q0);Q.qw.copy(Q.qs).multiply(Q.be).conjugate().multiply(Qh);
-    const ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));
+    let ang=2*Math.acos(Math.min(1,Math.abs(Q.qw.w)));
+    if(pron){const g=Math.abs(_giroY(Q.qw));ang=2*Math.acos(Math.min(1,Math.hypot(Q.qw.w,Q.qw.y)));c+=0.12*g+5*(Math.max(0,g-AGARRE.pron)+Math.max(0,ang-AGARRE.munMax))+4*cerca*exige*Math.max(0,0.45-(px*polo.x+py*polo.y+pz*polo.z)/pl/fuerza);} // un codo que mira al lado contrario se ve quebrado al revés
     c+=mu*(2.5*Math.max(0,ang-0.8)+0.2*ang);
     if(c>=mejor)return;
     const ex=S.x+qx,ey=S.y+qy,ez=S.z+qz,r=Q.gr,pen=_dentro(T,ex,ey,ez,0.07*r)+_dentro(T,(ex+wx)/2,(ey+wy)/2,(ez+wz)/2,0.042*r)+_dentro(T,ex*0.25+wx*0.75,ey*0.25+wy*0.75,ez*0.25+wz*0.75,0.04*r)+_dentro(T,S.x+qx*0.6,S.y+qy*0.6,S.z+qz*0.6,0.03*r);
@@ -129,6 +133,11 @@ function _brazoIK(T,S,W,Qh,polo,prev,mu=1,paso=null){
   if(paso&&prev!==undefined&&paso.e.lengthSq()>0){let df=fi-prev;df-=Math.round(df/6.2832)*6.2832;fi=prev+clamp(df,-paso.max,paso.max);}
   Q.bs.setFromAxisAngle(d,fi).multiply(Q.q0);if(paso)paso.va.set(0,-L,0).applyQuaternion(Q.bs);
   Q.bw.copy(Q.bs).multiply(Q.be).conjugate().multiply(Qh);if(Q.bw.w<0)Q.bw.set(-Q.bw.x,-Q.bw.y,-Q.bw.z,-Q.bw.w);
+  if(pron){ // giro del antebrazo y doblez de la muñeca, cada uno con su tope; la mitad del giro la lleva el antebrazo
+    const g=_giroY(Q.bw),t=clamp(g,-AGARRE.pron,AGARRE.pron);Q.qs.setFromAxisAngle(Q.Y,-g);Q.bw.multiply(Q.qs);if(Q.bw.w<0)Q.bw.set(-Q.bw.x,-Q.bw.y,-Q.bw.z,-Q.bw.w);
+    const a=2*Math.acos(Math.min(1,Q.bw.w));if(a>AGARRE.munMax)Q.bw.slerp(Q.uno,1-AGARRE.munMax/a);
+    Q.qs.setFromAxisAngle(Q.Y,t/2);Q.be.multiply(Q.qs);Q.bw.premultiply(Q.qs.conjugate()).multiply(Q.qe.setFromAxisAngle(Q.Y,t));
+    return [fi,Math.max(a,g===t?0:AGARRE.munMax+0.01),mejor+8*Math.max(0,len-2*L*0.985),penM];}
   const ang=2*Math.acos(Math.min(1,Q.bw.w));
   if(ang>AGARRE.munMax)Q.bw.slerp(Q.uno,1-AGARRE.munMax/ang); // tope de la muñeca: mejor una mano algo desalineada que una muñeca rota
   return [fi,ang,mejor+8*Math.max(0,len-2*L*0.985),penM];
@@ -178,7 +187,7 @@ function agarreManos(K,G,Qt,o){
     const TM=AGARRE.TOMAS[A.tomas||"guardamano"],R=2*L*0.985,atras=A.atras||0;
     const pone=(t,qh)=>{Q.B.copy(o.c);Q.B.z+=atras*t;Q.B.applyQuaternion(Qt).add(Q.G);return Q.wl.copy(K.agI).applyQuaternion(qh).multiplyScalar(-1).add(Q.B);};
     if(!paso){let mc=1e9;if(tI>=TM.length)tI=0;
-      for(let i=0;i<TM.length;i++){Q.hl.copy(Qt).multiply(TM[i]);pone(0,Q.hl);const SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),c=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL)[2]-(i===K.tomaI?0.15:0)+(T&&!A.tomas?_cruza(SL,Q.wl,Qt):0);if(c<mc){mc=c;tI=i;}}
+      for(let i=0;i<TM.length;i++){Q.hl.copy(Qt).multiply(TM[i]);pone(0,Q.hl);const SL=_hombro(K,AL,-1,Q.wl,o,Q.sl),c=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,null,o.pron)[2]-(i===K.tomaI?0.15:0)+(T&&!A.tomas?_cruza(SL,Q.wl,Qt):0);if(c<mc){mc=c;tI=i;}}
       K.tomaI=tI;}
     MANOS.calzaI(K,tI);
     Q.hl.copy(Qt).multiply(TM[tI]);
@@ -190,9 +199,9 @@ function agarreManos(K,G,Qt,o){
     if(falta>0.002&&!paso&&o.wR>0.99){ // ni corriendo la mano alcanza: el arma se acerca al hombro izquierdo lo que falte y se resuelve de nuevo
       const f=Math.min(falta,0.12)/d;Q.G.x+=(SL.x-Q.wl.x)*f;Q.G.y+=(SL.y-Q.wl.y)*f;Q.G.z+=(SL.z-Q.wl.z)*f;continue;}
     if(!paso){_brazoPone(AR,o.wR,1);K.fiR=a[0];K.munR=a[1];K.pen=Math.max(K.pen,a[3]);}
-    let b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,1,o.paso);
+    let b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,K.fiL,o.muL,o.paso,o.pron);
     // la muñeca llegó a su tope y la mano quedó menos girada que lo pedido: se corre para que la palma siga en el arma (de cerca, un par de centímetros se notan)
-    if(o.fp)for(let q=0;q<3&&b[1]>AGARRE.munMax;q++){Q.hl.copy(Q.bs).multiply(Q.be).multiply(Q.bw);pone(t,Q.hl);b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,b[0],1,o.paso);}
+    if(o.fp)for(let q=0;q<3&&b[1]>AGARRE.munMax;q++){Q.hl.copy(Q.bs).multiply(Q.be).multiply(Q.bw);pone(t,Q.hl);b=_brazoIK(TI,SL,Q.wl,Q.hl,o.poloL||AGARRE.POLO.L,b[0],o.muL,o.paso,o.pron);}
     if(o.paso)o.paso.e.copy(o.paso.va);
     _brazoPone(AL,o.wL);K.fiL=b[0];K.munL=b[1];K.pen=Math.max(K.pen,b[3]);
     K.ikErr=Math.max(0,Q.wl.distanceTo(SL)-2*L*0.999);
@@ -297,6 +306,9 @@ function _fpMarco(K){
   M.S.copy(B.armL.sh0||B.armL.sh.position);M.S.x+=AGARRE.FP.saleHombro[0];M.S.z+=AGARRE.FP.saleHombro[1];M.S.applyMatrix4(B.chest.matrixWorld);K.chest.worldToLocal(M.S);
   K.chest.getWorldQuaternion(M.q).invert().multiply(B.chest.getWorldQuaternion(M.q2));return M;
 }
+// hacia dónde va el codo izquierdo: abajo, afuera y atrás DEL CUERPO, no de la cámara (mirando abajo, el «abajo» de la cámara es la guata). El largo es cuánto pesa
+const _fpPo=new THREE.Vector3();
+const _fpPolo=(m,u=1)=>{_fpPo.set(...AGARRE.FP.codoI);if(m)_fpPo.applyQuaternion(m.q);return u<1?_fpPo.lerp(AGARRE.POLO.fpL,1-u):_fpPo;}; // u: cuánto manda (un fierro mirando al frente entra desde abajo y su codo no se ve)
 // arma de la vista (g, hija de la cámara) -> brazos. Devuelve false si esta vocación no tiene modelo con manos de agarre (quedan las manos sueltas de antes)
 function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   const F=fpBrazos,tr=CUERPO.voc===voc&&CUERPO.traje||0,clave=trajeClave(voc,tr),lleva=clave+"/"+(CUERPO.tono||0);
@@ -328,11 +340,11 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
         // el brazo sigue de largo detrás del antebrazo y sale de cuadro casi estirado: doblado, la manga de arriba quedaba a la vista como un trozo suelto
         v.set(F.dL[0],F.dL[1],F.dL[2]).normalize();e.sub(Q.wl).normalize().lerp(v,F.sigue).normalize();S.copy(Q.wl).addScaledVector(e,1.93*L);}}
     else K.armL.sh.position.set(hL[0]-p[0],hL[1]-p[1],hL[2]-p[2]);}
-  const marco=_fpMarco(K);
+  const marco=_fpMarco(K),B=AGARRE.FP[A.porte==="golpe"?"bajaG":"baja"],baja=suave((cam.pitch-B[0])/(B[1]-B[0]));
   const usaIzq=A.c&&!(A.porte==="golpe"&&golpe>0)&&(A.tomas!=="cuerda"||tens>0.02||ap>0.3||r>0||RV.mano>0.02);
   K.fpL=(K.fpL===undefined?1:K.fpL)+((usaIzq?1:0)-(K.fpL===undefined?1:K.fpL))*Math.min(1,k*1.5);
   { // mirando abajo se ve el cuerpo: el brazo izquierdo sale del hombro de verdad, no de uno adelantado que caía en medio de la guata
-    const Q=_aq,S=K.armL.sh.position,B=AGARRE.FP.baja,u=marco?suave((cam.pitch-B[0])/(B[1]-B[0])):0,H=marco&&marco.S;
+    const Q=_aq,S=K.armL.sh.position,u=marco?baja:0,H=marco&&marco.S;
     if(H&&A.c&&u>0){const c=_apoyoIzq(A,tens,RV.mano);Q.d.copy(c).applyQuaternion(g.quaternion).add(_pg.G);if(K.qI&&K.qIa===id)Q.d.sub(Q.v.copy(K.agI).applyQuaternion(K.qI));
       const d=Q.d.distanceTo(H),R=22*V*0.96;Q.v.copy(H);if(d>R)Q.v.lerp(Q.d,(d-R)/d);S.lerp(Q.v,u);} // si no alcanza, el hombro se adelanta lo que falte
     if(K.fpL<0.99){const L=K.armL,C=CUERPO.armL; // la mano que suelta cuelga como en el cuerpo
@@ -341,7 +353,7 @@ function agarreFP(g,id,voc,ver,dt,tens,r,golpe,ap){
   }
   const P=K.fpPaso||(K.fpPaso={e:new THREE.Vector3(),va:new THREE.Vector3(),max:0,id:""}); // de cerca un codo que cambia de lado en un cuadro se ve como un corte: gira a lo más `giro` rad/s
   P.max=AGARRE.FP.giro*dt;if(P.id!==id||K.fpL<0.05){P.id=id;P.e.set(0,0,0);}
-  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,RV.mano),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:AGARRE.POLO.fpL});
+  agarreManos(K,_pg.G,g.quaternion,{A,paso:P,wR:1,wL:A.c?K.fpL:0,c:_apoyoIzq(A,tens,RV.mano),k,fp:true,T:marco&&cam.pitch>0?marco.T:null,gat:A.dedG?0:0.32*(ap||0),poloR:AGARRE.POLO.R,poloL:A.tomas==="cuerda"?AGARRE.POLO.arcoL:_fpPolo(cam.pitch>0?marco:null,A.porte==="golpe"?Math.min(1,baja*12):1),pron:A.porte!=="golpe"||baja>0,muL:A.porte==="golpe"&&!(baja>0)?1:AGARRE.FP.mun});
   return true;
 }
 
