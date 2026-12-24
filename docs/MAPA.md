@@ -872,9 +872,9 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 7 KB, 112 líneas
-_apuntar: estado del jugador que persigue e · golpear: se revisa a cada jugador j de players[]_
-`mesh:21` `kill:22` `marker:23` `hit:35` `SEEN:36` `hint:37` `add:38` `onda:41` `rayo:61` `later:98` `update:101` `clear:103` `busy:104`
+## js/juego/zataques.js — 8 KB, 121 líneas
+_bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
+`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:69` `later:107` `update:110` `clear:112` `busy:113`
 
 ## js/juego/particulas.js — 5 KB, 65 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
@@ -1059,9 +1059,9 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 15 KB, 192 líneas
+## js/juego/pesadillas.js — 15 KB, 194 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:138` `pesPrepara:144` `pesGolpe:152` `pesBota:157` `pesLlama:159` `pesVer:162` `pesRecibe:168` `pesModelo:174` `PES_PR:181` `pesPrueba:182`
+`PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:116` `pesElige:140` `pesPrepara:146` `pesGolpe:154` `pesBota:159` `pesLlama:161` `pesVer:164` `pesRecibe:170` `pesModelo:176` `PES_PR:183` `pesPrueba:184`
 
 ## js/juego/pesadillas-ruta.js — 13 KB, 157 líneas
 _el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las ruta_
@@ -1202,9 +1202,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 31 KB, 440 líneas
+## js/core/camara.js — 31 KB, 442 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:146` `bajoTecho:158` `inInterior:163` `CARR:171` `carreraCamara:172` `updCamera:189` `updUse:259` `SMK:279` `mkSmoke:280` `STM:290` `mkSteam:291` `SPL:301` `mkSplash:302` `MST:316` `mkMist:317` `updFX:331` `updAmbient:376`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:73` `updFpArma:124` `setFP:146` `bajoTecho:158` `inInterior:163` `CARR:171` `carreraCamara:172` `updCamera:189` `updUse:259` `SMK:281` `mkSmoke:282` `STM:292` `mkSteam:293` `SPL:303` `mkSplash:304` `MST:318` `mkMist:319` `updFX:333` `updAmbient:378`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_

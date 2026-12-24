@@ -77,7 +77,7 @@ function animate(dt,inp){
   {const y=fpAntes(dt),mio=y!==null;if(FPC.on)miraMuro(s,dt);const f2=s.face;if(mio){s.pface+=y-f2;s.face=y;}
   animarCuerpo(s,CUERPO,dt,inp,IP,true);if(mio)s.face=s.pface=f2;}
   ARMAS3D.tensar(CUERPO.armaG,AR.tens,armaCargada()>0);
-  player.visible=FPC.on||!(st.invuln>0&&Math.floor(st.invuln*20)%2===0);fpDespues(dt);lucesSiguen();
+  player.visible=true;fpDespues(dt);lucesSiguen();
   // perro
   dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
   if(charge&&!paused){const e=charge.e;
@@ -272,6 +272,8 @@ useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";
   if(best)hintEl.textContent=conTeclas((best.aviso?"":"E · ")+best.txt);
   const caido=cicloCerca();if(CIC.cerca)useCur=null;if(caido&&started&&!paused){hintEl.style.display="block";hintEl.textContent=conTeclas(caido);}
+  // El De Arriba lo tiene tomado: nadie adivina solo que hay que saltar
+  if(st.agT>0&&started&&!paused&&enemies.some(e=>e.jx==="dearriba"&&e.pes.acc==="arrastra"&&Math.hypot(e.x-st.x,e.z-st.z)<1.8)){hintEl.style.display="block";hintEl.textContent=(gpId!==null?"SALTA":teclaVe("Space"))+" VARIAS VECES · SUÉLTATE";}
   const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
   rain.visible=hasWeather&&!inInt&&!(typeof TORMENTA!=="undefined"&&TORMENTA.k>0.6); // en la tormenta de arena del Templo no llueve
   }

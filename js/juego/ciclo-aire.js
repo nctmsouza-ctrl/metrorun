@@ -152,8 +152,8 @@ function columnaLuz(color,radio,alto,op){
   g.translate(0,alto/2,0);
   for(let i=0;i<p.count;i++){const k=Math.pow(1-p.getY(i)/alto,1.4);c[i*3]=col.r*k;c[i*3+1]=col.g*k;c[i*3+2]=col.b*k;}
   g.setAttribute("color",new THREE.BufferAttribute(c,3));
-  return new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,
-    side:THREE.DoubleSide,depthWrite:false,fog:false}));
+  return new THREE.Mesh(g,hazBlando(new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:op*1.5,blending:THREE.AdditiveBlending,
+    side:THREE.DoubleSide,depthWrite:false,fog:false}),2.4));
 }
 // el foco de PM-01: un reflector que barre el cielo despacio, para saber desde todo Maipú hacia dónde está la base. Haz de bordes blandos, siempre de cara a la cámara
 const BALIZA_XZ=MAIPU_MAP.metroEntrance(),BALIZA=(()=>{

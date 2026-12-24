@@ -6,12 +6,20 @@
    API global: ZA.onda, ZA.rayo, ZA.later, ZA.update(dt), ZA.clear(), ZA.busy(e) (true mientras el ataque obliga al jefe a quedarse quieto).
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
+// bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y no como una barra, y al pasar pegado a la cámara no tapa la imagen. n: cuánto se afina
+function hazBlando(m, n) {
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vHazN, vHazV;").replace("#include <project_vertex>", "#include <project_vertex>\nvHazN = normalMatrix * normal; vHazV = mvPosition.xyz;");
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vHazN, vHazV;").replace("#include <opaque_fragment>", `diffuseColor.a *= pow(abs(dot(normalize(vHazN), normalize(vHazV))), ${n.toFixed(1)}) * smoothstep(0.8, 4.0, length(vHazV));\n#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => "haz" + n; return m;
+}
 const ZA = (function () {
   const L = []; // ataques en curso
   const flat = g => { g.rotateX(-Math.PI / 2); return g; };
   const G = { disc: flat(new THREE.CircleGeometry(1, 40)), ring: flat(new THREE.RingGeometry(0.88,
   1, 48)), wall: new THREE.CylinderGeometry(1, 1, 1, 56, 1, true),
-    box: new THREE.BoxGeometry(1, 1, 1) };
+    box: new THREE.BoxGeometry(1, 1, 1), haz: new THREE.CylinderGeometry(0.5, 0.5, 1, 14, 1, true).rotateZ(Math.PI / 2) };
   G.wall.translate(0, 0.5, 0);
   const Y = 0.17; // altura de las marcas en el suelo (sobre la calle y casi a ras de la vereda)
   const mat = (col, op, add) => new THREE.MeshBasicMaterial({
@@ -62,7 +70,8 @@ const ZA = (function () {
     const st = objetivoSt(e), high = !!o.alto, col = o.col || (high ? 0xff4af0 : 0x30e8ff), Lb = o.len || 17, T0 = o.wind || 0.85,
     T1 = o.dur || 1.5, sw = o.sweep || 2.6;
     const a0 = Math.atan2(st.z - e.z, st.x - e.x), dir = simRnd() < 0.5 ? 1 : -1, y = high ? 1.5 : 0.42;
-    const beam = mesh(G.box, col, 0.3, true), halo = mesh(G.box, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
+    const beam = mesh(G.haz, col, 0.3, true), halo = mesh(G.haz, col, 0, true), stripe = mesh(G.box, col, 0.25, true);
+    hazBlando(beam.material, 0.8); hazBlando(halo.material, 2.2); // un tubo de luz, no una barra
     const done = new Set(), prev = new Map(); // por jugador: ya golpeado · ángulo anterior
     if (!o.mudo) hint(high ? "rayoA" : "rayoB", high ? "¡RAYO ALTO! · DESLÍZATE POR DEBAJO (C)" : "¡RAYO BAJO! · SÁLTALO (ESPACIO)",
     high ? "#ff8af8" : "#7ae8ff");
@@ -75,11 +84,11 @@ const ZA = (function () {
       beam.position.set(e.x + c * Lb / 2, y, e.z + s * Lb / 2);
       halo.position.copy(beam.position);
       stripe.position.set(beam.position.x, Y, beam.position.z);
-      beam.scale.set(Lb, on ? 0.16 : 0.05, on ? 0.16 : 0.05);
-      halo.scale.set(Lb, 0.7, 0.7);
+      beam.scale.set(Lb, on ? 0.2 : 0.06, on ? 0.2 : 0.06);
+      halo.scale.set(Lb, 1.1, 1.1);
       stripe.scale.set(Lb, 0.02, on ? 0.5 : 0.25);
       beam.material.opacity = on ? 0.95 : 0.25 + 0.2 * Math.sin(this.t * 30);
-      halo.material.opacity = on ? 0.22 : 0;
+      halo.material.opacity = on ? 0.3 : 0;
       stripe.material.opacity = on ? 0.35 : 0.15;
       if (on) for (const j of players) { if (done.has(j)) continue;
         const st = j.st, d = pd(j, e.x, e.z), pa = Math.atan2(st.z - e.z, st.x - e.x), df = wrap(pa - ang);
