@@ -1,9 +1,7 @@
 # Enemigos y jefes
 
 ## Qué son las Pesadillas (definido)
-Personas transformadas por sus fobias y traumas, bestiales. La referencia es **El Sudario**: "horror bello", bestias imponentes, no puro asco.
-
-**Después de la Alfa:** un ciclo para rehacer **todos** los jefes y mobs a ese estilo, de a uno y con meta medible.
+**«Lo pendiente»** (Matías, 2026-12-23): quien muere con algo a medias se levanta a seguir haciéndolo. Cada una fue alguien, y su cuerpo y su ataque salen de lo que no terminó. En el juego nunca se les dice zombis. La referencia es **El Sudario**: "horror bello", bestias imponentes, no puro asco. Los cinco jefes y casi todas las criaturas comunes ya se rehicieron a ese estilo.
 
 ## Hecho
 - **Mobs:** Los Apretados, El Atrasado, El Balón, La Sirena, El de Arriba, La Jauría, Las Polillas del Apagón, El Manoteo y La Camilla.

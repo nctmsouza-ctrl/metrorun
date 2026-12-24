@@ -90,6 +90,8 @@ c_casa_hora|[brisk] Traje mi maletín. Con esto se puede empezar. [softly, since
 c_casa_aire|[dry] ¿Les duró el aire? Bien. [softer] Entonces sirvió de algo.
 n_ve|[shouting, relieved] ¡Por FIN! [proud] Oye, hice harto ruido. ¡HARTO! [panicked] ¡Atrás, atrás!
 n_va|[panting, cheerful] Ya, vamos. Corran no más, que yo aguanto el trote.
+n_ola_1|[shouting, alarmed] ¡Por la OTRA puerta! ¡Vienen por atrás!
+n_ola_2|[panicked, shouting] ¡Son HARTAS! ¡Por los dos lados!
 c_saluda|[calm] Siéntate. [slightly teasing] Primero te miro... y después me cuentas.
 c_conLuz|[pleasantly surprised] Ah. Ahora veo la cara que traen. [concerned, firm] Siéntense todos.
 c_herido|[firm] Siéntate. [dry] Esa herida no se cierra mirándola.

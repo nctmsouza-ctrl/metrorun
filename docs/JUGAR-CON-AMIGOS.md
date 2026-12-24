@@ -3,7 +3,9 @@
 Uno de ustedes es el **anfitrión**: en su PC corre la partida. Los demás solo necesitan Chrome o Edge; **no instalan el juego**.
 Si no están en la misma casa hay dos caminos: un enlace de internet (Cloudflare, lo más fácil para tu amigo) o una red privada (Hamachi o Tailscale).
 
-En compañía se recorre Maipú y se pelea juntos: los zombis son los mismos para todos, y funcionan las 12 armas, el pulso, el perro y la experiencia. El refugio PM-01, el filtro de aire y el botín compartido todavía son solo del modo solitario.
+Caben hasta 6 personas y se juega todo juntos: refugio, misiones, jefes, aire y botín. La partida la guarda el anfitrión; cada uno guarda su personaje.
+
+**Antes de empezar (anfitrión):** el servidor tiene que partir con el Maipú real. En PowerShell, escribe una vez `$env:MAPA_PRUEBA="real"` en la misma ventana donde vas a usar `npm start` o `npm run tunel`; sin eso se abre un mapa viejo de pruebas. En el PC de Matías basta con `Metrorunners.bat`, que lo deja en el puerto 3001 (donde aquí dice 3000, es 3001).
 
 ## Lo más fácil: enlace de internet con Cloudflare
 
@@ -12,8 +14,8 @@ Solo el anfitrión instala algo, una única vez. No hace falta cuenta ni tocar e
 1. Instala el programa del túnel: `winget install --id Cloudflare.cloudflared`
 2. Si hay una ventana vieja con `npm start`, ciérrala.
 3. En la carpeta del juego ejecuta `npm run tunel` y espera a que diga **Túnel listo**. Deja la ventana abierta.
-4. Abre http://127.0.0.1:3000, elige **Nueva partida**, tu vocación y **Empezar**.
-5. Aprieta **Copiar invitación · Cloudflare (internet)** y mándasela a tu amigo. Él abre el enlace, elige vocación y entra.
+4. Abre http://127.0.0.1:3000, elige **Nueva partida** y tu personaje, y aprieta **Empezar**.
+5. Aprieta **Copiar invitación · Cloudflare (internet)** y mándasela a tu amigo. Él abre el enlace, elige su personaje y entra.
 
 Ten en cuenta:
 - Los datos dan una vuelta por Cloudflare, así que puede sentirse más atraso que con Hamachi o Tailscale. Si molesta, usen una de esas.
@@ -48,14 +50,14 @@ Los pasos que siguen son para jugar en la misma casa o con una red privada.
 
 1. Si hay una ventana vieja con `npm start`, ciérrala.
 2. En la carpeta del juego ejecuta `npm start` y deja esa ventana abierta.
-3. Abre http://127.0.0.1:3000, elige **Nueva partida**, tu vocación y **Empezar**.
+3. Abre http://127.0.0.1:3000, elige **Nueva partida** y tu personaje, y aprieta **Empezar**.
 4. Aparece el código de la sala. **Copiar invitación** copia el código y el enlace de la mejor red (Hamachi antes que la de la casa); si comparten otra, usa el **Copiar** de esa fila. Mándasela a tu amigo. Para volver a verla: Ajustes (T) → **Invitar amigos**.
 
 Enciende Hamachi o Tailscale **antes** de crear la partida; si no, su dirección no sale en la lista.
 
 ## 3. Entrar (amigos)
 
-Abre el enlace que te mandaron, elige tu vocación y aprieta **Entrar** (o Enter). Si ya tienes el juego abierto: **Unirse**, pega la invitación completa o solo el código, y Enter. La primera vez puede demorar un poco, porque baja el juego.
+Abre el enlace que te mandaron, elige tu personaje y aprieta **Entrar** (o Enter). Si ya tienes el juego abierto: **Unirse**, pega la invitación completa o solo el código, y Enter. La primera vez demora, porque baja el juego: una barra muestra cuánto falta.
 
 ## Si el amigo no logra entrar
 

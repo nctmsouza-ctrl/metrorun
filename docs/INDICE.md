@@ -1,10 +1,10 @@
 # Metrorunners · índice
 
-Lee **este índice y solo el doc de tu tarea**. Las reglas de trabajo están en `ESTANDAR.md`; el estado, en `ROADMAP.md`.
+Lee **este índice y el doc de tu tarea**. Las reglas de trabajo están en `ESTANDAR.md`; el estado, en `ROADMAP.md`.
 
 | Si la tarea es… | Lee |
 |---|---|
-| Decidir si algo calza con el juego, reglas generales | `vision.md` |
+| Diseñar o proponer algo, saber si calza con el juego | `vision.md` |
 | Personajes, habilidades, trajes, Rubén | `personajes.md` |
 | Armas, daño, munición, infección, muerte | `combate.md` |
 | Edificios, calles, interiores, zonas, botín por lugar | `mundo.md` |
@@ -21,11 +21,4 @@ No leer: `archivo/`, `vendor/`, `modelos/`, `node_modules/`, `tests/out/`, imág
 
 En los docs, **Hecho** está en el código, **Definido** lo dijo Matías y falta hacerlo, y **Por decidir** espera su respuesta: no lo inventes.
 
-## Por decidir (Matías)
-- Estación final del viaje en metro.
-- Cómo se siente conversar con Osvaldo, antes de hacer a Marcela y Ximena (`enemigos.md`).
-
-## Después de la Alfa
-1. **Three.js r187**: hecho y en main (2026-12-19).
-2. Rehacer todos los jefes y mobs al estilo del Sudario (`enemigos.md`).
-3. Texturas con fotos: en todos los edificios, calles y veredas, por jugar (`arte-y-sonido.md`).
+Lo que falta decidir y la meta de ahora están en `ROADMAP.md`.
