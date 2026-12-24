@@ -35,6 +35,9 @@ _quieto y girando la vista: con cuánto giro (rad) o distancia (m) el pie da un 
 ## js/config-comunidades.js — 5 KB, 55 líneas
 _de -100 a 100. Hasta "enemigos" te buscan y te disparan; desde "conocidos" cambian cosas y ya no te disparan d_
 
+## js/config-dialogos.js — 9 KB, 97 líneas
+_la tijera hidráulica: en una carpa del campamento, dentro del estadio. ve: m a los que te pillan de noche; de _
+
 ## js/config-calle.js — 6 KB, 59 líneas
 _rescate: uno de una comunidad, lejos de los suyos y rodeado. vida: la de él · llega: m a los que aparecen las _
 
@@ -1040,9 +1043,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:34` `PES_ACC:35` `pesPoner:43` `pesListo:44` `pesBlancos:48` `pesPega:55` `pesAlFrente:64` `pesMueve:71` `pesCamina:76` `pesLibra:90` `pesQuieta:91` `pesCielo:93` `pesAlto:95` `pesPiensa:98` `pesSabe:108` `pesAnda:114` `pesElige:138` `pesPrepara:144` `pesGolpe:152` `pesBota:157` `pesLlama:159` `pesVer:162` `pesRecibe:168` `pesModelo:174` `PES_PR:181` `pesPrueba:182`
 
-## js/juego/pesadillas-ruta.js — 12 KB, 147 líneas
+## js/juego/pesadillas-ruta.js — 12 KB, 153 líneas
 _avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutSigue:12` `rutCajas:21` `pesCelda:31` `pesRecta:45` `pesDerecho:62` `pesTraza:67` `rutMapa:106` `rutBorde:108` `pesRumbo:119`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutSigue:12` `rutCajas:21` `pesCelda:31` `pesRecta:45` `pesDerecho:62` `RUT_YA:68` `pesTraza:69` `rutMapa:112` `rutBorde:114` `pesRumbo:125`
 
 ## js/juego/pesadillas-mentes.js — 22 KB, 284 líneas
 _en grupo forman un muro: cada uno toma su lugar en una fila de frente al objetivo_
@@ -1064,17 +1067,17 @@ _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
 `PT_VECINOS:6` `TVE:8` `torreVecinosPaso:11`
 
-## js/juego/humanos.js — 29 KB, 461 líneas
+## js/juego/humanos.js — 29 KB, 466 líneas
 _margen de 0,55 m (más de media celda): así hasta una reja de 6 cm tapa al menos un centro de celda_
-`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:127` `humanosNoche:140` `humGrupos:170` `humSt:182` `humMira:187` `humContacto:203` `humDispara:215` `humVoz:247` `humCubre:254` `humIr:279` `humMirarA:298` `humanoPiensa:301` `humanoModeloDatos:427` `humanoPrepara:428` `humanoGolpe:437` `humanoApunta:450`
+`HUM_SOLO:15` `humW:16` `HUM_ZOMBI:18` `HN_C:23` `navDe:24` `navCeldaLibre:30` `navConstruir:35` `navCerca:46` `navLinea:57` `NAV_V:63` `navRuta:64` `HUM_FORM:96` `humComunidad:97` `humRonda:116` `humAparece:132` `humanosNoche:145` `humGrupos:175` `humSt:187` `humMira:192` `humContacto:208` `humDispara:220` `humVoz:252` `humCubre:259` `humIr:284` `humMirarA:303` `humanoPiensa:306` `humanoModeloDatos:432` `humanoPrepara:433` `humanoGolpe:442` `humanoApunta:455`
 
 ## js/juego/noche.js — 8 KB, 141 líneas
 _un lugar libre en la calle, entre r0 y r1 m de (x,z) y a más de "lejos" de los jugadores; null si no hay_
 `NOC:6` `NOC_SOLO:7` `vaciaFoco:16` `reponeFocos:17` `nocheRecoge:20` `nocheTira:37` `nocheCaja:47` `nocheSitio:56` `nocheSaca:67` `NOC_EV:75` `nocheAvisa:102` `nocheEvento:103` `nocheCierra:113` `nochePaso:119`
 
-## js/juego/comunidades.js — 12 KB, 193 líneas
+## js/juego/comunidades.js — 13 KB, 208 líneas
 _lo que les falta hoy: [cuál, {cosa: cantidad}]_
-`FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comAuxilio:134` `comActua:140` `comLevanta:160` `comUsar:166`
+`FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comCamino:134` `comAuxilio:139` `comLado:146` `comActua:153` `comLevanta:174` `comUsar:180`
 
 ## js/juego/estanque.js — 10 KB, 174 líneas
 _dónde está cada punto de uso_
@@ -1156,6 +1159,10 @@ _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en 
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
 `MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:34` `misionesPoner:41` `misionLugar:49` `misionUsar:61` `misionXP:91` `redPasoMisiones:97` `misionesFoto:131` `misionesVer:146`
 
+## js/juego/dialogos.js — 14 KB, 202 líneas
+_en el refugio de un aliado el aire es limpio (aire.js)_
+`DLG:8` `dlgGuardado:12` `DLG_SI:26` `DLG_HAZ:33` `dlgAlianza:45` `comRompe:50` `comCaeLider:58` `DLG_VOTA:59` `dlgInicio:63` `dlgFin:68` `dlgPone:70` `dlgElige:78` `dlgCuenta:88` `dlgUsar:99` `dlgPaso:119` `socPaso:132` `socSale:151` `socIr:169` `socActua:177` `DLG_PRUEBA:193`
+
 ## js/core/red-ciclo.js — 13 KB, 210 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
 `PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:22` `pmDestino:24` `CIR:30` `caidoDist:32` `alijoPaga:40` `SALAS:42` `alijoGasta:45` `alijoMejora:50` `alijoNuevo:56` `cicloKilos:70` `redCae:78` `municionPasa:98` `cicloUsar:113` `redPasoCiclo:161`
@@ -1211,9 +1218,13 @@ _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 _callado: se entró con el evento ya andando_
 `NOCV:4` `NOCHE_DICE:5` `nocheVe:11` `nocheCajaPone:18` `nocheCajaQuita:33` `updNoche:34`
 
-## js/juego/comunidades-vista.js — 6 KB, 90 líneas
+## js/juego/comunidades-vista.js — 6 KB, 91 líneas
 _entrega de la mochila lo que cuesta y pide el cambio; si no se puede, vuelve (comSuceso "no")_
-`COMV:4` `comPide:8` `comPaga:10` `comRecibe:16` `comLista:32` `COM_TRATO:40` `comAbre:41` `comHabla:47` `COM_URGE:55` `COM_NIVEL:56` `comSuceso:57` `comMapa:68` `updComunidades:77`
+`COMV:4` `comPide:8` `comPaga:10` `comRecibe:16` `comLista:32` `COM_TRATO:40` `comAbre:41` `comHabla:47` `COM_URGE:55` `COM_NIVEL:56` `comSuceso:57` `comMapa:69` `updComunidades:78`
+
+## js/juego/dialogos-vista.js — 10 KB, 131 líneas
+_d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · voto: {k, ci, j, si, no, n, t, mio_
+`DLGV:7` `DLG_TECLA:8` `DLG_AVISO:19` `dlgTexto:25` `dlgSuceso:29` `dlgCierra:53` `dlgDibuja:54` `DLG_VOTO:65` `dlgVotoDibuja:66` `dlgContesta:75` `dlgAprieta:82` `dlgSuelta:87` `dlgAvance:88` `dlgEntrada:96` `dlgTijeraArma:107` `dlgMapa:120` `updDialogos:126`
 
 ## js/juego/ciclo-base.js — 5 KB, 82 líneas
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_

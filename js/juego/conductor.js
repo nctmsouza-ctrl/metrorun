@@ -199,7 +199,7 @@ const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fas
   "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,sello:true,leida:true,rota:true}],
   "bombeo-colonia":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"colonia"}],"bombeo-refugio":[{fase:7,trato:"cambio"},_conSeca,{fase:3,destino:"refugio"}]},CON_PRUEBAS=Object.keys(CON_PRUEBA);
 // A: el alijo de la sala
-function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(CN_.trato.pide))A.stock[id]=(A.stock[id]||0)+n;return nuevoConductor(CON_PRUEBA[que][0]);}
+function conPrueba(que,A){if(que==="conductor-topos"&&A)for(const [id,n] of Object.entries(CN_.trato.pide))A.stock[id]=(A.stock[id]||0)+n;if(A)DLG_PRUEBA[que]?.[1](A);return nuevoConductor(CON_PRUEBA[que][0]);} // DLG_PRUEBA: dialogos.js
 const conPruebaEn=que=>{const a=CON_PRUEBA[que][1];return typeof a==="function"?a():a;};
 // cómo parte la Cámara de Bombeo en esos atajos; null en los que no la tocan
 function conPruebaPozo(que){const g=CON_PRUEBA[que]?.[2];if(!g)return null;const e=nuevoEstanque(g);if(g.fase===4)e.fase=4;return e;}

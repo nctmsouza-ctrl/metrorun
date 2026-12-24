@@ -123,7 +123,12 @@ function humRonda(n,C,g){
 }
 const humCodigo=(ci,arma,cuerpo,g)=>ci+"|"+arma+"|"+cuerpo+(g.noche?"|v":g.unica?"|h":""); // v: veterano · h: herido de la noche
 // quién va en cada puesto: el que sigue en la lista de su comunidad, así nadie se repite en una patrulla ni en la guardia (CONFIG.gente)
-const humCuerpo=(id,g,i)=>{const L=Object.keys(CONFIG.gente[id]);return L[(i+g*6)%L.length];};
+// el líder (el primero de la lista) está siempre en el puesto 0 de la guardia y en ninguna otra parte; si lo mataron, ahí va el último de la lista
+const humCuerpo=(id,g,i)=>{
+  const L=Object.keys(CONFIG.gente[id]);if(!FAMA.gente[id])return L[(i+g*6)%L.length];
+  if(!g)return!i&&comMemoria().lid?.[id]?.muerto?L[L.length-1]:L[i%L.length];
+  return L[1+(i+g*6)%(L.length-1)];
+};
 function humAparece(c,s,T){
   const K=COMUNIDADES[c.ci],C=K.cfg,g=c.gr[s.g],n=navDe(c.ci);
   let x,z;
@@ -139,7 +144,7 @@ function humAparece(c,s,T){
 }
 function humanosNoche(dt){
   if(!COMUNIDADES.length)return;
-  const W=humW();W.t+=dt;const T=W.t;comReloj(W,dt);
+  const W=humW();W.t+=dt;const T=W.t;comReloj(W,dt);dlgPaso(W,dt);
   for(let ci=0;ci<COMUNIDADES.length;ci++){
     const C=COMUNIDADES[ci].cfg,d=distJugadores(C.x,C.z),n=navDe(ci);
     if(!n.listo){if(d<HU.dormir+150)navConstruir(n,redMundo?2:3);continue;}

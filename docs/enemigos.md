@@ -25,7 +25,12 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
 - **Las comunidades se acuerdan** (2026-12-23, por jugar; reglas en `comunidades.js`, pantalla en `comunidades-vista.js`, números y frases en `js/config-comunidades.js`): cada una lleva una fama de la partida, de -100 a 100, que se guarda con el alijo (`alijo.com`) y comparten todos.
   - Al empezar no te conocen: de día avisan y se les puede hablar si llegas caminando; si corres hacia ellos o te quedas adentro, disparan. De noche disparan.
   - Suma: llevarles lo que les falta (uno por día), matar Pesadillas que los atacan, vendar a los heridos de la noche y cambiar cosas. Resta: disparar primero, matar, robar la carga de los heridos. Lo malo se olvida 6 puntos por día de juego.
-  - Desde 25 cambian cosas (sale de tu mochila) y te levantan si caes cerca; desde 60 van a tus peleas, vienen a levantarte y dan algo al día; desde -30 te buscan. Un tiro sin querer se perdona si te conocen. No es la alianza con los líderes, que sigue en espera.
+  - Desde 25 cambian cosas (sale de tu mochila) y te levantan si caes cerca; desde 60 van a tus peleas, vienen a levantarte y dan algo al día; desde -30 te buscan. Un tiro sin querer se perdona si te conocen.
+- **Conversar con los líderes** (2026-12-24, por jugar; hecho solo Osvaldo, de Bomberos; textos y números en `js/config-dialogos.js`, reglas en `dialogos.js`, pantalla en `dialogos-vista.js`): hasta tres respuestas con 1, 2 y 3 (en el mando, cruceta), sin ventana ni pausa. Alejarse o sacar un tiro la corta. Los compañeros cercanos la leen. Lo grave se mantiene apretado y lo vota la sala (25 s; si empatan, nada cambia).
+  - Aliarse pide las tres cosas: fama de amigo (60), traerle la tijera de rescate que tiene el Estadio (pedida, comprada o robada de noche; Ximena por ahora solo habla de eso) y cerrar el trato.
+  - Aliados: no se atacan, el refugio de ellos tiene aire limpio y, una vez por salida, dos bomberos llegan a levantarte si caes en la calle (no a techos ni bajo tierra).
+  - Cobrarle la tijera paga bien y cierra la alianza, sin enojarlos. Romper el trato o declararle la guerra los deja de enemigos: disparan al verte, te buscan y las otras comunidades se enteran. Se vuelve una sola vez, pagando. Si matan a Osvaldo, no hay alianza nunca más.
+  - Se guarda con la partida (`alijo.com.lid`). Para probar: `?mision=osvaldo`, `osvaldo-tijera`, `osvaldo-ximena`, `osvaldo-aliado`, `osvaldo-deuda`. Pruebas: `node tests/dialogos.js` y `node tests/red-dialogos.js`.
 - Descartadas por Matías: La Tosedora, El Remezón y La Reja.
 - **La noche** (por jugar): más Pesadillas, más rápidas en salir y con mejor vista; un escuadrón veterano por comunidad; hasta 3 eventos (alarma con horda, bulto, heridos). Cinco zonas peligrosas dan mejor botín y, solo de noche, la pieza de refuerzo para ampliar el alijo. Los lugares limpiados se rellenan de a poco, en días.
 - **Eventos de la calle** (2026-12-23, por jugar; reglas en `calle.js`, pantalla en `calle-vista.js`, números y frases en `js/config-calle.js`): de día y de noche, uno a la vez. El primero sale a los 1-2 min de estar afuera y los demás cada 3-5 min. Salen los seis antes de repetirse alguno. En PM-01 no corre el tiempo.
@@ -35,12 +40,9 @@ Personas transformadas por sus fobias y traumas, bestiales. La referencia es **E
   - No salen con un jefe cerca, un evento de la noche o una misión peleando en la calle. No se guardan. Los lugares están en `js/mundo/maipu-calle.js`; si cambian las calles, `node tools/calle-lugares.js` dice si alguno ya no sirve y con `--genera` los rehace.
 
 ## Definido
-- **Otros grupos de sobrevivientes** son un peligro en túneles y calles. Cada grupo es independiente y tiene un líder con quien se habla. Lo máximo es una alianza, que es una **tregua**: no se atacan.
+- **Otros grupos de sobrevivientes** son un peligro en túneles y calles. Cada grupo es independiente y tiene un líder con quien se habla. Se puede ser aliado o enemigo de ellos (Matías, 2026-12-23), conversando con respuestas. Faltan Marcela (Instituto) y Ximena (Estadio) completas, cuando Matías juegue la de Osvaldo.
 - De noche salen los escuadrones más experimentados.
 - Sin animales.
-
-## Por decidir
-- Cómo se gana la alianza con un líder.
 
 ## Dónde
 - Números: `CONFIG.pesadillas`, `CONFIG.jefe<Nombre>`, `CONFIG.humanos`.
