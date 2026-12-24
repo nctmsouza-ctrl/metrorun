@@ -229,7 +229,7 @@ function pielGLB(K,voc,traje){
     const m=new THREE.SkinnedMesh(g,mt);
     // en reposo cada hueso está en PR.ORI sin giro: su inversa es solo un traslado
     m.bind(new THREE.Skeleton(H.map(h=>gr[h]),H.map(h=>new THREE.Matrix4().makeTranslation(-ori(h)[0],-ori(h)[1],-ori(h)[2]))),new THREE.Matrix4());
-    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));if(CONFIG.ojos.gente[voc])ojosMalla(m,K);
+    m.frustumCulled=false;m.castShadow=m.receiveShadow=true;K.player.add(conLOD(m));if(CONFIG.ojos.gente[voc])ojosMalla(m,K);peloViste(K,m);
     return m;
   }catch(e){PGLB.falla[voc]=1;console.warn("modelo "+n+" no se pudo usar: "+e.message);return null;}
 }

@@ -122,6 +122,15 @@ Mismas reglas, por datos en `CONFIG.caceria.jefes`. Se abren con la torre médic
 
 Los nocturnos solo se empiezan de noche; si amanece a medio camino no se van. Un trofeo por cada mejora de traje, repartidos en el cinturón (`cazSitio`).
 
+## Ganas de volver (2026-12-24, por jugar)
+Cada salida deja algo y da una razón para la siguiente. Números y textos en `js/config-volver.js` (`CONFIG.volver`).
+- **Cierre de salida** (`js/juego/salida.js`): al volver, un panel a la derecha dice qué ganaste, qué traes, la racha, las dos mejoras o encargos más cercanos y el pendiente que sigue. Dura 20 s y no tapa los votos.
+- **Racha:** salidas seguidas en que se vuelve con algo (1 min y 40 XP o 2 kg). Cada una suma 8 % de XP al volver y mejor botín en los muebles; tope 3, y uno más por cada 3 pendientes cerrados (hasta 7). Al morir queda en la mochila perdida: quien la recupera, la recupera. Es de cada personaje (`prog.sal`).
+- **Lo que falta:** al recoger algo que sirve para la meta más cercana, la línea dice cuánto falta; el mapa grande marca hasta tres muebles sin revisar donde suele salir.
+- **«Lo pendiente»** (reglas `js/juego/pendientes.js`, pantalla `pendientes-vista.js`): desde que Catalina está en la base, doce historias en orden de gente que murió con algo a medias. Se toma lo que dejó, salen criaturas, se lleva a su lugar y las que salieron por eso descansan. Regalo al alijo en cada una y otro mayor cada tres. Es de la sala (`alijo.pend`). Los nombres quedan con tiza en la pizarra junto al tablero.
+
+Pruebas: `node tests/pendientes.js`, `node tests/salida.js`, `node tests/red-pendientes.js`; los lugares, `node tests/zonas.js`.
+
 ## Campaña
 - **5 misiones largas**, modo libre nocturno y una meta larga (nivel 80, trajes, refugio).
 - **Historia:** habilitar el metro para **un viaje** y salir de Maipú.

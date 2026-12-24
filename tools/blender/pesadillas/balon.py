@@ -1,6 +1,8 @@
 # EL BALÓN — repartidor hinchado de gas: cuerpo humano inflado hasta que la piel se parte, tres balones amarrados a la espalda y una válvula que silba en el pecho.
-# 2 m de ancho. Tres caras de cachetes soplados que se sortean.
-import elenco
+# 2 m de ancho. Son dos hermanos del Estadio que murieron trayendo el gas: dos caras de cachetes soplados que se sortean.
+# Al estilo de los jefes (2026-12-24): piel pálida y cara a la vista; antes era rojizo como de goma.
+import caras as _C
+from elenco import SOPLA
 from vestir import *
 HU = {"hips": (None, (0, 0, 0.72)), "pan": ("hips", (0, 0.04, 1.0)), "pe": ("pan", (0, 0, 1.5)), "cu": ("pe", (0, 0.17, 1.86)), "ca": ("cu", (0, 0.25, 1.965)), "val": ("pe", (0, 0.7, 1.42)), "bal": ("pe", (0, -0.5, 1.3))}
 for s, n in ((-1, "L"), (1, "R")):
@@ -8,7 +10,7 @@ for s, n in ((-1, "L"), (1, "R")):
     HU["th" + n] = ("hips", (s * 0.27, 0, 0.7)); HU["kn" + n] = ("th" + n, (s * 0.31, 0.07, 0.4)); HU["an" + n] = ("kn" + n, (s * 0.32, 0, 0.12))
     for k, pa in (("xd", "wr"), ("xe", "xd"), ("xp", "wr")): HU[k + n] = (pa + n, (s * 0.94, 0.65, 1.08))
 HU.update({"xt0": ("pe", (0, 0.56, 1.5)), "xt1": ("pe", (-0.36, 0.45, 1.5)), "xt2": ("pe", (0.36, 0.45, 1.5))})
-LUG = fila_caras(elenco.BALONES, HU, z=2.0)
+LUG = fila_caras(range(2), HU, z=2.0)
 PU = {"ca": (0, 0.3, 2.13), "val": (0, 0.85, 1.42), "bal": (0, -0.6, 1.7), "wrL": (-0.93, 0.7, 1.05), "wrR": (0.93, 0.7, 1.05), "anL": (-0.32, 0.18, 0.02), "anR": (0.32, 0.18, 0.02)}
 TEX = 2048
 BOLA = (((0, 0.08, 1.12), (0.66, 0.62, 0.56)), ((0, 0.04, 1.5), (0.58, 0.5, 0.4)), ((0, 0.0, 0.78), (0.42, 0.38, 0.24)))
@@ -56,13 +58,13 @@ def arma():
     hi_ = lambda Q: rampa(0.3, 0.45, np.linalg.norm(Q - (0, 0.05, 1.2), axis=1)) * (Q[:, 2] > 0.55)
     def estria(Q): an = np.arctan2(Q[:, 0], Q[:, 1]); q = np.stack([an * 1.0, 0 * an, Q[:, 2]], 1); return cresta(q, (26, 1, 4.5), (3, 1, 2), 3.2, 2) * rampa(0.0, 0.3, ruido(Q, 3, (9, 1, 1))) * hi_(Q) * rampa(1.5, 1.2, Q[:, 2])
     def hincha(nom, zona, tris, sem, prio=1.0):
-        bm, ids = malla(P, QUADS, zona); bm = afina(bm, 2); Q, N = datos(bm); d, ve, g = piel_esculpe(Q * 0.55, N, sem, venas=2.4, flaco=0.0); C = piel_color(Q * 0.55, N, sem, ve, g * 0.4, a="#bd8d78", b="#8d5348", frio="#7c5a66", rojo="#a03a2c", mancha="#6a3444", sucio=0.45); gr, es, ci = grieta(Q, sem), estria(Q), cincha(Q)
-        C = tinte(C, "#6d3350", 0.85 * es); mo = ruido(Q, 11, (sem, 8, 3)); C = tinte(C, "#8a3f3c", 0.5 * rampa(0.0, 0.35, mo)); C = tinte(C, "#c9ab8c", 0.35 * rampa(-0.05, -0.35, mo)); ca_ = cresta(Q, (16, 16, 16), (sem, 5, 2), 6, 3); C = tinte(C, "#4d2450", 0.6 * ca_ * rampa(0.0, 0.25, ruido(Q, 4, (1, sem, 4)))); C = tinte(C, "#6b3a30", 0.35 * rampa(0.1, 0.5, ruido(Q, 70, (2, 2, sem)))); C = tinte(C, "#d8a48a", 0.3 * rampa(0.3, 0.7, N[:, 2]) * hi_(Q)); C = tinte(C, "#8f2a22", 0.8 * rampa(0.02, 0.3, gr)); C = tinte(C, "#1f0808", 0.95 * rampa(0.4, 0.8, gr)); C = tinte(C, "#5a2230", 0.75 * ci); ch = rampa(0.1, 0.4, ruido(Q, (30, 30, 2.5), (sem, 1, 1))) * rampa(0.05, 0.3, ruido(Q, 4, (5, 5, sem))) * hi_(Q); C = tinte(C, "#4a1210", 0.55 * ch)
+        bm, ids = malla(P, QUADS, zona); bm = afina(bm, 2); Q, N = datos(bm); d, ve, g = piel_esculpe(Q * 0.55, N, sem, venas=2.4, flaco=0.0); C = piel_color(Q * 0.55, N, sem, ve, g * 0.4, a="#d6cbc2", b="#b3a29a", frio="#8a8c9c", rojo="#8c6460", mancha="#7a6870", sucio=0.3); gr, es, ci = grieta(Q, sem), estria(Q), cincha(Q)
+        C = tinte(C, "#7a5468", 0.6 * es); mo = ruido(Q, 11, (sem, 8, 3)); C = tinte(C, "#8f6060", 0.3 * rampa(0.0, 0.35, mo)); C = tinte(C, "#d8cabd", 0.35 * rampa(-0.05, -0.35, mo)); ca_ = cresta(Q, (16, 16, 16), (sem, 5, 2), 6, 3); C = tinte(C, "#5a4458", 0.4 * ca_ * rampa(0.0, 0.25, ruido(Q, 4, (1, sem, 4)))); C = tinte(C, "#6b5a54", 0.3 * rampa(0.1, 0.5, ruido(Q, 70, (2, 2, sem)))); C = tinte(C, "#ddd2c8", 0.3 * rampa(0.3, 0.7, N[:, 2]) * hi_(Q)); C = tinte(C, "#7a3a36", 0.5 * rampa(0.02, 0.3, gr)); C = tinte(C, "#1f0808", 0.95 * rampa(0.4, 0.8, gr)); C = tinte(C, "#6a4a52", 0.5 * ci); ch = rampa(0.1, 0.4, ruido(Q, (30, 30, 2.5), (sem, 1, 1))) * rampa(0.05, 0.3, ruido(Q, 4, (5, 5, sem))) * hi_(Q); C = tinte(C, "#5a3a3a", 0.35 * ch)
         pon(bm, Q + N * (d * 1.6 + cuero(sem)(Q, N))[:, None]); return parte(nom, bm, tris, np.clip(C, 0, 1), peso, "carne", prio, rayo=0.03)
     cue = np.linalg.norm(P - J["neck"], axis=1); hincha("cuerpo", (np.isin(Z, ["t", "ls", "rs", "lu", "ru"]) | np.isin(Z, ["le", "re"]) & (np.minimum(*[np.linalg.norm(P - J[l + "-hand"], axis=1) for l in "lr"]) > 0.05)) & (P[:, 2] > 0.5) & (P[:, 2] < 1.93) & (T[:, 2] < 0.67), 5400, 3)
-    desnudo("cuello", P, usa_cuello() & (np.abs(P[:, 0]) < 0.2), 520, r_auto(["pe", "cu", "ca"], 0.05), sem=5, flaco=0.3, a="#bd8d78", b="#8d5348", rojo="#a03a2c")
+    desnudo("cuello", P, usa_cuello() & (np.abs(P[:, 0]) < 0.2), 520, r_auto(["pe", "cu", "ca"], 0.05), sem=5, flaco=0.3, a="#cdbdb0", b="#a68c82", rojo="#94504c")
     for s, l, n in ((-1, "l", "L"), (1, "r", "R")):
-        mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), peso, 1100, 2 + s, desde=0.13, a="#bd8d78", b="#8d5348", rojo="#a03a2c")
+        mano_piel("mano" + n, l, P, J, Z, HU, "wr" + n, ("xd" + n, "xe" + n, "xp" + n), peso, 1100, 2 + s, desde=0.13, a="#cdbdb0", b="#a68c82", rojo="#94504c")
         S_, E_ = V(HU["sh" + n][1]), V(HU["el" + n][1]); zuncho("argolla" + n, S_.lerp(E_, 0.74), E_ - S_, P, 0.2, "sh" + n)
         hincha("pantorrilla" + n, (Z == l + "k") & (P[:, 2] > 0.125), 420, 8 + s); zapato_real(0 if s < 0 else 1, P, Z, l, HU["an" + n][1], ["kn" + n, "an" + n], "#4a3822", True, ancho=1.75)
     for z, b in ZUN: h = zuncho("zuncho%d" % (z * 100), V((0, 0.075, z)), V((0, -0.05, 1)), P, 0.8, b, hunde=0.036); h = min(h, key=lambda q: abs(q.x - 0.25) + (q.y < 0)); box((0.25, h.y + 0.005, h.z), (0.1, 0.05, 0.06), fierro, b, bev=0.01, mat="chapa", rot=(0, 0, -0.35)); cy2(0.012, 0.13, (0.25, h.y + 0.04, h.z), "#8d9093", b, rot=(0, R90, -0.35), mat="cromo")
@@ -74,7 +76,22 @@ def arma():
     pan = tela_usada("#46505f", "#262d38", 4.0, 0.4, gasta="#8a929c"); zp = np.isin(Z, ["t", "lu", "ru", "lk", "rk"]) & (P[:, 2] < 0.86) & (P[:, 2] > 0.3); pn = cuelga_ropa(P, QUADS, zp, aire=0.02, holgura=0.08, rigidez=8, dobla=0.1, pasos=int(45 * CALIDAD), fijo=lambda Q: rampa(0.72, 0.8, Q[:, 2]))
     co = lambda Q: 0.36 + 0.05 * ruido(Q, (14, 14, 4), (7, 1, 1)) + 0.015 * ruido(Q, 60) - Q[:, 2]; pn = encima(encima(pn, "cuerpo", 0.02), "cuerpo", 0.018); rompe(pn, co); dobladillo(pn, 0.014); prenda("pantalon", pn, 1700, lambda Q, N, h: tinte(pan(Q, N, h), "#8f8674", 0.4 * rampa(-0.03, -0.003, co(Q))), peso, "mezclilla", 0.95, n=1, sem=4)
     balones(); valvula()
-    for i, c in enumerate(LUG): elenco.BALONES[i](i, c); print("cara", i)
+    for i, c in enumerate(LUG): (mayor, menor)[i](i, c); print("cara", i)
+
+
+CARA = dict(a="#d3c4b6", b="#b09a90", frio="#8b8c9c", rojo="#94544f", mancha="#8a7078", sucio=0.12)
+
+
+def mayor(i, c):
+    """el hermano mayor: pelado, bigote, los cachetes reventados de tanto soplar"""
+    K = _C.cabeza_real(i, dict(sem=41.2, edad=0.55, gordo=1.4, nariz_ancha=1.3, boca=0.25, labios=1.2, abre_ojo=1.5, ojera=1.4, cejas=0.9, pelo_c="#1b1411", labio="#6a4448", piel=CARA, tira=SOPLA, barba=0.35, mira=(0.1, 0.15), sangre=0.3, corta=0.022), c, tris=1700)
+    _C.pelo(K, "#1b1411", largo=0.01, n=1, casco=260, sem=4, alto=-0.008)
+
+
+def menor(i, c):
+    """el chico: más flaco de cara, pelo corto, infla un solo lado y ya no cierra los ojos"""
+    K = _C.cabeza_real(i, dict(sem=43.7, edad=0.2, gordo=0.9, nariz_ancha=1.1, boca=0.45, labios=1.0, abre_ojo=1.6, ojera=1.5, cejas=0.8, pelo_c="#1b1411", labio="#6a4448", piel=CARA, tira=[SOPLA[0], SOPLA[2], ((-0.06, 0.12, 0.765), (0.024, 0.03, 0.022), (-0.012, 0.005, 0.004))], mira=(-0.2, 0.2), sangre=0.4, corta=0.022), c, tris=1700)
+    _C.pelo(K, "#1b1411", largo=0.01, n=1, casco=300, sem=7, alto=0.01)
 
 
 def zuncho(nom, c, eje, P, rmax, bn, hunde=0.0):

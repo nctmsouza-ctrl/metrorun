@@ -27,7 +27,7 @@
     <div class="bar sta"><i id="sta"></i></div>
   </div>
   <div id="skills"><div id="sks"></div></div>
-  <div id="help"><section><h3>Moverse</h3><p><span><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b></span>Mover</p><p><span><b data-t="Space">ESPACIO</b></span>Saltar; dos veces, doble salto o voltereta</p><p><span><b data-t="ShiftLeft">SHIFT</b></span>Correr a fondo</p><p><span><b data-t="KeyC">C</b></span>Deslizarse</p><p><span><b data-t="KeyZ">Z</b></span>Caminar, agacharse, normal</p><p><span><b>Rueda</b> <b data-t="KeyV">V</b></span>Cámara</p></section><section><h3>Pelear</h3><p><span><b>Clic</b> <b data-t="Digit1">1</b></span>Disparar</p><p><span><b>Clic der.</b></span>Apuntar</p><p><span><b data-t="KeyR">R</b></span>Recargar</p><p><span><b data-t="KeyX">X</b></span>Cambiar arma</p><p><span><b data-t="KeyG">G</b></span>Lanzable: mantén clic y suelta</p></section><section><h3>Sobrevivir</h3><p><span><b data-t="KeyE">E</b></span>Usar</p><p><span><b data-t="KeyH">H</b></span>Botiquín</p><p><span><b data-t="KeyF">F</b></span>Cambiar filtro (mantener)</p><p><span><b data-t="KeyL">L</b></span>Linterna</p><p><span><b data-t="KeyY">Y</b></span>Pasar munición</p></section><section><h3>Ventanas</h3><p><span><b data-t="KeyI">I</b></span>Mochila</p><p><span><b data-t="KeyM">M</b></span>Mapa</p><p><span><b data-t="KeyK">K</b></span>Habilidades y teclas</p><p><span><b data-t="KeyT">T</b></span>Ajustes</p><p><span><b>F1</b></span>Cerrar esta ayuda</p></section><p id="ayudaHab"></p><p id="ayudaMando"><b>Mando:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</p></div>
+  <div id="help"><section><h3>Moverse</h3><p><span><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b></span>Mover</p><p><span><b data-t="Space">ESPACIO</b></span>Saltar; dos veces, doble salto o voltereta</p><p><span><b data-t="ShiftLeft">SHIFT</b></span>Correr a fondo</p><p><span><b data-t="KeyC">C</b></span>Deslizarse</p><p><span><b data-t="KeyZ">Z</b></span>Caminar, agacharse, normal</p><p><span><b>Rueda</b> <b data-t="KeyV">V</b></span>Cámara</p></section><section><h3>Pelear</h3><p><span><b>Clic</b> <b data-t="Digit1">1</b></span>Disparar</p><p><span><b>Clic der.</b></span>Apuntar; con arma de golpe, mantener y soltar: golpe cargado</p><p><span><b data-t="KeyR">R</b></span>Recargar</p><p><span><b data-t="KeyX">X</b></span>Cambiar arma</p><p><span><b data-t="KeyG">G</b></span>Lanzable: mantén clic y suelta</p></section><section><h3>Sobrevivir</h3><p><span><b data-t="KeyE">E</b></span>Usar</p><p><span><b data-t="KeyH">H</b></span>Botiquín</p><p><span><b data-t="KeyF">F</b></span>Cambiar filtro (mantener)</p><p><span><b data-t="KeyL">L</b></span>Linterna</p><p><span><b data-t="KeyY">Y</b></span>Pasar munición</p></section><section><h3>Ventanas</h3><p><span><b data-t="KeyI">I</b></span>Mochila</p><p><span><b data-t="KeyM">M</b></span>Mapa</p><p><span><b data-t="KeyK">K</b></span>Habilidades y teclas</p><p><span><b data-t="KeyT">T</b></span>Ajustes</p><p><span><b>F1</b></span>Cerrar esta ayuda</p></section><p id="ayudaHab"></p><p id="ayudaMando"><b>Mando:</b> LS mover · RS cámara · A salto · B deslizar (a paso lento: caminar, agacharse) · X sprint · D-pad ↑ usar · ↓ mochila · Back mapa · Start ajustes · RT disparar · LT apuntar · RB primera o tercera persona · R3 recargar · D-pad → cambiar arma · habilidades: LB · ← · Y</p></div>
   <div id="keys" class="t"><b data-t="KeyW">W</b> <b data-t="KeyA">A</b> <b data-t="KeyS">S</b> <b data-t="KeyD">D</b> mover · <b data-t="Space">ESPACIO</b> saltar · <b data-t="ShiftLeft">SHIFT</b> correr · <b data-t="KeyE">E</b> usar · <b data-t="KeyI">I</b> mochila · <b id="teclaFiltro" data-t="KeyF">F</b> filtro · <b>F1</b> todos los controles</div>
   <div id="toast"></div>
   <div id="recogido"></div>
@@ -154,11 +154,14 @@
 <script src="js/core/dividida.js"></script>
 <script src="js/config.js"></script>
 <script src="js/config-zonas.js"></script>
+<script src="js/config-volver.js"></script>
 <script src="js/config-gente.js"></script>
 <script src="js/config-contextura.js"></script>
 <script src="js/config-tonos.js"></script>
 <script src="js/config-manos.js"></script>
 <script src="js/config-ojos.js"></script>
+<script src="js/config-caras.js"></script>
+<script src="js/config-voces.js"></script>
 <script src="js/config-primera.js"></script>
 <script src="js/config-ambiente.js"></script>
 <script src="js/config-comunidades.js"></script>
@@ -364,6 +367,8 @@
 <script src="js/juego/contextura.js"></script>
 <script src="js/juego/ojos-tabla.js"></script>
 <script src="js/juego/piel-ojos.js"></script>
+<script src="js/juego/caras-tabla.js"></script>
+<script src="js/juego/caras.js"></script>
 <script src="js/juego/gente-trama.js"></script>
 <script src="js/juego/trajes.js"></script>
 <script src="js/juego/trajes-color.js"></script>
@@ -384,11 +389,17 @@
 <script src="js/core/audio.js"></script>
 <script src="js/core/audio-lugar.js"></script>
 <script src="js/core/audio-armas.js"></script>
+<script src="js/core/audio-eco.js"></script>
 <script src="js/core/audio-muestras.js"></script>
+<script src="js/core/audio-pasos.js"></script>
+<script src="js/core/musica.js"></script>
 <script src="js/juego/estado.js"></script>
 <script src="js/core/teclas.js"></script>
 <script src="js/core/entrada.js"></script>
 <script src="js/juego/avisos.js"></script>
+<script src="js/juego/voces-boca.js"></script>
+<script src="js/juego/voces.js"></script>
+<script src="js/juego/habla.js"></script>
 <script src="js/juego/radio.js"></script>
 <script src="js/juego/ruben-radio.js"></script>
 <script src="js/juego/ruben-atento.js"></script>
@@ -399,6 +410,7 @@
 <script src="js/juego/enfermeria.js"></script>
 <script src="js/juego/taller.js"></script>
 <script src="js/juego/armas.js"></script>
+<script src="js/juego/cuerpo-cuerpo.js"></script>
 <script src="js/juego/retroceso.js"></script>
 <script src="js/juego/dano-vista.js"></script>
 <script src="js/juego/personajes-golpe.js"></script>
@@ -445,6 +457,7 @@
 <script src="js/juego/topos.js"></script>
 <script src="js/juego/conductor.js"></script>
 <script src="js/juego/calle.js"></script>
+<script src="js/juego/pendientes.js"></script>
 <script src="js/juego/tablero.js"></script>
 <script src="js/juego/intro.js"></script>
 <script src="js/juego/intro-jefes.js"></script>
@@ -509,6 +522,8 @@
 <script src="js/juego/topos-vista.js"></script>
 <script src="js/juego/conductor-vista.js"></script>
 <script src="js/juego/zonas-vista.js"></script>
+<script src="js/juego/pendientes-vista.js"></script>
+<script src="js/juego/salida.js"></script>
 <script src="js/juego/intro-vista.js"></script>
 <script src="js/juego/intro-cuadrilla.js"></script>
 <script src="js/juego/intro-cuerpos.js"></script>

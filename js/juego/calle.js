@@ -64,7 +64,7 @@ function calSaca(tipos,n,x,z,[r0,r1],lejos,{eje=null,abre=0,lvl}={}){
     if(px<WX0+12||px>WX1-12||pz<WZ0+12||pz>WZ1-12||!calVale(px,pz)||MAIPU_MAP.interiorAt(px,0.5,pz))continue;
     const y=groundYAt(px,pz),d=distJugadores(px,pz);
     if(y<-2||y>1.5||d<lejos||d<(k>24?30:1e9)&&!calOculto(px,y,pz)||eOverlap({r:1.1,h:2.2,y},px,pz))continue;
-    const e=spawnZombieAt(pesTurno(tipos[i%tipos.length]),px,pz,{lvl});
+    const e=spawnZombieAt(pesTurno(tipos[i%tipos.length],i),px,pz,{lvl});
     if(e){e.home={x,z};e.leash=140;L.push(e);break;}
   }
   return L;

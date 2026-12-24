@@ -28,6 +28,7 @@ function redMisiones(mi,me){
   }
   if(mi.resc)rescRed(mi.resc);
   if(mi.zona)Object.assign(ZONV.p,mi.zona);
+  if(mi.pend)Object.assign(PENV.p,mi.pend);
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
   if(mi.filtro)filRed(mi.filtro);
@@ -42,6 +43,7 @@ function misionSuceso(m,e){
   if(m==="calle"){calSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="resc"){rescSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="zona"){zonaSuceso({...e,mio:e.j===red.id});return;}
+  if(m==="pend"){pendSuceso({...e,mio:e.j===red.id});return;}
   if(m==="conductor"){conSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="senal"){senSuceso({...e,mio:e.j===red.id,xp:e.xp&&e.xp[red.id]});return;}
   if(m==="caceria"){cazSuceso({...e,mio:e.j===red.id});return;}

@@ -105,12 +105,14 @@ function gestoManos(K,fp){
   // del cinto al brazo, por un arco
   const u=GES.lleva;G.C.set(...F.cinto);_gesMano(G.qc,G.y.set(...F.cintoDedos).normalize().clone(),_gesOrto(G.x.set(-1,0,0),G.y.set(...F.cintoDedos).normalize()).clone(),true);
   G.C.lerp(G.P,u);G.C.y+=0.05*Math.sin(Math.PI*u);G.qc.slerp(G.q,u);
-  const W=G.W.copy(K.agI).applyQuaternion(G.qc).multiplyScalar(-1).add(G.C);let S;
+  const W=G.W.copy(K.agI).applyQuaternion(G.qc).multiplyScalar(-1).add(G.C);let S,H=T;
   if(fp){ // el hombro no se ve: se pone donde el brazo sale de cuadro casi estirado, detrás del antebrazo
     G.y.set(0,1,0).applyQuaternion(G.qc);G.z.set(...AGARRE.FP.dL).normalize();G.y.lerp(G.z,1-(1-F.sigue)*u).normalize();S=G.S.copy(W).addScaledVector(G.y,1.93*L);
-    S=I.sh.position.lerp(S,w);}
+    // mirando abajo sí se ve: sale del de verdad y esquiva el tronco
+    const m=_fpMarco(K);if(m&&cam.pitch>0){H=m.T;const B=AGARRE.FP.baja,v=suave((cam.pitch-B[0])/(B[1]-B[0]));if(v>0){const d=W.distanceTo(m.S),R=2*L*0.97;G.y.copy(m.S);if(d>R)G.y.lerp(W,(d-R)/d);S.lerp(G.y,v);}}
+    S=I.sh.position.lerp(S,w);Q.gr=1.6;}
   else S=_hombro(K,I,-1,W,{},G.S);
-  const r2=_brazoIK(T,S,W,G.qc,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.gesFi);K.gesFi=r2[0];_brazoPone(I,w);
+  const r2=_brazoIK(H,S,W,G.qc,fp?AGARRE.POLO.fpL:AGARRE.POLO.L,K.gesFi);K.gesFi=r2[0];_brazoPone(I,w);
   if(K.mano){K.mano.L.w*=1-w;MANOS.pide(K,-1,u<0.15?"abierta":venda?"rollo":"puno",w);}
   _gesObjeto(K,w>0.3&&u>0.03,fp);
   G.m.K=K;G.m.falta=Math.max(0,W.distanceTo(S)-2*L*0.999);G.m.pen=r2[3];G.m.mun=r2[1];

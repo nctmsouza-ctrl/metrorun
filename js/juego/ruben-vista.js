@@ -27,7 +27,7 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
       m.frustumCulled=false;m.castShadow=m.receiveShadow=true;this.malla=m;
       this.largo={a:B.elR.position.length(),b:B.wrR.position.length()};
       this.cosas();this.ajusta();
-      return Promise.all([g.userData.lista,tramaPone(g,undefined,true)]).then(()=>{this.raiz.add(typeof conLOD==="function"?conLOD(m):m);this.listo=true;this.pose(0);});
+      return Promise.all([g.userData.lista,tramaPone(g,undefined,true)]).then(()=>{this.raiz.add(typeof conLOD==="function"?conLOD(m):m);rubenBoca(m);this.listo=true;this.pose(0);});
     }).catch(e=>console.warn("rubén: "+e.message)));
   },
 
@@ -139,6 +139,8 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
     if(S.ev==="ceniza"&&!S.llega){const w=Math.max(0,Math.sin(q*S.dur*11))*(q<0.6);_.qR.multiply(_.g.setFromAxisAngle(new THREE.Vector3(0,0,1),-0.22*w));R0[1]+=0.006*w;} // golpecitos con el pulgar para botar la ceniza
     if(S.ev==="bota"&&!S.llega){cab[0]+=0.05*Math.sin(Math.min(1,q*2.5)*Math.PI);}
     cab[1]+=0.06*Math.sin(t*0.37);cab[0]+=0.02*Math.sin(t*0.53); // mira alrededor
+    rubenHabla(dt,S,R0,L0,_.qR,_.qL,cab,pe); // conversando (habla.js)
+    if(this.malla.morphTargetInfluences)this.malla.morphTargetInfluences[0]=this.habla?this.habla.a:0;
     // torso y cabeza
     const o=this.ori("hips");B.hips.position.set(o[0]+cd[3]+0.008*Math.sin(t*0.3),o[1]+cd[4]+0.002*br,o[2]+cd[5]);
     B.hips.rotation.set(cd[0],cd[1]+0.03*Math.sin(t*0.3),cd[2]+0.015*Math.sin(t*0.3));
@@ -240,6 +242,6 @@ const RUBEN={raiz:null,pide:null,t:0,h:null,listo:false,
     if(!this.raiz)return;
     if(!this.pide)this.trae();
     if(!this.listo)return;
-    this.t+=Math.min(dt,0.1);this.pose(Math.min(dt,0.1));
+    this.t+=Math.min(dt,0.1)*rubenRitmo();this.pose(Math.min(dt,0.1));
   }
 };

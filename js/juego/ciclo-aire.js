@@ -9,10 +9,10 @@ const ciclo={
   inf:null,                    // mi infección [avance, freno], como la manda el servidor (infeccion-vista.js)
   comp:new Set(),              // compresores gastados en esta salida
   alijo:{stock:{},cart:[],sacado:0,nivel:0},  // ver las reglas en red-ciclo.js
-  salida:null,                 // {xp, peso, ref}: con qué se salió, para el bono y los avisos
+  salida:null,                 // {xp, peso, ref, t, k, p, stock}: con qué se salió, para el bono, los avisos y el cierre (salida.js)
   aviso:0,nivel:0,calla:0,tGuardar:10
 };
-const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire)});
+const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.aire),t:0,k:prog.kills,p:(ciclo.alijo.pend||[]).length,stock:backpack.exportState().stock});
 function xpTotal(){let n=prog.xp;for(let l=1;l<prog.lvl;l++)n+=need(l);return n;}
 // la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta de nuevo
 function cicloEmpezar(continuar){
@@ -65,10 +65,7 @@ function cicloSalir(){
 }
 function cicloLlegar(){
   if(INT.corrio&&INT.lleg<0)return; // la primera vez, en la intro: lo reciben otros
-  const s=ciclo.salida,B=CONFIG.base.bonoRegreso,kg=Math.max(0,backpack.weight()-s.peso);
-  const bono=aireTotal(ciclo.aire)/s.ref>=B.aireMinimo?Math.round(Math.max(0,xpTotal()-s.xp)*B.xp):0;
-  if(bono)addXP(bono);
-  toast("DE VUELTA EN PM-01 · "+kilos(kg)+" TRAÍDOS"+(bono?" · +"+bono+" XP POR VOLVER CON AIRE":""),"#83ffd7");
+  salidaCierra(ciclo.salida); // el bono, la racha y lo que se ve al volver
   cicloGuardar();
 }
 const kilos=k=>k.toFixed(1).replace(".",",")+" KG";
@@ -109,7 +106,8 @@ function soltarBolsa(){
   for(const r in R)if(R[r]&&!queda.has(R[r])){lleva[r]=R[r];R[r]=null;}
   if(d.equippedArmor)lleva.chaleco=d.equippedArmor;
   for(const id of mias)if(!R[ARMAS[id].ranura])R[ARMAS[id].ranura]=id; // en la ranura que quedó vacía, la suya
-  ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos,carga,puesto:lleva}:null; // una sola: la anterior se pierde
+  ciclo.bolsa=suelto.length?{x:st.x,y:st.y,z:st.z,stock:suelto,cart:ciclo.aire.repuestos,carga,puesto:lleva,racha:prog.sal.r}:null; // una sola: la anterior se pierde
+  rachaPierde();
   ciclo.aire.repuestos=cart;
   mochilaPoner(puesto,B.piezas,R);
   ponerBolsa();
@@ -132,8 +130,9 @@ function recogerBolsa(){
   mete();
   b.carga=(b.carga||[]).filter(([id,n])=>{if(!backpack.quantity(id))return true;backpack.cargar(id,n);return false;});
   if(queda.length)mete(); // al cargar las armas se hizo lugar para más balas
+  if(b.racha)rachaVuelve(b);
   if(queda.length)b.stock=queda;else ciclo.bolsa=null;
-  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA",queda.length?"#ffb347":"#83ffd7",queda.length>0);
+  toast(queda.length?"NO TE CABE TODO · EL RESTO SIGUE EN LA BOLSA":"MOCHILA RECUPERADA"+(prog.sal.r?" · RACHA DE "+prog.sal.r:""),queda.length?"#ffb347":"#83ffd7",queda.length>0);
   ponerBolsa();
   cicloGuardar();
 }

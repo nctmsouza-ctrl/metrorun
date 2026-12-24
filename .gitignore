@@ -21,3 +21,5 @@ modelos/radio/
 # audios de ElevenLabs de Matías: originales y preparados (tools/sonidos.py). El repositorio es público y no se reparten sueltos
 sonidos mobs/
 modelos/sonidos/
+# voces de Catalina, Rubén y Nacho hechas con ElevenLabs (tools/voces/): igual, viven en el PC de Matías
+modelos/voces/

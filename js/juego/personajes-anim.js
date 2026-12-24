@@ -328,7 +328,7 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
    TJ.coatZ=-s.bank*0.5+turnLag*0.7+0.07*spW*Math.sin(s.phase-0.65)+0.03*Math.sin(t*2.4);
    TJ.antX=-(0.18*spW+0.16*spW*Math.sin(ph2-1.15))+vyLag*1.1-accLag*0.9+0.04*Math.sin(t*3.1);
    TJ.antZ=-s.bank*0.75+turnLag*0.95+0.12*spW*Math.cos(s.phase-0.85)+0.05*Math.cos(t*2.7);}
-  poseCaido(s,hv,dt,K);
+  hablaPose(s,hv,K);poseCaido(s,hv,dt,K);
   TJ.knL=Math.min(TJ.knL,2.6);TJ.knR=Math.min(TJ.knR,2.6); // lo que suma un corte no dobla la rodilla más allá del talón contra el muslo
   const k=1-Math.exp(-(air?16:(hv>0.8&&!s.sliding&&s.skidT<=0?48:24))*dt);
   const ks=1-Math.exp(-10*dt);
@@ -440,12 +440,7 @@ function brazosArma(s,hv,K){
   const alza=clamp(K.alza||0,-0.9,0.9),r=K.recargando||0;
   K.apuntaT=(s.aimT>0||K.carga)&&I.tipo!=="golpe"&&!r?1:0;
   K.llevaT=1;
-  if(K.golpeK>0&&I.tipo==="golpe"){ // golpe: levanta, cruza y vuelve
-    const u=K.golpeK,up=u<0.3?u/0.3:0,ba=u>=0.3?Math.min(1,(u-0.3)/0.3):0;
-    TJ.shRX=u<0.3?lerp(0.6,2.5,up):lerp(2.5,0.5,ba);TJ.elR=u<0.3?1.1:lerp(1.0,0.15,ba);TJ.shRZ=u<0.3?0.45:lerp(0.35,-0.6,ba);
-    TJ.chRY+=u<0.3?-0.5*up:lerp(-0.5,0.55,ba);TJ.hdRY-=u<0.3?-0.4*up:lerp(-0.4,0.4,ba);TJ.chRX-=0.2*ba;
-    return;
-  }
+  if(K.golpeK>0&&I.tipo==="golpe"){golpeTP(TJ,K);return;} // cada golpe con su gesto (cuerpo-cuerpo.js)
   if(K.apuntaT){
     if(!s.sliding){TJ.hdRX=alza*0.5;}
     if(I.tipo==="una"){

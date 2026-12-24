@@ -21,13 +21,13 @@ RAD = {1: (0.0125, 0.0105, 0.0098), 2: (0.0098, 0.0088, 0.0078), 3: (0.0098, 0.0
 
 # g: grosor del guante (m) · base: color claro y neutro (el juego lo tiñe) · palma/yema: refuerzos (color, material) · nud: protección de nudillos · correa · hilo
 ESTILOS = {
-    "piel": dict(g=0.0, mat="piel", base="#f2e9e4"),
-    "cuero": dict(g=0.0013, mat="cuero", base="#e8e2da", palma=("#a89a8c", "cuero"), yema=("#a89a8c", "cuero"), nud="acolchado", correa=("#8a7c70", "cuero"), hilo="#fff6dc", arruga=0.0007),
-    "obra": dict(g=0.0015, mat="tela", base="#e9e4d8", palma=("#9a8468", "cuero"), yema=("#9a8468", "cuero"), nud="concha", correa=("#4a4c50", "nailon"), hilo="#fff6dc", arruga=0.0006),
-    "nitrilo": dict(g=0.0004, mat="nitrilo", base="#f0f3f5", arruga=0.0005),
-    "tecnico": dict(g=0.0008, mat="nailon", base="#dcdfe3", palma=("#8d9196", "goma"), yema=("#8d9196", "goma"), nud="costilla", correa=("#6a6e74", "nailon"), hilo="#ffffff", arruga=0.0005),
-    "pintor": dict(g=0.0012, mat="tela", base="#e4e4e4", palma=("#8c8f94", "goma"), yema=("#8c8f94", "goma"), nud="acolchado", correa=("#6a6c70", "nailon"), hilo="#ffffff", arruga=0.0007),
-    "fino": dict(g=0.0007, mat="cuero", base="#dedcda", nud="costilla", correa=("#8d8a88", "cuero"), hilo="#c9c6c2", arruga=0.0005),
+    "piel": dict(g=0.0, mat="piel", base="#d9cbc3"),   # no más clara: el tinte solo oscurece, y uñas y palma tienen que quedar más claras que el dorso
+    "cuero": dict(g=0.0013, mat="cuero", base="#e8e2da", palma=("#a89a8c", "cuero"), yema=("#a89a8c", "cuero"), nud="acolchado", correa=("#8a7c70", "cuero"), hilo="#fff6dc", arruga=0.0011),
+    "obra": dict(g=0.0015, mat="tela", base="#e9e4d8", palma=("#9a8468", "cuero"), yema=("#9a8468", "cuero"), nud="concha", correa=("#4a4c50", "nailon"), hilo="#fff6dc", arruga=0.0010),
+    "nitrilo": dict(g=0.0004, mat="nitrilo", base="#e4e8ea", arruga=0.0007),
+    "tecnico": dict(g=0.0008, mat="nailon", base="#dcdfe3", palma=("#8d9196", "goma"), yema=("#8d9196", "goma"), nud="costilla", correa=("#6a6e74", "nailon"), hilo="#ffffff", arruga=0.0008),
+    "pintor": dict(g=0.0012, mat="tela", base="#e4e4e4", palma=("#8c8f94", "goma"), yema=("#8c8f94", "goma"), nud="acolchado", correa=("#6a6c70", "nailon"), hilo="#ffffff", arruga=0.0011),
+    "fino": dict(g=0.0007, mat="cuero", base="#dedcda", nud="costilla", correa=("#8d8a88", "cuero"), hilo="#c9c6c2", arruga=0.0009),
 }
 
 
@@ -128,21 +128,45 @@ def hacer(estilo, salida):
             if v.normal.x > 0.2: v.co += Vector((1, 0, 0)) * 0.0034 * ss(0.0, 0.45, protec(v.co))
     # malla fina: subdividida, con pliegues, costuras y refuerzos en relieve
     alta = L._evalua(bm.copy(), [("SUBSURF", dict(levels=3, render_levels=3))]); alta.normal_update()
+    def una(res, u, lat):   # uña: 1 al centro, 0 en el borde, negativo afuera
+        a = max(abs(res - 0.0068) / 0.0066, abs(lat) / 0.74); return 1 - a if u < -0.35 else -1
+    def pliegue(p):   # quiebres del guante: angostos, en diagonal, que nacen y mueren
+        w = p.z * 120 + p.y * 46 * noise.noise(p * 14)   # atraviesan la mano, con algo de caída hacia un lado
+        q = Vector((p.x * 14, p.y * 17, w)); a = max(0.0, 1 - abs(noise.noise(q)) * 4.0); hay = ss(-0.05, 0.4, noise.noise(p * 30 + Vector((9, 2, 4))))
+        return ar * -0.9 * a * a * hay
+    def vena(p):
+        z = (zm - p.z); m = 0.0
+        for y0, a, s in ((0.004, 0.006, 1.0), (-0.012, 0.005, 2.6), (0.018, 0.004, 4.1)):
+            y = MUN.y + y0 * (1 + z * 6) + a * math.sin(z * 75 + s) + 0.002 * noise.noise(Vector((z * 60, s, 0))); m = max(m, math.exp(-((p.y - y) / 0.0013) ** 2) * ss(-0.03, 0.0, z) * ss(0.075, 0.055, z))
+        return m
     def relieve(p, n):
         d, f, res, u, lat, e = Z.dedo(p); k = 0.0; enD = e < 1.9 and p.z < Z.nud[3].z - 0.004 or d == 1 and e < 1.5 and f > 0.6
         dorso = u < -0.2 if enD else n.x > 0.2
         if enD:
             j = round(f); w = math.exp(-((f - j) / 0.15) ** 2) if 1 <= j <= 2 else 0.0
             if piel:
-                if dorso: k -= 0.00028 * w * (0.5 + 0.5 * math.sin((f - j) * 95 + 2.5 * noise.noise(p * 150)))       # arrugas del dorso del dedo
-                else: k -= 0.0006 * sum(math.exp(-((f - j - o) / 0.022) ** 2) for o in (-0.035, 0.045)) if 1 <= j <= 2 else 0.0   # pliegues de la palma
+                if dorso: k += 0.0005 * w - 0.00085 * w * (0.5 + 0.5 * math.sin((f - j) * 62 + 2.5 * noise.noise(p * 150))) ** 2       # arrugas del dorso del dedo
+                else: k -= 0.0009 * sum(math.exp(-((f - j - o) / 0.022) ** 2) for o in (-0.035, 0.045)) if 1 <= j <= 2 else 0.0   # pliegues de la palma
             else:
                 k += ar * w * math.sin((f - j) * 48 + 2.2 * noise.noise(p * 110)) * (0.55 if dorso else 1.0)
                 if hilo: k -= 0.0005 * math.exp(-((abs(lat) - 0.86) / 0.06) ** 2) * (d > 1)                             # costura por los costados
                 if S.get("yema"): k -= 0.0005 * math.exp(-((res - 0.019) / 0.0011) ** 2) - 0.0002 * (res < 0.019)
+                un = una(res, u, lat)
+                if un > 0: k += 0.00045 * ss(0.0, 0.35, un)                                                         # la uña sobresale y tiene su surco alrededor
+                elif un > -0.28: k -= 0.0005 * ss(-0.28, -0.06, un)
         else:
-            if piel: k -= 0.0002 * abs(noise.noise(Vector((p.x * 60, p.y * 260, p.z * 70)))) * (n.x > 0.1)
-            else: k += ar * 0.9 * noise.noise(Vector((p.x * 40, p.y * 50, p.z * 170)))
+            if piel and n.x > 0.05:   # dorso: tendones hacia cada nudillo, venas que serpentean entre ellos y piel floja
+                q = ss(0.05, 0.4, n.x); k -= 0.0002 * abs(noise.noise(Vector((p.x * 60, p.y * 260, p.z * 70))))
+                for d2 in range(2, 6):
+                    c = Z.nud[d2]; t = (zm - p.z) / (zm - c.z)
+                    if -0.1 < t < 1.1: k += q * 0.0008 * math.exp(-((p.y - (MUN.y + (c.y - MUN.y) * (0.25 + 0.75 * t))) / 0.0021) ** 2) * ss(-0.1, 0.25, t) * ss(1.1, 0.8, t)
+                    k += q * 0.0008 * math.exp(-((p.y - c.y) / 0.006) ** 2 - ((p.z - c.z) / 0.006) ** 2)
+                k += q * 0.00055 * vena(p)
+            elif not piel:
+                k += ar * 0.7 * noise.noise(Vector((p.x * 40, p.y * 50, p.z * 170))) + pliegue(p)
+                if estilo in ("nitrilo", "fino") and n.x > 0.05:   # guante delgado: se marcan los tendones
+                    for d2 in range(2, 6):
+                        c = Z.nud[d2]; t = (zm - p.z) / (zm - c.z); k += 0.0005 * math.exp(-((p.y - (MUN.y + (c.y - MUN.y) * (0.25 + 0.75 * t))) / 0.0024) ** 2) * ss(0.05, 0.3, t) * ss(1.1, 0.8, t)
             if hilo and n.x > 0.2:
                 for dy in (-0.5, 0.5): k -= 0.0005 * math.exp(-((p.y - (Z.nud[3].y + Z.nud[4].y) / 2 - dy * 0.028) / 0.0011) ** 2) * ss(zm - 0.02, zm - 0.035, p.z)   # nervaduras del dorso
         if S.get("nud") in ("acolchado", "concha"): k -= 0.0007 * math.exp(-((protec(p) - 0.08) / 0.05) ** 2) * (n.x > 0)
@@ -158,13 +182,16 @@ def hacer(estilo, salida):
         d, f, res, u, lat, e = Z.dedo(p); enD = e < 1.9 and p.z < Z.nud[3].z - 0.004 or d == 1 and e < 1.5 and f > 0.6; c, m = base, S["mat"]
         if piel:
             j = round(f); r = 0.0
-            if enD: r = 0.5 * ss(0.016, 0.004, res) + (0.45 * math.exp(-((f - j) / 0.16) ** 2) if 1 <= j <= 2 else 0)
-            r = max(r, 0.4 * ss(0.0, 0.5, protec(p)));
-            c = mezcla(c, "#e0a48c", 0.55 * r + 0.22 * (ss(-0.1, 0.5, u) if enD else ss(0.2, -0.6, n.x))); c = mezcla(c, "#b98f7a", 0.22 * max(0, noise.noise(p * 38)))
-            c = mezcla(c, "#5a4a3c", 0.5 * ss(0.15, 0.6, noise.noise(p * 24 + Vector((4, 1, 7)))) + 0.10)                 # mugre
-            if enD and res < 0.0145 and u < -0.62 and abs(lat) < 0.74:                                                # uña, con tierra en el borde
-                c = mezcla("#f6d9cc", "#6b5a4a", ss(0.0028, 0.0012, res) * 0.8); m = "silicona"
-                if res > 0.0128 or abs(lat) > 0.69: c = mezcla(c, "#7a4a3a", 0.5)
+            if enD: r = 0.45 * ss(0.016, 0.004, res) + (0.8 * math.exp(-((f - j) / 0.13) ** 2) if 1 <= j <= 2 and u < 0.2 else 0)
+            r = max(r, 0.75 * ss(0.0, 0.5, protec(p))); pal = ss(-0.1, 0.5, u) if enD else ss(0.1, -0.5, n.x)
+            c = mezcla(c, "#b9705c", 0.55 * r); c = mezcla(c, "#f6dccd", 0.62 * pal); c = mezcla(c, "#a88270", 0.3 * max(0, noise.noise(p * 38)))
+            if enD and 1 <= j <= 2 and u < 0: c = mezcla(c, "#7a4a3c", 0.4 * math.exp(-((f - j) / 0.1) ** 2) * (0.5 + 0.5 * math.sin((f - j) * 62 + 2.5 * noise.noise(p * 150))) ** 2)
+            if not enD and n.x > 0.1: c = mezcla(c, "#8a8290", 0.38 * vena(p))                                          # sangre azulada bajo la piel
+            c = mezcla(c, "#5a4a3c", 0.4 * ss(0.15, 0.6, noise.noise(p * 24 + Vector((4, 1, 7)))) + 0.06)                 # mugre
+            un = una(res, u, lat) if enD else -1
+            if un > 0:                                                                                                # uña, con la punta más clara y tierra en el borde
+                c = mezcla("#ffe6da", "#f7ead8", ss(0.0026, 0.0016, res)); c = mezcla(c, "#6b5a4a", 0.7 * ss(0.0011, 0.0003, res)); c = mezcla(c, "#fff4ea", 0.6 * ss(0.0108, 0.0122, res)); m = "silicona"
+            elif un > -0.2: c = mezcla(c, "#7a4236", 0.65)
             return (*c[:3], m)
         punt = math.sin((res if enD else p.y + p.z) * 2100) > -0.2
         if enD:
@@ -180,6 +207,9 @@ def hacer(estilo, salida):
         elif S.get("nud") == "acolchado" and q > 0.1: c = mezcla(c, "#000000", 0.12)
         if S.get("nud") in ("concha", "acolchado") and 0.03 < q < 0.12: c = mezcla(c, "#000000", 0.4)
         elif hilo and S.get("nud") == "acolchado" and 0.15 < q < 0.2 and punt: c = hexc(hilo)
+        roce = max(ss(0.12, 0.6, protec(p)) if n.x > 0.2 else 0.0, 0.8 * math.exp(-((f - round(f)) / 0.12) ** 2) if enD and 1 <= round(f) <= 2 and u < -0.3 else 0.0)
+        if m not in ("goma", "metal"): c = mezcla(c, "#ffffff" if estilo != "nitrilo" else "#ffe2d2", (0.3 + 0.25 * noise.noise(p * 160)) * roce)   # nudillos rozados; en el de nitrilo, estirado, se adivina la piel
+        c = mezcla(c, "#2a241e", min(0.22, 200 * max(0.0, -pliegue(p))) if not enD else 0.0)                              # tierra en los quiebres
         c = mezcla(c, "#4a4038", 0.42 * ss(0.05, 0.55, noise.noise(p * 21 + Vector((1, 5, 3)))) + 0.25 * ss(0.02, 0.0, res) * enD)   # mugre y yemas usadas
         return (*c[:3], m)
     bmesh.ops.triangulate(bm, faces=bm.faces[:]); bm.normal_update()

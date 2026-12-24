@@ -25,7 +25,7 @@ function trajeCarga(voc,n){
   const c=trajeClave(voc,n);
   if(cuerpoEntero(voc))return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("p_"+voc).then(()=>{ // su ropa viene entera en el cuerpo: solo se ensancha igual que con los trajes
     const g=TRAJE.geo[c]=geoPiel(voc),M=g.userData.extras.cuerpo,P=_trajeEnsancha(g,M),C=CONFIG.contextura[voc];
-    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}g.computeBoundingSphere();matPiel(g);
+    if(C)g.userData.cuerpo=contexturaPone(g,P,M,C);else{g.setAttribute("position",new THREE.BufferAttribute(P,3));g.userData.cuerpo=M;}caraPone(g,voc);peloPone(g,voc);g.computeBoundingSphere();matPiel(g);
     return Promise.all([g.userData.lista,tramaPone(g,undefined,!esGente(voc),voc)]).then(()=>{g.userData.ok=true;});
   }).catch(e=>{delete TRAJE.pedido[c];console.warn("cuerpo entero "+voc+": "+e.message);throw e;}));
   return TRAJE.pedido[c]||(TRAJE.pedido[c]=_trajeArchivo("t_"+voc+"_"+n).then(()=>{

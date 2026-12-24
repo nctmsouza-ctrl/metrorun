@@ -24,8 +24,9 @@ CONFIG.pesadillas={
     manoteo:{vida:1,vel:4.2,anda:1.6,giro:7,r:0.4,h:0.95,blanco:0.6,xp:2,kb:0.8,debil:2,ver:26,pausa:[1,1.6],
       tintinea:1.1,manotea:0.42,lanza:8.5,llega:1.6,dano:0.6,huye:7.6,sube:6,altoMax:16,dura:16,lejos:60}
   },
-  tope:{atrasado:3,sirena:1,jauria:1,polillas:2,balon:2,dearriba:3,manoteo:2}, // máximo por campamento (la jauría cuenta por manada)
-  nocturnas:["jauria","polillas"],deDia:"atrasado", // las nocturnas, de día, se cambian por esta
+  tope:{apretados:3,atrasado:3,sirena:1,jauria:1,polillas:2,balon:2,dearriba:3,manoteo:2}, // máximo por campamento (la jauría cuenta por manada)
+  relleno:["atrasado","manoteo","dearriba","apretados","balon"], // si todas las del campamento llegaron a su máximo, sale la que menos haya de estas (antes eran siempre Apretados)
+  nocturnas:["jauria","polillas"],deDia:["atrasado","manoteo","dearriba"], // las nocturnas, de día, se cambian por una de estas (según el lugar)
   corta:["frenada","patea","maletin","silba","alza","zarpa","agacha","forma","tintinea"], // avisos que se cortan al aturdirla
   empujaMax:14,
   angosto:{r:0.3,dura:2.5,desde:40,cuales:["apretados","atrasado","sirena","dearriba","polillas","manoteo"]}, // las que caben de lado por una puerta de una hoja (m de medio cuerpo, s que sigue así, m a la presa). El Balón y las grandes no: de esas sí protege una pieza
@@ -40,7 +41,7 @@ const pesD=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
 const pesHora=()=>redMundo?sudarioHora(redMundo)[0]:CICLO.ahora();
 const pesNoche=()=>CICLO.en(pesHora()).noche;
 // qué sale de verdad a esta hora
-const pesTurno=v=>PES.nocturnas.includes(v)&&pesNoche()<0.45?PES.deDia:v;
+const pesTurno=(v,s=0)=>PES.nocturnas.includes(v)&&pesNoche()<0.45?PES.deDia[s%PES.deDia.length]:v;
 function pesPoner(e,acc){const a=e.pes;a.antes=a.acc;a.acc=acc;a.t=0;a.n++;a.ya=null;if(!SIN_DIBUJO)pesSuena(e);}
 function pesListo(e){const C=PES_T[e.pes.k];e.pes.pausa=simRR(...C.pausa);pesPoner(e,"anda");}
 
@@ -139,12 +140,13 @@ function pesAnda(e,a,dt,C){
 }
 
 /* ---- aparecer ---- */
-// cuál sale en el lugar "slot" de un campamento: de noche o de día, y sin pasarse del máximo de cada una
+// cuál sale en el lugar "slot" de un campamento: de noche o de día, sin pasarse del máximo de cada una y prefiriendo la que menos hay, para que no se repitan
 function pesElige(c,slot){
-  const P=c.pool,hay=k=>c.slots.reduce((n,s)=>n+(s&&s.jx===k&&!s.owner),0);
+  const P=c.pool,hay=k=>c.slots.reduce((n,s)=>n+(s&&s.jx===k&&!s.owner),0),L=[];
   if(!slot&&PES_T[P[0]].grande&&!hay(P[0]))return P[0]; // el foco de una grande siempre la tiene
-  for(let i=0,d=simRnd()*P.length|0;i<P.length;i++){const k=pesTurno(P[(slot+d+i)%P.length]);if(hay(k)<(PES.tope[k]||99))return k;}
-  return"apretados";
+  for(let i=0;i<P.length;i++){const k=pesTurno(P[i],slot+i);if(!L.includes(k))L.push(k);}
+  const menos=(L,tope)=>{let b=null,bn=1e9;for(let i=0,d=simRnd()*L.length|0;i<L.length;i++){const k=L[(d+i)%L.length],n=hay(k);if((!tope||n<(PES.tope[k]||99))&&n<bn){b=k;bn=n;}}return b;};
+  return menos(L,true)||menos(PES.relleno,false);
 }
 function pesPrepara(e){
   const k=e.zm.jx,C=PES_T[k];Object.assign(e,{jx:k,r:C.r,h:C.h,blanco:C.blanco,kbRes:C.kb,xpMul:C.xp,vision:C.ver,announced:true,prisa:simRR(0.93,1.07),alert:0,caja:C.caja,grande:C.grande});if(C.jefe){e.isBoss=true;e.name=C.jefe;} // con barra de vida

@@ -80,7 +80,7 @@ const SFX_COMUN={seco:[["r",0,0.018,3400,"bandpass",5,0.12,2600],["t",0,900,500,
 /* ---- la salida de las armas: satura un poco (da cuerpo) y manda una parte al eco del lugar ---- */
 let AUD_ARM=null;
 // eco de mentira: [largo en s, qué tan apagado (0 a 1), rebotes sueltos [s, volumen]]
-const ECOS={calle:[1.5,0.82,[[0.11,0.5],[0.19,0.34],[0.31,0.26],[0.47,0.15]]],interior:[0.6,0.45,[[0.012,0.6],[0.027,0.45]]],tunel:[2.4,0.7,[[0.05,0.5],[0.13,0.42],[0.26,0.3]]]};
+const ECOS={calle:[1.5,0.82,[[0.11,0.5],[0.19,0.34],[0.31,0.26],[0.47,0.15]]],interior:[0.6,0.45,[[0.012,0.6],[0.027,0.45]]],pasillo:[1.1,0.5,[[0.009,0.7],[0.021,0.6],[0.038,0.5],[0.061,0.4],[0.09,0.3]]],sala:[1.9,0.62,[[0.03,0.45],[0.062,0.4],[0.11,0.3]]],abierto:[1.2,0.86,[[0.21,0.35],[0.43,0.2]]],tunel:[2.4,0.7,[[0.05,0.5],[0.13,0.42],[0.26,0.3]]]};
 function _ecoBuffer([largo,apaga,rebotes]){
   const sr=AC.sampleRate,n=Math.floor(sr*largo),b=AC.createBuffer(2,n,sr);
   for(let c=0;c<2;c++){
@@ -100,8 +100,8 @@ function _armSalida(){
   return AUD_ARM;
 }
 // dónde está quien escucha
-const armLugar=()=>typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"?"tunel":typeof inInt!=="undefined"&&inInt?"interior":"calle";
-const ECO_VOL={calle:0.9,interior:1,tunel:1.3};
+const armLugar=()=>typeof escenas!=="undefined"&&escenas?.current==="metro-pm01"?"tunel":ECO.lugar;
+const ECO_VOL={calle:0.9,abierto:0.6,interior:1,pasillo:1.25,sala:1.2,tunel:1.3};
 // toca una lista de capas en un destino. v: volumen · j: tono
 function _armCapas(capas,v,j,destino){
   const t0=AC.currentTime,az=q=>1+(Math.random()-0.5)*q;

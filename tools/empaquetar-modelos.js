@@ -2,7 +2,7 @@
 // los cargue también abriendo index.html con doble clic (file:// no permite leer archivos con fetch).
 // Los .glb quedan intactos (son los originales de Blender); lo que se comprime es solo la copia que va en modelos.js:
 // malla con tools/modelos-codec.js, versiones livianas con tools/modelos-lod.js y texturas en AVIF con ffmpeg (quedan guardadas en modelos/.cache).
-// Uso: npm run modelos   (después de regenerar un .glb con Blender; ver tools/blender/)
+// Uso: npm run modelos [nombre ...]   (después de regenerar un .glb con Blender; ver tools/blender/)
 // modelos/ está en .agentignore: las IA no deben leer ese archivo (son datos, no código).
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), { spawnSync } = require('child_process');
 const { comprime, cvmAbre, CVM } = require('./modelos-codec'), { livianas } = require('./modelos-lod');
@@ -71,8 +71,11 @@ module.exports = { empaca, avif }; // los trajes usan lo mismo: tools/empaquetar
 if (require.main === module) {
 const glbs = fs.readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), suma = { malla: 0, img: 0 };
 let out = '/* generado por tools/empaquetar-modelos.js: no editar ni leer (datos base64) */\nwindow.MODELOS_GLB={\n';
+// con nombres (npm run modelos mano_piel): solo esos; los demás conservan su línea
+const solo = process.argv.slice(2).filter(a => !a.startsWith('-')), antes = solo.length ? new Map(fs.readFileSync(path.join(dir, 'modelos.js'), 'utf8').split('\n').filter(l => /^"\w+":"/.test(l)).map(l => [l.slice(1, l.indexOf('"', 1)), l])) : null;
 for (const f of glbs) {
-  const n = f.replace(/\.glb$/, ''), r = empaca(n); suma.malla += r.malla; suma.img += r.img;
+  const n = f.replace(/\.glb$/, ''); if (antes && !solo.includes(n) && antes.has(n)) { out += antes.get(n) + '\n'; continue; }
+  const r = empaca(n); suma.malla += r.malla; suma.img += r.img;
   if (process.argv.includes('-v')) console.log(n, 'malla ' + r.malla, 'texturas ' + r.img, 'triángulos ' + r.nt, r.lods.join('/'));
   out += JSON.stringify(n) + ':"' + r.sale.toString('base64') + '",\n';
 }

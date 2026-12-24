@@ -606,33 +606,34 @@ const CONFIG = {
      mov: cuánto empeora al moverse (0 nada · 0.1 mucho; los que piden estar quieto). El retroceso sale de "retroceso", más abajo
      vel: proyectil que vuela, en m/s (sin vel: bala instantánea) | caida: gravedad del proyectil | alcance: m
      ruido: m hasta donde la oyen los enemigos | peso: kg | voc: vocaciones afines, parten con ella | afin: afines, pero no parten con ella
+     danoDuelo: el que hace contra otro jugador, si es distinto (tools/tester/armas.js dice cuántos tiros y segundos pide cada una por criatura)
      pasos: s de la recarga en que saca lo vacío, mete lo nuevo y cierra: ahí suena y se mueve el arma. Si cambias "recarga", córrelos igual
-     LÓGICA: el daño sale del cartucho (.22 11 · 9 mm 13 a 16 · 5,56 21 · .38 30, de a un clic · .308 95 · cal. 12: 9 perdigones de 9) y lo equilibran la cadencia, la recarga y el ruido.
+     LÓGICA: el daño sale del cartucho (.22 14 · 9 mm 14 a 16 · 5,56 21 · .38 38, de a un clic · .308 120 · cal. 12: 9 perdigones de 13, para matar de un tiro de cerca) y lo equilibran la cadencia, la recarga y el ruido.
      Con recarga incluida, las de fuego rinden 35 a 130 de daño por segundo; las silenciosas menos, porque no llaman a nadie. La prueba armasPulidas (tests/regresion.js) revisa que ninguna se salga */
   armas: {
-    tubo:      { nombre: "Tubo de fierro", corto: "TUBO", ranura: "cuerpo", dano: 20, cad: 0.55, alcance: 1.9, golpe: 0.17, empuje: 7, aturde: 0.35, ruido: 8, peso: 1.5 },
+    tubo:      { nombre: "Tubo de fierro", corto: "TUBO", ranura: "cuerpo", serie: ["derecha", "reves", "remate"], dano: 24, danoDuelo: 20, cad: 0.55, alcance: 2.1, golpe: 0.17, empuje: 7, aturde: 0.35, ruido: 8, peso: 1.5 },
     pistol:    { nombre: "Pistola 9 mm", corto: "PISTOLA", ranura: "secundaria", mun: "b9", cap: 15, mas1: true, modo: "cargador", recarga: 1.25, pasos: [0.2, 0.68, 0.98], dano: 16, cad: 0.15, disp: 0.018, apunta: 0.004, mov: 0.008, alcance: 45, empuje: 4, ruido: 60, peso: 0.8 },
-    subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, pasos: [0.22, 0.92, 1.32], dano: 13, cad: 0.09, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
+    subfusil:  { nombre: "Subfusil 9 mm", corto: "SUBFUSIL", ranura: "principal", mun: "b9", cap: 30, modo: "cargador", recarga: 1.7, pasos: [0.22, 0.92, 1.32], dano: 14, danoDuelo: 13, cad: 0.09, auto: true, disp: 0.032, apunta: 0.012, mov: 0.01, alcance: 42, empuje: 2.5, ruido: 60, peso: 2.9, voc: ["atleta"] },
     arco:      { nombre: "Arco compuesto", corto: "ARCO", ranura: "principal", mun: "flechas", cap: 1, modo: "solo", recarga: 0.55, pasos: [0.05, 0.38], tensar: 0.6, dano: 58, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.07, vel: 58, caida: 9, alcance: 80, empuje: 6, ruido: 4, peso: 1.9, recupera: 0.7, voc: ["atleta"] },
-    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 9, cad: 0.85, disp: 0.06, apunta: 0.045, mov: 0.006, alcance: 24, empuje: 9, aturde: 0.4, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
-    clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 13, cad: 0.16, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
+    bombeo:    { nombre: "Escopeta de bombeo cal. 12", corto: "BOMBEO", ranura: "principal", mun: "c12", cap: 5, mas1: true, modo: "uno", recarga: 0.55, pasos: [0, 0.25], perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.75, disp: 0.05, apunta: 0.03, mov: 0.006, alcance: 30, empuje: 14, aturde: 0.7, ruido: 90, peso: 3.4, voc: ["ingeniero"] },
+    clavadora: { nombre: "Clavadora a gas", corto: "CLAVADORA", ranura: "principal", mun: "clavos", cap: 40, modo: "cargador", recarga: 2, pasos: [0.3, 1, 1.55], dano: 15, danoDuelo: 13, cad: 0.14, auto: true, disp: 0.022, apunta: 0.01, mov: 0.008, vel: 52, caida: 4, alcance: 32, empuje: 2, aturde: 0.3, ruido: 20, peso: 3.4, voc: ["ingeniero"] },
     fusil:     { nombre: "Fusil de asalto 5,56 mm", corto: "FUSIL", ranura: "principal", mun: "b556", cap: 30, mas1: true, modo: "cargador", recarga: 2.1, pasos: [0.28, 1.1, 1.64], dano: 21, cad: 0.1, auto: true, disp: 0.026, apunta: 0.005, mov: 0.05, alcance: 75, empuje: 4, ruido: 120, peso: 3.6, voc: ["medica"] },
     dardosCorta: { nombre: "Pistola de dardos de CO2", corto: "DARDOS", ranura: "secundaria", mun: "dardos", cap: 1, modo: "solo", recarga: 1.1, pasos: [0.18, 0.68, 0.9], dano: 14, cad: 0.2, disp: 0.014, apunta: 0.003, mov: 0.008, vel: 46, caida: 5, alcance: 30, empuje: 0, duerme: 2.5, cura: 25, ruido: 4, peso: 0.9, voc: ["medica"] },
-    cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
+    cerrojo:   { nombre: "Rifle de cerrojo .308 con mira", corto: "CERROJO", ranura: "principal", mun: "b308", cap: 5, modo: "uno", recarga: 0.6, pasos: [0, 0.28], dano: 120, danoDuelo: 95, cad: 1.25, disp: 0.05, apunta: 0.0008, mov: 0.1, alcance: 120, empuje: 10, aturde: 0.5, mira: 20, ruido: 130, peso: 4.5, cadAfin: 0.7, marcaAfin: 6, voc: ["veterinario"] },
     dardosLarga: { nombre: "Rifle de dardos de CO2", corto: "RIFLE DARDOS", ranura: "principal", mun: "dardos", cap: 1, modo: "solo", recarga: 1.5, pasos: [0.25, 0.95, 1.22], dano: 18, cad: 0.2, disp: 0.02, apunta: 0.002, mov: 0.02, vel: 60, caida: 4, alcance: 55, empuje: 0, duerme: 3, ruido: 4, peso: 3, voc: ["veterinario"] },
-    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, pasos: [0.1, 0.82, 1.38], quieto: true, perdigones: 9, dano: 9, cad: 0.22, disp: 0.1, apunta: 0.075, mov: 0.004, alcance: 17, empuje: 11, aturde: 0.45, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
+    recortada: { nombre: "Escopeta recortada de dos caños", corto: "RECORTADA", ranura: "principal", mun: "c12", cap: 2, modo: "cargador", recarga: 1.6, pasos: [0.1, 0.82, 1.38], quieto: true, perdigones: 9, dano: 13, danoDuelo: 9, cad: 0.22, disp: 0.085, apunta: 0.06, mov: 0.004, alcance: 18, empuje: 17, aturde: 0.8, ruido: 90, peso: 2.4, voc: ["grafitera", "cantante"] },
     marcadora: { nombre: "Marcadora de aire comprimido", corto: "MARCADORA", ranura: "principal", mun: "pintura", cap: 200, modo: "cargador", recarga: 2.4, pasos: [0.25, 1.55, 2.1], dano: 5, cad: 0.1, auto: true, disp: 0.03, apunta: 0.014, mov: 0.008, vel: 44, caida: 8, alcance: 32, empuje: 1, marca: 8, ruido: 15, peso: 1.5, voc: ["grafitera", "cantante"] },
     // cuerpo a cuerpo: golpe = s hasta que el golpe llega | area: m alrededor del punto del golpe, le pega a todos
-    machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", dano: 24, cad: 0.36, alcance: 1.9, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
-    baston:    { nombre: "Bastón policial extensible", corto: "BASTÓN", ranura: "cuerpo", dano: 14, cad: 0.45, alcance: 1.8, golpe: 0.13, empuje: 14, aturde: 0.6, ruido: 5, peso: 0.6 },
-    hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", dano: 52, cad: 0.95, alcance: 2.1, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
-    barra:     { nombre: "Barra de bombero", corto: "BARRA", ranura: "cuerpo", dano: 40, cad: 0.85, cadAfin: 0.8, alcance: 2.2, golpe: 0.28, empuje: 9, aturde: 0.7, ruido: 10, peso: 3.6, afin: ["ingeniero"] },
-    almadena:  { nombre: "Almádena", corto: "ALMÁDENA", ranura: "cuerpo", dano: 66, cad: 1.4, alcance: 2.2, golpe: 0.5, area: 2.4, empuje: 13, aturde: 1, ruido: 15, peso: 4.5 },
-    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.5, pasos: [0, 0.16], dano: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
+    machete:   { nombre: "Machete", corto: "MACHETE", ranura: "cuerpo", serie: ["derecha", "reves", "derecha", "reves", "remate"], dano: 24, cad: 0.36, alcance: 2, golpe: 0.1, empuje: 3, aturde: 0.2, ruido: 5, peso: 0.6 },
+    baston:    { nombre: "Bastón policial extensible", corto: "BASTÓN", ranura: "cuerpo", serie: ["derecha", "reves", "punta"], dano: 20, danoDuelo: 14, cad: 0.45, alcance: 2, golpe: 0.13, empuje: 14, aturde: 0.6, ruido: 5, peso: 0.6 },
+    hacha:     { nombre: "Hacha de bombero", corto: "HACHA", ranura: "cuerpo", serie: ["derecha", "remate"], dano: 58, danoDuelo: 52, cad: 0.95, alcance: 2.2, golpe: 0.33, empuje: 8, aturde: 0.45, ruido: 10, peso: 2.7 },
+    barra:     { nombre: "Barra de bombero", corto: "BARRA", ranura: "cuerpo", serie: ["derecha", "punta", "remate"], dano: 44, danoDuelo: 40, cad: 0.85, cadAfin: 0.8, alcance: 2.3, golpe: 0.28, empuje: 9, aturde: 0.7, ruido: 10, peso: 3.6, afin: ["ingeniero"] },
+    almadena:  { nombre: "Almádena", corto: "ALMÁDENA", ranura: "cuerpo", serie: ["remate", "derecha"], dano: 80, danoDuelo: 66, cad: 1.4, alcance: 2.2, golpe: 0.5, area: 2.4, empuje: 13, aturde: 1, ruido: 15, peso: 4.5 },
+    revolver:  { nombre: "Revólver .38", corto: "REVÓLVER", ranura: "secundaria", mun: "b38", cap: 6, modo: "uno", recarga: 0.42, pasos: [0, 0.16], dano: 38, danoDuelo: 30, cad: 0.3, disp: 0.016, apunta: 0.003, mov: 0.008, alcance: 45, empuje: 6, aturde: 0.2, ruido: 55, peso: 0.9 },
     // zona: lo que deja donde cae (ver "efectos") | zonaGolpe: lo que deja si le da a un enemigo
     pistBengala: { nombre: "Pistola de bengalas", corto: "BENGALAS", ranura: "secundaria", mun: "beng12", cap: 1, modo: "solo", recarga: 1.4, pasos: [0.18, 0.72, 1.12], dano: 30, cad: 0.3, disp: 0.02, apunta: 0.006, mov: 0.008, vel: 42, caida: 7, alcance: 45, empuje: 6, aturde: 0.6, ruido: 40, peso: 0.5, zona: "bengalaTiro", zonaGolpe: "llama" },
-    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
-    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7 },
+    carabina:  { nombre: "Carabina semiautomática .22", corto: "CARABINA .22", ranura: "principal", mun: "b22", cap: 10, modo: "cargador", recarga: 1.5, pasos: [0.2, 0.86, 1.2], dano: 14, danoDuelo: 11, cad: 0.13, disp: 0.02, apunta: 0.002, mov: 0.02, alcance: 65, empuje: 2, ruido: 15, peso: 2.3 },
+    ballesta:  { nombre: "Ballesta de caza", corto: "BALLESTA", ranura: "principal", mun: "virotes", cap: 1, modo: "solo", recarga: 2.6, pasos: [0.2, 1.9, 2.3], dano: 125, danoDuelo: 92, cad: 0.3, disp: 0.03, apunta: 0.001, mov: 0.08, vel: 72, caida: 6, alcance: 85, empuje: 9, aturde: 0.4, ruido: 4, peso: 3.3, recupera: 0.7 },
     // lanzables: lleva = cuántos caben en la mochila | vel y caida: el vuelo
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" },
@@ -1145,12 +1146,26 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     marca: 0.28       // s que se ve la señal en la mira
   },
 
+  /* ---- Música que sube con el peligro (js/core/musica.js). caza: m desde donde pesa quien te persigue · encima: m en que pesa entero · uno, jefe: cuánto suma cada uno · ronda, acecho: m y peligro de lo que
+     anda cerca sin verte · golpe, golpeMax, pocaVida: lo que suman · aviso: a cuánto baja mientras suena el aviso de un ataque · sube, baja: s · aguanta: s antes de empezar a bajar · capas: desde y hasta qué peligro entra cada una · agacha: cuánto baja la canción de fondo ---- */
+  musica: {
+    vol: 0.85, caza: 34, encima: 5, uno: 0.42, jefe: 0.85, ronda: 24, acecho: 0.22, golpe: 0.16, golpeMax: 0.3, pocaVida: 0.15, aviso: 0.45, sube: 0.7, baja: 3.5, aguanta: 3,
+    capas: { acecho: [0.03, 0.22], pulso: [0.22, 0.5], choque: [0.52, 0.85] }, capaVol: { acecho: 0.75, pulso: 0.7, choque: 0.75 }, agacha: 0.85
+  },
+
   /* ---- De dónde viene cada sonido y qué se oye por encima de qué (js/core/audio-lugar.js) ---- */
   oido: {
     lado: 0.8,         // cuánto se va al parlante de ese lado (1 = todo)
     agudos: 18000, aire: 38, piso: 500, // Hz que llegan de cerca · m en que el aire se come los agudos · Hz que siempre quedan
     atras: 0.6,        // cuánto se opaca lo que está a la espalda
     muro: 0.22, muroVol: 0.7, // agudos y volumen que pasan un muro
+    /* pasos según el piso (js/core/audio-pasos.js): volumen, cuánto va al eco y ajuste de cada piso */
+    pasos: { vol: 0.34, eco: 0.3, de: { asfalto: 1, baldosa: 1.05, hormigon: 1, pasto: 0.9, tierra: 0.95, madera: 1.1, metal: 1.1, alfombra: 0.85, balasto: 1.05 } },
+    /* eco del lugar (js/core/audio-eco.js). cada: s entre medidas · lejos: m que se mira · techo: más alto no encierra · pieza, sala: m promedio a los muros · angosto: ancho máximo de un pasillo
+       alargado: cuánto más largo que ancho · criatura: cuánto de su voz va al eco, de cerca y de lejos · vol: fuerza de cada eco */
+    eco: { cada: 0.35, lejos: 40, techo: 9, pieza: 3.2, sala: 6.5, angosto: 4.2, alargado: 2.4, criatura: [0.15, 0.6], vol: { calle: 0.7, abierto: 0.25, interior: 0.8, pasillo: 1.1, sala: 1.1, tunel: 1.2 } },
+    /* voz de cada criatura (js/juego/pesadillas-vista.js): m a que se oyen, volumen de ronda y al verte, s entre dos voces de la misma y entre dos cualquiera */
+    voz: { lejos: 32, ronda: 0.36, caza: 0.42, cada: [6, 13], entre: 1.1, otraVez: 9 },
     canales: 28, sigue: 2.5,  // lugares a la vez · s que un sonido sigue a su criatura
     aviso: 1.6, avisoCerca: 28, avisoBaja: 0.35, // aviso de ataque: cuánto más fuerte, desde cuántos m y a cuánto baja el ambiente mientras
     avisoCodigo: { ruge: 2, grunido: 3.2, plastico: 4, frenazo: 2.2, skid: 4.5, cruje: 4.5, valvula: 3, inhalan: 2.2, aleteo: 4, monedas: 3, cut: 3.5, queja: 2.5 } // lo mismo sin grabación: los hechos por código salen muy bajos
@@ -1158,6 +1173,16 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
 
   /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
   pelea: {
+    /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
+       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] */
+    golpes: {
+      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] } },
+      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] } },
+      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] } },
+      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.35, 0.1, -0.2, 0.12, -0.42] } }
+    },
+    carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
+    olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
     recibe: {
       golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
       tiembla: 0.55, cabeceo: 0.07, giro: 0.06, ladeo: 0.09, // sacudida y giros de la vista en el máximo (rad)
