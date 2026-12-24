@@ -930,9 +930,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 ## js/juego/voces-boca.js — 21 KB, 148 líneas
 `VOZ_T:4`
 
-## js/juego/voces.js — 8 KB, 107 líneas
+## js/juego/voces.js — 8 KB, 109 líneas
 _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
-`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:25` `VOZ_V:31` `vozCuerpo:33` `vozDonde:38` `vozParte:41` `vozCine:47` `vozToca:51` `vozConecta:55` `vozLugar:68` `vozCalla:74` `vozCorta:78` `vozBoca:81` `updVoces:88`
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:40` `vozParte:43` `vozCine:49` `vozToca:53` `vozConecta:57` `vozLugar:70` `vozCalla:76` `vozCorta:80` `vozBoca:83` `updVoces:90` `vozVigila:108`
 
 ## js/juego/habla.js — 7 KB, 74 líneas
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
