@@ -29,7 +29,7 @@
      const auto=!!ARMAS[AR.id]?.auto,tira=lista&&(auto?Math.abs(g)<.12&&n%1<.6:Math.abs(g)<.05&&n>(T.tiro||0));if(tira&&!auto)T.tiro=n+M.entre;tecla('Digit1',tira);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<5);tecla('KeyA',false);T.disp=(T.disp||0)+1;at=0;return;}
     const a=gira(e.x,e.z,.45);const ex=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);cam.pitch+=(clamp(Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),ex),-.5,.9)-cam.pitch)*.4;const t=performance.now();tecla('Digit1',a<.14&&Math.floor(t/180)%2===0);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<6);tecla('KeyA',Math.sin(t/800)>.2);T.disp=(T.disp||0)+1;at=0;return;}
    tecla('Digit1',false);tecla('KeyS',false);tecla('KeyA',false);
-   if((tr+=1/30)>4){tr=0;const q=R.L[i];if(!q||Math.hypot(q[0]-st.x,q[1]-st.z)>2.5||at>1){R=T.camino3(tx,ty,tz);i=0;nR++;}}
+   const cayo=R.L[i]&&Math.abs(R.L[i][2]-st.y)>1.2;if((tr+=1/30)>4||cayo&&tr>1){tr=0;const q=cayo?null:R.L[i];if(!q||Math.hypot(q[0]-st.x,q[1]-st.z)>2.5||at>1){R=T.camino3(tx,ty,tz);i=0;nR++;}}
    while(i<R.L.length-1&&Math.hypot(R.L[i][0]-st.x,R.L[i][1]-st.z)<.65)i++;const j=Math.min(i+1,R.L.length-1),q=R.L[j]||[tx,tz];
    const a=gira(q[0],q[1],.4);cam.pitch+=(.2-cam.pitch)*.1;tecla('KeyW',a<1);tecla('ShiftLeft',c1&&a<.4&&D>5);
    const mov=Math.hypot(st.x-ant[0],st.z-ant[1])*30;ant=[st.x,st.z];at=mov<.7?at+1/30:Math.max(0,at-.06);
