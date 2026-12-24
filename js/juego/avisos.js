@@ -27,7 +27,7 @@ function recogido(L){
     const total=(d?+d.dataset.n:0)+(+n||1);
     if(d)d.remove(); // al volver a ponerla, su tiempo parte de nuevo
     d=document.createElement("div");
-    d.dataset.nom=nom;d.dataset.n=total;d.textContent="+"+total+" "+nom;
+    d.dataset.nom=nom;d.dataset.n=total;d.textContent="+"+total+" "+nom;const m=metaDice(nom);if(m){const s=document.createElement("small");s.textContent=m;d.append(s);}
     d.style.animationDuration=CONFIG.pantalla.botinDura+"s";
     d.addEventListener("animationend",()=>d.remove());
     botinEl.appendChild(d);

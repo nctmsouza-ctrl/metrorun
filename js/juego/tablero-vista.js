@@ -3,7 +3,7 @@
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que toca, revisada cada medio segundo
-const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
+const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,pend:PENV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
 const tabTodas=()=>tableroLista(ciclo.alijo,tabMis()),tabVer=()=>tableroMuestra(ciclo.alijo,tabTodas());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
 // cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el renglón que cuenta las demás
@@ -101,7 +101,7 @@ function tableroMapa(c,X,Z,grande){
 function updTablero(dt){
   if(!started||!TABV.cv||!ciclo.on)return;
   const calle=escenas.current==="superficie";
-  if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle){tableroPinta();introNotas();}if(TABLERO.abierto)TABLERO.dibuja();}
+  if((TABV.t-=dt)<0){TABV.t=0.5;TABV.sigue=tableroSigue(ciclo.alijo,tabVer());if(!calle){tableroPinta();introNotas();pendPinta();}if(TABLERO.abierto)TABLERO.dibuja();}
   if(calle)return;
   // ya con su vocación y sin haber elegido nunca, Rubén lo muestra
   if(paused||red.duelo||ciclo.alijo.sigue||esSobreviviente(prog.voc)||introActiva(INT.p)||INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN||RADIO.va||RUBEN_RADIO.dichas.has("tablero")||!rubenCampana()){TABV.llama=0;return;}

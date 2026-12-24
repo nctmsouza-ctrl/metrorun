@@ -14,6 +14,9 @@ _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 ## js/config-zonas.js — 10 KB, 107 líneas
 _índice 0: la que abre el nivel 2; 1: la que abre el 3_
 
+## js/config-volver.js — 10 KB, 100 líneas
+_dónde suele salir cada cosa, según la clase de lugar (CONFIG.botin.lugares)_
+
 ## js/config-gente.js — 4 KB, 63 líneas
 _cómo corre cada cuerpo: la carrera de una vocación (CONFIG.parkour). Los que no salen aquí, con la de siempre_
 
@@ -896,9 +899,9 @@ _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del go
 _criaturas_
 `MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:33` `mueToca:39` `muestra:49` `MUE_VOZ_M:64` `mueQuejido:65` `muePaso:70` `mueBotin:76` `MUE_TIRO:79` `MUE_CARGA:83` `MUE_FIERRO:84` `MUE_FILO:85` `muePasoArma:86` `muePegaBala:87` `mueArma:93` `mueLugar:113` `mueAmbiente:122` `mueCuerpo:134` `updMuestras:148`
 
-## js/juego/estado.js — 6 KB, 108 líneas
+## js/juego/estado.js — 7 KB, 110 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
-`PROBADOR:7` `saveProg:21` `progNuevo:23` `progVolver:24` `partidaNueva:26` `CJ_:34` `crearJugador:65` `addPlayer:70` `removePlayer:76` `distJugadores:79` `overlaps:80` `toward:81` `respawnAt:86` `respawn:104`
+`PROBADOR:8` `saveProg:23` `progNuevo:25` `progVolver:26` `partidaNueva:28` `CJ_:36` `crearJugador:67` `addPlayer:72` `removePlayer:78` `distJugadores:81` `overlaps:82` `toward:83` `respawnAt:88` `respawn:106`
 
 ## js/core/teclas.js — 5 KB, 57 líneas
 _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l deja_
@@ -1011,9 +1014,9 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _el rótulo manda sobre la tabla; se prueba en orden_
 `LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
 
-## js/juego/saqueo.js — 7 KB, 117 líneas
+## js/juego/saqueo.js — 8 KB, 119 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
-`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:49` `reponeEn:54` `CAJA_VE:64` `cajaProp:66` `cajaUbica:74` `creaCajasLuz:83` `creaCajasMalla:88` `updCajas:95`
+`BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:51` `reponeEn:56` `CAJA_VE:66` `cajaProp:68` `cajaUbica:76` `creaCajasLuz:85` `creaCajasMalla:90` `updCajas:97`
 
 ## js/juego/minijuegos.js — 2 KB, 30 líneas
 _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si el juego ya terminó_
@@ -1135,9 +1138,13 @@ _el conductor, con la forma de un jugador ajeno (npc) para que los enemigos lo p
 _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa: los tipos que faltan de esta vuel_
 `CAL:13` `CAL_SOLO:16` `calAvisa:24` `calXP:30` `calLugar:38` `calPared:46` `calSaca:59` `calLlama:73` `calQuien:76` `calCae:89` `calSuelo:94` `calSeVa:98` `calHuye:100` `calCorre:113` `calAnda:128` `CAL_EV:137` `CAL_TIPOS:286` `calLibre:287` `calTranquila:294` `calTocan:301` `calEmpieza:306` `calCierra:316` `callePaso:317` `calUsar:337` `calFoto:357`
 
-## js/juego/tablero.js — 11 KB, 103 líneas
+## js/juego/pendientes.js — 4 KB, 62 líneas
+_el que toca ahora; null si faltan condiciones o ya no queda ninguno_
+`VOL_:8` `pendLugar:15` `pendSaca:20` `pendUsar:26` `pendPaso:46`
+
+## js/juego/tablero.js — 12 KB, 110 líneas
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tableroUsar:96`
+`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabFiltro:60` `tabSenal:68` `tabCaceria:77` `tabPend:85` `tableroUsar:103`
 
 ## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
@@ -1183,9 +1190,9 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 11 KB, 155 líneas
+## js/core/red-misiones.js — 12 KB, 159 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:95` `redPasoMisiones:101` `misionesFoto:135` `misionesVer:150`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:96` `redPasoMisiones:102` `misionesFoto:138` `misionesVer:154`
 
 ## js/juego/dialogos.js — 14 KB, 202 líneas
 _en el refugio de un aliado el aire es limpio (aire.js)_
@@ -1222,9 +1229,9 @@ _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `MAPA:17` `MMG:20` `mmNear:21` `drawMM:43` `REFIMG:108` `MAPLBL:111` `bmScale:119` `bmX:120` `drawBigMap:121` `toggleBigMap:204` `hudVe:270` `hudAparece:271` `hudLugar:284` `hudVentana:290` `wT:294` `wS:295` `hudArma:308` `hud:324` `togglePanel:371` `ajustesVer:389` `syncAudioUI:398` `DIST:448` `ponerDist:449` `elegirDist:450` `POST_INP:455` `ajusteFabrica:464` `AJUSTE_FABRICA:473` `lockPtr:510` `startGame:511` `continuaTexto:535`
 
-## js/juego/ciclo-aire.js — 17 KB, 258 líneas
+## js/juego/ciclo-aire.js — 17 KB, 257 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:78` `segundoAliento:87` `soltarBolsa:97` `recogerBolsa:117` `reaparecer:140` `columnaLuz:150` `BALIZA_XZ:159` `updBaliza:169` `BOLSA:176` `ponerBolsa:185` `hudAire:201` `updCiclo:225`
+`xpTotal:16` `cicloEmpezar:18` `cicloGuardar:27` `mochilaPoner:39` `mochilaCantidad:40` `RADIO_NIVEL:43` `radioAire:45` `cicloSalir:60` `cicloLlegar:66` `caerEnCombate:75` `segundoAliento:84` `soltarBolsa:94` `recogerBolsa:115` `reaparecer:139` `columnaLuz:149` `BALIZA_XZ:158` `updBaliza:168` `BOLSA:175` `ponerBolsa:184` `hudAire:200` `updCiclo:224`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1385,9 +1392,17 @@ _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, pre
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
-## js/juego/zonas-vista.js — 8 KB, 107 líneas
-_el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche_
-`ZONV:5` `zonaHace:7` `zonasInstalar:11` `zonaDuerme:33` `zonaSuceso:38` `zonaEntrega:60` `zonaLinea:62` `zonaLineas:68` `zonaFaltan:79` `zonaMapa:83` `updZonasPM:91`
+## js/juego/zonas-vista.js — 8 KB, 111 líneas
+_lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
+`ZONV:5` `zonaHace:7` `zonaPunto:12` `zonasInstalar:20` `zonaDuerme:37` `zonaSuceso:42` `zonaEntrega:64` `zonaLinea:66` `zonaLineas:72` `zonaFaltan:83` `zonaMapa:87` `updZonasPM:95`
+
+## js/juego/pendientes-vista.js — 6 KB, 72 líneas
+_un rombo; en el mapa grande, con el nombre_
+`PENV:5` `pendHace:6` `pendInstalar:10` `pendSuceso:20` `pendMapa:31` `updPend:38` `pendPizarra:47` `pendPinta:56`
+
+## js/juego/salida.js — 7 KB, 92 líneas
+_cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
+`SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:56` `salTrae:66` `salidaMuestra:71` `updSalida:87`
 
 ## js/juego/intro-vista.js — 17 KB, 218 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
@@ -1453,9 +1468,9 @@ _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 72 líneas
+## js/juego/misiones-red.js — 4 KB, 74 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:39` `misionJuego:58` `updMisionesRed:63`
+`misionPide:6` `redMisiones:10` `misionSuceso:40` `misionJuego:60` `updMisionesRed:65`
 
 ## js/core/escenas.js — 20 KB, 563 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_

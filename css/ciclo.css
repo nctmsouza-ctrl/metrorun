@@ -29,6 +29,14 @@
 #avanzada i{display:block;height:100%;width:0;background:var(--ocre)}
 #avanzada small,.votoSala small{display:block;min-height:1.3em;font-size:.9em;color:var(--ocre)}
 .votoSala b{width:6.4em;color:var(--ocre)}
+/* lo que dejó la salida (js/juego/salida.js): donde van los paneles de misión; un voto lo tapa */
+#salida:not([hidden]){position:absolute;right:1.33em;top:14.3em;width:25em;padding:.7em .9em;background:var(--placa);border-left:.22em solid var(--musgo);pointer-events:none;font-size:1.05em;color:var(--papel);animation:salida 20s linear both}
+@keyframes salida{0%{opacity:0;transform:translateX(1em)}2%,96%{opacity:1;transform:none}100%{opacity:0}}
+#salida h3{margin:0 0 .4em;font:700 condensed 1.4em/1.1 var(--letrero)}#salida h4{margin:.8em 0 .1em;font:700 condensed 1.1em/1.1 var(--letrero);color:var(--ocre)}
+#salida p{display:flex;gap:.8em;margin:.25em 0}#salida b{width:7.6em;flex:none;color:var(--polvo);font-weight:400}
+#salida div{height:.4em;margin:.5em 0 .25em;background:var(--riel)}#salida i{display:block;height:100%;background:var(--ocre)}#salida small{color:var(--polvo);font-size:.92em}
+#stage:has(>:is(#avanzada,.votoSala,#estanque):not([hidden]))>#salida{display:none}
+#recogido small{display:block;font-size:.72em;line-height:1.1;color:var(--ocre)}
 /* la escena de Catalina: franjas negras y sin nada encima salvo lo que ella dice */
 #stage::before,#stage::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:1;pointer-events:none;transition:height .7s}
 #stage::before{top:0}#stage::after{bottom:0}#stage.escena::before,#stage.escena::after{height:9%}

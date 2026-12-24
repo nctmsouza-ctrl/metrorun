@@ -8,15 +8,19 @@ function zonaHace(que,id){
   if(enRed){misionPide("zona",que,id);return;}
   const r=zonaUsar(ZONV.p,ciclo.alijo,players[0],que,id);if(r)zonaSuceso({...r,mio:true});
 }
+// lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes
+function zonaPunto(q){
+  let alto=1.45;const g=new THREE.Group(),geo=hasModel("prop_"+q.prop)?glbGeometry("prop_"+q.prop):null;
+  if(geo){const o=new THREE.Mesh(geo,matPiel(geo,false,1.5));o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);g.add(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+0.12);}
+  const luz=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),conMat(0x201408,0xffb040));luz.position.set(0,alto,0);g.add(luz);
+  // el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche
+  const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.55,fog:false})));halo.scale.setScalar(1.5);luz.add(halo);
+  g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);return{g,luz};
+}
 function zonasInstalar(){ // una vez, al crear las escenas
   if(!escenas.metroBase.real)return;
   const p=()=>ZONV.p,pon=(k,q,m,paso,que,id,txt)=>{
-    let alto=1.45;const g=new THREE.Group(),geo=hasModel("prop_"+q.prop)?glbGeometry("prop_"+q.prop):null;
-    if(geo){const o=new THREE.Mesh(geo,matPiel(geo,false,1.5));o.castShadow=o.receiveShadow=true;o.scale.setScalar(q.esc||1);g.add(o);geo.computeBoundingBox();alto=Math.max(alto,geo.boundingBox.max.y*(q.esc||1)+0.12);}
-    const luz=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.09,0.09),conMat(0x201408,0xffb040));luz.position.set(0,alto,0);g.add(luz);
-    // el mismo resplandor de los muebles de saqueo, pero ámbar: se nota desde la puerta, también de noche
-    const halo=new THREE.Sprite(ZONV.halo||(ZONV.halo=new THREE.SpriteMaterial({map:glowTex,color:0xffb040,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,opacity:0.55,fog:false})));halo.scale.setScalar(1.5);luz.add(halo);
-    g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);ZONV.g[k]={g,luz,m,paso,id,fin:que==="prende"};
+    ZONV.g[k]={...zonaPunto(q),m,paso,id,fin:que==="prende"};
     USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,mision:true,txt,si:()=>p().m===m&&p().paso===paso&&!st.pm&&!!zonaLugar(p(),ciclo.alijo,que,id),fn:()=>zonaHace(que,id)});
     // lo que se prende al final está ahí desde el principio: el que llega antes ve qué le falta (Nacho nombra el generador del teatro al dar la misión)
     if(que==="prende")USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,mision:true,aviso:true,get txt(){return "TODAVÍA NO: FALTA "+zonaFaltan().map(k=>k.nombre).join(", ");},si:()=>p().m===m&&p().paso<paso&&!st.pm,fn(){}});
