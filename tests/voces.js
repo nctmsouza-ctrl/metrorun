@@ -1,7 +1,7 @@
 // Voces (js/juego/voces.js, habla.js): cada frase grabada calza con lo que dice el juego, la boca y las manos se mueven mientras habla y se cierran al terminar, y la voz se corta, se pausa y espera su turno.
 // Uso: node tests/voces.js   Las grabaciones (modelos/voces/) no van en el repositorio: sin ellas se prueba que todo siga con texto y boca.
 const { chromium } = require('playwright'), path = require('path'), http = require('http'), fs = require('fs'), cp = require('child_process');
-const R = path.join(__dirname, '..'), HAY = fs.existsSync(path.join(R, 'modelos', 'voces', 'lista.json'));
+const R = path.join(__dirname, '..'), HAY = fs.existsSync(path.join(R, 'modelos', 'voces', 'voces.bin'));
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.opus': 'audio/ogg', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 const G = JSON.parse(cp.execFileSync('node', [path.join(R, 'tools/voces/guion.js'), '--json'])); let fallas = 0;
 const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '✗ ') + n + (d === '' ? '' : ' · ' + (typeof d === 'string' ? d : JSON.stringify(d)))); };

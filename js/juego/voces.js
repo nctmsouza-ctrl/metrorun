@@ -15,15 +15,17 @@ function vozClave(t){
 const vozDe=t=>VOZ_T[vozClave(t)]||null;
 const vozSuena=()=>!!(VOZ.va&&VOZ.va.src);
 
-/* ---- los archivos ---- se bajan de a pocos al partir (3 MB en total) y se abren cuando toca decirlos */
+/* ---- el archivo ---- un solo paquete con todas (3 MB): [largo del índice, 4 bytes][índice {id:[desde, largo]}][los .opus seguidos]. Cada una se abre cuando toca decirla */
 function vozTrae(){
   if(VOZ.hay)return;VOZ.hay=new Set();if(!VOZ_.C.voz||!/^http/.test(location.protocol))return;
-  fetch("modelos/voces/lista.json").then(r=>r.ok?r.json():[]).catch(()=>[]).then(async L=>{
-    VOZ.hay=new Set(L);const baja=async i=>{for(;i<L.length;i+=3)await vozCruda(L[i]).catch(()=>0);};baja(0);baja(1);baja(2);});
+  setInterval(vozVigila,150);
+  fetch("modelos/voces/voces.bin").then(r=>r.ok?r.arrayBuffer():null).then(b=>{
+    if(!b)return;const n=new DataView(b).getUint32(0,true),I=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));
+    for(const id in I){VOZ.crudo[id]=[b,4+n+I[id][0],I[id][1]];VOZ.hay.add(id);}
+  }).catch(e=>console.warn("voces: "+e.message));
 }
-const vozCruda=id=>VOZ.crudo[id]||(VOZ.crudo[id]=fetch("modelos/voces/"+id+".opus").then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();}).catch(e=>{VOZ.hay.delete(id);console.warn("voz "+id+": "+e.message);throw e;}));
 function vozAbre(id){
-  if(!VOZ.listo[id]){VOZ.listo[id]=vozCruda(id).then(b=>AC.decodeAudioData(b.slice(0)));VOZ.orden.push(id);if(VOZ.orden.length>VOZ_.C.guarda)delete VOZ.listo[VOZ.orden.shift()];}
+  if(!VOZ.listo[id]){VOZ.listo[id]=Promise.resolve(VOZ.crudo[id]).then(([b,a,n])=>AC.decodeAudioData(b.slice(a,a+n)));VOZ.orden.push(id);if(VOZ.orden.length>VOZ_.C.guarda)delete VOZ.listo[VOZ.orden.shift()];}
   return VOZ.listo[id];
 }
 
@@ -102,5 +104,5 @@ function updVoces(){
   for(const H of VOZ.cierra||[]){const k=Math.exp(-12*dt);H.va=false;H.a*=k;H.r*=k;H.g*=k;H.w=Math.max(0,H.w-dt/0.6);if(H.w<=0&&H.a<0.004){H.a=0;VOZ.cierra.delete(H);}}
   if(K)K.w=clamp(K.w+(K.va?dt/0.35:-dt/0.6),0,1);
 }
-// en pausa nadie llama a updVoces: la voz se calla y después retoma donde iba
-setInterval(()=>{const v=VOZ.va;if(v&&v.src&&performance.now()/1000-VOZ.antes>0.35){v.t=AC.currentTime-v.t0;vozCalla(v);v.pausa=true;}},150);
+// en pausa nadie llama a updVoces: la voz se calla y después retoma donde iba (lo revisa un reloj aparte, que parte con la primera frase)
+function vozVigila(){const v=VOZ.va;if(v&&v.src&&performance.now()/1000-VOZ.antes>0.35){v.t=AC.currentTime-v.t0;vozCalla(v);v.pausa=true;}}
