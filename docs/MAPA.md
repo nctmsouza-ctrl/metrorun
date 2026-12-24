@@ -833,13 +833,13 @@ _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada comp
 _---- pose del esqueleto (ángulos suavizados) ----_
 `PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:389` `actitud:409` `SOSTEN:432` `correBrazos:434` `brazosArma:435` `poseArma:476` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `footIK:573`
 
-## js/juego/personajes-rumbo.js — 4 KB, 51 líneas
+## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 10 KB, 110 líneas
+## js/juego/personajes-reposo.js — 11 KB, 121 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
-`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_CON:26` `reposoVive:28` `reposoMira:49` `reposoAntes:61` `reposoPlanta:70` `pieReposo:84`
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_CON:26` `reposoVive:28` `reposoMira:49` `reposoAgachado:56` `reposoAntes:72` `reposoPlanta:81` `pieReposo:95`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
@@ -849,7 +849,7 @@ _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · c
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `parkourAnda:7` `parkourRitmo:27` `parkourPose:29` `parkourSuelo:41`
 
-## js/juego/personajes-sigilo.js — 5 KB, 56 líneas
+## js/juego/personajes-sigilo.js — 5 KB, 57 líneas
 _fase por segundo. K.sigK elige la medida de cada paso_
 `SIG_:6` `pieSigilo:12` `piernaSigilo:20` `rodillaCarga:26` `altoCamina:27` `poseSigilo:33`
 
@@ -1325,9 +1325,9 @@ _trazadoras y llamaradas: pocas a la vez, de una reserva_
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
 
-## js/juego/rescates-vista.js — 8 KB, 113 líneas
+## js/juego/rescates-vista.js — 8 KB, 114 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:38` `rescAvisa:53` `rescPaciente:61` `updRescates:76` `rescMapa:101`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:38` `rescAvisa:53` `rescPaciente:61` `updRescates:76` `rescMapa:102`
 
 ## js/juego/calle-vista.js — 8 KB, 131 líneas
 _f: la foto · q: la persona {x, y, z, g, va} · K, s: su cuerpo y su estado · caja: de qué evento es el bulto pu_
