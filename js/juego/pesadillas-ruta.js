@@ -20,7 +20,7 @@ function rutTurno(e,R,x,z){
 }
 // mientras espera: si otra igual va hacia la misma presa y desde aquí se llega derecho a su camino, la sigue
 function rutSigueA(e,R,x,z){
-  if(!(e.prov>0)||!e.pes||rutArriba(e))return false;
+  if(!(e.prov>0)||!e.pes||e.evita||rutArriba(e))return false;
   for(const o of enemies){
     const q=o!==e&&o.jx===e.jx&&o.prov>0&&o.r>=e.r&&o.pes&&o.pes.R;if(!q||!q.L||!q.L.length||q.tope||Math.hypot(q.x-x,q.z-z)>1||Math.hypot(o.x-e.x,o.z-e.z)>14||rutArriba(o))continue;
     for(let i=Math.min(q.L.length,4)-1;i>=0;i--)if(pesRecta(e,e.x,e.z,q.L[i][0],q.L[i][1])){R.L=q.L.slice(i);R.tope=false;R.vence=2.5;R.x=q.x;R.z=q.z;R.pidio=undefined;if(RUT.turno&&RUT.turno.e===e)RUT.turno=null;return true;}
@@ -106,7 +106,7 @@ function pesTraza(e,x,z){
   try{return rutTraza(e,x,z).next().value;}finally{RUT_YA.k=RUT.k;Object.assign(RUT,{g,f,s,k,hf,hk,fin});}
 }
 function* rutTraza(e,x,z){
-  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));const alt=M.alt,CC=cuerpoClase(e);
+  const {c,R,N,g:G,f:F,s:S}=RUT,tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));const alt=M.alt,CC=cuerpoClase(e),ev=e.evita; // evita: a quién rodea sin acercarse (pesadillas-tactica.js)
   const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0,al=Math.max(4,Math.ceil((e.r+1.2)/c)); // al: a cuántas celdas de una presa arrimada al muro se da por llegado
   const cel=(i,j)=>{const v=pesCelda(e,M,ox+i,oz+j);return v===1&&!pu?2:v;},px=i=>(ox+i+0.5)*c,pz=j=>(oz+j+0.5)*c;
   const metaTapada=!fuera&&cel(gi,gj)>=2,heur=(i,j)=>{const a=Math.abs(i-gi),b=Math.abs(j-gj);return Math.max(a,b)+0.414*Math.min(a,b);};
@@ -135,12 +135,12 @@ function* rutTraza(e,x,z){
       }
       if(v===2||di&&dj&&(cel(p,j)>=2||cel(i,q)>=2))continue;
       if(alt){const s=sube(p,q)-sube(i,j);if(s>CC.paso||s<-CC.baja)continue;}
-      const g=G[k]+w+v*6;if(S[o]===st&&G[o]<=g)continue;G[o]=g;S[o]=st;F[o]=k;if(SAL)SAL.delete(o);pone(g+heur(p,q),o);
+      const g=G[k]+w+v*6+(ev&&(px(p)-ev.x)**2+(pz(q)-ev.z)**2<ev.r*ev.r?w*TAC_.flanco.peso:0);if(S[o]===st&&G[o]<=g)continue;G[o]=g;S[o]=st;F[o]=k;if(SAL)SAL.delete(o);pone(g+heur(p,q),o);
     }
   }
   const P=[];for(let k=fin<0?mej:fin;k>=0;k=F[k])P.push(SAL&&SAL.has(k)?[px(k%N),pz(k/N|0),sube(k%N,k/N|0)]:[px(k%N),pz(k/N|0)]);P.reverse(); // con tercer número: se llega saltando, a esa altura
   const L=[];let ax=e.x,az=e.z,i=0; // solo los quiebres
-  while(i<P.length){let k=i;while(k+1<P.length&&P[k+1].length<3&&pesRecta(e,ax,az,P[k+1][0],P[k+1][1]))k++;L.push(P[k]);[ax,az]=P[k];i=k+1;}
+  while(i<P.length){let k=i;while(k+1<P.length&&P[k+1].length<3&&!tacCruza(e,ax,az,P[k+1][0],P[k+1][1])&&pesRecta(e,ax,az,P[k+1][0],P[k+1][1]))k++;L.push(P[k]);[ax,az]=P[k];i=k+1;}
   return{L,llega:fin>=0};
 }
 function rutMapa(e){const M=new Map();if(rutArriba(e)){M.y=Math.round(e.y*4)/4;M.alt=new Map();}return M;}
@@ -163,14 +163,14 @@ function pesRumbo(e,x,z,dt){
   if(R.sale){if((R.salT-=dt)>0){_rum[0]=R.sale[0];_rum[1]=R.sale[1];return _rum;}R.sale=null;}
   if(R.t<=0){
     R.t=0.18+(e.id%5)*0.02;
-    if(pesDerecho(e,x,z)){R.L=null;R.tope=false;}
+    if(!tacCruza(e,e.x,e.z,x,z)&&pesDerecho(e,x,z)){R.L=null;R.tope=false;}
     else{
       const movio=Math.hypot(R.x-x,R.z-z);
       const quiere=!R.L||R.vence<=0&&(movio>1||R.vence<-RUT.quieta)||!R.tope&&movio>1.2+Math.hypot(x-e.x,z-e.z)*0.1; // si la presa no se movió, la ruta que tiene sigue sirviendo
       if(quiere&&!RUT.en&&RUT.fichas>0&&RUT.gasto<RUT.tope&&!(RUT.turno&&RUT.turno.w===redMundo))rutParte(e,R,x,z);
       else{
         if(quiere&&!rutSigueA(e,R,x,z))rutTurno(e,R,x,z);
-        if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
+        if(R.L&&R.L.length>1&&R.L[0].length<3&&R.L[1].length<3&&!tacCruza(e,e.x,e.z,R.L[1][0],R.L[1][1])&&pesRecta(e,e.x,e.z,R.L[1][0],R.L[1][1]))R.L.shift();
       }
     }
   }

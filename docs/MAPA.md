@@ -50,6 +50,8 @@ _la tijera hidráulica: en una carpa del campamento, dentro del estadio. ve: m a
 ## js/config-calle.js — 7 KB, 63 líneas
 _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatura lo apura · s que se queda dand_
 
+## js/config-tactica.js — 4 KB, 30 líneas
+
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
 `LOOT_TABLES:5` `LOOT_BY_KIND:115` `lootTableFor:139` `rollLoot:145`
@@ -1102,11 +1104,11 @@ _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde 
 _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 `COLUMNA:13` `CRESTA:14` `ahoZarpa:44` `ahoMarea:47` `AHO_EMPIEZA:48` `AHO_SIGUE:54` `ahoRemata:81` `ahoEscupe:85`
 
-## js/juego/pesadillas.js — 16 KB, 199 líneas
+## js/juego/pesadillas.js — 17 KB, 200 líneas
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
-`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:144` `pesPrepara:151` `pesGolpe:159` `pesBota:164` `pesLlama:166` `pesVer:169` `pesRecibe:175` `pesModelo:181` `PES_PR:188` `pesPrueba:189`
+`PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:145` `pesPrepara:152` `pesGolpe:160` `pesBota:165` `pesLlama:167` `pesVer:170` `pesRecibe:176` `pesModelo:182` `PES_PR:189` `pesPrueba:190`
 
-## js/juego/pesadillas-ruta.js — 15 KB, 190 líneas
+## js/juego/pesadillas-ruta.js — 16 KB, 190 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
 `RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `pesRecta:79` `pesDerecho:96` `RUT_YA:102` `pesTraza:103` `rutMapa:146` `rutBorde:148` `pesRumbo:159`
 
@@ -1129,6 +1131,10 @@ _caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 184 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
 `HOR_ABRE:34` `HOR_SUBE:39` `horDonde:40` `horSuelta:41` `horTrepa:45` `horTermina:83` `horElige:92` `horBaja:98` `horAvisa:103` `HOR_PALMA:104` `HOR_SOLO:173` `horaPuntaPaso:174`
+
+## js/juego/pesadillas-tactica.js — 17 KB, 218 líneas
+_cuántas más pueden atacarlo a la vez_
+`TAC_:11` `TAC:14` `tacPaso:24` `tacDetras:41` `tacManda:49` `tacFlanco:54` `tacAnda:64` `tacCruza:74` `tacJunta:81` `tacEntra:93` `tacEsquina:99` `tacTapa:105` `tacAguanta:113` `tacAvanza:119` `tacArco:127` `tacBlanco:138` `tacTira:148` `tacSaca:152` `tacPuesto:158` `tacVaPuesto:162` `TAC_GEO:174` `tacCosa:175` `tacSueltas:204` `tacLlama:205` `tacGolpe:217`
 
 ## js/juego/torre-vecinos.js — 2 KB, 22 líneas
 _[piso, criatura, e, n, 1 si sale solo de noche] en ejes reales (e = este, n = norte). El piso 1 queda en calma_
@@ -1380,6 +1386,10 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 ## js/juego/pesadillas-vista.js — 22 KB, 235 líneas
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `pesVoz:111` `pesVoces:116` `PES_SON:124` `pesSuena:134` `pesTic:139` `pesImpacto:142` `pesEstalla:148` `pesUniones:155` `pesBase:166` `pesCae:171` `pesPasoCaido:190` `pesHuesosCaidos:206` `pesCaidos:219` `pesProbar:230`
+
+## js/juego/pesadillas-tactica-vista.js — 3 KB, 39 líneas
+_la: cuáles extremidades son los brazos · an: qué tan separadas van las manos con la carga · al: m de la carga _
+`TACV:7` `tacLleva:14` `TAC_POSA:18`
 
 ## js/juego/pesadillas-pinta.js — 7 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_

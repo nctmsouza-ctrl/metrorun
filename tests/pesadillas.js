@@ -5,6 +5,7 @@ let fallas = 0;
 const dice = (nombre, r) => { if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} ${nombre} ${JSON.stringify(r)}`); };
 const { evaluar } = cargarMundo();
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3).join(' ') }; } dice(nombre, r); };
+evaluar('tacPaso = () => {};'); // aquí el jugador está quieto y se mide cada criatura sola; el reparto de la pelea se prueba en tests/tactica.js
 evaluar(`
   var J = players[0], E, X = -162, Z = 218; // lugar despejado
   var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true });

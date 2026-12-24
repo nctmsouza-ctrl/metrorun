@@ -35,7 +35,7 @@ const pesTurnos=(e,j)=>enemies.reduce((n,o)=>n+(o!==e&&o.pes&&o.obj===j&&o.jx!==
 function pesEscoge(e,a,j,d,C){
   let L=[],s=0;for(const [acc,x,y,p,si] of PES_PLAN[a.k]){if(d<x||d>y||si&&!si(e,j))continue;const w=(typeof p==="function"?p(e,a,j):p)*(acc===a.ult?0.3:1);L.push([acc,w]);s+=w;}
   if(!s)return false;
-  if(pesTurnos(e,j)>=PES.turnos){a.pausa=simRR(0.3,0.7);return false;}
+  if(pesTurnos(e,j)>=PES.turnos+TAC.turnos(j)){a.pausa=simRR(0.3,0.7);return false;}
   let q=simRnd()*s,acc=L[L.length-1][0];for(const [k,w] of L)if((q-=w)<=0){acc=k;break;}
   a.ult=acc;a.rep=0;a.dura=C[acc]*simRR(1,1.3);return pesEmpieza(e,acc,j); // dura: no siempre pega al mismo tiempo
 }

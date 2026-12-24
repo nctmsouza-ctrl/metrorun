@@ -43,7 +43,7 @@ const pesNoche=()=>CICLO.en(pesHora()).noche;
 // qué sale de verdad a esta hora
 const pesTurno=(v,s=0)=>PES.nocturnas.includes(v)&&pesNoche()<0.45?PES.deDia[s%PES.deDia.length]:v;
 function pesPoner(e,acc){const a=e.pes;a.antes=a.acc;a.acc=acc;a.t=0;a.n++;a.ya=null;if(!SIN_DIBUJO)pesSuena(e);}
-function pesListo(e){const C=PES_T[e.pes.k];e.pes.pausa=simRR(...C.pausa);pesPoner(e,"anda");}
+function pesListo(e){const C=PES_T[e.pes.k];e.pes.pausa=simRR(...C.pausa)*(TAC.quieto(e.obj)>TAC_.apura.desde?TAC_.apura.pausa:1);pesPoner(e,"anda");}
 
 /* ---- a quién ---- jugadores que se pueden golpear y gente de las comunidades */
 const pesSirve=j=>j.npc?j.humano.hp>0:!jugadorFuera(j)&&!j.st.inmovil;
@@ -122,6 +122,7 @@ function pesAnda(e,a,dt,C){
   e.state=seen?"chase":caza?"investigate":e.ret?"return":"wander";
   if(e.stun>0)return pesQuieta(e,dt);
   if(caza){
+    if(a.tac){const v=tacAnda(e,a,j,dt,C);if(v!==null)return v;}else if(e.evita)e.evita=null; // da la vuelta para entrar por detrás (pesadillas-tactica.js)
     if(seen&&a.pausa<=0&&Math.abs(st.y-e.y-(e.air||0))<e.h+1.2&&S.ataca&&S.ataca(e,a,j,d,C))return 0;
     if(seen&&S.lejos&&a.pausa<=0&&S.lejos(e,a,j,d,C))return 0;
     const up=cuerpoArriba(e,seen?st.x:e.lastX,seen?st.z:e.lastZ,seen?st.y:e.lastY,seen&&st.onGround===false,C.vel*e.prisa,dt);if(up!==null)return up;
@@ -159,7 +160,7 @@ function pesPrepara(e){
 function pesGolpe(e,dmg,kb,zona,j){
   const a=e.pes,C=PES_T[a.k],S=PES_ES[a.k];a.parte=zona?"debil":"cuerpo";
   if(S.golpe&&(dmg=S.golpe(e,a,dmg,zona,j,C,kb))<=0)return 0;
-  return zona&&!S.zona?dmg*C.debil:dmg;
+  dmg=zona&&!S.zona?dmg*C.debil:dmg;tacGolpe(e,dmg);return dmg;
 }
 function pesBota(j,s){if(j.npc)return;const st=j.st;st.agT=Math.max(st.agT,s);st.shake=Math.max(st.shake||0,0.5);} // lo deja en el suelo s segundos
 // llama a las demás: todas las que estén a menos de r m van hacia (x,z)
