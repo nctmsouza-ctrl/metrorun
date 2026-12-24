@@ -13,9 +13,9 @@ CONFIG.tactica={
     vel:1.35,dura:13,descanso:[4,8] // cuánto más rápido va · s que insiste · s hasta la próxima
   },
   saca:{                    // le tiran algo a quien no se mueve
-    desde:3.5,cada:[2.2,3.4],insiste:9,lejos:[4.5,24],g:15,vuela:[0.95,1.35,0.75,0.5],rapido:20,puesto:[6,9,13],busca:8,andanada:3, // s parapetado antes del primero · s entre uno y otro (la mitad si lleva insiste s o más en el mismo sitio) · m · gravedad · s de vuelo que prueba, hasta hallar uno que no choque · m/s máximo · m a los que busca un puesto desde donde sí le llegue · s que insiste en llegar a ese puesto · cuántas tiran a la vez justo antes de entrar todas
+    desde:3,cada:[1.6,2.6],insiste:9,lejos:[4.5,24],g:15,vuela:[0.95,1.35,0.75,0.5],rapido:20,puesto:[6,9,13],busca:8,andanada:3, // s parapetado antes del primero · s entre uno y otro (la mitad si lleva insiste s o más en el mismo sitio) · m · gravedad · s de vuelo que prueba, hasta hallar uno que no choque · m/s máximo · m a los que busca un puesto desde donde sí le llegue · s que insiste en llegar a ese puesto · cuántas tiran a la vez justo antes de entrar todas
     apretados:{avisa:1.15,r:2.1,dano:3.2,bota:9},           // un pedazo de vereda
-    balon:{avisa:1.25,r:4.4,dano:3.6,mecha:1.1}             // un balón de gas: cae, silba y revienta
+    balon:{avisa:1.25,r:4.4,dano:3.6,mecha:1.1,rueda:7}             // un balón de gas: cae, silba y revienta. Si no le llega directo, lo tira por la puerta y rueda hasta estos m
   },
   llama:{                   // una se aparta y llama a las que andan cerca y no saben
     quienes:["atrasado","apretados","manoteo"],

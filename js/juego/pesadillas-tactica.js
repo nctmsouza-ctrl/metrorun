@@ -86,7 +86,7 @@ function tacJunta(j,T,L){
     T.fase=1;T.juT=simRR(...Q.espera);T.flT=0;
   }
   const at=L.filter(e=>e.pes.tac&&e.pes.tac.g!==undefined);
-  if(T.juT<=0||L.length<2||at.some(e=>e.pes.tac.vista)||at.length&&at.every(e=>e.pes.tac.lista)&&L.every(e=>!e.pes.tac||!e.pes.tac.espera||e.pes.tac.tapada)){tacEntra(j,T);return;}
+  if(T.juT<=0||L.length<2||at.some(e=>e.pes.tac.vista)&&L.filter(e=>e.pes.tac&&e.pes.tac.tapada).length>1||at.length&&at.every(e=>e.pes.tac.lista)&&L.every(e=>!e.pes.tac||!e.pes.tac.espera||e.pes.tac.tapada)){tacEntra(j,T);return;}
   if(T.flT<=0)tacFlanco(j,T,L);
   for(const e of L)if(tacLibre(e)&&pesD(e,j.st)>5&&e.jx!=="sirena"){const P=tacEsquina(e,j.st,L.filter(o=>o.pes.tac&&o.pes.tac.espera).length);if(P)e.pes.tac={j,t:0,espera:true,x:P[0],z:P[1],tapada:false},tacRuta(e);}
 }
@@ -134,45 +134,56 @@ function tacArco(x,y,z,tx,ty,tz){
   return 0;
 }
 const tacBoca=e=>e.y+e.h+0.1;
+// dónde tiene que caer si tira desde (x,z): encima de la persona o, si es de los que ruedan, donde pegue el piso y siga rodando hasta ella
+function tacBlanco(e,x,z,s){
+  const T=tacArco(x,tacBoca(e),z,s.x,s.y+0.3,s.z);if(T)return{x:s.x,z:s.z,T};const m=TAC_.saca[e.jx].rueda;if(!m)return null;
+  for(let r=2;r<=m;r+=1.6)for(let i=0;i<16;i++){
+    const c=Math.cos(i*0.3927),n=Math.sin(i*0.3927),X=s.x+c*r,Z=s.z+n*r;if(rayoMuro(s.x,s.y+0.35,s.z,c,0,n,r+0.3)<r+0.2||tapado(x,tacBoca(e),z,X,s.y+0.5,Z))continue;
+    const T=tacArco(x,tacBoca(e),z,X,s.y+0.3,Z);if(T)return{x:X,z:Z,T};
+  }
+  return null;
+}
 // ¿puede tirarle desde donde está? Si puede, parte
 function tacTira(e,j){
   const S=TAC_.saca,s=j.st,d=pesD(e,s),Q=e.pes.tac;if(!S[e.jx]||!tacLibre(e)&&!(Q&&(Q.tapada||Q.tira)&&e.pes.acc==="anda"&&e.stun<=0)||d<S.lejos[0]||d>S.lejos[1]||e.jx==="apretados"&&e.pes.x[0])return false; // partido en dos no le quedan brazos
-  if(!tacArco(e.x,tacBoca(e),e.z,s.x,s.y+0.3,s.z))return false;tacSuelta(e);return pesEmpieza(e,"arroja",j);
+  if(!tacBlanco(e,e.x,e.z,s))return false;tacSuelta(e);return pesEmpieza(e,"arroja",j);
 }
 function tacSaca(j,T,L){
   const S=TAC_.saca,s=j.st;
-  for(const e of L)if(tacTira(e,j)){T.saT=simRR(...S.cada)*(T.quieto>S.insiste?0.5:1);return true;}
+  for(const e of L)if((T.fase!==2||e.jx==="balon"||e.pes.R&&e.pes.R.tope)&&tacTira(e,j)){T.saT=simRR(...S.cada)*(T.quieto>S.insiste?0.5:1);return true;}
   T.saT=0.6;const e=!L.some(e=>e.pes.tac&&e.pes.tac.tira)&&L.find(e=>S[e.jx]&&tacLibre(e)&&!(e.jx==="apretados"&&e.pes.x[0])),P=e&&tacPuesto(e,s);if(P)e.pes.tac={j,t:0,tira:true,x:P[0],z:P[1]},tacRuta(e);else if(e)T.saT=2;return false;
 }
 // el lugar más cercano a ella desde donde el tiro sí llega
 function tacPuesto(e,s){
   const S=TAC_.saca,C=cuerpoClase(e),L=[];for(const r of S.puesto)for(let i=0;i<12;i++){const x=s.x+Math.cos(i*0.5236)*r,z=s.z+Math.sin(i*0.5236)*r;L.push([x,z,Math.hypot(x-e.x,z-e.z)]);}
-  return L.sort((p,q)=>p[2]-q[2]).find(([x,z])=>!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),C.paso)-e.y)<1&&tacArco(x,tacBoca(e),z,s.x,s.y+0.3,s.z));
+  const no=e.pes.noLlego||[];return L.sort((p,q)=>p[2]-q[2]).find(([x,z])=>!no.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.5)&&!eOverlap(e,x,z)&&Math.abs(cuerpoSuelo(x,z,e.y,cuerpoPie(e),C.paso)-e.y)<1&&tacBlanco(e,x,z,s));
 }
 function tacVaPuesto(e,a,j,dt,C){
-  const Q=a.tac;if(Q.j!==j||Q.t>TAC_.saca.busca||!TAC.quieto(j)||a.R&&a.R.tope||pesD(e,j.st)<4){tacSuelta(e);return null;}
+  const Q=a.tac;if(a.R&&a.R.tope||Q.t>TAC_.saca.busca)(a.noLlego||(a.noLlego=[])).push([Q.x,Q.z])>8&&a.noLlego.shift(); // a ese puesto no se llega: la próxima, otro
+  if(Q.j!==j||Q.t>TAC_.saca.busca||!TAC.quieto(j)||a.R&&a.R.tope||pesD(e,j.st)<4&&OBJ.seen){tacSuelta(e);return null;}
   e.prov=Math.max(e.prov,2);return Math.hypot(Q.x-e.x,Q.z-e.z)<0.6?pesQuieta(e,dt,pesHacia(e,j.st)):pesCamina(e,Q.x,Q.z,C.vel*TAC_.junta.vel*e.prisa,dt);
 }
 for(const k of ["apretados","balon"])PES_HACE[k].arroja=(e,a,dt,C)=>{
   const S=TAC_.saca,Q=S[k],j=e.obj,s=j&&j.st;if(!s){pesListo(e);return 0;}
   if(a.t<Q.avisa)a.dir=pesHacia(e,s);pesQuieta(e,dt,a.dir,5);
-  if(a.t>=Q.avisa&&!a.ya){a.ya=1;const y=tacBoca(e),T=tacArco(e.x,y,e.z,s.x,s.y+0.3,s.z);if(T)ZA.arroja({k,x:red2(e.x),y:red2(y),z:red2(e.z),tx:red2(s.x),ty:red2(s.y),tz:red2(s.z),T,r:Q.r,dmg:pesDano(e,Q.dano)});}
+  if(a.t>=Q.avisa&&!a.ya){a.ya=1;const y=tacBoca(e),B=tacBlanco(e,e.x,e.z,s);if(B)ZA.arroja({k,x:red2(e.x),y:red2(y),z:red2(e.z),tx:red2(B.x),ty:red2(s.y),tz:red2(B.z),rx:red2(s.x),rz:red2(s.z),T:B.T,r:Q.r,dmg:pesDano(e,Q.dano)});}
   if(a.t>=Q.avisa+0.45)pesPoner(e,"recupera");return 0;
 };
 // lo que vuela. Cae donde estaba la persona cuando lo soltó: con correrse basta
 let TAC_GEO=null;
+function tacCosa(k){
+  TAC_GEO||(TAC_GEO={roca:rocaGeo(1,1,1),tubo:new THREE.CylinderGeometry(0.17,0.17,0.62,14),cuello:new THREE.CylinderGeometry(0.05,0.08,0.13,8)});let m;
+  if(k==="balon"){const c=new THREE.MeshStandardMaterial({color:0x6d7a4a,roughness:0.7,metalness:0.35}),q=new THREE.Mesh(TAC_GEO.cuello,c);m=new THREE.Group();q.position.y=0.37;m.add(new THREE.Mesh(TAC_GEO.tubo,c),q);}
+  else{m=new THREE.Mesh(TAC_GEO.roca,new THREE.MeshStandardMaterial({color:0x6f6a62,roughness:0.95}));m.scale.set(0.62,0.4,0.52);}
+  m.traverse(q=>{q.castShadow=true;});return m;
+}
 ZA.arroja=o=>{
   const S=TAC_.saca,Q=S[o.k],vy=(o.ty-o.y)/o.T+S.g*o.T/2,gas=o.k==="balon";let m=null,cayo=false,son=0;
-  if(!SIN_DIBUJO){
-    TAC_GEO||(TAC_GEO={roca:rocaGeo(1,1,1),tubo:new THREE.CylinderGeometry(0.17,0.17,0.62,14),cuello:new THREE.CylinderGeometry(0.05,0.08,0.13,8)});
-    if(gas){m=new THREE.Group();const c=new THREE.MeshStandardMaterial({color:0x6d7a4a,roughness:0.7,metalness:0.35});m.add(new THREE.Mesh(TAC_GEO.tubo,c));const q=new THREE.Mesh(TAC_GEO.cuello,c);q.position.y=0.37;m.add(q);}
-    else{m=new THREE.Mesh(TAC_GEO.roca,new THREE.MeshStandardMaterial({color:0x6f6a62,roughness:0.95}));m.scale.set(0.62,0.4,0.52);}
-    m.traverse(q=>{q.castShadow=true;});scene.add(m);
-  }
+  if(!SIN_DIBUJO)scene.add(m=tacCosa(o.k));
   const suena=(k,v)=>{if(!SIN_DIBUJO)sfx(k,{v:v*clamp(1.2-Math.hypot(st.x-o.tx,st.z-o.tz)/45,0,1),en:{x:o.tx,y:o.ty,z:o.tz}});};
-  return ZA._.add({cae:{x:o.tx,z:o.tz,r:o.r},step(dt){
+  return ZA._.add({cae:{x:o.rx,z:o.rz,r:o.r},step(dt){
     const t=Math.min(this.t,o.T),k=t/o.T;
-    if(m){const y=o.y+vy*t-S.g*t*t/2;m.position.set(o.x+(o.tx-o.x)*k,Math.max(o.ty+0.18,y),o.z+(o.tz-o.z)*k);if(k<1)m.rotation.set(this.t*6,this.t*2.3,this.t*1.4);else m.rotation.set(0,1,Math.PI/2);}
+    if(m){const y=o.y+vy*t-S.g*t*t/2;m.position.set(o.x+(o.tx-o.x)*k,Math.max(o.ty+0.18,y),o.z+(o.tz-o.z)*k);if(k<1)m.rotation.set(this.t*6,this.t*2.3,this.t*1.4);else{const v=clamp((this.t-o.T)/(Q.mecha||1),0,1),q=1-(1-v)*(1-v);m.position.x+=(o.rx-o.tx)*q;m.position.z+=(o.rz-o.tz)*q;m.rotation.set(q*Math.hypot(o.rx-o.tx,o.rz-o.tz)/0.17,Math.PI/2-Math.atan2(o.rz-o.tz,o.rx-o.tx),Math.PI/2,"YXZ");}}
     if(k<1)return true;
     if(!cayo){cayo=true;
       if(gas){suena("clang",0.9);suena("valvula",1.3);}
@@ -184,7 +195,7 @@ ZA.arroja=o=>{
     }
     if(!SIN_DIBUJO&&(son-=dt)<=0){son=0.06;puff(o.tx,o.ty+0.25,o.tz,1,0xc9cfc8,1.8,0.8,-1,0.6);}
     if(this.t<o.T+Q.mecha)return true;
-    if(!enRed)ZA.estalla({x:o.tx,y:o.ty+0.5,z:o.tz,r:o.r,dmg:o.dmg});return false; // en red, la explosión la avisa el servidor
+    if(!enRed)ZA.estalla({x:o.rx,y:o.ty+0.5,z:o.rz,r:o.r,dmg:o.dmg});return false; // en red, la explosión la avisa el servidor
   },end(){if(m){scene.remove(m);m.traverse(q=>{if(q.material)q.material.dispose();});}}});
 };
 
