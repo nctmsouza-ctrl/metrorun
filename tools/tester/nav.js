@@ -12,13 +12,22 @@
  const tecla=(c,on)=>{const k=T._k||(T._k=new Set());if(on===k.has(c))return;on?k.add(c):k.delete(c);document.body.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code:c,key:c.replace('Key','').toLowerCase(),bubbles:true,cancelable:true}));};
  const suelta=()=>{for(const c of [...(T._k||[])])tecla(c,false);};
  const gira=(x,z,k)=>{let d=Math.atan2(-(x-st.x),-(z-st.z))-cam.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));cam.yaw+=d*k;return Math.abs(d);};
+ // manos de alguien que recién empieza: window.MANO=NOVATO. Sin esto el bot apunta al instante, no erra y ve a su espalda, y todo parece fácil.
+ // reacciona: s hasta apuntar a algo nuevo · gira: rad/s · erra: radianes de desvío, que cambia dos veces por segundo · ve: medio ángulo de visión · oye: m a los que nota lo que tiene detrás · entre: s entre tiros
+ window.NOVATO={reacciona:.55,gira:3.2,erra:.075,ve:.85,oye:2.5,entre:.45};
+ const azar=()=>{let a=0;for(let i=0;i<6;i++)a+=simAzar();return(a-3)/1.0;};let sem=7;const simAzar=()=>(sem=(sem*16807)%2147483647)/2147483647; // propio: no gasta el del juego
  // va a un punto con altura; pelea si algo se acerca. Devuelve lo que pasó
- window.viaja=async(tx,ty,tz,o={})=>{const {s=60,corre:c1=true,pelea=true,r=.9}=o;let R=T.camino3(tx,ty,tz),i=0,at=0,tr=0,fin='tiempo',nR=0,tE=0,min=1e9,hp0=st.hp,golpes=0;const Rs=[R.falta,R.L.length];let hpa=st.hp,ant=[st.x,st.z];T.modo='quieto2';
+ window.viaja=async(tx,ty,tz,o={})=>{const {s=60,corre:c1=true,pelea=true,r=.9}=o;let R=T.camino3(tx,ty,tz),i=0,at=0,tr=0,fin='tiempo',nR=0,tE=0,min=1e9,hp0=st.hp,golpes=0;const Rs=[R.falta,R.L.length];let hpv=st.hp,hpa=st.hp,ant=[st.x,st.z];T.modo='quieto2';
   const seg=await corre(s,()=>{if(window.cadaCuadro)cadaCuadro();if(st.hp<hpa-1)golpes++;hpa=st.hp;if(st.hp<=0||st.inmovil){fin='caído';return true;}if(paused){suelta();fin='ventana abierta';return true;}
    const D=Math.hypot(tx-st.x,tz-st.z);min=Math.min(min,D);if(D<r&&Math.abs(st.y-ty)<1.6){fin='llegué';return true;}
    const V=pelea?enemies.filter(e=>e.hp>0&&!e.friendly&&Math.abs(e.y-st.y)<3).map(e=>[Math.hypot(e.x-st.x,e.z-st.z),e]).filter(q=>q[0]<(o.lejos||13)).sort((a,b)=>a[0]-b[0]):[];
-   const v=V.find(q=>typeof tapado!=='function'||!tapado(st.x,st.y+1.5,st.z,q[1].x,q[1].y+1.1,q[1].z));
-   if(v&&!(o.ignora&&o.ignora(v[1]))){const e=v[1],a=gira(e.x,e.z,.45);const ex=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);cam.pitch+=(clamp(Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),ex),-.5,.9)-cam.pitch)*.4;const t=performance.now();tecla('Digit1',a<.14&&Math.floor(t/180)%2===0);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<6);tecla('KeyA',Math.sin(t/800)>.2);T.disp=(T.disp||0)+1;at=0;return;}
+   const M=o.mano||window.MANO,ang=e=>{const d=Math.atan2(-(e.x-st.x),-(e.z-st.z))-cam.yaw;return Math.atan2(Math.sin(d),Math.cos(d));};
+   const v=V.find(q=>(typeof tapado!=='function'||!tapado(st.x,st.y+1.5,st.z,q[1].x,q[1].y+1.1,q[1].z))&&(!M||q[1]===T.blanco||Math.abs(ang(q[1]))<M.ve||q[0]<M.oye||st.hp<hpv));hpv=st.hp;
+   if(v&&!(o.ignora&&o.ignora(v[1]))){const e=v[1];if(M){ // como una persona: tarda en verlo, gira a su ritmo y erra
+     const n=performance.now()/1000;if(T.blanco!==e){T.blanco=e;T.desde=n+M.reacciona*(.7+.6*simAzar());}if(!(n<T.err)){T.err=n+.5;T.ex=azar()*M.erra;T.ey=azar()*M.erra*.6;}
+     const lista=n>=T.desde,g=clamp(ang(e)+T.ex,-M.gira/30,M.gira/30);if(lista){cam.yaw+=g;const w=Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),Math.hypot(camera.position.x-e.x,camera.position.z-e.z))+T.ey;cam.pitch+=clamp(clamp(w,-.5,.9)-cam.pitch,-M.gira/45,M.gira/45);}
+     const tira=lista&&Math.abs(g)<.05&&n>(T.tiro||0);if(tira)T.tiro=n+M.entre;tecla('Digit1',tira);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<5);tecla('KeyA',false);T.disp=(T.disp||0)+1;at=0;return;}
+    const a=gira(e.x,e.z,.45);const ex=Math.hypot(camera.position.x-e.x,camera.position.z-e.z);cam.pitch+=(clamp(Math.atan2(camera.position.y-(e.y+(e.air||0)+(e.h||1.7)*.6),ex),-.5,.9)-cam.pitch)*.4;const t=performance.now();tecla('Digit1',a<.14&&Math.floor(t/180)%2===0);tecla('ShiftLeft',false);tecla('KeyW',false);tecla('KeyS',v[0]<6);tecla('KeyA',Math.sin(t/800)>.2);T.disp=(T.disp||0)+1;at=0;return;}
    tecla('Digit1',false);tecla('KeyS',false);tecla('KeyA',false);
    if((tr+=1/30)>4){tr=0;const q=R.L[i];if(!q||Math.hypot(q[0]-st.x,q[1]-st.z)>2.5||at>1){R=T.camino3(tx,ty,tz);i=0;nR++;}}
    while(i<R.L.length-1&&Math.hypot(R.L[i][0]-st.x,R.L[i][1]-st.z)<.65)i++;const j=Math.min(i+1,R.L.length-1),q=R.L[j]||[tx,tz];
