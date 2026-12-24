@@ -59,6 +59,9 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     // en la oleada de Catalina lo que dicen los demás espera, y al partir se oye. Antes se colaba un aviso vacío que congelaba el dibujo
     const ra = await p.evaluate(() => { const q = RESCV.p.q.medica; RADIO.cola.length = 0; radioAbrir(null); RESE.espera.length = 0; Object.assign(st, { x: q.x, y: q.y, z: q.z + 1 }); q.f = RESC_FASE.ola; radio('hola', 'Se quedó esperando.', '#fff', 'RUBÉN'); const r = { calla: !RADIO.va };
       for (let i = 0; i < 20; i++) reseCuadro(0.05); r.guarda = RESE.espera.map(m => m[1]); q.f = RESC_FASE.sigue; RESE.calla = 0; reseCuadro(0.05); r.dice = RADIO.va?.texto; r.cola = RADIO.cola.length; radio(); radio('', ''); r.vacio = RADIO.cola.length; updRadio(0.1); q.f = RESC_FASE.espera; radioAbrir(null); return r; });
+    // un aviso urgente corta a quien habla: si no se alcanzó a leer, se repite después; si ya se leyó, no; lo de PM-01 no vuelve
+    const co = await p.evaluate(() => { const f = (quien, t) => { RADIO.cola.length = 0; radioAbrir(null); radio('a', 'Traje mi maletín. Con esto se puede empezar.', '#d8cfae', quien); updRadio(t); radio('u', '¡Cuidado!', '#ff5060', 'RUBÉN'); const r = [RADIO.va.texto, RADIO.cola.length]; RADIO.cola.length = 0; radioAbrir(null); return r.join(); }; return [f('CATALINA', 0.2), f('CATALINA', 3), f('PM-01', 0.2)]; });
+    prueba('loCortadoSeRepite', co.join('|') === '¡Cuidado!,1|¡Cuidado!,0|¡Cuidado!,0', co);
     prueba('avisosEsperanACatalina', ra.calla && ra.guarda.join() === 'Se quedó esperando.' && ra.dice === 'Se quedó esperando.' && !ra.cola && !ra.vacio, ra);
   } catch (e) { prueba('corre', false, e.message.slice(0, 600)); }
   prueba('sinErrores', !errs.length, errs.slice(0, 3)); await b.close(); s.close(); process.exit(fallas ? 1 : 0);

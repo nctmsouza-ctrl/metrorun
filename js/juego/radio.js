@@ -11,7 +11,7 @@ function radio(titular,frase,col="#7ae8ff",quien="PM-01",voz=""){
   if(RADIO.va?.texto===m.texto||C.some(q=>q.texto===m.texto))return;
   if(m.urge){
     const i=C.findIndex(q=>!q.urge);C.splice(i<0?C.length:i,0,m);
-    if(!RADIO.va?.urge){const a=RADIO.va;radioAbrir(C.shift());if(a&&a.voz)C.splice(C.filter(q=>q.urge).length,0,a);} // lo de Rubén que se corta, se repite después
+    if(!RADIO.va?.urge){const a=RADIO.va,oida=a&&RADIO.t*CONFIG.radio.letras>=a.texto.length;radioAbrir(C.shift());if(a&&(a.voz||a.quien!=="PM-01"&&!oida))C.splice(C.filter(q=>q.urge).length,0,a);} // lo de Rubén que se corta, se repite después; lo de los demás, si no se alcanzó a leer entero
   }else{C.push(m);if(!RADIO.va)radioAbrir(C.shift());}
   if(C.length>CONFIG.radio.cola){const i=C.findIndex(q=>!q.urge&&!q.voz);C.splice(i<0?C.findIndex(q=>!q.urge):i,1);} // sobra: se pierde el más viejo que no urge; los de Rubén, al final
 }

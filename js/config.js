@@ -443,6 +443,7 @@ const CONFIG = {
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
     llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó
     jefesDesde: 25,                  // (en la primera salida ya se llega al 10) nivel desde el que El Tendido y El Sudario rondan de noche aunque Catalina no esté en casa: antes matan a quien sale por primera vez
+    jefesTras: 150,                  // s que esperan todavía desde que Catalina llega, si nadie entra a PM-01: así no le cortan la palabra en la puerta
     ve: 14, atasco: 240,             // m a los que se la ve por primera vez · s buscando sin avanzar hasta que Rubén repite la última pista con otras palabras
     guardia: { sale: 34, alto: 6, lejos: 30, vuelven: 600 }, // las del camino: m y m de altura a los que aparecen (el piso vecino) · s sin nadie cerca para irse · s que tardan en volver las que caen
     aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
@@ -475,6 +476,9 @@ const CONFIG = {
           ["apretados", -50, 0.15, -119], ["atrasado", -62, 0.15, -105], ["manoteo", -46, 4.9, -116], ["apretados", -60, 4.9, -101], ["apretados", -53, 9.4, -119.5], ["atrasado", -40, 12.9, -102.5], ["atrasado", -28, 12.9, -112, 3],
           ["dearriba", -38, 16.4, -119], ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
           ["apretados", -56, 19.9, -119.5], ["sirena", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
+        // las que atrajo la sirena y esperan en la vuelta, con ella detrás: salen cuando ya los sigue, una sola vez. Mismo formato
+        vuelta: [["atrasado", -62, 16.4, -119.5], ["apretados", -38, 16.4, -119], ["apretados", -28, 12.9, -112], ["manoteo", -46, 4.9, -116], ["atrasado", -53, 9.4, -119.5], ["apretados", -46, 16.4, -102.5],
+          ["atrasado", -50, 0.15, -119], ["apretados", -9, 0.15, -156.5], ["atrasado", -2, 0.15, -166, 2], ["apretados", -40, 12.9, -102.5, 3]],
         pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
         ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
         // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego

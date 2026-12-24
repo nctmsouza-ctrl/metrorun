@@ -6,9 +6,11 @@
    Es de toda la sala y se guarda con la partida. Corre igual solo y en el servidor. Textos, lugares y números, en CONFIG.rescates. Script clásico: va después de caceria.js. */
 "use strict";
 // g: lo guardado de ese rescate. Solo se toma lo que existe
+// las del camino: las que viven ahí (guardia) y después las que esperan en la vuelta (vuelta)
+const rescCamino=C=>[...C.guardia,...(C.vuelta||[])];
 function nuevoRastro(o,g){
   const P=RSC_.quienes[o].pistas,L=g&&Array.isArray(g.pistas)?g.pistas:[];
-  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_TRATOS.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:RSC_.quienes[o].guardia.map(()=>({e:null,cae:-1e9,lejos:0}))};
+  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_TRATOS.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:rescCamino(RSC_.quienes[o]).map(()=>({e:null,cae:-1e9,lejos:0}))};
 }
 const nuevosRastros=g=>Object.fromEntries(Object.keys(RSC_.quienes).filter(o=>RSC_.quienes[o].pistas).map(o=>[o,nuevoRastro(o,g&&typeof g==="object"&&Object.hasOwn(g,o)?g[o]:null)]));
 const rescGuardado=p=>Object.fromEntries(Object.entries(p.r).map(([o,r])=>[o,{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}]));
@@ -37,14 +39,14 @@ function rescRastro(p,o,dt,js,ev){
     if(j){r.vista=true;ev.push({t:"vista",o,j});}
     else if(V.some(j=>Math.hypot(j.st.x-x,j.st.z-z)<m+20)&&(r.t+=0.5)>=RSC_.atasco){r.t=0;ev.push({t:"atasco",o,n:r.n++});}
   }
-  C.guardia.forEach(([tipo,x,y,z,min=1],i)=>{
-    const v=r.guardia[i],cerca=V.some(j=>Math.abs(j.st.y-y)<RSC_.guardia.alto&&Math.hypot(j.st.x-x,j.st.z-z)<RSC_.guardia.sale);
+  rescCamino(C).forEach(([tipo,x,y,z,min=1],i)=>{
+    const v=r.guardia[i],vuelve=i>=C.guardia.length,cerca=V.some(j=>Math.abs(j.st.y-y)<RSC_.guardia.alto&&Math.hypot(j.st.x-x,j.st.z-z)<RSC_.guardia.sale);
     if(v.e){
       if(v.e.hp<=0||!enemies.includes(v.e)){v.cae=r.reloj;v.e=null;}
       else if((v.lejos=cerca?0:v.lejos+0.5)>RSC_.guardia.lejos){removeEnemy(v.e);v.e=null;}
       return;
     }
-    if(!cerca||js.length<min||q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven)return;
+    if(!cerca||js.length<min||(vuelve?q.f!==F.sigue||v.cae>0:q.f!==F.espera&&q.f!==F.ola||r.reloj-v.cae<RSC_.guardia.vuelven))return;
     if(V.some(j=>Math.hypot(j.st.x-x,j.st.z-z)<26&&Math.abs(j.st.y-y)<3&&!tapado(j.st.x,j.st.y+1.6,j.st.z,x,y+1.2,z)))return; // que nadie la vea aparecer
     const e=spawnZombieAt(tipo,x,z,{lvl:Math.max(1,...js.map(j=>j.prog.lvl)),y});if(!e)return;
     e.leash=RSC_.oyen;v.e=e;v.lejos=0;for(const h of enemies)if(h.owner===e)h.leash=RSC_.oyen;

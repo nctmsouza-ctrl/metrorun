@@ -12,8 +12,8 @@ const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.gir
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
 const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
-// los jefes que rondan de noche (Tendido, Sudario) no salen por su cuenta mientras Catalina no esté en casa y nadie pase de principiante. Sus cacerías y pruebas no pasan por aquí
-const jefesEsperan=()=>{const p=redMundo?redMundo.mis&&redMundo.mis.resc:typeof RESCV!=="undefined"&&RESCV.p;return !!p&&p.on&&p.q.medica.f!==RESC_FASE.casa&&!players.some(j=>j.prog.lvl>=RSC_.jefesDesde);};
+// los jefes que rondan de noche (Tendido, Sudario) no salen por su cuenta mientras Catalina no esté en casa (y, recién llegada, hasta que todos entren con ella) y nadie pase de principiante. Sus cacerías y pruebas no pasan por aquí
+const jefesEsperan=()=>{const p=redMundo?redMundo.mis&&redMundo.mis.resc:typeof RESCV!=="undefined"&&RESCV.p;return !!p&&p.on&&(p.q.medica.f!==RESC_FASE.casa||p.q.medica.recien>0)&&!players.some(j=>j.prog.lvl>=RSC_.jefesDesde);};
 const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 // dónde hay que estar para hablarle; null si ahora no se puede
 function rescLugar(p,que,o){
@@ -87,7 +87,7 @@ function rescSigue(q,o,dt,js,ev){
   const casa=Math.abs(q.y)<3?Math.hypot(q.x-RESC_PM.x,q.z-RESC_PM.z):Infinity,j=js.find(k=>k.id===q.de);
   const queda=()=>{q.de=null;q.rastro=[];ev.push({t:"queda",o,j});};
   q.agacha=false;
-  if(casa<RSC_.llega||casa<RSC_.cerca&&j&&j.st.pm){q.f=RESC_FASE.casa;q.de=null;q.rastro=[];ev.push({t:"llega",o,j});return;}
+  if(casa<RSC_.llega||casa<RSC_.cerca&&j&&j.st.pm){q.f=RESC_FASE.casa;q.de=null;q.rastro=[];q.recien=RSC_.jefesTras;ev.push({t:"llega",o,j});return;}
   if(q.de===null)return;
   if(!j||j.st.pm){queda();return;}
   const s=j.st,yo=[q.x,q.y,q.z],el=[s.x,s.y,s.z],u=q.rastro.at(-1)||yo,d=rescLejos(el,u);
@@ -115,6 +115,7 @@ function rescPaso(p,dt,js,gente){
   const ev=[];if(!p.on)return ev;
   for(const o in p.q){
     const q=p.q[o];
+    if(q.recien>0)q.recien=js.every(j=>j.st.pm)?0:q.recien-dt;
     if(gente.includes(o)){q.f=RESC_FASE.casa;continue;}
     if(p.r[o])rescRastro(p,o,dt,js,ev);
     if(q.f===RESC_FASE.ola)rescOla(q,o,dt,js,ev);

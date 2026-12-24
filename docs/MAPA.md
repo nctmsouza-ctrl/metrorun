@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 130 KB, 1347 líneas
+## js/config.js — 130 KB, 1351 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1107,7 +1107,7 @@ _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 8 KB, 128 líneas
+## js/juego/rescates.js — 8 KB, 129 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:10` `rescLugar:19` `rescGuia:27` `rescUsar:29` `rescLlama:51` `rescOla:52` `rescLibre:65` `rescDecide:71` `rescTrae:81` `rescSigue:86` `rescPaso:114`
 
@@ -1163,9 +1163,9 @@ _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos vec
 _de una lista de lugares, el que caiga más cerca sin quedar encima de nadie. null si no cabe en ninguno_
 `cazSitioSale:51` `cazSitioHuye:56` `cazDespeja:62` `TEN_TRANSITO:92`
 
-## js/juego/rescates-rastro.js — 5 KB, 69 líneas
+## js/juego/rescates-rastro.js — 5 KB, 71 líneas
 _g: lo guardado de ese rescate. Solo se toma lo que existe_
-`nuevoRastro:9` `rescPista:17` `rescLee:21` `rescVe:26` `rescRastro:31` `conPruebaResc:64`
+`nuevoRastro:11` `rescPista:19` `rescLee:23` `rescVe:28` `rescRastro:33` `conPruebaResc:66`
 
 ## js/juego/torre-mover.js — 4 KB, 72 líneas
 _trF: 0 no trepa · 1 se acomoda al pie de la escala · 2 en la escala, manda el jugador · 3 pasa el borde a la a_

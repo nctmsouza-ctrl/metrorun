@@ -27,7 +27,7 @@ prueba('lugares', `const R={};let ok=true;for(const o of ["mecanico"]){const q=R
     ok=ok&&R[o].pisa&&llega.every(Boolean)&&Math.abs(q.y-R[o].y[1])<0.2&&lejos>55;}return{ok,R};`);
 // (a2) Catalina, en alto: ella, su paciente, por donde llegan y cada una de las del camino caben de pie en su piso; a cada pista se llega con la mano; y desde la calle no se la ve
 prueba('lugaresDeCatalina', `const C=RSC_.quienes.medica,libre=(x,y,z)=>{const g=groundYAt(x,z,y);return Math.abs(g-y)<0.2&&!eOverlap({r:0.4,h:1.8,y:g},x,z);},mal=[];
-  if(!libre(C.x,C.y,C.z))mal.push("ella");for(const [x,z,y] of C.sale)if(!libre(x,y,z))mal.push(["sale",x,z]);for(const [t,x,y,z] of C.guardia)if(!libre(x,y,z))mal.push([t,x,y,z]);
+  if(!libre(C.x,C.y,C.z))mal.push("ella");for(const [x,z,y] of C.sale)if(!libre(x,y,z))mal.push(["sale",x,z]);for(const [t,x,y,z] of [...C.guardia,...C.vuelta])if(!libre(x,y,z))mal.push([t,x,y,z]);
   for(const q of C.pistas){let n=0;for(let a=0;a<24;a++){const x=q.x+Math.cos(a/24*6.283)*1.2,z=q.z+Math.sin(a/24*6.283)*1.2;if(libre(x,0.17,z)&&!tapado(x,1.7,z,q.x+(x-q.x)*0.15,q.y+0.15,q.z+(z-q.z)*0.15))n++;}if(n<3)mal.push([q.id,n]);}
   let ve=0;for(let a=0;a<360;a+=3)for(const d of [20,40,70])if(!tapado(C.x+Math.cos(a*0.01745)*d,1.7,C.z+Math.sin(a*0.01745)*d,C.x,C.y+1,C.z))ve++;
   const [zx,zz,zr]=C.zona,fuera=[C,...C.pistas].filter(q=>Math.hypot(q.x-zx,q.z-zz)>zr).length;return{ok:!mal.length&&!ve&&!fuera,mal,ve,fuera,aPM:Math.round(Math.hypot(C.x-RESC_PM.x,C.z-RESC_PM.z))};`);
@@ -40,7 +40,14 @@ prueba('rastro', `sala(2);const [a,b]=js,R=w.mis.resc,r={},lee=(j,id)=>{const q=
 // (a4) las del camino salen con alguien cerca y en su piso, más juntas arriba; con más gente salen más; las que caen no vuelven; en el duelo y con ella en casa, ninguna
 prueba('guardia', `const C=RSC_.quienes.medica,r={},cuenta=(n,x,y,z)=>{sala(n);for(const j of js)en(j,x,y,z);paso(1.2);return w.enemigos.length;};
   r.farm=cuenta(1,-15,0.17,-161);r.alto1=cuenta(1,-49.5,19.9,-124);const ys=w.enemigos.map(e=>Math.round(e.y));r.solo19=ys.filter(y=>y===20).length;r.ys=ys.join();for(const e of w.enemigos)e.hp=0;w.enemigos.length=0;paso(5);r.vuelven=w.enemigos.length;r.alto3=cuenta(3,-49.5,19.9,-124);
-  r.nivel=w.enemigos.every(e=>e.lvl===1);sala(1,{alijo:{stock:{},gente:["medica"]}});en(js[0],-49.5,19.9,-124);paso(1.2);r.casa=w.enemigos.length;return{ok:r.farm>=1&&r.solo19>=3&&!r.vuelven&&r.alto3>r.alto1&&r.nivel&&!r.casa,r};`);
+  r.nivel=w.enemigos.every(e=>e.lvl===1);sala(1,{alijo:{stock:{},gente:["medica"]}});en(js[0],-49.5,19.9,-124);paso(1.2);r.casa=w.enemigos.length;
+  // de vuelta con ella detrás: salen las de la vuelta y no las otras; la que cae no se repite
+  sala(1);const Q=w.mis.resc.q.medica,n=()=>w.enemigos.filter(e=>Math.abs(e.y-16.4)<1).length;en(js[0],-56.8,19.9,-109.9);paso(1.2);r.antes=n();for(const e of w.enemigos)e.hp=0;w.enemigos.length=0;Q.f=RESC_FASE.sigue;Q.de=js[0].id;[Q.x,Q.y,Q.z]=[-56,19.9,-110];paso(1.2);r.vuelta=w.enemigos.map(e=>[Math.round(e.x),Math.round(e.y)].join(":")).join();for(const e of w.enemigos)e.hp=0;w.enemigos.length=0;paso(3);r.otraVez=w.enemigos.length;
+  return{ok:/-62:16/.test(r.vuelta)&&!/-53:20/.test(r.vuelta)&&!r.otraVez&&r.farm>=1&&r.solo19>=3&&!r.vuelven&&r.alto3>r.alto1&&r.nivel&&!r.casa,r};`);
+// recién llegada, los jefes de la noche esperan a que todos entren con ella, o un rato si nadie entra; en una partida cargada con ella en casa, no
+prueba('jefesNoLeCortanLaPalabra', `const r=[],J=()=>{const m=redMundo;redMundo=w;try{return jefesEsperan();}finally{redMundo=m;}},Q=()=>w.mis.resc.q.medica,llega=()=>{sala(2);const q=Q();q.f=RESC_FASE.sigue;q.de=js[0].id;q.x=RESC_PM.x;q.y=0;q.z=RESC_PM.z;en(js[0],RESC_PM.x,0,RESC_PM.z);en(js[1],RESC_PM.x+5,0,RESC_PM.z);r.push(J());paso(0.2);r.push(q.f,J());};
+  llega();js[0].st.pm=true;paso(0.2);r.push(J());js[1].st.pm=true;paso(0.2);r.push(J());llega();paso(RSC_.jefesTras+1);r.push(J());sala(1,{alijo:{stock:{},gente:["medica"]}});en(js[0],0,0,0);paso(0.2);r.push(J());
+  return{ok:r.join()==="true,3,true,true,false,true,3,true,false,false",r};`);
 // (a5) se guarda y vuelve igual; lo que no existe se descarta; las partidas de antes parten sin pistas
 prueba('rastroGuardado', `const g=x=>rescGuardado(misionesNuevas(x).resc);const r=[g({resc:{medica:{pistas:["escala","no","farmacia"],vista:true}}}),g({}),g({resc:7}),g({resc:{medica:{pistas:"x"}}}),g({resc:{__proto__:{},medica:null}})].map(q=>JSON.stringify(q)),v='{"medica":{"pistas":[],"vista":false}}';
   return{ok:r[0]==='{"medica":{"pistas":["farmacia","escala"],"vista":true}}'&&r.slice(1).every(q=>q===v),r};`);

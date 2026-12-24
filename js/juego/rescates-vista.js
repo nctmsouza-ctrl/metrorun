@@ -44,7 +44,7 @@ function rescSuceso(e){
   if(e.t==="encuentra"){if(cerca)rescDice(e.o,C.ve);}
   else if(e.t==="libre"){RESE.calla=e.o==="medica"?5:0;if(cerca&&RESCV.p.q[e.o].trato!=="aire")e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast("LLEVA A "+N+" A PM-01","#83ffd7",true);}
   else if(e.t==="sigue"){if(e.mio)toast(N+" TE SIGUE","#83ffd7");}
-  else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS · VUELVE A BUSCARLE","#ffb347",!e.pide);
+  else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS · DEVUÉLVETE","#ffb347",!e.pide);
   else if(e.t==="vuelve")toast(N+" SE ESCONDIÓ DE NUEVO","#ffb347",true);
   else if(e.t==="llega"){ // en red, la llegada a PM-01 la avisa el servidor aparte (suceso "rescate")
     if(!enRed){ciclo.alijo.gente.push(e.o);tallerSuceso({t:"rescate",o:e.o},true);e.da=rescTrae(RESCV.p,ciclo.alijo,e.o);}
