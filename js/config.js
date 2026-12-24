@@ -965,7 +965,8 @@ const CONFIG = {
     barraJefe: true,        // línea fina con la vida y el nombre del jefe, solo mientras pelea
     textosFlotantes: false, // números de daño, CABEZA, +XP, +balas y el resto de los textos en el mundo
     marcasGolpe: false,     // "inflado" del enemigo al pegarle (la sangre va en CONFIG.sangre)
-    aparece: { vida: 5, vidaBaja: 0.5, arma: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    aparece: { vida: 5, vidaBaja: 0.5, arma: 5, lugar: 5 }, // s que cada pieza del HUD sigue a la vista; la vida queda fija bajo esa fracción
+    inicioCara: { portada: 0.95, elige: 1.05 }, // luz de frente a los personajes del menú
     botinDura: 4,           // s que se ve cada línea de lo que recoges, a la derecha
     todosLosAvisos: false   // false: solo aire, caída, la Torre y por qué algo no se pudo
   },

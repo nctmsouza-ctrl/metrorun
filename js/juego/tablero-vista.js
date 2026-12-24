@@ -6,6 +6,9 @@ const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que 
 const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
 const tabTodas=()=>tableroLista(ciclo.alijo,tabMis()),tabVer=()=>tableroMuestra(ciclo.alijo,tabTodas());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
+// a la vista, solo lo que se puede hacer ya y, al final, lo cumplido; lo que falta abrir se cuenta en un renglón
+const tabOrden=(L,s)=>[...L.filter(q=>q===s),...["va","hay","hecha"].flatMap(e=>L.filter(q=>q!==s&&q.estado===e))];
+const tabLuego=(L,s)=>{const n=L.filter(q=>q!==s&&q.estado==="falta").length;return n?"Más adelante: "+(n>1?n+" misiones más":"una misión más"):"";};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
 const TABLERO=(()=>{
   const el=document.createElement("form");el.id="tablero";el.hidden=true;el.setAttribute("aria-labelledby","tableroTitulo");
@@ -14,8 +17,8 @@ const TABLERO=(()=>{
   const lista=el.querySelector("fieldset"),q=s=>el.querySelector(s),nodo=(t,txt)=>{const n=document.createElement(t);if(txt)n.textContent=txt;return n;};
   let id="",visto="";
   function ficha(L,sigue){
-    const m=L.find(m=>m.id===id)||sigue||L[0],va=m===sigue,p=tabSePuede(m),b=q("[type=submit]");id=m.id;
-    lista.querySelector('[value="'+CSS.escape(id)+'"]').checked=true;
+    const V=tabOrden(L,sigue),m=V.find(m=>m.id===id)||V[0]||L[0],va=m===sigue,p=tabSePuede(m),b=q("[type=submit]");id=m.id;
+    const r=lista.querySelector('[value="'+CSS.escape(id)+'"]');if(r)r.checked=true;
     q(".de").textContent=m.de;q("h3").textContent=m.nombre;q(".pide").textContent=m.pide?"«"+m.pide+"»":"";q(".ahora").textContent=tabDonde(m);
     q(".paga").textContent=m.estado==="hecha"?"":m.paga();q(".pagaT").hidden=!q(".paga").textContent;
     const otra=m.acepta&&ZONV.p.m?zonaMis(ZONV.p.m):null; // hay una sola misión de zona a la vez
@@ -25,16 +28,17 @@ const TABLERO=(()=>{
     const L=tabVer(),sigue=tableroSigue(ciclo.alijo,L),k=JSON.stringify(L.map(m=>[m.id,m.nombre,m.estado,tabDonde(m)]))+sigue?.id+ciclo.alijo.sigue+ZONV.p.m;
     if(!fuerza&&k===visto)return;visto=k;
     const foco=el.contains(document.activeElement)&&document.activeElement.name==="mision";
-    lista.replaceChildren(...L.map(m=>{
+    const mas=nodo("p",tabLuego(L,sigue));mas.className="mas";
+    lista.replaceChildren(...tabOrden(L,sigue).map(m=>{
       const l=nodo("label"),r=nodo("input"),s=nodo("span",m.nombre);r.type="radio";r.name="mision";r.value=m.id;l.dataset.estado=m.estado;
-      s.append(nodo("small",m===sigue?"Sigan esta":TAB_DICE[m.estado]));if(m===sigue)l.dataset.sigue="";l.append(r,s);return l;}));
-    ficha(L,sigue);if(foco)lista.querySelector("input:checked").focus();
+      s.append(nodo("small",m===sigue?"Sigan esta":TAB_DICE[m.estado]));if(m===sigue)l.dataset.sigue="";l.append(r,s);return l;}),mas);
+    ficha(L,sigue);if(foco)lista.querySelector("input:checked")?.focus();
   }
   function abrir(){
     if(!started||paused||MJ.g||red.duelo)return;
     paused=true;mouseL=false;for(const k in keys)keys[k]=false;for(const k in pressedK)delete pressedK[k];
     if(locked())document.exitPointerLock();
-    id=tableroSigue(ciclo.alijo,tabVer())?.id||"torre";el.hidden=false;dibuja(true);sfx("interact");lista.querySelector("input:checked").focus();
+    id=tableroSigue(ciclo.alijo,tabVer())?.id||"torre";el.hidden=false;dibuja(true);sfx("interact");lista.querySelector("input:checked")?.focus();
   }
   function cerrar(){if(el.hidden)return;el.hidden=true;paused=false;lockPtr();}
   el.addEventListener("change",e=>{if(e.target.name==="mision"){id=e.target.value;const L=tabVer();ficha(L,tableroSigue(ciclo.alijo,L));}});
@@ -78,8 +82,9 @@ function tableroPinta(){
   if(s){let y=122;letra(50);for(const r of tabRenglones(C,s.nombre.toUpperCase(),512)){C.fillText(r,24,y);y+=52;}
     letra(24,600);C.fillStyle="#8a2b22";C.fillText("Pide: "+s.de,24,y);y+=46;letra(30,600);C.fillStyle="#1b1814";for(const r of tabRenglones(C,s.ahora(),512).slice(0,6)){C.fillText(r,24,y);y+=37;}}
   C.restore();
-  letra(28);C.fillStyle="#d9c9a0";C.fillText("LO DEMÁS",656,84);letra(23,600);let y=126;const alto=Math.min(40,448/Math.max(1,L.length-2)); // que quepan todas
-  for(const q of L){if(q===s)continue;const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":q.estado==="falta"?"#9a8f76":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=alto;}
+  letra(28);C.fillStyle="#d9c9a0";C.fillText("LO DEMÁS",656,84);letra(23,600);let y=126;const V=tabOrden(L,s).filter(q=>q!==s),alto=Math.min(40,448/Math.max(1,V.length)); // que quepan todas
+  for(const q of V){const no=q.estado==="hecha";C.fillStyle=no?"#7f7560":"#e4dcc6";C.fillText(q.nombre,656,y,320);if(no)C.fillRect(656,y-9,Math.min(320,C.measureText(q.nombre).width),3);y+=alto;}
+  C.fillStyle="#9a8f76";letra(20,600);C.fillText(tabLuego(L,s),656,y,320);
   TABV.tex.needsUpdate=true;
 }
 /* ---- el mapa: un aro en la que se sigue. Las de zona con un paso en curso ya traen sus puntos ---- */
