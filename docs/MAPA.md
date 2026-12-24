@@ -33,7 +33,7 @@ _piel: luz que se cuela en rojo donde la sombra parte (r, g, b = hasta dónde da
 ## js/config-caras.js — 6 KB, 65 líneas
 _PM-01 y los que se rescatan_
 
-## js/config-voces.js — 2 KB, 20 líneas
+## js/config-voces.js — 2 KB, 21 líneas
 _la voz grabada (modelos/voces/, no va en el repositorio). false: solo texto, y la boca y los gestos siguen igu_
 
 ## js/config-primera.js — 3 KB, 43 líneas
@@ -942,9 +942,9 @@ _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo
 ## js/juego/voces-boca.js — 21 KB, 148 líneas
 `VOZ_T:4`
 
-## js/juego/voces.js — 8 KB, 109 líneas
+## js/juego/voces.js — 9 KB, 110 líneas
 _la misma cuenta que clave() de tools/voces/arma.py: sin las palabras que no tienen minúsculas (teclas, horas, _
-`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:40` `vozParte:43` `vozCine:49` `vozToca:53` `vozConecta:57` `vozLugar:70` `vozCalla:76` `vozCorta:80` `vozBoca:83` `updVoces:90` `vozVigila:108`
+`VOZ_ALFA:7` `VOZ:8` `vozClave:10` `vozTrae:19` `vozAbre:27` `VOZ_V:33` `vozCuerpo:35` `vozDonde:40` `vozParte:43` `vozCine:49` `vozToca:53` `vozConecta:57` `vozLugar:71` `vozCalla:77` `vozCorta:81` `vozBoca:84` `updVoces:91` `vozVigila:109`
 
 ## js/juego/habla.js — 7 KB, 74 líneas
 _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: sh?X + adelante · shRZ/-shLZ + h_
