@@ -69,13 +69,13 @@ float ojB=0.;
 /* ---- gente ---- */
 // ojU (por persona, en la última fila de bindMatrixInverse, que Three no usa): cuánto tiene cerrados los ojos, semilla y cuánto mira a la cámara
 const OJOG_V="varying vec3 ojU;\n",OJOG_V2="\n#ifdef USE_SKINNING\n ojU=vec3(bindMatrixInverse[0].w,bindMatrixInverse[1].w,bindMatrixInverse[2].w);\n#else\n ojU=vec3(0.,0.,1.);\n#endif\n";
-const OJOG_F=(()=>{const F=CONFIG.ojos.forma,R=CONFIG.ojos.piel.rubor;return OJO_GLSL+`varying vec3 ojU;uniform float ojT;uniform vec3 ojL,ojI,ojP; // ojL: lugar (x, y) y tamaño de la cabeza
+const OJOG_F=(()=>{const F=CONFIG.ojos.forma,R=CONFIG.ojos.piel.rubor;return OJO_GLSL+`varying vec3 ojU;uniform float ojT;uniform vec3 ojI,ojP;
 // ¿está en la zona del ojo pintado? En los cuerpos que no traen el material, ese punto oscuro no se reconoce como piel
-bool ojAqui(vec3 p,vec3 n){vec2 q=vec2(abs(p.x)-ojL.x,p.y-ojL.y)/ojL.z;return p.z<0.&&n.z<-.05&&abs(q.x)<.019&&abs(q.y)<.0125;}
+bool ojAqui(vec3 p,vec3 n){vec2 q=vec2((abs(caP.x)-.034)*1.05,caP.y-1.4735);return p.z<0.&&n.z<-.05&&abs(q.x)<.019&&abs(q.y)<.0125;}
 // c: color · ru: aspereza · n: normal en la cámara · p, M: punto y ejes del cuerpo · ve: hacia la cámara
 void ojGente(inout vec3 c,inout float ru,inout vec3 n,vec3 p,vec3 pn,mat3 M,vec3 ve){
- vec2 q=vec2(abs(p.x)-ojL.x,p.y-ojL.y)/ojL.z;if(p.z>0.)return;
- {vec2 a=vec2(q.x-.011,q.y+.036),b=vec2(abs(p.x),q.y+.03),o=vec2(q.x+.0357-.077,q.y+.012);c*=mix(vec3(1.),vec3(1.1,.62,.55),${_glsl(R)}*(exp(-dot(a,a)*2600.)+exp(-dot(b,b)*5200.)+exp(-dot(o,o)*2400.)));} // mejillas, nariz y orejas con más sangre
+ vec2 q=vec2((abs(caP.x)-.034)*1.05,caP.y-1.4735);if(p.z>0.)return; // en la cabeza de modelado (caras.js): el ojo sigue a la cara
+ {vec2 a=vec2(q.x-.011,q.y+.036),b=vec2(abs(caP.x),q.y+.03),o=vec2(q.x+.0357-.077,q.y+.012);c*=mix(vec3(1.),vec3(1.1,.62,.55),${_glsl(R)}*(exp(-dot(a,a)*2600.)+exp(-dot(b,b)*5200.)+exp(-dot(o,o)*2400.)));} // mejillas, nariz y orejas con más sangre
  q.y-=.1*q.x;float s=p.x<0.?-1.:1.,e=fwidth(q.y)+1e-5,u=q.x/${_glsl(F.ancho)},ar=1.-u*u;float le=(1.-smoothstep(.0022,.0055,e));
  if(ar<=0.||abs(q.y)>.011||pn.z>-.05||le<=0.)return;
  float t=ojT,se=ojU.y,ci=max(ojU.x,ojParpado(t,se));
@@ -95,7 +95,7 @@ void ojGente(inout vec3 c,inout float ru,inout vec3 n,vec3 p,vec3 pn,mat3 M,vec3
 }
 `;})();
 // lo que cambia de una persona a otra. Sin id (manos, vocaciones con gafas) no hay ojos: tamaño 0
-function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const L=ojosLugar(id),c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]);return {ojT:OJOS.reloj,ojL:{value:new THREE.Vector3(L.x,L.y,L.cab)},ojI:{value:c},ojP:{value:p}};}
+function ojosDe(id){const C=CONFIG.ojos.gente[id];if(!C)return null;const c=ojosRgb(C),p=ojosRgb(OJOS_TABLA.piel[id]);return {ojT:OJOS.reloj,ojI:{value:c},ojP:{value:p}};}
 // antes de dibujar la malla m del cuerpo K le dice a la tarjeta si tiene los ojos cerrados. Después lo borra: Three usa esa matriz para saber dónde cae un disparo
 function ojosMalla(m,K){
   const antes=m.onBeforeRender,luego=m.onAfterRender,s=K.ojS??(K.ojS=Math.random());let c=0,t0=0;
