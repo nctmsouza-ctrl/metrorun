@@ -12,7 +12,8 @@ const RBU=globalThis.CV_REBOTE=SIN_DIBUJO?null:{rbT:{value:rebTex(1,1,1,THREE.RG
   rbA:{value:rebV3(9)},             // luz pareja, ya en lineal: afuera (de todos lados, del cielo, del suelo), adentro, y lo que queda adentro en el rincón más hondo
   rbP:{value:new THREE.Vector4()},  // prendido · cuánto manda la ventana calculada · lo mismo para lo que ven las ampolletas · ¿bajo tierra?
   rbG:{value:new THREE.Vector4()},  // curva del cielo · piso de luz · fuerza del rebote · cuánto se apaga el rebote al aire libre
-  rbL:{value:rebV3(3)}};            // donde pega la linterna: punto, cara y luz que devuelve
+  rbL:{value:rebV3(3)},             // donde pega la linterna: punto, cara y luz que devuelve
+  rbC:{value:CONFIG.linterna.cerca}}; // m: más cerca que esto la linterna se modera, como la pupila ante un muro alumbrado
 if(RBU){const C=THREE.ShaderChunk,pon=(k,a,b)=>{if(!C[k].includes(a))console.warn("rebote: cambió el shader "+k);C[k]=C[k].replace(a,b);};
   C.lights_pars_begin+=`
 uniform highp sampler3D rbT,rbV,rbF;uniform vec3 rbOT,rbOV,rbOF,rbA[9],rbL[3];uniform vec4 rbP,rbG;
@@ -31,6 +32,9 @@ vec3 rbLuz(vec3 antes,vec3 nv){if(rbP.x<.5)return antes;vec3 N=normalize(nv*mat3
   vec3 l=vec3(.3,.59,.11);rbR=clamp(dot(E,l)/max(dot(rbP.w>.5?ad:fu,l),1e-4),.12,1.);return E*PI;}
 `;
   pon("lights_pars_begin","pointLight.distance, pointLight.decay )","pointLight.distance, mod( pointLight.decay, 10. ) )");
+  C.lights_pars_begin="uniform float rbC;\n"+C.lights_pars_begin;
+  // la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi igual que antes
+  pon("lights_pars_begin","getDistanceAttenuation( lightDistance, spotLight.distance, spotLight.decay )","getDistanceAttenuation( lightDistance, spotLight.distance, mod( spotLight.decay, 10. ) ) * ( spotLight.decay < 10. ? 1. : lightDistance / ( lightDistance + rbC ) )");
   pon("lights_fragment_begin","IncidentLight directLight;","IncidentLight directLight;\nrbPrepara( - vViewPosition, nonPerturbedNormal );");
   pon("lights_fragment_begin","getPointLightInfo( pointLight, geometryPosition, directLight );","getPointLightInfo( pointLight, geometryPosition, directLight );\nif ( directLight.visible ) directLight.color *= rbVe( pointLight.decay );");
   C.lights_fragment_maps="#if defined( RE_IndirectDiffuse )\nirradiance = rbLuz( irradiance, geometryNormal );\n#endif\n"+C.lights_fragment_maps+"\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nradiance *= rbR;iblIrradiance *= rbR;\n#ifdef USE_CLEARCOAT\nclearcoatRadiance *= rbR;\n#endif\n#endif\n";

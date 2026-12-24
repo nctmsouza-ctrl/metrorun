@@ -419,6 +419,7 @@ const CONFIG = {
     miedo: 6, miedoDura: 10, calma: 4, // m a los que una Pesadilla lo hace agacharse y quedarse · s que aguanta así antes de correr, y cuántos corre
     rastro: 160, salto: 25,          // pisadas que recuerda (una cada 0,7 m) · m de un golpe (ascensor, reaparecer) con que pierde a su guía
     llega: 7, cerca: 30,             // m del portón en que entra solo · a cuántos entra si su guía ya bajó
+    jefesDesde: 10,                  // nivel desde el que El Tendido y El Sudario rondan de noche aunque Catalina no esté en casa: antes matan a quien sale por primera vez
     ve: 14, atasco: 240,             // m a los que se la ve por primera vez · s buscando sin avanzar hasta que Rubén repite la última pista con otras palabras
     guardia: { sale: 34, alto: 6, lejos: 30, vuelven: 600 }, // las del camino: m y m de altura a los que aparecen (el piso vecino) · s sin nadie cerca para irse · s que tardan en volver las que caen
     aviso: 25, xp: 220,              // s en la calle hasta que Rubén habla del que falta · XP para los que estén cerca de PM-01
@@ -904,7 +905,7 @@ const CONFIG = {
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
     pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
 
-  linterna: { alcance: 34, abertura: 0.62, fuerza: 6 }, // m, radianes e intensidad (tecla L)
+  linterna: { alcance: 34, abertura: 0.62, fuerza: 6, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
   /* ---- Lo que se dibuja encima del juego (true = vuelve a verse) ---- */
   radio: {                 // ventanita de avisos por radio (js/juego/radio.js)
@@ -1146,6 +1147,8 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     campoVision: 62,         // grados
     campoVisionInterior: 70, // grados en tercera persona dentro de edificios
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
+    camPegada: { min: 0.15, esconde: 0.75, muestra: 0.9 }, // m: lo más que se acerca la cámara con un muro detrás, y bajo cuánto se deja de dibujar el cuerpo propio (vuelve un poco más lejos, para que no parpadee)
+    rellenoCuerpo: 0.3,      // luz suave en la espalda de quien juega bajo techo: que no sea una silueta negra contra su linterna
     distanciaMaxCamara: 2400, // m: el mapa entero
     gotasLluvia: 700,
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
@@ -1192,7 +1195,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       metro: { curva: 1, piso: 0.42, fuerza: 2.2, abierto: 0, pareja: 0.6 },
       claridad: 0.75,         // de día, en recintos con ventanales o lucarna: cuánta de esa claridad llega hasta el rincón más hondo
       tinte: 0.8, abre: 7,    // color del muro en la luz de cielo que rebota · bajo tierra: a cuántos m un muro deja de encerrar
-      linterna: 0.5,          // lo que alumbra alrededor el muro donde pega la linterna
+      linterna: 0.9,          // lo que alumbra alrededor el muro donde pega la linterna
       sol: 0.8,               // de día, cuánto del sol que entra por la ventana queda cuando se está adentro
       ms: 1.2, msInicio: 5    // ms por cuadro para leer el lugar: jugando y al aparecer
     },

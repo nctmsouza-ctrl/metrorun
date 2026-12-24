@@ -11,6 +11,8 @@ const rescNuevo=o=>{const q=RSC_.quienes[o];return{f:0,x:q.x,y:q.y,z:q.z,g:q.gir
 // on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía
 // r: el rastro de quien ya no está donde dice Rubén (rescates-rastro.js) · g: lo guardado
 const nuevoRescate=g=>({on:MAIPU_REAL_ON,q:Object.fromEntries(Object.keys(RSC_.quienes).map(o=>[o,rescNuevo(o)])),r:nuevosRastros(g)});
+// los jefes que rondan de noche (Tendido, Sudario) no salen por su cuenta mientras Catalina no esté en casa y nadie pase de principiante. Sus cacerías y pruebas no pasan por aquí
+const jefesEsperan=()=>{const p=redMundo?redMundo.mis&&redMundo.mis.resc:typeof RESCV!=="undefined"&&RESCV.p;return !!p&&p.on&&p.q.medica.f!==RESC_FASE.casa&&!players.some(j=>j.prog.lvl>=RSC_.jefesDesde);};
 const rescVale=j=>!j.st.pm&&!j.st.inmovil&&j.st.hp>0;
 // dónde hay que estar para hablarle; null si ahora no se puede
 function rescLugar(p,que,o){

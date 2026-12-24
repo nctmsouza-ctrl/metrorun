@@ -27,6 +27,8 @@
 #bmh{position:absolute;left:50%;bottom:1.2em;transform:translateX(-50%);padding:.4em 1.2em;background:var(--placa);font-size:1.2em;color:var(--polvo);pointer-events:none}
 /* lo que se puede hacer con E, avisos y ayuda */
 #pista{position:fixed;left:50%;bottom:24%;transform:translateX(-50%);z-index:5;display:none;padding:.35em 1em;background:var(--placa);border-bottom:.16em solid var(--ocre);color:var(--papel);font:600 condensed calc(min(100vw,100vh*16/9)*.015)/1.25 var(--letrero);letter-spacing:.03em;pointer-events:none}
+#pista.sobre{bottom:36%} /* alguien habla en persona: su texto va debajo (radio.js) */
+body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #toast{--tono:var(--papel);position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;max-width:60%;padding:.4em 1.5em;background:var(--placa);clip-path:var(--corte);color:var(--tono);font:600 condensed 1.6em/1.25 var(--letrero);letter-spacing:.03em;text-align:center;opacity:0;pointer-events:none}
 #toast:empty{display:none}
 #toast[data-tono=peligro]{--tono:var(--oxido)}#toast[data-tono=ojo]{--tono:var(--ocre)}#toast[data-tono=bien]{--tono:var(--musgo)}
@@ -41,8 +43,9 @@
 #stage.ayuda :is(#help,#keys){opacity:.95}
 #redInfo{position:absolute;left:1.2em;top:1.2em;white-space:pre-line;font-size:1.15em;line-height:1.45;color:var(--polvo);pointer-events:none}
 /* radio: un aviso a la vez, sobre la vida; quien habla va rotulado en cinta */
-#radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;background:var(--placa);clip-path:polygon(0 .5em,100% .5em,100% 100%,0 100%,0 0,12em 0,12em .5em);color:var(--papel);pointer-events:none}
-#radio b{position:absolute;left:.6em;top:0;font-size:1.05em;line-height:1.1}
+#radio{position:absolute;left:1.4em;bottom:12em;z-index:4;width:25em;padding:.9em 1em .6em;color:var(--papel);pointer-events:none}
+#radio::before{content:"";position:absolute;z-index:-1;inset:.5em 0 0;background:var(--placa)}
+#radio b{position:absolute;left:.6em;top:0;font-size:1.05em;line-height:1.1;white-space:nowrap}
 #radio[data-tono=peligro] b{background-color:var(--oxido)}
 #radio[data-modo=persona]{left:50%;bottom:7em;transform:translateX(-50%)} /* en persona: al centro, como un subtítulo */
 #radio p{margin:.45em 0 0;font-size:1.2em;line-height:1.35}

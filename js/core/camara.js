@@ -196,7 +196,7 @@ function updCamera(dt,inp){
   const targetDist=lerp(P.camDist,intDist,camInt)+clamp(hv-P.runSpeed,0,12)*lerp(0.1,0.03,camInt)+CARR.tira*(1-camInt);
   cam.dist+=(lerp(targetDist,Math.min(targetDist,2.3),AR.ap)-cam.dist)*Math.min(1,(AR.ap>0?12:5.5)*dt);
   if(typeof pglow!=="undefined"){pglow.intensity=player.visible&&!FPC.on?lerp(0.12,0.26,luzInt):0;pglow.distance=lerp(8,8.5,luzInt);}
-  if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,0.08,luzInt):0;}
+  if(typeof pfill!=="undefined"){pfill.intensity=player.visible&&!FPC.on?lerp(0.16,CONFIG.mundo.rellenoCuerpo,luzInt):0;}
   const cp=Math.cos(cam.pitch),dx=Math.sin(cam.yaw)*cp,dy=Math.sin(cam.pitch),dz=Math.cos(cam.yaw)*cp;let dist=cam.dist;
   // una sola consulta a la grilla para todo el tramo jugador→cámara (antes: 24 pointInBox por cuadro); mismos 24 puntos de muestra
   {const ex=cam.fx+dx*cam.dist,ez=cam.fz+dz*cam.dist,L=qBoxes(Math.min(cam.fx,ex)-0.26,Math.max(cam.fx,
@@ -205,7 +205,7 @@ function updCamera(dt,inp){
    pz=cam.fz+dz*cam.dist*t;
    let hit=false;
      for(const b of L)if(px>b.x0-0.25&&px<b.x1+0.25&&py>b.y0-0.25&&py<b.y1+0.25&&pz>b.z0-0.25&&pz<b.z1+0.25){hit=true;break;}
-     if(hit){dist=Math.max(1.05,cam.dist*(t-0.06));break;}}}
+     if(hit){dist=Math.max(CONFIG.mundo.camPegada.min,cam.dist*(t-0.06));break;}}}
   // evita que la cámara se meta dentro de jefes o abominaciones grandes
   if(!FP&&typeof enemies!=="undefined"){const vx=dx*dist,vz=dz*dist,a=vx*vx+vz*vz;
     if(a>1e-6)for(const e of enemies){if(!(e.hp>0)||!e.isBoss)continue;
@@ -217,7 +217,9 @@ function updCamera(dt,inp){
   if(cam.curDist==null||!Number.isFinite(cam.curDist))cam.curDist=dist;
   const cdRate=dist<cam.curDist?26:6.5;
   cam.curDist+=(dist-cam.curDist)*(1-Math.exp(-cdRate*dt));
-  const useD=cam.curDist;
+  const useD=cam.curDist,pega=CONFIG.mundo.camPegada;
+  // de espaldas a un muro la cámara se acerca en vez de cruzarlo; tan cerca, el cuerpo propio taparía todo y no se dibuja
+  cam.pegada=useD<(cam.pegada?pega.muestra:pega.esconde);if(cam.pegada&&!FP&&!AR.mira&&!FPC.on&&!introCine())player.visible=false;
   s.shake*=Math.max(0,1-9*dt);const sh=s.shake;
   const camY=Math.max(s.y+0.28,cam.fy+dy*useD+0.2);
   camera.position.set(cam.fx+dx*useD+tiembla(0)*sh,camY+tiembla(1)*sh,

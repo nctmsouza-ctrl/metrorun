@@ -47,7 +47,7 @@ function sudarioNoche(dt){
   if(CICLO.en(h).noche<SUD.noche){S.ya=false;if(e&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
   if(e){S.t=0;return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return; // practicando: vuelve a los 15 s
-  if(S.ya||!players.some(j=>!j.st.pm))return;
+  if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;
   if(sudarioLlega(prueba))S.ya=true;
 }
 const AVZ_PRUEBA_SUD=()=>typeof AVZ!=="undefined"&&AVZ.prueba==="sudario";

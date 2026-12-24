@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 119 KB, 1246 líneas
+## js/config.js — 119 KB, 1249 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -100,9 +100,9 @@ _cuánto se está dentro de la tormenta (0 a 1): sube suave en los últimos metr
 _base: centro del cuerpo a ras de suelo y fuerza · esf: esferas, todo relativo a la cámara · lam: dónde está la_
 `AO_GLSL:8` `CTO:11` `CUERPOS:65` `contactoAnota:66` `contactoVisible:68` `contactoLampara:70` `CTO_LAM:74` `contactoCuerpos:75`
 
-## js/core/rebote.js — 20 KB, 153 líneas
-_B: la luz pareja del lugar (colores de pantalla): el mismo ajuste que hace tools/three/luz.js para que la luz _
-`REB:8` `RBU:10` `REBO:38` `reboteFoto:44` `reboteMat:48` `reboteFijas:55` `reboteMallas:58` `REB_LOTE:60` `reboteNace:82` `rebotePone:92` `reboteLuces:99` `reboteCanales:113` `reboteLugar:118` `rebotePuertas:129` `rebotePareja:131` `rebotePrepara:137` `reboteFin:152`
+## js/core/rebote.js — 21 KB, 157 líneas
+_la linterna es el foco con cvCanal 1 (minijuegos-vista.js): a 2 m de un muro no lo quema y a 20 m alumbra casi_
+`REB:8` `RBU:10` `REBO:42` `reboteFoto:48` `reboteMat:52` `reboteFijas:59` `reboteMallas:62` `REB_LOTE:64` `reboteNace:86` `rebotePone:96` `reboteLuces:103` `reboteCanales:117` `reboteLugar:122` `rebotePuertas:133` `rebotePareja:135` `rebotePrepara:141` `reboteFin:156`
 
 ## js/core/haces.js — 10 KB, 86 líneas
 _¿llega el sol a este punto? La sombra fina manda en su recuadro y, al borde, la toma la de la ciudad; más allá_
@@ -899,9 +899,9 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/radio.js — 2 KB, 37 líneas
+## js/juego/radio.js — 3 KB, 38 líneas
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
-`RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:25` `updRadio:29`
+`RADIO:5` `radio:7` `radioAbrir:16` `radioLetras:26` `updRadio:30`
 
 ## js/juego/ruben-radio.js — 18 KB, 204 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
@@ -1083,9 +1083,9 @@ _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 6 KB, 99 líneas
+## js/juego/rescates.js — 6 KB, 101 líneas
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:9` `rescLugar:16` `rescGuia:21` `rescUsar:23` `rescLlama:41` `rescOla:42` `rescSigue:58` `rescPaso:86`
+`RSC_:9` `rescLugar:18` `rescGuia:23` `rescUsar:25` `rescLlama:43` `rescOla:44` `rescSigue:60` `rescPaso:88`
 
 ## js/juego/zonas.js — 5 KB, 78 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
@@ -1182,9 +1182,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 30 KB, 437 líneas
+## js/core/camara.js — 30 KB, 439 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:72` `updFpArma:123` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:170` `carreraCamara:171` `updCamera:188` `updUse:256` `SMK:276` `mkSmoke:277` `STM:287` `mkSteam:288` `SPL:298` `mkSplash:299` `MST:313` `mkMist:314` `updFX:328` `updAmbient:373`
+`dogPose:5` `miraMuro:36` `animarCuerpo:38` `animate:72` `updFpArma:123` `setFP:145` `bajoTecho:157` `inInterior:162` `CARR:170` `carreraCamara:171` `updCamera:188` `updUse:258` `SMK:278` `mkSmoke:279` `STM:289` `mkSteam:290` `SPL:300` `mkSplash:301` `MST:315` `mkMist:316` `updFX:330` `updAmbient:375`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1234,9 +1234,9 @@ _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cu�
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
 `tallerPide:5` `tallerLista:21` `oficioLista:30` `bandejaAbre:41` `tallerAbrir:42` `oficioAbrir:43` `tallerSuceso:45` `armRecibe:54` `armaGasta:56` `armaEstado:63` `OFIV:72` `ORON_:73` `oficiosInstalar:75` `oficioRonda:81` `oficioDonde:90` `oficioDice:98` `oficioCharla:101` `oficiosMueve:110` `oficioPon:130`
 
-## js/juego/minijuegos-vista.js — 6 KB, 93 líneas
+## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
-`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:82` `updLinterna:84`
+`MJ_TECLAS:6` `minijuegoAbrir:15` `minijuegoCerrar:20` `mjToca:21` `minijuegoEntrada:40` `mjDibuja:58` `updMinijuego:70` `LINT:79` `linternaCambia:83` `updLinterna:85`
 
 ## js/juego/avanzadas-vista.js — 21 KB, 280 líneas
 _las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas_

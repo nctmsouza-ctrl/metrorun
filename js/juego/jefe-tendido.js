@@ -102,7 +102,7 @@ function tendidoNoche(dt){
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(e){S.t=0;return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return;
-  if(S.ya||!players.some(j=>!j.st.pm))return;
+  if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;
   if(tendidoLlega(prueba))S.ya=true;
 }
 function tendidoLlega(prueba){

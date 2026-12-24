@@ -78,6 +78,7 @@ function updMinijuego(dt){
 /* ---- linterna: la llevan todos. Una sola luz que siempre está en la escena (apagada = intensidad 0), para no recompilar materiales al prenderla ---- */
 const LINT={on:true,luz:new THREE.SpotLight(0xffeed2,0,CONFIG.linterna.alcance,CONFIG.linterna.abertura,0.65,1.1),dir:new THREE.Vector3()};
 try{LINT.on=localStorage.getItem("cv_linterna")!=="0";}catch(e){}
+LINT.luz.cvCanal=1; // su caída moderada de cerca está en rebote.js
 scene.add(LINT.luz,LINT.luz.target);
 function linternaCambia(){LINT.on=!LINT.on;sfx("interact");toast(LINT.on?"LINTERNA ENCENDIDA":"LINTERNA APAGADA","#e8dcc0");try{localStorage.setItem("cv_linterna",LINT.on?"1":"0");}catch(e){}}
 addEventListener("keydown",e=>{if(e.code==="KeyL"&&!e.repeat&&started&&!paused&&!st.inmovil&&$("invita").hidden&&$("backpack").hidden&&!["TEXTAREA","INPUT"].includes(e.target?.tagName))linternaCambia();});
