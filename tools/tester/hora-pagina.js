@@ -138,7 +138,7 @@ window.HORA = (() => {
   };
   H.lejos = 0;
   // la etapa que toca según cómo va la partida
-  const toca = () => INT.p.fase && INT.p.fase < 4 ? 'huida' : esSobreviviente(prog.voc) ? 'vocacion' : H.sigueA ? 'sigue' : A().luz ? 'fin' : A().vencido && A().fase === 2 ? 'voto'
+  const toca = () => INT.p.fase && INT.p.fase < 4 ? 'huida' : esSobreviviente(prog.voc) ? 'vocacion' : H.sigueA && A().vencido && A().fase === 2 && !A().luz && !enPM() ? 'voto' : H.sigueA ? 'sigue' : A().luz ? 'fin' : A().vencido && A().fase === 2 ? 'voto'
     : ciclo.alijo.gente.includes('medica') ? enPM() ? 'sale' : 'torre' : enPM() ? 'sale' : !medica().f ? 'catalina' : medica().f === RESC_FASE.ola ? 'oleada' : medica().f === RESC_FASE.adios ? 'adios' : medica().f === RESC_FASE.sigue ? medica().de === red.id ? 'vuelta' : 'llama' : 'entra';
   let trabas = 0;
   // juega "s" segundos de juego y devuelve cómo va; se llama hasta que etapa sea "fin"
