@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 128 KB, 1321 líneas
+## js/config.js — 129 KB, 1343 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -829,9 +829,9 @@ _nombre de la cadena -> {t: tipo de tela o null, grupo, letra}: "abrigo2b" es la
 _arma un cuerpo completo: el del jugador de este PC y, en red, uno por cada compañero. Aquí solo van los huesos_
 `crearCuerpo:9` `mkLeg:13` `mkArm:17` `CUERPO:22` `lucesSiguen:28` `perroCuerpo:32`
 
-## js/juego/personajes-anim.js — 37 KB, 599 líneas
+## js/juego/personajes-anim.js — 38 KB, 600 líneas
 _---- pose del esqueleto (ángulos suavizados) ----_
-`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:53` `piernaApoyo:57` `curvaPaso:63` `piernaCarrera:67` `poseCharacter:80` `ACTITUD:389` `actitud:409` `SOSTEN:432` `correBrazos:434` `brazosArma:435` `poseArma:476` `_ikFK:518` `manoIzqIK:523` `piernaIK:565` `footIK:573`
+`PIERNA:8` `iniciarPose:9` `cr:11` `runLeg:15` `PASO0:30` `ritmoPaso:34` `medidaPaso:41` `altoPaso:54` `piernaApoyo:58` `curvaPaso:64` `piernaCarrera:68` `poseCharacter:81` `ACTITUD:390` `actitud:410` `SOSTEN:433` `correBrazos:435` `brazosArma:436` `poseArma:477` `_ikFK:519` `manoIzqIK:524` `piernaIK:566` `footIK:574`
 
 ## js/juego/personajes-rumbo.js — 4 KB, 52 líneas
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
@@ -951,9 +951,13 @@ _cd: s para el próximo disparo · rec: recarga en curso {t,dur} · ap: 0 a 1, c
 _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 `RCFG:9` `RDATO:12` `muelleAnda:22` `RT_MUELLES:43` `retroLimpia:44` `retroTiro:53` `retroGolpe:78` `retroPega:79` `retroAnda:90` `retroVaiven:117` `retroRespira:138` `retroCamara:144` `retroVista:150` `retroCuerpo:163`
 
-## js/juego/dano-vista.js — 3 KB, 36 líneas
+## js/juego/dano-vista.js — 3 KB, 37 líneas
 _d: vida que quitó_
-`DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:33` `danoCamara:35`
+`DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
+
+## js/juego/personajes-golpe.js — 4 KB, 48 líneas
+_K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
+`GOLC:6` `golpeCuerpo:10` `golpeAnda:16` `golpePone:34`
 
 ## js/juego/armas-piezas.js — 9 KB, 105 líneas
 _separa los bultos de una malla por el centro de su caja; los triángulos que quedan forman el arma fija_
@@ -1301,6 +1305,10 @@ _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z].
 ## js/juego/jefe-ahogado-vista.js — 22 KB, 252 líneas
 _huesos en reposo, en las coordenadas del juego (frente = -z): [padre, x, y, z]. Los mismos de tools/blender/je_
 `AHO_PIEL:7` `AHOV:8` `AHO_HUESOS:10` `AHO_APOYO:18` `ahogadoTrae:20` `ahogadoViste:29` `ahoBoca2:38` `ahoOye:46` `ahogadoSuena:47` `ahoSalpica:72` `ahogadoImpacto:73` `ahogadoRevienta:81` `AHO_LIBRE:89` `ahoCuelga:91` `ahogadoAnima:92` `ahoApoyos:190` `ahoPisa:208` `ahogadoBorra:212` `ahogadoCae:215` `ahogadoCaidos:220` `AHO_TAPAS:230` `ahogadoTapas:231` `ahogadoProbar:243`
+
+## js/juego/pesadillas-peso.js — 3 KB, 34 líneas
+_cabezas [cuello, cabeza] de cada una · pecho: hueso que se tuerce al doblar · ojo: altura de la vista (m) · in_
+`PES_PESO:6` `pesMiraA:16` `pesPeso:18`
 
 ## js/juego/pesadillas-poses.js — 26 KB, 234 líneas
 _L: extremidades [hueso1, hueso2, hueso3, fase del paso (null: brazo libre), hacia dónde dobla] · zanc: m por c_

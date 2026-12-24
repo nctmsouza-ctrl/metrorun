@@ -13,9 +13,9 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 async function abrir(b, url = URL) {
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-  await p.goto(url); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); if (!/[?&]prueba/.test(url)) await p.waitForTimeout(1500);
   // SIN_GPU=1: en una máquina sin tarjeta de video el andén del menú tarda segundos por cuadro; se revisa todo menos el dibujo
-  if (process.env.SIN_GPU) await p.evaluate(() => { Object.defineProperty(vistaPrevia, 'lista', { get: () => false, set() {} }); });
+  if (process.env.SIN_GPU) await p.addInitScript(() => { const f = () => { try { vistaPrevia.compila = true; } catch (e) { requestAnimationFrame(f); } }; requestAnimationFrame(f); });
+  await p.goto(url, { timeout: 90000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); if (!/[?&]prueba/.test(url)) await p.waitForTimeout(1500);
   return { p, errs };
 }
 

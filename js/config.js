@@ -60,6 +60,7 @@ const CONFIG = {
     inclina: 0.08,         // cuánto más se echa adelante el tronco en sprint (rad)
     cadera: 0.76,          // m: altura de la cadera en sprint (de pie son 0,79). Más baja: corre más agachado
     caderaTrote: 0.766,    // m: lo mismo al trotar. Bajo 0,75 trota sentado, con las rodillas siempre dobladas
+    talon: 1.22,           // rad: cuánto gira el pie sobre la punta al despegar
     peso: 1,               // cuánto se hunden la cadera y el tronco en cada pisada (0: nada)
     brazos: [5, 6.8],      // m/s a los que la mano izquierda empieza a soltar el arma larga y a los que ya bracea del todo
     caderaLado: 0.95,      // rad: cuánto gira como mucho la cadera hacia donde se corre al apuntar a otro lado (lo demás lo cruzan las piernas)
@@ -1151,6 +1152,15 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
       apuntando: 0.6,  // cuánto menos se mueve la vista al apuntar
       sordo: 0.7       // desde qué fuerza (0 a 1) se tapan los oídos un momento
     },
+    cuerpo: {          // cómo lo acusa el cuerpo en tercera persona (personajes-golpe.js)
+      dobla: 0.55,     // rad: cuánto cede el tronco con el golpe más fuerte
+      apuntando: 0.5,  // cuánto queda de eso al apuntar
+      corre: 0.16,     // m que se corre la cadera por cada rad que cede el tronco
+      hunde: 0.07,     // m que aflojan las rodillas
+      levanta: 3,      // m/s hacia arriba desde los que se considera que lo botaron
+      cae: 0.17,       // m que se hunde al caer después de que lo botaron
+      tiron: 5         // m/s: cambio brusco de velocidad con que se nota que le pegaron a otro jugador
+    },
     pega: {
       fuerte: 0.3, danoFuerte: 55, // golpe fuerte: parte de su vida, o daño
       queja: 0.4,      // probabilidad de que se queje con un golpe chico
@@ -1172,6 +1182,18 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     filo: ["machete", "hacha"], // cortan aunque peguen menos
     trozos: 10,       // cuántos quedan a la vez
     dura: 14          // s que quedan en el suelo
+  },
+
+  /* ---- Peso y atención de las Pesadillas (js/juego/pesadillas-peso.js). Solo dibujo ---- */
+  pesadillaPeso: {
+    dobla: 0.03,      // rad que se inclina hacia adentro por cada m/s y rad/s de curva
+    arranca: 0.02,    // rad que se echa adelante al acelerar, o atrás al frenar, por cada m/s²
+    tope: 0.24,       // rad: lo más que se inclina
+    tuerce: 0.1,      // cuánto entra el pecho a la curva antes que la cadera
+    enAtaque: 0.35,   // cuánto queda de todo esto mientras ataca: el aviso se tiene que leer igual
+    ve: 30, nota: 14, // m: hasta dónde sigue con la vista a quien persigue · y desde cuándo mira aunque no lo persiga
+    gira: 1.1,        // rad: lo más que da vuelta la cabeza
+    rapida: 6         // qué tan rápido la mueve
   },
 
   /* ---- Cuerpo suelto al morir o caer (js/juego/personajes-ragdoll.js). Solo dibujo ---- */
