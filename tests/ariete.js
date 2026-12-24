@@ -32,6 +32,9 @@ function reglas() {
     return { ok: acc === 'tambalea' && n2 > 0 && n1 > 0 && !arieteNube(E) && ariVel(a) === ariRitmo(a) * T.sinTanques && golpea(100, E.x, E.z - 8, 2) === 150, acc, n2, n1 };`);
   prueba('fases', `empieza(-96, -170); listo(); E.ari.acc = 'anda'; E.hp = E.max * 0.59; const v = new Set(); pasa(1, () => { sano(); v.add(E.ari.acc); }); const f2 = E.ari.fase, ola = enemies.filter(e => e.owner === E).length; E.ari.acc = 'anda'; E.hp = E.max * 0.2; pasa(0.2, () => sano());
     return { ok: f2 === 2 && ola >= T.ola.base && v.has('furia') && E.ari.fase === 3 && ariRitmo(E.ari) > 1, f2, ola };`);
+  prueba('vuelveSinOtraHorda', `empieza(-96, -170); listo(); E.ari.acc = 'anda'; E.hp = E.max * 0.5; pasa(1, () => sano()); const suyos = () => enemies.filter(e => e.owner && e.owner.ari).length, antes = suyos();
+    va(-96, 200); J.st.pm = false; let L = pasa(60, () => { sano(); return !!A.jefe; }); const idos = suyos(), hoy = A.herido; va(-96, -170); E = null; L = L.concat(pasa(8, () => sano())); E = A.jefe;
+    return { ok: antes >= T.ola.base && !idos && !!E && E.ari.fase === 2 && !suyos() && L.filter(t => t === 'balas').length === 1 && Math.abs(E.hp / E.max - hoy) < 0.02, antes, idos, hoy, fase: E && E.ari.fase, L: L.join() };`);
   prueba('embestidaPegaUnaVez', `empieza(-96, -172); listo(); va(-96, -170); ataca('embestida', -110, -172); let n = 0, h = J.st.hp = 1e6, acc = ''; pasa(4, () => { if (J.st.hp < h) { n++; h = J.st.hp; } J.st.invuln = 0; if (E.ari.acc === 'recupera') { acc = 'recupera'; return false; } });
     return { ok: n === 1 && acc === 'recupera' && E.x > -96, n, hasta: +E.x.toFixed(1), dano: 1e6 - h };`);
   prueba('contraLaColumnaQuedaAturdido', `empieza(-60, -192); listo(); va(-70, -192); ataca('embestida', -92, -192); let t = 0, x = 0; pasa(8, () => { sano(); va(-78, -205); if (E.ari.acc === 'aturdido') { t += 0.05; x = E.x; } if (E.ari.acc === 'anda') return false; if (E.ari.acc === 'apunta') va(-70, -192); });
