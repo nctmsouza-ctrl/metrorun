@@ -68,10 +68,12 @@ alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);conducto
 pmInstalar(escenas);
 // deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
 // compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)
+// lo que espera sus imágenes (matPiel) queda fuera: compilado sin ellas, habría que hacerlo otra vez al llegar
+function conListos(S,f){const L=[];S.traverse(o=>{const m=o.material;if(m&&!Array.isArray(m)&&!m.visible){L.push([o,m]);o.material=undefined;}});try{return f();}finally{for(const [o,m] of L)o.material=m;}}
 function compilarEn(S){
   const L=[player,pluces,dog].filter(o=>o.parent!==S),antes=L.map(o=>o.parent),rt=renderer.getRenderTarget();
   for(const o of L)S.add(o);
-  renderer.setRenderTarget(rtS);renderer.compile(S,camera);renderer.setRenderTarget(rt);
+  renderer.setRenderTarget(rtS);conListos(S,()=>renderer.compile(S,camera));renderer.setRenderTarget(rt);
   L.forEach((o,i)=>antes[i]&&antes[i].add(o));
 }
 // sin esto, la primera bajada congela el juego varios segundos

@@ -174,7 +174,7 @@ function matPiel(g,piel,brillo,ropa=piel!==false,tela=false){ // tela: piezas co
   const I=g&&g.userData.img;
   if(!I||I.length<3)return PGLB.mat||(PGLB.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0,envMapIntensity:0.5}));
   if(g.userData.mat)return g.userData.mat;
-  // modelo con textura horneada (color, relieve y material): parte con el color por vértice y cambia a la textura cuando las tres imágenes cargan
+  // modelo con textura horneada (color, relieve y material): no se dibuja hasta que sus tres imágenes cargan. Antes partía con el color por vértice, y la tarjeta preparaba dos materiales distintos (cerca de medio segundo cada uno)
   const m=g.userData.mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.86,metalness:0,envMapIntensity:0.6});
   // el canal rojo de la textura de material marca lo que brilla solo (cinta reflectante, luces blancas): así cada vocación se lee de lejos en la noche
   // y un borde de luz fría separa la silueta del fondo oscuro. En las manos de la primera persona, tan cerca de la cámara, todo va más apagado.
@@ -196,8 +196,8 @@ vec3 totalDiffuse =`)
   const T=g.userData.tx=I.map(im=>{if(im.isTexture)return im;const t=new THREE.Texture();t.flipY=false;t.anisotropy=4;
     abre.push(tarjetaFoto(t,new Blob([im.bytes],{type:im.mime}))); // se abre fuera del hilo del juego y entra de a una por cuadro: antes cada una lo frenaba al subirla
     return t;});
-  g.userData.lista=Promise.all(abre).then(()=>{m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
-      g.userData.tex=T;const c=g.userData.matC;if(c){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}},e=>console.warn("textura de modelo: "+e.message));
+  m.visible=false;g.userData.lista=Promise.all(abre).then(()=>{m.visible=true;m.vertexColors=false;m.map=T[0];m.normalMap=T[1];m.roughnessMap=m.metalnessMap=T[2];m.roughness=1;m.metalness=1;m.needsUpdate=true;
+      g.userData.tex=T;const c=g.userData.matC;if(c){c.visible=true;c.vertexColors=false;c.map=T[0];c.normalMap=T[1];c.needsUpdate=true;}},e=>{m.visible=true;const c=g.userData.matC;if(c)c.visible=true;console.warn("textura de modelo: "+e.message);});
   return m;}
 // lentes de gafas y visores (piezas "cristal" del modelo: van al final de los índices, desde extras.cristal): vidrio con tinte que deja ver
 // el interior oscuro de las gafas y refleja el entorno de verdad: el reflejo no se apaga con la transparencia. Hace la misma cuenta que "transmission" de Three
@@ -210,7 +210,7 @@ function matCristal(g){
     s.fragmentShader=s.fragmentShader.replace("#include <transmission_fragment>",`vec3 cvPaso=${p}*material.diffuseContribution*(1.-EnvironmentBRDF(normal,normalize(vViewPosition),material.specularColorBlended,material.specularF90,material.roughness));totalDiffuse*=1.-${p};`)
       .replace("#include <opaque_fragment>","cvPaso*=1.-material.clearcoat*Fcc;diffuseColor.a=1.-dot(cvPaso,vec3(.299,.587,.114));\n#include <opaque_fragment>");};
   c.customProgramCacheKey=()=>"cristal";
-  const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}
+  const T=g.userData.tex;if(T){c.vertexColors=false;c.map=T[0];c.normalMap=T[1];}else c.visible=!g.userData.mat||g.userData.mat.visible; // espera a las imágenes, como el cuerpo
   return c;}
 const geoPiel=voc=>PGLB.geo[voc]||(PGLB.geo[voc]=dedosPrepara(glbGeometry("p_"+voc)));
 function pielGLB(K,voc,traje){
