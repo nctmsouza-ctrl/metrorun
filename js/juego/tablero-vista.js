@@ -4,7 +4,7 @@
 "use strict";
 const TABV={cv:null,tex:null,pinto:"",t:0,llama:0,sigue:null}; // sigue: la que toca, revisada cada medio segundo
 const tabMis=()=>({torre:AVZ.a,conductor:CON.p,resc:RESCV.p,zona:ZONV.p,estanque:EV.e,filtro:FIL.p,senal:SEN.p,caceria:CAZ.p});
-const tabVer=()=>tableroLista(ciclo.alijo,tabMis());
+const tabTodas=()=>tableroLista(ciclo.alijo,tabMis()),tabVer=()=>tableroMuestra(ciclo.alijo,tabTodas());
 const TAB_DICE={hay:"Disponible",va:"En curso",falta:"Todavía no",hecha:"Cumplida"};
 const tabDonde=q=>q.estado==="falta"?q.antes:q.estado==="hecha"?"Cumplida.":q.ahora();
 const TABLERO=(()=>{
@@ -54,7 +54,7 @@ function tableroElige(id){
 }
 function tableroSuceso(e){
   if(e.zona){zonaSuceso({t:"acepta",m:e.zona});return;}
-  const q=tabVer().find(q=>q.id===e.id);if(!q)return;
+  const q=tabTodas().find(q=>q.id===e.id);if(!q)return;
   TABV.sigue=q;sfx("recoge");toast("AHORA · "+q.nombre.toUpperCase()+(q.donde?" · MARCADA EN EL MAPA":""),"#83ffd7",true);
 }
 /* ---- el tablero parado en el mando ---- */

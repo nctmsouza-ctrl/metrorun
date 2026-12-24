@@ -28,8 +28,8 @@ function tabConductor(A,m){
 function tabRescate(A,m,o){
   const q=m.resc.q[o],N=OFI_[o].nombre,F=RESC_FASE;
   return{id:"r:"+o,de:"Rubén",nombre:"Rescatar a "+N,donde:q.f===F.sigue?tabPm():m.resc.r[o]&&!m.resc.r[o].vista?null:{x:q.x,z:q.z},pide:RSC_.quienes[o].pide,
-    estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue?"va":"hay",
-    ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:"Vayan a buscar a "+N+". Está en el mapa.",
+    estado:hayOficio(A,o)?"hecha":q.f===F.ola||q.f===F.sigue||q.f===F.adios?"va":"hay",
+    ahora:()=>q.f===F.ola?"Boten a las Pesadillas que llegaron por el ruido.":q.f===F.adios?RSC_.quienes[o].adios.ahora:q.f===F.sigue?"Caminen con "+N+" hasta PM-01: sigue a quien le hable.":m.resc.r[o]&&!m.resc.r[o].vista?RSC_.quienes[o].busca[rescEtapa(m.resc,o)]:"Vayan a buscar a "+N+". Está en el mapa.",
     paga:()=>"+"+RSC_.xp+" XP, y "+N+" atiende en el refugio"};
 }
 const TAB_ZONA={enfermeria:"la enfermería",taller:"el taller",anden:"el tren"};
@@ -85,6 +85,8 @@ function tabCaceria(m,q){
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),K=tabConductor(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o));const E=tabEstanque(A,m);return K.estado==="hecha"?[T,K,E,...(E.estado==="hecha"?[tabFiltro(m),...(m.filtro.fase===FIL_F.hecha?[tabSenal(m)]:[])]:[]),...R]:T.estado==="hecha"?[T,K,...R]:[R[0],T,K,...R.slice(1)];};
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m);return[...P,...Object.keys(ZON_.misiones).map(z=>tabZona(A,m,z)),
   ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length).map(o=>tabEncargo(A,m,o)),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
+// lo que se muestra: lo que se puede hacer, lo hecho y, de lo que todavía no, solo lo primero. La bomba no aparece hasta que el tren la pide, salvo que ya la hayan empezado o elegido
+const tableroMuestra=(A,L)=>{const no=L.find(q=>q.estado==="falta"),tren=L.some(q=>q.id==="conductor"&&q.estado==="hecha");return L.filter(q=>q.id===A.sigue||(q.estado==="falta"?q===no:q.id!=="estanque"||q.estado!=="hay"||tren));};
 const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tabToca=q=>tabSePuede(q)&&(!q.libre||q.estado==="va");

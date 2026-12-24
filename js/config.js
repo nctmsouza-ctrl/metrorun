@@ -453,7 +453,13 @@ const CONFIG = {
           ["apretados", -53, 16.4, -111], ["atrasado", -62, 16.4, -119.5], ["atrasado", -72, 16.4, -108], ["apretados", -46, 16.4, -102.5, 2],
           ["apretados", -56, 19.9, -119.5], ["atrasado", -70, 19.9, -112], ["apretados", -53, 19.9, -106], ["atrasado", -46, 19.9, -119.5], ["atrasado", -40, 19.9, -102.5, 2], ["apretados", -34, 19.9, -119.5, 3]],
         pide: "Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. Lleva días de turno. Ni la muerte le firma la salida.",
-        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Hora de muerte, la que diga su reloj. Ya. Caminen ustedes adelante, yo los sigo." },
+        ve: "No me voy hasta terminar con él. Ya sé que no respira. Cuiden esa entrada, que vienen por la sirena del oxígeno.", va: "Ya. Ahora sí. Caminen ustedes adelante, yo los sigo.",
+        // botada la oleada, los que están con ella deciden. voto: s para decidir desde el primero · r: m de ella para que cuente · {hora}: la que marca el juego
+        // dura: s hasta que parte · miedo: cuánto aguanta agachada con una Pesadilla encima, de lo normal · da: lo que deja en el alijo al llegar · casa: lo que dice en PM-01
+        adios: { voto: 20, r: 15, titulo: "¿QUÉ HACEMOS CON SU PACIENTE?", ahora: "Está terminando con su paciente. Decidan al lado de ella.",
+          dice: "Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... Me falta anotar la hora. ¿Qué hora tiene usted?",
+          hora: { dura: 9, miedo: 0.35, da: { medkit: 2, venda: 3, antibiot: 1 }, op: "DECIRLE LA HORA", que: "Termina con él. Se va tranquila y lleva su maletín al refugio.", dice: "{hora}. Anotado. Se llamaba Hernán. Me pidió que no lo dejara solo, y no lo dejé.", casa: "Traje mi maletín. Con esto se puede empezar. Y gracias por la hora." },
+          aire: { dura: 3.5, miedo: 1, op: "LLEVARSE EL CILINDRO", que: "Le queda aire: se llenan los filtros de los que están aquí. Ella se va sin terminar.", dice: "Eso era de él. Sáquenlo, entonces. Los vivos primero.", casa: "¿Les duró el aire? Bien. Entonces sirvió de algo." } } },
       mecanico: { x: 46, y: 0.15, z: 96, giro: -1.57, n: 6, tipos: ["apretados", "atrasado", "balon"], sale: [[66, 92], [68, 99], [64, 104]],
         pide: "En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. Vayan antes que se lo coman por bullicioso.",
         ve: "¡Por fin! Oye, hice harto ruido. ¡Harto! ¡Atrás, atrás!", va: "Ya, vamos. Corran no más, que yo aguanto el trote." }
@@ -837,6 +843,10 @@ const CONFIG = {
     // al ganar la torre médica la sala vota a dónde va la luz. seg: s para votar desde el primer voto · vuelve: m de la enfermería a los que se enciende
     // avenida: r: m en que los focos de Pesadillas tienen de noche solo "quedan" de lo normal · calma: m sin hordas ni bultos de la noche · faroles: z de cada uno, en los pilares del mall
     luz: { seg: 90, vuelve: 12, avenida: { x: -6, z: 62, r: 100, calma: 40, quedan: 0.4, faroles: [43.65, 51.5, 65.45, 79.4, 91.2] } },
+    // el ascensor de la torre médica: al volver la corriente baja solo, lleno. parte: s de corriente hasta que se mueve · cada: s por piso · trae: cuántas, y cuántas más por compañero
+    // calma: s sin oleada nueva cuando se abre · da: lo que queda en la cabina, para cada uno, si no lo trancaron. despierta: las que se levantan al desenchufar la primera y la segunda batería
+    ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 } },
+    despierta: { n: [1, 2], tipo: "atrasado", lejos: 8 },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
     hueco: { sube: 2, baja: 1.1, conCarga: 1.5 }, // s por piso trepando por el hueco del ascensor sin corriente (con batería, por 1,5)
     // minijuegos: segundos, largo y a qué vocaciones se les da mejor (más tiempo y un error más; nadie se lo salta)

@@ -136,7 +136,7 @@ function frame(now){
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}
-  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updIntro(dt);updOficio(dt);updTablero(dt);updLinterna();updParts(dt*(INT.lento||1));updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
+  animate(dt,inp);updOtros(dt);updCamera(dt,inp);updRescEscena(dt,inp);updIntro(dt);updOficio(dt);updTablero(dt);updLinterna();updParts(dt*(INT.lento||1));updAmbient(dt);if(typeof updAudio==="function")updAudio(dt);escenas.update(dt);updPopups(dt);hud(dt);updPuertas(dt);
   pesDibuja();polDibuja(dt);
   // mientras el menú se abre, el mundo se dibuja 1 de cada 8 cuadros para dejar cargados sus materiales; después descansa (inicio-escena.js)
   if(started||!vistaPrevia.cubre||++vistaPrevia.salto%8===0)renderPost(dt);

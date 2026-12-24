@@ -294,7 +294,8 @@ function calLibre(ev){
 function calTranquila(j){
   const R=redMundo?redMundo.mis.resc:RESCV.p,T=CAL.tranquilo,c=MISR.caceria,s=j.st;
   if(nocW().ev||MISR.torre?.fase===1||c&&(c.fase===CAZ_F.pelea||c.fase===CAZ_F.guarida)||MISR.filtro&&MISR.filtro.fase!==FIL_F.rastro&&MISR.filtro.fase!==FIL_F.hecha)return false;
-  if(R.on&&Object.values(R.q).some(q=>q.f===RESC_FASE.ola||q.f===RESC_FASE.sigue&&q.de!==null))return false;
+  if(R.on&&Object.values(R.q).some(q=>q.f===RESC_FASE.ola||q.f===RESC_FASE.adios||q.f===RESC_FASE.sigue&&q.de!==null))return false;
+  if(R.on&&R.q.medica?.f===RESC_FASE.espera&&(R.r.medica.vista||R.r.medica.pistas.length))return false; // van siguiendo el rastro de Catalina: que nada les cambie el tema
   return!enemies.some(e=>{if(e.hp<=0)return false;const d=Math.hypot(e.x-s.x,e.z-s.z);return e.isBoss?d<T.jefe:e.prov>0&&d<T.pelea;});
 }
 function calTocan(C){

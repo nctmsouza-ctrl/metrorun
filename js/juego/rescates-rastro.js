@@ -8,10 +8,10 @@
 // g: lo guardado de ese rescate. Solo se toma lo que existe
 function nuevoRastro(o,g){
   const P=RSC_.quienes[o].pistas,L=g&&Array.isArray(g.pistas)?g.pistas:[];
-  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),t:0,n:0,tic:0,reloj:0,guardia:RSC_.quienes[o].guardia.map(()=>({e:null,cae:-1e9,lejos:0}))};
+  return{pistas:P.map(q=>q.id).filter(id=>L.includes(id)),vista:!!(g&&g.vista),trato:RESC_TRATOS.includes(g?.trato)?g.trato:"",t:0,n:0,tic:0,reloj:0,guardia:RSC_.quienes[o].guardia.map(()=>({e:null,cae:-1e9,lejos:0}))};
 }
 const nuevosRastros=g=>Object.fromEntries(Object.keys(RSC_.quienes).filter(o=>RSC_.quienes[o].pistas).map(o=>[o,nuevoRastro(o,g&&typeof g==="object"&&Object.hasOwn(g,o)?g[o]:null)]));
-const rescGuardado=p=>Object.fromEntries(Object.entries(p.r).map(([o,r])=>[o,{pistas:r.pistas,vista:r.vista}]));
+const rescGuardado=p=>Object.fromEntries(Object.entries(p.r).map(([o,r])=>[o,{pistas:r.pistas,vista:r.vista,...(r.trato?{trato:r.trato}:{})}]));
 // hasta dónde llega lo que saben: 0, solo lo que dijo Rubén; después, la pista más avanzada
 const rescEtapa=(p,o)=>RSC_.quienes[o].pistas.reduce((m,q,i)=>p.r[o].pistas.includes(q.id)?i+1:m,0);
 function rescPista(p,id){
@@ -51,18 +51,18 @@ function rescRastro(p,o,dt,js,ev){
   });
 }
 
-/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso). El octavo dato es lo que ya saben */
+/* ---- para probarlo sin jugar lo anterior ---- ?mision=catalina (en la calle, recién salidos) · catalina-torre (en el patio de City Point, con todas las pistas) · catalina-piso (en su mismo piso) y catalina-adios (con la oleada ya botada, para decidir). El octavo dato es lo que ya saben */
 {
   const T=RSC_.quienes.medica.pistas.map(q=>q.id);
   Object.assign(CON_PRUEBA,{
     catalina:[{},()=>[RESC_PM.x-9,groundYAt(RESC_PM.x-9,RESC_PM.z)+0.05,RESC_PM.z,Math.PI/2],,,,,,{}],
     "catalina-torre":[{},[-21,0.2,-110,Math.PI/2],,,,,,{pistas:T}],
-    "catalina-piso":[{},[-62,19.95,-119.5,-Math.PI/2],,,,,,{pistas:T}]});
+    "catalina-piso":[{},[-62,19.95,-119.5,-Math.PI/2],,,,,,{pistas:T}],"catalina-adios":[{},[-41.6,19.95,-123,-Math.PI/2],,,,,,{pistas:T,adios:1}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
 // cómo parte en los atajos; null en los que no la tocan. A: el alijo, donde ella todavía no puede estar
 function conPruebaResc(que,A){
   const g=CON_PRUEBA[que]?.[7];if(!g)return null;
   if(A)A.gente=A.gente.filter(o=>o!=="medica");
-  return nuevoRescate({medica:g});
+  const p=nuevoRescate({medica:g});if(g.adios)p.q.medica.f=RESC_FASE.adios;return p;
 }
