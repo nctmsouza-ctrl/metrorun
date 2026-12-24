@@ -356,7 +356,7 @@ function updLights(dt){lpT-=dt;
   const best=[];
   for(const s of LS){if(s.off)continue;const dx=s.x-camera.position.x,dz=s.z-camera.position.z,dy=s.y-camera.position.y,
   d2=dx*dx+dz*dz+dy*dy*(s.in?5:0.3);
-  if(d2>2600)continue;
+  if(d2>2600||s.in&&Math.abs(dy)>6)continue; // las de otro piso no llegan y le quitaban el puesto a un farol de la calle
       if(best.length<6||d2<best[best.length-1].d2){best.push({s,d2});best.sort((a,b)=>a.d2-b.d2);if(best.length>6)best.pop();}}
     const want=best.map(b=>b.s);for(const p of LP)p.keep=p.src&&want.includes(p.src);
     const free=want.filter(s=>!LP.some(p=>p.src===s));let fi=0;

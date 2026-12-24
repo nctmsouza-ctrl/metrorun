@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 133 KB, 1367 líneas
+## js/config.js — 134 KB, 1368 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -303,9 +303,9 @@ _locales por nivel: [id, e0,n0,e1,n1, frente, rubro, color, variante]_
 _recuadros que ptQuemado deja sin escombro para la escena: [e0, n0, e1, n1]_
 `PT_ESCENA_Z:8` `PT_SANGRE:9` `ptVolcada:11` `ptSacos:12` `ptColchon:13` `ptVela:14` `ptBalon:15` `PT_ESCENA:17` `ptEscena:59`
 
-## js/mundo/maipu-pajaritos-torre.js — 24 KB, 183 líneas
+## js/mundo/maipu-pajaritos-torre.js — 24 KB, 184 líneas
 _planta del piso (en L) sin el núcleo_
-`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:94` `ptVentanal:104` `ptTab:109` `ptPiso:111` `ptCamilla:127` `ptAmueblar:131` `PT_ARMA:144` `ptVer:176`
+`PT_CAB:14` `PT_CUARTOS:20` `PT_TIPOS:22` `ptMarco:23` `ptPunto:25` `ptSuelo:28` `ptFijo:34` `ptLuzDia:53` `ptPuertasAscensor:55` `ptCabina:59` `ptNucleo:75` `ptGenerador:94` `ptVentanal:104` `ptTab:109` `ptPiso:111` `ptCamilla:128` `ptAmueblar:132` `PT_ARMA:145` `ptVer:177`
 
 ## js/mundo/maipu-pajaritos-marcas.js — 7 KB, 58 líneas
 _caja apoyada en y, de w × h × f, con su centro en (t, d) y volcada "rol" radianes a lo largo de la puerta_
@@ -551,9 +551,9 @@ _qué niveles se dibujan: el propio; entre la calle y las comidas, ambos; desde 
 _góndola doble alta: casi pelada, con alguna repisa descolgada y cabecera de color_
 `CPM:5` `cpGondola:8` `cpCaja:14` `cpCarro:16` `cpMural:19` `cpFrutero:20` `cpColgador:45` `cpMuroRopa:46` `mlCorre2:81` `CP_COL:92` `CP_HOYO:95` `CP_LOCALES:96`
 
-## js/mundo/maipu-citypoint-interior.js — 17 KB, 135 líneas
+## js/mundo/maipu-citypoint-interior.js — 18 KB, 143 líneas
 _plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan_
-`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `CP_VCAE:12` `cpTrozos:13` `cpTramo:38` `cpEscala:43` `cpMecanica:56` `cpTrancas:65` `cpCaida:78` `cpMarco:88` `cpRecinto:90` `CP_LADOS:100` `cpTienda:102` `cpVestibulo:107` `cpComidas:119` `cpHall:127`
+`CP_HALL:6` `CP_PLANTA:8` `CP_VESC:10` `CP_VCAE:12` `cpTrozos:13` `cpTramo:38` `cpEscala:43` `cpMecanica:57` `cpTrancas:66` `cpCaida:79` `cpMarco:89` `cpRecinto:91` `CP_LADOS:101` `cpTienda:103` `cpVestibulo:108` `cpComidas:120` `cpMuros:128` `cpHall:133`
 
 ## js/mundo/maipu-meds.js — 13 KB, 98 líneas
 _solo se dibuja el nivel en que se está; en la escala, también los vecinos; desde la calle, el primero; desde l_
@@ -654,7 +654,7 @@ _montón de escombros con polvo debajo. choca: si estorba el paso_
 _andenes y bandejones a 0,15 m: contorno y lado de la solera amarilla se pinta entero_
 `AV_LOSAS:6` `AV_SEP:18` `AV_ZONAS:20` `avenidasSin:23` `AVC:30` `avMateriales:32` `avTrazos:45` `avLosa:46` `avenidas:53` `avMarcas:65` `avTapa:87` `avSumidero:89`
 
-## js/mundo/maipu-avenidas-objetos.js — 15 KB, 106 líneas
+## js/mundo/maipu-avenidas-objetos.js — 16 KB, 108 líneas
 _refugio de andén: losa plana de canto rojo sobre una fila de columnas al centro, con banca a ambos lados. eje:_
 `avRefugio:6` `avCabeza:19` `avSemaforo:25` `avPoste:33` `avNeumatico:43` `avObjetos:44` `avBache:80` `avDerrumbe:86`
 
@@ -738,6 +738,10 @@ _agua empozada: cuatro siluetas de borde irregular, espejo oscuro con el relieve
 ## js/mundo/lotes-juntos.js — 2 KB, 26 líneas
 _lo transparente se ordena de atrás hacia adelante entre materiales: queda como está_
 `juntarBufer:5`
+
+## js/mundo/pasillo-acabado.js — 10 KB, 72 líneas
+_rectángulo en metros del mundo; o.tipo: "placas" (cielo de placas) o "tubos" (cañerías a la vista) · o.franja:_
+`PASA:6` `pasilloAnota:9` `pasilloViste:13` `LUZ:25` `cuelga:66` `escalaViste:69`
 
 ## js/mundo/interior-detalle.js — 6 KB, 41 líneas
 _1. caras que miran hacia arriba, en una grilla de 25 cm: por celda, sus alturas y en qué trozo del edificio es_

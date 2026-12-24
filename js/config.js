@@ -1271,6 +1271,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     letreroNivel: 9,         // m: hasta dónde se lee el "Nv" sobre un enemigo común (más lejos, una horda es un borrón de letras)
     veredas: { ancho: 3.4, franja: 1.1, bandejon: 8, maleza: 5, matas: 0.35 }, // m de vereda, de pasto junto a la solera y medio ancho de un bandejón; cada cuántos m hay maleza; matas por celda (veredas-acabado.js)
     calle: { basura: 13, charco: 24, ve: 110, celda: 60 }, // cada cuántos m de calle hay un montón de basura y un charco · m hasta donde se dibuja la basura · m del cuadro en que se junta (calle-detalle.js)
+    pasillo: { cada: 3.2, faltan: 1.35, luz: 0.95 }, // m entre las cosas colgadas en los muros · más bajo: faltan más placas del cielo · fuerza de cada luz de emergencia (pasillo-acabado.js)
     interior: { bloque: 2, piso: 0.62, mesa: 0.5, tope: 200000 }, // m del cuadro de piso que se mira · parte de los cuadros vacíos y de las cubiertas despejadas que reciben algo · triángulos por edificio (interior-detalle.js)
     radioMenudo: 420,        // m: fierros, marcos y piezas de menos de 30 cm; más lejos miden menos de un punto de pantalla. Lo demás de un edificio se dibuja siempre
     radioTemplo: 220,        // m: el interior del Templo se dibuja hasta aquí; por fuera se ve entero desde cualquier parte

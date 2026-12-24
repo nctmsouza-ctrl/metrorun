@@ -45,6 +45,7 @@ function cpEscala(E,n2,F,p0,T,sinAsc){const C=CPC,[e0,n0,e1,n1]=E,A=[n0+0.12,n0+
     cpTramo(x0,x1,A[0],A[1],y,r,k-1,-1);pyBC("pyter",e0+0.08,A[0],x0,B[1],y+r*k-0.22,y+r*k,C.granitoC);cpTramo(x0,x1,B[0],B[1],y+r*k,r,k-1,1);}
   // en el último nivel no sube otro tramo: baranda
   const y=F[U];pyBC("met",x1,A[0],x1+0.05,A[1],y+0.95,y+1.0,C.negro);pyBC("glass",x1+0.01,A[0],x1+0.03,A[1],y,y+0.95,C.vidrio);
+  escalaViste(pyX(e1)-0.1,pyZ(n0+0.1),-1,-1,F.slice(p0),T);
   // muros de la caja y núcleo de ascensores, piso a piso (las puertas a la escala miran al oriente)
   for(let p=p0;p<=U;p++){const a=F[p],t=p<U?F[p+1]:T,q=C3(0xd6d3ca);
     pyBC("pint",e0-0.075,n0-0.1,e0+0.075,n2,a,t,q);pyBC("pint",e0,n0-0.1,e1,n0+0.1,a,t,q);pyBC("pint",e0,n1-0.1,e1,n1+0.08,a,t,q);mdTab("e",e1,n0,n2,a,t,[[n0+0.7,n0+2.6,a,a+2.2]],q);
@@ -123,6 +124,11 @@ function cpComidas(){const C=CPC,y=CP_F[2],t=cpCielo(2)-0.004;
   mdLocal(["paso2",-53.9,132.5,-50,CP_N-0.4,"s","restos",{f:"nada",n:8}],y,t-y);pyFr();mdLocal(["cor2",-84,113.6,-80.2,CP_N-0.4,"s","restos",{f:"nada",n:24}],y,t-y);pyFr();
   mdLocal(["esc2",-56.2,105.1,-53.8,113.4,"n","restos",{f:"nada",n:10}],y,t-y);pyFr();
   const R=aRand(1182);for(const [e,n] of [[-50.6,113.2],[-50.6,131]])pyMacetero(e,n,y,R);}
+// los tabiques de los recintos con sus vanos, como choques: cada recinto se arma en otra unidad y puede que todavía no esté (pasillo-acabado.js)
+function cpMuros(p){const y=CP_F[p],t=cpCielo(p),M=[],mete=(hz,c,a,b)=>{if(b-a>0.05)M.push(hz?{x0:pyX(a),x1:pyX(b),z0:pyZ(c+0.075),z1:pyZ(c-0.075),y0:y,y1:t}:{x0:pyX(c-0.075),x1:pyX(c+0.075),z0:pyZ(b),z1:pyZ(a),y0:y,y1:t});};
+  for(const L of CP_LOCALES[p]){const [,e0,n0,e1,n1,s,,o]=L;for(const q of "snwe"){const hz=q==="s"||q==="n",c=q==="s"?n0:q==="n"?n1:q==="w"?e0:e1,b=hz?e1:n1;let a=hz?e0:n0;
+      if(q===s)for(const v of o.f==="puerta"?[mdVano(L,y)]:o.va||[[a+0.4,b-0.4]]){mete(hz,c,a,v[0]-0.05);a=v[1]+0.05;}mete(hz,c,a,b);}}
+  return M;}
 /* ---- piso de centro médico: recepción, espera junto a las ventanas y pasillos ---- */
 function cpHall(p){const C=CPC,y=CP_F[p],t=cpCielo(p)-0.004,h=t-y;
   // recepción al centro del muro interior y bancadas mirando a las ventanas
@@ -131,4 +137,6 @@ function cpHall(p){const C=CPC,y=CP_F[p],t=cpCielo(p)-0.004,h=t-y;
   // zócalo de color y pasamanos de los pasillos
   const c=[0,0,0,0x7fae9a,0x7a9ac0,0x9a948a,0xb0b27a][p];for(const [n,s] of [[113.59,"n"],[132.81,"s"]]){const F=pySal(s,n);F(-102,-62.4,y+0.9,y+0.98,0,0.01,"lac",C3(c));}
   mdLocal(["pasS"+p,-102,113.7,-56.6,116,"e","restos",{f:"nada",n:p===5?70:34}],y,h);pyFr();mdLocal(["pasN"+p,-102,130.4,-56.6,132.8,"e","restos",{f:"nada",n:p===5?70:34}],y,h);pyFr();
+  // terminaciones: placas de cielo, zócalo, cosas de muro y luces a batería (pasillo-acabado.js)
+  const fr=[0,0,0,0x5f7a70,0x5c6f86,0x6c685f,0x7a7a58][p];const muros=cpMuros(p);pasilloPY(-102,113.6,-62.3,116,y,h,{franja:fr,luz:3,muros});pasilloPY(-102,130.4,-56.5,132.8,y,h,{franja:fr,luz:p===5?2:3,muros});pasilloPY(-56.32,113.7,-50.9,138,y,h,{franja:fr,luz:2,muros});
 }
