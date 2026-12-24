@@ -1,7 +1,7 @@
 # Arte y sonido
 
 ## Estilo
-Noche lluviosa, materiales mate y gastados, sin neón. La luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja. Veredas y calles con relieve, estilizadas, sin hiperrealismo. Colores por vocación y topes de triángulos, texturas y peso: `ESTANDAR.md`, sección 3.
+Cielo cubierto y polvo; materiales mate y gastados, sin neón. La luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja. Veredas y calles con relieve, estilizadas, sin hiperrealismo. Colores por vocación y topes de triángulos, texturas y peso: `ESTANDAR.md`, sección 3.
 
 ## Interfaz
 Letrero de metro para lo que se lee; lona y cinta para lo que se toca. Cada pieza aparece solo cuando importa (`CONFIG.pantalla`). Base en `css/estilo.css` y HUD en `css/hud.css`.
@@ -11,7 +11,7 @@ Letrero de metro para lo que se lee; lona y cinta para lo que se toca. Cada piez
 **Menús (por jugar):** Continuar, Nueva partida, Unirse, Duelo y Ajustes, con teclado, mouse o mando (`js/juego/menu-mando.js`); Esc siempre vuelve atrás. Ajustes tiene Imagen, Sonido, Cámara y Teclas, cada uno con su Restablecer; las perillas de movimiento solo salen sin servidor. «Distancia de dibujo» cambia hasta dónde se ven interiores y detalles, nunca los edificios. El probador de trajes está en la elección de vocación. Prueba: `node tests/menus.js`. La luz de frente a la cuadrilla es `CONFIG.pantalla.inicioCara`. Con una ventana abierta el HUD esconde la mira, el minimapa y las pistas (clase `ventana`, `hud.js`); el lugar sale bajo el minimapa al llegar y se va; al empezar hay una línea de teclas y F1 abre la hoja completa. El tablero lista lo que dice `tableroMuestra` y cuenta lo demás en un renglón. Prueba: `tests/pantalla.js`.
 
 ## Modelos
-Solo Blender por script, sin servicios pagados: `tools/blender/`. Después, `npm run modelos` o `npm run trajes <nombre>`. Comandos en `tecnico.md`.
+Solo Blender por script. No se pagan servicios de modelos en 3D: `tools/blender/`. Después, `npm run modelos` o `npm run trajes <nombre>`. Comandos en `tecnico.md`.
 
 ## Texturas con fotos (la técnica del metro)
 A Matías le encantó y la quiere en **todo el mapa** cuando el mapa esté bien hecho.
@@ -76,7 +76,7 @@ Panderetas (`pand`) y rejas de la calle (`fierro`) tienen material propio en `ed
 La luz, la sombra, la niebla y lo transparente se suman como luz real (`tools/three/luz.js`, dentro de `vendor/three.min.js`). **Los colores se siguen escribiendo como se ven en pantalla** (código, vértices y fotos): el sombreado los convierte justo antes de alumbrar, y lo que pinta desgaste va antes de esa conversión. No poner `colorSpace` en las texturas: quedarían convertidas dos veces. Un `ShaderMaterial` propio debe terminar en `cvLin(color)` (y `cvAlfa` si es transparente) con `THREE.LUZ_GLSL`. Perillas en `CONFIG.mundo.luzLineal`: `relleno` más bajo da sombras más hondas. `node tests/luz.js` mide claros y oscuros por lugar y hora, sin fotos.
 
 ## Sonido
-La base está hecha por código (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`. Falta decidir la música del inicio.
+La base está hecha por código (`js/core/audio.js`; las armas, en `js/core/audio-armas.js`: estampido por cartucho, eco de calle, interior o túnel, silenciador, recarga e impactos). Las voces de Rubén por radio: `personajes.md`.
 
 Audios grabados (ElevenLabs, 2026-12-21, por escuchar): `sonidos mobs/` son los originales de Matías; `python tools/sonidos.py` los recorta, empareja y deja en `modelos/sonidos/` (ambas carpetas fuera del repositorio, solo en su PC). `js/core/audio-muestras.js` los toca: volúmenes y qué sonido usa cuál en `MUE_SFX`; ambientes en `mueLugar`. Sin la carpeta, suena lo hecho por código. Prueba: `node tests/audios.js`. Para sumar uno: déjalo en `sonidos mobs/` y agrégalo en la tabla `FX` del script.
 
@@ -96,4 +96,4 @@ Voces (ElevenLabs, 2026-12-24, por escuchar): Rubén, Catalina y Nacho, en `mode
 Música de fondo: suena en loop al jugar si existe `modelos/radio/musica.mp3` (o m4a, ogg, webm, wav), con su volumen en Ajustes, Sonido. El archivo no va en el repositorio. Placeholder elegido por Matías: «doomscroll» (prod. borgiolini, https://www.youtube.com/watch?v=l33c43oXe_k), gratis solo sin fines de lucro y con crédito: cambiarlo o comprar licencia antes de vender el juego.
 
 ## Cuidado
-Fotos y capturas, solo si Matías las pide. Él juzga jugando.
+Mira lo que hiciste con capturas del mapa que se juega (`?prueba=real`; sin eso sale el viejo y engaña). La última palabra la tiene Matías jugando.

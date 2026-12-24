@@ -1,13 +1,23 @@
 # Metrorunners
 
-RPG cyberpunk apocalíptico en el navegador, ambientado en Maipú: la gente vive en el metro y sale a la superficie a buscar lo que falta.
+Juego de acción cooperativo y apocalíptico en el navegador, para 1 a 6 personas, en un Maipú a escala real: la gente vive en el metro y sale a la superficie a buscar lo que falta. Qué es y qué no: `docs/vision.md`.
 
 ## Jugar
-Doble clic en `index.html`, o `npm start` y abrir http://127.0.0.1:3000. Con amigos: `docs/JUGAR-CON-AMIGOS.md`.
+El servidor tiene que partir con el Maipú real; sin `MAPA_PRUEBA=real` se abre un mapa viejo de pruebas.
 
-- **WASD** moverse · **Espacio** saltar ×2 · **Shift** correr · **C** deslizar · **V** / rueda cámara
-- **E** interactuar · **I** mochila · **H** botiquín · **F** (mantener) cambiar filtro · **M** mapa · **T** ajustes · **F1** controles
-- **Clic** disparar · **clic derecho** apuntar · **R** recargar · **X** cambiar arma · **G** lanzables · **2** pulso · **3** perro · **4** vínculo
+```
+# Windows (PowerShell)
+$env:MAPA_PRUEBA="real"; npm start
+# Linux o Mac
+MAPA_PRUEBA=real npm start
+```
+
+Después abre http://127.0.0.1:3000. Con amigos: `docs/JUGAR-CON-AMIGOS.md`.
+
+- **WASD** moverse · **Espacio** saltar ×2 · **Shift** correr · **C** deslizar · **Z** caminar o agacharse · **V** / rueda cámara
+- **E** interactuar · **I** mochila · **H** botiquín · **F** (mantener) cambiar filtro · **L** linterna · **Y** pasar munición · **M** mapa · **T** ajustes · **F1** controles
+- **Clic** disparar · **clic derecho** apuntar · **R** recargar · **X** cambiar arma · **G** lanzables
+- **Q** táctica · **2** comodidad · **3** definitiva · **K** habilidades y teclas (se pueden cambiar)
 
 ## Trabajar en el código
 Reglas: `ESTANDAR.md`. Qué leer: `docs/INDICE.md`. Estado: `ROADMAP.md`.

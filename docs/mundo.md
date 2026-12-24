@@ -9,7 +9,7 @@ El mapa que vale es el **Maipú real** (`?prueba=real`, o el servidor con `MAPA_
 - Niebla tóxica solo en los bordes del mapa.
 
 ## Definido
-- Se sale del refugio por una **escalera de servicio escondida "por abajo"**, a una calle simple. No por las bajadas de Pajaritos.
+- Se entra y se sale del refugio por la **escalera del metro de la avenida**, con portón (Matías, 2026-12-21; reemplaza la escalera escondida del 19).
 - Mapa libre: la misión es un ancla, no un pasillo.
 - Las zonas se vacían y se rellenan lento. Lo raro está en las zonas peligrosas.
 - Las 5 misiones largas ocurren en esta misma zona de Maipú.

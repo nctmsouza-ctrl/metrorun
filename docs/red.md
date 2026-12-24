@@ -3,7 +3,7 @@
 ## Reglas
 - **El coop es el estándar:** toda partida la crea el servidor, también la de una sola persona. Todo lo nuevo debe funcionar en red.
 - El servidor decide enemigos, daño, puertas y misiones; el navegador dibuja.
-- Hasta 4 jugadores. La partida la guarda y continúa quien la creó; el personaje es de cada uno y se le guarda siempre.
+- Hasta 6 jugadores (`CONFIG.jugador.maxJugadores`). La partida la guarda y continúa quien la creó; el personaje es de cada uno y se le guarda siempre.
 
 ## Definido
 - Botín compartido.
