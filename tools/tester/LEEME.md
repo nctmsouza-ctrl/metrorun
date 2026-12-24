@@ -5,3 +5,5 @@
 `mesa.js` (con `pies.js` y `nav.js`): jugar una partida entera sin tarjeta de video ni clave, con fotos. Cómo se usa, arriba del archivo.
 
 `catalina.js`: guion listo para `mesa.js` que camina la primera salida hasta Catalina. Con `window.MANO=NOVATO` el bot juega como alguien que recién empieza (demora en ver, gira a su ritmo, erra): así se mide el peligro. Sin eso apunta perfecto y todo parece fácil.
+
+`hora.js` (con `escala.js`, `pies.js`, `nav.js` y `hora-pagina.js`): la primera hora entera, de la intro a la torre con luz, contra el servidor de verdad, solo o de a dos, con el reloj tres veces más rápido. `CHROMIUM=<ruta> node tools/tester/hora.js --veces 10 --jugadores 2 --dir <carpeta>`. Juega solo con teclas y manos de novato; morir no es falla, trabarse sí. Unos 8 a 14 minutos por pasada; una a la vez, porque con la máquina cargada el bot juega peor.
