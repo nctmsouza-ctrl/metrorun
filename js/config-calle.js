@@ -9,8 +9,7 @@ CONFIG.calle={
   demas:8,                          // Pesadillas que puede sumar por encima del tope de la ciudad
   porJugador:2,                     // de más por compañero
   olvida:75,                        // m sin nadie cerca para que se recoja lo que quedó
-  mandan:["osvaldo","marcela","ximena"], // los líderes no salen aquí: están en su refugio
-  pared:14,                         // m hasta donde busca un muro para arrimarse el que espera ayuda
+  pared:22,                         // m hasta donde busca un muro para arrimarse el que espera ayuda
   // el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatura lo apura · s que se queda dando las gracias, y si hay alguna encima · m a los que desaparece si nadie lo ve, y aunque lo vean
   va:{trota:3.8,corre:6,amenaza:16,saluda:3.2,apuro:0.7,perdido:35,lejos:95},
   // rescate: uno de una comunidad, lejos de los suyos y rodeado. vida: la de él · llega: m a los que aparecen las que lo cercan · espera: s que aguanta si nadie va

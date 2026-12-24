@@ -43,11 +43,14 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     await llega(A, 0, e); await llega(B, 1, e, -1.4); for (const p of [A, B]) await pag(p, 'lo ven', () => CALV.K?.player.visible && useCur?.txt.startsWith('DARLE UN CARTUCHO'));
     await A.evaluate(() => useCur.fn()); const sin = await usos(A, 'NECESITAS UN CARTUCHO');
     const antes = await A.evaluate(() => { backpack.add('cartucho', 2); ciclo.aire.repuestos.push(nuevoCartucho('basico'), nuevoCartucho('basico')); useCur.fn(); return [backpack.quantity('cartucho'), ciclo.aire.repuestos.length]; });
-    await pag(A, 'lo aceptan', () => CALV.f.f === CAL_F.fin && !CALV.da); await pag(B, 'B se entera', () => CALV.f.f === CAL_F.fin && _t.some(t => t.includes('Era el tuyo')));
+    await pag(A, 'lo aceptan', () => CALV.f.f === CAL_F.va && !CALV.da); await pag(B, 'B se entera', () => CALV.f.f === CAL_F.va && _t.some(t => t.includes('Era el tuyo')));
     prueba('cartucho', sin === 1 && antes[0] === 1 && antes[1] === 1 && w.alijo.com[Object.keys(w.alijo.com).filter(k => Array.isArray(w.alijo.com[k]))[e.ci]][0] === 15, { sin, antes });
     // con la persona ya servida, el que insiste recupera el suyo
     await B.evaluate(() => { backpack.add('cartucho', 1); CALV.da = nuevoCartucho('basico', 77); backpack.soltar('cartucho', 1); calPideRegla('aire', CALV.f.id); });
     await pag(B, 'vuelve', () => !CALV.da && backpack.quantity('cartucho') === 1 && ciclo.aire.repuestos.at(-1).seg === 77); prueba('vuelve', true, 1);
+    // se para y se va corriendo, a la vista de los dos, hasta que nadie lo ve
+    { const de = [e.x, e.z]; for (const p of [A, B]) await pag(p, 'lo ven correr', ([x, z]) => CALV.K && CALV.f.p[4] === 0 && Math.hypot(CALV.q.x - x, CALV.q.z - z) > 6 && Math.hypot(CALV.s.vx, CALV.s.vz) > 2 && !useCur?.txt.startsWith('DARLE'), de);
+      await hasta('se fue', () => C.ev !== e); for (const p of [A, B]) await pag(p, 'ya no está', () => !CALV.f && !CALV.K); prueba('se va', true, 1); }
 
     // rescate: salen, se le salva y lo acompaña A
     e = await saca('auxilio'); for (const p of [A, B]) await pag(p, 'nuevo llamado', id => CALV.f?.id === id, e.id);

@@ -38,7 +38,7 @@ function efectoPeso(carga){
 function aireEntorno(x,y,z,base=false){
   const e=MAIPU_MAP.metroEntrance(),r=base?null:MAIPU_MAP.interiorAt(x,y,z);
   return {
-    base,limpio:!base&&(habLimpio(x,y,z)||torreAire(x,y,z)),llena:!base&&torreAire(x,y,z), // llena: la torre médica con luz rellena el filtro como PM-01
+    base,limpio:!base&&(habLimpio(x,y,z)||torreAire(x,y,z)||comAire(x,z)),llena:!base&&torreAire(x,y,z), // llena: la torre médica con luz rellena el filtro como PM-01
     zona:MAIPU_MAP.filterDrainAt(x,z)*(base?1:arieteAire(x,y,z)*sudarioAire(x,y,z)*jefxAire(x,y,z)),dist:enTunel(x,z)?Math.max(0,conZ(0)-z):Math.hypot(x-e.x,z-e.z),y, // en el túnel se vuelve por el andén
     interior:!!r,templo:!!r&&(r.landmarkId==="templo-votivo"||r.kind==="temple")
   };

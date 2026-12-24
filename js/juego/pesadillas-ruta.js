@@ -3,11 +3,14 @@
    Cada paso se calculan pocas rutas (RUT.porPaso) y una búsqueda larga sigue en el paso siguiente, para no cargar al servidor. También la usan los jefes (ariCamina). Corre igual solo y en el servidor. En altura (un techo, una losa) la ruta sabe qué se pisa en cada celda: no se sale del borde si la caída es mucha, salta huecos hasta otro techo y, si la presa quedó
    abajo, la que sabe se descuelga por la fachada (CONFIG.cuerpos). Script clásico: va después de pesadillas.js. */
 "use strict";
-const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
+const RUT={c:0.4,R:110,max:30000,porPaso:2,ms:4,fichas:2,gasto:0,viejo:0,cel:new Map(),en:null,pide:null,fin:0}; // en: la búsqueda larga que sigue en el próximo paso · R: celdas a cada lado · max: celdas que revisa una ruta · viejo: cada 8 s olvida las celdas (las puertas cambian)
 RUT.N=RUT.R*2+1;RUT.g=new Float32Array(RUT.N*RUT.N);RUT.f=new Int32Array(RUT.N*RUT.N);RUT.s=new Uint32Array(RUT.N*RUT.N);RUT.k=0;RUT.hf=new Float32Array(RUT.max*8+9);RUT.hk=new Int32Array(RUT.max*8+9);
 const RUT_V=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
 function pesRutaPaso(dt){RUT.fichas=RUT.porPaso;RUT.gasto=0;if((RUT.viejo+=dt)>8){RUT.viejo=0;RUT.cel.clear();}
-  const q=RUT.en;if(q){if(q.w===redMundo)rutSigue(q);else if(++q.n>120)RUT.en=null;}} // la sala que la pidió ya no corre: se suelta
+  const q=RUT.en;if(q){if(q.w===redMundo)rutSigue(q);else if(++q.n>120)RUT.en=null;} // la sala que la pidió ya no corre: se suelta
+  const p=RUT.pide;if(p&&!RUT.en&&RUT.gasto<RUT.ms){if(p.w===redMundo){RUT.pide=null;RUT.fichas--;rutSigue(p);}else if(++p.n>120)RUT.pide=null;}}
+// el que huye pide la suya aparte y va primero: si no, con muchas criaturas cerca ellas se gastan todas las rutas del paso y nunca le toca. R: {L,busca}
+function rutPide(e,x,z,R){R.busca=true;RUT.pide={e,R,w:redMundo,n:0,it:(function*(){const v=yield*rutTraza(e,x,z);R.busca=false;return v;})()};}
 // avanza una búsqueda sin pasarse del tiempo del paso; si no alcanza, queda para el siguiente
 function rutSigue(q){
   const t0=performance.now();RUT.fin=t0+RUT.ms-RUT.gasto;const r=q.it.next();RUT.gasto+=performance.now()-t0;q.n=0;
@@ -64,7 +67,13 @@ function pesDerecho(e,x,z){
   return pesRecta(e,e.x,e.z,e.x+dx*k,e.z+dz*k)&&(d>30||!tapado(e.x+dx*k,e.y+0.9,e.z+dz*k,x,e.y+0.9,z));
 }
 // camino a (x,z): quiebres [[x,z]...] y si llega. El borde de la ventana cuenta como salida cuando la meta queda más lejos
-function pesTraza(e,x,z){RUT.fin=Infinity;return rutTraza(e,x,z).next().value;}
+// De una vez y con tablas propias: puede haber una búsqueda larga a medias (RUT.en) y compartirlas la dejaría dando vueltas para siempre
+let RUT_YA=null;
+function pesTraza(e,x,z){
+  const n=RUT.N*RUT.N,m=RUT.max*8+9,{g,f,s,k,hf,hk,fin}=RUT;RUT_YA||(RUT_YA={g:new Float32Array(n),f:new Int32Array(n),s:new Uint32Array(n),k:0,hf:new Float32Array(m),hk:new Int32Array(m)});
+  Object.assign(RUT,RUT_YA,{fin:Infinity});
+  try{return rutTraza(e,x,z).next().value;}finally{RUT_YA.k=RUT.k;Object.assign(RUT,{g,f,s,k,hf,hk,fin});}
+}
 function* rutTraza(e,x,z){
   const {c,R,N,g:G,f:F,s:S}=RUT,tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));const alt=M.alt,CC=cuerpoClase(e);
   const ox=Math.floor(e.x/c)-R,oz=Math.floor(e.z/c)-R,gi=Math.floor(x/c)-ox,gj=Math.floor(z/c)-oz,fuera=gi<0||gj<0||gi>=N||gj>=N,pu=e.prov>0,al=Math.max(4,Math.ceil((e.r+1.2)/c)); // al: a cuántas celdas de una presa arrimada al muro se da por llegado

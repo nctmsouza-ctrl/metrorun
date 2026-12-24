@@ -97,7 +97,7 @@ function frame(now){
   let dt=Math.max(0,(now-last)/1000);last=now;if(dt>0.1)dt=0.1;
   const inp=readInput();
   if(!started&&!enRed&&vistaPrevia.mundoDescansa())return; // el menú tapa el juego: nada de simular ni dibujar lo que no se ve
-  minijuegoEntrada(inp);introEntrada(inp,dt);
+  minijuegoEntrada(inp);dlgEntrada(inp,dt);introEntrada(inp,dt);
   if(started&&inp.panelPressed){togglePanel();}
   if(started&&$("invita").hidden&&inp.mapPressed&&!panel.classList.contains("on")){toggleBigMap();}
   if(started&&!paused&&inp.usePressed){doUse();}
@@ -132,7 +132,7 @@ function frame(now){
     updCombat(dt);
   }else pendSalto=pendDesliza=false;
   updCiclo(dt);
-  updAvanzadas(dt);updEstanque(dt,inp);updConductor(dt);updFiltro(dt);updSenal(dt);updCaceria(dt);updRescates(dt);updZonasPM(dt);updMinijuego(dt);updMisionesRed();updHab(dt);updComunidades(dt);updCalle(dt);inventario.cuadro(dt);
+  updAvanzadas(dt);updEstanque(dt,inp);updConductor(dt);updFiltro(dt);updSenal(dt);updCaceria(dt);updRescates(dt);updZonasPM(dt);updMinijuego(dt);updMisionesRed();updHab(dt);updComunidades(dt);updDialogos(dt);updCalle(dt);inventario.cuadro(dt);
   {const al=(started&&!paused)||enRed?clamp(acc/FIX,0,1):1,jx=st.x-PS.x,jy=st.y-PS.y,jz=st.z-PS.z;
    if(jx*jx+jy*jy+jz*jz>9||PS.x===0&&PS.z===0){IP.x=st.x;IP.y=st.y;IP.z=st.z;}else{IP.x=PS.x+jx*al;IP.y=PS.y+jy*al;IP.z=PS.z+jz*al;}
    if(enRed){IP.x+=red.err.x;IP.y+=red.err.y;IP.z+=red.err.z;}}

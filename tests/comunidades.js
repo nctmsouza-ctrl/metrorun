@@ -73,6 +73,8 @@ prueba('heridos', `const pone=()=>{sala(23.5);va(J[0],COMUNIDADES[0].cfg.x+60,CO
 prueba('levantan', `const f=(fm,d)=>{sala(12,fm);const e=guardia();frente(J[0],e,d);pasa(0.2);en(()=>redCae(J[0]));let t=0;pasa(50,()=>{t+=0.05;return !!J[0].caida;});const a=dichos.find(e=>e.t==="arriba");return {t:Math.round(t),de:a&&a.de,q:a&&a.q,pie:!J[0].st.inmovil};};return {nadie:f(0,3),conocido:f(30,8),lejos:f(30,40),amigo:f(70,30)};`,
   r => !r.nadie.de && r.conocido.de && r.conocido.q === 0 && r.conocido.pie && r.conocido.t < 15 && !r.lejos.de && r.amigo.de && r.amigo.t < 30);
 
+// con un saco entre los dos, busca otro lado del caído (antes se quedaba empujando el saco)
+prueba('levantaConSacos', `const mal=[];for(const [k,x,z] of [[3,-291.7,69],[2,-291.7,68.9],[3,-291.5,68.7],[2,-291.9,69.2]]){sala(12,38);const e=guardia();va(J[0],x,z);J[0].st.face=k*0.7854;pasa(0.2);en(()=>redCae(J[0]));let t=0;pasa(30,()=>{t+=0.05;return !!J[0].caida;});if(J[0].caida)mal.push([k,x,z,e.x,e.z]);}return mal;`, r => !r.length);
 // un compañero sigue levantando como siempre, y solo en la sala se levanta uno mismo
 prueba('companero', `const f=n=>{sala(12,0,n);en(()=>redCae(J[0]));const q=J[n-1];if(n>1)va(q,J[0].st.x+1,J[0].st.z);q.vocacion="atleta";q.ciclo[2]=1;let t=0;pasa(20,()=>{t+=0.05;return !!J[0].caida;});return [Math.round(t),dichos.find(e=>e.t==="arriba")?.q];};return [f(2),f(1)];`,
   r => r[0].join() === '4,2' && r[1].join() === '8,1');

@@ -254,12 +254,12 @@ function updCamera(dt,inp){
 /* ---- ambiente ---- */
 let tAmb=0,ventT=0;
 function updUse(){
-let best=null,bd=1e9;
+let best=null,bd=1e9,bk=1e9;
 const targets=(typeof escenas!=="undefined"&&escenas)?escenas.getInteractables():USE;
 for(const u of targets){
   if(u.si&&!u.si())continue; // si: solo aparece cuando se puede usar
   const d=Math.hypot(st.x-u.x,st.z-u.z);
-  if(d<u.r&&Math.abs(st.y-u.y)<(u.height||3)&&d<bd){bd=d;
+  if(d<u.r&&Math.abs(st.y-u.y)<(u.height||3)&&d-(u.mision?9:0)<bk){bd=d;bk=d-(u.mision?9:0); // mision: lo que pide una misión va antes que el saqueo de al lado
   best=u;
   }
 }

@@ -75,7 +75,7 @@ function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.p
 /* ---- quién ---- uno que no haya salido, de una comunidad que quede lejos: así no hay dos iguales a la vista */
 function calQuien(C,x,z){ // los que mandan no andan solos por la calle: se les habla en su refugio
   const L=[];
-  COMUNIDADES.forEach((c,ci)=>{if(comGente(ci)&&Math.hypot(c.cfg.x-x,c.cfg.z-z)>250)for(const cu in CONFIG.gente[c.cfg.id])if(!C.vistos.includes(cu)&&!CAL.mandan.includes(cu))L.push([ci,cu]);});
+  COMUNIDADES.forEach((c,ci)=>{if(comGente(ci)&&Math.hypot(c.cfg.x-x,c.cfg.z-z)>250)for(const cu in CONFIG.gente[c.cfg.id])if(!C.vistos.includes(cu)&&cu!==comLider(ci))L.push([ci,cu]);});
   if(!L.length){if(!C.vistos.length)return null;C.vistos.length=0;return calQuien(C,x,z);}
   const [ci,cu]=L[simRnd()*L.length|0],p=calPared(x,z);C.vistos.push(cu);x=p.x;z=p.z;
   return{ci,cu,x,y:groundYAt(x,z),z,max:CAL.auxilio.vida,
@@ -98,7 +98,7 @@ const calAmenaza=(ev,r)=>enemies.filter(e=>!e.hu&&e.hp>0&&Math.hypot(e.x-ev.q.x,
 function calSeVa(ev,espera=0){ev.f=CAL_F.va;ev.t=0;ev.espera=espera;ev.R=null;ev.q.de=null;ev.q.rastro=[];ev.q.agacha=false;}
 // a dónde: el lugar de la calle que más lo aleja de las criaturas y de los que miran. La ruta la busca el mismo buscador de las Pesadillas, por partes
 function calHuye(ev){
-  if(RUT.en||RUT.fichas<=0||RUT.gasto>=RUT.ms)return;
+  if(RUT.pide)return;
   const q=ev.q,A=calAmenaza(ev,35);let m=null,mk=-1e9;
   for(const p of CALLE_LUGARES){
     const dx=p[0]-q.x,dz=p[1]-q.z,d=Math.hypot(dx,dz);if(d<25||d>85||p===ev.fue||!calVale(p[0],p[1]))continue;
@@ -107,15 +107,14 @@ function calHuye(ev){
     if(k>mk){mk=k;m=p;}
   }
   if(!m)return;
-  ev.fue=m;ev.R={L:null,busca:true};RUT.fichas--;
-  const R=ev.R,e={r:0.36,h:1.7,x:q.x,y:q.y,z:q.z,hp:1,prov:0,id:0,variant:"calle",pes:true};
-  rutSigue({e,R,w:redMundo,n:0,it:(function*(){const v=yield*rutTraza(e,m[0],m[1]);R.busca=false;return v;})()});
+  ev.fue=m;ev.R={L:null,busca:true};
+  rutPide({r:0.36,h:1.7,x:q.x,y:q.y,z:q.z,hp:1,prov:0,id:0,variant:"calle",pes:true},m[0],m[1],ev.R);
 }
 function calCorre(ev,dt){
   const q=ev.q,V=CAL.va;
   if((ev.espera-=dt)>0)return;
   if(!ev.R||!ev.R.busca&&!(ev.R.L&&ev.R.L.length)){if((ev.otra=(ev.otra||0)-dt)<=0){ev.otra=0.3;calHuye(ev);}return;}
-  if(ev.R.busca){if((ev.R.t=(ev.R.t||0)+dt)>3)ev.R=null;return;}
+  if(ev.R.busca){if((ev.R.t=(ev.R.t||0)+dt)>6)ev.R=null;return;}
   if((ev.mira=(ev.mira||0)-dt)<=0){ev.mira=0.5;ev.prisa=calAmenaza(ev,V.amenaza).length>0;}
   let paso=(ev.prisa?V.corre:V.trota)*dt;const L=ev.R.L;
   while(paso>1e-4&&L.length){

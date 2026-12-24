@@ -5,7 +5,7 @@
      nivel 1    te reconocen: no disparan, cambian cosas y te levantan si caes al lado
      nivel 2    te ayudan: van a tus peleas, vienen a levantarte y te dan algo cada día
    Aparte está la ira (c.ira, hasta qué segundo): si los atacas pelean todos, sea cual sea la fama. Los heridos de la noche no disparan mientras no haya ira.
-   Se engancha en humanos.js (a quién ven, qué hacen en calma, golpes) y en killEnemy. Los Topos no entran: los lleva su misión (topos.js). No es una alianza.
+   Se engancha en humanos.js (a quién ven, qué hacen en calma, golpes) y en killEnemy. Los Topos no entran: los lleva su misión (topos.js). Las conversaciones con respuestas y las alianzas con los líderes, en dialogos.js.
    Corre igual jugando solo y en el servidor (dentro de redEnMundo). Lo que se ve está en comunidades-vista.js. Script clásico: el orden de carga importa. */
 "use strict";
 const FAMA=CONFIG.fama,COM_DIA=CONFIG.cielo.diaMinutos*60;
@@ -16,12 +16,12 @@ const comGente=ci=>FAMA.gente[COMUNIDADES[ci]?.cfg.id]; // sus datos; undefined 
 function comGuardado(g){
   const num=(v,a,b)=>Number.isFinite(v)?clamp(v,a,b):0,r={t:num(g?.t,0,COM_DIA),d:Math.floor(num(g?.d,0,1e6))};
   for(const id in FAMA.gente){const [f,hoy]=Array.isArray(g?.[id])?g[id]:[],h={};for(const k of [...Object.keys(FAMA.gana),"regalo"])if(hoy?.[k]>0)h[k]=num(hoy[k],0,100);r[id]=[num(f,-100,100),h];}
-  return r;
+  return dlgGuardado(r,g);
 }
 function comMemoria(){const A=redMundo?redMundo.alijo:typeof ciclo!=="undefined"?ciclo.alijo:null;return A?A.com||(A.com=comGuardado()):comGuardado();}
 const comFama=ci=>comGente(ci)?comMemoria()[COMUNIDADES[ci].cfg.id][0]:0;
 const comNivelDe=f=>f<=FAMA.enemigos?-1:f<FAMA.conocidos?0:f<FAMA.amigos?1:2;
-const comNivel=ci=>comNivelDe(comFama(ci));
+const comNivel=ci=>comAliado(ci)?2:comNivelDe(comFama(ci)); // el aliado lo es hasta que se rompe (dialogos.js)
 const comHoy=(ci,causa)=>comMemoria()[COMUNIDADES[ci].cfg.id][1][causa]||0;
 // lo que les falta hoy: [cuál, {cosa: cantidad}]
 function comPedido(ci){const L=comGente(ci).pide,i=(comMemoria().d+ci)%L.length;return [i,L[i]];}
@@ -74,14 +74,14 @@ function comGolpe(e,dmg,j){
     let p=c.perdon;if(!p||T-p.t>FAMA.descuido.cada){p=c.perdon={t:T,d:0};comSuma(h.ci,"descuido",-P.descuido);comDice(e,"cuidado",j);}
     if((p.d+=dmg/e.max)<=FAMA.descuido.vida&&dmg<e.hp)return false;
   }
-  comEnoja(c);c.culpa=true;
+  comEnoja(c);c.culpa=true;if(comAliado(h.ci))comRompe(h.ci);
   comDice(e,n>0?"traicion":"agrede");comSuma(h.ci,"golpe",-P.golpe-(n>0?P.traicion:0));
   return true;
 }
 // la llama killEnemy. Solo cuenta lo que mata un jugador
 function comMuere(e,j){
   if(enRed||!comJugador(j))return;
-  if(e.hu){const c=e.hu.c;if(c&&comGente(e.hu.ci)){comEnoja(c);comSuma(e.hu.ci,"muerte",-(c.culpa?FAMA.pierde.muerte:FAMA.pierde.defensa));}return;}
+  if(e.hu){const c=e.hu.c;if(c&&comGente(e.hu.ci)){comEnoja(c);if(comEsLider(e.hu))comCaeLider(e.hu.ci);comSuma(e.hu.ci,"muerte",-(c.culpa?FAMA.pierde.muerte:FAMA.pierde.defensa));}return;}
   const causa=e.isBoss?"jefe":e.grande?"grande":"pesadilla";
   for(const c of humW().c)if(c&&c.act&&comGente(c.ci)&&!(c.ira>humW().t)&&c.gr.some(g=>g.est==="combate"&&g.obj&&!comJugador(g.obj)&&(g.vivos||[]).some(q=>q.hp>0&&Math.hypot(q.x-e.x,q.z-e.z)<FAMA.ayudaCerca)))
     comSuma(c.ci,"pesadilla",FAMA.gana[causa]);
@@ -130,21 +130,35 @@ function comDesconocido(c,j,L,v,T,q){
   sube("corre",!!e&&!pelea&&T-v.visto<2&&d<U.cerca&&hacia>U.corre,U.corriendo,0.4);
   if(!(c.ira>T))sube("dentro",!!e&&!pelea&&T-v.visto<10&&d>U.junto&&Math.hypot(s.x-C.x,s.z-C.z)<C.r*U.dentro,U.adentro,1);
 }
+// m que tiene que caminar e hasta el caído
+function comCamino(e,s){
+  const L=navRuta(navDe(e.hu.ci),e.x,e.z,s.x,s.z);if(!L)return 1e6;
+  let d=0,x=e.x,z=e.z;for(const p of L){d+=Math.hypot(p.x-x,p.z-z);x=p.x;z=p.z;}return d;
+}
 // alguien cayó: va el más cercano que no esté peleando
 function comAuxilio(c,j,L,n,T){
   if(L.some(e=>e.hu.aux===j))return;
-  const e=comCerca(L.filter(e=>e.hu.g.est!=="combate"&&!e.hu.aux),j.st,n>1?FAMA.levanta.amigos:FAMA.levanta.conocidos);
-  if(e){e.hu.aux=j;e.hu.auxT=T+40;}
+  const s=j.st,R=n>1?FAMA.levanta.amigos:FAMA.levanta.conocidos,A=L.filter(e=>e.hu.g.est!=="combate"&&!e.hu.aux&&Math.hypot(e.x-s.x,e.z-s.z)<=R).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z)).slice(0,4);
+  let e=null,m=1e9;for(const q of A){const l=comCamino(q,s);if(l<m){m=l;e=q;}} // por lo que hay que caminar, no en línea recta
+  if(e){e.hu.aux=j;e.hu.auxT=T+60;}
+}
+// por qué lado del caído se agacha: el primero donde cabe. Si en 3 s no llega (un saco o un muro entre los dos), prueba el siguiente. a: por cuál parte
+function comLado(e,h,j,a,T){
+  const s=j.st,en=k=>[s.x-Math.sin(s.face+a+k*1.0472)*0.85,s.z-Math.cos(s.face+a+k*1.0472)*0.85];
+  if(h.lad?.c!==j.caida)h.lad={c:j.caida,k:-1,T:-1};
+  if(T>h.lad.T){h.lad.T=T+3;h.ruta=null;for(let i=0;i<6;i++){h.lad.k=(h.lad.k+1)%6;if(!eOverlap(e,...en(h.lad.k)))break;}}
+  return en(h.lad.k);
 }
 // lo que hace e fuera de combate en vez de seguir su ronda. null: nada especial; si no, si va caminando
 function comActua(e,h,dt,T){
   h.comAp=false;if(!comGente(h.ci))return null;
+  if(h.soc)return socActua(e,h,dt,T);
   const paz=comPaz(h.ci,h.heri),n=comNivel(h.ci);
   if(h.aux){
     const j=h.aux,s=j.st;
     if(!paz||n<1||!players.includes(j)||!j.caida||j.caida.k==="muerto"||T>h.auxT)h.aux=null;
     else{
-      const x=s.x-Math.sin(s.face)*0.85,z=s.z-Math.cos(s.face)*0.85;
+      const [x,z]=comLado(e,h,j,0,T);
       if(caidoDist(s,e.x,e.z)>1.1)return!humIr(e,h,x,z,HU.vel.corre,dt,T);
       j.caida.com=0.3;j.caida.comE=e;h.agacha=true;humMirarA(e,x,z,dt);return false; // el servidor cuenta el tiempo (redPasoCiclo)
     }
@@ -164,17 +178,18 @@ const comEnteros=(t,n)=>{const L=String(t).split(":").map(Number);return L.lengt
 const comPuede=s=>!s.inmovil&&!s.pm&&s.hp>0;
 const comQuien=(ci,s)=>{const c=humW().c[ci];return c&&comPuede(s)&&comPaz(ci)?comCerca(comActivos(c),s,FAMA.habla+2):null;}; // con holgura: caminan mientras se elige
 function comUsar(j,accion,dato){
+  if(dlgUsar(j,accion,dato))return;
   const s=j.st,da=(L,ci)=>{for(const id in L)if(ARMAS[id]&&j.arm){delete j.arm.g[id];delete j.arm.m[id];}comAvisa({q:"da",j:j.id,ci,L});},no=L=>comAvisa({q:"no",j:j.id,L});
   if(accion==="cura"){
     const e=enemies.find(o=>o.id===dato&&o.hu&&o.hu.heri&&o.hp>0),h=e&&e.hu;
     if(!h||h.sano||!comPuede(s)||!comPaz(h.ci,true)||Math.hypot(e.x-s.x,e.z-s.z)>FAMA.habla+2||Math.abs(e.y-s.y)>2.5){no({venda:1});return;}
-    h.sano=true;e.hp=e.max;comSuma(h.ci,"cura",FAMA.gana.cura);
+    h.sano=true;e.hp=e.max;comSuma(h.ci,"cura",FAMA.gana.cura);comLid(h.ci).cura=h.cuerpo; // el líder se acuerda de quién fue
     comDice(e,(h.g.vivos||[]).every(q=>q.hu.sano)?"curados":"cura",j);return;
   }
   if(accion==="roba"){ // abrió la carga de los heridos sin haberlos ayudado
     const ev=nocW().ev,g=ev&&ev.id===dato&&ev.gente?ev.gente[0].gr[ev.gente[1]]:null,e=g&&(g.vivos||[]).find(q=>q.hp>0&&!q.hu.sano);
     if(!e||ev.robo||Math.hypot(ev.x-s.x,ev.z-s.z)>5||comIra(e.hu.ci))return;
-    ev.robo=true;const c=e.hu.c;comEnoja(c);c.culpa=true;comDice(e,"roba");comSuma(c.ci,"robo",-FAMA.pierde.robo);humContacto(e,e.hu,j,humW().t);return;
+    ev.robo=true;const c=e.hu.c;comEnoja(c);c.culpa=true;comDice(e,"roba");if(comAliado(c.ci))comRompe(c.ci);comSuma(c.ci,"robo",-FAMA.pierde.robo);humContacto(e,e.hu,j,humW().t);return;
   }
   const P=comEnteros(dato,accion==="regalo"?1:2),G=P&&comGente(P[0]);if(!G)return;
   const [ci,i]=P,e=comQuien(ci,s),n=comNivel(ci);

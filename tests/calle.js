@@ -55,7 +55,24 @@ prueba('auxilioPerdido', `sala();let e=pone("auxilio");pasa(300,()=>C().ev===e);
 
 prueba('sinaire', `sala(2);let e=pone("sinaire");usa(J[0],"aire");const lejos=ev("no").length;va(J[0],e.x+1.5,e.z);usa(J[0],"aire");const da=ev("da").map(q=>[q.j,q.L]),fm=fama(e.ci),f=foto();usa(J[1],"aire");usa(J[0],"aire",99);const no=ev("no").length;
   sala();e=pone("sinaire");va(J[0],e.x+6,e.z);const t=pasa(120,()=>e.f!==CAL_F.fin);pasa(0.3);const L=mias().map(q=>q.variant);return {lejos,da,fm,p:f.p[4],f:f.f,no,t:Math.round(t),L,foto:foto(),ahogo:dijo("ahogo"),cambia:dijo("f_cambia")};`,
-  r => r.lejos === 1 && r.da.length === 1 && r.da[0][0] === 1 && r.fm === 15 && r.p === 0 && r.f === 5 && r.no === 3 && r.t >= 75 && r.t < 85 && r.L.join() === 'atrasado' && !r.foto.p && r.ahogo === 1 && r.cambia === 1);
+  r => r.lejos === 1 && r.da.length === 1 && r.da[0][0] === 1 && r.fm === 15 && r.p === 0 && r.f === 6 && r.no === 3 && r.t >= 75 && r.t < 85 && r.L.join() === 'atrasado' && !r.foto.p && r.ahogo === 1 && r.cambia === 1);
+
+// al que se ayuda no se queda parado: da las gracias, se va corriendo por donde se puede y desaparece sin que nadie lo vea. Con criaturas encima o si nadie lo acompaña, igual
+const VA = `const seVa=(e,s)=>{let choca=0,salto=0,fin=0,px=e.q.x,pz=e.q.z,vio=0,corre=0;const x0=px,z0=pz;const t=pasa(s,()=>{if(C().ev!==e){fin=1;return false;}const q=e.q,d=Math.hypot(q.x-px,q.z-pz);salto=Math.max(salto,d);if(d>0.01)corre++;px=q.x;pz=q.z;
+    if(e.f===CAL_F.va&&redEnMundo(w,J,()=>eOverlap({r:0.3,h:1.7,y:q.y,paso:0.35},q.x,q.z)))choca++;if(e.f===CAL_F.cae)vio++;return true;});return {fin,t:Math.round(t),d:Math.round(Math.hypot(px-x0,pz-z0)),j:Math.round(Math.min(...J.map(o=>Math.hypot(px-o.st.x,pz-o.st.z)))),choca,salto:+salto.toFixed(2),cayo:vio>0};};`;
+prueba('seVa', VA+`const R=[],P=[[60,-20],[-120,60],[310,-60],[430,60],[-45,120],[178,-230]];
+  for(const [x,z] of P){sala(1,x,z,x+3);const e=pone("sinaire");if(!e){R.push(null);continue;}const y=e.q.y,muro=[0.6,0.9].some(d=>Array.from({length:16},(_,k)=>k*0.3927).some(a=>redEnMundo(w,J,()=>eOverlap({r:0.3,h:1.7,y,paso:0.3},e.q.x+Math.cos(a)*d,e.q.z+Math.sin(a)*d))));
+    va(J[0],e.x+1.5,e.z);usa(J[0],"aire");R.push([muro,seVa(e,90)]);}
+  return R;`, r => r.every(Boolean) && r.filter(q => q[0]).length >= 4 && r.every(q => q[1].fin && q[1].d >= 25 && q[1].j >= 30 && !q[1].choca && q[1].salto < 0.5));
+prueba('seVaPerseguido', VA+`const R=[];for(let s=1;s<=4;s++){sala(1,60,-20,s);const e=pone("sinaire");va(J[0],e.x+1.5,e.z);pasa(0.4);const L=redEnMundo(w,J,()=>[0,1,2].map(k=>spawnZombieAt("atrasado",e.x+Math.cos(k*2)*9,e.z+Math.sin(k*2)*9,{lvl:1}))).filter(Boolean);C().sobra.push(...L);
+    usa(J[0],"aire");pasa(1.5);const lo=L.filter(q=>q.obj===e.yo).length,v=seVa(e,3);R.push([L.length,lo,v.d,v.choca]);
+    if(s===4){e.yo.humano.hp=0;pasa(0.5);const c=e.f,p=foto().p[4];va(J[0],e.x+1,e.z);usa(J[0],"levanta");R.push([c,p,e.f,Math.round(e.yo.humano.hp)]);}}
+  return R;`, r => r.slice(0, 4).every(q => q[0] >= 2 && q[2] >= 6 && !q[3]) && r.slice(0, 4).some(q => q[1] > 0) && r[4][0] === 4 && r[4][1] === 2 && r[4][2] === 6 && r[4][3] > 0);
+// las criaturas se gastan todas las rutas de cada paso: igual parte
+prueba('seVaLleno', VA+`sala();const e=pone("sinaire"),g=pesRutaPaso;va(J[0],e.x+1.5,e.z);usa(J[0],"aire");pesRutaPaso=dt=>{g(dt);RUT.fichas=0;RUT.gasto=1e9;};const v=seVa(e,90);pesRutaPaso=g;return v;`, r => r.fin && r.d >= 25 && !r.choca);
+prueba('seVaSolo', VA+`sala();const e=pone("auxilio");va(J[0],e.x+20,e.z);pasa(1);mata();pasa(8,()=>e.f===CAL_F.pelea);const libre=e.f;va(J[0],e.x+6,e.z);const t=pasa(60,()=>e.f===CAL_F.libre),f=e.f,dice=dijo("solo");return {libre,t:Math.round(t),f,dice,v:seVa(e,90)};`,
+  r => r.libre === 2 && r.t <= 32 && r.f === 6 && r.dice === 1 && r.v.fin && r.v.d >= 25 && !r.v.choca);
+prueba('lideres', `sala();const S=new Set();redEnMundo(w,J,()=>{for(let i=0;i<120;i++)S.add(calQuien(C(),60,-20).cu);});return {n:S.size,mal:["osvaldo","marcela","ximena"].filter(q=>S.has(q))};`, r => r.n >= 10 && !r.mal.length);
 
 prueba('trampa', `const R=[];for(let s=1;s<=8;s++){sala(1,60,-20,s);const e=pone("trampa");if(!e){R.push(null);continue;}const antes=e.L.length;va(J[0],e.x+8,e.z);pasa(0.4);const L=e.L.slice(),d=Math.min(...L.map(q=>Math.hypot(q.x-J[0].st.x,q.z-J[0].st.z)));
     const ven=redEnMundo(w,J,()=>L.filter(q=>q.prov>0).length);mata();pasa(4);R.push([antes,L.length,Math.round(d),ven===L.length,dijo("salta"),dijo("f_trampa"),ev("xp").length,!!foto().caja]);}

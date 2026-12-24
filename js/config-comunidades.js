@@ -1,6 +1,6 @@
 /* Metrorunners · js/config-comunidades.js — cómo se acuerdan de ti Bomberos, el Instituto y el Estadio: qué suma, qué resta, qué cambian y qué dicen.
    Las reglas están en js/juego/comunidades.js y lo que se ve en comunidades-vista.js. La fama es de la partida (va con el alijo), no de cada jugador.
-   No es una alianza: nadie habla con los líderes ni se decide nada por la campaña. Script clásico: va después de config.js. Se carga también en Node. */
+   Las conversaciones y alianzas con los líderes: config-dialogos.js. Script clásico: va después de config.js. Se carga también en Node. */
 "use strict";
 CONFIG.fama={
   // de -100 a 100. Hasta "enemigos" te buscan y te disparan; desde "conocidos" cambian cosas y ya no te disparan de noche; desde "amigos" te ayudan
