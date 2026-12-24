@@ -8,18 +8,18 @@
 const RUBEN_GUION={
   salida_base:{voz:1,txt:"Ya, muchachos, recuerden la apnea. Tenemos que asegurar esos filtros y traer lo que más podamos, ¿vale?"},
   // la vocación, en PM-01 (vocacion-ruben.js). Solo escritas
-  oficio_aqui:{txt:"Y tú traes puesto el filtro de Elisa. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
+  oficio_aqui:{txt:"Y tú andái con el filtro de Elisa puesto. Mira: ahí hay trajes esperando, y falta quien se los ponga. Escoge uno."},
   oficio_ven:{txt:"Tú, con el filtro de Elisa. Acércate, estoy en la guardia, al lado de la radio. Hay trajes esperando, y falta quien se los ponga."},
   oficio_listo:{txt:"Te queda. Ese traje ya sabe volver a la casa: hazle caso."},
-  oficio_afuera:{txt:"Oye, sin oficio ahí afuera no duras. Baja a PM-01 y habla conmigo: te paso un traje."},
-  tablero:{txt:"Y ahora qué, me vas a decir. Al otro lado de la mesa está el tablero, con todo lo que falta por hacer. Elige una y te la marco en el mapa."},
+  oficio_afuera:{txt:"Oye, sin oficio ahí afuera no durái ni una cuadra. Baja a PM-01 y habla conmigo: te paso un traje."},
+  tablero:{txt:"Y ahora qué, me vai a decir. Al otro lado de la mesa está el tablero, con todo lo que falta por hacer. Elige una y te la marco en el mapa."},
   notas:{txt:"Cada uno dejó algo a medias. Aquí nadie se muere con todo listo, fíjate."},
   // primero Catalina (rescates.js), después la torre médica
   asigna_catalina:{txt:CONFIG.rescates.quienes.medica.pide+" Tráiganla."},
   asigna_torre:{txt:"Ahora falta la luz. La torre médica del mall grande tiene un generador parado. Busquen los fusibles y las baterías, y tiren la palanca del estacionamiento."},
   rumbo_torre:{voz:1,txt:"Búsquense un cafecito, sí, pero del bueno. Si no es de tarro, se los puedo pagar bien."},
   entra_torre:{voz:1,txt:"El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba, la verdad, no lo va a estar tanto. Los estoy viendo en el radar. Vayan informándome cómo van."},
-  piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querís fiesta."},
+  piso6:{voz:1,txt:"Aunque no lo creái, esas cosas son como polillas: van a estar sí o sí persiguiendo la luz. Así que apaga la linterna si no querí fiesta."},
   torre_lista:{txt:"Se ve la luz desde acá. Esa torre ya es de ustedes. Oigan, y esas puertas... No, nada. Después."},
   voto_luz:{txt:"Alcanza para un solo lado. Decidan ustedes, que yo después reclamo igual."},
   luz_vuelve:{txt:"Y algo de esa corriente llega hasta la casa. Vuelvan, que esto hay que verlo."},

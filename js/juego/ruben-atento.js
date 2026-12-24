@@ -11,7 +11,7 @@ const RUBEN_DICE={
   horapunta:["Se paró algo de trece metros {donde}. La Hora Punta. Si suena el tren, súbanse a algo que no sea ella.","La Hora Punta, {donde}. Sepárense: le encanta la gente apretada."],
   // el filtro: el aviso del 25 % y después los retos, en orden, si sigue sin volver
   aire:["Te queda un cuarto del aire. Vuelve al refugio, que aquí no hacemos velorios.","Un cuarto de filtro. Devuélvete ahora, mientras todavía es idea tuya."],
-  reto:["¿Sigues afuera? Con ese filtro no alcanzas ni a arrepentirte. Vuelve.","Te lo digo en serio. Ya perdí a varios que venían «al tiro».","Ya. Dime qué escribo en la cruz. Cortito, que queda poca pintura."],
+  reto:["¿Todavía andái afuera? Con ese filtro no alcanzái ni a arrepentirte. Vuelve.","Te lo digo en serio. Ya perdí a varios que venían «al tiro».","Ya. Dime qué escribo en la cruz. Cortito, que queda poca pintura."],
   // {quien} y {donde}
   caido:["{quien} cayó {donde}. Todavía reclama, así que hay tiempo.","{quien} está en el suelo, {donde}. Y no es siesta.","Cayó {quien} {donde}. Hay que llegar antes que las velas."],
   desmayo:["{quien} se quedó sin aire {donde}. Le queda un minuto. No lo gasten conversando."],

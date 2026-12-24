@@ -423,9 +423,9 @@ const CONFIG = {
       ronda: [[55.6, -41, 1.57], [54.9, -44, -1.57], [55.2, -48.3, 0], [52.6, -41.3, 1.57]],
       dichos: ["Mi tío arreglaba micros con alambre y fe. Yo tengo alambre.", "No boten nada. Ni el tornillo chueco, ese también sirve.",
         "En El Carmen la micro pasaba cuando quería. Igual que ahora las Pesadillas.", "Tráiganme chatarra y les devuelvo milagros. Chicos, eso sí.",
-        "Un día armo una moto con todo esto. Una moto, compadre.", "Esa arma suena raro. ¿No la escuchas? Yo sí."],
+        "Un día armo una moto con todo esto. Una moto, compadre.", "Esa arma suena raro. ¿No la escuchái? Yo sí."],
       pasa: ["¡Ojo con el cable!", "Déjenlo en el banco, después lo ordeno.", "¿Escucharon eso? Era el compresor. Creo."],
-      gastada: "Pásame eso. Con ese cañón vas a matar a alguien, y no al que quieres.",
+      gastada: "Pásame eso. Con ese cañón vai a matar a alguien, y no al que querí.",
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
@@ -881,7 +881,7 @@ const CONFIG = {
     ascensor: { parte: 8, cada: 3, trae: 3, porJugador: 1, tipos: ["apretados"], calma: 14, da: { cartucho: 1, medkit: 1 },
       altavoz: "Números del cuarenta y uno al sesenta: bajen a la planta baja. El doctor los va a recibir.", // la grabación de la torre, que nunca se apagó
       baja: "El ascensor viene bajando y nadie lo llamó. Se quedaron esperando su número ahí adentro. Tráncale la puerta antes de que llegue, o recíbelos.",
-      abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vas a tener que trepar por el hueco." },
+      abre: "Llegaron. Todavía creen que los van a atender.", tranca: "Trancado. Los que venían ahí se quedan ahí. Para subir vai a tener que trepar por el hueco." },
     despierta: { n: [2, 3], tipo: "atrasado", lejos: 8, sube: { n: [0, 1], porJugador: 1, tipo: "manoteo", x: -28.2, z: 63 }, // sube: las que vienen por la escala desde el piso de abajo, y cuántas más por compañero
       dice: "Lo que esa batería tenía andando se apagó. Alguien en ese piso lo notó." },
     trepar: { otros: 12, atleta: 6, bajar: 5, entra: 0.3, borde: 0.7 }, // s en la fachada
