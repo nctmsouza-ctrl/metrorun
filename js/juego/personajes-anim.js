@@ -41,7 +41,8 @@ function ritmoPaso(hv,acc=0){
 function medidaPaso(s,hv,R){
   const om=s.omS||ritmoPaso(hv),x=clamp((hv-2.2)/4.3,0,1);
   R.g=clamp((hv-2.2)/0.8,0,1);R.m=suave((hv-P.runSpeed)/Math.max(0.5,P.sprintSpeed-P.runSpeed))*(1-0.85*R.at)*(1-0.4*R.lado); // de lado y hacia atrás, menos zancada de sprint
-  R.del=lerp(lerp(0.28,0.345,x),0.27,R.m);R.largo=lerp(lerp(0.5,0.69,x),0.6,R.m); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo. En sprint pisa más debajo del cuerpo: así la cadera va alta y la rodilla casi recta
+  R.del=lerp(lerp(0.28,0.29,x),0.25,R.m);R.largo=lerp(lerp(0.5,0.63,x),0.59,R.m); // dónde cae la punta del pie delante de la cadera, y cuánto avanza la cadera en el apoyo. En sprint pisa más debajo del cuerpo: así la cadera va alta y la rodilla casi recta
+  const ta=0.2*x*(1-R.m)*Math.max(0,0.2-(R.pk?R.pk.E.punta:0.06));R.del-=ta;R.largo-=1.7*ta; // quien pisa con el talón, más corto: con la pierna estirada, la rodilla se le dobla de golpe al caer
   R.dur=clamp(R.largo*om/Math.max(hv,0.5),0.5,2.9);R.largo=R.dur*hv/om;
   const vuelo=(Math.PI-R.dur)/om;
   R.alto=lerp(lerp(0.755,CONFIG.carrera.caderaTrote,x),CONFIG.carrera.cadera,R.m);R.hunde=lerp(0.03,0.012,R.m)*CONFIG.carrera.peso*R.g;R.arco=Math.min(R.pk?0.075:0.05,9.8*vuelo*vuelo/8);R.punta=0;
@@ -53,9 +54,9 @@ function medidaPaso(s,hv,R){
 function altoPaso(f,R){const u=f%Math.PI;
   if(u<R.dur)return R.alto-R.hunde*Math.sin(Math.PI*u/R.dur);
   const v=(u-R.dur)/(Math.PI-R.dur);return R.alto+R.arco*4*v*(1-v);}
-// pierna de apoyo, q: 0 al tocar, 1 al despegar. El talón se levanta girando sobre la punta
+// pierna de apoyo, q: 0 al tocar, 1 al despegar. El talón se levanta girando sobre la punta, despacio al principio: si sube antes, la rodilla queda doblada y se estira de un latigazo al despegar
 function piernaApoyo(q,R){
-  const p=(R.punta?0:0.06*(1-R.m))*(1-suave(q/0.2))-R.punta*(1-suave(q/0.4))-1.1*suave((q-0.4)/0.6)*lerp(0.7,1,R.g),cp=Math.cos(p),sp=Math.sin(p);
+  const p=(R.punta?0:0.06*(1-R.m))*(1-suave(q/0.2))-R.punta*(1-suave(q/0.4))-CONFIG.carrera.talon*Math.pow(Math.max(0,(q-0.4)/0.6),2)*lerp(0.7,1,R.g),cp=Math.cos(p),sp=Math.sin(p);
   const ad=R.del-R.largo*q-V*(sp+5*cp),dy=3*V+V*cp-5*V*sp-altoPaso(q*R.dur*0.9999,R),al=31*V*0.998,d=Math.min(al,Math.hypot(ad,dy));
   const {X,kn}=piernaIK(0,dy,-ad,d,0);
   return {th:X,kn,fp:p,to:clamp(-p,0,0.95)};

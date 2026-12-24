@@ -25,6 +25,7 @@ function danoSiente(d){
     const dx=o.x-st.x,dz=o.z-st.z,l=Math.hypot(dx,dz)||1,s=Math.sin(cam.yaw),c=Math.cos(cam.yaw);lado=(dx*c-dz*s)/l;frente=-(dx*s+dz*c)/l;
     const q=k*(1-R.apuntando*AR.ap);
     muelleGolpe(DANO.rx,R.cabeceo*frente*q);muelleGolpe(DANO.ry,R.giro*lado*q);muelleGolpe(DANO.rz,R.ladeo*(Math.abs(lado)>0.2?lado:(Math.random()<0.5?-0.35:0.35))*q);
+    golpeCuerpo(CUERPO,-dx,-dz,k);
     audDesde(o,()=>sfx("golpeRecibe",{v:0.4+0.9*k}));if(k>R.sordo)audAturde(k);
   }
   flashEl.style.setProperty("--x",Math.round(50+62*lado)+"%");flashEl.style.setProperty("--y",Math.round(50-62*frente)+"%");flashEl.style.setProperty("--de",o?1:0);
