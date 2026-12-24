@@ -1338,7 +1338,7 @@ _silueta: puntos repartidos dentro de una persona de 1,9 m, con los brazos abier
 _balazos: las heridas de cada una van al final de su fila (golpes-vista.js)_
 `PESV:6` `PESV_GLSL:9` `pesPiel:12` `pesHeridas:20` `PES_SANA:27` `pesTrae:28` `pesViste:49` `pesPrecarga:51` `pesMonta:52` `pesTinte:60` `pesFila:61` `pesHuesoEn:66` `pesDibuja:68` `pesSombras:85` `pesApunta:97` `pesOye:108` `PES_SON:109` `pesSuena:119` `pesTic:124` `pesImpacto:127` `pesEstalla:133` `pesUniones:140` `pesBase:151` `pesCae:156` `pesPasoCaido:175` `pesHuesosCaidos:191` `pesCaidos:204` `pesProbar:215`
 
-## js/juego/pesadillas-pinta.js — 6 KB, 64 líneas
+## js/juego/pesadillas-pinta.js — 7 KB, 64 líneas
 _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 `PES_ROPA:8` `pesCara:11` `PES_PERRO:16` `PES_PINTA:17` `pesPinta:38` `PES_TALLE:46` `pesTalle:47` `pesCabeza:52` `pesTelas:55`
 
