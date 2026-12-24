@@ -33,12 +33,10 @@ function zonaLugar(p,A,que,id){
 }
 const zonaCerca=(j,q)=>enMetro(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+1.5&&Math.abs(q.y-j.st.y)<2.6;
 // n Pesadillas que ya saben dónde está (x,z)
-function zonaOla(p,n,x,z,sale){
-  n+=ZON_.porJugador*(players.length-1);const lvl=Math.max(...players.map(k=>k.prog.lvl));
-  for(let i=0;i<n;i++)for(let k=0;k<12;k++){
-    const g=simRR(0,6.28),[a,b]=sale?sale[i%sale.length]:[x+Math.cos(g)*12,z+Math.sin(g)*12],e=spawnZombieAt(ZON_.tipos[i%ZON_.tipos.length],a+simRR(-2,2),b+simRR(-2,2),{lvl});
-    if(e){e.leash=ZON_.correa;e.prov=e.alert=12;e.lastX=x;e.lastZ=z;p.L.push(e);break;}
-  }
+// q: el lugar · n: cuántas · tipos: cuáles, en orden
+function zonaOla(p,q,n,tipos=q.tipos||ZON_.tipos){
+  const lvl=Math.max(...players.map(k=>k.prog.lvl)),L=llegaOla(llegaTipos(tipos,n+ZON_.porJugador*(players.length-1)),q.sale,{lvl,leash:ZON_.correa});
+  for(const e of L){e.prov=e.alert=12;e.lastX=q.x;e.lastZ=q.z;}p.L.push(...L);
 }
 function zonaSigue(p){p.paso++;p.h={};p.on=false;p.t=p.ola=p.solo=0;}
 // las que salieron saben dónde está quien metió el ruido hasta que lo ven. Van a la persona y no al aparato: pegado a un muro, el camino más corto terminaba en la pieza de al lado, y a los 12 s se olvidaban
@@ -54,11 +52,11 @@ function zonaUsar(p,A,j,que,id){
   const m=p.m,M=zonaMis(m),s=zonaPasoDe(p);
   if(que==="toma"){
     const c=s.que.find(k=>k.id===id);p.h[id]=1;const n=Object.keys(p.h).length,todo=n>=s.que.length;
-    if(c.ola){zonaOla(p,c.ola,c.x,c.z,c.sale);p.oye={x:j.st.x,z:j.st.z,t:ZON_.oyen};}
+    if(c.ola){zonaOla(p,c,c.ola);p.oye={x:j.st.x,z:j.st.z,t:ZON_.oyen};}
     if(todo)zonaSigue(p);
     return{t:"toma",j,m,id,n,de:s.que.length,todo};
   }
-  if(que==="prende"){p.on=true;p.t=0;p.solo=0;p.ola=2;return{t:"prende",j,m};}
+  if(que==="prende"){p.on=true;p.t=0;p.solo=0;p.ola=2;p.va=0;return{t:"prende",j,m};}
   const [z,i]=m.split(":");(A.abre||(A.abre={}))[z]=+i+1;
   for(const k in M.da){A.stock[k]=(A.stock[k]||0)+M.da[k];A.sacado+=alijoXP(k,M.da[k]);} // va directo al alijo; sacarlo y guardarlo no paga de nuevo
   Object.assign(p,nuevaZona());
@@ -75,7 +73,7 @@ function zonaPaso(p,dt,js){
     return ev;
   }
   p.solo=0;p.t+=dt;
-  if((p.ola-=dt)<=0&&p.t<s.dura-6){p.ola=ZON_.cadaOla;zonaOla(p,s.n,s.x,s.z,s.sale);}
+  if((p.ola-=dt)<=0&&p.t<s.dura-6){p.ola=ZON_.cadaOla;const O=s.olas&&s.olas[Math.min(p.va++,s.olas.length-1)];zonaOla(p,s,O?O.length:s.n,O);}
   if(p.t>=s.dura){const m=p.m;zonaSigue(p);p.oye=null;ev.push({t:"listo",m});}
   return ev;
 }

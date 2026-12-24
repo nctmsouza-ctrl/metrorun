@@ -1,0 +1,142 @@
+# Metrorunners · tools/voces/direccion.txt — cómo se dice cada frase con voz: `id|texto con indicaciones`. Las palabras son las de guion.js; solo cambian las
+# etiquetas [entre corchetes], la puntuación y las mayúsculas. La emoción cambia dentro de la frase, donde cambia lo que dice: una sola etiqueta para todo suena a máquina.
+r_huida_corre|[low, tense] Te escucho respirar. Bien. Corre, y no aflojí. [firmly] Elisa dejó bengalas prendidas hasta mi puerta... síguelas.
+r_huida_salta|[low, fast, warning] Cuando golpee el suelo viene una onda. ¡SÁLTALA! [gruff] Y pasa por las bengalas, que ahí hay aire.
+r_huida_desliza|[low, urgent] Si la escuchái gritar, viene un rayo alto. Tírate al suelo y pasa por debajo. [barking] ¡No te quedí parado!
+r_huida_marcas|[gruff, quick] Mira el suelo: donde se pone rojo... pegan. ¡Cambia de lado!
+r_huida_elisa|[low, worried] Elisa, ¿me copias? ... [softly] Elisa. ... [swallows, firm again] Tú sigue. ¿Veí la luz celeste? Ese es mi portón.
+r_huida_ruben|[relieved, low] Ya te veo. El portón se corre solo. [urgent] Baja la escalera y golpea la compuerta.
+r_corrige_0|[barking, low] ¡Para el otro lado! ¡Date la VUELTA!
+r_corrige_1|[gruff] Por ahí no. ¡A tu IZQUIERDA!
+r_corrige_2|[gruff] Por ahí no. ¡A tu DERECHA!
+r_corrige_3|[low, worried] No te oigo correr. [barking] ¡Muévete!
+r_cine_0|[hushed, tense] La bengala cayó al lado suyo... ¿La ven?
+r_cine_1|[low, grim] Hay cinco cosas... ENORMES entre medio.
+r_cine_2|[worried] Elisa, contesta. ¿Lo encontraste?
+r_cine_3|[confused] ¿Elisa? [suspicious, low] ¿Quién tiene esa radio?
+r_cine_4|[sighs] Da lo mismo. [firm, low] Corre. Yo te traigo.
+r_llega_0|[relieved, out of breath] Llegaste. ... [hopeful] ¿Y Elisa? ¿Viene detrás tuyo?
+r_llega_1|[slowly realizing, low] Esa es su radio. Ese... es su filtro. Salieron cinco a buscarte. [voice breaking] ¿Y Manuel, Marín, Ariel y Giuliano? ¿Vienen más atrás?
+r_llega_2|[hoarse, defeated] Cierren la compuerta.
+r_llega_3|[grieving, low] Eran todos los que teníamos. [sighs] Ahora el único runner... soi tú.
+r_llega_4|[grieving, low] Eran todos los que teníamos. [sighs] Ahora los únicos runners... son ustedes.
+r_llega_5|[gathering himself] Allá afuera tiene que quedar gente que sepa correr. [firmly] Vamos a tener que encontrarla... de a uno.
+r_oficio_aqui|[grumbling] Y tú andái con el filtro de Elisa puesto. [sighs] Mira... ahí hay trajes esperando, y falta quien se los ponga. Escoge uno.
+r_oficio_ven|[calling out, gruff] ¡Tú, con el filtro de Elisa! Acércate, estoy en la guardia, al lado de la radio. [quieter] Hay trajes esperando... y falta quien se los ponga.
+r_oficio_listo|[approving grunt] Te queda. [warm, low] Ese traje ya sabe volver a la casa: hazle caso.
+r_oficio_afuera|[scolding] Oye, sin oficio ahí afuera no durái ni una cuadra. [calmer] Baja a PM-01 y habla conmigo: te paso un traje.
+r_tablero|[mocking] Y ahora qué, me vai a decir. [practical] Al otro lado de la mesa está el tablero, con TODO lo que falta por hacer. Elige una... y te la marco en el mapa.
+r_notas|[quiet, thoughtful] Cada uno dejó algo a medias. [dry chuckle] Aquí nadie se muere con todo listo, fíjate.
+r_asigna_catalina|[businesslike, gruff] Falta una doctora, Catalina. Atendía en el centro médico de Chacabuco, al norponiente. Partan por la farmacia, que da a la calle. [dry humor] Lleva días de turno. Ni la muerte le firma la salida. [low, serious] Tráiganla.
+r_asigna_torre|[gruff] Ahora falta la LUZ. La torre médica del mall grande tiene un generador parado. [counting off] Busquen los fusibles y las baterías... y tiren la palanca del estacionamiento.
+r_entra_torre|[calm, low] El primer piso es la última defensa. Si ahora está calmado, aprovechen, porque arriba... [wry] la verdad, no lo va a estar tanto. [firm] Los estoy viendo en el radar. Vayan informándome cómo van.
+r_piso6|[amused, low] Aunque no lo creái, esas cosas son como polillas: van a estar sí o SÍ persiguiendo la luz. [warning] Así que apaga la linterna... si no querí fiesta.
+r_torre_lista|[amazed] Se ve la luz desde acá. Esa torre ya es de USTEDES. [hesitant, low] Oigan, y esas puertas... No, nada. Después.
+r_voto_luz|[gruff] Alcanza para un solo lado. Decidan ustedes... [chuckles] que yo después reclamo igual.
+r_luz_vuelve|[pleased] Y algo de esa corriente llega hasta la casa. [excited, gruff] Vuelvan, que esto hay que VERLO.
+r_luz_vuelta|[moved, soft] Mira cómo quedó. [chuckles] Ahora se ve toda la mugre que teníamos.
+r_asigna_conductor|[intrigued, low] Alguien golpea los rieles en código, en el túnel poniente. [dry] O es un conductor... o es un ratón MUY educado. [practical] Bajen a PM-01 y entren al túnel poniente, por la vía o por el final del andén.
+r_jefe_ariete1|[grim, low] Ese es el Ariete. De frente es puro HUESO: esperen a que abra la cara... o búsquenle los sacos de la espalda.
+r_jefe_ariete2|[urgent, low] Ahora electrifica el suelo. Cuando se marque, ¡salgan o súbanse a algo! Y no peleen pegados.
+r_jefe_ariete3|[tense, fast] Está FURIOSO: pega dos o tres veces seguidas. [firm] Guarden el impulso para el último golpe.
+r_jefe_sudario1|[hushed] El Sudario. Cuando inhala se le abre el pecho: AHÍ. [quick] Grito alto, deslícense; grito bajo, salten.
+r_jefe_sudario2|[urgent, low] Va a hundirse y salir al lado de uno. Donde sale, el suelo quema. [grim] Y si llora sobre ustedes... sepárense.
+r_jefe_sudario3|[tense] Ahora grita DOS veces: una alta y una baja. [warning] No se confíen con la primera.
+r_jefe_tendido1|[low, focused] El Tendido. Cuando junta corriente se le levanta el pelo: en la CARA, ahí mismo... y pierde el ataque.
+r_jefe_tendido2|[alarmed, low] Se recargó. Electrifica lo que pisa: ¡salgan o súbanse! Y si se juntan, los rayos les pegan a TODOS.
+r_jefe_tendido3|[tense, low] Viene rabioso y cambia de blanco. [firm] Al que NO está mirando, que le apunte a la cara.
+r_pista_farmacia|[interested] Encontraron una receta de la doctora. Se fue con un enfermo al Teatro, a los camarines. [practical] Se entra por el costado, por Chacabuco.
+r_pista_teatro|[thinking aloud] La doctora pasó por los camarines. Iba a City Point... por un cilindro, a las consultas de arriba de las tiendas.
+r_pista_escala|[grunts] La doctora trancó la escala de City Point. Hay que subir por las comidas. [low] Está en el último piso, donde guardan los insumos.
+r_otra_0|[patient] La doctora atendía donde se compran los remedios, en Chacabuco. [hinting] Miren los mesones: algo habrá dejado escrito.
+r_otra_1|[gruff] Al norponiente, la farmacia que da a la calle. [chuckles] Los doctores escriben hasta en las servilletas.
+r_otra_2|[hinting] Iba con una camilla... a donde hay telón. Busquen atrás, donde se arreglan los artistas.
+r_otra_3|[thoughtful, low] Con un enfermo a cuestas no llegó lejos. ¿Ya vieron los camarines del Teatro?
+r_otra_4|[practical] Un cilindro de oxígeno, en las consultas que están encima de las tiendas. City Point... el que tiene la torre.
+r_otra_5|[gruff] City Point. [mildly annoyed] Si una puerta no abre, LEAN lo que tenga pegado.
+r_otra_6|[low] Arriba del todo, donde guardan los insumos. Por las comidas se llega a la otra parte de la escala.
+r_otra_7|[patient, low] Si la escala se corta antes del final, busquen en ese piso por dónde se cayó el techo. Por AHÍ se sube.
+r_yavista|[encouraging, gruff] Ya saben dónde está la doctora: en lo alto de City Point. Vuelvan por ella.
+r_nacho|[amused] En los talleres al sur de la plaza hay un cabro golpeando fierros: Nacho, mecánico. [dry] Vayan antes que se lo coman... por bullicioso.
+r_asc_baja|[tense, low] El ascensor viene bajando... y NADIE lo llamó. [grim] Se quedaron esperando su número ahí adentro. [urgent] Tráncale la puerta antes de que llegue, o recíbelos.
+r_asc_abre|[low, urgent] Llegaron. [dark humor] Todavía creen que los van a atender.
+r_asc_tranca|[grunts, satisfied] Trancado. Los que venían ahí se quedan ahí. [wry] Para subir vai a tener que trepar por el hueco.
+r_despierta|[uneasy, low] Lo que esa batería tenía andando se apagó. [whispering] Alguien en ese piso lo notó.
+r_infeccion|[concerned, gruff] Esa herida se infectó. Un antídoto la frena; [firm] curarla, SOLO en la enfermería.
+r_aire_0|[warning, low] Te queda un cuarto del aire. [dry] Vuelve al refugio, que aquí no hacemos velorios.
+r_aire_1|[serious] Un cuarto de filtro. Devuélvete AHORA... [dry] mientras todavía es idea tuya.
+r_reto_0|[low, gruff, annoyed] ¿Todavía andái afuera? Con ese filtro no alcanzái ni a arrepentirte. [sighs] Vuelve.
+r_reto_1|[serious, low] Te lo digo en SERIO. [pained] Ya perdí a varios que venían «al tiro».
+r_reto_2|[resigned sigh] Ya. Dime qué escribo en la cruz. [deadpan] Cortito, que queda poca pintura.
+r_noche_0|[low, ominous] Se hizo de noche. Ahora ven menos ustedes... y mejor ellas. [dry chuckle] Yo no reclamaría: no hay dónde.
+r_noche_1|[quietly] Qué silencio. Cuando Maipú se calla... es que alguien está comiendo.
+r_noche_2|[nostalgic, chuckles] A esta hora mi mamá me MATABA por andar en la calle. [flat] Ahora hay fila para eso.
+r_teatro_0|[wistful] El Teatro. La última función fue a tablero vuelto... [ominous] y todavía no sale nadie.
+r_citypoint_0|[grumbling] La urgencia de City Point. La espera era de SEIS horas. [dark, low] Algunos siguen esperando.
+r_mallChico_0|[reminiscing] En ese mall chico pagaba yo las cuentas. La última... nunca me la cobraron. [chuckles] Algo bueno tenía que traer esto.
+r_mallGrande_0|[like a tired salesman] El mall grande. Liquidación TOTAL: [flat] se liquidaron todos.
+r_mallGrande_1|[casual] Si ven una fila en el patio de comidas, no se pongan. [low] No es por las papas.
+r_plaza_0|[nostalgic] La Plaza de Maipú. Antes costaba encontrar banca. [sad, low] Ahora cuesta encontrar gente.
+r_plaza_1|[mock solemn] En Maipú se dieron el ABRAZO, dice la historia. [chuckles] Ustedes, de lejitos nomás.
+c_pista_farmacia|[weary, dictating] Aquí se acabó el oxígeno. Me llevo al paciente en la camilla. [a little hopeful] En el Teatro hay gente que todavía ayuda a cargar: voy a preguntar en los camarines. [tired] C. Desrosiers.
+c_pista_teatro|[tired, soft] Le cambié las vendas. Todavía aguanta. [determined] Me dicen que queda un cilindro en City Point, en las consultas que están encima de las tiendas. Voy para allá.
+c_pista_escala|[exhausted, low] Tranqué la escala por dentro. [wary] Si usted todavía piensa, dé la vuelta por el patio de comidas. Estoy en el último piso, donde guardan los insumos. [whispering] Golpee despacio.
+c_ve|[firm, strained] No me voy hasta terminar con él. [quietly] Ya sé que no respira. [urgent] Cuiden esa entrada, que vienen por la sirena del oxígeno.
+c_va|[exhales] Ya. Ahora sí. [tired] Caminen ustedes adelante, yo los sigo.
+c_adios|[hollow] Se calló la sirena. Dos días dándole aire a alguien que ya no estaba... [composing herself] Me falta anotar la hora. ¿Qué hora tiene usted?
+c_hora|[soft] Anotado. Se llamaba Hernán. [voice trembling] Me pidió que no lo dejara solo... y no lo dejé.
+c_aire|[quiet, pained] Eso era de él. [sighs, firm] Sáquenlo, entonces. Los vivos primero.
+c_casa_hora|[brisk] Traje mi maletín. Con esto se puede empezar. [softly, sincere] Y gracias por la hora.
+c_casa_aire|[dry] ¿Les duró el aire? Bien. [softer] Entonces sirvió de algo.
+n_ve|[shouting, relieved] ¡Por FIN! [proud] Oye, hice harto ruido. ¡HARTO! [panicked] ¡Atrás, atrás!
+n_va|[panting, cheerful] Ya, vamos. Corran no más, que yo aguanto el trote.
+c_saluda|[calm] Siéntate. [slightly teasing] Primero te miro... y después me cuentas.
+c_conLuz|[pleasantly surprised] Ah. Ahora veo la cara que traen. [concerned, firm] Siéntense todos.
+c_herido|[firm] Siéntate. [dry] Esa herida no se cierra mirándola.
+c_infectado|[alarmed] Tienes los ojos amarillos. [commanding] Antídoto, AHORA, no mañana.
+c_sinAire|[scolding] Ese cartucho ya no da más. Cámbialo antes de subir.
+c_agua|[pleased] Hay agua en la llave. [wry] Los filtros los lavaba con un vaso; ahora sí quedan limpios.
+c_sinLuz_0|[frustrated] Con esta linterna coso a CIEGAS. Tráiganme luz.
+c_sinLuz_1|[concentrating, quiet] Acércate a la linterna. Más... Ahí.
+c_sinLuz_2|[hopeful] Hay una torre médica en Pajaritos con un generador. [determined] Con eso yo VEO lo que corto.
+c_dichos_0|[matter-of-fact] Si te duele, me dices. [playful] Si no te duele, igual te miro.
+c_dichos_1|[reminiscing] En Chacabuco atendía cuarenta por turno. [mock annoyed] Aquí son pocos... y se portan peor.
+c_dichos_2|[scolding, amused] El filtro no se lava con SALIVA. Me lo traes a mí.
+c_dichos_3|[serious] No me traigas héroes. Tráeme vendas.
+c_dichos_4|[soft chuckle] De noche me río sola. [quieter] No es nada... es el cansancio.
+c_dichos_5|[soothing] Respira por la nariz. El aire de aquí abajo está limpio... aprovéchalo.
+c_dichos_6|[tender] Mi mamá decía que el miedo se cura comiendo. [dry sigh] No hay comida, así que cuídense.
+c_pasa_0|[anxious] ¿Volvieron todos? Cuéntamelos.
+c_pasa_1|[stern] No CORRAN en mi enfermería.
+c_pasa_2|[motherly] Lávate las manos antes de tocar algo.
+n_saluda|[cheerful] Si suena, tiene arreglo. Si no suena... también, [laughs] pero sale más chatarra.
+n_gastada|[wincing] Pásame eso. Con ese cañón vai a matar a alguien, [amused] y no al que querí.
+n_dichos_0|[fond] Mi tío arreglaba micros con alambre... y FE. [chuckles] Yo tengo alambre.
+n_dichos_1|[insisting] No boten NADA. Ni el tornillo chueco, ese también sirve.
+n_dichos_2|[laughs] En El Carmen la micro pasaba cuando quería. [spooky, playful] Igual que ahora las Pesadillas.
+n_dichos_3|[confident] Tráiganme chatarra y les devuelvo milagros. [sheepish] Chicos, eso sí.
+n_dichos_4|[dreamy] Un día armo una moto con todo esto. [excited] Una MOTO, compadre.
+n_dichos_5|[curious] Esa arma suena raro. ¿No la escuchái? [certain] Yo sí.
+n_pasa_0|[startled] ¡OJO con el cable!
+n_pasa_1|[distracted] Déjenlo en el banco, después lo ordeno.
+n_pasa_2|[nervous] ¿Escucharon eso? Era el compresor. [unsure] ...Creo.
+c_mision1_pide|[frustrated] Con una camilla y vendas no hago milagros. [focused] En la clínica de urgencia de 5 de Abril quedó un esterilizador. Tráiganme lo que falta para echarlo a andar.
+c_mision1_paso0|[pleased] Eso es. Ahora el esterilizador, en Procedimientos. [warning] Hace ruido: que alguien cuide la puerta.
+c_mision1_paso1|[tense] Está subiendo la presión. No lo dejen SOLO.
+c_mision1_listo1|[relieved] Listo, ya está frío. Tráiganmelo... [gently] y vuelvan enteros.
+c_mision1_fin|[admiring] Mira qué BRILLO. Con esto coso sin pedir perdón. [brisk] Denme los materiales y armo la sala.
+c_mision2_pide|[explaining] La infección se cura con suero, y el suero vive en frío. [melancholy] En el centro médico de Chacabuco, donde yo trabajaba, quedó todo guardado. [practical] El refrigerador está en la urgencia de City Point.
+c_mision2_paso0|[careful] No los agiten. Falta el refrigerador: la urgencia de City Point. Hay que dejarlo enfriar antes de moverlo.
+c_mision2_paso1|[tense] Tiene que llegar a CUATRO grados. [encouraging] Aguanten.
+c_mision2_listo1|[relieved] Cuatro grados. [pleading] Tráiganlo cerrado, por lo que más quieran.
+c_mision2_fin|[grieving, quiet] Perdí a mucha gente por no tener esto. [resolute] Hoy no. Denme los materiales y lo conecto.
+n_mision1_pide|[teasing] ¿Querí balas? [fast, enthusiastic] Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. [excited] Con eso despertamos el generador del teatro, ¡ese es una JOYA!
+n_mision1_paso0|[thrilled] ¡BUENA! Ahora el generador: está en la boletería del teatro, al fondo del pasillo blanco que da a Chacabuco. [playful] Pruébenlo ahí mismo, no me traigan un cacho.
+n_mision1_paso1|[delighted] ¡Escúchalo, ESCÚCHALO! [nervous] Ya, pero que no se lo coman.
+n_mision1_listo1|[proud] ¡PAREJITO! Tráiganlo, que yo despejo el banco.
+n_mision1_fin|[eager] Con esto la chatarra sale con PUNTA. Pásenme los materiales y lo dejo andando.
+n_mision2_pide|[serious, focused] Para miras y silenciadores hay que medir fino. En la bóveda del banco hay un torno chico, [whispering, mischievous] y en el juzgado guardan armas de evidencia. Yo no dije nada.
+n_mision2_paso0|[eager] Falta la caja del juzgado. Hay que cortarla, [worried] y el corte se escucha en TODO Maipú.
+n_mision2_paso1|[tense] Despacio con el disco. ¡DESPACIO! [relieved] Ya, dale no más.
+n_mision2_listo1|[excited] ¡Se ABRIÓ! [hushed] Saquen todo y vuelvan calladitos.
+n_mision2_fin|[moved] Mi tío lloraría si viera esto. [clears throat, eager] Pásenme los materiales y armo la mesa fina.

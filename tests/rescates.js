@@ -12,7 +12,7 @@ evaluar(`redServidor();
   alLado=(j,o)=>{const q=w.mis.resc.q[o];en(j,q.x+1,q.y,q.z);},
   paso=(s=0.05)=>{const L=[];for(let t=0;t<s-1e-6;t+=0.05){redPasoMisiones(w,js,0.05);L.push(...w.mis.ev.splice(0).map(e=>[e[0],e[1].t,e[1].o].join(":")));}return L;},
   habla=(j,o)=>{j.usos.push(["resc","habla",o]);return paso();},
-  mata=()=>{w.enemigos.length=0;},
+  mata=()=>{w.enemigos.length=0;for(const o in w.mis.resc.q)w.mis.resc.q[o].nOla=99;}, // y no viene otra tanda
   decide=(j,k)=>{j.usos.push(["resc","adios",k]);return paso();},
   // la vuelta de Catalina: su sala, el pasillo, la losa caída, la escala hasta las comidas, la mecánica, el patio y la calle
   VUELTA=[[-38.5,19.9,-124.2],[-49.5,19.9,-123.5],[-49.5,19.9,-119.5],[-66,19.9,-119.5],[-66,19.9,-109.9],[-63.6,19.9,-109.9],[-56.8,16.4,-109.9],[-55.5,16.4,-112],[-66,16.4,-117],[-66,16.4,-119.5],[-28,16.4,-119.5],[-28,16.4,-97.5],[-33,14.6,-97.5],[-28,12.9,-97.5],[-33,11.1,-97.5],[-28,9.4,-97.5],[-33,7.1,-97.5],[-28,4.9,-97.5],[-28,4.9,-118],[-39,4.9,-118],[-49,0.15,-118],[-28,0.15,-114],[-10,0,-110],[56,0,-110],[56,0,-57],[RESC_PM.x,0,RESC_PM.z]],
@@ -57,7 +57,7 @@ prueba('rastroGuardado', `const g=x=>rescGuardado(misionesNuevas(x).resc);const 
 prueba('enteroYCompartido', `const R={};let ok=true;sala(2);const [a,b]=js;en(b,50,0,-40);for(const o in RSC_.quienes){alLado(a,o);const q=w.mis.resc.q[o],e1=habla(a,o),n=q.ola.length,antes=w.alijo.gente.includes(o),no=habla(a,o).length;mata();const e2=paso();let ad="";if(o==="medica"){ad=[e2.pop(),...decide(a,"hora")].join();e2.push(...paso(RSC_.quienes.medica.adios.hora.dura+0.2));}
     const L=[],V=o==="medica"?VUELTA:[[q.x+1,0,q.z],[RESC_PM.x,0,RESC_PM.z]],T=[];let max=0;for(let k=1;k<V.length;k++){const A=V[k-1],B=V[k],n=Math.max(1,Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])/0.4));for(let i=1;i<=n;i++)T.push(A.map((v,h)=>v+(B[h]-v)*i/n));}
     for(const t of T){en(a,...t);L.push(...paso(0.1));w.enemigos.length=0;max=Math.max(max,q.f===2?Math.hypot(q.x-a.st.x,q.z-a.st.z):0);}
-    L.push(...paso(6));R[o]={fin:[q.f,q.x,q.y,q.z,q.de,q.agacha,q.miedo,q.rastro.length],e1,n,e2,L,max:+max.toFixed(1)};ok=ok&&(o!=="medica"||ad==="resc:adios:medica,resc:voto:medica,resc:trato:medica")&&e1.join()==="resc:encuentra:"+o&&n===RSC_.quienes[o].n+RSC_.porJugador&&!antes&&!no&&e2.join()==="resc:libre:"+o&&L.includes("ciclo:rescate:"+o)&&L.filter(t=>/llega/.test(t)).length===1&&!L.some(t=>/queda/.test(t))&&w.alijo.gente.includes(o)&&max<12;}
+    L.push(...paso(6));R[o]={fin:[q.f,q.x,q.y,q.z,q.de,q.agacha,q.miedo,q.rastro.length],e1,n,e2,L,max:+max.toFixed(1)};ok=ok&&(o!=="medica"||ad==="resc:adios:medica,resc:voto:medica,resc:trato:medica")&&e1.join()==="resc:encuentra:"+o&&n===(RSC_.quienes[o].n||RSC_.quienes[o].olas[0].tipos.length)+(RSC_.quienes[o].porJugador??RSC_.porJugador)&&!antes&&!no&&e2.join()==="resc:libre:"+o&&L.includes("ciclo:rescate:"+o)&&L.filter(t=>/llega/.test(t)).length===1&&!L.some(t=>/queda/.test(t))&&w.alijo.gente.includes(o)&&max<12;}
   const xp=[a,b].map(j=>j.prog.lvl*1e6+j.prog.xp);alLado(a,"medica");const otra=habla(a,"medica").length;return{ok:ok&&xp.every(x=>x>1e6)&&!otra,R,xp,otra};`);
 // (b2) lo que se decide con el paciente de Catalina: solo votan los que están con ella, manda la mayoría, trae su maletín solo si la dejaron terminar, y queda guardado
 prueba('despedida', `const r={},C=RSC_.quienes.medica.adios,arma=n=>{sala(n);for(const j of js)alLado(j,"medica");habla(js[0],"medica");mata();r.ola=paso().join();return w.mis.resc.q.medica;};
@@ -75,7 +75,7 @@ prueba('escolta', `sala(2);const [a,b]=js,o="mecanico",q=w.mis.resc.q[o],r={};al
   alLado(a,o);habla(a,o);en(a,48,-6.4,-55,true);r.baja=paso().join();r.f=q.f;return{ok:r.guia&&r.miedo&&r.sigue&&r.espera==="resc:queda:"+o&&r.quieto&&r.otro==="resc:sigue:"+o+b.id&&r.lejos==="resc:queda:"+o&&r.suelto&&r.baja==="resc:queda:"+o&&r.f===2,r};`);
 // (d) si todos se van en plena oleada se esconde de nuevo; con la oleada atascada no queda pegado; si su guía baja con él al lado de la escotilla, entra
 prueba('bordes', `sala();const [a]=js,q=w.mis.resc.q.mecanico,C=RSC_.quienes.mecanico,r={};alLado(a,"mecanico");habla(a,"mecanico");en(a,400,0,400);r.vuelve=paso(RSC_.solo+1).join();r.limpio=[w.enemigos.length,q.f,q.x===C.x];
-  alLado(a,"mecanico");habla(a,"mecanico");r.tope=paso(RSC_.topeOla+1).join();mata();Object.assign(q,{x:RESC_PM.x+15,z:RESC_PM.z,y:0});en(a,48,-6.4,-55,true);q.de=a.id;r.entra=paso().join();
+  alLado(a,"mecanico");habla(a,"mecanico");q.nOla=99;r.tope=paso(RSC_.topeOla+1).join();mata();Object.assign(q,{x:RESC_PM.x+15,z:RESC_PM.z,y:0});en(a,48,-6.4,-55,true);q.de=a.id;r.entra=paso().join();
   alLado(a,"medica");a.usos.push(["resc","habla","__proto__"],["resc","habla",3],["resc","__proto__","medica"],["resc"]);r.raro=paso().length;en(a,500,0,500);r.deLejos=habla(a,"medica").length;
   sala();w.duelo=true;alLado(js[0],"medica");paso();r.duelo=habla(js[0],"medica").length;
   return{ok:r.vuelve==="resc:vuelve:mecanico"&&r.limpio.join()==="0,0,true"&&r.tope==="resc:libre:mecanico"&&/llega:mecanico/.test(r.entra)&&!r.raro&&!r.deLejos&&!r.duelo,r};`);

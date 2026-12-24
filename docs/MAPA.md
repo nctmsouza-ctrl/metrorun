@@ -7,11 +7,11 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1384 líneas
+## js/config.js — 137 KB, 1392 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
-## js/config-zonas.js — 10 KB, 107 líneas
+## js/config-zonas.js — 12 KB, 107 líneas
 _índice 0: la que abre el nivel 2; 1: la que abre el 3_
 
 ## js/config-volver.js — 10 KB, 100 líneas
@@ -957,7 +957,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 21 KB, 148 líneas
+## js/juego/voces-boca.js — 23 KB, 146 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas
@@ -972,9 +972,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:19` `radioAbrir:25` `radioLetras:35` `updRadio:39`
 
-## js/juego/ruben-radio.js — 18 KB, 205 líneas
+## js/juego/ruben-radio.js — 17 KB, 203 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:113` `rubenDice:117` `rubenRadioArmar:123` `rubenHolo:130` `rubenVoz:145` `rubenRadioNueva:149` `rubenSalida:165` `rubenAsigna:167` `rubenTorreLista:178` `rubenPiso:180` `rubenJefes:187` `rubenPaso:195`
+`RUBEN_GUION:8` `RUBEN_RADIO:111` `rubenDice:115` `rubenRadioArmar:121` `rubenHolo:128` `rubenVoz:143` `rubenRadioNueva:147` `rubenSalida:163` `rubenAsigna:165` `rubenTorreLista:176` `rubenPiso:178` `rubenJefes:185` `rubenPaso:193`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1124,9 +1124,9 @@ _tras el zarpazo: nada, el revés con la otra mano, o las dos palmas al suelo_
 _vida: por la vida base de CONFIG.campamentos · vel: m/s cazando · anda: m/s tranquila · giro: rad/s · dano: po_
 `PES:36` `PES_ACC:37` `pesPoner:45` `pesListo:46` `pesBlancos:50` `pesPega:57` `pesAlFrente:66` `pesMueve:73` `pesCamina:78` `pesLibra:92` `pesQuieta:93` `pesCielo:95` `pesAlto:97` `pesPiensa:100` `pesSabe:110` `pesAnda:118` `pesElige:145` `pesPrepara:152` `pesGolpe:160` `pesBota:165` `pesLlama:167` `pesVer:170` `pesRecibe:176` `pesModelo:182` `PES_PR:189` `pesPrueba:190`
 
-## js/juego/pesadillas-ruta.js — 16 KB, 190 líneas
+## js/juego/pesadillas-ruta.js — 16 KB, 202 líneas
 _la búsqueda está ocupada: queda anotada la que lleva más rato esperando, y la que caza pasa antes que la que p_
-`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `pesRecta:79` `pesDerecho:96` `RUT_YA:102` `pesTraza:103` `rutMapa:146` `rutBorde:148` `pesRumbo:159`
+`RUT:6` `RUT_V:8` `pesRutaPaso:9` `rutTurno:17` `rutSigueA:22` `rutParte:30` `rutPide:32` `rutEnsancha:41` `rutSigue:46` `rutCajas:55` `pesCelda:65` `RUT_LADO:84` `rutCabe:85` `pesRecta:91` `pesDerecho:108` `RUT_YA:114` `pesTraza:115` `rutMapa:158` `rutBorde:160` `pesRumbo:171`
 
 ## js/juego/pesadillas-escala.js — 4 KB, 52 líneas
 _en qué nivel de la torre está quien anda a la altura y (-1: en ninguno)_
@@ -1176,13 +1176,17 @@ _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 _dónde está cada punto de uso_
 `EQ_:8` `EV_P:11` `EQ_LADOS:13` `nuevoEstanque:16` `viaPoner:31` `estanqueBalsas:35` `estanqueAguaEn:41` `estanqueNada:51` `estanqueUsar:63` `estanqueHorda:97` `estanqueFlota:111` `estanqueRuido:116` `estanqueLlave:126` `estanquePaso:145`
 
-## js/juego/rescates.js — 9 KB, 131 líneas
-_on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
-`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLlama:53` `rescOla:54` `rescLibre:67` `rescDecide:73` `rescTrae:83` `rescSigue:88` `rescPaso:116`
+## js/juego/llegadas.js — 2 KB, 26 líneas
+_las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
+`LLE_:6` `llegaEntradas:9` `llegaOla:14`
 
-## js/juego/zonas.js — 5 KB, 85 líneas
+## js/juego/rescates.js — 9 KB, 136 líneas
+_on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
+`RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
+
+## js/juego/zonas.js — 5 KB, 83 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
-`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:36` `zonaSigue:43` `zonaLlama:45` `zonaUsar:50` `zonaPaso:68` `zonasGuardadas:84`
+`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaPaso:66` `zonasGuardadas:82`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1434,9 +1438,9 @@ _trazadoras y llamaradas: pocas a la vez, de una reserva_
 _lo que se lleva en las manos va por el mismo camino que las baterías de la Torre_
 `EV_NO:6` `estanqueGuardar:12` `evOlas:15` `evFundir:23` `evGrieta:38` `viaArma:53` `viaVer:66` `evMalla:73` `GEO:84` `evUsar:154` `evBitacora:163` `evPremio:169` `estanqueEmpezar:190` `evContar:200` `EV_LADO:230` `evVotoPanel:235` `evPanel:248` `updEstanque:264`
 
-## js/juego/rescates-vista.js — 7 KB, 104 líneas
+## js/juego/rescates-vista.js — 7 KB, 105 líneas
 _llegó del servidor, unas 6 veces por segundo: se guarda con su hora y se dibuja con RSC_.atraso s de retraso, _
-`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:57` `updRescates:65` `rescMapa:92`
+`RESCV:5` `rescInstalar:7` `rescHabla:17` `rescAnota:23` `rescAlcanza:30` `rescRed:34` `rescSuceso:40` `rescAvisa:58` `updRescates:66` `rescMapa:93`
 
 ## js/juego/rescates-escena.js — 13 KB, 160 líneas
 _el cilindro: acero verde, válvula, y la alarma que avisa que se acaba_

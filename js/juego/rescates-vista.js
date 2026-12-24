@@ -42,6 +42,7 @@ function rescSuceso(e){
   if(rescEscena(e))return;
   const C=RSC_.quienes[e.o],N=OFI_[e.o].nombre.toUpperCase(),cerca=Math.hypot(RESCV.p.q[e.o].x-st.x,RESCV.p.q[e.o].z-st.z)<RSC_.oyen;
   if(e.t==="encuentra"){if(cerca)rescDice(e.o,C.ve);}
+  else if(e.t==="otra"){if(cerca&&C.olas[e.n].dice)rescDice(e.o,C.olas[e.n].dice);}
   else if(e.t==="libre"){RESE.calla=e.o==="medica"?5:0;if(cerca&&RESCV.p.q[e.o].trato!=="aire")e.o==="medica"?reseDice(C.va):rescDice(e.o,C.va);toast("LLEVA A "+N+" A PM-01","#83ffd7",true);}
   else if(e.t==="sigue"){if(e.mio)toast(N+" TE SIGUE","#83ffd7");}
   else if(e.t==="queda")toast(e.pide?N+" ESPERA AQUÍ":N+" SE QUEDÓ ATRÁS · DEVUÉLVETE","#ffb347",!e.pide);
