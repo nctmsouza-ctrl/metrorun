@@ -25,7 +25,7 @@ if (ok) {
   // dos funciones con el mismo nombre no dan error: la que carga después reemplaza a la otra sin avisar
   const F = new Map(); for (const f of files) for (const m of fs.readFileSync(path.join(root, f), 'utf8').matchAll(/^(?:async )?function\*? *([\w$]+)/gm)) { if (F.has(m[1])) { ok = false; console.error(`✗ función repetida: ${m[1]} (${F.get(m[1])} y ${f})`); } else F.set(m[1], f); }
   // 0.3c: verifica que los contratos globales documentados en docs/INTERFACES.md existen en el orden de carga
-  const contratos = ['CONFIG', 'LOOT_TABLES', 'lootTableFor', 'rollLoot', 'MAIPU_DATA', 'MAIPU_MAP', 'st', 'cam', 'GS', 'physics', 'updCamera', 'updCombat', 'zModel', 'createMetroBackpack', 'createMetroBase', 'createSceneManager', 'hud'];
+  const contratos = ['CONFIG', 'LOOT_TABLES', 'lootTableFor', 'rollLoot', 'MAIPU_DATA', 'MAIPU_MAP', 'st', 'cam', 'GS', 'physics', 'updCamera', 'updCombat', 'zModel', 'createMetroBackpack', 'createSceneManager', 'hud'];
   for (const sym of contratos) {
     if (!new RegExp(`\\b(const|let|var|function|window\\.)\\s*${sym}\\b|${sym}\\s*=`).test(all)) {
       ok = false; console.error(`✗ contrato faltante (docs/INTERFACES.md): ${sym}`);

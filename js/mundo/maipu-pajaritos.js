@@ -37,7 +37,7 @@ function pjArco(P,Q,t0,t1,y0,y1,col){const p=pjLin(P,Q).p,r=(t1-t0)/2,m=(t0+t1)/
   lq("glass",p(t1,y0,-0.15),p(t0,y0,-0.15),p(t0,y1,-0.15),p(t1,y1,-0.15),PJC.vidrio);
   for(let i=1;i<4;i++){const a=t0+(t1-t0)*i/4;pjCaja("met",P,Q,a-0.03,a+0.03,y0,f(a),-0.2,-0.1,PJC.blanco);}
   for(const y of [y0,y0+(y1-y0)*0.45])pjCaja("met",P,Q,t0,t1,y,y+0.07,-0.2,-0.1,PJC.blanco);}
-/* ---- registro (lo llama maipuReal en ?prueba=real) ---- */
+/* ---- registro (lo llama maipuReal) ---- */
 function mrPajaritos(){PJ_SIN_ARBOL.push([pyX(-39.1),pyZ(-35.2)]);
   const e0=-104.6,cx=pyX((e0+PJ_E)/2),cz=pyZ((PJ_S-16.2)/2),W=PJ_E-e0,D=-16.2-PJ_S;
   const b={cx,cz,W,D,face:"s",kind:"shop",op:[],lv:[],seed:116,gen:pajaritosDetalle,noDet:false},u=duOf(cx,cz,W/2,D/2,true);u.blds.push(b);PAJARITOS={b,u,u2:[]};

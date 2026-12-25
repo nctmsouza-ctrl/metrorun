@@ -16,8 +16,8 @@ function cmFuera(){const {W,L,Y,H,P2,T,D}=CM,C=PIC,R=aRand(332),g=0.25,V1={n:[[4
   orBC("zinc",-0.5,-0.7,W+0.5,L+0.5,T,T+0.12,C3(0xb4b8b8));orB("met",-0.5,-0.82,W+0.5,-0.7,T-0.05,T+0.12,C.blanco);orPlano("pint",g,g,W-g,L-g,T-0.01,false,C3(0x9a988c));
   // escala celeste por el norte, descanso y balcón
   orEn(4,-0.12,-Math.PI/2,0,()=>orTramo(0,0,1.4,6.8,"s",0.15,P2,18,C3(0x8c8a80),[1.36]));orBC("conc",10.8,-1.5,13.2,0,P2-0.2,P2,C3(0x8c8a80));orBaranda(10.84,-1.48,13.16,-1.48,P2,C.celeste);orBaranda(13.16,-1.48,13.16,-0.06,P2,C.celeste);orBC("met",13,-1.42,13.12,-1.3,0.15,P2-0.2,C.celeste);
-  // hojas de las puertas
-  for(const [a,q] of [[2.04,0.9],[13.74,1.2]])orEn(a,0.28,q,0,()=>{orB("met",0,0,1.1,0.05,Y+0.01,2.4,C.celeste);orCol(0,0,1.1,0.05,Y,2.4);});orB("met",9.4,-0.06,9.5,-0.02,1.2,1.6,BC.grisO);}
+  // hojas de las puertas, abiertas del todo: a medio abrir, su choque (una caja recta) dejaba pasar apenas de lado
+  for(const [a,q] of [[2.04,1.45],[13.74,1.45]])orEn(a,0.28,q,0,()=>{orB("met",0,0,1.1,0.05,Y+0.01,2.4,C.celeste);orCol(0,0,1.1,0.05,Y,2.4);});orB("met",9.4,-0.06,9.5,-0.02,1.2,1.6,BC.grisO);}
 // cara sur, como en la calle: fila baja de ventanas chicas y, al oriente, el cuerpo de pilares rojos con balcón techado
 function cmRojo(R){const {W,L,Y,H,P2,T}=CM,V=C3(0x8a2a2c),z=L+1.7;for(const a of [1.2,3.4,5.8,9.5,13.2]){orB("dark",a,L+0.002,a+1.3,L+0.012,0.5,1.05,BC.negro);for(let i=0;i<=5;i++)orB("met",a+i*0.25,L+0.012,a+i*0.25+0.025,L+0.03,0.5,1.05,BC.grisO);}
   orCara("stuc","s",L+0.016,18.1,24.75,Y,H,V);orCara("stuc","s",L+0.016,26.65,W,Y,H,V);orCara("stuc","s",L+0.016,24.75,26.65,2.5,H,V);

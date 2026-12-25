@@ -3,7 +3,7 @@
    Recorrido: compuerta del acceso C (por fuera, cierre-pm01.js) → mezanina -6,85 (hall libre con la boletería al oriente, una línea de torniquetes al norte y otra al sur; las bajadas
    de la calle A y B se miran y están tapadas arriba; las zonas de la base, en metro-zonas.js) → en cada zona pagada, bajada al -2 bajo la escalera de la calle →
    intermedio -12 con dos escaleras de espaldas → cambio de andén -17,3 → dos brazos sobre las vías → cuatro escaleras a los andenes -21,3.
-   Lo que no tiene datos (fondos de la mezanina, puntas de los brazos, bocas de vía) está derrumbado. Misma interfaz que createMetroBase (?pm01=viejo vuelve). */
+   Lo que no tiene datos (fondos de la mezanina, puntas de los brazos, bocas de vía) está derrumbado. */
 "use strict";
 window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   // ---- cotas (y = cara superior del piso) ----
@@ -658,7 +658,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
   }
   const ir=(k)=>()=>{respawnAt(...llegadas[k]);if(st)st.invuln=2;zone=k==="calle"?"surface":k;};
   return {
-    real:true,origin,levels,llegadas,build,update,
+    origin,levels,llegadas,build,update,
     enterBase:ir("base"),enterMezz:ir("mezz"),enterPlatform:ir("platform"),exit:ir("calle"),
     setSurfaceZone(){zone="surface";},dispose(){for(const v of M.values())v&&v.dispose&&v.dispose();M.clear();built=false;},
     get zone(){return zone;},

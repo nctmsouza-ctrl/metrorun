@@ -29,9 +29,11 @@ function elemento(tag) {
   return el;
 }
 
+// lista de la escena chica que pide MAPA_PRUEBA, o undefined si va el Maipú real
+const escenaChica = () => { const z = process.env.MAPA_PRUEBA; return z === undefined || z.split(',').includes('real') ? undefined : z; };
 // alCargar(archivo, g): opcional; se llama después de cada archivo (tests/colocacion.js anota así qué pieza pone cada constructor)
 function cargarMundo(alCargar) {
-  const porId = {}, CHICA = process.env.MAPA_PRUEBA; // escena chica de las pruebas (tests/puertos.js: escenaChica), igual que index.html?prueba
+  const porId = {}, CHICA = escenaChica(); // escena chica de las pruebas (tests/puertos.js: escenaChica), igual que index.html?prueba
   // sin "contextificar" (Node 22.8 o más nuevo) el juego corre varias veces más rápido: cada nombre global deja de pasar por un intermediario
   const directo = vm.constants && vm.constants.DONT_CONTEXTIFY;
   const g = directo ? vm.createContext(directo) : vm.createContext({});
@@ -50,7 +52,7 @@ function cargarMundo(alCargar) {
   const fin = archivos.indexOf(ULTIMO);
   if (fin < 0) throw new Error('index.html ya no carga ' + ULTIMO);
   for (const f of archivos.slice(0, fin + 1)) {
-    if (CHICA !== undefined && f.startsWith('modelos/') && !CHICA.includes('modelos')) continue;
+    if (f.startsWith('modelos/') && !(process.env.MAPA_PRUEBA || '').includes('modelos')) continue; // no cambian los choques; quien los quiera, los pide ('real,modelos')
     vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), g, { filename: f });
     if (alCargar) alCargar(f, g);
   }
@@ -64,4 +66,4 @@ function cargarMundo(alCargar) {
 // Va como texto para poder ejecutarla igual en los dos lados.
 const HUELLA = 'redHuella()';
 
-module.exports = { cargarMundo, HUELLA };
+module.exports = { cargarMundo, HUELLA, escenaChica };

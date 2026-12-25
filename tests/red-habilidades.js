@@ -1,7 +1,7 @@
 // Habilidades en red: dos navegadores en la misma sala y el servidor real. A pasa por las seis vocaciones y aprieta las tres teclas de cada una.
 // Uso: node tests/red-habilidades.js   (parte de npm run red). No saca fotos.
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica();
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} habred.${nombre} ${JSON.stringify(det)}`); };

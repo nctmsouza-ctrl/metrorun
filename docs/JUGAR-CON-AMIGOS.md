@@ -5,7 +5,7 @@ Si no están en la misma casa hay dos caminos: un enlace de internet (Cloudflare
 
 Caben hasta 6 personas y se juega todo juntos: refugio, misiones, jefes, aire y botín. La partida la guarda el anfitrión; cada uno guarda su personaje.
 
-**Antes de empezar (anfitrión):** el servidor tiene que partir con el Maipú real. En PowerShell, escribe una vez `$env:MAPA_PRUEBA="real"` en la misma ventana donde vas a usar `npm start` o `npm run tunel`; sin eso se abre un mapa viejo de pruebas. En el PC de Matías basta con `Metrorunners.bat`, que lo deja en el puerto 3001 (donde aquí dice 3000, es 3001).
+**Antes de empezar (anfitrión):** parte el servidor con `npm start` o `npm run tunel`. En el PC de Matías basta con `Metrorunners.bat`, que lo deja en el puerto 3001 (donde aquí dice 3000, es 3001).
 
 ## Lo más fácil: enlace de internet con Cloudflare
 

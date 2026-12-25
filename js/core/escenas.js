@@ -43,7 +43,6 @@ window.createSceneManager = function createSceneManager({
     if (typeof PBR_PAVE !== "undefined") protectPBRBundle(PBR_PAVE);
     if (typeof PBR_ROOF !== "undefined") protectPBRBundle(PBR_ROOF);
     if (typeof PBR_BARK !== "undefined") protectPBRBundle(PBR_BARK);
-    if (typeof TX_CONE !== "undefined") protectTexture(TX_CONE);
     if (typeof TX_PUDDLE !== "undefined") protectTexture(TX_PUDDLE);
   }
   registerGlobalSharedTextures();
@@ -368,54 +367,15 @@ window.createSceneManager = function createSceneManager({
   }
 
   function buildMetroOnce() {
-    if (metroBase || typeof createMetroBase !== "function") return;
-    // PM-01 dentro de la estación real (metro-real.js); ?pm01=viejo vuelve a la base anterior
-    const fabrica = typeof createMetroReal === "function" && !/[?&]pm01=viejo/.test(location.search) ? createMetroReal : createMetroBase;
-    metroBase = fabrica({
-      THREE,
-      scene: metroScene,
-      group: metroGroup,
-      block,
-      respawnAt,
-      st,
-      toast,
-      setMetroMode: () => {},
-      addCollider: addMetroCollider
-    });
+    if (metroBase || typeof createMetroReal !== "function") return;
+    // PM-01, dentro de la estación real (metro-real.js)
+    metroBase = createMetroReal({ THREE, group: metroGroup, respawnAt, st, addCollider: addMetroCollider });
     metroBase.build();
-    const o = metroBase.origin;
-    const lv = metroBase.levels;
-    if (metroBase.real) {
-      metroPoints.length = 0;
-      // "caja": botín de la estación, mismo saqueo que en la calle (saqueo.js)
-      for (const p of metroBase.puntos()) if (p.id === "caja") { const c = { tabla: p.tabla, da: {}, abre: 0 }; metroPoints.push({ ...p, fn: () => abrirCaja(c) }); }
-      else metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : undefined,
-        fn: p.id === "salir" ? () => go("superficie") : () => tallerAbrir() });
-      return;
-    }
-
-    // Límites de contención para Galería y Andén
-    addMetroCollider(o.x - 23.8, lv.mezz, o.z, 0.5, 5.2, 22);
-    addMetroCollider(o.x + 23.8, lv.mezz, o.z, 0.5, 5.2, 22);
-    addMetroCollider(o.x, lv.mezz, o.z - 10.8, 48, 5.2, 0.5);
-    addMetroCollider(o.x, lv.mezz, o.z + 10.8, 48, 5.2, 0.5);
-    addMetroCollider(o.x, lv.platform, o.z - 10.8, 50, 6.0, 0.5);
-    addMetroCollider(o.x, lv.platform, o.z + 10.8, 50, 6.0, 0.5);
-
-    // Puntos interactuables (USE) propios de metro-pm01
     metroPoints.length = 0;
-    metroPoints.push(
-      { ...metroBase.basePoint(), pm: 1, fn: () => go("superficie") },
-      { ...metroBase.mezzPoint(), pm: 2, fn: () => go("metro-pm01", { zone: "mezz" }) },
-      { ...metroBase.backBasePoint(), pm: 3, fn: () => go("metro-pm01", { zone: "base" }) },
-      { ...metroBase.platformPoint(), pm: 4, fn: () => go("metro-pm01", { zone: "platform" }) },
-      { ...metroBase.backMezzPoint(), pm: 5, fn: () => go("metro-pm01", { zone: "mezz" }) },
-      {
-        x: o.x + 12.0, y: lv.base + 0.4, z: o.z - 6.2, r: 3.4,
-        txt: "Banco de trabajo · Crafteo", propia: true,
-        fn: () => { if (typeof openBackpack === "function") openBackpack(true); }
-      }
-    );
+    // "caja": botín de la estación, mismo saqueo que en la calle (saqueo.js)
+    for (const p of metroBase.puntos()) if (p.id === "caja") { const c = { tabla: p.tabla, da: {}, abre: 0 }; metroPoints.push({ ...p, fn: () => abrirCaja(c) }); }
+    else metroPoints.push({ ...p, pm: p.id === "salir" ? 1 : undefined,
+      fn: p.id === "salir" ? () => go("superficie") : () => tallerAbrir() });
   }
 
   // Pre-construir una sola vez para transiciones sin tirones ni recreación de recursos VRAM
@@ -440,35 +400,15 @@ window.createSceneManager = function createSceneManager({
         : "BASE PM-01";
     },
     minimap(c, cx, cz, playerState) {
-      const o = metroBase ? metroBase.origin : { x: 44, z: -52.4 };
-      const isBase = !metroBase || metroBase.zone === "base";
-      const S = metroBase && metroBase.real ? 1.2 : 2.4;
+      const S = 1.2; // pixeles por metro
       const sx = (wx) => cx + (wx - playerState.x) * S;
       const sz = (wz) => cz + (wz - playerState.z) * S;
       c.fillStyle = MAPA.fondo;
       c.fillRect(0, 0, 140, 140);
-      c.strokeStyle = MAPA.polvo;
       c.lineWidth = 1.5;
-      if (metroBase && metroBase.real) {
-        for (const r of metroBase.planta) {
-          c.strokeStyle = r[4] === metroBase.zone ? MAPA.borde : MAPA.polvo;
-          c.strokeRect(sx(r[0]), sz(r[1]), (r[2] - r[0]) * S, (r[3] - r[1]) * S);
-        }
-      } else if (isBase) {
-        c.strokeRect(sx(o.x - 24), sz(o.z - 14), 48 * S, 28 * S);
-        c.strokeStyle = MAPA.borde;
-        c.lineWidth = 1;
-        c.beginPath();
-        c.moveTo(sx(o.x + 13.5), sz(o.z - 1.5)); c.lineTo(sx(o.x + 13.5), sz(o.z + 14));
-        c.moveTo(sx(o.x + 13.5), sz(o.z - 1.5)); c.lineTo(sx(o.x + 24), sz(o.z - 1.5));
-        c.moveTo(sx(o.x + 8.8), sz(o.z - 14)); c.lineTo(sx(o.x + 8.8), sz(o.z - 1.5));
-        c.moveTo(sx(o.x - 9.2), sz(o.z - 14)); c.lineTo(sx(o.x - 9.2), sz(o.z + 14));
-        c.moveTo(sx(o.x - 24), sz(o.z + 2.5)); c.lineTo(sx(o.x - 9.2), sz(o.z + 2.5));
-        c.stroke();
-        c.strokeStyle = MAPA.ocre;
-        c.strokeRect(sx(o.x - 6.2), sz(o.z - 14), 12.4 * S, 8.5 * S);
-      } else {
-        c.strokeRect(sx(o.x - 24), sz(o.z - 11), 48 * S, 22 * S);
+      if (metroBase) for (const r of metroBase.planta) {
+        c.strokeStyle = r[4] === metroBase.zone ? MAPA.borde : MAPA.polvo;
+        c.strokeRect(sx(r[0]), sz(r[1]), (r[2] - r[0]) * S, (r[3] - r[1]) * S);
       }
       c.fillStyle = MAPA.ocre;
       for (const pt of metroPoints) {

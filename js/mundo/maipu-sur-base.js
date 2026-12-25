@@ -1,4 +1,4 @@
-/* Metrorunners · js/mundo/maipu-sur-base.js — herramientas del sur de 5 de Abril y el poniente de Pajaritos (Maipú real, ?prueba=real).
+/* Metrorunners · js/mundo/maipu-sur-base.js — herramientas del sur de 5 de Abril y el poniente de Pajaritos (Maipú real).
    suTorre(E): edificio de varios pisos que se recorre entero (nivel A), descrito por sus plantas, escala y recintos (formato de maipu-citypoint-locales.js).
    suB(E): edificio de primer piso con botín o cerrado (niveles B y C) sobre bEdificio (maipu-b-piezas.js), con galerías de puestos.
    Ejes de suTorre: e = este, n = norte (juego: x = e+25, z = 12-n); los de suB, los del kit: a al oriente, b al sur desde la esquina norponiente.

@@ -1,6 +1,8 @@
 # Mapa
 
-El mapa que vale es el **Maipú real** (`?prueba=real`, o el servidor con `MAPA_PRUEBA=real`). Sin eso se abre el mapa viejo de grilla, que todavía usan algunas pruebas.
+El único mapa es el **Maipú real**. El viejo de grilla salió el 2026-12-24 con lo que solo vivía en él (la Torre Maipú de lujo, el edificio de vecinos, la feria y la base anterior); quedó copia en la rama `archivo/mapa-viejo`. `?prueba` abre una escena chica y plana, solo para pruebas.
+
+Los armarios de armas y las cajas fijas van adentro de edificios que calzan con su nombre: `tests/botin-lugares.js` revisa que se llegue caminando.
 
 ## Hecho
 - Del Templo Votivo al Estadio, a escala real: plaza y metro, Pajaritos, 5 de Abril, los dos malls, Templo, Municipalidad, Mercado, Piscina, Estadio, Instituto, universidad, Bomberos y barrios.

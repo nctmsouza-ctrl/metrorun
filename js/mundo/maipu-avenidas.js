@@ -1,4 +1,4 @@
-/* Metrorunners · js/mundo/maipu-avenidas.js — Pajaritos y 5 de Abril alrededor de la Plaza Mayor real (?prueba=real): andenes del corredor de
+/* Metrorunners · js/mundo/maipu-avenidas.js — Pajaritos y 5 de Abril alrededor de la Plaza Mayor real: andenes del corredor de
    buses, separadores, isla del viraje, soleras amarillas, pistas con sus marcas gastadas, parches y baches. Calcado de la foto aérea.
    Las llama maipuPlazaMetro(). Corre también en el servidor (choques). Los objetos van en maipu-avenidas-objetos.js. Script clásico. */
 "use strict";

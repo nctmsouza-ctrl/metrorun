@@ -119,16 +119,12 @@ function grimeField(x0,x1,z0,z1,count,y,seed){const R=_prng(seed||_seed(x0,z0,7)
     else grime(x,y,z,rn2(R,2,5),R()*6.283,3,0x3a2c20);}}
 function _pick(R,a){return a[(R()*a.length)|0];}
 
-/* consumo de rng() idéntico al rubble() original (7 por pieza + 1, +9 si había fierros): no mueve el resto del mapa */
-function rubbleBurn(n){for(let i=0;i<n;i++)for(let k=0;k<7;k++)rng();if(rng()<0.5)for(let k=0;k<9;k++)rng();}
 
 /* ---- modelos .glb hechos con Blender (tools/blender/) ----
    Se empaquetan en modelos/modelos.js (window.MODELOS_GLB) para funcionar también con file://.
    Se leen con hasModel y glbGeometry (modelos-lector.js). Cada modelo se dibuja con UN InstancedMesh (1 draw call para todas sus copias), con la textura
    de hormigón del juego encima del color por vértice (que trae la oclusión calculada en Blender). */
 const MODEL_INST={};// nombre -> {pl:[[x,y,z,escala,giro]], mesh}
-/* registra una copia; al final de la construcción (flushModels, desde flushBatches) se crea UN InstancedMesh por modelo */
-function placeModel(name,x,y,z,s,rot){(MODEL_INST[name]||(MODEL_INST[name]={pl:[],mesh:null})).pl.push([x,y,z,s,rot]);}
 function flushModels(){
   for(const name in MODEL_INST){const M=MODEL_INST[name];if(M.mesh||!M.pl.length)continue;
     const geo=glbGeometry(name);
@@ -137,40 +133,9 @@ function flushModels(){
     const im=new THREE.InstancedMesh(geo,mat,M.pl.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
     M.pl.forEach((p,i)=>{q.setFromAxisAngle(up,p[4]);m4.compose(new THREE.Vector3(p[0],p[1],p[2]),q,new THREE.Vector3(p[3],p[3],p[3]));im.setMatrixAt(i,m4);});
     im.castShadow=im.receiveShadow=true;im.frustumCulled=false;scene.add(im);M.mesh=im;}}
-/* montón de escombros del piloto Blender (≈7,8 m de ancho a escala 1); misma colisión aproximada que el núcleo procedural */
-function modelPile(x,z,r,n){rubbleBurn(n);const s=r/3.6,rot=_prng(_seed(x,z,11))()*6.283;
-  placeModel("escombro_piloto",x,0,z,s,rot);addBox(x,0,z,2.6*s,1.1*s,2.6*s,"b");}
 
 /* ---- montón de escombros procedural ----
    Consume de rng() lo mismo que la versión original (rubbleBurn); el detalle sale de una semilla local. */
-function rubblePile(x,z,r,n,y0){y0=y0||0;
-  rubbleBurn(n);
-  const R=_prng(_seed(x,z,r*100+n)),moundH=Math.min(1.7,0.34*r+0.2);
-  const hgt=d=>moundH*Math.max(0,1-(d/r)*(d/r));
-  const PAL=[0x5a5a62,0x4a4642,0x6a6058,0x3e3a38,0x7a7268,0x58524a];
-  const at=dmax=>{const a=R()*6.283,d=Math.sqrt(R())*dmax;return [x+Math.cos(a)*d,z+Math.sin(a)*d,d];};
-  // polvo y mugre bajo el montón
-  grime(x,y0+0.06,z,r*2.7,R()*6.283,0,0x4a4640);
-  grime(x+rn2(R,-r,r)*0.4,y0+0.065,z+rn2(R,-r,r)*0.4,r*1.8,R()*6.283,3,0x3e3830);
-  // núcleo: trozos grandes apilados
-  const nc=Math.max(2,Math.round(n*0.35));
-  for(let i=0;i<nc;i++){const [px,pz,d]=at(r*0.45),s=rn2(R,0.7,1.5)*Math.min(1.3,0.45+r*0.13);
-    const yb=y0+hgt(d)*0.45,top=debrisChunk(R,px,yb,pz,s*rn2(R,0.8,1.3),s*rn2(R,0.7,1.1),s*rn2(R,0.45,0.9),_pick(R,PAL));
-    if(s>1.05)addBox(px,y0,pz,s*1.3,top-y0,s*1.3,"b");}
-  // trozos medianos repartidos
-  for(let i=0;i<n;i++){const [px,pz,d]=at(r),s=rn2(R,0.25,0.75)*Math.min(1.2,0.5+r*0.1);
-    debrisChunk(R,px,y0+hgt(d)*0.7,pz,s*rn2(R,0.8,1.4),s*rn2(R,0.7,1.1),s*rn2(R,0.4,0.85),_pick(R,PAL));}
-  // losas partidas con fierros, inclinadas hacia el centro
-  const ns=r>=3.2?1+(r>6?1:0)+(R()<0.4?1:0):(R()<0.35?1:0);
-  for(let i=0;i<ns;i++){const a=R()*6.283,d=r*rn2(R,0.35,0.7),sx=x+Math.cos(a)*d,sz=z+Math.sin(a)*d;
-    const L=rn2(R,1.6,2.8)*Math.min(1.4,0.5+r*0.12);
-    brokenSlab(R,sx,y0,sz,L,rn2(R,1.0,1.8),rn2(R,0.16,0.26),a+Math.PI+rn2(R,-0.4,0.4),rn2(R,0.22,0.55),_pick(R,PAL));}
-  // ladrillos sueltos
-  if(R()<0.55)for(let i=0,nb=4+(R()*6|0);i<nb;i++){const [px,pz,d]=at(r*1.1);
-    debrisChunk(R,px,y0+hgt(d)*0.8,pz,0.13,0.07,0.08,_pick(R,[0x6e3e2c,0x7e4a34,0x5e3626]),{k:4,top:0.95});}
-  // gravilla
-  for(let i=0,ng=Math.round(r*5);i<ng;i++){const [px,pz,d]=at(r*1.3),s=rn2(R,0.05,0.2);
-    debrisChunk(R,px,y0+hgt(d)*0.85,pz,s,s*rn2(R,0.6,1),s*rn2(R,0.5,0.9),_pick(R,PAL),{k:4+(R()*2|0)});}}
 
 /* ---- sacos de arena con forma de saco (abultados, chatos arriba, color y giro variados) ----
    Misma firma y colisión que antes; no usa rng() global. */
@@ -187,6 +152,3 @@ function sandbagRow(x0,z0,x1,z1,rows){rows=rows||2;
     _loft(B,[ring(0.92,y,0),ring(1.04,y+hh*0.45,1),ring(0.8,y+hh,1)],_rgb(_pick(R,PAL),1),y,hh,true,1.2);}
   const cx=(x0+x1)/2,cz=(z0+z1)/2;addBox(cx,0,cz,ax?L:0.8,rows*0.38,ax?0.8:L,"b");}
 
-/* montículo de tierra removida (al borde de trincheras) */
-function spoilHeap(x,z,len,wid,h,rot,seed){const R=_prng(seed||_seed(x,z,3));
-  debrisChunk(R,x,0,z,len/2,wid/2,h,_pick(R,[0x3a2a1e,0x32251a,0x42301f]),{k:7,top:0.55,rot:rot||0});}

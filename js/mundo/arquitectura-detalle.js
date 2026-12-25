@@ -1,7 +1,7 @@
 /* Metrorunners · mundo/arquitectura-detalle.js — desgaste y detalle exterior de los edificios (continuación de arquitectura-partes.js).
    Script clásico: ámbito global compartido; el orden de carga de index.html importa.
    Todo usa azar propio (aRand): no mueve el resto del mapa. Lo que va pegado al edificio entra al lote fijo
-   por material (un mesh por trozo de 160 m); lo que va al pie se junta y se reparte al final (pieDeEdificios). */
+   por material (un mesh por trozo de 160 m). */
 "use strict";
 /* ---- atlas de manchas de muro 2x2: 0 chorreos · 1 humedad al pie · 2 grietas · 3 desconchón ---- */
 let TX_MURO=null;
@@ -43,7 +43,6 @@ function manchaMuro(b,s,a0,a1,y0,y1,celda,col,d){if(a1-a0<0.2||y1-y0<0.2)return;
   const ord=(s==="f"||s==="r")?[a1,a0,a0,a1]:[a0,a1,a1,a0],ys=[y0,y0,y1,y1],P=i=>asp(b,s,ord[i],ys[i],d||-0.014);
   lq("mugre",P(0),P(1),P(2),P(3),col,null,celdaUV(celda,2));}
 
-const PIE_EDIF=[];// lo que va en el suelo junto a los muros: se reparte al final, cuando ya se sabe qué hay alrededor
 function detalleEdificio(b){if(b.noDet)return;
   const R=aRand((b.seed|0)*31+977),E=b.ext,top=b.wtop,W=b.W,D=b.D,flat=b.roof.t!=="gable";
   const DK=[0.075,0.07,0.065],MOSS=[0.1,0.135,0.085],RUST=[0.3,0.17,0.09],GR=[0.045,0.045,0.045],FE_=C3(0x23272c);
@@ -88,23 +87,14 @@ function detalleEdificio(b){if(b.noDet)return;
       if(a+w<L&&libre(a-0.1,a+w+0.1,0,h)){const n=7+(R()*6|0);
         for(let i=0;i<n;i++){const t=i/n,ws=(0.55+R()*0.45)*(1-t*0.45),ac=a+w/2+(R()-0.5)*w*(1-t*0.6),y=t*h*0.9+R()*0.2,f=0.5+R()*0.35;
           const ord=(s==="f"||s==="r")?[ac+ws/2,ac-ws/2]:[ac-ws/2,ac+ws/2],d=-0.035-R()*0.05,P=(q,yy)=>asp(b,s,ord[q],yy,d);
-          lq("hoja",P(0,y),P(1,y),P(1,y+ws*1.1),P(0,y+ws*1.1),[0.62*f,0.66*f,0.42*f],null,celdaUV(R()*4|0,2));}
-        PIE_EDIF.push([...WP(...asp(b,s,a+w/2,0,-0.3)),0,1.1]);}}
+          lq("hoja",P(0,y),P(1,y),P(1,y+ws*1.1),P(0,y+ws*1.1),[0.62*f,0.66*f,0.42*f],null,celdaUV(R()*4|0,2));}}}
     // bajada de aguas lluvia en el costado
     if((s==="l"||s==="r")&&top>=5.5&&!b.dmg&&R()<0.8){const a=L-0.42;
       if(libre(a-0.3,a+0.3,0,top)){const PC=C3(pk2(R,[0x3a3e42,0x4a4640,0x2e3436]));
         sbx("met",b,s,a-0.05,a+0.05,0.14,top-0.04,-0.14,-0.04,PC);sbx("met",b,s,a-0.05,a+0.05,0.05,0.15,-0.36,-0.04,PC);
         for(let y=0.9;y<top-0.3;y+=2.7)sbx("met",b,s,a-0.09,a+0.09,y,y+0.05,-0.155,0,C3(0x1e2024));
         if(R()<0.6)manchaMuro(b,s,a-0.4,a+0.4,Math.max(0.1,top-1.2-R()*2),top-0.03,0,RUST,-0.02);}}
-    // al pie del muro: maleza, papeles, manchas en la vereda y cascotes (se colocan al final)
-    const puertas=ops.filter(o=>o.Y0<0.6);
-    for(let a=0.6;a<L-0.6;a+=2.6+R()*3.4){const r=R(),d=-(0.28+R()*0.5),aa=a+R()*1.2;
-      if(aa>L-0.4||puertas.some(o=>aa>o.a0-0.9&&aa<o.a1+0.9))continue;
-      if(r>0.62)continue;
-      const p=WP(...asp(b,s,aa,0,d));PIE_EDIF.push([p[0],p[1],p[2],r<0.3?0:r<0.42?1:r<0.54?2:3,0.7+R()*0.6]);}
   }
-  // maleza crecida en el antejardín
-  if(b.lot)for(let i=0;i<2;i++)if(R()<0.6){const p=WP(0.6+R()*(W-1.2),0,-(0.9+R()*Math.max(0.2,b.lot.sb-1.7)));PIE_EDIF.push([p[0],p[1],p[2],0,0.9+R()*0.5]);}
   // equipos sobre la azotea
   if(flat&&!b.dmg&&W*D>40){const yT=b.top,usados=[],GAL=C3(0x8e9294);
     const cabe=(u,v,r)=>u>r+0.5&&u<W-r-0.5&&v>r+0.5&&v<D-r-0.5&&!(b.tanks||[]).some(t=>Math.hypot(t[0]-u,t[1]-v)<1.5+r)
@@ -127,39 +117,3 @@ function detalleEdificio(b){if(b.noDet)return;
     }
   }
 }
-/* reparte lo que va al pie de los edificios: solo sobre losa y donde no hay nada. Azar propio: deja la semilla del mapa como estaba. */
-function pieDeEdificios(){const s0=seed;seed=91177;
-  const PAP=[0xa8a294,0x857a62,0x8e8a80,0x6a6052,0x9a8e70];
-  for(const [x,y,z,t,sc] of PIE_EDIF){
-    const yl=typeof losaEn==="function"?losaEn(x,z):y;if(!yl)continue;
-    if(typeof ocupado==="function"&&ocupado(x-0.3,x+0.3,z-0.3,z+0.3,0.3,yl))continue;
-    if(typeof reservado==="function"&&reservado(x,z,1.2))continue;
-    if(t===0)mataMaleza(x,z,yl,sc);
-    else if(t===1){// papeles y cartones botados
-      const n=4+(rng()*5|0);
-      for(let i=0;i<n;i++){const px=x+rn(-0.9,0.9),pz=z+rn(-0.9,0.9),a=rng()*6.283,w=rn(0.16,0.42)/2,d=rn(0.12,0.3)/2,c=Math.cos(a),s=Math.sin(a),
-        yy=yl+0.012+i*0.002,P=(u,v)=>[px+u*c-v*s,yy,pz+u*s+v*c];
-        if(typeof losaEn==="function"&&!losaEn(px,pz))continue;
-        quad("r|"+hx(pk(PAP)),P(-w,d),P(w,d),P(w,-d),P(-w,-d),0,1,0,1,1);}}
-    else if(t===2)grime(x,yl+0.014,z,rn(1.6,3.4)*sc,rng()*6.283,rng()<0.6?0:3,rng()<0.5?0x1c1a18:0x2c241c);
-    else rubblePile(x,z,rn(0.35,0.6),3+(rng()*3|0),yl);
-  }
-  // patios interiores de las manzanas de casas: tierra, pasto ralo, barro, maleza y cascotes en vez de baldosa limpia
-  for(const [x0,x1,z0,z1] of PATIOS){const w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,ar=w*d;
-    topq(cx,0.172,cz,w,d,DIRTK);
-    for(let i=0,n=Math.min(40,Math.ceil(ar/26));i<n;i++){const sz=rn(4,Math.min(11,w-0.5,d-0.5)),h=sz/2,r=rng();
-      grime(rn(x0+h,x1-h),0.186+i*0.0004,rn(z0+h,z1-h),sz,rng()*6.283,r<0.6?0:3,pk([0x2c3a22,0x34422a,0x33301f,0x241f18,0x3d3a26]));}
-    for(let i=0,n=Math.min(60,Math.ceil(ar/13));i<n;i++){const x=rn(x0+0.5,x1-0.5),z=rn(z0+0.5,z1-0.5);
-      if(typeof ocupado==="function"&&ocupado(x-0.4,x+0.4,z-0.4,z+0.4,0.3,0.15))continue;
-      mataMaleza(x,z,0.172,rn(0.7,1.5));}
-    for(let i=0,n=Math.floor(ar/260);i<n;i++){const x=rn(x0+1.5,x1-1.5),z=rn(z0+1.5,z1-1.5);
-      if(typeof ocupado==="function"&&ocupado(x-1.2,x+1.2,z-1.2,z+1.2,0.3,0.15))continue;
-      rubblePile(x,z,rn(0.5,0.9),4+(rng()*4|0),0.172);}}
-  PATIOS.length=0;PIE_EDIF.length=0;seed=s0;}
-const PATIOS=[];
-function patioManzana(x0,x1,z0,z1,dosNS,dosEO){const M=12.9,sw=2.4;
-  const a0=x0+sw+(dosEO?M:0.4),a1=x1-sw-(dosEO?M:0.4),b0=z0+sw+M,b1=z1-sw-(dosNS?M:0.4);
-  if(a1-a0>=5&&b1-b0>=5)PATIOS.push(...sinHoyos(a0,a1,b0,b1,2).filter(r=>r[1]-r[0]>=5&&r[3]-r[2]>=5));}
-function mataMaleza(x,z,y,sc){const a0=rng()*6.283,w=rn(0.65,1.05)*sc,h=rn(0.45,0.72)*sc,pal=pk([[0x6e846c,0xb8caa6],[0x848258,0xc8c288]]);
-  for(let i=0;i<3;i++){const a=a0+i*2.094+rn(-0.25,0.25);
-    leafCard3D(x+Math.cos(a)*0.12*sc,y+h*0.42,z+Math.sin(a)*0.12*sc,w,h,a,rn(0.24,0.52),rn(-0.18,0.18),pal[0],pal[1]);}}

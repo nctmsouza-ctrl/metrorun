@@ -48,7 +48,7 @@ function alCargar(archivo, g) {
 
 const t0 = performance.now();
 const { evaluar } = cargarMundo(alCargar);
-const mundo = evaluar('({MR,DG,boxes,qBoxesSurface,onMR,onDG,sueloVestido,HOYOS,WX0,WX1,WZ0,WZ1})');
+const mundo = evaluar("({boxes,qBoxesSurface,HOYOS,sueloVestido})");
 const LISTA = process.argv.includes('--lista');
 
 const buf = [];
@@ -139,28 +139,6 @@ const apoyadas = PIEZAS.filter(p => p.x0 < 1400 && p.y0 <= 0.6 && p.y1 - p.y0 >=
   for (const p of base.values()) { const s = losa((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2);
     if (s && Math.abs(p.y0 - s) > 0.06) malas.push(`${p.de} ${en(p)}: base a ${p.y0.toFixed(2)} m y el suelo está a ${s.toFixed(2)} m`); }
   prueba('nadaFlotando', malas, { conjuntos: base.size });
-}
-
-// 6. las avenidas tienen vereda: junto a la solera no queda una franja de asfalto antes de la losa de un lote
-{
-  const malas = [];
-  for (const r of mundo.MR) for (const lado of [0, 1]) {
-    const hz = r.ax === 'x', out = lado ? 1 : -1, sol = lado ? r.a1 : r.a0;
-    let desde = null;
-    const cerrar = t => { if (desde !== null && t - desde >= 3) malas.push(`${r.n || 'calle sin nombre'}, lado ${hz ? (lado ? 'sur' : 'norte') : (lado ? 'oriente' : 'poniente')}, de ${desde} a ${t}: franja de asfalto entre la solera y la losa`); desde = null; };
-    for (let t = Math.ceil(r.s0) + 1; t < r.s1 - 1; t++) {
-      let hueco = false;
-      if (!losa(...(hz ? [t, sol + out * 0.3] : [sol + out * 0.3, t])))
-        for (let off = 0.8; off <= 14; off += 0.5) {
-          const [x, z] = hz ? [t, sol + out * off] : [sol + out * off, t];
-          if (x < mundo.WX0 || x > mundo.WX1 || z < mundo.WZ0 || z > mundo.WZ1 || mundo.onMR(x, z, r) || mundo.onDG(x, z, 0)) break;
-          if (losa(x, z)) { hueco = !mundo.sueloVestido(x, z); break; }
-        }
-      if (hueco) { if (desde === null) desde = t; } else cerrar(t);
-    }
-    cerrar(Math.floor(r.s1) - 1);
-  }
-  prueba('avenidasConVereda', malas, { vias: mundo.MR.length });
 }
 
 console.log(fallas ? `${fallas} prueba(s) de colocación fallaron` : `colocación OK (${Math.round(performance.now() - t0)} ms)`);

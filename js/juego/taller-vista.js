@@ -73,7 +73,6 @@ const OFIV={dicho:new Set(),ia:{},pos:{},calla:{},pasa:{},n:{},habla:null};
 const ORON_=CONFIG.oficiosRonda;
 const oficioEsta=o=>!!ciclo.alijo.gente?.includes(o);
 function oficiosInstalar(){ // una vez, al crear las escenas
-  if(!escenas.metroBase.real)return;
   for(const o in OFI_){const q=OFI_[o],ia={x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.5,propia:true,txt:"HABLAR CON "+q.nombre.toUpperCase(),si:()=>oficioEsta(o),fn:()=>oficioAbrir(o)};OFIV.ia[o]=ia;escenas.get("metro-pm01").interactables.push(ia);}
 }
 // dónde anda ahora por su zona: sale de la hora (t, en s), así todas las pantallas lo ven en el mismo lado sin mandar nada por la red.

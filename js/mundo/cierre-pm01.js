@@ -1,7 +1,7 @@
 /* Metrorunners · js/mundo/cierre-pm01.js — la entrada de PM-01 en la calle: la escalera del tercer acceso, cerrada por la guardia. Arriba, un portón que
    corre solo cuando llega alguien; alrededor, planchas, malla y concertina; abajo, la compuerta blindada por donde se entra (js/mundo/metro-real.js sigue adentro).
    Ninguna Pesadilla ni jefe pisa el recinto: para ellos es un bloque entero (qMob, en vez de qBoxes) y, si algo los deja adentro, cierreEcha los saca.
-   Vale igual jugando solo y en el servidor. Solo existe en el mapa real. Script clásico: va después de maipu-plaza-metro-accesos.js. */
+   Vale igual jugando solo y en el servidor. En la escena chica no existe. Script clásico: va después de maipu-plaza-metro-accesos.js. */
 "use strict";
 const CIERRE={
   on:false,cajas:[],hoja:null,abre:0,
@@ -10,7 +10,7 @@ const CIERRE={
   boca:{x:64.7,y:-6.85,z:-77.2,r:2.8},      // al pie, frente a la compuerta: desde aquí se entra
   sale:[64.9,-6.83,-77.2,Math.PI*1.12]      // dónde se aparece al salir, mirando a la escalera
 };
-if(!HONDO)Object.assign(CIERRE,{boca:{x:44,y:0,z:-52.4,r:3.4},sale:[44,0.02,-52.4,Math.PI]}); // el mapa viejo sigue con su escotilla (metro-superficie.js)
+if(!HONDO)Object.assign(CIERRE,{boca:{x:44,y:0,z:-52.4,r:3.4},sale:[44,0.02,-52.4,Math.PI]}); // la escena chica es plana: se baja por una escotilla
 const cierreDentro=(x,z)=>CIERRE.on&&x>CIERRE.x0&&x<CIERRE.x1&&z>CIERRE.z0&&z<CIERRE.z1&&pzDentro(CIERRE.P,x,z);
 // lo que choca a una Pesadilla: lo de todos, más el recinto entero
 function qMob(x0,x1,z0,z1){

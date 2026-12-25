@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/caceria-jefes.js — las cacerías de los demás jefes: dónde se rastrean, por dónde escapan, dónde tienen la guarida, qué sueltan y cómo hace todo eso su cuerpo.
    Se abren con la torre médica ganada. Las reglas comunes están en caceria.js; los ganchos en cada cuerpo, en su jefe-*.js; lo que se ve, en caceria-jefes-vista.js.
      El Ariete   avenida Pajaritos, al poniente de la torre médica. Escapa corriendo, rompe el pavimento y se hunde. En la guarida no llama a la horda
-     El Tendido  de noche, entre la Torre Maipú y la plaza. Escapa de techo en techo y se apaga. En la guarida, a campo abierto, ya no tiene a dónde subirse: pelea en la calle
+     El Tendido  de noche, entre la torre médica y la plaza. Escapa de techo en techo y se apaga. En la guarida, a campo abierto, ya no tiene a dónde subirse: pelea en la calle
      El Sudario  de noche, por la plaza. Escapa deshaciéndose en su niebla
    Los lugares están revisados con el mapa real en tests/caceria-jefes.js: suelo abierto, a menos de 330 m a pie de PM-01 y lejos de focos y comunidades.
    Script clásico: va después de caceria.js y de los jefes. */
@@ -22,8 +22,8 @@ Object.assign(CAZ_.jefes,{
     ]},
   tendido:{
     nombre:"Cacería del Tendido",restos:"Restos del Tendido",id:"caceria-tendido",
-    pide:"Hay uno que anda por los techos entre la Torre Maipú y la plaza, y donde pisa quema. El cobre que trae encima, Nacho lo hace resorte.",
-    donde:"de noche, entre la Torre Maipú y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",paga:"si le revientan los tres aisladores",
+    pide:"Hay uno que anda por los techos entre la torre médica y la plaza, y donde pisa quema. El cobre que trae encima, Nacho lo hace resorte.",
+    donde:"de noche, entre la torre médica y la plaza",rompe:"los tres aisladores de arriba",sigue:"Sigan la quemadura y los cables hasta donde cayó.",paga:"si le revientan los tres aisladores",
     suelta:{comun:["cobre",2],rara:["aislador",1]},
     huellas:[[[16,-80],[-110,-162],[8,-200],[-97,-94],[14,-150],[-119,-204]],[[-10,-190],[-34,-204],[-109,-160],[10,-170],[-101,-120]],[[-67,-133],[-28,-170],[-61,-169],[-45,-168],[-79,-153]]],
     corre:{saltos:2,seg:14,apaga:1.6}, // saltos de techo en techo, s como máximo, y s que tarda en apagarse

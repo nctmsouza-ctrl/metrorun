@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/jefe-ariete.js — reglas del ARIETE, jefe de la Torre Maipú: cuándo llega, cómo piensa, dónde le duele y sus ataques.
+/* Metrorunners · js/juego/jefe-ariete.js — reglas del ARIETE, jefe de la torre médica: cuándo llega, cómo piensa, dónde le duele y sus ataques.
    Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Lo llama avanzadas.js al volver la corriente; los números están en CONFIG.jefeAriete.
    Blindado de frente; débil en la cara, detrás de las hojas de hueso ("visor"), y en los dos sacos de la espalda ("tanque"). Si su embestida topa con un muro queda aturdido.
    Todos los ataques se marcan en el suelo antes de pegar y son funciones de ZA: en red el servidor los anota y cada navegador los repite.

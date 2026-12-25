@@ -1,4 +1,4 @@
-/* Metrorunners · js/mundo/maipu-plaza-metro.js — Plaza Mayor de Maipú a escala real (?prueba=real): la explanada hundida al nivel del
+/* Metrorunners · js/mundo/maipu-plaza-metro.js — Plaza Mayor de Maipú a escala real: la explanada hundida al nivel del
    metro, el puente de la Gran Diagonal, rampas, graderías, prados en pendiente y los muros de adoquín por donde caía el agua.
    Medida sobre la planta y los cortes del proyecto (Mobil + Tri, 2012) y la foto aérea; el plano está en las notas de la investigación.
    maipuPlazaMetro() la llama maipuReal(). También corre en el servidor (choques). Script clásico: el orden de carga importa. */

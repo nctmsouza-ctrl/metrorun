@@ -1,7 +1,7 @@
 // Personaje propio: se entra con él a la partida de un amigo o a la propia, vuelve con lo que ganó, y se elige, lleva en archivo y borra desde el inicio.
 // Uso: node tests/red-personajes.js   (parte de npm run red)
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica();
 let fallas = 0;
 const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} personajes.${n} ${JSON.stringify(d)}`); };
 (async () => {

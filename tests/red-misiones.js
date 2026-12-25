@@ -34,31 +34,32 @@ async function abrir(b, url, boton, vocacion) {
     };
     const avisos = (p, t) => p.evaluate(t => _toasts.some(x => String(x).includes(t)), t);
 
-    // ---- Torre: sin ascensor; A sube por el hueco y por la fachada; el otro lo ve trepar
-    await poner(A, ja, C.x, 0.17, C.z - 9.6); await usar(A, 'HUECO'); await hasta('hueco', () => Math.abs(ja.st.y - 6.1) < 0.3);
+    // ---- torre médica: sin ascensor; A sube por el hueco y por la fachada; el otro lo ve trepar
+    const asc = await A.evaluate(() => { const u = USE.find(u => u.txt.startsWith('HUECO')); return { x: u.x, z: u.z, p1: MT.y(1) }; });
+    await poner(A, ja, asc.x, 0.17, asc.z); await usar(A, 'HUECO'); await hasta('hueco', () => Math.abs(ja.st.y - asc.p1) < 0.3);
     await wait(900); const hueco = await A.evaluate(() => [st.y, avzNegro.hidden]);
     await poner(A, ja, C.trepa.x, 0, C.trepa.z); await poner(B, jb, C.trepa.x + 5, 0, C.trepa.z - 4);
     await A.evaluate(() => { red.med.maxima = 0; }); await usar(A, 'SUBIR'); await hasta('enEscala', () => ja.st.trF === 2);
     await A.keyboard.down('KeyW'); await hasta('sube', () => ja.st.y > 8); const loVe = await B.evaluate(() => { const o = [...otros.values()][0]; return o.s.trepa !== null && o.s.y > 2; });
     await hasta('arriba', () => !ja.st.trF && ja.st.y > C.techo - 0.5, 25000); await A.keyboard.up('KeyW');
     const desvio = await A.evaluate(() => red.med.maxima);
-    prueba('subir', Math.abs(hueco[0] - 6.1) < 0.3 && hueco[1] && loVe && desvio < 0.5, { hueco, loVe, mayorCorreccion: desvio });
+    prueba('subir', Math.abs(hueco[0] - asc.p1) < 0.3 && hueco[1] && loVe && desvio < 0.5, { hueco, loVe, mayorCorreccion: desvio });
     // ---- A pone los fusibles, B las baterías
     for (const q of C.fusibles) { await poner(A, ja, q.x, C.techo + 0.05, q.z + (q.z < C.z ? 0.9 : -0.9)); await usar(A, 'REPONER'); await jugar(A); await hasta('fusible ' + q.id, () => m.torre.hechos[q.id]); }
     let cargaVista = false;
     for (const q of C.baterias) {
-      const l = m.torre.escondites[q.id]; await poner(B, jb, l.x, l.y + 0.05, l.z + (l.z < C.z ? 1 : -1)); await usar(B, 'LEVANTAR'); await hasta('carga', () => m.torre.cargas.get(jb.id) === q.id); await wait(400);
+      const l = m.torre.escondites[q.id]; await poner(B, jb, l.x + 0.3, l.y + 0.05, l.z + 0.3); await usar(B, 'LEVANTAR'); await hasta('carga', () => m.torre.cargas.get(jb.id) === q.id); await wait(400);
       cargaVista = await A.evaluate(id => !!otros.get(id).K.bulto, jb.id) && await B.evaluate(() => !!CUERPO.bulto);
-      await poner(B, jb, C.tablero.x, 0.2, C.tablero.z + 0.8); await usar(B, 'INSTALAR'); await jugar(B); await hasta('bateria ' + q.id, () => m.torre.hechos[q.id]);
+      await poner(B, jb, C.tablero.x, 0.2, C.tablero.z - 1); await usar(B, 'INSTALAR'); await jugar(B); await hasta('bateria ' + q.id, () => m.torre.hechos[q.id]);
     }
     await wait(500); const ve = p => p.evaluate(() => [Object.keys(AVZ.a.hechos).length, AVZ.a.fase, avzFila.arriba.textContent].join()), va = await ve(A), vb = await ve(B);
     prueba('avanceComun', va === vb && va.startsWith('5,1') && cargaVista && await avisos(B, 'FUSIBLE 2 DE 3') && await avisos(A, 'BATERÍA 1 DE 2'), { va, vb, cargaVista });
-    // ---- cerrar los tres accesos (chocan para los dos): llega el Ariete, lo ven los dos; vencido y con la corriente, la Torre está ganada
-    for (const [p, j, i] of [[A, ja, 1], [B, jb, 2], [A, ja, 0]]) { const q = C.accesos[i]; await poner(p, j, q.x + (i === 1 ? 1.6 : i ? -1.6 : 0), 0.2, q.z - (i ? 0 : 1.6)); await usar(p, 'CERRAR'); await jugar(p); await hasta('acceso ' + q.id, () => m.torre.accesos[i].vida > 0); }
+    // ---- cerrar los tres accesos (chocan para los dos): llega el Ariete, lo ven los dos; vencido y con la corriente, la torre está ganada
+    for (const [p, j, i] of [[A, ja, 1], [B, jb, 2], [A, ja, 0]]) { const q = C.accesos[i]; await poner(p, j, q.x - 1.8, 0.2, q.z + (i ? 0 : 1.8)); await usar(p, 'CERRAR'); await jugar(p); await hasta('acceso ' + q.id, () => m.torre.accesos[i].vida > 0); }
     await wait(400); const cajas = await A.evaluate(() => AVZ.a.accesos.map(c => c.vida > 0 && c.caja.y1 > 1));
     await wait(1200); const z = m.torre.jefe, llega = await Promise.all([A, B].map(p => p.evaluate(() => !!arieteVivo() && AVZ.a.jefe === true && AVZ.a.fase === 1 && !AVZ.a.vencido)));
     z.hp = 0; await hasta('derrota', () => m.torre.vencido && m.torre.fase === 1); await wait(400); const derrota = await B.evaluate(() => AVZ.a.vencido && !AVZ.p.premio.visible);
-    await poner(A, ja, C.tablero.x, 0.2, C.tablero.z + 0.8); await poner(B, jb, C.x, 0.2, C.z - 5);
+    await poner(A, ja, C.tablero.x, 0.2, C.tablero.z - 1); await poner(B, jb, C.tablero.x + 3, 0.2, C.tablero.z - 3);
     const xp = [ja, jb].map(j => j.prog.xp + j.prog.lvl * 1e6); await usar(A, 'PALANCA'); await jugar(A); await hasta('arranca', () => m.torre.arranque > 0);
     m.torre.arranque = C.arranque - 1; for (const c of m.torre.accesos) if (c.vida > 0) c.vida = 100; await hasta('encendida', () => m.torre.fase === 2); await wait(600);
     const fin = await Promise.all([A, B].map(p => p.evaluate(() => [AVZ.a.fase, torreSinLuz(), prog.lvl, prog.xp])));
@@ -76,7 +77,7 @@ async function abrir(b, url, boton, vocacion) {
     const agua = (await Promise.all([A, B].map(p => p.evaluate(() => EV.e.balsa.map(v => +v.toFixed(1)).join()))));
     await poner(B, jb, E.bomba.x + 1, -8.95, E.bomba.z); await usar(B, 'ARMAR'); await jugar(B); await hasta('armada', () => m.estanque.fase === 1);
     await poner(A, ja, E.palanca.x - 0.8, E.palanca.y + 0.05, E.palanca.z); await usar(A, 'PALANCA'); await jugar(A); await hasta('revienta', () => m.estanque.fase === 2);
-    const xp2 = jb.prog.xp + jb.prog.lvl * 1e6; await wait(500); const huye = await B.evaluate(() => EV.e.fase); await poner(A, ja, -78, 0.1, 160); await hasta('afuera', () => m.estanque.fase === 4);
+    const xp2 = jb.prog.xp + jb.prog.lvl * 1e6; await wait(500); const huye = await B.evaluate(() => EV.e.fase); await poner(A, ja, E.llave.x + 6, 0.2, E.llave.z - 9); await hasta('afuera', () => m.estanque.fase === 4);
     // arriba: los dos votan en la llave, A la sostiene y B la ve avanzar; el servidor no toma un voto desde lejos
     await poner(B, jb, E.llave.x + 30, 0.2, E.llave.z - 9); await B.evaluate(() => { ZR.usos.push(['estanque', 'llave', 'colonia']); }); await wait(300); const lejos = m.estanque.votos.size;
     await poner(A, ja, E.llave.x, 0.2, E.llave.z - 1.2); await usar(A, 'MANDAR EL AGUA'); await hasta('voto', () => m.estanque.votos.size === 1); await wait(300); const vio = await B.evaluate(() => EV.e.votos.size);
@@ -89,7 +90,7 @@ async function abrir(b, url, boton, vocacion) {
     // ---- trampas: pedir desde lejos, terminar un juego que no empezó y basura
     await A.evaluate(() => { ZR.usos.push(['torre', 'fin', 1], ['estanque', 'constructor'], ['torre', 'fusible', 'x']); red.ws.send('{"t":"c","c":[],"u":[["__proto__","x"],[1,2],null]}'); }); await wait(500);
     prueba('sinErrores', !A.errs.length && !B.errs.length && partidas.salas.size === 1, { A: A.errs.slice(0, 4), B: B.errs.slice(0, 4) });
-  } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: _toasts.slice(-6), pos: [st.x, st.y, st.z].map(v => +v.toFixed(1)), usa: useCur && useCur.txt, mj: !!MJ.g, fase: AVZ.a.fase }))), p.errs.slice(0, 4)); console.log('✗ misred en "' + paso + '":', e.stack); }
+  } catch (e) { fallas++; if (b) for (const p of b.contexts().flatMap(c => c.pages())) console.log(JSON.stringify(await p.evaluate(() => ({ toasts: (window._toasts || []).slice(-6), pos: [st.x, st.y, st.z].map(v => +v.toFixed(1)), usa: useCur && useCur.txt, mj: !!MJ.g, fase: AVZ.a.fase }))), p.errs.slice(0, 4)); console.log('✗ misred en "' + paso + '":', e.stack); }
   if (b) await b.close();
   console.log(fallas ? `${fallas} prueba(s) de misiones en red fallaron` : 'misiones en red OK');
   process.exit(fallas ? 1 : 0);

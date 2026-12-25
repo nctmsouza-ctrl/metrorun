@@ -73,11 +73,6 @@ function mkMat(key){const [t,a,b]=key.split("|");
     map:glowTex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
     fog:false
   });
-  if(t==="C")
-    return new THREE.MeshBasicMaterial({
-    map:TX_CONE,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
-    side:THREE.DoubleSide,fog:true
-  });
   if(t==="U")
     return aguaSombrea(new THREE.MeshStandardMaterial({
     vertexColors:true,alphaMap:TX_PUDDLE,normalMap:PBR_ASPH.normalMap,normalScale:new THREE.Vector2(0.14,0.14),

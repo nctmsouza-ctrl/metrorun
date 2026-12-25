@@ -1,9 +1,9 @@
 // Prueba del servidor de partidas (sim/partidas.js) sin navegador: salas, cupo, errores, autoridad y descarte de trampas.
 // Uso: node tests/red.js   (parte de npm test). La prueba con dos navegadores y mala conexión es tests/red-navegadores.js.
 const http = require('http'), WebSocket = require('ws');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('puertas');
 const { crearPartidas, origenPermitido, direcciones } = require('../sim/partidas');
 const { HUELLA, cargarMundo } = require('../sim/cargar-mundo');
-const { puertosLibres } = require('./puertos');
 let PORT; const wait = ms => new Promise(r => setTimeout(r, ms));
 let fallas = 0;
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} red.${nombre} ${JSON.stringify(det)}`); };
@@ -55,13 +55,7 @@ let huella, VERSION;
     const seg = (performance.now() - t1) / 1000, m = z1 - b.e.y[2]; // en ~2 s: como mucho ~3 s de trote
     prueba('trampa', m < 6.5 * (seg + 1.2) && b.ws.readyState === 1, { segundos: +seg.toFixed(2), metros: +m.toFixed(1), normal: +(6.5 * seg).toFixed(1) });
 
-    // ascensor de la Torre Maipú (USE 3 = planta baja): desde lejos no hace nada; al lado, sube al piso 1 y el piso lo sostiene
-    R.salas.get(da.codigo).mundo.mis.torre.fase = 2; // con corriente
-    const ja = R.salas.get(da.codigo).jugadores[0], usar = async () => { a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 3]] }); await a.camina(1); await wait(120); return a.e.y[1]; };
-    const lejos = await usar(); Object.assign(ja.st, { x: -81.5, y: 0.17, z: -238.6, vx: 0, vy: 0, vz: 0 });
-    const cerca = await usar(); for (let i = 0; i < 40; i++) a.di({ t: 'c', c: [[++a.seq, 0, 0, 0, 0, 0]] }); await wait(600);
-    prueba('ascensor', lejos < 1 && cerca > 5 && Math.abs(a.e.y[1] - 6.1) < 0.2, { lejos, cerca, despues: a.e.y[1] });
-
+    const ja = R.salas.get(da.codigo).jugadores[0];
     // puertas: abre para todos, de lejos no se puede (y al que la pidió se le recuerda cómo está), y los golpes tienen cadencia
     const L = copia.evaluar(`(() => { puertasNumerar(); const elegir = (traba, def, extra) => { for (const u of DUS) for (const b of u.blds) for (const o of b.op) if (esPuerta(o) && o.l === 0 && o.s === 'f') { const id = b.pu0 + b.op.filter(esPuerta).indexOf(o); if (PUE.traba[id] === traba && PUE.def[id] === def && Math.hypot(b.cx + 190, b.cz) < 200 && (!extra || extra(id))) return [id, u]; } };
       return [[0, 0], [PC_.persiana, 0]].map(([t, d]) => { const [id, u] = elegir(t, d); stepDU(u, performance.now(), 1e9); const r = PUE.act.get(id); return [id, r.x, r.y, r.z, r.nx, r.nz]; }); })()`);

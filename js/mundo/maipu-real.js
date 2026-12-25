@@ -1,9 +1,9 @@
-/* Metrorunners · js/mundo/maipu-real.js — el sector Plaza de Maipú a escala real (primer corte, ?prueba=real).
+/* Metrorunners · js/mundo/maipu-real.js — el sector Plaza de Maipú a escala real (el único mapa del juego).
    Lee MAIPU_REAL (maipu-real-datos.js, generado por tools/maipu-real.js) y arma: veredas y plaza con solera de 0,15 m donde
    no hay calzada, los 122 edificios con su planta y su alto reales (paredes con ventanas, techo plano y choques en franjas
    de 1 m) y los árboles del modelo. Sin carteles ni nombres a la vista. Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const MAIPU_REAL_ON=!!(PRUEBA&&PRUEBA.includes("real"));
+const MAIPU_REAL_ON=!PRUEBA; // false: la escena chica de las pruebas
 // uso de cada categoría en edificio() (muebles-publico.js): kind de los pisos de arriba, g del primer piso
 const MR_USO={comercial:["ofi","shop"],residencial:["res",null],salud:["hosp",null],financiero:["ofi","shop"],
   "servicios publicos":["ofi",null],servicios:["ofi","shop"],entretenimiento:["shop",null],menor:["res","shop"]};
@@ -195,3 +195,6 @@ function maipuReal(){
   // árboles del modelo: algunos secos (ciudad muerta)
   for(const [x,z] of M.arboles)tree(x,z,rng()<0.3?"dead":"lush",losaEn(x,z));
 }
+// ?prueba=puertas: cuatro cuadras de casas y locales con puertas que se abren, se traban y se rompen (puertas.js). El Maipú real todavía no tiene ninguna
+if(PRUEBA&&PRUEBA.includes("puertas"))for(let i=0;i<64;i++){const casa=i%4>0;
+  edificio(-280+i%8*24,-90+(i>>3)*24,11,10,2,"n",{kind:casa?"casa":"shop",seed:900+i,ajuste:b=>{for(const o of b.op)if(casa&&o.t==="d2")o.t="d";}});}

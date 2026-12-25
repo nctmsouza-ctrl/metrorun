@@ -142,7 +142,7 @@ function tvTechos(){
     if(R>35&&u>44&&a<TV_LAT(u)-1)return Math.floor(tvHL(R)-1.5);if(a<17&&R>22&&R<35.6)return 23;if(a<21&&u>16&&R<22.6)return Math.hypot(u-27,v)<14?14:12;if(u>26&&u<42&&a<38&&a>17)return Math.hypot(u-31,a-33.2)<6.2||a<29?14:null;if(Math.hypot(u-27.7,v)<21.5)return 12;return null;};
   pzFilas(0,68,-40,40,2,alt,(a,b,c,d,h)=>{addBox(TV_X+(a+b)/2,TV_P+h,TV_Z-(c+d)/2,b-a,0.6,d-c,"b");});
   const rec=(u0,u1,v,h0,h1,dia)=>{const r={x0:TV_X+u0,x1:TV_X+u1,z0:TV_Z-v,z1:TV_Z+v,y0:TV_P+h0,y1:TV_P+h1,kind:"shop",dia};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(r);else INTR.push(r);};
-  rec(0.5,83,39,-0.5,55,x=>x>TV_X+60?0.75:0.5);rec(69.5,83.4,9,TVH.MIR-0.5,TVH.MIR+9.5,()=>0.85);
+  mmAdd(TV_X+41.7,TV_Z,83,78);rec(0.5,83,39,-0.5,55,x=>x>TV_X+60?0.75:0.5);rec(69.5,83.4,9,TVH.MIR-0.5,TVH.MIR+9.5,()=>0.85);
 }
 /* ---- daño: grietas, revoque caído y montones al pie ---- */
 function tvGrieta(P,N,col){if(SIN_DIBUJO)return;for(let i=0;i+1<P.length;i++){const a=P[i],b=P[i+1],w=0.05*(1-i/P.length)+0.012,d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],x=[d[1]*N[2]-d[2]*N[1],d[2]*N[0]-d[0]*N[2],d[0]*N[1]-d[1]*N[0]],l=Math.hypot(...x)||1,e=x.map(v=>v/l*w),o=(p,k)=>[p[0]+e[0]*k+N[0]*0.03,p[1]+e[1]*k+N[1]*0.03,p[2]+e[2]*k+N[2]*0.03];

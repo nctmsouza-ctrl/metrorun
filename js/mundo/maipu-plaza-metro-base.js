@@ -1,4 +1,4 @@
-/* Metrorunners · js/mundo/maipu-plaza-metro-base.js — herramientas de la Plaza Mayor real (?prueba=real): texturas propias, emisor de
+/* Metrorunners · js/mundo/maipu-plaza-metro-base.js — herramientas de la Plaza Mayor real: texturas propias, emisor de
    triángulos con color por vértice, recorte de polígonos y barandas. No usa rng(): su azar (aRand) es propio.
    La plaza se arma en maipu-plaza-metro.js. Script clásico: el orden de carga de index.html importa. */
 "use strict";

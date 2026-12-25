@@ -1,4 +1,4 @@
-/* Metrorunners · js/juego/torre-vecinos.js — quiénes viven en los pisos de la torre médica (?prueba=real). Cada piso tiene los suyos y mientras más arriba, más
+/* Metrorunners · js/juego/torre-vecinos.js — quiénes viven en los pisos de la torre médica. Cada piso tiene los suyos y mientras más arriba, más
    duros: buscar las baterías ya no es un paseo. Salen cuando alguien anda por el piso vecino, así al llegar ya están; los que caen no vuelven por CONFIG.avanzadas.torre.vuelven s.
    Con la torre ganada no sale nadie. Corre igual solo y en el servidor. Script clásico: va después de pesadillas-ataques.js y avanzadas.js. */
 "use strict";

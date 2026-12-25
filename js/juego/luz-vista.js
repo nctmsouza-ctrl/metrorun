@@ -3,7 +3,7 @@
    No crea luces de three nuevas: usa las cercanas del mapa (LS) y mueve la que la enfermería ya tenía. Solo navegador. Script clásico: va después de avanzadas-vista.js. */
 "use strict";
 torreLuz=()=>AVZ.on?AVZ.a.luz:"";
-const pmLuz=()=>!AVZ.on||!AVZ.C.mall||!!AVZ.a.enf; // la enfermería ya tiene corriente
+const pmLuz=()=>!AVZ.on||!!AVZ.a.enf; // la enfermería ya tiene corriente
 const ENF_PRENDE=2.6,LUZV={osc:false,foco:null,prende:0,va:null,enf:null}; // osc: la torre está a media luz · foco: los de la avenida · prende: s que le quedan al parpadeo · enf: cómo es la luz de la enfermería con corriente
 
 /* ---- el voto: E y Q en el tablero de la torre, y una cajita que dice qué da cada lado ---- */
@@ -81,7 +81,7 @@ function enfLuz(dt){
 }
 
 /* ---- probarlo sin hacer la torre: ?mision=voto, jugando solo. Parte al lado del tablero con la torre recién ganada y no toca la partida guardada ---- */
-const luzPide=()=>!!AVZ.C.mall&&new URLSearchParams(location.search).get("mision")==="voto";
+const luzPide=()=>new URLSearchParams(location.search).get("mision")==="voto";
 function luzProbar(){
   if(enRed||!started)return;
   const a=AVZ.a,C=AVZ.C;avanzadaCalmar(a);Object.assign(a,{fase:2,vencido:true,luz:"",enf:false});avanzadaSegura(a);

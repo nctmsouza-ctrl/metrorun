@@ -76,7 +76,7 @@ function conViaja(entra,a){
 
 /* ---- lo que hay en cada lugar ---- */
 function conductorInstalar(){ // una vez, al crear las escenas
-  if(!TUNEL.on||!escenas.metroBase.real)return;
+  if(!TUNEL.on)return;
   const M=escenas.metroScene,A=escenas.get("metro-pm01").interactables,G=CON.g={derr:[]},D=CN_.derrumbe,p=()=>CON.p,yo=()=>players[0];
   const caja=(g,w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;};
   // los pasos: del andén a la boca y de vuelta. pm: número del paso en PMR.pasos (red-ciclo.js)

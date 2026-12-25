@@ -33,8 +33,9 @@ async function abrir(b, url, boton, vocacion) {
     // ---- bajar los dos, caminar sin correcciones, ver al otro abajo y volver a subir
     for (const p of [A, B]) await p.evaluate(() => { window._gap = []; let u = performance.now(); (function f() { const h = performance.now(); if (h - u > 1500) _gap.push([Math.round(h - u), escenas.current, +st.y.toFixed(1)]); u = h; requestAnimationFrame(f); })(); });
     for (const p of [A, B]) await p.waitForFunction(() => prepararRefugio.listo); // compila el refugio a los 4 s de entrar
-    await poner(A, ja, 44, 0.1, -51.4); await poner(B, jb, 45.5, 0.1, -51.4);
-    await usar(A, 'ESCOTILLA'); await hasta('baja A', () => ja.st.pm); await usar(B, 'ESCOTILLA'); await hasta('baja B', () => jb.st.pm); await wait(700);
+    const boca = await A.evaluate(() => CIERRE.boca); // al pie de la escalera, frente a la compuerta
+    await poner(A, ja, boca.x, boca.y + 0.1, boca.z); await poner(B, jb, boca.x, boca.y + 0.1, boca.z + 1.5);
+    await usar(A, 'COMPUERTA'); await hasta('baja A', () => ja.st.pm); await usar(B, 'COMPUERTA'); await hasta('baja B', () => jb.st.pm); await wait(700);
     const abajo = [await en(A), await en(B)], suelo = [ja.st.y, jb.st.y, ja.st.onGround];
     await A.evaluate(() => { red.med.maxima = 0; window._n = red.med.correcciones; }); for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD']) { await A.keyboard.down(k); await wait(700); await A.keyboard.up(k); } await wait(400);
     const anda = await A.evaluate(() => ({ corr: +red.med.maxima.toFixed(3), n: red.med.correcciones - window._n, dif: 0, x: st.x, z: st.z })); anda.dif = +Math.hypot(anda.x - ja.st.x, anda.z - ja.st.z).toFixed(3);
@@ -48,7 +49,7 @@ async function abrir(b, url, boton, vocacion) {
     // ---- alijo de la sala: A guarda, B saca
     const M = await A.evaluate(() => { const i = escenas.get('metro-pm01').interactables.find(u => u.txt.startsWith('ALIJO')); return { x: i.x, y: i.y, z: i.z }; });
     for (const p of [A, B]) await p.waitForFunction(() => prepararRefugio.listo); // compila el refugio a los 4 s de entrar
-    await poner(A, ja, 44, 0.1, -51.4); await usar(A, 'ESCOTILLA'); await hasta('A abajo', () => ja.st.pm);
+    await poner(A, ja, boca.x, boca.y + 0.1, boca.z); await usar(A, 'COMPUERTA'); await hasta('A abajo', () => ja.st.pm);
     for (const j of [ja, jb]) { j.cola.length = 0; Object.assign(j.st, { x: M.x - 1, y: M.y + 0.2, z: M.z }); } await wait(500);
     await A.evaluate(() => { backpack.add('scrap', 9); backpack.add('cartucho', 1); }); await wait(200); await A.evaluate(() => { ciclo.aire.repuestos[0].seg = 77; });
     const tenia = await A.evaluate(() => backpack.quantity('scrap')), xp0 = ja.prog.xp; await usar(A, 'ALIJO'); await A.evaluate(() => { closeBackpack(); alijoDescargar(); }); await hasta('guardado', () => w.alijo.stock.scrap === tenia); await wait(500);

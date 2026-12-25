@@ -42,4 +42,4 @@ Movimiento, enemigos, jefes, misiones, PM-01, alijo de la sala, aire, desmayo, h
 - No volver a poner `no-store` en los archivos del juego: por Hamachi cada recarga bajaba todo otra vez.
 
 ## El servidor de Matías
-Juega en http://127.0.0.1:3001, con `PORT=3001` y `MAPA_PRUEBA=real`. Los cambios de dibujo llegan con F5; los de reglas, choques o enemigos piden reiniciarlo. Antes, revisar que no haya nadie conectado.
+Juega en http://127.0.0.1:3001, con `PORT=3001`. Los cambios de dibujo llegan con F5; los de reglas, choques o enemigos piden reiniciarlo. Antes, revisar que no haya nadie conectado.

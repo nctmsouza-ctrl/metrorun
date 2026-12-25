@@ -57,14 +57,6 @@ Object.assign(b,{cx,cz,face,seed:o.seed,kind:"casa",dmg:o.dmg,lot:o.lot});
   b.extra=lotParts;
   return regB(b);
   }
-function bloque(cx,cz,face,o){const R=aRand(o.seed),b=planBloque(o.nf||4,R,o.dmg);
-Object.assign(b,{cx,cz,face,seed:o.seed,kind:"bloque",dmg:o.dmg});
-  b.ext={
-    mat:"stuc",col:C3(pk2(R,[0xe8d8b8,0xd8c8a8,0xc8d4d0,0xe0c4b0,0xd4d8c4,0xeadcc8,0xbcc8d4])),
-    pl:C3(0x7a7670)
-  };
-  if(o.dmg)b.ext.col=cmul(b.ext.col,0.5);
-  b.bandc=cmul(b.ext.col,0.85);b.roof={t:"flat"};return regB(b);}
 function edificio(cx,cz,w,d,nf,face,o){o=o||{};
 const seed=o.seed||((Math.round(cx*31)*7919+Math.round(cz*17)*104729)|0),R=aRand(seed),ns=face==="n"||face==="s",
 W=ns?w:d,D=ns?d:w,b=planEdif(W,D,nf,o,R);

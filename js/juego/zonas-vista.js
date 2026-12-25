@@ -18,7 +18,6 @@ function zonaPunto(q){
   g.position.set(q.x,q.y,q.z);g.rotation.y=q.giro||0;g.visible=false;scene.add(g);return{g,luz};
 }
 function zonasInstalar(){ // una vez, al crear las escenas
-  if(!escenas.metroBase.real)return;
   const p=()=>ZONV.p,pon=(k,q,m,paso,que,id,txt)=>{
     ZONV.g[k]={...zonaPunto(q),m,paso,id,fin:que==="prende"};
     USE.push({x:q.x,y:q.y+0.3,z:q.z,r:2,height:2.2,propia:true,mision:true,txt,si:()=>p().m===m&&p().paso===paso&&!st.pm&&!!zonaLugar(p(),ciclo.alijo,que,id),fn:()=>zonaHace(que,id)});

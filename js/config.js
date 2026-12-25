@@ -715,16 +715,17 @@ const CONFIG = {
     maximo: 10       // a la vez, por partida
   },
   /* ---- De dónde salen las armas que no son iniciales (js/juego/arsenal.js) ----
-     cajas: un armario por lugar; al abrirlo da la primera arma de la lista que no tengas y te quepa, más lo de "da". Vuelven a llenarse como los muebles (botin.reponer) */
+     cajas: un armario por lugar; al abrirlo da la primera arma de la lista que no tengas y te quepa, más lo de "da".
+     Cada uno está dentro de un edificio, de espaldas a un muro (giro 0 mira a +z). Vuelven a llenarse como los muebles (botin.reponer) */
   arsenal: {
     cajas: [
-      { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: 404.3, y: 0.15, z: -299, giro: 1.5708, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
-      { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 157, y: 0.15, z: -336.7, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
-      { id: "reten", botin: "military", rotulo: "RETÉN", x: 94.5, y: 0.15, z: -263.7, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20, polvora: 3 } },
-      { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 574, y: 0, z: -379.45, giro: 3.1416, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4, polvora: 4 } },
-      { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 161, y: 0.15, z: -458.7, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
-      { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -84.5, y: 0.15, z: 62.7, giro: 3.1416, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
-      { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -849.7, y: 0, z: 277.5, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
+      { id: "bomberos", botin: "industrial", rotulo: "BOMBEROS", x: -314.4, y: 0.15, z: 66.03, giro: 0, armas: ["hacha", "barra", "pistBengala"], da: { bengalaMano: 2, beng12: 3 } },
+      { id: "ferreteria", botin: "industrial", rotulo: "FERRETERÍA", x: 420.35, y: 0.15, z: -193.77, giro: 0, armas: ["machete", "almadena", "clavadora"], da: { molotov: 2, clavos: 40 } },
+      { id: "reten", botin: "military", rotulo: "RETÉN", x: -223.35, y: 0.15, z: -276.51, giro: 0, armas: ["baston", "revolver", "bombeo"], da: { humo: 2, b38: 12, b9: 20, polvora: 3 } },
+      { id: "armeria", botin: "military", rotulo: "ARMERÍA", x: 590.17, y: 0.15, z: -82.43, giro: 0, armas: ["carabina", "ballesta", "revolver", "cerrojo"], da: { b22: 40, virotes: 4, polvora: 4 } },
+      { id: "deportes", botin: "civilian", rotulo: "DEPORTES", x: 229.4, y: 0.15, z: -242.27, giro: 0, armas: ["ballesta", "arco", "marcadora"], da: { virotes: 4, flechas: 4, fuegos: 1 } },
+      { id: "clinica", botin: "medical", rotulo: "CLÍNICA", x: -47.59, y: 0.15, z: -132.97, giro: 1.5708, armas: ["dardosCorta", "dardosLarga"], da: { dardos: 4, medkit: 1 } },
+      { id: "bodega", botin: "industrial", rotulo: "BODEGA", x: -708.01, y: 0.15, z: 182.1, giro: 1.5708, armas: ["almadena", "barra", "machete"], da: { fuegos: 2, molotov: 1 } }
     ],
     // además, algunos enemigos sueltan lo que llevaban: prob de que pase y, por tipo, qué puede ser (jefes: siempre, de "jefe")
     sueltaProb: 0.07,
@@ -762,20 +763,17 @@ const CONFIG = {
     cajas: [
       // las tres primeras quedan a menos de 250 m de PM-01: con ellas una salida corta trae chatarra, circuitos y un cartucho
       { id: "posta", rotulo: "PUESTO CAÍDO", x: 66, z: -66, tabla: "civic", da: { scrap: 4 } },
-      { id: "mall", rotulo: "CENTRO COMERCIAL", x: -70.9, z: -39.5, tabla: "commercial", da: { scrap: 3, circuit: 1, energy: 1 } },
-      { id: "urgencias", rotulo: "URGENCIAS", x: -70, z: 58, tabla: "medical", da: { cartucho: 1, medkit: 1 } },
-      { id: "consistorial", rotulo: "MUNICIPALIDAD", x: 80.5, z: -258, tabla: "civic", da: { scrap: 3, circuit: 2 } },
-      { id: "torre", rotulo: "TORRE MAIPÚ", x: -70, z: -212, tabla: "lab", da: { circuit: 3 } },
-      { id: "mercado", rotulo: "MERCADO", x: 140, z: -332, tabla: "commercial", da: { scrap: 3, energy: 2 } },
-      { id: "mando", rotulo: "BASE DE MANDO", x: 396, z: -111.1, tabla: "military", da: { cartucho: 1, scrap: 3 } },
-      { id: "bomberos", rotulo: "COMPAÑÍA", x: 385, z: -266, tabla: "industrial", da: { scrap: 6, circuit: 1 } },
-      { id: "campus", rotulo: "CAMPUS", x: 520, z: -135, tabla: "lab", da: { circuit: 4, cartucho: 1 } },
-      { id: "estadio", rotulo: "ESTADIO", x: 475.2, z: -393.7, tabla: "military", da: { cartucho: 1, scrap: 5 } },
-      { id: "templo", rotulo: "TEMPLO", x: -722, z: 20, tabla: "military", da: { cartucho: 2, medkit: 1 } },
-      { id: "ferro", rotulo: "PATIO FERROVIARIO", x: -650, z: 200, tabla: "industrial", da: { scrap: 10, circuit: 3 } },
-      // dentro del edificio de los vecinos: y es el alto del piso; vecinos, el nivel (edificio-vecinos.js les deja el lugar libre)
-      { id: "vecinosEnf", rotulo: "REMEDIOS", x: -93.9, y: 3.7, z: -313.1, vecinos: 1, tabla: "medical", da: { medkit: 1 } },
-      { id: "vecinosTaller", rotulo: "TALLER", x: -86.5, y: 7.1, z: -313.1, vecinos: 2, tabla: "industrial", da: { scrap: 4, circuit: 2 } }
+      { id: "mall", rotulo: "BODEGA DE LA MULTITIENDA", x: -78.6, y: 0.15, z: -23.8, tabla: "commercial", da: { scrap: 3, circuit: 1, energy: 1 } },
+      { id: "urgencias", rotulo: "URGENCIAS", x: 134.3, y: 0.2, z: 137.7, tabla: "medical", da: { cartucho: 1, medkit: 1 } },
+      { id: "consistorial", rotulo: "MUNICIPALIDAD", x: -154.85, y: 0.15, z: -250.9, tabla: "civic", da: { scrap: 3, circuit: 2 } },
+      { id: "torre", rotulo: "COMPUTACIÓN", x: -77.4, y: 0.15, z: -186.85, tabla: "lab", da: { circuit: 3 } },
+      { id: "mercado", rotulo: "MERCADO", x: 341.2, y: 0.15, z: -225.4, tabla: "commercial", da: { scrap: 3, energy: 2 } },
+      { id: "mando", rotulo: "PUESTO DE MANDO", x: 302.75, y: 0.15, z: -136.3, tabla: "military", da: { cartucho: 1, scrap: 3 } },
+      { id: "bomberos", rotulo: "COMPAÑÍA", x: -316.9, y: 0.15, z: 45.55, tabla: "industrial", da: { scrap: 6, circuit: 1 } },
+      { id: "campus", rotulo: "CAMPUS", x: 731.7, y: 0.15, z: -44.6, tabla: "lab", da: { circuit: 4, cartucho: 1 } },
+      { id: "estadio", rotulo: "ESTADIO", x: 783.7, y: 0.15, z: -344, tabla: "military", da: { cartucho: 1, scrap: 5 } },
+      { id: "templo", rotulo: "TEMPLO", x: -780.7, y: 4.05, z: 23, tabla: "military", da: { cartucho: 2, medkit: 1 } },
+      { id: "ferro", rotulo: "GALPÓN DE LA MAESTRANZA", x: -701.6, y: 0.15, z: 183.2, tabla: "industrial", da: { scrap: 10, circuit: 3 } }
     ]
   },
   combate: {
@@ -903,32 +901,10 @@ const CONFIG = {
       letras: { seg: 5, largo: 5, afin: ["atleta", "cantante", "grafitera"] }
     },
     torre: {
-      nombre: "TORRE MAIPÚ", x: -81.5, z: -229, ancho: 44, fondo: 26, techo: 45.3,
-      radio: 130,          // m: con alguien más cerca que esto, la zona sigue despierta
+      // lugares, nombre y medidas de la torre médica: los suma js/mundo/maipu-pajaritos-mision.js
+      radio: 110,          // m: con alguien más cerca que esto, la zona sigue despierta
       olvido: 20,          // s sin nadie cerca antes de calmarse (se caen las barricadas; fusibles y baterías quedan)
-      fusibles: [ { id: "f1", x: -77.5, z: -237.8 }, { id: "f2", x: -89.5, z: -220.2 }, { id: "f3", x: -67.5, z: -218.4 } ],
-      // cada batería está donde alguien la usaba (desde el centro de la torre); la bitácora del vestíbulo dice el piso y para qué servía, no el cuarto
-      baterias: [ { id: "b1", lugares: [
-        { piso: 1, x: -9.9, z: -11.9, pista: "mantenía respirando a los de las camas" },
-        { piso: 1, x: 9.9, z: -11.9, pista: "sostenía la lámpara de la mesa del cirujano" },
-        { piso: 1, x: -8.3, z: 11.9, pista: "la pidió el médico para atender" },
-        { piso: 1, x: 8.3, z: 11.9, pista: "mantenía fríos los remedios" } ] },
-      { id: "b2", lugares: [
-        { piso: 4, x: -9.9, z: -11.9, pista: "quedó con las de reserva, la única que no se sulfató" },
-        { piso: 4, x: 9.9, z: -11.9, pista: "la estaban reparando en el banco" },
-        { piso: 4, x: -8.3, z: 11.9, pista: "el personal la escondió donde dormía" },
-        { piso: 4, x: 8.3, z: 11.9, pista: "alimentaba las cámaras de la guardia" } ] } ],
       zumbido: 24, bateriaPeso: 8,     // m a los que se oye, en su mismo piso; kg mientras se carga
-      bitacora: { x: -81.5, z: -227.6 },
-      tablero: { x: -77, z: -239.9 },  // donde van las baterías y la palanca
-      botiquin: { x: -86.5, z: -239.9, da: { cartucho: 1, medkit: 1 } }, // a medio camino, una sola vez
-      trepa: { x: -81.5, z: -243.3, zTecho: -239.6 },
-      // ancho y fondo del vano; sale: por dónde llega la horda
-      accesos: [
-        { id: "sur",   nombre: "SUR",   x: -81.5,  z: -216.3, w: 9,   d: 0.6, r: 4.6, sale: { x: -82,  z: -186 } },
-        { id: "oeste", nombre: "OESTE", x: -103.2, z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -127, z: -229 } },
-        { id: "este",  nombre: "ESTE",  x: -59.8,  z: -229,   w: 0.6, d: 4,   r: 3,   sale: { x: -38,  z: -229 } }
-      ],
       accesoVida: 100, accesoAlto: 1.3, // se salta por encima; los zombis no pueden
       golpeZombi: 1.3, golpeTope: 6,   // vida por segundo que quita cada zombi pegado, y cuántos cuentan
       olaPrimera: 14, olaCada: 38, olaBase: 3, olaSuma: 1, olaMax: 6, olaVivos: 8,
@@ -940,13 +916,13 @@ const CONFIG = {
       luzGana: 6.5,              // luz blanca de la sala del generador cuando vuelve la corriente
       arranqueOla: 17, arranqueGolpe: 1.7, // mientras vuelve la corriente: s entre oleadas, y cuánto más rápido ceden los accesos
       rotosMax: 1,
-      premio: { x: -75, z: -229, tabla: "military", tiradas: 7, da: { cartucho: 1 }, armas: ["carabina", "revolver", "ballesta"] },
+      premio: { tabla: "military", tiradas: 7, da: { cartucho: 1 }, armas: ["carabina", "revolver", "ballesta"] },
       xp: 120
     }
   },
 
   /* ---- El Ariete, jefe de la Torre (js/juego/jefe-ariete.js). Segundos, metros y radianes; los daños son a nivel 1 y suben con él ---- */
-  jefeAriete: { nombre: "EL ARIETE", aparece: { x: -96, z: -184 }, zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
+  jefeAriete: { nombre: "EL ARIETE", zona: 78, vuelve: 62, despeja: 34, olvido: 20, nivelMin: 3, // sin nadie a "zona" por "olvido" s, se retira
     vida: 4600, vidaPorJugador: 0.5, tanqueVida: 0.11, xpMul: 2.5, radio: 1.6, alto: 5.75, pisa: 1.4, alcanzaAlto: 3.2, // pisa: alto de lo que aplasta al pasar
     frente: 0.61, dano: { frente: 0.15, visor: 3, tanque: 3, rota: 1.5, fuego: 0.5, cuerpo: 0.8 }, // mitad del cono blindado · cuánto entra según dónde le den
     fases: [0.66, 0.33], media: 1.08, furia: 1.15, sinTanques: 0.75, vel: 3.4, giro: 2.2, terco: 2.5, entra: 3.2, ruge: 1.6, tambalea: 2, recupera: 0.65, arranque: 4.5, // arranque: m/s² al echarse a andar
@@ -961,7 +937,7 @@ const CONFIG = {
     amago: { largo: 5.5, apunta: 0.45 }, // embestida falsa: m que corre antes de plantarse, y qué parte del tiempo de apuntar usa para la de verdad
     grietas: { carga: 1.3, n: 6, desde: 2.6, paso: 2.5, cada: 0.13, radio: 1.7, dano: 24 }, remata: { aviso: 0.58 }, // martinete cargado (cuánto más demora) y doble
     rieles: { abre: 0.3, largo: 13, ancho: 0.95, aviso: 1.02, entre: 0.6, dano: 22 }, puertas: { largo: 7, sep: 4.2, aviso: 0.86, cierra: 0.45, adelanta: 0.35, dano: 28 },
-    pruebaEn: { x: -84, y: 0.17, z: -209 }, prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: dónde se parte y con qué
+    prueba: { cartucho: 2, medkit: 4 } }, // ?jefe=ariete: con qué se parte. Dónde aparece, en maipu-pajaritos-mision.js
 
   linterna: { alcance: 34, abertura: 0.62, fuerza: 5.4, cerca: 16 }, // m, radianes, intensidad (tecla L) y m bajo los que se modera para no quemar lo que está al lado
 
@@ -1286,6 +1262,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     campoVision: 62,         // grados
     campoVisionInterior: 70, // grados en tercera persona dentro de edificios
     camDistInterior: 3.1,    // distancia de cámara en interiores (m)
+    camArriba: { piso: 0.28, min: 1.15, cabeza: 1.6, asoma: 0.45 }, // tercera persona mirando hacia arriba. piso: lo más bajo que va la cámara sobre los pies (m) · min: lo más que se acerca (m) · cabeza: alto de la cabeza sobre la cámara (m) · asoma: cuánto bajo la mira se deja la cabeza (rad)
     camPegada: { min: 0.15, esconde: 0.75, muestra: 0.9 }, // m: lo más que se acerca la cámara con un muro detrás, y bajo cuánto se deja de dibujar el cuerpo propio (vuelve un poco más lejos, para que no parpadee)
     rellenoCuerpo: 0.3,      // luz suave en la espalda de quien juega bajo techo: que no sea una silueta negra contra su linterna
     distanciaMaxCamara: 2400, // m: el mapa entero
@@ -1376,9 +1353,9 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     premio: { armas: ["bombeo", "dardosLarga", "ballesta"], da: { cartucho: 3, medkit: 2 }, tabla: "lab", tiradas: 6 },
     xp: 400
   },
-  /* ---- Plaza Mayor real (?prueba=real, maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
+  /* ---- Plaza Mayor real (maipu-plaza-metro.js): el rectángulo donde va la explanada hundida ---- */
   plazaMetro: { hoyo: { x0: 34, x1: 150, z0: -140, z1: -27 } },
-  /* ---- City Point real (?prueba=real, maipu-citypoint.js): el rectángulo del supermercado subterráneo y su bajada ---- */
+  /* ---- City Point real (maipu-citypoint.js): el rectángulo del supermercado subterráneo y su bajada ---- */
   piscinaReal: { hoyo: { x0: 165, x1: 191, z0: -294, z1: -244 } }, // vaso de la piscina municipal (Maipú real); bordes impares en x y pares en z, como la grilla de maipu-lejos.js
   cityPoint: { hoyo: { x0: -78, x1: -15.1, z0: -126.8, z1: -95.4 } },
   /* ---- Desniveles del Maipú real (maipu-relieve.js): rectángulos que bajan con todo lo que tienen encima; calle: si se ve asfalto ahí ---- */

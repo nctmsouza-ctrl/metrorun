@@ -89,4 +89,4 @@ function tunelVia(caja,ve,fin,K){
   TUNEL.dique=Object.assign(addBox(conX(V.lado),0,conZ(fin+0.9),2*V.medio,4,0.4,"b"),{movil:true}); // movil: no cuenta en redHuella. Lo pone viaPoner (estanque.js)
   mmAdd(conX(V.lado),conZ(m),2*V.medio,V.largo);
 }
-if(!PRUEBA||PRUEBA.includes("real")||PRUEBA.includes("tunel"))tunelArma();
+if(!PRUEBA||PRUEBA.includes("tunel"))tunelArma();

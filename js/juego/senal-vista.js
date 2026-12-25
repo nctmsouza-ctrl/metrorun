@@ -78,7 +78,7 @@ function senVotoPanel(metro){
 
 /* ---- lo que se usa ---- */
 function senalInstalar(){ // una vez, al crear las escenas
-  if(!TUNEL.on||!escenas.metroBase.real)return;
+  if(!TUNEL.on)return;
   SEN.g={};const A=escenas.get("metro-pm01").interactables,p=()=>SEN.p,F=SEN_F,yo=()=>players[0],Q=SEN_.antena,m={x:Q.x,y:Q.y+0.3,z:Q.z,r:Q.r,height:2.4,propia:true,txt:"",
     si:()=>{const s=p();if(!s.abierta||s.fase>F.conecta||!senListo(s))return false;const solo=!enRed||red.jugadores.length<2;m.txt=s.ola&&(solo||s.traba)?"YA SUBIERON · PRIMERO FRÉNALAS":"MANTENER · SOSTENER LA CONEXIÓN · "+Math.round(s.carga*100)+" %";return true;},fn:()=>{SEN.mano=m;SEN.manda=0;}};
   USE.push(m);

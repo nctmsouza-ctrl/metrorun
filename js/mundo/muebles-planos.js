@@ -38,36 +38,6 @@ function planCasa(W,D,two,R,dmg){const tk=0.2,FH=3.45,CH=3.20,y0=0.15,b={W,D,tk,
   for(const lv of b.lv)for(const r of lv.rooms){r.lit=occ&&R()<0.55;r.pc=r.t==="bat"?0xf4f4f2:pk2(R,APAL.pint);}
   finishOps(b,R,dmg);for(const o of b.op)if(o.cano)o.lit=occ;
   b.wtop=b.top=y0+(b.lv.length-1)*FH+CH+0.2;b.occ=occ;return b;}
-function planBloque(nf,R,dmg){const Wa=7.8,Ws=2.8,W=2*Wa+Ws,D=9.2,tk=0.2,FH=3.35,CH=3.10,y0=0.15,
-b={W,D,tk,lv:[],op:[],flights:[],plates:[],rails:[],bands:[]};
-  const nr=16,rise=FH/nr,run=0.27,fl=(nr/2-1)*run,vE=1.5+fl+1.3;
-  for(let i=0;i<nf;i++){const L={y:y0+i*FH,ch:CH,fh:FH,holes:[],blk:[],rooms:[],parts:[]};b.lv.push(L);
-    for(const m of [0,1]){const occ=!dmg&&R()<0.62,M=(u0,u1)=>m?[W-u1,W-u0]:[u0,u1],mc=c=>m?W-c:c,
-    RM=(t,u0,u1,v0,v1)=>{
-      const [a,c]=M(u0,u1);
-      L.rooms.push({t,u0:a,u1:c,v0,v1,lit:occ&&R()<0.55,pc:t==="bat"?0xf4f4f2:pk2(R,APAL.pint)});
-    };
-      RM("liv",0,Wa,0,4.4);RM("kit",0,3.0,4.4,D);RM("bat",3.0,4.8,4.4,D);RM("bed",4.8,Wa,4.4,D);
-      L.parts.push({
-        o:"u",at:4.4,a0:M(0,Wa)[0],a1:M(0,Wa)[1],doors:[{c:mc(1.5),w:1.35,arch:1},{c:mc(3.9),
-        w:1.15},{c:mc(5.6),w:1.15}]
-      },{o:"v",at:mc(3.0),a0:4.4,a1:D},{o:"v",at:mc(4.8),a0:4.4,a1:D},{o:"v",at:mc(Wa),a0:0,
-      a1:D,doors:[{c:1.05,w:1.35,ent:1}]});
-      const A=(a0,a1)=>m?[W-a1,W-a0]:[a0,a1],rj=i===0?{rj:1}:{};
-      for(const [a0,a1] of [[1.0,2.8],[4.2,6.6]])opAdd(b,"f",i,...A(a0,a1),0.9,2.2,"w",rj);
-      opAdd(b,"b",i,...A(0.8,2.2),1.0,2.2,"w",rj);
-      opAdd(b,"b",i,...A(3.5,4.3),1.5,2.15,"w",rj);
-      opAdd(b,"b",i,...A(5.2,6.8),0.9,2.2,"w",rj);
-      opAdd(b,m?"r":"l",i,1.2,3.0,0.9,2.2,"w",rj);}
-    L.rooms.push({t:"esc",u0:Wa,u1:W-Wa,v0:0,v1:vE,nofl:i>0?1:0,pc:0xe8e4dc,lit:i===0});L.parts.push({o:"u",at:vE,a0:Wa,a1:W-Wa});
-    opAdd(b,"f",i,Wa+0.1,W-Wa-0.1,0,CH,"o",i>0?{rail:1}:{});
-    if(i>0){b.plates.push({u0:Wa+0.05,u1:W-Wa-0.05,v0:0,v1:1.5,y:L.y});b.bands.push(L.y-0.12);}
-    if(i<nf-1){const y=L.y;
-    b.flights.push({u0:Wa+0.12,u1:Wa+1.32,v0:1.5,dir:1,y,n:nr/2,rise,run,thin:true,mat:"conc"},
-    {u0:Wa+1.48,u1:W-Wa-0.12,v0:1.5+fl,dir:-1,y:y+FH/2,n:nr/2,rise,run,thin:true,mat:"conc"});
-      b.plates.push({u0:Wa+0.05,u1:W-Wa-0.05,v0:1.5+fl,v1:vE-0.05,y:y+FH/2});
-      b.rails.push({u:Wa+1.4,va:1.5,ya:y+rise,vb:1.5+fl,yb:y+FH/2},{u:Wa+1.4,va:1.5+fl,ya:y+FH/2+rise,vb:1.5,yb:y+FH});}}
-  finishOps(b,R,dmg);b.top=y0+(nf-1)*FH+CH+0.25;b.wtop=b.top+0.6;b.tanks=[[Wa/2,D/2],[W-Wa/2,D/2]];return b;}
 function planEdif(W,D,nf,o,R){const tk=0.3,FH=o.fh||3.8,CH=FH-0.45,y0=0.15,kind=o.kind||"ofi",
 b={W,D,tk,lv:[],op:[],flights:[],plates:[],rails:[],pil:[],bands:[]};
   const pocc=o.dmg?0:(o.occ!=null?o.occ:0.4),hasSt=nf>1&&D>=12,SW=hasSt?3.8:0,cv0=hasSt?D/2-1.35:0,

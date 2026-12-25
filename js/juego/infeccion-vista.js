@@ -33,7 +33,6 @@ function enfermeriaFabrica(){
   else misionPide("enfermeria","fabrica");
 }
 function enfermeriaInstalar(){ // una vez, al crear las escenas
-  if(!escenas.metroBase.real)return;
   const n=()=>enfermeriaNivel(ciclo.alijo);
   escenas.get("metro-pm01").interactables.push({
     x:ENF_.x,y:ENF_.y+0.3,z:ENF_.z,r:ENF_.r,height:2.5,propia:true,si:()=>enRed&&!red.duelo,

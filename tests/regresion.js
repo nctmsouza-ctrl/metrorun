@@ -21,8 +21,8 @@ async function abrir(b, url = URL) {
 
 // Cada prueba carga solo lo que necesita. Por defecto, la escena chica (?prueba: suelo plano, sin Maipú ni modelos; js/core/arranque.js).
 // ZONAS: lo que se le suma a la escena chica. COMPLETAS: las que revisan Maipú entero o la escena del menú; van con el juego completo.
-const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos', armasPulidas: 'modelos' };
-const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire', 'puertas']);
+const ZONAS = { acabadoPersonajes: 'modelos', carrera: 'modelos', rumbo: 'modelos', parkour: 'modelos', manoEnElArma: 'modelos', cambioDeArma: 'modelos', retroceso: 'modelos', armasPulidas: 'modelos', puertas: 'puertas' };
+const COMPLETAS = new Set(['archivo', 'inicio', 'techos', 'nodeIgualNavegador', 'calidad', 'resolucion', 'manifiestoMaipu', 'campamentos', 'semilla', 'vocacion', 'aire']);
 const PRUEBAS = {
   // F4: vista de depuración de la física. Con una criatura cerca dibuja cajas, cuerpos y la grilla pisable, escribe lo que piensa y al apagarla no deja nada
   async depurarFisica(b) {
@@ -464,7 +464,8 @@ const PRUEBAS = {
   // techos: parado en la azotea de un edificio (dentro del pretil) se está afuera, con luz de exterior y lluvia; en la planta baja y en un piso intermedio del mismo edificio, adentro
   async techos(b) {
     const { p, errs } = await abrir(b); await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(500);
-    const L = await p.evaluate(() => { const o = {}, L = []; for (const r of INTR) (o[r.kind] = o[r.kind] || []).push(r);
+    const L = await p.evaluate(() => { const o = {}, L = []; // solo donde el centro del edificio tiene azotea al aire libre: sin otro interior encima (la torre médica sobre el mall)
+      for (const r of INTR) { const x = (r.x0 + r.x1) / 2, z = (r.z0 + r.z1) / 2; if (r.y0 > 0.4 || r.y1 < 3 || INTR.some(q => q !== r && x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1 && q.y1 > r.y1)) continue; (o[r.kind] = o[r.kind] || []).push(r); }
       for (const k in o) { o[k].sort((a, b) => Math.hypot((a.x0 + a.x1) / 2, (a.z0 + a.z1) / 2) - Math.hypot((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)); for (const r of o[k].slice(0, 2)) L.push([k, (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2, r.y1]); } return L; });
     const r = {}, mal = [];
     for (const [k, x, z, y1] of L) {
@@ -472,6 +473,7 @@ const PRUEBAS = {
       await p.waitForFunction(() => st.onGround, null, { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1500);
       const d = await p.evaluate(() => { const y = st.y, o = { y: +y.toFixed(1), techo: inInterior(), luz: +luzInt.toFixed(2), sol: +sunL.intensity.toFixed(2) };
         st.y = 0.4; o.abajo = inInterior(); st.y = y > 9 ? y - 5 : 0.4; o.medio = inInterior(); st.y = y; return o; });
+      if (d.y < y1 * 0.6) continue; // cayó a un patio: ese no tiene azotea en el centro
       r[k + '@' + Math.round(x) + ',' + Math.round(z)] = d;
       if (d.y < 3 || d.techo || d.luz > 0.05 || d.sol < 0.6 || !d.abajo || !d.medio) mal.push(k);
     }
@@ -527,6 +529,7 @@ const PRUEBAS = {
         cam.yaw = -Math.PI / 2;
         for (let f = 0; f < 90; f++) { physics(1 / 60, { ix: 0.3, iz: 1, sprintHeld: true }); if (s.y > maxY) maxY = s.y; }
       }
+      addBox(0, 0, 91, 3, 0.42, 40, 'p'); // un andén de 42 cm: se sube caminando
       s.x = 0; s.y = 0; s.z = 69.5; s.vx = s.vz = s.vy = 0; s.onGround = true; cam.yaw = Math.PI;
       for (let f = 0; f < 90; f++) physics(1 / 60, { ix: 0, iz: 1 });
       return { muro: !!muro, maxY: +maxY.toFixed(3), andenY: +s.y.toFixed(3) };
@@ -601,10 +604,10 @@ const PRUEBAS = {
       const { st, enemies, CAMPS, perception, THREAT, simSemilla } = __cv;
       const pelea = semilla => {
         ZA.clear(); for (const e of enemies.slice()) removeEnemy(e);
-        for (const c of CAMPS) Object.assign(c, { active: false, slots: [], alertT: 0, patrolIndex: 0, patrolWait: 0, targetCount: c.baseCount || c.count });
+        for (const c of CAMPS) Object.assign(c, { active: false, slots: [], alertT: 0, patrolIndex: 0, patrolWait: 0, vacia: 0, targetCount: c.baseCount || c.count });
         Object.assign(__cv.prog, { lvl: 1, xp: 0, prof: null, kills: 0 }); // subir de nivel cura: el progreso también es estado inicial
-        perception.NOISES.length = 0; THREAT.pulse = 0; simSemilla(semilla);
-        Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
+        perception.NOISES.length = 0; THREAT.pulse = 0; enemyId = 0; RUT.cel.clear(); RUT.viejo = 0; RUT.ms = Infinity; simSemilla(semilla); // rutas: mismo turno y sin el tope de reloj
+        TAC.nuevo(players[0]); Object.assign(st, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, hp: 1e9, invuln: 0, dashT: 0, onGround: true });
         for (let i = 0; i < 360; i++) updCombat(1 / 60);
         return JSON.stringify([st.hp, enemies.map(e => [e.variant, e.x, e.z, e.cool, e.atkIdx])]);
       };
@@ -738,25 +741,23 @@ const PRUEBAS = {
         if (!item || !bagIds.has(item.id)) botinOk = false;
       }
       const metro = M.metroEntrance();
-      const urg = M.landmarkAt(-81.5, 90);
-      const mall = M.landmarkAt(-81.5, -90);
-      const torre = M.landmarkAt(-81.5, -229);
-      const cerca = M.nearestPOI(44, -52.4);
+      // cada lugar se encuentra parándose en su centro (o en uno más chico que está adentro), y las zonas de adentro ganan a la de afuera
+      const lugares = M.landmarks.every(l => { const q = M.landmarkAt(l.center.x, l.center.z), a = b => (b.x1 - b.x0) * (b.z1 - b.z0); return q && (q === l || a(q.bounds) < a(l.bounds)); });
+      const clinica = M.landmarkAt(-50, -110), torre = M.landmarkAt(-30, 50);
       const intrSync = M.interiors.length === __cv.INTR.length && M.interiors.length > 0;
       return {
         sum,
         botinOk,
-        metroOk: metro && metro.x === 44 && Math.abs(metro.z + 52.4) < 0.2 && metro.sceneTarget === 'metro-pm01',
-        urgOk: urg && urg.id === 'urgencias' && M.lootTableAt(-81.5, 90) === 'medical',
-        mallOk: mall && mall.id === 'centro-comercial' && M.lootTableAt(-81.5, -90) === 'commercial',
-        torreOk: torre && torre.id === 'torre-maipu' && M.dangerAt(-81.5, -229) === 4,
-        cercaOk: cerca && cerca.poi.id === 'metro-pm01' && cerca.dist < 8,
+        metroOk: metro && Math.abs(metro.x - 67.9) < 0.2 && Math.abs(metro.z + 57.6) < 0.2 && metro.sceneTarget === 'metro-pm01',
+        lugares,
+        clinicaOk: clinica && clinica.id === 'clinica-pajaritos' && M.lootTableAt(-50, -110) === 'medical',
+        torreOk: torre && torre.id === 'torre-medica' && M.dangerAt(-30, 50) === 4,
         intrSync
       };
     });
     await p.close();
     return Object.assign({
-      ok: !errs.length && r.sum.zones === 8 && r.sum.landmarks >= 17 && r.botinOk && r.metroOk && r.urgOk && r.mallOk && r.torreOk && r.cercaOk && r.intrSync,
+      ok: !errs.length && r.sum.zones === 8 && r.sum.landmarks >= 17 && r.botinOk && r.metroOk && r.lugares && r.clinicaOk && r.torreOk && r.intrSync,
       errores: errs
     }, r);
   },
@@ -1140,7 +1141,7 @@ const PRUEBAS = {
       const s = __cv.st;
       const camps = __cv.CAMPS;
       const sinViejos = typeof makeRat === 'undefined' && typeof makeDrone === 'undefined';
-      const temploHostil = !inSafe(-808, 16) && inSafe(200, -120);
+      const temploHostil = !inSafe(-808, 16) && inSafe(100, -90);
       const campsTemplo = camps.filter(c => c.temple).length;
       s.invuln = 999; s.x = -802; s.y = 0; s.z = 16; s.vx = s.vz = s.vy = 0;
       for (let i = 0; i < 35; i++) updCombat(0.1);
@@ -1177,9 +1178,9 @@ const PRUEBAS = {
       vacia(); R.dichas.clear(); rubenDice('entra_torre'); updRadio(0.5); const escribe = RADIO.dicho.textContent.length === 20 && R.vids.entra_torre.muted && (videos ? R.vids.entra_torre : R.foto).style.display === '';
       vacia(); for (const v of Object.values(R.vids)) v.falla = true; R.dichas.delete('piso6'); rubenDice('piso6'); const sinVideo = R.foto.style.display === '' && R.va === 'piso6'; vacia();
       R.dichas.delete('piso6'); R.dichas.delete('entra_torre'); piso = 0; rubenPaso(0.1); piso = 6; rubenPaso(0.1); const torre = voces() === 'entra_torre,piso6'; vacia();
-      a.fase = 2; a.vencido = true; rubenTorreLista(); const sigue = voces() === 'torre_lista,asigna_conductor'; vacia();
+      a.fase = 2; a.vencido = true; rubenTorreLista(); const dichoTorre = voces(), sigue = dichoTorre === 'torre_lista,voto_luz,luz_vuelve'; vacia();
       const textos = Object.values(RUBEN_GUION).every(g => g.txt);
-      return { videos, tapa, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, escribe, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, textos } };
+      return { videos, tapa, dichoTorre, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, escribe, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, textos } };
     });
     const foto = await p.evaluate(() => RUBEN_RADIO.foto.naturalWidth > 0), pedidos = await p.evaluate(() => performance.getEntriesByType('resource').filter(q => /modelos\/radio\/ruben/.test(q.name)).length);
     await p.close(); return Object.assign({ ok: foto && !pedidos && !errs.length && Object.values(r.pruebas).every(Boolean), foto, pedidos, errores: errs }, r);
@@ -1258,7 +1259,7 @@ const PRUEBAS = {
       const en = (x, z, s = trota, y = 0, base = false) => aireGasto(s, aireEntorno(x, y, z, base));
       const plaza = en(200, -120), templo = en(-780, 20), r2 = n => +n.toFixed(3);
       const casa = MAIPU_DATA.interiors.find(i => i.landmarkId !== 'templo-votivo' && i.kind !== 'temple'), nave = MAIPU_DATA.interiors.find(i => i.landmarkId === 'templo-votivo');
-      const dentro = i => aireEntorno((i.x0 + i.x1) / 2, 0.1, (i.z0 + i.z1) / 2);
+      const dentro = i => aireEntorno((i.x0 + i.x1) / 2, i.y0 + 0.5, (i.z0 + i.z1) / 2);
       const e = aireEntorno(0, 0, 25), g = s => aireGasto(s, e) / aireGasto(trota, e);
       // un minuto de reloj en la plaza gasta 30 s de filtro trotando; en la base, nada
       const a = nuevoAire(), eb = aireEntorno(44, -12, -52, true), ep = aireEntorno(44, 0, -100);
@@ -1422,10 +1423,11 @@ const PRUEBAS = {
     await p.click('#irSolo'); await p.click('#eligeEntrar'); await p.waitForTimeout(800);
     // arma el edificio de una puerta de cada tipo y deja al jugador frente a ella; "tecla" es la E de verdad
     await p.evaluate(() => {
+      if (!PUE.def) puertasNumerar();
       const elegir = (traba, def, extra) => { for (const u of DUS) for (const b of u.blds) for (const o of b.op) if (esPuerta(o) && o.l === 0 && o.s === 'f') {
         const id = b.pu0 + b.op.filter(esPuerta).indexOf(o); if (PUE.traba[id] === traba && PUE.def[id] === def && Math.hypot(b.cx + 190, b.cz) < 200 && (!extra || extra(id))) return [id, u]; } };
       window.ir = async (traba, def, d = 1.3, extra) => { const e = elegir(traba, def, extra); if (!e) return null; const [id, u] = e;
-        Object.assign(st, { x: (u.x0 + u.x1) / 2, z: (u.z0 + u.z1) / 2, y: 12, vx: 0, vy: 0, vz: 0 }); for (let i = 0; i < 80 && !PUE.act.has(id); i++) await new Promise(r => setTimeout(r, 100));
+        Object.assign(st, { x: (u.x0 + u.x1) / 2, z: (u.z0 + u.z1) / 2, y: 12, vx: 0, vy: 0, vz: 0 }); for (let i = 0; i < 400 && !PUE.act.has(id); i++) await new Promise(r => setTimeout(r, 100));
         const r = window.PTA = PUE.act.get(id); if (!r) return null; frente(d); await new Promise(r => setTimeout(r, 300)); return id; };
       window.frente = d => { const r = window.PTA; Object.assign(st, { x: r.x - r.nx * d, z: r.z - r.nz * d, y: r.y + 0.02, vx: 0, vy: 0, vz: 0, hp: 1e6 }); cam.yaw = Math.atan2(-r.nx, -r.nz); };
       // camina 1,5 s hacia adentro y dice si pasó el umbral
@@ -1436,7 +1438,7 @@ const PRUEBAS = {
     const r = {};
     // cerrada sin llave: no deja pasar, E la abre, se pasa, con alguien en el umbral no se cierra, y E la cierra
     r.hay = await p.evaluate(() => ir(0, 0)); r.choca = !(await p.evaluate(() => pasa())); await p.evaluate(() => frente(1.3)); await p.waitForTimeout(150);
-    r.abre = !!((await E()) & 1); await p.waitForTimeout(900); r.giro = await p.evaluate(() => PTA.k); r.cruza = await p.evaluate(() => pasa());
+    r.abre = !!((await E()) & 1); await p.waitForFunction(() => PTA.k > 0.98, null, { timeout: 20000 }).catch(() => {}); r.giro = await p.evaluate(() => PTA.k); r.cruza = await p.evaluate(() => pasa());
     r.ocupada = await p.evaluate(() => { frente(0); return puertaUsar(st, PTA.id, PA_.cerrar) === false && !!(puertaCod(PTA.id) & 1); });
     await p.evaluate(() => frente(1.3)); await p.waitForTimeout(150); r.cierra = !((await E()) & 1);
     // con llave: E no la abre; el buzón da la de repuesto; con ella abre. Desde adentro siempre se puede salir
@@ -1479,7 +1481,8 @@ const PRUEBAS = {
       const m1 = A.toggleMute();
       const m2 = A.toggleMute();
       A.sfx('step', { v: 0.7 }); A.sfx('land', { imp: 7 }); A.sfx('shoot'); A.updAudio(0.05);
-      // bajar rampa del corredor (andén z=74.3 → calle z=69.5) sin perder onGround
+      // bajar tres gradas de 14 cm sin perder onGround
+      for (let k = 0; k < 3; k++) addBox(0, 0, 74.4 - k * 1.2, 3, 0.42 - k * 0.14, 1.2, 'p');
       s.x = 0; s.y = 0.42; s.z = 74.3; s.vx = s.vz = s.vy = 0; s.onGround = true; cam.yaw = 0;
       let aireFrames = 0, minY = s.y;
       for (let f = 0; f < 55; f++) { physics(1 / 60, { ix: 0, iz: 1 }); if (!s.onGround) aireFrames++; if (s.y < minY) minY = s.y; }
@@ -1501,7 +1504,7 @@ const PRUEBAS = {
 (async () => {
   const args = process.argv.slice(2), nombres = args.filter(a => a[0] !== '-');
   const pedidas = nombres.length ? nombres : Object.keys(PRUEBAS).filter(n => { const chica = !ZONAS[n] && !COMPLETAS.has(n); return args.includes('--chica') ? chica : args.includes('--resto') ? !chica : true; });
-  [PORT] = await puertosLibres(1, 7); const BASE = URL = `http://127.0.0.1:${PORT}/?solo`;
+  [PORT] = await puertosLibres(1, 7); const BASE = URL = `http://127.0.0.1:${PORT}/?solo&intro=no`;
   const srv = vigilar(spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: Object.assign({}, process.env, { PORT: String(PORT) }), stdio: 'ignore' }), PORT);
   let fallas = 0, b;
   try {

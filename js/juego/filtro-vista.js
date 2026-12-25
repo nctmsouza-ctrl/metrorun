@@ -51,7 +51,7 @@ function filVotoPanel(){
 
 /* ---- lo que hay en cada lugar ---- */
 function filtroInstalar(){ // una vez, al crear las escenas
-  if(!TUNEL.on||!escenas.metroBase.real)return;
+  if(!TUNEL.on)return;
   // al lado de ella gana sobre lo que haya para saquear: el punto va con uno
   const G=FIL.g={calle:[],abajo:[],otros:new THREE.Group()},junto=u=>{const e=FIL.e;if(!e||!filDentro(st)||Math.hypot(e.x-st.x,e.z-st.z)>FIL_.calma.r||Math.abs(e.y-st.y)>2)return false;u.x=st.x;u.y=st.y;u.z=st.z;return true;};
   const uso=(si,txt,fn,alt)=>{const u={x:0,y:0,z:0,r:FIL_.calma.r,height:2.4,propia:true,txt:"",fn,alt,si:()=>{if(!si()||!junto(u))return false;u.txt=txt();return true;}};USE.push(u);return u;};

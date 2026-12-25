@@ -3,7 +3,6 @@
    Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const cpCielo=p=>p<6?CP_F[p+1]-CP_LOSA:CP_T-CP_LOSA;
-const CP_HALL=[-56.4,113.6,-50.9,138.1];
 // plantas de cada nivel (para piso y cielo) y vacíos que las atraviesan
 const CP_PLANTA=[null,[[CP_W+0.3,CP_S+0.3,CP_P,CP_N-0.3],[CP_P,CP_S+0.3,CP_E-0.3,CP_A-0.3],[CP_P,CP_B+0.3,CP_E-0.3,CP_N-0.3]],[[CP_W+0.3,CP_S+0.3,CP_P,CP_N-0.3],[CP_P,CP_S+0.3,CP_E-0.3,CP_A-0.3],[CP_P,CP_B+0.3,CP_E-0.3,CP_N-0.3]],
   ...[3,4,5,6].map(()=>[[CP_TW+0.3,CP_TS+0.3,CP_TE-0.3,CP_TN-0.3]])];

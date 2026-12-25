@@ -244,13 +244,3 @@ function roomBuild(b,li,r,R){const lv=b.lv[li],I=inr(b,r),lit=!!r.lit,top=li===b
   (r.fn||amueblar)(b,li,r,I,R,lit,lite);
   if(aband&&!lite&&r.t!=="esc"&&r.t!=="bat")roomRuins(I,lv,R);
   ACM=[1,1,1];AIN=null;}
-function curtain(b,o,R){const s=o.s,fc=C3(pk2(R,APAL.fab)),lc=cmul(fc,1.35).map(v=>Math.min(1,
-v)),d=b.tk+0.05,yt=o.Y1+0.16,yb=Math.max(o.Y0-0.12,b.lv[o.l].y+0.02);
-  sbx("met",b,s,o.a0-0.2,o.a1+0.2,yt,yt+0.025,d+0.03,d+0.055,C3(0x6a6a6a));
-  const open=0.25+R()*0.2;
-  for(const [p0,p1] of [[o.a0-0.18,o.a0-0.18+open+0.18],[o.a1+0.18-open-0.18,o.a1+0.18]]){
-    const n=5,w=(p1-p0)/n;
-    for(let i=0;i<n;i++)sbx("fab",b,s,p0+i*w,p0+(i+1)*w,yb,yt,d+(i%2?0.015:0.04),d+(i%2?0.035:0.06),
-    i%2?lc:fc);
-  }
-  }

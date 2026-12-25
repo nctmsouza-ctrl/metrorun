@@ -58,7 +58,7 @@ const CLP={
 function clpCabe(x,z,L,A,yaw,y0){
   const c=Math.cos(yaw),s=Math.sin(yaw);
   for(let i=0;i<=Math.ceil(L/0.7);i++)for(let j=0;j<=Math.ceil(A/0.7);j++){const u=-L/2+L*i/Math.ceil(L/0.7),v=-A/2+A*j/Math.ceil(A/0.7),X=x+u*c+v*s,Z=z-u*s+v*c,y=comSuelo(X,Z);
-    if(Math.abs(y-y0)>0.03||!comLibre(X,Z,y)||centroViejo(X,Z))return false;for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1))if(b.y0>y+1.5&&b.x0<X&&b.x1>X&&b.z0<Z&&b.z1>Z)return false;}
+    if(Math.abs(y-y0)>0.03||!comLibre(X,Z,y)||centroCivico(X,Z))return false;for(const b of qBoxes(X-0.1,X+0.1,Z-0.1,Z+0.1))if(b.y0>y+1.5&&b.x0<X&&b.x1>X&&b.z0<Z&&b.z1>Z)return false;}
   return true;
 }
 function colapsoConstruir(){
