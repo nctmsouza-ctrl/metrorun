@@ -7,12 +7,14 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 137 KB, 1397 líneas
+## js/config.js — 138 KB, 1397 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
-## js/config-zonas.js — 12 KB, 109 líneas
+## js/config-zonas.js — 9 KB, 89 líneas
 _vestidor de PM-01 (js/juego/vestidor.js): x, z: el primer gancho · paso: m entre ganchos · alto: el riel · r: _
+
+## js/config-piezas.js — 6 KB, 46 líneas
 
 ## js/config-volver.js — 10 KB, 100 líneas
 _dónde suele salir cada cosa, según la clase de lugar (CONFIG.botin.lugares)_
@@ -727,7 +729,7 @@ _desde aquí, coordenadas respecto del centro_
 _muros, techo y cierres_
 `CN_:6` `tunelArma:10` `TELA:52` `tunelVia:77`
 
-## js/mundo/metro-niveles.js — 6 KB, 67 líneas
+## js/mundo/metro-niveles.js — 6 KB, 65 líneas
 _guirnalda de ampolletas entre dos puntos, con su comba_
 
 ## js/mundo/metro-zonas.js — 10 KB, 110 líneas
@@ -939,9 +941,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 19 KB, 222 líneas
+## js/juego/ruben-radio.js — 19 KB, 228 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:129` `rubenDice:133` `rubenRadioArmar:139` `rubenHolo:146` `rubenVoz:161` `rubenRadioNueva:165` `rubenSalida:181` `rubenAsigna:183` `rubenTorreLista:195` `rubenPiso:197` `rubenJefes:204` `rubenPaso:212`
+`RUBEN_GUION:8` `RUBEN_RADIO:135` `rubenDice:139` `rubenRadioArmar:145` `rubenHolo:152` `rubenVoz:167` `rubenRadioNueva:171` `rubenSalida:187` `rubenAsigna:189` `rubenTorreLista:201` `rubenPiso:203` `rubenJefes:210` `rubenPaso:218`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -967,9 +969,9 @@ _un golpe de "como" (CONFIG.infeccion.prob) le llegó a j. Solo decide el servid
 _con la médica en PM-01 la sala rinde un nivel más: cura entero desde el 1 y la infección desde el 2_
 `ENF_:6` `enfermeriaUsar:16` `enfermeriaTrae:30`
 
-## js/juego/taller.js — 9 KB, 136 líneas
+## js/juego/taller.js — 10 KB, 147 líneas
 _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se aleja en su ronda. Sin eso, al _
-`TAL_:9` `ARMI:18` `TRAJES_:20` `armUsa:25` `armaCon:33` `armGuarda:45` `armSaca:50` `armGuardado:59` `tallerGuardado:66` `armVer:77` `armTiro:79` `armTope:85` `cartGastado:100` `tallerUsar:103` `sobrevivienteRescata:132`
+`TAL_:10` `ARMI:19` `TRAJES_:21` `armUsa:26` `armaCon:34` `armGuarda:46` `armSaca:51` `armGuardado:60` `tallerGuardado:67` `armVer:78` `armTiro:80` `armTope:86` `reparaDesarma:98` `cartGastado:108` `tallerUsar:111` `sobrevivienteRescata:143`
 
 ## js/juego/armas.js — 24 KB, 407 líneas
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
@@ -1079,9 +1081,9 @@ _agarre: solo la marca_
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 19 KB, 268 líneas
+## js/juego/jefe-sudario.js — 20 KB, 272 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:54` `sudCabe:56` `sudLugar:58` `sudarioLlega:64` `sudarioNace:67` `sudarioModelo:73` `sudarioPrepara:74` `sudPoner:78` `SUD_CARA:83` `SUD_PUNTOS:84` `sudFrente:86` `sudarioApunta:87` `sudarioParte:100` `sudarioGolpe:108` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:57` `sudCabe:59` `sudLugar:61` `sudarioLlega:67` `sudarioNace:70` `sudarioModelo:76` `sudarioPrepara:77` `sudPoner:81` `SUD_CARA:86` `SUD_PUNTOS:87` `sudFrente:89` `sudarioApunta:90` `sudarioParte:103` `sudarioGolpe:111` `sudAislado:148` `sudElige:149` `sudEmpieza:159` `sudCoro:167` `sudAgarra:168` `sudLleva:175` `sudSuelta:179` `sudReaparece:188` `sudarioPiensa:193` `sudarioVer:253` `sudarioRecibe:263`
 
 ## js/juego/jefe-tendido.js — 36 KB, 457 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
@@ -1171,9 +1173,9 @@ _¿se vería aparecer ahí? De noche, más allá de SUE_.noVe metros no se disti
 _lo que les falta hoy: [cuál, {cosa: cantidad}]_
 `FAMA:11` `COM_RED:12` `comGuardado:16` `comMemoria:21` `comPedido:27` `comRegalo:28` `comAvisa:29` `comSuma:31` `comReloj:40` `comPaz:49` `comDice:59` `comEnoja:67` `comGolpe:69` `comMuere:82` `comSuelta:93` `comManda:95` `comPaso:101` `comDesconocido:120` `comCamino:134` `comAuxilio:139` `comLado:146` `comActua:153` `comLevanta:174` `comUsar:180`
 
-## js/juego/estanque.js — 13 KB, 203 líneas
+## js/juego/estanque.js — 13 KB, 204 líneas
 _dónde está cada punto de uso_
-`EQ_:9` `EV_P:12` `EQ_LADOS:15` `nuevoEstanque:20` `viaPoner:39` `estanqueBalsas:43` `estanqueAguaEn:49` `estanqueNada:59` `estanqueUsar:72` `estanqueHorda:109` `estanqueFlota:123` `estanqueRuido:128` `estanqueEscucha:139` `estanqueCalle:146` `estanqueAguanta:158` `estanquePaso:172`
+`EQ_:9` `EV_P:12` `EQ_LADOS:15` `nuevoEstanque:20` `viaPoner:39` `estanqueBalsas:43` `estanqueAguaEn:49` `estanqueNada:59` `estanqueUsar:72` `estanqueHorda:110` `estanqueFlota:124` `estanqueRuido:129` `estanqueEscucha:140` `estanqueCalle:147` `estanqueAguanta:159` `estanquePaso:173`
 
 ## js/juego/llegadas.js — 2 KB, 26 líneas
 _las entradas que sirven ahora; si las están mirando todas, la que queda más lejos de la gente_
@@ -1183,9 +1185,13 @@ _las entradas que sirven ahora; si las están mirando todas, la que queda más l
 _on: solo en el Maipú real, y no en un duelo · de: id de quien lo guía_
 `RSC_:10` `rescLugar:21` `rescGuia:29` `rescUsar:31` `rescLanza:47` `rescLlama:52` `rescOla:53` `rescLibre:72` `rescDecide:78` `rescTrae:88` `rescSigue:93` `rescPaso:121`
 
-## js/juego/zonas.js — 6 KB, 83 líneas
+## js/juego/zonas.js — 6 KB, 89 líneas
 _cuántas misiones de la zona valen por cumplidas: las de un nivel que ya se tenía (partidas de antes) también_
-`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaPaso:66` `zonasGuardadas:82`
+`ZON_:8` `zonaPide:17` `zonaLugar:25` `zonaOla:37` `zonaSigue:41` `zonaLlama:43` `zonaUsar:48` `zonaCumplida:65` `zonaPaso:72` `zonasGuardadas:88`
+
+## js/juego/piezas.js — 6 KB, 85 líneas
+_la pieza del paso en curso, con su estado; null si el paso no es de traer_
+`PZA_:8` `pzNace:15` `pzLugar:21` `pzCae:28` `pzUsar:30` `pzAnda:46` `pzGuardado:61` `pzFaltan:71` `pzAhora:73` `PZ_PRUEBA:84`
 
 ## js/juego/zonas-uso.js — 3 KB, 43 líneas
 _lo guardado con el alijo, sin nada que no valga_
@@ -1207,9 +1213,9 @@ _f: s que llevan en la calle · prox: a los cuántos sale el que viene · bolsa:
 _el que toca ahora; null si faltan condiciones o ya no queda ninguno_
 `VOL_:8` `pendLugar:15` `pendSaca:20` `pendUsar:26` `pendPaso:46`
 
-## js/juego/tablero.js — 13 KB, 120 líneas
+## js/juego/tablero.js — 14 KB, 122 líneas
 _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, y ahí empieza (cazEmpieza, cace_
-`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabLinea:60` `tabFiltro:69` `tabSenal:77` `tabCaceria:86` `tabPend:94` `tableroUsar:113`
+`TAB_:7` `tabTorre:10` `tabConductor:18` `tabRescate:28` `TAB_ZONA:35` `tabZona:36` `tabEncargo:48` `tabEstanque:53` `tabLinea:60` `tabFiltro:69` `tabSenal:79` `tabCaceria:88` `tabPend:96` `tableroUsar:115`
 
 ## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
@@ -1223,13 +1229,17 @@ _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que hab�
 _para que nada se trabe la primera vez: se preparan durante la cinemática, bajo el suelo_
 `LANZA:6` `lanzaArma:7` `LANZA_HACE:16` `lanzaPrepara:23` `lanzaMano:26` `lanzaTramo:31` `LANZA_VUELA:32` `LANZA_CAE:40` `LANZA_QUEDA:53`
 
-## js/juego/filtro.js — 13 KB, 164 líneas
+## js/juego/filtro.js — 13 KB, 169 líneas
 _g: lo guardado. Quien estaba abajo al cerrar el juego vuelve a encontrarla_
-`FIL_:8` `nuevoFiltro:10` `filReja:21` `FIL_RASTRO:24` `filUsar:32` `filLimpia:47` `filNace:48` `filPuebla:49` `filLlegan:55` `filDecide:60` `filFuria:61` `filPaso:64` `filCalma:89` `FIL_HACE:113` `filPiensa:138` `filPrepara:144`
+`FIL_:8` `nuevoFiltro:10` `filReja:21` `FIL_RASTRO:24` `filUsar:32` `filLimpia:46` `filNace:47` `filPuebla:48` `filLlegan:54` `filDecide:59` `filFuria:60` `filPaso:63` `filCalma:89` `FIL_HACE:118` `filPiensa:143` `filPrepara:149`
 
-## js/juego/linea.js — 18 KB, 232 líneas
+## js/juego/filtro-plaza.js — 9 KB, 125 líneas
+_las del rastro que quedan dentro de su plaza_
+`FPZ:22` `FPZ_BENG:24` `fpzLuz:36` `fpzUsar:38` `fpzLlegan:57` `fpzTrae:64` `fpzSuelta:68` `fpzGolpe:70` `fpzLleva:76` `fpzBengalas:84` `fpzPaso:93` `misHora:113`
+
+## js/juego/linea.js — 18 KB, 227 líneas
 _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, desde el principio_
-`LIN_:36` `LIN_ON:37` `nuevaLinea:40` `LIN_ESCALA:52` `LIN_LEJOS:62` `linUsar:65` `linLlegan:87` `linTrae:96` `linLimpia:108` `linGolpe:110` `linLleva:117` `linCaza:136` `linPaso:143` `linCorte:164` `linPica:185` `linUne:186` `linPelea:197` `linAguanta:203` `conPruebaLinea:223` `linPaga:226` `linHora:228`
+`LIN_:36` `LIN_ON:37` `nuevaLinea:40` `LIN_ESCALA:52` `LIN_LEJOS:62` `linUsar:65` `linLlegan:87` `linTrae:96` `linLimpia:108` `linGolpe:110` `linLleva:117` `linCaza:136` `linPaso:143` `linCorte:164` `linPica:185` `linUne:186` `linPelea:197` `linAguanta:203` `conPruebaLinea:223` `linPaga:226`
 
 ## js/juego/senal.js — 17 KB, 196 líneas
 _g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, con la conexión adelantada_
@@ -1316,9 +1326,9 @@ _cubierto: con techo encima, o parado en algo más alto que una terraza_
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
 `CR_:9` `ZA_RED:14` `redServidor:16` `redMundoNuevo:30` `redEnMundo:35` `redDanoTope:46` `redGolpesValidos:51` `redZonasValidas:55` `redZonasVer:59` `redPasoEnemigos:65` `redPremio:99` `redVer:111` `ZR_PASO:131` `redGolpe:133` `redRuido:141` `redTiro:143` `redAdjuntar:150` `redVida:163` `redEnemigosEstado:173` `redQuitar:228` `redAtaque:230` `updZombisRed:244`
 
-## js/core/camara.js — 25 KB, 340 líneas
+## js/core/camara.js — 25 KB, 341 líneas
 _pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso_
-`miraMuro:6` `animarCuerpo:8` `animate:43` `updFpArma:57` `setFP:77` `bajoTecho:89` `inInterior:94` `CARR:102` `carreraCamara:103` `orbita:123` `updCamera:128` `updUse:200` `SMK:222` `mkSmoke:223` `SPL:233` `mkSplash:234` `MST:248` `mkMist:249` `updFX:263` `updAmbient:276`
+`miraMuro:6` `animarCuerpo:8` `animate:43` `updFpArma:57` `setFP:77` `bajoTecho:89` `inInterior:94` `CARR:102` `carreraCamara:103` `orbita:123` `updCamera:128` `updUse:200` `SMK:223` `mkSmoke:224` `SPL:234` `mkSplash:235` `MST:249` `mkMist:250` `updFX:264` `updAmbient:277`
 
 ## js/juego/puertas-vista.js — 22 KB, 350 líneas
 _acumula caras con normal, veta y color; "veta" 1 = fibra vertical (montantes), 0 = horizontal (travesaños)_
@@ -1380,9 +1390,9 @@ _d: lo que se ve {j, e, ci, de, n, op, texto, T: s que quedan en pantalla} · vo
 _guarda n de una cosa: la saca de la mochila y la pone en el alijo. Devuelve cuántas_
 `alijoMeter:7` `alijoDescargar:21` `alijoSacar:34` `alijoMejoras:47` `alijoMejorado:56` `alijoAbrir:68` `alijoInstalar:71`
 
-## js/juego/taller-vista.js — 10 KB, 135 líneas
+## js/juego/taller-vista.js — 10 KB, 138 líneas
 _una línea de la lista: qué cuesta (del alijo) y qué hace_
-`tallerPide:5` `tallerLista:21` `oficioLista:30` `bandejaAbre:41` `tallerAbrir:42` `oficioAbrir:43` `tallerSuceso:45` `armRecibe:54` `armaGasta:56` `armaEstado:63` `OFIV:72` `ORON_:73` `oficiosInstalar:75` `oficioRonda:80` `oficioDonde:89` `oficioDice:98` `oficioCharla:101` `oficiosMueve:110` `oficioPon:130`
+`tallerPide:5` `tallerLista:21` `oficioLista:33` `bandejaAbre:44` `tallerAbrir:45` `oficioAbrir:46` `tallerSuceso:48` `armRecibe:57` `armaGasta:59` `armaEstado:66` `OFIV:75` `ORON_:76` `oficiosInstalar:78` `oficioRonda:83` `oficioDonde:92` `oficioDice:101` `oficioCharla:104` `oficiosMueve:113` `oficioPon:133`
 
 ## js/juego/minijuegos-vista.js — 6 KB, 94 líneas
 _titulo: lo que se arregla · alTocar(k): aplica la tecla y devuelve lo que dijo mjTecla · alSoltar(): lo deja a_
@@ -1424,9 +1434,9 @@ _embestida_
 _acabado (jefes-piel.js): el plástico deja pasar la luz de atrás y el pecho se hincha al inhalar_
 `SUD_PIEL:12` `SUDV:13` `SUD_HUESOS:15` `sudarioTrae:23` `sudReparte:34` `sudarioViste:48` `sudarioSuena:65` `sudarioImpacto:85` `sudarioPierde:95` `sudarioAnima:103` `sudNube:114` `SUD_COLOR:125` `sudarioNiebla:126` `sudarioBorra:132` `sudarioCae:135` `sudarioCaidos:140` `sudarioProbar:152`
 
-## js/juego/jefe-sudario-anim.js — 17 KB, 181 líneas
+## js/juego/jefe-sudario-anim.js — 17 KB, 185 líneas
 _m: las dos manos por igual_
-`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:45` `sudGuion:51` `sudMuestra:72` `SUD_PASO:80` `sudApoyos:81` `sudPisa:109` `sudLlega:117` `sudMueve:130`
+`SUD_N:10` `SUD_T:11` `SUD_POSE:12` `SUD_TRAS:48` `sudGuion:54` `sudMuestra:76` `SUD_PASO:84` `sudApoyos:85` `sudPisa:113` `sudLlega:121` `sudMueve:134`
 
 ## js/juego/manos-jefes.js — 15 KB, 156 líneas
 _dir y dorso: hacia dónde caen los dedos y mira el dorso en reposo (los del modelo del cuerpo; s: 1 derecha, -1_
@@ -1545,9 +1555,13 @@ _"" como siempre · oscuro: sin zapata, solo la fogata · claro: hubo trato, pre
 _dos coches de la Línea 5 con el frente hacia +z y el origen en el centro del primero. Cada material es una sol_
 `CON:6` `conMat:11` `conTrenArma:16` `conTrenLuz:57` `conductorEmpezar:60` `conductorGuardar:69` `conViaja:71` `conductorInstalar:78` `conHace:110` `conRed:115` `conSuceso:122` `conPaga:145` `conCuerpo:153` `conPon:157` `conGente:163` `conBoca:183` `updConductor:195` `conTren:223`
 
-## js/juego/zonas-vista.js — 8 KB, 110 líneas
+## js/juego/zonas-vista.js — 8 KB, 111 líneas
 _lo que hay en un punto de una misión, con su luz ámbar; oculto hasta que toque. Lo usan también los pendientes_
 `ZONV:5` `zonaHace:7` `zonaPunto:12` `zonasInstalar:20` `zonaDuerme:36` `zonaSuceso:41` `zonaEntrega:63` `zonaLinea:65` `zonaLineas:71` `zonaFaltan:82` `zonaMapa:86` `updZonasPM:94`
+
+## js/juego/piezas-vista.js — 5 KB, 70 líneas
+_lo que va en las manos: la malla cuelga "baja" m más abajo para que no tape la cara_
+`PZV:5` `piezaMalla:8` `pzMano:13` `pzBulto:17` `pzSoltar:19` `pzToma:20` `piezasInstalar:21` `pzSuceso:41` `pzMarcas:51` `updTraidas:59`
 
 ## js/juego/pendientes-vista.js — 6 KB, 71 líneas
 _un rombo; en el mapa grande, con el nombre_
@@ -1609,9 +1623,13 @@ _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arras
 _candado_
 `KIMV:6` `kimInstalar:7` `kimMira:22`
 
-## js/juego/filtro-vista.js — 17 KB, 182 líneas
-_al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
-`FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `FIL_VOTO:40` `filVotoPanel:44` `filtroInstalar:53` `filRejaArma:64` `filBengala:72` `filArma:77` `filRespira:94` `filDeslava:99` `FIL_POSE:106` `FIL_ACC:114` `filAnima:115` `filBorra:135` `filCuerpoFuera:136` `filCae:138` `filCaidos:139` `updFiltro:143` `filLejana:173`
+## js/juego/filtro-plaza-vista.js — 9 KB, 101 líneas
+_a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén: la última quedó en blanco_
+`FPV:5` `FPV_LISTA:7` `fpvSuceso:10` `fpvInstalar:30` `fpvHoja:39` `fpvLee:58` `fpvPoses:67` `updFiltroPlaza:79` `FPV_I:89` `fpvPinta:90` `fpvLuz:96`
+
+## js/juego/filtro-vista.js — 18 KB, 187 líneas
+_la radio de ella todavía guarda la orden_
+`FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `filRadio:40` `FIL_VOTO:43` `filVotoPanel:47` `filtroInstalar:56` `filRejaArma:68` `filBengala:76` `filArma:81` `filRespira:98` `filDeslava:103` `FIL_POSE:110` `FIL_ACC:121` `filAnima:122` `filBorra:142` `filCuerpoFuera:143` `filCae:145` `filCaidos:146` `updFiltro:150` `filLejana:178`
 
 ## js/juego/senal-vista.js — 25 KB, 218 líneas
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_

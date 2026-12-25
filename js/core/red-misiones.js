@@ -4,10 +4,10 @@
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
    Se carga también en el navegador (MISR y misionCarga los usa redPaso). Script clásico: el orden de carga de index.html importa. */
 "use strict";
-const MISR={torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null,linea:null,senal:null,caceria:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
+const MISR={zona:null,torre:null,estanque:null,zonas:null,conductor:null,intro:null,filtro:null,linea:null,senal:null,caceria:null}; // las de la sala que se está simulando (en el navegador, las de mi partida)
 const MIS_={cerca:1.8,alto:2.6,margen:6,cola:24,premio:130}; // m de holgura · m de altura · s de más para el minijuego · acciones en cola · m para recibir el premio
 const misId=j=>j.id<0?0:j.id; // en el navegador el jugador propio se llama 0 en las reglas
-const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j));
+const misionCarga=j=>!!MISR.torre&&MISR.torre.cargas.has(misId(j))||!!pzLleva(j);
 
 /* ================= Servidor ================= */
 const MIS_CAJAS=[]; // las barricadas son las mismas cajas para todas las salas: antes de simular una se ponen como ella las tiene
@@ -42,7 +42,7 @@ function misionesNuevas(g){
 // deja el mapa como lo tiene esta sala. Va antes de mover a sus jugadores
 function misionesPoner(w,dt){
   const m=w.mis;
-  MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
+  MISR.zona=m.zona;MISR.torre=m.torre;MISR.estanque=m.estanque;MISR.zonas=w.zonas;MISR.conductor=m.conductor;MISR.intro=m.intro;MISR.filtro=m.filtro;MISR.linea=m.linea;MISR.senal=m.senal;MISR.caceria=m.caceria;conCajas(m.conductor);trenCajas(m.conductor,w.alijo);viaPoner(m.estanque);filReja(m.filtro);
   for(const c of m.torre.accesos)avzCaja(m.torre,c);
   avzAscCaja(m.torre);
   avanzadaSegura(m.torre);
@@ -114,15 +114,15 @@ function redPasoMisiones(w,js,dt){
     conAbre(m.conductor,m.filtro);
     ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    linAbre(m.linea,m.estanque,w.alijo);ev.linea.push(...linPaso(m.linea,dt,js));linHora(w,m.linea);
+    linAbre(m.linea,m.estanque,w.alijo);ev.linea.push(...linPaso(m.linea,dt,js));
     for(const e of ev.linea)if(e.t==="hecha"){linPaga(w.alijo,e.id);e.xp={};for(const j of js){e.xp[j.id]=LIN_.xp;if(sumarXP(j.prog,LIN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    filAbre(m.filtro,m.torre,m.estanque,m.linea);ev.filtro.push(...filPaso(m.filtro,dt,js));
+    filAbre(m.filtro,m.torre,m.estanque,m.linea);ev.filtro.push(...filPaso(m.filtro,dt,js));misHora(w);
     for(const e of ev.filtro)if(e.t==="dice"){e.xp={};for(const j of js){e.xp[j.id]=FIL_.xp;if(sumarXP(j.prog,FIL_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     senAbre(m.senal,m.filtro,m.conductor);ev.senal.push(...senPaso(m.senal,dt,js));
     for(const e of ev.senal)if(e.t==="hecha"){e.xp={};for(const j of js){e.xp[j.id]=SEN_.xp;if(sumarXP(j.prog,SEN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     ev.caceria.push(...cazPaso(m.caceria,dt,js,w.alijo));
     zonaDon(w.alijo,m.conductor.fase);estanqueDon(w.alijo,m.estanque);lineaDon(w.alijo,m.linea);senalDon(w.alijo,m.senal);
-    ev.zona.push(...zonaPaso(m.zona,dt,js),...zonasReloj(m.zona,w.alijo,dt));
+    ev.zona.push(...zonaPaso(m.zona,dt,js,w.alijo),...zonasReloj(m.zona,w.alijo,dt));
     for(const e of ev.zona)if(e.t==="cumple")for(const j of js)if(sumarXP(j.prog,ZON_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén
     if(!w.duelo&&!w.prueba)pendPaso(m.pend,w.alijo,dt,js);
     for(const e of ev.pend)if(e.t==="cierra")for(const j of js)if(sumarXP(j.prog,PEN_.xp))j.st.hp=hpMax(j.prog); // a todos, estén donde estén

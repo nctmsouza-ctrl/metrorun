@@ -2,7 +2,7 @@
    y el paso de simulación de un jugador. Se carga también en Node (sim/cargar-mundo.js): aquí no va nada de pantalla.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const RED_VERSION=94; // subirlo si cambia el formato de los mensajes
+const RED_VERSION=96; // subirlo si cambia el formato de los mensajes
 // vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por una de sus dos ramas: lo que se guarda y viaja por la red es el id de la rama.
 const VOCACIONES=[
   {id:"atleta",nombre:"Atleta",color:"#d9682a",icono:"img/retratos/athlete.jpg",rol:"Velocidad",desc:"Corre más que nadie, embiste y tiende cables para el equipo."},
@@ -63,7 +63,7 @@ function redPasoYa(j,c,dt){
   else if(trepaComando(c[5])){const n=c[5]-TREPA_SUBE,baja=n&1;if(baja||!misionCarga(j))trepaEmpezar(s,baja?-1:1,n>>1);}
   else if(c[5]>=PM_USO){const a=pmDestino(s,c[5]-PM_USO);if(a){pmPoner(s,a);cajasRefugio=s.pm?PMR.cajas:null;}}
   else if(c[5]===EMBESTIDA){if((j.vocacion||prog.voc)==="atleta")cargaSalta(s,c[4]);}
-  else if(c[5]===CUERDA)cuerdaEmpezar(s);
+  else if(c[5]===CUERDA){if(!misionCarga(j))cuerdaEmpezar(s);}
   else if(c[5]===QUIEBRE){if((j.vocacion||prog.voc)==="atleta"&&habTiene("extra",j.prog))quiebreSalta(s,c[4],c[1],c[2]);}
   else if(c[5]&&!s.pm){
     const u=USE[Math.abs(c[5])-1];

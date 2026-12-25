@@ -28,7 +28,7 @@ function redMisiones(mi,me){
     balsa.forEach((y,i)=>{if(Math.abs(e.balsa[i]-y)>0.12)e.balsa[i]=y;}); // se mueven solas al mismo ritmo: solo se corrige si se separan
   }
   if(mi.resc)rescRed(mi.resc);
-  if(mi.zona)Object.assign(ZONV.p,mi.zona);
+  if(mi.zona){if(mi.zona.z?.e===1)mi.zona.z.j=misMio(mi.zona.z.j);Object.assign(ZONV.p,mi.zona);}
   if(mi.pend)Object.assign(PENV.p,mi.pend);
   if(mi.conductor)conRed(mi.conductor);
   if(mi.intro)introRed(mi.intro);
@@ -71,6 +71,6 @@ function updMisionesRed(){
     const b=AVZ.a.cargas.has(o.id),r=EV.e.lleva.has(o.id);
     if(b&&!o.bateria)o.bateria=AVZ.mano();
     if(r&&!o.rodete)o.rodete=EV.mano();
-    cargarBulto(o.K,b?o.bateria:r?o.rodete:null);
+    cargarBulto(o.K,b?o.bateria:r?o.rodete:pzBulto(o));
   }
 }

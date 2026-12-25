@@ -82,6 +82,7 @@ function estanqueUsar(e,j,que,dato){
   if(que==="rodete"){
     if(!estanqueRodete(e))return"ya";
     if(!estanqueVacia(e,1))return"agua";
+    if(pzLleva(j))return"manos";
     e.lleva.add(j.id);return[{t:"carga",j}];
   }
   if(que==="bomba"){

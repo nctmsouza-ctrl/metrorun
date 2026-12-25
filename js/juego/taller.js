@@ -1,5 +1,6 @@
 /* Metrorunners · js/juego/taller.js — reglas del taller de PM-01, del desgaste y las modificaciones de las armas, y del trueque con los sobrevivientes.
    En red las aplica el servidor; jugando sin servidor, las mismas funciones corren aquí. El nivel es de la sala y va con el alijo (A.taller, desde 0).
+   Un arma se repara desarmando otra del alijo: una igual la deja como nueva y un arma rota, a medias (reparaCon).
    Nivel 1: repara, chalecos, herramientas y cuerpo a cuerpo · 2: munición con chatarra y pólvora · 3: mira, cargador ampliado y silenciador.
    Con piezas de jefe (caceria.js), desde el 2: una mejora de arma y una del traje por cada uno. Las del traje quedan en M.t, un bit por mejora (TAL_.trajes).
    Desgaste y modificaciones son de cada jugador por tipo de arma: M = {g:{arma: tiros dados}, m:{arma: [modificaciones]}}; al guardar el arma en el
@@ -66,7 +67,7 @@ function armGuardado(g){
 function tallerGuardado(A,g){
   const {taller,armas,gente,enc,abre,sigue,com}=g||{}; // primero se lee: A y g pueden ser el mismo
   A.taller=Number.isInteger(taller)?clamp(taller,0,TAL_.cuesta.length-1):0;
-  A.com=comGuardado(com);A.armas={};A.enc={};A.abre=zonasGuardadas(abre);A.pend=pendGuardado(g?.pend);zonasUsoGuardado(A,g);
+  A.com=comGuardado(com);A.armas={};A.enc={};A.abre=zonasGuardadas(abre);A.pend=pendGuardado(g?.pend);zonasUsoGuardado(A,g);pzGuardado(A,g);
   if(tableroVale(sigue))A.sigue=sigue;else delete A.sigue; // la misión elegida en el tablero
   for(const id in TAL_.dura){const L=armas?.[id];if(Array.isArray(L)&&L.length&&A.stock[id])A.armas[id]=L.slice(0,A.stock[id]).map(q=>[_armTiros(id,q?.[0]),_armMods(id,q?.[1])]);}
   A.gente=Object.keys(OFI_).filter(o=>Array.isArray(gente)&&gente.includes(o));
@@ -89,8 +90,15 @@ function armTope(j,dt){
 
 /* ---- el banco y los sobrevivientes. A: alijo · js: los de la sala · avisa(e): lo que pasó ---- */
 const hayOficio=(A,o)=>!!A.gente&&A.gente.includes(o);
-const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)*(A&&hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A&&A.lleva==="herramientas"?TAL_.reparaTren:1)*(A&&A.linea?LIN_.fuerte:1)))}); // Nacho, las herramientas del tren (senalDon) y la línea con El Tendido encima (lineaDon) se multiplican
-const reparaApuro=(M,id,A)=>armGasto(M,id)>=TAL_.avisa&&!!CONFIG.armas[id].mun&&(A.stock.scrap||0)<reparaCuesta(M,id,A).scrap; // el juego avisó y no hay con qué: arreglo a la rápida (TAL_.apuro)
+const reparaRinde=A=>Math.min(1,TAL_.repara.rota*(hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A.lleva==="herramientas"?TAL_.reparaTren:1)/(A.linea?LIN_.fuerte:1)); // cuánto arregla un arma rota: Nacho, las herramientas del tren (senalDon) y la línea con El Tendido encima (lineaDon) se multiplican
+// con qué se puede reparar id: [{con: qué se desarma, queda: gasto con que queda}], la mejor primero
+const reparaCon=(M,id,A)=>{const g=armGasto(M,id);return !g?[]:[[id,TAL_.repara.igual],["rota",reparaRinde(A)]].filter(([c])=>A.stock[c]>0).map(([con,k])=>({con,queda:Math.max(0,Math.round((g-k)*100)/100)}));};
+const reparaApuro=(M,id,A)=>armGasto(M,id)>=TAL_.avisa&&!!CONFIG.armas[id].mun&&!reparaCon(M,id,A).length; // el juego avisó y no hay otra que desarmar: arreglo a la rápida (TAL_.apuro)
+// saca una del alijo para desarmarla: de las iguales, la más gastada
+function reparaDesarma(A,c){
+  alijoGasta(A,{[c]:1});const L=A.armas[c];if(!L)return;
+  if(L.length>(A.stock[c]||0))L.splice(L.reduce((m,q,i)=>q[0]>L[m][0]?i:m,0),1);if(!L.length)delete A.armas[c];
+}
 const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
 const modSirve=(A,M,id,m)=>Object.hasOwn(TAL_.mods,m)&&tallerNivel(A)>=TAL_.mods[m].nivel&&TAL_.mods[m].en.includes(id)&&!(M.m[id]||[]).includes(m);
@@ -106,8 +114,11 @@ function tallerUsar(A,j,accion,dato,js,avisa){
   // sacado: si lo guarda en el alijo no se le paga de nuevo. Lo que no le quepa vuelve al alijo. Un arma entregada viene nueva
   const entrega=c=>{for(const [id,n] of Object.entries(c)){A.sacado+=alijoXP(id,n);delete M.g[id];delete M.m[id];avisa({t:"saca",j:j.id,id,n,cart:[]});}};
   if(accion==="repara"){
-    if(banco&&Object.hasOwn(TAL_.dura,p)&&reparaApuro(M,p,A)){M.g[p]=Math.round(TAL_.dura[p]*TAL_.apuro);avisa({t:"repara",j:j.id});}
-    else if(banco&&Object.hasOwn(TAL_.dura,p)&&M.g[p]&&alijoGasta(A,reparaCuesta(M,p,A))){delete M.g[p];avisa({t:"repara",j:j.id});}
+    if(banco&&Object.hasOwn(TAL_.dura,p)){ // dato: "arma:qué se desarma"; sin eso, lo mejor que haya
+      const L=reparaCon(M,p,A),r=q?L.find(k=>k.con===q):L[0];
+      if(r){reparaDesarma(A,r.con);M.g[p]=Math.round(TAL_.dura[p]*r.queda);if(!M.g[p])delete M.g[p];avisa({t:"repara",j:j.id});}
+      else if(reparaApuro(M,p,A)){M.g[p]=Math.round(TAL_.dura[p]*TAL_.apuro);avisa({t:"repara",j:j.id});}
+    }
   }else if(accion==="mod"){
     if(banco&&Object.hasOwn(TAL_.dura,p)&&modSirve(A,M,p,q)&&alijoGasta(A,TAL_.mods[q].cuesta)){M.m[p]=[...(M.m[p]||[]),q];avisa({t:"repara",j:j.id});}
   }else if(accion==="traje"){

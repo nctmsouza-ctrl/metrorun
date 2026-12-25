@@ -35,6 +35,9 @@ const SUD_POSE={};
   D("bAbre",{ca:[0,0.1,-0.03],cr:[-0.05,0.25,0],co:[0,0.2,0],pe:[0.1,0.2,0],cu:[-0.1,-0.4,0],m:[0.95,1.05,-0.1],pl:[0,0],pI:[0.22,0.08],pD:[0.22,-0.1]},"base");
   D("bBaja",{ca:[0,0.4,0],cr:[-0.42,0.1,0],co:[-0.42,0.05,0],pe:[-0.35,0,0],cu:[0.4,0,0],cb:[0.35,0,0],m:[1.25,0.24,0]},"bAbre");
   D("bGira",{cr:[-0.42,0,0.06],co:[-0.42,0,0.04],pe:[-0.35,0,0],m:[1.38,0.24,0],su:1},"bBaja");
+  // rendido: doblado sobre un papel que sostiene con las dos manos, y la cabeza que va de un renglón al otro
+  D("lee",{ca:[0,0.2,-0.02],cr:[-0.24,0,0],co:[-0.24,0,0],pe:[-0.2,0,0],cu:[-0.02,0,0],cb:[-0.16,-0.2,0.12],m:[0.12,0.66,0.92],pl:[0,0],pI:[0.16,0.02],pD:[0.16,-0.1],br:0.55},"base");
+  D("lee2",{cu:[-0.06,0,0],cb:[-0.22,0.22,-0.08],ca:[0.01,0.22,-0.02]},"lee");
   // recibir
   D("dolor",{ca:[0.05,0.16,-0.12],cr:[0.12,0.2,0.1],co:[0.2,0.15,0.08],pe:[0.35,0.2,0.1],cu:[0.3,0,0.2],cb:[0.35,-0.3,0.4],m:[0.12,1.5,0.4],pl:[0,0],br:0.6},"base");
   D("dolor2",{ca:[-0.04,0.24,0.02],cr:[-0.3,-0.15,-0.06],co:[-0.3,-0.1,0],pe:[-0.35,-0.15,-0.1],cu:[-0.2,0,-0.2],cb:[-0.3,0.3,-0.4],m:[0.1,1.15,0.5]},"dolor");
@@ -63,6 +66,7 @@ function sudGuion(a,bajo){
     case"barre":{const T=SUD.dedos.aviso;return[[[0,"base"],[T*0.5,"bAbre","f"],[T*0.97,"bBaja","g"]],t,0.12];}
     case"gira":return[[[0,"bBaja"],[0.12,"bGira"]],t,0.05];
     case"duele":return[[[0,"dolor"],[0.28,"dolor"],[0.6,"dolor2"],[SUD.duele,"base"]],t,0.1];
+    case"lee":{const u=t%5;return[t<2?[[0,"hunde"],[0.5,"asoma","f"],[1.2,"agota"],[2,"lee"]]:[[0,"lee"],[2.2,"lee2"],[4,"lee2"],[5,"lee"]],t<2?t:u,0.1];}
     case"seva":return[[[0,"base"],[0.8,"agota"],[SUD.seva,"hunde"]],t,0.3];
     case"recupera":return[a.antes==="grita"?[[0,G],[0.35,"agota"],[0.7,"agota"],[1.2,"base"]]:SUD_TRAS[a.antes]||[[0,"base"]],t,0.1];
     case"muere":return[[[0,"dolor"],[0.5,"dolor"],[1,"dolor2"],[1.5,"xCae","g"],[1.9,"xCae"],[2.7,"xVacio","g"]],t,0.12];

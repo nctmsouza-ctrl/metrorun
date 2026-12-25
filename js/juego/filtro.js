@@ -1,6 +1,6 @@
-/* Metrorunners · js/juego/filtro.js — reglas de «El filtro prestado»: la llave de la reja del túnel la tiene Elisa, que ahora es una Pesadilla y sigue prendiendo bengalas para mostrar la salida.
+/* Metrorunners · js/juego/filtro.js — reglas de «El filtro prestado»: las bengalas del portón las prende Elisa, que ahora es una Pesadilla y sigue mostrando la salida. Antes de encontrarla: filtro-plaza.js.
      rastro  bengalas en la calle, de donde se la llevaron al subterráneo del Mercado, pasando por la puerta de PM-01
-     abajo   Pesadillas medio ciegas que van donde hay ruido. Alguien se le acerca a Elisa y sostiene la calma mientras los demás frenan lo que llega
+     abajo   Pesadillas medio ciegas que van donde hay ruido. Alguien se le acerca a Elisa de a poco, sin sostener nada, mientras los demás frenan lo que llega
      decide  entregó la llave: la sala vota dejarla ir o detenerla · vuelve: Rubén pregunta qué encontraron · hecha: la reja queda abierta
    No ataca primero a quien lleva su filtro. Si le disparan o hacen ruido cerca avisa, se defiende y se le pasa; si la matan peleando cuenta como detenerla.
    Sin pantalla ni guardado (filtro-vista.js): corre igual en el servidor. Números y lugares, en CONFIG.filtro. Script clásico: el orden de carga de index.html importa. */
@@ -11,12 +11,12 @@ function nuevoFiltro(g){
   g=g&&typeof g==="object"?g:{};
   const lado=FIL_LADOS.includes(g.destino)?g.destino:"",dijo=FIL_DICE.includes(g.dijo)?g.dijo:"";let fase=[2,3,4].includes(g.fase)?g.fase:0;
   if(fase>2&&!lado)fase=2;if(fase===4&&!dijo)fase=3;
-  return{abierta:fase>0,fase,vista:fase>0||g.vista===true,destino:fase>2?lado:"",dijo:fase===4?dijo:"",calma:0,hay:false,traba:false,acc:"ronda",i:0,dir:1,furia:0,susto:0,tras:null,nOla:0,paso:0,solo:0,muerta:false,el:null,malos:[],manos:new Map(),votos:new Map(),votoT:0};
+  return{abierta:fase>0,fase,vista:fase>0||g.vista===true,destino:fase>2?lado:"",dijo:fase===4?dijo:"",calma:0,hay:false,traba:false,acc:"ronda",i:0,dir:1,furia:0,susto:0,tras:null,nOla:0,paso:0,solo:0,muerta:false,el:null,malos:[],votos:new Map(),votoT:0,brusco:false,brT:0,...fpzNueva({...g,fase})};
 }
-const filGuardado=p=>({fase:p.fase===1?0:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo});
-const filFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,calma:Math.floor(p.calma*50)/50,hay:p.hay,traba:p.traba,acc:p.acc,votos:[...p.votos],votoT:Math.ceil(p.votoT)});
+const filGuardado=p=>({fase:p.fase===1?0:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,pl:p.pl===2?1:p.pl});
+const filFoto=p=>({abierta:p.abierta,fase:p.fase,vista:p.vista,destino:p.destino,dijo:p.dijo,calma:Math.floor(p.calma*50)/50,hay:p.hay,traba:p.traba,brusco:p.brusco,acc:p.acc,pl:p.pl,pis:p.pis,apag:p.apag,noche:p.noche,listo:p.pl===3&&p.leT>=FPZ.lee.espera,votos:[...p.votos],votoT:Math.ceil(p.votoT)});
 // se puede hacer con la torre ganada, el agua de vuelta y «La línea» hecha. El que ya había encontrado el rastro, sigue
-const filAbre=(p,t,e,l)=>{p.abierta=TUNEL.on&&(p.fase>0||p.vista||t.fase===2&&t.vencido&&e.fase===3&&(!LIN_ON||l.fase===LIN_F.hecha));};
+const filAbre=(p,t,e,l)=>{p.abierta=TUNEL.on&&(p.fase>0||p.vista||p.pl>0||p.ensayo||t.fase===2&&t.vencido&&e.fase===3&&(!LIN_ON||l.fase===LIN_F.hecha));};
 // la reja del túnel. Es la misma caja para todas las salas
 function filReja(p){const b=TUNEL.reja;if(b){b.y0=p.fase===FIL_F.hecha?-60:0;b.y1=b.y0+CN_.via.alto;}}
 
@@ -30,9 +30,8 @@ const filJunto=(p,j,r=FIL_.calma.r)=>{const e=p.el;return!!e&&filVivo(j)&&Math.h
 
 /* ---- lo que hace cada uno ---- */
 function filUsar(p,j,que,dato){
-  if(que==="suelta"){p.manos.delete(j.id);return null;}
   if(!filVivo(j))return null;
-  if(que==="calma"){if(p.fase===FIL_F.abajo&&filJunto(p,j,FIL_.calma.r+MIS_.cerca))p.manos.set(j.id,1);return null;}
+  if(que==="pisa"||que==="prende"||que==="lista")return fpzUsar(p,j,que,dato);
   if(que==="voto"){
     if(p.fase!==FIL_F.decide||!FIL_LADOS.includes(dato)||p.votos.get(j.id)===dato||!filJunto(p,j,FIL_.calma.r+MIS_.cerca))return null;
     const primero=!p.votos.size;if(primero)p.votoT=FIL_.voto;
@@ -44,7 +43,7 @@ function filUsar(p,j,que,dato){
 }
 
 /* ---- la gente de abajo ---- */
-function filLimpia(p){for(const e of [p.el,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.el=null;p.malos=[];p.manos.clear();Object.assign(p,{calma:0,hay:false,traba:false,acc:"ronda",furia:0,susto:0,nOla:0,i:0,dir:1});}
+function filLimpia(p){for(const e of [p.el,...p.malos])if(e&&enemies.includes(e))removeEnemy(e);p.el=null;p.malos=[];Object.assign(p,{calma:0,hay:false,traba:false,acc:"ronda",furia:0,susto:0,nOla:0,i:0,dir:1});}
 function filNace(p,[k,a,b],lvl){const [x,z]=msMer(a,b),e=spawnZombieAt(k,x,z,{lvl,forzar:true,y:MSU.F});e.leash=70;p.malos.push(e);return e;}
 function filPuebla(p,js){
   const [x,z]=filSale()[0],lvl=conNivel(js);
@@ -57,20 +56,21 @@ function filLlegan(p,n,js){
   for(let i=0;i<n&&L.length;i++){const q=L[i%L.length],e=filNace(p,[q[0],q[1]+(i/L.length|0)*1.6,q[2]],conNivel(js));e.prov=e.alert=14;e.lastX=p.el.x;e.lastZ=p.el.z;}
   return L.length;
 }
-function filDecide(p,id,ev){p.destino=id;p.fase=FIL_F.vuelve;p.votos.clear();p.votoT=0;p.manos.clear();p.hay=p.traba=false;if(p.el){p.acc=id==="ir"?"va":"parar";p.el.eli.t=0;}ev.push({t:"destino",id});}
-function filFuria(p,j){if(p.fase!==FIL_F.abajo)return;p.tras=j||p.tras;p.furia=FIL_.furia.dura;p.calma=Math.min(p.calma,0.2);p.manos.clear();if(!["aviso","defiende","zarpa"].includes(p.acc)&&p.el){p.acc="aviso";p.el.eli.t=0;}}
+function filDecide(p,id,ev){p.destino=id;p.fase=FIL_F.vuelve;p.votos.clear();p.votoT=0;p.hay=p.traba=p.brusco=false;if(p.el){p.acc=id==="ir"?"va":"parar";p.el.eli.t=0;}ev.push({t:"destino",id});}
+function filFuria(p,j){if(p.fase!==FIL_F.abajo)return;p.tras=j||p.tras;p.furia=FIL_.furia.dura;p.calma=Math.min(p.calma,0.2);if(!["aviso","defiende","zarpa"].includes(p.acc)&&p.el){p.acc="aviso";p.el.eli.t=0;}}
 
 /* ---- un paso ---- devuelve lo que pasó */
 function filPaso(p,dt,js){
   const F=FIL_F,ev=[];if(!p.abierta)return ev;
   if(p.fase===F.rastro&&!p.vista&&js.some(j=>!enMetro(j)&&Math.abs(j.st.y)<3&&FIL_RASTRO.some(q=>Math.hypot(q[0]-j.st.x,q[1]-j.st.z)<FIL_.pisa))){p.vista=true;ev.push({t:"rastro"});}
+  fpzPaso(p,dt,js,ev);
   if(p.fase===F.hecha&&!p.el&&!p.malos.length)return ev;
   const D=js.filter(j=>filDentro(j.st)),V=D.filter(filVivo);
   p.solo=D.length?0:p.solo+dt;p.malos=conVivos(p.malos);
   if(p.muerta){p.muerta=false;p.el=null;p.vista=true;ev.push({t:"muere"});filDecide(p,"parar",ev);}
   if(p.el&&!enemies.includes(p.el))p.el=null;
   if(p.solo>FIL_.abandona){if(p.el||p.malos.length)filLimpia(p);if(p.fase===F.abajo)p.fase=F.rastro;return ev;}
-  if(D.length&&!p.el&&p.fase<=F.decide){
+  if(D.length&&!p.el&&p.fase<=F.decide&&p.pl===FIL_P.pasa){
     if(p.fase===F.rastro){p.fase=F.abajo;p.vista=true;ev.push({t:"baja"});}
     for(const e of p.malos)removeEnemy(e);p.malos=[];p.calma=0;p.nOla=0;filPuebla(p,js);
   }
@@ -94,15 +94,20 @@ function filCalma(p,dt,js,V,ev){
     n.fil=true;if(p.sordaT>0||Math.hypot(n.x-e.x,n.z-e.z)>n.r*S.oye)continue;
     p.sordaT=S.rafaga;p.calma=Math.max(0,p.calma-S.baja);if((p.susto+=1)>S.tope-0.6){p.susto=0;filFuria(p,null);}else ev.push({t:"susto"});
   }
-  for(const id of [...p.manos.keys()]){const j=V.find(j=>j.id===id);if(!j||!filJunto(p,j)||filVa(j.st)>C.quieto)p.manos.delete(id);}
-  const brava=p.furia>0;p.hay=!brava&&p.manos.size>0;
+  // no se sostiene nada: basta estar cerca, quieto o a paso lento, y acercarse a medida que ella se deja. Más rápido que eso, se echa atrás
+  let d=99;for(const j of V)if(filJunto(p,j,C.r)&&filVa(j.st)<=C.quieto)d=Math.min(d,Math.hypot(j.st.x-e.x,j.st.z-e.z));
+  const brava=p.furia>0,L=C.r-C.toca;p.hay=!brava&&d<99;
   p.traba=p.hay&&p.malos.some(m=>(m.prov>0||m.alert>0)&&Math.hypot(m.x-e.x,m.z-e.z)<C.traba&&Math.abs(m.y-e.y)<2);
-  if(brava)return;
-  if(p.hay){if(!p.traba)p.calma+=dt/C.seg;}else p.calma=Math.max(0,p.calma-dt/C.seg*C.baja);
+  if(brava){p.brusco=false;return;}
+  const antes=p.brusco;p.brusco=p.hay&&d<C.toca+L*(1-p.calma)-C.margen;
+  if(p.brusco){p.calma=Math.max(0,p.calma-dt/C.seg);if(!antes&&!(p.brT>0)){p.brT=6;ev.push({t:"brusco"});}}
+  else if(p.hay){if(!p.traba&&p.calma<(d<=C.toca+0.35?1:clamp(1-(d-C.toca)/L+C.deja,0,0.97)))p.calma+=dt/C.seg;}
+  else p.calma=Math.max(0,p.calma-dt/C.seg*C.baja);
+  p.brT-=dt;
   if(V.some(j=>filVa(j.st)>C.corre&&filJunto(p,j,6)))p.calma=Math.max(0,p.calma-dt*C.asusta);
   const o=FIL_.olas[p.nOla];
   if(o&&V.length>1&&p.calma>o[0]){p.nOla++;if(filLlegan(p,o[1],js))ev.push({t:"llegan"});}
-  if(p.calma>=1){p.calma=1;p.fase=FIL_F.decide;p.hay=false;p.manos.clear();p.acc="quieta";e.eli.t=0;ev.push({t:"llave"});}
+  if(p.calma>=1){p.calma=1;p.fase=FIL_F.decide;p.hay=false;p.acc="quieta";e.eli.t=0;ev.push({t:"llave"});}
 }
 
 /* ---- Elisa ---- se mueve y pega con lo de las Pesadillas (pesadillas.js), pero no caza: solo hace lo que dice p.acc.
@@ -155,8 +160,8 @@ JEFX.elisa={comun:true,sinPremio:true,prepara:filPrepara,piensa:filPiensa,golpe:
 {
   const base={fase:7,trato:"cambio"},seca={fase:3,destino:"refugio"},rincon=()=>{const [x,z]=msMer(67.5,3.4);return[x,MSU.F+0.05,z,-Math.PI/2];};
   Object.assign(CON_PRUEBA,{
-    elisa:[base,()=>{const q=filBoca();return[q.x,0.2,q.z,-Math.PI/2-0.46];},seca,{vista:true}],"elisa-rastro":[base,()=>{const q=introEn(FIL_.desde-8);return[q.x,groundYAt(q.x,q.z,0.5)+0.05,q.z,introYaw(q.a)];},seca,{}],
-    "elisa-calma":[base,rincon,seca,{vista:true}],"elisa-voto":[base,rincon,seca,{fase:2}],"elisa-ruben":[base,()=>[CONFIG.ruben.x,CONFIG.ruben.y+0.05,CONFIG.ruben.z+1.8,0],seca,{fase:3,destino:"ir"}]});
+    elisa:[base,()=>{const q=filBoca();return[q.x,0.2,q.z,-Math.PI/2-0.46];},seca,{vista:true,pl:4}],"elisa-rastro":[base,()=>{return[50,0.2,-88,0];},seca,{pl:1}],
+    "elisa-calma":[base,rincon,seca,{vista:true,pl:4}],"elisa-voto":[base,rincon,seca,{fase:2}],"elisa-ruben":[base,()=>[CONFIG.ruben.x,CONFIG.ruben.y+0.05,CONFIG.ruben.z+1.8,0],seca,{fase:3,destino:"ir"}]});
   CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 }
 // cómo parte esta misión en los atajos; null en los que no la tocan

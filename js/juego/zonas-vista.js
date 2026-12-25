@@ -2,7 +2,7 @@
    y cómo cambia cada zona de PM-01 al subir de nivel (las piezas las arma metro-niveles.js). Las reglas están en zonas.js: en red las aplica el servidor.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),nombres:{habitaciones:"Habitaciones",anden:"Tren"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
+const ZONV={p:nuevaZona(),g:{},pita:0,d:nuevoDescanso(),nombres:{habitaciones:"Habitaciones",anden:"Tren"},sube:{taller:"El taller"}}; // d: mi descanso · g: "zona:índice:punto" -> {g, luz}
 const zonaDice=(M,frase,urge)=>radio(frase,frase,urge?"#ff5060":"#d8cfae",OFI_[M.de].nombre.toUpperCase());
 function zonaHace(que,id){
   if(enRed){misionPide("zona",que,id);return;}
@@ -27,7 +27,7 @@ function zonasInstalar(){ // una vez, al crear las escenas
   for(const z in ZON_.misiones)ZON_.misiones[z].forEach((M,i)=>M.pasos.forEach((s,n)=>{
     const m=z+":"+i;
     if(s.t==="junta")for(const q of s.que)pon(m+":"+q.id,q,m,n,"toma",q.id,"TOMAR · "+q.nombre);
-    else pon(m+":"+n,s,m,n,"prende",undefined,s.nombre);
+    else if(s.t==="aguanta"){pon(m+":"+n,s,m,n,"prende",undefined,s.nombre);ZONV.g[m+":"+n].queda=!!s.queda;}
   }));
   const D=escenas.get("metro-pm01").interactables,H=ZON_.habitaciones,A=()=>ciclo.alijo;
   for(const [x,z] of H.camas)D.push({x,y:H.y+0.3,z,r:H.r,height:2.5,propia:true,si:()=>ciclo.on&&!red.duelo,fn:zonaDuerme,
@@ -46,7 +46,7 @@ function zonaSuceso(e){
     if(!enRed){inventario.refrescar();cicloGuardar();}
     return;
   }
-  const M=zonaMis(e.m),s=M.pasos;
+  const M=zonaMis(e.m),s=M.pasos;if(pzSuceso(e,M))return;
   if(e.t==="acepta"){sfx("radio");enMetro(players[0])?radioContesta(M.pide,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.pide);toast("MISIÓN · "+M.nombre.toUpperCase(),"#83ffd7",true);}
   else if(e.t==="toma"){
     const P=s.find(q=>q.t==="junta"&&q.que.some(k=>k.id===e.id));sfx("recoge");
@@ -55,7 +55,7 @@ function zonaSuceso(e){
   else if(e.t==="apaga")toast("SE APAGÓ · PRÉNDELO DE NUEVO","#ffb347",true);
   else if(e.t==="listo"){sfx("recoge");zonaDice(M,s.find(q=>q.t==="aguanta").listo);}
   else if(e.t==="cumple"){
-    sfx("recoge");enMetro(players[0])?radioContesta(M.fin,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · YA SE PUEDE MEJORAR LA ZONA","#83ffd7",true);addXP(ZON_.xp);
+    sfx("recoge");enMetro(players[0])?radioContesta(M.fin,"#d8cfae",OFI_[M.de].nombre.toUpperCase()):zonaDice(M,M.fin);toast("MISIÓN CUMPLIDA · +"+ZON_.xp+" XP · "+(M.sube?ZONV.sube[e.m.split(":")[0]].toUpperCase()+" SUBIÓ A NIVEL "+(+e.m.split(":")[1]+2):"YA SE PUEDE MEJORAR LA ZONA"),"#83ffd7",true);addXP(ZON_.xp);
     if(!enRed){inventario.refrescar();cicloGuardar();}
   }
 }
@@ -65,7 +65,7 @@ function zonaEntrega(o){const M=zonaVuelve(ZONV.p);if(!M||M.de!==o)return false;
 function zonaLinea(o){
   const m=zonaPide(ciclo.alijo,o),M=m&&zonaMis(m);if(!M)return null;
   const va=ZONV.p.m===m;
-  return{cost:{},puede:!va,nombre:"Misión · "+M.nombre,nota:va?"En curso: mira el mapa":"Abre el nivel que sigue de su zona",hacer(){closeBackpack();zonaHace("acepta",o);}};
+  return{cost:{},puede:!va,nombre:"Misión · "+M.nombre,nota:va?"En curso: mira el mapa":M.sube?"Al traer lo que pide, su zona sube de nivel":"Abre el nivel que sigue de su zona",hacer(){closeBackpack();zonaHace("acepta",o);}};
 }
 // lo que se agrega arriba en la lista de esa persona: su misión, la mejora de su zona y lo que se le puede pedir
 function zonaLineas(o){
@@ -81,7 +81,7 @@ function zonaLineas(o){
 // los puntos que faltan
 function zonaFaltan(){
   const s=zonaPasoDe(ZONV.p);if(!s)return[];
-  return s.t==="junta"?s.que.filter(q=>!ZONV.p.h[q.id]):[s];
+  return s.t==="trae"?pzMarcas():s.t==="junta"?s.que.filter(q=>!ZONV.p.h[q.id]):[s];
 }
 function zonaMapa(c,X,Z,grande){
   if(red.duelo)return;
@@ -93,12 +93,13 @@ function zonaMapa(c,X,Z,grande){
 // un cuadro (lo llama el bucle)
 function updZonasPM(dt){
   if(!started)return;const p=ZONV.p,t=performance.now()/1000;
-  if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);if(EV.on)estanqueDon(ciclo.alijo,EV.e);lineaDon(ciclo.alijo,LIN.p);senalDon(ciclo.alijo,SEN.p);for(const e of [...zonaPaso(p,dt,players),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
+  if(!enRed&&!paused){zonaDon(ciclo.alijo,CON.p.fase);if(EV.on)estanqueDon(ciclo.alijo,EV.e);lineaDon(ciclo.alijo,LIN.p);senalDon(ciclo.alijo,SEN.p);for(const e of [...zonaPaso(p,dt,players,ciclo.alijo),...zonasReloj(p,ciclo.alijo,dt)])zonaSuceso({...e,mio:true});}
   st.descanso=descansoPaso(ZONV.d,!paused||enRed?dt:0,ciclo.on&&!st.pm);st.filtro=enfFiltro(ciclo.alijo)/(armTraje(ARMI,"tela")?TAL_.tela.filtro:1);
   for(const k in ZONV.g){
-    const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&p.paso<o.paso)&&!(o.id&&p.h[o.id]);o.g.visible=ve;
+    const o=ZONV.g[k],ve=o.m===p.m&&(o.paso===p.paso||o.fin&&(p.paso<o.paso||o.queda&&p.paso===o.paso+1))&&!(o.id&&p.h[o.id]);o.g.visible=ve;
     if(ve)o.luz.visible=o.paso===p.paso&&(p.on?t%0.4<0.2:t%1.2<0.7);
   }
+  updTraidas(t);
   const s=zonaPasoDe(p);
   if(s&&p.on&&!st.pm&&(ZONV.pita-=dt)<0){ZONV.pita=1.6;const v=clamp(1-Math.hypot(st.x-s.x,st.z-s.z)/45,0,1);if(v>0.05)tone(70,58,1.2,"sawtooth",0.035*v);}
   const G=window.ZONAS_NIVEL;if(!G)return;

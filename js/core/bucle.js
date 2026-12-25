@@ -64,7 +64,7 @@ escenas=createSceneManager({
   },
   onSave:saveSession
 });
-alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
+alijoInstalar();oficioInstalar(escenas.get("metro-pm01").interactables);vestidorInstalar();conductorInstalar();enfermeriaInstalar();oficiosInstalar();rescInstalar();zonasInstalar();piezasInstalar();pendInstalar();tableroInstalar();introInstalar();lineaInstalar();kimInstalar();filtroInstalar();senalInstalar();caceriaInstalar();calleInstalar();
 pmInstalar(escenas);
 // deja compilando los materiales de una escena, con el personaje y sus luces adentro. El programa depende de cuántas luces hay: sin ellas se
 // compila todo de nuevo para una cuenta que no existe, y el juego se pega unos 10 s (pasaba al cargar una Pesadilla estando en PM-01)

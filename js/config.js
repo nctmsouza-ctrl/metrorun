@@ -356,14 +356,14 @@ const CONFIG = {
   /* ---- Taller de PM-01 (js/juego/taller.js): repara, fabrica y modifica armas con lo del alijo. Recetas y trueques: {id: cantidad} ---- */
   taller: {
     x: 55, y: -6.45, z: -44.6, r: 2.4, // el banco de trabajo (metro-real.js)
-    cuesta: [null, { rota: 2, herram: 1, scrap: 20 }, { pieza: 1, herram: 1, circuit: 10, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
+    cuesta: [null, null, null], // no se paga: cada nivel sube al traer sus piezas (js/config-piezas.js)
     // tiros o golpes que aguanta cada arma antes de quedar inservible. La que no está (el tubo, los lanzables) no se gasta
     dura: { pistol: 400, subfusil: 800, bombeo: 180, clavadora: 800, fusil: 700, cerrojo: 150,
       machete: 400, hacha: 300, revolver: 250, carabina: 500, ballesta: 160 },
     avisa: 0.8,               // con esta fracción gastada avisa una vez
-    repara: 8,                // chatarra que cuesta reparar una rota; si está menos gastada, en proporción
-    apuro: 0.5,               // arma de fuego rota o ya avisada, y sin chatarra en el alijo: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
-    reparaTren: 0.5,          // por cuánto se multiplica si la sala subió las herramientas al tren (senal.js); se suma a lo de Nacho
+    repara: { igual: 1, rota: 0.5 }, // se repara desarmando otra del alijo: cuánto arregla una del mismo tipo y cuánto un arma rota cualquiera (el botín «rota»)
+    apuro: 0.5,               // arma de fuego rota o ya avisada, y sin otra que desarmar: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
+    reparaTren: 1.5,          // por cuánto se multiplica lo que rinde un arma rota si la sala subió las herramientas al tren (senal.js); se suma a lo de Nacho
     rotaDano: 0.5,            // un arma cuerpo a cuerpo rota pega esto; una de fuego no dispara
     rotaTope: 0.25,           // en red, cuánto del daño máximo creíble acepta el servidor de quien tiene un arma rota en la mano
     // modificaciones, desde el nivel que dice: multiplican el dato del arma. sordo: volumen del tiro
@@ -424,8 +424,8 @@ const CONFIG = {
       cambia: [{ da: { medkit: 1 }, por: { venda: 3 } }, { da: { antidoto: 1 }, por: { antibiot: 2 } }, { da: { venda: 3 }, por: { abrigo: 1 } }],
       encargos: [{ txt: "Antibióticos de City Point", pide: { antibiot: 3 }, da: { antidoto: 1, medkit: 2 }, xp: 180 },
         { txt: "Un portátil con las fichas de Urgencias", pide: { portatil: 1, venda: 4 }, da: { antidoto: 2, medkit: 2 }, xp: 220 }] },
-    // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él reparar cuesta la mitad
-    mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "nacho", traje: 1, repara: 0.5,
+    // Ignacio Painemal, 24, de familia mapuche y criado en El Carmen: arreglaba micros con su tío. Habla rápido y no bota nada. Con él, un arma rota rinde más al reparar
+    mecanico: { nombre: "Nacho", oficio: "mecánico", x: 55.6, y: -6.85, z: -41, giro: 1.57, cuerpo: "nacho", traje: 1, repara: 1.5,
       saluda: "Si suena, tiene arreglo. Si no suena, también, pero sale más chatarra.",
       ronda: [[55.6, -41, 1.57], [54.9, -44, -1.57], [55.2, -48.3, 0], [52.6, -41.3, 1.57]],
       dichos: ["Mi tío arreglaba micros con alambre y fe. Yo tengo alambre.", "No boten nada. Ni el tornillo chueco, ese también sirve.",
@@ -995,7 +995,7 @@ const CONFIG = {
     llegan: [["atrasado", 9, 31], ["apretados", 31, 45], ["manoteo", 58, 45], ["apretados", 18, 20]], olas: [[0.3, 2], [0.65, 3]], lejos: 18, // en grupo: [parte de la calma, cuántas llegan] · a cuántos m de cualquiera, al menos
     miope: { trote: 0.5, camina: 0.3, agachado: 0.2, caza: 0.75 }, // cuánto ven ahí abajo, según cómo ande el más cercano
     pasos: { cada: 0.45, trota: [3.2, 11], corre: [7.6, 20] },     // s entre pisadas · [desde qué m/s, m a los que se oye]. Caminando (Z) no se oye
-    calma: { seg: 18, r: 3.6, quieto: 3, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s manteniendo la tecla · m · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
+    calma: { seg: 20, r: 6.8, toca: 1.35, margen: 2, deja: 0.3, quieto: 2.6, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s hasta que se deja tocar · m: desde dónde escucha, y a cuánto entrega la llave · m que se le puede ganar antes de que se eche atrás · cuánto de más se deja sin que se le acerquen · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
     susto: { oye: 0.35, baja: 0.3, tope: 3, olvida: 9, rafaga: 0.5 }, // parte del ruido del tiro a la que lo siente cerca · cuánta calma quita · tiros seguidos que aguanta · s en que olvida uno · s que una ráfaga cuenta como un tiro
     furia: { aviso: 1.3, dura: 10 }, mira: 7,                      // s · m a los que se queda mirando a alguien
     elisa: { vida: 7, anda: 0.75, vel: 3.7, giro: 4, llega: 1.8, dano: 1.4, zarpa: 0.75, pausa: 1.5, prende: 3.4 },

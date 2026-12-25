@@ -195,7 +195,7 @@ const DLG_PRUEBA={ // qué: [dónde, cómo deja el alijo]
   "osvaldo-tijera":[_dlgEn(0),_dlgCon(45,{cura:"soledad",pedido:1},{tij:1})],
   "osvaldo-ximena":[_dlgEn(2),_dlgCon(40,{pedido:1,sabe:1})],
   "osvaldo-aliado":[_dlgEn(0),_dlgCon(80,{pedido:1,ali:1},{tij:2})],
-  "osvaldo-deuda":[_dlgEn(0),_dlgCon(0,{debe:1,roto:1})]};
+  "osvaldo-deuda":[_dlgEn(0),_dlgCon(0,{debe:1,roto:1})],...PZ_PRUEBA};
 for(const q in DLG_PRUEBA)CON_PRUEBA[q]=[null,DLG_PRUEBA[q][0]];
 CON_PRUEBAS.splice(0,CON_PRUEBAS.length,...Object.keys(CON_PRUEBA));
 const conPruebaHora=que=>DLG_PRUEBA[que]?12:null;
