@@ -111,8 +111,8 @@ Object.assign(PESP,{ovillo:{mancha:1.1,largoM:1.2,raiz:"raiz",pecho:"pecho",zanc
 /* ---- lo que avisa el lugar ---- nada pintado: salta polvo donde va a pegar */
 function oviAvisos(e,a,m){
   const C=PES_T.ovillo;if(SIN_DIBUJO)return;
-  if(a.acc==="rueda"){if(m.cho!==undefined&&m.cho!==a.x[1]){for(let i=0;i<4;i++)puff(e.x,e.y+0.3+i*0.25,e.z,8,0x9a9284,3,1.2,2.4,0.8);pesOye(e,"topon",1.4);sacude(e,10,0.4);}m.cho=a.x[1];
-    if((m.polT=(m.polT||0)-e.zm.dt_)<=0){m.polT=0.05;puff(e.x-m.vx*0.05,e.y+0.06,e.z-m.vz*0.05,3,0x8c8478,1.6,0.7,1.2,0.6);}if((m.rodT=(m.rodT||0)-e.zm.dt_)<=0){m.rodT=0.26;pesOye(e,"rodar",0.9);}}else m.cho=undefined;
+  if(a.acc==="rueda"){if(m.cho!==undefined&&m.cho!==a.x[1]){for(let i=0;i<4;i++)puff(e.x,e.y+0.3+i*0.25,e.z,2,0x9a9284,3,0.8,3,0.5);pesOye(e,"topon",1.4);sacude(e,10,0.4);}m.cho=a.x[1];
+    if((m.polT=(m.polT||0)-e.zm.dt_)<=0){m.polT=0.08;puff(e.x-m.vx*0.05,e.y+0.06,e.z-m.vz*0.05,1,0x8c8478,1.2,0.3,2,0.4);}if((m.rodT=(m.rodT||0)-e.zm.dt_)<=0){m.rodT=0.26;pesOye(e,"rodar",0.9);}}else m.cho=undefined;
   if(a.x[0]&&a.acc==="anda"&&Math.hypot(m.vx,m.vz)>0.8&&(m.rodT=(m.rodT||0)-e.zm.dt_)<=0){m.rodT=0.4;pesOye(e,"rodar",0.5);}
   if(m.botN&&m.botN!==a.n&&m.botA){m.botA=0;for(let i=0;i<14;i++){const g=i*0.449;puff(e.x+Math.cos(g)*0.7,e.y+0.06,e.z+Math.sin(g)*0.7,2,0x9a9284,3.4,0.6,2,0.55);}pesOye(e,"derrumbe",0.8);sacude(e,12,0.75);}
   if(a.acc==="bota"){m.botN=a.n;m.botA=1;}
