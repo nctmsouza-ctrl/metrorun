@@ -103,8 +103,8 @@ const ariCarga=a=>ARI.martinete.aviso*(a.vr===1?ARI.grietas.carga:1); // aviso d
 function ariPuertas(e,st,a,wind){const C=ARI.puertas;ZA.puertas(e,{x:st.x+st.vx*C.adelanta,z:st.z+st.vz*C.adelanta,a,len:C.largo,sep:C.sep,wind,cierra:C.cierra,dmg:ariDano(e,C.dano)});}
 
 Object.assign(ARI_HACE,{
-  tercer(e,j,ang,R){const C=ARI.rieles;e.ari.sueloT=JEF.suelo.espera;arietePoner(e,"rieles");jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa",C.aviso/R+C.entre);},
-  temblor(e,j,ang,R){const C=ARI.puertas;e.ari.dos=1;arietePoner(e,"puertas");jefRacimo(e,ariDano(e,JEF.racimo.dano),0xff7a3a,"martillazo",C.aviso/R+C.cierra*0.9);},
+  tercer(e,j,ang,R){const C=ARI.rieles;e.ari.sueloT=JEF.suelo.espera;arietePoner(e,"rieles");jefSuelo(e,ariDano(e,JEF.suelo.dano),"chispa",C.aviso/R+C.entre);},
+  temblor(e,j,ang,R){const C=ARI.puertas;e.ari.dos=1;arietePoner(e,"puertas");jefRacimo(e,ariDano(e,JEF.racimo.dano),"martillazo",C.aviso/R+C.cierra*0.9);},
   rieles(e,j,ang,R){const C=ARI.rieles;arietePoner(e,"rieles");ZA.rieles(e,{x:e.x,z:e.z,a:ang,n:e.ari.fase>1?7:5,abre:C.abre,len:C.largo,w:C.ancho,wind:C.aviso/R,entre:C.entre,dmg:ariDano(e,C.dano)});},
   puertas(e,j,ang,R){e.ari.dos=0;arietePoner(e,"puertas");ariPuertas(e,j.st,ang+(simRnd()<0.5?0:Math.PI/2),ARI.puertas.aviso/R);}
 });

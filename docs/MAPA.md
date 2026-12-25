@@ -857,9 +857,9 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 8 KB, 112 líneas
+## js/juego/zataques.js — 7 KB, 102 líneas
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
-`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:67` `later:98` `update:101` `clear:103` `busy:104`
+`hazBlando:10` `mesh:25` `kill:26` `hit:33` `SEEN:34` `hint:35` `add:36` `onda:39` `rayo:57` `later:88` `update:91` `clear:93` `busy:94`
 
 ## js/juego/particulas.js — 5 KB, 66 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
@@ -1059,9 +1059,9 @@ _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 24 KB, 376 líneas
+## js/juego/jefe-ariete.js — 23 KB, 367 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:167` `ariPaso:175` `ariBarre:182` `ariEncara:188` `ariCamina:193` `arieteNube:217` `arieteAire:219` `ariElige:221` `ariEmpieza:237` `ariLanza:250` `ariLlama:258` `ariArrolla:267` `arietePiensa:276` `arieteVer:359` `arieteRecibe:369`
+`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:158` `ariPaso:166` `ariBarre:173` `ariEncara:179` `ariCamina:184` `arieteNube:208` `arieteAire:210` `ariElige:212` `ariEmpieza:228` `ariLanza:241` `ariLlama:249` `ariArrolla:258` `arietePiensa:267` `arieteVer:350` `arieteRecibe:360`
 
 ## js/juego/jefe-ariete-ataques.js — 12 KB, 206 líneas
 _agarre: solo la marca_
@@ -1075,13 +1075,13 @@ _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, g
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
 `SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:54` `sudCabe:56` `sudLugar:58` `sudarioLlega:64` `sudarioNace:67` `sudarioModelo:73` `sudarioPrepara:74` `sudPoner:78` `SUD_CARA:83` `SUD_PUNTOS:84` `sudFrente:86` `sudarioApunta:87` `sudarioParte:100` `sudarioGolpe:108` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
 
-## js/juego/jefe-tendido.js — 35 KB, 447 líneas
+## js/juego/jefe-tendido.js — 34 KB, 447 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
 `JEFX:15` `jefxAire:17` `jefxNoche:18` `jefxVer:19` `jefxRecibe:20` `TEN:42` `TEN_ACC:43` `TEN_SOLO:44` `TEN_CUERPO:47` `TEN_PEGADO:48` `TEN_T:51` `tenTechos:52` `TEN_N:68` `tenLado:71` `tenLadoLibre:73` `tenEnMuro:79` `tenCuerpo:84` `tenBase:91` `tendidoNoche:99` `tendidoLlega:109` `tendidoNace:124` `tendidoModelo:129` `tendidoPrepara:130` `tenPoner:135` `tenTramo:137` `tenAvanzaTramo:138` `tenInclina:146` `TEN_PUNTOS:156` `tenArriba:159` `tendidoApunta:160` `tendidoParte:176` `tendidoGolpe:185` `tenRecarga:197` `tenDerriba:199` `tenCamino:234` `tenSaltoEntre:240` `tenRutaA:241` `tenTechoCerca:252` `tenTechoSalto:259` `tenSigue:265` `tenVe:304` `tenElige:305` `tenEmpieza:320` `tenAgarra:327` `tenBoca:334` `tenLleva:337` `tenSuelta:341` `tenBlanco:347` `tenVeDesde:349` `tenDePared:351` `tendidoPiensa:355` `tendidoVer:426` `tendidoRecibe:436`
 
-## js/juego/jefe-tendido-rayos.js — 14 KB, 175 líneas
+## js/juego/jefe-tendido-rayos.js — 15 KB, 177 líneas
 _qué tan cargado está (0 a 1): la estática le levanta el pelo y deja ver la cara. Lo usan las reglas (daño a la_
-`tenCarga:22` `POSTE:41` `tenPiso:101` `tenLibre:103` `tenSobre:105` `tenRueda:110` `TEN_EMPIEZA:115` `TEN_SIGUE:131` `tenOnda:168` `tenVivo:170`
+`tenCarga:22` `POSTE:40` `tenPiso:103` `tenLibre:105` `tenSobre:107` `tenRueda:112` `TEN_EMPIEZA:117` `TEN_SIGUE:133` `tenOnda:170` `tenVivo:172`
 
 ## js/juego/jefe-ahogado.js — 27 KB, 320 líneas
 _en el Maipú real: la avenida al sur de la oficina del agua. zona: hasta donde persigue; al norte parte la del _

@@ -210,7 +210,7 @@ function sudarioPiensa(e,dt){
       break;
     }
     case"disuelve":if(a.t>=SUD.salta.disuelve){const q=sudReaparece(e,L);e.x=q.x;e.z=q.z;if(q.j)e.g.rotation.y=-Math.atan2(q.j.st.z-q.z,q.j.st.x-q.x)-Math.PI/2;sudPoner(e,"oculto");}break;
-    case"oculto":if(a.t>=SUD.salta.oculto){sudPoner(e,"surge");if(a.fase>1)jefSuelo(e,ariDano(e,JEF.suelo.dano),0xb9c48a,"gas",SUD.salta.surge);}break;
+    case"oculto":if(a.t>=SUD.salta.oculto){sudPoner(e,"surge");if(a.fase>1)jefSuelo(e,ariDano(e,JEF.suelo.dano),"gas",SUD.salta.surge);}break;
     case"surge":if(j)ariEncara(e,Math.atan2(st.z-e.z,st.x-e.x),SUD.giro,dt);if(a.t>=SUD.salta.surge){a.salta=SUD.salta.cada/jefRitmo(e,a.fase);a.terco=0;a.pausa=0.5;sudPoner(e,"anda");}break;
     case"recoge":{
       ariEncara(e,a.dir,3,dt);if(a.t<SUD.mano.aviso)break;
@@ -231,7 +231,7 @@ function sudarioPiensa(e,dt){
     }
     case"inhala":ariEncara(e,a.dir,2,dt);if(a.t>=SUD.coro.aviso)sudPoner(e,"grita");break;
     case"grita":{
-      if(a.llora&&a.dos<a.fase&&a.t>=a.dos*JEF.racimo.cada*0.8){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),0xd8e0b0,"chapoteo");}
+      if(a.llora&&a.dos<a.fase&&a.t>=a.dos*JEF.racimo.cada*0.8){a.dos++;jefRacimo(e,ariDano(e,JEF.racimo.dano),"chapoteo");}
       if(a.t<SUD.coro.dura)break;
       if(!a.llora&&a.fase>2&&!a.rep&&j){a.rep=1;a.dir=Math.atan2(st.z-e.z,st.x-e.x);sudCoro(e,!a.alto);break;} // el segundo grito va a la otra altura
       sudPoner(e,"recupera");break;

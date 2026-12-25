@@ -159,7 +159,7 @@ PES_HACE.horapunta={
   },
   vomita(e,a,dt,C){
     pesQuieta(e,dt);
-    if(a.caen){if(a.dos<a.fase&&a.t>=C.vomita*0.4+a.dos*JEF.racimo.cada){a.dos++;jefRacimo(e,pesDano(e,C.caen),0xffb45c,"escombro");}if(a.t>=C.vomita*0.4+a.fase*JEF.racimo.cada)horTermina(e,a,C);return 0;}
+    if(a.caen){if(a.dos<a.fase&&a.t>=C.vomita*0.4+a.dos*JEF.racimo.cada){a.dos++;jefRacimo(e,pesDano(e,C.caen),"escombro");}if(a.t>=C.vomita*0.4+a.fase*JEF.racimo.cada)horTermina(e,a,C);return 0;}
     if(a.t>=C.vomita*0.7&&!a.ya){a.ya=1;a.baja=C.cadaBaja;horBaja(e,C);}
     if(a.t>=C.vomita)pesListo(e);return 0;
   },

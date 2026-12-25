@@ -50,11 +50,11 @@ function jefOtro(e,j,r=JEF.cerca){
 // piso bajo el jugador, aunque vaya saltando
 function jefPiso(st){if(st.onGround!==false)return st.y;const d=rayHit(qBoxes(st.x-0.3,st.x+0.3,st.z-0.3,st.z+0.3),st.x,st.y+0.3,st.z,0,-1,0,0,60);return d<59?st.y+0.3-d:groundYAt(st.x,st.z);}
 // dmg: daño ya ajustado al nivel del jefe
-function jefRacimo(e,dmg,col,son,wind=JEF.racimo.aviso){
+function jefRacimo(e,dmg,son,wind=JEF.racimo.aviso){
   const C=JEF.racimo,donde=jefCerca(e,C.alcance).map(j=>({x:red2(j.st.x+j.st.vx*0.3),y:red2(jefPiso(j.st)),z:red2(j.st.z+j.st.vz*0.3)}));
-  if(donde.length)ZA.racimo(e,{donde,r:C.radio,wind,dmg,junta:C.junta,tope:C.tope,col,son});
+  if(donde.length)ZA.racimo(e,{donde,r:C.radio,wind,dmg,junta:C.junta,tope:C.tope,son});
 }
-function jefSuelo(e,dmg,col,son,wind=JEF.suelo.aviso,y=groundYAt(e.x,e.z)){const C=JEF.suelo;ZA.suelo(e,{x:red2(e.x),y,z:red2(e.z),r:C.radio,wind,dura:C.dura,cada:C.cada,alto:C.alto,dmg,col,son});}
+function jefSuelo(e,dmg,son,wind=JEF.suelo.aviso,y=groundYAt(e.x,e.z)){const C=JEF.suelo;ZA.suelo(e,{x:red2(e.x),y,z:red2(e.z),r:C.radio,wind,dura:C.dura,cada:C.cada,alto:C.alto,dmg,son});}
 
 {
   const {add,hit,pd}=ZA._;

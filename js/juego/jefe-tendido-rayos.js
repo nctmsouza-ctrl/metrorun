@@ -33,66 +33,68 @@ function tenCarga(a){
 }
 const tenCorta=e=>!enemies.includes(e)||e.ten.acc==="chispazo"||e.ten.acc==="derriba"; // le pegaron en la cara o le rompieron un borne a media carga
 
-/* ---- marcas y golpes ---- */
+/* ---- avisos y golpes ---- */
 {
-  const {add,mesh,marker,kill,hit,pd,G,Y}=ZA._,LUZ=0x9ad8ff;
+  const {add,kill,hit,pd,Y}=ZA._;
   const suena=(k,x,z,v)=>{if(!SIN_DIBUJO)arieteOye(k,x,z,v);};
-  const sube=(M,y)=>{for(const m of M)m.position.y=y+Y;return M;};
-  const POSTE=new THREE.CylinderGeometry(0.16,0.2,1,10).translate(0,0.5,0);
-  // una barra de luz de p a q (marcas y corriente)
-  const barra=(m,p,q,y,g)=>{const dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz);m.position.set((p[0]+q[0])/2,y,(p[1]+q[1])/2);m.rotation.y=-Math.atan2(dz,dx);m.scale.set(Math.max(0.01,L),g,g);};
+  const POSTE=new THREE.CylinderGeometry(0.16,0.2,1,10).translate(0,0.5,0),MADERA=new THREE.MeshLambertMaterial({color:0x4a3c30});
+  const HP={},hilo=(n,...o)=>SIN_DIBUJO?null:(HP[n]=HP[n]||Array.from({length:n},()=>new THREE.Vector3()),scene.add(o=tenHilo(n,...o)),o),bota=m=>{if(m){scene.remove(m);m.geometry.dispose();m.material.dispose();}};
+  // tiende el hilo m de p a q a la altura y: baja: cuánto cuelga al medio · salta: cuánto se quiebra la corriente
+  const tiende=(m,n,p,q,y,r,baja,salta)=>{const P=HP[n];let h=0;for(let i=0;i<n;i++){const u=i/(n-1),z=i&&i<n-1?salta:0,g=()=>(Math.random()-0.5)*z;h=(h+g()*1.6)*0.8;P[i].set(lerp(p[0],q[0],u)+g()*0.4+h*0.5,y-baja*4*u*(1-u)+g()*0.5+h,lerp(p[1],q[1],u)+g()*0.4+h*0.5);}m.pon(P,r);};
   // cable vivo: golpea al caer en toda la franja y después pica al que lo pisa
   ZA.vivo=(e,o)=>{
     const c=Math.cos(o.a),s=Math.sin(o.a),P=[];
     for(let i=0;i<=12;i++){const d=o.len*i/12,l=Math.sin(i*1.9+o.a*3)*0.32*(i%12?1:0);P.push(new THREE.Vector3(o.x+c*d-s*l,(o.y||0)+Y,o.z+s*d+c*l));}
-    const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P),36,0.07,5),M=[mesh(geo,0x0c0b0e,1),mesh(G.box,LUZ,0.2,true)],pica=new Map();let ya=false;
-    M[1].position.set(o.x+c*o.len/2,(o.y||0)+Y,o.z+s*o.len/2);M[1].rotation.y=-o.a;M[1].scale.set(o.len,0.03,o.w*2);
+    const cur=new THREE.CatmullRomCurve3(P),geo=new THREE.TubeGeometry(cur,36,0.07,7),M=new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0x17151a,specular:0x6a7076,shininess:40,transparent:true})),R=hilo(44,0xa9c8dc,true),R0=R&&cur.getPoints(43),S=avpBanda({x:o.x,z:o.z,y:o.y||0,a:o.a,len:o.len,w:o.w,vela:0,chispa:1,luz:AVPQ.fria}),pica=new Map();let ya=false;scene.add(M);
     return add({vivo:e,fin:P[12],step(){
-      if(this.t>=o.dura)return false;const f=clamp((o.dura-this.t)/0.5,0,1);M[0].material.opacity=f;M[1].material.opacity=f*(0.16+(SIN_DIBUJO?0:Math.random()*0.3));
-      if(!SIN_DIBUJO&&Math.random()<0.6){const p=P[Math.random()*13|0];puff(p.x,p.y+0.1,p.z,2,0xcfeaff,2.5,2.5,10,0.2);if(Math.random()<0.12)suena("chispa",p.x,p.z,0.5);}
+      if(this.t>=o.dura)return false;const f=clamp((o.dura-this.t)/0.5,0,1);M.material.opacity=f;S.paso(0.8*f);
+      if(R){const g=()=>(Math.random()-0.5)*0.16,Q=HP[44];let h=0;for(let i=0;i<44;i++){h=(h+g())*0.8;Q[i].set(R0[i].x-s*h+g()*0.3,R0[i].y+0.1+Math.abs(h)*0.6,R0[i].z+c*h+g()*0.3);}R.pon(Q,0.008+0.009*Math.random());R.material.opacity=f*(Math.random()<0.25?0.25:1);} // la corriente le corre por encima
+      if(!SIN_DIBUJO&&Math.random()<0.6){const p=P[Math.random()*13|0];puff(p.x,p.y+0.1,p.z,2,0xffe0b0,2.5,2.5,10,0.2,CHISPA);if(Math.random()<0.12)suena("chispa",p.x,p.z,0.5);}
       for(const j of players){
         const st=j.st,dx=st.x-o.x,dz=st.z-o.z,q=dx*c+dz*s,l=Math.abs(dz*c-dx*s),alto=st.y-(o.y||0);
         if(q<0||q>o.len||l>(ya?o.w:o.ancho)+0.2||Math.abs(alto)>(ya?0.45:1.2)||this.t<(pica.get(j)||0))continue;
         if(hit(ya?o.pica:o.dmg,j,o.x+c*q,o.z+s*q,o.y||0)){pica.set(j,this.t+o.cada);st.vx+=(l>0.02?Math.sign(dz*c-dx*s):1)*-s*3;st.vz+=(l>0.02?Math.sign(dz*c-dx*s):1)*c*3;}
       }
       ya=true;return true;
-    },end(){for(const m of M)kill(m);geo.dispose();}});
+    },end(){kill(M);S.fin();geo.dispose();bota(R);}});
   };
-  // una estacada: el círculo se llena y cae la pata. o.pata: 1 (derecha), 3 (izquierda) o -1 (las dos), la lee la vista
+  // una estacada: crece la sombra de la mano y cae. o.pata: 1 (derecha), 3 (izquierda) o -1 (las dos), la lee la vista
   ZA.estaca=(e,o)=>{
-    const M=sube(marker(o.x,o.z,o.r,0xffb070),o.y||0);
+    const S=avpCirculo({x:o.x,z:o.z,y:o.y||0,r:o.r,cae:1,grieta:0,luz:0});
     return add({estaca:e,o,step(){
-      if(tenCorta(e))return false;const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.08+0.35*k*k;M[1].scale.setScalar(o.r*(1.35-0.35*k));
+      if(tenCorta(e))return false;S.paso(this.t/o.wind);
       if(this.t<o.wind)return true;
-      if(!this.ya){this.ya=true;for(const m of M)m.material.opacity=0;suena("martillazo",o.x,o.z,o.pata<0?1.4:0.8);suena("madera",o.x,o.z,1.2);puff(o.x,(o.y||0)+0.2,o.z,o.pata<0?30:14,0x8a8578,5,4);
+      if(!this.ya){this.ya=true;S.pega();suena("martillazo",o.x,o.z,o.pata<0?1.4:0.8);suena("madera",o.x,o.z,1.2);puff(o.x,(o.y||0)+0.2,o.z,o.pata<0?30:14,0x8a8578,5,4);
         for(const j of players){const d=pd(j,o.x,o.z)||1;if(d>o.r+0.2||Math.abs(j.st.y-(o.y||0))>2.2||!hit(o.dmg,j,o.x,o.z,o.y||0))continue;j.st.vx+=(j.st.x-o.x)/d*o.push;j.st.vz+=(j.st.z-o.z)/d*o.push;}}
       return this.t<o.wind+0.25; // la pata queda clavada un momento
-    },end(){for(const m of M)kill(m);}});
+    },end(){S.fin();}});
   };
   // postes: caen, se tiran los cables y la corriente va del borde al medio (y vuelve, si o.vuelve)
   ZA.postes=(e,o)=>{
     const n=o.n,V=[],cos=Math.cos(Math.PI/n),C=[],ya=[new Set(),new Set()],y=o.y||0;
     for(let i=0;i<n;i++){const b=o.a+i*Math.PI*2/n;V.push([o.x+Math.cos(b)*o.R,o.z+Math.sin(b)*o.R]);}
-    const M=V.map(p=>sube(marker(p[0],p[1],o.r,LUZ),y)),T=V.map(p=>{const m=mesh(POSTE,0x3b2f26,1);m.position.set(p[0],y+30,p[1]);m.scale.y=5;m.visible=false;return m;});
-    for(let i=0;i<n;i++)C.push([mesh(G.box,LUZ,0,true),mesh(G.box,LUZ,0,true),mesh(G.box,0xffffff,0,true)]); // cable de arriba, resplandor y filo de abajo
+    const S=V.map(p=>avpCirculo({x:p[0],z:p[1],y,r:o.r,cae:1,grieta:0,luz:0})),T=V.map(p=>{const m=new THREE.Mesh(POSTE,MADERA);m.castShadow=true;scene.add(m);m.position.set(p[0],y+30,p[1]);m.scale.y=5;m.visible=false;return m;});
+    for(let i=0;i<n;i++)C.push([hilo(12,0x0c0b0e,false,6),hilo(44,0xa9c8dc,true),null]); // el cable de poste a poste, la corriente a ras de piso y, desde que caen, la gravilla que levanta
     let cayo=false;const T1=o.wind,T2=T1+o.carga,T3=T2+o.cierra,T4=o.vuelve?T3+0.35+o.cierra:T3;
     return add({postes:e,step(){
       const t=this.t;if(t<T2&&tenCorta(e))return false;
       const cae=clamp((t-T1+0.35)/0.35,0,1);T.forEach((m,i)=>{m.visible=cae>0;m.position.y=y+30*(1-cae*cae)-0.15-(t>T4?(t-T4)*5:0);});
-      if(t<T1){const k=t/T1;for(const m of M){m[0].material.opacity=0.08+0.3*k;m[1].scale.setScalar(o.r*(1.3-0.3*k));}return true;}
-      if(!cayo){cayo=true;for(const m of M)for(const q of m)q.material.opacity=0;
+      if(t<T1){for(const q of S)q.paso(t/T1);return true;}
+      if(!cayo){cayo=true;for(const q of S)q.pega();for(const c of C)c[2]=avpFila({y,alto:0.55});
         V.forEach(p=>{puff(p[0],y+0.3,p[1],16,0x8a8578,5,4);suena("martillazo",p[0],p[1],0.9);for(const j of players){const d=pd(j,p[0],p[1])||1;if(d<o.r&&Math.abs(j.st.y-y)<3&&hit(o.poste,j,p[0],p[1],y)){j.st.vx+=(j.st.x-p[0])/d*6;j.st.vz+=(j.st.z-p[1])/d*6;}}});suena("chispa",o.x,o.z,1.2);}
       // k: 1 en el borde, 0 en el medio
       let k=1,fase=-1;if(t>=T2&&t<T3){k=1-(t-T2)/o.cierra;fase=0;}else if(t>=T3&&t<T4){k=clamp((t-T3-0.35)/o.cierra,0,1);fase=k>0?1:-1;}
       const viva=fase>=0,f=viva?1:t<T2?0.25+0.35*(t-T1)/o.carga*(SIN_DIBUJO?1:0.6+Math.random()*0.4):0,fin=t>T4?Math.max(0,1-(t-T4)*3):1;
       for(let i=0;i<n;i++){const p=V[i],q=V[(i+1)%n],a=[o.x+(p[0]-o.x)*k,o.z+(p[1]-o.z)*k],b=[o.x+(q[0]-o.x)*k,o.z+(q[1]-o.z)*k];
-        barra(C[i][0],p,q,y+4.3,0.07);C[i][0].material.opacity=0.6*fin;barra(C[i][1],a,b,y+0.4,viva?0.6:0.25);C[i][1].material.opacity=0.35*f*fin;barra(C[i][2],a,b,y+0.4,viva?0.12:0.05);C[i][2].material.opacity=0.95*f*fin;
-        if(!SIN_DIBUJO&&viva&&Math.random()<0.5){const u=Math.random();puff(lerp(a[0],b[0],u),y+0.4,lerp(a[1],b[1],u),1,0xcfeaff,2,2,10,0.2);}}
+        if(SIN_DIBUJO)continue;
+        C[i][2].paso(a[0],a[1],Math.atan2(b[1]-a[1],b[0]-a[0]),Math.hypot(b[0]-a[0],b[1]-a[1]),f*fin);
+        if(t<=T4){tiende(C[i][0],12,p,q,y+4.4,0.045,0.7,0);tiende(C[i][1],44,a,b,y+0.34,viva?0.012+0.01*Math.random():0.007,0,viva?0.2:0.07);C[i][1].material.opacity=f;}else C[i][0].visible=C[i][1].visible=false;
+        if(viva&&Math.random()<0.5){const u=Math.random();puff(lerp(a[0],b[0],u),y+0.4,lerp(a[1],b[1],u),2,0xffe0b0,2,2,10,0.2,CHISPA);}}
       if(viva){if(!SIN_DIBUJO&&Math.random()<0.1)suena("chispa",o.x,o.z,0.8);
         for(const j of players){if(ya[fase].has(j))continue;const st=j.st,dx=st.x-o.x,dz=st.z-o.z;let m=-9;for(let i=0;i<n;i++){const b=o.a+(i+0.5)*Math.PI*2/n;m=Math.max(m,dx*Math.cos(b)+dz*Math.sin(b));}
           if(Math.abs(m-k*o.R*cos)>0.5||Math.abs(st.y-y)>o.alto||!hit(o.dmg,j))continue;ya[fase].add(j);if(st.hp>0)st.vy=Math.max(st.vy,4);}}
       return t<T4+0.6;
-    },end(){for(const m of M)m.forEach(kill);T.forEach(kill);for(const m of C)m.forEach(kill);}});
+    },end(){for(const q of S)q.fin();for(const m of T)scene.remove(m);for(const c of C){bota(c[0]);bota(c[1]);if(c[2])c[2].fin();}}});
   };
 }
 
@@ -123,7 +125,7 @@ const TEN_EMPIEZA={
     ZA.postes(e,{x,z,y:tenPiso(st),a:g,n,R:C.lejos,r:C.radio,wind:C.junta+C.cae,carga:C.carga,cierra:C.cierra,vuelve:ariVariante(a,"postes",2)===1,alto:C.alto,poste:ariDano(e,C.danoPoste),dmg:ariDano(e,C.dano)});
     a.dir=Math.atan2(z-a.B.z,x-a.B.x);tenPoner(e,"postes");
   },
-  piso(e,j){const a=e.ten,B=a.B;a.dir=Math.atan2(j.st.z-B.z,j.st.x-B.x);a.piso=true;a.sueloT=JEF.suelo.espera;jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa",JEF.suelo.aviso,B.y);tenPoner(e,"pisa");},
+  piso(e,j){const a=e.ten,B=a.B;a.dir=Math.atan2(j.st.z-B.z,j.st.x-B.x);a.piso=true;a.sueloT=JEF.suelo.espera;jefSuelo(e,ariDano(e,JEF.suelo.dano),"chispa",JEF.suelo.aviso,B.y);tenPoner(e,"pisa");},
   estaca(e,j){const a=e.ten;a.dir=Math.atan2(j.st.z-a.B.z,j.st.x-a.B.x);a.dos=0;ariVariante(a,"estaca",2);tenPoner(e,"estaca");}
 };
 
@@ -144,7 +146,7 @@ const TEN_SIGUE={
     const pone=(C2,pata,k)=>{if(!j)return;const st=j.st;let x=st.x+st.vx*k-a.B.x,z=st.z+st.vz*k-a.B.z;const d=Math.hypot(x,z)||1,q=clamp(d,2.5,C.alcance)/d;ZA.estaca(e,{x:a.B.x+x*q,z:a.B.z+z*q,y:a.B.y,r:C2.radio,wind:C2.aviso,pata,dmg:ariDano(e,C2.dano),push:C.empuje});a.gx=a.B.x+x*q;a.gz=a.B.z+z*q;};
     if(a.dos<n&&a.t>=a.dos*C.cada){pone(C,a.dos%2?3:1,a.dos%2?0.35:0.15);a.dos++;}
     else if(a.vr===1&&a.dos===n&&a.t>=n*C.cada){a.dos++;pone(D,-1,0.2);}
-    if(a.t>=ult){if(a.vr===1&&a.dos===n+1){a.dos++;ZA.onda(a.gx,a.gz,{col:0x9ad8ff,max:C.max,v:C.vel,dmg:ariDano(e,TEN.caida.dano),h:0.5,y:a.B.y});}if(a.t>=ult+0.3)tenPoner(e,"recupera");}
+    if(a.t>=ult){if(a.vr===1&&a.dos===n+1){a.dos++;ZA.onda(a.gx,a.gz,{max:C.max,v:C.vel,dmg:ariDano(e,TEN.caida.dano),h:0.5,y:a.B.y});}if(a.t>=ult+0.3)tenPoner(e,"recupera");}
   },
   vivo(e){if(e.ten.t>=0.7)tenPoner(e,"recupera");},
   rebota(e,dt){TEN_SIGUE.salta(e,dt);},
@@ -155,7 +157,7 @@ const TEN_SIGUE={
   cae(e){
     const a=e.ten;if(!tenAvanzaTramo(e))return;
     a.calle=simRR(...TEN.calle);a.arriba=1;tenPoner(e,"golpe");
-    if(a.vr===1){const C=TEN.caida;ZA.onda(a.B.x,a.B.z,{col:0x9ad8ff,max:C.max,v:C.vel,dmg:ariDano(e,C.dano),h:C.alto});}
+    if(a.vr===1){const C=TEN.caida;ZA.onda(a.B.x,a.B.z,{max:C.max,v:C.vel,dmg:ariDano(e,C.dano),h:C.alto});}
   },
   golpe(e,dt,j){
     const a=e.ten,C=TEN.rebote;
@@ -165,7 +167,7 @@ const TEN_SIGUE={
   pisa(e){const a=e.ten;if(a.t>=TEN.descarga.aviso){a.dos=0;if(a.piso)a.dos=1;else tenOnda(e);tenPoner(e,"descarga");}},
   descarga(e){const a=e.ten;if(a.furia&&!a.dos&&a.t>=0.75){a.dos=1;tenOnda(e);}if(a.t>=(a.furia?1.5:0.9))tenPoner(e,"recupera");}
 };
-function tenOnda(e){const C=TEN.descarga,B=e.ten.B;ZA.onda(B.x,B.z,{col:0x9ad8ff,max:C.radio,v:C.vel,dmg:ariDano(e,C.dano),h:0.5,y:B.y});}
+function tenOnda(e){const C=TEN.descarga,B=e.ten.B;ZA.onda(B.x,B.z,{max:C.radio,v:C.vel,dmg:ariDano(e,C.dano),h:0.5,y:B.y});}
 // el cable que no agarró a nadie, o el que nunca quiso agarrar, queda vivo en el suelo
 function tenVivo(e,st){
   const a=e.ten,C=TEN.vivo,o=tenOjo(e),viejos=ZA.lista.filter(q=>q.vivo===e);if(viejos.length>=C.max)viejos[0].t=1e3;
