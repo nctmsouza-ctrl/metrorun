@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/bestias.js — La Zancuda y El Portón en el juego: viven en el Templo y rondan alrededor, siempre. No salen de ahí ni aparecen por horario.
      ronda    las dos dan vueltas al Templo por el mismo anillo (BES_RONDA), una frente a la otra; paran, miran, hacen un gesto y siguen. Lejos de todos solo se lleva la cuenta de dónde van
      pelea    una se despierta si alguien se le acerca o le dispara; la otra se queda al otro lado, mirando. Si todos se van, caen o se esconden, vuelve a su ronda y se cura
-     nunca    durante la intro no existen. En «Señal» (la antena y la carrera) rondan, pero no pelean ni pisan a nadie
+     nunca    durante la intro no existen. En «Señal» no pelean ni pisan a nadie: cuando se prende la antena dejan la ronda y van a mirarla (besVa, senLlama)
      red      el servidor lleva la que manda (ciega) y a cada jugador le manda dónde va y qué hizo (besVer); su PC mueve otra igual con eso (bestias-vista.js). Jugando solo pasa por el mismo camino
    Cómo caminan: bestia-marcha.js y bestia-cuerpos.js. Cómo pelean: bestia-pelea.js y bestia-ataques.js. Por dónde: bestias-suelo.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -63,6 +63,7 @@ function besSigue(e){const P=e.bes.P;e.prov=0;e.bes.sinNadie=e.bes.techo=0;P.obj
 function besRonda(e,dt){
   const S=besSala(),{P,b,ronda:R}=e.bes,c=besCerca(b.x,b.z),o=enemies.find(q=>q!==e&&q.bes&&q.hp>0),m={avance:0,giro:0};S.u[e.jx]=c.u;
   if(e.hp<e.max){e.hp=Math.min(e.max,e.hp+e.max*BEC.cura*dt);P.vida=e.hp;if(e.hp>=e.max){P.fase=1;e.bes.balas=e.hp;for(const k in P.codos)P.codos[k]={v:e.max*P.C.codo,roto:false};}}
+  const V=senLlama(e.jx);if(V)return besVa(e,V,m);
   // a quién mira: al más cercano que tenga a la vista
   let j=null,d=165;for(const q of P.js){const l=P.dist(q);if(q.hp>0&&l<d&&!BES_CAMPO.tapia(b.x,b.z,q.x,q.z)){d=l;j=q;}}
   R.t-=dt;let av=1;
@@ -71,6 +72,12 @@ function besRonda(e,dt){
   if(R.t<=0){R.para=!R.para;R.t=simRR(...(R.para?BEC.para:BEC.camina));if(R.para)b.gesto(e.jx==="zancuda"?(simRnd()<0.6?"asoma":"grita"):simRnd()<0.6?"abre":"aplasta");}
   P.mira=j&&(R.para||d<110)?j:null;if(R.para)return m;
   const q=besEn(c.u+(c.d>14?14:26)),a=P.ang({x:q[0],z:q[1]});m.giro=clamp(-a*2.4,-1.5,1.5);m.avance=Math.abs(a)>1.3?0.2:av*(Math.abs(a)>0.7?0.6:1);m.prisa=1.5;return m;
+}
+// la llama la antena: sigue el anillo por el lado más corto, se sale de él cerca del lugar y se queda de cara a la torre, mirando a quien está arriba
+function besVa(e,V,m){
+  const {P,b,ronda:R}=e.bes,A=SEN_.antena,c=besCerca(b.x,b.z),f=besGiro(V.u-c.u),d=Math.hypot(V.x-b.x,V.z-b.z),llego=d<9||R.llego&&d<18;R.llego=llego;R.t=0;P.mira={x:A.x,y:A.y,z:A.z};
+  if(llego){m.giro=clamp(-P.ang(A)*1.6,-1.2,1.2);return m;}
+  const q=Math.abs(f)>34?besEn(c.u+Math.sign(f)*26):[V.x,V.z],a=P.ang({x:q[0],z:q[1]});m.giro=clamp(-a*2.4,-1.5,1.5);m.avance=Math.abs(a)>1.3?0.2:1.35*(Math.abs(a)>0.7?0.6:1);m.prisa=1.5;return m;
 }
 // se despierta contra j
 function besAtaca(e,j){

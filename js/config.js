@@ -1014,7 +1014,12 @@ const CONFIG = {
     suben: [[-784, 59.4, 18.5], [-785, 59.4, 41.5], [-785, 59.4, 18], [-788, 59.4, 42]], arriba: ["atrasado", "manoteo", "atrasado"], // por los dos torreones: solo las que caben por las puertas
     quienes: ["apretados", "atrasado", "manoteo", "apretados"],  // en la calle
     olas: [[0.12, 2], [0.45, 3], [0.78, 3]], porJugador: 1, pierden: 14, // [parte de la conexión, cuántas] · s de una que no encuentra por dónde llegar
-    sudario: { x: -738, z: 8 }, plaza: [["apretados", -728, 56], ["atrasado", -736, 60], ["apretados", -722, 62], ["atrasado", -748, 4], ["apretados", -728, 2]], // las que se juntan abajo
+    // con la señal ya afuera: s que dura en sus manos antes de quemarse · antes: s en que todavía no cuenta soltarla (se oye la voz y a Rubén pedir más) · suelta: s sin nadie para que valga como soltada
+    // frases: en qué s pide otra vez · tanda: s entre las que suben, cuántas y cuántas a la vez como mucho
+    aguanta: { dura: 78, antes: 10, suelta: 1.6, frases: [17, 30, 40, 54, 66], tanda: 13, suben: 2, tope: 5 },
+    bestias: { lados: [[-706, 69], [-706, -11]] },               // dónde se paran a mirar la antena, a los dos lados de la explanada
+    piedra: { hasta: 330, aviso: 2.1, radio: 2.8, dano: 17, lado: 6.5 }, manada: { atras: 24, cada: 16, fin: 150 }, // en la carrera: lo que tiran las dos, hasta qué m · a cuántos m por detrás sale La Jauría, s entre una y otra, m antes del final en que ya no viene
+    plaza: [["apretados", -728, 56], ["atrasado", -736, 60], ["apretados", -722, 62], ["atrasado", -748, 4], ["apretados", -728, 2]], // las que se juntan abajo
     ataca: { espera: 6, cada: [5.5, 4] }, tope: 900, cura: 10,   // s antes del primer ataque · s entre uno y otro, al partir y al llegar · s para llegar · vida que devuelve cada flecha
     grupos: { delante: 60, porJugador: 0.7, conLuz: 1, lista: [[95, 3], [185, 4, "elisa"], [275, 3], [365, 3], [475, 3, "agua"], [600, 3], [690, 3, "avenida"]] }, // [m de la ruta, cuántas, tramo]
     elisa: { u: 185, ve: 45, marca: 24, lado: 0.8 },              // m antes en que se la ve · en que se corre a marcar el paso

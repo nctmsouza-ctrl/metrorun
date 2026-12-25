@@ -25,7 +25,7 @@ const _laA=new THREE.Vector3(),_laB=new THREE.Vector3(),_laQ=new THREE.Quaternio
 // de dónde sale: la mano, la boca o el halo de quien lo tira
 function lanzaMano(e,v){
   const K=e.zm&&e.zm.K,o=!K?null:e.ari?K.armL&&K.armL.wr:e.aho?K.h&&K.h.head:e.ten?K.halo:e.pes&&K.h?K.h[horLugar(e.pes.x[0])[0]?"wrR":"wrL"]:null;
-  if(o)o.getWorldPosition(v);else v.set(e.x,(e.y||0)+(e.air||0)+4,e.z);return v;
+  if(o)o.getWorldPosition(v);else v.set(e.x,(e.y||0)+(e.air||0)+(e.bes?34:4),e.z);return v;
 }
 // una vara de luz entre dos puntos del mismo grupo
 function lanzaTramo(o,a,b,w){o.position.copy(a).add(b).multiplyScalar(0.5);_laB.copy(b).sub(a);const l=_laB.length()||0.01;o.quaternion.copy(_laQ.setFromUnitVectors(_laY,_laB.divideScalar(l)));o.scale.set(w,l,w);}

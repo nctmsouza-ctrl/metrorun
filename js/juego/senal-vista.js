@@ -1,9 +1,10 @@
 /* Metrorunners · js/juego/senal-vista.js — «Señal» en pantalla: el cable de Ariel desde la explanada hasta el mirador del Templo, su antena a medio conectar, la señal que se oye cortada,
    lo que cambia en la calle de la carrera según lo decidido antes, la carga del tren y las credenciales en el gancho vacío. Reglas en senal.js; atajos en CON_PRUEBA.
    La señal nunca dice un lugar: la estación final no está decidida. El tren queda listo y no parte.
+   Quien sostiene la antena tira de un tensor de cable. Cuando lo suelta, la antena sigue de pie y prendida: no lo necesitaba.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const SEN={p:nuevaSenal(),g:null,mano:null,manda:0,fase:-1,abrio:false,caidas:0,cart:false,lleno:false,pide:0,pita:0,eli:null,luz:false};
+const SEN={p:nuevaSenal(),g:null,mano:null,manda:0,fase:-1,abrio:false,caidas:0,cart:false,lleno:false,pide:0,pita:0,eli:null,luz:false,poses:new Map(),t:0,viento:0,Q:new Map()};
 senMis=()=>({torre:AVZ.a,conductor:CON.p,estanque:EV.e,filtro:FIL.p});
 // por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles
 const SEN_CABLE=[
@@ -27,7 +28,7 @@ function senHace(que,dato){
   if(enRed){misionPide("senal",que,dato);return;}
   const r=senUsar(SEN.p,players[0],que,dato);if(r)senSuceso({...r,mio:true});
 }
-function senRed(r){const p=SEN.p,{votos,va,caidas,...q}=r;Object.assign(p,q);p.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));p.va=new Set(va.map(misMio));p.hui.caidas=new Map(caidas.map(([id,n])=>[misMio(id),n]));}
+function senRed(r){const p=SEN.p,{votos,va,caidas,man,...q}=r;Object.assign(p,q);p.manos=new Map(man.map(id=>[misMio(id),1]));p.votos=new Map(votos.map(([id,k])=>[misMio(id),k]));p.va=new Set(va.map(misMio));p.hui.caidas=new Map(caidas.map(([id,n])=>[misMio(id),n]));}
 const senMia=()=>SEN.p.va.has(players[0].id);
 
 /* ---- lo que pasó ---- */
@@ -37,9 +38,11 @@ function senSuceso(e){
   switch(e.t){
     case"llega":D("cable");conductorGuardar();break;
     case"enciende":sfx("chispa",{v:0.8});D("enciende",true);break;
-    case"coro":senCoro();break;
-    case"suben":D("suben",true);break;
-    case"senal":senSuena();conductorGuardar();break;
+    case"suben":if(!e.mas)D("suben",true);break;
+    case"salio":senSuena();break;
+    case"pide":if(e.n===1)senEco();else D("mas"+e.n,true);break;
+    case"senal":senTermina(e.fin);conductorGuardar();break;
+    case"manada":D("manada");break;
     case"alguien":D("alguien",true);break;
     case"marca":D("marca",true);break;
     case"agua":sfx("chapoteo",{v:0.9});D("agua",true);break;
@@ -50,17 +53,63 @@ function senSuceso(e){
     case"sube":{sfx("clang");const Q=e.id==="remedios"?["mecanico","Si se les para a medio camino, golpeen la bomba dos veces. Es lo que haría yo."]:["medica","Entonces que nadie se enferme. Les anoto las dosis en un papel."];
       if(oficioEsta(Q[0]))oficioDice(Q[0],Q[1]);D("cuelga",true);conductorGuardar();break;}
     case"cuelga":sfx("recoge");if(!e.mio&&enRed)toast(misNombre(e.j)+" COLGÓ SU CREDENCIAL","#e8dcc0",true);conductorGuardar();break;
-    case"hecha":sfx("recoge");addXP(enRed?e.xp||0:SEN_.xp);D("fin",true);donDice("Está listo y prendido. Cuando sepan a dónde, me avisan.");conductorGuardar();break;
+    case"hecha":sfx("recoge");addXP(enRed?e.xp||0:SEN_.xp);D(p.fin==="agota"?"fin_agota":"fin",true);donDice("Está listo y prendido. Cuando sepan a dónde, me avisan.");conductorGuardar();break;
   }
   if(INT.g?.tabPinta)introNotas();
 }
-// El Sudario, desde abajo: más fuerte mientras más cerca
-function senCoro(){const Q=SEN_.sudario,v=clamp(1.15-Math.hypot(st.x-Q.x,st.y,st.z-Q.z)/130,0.15,1);if(enMetro(players[0]))return;sfx("ruge",{v:0.9*v});st.shake=Math.max(st.shake||0,0.12*v);}
 // la señal: una voz que entra y se corta. No dice dónde está
 function senSuena(){
   if(enMetro(players[0]))return;
   [0,420,700,1500,1900,2600].forEach((ms,i)=>setTimeout(()=>{_noiseBurst(0.25+0.1*(i%3),1500+i*240,"bandpass",2.2,0.09,900);tone(320+60*(i%4),250+40*i,0.16,"sawtooth",0.012);},ms));
-  introRadio(SEN_ROTA,"#cfe8d8","SEÑAL");setTimeout(()=>{if(senCorre()){rubenDice("se_corran",true);senCoro();}},4300);
+  introRadio(SEN_ROTA,"#cfe8d8","SEÑAL");setTimeout(()=>{if(SEN.p.agu>0)rubenDice("se_salio",true);},4300);
+}
+// lo que contesta es la orden vieja de Rubén, que todavía anda dando vueltas
+function senEco(){
+  if(enMetro(players[0]))return;[0,600,1300,2300].forEach((ms,i)=>setTimeout(()=>_noiseBurst(0.35,1300+i*160,"bandpass",2.4,0.08,800),ms));
+  radio("","...un poco más... aguanta un poco más... un poco más...","#c9b48a","SEÑAL");
+}
+// se acaba el pito y queda el viento; recién después habla Rubén
+function senTermina(fin){
+  // lo que alcanzó a pedir y no se ha oído, ya no se oye: en cuanto la sueltan se queda callado
+  RADIO.cola=RADIO.cola.filter(q=>q.quien!=="RUBÉN"&&q.quien!=="SEÑAL");if(RADIO.va&&(RADIO.va.quien==="RUBÉN"||RADIO.va.quien==="SEÑAL"))radioAbrir(null);
+  if(enMetro(players[0]))return;
+  if(fin==="agota"){const A=SEN_.antena;sfx("chispa",{v:1.4});_noiseBurst(0.7,700,"lowpass",0.9,0.16,90);puff(A.x-0.55,A.y+0.4,A.z-0.35,26,0xffc070,4,4,9,0.5,CHISPA);puff(A.x-0.55,A.y+0.5,A.z-0.35,14,0x3a3632,0.8,1.6,-0.4,2.4);}
+  else sfx("cruje",{v:0.5});
+  setTimeout(()=>{if(senCorre())rubenDice("se_"+(fin||"suelta"),true);},fin==="cae"?300:2200);
+}
+
+/* ---- quien la sostiene ---- echado hacia atrás, tirando del tensor con las dos manos. Con la señal ya afuera se le van los brazos y las piernas ---- */
+function senPostura(k,t){
+  const s=Math.sin,tr=(0.008+0.05*k)*s(t*29)+(0.006+0.03*k)*s(t*18.3),b=0.025*s(t*(2+1.6*k)),tira=0.05*s(t*0.9);
+  return{spRX:0.16+tira-0.2*k+b,chRX:0.1-0.14*k+b,hdRX:0.12-0.5*k*k,hdRY:0.12*s(t*0.5)*(1-k),shLX:1.32-0.2*k+tr,shRX:1.18-0.2*k-tr,elL:0.5+0.35*k+tr,elR:0.72+0.35*k-tr,shLZ:0.2,shRZ:-0.2,thLX:0.42+0.1*k,knL:0.3+0.3*k+tr,thRX:-0.2,knR:0.22+0.3*k-tr};
+}
+function senPoses(p){
+  const Q=new Map(),k=clamp(p.agu/SEN_.aguanta.dura,0,1),dt=SEN.dt;
+  if(p.fase===SEN_F.conecta&&p.hay)for(const id of p.manos.keys()){const yo=id===0||id===players[0].id,o=yo?null:otros.get(id),K=yo?CUERPO:o&&o.K;if(K)Q.set(K,yo?st:o.s);}
+  for(const [K,s] of Q){let m=SEN.poses.get(K);if(!m||K.gesto!==m)SEN.poses.set(K,m=K.gesto={para:true,w:0,P:{}});m.s=s;m.w=Math.min(1,m.w+dt*3.5);m.P=senPostura(k,SEN.t);K.libre=true;}
+  for(const [K,m] of SEN.poses)if(!Q.has(K)){if(K.gesto!==m){SEN.poses.delete(K);continue;}m.w-=dt*(p.fase===SEN_F.corre?1.1:4);if(m.w<=0){K.gesto=null;K.libre=false;SEN.poses.delete(K);}} // al soltarla de verdad, baja los brazos despacio
+  // de cara a la antena (senDespues): solo se gira el dibujo, la vista y las teclas siguen donde estaban
+  SEN.Q=Q;
+}
+// después de animar los cuerpos (bucle.js)
+function senDespues(){
+  const G=SEN.g;if(!G||!G.templo||!G.templo.visible)return;
+  for(const [K,m] of SEN.poses){if(K===CUERPO&&FP||!m.s)continue;const P=K.player,A=SEN_.antena;let d=Math.atan2(P.position.x-A.x,P.position.z-A.z)-P.rotation.y;d-=Math.round(d/6.2832)*6.2832;P.rotation.y+=d*suave(m.w);}
+  senTensores(SEN.p,SEN.Q);
+}
+// los tensores: de la punta del mástil a las manos; sin nadie, cae al suelo
+const _seA=new THREE.Vector3(),_seB=new THREE.Vector3(),_seP=Array.from({length:12},()=>new THREE.Vector3());
+function senTensores(p,Q){
+  const G=SEN.g,A=SEN_.antena,L=[...Q];if(!G.tensor){G.tensor=[0,1,2].map(()=>{const h=tenHilo(12,0x23272a,false,6);h.fin=new THREE.Vector3(A.x+1.3,A.y+0.03,A.z+0.5);G.templo.add(h);return h;});}
+  G.mastil.updateWorldMatrix(true,false);_seA.set(0,1.6,0).applyMatrix4(G.mastil.matrixWorld);
+  G.tensor.forEach((h,i)=>{
+    h.visible=!!L[i]||i===0;if(!h.visible)return;let fl=0;
+    if(L[i]){const [K]=L[i];if(K===CUERPO&&FP){const y=cam.yaw;_seB.set(st.x-Math.sin(y)*0.4+Math.cos(y)*0.1,st.y+0.85,st.z-Math.cos(y)*0.4-Math.sin(y)*0.1);}
+      else{_seB.set(0,0,0);for(const a of [K.armL,K.armR]){a.wr.updateWorldMatrix(true,false);_seB.add(_seP[0].setFromMatrixPosition(a.wr.matrixWorld));}_seB.multiplyScalar(0.5);}h.fin.lerp(_seB,1-Math.exp(-18*SEN.dt));}
+    else{h.fin.lerp(_seB.set(A.x+1.3,A.y+0.03,A.z+0.5),1-Math.exp(-3*SEN.dt));fl=1;}
+    for(let k=0;k<12;k++){const u=k/11,q=_seP[k].lerpVectors(_seA,h.fin,u);if(fl){q.x-=0.75*Math.sin(u*3.1416);q.y=Math.max(A.y+0.03,q.y-1.1*Math.sin(u*3.1416));}}
+    h.pon(_seP,0.012);
+  });
 }
 
 /* ---- el voto ---- */
@@ -80,7 +129,7 @@ function senVotoPanel(metro){
 function senalInstalar(){ // una vez, al crear las escenas
   if(!TUNEL.on)return;
   SEN.g={};const A=escenas.get("metro-pm01").interactables,p=()=>SEN.p,F=SEN_F,yo=()=>players[0],Q=SEN_.antena,m={x:Q.x,y:Q.y+0.3,z:Q.z,r:Q.r,height:2.4,propia:true,txt:"",
-    si:()=>{const s=p();if(!s.abierta||s.fase>F.conecta||!senListo(s))return false;const solo=!enRed||red.jugadores.length<2;m.txt=s.ola&&(solo||s.traba)?"YA SUBIERON · PRIMERO FRÉNALAS":"MANTENER · SOSTENER LA CONEXIÓN · "+Math.round(s.carga*100)+" %";return true;},fn:()=>{SEN.mano=m;SEN.manda=0;}};
+    si:()=>{const s=p();if(!s.abierta||s.fase>F.conecta||!senListo(s))return false;if(s.agu>0){m.txt="MANTENER · SOSTENER LA ANTENA";return true;}const solo=!enRed||red.jugadores.length<2;m.txt=s.ola&&(solo||s.traba)?"YA SUBIERON · PRIMERO FRÉNALAS":"MANTENER · SOSTENER LA CONEXIÓN · "+Math.round(s.carga*100)+" %";return true;},fn:()=>{SEN.mano=m;SEN.manda=0;}};
   USE.push(m);
   USE.push({x:SEN_MOCHILA[0],y:Q.y+0.3,z:SEN_MOCHILA[1],r:1.9,height:2.2,propia:true,txt:"SACAR EL CARTUCHO DE LA MOCHILA DE ARIEL",si:()=>p().abierta&&p().fase<=F.corre&&!SEN.cart&&ciclo.on&&ciclo.aire.cartucho.seg<filtroLleno()-30,
     fn:()=>{SEN.cart=true;ciclo.aire.cartucho.seg=Math.max(ciclo.aire.cartucho.seg,filtroLleno());ciclo.aire.ahogo=0;sfx("filtro");toast("FILTRO LLENO","#83ffd7",true);}});
@@ -190,22 +239,24 @@ function senCargaVe(p,metro){
 /* ---- un cuadro (lo llama el bucle) ---- */
 function updSenal(dt){
   const G=SEN.g;if(!started||!G)return;
-  const p=SEN.p,F=SEN_F,metro=enMetro(players[0]),t=performance.now()/1000;
+  const p=SEN.p,F=SEN_F,metro=enMetro(players[0]),t=performance.now()/1000;SEN.dt=paused?0:dt;SEN.t+=SEN.dt;
   if(!enRed&&!paused){senAbre(p,FIL.p,CON.p);for(const e of senPaso(p,dt,players))senSuceso({...e,mio:!e.j||e.j===players[0]});}
   if(p.abierta&&!SEN.abrio&&RUBEN_RADIO.inicio<=0){SEN.abrio=true;rubenAsigna();}
   if(SEN.fase!==p.fase){SEN.fase=p.fase;if(p.fase===F.corre){SEN.lleno=false;SEN.pide=0;SEN.caidas=p.hui.caidas.get(players[0].id)||0;}if(p.fase===F.sube)SEN.caidas=0;}
   const M=SEN.mano;
   if(M&&(paused||useCur!==M||!(keys.KeyE||gpPrev[12]))){SEN.mano=null;senHace("suelta");}
   else if(M&&(SEN.manda-=dt)<=0){SEN.manda=0.4;senHace("liga");}
-  senVotoPanel(metro);senCargaVe(p,metro);
+  senVotoPanel(metro);senCargaVe(p,metro);senPoses(p);
   if(!p.abierta&&!G.templo)return;
   const cerca=!metro&&senZona(st);
   if(cerca&&!G.templo)senArma();
   if(G.templo){
     G.templo.visible=!metro&&p.abierta&&st.x<-640;
     if(G.templo.visible){ // echada; se endereza con la conexión, y queda prendida
-      const on=p.fase>=F.corre,k=on?1:p.fase===F.conecta?clamp(0.35+p.carga,0,1):p.carga*0.6;G.mastil.rotation.z+=((1-k)*0.95-G.mastil.rotation.z)*Math.min(1,3*dt);G.mastil.rotation.y=on?0:0.02*Math.sin(t*9)*(p.hay?1:0);
+      const quem=p.fin==="agota"&&p.fase>=F.corre,on=!quem&&(p.fase>=F.corre||p.agu>0),k=on||quem?1:p.fase===F.conecta?clamp(0.35+p.carga,0,1):p.carga*0.6;G.mastil.rotation.z+=((1-k)*0.95-G.mastil.rotation.z)*Math.min(1,3*dt);const vi=p.agu>0?0.02+0.03*p.agu/SEN_.aguanta.dura:p.hay?0.012:0.004;G.mastil.rotation.x=vi*Math.sin(t*2.7)+vi*0.4*Math.sin(t*11);G.mastil.rotation.y=on?0:0.02*Math.sin(t*9)*(p.hay?1:0);
       const b=on||p.hay&&!p.traba&&t%0.5<0.3;G.led.color.setHex(on?0x5dffa0:b?0xffb347:0x3a1008);G.halo.visible=on||p.hay&&!p.traba;G.halo.material.opacity=on?0.6+0.3*Math.sin(t*3):0.35+0.5*p.carga;G.cart.visible=!SEN.cart;
+      if(cerca&&st.y>50&&!paused&&(SEN.viento-=dt)<=0){SEN.viento=2.2+Math.random()*1.6;_noiseBurst(2.6,260+Math.random()*160,"bandpass",0.8,0.05,140);}
+      if(p.hay&&!paused&&p.agu>0&&(st.shake||0)<0.05)st.shake=0.02+0.05*p.agu/SEN_.aguanta.dura;
       if(p.hay&&!paused&&!p.traba&&(SEN.pita-=dt)<=0){SEN.pita=lerp(1.1,0.3,p.carga);tone(560+500*p.carga,560+520*p.carga,0.07,"sine",0.035);if(Math.random()<0.4)_noiseBurst(0.2,1900,"bandpass",2,0.035,1200);}
     }
   }
