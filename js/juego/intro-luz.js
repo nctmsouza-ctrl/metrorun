@@ -5,6 +5,7 @@
 const INT_LUZ={on:false,x:0,y:0,z:0,k:0},INT_LUCES=[]; // INT_LUCES: {x,y,z,col,k,d: a cuántos m llega}
 function introLuz(l){ // la llama combate.js cuando ya repartió las suyas
   if(INT_LUZ.on){l.position.set(INT_LUZ.x,INT_LUZ.y,INT_LUZ.z);l.color.setHex(0xff3d22);l.distance=24;l.decay=1.3;l.intensity=INT_LUZ.k*(2.6+0.9*Math.sin(tAmb*31)*Math.sin(tAmb*17.3));}
+  else if(DRON.on)dronLuz(l);
   for(let i=0;i<INT_LUCES.length;i++){const q=INT_LUCES[i],o=LP[LP.length-2-i]?.l;if(!o)break;o.position.set(q.x,q.y,q.z);o.color.setHex(q.col);o.distance=q.d||18;o.decay=q.decae||1.4;o.intensity=q.k;}
 }
 // una bengala: vara y dos halos

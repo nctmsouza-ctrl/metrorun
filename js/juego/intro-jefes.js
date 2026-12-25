@@ -205,21 +205,21 @@ function introDirige(p,F,dt){
   if(L.length>1)L=L.filter(e=>e.jk!==p.ult);if(!L.length)return;
   const e=L[(simRnd()*L.length)|0];p.ult=e.jk;p.turno++;INT_ATACA[e.jk](e,j);
 }
-// Pesadillas de siempre que esperan en cada bengala desde la segunda; las que quedan atrás se van
+// Pesadillas de siempre que esperan en cada tramo desde el segundo; las que quedan atrás se van
 function introGrupos(p,F){
   const G=INT_.grupos,u=Math.max(...F.map(j=>j.intU)),tras=p.tras.intU;
   for(const e of p.malos.slice())if(!enemies.includes(e))p.malos.splice(p.malos.indexOf(e),1);
     else if(e.intro!=="jefe"&&tras>(e.intro==="cerco"?INT_.comen.quedan:60)&&introVa_m(e.x,e.z)<tras-G.atras){removeEnemy(e);p.malos.splice(p.malos.indexOf(e),1);}
-  while(p.grupo<INT_BENG.length&&INT_BENG[p.grupo]<u+G.delante){
-    const n=p.grupo++;if(n<1||INT_BENG[n]>INT_TOTAL-45)continue;
+  while(p.grupo<INT_TRAMO.length&&INT_TRAMO[p.grupo]<u+G.delante){
+    const n=p.grupo++;if(n<1||INT_TRAMO[n]>INT_TOTAL-45)continue;
     const van=Math.min(G.n+G.porJugador*(F.length-1),G.tope-p.malos.filter(e=>!e.intro||e.intro==="techo").length);
     for(let i=0;i<van;i++)for(let t=0;t<8;t++){
-      const q=introEn(INT_BENG[n]+simRR(-14,17),simRR(-1.8,1.8));if(t<7&&p.malos.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<G.separa))continue;
+      const q=introEn(INT_TRAMO[n]+simRR(-14,17),simRR(-1.8,1.8));if(t<7&&p.malos.some(o=>Math.hypot(o.x-q.x,o.z-q.z)<G.separa))continue;
       const e=spawnZombieAt(G.quienes[(n*3+i)%G.quienes.length],q.x,q.z,{lvl:1});
       if(!e)continue;e.prov=60;e.alert=5;e.leash=200;p.malos.push(e);break;
     }
     for(const s of [-1,1]){ // y una por azotea, si hay techo a ese lado
-      const u=INT_BENG[n]+simRR(6,16),q=introEn(u),m=[20,24,28].map(d=>d*s).find(d=>introTecho(q.x-Math.sin(q.a)*d,q.z+Math.cos(q.a)*d)>2.5);if(!m)continue;
+      const u=INT_TRAMO[n]+simRR(6,16),q=introEn(u),m=[20,24,28].map(d=>d*s).find(d=>introTecho(q.x-Math.sin(q.a)*d,q.z+Math.cos(q.a)*d)>2.5);if(!m)continue;
       const x=q.x-Math.sin(q.a)*m,z=q.z+Math.cos(q.a)*m,e=spawnZombieAt(G.techo[(n+(s>0?1:0))%G.techo.length],x,z,{lvl:1,forzar:true});if(!e)continue;
       Object.assign(e,{intro:"techo",u,lat:m,air:introTecho(x,z),prov:60,alert:5,leash:200});p.malos.push(e);
     }

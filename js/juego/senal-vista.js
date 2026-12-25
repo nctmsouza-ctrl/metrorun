@@ -121,7 +121,7 @@ function senFlechas(){
   for(const [w,o] of [[34,1],[18,0.5]]){k.lineWidth=w;k.globalAlpha=o;k.beginPath();k.moveTo(34,132);k.quadraticCurveTo(110,116,204,128);k.moveTo(150,66);k.lineTo(216,128);k.lineTo(146,192);k.stroke();}
   k.shadowBlur=0;for(let i=0;i<46;i++){k.globalAlpha=0.2+R()*0.5;k.fillStyle="#ffb45a";k.beginPath();k.arc(20+R()*220,30+R()*200,1+R()*3,0,6.3);k.fill();}k.globalAlpha=0.8;for(const [x,l] of [[80,50],[140,34],[190,62]])k.fillRect(x,136,4,l);
   const t=new THREE.CanvasTexture(c);t.anisotropy=8;const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3}),geo=new THREE.PlaneGeometry(2.4,2.4).rotateX(-Math.PI/2);
-  for(const u of INT_BENG){const q=senEn(u),o=new THREE.Mesh(geo,m);o.position.set(q.x,q.y+0.03,q.z);o.rotation.y=-q.a;g.add(o);}
+  for(const u of INT_TRAMO){const q=senEn(u),o=new THREE.Mesh(geo,m);o.position.set(q.x,q.y+0.03,q.z);o.rotation.y=-q.a;g.add(o);}
   g.visible=false;scene.add(g);return g;
 }
 function senCalleArma(){

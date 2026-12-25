@@ -17,10 +17,11 @@ const L=[],vistos=new Set(),pon=(id,quien,txt,dice,tono)=>{if(!txt||txt==="..."|
 const TEC={ShiftLeft:"SHIFT",Space:"ESPACIO",KeyC:"C",KeyE:"E"},r="ruben",c="catalina",n="nacho",Q=CONFIG.rescates.quienes,O=CONFIG.oficios;
 
 /* Rubén */
-const SINT={corre:"Te escucho respirar. Bien. Corre, y no aflojí. Elisa dejó bengalas prendidas hasta mi puerta: síguelas.",salta:"Cuando golpee el suelo viene una onda. ¡Sáltala! Y pasa por las bengalas, que ahí hay aire.",
-  desliza:"Si la escuchái gritar, viene un rayo alto. Tírate al suelo y pasa por debajo. ¡No te quedí parado!",ruben:"Ya te veo. El portón se corre solo. Baja la escalera y golpea la compuerta."};
+const SINT={corre:"Ese dron es mío: por ahí te veo. Corre, y no aflojí. Sigue la luz hasta mi puerta.",salta:"Cuando golpee el suelo viene una onda. ¡Sáltala! Y no te demorí: ese filtro da justo para llegar.",
+  desliza:"Si la escuchái gritar, viene un rayo alto. Tírate al suelo y pasa por debajo. ¡No te quedí parado!",ruben:"Ese es el portón y se corre solo. Baja la escalera y golpea la compuerta."};
 for(const [,ev,f] of saca("js/juego/intro-vista.js","INT_RADIO",{teclaVe:k=>TEC[k]}))pon("r_huida_"+ev,r,f(),SINT[ev],"urge");
-["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","No te oigo correr. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
+["¡Para el otro lado! ¡Date la vuelta!","Por ahí no. ¡A tu izquierda!","Por ahí no. ¡A tu derecha!","¿Por qué parái? Los tení encima. ¡Muévete!"].forEach((t,i)=>pon("r_corrige_"+i,r,t,"","urge"));
+{const V=saca("js/juego/intro-dron.js","INT_VE");for(const k in V)pon("r_ve_"+k,r,V[k],"","urge");}
 ["La bengala cayó al lado suyo. ¿La ven?","Hay cinco cosas enormes entre medio.","Elisa, contesta. ¿Lo encontraste?","¿Elisa? ¿Quién tiene esa radio?","Da lo mismo. Corre. Yo te traigo."].forEach((t,i)=>pon("r_cine_"+i,r,t));
 ["Llegaste. ... ¿Y Elisa? ¿Viene detrás tuyo?","Esa es su radio. Ese es su filtro. Salieron cinco a buscarte. ¿Y Manuel, Marín, Ariel y Giuliano? ¿Vienen más atrás?","Cierren la compuerta.",
   "Eran todos los que teníamos. Ahora el único runner soi tú.","Eran todos los que teníamos. Ahora los únicos runners son ustedes.","Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."].forEach((t,i)=>pon("r_llega_"+i,r,t));

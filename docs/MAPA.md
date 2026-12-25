@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1370 líneas
+## js/config.js — 137 KB, 1373 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -903,7 +903,7 @@ _le pone la tecla c a la acción l. Si era de otra, esa se queda con la que l de
 _los avisos piden cualquier color, pero en pantalla hay cuatro tonos (css/estilo.css): rojo peligro, naranjo oj_
 `tonoAviso:7` `toast:12` `recogido:22` `popup:46` `updPopups:66`
 
-## js/juego/voces-boca.js — 23 KB, 148 líneas
+## js/juego/voces-boca.js — 23 KB, 151 líneas
 `VOZ_T:4`
 
 ## js/juego/voces.js — 9 KB, 110 líneas
@@ -1160,7 +1160,7 @@ _repetible: va al final y no toca sola (libre); hay que elegirla en el tablero, 
 
 ## js/juego/intro.js — 9 KB, 113 líneas
 _g: lo guardado_
-`INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_BENG:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
+`INT_:10` `INT_RELOJ:15` `INT_DURA:16` `introAbre:21` `introLugar:23` `INT_LARGO:26` `introVa_m:28` `introEn:34` `INT_TRAMO:39` `introCaeEn:41` `introElias:46` `introCae:52` `introUsar:59` `introLimpia:64` `introTermina:65` `introCerco:67` `introPaso:78` `INT_COME:97` `introPiensa:99`
 
 ## js/juego/intro-jefes.js — 19 KB, 228 líneas
 _alguien cayó y volvió a los u metros: los jefes le dan espacio, y lo que había ahí se va_
@@ -1424,9 +1424,9 @@ _un rombo; en el mapa grande, con el nombre_
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:56` `salTrae:66` `salidaMuestra:71` `updSalida:87`
 
-## js/juego/intro-vista.js — 17 KB, 218 líneas
+## js/juego/intro-vista.js — 17 KB, 215 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:94` `introCosasFuera:96` `introFiltro:102` `introFiltros:108` `introCuerpo:112` `introPantalla:119` `introOjos:121` `INT_RADIO:123` `introGuia:131` `introRadio:140` `introCorre:141` `introAire:148` `introHuye:160` `INT_LLEGA:177` `introLlegada:178` `updIntro:189`
+`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:89` `introCosasFuera:91` `introFiltro:97` `introFiltros:103` `introCuerpo:107` `introPantalla:114` `introOjos:116` `INT_RADIO:118` `introGuia:126` `introRadio:136` `introCorre:137` `introAire:144` `introHuye:156` `INT_LLEGA:173` `introLlegada:174` `updIntro:185`
 
 ## js/juego/intro-cuadrilla.js — 15 KB, 140 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
@@ -1436,9 +1436,13 @@ _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo 
 _el escenario: O: {x, z, y, f: [x,z] hacia donde se huye, l: [x,z] al costado}_
 `CP_:10` `cineS:21` `cineK:24` `cinePierna:34` `cineBrazo:42` `cinePosa:52` `cineLleva:72` `cineYo:87` `cineMiraA:121` `cineMeParo:126` `cineElisa:146`
 
-## js/juego/intro-luz.js — 7 KB, 61 líneas
+## js/juego/intro-luz.js — 7 KB, 62 líneas
 _una bengala: vara y dos halos_
-`INT_LUZ:5` `introLuz:6` `introBengala:11` `introBengalaArde:16` `introCeniza:22` `introCenizaMueve:28` `INT_RAYOS:34` `introRelampago:35` `introJeringa:37` `introAparato:46` `introCredCuelga:60`
+`INT_LUZ:5` `introLuz:6` `introBengala:12` `introBengalaArde:17` `introCeniza:23` `introCenizaMueve:29` `INT_RAYOS:35` `introRelampago:36` `introJeringa:38` `introAparato:47` `introCredCuelga:61`
+
+## js/juego/intro-dron.js — 13 KB, 140 líneas
+_el modelo se pide una vez; f recibe el cuerpo y la cabeza ya con sus texturas_
+`DRON:9` `DR_MOTOR:10` `dronHaz:14` `DR_ASPA:20` `dronAspa:21` `dronModelo:30` `dronArma:32` `dronAlto:46` `dronPunto:48` `dronDecide:56` `dronMira:72` `dronVuela:76` `dronLuces:99` `dronLuz:109` `dronSuena:111` `dronCalla:122` `dronEntra:126` `dronFuera:130` `INT_VE:132` `dronVe:133`
 
 ## js/juego/intro-cielo.js — 7 KB, 61 líneas
 _cuánto manda: toda en la cinemática; corriendo, se apaga con la distancia_
@@ -1456,9 +1460,9 @@ _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: 
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
 `INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
 
-## js/juego/intro-cine.js — 26 KB, 188 líneas
+## js/juego/intro-cine.js — 26 KB, 189 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
+`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:173`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

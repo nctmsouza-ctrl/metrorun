@@ -56,7 +56,12 @@ const URL = 'file:///' + path.join(RAIZ, 'index.html').replace(/\\/g, '/') + '?p
       ok('nadaQueda', !INT.lento && introTit.style.opacity === '0' && ['balas', 'contra', 'halo'].every(k => !F[k] || !F[k].visible) && !F.fierros?.[3]?.luz.visible && Math.abs(F.cua0.K.player.rotation.x) < 0.01 && F.suelo.every(b => !b.visible), [INT.lento, introTit.style.opacity]);
       ok('rubenEnLaRadio', RADIO.va && RADIO.va.quien === 'RUBÉN' && INT.dichas.has('corre'), RADIO.va && RADIO.va.texto);
       ok('rubenCorrige', /IZQUIERDA/i.test(introCorrige(1.5, true, false)) && /DERECHA/i.test(introCorrige(-1.5, true, false)) && /vuelta/i.test(introCorrige(3, true, true)) && /Muévete/.test(introCorrige(0, false, true)) && !introCorrige(1.5, false, false));
+      const lejosDron = () => Math.hypot(DRON.p.x - st.x, DRON.p.z - st.z); ok('elDronLlega', DRON.on && DRON.g.visible && lejosDron() < 14 && !dronTapa(DRON.p.x, DRON.p.y, DRON.p.z, 0.4), [DRON.on, r2(lejosDron())]);
       cam.yaw += Math.PI; let dijo = ''; for (let i = 0; i < 700 && !/vuelta/.test(dijo); i++) { __paso(33.34); if (RADIO.va) dijo = RADIO.va.texto; if (i % 60 === 0) await pausa(0); } ok('siMeDesvioAvisa', /vuelta/.test(dijo), dijo);
+      // parado: el dron vuelve, se queda cerca y a la vista; Rubén avisa una sola vez que lo perdió, y al salir de la huida el dron se va
+      cam.yaw += Math.PI; for (let i = 0; i < 150; i++) { st.hp = hpMax(); st.invuln = 1; __paso(33.34); } ok('elDronEspera', DRON.modo === 'espera' && lejosDron() < 7 && !tapado(st.x, st.y + 1.6, st.z, DRON.p.x, DRON.p.y, DRON.p.z), [DRON.modo, r2(lejosDron())]);
+      { DRON.dichas = {}; const u = introVa_m(st.x, st.z), a = dronVe(u, st, true), otra = dronVe(u, st, true); ok('rubenMeVe', a === INT_VE.caida && !otra, [a, otra]); }
+      { const a0 = INT.aire; for (let i = 0; i < 30; i++) { st.hp = hpMax(); __paso(33.34); } ok('elAireSoloBaja', INT.aire < a0 && a0 <= INT_.aire.de, [r2(a0), r2(INT.aire)]); } dronFuera(); ok('elDronSeVa', !DRON.on && !DRON.g.visible);
       return R;
     });
     for (const k in r) { if (!r[k][0]) fallas++; console.log((r[k][0] ? '✔' : '✗') + ' introcine.' + k + ' ' + JSON.stringify(r[k][1] ?? '')); }

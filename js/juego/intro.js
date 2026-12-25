@@ -2,7 +2,7 @@
      espera   la sala está abierta y quien la creó todavía no aprieta Jugar: todos en el suelo
      cine     (con su propio reloj: introHora) cinco runners salieron a buscarlos: Elisa les da su filtro y los otros cuatro sostienen la línea. Cada jefe mata a uno (introCaeEn)
      huida    a correr del Templo al portón de PM-01, con los cinco jefes detrás (intro-jefes.js) y Pesadillas al paso; de los cinco no queda nadie.
-              El que cae vuelve a la última bengala que pasó, las veces que haga falta: p.punto y p.caidas
+              Los guía el dron de Rubén (intro-dron.js). El que cae vuelve al último tramo que pasó, las veces que haga falta: p.punto y p.caidas
      hecha    todos adentro, o se la saltaron: la ciudad despierta y los jugadores son los únicos runners que quedan (p.unico): habrá que reclutar más
    En la cinemática nadie pierde vida. Mientras dura no sale nada más a la calle. Corre igual jugando solo y en el servidor (red-misiones.js); lo que se ve, en
    intro-vista.js; números, en CONFIG.intro. Solo se guarda p.unico. Script clásico: el orden de carga de index.html importa. */
@@ -36,7 +36,7 @@ function introEn(u,lado=0){
   const p=R[i-1],q=R[i],k=clamp((u-INT_LARGO[i-1])/(INT_LARGO[i]-INT_LARGO[i-1]),0,1),a=Math.atan2(q[1]-p[1],q[0]-p[0]),w0=lerp(p[2],q[2],k),w=w0*lado;
   return{x:lerp(p[0],q[0],k)-Math.sin(a)*w,z:lerp(p[1],q[1],k)+Math.cos(a)*w,a,w:w0};
 }
-const INT_BENG=Array.from({length:Math.floor((INT_TOTAL-12)/INT_.bengalas)},(_,i)=>(i+1)*INT_.bengalas); // a cuántos metros está cada bengala
+const INT_TRAMO=Array.from({length:Math.floor((INT_TOTAL-12)/INT_.tramo)},(_,i)=>(i+1)*INT_.tramo); // a cuántos metros está cada punto al que se vuelve
 // dónde está parado el runner que mata ese jefe: {x, z, t: s del golpe, a: hacia dónde queda, desde los jugadores}
 function introCaeEn(k){
   const Q=INT_.caen[k],C=INT_.despierta;if(Q.ang===undefined){const e=introElias(Q.t);return{x:e.x,z:e.z,t:Q.t,a:Math.atan2(e.z-C.z,e.x-C.x)};}
@@ -48,10 +48,10 @@ function introElias(t){
   return{x:C.x-Math.sin(C.giro)*f+Math.cos(C.giro)*l,z:C.z-Math.cos(C.giro)*f-Math.sin(C.giro)*l};
 }
 const introYaw=a=>-a-Math.PI/2; // de atan2 a cómo gira un personaje
-// cayó en la huida (la llama hurt, y el que se queda sin aire): vuelve entero a la última bengala que pasó
+// cayó en la huida (la llama hurt, y el que se queda sin aire): vuelve entero al último tramo que pasó
 function introCae(j){
   const p=MISR.intro;if(!p||p.fase!==INT_F.huida||!j||j.npc||!j.st||enMetro(j))return false;
-  const u=INT_BENG[p.punto.get(j.id)-1]||0,q=u?introEn(u):introLugar(0),s=j.st;
+  const u=INT_TRAMO[p.punto.get(j.id)-1]||0,q=u?introEn(u):introLugar(0),s=j.st;
   ponerEn(s,q.x,groundYAt(q.x,q.z,0.5)+0.02,q.z,u?introYaw(q.a):q.giro);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=2.5;s.agT=0;
   p.caidas.set(j.id,(p.caidas.get(j.id)||0)+1);introRetrocede(p,u);return true;
 }
@@ -88,7 +88,7 @@ function introPaso(p,dt,js){
     if(pide||p.t>=INT_DURA){p.fase=INT_F.huida;p.t=0;p.votos.clear();p.espera=INT_.ataques.espera;p.zarpa=4;p.grupo=0;p.turno=0;p.punto.clear();p.caidas.clear();for(const j of js)j.ahoga=-1;}
     return"";
   }
-  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3){n++;if(j.st.hp>0)j.st.hp=Math.min(hpMax(j.prog),j.st.hp+INT_.cura);}p.punto.set(j.id,n);}
+  for(const j of F){const u=introVa_m(j.st.x,j.st.z);j.intU=u;j.st.inT=Math.max(j.st.inT||0,1.5);let n=p.punto.get(j.id)||0;while(n<INT_TRAMO.length&&u>INT_TRAMO[n]-3){n++;if(j.st.hp>0)j.st.hp=Math.min(hpMax(j.prog),j.st.hp+INT_.cura);}p.punto.set(j.id,n);}
   p.tras=F.reduce((a,j)=>!a||j.intU<a.intU?j:a,null); // los jefes van por el último
   if(!F.length||p.t>INT_.tope){introTermina(p);return"";}
   introGrupos(p,F);introDirige(p,F,dt);

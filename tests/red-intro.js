@@ -5,7 +5,7 @@ process.env.MAPA_PRUEBA = 'real';
 const { chromium } = require('playwright');
 const { puertosLibres } = require('./puertos'); delete process.env.SIN_INTRO;
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let fallas = 0;
+let fallas = 0; const INT_AIRE = 210; // CONFIG.intro.aire.de
 const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redintro.${nombre} ${JSON.stringify(det)}`); };
 (async () => {
   const [PORT] = await puertosLibres(1, 37); process.env.PORT = String(PORT);
@@ -36,12 +36,12 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? '�
     { const f = p => p.evaluate(() => [0, 1, 2, 3].map(i => { const c = INT.g['cua' + i], v = introCuaDonde(i, new THREE.Vector3()); return [c.K.voc, c.K.player.visible && c.s.inmovil && v.y - groundYAt(v.x, v.z, 1) < 0.5]; })), [ca, cb] = [await f(A), await f(B)]; prueba('caenLosCuatro', [ca, cb].every(L => L.map(q => +q[1]).join() === '1,1,0,0') && JSON.stringify(ca) === JSON.stringify(cb) && new Set(ca.map(q => q[0])).size === 4, [ca, cb]); }
     await A.keyboard.press('KeyE', { delay: 120 }); await pag(A, 'voto', () => INT.voto && INT.pidieron === 1 && /1 DE 2/.test(intSalta.textContent)); prueba('unoSoloNoSalta', I.fase === 2, I.fase);
     await B.keyboard.press('KeyE', { delay: 120 }); await hasta('huida', () => I.fase === 3); await pag(A, 'corre', () => INT.corrio && introEl.hidden && INT.dichas.has('corre') && RADIO.va && /SHIFT/.test(RADIO.va.texto));
-    const h = await A.evaluate(() => [INT.g.bengalas.visible, ciclo.aire.cartucho.seg, canvas.style.filter, !CUERPO.tiende, enemies.length]); prueba('empiezaLaHuida', h[0] && h[1] <= 26 && h[1] > 19 && !h[2] && h[3] && h[4] >= 6, h);
+    const h = await A.evaluate(() => [DRON.on && DRON.g.visible, ciclo.aire.cartucho.seg, canvas.style.filter, !CUERPO.tiende, enemies.length]); prueba('empiezaLaHuida', h[0] && h[1] <= INT_AIRE && h[1] > INT_AIRE - 8 && !h[2] && h[3] && h[4] >= 6, h);
     const z0 = a.st.z; await A.keyboard.down('ShiftLeft'); await A.keyboard.down('KeyW'); await wait(1500); await A.keyboard.up('KeyW'); await A.keyboard.up('ShiftLeft'); prueba('laCamaraMiraLaRuta', a.st.x > x0 + 4, [a.st.x - x0, a.st.z - z0]);
     const lleva = async (j, x, z) => { j.cola.length = 0; Object.assign(j.st, { x, y: 0.2, z, vx: 0, vy: 0, vz: 0 }); };
     a.st.invuln = jb.st.invuln = 1e4;
     for (const [x, z, ev] of [[-660, 39, 'salta'], [-560, 33, 'desliza'], [-340, 8, 'marcas'], [-15, -9, 'ruben']]) { if (ev === 'ruben') { await lleva(a, -180, 7); await pag(A, 'elisa', () => INT.dichas.has('elisa') && RADIO.va && RADIO.va.quien === 'RUBÉN'); } await lleva(a, x, z); await pag(A, ev, ev => INT.dichas.has(ev), ev); }
-    { await A.evaluate(() => { INT.aire = 0; }); await pag(A, 'sin aire', () => INT.caidas === 1 && INT.aire > 10 && !ciclo.aire.ahogo); a.st.invuln = 1e4; const f = await A.evaluate(() => [st.x, introVa_m(st.x, st.z)]); prueba('sinAireVuelveALaBengala', Math.abs(a.st.x - f[0]) < 3 && a.st.hp > 90 && !a.caida && !a.st.inmovil, [a.st.x, ...f]); }
+    { await A.evaluate(() => { INT.aire = 0; }); await pag(A, 'sin aire', () => INT.caidas === 1 && INT.aire > 10 && !ciclo.aire.ahogo); a.st.invuln = 1e4; const f = await A.evaluate(() => [st.x, introVa_m(st.x, st.z)]); prueba('sinAireVuelveAlTramo', Math.abs(a.st.x - f[0]) < 3 && a.st.hp > 90 && !a.caida && !a.st.inmovil, [a.st.x, ...f]); }
     prueba('laRadioEnsena', true, 'desliza, salta, elisa, ruben');
     const baja = async (p, j) => { await lleva(j, 65, -76.6); j.st.y = -6.8; paso = 'compuerta'; await p.waitForFunction(() => useCur && useCur.pm === 0, null, { timeout: 30000 }); await p.keyboard.press('KeyE'); await hasta('en PM-01', () => j.st.pm); };
     await A.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 }); await baja(A, a); await wait(500); const sigue = I.fase; await B.waitForFunction(() => prepararRefugio.listo, null, { timeout: 90000 }); await baja(B, jb); await hasta('hecha', () => I.fase === 4); prueba('terminaConTodosAdentro', sigue === 3, sigue);

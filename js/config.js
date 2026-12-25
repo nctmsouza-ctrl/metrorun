@@ -1050,7 +1050,7 @@ const CONFIG = {
     despierta: { x: -715, y: -0.75, z: 30, giro: -1.735, paso: 2.4 }, // giro: hacia dónde miran (el primer punto de la ruta) · paso: m entre compañeros
     // por dónde se huye: [x, z, m a cada lado que pueden abrirse los jefes]
     ruta: [[-715, 30, 7], [-637, 43, 7], [-561, 35, 3], [-548, 28, 1], [-470, 11, 6], [-391, 9, 6], [-312, 7, 6], [-232, 7, 6], [-152, 7, 6], [-72, 7, 6], [-3, -14, 4], [10, -32, 1], [34, -54, 1], [48, -53.5, 1], [61, -51.2, 1], [68.4, -51.2, 1], [67.9, -57.4, 1]],
-    bengalas: 39,                // m entre una y otra: dan aire y ahí se vuelve al caer
+    tramo: 39,                   // m entre un punto y otro de los que se vuelve al caer; al pasar cada uno se recupera algo de vida y salen Pesadillas al paso
     cine: 64,                  // s de la escena en que termina la cinemática (la hora de la escena; en el reloj dura más, por el prólogo y los tiempos lentos)
     // reloj: de: a qué hora de la escena parte el prólogo · lentos: [desde, hasta, velocidad]: los runners llegando, la aguja con el mundo congelado, cada golpe de las cuatro muertes (el agarre, los tiros, los dos azotes, el apretón y el vuelo de Manuel; la corriente y la caída de Marín; los dos de Ariel; la mirada y el apretón de Giuliano), el silencio antes de la bengala y el plano del título
     reloj: { de: -10.5, lentos: [[-4.6, -2.9, 0.55], [19.17, 19.27, 0.025], [31.9, 32.15, 0.6], [32.28, 32.56, 0.42], [33.02, 33.14, 0.3], [33.72, 33.86, 0.28], [34.45, 34.8, 0.6], [35.04, 35.6, 0.42], [40.3, 40.75, 0.5], [42.17, 42.3, 0.3], [44.29, 44.39, 0.35], [46.02, 46.16, 0.28], [48.1, 48.4, 0.5], [49.48, 49.72, 0.4], [51.85, 52.1, 0.156], [61.05, 61.45, 0.167]] },
@@ -1062,7 +1062,10 @@ const CONFIG = {
     caen: { ariete: { t: 31.8, ang: -0.5, r: 7 }, tendido: { t: 38.5, ang: 0.95, r: 8 }, ahogado: { t: 43.9, ang: 0.4, r: 7.5 }, sudario: { t: 48.5, ang: -0.98, r: 7.5 }, horapunta: { t: 55.5 } },
 guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corrige: m de ruta que mira adelante · rad de desvío · s desviado o quieto antes de hablar · s entre avisos
     comen: { de: 54.5, vel: 7.5, cada: 0.85, junto: 1.15, quedan: 130 }, // s en que se le tiran encima · m/s · s entre mordiscos · m del ruedo · m que uno se aleja antes de que se vayan
-    aire: { de: 26, da: 6, tope: 32, vuelta: 26, gracia: 4 }, cura: 22, // cura: vida que devuelve cada bengala · aire: s con que se parte · que da cada bengala · lo más que cabe · al volver a intentarlo · s que se aguanta en cero
+    aire: { de: 210, trote: 125, vuelta: 200, gracia: 4 }, cura: 22, // el filtro de Elisa alcanza para toda la huida, al trote y con tropiezos. cura: vida que se recupera en cada tramo · aire: s con que se parte · lo que toma la ruta entera al trote (la marca de la barra) · al levantarse, lo mínimo si faltara la ruta entera · s que se aguanta en cero
+    // el dron de Rubén (intro-dron.js). talla: 1 es 1,07 m de punta a punta · delante: m por la ruta, quieto y por cada m/s · alto: m sobre el suelo · cerca: m a los que se pone de quien se para · espera: s quieto o desviado antes de volver por él
+    // porton: en estos últimos m espera sobre la reja · luz: m más adelante que él donde apunta · reojo: [s mirando el camino, s mirando al jugador] · haz: largo y ancho · charco: fuerza y alcance de la luz en el suelo · tono: Hz de los motores · pegado: m de un jefe para que Rubén avise
+    dron: { talla: 1.35, delante: [4.5, 0.55], alto: 2.8, cerca: 4.4, espera: 0.9, porton: 16, luz: 6, reojo: [5.2, 1.1], haz: [11, 2.1], charco: [2.7, 15], resorte: 7, empuje: 26, vel: 21, tono: 172, vol: 0.05, pegado: 6 },
     cerco: { de: 30, a: 10, vel: 2.2, quienes: ["apretados", "balon", "atrasado", "manoteo", "sirena", "apretados", "atrasado", "manoteo", "apretados", "balon"] }, // m de las Pesadillas al partir y al terminar la cinemática
     // los cinco jefes: ang, en qué parte del arco esperan (0: justo atrás) · atras: m a los que persiguen · lado: por qué costado (-1 a 1) · desde: a qué parte de la ruta empiezan a atacar
     // m: metros al costado · lejos: m de más en la escena · techo: entre qué metros de la ruta va por las azoteas, a cuántos del eje (- norte, + sur) y cuántos atrás (negativo: adelante)
@@ -1075,7 +1078,7 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
     ataques: { espera: 5, cada: [2.5, 1.7], respiro: 4 }, // s antes del primero · s entre uno y otro, al partir y al llegar · s sin ataques al volver a intentarlo
     onda: { delante: 15, aviso: 1.6, radio: 2.8, dano: 17, max: 20, v: 9 }, rayo: { delante: 23, aviso: 1.5, dura: 1.3, largo: 24, abre: 2.4, dano: 19 },
     rayos: { n: 3, cada: 0.45, aviso: 1.2, radio: 2.6, dano: 15 }, fila: { aviso: 1.5, radio: 2.5, paso: 4.4, lados: 3, dano: 19 }, manotazo: { aviso: 1.7, radio: 5, dano: 28 },
-    grupos: { n: 4, porJugador: 1, delante: 56, atras: 40, tope: 16, separa: 5, techo: ["manoteo", "atrasado", "apretados"], quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada bengala
+    grupos: { n: 4, porJugador: 1, delante: 56, atras: 40, tope: 16, separa: 5, techo: ["manoteo", "atrasado", "apretados"], quienes: ["apretados", "atrasado", "manoteo", "balon", "apretados", "sirena", "atrasado"] }, // los que salen al paso en cada tramo
     ayuda: 3,                    // caídas desde las que se puede saltar la huida
     tope: 900,                   // s: si nadie llega, la ciudad vuelve a lo normal
     tablero: { x: 50.6, y: -6.85, z: -58.6, giro: -0.4 } // el de las credenciales de los runners que murieron, en PM-01

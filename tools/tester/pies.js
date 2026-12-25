@@ -32,7 +32,7 @@ window.enPM = () => !!st.pm || escenas.current !== 'superficie'; // jugando solo
     if (!started || paused || st.inmovil) { suelta(); return; }
     let x, z, corre = true, cerca = 1.1;
     if (INT.p.fase === 3 && !enPM() && !enHuida()) { T.meta = { x: CIERRE.boca.x, z: CIERRE.boca.z, r: 0.8, nombre: 'entrada_PM01' }; if (T.modo !== 'quieto') T.modo = 'ir'; if (useCur?.pm === 0 && performance.now() - T.mov > 1500) { T.mov = performance.now(); T.toque('KeyE'); } } // al final baja sola y entra
-    if (enHuida() && T.modo !== 'quieto') { // la intro: sigue la ruta de las bengalas
+    if (enHuida() && T.modo !== 'quieto') { // la intro: sigue la ruta, como el dron
       ({ x, z } = introEn(introVa_m(st.x, st.z) + 7)); cerca = 0;
       T.meta = { x, z, r: 0, nombre: 'ruta de la intro' };
     } else if (T.modo === 'pelear') {

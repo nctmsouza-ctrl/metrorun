@@ -128,7 +128,7 @@ if(j.local)danoSiente(dmg);else st.shake=Math.max(st.shake,0.25);
 sfx("hurt",{dano:dmg});
 popup("-"+Math.round(dmg),st.x,st.y+2,st.z,"#ff5060");
   if(st.hp<=0){
-    if(introCae(j)||senCae(j))return; // en la huida se vuelve a la última bengala
+    if(introCae(j)||senCae(j))return; // en la huida se vuelve al último tramo
     if(typeof ZA!=="undefined"&&players.every(q=>q.st.hp<=0))ZA.clear();
     if(redCae(j))return;
     if(j.local)toast("FUERA DE COMBATE","#ff5060",true);
@@ -383,7 +383,7 @@ function updLights(dt){lpT-=dt;
     p.l.intensity=baseMul*p.k*(p.src?p.src.k:1)*(p.src&&p.src.fire?0.7+0.45*Math.sin(tAmb*13+p.src.x)*Math.sin(tAmb*7.3+p.src.z):1);
   }
   if(typeof FXT!=="undefined")FXT.alumbra();
-  if(typeof introLuz==="function")introLuz(LP[LP.length-1].l); // la bengala de la intro se lleva la última
+  if(typeof introLuz==="function")introLuz(LP[LP.length-1].l); // la bengala o el dron de la intro se llevan la última
   }
 /* ---- ambiente por barrio ---- */
 const _z2=new THREE.Color();

@@ -68,7 +68,7 @@ function senCae(j){
   if(p.fase===SEN_F.conecta){if(!senArriba(s))return false;q=SEN_.vuelve;yaw=q.giro;p.carga=Math.max(0,p.carga-SEN_.pierde);p.manos.delete(j.id);}
   else{
     if(!p.va.has(j.id))return false;
-    const u=INT_BENG[h.punto.get(j.id)-1]||0;
+    const u=INT_TRAMO[h.punto.get(j.id)-1]||0;
     if(u){const e=introEn(u);q={x:e.x,z:e.z,y:groundYAt(e.x,e.z,0.5)};yaw=introYaw(e.a);introRetrocede(h,u);}else{q=SEN_.portal;yaw=q.giro;h.espera=Math.max(h.espera,SEN_.ataca.espera);}
   }
   ponerEn(s,q.x,q.y+0.03,q.z,yaw);s.hp=hpMax(j.prog);s.sta=100;s.exh=false;s.invuln=3;s.agT=0;
@@ -143,7 +143,7 @@ function senCarrera(p,dt,js,ev){
   const R=js.filter(j=>p.va.has(j.id)&&senVivo(j)),G=[];
   for(const j of R){
     const s=j.st,u=introVa_m(s.x,s.z);j.intU=u;s.inT=Math.max(s.inT||0,1.5);if(u<2||senZona(s)&&s.x<-712)continue;G.push(j);
-    let n=h.punto.get(j.id)||0;while(n<INT_BENG.length&&u>INT_BENG[n]-3){n++;s.hp=Math.min(hpMax(j.prog),s.hp+SEN_.cura);}h.punto.set(j.id,n);
+    let n=h.punto.get(j.id)||0;while(n<INT_TRAMO.length&&u>INT_TRAMO[n]-3){n++;s.hp=Math.min(hpMax(j.prog),s.hp+SEN_.cura);}h.punto.set(j.id,n);
   }
   h.tras=G.reduce((a,j)=>!a||j.intU<a.intU?j:a,null);if(!G.length)return; // El Sudario espera afuera hasta que alguien sale a la ruta
   const va=Math.max(...G.map(j=>j.intU)),tras=h.tras.intU;

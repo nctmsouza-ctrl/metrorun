@@ -1,8 +1,8 @@
-/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la huida con las bengalas y la voz de Elisa, la llegada a PM-01 y lo que se arma una vez
+/* Metrorunners · js/juego/intro-vista.js — «El filtro» en pantalla: la huida con el dron y la voz de Rubén, la llegada a PM-01 y lo que se arma una vez
    (reglas en intro.js). Sale sola en una partida nueva del mapa real. ?intro la muestra siempre, aunque se continúe, y no guarda nada; ?intro=no la quita.
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const INT={p:nuevaIntro(),fase:0,t:0,T:0,lento:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,beng:0,caidas:0,lleg:-1,g:null,sordo:null,mano:{}};
+const INT={p:nuevaIntro(),fase:0,t:0,T:0,lento:0,tiro:0,late:0,tecla:0,voto:"",pide:0,corrio:false,dichas:new Set(),corte:0,aire:0,caidas:0,lleg:-1,g:null,sordo:null,mano:{}};
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
@@ -79,19 +79,14 @@ function introInstalar(){ // una vez, al crear las escenas
 }
 function introArma(){
   if(INT.g)return INT.g;
-  const G=INT.g={bengalas:new THREE.Group(),filtro:new THREE.Group(),jeringa:introJeringa()},m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.2});
-  const vara=new THREE.CylinderGeometry(0.025,0.025,0.3,8),rojo=m(0x9c2f22);
-  INT_BENG.forEach(u=>{const {x,z}=introEn(u);
-    const g=new THREE.Group(),v=new THREE.Mesh(vara,rojo),l=glow(0xff6a3a,1.8,1.8,0.95);v.rotation.z=1.2;v.position.y=0.06;l.position.set(0.12,0.16,0);
-    g.add(v,l,columnaLuz(0xff6a3a,0.16,9,0.4));g.position.set(x,groundYAt(x,z,0.5),z);G.bengalas.add(g);
-  });
+  const G=INT.g={filtro:new THREE.Group(),jeringa:introJeringa()},m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.7,metalness:0.2});
   // el de Elisa, y el mío, muerto: lo saca antes de ponerme el suyo
   const filtro=(g,a,b,c)=>{const cil=(r,h,c,y)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,22),m(c));o.rotation.x=Math.PI/2;o.position.z=y;g.add(o);};cil(0.062,0.05,a,0);cil(0.054,0.02,b,0.032);cil(0.04,0.03,c,-0.036);for(let i=0;i<8;i++){const o=new THREE.Mesh(new THREE.BoxGeometry(0.012,0.012,0.05),m(a));o.position.set(Math.cos(i*0.785)*0.063,Math.sin(i*0.785)*0.063,0);o.rotation.z=i*0.785;g.add(o);}};
   filtro(G.filtro,0x2a2d2c,0xc9a24a,0x15181a);filtro(G.viejo=new THREE.Group(),0x3b2b22,0x6b2a20,0x120d0b);G.viejo.visible=false;scene.add(G.viejo);
-  G.filtro.visible=G.bengalas.visible=false;scene.add(G.bengalas,G.filtro,G.jeringa);lanzaPrepara();
+  G.filtro.visible=false;scene.add(G.filtro,G.jeringa);dronArma();lanzaPrepara();
   return G;
 }
-function introFuera3D(){CINE_FX.on=CINE_FX.rayo=CINE_FX.gris=0;introCosasFuera();CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.bengalas.visible=G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
+function introFuera3D(){dronFuera();CINE_FX.on=CINE_FX.rayo=CINE_FX.gris=0;introCosasFuera();CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;INT_LUZ.on=false;const G=INT.g;if(G&&G.ceniza)G.ceniza.visible=false;if(G&&G.bengala)G.bengala.visible=false;if(!G)return;G.filtro.visible=G.jeringa.visible=false;G.viejo.visible=false;introCuaReset();if(G.el)G.el.K.player.visible=false;CUERPO.tiende=false;for(const o of otros.values())o.K.tiende=false;}
 // se guarda todo lo de la escena, y mi cuerpo vuelve a ser el de siempre
 function introCosasFuera(){
   INT_LUCES.length=0;introLente(camera.fov,INT_CERCA);CUERPO.head.scale.setScalar(1);if(CUERPO.gunM)CUERPO.gunM.scale.setScalar(1);introSuelta(CUERPO);const G=INT.g;if(!G)return;
@@ -121,39 +116,40 @@ function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
 const INT_RADIO=[
-  [0,"corre",()=>"Te escucho respirar. Bien. "+teclaVe("ShiftLeft")+" y no aflojí. Elisa dejó bengalas prendidas hasta mi puerta: síguelas."],
-  [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y pasa por las bengalas, que ahí hay aire."],
+  [0,"corre",()=>"Ese dron es mío: por ahí te veo. "+teclaVe("ShiftLeft")+" y no aflojí. Sigue la luz hasta mi puerta."],
+  [0.06,"salta",()=>"Cuando golpee el suelo viene una onda. Sáltala, "+teclaVe("Space")+". Y no te demorí: ese filtro da justo para llegar."],
   [0.17,"desliza",()=>"Si la escuchái gritar, viene un rayo alto. "+teclaVe("KeyC")+" y pasái por debajo. ¡No te quedí parado!"],
   [0.45,"marcas",()=>"Mira el suelo: donde se pone rojo, pegan. Cambia de lado."],
   [0.66,"elisa",()=>"Elisa, ¿me copias? ... Elisa. ... Tú sigue. ¿Veí la luz celeste? Ese es mi portón."],
-  [0.85,"ruben",()=>"Ya te veo. El portón se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
+  [0.85,"ruben",()=>"Ese es el portón y se corre solo. Baja la escalera y golpea la compuerta con "+teclaVe("KeyE")+"."]];
 // entre medio, si uno se desvía o se queda parado, él lo corrige. Los segundos van en CONFIG.intro.guia
 function introGuia(dt,u){
+  if(cierreDentro(st.x,st.z))return; // ya pasó el portón: la escalera dobla sola
   const C=INT_.guia,G=INT.guia||(INT.guia={mal:0,quieto:0,calla:C.calla,x:st.x,z:st.z}),v=Math.hypot(st.x-G.x,st.z-G.z)/Math.max(dt,1e-3);G.x=st.x;G.z=st.z;
   let d=introYaw(introEn(Math.min(INT_TOTAL,u+C.mira)).a)-cam.yaw;d-=Math.round(d/6.2832)*6.2832; // + es a la izquierda
   G.mal=Math.abs(d)>C.giro?G.mal+dt:0;G.quieto=v<1.2?G.quieto+dt:0;
   if((G.calla-=dt)>0||RADIO.va||RADIO.cola.length)return;
-  const x=introCorrige(d,G.mal>C.tarda,G.quieto>C.quieto);if(x){G.calla=C.calla;G.mal=G.quieto=0;introRadio(x,"#ffcf8a","RUBÉN");}
+  const x=introCorrige(d,G.mal>C.tarda,G.quieto>C.quieto)||dronVe(u,st);if(x){G.calla=C.calla;G.mal=G.quieto=0;introRadio(x,"#ffcf8a","RUBÉN");}
 }
-const introCorrige=(d,mal,quieto)=>mal?Math.abs(d)>2.3?"¡Para el otro lado! ¡Date la vuelta!":d>0?"Por ahí no. ¡A tu izquierda!":"Por ahí no. ¡A tu derecha!":quieto?"No te oigo correr. ¡Muévete!":"";
+const introCorrige=(d,mal,quieto)=>mal?Math.abs(d)>2.3?"¡Para el otro lado! ¡Date la vuelta!":d>0?"Por ahí no. ¡A tu izquierda!":"Por ahí no. ¡A tu derecha!":quieto?"¿Por qué parái? Los tení encima. ¡Muévete!":"";
 const introAvance=(x,z)=>introVa_m(x,z)/INT_TOTAL;
 function introRadio(txt,col,quien){RADIO.cola.length=0;RADIO.va=null;radio(txt,txt,col,quien);} // corta lo que se esté diciendo: aquí no hay tiempo
 function introCorre(){
   introPantalla(false);CUERPO.gesto=null;for(const o of otros.values())o.K.gesto=null;CINE_FX.on=CINE_FX.rayo=CINE_FX.gris=0;introCosasFuera();INT_LUZ.on=false;if(INT.g&&INT.g.ceniza)INT.g.ceniza.visible=false;introSordo(0);CUERPO.tiende=false;
-  INT.corrio=true;INT.guia=null;const G=introArma();G.bengalas.visible=true;G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
+  INT.corrio=true;INT.guia=null;const G=introArma();if(!DRON.on)dronEntra(st,24,9);G.viejo.visible=G.filtro.visible=G.jeringa.visible=false;
   cam.yaw=INT_.despierta.giro;cam.pitch=introPitch();
-  Object.assign(INT,{aire:INT_.aire.de,beng:0,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.tope;
+  Object.assign(INT,{aire:INT_.aire.de,caidas:0,ahoga:0,x:st.x,z:st.z});ciclo.aire.cartucho.seg=INT.aire;if(ciclo.salida)ciclo.salida.ref=INT_.aire.de;
 }
-// el filtro roto gasta un segundo por segundo, esté donde esté; cada bengala nueva da un poco más. En cero se aguantan unos segundos y se cae
+// el filtro roto gasta un segundo por segundo, esté donde esté, y alcanza para llegar. En cero se aguantan unos segundos y se cae
 function introAire(dt){
   const A=INT_.aire,n=INT.p.caidas.get(enRed?red.id:players[0].id)||0,u=introVa_m(st.x,st.z);
-  if(n>INT.caidas){ // caí y volví a la última bengala
-    INT.caidas=n;INT.aire=A.vuelta;INT.ahoga=0;ciclo.aire.ahogo=0;cam.yaw=introYaw(introEn(u).a);flashK=1;
-    toast(n>=INT_.ayuda?"OTRA VEZ DESDE LA BENGALA · MANTÉN "+teclaVe("KeyE")+" PARA SALTAR LA HUIDA":"OTRA VEZ DESDE LA ÚLTIMA BENGALA","#ffb347",true);
+  if(n>INT.caidas){ // caí y volví al último tramo
+    INT.caidas=n;INT.aire=Math.max(INT.aire,A.vuelta*(1-u/INT_TOTAL)+15);INT.ahoga=0;ciclo.aire.ahogo=0;cam.yaw=introYaw(introEn(u).a);flashK=1;
+    toast(n>=INT_.ayuda?"OTRA VEZ, SIGUE AL DRON · MANTÉN "+teclaVe("KeyE")+" PARA SALTAR LA HUIDA":"OTRA VEZ, SIGUE AL DRON","#ffb347",true);
+    const x=dronVe(u,st,true);if(x)introRadio(x,"#ffcf8a","RUBÉN");
   }
   INT.aire=Math.max(0,INT.aire-dt);
-  while(INT.beng<INT_BENG.length&&u>INT_BENG[INT.beng]-3){INT.beng++;INT.aire=Math.min(A.tope,INT.aire+A.da);sfx("interact");popup("+ AIRE",st.x,st.y+2,st.z,"#7ae8ff");}
-  ciclo.aire.cartucho.seg=INT.aire;if(ciclo.aire.ahogo>0)ciclo.aire.ahogo=Math.max(5,ciclo.aire.ahogo); // aquí nadie se desmaya: vuelve a la bengala
+  ciclo.aire.cartucho.seg=INT.aire;if(ciclo.aire.ahogo>0)ciclo.aire.ahogo=Math.max(5,ciclo.aire.ahogo); // aquí nadie se desmaya: vuelve al último tramo
   if(INT.aire>0)INT.ahoga=0;
   else if((INT.ahoga+=dt)>A.gracia){INT.ahoga=-1;if(enRed)misionPide("intro","aire");else introCae(players[0]);}
 }
@@ -168,7 +164,7 @@ introRadio(f(),"#ffcf8a","RUBÉN");
   // él queda donde lo alcanzaron, debajo de ellas
   if(Math.hypot(C.x-st.x,C.z-st.z)<70){const q=introElias(INT_.cine);E.K.rea=null;E.K.tiende=true;E.K.gesto=null;introSuelta(E.K);conPon(E,scene,q.x,groundYAt(q.x,q.z,0.5),q.z,E.s.face,dt);}else E.K.player.visible=false;
   introCuadrilla(INT_.cine,dt); // los otros cuatro, tirados donde cayeron
-  G.bengalas.children.forEach((g,i)=>{const l=g.children[1],k=0.85+0.15*Math.sin(performance.now()/60+i*9);l.scale.set(1.8*k,1.8*k,1);});
+  dronVuela(dt,introVa_m(st.x,st.z),st);
   introAire(dt);
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
 }
@@ -211,6 +207,7 @@ function updIntro(dt){
     }
   }else if(p.fase===F.huida&&!metro&&INT.corrio){if(!paused||enRed&&!red.pausa){INT.t+=dt;introHuye(dt);}}
   else if(!introEl.hidden)introPantalla(false);
+  if(DRON.on&&(metro||!cine&&p.fase!==F.huida))dronFuera();else if(DRON.on&&paused)dronCalla();
   introFiltros(cine);
   if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar
 }

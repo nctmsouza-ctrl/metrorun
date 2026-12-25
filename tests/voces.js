@@ -16,7 +16,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
       window.requestAnimationFrame = () => 0; const d = {}, dorm = ms => new Promise(r => setTimeout(r, ms));
       d.sin = G.filter(f => !vozDe(f.txt.replace('{hora}', '03:12'))).map(f => f.id); d.otra = G.filter(f => vozDe(f.txt) && vozDe(f.txt)[0] !== f.id).map(f => f.id);
       const T = Object.values(VOZ_T); d.quietas = T.filter(e => { let m = 0; for (const c of e[2]) m = Math.max(m, VOZ_ALFA.indexOf(c) >> 3); return m < 4; }).map(e => e[0]); d.largas = T.filter(e => Math.abs(e[2].length * 0.04 - e[1]) > 0.1).map(e => e[0]);
-      d.teclas = vozDe('Te escucho respirar. Bien. Q y no aflojí. Elisa dejó bengalas prendidas hasta mi puerta: síguelas.')?.[0]; d.ajena = vozDe('Una frase que nadie grabó.');
+      d.teclas = vozDe('Ese dron es mío: por ahí te veo. Q y no aflojí. Sigue la luz hasta mi puerta.')?.[0]; d.ajena = vozDe('Una frase que nadie grabó.');
       if (typeof initAudio === 'function') initAudio(); vozTrae(); for (let i = 0; i < 40 && !VOZ.hay.size; i++) await dorm(50); d.hay = VOZ.hay.size;
       const pasa = async (s, f) => { const t = performance.now(); while (performance.now() - t < s * 1000) { updRadio(0.03); f && f(); await dorm(30); } };
       // por radio

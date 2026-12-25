@@ -247,7 +247,7 @@ function updCiclo(dt){
   const a=ciclo.aire,tirado=aireTirado(a);
   if(!enRed){st.inmovil=tirado;st.arrastra=tirado&&!a.muerto&&!a.levantar;st.regen=a.ahogo>0?AIRE_.ahogo.estamina:1;}
   if(!enRed&&(a.caido>0||a.muerto>0))st.hp=0; // así los enemigos lo dejan
-  const total=aireTotal(a),costo=ciclo.fuera?aireVolver(a,e.dist):0;
+  const total=aireTotal(a),costo=!ciclo.fuera?0:INT.fase===INT_F.huida?INT_.aire.trote*(1-introAvance(st.x,st.z)):aireVolver(a,e.dist); // en la huida, lo que falta de ruta
   ciclo.salida.ref=Math.max(ciclo.salida.ref,total);
   if(ciclo.fuera&&!tirado&&!a.ahogo&&!introActiva(INT.p)&&!senCorre())radioAire(dt,total,costo,e.dist);
   hudAire(total,costo,!ciclo.fuera);
