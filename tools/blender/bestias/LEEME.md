@@ -5,6 +5,6 @@ Los pasos usan carpetas de trabajo fijas: `/root/w` (estos archivos), `/root/mh`
 3. `atlas.py` y `bake.py`: despliegan y hornean. `detalle.py`: arma `det0` a `det3` (piel, carne, hueso, tela).
 4. `ZF.py` y `PF.py`: huesos y `.glb`. `empaca.py`: de `.glb` a `modelos/bestias/<cual>.bin`, el formato que lee `js/juego/bestias-vista.js`.
 
-Los huesos van también en `js/juego/bestias-huesos.js`: si cambian aquí, cambian allá.
+Los huesos van también en `js/juego/bestias-huesos.js`: los escribe `huesos.py`, después de `ZF.py` y `PF.py`.
 
 Créditos, todo CC0: anatomía base de MakeHuman; texturas de Poly Haven (trident_maple_bark, japanese_camphor_bark, eucalyptus_bark, rock_boulder_cracked, sandstone_cracks, rough_linen, hessian_230).

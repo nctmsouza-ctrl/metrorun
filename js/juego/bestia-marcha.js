@@ -12,6 +12,7 @@ class Resorte{constructor(w,z=1,x=0){this.w=w;this.z=z;this.x=x;this.v=0;}
   // exacto para cualquier dt: no explota con cuadros largos
   a(t,dt){const w=this.w,z=this.z,d=this.x-t;if(z>=1){const c=this.v+w*d,e=Math.exp(-w*dt);this.x=t+(d+c*dt)*e;this.v=(this.v-w*c*dt)*e;}
     else{const q=w*Math.sqrt(1-z*z),e=Math.exp(-z*w*dt),B=(this.v+z*w*d)/q,c=Math.cos(q*dt),s=Math.sin(q*dt),n=e*(d*c+B*s);this.v=-z*w*n+e*q*(B*c-d*s);this.x=t+n;}return this.x;}}
+const PELO={peso:2.6,aire:4}; // el de la cabeza: cuánto más cae que lo demás (a este porte, con 9,8 se vería en cámara lenta) y cuánto lo mueve el aire
 class Bestia{
   constructor(T,huesos,D,o={}){
     this.T=T;this.D=D;this.suelo=o.suelo||(()=>0);this.alPisar=o.alPisar||null;this.libra=o.libra||null;this.tapa=o.tapa||this.suelo;this.ciega=!!o.ciega;this.sigue=!!o.sigue;this.avisa=o.avisa||null;this.F=null;const V=T.Vector3,Q=T.Quaternion;
@@ -215,17 +216,17 @@ class Bestia{
     else if(n==="s")this.suelta();else if(n==="g")this.golpe(a[0]);else if(n==="u")this._pulso(this.R[a[0]],a[1],a[2]);else if(n==="q")this.gesto(a[0]);}
   // --- pelo, crin y mortaja: cadenas con peso propio, chocan con las patas y el suelo
   _cadena(c){const V=this.T.Vector3,H=c.map(n=>this._r(n)),n=H.length,l=[],pa=this.H[H[0].pa],u=H[n-1].r.clone().sub(H[n-2].r);const p=H.map(h=>h.r.clone());p.push(H[n-1].r.clone().add(u));for(let i=0;i<n;i++)l.push(p[i].distanceTo(p[i+1]));
-    return{H,pa,l,x:p.map(()=>new V()),a:p.map(()=>new V()),d:H.map((h,i)=>p[i+1].clone().sub(p[i]).normalize()),n,w:c[0].charCodeAt(c[0].length-3)*.7+(H[0].r.x*.13),r:c[0].startsWith("velo")?1.5:c[0].startsWith("pelo")?.9:.6,ti:c[0].startsWith("velo")?.10:.035,ri:c[0].startsWith("velo")?.05:.09,rz:new V()};}
+    return{H,pa,l,x:p.map(()=>new V()),a:p.map(()=>new V()),d:H.map((h,i)=>p[i+1].clone().sub(p[i]).normalize()),n,w:c[0].charCodeAt(c[0].length-3)*.7+(H[0].r.x*.13),r:c[0].startsWith("velo")?1.5:c[0].startsWith("pelo")?.9:.6,pelo:c[0].startsWith("pelo"),ti:c[0].startsWith("velo")?.10:c[0].startsWith("pelo")?.05:.035,ri:c[0].startsWith("velo")?.05:c[0].startsWith("pelo")?.11:.09,rz:new V()};}
   _cadenas(dt,nueva){
     const u=this.u,q=this.q,h=1/60;this.resto=nueva?0:Math.min(this.resto+dt,.1);const N=Math.floor(this.resto/h+1e-6);this.resto-=N*h;
-    const cap=[];for(const P of this.pat){cap.push([P.h0.P,P.h1.P,P.r0||2.0,1.4],[P.h1.P,P.hm.P,1.4,1.2]);}
+    const cap=[];for(const P of this.pat){cap.push([P.h0.P,P.h1.P,P.r0||2.0,1.4],[P.h1.P,P.hm.P,1.4,1.2]);}const capP=this.cad.some(c=>c.pelo)?[...cap,[this._r("cabeza").P,this._r("quijada").P,2.6,1.9]]:cap; // el pelo además resbala por la cara
     for(const c of this.cad){const rz=u[14].copy(c.H[0].o).applyQuaternion(c.pa.Q).add(c.pa.P);
       if(nueva||c.rz.distanceToSquared(rz)>900){c.x[0].copy(rz);for(let i=0;i<c.n;i++)c.x[i+1].copy(c.d[i]).applyQuaternion(c.pa.Q).multiplyScalar(c.l[i]).add(c.x[i]);c.x.forEach((x,i)=>c.a[i].copy(x));c.rz.copy(rz);if(nueva){for(let k=0;k<1;k++);}}
       const r0=u[15].copy(c.rz);for(let k=1;k<=N;k++){c.x[0].lerpVectors(r0,rz,k/N);const t=this.t+k*h,vx=Math.sin(t*.7+c.w)*.55+Math.sin(t*1.9+c.w*3)*.35,vz=Math.cos(t*.53+c.w*1.7)*.5;
-        for(let i=1;i<=c.n;i++){const x=c.x[i],a=c.a[i],dm=.988;const dx=(x.x-a.x)*dm,dy=(x.y-a.y)*dm,dz=(x.z-a.z)*dm;a.copy(x);x.x+=dx+vx*h*h;x.y+=dy-9.8*(this.pesa||1)*h*h;x.z+=dz+vz*h*h;
-          u[16].copy(c.d[i-1]).applyQuaternion(c.pa.Q).multiplyScalar(c.l[i-1]).add(c.x[i-1]);x.lerp(u[16],c.ti*(i===1?2.2:1)/(i));}
+        for(let i=1;i<=c.n;i++){const x=c.x[i],a=c.a[i],dm=c.pelo?.984:.988,on=c.pelo?i*.42:0,ov=c.pelo?PELO.aire*(.5+.12*i):1;const dx=(x.x-a.x)*dm,dy=(x.y-a.y)*dm,dz=(x.z-a.z)*dm;a.copy(x);x.x+=dx+(c.pelo?Math.sin(t*.9+c.w-on)*ov+Math.sin(t*2.3+c.w*3-on*1.7)*.5*ov:vx)*h*h;x.y+=dy-9.8*(this.pesa||(c.pelo?PELO.peso:1))*h*h;x.z+=dz+(c.pelo?Math.cos(t*.75+c.w*1.7-on)*ov:vz)*h*h;
+          u[16].copy(c.d[i-1]).applyQuaternion(c.pa.Q).multiplyScalar(c.l[i-1]).add(c.x[i-1]);x.lerp(u[16],c.pelo?(i<4?c.ti/(i*i):0):c.ti*(i===1?2.2:1)/(i));}
         for(let it=0;it<3;it++)for(let i=1;i<=c.n;i++){const x=c.x[i],p=c.x[i-1];
-          for(const[A,B,ra,rb]of cap){const e=u[17].subVectors(B,A),L=e.lengthSq(),f=sat(u[18].subVectors(x,A).dot(e)/L),R=lerp(ra,rb,f)+c.r;u[18].copy(A).addScaledVector(e,f);u[19].subVectors(x,u[18]);const d=u[19].length();if(d<R&&d>1e-4){x.addScaledVector(u[19],(R-d)/d*.5);}}
+          for(const[A,B,ra,rb]of c.pelo?capP:cap){const e=u[17].subVectors(B,A),L=e.lengthSq(),f=sat(u[18].subVectors(x,A).dot(e)/L),R=lerp(ra,rb,f)+c.r;u[18].copy(A).addScaledVector(e,f);u[19].subVectors(x,u[18]);const d=u[19].length();if(d<R&&d>1e-4){x.addScaledVector(u[19],(R-d)/d*.5);}}
           const g=this.suelo(x.x,x.z)+.35;if(x.y<g){x.y=g;c.a[i].x+=(x.x-c.a[i].x)*.3;c.a[i].z+=(x.z-c.a[i].z)*.3;}
           // rigidez: el mechón se curva, no se quiebra
           if(i>1){const o=c.x[i-2],la=c.l[i-2],lb=c.l[i-1];u[18].subVectors(p,o).multiplyScalar(lb/la).add(p);x.lerp(u[18],c.ri);u[18].subVectors(x,o);const d=u[18].length()||1,m=.955*(la+lb);if(d<m)x.copy(o).addScaledVector(u[18],m/d);}

@@ -1225,15 +1225,16 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 ## js/core/red-bultos.js — 2 KB, 34 líneas
 `BUL:5` `bultoUsar:9`
 
-## js/juego/bestias-huesos.js — 21 KB, 106 líneas
+## js/juego/bestias-huesos.js — 25 KB, 29 líneas
 `BES_HUESOS:4`
 
 ## js/juego/bestia-cuerpos.js — 8 KB, 51 líneas
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 36 KB, 244 líneas
+## js/juego/bestia-marcha.js — 36 KB, 245 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
+`PELO:15`
 
 ## js/juego/bestia-pelea.js — 19 KB, 138 líneas
 _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_
@@ -1505,9 +1506,9 @@ _onda de polvo y piedra que corre por el suelo; no se mete dentro de los edifici
 _varias gargantas a la vez, que se quiebran_
 `BSO:5` `besRuido:9` `besTono:13` `besVoz:18` `besSuena:26` `besPisa:54` `besPega:55` `besSuceso:57` `besBalas:65`
 
-## js/juego/bestias-vista.js — 19 KB, 210 líneas
+## js/juego/bestias-vista.js — 21 KB, 216 líneas
 _la geometría viene por columnas: diferencias, bytes bajos y después altos. Se rehace cediendo el cuadro cada t_
-`BEV:10` `BESM:19` `BES_DET:20` `besBaja:26` `besDetalle:27` `besAbre:35` `BES_COME:63` `BES_RUIDO:64` `besComun:67` `besConDetalle:76` `besMaterial:93` `besTrae:108` `besRecibe:155` `BES_YO:160` `besLocal:161` `besAnima:163` `besImpacto:167` `besCae:173` `besMuriendo:176` `besQuitaTodo:185` `besBorra:186` `besCuadro:190` `besProbar:202`
+`BEV:10` `BESM:19` `BES_DET:20` `besBaja:26` `besDetalle:27` `besAbre:35` `BES_COME:63` `BES_RUIDO:64` `besComun:67` `besConDetalle:76` `besMece:94` `besMaterial:96` `besTrae:113` `besRecibe:161` `BES_YO:166` `besLocal:167` `besAnima:169` `besImpacto:173` `besCae:179` `besMuriendo:182` `besQuitaTodo:191` `besBorra:192` `besCuadro:196` `besProbar:208`
 
 ## js/juego/caceria-vista.js — 11 KB, 148 líneas
 _charco dibujado una vez. tipo 0: con pelo · 1: el hoyo de la tapa · 2: arrastre con manos · 3: gotas_

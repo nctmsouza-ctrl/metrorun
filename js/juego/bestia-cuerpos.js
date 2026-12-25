@@ -5,7 +5,7 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const BES_CUERPO={
-zancuda:H=>{const pel=[];for(const[p,n,m]of[["pelo",14,7],["crin",5,4]])for(let i=0;i<n;i++)pel.push(Array.from({length:m},(_,k)=>p+(p==="pelo"?String(i).padStart(2,"0"):i)+"_"+k));for(const l of"RL")for(let i=0;i<6;i++)pel.push(Array.from({length:5},(_,k)=>"velo"+l+i+"_"+k));
+zancuda:H=>{const pel=[];for(const[p,n,m]of[["pelo",16,12],["crin",5,4]])for(let i=0;i<n;i++)pel.push(Array.from({length:m},(_,k)=>p+(p==="pelo"?String(i).padStart(2,"0"):i)+"_"+k));for(const l of"RL")for(let i=0;i<6;i++)pel.push(Array.from({length:5},(_,k)=>"velo"+l+i+"_"+k));
 return{nombre:"La Zancuda",H,centro:[0,58,0],largo:32,mano:7,lejos:1.35,
   baja:20, // m que puede hundir el cuerpo para alcanzar con una mano
   // f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierda)

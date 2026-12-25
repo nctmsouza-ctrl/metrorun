@@ -18,19 +18,36 @@ class Rig:
         D=np.stack([seg(P,a,b)/r for _,a,b,r,_ in s.S],1); 
         if zona is not None: D=D+zona(P,[x[4] for x in s.S])*1e3
         i=D.argmin(1); N={h[0]:q for q,h in enumerate(s.H)}; o=np.zeros((len(P),len(s.H)),'f4'); o[np.arange(len(P)),[N[s.S[a][0]] for a in i]]=1; return o,np.array([x[3] for x in s.S])[i]
-def tex_pelo(S=(512,2048),n=230,sem=1):
-    """mechón pintado hebra por hebra, con puntas que se deshacen"""
-    from PIL import ImageDraw; rn=np.random.RandomState(sem); I=Image.new('L',S,0); C=Image.new('RGB',S,(5,4,5)); d=ImageDraw.Draw(I); e=ImageDraw.Draw(C)
-    for i in range(n):
-        x=S[0]*(.5+np.clip(rn.normal(0,.2),-.47,.47)); L=S[1]*rn.uniform(.45,1.0); t=np.linspace(0,1,40); xs=x+(rn.normal(0,26))*t+np.sin(t*rn.uniform(3,9)+rn.uniform(0,6))*rn.uniform(1,9); xs=S[0]/2+(xs-S[0]/2)*(1-.35*t**2); w=rn.choice([2,3,3,4,5]); g=int(rn.uniform(8,34)); c=(int(g*1.05),int(g*.92),int(g*.9)); P=[(a,b) for a,b in zip(xs,t*L)]
-        for k in range(39): q=max(1,round(w*(1-.7*t[k]))); d.line([P[k],P[k+1]],fill=255,width=q); e.line([P[k],P[k+1]],fill=c,width=q+3)
-    return np.dstack([np.array(C),np.array(I)])
 def cinta(p,lado,an,u0,u1,j,w):
     """tira de pelo: p centro (n,3), lado dirección (n,3), an ancho (n)"""
     n=len(p); v=np.empty((2*n,3),'f4'); v[0::2]=p-lado*an[:,None]; v[1::2]=p+lado*an[:,None]; t=np.linspace(0,1,n); uv=np.empty((2*n,2),'f4'); uv[0::2]=np.c_[np.full(n,u0),t]; uv[1::2]=np.c_[np.full(n,u1),t]
     f=[]; 
     for i in range(n-1): a=2*i; f+=[(a,a+1,a+2),(a+1,a+3,a+2)]
     N=une3(np.cross(np.gradient(p,axis=0),lado)); N=np.repeat(N,2,0); return v,uv,np.array(f),N,np.repeat(j,2,0),np.repeat(w,2,0)
+def tramo(k,NS):
+    """a qué huesos de la cadena sigue un punto que va en k (0 arriba, NS en la punta): mitad y mitad justo en cada articulación, entero al medio. Sin saltos: el mechón se dobla y no se quiebra"""
+    x=np.clip(np.asarray(k,'f8')-.5,0,NS-1); a=np.minimum(x.astype(int),NS-2); f=x-a; return a,a+1,1-f,f
+def tex_mechas(S=(1024,2048),sem=1,col=4,n=46):
+    """cuatro mechones finos, hebra por hebra: llenos arriba, se juntan y se deshacen en la punta. Dibujado al doble y reducido, para que el borde quede suave"""
+    from PIL import ImageDraw; rn=np.random.RandomState(sem); W,H=S[0]*2,S[1]; I=Image.new('L',(W,H),0); C=Image.new('RGB',(W,H),(20,17,16)); d=ImageDraw.Draw(I); e=ImageDraw.Draw(C); an=W/col
+    for c in range(col):
+        x0=(c+.5)*an; lista=[]
+        for i in range(n+10*(c%2)):
+            o=np.clip(rn.normal(0,.26),-.46,.46); L=rn.uniform(.55,1.0)**.7; t=np.linspace(0,1,48); f1,f2=rn.uniform(0,6.28,2); junta=1-.62*t**1.3; xs=x0+an*(o*junta+(.030*np.sin(t*rn.uniform(5,10)+f1)+.012*np.sin(t*rn.uniform(16,30)+f2))*np.minimum(1,t*3)); lista.append((xs,t*L,rn.choice([4,5,6,7,9])*(1.25 if i<8 else 1),rn.uniform(14,58)))
+        lista.sort(key=lambda q:q[3])
+        for xs,ys,w,g in lista:
+            k=(int(g*1.06),int(g*.93),int(g*.86)); P=[(a,b*(H-1)) for a,b in zip(xs,ys)]
+            for q in range(47): z=max(1,round(w*(1-.85*(q/46)**1.5))); d.line([P[q],P[q+1]],fill=255,width=z); e.line([P[q],P[q+1]],fill=k,width=z+6 if z>2 else z+3)
+    return np.dstack([np.array(C.resize(S,Image.LANCZOS)),np.array(I.resize(S,Image.LANCZOS))])
+def mechas(p,k,peso,rn,m,radio,ancho,L,la=(1,0,0),pega=None,lam=(7,13),onda=.5):
+    """un mechón hecho de m mechas finas: p (n,3) por dónde cae y k (n) en qué parte de la cadena va; peso(k) da huesos y pesos. Cada mecha ondea por su cuenta y todas se juntan hacia la punta. Color de vértice: fase, tono y cuánto la mece el viento"""
+    n=len(p); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; lt=s[-1]; T=une3(np.gradient(p,axis=0)); A=une3(np.cross(T,une3(np.asarray(la,'f8')+[1e-3,2e-3,0]))); B=np.cross(T,A); f=rn.uniform(0,6.28,4); l1,l2=rn.uniform(*lam,2); t=s/lt; ab=np.clip(s/5,0,1)**1.3
+    p=p+(A*np.sin(s*6.28/l1+f[0])[:,None]+B*np.sin(s*6.28/l2+f[1])[:,None])*(onda*ab*(.6+.7*t))[:,None]
+    for q in range(m):
+        lg=rn.uniform(.62,1.0) if q else 1; tt=np.linspace(0,1,n)*lg; x=tt*lt; c=np.stack([np.interp(x,s,p[:,i]) for i in range(3)],1); a_=np.stack([np.interp(x,s,A[:,i]) for i in range(3)],1); b_=np.stack([np.interp(x,s,B[:,i]) for i in range(3)],1); an=rn.uniform(0,6.28); r=radio*rn.uniform(.25,1)**.7; ab_=np.clip(x/3.5,.12,1); R=r*ab_*(1-.72*tt**1.6); g=rn.uniform(0,6.28,4); h1,h2=rn.uniform(3.2,7.5,2)
+        o=np.cos(an+tt*rn.uniform(-2.2,2.2))*R+.24*ab_*onda*np.sin(x*6.28/h1+g[0]); u=np.sin(an+tt*rn.uniform(-2.2,2.2))*R+.24*ab_*onda*np.sin(x*6.28/h2+g[1]); c=c+a_*o[:,None]+b_*u[:,None]
+        if pega: c=pega(c)
+        gi=rn.uniform(0,3.14)+tt*rn.uniform(-1.6,1.6); ld=une3(a_*np.cos(gi)[:,None]+b_*np.sin(gi)[:,None]); w=ancho*rn.uniform(.55,1.15)*np.interp(np.linspace(0,1,n),[0,.10,.65,1],[.7,1,.9,.35]); u0=rn.randint(4)*.25; v,uv,F,N,j,wj=cinta(c,ld,w,u0+.004,u0+.246,*peso(np.interp(x,s,k))); col=np.repeat(np.c_[np.full(n,rn.rand()),np.full(n,rn.rand()),np.clip((x-2.5)/28,0,1)],2,0); L.append((v,uv,F,N,j,wj,col))
 def peina(L,N):
     """normales de salida, perpendiculares a cada tira: brillo parejo a lo largo del pelo"""
     T=[]
@@ -39,7 +56,7 @@ def peina(L,N):
 def junta(L):
     o=0; F=[]
     for x in L: F.append(x[2]+o); o+=len(x[0])
-    return [np.concatenate([x[k] for x in L]) for k in(0,1)]+[np.concatenate(F)]+[np.concatenate([x[k] for x in L]) for k in(3,4,5)]
+    return [np.concatenate([x[k] for x in L]) for k in(0,1)]+[np.concatenate(F)]+[np.concatenate([x[k] for x in L]) for k in range(3,len(L[0]))]
 def saco(p,r,sem=0,sub=4):
     """bulto de luz: carne tirante con venas; devuelve malla y color de luz por vértice"""
     import trimesh_ico

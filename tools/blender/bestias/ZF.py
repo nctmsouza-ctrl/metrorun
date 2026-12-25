@@ -15,7 +15,7 @@ for k in('RD','LD','RT','LT'):
     if k[1]=='D': h('omo'+k[0],'pecho',(s*3.6,5.0,63.0)); c('omo'+k[0],(s*4.6,6,62.8),(s*5.9,9.6,59.6),3.4)
     Rg.pata(k,'omo'+k[0] if k[1]=='D' else 'cadera',*PA[k],D['manos'][k])
 # --- pelo: cadenas alrededor de la cabeza que caen casi al suelo
-rn=np.random.RandomState(7); NC=14; NS=7; AN=np.linspace(math.radians(52),math.radians(308),NC); cen=CZ+np.array((0,-.6,0)); lar=np.array([36+4*math.sin(i*1.9) for i in range(NC)]); PC={}
+rn=np.random.RandomState(7); NC=16; NS=12; AN=np.linspace(math.radians(40),math.radians(320),NC); cen=CZ+np.array((0,-.6,0)); lar=np.array([36+4*math.sin(i*1.9) for i in range(NC)]); PC={}
 for i,a in enumerate(AN):
     d=np.array((math.sin(a),math.cos(a),0)); q=[cen+d*[3.9,4.9,0]+[0,0,3.6]]; 
     for k in range(1,NS+1): q.append(cen+d*[4.5+.25*k,5.4+.25*k,0]+[0,0,3.2-lar[i]*k/NS])
@@ -54,22 +54,20 @@ def fuera(p,sep):
 def busca(a,alto):
     d=np.abs((ang-a+math.pi)%(2*math.pi)-math.pi)*4+np.abs(sp_[:,2]-(CZ[2]+alto)); return d.argmin()
 for q in range(420):
-    a=rn.uniform(AN[0]-.10,AN[-1]+.10); u=(a-AN[0])/(AN[1]-AN[0]); i0=int(np.clip(math.floor(u),0,NC-2)); fu=np.clip(u-i0,0,1); alt=rn.uniform(2.4,6.2); r=busca(a,alt); A=sp_[r]+sn[r]*.05; ca=PC[i0]*(1-fu)+PC[i0+1]*fu; lg=rn.uniform(.5,1.0); capa=rn.uniform(-.75,.9); dr=np.array((math.sin(a),math.cos(a),0)); T=np.array((math.cos(a),-math.sin(a),0))
-    des=rn.uniform(-.7,.7); fin=ca[1:]+dr*capa+T*des*np.linspace(.4,1.5,NS)[:,None]; pr=A+sn[r]*.35+dr*.5; me=np.vstack([A,(A+ca[0]+dr*(.35+capa*.4))/2+sn[r]*.9,ca[0]+dr*(.4+capa*.6),fin]); s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(me,axis=0),axis=1))]; n=22; x=s_[-1]*lg*np.linspace(0,1,n)**1.35; p=np.stack([np.interp(x,s_,me[:,k]) for k in range(3)],1); p[1:-1]=(p[:-2]+2*p[1:-1]+p[2:])/4; cb=p[:,2]>CZ[2]-1.5; p[cb]=fuera(p[cb],.10+.30*rn.rand())
+    a=rn.uniform(AN[0]-.12,AN[-1]+.12); u=(a-AN[0])/(AN[1]-AN[0]); i0=int(np.clip(math.floor(u),0,NC-2)); fu=np.clip(u-i0,0,1); alt=rn.uniform(2.4,6.2); r=busca(a,alt); A=sp_[r]+sn[r]*.05; ca=PC[i0]*(1-fu)+PC[i0+1]*fu; lg=rn.uniform(.5,1.0); capa=rn.uniform(-.75,.9); dr=np.array((math.sin(a),math.cos(a),0)); T=np.array((math.cos(a),-math.sin(a),0))
+    des=rn.uniform(-.7,.7); fin=ca[1:]+dr*capa+T*des*np.linspace(.4,1.5,NS)[:,None]; pr=A+sn[r]*.35+dr*.5; me=np.vstack([A,(A+ca[0]+dr*(.35+capa*.4))/2+sn[r]*.9,ca[0]+dr*(.4+capa*.6),fin]); s_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(me,axis=0),axis=1))]; n=28; x=s_[-1]*lg*np.linspace(0,1,n)**1.35; p=np.stack([np.interp(x,s_,me[:,k]) for k in range(3)],1); p[1:-1]=(p[:-2]+2*p[1:-1]+p[2:])/4; cb=p[:,2]>CZ[2]-1.5; p[cb]=fuera(p[cb],.10+.30*rn.rand())
     # pesos: arriba la cabeza, abajo las dos cadenas vecinas
-    k=np.clip((ca[0][2]-p[:,2])/(lar[i0]/NS)+.0,-1,NS-1); J_=np.zeros((n,4),int); w_=np.zeros((n,4))
-    for b in range(n):
-        if k[b]<0: J_[b]=[N['cabeza'],0,0,0]; w_[b]=[1,0,0,0]
-        else:
-            e=int(k[b]); f_=k[b]-e; f_=max(0,(f_-.5))
-            if e==NS-1: f_=0
-            J_[b]=[N[f'pelo{i0:02d}_{e}'],N[f'pelo{i0+1:02d}_{e}'],N[f'pelo{i0:02d}_{min(e+1,NS-1)}'],N[f'pelo{i0+1:02d}_{min(e+1,NS-1)}']]; w_[b]=[(1-fu)*(1-f_),fu*(1-f_),(1-fu)*f_,fu*f_]
-    ld=une3(T+dr*rn.uniform(-.55,.55)); an=rn.uniform(.65,1.15)*np.interp(np.linspace(0,1,n),[0,.15,.6,1],[.8,1,1.0,.8]); u0=rn.uniform(0,.25); L.append(cinta(p,np.tile(ld,(n,1)),an,u0,u0+.75,J_,w_))
+    k=(ca[0][2]-p[:,2])/(lar[i0]/NS)
+    def peso(k,i0=i0,fu=fu):
+        a,b,x,y=tramo(k,NS); c=np.clip(1+k*.8,0,1); n=len(k); J_=np.array([[N[f'pelo{i0:02d}_{e}'],N[f'pelo{i0+1:02d}_{e}'],N[f'pelo{i0:02d}_{g}'],N[f'pelo{i0+1:02d}_{g}']] for e,g in zip(a,b)]); w_=np.stack([(1-fu)*x,fu*x,(1-fu)*y,fu*y],1); q=k<.5; J_[q,2:]=[N['cabeza'],0]; w_[q]=np.stack([(1-fu)*c[q],fu*c[q],1-c[q],0*c[q]],1); return J_,w_
+    def pega(c):
+        q=c[:,2]>CZ[2]-2; c[q]=fuera(c[q],.10+.25*rn.rand()); return c
+    mechas(p,k,peso,rn,4,rn.uniform(.45,.95),rn.uniform(.17,.30),L,T,pega,onda=rn.uniform(.25,.75))
 for q in range(110):
-    i=rn.randint(0,5); c0=CR[i]; b=rn.randint(3,24); p0=cu[b]+np.array((rn.uniform(-1.2,1.2),0,-1.0)); i=int(np.clip((b-4)/4,0,4)); c0=CR[i]; n=9; lg=rn.uniform(.5,1); des=p0-c0[0]; p=np.array([np.array([np.interp(t*lg*4,range(5),c0[:,k]) for k in range(3)])+des for t in np.linspace(0,1,n)]); J_=np.zeros((n,4),int); w_=np.zeros((n,4)); 
-    for e,t in enumerate(np.linspace(0,1,n)*lg*4): a=min(3,int(t)); fr=max(0,t-a-.5) if a<3 else 0; J_[e,:2]=[N[f'crin{i}_{a}'],N[f'crin{i}_{min(3,a+1)}']]; w_[e,:2]=[1-fr,fr]
-    an=rn.uniform(.35,.7); u0=rn.uniform(0,.4); th=rn.uniform(0,3.14); L.append(cinta(p,np.tile((math.cos(th),math.sin(th),0),(n,1)),np.full(n,an),u0,u0+.5,J_,w_))
-P,U,F,Nn,J_,w_=junta(L); w_/=w_.sum(1,keepdims=True); Nn=une3(Nn*.4+une3(P-(cen-[0,0,8]))*.9*[1,1,.3]); Nn=peina(L,Nn); tp=g.tex(tex_pelo(),88,modo='RGBA'); mp=g.mat(name='pelo',doubleSided=True,alphaMode='MASK',alphaCutoff=.4,pbrMetallicRoughness=dict(baseColorTexture=dict(index=tp),metallicFactor=0,roughnessFactor=.42)); g.malla('pelo',P,Nn,U,F,J_,w_,mp)
+    i=rn.randint(0,5); c0=CR[i]; b=rn.randint(3,24); p0=cu[b]+np.array((rn.uniform(-1.2,1.2),0,-1.0)); i=int(np.clip((b-4)/4,0,4)); c0=CR[i]; n=14; lg=rn.uniform(.5,1); des=p0-c0[0]; p=np.array([np.array([np.interp(t*lg*4,range(5),c0[:,k]) for k in range(3)])+des for t in np.linspace(0,1,n)]); k=np.linspace(0,1,n)*lg*4
+    def peso(k,i=i): a,b,x,y=tramo(k,4); return np.array([[N[f'crin{i}_{e}'],N[f'crin{i}_{g}'],0,0] for e,g in zip(a,b)]),np.stack([x,y,x*0,x*0],1)
+    mechas(p,k,peso,rn,4,.5,rn.uniform(.10,.2),L,(math.cos(b),math.sin(b),0),lam=(4,8),onda=.3)
+P,U,F,Nn,J_,w_,Cp=junta(L); w_/=w_.sum(1,keepdims=True); Nn=une3(Nn*.4+une3(P-(cen-[0,0,8]))*.9*[1,1,.3]); Nn=peina(L,Nn); tp=g.tex(tex_mechas(),90,modo='RGBA'); mp=g.mat(name='pelo',doubleSided=True,alphaMode='MASK',alphaCutoff=.4,pbrMetallicRoughness=dict(baseColorTexture=dict(index=tp),metallicFactor=0,roughnessFactor=.42)); g.malla('pelo',P,Nn,U,F,J_,w_,mp,Cp)
 # mortaja: paño que nace del espinazo y termina en jirones
 def tela(S=(1024,1024),sem=4):
     y,x=np.mgrid[0:S[1],0:S[0]].astype('f4'); u,v_=x/S[0],y/S[1]; q=lambda a,b,o:rfr(np.stack([u*a+o,v_*b+o,0*u+o],-1).reshape(-1,3)).reshape(u.shape)
@@ -83,9 +81,9 @@ for l in 'RL':
         for b in range(nu):
             x=b/(nu-1)*5; i=min(4,int(x)); fx=x-i; q0,s0,h0=VE[l,i]; q1,s1,h1=VE[l,i+1]; q=q0*(1-fx)+q1*fx; o=s0*(1-fx)+s1*fx; ca=np.vstack([o,(o+q[0])/2+[sg*1.6,0,2.0],q]); y=t*7; k=min(6,int(y)); fy=y-k; p=ca[k]*(1-fy)+ca[k+1]*fy; p=p+np.array((sg,0,0))*(.35*math.sin(x*7.3)+.2*math.sin(x*17))*min(1,t*2.2); V_.append(p); U.append((x/5,t)); e=y-2
             if e<0: J_.append([N[h0],N[h1],0,0]); w_.append([1-fx,fx,0,0])
-            else: e_=min(4,int(e)); fr=max(0,e-e_-.5) if e_<4 else 0; e2=min(4,e_+1); J_.append([N[f'velo{l}{i}_{e_}'],N[f'velo{l}{i+1}_{e_}'],N[f'velo{l}{i}_{e2}'],N[f'velo{l}{i+1}_{e2}']]); w_.append([(1-fx)*(1-fr),fx*(1-fr),(1-fx)*fr,fx*fr])
-    V_=np.array(V_,'f4'); F=[(a*nu+b,a*nu+b+1,(a+1)*nu+b,a*nu+b+1,(a+1)*nu+b+1,(a+1)*nu+b) for a in range(nv-1) for b in range(nu-1)]; F=np.array(F).reshape(-1,3); Nv=normales(V_,F); Nv*=np.sign((Nv[:,0]*sg).mean()); L.append((V_,np.array(U,'f4'),F,Nv,np.array(J_),np.array(w_)))
-P,U,F,Nn,J_,w_=junta(L); tv=g.tex(tela(),85,modo='RGBA'); mv=g.mat(name='velo',doubleSided=True,alphaMode='MASK',alphaCutoff=.5,pbrMetallicRoughness=dict(baseColorTexture=dict(index=tv),metallicFactor=0,roughnessFactor=.92)); g.malla('velo',P,Nn,U,F,J_,w_,mv)
+            else: (e_,),(e2,),_,(fr,)=tramo([e],5); J_.append([N[f'velo{l}{i}_{e_}'],N[f'velo{l}{i+1}_{e_}'],N[f'velo{l}{i}_{e2}'],N[f'velo{l}{i+1}_{e2}']]); w_.append([(1-fx)*(1-fr),fx*(1-fr),(1-fx)*fr,fx*fr])
+    V_=np.array(V_,'f4'); F=[(a*nu+b,a*nu+b+1,(a+1)*nu+b,a*nu+b+1,(a+1)*nu+b+1,(a+1)*nu+b) for a in range(nv-1) for b in range(nu-1)]; F=np.array(F).reshape(-1,3); Nv=normales(V_,F); Nv*=np.sign((Nv[:,0]*sg).mean()); U=np.array(U,'f4'); L.append((V_,U,F,Nv,np.array(J_),np.array(w_),np.c_[U[:,0]*.45+(.5 if l=='L' else 0),U[:,0]*0+.5,np.clip((U[:,1]*7-1.5)/5.5,0,1)]))
+P,U,F,Nn,J_,w_,Cp=junta(L); tv=g.tex(tela(),85,modo='RGBA'); mv=g.mat(name='velo',doubleSided=True,alphaMode='MASK',alphaCutoff=.5,pbrMetallicRoughness=dict(baseColorTexture=dict(index=tv),metallicFactor=0,roughnessFactor=.92)); g.malla('velo',P,Nn,U,F,J_,w_,mv,Cp)
 ml=g.mat(name='luz',pbrMetallicRoughness=dict(baseColorFactor=[.12,.02,.01,1],metallicFactor=0,roughnessFactor=.32))
 def luz(nom,L,hu,sub=4,**k):
     S=[saco(p,r,i,sub,**k) for i,(p,r) in enumerate(L)]; o=np.cumsum([0]+[len(x[0]) for x in S]); v=np.concatenate([x[0] for x in S]); f=np.concatenate([x[1]+o[i] for i,x in enumerate(S)]); c=np.concatenate([x[2] for x in S]); n=len(v); hu=hu if isinstance(hu,list) else [(hu,1)]; j=np.zeros((n,4),int); w=np.zeros((n,4))

@@ -64,11 +64,11 @@ const BES_COME=`{float mr=bRuido(vBes*.55)*.62+bRuido(vBes*2.3)*.38,mq=bMue*1.12
 const BES_RUIDO=`uniform float bMue;varying vec3 vBes;float bH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float bRuido(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bH(i),bH(i+vec3(1,0,0)),f.x),mix(bH(i+vec3(0,1,0)),bH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bH(i+vec3(0,0,1)),bH(i+vec3(1,0,1)),f.x),mix(bH(i+vec3(0,1,1)),bH(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
-function besComun(s,U){
+function besComun(s,U,borde=1){
   s.uniforms.bMue=U.mue;s.vertexShader="varying vec3 vBes;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nvBes=position;");
   s.fragmentShader=BES_RUIDO+s.fragmentShader.replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n"+BES_COME)
     .replace("#include <opaque_fragment>",`#ifdef USE_FOG
-outgoingLight+=pow(fogColor,vec3(2.2))*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5)*${BEV.borde.toFixed(2)};
+outgoingLight+=pow(fogColor,vec3(2.2))*pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.5)*${(BEV.borde*borde).toFixed(2)};
 #endif
 #include <opaque_fragment>`).replace("#include <fog_fragment>",THREE.ShaderChunk.fog_fragment.replace("fogDensity*fogDensity",`fogDensity*fogDensity*${(BEV.bruma*BEV.bruma).toFixed(3)}`));
 }
@@ -90,6 +90,9 @@ diffuseColor.rgb*=mix(vec3(1.),${o.tela?"vec3(.3+1.5*dC)":"cp>1.5?vec3(.15+1.75*
   .replace("#include <aomap_fragment>",`#include <aomap_fragment>
 ${o.tela?"":"{float oc=smoothstep(.12,.75,texture2D(metalnessMap,vMetalnessMapUv).r);reflectedLight.directSpecular*=oc;reflectedLight.indirectSpecular*=oc;reflectedLight.directDiffuse*=mix(.55,1.,oc);}"}`);
 }
+// cada mecha se mueve un poco por su cuenta, además de seguir a su cadena
+function besMece(s,U){s.uniforms.bT=U.t;s.vertexShader="uniform float bT;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+{float a=color.b*sqrt(color.b)*.85,f=color.r*40.;transformed.x+=a*(sin(bT*1.3+f-color.b*7.)+.4*sin(bT*3.1+f*2.3-color.b*13.));transformed.z+=a*(cos(bT*1.1+f*1.7-color.b*6.)+.4*sin(bT*2.7+f-color.b*11.));}`);}
 function besMaterial(k,n,m,tx,U){
   const T=i=>i>=0?tx[i]:null;let x;
   if(n.startsWith("luz_")){x=new THREE.MeshStandardMaterial({color:new THREE.Color(...m.base),roughness:m.asp,vertexColors:true,emissive:0xffffff,emissiveIntensity:BEV.brillo.luz});
@@ -98,17 +101,19 @@ function besMaterial(k,n,m,tx,U){
   const D=BEV.detalle[n];
   x.onBeforeCompile=s=>{
     // pelo: la normal ya apunta hacia afuera por los dos lados de la tira; la raíz se deshilacha y el brillo corre a lo largo de la hebra
-    if(n==="pelo")s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-{float h=fract(sin(floor(vMapUv.x*90.)*12.9898)*43758.5453);diffuseColor.a*=smoothstep(h*.13,h*.13+.012,vMapUv.y);diffuseColor.rgb*=2.1+1.5*h;}`).replace("#include <normal_fragment_begin>","vec3 normal=normalize(vNormal);\nvec3 nonPerturbedNormal=normal;float faceDirection=1.;");
+    // color de vértice: fase, tono y cuánto la mece el viento. De lejos la hebra es más fina que un punto: se engruesa para que el pelo no se transparente
+    if(n==="pelo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+{vec2 q=vMapUv*vec2(1024.,2048.);float l=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));diffuseColor.a=min(1.,diffuseColor.a*(1.+.32*l));diffuseColor.a*=smoothstep(vColor.g*.02,vColor.g*.02+.012,vMapUv.y);diffuseColor.rgb*=1.+1.3*vColor.g*vColor.g;}`).replace("#include <color_fragment>","").replace("#include <lights_physical_fragment>","#include <lights_physical_fragment>\nmaterial.roughness=max(material.roughness,.6);material.specularColorBlended*=.3;material.specularF90*=.12;").replace("#include <normal_fragment_begin>","vec3 normal=normalize(vNormal);\nvec3 nonPerturbedNormal=normal;float faceDirection=1.;");}
+    if(n==="velo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>","");}
     if(D)besConDetalle(s,D);
     if(n==="cuerpo"){s.uniforms.res=U.res;s.uniforms.pec=U.pec;s.vertexShader="uniform float res;uniform vec4 pec;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{vec3 q=(position-pec.xyz)/pec.w;transformed+=q*vec3(1.,.5,.6)*res*exp(-dot(q,q)*1.6);}");}
-    besComun(s,U);};
-  x.customProgramCacheKey=()=>"bes_"+n;return x;
+    besComun(s,U,n==="pelo"?.3:1);};
+  if(n==="pelo"||n==="velo")x.vertexColors=x.alphaToCoverage=true;x.customProgramCacheKey=()=>"bes_"+n;return x;
 }
 function besTrae(k){
   const m=BESM[k]||(BESM[k]={k});if(m.pide)return m.pide;
   return m.pide=(async()=>{
-    const [A]=await Promise.all([besAbre(k),besDetalle()]),{H,mallas,img}=A,E=BES_HUESOS[k],U=m.u={mue:{value:0},res:{value:0},pec:{value:new THREE.Vector4(...(E.pecho||[0,57,-8,13]))}};
+    const [A]=await Promise.all([besAbre(k),besDetalle()]),{H,mallas,img}=A,E=BES_HUESOS[k],U=m.u={t:{value:0},mue:{value:0},res:{value:0},pec:{value:new THREE.Vector4(...(E.pecho||[0,57,-8,13]))}};
     const usa=new Map();for(const q of H.mats)for(const c of ["col","rel","mat"])if(q[c]>=0)usa.set(q[c],c);
     const tx=[];for(const [i,c] of usa){const t=tx[i]=new THREE.Texture(await besImagen(img[i]));t.flipY=false;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=c==="col"?THREE.SRGBColorSpace:THREE.NoColorSpace;t.anisotropy=8;t.needsUpdate=true;await besPausa();renderer.initTexture(t);}
     await besPausa();renderer.initTexture(BES_DET.value);
@@ -116,7 +121,8 @@ function besTrae(k){
     const gr=m.gr=new THREE.Group();gr.name="bestia_"+k;gr.add(h[E.H[0][0]]);
     const es=new THREE.Skeleton(H.huesos.map(n=>h[n]),H.huesos.map(n=>new THREE.Matrix4().makeTranslation(-R[n][0],-R[n][1],-R[n][2])));m.mallas=[];m.luces=[];
     for(const q of mallas){const o=new THREE.SkinnedMesh(q.g,besMaterial(k,q.n,H.mats[q.mat],tx,U));o.name="bes_"+q.n;o.bind(es,new THREE.Matrix4());o.boundingSphere=m.bola||(m.bola=new THREE.Sphere(new THREE.Vector3(),85));o.receiveShadow=true;
-      if(q.n.startsWith("luz_"))m.luces.push({o,n:q.n.slice(4)});else{o.castShadow=true;o.userData.som=1;if(o.material.alphaTest>0)o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:.4,side:THREE.DoubleSide});}
+      if(q.n.startsWith("luz_"))m.luces.push({o,n:q.n.slice(4)});else{o.castShadow=true;o.userData.som=1;if(o.material.alphaTest>0)o.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:o.material.map,alphaTest:.4,side:THREE.DoubleSide});
+        if(q.n==="pelo"||q.n==="velo"){o.customDepthMaterial.vertexColors=true;o.customDepthMaterial.onBeforeCompile=s=>besMece(s,U);}}
       gr.add(o);m.mallas.push(o);}
     for(const l of m.luces){const L=E.luz[l.n],a=R[L.hueso];l.p=L.p;const s=l.s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a1c,transparent:true,opacity:BEV.brillo.halo,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));s.position.set(L.p[0]-a[0],L.p[1]-a[1],L.p[2]-a[2]);s.scale.setScalar(L.r*BEV.brillo.haloTam);h[L.hueso].add(s);}
     while(!BES_S.listo)await besPausa();besMarcas();gr.visible=false;scene.add(gr);await besPausa();compilarEn(scene);await besPausa();m.listo=true;
@@ -141,7 +147,7 @@ class BesVista{
     for(const [t,n,...a] of o.e||[]){const edad=Math.max(0,o.t-t)+ad;if(n==="H")besPeligro(this,a,edad);else if(n==="X")besQuita(this,a);else if(n==="E")besSuceso(this,a,edad);else{b.evento(n,a,edad);if(n==="g")this.fl[a[0]]=0;}}
   }
   mueve(dt){
-    const b=this.b,m=this.m;this.t+=dt;b.mueve(dt,{});m.u.res.value=(b.res||0)*.55;
+    const b=this.b,m=this.m;this.t+=dt;b.mueve(dt,{});m.u.t.value=this.t%3600;m.u.res.value=(b.res||0)*.55;
     m.bola.center.set(b.x,b.cen.y,b.z);const c=camera.position,d=Math.hypot(c.x-b.x,c.z-b.z);this.d=d;m.gr.visible=true;
     for(const o of m.mallas)if(o.userData.som)o.castShadow=d<BEV.sombra&&m.u.mue.value<.35;
     const viva=!this.fin,B=BEV.brillo;
