@@ -3,6 +3,7 @@
    Una misión son pasos en orden, y al final se vuelve donde quien la pidió:
      junta    recoger todos los puntos de "que", en cualquier orden. ola: cuántas Pesadillas despierta ese punto
      aguanta  prender algo con E y quedarse cerca "dura" s mientras llegan oleadas. Si se van todos, se apaga y hay que prenderlo de nuevo
+     trae     una pieza con nombre que se carga hasta PM-01 (js/config-piezas.js)
    prop: mueble que se ve (modelos/prop_*.glb) · esc: su tamaño (1: el del modelo). Nunca encima de un mueble de saqueo ni metido en un muro (tests/zonas.js) · sale: por dónde llegan, a pie y sin que se vea desde el lugar (tests/llegadas.js) · olas: en un "aguanta", cuáles trae cada oleada, en vez de n. Todos los puntos están a ras de calle: tests/zonas.js revisa que se llegue a pie.
    Script clásico: va justo después de config.js. */
 "use strict";
@@ -47,28 +48,7 @@ CONFIG.zonas={
             dice:"Tiene que llegar a cuatro grados. Aguanten.",listo:"Cuatro grados. Tráiganlo cerrado, por lo que más quieran."}],
         fin:"Perdí a mucha gente por no tener esto. Hoy no. Denme los materiales y lo conecto.",da:{antibiot:4,antidoto:2}}
     ],
-    taller:[
-      {de:"mecanico",nombre:"Fuerza bruta",
-        pide:"¿Querí balas? Necesito prensa, y la prensa quiere motor: quedó uno en los talleres donde me encontraron. Las matrices, en el local de teléfonos del mall chico. Los fusibles, en las cajas de la oficina del agua. Con eso despertamos el generador del teatro, ¡ese es una joya!",
-        pasos:[
-          {t:"junta",dice:"¡Buena! Ahora el generador: está en la boletería del teatro, al fondo del pasillo blanco que da a Chacabuco. Pruébenlo ahí mismo, no me traigan un cacho.",que:[
-            {id:"motor",nombre:"MOTOR DE PRENSA",prop:"compresor",x:44.05,y:0.2,z:95.55,giro:1.57,ola:5,tipos:["apretados","atrasado","atrasado"],sale:[[66.2,93.4],[13.8,90.6],[61.8,101.4]]},
-            {id:"matrices",nombre:"MATRICES",prop:"herramientas",x:-51.33,y:0.15,z:-77.08,giro:-1.57,ola:4,tipos:["atrasado","apretados","manoteo"],sale:[[-73.4,-75.4],[-39.4,-67.4],[-58.6,-63.8]]},
-            {id:"fusibles",nombre:"FUSIBLES",prop:"fusibles",x:192.22,y:0.15,z:-52.71,giro:1.57,ola:4,tipos:["apretados","atrasado"],sale:[[187,-28.6],[179,-29],[204.2,-29]]}]},
-          {t:"aguanta",nombre:"PRENDER EL GENERADOR",prop:"generador",x:47.4,y:0.2,z:-186.15,giro:0,esc:0.5,r:14,dura:50,olas:[["apretados","atrasado","atrasado","apretados","atrasado"],["atrasado","apretados","manoteo","atrasado","apretados","atrasado"],["apretados","atrasado","atrasado","apretados","manoteo","atrasado","apretados","atrasado"]],sale:[[31.8,-191.4],[55.8,-198.6],[31.8,-202.2]],
-            dice:"¡Escúchalo, escúchalo! Ya, pero que no se lo coman.",listo:"¡Parejito! Tráiganlo, que yo despejo el banco."}],
-        fin:"Con esto la chatarra sale con punta. Pásenme los materiales y lo dejo andando.",da:{polvora:6,scrap:10}},
-      {de:"mecanico",nombre:"Medio milímetro",
-        pide:"Para miras y silenciadores hay que medir fino. En la bóveda del banco hay un torno chico, y en el juzgado guardan armas de evidencia. Yo no dije nada.",
-        pasos:[
-          {t:"junta",dice:"Falta la caja del juzgado. Hay que cortarla, y el corte se escucha en todo Maipú.",que:[
-            {id:"torno",nombre:"TORNO CHICO",prop:"taller",x:212.04,y:0.15,z:-131.53,giro:3.14,ola:3,sale:[[203,-151.4],[222.2,-143],[197.4,-147]]},
-            {id:"lentes",nombre:"LENTES",prop:"cajon",x:308.5,y:0.3,z:-90.7,giro:1.57,ola:2,sale:[[293,-75.8],[297,-101.4],[322.6,-98.2]]},
-            {id:"acero",nombre:"ACERO BUENO",prop:"carrete",x:257.5,y:0.2,z:-93.5,giro:1.57,ola:3,sale:[[251.4,-112.2],[251,-71],[236.2,-99.4]],tipos:["apretados","atrasado","balon"]}]},
-          {t:"aguanta",nombre:"CORTAR LA CAJA DE EVIDENCIAS",prop:"cajafuerte",x:370.95,y:0.2,z:-179.02,giro:3.14,r:14,dura:60,n:6,sale:[[391.4,-170.6],[391,-163],[405,-181.8]],
-            dice:"Despacio con el disco. ¡Despacio! Ya, dale no más.",listo:"¡Se abrió! Saquen todo y vuelvan calladitos."}],
-        fin:"Mi tío lloraría si viera esto. Pásenme los materiales y armo la mesa fina.",da:{polvora:8,plates:1}}
-    ],
+    taller:[], // piden piezas con nombre: van en config-piezas.js
     anden:[
       {de:"maquinista",nombre:"Vía libre",
         pide:"El tren anda, pero anda a ciegas. Necesito aceite, los planos de la línea y un cambio de vía. Y bencina: cerca de la Plaza hay un estanque con bomba.",

@@ -46,3 +46,4 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
 - El botín que se ve y se toma con la mano, en City Point: decir si va a todo el mapa (`docs/mundo.md`).
+- Piezas con nombre en el taller de Nacho (`?solo&mision=taller`): decir si pasa a las demás mejoras (`docs/refugio-y-campana.md`).

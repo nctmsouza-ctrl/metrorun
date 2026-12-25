@@ -60,7 +60,7 @@ canvas.addEventListener("wheel",e=>{
 let gpPrev=[],gpId=null;
 let postura=0,_sprAntes=false; // 0 normal · 1 caminar · 2 agachado. Cada toque pasa a la siguiente
 function doUse(){if(paused||CIC.cerca)return; // al lado de un caído, mantener E es levantarlo
-if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&!useCur.mudo&&typeof sfx==="function")sfx("interact");}else if(!avanzadaSoltar())toast("NADA CERCA PARA USAR");}
+if(enRed&&useCur)redUsarTecla(1);else if(useCur){useCur.fn();if(!useCur.puerta&&!useCur.mudo&&typeof sfx==="function")sfx("interact");}else if(!avanzadaSoltar()&&!pzSoltar())toast("NADA CERCA PARA USAR");}
 addEventListener("gamepadconnected",e=>{gpId=e.gamepad.index;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO CONECTADO · "+(e.gamepad.id||"XBOX"),"#7ae8ff");});
 addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;gpPrev=[];if(typeof toast==="function"&&started)toast("MANDO DESCONECTADO","#ffb347");}});
 function readInput(){

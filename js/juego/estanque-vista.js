@@ -4,10 +4,10 @@
 "use strict";
 const EV={via:null,ruido:0,on:false,listo:false,e:nuevoEstanque(),g:null,p:null,usos:[],bulto:null,manos:null,fpBase:null,t:0,acum:0};
 const EV_NO={ocupado:"TERMINA LO QUE ESTÁS HACIENDO",reventada:"LA CAÑERÍA REVENTÓ · SAL DE AHÍ",tope:"ESA PISCINA YA ESTÁ LLENA",ya:"YA ESTÁ LISTO",agua:"ESTÁ BAJO EL AGUA · VACÍA LA PISCINA",
-  rodete:"LE FALTA EL RODETE",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
+  rodete:"LE FALTA EL RODETE",manos:"TIENES LAS MANOS OCUPADAS",sello:"LE FALTA EL SELLO",falta:"LA BOMBA ESTÁ DESARMADA · ESTÁ EN EL FONDO DE LA PISCINA A"};
 // lo que se lleva en las manos va por el mismo camino que las baterías de la Torre
 const _cargarBultoBase=cargarBulto;
-cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?EV.bulto:null));
+cargarBulto=(K,m)=>_cargarBultoBase(K,m||(K===CUERPO?EV.bulto||PZV.bulto:null));
 const estanqueKilos=()=>EV.on&&EV.e.lleva.has(0)?EQ_.rodetePeso:0;
 function estanqueGuardar(){if(EV.on&&!redAjena()){saveSession();GS.save({...(GS.load()||{}),estanque:estanqueGuardado(EV.e)});}}
 

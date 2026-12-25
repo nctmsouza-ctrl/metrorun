@@ -30,15 +30,13 @@ window.metroNiveles=function(K,L){
   const ampolla=(x,y,z,c=0xffe0a8)=>box(x,y,z,.07,.09,.07,"liso",c,{em:1});
   // guirnalda de ampolletas entre dos puntos, con su comba
   const guirnalda=(a,b,n,baja=.35)=>{let p=a;for(let i=1;i<=n;i++){const t=i/n,q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-Math.sin(t*Math.PI)*baja,a[2]+(b[2]-a[2])*t];bar(p,q,.008,"liso",0x1b1d1e);if(i<n)ampolla(q[0],q[1]-.1,q[2]);p=q;}};
-  /* taller · 2: prensa de munición, tablero de herramientas y tubos · 3: torno fino, lupa y armas en el muro */
+  /* taller · 2: tablero de herramientas y tubos · 3: lámpara y cajas en el estante. La prensa, el generador, el torno y las miras los pone piezas-vista.js */
   zona("taller",()=>{
     box(56.52,F+.95,-44.6,.04,.95,2.5,"liso",0x5b4a36,{rough:.95});
     for(let i=0;i<9;i++)box(56.48,F+1.2+.28*(i%2),-45.65+i*.26,.03,.12+.05*(i%3),.05+.03*(i%2),"acero",[0x9aa1a6,0x8a4a38,0x7c848a][i%3],{metal:.5});
-    box(56,F+.9,-45.5,.32,.08,.32,"acero",0x3b4241,{metal:.5});for(const u of[-.11,.11])box(56,F+.98,-45.5+u,.05,.55,.05,"acero",0x6d757a,{metal:.6});box(56,F+1.5,-45.5,.2,.09,.34,"acero",0x8a4a38,{metal:.4});bar([56,F+1.56,-45.4],[55.6,F+1.82,-45.3],.018,"acero",0xaab1b5,{metal:.6});
     for(const q of[-46.6,-43.4])tubo(54,F+2.9,q,1.6,Q);
   },()=>{
-    box(56.05,F+.9,-44.1,.3,.12,.85,"acero",0x4f6b5c,{metal:.4,rough:.5});box(56.05,F+1.02,-44.42,.24,.24,.2,"acero",0x4f6b5c,{metal:.4,rough:.5});box(56.05,F+1.02,-43.82,.14,.16,.14,"acero",0xaab1b5,{metal:.6});bar([56.05,F+1.13,-44.3],[56.05,F+1.13,-43.9],.025,"acero",0xd0d5d8,{metal:.8,rough:.2});
-    bar([56.4,F+.9,-44.75],[56.2,F+1.45,-44.75],.015,"acero",0x2b3032);bar([56.2,F+1.45,-44.75],[55.9,F+1.3,-44.75],.015,"acero",0x2b3032);ampolla(55.88,F+1.2,-44.75,0xf2f6ff);
+    bar([56.42,F+.9,-44.3],[56.3,F+1.42,-44.3],.015,"acero",0x2b3032);bar([56.3,F+1.42,-44.3],[56.02,F+1.4,-44.55],.015,"acero",0x2b3032);ampolla(56,F+1.32,-44.57,0xf2f6ff);
     box(55.2,F+2.42,-49.3,2.2,.3,.45,"liso",0x4a5239,{rough:.9});box(54.6,F+2.72,-49.3,.8,.22,.4,"liso",0x5b4a36,{rough:.9});
     caja2(50.7,F+.02,-46.4,55.4,F+.026,-43,"goma",0x2a3b34,{rough:.9});
   });

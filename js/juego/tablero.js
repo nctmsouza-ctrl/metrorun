@@ -41,7 +41,7 @@ function tabZona(A,m,z){
     ahora:()=>{
       if(!M){const f=tabFaltan(c,A);return Object.keys(f).length?"Para mejorar "+TAB_ZONA[z]+" falta juntar en el alijo: "+nombreDe(f)+".":"Está todo en el alijo. Paguen ahí la mejora.";}
       if(!va)return"Acepten la misión y miren el mapa.";
-      return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":(p.on?"No lo dejen solo: ":"Falta ")+s.nombre.toLowerCase()+".";
+      return!s?"Vuelvan donde "+N+", en PM-01.":s.t==="trae"?pzAhora(p):s.t==="junta"?"Junten lo que falta: "+s.que.filter(q=>!p.h[q.id]).map(q=>q.nombre.toLowerCase()).join(", ")+".":(p.on?"No lo dejen solo: ":"Falta ")+s.nombre.toLowerCase()+".";
     },
     paga:()=>(M?"+"+ZON_.xp+" XP y ":"")+TAB_ZONA[z]+" de nivel "+(n+2)+(M?": "+nombreDe(M.da):"")};
 }

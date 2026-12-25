@@ -20,8 +20,11 @@ const yaLaTengo=c=>Object.keys(c).some(id=>ARMAS[id]&&!ARMAS[id].lanza&&backpack
 // primero lo gastado, después la mejora de la sala, las modificaciones y lo que se fabrica
 function tallerLista(){
   const A=ciclo.alijo,mias=Object.keys(TAL_.dura).filter(id=>backpack.quantity(id)),L=[];
-  for(const id of mias)if(armGasto(ARMI,id)>=0.05){const ap=reparaApuro(ARMI,id,A);L.push(hechura(ap?{}:reparaCuesta(ARMI,id,A),"repara",id,{id,nombre:(ap?"Arreglo a la rápida · ":"Reparar · ")+ARMAS[id].nombre,nota:ap?"Sin chatarra. Queda a medias":""}));}
-  L.push(...alijoMejoras().filter(m=>m.que==="taller"));
+  for(const id of mias)if(armGasto(ARMI,id)>=0.05){
+    for(const {con,queda} of reparaCon(ARMI,id,A))L.push(hechura({[con]:1},"repara",id+":"+con,{id,nombre:"Reparar · "+ARMAS[id].nombre,nota:"Desarmando "+(con===id?"la que está en el alijo":"un arma rota")+". Queda al "+Math.round((1-queda)*100)+" %"}));
+    if(reparaApuro(ARMI,id,A))L.push(hechura({},"repara",id,{id,nombre:"Arreglo a la rápida · "+ARMAS[id].nombre,nota:"No hay otra que desarmar. Queda a medias"}));
+  }
+  const pz=pzFaltan(A,"taller");if(pz.length)L.push({cost:{},puede:false,nombre:"Taller de nivel "+(tallerNivel(A)+1),nota:"Falta traer "+pz.map(q=>q.la).join(" y ")+(ZONV.p.m.startsWith("taller:")?": mira el mapa":". Habla con Nacho"),hacer(){}});
   for(const id of mias)for(const m in TAL_.mods)if(modSirve(A,ARMI,id,m))L.push(hechura(TAL_.mods[m].cuesta,"mod",id+":"+m,{id,nombre:TAL_.mods[m].nombre+" · "+ARMAS[id].nombre}));
   for(const q in TAL_.trajes)if(telaSirve(A,ARMI,q)){const D=TAL_.trajes[q];L.push(hechura(D.cuesta,"traje",q,{id:Object.keys(D.cuesta)[0],nombre:D.nombre+" · tu traje: "+D.dice}));}
   TAL_.hace.forEach((r,i)=>{if(tallerHaceYa(A,r)&&!yaLaTengo({[r.id]:1}))L.push(hechura(r.cuesta,"hace",String(i),{id:r.id,qty:r.n>1?r.n:0}));});

@@ -1,0 +1,84 @@
+/* Metrorunners · js/juego/piezas.js — reglas de las piezas con nombre: el paso "trae" de las misiones de las zonas (datos en js/config-piezas.js).
+   La pieza está en uno de sus lugares (A.pzl, sorteado una vez por partida). Si se llega a uno equivocado, el papel que hay ahí dice cuál es: se visitan dos como mucho.
+   Uno la lleva con las dos manos: sin arma, más lento y sin correr. La suelta con E, si cae o si se va, y queda donde estaba parado. En el banco del taller se
+   instala (A.pz) y con la última la zona sube de nivel (M.sube, zonaCumplida en zonas.js). Lo instalado se guarda con el alijo; lo que va a medio camino, no.
+   p.z = {id, l: lugar, v: ¿ya se sabe cuál es?, no: lugares descartados, e: 0 en su lugar · 1 en las manos · 2 en el suelo, j: quién la lleva, x, y, z, pm: dónde quedó}
+   Corre igual jugando solo y en el servidor. Lo que se ve, en piezas-vista.js. Script clásico: va después de zonas.js. */
+"use strict";
+const PZA_=CONFIG.piezas;
+const pzPaso=p=>{const s=zonaPasoDe(p);return s&&s.t==="trae"?s:null;};
+// la pieza del paso en curso, con su estado; null si el paso no es de traer
+const pzDe=p=>pzPaso(p)&&p.z?{...PZA_.lista[p.z.id],s:p.z}:null;
+// la que lleva j en las manos, o null (la física y las demás misiones lo preguntan)
+const pzLleva=j=>{const z=MISR.zona?.z;return z&&z.e===1&&z.j===misId(j)?PZA_.lista[z.id]:null;};
+const pzOcupado=j=>!!MISR.torre?.cargas.has(misId(j))||!!MISR.estanque?.lleva.has(misId(j)); // con la batería o el rodete en las manos
+function pzNace(p,A){
+  const id=pzPaso(p).pieza,D=PZA_.lista[id],L=A.pzl||(A.pzl={});
+  if(!D.lugares[L[id]])L[id]=Math.floor(simRnd()*D.lugares.length);
+  p.z={id,l:L[id],v:D.lugares.length<2,no:[],e:0,j:null,x:0,y:0,z:0,pm:false};
+}
+// dónde hay que estar para tomarla, revisar un lugar o instalarla
+function pzLugar(p,que,id){
+  const D=pzDe(p),z=D&&D.s;if(!D)return null;
+  if(que==="toma"&&id===z.id)return z.e===0?{...D.lugares[z.l],r:PZA_.r}:z.e===2?{x:z.x,y:z.y,z:z.z,pm:z.pm,r:PZA_.r}:null;
+  if(que==="mira"){const i=+id,q=D.lugares[i];return q&&z.e===0&&!z.v&&i!==z.l&&!z.no.includes(i)?{...q,r:PZA_.r}:null;}
+  if(que==="instala")return z.e===1?{...TAL_,pm:true}:null;
+  return null;
+}
+function pzCae(p){const z=p.z;z.e=2;z.j=null;return{t:"suelta",m:p.m,id:z.id};}
+// j pide algo de una pieza; ya se revisó que esté al lado. Devuelve lo que pasó, o null
+function pzUsar(p,A,j,que,id){
+  const z=p.z,m=p.m,yo=misId(j);
+  if(que==="deja")return z&&z.e===1&&z.j===yo?{...pzCae(p),j}:null;
+  if(que==="mira"){z.no.push(+id);z.v=true;return{t:"mira",j,m,id:z.id,l:z.l};}
+  if(que==="toma"){
+    if(pzOcupado(j))return null;
+    const q=PZA_.lista[z.id].lugares[z.l],primera=z.e===0;
+    if(primera&&q.ola){zonaOla(p,q,q.ola);p.oye={x:j.st.x,z:j.st.z,t:ZON_.oyen};}
+    Object.assign(z,{e:1,j:yo,v:true,x:j.st.x,y:j.st.y,z:j.st.z,pm:enMetro(j)});p.pza=0;
+    return{t:"levanta",j,m,id:z.id,primera};
+  }
+  if(que!=="instala"||z.j!==yo)return null;
+  const de=z.id;(A.pz||(A.pz={}))[de]=1;zonaSigue(p);
+  return zonaVuelve(p)?{...zonaCumplida(p,A,j),pieza:de}:{t:"instala",j,m,id:de};
+}
+// un paso de la que se está buscando o cargando. Devuelve: suelta
+function pzAnda(p,dt,js,A){
+  let s;while((s=pzPaso(p))&&A.pz?.[s.pieza])zonaSigue(p); // ya instalada en otro intento
+  if(!s)return[];
+  if(p.z?.id!==s.pieza)pzNace(p,A);
+  const z=p.z;if(z.e!==1)return[];
+  const j=js.find(k=>misId(k)===z.j);
+  if(!j||j.st.hp<=0||j.st.inmovil)return[{...pzCae(p),j}];
+  const t=j.st;
+  if(t.onGround&&t.trepa==null&&!enPozo(t.x,t.z,2))Object.assign(z,{x:t.x,y:t.y,z:t.z,pm:enMetro(j)}); // el último suelo firme: ahí queda si la suelta
+  if(!z.pm&&Math.hypot(t.vx,t.vz)>1.5&&(p.pza=(p.pza||0)+dt)>=PZA_.cadaRuido){p.pza=0;emitNoise(t.x,t.z,PZA_.ruido,"world");}
+  return[];
+}
+// lo que viaja: mientras va en las manos, dónde está ya se sabe por quien la lleva
+const pzFoto=z=>z&&(z.e===1?{...z,x:0,y:0,z:0}:{...z,x:red2(z.x),y:red2(z.y),z:red2(z.z)});
+// lo que va con el alijo, sin nada que no valga. Un nivel que ya se tenía trae sus piezas puestas; una misión cumplida cuando la mejora se pagaba aparte vale por el nivel
+function pzGuardado(A,g){
+  const {pz,pzl}=g||{};A.pz={};A.pzl={};
+  for(const z in ZON_.misiones){
+    const L=ZON_.misiones[z],k=SALAS[z][0];if(!L.some(M=>M.sube))continue;
+    A[k]=Math.max(A[k]||0,A.abre[z]||0);
+    L.forEach((M,i)=>M.pasos.forEach(s=>{if(s.t==="trae"&&(A[k]>i||pz?.[s.pieza]===1))A.pz[s.pieza]=1;}));
+  }
+  for(const id in PZA_.lista)if(PZA_.lista[id].lugares[pzl?.[id]])A.pzl[id]=pzl[id];
+}
+// las que le faltan a la zona para el nivel que sigue; [] si no se sube con piezas
+function pzFaltan(A,z){const M=zonaFalta(A,z,zonaNivel(A,z));return M&&M.sube?M.pasos.filter(s=>s.t==="trae"&&!A.pz?.[s.pieza]).map(s=>PZA_.lista[s.pieza]):[];}
+// el renglón del tablero
+function pzAhora(p){
+  const D=pzDe(p);if(!D)return"Miren el mapa.";
+  const z=D.s,L=D.lugares;
+  if(z.e===1)return"Lleven "+D.la+" al banco del taller, en PM-01. Uno carga y los demás lo cubren.";
+  if(z.e===2)return z.pm?"Ya está en el refugio. Falta instalar "+D.la+" en el banco del taller.":"Quedó botada en el camino: "+D.la+" está en el mapa.";
+  return z.v?"Traigan "+D.la+": está en "+L[z.l].en+".":"Busquen "+D.la+". Hay "+L.length+" lugares marcados en el mapa y está en uno.";
+}
+// para probarlas sin jugar lo anterior: ?mision=taller parte al lado de Nacho; taller-torno, lo mismo con la prensa y el generador ya puestos (los usa dialogos.js)
+const _pzPrueba=n=>[()=>[53.6,OFI_.mecanico.y+0.05,-42.6,-Math.PI/2],A=>{
+  for(const o of ["medica","mecanico"])if(!A.gente.includes(o))A.gente.push(o);
+  A.abre.taller=n;pzGuardado(A,{});A.stock.rota=(A.stock.rota||0)+2;}];
+const PZ_PRUEBA={taller:_pzPrueba(0),"taller-torno":_pzPrueba(1)};
