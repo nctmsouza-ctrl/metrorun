@@ -90,9 +90,9 @@ diffuseColor.rgb*=mix(vec3(1.),${o.tela?"vec3(.3+1.5*dC)":"cp>1.5?vec3(.15+1.75*
   .replace("#include <aomap_fragment>",`#include <aomap_fragment>
 ${o.tela?"":"{float oc=smoothstep(.12,.75,texture2D(metalnessMap,vMetalnessMapUv).r);reflectedLight.directSpecular*=oc;reflectedLight.indirectSpecular*=oc;reflectedLight.directDiffuse*=mix(.55,1.,oc);}"}`);
 }
-// cada mecha se mueve un poco por su cuenta, además de seguir a su cadena
+// el viento lo pone la cadena, que mueve el pelo entero (bestia-marcha.js). Aquí cada mecha solo se separa un poco de sus vecinas, despacio y parejo de la raíz a la punta
 function besMece(s,U){s.uniforms.bT=U.t;s.vertexShader="uniform float bT;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-{float a=color.b*sqrt(color.b)*.85,f=color.r*40.;transformed.x+=a*(sin(bT*1.3+f-color.b*7.)+.4*sin(bT*3.1+f*2.3-color.b*13.));transformed.z+=a*(cos(bT*1.1+f*1.7-color.b*6.)+.4*sin(bT*2.7+f-color.b*11.));}`);}
+{float a=color.b*.34,f=color.r*6.283;transformed.x+=a*sin(bT*.8+f-color.b*1.4);transformed.z+=a*sin(bT*.63+f*1.7-color.b*1.1);}`);}
 function besMaterial(k,n,m,tx,U){
   const T=i=>i>=0?tx[i]:null;let x;
   if(n.startsWith("luz_")){x=new THREE.MeshStandardMaterial({color:new THREE.Color(...m.base),roughness:m.asp,vertexColors:true,emissive:0xffffff,emissiveIntensity:BEV.brillo.luz});
@@ -103,7 +103,7 @@ function besMaterial(k,n,m,tx,U){
     // pelo: la normal ya apunta hacia afuera por los dos lados de la tira; la raíz se deshilacha y el brillo corre a lo largo de la hebra
     // color de vértice: fase, tono y cuánto la mece el viento. De lejos la hebra es más fina que un punto: se engruesa para que el pelo no se transparente
     if(n==="pelo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
-{vec2 q=vMapUv*vec2(1024.,2048.);float l=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));diffuseColor.a=min(1.,diffuseColor.a*(1.+.32*l));diffuseColor.a*=smoothstep(vColor.g*.02,vColor.g*.02+.012,vMapUv.y);diffuseColor.rgb*=1.+1.3*vColor.g*vColor.g;}`).replace("#include <color_fragment>","").replace("#include <lights_physical_fragment>","#include <lights_physical_fragment>\nmaterial.roughness=max(material.roughness,.6);material.specularColorBlended*=.3;material.specularF90*=.12;").replace("#include <normal_fragment_begin>","vec3 normal=normalize(vNormal);\nvec3 nonPerturbedNormal=normal;float faceDirection=1.;");}
+{vec2 q=vMapUv*vec2(1024.,2048.);float l=max(0.,.5*log2(max(dot(dFdx(q),dFdx(q)),dot(dFdy(q),dFdy(q)))));diffuseColor.a=min(1.,diffuseColor.a*(1.+.32*l))*(1.-smoothstep(.7,.96,q.y/2048.)*min(1.,l*.4));diffuseColor.a*=smoothstep(vColor.g*.02,vColor.g*.02+.012,vMapUv.y);diffuseColor.rgb*=1.+1.3*vColor.g*vColor.g;}`).replace("#include <color_fragment>","").replace("#include <lights_physical_fragment>","#include <lights_physical_fragment>\nmaterial.roughness=max(material.roughness,.6);material.specularColorBlended*=.3;material.specularF90*=.12;").replace("#include <normal_fragment_begin>","vec3 normal=normalize(vNormal);\nvec3 nonPerturbedNormal=normal;float faceDirection=1.;");}
     if(n==="velo"){besMece(s,U);s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>","");}
     if(D)besConDetalle(s,D);
     if(n==="cuerpo"){s.uniforms.res=U.res;s.uniforms.pec=U.pec;s.vertexShader="uniform float res;uniform vec4 pec;\n"+s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n{vec3 q=(position-pec.xyz)/pec.w;transformed+=q*vec3(1.,.5,.6)*res*exp(-dot(q,q)*1.6);}");}

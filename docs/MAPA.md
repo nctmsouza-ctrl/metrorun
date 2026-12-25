@@ -1232,9 +1232,9 @@ _de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cu�
 _f: en qué momento del ciclo pisa cada una (atrás derecha, adelante derecha, atrás izquierda, adelante izquierd_
 `BES_CUERPO:7`
 
-## js/juego/bestia-marcha.js — 36 KB, 245 líneas
+## js/juego/bestia-marcha.js — 37 KB, 253 líneas
 _exacto para cualquier dt: no explota con cuadros largos_
-`PELO:15`
+`PELO:16`
 
 ## js/juego/bestia-pelea.js — 19 KB, 138 líneas
 _cómo cae: [s desde lo anterior, postura, brío]. Lo repite el que la dibuja, porque muerta ya no la lleva nadie_
