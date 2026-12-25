@@ -39,7 +39,8 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar «Agua» (`?mision=bombeo`; la pelea sola, `?mision=bombeo-llave`) y «La línea» (`?mision=linea`; la pelea, `?mision=linea-pelea`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
-- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Si le gusta, siguen de a uno El Ahogado, La Hora Punta, El Ariete y El Sudario.
+- Mirar y pelear con El Tendido nuevo (`?jefe=tendido`): poste de luz hecho carne, con el cuerpo colgando de sus cables. ¿Quedó como quería? Si le gusta, siguen de a uno El Sudario, El Ariete y La Hora Punta.
+- Mirar y pelear con El Ahogado nuevo (`?jefe=ahogado`): se alza sobre los brazos y arrastra las piernas dentro de su propia piel; avanza a brazadas. ¿Quedó como quería?
 - Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?jefe=ahogado`, `?jefe=tendido`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
