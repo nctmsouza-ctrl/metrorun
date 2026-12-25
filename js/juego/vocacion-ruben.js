@@ -32,7 +32,7 @@ const OFICIO=(()=>{
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
     q("ul").replaceChildren(...[...HRAN.slice(1),"extra"].filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
     q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";
-    tono=tonoDe(id,n,mio?prog.tonos:p?.tonos);pintaTono(id,n,tono);
+    tono=tonoDe(id,n,(mio?prog.tonos:p?.tonos)||[]);pintaTono(id,n,tono);
     invCuerpo.abrir(id,codigo(),armaTraje(id));invCuerpo.arma=armaTraje(id);viste();
   }
   function abrir(id){

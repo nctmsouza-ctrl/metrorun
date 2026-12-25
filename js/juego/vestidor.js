@@ -3,9 +3,9 @@
    Son las mismas mallas del personaje en reposo, sin la cabeza ni las manos del cuerpo. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const VESTIDOR=(()=>{
-  const V=CONFIG.vestidor,L=new Map(),QUITA=/^(head|neck|hair|jaw|wr[LR]|d[LR])/; // L: vocación -> {c: lo que cuelga, g: grupo}
+  const V=CONFIG.vestidor,L=new Map(),HOMBRO=1.34,QUITA=/^(head|neck|hair|jaw|wr[LR]|d[LR])/; // HOMBRO: m hasta donde se apoya la percha · L: vocación -> {c: lo que cuelga, g: grupo}
   let raiz=null,ocupa=false,t=0,hechos=0;
-  const codigo=v=>{const p=prog.trajes[v],m=trajeDeNivel(p?.lvl||1),n=p?.traje?clamp(p.traje,1,m):m;return trajeCodigo(n,tonoDe(v,n,p?.tonos),figuraOtro(v,prog.sexo));};
+  const codigo=v=>{const p=prog.trajes[v],m=trajeDeNivel(p?.lvl||1),n=p?.traje?clamp(p.traje,1,m):m;return trajeCodigo(n,tonoDe(v,n,p?.tonos||[]),figuraOtro(v,prog.sexo));};
   // copia de la malla sin los triángulos que cuelgan de esos huesos
   function vacia(g,quita){
     const o=new THREE.BufferGeometry(),H=g.userData.huesos,va=new Set(H.map((h,i)=>quita.test(h)?i:-1).filter(i=>i>=0)),I=g.attributes.skinIndex.array,W=g.attributes.skinWeight.array;
@@ -23,8 +23,8 @@ const VESTIDOR=(()=>{
   function limpia(q){for(const m of q.ropa){q.g.remove(m);m.geometry.dispose();}q.ropa=[];}
   function cuelga(v,cod){
     const q=L.get(v);limpia(q);q.c=cod;if(!cod)return;
-    const n=trajeNivel(cod)+(trajeOtro(cod)?TRAJE_OTRO:0),c=trajeClave(v,n),ton=trajeTono(cod),cuello=1.44*(TRAJE.piezas[c].userData.extras.cuerpo?.alto||1);
-    for(const g of [TRAJE.geo[c],TRAJE.piezas[c]]){const m=new THREE.Mesh(vacia(g,QUITA),matTono(g,v,ton));m.position.y=V.alto-.16-cuello;m.scale.setScalar(TRAJE.piezas[c].userData.extras.cuerpo?.alto||1);m.castShadow=m.receiveShadow=true;m.name="vestidor_"+v;q.g.add(m);q.ropa.push(m);}
+    const n=trajeNivel(cod)+(trajeOtro(cod)?TRAJE_OTRO:0),c=trajeClave(v,n),ton=trajeTono(cod),e=TRAJE.piezas[c].userData.extras.cuerpo?.alto||1;
+    for(const g of [TRAJE.geo[c],TRAJE.piezas[c]]){const m=new THREE.Mesh(vacia(g,QUITA),matTono(g,v,ton));m.scale.setScalar(e);m.position.y=V.alto-.1-HOMBRO*e;m.castShadow=m.receiveShadow=true;m.name="vestidor_"+v;q.g.add(m);q.ropa.push(m);}
   }
   // pone al día un traje por vez; los que no han cambiado no se tocan
   function pinta(){

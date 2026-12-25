@@ -29,9 +29,9 @@ let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`$
     await p.evaluate(() => { $('irSolo').click(); Object.assign(prog, pjProg(pjActual())); elegirVocacion(prog.voc); $('eligeEntrar').click(); }); await p.waitForFunction(() => started);
     await p.evaluate(() => { escenas.go('metro-pm01', { zone: 'base', instant: true }); Object.assign(st, { x: CONFIG.vestidor.x - 2.2, y: CONFIG.vestidor.y + 0.1, z: CONFIG.vestidor.z + 2.2, face: -Math.PI / 2 }); cam.yaw = -Math.PI / 2; cam.pitch = 0.08; });
     await p.waitForFunction(() => VESTIDOR.listos); await p.waitForTimeout(1500); await foto('colgados');
-    const cuelga = await p.evaluate(() => ({ n: [...VESTIDOR.L].map(([v, q]) => v[0] + q.ropa.length).join(), txt: useCur?.txt, voc: prog.voc, lvl: nivelTraje(), tri: [...VESTIDOR.L.values()].flatMap(q => q.ropa).reduce((t, m) => t + m.geometry.index.count / 3, 0) | 0,
+    const cuelga = await p.evaluate(() => ({ n: [...VESTIDOR.L].map(([v, q]) => v[0] + q.ropa.length).join(), txt: useCur?.txt, tonos: [...VESTIDOR.L.values()].filter(q => q.c).map(q => trajeTono(q.c)).join(''), voc: prog.voc, lvl: nivelTraje(), tri: [...VESTIDOR.L.values()].flatMap(q => q.ropa).reduce((t, m) => t + m.geometry.index.count / 3, 0) | 0,
       toca: (() => { const r = []; for (const [v, q] of VESTIDOR.L) for (const m of q.ropa) { const c = new THREE.Box3().setFromObject(m); if (c.min.y < CONFIG.vestidor.y) r.push(v + ' ' + (c.min.y - CONFIG.vestidor.y).toFixed(2)); } return r; })() }));
-    prueba('colgados', cuelga.n === 'a0,i2,m2,v2,g2,c2' && /TRAJE/.test(cuelga.txt || '') && cuelga.lvl === 31 && !cuelga.toca.length && cuelga.tri < 200000, cuelga);
+    prueba('colgados', cuelga.tonos === '00000' && cuelga.n === 'a0,i2,m2,v2,g2,c2' && /TRAJE/.test(cuelga.txt || '') && cuelga.lvl === 31 && !cuelga.toca.length && cuelga.tri < 200000, cuelga);
 
     // la ventana: de mujer a hombre, ponerse el de ingeniero, y volver
     const armas = () => p.evaluate(() => Object.keys(ARMAS).filter(k => backpack.quantity(k)).join());
