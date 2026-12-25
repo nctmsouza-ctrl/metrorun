@@ -88,7 +88,7 @@ const MANOS=(()=>{
     const N=K.mano;if(!N)return;
     const t=hoy();if(!dt){if(t-N.t<4)return;dt=Math.min(0.1,(t-N.t)/1000);}N.t=t;N.s+=dt;
     const p=K.player.position,v=Math.min(12,Math.hypot(p.x-N.x,p.z-N.z)/dt);N.x=p.x;N.z=p.z;N.vel+=(v-N.vel)*Math.min(1,6*dt);
-    const T=MANOS_TABLA[K.arma],enMano=T&&K.armaG&&K.armaG.parent&&K.gunM.visible&&K.gunM.scale.x>0.01,vivo=t-N.ta<150,puno=ss(2.5,7,N.vel);
+    const T=MANOS_TABLA[K.arma],vivo=t-N.ta<150,enMano=T&&(K.fpPaso?vivo:K.armaG&&K.armaG.parent&&K.gunM.visible&&K.gunM.scale.x>0.01), /* los brazos de primera persona no llevan arma propia: la de la vista es fpArma */puno=ss(2.5,7,N.vel);
     for(const l of [N.R,N.L]){
       const der=l===N.R,A=der?K.armR:K.armL,s=N.s+(der?0:3.7);
       // suelta: respira despacio, cada dedo a su ritmo, y se atrasa cuando el brazo se balancea

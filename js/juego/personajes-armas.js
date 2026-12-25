@@ -43,8 +43,8 @@ const ARMAS3D=(()=>{
      Un tercer número dice a qué distancia del ojo queda la empuñadura al apuntar (z): así se mira por el aro y la culata queda en la cara */
   const INFO={
     tubo:{tipo:"golpe",boca:0.56,fp:[0.26,-0.26,-0.42]},pistol:{tipo:"una",boca:0.16,fp:[0.15,-0.15,-0.42],mira:[0,-0.081]},
-    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4],mira:[0,-0.119]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36],mira:[0,-0.0865,-0.24]},
-    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.121]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36],mira:[0,-0.118,-0.24]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36],mira:[0,-0.14]}
+    subfusil:{tipo:"dos",boca:0.34,fp:[0.15,-0.17,-0.4],mira:[0,-0.1125,-0.24]},bombeo:{tipo:"dos",boca:0.68,fp:[0.16,-0.17,-0.36],mira:[0,-0.0865,-0.24]},
+    clavadora:{tipo:"dos",boca:0.27,fp:[0.17,-0.2,-0.42],mira:[0,-0.1375,-0.3]},fusil:{tipo:"dos",boca:0.65,fp:[0.16,-0.18,-0.36],mira:[0,-0.118,-0.24]},cerrojo:{tipo:"dos",boca:0.76,fp:[0.16,-0.17,-0.36],mira:[0,-0.14]}
   };
   /* Puntos de agarre de cada arma (en el arma: x derecha, y arriba, z hacia la culata; la empuñadura de la mano derecha es el origen).
      porte: cómo se lleva (AGARRE.PORTE, personajes-agarre.js) · c: centro de la barra que toma la mano izquierda (guardamano, corredera, tubo, puño) ·
@@ -56,7 +56,7 @@ const ARMAS3D=(()=>{
     pistol:{porte:"una",c:[-0.012,-0.05,-0.014],tomas:"apoyo",dedI:[-0.3,-0.15],car:[0,-0.125,0.03],fp:[0.1,-0.13,-0.46,0.03,0]},
     subfusil:{porte:"largo",dedI:[0.15,0.3],c:[-0.01,0.004,-0.22],cul:[0.022,0.255],car:[0,-0.19,-0.13],fp:[0.17,-0.2,-0.42,0.06,-0.04]},
     bombeo:{porte:"largo",giro:-0.2,c:[0,0.036,-0.36],atras:0.04,cul:[-0.012,0.33],car:[0,-0.012,-0.11],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
-    clavadora:{porte:"corto",dedI:[-0.25,-0.1],c:[-0.02,0.03,-0.175],car:[0,-0.13,-0.2],fp:[0.18,-0.21,-0.44,0.05,-0.03]},
+    clavadora:{porte:"corto",gat:[0.013,-0.0555],dedI:[-0.25,-0.1],c:[-0.02,0.03,-0.175],car:[0,-0.13,-0.2],fp:[0.18,-0.21,-0.44,0.05,-0.03]},
     fusil:{porte:"largo",c:[0,0.054,-0.33],atras:0.08,cul:[0.03,0.285],car:[0,-0.15,-0.13],fp:[0.19,-0.2,-0.4,0.06,-0.04]},
     cerrojo:{porte:"largo",giro:-0.2,gat:[-0.012,-0.06],c:[0,0.024,-0.3],atras:0.15,cul:[-0.014,0.335],car:[0.02,0.02,-0.03],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
   };

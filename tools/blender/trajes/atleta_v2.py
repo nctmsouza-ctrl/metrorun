@@ -28,7 +28,7 @@ def r_tronco(p): return _lim(L.cadena(p.z, ["hips", ("spine", 0.855, 0.05), ("ch
 
 # ------------------------------------------------------------------ piezas comunes del atleta
 def colas(n=2, largo=0.34, col=None, lado_=-1):
-    """cinta de la frente: nudo atrás, a la izquierda (lejos del carcaj y del arco), y puntas que cuelgan por detrás del hombro"""
+    """cinta de la frente: nudo atrás, a la izquierda (lejos del carcaj), y puntas que cuelgan por detrás del hombro"""
     col = col or e.A; x0 = lado_ * 0.07; k = Vector((x0, -0.103, 1.548))
     sph(tuple(k), (0.019, 0.015, 0.017), col, "head", mat="lona", seg=10); sph((k.x - lado_ * 0.012, k.y - 0.008, k.z - 0.012), (0.012, 0.011, 0.014), col, "head", mat="lona", seg=8)
     for i in range(n):
@@ -36,15 +36,6 @@ def colas(n=2, largo=0.34, col=None, lado_=-1):
         for j in range(1, 5):
             z = k.z - 0.012 - lg * j / 4; xx = x + lado_ * 0.012 * j; P.append((xx, min(P[-1][1] - 0.006, detras(xx, z, 0.05, 0.05, 0.02)), z))
         tela(P, 0.03, col, "head", "cola%d" % i, n=4, w1=0.036)
-
-
-def flechas(n=3):
-    """flechas en el carcaj: astil, culatín y tres plumas"""
-    for i in range(n):
-        t = RAD(8 + i * 4); c = Vector((0.10 + i * 0.022, -0.225, 1.47)); ax = Euler((0, t, 0)).to_matrix() @ Vector((0, 0, 1)); cy2(0.004, 0.34, tuple(c), "#8a6a44", "pack", rot=(0, t, 0), bev=0, mat="madera")
-        top = c + ax * 0.17; sph(tuple(top + ax * 0.004), (0.006, 0.006, 0.008), BONE, "pack", seg=6, mat="polimero")
-        for k in range(3):
-            q = (Matrix.Rotation(t, 3, "Y") @ Matrix.Rotation(RAD(120 * k + 30 * i), 3, "Z")).to_quaternion(); d = q @ Vector((1, 0, 0)); pieza(F().caja(top - ax * 0.045 + d * 0.011, (0.02, 0.0025, 0.07), r=0.0008, rot=q), e.A if k else BONE, "pack", "pintura")
 
 
 def _siete(x, z, dig, w, h, t):
@@ -133,7 +124,7 @@ def canillera(side, col, ribete=None, mat=None, z0=0.185, z1=0.385, banda_=None)
 
 # ------------------------------------------------------------------ 1 · CORREDOR (traje inicial)
 def corredor():
-    A = e.A; colas(2, 0.36); flechas(); dorsal(); rinonera(); brazalete(-1, GRIS)
+    A = e.A; colas(2, 0.36); dorsal(); rinonera(); brazalete(-1, GRIS)
     for sd in LADOS: kinesio(sd, A); codera(sd, A)
     # tobilleras reflectantes
     for sd in LADOS: cinta("kn" + lado(sd), 0.215, BONE, ancho=0.012, mat="reflejo", grosor=0.003)
@@ -183,7 +174,7 @@ def mensajero():
     P = dict(a=DK, b=GRIS, v=A_(), mat="espuma", matb="polimero", mv="plastico", em="rayo"); t = R.cabeza_arbol()
     R.conjunto(P, 2, "muslo brazo pierna bota"); R.casco(P, 2, 50, 20, 4, t, dict(rejilla=(0.03, 0.07, -0.02, 0.05, 4))); R.cresta(A_(), t, 20, 150, 0.03, 0.026, mat="plastico"); R.cinto(P, 2)
     for sd in LADOS: R.codo(sd, P, 2)
-    A = e.A; colas(2, 0.4); flechas(); cuello(GRIS, z=1.3, R=0.092, h=0.07, ribete=A)
+    A = e.A; colas(2, 0.4); cuello(GRIS, z=1.3, R=0.092, h=0.07, ribete=A)
     c, n, d = bandolera(); radio_(c, n, d); x = costado(1, 0.78) + 0.05; bolso(x, -0.035, 0.775, RAD(-12))
     # hombrera del lado de la correa: dos láminas
     for sd in LADOS:
@@ -247,7 +238,7 @@ def faldon(side, col, mat, placa=None):
 
 
 def rompefilas():
-    A, T = e.A, "#17171a"; colas(3, 0.42); flechas()
+    A, T = e.A, "#17171a"; colas(3, 0.42)
     for sd in LADOS:
         b = lado(sd); pt, Rm, c = neumatico(sd, T, 1.08)
         domo((sd * (e.SX + 0.034), 0, 1.142), 0.094, 0.118, 0.046, STEEL, "sh" + b, rot=(0, sg(sd, 38), 0), mat="chapa", prio=1.1)   # base de acero que asoma bajo el neumático
@@ -290,7 +281,7 @@ def bufanda():
 
 
 def relampago():
-    A = e.A; flechas(); bufanda(); PE = dict(a=A, b=CB, v=BONE, mat="esmalte", matb="polimero", em="rayo"); t = R.cabeza_arbol()
+    A = e.A; bufanda(); PE = dict(a=A, b=CB, v=BONE, mat="esmalte", matb="polimero", em="rayo"); t = R.cabeza_arbol()
     R.casco(PE, 4, 40, 4, -26, t, dict(galon=[(0.02, 0.016, 0.3, CB), (0.0, 0.006, 0.3, BONE)])); R.cresta(CB, t, 25, 185, 0.018, 0.06, mat="polimero", forma=lambda q: 0.15 + 0.85 * ss(0, 0.8, q)); R.mejillas(PE, tree=t); R.cinto(PE, 4)
     for sd in LADOS: R.orejera(sd, 0.032, CB, A, t, mat="polimero", luz=True, sale=0.014)
     for sd in LADOS:

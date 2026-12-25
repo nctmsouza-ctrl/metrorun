@@ -14,11 +14,6 @@ def ambos(f, *a, **k):
 
 def mas(v):
     """lo que la figura lleva en todos los niveles"""
-    if v == "atleta":   # arco recurvo a la espalda (hueso arcoE: se esconde cuando el arco está en la mano)
-        P = [mv("arcoE", p) for p in ((0.10, -0.17, 1.72), (0.175, -0.17, 1.62), (0.265, -0.17, 1.43), (0.30, -0.17, 1.24), (0.26, -0.17, 1.03), (0.17, -0.17, 0.84), (0.08, -0.17, 0.74))]
-        tube(P, 0.011, "#4a3424", "arcoE", mat="madera", n=4); tube([P[0], P[-1]], 0.002, "#d8d2c0", "arcoE", mat="soga", lados=4)
-        for i in (1, 5): cy2(0.016, 0.06, P[i], "#2a2a2a", "arcoE", bev=0.004, mat="goma")
-        a, b = Vector(P[3]), Vector(P[2]); d = (b - a).normalized(); pieza(F(10).cil(a - d * 0.05, a + d * 0.05, 0.0155), "#2b1e15", "arcoE", "cuero")
     if v == "cantante":
         c = mv("chest", (0, -0.24, 1.2)); box(c, (0.36 * 1.17, 0.15, 0.46), "#26282c", "pack", bev=0.03, prio=0.9); box((c[0], c[1], 1.43), (0.37 * 1.17, 0.155, 0.014), "#c84ea6", "pack", bev=0.004, mat="pintura")
         for sx in (-1, 1): spk2(sx * 0.1, c[1] - 0.078, 1.27); spk2(sx * 0.1, c[1] - 0.078, 1.09)

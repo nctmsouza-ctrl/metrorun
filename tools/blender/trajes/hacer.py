@@ -22,6 +22,7 @@ def piezas(v, n):
     empieza(v, n, G); e.G = G; mas(v); VOC[v](n)
     ex = {"cuerpo": e.M, "cuelgan": e.cuelgan, "nivel": n, "color": "c_%s_%s" % (v, GRUPO[n])}
     if e.espalda: ex["espalda"] = e.espalda
+    if v == "atleta": ex["sinHueso"] = ["arcoE"]   # el arco viejo de la espalda: esa arma ya no existe
     if v == "grafitera": ex["sinHueso"] = ["coat"]   # el faldón viejo del abrigo: lo reemplaza el del traje, que se mueve con el viento
     if v == "medica": ex["borra"] = {"cajas": [[[-0.24, -0.22, 1.145], [0.24, -0.18, 1.185]], [[0.12, -0.215, 1.12], [0.2, -0.015, 1.345]]], "salva": []}   # vara y hachuela que atravesaban el hombro
     if v == "veterinario": ex["borra"] = BORRA   # abrigo largo, esclavina, sombrero, pelo y manga del modelo base: los reemplaza el traje (vet.py)

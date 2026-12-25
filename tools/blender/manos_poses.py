@@ -145,6 +145,18 @@ def apoya(P, I, tope=0.03):
     return max(-tope, min(tope, float(np.percentile(m, 4)) + 0.0015)) if len(m) > 3 else 0.0
 
 
+def pulgar_libre(A, otros):
+    """cuello ancho: el pulgar no alcanza a cruzar por arriba sin meterse; la postura sin hundirse que deje la yema más cerca del arma"""
+    m = None
+    for l in range(-35, 36, 7):
+        for a in range(-25, 71, 8):
+            for b in range(-10, 56, 11):
+                for c in (-10, 5, 20, 40):
+                    q = [G(l), G(a), G(b), G(c)]; g = choca(A, 1, q, otros); v = 60 * max(0, -0.001 - min(g[1:])) + 8 * max(0, -0.009 - g[0]) + abs(g[2]) + 0.4 * abs(g[1]) + 0.004 * abs(b - 15) / 55
+                    if m is None or v < m[0]: m = (v, q)
+    return m[1]
+
+
 def otros_de(L): return [(p, r) for d, q in L for f, p, r in puntos(d, cadena(d, q))]
 def red(dx, Q): return [round(dx * 1000, 1)] + [int(round(math.degrees(a))) for d in range(1, 6) for a in Q[d]]
 
@@ -174,6 +186,7 @@ def derecha(P, I, a, AG):
             if m is None or e < m - 0.001: m, tr, falta = e, q, e
             if m < 0.0015: break
         Q[1] = busca(A, 1, [G(0), G(25), G(5), G(5)], pt((-0.022, 0.03, -0.035)), otros_de(prev[:1]), toca=0.8, lims=PULGAR)
+        if min(choca(A, 1, Q[1])[1:]) < -0.003: Q[1] = pulgar_libre(A, otros_de(prev[:1]))
         BLANDO.clear()
     else: Q[1] = busca(A, 1, [G(-8), G(45), G(22), G(32)], None, otros_de(prev[:2]), toca=1.2, wp=0.05, lims=PULGAR)
     return red(dx, Q), tr and [int(round(math.degrees(x))) for x in tr], medir(A, Q), 1000 * falta

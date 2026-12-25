@@ -23,7 +23,7 @@
   Object.assign(INFO,{
     machete:{tipo:"golpe",boca:0.52,fp:[0.26,-0.26,-0.42]},hacha:{tipo:"golpe",boca:0.56,fp:[0.27,-0.3,-0.46]},
     revolver:{tipo:"una",boca:0.2,fp:[0.15,-0.15,-0.42],mira:[0,-0.086]},
-    carabina:{tipo:"dos",boca:0.62,fp:[0.16,-0.17,-0.36],mira:[0,-0.114]},ballesta:{tipo:"dos",boca:0.44,fp:[0.16,-0.19,-0.4],mira:[0,-0.125]},
+    carabina:{tipo:"dos",boca:0.62,fp:[0.16,-0.17,-0.36],mira:[0,-0.0865,-0.26]},ballesta:{tipo:"dos",boca:0.44,fp:[0.16,-0.19,-0.4],mira:[0,-0.0985,-0.24]},
     molotov:{tipo:"golpe",lanzable:true,boca:0.2,fp:[0.25,-0.2,-0.46]},bengalaMano:{tipo:"golpe",lanzable:true,boca:0.18,fp:[0.25,-0.24,-0.46]}
   });
   Object.assign(IZQ,{carabina:[0,0.0,-0.27],ballesta:[0,0.004,-0.24]});
@@ -34,8 +34,8 @@
     const una=ARMAS3D.AG_DEF&&ARMAS3D.AG_DEF.pistola;
     if(una)ARMAS3D.AG.revolver={...una,car:[-0.035,0.04,0.03]}; // el tambor abierto, no la empuñadura
     Object.assign(ARMAS3D.AG,{
-      carabina:{porte:"largo",giro:-0.2,gat:[-0.028,-0.066],c:[0,0.022,-0.27],atras:0.1,cul:[-0.012,0.315],car:[0,-0.04,-0.1],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
-      ballesta:{porte:"largo",giro:-0.2,c:[0,0.028,-0.24],atras:0.08,cul:[0.0,0.31],car:[0,0.055,-0.1],fp:[0.19,-0.2,-0.42,0.06,-0.04]}
+      carabina:{porte:"largo",giro:-0.2,gat:[-0.013,-0.0645],c:[0,0.022,-0.27],atras:0.1,cul:[-0.012,0.315],car:[0,-0.04,-0.1],fp:[0.19,-0.19,-0.4,0.06,-0.04]},
+      ballesta:{porte:"largo",gat:[0.003,-0.0565],c:[0,0.028,-0.24],atras:0.08,cul:[0.0,0.31],car:[0,0.055,-0.1],fp:[0.19,-0.2,-0.42,0.06,-0.04]}
     });
   }
   // virote: corto y grueso, con tres plumas; sirve para el que está puesto, el que vuela y el que queda clavado
@@ -48,19 +48,21 @@
     PR.mallas(B,null,G);return gVirote=G.arma;
   };
   // la ballesta lleva aparte la cuerda y el virote, que cambian al disparar y recargar
-  const PALA=[0.262,0.036,-0.262],NUEZ=-0.075,SUELTA=-0.245,mCuerda=new THREE.LineBasicMaterial({color:0x1c1d20}),malla=ARMAS3D.malla;
+  const PALA=[0.262,0.036,-0.262],NUEZ=-0.075,SUELTA=-0.245,mCuerda=new THREE.MeshStandardMaterial({color:0x1c1d20,roughness:0.8}),gCuerda=new THREE.CylinderGeometry(0.0021,0.0021,1,8).translate(0,0.5,0),malla=ARMAS3D.malla;
+  const EJE=new THREE.Vector3(0,1,0),dir=new THREE.Vector3();
+  function jala(c,z){c.userData.z=z;for(const m of c.children){dir.set(0,0.054,z).sub(m.position);m.scale.y=dir.length();m.quaternion.setFromUnitVectors(EJE,dir.normalize());}}
   ARMAS3D.malla=id=>{
     const g=malla(id);
     if(id!=="ballesta")return g;
-    const lg=new THREE.BufferGeometry();lg.setAttribute("position",new THREE.Float32BufferAttribute([-PALA[0],PALA[1],PALA[2],0,0.054,NUEZ,PALA[0],PALA[1],PALA[2]],3));
-    const c=new THREE.Line(lg,mCuerda),v=new THREE.Mesh(ARMAS3D.geoVirote(),PR.mat);
-    c.frustumCulled=false;v.position.set(0,0.0555,NUEZ);g.add(c,v);g.userData.ballesta=c;g.userData.virote=v;
+    const c=new THREE.Group(),v=new THREE.Mesh(ARMAS3D.geoVirote(),PR.mat);
+    for(const s of [-1,1]){const m=new THREE.Mesh(gCuerda,mCuerda);m.position.set(s*PALA[0],PALA[1],PALA[2]);c.add(m);} // un cabo por pala, hasta la nuez
+    v.position.set(0,0.0555,NUEZ);g.add(c,v);g.userData.ballesta=c;g.userData.virote=v;jala(c,NUEZ);
     return g;
   };
   ARMAS3D.tensar=(g,cargada)=>{
     const c=g&&g.userData.ballesta;if(!c)return;
-    const mia=g.userData.id===RV.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,RV.cuerda):SUELTA,P=c.geometry.attributes.position;
+    const mia=g.userData.id===RV.id,z=cargada?NUEZ:mia?lerp(SUELTA,NUEZ,RV.cuerda):SUELTA;
     g.userData.virote.visible=cargada||mia&&RV.virote;
-    if(P.getZ(1)!==z){P.setZ(1,z);P.needsUpdate=true;}
+    if(c.userData.z!==z)jala(c,z);
   };
 })();
