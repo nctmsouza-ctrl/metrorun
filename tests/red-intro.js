@@ -1,4 +1,4 @@
-// «El filtro» en la partida en red: dos navegadores y el servidor real. Despiertan juntos, se salta la escena, corren, llegan y Rubén pregunta por los cinco que no volvieron;
+// «El filtro» en la partida en red: dos navegadores y el servidor real. Despiertan juntos, se salta la escena, corren, llegan y Rubén los recibe sabiendo que los cinco no volvieron;
 // el que entra después aparece en el refugio, y con ?intro no se guarda nada. No saca fotos.
 // Uso: node tests/red-intro.js   (parte de npm run test:lento). Las reglas se prueban en tests/intro.js.
 process.env.MAPA_PRUEBA = 'real';

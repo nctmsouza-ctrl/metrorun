@@ -165,7 +165,6 @@ function introMira(dt,antes=INT.t-dt,real=dt){ // dt: lo que avanzó la hora de 
   canvas.style.filter="";const sordo=introHielo()>=0?0.93:t>51.7&&t<52.5?0.85:t<INT_ABRE?0.02:0;introSordo(sordo||(t<INT_PINCHA?(t<7?1-0.3*clamp(t/7,0,1):Pl.pov?0.7:0.45):Math.max(0.01,0.75*(1-(t-INT_PINCHA)/0.6)))); // la adrenalina devuelve el oído de golpe
   if(t>60.9){if(!DRON.on)dronEntra(st,46,15);dronVuela(real,introVa_m(st.x,st.z),st);} // llega el dron: con el «Yo te traigo» ya está ahí
   updVoces();let f="";for(const [s,x] of INT_CINE)if(t>=s)f=typeof x==="function"?x():x;if(intDice.textContent!==f){intDice.textContent=f;intDice.classList.toggle("radio",f.startsWith("RUBÉN"));vozCine(f);}
-  introCred.hidden=true;
   introSuena(t,real,pasa,E,cae);introPrologoSuena(t,pasa);
   const m=red.jugadores.length,v=INT.pidieron||0,s=INT.voto?enRed&&m>1?"SALTANDO · "+v+" DE "+m:"":INT.T>1?teclaVe("KeyE")+" · SALTAR LA ESCENA    MANTENER "+teclaVe("KeyE")+" · SALTAR TODO":"";if(intSalta.textContent!==s)intSalta.textContent=s;
 }

@@ -65,7 +65,6 @@
 /* la tecla, en una estación. El punto que la separa queda en el texto, pero no se ve */
 #pista .est{display:inline-grid;min-width:1.7em;height:1.7em;padding:0 .3em;margin-right:.55em;border-radius:1em;border-color:var(--ocre);border-width:.14em;vertical-align:middle;font:700 .95em/1 var(--letrero)}#pista s{position:absolute;opacity:0}
 #pista.sobre{bottom:36%;font-size:calc(min(100vw,100vh*16/9)*.0135);background:none} /* alguien habla en persona: su texto va debajo (radio.js) */
-body:has(#introCred:not([hidden])) #pista{visibility:hidden}
 #toast{--tono:var(--papel);position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:4;max-width:60%;padding:.4em 3em;background:var(--velado);color:var(--tono);font:600 1.75em/1.25 var(--letrero);letter-spacing:.02em;text-shadow:var(--halo);text-align:center;opacity:0;pointer-events:none}
 #toast:empty{display:none}
 #toast[data-tono=peligro]{--tono:var(--oxido)}#toast[data-tono=ojo]{--tono:var(--ocre)}#toast[data-tono=bien]{--tono:var(--musgo)}

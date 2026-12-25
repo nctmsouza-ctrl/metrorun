@@ -32,6 +32,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
       radioAbrir(null); await pasa(1.2, mueve); d.cierra = K.habla.a === 0 && K.habla.w === 0 && !vozSuena(); st.pm = met;
       // alguien sin grabación también mueve la boca
       st.pm = true; radioContesta('Hola, esto no está grabado en ninguna parte.', '#d8cfae', 'NACHO'); let sin = 0; await pasa(1.2, () => { mueve(); sin = Math.max(sin, K.habla.a); }); d.sinVoz = sin; d.muda = !vozSuena(); radioAbrir(null); st.pm = met;
+      d.llega = INT_LLEGA.map(([s, f]) => [s, f()]).filter(([, t]) => t !== '...').map(([s, t], i, L) => [vozDe(t)?.[0], +((L[i + 1]?.[0] ?? INT_LLEGA_FIN) - s - (vozDe(t)?.[1] ?? 99)).toFixed(2), t.includes('?')]);
       vozCine('RUBÉN: «Elisa, contesta. ¿Lo encontraste?»'); await dorm(60); updVoces(); d.cine = VOZ.va?.e?.[0]; vozParte(null); return d;
     }, G);
     ve('las ' + G.length + ' frases tienen su voz y ninguna se cruza', !r.sin.length && !r.otra.length, [...r.sin, ...r.otra].join(' '));
@@ -40,7 +41,7 @@ const ve = (n, ok, d = '') => { if (!ok) fallas++; console.log((ok ? '✔ ' : '�
     if (HAY) { ve('suena por la radio, se calla en pausa, retoma y lo urgente la corta', r.hay === G.length && r.suena && r.radio && r.pausa && r.vuelve && r.corta, r); ve('en persona suena, y el texto la espera', r.suenaAqui && r.espera > 3, r.espera); }
     else ve('sin grabaciones el juego sigue solo con texto', !r.suena && r.corta && !r.suenaAqui && r.espera === 0);
     ve('al hablar mueve la boca y las manos, y después las suelta', r.persona === 'mecanico' && r.abre > 0.5 && r.cruces >= 5 && r.mano > 0.4 && r.cierra, { abre: +r.abre.toFixed(2), cruces: r.cruces, mano: r.mano, cierra: r.cierra });
-    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('sin errores', !errs.length, errs.join(' | '));
+    ve('quien no tiene grabación igual mueve la boca', r.sinVoz > 0.4 && r.muda, +r.sinVoz.toFixed(2)); ve('la cinemática también lo encuentra', r.cine === 'r_cine_2', r.cine); ve('en la llegada Rubén no pregunta nada y ninguna frase corta a la anterior', r.llega.every(q => q[0] && q[1] > 0 && !q[2]), r.llega); ve('sin errores', !errs.length, errs.join(' | '));
   } catch (e) { ve('voces', false, e.message); } finally { await b.close(); s.close(); }
   process.exit(fallas ? 1 : 0);
 })();

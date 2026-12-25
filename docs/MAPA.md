@@ -1454,9 +1454,9 @@ _un rombo; en el mapa grande, con el nombre_
 _cuánto cuesta conseguir una unidad: lo que sale a montones pesa poco_
 `SAL:5` `SALIDA:6` `salidaNueva:7` `metasLista:14` `metaDice:22` `metaClase:31` `metaMapa:39` `rachaPone:51` `rachaVuelve:53` `salidaCierra:56` `salTrae:66` `salidaMuestra:71` `updSalida:87`
 
-## js/juego/intro-vista.js — 17 KB, 215 líneas
+## js/juego/intro-vista.js — 16 KB, 212 líneas
 _"nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va_
-`INT:5` `introPide:7` `introSordo:24` `introEmpezar:35` `introRed:45` `introCierra:51` `introEntrada:59` `introAyuda:68` `introSalta:72` `introInstalar:75` `introArma:80` `introFuera3D:89` `introCosasFuera:91` `introFiltro:97` `introFiltros:103` `introCuerpo:107` `introPantalla:114` `introOjos:116` `INT_RADIO:118` `introGuia:126` `introRadio:136` `introCorre:137` `introAire:144` `introHuye:156` `INT_LLEGA:173` `introLlegada:174` `updIntro:185`
+`INT:5` `introPide:7` `introSordo:22` `introEmpezar:33` `introRed:43` `introCierra:49` `introEntrada:57` `introAyuda:66` `introSalta:70` `introInstalar:73` `introArma:78` `introFuera3D:87` `introCosasFuera:89` `introFiltro:95` `introFiltros:101` `introCuerpo:105` `introPantalla:112` `introOjos:114` `INT_RADIO:116` `introGuia:124` `introRadio:134` `introCorre:135` `introAire:142` `introHuye:154` `INT_LLEGA:171` `introLlegada:172` `updIntro:182`
 
 ## js/juego/intro-cuadrilla.js — 15 KB, 140 líneas
 _cómo se le dice, nombre completo, lo que se cuenta y la nota que dejó con lo que le faltó (las que no tienen m_
@@ -1490,9 +1490,9 @@ _por dónde pasa Manuel en la mano del Ariete desde que se le acaban los tiros: 
 _curva suave por puntos [hora, a, b, c...]: pasa por todos sin quiebres_
 `INT_ABRE:8` `introCurva:10` `INT_CAIDA:16` `introCaeLuz:19` `INT_LLEGAN:25` `introLlega:26` `introFaro:34` `introFaros:41` `introFarosFuera:42` `INT_HIELO:44` `introCongela:47` `introBalas:52` `introVuelta:64` `introContraluz:70` `introHalo:77` `introCaeCam:83` `introCorrenCam:88` `INT_TIT:93` `introTitulo:94` `introBronce:99` `INT_TAMBOR:100` `introPrologoSuena:101`
 
-## js/juego/intro-cine.js — 26 KB, 189 líneas
+## js/juego/intro-cine.js — 26 KB, 188 líneas
 _lo que se oye por la radio va con el nombre delante_
-`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:173`
+`INT_PARA:10` `INT_CINE:13` `INT_TOMAS:14` `INT_PLANO:19` `INT_LEJOS:44` `INT_PRENDE:52` `INT_SUELO:54` `introLuces:55` `introCosas:73` `introGesto:102` `INT_CERCA:109` `introLente:110` `introMira:111` `introSuena:172`
 
 ## js/juego/filtro-vista.js — 17 KB, 182 líneas
 _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_

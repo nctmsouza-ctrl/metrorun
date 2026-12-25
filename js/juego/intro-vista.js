@@ -16,9 +16,7 @@ const introNoGuarda=()=>introActiva(INT.p)||!enRed&&INT.prueba; // a medias no s
 /* ---- pantalla ---- */
 const introEl=document.createElement("div");introEl.id="intro";introEl.hidden=true;
 introEl.innerHTML='<i class="parpado"></i><i class="parpado abajo"></i><i class="mascara"></i><p class="dice"></p><p class="salta"></p>';
-const introCred=document.createElement("div");introCred.id="introCred";introCred.hidden=true;
-introCred.innerHTML='<b>METRO · RUNNER</b><svg viewBox="0 0 60 44" aria-hidden="true"><rect width="60" height="44" fill="#b9a888"/><rect y="31" width="60" height="13" fill="#7d7460"/><g fill="#3b332a"><circle cx="9" cy="17" r="4.2"/><path d="M2 44V30q0-7 7-7t7 7v14z"/><circle cx="20" cy="13" r="4.2"/><path d="M13 44V26q0-7 7-7t7 7v18z"/><circle cx="31" cy="15" r="4.2"/><path d="M24 44V28q0-7 7-7t7 7v16z"/><circle cx="42" cy="12" r="4.2"/><path d="M35 44V25q0-7 7-7t7 7v19z"/><circle cx="52" cy="16" r="4.2"/><path d="M45 44V29q0-7 7-7t7 7v15z"/></g><path d="M0 9L60 5" stroke="#fff5" stroke-width=".8"/></svg><span>ELISA CATALÁN</span><small>PM-01 · foto al reverso: «Volvemos todos»</small>';
-$("stage").append(introEl,introCred);
+$("stage").append(introEl);
 const [intArriba,intAbajo,intMascara,intDice,intSalta]=introEl.children;
 // todo sordo, como bajo el agua: un filtro entre el juego y los parlantes. k: 1 sordo, 0 normal
 function introSordo(k){
@@ -50,7 +48,7 @@ function introRed(r){
 }
 function introCierra(){ // terminó: se guarda y la campaña sigue como siempre
   introFuera3D();introPantalla(false);introSordo(0);
-  RUBEN_RADIO.inicio=INT.corrio?INT_LLEGA_FIN+3:3; // primero pregunta por los demás; después, la misión
+  RUBEN_RADIO.inicio=INT.corrio?INT_LLEGA_FIN+3:3; // primero lo recibe; después, la misión
   if(!enRed&&escenas.current==="superficie")escenas.go("metro-pm01",{zone:"base",instant:true});
   if(!introNoGuarda()&&!redAjena()){cicloGuardar();GS.save({...(GS.load()||{}),intro:{unico:true}});}
 }
@@ -111,7 +109,7 @@ function introCuerpo(k,voc,traje){
 }
 
 /* ---- pantalla de la escena (las tomas, en intro-cine.js) ---- */
-function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v){canvas.style.filter="";introCred.hidden=true;}}
+function introPantalla(v){introEl.hidden=!v;$("stage").classList.toggle("cine",v);if(!v)canvas.style.filter="";}
 // los párpados. a: 0 cerrados, 1 abiertos
 function introOjos(a){const h=(1-a)*52+"%";intArriba.style.height=intAbajo.style.height=h;}
 /* ---- la huida ---- [parte de la ruta, evento, qué dice Rubén por la radio de Elisa]. Enseña a correr, deslizarse y saltar con las teclas de cada uno */
@@ -169,14 +167,13 @@ introRadio(f(),"#ffcf8a","RUBÉN");
   if((INT.late-=dt)<=0){INT.late=lerp(0.9,0.5,av);tone(58,38,0.14,"sine",0.13);}
 }
 
-/* ---- la llegada ---- [segundo, qué dice Rubén]. Pregunta por los demás, y nadie más entra por la compuerta */
-const INT_LLEGA=[[1.2,()=>"Llegaste. ... ¿Y Elisa? ¿Viene detrás tuyo?"],[6.6,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Esa es su radio. Ese es su filtro. Salieron cinco a buscarte. ¿Y "+n.slice(0,3).join(", ")+" y "+n[3]+"? ¿Vienen más atrás?";}],[14.4,()=>"..."],[17.6,()=>"Cierren la compuerta."],[21.2,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner soi tú.")],[27.4,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=34;
+/* ---- la llegada ---- [segundo, qué dice Rubén]. Ya sabe lo que pasó, porque los oyó por la radio de Elisa y los vio con el dron: no pregunta por nadie (Matías, 2026-12-25) */
+const INT_LLEGA=[[1.2,()=>"Llegaste. ... No tení que contarme nada. Los escuché por la radio y los vi por el dron."],[8.8,()=>{const n=introElenco().cuatro.map(v=>{const q=INT_RUNNER[v][0];return q[0]+q.slice(1).toLowerCase();});return"Elisa te puso su filtro. Y "+n.slice(0,3).join(", ")+" y "+n[3]+" aguantaron para que alcanzarai a correr.";}],[17.4,()=>"..."],[18.8,()=>"Cierren la compuerta."],[22.4,()=>"Eran todos los que teníamos. "+(enRed&&red.jugadores.length>1?"Ahora los únicos runners son ustedes.":"Ahora el único runner soi tú.")],[28.6,()=>"Allá afuera tiene que quedar gente que sepa correr. Vamos a tener que encontrarla, de a uno."]],INT_LLEGA_FIN=35.2;
 function introLlegada(dt){
   const t=INT.lleg;
   if(INT.corrio&&t<0){INT.lleg=0;RADIO.cola.length=0;RADIO.va=null;radioAbrir(null);}
   if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN&&!paused){
     const a=INT.lleg,b=INT.lleg+=dt;for(const [s,f] of INT_LLEGA)if(a<s&&b>=s)introRadio(f(),"#ffcf8a","RUBÉN");
-    introCred.hidden=!(b>6.6&&b<14);
   }
   const G=INT.g;if(INT.p.unico||INT.corrio||SEN.p.fase>=SEN_F.cuelga)introTablero().visible=true;else if(G&&G.tablero)G.tablero.visible=false;
 }
@@ -209,6 +206,6 @@ function updIntro(dt){
   else if(!introEl.hidden)introPantalla(false);
   if(DRON.on&&(metro||!cine&&p.fase!==F.huida))dronFuera();else if(DRON.on&&paused)dronCalla();
   introFiltros(cine);
-  if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN){INT.lleg=INT_LLEGA_FIN;introCred.hidden=true;} // salió antes de que terminara de hablar
+  if(metro)introLlegada(dt);else if(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN)INT.lleg=INT_LLEGA_FIN; // salió antes de que terminara de hablar
 }
 const introPrimero=()=>red.jugadores.reduce((m,j)=>Math.min(m,j.id),Infinity);

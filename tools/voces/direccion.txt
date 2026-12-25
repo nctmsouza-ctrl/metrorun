@@ -18,8 +18,8 @@ r_cine_1|[low, grim] Hay cinco cosas... ENORMES entre medio.
 r_cine_2|[worried] Elisa, contesta. ¿Lo encontraste?
 r_cine_3|[confused] ¿Elisa? [suspicious, low] ¿Quién tiene esa radio?
 r_cine_4|[sighs] Da lo mismo. [firm, low] Corre. Yo te traigo.
-r_llega_0|[relieved, out of breath] Llegaste. ... [hopeful] ¿Y Elisa? ¿Viene detrás tuyo?
-r_llega_1|[slowly realizing, low] Esa es su radio. Ese... es su filtro. Salieron cinco a buscarte. [voice breaking] ¿Y Manuel, Marín, Ariel y Giuliano? ¿Vienen más atrás?
+r_llega_0|[low, hoarse] Llegaste. ... [quiet, heavy] No tení que contarme nada. [swallows] Los escuché por la radio... [voice tight] y los vi por el dron.
+r_llega_1|[grieving, low] Elisa te puso su filtro. [slowly, voice tight] Y Manuel, Marín, Ariel y Giuliano... [firm, proud] aguantaron para que alcanzarai a correr.
 r_llega_2|[hoarse, defeated] Cierren la compuerta.
 r_llega_3|[grieving, low] Eran todos los que teníamos. [sighs] Ahora el único runner... soi tú.
 r_llega_4|[grieving, low] Eran todos los que teníamos. [sighs] Ahora los únicos runners... son ustedes.
