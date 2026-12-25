@@ -161,6 +161,7 @@ function cicloUsar(w,j,[que,accion,dato],js){
 // un paso de dt segundos. Va antes que las misiones: deja en j.usos solo lo de ellas
 function redPasoCiclo(w,js,dt){
   redEnMundo(w,js,()=>{
+    perrosPaso(dt);
     const ev=w.mis.ev;w.enfEspera=Math.max(0,(w.enfEspera||0)-dt);
     for(const j of js){
       const s=j.st,[peso,ahogo,,desmayo,chaleco]=j.ciclo;
@@ -184,14 +185,14 @@ function redPasoCiclo(w,js,dt){
       if(c.k!=="muerto"){
         // lo levanta el compañero que mantenga la tecla al lado; solo en la sala, se levanta él mismo
         const q=js.length===1?(j.ciclo[2]?j:null):js.find(k=>k!==j&&!k.st.inmovil&&k.st.hp>0&&k.ciclo[2]&&!!k.st.pm===!!s.pm&&Math.abs(k.st.y-s.y)<2&&caidoDist(s,k.st.x,k.st.z)<CAIDA_.alcanza+CIR.margen);
-        const com=comLevanta(c,dt),alza=q||com>0; // com: lo está levantando gente de una comunidad (comunidades.js)
-        c.de=q?q.id:com?-1:0;
-        c.falta=!q&&com?com:q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
+        const pe=!q&&perroLevanta(j),ur=habUrgencia(j,js),com=comLevanta(c,dt),alza=q||ur||pe||com>0; // com: lo está levantando gente de una comunidad (comunidades.js)
+        c.de=q?q.id:pe?-2:com?-1:0; // -2: el perro
+        c.falta=pe?HAB.veterinario.extra.levanta:!q&&com?com:q===j?CAIDA_.segundoAliento:q&&q.vocacion==="medica"?CAIDA_.revivirMedico:CAIDA_.revivir;
         c.lev=alza?c.lev+dt:Math.max(0,c.lev-dt); // si lo interrumpen no se pierde todo de golpe
         s.arrastra=!alza; // mientras lo levantan se queda quieto
-        if(alza&&c.lev>=c.falta){
+        if(ur||alza&&c.lev>=c.falta){
           j.caida=null;s.inmovil=s.arrastra=false;s.hp=hpMax(j.prog)*CAIDA_.vidaAlRevivir;s.invuln=2;
-          ev.push(["ciclo",{t:"arriba",j:j.id,q:q?q.id:0,...(q?{}:{com:c.comE.hu.ci,de:c.comE.hu.cuerpo})}]);if(!q)comDice(c.comE,"levanta",j);
+          ev.push(["ciclo",{t:"arriba",j:j.id,q:(ur||q||pe)?.id||0,...(ur||q||pe?{}:{com:c.comE.hu.ci,de:c.comE.hu.cuerpo})}]);if(!q&&!ur&&!pe)comDice(c.comE,"levanta",j);
           continue;
         }
       }

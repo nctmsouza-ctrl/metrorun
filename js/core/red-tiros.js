@@ -14,7 +14,7 @@ const TIR={
   hab:{cupo:14,porSegundo:5},
   minuto:60            // s en que puede aparecer munición por todo lo que cabe, además de lo que ya cabe de una vez
 };
-const TIR_HAB={veterinario:{h:HAB.veterinario.tactica,r:60,libre:true},cantante:{h:HAB.cantante.tactica,r:HAB.cantante.tactica.radio+3},atleta:{h:HAB.atleta.tactica,r:6}}; // libre: el perro corre y dobla esquinas
+const TIR_HAB={cantante:{h:HAB.cantante.tactica,r:HAB.cantante.tactica.radio+3},atleta:{h:HAB.atleta.tactica,r:6}};
 // de qué se descuenta: la munición o, en los lanzables, ellos mismos. tope: cuánta puede haber entre la mochila y los cargadores
 const tiroMun=id=>ARMAS[id].mun||(ARMAS[id].lanza?id:"");
 const TIR_TOPE={};
@@ -102,7 +102,7 @@ function golpeVale(w,j,g){
   const [id,,,,,,,x,y,z,arma]=g,q=j.tir,e=w.enemigos.find(e=>e.id===id);
   if(!e||e.hp<=0||!golpeToca(e,x,y,z))return false;
   if(!arma){
-    const C=TIR_HAB[j.vocacion],s=j.st;if(!C||q.hab<1||Math.hypot(x-s.x,z-s.z)>C.r+(e.r||0)||!C.libre&&tapado(s.x,s.y+1,s.z,x,y,z))return false;
+    const C=TIR_HAB[j.vocacion],s=j.st;if(!C||q.hab<1||Math.hypot(x-s.x,z-s.z)>C.r+(e.r||0)||tapado(s.x,s.y+1,s.z,x,y,z))return false;
     q.hab--;g[1]=Math.min(g[1],tiroTope(j,C.h.dano));return true;
   }
   for(let i=q.salvas.length-1;i>=0;i--){ // del más nuevo al más viejo: el primero que pudo llegar

@@ -53,6 +53,7 @@ const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||habRefugio(j.st)||j.st.h
 const jugadorOculto=j=>jugadorFuera(j)||j.st.camT>0; // además, camuflado (habilidades.js): las criaturas y la gente lo pierden; para el resto del juego sigue ahí
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
+  if(e.perT>0){const j=e.perro;OBJ.d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z));OBJ.fuera=false;OBJ.seen=true;e.obj=OBJ.j=j;return OBJ;} // se quedó con el perro (perro.js)
   let best=null,bestK=Infinity;
   for(const j of players){
     const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorOculto(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
@@ -76,7 +77,7 @@ function elegirObjetivo(e){
   return OBJ;
 }
 // estado del jugador que persigue e (si se fue de la partida, el primero de la lista)
-const objetivoSt=e=>e&&e.objSt||(e&&e.obj&&players.includes(e.obj)?e.obj:players[0]).st;
+const objetivoSt=e=>e&&e.objSt||(e&&e.obj&&(e.obj.esPerro||players.includes(e.obj))?e.obj:players[0]).st;
 function pointInBox(x,y,z,pad){
   for(const b of qBoxes(x-pad-0.01,x+pad+0.01,z-pad-0.01,z+pad+0.01)){
     if(x>b.x0-pad&&x<b.x1+pad&&y>b.y0-pad&&y<b.y1+pad&&z>b.z0-pad&&z<b.z1+pad)return b;
@@ -118,11 +119,11 @@ function rayHit(L,px,py,pz,dx,dy,dz,t0,t1){let best=t1;
     }
     if(a<best)best=a;}
   return best;}
-let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
-function hurt(n,j=players[0]){if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
+function hurt(n,j=players[0]){if(j&&j.esPerro)return;if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
 const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0||introActiva(MISR.intro)&&MISR.intro.fase!==INT_F.huida)return; // en la cinemática nadie pierde vida
 if(placaAguanta(st,n))return;
+if(habEn("cancion",st.x,st.y,st.z))n*=HABZ.cancion.aguanta;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
@@ -304,7 +305,6 @@ function premioEnemigo(e,xp,mia){
     toast("DERROTADO: "+e.name,"#ffd25a");
     tone(220,520,0.35,"triangle",0.06);
   }
-  if(charge&&charge.e===e)charge.ph=1;
 }
 // paseo dentro del campamento; deja la velocidad en _wm
 const _wm=[0,0];
@@ -557,6 +557,7 @@ function updCombat(dt){updCorpses(dt);
     if(!introActiva(MISR.intro)){if(!senCorre())updCamps(dt);if(!senViva()){sudarioNoche(dt);jefxNoche(dt);}}
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
+  if(!enRed)perrosPaso(dt);
   updArmas(dt);
   // golpe de bajo
   if(novaT>0){

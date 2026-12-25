@@ -2,36 +2,6 @@
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 /* ================= Animación y cámara ================= */
-function dogPose(dt,hv){
-  const s=st,dx=dog.position.x-dg.px,dz=dog.position.z-dg.pz;dg.px=dog.position.x;dg.pz=dog.position.z;
-  const raw=Math.min(Math.hypot(dx,dz)/Math.max(dt,0.001),40);dg.sp+=(raw-dg.sp)*Math.min(1,12*dt);const sp=dg.sp;dg.t+=dt;
-  const wr=a=>{while(a>Math.PI)a-=6.283;while(a<-Math.PI)a+=6.283;return a;};
-  if(!charge){let ty=dog.rotation.y;if(sp>0.7)ty=Math.atan2(-dx,-dz);else ty=Math.atan2(-(s.x-dog.position.x),-(s.z-dog.position.z));
-    const d=wr(ty-dog.rotation.y);dog.rotation.y+=d*Math.min(1,(sp>0.7?12:3)*dt);}
-  dg.yr+=(wr(dog.rotation.y-dg.pyaw)/Math.max(dt,0.001)-dg.yr)*Math.min(1,10*dt);dg.pyaw=dog.rotation.y;
-  if(sp<0.5&&hv<0.8)dg.idle+=dt;else dg.idle=0;dg.sit+=((dg.idle>2.5?1:0)-dg.sit)*Math.min(1,4*dt);
-  const a=clamp(sp/9,0,1.4),g=clamp((sp-5)/3,0,1),mv=sp>0.6?1:0;
-  if(mv)dg.ph+=dt*(6+sp*2);
-  const air=!dg.grounded&&!charge,sit=dg.sit,ph=dg.ph;
-  const P4=[ph,ph+lerp(Math.PI,0.3,g),ph+lerp(Math.PI,2.83,g),ph+lerp(0,3.13,g)];
-  const k=Math.min(1,16*dt);
-  dL.forEach((l,i)=>{const front=i<2,p=P4[i];let up,lo;
-    if(air){up=front?0.7:-0.5;lo=front?-0.5:-1.0;}
-    else if(mv){const amp=0.3+0.55*a;up=(front?-0.05:0.25)+amp*Math.sin(p);lo=-((front?0.15:0.5)+(0.2+0.9*a)*Math.max(0,Math.cos(p)));}
-    else{up=front?0:0.18;lo=front?0:-0.4;}
-    if(sit>0&&!front){up=lerp(up,1.15,sit);lo=lerp(lo,-1.8,sit);}else if(sit>0){up=lerp(up,-0.3,sit);}
-    l.up.rotation.x+=(up-l.up.rotation.x)*k;l.lo.rotation.x+=(lo-l.lo.rotation.x)*k;});
-  const bob=mv&&!air?0.035*a*Math.abs(Math.sin(ph*(g>0.5?1:2)+0.4)):0;
-  dB.position.y+=(bob-0.07*sit+(Math.sin(dg.t*2.2)*0.004)-dB.position.y)*Math.min(1,18*dt);
-  const pitch=(mv&&!air?0.07*g*Math.sin(ph+0.6):0)+(air?clamp(-dg.vy*0.05,-0.3,0.3):0)+0.38*sit-0.05*a;
-  dB.rotation.x+=(pitch-dB.rotation.x)*Math.min(1,14*dt);
-  dB.rotation.z+=(clamp(-dg.yr*sp*0.012,-0.35,0.35)-dB.rotation.z)*Math.min(1,10*dt);
-  dHeadG.rotation.x+=((-pitch*0.6)+(mv?0.05*Math.sin(ph*2):0)-0.1*a-dHeadG.rotation.x)*Math.min(1,12*dt);
-  dHeadG.rotation.y+=((sp<0.6?0.45*Math.sin(dg.t*0.7):0)-dHeadG.rotation.y)*Math.min(1,5*dt);
-  dTailG.rotation.x+=((-0.7+0.45*a-0.2*sit)-dTailG.rotation.x)*Math.min(1,8*dt);
-  dTailG.rotation.y=Math.sin(dg.t*(sp<0.6?8:5+sp*0.4))*(sp<0.6?0.6:0.25);
-  if(!charge&&dg.grounded&&sp>7&&Math.random()<0.1)puff(dog.position.x,dog.position.y+0.03,dog.position.z,1,0xa39b8c,0.6,0.7);
-}
 // pegado a un muro, el cuerpo gira hacia él. En red lo hace redPaso
 function miraMuro(s,dt){if(s.wallTouch&&!s.onGround&&!enRed)s.face+=giroCorto(Math.atan2(s.wallNx,s.wallNz)-s.face)*Math.min(1,12*dt);}
 // mueve un cuerpo según el estado "s" de su jugador, en la posición ya suavizada "pos". propio: el de este PC (suena y respeta la 1.ª persona)
@@ -78,44 +48,7 @@ function animate(dt,inp){
   animarCuerpo(s,CUERPO,dt,inp,IP,true);if(mio)s.face=s.pface=f2;}
   ARMAS3D.tensar(CUERPO.armaG,armaCargada()>0);
   player.visible=true;fpDespues(dt);lucesSiguen();
-  // perro
-  dog.visible=prog.voc==="veterinario"; // el perro es solo suyo
-  if(charge&&!paused){const e=charge.e;
-  const tx=charge.ph===0?e.x:st.x,tz=charge.ph===0?e.z:st.z;
-  let dx=tx-dog.position.x,dz=tz-dog.position.z;
-  const d=Math.hypot(dx,dz)||1;
-  const spd=charge.ph===0?34:20;
-    dog.position.x+=dx/d*Math.min(d,spd*dt);
-    dog.position.z+=dz/d*Math.min(d,spd*dt);
-    dog.position.y+=((charge.ph===0?e.y:st.y)-dog.position.y)*Math.min(1,12*dt);
-    dog.rotation.y=Math.atan2(-dx,-dz);
-    if(charge.ph===0&&d<1.3){
-      hitEnemy(e,HAB.veterinario.tactica.dano*dmgMul(),dx,dz,10,1.3);
-      puff(dog.position.x,dog.position.y+0.5,dog.position.z,16,0xffe14a,5,3);
-      sfx("hit",{boss:e.isBoss});
-      charge.ph=1;
-    }
-    else if(charge.ph===1&&d<1.8)charge=null;
-    charge&&(charge.t+=dt);if(charge&&charge.t>4)charge=null;
-  }else{const fw=Math.sin(s.face),fz=Math.cos(s.face);const G=perroGuia(),tx=G?G[0]:s.x+fw*1.7+Math.cos(s.face)*0.9,tz=G?G[1]:s.z+fz*1.7-Math.sin(s.face)*0.9;
-    dg.vx+=((tx-dog.position.x)*220-dg.vx*26)*dt;dg.vz+=((tz-dog.position.z)*220-dg.vz*26)*dt;
-    const dsp0=Math.hypot(dg.vx,dg.vz),mx=Math.max(8,hv*1.3+6);if(dsp0>mx){dg.vx*=mx/dsp0;dg.vz*=mx/dsp0;}
-    dog.position.x+=dg.vx*dt;dog.position.z+=dg.vz*dt;
-    if(s.onGround)dg.gY=s.y;const pa=!s.onGround;if(pa&&!dg.pAir&&s.vy>6)dg.hop=0.1;dg.pAir=pa;
-    if(dg.hop>0){dg.hop-=dt;if(dg.hop<=0&&dg.grounded){dg.vy=5.4;dg.grounded=false;}}
-    if(dg.grounded){const dy=dg.gY-dog.position.y;dog.position.y+=dy*(1-Math.exp(-12*dt));if(dy<-0.15){dg.grounded=false;dg.vy=0;}}
-    else{
-      dg.vy-=28*dt;
-      dog.position.y+=dg.vy*dt;
-      if(dog.position.y<=dg.gY&&dg.vy<=0){
-        dog.position.y=dg.gY;
-        dg.vy=0;
-        dg.grounded=true;
-        puff(dog.position.x,dog.position.y+0.05,dog.position.z,3,0xa39b8c,1.2,0.6);
-      }
-    }
-  }
-  dogPose(dt,hv);
+  perrosDibuja(dt);
   if(s.onGround&&!s.sliding&&hv>7&&Math.random()<0.12)puff(s.x,s.y+0.03,s.z,1,0xa39b8c,0.8,0.8);
 }
 let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PMAX=()=>FP?1.45:1.25;

@@ -163,6 +163,7 @@ function redEstado(m){
   red.base=y;
   redOtrosEstado(m);
   redEnemigosEstado(m);
+  perrosRecibe(m);
   if(m.p)redPuertas(m.p);
   if(m.du)dueloEstado(m.du);
   redCaidas(m.c||[]);

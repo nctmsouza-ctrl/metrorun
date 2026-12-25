@@ -220,7 +220,7 @@ function rastroRutas(z){
 // adónde va el perro mientras guía: unos metros adelante de mí por el camino
 function perroGuia(){
   const G=HB.guia;
-  if(!G||charge)return null;
+  if(!G)return null;
   while(G.i<G.L.length-1&&Math.hypot(G.L[G.i][0]-st.x,G.L[G.i][1]-st.z)<6)G.i++;
   return G.L[G.i];
 }
@@ -235,6 +235,7 @@ function updHab(dt){
   HB.no-=dt;
   for(const o of ONDAS)if(o.t>0){o.t-=dt;const u=1-Math.max(0,o.t)/0.6;o.m.scale.setScalar(0.5+o.r*u);o.m.material.opacity=0.5*(1-u);if(o.t<=0)o.m.visible=false;}
   if(HB.guia&&(HB.guia.t-=dt)<=0)HB.guia=null;
+  if(HB.guia&&prog.voc==="veterinario"&&(HB.guia.pide=(HB.guia.pide||0)-dt)<=0){const G=perroGuia();HB.guia.pide=0.4;if(enRed)misionPide("hab","guia",[G[0],st.y,G[1]].map(red2).join(":"));else if(players[0].can)perroGuiaA(players[0].can,G[0],st.y,G[1]);}
   habEmbiste(dt);
   habCuerpos(dt);
   HB.ult=Math.min(100,HB.ult+HAB.carga.porSegundo*dt);

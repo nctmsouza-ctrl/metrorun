@@ -44,7 +44,8 @@ function habZona(z,dt){
   if((z.tic-=dt)>0)return;
   z.tic=c.cada||0.3;
   if(c.atrae&&(!c.activo||z.t<c.activo)&&(z.ruido=(z.ruido||0)-z.tic)<=0){z.ruido=1;NOISES.push({x:z.x,z:z.z,r:c.atrae,life:1.1,type:"world"});if(NOISES.length>28)NOISES.shift();}
-  if(z.tipo==="pintura")for(const e of habCerca(z.x,z.y,z.z,c.radio)){e.frena=0.6;if(!e.isBoss)e.ciega=c.ciega;}
+  if(c.cura){for(const q of players)if(q.st.hp>0&&!q.st.inmovil&&Math.hypot(q.st.x-z.x,q.st.z-z.z)<c.radio&&Math.abs(q.st.y-z.y)<3)q.st.hp=Math.min(hpMax(q.prog),q.st.hp+c.cura*z.tic);}
+  else if(z.tipo==="pintura")for(const e of habCerca(z.x,z.y,z.z,c.radio)){e.frena=0.6;if(!e.isBoss)e.ciega=c.ciega;}
   else if(z.tipo==="sobrecarga")pega(habCerca(z.x,z.y,z.z,c.radio),c.dano,c.aturde);
   else if(z.tipo==="jauria")pega(habCerca(z.x,z.y,z.z,c.radio).slice(0,c.perros),c.dano,c.aturde);
   else if(z.tipo==="torreta"){
@@ -55,9 +56,10 @@ function habZona(z,dt){
 // la habilidad de la ranura k de j, en p=[x,y,z,...segundo punto]. Lo que pasó queda en ev
 function habHace(j,k,p,ev){
   const v=habVoc(j),H=HAB[v]?.[k],[x,y,z,...p2]=p;
-  if(k==="extra"){habExtra(j,v,H,x,z);return;}
+  if(k==="extra"){habExtra(j,v,H,x,z,p2);return;}
   if(k!=="comodidad")j.st.camT=0; // atacar corta el camuflaje
   if(H.zona){zonaPone(zonaNueva(H.zona,x,y,z,j,{p2:p2.length?p2:null}));return;}
+  if(v==="veterinario"){perroMuerde(j,p2[0]);return;}
   const cerca=players.filter(q=>(q===j||!redMundo?.duelo)&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio);
   if(v==="atleta"){
     const L=cerca.filter(q=>q.st.hp>0&&!q.st.inmovil);
@@ -74,13 +76,21 @@ function habHace(j,k,p,ev){
   }
 }
 // las que están a prueba. El quiebre va en redPaso
-function habExtra(j,v,H,x,z){
+function habExtra(j,v,H,x,z,p2){
+  if(v==="medica"){j.st.adT=H.dura;return;}
+  if(v==="cantante"){for(const q of players)if((q===j||!redMundo?.duelo)&&q.st.hp>0&&!q.st.inmovil&&!!q.st.pm===!!j.st.pm&&Math.hypot(q.st.x-j.st.x,q.st.z-j.st.z)<H.radio&&Math.abs(q.st.y-j.st.y)<4)q.st.maT=H.dura;return;}
+  if(v==="veterinario"){perroOrden(j,p2[0],p2[1]);return;}
   if(v==="grafitera"){j.st.camT=H.dura;return;}
   if(v!=="ingeniero")return;
   let q=j,m=1.6; // a quien esté en ese punto; si no hay nadie, a sí mismo
   for(const o of players){const d=Math.hypot(o.st.x-x,o.st.z-z);if(o!==j&&d<m&&o.st.hp>0&&!o.st.inmovil&&!!o.st.pm===!!j.st.pm){m=d;q=o;}}
   q.st.plT=H.dura;q.st.plN=H.golpes;
 }
+// urgencia y marcha: C es lo que hace el peso (efectoPeso), y sale con la velocidad que corresponde
+function habVel(s,C){const m=s.adT>0?HAB.medica.extra.vel:s.maT>0?HAB.cantante.extra.vel:1;return m===1?C:{...C,vel:C.vel*m};}
+const habLibre=j=>!!j.st&&j.st.adT>0; // con urgencia nadie la agarra
+// la médica con urgencia que está tocando a j, que está caído
+const habUrgencia=(j,js)=>js.find(k=>k!==j&&k.st.adT>0&&k.st.hp>0&&!k.st.inmovil&&!!k.st.pm===!!j.st.pm&&Math.abs(k.st.y-j.st.y)<2&&caidoDist(j.st,k.st.x,k.st.z)<HAB.medica.extra.toca);
 // true si la placa anuló el golpe de n de daño
 function placaAguanta(s,n){
   if(!(s.plN>0)||n<HAB.ingeniero.extra.minimo)return false;
@@ -97,19 +107,23 @@ function habTiempos(s,dt){
     s.quT=Math.max(0,s.quT-dt);
   }
   if(s.camT>0)s.camT=s.inmovil||s.hp<=0?0:Math.max(0,s.camT-dt);
+  if(s.adT>0)s.adT=s.inmovil||s.hp<=0?0:Math.max(0,s.adT-dt);
+  if(s.maT>0)s.maT=s.inmovil||s.hp<=0?0:Math.max(0,s.maT-dt);
   if(s.plT>0&&(s.plT=Math.max(0,s.plT-dt))<=0)s.plN=0;
 }
 // al cambiarse de vocación no queda nada de la anterior. En el servidor y en el PC
 function habLimpia(j){
   const s=j.st;
-  s.viT=s.quT=s.camT=s.plT=s.plN=s.inT=s.en=0;s.cd.fill(0);j.habT=null;
-  if(j.local)HB.ult=0;
+  s.viT=s.quT=s.camT=s.plT=s.plN=s.adT=s.maT=s.inT=s.en=0;s.cd.fill(0);j.habT=null;
+  if(j.can)perroSuelta(j.can);
+  if(j.local){HB.ult=0;HB.guia=null;HB.espera=0;}
 }
 // en el servidor: revisa lo que pidió el navegador. El recurso y la carga los lleva cada PC, como la munición
 function habServidor(w,j,k,dato,js){
   const H=HAB[habVoc(j)]?.[k],s=j.st,p=String(dato).split(":").map(Number);
+  if(k==="guia"){if(j.can&&p.length===3&&p.every(Number.isFinite)&&Math.hypot(p[0]-s.x,p[2]-s.z)<20)perroGuiaA(j.can,p[0],p[1],p[2]);return;}
   if(!H||k!=="extra"&&!HRAN.includes(k)||nivelTraje(j.prog)<HAB.nivel[k]||s.pm||p.length<3||p.length>6||!p.every(Number.isFinite))return;
-  const sola=k==="definitiva"&&habVoc(j)==="medica"&&j.caida&&j.caida.k!=="muerto"; // la Médica puede levantarse a sí misma
+  const sola=(k==="definitiva"&&habVoc(j)==="medica"||k==="extra"&&habVoc(j)==="veterinario")&&j.caida&&j.caida.k!=="muerto"; // la Médica puede levantarse a sí misma, y al veterinario lo levanta su perro
   if((s.inmovil||s.hp<=0)&&!sola||(j.habT||(j.habT={}))[k]>0)return;
   if(Math.hypot(p[0]-s.x,p[2]-s.z)>(H.alcance||2)+4||Math.abs(p[1]-s.y)>60)return;
   if(H.zona==="cuerda"&&(p.length!==6||Math.hypot(p[3]-p[0],p[5]-p[2])>H.alcance+6||Math.hypot(p[3]-p[0],p[5]-p[2])<1))return;
@@ -166,7 +180,7 @@ const HB={ult:0,embiste:null,guia:null,no:0,prueba:/[?&]habilidades\b/.test(loca
 const habMia=i=>HAB[prog.voc]?.[habRan(i)]; // sin vocación todavía, no hay
 const habTexto=v=>!HAB[v]?"Sin habilidades todavía: elige tu vocación con Rubén, en PM-01.":"Habilidades: "+[...HRAN.slice(1),"extra"].filter(k=>HAB[v][k]).map(k=>teclaVe(HAB.teclas[k])+" "+HAB[v][k].nombre.toLowerCase()).join(", ")+".";
 // cuánto lleva la ranura i para estar lista, de 0 a 1
-const habAvance=i=>{const H=habMia(i);if(!H)return 0;const r=1-st.cd[i]/H.recarga;return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
+const habAvance=i=>{const H=habMia(i);if(!H)return 0;const r=1-st.cd[i]/(i===4&&HB.espera||H.recarga);return clamp(Math.min(r,i===1?st.en/H.costo:i===3?HB.ult/100:1),0,1);};
 const habGana=n=>{if(n)st.en=Math.min(enMax(),st.en+n);};
 function habGolpe(dano){HB.ult=Math.min(100,HB.ult+dano*HAB.carga.porDano);habGana(HAB[prog.voc]?.recurso.golpe);}
 function habMuerte(){HB.ult=Math.min(100,HB.ult+HAB.carga.porMuerte);habGana(HAB[prog.voc]?.recurso.muerte);}
@@ -179,20 +193,21 @@ function trySkill(i){
   if(st.hp<=0||st.inmovil||st.pm||!zonaCombate()||CUERPO.bulto)return false;
   if(!habLista(i))return habNo(habMia(i)||i===4&&HAB[prog.voc]?"":"SIN VOCACIÓN TODAVÍA · HABLA CON RUBÉN EN PM-01");
   const H=habMia(i);
-  if(!HACE[prog.voc][i-1](H))return false;
-  habGasta(i,H);encarar(cam.yaw,0.35);
+  const r=HACE[prog.voc][i-1](H);if(!r)return false; // un número: esta vez recarga en esos segundos
+  habGasta(i,H,r);encarar(cam.yaw,0.35);
   return true;
 }
-function habGasta(i,H){
-  st.cd[i]=HB.prueba?Math.min(0.5,H.recarga):H.recarga;
+function habGasta(i,H,r=true){
+  const seg=r===true?H.recarga:r;if(i===4)HB.espera=seg;
+  st.cd[i]=HB.prueba?Math.min(0.5,seg):seg;
   if(!HB.prueba){if(i===1)st.en-=H.costo;else if(i===3)HB.ult=0;}
   HB.uso=i;HB.destello=1;
 }
 function habEntrada(inp){if(inp.s2)trySkill(1);if(inp.s3)trySkill(2);if(inp.s4)trySkill(3);if(inp.s5){HB.ix=inp.ix;HB.iz=inp.iz;trySkill(4);}}
-// en el suelo, la Médica con su definitiva cargada se levanta sola
-function habCaida(){
-  if(prog.voc!=="medica"||!st.inmovil||ciclo.aire.muerto>0||!habLista(3))return;
-  habPide("definitiva",st.x,st.y,st.z);habGasta(3,habMia(3));
+// en el suelo, la Médica con su definitiva cargada se levanta sola, y al veterinario lo levanta su perro
+function habCaida(i=3){
+  if(prog.voc!==(i===4?"veterinario":"medica")||!st.inmovil||ciclo.aire.muerto>0||!habLista(i))return;
+  habPide(habRan(i),st.x,st.y,st.z,i===4?[1,enRed?red.id:players[0].id]:[]);habGasta(i,habMia(i));
 }
 // la pide al servidor, o la hace aquí si no hay
 function habPide(k,x,y,z,p2=[]){
@@ -246,6 +261,27 @@ function habCompa(d,g){
   return mejor;
 }
 
+// la criatura en la mira; si no hay, la más cercana. comun: sin jefes ni gente
+function habEnemigo(H,comun){
+  const oy=st.y+alturaTiro(st);let e=null,ba=1e9;
+  camera.getWorldDirection(_d);
+  for(const q of enemies){
+    const x=q.x-st.x,y=pechoDe(q)-oy,z=q.z-st.z,l=Math.hypot(x,y,z)||1,g=Math.acos(clamp((x*_d.x+y*_d.y+z*_d.z)/l,-1,1));
+    const k=g<H.punteria?g:l<Math.min(14,H.alcance/2)?10+l:1e9;
+    if(q.hp>0&&l<H.alcance&&k<ba&&!comEnPaz(q)&&!(comun&&(q.isBoss||!q.pes))){ba=k;e=q;}
+  }
+  return e;
+}
+// el compañero caído más cercano, a menos de d m
+function habTirado(d){
+  let mejor=0;
+  if(enRed)for(const [id,k] of CIC.caidos){
+    const o=otros.get(id);if(!o||k==="muerto"||!!o.s.pm!==!!st.pm)continue;
+    const l=Math.hypot(o.pos.x-st.x,o.pos.z-st.z);if(l<d){d=l;mejor=id;}
+  }
+  return mejor;
+}
+
 /* ---- qué hace cada una al apretarla. false: no se pudo y no gasta ---- */
 const habPuesta=(k,f)=>H=>{const [x,y,z,...q]=f(H);return habPide(k,x,y,z,q);};
 const habAqui=()=>[st.x,st.y,st.z];
@@ -279,20 +315,17 @@ const HACE={
     if(enRed)ZR.cura=a.cura;else st.hp=Math.min(hpMax(),st.hp+a.cura);
     tone(420,760,0.22,"sine",0.05);puff(st.x,st.y+1.1,st.z,8,0x7fdca8,1,1.4,-1,0.7);
     return true;
-  },habPuesta("comodidad",H=>habDelante(H.alcance)),habPuesta("definitiva",habAqui)],
+  },habPuesta("comodidad",H=>habDelante(H.alcance)),habPuesta("definitiva",habAqui),habPuesta("extra",habAqui)],
   veterinario:[H=>{
-    const oy=st.y+alturaTiro(st);let e=null,ba=1e9;
-    camera.getWorldDirection(_d);
-    for(const q of enemies){
-      const x=q.x-st.x,y=pechoDe(q)-oy,z=q.z-st.z,l=Math.hypot(x,y,z)||1,g=Math.acos(clamp((x*_d.x+y*_d.y+z*_d.z)/l,-1,1));
-      const k=g<H.punteria?g:l<H.alcance/2?10+l:1e9; // el que está en la mira; si no, el más cercano
-      if(q.hp>0&&l<H.alcance&&k<ba&&!comEnPaz(q)){ba=k;e=q;}
-    }
-    if(!e)return habNo();
-    e.pint=H.marca;e.pintCol=0x3fa5b1;HB.guia=null;
-    charge={e,ph:0,t:0};emitNoise(st.x,st.z,24,"dog");sfx("dog");
-    return true;
-  },habPuesta("comodidad",habAqui),habPuesta("definitiva",habAqui)],
+    const e=habEnemigo(H);if(!e)return habNo();
+    e.pint=H.marca;e.pintCol=0x3fa5b1;HB.guia=null;emitNoise(st.x,st.z,24,"dog");
+    return habPide("tactica",st.x,st.y,st.z,[e.id||0]);
+  },habPuesta("comodidad",habAqui),habPuesta("definitiva",habAqui),H=>{
+    const q=habTirado(H.alcance);HB.guia=null;
+    if(q)return habPide("extra",st.x,st.y,st.z,[1,q]);
+    const e=habEnemigo(H,true);if(!e)return habNo("APUNTA A UNA CRIATURA. A LOS JEFES NO LOS DISTRAE");
+    return habPide("extra",st.x,st.y,st.z,[2,e.id||0])&&H.espera;
+  }],
   grafitera:[habPuesta("tactica",H=>habCae(H.alcance)),habPuesta("comodidad",H=>[...habDelante(H.alcance),cam.yaw]),habPuesta("definitiva",H=>habPared(H.alcance)),()=>st.camT>0?false:habPide("extra",st.x,st.y,st.z)],
   cantante:[H=>{
     const ux=-Math.sin(cam.yaw),uz=-Math.cos(cam.yaw);
@@ -303,7 +336,7 @@ const HACE={
       hitEnemy(e,H.dano*dmgMul(),x,z,H.empuje*(1.15-0.5*l/H.radio),H.aturde);
     }
     return true;
-  },habPuesta("comodidad",H=>habCae(H.alcance)),habPuesta("definitiva",habAqui)]
+  },habPuesta("comodidad",H=>habCae(H.alcance)),habPuesta("definitiva",habAqui),habPuesta("extra",habAqui)]
 };
 // carga de hombro: bota a los que se lleva por delante
 function habEmbiste(dt){

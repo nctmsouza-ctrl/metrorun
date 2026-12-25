@@ -112,10 +112,10 @@ function pesDerecho(e,x,z){
 // camino a (x,z): quiebres [[x,z]...] y si llega. El borde de la ventana cuenta como salida cuando la meta queda más lejos
 // De una vez y con tablas propias: puede haber una búsqueda larga a medias (RUT.en) y compartirlas la dejaría dando vueltas para siempre
 let RUT_YA=null;
-function pesTraza(e,x,z){
+function pesTraza(e,x,z,tope=0){ // tope: celdas que revisa a lo más
   const n=RUT.N*RUT.N,m=RUT.max*8+9,{g,f,s,k,hf,hk,fin}=RUT;RUT_YA||(RUT_YA={g:new Float32Array(n),f:new Int32Array(n),s:new Uint32Array(n),k:0,hf:new Float32Array(m),hk:new Int32Array(m)});
-  Object.assign(RUT,RUT_YA,{fin:Infinity});
-  try{return rutTraza(e,x,z).next().value;}finally{RUT_YA.k=RUT.k;Object.assign(RUT,{g,f,s,k,hf,hk,fin});}
+  const max=RUT.max;Object.assign(RUT,RUT_YA,{fin:Infinity,max:tope||max});
+  try{return rutTraza(e,x,z).next().value;}finally{RUT_YA.k=RUT.k;Object.assign(RUT,{g,f,s,k,hf,hk,fin,max});}
 }
 function* rutTraza(e,x,z){
   const {c,R,N,g:G,f:F,s:S}=RUT,tipo=rutTipo(e);let M=RUT.cel.get(tipo);if(!M)RUT.cel.set(tipo,M=rutMapa(e));const alt=M.alt,CC=cuerpoClase(e),ev=e.evita; // evita: a quién rodea sin acercarse (pesadillas-tactica.js)

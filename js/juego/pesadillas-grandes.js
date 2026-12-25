@@ -66,16 +66,16 @@ PES_HACE.camilla={
   tensa(e,a,dt,C){const st=e.obj&&e.obj.st;if(st&&a.t<C.tensa*0.8)a.dir=pesHacia(e,st);const v=a.x[0]===CAM_VIEJO&&a.t<0.6?1:0;if(v){pesMueve(e,-Math.cos(a.dir),-Math.sin(a.dir),dt);ariEncara(e,a.dir,C.giro,dt);}else pesQuieta(e,dt,a.dir,3.4);if(a.t>=C.tensa)pesPoner(e,"lanza");return v;},
   lanza(e,a,dt,C){
     pesQuieta(e,dt);if(a.t>=C.lanza*0.6&&!a.ya){a.ya=1;const g=-e.g.rotation.y-Math.PI/2,L=pesBlancos(e.x,e.z,C.alcance).filter(j=>Math.abs(ariGiro(g,pesHacia(e,j.st)))<C.cono*0.5&&Math.abs(j.st.y-e.y)<3.5).sort((p,q)=>pesD(p.st,e)-pesD(q.st,e));
-      const q=L.find(j=>pesPega(e,j,C.enganche));if(q&&!q.npc){a.preso=q;q.st.zafa=false;a.x=[a.x[0],camBolsas(a)+4*((q.id??0)+1)];pesPoner(e,"jala");return 0;}}
+      const q=L.find(j=>pesPega(e,j,C.enganche));if(q&&!q.npc&&!habLibre(q)){a.preso=q;q.st.zafa=false;a.x=[a.x[0],camBolsas(a)+4*((q.id??0)+1)];pesPoner(e,"jala");return 0;}}
     if(a.t>=C.lanza+0.45)pesListo(e);return 0;
   },
   jala(e,a,dt,C){
-    const q=a.preso;pesQuieta(e,dt);if(!q||!players.includes(q)||!pesSirve(q)){camSuelta(e,a);pesPoner(e,"recupera");return 0;}
+    const q=a.preso;pesQuieta(e,dt);if(!q||!players.includes(q)||!pesSirve(q)||habLibre(q)){camSuelta(e,a);pesPoner(e,"recupera");return 0;}
     const s=q.st,g=-e.g.rotation.y-Math.PI/2,X=e.x+Math.cos(g)*3.3,Z=e.z+Math.sin(g)*3.3,d=Math.hypot(X-s.x,Z-s.z),m=Math.min(d,15*dt),x=s.x+(X-s.x)/(d||1)*m,z=s.z+(Z-s.z)/(d||1)*m;
     s.agT=0.12;s.vx=s.vy=s.vz=0;if(!pointInBox(x,s.y+0.9,z,0.3)){s.x=x;s.z=z;s.y=Math.max(s.y,groundYAt(x,z,s.y));}if(d<0.4||a.t>=C.jala)pesPoner(e,"pincha");return 0;
   },
   pincha(e,a,dt,C){
-    const q=a.preso;pesQuieta(e,dt);if(q&&players.includes(q)&&pesSirve(q)){if(!a.ya){q.st.agT=0.12;q.st.vx=q.st.vy=q.st.vz=0;}
+    const q=a.preso;pesQuieta(e,dt);if(q&&players.includes(q)&&pesSirve(q)&&!habLibre(q)){if(!a.ya){q.st.agT=0.12;q.st.vx=q.st.vy=q.st.vz=0;}
       if(a.t>=C.pincha*0.55&&!a.ya){a.ya=1;pesAbre(q.st);muerde(pesDano(e,C.dano),q,"mordida");if(camBolsas(a))q.st.marT=C.mareo;camSuelta(e,a);pesPega(e,q,0,6,3);const g=pesHacia(e,q.st);q.st.vx+=Math.cos(g)*6;q.st.vz+=Math.sin(g)*6;}}
     else if(q)camSuelta(e,a);
     if(a.t>=C.pincha){pesListo(e);if(!camBolsas(a))a.pausa+=1;}return 0;

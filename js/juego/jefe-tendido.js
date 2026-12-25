@@ -327,7 +327,7 @@ function tenEmpieza(e,k,j){
 function tenAgarra(e){
   const a=e.ten,C=TEN.latigazo,o=tenOjo(e),c=Math.cos(a.dir),s=Math.sin(a.dir);
   return players.filter(p=>{const st=p.st,dx=st.x-o.x,dz=st.z-o.z,d=dx*c+dz*s;
-    return tenSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.25&&!tapado(o.x,o.y,o.z,st.x,st.y+1,st.z);
+    return tenSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.25&&!tapado(o.x,o.y,o.z,st.x,st.y+1,st.z);
   }).sort((p,q)=>Math.hypot(p.st.x-o.x,p.st.z-o.z)-Math.hypot(q.st.x-o.x,q.st.z-o.z))[0]||null;
 }
 // la presa va de donde la tomó hasta la cara
@@ -404,7 +404,7 @@ function tendidoPiensa(e,dt){
       a.preso=q;a.cabeza=0;a.ax=q.st.x;a.ay=q.st.y;a.az=q.st.z;a.pica=0;q.st.zafa=false;tenPoner(e,"iza");hurt(ariDano(e,TEN.latigazo.dano),q);if(q.st.hp>0&&!q.st.inmovil)tenLleva(e,0);}break;
     case"iza":case"muerde":{
       const q=a.preso,s=q&&q.st,C=TEN.latigazo;
-      if(!s||!players.includes(q)||!tenSirve(q)){if(s)s.agT=0;a.preso=null;tenPoner(e,"recupera");break;}
+      if(!s||!players.includes(q)||!tenSirve(q)||habLibre(q)){if(s)s.agT=0;a.preso=null;tenPoner(e,"recupera");break;}
       if(s.zafa){s.zafa=false;if((q.vocacion||q.prog.voc)==="atleta"){tenSuelta(e,"chispazo");break;}}
       if(a.acc==="iza"){tenLleva(e,a.t/C.iza);if(a.t>=C.iza)tenPoner(e,"muerde");break;}
       tenLleva(e,1);if((a.pica+=dt)>=0.5){a.pica=0;muerde(ariDano(e,C.danoMuerde/2),q,"jefe");if(!tenSirve(q))break;}

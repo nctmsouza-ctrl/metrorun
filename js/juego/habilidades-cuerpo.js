@@ -2,7 +2,8 @@
      placa       tres planchas de chatarra amarradas al pecho. Cuelgan del hueso del pecho y se curvan según el tronco medido de ese cuerpo (K.torso),
                  así calzan en cualquier traje, de hombre o de mujer. Cada golpe anulado bota una
      camuflaje   la pintura sube desde los pies y tapa ropa, piel y manos. Es el mismo material del cuerpo con una capa encima; al terminar vuelve el original
-   Las reglas están en habilidades.js (s.plN, s.camT). Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
+     urgencia y marcha   el que corre levanta polvo y deja una estela corta en los talones; la marcha, además, se oye mientras dura
+   Las reglas están en habilidades.js (s.plN, s.camT, s.adT, s.maT). Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCU={mat:null,geo:new Map(),sueltas:[],
   filas:[0.15,0.03,-0.09],alto:0.112,ancho:0.165,sube:0.55,baja:0.4}; // filas: altura de cada plancha desde el pecho (m) · sube, baja: s en que la pintura cubre y se va
@@ -131,12 +132,25 @@ function camuBorde(){
   }
   g.putImageData(I,0,0);return "url("+c.toDataURL()+")";
 }
+/* ================= Urgencia y marcha ================= */
+const ANIMO={adT:{col:0x7fbf9c,ini:s=>{tone(300,620,0.2,"sine",0.05*s);audLuego(()=>tone(520,780,0.16,"sine",0.04*s),110);}},maT:{col:0xb79ad0,ini:s=>{tone(392,392,0.12,"triangle",0.05*s);audLuego(()=>tone(523,523,0.2,"triangle",0.05*s),130);}}};
+function animoPaso(K,s,dt,mio){
+  for(const k in ANIMO){
+    const on=s[k]>0,A=ANIMO[k],a=K.animo||(K.animo={}),v=on||a[k]?habOye(s,32):0;
+    if(on&&!a[k]){a[k]=1;a.p=0;habOnda(s,A.col,2.2);if(v)audDesde({x:s.x,y:s.y+1,z:s.z},()=>A.ini(v));}
+    else if(!on&&a[k]){a[k]=0;if(mio&&st.hp>0)tone(420,260,0.2,"sine",0.03);}
+    if(!on)continue;
+    const hv=Math.hypot(s.vx,s.vz);
+    if(hv>3&&s.onGround&&Math.random()<dt*16){const l=(Math.random()-0.5)*0.35;puff(s.x-s.vx/hv*0.35+s.vz/hv*l,s.y+0.08+Math.random()*0.25,s.z-s.vz/hv*0.35-s.vx/hv*l,1,Math.random()<0.4?A.col:0xa39b8c,0.7,0.9);}
+    if(k==="maT"&&(a.p-=dt)<=0){a.n=(a.n||0)+1;a.p=0.27;if(v)audDesde({x:s.x,y:s.y+1,z:s.z},()=>{const u=v*(mio?1:0.5);if(a.n%2)tone(105,62,0.12,"triangle",0.07*u);else _noiseBurst(0.05,1900,"bandpass",0.9,0.02*u,1300);});}
+  }
+}
 /* ================= Cada cuadro ================= */
 const HCU_EL={placa:$("placa"),camu:$("camufla"),n:-1,k:-1};
 function habCuerpos(dt){
   if(!started)return;
-  placaPaso(CUERPO,st,true);camuPrepara(CUERPO);camuPaso(CUERPO,st,dt);
-  for(const o of otros.values()){placaPaso(o.K,o.s,false);camuPrepara(o.K);camuPaso(o.K,o.s,dt);}
+  placaPaso(CUERPO,st,true);camuPrepara(CUERPO);camuPaso(CUERPO,st,dt);animoPaso(CUERPO,st,dt,true);
+  for(const o of otros.values()){placaPaso(o.K,o.s,false);camuPrepara(o.K);camuPaso(o.K,o.s,dt);animoPaso(o.K,o.s,dt,false);}
   placaCae(dt);
   const n=st.plN|0;
   if(n!==HCU_EL.n){HCU_EL.n=n;HCU_EL.placa.hidden=!n;HCU_EL.placa.dataset.n=n;}

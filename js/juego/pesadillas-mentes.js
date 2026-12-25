@@ -103,10 +103,10 @@ PES_HACE.balon={
   silba(e,a,dt,C){ // se acerca despacio con los brazos abiertos
     const st=e.obj&&e.obj.st;if(st)a.dir=pesHacia(e,st);let v=0;
     if(st&&pesD(st,e)>C.r+0.5)v=pesCamina(e,st.x,st.z,C.vel*0.8,dt);else pesQuieta(e,dt,a.dir);
-    if(a.t>=C.silba){const q=pesAlFrente(e,-e.g.rotation.y-Math.PI/2,C.llega,1.4)[0];pesPoner(e,q?"abraza":"recupera");a.preso=q||null;a.pica=0;}return v;
+    if(a.t>=C.silba){const q=pesAlFrente(e,-e.g.rotation.y-Math.PI/2,C.llega,1.4).filter(j=>!habLibre(j))[0];pesPoner(e,q?"abraza":"recupera");a.preso=q||null;a.pica=0;}return v;
   },
   abraza(e,a,dt,C){
-    const q=a.preso;pesQuieta(e,dt);if(!q||!pesSirve(q)||!q.npc&&!players.includes(q)||!q.npc&&q.st.dashT>0&&a.t<0.1){a.preso=null;pesPoner(e,"recupera");return 0;}
+    const q=a.preso;pesQuieta(e,dt);if(!q||!pesSirve(q)||habLibre(q)||!q.npc&&!players.includes(q)||!q.npc&&q.st.dashT>0&&a.t<0.1){a.preso=null;pesPoner(e,"recupera");return 0;}
     if((a.pica-=dt)<=0){a.pica=0.5;if(!q.npc)pesAbre(q.st);hurt(pesDano(e,C.dano),q);}
     if(!q.npc){const s=q.st,c=Math.cos(e.g.rotation.y),w=Math.sin(e.g.rotation.y),d=C.r+0.35;if(!pointInBox(e.x-w*d,s.y+0.9,e.z-c*d,0.3)){s.x=e.x-w*d;s.z=e.z-c*d;}s.agT=0.12;
       if(s.zafa){s.zafa=false;a.forc=(a.forc||0)+1;}}
@@ -166,14 +166,14 @@ PES_HACE.dearriba={
   polvo(e,a,dt,C){if(a.t>=C.polvo){a.air0=e.air;pesPoner(e,"cae");}return 0;},
   cae(e,a,dt,C){
     if(a.t-dt<=0.02)a.air0=e.air;const k=Math.min(1,a.t/C.cae);e.air=a.air0*(1-k*k);if(k<1)return 0;e.air=0;
-    const L=pesBlancos(e.x,e.z,C.agarra).filter(j=>j.npc||j.st.dashT<=0&&j.st.y<e.y+1.5),q=L.length&&pesUltimo(L);
+    const L=pesBlancos(e.x,e.z,C.agarra).filter(j=>j.npc||!habLibre(j)&&j.st.dashT<=0&&j.st.y<e.y+1.5),q=L.length&&pesUltimo(L);
     if(q&&q.npc){pesPega(e,q,C.dano*3);pesPoner(e,"aterriza");}
     else if(q&&pesPega(e,q,C.dano)){a.preso=q;a.x[0]=q.id??1;a.forc=a.suelta=0;a.pica=C.muerde;q.st.zafa=false;
       const o=players.filter(j=>j!==q&&pesSirve(j)&&pesD(j.st,e)<40)[0];a.dir=o?Math.atan2(e.z-o.st.z,e.x-o.st.x):simRnd()*6.283;pesPoner(e,"arrastra");}
     else pesPoner(e,"aterriza");return 0;
   },
   arrastra(e,a,dt,C){
-    const q=a.preso;if(!q||!players.includes(q)||!pesSirve(q)){if(q)q.st.agT=0;a.preso=null;a.x[0]=0;pesPoner(e,"aterriza");return 0;}
+    const q=a.preso;if(!q||!players.includes(q)||!pesSirve(q)||habLibre(q)){if(q)q.st.agT=0;a.preso=null;a.x[0]=0;pesPoner(e,"aterriza");return 0;}
     const s=q.st,c=Math.cos(a.dir),w=Math.sin(a.dir),k=pesMueve(e,c*C.lleva,w*C.lleva,dt);if(k<0.4)a.dir+=2.2*dt*(e.id%2?1:-1); // de espaldas hacia lo oscuro
     ariEncara(e,a.dir+Math.PI,4,dt);s.x=e.x-c*0.75;s.z=e.z-w*0.75;s.y=e.y;s.vx=s.vy=s.vz=0;s.agT=0.12;
     if(s.zafa){s.zafa=false;a.forc+=(q.vocacion||q.prog.voc)==="atleta"?3:1;}

@@ -10,13 +10,13 @@ const HLIBRO={
   ingeniero:{recurso:"Se junta sola de a poco, y bastante más con cada enemigo que vences.",tactica:"Pones una torreta que dispara clavos al enemigo más cercano que vea, hasta que se agota.",
     comodidad:"Dejas un generador encendido: da luz y, en la Torre, le devuelve la corriente al ascensor.",definitiva:"Electrificas el suelo a tu alrededor. Todo enemigo que lo pise recibe descargas y queda aturdido.",extra:"Le pones una placa al compañero que miras; si no hay nadie, a ti. Anula los tres golpes que siguen."},
   medica:{recurso:"Se prepara sola de a poco.",tactica:"Disparas un dardo que cura al compañero y duerme al enemigo. Si no hay nadie en la mira, te lo pones tú.",
-    comodidad:"Instalas un purificador: dentro del círculo, nadie gasta filtro ni se ahoga.",definitiva:"Levantas de golpe a todos los caídos cercanos y curas al resto. También te levanta a ti."},
-  veterinario:{recurso:"Crece sola de a poco.",tactica:"Marcas al enemigo en la mira y tu perro corre a morderlo. Marcado, todos le hacen más daño.",
-    comodidad:"Tu perro olfatea: aparecen huellas hacia el botín cercano sin abrir y hacia el metro, por donde hay menos enemigos.",definitiva:"Llegan perros callejeros que pelean a tu lado y te siguen por un rato."},
+    comodidad:"Instalas un purificador: dentro del círculo, nadie gasta filtro ni se ahoga, y las heridas se curan de a poco.",definitiva:"Levantas de golpe a todos los caídos cercanos y curas al resto. También te levanta a ti.",extra:"Por unos segundos corres más rápido, sin cansarte y sin que nada te agarre. Al caído que tocas lo levantas al tiro."},
+  veterinario:{recurso:"Crece sola de a poco.",tactica:"Marcas al enemigo en la mira y tu perro corre a morderlo y le corta el ataque. Marcado, todos le hacen más daño.",
+    comodidad:"Tu perro olfatea: aparecen huellas hacia el botín cercano sin abrir y hacia el metro, por donde hay menos enemigos.",definitiva:"Llegan perros callejeros que pelean a tu lado y te siguen por un rato.",extra:"Si hay un compañero caído, tu perro corre y lo levanta; a ti también. Si no, se lleva por un rato a la criatura que miras. A los jefes no."},
   grafitera:{recurso:"Se llena sola, y más con cada golpe que das.",tactica:"Lanzas una bomba de pintura. Los que alcanza quedan ciegos, lentos y marcados.",
     comodidad:"Pintas en el suelo una flecha hacia donde miras, para que tu equipo no se pierda. Se quedan ahí.",definitiva:"Pintas un mural que aturde a los de cerca y distrae al resto. Después queda como refugio: ahí no te persiguen.",extra:"Te cubres de pintura y las criaturas te pierden por unos segundos. Se corta si atacas, y a los jefes no los engaña."},
   cantante:{recurso:"Sube solo, y más con cada golpe que das.",tactica:"Un golpe de bajo que empuja lejos a todos los que tienes delante.",
-    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Cantas, y el equipo que esté cerca recarga mucho más rápido y no gasta filtro."}
+    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Cantas, y el equipo que esté cerca recarga mucho más rápido, recibe la mitad del daño y no gasta filtro.",extra:"Tocas una marcha: tú y los que estén cerca corren más rápido y sin cansarse por unos segundos."}
 };
 const habIcono=(v,k)=>"img/habilidades/"+v+"-"+k+".svg";
 const LIBRO=(()=>{

@@ -232,7 +232,7 @@ function ahoEmpieza(e,k,j){
   else{a.dir=Math.atan2(st.z-e.z,st.x-e.x);ahoPoner(e,"agarra");}
 }
 function ahoAgarra(e){const C=AHO.arrastre,c=Math.cos(a_dir(e)),s=Math.sin(a_dir(e));
-  return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=Math.hypot(dx,dz);return ahoSirve(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d<C.alcance+0.6&&(dx*c+dz*s)/(d||1)>-0.2;})
+  return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=Math.hypot(dx,dz);return ahoSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.4&&d<C.alcance+0.6&&(dx*c+dz*s)/(d||1)>-0.2;})
     .sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;}
 const a_dir=e=>e.aho.dir;
 // la tapa más cercana a la que puede correr con la presa
@@ -282,7 +282,7 @@ function ahogadoPiensa(e,dt){
       a.preso=q;a.boca=0;if(i>=0)a.tapa=i;a.meta=i>=0?ahoTapa(i,e):null;q.st.zafa=false;ahoPoner(e,"arrastra");hurt(ariDano(e,AHO.arrastre.dano),q);if(q.st.hp>0)ahoLleva(e);}break;
     case"arrastra":case"ahoga":{
       const q=a.preso,s=q&&q.st,C=AHO.arrastre;
-      if(!s||!players.includes(q)||!ahoSirve(q)){if(s)s.agT=0;a.preso=null;ahoPoner(e,a.acc==="ahoga"?"hunde":"recupera");break;}
+      if(!s||!players.includes(q)||!ahoSirve(q)||habLibre(q)){if(s)s.agT=0;a.preso=null;ahoPoner(e,a.acc==="ahoga"?"hunde":"recupera");break;}
       if(s.zafa){s.zafa=false;if((q.vocacion||q.prog.voc)==="atleta"){ahoSuelta(e,a.acc==="ahoga"?"hunde":"recupera");break;}}
       if(a.acc==="arrastra"){const t=a.meta;if(t)mv=ariCamina(e,t.x,t.z,ahoVel(a)*0.9,dt);ahoLleva(e);const ll=t&&Math.hypot(t.x-e.x,t.z-e.z)<1.6;
         if(ll||a.t>(t?C.lleva*3:C.lleva)){if(ll){e.x=t.x;e.z=t.z;}a.meta=null;a.pica=0;ahoPoner(e,"ahoga");}break;} // si no alcanza la alcantarilla, se hunde en el barro ahí mismo
