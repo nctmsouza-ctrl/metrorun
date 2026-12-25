@@ -1,8 +1,5 @@
-# Metrorunners · tools/blender/objetos.py — íconos de la mochila: cada objeto se modela por script y se renderiza solo, con fondo transparente.
-# Uso (desde la raíz del repo; carpeta con ruta completa):
-#   "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/objetos.py -- <objeto|todos> <carpeta de íconos: img/objetos>
-# Sale img/objetos/<id>.png (128×128), con los mismos ids de js/backpack.js y CONFIG.municion. Los íconos de las armas los hace armas_nuevas/icono.py.
-# Sin marcas: todo es genérico.
+# Metrorunners · tools/blender/objetos.py — las piezas de cada objeto que se recoge, con los mismos ids de js/backpack.js y CONFIG.municion. botin.py los convierte en
+# modelos/botin/o_<id>.glb, y armas_nuevas/icono.py saca de ahí el ícono de la mochila: en la mochila se ve el mismo objeto que en la repisa. Sin marcas: todo es genérico.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -304,14 +301,3 @@ OBJETOS = {"hueso": hueso, "saco": saco, "cobre": cobre, "aislador": aislador, "
            "medkit": medkit, "venda": venda, "antidoto": antidoto, "energy": energy, "scrap": scrap, "circuit": circuit, "kit": kit, "cartucho": cartucho, "vest": vest, "plates": plates,
            "b9": b9, "c12": c12, "b556": b556, "b308": b308, "clavos": clavos,
            "b38": b38, "b22": b22, "virotes": virotes}
-
-if __name__ == "__main__":
-    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    cual = argv[0] if argv else "todos"; sal = os.path.abspath(argv[1] if len(argv) > 1 else "img/objetos")
-    tmp = os.path.join(bpy.app.tempdir, "objeto.glb")
-    for nombre, fn in OBJETOS.items():
-        if cual not in ("todos", nombre): continue
-        bpy.ops.wm.read_factory_settings(use_empty=True); L.PARTES.clear()
-        A = Arma(); fn(A); A.cierra()
-        datos = L.terminar(tmp, piel=False, alcance=0.05, desgaste=0.25)
-        L.icono(datos, os.path.join(sal, nombre + ".png"), res=(128, 128), desde=(0.55, -1.0, 0.62), margen=1.14)

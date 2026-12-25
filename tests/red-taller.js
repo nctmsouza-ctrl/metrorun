@@ -30,7 +30,7 @@ async function abrir(b, url, boton) {
     const [banco, armero, medica] = await A.evaluate(() => [[TAL_.x, -6.85, TAL_.z], [OFI_.mecanico.x - 0.9, OFI_.mecanico.y, OFI_.mecanico.z], [OFI_.medica.x - 0.9, OFI_.medica.y, OFI_.medica.z]]);
     const usa = t => hasta('punto ' + t, () => A.evaluate(t => escenas.current === 'metro-pm01' && !!useCur && useCur.txt.startsWith(t), t));
     const lista = p => p.evaluate(() => ({ titulo: $('backpackTitle').textContent, h3: document.querySelector('#invFabrica h3').textContent, L: [...document.querySelectorAll('#invFabrica li button')].map(q => q.textContent) }));
-    const aprieta = t => A.evaluate(t => { const q = [...document.querySelectorAll('#invFabrica li button')].find(q => q.textContent.includes(t)); if (!q || q.disabled) return false; q.click(); return true; }, t);
+    const aprieta = (...t) => A.evaluate(t => { const q = [...document.querySelectorAll('#invFabrica li button')].find(q => { const lee = q.textContent + [...q.querySelectorAll('[aria-label]')].map(c => c.ariaLabel); return t.every(k => lee.includes(k)); }); if (!q || q.disabled) return false; q.click(); return true; }, t);
     const pone = s => { w.alijo.stock = s; };
 
     // ---- el banco abre el taller; subir de nivel cambia la lista para los dos
@@ -66,7 +66,7 @@ async function abrir(b, url, boton) {
     // ---- Nacho: trueque y encargo con XP para los dos; la médica aparece al rescatarla
     await A.evaluate(() => closeBackpack()); w.alijo.gente.push('mecanico'); va(ja, armero); await usa('HABLAR CON NACHO'); await A.evaluate(() => doUse()); const t1 = await lista(A);
     pone({ scrap: 8, bencina: 1, libros: 1 }); const p0 = await A.evaluate(() => backpack.quantity('polvora')), x0 = [ja.prog.xp + ja.prog.lvl * 1e6, jb.prog.xp + jb.prog.lvl * 1e6];
-    await hasta('trueque', () => aprieta('Pólvora ×4Chatarra')); await hasta('pólvora', () => A.evaluate(n => backpack.quantity('polvora') === n + 4, p0));
+    await hasta('trueque', () => aprieta('Pólvora ×4', 'Chatarra')); await hasta('pólvora', () => A.evaluate(n => backpack.quantity('polvora') === n + 4, p0));
     await hasta('encargo', () => aprieta('Encargo')); await hasta('cumplido', async () => await B.evaluate(() => _toasts.some(t => /ENCARGO CUMPLIDO/.test(t))) && ja.prog.xp + ja.prog.lvl * 1e6 > x0[0] && jb.prog.xp + jb.prog.lvl * 1e6 > x0[1]);
     await hasta('el encargo siguiente', async () => (await lista(A)).L.some(t => /Encargo.*Maestranza/.test(t)));
     const cuerpo = await A.evaluate(() => !!OFIV.mecanico && OFIV.mecanico.K.player.visible && !OFIV.medica);

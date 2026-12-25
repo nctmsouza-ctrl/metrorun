@@ -1,16 +1,17 @@
-/* Metrorunners · js/juego/inventario-vista.js — la pantalla de la mochila: ranuras de equipo, cuadrícula, comparación y fabricación.
+/* Metrorunners · js/juego/inventario-vista.js — la pantalla de la mochila: lo que llevas puesto (estaciones de tu línea), cuadrícula, comparación y fabricación.
    Al saquear o en el alijo, al lado se abre una bandeja (saqueo-bandeja.js, ciclo-base.js) y las cosas pasan de un lado a otro.
    Se maneja con mouse (arrastrar), teclado (flechas) o mando. Las reglas están en js/backpack.js y js/juego/cuadricula.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
 const inventario=(()=>{
   const el=$("backpack"),campo=$("invCampo"),ficha=$("invFicha"),fabrica=$("invFabrica"),fueraEl=$("invFuera"),pesoEl=$("invPeso");
-  const RAN=[["principal","Principal"],["secundaria","Secundaria"],["cuerpo","Cuerpo a cuerpo"],["chaleco","Chaleco"],["lanzable","Lanzable 1"],["lanzable2","Lanzable 2"]];
+  const RAN=[["principal","Principal"],["secundaria","Secundaria"],["cuerpo","Cuerpo a cuerpo"],["chaleco","Chaleco"],["lanzable","Lanzable"],["lanzable2","Otro lanzable"]]; // las estaciones de la izquierda, de arriba a abajo
   const G=CONFIG.inventario,nodo=(tag,clase,texto)=>{const n=document.createElement(tag);if(clase)n.className=clase;if(texto!=null)n.textContent=texto;return n;};
   const num=v=>String(Math.round(v*10)/10).replace(".",","),armaDe=id=>CONFIG.armas[id];
   const cu=()=>backpack.rejilla(),enRanura=r=>r==="chaleco"?backpack.chaleco:backpack.ranura(r);
   const bandEl=$("invBandeja"),otro=$("invOtro"),otroCampo=$("invOtroCampo"),altoMax=Math.max(...G.mochilas.map(m=>m.alto));
   let band=null,buscaT=0,hp0=0; // band: la bandeja abierta al lado
+  {const [a,b]=pesoEl.querySelectorAll("u");a.style.left=CONFIG.peso.libre*100+"%";a.dataset.t="Más lento";b.style.left=CONFIG.peso.sinDobleSalto*100+"%";b.dataset.t="Sin doble salto";}
   campo.style.setProperty("--an",G.ancho);campo.style.setProperty("--al",altoMax);otro.style.setProperty("--an",G.bandeja);
 
   let sel=null,mira=null;     // {id, p: pieza de la cuadrícula}, {id, r: ranura} o {id, b: pieza de la bandeja}: lo elegido y lo que está bajo el puntero
@@ -22,19 +23,20 @@ const inventario=(()=>{
   /* ---- dibujo ---- */
   function icono(id,r){
     const i=nodo("i","obj"),[w,h]=G.piezas[id];
-    i.style.backgroundImage="url(img/objetos/"+id+".png)";
+    i.style.backgroundImage="url(img/objetos/"+id+".webp)";
     i.style.width=w*92/(r?h:w)+"%";i.style.height=h*92/(r?w:h)+"%";
     if(r)i.classList.add("gira");
     return i;
   }
-  const cuenta=(id,n)=>armaDe(id)&&!armaDe(id).lanza?armaDe(id).mun?backpack.cargador(id)+"/"+armaMia(id).cap:"":n>1||G.piezas[id][2]>1?"×"+n:"";
+  const cuenta=(id,n)=>armaDe(id)&&!armaDe(id).lanza?armaDe(id).mun?backpack.cargador(id)+" / "+armaMia(id).cap:"":n>1?"×"+n:"";
+  const calibre=id=>CONFIG.municion[id]?.nombre.match(/[.\d][\d,]*( mm)?/)?.[0]||""; // las cajas de balas se parecen: se lee cuál es
   function caja(n,x,y,id,r){const [w,h]=cu().lados(id,r);n.style.cssText=`left:calc(var(--c)*${x});top:calc(var(--c)*${y});width:calc(var(--c)*${w});height:calc(var(--c)*${h})`;}
   function pieza(p){
     const n=nodo("div","pz "+backpack.items[p.id].kind);
     if(p.x>=0)caja(n,p.x,p.y,p.id,p.r);
     n.dataset.p=cu().piezas.indexOf(p);
     n.setAttribute("aria-label",backpack.items[p.id].name+(p.n>1?", "+p.n:""));
-    n.append(icono(p.id,p.r),nodo("b","",cuenta(p.id,p.n)));
+    n.append(icono(p.id,p.r),nodo("small","",calibre(p.id)),nodo("b","",cuenta(p.id,p.n)));
     n.classList.add("r"+rarezaDe(p.id));
     n.classList.toggle("sel",!!sel&&sel.p===p);n.classList.toggle("va",!!lleva&&lleva.p===p);
     return n;
@@ -44,7 +46,7 @@ const inventario=(()=>{
     caja(n,p.x,p.y,p.id,p.r);
     if(p.oculta){n.append(nodo("b","","?"));return n;}
     n.dataset.b=i;n.setAttribute("aria-label",backpack.items[p.id].name+(p.n>1?", "+p.n:""));
-    n.append(icono(p.id,p.r),nodo("b","",p.n>1||G.piezas[p.id][2]>1?"×"+p.n:""));
+    n.append(icono(p.id,p.r),nodo("small","",calibre(p.id)),nodo("b","",p.n>1?"×"+p.n:""));
     n.classList.toggle("sel",!!sel&&sel.b===p);n.classList.toggle("va",!!lleva&&lleva.b===p);
     if(!backpack.room(p.id))n.classList.add("nocabe");
     return n;
@@ -53,7 +55,8 @@ const inventario=(()=>{
     bandEl.hidden=!band;el.classList.toggle("conBandeja",!!band);if(!band)return;
     band.ajusta();
     const L=band.cuad.piezas.filter(p=>p.x>=0),y=otro.scrollTop;
-    bandEl.firstElementChild.textContent=band.titulo;otro.hidden=!!band.sinCampo;$("invDicho").textContent=band.texto||""; // sinCampo: gente con la que se cambia, no hay dónde dejar cosas
+    {const [t,...mas]=band.titulo.split(" · "),h=bandEl.querySelector("h3"),v=bandEl.querySelector(".via i");h.textContent=t;if(mas.length)h.append(nodo("small","",mas.join(" · ")));v.style.width=Math.min(1,band.lleno||0)*100+"%";}
+    otro.hidden=!!band.sinCampo;$("invDicho").textContent=band.texto||""; // sinCampo: gente con la que se cambia, no hay dónde dejar cosas
     otroCampo.style.setProperty("--al",Math.max(altoMax,...L.map(p=>p.y+band.cuad.lados(p.id,p.r)[1]+(band.alijo?1:0))));
     otroCampo.replaceChildren(...L.map(p=>piezaOtra(p,band.cuad.piezas.indexOf(p))));
     if(cur&&cur.z==="ban"){const m=nodo("div","sombra cur"),p=enOtra(cur.x,cur.y);if(p)caja(m,p.x,p.y,p.id,p.r);else m.style.cssText=`left:calc(var(--c)*${cur.x});top:calc(var(--c)*${cur.y});width:var(--c);height:var(--c)`;otroCampo.append(m);}
@@ -63,7 +66,7 @@ const inventario=(()=>{
   const enOtra=(x,y)=>band.cuad.piezas.find(p=>{const [w,h]=band.cuad.lados(p.id,p.r);return p.x>=0&&x>=p.x&&x<p.x+w&&y>=p.y&&y<p.y+h;});
   function ranura([r,nombre],i){
     const id=enRanura(r),n=nodo("div","ran"+(id?"":" vacia"));
-    n.dataset.r=r;n.append(nodo("small","",nombre));
+    n.dataset.r=r;n.append(nodo("i","est"),nodo("small","",nombre+(id&&AR.id===id?" · en la mano":"")));
     if(id)n.append(icono(id,0),nodo("b","",cuenta(id,backpack.quantity(id))));
     n.classList.toggle("sel",!!sel&&sel.r===r);n.classList.toggle("mano",!!id&&AR.id===id);n.classList.toggle("va",!!lleva&&lleva.r===r);
     n.classList.toggle("cur",!!cur&&cur.z==="ran"&&cur.i===i);
@@ -76,13 +79,12 @@ const inventario=(()=>{
     const C=cu(),kg=backpack.weight(),max=backpack.maxWeight();
     if(sel&&!vive(sel))sel=null;
     mira=null;
-    pesoEl.firstChild.style.width=Math.min(100,kg/max*100)+"%";pesoEl.lastChild.textContent=num(kg)+" / "+num(max)+" kg";
+    pesoEl.querySelector("i").style.width=Math.min(100,kg/max*100)+"%";pesoEl.querySelector("b").textContent=num(kg);pesoEl.querySelector("span").textContent="/ "+num(max)+" kg";
     pesoEl.className=kg/max>=CONFIG.peso.sinDobleSalto?"lleno":kg/max>CONFIG.peso.libre?"medio":"";
-    const R=RAN.map(ranura);
-    $("invIzq").replaceChildren(...R.slice(0,3));$("invDer").replaceChildren(...R.slice(3));
-    // las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo
-    const cierre=nodo("div","cerrada"),bol=nodo("div","bolsillo");
-    cierre.style.cssText=`top:calc(var(--c)*${C.alto});height:calc(var(--c)*${altoMax-C.alto})`;cierre.hidden=C.alto>=altoMax;
+    $("invEquipo").replaceChildren(...RAN.map(ranura));
+    // las filas que faltan se ven apagadas; el bolsillo, en la esquina de abajo
+    const cierre=nodo("div","porAbrir"),bol=nodo("div","bolsillo");
+    cierre.style.cssText=`top:calc(var(--c)*${C.alto});height:calc(var(--c)*${altoMax-C.alto})`;cierre.hidden=C.alto>=altoMax;campo.style.setProperty("--hay",C.alto);cierre.append(nodo("span","","Más filas con una mochila mejor, en el alijo de PM-01"));
     bol.style.cssText=`left:calc(var(--c)*${G.ancho-G.bolsillo[0]});top:calc(var(--c)*${C.alto-G.bolsillo[1]});width:calc(var(--c)*${G.bolsillo[0]});height:calc(var(--c)*${G.bolsillo[1]})`;
     campo.replaceChildren(cierre,bol,...C.piezas.filter(p=>p.x>=0).map(pieza),sombra);
     dibujarBandeja();
@@ -93,7 +95,10 @@ const inventario=(()=>{
     fabrica.querySelector("ul").replaceChildren(...L.map((q,i)=>{
       const li=nodo("li"),b=nodo("button");b.type="button";b.disabled=!q.puede;b.dataset.f=i;
       if(cur&&cur.z==="fab"&&cur.i===i)b.className="cur";
-      b.append(q.id?icono(q.id,0):nodo("i","obj"),nodo("strong","",q.nombre||backpack.items[q.id].name+(q.qty?" ×"+q.qty:"")),nodo("small","",[q.nota,...Object.entries(q.cost).map(([id,n])=>backpack.items[id].name+" "+(q.hay||backpack.quantity)(id)+"/"+n)].filter(Boolean).join(" · ")));
+      const pide=nodo("small");
+      for(const [id,n] of Object.entries(q.cost)){const hay=(q.hay||backpack.quantity)(id),c=nodo("span",hay<n?"falta":"");c.title=backpack.items[id].name;c.setAttribute("aria-label",backpack.items[id].name+", "+hay+" de "+n);c.append(icono(id,0),hay+"/"+n);pide.append(c);}
+      if(q.nota)pide.append(nodo("em","",q.nota));
+      b.append(q.id?icono(q.id,0):nodo("i","est"),nodo("strong","",q.nombre||backpack.items[q.id].name+(q.qty?" ×"+q.qty:"")),pide);
       li.append(b);return li;}));
     firma=huella();
     marcar();fichar();
@@ -132,7 +137,7 @@ const inventario=(()=>{
       const fila=nodo("div","dato"),barra=nodo("i"),lleno=nodo("u"),dif=nodo("em");lleno.style.width=v/max*100+"%";barra.append(lleno);
       if(contra){
         const o=f(de(contra)),d=Math.round((v-o)*10)/10,m=nodo("s");m.style.left=o/max*100+"%";barra.append(m);
-        dif.textContent=d?(d>0?"▲ ":"▼ ")+num(Math.abs(d)):"=";if(d)dif.className=d*mejor>0?"mejor":"peor";
+        dif.textContent=d?(d>0?"▲ ":"▼ ")+num(Math.abs(d)):"";if(d)dif.className=d*mejor>0?"mejor":"peor";
       }
       fila.append(nodo("span","",a&&a.ranura==="cuerpo"&&nombre==="Tiros por segundo"?"Golpes por segundo":nombre),barra,nodo("b","",num(v)+(u?" "+u:"")),dif);t.append(fila);
     }
@@ -142,44 +147,50 @@ const inventario=(()=>{
     const q=lleva||mira||sel||cursorEn();
     ficha.replaceChildren();
     if(nota)ficha.append(nodo("p","nota",nota));
-    if(!q){if(!nota)ficha.append(nodo("p","vacio","Elige algo para ver qué es y compararlo con lo que llevas."));return;}
+    if(!q)return;
     const it=backpack.items[q.id],a=armaDe(q.id),izq=nodo("div","que"),n=backpack.quantity(q.id),bot=nodo("div","bot");
     izq.append(nodo("h3","",it.name),nodo("p","",a?(a.mun?CONFIG.municion[a.mun].nombre+": "+backpack.quantity(a.mun)+" de reserva":a.lanza?"Lanzable":"Cuerpo a cuerpo"):it.text));
     if(q.b)izq.append(nodo("p","chico",(q.b.n>1?"Hay "+q.b.n+" · ":"")+num(q.b.n*it.w)+" kg"+(it.limit&&n?" · llevas "+n:"")));
     else if(it.limit)izq.append(nodo("p","chico","Llevas "+n+" · "+num(n*it.w)+" kg"));
+    if(q.b&&!nota&&!backpack.room(q.id))izq.append(nodo("p","falta",porque(q.id)));
     if(it.kind==="valor")izq.append(nodo("p","chico","Al guardarlo: +"+Math.round(alijoXP(q.id,1))+" XP"));
     const estado=!q.b&&n&&armaEstado(q.id);if(estado)izq.append(nodo("p","chico",estado));
-    const boton=(t,f,clase)=>{const b=nodo("button",clase,t);b.type="button";b.addEventListener("click",f);bot.append(b);};
+    const boton=(t,f,clase,tecla)=>{const b=nodo("button",clase);b.type="button";if(tecla)b.append(nodo("kbd","est",tecla));b.append(t);b.addEventListener("click",f);bot.append(b);};
+    const usaT=band?"":conMando?"X":"E",dejaT=band?"":conMando?"Y":"Supr"; // con algo abierto al lado, E lo cierra
     if(!lleva&&q.b){
       boton("Tomar",()=>pasar(q));
       if(q.b.n>1)boton("Tomar 1",()=>pasar(q,1));
     }else if(!lleva){
-      if(q.r){if(q.r!=="cuerpo")boton("Guardar",()=>usar(q));}
-      else if(it.kind!=="material"&&it.kind!=="valor"&&q.id!=="cartucho")boton(it.kind==="supply"?"Usar":"Equipar",()=>usar(q));
+      if(q.r){if(q.r!=="cuerpo")boton("Guardar",()=>usar(q),"",usaT);}
+      else if(it.kind!=="material"&&it.kind!=="valor"&&q.id!=="cartucho")boton(it.kind==="supply"?"Usar":"Equipar",()=>usar(q),"",usaT);
       const amigo=!q.r&&CONFIG.municion[q.id]&&pasaA();if(amigo)boton("Pasar "+pasaCuanta(q.id)+(amigo.nombre?" a "+amigo.nombre:" al jugador "+amigo.id),()=>munPasa(q.id));
-      if(!backpack.fija(q.id)&&(band||escenas.current==="superficie"))boton(band?band.verbo:"Dejar en el suelo",()=>dejar(q),"dejar");
+      if(!backpack.fija(q.id)&&(band||escenas.current==="superficie"))boton(band?band.verbo:"Dejar en el suelo",()=>dejar(q),"dejar",dejaT);
     }
     izq.append(bot);ficha.append(izq);
     const t=comparar(q.id);if(t)ficha.append(t);
   }
+  const todo=()=>!!band&&!band.alijo&&!band.sinCampo; // de un mueble o un bulto se puede tomar todo de una vez
   function ayuda(){
-    if(band?.sinCampo){$("invAyuda").textContent=conMando?"A cambia · B cierra":"Clic en una línea para cambiar · E cierra";return;}
-    if(band){$("invAyuda").textContent=conMando?"A toma y pone · X pasa al otro lado · RB "+(band.alijo?"ordena":"toma todo")+" · B cierra":
-      "Doble clic o clic derecho pasa al otro lado · arrastra para elegir dónde · R gira"+(band.alijo?"":" · T toma todo")+" · E cierra";return;}
-    $("invAyuda").textContent=conMando?"A toma y pone · X equipa o usa · Y gira lo que llevas, o deja · RB ordena · B cierra":
-      "Arrastra para mover · R gira · doble clic equipa o usa · O ordena · también con flechas y Enter";
+    const rot=(b,k,t)=>{b.querySelector("kbd").textContent=k;b.querySelector("span").textContent=t;};
+    rot($("invOrdenar"),conMando?"RB":todo()?"T":"O",todo()?"Tomar todo":"Ordenar");rot($("backpackClose"),conMando?"B":band?"E":"I","Cerrar");
+    if(band?.sinCampo){$("invAyuda").textContent=conMando?"A cambia":"Clic en una línea para cambiar";return;}
+    if(band){$("invAyuda").textContent=conMando?"A toma y pone · X pasa al otro lado":"Doble clic pasa al otro lado · arrastra para elegir dónde · R gira";return;}
+    $("invAyuda").textContent=conMando?"A toma y pone · X equipa o usa · Y gira lo que llevas, o deja":
+      "Arrastra para mover · R gira · doble clic equipa o usa";
   }
 
   /* ---- acciones ---- */
   const suena=()=>{if(typeof sfx==="function")sfx("interact");};
   function avisar(t){nota=t;dibujar();nota="";}
+  // por qué no entra a la mochila
+  const porque=id=>backpack.weight()+backpack.items[id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[id]&&!ARMAS[id].lanza&&backpack.quantity(id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.";
   // de un lado al otro: de la bandeja a la mochila, o al revés
   function pasar(q,n){
     let k=0;
     if(q.b){
       if(q.b.oculta)return;
       k=band.sacar(q.b,n||q.b.n);
-      if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){avisar(backpack.weight()+backpack.items[q.id].w>backpack.maxWeight()?"Pesa demasiado: deja algo primero.":ARMAS[q.id]&&!ARMAS[q.id].lanza&&backpack.quantity(q.id)?"Ya llevas una igual.":"No te cabe: haz lugar en la mochila.");return;}
+      if(!k&&!(enRed&&(band.alijo||band.red)&&backpack.room(q.id))){avisar(porque(q.id));return;}
     }else{
       if(backpack.fija(q.id)){avisar("Es tuya: siempre la llevas.");return;}
       k=band.meter(q.id,n||(q.p?q.p.n:backpack.quantity(q.id)));
@@ -320,19 +331,18 @@ const inventario=(()=>{
       let x=cur.x+dx,y=cur.y+dy;
       while(p&&(dx||dy)&&enCasilla(x,y)===p){x+=dx;y+=dy;} // salta la pieza entera
       if(x<0&&band?.sinCampo){}
-      else if(x<0)cur=band?{z:"ban",x:G.bandeja-1,y:Math.max(0,y)}:{z:"ran",i:3+Math.min(2,y>>1)};
+      else if(x<0)cur=band?{z:"ban",x:G.bandeja-1,y:Math.max(0,y)}:{z:"ran",i:Math.min(RAN.length-1,y)};
       else if(y+h>cu().alto){if(!lleva&&!fabrica.hidden)cur={z:"fab",i:0};}
       else if(y>=0&&x+w<=G.ancho)cur={z:"campo",x,y};
     }else if(cur.z==="ban"){
       const p=enOtra(cur.x,cur.y);let x=cur.x+dx,y=cur.y+dy;
       while(p&&(dx||dy)&&x>=0&&x<G.bandeja&&enOtra(x,y)===p){x+=dx;y+=dy;}
-      if(x<0)cur={z:"ran",i:3+Math.min(2,y>>1)};
+      if(x<0)cur={z:"ran",i:Math.min(RAN.length-1,y)};
       else if(x>=G.bandeja)cur={z:"campo",x:0,y:Math.min(y,cu().alto-1)};
       else if(y>=0&&y<band.cuad.alto)cur={z:"ban",x,y};
     }else if(cur.z==="ran"){
-      const col=cur.i/3|0,fil=cur.i%3;
-      if(col&&dx>0)cur={z:conCampo()?"ban":"campo",x:0,y:Math.min(fil*2,cu().alto-1)};
-      else cur.i=clamp(col+dx,0,1)*3+clamp(fil+dy,0,2);
+      if(dx>0)cur={z:conCampo()?"ban":"campo",x:0,y:Math.min(cur.i,cu().alto-1)};
+      else cur.i=clamp(cur.i+dy,0,RAN.length-1);
     }else{
       if(dx<0||cur.i+dy<0)cur={z:"campo",x:0,y:cu().alto-1};else cur.i=clamp(cur.i+dy,0,hechuras().length-1);
     }
@@ -394,7 +404,7 @@ const inventario=(()=>{
     else if(toca(1)){if(lleva){suelta();dibujar();}else closeBackpack();}
   }
 
-  $("invOrdenar").addEventListener("click",ordenar);
+  $("invOrdenar").addEventListener("click",()=>todo()?tomarTodo():ordenar());
   return{
     get abierto(){return!el.hidden;},
     // con algo abierto al lado el mundo sigue andando

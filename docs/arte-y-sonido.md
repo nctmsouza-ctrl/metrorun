@@ -4,7 +4,7 @@
 Cielo cubierto y polvo; materiales mate y gastados, sin neón. La luz viene de cinta reflectante, focos y fuego. Cruz verde, nunca roja. Veredas y calles con relieve, estilizadas, sin hiperrealismo. Colores por vocación y topes de triángulos, texturas y peso: `ESTANDAR.md`, sección 3.
 
 ## Interfaz
-El HUD es un plano de metro sin cajas; lona y cinta para las ventanas, que es lo que se toca. Base en `css/estilo.css` y HUD en `css/hud.css`.
+El HUD y la mochila son un plano de metro sin cajas; el libro, el tablero y las demás ventanas todavía son de lona y cinta. Base en `css/estilo.css` y HUD en `css/hud.css`.
 
 **HUD «La línea» (2026-12-25, lo eligió Matías entre tres; por jugar):**
 - El nivel es la estación de partida, con el color de la vocación (`--mi`) y la experiencia alrededor. De ahí salen la vida, el aguante y el aire. Vida y aire se ven siempre.
@@ -14,6 +14,8 @@ El HUD es un plano de metro sin cajas; lona y cinta para las ventanas, que es lo
 - Al llegar a un lugar sale su letrero arriba al centro. Radio, misiones, votos y sala usan el mismo trazo con su estación.
 - Para que se lea sobre un muro claro: `--funda` (borde oscuro de cada trazo) y `--halo` (el de las letras). Lo nuevo del HUD los usa.
 - La tecla de «E · Abrir» la separa `pistaPone`; el texto queda entero. Prueba: `linea` en `tests/pantalla.js`.
+
+**Mochila «La línea» (2026-12-25, por jugar):** va sobre el juego oscurecido, y la vida y el aire siguen a la vista. Lo que llevas puesto son seis estaciones de tu línea; el peso, un tramo con dos paradas (`CONFIG.peso.libre` y `sinDobleSalto`); las casillas, puntos de andén. Al abrir algo al lado, el cuerpo le deja su lugar a la bandeja. Los íconos (`img/objetos/*.webp`) salen de los mismos modelos que se ven en la repisa: `python tools/blender/armas_nuevas/icono.py <id>`. Estilo en `css/inventario.css`. Prueba: `node tests/regresion.js inventario hud`.
 
 **Pantalla de inicio (2026-12-24, por jugar):** detrás del menú está el andén real de PM-01, dibujado con el motor de la partida: llega el tren y la cuadrilla queda a contraluz (`js/juego/inicio-escena.js`, números en `CONFIG.pantalla.inicio`). El menú es una línea de metro sin cajas (`css/inicio.css`; la letra, Barlow Condensed, es la de toda la interfaz: `css/letra/`). Prueba: `node tests/regresion.js inicio vocacion` (`SIN_GPU=1` donde no haya tarjeta de video).
 
