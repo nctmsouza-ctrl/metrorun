@@ -352,7 +352,7 @@ const CONFIG = {
       machete: 400, baston: 500, hacha: 300, barra: 500, almadena: 300, revolver: 250, pistBengala: 60, carabina: 500, ballesta: 160 },
     avisa: 0.8,               // con esta fracción gastada avisa una vez
     repara: 8,                // chatarra que cuesta reparar una rota; si está menos gastada, en proporción
-    apuro: 0.5,               // arma de fuego rota y sin chatarra en el alijo: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
+    apuro: 0.5,               // arma de fuego rota o ya avisada, y sin chatarra en el alijo: el banco la deja gratis con este gasto, para que nadie quede solo con el tubo
     reparaTren: 0.5,          // por cuánto se multiplica si la sala subió las herramientas al tren (senal.js); se suma a lo de Nacho
     rotaDano: 0.5,            // un arma cuerpo a cuerpo rota pega esto; una de fuego no dispara
     rotaTope: 0.25,           // en red, cuánto del daño máximo creíble acepta el servidor de quien tiene un arma rota en la mano

@@ -137,7 +137,7 @@ window.HORA = (() => {
       else if (!a.botiquin && (H.bot || 0) < 2) { que = 'botiquín'; H.bot = (H.bot || 0) + 1; await E.va(C.botiquin.x, 0.17, C.botiquin.z, 1.2, 6); await usa(/BOTIQU/); }
       else if ((q = C.fusibles.find(f => !a.hechos[f.id]))) { que = 'fusible ' + q.id; await E.va(q.x, C.techo, q.z, 1.3, 8); await mj(/FUSIBLE/); }
       else if (!(a.arranque > 0) && !avzRotos(a) || a.fase === 2 && !a.vencido) { que = 'palanca'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/PALANCA|ARIETE|E /); }
-      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else H.vano = 0; }
+      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); const v0 = q.vida; if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else { H.vano = 0; if (!(q.vida > v0)) await viaja(q.q.x - 2.6, 0.17, q.q.z + (q.q.id === 'sur' ? 2.6 : 0), { s: 4, r: -1, corre: false }); } } // «hay alguien en la entrada»: se aparta y pelea antes de insistir
       else { que = 'defender'; H.vano = 0; await viaja(T.x, 0.17, T.z - 1.5, { s: 8, r: -1, corre: false }); }
       const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
       if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
@@ -151,6 +151,7 @@ window.HORA = (() => {
       if (Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 4) return void await viaja(st.x, st.y, st.z, { s: 1.5, r: -1, corre: false });
       await aire(); const e = arieteVivo(), T = AVZ.C.tablero; if (e && Math.hypot(e.x - st.x, e.z - st.z) < 26 && !tapado(st.x, st.y + 1.5, st.z, e.x, e.y + 4, e.z)) return void await ariete(e, 10); // con el jefe encima, los dos pelean
       if (Math.hypot(o.pos.x - T.x, o.pos.z - T.z) < 60 && Math.abs(o.pos.y - st.y) > 2.5) return void await E.va(o.pos.x, o.pos.y, o.pos.z, 2.5, 3); // en la torre, a otro piso en ascensor
+      if (o.pos.y > 4 && o.pos.z < -80 && st.y < 4 && Math.hypot(o.pos.x - st.x, o.pos.z - st.z) > 30) return void await ruta(CATA, { cerca: true, corta: () => Math.hypot(o.pos.x - st.x, (o.pos.y - st.y) * 2, o.pos.z - st.z) < 8 }); // va donde Catalina, por el camino de siempre
       const v = await viaja(o.pos.x, o.pos.y, o.pos.z, { s: 4, r: 2.5 }); if (v.fin === 'trabado') { if (++H.lejos > 8) { falla('no logra seguir a su compañero', P()); H.lejos = 0; } } else H.lejos = 0;
     }
   };
