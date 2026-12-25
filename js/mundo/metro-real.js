@@ -647,13 +647,9 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     if(zone==="base"&&typeof RUBEN!=="undefined"){RUBEN.mueve(dt);oficiosMueve(dt);}
     for(const p of parpadeo)p.l.intensity=p.b*(.75+.25*Math.sin(animT*7+p.ph)*Math.sin(animT*2.3));
   }
-  // cajas con algo que todavía sirve: cada jugador abre las suyas (escenas.js las engancha al saqueo de la calle)
-  const BOTIN=[[61,MEZ,-64],[60.2,MEZ,-45.2],[60.4,MEZ,-93.8],[36.6,MEZ,-95.5],[61.3,MEZ,-87.6],[36,INT,-56.5],[42.2,DES,ZC],[42.6,DES,Z(1,27.6)],[42.6,DES,Z(-1,27.6)],[3.2,AND,ZC-1],[17.6,AND,Z(1,44)]];
   function build(){
     if(built)return;built=true;
     mezanina();intermedio();cambioAnden();brazo(-1);brazo(1);andenes();
-    for(const [x,y,z] of BOTIN){box(x,y,z,.95,.45,.6,"liso",0x3f4a36,{metal:.3});box(x,y+.45,z,1,.09,.65,"liso",0x3f4a36,{metal:.3});
-      for(const d of[-.28,.28])box(x+d,y,z,.08,.57,.67,"liso",0x9dbb8a,{metal:.5,rough:.5});box(x,y+.3,z+.31,.16,.1,.02,"liso",0x6dffb0,{em:1.2});}
     if(typeof METRO_ACABADO!=="undefined")METRO_ACABADO.unir(THREE,group,new Set());
   }
   const ir=(k)=>()=>{respawnAt(...llegadas[k]);if(st)st.invuln=2;zone=k==="calle"?"surface":k;};
@@ -664,8 +660,7 @@ window.createMetroReal=function({THREE,group,respawnAt,st,addCollider}){
     get zone(){return zone;},
     puntos(){return [
       {id:"salir",x:61.2,y:MEZ+.3,z:-77.2,r:2.2,height:2.5,color:0xe8be74,txt:"COMPUERTA · Salir a la escalera"},
-      {id:"banco",x:55,y:MEZ+.4,z:-44.6,r:2.4,txt:"TALLER",propia:true},
-      ...BOTIN.map(([x,y,z])=>({id:"caja",x,y:y+.2,z,r:1.9,height:1.5,txt:"SAQUEAR · CAJA",propia:true,tabla:"civic"}))
+      {id:"banco",x:55,y:MEZ+.4,z:-44.6,r:2.4,txt:"TALLER",propia:true}
     ];},
     planta:[[MZ.x0,MZ.z0,MZ.x1,MZ.z1,"base"],[MZ.x0,Z(-1,15.7),XF,Z(1,15.7),"mezz"],[MZ.x0,Z(-1,kF),XF,Z(1,kF),"mezz"],
       ...[-1,1].map(s=>[BR.x0,Math.min(Z(s,BR.k0),Z(s,BR.k1)),BR.x1,Math.max(Z(s,BR.k0),Z(s,BR.k1)),"mezz"]),

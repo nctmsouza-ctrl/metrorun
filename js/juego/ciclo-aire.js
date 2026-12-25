@@ -56,9 +56,21 @@ function radioAire(dt,total,costo,dist){
 }
 
 /* ---- salir y volver ---- */
+// en PM-01 no hay nada que saquear: quien sale pelado (después de morir, sobre todo) recibe lo justo en la compuerta. Cuenta el alijo, así que guardar para que den más no sirve
+function dotacion(){
+  if(red.duelo)return[];
+  const hay=id=>backpack.quantity(id)+(ciclo.alijo.stock[id]||0),da={},R=backpack.exportState().ranuras;
+  for(const r of RANURAS){const m=ARMAS[R[r]]?.mun;if(m)da[m]=MUNI[m].suelta*CONFIG.base.dotacion-hay(m);}
+  if(!hay("medkit")&&!hay("venda"))da.venda=1;
+  for(const id in da)if(da[id]<=0)delete da[id];
+  const L=darBotin(backpack,da);
+  if(L.length){recogido(L);sfx("recoge");const t="No salgas pelado. En la compuerta te dejé lo justo, lo demás búscalo arriba.";radio(t,t,"#ffcf8a","RUBÉN");}
+  return L;
+}
 function cicloSalir(){
   const a=ciclo.aire;
   a.aliento=false;a.medio=0;ciclo.comp.clear();
+  dotacion(); // antes de anotar con qué se sale
   ciclo.salida=nuevaSalida();ciclo.aviso=ciclo.nivel=0;RUBAT.aire=null; // salida nueva: Rubén puede volver a retar
   cicloGuardar();
 }
