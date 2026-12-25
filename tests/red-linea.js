@@ -46,6 +46,7 @@ const prueba = (nombre, ok, det) => { if (!ok) fallas++; console.log(`${ok ? 'âœ
     await hasta('hecha', () => f().fase === 6, 60000); await wait(900); const fin = await B.evaluate(xp => [LIN.p.fase, LIN.p.destino, xpTotal() - xp >= 700, LIN.luzT], xp); prueba('cierra', fin.join() === '6,baja,true,-1' && w.alijo.stock.cobre >= 6, fin);
     clearInterval(quita);
   } catch (e) { fallas++; console.log('âœ— redlin', paso, e.message.split('\n')[0]); for (const p of [A, B]) try { console.log(await p.evaluate(() => [escenas.current, st.x, st.y, st.z, useCur && useCur.txt, LIN.p.fase, LIN.p.mano, _t.slice(-5)])); } catch (_) {} }
+  const manda = await A.evaluate(() => { const g = localStorage.getItem(GS.key); localStorage.setItem(GS.key, JSON.stringify({ v: 1, linea: { fase: 6, n: 3, destino: 'baja', oida: true } })); const r = [redGuardado().linea?.fase, MISR.linea === LIN.p]; localStorage.setItem(GS.key, g || ''); return r; }); prueba('loAvanzadoVaALaSala', manda[0] === 6 && manda[1], manda);
   prueba('sinErrores', !errs.length, errs.slice(0, 5));
   if (b) await b.close(); process.exit(fallas ? 1 : 0);
 })();
