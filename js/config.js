@@ -575,7 +575,7 @@ const CONFIG = {
      Para probarlas sin gastar ni esperar: ?habilidades en la dirección */
   habilidades: {
     teclas: { tactica: "KeyQ", comodidad: "Digit2", definitiva: "Digit3", extra: "KeyB" }, // junto a un ascensor, Q sigue siendo BAJAR. Mando: LB · cruceta izquierda · Y
-    nivel: { tactica: 1, comodidad: 1, definitiva: 1, extra: 1 }, // nivel desde el que se tiene cada una
+    nivel: { tactica: 1, comodidad: 3, extra: 5, definitiva: 8 }, // nivel DEL TRAJE en que se gana cada una: 0, 187, 521 y 1.359 XP con él puesto
     carga: { porDano: 0.04, porMuerte: 4, porSegundo: 0 }, // definitiva, de 100
     atleta: {
       recurso: { nombre: "Impulso", regen: 4, sprint: 8, muerte: 5 }, // por segundo · de más corriendo a fondo · por cada enemigo

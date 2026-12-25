@@ -430,7 +430,7 @@ const PRUEBAS = {
     const juega = await p.evaluate(() => started && !paused && !vistaPrevia.viva);
     await p.reload(); await p.waitForFunction(() => window.__cv);
     const recordada = await p.evaluate(() => [prog.voc, CUERPO.voc].join()); await p.close();
-    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 3].join(); });
+    const bien = Object.entries(r).every(([v, t]) => { const e = v === 'artista' ? 'grafitera' : v; return t === [e, e, e, true, 4].join(); });
     return { ok: !errs.length && bien && juega && recordada === 'cantante,cantante', r, juega, recordada, errores: errs };
   },
   // pantalla de inicio: el andén de PM-01 con la cuadrilla tapa el juego, están las seis vocaciones, la elegida da un paso al frente, se gira arrastrando,

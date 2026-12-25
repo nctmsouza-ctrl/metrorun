@@ -905,9 +905,9 @@ _material (nombre en MATB, AQM o el metro) → piso. Lo que no está no suena pr
 _en qué nivel va: para subir pide más peligro que para quedarse, y así no salta de un tema a otro_
 `PEL:7` `peligroMide:8` `musicaPide:17` `musicaNivel:24` `musicaApaga:25` `musicaParte:26` `updMusica:33` `musicaReinicia:48`
 
-## js/juego/trajes-progreso.js — 4 KB, 50 líneas
+## js/juego/trajes-progreso.js — 4 KB, 51 líneas
 _progreso de un personaje nuevo (sin nombre ni vocación)_
-`trajesLimpio:12` `trajesMigra:20` `trajeCambia:26` `trajeSuma:35` `armasMias:46`
+`trajesLimpio:12` `trajesMigra:20` `trajeCambia:26` `trajeSuma:35` `armasMias:47`
 
 ## js/juego/estado.js — 7 KB, 112 líneas
 _voc: al empezar, un sobreviviente (js/juego/menu.js); después, la vocación que se elige con Rubén (vocacion-ru_
@@ -947,9 +947,9 @@ _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su aud
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
 `RUBEN_DICE:6` `RUBEN_LUGARES:23` `RUBEN_AT:40` `rubenAtentoNuevo:41` `rubenElige:45` `rubenComenta:50` `RUBEN_RUMBOS:53` `rubenDonde:54` `rubenViene:63` `rubenReta:72` `rubenCaido:82` `rubenAmbiente:94` `rubenAtento:104`
 
-## js/juego/combate.js — 27 KB, 572 líneas
+## js/juego/combate.js — 27 KB, 574 líneas
 _¿el enemigo e ve al jugador cuyo estado es st? (d = distancia horizontal)_
-`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:80` `rayHit:87` `hurt:122` `sumarXP:144` `xpTotal:145` `addXP:146` `CC_:159` `DG_:160` `THREAT:161` `threatDanger:162` `campAlert:165` `patrolEnemy:170` `updateCampGroups:183` `campTarget:190` `directorBudget:199` `spawnEnemy:212` `groundYAt:213` `eOverlap:223` `moveEnemy:230` `hitEnemy:245` `killEnemy:277` `premioEnemigo:297` `wander:311` `separateEnemies:323` `dibujarEnemigo:342` `updLights:360` `ss:395` `updZone:399` `lvSprite:412` `lvColor:432` `HBMAT:433` `spawnZombieAt:436` `spawnMob:472` `removeEnemy:484` `repartirHorda:486` `updCamps:499` `pensarEnemigos:529` `updCombat:543`
+`NOISES:13` `emitNoise:14` `updateNoises:19` `golpeTapado:24` `enemyCanSee:30` `veA:42` `OBJ:54` `elegirObjetivo:55` `pointInBox:80` `rayHit:87` `hurt:122` `sumarXP:144` `xpTotal:145` `addXP:146` `CC_:161` `DG_:162` `THREAT:163` `threatDanger:164` `campAlert:167` `patrolEnemy:172` `updateCampGroups:185` `campTarget:192` `directorBudget:201` `spawnEnemy:214` `groundYAt:215` `eOverlap:225` `moveEnemy:232` `hitEnemy:247` `killEnemy:279` `premioEnemigo:299` `wander:313` `separateEnemies:325` `dibujarEnemigo:344` `updLights:362` `ss:397` `updZone:401` `lvSprite:414` `lvColor:434` `HBMAT:435` `spawnZombieAt:438` `spawnMob:474` `removeEnemy:486` `repartirHorda:488` `updCamps:501` `pensarEnemigos:531` `updCombat:545`
 
 ## js/juego/cuerpos.js — 8 KB, 121 líneas
 _tamaño de la criatura y sus medidas; se saca una vez_
@@ -1027,9 +1027,9 @@ _en el aire la hoja se comba y aletea (aVu: 0 posada, 1 volando)_
 _t: s que lleva (negativo: todavía no empieza) · j: quién la puso (el daño del fuego cuenta como suyo)_
 `ZONAS:7` `zonaNueva:9` `zonaDeArma:14` `zonaBorra:20` `pisoBajo:22` `zonaCae:28` `zonaCiega:38` `updZonas:47` `empunarLanzable:78` `lanzableEntrada:85` `arrojar:92` `soltarLanzable:103` `updLanzable:113` `nube:162` `piso:170` `luz:174`
 
-## js/juego/habilidades.js — 19 KB, 330 líneas
-_un generador en la Torre o pegado a ella mueve el ascensor_
-`HAB:7` `HABZ:9` `habCorriente:20` `zonaPone:25` `habZona:34` `habHace:56` `habExtra:77` `placaAguanta:85` `habTiempos:92` `habLimpia:103` `habServidor:109` `cargaSalta:123` `quiebreSalta:130` `cuerdaEmpezar:139` `cuerdaPaso:150` `habGolpe:171` `habMuerte:172` `habRegen:173` `habNo:176` `trySkill:178` `habGasta:186` `habEntrada:191` `habCaida:193` `habPide:198` `habDelante:206` `habMira:211` `habCae:216` `habPared:218` `habAmarra:227` `habCompa:239` `HACE:252` `habEmbiste:309` `habSuceso:322`
+## js/juego/habilidades.js — 20 KB, 341 líneas
+_¿ya se ganó? Lo decide el nivel del traje puesto. Sin traje anotado (duelo, partidas de prueba) se tienen toda_
+`HAB:7` `HORDEN:9` `HABZ:17` `habCorriente:28` `zonaPone:33` `habZona:42` `habHace:64` `habExtra:85` `placaAguanta:93` `habTiempos:100` `habLimpia:111` `habServidor:117` `cargaSalta:131` `quiebreSalta:138` `cuerdaEmpezar:147` `cuerdaPaso:158` `habGolpe:180` `habMuerte:181` `habRegen:182` `habNo:185` `trySkill:187` `habGasta:197` `habEntrada:202` `habCaida:204` `habPide:209` `habDelante:217` `habMira:222` `habCae:227` `habPared:229` `habAmarra:238` `habCompa:250` `HACE:263` `habEmbiste:320` `habSuceso:333`
 
 ## js/juego/arsenal.js — 4 KB, 59 líneas
 _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ninguna cabe, o null si ya las tiene_
@@ -1324,7 +1324,7 @@ _un cuadro, en la superficie (lo llama updCiclo)_
 _h: lo que manda el servidor sobre mí: [vida, caídas, etapa, avance, freno]; sin infección vienen solo los dos _
 `INFV:5` `infeccionRecibe:10` `updInfeccion:18` `antidotoUsar:23` `enfermeriaFabrica:30` `enfermeriaInstalar:35` `enfermeriaSuceso:48`
 
-## js/juego/habilidades-vista.js — 19 KB, 271 líneas
+## js/juego/habilidades-vista.js — 19 KB, 272 líneas
 _pintura sobre el piso o un muro: un plano con dibujo propio_
 `HCOL:5` `dibujo:19` `rastroCamino:187` `rastroRutas:211` `perroGuia:221` `ONDAS:229` `habOnda:232` `updHab:234` `HIC:252` `hudHab:257`
 
@@ -1619,9 +1619,9 @@ _El tiempo t de cada estado son los comandos (1/60 s) que ese jugador lleva apli
 _lugar de cada vocación en el andén: x, z y cuánto se gira (0 = de frente a la cámara, que mira hacia -z)_
 `INI_X:139`
 
-## js/juego/habilidades-libro.js — 9 KB, 99 líneas
+## js/juego/habilidades-libro.js — 9 KB, 100 líneas
 _qué hace cada una, sin números. recurso: cómo se llena el de esa vocación_
-`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:65` `dibuja:71` `abrir:77` `cerrar:85`
+`HTIPO:5` `HLIBRO:7` `LIBRO:22` `pide:37` `recibe:41` `verHabilidades:51` `verTeclas:66` `dibuja:72` `abrir:78` `cerrar:86`
 
 ## js/juego/personajes-guardados.js — 6 KB, 67 líneas
 _lo guardado, o lo que trae un archivo, con forma conocida; null si no es un personaje. El resto lo revisan imp_
