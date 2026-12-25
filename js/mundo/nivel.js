@@ -5,10 +5,10 @@
 const WX0=-1045,WX1=900,WZ0=-610,WZ1=475,WCX=(WX0+WX1)/2,WCZ=(WZ0+WZ1)/2,WW=WX1-WX0,WD=WZ1-WZ0;
 const boxes=[];const mmShapes=[];
 // excavaciones: ahí no hay calle ni losa (quien pone suelo lo recorta con sinHoyos)
-if(PRUEBA&&PRUEBA.includes("real")){const E=CONFIG.estanque;E.hoyo=E.real.hoyo;Object.assign(CONFIG.noche.zonas.find(z=>z.id==="bombeo"),E.real.jefe.centro);} // la Cámara de Bombeo va en otro lugar que en el mapa viejo
+if(!PRUEBA){const E=CONFIG.estanque;E.hoyo=E.real.hoyo;Object.assign(CONFIG.noche.zonas.find(z=>z.id==="bombeo"),E.real.jefe.centro);} // la Cámara de Bombeo, en su lugar del Maipú real (la escena chica usa el de config)
 const HOYOS=[CONFIG.estanque.hoyo];
 // la explanada hundida de la Plaza Mayor real: un hoyo a cielo abierto, con suelo transitable bajo cero
-const HONDO=PRUEBA&&PRUEBA.includes("real")?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo,CONFIG.piscinaReal.hoyo);
+const HONDO=!PRUEBA?CONFIG.plazaMetro.hoyo:null;if(HONDO)HOYOS.push(HONDO,CONFIG.cityPoint.hoyo,CONFIG.piscinaReal.hoyo);
 const enHoyo=(h,x,z)=>x>h.x0&&x<h.x1&&z>h.z0&&z<h.z1;
 // zonas con desnivel (maipu-relieve.js): su suelo, calle incluida, va aparte y baja de cero
 const RELIEVE=HONDO?Object.values(CONFIG.relieve):[],enRelieve=(x,z)=>RELIEVE.some(h=>enHoyo(h,x,z))&&relEn(x,z)<-0.02;

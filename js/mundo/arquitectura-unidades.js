@@ -63,7 +63,7 @@ for(const c of u.cols||[])gridDel(c);
 // de lejos un interior no se dibuja: queda la misma fachada, con vidrio de interior simulado; los edificios grandes además eligen el piso (cpVer, suVer…)
 // edificio grande en que está el jugador: adentro, los interiores de los demás no se dibujan salvo pegados
 function duGrande(){const x=st.x,z=st.z;for(const g of [typeof PUMAY!=="undefined"&&PUMAY&&PUMAY.u,typeof CITYPOINT!=="undefined"&&CITYPOINT&&CITYPOINT.u,typeof PAJARITOS!=="undefined"&&PAJARITOS&&PAJARITOS.u])if(g&&x>g.x0+4&&x<g.x1-4&&z>g.z0+4&&z<g.z1-4)return g;return null;}
-function duVer(u,d,G){const c=d<(G&&(u.x0+u.x1)/2>G.x0&&(u.x0+u.x1)/2<G.x1&&(u.z0+u.z1)/2>G.z0&&(u.z0+u.z1)/2<G.z1||!G?CONFIG.mundo.radioInteriorVer:10)||typeof TORRE!=="undefined"&&u===TORRE.u,cambia=c!==u.cer;u.cer=c;const F=G?CONFIG.mundo.radioFinoMall:CONFIG.mundo.radioInterior;
+function duVer(u,d,G){const c=d<(G&&(u.x0+u.x1)/2>G.x0&&(u.x0+u.x1)/2<G.x1&&(u.z0+u.z1)/2>G.z0&&(u.z0+u.z1)/2<G.z1||!G?CONFIG.mundo.radioInteriorVer:10),cambia=c!==u.cer;u.cer=c;const F=G?CONFIG.mundo.radioFinoMall:CONFIG.mundo.radioInterior;
   for(const m of u.meshes){if(!c)m.visible=false;else if(!m.userData.ch)m.visible=!m.userData.fino||d<F;else if(u.alto2)m.visible=+m.userData.ch[2]===(st.y>u.alto2-0.6?1:0)?!m.userData.fino||d<F:!m.userData.fino&&d<CONFIG.mundo.radioOtroPiso; // muebles por piso
     else if(cambia)m.visible=true;}if(cambia)setHid();}
 // desde la calle, los fierros y plásticos de un edificio grande se ven solo de cerca
@@ -93,14 +93,13 @@ aqT-=dt;
     // ningún edificio cambia ni se apaga a la vista: solo deja de dibujarse lo que una niebla muy espesa tapa entero, y las piezas menudas cuando ya miden menos de un punto
     const FR=(scene.fog.density>CONFIG.mundo.densidadNiebla*1.5?2.6:3.9)/Math.max(1e-4,scene.fog.density); // con la bruma normal, siempre más allá del mapa
     for(const L of [ALODM,BATM])for(const m of L){const s=m.geometry.boundingSphere;m.visible=Math.hypot(s.center.x-cx,s.center.z-cz)-s.radius<Math.min(FR,m.userData.cerca||FR);}}
-  torreVer();
   // 400 ms solo en teletransportes reales; con el menú de inicio abierto se aprovecha el tiempo ocioso (12 ms por cuadro)
   const t0=performance.now(),budget=(jump||force)?400:started?5:12;
   while((AQCUR||AQQ.length)&&performance.now()-t0<budget){const u=AQCUR||AQQ[0];if(!AQCUR){AQCUR=u;AQQ.shift();}
     if(DUS.reduce((n,q)=>n+(q.st===2),0)>=HID_N){break;}
     if(stepDU(u,t0,budget))AQCUR=null;}}
 /* ---- lados del edificio ---- */
-const SDO={f:"-v",b:"+v",l:"-u",r:"+u"},SDI={f:"+v",b:"-v",l:"+u",r:"-u"};
+const SDO={f:"-v",b:"+v",l:"-u",r:"+u"};
 function sideC(b,s){return s==="f"?0:s==="b"?b.D:s==="l"?0:b.W;}
 function sideL(b,s){return (s==="f"||s==="b")?b.W:b.D;}
 // punto (a: a lo largo, y, d: profundidad desde la cara exterior hacia adentro) → local

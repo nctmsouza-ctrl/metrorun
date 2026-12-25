@@ -2,7 +2,7 @@
    portones de fierro forjado, y los andamios de la restauración que quedaron botados: por ahí se escala el templo por fuera, de la tierra
    a la cruz. Coordenadas del mundo en las rejas, locales en los andamios. Script clásico. */
 "use strict";
-const TV_REJA=0x3c4a4e,TV_FORJA=0xb4c2c4,TV_ANDAMIOS=[];
+const TV_REJA=0x3c4a4e,TV_FORJA=0xb4c2c4;
 const TV_PORTONES=[[-547.9,11,0,1],[-547.4,29,1,0],[-782,-81.5,0,0],[-896.3,-56,1,1],[-700,217.9,0,1]]; // x, z, hoja del lado a: abierta/caída · hoja del lado b
 // paño de barrotes entre a y b: up es hacia dónde suben (vertical, inclinado o acostado)
 function tvPano(a,b,up,alto,R,falta){

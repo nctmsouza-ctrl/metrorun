@@ -1,7 +1,8 @@
 // Puertas en la partida en red, con dos navegadores de verdad: uno la abre con E, el otro la ve abrirse y puede cerrarla, y nadie atraviesa una cerrada.
 // Uso: node tests/red-puertas.js   (parte de npm test). El servidor corre aquí mismo para poder dejar a los jugadores frente a una puerta.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
-const { crearPartidas } = require('../sim/partidas'), { puertosLibres } = require('./puertos');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('puertas');
+const { crearPartidas } = require('../sim/partidas');
 const ROOT = path.resolve(__dirname, '..'), OUT = path.join(__dirname, 'out', 'regresion'), wait = ms => new Promise(r => setTimeout(r, ms)); fs.mkdirSync(OUT, { recursive: true });
 let fallas = 0; const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} redPuertas.${n} ${JSON.stringify(d)}`); };
 const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg' };
@@ -13,7 +14,7 @@ const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
   const b = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
   const abrir = async boton => {
     const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
-    await p.goto(`http://127.0.0.1:${PORT}/?vocacion`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => setQuality('bajo'));
+    await p.goto(`http://127.0.0.1:${PORT}/?vocacion&prueba=puertas`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 }); await p.evaluate(() => setQuality('bajo'));
     await p.click(boton); if (boton === '#redUnirse') await p.fill('#redIp', `127.0.0.1:${PORT}`); await p.click('#elige .atleta'); await p.evaluate(() => document.getElementById('eligeEntrar').click());
     await p.waitForFunction(() => enRed, null, { timeout: 30000 }).catch(async e => { throw new Error('no entró: ' + await p.textContent('#redMsg') + ' ' + p.errs.join()); }); if (boton === '#redCrear') await p.click('#invitaCerrar'); return p;
   };

@@ -13,9 +13,9 @@ evaluar(`
   var gente = n => { for (let i = 1; i < n; i++) players.push({ id: 8 + i, prog: { lvl: 1, voc: 'medica', xp: 0 }, st: { ...J.st }, cam: { yaw: 0 } }); };
   // cada jefe en su lugar, listo para pelear; el jugador a d metros al sur
   var JEFES = {
-    ariete: d => { va(-96, -184 + d); E = arieteLlega(); E.x = -96; E.z = -184; arietePoner(E, 'anda'); return E.ari; },
-    sudario: d => { va(168, -84 + d); E = sudarioLlega(true); E.x = 168; E.z = -84; sudPoner(E, 'anda'); E.sud.salta = 99; return E.sud; },
-    ahogado: d => { va(-162, 210 + d); E = ahogadoLlega(); ZA.clear(); E.x = -162; E.z = 210; ahoPoner(E, 'anda'); E.aho.cambia = 99; return E.aho; },
+    ariete: d => { va(4, 48 + d); E = arieteLlega(); E.x = 4; E.z = 48; arietePoner(E, 'anda'); return E.ari; },
+    sudario: d => { va(234, -133 + d); E = sudarioLlega(true); E.x = 234; E.z = -133; sudPoner(E, 'anda'); E.sud.salta = 99; return E.sud; },
+    ahogado: d => { va(208, -8 + d); E = ahogadoLlega(); ZA.clear(); E.x = 208; E.z = -8; ahoPoner(E, 'anda'); E.aho.cambia = 99; return E.aho; },
     tendido: d => { const p = TEN.pruebaEn; va(p.x, p.z); E = tendidoLlega(true); const a = E.ten; a.sup = 0; a.tr = null; a.ruta = []; a.calle = 1e3; a.B = { x: p.x, y: 0, z: p.z - d }; tenCuerpo(E); tenPoner(E, 'anda'); return a; },
     horapunta: d => { va(60, 2); E = spawnZombieAt('horapunta', 60 - d, 2, { lvl: 5, forzar: true }); E.y = groundYAt(E.x, E.z); E.leash = 1e4; E.prov = 1e9; E.g.rotation.y = -Math.PI / 2; E.home = { x: E.x, z: E.z }; pesPoner(E, 'anda'); return E.pes; }
   };
@@ -27,8 +27,8 @@ evaluar(`
       if ((a.seg || 0) > seg) cad++; seg = a.seg || 0; v[a.acc] = 1; if (!isFinite(E.x + E.z + (E.air || 0))) mal = 'NaN'; }); } finally { ZA.racimo = R0; ZA.suelo = S0; }
     return { mal, fase: a.fase, cad, rac, sue, dano: Math.round(dano / s / n), acc: Object.keys(v).length }; };`);
 prueba('fasesPorVida', `const f = h => jefFase({ hp: h, max: 100 }); return { ok: f(100) === 1 && f(67) === 1 && f(66) === 2 && f(34) === 2 && f(33) === 3 && f(1) === 3 };`);
-prueba('racimoCastigaJuntos', `limpia(); gente(3); JEFES.ariete(9); E.ari.pausa = 99; const [A, B] = players.slice(1), tira = junto => { players.forEach((j, i) => { va(-96 + (junto ? i * 0.5 : i * 9 - 9), -172, 0, j); sano(j); }); jefRacimo(E, 20, 0xffffff); for (let t = 0; t < 1.3; t += 0.05) ZA.update(0.05); return players.map(j => Math.round(1e6 - j.st.hp)); };
-  const s = tira(false), p = tira(true); va(-96, -172); sano(); players.length = 1; jefRacimo(E, 20, 0xffffff); for (let t = 0; t < 1.3; t += 0.05) { J.st.x = -96 + Math.max(0, t - 0.3) * 6.5; ZA.update(0.05); } return { ok: s.every(d => d === 20) && p.every(d => d === 40) && J.st.hp === 1e6, separados: s, juntos: p, sale: 1e6 - J.st.hp };`);
+prueba('racimoCastigaJuntos', `limpia(); gente(3); JEFES.ariete(9); E.ari.pausa = 99; const [A, B] = players.slice(1), tira = junto => { players.forEach((j, i) => { va(4 + (junto ? i * 0.5 : i * 9 - 9), 60, 0, j); sano(j); }); jefRacimo(E, 20, 0xffffff); for (let t = 0; t < 1.3; t += 0.05) ZA.update(0.05); return players.map(j => Math.round(1e6 - j.st.hp)); };
+  const s = tira(false), p = tira(true); va(4, 60); sano(); players.length = 1; jefRacimo(E, 20, 0xffffff); for (let t = 0; t < 1.3; t += 0.05) { J.st.x = 4 + Math.max(0, t - 0.3) * 6.5; ZA.update(0.05); } return { ok: s.every(d => d === 20) && p.every(d => d === 40) && J.st.hp === 1e6, separados: s, juntos: p, sale: 1e6 - J.st.hp };`);
 prueba('sueloSeEvita', `const f = (x, y, v) => { limpia(); JEFES.ariete(9); sano(); va(E.x + x, E.z, y); jefSuelo(E, 11, 0xffffff); let t0 = 0; for (let t = 0; t < 4.6; t += 0.05) { J.st.invuln = 0; J.st.x = E.x + x + v * Math.max(0, t - 0.3); ZA.update(0.05); if (J.st.hp < 1e6 && !t0) t0 = t; } return [Math.round(1e6 - J.st.hp), +t0.toFixed(2)]; };
   const q = f(3, 0, 0), arriba = f(3, 1.5, 0), corre = f(3, 0, 6.5); return { ok: q[0] >= 33 && q[1] >= JEF.suelo.aviso - 0.06 && !arriba[0] && !corre[0], quieto: q, arriba, corre };`);
 prueba('vidaPorGente', `const R = {}; let ok = true; for (const k in JEFES) { const v = [1, 2, 6].map(n => { limpia(); gente(n); JEFES[k](9); return E.max * (k === 'ariete' && n < 2 ? CONFIG.avanzadas.torre.jefeSolo : 1); }); // al Ariete solo se lo pelea en la torre, que le baja la vida a quien va solo

@@ -40,7 +40,7 @@ vec3 rbLuz(vec3 antes,vec3 nv){if(rbP.x<.5)return antes;vec3 N=normalize(nv*mat3
   C.lights_fragment_maps="#if defined( RE_IndirectDiffuse )\nirradiance = rbLuz( irradiance, geometryNormal );\n#endif\n"+C.lights_fragment_maps+"\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nradiance *= rbR;iblIrradiance *= rbR;\n#ifdef USE_CLEARCOAT\nclearcoatRadiance *= rbR;\n#endif\n#endif\n";
 }
 const REBO={n:0,ob:null,falla:false,esc:null,o:null,tengo:new Map(),faltan:null,gen:null,du:new Map(),fijas:null,t:0,tL:0,luz:false,ver:false,ids:[],ran:[],firma:"",hojas:"",suave:new Map(),nid:0,idDe:new WeakMap(),pega:null,vuelta:-1,forzar:false};
-const reboteQuiere=()=>!!RBU&&!REBO.falla&&!!qCfg().rebote&&typeof Worker!=="undefined"&&location.protocol.startsWith("http")&&(!PRUEBA||PRUEBA.includes("real")||REBO.forzar);
+const reboteQuiere=()=>!!RBU&&!REBO.falla&&!!qCfg().rebote&&typeof Worker!=="undefined"&&location.protocol.startsWith("http")&&(!PRUEBA||REBO.forzar);
 const reboteAndando=()=>REBO.luz&&REBO.ver;
 
 /* ---- de qué color es cada material: la foto achicada a 16 × 16 ---- */

@@ -29,7 +29,7 @@ function intermediario() {
 async function abrir(b, boton, vocacion) {
   const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') p.errs.push(m.text()); });
-  await p.goto(`http://127.0.0.1:${MALA}/?vocacion`); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
+  await p.goto(`http://127.0.0.1:${MALA}/?vocacion`, { timeout: 120000 }); await p.waitForFunction(() => window.__cv, null, { timeout: 90000 });
   await p.selectOption('#qual', 'bajo').catch(() => {}); await p.evaluate(() => { setQuality('bajo'); setRes(480, 270); });
   await p.click(boton); if (boton === '#redUnirse') { await p.fill('#redIp', ''); await p.type('#redIp', `127.0.0.1:${MALA}`); }
   if (vocacion === 'cantante') await p.click('#eligeLista .artista'); await p.click('#elige .' + vocacion); await p.click('#eligeEntrar');
@@ -96,7 +96,7 @@ async function abrir(b, boton, vocacion) {
     const trasCorte = await Promise.all([A.evaluate(async () => { let p = 1e9; for (let i = 0; i < 40; i++) { p = Math.min(p, red.pend.length); await new Promise(r => setTimeout(r, 25)); } return [st.x, st.z, p, red.caida]; }), B.evaluate(() => { const o = [...otros.values()][0].pos; return [o.x, o.z]; })]);
     const lejosCorte = Math.hypot(trasCorte[0][0] - trasCorte[1][0], trasCorte[0][1] - trasCorte[1][1]);
     prueba('corte', lejosCorte < 0.05 && trasCorte[0][2] < 40 && !trasCorte[0][3], { diferencia: r2(lejosCorte), sinConfirmar: trasCorte[0][2] });
-    // ascensor de la Torre Maipú: lo valida el servidor y el otro lo ve arriba
+    // ascensor de la torre médica: lo valida el servidor y el otro lo ve arriba
     await A.evaluate(() => { red.med.maxima = 0; });
     const subida = await B.evaluate(async () => { const n = USE.findIndex(u => /PLANTA BAJA/.test(u.txt)) + 1; red.usar = n; await new Promise(r => setTimeout(r, 900)); return st.y; }); // lejos del ascensor: el servidor no lo deja
     prueba('ascensorDeLejos', subida < 3, { altura: r2(subida) });

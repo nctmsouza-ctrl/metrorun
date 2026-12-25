@@ -1,4 +1,4 @@
-/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: Torre Maipú, Cámara de Bombeo 3, La Hora Punta, los rescates y el conductor.
+/* Metrorunners · js/core/red-misiones.js — las misiones en la partida en red, lado del servidor: torre médica, Cámara de Bombeo 3, La Hora Punta, los rescates y el conductor.
    Las reglas son las mismas de jugar solo (avanzadas.js, estanque.js, rescates.js, conductor.js). Cada sala tiene su copia y manda el servidor: recibe lo que cada uno
    usa ([misión, acción, dato]...), revisa que esté al lado y reparte cómo quedó todo y lo que pasó. El minijuego corre en el PC de quien lo juega, sin
    atraso; aquí solo se anota si lo ganó. El lado del navegador está en js/juego/misiones-red.js.
@@ -26,7 +26,7 @@ function misionesGuardadas(g){
     if(avzGanada(r.torre)){if(LUZ_LADOS.includes(t.luz))r.torre.luz=t.luz;r.torre.enf=t.enf===true;}
     if(r.torre.fase===2)r.torre.asc=t.asc==="tranca"?"tranca":"abre";
     const E=t.escondites,vale=q=>{const p=E[q.id];return p&&q.lugares.some(l=>l.piso===p.piso&&l.pista===p.pista&&Math.hypot(C.x+l.x-p.x,C.z+l.z-p.z)<0.1);};
-    if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:floorY(p.piso),z:p.z,pista:p.pista}];}));
+    if(E&&C.baterias.every(vale))r.torre.escondites=Object.fromEntries(C.baterias.map(q=>{const p=E[q.id];return[q.id,{piso:p.piso,x:p.x,y:MT.y(p.piso),z:p.z,pista:p.pista}];}));
   }
   if(e&&[0,1,2,3,4].includes(e.fase)&&[0,1,2].includes(e.nivel))r.estanque={fase:e.fase,nivel:e.nivel,sello:!!e.sello,leida:!!e.leida,rota:!!e.rota,destino:EQ_LADOS.includes(e.destino)?e.destino:""};
   r.intro=g&&g.intro;r.conductor=g&&g.conductor;r.filtro=g&&g.filtro;r.senal=g&&g.senal;r.resc=g&&g.resc; // nuevoConductor, nuevoFiltro y nuevaSenal solo toman de ahí lo que tiene sentido

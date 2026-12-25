@@ -4,20 +4,16 @@
    Los viajes al refugio son parte de redPaso: van igual en los dos lados. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const PM_USO=90010; // comandos "usar" de la red: PM_USO + número del paso
-const PMR={cajas:null,pasos:[]};  // choques del refugio y sus pasos (entrada, escaleras, brecha)
+const PMR={cajas:null,pasos:[]};  // choques del refugio y sus pasos (compuerta y boca del túnel)
 // m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados
 function pmInstalar(m){
-  const B=m.metroBase,L=B.llegadas,o=B.origin;
+  const B=m.metroBase,L=B.llegadas;
   PMR.cajas=m.get("metro-pm01").colliders;
-  // estación real (metro-real.js): los niveles se recorren a pie, solo quedan la compuerta, por fuera y por dentro, y la boca del túnel
-  if(B.real){PMR.pasos=[{de:CIERRE.boca,a:L.base},{de:B.puntos().find(p=>p.id==="salir"),a:L.calle},
+  // la estación (metro-real.js): los niveles se recorren a pie, solo quedan la compuerta, por fuera y por dentro, y la boca del túnel
+  PMR.pasos=[{de:CIERRE.boca,a:L.base},{de:B.puntos().find(p=>p.id==="salir"),a:L.calle},
     // el túnel poniente (tunel-l5.js): del andén a la boca y de vuelta. pm: hay que estar en el metro · si: solo con la misión abierta
     {de:CN_.anden,a:CON_ENTRA,pm:true,si:conAbierta},{de:{x:conX(3.4),y:0,z:conZ(1.5),r:2.6},a:[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI],pm:false},
-    {de:CN_.boca,a:CON_ENTRA,pm:true,si:conAbierta}];return;} // el mismo viaje, a pie por la vía (conBoca, conductor-vista.js)
-  PMR.pasos=[
-    {de:{x:o.x,y:0,z:o.z,r:3.4},a:L.base},{de:B.basePoint(),a:L.calle},{de:B.mezzPoint(),a:L.mezz},
-    {de:B.backBasePoint(),a:L.base},{de:B.platformPoint(),a:L.platform},{de:B.backMezzPoint(),a:L.mezz}
-  ];
+    {de:CN_.boca,a:CON_ENTRA,pm:true,si:conAbierta}]; // el mismo viaje, a pie por la vía (conBoca, conductor-vista.js)
 }
 function pmPoner(s,a){ponerEn(s,...a);s.onGround=false;s.pm=a!==CIERRE.sale&&a[1]<-1;} // al salir se aparece al pie de la escalera, bajo la calle pero afuera
 // a dónde lleva el paso i desde donde está; null si no puede

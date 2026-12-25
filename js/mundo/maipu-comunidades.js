@@ -50,7 +50,7 @@ function comunidadesConstruir(){
     const y0=comSuelo(C.x,C.z),cand=[];
     for(const k of [0.6,0.85,1.05,1.3])for(let i=0;i<32;i++){
       const a=i/32*6.2832,x=C.x+Math.cos(a)*C.r*k,z=C.z+Math.sin(a)*C.r*k,y=comSuelo(x,z);
-      if(Math.abs(y-y0)>1.2||!comLibre(x,z,y)||centroViejo(x,z))continue;
+      if(Math.abs(y-y0)>1.2||!comLibre(x,z,y)||centroCivico(x,z))continue;
       const ox=Math.cos(a),oz=Math.sin(a),afuera=comLargo(x,z,y,ox,oz,14),atras=comLargo(x,z,y,-ox,-oz,7);
       if(afuera<6)continue; // tiene que ver hacia afuera
       cand.push({x,z,y,f:a,k:afuera*0.4+(atras<6?6-atras:0)*1.2-Math.abs(k-0.9)*3});

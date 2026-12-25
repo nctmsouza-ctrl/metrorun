@@ -8,7 +8,6 @@ function pendHace(que){
   const r=pendUsar(PENV.p,ciclo.alijo,players[0],que);if(r)pendSuceso({...r,mio:true});
 }
 function pendInstalar(){ // una vez, al crear las escenas
-  if(!escenas.metroBase.real)return;
   for(const q of PEN_.lista)for(const [que,s] of [["toma",q.deja],["cierra",q.iba]]){
     PENV.g[q.id+":"+que]=zonaPunto(s);
     USE.push({x:s.x,y:s.y+0.3,z:s.z,r:2,height:2.2,propia:true,mision:true,txt:(que==="toma"?"TOMAR · ":"")+s.nombre,

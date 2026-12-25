@@ -11,21 +11,27 @@ const DIS=[
   {n:"ESTADIO",col:"#c86842",fog:0x16110e,amb:0x6a5448,hs:0x7c6256,hg:0x140e0a,tint:0x2c1a12},
   {n:"CAMPUS ORIENTE",col:"#9884b4",fog:0x111016,amb:0x585468,hs:0x6a647c,hg:0x100e14,tint:0x201a2c}
 ];
+// límite poniente del campus, al sur de 5 de Abril
+function xD(z){
+  const p=[[430,20],[494,305],[550,475]];
+  if(z<=p[1][1])return p[0][0]+(z-p[0][1])/(p[1][1]-p[0][1])*(p[1][0]-p[0][0]);
+  return p[1][0]+(z-p[1][1])/(p[2][1]-p[1][1])*(p[2][0]-p[1][0]);
+}
 function districtAt(x,z){
-  if(x>16&&x<431&&z>-230&&z<-20)return 5;
+  if(centroCivico(x,z))return 5;
   if(Math.hypot(x+845,z-20)<150)return 4;
   if(x>306&&z<-398||x>438&&z<-318)return 6;
   if(x>16&&x<438&&z<-230)return 1;
   if(x>438&&z<0)return 7;
-  if(x>380&&z>0&&typeof xD==="function"&&x>xD(z))return 7;
+  if(x>380&&z>0&&x>xD(z))return 7;
   if(Math.abs(x)<150&&Math.abs(z)<160)return 0;
   return z<0?2:3;
 }
 const SEGURAS=[]; // rectángulos que se vuelven seguros al levantar una avanzada (js/juego/avanzadas.js)
-// el centro del mapa antiguo: el decorado de la calle todavía lo deja más ordenado. No dice nada del peligro
-const centroViejo=(x,z)=>x>16&&x<431&&z>-230&&z<-20;
+// el centro cívico: el decorado de la calle lo deja más ordenado. No dice nada del peligro
+const centroCivico=(x,z)=>x>16&&x<431&&z>-230&&z<-20;
 // donde nadie persigue: en el Maipú real, solo la plaza (CONFIG.mundo.plazaSegura). Con el centro antiguo entero, en todo el oriente ninguna criatura atacaba
-function inSafe(x,z){const P=MAIPU_REAL_ON&&CONFIG.mundo.plazaSegura;return(P?x>P.x0&&x<P.x1&&z>P.z0&&z<P.z1:centroViejo(x,z))||SEGURAS.some(s=>x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);}
+function inSafe(x,z){const P=MAIPU_REAL_ON&&CONFIG.mundo.plazaSegura;return(P?x>P.x0&&x<P.x1&&z>P.z0&&z<P.z1:centroCivico(x,z))||SEGURAS.some(s=>x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1);}
 // id -> [muro, líneas, colores encendidos, prob. encendido, tipo (0 rejilla,1 ranura,2 balcón)]
 const WSTY={
   g0:["#323842","#1e222a",["#d8b474","#c8d2d8","#b8864a","#e2cfa0"],0.18,0],
@@ -47,10 +53,3 @@ const WSTY={
   h0:["#323846","#1c202a",["#d8b878","#b8c8d0","#c89454","#e0d4bc"],0.18,0],
   h1:["#3c3442","#201c26",["#c89658","#b4c4cc","#d8b878"],0.18,2]
 };
-const SHOP=[
-  {wall:0x222a34,floor:0x12161c,acc:0xc8a05a,acc2:0x8aa4b0},
-  {wall:0x36201e,floor:0x1a1010,acc:0xb86246,acc2:0xd4a454},
-  {wall:0x3c2e22,floor:0x1e1812,acc:0xc89448,acc2:0x66987e},
-  {wall:0x283638,floor:0x141c1e,acc:0x8ca092,acc2:0xc8a86a},
-  {wall:0x1a242c,floor:0x0e141a,acc:0x78a8b0,acc2:0xd0d8dc}
-];

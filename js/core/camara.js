@@ -287,17 +287,6 @@ function mkSmoke(){const n=SMOKE.length*5,g=new THREE.BufferGeometry();
     vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
     fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
   m.uniforms.map.value=smokeTex;SMK=new THREE.Points(g,m);SMK.frustumCulled=false;scene.add(SMK);}
-let STM=null;
-function mkSteam(){const n=STEAM.length*5,g=new THREE.BufferGeometry();
-  g.setAttribute("position",new THREE.BufferAttribute(new Float32Array(n*3),3).setUsage(THREE.DynamicDrawUsage));
-  g.setAttribute("aSize",new THREE.BufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
-  g.setAttribute("aAlpha",new THREE.BufferAttribute(new Float32Array(n),1).setUsage(THREE.DynamicDrawUsage));
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},color:{value:new THREE.Color(0xc2d6e8)},
-    uScale:{value:600}}]),
-    vertexShader:"attribute float aSize;attribute float aAlpha;varying float vA;uniform float uScale;\n#include <fog_pars_vertex>\nvoid main(){vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_PointSize=aSize*uScale/-mvPosition.z;gl_Position=projectionMatrix*mvPosition;vA=aAlpha;\n#include <fog_vertex>\n}",
-    fragmentShader:THREE.LUZ_GLSL+"uniform sampler2D map;uniform vec3 color;varying float vA;\n#include <fog_pars_fragment>\nvoid main(){if(vA<0.002)discard;gl_FragColor=vec4(cvLin(color),cvAlfa(texture2D(map,gl_PointCoord).a*vA,color));\n#include <fog_fragment>\n}"});
-  m.uniforms.map.value=smokeTex;STM=new THREE.Points(g,m);STM.frustumCulled=false;scene.add(STM);}
 let SPL=null,SPL_S=[];
 function mkSplash(){
   const n=160,g=new THREE.BufferGeometry();
@@ -330,7 +319,6 @@ function mkMist(){
 }
 function updFX(dt){const t=tAmb;updFuego(t);
   if(typeof WIND_U!=="undefined")WIND_U.uTime.value=t;
-  for(const b of BEAMS){b.pv.rotation.y=b.yaw+Math.sin(t*b.speed+b.ph)*b.sweep;b.pv.rotation.x=b.tilt+Math.sin(t*0.37+b.ph)*0.07;}
   if(SMOKE.length){if(!SMK)mkSmoke();
   const P=SMK.geometry.attributes.position.array,Z=SMK.geometry.attributes.aSize.array,A=SMK.geometry.attributes.aAlpha.array;
   let j=0;
@@ -341,37 +329,6 @@ function updFX(dt){const t=tAmb;updFuego(t);
       P[j*3]=f.x+p.dx*u*6+u*u*14;P[j*3+1]=f.y+u*46*f.s;P[j*3+2]=f.z+p.dx*u*3;Z[j]=(3+u*17)*f.s;A[j]=0.55*(1-u)*Math.min(1,u*5);j++;}}
     SMK.material.uniforms.uScale.value=RH*0.5*camera.projectionMatrix.elements[5];
     for(const k of ["position","aSize","aAlpha"])SMK.geometry.attributes[k].needsUpdate=true;}
-  if(typeof STEAM!=="undefined"&&STEAM.length){if(!STM)mkSteam();
-    const hasWeather=typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.weather;
-    STM.visible=hasWeather;
-    if(hasWeather){
-      const P=STM.geometry.attributes.position.array,Z=STM.geometry.attributes.aSize.array,A=STM.geometry.attributes.aAlpha.array;
-      let j=0;
-      for(const v of STEAM){
-        const near=Math.abs(v.x-st.x)<150&&Math.abs(v.z-st.z)<150;
-        for(let p=0;p<5;p++){
-          if(!near){A[j++]=0;continue;}
-          const u=(t*0.24+v.ph+p*0.2)%1;
-          const sway=Math.sin(t*1.1+v.ph+p*1.7)*0.45*u;
-          P[j*3]=v.x+sway+u*0.85;
-          P[j*3+1]=v.y+u*3.9*v.s;
-          P[j*3+2]=v.z+Math.cos(t*0.85+v.ph+p)*0.3*u+u*0.4;
-          Z[j]=(0.75+u*2.6)*v.s;
-          A[j]=0.26*(1-u)*Math.min(1,u*4.5);
-          j++;
-        }
-      }
-      STM.material.uniforms.uScale.value=RH*0.5*camera.projectionMatrix.elements[5];
-      for(const k of ["position","aSize","aAlpha"])STM.geometry.attributes[k].needsUpdate=true;
-    }
-  }
-  for(const b of BLINK){const on=((t/b.per+b.ph)%1)<0.5;b.m.visible=on;b.g.visible=on;}
-  if(CROSS.mats.length){
-    const off=(Math.sin(t*21)>0.6&&Math.sin(t*1.3)>0.55)||((t*0.37)%1<0.04);
-    const k=off?0.12:0.92+0.08*Math.sin(t*40);
-    CROSS.mats[0].opacity=k;
-    CROSS.mats[1].opacity=0.55*k;
-  }
   }
 function updAmbient(dt){tAmb+=dt;updCharcos(dt);updCenizaPapeles(dt);
 updUse();

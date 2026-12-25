@@ -3,13 +3,9 @@
 Juego de acción cooperativo y apocalíptico en el navegador, para 1 a 6 personas, en un Maipú a escala real: la gente vive en el metro y sale a la superficie a buscar lo que falta. Qué es y qué no: `docs/vision.md`.
 
 ## Jugar
-El servidor tiene que partir con el Maipú real; sin `MAPA_PRUEBA=real` se abre un mapa viejo de pruebas.
-
 ```
-# Windows (PowerShell)
-$env:MAPA_PRUEBA="real"; npm start
-# Linux o Mac
-MAPA_PRUEBA=real npm start
+npm i        # la primera vez
+npm start
 ```
 
 Después abre http://127.0.0.1:3000. Con amigos: `docs/JUGAR-CON-AMIGOS.md`.

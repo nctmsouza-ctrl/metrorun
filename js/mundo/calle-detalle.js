@@ -21,7 +21,7 @@ function calleDetalle(){
     for(let i=0;i+3<P.length;i+=2){const ax=P[i]/10,az=P[i+1]/10,L=Math.hypot(P[i+2]/10-ax,P[i+3]/10-az);if(L<0.5)continue;const u=(P[i+2]/10-ax)/L,v=(P[i+3]/10-az)/L,yaw=Math.atan2(-v,u),en=(t,o)=>[ax+u*t-v*o,az+v*t+u*o];
       for(;t<L;t+=C.basura*r(0.55,1.45))for(let k=0;k<5;k++){ // hasta cinco intentos: si en la cuneta no cabe, prueba en la vereda y luego en la calzada
         const l=R()<0.5?1:-1,q=(R()+k*0.23)%1,cual=q<0.42?0:q<0.72?1:q<0.86?2:3,o=l*(cual===0?m-0.3:cual===1?m+r(0.9,2.4):cual===2?m+r(1.8,3.2):r(0,m*0.6)),[x,z]=en(t,o);
-        if(fuera(x,z)||hay(x,z,2.6))continue;const T=cual===0?CUN:cual===2?MUR:SUE,y=parejo(x,z,u,v,1.1,cual===0?0.24:cual===2?0.5:0.85,0.03);if(y===null||!comLibre(x,z,y)||centroViejo(x,z)&&cual===2)continue;
+        if(fuera(x,z)||hay(x,z,2.6))continue;const T=cual===0?CUN:cual===2?MUR:SUE,y=parejo(x,z,u,v,1.1,cual===0?0.24:cual===2?0.5:0.85,0.03);if(y===null||!comLibre(x,z,y)||centroCivico(x,z)&&cual===2)continue;
         anota(x,z);pon(T,x,y,z,cual===0?yaw+(l>0?Math.PI:0):cual===2?yaw+(l>0?Math.PI:0):R()*6.2832);break;}
       t-=L;
       for(;c<L;c+=C.charco*r(0.5,1.5)){const l=R()<0.5?1:-1,a=r(0.8,2),b=Math.min(a*r(0.35,0.7),m*0.6),o=l*Math.max(0,m-b*0.85-r(0,0.25)-(R()<0.25?r(0,m*0.7):0)),[x,z]=en(c,o);if(fuera(x,z)||cerca(CDET.charcos,x,z,2.5))continue;const y=parejo(x,z,u,v,a*0.8,b*0.72,0.012);if(y===null)continue;CDET.charcos.push([x,z]);

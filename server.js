@@ -29,8 +29,9 @@ function buildServePayload() {
   return { servedHtml, bundle };
 }
 
-// MAPA_PRUEBA=<zonas>: servidor de pruebas con la escena chica (PRUEBA en js/core/arranque.js); la página va al mismo mapa que carga sim/cargar-mundo.js
-const CHICA = process.env.MAPA_PRUEBA;
+// MAPA_PRUEBA=<lista>: servidor de pruebas con la escena chica (PRUEBA en js/core/arranque.js); la página va al mismo mapa que carga sim/cargar-mundo.js.
+// Sin ella, o con 'real' (así lo arranca Metrorunners.bat), el juego de verdad: el Maipú real
+const CHICA = require('./sim/cargar-mundo').escenaChica();
 app.get(['/', '/index.html'], (req, res) => {
   if (CHICA !== undefined && req.query.prueba === undefined) return res.redirect(req.path + '?' + new URLSearchParams({ ...req.query, prueba: CHICA }).toString().replace(/%2C/g, ','));
   res.setHeader('Cache-Control', 'no-store');

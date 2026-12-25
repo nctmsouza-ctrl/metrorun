@@ -1,14 +1,14 @@
-/* Metrorunners · js/juego/avanzadas.js — reglas de las avanzadas: zonas de la ciudad que se levantan entre varios (hoy, Torre Maipú).
+/* Metrorunners · js/juego/avanzadas.js — reglas de las avanzadas: zonas de la ciudad que se levantan entre varios (hoy, la torre médica).
    Tres puestos abiertos a la vez: arriba (fusibles), adentro (baterías y palanca) y afuera (accesos que la horda rompe).
    Aquí no hay pantalla, sonido ni partida guardada: cada regla recibe la zona y el jugador que actúa, y corre igual en Node.
    Lo que se ve está en avanzadas-vista.js; los números, en CONFIG.avanzadas. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const AVZ_=CONFIG.avanzadas,AVZ_FASE={dormida:0,despierta:1,encendida:2};
-// pisos de la Torre: floorY(k) y MT vienen de js/mundo/maipu-torre.js
+// pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js
 const avzPiso=y=>MT.piso(y);
 function avzEsconde(C){ // cada batería, en uno de los lugares donde servía de algo
   const E={};
-  for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:floorY(l.piso),z:C.z+l.z,pista:l.pista};}
+  for(const q of C.baterias){const l=q.lugares[Math.floor(simRnd()*q.lugares.length)];E[q.id]={piso:l.piso,x:C.x+l.x,y:MT.y(l.piso),z:C.z+l.z,pista:l.pista};}
   return E;
 }
 // vencido: cayó el Ariete, el jefe que llega al quedar cerrados los tres accesos (o, a más tardar, con la corriente; jefe-ariete.js). La Torre está ganada con él vencido y la corriente dada · jefe: mientras pelea
@@ -84,7 +84,7 @@ function avanzadaSuelta(a,j){
   const id=a.cargas.get(j.id);if(!id)return false;
   a.cargas.delete(j.id);
   const C=AVZ_[a.id],piso=avzPiso(j.st.y),adentro=Math.abs(j.st.x-C.x)<C.ancho/2&&Math.abs(j.st.z-C.z)<C.fondo/2;
-  if(adentro||!piso)a.sueltas[id]={piso,x:j.st.x,y:C.mall?j.st.y:floorY(piso)-(piso?0:0.17),z:j.st.z}; // en otro techo no queda: vuelve a su escondite
+  if(adentro||!piso)a.sueltas[id]={piso,x:j.st.x,y:j.st.y,z:j.st.z}; // en otro techo no queda: vuelve a su escondite
   return true;
 }
 function avzTermina(a,j,w,js,ev){
@@ -181,7 +181,7 @@ function avzGuiar(a){
     const q=e.acceso.q,dentro=e.avzA?.suelta||e.acceso.vida<=0&&Math.hypot(e.x-q.x,e.z-q.z)<3||Math.abs(e.x-C.x)<C.ancho/2-1&&Math.abs(e.z-C.z)<C.fondo/2-1;
     const p=dentro&&avzRuta(e,q);e.guia=!!p; // guia: camino hecho a mano, pasa por vanos justos donde no hace falta buscar ruta (pesCamina)
     // por dentro del mall hay pasillos que seguir
-    e.lastX=p?p[0]:dentro?C.tablero.x:q.x;e.lastZ=p?p[1]:dentro?C.tablero.z+(C.mall?0.8:2):q.z;
+    e.lastX=p?p[0]:dentro?C.tablero.x:q.x;e.lastZ=p?p[1]:dentro?C.tablero.z+0.8:q.z;
   }
 }
 
@@ -229,7 +229,7 @@ function avanzadaPaso(a,dt,js=players){
    Una partida que ganó la torre antes de que esto existiera también puede votar. js[0] es el anfitrión: el que lleva más tiempo en la sala */
 const LUZ_=AVZ_.luz,LUZ_LADOS=["torre","avenida"];
 const avzGanada=a=>a.fase===2&&a.vencido;
-const avzVota=a=>avzGanada(a)&&!a.luz&&!!AVZ_[a.id].mall;
+const avzVota=a=>avzGanada(a)&&!a.luz;
 function avzVoto(a,j,id,js){
   if(!avzVota(a)||!LUZ_LADOS.includes(id))return"ya";
   const primero=!a.votos.size,ev=[];if(primero)a.votoT=LUZ_.seg;
@@ -251,7 +251,7 @@ function avzCuenta(a,js,fin,ev){
 function avzVotoPaso(a,dt,js,ev){if(avzVota(a)&&a.votos.size)avzCuenta(a,js,(a.votoT-=dt)<=0,ev);}
 // la primera vez que alguien vuelve a PM-01 con la torre ganada, la enfermería se enciende y queda así
 function avzCasa(a,js,ev){
-  const E=CONFIG.enfermeria;if(a.enf||!avzGanada(a)||!AVZ_[a.id].mall)return;
+  const E=CONFIG.enfermeria;if(a.enf||!avzGanada(a))return;
   if(js.some(j=>avzVivo(j)&&enMetro(j)&&Math.hypot(j.st.x-E.x,j.st.z-E.z)<LUZ_.vuelve)){a.enf=true;ev.push({t:"enfermeria"});}
 }
 // lo que cambia: adentro de la torre con luz el aire es limpio; cerca de la avenida iluminada, de noche, hay menos Pesadillas

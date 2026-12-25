@@ -31,17 +31,17 @@ for (const fp of [false, true]) {
 // sigilo: caminar y agachado van a su paso aunque se apriete el sprint y al soltar vuelve al trote; el comando de red los lleva y los demás los reciben.
 // Bajo un techo de 1,3 m (el suelo está a 0,15) agachado pasa y de pie no; si deja de agacharse ahí, sigue agachado y no salta hasta salir
 const sig = evaluar(`(() => { const j = players[0], s = j.st, v = () => +Math.hypot(s.vx, s.vz).toFixed(2), r = {}, B = RED_BOT;
-  Object.assign(s, { x: -716, y: 0.01, z: 20, vx: 0, vy: 0, vz: 0, onGround: true, sta: 100, exh: false, sprinting: false, face: 0 }); j.cam.yaw = 0;
-  const va = (n, b, iz = 1, libre) => { for (let f = 0; f < n; f++) { if (!libre) { s.x = -716; s.z = 20; } redPaso(j, [f, 0, iz, b, 0, 0], 1 / 60); } };
+  Object.assign(s, { x: 640, y: 0.16, z: 250, vx: 0, vy: 0, vz: 0, onGround: true, sta: 100, exh: false, sprinting: false, face: 0 }); j.cam.yaw = 0;
+  const va = (n, b, iz = 1, libre) => { for (let f = 0; f < n; f++) { if (!libre) { s.x = 640; s.z = 250; } redPaso(j, [f, 0, iz, b, 0, 0], 1 / 60); } };
   const red = k => { const o = nuevoEstado(); redPoner(o, RED_VER, RED_VER_B, redLeer(s, RED_VER, RED_VER_B)); return o[k]; };
   va(60, 0); r.trote = v(); va(60, B.camina | B.sprint); r.camina = v(); r.on1 = s.camina && !s.sigilo && !s.sprinting && red('camina');
   va(60, B.sigilo | B.sprint); r.sigilo = v(); r.on2 = s.sigilo && !s.camina && !s.sprinting && red('sigilo'); r.tiro = alturaTiro(s); r.red = redComandoValido([1, 0, 1, 1023, 0, 0]);
   va(60, 0); r.vuelve = v(); r.off = !s.sigilo && !s.camina;
-  const caja = { x0: -718, x1: -714, y0: 1.45, y1: 1.75, z0: 17, z1: 19, tag: 'x' }, q0 = qBoxes; qBoxes = (...a) => [...q0(...a), caja];
-  s.x = -716; s.z = 20; s.vx = s.vz = 0; va(90, 0, 1, true); r.dePie = +s.z.toFixed(2); va(70, B.sigilo, 1, true); r.bajo = +s.z.toFixed(2);
-  let y = 0; for (let f = 0; f < 30; f++) { va(1, f < 3 ? B.salto | B.saltoSost : 0, 0, true); y = Math.max(y, s.y); } r.atrapado = s.sigilo && y < 0.2;
-  va(150, 0, 1, true); r.sale = !s.sigilo && s.z < 17; qBoxes = q0; return r; })()`);
-prueba('sigilo', Math.abs(sig.sigilo - evaluar('CONFIG.sigilo.vel')) < 0.05 && Math.abs(sig.camina - evaluar('CONFIG.sigilo.camina.vel')) < 0.05 && sig.on1 && sig.on2 && sig.off && sig.red && sig.tiro < 1 && sig.vuelve > 6 && sig.dePie > 19 && sig.bajo < 19 && sig.bajo > 17 && sig.atrapado && sig.sale, sig);
+  const caja = { x0: 638, x1: 642, y0: 1.45, y1: 1.75, z0: 247, z1: 249, tag: 'x' }, q0 = qBoxes; qBoxes = (...a) => [...q0(...a), caja];
+  s.x = 640; s.z = 250; s.vx = s.vz = 0; va(90, 0, 1, true); r.dePie = +s.z.toFixed(2); va(70, B.sigilo, 1, true); r.bajo = +s.z.toFixed(2);
+  let y = 0; for (let f = 0; f < 30; f++) { va(1, f < 3 ? B.salto | B.saltoSost : 0, 0, true); y = Math.max(y, s.y); } r.atrapado = s.sigilo && y < 0.35;
+  va(150, 0, 1, true); r.sale = !s.sigilo && s.z < 247; qBoxes = q0; return r; })()`);
+prueba('sigilo', Math.abs(sig.sigilo - evaluar('CONFIG.sigilo.vel')) < 0.05 && Math.abs(sig.camina - evaluar('CONFIG.sigilo.camina.vel')) < 0.05 && sig.on1 && sig.on2 && sig.off && sig.red && sig.tiro < 1 && sig.vuelve > 6 && sig.dePie > 249 && sig.bajo < 249 && sig.bajo > 247 && sig.atrapado && sig.sale, sig);
 
 // una pared lo detiene
 const pared = evaluar(`(() => { const s = players[0].st, m = boxes.find(b => b.tag === 'b' && b.y1 - b.y0 >= 4 && b.y0 < 0.1 && b.x1 - b.x0 > 3 && b.z1 - b.z0 > 3

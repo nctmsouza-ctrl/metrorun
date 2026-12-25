@@ -13,10 +13,10 @@ function cicloAdjuntar(m){
 }
 // la escena que se dibuja sigue a donde dice la física que estoy
 function redEscena(){
-  const B=escenas.metroBase,va=st.pm?"metro-pm01":"superficie",zona=B.real?"base":st.y<B.levels.base-3?"platform":st.y>B.levels.mezz-1?"mezz":"base";
-  if(escenas.current===va&&(!st.pm||B.real||B.zone===zona))return;
+  const va=st.pm?"metro-pm01":"superficie";
+  if(escenas.current===va)return;
   const s={...st},yaw=cam.yaw;
-  escenas.go(va,{zone:zona,instant:true,...(conDentro(st)?{spawn:{x:st.x,y:st.y,z:st.z,yaw}}:{})}); // al túnel no se entra por la calle
+  escenas.go(va,{zone:"base",instant:true,...(conDentro(st)?{spawn:{x:st.x,y:st.y,z:st.z,yaw}}:{})}); // al túnel no se entra por la calle
   Object.assign(st,s);
   if(MJ.g)minijuegoCerrar();
   tpVista(st.x,st.y,st.z,yaw);

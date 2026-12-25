@@ -2,7 +2,6 @@
    candelabros, canastos de flores secas, estaciones del Vía Crucis, lienzos, lámparas, cosas del campamento y losas caídas.
    Las coloca maipu-templo-ruina.js. Coordenadas locales [u,v,h] (ver maipu-templo-base.js). Script clásico. */
 "use strict";
-const TVS_=TVC; // atajo de colores
 const tvGira=(u,v,y)=>{const c=Math.cos(y),s=Math.sin(y);return (a,b)=>[u+a*c-b*s,v+a*s+b*c];}; // a a lo largo, b hacia el frente
 const tvP=(m,g,a,b,h,L,D,H,yaw,col,o)=>{const q=g(a,b);tvCaja(m,q[0],q[1],h,L,D,H,yaw,col,Object.assign({nc:true,nr:true,base:true},o));};
 const tvMarca=(u,v,r,h,al)=>tvReg(tvArco(r,0,6.283,8,[u,v]).slice(0,-1).map(p=>{const w=tvW([p[0],p[1],0]);return [w[0],w[2]];}),tvW([0,0,h+0.08])[1],tvW([0,0,h+al])[1]); // huella para el chequeo de piezas atravesadas

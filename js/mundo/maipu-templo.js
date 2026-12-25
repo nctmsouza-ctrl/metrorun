@@ -1,4 +1,4 @@
-/* Metrorunners · js/mundo/maipu-templo.js — arma el Templo Votivo de Maipú en el mapa real (?prueba=real): suelo del recinto
+/* Metrorunners · js/mundo/maipu-templo.js — arma el Templo Votivo de Maipú en el mapa real: suelo del recinto
    y, por partes, todo lo demás. maipuReal() llama a maipuTemplo(). Script clásico. */
 "use strict";
 // suelo del recinto: tierra y pasto a la altura de las veredas, con su solera; las calles vecinas quedan afuera

@@ -3,8 +3,6 @@
 "use strict";
 /* ================= Texturas ================= */
 function mkCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
-function nearest(t){t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t;}
-function repeat(t){t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const glowTex=(function(){
   const c=mkCanvas(64,64),x=c.getContext("2d");
   const g=x.createRadialGradient(32,32,0,32,32,32);
@@ -24,23 +22,6 @@ const TX_HUMO=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new T
 const TX_FOGON=(function(){const S=128,c=mkCanvas(S,S);if(SIN_DIBUJO)return new THREE.CanvasTexture(c);const x=c.getContext("2d"),g=x.createRadialGradient(64,64,0,64,64,30);g.addColorStop(0,"rgba(255,255,255,1)");g.addColorStop(0.4,"rgba(255,235,200,.7)");g.addColorStop(1,"rgba(255,190,110,0)");
   x.fillStyle=g;x.fillRect(0,0,S,S);[[0,60,7],[0.9,40,6],[1.75,56,7],[2.6,36,5],[3.4,62,7],[4.15,38,6],[4.95,52,7],[5.7,42,5]].forEach(([a,l,w])=>{x.save();x.translate(64,64);x.rotate(a);const q=x.createLinearGradient(0,0,l,0);q.addColorStop(0,"rgba(255,240,205,.95)");q.addColorStop(1,"rgba(255,150,60,0)");x.fillStyle=q;x.beginPath();x.moveTo(0,-w);x.quadraticCurveTo(l*0.5,-w*0.5,l,0);x.quadraticCurveTo(l*0.5,w*0.5,0,w);x.fill();x.restore();});
   return new THREE.CanvasTexture(c);})();
-// haz de neblina suave para faroles: brillante arriba (v=1 -> y=0), bordes laterales suaves y disolución hacia el suelo
-const TX_CONE=(function(){
-  const w=64,h=128,c=mkCanvas(w,h),x=c.getContext("2d"),id=x.createImageData(w,h),d=id.data;
-  for(let y=0;y<h;y++){
-    const v=y/(h-1); // 0 = arriba (lámpara), 1 = abajo (suelo)
-    const vert=Math.pow(1-v,1.45)*Math.min(1,v*9+0.18)*(1-Math.pow(v,4));
-    for(let i=0;i<w;i++){
-      const u=i/(w-1),hFade=Math.pow(Math.sin(Math.PI*u),2.15);
-      const a=Math.max(0,Math.min(255,(vert*hFade*255)|0));
-      const p=(y*w+i)*4;d[p]=255;d[p+1]=255;d[p+2]=255;d[p+3]=a;
-    }
-  }
-  x.putImageData(id,0,0);
-  const t=new THREE.CanvasTexture(c);
-  t.minFilter=THREE.LinearFilter;t.magFilter=THREE.LinearFilter;
-  return t;
-})();
 // máscara orgánica para charcos reflectantes localizados en calzadas y veredas
 const TX_PUDDLE=(function(){
   const s=128,c=mkCanvas(s,s),x=c.getContext("2d"),id=x.createImageData(s,s),d=id.data;
@@ -257,14 +238,6 @@ const PBR_GRND=mkPBRPair(TX_GRND,{size:256,strength:3,seed:61}).normalMap;
 const PBR_TILE=mkPBRPair(TX_TILE,{size:512,strength:3.4,roMin:0.54,roMax:0.84,invertRough:true,seed:29});
 const TX_BARK=smoothT(new THREE.CanvasTexture(TX_CONC.image));
 const PBR_BARK=mkPBRPair(TX_BARK,{size:256,strength:3.8,roMin:0.84,roMax:0.98,invertRough:true,seed:53});
-const PBR_METRO_OPTS={
-  tile:{strength:2.6,roMin:0.24,roMax:0.84,invertRough:true},
-  mosaic:{strength:3.2,roMin:0.15,roMax:0.82,invertRough:true},
-  concrete:{strength:2.8,roMin:0.74,roMax:0.96,invertRough:true},
-  wood:{strength:2.4,roMin:0.48,roMax:0.84,invertRough:true},
-  fabric:{strength:2.2,roMin:0.84,roMax:0.98},
-  metal:{strength:1.6,roMin:0.28,roMax:0.62}
-};
 // la rugosidad va después del derivado: si llegara antes, derivePBR la pisaría
 loadImgTex("img/tex/asfalto.jpg",TX_ASPH,(_,im)=>{derivePBR(im,Object.assign({},PBR_ASPH.opts,{size:512}),PBR_ASPH);
   const r=new Image();r.onload=()=>texFoto(PBR_ASPH.roughnessMap,r,512);r.src="img/tex/asfalto-rough.webp";});

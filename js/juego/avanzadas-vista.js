@@ -5,10 +5,10 @@
 "use strict";
 const AVZ={enManos:null,on:false,a:nuevaAvanzada("torre"),C:AVZ_.torre,usos:[],g:null,llego:false,luz:0,oido:0,zumba:0,
   get trepa(){return st.trF>0?{fase:TREPA_FASE[st.trF],h:st.trH}:null;},get hueco(){return st.huT>0?{k:st.huK}:null;}};
-const LUCES_TORRE=LS.filter(l=>AVZ.C.mall?l.torre:Math.abs(l.x-AVZ.C.x)<AVZ.C.ancho/2+1&&Math.abs(l.z-AVZ.C.z)<AVZ.C.fondo/2+6);
+const LUCES_TORRE=LS.filter(l=>l.torre);
 torreSinLuz=()=>AVZ.on&&AVZ.a.fase!==2&&!habCorriente();torreTrancada=()=>AVZ.on&&AVZ.a.asc==="tranca";torreBaja=()=>AVZ.on&&avzAscPiso(AVZ.a)>0;
 // las de los pasillos y dos del vestíbulo tienen batería propia: sin corriente quedan bajas
-for(const l of LUCES_TORRE){l.k0=l.k;l.emer=AVZ.C.mall?l.emer:l.y<AVZ.C.techo&&Math.abs(l.z-AVZ.C.z)<0.1||l.y<4.5&&Math.abs(l.x-AVZ.C.x)<1;}
+for(const l of LUCES_TORRE){l.k0=l.k;}
 // luz hasta esa altura (m). 9999: toda la torre
 function avzLuzHasta(alto){TORRE_U.alto.value=alto;for(const l of LUCES_TORRE){const sin=l.y>alto;l.off=sin&&!l.emer;l.k=sin?1.1:l.k0;}}
 // luz propia de lo que hay que encontrar (usan el mismo grupo de luces cercanas que el resto del mapa)
@@ -95,7 +95,7 @@ function avzPremio(){
   }
   uso({x:C.premio.x,y:T,z:C.premio.z},avzPremio,()=>!viva()&&a().vencido&&!a().premio,"ABRIR · CAJA DE LA AZOTEA");
   uso({x:C.trepa.x,z:C.trepa.z,r:2.2},()=>avzTrepa(1),()=>!lleva()&&!st.trF,"SUBIR POR LA FACHADA");
-  uso({x:C.trepa.xTecho??C.trepa.x,y:T,z:C.trepa.zTecho,r:C.mall?1.4:2.2},()=>avzTrepa(-1),()=>!st.trF,"BAJAR POR LA FACHADA");
+  uso({x:C.trepa.xTecho??C.trepa.x,y:T,z:C.trepa.zTecho,r:1.4},()=>avzTrepa(-1),()=>!st.trF,"BAJAR POR LA FACHADA");
 }
 
 /* ---- sin corriente: de un piso a otro por el hueco del ascensor, con la pantalla a oscuras mientras trepa ---- */
@@ -148,7 +148,7 @@ function avzMalla(){
   {const p=grupo(C.botiquin.x,1.2,C.botiquin.z-1.42);modelo(p,"botiquin",[0.8,0.62,0.2]);AVZ.p.bot=foco(p,0x8fe0a0,0.85,0.8);}
   {const q=C.bitacora.pieza||{x:C.bitacora.x,z:C.bitacora.z+1.5,giro:Math.PI},p=grupo(q.x,1.27,q.z);p.rotation.y=q.giro;modelo(p,"bitacora",[0.42,0.05,0.3]);AVZ.p.bit=foco(p,0xffe2a0,0.2,0.8);} // sobre el mesón
   {// luces de emergencia: unas cajitas ámbar por pasillo, que se apagan al volver la corriente
-   const E=C.emergencia||Array.from({length:7*4},(_,i)=>[C.x+[-16,-6,6,16][i%4],floorY(1+(i>>2))+2.7,C.z-1.55]),n=E.length,M=AVZ.p.emer=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.12,0.07),new THREE.MeshBasicMaterial({color:0xc98a3c}),n),m4=new THREE.Matrix4();
+   const E=C.emergencia||Array.from({length:7*4},(_,i)=>[C.x+[-16,-6,6,16][i%4],MT.y(1+(i>>2))+2.7,C.z-1.55]),n=E.length,M=AVZ.p.emer=new THREE.InstancedMesh(new THREE.BoxGeometry(0.34,0.12,0.07),new THREE.MeshBasicMaterial({color:0xc98a3c}),n),m4=new THREE.Matrix4();
    for(let i=0;i<n;i++)M.setMatrixAt(i,m4.makeTranslation(...E[i]));
    M.frustumCulled=false;g.add(M);}
   if(C.tubos){ // tubos del cielo: se encienden piso por piso, de abajo hacia arriba (vienen ordenados por altura)
@@ -168,7 +168,7 @@ function avzMalla(){
     M.frustumCulled=false;e.add(M);
     foco(e,0xffb050,2.6,1.1).position.z=z-0.2;
   }
-  if(C.mall)g.add(pjMarcas()); // manos y hombros, por dentro de los accesos
+  g.add(pjMarcas()); // manos y hombros, por dentro de los accesos
   scene.add(g);return g;
 }
 function avzPintar(){
@@ -177,11 +177,11 @@ function avzPintar(){
   AVZ.g.visible=AVZ.on&&escenas.current==="superficie"&&d<220;
   if(!AVZ.g.visible)return;
   for(const id in P.f){P.f[id].no.visible=!a.hechos[id]&&a.fase<2;P.f[id].si.visible=!P.f[id].no.visible;
-    if(C.mall)P.f[id].no.parent.visible=st.y>T-6; // desde la calle o los pisos no se ven: no se dibujan
+    P.f[id].no.parent.visible=st.y>T-6; // desde la calle o los pisos no se ven: no se dibujan
     const q=C.fusibles.find(k=>k.id===id),l=AVZ_LUZ.f[id];l.x=q.x;l.y=C.techo+1.7;l.z=q.z+(q.z<C.z?0.7:-0.7);l.off=!P.f[id].no.visible;}
   for(const q of C.baterias){
     const {p,l}=P.b[q.id],s=avzBateria(a,q),puesta=!!a.hechos[q.id],luz=AVZ_LUZ.b[q.id];
-    p.visible=puesta||a.fase<2&&!!s&&(!C.mall||Math.abs(s.y-st.y)<6);
+    p.visible=puesta||a.fase<2&&!!s&&Math.abs(s.y-st.y)<6;
     l.visible=!!s;if(s)l.material.opacity=0.45+0.25*Math.sin(performance.now()/260);
     luz.off=a.fase===2||!s;if(s){luz.x=s.x;luz.y=s.y+1;luz.z=s.z;}
     if(s)p.position.set(s.x,s.y,s.z);else if(puesta)p.position.set(C.tablero.x+(q.id===C.baterias[0].id?-0.5:0.5),0.45,C.tablero.z-0.98);
@@ -190,9 +190,9 @@ function avzPintar(){
   P.palanca.rotation.x=a.arranque>0||a.fase===2?2.5:0.35;
   if(P.tubos)P.tubos.count=torreSinLuz()||a.luz==="avenida"?0:AVZ.luz>60||a.fase!==2?C.tubos.length:C.tubos.filter(p=>p[1]<AVZ.luz).length;
   P.bit.visible=!a.leida&&a.fase<2;P.emer.visible=a.fase<2||a.luz==="avenida";
-  const gana=C.mall&&a.fase===2&&a.luz!=="avenida"; // con corriente la sala del generador queda bien iluminada: es el premio y se tiene que ver
-  Object.assign(AVZ_LUZ.t,{x:C.tablero.x,y:2.4,z:C.tablero.z,off:C.mall?gana:a.fase===2});
-  if(C.mall)Object.assign(AVZ_LUZ.g,{x:C.tablero.x,y:3.9,z:C.tablero.z+2.2,k:C.luzGana,off:!gana});
+  const gana=a.fase===2&&a.luz!=="avenida"; // con corriente la sala del generador queda bien iluminada: es el premio y se tiene que ver
+  Object.assign(AVZ_LUZ.t,{x:C.tablero.x,y:2.4,z:C.tablero.z,off:gana});
+  Object.assign(AVZ_LUZ.g,{x:C.tablero.x,y:3.9,z:C.tablero.z+2.2,k:C.luzGana,off:!gana});
   P.tab.visible=a.fase<2;P.bot.visible=!a.botiquin;P.premio.visible=a.fase===2&&a.vencido&&!a.premio;
 }
 

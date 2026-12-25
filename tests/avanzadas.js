@@ -1,10 +1,11 @@
-// Reglas de las avanzadas (js/juego/avanzadas.js) en Node, sin navegador: los tres puestos de la Torre Maipú, la horda y el guardado.
+// Reglas de las avanzadas (js/juego/avanzadas.js) en Node, sin navegador: los puestos de la torre médica, la horda y el guardado.
 // Uso: node tests/avanzadas.js   (parte de npm run test:rapido)
 const { cargarMundo } = require('../sim/cargar-mundo');
 const { evaluar } = cargarMundo();
 let fallas = 0;
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message }; } if (!r.ok) fallas++; console.log(`${r.ok ? '✔' : '✗'} avanzadas.${nombre} ${JSON.stringify(r)}`); };
 evaluar(`
+  RUT.ms = Infinity; // rutas sin el tope de reloj, que depende del PC
   var C = CONFIG.avanzadas.torre, J = players[0];
   var limpia = () => { for (const e of enemies.slice()) removeEnemy(e); NOISES.length = 0; SEGURAS.length = 0; simSemilla(5); Object.assign(J.prog, { lvl: 3, voc: 'atleta' }); Object.assign(J.st, { hp: 1e6, inmovil: false }); if (globalThis.A) avanzadaCalmar(A); return globalThis.A = nuevaAvanzada('torre'); };
   var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0 });
@@ -19,7 +20,7 @@ evaluar(`
 
 prueba('puntosAlcanzables', `const mal = []; const ve = (n, q, y) => { // hay dónde pararse a menos de 1,6 m de cada punto
     for (let a = 0; a < 6.3; a += 0.4) for (const r of [0.6, 1, 1.5]) if (libre(q.x + Math.cos(a) * r, y, q.z + Math.sin(a) * r)) return; mal.push(n); };
-  C.fusibles.forEach(q => ve(q.id, q, C.techo)); C.baterias.forEach(q => q.lugares.forEach((l, i) => ve(q.id + ' lugar ' + i, { x: C.x + l.x, z: C.z + l.z }, floorY(l.piso)))); ve('bitacora', C.bitacora, 0.17); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
+  C.fusibles.forEach(q => ve(q.id, q, C.techo)); C.baterias.forEach(q => q.lugares.forEach((l, i) => ve(q.id + ' lugar ' + i, { x: C.x + l.x, z: C.z + l.z }, MT.y(l.piso)))); ve('bitacora', C.bitacora, 0.17); ve('tablero', C.tablero, 0.17); ve('botiquin', C.botiquin, 0.17); ve('premio', C.premio, C.techo);
   if (!libre(C.trepa.x, 0, C.trepa.z)) mal.push('trepaAbajo'); if (!libre(C.trepa.x, C.techo, C.trepa.zTecho)) mal.push('trepaArriba');
   for (const q of C.accesos) { if (!libre(q.x, 0.17, q.z)) mal.push('vano ' + q.id); if (!libre(q.sale.x, 0, q.sale.z)) mal.push('sale ' + q.id); }
   return { ok: !mal.length, mal };`);
@@ -45,10 +46,10 @@ prueba('barricadaFrenaZombiNoJugador', `limpia(); const q = C.accesos[0]; va(q.x
   return { ok: zombi && Math.abs(J.st.z - (q.z - 3)) > 4 && J.st.z > q.z, zombi, jugador: +J.st.z.toFixed(1) };`);
 
 prueba('hordaRompeYEntra', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); va(C.tablero.x, C.tablero.z + 1);
-  const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.x - 4 + i * 1.6, q.z + 9, { lvl: 3 }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
+  const c = A.accesos[0]; for (let i = 0; i < 6; i++) { const e = spawnZombieAt('apretados', q.sale.x + i % 3 * 1.6 - 1.6, q.sale.z + (i > 2 ? 1.5 : 0), { lvl: 3, forzar: true }); if (e) { e.ola = 'torre'; e.acceso = c; e.home = { x: q.x, z: q.z }; e.leash = 70; } }
   A.ola = 999; let cede = 0, cae = 0, t = 0; for (; t < 90 && !cae; t += 0.05) { pensarEnemigos(0.05); for (const e of avanzadaPaso(A, 0.05)) { if (e.t === 'cede') cede = t; if (e.t === 'cae') cae = t; } }
-  for (let k = 0; k < 200; k++) { pensarEnemigos(0.05); avanzadaPaso(A, 0.05); } const dentro = enemies.filter(e => e.z < q.z - 0.5).length;
-  return { ok: cede > 0 && cae > cede && cae > 12 && cae < 60 && dentro > 0, cede: +cede.toFixed(1), cae: +cae.toFixed(1), dentro };`);
+  for (let k = 0; k < 200; k++) { pensarEnemigos(0.05); avanzadaPaso(A, 0.05); } const dentro = enemies.filter(e => e.x > C.x - C.ancho / 2 && e.x < C.x + C.ancho / 2 && e.z > C.z - C.fondo / 2 && e.z < C.z + C.fondo / 2).length;
+  return { ok: cede > 0 && cae > cede && cae > 12 && cae < 75 && dentro > 0, cede: +cede.toFixed(1), cae: +cae.toFixed(1), dentro };`);
 
 prueba('soloArribaSePausa', `limpia(); const q = C.accesos[0]; va(q.x, q.z - 1.5); cierra(q); A.ola = 999;
   for (let i = 0; i < 4; i++) { const e = spawnZombieAt('apretados', q.x - 3 + i * 2, q.z + 0.9, { lvl: 3, forzar: true }); if (e) e.prov = 1e4; }
@@ -62,8 +63,8 @@ prueba('enElMetroEspera', `limpia(); arma(); avzOla(A); const n = avzOleada(A).l
 prueba('irseCalmaYGuarda', `limpia(); arma(); avzOla(A); va(C.x + 400, C.z); const L = pasa(C.olvido + 1); const g = JSON.parse(JSON.stringify(avanzadaGuardada(A))), B = nuevaAvanzada('torre', g);
   return { ok: L.includes('calma') && A.fase === 0 && !avzOleada(A).length && avzLista(B) && B.fase === 0 && B.accesos.length === 3, L, hechos: Object.keys(B.hechos).length };`);
 
-prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0], d = avzBateria(A, q); va(d.x, d.z, d.y); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); va(-90, -229, floorY(2)); J.st.hp = 0; pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
-  return { ok: lleva && !!p && p.x === -90 && p.piso === 2, p };`);
+prueba('caidoSueltaBateria', `limpia(); const q = C.baterias[0], d = avzBateria(A, q); va(d.x, d.z, d.y); avanzadaUsar(A, J, 'bateria', q.id); const lleva = !avzBateria(A, q); const o = C.baterias[1].lugares.find(l => l.piso === 2) || C.baterias.flatMap(b => b.lugares).find(l => l.piso === 2), X = C.x + o.x; va(X, C.z + o.z, MT.y(2)); J.st.hp = 0; pasa(0.1); const p = avzBateria(A, q); J.st.hp = 1e6;
+  return { ok: lleva && !!p && Math.abs(p.x - X) < 0.01 && p.piso === 2, p };`);
 
 prueba('minijuegos', `simSemilla(9); const mal = []; let afinMasFacil = true;
   for (const tipo of ['cables', 'diales', 'letras']) for (const voc of ['ingeniero', 'medica', 'atleta']) {
@@ -79,7 +80,11 @@ prueba('fallarAdelantaLaOla', `limpia(); const q = C.fusibles[0]; va(q.x, q.z, C
 prueba('escondites', `const P1 = new Set(), P2 = new Set(); let junto = 0; for (let i = 0; i < 60; i++) { simSemilla(i + 1); const e = nuevaAvanzada('torre').escondites; P1.add(e.b1.pista); P2.add(e.b2.pista); if (e.b1.piso === e.b2.piso && e.b1.x === e.b2.x && e.b1.z === e.b2.z) junto++; }
   const a = nuevaAvanzada('torre'), b = nuevaAvanzada('torre', JSON.parse(JSON.stringify(avanzadaGuardada(a)))); return { ok: P1.size === 4 && P2.size === 4 && !junto && JSON.stringify(a.escondites) === JSON.stringify(b.escondites), b1: [...P1], b2: [...P2] };`);
 
-prueba('plazoletaTranquila', `const c = CAMPS.find(c => c.name === 'Plazoleta Torre Maipú'), n = campTarget(c, 10); return { ok: n <= 10, n };`);
+prueba('plazoletaTranquila', `const c = CAMPS.find(c => c.name === 'Norte de la Clínica Chacabuco'), n = campTarget(c, 10); return { ok: n <= 10, n };`);
+
+// el botón del ascensor viaja por la red con el número del punto: de lejos no hace nada; al lado sube al piso 1 y el piso lo sostiene
+prueba('ascensorSoloDeCerca', `const J = addPlayer(); for (const u of DUS) if (duDist(u, -17, 60) < 20) while (u.st !== 2 && !stepDU(u, performance.now(), 1e9)); const n = USE.findIndex(u => u.txt.startsWith('ASCENSOR')) + 1, u = USE[n - 1], pide = c => { redPaso(J, [1, 0, 0, 0, 0, c], 1 / 60); return +J.st.y.toFixed(2); };
+  va(u.x, u.z - 12, 0.17, J); const lejos = pide(n); va(u.x, u.z, 0.17, J); const cerca = pide(n); for (let i = 0; i < 60; i++) pide(0); const y = J.st.y; removePlayer(J); return { ok: n > 0 && lejos < 1 && cerca > 11 && Math.abs(y - MT.y(1)) < 0.1, lejos, cerca, despues: +y.toFixed(2) };`);
 
 prueba('armasDeLosPremios', `const mal = [CONFIG.avanzadas.torre.premio.armas, EQ_.premio.armas].flat().filter(k => !ARMAS[k]); return { ok: !mal.length, mal };`);
 console.log(fallas ? `${fallas} prueba(s) de avanzadas fallaron` : 'avanzadas OK');

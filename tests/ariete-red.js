@@ -1,7 +1,7 @@
 // Segunda parte de tests/ariete.js (--red): dos navegadores en una partida creada con ?jefe=ariete, con el servidor real.
 // Los dos tienen que ver lo mismo que el servidor: acción, fase, tanques, lugar y muerte; y el servidor no le cree a quien dice pegarle a un tanque desde adelante.
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('modelos,torre,plaza,feria');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('modelos');
 module.exports = async dice => {
   const [PORT] = await puertosLibres(1, 21); process.env.PORT = String(PORT); delete process.env.SIN_ENEMIGOS;
   const { partidas } = require('../server'), url = `http://127.0.0.1:${PORT}/?vocacion&jefe=ariete`;

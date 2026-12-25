@@ -68,7 +68,7 @@ function alijoAbrir(){alijoBandeja.ajusta();alijoCuad.ordenar();openBackpack(fal
 
 /* ---- el lugar en la base: junto a las cajas de la esclusa (lo llama bucle.js al crear las escenas) ---- */
 function alijoInstalar(){
-  const M=escenas.metroBase,o=M.origin,y=M.levels.base-(M.real?0.28:0),ax=o.x+(M.real?3.2:20.8),az=o.z+(M.real?2.5:11); // en la estación real, entre el mando y el taller, lejos del atrio
+  const M=escenas.metroBase,o=M.origin,y=M.levels.base-0.28,ax=o.x+3.2,az=o.z+2.5; // entre el mando y el taller, lejos del atrio
   escenas.get("metro-pm01").interactables.push({
     x:ax,y:y+0.3,z:az,r:2.8,height:2.5,propia:true,txt:"ALIJO   ·   Q · GUARDAR TODO",fn:alijoAbrir,alt:alijoDescargar
   });

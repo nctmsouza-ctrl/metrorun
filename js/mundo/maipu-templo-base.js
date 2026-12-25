@@ -243,4 +243,3 @@ function tvChoqueF(u0,u1,v0,v1,h0,h1,paso,dentro,tag){
 }
 const tvArco=(R,a,b,n,c)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return c?[c[0]+R*Math.cos(t),c[1]+R*Math.sin(t)]:tvR(R,t);});
 const tvInterp=(T,x)=>{if(x<=T[0][0])return T[0][1];for(let i=0;i+1<T.length;i++)if(x<=T[i+1][0]){const a=T[i],b=T[i+1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return T[T.length-1][1];};
-const tvSuave=(T,x)=>(tvInterp(T,x-0.8)+tvInterp(T,x)*2+tvInterp(T,x+0.8))/4;

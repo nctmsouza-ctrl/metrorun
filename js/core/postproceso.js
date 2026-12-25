@@ -191,7 +191,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.grainAmt.value=0.038*POSTFX.grano/50;matFXAA.uniforms.grainAmt.value=0.024*POSTFX.grano/50;
   matFinal.uniforms.exp.value=(isMetro?1:(1-0.14*ci-0.05*cd))*(1-0.3*CINE_FX.on+0.5*CINE_FX.rayo); // en una escena, más oscuro: que manden las bengalas
   rebotePrepara(dt,isMetro);
-  if(PRUEBA&&!PRUEBA.includes("real")){renderer.setRenderTarget(null);renderer.render(activeScene,camera);reboteFin();return;}
+  if(PRUEBA){renderer.setRenderTarget(null);renderer.render(activeScene,camera);reboteFin();return;}
   renderer.setRenderTarget(rtS);renderer.render(activeScene,camera);reboteFin();
   const conAO=!!(rtO1&&rtS.depthTexture),conAire=!!(rtV&&rtS.depthTexture);matFinal.uniforms.ao.value=conAO?(rtO2?1:2):0;
   matFinal.uniforms.tD.value=rtS.depthTexture;matFinal.uniforms.cf.value.set(camera.near,camera.far);
@@ -233,7 +233,7 @@ function renderPost(dt){postT+=dt;const q=qCfg();
   matFinal.uniforms.grain.value=useAA?0:1;
   if(useAA){pass(matFinal,rtC);matFXAA.uniforms.t.value=rtC.texture;matFXAA.uniforms.time.value=postT;pass(matFXAA,null);}
   else pass(matFinal,null);}
-if(PRUEBA&&!PRUEBA.includes("real")){RES="180";QUAL="bajo";}
+if(PRUEBA){RES="180";QUAL="bajo";}
 setRes(RW,RH);ajustarRes();setQuality(QUAL);
 if(!SIN_DIBUJO){if(window.ResizeObserver)new ResizeObserver(ajustarRes).observe(canvas);addEventListener("resize",ajustarRes);}
 

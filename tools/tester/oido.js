@@ -19,7 +19,7 @@ async function abre(Q = "?solo&prueba=modelos&intro=no", raiz = RAIZ) {
     window.requestAnimationFrame = f => { if (v === null) return sT(() => f(real()), 120); Q.push(f); return 1; };
     window.setTimeout = (f, ms, ...a) => { if (v === null || typeof f !== "function") return sT(f, ms, ...a); const id = ids++; TT.set(id, { t: v + (ms || 0), f: () => f(...a) }); return id; };
     window.clearTimeout = id => TT.has(id) ? TT.delete(id) : cT(id);
-    window.__congela = () => { v = real(); };
+    window.__congela = async () => { v = real(); while (!Q.length) await new Promise(r => sT(r, 10)); }; // el cuadro que venía en camino entra a la cola: sin él, __paso no mueve nada
     window.__paso = ms => { v += ms; for (const [id, q] of [...TT]) if (q.t <= v) { TT.delete(id); q.f(); } const L = Q; Q = []; for (const f of L) f(v); };
     // el audio del juego se calcula aparte: cada escena parte con uno nuevo
     window.__nuevoAudio = s => { const c = new OfflineAudioContext(2, Math.round(SR * s), SR); c.__sigue = c.resume.bind(c); c.resume = () => Promise.resolve(); return window.__ac = c; };
@@ -28,7 +28,7 @@ async function abre(Q = "?solo&prueba=modelos&intro=no", raiz = RAIZ) {
   await p.goto("http://127.0.0.1:" + S.address().port + "/index.html" + Q, { waitUntil: "commit" }); await p.waitForFunction(() => window.__cv, null, { timeout: 280000 });
   await p.evaluate(async PASO => {
     window.renderPost = renderPost = () => {}; const T = ["apretados", "atrasado", "balon", "sirena", "jauria", "manoteo"]; await Promise.all(T.map(k => pesTrae(k)));
-    startGame(false); __congela(); for (let i = 0; i < 30; i++) __paso(PASO * 1000);
+    startGame(false); await __congela(); for (let i = 0; i < 30; i++) __paso(PASO * 1000);
     window.__carga = async () => { while (!Object.keys(MUE.pide).length) await fetch("modelos/sonidos-libres/lista.json"); await Promise.all(Object.values(MUE.pide)); for (const k in PES_T) eleCriatura(k); await Promise.all(Object.values(ELE.abre)); window.__carga = null; };
     window.__temas = async () => { for (let i = 0; i < 400 && ![1, 2, 3].every(n => PEL.listo[n]); i++) { [1, 2, 3].forEach(musicaPide); await fetch("modelos/sonidos-libres/lista.json"); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); } }; // sin reloj: el del juego está detenido
     window.oLimpia = () => { for (const e of enemies.slice()) removeEnemy(e); st.hp = hpMax(); st.vx = st.vz = st.vy = 0; st.invuln = 0; st.shake = 0; };

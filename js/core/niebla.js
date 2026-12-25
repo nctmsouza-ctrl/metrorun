@@ -2,7 +2,7 @@
    Cambia los trozos de shader de la niebla de three, así que vale para todos los materiales. El muro se mide sobre el rayo de la mirada:
    cuenta solo los metros que pasan por afuera del rectángulo CONFIG.mundo.nieblaBorde. Va antes de crear cualquier material. Script clásico. */
 "use strict";
-const NIEBLA_GLSL=(()=>{const B=CONFIG.mundo.nieblaBorde,f=n=>Number(n).toFixed(4),R=(PRUEBA||[]).includes("real")?B.real:B.viejo;
+const NIEBLA_GLSL=(()=>{const B=CONFIG.mundo.nieblaBorde,f=n=>Number(n).toFixed(4),R=PRUEBA?B.viejo:B.real;
   return `vec3 nieToxica(vec3 c){return c*vec3(${B.tinte.map(f).join()})+vec3(${B.suma.map(f).join()});}
 // x: cuánto tapa el muro · y: metros de bruma antes de llegar a él
 vec2 nieMuro(vec4 q){vec2 c=q.zw,d=q.xy-c,a=vec2(${f(R.x0)},${f(R.z0)}),b=vec2(${f(R.x1)},${f(R.z1)});float L=length(d);if(L<0.01)return vec2(0.);

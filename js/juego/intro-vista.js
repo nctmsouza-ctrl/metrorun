@@ -6,7 +6,7 @@ const INT={p:nuevaIntro(),fase:0,t:0,T:0,lento:0,tiro:0,late:0,tecla:0,voto:"",p
 // "nueva": en el mapa real, sin otra prueba pedida en la dirección · "prueba": con ?intro · "": no va
 function introPide(){
   const q=new URLSearchParams(location.search).get("intro");
-  if(!TUNEL.on||!escenas?.metroBase?.real||q==="no"||pesPide()||ariPide()||jefePide()||conPide()||luzPide()||calPide())return"";
+  if(!TUNEL.on||!escenas?.metroBase||q==="no"||pesPide()||ariPide()||jefePide()||conPide()||luzPide()||calPide())return"";
   return q===null?"nueva":"prueba";
 }
 const introVa=continuar=>{const q=introPide();return q==="prueba"||q==="nueva"&&!continuar;};
@@ -73,7 +73,7 @@ function introSalta(que){INT.voto=que;INT.tecla=0;if(enRed)misionPide("intro","s
 
 /* ---- lo que se arma la primera vez ---- */
 function introInstalar(){ // una vez, al crear las escenas
-  if(!TUNEL.on||!escenas.metroBase.real)return;
+  if(!TUNEL.on)return;
   const A=escenas.get("metro-pm01").interactables;
   const q=INT_.tablero;A.push({x:q.x,y:q.y+0.3,z:q.z,r:1.9,height:2.5,propia:true,txt:"VER LAS CREDENCIALES",si:()=>INT.p.unico&&!introActiva(INT.p)&&!(INT.lleg>=0&&INT.lleg<INT_LLEGA_FIN),fn:introCredencial});
 }

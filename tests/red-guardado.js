@@ -1,7 +1,7 @@
 // Un solo modo de juego: la partida que crea este PC se guarda, se continúa, se pausa estando solo, y la de un amigo no toca lo guardado.
 // Uso: node tests/red-guardado.js   (parte de npm run red)
 const { chromium } = require('playwright');
-const { puertosLibres, escenaChica } = require('./puertos'); escenaChica('torre,plaza,feria');
+const { puertosLibres, escenaChica } = require('./puertos'); escenaChica();
 let fallas = 0;
 const prueba = (n, ok, d) => { if (!ok) fallas++; console.log(`${ok ? '✔' : '✗'} guardado.${n} ${JSON.stringify(d)}`); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -38,7 +38,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     const lB = await B.evaluate(() => [localStorage.getItem('cv_gs_v1'), JSON.parse(localStorage.getItem('cv_prog')).lvl]);
     prueba('amigo', lB[0] === '{"v":1,"marca":1}' && lB[1] > 9 && s.paso > k2 + 15, { lB, anda: s.paso - k2 }); await A.evaluate(() => togglePanel()); await B.close();
     // desde el refugio, y basura en lo guardado
-    await hasta('solo', () => s.jugadores.length === 1); await A.evaluate(() => { const g = GS.load(); g.scene = 'metro-pm01'; g.avanzadas.torre.hechos.zzz = 'x'; g.avanzadas.torre.fase = 99; g.ciclo.alijo.stock.oro = 1e9; localStorage.setItem('cv_gs_v1', JSON.stringify(g)); started = false; ciclo.on = false; });
+    await hasta('solo', () => s.jugadores.length === 1); await A.evaluate(() => { const g = GS.load(), t = g.avanzadas[AVZ.C.guarda]; g.scene = 'metro-pm01'; t.hechos.zzz = 'x'; t.fase = 99; g.ciclo.alijo.stock.oro = 1e9; localStorage.setItem('cv_gs_v1', JSON.stringify(g)); started = false; ciclo.on = false; });
     await cargar(A); await cierra(); await entra(A, '#continueBtn'); s = sala(); await wait(800);
     prueba('refugio', s.jugadores[0].st.pm && await A.evaluate(() => escenas.current === 'metro-pm01' && st.pm) && s.mundo.mis.torre.fase === 0 && !s.mundo.mis.torre.hechos.zzz && !s.mundo.alijo.stock.oro, { fase: s.mundo.mis.torre.fase });
     // partida nueva otra vez, con otro personaje: parte de cero y deja copia de la anterior

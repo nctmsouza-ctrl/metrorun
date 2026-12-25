@@ -63,7 +63,6 @@ function tableroSuceso(e){
 }
 /* ---- el tablero parado en el mando ---- */
 function tableroInstalar(){ // una vez, al crear las escenas
-  if(!escenas.metroBase.real)return;
   const T=TAB_.pie,cv=TABV.cv=document.createElement("canvas"),tex=TABV.tex=new THREE.CanvasTexture(cv),g=new THREE.Group();cv.width=1024;cv.height=600;tex.anisotropy=8;tex.colorSpace=THREE.SRGBColorSpace;
   const m=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85}),caja=(w,h,d,x,y,z,M)=>{const o=new THREE.Mesh(cajaBisel(w,h,d),M);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);},fi=m(0x4b4a45);
   for(const x of [-0.85,0.85]){caja(0.05,1.95,0.05,x,0.975,0,fi);caja(0.05,0.04,0.55,x,0.02,0,fi);}
@@ -89,7 +88,7 @@ function tableroPinta(){
 }
 /* ---- el mapa: un aro en la que se sigue. Las de zona con un paso en curso ya traen sus puntos ---- */
 function tableroMapa(c,X,Z,grande){
-  if(!escenas.metroBase.real||!ciclo.on||red.duelo||introActiva(INT.p))return;
+  if(!ciclo.on||red.duelo||introActiva(INT.p))return;
   cazMapa(c,X,Z,grande);
   const q=TABV.sigue;if(!q?.donde)return;
   const x=X(q.donde.x),z=Z(q.donde.z),w=c.lineWidth;

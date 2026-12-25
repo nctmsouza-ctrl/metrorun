@@ -1,6 +1,6 @@
-/* Metrorunners · js/mundo/maipu-pajaritos-mision.js — con ?prueba=real, la misión del generador y el Ariete se juega en el mall grande y su
-   torre médica. Las reglas son las mismas de la Torre Maipú (js/juego/avanzadas.js, jefe-ariete.js): aquí solo se cambian lugares y nombres
-   en CONFIG.avanzadas.torre, CONFIG.jefeAriete y MT, antes de que esos archivos los lean. Corre igual en el navegador y en el servidor.
+/* Metrorunners · js/mundo/maipu-pajaritos-mision.js — la misión del generador y el Ariete, en el mall grande y su torre médica.
+   Las reglas están en js/juego/avanzadas.js y jefe-ariete.js: aquí van los lugares y nombres, que se suman a CONFIG.avanzadas.torre y
+   CONFIG.jefeAriete antes de que esos archivos los lean, y el ascensor. Corre igual en el navegador y en el servidor.
    Ejes reales: e = este, n = norte (m); en CONFIG van en metros del juego (x = e+25, z = 12-n).
    Script clásico: va después de maipu-real.js y antes de maipu-ensamblado.js. */
 "use strict";
@@ -13,9 +13,8 @@ function misionTorreMedica(){
   for(let e=-79;e<=-55;e+=8)tubos.unshift([X(e),4.95,Z(-71)]);
   const emer=[[X(-60),4.6,Z(-67.1)],[X(-46),4.3,Z(-46.4)]];for(const k of [2,5])for(const n of [-56,-50.9,-40])emer.push([X(-60.55),ptY(k)+2.75,Z(n)]);
   return {
-    pisos:{NF:PT.NF+1,y:k=>k===0?0.17:ptY(k),piso:y=>y<10?0:Math.max(1,Math.min(PT.NF+1,Math.round((y-PJ_PAR)/PT.H)+1)),llega:k=>[X(asc),k===0?0.17:ptY(k),Z(PT.shaft[1]-1.1),Math.PI]},
     torre:{
-      mall:true,guarda:"torreMedica",nombre:"TORRE MÉDICA",x:cx,z:cz,ancho:e1-e0,fondo:n1-n0,techo:T,radio:110,
+      guarda:"torreMedica",nombre:"TORRE MÉDICA",x:cx,z:cz,ancho:e1-e0,fondo:n1-n0,techo:T,
       donde:"DEL ESTACIONAMIENTO",jefeViene:"POR LA AVENIDA",
       fusibles:[{id:"f1",x:X(-49.5),z:Z(-61.5)},{id:"f2",x:X(-48.2),z:Z(-33.5)},{id:"f3",x:X(-60.5),z:Z(-22.2)}],
       baterias:[
@@ -37,7 +36,19 @@ function misionTorreMedica(){
     // La arena es la avenida Pajaritos, al frente de las entradas: mide 5,75 m y no cabe en el estacionamiento (5 m) ni en el patio de comidas
     jefe:{aparece:{x:X(-20),z:Z(-45)},pruebaEn:{x:X(-31),y:0.17,z:Z(-25.5)}}};
 }
-if(MAIPU_REAL_ON){const m=misionTorreMedica();Object.assign(MT,m.pisos);Object.assign(CONFIG.avanzadas.torre,m.torre);Object.assign(CONFIG.jefeAriete,m.jefe);
+{const m=misionTorreMedica();Object.assign(CONFIG.avanzadas.torre,m.torre);Object.assign(CONFIG.jefeAriete,m.jefe);}
+// pisos de la torre: NF, el de la azotea; altura de cada uno, piso de una altura y a dónde deja el ascensor [x, y, z, giro]
+const MT={NF:PT.NF+1,y:k=>k===0?0.17:ptY(k),piso:y=>y<10?0:Math.max(1,Math.min(PT.NF+1,Math.round((y-PJ_PAR)/PT.H)+1)),
+  llega:k=>[+((PT.shaft[0]+PT.shaft[2])/2+25).toFixed(2),MT.y(k),+(12-PT.shaft[1]+1.1).toFixed(2),Math.PI]};
+// estado del ascensor y de la luz: lo dicen avanzadas-vista.js y luz-vista.js en el navegador, y red-misiones.js en el servidor
+let torreTrancada=()=>false; // quedó trancado con lo que traía adentro: se trepa por el hueco aunque haya corriente
+let torreSinLuz=()=>false;   // sin corriente no hay ascensor
+let torreLuz=()=>"";         // a dónde se mandó la luz al ganarla: "torre", "avenida" o ""
+let torreHueco=null;         // y en su lugar se trepa por el hueco
+let torreBaja=()=>false;     // viene bajando solo: nadie se mete al hueco
+function irPiso(k){tpTo(...MT.llega(k));}
+function goFloor(k){if(torreBaja())return;if(torreSinLuz()||torreTrancada())torreHueco(k);else irPiso(k);}
+if(MAIPU_REAL_ON){
   // ascensor: en la entrada médica, en cada piso y en la azotea
   for(let k=0;k<=MT.NF;k++){const [x,y]=MT.llega(k),z=+(12-PT.shaft[1]+0.6).toFixed(2);
     USE.push(k===0?{x,y,z,r:1.9,txt:"ASCENSOR · E SUBIR · PLANTA BAJA",fn:()=>goFloor(1)}:k===MT.NF?{x,y,z,r:1.9,txt:"ASCENSOR · Q BAJAR · AZOTEA",fn:()=>toast("YA ESTÁS EN LA AZOTEA","#c8b48a"),alt:()=>goFloor(k-1)}

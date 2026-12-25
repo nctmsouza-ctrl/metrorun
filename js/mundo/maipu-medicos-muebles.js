@@ -58,7 +58,6 @@ function mdAtril(){CY("cromo",0.2,0,0.2,0.2,0.04,MLM,5);CY("cromo",0.2,0.04,0.2,
 function mdCaido(w,d,R,col){RB("plas",0,0.02,0,w,0.2+R()*0.15,d,0.04,col,{n:1});pcol(0.05,0.05,w-0.05,d-0.05,0.2);}
 function mdPantalla(x,y,z,w){pb("dark",x,y,z,x+w,y+w*0.6,z+0.05,MLV);pb("porc",x+0.02,y+0.02,z+0.05,x+w-0.02,y+w*0.6-0.02,z+0.053,mlRGB(0x10151b));}
 /* ---- consultas ---- */
-const MD_ESP={general:0,pediatria:1,gine:2,oftalmo:3,otorrino:4,cardio:5,trauma:6,psico:7};
 MD.consulta=function(R,o){const W=ML.W,D=ML.D,e=o.e||"general",c=e==="pediatria"?MDC.cuna:e==="gine"?mlRGB(0x9a6a8a):MDC.piel;mdPiso(e==="pediatria"?0xd8d4b8:0xcfd2d0);
   mlMuro("r",0.2,1.45,0.7,(w,d)=>mdEscritorio(w,d,R));mlSuelta(W-1.45,0.6,0.6,0.6,1,()=>mdGiro(R));mlSuelta(W-0.75,1.85,0.42,0.42,2,()=>mlSilla(MLV,"cuero"));
   if(e==="psico"){mlMuro("l",0.3,1.9,0.85,(w,d)=>{RB("fab",0,0.12,0,w,0.42,d,0.06,mlRGB(0x5a6a5a),{n:1});RB("fab",0,0.4,0,w,0.85,0.22,0.06,mlRGB(0x5a6a5a),{n:1});pcol(0,0,w,d,0.5);});mlMuro("b",0.2,0.9,0.3,(w,d)=>mlRepisas(w,d,1.8,R,["libro"],MLB,null,0.4));mdTirado(R,14);return;}

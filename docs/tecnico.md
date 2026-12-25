@@ -8,7 +8,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 
 ## Comandos
 - `npm i` y `npx playwright install chromium`, una vez.
-- `npm start` → http://127.0.0.1:3000. Con `MAPA_PRUEBA=real` abre el Maipú real (el de Matías: `PORT=3001`).
+- `npm start` → http://127.0.0.1:3000 (el de Matías: `PORT=3001`).
 - `npm run test:rapido` en cada cambio; `node tests/regresion.js <nombre>` para una prueba de navegador; `npm run red` para la red; `npm test` solo en versiones grandes.
 - `node tests/dibujos.js [plaza|calle|templo|pm01]` cuenta llamadas, triángulos y memoria, y compara la imagen con la sombra completa; no mide tiempo. Plaza al 2026-12-20: 658 llamadas (antes 1.473).
 - `node tests/tiempos.js [plaza|calle|templo|noche|pm01] [--pruebas] [--prof] [--perfil]`: milisegundos de cada parte del cuadro a 2K, en la tarjeta y en el procesador. Solo sirve en el PC y con nadie jugando.
@@ -17,7 +17,7 @@ Juego web en **Three.js r187** (`vendor/three.min.js`, un solo archivo clásico 
 - Blender: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P tools/blender/<guion>.py -- …` y luego `npm run modelos` (piden ffmpeg) o `npm run trajes <nombre>`. `CV_TEXTURA=1024` para probar rápido.
 
 ## Pruebas nuevas
-Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: suelo plano, sin Maipú ni modelos). Lo que falte se pide en `ZONAS` (`modelos`, `torre`, `plaza`, `feria`, `centro`, `barrios`). En red: `escenaChica('torre,plaza')` (`tests/puertos.js`) antes de cargar el servidor.
+Van en `PRUEBAS` de `tests/regresion.js` y usan la **escena chica** (`?prueba`: suelo plano, sin Maipú ni modelos). Lo que falte se pide en `ZONAS` (`modelos`, `tunel`, `puertas`). Las de `COMPLETAS` abren el Maipú real. En red: `escenaChica('modelos')` (`tests/puertos.js`) antes de cargar el servidor.
 
 ## Cómo está armado
 - **Imagen:** resolución interna `RW,RH` (tope 2560×1440, `ajustarRes`), postproceso propio y reflejo plano (`renderReflection`, `wetMat`).

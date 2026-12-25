@@ -7,7 +7,7 @@ const { evaluar } = cargarMundo();
 const prueba = (nombre, f) => { let r; try { r = evaluar(`(() => {${f}})()`); } catch (e) { r = { ok: false, error: e.message, en: (e.stack || '').split('\n').slice(1, 3).join(' ') }; } dice(nombre, r); };
 evaluar('tacPaso = () => {};'); // aquí el jugador está quieto y se mide cada criatura sola; el reparto de la pelea se prueba en tests/tactica.js
 evaluar(`
-  var J = players[0], E, X = -162, Z = 218; // lugar despejado
+  var J = players[0], E, X = 550, Z = 250; // lugar despejado
   var va = (x, z, y = 0, j = J) => Object.assign(j.st, { x, y, z, vx: 0, vy: 0, vz: 0, onGround: true });
   var sano = (j = J) => { j.st.hp = 1e6; j.st.invuln = 0; j.st.inmovil = false; j.st.pm = false; j.st.dashT = 0; j.st.agT = 0; j.st.zafa = false; j.st.mord = null; };
   var limpia = () => { ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const c of CAMPS) { c.active = false; c.slots = []; } simSemilla(7); players.length = 1; J.prog.lvl = 1; NOISES.length = 0; sano(); };

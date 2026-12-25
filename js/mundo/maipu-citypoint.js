@@ -17,7 +17,7 @@ const CPC={panel:C3(0xb4bac0),junta:C3(0x4a4f55),claro:C3(0xdcdcd8),pilar:C3(0xd
 let CITYPOINT=null;
 const cpEn=(e,n,r)=>e>r[0]&&e<r[2]&&n>r[1]&&n<r[3];
 function cpRec(r,y0,y1){const rec={x0:pyX(r[0]),x1:pyX(r[2]),z0:pyZ(r[3]),z1:pyZ(r[1]),y0,y1,kind:"hosp"};if(typeof MAIPU_MAP!=="undefined")MAIPU_MAP.registerInterior(rec);else INTR.push(rec);}
-/* ---- registro (lo llama maipuReal en ?prueba=real) ---- */
+/* ---- registro (lo llama maipuReal) ---- */
 function mrCityPoint(){
   const cx=pyX((CP_W+CP_E)/2),cz=pyZ((CP_S+CP_N)/2),W=CP_E-CP_W,D=CP_N-CP_S;
   const b={cx,cz,W,D,face:"e",kind:"shop",op:[],lv:[],seed:118,gen:cityPointDetalle,noDet:false},u=duOf(cx,cz,W/2,D/2,true);u.blds.push(b);CITYPOINT={u,us:[u]};
