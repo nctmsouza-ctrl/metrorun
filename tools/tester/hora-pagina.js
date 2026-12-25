@@ -137,7 +137,7 @@ window.HORA = (() => {
       else if (!a.botiquin && (H.bot || 0) < 2) { que = 'botiquín'; H.bot = (H.bot || 0) + 1; await E.va(C.botiquin.x, 0.17, C.botiquin.z, 1.2, 6); await usa(/BOTIQU/); }
       else if ((q = C.fusibles.find(f => !a.hechos[f.id]))) { que = 'fusible ' + q.id; await E.va(q.x, C.techo, q.z, 1.3, 8); await mj(/FUSIBLE/); }
       else if (!(a.arranque > 0) && !avzRotos(a) || a.fase === 2 && !a.vencido) { que = 'palanca'; await E.va(T.x, 0.17, T.z - 1, 1.2, 8); await mj(/PALANCA|ARIETE|E /); }
-      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else H.vano = 0; }
+      else if ((q = a.accesos.find(c => c.vida <= 0)) && !(H.vano > 4)) { que = 'acceso ' + q.q.id; await E.va(q.q.x - 1.8, 0.17, q.q.z + (q.q.id === 'sur' ? 1.8 : 0), 1.2, 6); const v0 = q.vida; if (!await mj(/ACCESO/)) H.vano = (H.vano || 0) + 1; else { H.vano = 0; if (!(q.vida > v0)) await viaja(q.q.x - 2.6, 0.17, q.q.z + (q.q.id === 'sur' ? 2.6 : 0), { s: 4, r: -1, corre: false }); } } // «hay alguien en la entrada»: se aparta y pelea antes de insistir
       else { que = 'defender'; H.vano = 0; await viaja(T.x, 0.17, T.z - 1.5, { s: 8, r: -1, corre: false }); }
       const a1 = JSON.stringify([a.hechos, a.leida, carga(), a.accesos.map(c => c.vida > 0), a.arranque > 0, a.jefe ? 1 : 0, a.fase, a.vencido, a.botiquin]);
       if (que !== H.antes || a1 !== a0) { di(que, a1 !== a0 ? 'hecho' : 'sin cambio', 'vida', Math.round(st.hp)); H.igual = 0; } else if (que !== 'defender' && ++H.igual > 6) { falla('torre: no logra ' + que, uso()); H.igual = 0; return 'trabado'; } H.antes = que;
