@@ -1,7 +1,7 @@
 /* Metrorunners · js/juego/jefe-ariete.js — reglas del ARIETE, jefe de la torre médica: cuándo llega, cómo piensa, dónde le duele y sus ataques.
    Corre igual jugando solo y en el servidor (allá dentro de redEnMundo). Lo llama avanzadas.js al volver la corriente; los números están en CONFIG.jefeAriete.
    Blindado de frente; débil en la cara, detrás de las hojas de hueso ("visor"), y en los dos sacos de la espalda ("tanque"). Si su embestida topa con un muro queda aturdido.
-   Todos los ataques se marcan en el suelo antes de pegar y son funciones de ZA: en red el servidor los anota y cada navegador los repite.
+   Todos los ataques avisan antes de pegar, con el cuerpo y con lo que le pasa al piso (avisos-piso.js), y son funciones de ZA: en red el servidor los anota y cada navegador los repite.
    Las fases, las cadenas y los dos ataques comunes (racimo y suelo) están en jefe-fases.js.
    Agarre, salto, combo y barrido están en jefe-ariete-ataques.js; cornada, grietas, rieles, puertas y las variantes, en jefe-ariete-suelo.js; el cuerpo y el sonido en jefe-ariete-vista.js; las poses en jefe-ariete-anim.js.
    Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
@@ -112,53 +112,52 @@ function ariAvance(o,t){ // metros recorridos a los t segundos
   const enBanda=(st,o)=>{const dx=st.x-o.x,dz=st.z-o.z,c=Math.cos(o.a),s=Math.sin(o.a),d=dx*c+dz*s;return d>-0.5&&d<o.len+0.3&&Math.abs(dz*c-dx*s)<o.w+0.2;};
   // embestida: solo la marca. El cuerpo lo mueve arietePiensa; en red, el navegador lo adelanta él mismo (arieteGuia), para que se vea donde de verdad pega
   ZA.franja=(e,o)=>{
-    const B=banda(o,0xff5a2a),dura=ariDura(o),ry=-o.a-Math.PI/2;let ya=false;
+    const B=avpBanda(o),dura=ariDura(o),ry=-o.a-Math.PI/2;let ya=false;
     return add({step(dt){
-      if(this.t<o.wind)B.llena(this.t/o.wind);
-      else{B.apaga(Math.max(0,1-6*dt));if(enRed&&!ya){ya=true;e.ari.guia=this;}}
+      if(this.t<o.wind)B.paso(this.t/o.wind);
+      else{B.pega();if(enRed&&!ya){ya=true;e.ari.guia=this;}}
       return this.t<o.wind+dura+(enRed?0.6:0);
     },guia(){const t=this.t-o.wind,d=ariAvance(o,t);return{x:o.x+Math.cos(o.a)*d,z:o.z+Math.sin(o.a)*d,ry,fin:t>=dura};},
-    end(){for(const m of B.M)kill(m);}});
+    end(){B.fin();}});
   };
   // pistonazo: el tope sale disparado por la línea
   ZA.piston=(e,o)=>{
-    const B=banda(o,0xff8a2a);let ya=false;
+    const B=avpBanda(o);let ya=false;
     return add({step(dt){
       if(!ya&&cortado(e))return false;
-      if(this.t<o.wind){B.llena(this.t/o.wind);return true;}
-      if(!ya){ya=true;B.llena(1);const c=Math.cos(o.a),s=Math.sin(o.a);
+      if(this.t<o.wind){B.paso(this.t/o.wind);return true;}
+      if(!ya){ya=true;B.pega();const c=Math.cos(o.a),s=Math.sin(o.a);
         for(let d=2;d<o.len;d+=1.2)puff(o.x+c*d,0.5,o.z+s*d,3,0x8d867a,2.6,1.6);
         for(const j of players)if(j.st.y<3.4&&enBanda(j.st,o)&&hit(o.dmg,j,o.x,o.z)){j.st.vx+=c*12;j.st.vz+=s*12;}}
-      B.apaga(Math.max(0,1-9*dt));
       return this.t<o.wind+0.4;
-    },end(){for(const m of B.M)kill(m);}});
+    },end(){B.fin();}});
   };
   // martinete: círculo donde va a caer el tope (la onda la lanza arietePiensa al caer)
   ZA.mazo=(e,o)=>{
-    const M=marker(o.x,o.z,o.r,0xff5a2a);
+    const S=avpCirculo(o);
     return add({step(){
       if(cortado(e))return false;
-      const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.1+0.35*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.35-0.35*k));
+      const k=Math.min(1,this.t/o.wind);S.paso(k);
       if(k<1)return true;
-      puff(o.x,0.3,o.z,34,0x8d867a,7,4);
+      S.pega();puff(o.x,0.3,o.z,34,0x8d867a,7,4);
       for(const j of players)if(pd(j,o.x,o.z)<o.r&&j.st.y<1.6)hit(o.dmg,j,o.x,o.z);
       return false;
-    },end(){for(const m of M)kill(m);}});
+    },end(){S.fin();}});
   };
   // bloque de hormigón en arco hasta (tx,ty,tz): llega también a techos y azoteas
   ZA.trozo=(e,tx,ty,tz,o)=>{
-    const M=marker(tx,tz,o.r,0xff7a3a),b=mesh(G.box,0x6a655d,1);let cayo=false;
+    const S=avpCirculo({x:tx,z:tz,y:ty,r:o.r,cae:1,grieta:0,luz:0}),b=mesh(G.box,0x6a655d,1);let cayo=false;
     if(!SIN_DIBUJO){b.material.dispose();b.material=new THREE.MeshLambertMaterial({color:0x7a746a});b.geometry=ZA_ROCA||(ZA_ROCA=rocaGeo(1,1,1));b.castShadow=true;}
-    for(const m of M)m.position.y=ty+Y;b.scale.set(1.5,1.1,1.25);
+    b.scale.set(1.5,1.1,1.25);
     return add({step(){
       const k=Math.min(1,this.t/o.t);
       b.position.set(o.x+(tx-o.x)*k,o.y+(ty+0.4-o.y)*k+o.arco*4*k*(1-k),o.z+(tz-o.z)*k);b.rotation.set(this.t*5,this.t*3,this.t);
-      M[0].material.opacity=0.1+0.3*k;M[1].material.opacity=0.4+0.6*k;M[1].scale.setScalar(o.r*(1.4-0.4*k));
+      S.paso(k);
       if(k<1)return true;
-      if(!cayo){cayo=true;puff(tx,ty+0.5,tz,26,0x8d867a,6,3.5);if(!SIN_DIBUJO)arieteOye("martillazo",tx,tz,0.6);
+      if(!cayo){cayo=true;S.pega();puff(tx,ty+0.5,tz,26,0x8d867a,6,3.5);if(!SIN_DIBUJO)arieteOye("martillazo",tx,tz,0.6);
         for(const j of players)if(pd(j,tx,tz)<o.r&&Math.abs(j.st.y-ty)<2)hit(o.dmg,j,tx,tz,ty);}
       return false;
-    },end(){for(const m of [...M,b])kill(m);}});
+    },end(){S.fin();kill(b);}});
   };
   ZA.tiembla=sacudir;
 }
@@ -289,7 +288,7 @@ function arietePiensa(e,dt){
   let j=null,bd=1e9;for(const q of vivos){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1)+(q.st.y>ARI.alcanzaAlto?25:0);if(d<bd){bd=d;j=q;}}
   const libre=a.acc==="anda"||a.acc==="recupera";
   if(libre&&a.fase<3&&e.hp/e.max<=ARI.fases[a.fase-1]){
-    a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),col:0xff6a3a,h:0.8,y:e.air||undefined});
+    a.fase++;arietePoner(e,"furia");ZA.onda(e.x,e.z,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),losa:1,h:0.8,y:e.air||undefined});
     if(a.fase===2){if(!a.caza)ariLlama(e);}else jefSuelo(e,ariDano(e,JEF.suelo.dano),0x9ad8ff,"chispa");
   }
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0,ang=j?Math.atan2(st.z-e.z,st.x-e.x):0,E=ARI.embestida;
@@ -328,7 +327,7 @@ function arietePiensa(e,dt){
   }else if(a.acc==="martinete"){
     ariEncara(e,a.dir,5,dt);
     if(a.t>=ariCarga(a)/R){
-      const O=ARI.onda,o={max:O.max,v:O.v,dmg:ariDano(e,O.dano),col:0xff7a3a,h:0.7},x=a.gx,z=a.gz;
+      const O=ARI.onda,o={max:O.max,v:O.v,dmg:ariDano(e,O.dano),losa:1,h:0.7},x=a.gx,z=a.gz;
       if(a.vr!==1)ZA.onda(x,z,o); // cargado: en vez de onda, la fila de grietas
       if(a.vr===0&&a.fase>1)ZA.later(O.segunda,()=>{if(enemies.includes(e))ZA.onda(x,z,o);});
       if(a.vr===2)ariRemata(e);else arietePoner(e,"recupera");

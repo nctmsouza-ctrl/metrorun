@@ -161,7 +161,7 @@ const INT_ATACA={
   ariete(e,j){
     const A=INT_.onda,v=Math.hypot(j.st.vx,j.st.vz),q=v<2?j.st:introRumbo(j.st)<0?introVa_a(j.st,A.aviso):introEn(j.intU+v*A.aviso+A.delante),c=introCirculo(q.x,q.z);
     introPone(e,"arranca");e.sig=[[ARI.escombro.aviso,"anda"]];introCae_(e,[c],A,0xff7a3a,"martillazo");introLanza(e,[c],A,"roca",ARI.escombro.aviso*0.97,3);
-    ZA.later(A.aviso,()=>{if(enemies.includes(e))ZA.onda(c.x,c.z,{max:A.max,v:A.v,dmg:A.dano,col:0xff7a3a,h:0.7});});
+    ZA.later(A.aviso,()=>{if(enemies.includes(e))ZA.onda(c.x,c.z,{max:A.max,v:A.v,dmg:A.dano,losa:1,h:0.7});});
   },
   sudario(e,j){
     const A=INT_.rayo,r=introRumbo(j.st)<-2?-1:1,q=introEn(clamp(j.intU+r*(Math.hypot(j.st.vx,j.st.vz)*A.aviso+A.delante*0.55),0,INT_TOTAL-20),0.5);

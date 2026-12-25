@@ -274,7 +274,7 @@ for(const u of targets){
   best=u;
   }
 }
-if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=puertaCerca(best,bd);
+if(typeof escenas==="undefined"||!escenas||escenas.current==="superficie")best=sueloCerca(puertaCerca(best,bd));
 if(st.inmovil)best=null;
 useCur=best;
   hintEl.style.display=(best&&started&&!paused)?"block":"none";

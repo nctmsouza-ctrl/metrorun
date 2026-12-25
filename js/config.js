@@ -516,6 +516,7 @@ const CONFIG = {
   base: {
     xpPorKilo: 4,             // XP por kilo descargado en el alijo
     bonoRegreso: { aireMinimo: 0.2, xp: 0.15 }, // volver con 20 % de aire o más: +15 % de la XP de la salida
+    dotacion: 4,              // al salir con menos que esto entre la mochila y el alijo, Rubén completa: munición de cada arma puesta (veces "suelta") y una venda
     alijo: [60, 120, 240, 360], // kg por nivel del almacén
     alijoCuesta: [null, { herram: 1, conservas: 2, scrap: 20 }, { bencina: 2, radiomil: 1, circuit: 12, scrap: 30 }, { pieza: 3, herram: 1, scrap: 30 }], // qué se gasta del alijo para llegar a cada nivel
     // aún sin usar (mejoras de la base):

@@ -39,7 +39,9 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar con el HUD nuevo, «La línea», y decir si se lee bien en plena pelea (`docs/arte-y-sonido.md`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
+- Pelear con El Ariete sin marcas pintadas (`?jefe=ariete`): ¿el piso que se rompe avisa bien? Si le gusta, sigue el resto de los jefes, las bestias y las criaturas (lista en `enemigos.md`).
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.
 - Botín: ¿sale poco, justo o demasiado?
+- El botín que se ve y se toma con la mano, en City Point: decir si va a todo el mapa (`docs/mundo.md`).

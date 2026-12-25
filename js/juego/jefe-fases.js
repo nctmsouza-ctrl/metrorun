@@ -60,34 +60,34 @@ function jefSuelo(e,dmg,col,son,wind=JEF.suelo.aviso,y=groundYAt(e.x,e.z)){const
   const {add,mesh,marker,kill,hit,pd,G,Y}=ZA._;
   const suena=(k,x,z,v)=>{if(!SIN_DIBUJO&&k)arieteOye(k,x,z,v);};
   ZA.racimo=(e,o)=>{
-    const L=o.donde.map(p=>{const M=marker(p.x,p.z,o.r,o.col);for(const m of M)m.position.y=p.y+Y;return{...p,M};});
+    const roto=!!e.ari,L=o.donde.map(p=>{if(roto)return{...p,M:[],S:avpCirculo({x:p.x,z:p.z,y:p.y,r:o.r})};const M=marker(p.x,p.z,o.r,o.col);for(const m of M)m.position.y=p.y+Y;return{...p,M};}); // el Ariete no pinta el piso: lo rompe (avisos-piso.js)
     return add({step(){
       if(!enemies.includes(e))return false;
-      const k=Math.min(1,this.t/o.wind);for(const p of L){p.M[0].material.opacity=0.08+0.34*k*k;p.M[1].material.opacity=0.4+0.6*k;p.M[1].scale.setScalar(o.r*(1.35-0.35*k));}
+      const k=Math.min(1,this.t/o.wind);for(const p of L)if(roto)p.S.paso(k);else{p.M[0].material.opacity=0.08+0.34*k*k;p.M[1].material.opacity=0.4+0.6*k;p.M[1].scale.setScalar(o.r*(1.35-0.35*k));}
       if(k<1)return true;
-      for(const p of L){puff(p.x,p.y+0.4,p.z,22,o.col,5,5);suena(o.son,p.x,p.z,0.8);}
+      for(const p of L){if(roto)p.S.pega();puff(p.x,p.y+0.4,p.z,22,roto?0x8d867a:o.col,5,5);suena(o.son,p.x,p.z,0.8);}
       for(const j of players){
         const C=L.filter(p=>pd(j,p.x,p.z)<o.r&&Math.abs(j.st.y-p.y)<2.4);if(!C.length)continue;
         hit(Math.round(o.dmg*Math.min(o.tope,1+o.junta*(C.length-1))),j,C[0].x,C[0].z,C[0].y);
       }
       return false;
-    },end(){for(const p of L)p.M.forEach(kill);}});
+    },end(){for(const p of L){p.M.forEach(kill);p.S?.fin();}}});
   };
   ZA.suelo=(e,o)=>{
     const M=marker(o.x,o.z,o.r,o.col),B=mesh(G.wall,o.col,0.1,true),cae=new Map();for(const m of M)m.position.y=o.y+Y;
-    B.position.set(o.x,o.y+Y,o.z);B.scale.set(o.r,0.5,o.r);let ya=false;
+    B.position.set(o.x,o.y+Y,o.z);B.scale.set(o.r,0.5,o.r);let ya=false;const S=e.ari&&avpCirculo({x:o.x,z:o.z,y:o.y,r:o.r,chispa:1,luz:AVPQ.fria});for(const m of [...M,B])m.visible=!S;
     return add({step(){
       if(!enemies.includes(e))return false;
-      const u=this.t-o.wind;
+      const u=this.t-o.wind;if(S)S.paso(Math.min(1,this.t/o.wind));
       if(u<0){const k=this.t/o.wind;M[0].material.opacity=0.06+0.2*k+0.07*k*Math.sin(this.t*22);M[1].material.opacity=0.5+0.5*k;B.material.opacity=0.05+0.15*k;return true;}
       if(!ya){ya=true;suena(o.son,o.x,o.z,1.4);}
       const f=clamp((o.dura-u)/0.4,0,1);M[0].material.opacity=(0.42+0.1*Math.sin(this.t*30))*f;M[1].material.opacity=f;B.material.opacity=0.4*f;
-      if(!SIN_DIBUJO&&f>0)for(let i=0;i<3;i++){const b=Math.random()*6.283,d=Math.sqrt(Math.random())*o.r;puff(o.x+Math.cos(b)*d,o.y+0.2,o.z+Math.sin(b)*d,1,o.col,1.5,3);}
+      if(!SIN_DIBUJO&&f>0)for(let i=0;i<3;i++){const b=Math.random()*6.283,d=Math.sqrt(Math.random())*o.r;puff(o.x+Math.cos(b)*d,o.y+0.2,o.z+Math.sin(b)*d,1,S?0xffe0b0:o.col,S?3:1.5,3);}
       if(u<o.dura)for(const j of players){ // saltar perdona un golpe; para quedarse hay que estar arriba de algo
         const st=j.st;if(pd(j,o.x,o.z)>o.r||st.y>o.y+o.alto||st.y<o.y-2||this.t<(cae.get(j)||0)||st.agT>0)continue;
         if(hit(trajeCon(j,"suela")?Math.max(1,Math.round(o.dmg*TAL_.trajes.suela.piso)):o.dmg,j))cae.set(j,this.t+o.cada);
       }
       return u<o.dura;
-    },end(){M.forEach(kill);kill(B);}});
+    },end(){M.forEach(kill);kill(B);if(S)S.fin();}});
   };
 }

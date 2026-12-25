@@ -125,7 +125,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
     // nivel de su personaje: decide su vida máxima y la XP que recibe. En el duelo todos van en nivel 1
     if (Number.isInteger(m.lvl) && m.lvl >= 1 && !sala.mundo.duelo) j.prog.lvl = Math.min(M.CONFIG.jugador.nivelMax, m.lvl);
     if (Number.isFinite(m.xp) && m.xp >= 0 && m.xp < 1e6) j.prog.xp = m.xp;
-    if (!sala.mundo.duelo) j.prog.trajes = M.trajesLimpio(m.trajes); // cada traje con su nivel (js/juego/trajes-progreso.js)
+    if (!sala.mundo.duelo) Object.assign(j.prog, { trajes: M.trajesLimpio(m.trajes), base: M.trajeHay(m.base) ? m.base : null }); // cada traje con su nivel (js/juego/trajes-progreso.js)
     j.traje = trajeDe(M, j, m.traje);
     j.st.hp = M.hpMax(j.prog);
     Object.assign(j.st, { x: p.x, y: p.y, z: p.z, face: j.cam.yaw });
@@ -213,7 +213,7 @@ function crearPartidas({ servidor, puerto = 3000, log = console.log, enemigos = 
         const otros = sala.jugadores.map(j => [j.id, ...M.redLeer(j.st, M.RED_VER, M.RED_VER_B), j.ack]);
         const tiros = sala.jugadores.flatMap(j => (j.golpeados = 0, j.tiros.splice(0)).map(s => [j.id, ...s])), conZ = sala.paso % Math.round(60 / R.enviosEnemigos) === 0;
         const sucesos = w.mis.ev.splice(0);
-        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum);
+        if (sucesos.length || sala.paso % 10 === 0) M.misionesFoto(w.mis, w.alijo, w.bultos, w.hum, w.suelo);
         const caidos = M.caidasVer(sala.jugadores);
         for (const j of sala.jugadores) {
           const e = { t: 'e', k: sala.paso, a: j.ack, y: M.redLeer(j.st, M.RED_FIS, M.RED_FIS_B), o: otros.filter(o => o[0] !== j.id), h: [Math.round(j.st.hp * 10) / 10, j.caidas, ...M.infeccionVer(j)] };

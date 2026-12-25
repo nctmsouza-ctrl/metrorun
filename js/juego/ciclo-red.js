@@ -128,6 +128,7 @@ function cicloSuceso(e){
     if(n<e.n){alijoPide("pon",e.id,e.n-n,e.cart.slice(n));toast("NO TE CABE MÁS","#ffb347",true);}
   }else if(e.t==="mejora")alijoMejorado(e.que,e.n);
   else if(e.t==="bultoDa"||e.t==="bultoNo")bultoLlega(e);
+  else if(e.t==="sueloDa")sueloLlega(e.id,e.n);
   else if(e.t==="sobra"){
     const n=backpack.add(e.id,e.n);
     if(e.id==="cartucho")for(let i=0;i<n;i++)a.repuestos.push(nuevoCartucho("basico",e.seg));

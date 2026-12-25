@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 138 KB, 1386 líneas
+## js/config.js — 138 KB, 1387 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -54,6 +54,8 @@ _la tijera hidráulica: en una carpa del campamento, dentro del estadio. ve: m a
 _el que ya ayudaron se va: m/s tranquilo y perseguido · m a los que una criatura lo apura · s que se queda dand_
 
 ## js/config-tactica.js — 4 KB, 30 líneas
+
+## js/config-suelo.js — 3 KB, 31 líneas
 
 ## js/juego/botin.js — 8 KB, 160 líneas
 _comida y bebida: cocinas, almacenes, cafeterías_
@@ -732,9 +734,9 @@ _guirnalda de ampolletas entre dos puntos, con su comba_
 _piso de la zona: linóleo o goma encima del granito, y su borde pintado a mano, gastado_
 `piso:9` `letrero:16` `cortina:28` `esclusa:35` `mando:53` `enfermeria:61` `taller:74` `habitaciones:83` `vestidor:96`
 
-## js/mundo/metro-real.js — 59 KB, 675 líneas
+## js/mundo/metro-real.js — 59 KB, 670 líneas
 _---- cotas (y = cara superior del piso) ----_
-`MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:429` `torniquetes:434` `boleteria:451` `hallLibre:475` `pagadas:492` `OJO:515` `intermedio:516` `ARCO:529` `cambioAnden:530` `brazo:557` `bordesAnden:598` `andenes:607` `tunel:613` `update:644` `BOTIN:651` `build:652`
+`MEZ:10` `PIL0:16` `PASO:26` `lienzo:28` `tex:32` `material:88` `box:99` `bar:117` `muro:123` `luz:129` `matMosaico:132` `matNombre:147` `boveda:157` `muroVano:175` `perfilOval:183` `perfilTunel:189` `marco:192` `escalera:201` `perfil:251` `piedra:267` `derrumbe:271` `baranda:296` `reticulado:303` `pared:319` `vidriada:327` `muroVanoX:332` `papeles:339` `basura:349` `local:360` `mezanina:381` `ascensorPuerta:429` `torniquetes:434` `boleteria:451` `hallLibre:475` `pagadas:492` `OJO:515` `intermedio:516` `ARCO:529` `cambioAnden:530` `brazo:557` `bordesAnden:598` `andenes:607` `tunel:613` `update:644` `build:650`
 
 ## js/juego/personajes-datos.js — 2 KB, 34 líneas
 `MC_SPRINT:20`
@@ -855,13 +857,17 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 8 KB, 121 líneas
+## js/juego/zataques.js — 8 KB, 122 líneas
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
-`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:69` `later:107` `update:110` `clear:112` `busy:113`
+`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:70` `later:108` `update:111` `clear:113` `busy:114`
 
-## js/juego/particulas.js — 5 KB, 65 líneas
+## js/juego/particulas.js — 5 KB, 66 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
-`PARTN:6` `pTipo:11` `puff:41` `updParts:55`
+`PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
+
+## js/juego/avisos-piso.js — 15 KB, 132 líneas
+_distancia al canto de la placa más cercana y número de la placa_
+`AVPQ:10` `AVP_NADA:11` `AVPS:12` `avpCirculo:13` `avpBanda:14` `avpMedia:15` `AVP_FS:17` `AVP_VS:25` `AVP_VS_BORDE:26` `AVP_FIN:27` `avpMat:28` `AVP_PISO:30` `AVP_BORDE:43` `avpArma:46` `avpAlto:53` `avpNueva:59` `avpOla:86` `avpPiedra:95` `avpCalienta:97` `avpPaso:99` `avpZonaPaso:108` `avpOlaPaso:125`
 
 ## js/core/audio.js — 19 KB, 352 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
@@ -1029,6 +1035,10 @@ _da una de esas armas que no tengas y te quepa. Devuelve su id, "lleno" si ningu
 _el rótulo manda sobre la tabla; se prueba en orden_
 `LUGAR_ROTULO:6` `LUGAR_TABLA:16` `lugarDe:18` `lugarChoca:24` `lugarContraMuro:35`
 
+## js/juego/botin-suelo.js — 4 KB, 68 líneas
+_una mochila de mentira que solo sabe qué armas lleva ese jugador: en red el servidor no conoce la de verdad, a_
+`SUE:6` `SUE_SOLO:9` `SUE_PUNTOS:10` `sueloParte:18` `sueloTira:32` `sueloPaso:42` `sueloToma:55` `sueloUsar:63`
+
 ## js/juego/saqueo.js — 8 KB, 119 líneas
 _suma {id:cantidad} a la mochila b; devuelve los nombres de lo que cupo_
 `BOT:6` `darBotin:9` `tirarBotin:16` `botinViaje:22` `azarDe:30` `sueltaBotin:34` `contenidoCaja:43` `abrirCaja:51` `reponeEn:56` `CAJA_VE:66` `cajaProp:68` `cajaUbica:76` `creaCajasLuz:85` `creaCajasMalla:90` `updCajas:97`
@@ -1045,15 +1055,15 @@ _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
-## js/juego/jefe-ariete.js — 24 KB, 377 líneas
+## js/juego/jefe-ariete.js — 24 KB, 376 líneas
 _cuerpo sin mallas: el servidor no dibuja. En el navegador lo viste arieteViste (jefe-ariete-vista.js)_
-`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:168` `ariPaso:176` `ariBarre:183` `ariEncara:189` `ariCamina:194` `arieteNube:218` `arieteAire:220` `ariElige:222` `ariEmpieza:238` `ariLanza:251` `ariLlama:259` `ariArrolla:268` `arietePiensa:277` `arieteVer:360` `arieteRecibe:370`
+`ZA_ROCA:9` `ARI:10` `ARI_ACC:11` `arieteModelo:19` `arietePrepara:25` `arieteLlega:29` `arieteNace:40` `arietePoner:48` `arieteApunta:53` `arieteParte:66` `ARI_SON:78` `arieteGolpe:80` `ariAvance:93` `ariTopa:167` `ariPaso:175` `ariBarre:182` `ariEncara:188` `ariCamina:193` `arieteNube:217` `arieteAire:219` `ariElige:221` `ariEmpieza:237` `ariLanza:250` `ariLlama:258` `ariArrolla:267` `arietePiensa:276` `arieteVer:359` `arieteRecibe:369`
 
-## js/juego/jefe-ariete-ataques.js — 13 KB, 207 líneas
+## js/juego/jefe-ariete-ataques.js — 12 KB, 206 líneas
 _agarre: solo la marca_
-`ariCabe:75` `ariLugar:85` `ariDonde:91` `ariBaja:101` `ariVuelo:107` `ARI_HACE:113` `ARI_SIGUE:126` `ARI_PUNO:171` `ariPuno:172` `ariSostiene:176` `ariTiraHacia:186` `ariAgarra:196` `ariPegados:202`
+`ariCabe:74` `ariLugar:84` `ariDonde:90` `ariBaja:100` `ariVuelo:106` `ARI_HACE:112` `ARI_SIGUE:125` `ARI_PUNO:170` `ariPuno:171` `ariSostiene:175` `ariTiraHacia:185` `ariAgarra:195` `ariPegados:201`
 
-## js/juego/jefe-ariete-suelo.js — 10 KB, 134 líneas
+## js/juego/jefe-ariete-suelo.js — 9 KB, 134 líneas
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
@@ -1217,17 +1227,17 @@ _Tipo de salto según la dirección pedida respecto a hacia dónde mira el perso
 _vocaciones del menú. rol y desc: qué hace en el equipo, en dos palabras y en una línea. Artista se juega por u_
 `RED_VERSION:5` `VOCACIONES:7` `vocInfo:19` `RED_BOT:27` `RED_FIS:30` `RED_FIS_B:35` `RED_VER:37` `RED_VER_B:38` `redLeer:40` `redPoner:41` `redComandoValido:42` `redDestino:48` `redPaso:55` `redPasoYa:59` `redResorte:93` `redAparicion:95` `redHuella:104`
 
-## js/core/red-misiones.js — 12 KB, 159 líneas
+## js/core/red-misiones.js — 12 KB, 160 líneas
 _g: cómo quedó el mundo en la partida guardada del que la crea (viene de su navegador: solo se acepta lo que ti_
-`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:96` `redPasoMisiones:102` `misionesFoto:138` `misionesVer:154`
+`MISR:7` `MIS_:8` `MIS_CAJAS:13` `misionesServidor:14` `misionesGuardadas:20` `misionesNuevas:35` `misionesPoner:43` `misionLugar:52` `misionUsar:65` `misionXP:96` `redPasoMisiones:102` `misionesFoto:139` `misionesVer:155`
 
 ## js/juego/dialogos.js — 14 KB, 202 líneas
 _en el refugio de un aliado el aire es limpio (aire.js)_
 `DLG:8` `dlgGuardado:12` `DLG_SI:26` `DLG_HAZ:33` `dlgAlianza:45` `comRompe:50` `comCaeLider:58` `DLG_VOTA:59` `dlgInicio:63` `dlgFin:68` `dlgPone:70` `dlgElige:78` `dlgCuenta:88` `dlgUsar:99` `dlgPaso:119` `socPaso:132` `socSale:151` `socIr:169` `socActua:177` `DLG_PRUEBA:193`
 
-## js/core/red-ciclo.js — 14 KB, 211 líneas
+## js/core/red-ciclo.js — 14 KB, 212 líneas
 _m: el gestor de escenas. Los choques y los lugares salen de la misma construcción en los dos lados_
-`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:18` `pmDestino:20` `CIR:26` `caidoDist:28` `alijoPaga:36` `SALAS:38` `alijoGasta:41` `alijoMejora:46` `alijoNuevo:52` `cicloKilos:66` `redCae:74` `municionPasa:94` `cicloUsar:109` `redPasoCiclo:161`
+`PM_USO:6` `PMR:7` `pmInstalar:9` `pmPoner:18` `pmDestino:20` `CIR:26` `caidoDist:28` `alijoPaga:36` `SALAS:38` `alijoGasta:41` `alijoMejora:46` `alijoNuevo:52` `cicloKilos:66` `redCae:74` `municionPasa:94` `cicloUsar:109` `redPasoCiclo:162`
 
 ## js/core/red-duelo.js — 9 KB, 174 líneas
 _s: [arma, x, y, z, fuerza, distancia, abanico?]. Espera a que se aplique el último comando que llegó con él: a_
@@ -1290,9 +1300,9 @@ _colores de los dos mapas: los mismos de css/estilo.css_
 _cambia de vocación: guarda la elección, viste el cuerpo y pone su retrato. El nivel y la XP no cambian._
 `ROL_RETRATO:5` `elegirVocacion:7` `hudVe:29` `hudAparece:30` `hudLugar:41` `hudVentana:47` `wT:51` `wS:52` `hudArma:65` `hud:85` `togglePanel:134` `ajustesVer:152` `syncAudioUI:161` `DIST:211` `ponerDist:212` `elegirDist:213` `POST_INP:218` `ajusteFabrica:227` `AJUSTE_FABRICA:236` `lockPtr:273` `startGame:274` `continuaTexto:298`
 
-## js/juego/ciclo-aire.js — 18 KB, 259 líneas
+## js/juego/ciclo-aire.js — 18 KB, 271 líneas
 _la llama startGame antes de que la mochila se cargue; el alijo y la bolsa perdida se conservan aunque se parta_
-`cicloEmpezar:17` `cicloGuardar:26` `mochilaPoner:38` `mochilaCantidad:39` `RADIO_NIVEL:42` `radioAire:44` `cicloSalir:59` `cicloLlegar:65` `caerEnCombate:74` `segundoAliento:83` `soltarBolsa:93` `recogerBolsa:114` `reaparecer:138` `columnaLuz:148` `BALIZA_XZ:157` `updBaliza:167` `BOLSA:174` `ponerBolsa:183` `hudAire:200` `updCiclo:226`
+`cicloEmpezar:17` `cicloGuardar:26` `mochilaPoner:38` `mochilaCantidad:39` `RADIO_NIVEL:42` `radioAire:44` `dotacion:60` `cicloSalir:70` `cicloLlegar:77` `caerEnCombate:86` `segundoAliento:95` `soltarBolsa:105` `recogerBolsa:126` `reaparecer:150` `columnaLuz:160` `BALIZA_XZ:169` `updBaliza:179` `BOLSA:186` `ponerBolsa:195` `hudAire:212` `updCiclo:238`
 
 ## js/juego/compresores.js — 2 KB, 31 líneas
 _un cuadro, en la superficie (lo llama updCiclo)_
@@ -1313,6 +1323,10 @@ _textura de fierro oxidado y rayado, con restos de pintura ocre_
 ## js/juego/saqueo-bandeja.js — 6 KB, 116 líneas
 _cosas: {id: cantidad}. busca: parte tapado y se descubre de a una_
 `crearBandeja:7` `abrirMueble:35` `BULTOS:43` `bultoNuevo:47` `bultoPide:56` `bultoManda:66` `bultosRed:74` `bultoLlega:87` `bultoCerca:98` `bultoQuitar:104` `bultoDejar:108`
+
+## js/juego/botin-vista.js — 12 KB, 187 líneas
+_la malla de un modelo: null mientras no está. Se abre uno por cuadro, para que llegar a una tienda no dé un ti_
+`SUV:5` `sueloRed:13` `sueloArchivo:17` `sueloForma:24` `sueloAbre:29` `sueloAcuesta:38` `sueloMalla:43` `sueloReparte:55` `updSuelo:83` `sueloCerca:115` `sueloPide:132` `sueloLlega:141` `sueloSeguido:148` `SUE_BORDE:160` `sueloMarca:164` `sueloSale:170` `sueloVuela:177`
 
 ## js/juego/noche-vista.js — 3 KB, 45 líneas
 _callado: se entró con el evento ya andando_
@@ -1549,19 +1563,19 @@ _calco dibujado una vez. pinta(k, azar): k es el lienzo de 512 × 512_
 _esqueleto: un grupo por hueso, en su origen de reposo y colgando de su padre_
 `RUBEN:10`
 
-## js/juego/ciclo-red.js — 8 KB, 143 líneas
+## js/juego/ciclo-red.js — 8 KB, 144 líneas
 _la tecla del filtro; al lado de un caído también sirven E y la cruceta arriba del mando, que son las de usar_
-`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:138` `alijoRed:142`
+`CIC:5` `cicloAvisa:9` `cicloAdjuntar:10` `redEscena:15` `redCaidas:25` `cicloCerca:32` `curables:45` `reanimaA:52` `pasaA:60` `munPasa:71` `pasaSuceso:81` `cicloSuceso:97` `alijoPide:139` `alijoRed:143`
 
 ## js/juego/duelo-vista.js — 4 KB, 66 líneas
 _marcador: la marca de uno y la del otro, con un tramo por ronda ganada_
 `DUV:5` `dueloEntrar:6` `dueloEstado:26` `dueloRonda:34` `dueloToma:46` `dueloVista:58`
 
-## js/juego/misiones-red.js — 4 KB, 74 líneas
+## js/juego/misiones-red.js — 4 KB, 75 líneas
 _el servidor aceptó: el minijuego corre en este PC y se le avisa cómo terminó_
-`misionPide:6` `redMisiones:10` `misionSuceso:40` `misionJuego:60` `updMisionesRed:65`
+`misionPide:6` `redMisiones:10` `misionSuceso:41` `misionJuego:61` `updMisionesRed:66`
 
-## js/core/escenas.js — 18 KB, 503 líneas
+## js/core/escenas.js — 17 KB, 501 líneas
 _Proteger mapas compartidos de entorno y PBR globales contra dispose accidental_
 `SHARED_TEXTURE_KEYS:15` `protectTexture:25` `protectPBRBundle:28` `registerGlobalSharedTextures:38` `disposeSceneResources:51` `applyAtmosphere:77` `attachActorsTo:102` `normalizeId:115` `register:120` `unregister:152` `resolveList:162` `getColliders:166` `queryBoxes:170` `getInteractables:185` `persistState:189` `runWithFade:204` `switchImmediate:228` `go:251` `respawn:259` `update:269` `addMetroCollider:332` `block:343` `buildMetroOnce:369`
 
