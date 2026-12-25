@@ -115,27 +115,26 @@ function sudarioGolpe(e,dmg,kb,zona,j){
 
 /* ---- marcas (ZA) ---- */
 {
-  const {add,mesh,kill,hit,pd,G,Y,banda}=ZA._;
-  // mano larga: solo la marca
-  ZA.garfio=(e,o)=>{const B=banda(o,0xd8e0b0);return add({step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
-  // dedos: dos barras opuestas que dan la vuelta entera, a la altura que hay que saltar
+  const {add,hit,pd}=ZA._;
+  // mano larga: las uñas van abriendo surcos hasta donde alcanza
+  ZA.garfio=(e,o)=>{const S=avpBanda({...o,piel:"rasgo"});return add({step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);if(this.t<o.wind)return true;S.pega();return false;},end(){S.fin();}});};
+  // dedos: dos filas de gravilla opuestas, una bajo cada mano, que dan la vuelta entera y hay que saltar
   ZA.dedos=(e,o)=>{
-    const D=mesh(G.disc,0xd8e0b0,0.1),R=mesh(G.ring,0xd8e0b0,0.3,true),M=[mesh(G.box,0xe6ecc4,0.3,true),mesh(G.box,0xe6ecc4,0.3,true)],ya=new Set();let antes=0;
-    for(const m of [D,R]){m.position.set(o.x,Y,o.z);m.scale.setScalar(o.r);}
-    const barra=a=>M.forEach((m,i)=>{const b=a+i*Math.PI;m.scale.set(o.r,0.08,0.08);m.position.set(o.x+Math.cos(b)*o.r/2,o.salta*0.8,o.z+Math.sin(b)*o.r/2);m.rotation.y=-b;});barra(o.a0);
+    const S=avpCirculo({x:o.x,z:o.z,r:o.r,piel:"rasgo"}),M=[0,1].map(()=>avpFila({alto:o.salta*0.8,piel:"rasgo"})),ya=new Set();let antes=0;
+    const barra=(a,f)=>M.forEach((m,i)=>m.paso(o.x,o.z,a+i*Math.PI,o.r,f));
     return add({step(){
       if(!enemies.includes(e))return false;
       const u=(this.t-o.wind)/o.dura;
-      if(u<0){const k=this.t/o.wind;D.material.opacity=0.06+0.26*k;R.material.opacity=0.2+0.6*k;for(const m of M)m.material.opacity=0.1+0.6*k;return true;}
-      const va=ariSuave(u)*6.2832;barra(o.a0+va); // cada barra barre media circunferencia antes de llegar donde empezó la otra
+      if(u<0){const k=this.t/o.wind;S.paso(k);barra(o.a0,k*0.6);return true;}
+      const va=ariSuave(u)*6.2832;S.paso(1);barra(o.a0+va,1); // cada barra barre media circunferencia antes de llegar donde empezó la otra
       if(u<=1.05)for(const j of players){
         const st=j.st;if(ya.has(j)||pd(j,o.x,o.z)>o.r||st.y>o.salta||st.agT>0)continue;
         const q=((Math.atan2(st.z-o.z,st.x-o.x)-o.a0)%Math.PI+Math.PI)%Math.PI,pasa=[q,q+Math.PI].some(v=>v>=antes-0.1&&v<=va+0.1);
         if(!pasa||!hit(o.dmg,j,o.x,o.z))continue;
         ya.add(j);const a=Math.atan2(st.z-o.z,st.x-o.x);st.vx+=Math.cos(a+0.7)*o.push;st.vz+=Math.sin(a+0.7)*o.push;if(st.hp>0)st.vy=Math.max(st.vy,4);
       }
-      antes=va;D.material.opacity*=0.92;R.material.opacity*=0.95;return u<1.05;
-    },end(){for(const m of [D,R,...M])kill(m);}});
+      antes=va;return u<1.05;
+    },end(){for(const m of [S,...M])m.fin();}});
   };
 }
 
@@ -162,7 +161,7 @@ function sudEmpieza(e,k,j){
   else if(k==="llora"){a.llora=true;a.dos=0;sudPoner(e,"inhala");}
   else{const C=SUD.dedos;ZA.dedos(e,{x:e.x,z:e.z,a0:ang+Math.PI/2,r:C.radio,wind:C.aviso,dura:C.dura,salta:C.salta,push:C.empuje,dmg:ariDano(e,C.dano)});sudPoner(e,"barre");}
 }
-function sudCoro(e,alto){const a=e.sud,C=SUD.coro;a.alto=alto;a.llora=false;ZA.rayo(e,{alto,wind:C.aviso,dur:C.dura,sweep:C.abre,len:C.alcance,dmg:ariDano(e,C.dano),col:alto?0xc8d84a:0x7ab8c8,mudo:true});sudPoner(e,"inhala");}
+function sudCoro(e,alto){const a=e.sud,C=SUD.coro;a.alto=alto;a.llora=false;ZA.rayo(e,{alto,wind:C.aviso,dur:C.dura,sweep:C.abre,len:C.alcance,dmg:ariDano(e,C.dano),col:alto?0xd6cfb4:0xa9b2ac,mudo:true});sudPoner(e,"inhala");}
 function sudAgarra(e){
   const a=e.sud,C=SUD.mano,c=Math.cos(a.dir),s=Math.sin(a.dir);
   return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;

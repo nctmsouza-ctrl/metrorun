@@ -39,7 +39,7 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Jugar con el HUD nuevo, «La línea», y decir si se lee bien en plena pelea (`docs/arte-y-sonido.md`).
 - Corregir la visión (`docs/vision.md`).
 - La estación final y los jefes del Templo (lo está pensando).
-- Pelear con El Ariete sin marcas pintadas (`?jefe=ariete`): ¿el piso que se rompe avisa bien? Si le gusta, sigue el resto de los jefes, las bestias y las criaturas (lista en `enemigos.md`).
+- Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una? Faltan los ataques propios de El Ahogado y El Tendido (`enemigos.md`).
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

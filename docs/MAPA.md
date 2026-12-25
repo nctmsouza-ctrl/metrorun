@@ -857,17 +857,21 @@ _dos huesos con las direcciones dadas en el marco del padre. sg: 1 brazo (codo),
 ## js/juego/enemigos-motor.js — 1 KB, 21 líneas
 `Z_MEDIDA:5` `zAnimate:9` `zCorpse:16` `updCorpses:20`
 
-## js/juego/zataques.js — 8 KB, 122 líneas
+## js/juego/zataques.js — 8 KB, 112 líneas
 _bordes blandos para un cilindro de luz: se apaga donde la superficie queda de canto, así se ve como un haz y n_
-`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:70` `later:108` `update:111` `clear:113` `busy:114`
+`hazBlando:10` `mesh:29` `kill:30` `marker:31` `hit:43` `SEEN:44` `hint:45` `add:46` `onda:49` `rayo:67` `later:98` `update:101` `clear:103` `busy:104`
 
 ## js/juego/particulas.js — 5 KB, 66 líneas
 _qué es, según su color: cálido y brillante, chispa; con color y oscuro, gota (sangre, barro, óxido); lo gris, _
 `PARTN:6` `pTipo:11` `puff:41` `partLuz:55` `updParts:57`
 
-## js/juego/avisos-piso.js — 15 KB, 132 líneas
-_distancia al canto de la placa más cercana y número de la placa_
-`AVPQ:10` `AVP_NADA:11` `AVPS:12` `avpCirculo:13` `avpBanda:14` `avpMedia:15` `AVP_FS:17` `AVP_VS:25` `AVP_VS_BORDE:26` `AVP_FIN:27` `avpMat:28` `AVP_PISO:30` `AVP_BORDE:43` `avpArma:46` `avpAlto:53` `avpNueva:59` `avpOla:86` `avpPiedra:95` `avpCalienta:97` `avpPaso:99` `avpZonaPaso:108` `avpOlaPaso:125`
+## js/juego/avisos-piso.js — 17 KB, 143 líneas
+_ruido y placas de pavimento quebrado; los usan también las bestias del Templo (bestias-marcas.js)_
+`AVPQ:12` `AVP_NADA:13` `AVPS:14` `avpCirculo:15` `avpBanda:16` `avpMedia:17` `AVP_RUIDO:20` `AVP_FS:25` `AVP_VS:28` `AVP_VS_BORDE:29` `AVP_FIN:30` `avpMat:31` `AVP_PISO:33` `AVP_BORDE:46` `avpRoca:50` `avpArma:53` `avpAlto:60` `avpNueva:66` `avpOla:93` `avpFila:102` `avpPiedra:104` `avpCalienta:106` `avpPaso:108` `avpZonaPaso:117` `avpOlaPaso:134`
+
+## js/juego/avisos-piso-pieles.js — 6 KB, 50 líneas
+_zarpazos de cuatro uñas: M, el grupo; dentro de él, surcos finos y picados_
+`AVP_AGUA:7` `AVP_RASGO:18` `AVP_NIEBLA:28` `AVP_PIEL:31`
 
 ## js/core/audio.js — 19 KB, 352 líneas
 _1. Lluvia urbana (superficie; se apaga bajo tierra y se atenúa en interiores)_
@@ -1051,7 +1055,7 @@ _una tecla: devuelve "bien", "roce" (error perdonado), "gana" o "falla"; null si
 _pisos de la torre: MT viene de js/mundo/maipu-pajaritos-mision.js_
 `AVZ_:6` `avzEsconde:9` `nuevaAvanzada:16` `avzBateria:28` `avzVanoOcupado:34` `avzCaja:39` `avzDespertar:44` `avanzadaUsar:47` `avanzadaSuelta:83` `avzTermina:90` `avzDesenchufa:115` `avzAscCaja:128` `avzAscPaso:132` `avzOla:147` `avzRuta:163` `avzGuiar:174` `avanzadaPaso:189` `LUZ_:230` `avzVoto:233` `votoGana:240` `avzCuenta:246` `avzVotoPaso:251` `avzCasa:253` `avzRuido:261` `avzLlama:273` `avzJefe:274` `avanzadaCalmar:283` `avanzadaEncender:293` `avanzadaSegura:300`
 
-## js/juego/jefe-fases.js — 7 KB, 94 líneas
+## js/juego/jefe-fases.js — 6 KB, 92 líneas
 _en qué fase va según su vida: 1, 2 o 3_
 `JEF:22` `jefSigue:31` `jefCadena:38` `jefOtro:46` `jefPiso:51` `jefRacimo:53` `jefSuelo:57`
 
@@ -1067,9 +1071,9 @@ _agarre: solo la marca_
 _cosa sólida que sale del suelo. partes: [color, x, y, z, ancho, alto, fondo, giro en z]; se arma acostada en e_
 `ariVaria:95` `ariVariante:96` `ariPuertas:103` `ariRemata:125` `ariCornea:130`
 
-## js/juego/jefe-sudario.js — 20 KB, 269 líneas
+## js/juego/jefe-sudario.js — 19 KB, 268 líneas
 _cuántas veces más filtro se gasta en ese punto (aire.js)_
-`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:54` `sudCabe:56` `sudLugar:58` `sudarioLlega:64` `sudarioNace:67` `sudarioModelo:73` `sudarioPrepara:74` `sudPoner:78` `SUD_CARA:83` `SUD_PUNTOS:84` `sudFrente:86` `sudarioApunta:87` `sudarioParte:100` `sudarioGolpe:108` `sudAislado:146` `sudElige:147` `sudEmpieza:157` `sudCoro:165` `sudAgarra:166` `sudLleva:173` `sudSuelta:177` `sudReaparece:186` `sudarioPiensa:191` `sudarioVer:250` `sudarioRecibe:260`
+`SUD:22` `SUD_ACC:23` `SUD_SOLO:24` `sudarioAire:30` `sudarioNoche:43` `AVZ_PRUEBA_SUD:54` `sudCabe:56` `sudLugar:58` `sudarioLlega:64` `sudarioNace:67` `sudarioModelo:73` `sudarioPrepara:74` `sudPoner:78` `SUD_CARA:83` `SUD_PUNTOS:84` `sudFrente:86` `sudarioApunta:87` `sudarioParte:100` `sudarioGolpe:108` `sudAislado:145` `sudElige:146` `sudEmpieza:156` `sudCoro:164` `sudAgarra:165` `sudLleva:172` `sudSuelta:176` `sudReaparece:185` `sudarioPiensa:190` `sudarioVer:249` `sudarioRecibe:259`
 
 ## js/juego/jefe-tendido.js — 35 KB, 447 líneas
 _el poniente es de casas bajas sin azotea: ronda los edificios al norte de la plaza y de la torre médica_
@@ -1451,9 +1455,9 @@ _varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dó
 _el modelo trae a los diez en fila: se parte en diez mallas por nivel de detalle, que comparten textura y hueso_
 `GENTE:5` `genteTrae:10` `genteUna:25` `genteEnOla:36`
 
-## js/juego/pesadillas-horapunta-vista.js — 15 KB, 131 líneas
+## js/juego/pesadillas-horapunta-vista.js — 17 KB, 134 líneas
 _en reposo: marea lenta, la gente que se asoma y braceos sueltos_
-`horaRompe:48` `HMA:51` `horaMarcasArma:52` `horaMarcas:57` `HOLA:71` `horaOlaArma:72` `horaOla:77` `horaCuadro:89` `HVI:104` `horaViento:105` `horaHojas:106` `horaApunta:128`
+`horaRompe:48` `HMA:51` `HMA_FS:52` `horaMarcasArma:54` `horaMarcas:58` `HOLA:74` `horaOlaArma:75` `horaOla:80` `horaCuadro:92` `HVI:107` `horaViento:108` `horaHojas:109` `horaApunta:131`
 
 ## js/juego/humanos-vista.js — 8 KB, 108 líneas
 _trazadoras y llamaradas: pocas a la vez, de una reserva_
@@ -1547,9 +1551,9 @@ _al lado de ella gana sobre lo que haya para saquear: el punto va con uno_
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_
 `SEN:6` `SEN_CABLE:9` `senalEmpezar:19` `SEN_PRUEBAS:25` `senHace:26` `senRed:30` `SEN_ROTA:34` `senSuceso:35` `senCoro:58` `senSuena:60` `SEN_VOTO:67` `senVotoPanel:71` `senalInstalar:80` `SEN_MOCHILA:95` `senArma:96` `senFlechas:119` `senCalleArma:127` `senCalleVe:144` `senElisa:152` `senCorro:164` `SEN_AIRE:171` `senCargas:174` `senCargaVe:183` `updSenal:191`
 
-## js/juego/bestias-marcas.js — 18 KB, 145 líneas
-_onda de polvo y piedra que corre por el suelo; no se mete dentro de los edificios_
-`BEQ:6` `BMR:7` `BES_VS:12` `BES_FS:14` `besTabla:32` `besHueso:38` `besMarcas:44` `besPolvo:65` `besPolvoA:69` `besVuela:70` `besClava:75` `besPuas:76` `besPeligro:85` `besQuita:92` `besVive:94` `besCir:111` `besDibuja:112` `besHoja:125` `besPeligros:134` `besMarcasPaso:135`
+## js/juego/bestias-marcas.js — 21 KB, 170 líneas
+_q: 0 el suelo se quiebra en redondo · 1 grieta larga · 2 soplido en abanico · 3 sombra de un pie que viene baj_
+`BEQ:7` `BMR:8` `BES_VS:13` `BES_FS:15` `besTabla:47` `besHueso:53` `besMarcas:59` `besPolvo:81` `besPolvoA:85` `besVuela:86` `besClava:91` `besPuas:92` `besPeligro:101` `besQuita:108` `besVive:110` `besCir:128` `besDibuja:130` `besLosas:143` `besHoja:150` `besPeligros:159` `besMarcasPaso:160`
 
 ## js/juego/bestias-sonido.js — 6 KB, 68 líneas
 _varias gargantas a la vez, que se quiebran_
@@ -1634,9 +1638,9 @@ _cuáles se ven lo decide tableroMuestra (tablero.js); aquí, en qué orden y el
 _las filas que faltan se ven cerradas; el bolsillo, en la esquina de abajo_
 `RAN:8` `icono:23` `caja:31` `pieza:32` `piezaOtra:42` `dibujarBandeja:52` `ranura:64` `dibujar:75` `marcar:105` `DATOS:121` `DATOS_CH:122` `comparar:123` `fichar:141` `ayuda:165` `avisar:175` `pasar:177` `tomarTodo:190` `usar:197` `dejar:204` `ordenar:211` `tomar:212` `suelta:213` `girar:214` `poner:222` `arrastrar:255` `fabricar:303` `cursorEn:306` `mover:314` `aceptar:347` `FLECHAS:360` `mando:379`
 
-## js/core/bucle.js — 7 KB, 146 líneas
+## js/core/bucle.js — 8 KB, 147 líneas
 _bandeja: lo que se abre al lado (mueble, bulto o alijo); con ella el mundo no se detiene_
-`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:71` `prepararRefugio:78` `frame:94`
+`saveSession:8` `openBackpack:21` `closeBackpack:31` `compilarEn:71` `prepararRefugio:79` `frame:95`
 
 ## js/juego/probador.js — 3 KB, 41 líneas
 `PROB_VOC:6` `probadorEntrar:7` `probadorPone:17`

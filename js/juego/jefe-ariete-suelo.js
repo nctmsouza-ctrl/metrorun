@@ -112,7 +112,7 @@ Object.assign(ARI_SIGUE,{
   cornea(e,dt,j,R){const a=e.ari;ariEncara(e,a.dir,6,dt);if(a.t>=ARI.cornada.aviso/R)arietePoner(e,"recupera");},
   remata(e,dt,j,R){
     const a=e.ari;ariEncara(e,a.dir,5,dt);if(a.t<ARI.remata.aviso/R)return;
-    ZA.onda(a.gx,a.gz,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),losa:1,h:0.7});arietePoner(e,"recupera");
+    ZA.onda(a.gx,a.gz,{max:ARI.onda.max,v:ARI.onda.v,dmg:ariDano(e,ARI.onda.dano),h:0.7});arietePoner(e,"recupera");
   },
   rieles(e,dt,j,R){const a=e.ari,C=ARI.rieles;ariEncara(e,a.dir,5,dt);if(a.t>=C.aviso/R+C.entre)arietePoner(e,"recupera");},
   puertas(e,dt,j,R){

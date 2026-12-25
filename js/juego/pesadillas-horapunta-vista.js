@@ -47,22 +47,25 @@ let _hoH=null;const horaHalo=()=>{if(_hoH)return _hoH;const c=mkCanvas(64,64),x=
 const _hoV=new THREE.Vector3();
 function horaRompe(e,o){o.updateWorldMatrix(true,false);_hoV.setFromMatrixPosition(o.matrixWorld);puff(_hoV.x,_hoV.y,_hoV.z,40,0xffd9a0,7,3,9,0.7);puff(_hoV.x,_hoV.y,_hoV.z,20,0x9fb0b4,5,3,11,1);pesOye(e,"luzrota",1.6);st.shake=Math.max(st.shake||0,0.35);}
 
-/* ---- marcas en el suelo: el pasillo de luz que deja la ola al abrirse y los anillos de las palmas ---- */
-const HMA={luz:null,anillos:[]};
+/* ---- lo que hace el suelo ---- la luz de su frente que se cuela por el hueco cuando la ola se abre, la cresta de las palmas y lo que tiembla donde va a caer la mano (avisos-piso.js) ---- */
+const HMA={luz:null};
+const HMA_FS=`uniform float o,t;varying vec2 v;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec2 p){vec2 i=floor(p),w=fract(p);w=w*w*(3.-2.*w);return mix(mix(h(i),h(i+vec2(1,0)),w.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),w.x),w.y);}
+void main(){float q=abs(v.x*2.-1.),l=1.-v.y,g=n(vec2(v.x*7.,l*26.+t*5.))*.6+n(vec2(v.x*17.,l*60.+t*9.))*.4,a=smoothstep(1.,.58,q+(g-.5)*.22)*(.55+.55*g)*smoothstep(0.,.05,l)*smoothstep(1.,.55,l);gl_FragColor=vec4(vec3(1.,.80,.56)*a*o,1.);}`;
 function horaMarcasArma(){
-  const mat=(col,op)=>new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
-  const L=PES_T.horapunta;HMA.luz=new THREE.Mesh(new THREE.PlaneGeometry(L.pasillo*2-0.3,L.olaLargo).rotateX(-Math.PI/2),mat(0xffb45c,0.2));HMA.anillos=[0,1].map(()=>new THREE.Mesh(new THREE.RingGeometry(0.94,1,64).rotateX(-Math.PI/2),mat(0xffc98a,0.6)));
-  for(const m of [HMA.luz,...HMA.anillos]){m.visible=false;scene.add(m);}
+  const L=PES_T.horapunta,m=HMA.luz=new THREE.Mesh(new THREE.PlaneGeometry(L.pasillo*2,L.olaLargo).rotateX(-Math.PI/2),new THREE.ShaderMaterial({uniforms:{o:{value:0},t:{value:0}},vertexShader:"varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:HMA_FS,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+  m.visible=false;scene.add(m);
 }
 function horaMarcas(e,t){
-  const a=e.pes,C=PES_T.horapunta,va=a.acc==="trueno"||a.acc==="trueno2"||a.acc==="ola";
-  if(va&&horVar(a)===2){const [x,z]=horMundo(e,C.olaLargo/2+2,0),m=HMA.luz;m.visible=true;m.position.set(x,groundYAt(x,z,e.y)+0.07,z);m.rotation.y=e.g.rotation.y;m.material.opacity=0.24*Math.min(1,a.t/0.5)*(0.85+0.15*Math.sin(t*19));}
-  if(a.acc!=="palmas")return;const [x,z]=horMundo(e,HOR_PALMA,0),y=groundYAt(x,z,e.y)+0.1;
+  const a=e.pes,C=PES_T.horapunta,m=e.zm,va=a.acc==="trueno"||a.acc==="trueno2"||a.acc==="ola";
+  if(va&&horVar(a)===2){const [x,z]=horMundo(e,C.olaLargo/2+2,0),l=HMA.luz,u=l.material.uniforms;l.visible=true;l.position.set(x,groundYAt(x,z,e.y)+0.07,z);l.rotation.y=e.g.rotation.y;u.t.value=t%500;u.o.value=0.26*Math.min(1,a.t/0.5)*(0.88+0.12*Math.sin(t*19));}
+  if(m.senN!==a.n&&a.acc==="barre"){m.senN=a.n;const [x,z]=horMundo(e,0,0),[x1,z1]=horMundo(e,1,0);const S=avpMedia({x,z,y:e.y,r:C.barreLargo,a:Math.atan2(z1-z,x1-x),piel:"rasgo"}),n=a.n;ZA._.add({step(){const b=e.pes;if(!enemies.includes(e)||b.n!==n)return false;S.paso(b.t/C.barre);if(b.t<C.barre)return true;S.pega();return false;},end(){S.fin();}});}
+  if(a.acc==="alza"&&a.t>=C.alza*0.7&&m.palmaN!==a.n){m.palmaN=a.n;const [,p,q,h]=horLugar(a.x[0]),[x,z]=horMundo(e,p,q),S=avpCirculo({x,z,y:e.y+h,r:C.palma,cae:1}),n=a.n;
+    ZA._.add({step(){const b=e.pes,T=C.alza*0.3+C.pega,s=b.acc==="alza"?b.t-C.alza*0.7:b.acc==="manotazo"?C.alza*0.3+b.t:-1;if(!enemies.includes(e)||s<0||b.n>n+1)return false;S.paso(s/T);if(s<T)return true;S.pega();return false;},end(){S.fin();}});}
+  if(a.acc!=="palmas")return;const [x,z]=horMundo(e,HOR_PALMA,0),y=groundYAt(x,z,e.y);
   for(let i=0;i<(horFuria(a)?2:1);i++){
-    const r=horAnillo(C,a.t,i),m=HMA.anillos[i],d=Math.abs(Math.hypot(st.x-x,st.z-z)-r);if(r<0||r>C.anilloLargo)continue;
-    if(e.zm.palN!==a.n*2+i){e.zm.palN=a.n*2+i;puff(x,y+0.3,z,50,0x6a6056,9,4,3,1.3);arieteOye("boom",x,z,1.7);st.shake=Math.max(st.shake||0,0.8*clamp(1.2-Math.hypot(st.x-x,st.z-z)/24,0,1));}
-    m.visible=true;m.position.set(x,y,z);m.scale.setScalar(Math.max(0.1,r));m.material.opacity=0.65*(1-r/C.anilloLargo*0.6);
-    for(let k=0;k<3;k++){const g=Math.random()*6.283;puff(x+Math.cos(g)*r,y+0.15,z+Math.sin(g)*r,2,0x6a6056,2,1.8,1.5,0.7);}
+    const r=horAnillo(C,a.t,i),d=Math.abs(Math.hypot(st.x-x,st.z-z)-r);if(r<0||r>C.anilloLargo)continue;
+    if(m.palN!==a.n*2+i){m.palN=a.n*2+i;puff(x,y+0.3,z,50,0x6a6056,9,4,3,1.3);arieteOye("boom",x,z,1.7);st.shake=Math.max(st.shake||0,0.8*clamp(1.2-Math.hypot(st.x-x,st.z-z)/24,0,1));
+      const S=avpOla({x,z,y,alto:C.anilloAlto}),n=a.n;ZA._.add({step(){const q=horAnillo(C,e.pes.t,i);if(!enemies.includes(e)||e.pes.n!==n||q>C.anilloLargo)return false;S.paso(Math.max(0.1,q),1-q/C.anilloLargo*0.6);return true;},end(){S.fin();}});}
     st.shake=Math.max(st.shake||0,0.3*clamp(1-d/5,0,1));
   }
 }
@@ -87,7 +90,7 @@ function horaOla(e,dt){
 }
 // cada cuadro, aunque ella quede a la espalda: ola, viento que corre hacia su boca, temblor y murmullo
 function horaCuadro(dt){
-  if(!started)return;if(!HOLA.L){horaOlaArma();horaMarcasArma();return;}let hay=false;HMA.luz.visible=HMA.anillos[0].visible=HMA.anillos[1].visible=false;
+  if(!started)return;if(!HOLA.L){horaOlaArma();horaMarcasArma();return;}let hay=false;HMA.luz.visible=false;
   for(const e of enemies){
     if(e.jx!=="horapunta"||e.g.visible===false||!(dt>0))continue;const a=e.pes,d=Math.hypot(st.x-e.x,st.z-e.z),m=e.zm,t=performance.now()/1000;
     horaMarcas(e,t);if(a.acc==="ola"){hay=true;horaOla(e,dt);}

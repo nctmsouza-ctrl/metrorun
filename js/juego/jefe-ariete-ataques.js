@@ -128,7 +128,7 @@ const ARI_SIGUE={
     const a=e.ari,C=ARI.salto,o=a.o,p=ariVuelo(o,a.t/o.dura);e.x=p.x;e.z=p.z;e.air=p.air;
     if(a.t<o.dura)return;
     e.air=o.y>0.4?o.y:0;
-    ZA.onda(o.x,o.z,{max:C.onda.max,v:C.onda.v,dmg:ariDano(e,C.onda.dano),losa:1,h:1,y:e.air||undefined});
+    ZA.onda(o.x,o.z,{max:C.onda.max,v:C.onda.v,dmg:ariDano(e,C.onda.dano),h:1,y:e.air||undefined});
     const g=simRnd()*6.28;
     for(let i=0;i<C.trozos;i++){ // escombros alrededor, solo donde hay piso
       const b=g+i*6.283/C.trozos,r=4.6+simRnd()*2.4,x=o.x+Math.cos(b)*r,z=o.z+Math.sin(b)*r;
