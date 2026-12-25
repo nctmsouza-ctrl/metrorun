@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/kim-vista.js — el casillero de Kim: el puesto de runner que Rubén nunca le quiso dar. Está en PM-01 desde el primer día, a su espalda, cerrado y sin una mota de polvo.
-   Si alguien lo mira, Rubén corta. Lo abre él mismo al final de «Último turno» (conductor-boca-vista.js) y así queda: adentro hay un chaleco de runner que nunca le entregó.
+   Si alguien lo mira, Rubén corta. Lo abre él mismo al final de «Último turno» (conductor-boca-vista.js) y así queda: adentro están los papeles en que ella le pedía salir, cada uno con su NO, y el último, que él no alcanzó a contestar.
    Qué fue de ella no se cuenta nunca (docs/refugio-y-campana.md).
    Solo navegador. Script clásico: va después de linea-vista.js. */
 "use strict";
@@ -10,7 +10,7 @@ function kimInstalar(){ // una vez, al crear las escenas
   // la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero
   const P=KIMV.puerta=new THREE.Group(),bx=-Q.w/2+0.025,bz=Q.d/2;P.position.set(bx,0,bz);g.add(P);
   const mete=(S,geo,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=o.receiveShadow=true;S.add(o);return o;},pon=(geo,m,x,y,z,rx,rz)=>mete(P,geo,m,x-bx,y,z-bz,rx,rz),caja=(a,b,c)=>new THREE.BoxGeometry(a,b,c);
-  for(const s of [-1,1])mete(g,caja(0.02,Q.h,Q.d),ch,s*(Q.w/2-0.01),Q.h/2,0);for(const y of [0.03,Q.h-0.01])mete(g,caja(Q.w,0.02,Q.d),ch,0,y,0);mete(g,caja(Q.w,Q.h,0.02),ch,0,Q.h/2,-Q.d/2+0.01);mete(g,caja(Q.w,0.06,0.02),ch,0,0.03,Q.d/2-0.01);kimChaleco(g,mete);
+  for(const s of [-1,1])mete(g,caja(0.02,Q.h,Q.d),ch,s*(Q.w/2-0.01),Q.h/2,0);for(const y of [0.03,Q.h-0.01])mete(g,caja(Q.w,0.02,Q.d),ch,0,y,0);mete(g,caja(Q.w,Q.h,0.02),ch,0,Q.h/2,-Q.d/2+0.01);mete(g,caja(Q.w,0.06,0.02),ch,0,0.03,Q.d/2-0.01);kimPapeles(g,mete);
   pon(cajaBisel(Q.w-0.05,Q.h-0.12,0.025),ch,0,Q.h/2+0.02,Q.d/2+0.008);
   for(const y0 of [1.6,0.22])for(let i=0;i<4;i++)pon(caja(0.24,0.012,0.01),os,0,y0+i*0.032,Q.d/2+0.022);
   // candado
@@ -23,23 +23,25 @@ function kimInstalar(){ // una vez, al crear las escenas
   g.position.set(Q.x,Q.y,Q.z);g.rotation.y=Q.giro;escenas.metroScene.add(g);
   escenas.get("metro-pm01").interactables.push({x:Q.x-0.75,y:Q.y+0.3,z:Q.z,r:0.95,height:2.2,propia:true,txt:"MIRAR EL CASILLERO",fn:kimMira});
 }
-// el chaleco que le tenía listo: colgado, sin una arruga, con su nombre en la cinta del pecho
-function kimChaleco(g,mete){
-  const tela=new THREE.MeshStandardMaterial({color:0xc4551c,roughness:0.85}),cinta=new THREE.MeshStandardMaterial({color:0xd8dccb,roughness:0.35,metalness:0.3,emissive:0x33352c,emissiveIntensity:0.6}),os=conMat(0x23272a),fi=conMat(0x9aa0a0);
-  const s=new THREE.Shape();s.moveTo(-0.15,0);s.lineTo(0.15,0);s.lineTo(0.155,0.3);s.quadraticCurveTo(0.12,0.36,0.135,0.5);s.lineTo(0.06,0.535);s.quadraticCurveTo(0,0.4,-0.06,0.535);s.lineTo(-0.135,0.5);s.quadraticCurveTo(-0.12,0.36,-0.155,0.3);s.closePath();
-  const q=new THREE.ExtrudeGeometry(s,{depth:0.07,bevelEnabled:true,bevelThickness:0.018,bevelSize:0.012,bevelSegments:3,curveSegments:10});
-  mete(g,q,tela,0,0.98,-0.03);mete(g,new THREE.BoxGeometry(0.33,0.035,0.112),cinta,0,1.1,0.005);mete(g,new THREE.BoxGeometry(0.33,0.035,0.112),cinta,0,1.2,0.005);
-  for(const x of [-0.095,0.095])mete(g,new THREE.BoxGeometry(0.035,0.3,0.112),cinta,x,1.36,0.005);mete(g,new THREE.BoxGeometry(0.008,0.44,0.114),os,0,1.2,0.005);
-  const c=mkCanvas(128,48),k=c.getContext("2d");k.fillStyle="#d8cba2";k.fillRect(0,0,128,48);k.fillStyle="#1d2a44";k.font="700 36px 'Segoe Print','Bradley Hand','Comic Sans MS',cursive";k.textAlign="center";k.textBaseline="middle";k.fillText("KIM",64,26);
-  mete(g,new THREE.PlaneGeometry(0.1,0.0375),new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(c),roughness:0.9}),0.075,1.29,0.0635);
-  mete(g,new THREE.CylinderGeometry(0.008,0.008,0.42,8),fi,0,1.62,0,0,Math.PI/2);mete(g,new THREE.TorusGeometry(0.03,0.005,8,16,Math.PI*1.3),fi,0,1.59,0);mete(g,new THREE.CylinderGeometry(0.006,0.006,0.26,8),fi,0,1.53,0,0,Math.PI/2);
-  for(const x of [-0.08,0.07]){mete(g,cajaBisel(0.1,0.08,0.26),os,x,0.09,0.02);mete(g,cajaBisel(0.09,0.12,0.12),os,x,0.17,-0.05);} // las zapatillas, con los cordones sin pasar
-  const l=KIMV.luz=glow(0xffe2b0,0.55,0.7,0);l.position.set(0,1.3,0.12);g.add(l);
+// lo que hay adentro: los papeles en que ella le pedía salir, cada uno con el NO de él encima. El último no tiene respuesta. [qué dice, x, y, giro]
+const KIM_PIDE=[["Déjame salir. Ya sé\nusar el filtro.",-0.1,1.66,0.05],["Es una cuadra. Ida\ny vuelta.",0.1,1.64,-0.06],["No voy sola. Me\nllevan.",-0.105,1.52,-0.04],["¿Y mañana?",0.095,1.505,0.07],["Corro más que todos\nellos, papá.",-0.09,1.06,0.06],["¿Y el lunes?",0.105,1.075,-0.05],["Ya no soy chica.",-0.1,0.93,-0.07],["Dime que sí una vez.",0.095,0.94,0.04]];
+function kimPapeles(g,mete){
+  const hoja=(txt,w,h,x,y,rz,no,z)=>{
+    const W=384,H=Math.round(W*h/w),c=mkCanvas(W,H),k=c.getContext("2d"),R=aRand(700+Math.round((x+1)*990+y*77)),L=txt.split("\n");k.fillStyle=no?"#cfc6a6":"#ddd5b8";k.fillRect(0,0,W,H);
+    k.strokeStyle="rgba(70,100,130,.32)";k.lineWidth=2;for(let v=40;v<H;v+=36){k.beginPath();k.moveTo(0,v);k.lineTo(W,v);k.stroke();}for(let i=0;i<26;i++){k.fillStyle=`rgba(86,70,36,${R()*0.1})`;k.beginPath();k.arc(R()*W,R()*H,6+R()*46,0,6.3);k.fill();}
+    k.fillStyle="#1d2a44";let t=no?38:44;do k.font=`600 ${t}px 'Segoe Print','Bradley Hand','Ink Free','Comic Sans MS',cursive`;while(L.some(q=>k.measureText(q).width>W-44)&&--t>16);L.forEach((q,i)=>k.fillText(q,22,64+i*t*1.35));k.fillText("Kim",W-104,H-26);
+    if(no){k.strokeStyle="rgba(150,28,20,.88)";k.lineWidth=13;k.lineCap=k.lineJoin="round";const X=W*0.1+R()*50,Y=H*0.55,e=H*0.36;k.save();k.translate(X,Y);k.rotate(-0.14+R()*0.2);k.beginPath();k.moveTo(0,e);k.lineTo(4,0);k.lineTo(62,e);k.lineTo(66,-4);k.stroke();k.beginPath();k.ellipse(128,e/2,34,e/2,0.1,0,6.5);k.stroke();k.restore();}
+    const m=new THREE.CanvasTexture(c);m.colorSpace=THREE.SRGBColorSpace;m.anisotropy=8;const geo=new THREE.PlaneGeometry(w,h,6,4),P=geo.attributes.position;for(let i=0;i<P.count;i++){const u=P.getX(i)/w,v=P.getY(i)/h;P.setZ(i,0.02*Math.max(0,-v)*(0.5+Math.abs(u)));}geo.computeVertexNormals();
+    const o=mete(g,geo,new THREE.MeshStandardMaterial({map:m,roughness:0.95,emissive:0xffffff,emissiveMap:m,emissiveIntensity:0.1,side:THREE.DoubleSide}),x,y,z,0,rz);
+    const ci=mete(g,new THREE.PlaneGeometry(0.05,0.018),new THREE.MeshStandardMaterial({color:0xb8aa7c,roughness:0.6,transparent:true,opacity:0.85}),x-Math.sin(rz)*h/2,y+Math.cos(rz)*h/2,z+0.004,0,rz+0.1);ci.castShadow=false;return o;};
+  for(const [t,x,y,r] of KIM_PIDE)hoja(t,0.18,0.12,x,y,r,true,-0.215);
+  hoja("Hoy voy igual.\nVuelvo a la once.",0.26,0.19,0,1.29,-0.02,false,-0.2);
+  const l=KIMV.luz=glow(0xffe2b0,0.5,0.8,0);l.position.set(0,1.3,-0.05);g.add(l);
 }
 // la llama updBoca
 function kimPuerta(dt){const P=KIMV.puerta;if(!P)return;const a=btvAbierto()?-1.95:0;P.rotation.y+=(a-P.rotation.y)*Math.min(1,1.6*dt);KIMV.luz.material.opacity=0.22*clamp(-P.rotation.y-0.4,0,1);}
 function kimMira(){
-  if(btvAbierto()){sfx("interact");toast("UN CHALECO DE RUNNER, SIN ESTRENAR · «KIM»","#d9c9a0");return;}
+  if(btvAbierto()){sfx("interact");toast("«HOY VOY IGUAL. VUELVO A LA ONCE. KIM» · ESE NO TIENE RESPUESTA","#d9c9a0");return;}
   sfx("cruje",{v:0.35});toast("«KIM» · CERRADO CON CANDADO · NO TIENE POLVO","#d9c9a0");
   if(!KIMV.mira++)rubenDice("kim_casillero",true);
 }

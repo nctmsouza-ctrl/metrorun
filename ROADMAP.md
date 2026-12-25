@@ -19,7 +19,7 @@ Hasta llegar a 8 no se suman mapa, jefes ni sistemas nuevos (propuesto, falta el
 ## Qué hay
 Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo aprueba.
 - **Mapa:** Maipú real del Templo al Estadio, con interiores, comunidades y eventos en la calle.
-- **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). «Agua», «La línea», «El filtro prestado» y «Último turno» hechas, por jugar; sigue «La señal».
+- **Campaña nueva, en curso:** seis misiones, una por jefe, de a una (`refugio-y-campana.md`). Las seis están hechas y por jugar enteras; falta grabar las voces nuevas.
 - **Historia:** la intro «El filtro», la huida, las cinco misiones y las doce historias de «Lo pendiente». El tren queda listo y no parte: falta la estación final.
 - **Gente:** Rubén, Catalina, Nacho y don Washington en PM-01, 42 personas con cuerpo propio y conversación con Osvaldo, de Bomberos.
 - **Enemigos:** nueve Pesadillas, el escuadrón propio de City Point (cuatro más, por jugar), cinco jefes con tres fases, cuatro cacerías y las dos bestias del Templo, La Zancuda y El Portón.
@@ -43,7 +43,6 @@ Todo esto funciona, y casi todo está **por jugar**: Matías todavía no lo apru
 - Mirar y pelear con El Ahogado nuevo (`?jefe=ahogado`): se alza sobre los brazos y arrastra las piernas dentro de su propia piel; avanza a brazadas. ¿Quedó como quería?
 - Mirar y pelear con El Sudario nuevo (`?jefe=sudario`): mismo personaje, con manto que arrastra cola, costillas como dos puertas y una cara dormida bajo cada máscara. ¿Quedó como quería?
 - Mirar y pelear con El Ariete nuevo (`?jefe=ariete`): mismo personaje, con su cara calcada en las dos hojas de la frente y las manos de la multitud en la espalda. ¿Quedó como quería?
-- Pelear con las criaturas sin marcas pintadas (`?jefe=sudario`, `?jefe=ahogado`, `?jefe=tendido`, `?pesadilla=horapunta`, `?jefe=zancuda`, `?jefe=porton`): ¿se entiende a tiempo dónde pega cada una?
 - Pelear con La Zancuda y El Portón (`?jefe=zancuda`, `?jefe=porton`) y decir si son justas y si se ven bien. Después viene La Rezadora.
 - El aspecto de Elisa como Pesadilla.
 - Conversar con Osvaldo, antes de hacer a Marcela y Ximena.

@@ -556,7 +556,7 @@ function updCombat(dt){updCorpses(dt);
   const combatOn=!enRed&&(typeof escenas==="undefined"||!escenas?.active?true:!!escenas.active.combat);
   if(combatOn){
     updateNoises(dt);
-    if(!introActiva(MISR.intro)){if(!senCorre())updCamps(dt);if(!senViva()){sudarioNoche(dt);jefxNoche(dt);}}
+    if(!introActiva(MISR.intro)){if(!senCorre())updCamps(dt);if(!senViva()){sudarioNoche(dt);jefxNoche(dt);}else besNoche(dt);}
     pensarEnemigos(dt);
   }else if(enRed)updZombisRed(dt);
   if(!enRed)perrosPaso(dt);

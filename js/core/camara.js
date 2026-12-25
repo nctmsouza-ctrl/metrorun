@@ -55,7 +55,7 @@ let FP=false,fpG=true,fpVy=0,fpDip=0,fpEye=1.48,fpRoll=0;const PMIN=()=>-1.45,PM
 // arma en primera persona: el mismo modelo que lleva el cuerpo (personajes-armas.js), pegado a la cámara
 const fpArma={g:null,id:""};
 function updFpArma(dt,hv){
-  const cine=introCine(),ver=FP&&!AR.mira&&!CUERPO.bulto&&!cine; // en la cinemática se ve el cuerpo entero: los brazos de la vista sobran
+  const cine=introCine(),ver=FP&&!AR.mira&&!CUERPO.bulto&&!CUERPO.libre&&!cine; // en la cinemática se ve el cuerpo entero: los brazos de la vista sobran
   if(fpArma.id!==AR.id+prog.voc){
     if(fpArma.g)camera.remove(fpArma.g);
     fpArma.id=AR.id+prog.voc;fpArma.g=ARMAS3D.malla(AR.id);fpArma.manos=ARMAS3D.manos(AR.id,prog.voc);fpArma.g.add(fpArma.manos);fpArma.g.children.forEach(m=>{m.castShadow=false;});camera.add(fpArma.g);

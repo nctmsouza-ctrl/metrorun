@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 138 KB, 1397 líneas
+## js/config.js — 138 KB, 1402 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -941,9 +941,9 @@ _d: mano que manda (1 derecha, -1 izquierda). Ángulos de los huesos del juego: 
 _frase: lo que se dice (si falta, va el titular). Los rojos son urgentes: cortan al que esté hablando y pasan p_
 `RADIO:5` `radio:7` `radioContesta:20` `radioAbrir:26` `radioLetras:36` `updRadio:40`
 
-## js/juego/ruben-radio.js — 20 KB, 235 líneas
+## js/juego/ruben-radio.js — 21 KB, 245 líneas
 _voz: tiene video grabado (el texto es lo que se oye). Las demás esperan su audio: son las que faltan por graba_
-`RUBEN_GUION:8` `RUBEN_RADIO:142` `rubenDice:146` `rubenRadioArmar:152` `rubenHolo:159` `rubenVoz:174` `rubenRadioNueva:178` `rubenSalida:194` `rubenAsigna:196` `rubenTorreLista:208` `rubenPiso:210` `rubenJefes:217` `rubenPaso:225`
+`RUBEN_GUION:8` `RUBEN_RADIO:152` `rubenDice:156` `rubenRadioArmar:162` `rubenHolo:169` `rubenVoz:184` `rubenRadioNueva:188` `rubenSalida:204` `rubenAsigna:206` `rubenTorreLista:218` `rubenPiso:220` `rubenJefes:227` `rubenPaso:235`
 
 ## js/juego/ruben-atento.js — 10 KB, 108 líneas
 _{donde}: "al norte, a 90 metros". El Ariete no va aquí: su llegada ya la cuenta la misión de la torre (avzCont_
@@ -1245,9 +1245,9 @@ _g: lo guardado. La pelea vuelve a empezar; lo que ya había pasado de aquí no 
 _g: lo guardado. Lo que quedó a medias parte del último empalme; la pelea, desde el principio_
 `LIN_:36` `LIN_ON:37` `nuevaLinea:40` `LIN_ESCALA:52` `LIN_LEJOS:62` `linUsar:65` `linLlegan:87` `linTrae:96` `linLimpia:108` `linGolpe:110` `linLleva:117` `linCaza:136` `linPaso:143` `linCorte:164` `linPica:185` `linUne:186` `linPelea:197` `linAguanta:203` `conPruebaLinea:223` `linPaga:226`
 
-## js/juego/senal.js — 17 KB, 196 líneas
-_g: lo guardado. Quien cerró el juego arriba o en la carrera vuelve a subir, con la conexión adelantada_
-`SEN_:10` `nuevaSenal:14` `senCalle:38` `senUsar:44` `senCae:65` `senLimpia:79` `senNace:80` `senOla:82` `senDespierta:84` `senDuerme:91` `senPaso:94` `senTemplo:105` `senCarrera:135` `senGrupos:160` `senAgua:174` `conPruebaSenal:194`
+## js/juego/senal.js — 20 KB, 233 líneas
+_agu: s que se lleva aguantando con la señal ya afuera · fr: cuántas veces ha pedido más · libre: s sin nadie e_
+`SEN_:11` `nuevaSenal:17` `senCalle:41` `senUsar:47` `senCae:68` `senLimpia:82` `senNace:83` `senOla:85` `senDespierta:87` `senDuerme:92` `senLlama:97` `senGrita:105` `senPiedra:107` `senManada:113` `senPaso:121` `senTemplo:132` `senAguanta:157` `senParte:164` `senCarrera:170` `senGrupos:197` `senAgua:211` `conPruebaSenal:231`
 
 ## js/juego/caceria.js — 14 KB, 181 líneas
 _dónde puede salir cada huella; se elige una por fila, y nunca la misma dos veces seguidas_
@@ -1322,9 +1322,9 @@ _la vieron o le dispararon: se da vuelta, se levanta y ruge. Recién después at
 _avanza el cálculo unos ms; devuelve true cuando ya está_
 `BES_T:9` `BES_S:15` `besSueloPaso:18` `besDistancia:46` `besSuelo:55` `BES_RONDA:70` `BES_VUELTA:76` `besCerca:78` `BES_CAMPO:81`
 
-## js/juego/bestias.js — 15 KB, 159 líneas
+## js/juego/bestias.js — 15 KB, 166 líneas
 _cubierto: con techo encima, o parado en algo más alto que una terraza_
-`BEC:22` `BES_ZONAS:23` `BES_CEN:24` `besMueve:42` `besNace:51` `besVida:59` `besPone:60` `besSigue:62` `besRonda:63` `besAtaca:76` `besPiensa:85` `besNoche:103` `BES_CUERPO_V:112` `besGolpe:115` `besMuere:121` `besEscribe:125` `besEscribeE:133` `besEstado:140` `besVer:142` `besPrepara:148` `besRayo:150` `besMano:154`
+`BEC:22` `BES_ZONAS:23` `BES_CEN:24` `besMueve:42` `besNace:51` `besVida:59` `besPone:60` `besSigue:62` `besRonda:63` `besVa:77` `besAtaca:83` `besPiensa:92` `besNoche:110` `BES_CUERPO_V:119` `besGolpe:122` `besMuere:128` `besEscribe:132` `besEscribeE:140` `besEstado:147` `besVer:149` `besPrepara:155` `besRayo:157` `besMano:161`
 
 ## js/core/red-enemigos.js — 15 KB, 265 líneas
 _cada ataque que lanza el servidor queda anotado para que los navegadores lo repitan: [nombre, azar, a quién ap_
@@ -1623,9 +1623,9 @@ _un cable que cuelga entre dos puntos_
 _en alguna parte de Maipú un tocadiscos quedó con el disco puesto: parte arrastrado, alcanza a tomar vuelo y se_
 `LIN:5` `lineaEmpezar:9` `linHace:14` `linRed:18` `linSuceso:23` `linCancion:58` `lineaInstalar:64` `linPostura:79` `linPoses:87` `linManoEn:95` `linNachoPinta:101` `linCurva:118` `linPiezasPinta:124` `updLinea:152`
 
-## js/juego/kim-vista.js — 6 KB, 46 líneas
+## js/juego/kim-vista.js — 6 KB, 48 líneas
 _la puerta gira en su canto izquierdo; lo que va en ella se arma en las medidas del casillero_
-`KIMV:7` `kimInstalar:8` `kimChaleco:27` `kimPuerta:40` `kimMira:41`
+`KIMV:7` `kimInstalar:8` `KIM_PIDE:27` `kimPapeles:28` `kimPuerta:42` `kimMira:43`
 
 ## js/juego/conductor-boca-vista.js — 16 KB, 159 líneas
 _lo que va contando mientras camina. No se le puede hacer callar_
@@ -1639,9 +1639,9 @@ _a dónde los mandó, con qué cuento y qué encontraron. Es la lista de Rubén:
 _la radio de ella todavía guarda la orden_
 `FIL:6` `FIL_RESP:7` `filtroEmpezar:10` `filHace:15` `filRed:19` `filSuceso:22` `filRadio:40` `FIL_VOTO:43` `filVotoPanel:47` `filtroInstalar:56` `filRejaArma:68` `filBengala:76` `filArma:81` `filRespira:98` `filDeslava:103` `FIL_POSE:110` `FIL_ACC:121` `filAnima:122` `filBorra:142` `filCuerpoFuera:143` `filCae:145` `filCaidos:146` `updFiltro:150` `filLejana:178`
 
-## js/juego/senal-vista.js — 25 KB, 218 líneas
+## js/juego/senal-vista.js — 29 KB, 269 líneas
 _por dónde sube el cable: [x, y, z], de la explanada al mirador por los dos caracoles_
-`SEN:6` `SEN_CABLE:9` `senalEmpezar:19` `SEN_PRUEBAS:25` `senHace:26` `senRed:30` `SEN_ROTA:34` `senSuceso:35` `senCoro:58` `senSuena:60` `SEN_VOTO:67` `senVotoPanel:71` `senalInstalar:80` `SEN_MOCHILA:95` `senArma:96` `senFlechas:119` `senCalleArma:127` `senCalleVe:144` `senElisa:152` `senCorro:164` `SEN_AIRE:171` `senCargas:174` `senCargaVe:183` `updSenal:191`
+`SEN:7` `SEN_CABLE:10` `senalEmpezar:20` `SEN_PRUEBAS:26` `senHace:27` `senRed:31` `SEN_ROTA:35` `senSuceso:36` `senSuena:61` `senEco:67` `senTermina:72` `senPostura:82` `senPoses:86` `senDespues:95` `senTensores:102` `SEN_VOTO:116` `senVotoPanel:120` `senalInstalar:129` `SEN_MOCHILA:144` `senArma:145` `senFlechas:168` `senCalleArma:176` `senCalleVe:193` `senElisa:201` `senCorro:213` `SEN_AIRE:220` `senCargas:223` `senCargaVe:232` `updSenal:240`
 
 ## js/juego/bestias-marcas.js — 21 KB, 170 líneas
 _q: 0 el suelo se quiebra en redondo · 1 grieta larga · 2 soplido en abanico · 3 sombra de un pie que viene baj_
