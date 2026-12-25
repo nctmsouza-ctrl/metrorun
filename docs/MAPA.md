@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 137 KB, 1373 líneas
+## js/config.js — 137 KB, 1374 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -1087,8 +1087,12 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 `PES_MAS:8` `PES_PLAN:25` `PES_CALMA:33` `pesEscoge:35` `pesRonda:43`
 
 ## js/juego/pesadillas-grandes.js — 9 KB, 104 líneas
-_caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindr_
+_caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
+
+## js/juego/pesadillas-citypoint.js — 11 KB, 163 líneas
+_caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
+`CP_FRENTE:24` `CP_DE_PIE:25` `cpMide:29` `CP_BOTADO:39` `cpLibre:41`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1398,6 +1402,10 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 ## js/juego/pesadillas-grandes-vista.js — 12 KB, 112 líneas
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
+
+## js/juego/pesadillas-citypoint-vista.js — 20 KB, 190 líneas
+_hacia dónde queda quien está cerca: [giro, alto], con tope_
+`mira:17` `PLI_H:23` `PLI:24` `LARGOS:27` `pliPose:28` `pliPelo:62` `pliForma:67` `PLI_MANO:81` `APUNTA:174` `tabTieso:182`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`

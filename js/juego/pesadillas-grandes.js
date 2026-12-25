@@ -5,7 +5,7 @@
               Las sondas enganchan, tiran y pinchan: lento y borroso un rato. Puntos débiles: las tres cabezas y las dos bolsas de suero
    Corre igual jugando solo y en el servidor. Script clásico: va después de pesadillas-mentes.js. */
 "use strict";
-// caja: medio ancho, medio largo, abajo y arriba (m): los tiros y el cuerpo usan esta caja girada, no un cilindro · grande: casi no la mueven los golpes y no se duerme
+// caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan esta caja girada, no un cilindro · grande: casi no la mueven los golpes y no se duerme
 Object.assign(PES_T,{
   camilla:{grande:true,vida:26,vel:4.5,anda:1.5,giro:2.8,r:0.95,h:2.7,blanco:1.3,caja:[1.05,2.6,0.3,3.1],xp:6,kb:0.05,debil:2,ver:28,pausa:[1.3,2.3],
     turno:[6,9.5],desmaya:0.09,suero:0.05,
@@ -19,14 +19,14 @@ PES_ACC.push("tensa","lanza","jala","pincha","brinca","gira","chilla","espanto",
 const pesRel=(e,x,z)=>{const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),dx=x-e.x,dz=z-e.z;return[dx*c+dz*s,dz*c-dx*s];};
 // nadie queda metido dentro: lo corre hacia el costado más cercano
 function pesEstorba(e,C){
-  const [a,l]=C.caja;for(const j of players){const s=j.st;if(s.agT>0||!pesSirve(j)||s.y>e.y+C.h||s.y<e.y-2)continue;
-    const [p,q]=pesRel(e,s.x,s.z);if(Math.abs(p)>l+0.3||Math.abs(q)>a+0.3)continue;const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),w=Math.sin(g);
-    const lado=a+0.32-Math.abs(q)<l+0.32-Math.abs(p),m=Math.min(0.16,lado?a+0.32-Math.abs(q):l+0.32-Math.abs(p))*Math.sign((lado?q:p)||1),x=s.x+(lado?-w:c)*m,z=s.z+(lado?c:w)*m;
-    if(!pointInBox(x,s.y+0.9,z,0.3)){s.x=x;s.z=z;}}
+  const [a,l,,,f=0]=C.caja;for(const j of players){const s=j.st;if(s.agT>0||!pesSirve(j)||s.y>e.y+C.h||s.y<e.y-2)continue;
+    const [p0,q]=pesRel(e,s.x,s.z),p=p0-f;if(Math.abs(p)>l+0.3||Math.abs(q)>a+0.3)continue;const g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),w=Math.sin(g);
+    const L=l+0.32-Math.abs(p),A=a+0.32-Math.abs(q),va=lado=>{const m=Math.min(0.16,lado?A:L)*Math.sign((lado?q:p)||1),x=s.x+(lado?-w:c)*m,z=s.z+(lado?c:w)*m;if(pointInBox(x,s.y+0.9,z,0.3))return false;s.x=x;s.z=z;return true;};
+    va(A<L)||va(A>=L);} // si por el lado más corto hay un muro, por el otro
 }
 // rayo contra la caja girada de e; distancia o -1
 function rayoCaja(e,ox,oy,oz,dx,dy,dz,m){
-  const [a,l,y0,y1]=e.caja,g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),X=ox-e.x,Z=oz-e.z,Y=e.y+(e.air||0);let t0=0,t1=1e9;
+  const [a,l,y0,y1,f=0]=e.caja,g=-e.g.rotation.y-Math.PI/2,c=Math.cos(g),s=Math.sin(g),X=ox-e.x-c*f,Z=oz-e.z-s*f,Y=e.y+(e.air||0);let t0=0,t1=1e9;
   for(const [o,d,n,x] of [[X*c+Z*s,dx*c+dz*s,-l-m,l+m],[Z*c-X*s,dz*c-dx*s,-a-m,a+m],[oy-Y,dy,y0-m,y1+m]]){
     if(Math.abs(d)<1e-9){if(o<n||o>x)return-1;continue;}const p=(n-o)/d,q=(x-o)/d;t0=Math.max(t0,Math.min(p,q));t1=Math.min(t1,Math.max(p,q));if(t0>t1)return-1;}
   return t0;
