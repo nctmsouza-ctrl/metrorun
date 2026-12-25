@@ -1178,9 +1178,9 @@ const PRUEBAS = {
       vacia(); R.dichas.clear(); rubenDice('entra_torre'); updRadio(0.5); const escribe = RADIO.dicho.textContent.length === 20 && R.vids.entra_torre.muted && (videos ? R.vids.entra_torre : R.foto).style.display === '';
       vacia(); for (const v of Object.values(R.vids)) v.falla = true; R.dichas.delete('piso6'); rubenDice('piso6'); const sinVideo = R.foto.style.display === '' && R.va === 'piso6'; vacia();
       R.dichas.delete('piso6'); R.dichas.delete('entra_torre'); piso = 0; rubenPaso(0.1); piso = 6; rubenPaso(0.1); const torre = voces() === 'entra_torre,piso6'; vacia();
-      a.fase = 2; a.vencido = true; rubenTorreLista(); const sigue = voces() === 'torre_lista,voto_luz,asigna_conductor'; vacia();
+      a.fase = 2; a.vencido = true; rubenTorreLista(); const dichoTorre = voces(), sigue = dichoTorre === 'torre_lista,voto_luz,luz_vuelve'; vacia();
       const textos = Object.values(RUBEN_GUION).every(g => g.txt);
-      return { videos, tapa, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, escribe, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, textos } };
+      return { videos, tapa, dichoTorre, medidas: [q.bottom, w.top, q.width, S.width, holo.style.bottom].map(x => +x || x), pruebas: { muda, escribe, antes, torre, parte, lugar, unaVez, corta, sinVideo, sigue, textos } };
     });
     const foto = await p.evaluate(() => RUBEN_RADIO.foto.naturalWidth > 0), pedidos = await p.evaluate(() => performance.getEntriesByType('resource').filter(q => /modelos\/radio\/ruben/.test(q.name)).length);
     await p.close(); return Object.assign({ ok: foto && !pedidos && !errs.length && Object.values(r.pruebas).every(Boolean), foto, pedidos, errores: errs }, r);
