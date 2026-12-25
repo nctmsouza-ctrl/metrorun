@@ -68,10 +68,12 @@ function tabLinea(A,m){
 }
 function tabFiltro(m){
   const p=m.filtro,F=FIL_F;
-  return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.fase===F.rastro&&p.vista?null:p.fase===F.rastro?{x:FIL_RASTRO[0][0],z:FIL_RASTRO[0][1]}:filBoca(),
-    pide:"Alguien prende bengalas frente al portón, y atraen criaturas. Vienen de donde murió Elisa, frente al Templo, y el cuerpo no está. Si la encuentran, tráiganla.",
-    estado:p.fase===F.hecha?"hecha":p.fase||p.vista?"va":"hay",
-    ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.vista?"Sigan las bengalas.":"Vayan donde se la llevaron, frente al Templo, y busquen las bengalas.",
+  const S=FIL_P,B=FPZ.porton.beng[0],L=FPZ.lee;
+  return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.pl===S.porton?{x:B[0],z:B[1]}:p.pl<S.pasa?{x:L.x,z:L.z}:filBoca(),
+    pide:"Alguien prende bengalas frente al portón, y cada una atrae criaturas. Hay que apagarlas y saber de dónde vienen.",
+    estado:p.fase===F.hecha?"hecha":p.fase||p.vista||p.pl?"va":"hay",
+    ahora:()=>p.fase===F.vuelve?"Vuelvan donde Rubén, en PM-01.":p.fase===F.decide?"Decidan qué hacer, al lado de ella.":p.fase===F.abajo?"Sigan las bengalas, sin hacer ruido.":p.pl===S.porton?"Pisen las tres bengalas del portón.":p.pl===S.rastro?"Sigan las bengalas hasta la plaza."
+      :p.pl===S.pelea?"Péguense a las bengalas: ahí no llega su niebla, y a él se le ve el cuerpo.":p.pl===S.lista?"Se quedó quieto, con un papel en la mano.":"Sigan las bengalas hasta el estacionamiento del Mercado.",
     paga:()=>"+"+FIL_.xp+" XP y el portón tranquilo de noche"};
 }
 function tabSenal(m){

@@ -114,9 +114,9 @@ function redPasoMisiones(w,js,dt){
     conAbre(m.conductor,m.filtro);
     ev.conductor.push(...conPaso(m.conductor,dt,js,w.alijo));
     for(const e of ev.conductor)if(e.t==="lista"){e.xp={};for(const j of js){e.xp[j.id]=CN_.xp;if(sumarXP(j.prog,CN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    linAbre(m.linea,m.estanque,w.alijo);ev.linea.push(...linPaso(m.linea,dt,js));linHora(w,m.linea);
+    linAbre(m.linea,m.estanque,w.alijo);ev.linea.push(...linPaso(m.linea,dt,js));
     for(const e of ev.linea)if(e.t==="hecha"){linPaga(w.alijo,e.id);e.xp={};for(const j of js){e.xp[j.id]=LIN_.xp;if(sumarXP(j.prog,LIN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
-    filAbre(m.filtro,m.torre,m.estanque,m.linea);ev.filtro.push(...filPaso(m.filtro,dt,js));
+    filAbre(m.filtro,m.torre,m.estanque,m.linea);ev.filtro.push(...filPaso(m.filtro,dt,js));misHora(w);
     for(const e of ev.filtro)if(e.t==="dice"){e.xp={};for(const j of js){e.xp[j.id]=FIL_.xp;if(sumarXP(j.prog,FIL_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén
     senAbre(m.senal,m.filtro,m.conductor);ev.senal.push(...senPaso(m.senal,dt,js));
     for(const e of ev.senal)if(e.t==="hecha"){e.xp={};for(const j of js){e.xp[j.id]=SEN_.xp;if(sumarXP(j.prog,SEN_.xp))j.st.hp=hpMax(j.prog);}} // a todos, estén donde estén

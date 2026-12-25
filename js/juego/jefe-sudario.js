@@ -20,7 +20,7 @@ CONFIG.jefeSudario={ nombre: "EL SUDARIO", noche: 0.75, plaza: { x0: 34, x1: 414
     coro: { alcance: 26, aviso: 1.28, dura: 1.6, abre: 2.4, dano: 26 }, dedos: { radio: 9, aviso: 0.82, dura: 1, salta: 0.9, dano: 22, empuje: 10 },
     pruebaEn: { x: 150, y: 0.05, z: -70 }, pruebaSale: { x: 168, z: -84 } }; // ?jefe=sudario
 const SUD=CONFIG.jefeSudario,SUD_MASC=10;
-const SUD_ACC=["anda","nace","disuelve","oculto","surge","recoge","arrastra","traga","inhala","grita","barre","gira","recupera","duele","seva"]; // por la red viaja el número
+const SUD_ACC=["anda","nace","disuelve","oculto","surge","recoge","arrastra","traga","inhala","grita","barre","gira","recupera","duele","seva","lee"]; // lee: rendido, en «El filtro prestado» (filtro-plaza.js) · por la red viaja el número
 const SUD_SOLO={}; // lo que en red guarda cada sala (w.sud): {ya: ya salió esta noche, t}
 const sudarioVivo=()=>enemies.find(e=>e.sud&&e.hp>0)||null;
 const sudHundido=a=>a.acc==="oculto"||a.acc==="disuelve"&&a.t>SUD.salta.disuelve*0.6;
@@ -32,7 +32,7 @@ function sudarioAire(x,y,z){
     if(!e.sud||!(e.hp>0)||y>SUD.alto)continue;
     const d=Math.hypot(e.x-x,e.z-z),a=e.sud;
     if(a.acc==="traga"&&d<2&&a.preso)return SUD.niebla.aireTraga;
-    if(d<sudRadio(a))return SUD.niebla.aire;
+    if(d<sudRadio(a))return fpzLuz(x,z)?1:SUD.niebla.aire; // junto a una bengala de Elisa se puede respirar
   }
   return 1;
 }
@@ -44,15 +44,18 @@ function sudarioNoche(dt){
   if(PROBADOR.on)return;
   const S=redMundo?redMundo.sud:SUD_SOLO,h=redMundo?sudarioHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="sudario":AVZ_PRUEBA_SUD(),e=sudarioVivo();
   if(!prueba&&cazTiene("sudario"))return; // lo están cazando, o cazan a otro (caceria.js)
+  if(e&&e.sud.filtro)return; // en «El filtro prestado» lo lleva la misión. Antes de vencerlo ahí, se lo ve solo de lejos
+  const espera=!prueba&&fpzEspera();if(espera&&e&&e.sud.acc!=="seva"&&(fpzDe().noche||distJugadores(e.x,e.z)<FPZ_LEJOS[1])){S.ya=true;sudPoner(e,"seva");return;}
+  if(espera&&fpzDe().noche)return;
   if(CICLO.en(h).noche<SUD.noche){S.ya=false;if(e&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
   if(!prueba&&torreEnVela())S.ya=true;
   if(e){S.t=0;if(!prueba&&torreEnVela()&&e.sud.acc!=="seva")sudPoner(e,"seva");return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return; // practicando: vuelve a los 15 s
   if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;
-  if(sudarioLlega(prueba))S.ya=true;
+  if(sudarioLlega(prueba,espera?FPZ_LEJOS[0]:SUD.lejos))S.ya=true;
 }
 const AVZ_PRUEBA_SUD=()=>typeof AVZ!=="undefined"&&AVZ.prueba==="sudario";
-const sudZona=e=>e.sud&&e.sud.lugar?e.sud.lugar.zona:SUD.plaza; // en su cacería termina en una guarida (caceria-jefes.js)
+const sudZona=e=>e.sud&&e.sud.lugar?e.sud.lugar.zona:e.sud&&e.sud.filtro?FPZ.arena:SUD.plaza; // en su cacería termina en una guarida (caceria-jefes.js)
 function sudCabe(e,x,z){const p=sudZona(e);return x>p.x0&&x<p.x1&&z>p.z0&&z<p.z1&&!ariTopa(e,x,z);}
 // un lugar libre de la plaza; "bueno" lo filtra. null si no encontró
 function sudLugar(e,bueno){
@@ -61,8 +64,8 @@ function sudLugar(e,bueno){
   return null;
 }
 const _sudCuerpo={r:SUD.radio,h:SUD.alto,pisa:SUD.pisa};
-function sudarioLlega(prueba){
-  const q=prueba?SUD.pruebaSale:sudLugar(_sudCuerpo,(x,z)=>distJugadores(x,z)>SUD.lejos);return q&&sudarioNace(q);
+function sudarioLlega(prueba,lejos=SUD.lejos){
+  const q=prueba?SUD.pruebaSale:sudLugar(_sudCuerpo,(x,z)=>distJugadores(x,z)>lejos);return q&&sudarioNace(q);
 }
 function sudarioNace(q){
   const lvl=Math.max(SUD.nivelMin,...players.map(j=>j.prog.lvl)),n=jefGente(),e=spawnZombieAt("sudario",q.x,q.z,{lvl,forzar:true,bossName:SUD.nombre});
@@ -107,10 +110,10 @@ function sudarioParte(e,kb,zona,j){
 }
 function sudarioGolpe(e,dmg,kb,zona,j){
   const a=e.sud,p=a.parte=sudarioParte(e,kb,zona,j);
-  if(sudHundido(a)||a.huye)return 0;
+  if(sudHundido(a)||a.huye||!a.filtro&&!a.lugar&&!cazTiene("sudario")&&fpzEspera())return 0;
   if(p==="mascara"&&(a.mv[zona-10]-=dmg)<=0){a.masc&=~(1<<zona-10);a.duele++;if(!SIN_DIBUJO)sudarioPierde(e,zona-10);if(!a.masc)cazRompe(e);}
   if(p==="bracitos"&&a.preso&&a.preso!==j&&(a.brazo+=dmg)>=e.max*SUD.sueltaVida)sudSuelta(e,"duele");
-  return cazTope(e,dmg*SUD.dano[p]);
+  return a.filtro?fpzGolpe(e,dmg*SUD.dano[p]):cazTope(e,dmg*SUD.dano[p]);
 }
 
 /* ---- marcas (ZA) ---- */
@@ -165,7 +168,7 @@ function sudCoro(e,alto){const a=e.sud,C=SUD.coro;a.alto=alto;a.llora=false;ZA.r
 function sudAgarra(e){
   const a=e.sud,C=SUD.mano,c=Math.cos(a.dir),s=Math.sin(a.dir);
   return players.filter(p=>{const st=p.st,dx=st.x-e.x,dz=st.z-e.z,d=dx*c+dz*s;
-    return sudSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.6&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!golpeTapado(e.x,1.4,e.z,st);
+    return sudSirve(p)&&!habLibre(p)&&!(st.trF>0)&&st.dashT<=0&&st.invuln<=0&&st.y<2.6&&d>0&&d<C.llega&&Math.abs(dz*c-dx*s)<C.ancho+0.2&&!golpeTapado(e.x,1.4,e.z,st)&&!fpzLuz(st.x,st.z);
   }).sort((p,q)=>Math.hypot(p.st.x-e.x,p.st.z-e.z)-Math.hypot(q.st.x-e.x,q.st.z-e.z))[0]||null;
 }
 // tiene a alguien: lo lleva de donde lo agarró hasta debajo del sudario
@@ -193,6 +196,7 @@ function sudarioPiensa(e,dt){
   let j=null,bd=1e9;for(const q of L){const d=Math.hypot(q.st.x-e.x,q.st.z-e.z)*(q===e.obj?0.75:1);if(d<bd){bd=d;j=q;}}
   const st=j&&j.st,d=j?Math.hypot(st.x-e.x,st.z-e.z):0;let mv=0;
   if(a.huye&&cazCorre(e,dt)){if(enemies.includes(e)){cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
+  if(a.filtro&&fpzLleva(e,dt)){cuerpoJefe(e,dt);e.g.position.set(e.x,e.y,e.z);zAnimate(e,dt,0);if(!SIN_DIBUJO)dibujarEnemigo(e);return;}
   switch(a.acc){
     case"nace":if(a.t>=SUD.nace)sudPoner(e,"anda");break;
     case"anda":{

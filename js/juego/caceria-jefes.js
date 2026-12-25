@@ -124,7 +124,7 @@ CAZ_JEFE.tendido={
 
 /* ---- El Sudario ---- */
 CAZ_JEFE.sudario={
-  abre:cazTorre,antes:CAZ_TORRE,noche:SUD.noche,deja:25,
+  abre:m=>cazTorre(m)&&(!TUNEL.on||!!m.filtro&&m.filtro.pl===FIL_P.pasa),get antes(){return TUNEL.on?"Primero, enfrentarlo en «El filtro prestado».":CAZ_TORRE;},noche:SUD.noche,deja:25,
   echa(e){if(e.sud.acc!=="seva")sudSuelta(e,"seva");},
   sale(){const {lejos:[a,b],sale:L}=CAZ_.jefes.sudario,s=L&&cazSitioSale(L,_sudCuerpo);if(L)return s&&sudarioNace({x:s[0],z:s[1]}); // L: solo el mapa de prueba, que no tiene la plaza real
     const q=sudLugar(_sudCuerpo,(x,z)=>{const d=distJugadores(x,z);return d>a&&d<b;});return q&&sudarioNace(q);}, // null: prueba de nuevo en el paso que sigue

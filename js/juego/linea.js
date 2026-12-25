@@ -224,8 +224,3 @@ function conPruebaLinea(que,A){const g=CON_PRUEBA[que]?.[8];if(!g)return CON_PRU
   if(A){A.gente=A.gente||[];if(!hayOficio(A,"mecanico"))A.gente.push("mecanico");}return nuevaLinea(g);}
 // al bajarlo queda su cobre en el alijo
 function linPaga(A,lado){if(lado==="baja")for(const [id,n] of Object.entries(LIN_.cobre)){A.stock[id]=(A.stock[id]||0)+n;A.sacado+=alijoXP(id,n);}}
-// en el servidor: la misión pone la noche y al terminar el reloj sigue desde ahí (jugando solo lo hace linea-vista.js)
-function linHora(w,p){
-  if(p.noche&&!w.linH&&w.hora==null){w.linH=true;w.hora=LIN_.hora;}
-  else if(!p.noche&&w.linH){const C=CONFIG.cielo;w.linH=false;delete w.hora;w.t0=performance.now()-(LIN_.hora-C.horaInicio)*C.diaMinutos*60/24*1000;}
-}

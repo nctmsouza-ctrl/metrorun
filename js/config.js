@@ -995,7 +995,7 @@ const CONFIG = {
     llegan: [["atrasado", 9, 31], ["apretados", 31, 45], ["manoteo", 58, 45], ["apretados", 18, 20]], olas: [[0.3, 2], [0.65, 3]], lejos: 18, // en grupo: [parte de la calma, cuántas llegan] · a cuántos m de cualquiera, al menos
     miope: { trote: 0.5, camina: 0.3, agachado: 0.2, caza: 0.75 }, // cuánto ven ahí abajo, según cómo ande el más cercano
     pasos: { cada: 0.45, trota: [3.2, 11], corre: [7.6, 20] },     // s entre pisadas · [desde qué m/s, m a los que se oye]. Caminando (Z) no se oye
-    calma: { seg: 18, r: 3.6, quieto: 3, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s manteniendo la tecla · m · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
+    calma: { seg: 20, r: 6.8, toca: 1.35, margen: 2, deja: 0.3, quieto: 2.6, baja: 0.35, traba: 10, corre: 4.5, asusta: 0.25 }, // s hasta que se deja tocar · m: desde dónde escucha, y a cuánto entrega la llave · m que se le puede ganar antes de que se eche atrás · cuánto de más se deja sin que se le acerquen · m/s de tope · qué tan rápido se pierde · m a los que una Pesadilla despierta la traba · correr cerca la baja, por s
     susto: { oye: 0.35, baja: 0.3, tope: 3, olvida: 9, rafaga: 0.5 }, // parte del ruido del tiro a la que lo siente cerca · cuánta calma quita · tiros seguidos que aguanta · s en que olvida uno · s que una ráfaga cuenta como un tiro
     furia: { aviso: 1.3, dura: 10 }, mira: 7,                      // s · m a los que se queda mirando a alguien
     elisa: { vida: 7, anda: 0.75, vel: 3.7, giro: 4, llega: 1.8, dano: 1.4, zarpa: 0.75, pausa: 1.5, prende: 3.4 },

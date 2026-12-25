@@ -3,14 +3,14 @@
    Elisa es el mismo cuerpo de la intro (CONFIG.gente) con el color apagado, encorvada, con la rosca de la máscara vacía y una bengala en la mano. Atajos: CON_PRUEBA (filtro.js).
    Solo navegador. Script clásico: comparte el ámbito global con los demás js/ y el orden de carga de index.html importa. */
 "use strict";
-const FIL={p:nuevoFiltro(),g:null,mano:null,manda:0,dice:0,abrio:false,e:null,ac:"",acT:0,resp:0,cuerpo:null,luz:false};
+const FIL={p:nuevoFiltro(),g:null,dice:0,abrio:false,e:null,ac:"",acT:0,resp:0,cuerpo:null,luz:false};
 const FIL_RESP={verdad:"LA VERDAD",no:"QUE NO LA HALLARON",nada:"NO DECIRLE NADA"};
 const filVolvio=()=>FIL.p.fase===FIL_F.hecha&&FIL.p.destino==="parar"&&FIL.p.dijo!=="no"; // qué dice su credencial en el tablero de los runners
 
 function filtroEmpezar(){ // la llama conductorEmpezar
   filLimpia(FIL.p);const q=conPide();
   FIL.p=MISR.filtro=q?conPruebaFiltro(q)||nuevoFiltro():nuevoFiltro(!redAjena()&&!jefePide()?GS.load()?.filtro:null);
-  Object.assign(FIL,{mano:null,dice:0,abrio:false,e:null,ac:""});filReja(FIL.p);filCuerpoFuera();
+  Object.assign(FIL,{dice:0,abrio:false,e:null,ac:""});filReja(FIL.p);filCuerpoFuera();
 }
 function filHace(que,dato){
   if(enRed){misionPide("filtro",que,dato);return;}
@@ -20,21 +20,24 @@ function filRed(r){const p=FIL.p,{votos,...q}=r;Object.assign(p,q);p.votos=new M
 
 /* ---- lo que pasó ---- */
 function filSuceso(e){
-  const p=FIL.p;
+  const p=FIL.p;if(fpvSuceso(e))return;
   switch(e.t){
-    case"rastro":rubenDice("el_rastro");conductorGuardar();break;
+    case"rastro":if(p.pl>FIL_P.porton)rubenDice("el_rastro");conductorGuardar();break;
     case"baja":rubenDice("el_baja");toast(teclaVe(CONFIG.sigilo.tecla)+" · CAMINAR SIN RUIDO","#e8dcc0");break;
     case"susto":filRespira(1.6);break;
     case"llegan":rubenDice("el_llegan",true);break;
-    case"llave":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);conductorGuardar();break;
-    case"muere":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);break;
+    case"llave":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);filRadio();conductorGuardar();break;
+    case"muere":sfx("recoge");toast("UNA LLAVE · LA ANDABA TRAYENDO ELISA","#e8dcc0",true);filRadio();break;
     case"voto":if(enRed&&!e.mio){if(e.primero)toast(misNombre(e.j)+" YA VOTÓ · VOTA AL LADO DE ELISA","#ffe2a8",true);}else if(enRed)toast("VOTASTE · "+FIL_VOTO[e.id][0],"#9dffc9",true);break;
     case"destino":if(e.id==="parar")toast("SU CREDENCIAL VUELVE AL TABLERO","#e8dcc0",true);conductorGuardar();break;
     case"dice":
-      rubenDice("el_"+e.id,true);
+      rubenDice("el_"+e.id,true);rubenDice("el_llave",true);
       addXP(enRed?e.xp||0:FIL_.xp);sfx("recoge");conductorGuardar();break;
   }
 }
+
+// la radio de ella todavía guarda la orden
+function filRadio(){setTimeout(()=>{sfx("radio");radio("","Es un rescate cualquiera, Elisa. Hay alguien respirando en el Templo. Vayan los cinco... Y si es una cabra, me avisas a mí primero.","#c9b48a","LA RADIO DE ELISA");},2600);}
 
 /* ---- el voto ---- */
 const FIL_VOTO={ir:["DEJARLA IR","Se va por donde llegaron. Va a seguir prendiendo bengalas, mientras se acuerde."],parar:["DETENERLA","Se queda aquí, y su credencial vuelve al tablero."]};
@@ -55,9 +58,10 @@ function filtroInstalar(){ // una vez, al crear las escenas
   // al lado de ella gana sobre lo que haya para saquear: el punto va con uno
   const G=FIL.g={calle:[],abajo:[],otros:new THREE.Group()},junto=u=>{const e=FIL.e;if(!e||!filDentro(st)||Math.hypot(e.x-st.x,e.z-st.z)>FIL_.calma.r||Math.abs(e.y-st.y)>2)return false;u.x=st.x;u.y=st.y;u.z=st.z;return true;};
   const uso=(si,txt,fn,alt)=>{const u={x:0,y:0,z:0,r:FIL_.calma.r,height:2.4,propia:true,txt:"",fn,alt,si:()=>{if(!si()||!junto(u))return false;u.txt=txt();return true;}};USE.push(u);return u;};
-  const c=uso(()=>FIL.p.fase===FIL_F.abajo&&["ronda","prende","mira"].includes(FIL.p.acc),()=>FIL.p.traba?"HAY OTRA ENCIMA · PRIMERO FRÉNALA":"MANTENER · QUE ESCUCHE TU FILTRO · "+Math.round(FIL.p.calma*100)+" %",()=>{FIL.mano=c;FIL.manda=0;});
+  uso(()=>FIL.p.fase===FIL_F.abajo&&["ronda","prende","mira"].includes(FIL.p.acc)&&FIL.p.hay,()=>FIL.p.traba?"HAY OTRA ENCIMA · PRIMERO FRÉNALA":FIL.p.brusco?"MUY RÁPIDO · RETROCEDE UN POCO":FIL.p.calma>0.85?"TÓCALE LA MANO · ACÉRCATE":"TE ESTÁ ESCUCHANDO · ACÉRCATE DE A POCO",()=>{}).aviso=true;
+  fpvInstalar();
   uso(()=>FIL.p.fase===FIL_F.decide,()=>"DEJARLA IR   ·   Q · DETENERLA",()=>filHace("voto","ir"),()=>filHace("voto","parar"));
-  const R=CONFIG.ruben,r={x:R.x,y:R.y+0.3,z:R.z,r:R.r,height:2.2,propia:true,txt:"",si:()=>{if(FIL.p.fase!==FIL_F.vuelve||esSobreviviente(prog.voc))return false;r.txt="RUBÉN · "+FIL_RESP[FIL_DICE[FIL.dice]]+"   ·   Q · OTRA RESPUESTA";return true;},
+  const R=CONFIG.ruben,r={x:R.x,y:R.y+0.3,z:R.z,r:R.r,height:2.2,propia:true,mision:true,txt:"",si:()=>{if(FIL.p.fase!==FIL_F.vuelve||esSobreviviente(prog.voc))return false;r.txt="RUBÉN · "+FIL_RESP[FIL_DICE[FIL.dice]]+"   ·   Q · OTRA RESPUESTA";return true;},
     fn:()=>filHace("ruben",FIL_DICE[FIL.dice]),alt:()=>{FIL.dice=(FIL.dice+1)%FIL_DICE.length;}};
   escenas.get("metro-pm01").interactables.push(r);filRejaArma(G);
 }
@@ -107,6 +111,9 @@ const FIL_POSE={
   anda:{spRX:-0.24,chRX:-0.2,hdRX:0.12,hdRZ:0.2,shLX:0.8,elL:0.85,shLZ:-0.08,shRX:0.02,elR:0.12,shRZ:0.05},
   mira:{spRX:-0.16,chRX:-0.12,hdRX:0.04,hdRZ:0.3,shLX:1.15,elL:0.55,shLZ:-0.05,shRX:-0.02,elR:0.1,shRZ:0.05},
   suelo:{spRX:-0.42,chRX:-0.35,hdRX:-0.1,hdRZ:0.1,shLX:1.0,elL:0.15,shLZ:0.05,shRX:0.7,elR:0.4,shRZ:-0.05},
+  oye:{spRX:-0.3,chRX:-0.16,hdRX:0.02,hdRZ:0.52,shLX:0.7,elL:0.6,shLZ:-0.05,shRX:0.35,elR:0.7,shRZ:0.08},
+  mano:{spRX:-0.26,chRX:-0.1,hdRX:0.1,hdRZ:0.4,shLX:0.55,elL:0.6,shLZ:-0.05,shRX:1.7,elR:0.24,shRZ:-0.1},
+  brusco:{spRX:0.12,chRX:0.1,hdRX:0.05,hdRZ:-0.1,shLX:1.2,elL:1.1,shLZ:-0.1,shRX:0.9,elR:1.5,shRZ:0.15},
   aviso:{spRX:0.08,chRX:0.12,hdRX:-0.25,hdRZ:0,shLX:0.5,elL:0.5,shLZ:-0.5,shRX:0.5,elR:0.5,shRZ:0.5},
   pelea:{spRX:-0.3,chRX:-0.2,hdRX:0.25,hdRZ:0,shLX:0.9,elL:0.9,shLZ:-0.2,shRX:1.2,elR:0.8,shRZ:0.1},
   golpe:{spRX:-0.45,chRX:-0.3,hdRX:0.3,hdRZ:0,shLX:0.6,elL:0.9,shLZ:-0.2,shRX:2.1,elR:0.35,shRZ:-0.1},
@@ -122,7 +129,7 @@ function filAnima(e,dt){
   // de rodillas: al prender una y cuando la detienen. K.rea la acomoda junto a alguien tendido; con este punto queda donde está
   const F=s.face,rod=acc==="prende"||acc==="parar",fx=-Math.sin(F),fz=-Math.cos(F),h=F+Math.PI/2;
   K.rea=rod?{p:{x:e.x+fx*CAI_.lado+Math.sin(h)*1.05,z:e.z+fz*CAI_.lado+Math.cos(h)*1.05},face:h}:null;
-  const Q=FIL_POSE[FIL_ACC[acc]||"anda"],t=performance.now()/1000,G=K.gesto||(K.gesto={para:true,w:1,P:m.P});
+  const cal=FIL.p.calma,oye=acc==="mira"&&FIL.p.hay,Q=FIL_POSE[oye?FIL.p.brusco?"brusco":cal>0.7?"mano":cal>0.3?"oye":"mira":acc==="quieta"&&FIL.acT<5?"mano":FIL_ACC[acc]||"anda"],t=performance.now()/1000,G=K.gesto||(K.gesto={para:true,w:1,P:m.P});
   for(const n in Q)m.P[n]=(m.P[n]??Q[n])+(Q[n]-(m.P[n]??Q[n]))*Math.min(1,(acc==="zarpa"?9:3.5)*dt);G.P={...m.P,chRX:m.P.chRX+0.035*Math.sin(t*2.1),hdRZ:m.P.hdRZ+0.04*Math.sin(t*0.7)};
   animarCuerpo(s,K,dt,_filIn,p,false);
   // la bengala va en la mano izquierda
@@ -147,26 +154,24 @@ function updFiltro(dt){
   FIL.e=enRed?enemies.find(e=>e.jx==="elisa"&&e.hp>0)||null:p.el;
   if(FIL.ac!==p.acc){FIL.ac=p.acc;FIL.acT=0;if(p.acc==="aviso"&&FIL.e){filRespira(1.6);const v=clamp(1.1-Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)/26,0,1);_noiseBurst(1.1,240,"lowpass",0.8,0.16*v,90);}}FIL.acT+=dt;
   if(p.abierta&&!FIL.abrio&&RUBEN_RADIO.inicio<=0){FIL.abrio=true;rubenAsigna();}
-  // mantener la tecla: al soltarla, o al alejarse, se avisa
-  const M=FIL.mano;
-  if(M&&(paused||useCur!==M||!(keys.KeyE||gpPrev[12]))){FIL.mano=null;filHace("suelta");}
-  else if(M&&(FIL.manda-=dt)<=0){FIL.manda=0.4;filHace("calma");}
   filVotoPanel();
   // Rubén pregunta cuando alguien llega a su lado; y por radio, cuando la ven por primera vez, sin saber cómo está
   if(p.fase===F.vuelve&&metro&&Math.hypot(st.x-CONFIG.ruben.x,st.z-CONFIG.ruben.z)<5&&!esSobreviviente(prog.voc))rubenDice("el_pregunta");
   if(FIL.e&&abajo&&p.fase===F.abajo&&p.acc==="mira"&&Math.hypot(FIL.e.x-st.x,FIL.e.z-st.z)<8)rubenDice("el_ve");
+  updFiltroPlaza(dt);fpvPoses(dt);
   const tun=!metro&&conDentro(st);G.reja.visible=tun;
   if(tun){const a=p.fase===F.hecha?1.35:0;G.reja.rotation.y+=(a-G.reja.rotation.y)*Math.min(1,2*dt);G.candado.visible=!a;}
   if(metro||!p.abierta){if(FIL.luz){INT_LUZ.on=FIL.luz=false;}if(G.lista){for(const b of [...G.calle,...G.abajo])b.visible=false;if(G.lejos)G.lejos.visible=false;}return;}
   if(!G.lista)filArma();
   const t=performance.now()/1000,apaga=p.destino==="parar"&&p.fase>=F.vuelve,bri=b=>{const u=b.userData,q=u.k*(0.88+0.12*Math.sin(t*17+u.f)*Math.sin(t*11.3+u.f));u.l.scale.set(q,q,1);};
-  for(const b of G.calle){b.visible=p.fase<F.vuelve&&Math.hypot(b.position.x-st.x,b.position.z-st.z)<170;if(b.visible)bri(b);}
+  G.calle.forEach((b,i)=>{b.visible=p.fase<F.vuelve&&Math.hypot(b.position.x-st.x,b.position.z-st.z)<170;if(b.visible){bri(b);fpvPinta(b,i);}});
   const cerca=Math.hypot(st.x-350,st.z+263)<75;G.otros.visible=cerca;let lz=null,ld=26;
   for(const b of G.abajo){b.visible=cerca;if(!cerca)continue;b.userData.l.visible=!apaga;if(apaga)continue;bri(b);const d=Math.hypot(b.position.x-st.x,b.position.z-st.z);if(d<ld){ld=d;lz=b;}}
   // la última luz del mapa se la lleva su bengala o, si no está cerca, la del suelo más próxima
   const e=FIL.e,K=e&&e.zm&&e.zm.K,B=K&&K.player.visible&&p.acc!=="parar"&&Math.hypot(e.x-st.x,e.z-st.z)<28?e.zm.beng:lz;
-  if(abajo&&B&&!introActiva(INT.p)){FIL.luz=true;Object.assign(INT_LUZ,{on:true,x:B.position.x,y:B.position.y+0.35,z:B.position.z,k:B===lz?0.4:0.6});}else if(FIL.luz)INT_LUZ.on=FIL.luz=false;
-  if(e&&abajo&&!paused&&(FIL.resp-=dt)<0){FIL.resp=p.hay?3.4:2.6;filRespira(p.acc==="defiende"?1.4:1);}
+  if(abajo&&B&&!introActiva(INT.p)){FIL.luz=true;Object.assign(INT_LUZ,{on:true,x:B.position.x,y:B.position.y+0.35,z:B.position.z,k:B===lz?0.4:0.6});}else{const q=!abajo&&p.fase<=F.abajo&&!introActiva(INT.p)?fpvLuz():null;if(q){FIL.luz=true;Object.assign(INT_LUZ,{on:true,...q});}else if(FIL.luz)INT_LUZ.on=FIL.luz=false;}
+  if(e&&abajo&&!paused&&(FIL.resp-=dt)<0){FIL.resp=p.hay?3.4+p.calma:2.6;if(p.hay&&p.calma>0.35)setTimeout(()=>_noiseBurst(1.2,760,"bandpass",1.4,0.03+0.05*p.calma,420),1500); // la tuya contesta, y van quedando parejas
+    filRespira(p.acc==="defiende"?1.4:1);}
   filLejana(p,abajo);
 }
 // si la dejaron ir: algunas noches, de lejos, una bengala en la ruta hacia PM-01. Sale de la hora, así todos ven la misma, y se apaga cuando alguien se acerca
