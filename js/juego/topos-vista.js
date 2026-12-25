@@ -4,7 +4,7 @@
 "use strict";
 const TOPOV={g:null,como:null,caja:null};
 const topoDice=(frase,urge)=>radio(frase,frase,urge?"#ff5060":"#c9d6b4","LOS TOPOS");
-const topoPide=()=>nombreDe(CN_.trato.pide);
+const topoPide=()=>nombreDe(topoCobra());
 
 /* ---- luces ---- */
 function topoFocos(){
@@ -55,11 +55,12 @@ function toposInstalar(uso){ // la llama conductorInstalar
   const u=uso(USE,"trato","cambio","CAMBIAR LA ZAPATA   ·   Q · QUITÁRSELA");u.alt=()=>conHace("trato","quita");
   const c=TOPOV.caja=document.createElement("div");c.id="votoTopos";c.className="votoSala";c.hidden=true;
   c.innerHTML='<h3>ESA ZAPATA LES DA LUZ</h3><p><b></b><span>Cuesta '+topoPide()+', del alijo. El túnel queda con luz y no los atacan.</span></p><p><b></b><span>No cuesta nada. Quedan a oscuras, y el túnel también. No lo van a olvidar.</span></p><small></small>';
-  stage.append(c);TOPOV.tit=[...c.querySelectorAll("b")];TOPOV.nota=c.querySelector("small");
+  stage.append(c);TOPOV.tit=[...c.querySelectorAll("b")];TOPOV.nota=c.querySelector("small");TOPOV.cuesta=c.querySelector("span");
 }
 function topoPanel(p){
   const c=TOPOV.caja,ver=topoHabla(p)&&conDentro(st)&&Math.hypot(st.x-conX(0),st.z-conZ(CN_.trato.d))<8;
   if(c.hidden===ver)c.hidden=!ver;if(!ver)return;
+  wT(TOPOV.cuesta,"Cuesta "+topoPide()+", del alijo. El túnel queda con luz y no los atacan.");
   const V=[...p.votos.values()],n=enRed?red.jugadores.length:1,f=topoFalta(ciclo.alijo);
   ["CAMBIARLA","QUITÁRSELA"].forEach((t,i)=>{const q=V.filter(v=>v===TOPO_LADOS[i]).length;wT(TOPOV.tit[i],t+(n>1&&q?" · "+q:""));});
   wT(TOPOV.nota,!p.calma?"CON TIROS CERCA NO CONVERSAN":V.length?"VOTARON "+V.length+" DE "+n+" · "+Math.ceil(p.votoT)+" S":Object.keys(f).length?"PARA CAMBIARLA FALTA "+nombreDe(f).toUpperCase():n<2?"SE DECIDE UNA SOLA VEZ":"VOTA TODA LA SALA · SI EMPATAN, DECIDE "+misNombre(red.jugadores[0].id));
@@ -67,7 +68,7 @@ function topoPanel(p){
 // lo que pasó con ellos (lo llama conSuceso). Devuelve true si era de aquí
 function topoSuceso(e){
   const guarda=()=>{conductorGuardar();if(!enRed){inventario.refrescar();cicloGuardar();}};
-  if(e.t==="alto")topoDice("Hasta ahí no más. Si vienen a conversar, conversen. Bajito, que hay gente durmiendo.");
+  if(e.t==="alto")topoDice(topoSed()?"Hasta ahí no más. De esa agua tomábamos nosotros, y ustedes la cerraron. Si van a conversar, sale más caro.":"Hasta ahí no más. Si vienen a conversar, conversen. Bajito, que hay gente durmiendo.");
   else if(e.t==="espera"){if(e.mio)toast("CON TIROS CERCA NO CONVERSAN","#ffb347",true);}
   else if(e.t==="falta"){if(e.mio!==false||!e.j)toast("FALTA EN EL ALIJO · "+nombreDe(e.f).toUpperCase(),"#ffb347",true);}
   else if(e.t==="voto"){

@@ -35,11 +35,17 @@ const RUBEN_GUION={
   co_zapata:{txt:"Esa es. Llévensela a don Washington. Pesa como mi suegra, así que no la boten."},
   co_trato:{txt:"Toda la vida diciéndoles ladrones y era una casa. Me lo trago yo solo, no se preocupen."},
   co_quita:{txt:"La tienen. Y se les apagó todo, ¿cierto? Yo les decía ladrones a ellos... Ya. Tráiganla."},
-  asigna_bombeo:{txt:"Esa agua se saca desde la Cámara 3, en La Colonia. Marín andaba en eso: su nota está en el tablero, la bomba a medio armar. Vayan cuando quieran."},
+  asigna_bombeo:{txt:"Nos queda agua para un día. La saca la Cámara 3, en La Colonia. Marín andaba en eso: su nota está en el tablero, la bomba a medio armar."},
+  ag_baja:{txt:"Dejó de pelear... Se está yendo para abajo. Síganlo."},
+  ag_aguanta1:{txt:"¿La estái tapando tú?... Ya. Aguanta un poco más."},
+  ag_aguanta2:{txt:"Aguanta un poco más."},
+  ag_aguanta3:{txt:"Un poco más. Aguanta."},
+  ag_radio:{txt:"¿Qué era eso? Se me cortó... No, nada. Decidan ustedes qué hacen con él, y suban."},
+  ag_motor:{txt:"Es el agua. Las cañerías hablan."},
   bo_fin:{txt:"Cuando llegaron no se movió. Me quedé pensando en eso."},
-  via_bengalas:{txt:"Esas bengalas... ¿cuántas hay?"},
+  via_bengalas:{txt:"Más bengalas de ella. También andaba por aquí."},
   // misión 4, «El filtro prestado»: Elisa (filtro-vista.js). Solo escritas
-  asigna_filtro:{txt:"Falta la llave de la reja, y esa la andaba trayendo Elisa cuando murió frente al Templo. Se llevaron el cuerpo. En la calle hay bengalas que nadie de acá prendió. Síganlas. Y si la encuentran, tráiganmela."},
+  asigna_filtro:{txt:"Hay bengalas frente al portón. Nadie de acá las prendió, y cada una nos trae visitas. Vienen de donde murió Elisa, frente al Templo, y el cuerpo no está. Síganlas. Y si la encuentran, tráiganmela."},
   el_rastro:{txt:"Así las ponía ella, una cada media cuadra. Pasó por la puerta y no golpeó. Sigan."},
   el_baja:{txt:"Eso es el estacionamiento del Mercado. Hay varias ahí abajo, y casi no ven: van donde hay ruido. Caminen."},
   el_ve:{txt:"¿La encontraron?... Contesten. ¿Es ella?"},
@@ -47,7 +53,7 @@ const RUBEN_GUION={
   el_pregunta:{txt:"Volvieron. ¿Qué encontraron?"},
   el_verdad:{txt:"Gracias por decírmelo de frente. Sacó a once de la calle. Esta vez alguien fue por ella."},
   el_no:{txt:"No la hallaron. Ya. Entonces la dejo anotada en la lista de salida, como si volviera."},
-  el_nada:{txt:"Traen la llave y no traen a Elisa. No hace falta que digan nada."},
+  el_nada:{txt:"Traen una llave y no traen a Elisa. No hace falta que digan nada."},
   // misión 5, «Señal»: la antena de Ariel (senal-vista.js). Solo escritas
   asigna_senal:{txt:"Hay tren, hay vía y la reja está abierta. Lo que no hay es a dónde ir. Ariel andaba terminando una antena en lo alto del Templo. Terminémosla."},
   se_cable:{txt:"Ese cable naranjo es de Ariel. Llegó más arriba de lo que nos contó. Síganlo."},
@@ -56,7 +62,7 @@ const RUBEN_GUION={
   se_corran:{urge:1,txt:"Hay alguien. ¡Hay alguien! Y eso de abajo también lo oyó. Bajen y corran: Ariel pintó flechas hasta la puerta."},
   se_alguien:{urge:1,txt:"Hay alguien parado en medio de la calle. No sé quién es. Cuidado."},
   se_marca:{txt:"Es ella. Les está marcando el lado libre. Pasen por su bengala."},
-  se_agua:{urge:1,txt:"Esa es el agua que mandamos para La Colonia. Y no viene sola. ¡No paren!"},
+  se_agua:{urge:1,txt:"Esa es el agua de la Cámara 3. Y no viene sola. ¡No paren!"},
   se_llegan:{txt:"Cierren. ¿Están todos?... Don Washington dice que el tren tiene poco espacio. Vayan al andén y decidan qué se sube."},
   se_cuelga:{txt:"Queda un gancho vacío en el tablero de los runners. Vengan a colgar la suya."},
   se_fin:{txt:"Lo de Ariel está terminado. Ese gancho lo guardé harto tiempo. Cuídenlo."},
@@ -162,15 +168,15 @@ const rubenCampana=()=>AVZ.on&&!AVZ.prueba&&AVZ.C.guarda==="torreMedica"&&!(pesP
 const rubenTorreGanada=()=>AVZ.a.fase===2&&AVZ.a.vencido;
 function rubenSalida(){if(rubenCampana()){if(esSobreviviente(prog.voc)){rubenDice("oficio_afuera");return;}rubenAsigna();}}
 const rubenEmpezo=()=>AVZ.a.fase>0||Object.keys(AVZ.a.hechos).length>0; // ya fueron directo a la torre: no los devuelve por Catalina
-function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, «Último turno», la Cámara de Bombeo y Elisa
+function rubenAsigna(){ // la que toca ahora: Catalina, la torre, volver a ver la enfermería con luz, la Cámara de Bombeo, Elisa, «Último turno» y la señal
   if(!rubenCampana())return;
   if(!rubenTorreGanada()){
     if(RESCV.p.on&&!oficioEsta("medica")&&!rubenEmpezo()){if(RESCV.p.q.medica.f===RESC_FASE.espera){if(RESCV.p.r.medica.vista||rescEtapa(RESCV.p,"medica"))rescRepite("medica");else rubenDice("asigna_catalina");RESCV.dicho=true;}return;}
     rubenDice("asigna_torre");
   }else if(!pmLuz())rubenDice("luz_vuelve");
+  else if(EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
+  else if(FIL.p.fase<FIL_F.hecha){if(FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");}
   else if(CON.p.fase<CON_FASE.refugio)rubenDice("asigna_conductor");
-  else if(CON.p.fase===CON_FASE.hecha&&EV.on&&EV.e.fase!==3)rubenDice("asigna_bombeo");
-  else if(FIL.p.abierta&&FIL.p.fase===FIL_F.rastro&&!FIL.p.vista)rubenDice("asigna_filtro");
   else if(SEN.p.abierta&&SEN.p.fase===SEN_F.sube&&!SEN.p.vista)rubenDice("asigna_senal");
 }
 function rubenTorreLista(){if(rubenCampana()){rubenDice("torre_lista");if(avzVota(AVZ.a))rubenDice("voto_luz");rubenAsigna();}}

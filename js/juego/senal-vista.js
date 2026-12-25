@@ -143,7 +143,7 @@ function senCalleArma(){
 }
 function senCalleVe(p,t){
   const G=SEN.g,C=senCalle(),corre=p.fase===SEN_F.corre,ve=(k,v)=>{if(G[k].visible!==v)G[k].visible=v;};
-  ve("flechas",corre);ve("comp",C.luz==="torre");ve("agua",C.agua==="colonia");ve("topoA",C.topos==="cambio");ve("topoB",C.topos==="cambio");ve("topoX",C.topos==="quita");ve("focos",C.luz==="avenida");
+  ve("flechas",corre);ve("comp",C.luz==="torre");ve("agua",C.agua==="grieta");ve("topoA",C.topos==="cambio");ve("topoB",C.topos==="cambio");ve("topoX",C.topos==="quita");ve("focos",C.luz==="avenida");
   for(const b of G.gastadas)b.visible=C.elisa==="parar";
   if(G.focosOn!==(C.luz==="avenida")){G.focosOn=C.luz==="avenida";for(const l of G.focosL)l.off=!G.focosOn;}
   if(G.agua.visible)G.aguaM.material.opacity=0.7+0.05*Math.sin(t*1.7);
@@ -191,7 +191,7 @@ function senCargaVe(p,metro){
 function updSenal(dt){
   const G=SEN.g;if(!started||!G)return;
   const p=SEN.p,F=SEN_F,metro=enMetro(players[0]),t=performance.now()/1000;
-  if(!enRed&&!paused){senAbre(p,FIL.p);for(const e of senPaso(p,dt,players))senSuceso({...e,mio:!e.j||e.j===players[0]});}
+  if(!enRed&&!paused){senAbre(p,FIL.p,CON.p);for(const e of senPaso(p,dt,players))senSuceso({...e,mio:!e.j||e.j===players[0]});}
   if(p.abierta&&!SEN.abrio&&RUBEN_RADIO.inicio<=0){SEN.abrio=true;rubenAsigna();}
   if(SEN.fase!==p.fase){SEN.fase=p.fase;if(p.fase===F.corre){SEN.lleno=false;SEN.pide=0;SEN.caidas=p.hui.caidas.get(players[0].id)||0;}if(p.fase===F.sube)SEN.caidas=0;}
   const M=SEN.mano;
