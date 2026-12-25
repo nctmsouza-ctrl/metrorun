@@ -67,7 +67,7 @@ function zonaPaso(p,dt,js){
   const s=zonaPasoDe(p),ev=[];if(p.L.length)p.L=p.L.filter(e=>e.hp>0&&enemies.includes(e));zonaLlama(p,dt);
   if(!s||s.t!=="aguanta"||!p.on)return ev;
   let g=null,m=s.r;for(const j of js){const d=Math.hypot(j.st.x-s.x,j.st.z-s.z);if(!enMetro(j)&&j.st.hp>0&&!j.st.inmovil&&d<m){m=d;g=j.st;}}
-  if(g)p.oye={x:g.x,z:g.z,t:1};
+  if(g)p.oye=g.camT>0?null:{x:g.x,z:g.z,t:1}; // camuflado, el lugar sigue contando pero nadie sabe dónde está
   else{
     if((p.solo+=dt)>ZON_.solo){p.on=false;p.t=0;ev.push({t:"apaga",m:p.m});}
     return ev;

@@ -50,11 +50,12 @@ function veA(e,d,st){
    Prefiere a los que ve; entre esos, el más cercano, y no suelta al actual salvo que otro esté claramente más cerca.
    Los que están en zona segura o caídos solo cuentan si no queda nadie más. Con un jugador siempre es ese. */
 const jugadorFuera=j=>!!j.st.pm||inSafe(j.st.x,j.st.z)||habRefugio(j.st)||j.st.hp<=0;
+const jugadorOculto=j=>jugadorFuera(j)||j.st.camT>0; // además, camuflado (habilidades.js): las criaturas y la gente lo pierden; para el resto del juego sigue ahí
 const OBJ={j:null,d:0,fuera:false,seen:false};
 function elegirObjetivo(e){
   let best=null,bestK=Infinity;
   for(const j of players){
-    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorFuera(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
+    const d=Math.max(0.001,Math.hypot(j.st.x-e.x,j.st.z-e.z)),fuera=jugadorOculto(j),seen=!fuera&&d<=(e.vision||24)*(e.pes&&trajeCon(j,"velo")?TAL_.trajes.velo.ve:1)&&veA(e,d,j.st);
     const k=d*(j===e.obj?(CC_.cambioObjetivo||0.7):1)+(fuera?2e6:seen?0:1e6);
     if(k<bestK){bestK=k;best=j;OBJ.d=d;OBJ.fuera=fuera;OBJ.seen=seen;}
   }
@@ -121,6 +122,7 @@ let charge=null; // el perro va a atacar: {e, ph: 0 va · 1 vuelve, t}
 function hurt(n,j=players[0]){if(j&&j.aliado){if(!enRed)aliadoDuele(j,n);return;}if(j&&j.npc){if(!enRed&&j.humano&&j.humano.hp>0)hitEnemy(j.humano,n,0,0,1.5,0.15,HUM_ZOMBI);return;} // un infectado le pega a uno de una comunidad
 const st=j.st;if(enRed)return; // la vida la lleva el servidor (redVida)
 if(st.invuln>0||st.hp<=0||introActiva(MISR.intro)&&MISR.intro.fase!==INT_F.huida)return; // en la cinemática nadie pierde vida
+if(placaAguanta(st,n))return;
 const dmg=Math.max(1,n-armaduraDe(j));
 st.hp-=dmg;
 st.invuln=0.55;
@@ -541,7 +543,7 @@ let flashK=0;const flashEl=$("flash");
 function updCombat(dt){updCorpses(dt);
   // enfriamientos y energía
   for(const j of players){const s=j.st;
-    for(let i=0;i<4;i++)s.cd[i]=Math.max(0,s.cd[i]-dt);
+    for(let i=0;i<s.cd.length;i++)s.cd[i]=Math.max(0,s.cd[i]-dt);
     s.en=Math.min(enMax(j.prog),s.en+habRegen(j)*dt);s.invuln-=dt;if(!enRed)s.aimT-=dt; // en red, aimT lo descuenta redPaso
 
   }

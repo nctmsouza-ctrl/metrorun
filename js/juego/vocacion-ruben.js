@@ -30,7 +30,7 @@ const OFICIO=(()=>{
     q(".nivel").textContent=primera()?"":"Traje nivel "+lvl+(lvl<CJ_.nivelMax?" · faltan "+Math.max(1,need(lvl)-(p?.xp||0))+" XP":"")+(sig?" · ropa nueva en el "+sig:"");
     const grandes=armasMias({voc:id,base:prog.base}).filter(a=>a!==armaTraje(id));
     q(".armas").textContent="Trae: "+nombra(armaTraje(id))+"."+(grandes.length?" "+(primera()?"Y para ti, para siempre: ":"Siguen contigo: ")+grandes.map(nombra).join(", ")+".":"");
-    q("ul").replaceChildren(...HRAN.slice(1).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
+    q("ul").replaceChildren(...[...HRAN.slice(1),"extra"].filter(k=>HAB[id][k]).map(k=>{const li=nodo("li"),im=nodo("img"),d=nodo("div");im.src=habIcono(id,k);im.alt="";d.append(nodo("b",HAB[id][k].nombre),nodo("span",HLIBRO[id][k]));li.append(im,d);return li;}));
     q("[type=submit]").textContent=mio?"Dejármelo así":"Ponerme el traje";
     tono=tonoDe(id,n,mio?prog.tonos:p?.tonos);pintaTono(id,n,tono);
     invCuerpo.abrir(id,codigo(),armaTraje(id));invCuerpo.arma=armaTraje(id);viste();
@@ -65,7 +65,7 @@ const OFICIO=(()=>{
         const q=prog.trajes[id];if(tenia){q.tenia=true;q.bala=q.bala??0;}else delete q.tenia;if(bala!=null)q.bala=bala;}
       else trajeCambia(prog,id);
       acaba(id);elegirVocacion(id);if(una)backpack.importState(bolsa); // la primera vez, conserva lo que traía y suma sus armas
-      st.en=enMax();st.cd=[0,0,0,0];HB.ult=0;if(typeof habLimpia==="function")habLimpia(players[0]);ZR.traje=0;cicloGuardar();
+      habLimpia(players[0]);st.en=enMax();ZR.traje=0;cicloGuardar();
       const v=vocInfo(id),listo=()=>{velo.classList.remove("on");toast((prog.nombre?prog.nombre.toUpperCase()+" · ":"")+vocNombre(id,trajeOtro(trajeMio())).toUpperCase()+(una?"":" · NIVEL "+nivelTraje()),v.color,true);if(una)rubenDice("oficio_listo",true);VESTIDOR.pinta();};
       Promise.race([trajePone(CUERPO,trajeMio()),new Promise(r=>setTimeout(r,4000))]).then(listo,listo);
     },450);

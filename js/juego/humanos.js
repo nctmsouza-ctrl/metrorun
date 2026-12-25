@@ -202,7 +202,7 @@ function humGrupos(c,T){
 const humVivoDe=g=>g&&g.vivos&&g.vivos.find(e=>e.hp>0)||null;
 
 /* ================= Blancos ================= */
-const humVivo=o=>!!o&&(o.npc?!!o.humano&&o.humano.hp>0&&enemies.includes(o.humano):o.st?players.includes(o)&&o.st.hp>0&&!jugadorFuera(o):o.hp>0&&enemies.includes(o));
+const humVivo=o=>!!o&&(o.npc?!!o.humano&&o.humano.hp>0&&enemies.includes(o.humano):o.st?players.includes(o)&&o.st.hp>0&&!jugadorOculto(o):o.hp>0&&enemies.includes(o));
 function humSt(o){
   if(o.st)return o.st;
   const s=o.pst||(o.pst={x:0,y:0,z:0,vx:0,vz:0,sigilo:false});s.x=o.x;s.y=o.y;s.z=o.z;s.vx=o.vx||0;s.vz=o.vz||0;return s;
@@ -215,7 +215,7 @@ function humMira(e,h){
     const ve=d<5||enemyCanSee(e,d,st);if(!ve)return;
     const k=d*(o===cur?0.7:1)*(o.st&&!o.npc?0.9:1);if(k<bk){bk=k;best=o;}
   };
-  if(!suya)for(const j of players)if(!jugadorFuera(j)&&!(paz&&paz(j)))prueba(j,j.st,1);
+  if(!suya)for(const j of players)if(!jugadorOculto(j)&&!(paz&&paz(j)))prueba(j,j.st,1);
   for(const o of enemies){
     if(o===e||o.hp<=0)continue;
     if(o.hu){if(o.hu.ci!==h.ci)prueba(o.px,o.px.st,0.9);}

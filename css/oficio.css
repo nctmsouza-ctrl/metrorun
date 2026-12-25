@@ -36,3 +36,4 @@
 #oficio .figura label{padding:.3em .85em;border:1px solid var(--linea);font-size:1.05em}
 #oficio .figura label+label{border-left:0}
 #oficio .figura label:has(input:checked){background:var(--papel);color:#1c1d19}
+#oficio ul:has(li:nth-child(4)){gap:.4em;margin-bottom:.8em}#oficio ul:has(li:nth-child(4)) img{width:3.2em;height:3.2em}

@@ -27,6 +27,7 @@
 #libro .fichas{display:grid;gap:.8em}
 #libro article{display:flex;align-items:center;gap:1.5em;min-height:9.2em;padding:.6em 1.5em .7em .9em;background:var(--placa);clip-path:var(--corte)}
 #libro article img{width:7.8em;height:7.8em;flex:none;border:.16em solid var(--papel)}
+#libro .fichas:has(article:nth-child(4)){gap:.5em}#libro .fichas:has(article:nth-child(4)) article{min-height:6.6em;padding-block:.35em}#libro .fichas:has(article:nth-child(4)) img{width:5.6em;height:5.6em}#libro .fichas:has(article:nth-child(4)) .que{gap:.12em}
 #libro .ajenas img{filter:grayscale(1) brightness(.8);border-color:var(--linea)}
 #libro .que{flex:1;display:grid;gap:.35em}
 #libro .que small{font-size:1em;color:var(--polvo)}
@@ -41,3 +42,8 @@
 #libro .lista div{display:flex;align-items:center;justify-content:space-between;gap:.6em;padding:.45em .7em;background:var(--placa)}
 #libro .pie{justify-content:space-between;margin-top:1em;color:var(--polvo)}
 #libro footer{min-height:2.4em}#libro footer p{font-size:1.1em}#libro footer span{display:flex;gap:.5em}
+/* sobre el cuerpo (habilidades-cuerpo.js): los golpes que le quedan a la placa, sobre la vida, y el borde de pintura mientras dura el camuflaje */
+#placa{position:absolute;left:12.6em;bottom:3.75em;display:flex;gap:.35em}#placa[hidden]{display:none}
+#placa i{width:1.7em;height:1.15em;border-radius:.16em;background:linear-gradient(#d6a83c .3em,#aeb4b0 0);box-shadow:0 0 0 .16em var(--funda)}
+#placa[data-n="2"] i:nth-child(3),#placa[data-n="1"] i:nth-child(n+2){background:#2f3230}
+#camufla{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;transition:opacity .25s;background-size:100% 100%}

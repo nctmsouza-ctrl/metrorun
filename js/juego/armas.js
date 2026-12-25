@@ -290,6 +290,7 @@ function dispararArma(j,id,dir,op={}){
   const a=j?.local&&ARMAS[id]?armaMia(id):ARMAS[id];
   if(!a||!j||j.st.hp<=0||!dir.every(Number.isFinite))return false;
   ZR.con=id;if(enRed)redTiro(id,dir,op);
+  j.st.camT=0; // atacar corta el camuflaje
   if(j.local)armaGasta(id);
   if(!a.mun&&!a.lanza){tubazo(j,id,a,dir,op);return true;}
   const ox=j.st.x,oy=j.st.y+alturaTiro(j.st),oz=j.st.z,k=op.abanico||0,fuerza=op.fuerza??1,dmg=a.dano*(op.mul||1);
