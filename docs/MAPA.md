@@ -7,7 +7,7 @@ Cada archivo muestra su tamaño y sus funciones de nivel superior con `línea`. 
 _qué mitad es sale del nombre del marco: la dirección se pierde al recargar (al salir del probador la izquierda_
 `DIVIDIDA:7`
 
-## js/config.js — 136 KB, 1387 líneas
+## js/config.js — 137 KB, 1397 líneas
 _pesado: pisa plano, arranca empujando con el cuerpo, frena y cae hundiéndose_
 `CONFIG:7`
 
@@ -826,15 +826,15 @@ _---- pose del esqueleto (ángulos suavizados) ----_
 _K.rumbo · x, z: velocidad alisada · at: va hacia atrás · atW: cuánto, 0 a 1 · e: rumbo de las piernas respecto_
 `rumboPies:9` `pasoIdaVuelta:25` `pasoRumbo:31`
 
-## js/juego/personajes-reposo.js — 11 KB, 121 líneas
+## js/juego/personajes-reposo.js — 11 KB, 123 líneas
 _postura base sin moverse: brazos sueltos, rodillas casi rectas y respiración_
-`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_CON:26` `reposoVive:28` `reposoMira:49` `reposoAgachado:56` `reposoAntes:72` `reposoPlanta:81` `pieReposo:95`
+`REP_:7` `reposoPose:9` `REP_GESTO:17` `REP_CON:26` `reposoVive:28` `reposoMira:49` `reposoAgachado:56` `reposoAntes:72` `reposoPlanta:81` `pieReposo:96`
 
 ## js/juego/primera-cuerpo.js — 7 KB, 81 líneas
 _on: manda la primera persona · src, vista: mallas del cuerpo y sus copias · capa: qué se mandó a la capa de la_
 `FPC_:10` `FPC:12` `FPC_QUITA:13` `fpCorta:15` `fpArma3:27` `fpCapas:36` `fpAntes:42` `fpDespues:50` `fpPlanta:67`
 
-## js/juego/personajes-parkour.js — 4 KB, 50 líneas
+## js/juego/personajes-parkour.js — 5 KB, 50 líneas
 _K.pk · E: números de su vocación · w: cuánto manda · arr: arranque 0 a 1 · dobla: -1 a 1 · tr: resorte del tro_
 `parkourAnda:7` `parkourRitmo:27` `parkourPose:29` `parkourSuelo:41`
 
@@ -975,7 +975,7 @@ _m a los que se le puede pedir algo a alguien: 2 desde su puesto, más lo que se
 _el dardo curativo de la Médica es una habilidad, pero vuela y pega por el mismo camino que un tiro: se encuent_
 `DARDO:8` `ARMAS:9` `empunar:27` `cambiarArma:35` `armaVacia:41` `recargar:46` `recPaso:57` `armaPunto:59` `updRecarga:64` `RAYO:77` `rayoEnemigos:78` `tapado:109` `MIRA:113` `apuntar:115` `dispersion:140` `desviar:147` `ESTELAS:155` `estela:161` `bocaArma:170` `VUELO:177` `lanzar:183` `CLAVADAS:199` `clavar:200` `updClavadas:207` `impacto:218` `updVuelo:228` `encarar:275` `dispararArma:286` `disparar:320` `K_ALZA:345` `armasEntrada:347` `updArmas:365` `jefeSuelta:394` `sueltaMunicion:399`
 
-## js/juego/cuerpo-cuerpo.js — 6 KB, 90 líneas
+## js/juego/cuerpo-cuerpo.js — 7 KB, 92 líneas
 _parte un golpe. carga: 0 (normal) a 1 (a tope)_
 `PEG:8` `golpear:11` `golpeCarga:22` `updGolpe:31` `golpeCae:41` `tubazo:48` `avanceGolpe:67` `PEGV:77` `golpeFP:78` `golpeTP:85`
 
@@ -986,6 +986,10 @@ _golpe que, desde quieto, lleva el resorte justo hasta "alto"_
 ## js/juego/dano-vista.js — 3 KB, 37 líneas
 _d: vida que quitó_
 `DANO:6` `danoBusca:8` `danoSiente:19` `danoAnda:34` `danoCamara:36`
+
+## js/juego/personajes-pelea.js — 3 KB, 43 líneas
+_K.fir · w: cuánto está plantado · q: qué tan quieto está · ap: apuntando · t: s desde que apuntó o pegó · c: [_
+`PLA_:7` `peleaGolpe:11` `peleaAnda:15` `peleaPone:24` `peleaPie:39`
 
 ## js/juego/personajes-golpe.js — 4 KB, 48 líneas
 _K.golpe · x, z: tronco adelante/atrás y a los lados · g: torcido · cx, cz: la cabeza, más lenta · y: cuánto se_
