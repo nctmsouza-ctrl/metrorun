@@ -9,7 +9,7 @@
 |---|---|---|
 | 1. Enemigos que piensan | hecho, por jugar | `enemigos.md` |
 | 2. Diez pasadas seguidas del bot sin fallas graves, solo y de a dos | en curso: la completa solo, faltan las diez | `tecnico.md`, `tools/tester/hora.js` |
-| 3. Sonido: pasos, eco, criaturas, música | hecho, por escuchar | `arte-y-sonido.md` |
+| 3. Sonido: pasos, eco, criaturas, música, armas y golpes | hecho, por escuchar | `arte-y-sonido.md` |
 | 4. Lugares con el mismo acabado | hecho, por jugar | `arte-y-sonido.md` |
 | 5. Voz, boca y gestos de Rubén, Catalina y Nacho | hecho, por escuchar | `personajes.md` |
 | 6. Amigos que la jueguen sin explicación | lo organiza Matías | `JUGAR-CON-AMIGOS.md` |

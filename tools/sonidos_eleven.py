@@ -1,7 +1,7 @@
-# Metrorunners · tools/sonidos_eleven.py — prepara lo grabado con ElevenLabs (criaturas, pisadas y música) para js/core/audio-muestras.js.
+# Metrorunners · tools/sonidos_eleven.py — prepara lo grabado con ElevenLabs (criaturas, pisadas, música, armas y golpes) para js/core/audio-muestras.js.
 # Baja el tono de lo que sale agudo, corta las caminatas en pisadas sueltas, empareja lo que se oye (no lo que mide) y arma un solo paquete.
-# Uso: python tools/sonidos_eleven.py <carpeta con los originales>   (pide ffmpeg y numpy; cerca de medio minuto)
-#   Originales: <voz|caza|ataca|dolor|muere>_<criatura>_N.mp3 · pisa_<piso>_N.mp3 (caminatas de 9 s) · mus_<acecho|pulso|choque>_N.mp3 (90 s). Un número más es una variante más.
+# Uso: python tools/sonidos_eleven.py <carpeta con los originales> [otra carpeta…]   (pide ffmpeg y numpy; cerca de medio minuto)
+#   Originales: <voz|caza|ataca|dolor|muere>_<criatura>_N.mp3 · pisa_<piso>_N.mp3 (caminatas de 9 s) · mus_<acecho|pulso|choque>_N.mp3 (90 s) · <sonido de ARMA>_N.mp3. Un número más es una variante más.
 # Sale en modelos/sonidos-eleven/, fuera del repositorio, que es público: sonidos.bin = [largo del índice, 4 bytes][índice {nombre: [[desde, largo], …]}][los .opus seguidos], y mus_*.opus.
 import glob, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +13,18 @@ VOZ = {"apretados": (0.86, 5000), "atrasado": (0.92, 5000), "balon": (0.9, 4500)
 TOPE = 520      # Hz: si la nota más fuerte de una voz queda sobre esto, se baja hasta ahí (nunca más de 5 semitonos extra)
 FUERA = {"ataca_manoteo_4"}   # salió casi en silencio
 PASOS, PASO_S = 24, 0.36      # pisadas por piso y s de cada una
+# armas y golpes: [volumen en dB, largo en s, s que se guardan antes del golpe, Hz desde donde se apaga, tono]. Van por su nombre o por el principio del nombre
+ARMA = {
+    "tiro_": (-13, 0.8, 0.008, 11000, 1), "tiro_bombeo": (-12, 1.1, 0.008, 9000, 0.94), "tiro_recortada": (-12, 1.25, 0.008, 9000, 0.9), "tiro_cerrojo": (-12, 1.7, 0.008, 10000, 0.92), "tiro_revolver": (-13, 1, 0.008, 10000, 0.94),
+    "tiro_subfusil": (-13, 0.42, 0.008, 11000, 1), "tiro_carabina": (-14, 0.4, 0.008, 9000, 1), "tiro_clavadora": (-14, 0.2, 0.008, 7000, 0.92), "tiro_sordo": (-14, 0.3, 0.008, 7000, 1), "tiro_dardos": (-14, 0.4, 0.008, 7000, 0.95), "tiro_marcadora": (-14, 0.3, 0.008, 7000, 1),
+    "corta_": (-15, 0.4, 0.16, 7500, 0.96), "larga_": (-14, 0.45, 0.16, 7000, 0.9), "cartucho": (-15, 0.3, 0.1, 7000, 0.92), "bombea": (-14, 0.55, 0.3, 7000, 0.92), "cerrojo": (-14, 0.6, 0.4, 7500, 0.94),
+    "tambor": (-15, 0.45, 0.2, 7000, 0.94), "seco": (-16, 0.2, 0.03, 7000, 0.94), "vainas": (-16, 0.6, 0.02, 7500, 0.94), "saca_": (-16, 0.6, 0.35, 7000, 0.94),
+    "aire_leve": (-16, 0.4, 0.14, 5000, 1), "aire_pesado": (-15, 0.6, 0.24, 3500, 0.9),
+    "pega_": (-13, 0.5, 0.02, 7000, 0.96), "pega_almadena": (-12, 0.8, 0.02, 6000, 0.92), "pega_machete": (-14, 0.4, 0.02, 6000, 0.95), "duro": (-14, 0.55, 0.015, 7000, 0.94), "duro_pesado": (-13, 0.8, 0.015, 6000, 0.94),
+    "carneBala": (-13, 0.3, 0.008, 7000, 1), "carneFuerte": (-11, 0.5, 0.01, 6000, 0.96), "hueso": (-12, 0.5, 0.03, 6500, 0.92), "cuerpoCae": (-12, 0.7, 0.06, 5000, 0.95), "golpeRecibe": (-11, 0.5, 0.015, 4500, 0.96),
+    "balaMuro": (-14, 0.5, 0.008, 8000, 1), "balaSuelo": (-14, 0.4, 0.008, 6500, 0.95), "balaMetal": (-14, 0.5, 0.008, 6500, 0.94),
+    "cae_": (-14, 1.4, 0.15, 7000, 1), "cae_molotov": (-12, 1.5, 0.3, 7000, 0.95), "estalla_": (-11, 1.9, 0.03, 9000, 0.95),
+}
 
 
 def espectro(a):
@@ -61,6 +73,19 @@ def pisa(piso, F):   # de las caminatas, las pisadas más parecidas entre sí en
     return f"pisa_{piso}", [S.bordes(empareja(a, -20, 6, 1), 0.002, 0.26) for *_, a in L[:PASOS]]
 
 
+def arma(k, F):   # parte justo en el golpe, para que suene cuando se aprieta; bota las tomas casi mudas y los disparos que traen dos tiros
+    db, largo, pre, alto, t = ARMA[max((p for p in ARMA if k.startswith(p)), key=len)]; L = []
+    for f in F:
+        a = tono(filtra(S.lee(f), 35, 20000), t); a = filtra(a, 35, alto); e = S.fuerza(a, 0.01); m = e.max(); p = int(e.argmax()); i = max(0, p - int(pre * 100) - 1)
+        i += int(np.argmax(e[i:p + 1] > m * (0.35 if pre < 0.05 else 0.1))); a = a[max(0, i * SR // 100 - SR // 250):][:int(largo * SR)]
+        q = e[p + 7:p + 45]; doble = k.startswith("tiro_") and any(q[j] > m * 0.4 and q[j] > 2.2 * q[max(0, j - 4):j].mean() for j in range(2, len(q)))
+        L.append((np.abs(S.lee(f)).max() < 0.045, doble, os.path.basename(f), a))
+    sanos = [q for q in L if not q[0] and not q[1]]; sanos = sanos if len(sanos) >= 3 else sorted(L, key=lambda q: (q[0], q[1]))[:3]
+    if len(sanos) < len(L): print("fuera:", *[q[2][:-4] for q in L if not any(q is z for z in sanos)])
+    def nivel(a): return S.nivela(a, db + 0.5 * (20 * np.log10(S.fuerza(a).max() / oido(a, 2)) - 5))   # mitad lo que mide, mitad lo que se oye
+    return k, [S.bordes(nivel(q[3]), 0.002, 0.5 * len(q[3]) / SR) for q in sanos]
+
+
 def musica(f):   # sin silencio en las puntas; más fuerte mientras más peligro. El juego funde una con otra
     a = S.lee(f, 2); e = S.fuerza(a, 0.25); i = np.nonzero(e > np.median(e) * 0.25)[0]; a = filtra(a[i[0] * SR // 4:(i[-1] + 1) * SR // 4], 28, 15000)
     a = a * 10 ** ({"acecho": -20, "pulso": -18, "choque": -15.5}[os.path.basename(f).split("_")[1]] / 20) / np.sqrt((a ** 2).mean()); return S.bordes(np.tanh(a), 0.02, 0.05)
@@ -70,11 +95,14 @@ def opus(a, kb): return subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", 
 
 
 if __name__ == "__main__":
-    os.makedirs(SAL, exist_ok=True); T = sorted(glob.glob(os.path.join(sys.argv[1], "*.mp3")), key=lambda f: (f.rsplit("_", 1)[0], int(re.search(r"(\d+)\.mp3$", f)[1])))
+    os.makedirs(SAL, exist_ok=True); T = sorted([f for d in sys.argv[1:] for f in glob.glob(os.path.join(d, "*.mp3"))], key=lambda f: (f.rsplit("_", 1)[0], int(re.search(r"(\d+)\.mp3$", f)[1])))
     T = [f for f in T if os.path.basename(f)[:-4] not in FUERA]; de = lambda p: [f for f in T if os.path.basename(f).startswith(p)]
+    base = lambda f: os.path.basename(f).rsplit("_", 1)[0]; A = {}
+    for f in T:
+        if any(base(f).startswith(p) for p in ARMA): A.setdefault(base(f), []).append(f)
     pisos = sorted({os.path.basename(f).split("_")[1] for f in de("pisa_")})
     with ThreadPoolExecutor(4) as ex:
-        R = list(ex.map(voz, [f for f in T if not re.match("pisa_|mus_", os.path.basename(f))])) + list(ex.map(lambda p: pisa(p, de(f"pisa_{p}_")), pisos)); D = {}
+        R = list(ex.map(voz, [f for f in T if not re.match("pisa_|mus_", os.path.basename(f)) and base(f) not in A])) + list(ex.map(lambda p: pisa(p, de(f"pisa_{p}_")), pisos)) + list(ex.map(lambda k: arma(k, A[k]), A)); D = {}
         for k, L in R: D.setdefault(k, []).extend(L)
         junta = [(k, a) for k, L in D.items() for a in L]; O = list(ex.map(lambda q: opus(q[1], 56), junta))
         M = de("mus_"); P = list(ex.map(lambda f: opus(musica(f), 112), M))

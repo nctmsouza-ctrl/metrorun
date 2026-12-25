@@ -28,7 +28,8 @@ function mueCarga(){ // la llama initAudio: baja la lista y los efectos (unos 2 
   const lee=d=>fetch(d+"lista.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
   Promise.all([lee("modelos/sonidos/"),lee("modelos/sonidos-libres/"),eleCarga()]).then(([L,X])=>{
     for(const k in X)if(!L[k]&&!eleHay(k)){L[k]=X[k];MUE.libre[k]=true;}
-    for(const k in ELE.I)if(k.startsWith("pisa_"))eleAbre(k);
+    for(const k in L)if(eleHay(k))delete L[k]; // con toma nueva, ni la libre ni la de Matías: no se mezclan
+    eleComunes();
     MUE.lista=L;for(const k in L)if(!k.startsWith("amb_"))for(let i=0;i<L[k];i++)mueBaja(k,i);});
 }
 function mueBaja(k,i){
@@ -78,14 +79,16 @@ const MUE_TIRO={
 const MUE_CARGA={pistol:1,subfusil:0.94,fusil:0.86,carabina:1.12}; // recargas de cargador: tono
 const MUE_FIERRO={tubo:[1,0.42],barra:[0.86,0.5],baston:[1.25,0.32],almadena:[0.72,0.6],machete:[1.45,0.3],hacha:[0.8,0.5]}; // golpes: tono y volumen
 const MUE_FILO={machete:0.42,hacha:0.6}; // en carne tienen grabación propia: volumen. En lo duro (puertas) suenan a fierro, como los demás
-function muePasoArma(id,k){const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,audSale(),t);}
+function muePasoArma(id,k){if(elePaso(id,k))return true;const t=MUE_CARGA[id];return !!t&&mueToca(["cargaSaca","cargaMete","cargaCierra"][k],0.2,0.03,audSale(),t);}
 function muePegaBala(tipo,v,rebota){
   if(tipo==="carne")return false;
   if(rebota)mueToca("balaMetal",0.12*v,0.12);
+  if(tipo==="suelo"&&mueToca("balaSuelo",0.18*v,0.1))return true;
   return mueToca("balaMuro",(tipo==="muro"?0.24:0.16)*v,0.12,audSale(),tipo==="muro"?1:0.86);
 }
 // el tiro, por la misma salida de las armas (eco del lugar y distancia); bengala prendida. true: ya sonó
 function mueArma(id,accion,vol,sordo,destino){
+  if(eleArma(id,accion,vol,sordo,destino))return true;
   const T=accion==="tiro"&&!sordo&&destino&&MUE_TIRO[id];
   if(T){
     const tunel=T[0]==="pistola"&&armLugar()==="tunel"&&MUE.B.pistolaTunel; // el eco del túnel ya viene grabado

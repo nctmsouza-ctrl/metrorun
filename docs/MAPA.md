@@ -872,13 +872,13 @@ _pasos de una recarga, más graves o agudos según el arma (f: frecuencia del go
 _un sonido manda parte de lo suyo aquí: solo suena el eco del lugar, y al cambiar de lugar uno se funde con otr_
 `ECO:5` `ecoMide:6` `ecoEntra:16` `ecoPone:21` `ecoSale:25` `updEco:30` `ecoReinicia:34`
 
-## js/core/audio-muestras.js — 11 KB, 143 líneas
+## js/core/audio-muestras.js — 11 KB, 146 líneas
 _criaturas_
-`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:34` `mueToca:40` `muestra:49` `MUE_VOZ_M:65` `mueQuejido:66` `mueBotin:71` `MUE_TIRO:74` `MUE_CARGA:78` `MUE_FIERRO:79` `MUE_FILO:80` `muePasoArma:81` `muePegaBala:82` `mueArma:88` `mueLugar:108` `mueAmbiente:117` `mueCuerpo:129` `updMuestras:139`
+`MUE_SFX:7` `MUE_SIN:20` `MUE_SOLO:21` `MUE:23` `mueCarga:25` `mueBaja:35` `mueToca:41` `muestra:50` `MUE_VOZ_M:66` `mueQuejido:67` `mueBotin:72` `MUE_TIRO:75` `MUE_CARGA:79` `MUE_FIERRO:80` `MUE_FILO:81` `muePasoArma:82` `muePegaBala:83` `mueArma:90` `mueLugar:111` `mueAmbiente:120` `mueCuerpo:132` `updMuestras:142`
 
-## js/core/audio-eleven.js — 2 KB, 24 líneas
+## js/core/audio-eleven.js — 6 KB, 67 líneas
 _qué variante toca ahora: se reparten como naipes, y la primera de una mano nunca es la última de la anterior_
-`ELE:6` `eleCarga:7` `eleAbre:13` `eleCriatura:17` `mueTurno:19`
+`ELE:7` `eleCarga:8` `eleAbre:14` `eleCriatura:18` `mueTurno:20` `eleComunes:25` `ELE_TIRO:29` `ELE_BAJO:34` `ELE_CARGA:36` `ELE_CIERRA:42` `ELE_FIERRO:44` `ELE_CAE:45` `elePaso:46` `eleArma:47`
 
 ## js/core/audio-pasos.js — 5 KB, 62 líneas
 _material (nombre en MATB, AQM o el metro) → piso. Lo que no está no suena propio: pintura, papeles, muebles de_
