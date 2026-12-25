@@ -17,7 +17,7 @@ const nuevaSalida=()=>({xp:xpTotal(),peso:backpack.weight(),ref:aireTotal(ciclo.
 function cicloEmpezar(continuar){
   const d=GS.load()?.ciclo||{};
   if(d.alijo?.stock)d.alijo.stock=Object.fromEntries(cosasDeHoy(Object.entries(d.alijo.stock)));
-  if(d.bolsa)d.bolsa.stock=cosasDeHoy(d.bolsa.stock);
+  if(d.bolsa){d.bolsa.stock=cosasDeHoy(d.bolsa.stock);for(const [r,id] of Object.entries(d.bolsa.puesto||{}))d.bolsa.puesto[r]=cosaDeHoy(id);}
   const q=PJ.en,yo=q||(continuar?d:{}),sigue=continuar&&(!q||q.mia&&d.pj===q.id); // yo: lo que lleva el personaje · sigue: dejó esta misma partida, no viene de otra
   Object.assign(ciclo,{on:true,fuera:null,bolsa:!redAjena()&&d.bolsa||null,alijo:enRed?{stock:{},cart:[],sacado:0,nivel:0}:tallerGuardado(d.alijo||ciclo.alijo,d.alijo||ciclo.alijo),inf:yo.inf||null,aire:nuevoAire(),comp:new Set(),salida:null,aviso:0,nivel:0});
   delete ARMI.t;Object.assign(ARMI,armGuardado(yo.arm));

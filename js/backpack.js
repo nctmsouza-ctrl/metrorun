@@ -2,8 +2,7 @@
    Dónde va cada cosa en la mochila lo lleva js/juego/cuadricula.js, y la pantalla, js/juego/inventario-vista.js (view.cambio() la refresca). */
 window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   const items = {
-    vest: { name: "Chaleco liviano", kind: "armor", rating: 4, w: 2.2, text: "Reduce 4 puntos del daño recibido" },
-    plates: { name: "Chaleco con placas", kind: "armor", rating: 8, w: 4.2, text: "Reduce 8 puntos del daño recibido" },
+    vest: { name: "Chaleco", kind: "armor", rating: 6, w: 3, text: "Reduce 6 puntos del daño recibido" },
     medkit: { name: "Botiquín", kind: "supply", limit: 5, w: 0.6, text: "Recupera vida · acceso rápido con H" },
     venda: { name: "Venda", kind: "supply", limit: 6, w: 0.1, text: "Recupera un poco de vida" },
     antidoto: { name: "Antídoto", kind: "supply", limit: 2, w: 0.2, text: "Frena la infección un rato · no la cura" },
@@ -26,7 +25,6 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
   }
   for (const [id, v] of Object.entries(CONFIG.inventario.valor)) items[id] = { name: v.nombre, kind: "valor", limit: 12, w: v.peso, text: "Solo sirve en PM-01: guárdalo en el alijo" };
   for (const [id, m] of Object.entries(CONFIG.municion)) items[id] = { name: m.nombre, kind: "material", limit: m.limite, w: m.peso, text: "Munición" };
-  const deHoy = id => Object.hasOwn(CONFIG.armasViejas, id) ? CONFIG.armasViejas[id] : id; // armas que ya no existen, en partidas guardadas
   const recipes = [
     { id: "clavadora", cost: { scrap: 6, circuit: 2 } },
     { id: "clavos", qty: 40, cost: { scrap: 1 } },
@@ -36,7 +34,7 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     { id: "b38", qty: 12, cost: { scrap: 2 } },
     { id: "b22", qty: 30, cost: { scrap: 1 } },
     { id: "molotov", cost: { scrap: 2 }, campo: ["grafitera", "cantante"] }, // la Artista lo arma en cualquier parte; el resto, en el banco
-    { id: "plates", cost: { scrap: 7, circuit: 2 } }
+    { id: "vest", cost: { scrap: 7, circuit: 2 } }
   ];
   const enCampo = r => !!r.campo && r.campo.includes(prog.voc);
   const DEFAULT_ROLE = { healing: 40, armor: 0, damage: 0, capacity: 0, engineer: true };
@@ -302,10 +300,13 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     const L = cosasDeHoy(d.stock);
     // primero armas y equipo, para que el límite de peso no las deje fuera
     for (const [id, qty] of L) if (items[id] && qty > 0 && CONFIG.armas[id]) d.armas ? add(id, CONFIG.armas[id].lanza ? qty | 0 : 1) : darArma(id);
-    for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) add(id, qty | 0);
+    for (const [id, qty] of L) if (items[id] && qty > 0 && !CONFIG.armas[id]) {
+      const sobra = (qty | 0) - add(id, qty | 0);
+      if (sobra > 0 && items[id].kind === "armor") add("scrap", sobra * CONFIG.inventario.chalecoSobra);
+    }
     for (const [id, n] of d.cargadas || []) if (quantity(id) && CONFIG.armas[id].mun) cargadas.set(id, Math.max(0, Math.min(n | 0, armaMia(id).cap + 1)));
     equipoInicial(); // si cambió de vocación, o la partida es vieja, recibe lo que le falte
-    const R = d.voc === prog.voc && d.ranuras ? Object.fromEntries(Object.entries(d.ranuras).map(([r, id]) => [r, deHoy(id)])) : {}; // con otra vocación parte con las armas de ella en la mano
+    const R = d.voc === prog.voc && d.ranuras ? Object.fromEntries(Object.entries(d.ranuras).map(([r, id]) => [r, cosaDeHoy(id)])) : {}; // con otra vocación parte con las armas de ella en la mano
     const exactas = d.voc === prog.voc && d.ranuras && d.piezas; // guardada con cuadrícula: una ranura vacía se queda vacía
     if (exactas) vaciarRanuras();
     for (const r in ranuras) if (R[r] && quantity(R[r]) && CONFIG.armas[R[r]].ranura === r.replace("2", "")) ranuras[r] = R[r];
@@ -313,12 +314,13 @@ window.createMetroBackpack = function (st, hpMax, enMax, toast, view) {
     if (!exactas) for (const id of stock.keys()) if (CONFIG.armas[id]) colocar(id);
     if (!ranuras.cuerpo) ranuras.cuerpo = "tubo";
     if (d.voc && d.voc !== prog.voc) for (const id of armasMias().reverse()) if (quantity(id)) ranuras[CONFIG.armas[id].ranura] = id;
-    const tenia = d.voc && d.voc !== prog.voc ? null : deHoy(d.equippedWeapon);
+    const tenia = d.voc && d.voc !== prog.voc ? null : cosaDeHoy(d.equippedWeapon);
     equipar(tenia && quantity(tenia) && CONFIG.armas[tenia] && !CONFIG.armas[tenia].lanza ? tenia : ranuras.principal || ranuras.secundaria || ranuras.cuerpo, true);
-    equippedArmor = d.equippedArmor && quantity(d.equippedArmor) ? d.equippedArmor : null;
+    const chaleco = cosaDeHoy(d.equippedArmor);
+    equippedArmor = chaleco && quantity(chaleco) ? chaleco : null;
     calibration = Math.max(0, d.calibration | 0);
     cargando = false;
-    cuad.cargar(d.piezas?.filter(p => items[p?.[0]]));
+    cuad.cargar(d.piezas?.filter(Array.isArray).map(([id, ...resto]) => [cosaDeHoy(id), ...resto]).filter(p => items[p[0]]));
     if (rejilla().fuera) cuad.ordenar();
     return true;
   }

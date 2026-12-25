@@ -30,7 +30,7 @@ CONFIG.fama={
       cambia:[{da:{antibiot:1},por:{libros:2}},{da:{circuit:6},por:{disco:1}},{da:{b556:40},por:{polvora:4}},{da:{circuit:10},por:{portatil:1}},{da:{antidoto:1},por:{antibiot:1,scrap:4},amigos:1},{da:{carabina:1,b22:50},por:{rota:2,libros:1},amigos:1}],
       regalo:[{antibiot:1},{b556:30},{circuit:4}]},
     estadio:{nombre:"Estadio",con:"el Estadio",pide:[{conservas:1},{energy:2},{abrigo:1}],
-      cambia:[{da:{energy:2},por:{scrap:6}},{da:{b9:50},por:{polvora:3}},{da:{c12:14},por:{polvora:3}},{da:{conservas:1},por:{joyas:1}},{da:{b308:14},por:{joyas:1},amigos:1},{da:{plates:1},por:{joyas:2,scrap:10},amigos:1}],
+      cambia:[{da:{energy:2},por:{scrap:6}},{da:{b9:50},por:{polvora:3}},{da:{c12:14},por:{polvora:3}},{da:{conservas:1},por:{joyas:1}},{da:{b308:14},por:{joyas:1},amigos:1},{da:{vest:1},por:{joyas:1,scrap:5},amigos:1}],
       regalo:[{energy:2},{c12:10},{b9:40}]}
   },
   // lo que dicen en voz alta; sale con el nombre de quien habla

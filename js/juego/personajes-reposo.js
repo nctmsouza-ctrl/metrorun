@@ -75,17 +75,18 @@ function reposoAntes(dt,hv,s,K,frena){
   if(frena){const a=K.asi||(K.asi=muelle(8.5,0.38));muelleGolpe(a,REP_.asienta*Math.min(1.2,hv/REP_.frena));} // el envión que traía se lo comen las rodillas y el tronco
   K.player.updateMatrixWorld(true);const y0=K.player.position.y,e=K.alto||1;
   K.pie=[K.legL,K.legR].map(l=>{l.an.getWorldPosition(_rW);l.to.getWorldPosition(_rJ);const y=Math.atan2(_rW.x-_rJ.x,_rW.z-_rJ.z),x=_rW.x-s.vx*dt,z=_rW.z-s.vz*dt,h=Math.max(0,(_rW.y-y0)/e-4*V),aire=h>0.05;
-    return {x,z,y,h,t:aire?0:1,x0:x,z0:z,y0:y,err:0};});
+    return {x,z,y,h,t:aire?0:1,dur:hv>1.5?REP_.paso.frena:REP_.paso.dura,x0:x,z0:z,y0:y,err:0};});
 }
 // un pie: dónde está, y si le toca dar un paso. p entra con el lugar que le corresponde (respecto del cuerpo) y sale con el lugar donde está. Devuelve cuánto va girado
 function reposoPlanta(K,i,p,ab,dt,s){
-  const F=K.pie[i],O=K.pie[1-i],G=REP_.paso,P=K.player.position,y=K.player.rotation.y,e=K.alto||1,c=Math.cos(y),n=Math.sin(y),fr=Math.hypot(s.vx,s.vz),av=fr>0.3?Math.min(0.3,fr/(2*Math.max(6,-s.acc))):0; // av: frenando, pisa donde el cuerpo se va a detener
+  const F=K.pie[i],O=K.pie[1-i],G=REP_.paso,P=K.player.position,y=K.player.rotation.y,e=K.alto||1,c=Math.cos(y),n=Math.sin(y),fr=Math.hypot(s.vx,s.vz),av=fr>0.3?Math.min(0.3,G.max*0.9/fr,fr/(2*Math.max(6,-s.acc))):0; // av: frenando, pisa donde el cuerpo se va a detener
+  const pr=K.fir&&K.fir.w>0.15&&K.fir.t<0.5; // peleando se acomoda ya, y rápido
   const nx=P.x+(p.x*c+p.z*n)*e+s.vx*av,nz=P.z+(p.z*c-p.x*n)*e+s.vz*av,ny=y+ab;
-  if(Math.hypot(F.x-nx,F.z-nz)>1.2)Object.assign(F,{x:nx,z:nz,y:ny,h:0,t:1}); // lo cambiaron de lugar
-  if(F.t<1){F.t=Math.min(1,F.t+dt/G.dura);const u=suave(F.t);F.x=lerp(F.x0,nx,u);F.z=lerp(F.z0,nz,u);F.y=F.y0+giroCorto(ny-F.y0)*u;p.y+=F.h*(1-u)+G.alza*Math.sin(Math.PI*F.t)*clamp(F.err0??1,0.4,1);}
+  if(Math.hypot(F.x-nx,F.z-nz)>1.2+av*fr)Object.assign(F,{x:nx,z:nz,y:ny,h:0,t:1}); // lo cambiaron de lugar
+  if(F.t<1){F.t=Math.min(1,F.t+dt/(pr?PLA_.paso:F.dur||G.dura));const u=suave(F.t);F.x=lerp(F.x0,nx,u);F.z=lerp(F.z0,nz,u);F.y=F.y0+giroCorto(ny-F.y0)*u;p.y+=F.h*(1-u)+G.alza*Math.sin(Math.PI*F.t)*clamp(F.err0??1,0.4,1);}
   else{
     F.err=Math.max(Math.abs(giroCorto(F.y-ny))/G.giro,Math.hypot(F.x-nx,F.z-nz)/G.lejos);F.q=Math.abs(giroCorto(y-(F.ya??y)))<0.4*dt&&fr<0.3?(F.q||0)+dt:0;F.ya=y;
-    if(F.err>(F.q>G.espera?G.acomoda:1)&&!(O.t<1)&&F.err>=(O.err||0)){F.err0=F.err;Object.assign(F,{t:0,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
+    if(F.err>(pr||F.q>G.espera?G.acomoda:1)&&(!(O.t<1)&&F.err>=(O.err||0)||fr>2&&Math.hypot(F.x-P.x,F.z-P.z)>0.42)){F.err0=F.err;Object.assign(F,{t:0,dur:fr>1.5?G.frena:G.dura,x0:F.x,z0:F.z,y0:F.y,h:0,err:0});}
   }
   F.y=ny+clamp(giroCorto(F.y-ny),-G.maxGiro,G.maxGiro); // giro de golpe: el pie no se queda atrás más de lo que da la pierna
   if(F.t>=1){const cx=nx-s.vx*av,cz=nz-s.vz*av,d=Math.hypot(F.x-cx,F.z-cz);if(d>G.max){const k=G.max/d;F.x=cx+(F.x-cx)*k;F.z=cz+(F.z-cz)*k;}}
@@ -103,8 +104,9 @@ function pieReposo(dt,s,K){
   let y=hips.position.y;const su=[0.5+0.5*lado,0.5-0.5*lado]; // cuánto está suelta cada pierna
   [legL,legR].forEach((l,i)=>{const g=i?1:-1,q=su[i];
     _rP[i].set(g*((K.lx||3.5*V)+0.02+A.ancho*0.6+0.02*q),4*V,lerp(lerp(0.03,-0.07,q),lerp(0.1,-0.24,q),ag)); // agachado, un pie bien adelante y el de atrás apoyado en la punta
+    const fi=fp?0:peleaPie(K,i,_rP[i]); // apuntando o pegando, plantado (personajes-pelea.js)
     if(ag){_rP[i].y+=V*(cp-1-5*sp)*(1-q);_rP[i].z-=V*(5-5*cp-sp)*(1-q);}
-    const ab=-g*lerp(0.12,0.26,q);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
+    const ab=lerp(-g*lerp(0.12,0.26,q),PLA_.pies[i][2],fi);_rG[i]=ab+(fp?fpPlanta(K,i,_rP[i],dt):reposoPlanta(K,i,_rP[i],ab,dt,s)); // el pie queda donde pisó aunque el cuerpo gire
     _rJ.copy(l.th.position).applyQuaternion(hips.quaternion); // cadera de esa pierna, medida desde el centro
     const dx=_rP[i].x-hips.position.x-_rJ.x,dz=_rP[i].z-hips.position.z-_rJ.z;
     y=Math.min(y,_rP[i].y+Math.sqrt(Math.max(0.01,alc*alc-dx*dx-dz*dz))-_rJ.y);});

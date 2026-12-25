@@ -123,10 +123,10 @@ const CONFIG = {
     gesto: [6, 15],        // cada cuánto hace un gesto (mirar atrás, soltar el cuello, suspirar…)
     dura: [1.6, 2.8],      // cuánto dura
     respira: 0.028,        // rad: cuánto se mueve el pecho al respirar
-    frena: 3,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
+    frena: 5,              // m/s: frenando, desde qué velocidad los pies ya buscan dónde quedar
     asienta: 0.09,         // cuánto se mece el cuerpo al terminar de frenar (0: queda tieso)
-    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s) y cuánto se levanta (m)
-    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, alza: 0.06, maxGiro: 0.95, max: 0.5 }
+    // un paso para acomodarse: con cuánto giro (rad) o distancia (m) lo da, cuánto espera quieto para acomodarse por menos (acomoda), cuánto dura (s; frena: mientras frena fuerte) y cuánto se levanta (m)
+    paso: { giro: 0.6, lejos: 0.16, acomoda: 0.35, espera: 0.25, dura: 0.24, frena: 0.13, alza: 0.06, maxGiro: 0.95, max: 0.5 }
   },
 
   /* ---- Sigilo: la tecla va por toques: caminar → agachado → normal. Sprint, salto y deslizar lo cancelan (mando: B, quieto o a paso lento) ---- */
@@ -262,6 +262,7 @@ const CONFIG = {
       { alto: 6, kg: 34, cuesta: { abrigo: 3, herram: 1, joyas: 2 } }
     ],
     bolsillo: [3, 2],         // casillas de la esquina de abajo a la derecha: lo que está entero ahí es lo único que se conserva al morir
+    chalecoSobra: 6,          // chatarra que queda por cada chaleco de más en una mochila guardada cuando había dos tipos
     bandeja: 6,               // casillas de ancho de lo que se abre al lado (mueble, bulto o alijo)
     // lo que solo sirve en PM-01: vale = XP al guardarlo en el alijo. Cuáles pide cada mejora: "mochilas" aquí y "alijoCuesta" en base
     valor: {
@@ -286,7 +287,7 @@ const CONFIG = {
       careta:    { nombre: "Máscara del Sudario", peso: 2, vale: 90 }
     },
     // 1 = bueno, 2 = raro (lo que no está es común): color del borde y cuánto tarda en descubrirse al saquear
-    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, plates: 2, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
+    rareza: { antidoto: 2, medkit: 1, cartucho: 1, kit: 1, polvora: 1, rota: 1, vest: 1, conservas: 1, abrigo: 1, libros: 1, antibiot: 2, joyas: 2, disco: 1, portatil: 2, herram: 1, bencina: 2, radiomil: 2, pieza: 2, goma: 0, valvula: 2, hueso: 0, saco: 2, cobre: 0, aislador: 2, plastico: 0, careta: 2 },
     buscar: [0.35, 0.7, 1.5], // s por cosa, según su rareza (las armas cuentan como raras)
     piezas: {
       subfusil: [3, 2, 1], bombeo: [5, 2, 1], clavadora: [3, 2, 1], fusil: [5, 2, 1], cerrojo: [6, 2, 1],
@@ -294,7 +295,7 @@ const CONFIG = {
       pistol: [2, 1, 1], revolver: [2, 1, 1],
       tubo: [3, 1, 1], machete: [3, 1, 1], hacha: [4, 2, 1],
       molotov: [1, 1, 2], bengalaMano: [1, 1, 5],
-      vest: [2, 2, 1], plates: [2, 3, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
+      vest: [2, 2, 1], medkit: [1, 1, 1], venda: [1, 1, 3], antidoto: [1, 1, 1], energy: [1, 1, 2], kit: [1, 1, 1], cartucho: [1, 1, 1], scrap: [1, 1, 15], circuit: [1, 1, 11], polvora: [1, 1, 10], rota: [2, 1, 1],
       b9: [1, 1, 90], c12: [1, 1, 25], b556: [1, 1, 75], b308: [1, 1, 24], clavos: [1, 1, 150],
       b38: [1, 1, 40], b22: [1, 1, 100], virotes: [1, 2, 14],
       conservas: [2, 2, 1], abrigo: [2, 2, 1], libros: [2, 1, 1], antibiot: [1, 1, 3], joyas: [1, 1, 3], disco: [1, 1, 2], portatil: [2, 1, 1], herram: [3, 2, 1], bencina: [2, 3, 1], radiomil: [2, 3, 1], pieza: [2, 2, 1], goma: [1, 1, 4], valvula: [2, 1, 1], hueso: [2, 1, 4], saco: [2, 2, 1], cobre: [2, 1, 4], aislador: [1, 2, 1], plastico: [2, 1, 4], careta: [2, 2, 1]
@@ -384,7 +385,7 @@ const CONFIG = {
     },
     // recetas: n unidades de id desde ese nivel del taller
     hace: [
-      { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 6 } },
+      { id: "vest", n: 1, nivel: 1, cuesta: { abrigo: 1, scrap: 8 } },
       { id: "machete", n: 1, nivel: 1, cuesta: { scrap: 6 } },
       { id: "hacha", n: 1, nivel: 1, cuesta: { scrap: 10 } },
       { id: "herram", n: 1, nivel: 1, cuesta: { scrap: 18, circuit: 2 } },
@@ -397,7 +398,6 @@ const CONFIG = {
       { id: "b556", n: 50, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "b308", n: 16, nivel: 2, cuesta: { scrap: 3, polvora: 3 } },
       { id: "c12", n: 20, nivel: 2, cuesta: { scrap: 2, polvora: 3 } },
-      { id: "plates", n: 1, nivel: 2, cuesta: { vest: 1, scrap: 12, circuit: 2 } },
       { id: "clavadora", n: 1, nivel: 2, cuesta: { scrap: 10, circuit: 3 } },
       { id: "revolver", n: 1, nivel: 2, cuesta: { rota: 2, scrap: 8 } },
       { id: "carabina", n: 1, nivel: 3, cuesta: { rota: 3, scrap: 12 } }
@@ -436,7 +436,7 @@ const CONFIG = {
       cambia: [{ da: { vest: 1 }, por: { scrap: 14 } }, { da: { clavadora: 1, clavos: 60 }, por: { scrap: 24 } }, { da: { herram: 1 }, por: { libros: 2, scrap: 8 } }, { da: { circuit: 6 }, por: { disco: 1 } }, { da: { scrap: 25 }, por: { bencina: 1 } },
         { da: { polvora: 4 }, por: { scrap: 8 } }, { da: { b9: 50 }, por: { rota: 1 } }, { da: { c12: 16 }, por: { rota: 1, scrap: 2 } }, { da: { revolver: 1, b38: 12 }, por: { rota: 3 } }, { da: { bombeo: 1, c12: 6 }, por: { rota: 4, herram: 1 } }],
       encargos: [{ txt: "Bencina y manuales del Instituto", pide: { bencina: 1, libros: 1 }, da: { herram: 1, circuit: 8 }, xp: 200 },
-        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { plates: 1 }, xp: 240 },
+        { txt: "Discos y circuitos de la Maestranza", pide: { disco: 1, circuit: 8 }, da: { vest: 1, polvora: 6 }, xp: 240 },
         { txt: "Armas rotas para repuesto", pide: { rota: 3 }, da: { polvora: 8, b9: 30 }, xp: 150 }] }
   },
   /* ---- Rescates de sobrevivientes (js/juego/rescates.js): dónde está cada uno en el Maipú real, qué sale al encontrarlo y cómo camina hasta PM-01 ---- */
@@ -660,8 +660,8 @@ const CONFIG = {
     molotov:   { nombre: "Molotov", corto: "MOLOTOV", ranura: "lanzable", lanza: true, lleva: 4, dano: 8, cad: 0.75, golpe: 0.24, vel: 17, caida: 13, alcance: 26, empuje: 2, ruido: 30, peso: 0.5, zona: "fuego", afin: ["grafitera", "cantante"], duraAfin: 1.5 },
     bengalaMano: { nombre: "Bengala de mano", corto: "BENGALA", ranura: "lanzable", lanza: true, lleva: 5, dano: 4, cad: 0.6, golpe: 0.2, vel: 18, caida: 13, alcance: 30, empuje: 1, ruido: 10, peso: 0.2, zona: "bengala" }
   },
-  // armas y municiones que ya no existen → en qué se convierten las que alguien tenga guardadas en la mochila, en el alijo o en la bolsa perdida. null: desaparecen
-  armasViejas: { carbine: "fusil", nailer: "clavadora", coil: "cerrojo", arco: "ballesta", flechas: "virotes", recortada: "bombeo", dardosLarga: "carabina", baston: "machete", barra: "hacha", almadena: "hacha",
+  // armas, municiones y otras cosas que ya no existen → en qué se convierten las que alguien tenga guardadas en la mochila, en el alijo o en la bolsa perdida. null: desaparecen
+  cosasViejas: { plates: "vest", carbine: "fusil", nailer: "clavadora", coil: "cerrojo", arco: "ballesta", flechas: "virotes", recortada: "bombeo", dardosLarga: "carabina", baston: "machete", barra: "hacha", almadena: "hacha",
     pistBengala: "bengalaMano", beng12: "bengalaMano", fuegos: "bengalaMano", humo: "bengalaMano", dardosCorta: null, marcadora: null, dardos: null, pintura: null },
   /* ---- Retroceso (js/juego/retroceso.js) ----
      PERILLAS: camara, modelo, dispersion y balanceo valen 1; 0 lo apaga, 1.5 es una vez y media. Se pueden cambiar jugando, en la consola (F12): CONFIG.retroceso.camara = 1.3
@@ -1168,14 +1168,24 @@ guia: { mira: 14, giro: 1.15, tarda: 1.6, quieto: 3, calla: 9 }, // Rubén corri
   /* ---- Cómo se siente pegar y que te peguen (js/juego/pegada-vista.js y dano-vista.js). Solo dibujo y sonido ---- */
   pelea: {
     /* cuerpo a cuerpo (js/juego/cuerpo-cuerpo.js). Cada arma encadena los suyos en "serie". dano, cad, empuje, aturde: por los del arma · abre: coseno del ángulo que barre (0.35 ancho, 0.8 angosto)
-       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] */
+       largo: m extra de alcance · pesa: cuánto se queda clavado y suena · fp: el arma en primera persona [giro x, y, z, corrimiento x, y, z] · tp: el cuerpo [hombro, codo, brazo afuera, giro del pecho, pecho atrás] · cp: la cadera [giro, m adelante, m que baja] */
     golpes: {
-      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] } },
-      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] } },
-      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] } },
-      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.35, 0.1, -0.2, 0.12, -0.42] } }
+      derecha: { dano: 1, cad: 0.95, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [0.3, -0.7, -0.35, 0.08, 0.06, 0.04], pega: [-0.9, 0.85, 0.35, -0.2, 0, -0.14] }, tp: { alza: [2.5, 1.1, 0.45, -0.5, 0], pega: [0.5, 0.15, -0.6, 0.55, -0.2] }, cp: { alza: [-0.5, -0.07, 0.03], pega: [0.45, 0.15, 0.07] } },
+      reves:   { dano: 1, cad: 0.9, empuje: 1, aturde: 1, abre: 0.35, fp: { alza: [-0.3, 1.1, 0.6, -0.26, 0.06, 0], pega: [-0.72, -0.95, -0.45, 0.04, 0, -0.14] }, tp: { alza: [1.5, 1.7, -0.75, 0.6, -0.05], pega: [1.05, 0.15, 0.85, -0.6, -0.12] }, cp: { alza: [0.4, -0.05, 0.03], pega: [-0.45, 0.13, 0.06] } },
+      punta:   { dano: 1.25, cad: 1, empuje: 1.4, aturde: 1.5, abre: 0.7, largo: 0.4, pesa: 1.3, fp: { alza: [-0.65, 0.05, -0.1, 0.03, 0, 0.14], pega: [-0.6, 0.12, -0.1, -0.12, 0.02, -0.32] }, tp: { alza: [0.2, 2, 0.15, -0.45, 0.05], pega: [1.4, 0.1, -0.15, 0.35, -0.22] }, cp: { alza: [-0.4, -0.09, 0.05], pega: [0.3, 0.22, 0.08] } },
+      remate:  { dano: 1.6, cad: 1.25, empuje: 1.4, aturde: 1.6, abre: 0.5, pesa: 1.6, fp: { alza: [0.6, -0.15, 0.05, -0.08, 0.16, 0.04], pega: [-0.78, 0.05, 0, -0.17, -0.05, -0.24] }, tp: { alza: [2.95, 1.35, 0.1, -0.15, 0.22], pega: [0.75, 0.1, -0.2, 0.12, -0.42] }, cp: { alza: [-0.25, -0.08, -0.01], pega: [0.2, 0.2, 0.14] } }
     },
     carga: { tarda: 0.7, minimo: 0.3, cae: 0.09, dano: [1.3, 2.8] }, // golpe cargado: s hasta el tope con el tubo (las pesadas, más) · lo mínimo que se levanta · s en caer · daño del mínimo al tope
+    planta: {          // de pie, apuntando o pegando (personajes-pelea.js). Solo dibujo
+      queda: 1.4,      // s que sigue plantado después de apuntar o pegar
+      entra: 13, sale: 4, // qué tan rápido se planta y se relaja
+      lado: 0.4,       // rad: cuánto pone la cadera de lado
+      baja: 0.045,     // m que baja la cadera
+      inclina: 0.1,    // rad: tronco hacia adelante
+      mira: [0.16, 0.12], // rad: cuánto baja y ladea la cara hacia la mira de un arma larga
+      paso: 0.15,      // s que demora un pie en acomodarse
+      pies: [[-0.13, -0.2, 0.05], [0.15, 0.17, -0.6]] // izquierdo y derecho: [al lado, atrás (- adelante), giro]
+    },
     olvida: 0.5,     // s sin pegar para que la serie parta de nuevo
     recibe: {
       golpazo: 0.22,   // parte de la vida que quita un golpe para sentirse al máximo
