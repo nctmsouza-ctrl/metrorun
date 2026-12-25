@@ -6,7 +6,7 @@
 const TECLAS_GRUPOS={ // grupo del libro: [tecla de fábrica, qué hace]
   Moverse:[["KeyW","Avanzar"],["KeyS","Retroceder"],["KeyA","Ir a la izquierda"],["KeyD","Ir a la derecha"],["Space","Saltar"],["ShiftLeft","Correr a fondo"],["KeyC","Deslizarse"],[CONFIG.sigilo.tecla,"Caminar y agacharse"],["KeyV","Primera o tercera persona"]],
   Combate:[["Digit1","Disparar, además del clic"],["KeyR","Recargar"],["KeyX","Cambiar de arma"],["KeyG","Sacar un lanzable"]],
-  Habilidades:[[CONFIG.habilidades.teclas.tactica,"Habilidad táctica"],[CONFIG.habilidades.teclas.comodidad,"Habilidad de comodidad"],[CONFIG.habilidades.teclas.definitiva,"Habilidad definitiva"]],
+  Habilidades:[[CONFIG.habilidades.teclas.tactica,"Habilidad táctica"],[CONFIG.habilidades.teclas.comodidad,"Habilidad de comodidad"],[CONFIG.habilidades.teclas.definitiva,"Habilidad definitiva"],[CONFIG.habilidades.teclas.extra,"Habilidad nueva, a prueba"]],
   Sobrevivir:[["KeyE","Usar lo que está cerca"],["KeyH","Botiquín"],[CONFIG.aire.teclaCartucho,"Cambiar el filtro"],["KeyL","Linterna"],["KeyY","Pasar munición al compañero de al lado"]],
   Ventanas:[["KeyI","Mochila"],["KeyM","Mapa"],["KeyT","Ajustes"],["KeyK","Habilidades y teclas"]]
 };

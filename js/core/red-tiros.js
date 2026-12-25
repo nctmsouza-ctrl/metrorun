@@ -58,6 +58,7 @@ function tiroVale(w,j,s,paso){
     if(n<1)return false;
   }
   if(c<1||k&&!(q.hay[k]>=1))return false;
+  j.st.camT=0; // atacar corta el camuflaje
   A.t=T;A.c=c-1;A.n=n-1;if(k)q.hay[k]--;
   if(a.zona)q.lanza[id]=Math.min(4,(q.lanza[id]||0)+1);
   const vuela=a.vel?a.alcance/(a.vel*(0.45+0.55*clamp(s[4],0,1)))*1.6:0;

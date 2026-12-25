@@ -70,7 +70,7 @@ function calSaca(tipos,n,x,z,[r0,r1],lejos,{eje=null,abre=0,lvl}={}){
   return L;
 }
 // todas saben dónde está lo que buscan
-function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.prov,t);e.alert=Math.max(e.alert,t);e.ret=false;if(!e.obj||!e.obj.npc&&jugadorFuera(e.obj)||Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>e.vision){e.lastX=x;e.lastZ=z;}}}
+function calLlama(L,x,z,t=4){for(const e of L)if(calViva(e)){e.prov=Math.max(e.prov,t);e.alert=Math.max(e.alert,t);e.ret=false;if(!e.obj||!e.obj.npc&&jugadorOculto(e.obj)||Math.hypot(e.obj.st.x-e.x,e.obj.st.z-e.z)>e.vision){e.lastX=x;e.lastZ=z;}}}
 
 /* ---- quién ---- uno que no haya salido, de una comunidad que quede lejos: así no hay dos iguales a la vista */
 function calQuien(C,x,z){ // los que mandan no andan solos por la calle: se les habla en su refugio

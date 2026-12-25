@@ -29,6 +29,7 @@ function huecoEmpezar(s,k,carga){
 }
 // un paso; devuelve true si se hizo cargo del movimiento
 function torreMover(s,dt,inp,voc){
+  habTiempos(s,dt); // aquí y no en la física: por esta función se pasa en todos los pasos, con y sin red
   if(s.tiZ>0)return cuerdaPaso(s,dt,inp); // colgado de una tirolesa (habilidades.js)
   if(s.huT>0)return huecoPaso(s,dt);
   if(!(s.trF>0))return false;

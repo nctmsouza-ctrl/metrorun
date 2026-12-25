@@ -66,13 +66,13 @@ addEventListener("gamepaddisconnected",e=>{if(e.gamepad.index===gpId){gpId=null;
 function readInput(){
   const inp={
     ix:0,iz:0,jumpPressed:false,jumpHeld:false,slidePressed:false,slideHeld:false,sprintHeld:false,camina:false,sigilo:false,
-    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false,lanzable:false
+    reset:false,cx:0,cy:0,s1:false,s2:false,s3:false,s4:false,s5:false,usePressed:false,backpackPressed:false,mapPressed:false,panelPressed:false,ap:false,recarga:false,cambia:false,lanzable:false
   };
   inp.ix=(keys.KeyD?1:0)-(keys.KeyA?1:0);inp.iz=(keys.KeyW?1:0)-(keys.KeyS?1:0);
   inp.jumpHeld=!!keys.Space;inp.jumpPressed=!!pressedK.Space;inp.slideHeld=!!keys.KeyC;inp.slidePressed=!!pressedK.KeyC;
   inp.sprintHeld=!!(keys.ShiftLeft||keys.ShiftRight);let toque=!!pressedK[CONFIG.sigilo.tecla];inp.reset=false;
   inp.cx=((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0));inp.cy=((keys.ArrowDown?1:0)-(keys.ArrowUp?1:0));
-  inp.s1=!!keys.Digit1||mouseL;{const T=CONFIG.habilidades.teclas;inp.s2=!!pressedK[T.tactica];inp.s3=!!pressedK[T.comodidad];inp.s4=!!pressedK[T.definitiva];}
+  inp.s1=!!keys.Digit1||mouseL;{const T=CONFIG.habilidades.teclas;inp.s2=!!pressedK[T.tactica];inp.s3=!!pressedK[T.comodidad];inp.s4=!!pressedK[T.definitiva];inp.s5=!!pressedK[T.extra];}
   if(!locked())mouseR=false;
   inp.ap=mouseR;inp.recarga=!!pressedK.KeyR;inp.cambia=!!pressedK.KeyX;inp.lanzable=!!pressedK.KeyG;
   for(const k in pressedK)delete pressedK[k];

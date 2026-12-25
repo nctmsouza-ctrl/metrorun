@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/habilidades-vista.js — lo que se ve y se oye de las habilidades: lo que queda en el mundo (HV, lo llama updZonas),
-   el rastro del perro, el brillo del personaje cuando la definitiva está lista y los tres íconos del HUD (img/habilidades).
+   el rastro del perro, el brillo del personaje cuando la definitiva está lista y los íconos del HUD (img/habilidades).
    Reglas y teclas en habilidades.js. Solo en el navegador. Script clásico: el orden de carga de index.html importa. */
 "use strict";
 const HCOL={atleta:0xd9682a,ingeniero:0xd6a83c,medica:0x4fae80,veterinario:0x3fa5b1,grafitera:0xc2358f,cantante:0xa77bd0}; // color de cada vocación
@@ -236,6 +236,7 @@ function updHab(dt){
   for(const o of ONDAS)if(o.t>0){o.t-=dt;const u=1-Math.max(0,o.t)/0.6;o.m.scale.setScalar(0.5+o.r*u);o.m.material.opacity=0.5*(1-u);if(o.t<=0)o.m.visible=false;}
   if(HB.guia&&(HB.guia.t-=dt)<=0)HB.guia=null;
   habEmbiste(dt);
+  habCuerpos(dt);
   HB.ult=Math.min(100,HB.ult+HAB.carga.porSegundo*dt);
   // un generador en la Torre le devuelve las luces; si se va, se apagan otra vez
   const c=AVZ.on&&AVZ.a.fase!==2&&habCorriente();
@@ -247,23 +248,23 @@ function updHab(dt){
   if(habHalo.visible){habHalo.material.color.setHex(HCOL[prog.voc]);habHalo.material.opacity=k;habHalo.position.set(st.x,st.y+1,st.z);}
 }
 
-/* ================= HUD: tres íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
-const HIC=[1,2,3].map(i=>{
+/* ================= HUD: los íconos, siempre a la vista. Apagados se van aclarando; listos, toman su color ================= */
+const HIC=[4,1,2,3].map(i=>{ // la que está a prueba va primero: la definitiva es la última y la más grande
   const d=document.createElement("div"),im=document.createElement("img"),k=document.createElement("span");
-  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[HRAN[i]];d.append(im,k);$("sks").append(d);
-  return {d,im,lista:null,k:-1};
+  d.className="sk";im.alt="";k.dataset.t=HAB.teclas[habRan(i)];d.append(im,k);$("sks").append(d);
+  return {i,d,im,lista:null,k:-1};
 });
 function hudHab(){
   if(HIC.voc!==prog.voc){
     HIC.voc=prog.voc;stageEl.style.setProperty("--mi","#"+(HCOL[prog.voc]??0xd6a83c).toString(16).padStart(6,"0"));$("sks").style.display=HAB[prog.voc]?"":"none";$("ayudaHab").textContent=habTexto(prog.voc);
-    if(HAB[prog.voc])HIC.forEach((h,i)=>{h.im.src=habIcono(prog.voc,HRAN[i+1]);h.lista=null;});
+    if(HAB[prog.voc])HIC.forEach(h=>{const hay=!!habMia(h.i);h.d.style.display=hay?"":"none";if(hay)h.im.src=habIcono(prog.voc,habRan(h.i));h.lista=null;});
   }
-  HIC.forEach((h,i)=>{
-    const l=habLista(i+1),k=Math.round(habAvance(i+1)*20)/20;
+  HIC.forEach(h=>{
+    const i=h.i,l=habLista(i),k=Math.round(habAvance(i)*20)/20;
     if(k!==h.k){h.k=k;h.d.style.setProperty("--k",k);}
     if(l===h.lista)return;
     // volvió a estar lista: una nota corta (la definitiva, dos)
-    if(l&&h.lista===false&&started){tone(520+i*90,660+i*90,0.12,"sine",0.03);if(i===2)tone(780,1040,0.35,"sine",0.035);}
+    if(l&&h.lista===false&&started){tone(430+i*90,570+i*90,0.12,"sine",0.03);if(i===3)tone(780,1040,0.35,"sine",0.035);}
     h.lista=l;h.d.classList.toggle("lista",l);
   });
 }

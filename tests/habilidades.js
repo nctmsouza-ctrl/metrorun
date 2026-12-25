@@ -13,7 +13,7 @@ evaluar(`
     ZA.clear(); for (const e of enemies.slice()) removeEnemy(e); for (const c of CAMPS) { c.active = false; c.slots = []; }
     while (ZONAS.length) zonaBorra(0); NOISES.length = 0; players.length = 1; simSemilla(7); W = { mis: { ev: [] } };
     J.prog.lvl = 1; J.prog.voc = J.vocacion = voc; J.local = false; J.habT = null; J.caida = null;
-    Object.assign(S, { x: X, y: 0, z: Z, vx: 0, vy: 0, vz: 0, face: 0, hp: 100, invuln: 0, inmovil: false, arrastra: false, pm: false, onGround: true, dashT: 0, viT: 0, tiZ: 0, inT: 0, sta: 100, trF: 0, huT: 0 });
+    Object.assign(S, { x: X, y: 0, z: Z, vx: 0, vy: 0, vz: 0, face: 0, hp: 100, invuln: 0, inmovil: false, arrastra: false, pm: false, onGround: true, dashT: 0, viT: 0, tiZ: 0, inT: 0, quT: 0, camT: 0, plT: 0, plN: 0, agT: 0, sta: 100, trF: 0, huT: 0 });
   };
   var zombi = (x, z, hp = 1e5) => { const e = spawnZombieAt(CAMPS[0].pool[0], x, z, { lvl: 1 }); e.hp = e.max = hp; return e; };
   var pide = (k, ...p) => { if (J.habT) J.habT[k] = 0; habServidor(W, J, k, p.join(':'), {}); return ZONAS[ZONAS.length - 1]; };
@@ -21,7 +21,7 @@ evaluar(`
   var compa = voc => { const k = { id: 9, vocacion: voc, prog: { lvl: 1, voc, xp: 0 }, st: { ...S, x: X + 3 }, cam: { yaw: 0 } }; players.push(k); return k; };
 `);
 prueba('configuracion', `const mal = []; for (const { id } of CONFIG.vocaciones || Object.keys(HACE).map(id => ({ id }))) for (const k of HRAN.slice(1)) { const h = HAB[id] && HAB[id][k]; if (!h || !h.nombre || !(h.recarga > 0)) mal.push(id + '.' + k); }
-  const T = Object.values(HAB.teclas); return { ok: !mal.length && new Set(T).size === 3 && Object.keys(HACE).length === 6, mal, T };`);
+  const T = Object.values(HAB.teclas); return { ok: !mal.length && new Set(T).size === 4 && Object.keys(HACE).length === 6, mal, T };`);
 prueba('pedidosFalsos', `empieza('ingeniero'); pide('tactica', X + 90, 0, Z); pide('tactica', 'a', 0, Z); pide('recurso', X, 0, Z); pide('tactica', X, 0); S.hp = 0; pide('tactica', X, 0, Z); S.hp = 100; const n = ZONAS.length;
   pide('tactica', X + 1, 0, Z); habServidor(W, J, 'tactica', [X + 1, 0, Z].join(':'), {}); return { ok: n === 0 && ZONAS.length === 1, n };`);
 prueba('embestida', `empieza('atleta'); S.x = 60; S.z = 0; const G = -Math.PI / 2, a = cargaSalta(S, G), otra = cargaSalta(S, G), L = []; for (let i = 0; i < 24; i++) { physics(1 / 60, { ix: 0, iz: 0 }); L.push(+S.x.toFixed(1)); } const d = S.x - 60; return { ok: a && !otra && d > 4 && d < 14, d, L };`);
@@ -43,4 +43,12 @@ prueba('mural', `empieza('grafitera'); const e = zombi(X + 6, Z); pide('definiti
 prueba('parlante', `empieza('cantante'); const e = zombi(X + 20, Z); pide('comodidad', X + 10, 0, Z, X, 1.4, Z); pasa(1); return { ok: NOISES.some(n => n.r === 70) && zonaCiega(e, S, 20) };`);
 prueba('cancion', `empieza('cantante'); const k = compa('medica'); pide('definitiva', X, 0, Z); pasa(0.2); const r = [habRecarga(), habLimpio(k.st.x, 0, k.st.z)]; pasa(13); return { ok: r[0] === 2 && r[1] && habRecarga() === 1, r };`);
 prueba('seCargaPeleando', `empieza('cantante'); HB.ult = 0; S.en = 10; habGolpe(50); habMuerte(); const r = [HB.ult, S.en]; return { ok: Math.abs(r[0] - 6) < 0.01 && r[1] > 10, r };`);
+prueba('quiebre', `empieza('atleta'); const va = (ix, iz) => { Object.assign(S, { x: 60, y: 0, z: 0, vx: 0, vz: 0, quT: 0, dashT: 0, onGround: true }); const si = quiebreSalta(S, 0, ix, iz), otra = quiebreSalta(S, 0, ix, iz); let e = null; for (let i = 0; i < 40; i++) { habTiempos(S, 1 / 60); physics(1 / 60, { ix: 0, iz: 0 }); if (i === 10) { const v = S.hp; e = !pesPega(spawnZombieAt(CAMPS[0].pool[0], S.x + 0.8, S.z, { lvl: 1 }), J, 1) && S.hp === v; } } return { si, otra, e, x: +(S.x - 60).toFixed(1), z: +S.z.toFixed(1) }; };
+  const D = va(1, 0), A = va(0, 0), F = va(0, 1); const listo = S.quT > 2; for (let i = 0; i < 200; i++) habTiempos(S, 1 / 60); return { ok: D.si && !D.otra && D.e && D.x > 3.5 && D.x < 8 && Math.abs(D.z) < 0.3 && A.z > 3.5 && F.z < -3.5 && listo && S.quT === 0, D, A, F };`);
+prueba('quiebrePorLaRed', `empieza('atleta'); Object.assign(S, { x: 60, y: 0, z: 0 }); const c = [1, 1, 0, 0, 0, QUIEBRE], vale = redComandoValido(c); const j = { id: 3, vocacion: 'atleta', prog: J.prog, st: S, cam: { yaw: 0 } }; redPaso(j, c, 1 / 60); const a = S.dashT > 0 && S.vx > 10; S.dashT = S.quT = 0; j.vocacion = 'medica'; redPaso(j, c, 1 / 60); return { ok: vale && a && !(S.dashT > 0), vale, a };`);
+prueba('placa', `empieza('ingeniero'); pide('extra', X, 0, Z); const n0 = S.plN, pega = n => { S.invuln = 0; hurt(n, J); return S.hp; }; const chico = pega(2), n1 = S.plN, L = [pega(30), pega(30), pega(30), pega(30)]; const k = compa('medica'); pide('extra', k.st.x, 0, k.st.z); const alla = k.st.plN === 3 && S.plN === 0; for (let i = 0; i < 26 * 60; i++) habTiempos(k.st, 1 / 60);
+  return { ok: n0 === 3 && n1 === 3 && chico === 98 && L[0] === 98 && L[2] === 98 && L[3] < 98 && alla && k.st.plN === 0, chico, L, alla };`);
+prueba('camuflaje', `empieza('grafitera'); Object.assign(S, { x: 550, z: 250 }); const e = zombi(553, 250), antes = pesSirve(J); elegirObjetivo(e); const f0 = OBJ.fuera; pide('extra', S.x, 0, S.z); const c = S.camT; elegirObjetivo(e); const oculto = OBJ.fuera && !pesSirve(J) && !jugadorFuera(J); dispararArma(J, 'pistol', [1, 0, 0]); const corta = S.camT === 0 && pesSirve(J); pide('extra', S.x, 0, S.z); for (let i = 0; i < 6.1 * 60; i++) habTiempos(S, 1 / 60);
+  return { ok: antes && !f0 && c === 6 && oculto && corta && S.camT === 0, c, oculto, corta };`);
+prueba('cambiarDeVocacionLimpia', `empieza('ingeniero'); pide('extra', X, 0, Z); S.cd.fill(9); S.camT = 3; J.local = true; HB.ult = 80; habLimpia(J); J.local = false; return { ok: S.plN === 0 && S.camT === 0 && S.cd.length === 5 && S.cd.every(c => c === 0) && HB.ult === 0 };`);
 console.log(fallas ? `${fallas} prueba(s) de habilidades fallaron` : 'habilidades: todo bien'); process.exit(fallas ? 1 : 0);

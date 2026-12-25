@@ -115,6 +115,12 @@ function poseCharacter(s,hv,dt,inp,K=CUERPO){
     TJ.anR=-0.3;
     TJ.thRZ=0.25;
     TJ.shLX=-0.9;TJ.elL=0.35;TJ.shLZ=-0.55;TJ.shRX=0.8;TJ.elR=0.5;TJ.shRZ=0.5;TJ.hair=-0.9;
+  }else if(dashing&&s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face)<Math.hypot(s.vx,s.vz)*0.6){ // quiebre de lado o hacia atrás: agachado y echado hacia donde va, sin dejar de mirar al frente
+    const d=Math.hypot(s.vx,s.vz)||1,la=(s.vx*Math.cos(s.face)-s.vz*Math.sin(s.face))/d,at=-(s.vx*-Math.sin(s.face)+s.vz*-Math.cos(s.face))/d,i=Math.max(0,-la),r=Math.max(0,la),b=Math.max(0,at); // la: a la derecha · at: hacia atrás
+    TJ.hipsRZ=-la*0.42;TJ.spRZ=la*0.12;TJ.chRZ=la*0.14;TJ.hdRZ=la*0.12;TJ.spRX=-0.3-0.1*b;TJ.chRX=-0.22;TJ.hdRX=0.42;
+    TJ.thLX=0.75+0.3*b;TJ.knL=1.25-0.5*r+0.1*b;TJ.anL=0.35;TJ.thLZ=-0.12-0.3*i+0.2*r;
+    TJ.thRX=0.75-0.9*b;TJ.knR=1.25-0.5*i-0.5*b;TJ.anR=0.35;TJ.thRZ=0.12+0.3*r-0.2*i;
+    TJ.shLX=0.5;TJ.elL=1.1;TJ.shLZ=-0.5-0.3*r;TJ.shRX=0.5;TJ.elR=1.1;TJ.shRZ=0.5+0.3*i;TJ.hair=0.5;
   }else if(dashing){
     TJ.spRX=-0.5;
     TJ.chRX=-0.5;

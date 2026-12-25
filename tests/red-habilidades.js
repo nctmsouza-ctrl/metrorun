@@ -47,7 +47,20 @@ async function abrir(b, url, boton, vocacion) {
         if (voc === 'atleta' && i === 1) { await wait(600); d.avanza = +Math.hypot(ja.st.x - x0[0], ja.st.z - x0[1]).toFixed(1); }
         await wait(500);
       }
-      prueba(voc, d.tactica && d.comodidad && d.definitiva && (voc !== 'atleta' || d.avanza > 2), d);
+      // la que está a prueba: el quiebre mueve; la placa y el camuflaje se ven en los dos navegadores y se van solos o a golpes
+      const extra = { atleta: 'quT', ingeniero: 'plN', grafitera: 'camT' }[voc];
+      if (extra) {
+        paso = voc + ' extra'; poner(ja, -746, 19); await wait(300); await A.evaluate(() => { st.cd.fill(0); red.med.maxima = 0; }); const x0 = [ja.st.x, ja.st.z]; await A.keyboard.press('KeyB', { delay: 60 });
+        await hasta(voc + ' ' + extra, () => ja.st[extra] > 0); d.extra = +ja.st[extra].toFixed(1);
+        if (voc === 'atleta') { await wait(700); d.quiebre = +Math.hypot(ja.st.x - x0[0], ja.st.z - x0[1]).toFixed(1); d.corr = await A.evaluate(() => +red.med.maxima.toFixed(3)); if (!(d.quiebre > 1.5 && d.corr < 0.3)) d.extra = 0; }
+        else {
+          const que = extra === 'plN' ? 'placa' : 'camu', cuerpo = p => p.evaluate(([q, id]) => !!(q && (id === null ? CUERPO : otros.get(id).K)[q]), [que, p === A ? null : ja.id]);
+          await hasta(voc + ' se ve', async () => await cuerpo(A) && await cuerpo(B));
+          if (extra === 'plN') ja.st.plN = 0; else ja.st.camT = 0.1;
+          await hasta(voc + ' se va', async () => !(await cuerpo(A)) && !(await cuerpo(B)));
+        }
+      } else d.extra = 1;
+      prueba(voc, d.tactica && d.comodidad && d.definitiva && d.extra && (voc !== 'atleta' || d.avanza > 2), d);
     }
     // la tirolesa de otro sirve a cualquiera: B se sube y llega al otro lado
     w.zonas.length = 0; const { x, z } = { x: 44, z: -10 }; poner(ja, x, z); poner(jb, x, z); ja.vocacion = ja.prog.voc = 'atleta'; await A.evaluate(() => elegirVocacion('atleta')); await wait(900);

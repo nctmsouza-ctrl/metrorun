@@ -567,20 +567,22 @@ const CONFIG = {
      aturde: s · dano: a nivel 1, sube con el nivel · atrae y distrae: como en "efectos" · espera: s de vuelo antes de empezar
      Para probarlas sin gastar ni esperar: ?habilidades en la dirección */
   habilidades: {
-    teclas: { tactica: "KeyQ", comodidad: "Digit2", definitiva: "Digit3" }, // junto a un ascensor, Q sigue siendo BAJAR. Mando: LB · cruceta izquierda · Y
-    nivel: { tactica: 1, comodidad: 1, definitiva: 1 }, // nivel desde el que se tiene cada una
+    teclas: { tactica: "KeyQ", comodidad: "Digit2", definitiva: "Digit3", extra: "KeyB" }, // junto a un ascensor, Q sigue siendo BAJAR. Mando: LB · cruceta izquierda · Y
+    nivel: { tactica: 1, comodidad: 1, definitiva: 1, extra: 1 }, // nivel desde el que se tiene cada una
     carga: { porDano: 0.04, porMuerte: 4, porSegundo: 0 }, // definitiva, de 100
     atleta: {
       recurso: { nombre: "Impulso", regen: 4, sprint: 8, muerte: 5 }, // por segundo · de más corriendo a fondo · por cada enemigo
       tactica:    { nombre: "Carga de hombro", costo: 30, recarga: 2.5, vel: 24, dura: 0.32, ancho: 1.5, dano: 26, empuje: 13, aturde: 1.7 },
       comodidad:  { nombre: "Tirolesa", recarga: 12, zona: "cuerda", dura: 0, max: 2, alcance: 42, alto: 2.1, vel: 15 }, // alto: m de la cuerda sobre el piso
-      definitiva: { nombre: "Segundo aire", recarga: 10, radio: 14, dura: 12, filtro: 60 } // filtro: s de aire para cada uno
+      definitiva: { nombre: "Segundo aire", recarga: 10, radio: 14, dura: 12, filtro: 60 }, // filtro: s de aire para cada uno
+      extra:      { nombre: "Quiebre", recarga: 3.2, vel: 15, dura: 0.3, sale: 5.5 } // sale: velocidad con que termina. La cuarta, a prueba: esquive corto hacia donde se camina; quieto, hacia atrás
     },
     ingeniero: {
       recurso: { nombre: "Chatarra", regen: 3, muerte: 10 },
       tactica:    { nombre: "Torreta de clavos", costo: 45, recarga: 6, zona: "torreta", dura: 16, max: 1, alcance: 1.6, radio: 16, cada: 0.22, dano: 7 },
       comodidad:  { nombre: "Generador", recarga: 15, zona: "generador", dura: 0, max: 1, alcance: 1.6, luz: 1.7 },
-      definitiva: { nombre: "Sobrecarga", recarga: 10, zona: "sobrecarga", dura: 6, alcance: 1, radio: 9, cada: 0.5, dano: 9, aturde: 0.9 }
+      definitiva: { nombre: "Sobrecarga", recarga: 10, zona: "sobrecarga", dura: 6, alcance: 1, radio: 9, cada: 0.5, dano: 9, aturde: 0.9 },
+      extra:      { nombre: "Placa", recarga: 40, golpes: 3, dura: 25, alcance: 10, punteria: 0.2, minimo: 4 } // golpes: cuántos anula · minimo: un daño menor que eso (picadas) no la gasta ni lo frena
     },
     medica: {
       recurso: { nombre: "Dosis", regen: 5, muerte: 5 },
@@ -598,7 +600,8 @@ const CONFIG = {
       recurso: { nombre: "Pintura", regen: 5, golpe: 0.4, muerte: 3 },
       tactica:    { nombre: "Bomba de pintura", costo: 35, recarga: 4, zona: "pintura", espera: 0.45, dura: 6, alcance: 22, radio: 4, dano: 4, frena: 0.35, ciega: 3 }, // frena: a qué parte de su velocidad
       comodidad:  { nombre: "Flecha pintada", recarga: 1, zona: "flecha", dura: 0, max: 12, alcance: 2 },
-      definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5 } // activo: s que distrae · refugio: m donde después no te persiguen
+      definitiva: { nombre: "Mural", recarga: 10, zona: "mural", dura: 0, max: 1, alcance: 8, activo: 10, radio: 9, aturde: 4, atrae: 45, distrae: 3, refugio: 5 }, // activo: s que distrae · refugio: m donde después no te persiguen
+      extra:      { nombre: "Camuflaje", recarga: 32, dura: 6 } // se corta al atacar. No engaña a los jefes
     },
     cantante: {
       recurso: { nombre: "Volumen", regen: 5, golpe: 0.4, muerte: 3 },
