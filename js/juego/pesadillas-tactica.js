@@ -179,16 +179,16 @@ function tacCosa(k){
   m.traverse(q=>{q.castShadow=true;});return m;
 }
 ZA.arroja=o=>{
-  const S=TAC_.saca,Q=S[o.k],vy=(o.ty-o.y)/o.T+S.g*o.T/2,gas=o.k==="balon";let m=null,cayo=false,son=0;
+  const S=TAC_.saca,Q=S[o.k],vy=(o.ty-o.y)/o.T+S.g*o.T/2,gas=o.k==="balon";let m=null,cayo=false,son=0;const A=avpCirculo(gas?{x:o.rx,z:o.rz,y:o.ty,r:o.r,piel:"niebla"}:{x:o.tx,z:o.tz,y:o.ty,r:o.r,cae:1}); // la piedra bota gravilla donde va a caer; el gas se junta hasta donde va a reventar
   if(!SIN_DIBUJO)scene.add(m=tacCosa(o.k));
   const suena=(k,v)=>{if(!SIN_DIBUJO)sfx(k,{v:v*clamp(1.2-Math.hypot(st.x-o.tx,st.z-o.tz)/45,0,1),en:{x:o.tx,y:o.ty,z:o.tz}});};
   return ZA._.add({cae:{x:o.rx,z:o.rz,r:o.r},step(dt){
     const t=Math.min(this.t,o.T),k=t/o.T;
     if(m){const y=o.y+vy*t-S.g*t*t/2;m.position.set(o.x+(o.tx-o.x)*k,Math.max(o.ty+0.18,y),o.z+(o.tz-o.z)*k);if(k<1)m.rotation.set(this.t*6,this.t*2.3,this.t*1.4);else{const v=clamp((this.t-o.T)/(Q.mecha||1),0,1),q=1-(1-v)*(1-v);m.position.x+=(o.rx-o.tx)*q;m.position.z+=(o.rz-o.tz)*q;m.rotation.set(q*Math.hypot(o.rx-o.tx,o.rz-o.tz)/0.17,Math.PI/2-Math.atan2(o.rz-o.tz,o.rx-o.tx),Math.PI/2,"YXZ");}}
-    if(k<1)return true;
+    A.paso(gas?this.t/(o.T+Q.mecha):k);if(k<1)return true;
     if(!cayo){cayo=true;
       if(gas){suena("clang",0.9);suena("valvula",1.3);}
-      else{puff(o.tx,o.ty+0.25,o.tz,24,0x8d867a,5,3);puff(o.tx,o.ty+0.2,o.tz,10,0x6f6a62,4,3.5,12,0.8);suena("martillazo",0.9);suena("escombro",0.9);
+      else{A.pega();puff(o.tx,o.ty+0.25,o.tz,24,0x8d867a,5,3);puff(o.tx,o.ty+0.2,o.tz,10,0x6f6a62,4,3.5,12,0.8);suena("martillazo",0.9);suena("escombro",0.9);
         for(const j of pesBlancos(o.tx,o.tz,o.r)){const s=j.st;if(Math.abs(s.y-o.ty)>1.9||!j.npc&&s.dashT>0||golpeTapado(o.tx,o.ty+1.2,o.tz,s)||enRed)continue;
           if(!j.npc)pesAbre(s);if(!j.npc&&s.invuln>0)continue;danoDe({x:o.tx,y:o.ty,z:o.tz});hurt(o.dmg,j);
           if(!j.npc&&s.hp>0){let g=Math.atan2(s.z-o.tz,s.x-o.tx);if(pesD({x:o.tx,z:o.tz},s)<0.3)g=Math.atan2(o.tz-o.z,o.tx-o.x);s.vx+=Math.cos(g)*Q.bota;s.vz+=Math.sin(g)*Q.bota;s.shake=Math.max(s.shake||0,0.5);}}
@@ -197,7 +197,7 @@ ZA.arroja=o=>{
     if(!SIN_DIBUJO&&(son-=dt)<=0){son=0.06;puff(o.tx,o.ty+0.25,o.tz,1,0xc9cfc8,1.8,0.8,-1,0.6);}
     if(this.t<o.T+Q.mecha)return true;
     if(!enRed)ZA.estalla({x:o.rx,y:o.ty+0.5,z:o.rz,r:o.r,dmg:o.dmg});return false; // en red, la explosión la avisa el servidor
-  },end(){if(m){scene.remove(m);m.traverse(q=>{if(q.material)q.material.dispose();});}}});
+  },end(){A.fin();if(m){scene.remove(m);m.traverse(q=>{if(q.material)q.material.dispose();});}}});
 };
 
 /* ================= Llamar al resto ================= */

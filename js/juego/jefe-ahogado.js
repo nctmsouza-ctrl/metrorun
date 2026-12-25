@@ -166,44 +166,43 @@ function ahogadoGolpe(e,dmg,kb,zona,j){
   return Math.max(0,e.hp-min);
 }
 
-/* ---- marcas (ZA) ---- */
+/* ---- golpes (ZA) ---- donde va a pegar, el suelo se moja y burbujea (avisos-piso-pieles.js) ---- */
 {
-  const {add,mesh,marker,kill,hit,pd,G,Y,banda}=ZA._;
+  const {add,hit,pd}=ZA._;
   // la tapa tiembla: el que esté encima al salir vuela
-  ZA.tapa=(e,o)=>{const M=marker(o.x,o.z,o.r,0x6a8a5a);
-    return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);M[0].material.opacity=0.06+0.24*k;M[1].scale.setScalar(o.r*(1.2-0.2*k)+Math.sin(this.t*40)*0.05);
+  ZA.tapa=(e,o)=>{const S=avpCirculo({x:o.x,z:o.z,r:o.r,piel:"agua"});
+    return add({step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);
       if(!SIN_DIBUJO&&Math.random()<0.5)puff(o.x+simRR(-1,1)*0.2,0.2,o.z,1,0x4a5a40,1.5,1.5);
-      if(this.t<o.wind)return true;
+      if(this.t<o.wind)return true;S.pega();
       for(const j of players){const st=j.st;if(pd(j,o.x,o.z)>o.r||st.y>2||!hit(o.dmg,j,o.x,o.z))continue;const d=pd(j,o.x,o.z)||1;st.vx+=(st.x-o.x)/d*8;st.vz+=(st.z-o.z)/d*8;if(st.hp>0)st.vy=Math.max(st.vy,8);}
-      return false;},end(){for(const m of M)kill(m);}});};
-  // zarpazo: medio círculo al frente que se llena
-  ZA.zarpa=(e,o)=>{const D=mesh(new THREE.CircleGeometry(1,24,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x8aa070,0.1),R=mesh(new THREE.RingGeometry(0.9,1,24,1,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x8aa070,0.5,true),ya=new Set();
-    for(const m of [D,R]){m.position.set(o.x,Y,o.z);m.rotation.y=-o.a;m.scale.setScalar(o.r);}
-    return add({step(){if(!enemies.includes(e))return false;const k=Math.min(1,this.t/o.wind);D.material.opacity=0.06+0.3*k;
-      if(this.t<o.wind)return true;
+      return false;},end(){S.fin();}});};
+  // zarpazo: abanico al frente
+  ZA.zarpa=(e,o)=>{const S=avpMedia({x:o.x,z:o.z,r:o.r,a:o.a,abre:o.abre,piel:"agua"}),ya=new Set();
+    return add({step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);
+      if(this.t<o.wind)return true;S.pega();
       for(const j of players){const st=j.st,d=pd(j,o.x,o.z),g=Math.atan2(st.z-o.z,st.x-o.x)-o.a,ga=Math.atan2(Math.sin(g),Math.cos(g));
         if(ya.has(j)||d>o.r||Math.abs(ga)>o.abre/2+0.15||st.y>2.4||!hit(o.dmg,j,o.x,o.z))continue;ya.add(j);st.vx+=Math.cos(o.a)*o.push;st.vz+=Math.sin(o.a)*o.push;}
-      return false;},end(){kill(D);kill(R);}});};
-  ZA.embiste=(e,o)=>{const B=banda(o,0x8aa070);return add({step(){if(!enemies.includes(e))return false;B.llena(Math.min(1,this.t/o.wind));return this.t<o.wind+0.1;},end(){for(const m of B.M)kill(m);}});};
-  // traga aire: arrastra hacia la boca; el que llega se lleva un mordisco
+      return false;},end(){S.fin();}});};
+  ZA.embiste=(e,o)=>{const S=avpBanda({...o,piel:"agua"});return add({step(){if(!enemies.includes(e))return false;S.paso(this.t/o.wind);if(this.t<o.wind)return true;S.pega();return false;},end(){S.fin();}});};
+  // traga aire: arrastra hacia la boca, y el agua del suelo corre con uno; el que llega se lleva un mordisco
   ZA.succiona=(e,o)=>{const R=[],ya=new Set();
     return add({owner:e,step(dt){if(!enemies.includes(e)||e.aho.acc!=="succiona"&&e.aho.acc!=="abre")return false;
       if(this.t>o.wind){for(const j of players){const st=j.st,d=pd(j,e.x,e.z);if(d>o.r||d<0.5||st.dashT>0||st.agT>0)continue;const ux=(e.x-st.x)/d,uz=(e.z-st.z)/d,v=o.f*(1-d/o.r*0.5)*dt,nx=st.x+ux*v,nz=st.z+uz*v;
           if(!pointInBox(nx,st.y+0.9,nz,0.35)){st.x=nx;st.z=nz;}
           if(d<o.boca&&!ya.has(j)&&hit(o.dmg,j,e.x,e.z)){ya.add(j);infecta(j,"jefe");st.vx-=ux*6;st.vz-=uz*6;}}}
-      if(Math.floor(this.t/0.3)!==Math.floor((this.t-dt)/0.3)){const r=mesh(G.ring,0x6a8a5a,0.5,true);r.position.set(e.x,Y,e.z);r.userData.t=0;R.push(r);}
-      for(const r of R){r.userData.t+=dt;const s=Math.max(0.3,o.r*(1-r.userData.t/1));r.scale.setScalar(s);r.material.opacity=0.5*(s>0.3?1:0);}
-      return this.t<o.wind+o.dura;},end(){for(const r of R)kill(r);}});};
+      if(!SIN_DIBUJO){if(Math.floor(this.t/0.45)!==Math.floor((this.t-dt)/0.45))R.push({S:avpOla({x:e.x,z:e.z,alto:0.3,piel:"agua"}),t:0});
+        for(const r of R)if((r.t+=dt)<1)r.S.paso(o.r*(1-r.t),0.5+0.5*r.t);else if(!r.ya){r.ya=1;r.S.fin();}}
+      return this.t<o.wind+o.dura;},end(){for(const r of R)r.S.fin();}});};
   // agua negra en abanico: deja charcos que gastan el filtro y queman de a poco
-  ZA.vomito=(e,o)=>{const D=mesh(new THREE.CircleGeometry(1,24,-o.abre/2,o.abre).rotateX(-Math.PI/2),0x3a4a2a,0.1);D.position.set(o.x,Y,o.z);D.rotation.y=-o.a;D.scale.setScalar(o.largo);const C=[];let tick=0,ya=false;
+  ZA.vomito=(e,o)=>{const S=avpMedia({x:o.x,z:o.z,r:o.largo,a:o.a,abre:o.abre,piel:"agua"}),C=[];let tick=0,ya=false;
     return add({step(dt){
-      const k=Math.min(1,this.t/o.wind);D.material.opacity=0.05+0.25*k*(this.t<o.wind+o.dura?1:0);
-      if(this.t>=o.wind&&!ya){ya=true;for(let i=0;i<4;i++){const g=o.a+(i/3-0.5)*o.abre*0.8,d=o.largo*(0.35+0.2*(i%2)+0.25*(i>1)),x=o.x+Math.cos(g)*d,z=o.z+Math.sin(g)*d;
-        const c={x,z,y:groundYAt(x,z),r:o.r,m:mesh(G.disc,0x2a3420,0.55)};c.m.position.set(x,c.y+Y+0.01,z);c.m.scale.setScalar(o.r);C.push(c);AHO_AGUA.push(c);}}
+      S.paso(this.t/o.wind);
+      if(this.t>=o.wind&&!ya){ya=true;S.pega();for(let i=0;i<4;i++){const g=o.a+(i/3-0.5)*o.abre*0.8,d=o.largo*(0.35+0.2*(i%2)+0.25*(i>1)),x=o.x+Math.cos(g)*d,z=o.z+Math.sin(g)*d;
+        const c={x,z,y:groundYAt(x,z),r:o.r};c.S=avpCirculo({...c,piel:"agua",vela:0});C.push(c);AHO_AGUA.push(c);}}
       if((tick-=dt)<=0&&ya){tick=0.5;for(const j of players)if(C.some(c=>pd(j,c.x,c.z)<c.r&&j.st.y<c.y+1.2))hit(o.dmg,j);}
-      const f=this.t>o.wind+o.charco-1?Math.max(0,o.wind+o.charco-this.t):1;for(const c of C)c.m.material.opacity=0.55*f;
+      for(const c of C)c.S.paso(0.78);
       return this.t<o.wind+o.charco;
-    },end(){kill(D);for(const c of C){kill(c.m);const i=AHO_AGUA.indexOf(c);if(i>=0)AHO_AGUA.splice(i,1);}}});};
+    },end(){S.fin();for(const c of C){c.S.fin();const i=AHO_AGUA.indexOf(c);if(i>=0)AHO_AGUA.splice(i,1);}}});};
 }
 
 /* ---- pensar ---- */

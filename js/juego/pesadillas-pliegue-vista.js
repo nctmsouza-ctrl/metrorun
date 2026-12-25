@@ -65,9 +65,9 @@ class PliCuerpo extends Bestia{
   _escribe(){if(this.pinta)this.pinta();}
 }
 const nombre=n=>n==="ca"?"cabeza":n==="xq"?"quijada":/^x[RL][DT]/.test(n)?n.slice(1):n[0]==="p"&&n[2]==="_"?"pelo"+n.slice(1):n;
-function arma(e,m){
+function arma(e,m,Cuerpo=PliCuerpo){
   const K=m.K,HU=K.V.HU,H=[],hu={},E=PLI.E;for(const k of K.V.nom){const n=nombre(k);H.push([n,HU[k][0]?nombre(HU[k][0]):null,HU[k].slice(1).map(x=>x*E)]);hu[n]=K.h[k];}
-  const B=new PliCuerpo(hu,H,{x:e.x*E,z:e.z*E,rumbo:e.g.rotation.y,suelo:()=>e.y*E,alPisar:(P,f)=>{if(pesSeVe(e.x,e.z,18)<24)pesOye(e,"pisada",(P.del?0.5:0.32)*(0.5+f));}});
+  const B=new Cuerpo(hu,H,{x:e.x*E,z:e.z*E,rumbo:e.g.rotation.y,suelo:()=>e.y*E,alPisar:(P,f)=>{if(pesSeVe(e.x,e.z,18)<24)pesOye(e,"pisada",(P.del?0.5:0.32)*(0.5+f));}});
   B.pesa=4; // al bajar de golpe, el pelo no se le para
   B.pinta=()=>{const s=e.sc||1;for(const h of B.H){const b=h.b;if(h.pa<0){const c=Math.cos(e.g.rotation.y),q=Math.sin(e.g.rotation.y),dx=h.P.x/E-e.x,dz=h.P.z/E-e.z;b.position.set((dx*c-dz*q)/s,(h.P.y/E-e.y)/s,(dx*q+dz*c)/s);b.quaternion.setFromAxisAngle(EY,B.rumbo-e.g.rotation.y);continue;}
     const p=B.H[h.pa];_q.copy(p.Q).conjugate();b.quaternion.copy(_q).multiply(h.Q);if(h.pa===0||h.suelto)b.position.copy(h.P).sub(p.P).applyQuaternion(_q).divideScalar(E);else b.position.copy(b.userData.p);}};
@@ -129,12 +129,13 @@ Object.assign(PESP,{pliegue:{mancha:1,largoM:1.5,raiz:"raiz",pecho:"pecho",zanc:
 
 /* ---- lo que se mueve donde va a pegar ---- nada pintado: el piso avisa con avisos-piso.js, sin trizarse (bajo techo solo salta polvo y gravilla). Cubre lo que alcanza de verdad, de muro a muro.
    abre: hasta donde llega el salto. raspa: el pasillo entero, menos el hueco del lado cerrado. */
-function avisa(e,m,a,dura,l0,l1,w0,w1){ // l: m hacia adelante · w: m hacia su derecha
-  const g=CP_FRENTE(e),c=Math.cos(g),s=Math.sin(g),w=(w0+w1)/2,n=a.n,S=avpBanda({x:e.x+c*l0-s*w,z:e.z+s*l0+c*w,y:e.y,a:g,len:l1-l0,w:(w1-w0)/2,grieta:0,luz:0});const a0=a.acc;let k=0,ac=a0;
+function avisa(e,m,a,dura,l0,l1,w0,w1,sig=a.acc==="abre"?"cierra":"corre",tp=a.acc==="abre"?PES_T.pliegue.pega:1e9,mas){ // l: m hacia adelante · w: m hacia su derecha · sig: la acción en que cae el golpe, a los tp s
+  const g=CP_FRENTE(e),c=Math.cos(g),s=Math.sin(g),w=(w0+w1)/2,n=a.n,S=avpBanda({x:e.x+c*l0-s*w,z:e.z+s*l0+c*w,y:e.y,a:g,len:l1-l0,w:(w1-w0)/2,grieta:0,luz:0,...mas});const a0=a.acc;let k=0,ac=a0;
   // vive mientras dure lo que anuncia: si la quiebran, muere o se va, se apaga sola
-  ZA._.add({step(dt){const p=e.pes;if(e.dead||!enemies.includes(e))return false;if(p.acc!==ac){if(ac!==a0||p.acc!==(a0==="abre"?"cierra":"corre"))return false;ac=p.acc;}
-    k=Math.min(1,k+dt/dura);S.paso(k);if(ac==="cierra"&&p.t>=PES_T.pliegue.pega){S.pega();return false;}return true;},end(){S.fin();}});m.avN=n;
+  ZA._.add({step(dt){const p=e.pes;if(e.dead||!enemies.includes(e))return false;if(p.acc!==ac){if(ac!==a0||p.acc!==sig)return false;ac=p.acc;}
+    k=Math.min(1,k+dt/dura);S.paso(k);if(ac===sig&&p.t>=tp){S.pega();return false;}return true;},end(){S.fin();}});m.avN=n;
 }
+Object.assign(PLI_,{avisa,piel});
 function zona(e,a,m){
   const C=PES_T.pliegue;if(m.avN===a.n||SIN_DIBUJO)return;const lados=t=>[-Math.min(t,pliLibre(e,-1,t)),Math.min(t,pliLibre(e,1,t))];
   if(a.acc==="abre"&&a.t>=C.fija){const[i,d]=lados(C.ancho);avisa(e,m,a,pesDura(a,C,"abre")+C.pega-C.fija,0,C.abanico+C.avanza*(pesDura(a,C,"abre")-0.25-Math.max(C.fija,C.abre*0.5)),i,d);}
