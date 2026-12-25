@@ -19,7 +19,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
       const camino = new Map(), ve = new Set(), hace = new Set(); let lejos = 0, forma = 0, n = 0, luz = 0;
       const fin = Date.now() + 11000; while (Date.now() < fin) {
         await wait(60); j.st.hp = 150; j.st.invuln = 1e9; if (Date.now() < fin - 10000) Object.assign(j.st, { x: 4, z: 150, y: 0.05, vx: 0, vz: 0 });
-        for (const e of w.enemigos) if (e.jx === k) { const l = camino.get(e.id) || camino.set(e.id, []).get(e.id); l.push([e.x, e.z]); if (l.length > 40) l.shift(); hace.add(e.pes.acc); e.prov = 5; }
+        for (const e of w.enemigos) if (e.jx === k) { const l = camino.get(e.id) || camino.set(e.id, []).get(e.id); l.push([e.x, e.z]); if (l.length > 40) l.shift(); hace.add(e.pes.acc); e.prov = 5; e.lastX = j.st.x; e.lastZ = j.st.z; e.lastY = j.st.y; } // sabe dónde está: la que nacía de espaldas no lo veía y se quedaba quieta los 11 s
         const L = await p.evaluate(k => enemies.filter(e => e.jx === k && e.g.visible).map(e => [e.id, e.x, e.z, e.pes.acc, e.h, !!e.caja, !!(e.zm && e.zm.K)]), k);
         for (const [id, x, z, acc, h, caja, cuerpo] of L) { const l = camino.get(id); if (!l) continue; n++; ve.add(acc); if (Math.min(...l.map(q => Math.hypot(q[0] - x, q[1] - z))) > 0.8) lejos++; if (!(h > 0.1 && h < 3.2)) forma++; if (cuerpo) luz++; }
       }

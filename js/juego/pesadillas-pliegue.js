@@ -1,5 +1,5 @@
 /* Metrorunners · js/juego/pesadillas-pliegue.js — reglas de El Pliegue, la bestia de los pasillos de City Point. Anda en cuatro manos y lleva en el lomo un abanico de piel plegada.
-   Cerrada, el abanico es su coraza. Cada ataque se contesta distinto, y ninguno pinta el piso: todo se lee en su cuerpo (pesadillas-pliegue-vista.js).
+   Cerrada, el abanico es su coraza. Cada ataque se contesta distinto, y ninguno pinta el piso: se lee en su cuerpo y en el polvo que salta donde va a pegar (pesadillas-pliegue-vista.js).
      zarpa    tres manotazos seguidos, cada uno con un paso adelante; el último a veces se demora: hay que salirse del lugar, no retroceder derecho
      abre     se para, abre el abanico de muro a muro y avanza; después lo cierra de golpe hacia adelante (cierra). O se retrocede más de lo que alcanza, o se le dispara a la luz del
               pecho hasta que se quiebre (dolida)
@@ -9,7 +9,7 @@
 PES_T.pliegue={vida:4.2,vel:4,anda:1.1,giro:4.2,r:0.46,h:1.6,blanco:0.55,xp:4,kb:0.12,debil:2.4,ver:26,pausa:[0.7,1.5],ronda:4.4,
   duro:0.45,cara:1.1,             // cuánto entra por la coraza cerrada, y en la cara
   zarpa:0.8,ritmo:[1,1.75,1.35],llega:2.15,golpea:1.15,tras:0.34,paso:2.4, // s hasta que cae · veces que demora: seguido, la finta y el primero · m · daño · s antes del siguiente · m/s del paso
-  abre:1.75,avanza:0.75,abanico:3.3,ancho:1.5,aplasta:2.1,cierra:0.55,pega:0.2,salto:7,junta:1.95,expuesto:1.5, // s · m/s · m hacia adelante (el salto y lo que alcanza) · m a cada lado
+  abre:1.75,fija:0.8,avanza:0.75,abanico:3.3,ancho:1.5,aplasta:2.1,cierra:0.55,pega:0.2,salto:7,junta:1.95,expuesto:1.5, // s · s hasta que ya no gira: pega donde el piso avisa · m/s · m hacia adelante (el salto y lo que alcanza) · m a cada lado
   quiebra:0.13,dolida:2.3,        // parte de su vida que hay que quitarle por el pecho mientras abre
   raspa:1.15,corre:2.4,correVel:9,arrolla:1.7,hueco:0.6,ala:1.4,arrima:0.32,vuelve:0.5,derrapa:0.7}; // hueco: m del centro al borde del lado cerrado · ala: m del lado abierto · vuelve: con menos de esta vida, repite por el otro lado
 PES.angosto.cuales.push("pliegue");PES.corta.push("abre","raspa");
@@ -42,7 +42,7 @@ PES_HACE.pliegue={
     return v;
   },
   abre(e,a,dt,C){
-    const T=pesDura(a,C,"abre"),v=a.t>C.abre*0.5&&a.t<T-0.25?C.avanza:0;if(a.t<dt*1.5)a.dolor=0;pliSigue(e,a,dt,T-0.3,1.9);pesMueve(e,Math.cos(CP_FRENTE(e))*v,Math.sin(CP_FRENTE(e))*v,dt);
+    const T=pesDura(a,C,"abre"),v=a.t>C.abre*0.5&&a.t<T-0.25?C.avanza:0;if(a.t<dt*1.5)a.dolor=0;if(a.t<C.fija)pliSigue(e,a,dt,C.fija,2.6);pesMueve(e,Math.cos(CP_FRENTE(e))*v,Math.sin(CP_FRENTE(e))*v,dt);
     if(a.t>=T)pesPoner(e,"cierra");return v;
   },
   cierra(e,a,dt,C){

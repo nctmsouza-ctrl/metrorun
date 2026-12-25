@@ -1100,9 +1100,13 @@ _ronda: m a los que espera su turno · agil: probabilidad de correrse a un lado 
 _caja: medio ancho, medio largo, abajo, arriba y cuánto va adelante del centro (m): los tiros y el cuerpo usan _
 `pesEstorba:21` `rayoCaja:28` `CAM_FELIZ:37` `camTurno:39` `camSuelta:40`
 
-## js/juego/pesadillas-citypoint.js — 11 KB, 163 líneas
+## js/juego/pesadillas-citypoint.js — 8 KB, 124 líneas
 _caja: [medio ancho, medio largo, abajo, arriba, cuánto va adelante del centro] (m)_
-`CP_FRENTE:24` `CP_DE_PIE:25` `cpMide:29` `CP_BOTADO:39` `cpLibre:41`
+`CP_FRENTE:22` `cpMide:24` `CP_BOTADO:32`
+
+## js/juego/pesadillas-pliegue.js — 7 KB, 75 líneas
+_¿está parada, con el pecho a la vista?_
+`PLI_ABIERTA:17` `pliMide:20` `pliLibre:22`
 
 ## js/juego/pesadillas-horapunta.js — 15 KB, 185 líneas
 _cuánto avanzó la ola (m) a los t segundos, y su medio ancho ahí_
@@ -1421,9 +1425,13 @@ _tonos que multiplican la textura: ropa gastada y piel de gente distinta_
 _quien manda levanta la cabeza; los otros dos se dejan llevar_
 `camBlanco:54` `PES_FORMA:60` `camRevienta:67` `PES_SFX:71` `camBocas:90` `camVoz:96` `camMareo:103` `pesGrandeImpacto:107`
 
-## js/juego/pesadillas-citypoint-vista.js — 20 KB, 190 líneas
+## js/juego/pesadillas-citypoint-vista.js — 12 KB, 122 líneas
 _hacia dónde queda quien está cerca: [giro, alto], con tope_
-`mira:17` `PLI_H:23` `PLI:24` `LARGOS:27` `pliPose:28` `pliPelo:62` `pliForma:67` `PLI_MANO:81` `APUNTA:174` `tabTieso:182`
+`mira:16` `APUNTA:107` `tabTieso:114`
+
+## js/juego/pesadillas-pliegue-vista.js — 21 KB, 153 líneas
+_varillas: ángulo desde la cabeza hacia afuera, abiertas · cerradas: hacia dónde apunta cada una [afuera, arrib_
+`PLI:8` `CARA:13` `VAR:28` `arma:67` `LISTA:78` `pide:79` `roce:108` `piel:115` `avisa:131` `zona:137` `alPegar:142`
 
 ## js/juego/pesadillas-horapunta-gente.js — 19 KB, 218 líneas
 `HORA_GENTE:3`
