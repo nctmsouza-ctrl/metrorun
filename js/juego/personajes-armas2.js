@@ -29,7 +29,7 @@
   Object.assign(INFO,{
     machete:{tipo:"golpe",boca:0.52,fp:[0.26,-0.26,-0.42]},baston:{tipo:"golpe",boca:0.45,fp:[0.26,-0.26,-0.42]},hacha:{tipo:"golpe",boca:0.56,fp:[0.27,-0.3,-0.46]},
     barra:{tipo:"golpe",boca:0.65,fp:[0.27,-0.3,-0.46]},almadena:{tipo:"golpe",boca:0.58,fp:[0.27,-0.32,-0.46]},
-    revolver:{tipo:"una",boca:0.2,fp:[0.15,-0.15,-0.42],mira:[0,-0.088]},pistBengala:{tipo:"una",boca:0.17,fp:[0.15,-0.15,-0.42],mira:[0,-0.084]},
+    revolver:{tipo:"una",boca:0.2,fp:[0.15,-0.15,-0.42],mira:[0,-0.086]},pistBengala:{tipo:"una",boca:0.17,fp:[0.15,-0.15,-0.42],mira:[0,-0.084]},
     carabina:{tipo:"dos",boca:0.62,fp:[0.16,-0.17,-0.36],mira:[0,-0.114]},ballesta:{tipo:"dos",boca:0.44,fp:[0.16,-0.19,-0.4],mira:[0,-0.125]},
     molotov:{tipo:"golpe",lanzable:true,boca:0.2,fp:[0.25,-0.2,-0.46]},bengalaMano:{tipo:"golpe",lanzable:true,boca:0.18,fp:[0.25,-0.24,-0.46]},
     fuegos:{tipo:"golpe",lanzable:true,boca:0.18,fp:[0.25,-0.24,-0.46]},humo:{tipo:"golpe",lanzable:true,boca:0.1,fp:[0.25,-0.22,-0.44]}

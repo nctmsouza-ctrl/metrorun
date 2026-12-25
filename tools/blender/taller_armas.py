@@ -249,7 +249,7 @@ def _lona(q, base="#2f322c"):
     c = q.mezcla(q.rampa(t, -0.6, 0.8), q.mezcla(0.5, base, "#101110"), q.mezcla(q.rampa(g, 0.35, 0.7), base, "#4a4a40")); return q.mezcla(q.m("MULTIPLY", q.canto(0.0012), 0.5), c, "#77756a"), 0.92, 0.0, q.m("MULTIPLY", t, 0.00016)
 
 
-def _oliva(q, base="#4a4f38"):
+def _oliva(q, base="#3b4030"):
     """pintura verde militar sobre metal: mate, saltada en los cantos hasta el acero"""
     c, r, m, h = _pavon(q, base, "#8f9294", 0.75, 0.62, 0.04); return c, r, m, h
 
@@ -270,13 +270,65 @@ def _vidrio(q):
     g = q.ruido(30, 4); return q.mezcla(q.rampa(g, 0.4, 0.75), "#0b1722", "#1c2c38"), q.m("ADD", 0.12, q.m("MULTIPLY", q.rampa(g, 0.55, 0.8), 0.25)), 0.55, q.m("MULTIPLY", g, 0.0)
 
 
+def _pintura(base):
+    """pintura de herramienta sobre plástico duro: saltada en los cantos, con grasa y polvo"""
+    def f(q):
+        c, r, m, h = _pavon(q, base, "#3a3b3c", 0.8, 0.5, 0.0); g = q.ruido(24, 4, dist=0.8)
+        return q.mezcla(q.m("MULTIPLY", q.rampa(g, 0.5, 0.74), 0.5), c, "#2a2418"), r, 0.02, h
+    return f
+
+
+def _oxido(q, base="#6d6a66"):
+    """fierro galvanizado viejo: gris con costras de óxido"""
+    c, r, m, h = _pavon(q, base, "#9a9c9d", 0.7, 0.42, 0.55); g = q.ruido(26, 6, dist=0.7); f = q.ruido(180, 4); w = q.m("MULTIPLY", q.rampa(g, 0.47, 0.6), q.rampa(f, 0.3, 0.55)); o = q.mezcla(q.rampa(f, 0.35, 0.7), "#4a2615", "#7a4322")
+    return q.mezcla(w, c, o), q.m("ADD", r, q.m("MULTIPLY", w, 0.4)), q.m("SUBTRACT", m, q.m("MULTIPLY", w, 0.5)), q.m("ADD", h, q.m("MULTIPLY", q.m("MULTIPLY", w, f), 0.00025))
+
+
+def _tela(q): return _cinta(q, "#a89c80")
+
+
+def _vidrioVerde(q):
+    """botella llena: vidrio verde, más oscuro donde llega el combustible"""
+    g = q.ruido(18, 3); c = q.mezcla(q.rampa(q.eje(1), 0.03, 0.045), "#241a0c", "#2f4528"); return q.mezcla(q.m("MULTIPLY", q.rampa(g, 0.5, 0.75), 0.35), c, "#5a6a4a"), q.m("ADD", 0.13, q.m("MULTIPLY", q.rampa(g, 0.5, 0.75), 0.3)), 0.1, q.m("MULTIPLY", g, 0.0)
+
+
+def _papel(q):
+    """etiqueta vieja: papel amarillento, manchado y raspado"""
+    g = q.ruido(45, 4, dist=0.5); return q.mezcla(q.rampa(g, 0.45, 0.72), "#a89a76", "#5f5137"), 0.85, 0.0, q.m("MULTIPLY", g, 0.0001)
+
+
+def _fundido(q): return _oxido(q, "#4b4947")
+
+
+def _reflejo(q):
+    """cinta reflectante gastada: gris claro con trama de panal"""
+    c, r, m, h = _venda(q); t = q.n("ShaderNodeTexVoronoi", {"Vector": q.pos, "Scale": 420.0}, feature="DISTANCE_TO_EDGE").outputs[0]; return q.mezcla(q.rampa(t, 0.02, 0.09), "#8d9094", "#c4c6c4"), 0.4, 0.1, q.m("MULTIPLY", t, 0.0001)
+
+
+def _raspador(q):
+    g = q.ruido(900, 2); return q.mezcla(q.rampa(g, 0.4, 0.62), "#2b1613", "#5e2a22"), 0.9, 0.0, q.m("MULTIPLY", g, 0.0002)
+
+
+def _aviso(q):
+    """franjas de advertencia negras y amarillas, comidas"""
+    c, r, m, h = _pintura("#b58a1f")(q); d = q.m("SINE", q.m("MULTIPLY", q.m("ADD", q.eje(1), q.m("ADD", q.eje(2), q.eje(0))), 2 * PI / 0.014)); g = q.ruido(140, 3)
+    return q.mezcla(q.m("MULTIPLY", q.rampa(d, -0.12, 0.12), q.rampa(g, 0.68, 0.6)), c, "#131313"), r, m, h
+
+
+def _cuero(q):
+    """cuero aceitado: grano fino, cantos claros por el uso"""
+    g = q.ruido(420, 3); m = q.ruido(30, 4); w = q.rampa(q.m("ADD", q.canto(0.0014), q.m("MULTIPLY", q.m("SUBTRACT", m, 0.5), 1.2)), 0.45, 0.8)
+    return q.mezcla(q.m("MULTIPLY", w, 0.6), q.mezcla(q.rampa(m, 0.3, 0.75), "#4e2c1a", "#2f1a10"), "#8a6242"), q.m("ADD", 0.52, q.m("MULTIPLY", g, 0.2)), 0.0, q.m("MULTIPLY", g, 0.00012)
+
+
 def _hoyo(q): return q.mezcla(0.0, "#050506", "#050506"), 0.9, 0.0, q.m("MULTIPLY", q.ruido(50), 0.0)
 
 
 # nombre -> (color plano mientras cargan las texturas, nodos)
 MATERIALES = {"pavon": ("#3b3f45", _pavon), "acero": ("#8d9195", _acero), "madera": ("#6b4024", _madera), "goma": ("#1b1c1e", _goma), "polimero": ("#26282b", _polimero),
-              "laton": ("#a37c36", _laton), "cobre": ("#8a5232", lambda q: _pavon(q, "#8a5232", "#c08058", 0.6, 0.34, 0.8)), "cartucho": ("#8e1f18", _cartucho), "lona": ("#2f322c", _lona), "oliva": ("#4a4f38", _oliva), "cinta": ("#8a7f66", _cinta), "hoyo": ("#050506", _hoyo),
-              "rauli": ("#6b3f29", _rauli), "venda": ("#b3ab98", _venda), "vidrio": ("#0f1c27", _vidrio)}
+              "laton": ("#a37c36", _laton), "cobre": ("#8a5232", lambda q: _pavon(q, "#8a5232", "#c08058", 0.6, 0.34, 0.8)), "cartucho": ("#8e1f18", _cartucho), "lona": ("#2f322c", _lona), "oliva": ("#3b4030", _oliva), "cinta": ("#8a7f66", _cinta), "hoyo": ("#050506", _hoyo),
+              "rauli": ("#6b3f29", _rauli), "venda": ("#b3ab98", _venda), "amarillo": ("#a87a1e", _pintura("#a87a1e")), "naranja": ("#a8481c", _pintura("#a8481c")), "aviso": ("#7a5d1a", _aviso), "oxido": ("#6d6a66", _oxido), "pala": ("#26282b", _polimero), "chapa": ("#a37c36", _laton), "tela": ("#a89c80", _tela), "botella": ("#2f4528", _vidrioVerde), "papel": ("#a89a76", _papel), "fundido": ("#4b4947", _fundido), "reflejo": ("#b0b2b0", _reflejo), "raspador": ("#5e2a22", _raspador), "hoja": ("#2b2d30", lambda q: _pavon(q, "#2b2d30", "#8d9194", 0.8, 0.42, 0.55)),
+              "cabeza": ("#8a2a20", _pintura("#8a2a20")), "fresno": ("#a27a48", lambda q: _madera(q, "#a27a48", "#6e4a28", 0.45)), "rojo": ("#8a2a20", _pintura("#8a2a20")), "cuero": ("#4e2c1a", _cuero), "vidrio": ("#0f1c27", _vidrio)}
 DETALLES = {}   # (material) -> f(q, color, rug, met, alto) que agrega lo propio de un arma: picado de la empuñadura, estrías, grabados
 
 
