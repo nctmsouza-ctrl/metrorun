@@ -63,7 +63,7 @@ function conductorEmpezar(){ // la llama startGame
   CON.p=q?conPrueba(q,ciclo.alijo):nuevoConductor(!redAjena()&&!jefePide()?GS.load()?.conductor:null);
   Object.assign(CON,{mano:null,quedan:0,tr:0});
   MISR.conductor=CON.p;conCajas(CON.p);
-  lineaEmpezar();filtroEmpezar();senalEmpezar();caceriaEmpezar();rescatesEmpezar();
+  bocaEmpezar();lineaEmpezar();filtroEmpezar();senalEmpezar();caceriaEmpezar();rescatesEmpezar();
   if(q&&!enRed){const a=conPruebaEn(q);rescPisoListo(a);conViaja(a[1]>-6||enPozo(a[0],a[2]),a);} // más abajo solo está el refugio
 }
 function conductorGuardar(){if(started&&!redAjena()&&!conPide()&&!jefePide())GS.save({...(GS.load()||{}),conductor:conGuardado(CON.p),filtro:filGuardado(FIL.p),linea:linGuardado(LIN.p),senal:senGuardado(SEN.p),resc:rescGuardado(RESCV.p)});} // y lo de Elisa, que va después
@@ -120,7 +120,7 @@ function conRed(r){
 
 /* ---- lo que pasó ---- */
 function conSuceso(e){
-  if(topoSuceso(e))return;const p=CON.p;
+  if(topoSuceso(e)||btvSuceso(e))return;const p=CON.p;
   switch(e.t){
     case"entra":rubenDice("co_entra");break;
     case"sitio":rubenDice("co_sitio",true);break;
@@ -130,7 +130,7 @@ function conSuceso(e){
     case"cae":sfx("plaf");toast("DON WASHINGTON CAYÓ · LEVÁNTALO","#ff8a6a",true);donDice("¡Me dieron! ¡No me dejen aquí!",true);break;
     case"dePie":sfx("recoge");donDice("Ya, ya. He tenido peores lunes.");break;
     case"muere":rubenDice("co_muere",true);break;
-    case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado.");rubenDice("co_pide",true);break;
+    case"llega":sfx("recoge");donDice("Luz, gente y olor a sopa. Ya se me había olvidado. El libro lo dejo aquí, abierto, por si alguien quiere leer.");rubenDice("co_pide",true);break;
     case"campo":rubenDice("co_campo",true);break;
     case"toma":sfx("recoge");if(e.apaga){sfx("chispa",{v:0.9});rubenDice("co_quita",true);conductorGuardar();}else if(e.mio)rubenDice("co_zapata",true);if(!e.mio)toast(misNombre(e.j)+" LLEVA LA ZAPATA · CÚBRELO","#ffcf8a");break;
     case"suelta":toast("LA ZAPATA QUEDÓ BOTADA","#ff8a5a",true);break;
@@ -185,7 +185,7 @@ function conBoca(p,dt,metro){
   if(!metro||paused||st.inmovil||st.hp<=0||st.y>B.y+3||st.y<B.y-1||st.x<B.x0||st.x>B.x1||p.fase===CON_FASE.prueba)return;
   const di=t=>{if(CON.avisa<=0){CON.avisa=12;toast(t,"#ffcf8a",true);}};
   if(st.z<B.desde){
-    if(!conAbierta())di("TÚNEL PONIENTE · PRIMERO, LA TORRE MÉDICA");
+    if(!conAbierta())di("TÚNEL PONIENTE · AHÍ NO SE OYE NADA");
     else if(!enRed)conViaja(true);
     else if(pmDestino(st,4))red.usar=PM_USO+4;
   }else if(st.z>B.sur&&conAbierta()&&p.fase!==CON_FASE.hecha)di("POR AQUÍ NO SE PASA · EL TREN ESTÁ POR LA OTRA BOCA");
@@ -212,12 +212,12 @@ function updConductor(dt){
     if(p.lleva===null){z.position.set(p.pieza?q.x:q.x+1.2,p.pieza?0.08:0.92,p.pieza?q.z:q.z-1.2);z.rotation.set(0,0.4,0);}
     else{z.position.set(w.x+Math.sin(s.face)*0.27,w.y+(s.sliding?0.6:1.12),w.z+Math.cos(s.face)*0.27);z.rotation.set(0,s.face,0.5);}
   });
-  // mientras está encerrado, golpea los rieles
-  if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);[0,180,360,900,1080].forEach(ms=>setTimeout(()=>tone(880,610,0.12,"triangle",0.05*v),ms));}
+  // mientras está encerrado, golpea los rieles: dos y dos
+  if(aca&&(p.fase===F.tunel||p.fase===F.sitio)&&(CON.golpe-=dt)<0){CON.golpe=7;const v=clamp(1.1-Math.abs(conD(st)-CN_.tren.d)/170,0.1,1);btvGolpes(v);}
   // varado: baliza que parpadea y la última batería en ventanas y focos. Desde la prueba ya no está en el túnel, sino en el andén
   const poca=Math.sin(t*23)*Math.sin(t*3.1)<-0.55?0.1:0.32;
   G.varado.g.visible=aca&&p.fase<F.prueba;if(G.varado.g.visible)conTrenLuz(G.varado,poca,poca*1.6,t%1.3<0.35?3:0.15);
-  updTopos(p,aca);conTren(dt,metro);
+  updTopos(p,aca);conTren(dt,metro);updBoca(dt);
 }
 // la prueba: llega al andén prendido y ahí se queda, con las luces del andén encima. Solo falta mientras don Washington anda afuera (A.viaje)
 function conTren(dt,metro){

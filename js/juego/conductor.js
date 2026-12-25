@@ -1,10 +1,12 @@
 /* Metrorunners · js/juego/conductor.js — reglas de «Último turno», la misión del conductor del tren. Se abre al terminar «El filtro prestado»:
+     (antes)   La Hora Punta tapa la boca sur del metro (conductor-boca.js)
      tunel     entrar por el andén de PM-01 y caminar hasta el tren varado
      sitio     Los Topos tienen cercada la cabina; con la mitad abajo, el ruido trae Pesadillas
      cabina    limpio: abrirla con E
      escolta   don Washington camina a PM-01 si hay alguien cerca. Si cae, se le levanta manteniendo E; si muere, se repite desde la cabina
      refugio   pide dos cosas, en cualquier orden: despejar tres derrumbes (cada uno llama una ola) y traer la zapata del campamento de Los Topos
                 (la zapata les da luz: quitársela o cambiarla se decide en topos.js)
+     (verdad)  Rubén cuenta por qué los mandaba siempre para el mismo lado (conductor-boca.js)
      prueba    con todo listo, él prueba el tren, y queda viviendo en el refugio
    Aquí no hay pantalla ni sonido: corre igual jugando solo y en el servidor (red-misiones.js). Lo que se ve, en conductor-vista.js; números, en CONFIG.conductor;
    el túnel, en tunel-l5.js. Al final p.fase queda en "hecha" y se guarda: es lo que mirará el viaje rápido. Script clásico: el orden de carga importa. */
@@ -14,7 +16,7 @@ const CON_FASE={cerrada:0,tunel:1,sitio:2,cabina:3,escolta:4,refugio:5,prueba:6,
 const conDon=()=>({id:-7,npc:true,aliado:true,humano:{hp:CN_.don.vida},st:Object.assign(nuevoEstado(),{x:conX(CN_.don.ruta[0][0]),y:0,z:conZ(CN_.don.ruta[0][1]),onGround:true}),i:0,cae:0,lev:0,inv:0,anda:false});
 // g: lo guardado. Solo se guardan las etapas firmes: abierta, conductor en el refugio y hecha
 function nuevoConductor(g){
-  const p={fase:0,abierta:false,derr:[0,0,0],olas:[0,0,0],olasE:[0,0],lleva:null,pieza:null,puesta:false,campo:false,refuerzo:false,solo:0,t:0,don:conDon(),manos:new Map(),topos:[],malos:[],...topoNuevo()};
+  const p={fase:0,abierta:false,derr:[0,0,0],olas:[0,0,0],olasE:[0,0],lleva:null,pieza:null,puesta:false,campo:false,refuerzo:false,solo:0,t:0,don:conDon(),manos:new Map(),topos:[],malos:[],...topoNuevo(),...bocNueva(g&&typeof g==="object"?g:{})};
   if(!g||typeof g!=="object")return p;
   const f=CON_FASE;p.abierta=!!g.abierta&&!Array.isArray(g.derr); // una partida de antes la tenía abierta desde la torre: espera su turno
   if(g.fase===f.refugio||g.fase===f.hecha){
@@ -23,12 +25,12 @@ function nuevoConductor(g){
   }
   return p;
 }
-const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta,trato:p.trato});
+const conGuardado=p=>({abierta:p.abierta,fase:p.fase===CON_FASE.hecha?7:p.fase>=CON_FASE.refugio?5:0,derr:p.derr.map(v=>v>=1?1:0),puesta:p.puesta,trato:p.trato,...bocGuardado(p)});
 // se abre cuando ya se sabe qué pasó con Elisa
 const conAbre=(p,f)=>{if(f.fase===FIL_F.hecha)p.abierta=true;};
 // en el metro: en red lo dice st.pm; jugando solo, la escena
 const enMetro=j=>!!j.st.pm||!redMundo&&!enRed&&typeof escenas!=="undefined"&&escenas.current==="metro-pm01";
-const conAbierta=()=>!!MISR.conductor&&MISR.conductor.abierta;
+const conAbierta=()=>!!MISR.conductor&&bocAbierta(MISR.conductor);
 const conListo=p=>p.puesta&&p.derr.every(v=>v>=1);
 const conPieza=p=>p.pieza||{x:conX(CN_.zapata.lado),z:conZ(CN_.zapata.d)};
 // los que no son jugadores y hay que cuidar: los enemigos los miran igual que a uno (combate.js, pesadillas.js, humanos.js)
@@ -66,7 +68,7 @@ function trenEmpuja(p,js,A,t){
 }
 
 // lo que ve cada jugador
-const conFoto=p=>({fase:p.fase,abierta:p.abierta,derr:p.derr.map(v=>Math.floor(v*50)/50),lleva:p.lleva,pieza:p.pieza,puesta:p.puesta,quedan:p.topos.length,...topoFoto(p),
+const conFoto=p=>({fase:p.fase,abierta:p.abierta,derr:p.derr.map(v=>Math.floor(v*50)/50),lleva:p.lleva,pieza:p.pieza,puesta:p.puesta,quedan:p.topos.length,...topoFoto(p),...bocFoto(p),
   don:p.fase===CON_FASE.escolta?[red2(p.don.st.x),red2(p.don.st.z),red2(p.don.st.face),p.don.anda?1:0,p.don.cae>0?Math.ceil(p.don.cae):0,red2(p.don.lev/CN_.don.levanta)]:null});
 
 /* ---- usar ---- */
@@ -79,13 +81,14 @@ function conLugar(p,j,que,id){
   if(que==="zapata")return p.fase===F.refugio&&!p.puesta&&p.lleva===null?{...conPieza(p),y:0,r:CN_.zapata.r}:null;
   if(que==="trato")return topoHabla(p)?{x:conX(0),y:0,z:conZ(CN_.trato.d),r:CN_.trato.r}:null;
   if(que==="entrega")return p.fase===F.refugio&&p.lleva===j.id?{...CN_.don.casa,pm:true}:null;
-  if(que==="prueba")return p.fase===F.refugio&&conListo(p)?{...CN_.don.casa,pm:true}:null;
+  if(que==="prueba")return p.fase===F.refugio&&conListo(p)&&p.ver?{...CN_.don.casa,pm:true}:null;
   return null;
 }
 // en el metro o en el túnel: en red lo dice st.pm; jugando solo, la escena (enMetro)
 const conCerca=(j,q,m=0)=>enMetro(j)===!!q.pm&&Math.hypot(q.x-j.st.x,q.z-j.st.z)<=q.r+m&&Math.abs(q.y-j.st.y)<2.6;
 function conUsar(p,j,que,id,A){ // A: el alijo de la sala, para el trato
   if(que==="suelta"){p.manos.delete(j.id);return null;}
+  if(que==="timbre"||que==="verdad")return bocUsar(p,j,que);
   const q=conLugar(p,j,que,id);if(!q||!conCerca(j,q,MIS_.cerca))return null;
   if(que==="toma"){p.manos.set(j.id,id);return null;} // lo que se hace manteniendo la tecla avanza en conPaso
   if(que==="cabina"){conEscolta(p);return{t:"abre",j};}
@@ -94,7 +97,7 @@ function conUsar(p,j,que,id,A){ // A: el alijo de la sala, para el trato
   if(que==="entrega"){p.lleva=null;p.pieza=null;p.puesta=true;return{t:"entrega",j,listo:conListo(p)};}
   p.fase=CON_FASE.prueba;p.t=0;conLimpia(p);return{t:"prueba",j};
 }
-function conEscolta(p){p.fase=CON_FASE.escolta;p.don=conDon();p.olasE=[0,0];p.solo=0;}
+function conEscolta(p){p.fase=CON_FASE.escolta;p.don=conDon();p.olasE=[0,0];p.solo=0;p.cu=0;}
 // quiénes están de verdad manteniendo la tecla en eso
 function conManos(p,js,id){
   const L=[];
@@ -133,8 +136,8 @@ function conOla(p,d,n,js){
 
 /* ---- un paso ---- devuelve lo que pasó */
 function conPaso(p,dt,js,A){
-  const F=CON_FASE,ev=[];trenEmpuja(p,js,A);
-  if(p.fase===F.cerrada&&!p.abierta||p.fase===F.hecha&&!p.trato)return ev;
+  const F=CON_FASE,ev=[];trenEmpuja(p,js,A);bocPaso(p,dt,js,ev);
+  if(p.fase===F.cerrada&&!bocAbierta(p)||p.fase===F.hecha&&!p.trato)return ev;
   const D=js.filter(j=>conDentro(j.st)),V=D.filter(j=>j.st.hp>0&&!j.st.inmovil),lejos=V.reduce((m,j)=>Math.max(m,conD(j.st)),0);
   p.solo=D.length?0:p.solo+dt;p.malos=conVivos(p.malos);p.topos=conVivos(p.topos);
   if(p.fase===F.cerrada){if(D.length){p.fase=F.tunel;ev.push({t:"entra"});}}
@@ -165,6 +168,7 @@ function conDonPaso(p,dt,js,V,ev){
   }
   if(n.humano.hp<=0){n.cae=C.aguanta;n.lev=0;ev.push({t:"cae"});return;}
   C.olas.forEach(([d,k],i)=>{if(!p.olasE[i]&&conD(s)<d){p.olasE[i]=1;conOla(p,d,k,js);ev.push({t:"ola"});}});
+  if(p.cu<BTU.cuenta.length&&conD(s)<BTU.cuenta[p.cu])ev.push({t:"cuenta",n:p.cu++});
   if(!V.some(j=>Math.hypot(j.st.x-s.x,j.st.z-s.z)<C.sigue))return; // espera a que alguien se acerque
   const q=C.ruta[n.i],dx=conX(q[0])-s.x,dz=conZ(q[1])-s.z,d=Math.hypot(dx,dz),v=C.vel*dt;
   n.anda=true;
@@ -192,8 +196,8 @@ function conTareas(p,dt,js,V,lejos,ev){
 // con la vía libre y lo del trato en el alijo; conductor-quita y conductor-cambio, en el túnel como queda después de cada decisión
 const _enPozo=(u,v,y,a)=>{const p=evDe(u,v,y);return[p.x,p.y,p.z,a];},_conSeca=()=>[conX(CN_.via.lado),0.05,conZ(CN_.largo+CN_.camara.largo-7),0];
 const CON_ENTRA=[conX(2.4),0.05,conZ(3.5),0],_conAnden=[CN_.anden.x,CN_.anden.y+0.05,CN_.anden.z+2,Math.PI];
-const CON_PRUEBA={conductor:[{abierta:true},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
-  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],"conductor-tren":[{fase:5,derr:[1,1,1],puesta:true},[CN_.anden.x,CN_.anden.y+0.05,-97,0]],
+const CON_PRUEBA={conductor:[{abierta:true,bo:4},CON_ENTRA],"conductor-refugio":[{fase:5},_conAnden],"conductor-topos":[{fase:5,derr:[1,1,1]},[conX(3),0.05,conZ(192),0]],
+  "conductor-quita":[{fase:7,trato:"quita"},CON_ENTRA],"conductor-cambio":[{fase:7,trato:"cambio"},CON_ENTRA],"conductor-tren":[{fase:5,derr:[1,1,1],puesta:true,ver:1},[CN_.anden.x,CN_.anden.y+0.05,-97,0]],
   // la Cámara de Bombeo, con «Último turno» hecho: arriba de la escalera, con la bomba armada junto a la palanca, en la llave, y en el túnel ya seco con cada decisión
   bombeo:[{fase:7,trato:"cambio"},()=>_enPozo(10.2,-4,0.2,Math.PI),{}],"bombeo-palanca":[{fase:7,trato:"cambio"},()=>_enPozo(35.2,13,EQ_.pasillo+0.6,-Math.PI/2),{fase:1,nivel:0,sello:true,leida:true}],
   "bombeo-llave":[{fase:7,trato:"cambio"},()=>_enPozo(12.7,-4.4,0.2,Math.PI),{fase:4,calle:1,sello:true,leida:true,rota:true,bomba:true}],

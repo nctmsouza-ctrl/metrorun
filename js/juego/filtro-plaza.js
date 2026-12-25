@@ -111,7 +111,7 @@ function fpzPaso(p,dt,js,ev){
 }
 // en el servidor: la misión pone la noche y al terminar el reloj sigue desde ahí. La comparten «La línea» y esta
 function misHora(w){
-  const f=w.mis.filtro,h=w.mis.linea.noche?LIN_.hora:f.noche?FPZ.hora:null;
+  const f=w.mis.filtro,h=w.mis.linea.noche?LIN_.hora:f.noche?FPZ.hora:w.mis.conductor.hor?BTU.hora:null;
   if(h!==null&&(w.misH!==undefined||w.hora==null)){w.hora=h;w.misH=h;}
   else if(h===null&&w.misH!==undefined){const C=CONFIG.cielo,q=w.misH;delete w.misH;delete w.hora;w.t0=performance.now()-(q-C.horaInicio)*C.diaMinutos*60/24*1000;}
 }

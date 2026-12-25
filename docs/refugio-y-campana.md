@@ -75,8 +75,15 @@ Números en `CONFIG.avanzadas.luz`; reglas en `js/juego/avanzadas.js`, pantalla 
 
 **Orden de la campaña (Matías, 2026-12-25):** Corriente, Agua, La línea, El filtro prestado, Último turno, La señal. Nadie habla del tren ni de irse antes de «Último turno». Guion aprobado: https://claude.ai/artifact/3J7xhZxpTRtxHg9qbD2ytL
 
-### «Último turno» (en bruto, hecha, por jugar)
-Es la cuarta por ahora: se abre al cerrar «El filtro prestado»; Rubén la da por radio, solo escrita. Se entra por el final del andén poniente de PM-01 o caminando por la vía hacia esa boca (`conBoca`). Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
+### «Último turno» (rehecha 2026-12-25, por jugar)
+Es la **quinta**: se abre al cerrar «El filtro prestado». Todo lo nuevo está solo escrito, sin voz.
+- **Antes del túnel** (`conductor-boca.js`, `conductor-boca-vista.js`, `CONFIG.boca`; se guarda en `bo`): el aire de PM-01 entra por la boca sur del metro, en la plaza, y La Hora Punta la tapa. La misión pone la hora. Un timbre de cierre de puertas junto a la entrada le abre el pecho 5,5 s, cada 26 s: uno toca y los demás le dan a las luces. No muere: al 8 % vuelve a la entrada y la sujeta con las dos manos; el mismo timbre le dice que ya puede soltar. Vuelve el aire, hay silencio (tampoco entra la radio) y recién ahí se oyen los golpes en los rieles. Antes de la misión solo se la ve de lejos; después sigue saliendo a las horas punta.
+- **Don Washington cuenta** mientras camina (`BTV_CUENTA`), y es la primera vez que alguien habla del tren. Su libro queda en el andén: quién pasó, por qué dijo que iba y qué trajo. La primera es Kim.
+- **La verdad** (`ver`): con la vía libre y la zapata puesta, el tren no se prueba hasta escuchar a Rubén. Cuenta que inventaba misiones, y abre el casillero de Kim: adentro hay un chaleco que nunca le entregó. Queda abierto. Qué fue de ella no se dice.
+
+Atajos: `?mision=turno-aire`, `turno-porton`, `turno-verdad`. Prueba en red: `tests/red-boca.js`.
+
+**El túnel.** Se entra por el final del andén poniente de PM-01 o caminando por la vía hacia esa boca (`conBoca`). Números en `CONFIG.conductor`; reglas en `js/juego/conductor.js`, pantalla en `conductor-vista.js`, túnel en `js/mundo/tunel-l5.js` (lejos del mapa, a ras de suelo: en la escena del refugio no puede haber enemigos).
 1. **Túnel y sitio:** 150 m hasta el tren varado, cercado por Los Topos (6); con la mitad abajo llegan Pesadillas. Después se abre la cabina.
 2. **Escolta:** don Washington camina a PM-01 si hay alguien cerca. Si cae, se levanta con E; si muere, se repite desde la cabina.
 3. **En el refugio pide:** despejar tres derrumbes (mantener E; cada uno llama una ola; jugando solo ayuda una cuadrilla del refugio) y traer la zapata colectora del campamento de Los Topos (7), al fondo.
