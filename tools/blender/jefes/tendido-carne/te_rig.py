@@ -1,5 +1,5 @@
 # El Tendido: escultura (TE.py) -> modelo de juego. Brazo y pierna se hornean una vez y el lado izquierdo es su espejo, con la misma textura
-# uso: python3 rig/te.py [m: solo malla y pesos] · guarda lo horneado en rig/: si cambia una escultura, borrar sus te_*.npz de ahí
+# uso: python3 rig/te_rig.py [m: solo malla y pesos] · guarda lo horneado en rig/: si cambia una escultura, borrar sus te_*.npz de ahí
 import sys,os,json,struct,io,pickle,time; sys.path.insert(0,'/root/w'); solo='m' in sys.argv[1:]; sys.argv=['x','ow','-']
 from fin import *; from comun import rfr; import math; from PIL import Image; from scipy.ndimage import gaussian_filter
 sal='/root/w/rig'; M20=20.; W_=H_=4096; V=lambda *a:np.array(a,'f8')
