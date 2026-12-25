@@ -14,7 +14,7 @@ Cada vocación tiene un recurso propio, una táctica (Q), una comodidad que qued
 | Médica | Dosis | Dardo curativo | Purificador | Adrenalina |
 | Veterinario (con su perro) | Confianza | Marcar y atacar | Rastro | Jauría |
 | Grafitera | Pintura | Bomba de pintura | Flecha pintada | Mural |
-| Cantante | Volumen | Golpe de bajo | Parlante señuelo | Canción de guerra |
+| Músico (en el código, `cantante`) | Volumen | Golpe de bajo | Parlante señuelo | Canción de guerra |
 
 - **Habilidades nuevas, a prueba (2026-12-25, por jugar):** una cuarta ranura, `extra` (B), sin sacar ninguna de las otras. *Quiebre* (atleta): esquive de 5 m hacia donde camina; va en `redPaso` como la carga de hombro. *Placa* (ingeniero): a él o al compañero en la mira, anula tres golpes (`placaAguanta`, en `hurt`). *Camuflaje* (grafitera): 6 s en que las criaturas la pierden (`jugadorOculto`); atacar lo corta y a los jefes no los engaña. *Urgencia* (médica): 7 s en que corre más, nada la agarra y levanta al caído que toca. *Marcha* (músico): el equipo cercano corre más. *A la orden* (veterinario): el perro levanta al caído, o se lleva a la criatura de la mira. Además el purificador cura, la canción de guerra baja el daño a la mitad y el perro cuida la espalda solo. Lo que se ve sobre el cuerpo: `habilidades-cuerpo.js`. Quien cambie de vocación llama a `habLimpia(j)`. Sin botón en el mando todavía.
 - **Arma a punto (por jugar):** comodidad del ingeniero, en lugar del generador (Matías, 2026-12-25). 8 s en que él y el equipo cercano no recargan: el cargador se llena solo desde la mochila (`armaPunto`, `s.puT`; el servidor, en `tiroVale`). La ballesta recarga más rápido.

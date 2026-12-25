@@ -16,7 +16,7 @@ const HLIBRO={
   grafitera:{recurso:"Se llena sola, y más con cada golpe que das.",tactica:"Lanzas una bomba de pintura. Los que alcanza quedan ciegos, lentos y marcados.",
     comodidad:"Pintas en el suelo una flecha hacia donde miras, para que tu equipo no se pierda. Se quedan ahí.",definitiva:"Pintas un mural que aturde a los de cerca y distrae al resto. Después queda como refugio: ahí no te persiguen.",extra:"Te cubres de pintura y las criaturas te pierden por unos segundos. Se corta si atacas, y a los jefes no los engaña."},
   cantante:{recurso:"Sube solo, y más con cada golpe que das.",tactica:"Un golpe de bajo que empuja lejos a todos los que tienes delante.",
-    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Cantas, y el equipo que esté cerca recarga mucho más rápido, recibe la mitad del daño y no gasta filtro.",extra:"Tocas una marcha: tú y los que estén cerca corren más rápido y sin cansarse por unos segundos."}
+    comodidad:"Lanzas un parlante que suena fuerte: la horda va hacia él y se olvida de ustedes.",definitiva:"Tocas tu canción, y el equipo que esté cerca recarga mucho más rápido, recibe la mitad del daño y no gasta filtro.",extra:"Tocas una marcha: tú y los que estén cerca corren más rápido y sin cansarse por unos segundos."}
 };
 const habIcono=(v,k)=>"img/habilidades/"+v+"-"+k+".svg";
 const LIBRO=(()=>{

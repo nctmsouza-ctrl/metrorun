@@ -184,14 +184,14 @@ const CONFIG = {
       medica: ["Médica", "Paramédica", "Rescatista", "Trauma", "Cirujana de campo"],
       veterinario: ["Veterinario", "Arriero", "Baqueano", "Domador", "Jefe de jauría"],
       grafitera: ["Grafitera", "Rayadora", "Brigadista", "Muralista", "Leyenda"],
-      cantante: ["Cantante", "Telonera", "Vocalista", "Gira", "Estelar"]
+      cantante: ["Música", "Telonera", "Solista", "Gira", "Estelar"]
     },
     nombresOtro: {                 // los mismos, cuando el traje lo lleva el otro cuerpo (config-figura.js: hace)
       ingeniero: ["Ingeniera", "Maestra", "Capataz", "Soldadora", "Exo-Grúa"],
       medica: ["Médico", "Paramédico", "Rescatista", "Trauma", "Cirujano de campo"],
       veterinario: ["Veterinaria", "Arriera", "Baqueana", "Domadora", "Jefa de jauría"],
       grafitera: ["Grafitero", "Rayador", "Brigadista", "Muralista", "Leyenda"],
-      cantante: ["Cantante", "Telonero", "Vocalista", "Gira", "Estelar"]
+      cantante: ["Músico", "Telonero", "Solista", "Gira", "Estelar"]
     },
     // el arma de bajo calibre que trae cada traje: se va con él al colgarlo. Las otras de "voc" (más abajo, en armas) son del personaje
     arma: { atleta: "subfusil", ingeniero: "clavadora", medica: "pistol", veterinario: "carabina", grafitera: "revolver", cantante: "revolver" },

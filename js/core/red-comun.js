@@ -11,7 +11,7 @@ const VOCACIONES=[
   {id:"veterinario",nombre:"Veterinario",color:"#3fa5b1",icono:"img/retratos/vet.jpg",rol:"Rastreo",desc:"Su perro muerde, levanta a los caídos y huele el botín cercano."},
   {id:"artista",nombre:"Artista",rol:"Distracción",color:"#cf4f9f",ramas:[
     {id:"grafitera",nombre:"Grafitera",color:"#cf4f9f",icono:"img/retratos/artist.jpg",rol:"Cegar",desc:"Ciega con pintura, marca el camino y pinta refugios."},
-    {id:"cantante",nombre:"Cantante",color:"#a77bd0",icono:"img/retratos/singer.jpg",rol:"Atraer",desc:"Empuja con sonido, atrae a la horda y apura las recargas."}
+    {id:"cantante",nombre:"Músico",color:"#a77bd0",icono:"img/retratos/singer.jpg",rol:"Atraer",desc:"Empuja con sonido, atrae a la horda y apura las recargas."}
   ],icono:"img/retratos/artist.jpg"}
 ];
 for(const v of VOCACIONES)for(const r of v.ramas||[])r.padre=v;

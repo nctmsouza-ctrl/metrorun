@@ -100,7 +100,7 @@ function redInfo(){
   if(!enRed)return;
   const yo=red.jugadores.length<2?" · invita desde Ajustes ("+teclaVe("KeyT")+")":"";
   const el=$("redInfo");el.textContent="PARTIDA "+red.codigo+" · "+red.jugadores.length+"/"+red.max+yo;
-  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocInfo(j.vocacion).nombre+(j.id===red.id?" (tú)":""));}
+  for(const j of red.jugadores){const i=document.createElement("i");i.style.setProperty("--c","#"+(HCOL[j.vocacion]??0x5a5c53).toString(16).padStart(6,"0"));el.append("\n",i,jugadorNombre(j)+" · "+vocNombre(j.vocacion,trajeOtro(j.traje|0))+(j.id===red.id?" (tú)":""));}
 }
 
 /* ---- predicción ---- */
