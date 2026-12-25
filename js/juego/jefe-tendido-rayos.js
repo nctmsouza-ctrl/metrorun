@@ -105,8 +105,8 @@ function tenPiso(st){if(st.onGround!==false)return st.y;const d=rayHit(qBoxes(st
 function tenLibre(e,x,z,max=9){if(!ariTopa(e,x,z))return{x,z};for(let r=1.5;r<=max;r+=1.5)for(let b=0;b<6.28;b+=0.7)if(!ariTopa(e,x+Math.cos(b)*r,z+Math.sin(b)*r))return{x:x+Math.cos(b)*r,z:z+Math.sin(b)*r};return null;}
 // salto encima de alguien. C: {aviso, vuela, radio, dano}
 function tenSobre(e,st,C,acc,k=0.5){
-  const a=e.ten,p=tenLibre(e,st.x+st.vx*k,st.z+st.vz*k,3)||tenLibre(e,st.x,st.z)||{x:a.B.x,z:a.B.z};
-  a.sig={x:p.x,y:groundYAt(p.x,p.z),z:p.z};a.dir=Math.atan2(p.z-a.B.z,p.x-a.B.x);a.sobre=C;
+  const a=e.ten,n=a.linea?tenTechoDe(st):-1,p=n>=0?tenDentro(tenTechos()[n],st.x+st.vx*k,st.z+st.vz*k,2.2):tenLibre(e,st.x+st.vx*k,st.z+st.vz*k,3)||tenLibre(e,st.x,st.z)||{x:a.B.x,z:a.B.z};
+  a.sig={x:p.x,y:n>=0?tenTechos()[n].y:groundYAt(p.x,p.z),z:p.z,n};a.dir=Math.atan2(p.z-a.B.z,p.x-a.B.x);a.sobre=C;
   ZA.desplome(e,{x:p.x,z:p.z,y:a.sig.y,r:C.radio,wind:C.aviso+C.vuela,dmg:ariDano(e,C.dano),push:TEN.desplome.empuje});tenPoner(e,acc);
 }
 function tenRueda(e,st){
@@ -152,7 +152,7 @@ const TEN_SIGUE={
   rebota(e,dt){TEN_SIGUE.salta(e,dt);},
   salta(e,dt){
     const a=e.ten,C=a.sobre||TEN.desplome;if(a.sup!==2)ariEncara(e,a.dir,3,dt);
-    if(a.t>=C.aviso){const q=a.sig;tenTramo(e,"cae",{a:{x:q.x,y:q.y,z:q.z},T:C.vuela,sup:0,alto:a.sup===2?2:a.acc==="rebota"?5:3});tenPoner(e,"cae");}
+    if(a.t>=C.aviso){const q=a.sig;tenTramo(e,"cae",{a:{x:q.x,y:q.y,z:q.z},T:C.vuela,sup:q.n>=0?1:0,k:q.n>=0?q.n:a.k,alto:a.sup===2?2:a.acc==="rebota"?5:3});tenPoner(e,"cae");}
   },
   cae(e){
     const a=e.ten;if(!tenAvanzaTramo(e))return;

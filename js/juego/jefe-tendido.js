@@ -40,7 +40,7 @@ CONFIG.jefeTendido={ nombre: "EL TENDIDO", noche: 0.5, zona: { x0: -520, x1: -32
 CONFIG.jefeTendido.zonaReal={ x0: -180, x1: 10, z0: -260, z1: -40 };
 if(typeof MAIPU_REAL_ON!=="undefined"&&MAIPU_REAL_ON)Object.assign(CONFIG.jefeTendido,{zona:CONFIG.jefeTendido.zonaReal,pruebaEn:{x:-40,y:0.05,z:-180}});
 const TEN=CONFIG.jefeTendido;
-const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","acecha","latigo","iza","muerde","salta","cae","golpe","carga","arco","pisa","descarga","chispazo","derriba","derribado","recupera","seva","vivo","rebota","rueda","postes","estaca"];
+const TEN_ACC=["anda","nace","agacha","vuela","aterriza","desciende","baja","pie","trepa","sube","corona","acecha","latigo","iza","muerde","salta","cae","golpe","carga","arco","pisa","descarga","chispazo","derriba","derribado","recupera","seva","vivo","rebota","rueda","postes","estaca","duda","sostiene","tendido"]; // las tres últimas, solo en «La línea» (linea.js)
 const TEN_SOLO={}; // lo que en red guarda cada sala (w.ten)
 const tendidoVivo=()=>enemies.find(e=>e.ten&&e.hp>0)||null;
 // cuerpo en reposo (1 = 3,6 m): alto del cuerpo, de la panza y bornes de arriba; los usan las reglas para saber qué se ve
@@ -62,6 +62,8 @@ function tenTechos(){
   L.forEach((a,i)=>{a.i=i;L.forEach((c,k)=>{if(a===c)return;const d=Math.hypot(Math.max(0,a.x0-c.x1,c.x0-a.x1),Math.max(0,a.z0-c.z1,c.z0-a.z1));if(d<=TEN.salto.max&&c.y-a.y<=TEN.salto.sube)a.v.push(k);});});
   return TEN_T=L;
 }
+// sobre cuál techo está parado (o saltando) el jugador; -1 si en ninguno
+const tenTechoDe=s=>tenTechos().findIndex(t=>s.x>t.x0&&s.x<t.x1&&s.z>t.z0&&s.z<t.z1&&s.y>t.y-0.5&&s.y<t.y+4);
 // punto de ese techo más cercano a (x,z), m metros hacia adentro del borde
 const tenDentro=(t,x,z,m=2)=>({x:clamp(x,t.x0+m,t.x1-m),z:clamp(z,t.z0+m,t.z1-m)});
 // fachadas: 0 da a +x, 1 a -x, 2 a +z, 3 a -z
@@ -99,18 +101,21 @@ const tenHora=w=>w.prueba==="tendido"?[0,1]:w.hora!=null?[w.hora,1]:[CICLO.horaE
 function tendidoNoche(dt){
   const S=redMundo?(redMundo.ten||(redMundo.ten={})):TEN_SOLO,h=redMundo?tenHora(redMundo)[0]:CICLO.ahora(),prueba=redMundo?redMundo.prueba==="tendido":typeof AVZ!=="undefined"&&AVZ.prueba==="tendido",e=tendidoVivo();
   if(!prueba&&cazTiene("tendido"))return; // lo están cazando, o cazan a otro (caceria.js)
+  const espera=!prueba&&linEspera(),lin=e&&e.ten.linea;if(lin)return; // en «La línea» lo lleva la misión. Antes de terminarla se lo ve solo de lejos
+  if(e&&espera&&e.ten.acc!=="seva"&&(linDe().fase||distJugadores(e.x,e.z)<LIN_LEJOS[1])){S.ya=true;tenPoner(e,"seva");return;}
+  if(!prueba&&(linDescansa()||espera&&linDe().fase))return;
   if(!prueba&&CICLO.en(h).noche<TEN.noche){S.ya=false;if(e&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(!prueba&&torreEnVela())S.ya=true;
   if(e){S.t=0;if(!prueba&&torreEnVela()&&e.ten.acc!=="seva")tenPoner(e,"seva");return;}
   if(prueba&&(S.t=(S.t||0)+dt)>(S.ya?15:2))S.ya=false;else if(prueba)return;
   if(S.ya||!prueba&&jefesEsperan()||!players.some(j=>!j.st.pm))return;
-  if(tendidoLlega(prueba))S.ya=true;
+  if(tendidoLlega(prueba,espera?LIN_LEJOS[0]:TEN.lejos))S.ya=true;
 }
-function tendidoLlega(prueba){
+function tendidoLlega(prueba,lejos=TEN.lejos){
   const T=tenTechos();if(!T.length)return null;
   const Z=TEN.zona,dentro=players.some(j=>j.st.x>Z.x0-80&&j.st.x<Z.x1+80&&j.st.z>Z.z0-80&&j.st.z<Z.z1+80);
   if(!prueba&&!dentro)return null; // nace donde lo puedan ver: si no hay nadie cerca espera
-  let L=T.filter(t=>t.v.length&&distJugadores((t.x0+t.x1)/2,(t.z0+t.z1)/2)>(prueba?25:TEN.lejos));
+  let L=T.filter(t=>t.v.length&&distJugadores((t.x0+t.x1)/2,(t.z0+t.z1)/2)>(prueba?25:lejos));
   if(prueba)L.sort((p,q)=>distJugadores((p.x0+p.x1)/2,(p.z0+p.z1)/2)-distJugadores((q.x0+q.x1)/2,(q.z0+q.z1)/2));
   const t=prueba?L[0]:L[(simRnd()*L.length)|0];if(!t)return null;
   const c=tenDentro(t,(t.x0+t.x1)/2,(t.z0+t.z1)/2,3),e=tendidoNace(c.x,c.z);
@@ -184,14 +189,16 @@ function tendidoParte(e,kb,zona,j){
 }
 function tendidoGolpe(e,dmg,kb,zona,j){
   const a=e.ten,p=a.parte=tendidoParte(e,kb,zona,j);
-  if(a.acc==="nace"&&a.t<0.6||a.huye)return 0;
+  if(a.acc==="nace"&&a.t<0.6||a.huye||!a.linea&&!a.caza&&linEspera())return 0;
+  if(a.linea&&(a.linea.fase!==LIN_F.pelea||a.linea.vencido))return 0;
   if(p==="borne"&&(a.bv[zona-10]-=dmg)<=0){
     a.bornes&=~(1<<zona-10);if(!SIN_DIBUJO)tendidoRevienta(e,zona-10);
     if(!a.bornes){if(a.caza){a.mocho=true;cazRompe(e);}tenDerriba(e);}else if(!["derriba","derribado","vuela","cae"].includes(a.acc)){tenSuelta(e,"chispazo");}
   }
   if(p==="cabeza"&&["carga","rueda","postes","pisa"].includes(a.acc)&&(a.cara+=dmg)>=e.max*TEN.cortaVida){const k=TEN.dano.cara;tenPoner(e,"chispazo");return cazTope(e,dmg*k);}
   if(p==="cabeza"&&a.preso&&a.preso!==j&&(a.cabeza+=dmg)>=e.max*TEN.sueltaVida)tenSuelta(e,"chispazo");
-  return cazTope(e,dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1));
+  const da=cazTope(e,dmg*(p==="cabeza"?lerp(TEN.dano.cabeza,TEN.dano.cara,a.linea&&a.linea.cortada?1:tenCarga(a)):TEN.dano[p])*(a.acc==="derribado"?TEN.derribadoMul:1));
+  return a.linea?linGolpe(e,da):da;
 }
 // recupera los aisladores; en su cacería, si ya le reventaron los tres, no
 function tenRecarga(e){const a=e.ten;if(a.mocho)return;a.bornes=7;a.bv.fill(e.max*TEN.borneVida);}
@@ -199,6 +206,7 @@ function tenRecarga(e){const a=e.ten;if(a.mocho)return;a.bornes=7;a.bv.fill(e.ma
 function tenDerriba(e){
   const a=e.ten;tenSuelta(e,null);
   let q={x:a.B.x,z:a.B.z};
+  if(a.linea&&a.sup!==0){const t=tenTechos()[a.k],c=tenDentro(t,a.B.x,a.B.z,3);tenTramo(e,"derriba",{a:{...c,y:t.y},T:0.5,sup:1,alto:0.6});tenPoner(e,"derriba");return;} // en «La línea» cae en el mismo techo
   if(a.sup!==0){const t=tenTechos()[a.k];if(t){const l=a.sup===2?a.lado:tenLado(t,a.B.x+Math.sin(-e.g.rotation.y)*5,a.B.z-Math.cos(e.g.rotation.y)*5),n=TEN_N[l],m=tenEnMuro(t,l,a.B.x,a.B.z,0);q={x:m.x+n[0]*(TEN.radio+2),z:m.z+n[1]*(TEN.radio+2)};a.lado=l;}}
   if(ariTopa(e,q.x,q.z))for(let r=2;r<14&&ariTopa(e,q.x,q.z);r+=2)for(let b=0;b<6.28;b+=0.8)if(!ariTopa(e,q.x+Math.cos(b)*r,q.z+Math.sin(b)*r)){q={x:q.x+Math.cos(b)*r,z:q.z+Math.sin(b)*r};break;}
   tenTramo(e,"derriba",{a:{x:q.x,y:0,z:q.z},T:a.sup===0?0.35:0.5+Math.sqrt(a.B.y/9.8),sup:0,alto:a.sup===0?0.5:1});tenPoner(e,"derriba");
@@ -307,12 +315,13 @@ function tenElige(e,j,d){
   const abajo=st.y<a.B.y-4;
   const C=TEN,junto=Math.abs(st.y-a.B.y)<2.2; // junto: los dos en la calle o en el mismo techo
   mete("latigo",ve&&dv<C.latigazo.llega-1&&dv>6&&!st.agT?2.5:0);
-  mete("desplome",(a.sup!==0&&abajo||a.lugar&&d>7)&&d<C.desplome.alcance&&st.onGround!==false&&ariCielo(st)?(a.sup===2||a.lugar?1.5:3):0);
-  mete("arco",dv<C.arco.alcance&&(ve||d<16)&&ariCielo(st)?2:0);
-  mete("postes",d<C.postes.alcance&&(ve||d<16)&&st.y<1.6&&ariCielo(st)&&!ZA.lista.some(q=>q.postes===e)?2:0);
+  const sin=a.linea&&a.linea.cortada; // sin corriente no hay rayos
+  mete("desplome",(a.sup!==0&&abajo||(a.lugar||a.linea&&tenTechoDe(st)>=0)&&d>7)&&d<C.desplome.alcance&&st.onGround!==false&&ariCielo(st)?(a.sup===2||a.lugar?1.5:3):0);
+  mete("arco",!sin&&dv<C.arco.alcance&&(ve||d<16)&&ariCielo(st)?2:0);
+  mete("postes",!sin&&d<C.postes.alcance&&(ve||d<16)&&st.y<1.6&&ariCielo(st)&&!ZA.lista.some(q=>q.postes===e)?2:0);
   mete("estaca",a.sup!==2&&junto&&d<C.estaca.alcance?4:0);
-  mete("descarga",a.sup!==2&&junto&&d<C.descarga.radio-2?(d<8?2.5:1.5):0);
-  mete("piso",a.fase>1&&a.sup!==2&&junto&&a.sueloT<=0&&d<C.descarga.radio-6?3:0);
+  mete("descarga",!sin&&a.sup!==2&&junto&&d<C.descarga.radio-2?(d<8?2.5:1.5):0);
+  mete("piso",!sin&&a.fase>1&&a.sup!==2&&junto&&a.sueloT<=0&&d<C.descarga.radio-6?3:0);
   if(!L.length)return null;
   let n=simRnd()*L.reduce((s,q)=>s+q[1],0);for(const [k,w] of L)if((n-=w)<=0)return k;
   return L[0][0];
@@ -356,7 +365,7 @@ function tendidoPiensa(e,dt){
   const a=e.ten,G=a.lugar,Z=G?G.zona:TEN.zona,m=G?12:40,T=tenTechos();a.t+=dt;e.flash-=dt;e.prov=10;e.stun=0;e.kx=e.kz=0;a.v*=a.acc==="anda"?1:0;
   a.fase=Math.max(a.fase,jefFase(e));a.sueloT-=dt;
   if(!a.furia&&e.hp<e.max*TEN.furia){a.furia=true;tenRecarga(e);} // en la segunda fase se recarga entero
-  if(a.huye&&cazCorre(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
+  if(a.huye&&cazCorre(e,dt)||a.linea&&linLleva(e,dt)){if(enemies.includes(e)){tenCuerpo(e);zAnimate(e,dt,a.v);if(!SIN_DIBUJO)dibujarEnemigo(e);}return;} // en su cacería, escapa (caceria.js)
   const L=players.filter(j=>tenSirve(j)&&j.st.x>Z.x0-m&&j.st.x<Z.x1+m&&j.st.z>Z.z0-m&&j.st.z<Z.z1+m);
   const j=tenBlanco(e,L),st=j&&j.st,d=j?Math.hypot(st.x-a.B.x,st.z-a.B.z):0,cerca=j&&d<TEN.aggro;
   if(TEN_SIGUE[a.acc])TEN_SIGUE[a.acc](e,dt,j);
@@ -412,6 +421,7 @@ function tendidoPiensa(e,dt){
       break;
     }
     case"arco":if(a.t>=0.6)tenPoner(e,"recupera");break;
+    case"duda":{const Q=LIN_.interruptor;ariEncara(e,Math.atan2(Q.z-a.B.z,Q.x-a.B.x),5,dt);if(a.t>=2.6)tenPoner(e,"anda");break;} // mira el interruptor
     case"derriba":if(tenAvanzaTramo(e)){a.arriba=1;a.calle=TEN.derribado+4;tenPoner(e,"derribado");}break;
     case"derribado":if(a.t>=TEN.derribado){tenRecarga(e);tenPoner(e,"recupera");}break;
     case"seva":if(a.t>=TEN.seva){removeEnemy(e);return;}break;

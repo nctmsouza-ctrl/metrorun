@@ -57,6 +57,15 @@ function tabEstanque(A,m){
     ahora:()=>e.fase===5?e.av<1?"Bajen a la grieta, en el fondo de la piscina B, y tápenla.":"Decidan qué hacer con él, abajo, junto a la grieta.":e.fase===4?"Uno gira la llave junto a la escalera para secar la calle. El resto, que no se le acerque.":e.fase===2?"¡Se abrió la pared! Suban con el agua.":e.fase===1?"La bomba está armada. Lleguen a la palanca sin correr ni disparar.":!e.leida?"Bajen a la Cámara 3 y lean la bitácora de Marisol.":(e.sello?"Falta el rodete, en el fondo de la piscina B":"Busquen el sello en la A y el rodete en el fondo de la B")+", y armen la bomba.",
     paga:()=>"+"+EQ_.xp+" XP y agua en la llave"};
 }
+function tabLinea(A,m){
+  const p=m.linea,F=LIN_F,I=LIN_.interruptor,H=LIN_.hueco,q=LIN_.empalmes[Math.min(p.n,1)];
+  return{id:"linea",de:"Nacho",nombre:"La línea",donde:p.fase===F.une?{x:q.x,z:q.z}:p.fase===F.pelea||p.fase===F.cuelga?{x:H.x,z:H.z}:p.fase===F.decide&&!p.oida?{x:LIN_.radio.x,z:LIN_.radio.z}:{x:I.x,z:I.z},
+    pide:"Con la pura luz de la torre, la bomba se para. Hay otra línea: va por los techos del mall chico, y está cortada en tres partes. Uno sube y otro la corta abajo.",
+    estado:p.fase===F.hecha?"hecha":p.fase?"va":p.abierta?"hay":"falta",antes:hayOficio(A,"mecanico")?"Primero, «Agua».":"Primero, rescatar a Nacho: sabe por dónde va el cable.",
+    ahora:()=>p.fase===F.une?"Suban por la escala del mall chico y unan el cable, solo cuando la línea esté cortada. Van "+p.n+" de 3.":p.fase===F.pelea?"Con la línea viva casi no le duele. Péguenle cuando esté cortada."
+      :p.fase===F.cuelga?"Volvió al tramo roto. Alguien tiene que ponerse en su lugar.":p.fase===F.decide?p.oida?"Vuelvan al interruptor de la calle y decidan.":"Se soltó. Al lado de él quedó algo.":"Nacho espera en el interruptor de Pajaritos, frente al mall chico.",
+    paga:()=>"+"+LIN_.xp+" XP y la bomba andando"};
+}
 function tabFiltro(m){
   const p=m.filtro,F=FIL_F;
   return{id:"filtro",de:"Rubén",nombre:"El filtro prestado",donde:p.fase===F.vuelve?tabPm():p.fase===F.rastro&&p.vista?null:p.fase===F.rastro?{x:FIL_RASTRO[0][0],z:FIL_RASTRO[0][1]}:filBoca(),
@@ -88,9 +97,9 @@ function tabPend(A,m){
     estado:q?va?"va":"hay":n>=PEN_.lista.length?"hecha":"falta",antes:"Primero, rescatar a "+OFI_.medica.nombre+".",
     ahora:()=>q?va?q.halla:"Busquen lo que dejó en "+q.deja.lugar+".":"",paga:()=>q?"+"+PEN_.xp+" XP y "+nombreDe(q.da):""};
 }
-// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
+// en el orden en que conviene hacerlas, que es el mismo en que las pide Rubén por radio (ruben-radio.js): primero Catalina y después la torre. Con la torre ganada siguen «Agua», «La línea», «El filtro prestado», «Último turno» y «Señal», y cada una aparece al cumplir la anterior: del tren no se sabe nada antes
 const tabPrimeras=(A,m)=>{const T=tabTorre(A,m),R=Object.keys(RSC_.quienes).map(o=>tabRescate(A,m,o)),L=[T];if(T.estado!=="hecha")return[R[0],T,...R.slice(1)];
-  for(const f of [tabEstanque,(A,m)=>tabFiltro(m),tabConductor,(A,m)=>tabSenal(m)]){const q=f(A,m);if(q.estado==="hecha"||L.at(-1).estado==="hecha"||q.estado==="va")L.push(q);}return[...L,...R];};
+  for(const f of [tabEstanque,...(LIN_ON?[tabLinea]:[]),(A,m)=>tabFiltro(m),tabConductor,(A,m)=>tabSenal(m)]){const q=f(A,m);if(q.estado==="hecha"||L.at(-1).estado==="hecha"||q.estado==="va")L.push(q);}if(L.at(-1).id==="linea"&&!hayOficio(A,"mecanico"))R.sort((a,b)=>(b.id==="r:mecanico")-(a.id==="r:mecanico"));return[...L,...R];}; // «La línea» necesita a Nacho: pasa primero
 const tableroLista=(A,m)=>{const P=tabPrimeras(A,m),tren=hayOficio(A,"maquinista")||P.some(q=>q.id==="conductor");return[...P,...Object.keys(ZON_.misiones).filter(z=>tren||z!=="anden").map(z=>tabZona(A,m,z)),
   ...Object.keys(OFI_).filter(o=>OFI_[o].encargos.length&&(tren||o!=="maquinista")).map(o=>tabEncargo(A,m,o)),tabPend(A,m),...(P.some(q=>q.id==="estanque")?[]:[tabEstanque(A,m)]),...Object.keys(CAZ_.jefes).map(q=>tabCaceria(m,q))];};
 // lo que se muestra: lo que se puede hacer, lo hecho y, de lo que todavía no, solo lo primero. La bomba no aparece hasta ganar la torre, salvo que ya la hayan empezado o elegido
@@ -99,7 +108,7 @@ const tabSePuede=q=>q.estado==="hay"||q.estado==="va";
 // la que toca: la elegida, o la primera que se pueda
 const tabToca=q=>tabSePuede(q)&&(!q.libre||q.estado==="va");
 const tableroSigue=(A,L)=>L.find(q=>q.id===A.sigue&&tabToca(q))||L.find(q=>!q.libre&&tabSePuede(q))||L.find(tabToca);
-const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","senal","pend"].includes(id)||Object.values(CAZ_.jefes).some(D=>D.id===id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
+const tableroVale=id=>typeof id==="string"&&(["torre","conductor","estanque","filtro","linea","senal","pend"].includes(id)||Object.values(CAZ_.jefes).some(D=>D.id===id)||/^[rze]:/.test(id)&&Object.hasOwn({r:RSC_.quienes,z:ZON_.misiones,e:OFI_}[id[0]],id.slice(2)));
 // j elige una en el tablero. Las de una zona quedan aceptadas de una vez. Devuelve lo que pasó, o null
 function tableroUsar(A,m,j,id){
   if(j.st.hp<=0||j.st.inmovil||!zonaCerca(j,{...TAB_,pm:true}))return null;

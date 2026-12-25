@@ -89,7 +89,7 @@ function armTope(j,dt){
 
 /* ---- el banco y los sobrevivientes. A: alijo · js: los de la sala · avisa(e): lo que pasó ---- */
 const hayOficio=(A,o)=>!!A.gente&&A.gente.includes(o);
-const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)*(A&&hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A&&A.lleva==="herramientas"?TAL_.reparaTren:1)))}); // Nacho y las herramientas del tren (senalDon) se multiplican
+const reparaCuesta=(M,id,A)=>({scrap:Math.max(1,Math.ceil(TAL_.repara*armGasto(M,id)*(A&&hayOficio(A,"mecanico")?OFI_.mecanico.repara:1)*(A&&A.lleva==="herramientas"?TAL_.reparaTren:1)*(A&&A.linea?LIN_.fuerte:1)))}); // Nacho, las herramientas del tren (senalDon) y la línea con El Tendido encima (lineaDon) se multiplican
 const reparaApuro=(M,id,A)=>armGasto(M,id)>=TAL_.avisa&&!!CONFIG.armas[id].mun&&(A.stock.scrap||0)<reparaCuesta(M,id,A).scrap; // el juego avisó y no hay con qué: arreglo a la rápida (TAL_.apuro)
 const encargoDe=(A,o)=>OFI_[o].encargos[A.enc[o]||0]; // el que pide ahora; undefined si ya no le falta nada
 const tallerHaceYa=(A,r)=>!!r&&tallerNivel(A)>=r.nivel;
