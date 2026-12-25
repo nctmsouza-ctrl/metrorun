@@ -103,7 +103,9 @@ const MANOS=(()=>{
       }
       if(l.pt>t)mete(o,l.pide,l.pw);
       const k=1-Math.exp(-16*dt),tope=290*dt;
-      for(let i=1;i<21;i++)l.v[i]+=clamp((o[i]-l.v[i])*k,-tope,tope);
+      for(let i=1;i<21;i++){let c=clamp((o[i]-l.v[i])*k,-tope,tope);
+        if(i%4===1){const e=clamp((o[i+1]-l.v[i+1])*k,-tope,tope),t=Math.abs(c)+Math.abs(e);if(t>tope*1.2){c*=tope*1.2/t;l.v[i+1]+=e*tope*1.2/t;l.v[i++]+=c;continue;}} // el nudillo gira en dos ejes a la vez: juntos tampoco pasan del tope
+        l.v[i]+=c;}
       pone(l,der?1:-1);
     }
   }

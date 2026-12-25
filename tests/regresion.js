@@ -167,7 +167,7 @@ const PRUEBAS = {
     // lo puesto también se pierde (chaleco, arma ajena y sus balas), lo de la vocación queda en su ranura, y la bolsa lo devuelve como estaba
     const muerte = await p.evaluate(() => {
       const mal = [], ve = (n, v) => { if (!v) mal.push(n); }, B = backpack, foto = () => JSON.stringify([[...B.exportState().stock].sort(), B.exportState().ranuras, B.chaleco, B.cargador('fusil')]);
-      B.begin(); B.mejorar(2); ciclo.bolsa = null; for (const id of ['fusil', 'machete', 'revolver']) B.darArma(id); B.add('vest'); B.add('humo', 2); B.add('joyas', 2); for (const id of ['machete', 'vest', 'fusil']) B.use(id);
+      B.begin(); B.mejorar(2); ciclo.bolsa = null; for (const id of ['fusil', 'machete', 'revolver']) B.darArma(id); B.add('vest'); B.add('bengalaMano', 2); B.add('joyas', 2); for (const id of ['machete', 'vest', 'fusil']) B.use(id);
       B.gastar('fusil'); const C = B.rejilla(), va = (id, x, y) => C.mover(C.piezas.findIndex(q => q.id === id), x, y, 0); const enBol = [va('revolver', 7, 4), va('joyas', 9, 5), B.chaleco, AR.id].join(); ve('al bolsillo ' + enBol, enBol === 'true,true,vest,fusil');
       const antes = foto(), nivel = prog.lvl, propias = ['tubo', 'pistol', ...armasMias()], bol = JSON.stringify(B.bolsillo());
       soltarBolsa(); const queda = B.exportState().stock.map(q => q[0]).sort().join();
@@ -920,7 +920,7 @@ const PRUEBAS = {
       usa('bombeo'); cam.pitch = PMIN(); tiro('bombeo'); for (let i = 0; i < 240; i++) retroAnda(1 / 60); si('tope arriba', Math.abs(cam.pitch - PMIN()) < 1e-3);
       // dispersión: apuntar cierra; caminar, saltar y deslizarse abren; afinidades
       const abre = (id, o, voc) => { usa(id, voc); Object.assign(st, o); AR.ap = o.ap || 0; const k = dispersion(ARMAS[id]); st.vx = 0; st.onGround = true; st.sliding = false; return k; };
-      for (const id of ['pistol', 'fusil', 'cerrojo', 'subfusil', 'ballesta']) { const q = abre(id, {}); si('apuntar ' + id, abre(id, { ap: 1 }) < q); si('moverse ' + id, abre(id, { vx: 8 }) > q); si('deslizarse ' + id, abre(id, { vx: 8, sliding: true }) > abre(id, { vx: 8 })); si('saltar ' + id, abre(id, { onGround: false }, id === 'subfusil' ? 'medica' : 'atleta') > q); }
+      for (const id of ['pistol', 'fusil', 'cerrojo', 'subfusil', 'ballesta']) { const q = abre(id, {}); si('apuntar ' + id, abre(id, { ap: 1 }) < q); si('moverse ' + id, abre(id, { vx: 8 }) > q); si('deslizarse ' + id, abre(id, { vx: 8, sliding: true }) > abre(id, { vx: 8 })); si('saltar ' + id, abre(id, { onGround: false }, ['subfusil', 'ballesta'].includes(id) ? 'medica' : 'atleta') > q); }
       si('atleta en el aire', Math.abs(abre('subfusil', { onGround: false }, 'atleta') - abre('subfusil', {}, 'atleta')) < 1e-9);
       const pena = id => abre(id, { vx: 8 }, 'medica') - abre(id, {}, 'medica'); si('corriendo bien', Math.max(pena('pistol'), pena('subfusil'), pena('bombeo')) < pena('fusil') && pena('fusil') < pena('cerrojo'));
       // la respiración no mueve la mira de verdad, y con mira telescópica se nota más
@@ -969,9 +969,9 @@ const PRUEBAS = {
       for (const id of fuego) { if (ARMAS[id].mira) continue; // cerrojo: mira telescópica
         usa(id); AR.ap = 1; AR.apunta = true; paso(60, () => { AR.apunta = true; }); camera.updateMatrixWorld(true); let alto = -9;
         fpArma.g.traverse(m => { if (!m.isMesh || !m.visible || m.parent === fpArma.manos || m === fpArma.manos) return; const P = m.geometry.attributes.position, I = m.geometry.index; for (let i = 0; i < (I ? I.count : P.count); i++) { v.fromBufferAttribute(P, I ? I.getX(i) : i); if (Math.abs(v.x) > 0.007) continue; m.localToWorld(v); camera.worldToLocal(v); if (v.z < -0.2) alto = Math.max(alto, Math.atan2(v.y, -v.z) * 57.3); } });
-        // mira de aro (se mira por el hueco): el borde de arriba pasa sobre el centro, así que se busca con rayos lo primero que tapa bajando desde el hueco
+        // mira de aro (se mira por el hueco): el borde de arriba pasa sobre el centro, así que se busca con rayos lo primero que tapa bajando desde el hueco (en la ballesta, al lado del hilo vertical de su mira: ahí la cruz)
         if (ARMAS3D.INFO[id].mira[2] != null) { alto = -9; const ray = new THREE.Raycaster(), M = []; ray.near = 0.05; fpArma.g.traverse(m => { let o = m, manos = false; for (; o; o = o.parent) manos = manos || o === fpArma.manos; if (m.isMesh && m.visible && !manos) M.push(m); });
-          for (let g = 0.4; g > -2; g -= 0.02) { ray.set(camera.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(0, Math.tan(g / 57.3), -1).normalize().transformDirection(camera.matrixWorld)); if (ray.intersectObjects(M, false).length) { alto = g; break; } } }
+          for (let g = 0.4; g > -2; g -= 0.02) { ray.set(camera.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(id === 'ballesta' ? 0.004 : 0, Math.tan(g / 57.3), -1).normalize().transformDirection(camera.matrixWorld)); if (ray.intersectObjects(M, false).length) { alto = g; break; } } }
         d.mira[id] = r2(alto); si('mira ' + id, alto < 0.05 && alto > -1.6); }
       // recarga en las manos: el cargador sale con la mano izquierda y vuelve a su lugar; el tambor y el cerrojo se abren
       const pieza = { pistol: 'cargador', subfusil: 'cargador', fusil: 'cargador', carabina: 'cargador', clavadora: 'cargador', revolver: 'tambor', cerrojo: 'manija' };

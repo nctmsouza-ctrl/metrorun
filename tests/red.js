@@ -67,7 +67,7 @@ let huella, VERSION;
     anota.a.length = anota.b.length = 0; await quieto(b, 2, orden); const rechazo2 = anota.b.join() === L[0][0] + ',3' && !anota.a.length;
     const golpe = (c, arma, v, n) => c.di({ t: 'c', c: [[++c.seq, 0, 0, 0, 0, 0]], s: Array.from({ length: n }, () => [arma, v[4], 0, v[5], 1, 0]) });
     poner(ja, L[1], 1.2); await wait(2000); golpe(a, 'tubo', L[1], 12); await wait(200); const vida = sala.mundo.puertas.vida.get(L[1][0]);
-    await wait(900); anota.b.length = 0; golpe(a, 'barra', L[1], 1); await wait(250); const levantada = anota.b.join() === L[1][0] + ',3';
+    await wait(900); anota.b.length = 0; for (let i = 0; i < 2; i++) { golpe(a, 'hacha', L[1], 1); await wait(1100); } const levantada = anota.b.join() === L[1][0] + ',3';
     prueba('puertas', abiertaParaTodos && rechazo2 && vida === 88 && levantada, { abiertaParaTodos, deLejosNo: rechazo2, trasDoceGolpesJuntos: vida, levantada });
 
     // sin noticias: el servidor le suelta las teclas y queda quieto
